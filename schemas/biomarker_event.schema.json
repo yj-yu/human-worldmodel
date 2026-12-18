@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://human-worldmodel.local/schemas/biomarker_event.schema.json",
+  "title": "Canonical Biomarker Event",
+  "description": "HL7 FHIR / LOINC-aligned clinical or wearable observation event.",
+  "type": "object",
+  "required": ["event_id", "subject_pseudonym", "observed_at", "loinc_code", "name", "value", "unit", "source"],
+  "properties": {
+    "event_id": { "type": "string" },
+    "subject_pseudonym": { "type": "string" },
+    "observed_at": { "type": "string", "format": "date-time" },
+    "loinc_code": { "type": "string", "description": "Standard LOINC code (e.g., 2345-7 for Glucose in Serum/Plasma)." },
+    "name": { "type": "string" },
+    "value": { "type": "number" },
+    "unit": { "type": "string", "description": "UCUM unit string (e.g., mg/dL, ms, bpm)." },
+    "reference_low": { "type": ["number", "null"] },
+    "reference_high": { "type": ["number", "null"] },
+    "source": { "type": "string", "enum": ["snuh_ehr", "external_lab", "cgm", "wearable", "mocap", "synthetic"] }
+  }
+}

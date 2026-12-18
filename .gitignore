@@ -1,0 +1,64 @@
+# === ZERO-PHI MEDICAL & GENOMIC DATA GUARD ===
+# Never commit real medical imaging, genomics, or personal clinical records.
+data/raw/
+data/deid/
+data/private/
+data/timeseries/
+data/geometry/
+!data/README.md
+!data/synthetic/
+
+# Medical imaging formats
+*.dcm
+*.DCM
+*.ima
+*.nii
+*.nii.gz
+*.nrrd
+*.mha
+*.mhd
+*.raw
+*.img
+*.hdr
+
+# Genomics & multi-omics formats
+*.vcf
+*.vcf.gz
+*.bcf
+*.bam
+*.bai
+*.cram
+*.crai
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.h5ad
+
+# Clinical exports & secrets
+*.hl7
+*.cda
+*.pdf
+*.env
+.env.*
+*.key
+*.pem
+*secret*
+*patient*
+*phi*
+
+# === PYTHON & TOOLING ===
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.DS_Store

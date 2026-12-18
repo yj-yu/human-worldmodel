@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://human-worldmodel.local/schemas/person_manifest.schema.json",
+  "title": "Subject Digital Twin Manifest",
+  "description": "De-identified longitudinal manifest tracking a single subject's modalities, coordinate frames, and anatomical coverage.",
+  "type": "object",
+  "required": ["schema_version", "subject_pseudonym", "coordinate_frame", "created_at", "modalities"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "subject_pseudonym": {
+      "type": "string",
+      "pattern": "^SUBJ-[A-Z0-9]{6,16}$",
+      "description": "Deterministic non-PHI pseudonym (never real name or hospital MRN)."
+    },
+    "coordinate_frame": { "type": "string", "default": "subject_ras_v1" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "clinical_partner": { "type": "string" },
+    "anthropometrics": {
+      "type": "object",
+      "properties": {
+        "height_cm": { "type": "number", "minimum": 50, "maximum": 260 },
+        "mass_kg": { "type": "number", "minimum": 10, "maximum": 300 },
+        "biological_sex": { "type": "string", "enum": ["female", "male", "other", "unspecified"] },
+        "birth_year": { "type": "integer", "minimum": 1900, "maximum": 2100 }
+      }
+    },
+    "modalities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["modality_id", "category", "standard", "acquired_at", "sha256", "deidentified"],
+        "properties": {
+          "modality_id": { "type": "string" },
+          "category": {
+            "type": "string",
+            "enum": ["mri", "ct_existing", "ultrasound", "dexa", "3d_scan", "mocap", "semg", "eeg", "ecg", "wearable", "cgm", "blood_lab", "wgs", "multiomics"]
+          },
+          "standard": { "type": "string" },
+          "anatomical_region": { "type": "string" },
+          "acquired_at": { "type": "string", "format": "date-time" },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "deidentified": { "type": "boolean", "const": true }
+        }
+      }
+    }
+  }
+}

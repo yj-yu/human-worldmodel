@@ -1,0 +1,126 @@
+project:
+  name: human-worldmodel
+  horizon_years: 10
+  start_year: 2026
+  target_year: 2036
+  clinical_partner: "Seoul National University Hospital (SNUH)"
+  coordinate_frame: "subject_ras_v1"
+
+fidelity_ladder:
+  L0: "Population Prior"
+  L1: "Anthropometric / Lab Scaled"
+  L2: "Geometry-Specific 3D"
+  L3: "Dynamic Calibrated"
+  L4: "Multiscale Coupled"
+  L5: "Validated Predictive World Model"
+
+body_systems:
+  - id: musculoskeletal
+    name_ko: "근골격계"
+    name_en: "Musculoskeletal System"
+    subsystems: ["spine_lumbar", "knee_joints", "hip_pelvis", "shoulder_upper_limb", "skeletal_muscles", "bone_density"]
+    current_fidelity: L0
+    target_fidelity_y1: L3
+    target_fidelity_y4: L4
+    target_fidelity_y10: L5
+    primary_modalities: ["Whole-body Dixon MRI", "Joint MRI", "DEXA", "Markerless MoCap", "sEMG"]
+    engines: ["TotalSegmentator", "OpenSim", "MyoSuite", "FEBio"]
+
+  - id: cardiovascular
+    name_ko: "심혈관계"
+    name_en: "Cardiovascular System"
+    subsystems: ["heart_chambers", "aorta_major_vessels", "coronary_perfusion", "autonomic_hrv", "blood_pressure"]
+    current_fidelity: L0
+    target_fidelity_y1: L1
+    target_fidelity_y4: L4
+    target_fidelity_y10: L5
+    primary_modalities: ["Echocardiography", "12-Lead ECG", "Non-contrast MRA", "Wearable PPG/HRV", "CPET"]
+    engines: ["PulsePhysiology", "SimVascular"]
+
+  - id: endocrine_metabolic
+    name_ko: "내분비·대사계"
+    name_en: "Endocrine & Metabolic System"
+    subsystems: ["glucose_insulin", "lipid_metabolism", "thyroid_axis", "hpa_cortisol", "energy_balance"]
+    current_fidelity: L0
+    target_fidelity_y1: L1
+    target_fidelity_y4: L4
+    target_fidelity_y10: L5
+    primary_modalities: ["CGM", "Fasting Blood Panels", "HbA1c/HOMA-IR", "DEXA/MRI Fat PDFF", "Nutrition Logs"]
+    engines: ["MetabolicStateSpace", "PulsePhysiology"]
+
+  - id: respiratory
+    name_ko: "호흡기계"
+    name_en: "Respiratory System"
+    subsystems: ["airways_lungs", "gas_exchange", "vo2max_ventilatory_threshold"]
+    current_fidelity: L0
+    target_fidelity_y1: L1
+    target_fidelity_y4: L3
+    target_fidelity_y10: L5
+    primary_modalities: ["PFT (Spirometry)", "CPET", "Thoracic MRI", "Wearable SpO2/RespRate"]
+    engines: ["PulsePhysiology"]
+
+  - id: nervous
+    name_ko: "신경계"
+    name_en: "Nervous System"
+    subsystems: ["macro_brain_connectome", "spinal_motor_reflex", "peripheral_motor_units", "sleep_architecture"]
+    current_fidelity: L0
+    target_fidelity_y1: L1
+    target_fidelity_y4: L3
+    target_fidelity_y10: L4
+    primary_modalities: ["3T Structural MRI", "Diffusion MRI (DTI)", "Resting-state fMRI", "sEMG", "EEG/Sleep Staging"]
+    engines: ["TheVirtualBrain", "NeuromuscularController"]
+
+  - id: digestive_hepatic
+    name_ko: "소화기·간·마이크로바이옴"
+    name_en: "Digestive, Hepatic & Microbiome System"
+    subsystems: ["liver_fat_metabolism", "gut_microbiome", "nutrient_absorption"]
+    current_fidelity: L0
+    target_fidelity_y1: L1
+    target_fidelity_y4: L3
+    target_fidelity_y10: L5
+    primary_modalities: ["Abdominal MRI PDFF", "Liver Function Panel", "Shotgun Metagenomics", "Metabolomics"]
+    engines: ["HepaticMetabolicODE", "MicrobiomeSurrogate"]
+
+  - id: renal_urinary
+    name_ko: "신장·비뇨기계"
+    name_en: "Renal & Urinary System"
+    subsystems: ["glomerular_filtration", "electrolyte_fluid_balance", "renal_anatomy"]
+    current_fidelity: L0
+    target_fidelity_y1: L1
+    target_fidelity_y4: L3
+    target_fidelity_y10: L4
+    primary_modalities: ["Renal MRI/Ultrasound", "eGFR / Cystatin-C", "Urinalysis", "Electrolyte Panels"]
+    engines: ["PulsePhysiology", "RenalCompartmentODE"]
+
+  - id: immune_hematologic
+    name_ko: "면역·혈액계"
+    name_en: "Immune & Hematologic System"
+    subsystems: ["systemic_inflammation", "blood_cell_counts", "adaptive_immune_profile"]
+    current_fidelity: L0
+    target_fidelity_y1: L1
+    target_fidelity_y4: L3
+    target_fidelity_y10: L5
+    primary_modalities: ["CBC Differential", "hs-CRP / Cytokines", "Blood Proteomics", "Single-Cell Blood RNA"]
+    engines: ["ImmuneStateSurrogate", "VirtualCellFoundation"]
+
+  - id: integumentary
+    name_ko: "피부·외피계"
+    name_en: "Integumentary System"
+    subsystems: ["body_surface_3d", "thermoregulation", "dermal_aging"]
+    current_fidelity: L0
+    target_fidelity_y1: L2
+    target_fidelity_y4: L3
+    target_fidelity_y10: L4
+    primary_modalities: ["3D Optical Body Scan", "Wearable Skin Temperature", "Clinical Photography (Local)"]
+    engines: ["SurfaceAtlas", "ThermoregulationModel"]
+
+  - id: cellular_genomic
+    name_ko: "세포·유전체 계층"
+    name_en: "Cellular, Genomic & Epigenomic Layer"
+    subsystems: ["wgs_variants_pgx", "epigenetic_clocks", "blood_multiomics", "cellular_perturbation_response"]
+    current_fidelity: L0
+    target_fidelity_y1: L0
+    target_fidelity_y4: L3
+    target_fidelity_y10: L5
+    primary_modalities: ["30x WGS (GRCh38)", "DNA Methylation Array", "Plasma Proteomics/Metabolomics"]
+    engines: ["GenomicPriorEngine", "VirtualCellFoundation"]

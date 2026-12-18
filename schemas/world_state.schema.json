@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://human-worldmodel.local/schemas/world_state.schema.json",
+  "title": "Multiscale Human World State",
+  "description": "Canonical state snapshot s_t across anatomical, musculoskeletal, physiological, neural, and cellular scales.",
+  "type": "object",
+  "required": ["timestamp", "subject_pseudonym", "scales", "uncertainty"],
+  "properties": {
+    "timestamp": { "type": "string", "format": "date-time" },
+    "subject_pseudonym": { "type": "string" },
+    "scales": {
+      "type": "object",
+      "properties": {
+        "musculoskeletal": { "type": "object", "additionalProperties": { "type": "number" } },
+        "physiology": { "type": "object", "additionalProperties": { "type": "number" } },
+        "neural": { "type": "object", "additionalProperties": { "type": "number" } },
+        "cellular": { "type": "object", "additionalProperties": { "type": "number" } }
+      }
+    },
+    "uncertainty": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["ci90_low", "ci90_high"],
+        "properties": {
+          "ci90_low": { "type": "number" },
+          "ci90_high": { "type": "number" }
+        }
+      }
+    }
+  }
+}
