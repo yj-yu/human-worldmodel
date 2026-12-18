@@ -47,6 +47,12 @@ data/geometry/
 *patient*
 *phi*
 
+# Local TwinStore SQLite databases (never commit subject stores)
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite*
+
 # === PYTHON & TOOLING ===
 __pycache__/
 *.py[cod]
@@ -62,3 +68,4 @@ dist/
 .coverage
 htmlcov/
 .DS_Store
+.agents/

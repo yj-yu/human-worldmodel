@@ -3,8 +3,19 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
+import math
 from typing import Any
+
+
+def _parse_finite_fhir_float(raw: Any) -> float | None:
+    if isinstance(raw, bool) or raw is None:
+        return None
+    try:
+        val = float(raw)
+    except (TypeError, ValueError):
+        return None
+    return val if math.isfinite(val) else None
 
 
 @dataclass(frozen=True)
@@ -59,7 +70,10 @@ def load_fhir_observations(
     events: list[BiomarkerEvent] = []
     for obs in entries:
         value_qty = obs.get("valueQuantity")
-        if not value_qty or "value" not in value_qty:
+        if not isinstance(value_qty, dict) or "value" not in value_qty:
+            continue
+        parsed_val = _parse_finite_fhir_float(value_qty.get("value"))
+        if parsed_val is None:
             continue
 
         codings = obs.get("code", {}).get("coding", [])
@@ -77,16 +91,18 @@ def load_fhir_observations(
         if not observed_raw:
             raise ValueError(f"Observation {obs.get('id')} is missing effectiveDateTime")
         observed_at = datetime.fromisoformat(str(observed_raw).replace("Z", "+00:00"))
+        if observed_at.tzinfo is None:
+            observed_at = observed_at.replace(tzinfo=timezone.utc)
 
         ref_low: float | None = None
         ref_high: float | None = None
         ref_ranges = obs.get("referenceRange", [])
-        if ref_ranges:
+        if ref_ranges and isinstance(ref_ranges[0], dict):
             first_range = ref_ranges[0]
-            if "low" in first_range and "value" in first_range["low"]:
-                ref_low = float(first_range["low"]["value"])
-            if "high" in first_range and "value" in first_range["high"]:
-                ref_high = float(first_range["high"]["value"])
+            if isinstance(first_range.get("low"), dict) and "value" in first_range["low"]:
+                ref_low = _parse_finite_fhir_float(first_range["low"]["value"])
+            if isinstance(first_range.get("high"), dict) and "value" in first_range["high"]:
+                ref_high = _parse_finite_fhir_float(first_range["high"]["value"])
 
         events.append(
             BiomarkerEvent(
@@ -95,7 +111,7 @@ def load_fhir_observations(
                 observed_at=observed_at,
                 loinc_code=loinc_code,
                 name=name,
-                value=float(value_qty["value"]),
+                value=parsed_val,
                 unit=str(value_qty.get("unit") or value_qty.get("code") or ""),
                 source=source,
                 reference_low=ref_low,
@@ -103,5 +119,5 @@ def load_fhir_observations(
             )
         )
 
-    events.sort(key=lambda e: e.observed_at)
+    events.sort(key=lambda e: e.observed_at.astimezone(timezone.utc))
     return events

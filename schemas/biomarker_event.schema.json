@@ -15,6 +15,6 @@
     "unit": { "type": "string", "description": "UCUM unit string (e.g., mg/dL, ms, bpm)." },
     "reference_low": { "type": ["number", "null"] },
     "reference_high": { "type": ["number", "null"] },
-    "source": { "type": "string", "enum": ["snuh_ehr", "external_lab", "cgm", "wearable", "mocap", "synthetic"] }
+    "source": { "type": "string", "enum": ["snuh_ehr", "external_lab", "omop_cdm", "cgm", "wearable", "imaging", "mocap", "semg", "genomics", "synthetic"] }
   }
 }

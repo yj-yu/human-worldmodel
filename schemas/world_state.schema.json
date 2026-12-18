@@ -12,6 +12,7 @@
       "type": "object",
       "properties": {
         "musculoskeletal": { "type": "object", "additionalProperties": { "type": "number" } },
+        "tissue_fem": { "type": "object", "additionalProperties": { "type": "number" } },
         "physiology": { "type": "object", "additionalProperties": { "type": "number" } },
         "neural": { "type": "object", "additionalProperties": { "type": "number" } },
         "cellular": { "type": "object", "additionalProperties": { "type": "number" } }
@@ -27,6 +28,10 @@
           "ci90_high": { "type": "number" }
         }
       }
+    },
+    "provenance": {
+      "type": "array",
+      "items": { "type": "string" }
     }
   }
 }
