@@ -1,0 +1,14 @@
+{
+  "modality": "mri",
+  "observed_at": "2026-12-18T10:00:00+09:00",
+  "notes": "Synthetic TotalSegmentator-style volumetric extraction fixture (NOT real patient data)",
+  "metrics": {
+    "body_mass_kg": 73.5,
+    "skeletal_muscle_mass_kg": 35.1,
+    "bone_density_t_score": 0.6,
+    "liver_fat_pdff_pct": 3.4,
+    "lumbar_l4_l5_disc_height_mm": 11.2,
+    "disc_area_mm2": 1520.0,
+    "connectome_efficiency_index": 1.06
+  }
+}

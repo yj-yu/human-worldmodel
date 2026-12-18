@@ -32,4 +32,8 @@ jobs:
       - name: Smoke test CLI commands
         run: |
           hwm status
-          hwm simulate-demo --days 3
+          hwm plugins
+          hwm evolution
+          hwm ingest data/synthetic/snuh_checkup_sample.csv --store /tmp/ci_twin_store
+          hwm ingest data/synthetic/mri_anatomy_sample.json --store /tmp/ci_twin_store
+          hwm simulate --days 3 --store /tmp/ci_twin_store

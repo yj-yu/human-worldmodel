@@ -61,6 +61,7 @@ flowchart TB
 - [03. 서울대병원(SNUH) 협력 임상 데이터 수집·거버넌스 프로토콜](docs/03-snuh-clinical-data-protocol.md)
 - [04. 멀티스케일 연동(Co-Simulation) 및 대리모델 명세](docs/04-multiscale-coupling-spec.md)
 - [05. 검증·불확실성 정량화(VVUQ) 및 임상 안전 원칙](docs/05-validation-and-safety.md)
+- [06. 바이오 플러그인 아키텍처 & 장기 AI 진화 가이드](docs/06-bio-plugins-and-ai-evolution.md)
 
 ---
 
@@ -69,18 +70,23 @@ flowchart TB
 ```text
 human-worldmodel/
 ├── configs/
-│   └── body_systems_10yr.yaml        # 전신 10대 기관계 & 10년 목표 정밀도(L0-L5) 레지스트리
+│   ├── body_systems_10yr.yaml        # 전신 10대 기관계 & 10년 목표 정밀도(L0-L5) 레지스트리
+│   └── ai_evolution_slots.yaml       # 7대 AI 파운데이션 모델 진화·교체 슬롯 (2026–2036)
 ├── data/
+│   ├── synthetic/                    # CI·데모용 완전 합성 검진/MRI 픽스처
 │   └── README.md                     # 로컬 전용 데이터 디렉토리 규칙 (실제 PHI/DICOM Git 커밋 금지)
-├── docs/                             # 아키텍처, 10년 로드맵, SNUH 임상 프로토콜, 연동/검증 명세
+├── docs/                             # 아키텍처, 10년 로드맵, SNUH 임상 프로토콜, 연동/검증/플러그인 명세
 ├── schemas/                          # JSON Schema (매니페스트, 바이오마커 이벤트, 통합 월드 상태)
 ├── src/human_worldmodel/
 │   ├── core/                         # WorldState, Intervention, 전신 커버리지 레지스트리
 │   ├── ingestion/                    # DICOM PHI 익명화(PS3.15), FHIR/LOINC 임상 데이터 로더
-│   ├── engines/                      # ScaleEngine 인터페이스 + 근골격/생리 어댑터
+│   ├── plugins/                      # 9대 도메인 바이오 플러그인 & 동적 Entry-Point 레지스트리
+│   ├── twin/                         # UniversalDataNormalizer, TwinStore, 베이지안 TwinUpdater
+│   ├── evolution/                    # AI 모델 진화 슬롯 & Champion-Challenger 레지스트리
+│   ├── engines/                      # ScaleEngine 기본 계약
 │   ├── coupling/                     # Multi-rate Co-Simulation 오케스트레이터
-│   └── cli.py                        # CLI (`hwm status`, `hwm simulate-demo`, `hwm audit-data`)
-├── tests/                            # 단위·통합·보안 가드 테스트
+│   └── cli.py                        # CLI (`hwm status`, `hwm plugins`, `hwm ingest`, `hwm simulate`, `hwm evolution`)
+├── tests/                            # 단위·통합·플러그인·자동동화·보안 가드 테스트
 └── pyproject.toml
 ```
 
@@ -88,18 +94,26 @@ human-worldmodel/
 
 ## 5. 빠른 시작 (Quickstart)
 
-Python 3.11+ 환경에서 개발 모드로 설치하고 데모 시뮬레이션 및 전신 커버리지 현황을 확인할 수 있습니다.
+Python 3.11+ 환경에서 개발 모드로 설치하고 9대 바이오 플러그인, 자동 데이터 동화(`hwm ingest`), 멀티스케일 시뮬레이션을 바로 실행할 수 있습니다.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 
-# 전신 10대 기관계 현재 커버리지 및 10년 목표 현황 조회
-hwm status
+# 등록된 9대 바이오 플러그인 및 네이티브 백엔드 감지 상태 확인
+hwm plugins
 
-# Phase 1-2 근골격 + 대사 생리 멀티스케일 데모 시뮬레이션 실행
-hwm simulate-demo --days 7
+# 합성 검진 CSV / MRI 체적 JSON을 투입해 베이지안 자동 동화 테스트
+hwm ingest data/synthetic/snuh_checkup_sample.csv
+hwm ingest data/synthetic/mri_anatomy_sample.json
+
+# 보정된 전신 9-플러그인 멀티스케일 월드모델 14일 시뮬레이션
+hwm simulate --days 14
+
+# 전신 10대 기관계 커버리지 및 10년 AI 진화 슬롯 조회
+hwm status
+hwm evolution
 
 # 테스트 실행
 pytest

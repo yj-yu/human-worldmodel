@@ -1,0 +1,73 @@
+evolution_policy:
+  promotion_rule: "A challenger AI model replaces the champion only after beating the champion on personal prospective VVUQ benchmarks without violating physiological safety bounds."
+  horizon: "2026-2036"
+
+slots:
+  - slot_id: segmentation_3d
+    capability: "3D Whole-Body Anatomical Segmentation (MRI/CT -> Meshes)"
+    active_model: "TotalSegmentator v2 + 3D Slicer"
+    plugin_id: "bio.imaging_anatomy"
+    benchmark_metric: "anatomical_dice_score"
+    target_threshold: 0.94
+    future_candidates:
+      - "MONAI Vista3D / Next-Gen Zero-Shot 3D Medical Foundation Models"
+      - "4D Longitudinal Deformable Registration Transformers"
+
+  - slot_id: biomechanics_surrogate
+    capability: "Real-Time Musculoskeletal Inverse Dynamics & Motor Control"
+    active_model: "OpenSim / MyoSuite + Calibrated Biophysical Surrogate"
+    plugin_id: "bio.musculoskeletal"
+    benchmark_metric: "joint_angle_rmse_deg"
+    target_threshold: 3.0
+    future_candidates:
+      - "Differentiable MuJoCo / MJX Personalized Neuromusculoskeletal Policies"
+      - "Monocular 4D Biomechanical Foundation Models"
+
+  - slot_id: tissue_fem_surrogate
+    capability: "Continuum Tissue Stress & Remodeling (Disc / Cartilage / Bone)"
+    active_model: "FEBio Reduced-Order Surrogate"
+    plugin_id: "bio.tissue_fem"
+    benchmark_metric: "fem_stress_relative_error_pct"
+    target_threshold: 5.0
+    future_candidates:
+      - "Graph Neural Operators (GNO) trained on Patient-Specific FEBio Ensembles"
+      - "Physics-Informed Neural Networks (PINNs) for Poroviscoelastic Tissue"
+
+  - slot_id: metabolic_timeseries
+    capability: "Longitudinal Metabolic, Glycemic & Autonomic Forecasting"
+    active_model: "Bayesian State-Space Minimal Model"
+    plugin_id: "bio.metabolic_hepatic"
+    benchmark_metric: "postprandial_glucose_mard_pct"
+    target_threshold: 10.0
+    future_candidates:
+      - "Neural ODE / Continuous-Time Latent State-Space Foundation Models"
+      - "Multimodal CGM + Wearable + Lab Personal Fine-Tuned Transformers"
+
+  - slot_id: brain_connectome_ai
+    capability: "Macro Brain Network Dynamics & Sleep/CNS Restoration"
+    active_model: "The Virtual Brain (TVB) Neural Mass Bridge"
+    plugin_id: "bio.neural_brain"
+    benchmark_metric: "functional_connectivity_corr_r"
+    target_threshold: 0.70
+    future_candidates:
+      - "Diffusion-MRI Conditioned Whole-Brain Foundation Models"
+      - "Joint EEG-fMRI-sEMG Multimodal Neuro-Dynamics Models"
+
+  - slot_id: virtual_cell_foundation
+    capability: "Cellular Perturbation & Multi-Omics Pathway Prediction"
+    active_model: "Genomic Prior + Virtual Cell Foundation Adapter"
+    plugin_id: "bio.genomics_virtual_cell"
+    benchmark_metric: "omics_perturbation_direction_acc"
+    target_threshold: 0.80
+    future_candidates:
+      - "Arc Institute Virtual Cell (State / Evo 2+) Personal Fine-Tuned Adapters"
+      - "CZI / Biohub Virtual Biology Cell & Tissue Foundation Models"
+
+  - slot_id: unified_world_model
+    capability: "End-to-End Whole-Body Multiscale Counterfactual World Model"
+    active_model: "Coupled 9-Plugin Multi-Rate Co-Simulator"
+    plugin_id: "bio.ai_worldmodel_surrogate"
+    benchmark_metric: "prospective_ci90_coverage_pct"
+    target_threshold: 85.0
+    future_candidates:
+      - "Distilled Physics-Informed Multimodal Human World Model (2030+)"
