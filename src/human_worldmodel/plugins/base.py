@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import importlib.util
+import math
 import shutil
 from typing import Any
 
-from human_worldmodel.core.state import FidelityLevel, ScaleLevel
+from human_worldmodel.core.state import FidelityLevel, ScaleLevel, UncertaintyBounds
 from human_worldmodel.engines.base import ScaleEngine
 
 
@@ -40,6 +41,9 @@ class BioPluginMetadata:
     native_python_packages: tuple[str, ...] = ()
     native_cli_tools: tuple[str, ...] = ()
     description: str = ""
+    temporal_tier: int = 3
+    substep_dt_seconds: float | None = None
+    fidelity_basis: str = "abstract_surrogate"
 
 
 def bayesian_scalar_update(
@@ -51,9 +55,19 @@ def bayesian_scalar_update(
     """Conjugate Normal-Normal Bayesian update shrinking epistemic uncertainty."""
     p_var = max(prior_std * prior_std, 1e-8)
     o_var = max(obs_std * obs_std, 1e-8)
-    post_var = 1.0 / ((1.0 / p_var) + (1.0 / o_var))
+    if not math.isfinite(o_var):
+        return prior_mean, prior_std
+    if not math.isfinite(p_var):
+        return obs_value, obs_std
+    denom = (1.0 / p_var) + (1.0 / o_var)
+    if denom <= 0.0 or not math.isfinite(denom):
+        return prior_mean, prior_std
+    post_var = 1.0 / denom
     post_mean = post_var * ((prior_mean / p_var) + (obs_value / o_var))
-    return post_mean, post_var**0.5
+    post_std = post_var**0.5
+    if not math.isfinite(post_mean) or not math.isfinite(post_std):
+        return prior_mean, prior_std
+    return post_mean, post_std
 
 
 class BioPlugin(ScaleEngine):
@@ -66,9 +80,59 @@ class BioPlugin(ScaleEngine):
         self.scale = self.metadata.scale
         self.fidelity = FidelityLevel.L0
         self.nominal_dt_seconds = 86400.0
+        self.temporal_tier: int = self.metadata.temporal_tier
+        self.substep_dt_seconds: float | None = self.metadata.substep_dt_seconds
         self._params: dict[str, float] = {}
         self._param_stds: dict[str, float] = {}
         self._evidence_modalities: set[str] = set()
+        self._last_step_telemetry: dict[str, Any] = {}
+        self._native_solver_active: bool = False
+
+    @property
+    def last_step_telemetry(self) -> dict[str, Any]:
+        """Structured non-scalar telemetry (waveforms, regional maps, fidelity tags) from the last step."""
+        return dict(self._last_step_telemetry)
+
+    def _set_step_telemetry(self, telemetry: dict[str, Any]) -> None:
+        """Store ephemeral read-only telemetry produced during the latest step()."""
+        self._last_step_telemetry = dict(telemetry)
+
+    def make_uncertainty_bounds(
+        self,
+        mean: float,
+        *,
+        epistemic_std: float,
+        aleatoric_std: float = 0.0,
+        min_val: float | None = None,
+        max_val: float | None = None,
+        decimals: int = 2,
+    ) -> UncertaintyBounds:
+        """Build 50%/90%/95% UncertaintyBounds with epistemic/aleatoric decomposition."""
+        return UncertaintyBounds.from_mean_std(
+            mean,
+            epistemic_std,
+            aleatoric_std,
+            min_val=min_val,
+            max_val=max_val,
+            decimals=decimals,
+        )
+
+    def effective_fidelity_basis(self) -> str:
+        """Honest fidelity basis tag; upgrades to native_solver only when a native solver is active."""
+        if self._native_solver_active:
+            return "native_solver"
+        if self.metadata.fidelity_basis == "abstract_surrogate" and self.fidelity.rank >= FidelityLevel.L4.rank:
+            return "calibrated_biophysical"
+        return self.metadata.fidelity_basis
+
+    def calibration_status(self) -> str:
+        """Honest UI/dashboard badge distinguishing Abstract/Surrogate vs Subject-Calibrated."""
+        basis = self.effective_fidelity_basis()
+        if basis == "abstract_surrogate":
+            return "Abstract / Surrogate"
+        if self.fidelity.rank >= FidelityLevel.L2.rank or bool(self._evidence_modalities):
+            return "Subject-Calibrated"
+        return "Abstract / Surrogate"
 
     def detect_native_backends(self) -> dict[str, bool]:
         """Inspect whether external scientific Python packages or CLI binaries are installed."""
@@ -102,7 +166,7 @@ class BioPlugin(ScaleEngine):
                 source="calibration",
             )
             for k, v in observations.items()
-            if isinstance(v, (int, float)) and not isinstance(v, bool)
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v))
         ]
         self.assimilate(norm_obs)
 
@@ -117,13 +181,30 @@ class BioPlugin(ScaleEngine):
     ) -> float:
         prior_mean = self._params[key]
         prior_std = self._param_stds.get(key, abs(prior_mean) * 0.15 + 1e-3)
-        post_mean, post_std = bayesian_scalar_update(prior_mean, prior_std, obs_value, obs_std)
+        if (
+            isinstance(obs_value, bool)
+            or not isinstance(obs_value, (int, float))
+            or not math.isfinite(float(obs_value))
+        ):
+            return prior_mean
+        if (
+            isinstance(obs_std, bool)
+            or not isinstance(obs_std, (int, float))
+            or not math.isfinite(float(obs_std))
+            or float(obs_std) <= 0.0
+        ):
+            return prior_mean
+        obs_val_f = float(obs_value)
+        obs_std_f = float(obs_std)
+        post_mean, post_std = bayesian_scalar_update(prior_mean, prior_std, obs_val_f, obs_std_f)
+        if not math.isfinite(post_mean) or not math.isfinite(post_std):
+            return prior_mean
         if min_val is not None:
             post_mean = max(min_val, post_mean)
         if max_val is not None:
             post_mean = min(max_val, post_mean)
         self._params[key] = post_mean
-        self._param_stds[key] = max(post_std, obs_std * 0.25)
+        self._param_stds[key] = min(prior_std, max(post_std, min(obs_std_f, prior_std) * 0.25))
         return post_mean
 
     def _upgrade_fidelity(self, target: FidelityLevel) -> None:
@@ -148,4 +229,5 @@ class BioPlugin(ScaleEngine):
                 self._params[k] = float(v)
         for k, v in saved.get("param_stds", {}).items():
             self._param_stds[k] = float(v)
-        self._evidence_modalities.update(saved.get("evidence_modalities", []))
+        if "evidence_modalities" in saved:
+            self._evidence_modalities = {str(m) for m in saved["evidence_modalities"]}
