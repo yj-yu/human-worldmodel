@@ -89,6 +89,11 @@ for region in ("chest", "abdomen", "forearm", "hand", "knee", "foot"):
     }
 
 
+# Render the tall navigator last so prior square crops remain unchanged.
+VIEWS["spine"] = {"layers": {}, "mask": {"spine": 1, "discs": 1}}
+VIEWS["spine-map"] = {"layers": {}, "mask": {"spine": 1, "discs": 1}}
+
+
 def chapter_images(assets, data):
     with sync_playwright() as pw:
         browser = pw.chromium.launch(
@@ -129,6 +134,15 @@ def chapter_images(assets, data):
                     options.mask=Object.fromEntries(study.groups.map(name=>[name,1]));
                     if(options.gut==="oral")options.plane=[-1,0,0,-.0028];
                     if(options.gut==="stomach")options.plane=[0,0,-1,.064];
+                }
+                if(key==="spine"){
+                    options.view=AnatomyBook.spineView(atlas,"column_L4");
+                    options.include=AnatomyBook.spineStudy("column_L4").include;
+                }
+                if(key==="spine-map"){
+                    canvas.style.height="640px";
+                    options.view=AnatomyBook.spineMap;
+                    options.include=AnatomyBook.spineStudy("column_all").include;
                 }
                 if(key==="skull"){
                     options.view=AnatomyBook.skullView("skull_surface");

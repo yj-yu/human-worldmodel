@@ -311,6 +311,71 @@ for (const p of reduced.parts) assert.equal(finishCode(p), fullFinish.get(p.key)
 assert.equal(ref.groups.get('ocular attachments').parts.length, 9);
 assert.equal(refGroups[ref.parts.find(p => p.key === 'FJ1320').group][0], 'nervous');
 
+// Verify each linked interval against source coordinates and project the
+// actual vertices at phone and desktop aspect ratios, with rigid offsets.
+for (const name of ['spine', 'spine-map']) {
+  assert.match(AtlasData.chapterImages[name], /^data:image\/webp;base64,/);
+}
+const columnRef = { groups: ref.groups, byKey: new Map(ref.parts.map(p => [p.key,p])) };
+const {spinalColumn, spineStudy, spineKey, spineView, spinePart} = AnatomyBook;
+assert.equal(spinalColumn.length, 25);
+assert.equal(spinalColumn[0].disc, null);
+assert.equal(spinalColumn.at(-1).bone, 'FJ3393');
+assert.equal(spinalColumn.filter(row => row.disc).length, 23);
+for (const [i,row] of spinalColumn.entries()) {
+  const vertebra = columnRef.byKey.get(row.bone);
+  assert.equal(vertebra.group, 'spine');
+  assert.equal(spinePart(row.bone).row, row);
+  if (!row.disc) continue;
+  const disc = columnRef.byKey.get(row.disc);
+  const lower = columnRef.byKey.get(spinalColumn[i+1].bone);
+  assert.equal(disc.group, 'discs');
+  assert.equal(spinePart(row.disc).label, row.interval);
+  assert.ok(vertebra.bounds.center[1] > disc.bounds.center[1] &&
+    disc.bounds.center[1] > lower.bounds.center[1], row.code);
+}
+assert.deepEqual(spineStudy('column_T12').ids, ['FJ3156', 'FJ3211', 'FJ3157']);
+assert.deepEqual(spineStudy('column_L4').ids, ['FJ3165', 'FJ3216', 'FJ3168']);
+assert.equal(spineStudy('column_all').ids.length, 48);
+assert.equal(spineStudy('column_C1').ids.length, 2);
+assert.equal(spineStudy('column_S1'), undefined);
+for (const area of ['all','cervical','thoracic','lumbar',...spinalColumn.slice(0,-1).map(r => r.code)]) {
+  const ids = spineStudy(spineKey(area)).ids;
+  for (const mode of ['surface','section','split']) {
+    const key = spineKey(area, mode === 'split');
+    const study = spineStudy(key);
+    const members = ref.parts.filter(study.include);
+    assert.deepEqual(members.map(p => p.key).sort(), [...ids].sort());
+    assert.ok(study.labels.every(k => ids.includes(k)));
+    assert.ok(AnatomyBook.validStudy(key,2,null) && !AnatomyBook.validStudy(key,3,null));
+    if (study.split) {
+      const y = ids.map(k => study.offset(columnRef.byKey.get(k))[1]);
+      assert.ok(y.every((v,i) => i===0 || v<y[i-1]));
+    }
+    const mid = .5*(Math.min(...members.map(p => p.bounds.min[0])) + Math.max(...members.map(p => p.bounds.max[0])));
+    for (const aspect of [.62,1.6]) {
+      const section = mode === 'section';
+      const view = spineView(columnRef,key,aspect,section,aspect<1?320:950);
+      const camera = new math.OrbitCamera(view);
+      const m = camera.getViewProjMatrix(aspect);
+      let extent = 0;
+      for (const p of members) {
+        const v = columnRef.groups.get(p.group).geometry.positions;
+        const dy = study.offset?.(p)?.[1] || 0;
+        for (let j = p.vertex*3; j < (p.vertex+p.n)*3; j+=3) {
+          const x=v[j], y=v[j+1]+dy, z=v[j+2];
+          if (section && x>mid) continue;
+          const w = m[3]*x + m[7]*y + m[11]*z + m[15];
+          const u = m[0]*x + m[4]*y + m[8]*z + m[12];
+          const t = m[1]*x + m[5]*y + m[9]*z + m[13];
+          extent = Math.max(extent, Math.abs(u)/w, Math.abs(t)/w);
+        }
+      }
+      assert.ok(extent > .64 && extent < .85, [key,mode,aspect,extent]);
+    }
+  }
+}
+
 // Match the arch map to both the original names and the FDI quadrants.
 assert.match(AtlasData.chapterImages.skull, /^data:image\/webp;base64,/);
 const jaw = ref.groups.get('skull');

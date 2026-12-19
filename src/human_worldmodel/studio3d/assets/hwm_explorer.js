@@ -19,6 +19,14 @@
     gutView,
     skullStudy,
     skullView,
+    spinalColumn,
+    spineAreas,
+    spineStudy,
+    spinePart,
+    spineKey,
+    spineView,
+    spineMap,
+    partStudy,
     toothCode,
     toothKey,
     eyeStudy,
@@ -464,9 +472,42 @@
     };
   }
 
+  // Every rendered pass and the focus camera must share the same rigid offset.
+  const boneStudy = (key) => skullStudy(key) || spineStudy(key);
+  function boneBounds(part, key) {
+    const delta = boneStudy(key)?.offset?.(part);
+    if (!delta) return part.bounds;
+    const move = (v) => v.map((x, i) => x + delta[i]);
+    return MathLib.computeBounds([...move(part.bounds.min), ...move(part.bounds.max)]);
+  }
+  function boneTransition(ctx) {
+    const { camera, ui } = ctx;
+    let current = null;
+    function begin(previous, study, returnTo) {
+      const flight = camera._fly;
+      const closing = previous && previous === returnTo && previous.offset;
+      const expanding = previous && study !== previous && study.offset;
+      current = flight && (closing || expanding) ? { flight, study, closing } : null;
+    }
+    function layout(study) {
+      if (!study) return {};
+      const flight = camera._fly;
+      let factor = 1,
+        offset = study.offset;
+      if (flight && flight === current?.flight && current.study === study) {
+        const t = MathLib.Easing.cubicInOut(flight.elapsed / flight.duration);
+        if (current.closing) {
+          offset = current.closing;
+          factor = 1 - t;
+        } else factor = t;
+      }
+      return { boneSpread: factor, boneOffset: offset, exposeBone: !!study.dental || !!offset || ui.cut };
+    }
+    return { begin, layout };
+  }
+
   function skullExplorer(ctx) {
-    const { ui, ref, scene, state, camera, $, all, press, shell, catalog, setSheet, saveView, fit, canUseMesh } =
-      ctx;
+    const { ui, ref, scene, state, $, all, press, shell, catalog, setSheet, saveView, fit, canUseMesh } = ctx;
     const modes = {
       surface: 'skull_surface',
       base: 'skull_surface',
@@ -475,8 +516,6 @@
       upper: 'dental_upper',
       lower: 'dental_lower',
     };
-    let separating = null,
-      closing = null;
     function mode() {
       const study = skullStudy(ui.only);
       if (!study || !canUseMesh()) return null;
@@ -492,7 +531,8 @@
       const study = skullStudy(key);
       const focus = ref.byKey.get(toothKey(code));
       if (code != null && (!focus || !study.include(focus))) return false;
-      const before = mode();
+      const before = mode(),
+        previous = skullStudy(ui.only);
       const keep = ui.part && study.dental && skullStudy(ui.only)?.dental && study.include(ui.part);
       saveView();
       ctx.closeSearch();
@@ -518,31 +558,8 @@
       $('mobile-selection').hidden = true;
       ctx.selectComponent('skeleton_cranium');
       fit(key);
-      separating = study.offset && before && name !== before ? camera._fly : null;
-      closing = before === 'split' && key === 'skull_surface' ? camera._fly : null;
+      ctx.bones.begin(previous, study, key === 'skull_surface' ? skullStudy('skull_exploded') : null);
       return true;
-    }
-    function layout() {
-      const flight = camera._fly;
-      const study = skullStudy(ui.only);
-      if (!study) return {};
-      const returning = flight && flight === closing;
-      let factor = 1;
-      if (flight && (returning || flight === separating)) {
-        const t = MathLib.Easing.cubicInOut(flight.elapsed / flight.duration);
-        factor = returning ? 1 - t : t;
-      }
-      return {
-        boneSpread: factor,
-        boneOffset: returning ? skullStudy('skull_exploded').offset : study.offset,
-        exposeBone: study.dental || !!study.offset || !!returning || ui.cut,
-      };
-    }
-    function bounds(part, key) {
-      const delta = skullStudy(key)?.offset?.(part);
-      if (!delta) return part.bounds;
-      const move = (v) => v.map((x, i) => x + delta[i]);
-      return MathLib.computeBounds([...move(part.bounds.min), ...move(part.bounds.max)]);
     }
     function teethChart(holder, make) {
       const study = skullStudy(ui.only);
@@ -635,8 +652,248 @@
     function bind() {
       for (const b of all('[data-skull]')) b.onclick = () => change(b.dataset.skull);
     }
-    return { mode, change, layout, view, bounds, list, sync, bind };
+    return { mode, change, view, list, sync, bind };
   }
+  function spinalExplorer(ctx) {
+    const { ui, ref, scene, state, $, all, press, shell, catalog, setSheet, saveView, fit, canUseMesh } = ctx;
+    const levels = spinalColumn.slice(0, -1);
+    function mode() {
+      const study = spineStudy(ui.only);
+      if (!study || !canUseMesh()) return null;
+      return study.split ? 'split' : ui.cut ? 'section' : 'surface';
+    }
+    function view(key, aspect) {
+      return spineView(ref, key, aspect, ui.cut && ui.axis === 0 && !ui.flip, ctx.canvas.clientWidth || Infinity);
+    }
+    function change(area, name = 'surface', selected = null) {
+      if (
+        !ref ||
+        scene.customMeshes.size ||
+        typeof area !== 'string' ||
+        !['surface', 'section', 'split'].includes(name)
+      )
+        return false;
+      const study = spineStudy(spineKey(area, name === 'split'));
+      if (study?.area !== area) return false;
+      const requested = selected && ref.byKey.get(selected);
+      if (selected && (!requested || !study.include(requested))) return false;
+      const before = spineStudy(ui.only);
+      const part = requested || (before && ui.part && study.include(ui.part) ? ui.part : null);
+      saveView();
+      ctx.closeSearch();
+      setSheet(null);
+      if (!before || state.activeScale !== 2 || state.subFocus) ctx.setScale(2, true);
+      Object.assign(ui, {
+        only: study.key,
+        focus: study.key,
+        part,
+        hover: null,
+        where: null,
+        free: false,
+        hideRight: false,
+        cut: name === 'section',
+        depth: 0.5,
+        axis: 0,
+        flip: false,
+        rotate: false,
+        restoredBasis: 0,
+      });
+      press($('rotate'), false);
+      $('slice-depth').value = '50';
+      $('mobile-selection').hidden = true;
+      // Moving the camera along the now hidden spine would leave the
+      // viewport empty between two distant, non-overlapping intervals.
+      fit(study.key, !!before && (before.end < study.start || before.start > study.end));
+      ctx.bones.begin(before?.area === area ? before : null, study, spineStudy(spineKey(area, true)));
+      ctx.selectComponent('skeleton_spine');
+      return true;
+    }
+    function describe(study) {
+      if (study.area === 'C1')
+        return language.ko
+          ? '고리뼈(C1)는 머리를 받칩니다. 중쇠뼈(C2)의 치아돌기를 축으로 고리뼈가 회전하며, 두 뼈 사이에는 추간판이 없습니다.'
+          : 'The atlas (C1) supports the head and pivots around the dens of the axis (C2). There is no intervertebral disc at this level.';
+      if (ui.cut)
+        return language.ko
+          ? '절단면을 움직여 속질뼈와 추간판을 비교해 보세요. 뼈의 그물 구조와 수핵을 감싸는 섬유륜 무늬는 설명을 위해 표현했습니다.'
+          : 'Move the plane through the bone and disc. The trabeculae and the rings around the blue disc nucleus are illustrative.';
+      if (study.area === 'L5' || study.area === 'lumbar')
+        return language.ko
+          ? '요추가 천골과 만나는 경사를 살펴보세요. L5–S1에서 S1은 천골의 첫 마디입니다. 원자료는 천골을 하나의 뼈로 표현합니다.'
+          : 'Notice the slope at the base of the lumbar spine. S1 marks the top of the sacrum, represented here as a single bone.';
+      if (study.pair)
+        return language.ko
+          ? '두 척추뼈 사이에 추간판이 놓여 있습니다. 분해도에서 척추체와 뒤쪽의 척추구멍을 비교해 보세요.'
+          : 'The disc sits between two vertebral bodies. Explode the view to find the opening behind each body that forms the spinal canal.';
+      if (study.area === 'cervical')
+        return language.ko
+          ? '머리를 받치는 경추 일곱 개를 비교해 보세요. 맨 위의 두 뼈 사이에는 추간판이 없습니다.'
+          : 'Compare the seven vertebrae that support the head. The first disc lies below the second vertebra.';
+      if (study.area === 'thoracic')
+        return language.ko
+          ? '흉추는 갈비뼈와 관절을 이룹니다. 모형을 돌려 뒤쪽으로 길게 뻗은 가시돌기를 따라가 보세요.'
+          : 'The ribs articulate with thoracic vertebrae. Rotate the model to trace the long spinous processes down the back.';
+      return language.ko
+        ? '경추에서 천골까지 척추의 굽이를 따라가 보세요. 아래 그림이나 상단 메뉴에서 한 구간을 선택하면 관절을 확대할 수 있습니다.'
+        : 'Trace the curves from the neck to the sacrum. Choose a level on the side view or in the top menu to inspect a joint.';
+    }
+    function link(holder, make, p) {
+      const level = spinePart(p?.key)?.row;
+      const area = level ? (level.interval ? level.code : 'L5') : 'all';
+      const label = level ? spineStudy(spineKey(area)).name + ' · ' + t('Explore the spine') : 'Explore the spine';
+      const button = make('button', label, 'open-related');
+      button.insertAdjacentHTML('beforeend', icon('arrow'));
+      button.onclick = () => change(area, 'surface', level ? p.key : null);
+      holder.append(button);
+    }
+    // The thumbnail is drawn with spineMap, looking down the X axis.
+    // Project the real centers to avoid assuming regularly spaced discs.
+    function project(key, edge = 'center') {
+      const p = ref.byKey.get(key).bounds;
+      const depth = spineMap.radius + spineMap.target[0] - p.center[0];
+      return 0.5 - (p[edge][1] - spineMap.target[1]) / (2 * depth * Math.tan((spineMap.fovDeg * Math.PI) / 360));
+    }
+    function navigator(study, make) {
+      const map = make('button', '', 'spine-map');
+      const image = new Image(184, 640);
+      image.src = chapterImages['spine-map'];
+      image.alt = '';
+      const band = make('i');
+      const top = project(spinalColumn[study.start].bone, 'max');
+      const bottom = project(spinalColumn[study.end].bone, 'min');
+      band.style.top = 100 * top + '%';
+      band.style.height = 100 * (bottom - top) + '%';
+      const hint = make('span');
+      hint.hidden = true;
+      const nearest = (e) => {
+        const box = map.getBoundingClientRect();
+        const h = (e.clientY - box.top) / box.height;
+        let best = null,
+          distance = Infinity;
+        for (const row of levels) {
+          const center = row.disc ? project(row.disc) : 0.5 * (project(row.bone) + project(spinalColumn[1].bone));
+          const d = Math.abs(h - center);
+          if (d < distance) {
+            distance = d;
+            best = row;
+          }
+        }
+        return best;
+      };
+      const focus = levels[study.pair ? study.start : Math.floor((study.start + study.end - 1) / 2)];
+      map.setAttribute('aria-label', t('Spinal level') + ' · ' + focus.interval);
+      map.onpointermove = (e) => {
+        const row = nearest(e);
+        hint.textContent = row.interval;
+        hint.hidden = false;
+        hint.style.top = 100 * (row.disc ? project(row.disc) : project(row.bone)) + '%';
+      };
+      map.onpointerleave = () => {
+        hint.hidden = true;
+      };
+      map.onclick = (e) => change((e.detail ? nearest(e) : focus).code, mode());
+      map.append(image, band, hint);
+      return map;
+    }
+    function list(holder, make) {
+      const study = spineStudy(ui.only);
+      const nav = make('div', '', 'spine-nav');
+      const shortcuts = make('div', '', 'spine-shortcuts');
+      for (const id of ['all', ...spineAreas.map((a) => a[0])]) {
+        const region = spineStudy(spineKey(id));
+        const button = make('button', language.primary(region));
+        button.append(
+          make(
+            'small',
+            id === 'all' ? 'C1–S1' : spinalColumn[region.start].code + '–' + spinalColumn[region.end].code,
+          ),
+        );
+        button.dataset.spineArea = id;
+        press(button, id === study.area);
+        button.onclick = () => change(id, mode());
+        shortcuts.append(button);
+      }
+      nav.append(navigator(study, make), shortcuts);
+      holder.append(make('h3', t('Spinal levels'), 'region-heading'), nav);
+      const more = make('div', '', 'spine-steps');
+      const index = study.pair ? study.start : null;
+      if (study.pair) {
+        for (const step of [-1, 1]) {
+          const next = levels[index + step];
+          const title = t(step < 0 ? 'Previous level' : 'Next level');
+          const b = make('button', next?.interval || title);
+          b.setAttribute('aria-label', title + (next ? ' · ' + next.interval : ''));
+          b.disabled = !next;
+          b.dataset.step = step;
+          b.insertAdjacentHTML(step < 0 ? 'afterbegin' : 'beforeend', icon('arrow'));
+          b.onclick = () => change(next.code, mode());
+          more.append(b);
+        }
+      } else {
+        const row = levels[{ all: 22, cervical: 0, thoracic: 11, lumbar: 22 }[study.area]];
+        const b = make('button', row.interval + ' · ' + t('Spinal level'));
+        b.insertAdjacentHTML('beforeend', icon('arrow'));
+        b.onclick = () => change(row.code, mode());
+        more.append(b);
+      }
+      holder.append(more);
+      const group = make('details', '', 'nearby path-pieces spine-list');
+      group.open = study.pair;
+      group.append(make('summary', t('Structures') + ' · ' + study.ids.length));
+      for (const key of study.ids) {
+        const row = make('button', language.primary(catalog.book.get(key)));
+        const level = spinePart(key);
+        row.dataset.spinePart = key;
+        row.append(make('small', t(level.label)));
+        press(row, ui.part?.key === key);
+        row.onclick = () => {
+          setSheet(null);
+          if (ui.focus !== ui.only) fit(ui.only);
+          ctx.tap(key);
+        };
+        group.append(row);
+      }
+      holder.append(group);
+    }
+    function sync() {
+      const current = mode();
+      shell.classList.toggle('spine-study', !!current);
+      $('spine-mode').hidden = !current;
+      if (!current) return;
+      const study = spineStudy(ui.only);
+      const select = $('spine-select');
+      if (select.lang !== document.documentElement.lang || !select.options.length) {
+        select.lang = document.documentElement.lang;
+        const title = (id) => language.primary(spineStudy(spineKey(id)));
+        select.replaceChildren(new Option(title('all'), 'all'));
+        for (const [id, en, ko, start, end] of spineAreas) {
+          const region = document.createElement('optgroup');
+          region.label = language.ko ? ko : en;
+          region.append(new Option(title(id), id));
+          for (const row of levels.slice(start, end + 1)) region.append(new Option(row.interval, row.code));
+          select.append(region);
+        }
+      }
+      select.value = study.area;
+      const labels = language.ko ? ['전체', '경추', '흉추', '요추'] : ['Spine', 'Neck', 'Chest', 'Lumbar'];
+      $('spine-mode').querySelector('span').textContent = study.pair
+        ? study.name
+        : labels[spineAreas.findIndex((r) => r[0] === study.area) + 1];
+      for (const button of all('[data-spine]')) press(button, button.dataset.spine === current);
+      $('reference-type').textContent = t('BodyParts3D 4.0 · Spine');
+      $('stage-note').textContent = study.split
+        ? t('Exploded diagram')
+        : ui.cut
+          ? t('Section')
+          : language.primary(study);
+    }
+    function bind() {
+      for (const b of all('[data-spine]')) b.onclick = () => change(spineStudy(ui.only).area, b.dataset.spine);
+      $('spine-select').onchange = (e) => change(e.target.value, mode());
+    }
+    return { view, mode, change, sync, list, link, bind, describe };
+  }
+
   function digestiveExplorer(ctx) {
     const {
       ui,
@@ -1626,9 +1883,7 @@
     const entry = () =>
       ui.part
         ? catalog.book.get(ui.part.key)
-        : vesselStudy(ui.only) ||
-          gutStudy(ui.only) ||
-          skullStudy(ui.only) ||
+        : partStudy(ui.only) ||
           eyeStudy(ui.only) ||
           catalog.concepts.get(ui.only) ||
           catalog.book.get(scene.selectedComponentId);
@@ -1709,6 +1964,7 @@
       if (lung.whole()) return lung.view(w);
       if (gutStudy(ui.only)) return gutView(ui.only, w);
       if (skullStudy(ui.only)) return skull.view(ui.only, w);
+      if (spineStudy(ui.only)) return spine.view(ui.only, w);
       if (eyeStudy(ui.only)) return eye.view(ui.only, w);
       if (brainMode()) return brainView(ui.only, w);
       if (abdomen.organ()) return abdomen.view(ui.only || 'organ_liver', w);
@@ -1911,7 +2167,7 @@
       if (ref && key === 'organ_lungs') return lung.separated() ? ref.lungs.splitBounds : ref.lungs.bounds;
       if (ref?.byKey.has(key)) {
         const part = ref.byKey.get(key);
-        if (skullStudy(ui.only)) return skull.bounds(part, ui.only);
+        if (boneStudy(ui.only)) return boneBounds(part, ui.only);
         if (part.frontBounds && ui.only === 'eye_optics') return part.frontBounds;
         if (
           (part.lungStudy && lung.separated()) ||
@@ -1934,15 +2190,16 @@
       const list = GROUPS[key];
       if (list && ref) {
         const vertices = [];
+        const bone = boneStudy(key);
         for (const name of list)
           for (const p of ref.groups.get(name)?.parts || []) {
             if (gutStudy(key) && !gutStudy(key).include(p) && !gutStudy(key).guide?.(p)) continue;
-            if (skullStudy(key) && !skullStudy(key).include(p)) continue;
+            if (bone && !bone.include(p)) continue;
             if (eyeStudy(key) && !eyeStudy(key).include(p)) continue;
             if (airwayStudy(key) && !airwayStudy(key).include(p)) continue;
             if (key === 'cerebral_circle' && !ref.inCircle(p.key)) continue;
-            const box = skullStudy(key)
-              ? skull.bounds(p, key)
+            const box = bone
+              ? boneBounds(p, key)
               : key === 'liver_segments'
                 ? p.splitBounds
                 : key === 'eye_optics'
@@ -2000,6 +2257,7 @@
           if (key === 'organ_lungs') view = lung.view(vf());
           if (gutStudy(key)) view = gutView(key, vf());
           if (skullStudy(key)) view = skull.view(key, vf());
+          if (spineStudy(key)) view = spine.view(key, vf());
           if (eyeStudy(key)) view = eye.view(key, vf());
           if (airwayStudy(key)) view = lung.airwayView(key, vf());
           if (key === 'organ_heart')
@@ -2272,7 +2530,7 @@
         const beat = phase > 0.4 ? 0 : Math.pow(Math.sin((phase * Math.PI) / 0.4), 2);
         const airway = airwayStudy(ui.only);
         const digestive = gutStudy(ui.only);
-        const cranium = skullStudy(ui.only);
+        const bone = boneStudy(ui.only);
         const optics = eyeStudy(ui.only);
         ui.beat =
           ui.where || ui.flow || tree || digestive || optics || airway || concept || !renderer.webgl2 ? 0 : beat;
@@ -2281,15 +2539,14 @@
           arterialView,
           abdominalView,
           guide: digestive?.guide,
-          include:
-            concept?.include || digestive?.include || cranium?.include || optics?.include || airway?.include,
-          ...skull.layout(),
+          include: concept?.include || digestive?.include || bone?.include || optics?.include || airway?.include,
+          ...bones.layout(bone),
           eyeSpread: eye.spread(),
           uncoveredEye: concept && !concept.hasIris,
           trace: concept && ui.part,
           keepDetail:
             !!digestive ||
-            !!cranium ||
+            !!bone ||
             !!optics ||
             !!airway ||
             concept?.triangles <= 235000 ||
@@ -2352,6 +2609,8 @@
       }
     }
     function visit(key, auto = true) {
+      const column = spineStudy(key);
+      if (column) return spine.change(column.area, column.split ? 'split' : 'surface');
       const item = catalog.book.get(key);
       if (!item) return false;
       const { part } = item;
@@ -2724,11 +2983,12 @@
       const airway = airwayStudy(ui.only);
       const optics = eyeStudy(ui.only);
       const cranium = skullStudy(ui.only);
+      const column = spineStudy(ui.only);
       const tree = vesselStudy(ui.only);
       const digestive = gutStudy(ui.only);
       const overview = vessels.overview() && !tree;
       const regionGuide = (overview || (tree && !p)) && vessels.guide();
-      const alt = !p && (organStudy || airway || optics || tree || cranium || digestive);
+      const alt = !p && (organStudy || airway || optics || tree || cranium || column || digestive);
       const renalCut = !p && abdomen.organ() === 'kidneys' && abdomen.mode() === 'section';
       let heading = language.primary(info),
         sub = language.secondary(info);
@@ -2777,6 +3037,11 @@
               : 'Reference anatomy',
         );
         if (gut.mode() === 'section') desc = language.about('gut_section', ABOUT.gut_section);
+      } else if (column) {
+        tag = t(
+          column.split ? 'Separate pieces · same scale' : ui.cut ? 'Illustrative section' : 'Reference anatomy',
+        );
+        desc = spine.describe(column);
       } else if (cranium) {
         const base = skull.mode() === 'base';
         if (base) bilingual('Cranial base', '두개저');
@@ -2865,6 +3130,7 @@
         !!tree ||
         !!digestive ||
         !!cranium ||
+        !!column ||
         arteryScope(ui.only) ||
         !!organStudy ||
         !!optics ||
@@ -2997,6 +3263,8 @@
       else if (canUseMesh() && (p?.group === 'digestive' || toothCode(p?.key) || cranium?.dental)) {
         gut.openFrom(p, section, make);
       }
+      if (column) spine.list(section, make);
+      else if (canUseMesh() && (mapped === 'skeleton_spine' || spinePart(p?.key))) spine.link(section, make, p);
       if (cranium) skull.list(section, make);
       else if (
         canUseMesh() &&
@@ -3041,7 +3309,7 @@
         section.append(pieces);
       }
       const targets =
-        tree || cranium || organStudy || airway || optics || concept
+        tree || cranium || column || organStudy || airway || optics || concept
           ? []
           : [...(p && mapped ? [mapped] : []), ...(arterial ? [] : related)]
               .filter((k) => !step?.keys.includes(k))
@@ -3117,6 +3385,7 @@
       abdomen.sync();
       gut.sync();
       skull.sync();
+      spine.sync();
       eye.sync();
       vessels.sync();
       if (brainMode() && !ui.cut)
@@ -3188,6 +3457,10 @@
     controls.vessels = vessels;
     const gut = digestiveExplorer(controls);
     controls.gut = gut;
+    const bones = boneTransition(controls);
+    controls.bones = bones;
+    const spine = spinalExplorer(controls);
+    controls.spine = spine;
     const skull = skullExplorer(controls);
     controls.skull = skull;
     const eye = eyeExplorer(controls);
@@ -3253,6 +3526,7 @@
       circulation.bind();
       gut.bind();
       skull.bind();
+      spine.bind();
       eye.bind();
       vessels.bind();
       lung.bind();
@@ -3318,6 +3592,8 @@
       setDigestiveMode: gut.change,
       getSkullMode: skull.mode,
       setSkullMode: skull.change,
+      getSpineMode: spine.mode,
+      setSpineView: spine.change,
       getEyeMode: eye.mode,
       setEyeMode: eye.change,
       getVesselMode: vessels.mode,

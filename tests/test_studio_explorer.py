@@ -250,6 +250,44 @@ def test_bone_section_keeps_materials_and_selection(studio):
     assert page.evaluate("!view.getSlice()")
 
 
+def test_spine_levels_keep_disc_identity_and_mobile_labels(studio):
+    page, _ = studio
+    page.set_viewport_size({"width": 390, "height": 844})
+    open_studio(page, "#l4-l5-section")
+    assert page.evaluate("view.getIsolated()") == "column_L4"
+    assert page.evaluate("view.getSpineMode()") == "section"
+    assert page.evaluate("view.getSlice().slice(0,3)") == [-1, 0, 0]
+    assert page.locator("#spine-select option").count() == 28
+    assert rendered_frame(page)["cutTriangles"] > 0
+    page.click("#language")
+    assert "추간판" in page.inner_text("#anatomy-heading")
+    page.click("[data-spine=split]")
+    page.wait_for_function("document.querySelectorAll('.callout:not([hidden])').length===3")
+    hits = page.evaluate("""() => {
+        const box = document.querySelector('canvas').getBoundingClientRect();
+        return Array.from(document.querySelectorAll('.callout:not([hidden])'), el =>
+            [el.dataset.key, view.pick(box.x + Number(el.dataset.x), box.y + Number(el.dataset.y))]);
+    }""")
+    assert sorted(hits) == [[key, key] for key in ("FJ3165", "FJ3168", "FJ3216")]
+    page.click(".callout[data-key=FJ3216]")
+    code = page.evaluate("view.getViewCode()")
+    assert "/FJ3216/column_L4_split/" in code
+    assert not page.evaluate("s=>view.openViewCode(s)", code.replace("FJ3216", "FJ3215"))
+    assert not page.evaluate("s=>view.openViewCode(s)", code.replace("/L2/", "/L1/"))
+    assert not page.evaluate("view.setSpineView('C1','split','FJ3216')")
+    assert page.evaluate("view.getViewCode()") == code
+    page.select_option("#spine-select", "C1")
+    assert page.evaluate("view.getIsolated()") == "column_C1_split"
+    assert page.locator("[data-spine-part]").count() == 2
+    assert page.evaluate("s=>view.openViewCode(s)", code)
+    assert page.evaluate("view.getViewCode()") == code
+    assert page.evaluate("view.search('L4/L5')[0]") == "column_L4"
+    assert page.evaluate("view.visit('column_L5')")
+    assert page.locator("[data-spine-part=FJ3393]").count() == 1
+    assert page.evaluate("view.openChapter('skull') && view.getSpineMode()===null")
+    assert page.is_hidden("#spine-mode")
+
+
 def test_disc_section_keeps_one_id_and_describes_illustrative_layers(studio):
     page, _ = studio
     open_studio(page, "#FJ3216")

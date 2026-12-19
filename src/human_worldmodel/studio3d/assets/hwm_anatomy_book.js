@@ -236,7 +236,12 @@
     function search(query) {
       const q = canonical(query);
       const code = concepts.get(q.toUpperCase());
-      if (!code) return findEntries(searchable, query);
+      if (!code) {
+        const results = findEntries(searchable, query);
+        const level = ref && spineMatch(query);
+        if (level) results.unshift(level);
+        return results;
+      }
       // A separate 3.0 lung lobe can share the FMA code with 4.0 vessels.
       const lobes = entries.filter((e) => e.part?.lungStudy && e.part.fma === code.key);
       const members = code.offsets.map((i) => book.get(ref.parts[i].key));
@@ -432,9 +437,10 @@
   });
   const arteryScope = (key) => key === 'cerebral_arteries' || key === 'cerebral_circle';
   const abdominalStudy = (key) => (Object.hasOwn(ABDOMEN, key) ? ABDOMEN[key] : null);
+  const partStudy = (key) => vesselStudy(key) || gutStudy(key) || skullStudy(key) || spineStudy(key);
   function validStudy(key, scale, sub) {
     if (gutStudy(key)) return scale === 3 && !sub;
-    if (skullStudy(key)) return scale === 2 && !sub;
+    if (skullStudy(key) || spineStudy(key)) return scale === 2 && !sub;
     if (vesselStudy(key)) return scale === 1 && !sub;
     if (eyeStudy(key)) return scale === 4 && !sub;
     if (arteryScope(key)) return scale === 4;
@@ -1006,6 +1012,185 @@
     if (base) return pose([-0.00065, 1.598, -0.006], 0.387, 0, 1.42, 0.91);
     return pose([-0.00065, 1.599, 0.004], 0.428, -0.52, 0.123, 0.92);
   }
+  // In anatomical order. The disc ID belongs to the interval below
+  // the named vertebra. Atlas and axis articulate without a disc.
+  // FJ3211 has a generic source name, retained in the inspector. Its
+  // position between T12 and L1 is checked against the source geometry.
+  const spinalColumn = [
+    ['C1', 3176],
+    ['C2', 3177, 3202],
+    ['C3', 3161, 3213],
+    ['C4', 3164, 3218],
+    ['C5', 3167, 3219],
+    ['C6', 3170, 3220],
+    ['C7', 3172, 3221],
+    ['T1', 3158, 3222],
+    ['T2', 3160, 3223],
+    ['T3', 3163, 3224],
+    ['T4', 3166, 3203],
+    ['T5', 3169, 3204],
+    ['T6', 3171, 3205],
+    ['T7', 3173, 3206],
+    ['T8', 3174, 3207],
+    ['T9', 3175, 3208],
+    ['T10', 3154, 3209],
+    ['T11', 3155, 3210],
+    ['T12', 3156, 3211],
+    ['L1', 3157, 3212],
+    ['L2', 3159, 3214],
+    ['L3', 3162, 3215],
+    ['L4', 3165, 3216],
+    ['L5', 3168, 3217],
+    ['S1', 3393],
+  ].map(([code, bone, disc], index) => ({ code, bone: 'FJ' + bone, disc: disc ? 'FJ' + disc : null, index }));
+  const spineAreas = [
+    ['cervical', 'Cervical spine', '경추', 0, 6],
+    ['thoracic', 'Thoracic spine', '흉추', 7, 18],
+    ['lumbar', 'Lumbar spine & sacrum', '요추와 천골', 19, 24],
+  ];
+  const spineLevels = new Map(),
+    spineViews = new Map(),
+    spineRoutes = new Map();
+  const spineStudy = (key) => spineViews.get(key);
+  const spinePart = (key) => spineLevels.get(key);
+  const spineKey = (area, split = false) => 'column_' + area + (split ? '_split' : '');
+  function registerSpine(area, name, ko, start, end, path) {
+    const pair = end === start + 1;
+    const members = spinalColumn.slice(start, end + 1);
+    const byId = new Map();
+    for (const { bone, disc, index } of members) {
+      byId.set(bone, index);
+      if (disc && index < end) byId.set(disc, index + 0.5);
+    }
+    const labels = pair
+      ? [...byId.keys()]
+      : members
+          .filter((item, i) => i === 0 || item.index === end || i % Math.ceil((end - start) / 6) === 0)
+          .map((item) => item.bone);
+    for (const split of [false, true]) {
+      const key = spineKey(area, split);
+      const layout = new Map();
+      if (split) {
+        const gap = pair
+          ? start < 7
+            ? 0.019
+            : 0.03
+          : area === 'all'
+            ? 0.016
+            : area === 'cervical'
+              ? 0.022
+              : 0.029;
+        for (const [id, i] of byId) layout.set(id, [0, ((start + end) * 0.5 - i) * gap, 0]);
+      }
+      const groups = byId.size === 2 ? ['spine'] : ['spine', 'discs'];
+      const study = {
+        key,
+        area,
+        name,
+        caption: name,
+        ko,
+        start,
+        end,
+        pair,
+        split,
+        groups,
+        labels,
+        path,
+        ids: [...byId.keys()],
+        include: (p) => byId.has(p.key),
+        offset: split ? (p) => layout.get(p.key) : null,
+      };
+      spineViews.set(key, study);
+      GROUPS[key] = groups;
+    }
+    spineRoutes.set(path, area);
+  }
+  registerSpine('all', 'Spine', '척추', 0, 24, 'spine');
+  for (const [area, en, ko, a, b] of spineAreas) registerSpine(area, en, ko, a, b, area + '-spine');
+  for (const row of spinalColumn) {
+    const next = spinalColumn[row.index + 1];
+    spineLevels.set(row.bone, { row, label: row.code === 'S1' ? 'Sacrum' : row.code });
+    if (!next) continue;
+    const name = row.code + '–' + next.code;
+    row.interval = name;
+    if (row.disc) spineLevels.set(row.disc, { row, label: name });
+    registerSpine(row.code, name, name, row.index, next.index, (row.code + '-' + next.code).toLowerCase());
+  }
+  // A dedicated side view for the interactive level index and its thumbnail.
+  const spineMap = { target: [-0.0007, 1.212, -0.034], radius: 1.18, yaw: Math.PI / 2, pitch: 0, fovDeg: 36 };
+  function spineMatch(query) {
+    const text = query.trim().toLowerCase().replace(/[–—/]/g, '-').replace(/\s+/g, '');
+    const area = spineRoutes.get(text);
+    if (area) return spineStudy(spineKey(area));
+    if (text === '척추') return spineStudy(spineKey('all'));
+    const region = spineAreas.find(
+      ([key, en, ko]) => text === key || text === ko || text === en.toLowerCase().replaceAll(' ', ''),
+    );
+    return region ? spineStudy(spineKey(region[0])) : null;
+  }
+  // Full-model directions for an oblique view and a left sagittal cut.
+  // Fit the perspective frustum to the actual vertices, with rigid offsets.
+  // Each vertex (x,d) demands |x-targetX| <= hx * (eyeDepth-d). The
+  // extrema of x +/- hx*d give the center and the minimum eye depth in
+  // that direction. Use the stricter of the horizontal and vertical fits.
+  const spineFrames = new WeakMap();
+  function spineView(ref, key, aspect = 1, section = false, frameWidth = Infinity) {
+    const study = spineStudy(key);
+    if (!spineFrames.has(ref)) spineFrames.set(ref, new Map());
+    const cache = spineFrames.get(ref),
+      cacheKey = key + (section ? '_section' : '');
+    const hfov = Math.tan(Math.PI / 10);
+    const hx = hfov * aspect * (study.pair ? Math.min(0.84, Math.max(0.6, 1 - 100 / frameWidth)) : 0.84);
+    const hy = hfov * 0.84;
+    // Keep only the last aspect ratio for each pose, including on resize.
+    if (cache.get(cacheKey)?.hx !== hx) {
+      const yaw = section ? 1.48 : study.pair ? 0.872 : study.area === 'all' ? 1.254 : 1.059;
+      const pitch = section ? 0.071 : study.pair ? (study.split ? 0.392 : 0.204) : 0.09;
+      const sy = Math.sin(yaw),
+        cy = Math.cos(yaw),
+        sp = Math.sin(pitch),
+        cp = Math.cos(pitch);
+      const right = [cy, 0, -sy],
+        up = [-sy * sp, cp, -cy * sp],
+        front = [sy * cp, sp, cy * cp];
+      const points = study.ids.map((id) => ref.byKey.get(id));
+      const mid =
+        (Math.min(...points.map((p) => p.bounds.min[0])) + Math.max(...points.map((p) => p.bounds.max[0]))) * 0.5;
+      let left = Infinity,
+        bottom = Infinity,
+        back = Infinity,
+        rightmost = -Infinity,
+        top = -Infinity,
+        near = -Infinity;
+      for (const p of points) {
+        const v = ref.groups.get(p.group).geometry.positions;
+        const dy = study.offset?.(p)?.[1] || 0;
+        for (let i = p.vertex * 3; i < (p.vertex + p.n) * 3; i += 3) {
+          const x = v[i],
+            y = v[i + 1] + dy,
+            z = v[i + 2];
+          if (section && x > mid + 0.001) continue;
+          const a = cy * x - sy * z,
+            f = sy * x + cy * z,
+            b = cp * y - sp * f,
+            d = cp * f + sp * y;
+          left = Math.min(left, a - hx * d);
+          rightmost = Math.max(rightmost, a + hx * d);
+          bottom = Math.min(bottom, b - hy * d);
+          top = Math.max(top, b + hy * d);
+          back = Math.min(back, d);
+          near = Math.max(near, d);
+        }
+      }
+      const target = right.map(
+        (x, i) => (x * (left + rightmost) + up[i] * (bottom + top) + front[i] * (back + near)) * 0.5,
+      );
+      const radius = Math.max((rightmost - left) / hx, (top - bottom) / hy) * 0.5 - (back + near) * 0.5;
+      cache.set(cacheKey, { hx, view: { target, radius, yaw, pitch, fovDeg: 36 } });
+    }
+    return cache.get(cacheKey).view;
+  }
+
   // The release divides the folded bowel into individual closed pieces.
   // Use the six FMA memberships, never their OBJ order, for regional views.
   const jejunum = new Set(['FMA16981', 'FMA16982', 'FMA16983']);
@@ -1495,6 +1680,7 @@
     ['skin', 'Skin & hair', 'system-integumentary'],
     ['skeleton', 'Skeleton', 'system-skeletal'],
     ['skull', 'Skull & teeth', 'skull'],
+    ['spine', 'Spine & discs', 'spine'],
     ['muscles', 'Muscles', 'system-muscular'],
     ['heart', 'Heart', 'heart'],
     ['valve', 'Inside the heart', 'heart-section'],
@@ -1542,6 +1728,7 @@
       if (airwayStudy(ui.only)) return 'respiratory';
       if (gutStudy(ui.only)) return 'digestion';
       if (skullStudy(ui.only)) return 'skull';
+      if (spineStudy(ui.only)) return 'spine';
       if (eyeStudy(ui.only)) return 'eye';
       if (ui.only)
         return (
@@ -1592,6 +1779,7 @@
       if (id === 'digestion') return ctx.gut.change('tract');
       if (id === 'skin') return showSkin();
       if (id === 'skull') return ctx.skull.change('surface');
+      if (id === 'spine') return ctx.spine.change('all');
       if (id === 'eye') return ctx.eye.change('globe');
       if (id === 'heart-flow') return ctx.circulation.show(1);
       if (id === 'valve') {
@@ -1658,6 +1846,9 @@
         'pancreas-vessels': 'pancreatic',
       };
       if (Object.hasOwn(digestive, id)) return ctx.gut.change(digestive[id]);
+      const path = id.replace(/-(section|split)$/, '');
+      if (spineRoutes.has(path))
+        return ctx.spine.change(spineRoutes.get(path), id === path ? 'surface' : id.slice(path.length + 1));
       const skullRoutes = {
         'skull-base': 'base',
         'skull-split': 'split',
@@ -1734,6 +1925,14 @@
     gutView,
     skullStudy,
     skullView,
+    spinalColumn,
+    spineAreas,
+    spineStudy,
+    spinePart,
+    spineKey,
+    spineView,
+    spineMap,
+    partStudy,
     toothCode,
     toothKey,
     eyeStudy,

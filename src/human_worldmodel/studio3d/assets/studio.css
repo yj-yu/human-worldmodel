@@ -2576,6 +2576,7 @@ dialog h2 {
 }
 
 :is(
+  #spine-mode,
   #gut-mode,
   #skull-mode,
   #vascular-mode,
@@ -2603,6 +2604,7 @@ dialog h2 {
   z-index: 1;
 }
 :is(
+    #spine-mode,
     #gut-mode,
     #skull-mode,
     #vascular-mode,
@@ -2624,6 +2626,7 @@ dialog h2 {
   white-space: nowrap;
 }
 :is(
+    #spine-mode,
     #gut-mode,
     #skull-mode,
     #vascular-mode,
@@ -2662,6 +2665,7 @@ dialog h2 {
 }
 :is(
     .model-cell,
+    .spine-study,
     .gut-study,
     .skull-study,
     .eye-study,
@@ -2679,6 +2683,7 @@ dialog h2 {
 @media (max-width: 1300px) {
   :is(
       .model-cell,
+      .spine-study,
       .gut-study,
       .skull-study,
       .eye-study,
@@ -2694,6 +2699,7 @@ dialog h2 {
     --upper: 92px;
   }
   :is(
+    #spine-mode,
     #gut-mode,
     #skull-mode,
     #vascular-mode,
@@ -2713,6 +2719,7 @@ dialog h2 {
 }
 @media (max-width: 980px) {
   :is(
+    #spine-mode,
     #gut-mode,
     #skull-mode,
     #vascular-mode,
@@ -2732,6 +2739,7 @@ dialog h2 {
 }
 @media (max-height: 560px) and (orientation: landscape) {
   :is(
+    #spine-mode,
     #gut-mode,
     #skull-mode,
     #vascular-mode,
@@ -2749,6 +2757,7 @@ dialog h2 {
     top: 6px;
   }
   :is(
+      #spine-mode,
       #gut-mode,
       #skull-mode,
       #vascular-mode,
@@ -2769,6 +2778,7 @@ dialog h2 {
   }
   :is(
       .model-cell,
+      .spine-study,
       .gut-study,
       .skull-study,
       .eye-study,
@@ -2785,6 +2795,7 @@ dialog h2 {
   }
 }
 :is(
+    #spine-mode,
     #gut-mode,
     #skull-mode,
     #vascular-mode,
@@ -2800,6 +2811,7 @@ dialog h2 {
 }
 @media (max-width: 520px), (max-height: 560px) and (orientation: landscape) {
   :is(
+      #spine-mode,
       #gut-mode,
       #skull-mode,
       #vascular-mode,
@@ -2818,6 +2830,7 @@ dialog h2 {
 }
 @media (max-width: 345px) {
   :is(
+      #spine-mode,
       #gut-mode,
       #skull-mode,
       #vascular-mode,
@@ -2871,6 +2884,7 @@ dialog h2 {
 }
 @media (max-height: 560px) and (orientation: landscape) {
   :is(
+    #spine-mode,
     #gut-mode,
     #skull-mode,
     #vascular-mode,
@@ -2930,7 +2944,17 @@ dialog h2 {
   }
 }
 @media (max-width: 370px) {
-  :is(#gut-mode, #skull-mode, #vascular-mode, #eye-mode, #liver-mode, #kidney-mode, #airway-mode, #lung-mode)
+  :is(
+      #spine-mode,
+      #gut-mode,
+      #skull-mode,
+      #vascular-mode,
+      #eye-mode,
+      #liver-mode,
+      #kidney-mode,
+      #airway-mode,
+      #lung-mode
+    )
     button {
     font-size: 11px;
     padding-inline: 5px;
@@ -3324,7 +3348,7 @@ dialog h2 {
   background: #101c25;
   color: #edf6fe;
 }
-.gut-study .callout span {
+:is(.spine-study, .gut-study) .callout span {
   background: #08161ddd;
   z-index: 1;
 }
@@ -3342,12 +3366,124 @@ dialog h2 {
     padding: 0 6px;
     gap: 4px;
   }
+  #spine-mode,
   #gut-mode {
     max-width: calc(100% - 10px);
   }
-  .gut-study .callout span {
+  :is(.spine-study, .gut-study) .callout span {
     font-size: 11px;
     padding-inline: 4px;
+  }
+}
+
+.spine-nav {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  gap: 10px;
+  margin: 10px 0;
+}
+.spine-map {
+  position: relative;
+  border-radius: 9px;
+  display: block;
+  width: 60px;
+  height: 209px;
+  background: #07111a;
+  border: none;
+  padding: 0;
+  overflow: hidden;
+  cursor: crosshair;
+}
+.spine-map img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.spine-map i,
+.spine-map span {
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+}
+.spine-map i {
+  background: #48e0c721;
+  border-block: 1px solid #69e9ddc4;
+  border-left: 2px solid var(--accent);
+}
+.spine-map span {
+  transform: translateY(-50%);
+  font-size: 11px;
+  background: #0a343ae8;
+  color: #c4fff7;
+  line-height: 16px;
+}
+.spine-shortcuts {
+  display: grid;
+  gap: 4px;
+  grid-template-rows: repeat(4, 1fr);
+  min-width: 0;
+}
+.spine-shortcuts button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  justify-content: center;
+  align-items: start;
+  padding: 4px 8px;
+  text-align: left;
+  line-height: 1.15;
+  background: #12212a;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.spine-shortcuts small {
+  color: #a6bcca;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.spine-shortcuts button[aria-pressed='true'],
+.spine-list button[aria-pressed='true'] {
+  color: var(--accent);
+  background: #153536;
+}
+.spine-steps {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.spine-steps button {
+  flex: 1;
+  gap: 4px;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 2px;
+  color: #b7f4ed;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.spine-steps button[disabled] {
+  opacity: 0.52;
+  cursor: default;
+}
+.spine-steps svg {
+  width: 14px;
+  height: 14px;
+}
+.spine-steps [data-step='-1'] svg {
+  transform: rotate(180deg);
+}
+:is(.spine-steps, .spine-shortcuts) button:enabled:hover {
+  background: #224348;
+}
+.spine-list small {
+  flex-shrink: 0;
+}
+@media (max-width: 390px), (max-height: 450px) {
+  #spine-mode button {
+    font-size: 11px;
+    padding-inline: 6px;
   }
 }
 
