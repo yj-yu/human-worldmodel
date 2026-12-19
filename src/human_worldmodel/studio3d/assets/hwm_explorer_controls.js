@@ -2249,13 +2249,11 @@
                   w * (vascular || ui.only === 'cerebral_circle' || ui.only === 'vocal_folds' ? 0.021 : 0.1)
                 ? Math.sign(item.x - w * 0.5)
                 : item.side || Math.sign(item.x - w * 0.5) || 1;
-        // Rounding can push a midline valve or coronary branch into a full
-        // column. On wide cardiac views, try the other side before hiding it.
         const preferred = dir === 1 ? 1 : 0;
-        const nearMiddle = Math.abs(item.x - w * 0.5) <= w * 0.05;
-        const moveAcross = cardiac && !tight && !vertical && nearMiddle && sides[preferred].length >= cap;
-        const half = sides[moveAcross ? 1 - preferred : preferred];
-        if (half.length >= cap || valid.has(item.key)) continue;
+        const half = sides[preferred];
+        const other = sides[1 - preferred];
+        const full = half.length >= cap;
+        if (valid.has(item.key) || (full && (!cardiac || tight || vertical || other.length >= cap))) continue;
         if (
           (cardiac || neural || kidney || vascular || region || (cranial && !arch)) &&
           sides.some((side) =>
@@ -2271,7 +2269,15 @@
         )
           continue;
         if (item.y < top - 33 || item.y > bottom + 12) continue;
-        half.push(item);
+        if (full) {
+          // Keep the shortest leader lines. A valve or coronary branch near
+          // the midline can use either column, regardless of its label order.
+          const distance = (row) => Math.abs(row.x - w * 0.5);
+          const nearest = half.reduce((a, b) => (distance(a) < distance(b) ? a : b), item);
+          if (distance(nearest) > w * 0.05) continue;
+          other.push(nearest);
+          if (nearest !== item) half[half.indexOf(nearest)] = item;
+        } else half.push(item);
         valid.add(item.key);
       }
       for (const [key, el] of elements) {

@@ -1003,8 +1003,10 @@ def test_cardiac_sections_restore_the_oblique_plane_and_valve_selection(studio):
 
 
 @pytest.mark.parametrize("software", [False, True], ids=["webgl2", "canvas2d"])
-def test_left_outflow_keeps_all_aortic_cusps_and_mitral_leaflets_pickable(studio, software):
+@pytest.mark.parametrize("width,height", [(1180, 780), (1024, 768)])
+def test_left_outflow_keeps_all_aortic_cusps_and_mitral_leaflets_pickable(studio, software, width, height):
     page, _ = studio
+    page.set_viewport_size({"width": width, "height": height})
     open_studio(page, "#heart-left-outflow", software=software)
     page.evaluate("app.setAnimationPaused(true)")
     page.wait_for_selector(".callout[data-key=FJ2426]:visible")
@@ -1013,11 +1015,11 @@ def test_left_outflow_keeps_all_aortic_cusps_and_mitral_leaflets_pickable(studio
         return Array.from(document.querySelectorAll('.callout:not([hidden])'), ({dataset: d}) =>
             [d.key, view.pick(box.x + Number(d.x), box.y + Number(d.y))]);
     }""")
-    # The anterior aortic cusp lies almost exactly on the midline.
-    # Rounding its projected position must not hide it in a full column.
+    # At tablet width the last leaflet is outside the center band. Its
+    # neighbor can still move to the other column to make room for it.
     aortic = {"FJ2426", "FJ2431", "FJ2435"}
     mitral = {"FJ2420", "FJ2432"}
-    assert aortic | mitral <= {key for key, _ in hits}
+    assert (aortic | mitral) <= {key for key, _ in hits}
     assert all(key == picked for key, picked in hits)
 
 
