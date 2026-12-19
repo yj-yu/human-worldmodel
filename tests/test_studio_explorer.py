@@ -854,3 +854,51 @@ def test_isolated_lungs_have_independent_ids_and_views(studio, software):
     assert page.evaluate("view.getViewCode()") == code
     assert page.evaluate("view.getSlice()[2]") == -1
     assert page.evaluate("document.documentElement.scrollWidth") == 390
+
+
+def test_offline_png_redraws_and_restores_reference_view(studio, tmp_path):
+    page, _ = studio
+    open_studio(page, "#eye-layers")
+    page.wait_for_selector(".callout:visible")
+    page.evaluate("window.surface = document.querySelector('canvas')")
+    state = "[view.getViewCode(), view.getCamera(), surface.width, surface.height, view.getMotion()]"
+    before = page.evaluate(state)
+    page.keyboard.press("p")
+    page.wait_for_selector("#image-dialog[open] #download-image:enabled")
+    assert page.is_checked("#image-labels")
+    page.uncheck("#image-labels")
+    page.check("#image-transparent")
+    page.uncheck("#image-fit")
+    original = page.inner_text("#image-size")
+    page.check("#image-fit")
+    size = page.inner_text("#image-size")
+    assert original != size
+    assert page.evaluate("""() => {
+        const c = document.querySelector('#image-preview');
+        const pixels = c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+        let solid = 0;
+        for (let i=3; i<c.width*c.height*3; i+=4) if (pixels[i]>180) solid++;
+        return !pixels[3] && solid > c.width*c.height*.02;
+    }""")
+    with page.expect_download(timeout=60_000) as pending:
+        page.click("#download-image")
+    item = pending.value
+    path = tmp_path / "atlas.png"
+    item.save_as(path)
+    header = path.read_bytes()[:24]
+    assert header.startswith(b"\x89PNG\r\n\x1a\n")
+    w, h = (int.from_bytes(header[i : i + 4], "big") for i in (16, 20))
+    assert max(w, h) == 1920 and size == f"{w} × {h} px"
+    assert item.suggested_filename == f"human-worldmodel-{w}x{h}.png"
+    page.wait_for_selector("#image-dialog", state="hidden")
+    assert page.evaluate(state) == before
+    assert page.evaluate("""() => {
+        const b=document.querySelector('.callout:not([hidden])'), r=surface.getBoundingClientRect();
+        return view.pick(r.x + Number(b.dataset.x),r.y + Number(b.dataset.y))===b.dataset.key;
+    }""")
+    assert rendered_frame(page)["triangleCount"]
+    page.click("[data-panel=layers]")
+    page.click("[data-geometry=model]")
+    assert page.is_hidden("#save-image")
+    page.keyboard.press("p")
+    assert page.is_hidden("#image-dialog")

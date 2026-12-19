@@ -473,6 +473,14 @@
             hidden
           ></button
           ><button
+            id="save-image"
+            data-icon="camera"
+            title="Save image (P)"
+            aria-label="Save image"
+            aria-haspopup="dialog"
+            hidden
+          ></button
+          ><button
             id="close-inspect"
             title="Hide inspector"
             aria-label="Hide inspector"
@@ -560,6 +568,28 @@
         <span id="hwm-renderer-pill"></span>
         <span id="hwm-safety-badge">Research only <em>·</em> Non-diagnostic <em>·</em> ALARA</span>
       </footer>
+      <dialog id="image-dialog" aria-labelledby="image-heading" aria-describedby="image-hint">
+        <div class="row">
+          <h2 id="image-heading">Save image</h2>
+          <button id="dismiss-image" data-icon="close" aria-label="Close"></button>
+        </div>
+        <div class="preview-wrap"><canvas id="image-preview" aria-label="Image preview" role="img"></canvas></div>
+        <div class="image-settings">
+          <div class="row"><span>Resolution</span><output id="image-size"></output></div>
+          <div id="image-resolution" role="group" aria-label="Resolution">
+            <button data-pixels="1920" aria-pressed="true">1,920 px</button>
+            <button data-pixels="3840" aria-pressed="false">3,840 px</button>
+          </div>
+          <label><input type="checkbox" id="image-fit" checked />Trim empty space</label>
+          <label><input type="checkbox" id="image-transparent" />Transparent background</label>
+          <label><input type="checkbox" id="image-labels" />Visible labels</label>
+          <p id="image-hint">
+            The PNG contains the reference view and credits. It omits personal readings and interface panels.
+          </p>
+          <button id="download-image" data-icon="download">Save PNG</button>
+          <div id="image-result" role="status"></div>
+        </div>
+      </dialog>
       <dialog id="view-dialog" aria-labelledby="view-heading" aria-describedby="view-explain">
         <div class="row">
           <h2 id="view-heading">View code</h2>
@@ -600,6 +630,8 @@
           <dd>C / L</dd>
           <dt>Clear panels</dt>
           <dd>V</dd>
+          <dt>Save image</dt>
+          <dd>P</dd>
           <dt>Previous view</dt>
           <dd>Backspace</dd>
           <dt>Reset view</dt>

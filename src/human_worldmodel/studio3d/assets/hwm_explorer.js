@@ -961,6 +961,7 @@
       const lost = renderer.contextLost,
         offline = lost || (!renderer.webgl2 && !canUseMesh());
       $('show-code').hidden = lost || !canUseMesh();
+      $('save-image').hidden = $('show-code').hidden;
       shell.classList.toggle('software-view', !renderer.webgl2 && !offline);
       $('rotate').disabled = $('freeze').disabled = !renderer.webgl2;
       const status = $('render-status');
@@ -2411,6 +2412,7 @@
       all,
       on,
       press,
+      renderFrameNow,
       frameArea,
       ui,
       ref,
@@ -2469,7 +2471,8 @@
     controls.cell = cell;
     const { closeSearch, bind, pause } = studioControls(controls);
     controls.closeSearch = closeSearch;
-    const { arrangeLabels, resetVisibility } = studioLabels(controls);
+    const { arrangeLabels, resetVisibility, labelsReady } = studioLabels(controls);
+    controls.labelsReady = labelsReady;
     const circulation = createCirculation({ ...controls, closeSearch });
     controls.circulation = circulation;
     const codes = atlasViewCodes({ ...controls, closeSearch });

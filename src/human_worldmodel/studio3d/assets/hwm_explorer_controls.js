@@ -552,6 +552,7 @@
         ctx.faceCut();
       });
       on('btn-help', () => modal.showModal());
+      bindPicture(ctx, pause, rotate);
       modal.querySelector('button').onclick = () => modal.close();
       modal.addEventListener('click', (e) => {
         if (e.target === modal) modal.close();
@@ -652,7 +653,15 @@
     }
     function bindKeys() {
       window.addEventListener('keydown', (e) => {
-        if (e.defaultPrevented || e.isComposing || e.altKey || modal.open || $('view-dialog').open) return;
+        if (
+          e.defaultPrevented ||
+          e.isComposing ||
+          e.altKey ||
+          modal.open ||
+          $('image-dialog').open ||
+          $('view-dialog').open
+        )
+          return;
         if (!$('hwm-assimilate-modal').classList.contains('hidden')) {
           if (e.key === 'Escape') $('btn-close-assimilate').click();
           return;
@@ -677,6 +686,7 @@
         if (e.ctrlKey || e.metaKey || typing || (k === ' ' && e.target.closest('button,summary'))) return;
         const lookup = {
           '?': 'btn-help',
+          p: 'save-image',
           0: 'btn-reset-cam',
           l: 'btn-toggle-callouts',
           i: 'isolate',
@@ -771,7 +781,7 @@
         state.subFocus,
         ...Object.values(scene.targetLayerOpacities),
       ].join('/');
-      if (key !== lastKey) {
+      if (key !== lastKey || (!snapshot && queued === null)) {
         lastKey = key;
         snapshot = null;
         if (queued !== null) clearTimeout(queued);
@@ -1275,12 +1285,17 @@
       const airway = airwayStudy(ui.only);
       if (eyeStudy(ui.only)) {
         const goals = eyeGoals[ctx.eye.mode()];
-        list = eyeLandmarks(ui.only, ui.cut).map((key, i) => [
-          key,
-          key,
-          i % 2 ? 1 : -1,
-          goals[key]?.map((c) => c * 0.001),
-        ]);
+        list = eyeLandmarks(ui.only, ui.cut).map((key, i) => {
+          const side =
+            ctx.eye.mode() === 'section'
+              ? ['FJ1289', 'FJ1305', 'FJ1297', 'FJ1282'].includes(key)
+                ? -1
+                : 1
+              : i % 2
+                ? 1
+                : -1;
+          return [key, key, side, goals[key]?.map((c) => c * 0.001)];
+        });
       }
       if (airway)
         list = airway.landmarks.map((key, i) => {
@@ -1659,7 +1674,14 @@
     function clampPos(v, a, b) {
       return Math.max(a, Math.min(b, v));
     }
-    return { arrangeLabels, resetVisibility };
+    // A resize or a pause during an orbit can cancel a queued ID pass
+    // without changing the pose. Requeue it if necessary before printing.
+    function labelsReady() {
+      if (!state.showCallouts || snapshot) return true;
+      if (queued === null) arrangeLabels();
+      return !!snapshot;
+    }
+    return { arrangeLabels, resetVisibility, labelsReady };
   }
   // Save the clean template and a small, typed view description. Live controls,
   // labels, locally loaded mesh buffers and file names never enter a snapshot.
@@ -1856,6 +1878,332 @@
       ui.free = true;
     }
     return true;
+  }
+  // PNG export reads only the bundled reference canvas and its labels.
+  // Never rasterize the dashboard, serialize the payload or export a local mesh.
+  function bindPicture(ctx, pause, rotate) {
+    const { $, all, press, ui, ref, state, renderer, canvas, camera, canUseMesh, renderFrameNow } = ctx;
+    const button = $('save-image'),
+      dialog = $('image-dialog'),
+      preview = $('image-preview');
+    const transparent = $('image-transparent'),
+      labels = $('image-labels');
+    const save = $('download-image'),
+      status = $('image-result');
+    const available = () => canUseMesh() && !renderer.contextLost && canvas.clientWidth && canvas.clientHeight;
+    let pixels = 1920,
+      wasPaused = false,
+      spinning = false,
+      generation = 0,
+      pending = false,
+      ready = false;
+    const buttons = all('[data-pixels]');
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    const trim = $('image-fit');
+    let silhouette = null;
+    function measure() {
+      // The alpha buffer includes small peripheral vessels. Use a reduced
+      // copy only to find their extent, never as image data for the PNG.
+      const probe = document.createElement('canvas');
+      const w = canvas.clientWidth,
+        h = canvas.clientHeight;
+      const s = Math.min(1, 640 / Math.max(w, h));
+      probe.width = Math.ceil(w * s);
+      probe.height = Math.ceil(h * s);
+      const g = probe.getContext('2d');
+      g.drawImage(canvas, 0, 0, probe.width, probe.height);
+      const alpha = g.getImageData(0, 0, probe.width, probe.height).data;
+      let left = w,
+        top = h,
+        right = 0,
+        bottom = 0;
+      for (let y = 0; y < probe.height; y++)
+        for (let x = 0; x < probe.width; x++) {
+          if (alpha[4 * (y * probe.width + x) + 3] < 2) continue;
+          left = Math.min(left, x);
+          top = Math.min(top, y);
+          right = Math.max(right, x + 1);
+          bottom = Math.max(bottom, y + 1);
+        }
+      return right && bottom ? { left: left / s, right: right / s, top: top / s, bottom: bottom / s } : null;
+    }
+    function region() {
+      const width = canvas.clientWidth,
+        height = canvas.clientHeight;
+      if (!trim.checked || !silhouette || trim.disabled) return { x: 0, y: 0, w: width, h: height };
+      let { left, top, right, bottom } = silhouette;
+      if (labels.checked && !labels.disabled) {
+        const box = canvas.getBoundingClientRect();
+        for (const span of all('#hwm-callout-layer .callout:not([hidden]) span')) {
+          const rect = span.getBoundingClientRect();
+          left = Math.min(left, rect.left - box.left);
+          top = Math.min(top, rect.top - box.top);
+          right = Math.max(right, rect.right - box.left);
+          bottom = Math.max(bottom, rect.bottom - box.top);
+        }
+      }
+      const pad = Math.max(10, 0.05 * Math.min(right - left, bottom - top));
+      const x = Math.max(0, left - pad),
+        y = Math.max(0, top - pad);
+      return { x, y, w: Math.min(width, right + pad) - x, h: Math.min(height, bottom + pad) - y };
+    }
+    // Map the chosen rectangle of the original perspective projection
+    // onto the full destination. Keep the physical camera and lights fixed.
+    function frameCamera({ x, y, w, h }) {
+      const width = canvas.clientWidth,
+        height = canvas.clientHeight;
+      if (width === w && height === h) return camera;
+      const framed = Object.create(camera);
+      framed.getViewProjMatrix = () => {
+        const m = camera.getViewProjMatrix(width / height).slice();
+        for (let k = 0; k < 16; k += 4) {
+          m[k] = (m[k] * width) / w + (m[k + 3] * (width - 2 * x - w)) / w;
+          m[k + 1] = (m[k + 1] * height) / h + (m[k + 3] * (2 * y + h - height)) / h;
+        }
+        return m;
+      };
+      return framed;
+    }
+    function dimensions(edge) {
+      const crop = region();
+      const { w, h } = crop;
+      const footer = Math.max(20, Math.min(w, h) * 0.052);
+      const scale = edge / Math.max(w, h + footer);
+      return {
+        width: Math.max(1, Math.round(w * scale)),
+        height: Math.max(1, Math.round(h * scale)),
+        total: Math.round((h + footer) * scale),
+        scale,
+        crop,
+      };
+    }
+    function annotations(g) {
+      const bounds = canvas.getBoundingClientRect();
+      const entries = [];
+      for (const el of all('#hwm-callout-layer .callout:not([hidden])')) {
+        if (!ctx.catalog.book.has(el.dataset.key)) continue;
+        const span = el.firstElementChild,
+          b = span.getBoundingClientRect();
+        if (!b.width || !b.height) continue;
+        const x = b.left - bounds.left,
+          y = b.top - bounds.top;
+        const active = el.classList.contains('active');
+        const term = span.textContent;
+        const px = parseFloat(getComputedStyle(span).fontSize) || 13;
+        entries.push({ x, y, w: b.width, h: b.height, px, term, active });
+        if (ctx.ui.only === 'liver_segments') continue;
+        const tx = Number(el.dataset.x),
+          ty = Number(el.dataset.y);
+        if (!Number.isFinite(tx) || !Number.isFinite(ty)) continue;
+        g.beginPath();
+        g.moveTo(x + b.width / 2, y + b.height / 2);
+        g.lineTo(tx, ty);
+        g.lineWidth = 2;
+        g.strokeStyle = '#02131d6e';
+        g.stroke();
+        g.lineWidth = 0.85;
+        g.strokeStyle = active ? '#89f7dc' : '#e7f6ffb8';
+        g.stroke();
+        g.beginPath();
+        g.arc(tx, ty, 3, 0, Math.PI * 2);
+        g.fillStyle = active ? '#89f7dc' : '#e7f6ff';
+        g.fill();
+        g.strokeStyle = '#091d2bbf';
+        g.lineWidth = 2;
+        g.stroke();
+      }
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      for (const { x, y, w, h, px, term, active } of entries) {
+        g.fillStyle = active ? '#0d3233' : '#0b1821ee';
+        g.beginPath();
+        g.roundRect(x, y, w, h, Math.min(5, h * 0.25));
+        g.fill();
+        g.font = '500 ' + px + 'px system-ui, sans-serif';
+        g.fillStyle = active ? '#89f7dc' : '#e8f2f8';
+        g.fillText(term, x + w * 0.5, y + h * 0.51, Math.max(1, w - 8));
+      }
+    }
+    function credit(g, width, height, total) {
+      const h = total - height;
+      const font = Math.min(0.269 * h, 0.0171 * width);
+      const lines = ui.study
+        ? ['Human Worldmodel   ·   ' + t('Teaching illustration')]
+        : [
+            'BodyParts3D ' +
+              (ctx.lung.active() ? '3.0' : '4.0') +
+              '   © The Database Center for Life Science   ·   CC BY 4.0   ·   Adapted by Human Worldmodel',
+            'dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html   ·   creativecommons.org/licenses/by/4.0/',
+          ];
+      g.font = font + 'px system-ui, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      for (const [i, text] of lines.entries()) {
+        const y = height + h * (lines.length === 1 ? 0.5 : i ? 0.706 : 0.306);
+        if (transparent.checked) {
+          g.strokeStyle = '#06151acc';
+          g.lineWidth = font * 0.166;
+          g.lineJoin = 'round';
+          g.strokeText(text, width / 2, y, width * 0.95);
+        }
+        g.fillStyle = i ? '#94aab7' : '#bfd0db';
+        g.fillText(text, width / 2, y, width * 0.95);
+      }
+    }
+    function compose(output, full) {
+      if (!available()) throw Error('Atlas unavailable');
+      const { width, height, total, scale, crop } = dimensions(full ? pixels : 900);
+      output.width = width;
+      output.height = total;
+      const g = output.getContext('2d');
+      if (!g) throw Error('Canvas unavailable');
+      if (!transparent.checked) {
+        const background = g.createRadialGradient(
+          width * 0.5,
+          height * 0.43,
+          0,
+          width * 0.5,
+          height * 0.43,
+          Math.max(width, total) * 0.69,
+        );
+        background.addColorStop(0, '#1a2d37');
+        background.addColorStop(0.56, '#101c25');
+        background.addColorStop(1, '#070d13');
+        g.fillStyle = background;
+        g.fillRect(0, 0, width, total);
+      }
+      if (full) {
+        if (!ref.capture(camera, g, width, height, frameCamera(crop))) throw Error('Render failed');
+      } else {
+        g.imageSmoothingQuality = 'high';
+        const sx = canvas.width / canvas.clientWidth,
+          sy = canvas.height / canvas.clientHeight;
+        g.drawImage(canvas, sx * crop.x, sy * crop.y, sx * crop.w, sy * crop.h, 0, 0, width, height);
+      }
+      if (labels.checked && !labels.disabled) {
+        g.save();
+        g.scale(scale, scale);
+        g.translate(-crop.x, -crop.y);
+        annotations(g);
+        g.restore();
+      }
+      credit(g, width, height, total);
+    }
+    function sync() {
+      for (const b of buttons) press(b, Number(b.dataset.pixels) === pixels);
+      const { width, total } = dimensions(pixels);
+      $('image-size').textContent = width + ' × ' + total + ' px';
+      save.disabled = !ready || pending;
+      if (!pending && available()) compose(preview, false);
+    }
+    function fail() {
+      status.textContent = t('Save failed. Try a smaller size.');
+    }
+    async function update() {
+      const token = ++generation;
+      try {
+        ready = false;
+        labels.disabled = true;
+        status.textContent = t('Preparing image…');
+        save.disabled = true;
+        await frame();
+        if (token !== generation) return;
+        if (!available()) {
+          dialog.close();
+          return;
+        }
+        renderFrameNow();
+        trim.disabled = !!(ui.flow || ui.where);
+        silhouette = null;
+        sync();
+        const started = performance.now();
+        while (ui.motion || !ctx.labelsReady()) {
+          if (performance.now() - started > 15000) break;
+          await frame();
+          if (token !== generation) return;
+          if (!available()) {
+            dialog.close();
+            return;
+          }
+        }
+        silhouette = measure();
+        labels.disabled =
+          !state.showCallouts ||
+          !ctx.labelsReady() ||
+          !document.querySelector('#hwm-callout-layer .callout:not([hidden])');
+        if (labels.disabled) labels.checked = false;
+        ready = true;
+        status.textContent = '';
+        sync();
+      } catch {
+        fail();
+      }
+    }
+    button.onclick = () => {
+      if (!available() || dialog.open) return;
+      wasPaused = state.animationPaused;
+      spinning = ui.rotate;
+      pause(true);
+      labels.checked = state.showCallouts;
+      pending = false;
+      dialog.showModal();
+      update();
+    };
+    dialog.addEventListener('close', () => {
+      ++generation;
+      preview.width = preview.height = 1;
+      if (!wasPaused) pause(false);
+      if (spinning) rotate(true);
+    });
+    button.setAttribute('aria-controls', dialog.id);
+    $('dismiss-image').onclick = () => dialog.close();
+    window.addEventListener('resize', () => {
+      if (dialog.open && !pending) update();
+    });
+    canvas.addEventListener('webglcontextlost', () => {
+      if (dialog.open) dialog.close();
+    });
+    for (const b of buttons)
+      b.onclick = () => {
+        if (!pending) {
+          pixels = Number(b.dataset.pixels);
+          sync();
+        }
+      };
+    trim.onchange = labels.onchange = transparent.onchange = sync;
+    save.onclick = async () => {
+      if (!ready || pending || !dialog.open || !available()) return;
+      const token = generation;
+      pending = true;
+      save.disabled = true;
+      status.textContent = t('Preparing image…');
+      const output = document.createElement('canvas');
+      try {
+        await frame();
+        if (token !== generation || !dialog.open) return;
+        compose(output, true);
+        const blob = await new Promise((resolve) => output.toBlob(resolve, 'image/png'));
+        if (!blob) throw Error('PNG encoding failed');
+        if (token !== generation || !dialog.open || !available()) return;
+        const link = document.createElement('a');
+        link.download = 'human-worldmodel-' + output.width + 'x' + output.height + '.png';
+        link.href = URL.createObjectURL(blob);
+        try {
+          link.click();
+        } finally {
+          setTimeout(() => URL.revokeObjectURL(link.href), 15000);
+        }
+        dialog.close();
+      } catch {
+        if (token === generation) fail();
+      } finally {
+        output.width = output.height = 1;
+        if (token === generation) {
+          pending = false;
+          save.disabled = false;
+        }
+      }
+    };
   }
   // A fragment is a reference-camera preset, never a dashboard snapshot.
   // Enumerate public IDs and numeric display controls explicitly. Do not

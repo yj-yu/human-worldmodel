@@ -1077,7 +1077,8 @@
       const w = Math.max(1, canvas.clientWidth),
         h = Math.max(1, canvas.clientHeight);
       const density = Math.min(moving ? 0.8 : 1.6, Math.sqrt((moving ? 130000 : 850000) / (w * h)));
-      allocate(Math.max(1, Math.round(w * density)), Math.max(1, Math.round(h * density)));
+      if (opt.printSize) allocate(...opt.printSize);
+      else allocate(Math.max(1, Math.round(w * density)), Math.max(1, Math.round(h * density)));
       view = camera.getViewMatrix();
       matrix = camera.getViewProjMatrix(w / h);
       partId = opt.selected?.id || 0;
@@ -3474,6 +3475,34 @@
       previous = null;
       smallTissue = null;
     }
+    // Make a fresh render at the requested pixel size using the same
+    // buffers, section, palette and projection as the current atlas view.
+    // Restore the display and both picking paths before yielding to the UI.
+    function withImageOutput(draw) {
+      let last = null;
+      function capture(camera, destination, w, h, framed = camera) {
+        if (!last || last.motion || renderer.contextLost) return false;
+        try {
+          draw(framed, { ...last, printSize: [w, h], hover: null });
+          if (
+            renderer.contextLost ||
+            (gl && (gl.drawingBufferWidth !== w || gl.drawingBufferHeight !== h || gl.getError() !== gl.NO_ERROR))
+          )
+            return false;
+          destination.drawImage(renderer.canvas, 0, 0, w, h);
+          return true;
+        } finally {
+          if (!renderer.contextLost) draw(camera, last);
+        }
+      }
+      return {
+        render(camera, opt) {
+          draw(camera, opt);
+          last = opt;
+        },
+        capture,
+      };
+    }
     if (!gl) {
       const cpu = canvasAtlas(renderer, {
         groups,
@@ -3486,7 +3515,16 @@
         allParts,
         visibilityMap,
       });
-      return { parts, tissue, byKey, groups, lungs, inCircle: (key) => circleParts.has(key), ...cpu };
+      return {
+        parts,
+        tissue,
+        byKey,
+        groups,
+        lungs,
+        inCircle: (key) => circleParts.has(key),
+        ...cpu,
+        ...withImageOutput(cpu.render),
+      };
     }
     prepare();
     function render(camera, opt, tap) {
@@ -3503,7 +3541,11 @@
             ? reduced
             : groups;
       if (!tap) renderer.motionQuality = opt.motion ? opt.quality || 1 : 0;
-      const [w, h] = renderer._syncCanvasSize();
+      const [w, h] = opt.printSize || renderer._syncCanvasSize();
+      if (opt.printSize) {
+        renderer.canvas.width = w;
+        renderer.canvas.height = h;
+      }
       // Use an odd stride so each cached sample is centered on a real tap
       // pixel, even when the viewport is wider than the visibility buffer.
       const stride = tap?.map ? Math.ceil(Math.max(w, h) / sampleLimit) | 1 : 1;
@@ -3737,7 +3779,7 @@
       groups,
       lungs,
       inCircle: (key) => circleParts.has(key),
-      render,
+      ...withImageOutput(render),
       prepare,
       pickCell: (...args) => cellPick(...args),
       visibility: (camera) => (previous ? render(camera, previous, { map: true }) : null),
