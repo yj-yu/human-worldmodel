@@ -249,7 +249,7 @@
       );
       finish();
     }
-    function tube(curve, radius, n = 32, m = 10, tag = 0) {
+    function tube(curve, radius, n = 32, m = 10, tag = 0, bore = null) {
       const finish = solid();
       const first = pts.length / 3;
       if (coarse) {
@@ -269,28 +269,48 @@
         if (i) length += Math.hypot(p[0] - left[0], p[1] - left[1], p[2] - left[2]);
         return [axis, edge, length];
       });
-      strip(
-        m,
-        n,
-        (u, t, i, j) => {
-          const [s, b, arc] = frame[j];
-          const r = typeof radius === 'function' ? radius(t) : radius;
-          const d = s.map((x, k) => x * cos(turn * u) + b[k] * sin(turn * u));
-          vertex(
-            rows[j].map((x, k) => x + r * d[k]),
-            0.88 + 0.12 * d[2],
-            cos(turn * u),
-            sin(turn * u),
-            arc,
-            tag,
-          );
-        },
-        false,
-        true,
-      );
+      const mark = (t) => (typeof tag === 'function' ? tag(t) : tag);
+      function wall(inner) {
+        strip(
+          m,
+          n,
+          (u, t, i, j) => {
+            const [s, b, arc] = frame[j];
+            const scale = inner ? bore(t) : 1;
+            const r = scale * (typeof radius === 'function' ? radius(t) : radius);
+            const d = s.map((x, k) => x * cos(turn * u) + b[k] * sin(turn * u));
+            vertex(
+              rows[j].map((x, k) => x + r * d[k]),
+              inner ? 0.51 : 0.88 + 0.12 * d[2],
+              scale * cos(turn * u),
+              scale * sin(turn * u),
+              arc,
+              mark(t),
+            );
+          },
+          inner,
+          true,
+        );
+      }
+      wall(false);
+      if (bore && !coarse) {
+        // Reverse the inner wall and stitch the rims. Paired intersections
+        // of this single solid leave an actual lumen when sliced obliquely.
+        const stride = (n + 1) * m;
+        wall(true);
+        for (const j of [0, n])
+          for (let i = 0; i < m; i++) {
+            const a = first + m * j + i,
+              b = first + m * j + ((i + 1) % m);
+            const rim = [a, b, b + stride, a, b + stride, a + stride];
+            faces.push(...(j === 0 ? rim.reverse() : rim));
+          }
+        finish();
+        return;
+      }
       for (const j of [0, n]) {
         const mid = pts.length / 3;
-        vertex(rows[j], 0.91, 0, 0, frame[j][2], tag);
+        vertex(rows[j], 0.91, 0, 0, frame[j][2], mark(j / n));
         const k = first + j * m;
         for (let i = 0; i < m; i++) {
           const pair = [k + i, k + ((i + 1) % m)];
@@ -398,8 +418,8 @@
           [r, r * (0.88 + rnd() * 0.43), r * 0.94],
           0.078,
           0.82 + 0.2 * rnd(),
+          21,
           15,
-          11,
           3,
         );
         x += r + 0.065 + 0.045 * rnd();
@@ -409,11 +429,11 @@
       const x = rnd() * 4.7 - 2.35,
         y = lower(x, 0.4) - rnd() * 0.159;
       const r = 0.055 + 0.054 * rnd();
-      ellipsoid([x, y - 0.034, 0.361], [r, r * 1.09, r * 0.87], 0.06, 0.97, 12, 9, 3);
+      ellipsoid([x, y - 0.034, 0.361], [r, r * 1.09, r * 0.87], 0.06, 0.97, 16, 12, 3);
     }
     for (let j = 0; j < 109; j++) {
       const r = rnd() * 0.054 + 0.025;
-      ellipsoid([rnd() * 4.7 - 2.35, -1.33 + rnd() * 0.76, 0.407], [r * 0.92, r, r], 0.05, 0.98, 11, 7, 3);
+      ellipsoid([rnd() * 4.7 - 2.35, -1.33 + rnd() * 0.76, 0.407], [r * 0.92, r, r], 0.05, 0.98, 13, 9, 3);
     }
     // The reverse faces have their own lobules. The central slab continues
     // this pattern for interactive cuts through the deeper tissue.
@@ -433,13 +453,23 @@
         (t) => [
           x + 0.071 * sin(PI * t * 2 + j) + 0.018 * cos(19 * t),
           lower(x, front) - 0.847 * t,
-          0.428 + 0.034 * sin(14 * t + j),
+          0.359 + sin(PI * t) * (0.084 + 0.038 * sin(14 * t + j)),
         ],
-        (t) => 0.01 + 0.005 * cos(12 * t + j),
-        26,
-        7,
+        (t) => (0.008 + 0.0038 * cos(12 * t + j)) * (0.26 + 0.74 * sin(PI * t)),
+        42,
+        9,
         4,
       );
+    }
+    // Displace the front lobules behind the follicle. Compress depth
+    // continuously, including the septa, to keep every solid watertight.
+    for (let i = 0; i < pts.length; i += 3) {
+      const x = pts[i],
+        y = pts[i + 1],
+        z = pts[i + 2];
+      const dx = (x + 0.633 + 0.125 * (y + 0.869)) / 0.211;
+      const d = Math.hypot(dx, max(0, -y - 0.926) / 0.159);
+      if (z > 0 && d < 1.42) pts[i + 2] = z * (0.521 + 0.479 * MathLib.smoothstep(0.681, 1.42, d));
     }
     end('subcutis');
     // The cut sheath, bulb and exposed shaft all follow one curved axis.
@@ -479,18 +509,21 @@
         edge,
         m,
         (_, t, i) => {
-          const p = root(t);
-          const a0 = 0.95 + 0.125 * sin(PI * t) - 0.195 * t ** 12;
+          const matrix = tag === 3;
+          const height = matrix ? -0.088 + 0.152 * t : t;
+          const p = root(height);
+          const a0 = matrix ? 1.15 + 0.091 * cos(t * PI * 2.2) : 0.95 + 0.125 * sin(PI * t) - 0.195 * t ** 12;
           const u = i <= n ? i / n : (edge - i - 1) / n;
           const a = a0 + (turn - 2 * a0) * u;
-          const r =
-            (i <= n ? outer : inner) *
-            (1 +
-              0.44 * Math.exp(-(((t - 0.049) / 0.082) ** 2)) +
-              0.153 * Math.exp(-(((t - 0.78) / 0.125) ** 2)) -
-              0.26 * t ** 10);
+          const bulge =
+            0.44 * Math.exp(-(((t - 0.049) / 0.082) ** 2)) + 0.153 * Math.exp(-(((t - 0.78) / 0.125) ** 2));
+          const r = matrix
+            ? i <= n
+              ? 0.079 + 0.115 * sin(PI * t * 0.94) ** 0.71 + 0.029 * t
+              : 0.045 + 0.041 * sin(PI * t) ** 0.84
+            : (i <= n ? outer : inner) * (1 + bulge - 0.26 * t ** 10);
           const dx = r * sin(a),
-            slope = (0.323 + 0.468 * t - 0.028 * PI * cos(2 * PI * t)) / (rootTop + 0.869);
+            slope = (0.323 + 0.468 * height - 0.028 * PI * cos(2 * PI * height)) / (rootTop + 0.869);
           vertex([p[0] + dx, p[1] + slope * dx, p[2] + r * cos(a)], 0.86 + 0.12 * cos(a), sin(a), cos(a), t, tag);
         },
         false,
@@ -508,10 +541,11 @@
       finish();
     }
     sheath(0.083, 0.142, 1);
-    sheath(0.05, 0.084, 2);
-    const bulb = root(0.033);
-    ellipsoid([bulb[0], bulb[1] - 0.024, bulb[2] - 0.029], [0.192, 0.211, 0.151], 0.033, 0.94, 36, 25, 3);
-    ellipsoid([-0.628, -0.925, 0.553], [0.08, 0.123, 0.055], 0.032, 1, 28, 19, 4);
+    sheath(0.05, 0.083, 2);
+    // A third swept wall curves beneath the shaft around the papilla.
+    sheath(0, 0, 3);
+    ellipsoid([-0.642, -0.808, 0.431], [0.108, 0.117, 0.077], 0.024, 0.95, 31, 23, 3);
+    ellipsoid([-0.626, -0.922, 0.485], [0.078, 0.131, 0.067], 0.021, 1, 36, 25, 4);
     primaryDetail();
     for (const h of units) {
       const center = (t) => hairCenter(h, t);
@@ -534,10 +568,13 @@
     end('follicle');
     begin();
     tube(
-      (t) => root(0.037 + 1.424 * t),
-      (t) => (0.044 + 0.012 * (1 - t) + 0.018 * Math.exp(-((t / 0.041) ** 2))) * (0.995 - 0.951 * t ** 12),
-      112,
-      24,
+      (t) => root(0.009 + 1.452 * t),
+      (t) =>
+        (0.044 + 0.012 * (1 - t) + 0.006 * Math.exp(-((t / 0.048) ** 2))) *
+        (0.37 + 0.63 * MathLib.smoothstep(0, 0.041, t)) *
+        (0.995 - 0.951 * t ** 12),
+      144,
+      36,
     );
     primaryDetail();
     for (const h of units) {
@@ -636,78 +673,187 @@
     }
     end('pili');
     begin();
-    const sweat = (t) => {
-      const p = turn * t,
-        m = 4.31 * p + 0.173 * cos(5 * p),
-        q = 11 * p,
-        mr = 0.16 + 0.081 * cos(q);
-      return [
-        0.976 + mr * cos(m),
-        -0.107 + 1.03 * mr * sin(m) + 0.041 * cos(5 * p),
-        0.548 + 0.095 * sin(q) + 0.027 * cos(4 * p),
-      ];
-    };
-    tube(sweat, (t) => 0.031 + 0.004 * sin(29 * t) + 0.003 * cos(42 * t), 384, 14, 1);
-    ellipsoid(sweat(0), [0.029, 0.031, 0.03], 0, 1, 12, 8, 1);
-    // The distal duct coils tightly in the epidermis and ends at a pore.
-    const opening = top(0.47, 0.375) + 0.012;
-    const duct = spline([
-      sweat(1),
-      [0.947, 0.197, 0.491],
-      [0.853, 0.242, 0.458],
-      [0.756, 0.438, 0.462],
-      [0.609, 0.62, 0.453],
-      [0.622, 0.845, 0.453],
-      [0.498, 1.018, 0.433],
-      [0.47, opening, 0.375],
-    ]);
-    tube(
-      (t) => {
-        const p = duct(t),
-          u = max(0, t - 0.793);
-        const a = 0.026 * (1 - t ** 14);
-        p[0] += a * sin(12 * PI * t + 51 * u);
-        p[2] += a * sin(13 * PI * t + 51 * u);
-        return p;
-      },
-      (t) => 0.022 + 0.008 * t ** 9,
-      158,
-      12,
-      2,
-    );
+    // Control points in micrometres for a blind-ended secretory coil.
+    // Uniform cubic B-splines keep successive turns smooth, with enough
+    // clearance for the full diameter of the tubule. This is a diagram.
+    const coil = [
+      [838, -42, 585],
+      [824, -54, 520],
+      [788, -87, 477],
+      [756, -144, 482],
+      [758, -201, 520],
+      [796, -244, 563],
+      [856, -266, 603],
+      [926, -264, 635],
+      [988, -231, 656],
+      [1018, -167, 654],
+      [1011, -108, 620],
+      [998, -84, 559],
+      [1013, -102, 497],
+      [1053, -146, 467],
+      [1114, -172, 475],
+      [1169, -150, 510],
+      [1195, -95, 553],
+      [1191, -29, 594],
+      [1160, 32, 633],
+      [1108, 74, 669],
+      [1043, 80, 694],
+      [984, 57, 682],
+      [957, 51, 625],
+      [962, 61, 562],
+      [961, 92, 506],
+      [921, 137, 491],
+      [866, 148, 525],
+      [816, 128, 569],
+      [773, 84, 611],
+      [749, 24, 648],
+      [754, -41, 680],
+      [798, -91, 697],
+      [860, -105, 676],
+      [899, -96, 622],
+      [910, -85, 557],
+      [892, -90, 494],
+      [854, -133, 465],
+      [847, -197, 478],
+      [885, -247, 509],
+      [945, -273, 546],
+      [1013, -271, 584],
+      [1071, -241, 621],
+      [1101, -185, 654],
+      [1095, -120, 666],
+      [1078, -66, 636],
+      [1076, -55, 573],
+      [1081, -62, 510],
+      [1114, -28, 469],
+      [1153, 23, 485],
+      [1166, 73, 529],
+      [1145, 119, 580],
+      [1096, 151, 628],
+      [1032, 159, 669],
+      [965, 142, 702],
+      [915, 92, 716],
+      [899, 27, 695],
+      [909, -13, 642],
+      [915, -11, 575],
+      [894, 23, 521],
+      [844, 63, 499],
+      [779, 69, 515],
+      [735, 28, 551],
+      [725, -37, 587],
+      [745, -105, 619],
+      [789, -161, 645],
+      [852, -189, 663],
+      [916, -177, 652],
+      [949, -159, 601],
+      [957, -152, 538],
+      [956, -175, 480],
+      [976, -232, 466],
+      [1030, -264, 480],
+      [1086, -250, 515],
+      [1132, -213, 558],
+      [1165, -160, 602],
+      [1177, -98, 644],
+      [1154, -41, 680],
+      [1096, -8, 692],
+      [1037, -2, 663],
+      [1006, -12, 606],
+      [1007, -10, 540],
+      [1048, 15, 497],
+      [1085, 66, 505],
+      [1068, 122, 539],
+      [1016, 164, 567],
+      [947, 192, 576],
+      [884, 217, 546],
+      [846, 269, 506],
+    ].map((p) => p.map((x) => x * 0.001));
+    function eccrine(second) {
+      const scale = second ? 0.793 : 1;
+      const path = second
+        ? coil.map(([x, y, z]) => [
+            -1.528 + (0.961 - x) * scale,
+            -0.19 + (y + 0.052) * scale,
+            -0.82 + (z - 0.584) * scale,
+          ])
+        : coil.slice();
+      const start = path.at(-1);
+      const x = second ? -1.96 : 0.47,
+        z = second ? -0.87 : 0.375;
+      const lip = top(x, z) + 0.014;
+      const stem = spline(
+        second
+          ? [
+              start,
+              [-1.413, 0.239, -0.925],
+              [-1.648, 0.393, -0.825],
+              [-1.84, 0.582, -0.782],
+              [-1.834, 0.794, -0.831],
+              [-1.924, 1.022, -0.848],
+              [x, lip, z],
+            ]
+          : [
+              start,
+              [0.767, 0.421, 0.463],
+              [0.647, 0.573, 0.475],
+              [0.617, 0.758, 0.466],
+              [0.564, 0.919, 0.461],
+              [0.505, 1.089, 0.429],
+              [x, lip, z],
+            ],
+      );
+      // The duct winds more tightly as it passes through the epidermis.
+      const turns = second ? 4.3 : 3.42;
+      const joins = coil.length - 1;
+      for (let i = 1; i <= 64; i++) {
+        const t = i / 64;
+        const p = stem(t);
+        const spiral = turn * (turns * t + 1.46 * t ** 5);
+        const radius =
+          (0.026 + 0.006 * cos(4 * PI * t)) *
+          MathLib.smoothstep(0.015, 0.2, t) *
+          (1 - MathLib.smoothstep(0.862, 0.978, t));
+        p[0] += radius * sin(spiral);
+        p[2] += radius * cos(spiral);
+        path.push(p);
+      }
+      const n = path.length - 1;
+      const extension = (a, b) => a.map((c, i) => 2 * c - b[i]);
+      path.unshift(extension(path[0], path[1]));
+      path.push(extension(path[n + 1], path[n]));
+      function curve(t) {
+        const j = Math.min(n - 1, Math.floor(n * t)),
+          u = t * n - j;
+        const a = path[j],
+          b = path[j + 1],
+          c = path[j + 2],
+          d = path[j + 3];
+        return b.map(
+          (value, i) =>
+            (a[i] * (1 - u) ** 3 +
+              value * (4 - 6 * u * u + 3 * u ** 3) +
+              c[i] * (1 + 3 * u + 3 * u * u - 3 * u ** 3) +
+              d[i] * u ** 3) /
+            6,
+        );
+      }
+      const duct = (t) => MathLib.smoothstep(joins - 7, joins + 1, n * t);
+      const width = (t) =>
+        scale *
+        ((0.033 + 0.0017 * sin(67 * t) + 0.0013 * cos(92 * t)) * (1 - duct(t)) +
+          duct(t) * (0.0205 + 0.0085 * MathLib.smoothstep(0.968, 1, t)));
+      tube(
+        curve,
+        width,
+        n * (second ? 3 : 4),
+        second ? 14 : 20,
+        (t) => 1 + duct(t),
+        (t) => 0.414 - 0.099 * duct(t) + 0.147 * t ** 32,
+      );
+      const cap = width(0) * 1.019;
+      ellipsoid(curve(0), [cap, cap, cap], 0, 1, 16, 10, 1);
+    }
+    eccrine(false);
     primaryDetail();
-    const deepSweat = (t) => {
-      const p = t * turn,
-        r = 0.146 + 0.057 * cos(9 * p);
-      return [
-        -1.528 + r * cos(3.21 * p),
-        -0.19 + 0.92 * r * sin(3.21 * p) + 0.037 * cos(5 * p),
-        -0.82 + 0.078 * sin(9 * p),
-      ];
-    };
-    tube(deepSweat, 0.028, 202, 10, 1);
-    const deepDuct = spline([
-      deepSweat(1),
-      [-1.64, 0.036, -0.84],
-      [-1.64, 0.39, -0.73],
-      [-1.86, 0.635, -0.82],
-      [-1.77, 0.89, -0.83],
-      [-1.96, 1.067, -0.87],
-      [-1.96, top(-1.96, -0.87) + 0.012, -0.87],
-    ]);
-    tube(
-      (t) => {
-        const p = deepDuct(t),
-          a = 0.026 * (1 - t ** 16);
-        p[0] += a * sin(15 * PI * t);
-        p[2] += a * sin(16 * PI * t);
-        return p;
-      },
-      0.024,
-      112,
-      9,
-      2,
-    );
+    eccrine(true);
     end('sweat');
 
     // The epidermis is avascular. Find real local crests of the dermis
@@ -727,13 +873,15 @@
       const base = (x) => [
         x,
         -0.33 - (blue ? 0.119 : 0) + 0.041 * cos(x * 4 + 0.45 * blue) + 0.067 * sin(x * 1.88) + 0.018 * sin(8 * x),
-        0.434 + 0.022 * cos(x * 9 + 0.83 * blue),
+        0.46 + 0.013 * cos(x * 9 + 0.83 * blue) + 0.02 * Math.exp(-(((w - abs(x)) / 0.17) ** 2)),
       ];
       tube(
         (t) => base((2 * t - 1) * w),
         (t) => 0.038 + 0.005 * cos(t * turn * 3.5) + 0.007 * (1 - t) + (blue ? 0.006 : 0),
-        121,
-        16,
+        161,
+        22,
+        0,
+        () => (blue ? 0.81 : 0.693),
       );
       const centers = [-2.14, -1.52, -0.311, 0.294, 1.305, 2.063];
       const branches = [];
@@ -787,10 +935,11 @@
             [xc + 0.048 * sin(j) + side * 0.035, h + 0.055, 0.43],
             [xc - 0.018 * cos(j) + side * r, y - 0.065, z],
             [xc + side * r, y - 0.023, z],
-            [xc + side * r * 0.71, y - 0.005, z],
+            [xc + side * r * 0.796, y - 0.0065, z],
+            [xc + side * r * 0.325, y - 0.0008, z],
             tip,
           ]);
-          tube(approach, (t) => (0.009 - 0.0042 * t) * (blue ? 1.07 : 1), 27, 8, 1);
+          tube(approach, (t) => (0.0087 - 0.0041 * t) * (1 + (blue ? 0.07 : 0) * (1 - t)), 45, 10, 1);
         }
       }
       // Supply the perifollicular network and the coil of the sweat gland.
@@ -826,6 +975,23 @@
         7,
         1,
       );
+      // The small loops enter the same papilla at the base of the bulb.
+      for (const [x, y] of [
+        [-0.651, -0.886],
+        [-0.619, -0.818],
+        [-0.589, -0.906],
+      ]) {
+        const z = 0.492 + 0.068 * sqrt(max(0, 1 - ((x + 0.626) / 0.078) ** 2 - ((y + 0.922) / 0.131) ** 2));
+        const path = spline([
+          bulbPath(1),
+          [x + 0.012 * side, -0.979, 0.542],
+          [x + 0.013 * side, (y - 0.979) / 2, 0.551],
+          [x + 0.009 * side, y - 0.011, z],
+          [x + 0.005 * side, y - 0.001, z],
+          [x, y, z],
+        ]);
+        tube(path, (t) => 0.0057 - 0.0022 * t, 28, 8, 1);
+      }
       tube(
         spline([
           base(0.765 + offset),
@@ -890,28 +1056,40 @@
     plexus(true);
     end('venule');
     begin();
-    const nerve = spline([
+    const trunk = spline([
       [-2.44, -0.98, 0.491],
       [-1.78, -0.72, 0.505],
       [-0.73, -0.73, 0.495],
       [0.28, -0.59, 0.511],
       [1.39, -0.82, 0.498],
-      [1.789, -1.096, 0.504],
-      [2.005, -1.099, 0.54],
+      [1.793, -1.133, 0.558],
+      [1.991, -1.133, 0.575],
+      [2.005, -1.11, 0.542],
     ]);
-    tube(nerve, (t) => 0.027 - 0.009 * t, 105, 12);
+    // The trunk passes behind the hair bulb before it turns toward
+    // the lamellar receptor. Only its small branches wrap the follicle.
+    const nerve = (t) => {
+      const p = trunk(t);
+      p[2] -= 0.312 * pit(p[0] + 0.652, p[1] + 0.745, 0.338, 0.36);
+      return p;
+    };
+    tube(nerve, (t) => 0.027 - 0.009 * t, 143, 14);
     for (const [i, x] of [-1.88, -1.438, -0.478, 0.059, 1.466, 2.183].entries()) {
       const upper = [x + 0.125 * sin(i * 1.8), 0.31 + 0.087 * cos(i * 3), 0.464];
+      const path =
+        i === 5
+          ? [
+              nerve(4 / 7),
+              [1.523, -0.708, 0.447],
+              [1.626, -0.529, 0.443],
+              [1.923, -0.493, 0.424],
+              [2.159, -0.455, 0.427],
+            ]
+          : [nerve(([0.148, 0.219, 0.377, 0.465, 0.652][i] * 6) / 7), [x + 0.163 * sin(i * 2 + 1), -0.342, 0.459]];
       tube(
-        spline([
-          nerve([0.148, 0.219, 0.377, 0.465, 0.652, 0.882][i]),
-          [x + 0.163 * sin(i * 2 + 1), -0.342, 0.478],
-          [x - 0.066, -0.087, 0.473],
-          [x + 0.054 * cos(i), 0.16, 0.452],
-          upper,
-        ]),
+        spline([...path, [x - 0.066, -0.087, 0.473], [x + 0.054 * cos(i), 0.16, 0.452], upper]),
         (t) => 0.015 - 0.007 * t,
-        39,
+        i === 5 ? 66 : 39,
         9,
       );
       for (let s = -1; s <= 1; s++) {
@@ -942,8 +1120,8 @@
     const collar = root(0.246);
     tube(
       spline([
-        nerve(0.333),
-        [-0.886, -0.548, 0.497],
+        nerve(2 / 7),
+        [-0.941, -0.578, 0.449],
         [-0.915, -0.401, 0.49],
         [collar[0] - 0.13, collar[1], collar[2] + 0.025],
       ]),
@@ -990,42 +1168,72 @@
     }
     end('ending');
     begin();
-    // Build the capsule, lamellae and central nerve ending in one tilted
-    // local frame. The exposed face is gently domed for oblique inspection.
-    const center = [1.91, -0.871, 0.501];
+    // Build nested shells instead of painting rings on the exterior.
+    // The front lips step inward and the far side encloses the axon.
+    const center = [1.91, -0.871, 0.498];
     function capsule(x, y, z) {
       return [center[0] + x - 0.36 * y, center[1] + y, center[2] + z];
     }
-    const finish = solid();
-    strip(
-      coarse ? 16 : 42,
-      coarse ? 9 : 26,
-      (u, v) => {
-        const a = u * turn,
-          h = cos(PI * v),
-          r = sin(PI * v);
-        const x = r * cos(a),
-          y = r * sin(a);
-        vertex(capsule(0.185 * x, 0.317 * y, h * (h > 0 ? 0.085 : 0.147)), 0.96, x, y, h, 1);
-      },
-      true,
-      true,
-    );
-    finish();
-    for (let i = 0; i < 10; i++) {
-      const r = 1 - i * 0.093,
-        h = 0.085 * sqrt(1 - r * r);
-      const arc = (t) => capsule(0.185 * r * cos(turn * t), 0.317 * r * sin(turn * t), h + 0.004);
-      tube(arc, (t) => 0.008 + 0.002 * sin(turn * t), 61, 8, 2);
+    function lamella(index) {
+      const finish = solid();
+      const outer = 1 - index * 0.062,
+        inner = outer - 0.039;
+      const cols = coarse ? 22 : 76,
+        levels = coarse ? 5 : 16;
+      let previous = pts.length / 3;
+      const height = (r) => 0.018 + 0.061 * (1 - r * r);
+      function pole(r) {
+        vertex(capsule(0, 0, height(r) - r * (0.144 + 0.044 * r)), 0.81, 0, 0, -1, 1);
+      }
+      pole(outer);
+      function ring(r, angle, bevel = 0) {
+        const start = pts.length / 3;
+        const f = sin(angle),
+          z = -cos(angle);
+        for (let j = 0; j < cols; j++) {
+          const a = (turn * j) / cols;
+          const ripple =
+            1 + f * (0.031 * cos(3 * a + 0.093 * index) + 0.019 * cos(5 * a - 0.176 * index) + 0.006 * sin(8 * a));
+          const x = r * f * ripple * cos(a),
+            y = r * f * ripple * sin(a);
+          const thickness = 0.144 + 0.044 * r;
+          const depth =
+            height(r) + z * thickness * r + 0.012 * f * x + 0.006 * f * sin(2 * a + 0.023 * index) + bevel;
+          vertex(
+            capsule(x * 0.189, y * (0.337 - (0.062 * index) / 13), depth),
+            0.91 + 0.078 * sin(a),
+            x,
+            y,
+            z,
+            1.11 + 0.65 * f ** 6 + bevel * 64,
+          );
+        }
+        for (let j = 0; j < cols; j++) {
+          const k = (j + 1) % cols;
+          if (start - previous === 1) faces.push(previous, start + k, start + j);
+          else faces.push(previous + j, previous + k, start + j, start + j, previous + k, start + k);
+        }
+        previous = start;
+      }
+      for (let j = 1; j <= levels; j++) ring(outer, (0.5 * PI * j) / levels);
+      ring(outer - 0.013, 0.5 * PI, 0.0038);
+      ring(outer - 0.027, 0.5 * PI, 0.0033);
+      for (let j = levels; j >= 1; j--) ring(inner, (0.5 * PI * j) / levels);
+      const end = pts.length / 3;
+      pole(inner);
+      for (let j = 0; j < cols; j++) faces.push(previous + j, previous + ((j + 1) % cols), end);
+      finish();
     }
-    tube(
-      (t) => capsule(0, -0.245 + 0.354 * t, 0.018 + 0.071 * sin(t * PI * 0.62)),
-      (t) => 0.013 + 0.011 * sin(PI * t),
-      32,
-      10,
-      3,
-    );
-    ellipsoid(capsule(-0.002, 0.073, 0.089), [0.018, 0.045, 0.016], 0.018, 1, 14, 9, 3);
+    for (let i = 0; i < 14; i++) lamella(i);
+    const axon = spline([
+      capsule(0.009, -0.239, 0.044),
+      capsule(0.003, -0.177, 0.069),
+      capsule(-0.004, -0.087, 0.076),
+      capsule(0, 0.033, 0.078),
+      capsule(0.004, 0.072, 0.077),
+    ]);
+    tube(axon, (t) => 0.014 + 0.004 * cos(t * turn) + 0.0021 * sin(t * 17), 49, 16, 3);
+    ellipsoid(capsule(0.004, 0.072, 0.077), [0.018, 0.028, 0.015], 0.012, 1, 21, 16, 3);
     end('receptor');
     if (!coarse && typeof SKIN_LIGHTING !== 'undefined') {
       const light = atob(SKIN_LIGHTING);

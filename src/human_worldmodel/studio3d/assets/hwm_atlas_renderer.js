@@ -30,7 +30,8 @@
     // A compact R8 atlas. Store the nearest 4 mm by default.
     // Cap its dimensions even on a longitudinal section of both legs.
     const max = 1024;
-    let step = Math.max(0.00032, range / 26),
+    // A hair shaft can be narrower than a single texel at bone scale.
+    let step = range < 0.0001 ? range / 34 : Math.max(0.00032, range / 26),
       width,
       height;
     for (let attempt = 0; attempt < 32; attempt++) {
@@ -189,7 +190,8 @@
           }
         }
       }
-      if (contours && triangles.length > start) contours.push({ segments, start, end: triangles.length });
+      if (contours && triangles.length > start)
+        contours.push({ segments, start, end: triangles.length, source: part });
     }
     return new Float32Array(triangles);
   }
@@ -223,8 +225,12 @@
         const kidney = organ === organs.kidney;
         const disc = batch.group === 'discs';
         const fibrous = batch.kind === 3 || batch.kind === -1;
+        const shaft = batch.group === 'skin-shaft';
+        const sheath = batch.group === 'skin-follicle';
         const contours =
           fibrous ||
+          shaft ||
+          sheath ||
           batch.kind === 0 ||
           (batch.kind === 2 && !disc) ||
           batch.group === 'heart' ||
@@ -239,17 +245,27 @@
           gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
           gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.DYNAMIC_DRAW);
           if (contours || disc) {
-            const tile = disc
-              ? null
-              : sectionField(
-                  vertices,
-                  d,
-                  contours,
-                  kidney ? 0.015 : organ === organs.digestive ? gutRange : 0.004,
-                );
+            const tile =
+              disc || sheath
+                ? null
+                : sectionField(
+                    vertices,
+                    d,
+                    contours,
+                    shaft ? 0.000065 : kidney ? 0.015 : organ === organs.digestive ? gutRange : 0.004,
+                  );
             const ranked = batch.group === 'skull' || batch.group === 'digestive';
-            let uv = disc ? discCoordinates(batch, vertices) : tile.coords;
-            if (fibrous) {
+            let uv = disc ? discCoordinates(batch, vertices) : tile?.coords;
+            if (sheath) {
+              // Preserve each swept wall on the plane, even where the two
+              // sheaths meet. Both belong to one selectable follicle.
+              uv = new Float32Array(count * 4);
+              for (const { source, start, end } of contours) {
+                const first = batch.geometry.indices[source.start];
+                const tag = batch.geometry.fibers[first * 4 + 3];
+                for (let j = start; j < end; j += 4) uv[j + 3] = tag;
+              }
+            } else if (fibrous) {
               // Locations 4 and 1 carry the edge map and the local fiber
               // direction. Cap normals themselves come from the plane.
               const axes = new Map(
@@ -279,7 +295,7 @@
               gl.enableVertexAttribArray(4);
               gl.vertexAttribPointer(
                 4,
-                disc || fibrous ? 4 : ranked ? 3 : 2,
+                disc || fibrous || sheath ? 4 : ranked ? 3 : 2,
                 gl.FLOAT,
                 false,
                 fibrous ? 28 : 0,
@@ -1204,7 +1220,7 @@
           triangle(stride * a, stride * b, stride * c, uvs[a * 2], paint);
         }
       }
-      if (!plane || ghost || guide || [1, 4, 8].includes(batch.kind)) return;
+      if (!plane || ghost || guide || [1, 4].includes(batch.kind)) return;
       paint.cap = true;
       paint.eye = null;
       const distance = -plane[3] / plane[clipAxis] - shift[clipAxis];
@@ -3091,6 +3107,26 @@
       if(bound>=.5)return vec2(1.,0.);
       float stepSize=1./float(textureSize(shadows,0).x);
       q.z-=stepSize*(.24+.94*(1.-max(ndl,0.)));
+            if(kind>=7&&kind<=12){
+        // A wide source is especially visible on the millimetre-scale model.
+        // Project a local tangent plane to avoid darkening its own slope.
+        vec3 slope=cross(dFdx(q),dFdy(q));
+        vec2 grad=abs(slope.z)<1.e-13?vec2(0.):clamp(-slope.xy/slope.z,vec2(-1.54),vec2(1.54));
+        float width=clamp(.000034/depthSpan,.00196,.0122);
+        float trans=0.,shadow=0.;
+        for(int i=0;i<19;i++){
+          float a=float(i)*2.399963;
+          vec2 offset=vec2(cos(a),sin(a))*sqrt(float(i)/18.)*width;
+          vec2 uv=q.xy+offset;
+          float z=q.z+dot(grad,offset);
+          float cover=1.-texture(shadows,vec3(uv,z));
+          float gap=max(0.,z-texture(lightDepth,uv).r)*depthSpan;
+          shadow+=cover;
+          trans+=cover*exp(-gap/.000118);
+        }
+        float k=(1.-smoothstep(.42,.499,bound))/19.;
+        return vec2(1.-.87*shadow*k,trans*k);
+      }
       float dz=max(0.,q.z-texture(lightDepth,q.xy).r);
       float separation=dz*depthSpan;
       float penumbra=.66+1.39*smoothstep(.001,.071,dz);
@@ -3149,6 +3185,11 @@
       vec3 u=cross(y,n),v=cross(n,x);
       float det=dot(x,u);
       vec3 tilt=u*dFdx(bump)+v*dFdy(bump);
+      if(kind>=7&&kind<=12){
+        if(abs(det)<1.e-19)return n;
+        vec3 grad=tilt/det;
+        return normalize(n-grad/(1.+length(grad)*1.72));
+      }
       if (abs(det)<1.e-12) return n;
       return normalize(n-tilt/det);
     }
@@ -3394,6 +3435,7 @@
         float field=noise3(p*4.32),grain=noise3(p*126.);
         float pixel=max(length(dFdx(p)),length(dFdy(p)));
         float close=1.-smoothstep(.007,.018,pixel);
+        float nearDetail=1.-smoothstep(.0024,.0072,pixel);
         color*=.818+.115*fine+.102*mid+.121*field+.026*grain;
         gloss=.315;
         spec=.010;
@@ -3417,29 +3459,63 @@
             vec3 surface=vec3(.942,.687,.494);
             surface*=.766+.201*field+.118*mid+.146*fine-.328*rough;
             surface+=vec3(.021,.032,.038)*(grain-.39);
-            // Flatten the corneocytes towards the outside. The deeper
-            // stratum is more cellular and has a warmer basal seam.
-            float horn=1.-smoothstep(.022,.034,below+.006*(mid-.5));
-            float basalRow=1.-smoothstep(.009,.034,basal+.013*(fine-.52));
-            float granules=1.-smoothstep(.004,.013,abs(below-.040+.009*(mid-.5)));
+            // At the surface, the smaller corneocytes overlap the larger
+            // fields defined by the primary skin furrows.
+            vec4 flakes=skinCell(vec2(p.x+.39*p.z,p.z-.34*p.x)*vec2(24.,35.)+.63*mid+.18*grain);
+            float sliver=(1.-smoothstep(.014,.134,flakes.w))*nearDetail;
+            float keratin=noise3(p*419.+.144*grain);
+            float microFold=sin(736.*dot(p.xz,vec2(.593,.805))+4.1*fine+2.13*grain);
+            surface*=1.+nearDetail*(.11*(keratin-.48)+.086*(grain-.5)-.16*sliver-.068*(flakes.z-.52)
+              +.021*microFold*(1.-smoothstep(.0011,.0023,pixel)));
+            // The uppermost squames have shed their nuclei. Spinous cells
+            // below them become flatter approaching the granular layer.
+            float height=below+.007*(mid-.5)+.0035*(fine-.5);
+            float horn=1.-smoothstep(.023,.031,height);
+            float keratohyalin=smoothstep(.021,.031,height)*(1.-smoothstep(.038,.053,height));
+            float basalDepth=basal+.0029*(grain-.5)+.007*(fine-.52);
+            float basalRow=1.-smoothstep(.011,.021,basalDepth);
+            float membraneBase=1.-smoothstep(.001,.005,basalDepth);
             float xz=abs(normal.z)>abs(normal.x)?p.x:p.z;
-            vec4 cells=skinCell(vec2(xz*33.,(p.y+.63*below)*54.)+vec2(mid,field)*.29);
-            float membrane=1.-smoothstep(.014,.14,cells.w);
-            float nucleus=1.-smoothstep(.042,.229,cells.z);
-            float scales=sin(661.*below+8.*field+1.68*fine);
-            vec3 inner=mix(vec3(.918,.582,.455),vec3(.629,.302,.272),.87*basalRow);
-            inner=mix(inner,vec3(.994,.796,.599),horn);
-            inner*=.87+.095*mid+.12*fine+.052*grain+.051*field;
-            inner*=1.-.141*granules-(.37+.63*close)*(.182*nucleus+.097*membrane)*(1.-horn)
-              +.048*scales*horn*close;
+            vec2 crossSection=abs(normal.y)>.71?vec2(p.x,p.z):vec2(xz,height);
+            vec2 center=crossSection*vec2(51.,65.)+vec2(mid,field)*.36+vec2(fine,grain)*.14;
+            center.y+=1.21*smoothstep(.026,.058,height);
+            vec4 cells=skinCell(center);
+            float wall=1.-smoothstep(.009,.11,cells.w);
+            float radial=cells.z+.106*(grain-.5)+.064*(keratin-.5);
+            float nucleus=1.-smoothstep(.123,.203,radial);
+            float granules=smoothstep(.567,.812,keratin)*keratohyalin;
+            float gradient=clamp(.75*close+.25*nearDetail,0.,1.);
+            float tone=.901+.083*fine+.081*grain+.089*mid+.18*nearDetail*(keratin-.5);
+            vec3 inner=vec3(.912,.535,.429)*tone;
+            inner=mix(inner,vec3(.704,.309,.302)*tone,.52*keratohyalin+.228*granules);
+            vec3 border=mix(vec3(.714,.367,.338),vec3(.944,.618,.519),fine);
+            inner=mix(inner,border,.54*nearDetail*wall);
+            inner*=1.+gradient*(.119*(.39-cells.z)-.182*wall+.104*smoothstep(.661,.791,fine));
+            inner=mix(inner,vec3(.452,.173,.212)*(.73+.38*grain+.288*keratin),
+               nucleus*gradient*(.486+.284*nearDetail));
+            // A separate row follows the folded dermal interface.
+            float strand=fract(xz*87.+.34*mid+.13*fine)-.5;
+            float seed=length(vec2(strand*1.74,(basalDepth-.008)*89.));
+            float focus=(1.-smoothstep(.219,.569,seed))*(.48+.52*close);
+            vec3 row=mix(vec3(.693,.326,.318),vec3(.89,.445,.329),field)*tone;
+            row*=1.-.218*smoothstep(.39,.5,abs(strand))*(.308+.692*nearDetail);
+            row=mix(row,vec3(.404,.176,.201),focus);
+            inner=mix(inner,row,basalRow);
+            inner=mix(inner,vec3(.488,.193,.209),.8*membraneBase);
+            float scales=sin(1187.*height+3.1*mid+1.35*fine);
+            vec3 layer=mix(vec3(.926,.635,.446),vec3(1.,.873,.719),.54+.194*scales*nearDetail+.136*grain);
+            inner=mix(inner,layer*tone,horn);
             color=mix(inner,surface,top);
-            N=organicNormal(N,warp*13.1,.074+.096*top);
-            N=organicNormal(N,warp*55.,.067+.118*top);
-            N=organicNormal(N,p*123.,.057);
-            vec2 ramp=plates.xy*(.122+.185*fissure-.68*pores);
+            float ridge=mix(.13*scales*horn-(wall*.326+.47*cells.z+.262*nucleus)*(1.-horn)
+              -.16*focus,-.52*sliver-.42*flakes.z-1.24*fissure-1.98*pores-.66*valleys,top);
+            N=microNormal(N,.00000187*ridge*nearDetail+.00000029*keratin*nearDetail);
+            N=organicNormal(N,warp*11.6,.056+.113*top);
+            N=organicNormal(N,warp*58.,.081+.107*top);
+            N=organicNormal(N,p*133.,.102);
+            vec2 ramp=plates.xy*(.186+.173*fissure-.63*pores);
             N=normalize(N+top*vec3(ramp.x,0.,ramp.y));
-            gloss=.362-.074*top+.042*fine;
-            spec=.012+.005*top;
+            gloss=.338-.101*top+.058*fine;
+            spec=.013+.009*top;
           }else{
             float papillary=1.-smoothstep(.015,.404,below);
             // Two oblique, interlacing populations of collagen bundles.
@@ -3473,6 +3549,15 @@
           lobule*=.952+.146*mid+.092*field;
           color=mix(lobule,volume,large);
           if(!cutting&&weave.w>3.5)color=vec3(.981,.803,.58)*(.86+.19*fine);
+          if(!cutting&&weave.w>2.5&&weave.w<3.5){
+            // Fine septa follow the adipocytes within a coarser lobule.
+            vec2 lipid=lobules(p*vec3(12.68,13.87,15.32)+.34*mid+.081*grain);
+            float border=1.-smoothstep(.01,.115,lipid.y-lipid.x);
+            color*=.901+.167*mid+.096*fine+.11*grain+.138*(.42-lipid.x);
+            color=mix(color,vec3(1.,.92,.761),(.134+.329*close)*border);
+            color=mix(color,vec3(.956,.68,.22),.14*smoothstep(.449,.78,mid));
+            N=microNormal(N,close*(.0000019*fine-.0000046*lipid.x-.0000026*border));
+          }
           N=organicNormal(N,p*24.,.186);
           N=organicNormal(N,p*63.,.085);
           if(!cutting){
@@ -3482,31 +3567,61 @@
           gloss=.26-.04*web;
           spec=.017;
         }else if(kind==9){
-          // Circumferential coordinates follow the curve, so the cuticle
-          // highlights stay parallel to the hair, even across the tube seam.
-          vec2 q=weave.xy;
-          float lengthwise=weave.z;
-          float strand=noise3(vec3(q*13.3,lengthwise*2.41));
-          float ridges=sin(lengthwise*338.+2.42*strand+.3*fine)*close;
-          float edge=smoothstep(.43,.817,strand);
-          color*=.62+.58*strand+.136*mid+.083*ridges;
-          color=mix(color,vec3(.59,.333,.188),.18*edge+.43*weave.w);
-          N=organicNormal(N,vec3(q*9.,lengthwise*1.34),.157);
-          N=organicNormal(N,vec3(q*28.,lengthwise*3.4),.092);
-          gloss=.186+.093*strand;
-          spec=.014+.012*edge;
+          // Use the arc length of each hair. Scales overlap in the growth
+          // direction, and the highlight stays continuous around the seam.
+          if(cutting){
+            float depth=65.*texture(sectionEdges,weave.xy).r;
+            float coat=1.-smoothstep(2.4,4.7,depth+.96*(grain-.5));
+            float core=smoothstep(32.,39.,depth+4.6*(mid-.5));
+            float speck=noise3(p*392.);
+            color=mix(vec3(.322,.155,.084),vec3(.883,.581,.297),coat);
+            color=mix(color,vec3(.137,.068,.035),core);
+            color*=.69+.16*fine+.27*speck+.274*grain+.154*noise3(p*686.+grain);
+          }else{
+            vec2 q=weave.xy;
+            float lengthwise=weave.z;
+            float pigment=noise3(vec3(q*17.7,lengthwise*3.8));
+            float spindle=noise3(vec3(q*48.2,lengthwise*8.1));
+            float drift=noise3(vec3(q*3.8,lengthwise*28.6));
+            float pitch=lengthwise*129.+1.08*drift+.39*mid+.21*fine
+              +.679*noise3(vec3(q*5.65,lengthwise*59.3)+.335*grain);
+            float resolve=1.-smoothstep(.17,.47,fwidth(pitch));
+            float scale=fract(pitch);
+            float overlap=(1.-smoothstep(.022,.198,scale))*resolve;
+            float shine=(1.-smoothstep(.006,.152,abs(scale-.873)))*resolve;
+            vec3 amber=mix(vec3(.137,.046,.027),vec3(.465,.247,.112),pigment);
+            color=mix(amber,vec3(.604,.339,.174),.41*weave.w);
+            color*=.651+.28*spindle+.31*grain+.131*field-.264*overlap;
+            color=mix(vec3(.504,.207,.144)*(.69+.57*fine),color,smoothstep(.012,.133,lengthwise));
+            color+=vec3(.084,.053,.036)*shine;
+            N=organicNormal(N,vec3(q*14.,lengthwise*2.1),.117);
+            N=microNormal(N,.000000281*(shine-.82*overlap)+.000000114*spindle);
+            gloss=.196+.09*pigment+.06*shine;
+            spec=.017+.011*shine;
+          }
         }else if(kind==8){
-          float fineVessel=weave.w;
-          vec3 capillary=vec3(.847,.214,.227);
-          color=mix(color,capillary,.44*fineVessel);
-          color*=.93+.142*mid;
-          N=organicNormal(N,p*39.,.053);
-          gloss=.232;
-          spec=.015;
+          float fineVessel=smoothstep(.17,.95,weave.w);
+          // Both branches converge to the same hue at a capillary summit.
+          float tip=clamp(.256+.684*smoothstep(.87,1.067,p.y),0.,1.)*fineVessel;
+          color=mix(color,vec3(.802,.242,.279),tip);
+          float axis=noise3(vec3(weave.xy*9.21,weave.z*5.3)+.65*mid);
+          float band=noise3(vec3(weave.xy*3.1,weave.z*45.1)+.86*mid+.36*axis);
+          float fiber=smoothstep(.49,.76,band+.12*(axis-.5));
+          float endothelium=noise3(p*93.1);
+          color*=.805+.174*mid+.094*axis+.122*fine+.100*endothelium;
+          color+=vec3(.069,.073,.052)*fiber*nearDetail;
+          if(!cutting){
+            float cavity=1.-smoothstep(.797,.949,length(weave.xy));
+            color*=1.-.37*cavity;
+            N=microNormal(N,.00000055*band+.00000031*axis+.00000036*endothelium);
+          }
+          N=organicNormal(N,p*44.,.085);
+          gloss=.212+.075*axis;
+          spec=.017;
         }else{
           N=organicNormal(N,p*17.3,.138);
           N=organicNormal(N,p*54.,.085);
-          if(organ==${organs['skin-follicle']}&&!cutting){
+          if(organ==${organs['skin-follicle']}){
             float striae=noise3(vec3(weave.xy*18.,weave.z*4.9));
             if(weave.w<2.5){
               color=mix(vec3(.802,.391,.349),vec3(1.,.794,.616),weave.w-1.);
@@ -3516,29 +3631,81 @@
               color=mix(vec3(.613,.251,.232),vec3(.954,.542,.418),weave.w-3.);
               color*=.711+.245*mid+.212*fine+.06*grain;
             }
-            gloss=.273;
-            spec=.014;
+            // Resolve the inner and outer root sheaths and the matrix
+            // in model space so their grain moves with the follicle.
+            float thick=weave.w>2.5?1.:0.;
+            vec3 wallCoords=vec3(p.x+.168*p.y,p.z-.109*p.x,p.y);
+            vec2 neighbors=lobules(wallCoords*mix(vec3(66.,69.,39.),vec3(84.),thick)+.273*grain+.28*fine);
+            float membrane=1.-smoothstep(.026,.128,neighbors.y-neighbors.x);
+            float nucleus=1.-smoothstep(.122,.267,neighbors.x);
+            float thread=noise3(wallCoords*vec3(172.,161.,29.7)+mid);
+            float intact=1.-smoothstep(.0028,.0078,pixel);
+            color*=.906+.117*thread+.085*grain+intact*(.071-.143*membrane-.067*neighbors.x);
+            color=mix(color,vec3(.387,.112,.173),(.31+.29*thick)*intact*nucleus);
+            N=microNormal(N,intact*(.0000006*thread-.00000058*membrane-.00000065*neighbors.x));
+            gloss=.296;
+            spec=.013;
           }else if(organ==${organs['skin-pili']}){
             float strand=noise3(vec3(weave.xy*6.97,weave.z*5.37));
             color*=.734+.396*strand+.121*mid;
             color+=vec3(.081,.026,.009);
             gloss=.263;
           }else if(organ==${organs['skin-sweat']}){
-            float duct=step(1.5,weave.w);
-            color=mix(vec3(.349,.701,.714),vec3(.732,.904,.791),duct);
-            color*=.839+.227*fine+.079*grain+.062*mid;
-            if(duct>.5&&!cutting)color*=.37+.63*smoothstep(.28,.646,length(weave.xy));
-            gloss=.247;
-            spec=.017;
+            // Spindle-like myoepithelial cells run along the coil. Inside,
+            // the folded lining surrounds the actual hollow channel.
+            float duct=smoothstep(1.08,1.91,weave.w);
+            float radial=length(weave.xy);
+            float lumen=cutting?0.:1.-smoothstep(.44,.72,radial);
+            vec3 q=vec3(weave.xy*3.8,17.7*weave.z);
+            float lattice=noise3(q+field*.81+.42*mid);
+            float strands=noise3(vec3(weave.xy*6.58,weave.z*7.5)+.65*lattice+.35*fine);
+            float mesh=smoothstep(.47,.72,strands)*(.35+.65*nearDetail);
+            float pale=pow(clamp(.36+strands-lattice,0.,1.),2.);
+            float nucleus=smoothstep(.55,.868,lattice)*smoothstep(.54,.84,strands);
+            vec3 scaleWarp=vec3(p.x+.56*p.z,p.z-.34*p.y,p.y+.22*p.x);
+            vec2 gland=lobules(scaleWarp*vec3(67.,53.,61.)+.688*fine+.158*grain);
+            float disk=1.-smoothstep(.016,.158,gland.y-gland.x);
+            float grainy=noise3(p*279.);
+            float boundary=nearDetail*disk;
+            float shadowing=nearDetail*(.24-gland.x);
+            vec3 acinus=mix(vec3(.254,.579,.629),vec3(.594,.917,.866),.39*field+.31*mid+.21*fine+.157*grainy);
+            color=mix(acinus,vec3(.815,.935,.759)*(.92+.19*mid),duct);
+            color*=.892+.11*lattice+.12*strands+.096*grainy+.24*shadowing-.094*boundary;
+            color=mix(color,vec3(.921,.964,.746),(.137*mesh+.194*pale)*nearDetail);
+            color=mix(color,vec3(.145,.232,.343),.82*nucleus);
+            color=mix(color,vec3(.118,.265,.267),.82*lumen);
+            if(cutting){
+              color=vec3(.572,.836,.776)*(.88+.184*grain+.242*shadowing-.09*disk);
+              color=mix(color,vec3(.189,.331,.397),.76*(1.-smoothstep(.051,.255,gland.x)));
+            }else{
+              N=microNormal(N,.0000009*mesh+.00000108*pale+.00000075*shadowing-.00000022*boundary+.0000002*grainy);
+            }
+            gloss=.246+.075*strands;
+            spec=.017+.007*pale;
           }else if(organ==${organs['skin-sebaceous']}){
-            float core=smoothstep(.293,.711,mid);
+            vec2 lipid=lobules(p*47.+.273*mid+.149*grain);
+            float membrane=1.-smoothstep(.019,.131,lipid.y-lipid.x);
+            float core=smoothstep(.244,.716,mid);
+            float grainy=noise3(p*211.);
             color=mix(color,vec3(.984,.824,.57),.45*core);
-            color*=.89+.118*mid+.127*fine;
-            gloss=.276;
+            color*=.87+.172*mid+.126*fine+.16*nearDetail*(grainy-.5);
+            color=mix(color,vec3(1.,.918,.757),.42*membrane*nearDetail);
+            color*=1.-.136*smoothstep(.67,.84,grainy)*nearDetail;
+            N=microNormal(N,-nearDetail*(.0000021*lipid.x+.0000017*membrane-.00000041*grainy));
+            gloss=.265;
+            spec=.017;
             spec=.015;
           }else if(organ==${organs['skin-receptor']}){
-            color=weave.w>2.5?vec3(1.,.662,.188):mix(vec3(.705,.349,.229),vec3(.997,.814,.549),weave.w-1.);
-            color*=.88+.192*fine+.075*grain;
+            float lip=cutting?.76:smoothstep(1.17,1.97,weave.w);
+            float radial=length(weave.xy);
+            float fineLining=noise3(vec3(p.x*31.,p.y*48.,p.z*74.)+.36*grain);
+            float fiber=noise3(vec3(radial*251.,weave.xy*5.81)+.22*fine);
+            vec3 sheath=mix(vec3(.739,.352,.211),vec3(.998,.843,.596),lip);
+            sheath*=.808+.198*fineLining+.109*mid+.086*grain+.15*fiber;
+            color=weave.w>2.5?vec3(1.,.704,.195)*(.88+.26*fiber):sheath;
+            N=organicNormal(N,p*103.,.088);
+            gloss=.269+.081*lip;
+            spec=.018;
           }else{
             float bundle=noise3(vec3(weave.xy*5.88,weave.z*6.));
             color*=.894+.24*bundle;
@@ -3995,7 +4162,7 @@
       if(lumen)linear=linear*.237+base*vec3(.116,.092,.088);
       float contour=kind==4?.00083:kind>=7?.000004:.0001;
       float edge=cutting?0.:1.-smoothstep(0.,max(contour,fwidth(planeDist)*1.6),planeDist);
-      linear=mix(linear,kind==4?vec3(.98,.7,.55):vec3(.9,.55,.28),edge*(kind==0||neural||abdominal||digestive?.243:1.));
+      linear=mix(linear,kind==4?vec3(.98,.7,.55):vec3(.9,.55,.28),edge*(kind==0||neural||abdominal||digestive?.243:kind>=7&&kind<=12?.205:1.));
       vec3 mapped=linear/(.98+.59*linear);
       frag=vec4(pow(mapped,vec3(.454545)),alpha);
     }
@@ -4990,8 +5157,7 @@
           !(opt.arterialView && batch.kind === 6) &&
           !(opt.abdominalView > 1 && alpha < 0.13) &&
           batch.kind !== 1 &&
-          batch.kind !== 4 &&
-          batch.kind !== 8
+          batch.kind !== 4
         ) {
           gl.disable(gl.CULL_FACE);
           gl.uniform1i(uni.cutting, 1);
@@ -5001,7 +5167,7 @@
           const zonule = batch.group === 'ocular attachments';
           if (zonule || batch.layer === 'tissue' || batch.parts[0].isLobe) {
             gl.enable(gl.POLYGON_OFFSET_FILL);
-            gl.polygonOffset(1, zonule ? 14 : 6);
+            gl.polygonOffset(1, zonule ? 14 : batch.layer === 'tissue' ? 12 : 6);
           }
           const n = batch.section(0, batch, members, opt.plane, pump, shift);
           if (reverse) {

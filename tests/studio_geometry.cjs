@@ -672,8 +672,74 @@ for (const [key, part] of ref.tissue) {
     assert.ok(solid.start >= 0 && solid.start + 3 * solid.m <= part.geometry.indices.length, key);
   }
 }
-assert.ok(skinTriangles > 500_000);
+assert.equal(skinTriangles, 759116);
+assert.equal(simpleTriangles, 102412);
 assert.ok(simpleTriangles < skinTriangles / 5);
+
+// A watertight wall has one opposing half-edge for every directed edge.
+// Test each volume independently so a seam in one cannot hide another.
+function checkClosedWall(part, solid) {
+  const edges = new Set();
+  const { indices } = part.geometry;
+  for (let i = solid.start; i < solid.start + 3 * solid.m; i += 3) {
+    for (let j = 0; j < 3; j++) {
+      const a = indices[i+j], b = indices[i+(j+1)%3];
+      assert.notEqual(a, b);
+      edges.add(a * part.n + b);
+    }
+  }
+  assert.equal(edges.size, 3 * solid.m, part.key);
+  for (const id of edges) {
+    const a = Math.floor(id / part.n), b = id % part.n;
+    assert.ok(edges.has(b * part.n + a), part.key);
+  }
+}
+const corpuscle = ref.tissue.get('skin-receptor');
+const follicle = ref.tissue.get('skin-follicle');
+assert.equal(corpuscle.sections.length, 14 + 2);
+for (const layer of corpuscle.sections.slice(0, 14)) checkClosedWall(corpuscle, layer);
+for (const wall of follicle.sections.slice(0, 3)) checkClosedWall(follicle, wall);
+
+// Recover the tube path from the outer rings. A second, smaller ring
+// must follow it all the way through the coil and up to the surface.
+function checkLumen(part, solid, cols, ratio) {
+  checkClosedWall(part, solid);
+  const { positions, indices } = part.geometry;
+  const first = indices[solid.start], stride = solid.m / 4;
+  assert.equal(stride % cols, 0);
+  const distance = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
+  const rings = [];
+  let arc = 0;
+  for (let i = first; i < first + stride; i += cols) {
+    const center = [0, 0, 0];
+    for (let k = i; k < i+cols; k++) {
+      for (let j = 0; j < 3; j++) center[j] += positions[k*3+j] / cols;
+    }
+    const r = distance(center, positions.subarray(3*i, 3*i+3));
+    const inner = distance(center, positions.subarray(3*(i+stride), 3*(i+stride)+3));
+    assert.ok(inner > 0 && inner < r, part.key);
+    if (ratio) assert.ok(Math.abs(inner/r - ratio) < 1e-4);
+    if (rings.length) arc += distance(center, rings.at(-1).center);
+    // Ignore adjacent samples on the same bend. Opposite sides of a
+    // loop must clear one another, even through the tightest turns.
+    for (const other of rings) {
+      if (arc-other.arc > 1.8*(r+other.r)) {
+        assert.ok(distance(center, other.center) > r + other.r, part.key);
+      }
+    }
+    rings.push({ center, arc, r });
+  }
+}
+const sweat = ref.tissue.get('skin-sweat');
+checkLumen(sweat, sweat.sections[0], 20);
+checkLumen(sweat, sweat.sections[2], 14);
+for (const [key, ratio] of [['skin-arteriole', .693], ['skin-venule', .81]]) {
+  const part = ref.tissue.get(key);
+  checkLumen(part, part.sections[0], 22, ratio);
+}
+const cutCoil = sectionTriangles(sweat.geometry, [sweat.sections[0]], 2, .000579);
+assert.ok(cutCoil.length > 0 && cutCoil.length % 12 === 0);
+assert.ok(cutCoil.every(Number.isFinite));
 
 // The epidermal and dermal sheets meet even at a papilla. Section shading
 // samples the same pair of heights as the geometry, including near pores.
