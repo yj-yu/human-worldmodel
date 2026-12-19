@@ -727,6 +727,56 @@ def test_selection_and_context_recovery(studio):
     assert page.evaluate("view.getSelection()") == "skin-sweat"
 
 
+def test_touching_a_label_with_one_finger_preserves_two_finger_gestures(studio):
+    page, _ = studio
+    page.set_viewport_size({"width": 390, "height": 844})
+    session = page.context.new_cdp_session(page)
+    session.send("Emulation.setTouchEmulationEnabled", {"enabled": True, "maxTouchPoints": 2})
+    open_studio(page, "#heart-four-chamber")
+
+    def touch(kind, *points):
+        session.send("Input.dispatchTouchEvent", {
+            "type": "touch" + kind,
+            "touchPoints": [{"id": i + 1, "x": x, "y": y} for i, (x, y) in enumerate(points)],
+        })
+
+    def landmark():
+        page.wait_for_selector(".callout:visible")
+        return page.evaluate("""() => {
+            const button = document.querySelector('.callout:not([hidden])');
+            const r = button.getBoundingClientRect();
+            return [button.dataset.key, r.x+r.width/2, r.y+r.height/2];
+        }""")
+
+    # A label lies above the canvas. Motion can hide it before either finger lifts.
+    _, x, y = landmark()
+    before = page.evaluate("view.getCamera()")
+    assert page.evaluate("document.elementFromPoint(195, 400).tagName") == "CANVAS"
+    dx = 24 if x < 195 else -24
+    touch("Start", (195, 400), (x, y))
+    touch("Move", (195 + dx, 400), (x + dx, y))
+    touch("End")
+    page.wait_for_function("!view.getMotion()")
+    moved = page.evaluate("view.getCamera()")
+    assert moved["target"] != before["target"]
+    for field in ("yaw", "pitch", "radius"):
+        assert moved[field] == pytest.approx(before[field])
+    assert page.is_hidden("#mobile-selection")
+
+    # A stationary tap still chooses the named part, without a second click.
+    key, x, y = landmark()
+    page.evaluate("""() => {
+        window.labelClicks = 0;
+        document.querySelector('#hwm-callout-layer').addEventListener('click', () => labelClicks++);
+    }""")
+    touch("Start", (x, y))
+    touch("End")
+    page.wait_for_selector("#mobile-selection:visible")
+    assert page.evaluate("view.getSelection()") == key
+    assert page.evaluate("labelClicks") == 0
+    session.detach()
+
+
 def test_mobile_and_five_scales(studio):
     page, _ = studio
     open_studio(page)

@@ -576,6 +576,7 @@ dialog,
   padding: 0;
   height: 30px;
   pointer-events: auto;
+  touch-action: none;
   justify-content: flex-end;
   font-size: 13px;
   line-height: 1.4;

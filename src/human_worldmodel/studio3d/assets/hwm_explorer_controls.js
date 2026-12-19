@@ -655,14 +655,20 @@
         camera.pan(k * dx, k * dy);
       }
       canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-      canvas.addEventListener('pointerdown', (e) => {
+      // Accept touch from both the anatomy and its labels. Some browsers
+      // deliver pointerup to the original button even after canvas capture.
+      const stage = canvas.parentElement;
+      $('hwm-callout-layer').addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+      stage.addEventListener('pointerdown', (e) => {
+        const label = e.pointerType === 'touch' && e.target.closest('.callout')?.dataset.key;
+        if (e.target !== canvas && !label) return;
         const x = e.clientX,
           y = e.clientY;
         canvas.setPointerCapture(e.pointerId);
-        pointers.set(e.pointerId, { x, y, x0: x, y0: y, drag: false, pan: e.button !== 0 || e.shiftKey });
+        pointers.set(e.pointerId, { x, y, x0: x, y0: y, label, drag: false, pan: e.button !== 0 || e.shiftKey });
         if (pointers.size > 1) for (const p of pointers.values()) p.drag = true;
       });
-      canvas.addEventListener('pointermove', (e) => {
+      stage.addEventListener('pointermove', (e) => {
         const p = pointers.get(e.pointerId);
         if (!p) return;
         const x = e.clientX,
@@ -687,10 +693,11 @@
         }
         refreshFrame();
       });
-      canvas.addEventListener('pointerup', (e) => {
+      stage.addEventListener('pointerup', (e) => {
         const p = pointers.get(e.pointerId);
         pointers.delete(e.pointerId);
         if (!p || p.drag || p.pan) return;
+        if (p.label) return tap(p.label);
         const key = pick(e.clientX, e.clientY);
         if (!key) {
           $('mobile-selection').hidden = true;
@@ -706,8 +713,8 @@
           tap(key);
         }
       });
-      for (const type of ['pointercancel', 'lostpointercapture'])
-        canvas.addEventListener(type, (e) => pointers.delete(e.pointerId));
+      stage.addEventListener('pointercancel', (e) => pointers.delete(e.pointerId));
+      canvas.addEventListener('lostpointercapture', (e) => pointers.delete(e.pointerId));
       canvas.addEventListener(
         'wheel',
         (e) => {
