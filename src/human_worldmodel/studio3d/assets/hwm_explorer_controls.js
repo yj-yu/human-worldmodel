@@ -2793,7 +2793,9 @@
     function dimensions(edge) {
       const crop = region();
       const { w, h } = crop;
-      const footer = Math.max(20, Math.min(w, h) * 0.052);
+      const footer = ctx.renal.active()
+        ? Math.max(30, Math.min(w, h) * 0.076)
+        : Math.max(20, Math.min(w, h) * 0.052);
       const scale = edge / Math.max(w, h + footer);
       return {
         width: Math.max(1, Math.round(w * scale)),
@@ -2883,20 +2885,27 @@
     }
     function credit(g, width, height, total) {
       const h = total - height;
-      const font = Math.min(0.269 * h, 0.0171 * width);
+      const kidney = ctx.renal.active();
+      const font = Math.min((kidney ? 0.19 : 0.269) * h, 0.0171 * width);
       const lines = ui.study
         ? ['Human Worldmodel   ·   ' + t('Teaching illustration')]
-        : [
-            'BodyParts3D ' +
-              (ctx.lung.active() ? '3.0' : '4.0') +
-              '   © The Database Center for Life Science   ·   CC BY 4.0   ·   Adapted by Human Worldmodel',
-            'dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html   ·   creativecommons.org/licenses/by/4.0/',
-          ];
+        : kidney
+          ? [
+              'Kristen Browne & Heidi Schlehlein (2024)   ·   Human Reference Atlas   ·   Kidney, Male, Left & Right v1.3',
+              'HuBMAP CCF   ·   NLM Visible Human Male   ·   Adapted by Human Worldmodel   ·   CC BY 4.0',
+              'doi.org/10.48539/HBM759.JKKF.434   ·   doi.org/10.48539/HBM364.QTSC.334   ·   creativecommons.org/licenses/by/4.0/',
+            ]
+          : [
+              'BodyParts3D ' +
+                (ctx.lung.active() ? '3.0' : '4.0') +
+                '   © The Database Center for Life Science   ·   CC BY 4.0   ·   Adapted by Human Worldmodel',
+              'dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html   ·   creativecommons.org/licenses/by/4.0/',
+            ];
       g.font = font + 'px system-ui, sans-serif';
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       for (const [i, text] of lines.entries()) {
-        const y = height + h * (lines.length === 1 ? 0.5 : i ? 0.706 : 0.306);
+        const y = height + h * (kidney ? 0.5 + (i - 1) * 0.272 : lines.length === 1 ? 0.5 : i ? 0.706 : 0.306);
         if (transparent.checked) {
           g.strokeStyle = '#06151acc';
           g.lineWidth = font * 0.166;

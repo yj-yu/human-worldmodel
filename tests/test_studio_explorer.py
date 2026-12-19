@@ -1271,6 +1271,21 @@ def test_renal_gallery_keeps_the_organ_and_part_ids_separate(studio):
     assert page.locator("#renal-select option").count() == 15
     assert page.locator("[data-renal-view]").count() == 15
     assert page.locator("[data-renal-part]").count() == 22
+    # This specimen has its own CC BY credits. Inspect the actual text
+    # rendered on the PNG preview, including the two source identifiers.
+    page.evaluate("""() => {
+        const g = document.querySelector('#image-preview').getContext('2d');
+        const draw = g.fillText.bind(g);
+        window.words = [];
+        g.fillText = (word, ...pos) => { words.push(word); draw(word, ...pos); };
+    }""")
+    page.keyboard.press("p")
+    page.wait_for_selector("#image-dialog[open] #download-image:enabled")
+    credit = " ".join(page.evaluate("words"))
+    assert "BodyParts3D" not in credit and "Browne & Heidi Schlehlein" in credit
+    assert "10.48539/HBM759.JKKF.434" in credit and "10.48539/HBM364.QTSC.334" in credit
+    assert "CC BY 4.0" in credit and "Human Reference Atlas" in credit
+    page.keyboard.press("Escape")
     page.click(".callout[data-key=renal-l-cortex]")
     code = page.evaluate("view.getViewCode()")
     assert "/kidney-interior/" in code and "/renal-l-cortex/" in code
