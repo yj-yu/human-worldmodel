@@ -498,156 +498,156 @@ FJ1598	FMA45826	Right stylohyoid	muscle	muscle	오른쪽 경돌설골근
 FJ1599	FMA13352	Right thyrohyoid	muscle	muscle	오른쪽 갑상설골근
 FJ1600	FMA46284	Superior oblique part of left longus colli	muscle	muscle	왼쪽 경장근 위빗부분
 FJ1601	FMA46286	Vertical intermediate part of left longus colli	muscle	muscle	왼쪽 경장근 수직부
-FJ1654	FMA50029	Right anterior cerebral artery	arteries	arteries	오른쪽 전대뇌동맥
-FJ1654M	FMA50030	Left anterior cerebral artery	arteries	arteries	왼쪽 전대뇌동맥
-FJ1655	FMA50169	Anterior communicating artery	arteries	arteries	전교통동맥
-FJ1656	FMA50544	Anterior inferior cerebellar artery	arteries	arteries	전하소뇌동맥
-FJ1656M	FMA50544	Anterior inferior cerebellar artery	arteries	arteries	전하소뇌동맥
-FJ1657	FMA50532	Right anterior spinal artery	arteries	arteries	오른쪽 전척수동맥
-FJ1657M	FMA50533	Left anterior spinal artery	arteries	arteries	왼쪽 전척수동맥
-FJ1658	FMA50088	Right anterior choroidal artery	arteries	arteries	오른쪽 전맥락총동맥
-FJ1658M	FMA50089	Left anterior choroidal artery	arteries	arteries	왼쪽 전맥락총동맥
-FJ1659	FMA50383	Right anterior temporal artery	arteries	arteries	오른쪽 앞관자동맥
-FJ1659M	FMA50384	Left anterior temporal artery	arteries	arteries	왼쪽 앞관자동맥
-FJ1660	FMA50369	Insular part of right middle cerebral artery	arteries	arteries	오른쪽 중대뇌동맥 섬부분
-FJ1660M	FMA50370	Insular part of left middle cerebral artery	arteries	arteries	왼쪽 중대뇌동맥 섬부분
-FJ1661	FMA50678	Anterior temporal branch of right lateral occipital artery	arteries	arteries	오른쪽 가쪽뒤통수동맥 앞관자가지
-FJ1661M	FMA50679	Anterior temporal branch of left lateral occipital artery	arteries	arteries	왼쪽 가쪽뒤통수동맥 앞관자가지
-FJ1662	FMA50377	Anterolateral central branch of right middle cerebral artery	arteries	arteries	오른쪽 중대뇌동맥 앞가쪽중심가지
-FJ1662M	FMA50378	Anterolateral central branch of left middle cerebral artery	arteries	arteries	왼쪽 중대뇌동맥 앞가쪽중심가지
-FJ1663	FMA50377	Anterolateral central branch of right middle cerebral artery	arteries	arteries	오른쪽 중대뇌동맥 앞가쪽중심가지
-FJ1663M	FMA50378	Anterolateral central branch of left middle cerebral artery	arteries	arteries	왼쪽 중대뇌동맥 앞가쪽중심가지
-FJ1664	FMA77439	Artery of central sulcus	arteries	arteries	중심고랑동맥
-FJ1664M	FMA77439	Artery of central sulcus	arteries	arteries	중심고랑동맥
-FJ1665	FMA77439	Artery of central sulcus	arteries	arteries	중심고랑동맥
-FJ1665M	FMA77439	Artery of central sulcus	arteries	arteries	중심고랑동맥
-FJ1666	FMA50483	Artery of right postcentral sulcus	arteries	arteries	오른쪽 중심뒤고랑동맥
-FJ1666M	FMA50484	Artery of left postcentral sulcus	arteries	arteries	왼쪽 중심뒤고랑동맥
-FJ1667	FMA50486	Right anterior parietal artery	arteries	arteries	오른쪽 앞마루동맥
-FJ1667M	FMA50487	Left anterior parietal artery	arteries	arteries	왼쪽 앞마루동맥
-FJ1668	FMA50480	Artery of right precentral sulcus	arteries	arteries	오른쪽 중심앞고랑동맥
-FJ1668M	FMA50481	Artery of left precentral sulcus	arteries	arteries	왼쪽 중심앞고랑동맥
-FJ1669	FMA50480	Artery of right precentral sulcus	arteries	arteries	오른쪽 중심앞고랑동맥
-FJ1669M	FMA50481	Artery of left precentral sulcus	arteries	arteries	왼쪽 중심앞고랑동맥
-FJ1670	FMA50480	Artery of right precentral sulcus	arteries	arteries	오른쪽 중심앞고랑동맥
-FJ1670M	FMA50481	Artery of left precentral sulcus	arteries	arteries	왼쪽 중심앞고랑동맥
-FJ1671	FMA50361	Precuneal branch of right pericallosal artery	arteries	arteries	오른쪽 뇌량주위동맥 쐐기앞소엽가지
-FJ1671M	FMA50362	Precuneal branch of left pericallosal artery	arteries	arteries	왼쪽 뇌량주위동맥 쐐기앞소엽가지
-FJ1672	FMA50542	Basilar artery	arteries	arteries	뇌기저동맥
-FJ1673	FMA50476	Branch of right middle cerebral artery to right angular gyrus	arteries	arteries	오른쪽 중대뇌동맥 모이랑가지
-FJ1673M	FMA50477	Branch of left middle cerebral artery to left angular gyrus	arteries	arteries	왼쪽 중대뇌동맥 모이랑가지
-FJ1674	FMA50146	Branch of right anterior choroidal artery to posterior limb of right internal capsule	arteries	arteries	오른쪽 전맥락총동맥 내포뒤다리가지
-FJ1674M	FMA50147	Branch of left anterior choroidal artery to posterior limb of left internal capsule	arteries	arteries	왼쪽 전맥락총동맥 내포뒤다리가지
-FJ1675	FMA50670	Right thalamogeniculate artery	arteries	arteries	오른쪽 시상무릎체동맥
-FJ1675M	FMA50671	Left thalamogeniculate artery	arteries	arteries	왼쪽 시상무릎체동맥
-FJ1676	FMA50347	Right callosomarginal artery	arteries	arteries	오른쪽 뇌량모서리동맥
-FJ1676M	FMA50348	Left callosomarginal artery	arteries	arteries	왼쪽 뇌량모서리동맥
-FJ1677	FMA50684	Right splenial artery	arteries	arteries	오른쪽 뇌량팽대동맥
-FJ1677M	FMA50685	Left splenial artery	arteries	arteries	왼쪽 뇌량팽대동맥
-FJ1678	FMA50684	Right splenial artery	arteries	arteries	오른쪽 뇌량팽대동맥
-FJ1678M	FMA50685	Left splenial artery	arteries	arteries	왼쪽 뇌량팽대동맥
-FJ1679	FMA50428	Hypothalamic branch of right posterior communicating artery	arteries	arteries	오른쪽 후교통동맥 시상하부가지
-FJ1679M	FMA50429	Hypothalamic branch of left posterior communicating artery	arteries	arteries	왼쪽 후교통동맥 시상하부가지
-FJ1680	FMA50680	Middle temporal branch of right lateral occipital artery	arteries	arteries	오른쪽 가쪽뒤통수동맥 중간관자가지
-FJ1680M	FMA50681	Middle temporal branch of left lateral occipital artery	arteries	arteries	왼쪽 가쪽뒤통수동맥 중간관자가지
-FJ1681	FMA50351	Intermediomedial branch of right callosomarginal artery	arteries	arteries	오른쪽 뇌량모서리동맥 중간안쪽가지
-FJ1681M	FMA50352	Intermediomedial branch of left callosomarginal artery	arteries	arteries	왼쪽 뇌량모서리동맥 중간안쪽가지
-FJ1682	FMA3949	Right internal carotid artery	arteries	arteries	오른쪽 내경동맥
-FJ1682M	FMA4062	Left internal carotid artery	arteries	arteries	왼쪽 내경동맥
-FJ1683	FMA50578	Lateral branch of right superior cerebellar artery	arteries	arteries	오른쪽 상소뇌동맥 가쪽가지
-FJ1683M	FMA50579	Lateral branch of left superior cerebellar artery	arteries	arteries	왼쪽 상소뇌동맥 가쪽가지
-FJ1684	FMA50568	Lateral branch of right pontine artery	arteries	arteries	오른쪽 교뇌동맥 가쪽가지
-FJ1684M	FMA50569	Lateral branch of left pontine artery	arteries	arteries	왼쪽 교뇌동맥 가쪽가지
-FJ1685	FMA50443	Right lateral frontobasal artery	arteries	arteries	오른쪽 가쪽이마바닥동맥
-FJ1685M	FMA50444	Left lateral frontobasal artery	arteries	arteries	왼쪽 가쪽이마바닥동맥
-FJ1686	FMA50443	Right lateral frontobasal artery	arteries	arteries	오른쪽 가쪽이마바닥동맥
-FJ1686M	FMA50444	Left lateral frontobasal artery	arteries	arteries	왼쪽 가쪽이마바닥동맥
-FJ1687	FMA50643	Right lateral occipital artery	arteries	arteries	오른쪽 가쪽뒤통수동맥
-FJ1687M	FMA50644	Left lateral occipital artery	arteries	arteries	왼쪽 가쪽뒤통수동맥
-FJ1688	FMA50581	Medial branch of right superior cerebellar artery	arteries	arteries	오른쪽 상소뇌동맥 안쪽가지
-FJ1688M	FMA50582	Medial branch of left superior cerebellar artery	arteries	arteries	왼쪽 상소뇌동맥 안쪽가지
-FJ1689	FMA50566	Medial branch of right pontine artery	arteries	arteries	오른쪽 교뇌동맥 안쪽가지
-FJ1689M	FMA50567	Medial branch of left pontine artery	arteries	arteries	왼쪽 교뇌동맥 안쪽가지
-FJ1690	FMA50343	Right medial frontobasal artery	arteries	arteries	오른쪽 안쪽이마바닥동맥
-FJ1690M	FMA50344	Left medial frontobasal artery	arteries	arteries	왼쪽 안쪽이마바닥동맥
-FJ1691	FMA50645	Right medial occipital artery	arteries	arteries	오른쪽 안쪽뒤통수동맥
-FJ1691M	FMA50646	Left medial occipital artery	arteries	arteries	왼쪽 안쪽뒤통수동맥
-FJ1692	FMA50366	Sphenoid part of right middle cerebral artery	arteries	arteries	오른쪽 중대뇌동맥 나비뼈부분
-FJ1692M	FMA50367	Sphenoid part of left middle cerebral artery	arteries	arteries	왼쪽 중대뇌동맥 나비뼈부분
-FJ1693	FMA50467	Middle temporal branch of right middle cerebral artery	arteries	arteries	오른쪽 중대뇌동맥 중간관자가지
-FJ1693M	FMA50468	Middle temporal branch of left middle cerebral artery	arteries	arteries	왼쪽 중대뇌동맥 중간관자가지
-FJ1694	FMA50369	Insular part of right middle cerebral artery	arteries	arteries	오른쪽 중대뇌동맥 섬부분
-FJ1694M	FMA50370	Insular part of left middle cerebral artery	arteries	arteries	왼쪽 중대뇌동맥 섬부분
+FJ1654	FMA50029	Right anterior cerebral artery	arteries	cerebral arteries	오른쪽 전대뇌동맥
+FJ1654M	FMA50030	Left anterior cerebral artery	arteries	cerebral arteries	왼쪽 전대뇌동맥
+FJ1655	FMA50169	Anterior communicating artery	arteries	cerebral arteries	전교통동맥
+FJ1656	FMA50544	Anterior inferior cerebellar artery	arteries	cerebral arteries	전하소뇌동맥
+FJ1656M	FMA50544	Anterior inferior cerebellar artery	arteries	cerebral arteries	전하소뇌동맥
+FJ1657	FMA50532	Right anterior spinal artery	arteries	cerebral arteries	오른쪽 전척수동맥
+FJ1657M	FMA50533	Left anterior spinal artery	arteries	cerebral arteries	왼쪽 전척수동맥
+FJ1658	FMA50088	Right anterior choroidal artery	arteries	cerebral arteries	오른쪽 전맥락총동맥
+FJ1658M	FMA50089	Left anterior choroidal artery	arteries	cerebral arteries	왼쪽 전맥락총동맥
+FJ1659	FMA50383	Right anterior temporal artery	arteries	cerebral arteries	오른쪽 앞관자동맥
+FJ1659M	FMA50384	Left anterior temporal artery	arteries	cerebral arteries	왼쪽 앞관자동맥
+FJ1660	FMA50369	Insular part of right middle cerebral artery	arteries	cerebral arteries	오른쪽 중대뇌동맥 섬부분
+FJ1660M	FMA50370	Insular part of left middle cerebral artery	arteries	cerebral arteries	왼쪽 중대뇌동맥 섬부분
+FJ1661	FMA50678	Anterior temporal branch of right lateral occipital artery	arteries	cerebral arteries	오른쪽 가쪽뒤통수동맥 앞관자가지
+FJ1661M	FMA50679	Anterior temporal branch of left lateral occipital artery	arteries	cerebral arteries	왼쪽 가쪽뒤통수동맥 앞관자가지
+FJ1662	FMA50377	Anterolateral central branch of right middle cerebral artery	arteries	cerebral arteries	오른쪽 중대뇌동맥 앞가쪽중심가지
+FJ1662M	FMA50378	Anterolateral central branch of left middle cerebral artery	arteries	cerebral arteries	왼쪽 중대뇌동맥 앞가쪽중심가지
+FJ1663	FMA50377	Anterolateral central branch of right middle cerebral artery	arteries	cerebral arteries	오른쪽 중대뇌동맥 앞가쪽중심가지
+FJ1663M	FMA50378	Anterolateral central branch of left middle cerebral artery	arteries	cerebral arteries	왼쪽 중대뇌동맥 앞가쪽중심가지
+FJ1664	FMA77439	Artery of central sulcus	arteries	cerebral arteries	중심고랑동맥
+FJ1664M	FMA77439	Artery of central sulcus	arteries	cerebral arteries	중심고랑동맥
+FJ1665	FMA77439	Artery of central sulcus	arteries	cerebral arteries	중심고랑동맥
+FJ1665M	FMA77439	Artery of central sulcus	arteries	cerebral arteries	중심고랑동맥
+FJ1666	FMA50483	Artery of right postcentral sulcus	arteries	cerebral arteries	오른쪽 중심뒤고랑동맥
+FJ1666M	FMA50484	Artery of left postcentral sulcus	arteries	cerebral arteries	왼쪽 중심뒤고랑동맥
+FJ1667	FMA50486	Right anterior parietal artery	arteries	cerebral arteries	오른쪽 앞마루동맥
+FJ1667M	FMA50487	Left anterior parietal artery	arteries	cerebral arteries	왼쪽 앞마루동맥
+FJ1668	FMA50480	Artery of right precentral sulcus	arteries	cerebral arteries	오른쪽 중심앞고랑동맥
+FJ1668M	FMA50481	Artery of left precentral sulcus	arteries	cerebral arteries	왼쪽 중심앞고랑동맥
+FJ1669	FMA50480	Artery of right precentral sulcus	arteries	cerebral arteries	오른쪽 중심앞고랑동맥
+FJ1669M	FMA50481	Artery of left precentral sulcus	arteries	cerebral arteries	왼쪽 중심앞고랑동맥
+FJ1670	FMA50480	Artery of right precentral sulcus	arteries	cerebral arteries	오른쪽 중심앞고랑동맥
+FJ1670M	FMA50481	Artery of left precentral sulcus	arteries	cerebral arteries	왼쪽 중심앞고랑동맥
+FJ1671	FMA50361	Precuneal branch of right pericallosal artery	arteries	cerebral arteries	오른쪽 뇌량주위동맥 쐐기앞소엽가지
+FJ1671M	FMA50362	Precuneal branch of left pericallosal artery	arteries	cerebral arteries	왼쪽 뇌량주위동맥 쐐기앞소엽가지
+FJ1672	FMA50542	Basilar artery	arteries	cerebral arteries	뇌기저동맥
+FJ1673	FMA50476	Branch of right middle cerebral artery to right angular gyrus	arteries	cerebral arteries	오른쪽 중대뇌동맥 모이랑가지
+FJ1673M	FMA50477	Branch of left middle cerebral artery to left angular gyrus	arteries	cerebral arteries	왼쪽 중대뇌동맥 모이랑가지
+FJ1674	FMA50146	Branch of right anterior choroidal artery to posterior limb of right internal capsule	arteries	cerebral arteries	오른쪽 전맥락총동맥 내포뒤다리가지
+FJ1674M	FMA50147	Branch of left anterior choroidal artery to posterior limb of left internal capsule	arteries	cerebral arteries	왼쪽 전맥락총동맥 내포뒤다리가지
+FJ1675	FMA50670	Right thalamogeniculate artery	arteries	cerebral arteries	오른쪽 시상무릎체동맥
+FJ1675M	FMA50671	Left thalamogeniculate artery	arteries	cerebral arteries	왼쪽 시상무릎체동맥
+FJ1676	FMA50347	Right callosomarginal artery	arteries	cerebral arteries	오른쪽 뇌량모서리동맥
+FJ1676M	FMA50348	Left callosomarginal artery	arteries	cerebral arteries	왼쪽 뇌량모서리동맥
+FJ1677	FMA50684	Right splenial artery	arteries	cerebral arteries	오른쪽 뇌량팽대동맥
+FJ1677M	FMA50685	Left splenial artery	arteries	cerebral arteries	왼쪽 뇌량팽대동맥
+FJ1678	FMA50684	Right splenial artery	arteries	cerebral arteries	오른쪽 뇌량팽대동맥
+FJ1678M	FMA50685	Left splenial artery	arteries	cerebral arteries	왼쪽 뇌량팽대동맥
+FJ1679	FMA50428	Hypothalamic branch of right posterior communicating artery	arteries	cerebral arteries	오른쪽 후교통동맥 시상하부가지
+FJ1679M	FMA50429	Hypothalamic branch of left posterior communicating artery	arteries	cerebral arteries	왼쪽 후교통동맥 시상하부가지
+FJ1680	FMA50680	Middle temporal branch of right lateral occipital artery	arteries	cerebral arteries	오른쪽 가쪽뒤통수동맥 중간관자가지
+FJ1680M	FMA50681	Middle temporal branch of left lateral occipital artery	arteries	cerebral arteries	왼쪽 가쪽뒤통수동맥 중간관자가지
+FJ1681	FMA50351	Intermediomedial branch of right callosomarginal artery	arteries	cerebral arteries	오른쪽 뇌량모서리동맥 중간안쪽가지
+FJ1681M	FMA50352	Intermediomedial branch of left callosomarginal artery	arteries	cerebral arteries	왼쪽 뇌량모서리동맥 중간안쪽가지
+FJ1682	FMA3949	Right internal carotid artery	arteries	cerebral arteries	오른쪽 내경동맥
+FJ1682M	FMA4062	Left internal carotid artery	arteries	cerebral arteries	왼쪽 내경동맥
+FJ1683	FMA50578	Lateral branch of right superior cerebellar artery	arteries	cerebral arteries	오른쪽 상소뇌동맥 가쪽가지
+FJ1683M	FMA50579	Lateral branch of left superior cerebellar artery	arteries	cerebral arteries	왼쪽 상소뇌동맥 가쪽가지
+FJ1684	FMA50568	Lateral branch of right pontine artery	arteries	cerebral arteries	오른쪽 교뇌동맥 가쪽가지
+FJ1684M	FMA50569	Lateral branch of left pontine artery	arteries	cerebral arteries	왼쪽 교뇌동맥 가쪽가지
+FJ1685	FMA50443	Right lateral frontobasal artery	arteries	cerebral arteries	오른쪽 가쪽이마바닥동맥
+FJ1685M	FMA50444	Left lateral frontobasal artery	arteries	cerebral arteries	왼쪽 가쪽이마바닥동맥
+FJ1686	FMA50443	Right lateral frontobasal artery	arteries	cerebral arteries	오른쪽 가쪽이마바닥동맥
+FJ1686M	FMA50444	Left lateral frontobasal artery	arteries	cerebral arteries	왼쪽 가쪽이마바닥동맥
+FJ1687	FMA50643	Right lateral occipital artery	arteries	cerebral arteries	오른쪽 가쪽뒤통수동맥
+FJ1687M	FMA50644	Left lateral occipital artery	arteries	cerebral arteries	왼쪽 가쪽뒤통수동맥
+FJ1688	FMA50581	Medial branch of right superior cerebellar artery	arteries	cerebral arteries	오른쪽 상소뇌동맥 안쪽가지
+FJ1688M	FMA50582	Medial branch of left superior cerebellar artery	arteries	cerebral arteries	왼쪽 상소뇌동맥 안쪽가지
+FJ1689	FMA50566	Medial branch of right pontine artery	arteries	cerebral arteries	오른쪽 교뇌동맥 안쪽가지
+FJ1689M	FMA50567	Medial branch of left pontine artery	arteries	cerebral arteries	왼쪽 교뇌동맥 안쪽가지
+FJ1690	FMA50343	Right medial frontobasal artery	arteries	cerebral arteries	오른쪽 안쪽이마바닥동맥
+FJ1690M	FMA50344	Left medial frontobasal artery	arteries	cerebral arteries	왼쪽 안쪽이마바닥동맥
+FJ1691	FMA50645	Right medial occipital artery	arteries	cerebral arteries	오른쪽 안쪽뒤통수동맥
+FJ1691M	FMA50646	Left medial occipital artery	arteries	cerebral arteries	왼쪽 안쪽뒤통수동맥
+FJ1692	FMA50366	Sphenoid part of right middle cerebral artery	arteries	cerebral arteries	오른쪽 중대뇌동맥 나비뼈부분
+FJ1692M	FMA50367	Sphenoid part of left middle cerebral artery	arteries	cerebral arteries	왼쪽 중대뇌동맥 나비뼈부분
+FJ1693	FMA50467	Middle temporal branch of right middle cerebral artery	arteries	cerebral arteries	오른쪽 중대뇌동맥 중간관자가지
+FJ1693M	FMA50468	Middle temporal branch of left middle cerebral artery	arteries	cerebral arteries	왼쪽 중대뇌동맥 중간관자가지
+FJ1694	FMA50369	Insular part of right middle cerebral artery	arteries	cerebral arteries	오른쪽 중대뇌동맥 섬부분
+FJ1694M	FMA50370	Insular part of left middle cerebral artery	arteries	cerebral arteries	왼쪽 중대뇌동맥 섬부분
 FJ1695	FMA49869	Right ophthalmic artery	arteries	arteries	오른쪽 안동맥
 FJ1695M	FMA49870	Left ophthalmic artery	arteries	arteries	왼쪽 안동맥
-FJ1696	FMA50357	Paracentral branch of right callosomarginal artery	arteries	arteries	오른쪽 뇌량모서리동맥 중심곁가지
-FJ1696M	FMA50358	Paracentral branch of left callosomarginal artery	arteries	arteries	왼쪽 뇌량모서리동맥 중심곁가지
-FJ1697	FMA50357	Paracentral branch of right callosomarginal artery	arteries	arteries	오른쪽 뇌량모서리동맥 중심곁가지
-FJ1697M	FMA50358	Paracentral branch of left callosomarginal artery	arteries	arteries	왼쪽 뇌량모서리동맥 중심곁가지
-FJ1698	FMA50357	Paracentral branch of right callosomarginal artery	arteries	arteries	오른쪽 뇌량모서리동맥 중심곁가지
-FJ1698M	FMA50358	Paracentral branch of left callosomarginal artery	arteries	arteries	왼쪽 뇌량모서리동맥 중심곁가지
-FJ1699	FMA50359	Right pericallosal artery	arteries	arteries	오른쪽 뇌량주위동맥
-FJ1699M	FMA50360	Left pericallosal artery	arteries	arteries	왼쪽 뇌량주위동맥
-FJ1700	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
-FJ1700M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
-FJ1701	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
-FJ1701M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
-FJ1702	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
-FJ1702M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
-FJ1703	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
-FJ1703M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
-FJ1704	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
-FJ1704M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
-FJ1705	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
-FJ1705M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
-FJ1706	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
-FJ1706M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
-FJ1707	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
-FJ1707M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
-FJ1708	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
-FJ1708M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
-FJ1709	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
-FJ1709M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
-FJ1710	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
-FJ1710M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
-FJ1711	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
-FJ1711M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
-FJ1712	FMA50380	Right polar temporal artery	arteries	arteries	오른쪽 관자극동맥
-FJ1712M	FMA50381	Left polar temporal artery	arteries	arteries	왼쪽 관자극동맥
-FJ1713	FMA50085	Right posterior communicating artery	arteries	arteries	오른쪽 후교통동맥
-FJ1713M	FMA50086	Left posterior communicating artery	arteries	arteries	왼쪽 후교통동맥
-FJ1714	FMA50641	Postcommunicating part of right posterior cerebral artery	arteries	arteries	오른쪽 후대뇌동맥 교통후부분
-FJ1714M	FMA50642	Postcommunicating part of left posterior cerebral artery	arteries	arteries	왼쪽 후대뇌동맥 교통후부분
-FJ1715	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
-FJ1715M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
-FJ1716	FMA50489	Right posterior parietal artery	arteries	arteries	오른쪽 뒤마루동맥
-FJ1716M	FMA50490	Left posterior parietal artery	arteries	arteries	왼쪽 뒤마루동맥
-FJ1717	FMA50470	Posterior temporal branch of right middle cerebral artery	arteries	arteries	오른쪽 중대뇌동맥 뒤관자가지
-FJ1717M	FMA50471	Posterior temporal branch of left middle cerebral artery	arteries	arteries	왼쪽 중대뇌동맥 뒤관자가지
-FJ1718	FMA76128	Trunk of inferior terminal branch of right middle cerebral artery	arteries	arteries	오른쪽 중대뇌동맥 아래종말가지 줄기
-FJ1718M	FMA76129	Trunk of inferior terminal branch of left middle cerebral artery	arteries	arteries	왼쪽 중대뇌동맥 아래종말가지 줄기
-FJ1719	FMA71502	Set of posterior temporal branches of lateral occipital artery	arteries	arteries	가쪽뒤통수동맥 뒤관자가지군
-FJ1719M	FMA71502	Set of posterior temporal branches of lateral occipital artery	arteries	arteries	가쪽뒤통수동맥 뒤관자가지군
-FJ1720	FMA50664	Right thalamoperforating artery	arteries	arteries	오른쪽 시상관통동맥
-FJ1720M	FMA50665	Left thalamoperforating artery	arteries	arteries	왼쪽 시상관통동맥
-FJ1721	FMA50660	Posteromedial central branch of right posterior cerebral artery	arteries	arteries	오른쪽 후대뇌동맥 뒤안쪽중심가지
-FJ1721M	FMA50661	Posteromedial central branch of left posterior cerebral artery	arteries	arteries	왼쪽 후대뇌동맥 뒤안쪽중심가지
-FJ1722	FMA50353	Posteromedial branch of right callosomarginal artery	arteries	arteries	오른쪽 뇌량모서리동맥 뒤안쪽가지
-FJ1722M	FMA50354	Posteromedial branch of left callosomarginal artery	arteries	arteries	왼쪽 뇌량모서리동맥 뒤안쪽가지
-FJ1723	FMA50639	Precommunicating part of right posterior cerebral artery	arteries	arteries	오른쪽 후대뇌동맥 교통전부분
-FJ1723M	FMA50640	Precommunicating part of left posterior cerebral artery	arteries	arteries	왼쪽 후대뇌동맥 교통전부분
-FJ1724	FMA50445	Right prefrontal artery	arteries	arteries	오른쪽 전전두동맥
-FJ1724M	FMA50478	Left prefrontal artery	arteries	arteries	왼쪽 전전두동맥
-FJ1725	FMA3958	Right vertebral artery	arteries	arteries	오른쪽 추골동맥
-FJ1725M	FMA4066	Left vertebral artery	arteries	arteries	왼쪽 추골동맥
-FJ1726	FMA50574	Right superior cerebellar artery	arteries	arteries	오른쪽 상소뇌동맥
-FJ1726M	FMA50575	Left superior cerebellar artery	arteries	arteries	왼쪽 상소뇌동맥
-FJ1727	FMA50672	Right posterior medial choroidal artery	arteries	arteries	오른쪽 뒤안쪽맥락총동맥
-FJ1727M	FMA50673	Left posterior medial choroidal artery	arteries	arteries	왼쪽 뒤안쪽맥락총동맥
-FJ1728	FMA50696	Superior vermian branch of medial branch of right superior cerebellar artery	arteries	arteries	오른쪽 상소뇌동맥 안쪽가지의 위벌레가지
-FJ1728M	FMA50697	Superior vermian branch of medial branch of left superior cerebellar artery	arteries	arteries	왼쪽 상소뇌동맥 안쪽가지의 위벌레가지
-FJ1729	FMA50473	Temporo-occipital branch of right middle cerebral artery	arteries	arteries	오른쪽 중대뇌동맥 관자뒤통수가지
-FJ1729M	FMA50474	Temporo-occipital branch of left middle cerebral artery	arteries	arteries	왼쪽 중대뇌동맥 관자뒤통수가지
+FJ1696	FMA50357	Paracentral branch of right callosomarginal artery	arteries	cerebral arteries	오른쪽 뇌량모서리동맥 중심곁가지
+FJ1696M	FMA50358	Paracentral branch of left callosomarginal artery	arteries	cerebral arteries	왼쪽 뇌량모서리동맥 중심곁가지
+FJ1697	FMA50357	Paracentral branch of right callosomarginal artery	arteries	cerebral arteries	오른쪽 뇌량모서리동맥 중심곁가지
+FJ1697M	FMA50358	Paracentral branch of left callosomarginal artery	arteries	cerebral arteries	왼쪽 뇌량모서리동맥 중심곁가지
+FJ1698	FMA50357	Paracentral branch of right callosomarginal artery	arteries	cerebral arteries	오른쪽 뇌량모서리동맥 중심곁가지
+FJ1698M	FMA50358	Paracentral branch of left callosomarginal artery	arteries	cerebral arteries	왼쪽 뇌량모서리동맥 중심곁가지
+FJ1699	FMA50359	Right pericallosal artery	arteries	cerebral arteries	오른쪽 뇌량주위동맥
+FJ1699M	FMA50360	Left pericallosal artery	arteries	cerebral arteries	왼쪽 뇌량주위동맥
+FJ1700	FMA50519	Right posterior inferior cerebellar artery	arteries	cerebral arteries	오른쪽 후하소뇌동맥
+FJ1700M	FMA50520	Left posterior inferior cerebellar artery	arteries	cerebral arteries	왼쪽 후하소뇌동맥
+FJ1701	FMA50519	Right posterior inferior cerebellar artery	arteries	cerebral arteries	오른쪽 후하소뇌동맥
+FJ1701M	FMA50520	Left posterior inferior cerebellar artery	arteries	cerebral arteries	왼쪽 후하소뇌동맥
+FJ1702	FMA50519	Right posterior inferior cerebellar artery	arteries	cerebral arteries	오른쪽 후하소뇌동맥
+FJ1702M	FMA50520	Left posterior inferior cerebellar artery	arteries	cerebral arteries	왼쪽 후하소뇌동맥
+FJ1703	FMA50519	Right posterior inferior cerebellar artery	arteries	cerebral arteries	오른쪽 후하소뇌동맥
+FJ1703M	FMA50520	Left posterior inferior cerebellar artery	arteries	cerebral arteries	왼쪽 후하소뇌동맥
+FJ1704	FMA50519	Right posterior inferior cerebellar artery	arteries	cerebral arteries	오른쪽 후하소뇌동맥
+FJ1704M	FMA50520	Left posterior inferior cerebellar artery	arteries	cerebral arteries	왼쪽 후하소뇌동맥
+FJ1705	FMA50519	Right posterior inferior cerebellar artery	arteries	cerebral arteries	오른쪽 후하소뇌동맥
+FJ1705M	FMA50520	Left posterior inferior cerebellar artery	arteries	cerebral arteries	왼쪽 후하소뇌동맥
+FJ1706	FMA50519	Right posterior inferior cerebellar artery	arteries	cerebral arteries	오른쪽 후하소뇌동맥
+FJ1706M	FMA50520	Left posterior inferior cerebellar artery	arteries	cerebral arteries	왼쪽 후하소뇌동맥
+FJ1707	FMA50519	Right posterior inferior cerebellar artery	arteries	cerebral arteries	오른쪽 후하소뇌동맥
+FJ1707M	FMA50520	Left posterior inferior cerebellar artery	arteries	cerebral arteries	왼쪽 후하소뇌동맥
+FJ1708	FMA50519	Right posterior inferior cerebellar artery	arteries	cerebral arteries	오른쪽 후하소뇌동맥
+FJ1708M	FMA50520	Left posterior inferior cerebellar artery	arteries	cerebral arteries	왼쪽 후하소뇌동맥
+FJ1709	FMA50519	Right posterior inferior cerebellar artery	arteries	cerebral arteries	오른쪽 후하소뇌동맥
+FJ1709M	FMA50520	Left posterior inferior cerebellar artery	arteries	cerebral arteries	왼쪽 후하소뇌동맥
+FJ1710	FMA50519	Right posterior inferior cerebellar artery	arteries	cerebral arteries	오른쪽 후하소뇌동맥
+FJ1710M	FMA50520	Left posterior inferior cerebellar artery	arteries	cerebral arteries	왼쪽 후하소뇌동맥
+FJ1711	FMA50519	Right posterior inferior cerebellar artery	arteries	cerebral arteries	오른쪽 후하소뇌동맥
+FJ1711M	FMA50520	Left posterior inferior cerebellar artery	arteries	cerebral arteries	왼쪽 후하소뇌동맥
+FJ1712	FMA50380	Right polar temporal artery	arteries	cerebral arteries	오른쪽 관자극동맥
+FJ1712M	FMA50381	Left polar temporal artery	arteries	cerebral arteries	왼쪽 관자극동맥
+FJ1713	FMA50085	Right posterior communicating artery	arteries	cerebral arteries	오른쪽 후교통동맥
+FJ1713M	FMA50086	Left posterior communicating artery	arteries	cerebral arteries	왼쪽 후교통동맥
+FJ1714	FMA50641	Postcommunicating part of right posterior cerebral artery	arteries	cerebral arteries	오른쪽 후대뇌동맥 교통후부분
+FJ1714M	FMA50642	Postcommunicating part of left posterior cerebral artery	arteries	cerebral arteries	왼쪽 후대뇌동맥 교통후부분
+FJ1715	FMA50519	Right posterior inferior cerebellar artery	arteries	cerebral arteries	오른쪽 후하소뇌동맥
+FJ1715M	FMA50520	Left posterior inferior cerebellar artery	arteries	cerebral arteries	왼쪽 후하소뇌동맥
+FJ1716	FMA50489	Right posterior parietal artery	arteries	cerebral arteries	오른쪽 뒤마루동맥
+FJ1716M	FMA50490	Left posterior parietal artery	arteries	cerebral arteries	왼쪽 뒤마루동맥
+FJ1717	FMA50470	Posterior temporal branch of right middle cerebral artery	arteries	cerebral arteries	오른쪽 중대뇌동맥 뒤관자가지
+FJ1717M	FMA50471	Posterior temporal branch of left middle cerebral artery	arteries	cerebral arteries	왼쪽 중대뇌동맥 뒤관자가지
+FJ1718	FMA76128	Trunk of inferior terminal branch of right middle cerebral artery	arteries	cerebral arteries	오른쪽 중대뇌동맥 아래종말가지 줄기
+FJ1718M	FMA76129	Trunk of inferior terminal branch of left middle cerebral artery	arteries	cerebral arteries	왼쪽 중대뇌동맥 아래종말가지 줄기
+FJ1719	FMA71502	Set of posterior temporal branches of lateral occipital artery	arteries	cerebral arteries	가쪽뒤통수동맥 뒤관자가지군
+FJ1719M	FMA71502	Set of posterior temporal branches of lateral occipital artery	arteries	cerebral arteries	가쪽뒤통수동맥 뒤관자가지군
+FJ1720	FMA50664	Right thalamoperforating artery	arteries	cerebral arteries	오른쪽 시상관통동맥
+FJ1720M	FMA50665	Left thalamoperforating artery	arteries	cerebral arteries	왼쪽 시상관통동맥
+FJ1721	FMA50660	Posteromedial central branch of right posterior cerebral artery	arteries	cerebral arteries	오른쪽 후대뇌동맥 뒤안쪽중심가지
+FJ1721M	FMA50661	Posteromedial central branch of left posterior cerebral artery	arteries	cerebral arteries	왼쪽 후대뇌동맥 뒤안쪽중심가지
+FJ1722	FMA50353	Posteromedial branch of right callosomarginal artery	arteries	cerebral arteries	오른쪽 뇌량모서리동맥 뒤안쪽가지
+FJ1722M	FMA50354	Posteromedial branch of left callosomarginal artery	arteries	cerebral arteries	왼쪽 뇌량모서리동맥 뒤안쪽가지
+FJ1723	FMA50639	Precommunicating part of right posterior cerebral artery	arteries	cerebral arteries	오른쪽 후대뇌동맥 교통전부분
+FJ1723M	FMA50640	Precommunicating part of left posterior cerebral artery	arteries	cerebral arteries	왼쪽 후대뇌동맥 교통전부분
+FJ1724	FMA50445	Right prefrontal artery	arteries	cerebral arteries	오른쪽 전전두동맥
+FJ1724M	FMA50478	Left prefrontal artery	arteries	cerebral arteries	왼쪽 전전두동맥
+FJ1725	FMA3958	Right vertebral artery	arteries	cerebral arteries	오른쪽 추골동맥
+FJ1725M	FMA4066	Left vertebral artery	arteries	cerebral arteries	왼쪽 추골동맥
+FJ1726	FMA50574	Right superior cerebellar artery	arteries	cerebral arteries	오른쪽 상소뇌동맥
+FJ1726M	FMA50575	Left superior cerebellar artery	arteries	cerebral arteries	왼쪽 상소뇌동맥
+FJ1727	FMA50672	Right posterior medial choroidal artery	arteries	cerebral arteries	오른쪽 뒤안쪽맥락총동맥
+FJ1727M	FMA50673	Left posterior medial choroidal artery	arteries	cerebral arteries	왼쪽 뒤안쪽맥락총동맥
+FJ1728	FMA50696	Superior vermian branch of medial branch of right superior cerebellar artery	arteries	cerebral arteries	오른쪽 상소뇌동맥 안쪽가지의 위벌레가지
+FJ1728M	FMA50697	Superior vermian branch of medial branch of left superior cerebellar artery	arteries	cerebral arteries	왼쪽 상소뇌동맥 안쪽가지의 위벌레가지
+FJ1729	FMA50473	Temporo-occipital branch of right middle cerebral artery	arteries	cerebral arteries	오른쪽 중대뇌동맥 관자뒤통수가지
+FJ1729M	FMA50474	Temporo-occipital branch of left middle cerebral artery	arteries	cerebral arteries	왼쪽 중대뇌동맥 관자뒤통수가지
 FJ1730	FMA78454	Third ventricle	brain	ventricles	제3뇌실
 FJ1731	FMA78469	Fourth ventricle	brain	ventricles	제4뇌실
 FJ1732	FMA72670	Left angular gyrus	brain	brain	왼쪽 각이랑
@@ -762,7 +762,7 @@ FJ1840	FMA72804	Posterior part of right superior temporal gyrus	brain	brain	오�
 FJ1841	FMA72668	Left supramarginal gyrus	brain	brain	왼쪽 모서리위이랑
 FJ1842	FMA72667	Right supramarginal gyrus	brain	brain	오른쪽 모서리위이랑
 FJ1843	FMA83966	Tentorium cerebelli	brain	meninges	소뇌천막
-FJ1844	FMA50542	Basilar artery	arteries	arteries	뇌기저동맥
+FJ1844	FMA50542	Basilar artery	arteries	cerebral arteries	뇌기저동맥
 FJ1846	FMA50737	Celiac artery	arteries	arteries	복강동맥
 FJ1853	FMA50735	Hepatic portal vein	veins	veins	간문맥
 FJ1858	FMA15747	Hepatovenous segment IX	liver	liver	간 9분절

@@ -67,6 +67,19 @@ assert.equal(ref.groups.get('pectorals').triangles, 20992);
 assert.equal(ref.groups.get('heart').triangles, 66784);
 assert.equal(ref.groups.get('valves').triangles, 34778);
 assert.equal(ref.groups.get('liver').triangles, 137338);
+const arterial = ref.groups.get('cerebral arteries');
+assert.equal(arterial.parts.length, 149);
+assert.equal(arterial.triangles, 177838);
+assert.ok(AnatomyBook.GROUPS.vasculature_aorta_vc.includes(arterial.group));
+for (const atlas of [ref, reduced]) {
+  const brain = atlas.groups.get('brain');
+  const field = AtlasRenderer.vesselField(brain, ref.groups, ['cerebral arteries'], 0.00245);
+  assert.equal(field.length, brain.count * 4);
+  assert.ok(field.every((v) => v >= 0 && v <= 1));
+  assert.ok(field.some((v) => v > 0.6));
+  assert.ok(field.every((v, i) => i % 4 === 0 || v === 0));
+}
+
 // The coronary shading mask belongs to the wall only. Papillary muscle
 // must not inherit a hint from a nearby vessel in a different chamber.
 for (const atlas of [ref, reduced]) {
@@ -114,6 +127,10 @@ assert.equal(fullFinish.get('FJ1254'), 1);
 assert.equal(fullFinish.get('FJ3245'), 2);
 assert.equal(fullFinish.get('FJ3215'), 3);
 assert.equal(fullFinish.get('FJ3365'), 0);
+assert.deepEqual(
+  ref.parts.filter((p) => finishCode(p) === 6).map((p) => p.key).sort(),
+  ['FJ1655', 'FJ1713', 'FJ1713M', 'FJ1723', 'FJ1723M'],
+);
 for (const p of reduced.parts) assert.equal(finishCode(p), fullFinish.get(p.key), p.key);
 assert.equal(ref.groups.get('ocular attachments').parts.length, 9);
 assert.equal(refGroups[ref.parts.find(p => p.key === 'FJ1320').group][0], 'nervous');

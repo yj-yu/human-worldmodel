@@ -16,6 +16,7 @@ from scipy.spatial import cKDTree
 SOURCE = "isa_BP3D_4.0_obj_99.zip"
 CHECKSUMS = {
     SOURCE: "ac7d9ab0b3d75b4c75445f0f39e3782f309bbb321d2191f449773107ae504793",
+    "partof_element_parts.txt": "3f5f6df1028eb122b30de77c711597b6bb8e5541658e5985859fd228adbf88ea",
     "isa_element_parts.txt": "a3de74423f943b0d724ae8f59b3a817f87c423a544f8db98113b1980817cbeaf",
 }
 
@@ -50,6 +51,16 @@ def read_parts(directory: Path):
     with (directory / "isa_element_parts.txt").open(encoding="utf-8") as f:
         next(f)
         membership = {(key, name) for code, name, key in csv.reader(f, delimiter="\t")}
+    with (directory / "partof_element_parts.txt").open(encoding="utf-8") as f:
+        next(f)
+        circle = {key for concept, _, key in csv.reader(f, delimiter="\t") if concept == "FMA50454"}
+    cerebral = {p.id for p in entries if p.region == "cerebral arteries"}
+    if (
+        len(cerebral) != 149
+        or circle != {"FJ1655", "FJ1713", "FJ1713M", "FJ1723", "FJ1723M"}
+        or not circle <= cerebral
+    ):
+        raise ValueError("Unexpected cerebral arterial circle membership")
     if len(entries) != 2234 or len({part.id for part in entries}) != 2234:
         raise ValueError("Expected 2,234 unique anatomical elements")
     with ZipFile(directory / SOURCE) as archive:
@@ -160,12 +171,12 @@ def muscle_surface(points, faces):
 
 def simplify(v, f, part: Part):
     g = part.surface
-    # Retain the original cortical folds, valve leaflets, fine coronary
+    # Retain the cortical folds, valve leaflets, fine coronary and cerebral
     # branches, bronchial trees and shared boundaries of liver segments.
     if g in (
         "lung", "bronchi", "brain", "heart", "liver", "valves", "chamber",
         "coronary", "cardiac vein", "bile",
-    ) or part.region in ("spleen", "bile"):
+    ) or part.region in ("spleen", "bile", "cerebral arteries"):
         return v, f
     if g in ("aortic", "pulmonary", "caval", "pulmonary vein", "kidney"):
         return refine(v, f)
@@ -255,6 +266,8 @@ def motion_mesh(mesh: Mesh) -> Mesh | None:
         "pulmonary vein": 0.085,
         "caval": 0.16,
     }.get(g, 0.08)
+    if mesh.part.region == "cerebral arteries":
+        ratio = 0.032
     count = max(14, int(ratio * m))
     if (
         g in ("arteries", "veins", "muscle", "nerves")

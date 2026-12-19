@@ -129,7 +129,9 @@
     ],
     organ_liver: ['liver', 'bile'],
     organ_kidneys: ['kidney'],
-    vasculature_aorta_vc: ['arteries', 'veins', 'caval', 'aortic'],
+    vasculature_aorta_vc: ['arteries', 'cerebral arteries', 'veins', 'caval', 'aortic'],
+    cerebral_arteries: ['cerebral arteries'],
+    cerebral_circle: ['cerebral arteries'],
     brain_cortex: ['brain', 'white matter', 'deep brain', 'brainstem', 'cerebellum', 'ventricles'],
   };
   const regionParent = new Map();
@@ -196,6 +198,10 @@
       'Blood enters each kidney through a renal artery. Rotate to a posterior view to see their position behind the abdominal organs.',
     vasculature_aorta_vc:
       'The aorta carries blood away from the left ventricle. The venae cavae return blood from the body to the right atrium.',
+    cerebral_arteries:
+      'Follow the internal carotid and vertebral arteries to the base of the brain. A translucent surface shows their position relative to the cortex.',
+    cerebral_circle:
+      'View the ring from below. Gold marks the five arterial segments assigned to FMA50454 in this atlas. The other vessels remain red so you can follow their connections.',
     brain_cortex:
       'The cerebral hemispheres sit above the brainstem and cerebellum. Explore the corpus callosum that connects them.',
     cell_reticulum:
@@ -742,6 +748,8 @@
             airways: 'respiratory',
             organ_kidneys: 'kidneys',
             brain_cortex: 'brain',
+            cerebral_arteries: 'brain',
+            cerebral_circle: 'brain',
           }[ui.only] || ''
         );
       const layers = scene.targetLayerOpacities;
@@ -806,7 +814,9 @@
       const id = location.hash.slice(1);
       if (id === 'skin-section') return showSkin();
       if (id === 'skin-split' || id === 'skin-inside') return showSkin(null, false, id.slice(5));
-      if (id === 'brain-section') return open('brain') && ctx.openMidline();
+      if (id === 'brain-section' || id === 'brain-arteries' || id === 'brain-circle') {
+        return open('brain') && ctx.changeBrain(id === 'brain-section' ? 'midline' : id.slice(6), false);
+      }
       const chapter = chapters.find((row) => row[2] === id);
       if (chapter) return open(chapter[0]);
       if (catalog.book.has(id)) return visit(id);

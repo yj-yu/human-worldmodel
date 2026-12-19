@@ -216,7 +216,9 @@
       const position = axis + (-plane[3] / plane[d] - axis - shift[d]) / radius;
       const key = [d, position, part?.id].join('|');
       if (cache !== key) {
-        const contours = batch.kind === 2 || batch.group === 'heart' ? [] : null;
+        const organ = organs[batch.group];
+        const neural = organ >= organs.brain && organ <= organs.ventricles;
+        const contours = batch.kind === 2 || batch.group === 'heart' || neural ? [] : null;
         const vertices = sectionTriangles(batch.geometry, part ? [part] : batch.parts, d, position, contours);
         count = vertices.length / 4;
         if (count) {
@@ -738,7 +740,7 @@
       ids,
       overlay,
       screen = new Float32Array();
-    let matrix, view, plane, clipAxis, partId, overId, faces, calls, caps;
+    let matrix, view, plane, clipAxis, partId, overId, faces, calls, caps, arterialView;
     // Screen x/y, reciprocal eye depth, shading, rim, signed depth on the cut.
     const stride = 6;
     function allocate(w, h) {
@@ -788,6 +790,11 @@
         const rim = (1 - Math.min(1, Math.abs(f))) ** 2;
         const ao = uv[2 * i + 1];
         screen[k + 3] = (0.43 + 0.68 * light + 0.2 * rim) * (0.38 + 0.62 * ao);
+        if (arterialView === 2 && kind === 4 && uv[2 * i] !== partId && uv[2 * i] !== overId) {
+          const d = Math.hypot(x + 0.00068, (y - 1.613) * 1.24, z - 0.014);
+          const t = Math.min(1, Math.max(0, (d - 0.011) / 0.023));
+          screen[k + 3] *= 1 - 0.57 * t * t * (3 - 2 * t);
+        }
         screen[k + 4] = rim;
       }
     }
@@ -849,12 +856,13 @@
     function surface(batch, alpha, subset, ghost, tint, shift = stationary) {
       const { positions, indices, normals, uvs } = batch.geometry;
       const exterior = batch.kind === 1;
-      const rgb = tint || (exterior ? [50, 137, 161] : batch.color.map((c) => c * 255));
+      const guide = arterialView === 1 && batch.kind === 6;
+      const rgb = tint || (guide ? [86, 184, 214] : exterior ? [50, 137, 161] : batch.color.map((c) => c * 255));
       const translucent = alpha < 0.998;
       const paint = {
         rgb,
         alpha,
-        usePalette: !tint && batch.kind === 2,
+        usePalette: !tint && (batch.kind === 2 || (arterialView === 2 && batch.group === 'cerebral arteries')),
         shell: exterior,
         ghost,
         target: translucent ? layer : image.data,
@@ -876,7 +884,7 @@
           triangle(stride * a, stride * b, stride * c, uvs[a * 2], paint);
         }
       }
-      if (!plane || ghost || [1, 4, 8].includes(batch.kind)) return;
+      if (!plane || ghost || guide || [1, 4, 8].includes(batch.kind)) return;
       const cut = sectionTriangles(
         batch.geometry,
         selected,
@@ -960,6 +968,7 @@
       partId = opt.selected?.id || 0;
       overId = opt.hover?.id || 0;
       plane = opt.plane;
+      arterialView = opt.arterialView;
       clipAxis = plane?.findIndex((x) => x !== 0);
       faces = calls = caps = 0;
       surroundings(opt, part, camera);
@@ -1167,7 +1176,11 @@
 
   // RGB and a finish index per anatomical ID. One lookup handles both the
   // regular mesh and its cut face. The picking IDs and draw batches stay intact.
+  // FMA50454 in the BodyParts3D 4.0 part-of table. The five records
+  // describe the highlighted segments, not every visible feeding vessel.
+  const circleParts = new Set(['FJ1655', 'FJ1713', 'FJ1713M', 'FJ1723', 'FJ1723M']);
   function partFinish(part) {
+    if (circleParts.has(part.key)) return [255, 182, 66, 6];
     const { group, name } = part;
     if (group === 'discs') return [159, 192, 201, 3];
     if (group === 'lung-trachea' || group === 'lung-bronchi') return [245, 211, 171, 4];
@@ -1227,11 +1240,17 @@
   // atlas coronary vessels, never projected screen coordinates. This is a
   // shading cue, not a segmentation or measurement of epicardial fat.
   function coronaryField(batch, groups) {
-    const radius = 0.006;
+    return vesselField(batch, groups, ['coronary', 'cardiac vein'], 0.006, (part) =>
+      ['FJ2428', 'FJ2438', 'FJ2439'].includes(part.key),
+    );
+  }
+  // The cortical blush uses only proximity to nearby atlas arteries on
+  // the outward side of the surface. It does not encode blood flow.
+  function vesselField(batch, groups, names, radius, accept) {
     const cell = (x) => Math.floor(x / radius);
-    const hash = (x, y, z) => x + 512 * y + 262144 * z;
+    const hash = (x, y, z) => x + 1024 * y + 1048576 * z;
     const grid = new Map();
-    for (const name of ['coronary', 'cardiac vein']) {
+    for (const name of names) {
       const p = groups.get(name).geometry.positions;
       for (let i = 0; i < p.length; i += 3) {
         const key = hash(cell(p[i]), cell(p[i + 1]), cell(p[i + 2]));
@@ -1243,7 +1262,7 @@
     const out = new Float32Array(batch.count * 4);
     const radius2 = radius * radius;
     for (const part of batch.parts) {
-      if (!['FJ2428', 'FJ2438', 'FJ2439'].includes(part.key)) continue;
+      if (accept && !accept(part)) continue;
       for (let k = part.vertex; k < part.vertex + part.n; k++) {
         const a = k * 3,
           base = hash(cell(v[a]), cell(v[a + 1]), cell(v[a + 2]));
@@ -1294,6 +1313,7 @@
     'skin-pili': 23,
     'skin-receptor': 24,
     'skin-ending': 25,
+    'cerebral arteries': 26,
   });
 
   // Use the same clipping convention and vertex program in all three
@@ -1308,6 +1328,16 @@
       }
       float planeDist=dot(vec4(pos,1.),plane);
       if(!cutting&&planeDist<0.)discard;
+  `;
+  // In the basal close-up the light follows the vessel group in model
+  // space. Zoom, rotation and clipping cannot move it across a branch.
+  const circleLight = `
+    vec3 ringIllumination(vec3 light){
+      if(arterialView!=2||organ!=${organs['cerebral arteries']}||id==selected||id==hovered)return light;
+      vec3 d=(local-vec3(-.00068,1.613,.014))*vec3(1.,1.24,1.);
+      float focus=smoothstep(.011,.034,length(d));
+      return mix(light,light*vec3(.132,.254,.35)+vec3(.002,.004,.009),focus);
+    }
   `;
   const interactionHeader = `#version 300 es
     precision highp float;
@@ -1337,8 +1367,9 @@
     centroid in float ao;
     uniform vec3 eye,tint,up,right;
     uniform highp usampler2D materialCodes;
-    uniform int kind,route,selected,hovered;
+    uniform int kind,route,selected,hovered,arterialView;
     uniform float opacity,emphasis;
+    ${circleLight}
     void main(){
       ${clipFragment}
       vec3 V=normalize(eye-pos);
@@ -1357,7 +1388,12 @@
       float nl=dot(key,N);
       float diffuse=max(0.,.79*nl+.21);
       vec3 base=tint;
-      if(kind==2){
+      if(arterialView==2&&organ==${organs['cerebral arteries']}){
+        uvec4 entry=texelFetch(materialCodes,ivec2(id&255,id>>8),0);
+        if(entry.a==6u)base=vec3(1.35,.774,.229);
+      }else if(arterialView==1&&kind==6){
+        frag=vec4(.35,.76,.87,opacity*(.462+rim));return;
+      }else if(kind==2){
         uvec4 entry=texelFetch(materialCodes,ivec2(id&255,id>>8),0);
         if(entry.a>0u)base=vec3(entry.rgb)/255.;
         else if(cutting)base=vec3(.95,.624,.46);
@@ -1381,6 +1417,7 @@
       }
       if(id==selected||id==hovered||emphasis>0.)color+=vec3(.10,.79,.64)*(.044+.48*rim);
       if(kind==4&&!gl_FrontFacing)color*=.31;
+      if(kind==4)color=ringIllumination(color);
       frag=vec4(sqrt(max(vec3(0.),color/(.96+.59*color))),opacity);
     }
   `;
@@ -1400,6 +1437,7 @@
     tendon: ['skeleton', '#e4cfb3', -1],
     'ocular attachments': ['nervous', '#ead9c5', -1],
     muscle: ['muscles', '#be5142', 3],
+    'cerebral arteries': ['vasculature', '#db4736', 4],
     arteries: ['vasculature', '#e44334', 4],
     veins: ['vasculature', '#478ec8', 4],
     aortic: ['vasculature', '#b33128', 4],
@@ -1534,7 +1572,7 @@
     uniform vec3 eye, tint, up, right, shift;
     uniform vec4 plane;
     const int kind=${kind};
-    uniform int organ, selected, hovered, route;
+    uniform int organ, selected, hovered, route, arterialView;
     uniform bool cutting, exposed;
     uniform float opacity, emphasis;
     out vec4 frag;
@@ -1606,6 +1644,7 @@
       if (abs(det)<1.e-12) return n;
       return normalize(n-tilt/det);
     }
+    ${circleLight}
     float specular(vec3 n,vec3 v,vec3 l,float spread){
       vec3 h=normalize(v+l);
       float nh=max(0.,dot(n,h));
@@ -1620,10 +1659,18 @@
       vec3 N=normalize(normal);
       // At grazing angles a smooth normal can face just beyond the
       // silhouette. Do not invert the lighting on closed skin surfaces.
-      if(dot(N,V)<0.&&(kind<7||cutting))N=-N;
+      if(dot(N,V)<0.&&(kind<6||cutting||dot(N,V)<-.28))N=-N;
       float ndv=clamp(dot(N,V),0.,1.);
       float rim=pow(1.-ndv,2.);
       float alpha=opacity;
+      // The cortex in the arterial view is an unpickable orientation
+      // guide. Use little opacity at the center to preserve fine branches.
+      if(arterialView==1&&kind==6){
+        float facing=max(0.,dot(N,normalize(-right+.83*up+.44*V)));
+        vec3 shell=mix(vec3(.126,.426,.545),vec3(.64,.929,1.),rim);
+        frag=vec4(shell*(.766+.233*ao),opacity*(.355+1.42*rim+.314*facing));
+        return;
+      }
       if(kind==1) {
         // Technical silhouette. Never present the generic reference as the subject's skin.
         float contour=pow(1.-ndv,1.65);
@@ -1642,6 +1689,7 @@
       float wrap=kind==2 ? .12:.28;
 
       vec3 color=tint;
+      bool neural=kind==6&&organ>=${organs.brain}&&organ<=${organs.ventricles};
       int finish=0;
       if(kind==2){
         uvec4 surface=texelFetch(materialCodes,ivec2(id&255,id>>8),0);
@@ -1973,6 +2021,98 @@
         color+=vec3(.078,.117,.147)*rim;
         N=organicNormal(N,p*1.02,.072);
         gloss=.157+.037*tissue;spec=.017;wrap=.494;
+      } else if(neural){
+        vec3 p=local*1000.-vec3(0.,1626.,-12.);
+        float tissue=noise3(p*.093);
+        vec3 warp=p+vec3(tissue,noise3(p*.142),noise3(p*.179))*.93;
+        float m=noise3(warp*.343),cell=noise3(warp*1.32);
+        float grain=noise3(warp*3.28);
+        float depth=cutting?texture(sectionEdges,weave.xy).r*4.:0.;
+        float wet=smoothstep(.28,.791,m);
+        float glow=.792+.163*tissue+.12*m+.079*cell+.048*grain;
+        wrap=.413;spec=.018;gloss=.167+.066*cell+.045*wet;
+        if(organ==${organs.brain}){
+          // More vascular tint in the depths of the sulci. The denser
+          // blush on the surface follows actual neighboring arteries.
+          float sulcus=1.-smoothstep(.39,.934,ao);
+          float vessels=cutting?0.:smoothstep(.12,.88,weave.x);
+          float lobe=noise3(p*.064+cell*.08);
+          vec3 cortex=mix(vec3(.821,.415,.375),vec3(1.,.765,.649),.267+.72*lobe);
+          color=mix(cortex,vec3(.798,.334,.296),sulcus*.36);
+          color=mix(color,vec3(.685,.176,.146),vessels*.60);
+          float line=noise3(warp*vec3(1.382,.229,.857)+vec3(.37*m,cell,.83*tissue));
+          color+=vec3(.105,.079,.069)*smoothstep(.372,.798,line);
+          color*=glow;
+          if(cutting){
+            float inner=smoothstep(.19,2.89,depth);
+            color=mix(vec3(.64,.316,.294),vec3(.946,.643,.540),inner)*glow;
+            color*=.91+.128*line;
+          }
+          N=organicNormal(N,warp*.229,.086);
+          N=organicNormal(N,p*.784,.137);
+          N=organicNormal(N,p*2.17,.058);
+        }else if(organ==${organs.cerebellum}){
+          // Thin, arcing folia follow the outer lobes. Modulate their
+          // spacing and taper the relief into the central vermis.
+          vec3 d=p-vec3(-.68,-34.,-37.7);
+          float side=abs(d.x);
+          float arch=smoothstep(0.,26.,side);
+          float low=noise3(d*vec3(.044,.064,.039));
+          float fold=d.y-.147*d.z+1.81*arch+3.96*(low-.5)
+                    +1.23*(tissue-.5)+.32*(m-.5);
+          float reach=length(vec2(d.z-.066*side, (side-21.)*.5));
+          float phase=fold*2.22+32.*atan(fold,11.+reach)+d.z*.33+2.87*tissue;
+          float width=fwidth(phase);
+          float resolved=1.-smoothstep(1.07,3.95,width);
+          float folia=pow(.5+.5*cos(phase),4.03)*resolved;
+          float major=pow(.5+.5*cos(phase*.214+.97*low),4.6);
+          float crease=folia*(.766+.202*arch)+.48*major;
+          color=mix(vec3(.941,.656,.515),vec3(.572,.218,.197),
+                    .277*(1.-arch)+.593*crease);
+          color*=glow*(.928+.128*low);
+          N=organicNormal(N,warp*vec3(.65,1.79,1.04),.168);
+          if(cutting){
+            // Vary the cortical rim using the actual distance to the
+            // tissue boundary. The source does not resolve individual tracts.
+            float threads=noise3(vec3(d.x*.24,d.y*.787-d.z*.214,d.z*.253)+tissue);
+            float pale=smoothstep(.57,1.78,depth+.612*(tissue-.5)+.41*(threads-.5));
+            vec3 core=mix(vec3(.708,.302,.257),vec3(1.048,.839,.642),pale);
+            color=core*glow*(.84+.186*threads+.1*m);
+          }else{
+            N=microNormal(N,-.000112*crease-.000157*major+.000057*m);
+          }
+          spec=.014;gloss=.244;
+        }else if(organ==${organs.brainstem}){
+          float height=p.y+.275*p.z;
+          float bundle=noise3(vec3(p.x*1.254,height*.106,(p.z-.17*height)*1.35)+tissue*.83);
+          float transverse=noise3(vec3(p.x*.17,height*1.314,p.z*.729)+tissue);
+          float bands=mix(bundle,transverse,smoothstep(-43.,-31.,height)*(1.-smoothstep(-21.,-14.,height)));
+          color=mix(vec3(.801,.489,.382),vec3(1.,.85,.686),.235+.68*bands)*glow;
+          N=organicNormal(N,p*vec3(1.11,.171,.942),.135);
+          if(cutting)color*=.866+.155*smoothstep(.046,1.62,depth);
+          spec=.012;gloss=.25;
+        }else if(organ==${organs['white matter']}){
+          // Fine fibers are only a material cue. These are not tractograms.
+          float radius=length(vec2(p.y-.7,.49*p.z));
+          float thread=noise3(vec3(p.x*.174,radius*2.4,p.z*.209)+.535*tissue);
+          color=mix(vec3(.885,.751,.561),vec3(1.12,1.07,.923),.258+.628*thread);
+          color*=glow;
+          if(cutting)color*=.858+.178*smoothstep(.039,1.63,depth);
+          N=organicNormal(N,p*1.74,.094);
+          gloss=.288;spec=.013;
+        }else if(organ==${organs.ventricles}){
+          color=mix(vec3(.192,.498,.594),vec3(.707,.935,.968),.21+.33*rim+.28*tissue);
+          if(cutting)color*=.741+.306*smoothstep(.036,2.13,depth);
+          gloss=.143;spec=.021;
+        }else{
+          color=mix(vec3(.663,.309,.302),vec3(.996,.666,.51),.235+.434*tissue+.18*m)*glow;
+          if(cutting)color*=.849+.188*smoothstep(.097,1.74,depth);
+          N=organicNormal(N,p*1.24,.126);
+        }
+        if(cutting){
+          gloss=.384;spec=.009;
+          N=organicNormal(normalize(normal),warp*1.147,.105);
+        }
       } else if(kind==4) {
         // Broad color variation under a fine, slightly reflective outer coat.
         float marbling=noise3(local*163.);
@@ -1997,6 +2137,14 @@
         N=organicNormal(N,warp*2.26,.036);
         gloss=.139+.061*fibers;
         spec=coronary?.023:.016;
+        if(organ==${organs['cerebral arteries']}){
+          color*=vec3(1.12,.928,.881);
+          spec=.021;
+          if(arterialView==2){
+            bool arc=texelFetch(materialCodes,ivec2(id&255,id>>8),0).a==6u;
+            color=arc?vec3(1.40,.848,.302)*(.92+.26*fibers):color*.844;
+          }
+        }
       } else {
         // Two scales of vascular mottling. Keep high-frequency detail in local space.
         vec3 c=local*vec3(1.15,.9,1.1);
@@ -2017,7 +2165,7 @@
         gloss=.088+.094*m2+.080*(1.-wet);
         spec=.018*wet;
       }
-      if(cutting&&!(kind==5&&organ==${organs.heart})) {
+      if(cutting&&!neural&&!(kind==5&&organ==${organs.heart})) {
         vec3 grain=local*(kind>=7?44200.:1880.);
         float tissue=.65*noise3(grain)+.35*noise3(grain*.22);
         if(kind>=7)color*=.97+.18*tissue;
@@ -2100,11 +2248,12 @@
       if(hovered==id)linear+=vec3(.10,.80,.63)*(.065+.35*rim);
       if(route==0 && (activePart || emphasis>0.)) linear+=vec3(.11,.73,.64)*(.03+.49*rim)*(activePart?1.:emphasis);
       if(emphasis>0.)linear+=vec3(.085,.036,.011)+.24*base;
+      if(kind==4)linear=ringIllumination(linear);
       bool lumen=kind==4 && !gl_FrontFacing;
       if(lumen)linear=linear*.237+base*vec3(.116,.092,.088);
       float contour=kind==4?.00083:kind>=7?.000004:.0001;
       float edge=cutting?0.:1.-smoothstep(0.,max(contour,fwidth(planeDist)*1.6),planeDist);
-      linear=mix(linear,kind==4?vec3(.98,.7,.55):vec3(.9,.55,.28),edge);
+      linear=mix(linear,kind==4?vec3(.98,.7,.55):vec3(.9,.55,.28),edge*(neural?.243:1.));
       vec3 mapped=linear/(.98+.59*linear);
       frag=vec4(pow(mapped,vec3(.454545)),alpha);
     }
@@ -2371,8 +2520,10 @@
       const segments = opt.flow?.keys.map((key) => byKey.get(key));
       const part = segments ? segments[0] : opt.only;
       const batches = [];
-      for (const batch of visible.values()) {
-        const g = batch.group;
+      for (const entry of visible.values()) {
+        // The small communicating branches must not vanish during a turn.
+        const g = entry.group;
+        const batch = opt.arterialView && g === 'cerebral arteries' ? groups.get(g) : entry;
         if (part && g !== part.group) continue;
         if (g === 'chamber' && opt.selected?.group !== 'chamber' && !segments) continue;
         let alpha = part ? 1 : opt.layers[batch.layer] || 0;
@@ -2464,7 +2615,9 @@
             ? tissueCoordinates(batch, frames)
             : batch.group === 'heart'
               ? coronaryField(batch, groups)
-              : null;
+              : batch.group === 'brain' && batch === groups.get('brain')
+                ? vesselField(batch, groups, ['cerebral arteries'], 0.00245)
+                : null;
         batch.mesh = renderer.uploadMesh(fibers ? { ...surface, fibers } : surface);
         batch.section = createCutSurface(gl);
       }
@@ -2505,7 +2658,7 @@
         allParts,
         visibilityMap,
       });
-      return { parts, tissue, byKey, groups, lungs, ...cpu };
+      return { parts, tissue, byKey, groups, lungs, inCircle: (key) => circleParts.has(key), ...cpu };
     }
     prepare();
     function render(camera, opt, tap) {
@@ -2599,6 +2752,7 @@
         gl.uniform3f(uni.right, Math.cos(camera.azimuth), 0, -Math.sin(camera.azimuth));
         gl.uniform4fv(uni.plane, opt.plane || [0, 0, 0, 1]);
         gl.uniform1i(uni.route, opt.flow ? (opt.flow.oxygenated ? 1 : -1) : 0);
+        gl.uniform1i(uni.arterialView, opt.arterialView || 0);
         gl.uniform1i(uni.selected, opt.selected?.id || 0);
         gl.uniform1i(uni.hovered, opt.hover?.id || 0);
         gl.uniform1f(uni.beat, opt.beat || 0);
@@ -2642,7 +2796,13 @@
           calls++;
           triangles += count;
         }
-        if (opt.plane && batch.kind !== 1 && batch.kind !== 4 && batch.kind !== 8) {
+        if (
+          opt.plane &&
+          !(opt.arterialView && batch.kind === 6) &&
+          batch.kind !== 1 &&
+          batch.kind !== 4 &&
+          batch.kind !== 8
+        ) {
           gl.disable(gl.CULL_FACE);
           gl.uniform1i(uni.cutting, 1);
           const pump = cardiac.includes(batch.group) ? opt.beat || 0 : 0;
@@ -2735,6 +2895,7 @@
       byKey,
       groups,
       lungs,
+      inCircle: (key) => circleParts.has(key),
       render,
       prepare,
       pickCell: (...args) => cellPick(...args),
@@ -2753,5 +2914,6 @@
     partFinish,
     sectionField,
     coronaryField,
+    vesselField,
   });
 })(typeof window !== 'undefined' ? window : globalThis);

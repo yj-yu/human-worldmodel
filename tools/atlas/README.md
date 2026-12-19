@@ -18,8 +18,8 @@ BodyParts3D, Copyright© The Database Center for Life Science, licensed under CC
 
 배포한 Studio와 일반 테스트는 저장소에 포함된 `hwm_atlas_data.js`를 바로 사용한다. 아래 과정은 **에셋을 다시 만들 때만** 필요하다. Python 3.12, Node.js 24, Chromium 156과 Linux x86-64에서 확인했다. 대용량 원본 파일과 빌드 환경은 저장소 밖에 둔다.
 
-1. [4.0 OBJ 압축 파일](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_BP3D_4.0_obj_99.zip)과 [ISA 소속 표](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_element_parts.txt), [3.0 OBJ 압축 파일](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/BodyParts3D_3.0_obj_99.zip)을 한 디렉터리에 저장한다. 파일 이름과 압축 형식을 유지한다. `geometry.py`에서 세 입력의 SHA-256을 대조한다.
-2. 저장소 루트에서 아래처럼 별도 빌드 환경을 만든다. 예시의 `$HOME/bp3d4`는 위 세 파일을 둔 경로다. 시스템에 Chromium이 없으면 이 환경에서 `python -m playwright install chromium`을 한 번 실행한다.
+1. [4.0 OBJ 압축 파일](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_BP3D_4.0_obj_99.zip)과 [ISA 소속 표](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_element_parts.txt), [part-of 소속 표](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_element_parts.txt), [3.0 OBJ 압축 파일](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/BodyParts3D_3.0_obj_99.zip)을 한 디렉터리에 저장한다. 파일 이름과 압축 형식을 유지한다. `geometry.py`에서 네 입력의 SHA-256을 대조한다.
+2. 저장소 루트에서 아래처럼 별도 빌드 환경을 만든다. 예시의 `$HOME/bp3d4`는 위 네 파일을 둔 경로다. 시스템에 Chromium이 없으면 이 환경에서 `python -m playwright install chromium`을 한 번 실행한다.
 
 ```bash
 python3.12 -m venv "$HOME/.venvs/hwm-atlas"
@@ -31,7 +31,7 @@ node tests/studio_geometry.cjs
 
 3. 앱 개발 환경에서 `python -m pytest -q tests/test_studio_explorer.py`를 실행해 단면, 클릭, 복구, 단독 HTML을 확인한다. Playwright나 Chromium이 없으면 브라우저 검사는 건너뛴다.
 
-빌더는 세 입력을 로컬에서 읽는다. 브라우저에서도 네트워크 요청을 차단한 상태로 미리보기를 그린다. 결과를 비교하려면 `--output /tmp/hwm_atlas_data.js`를 붙인다. 기본 출력은 `src/human_worldmodel/studio3d/assets/hwm_atlas_data.js`다. 빌드가 성공하면 완성된 파일로 한 번에 교체한다. 프리뷰의 WebP 바이트는 Chromium 버전과 그래픽 구현에 따라 달라질 수 있다.
+빌더는 네 입력을 로컬에서 읽는다. 브라우저에서도 네트워크 요청을 차단한 상태로 미리보기를 그린다. 결과를 비교하려면 `--output /tmp/hwm_atlas_data.js`를 붙인다. 기본 출력은 `src/human_worldmodel/studio3d/assets/hwm_atlas_data.js`다. 빌드가 성공하면 완성된 파일로 한 번에 교체한다. 프리뷰의 WebP 바이트는 Chromium 버전과 그래픽 구현에 따라 달라질 수 있다.
 
 ## 선택 단위와 변환
 
@@ -46,7 +46,8 @@ node tests/studio_geometry.cjs
 - 뼈를 절단할 때 현재 평면과 삼각형의 교선마다 거리를 계산한다. 뼈별로 분리된 2차원 텍스처에 이 거리를 저장하고 외곽 및 구멍을 따라 치밀골과 해면골을 그린다. 내부 무늬, 색, 피질의 두께는 교육용으로 합성한 표현이다. 해면골의 실제 미세구조나 골밀도는 담고 있지 않다.
 - `lighting.py`는 같은 그룹 안에서 광선 추적으로 정점별 차폐를 계산한다. 피부 도식은 `hwm_skin_model.js`를 Node에서 실행해 정점을 얻고 별도로 계산한다.
 - WebGL에서는 단면 위치에 따라 조명 방향의 깊이 지도를 다시 그려 그림자를 계산한다. 광원과 표면 사이의 가림 정도에 따라 그림자 경계를 부드럽게 하고, 얇은 조직은 가장자리로 빛이 퍼지는 효과를 준다. 이는 빛의 전달이나 조직의 광학적 성질을 측정한 결과가 아니다.
-- `build_atlas.py`는 양자화한 좌표 차이, 정점별 차폐, 인접한 삼각형의 역방향 공통 변을 부호화한다. 4.0 전신 정지 화면은 2,416,172개 삼각형을 사용한다. 이동용 141,536개 삼각형 모형은 작은 구조 일부를 생략한다. 선택과 단면 확인에는 정밀 모형을 사용한다.
+- `build_atlas.py`는 양자화한 좌표 차이, 정점별 차폐, 인접한 삼각형의 역방향 공통 변을 부호화한다. 4.0 전신 정지 화면은 2,558,362개 삼각형을 사용한다. 이동용 144,694개 삼각형 모형은 작은 구조 일부를 생략한다. 선택과 단면 확인에는 정밀 모형을 사용한다.
+- 뇌동맥 장면은 149개 요소의 원래 삼각형 177,838개를 회전 중에도 유지한다. 대뇌피질의 붉은 음영에는 표면 정점과 주변 동맥 사이의 거리를 사용한다. 뇌 단면의 음영은 각 교선에서 떨어진 거리를 기준으로 그린다. 소뇌 주름의 미세한 결과 색은 설명을 위한 표현이다. 동맥고리의 다섯 강조 구간은 part-of 표의 FMA50454와 대조한다. 이 분류는 해부학 교과서에서 정의하는 고리의 전체 범위와 다를 수 있다.
 - 피부 도식은 정지 시 삼각형 524,278개, 회전 시 79,120개로 구성된다. 표피와 진피가 같은 경계면을 공유하고 진피의 국소 돌기를 따라 모세혈관이 올라온다. 모발과 두 겹의 모근초는 하나의 곡선을 따라 그린다. 세포 무늬, 진피 섬유, 피하조직 소엽, 신경과 땀샘은 합성한 설명용 형상이다. 조직 검사 결과나 실제 세포 수, 크기, 밀도를 나타내지 않는다.
 - 피부 절단 시 표피 격자의 윗면과 아랫면 높이를 읽어 각 층의 무늬를 맞춘다. 소엽처럼 겹치는 모양은 각 입체의 닫힌 단면을 따로 채운다. **내부 투시**에서는 피부층이 반투명해지고 안쪽 구조만 선택할 수 있다. **펼쳐 보기**에서는 표피·진피·피하조직을 서로 다른 방향으로 옮긴다. 이때 표시되는 층 간격은 설명을 위해 정했다.
 - `artwork.py`는 같은 렌더러와 데이터를 사용해 탐색 목록에 표시할 미리보기를 만든다. 외부 사이트 이미지나 개인 데이터를 사용하지 않는다.

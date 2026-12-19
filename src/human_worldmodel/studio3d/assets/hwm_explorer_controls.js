@@ -854,8 +854,34 @@
       FJ2822: 'Segment VI',
       FJ2820: 'Segment IV',
       FJ2818: 'Segment II',
+      FJ1654: 'Anterior cerebral',
+      FJ1654M: 'Anterior cerebral',
+      FJ1655: 'Anterior communicating',
+      FJ1713: 'Posterior communicating',
+      FJ1713M: 'Posterior communicating',
+      FJ1723: 'Posterior cerebral',
+      FJ1723M: 'Posterior cerebral',
+      FJ1672: 'Basilar',
+      FJ1844: 'Basilar',
+      FJ1682: 'Internal carotid',
+      FJ1682M: 'Internal carotid',
+      FJ1725: 'Vertebral',
+      FJ1725M: 'Vertebral',
+      FJ1692: 'Middle cerebral',
+      FJ1692M: 'Middle cerebral',
       FJ3145: 'Left kidney',
       FJ3147: 'Right kidney',
+    };
+    const vesselAbbrev = {
+      FJ1654: 'ACA',
+      FJ1655: 'AComA',
+      FJ1672: 'Basilar',
+      FJ1844: 'Basilar',
+      FJ1682: 'ICA',
+      FJ1692: 'MCA',
+      FJ1713: 'PComA',
+      FJ1723: 'PCA',
+      FJ1725: 'VA',
     };
     const landmarks = (...pairs) => pairs.map(([id, side]) => ['FJ' + id, 'FJ' + id, side]);
     const cortex = landmarks(
@@ -923,6 +949,36 @@
       ],
       4: cortex,
       brainSection: midline,
+      cerebral_arteries: landmarks(
+        [1682, -1],
+        ['1682M', 1],
+        [1725, -1],
+        ['1725M', 1],
+        [1672, -1],
+        [1844, -1],
+        [1654, 1],
+        ['1654M', 1],
+        [1692, -1],
+        ['1692M', 1],
+        [1723, 1],
+        ['1723M', 1],
+        [1655, -1],
+      ),
+      cerebral_circle: landmarks(
+        [1655, -1],
+        [1713, 1],
+        ['1713M', 1],
+        [1723, -1],
+        ['1723M', -1],
+        [1672, -1],
+        [1844, -1],
+        [1682, 1],
+        ['1682M', 1],
+        [1692, -1],
+        ['1692M', 1],
+        [1654, 1],
+        ['1654M', 1],
+      ),
       skeleton_spine: [
         ['FJ3176', 'FJ3176', 1],
         ['FJ3165', 'FJ3165', -1],
@@ -1162,7 +1218,7 @@
       const sides = [[], []];
       for (const item of rows) {
         const dir =
-          Math.abs(item.x - w * 0.5) > w * 0.1
+          Math.abs(item.x - w * 0.5) > w * (ui.only === 'cerebral_circle' ? 0.025 : 0.1)
             ? Math.sign(item.x - w * 0.5)
             : item.side || Math.sign(item.x - w * 0.5) || 1;
         const half = sides[dir === 1 ? 1 : 0];
@@ -1207,7 +1263,9 @@
               ? Math.min(w - 8, Math.max(w * 0.5 + lead, item.x + width + 19))
               : Math.max(8, Math.min(w * 0.5 - lead, item.x - width - 19));
           const avail = Math.abs(item.x - x);
+          const vessel = vesselAbbrev[item.key.replace(/M$/, '')];
           const compact =
+            (vessel && (tight || Math.min(avail - 16, width) < 147) ? vessel : '') ||
             (tight &&
               {
                 FJ3564: 'Carotid',
@@ -1388,15 +1446,21 @@
         state.activeScale === 3 &&
         !state.subFocus &&
         (view.only === 'organ_lungs' || !!ref.byKey.get(view.only)?.lungStudy);
+      const brainScope = (k) => k === 'cerebral_circle' || k === 'cerebral_arteries';
+      const allowed = (k) => !brainScope(k) || state.activeScale === 4;
       const accepted = (k) =>
-        catalog.book.has(k) &&
+        allowed(k) &&
+        (catalog.book.has(k) || brainScope(k)) &&
         !!ref.byKey.get(k)?.skinStudy === ui.study &&
         (k === 'organ_lungs' || !!ref.byKey.get(k)?.lungStudy) === lung;
       if (lung && view.only === 'organ_lungs' && ['surface', 'inside', 'split'].includes(view.lungMode))
         ui.lungMode = view.lungMode;
       if (accepted(view.part)) ui.part = ref.byKey.get(view.part) || null;
       if (
-        (!ui.study && (view.only === 'organ_lungs') === lung && Object.hasOwn(GROUPS, view.only)) ||
+        (!ui.study &&
+          allowed(view.only) &&
+          (view.only === 'organ_lungs') === lung &&
+          Object.hasOwn(GROUPS, view.only)) ||
         (accepted(view.only) && ref.byKey.has(view.only))
       )
         ui.only = view.only;
@@ -1541,6 +1605,9 @@
       )
         return null;
       if ((part !== '-' && !isPart(part)) || !valid(only) || !valid(focus)) return null;
+      const brainScope = (id) => id === 'cerebral_circle' || id === 'cerebral_arteries';
+      if ((brainScope(only) || brainScope(focus)) && scope !== 'L4') return null;
+      if (brainScope(only) && part !== '-' && ref.byKey.get(part).group !== 'cerebral arteries') return null;
       if (
         where !== '-' &&
         (!['near', 'body'].includes(where) || study || part === '-' || part !== only || slice !== '-')

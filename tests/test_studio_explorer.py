@@ -600,6 +600,40 @@ def test_midline_labels_match_the_visible_cut(studio):
     assert page.evaluate("view.getSlice()") is None
 
 
+def test_cerebral_arteries_and_circle_of_willis(studio):
+    page, _ = studio
+    open_studio(page, "#brain-arteries")
+    page.wait_for_selector(".callout[data-key^=FJ1725]:visible")
+    assert page.evaluate("view.getBrainMode()") == "arteries"
+    assert page.is_hidden("#hwm-inspector-panel")
+    arteries = rendered_frame(page)
+    # The translucent cortex must not intercept the visible arteries.
+    hits = page.evaluate("""() => {
+        const rect = document.querySelector('canvas').getBoundingClientRect();
+        return [...document.querySelectorAll('.callout:not([hidden])')].map(b =>
+            [b.dataset.key, view.pick(rect.x + Number(b.dataset.x), rect.y + Number(b.dataset.y))]);
+    }""")
+    assert len(hits) >= 3 and all(label == hit for label, hit in hits)
+    page.click("[data-brain-mode=circle]")
+    page.wait_for_selector(".callout[data-key=FJ1655]:visible")
+    assert page.locator("[data-artery]").count() == 5
+    assert page.evaluate("view.getBrainMode()") == "circle"
+    assert 177838 <= rendered_frame(page)["triangleCount"] < arteries["triangleCount"]
+    page.click("[data-artery=FJ1713M]")
+    assert page.evaluate("view.getSelection()") == "FJ1713M"
+    code = page.evaluate("view.getViewCode()")
+    assert "/cerebral_circle/" in code
+    assert not page.evaluate("s=>view.openViewCode(s)", code.replace("/L4/", "/L3/"))
+    page.click("[data-brain-mode=midline]")
+    assert page.evaluate("view.getSlice()[0]") == -1
+    assert page.evaluate("s=>view.openViewCode(s)", code)
+    assert page.evaluate("view.getViewCode()") == code
+    page.click("[data-brain-mode=surface]")
+    assert page.evaluate("view.getBrainMode()") == "surface"
+    assert page.evaluate("view.getSlice()") is None
+    assert page.get_attribute("[data-brain-mode=surface]", "aria-pressed") == "true"
+
+
 def test_switching_to_simulation_preserves_the_atlas_view(studio):
     page, _ = studio
     open_studio(page, "#heart-section")
