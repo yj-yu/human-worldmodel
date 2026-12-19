@@ -1476,7 +1476,9 @@
       gl_Position=camera*vec4(pos,1.);
     }
   `;
-  const REF_FS = `#version 300 es
+  // A constant lets the driver remove branches for unrelated tissues.
+  // Programs are shared by every mesh in a family, compiled on first use.
+  const detailFragment = (kind) => `#version 300 es
     precision highp float;
     precision highp int;
     in vec3 pos, normal, local;
@@ -1493,7 +1495,8 @@
     in float ao;
     uniform vec3 eye, tint, up, right, shift;
     uniform vec4 plane;
-    uniform int kind, organ, selected, hovered, route;
+    const int kind=${kind};
+    uniform int organ, selected, hovered, route;
     uniform bool cutting, exposed;
     uniform float opacity, emphasis;
     out vec4 frag;
@@ -2243,7 +2246,11 @@
         }
         return { program, uni };
       }
-      detail = pass(REF_FS, 'Anatomy');
+      const families = new Map();
+      detail = (kind) => {
+        if (!families.has(kind)) families.set(kind, pass(detailFragment(kind), 'Anatomy material ' + kind));
+        return families.get(kind);
+      };
       interactive = pass(MOTION_FS, 'Anatomy in motion');
       selection = pass(PICK_FS, 'Anatomy selection');
       noise = textureNoise(gl);
@@ -2313,7 +2320,7 @@
     prepare();
     function render(camera, opt, tap) {
       if (!detail || renderer.contextLost) return;
-      const { program, uni } = tap ? selection : opt.motion ? interactive : detail;
+      const shared = tap ? selection : opt.motion ? interactive : null;
       const moving = !opt.only && !opt.flow && !tap && opt.motion && !(opt.study && opt.plane);
       const visible = opt.lung
         ? lungs.groups
@@ -2355,16 +2362,12 @@
             : opt.context
               ? contextPass(camera, w, h, opt.context)
               : { calls: 0, triangles: 0 };
-      gl.useProgram(program);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_3D, noise);
-      gl.uniform1i(uni.noiseField, 0);
       gl.activeTexture(gl.TEXTURE2);
       gl.bindTexture(gl.TEXTURE_2D, palette);
-      gl.uniform1i(uni.materialCodes, 2);
       gl.activeTexture(gl.TEXTURE3);
       gl.bindTexture(gl.TEXTURE_2D, edgeMap);
-      gl.uniform1i(uni.sectionEdges, 3);
       gl.activeTexture(gl.TEXTURE0);
       const view = camera.getViewProjMatrix(w / h).slice();
       if (stride > 1) {
@@ -2376,17 +2379,6 @@
           view[i + 1] = sy * view[i + 1] + (sy - 1) * view[i + 3];
         }
       }
-      gl.uniformMatrix4fv(uni.camera, false, view);
-      gl.uniform3fv(uni.eye, camera.getEyePosition());
-      gl.uniform3fv(uni.up, camera.getUpDirection());
-      gl.uniform3f(uni.right, Math.cos(camera.azimuth), 0, -Math.sin(camera.azimuth));
-      gl.uniform4fv(uni.plane, opt.plane || [0, 0, 0, 1]);
-      gl.uniform1i(uni.route, opt.flow ? (opt.flow.oxygenated ? 1 : -1) : 0);
-      gl.uniform1i(uni.selected, opt.selected?.id || 0);
-      gl.uniform1i(uni.hovered, opt.hover?.id || 0);
-      gl.uniform1f(uni.beat, opt.beat || 0);
-      gl.uniform1i(uni.exposed, opt.study && (opt.inside || opt.only || opt.plane) ? 1 : 0);
-      gl.uniform1i(uni.cutting, 0);
       let calls = surrounds.calls,
         triangles = surrounds.triangles,
         cutTriangles = 0;
@@ -2395,14 +2387,36 @@
         !tap && !segments && !moving && !opt.motion && !opt.unlit
           ? lightPass.update(camera, w, h, batches, part, opt.plane || undefined)
           : { enabled: false, calls: 0, triangles: 0 };
-      if (light.calls) gl.useProgram(program);
-      lightPass.bind(uni, light.enabled);
+      let current;
+      function bind(pass) {
+        if (current === pass) return pass.uni;
+        current = pass;
+        const { program, uni } = pass;
+        gl.useProgram(program);
+        gl.uniform1i(uni.noiseField, 0);
+        gl.uniform1i(uni.materialCodes, 2);
+        gl.uniform1i(uni.sectionEdges, 3);
+        gl.uniformMatrix4fv(uni.camera, false, view);
+        gl.uniform3fv(uni.eye, camera.getEyePosition());
+        gl.uniform3fv(uni.up, camera.getUpDirection());
+        gl.uniform3f(uni.right, Math.cos(camera.azimuth), 0, -Math.sin(camera.azimuth));
+        gl.uniform4fv(uni.plane, opt.plane || [0, 0, 0, 1]);
+        gl.uniform1i(uni.route, opt.flow ? (opt.flow.oxygenated ? 1 : -1) : 0);
+        gl.uniform1i(uni.selected, opt.selected?.id || 0);
+        gl.uniform1i(uni.hovered, opt.hover?.id || 0);
+        gl.uniform1f(uni.beat, opt.beat || 0);
+        gl.uniform1i(uni.exposed, opt.study && (opt.inside || opt.only || opt.plane) ? 1 : 0);
+        gl.uniform1i(uni.cutting, 0);
+        lightPass.bind(uni, light.enabled);
+        return uni;
+      }
       calls += light.calls;
       triangles += light.triangles;
       batches.sort((a, b) => (a.batch.group === 'skin' ? 1 : b.batch.group === 'skin' ? -1 : b.alpha - a.alpha));
       for (const { batch, alpha, shift } of batches) {
-        gl.uniform3fv(uni.shift, shift);
         if (tap && batch.kind === 1 && batches.some((b) => b.batch.kind !== 1)) continue;
+        const uni = bind(shared || detail(batch.kind));
+        gl.uniform3fv(uni.shift, shift);
         if (!tap && alpha < 0.998) {
           gl.enable(gl.BLEND);
           gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -2412,7 +2426,7 @@
         }
         gl.uniform1f(uni.pump, cardiac.includes(batch.group) ? 1 : 0);
         gl.uniform3fv(uni.tint, batch.color);
-        gl.uniform1i(uni.kind, batch.kind);
+        if (uni.kind) gl.uniform1i(uni.kind, batch.kind);
         gl.uniform1i(uni.organ, part && batch.group === 'aortic' ? 0 : organs[batch.group] || 0);
         gl.uniform1f(uni.opacity, alpha);
         gl.uniform1f(uni.emphasis, opt.where ? 1 : 0);
