@@ -963,3 +963,56 @@ def test_compare_vessel_trees_in_place_and_share_the_same_hand(studio):
     assert page.evaluate("view.getSelection()") == "FJ2248"
     page.evaluate("view.visit('organ_heart')")
     assert page.is_hidden("#vascular-mode")
+
+
+def test_skull_and_dental_arch_ids_follow_their_displayed_location(studio):
+    page, _ = studio
+    open_studio(page, "#skull")
+    assert page.evaluate("view.getSkullMode()") == "surface"
+    assert page.locator("[data-bone]").count() == 22
+    assert page.is_hidden("#hwm-inspector-panel")
+    assert page.evaluate("view.search('FDI 11')[0]") == "FJ1279"
+    assert page.evaluate("view.search('16번 치아')[0]") == "FJ1276"
+    page.click("[data-skull=base]")
+    assert page.evaluate("view.getSlice().slice(0,3)") == [0, -1, 0]
+    assert rendered_frame(page)["cutTriangles"] > 0
+    page.click("[data-skull=split]")
+    page.wait_for_selector(".callout[data-key=FJ3289]:visible")
+    assert page.evaluate("!view.getSlice() && view.getSkullMode()==='split'")
+    hits = """() => {
+        const box = document.querySelector('canvas').getBoundingClientRect();
+        return Array.from(document.querySelectorAll('.callout:not([hidden])'), el =>
+            [el.dataset.key, view.pick(box.x + Number(el.dataset.x), box.y + Number(el.dataset.y))]);
+    }"""
+    pieces = page.evaluate(hits)
+    assert len(pieces) >= 4 and all(label == target for label, target in pieces)
+    page.click(".callout[data-key=FJ3289]")
+    page.click("#focus")
+    code = page.evaluate("view.getViewCode()")
+    assert "/FJ3289/skull_exploded/" in code
+    page.click("#isolate")
+    assert page.evaluate("view.getIsolated()") == "FJ3289"
+    page.click("#restore")
+    assert page.evaluate("view.getViewCode()") == code
+    page.click("[data-skull=teeth]")
+    assert page.locator("[data-tooth]").count() == 28
+    page.click("[data-skull=upper]")
+    page.wait_for_function("document.querySelectorAll('.tooth-number:not([hidden])').length===14")
+    teeth = page.evaluate(hits)
+    assert len(teeth) == 14 and all(label == target for label, target in teeth)
+    page.click("[data-tooth='16']")
+    assert page.evaluate("view.getSelection()") == "FJ1276"
+    assert "FDI 16" in page.locator("#anatomy-heading").inner_text()
+    tooth = page.evaluate("view.getViewCode()")
+    assert "/FJ1276/dental_upper/" in tooth
+    assert not page.evaluate("s=>view.openViewCode(s)", tooth.replace("FJ1276", "FJ1260"))
+    assert not page.evaluate("s=>view.openViewCode(s)", tooth.replace("/L2/", "/L1/"))
+    page.click("[data-skull=lower]")
+    page.wait_for_selector(".callout[data-key=FJ1270]:visible")
+    assert page.evaluate("view.getSelection()") == "dental_lower"
+    assert page.evaluate("s=>view.openViewCode(s)", tooth)
+    assert page.evaluate("view.getViewCode()") == tooth
+    page.evaluate("location.hash='tooth-47'")
+    page.wait_for_function("view.getSelection()==='FJ1270' && view.getSkullMode()==='teeth'")
+    assert page.evaluate("view.visit('FMA46565') && view.getSkullMode()===null")
+    assert page.evaluate("view.getIsolated()") == "FMA46565"

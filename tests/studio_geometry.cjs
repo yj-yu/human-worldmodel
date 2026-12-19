@@ -77,7 +77,7 @@ assert.equal(REF_INDEX.length, 2234);
 assert.equal(MOTION_PARTS.length, REF_INDEX.length);
 const triangleCount = (atlas) => atlas.parts.reduce((n, p) => n + p.m, 0);
 assert.ok(triangleCount(reduced) < triangleCount(ref) * 0.25);
-assert.ok(triangleCount(ref) >= 4_526_262);
+assert.ok(triangleCount(ref) >= 4_740_410);
 assert.ok(triangleCount(reduced) < 150_000);
 assert.equal(ref.groups.get('pectorals').triangles, 20992);
 // The 16-bit escape in the stream encodes a distance, not a vertex ID.
@@ -208,6 +208,46 @@ assert.deepEqual(
 for (const p of reduced.parts) assert.equal(finishCode(p), fullFinish.get(p.key), p.key);
 assert.equal(ref.groups.get('ocular attachments').parts.length, 9);
 assert.equal(refGroups[ref.parts.find(p => p.key === 'FJ1320').group][0], 'nervous');
+
+// Match the arch map to both the original names and the FDI quadrants.
+assert.match(AtlasData.chapterImages.skull, /^data:image\/webp;base64,/);
+const jaw = ref.groups.get('skull');
+const enamel = AtlasRenderer.enamelCoordinates(jaw);
+for(const [key,parts,triangles] of [
+  ['skull_surface',50,285664],['skull_exploded',50,285664],['dental_arches',28,158912],
+  ['dental_upper',14,89008],['dental_lower',14,69904],
+]){
+  const study=AnatomyBook.skullStudy(key);
+  const members=ref.parts.filter(study.include);
+  assert.equal(members.length,parts);
+  assert.equal(members.reduce((n,p)=>n+p.m,0),triangles);
+  assert.ok(members.every(p=>!p.name.includes('Hyoid') && !p.name.includes('cartilage')));
+  assert.ok(!study.offset||members.every(p=>study.offset(p).every(Number.isFinite)));
+  assert.ok(AnatomyBook.skullView(key,.61).target.every(Number.isFinite));
+}
+const fdiNumbers=new Set();
+for(const part of jaw.parts){
+  const fdi=AnatomyBook.toothCode(part.key);
+  const guide=AtlasRenderer.toothGuide(part);
+  assert.equal(!!fdi,!!guide);
+  if(!fdi)continue;
+  fdiNumbers.add(fdi);
+  assert.equal(AnatomyBook.toothKey(fdi),part.key);
+  const side=['Right upper','Left upper','Left lower','Right lower'][Math.floor(fdi/10)-1];
+  const position=['central secondary incisor','lateral secondary incisor','secondary canine',
+    'first secondary premolar','second secondary premolar','first secondary molar','second secondary molar'][fdi%10-1];
+  assert.equal(part.name,side+' '+position+' tooth');
+  assert.equal(guide.scale>0,fdi<30);
+  let min=Infinity,max=-Infinity;
+  for(let i=part.vertex;i<part.vertex+part.n;i++){
+    min=Math.min(min,enamel[i*4]);
+    max=Math.max(max,enamel[i*4]);
+  }
+  assert.ok(Math.abs(min)<1e-5&&max>1.3,part.key);
+}
+assert.equal(fdiNumbers.size,28);
+assert.equal(AnatomyBook.toothKey(18),undefined);
+assert.equal(AnatomyBook.toothKey(48),undefined);
 
 // The globe, retinal cup and separated anterior structures share the
 // same vertex IDs. Fragments across the midline must not distort a fit.

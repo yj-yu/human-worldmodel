@@ -433,6 +433,7 @@
   const arteryScope = (key) => key === 'cerebral_arteries' || key === 'cerebral_circle';
   const abdominalStudy = (key) => (Object.hasOwn(ABDOMEN, key) ? ABDOMEN[key] : null);
   function validStudy(key, scale, sub) {
+    if (skullStudy(key)) return scale === 2 && !sub;
     if (vesselStudy(key)) return scale === 1 && !sub;
     if (eyeStudy(key)) return scale === 4 && !sub;
     if (arteryScope(key)) return scale === 4;
@@ -489,6 +490,18 @@
       'The stomach mixes food with digestive secretions. Rotate to find the pancreas behind it and the duodenum at its outlet.',
     lung_section:
       'Follow the cut bronchi through each lobe. The darker centers mark the paths of the airways. The wall thickness and spongy texture are illustrative.',
+    skull_surface:
+      'See 22 bones and 28 permanent teeth in their original positions. Trace the coronal suture between the frontal and parietal bones.',
+    skull_base:
+      'Look down through a horizontal section at the floor of the skull. The brainstem continues into the spinal cord through the large opening in the occipital bone.',
+    skull_exploded:
+      'The bones move apart to reveal their inner surfaces. Some bones move together. Each jaw carries its own teeth.',
+    dental_arches:
+      'The arches are separated to show crowns and roots. Color and gloss illustrate the surfaces. Tissue boundaries are approximate.',
+    dental_upper:
+      'Look up at the biting surfaces of the upper teeth. Compare the narrow edges of the incisors with the broad cusps of the molars.',
+    dental_lower:
+      'Look down on the lower teeth. Follow each side from the incisors past the canine to the premolars and molars.',
     eye_globe:
       'Look through the clear cornea at the iris of the left eye. Light passes through its central opening, the pupil. Iris color and fine vessels are illustrative.',
     eye_section:
@@ -787,6 +800,8 @@
     function register(key, name, ko, scope, part) {
       const caption = part ? name : shortName(scene.nodeById.get(key));
       const fields = [key, name, ko, caption, part?.fma, language.korean({ key, ko })].filter(Boolean);
+      const code = toothCode(key);
+      if (code) fields.push('FDI ' + code, 'tooth ' + code, code + '번 치아');
       if (key === 'organ_lungs') fields.push('lung', 'lungs', '허파', '폐엽');
       if (part?.lungStudy && part.isLobe) {
         const side = key.includes('right') ? '우' : '좌',
@@ -863,6 +878,96 @@
     return { target: [...target], radius: radius / Math.min(1, aspect / fit), yaw, pitch, fovDeg: 36 };
   }
 
+  // Adult FDI notation, from the midline outward on the subject's side.
+  // The source has no third molars. Never infer an FDI code from OBJ order.
+  const toothRows = [
+    [1, 1279, 1280, 1281, 1277, 1278, 1276, 1275],
+    [2, 1265, 1266, 1267, 1262, 1264, 1261, 1263],
+    [3, 1258, 1259, 1260, 1255, 1257, 1254, 1256],
+    [4, 1272, 1273, 1274, 1269, 1271, 1268, 1270],
+  ];
+  const dentalCodes = new Map(),
+    toothKeys = new Map();
+  for (const [quadrant, ...teeth] of toothRows)
+    teeth.forEach((n, i) => {
+      const code = quadrant * 10 + i + 1,
+        key = 'FJ' + n;
+      dentalCodes.set(key, code);
+      toothKeys.set(code, key);
+    });
+  const toothCode = (key) => dentalCodes.get(key);
+  const toothKey = (code) => toothKeys.get(code);
+
+  // Rigid translations only. Each arch moves with its supporting bones.
+  // Cartilage and the separately listed hyoids remain in the full skeleton.
+  const skullOffsets = new Map();
+  function cluster(x, y, z, ...ids) {
+    const shift = [x * 0.001, y * 0.001, z * 0.001];
+    for (const id of ids) skullOffsets.set('FJ' + id, shift);
+  }
+  cluster(0, 45, 55, 3200);
+  cluster(0, 6, -85, 3309);
+  cluster(0, 0, 0, 3394);
+  cluster(0, 2, 28, 3199, 3395, 3265, 3371, 3263, 3369, 3272, 3378);
+  cluster(0, -97, 7, 3289, ...toothRows[2].slice(1), ...toothRows[3].slice(1));
+  cluster(60, 33, -20, 3274);
+  cluster(-60, 33, -20, 3380);
+  cluster(88, -19, -34, 3281);
+  cluster(-88, -19, -34, 3386);
+  cluster(66, -18, 54, 3287);
+  cluster(-66, -18, 54, 3392);
+  cluster(19, -44, 65, 3269, 3273, ...toothRows[1].slice(1));
+  cluster(-19, -44, 65, 3375, 3379, ...toothRows[0].slice(1));
+  const upperShift = [0, 0.01, 0],
+    lowerShift = [0, -0.01, 0];
+  const skullViews = {
+    skull_surface: { name: 'Skull', ko: '두개골', mode: 'surface' },
+    skull_exploded: {
+      name: 'Exploded skull',
+      ko: '두개골 분해도',
+      mode: 'split',
+      offset: (p) => skullOffsets.get(p.key),
+    },
+    dental_arches: {
+      name: 'Dentition',
+      ko: '영구치',
+      mode: 'teeth',
+      dental: true,
+      offset: (p) => (toothCode(p.key) < 30 ? upperShift : lowerShift),
+    },
+    dental_upper: { name: 'Upper arch', ko: '위턱 치열', mode: 'upper', dental: true },
+    dental_lower: { name: 'Lower arch', ko: '아래턱 치열', mode: 'lower', dental: true },
+  };
+  for (const [key, study] of Object.entries(skullViews)) {
+    study.key = key;
+    study.caption = study.name;
+    study.groups = ['skull'];
+    study.include = (p) => {
+      const code = toothCode(p.key);
+      if (!study.dental) return skullOffsets.has(p.key);
+      if (!code) return false;
+      return study.mode === 'teeth' || (study.mode === 'upper' ? code < 30 : code > 30);
+    };
+    GROUPS[key] = study.groups;
+  }
+  const skullStudy = (key) => (Object.hasOwn(skullViews, key) ? skullViews[key] : null);
+  function skullView(key, aspect = 1, base = false) {
+    const pose = (target, radius, yaw, pitch, fit = 1) => ({
+      target,
+      radius: radius / Math.min(1, aspect / fit),
+      yaw,
+      pitch,
+      fovDeg: 35,
+    });
+    if (key === 'skull_exploded') return pose([-0.00065, 1.574, 0.018], 0.724, -0.368, 0.174, 1.03);
+    if (key === 'dental_arches') return pose([-0.00065, 1.534, 0.067], 0.159, -0.422, 0.072, 1.05);
+    if (key === 'dental_upper' || key === 'dental_lower') {
+      const upper = key === 'dental_upper';
+      return pose([-0.00065, upper ? 1.542 : 1.528, 0.065], 0.128, 0, upper ? -1.36 : 1.36, 1.05);
+    }
+    if (base) return pose([-0.00065, 1.598, -0.006], 0.387, 0, 1.42, 0.91);
+    return pose([-0.00065, 1.599, 0.004], 0.428, -0.52, 0.123, 0.92);
+  }
   // BodyParts3D 4.0 left eye. Keep the selected element, the iris aperture
   // and the visible cut at the same scale across views.
   const globeKeys = [1282, 1285, 1286, 1287, 1289, 1297, 1305, 1316, 1317, 1320, 1331];
@@ -1147,6 +1252,7 @@
     ['vascular', 'Whole body', 'system-cardiovascular'],
     ['skin', 'Skin & hair', 'system-integumentary'],
     ['skeleton', 'Skeleton', 'system-skeletal'],
+    ['skull', 'Skull & teeth', 'skull'],
     ['muscles', 'Muscles', 'system-muscular'],
     ['heart', 'Heart', 'heart'],
     ['valve', 'Inside the heart', 'heart-section'],
@@ -1192,6 +1298,7 @@
       if (abdominalStudy(ui.only)) return 'kidneys';
       if (ui.only === 'organ_lungs' || ref.byKey.get(ui.only)?.lungStudy) return 'lungs';
       if (airwayStudy(ui.only)) return 'respiratory';
+      if (skullStudy(ui.only)) return 'skull';
       if (eyeStudy(ui.only)) return 'eye';
       if (ui.only)
         return (
@@ -1240,6 +1347,7 @@
         return false;
       }
       if (id === 'skin') return showSkin();
+      if (id === 'skull') return ctx.skull.change('surface');
       if (id === 'eye') return ctx.eye.change('globe');
       if (id === 'heart-flow') return ctx.circulation.show(1);
       if (id === 'valve') {
@@ -1286,6 +1394,15 @@
       if (id === 'skin-section') return showSkin();
       if (id === 'skin-split' || id === 'skin-inside') return showSkin(null, false, id.slice(5));
       if (id === 'lungs-section') return open('lungs') && ctx.lung.change('section', true, false);
+      const skullRoutes = {
+        'skull-base': 'base',
+        'skull-split': 'split',
+        dentition: 'teeth',
+        'upper-teeth': 'upper',
+        'lower-teeth': 'lower',
+      };
+      if (Object.hasOwn(skullRoutes, id)) return ctx.skull.change(skullRoutes[id]);
+      if (/^tooth-[1-4][1-7]$/.test(id)) return ctx.skull.change('teeth', Number(id.slice(6)));
       if (id.startsWith('eye-')) return ctx.eye.change(id.slice(4));
       const airway = {
         'pulmonary-vessels': 'pulmonary_vessels',
@@ -1348,6 +1465,10 @@
     HEART_GROUPS,
     GROUPS,
     vesselStudy,
+    skullStudy,
+    skullView,
+    toothCode,
+    toothKey,
     eyeStudy,
     eyeLandmarks,
     airwayStudy,

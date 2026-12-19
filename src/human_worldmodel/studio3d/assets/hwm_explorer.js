@@ -14,6 +14,10 @@
     HEART_GROUPS,
     GROUPS,
     vesselStudy,
+    skullStudy,
+    skullView,
+    toothCode,
+    toothKey,
     eyeStudy,
     eyeLandmarks,
     airwayStudy,
@@ -457,6 +461,179 @@
     };
   }
 
+  function skullExplorer(ctx) {
+    const { ui, ref, scene, state, camera, $, all, press, shell, catalog, setSheet, saveView, fit, canUseMesh } =
+      ctx;
+    const modes = {
+      surface: 'skull_surface',
+      base: 'skull_surface',
+      split: 'skull_exploded',
+      teeth: 'dental_arches',
+      upper: 'dental_upper',
+      lower: 'dental_lower',
+    };
+    let separating = null,
+      closing = null;
+    function mode() {
+      const study = skullStudy(ui.only);
+      if (!study || !canUseMesh()) return null;
+      return study.mode === 'surface' && ui.cut && ui.axis === 1 && !ui.flip ? 'base' : study.mode;
+    }
+    function view(key, aspect) {
+      return skullView(key, aspect, key === 'skull_surface' && mode() === 'base');
+    }
+    function change(name, code) {
+      if (!ref || scene.customMeshes.size || !Object.hasOwn(modes, name)) return false;
+      const key = modes[name],
+        section = name === 'base';
+      const study = skullStudy(key);
+      const focus = ref.byKey.get(toothKey(code));
+      if (code != null && (!focus || !study.include(focus))) return false;
+      const before = mode();
+      const keep = ui.part && study.dental && skullStudy(ui.only)?.dental && study.include(ui.part);
+      saveView();
+      ctx.closeSearch();
+      setSheet(null);
+      if (!canUseMesh() || state.activeScale !== 2 || !before) ctx.setScale(2, true);
+      Object.assign(ui, {
+        only: key,
+        focus: key,
+        part: focus || (keep ? ui.part : null),
+        hover: null,
+        where: null,
+        free: false,
+        hideRight: false,
+        cut: section,
+        depth: section ? 0.6 : 0.5,
+        axis: section ? 1 : 2,
+        flip: false,
+        rotate: false,
+        restoredBasis: 0,
+      });
+      press($('rotate'), false);
+      $('slice-depth').value = String(Math.round(ui.depth * 100));
+      $('mobile-selection').hidden = true;
+      ctx.selectComponent('skeleton_cranium');
+      fit(key);
+      separating = study.offset && before && name !== before ? camera._fly : null;
+      closing = before === 'split' && key === 'skull_surface' ? camera._fly : null;
+      return true;
+    }
+    function layout() {
+      const flight = camera._fly;
+      const study = skullStudy(ui.only);
+      if (!study) return {};
+      const returning = flight && flight === closing;
+      let factor = 1;
+      if (flight && (returning || flight === separating)) {
+        const t = MathLib.Easing.cubicInOut(flight.elapsed / flight.duration);
+        factor = returning ? 1 - t : t;
+      }
+      return {
+        boneSpread: factor,
+        boneOffset: returning ? skullStudy('skull_exploded').offset : study.offset,
+        exposeBone: study.dental || !!study.offset || !!returning || ui.cut,
+      };
+    }
+    function bounds(part, key) {
+      const delta = skullStudy(key)?.offset?.(part);
+      if (!delta) return part.bounds;
+      const move = (v) => v.map((x, i) => x + delta[i]);
+      return MathLib.computeBounds([...move(part.bounds.min), ...move(part.bounds.max)]);
+    }
+    function teethChart(holder, make) {
+      const study = skullStudy(ui.only);
+      const group = make('div', '', 'dental-chart');
+      group.setAttribute('role', 'group');
+      group.setAttribute('aria-label', t('FDI tooth numbers'));
+      const lang = language.ko;
+      group.append(make('h3', t('FDI tooth numbers')));
+      for (const [q, en, ko] of [
+        [1, 'Upper right', '오른쪽 위턱'],
+        [2, 'Upper left', '왼쪽 위턱'],
+        [4, 'Lower right', '오른쪽 아래턱'],
+        [3, 'Lower left', '왼쪽 아래턱'],
+      ]) {
+        const title = make('span', lang ? ko : en);
+        if (!study.include(ref.byKey.get(toothKey(q * 10 + 1)))) continue;
+        group.append(title);
+        const row = make('div', '', 'dental-quadrant');
+        for (let i = 1; i <= 7; i++) {
+          const code = q * 10 + i,
+            key = toothKey(code);
+          const button = make('button', String(code));
+          const info = catalog.book.get(key);
+          button.title = language.primary(info);
+          button.setAttribute('aria-label', 'FDI ' + code + ' · ' + button.title);
+          button.dataset.tooth = code;
+          press(button, ui.part?.key === key);
+          button.onclick = () => {
+            // Clear a zoom on the previous tooth before switching quadrants.
+            if (ui.focus !== ui.only || ui.cut) {
+              ui.cut = false;
+              fit(ui.only);
+            }
+            setSheet(null);
+            ctx.tap(key);
+          };
+          row.append(button);
+        }
+        group.append(row);
+      }
+      const note = lang
+        ? '사랑니를 제외한 영구치 28개가 원자료에 있습니다. 각 줄은 앞니에서 어금니 순서입니다.'
+        : 'The source has 28 permanent teeth, without third molars. Each row runs from the midline to the back.';
+      group.append(make('p', note));
+      holder.append(group);
+    }
+    function list(holder, make) {
+      const study = skullStudy(ui.only);
+      if (study.dental) {
+        teethChart(holder, make);
+        return;
+      }
+      const grouping = make('details', '', 'nearby path-pieces skull-list');
+      const parts = ref.groups.get('skull').parts.filter((p) => study.include(p) && !toothCode(p.key));
+      grouping.append(make('summary', t('Skull bones') + ' · ' + parts.length));
+      grouping.open = !ui.part || !toothCode(ui.part.key);
+      for (const p of parts) {
+        const text = language.primary(catalog.book.get(p.key));
+        const row = make('button', text);
+        row.dataset.bone = p.key;
+        row.append(make('small', p.key));
+        press(row, p === ui.part);
+        row.onclick = () => {
+          setSheet(null);
+          if (ui.focus !== ui.only) fit(ui.only);
+          ctx.tap(p.key);
+        };
+        grouping.append(row);
+      }
+      holder.append(grouping);
+    }
+    function sync() {
+      const current = mode();
+      shell.classList.toggle('skull-study', !!current);
+      $('skull-mode').hidden = !current;
+      if (!current) return;
+      const study = skullStudy(ui.only);
+      for (const b of all('[data-skull]')) {
+        const name = b.dataset.skull;
+        b.hidden = name !== 'surface' && name !== 'teeth' && !!study.dental !== ['upper', 'lower'].includes(name);
+        press(b, name === current);
+      }
+      $('reference-type').textContent = t('BodyParts3D 4.0 · Skull');
+      $('stage-note').textContent = ui.cut
+        ? t('Section')
+        : study.offset
+          ? t('Exploded diagram')
+          : language.primary(study);
+    }
+    function bind() {
+      for (const b of all('[data-skull]')) b.onclick = () => change(b.dataset.skull);
+    }
+    return { mode, change, layout, view, bounds, list, sync, bind };
+  }
   function eyeExplorer(ctx) {
     const {
       ui,
@@ -1234,6 +1411,7 @@
       ui.part
         ? catalog.book.get(ui.part.key)
         : vesselStudy(ui.only) ||
+          skullStudy(ui.only) ||
           eyeStudy(ui.only) ||
           catalog.concepts.get(ui.only) ||
           catalog.book.get(scene.selectedComponentId);
@@ -1312,6 +1490,7 @@
       const w = vf();
       if (ui.flow) return circulation.view(w);
       if (lung.whole()) return lung.view(w);
+      if (skullStudy(ui.only)) return skull.view(ui.only, w);
       if (eyeStudy(ui.only)) return eye.view(ui.only, w);
       if (brainMode()) return brainView(ui.only, w);
       if (abdomen.organ()) return abdomen.view(ui.only || 'organ_liver', w);
@@ -1514,6 +1693,7 @@
       if (ref && key === 'organ_lungs') return lung.separated() ? ref.lungs.splitBounds : ref.lungs.bounds;
       if (ref?.byKey.has(key)) {
         const part = ref.byKey.get(key);
+        if (skullStudy(ui.only)) return skull.bounds(part, ui.only);
         if (part.frontBounds && ui.only === 'eye_optics') return part.frontBounds;
         if (
           (part.lungStudy && lung.separated()) ||
@@ -1538,10 +1718,17 @@
         const vertices = [];
         for (const name of list)
           for (const p of ref.groups.get(name)?.parts || []) {
+            if (skullStudy(key) && !skullStudy(key).include(p)) continue;
             if (eyeStudy(key) && !eyeStudy(key).include(p)) continue;
             if (airwayStudy(key) && !airwayStudy(key).include(p)) continue;
             if (key === 'cerebral_circle' && !ref.inCircle(p.key)) continue;
-            const box = key === 'liver_segments' ? p.splitBounds : key === 'eye_optics' ? p.frontBounds : p.bounds;
+            const box = skullStudy(key)
+              ? skull.bounds(p, key)
+              : key === 'liver_segments'
+                ? p.splitBounds
+                : key === 'eye_optics'
+                  ? p.frontBounds
+                  : p.bounds;
             vertices.push(...box.min, ...box.max);
           }
         return MathLib.computeBounds(vertices);
@@ -1592,6 +1779,7 @@
           if (vesselStudy(key) || key === 'dermal_shell' || key === 'vasculature_aorta_vc' || key === 'FJ2810')
             view = baseView(Scenes5.CAMERA_PRESETS.L1);
           if (key === 'organ_lungs') view = lung.view(vf());
+          if (skullStudy(key)) view = skull.view(key, vf());
           if (eyeStudy(key)) view = eye.view(key, vf());
           if (airwayStudy(key)) view = lung.airwayView(key, vf());
           if (key === 'organ_heart')
@@ -1863,17 +2051,19 @@
         const phase = ((frame.time * clamp(Number.isFinite(hr) ? hr : 60, 25, 220)) / 60) % 1;
         const beat = phase > 0.4 ? 0 : Math.pow(Math.sin((phase * Math.PI) / 0.4), 2);
         const airway = airwayStudy(ui.only);
+        const cranium = skullStudy(ui.only);
         const optics = eyeStudy(ui.only);
         ui.beat = ui.where || ui.flow || tree || optics || airway || concept || !renderer.webgl2 ? 0 : beat;
         const motion = inMotion() && (!renderer.webgl2 || state.isSoftwareRenderer || !state.subFocus);
         ref.render(camera, {
           arterialView,
           abdominalView,
-          include: concept?.include || optics?.include || airway?.include,
+          include: concept?.include || cranium?.include || optics?.include || airway?.include,
+          ...skull.layout(),
           eyeSpread: eye.spread(),
           uncoveredEye: concept && !concept.hasIris,
           trace: concept && ui.part,
-          keepDetail: !!optics || !!airway || concept?.triangles <= 235000 || !!(concept && ui.part),
+          keepDetail: !!cranium || !!optics || !!airway || concept?.triangles <= 235000 || !!(concept && ui.part),
           spread: abdomen.spread(),
           flow: circulation.current(),
           where: ui.where,
@@ -2303,10 +2493,11 @@
       const organStudy = abdominalStudy(ui.only);
       const airway = airwayStudy(ui.only);
       const optics = eyeStudy(ui.only);
+      const cranium = skullStudy(ui.only);
       const tree = vesselStudy(ui.only);
       const overview = vessels.overview() && !tree;
       const regionGuide = (overview || (tree && !p)) && vessels.guide();
-      const alt = !p && (organStudy || airway || optics || tree);
+      const alt = !p && (organStudy || airway || optics || tree || cranium);
       const renalCut = !p && abdomen.organ() === 'kidneys' && abdomen.mode() === 'section';
       let heading = language.primary(info),
         sub = language.secondary(info);
@@ -2326,10 +2517,24 @@
           'Explore the three tissue layers and the structures embedded in them. Select a gland, nerve or follicle to see its role.';
         desc = language.about(p ? info.key : 'skin', p?.about || guide);
       } else if (p) {
-        tag = [language.region(p.lungStudy ? 'Lung study' : p.group), p.fma, p.key].filter(Boolean).join(' · ');
+        const code = toothCode(p.key);
+        tag = [code ? 'FDI ' + code : language.region(p.lungStudy ? 'Lung study' : p.group), p.fma, p.key]
+          .filter(Boolean)
+          .join(' · ');
       } else if (concept) {
         tag = 'BodyParts3D 4.0 · ' + concept.key;
         desc = conceptDescription(concept);
+      } else if (cranium) {
+        const base = skull.mode() === 'base';
+        if (base) bilingual('Cranial base', '두개저');
+        tag = t(
+          cranium.offset
+            ? 'Separate pieces · same scale'
+            : cranium.dental
+              ? 'FDI tooth numbers'
+              : 'Reference anatomy',
+        );
+        if (base) desc = language.about('skull_base', ABOUT.skull_base);
       } else if (optics) {
         const section = ui.only === 'eye_globe' && ui.cut;
         if (section) bilingual('Eye section', '안구 단면');
@@ -2403,7 +2608,14 @@
         press(b.lastElementChild, !hidden);
       }
       const anatomyOnly =
-        ui.study || !!tree || arteryScope(ui.only) || !!organStudy || !!optics || !!airway || !!concept;
+        ui.study ||
+        !!tree ||
+        !!cranium ||
+        arteryScope(ui.only) ||
+        !!organStudy ||
+        !!optics ||
+        !!airway ||
+        !!concept;
       for (const el of all('[data-read]')) el.closest('nav').hidden = anatomyOnly;
       if (anatomyOnly) {
         $('hwm-inspector-panel').hidden = true;
@@ -2527,6 +2739,17 @@
       }
       if (organStudy && p) abdomen.inspect(section, make);
       if (airway) lung.airwayList(section, make);
+      if (cranium) skull.list(section, make);
+      else if (
+        canUseMesh() &&
+        (info.key === 'FMA46565' || mapped === 'skeleton_cranium' || (p && skullStudy('skull_surface').include(p)))
+      ) {
+        const code = toothCode(p?.key);
+        const link = make('button', code ? 'See this tooth in the arch' : 'Explore the skull', 'open-related');
+        link.insertAdjacentHTML('beforeend', icon('arrow'));
+        link.onclick = () => skull.change(code ? 'teeth' : 'surface', code);
+        section.append(link);
+      }
       if (optics) eye.list(section, make);
       else if (canUseMesh() && (info.key === 'FMA54450' || (p && eyeStudy('eye_muscles').include(p)))) {
         const link = make('button', 'Explore the left eye', 'open-related');
@@ -2560,7 +2783,7 @@
         section.append(pieces);
       }
       const targets =
-        tree || organStudy || airway || optics || concept
+        tree || cranium || organStudy || airway || optics || concept
           ? []
           : [...(p && mapped ? [mapped] : []), ...(arterial ? [] : related)]
               .filter((k) => !step?.keys.includes(k))
@@ -2634,6 +2857,7 @@
       cell.sync();
       lung.sync();
       abdomen.sync();
+      skull.sync();
       eye.sync();
       vessels.sync();
       if (brainMode() && !ui.cut)
@@ -2703,6 +2927,8 @@
     };
     const vessels = vesselExplorer(controls);
     controls.vessels = vessels;
+    const skull = skullExplorer(controls);
+    controls.skull = skull;
     const eye = eyeExplorer(controls);
     controls.eye = eye;
     const lung = lungExplorer(controls);
@@ -2764,6 +2990,7 @@
     function init() {
       bind();
       circulation.bind();
+      skull.bind();
       eye.bind();
       vessels.bind();
       lung.bind();
@@ -2825,6 +3052,8 @@
       showFlowStep: circulation.show,
       getAbdominalMode: abdomen.mode,
       setAbdominalMode: abdomen.change,
+      getSkullMode: skull.mode,
+      setSkullMode: skull.change,
       getEyeMode: eye.mode,
       setEyeMode: eye.change,
       getVesselMode: vessels.mode,

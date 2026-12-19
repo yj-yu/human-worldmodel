@@ -797,6 +797,7 @@
     const canvas = renderer.canvas,
       ctx = renderer.ctx2d;
     const finishes = [null, ...allParts.map(partFinish)];
+    const teeth = [null, ...allParts.map(toothGuide)];
     let width = 0,
       height = 0,
       image,
@@ -853,7 +854,12 @@
           f = nx * a[2] + ny * a[6] + nz * a[10];
         const light = Math.max(0, (0.8 * f - 0.38 * u + 0.46 * t) * (f < 0 ? -1 : 1));
         const rim = (1 - Math.min(1, Math.abs(f))) ** 2;
-        const ao = uv[2 * i + 1];
+        let ao = uv[2 * i + 1];
+        if (kind === 2 && teeth[uv[2 * i]]) {
+          const guide = teeth[uv[2 * i]];
+          const root = MathLib.clamp(((v[j + 1] - guide.start) * guide.scale - 0.8) * 3, 0, 1);
+          ao = MathLib.lerp(ao, 1, 0.61) - 0.28 * root;
+        }
         screen[k + 3] = (0.43 + 0.68 * light + 0.2 * rim) * (0.38 + 0.62 * ao);
         if (arterialView === 2 && kind === 4 && uv[2 * i] !== partId && uv[2 * i] !== overId) {
           const d = Math.hypot(x + 0.00068, (y - 1.613) * 1.24, z - 0.014);
@@ -1826,6 +1832,35 @@
     return { map, uv: [x, z, 0.5 / cols - grid[0] * x, 0.5 / rows - grid[2] * z] };
   }
 
+  // A shading guide, not a reconstruction of the enamel–cementum junction.
+  // Start at the biting end of each tooth. Use the unsplit reference
+  // positions so orbit, isolation and arch separation preserve the texture.
+  function toothGuide(part) {
+    if (part.group !== 'skull' || !part.name.endsWith(' tooth')) return null;
+    const upper = part.name.includes(' upper ');
+    const start = upper ? part.bounds.min[1] : part.bounds.max[1];
+    const crown = part.name.includes(' incisor ')
+      ? 10.3
+      : part.name.includes(' canine ')
+        ? 10.6
+        : part.name.includes(' premolar ')
+          ? 8.25
+          : 7.25;
+    return { start, scale: (upper ? 1000 : -1000) / crown };
+  }
+  function enamelCoordinates(batch) {
+    const data = new Float32Array(batch.count * 4);
+    const positions = batch.geometry.positions;
+    for (const part of batch.parts) {
+      const guide = toothGuide(part);
+      if (!guide) continue;
+      for (let i = part.vertex; i < part.vertex + part.n; i++) {
+        data[i * 4] = (positions[i * 3 + 1] - guide.start) * guide.scale;
+      }
+    }
+    return data;
+  }
+
   function materialPalette(gl, parts) {
     const rows = Math.ceil((parts.length + 1) / 256);
     const pixels = new Uint8Array(rows * 256 * 4);
@@ -2543,13 +2578,23 @@
         float luster=noise3(p*vec3(.7,.13,.88)+.28*marble);
         float rough=.00024*cloud+.000068*marble+.000041*flakes+.000018*chip+.000011*fleck;
         if(finish==1){
-          // Glossy tooth surface with faint longitudinal variation.
-          color*=vec3(.995,.972,.939)+vec3(.025,.043,.081)*luster;
-          color+=vec3(-.05,.015,.065)*rim;
-          rough=.000013*luster+.000004*fleck;
-          gloss=.13+.042*flakes;
-          spec=.028;
-          wrap=.32;
+          // Transition from a cooler translucent edge to the warmer,
+          // more diffuse root. These surface cues do not define a tissue boundary.
+          float depth=weave.x+.16*(marble-.5)+.046*(flakes-.5);
+          float crown=1.-smoothstep(.88,1.19,depth);
+          float edge=1.-smoothstep(.025,.46,depth);
+          float column=noise3(p*vec3(2.48,.25,2.74)+luster);
+          float ridges=noise3(p*vec3(.86,4.03,.69)+vec3(.52*column));
+          vec3 enamel=mix(vec3(1.01,.93,.81),vec3(1.02,.992,.943),1.-smoothstep(.27,.98,depth));
+          enamel+=vec3(-.059,.004,.071)*(edge+.66*rim);
+          enamel+=vec3(.012,.025,.039)*(luster+.42*column-.7);
+          vec3 root=vec3(.924,.814,.643)*(.89+.167*marble+.093*chip);
+          root+=vec3(.06,.051,.036)*(column-.55)-.083*pores;
+          color=mix(root,enamel,crown);
+          rough=mix(.000029*chip+.000022*column+.000026*flakes,.000006*luster+.000003*column+.0000015*ridges,crown);
+          gloss=mix(.379,.13+.042*flakes,crown);
+          spec=mix(.009,.025,crown);
+          wrap=.24+.12*crown;
         }else if(finish>1){
           float band=noise3(grainP*vec3(.14,1.38,.105)+.33*flakes);
           float layer=finish==3?band:marble;
@@ -3120,6 +3165,9 @@
             sponge*=.81+.19*smoothstep(.0,1.3,inner-margin);
             color=mix(cortex,sponge,interior);
             tissue=mix(.48*tissue,.77*strut+.23*tissue,interior);
+          }else if(finish==1){
+            color=mix(vec3(1.,.98,.923),vec3(.979,.836,.594),smoothstep(.04,.94,inner));
+            tissue*=.24;
           }else if(finish==3){
             color=mix(color*.83,vec3(.94,.956,.932),smoothstep(.42,3.85,inner)*.54);
           }
@@ -3143,6 +3191,8 @@
         if(finish==10)lights=mix(vec3(.838,.702,.638),lights,.358);
         if(cutting)lights+=vec3(.185,.194,.225);
       }
+      if(kind==2&&finish==1)diffuseAO=mix(diffuseAO,1.,exposed?.76:.30);
+      if(kind==2&&finish==0&&exposed)diffuseAO=mix(diffuseAO,1.,.55);
       if(exposed && kind>=7)diffuseAO=mix(diffuseAO,1.,.51);
       if(abdominalView==1&&organ==${organs.liver})diffuseAO=mix(diffuseAO,1.,.773);
       vec3 indirect=base*(.071+.048*N.y+.062*ndv);
@@ -3158,6 +3208,15 @@
       linear+=vec3(.83,.92,1.)*spec*.55*specular(N,V,fill,gloss*1.28)*ao;
       linear+=vec3(.52,.78,1.)*(spec*2.35*specular(N,V,back,.24)+rim*.094)*smoothstep(-.3,.6,nb)*ao;
       linear+=vec3(1.,.40,.15)*rim*max(nl,0.)*.08;
+      if(!cutting && kind==2 && finish==1){
+        vec3 R=reflect(-V,N);
+        float crown=1.-smoothstep(.88,1.07,weave.x);
+        vec2 pane=vec2(dot(R,right),dot(R,up));
+        float reflection=exp(-pow(10.*abs(pane.x+.465),2.)-pow(2.44*abs(pane.y-.3),4.));
+        reflection+=.46*exp(-pow(14.*abs(pane.x-.629),2.)-pow(2.82*abs(pane.y-.25),4.));
+        linear+=vec3(.96,.99,1.)*.133*reflection*crown*diffuseAO*smoothstep(0.,.62,dot(R,front));
+        linear+=vec3(.17,.179,.201)*(.52+rim)*crown*(1.-smoothstep(.0,.49,weave.x))*diffuseAO;
+      }
       if(!cutting && (kind==0||kind==4||kind==5||kind==6)){
         // Two soft studio strips in the clear upper layer.
         vec3 R=reflect(-V,N);
@@ -3573,6 +3632,21 @@
         if (opt.include) {
           const selected = batch.parts.filter(opt.include);
           if (!selected.length) continue;
+          if (opt.boneOffset) {
+            // Draw contiguous ranges together within each rigid group.
+            // Lighting, clipping and the ID buffer receive the same shift.
+            const clusters = new Map();
+            for (const p of selected) {
+              const key = opt.boneOffset(p);
+              if (!clusters.has(key)) clusters.set(key, []);
+              clusters.get(key).push(p);
+            }
+            for (const [delta, group] of clusters) {
+              const shift = delta.map((x) => x * opt.boneSpread);
+              batches.push({ batch, alpha, shift, members: group });
+            }
+            continue;
+          }
           if (opt.eyeSpread != null) {
             for (const p of selected) {
               const shift = p.frontShift.map((x) => x * opt.eyeSpread);
@@ -3689,15 +3763,17 @@
                   ? liverSurface(batch)
                   : batch.geometry;
             const fibers =
-              batch.group === 'lung-trachea' || batch.group === 'airway'
-                ? airwayRelief(batch)
-                : batch.kind === 3 || batch.kind === -1
-                  ? tissueCoordinates(batch, frames, groups.get(batch.group))
-                  : batch.group === 'heart'
-                    ? coronaryField(batch, groups)
-                    : batch.group === 'brain' && batch === groups.get('brain')
-                      ? vesselField(batch, groups, ['cerebral arteries'], 0.00245)
-                      : null;
+              batch.group === 'skull'
+                ? enamelCoordinates(batch)
+                : batch.group === 'lung-trachea' || batch.group === 'airway'
+                  ? airwayRelief(batch)
+                  : batch.kind === 3 || batch.kind === -1
+                    ? tissueCoordinates(batch, frames, groups.get(batch.group))
+                    : batch.group === 'heart'
+                      ? coronaryField(batch, groups)
+                      : batch.group === 'brain' && batch === groups.get('brain')
+                        ? vesselField(batch, groups, ['cerebral arteries'], 0.00245)
+                        : null;
             mesh = renderer.uploadMesh(fibers ? { ...surface, fibers } : surface);
             return mesh;
           },
@@ -3900,7 +3976,14 @@
         gl.uniform1i(uni.hovered, opt.hover?.id || 0);
         gl.uniform1f(uni.beat, opt.beat || 0);
         gl.uniform1i(uni.assembledEye, assembledEye(opt) ? 1 : 0);
-        gl.uniform1i(uni.exposed, opt.study && (opt.inside || opt.only || opt.plane || opt.spread) ? 1 : 0);
+        gl.uniform1i(
+          uni.exposed,
+          (opt.study && (opt.inside || opt.only || opt.plane || opt.spread)) ||
+            opt.exposeBone ||
+            part?.group === 'skull'
+            ? 1
+            : 0,
+        );
         gl.uniform1i(uni.cutting, 0);
         lightPass.bind(uni, light.enabled);
         lightPass.bindEnvelope(uni, exterior?.alpha || 0, camera, w, h);
@@ -4031,9 +4114,23 @@
         list.push(k);
       }
       const near = new Map();
-      function nearest(id, px, py) {
+      function nearest(id, px, py, centerVisible = false) {
         if (!points.has(id)) return null;
         if (near.has(id)) return near.get(id);
+        if (centerVisible) {
+          // The centre of the root often projects behind a neighbouring crown.
+          // Use the centroid of the visible pixels as a goal, then snap back
+          // to a real ID sample even if the projected shape is concave.
+          const pixels = points.get(id);
+          let sx = 0,
+            sy = 0;
+          for (const k of pixels) {
+            sx += (k % w) + 0.5;
+            sy += ((k / w) | 0) + 0.5;
+          }
+          px = sx / (spanX * pixels.length);
+          py = 1 - sy / (spanY * pixels.length);
+        }
         let best = Infinity,
           hit;
         for (const k of points.get(id)) {
@@ -4081,6 +4178,8 @@
     pulmonaryStudy,
     tissueCoordinates,
     partFinish,
+    toothGuide,
+    enamelCoordinates,
     sectionField,
     coronaryField,
     vesselField,

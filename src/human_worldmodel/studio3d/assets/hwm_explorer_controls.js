@@ -12,6 +12,8 @@
     HEART_GROUPS,
     GROUPS,
     vesselStudy,
+    skullStudy,
+    toothCode,
     eyeStudy,
     eyeLandmarks,
     airwayStudy,
@@ -123,6 +125,7 @@
         const item =
           catalog.book.get(preset.part) ||
           vesselStudy(preset.only) ||
+          skullStudy(preset.only) ||
           eyeStudy(preset.only) ||
           catalog.concepts.get(preset.only) ||
           catalog.book.get(preset.component || 'dermal_shell');
@@ -251,7 +254,7 @@
         ui.part = null;
         return;
       }
-      if (!catalog.concepts.has(ui.only) && !eyeStudy(ui.only)) return;
+      if (!catalog.concepts.has(ui.only) && !skullStudy(ui.only) && !eyeStudy(ui.only)) return;
       ui.only = null;
       ui.part = null;
       ui.focus = null;
@@ -954,6 +957,20 @@
       FJ2566: 'Ascending colon',
       FJ2567: 'Descending colon',
       FJ2573: 'Duodenum',
+      FJ3199: 'Ethmoid',
+      FJ3269: 'Maxilla',
+      FJ3375: 'Maxilla',
+      FJ3272: 'Nasal bone',
+      FJ3378: 'Nasal bone',
+      FJ3274: 'Parietal bone',
+      FJ3380: 'Parietal bone',
+      FJ3281: 'Temporal bone',
+      FJ3386: 'Temporal bone',
+      FJ3287: 'Zygomatic bone',
+      FJ3392: 'Zygomatic bone',
+      FJ3309: 'Occipital bone',
+      FJ3394: 'Sphenoid',
+      FJ3395: 'Vomer',
       FJ3176: 'Atlas',
       FJ3168: 'L5 vertebra',
       FJ3289: 'Mandible',
@@ -1303,6 +1320,58 @@
         ['FJ3165', 'FJ3165', -1],
         ['FJ3168', 'FJ3168', 1],
       ],
+      skull_surface: landmarks(
+        [3200, 1],
+        [3289, -1],
+        [3274, 1],
+        [3380, -1],
+        [3287, 1],
+        [3392, -1],
+        [3272, 1],
+        [3378, -1],
+        [3269, 1],
+        [3375, -1],
+        [3281, 1],
+        [3386, -1],
+        [3309, -1],
+        [3394, 1],
+        [3199, 1],
+      ),
+      skull_exploded: landmarks(
+        [3200, 1],
+        [3289, -1],
+        [3380, -1],
+        [3274, 1],
+        [3287, 1],
+        [3392, -1],
+        [3394, -1],
+        [3281, 1],
+        [3386, -1],
+        [3309, -1],
+        [3269, 1],
+        [3375, -1],
+        [3199, 1],
+      ),
+      cranialBase: landmarks(
+        [3309, -1],
+        [3200, 1],
+        [3394, 1],
+        [3386, -1],
+        [3281, 1],
+        [3199, -1],
+        [3274, 1],
+        [3380, -1],
+      ),
+      dental_arches: landmarks(
+        [1279, -1],
+        [1267, 1],
+        [1276, -1],
+        [1254, 1],
+        [1274, -1],
+        [1258, 1],
+        [1261, 1],
+        [1268, -1],
+      ),
       skeleton_cranium: [
         ['FJ3200', 'FJ3200', 1],
         ['FJ3289', 'FJ3289', -1],
@@ -1457,6 +1526,13 @@
       if (preset === 4 && ui.cut) preset = 'brainSection';
       let list = ui.only && !GROUPS[ui.only] ? [] : [...(refs[preset] || [])];
       const airway = airwayStudy(ui.only);
+      const cranial = skullStudy(ui.only);
+      if (ctx.skull.mode() === 'base') list = refs.cranialBase.slice();
+      if (cranial?.dental && !cranial.offset)
+        list = ref.groups
+          .get('skull')
+          .parts.filter(cranial.include)
+          .map((p) => [p.key, p.key, 0]);
       const treeMode = ctx.vessels.mode();
       if (treeMode) {
         const pair = vascularLandmarks[ctx.vessels.region()];
@@ -1559,8 +1635,10 @@
         )
           continue;
         const anchor = goal && eyeStudy(ui.only) && ui.cut ? goal : anchorFor(part, goal);
-        const [x, y, z] =
-          part.frontShift && ui.only === 'eye_optics'
+        const shift = cranial?.offset?.(part);
+        const [x, y, z] = shift
+          ? anchor.map((v, i) => v + shift[i])
+          : part.frontShift && ui.only === 'eye_optics'
             ? anchor.map((v, i) => v + part.frontShift[i])
             : (part.lungStudy && ctx.lung.separated()) ||
                 (part.skinStudy && ui.splitSkin && !ui.only) ||
@@ -1573,7 +1651,12 @@
         let px = ((dot(0) / W) * 0.5 + 0.5) * w,
           py = (0.5 - (dot(1) / W) * 0.5) * h;
         if (part.group !== 'skin') {
-          const at = seen.nearest(part.id, px / w, py / h);
+          const at = seen.nearest(
+            part.id,
+            px / w,
+            py / h,
+            !!(cranial?.dental || (cranial && part.key === 'FJ3289')),
+          );
           // A small vessel can be narrower than a screen pixel in the
           // full-body locator. Keep the projected reference marker in view.
           if (at) {
@@ -1645,6 +1728,9 @@
       const airwayLabels =
         airwayStudy(ui.only) && ui.only !== 'vocal_folds' && (!ui.focus || ui.focus === ui.only);
       const eyeView = !!eyeStudy(ui.only) && !ui.free && (!ui.focus || ui.focus === ui.only);
+      const cranial = skullStudy(ui.only);
+      const toothLabels = cranial?.dental;
+      const arch = toothLabels && !cranial.offset;
       const optical = eyeView && ui.only === 'eye_optics' && !ui.cut;
       const groupLabels = catalog.concepts.has(ui.only) || !!eyeStudy(ui.only);
       const vertical =
@@ -1658,20 +1744,24 @@
       const middle = ctx.frameArea.offsetTop + ctx.frameArea.clientHeight * 0.5;
       const top = Math.max(55, ctx.frameArea.offsetTop + (lobeLabels ? 26 : 18));
       const bottom = ctx.frameArea.offsetTop + ctx.frameArea.clientHeight - 25;
+      const lowArch = arch && ctx.frameArea.clientHeight < 225;
+      const spacing = arch ? clampPos((bottom - top) / 6, lowArch ? 25 : 30, 39) : 39;
       const cap =
         bottom - top < 5
           ? 0
           : optical
             ? 5
             : Math.min(
-                portraitDiagram
-                  ? 4
-                  : ui.only === 'urinary_tract' && bottom - top > 284
-                    ? 3
-                    : tight || vertical
-                      ? 2
-                      : 4,
-                Math.floor((bottom - top) / 38) + 1,
+                arch
+                  ? 7
+                  : portraitDiagram
+                    ? 4
+                    : ui.only === 'urinary_tract' && bottom - top > 284
+                      ? 3
+                      : tight || vertical
+                        ? 2
+                        : 4,
+                Math.floor((bottom - top) / (arch ? spacing : 38) + 1e-6) + 1,
               );
       const valid = new Set();
       const rows = options(w, h).sort((a, b) => Number(b.active) - Number(a.active));
@@ -1705,22 +1795,25 @@
       const vascular = !!ctx.vessels.mode();
       const sides = [[], []];
       for (const item of rows) {
-        const dir = optical
-          ? ['FJ1289', 'FJ1297'].includes(item.key)
-            ? -1
-            : 1
-          : Math.abs(item.x - w * 0.5) >
-              w * (vascular || ui.only === 'cerebral_circle' || ui.only === 'vocal_folds' ? 0.021 : 0.1)
-            ? Math.sign(item.x - w * 0.5)
-            : item.side || Math.sign(item.x - w * 0.5) || 1;
+        const dir = toothLabels
+          ? Math.sign(item.x - w * 0.5) || 1
+          : optical
+            ? ['FJ1289', 'FJ1297'].includes(item.key)
+              ? -1
+              : 1
+            : Math.abs(item.x - w * 0.5) >
+                w * (vascular || ui.only === 'cerebral_circle' || ui.only === 'vocal_folds' ? 0.021 : 0.1)
+              ? Math.sign(item.x - w * 0.5)
+              : item.side || Math.sign(item.x - w * 0.5) || 1;
         const half = sides[dir === 1 ? 1 : 0];
         if (half.length >= cap || valid.has(item.key)) continue;
         if (
-          vascular &&
+          (vascular || (cranial && !arch)) &&
           sides.some((side) => side.some((s) => Math.hypot(s.x - item.x, s.y - item.y) < (tight ? 19 : 27)))
         )
           continue;
-        if (!vertical && (dir === 1 ? w - item.x : item.x) < Math.min(96, w * 0.225)) continue;
+        if (!vertical && (dir === 1 ? w - item.x : item.x) < (toothLabels ? 54 : Math.min(96, w * 0.225)))
+          continue;
         if (item.y < top - 33 || item.y > bottom + 12) continue;
         half.push(item);
         valid.add(item.key);
@@ -1731,7 +1824,13 @@
       sides.forEach((half, i) => {
         const sign = i ? 1 : -1;
         half.sort((a, b) => a.y - b.y);
-        let prev = top - 39;
+        // Align each column with the actual visible arc. At phone width
+        // distribute the extra space evenly beyond the first and last crown.
+        const first = half[0]?.y || middle,
+          last = half.at(-1)?.y || middle;
+        const extent = Math.min(bottom - top, Math.max((half.length - 1) * spacing, last - first));
+        const start = clampPos((first + last - extent) * 0.5, top, bottom - extent);
+        let prev = top - spacing;
         half.forEach((item, j) => {
           // The five lobe silhouettes leave two clear spaces in the middle
           // column for the airways, even on narrow portrait screens.
@@ -1750,7 +1849,12 @@
                 : abdominalLabels
                   ? 0.415
                   : 0.426;
-          const goal = vertical ? middle + w * (above ? -reach : reach) : item.y;
+          const goal =
+            arch && half.length > 1
+              ? start + (extent * j) / (half.length - 1)
+              : vertical
+                ? middle + w * (above ? -reach : reach)
+                : item.y;
           const row = portraitDiagram
             ? ({ 'lung-trachea': -0.35, 'lung-bronchi': 0.274, 'lung-right-middle': -0.135 }[item.key] ??
               (item.key.endsWith('upper') ? -0.493 : 0.495))
@@ -1763,11 +1867,14 @@
               )
             : portraitDiagram
               ? clampPos(middle + w * row, top, bottom)
-              : clampPos(goal, prev + 39, bottom - (half.length - j - 1) * 39);
+              : clampPos(goal, prev + spacing, bottom - (half.length - j - 1) * spacing);
           prev = t;
           const el = label(item);
-          const width =
-            eyeView && !vertical
+          const width = toothLabels
+            ? arch
+              ? 32
+              : 65
+            : eyeView && !vertical
               ? clampPos(w * 0.5 - 0.477 * ctx.frameArea.clientHeight, language.ko ? 72 : 85, 144)
               : Math.min(
                   lobeLabels && !vertical ? 119 : groupLabels ? 175 : 145,
@@ -1784,7 +1891,11 @@
                             ? 0.228
                             : 0.2),
                 );
-          const lead = eyeView ? w * 0.5 - 11 : Math.min(w * (lobeLabels ? 0.486 : 0.415), w * 0.5 - 11);
+          const lead = toothLabels
+            ? Math.min(w * 0.5 - 10, Math.max(w * 0.239, ctx.frameArea.clientHeight * 0.54))
+            : eyeView
+              ? w * 0.5 - 11
+              : Math.min(w * (lobeLabels ? 0.486 : 0.415), w * 0.5 - 11);
           const distance = centerColumn ? 0 : portraitDiagram ? 0.312 : 0.245;
           const textWidth = optical
             ? Math.min(item.key === 'FJ1287' ? w * 0.303 : w * 0.264, 136)
@@ -1800,7 +1911,9 @@
                 : Math.max(8, Math.min(w * 0.5 - lead, item.x - width - 19));
           const avail = Math.abs(item.x - x);
           const vessel = vesselAbbrev[item.key.replace(/M$/, '')];
+          const skullHint = cranial && Math.min(width, avail - 16) < 121 && title[item.key]?.replace(/ bone$/, '');
           const compact =
+            skullHint ||
             (vascular &&
               Math.min(width, avail - 16) < 116 &&
               (vascularShort[item.key] || airwayShort[item.key] || shortMedical[item.key])) ||
@@ -1835,8 +1948,12 @@
                   .split(' ')
                   .map((word) => word[0].toUpperCase())
                   .join(''));
-          const display =
-            optical && !language.ko && w < 450
+          const fdi = toothLabels && toothCode(item.key);
+          const display = fdi
+            ? arch
+              ? String(fdi)
+              : 'FDI ' + fdi
+            : optical && !language.ko && w < 450
               ? { FJ1287: 'Ciliary crown', FJ1320: 'Zonule' }[item.key] || item.label
               : centerColumn && item.key === 'lung-bronchi'
                 ? language.ko
@@ -1852,7 +1969,8 @@
             'aria-label',
             language.ko ? language.primary(itemEntry) + ' 살펴보기' : 'Inspect ' + item.label,
           );
-          el.title = vascular ? language.primary(itemEntry) : language.hint(itemEntry, item.label);
+          el.classList.toggle('tooth-number', !!fdi && arch);
+          el.title = vascular || cranial ? language.primary(itemEntry) : language.hint(itemEntry, item.label);
           const mw = vertical ? textWidth : Math.min(width, avail - 16);
           el.hidden = mw < 28;
           if (el.hidden) return;
@@ -2002,12 +2120,15 @@
         !state.subFocus &&
         (view.only === 'organ_lungs' || !!ref.byKey.get(view.only)?.lungStudy);
       const concept = state.activeScale === 1 && !ui.study ? catalog.study(view.only) : null;
+      const skull = skullStudy(view.only);
       const tree = vesselStudy(view.only);
       const eye = eyeStudy(view.only);
       const allowed = (k) =>
         validStudy(k, state.activeScale, state.subFocus) &&
         (!vesselStudy(k) || k === view.only) &&
         (!tree || k === tree.key || (ref.byKey.has(k) && tree.include(ref.byKey.get(k)))) &&
+        (!skullStudy(k) || k === view.only) &&
+        (!skull || k === skull.key || (ref.byKey.has(k) && skull.include(ref.byKey.get(k)))) &&
         (!eyeStudy(k) || k === view.only) &&
         (!eye || k === eye.key || (ref.byKey.has(k) && eye.include(ref.byKey.get(k)))) &&
         (!catalog.concepts.has(k) || k === concept?.key) &&
@@ -2016,6 +2137,7 @@
         allowed(k) &&
         (catalog.book.has(k) ||
           vesselStudy(k) ||
+          skullStudy(k) ||
           arteryScope(k) ||
           eyeStudy(k) ||
           airwayStudy(k) ||
@@ -2440,7 +2562,11 @@
             : 'skin'
           : s.subFocus || 'L' + s.scale;
       const component =
-        !vesselStudy(s.only) && !eyeStudy(s.only) && !catalog.concepts.has(s.only) && catalog.book.has(s.component)
+        !vesselStudy(s.only) &&
+        !skullStudy(s.only) &&
+        !eyeStudy(s.only) &&
+        !catalog.concepts.has(s.only) &&
+        catalog.book.has(s.component)
           ? s.component
           : '-';
       const layers = STUDIO_LAYERS.map(([k]) => Math.round(100 * s.layers[k]));
@@ -2519,14 +2645,14 @@
         return null;
       if ((part !== '-' && !isPart(part)) || !valid(only) || !valid(focus)) return null;
       if (!validStudy(only, scale, subFocus) || !validStudy(focus, scale, subFocus)) return null;
-      const tree = vesselStudy(only);
-      if (vesselStudy(focus) && focus !== only) return null;
+      const filtered = vesselStudy(only) || skullStudy(only);
+      if ((vesselStudy(focus) || skullStudy(focus)) && focus !== only) return null;
       if (
-        tree &&
+        filtered &&
         (component !== '-' ||
           where !== '-' ||
-          (part !== '-' && !tree.include(ref.byKey.get(part))) ||
-          (focus !== '-' && focus !== only && (!isPart(focus) || !tree.include(ref.byKey.get(focus)))))
+          (part !== '-' && !filtered.include(ref.byKey.get(part))) ||
+          (focus !== '-' && focus !== only && (!isPart(focus) || !filtered.include(ref.byKey.get(focus)))))
       )
         return null;
       const eye = eyeStudy(only);
