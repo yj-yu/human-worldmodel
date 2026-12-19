@@ -5,8 +5,17 @@
   const MathLib = studio.Math;
   const { refGroups } = studio.AtlasRenderer;
   const { language, t } = studio.Language;
-  const { icon, shortName, STUDIO_LAYERS, HEART_GROUPS, GROUPS, arteryScope, abdominalStudy, validStudy } =
-    studio.AnatomyBook;
+  const {
+    icon,
+    shortName,
+    STUDIO_LAYERS,
+    HEART_GROUPS,
+    GROUPS,
+    airwayStudy,
+    arteryScope,
+    abdominalStudy,
+    validStudy,
+  } = studio.AnatomyBook;
   function studioControls(ctx) {
     const {
       $,
@@ -911,6 +920,28 @@
       FJ3577: 'R. renal v.',
       FJ3477: 'L. renal v.',
     };
+    const airwayShort = {
+      FJ2787: 'L. vocal lig.',
+      FJ2805: 'R. vocal lig.',
+      FJ2788: 'L. vocalis',
+      FJ2806: 'R. vocalis',
+      FJ2775: 'L. arytenoid',
+      FJ2792: 'R. arytenoid',
+      FJ2808: 'Thyroid cart.',
+      FJ2769: 'Cricoid',
+      FJ2772: 'Hyoid',
+      FJ2450: 'L. bronchus',
+      FJ2539: 'R. bronchus',
+      FJ2786: 'L. membrane',
+      FJ2789: 'Cricothyroid',
+      FJ2924: 'L. pulm. a.',
+      FJ3019: 'R. pulm. a.',
+      FJ2966: 'Pulm. trunk',
+      FJ2925: 'L. sup. PV',
+      FJ3020: 'R. sup. PV',
+      FJ3040: 'R. inf. PV',
+      FJ2950: 'L. inf. PV',
+    };
     const vesselAbbrev = {
       FJ1654: 'ACA',
       FJ1655: 'AComA',
@@ -1066,11 +1097,7 @@
         ['lung-trachea', 1],
         ['lung-bronchi', -1],
       ].map(([key, side]) => [key, key, side]),
-      airways: [
-        ['FJ2541', 'FJ2541', 1],
-        ['FJ2450', 'FJ2450', 1],
-        ['FJ2539', 'FJ2539', -1],
-      ],
+
       tract_digestive: [
         ['FJ2564', 'FJ2564', 1],
         ['FJ2566', 'FJ2566', -1],
@@ -1146,6 +1173,20 @@
       if (ui.cut && preset === 'heart') preset = 'inside';
       if (preset === 4 && ui.cut) preset = 'brainSection';
       let list = ui.only && !GROUPS[ui.only] ? [] : [...(refs[preset] || [])];
+      const airway = airwayStudy(ui.only);
+      if (airway)
+        list = airway.landmarks.map((key, i) => {
+          const x = ref.byKey.get(key).bounds.center[0];
+          const side =
+            ui.only === 'vocal_folds'
+              ? Math.sign(x + 0.00068)
+              : Math.abs(x) < 0.002
+                ? i % 2
+                  ? 1
+                  : -1
+                : Math.sign(x);
+          return [key, key, side];
+        });
       if (ui.flow) list = [];
       if (ui.study)
         list = [
@@ -1274,9 +1315,12 @@
         ui.only !== 'liver_segments' &&
         ui.only !== 'urinary_tract' &&
         (!ui.focus || ui.focus === ui.only || ui.focus === 'organ_liver');
+      const airwayLabels =
+        airwayStudy(ui.only) && ui.only !== 'vocal_folds' && (!ui.focus || ui.focus === ui.only);
       const vertical =
         !ui.free &&
-        ((abdominalLabels && ctx.frameArea.clientHeight > w * 0.94) ||
+        ((airwayLabels && ctx.frameArea.clientHeight > w * 1.17) ||
+          (abdominalLabels && ctx.frameArea.clientHeight > w * 0.94) ||
           (((ui.study && !ui.only && !ui.cut && !ui.focus) || lobeLabels) &&
             ctx.frameArea.clientHeight > w * 1.08));
       const middle = ctx.frameArea.offsetTop + ctx.frameArea.clientHeight * 0.5;
@@ -1327,7 +1371,8 @@
       const sides = [[], []];
       for (const item of rows) {
         const dir =
-          Math.abs(item.x - w * 0.5) > w * (ui.only === 'cerebral_circle' ? 0.025 : 0.1)
+          Math.abs(item.x - w * 0.5) >
+          w * (ui.only === 'cerebral_circle' || ui.only === 'vocal_folds' ? 0.021 : 0.1)
             ? Math.sign(item.x - w * 0.5)
             : item.side || Math.sign(item.x - w * 0.5) || 1;
         const half = sides[dir === 1 ? 1 : 0];
@@ -1349,7 +1394,7 @@
           // column for the airways, even on narrow portrait screens.
           const centerColumn = portraitDiagram && ['lung-trachea', 'lung-bronchi'].includes(item.key);
           const above = half.length === 1 ? item.y < middle : j === 0;
-          const reach = lobeLabels ? 0.51 : abdominalLabels ? 0.415 : 0.426;
+          const reach = lobeLabels ? 0.51 : airwayLabels ? 0.528 : abdominalLabels ? 0.415 : 0.426;
           const goal = vertical ? middle + w * (above ? -reach : reach) : item.y;
           const row = portraitDiagram
             ? ({ 'lung-trachea': -0.35, 'lung-bronchi': 0.274, 'lung-right-middle': -0.135 }[item.key] ??
@@ -1362,11 +1407,12 @@
           const el = label(item);
           const width = Math.min(
             lobeLabels && !vertical ? 119 : 137,
-            w * (portraitDiagram ? 0.314 : vertical ? 0.338 : tight ? 0.237 : 0.2),
+            w *
+              (portraitDiagram ? 0.314 : vertical ? 0.338 : tight ? (airwayStudy(ui.only) ? 0.276 : 0.237) : 0.2),
           );
           const lead = Math.min(w * (lobeLabels ? 0.486 : 0.415), w * 0.5 - 11);
           const distance = centerColumn ? 0 : portraitDiagram ? 0.312 : 0.245;
-          const textWidth = vertical && abdominalLabels ? Math.min(width + 18, w * 0.43) : width;
+          const textWidth = vertical && (abdominalLabels || airwayLabels) ? Math.min(width + 18, w * 0.43) : width;
           const x = vertical
             ? w * 0.5 + sign * (w * distance + textWidth * 0.5)
             : i
@@ -1376,6 +1422,9 @@
           const vessel = vesselAbbrev[item.key.replace(/M$/, '')];
           const compact =
             (vessel && (tight || Math.min(avail - 16, width) < 147) ? vessel : '') ||
+            (airwayStudy(ui.only) &&
+              Math.min(width, vertical ? width : avail - 16) < 127 &&
+              airwayShort[item.key]) ||
             (abdominalLabels && Math.min(width, vertical ? width : avail - 16) < 124 && shortMedical[item.key]) ||
             (tight &&
               {
@@ -1560,7 +1609,7 @@
       const allowed = (k) => validStudy(k, state.activeScale, state.subFocus);
       const accepted = (k) =>
         allowed(k) &&
-        (catalog.book.has(k) || arteryScope(k) || abdominalStudy(k)) &&
+        (catalog.book.has(k) || arteryScope(k) || airwayStudy(k) || abdominalStudy(k)) &&
         !!ref.byKey.get(k)?.skinStudy === ui.study &&
         (k === 'organ_lungs' || !!ref.byKey.get(k)?.lungStudy) === lung;
       if (lung && view.only === 'organ_lungs' && ['surface', 'inside', 'split'].includes(view.lungMode))
@@ -1716,6 +1765,7 @@
         return null;
       if ((part !== '-' && !isPart(part)) || !valid(only) || !valid(focus)) return null;
       if (!validStudy(only, scale, subFocus) || !validStudy(focus, scale, subFocus)) return null;
+      if (airwayStudy(only) && part !== '-' && !airwayStudy(only).include(ref.byKey.get(part))) return null;
       if (
         (arteryScope(only) || abdominalStudy(only)) &&
         part !== '-' &&

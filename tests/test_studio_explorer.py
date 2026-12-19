@@ -671,6 +671,41 @@ def test_separated_liver_segments_and_renal_views(studio):
     assert page.evaluate("view.getIsolated()") == "urinary_tract"
 
 
+def test_lung_section_and_laryngeal_landmarks(studio):
+    page, _ = studio
+    open_studio(page, "#lungs-section")
+    page.evaluate("app.setAnimationPaused(true)")
+    assert page.evaluate("view.getLungMode()") == "section"
+    assert rendered_frame(page)["cutTriangles"] > 0
+    lung = page.evaluate("view.getViewCode()")
+    page.click("[data-lung-mode=surface]")
+    assert page.evaluate("view.getSlice()") is None
+    assert page.evaluate("view.openChapter('respiratory')")
+    page.wait_for_selector(".callout[data-key=FJ2541]:visible")
+    page.click("[data-airway=pulmonary_vessels]")
+    page.wait_for_selector(".callout[data-key=FJ3019]:visible")
+    page.click("[data-airway=larynx]")
+    page.wait_for_selector(".callout[data-key=FJ2808]:visible")
+    page.click("[data-airway=vocal_folds]")
+    page.wait_for_selector(".callout[data-key=FJ2787]:visible")
+    labels = page.evaluate("""() => {
+        const box = document.querySelector('canvas').getBoundingClientRect();
+        return [...document.querySelectorAll('.callout:not([hidden])')].map(b =>
+            [b.dataset.key, view.pick(box.x + Number(b.dataset.x), box.y + Number(b.dataset.y))]);
+    }""")
+    assert {"FJ2787", "FJ2805", "FJ2788", "FJ2806"} <= {key for key, _ in labels}
+    assert all(key == hit for key, hit in labels)
+    page.click("[data-airway-part=FJ2787]")
+    assert page.evaluate("view.getSelection()") == "FJ2787"
+    code = page.evaluate("view.getViewCode()")
+    assert "/vocal_folds/" in code
+    assert not page.evaluate("s=>view.openViewCode(s)", code.replace("FJ2787", "FJ2541"))
+    assert page.evaluate("s=>view.openViewCode(s)", lung)
+    assert page.evaluate("view.getLungMode()") == "section"
+    assert page.evaluate("s=>view.openViewCode(s)", code)
+    assert page.evaluate("view.getViewCode()") == code
+
+
 def test_switching_to_simulation_preserves_the_atlas_view(studio):
     page, _ = studio
     open_studio(page, "#heart-section")

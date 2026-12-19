@@ -183,6 +183,31 @@ for (const [i,p] of lungs.entries()) {
     for(let j=3;j<cap.length;j+=4)assert.equal(cap[j],p.id);
   }
 }
+// The independent lung study must never receive release 4.0 landmarks.
+// Cartilage lighting must follow both ridges and the intervening grooves.
+for (const batch of [ref.lungs.groups.get('lung-trachea'), ref.groups.get('airway')]) {
+  const field = AtlasRenderer.airwayRelief(batch);
+  assert.equal(field.length, 4 * batch.count);
+  assert.ok(field.every(v => v >= 0 && v <= 1));
+  const trachea = batch.parts.find(p => p.fma === 'FMA7394');
+  const signal = field.slice(4 * trachea.vertex, 4 * (trachea.vertex + trachea.n));
+  assert.ok(signal.filter((v,i) => !(i%4) && v > .90).length > 200);
+  assert.ok(signal.filter((v,i) => !(i%4) && v < .20).length > 200);
+}
+for (const [key, count, faces] of [
+  ['airways',142,211228], ['pulmonary_vessels',111,106578], ['larynx',41,144762], ['vocal_folds',13,34622],
+]) {
+  const { groups, include, landmarks } = AnatomyBook.airwayStudy(key);
+  const members = ref.parts.filter(include);
+  assert.equal(members.length, count);
+  assert.ok(members.every(p => groups.includes(p.group)));
+  assert.equal(triangleCount({parts: members}), faces);
+  assert.ok(landmarks.every(id => members.some(p => p.key === id)));
+  assert.ok(!lungs.some(include));
+  assert.ok(AnatomyBook.validStudy(key, 3, null));
+  assert.ok(!AnatomyBook.validStudy(key, 4, null));
+  assert.ok(!AnatomyBook.validStudy(key, 3, 'liver'));
+}
 for (const [name,groups] of Object.entries(AnatomyBook.GROUPS)) {
   const source=name==='organ_lungs'?ref.lungs.groups:ref.groups;
   for (const group of groups) assert.ok(source.has(group), group);

@@ -786,6 +786,7 @@ dialog,
     #liver-mode,
     #kidney-mode,
     #brain-mode,
+    #airway-mode,
     #lung-mode,
     #skin-mode,
     #location-tools,
@@ -2549,7 +2550,7 @@ dialog h2 {
   }
 }
 
-:is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #lung-mode, #skin-mode, #cell-mode) {
+:is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #airway-mode, #lung-mode, #skin-mode, #cell-mode) {
   position: absolute;
   left: 50%;
   top: 20px;
@@ -2562,13 +2563,14 @@ dialog h2 {
   background: #0b161edb;
   z-index: 1;
 }
-:is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #lung-mode, #skin-mode, #cell-mode) button {
+:is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #airway-mode, #lung-mode, #skin-mode, #cell-mode)
+  button {
   font-size: 13px;
   border-radius: 19px;
   padding: 7px 14px;
   white-space: nowrap;
 }
-:is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #lung-mode, #skin-mode, #cell-mode)
+:is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #airway-mode, #lung-mode, #skin-mode, #cell-mode)
   button[aria-pressed='true'] {
   background: #1c343b;
 }
@@ -2598,20 +2600,21 @@ dialog h2 {
   :is(.model-cell, .model-locator, .lung-study, .abdomen-study, .brain-study, .skin-volume) .stage {
     --upper: 92px;
   }
-  :is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #lung-mode, #skin-mode, #cell-mode) {
+  :is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #airway-mode, #lung-mode, #skin-mode, #cell-mode) {
     top: 58px;
   }
 }
 @media (max-width: 980px) {
-  :is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #lung-mode, #skin-mode, #cell-mode) {
+  :is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #airway-mode, #lung-mode, #skin-mode, #cell-mode) {
     top: 52px;
   }
 }
 @media (max-height: 560px) and (orientation: landscape) {
-  :is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #lung-mode, #skin-mode, #cell-mode) {
+  :is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #airway-mode, #lung-mode, #skin-mode, #cell-mode) {
     top: 6px;
   }
-  :is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #lung-mode, #skin-mode, #cell-mode) button {
+  :is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #airway-mode, #lung-mode, #skin-mode, #cell-mode)
+    button {
     font-size: 12px;
     padding: 6px 10px;
   }
@@ -2619,18 +2622,18 @@ dialog h2 {
     --upper: 44px;
   }
 }
-:is(#liver-mode, #kidney-mode, #brain-mode) button {
+:is(#liver-mode, #kidney-mode, #brain-mode, #airway-mode, #lung-mode) button {
   padding-inline: 11px;
 }
 @media (max-width: 520px), (max-height: 560px) and (orientation: landscape) {
-  :is(#liver-mode, #kidney-mode, #brain-mode) button {
+  :is(#liver-mode, #kidney-mode, #brain-mode, #airway-mode, #lung-mode) button {
     padding-inline: 8px;
     font-size: 12px;
     min-height: 32px;
   }
 }
 @media (max-width: 345px) {
-  :is(#liver-mode, #kidney-mode, #brain-mode) button {
+  :is(#liver-mode, #kidney-mode, #brain-mode, #airway-mode, #lung-mode) button {
     padding-inline: 6px;
   }
 }
@@ -2662,7 +2665,7 @@ dialog h2 {
   }
 }
 @media (max-height: 560px) and (orientation: landscape) {
-  :is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #lung-mode, #skin-mode) {
+  :is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #airway-mode, #lung-mode, #skin-mode) {
     max-width: calc(100% - 130px);
   }
 }
@@ -2709,7 +2712,7 @@ dialog h2 {
   }
 }
 @media (max-width: 370px) {
-  :is(#liver-mode, #kidney-mode) button {
+  :is(#liver-mode, #kidney-mode, #airway-mode, #lung-mode) button {
     font-size: 11px;
     padding-inline: 5px;
   }
@@ -2912,7 +2915,7 @@ dialog h2 {
 .path-pieces summary {
   color: var(--accent);
 }
-.path-pieces :is([data-flow-part], [data-artery], [data-abdominal-part]) {
+.path-pieces :is([data-flow-part], [data-artery], [data-abdominal-part], [data-airway-part]) {
   display: flex;
   gap: 8px;
   justify-content: space-between;
@@ -2922,25 +2925,25 @@ dialog h2 {
   color: #dce5e6;
   line-height: 1.4;
 }
-.abdominal-pieces [data-abdominal-part]:before {
+:is(.abdominal-pieces, .airway-pieces) :is([data-abdominal-part], [data-airway-part]):before {
   content: '';
   flex: 0 0 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--swatch);
 }
-.abdominal-pieces small {
+:is(.abdominal-pieces, .airway-pieces) small {
   margin-left: auto;
 }
-.abdominal-pieces [data-abdominal-part][aria-pressed='true'],
+:is(.abdominal-pieces, .airway-pieces) :is([data-abdominal-part], [data-airway-part])[aria-pressed='true'],
 .cerebral-pieces [data-artery][aria-pressed='true'] {
   color: var(--accent);
   background: #102c2e;
 }
-:is(.abdominal-pieces, .cerebral-pieces) {
+:is(.abdominal-pieces, .airway-pieces, .cerebral-pieces) {
   margin-top: 14px;
 }
-:is(.abdominal-pieces, .cerebral-pieces) summary {
+:is(.abdominal-pieces, .airway-pieces, .cerebral-pieces) summary {
   padding-block: 6px;
   cursor: pointer;
 }

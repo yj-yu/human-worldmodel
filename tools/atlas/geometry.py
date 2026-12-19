@@ -37,6 +37,7 @@ class Mesh:
     points: np.ndarray  # uint16 triplets at 32 units/mm, in Studio axes
     faces: np.ndarray
     light: np.ndarray | None = None  # one byte per vertex from the offline bake
+    unrounded: np.ndarray | None = None  # for thin structures in the motion bake
 
 
 def read_parts(directory: Path):
@@ -174,12 +175,17 @@ ABDOMINAL_VESSELS = frozenset(
 )
 
 
+# FJ2769–2809 in the verified 4.0 map cover the larynx and its
+# supporting hyoid. Retain the vocal ligaments and small paired muscles.
+LARYNX = frozenset(f"FJ{i}" for i in range(2769, 2810))
+
+
 def simplify(v, f, part: Part):
     g = part.surface
     # Retain the cortical folds, valve leaflets, fine coronary and cerebral
     # branches, bronchial trees and shared boundaries of liver segments.
-    if part.region in ABDOMINAL_VESSELS or g in (
-        "lung", "bronchi", "brain", "heart", "liver", "valves", "chamber",
+    if part.id in LARYNX or part.region in ABDOMINAL_VESSELS or g in (
+        "lung", "bronchi", "airway", "brain", "heart", "liver", "valves", "chamber",
         "coronary", "cardiac vein", "bile",
     ) or part.region in ("spleen", "bile", "cerebral arteries"):
         return v, f
@@ -190,7 +196,6 @@ def simplify(v, f, part: Part):
         "bone": 0.44,
         "muscle": 0.12,
         "digestive": 0.42,
-        "airway": 0.33,
         "arteries": 0.20,
         "veins": 0.16,
     }
@@ -238,12 +243,16 @@ def display_mesh(part: Part, blob: bytes) -> Mesh:
         and len(vs) < 65535
     ):
         raise ValueError(f"Coordinates or indices out of range for {part.id}")
-    return Mesh(part, quantized.astype("<u2"), fs.astype(np.int32))
+    # Quantizing tiny laryngeal folds before decimation creates coincident
+    # positions that prevent edge collapses. Keep their source coordinates
+    # until the drag mesh has also been simplified.
+    original = vs + ORIGIN if part.id in LARYNX else None
+    return Mesh(part, quantized.astype("<u2"), fs.astype(np.int32), unrounded=original)
 
 
 def motion_mesh(mesh: Mesh) -> Mesh | None:
     """Keep the part ordering even when a tiny element is omitted in motion."""
-    p = mesh.points.astype(np.float64) / 32
+    p = mesh.unrounded if mesh.unrounded is not None else mesh.points.astype(np.float64) / 32
     f = mesh.faces
     m = len(f)
     g = mesh.part.surface
@@ -255,6 +264,7 @@ def motion_mesh(mesh: Mesh) -> Mesh | None:
         "muscle": 0.032,
         "heart": 0.119,
         "bronchi": 0.034,
+        "airway": 0.025,
         "bile": 0.03,
         "valves": 0.05,
         "chamber": 0.14,
@@ -275,6 +285,8 @@ def motion_mesh(mesh: Mesh) -> Mesh | None:
         ratio = 0.05
     if mesh.part.region in ABDOMINAL_VESSELS or mesh.part.region == "cerebral arteries":
         ratio = 0.032
+    if mesh.part.id in LARYNX:
+        ratio = 0.009
     count = max(14, int(ratio * m))
     if (
         g in ("arteries", "veins", "muscle", "nerves")

@@ -4,7 +4,7 @@
 
   const MathLib = studio.Math,
     Scenes5 = studio.Scenes5Scale;
-  const { referenceRenderer, refGroups } = studio.AtlasRenderer;
+  const { referenceRenderer, refGroups, partFinish } = studio.AtlasRenderer;
   const { language, t } = studio.Language;
   const { chapterImages } = studio.AtlasData;
   const {
@@ -13,6 +13,7 @@
     layersAt,
     HEART_GROUPS,
     GROUPS,
+    airwayStudy,
     arteryScope,
     abdominalStudy,
     ABOUT,
@@ -133,18 +134,109 @@
       });
       if (!camera._fly) transition = null;
     }
-    function change(mode, reset = false) {
+    function airwayView(key, w) {
+      switch (key) {
+        case 'larynx':
+          return {
+            target: [-0.00066, 1.491, 0.016],
+            radius: 0.106 / Math.min(1, w * 1.12),
+            yaw: 0.64,
+            pitch: 0.26,
+            fovDeg: 37,
+          };
+        case 'vocal_folds':
+          return {
+            target: [-0.00068, 1.484, 0.0154],
+            radius: 0.045 / Math.min(1, w * 1.21),
+            yaw: 0,
+            pitch: 1.455,
+            fovDeg: 36,
+          };
+        case 'pulmonary_vessels':
+          return {
+            target: [0, 1.33, 0.012],
+            radius: 0.526 / Math.min(1, w * 0.99),
+            yaw: -0.324,
+            pitch: 0.116,
+            fovDeg: 37,
+          };
+        default:
+          return {
+            target: [0, 1.351, 0.01],
+            radius: 0.576 / Math.min(1, w * 1.08),
+            yaw: -0.21,
+            pitch: 0.06,
+            fovDeg: 37,
+          };
+      }
+    }
+    function airwayChange(key, record = true) {
+      if (!canUseMesh() || !airwayStudy(ui.only) || !airwayStudy(key)) return false;
+      if (record) saveView();
+      Object.assign(ui, {
+        only: key,
+        focus: key,
+        part: null,
+        where: null,
+        hover: null,
+        cut: false,
+        axis: 2,
+        depth: 0.5,
+        flip: false,
+        free: false,
+        restoredBasis: 0,
+        hideRight: false,
+        rotate: false,
+      });
+      $('slice-depth').value = '50';
+      $('mobile-selection').hidden = true;
+      press($('rotate'), false);
+      setSheet(null);
+      selectComponent('organ_lungs');
+      refresh();
+      framePreset(activeCamera());
+      return true;
+    }
+    function airwayList(holder, make) {
+      const { landmarks } = airwayStudy(ui.only);
+      const pieces = make('details', '', 'nearby path-pieces airway-pieces');
+      pieces.open = true;
+      pieces.append(make('summary', t('Airway landmarks') + ' · ' + landmarks.length));
+      for (const key of landmarks) {
+        const item = catalog.book.get(key);
+        const row = make('button', language.primary(item));
+        row.dataset.airwayPart = key;
+        const finish = partFinish(item.part);
+        const color = finish ? 'rgb(' + finish.slice(0, 3).join(',') + ')' : refGroups[item.part.group][1];
+        row.style.setProperty('--swatch', color);
+        row.append(make('small', key));
+        press(row, ui.part?.key === key);
+        row.onclick = () => {
+          setSheet(null);
+          ctx.tap(key);
+        };
+        pieces.append(row);
+      }
+      holder.append(pieces);
+    }
+    function mode() {
+      return whole() ? (ui.cut && ui.lungMode === 'surface' ? 'section' : ui.lungMode) : null;
+    }
+    function change(mode, reset = false, record = true) {
+      const section = mode === 'section';
+      if (section) mode = 'surface';
       if (!active() || !modes.includes(mode)) return false;
-      const refit = reset || !whole() || (mode === 'split') !== separated();
+      const refit = reset || section || ui.cut || !whole() || (mode === 'split') !== separated();
       if (!refit && mode === ui.lungMode) return true;
       const start = distance();
-      saveView();
+      if (record) saveView();
       Object.assign(ui, { lungMode: mode, only: 'organ_lungs', where: null, hover: null, part: null });
       $('mobile-selection').hidden = true;
-      if (reset) {
-        ui.cut = false;
-        ui.focus = null;
-        ui.free = false;
+      ui.cut = section;
+      if (section) {
+        Object.assign(ui, { axis: 2, flip: false, depth: 0.45, rotate: false });
+        press($('rotate'), false);
+        $('slice-depth').value = '45';
       }
       selectComponent('organ_lungs');
       setSheet(null);
@@ -158,6 +250,7 @@
       return true;
     }
     function bind() {
+      for (const b of all('[data-airway]')) b.onclick = () => airwayChange(b.dataset.airway);
       for (const b of all('[data-lung-mode]')) b.onclick = () => change(b.dataset.lungMode);
       if (!ref) return;
       for (const part of ref.lungs.parts) {
@@ -175,11 +268,18 @@
     }
     function sync() {
       const visible = active();
-      shell.classList.toggle('lung-study', visible);
+      const airway = canUseMesh() && airwayStudy(ui.only);
+      shell.classList.toggle('lung-study', !!(visible || airway));
+      $('airway-mode').hidden = !airway;
+      for (const b of all('[data-airway]')) press(b, b.dataset.airway === ui.only);
+      if (airway) {
+        $('reference-type').textContent = t('BodyParts3D 4.0 · Airways');
+        $('stage-note').textContent = t(ui.cut ? 'Section' : airway.name);
+      }
       $('lung-mode').hidden = !visible;
       $('lung-rows').hidden = !visible;
       if (!visible) return;
-      for (const b of all('[data-lung-mode]')) press(b, whole() && b.dataset.lungMode === ui.lungMode);
+      for (const b of all('[data-lung-mode]')) press(b, b.dataset.lungMode === mode());
       for (const b of all('[data-lung-part]')) {
         b.textContent = language.primary(catalog.book.get(b.dataset.lungPart));
         press(b, ui.part?.key === b.dataset.lungPart);
@@ -193,6 +293,8 @@
       );
     }
     function view(w) {
+      if (mode() === 'section')
+        return { target: [0, 1.338, 0.013], radius: 0.501 / Math.min(1, w * 1.051), yaw: 0, pitch: 0, fovDeg: 37 };
       return separated()
         ? {
             target: [0, 1.314, 0.012],
@@ -209,7 +311,20 @@
             fovDeg: 37,
           };
     }
-    return { active, whole, separated, view, draw, sync, bind, change };
+    return {
+      active,
+      whole,
+      separated,
+      view,
+      draw,
+      sync,
+      bind,
+      change,
+      mode,
+      airwayView,
+      airwayChange,
+      airwayList,
+    };
   }
 
   function abdominalExplorer(ctx) {
@@ -636,14 +751,7 @@
           radius: 0.422 / Math.min(1, w * 0.96),
           fovDeg: 37,
         };
-      if (ui.only === 'airways')
-        return {
-          target: [0, 1.335, 0.01],
-          radius: 0.522 / Math.min(1, w * 0.98),
-          yaw: -0.21,
-          pitch: 0.06,
-          fovDeg: 37,
-        };
+      if (airwayStudy(ui.only)) return lung.airwayView(ui.only, w);
       if (ui.only === 'tract_digestive')
         return {
           target: [0, 1.04, 0.02],
@@ -823,6 +931,7 @@
         const vertices = [];
         for (const name of list)
           for (const p of ref.groups.get(name)?.parts || []) {
+            if (airwayStudy(key) && !airwayStudy(key).include(p)) continue;
             if (key === 'cerebral_circle' && !ref.inCircle(p.key)) continue;
             const box = key === 'liver_segments' ? p.splitBounds : p.bounds;
             vertices.push(...box.min, ...box.max);
@@ -872,6 +981,7 @@
           if (key === 'dermal_shell' || key === 'vasculature_aorta_vc' || key === 'FJ2810')
             view = baseView(Scenes5.CAMERA_PRESETS.L1);
           if (key === 'organ_lungs') view = lung.view(vf());
+          if (airwayStudy(key)) view = lung.airwayView(key, vf());
           if (key === 'organ_heart')
             view = { target: [0.01, 1.342, 0.019], radius: 0.381 / Math.min(1, vf() * 1.13), fovDeg: 36 };
           if (key === 'organ_liver' || key === 'organ_kidneys' || abdominalStudy(key))
@@ -1129,11 +1239,14 @@
         const hr = Number(state.payload?.scale_views?.L3_organs_fem?.heart_rate_bpm);
         const phase = ((frame.time * clamp(Number.isFinite(hr) ? hr : 60, 25, 220)) / 60) % 1;
         const beat = phase > 0.4 ? 0 : Math.pow(Math.sin((phase * Math.PI) / 0.4), 2);
-        ui.beat = ui.where || ui.flow || !renderer.webgl2 ? 0 : beat;
+        const airway = airwayStudy(ui.only);
+        ui.beat = ui.where || ui.flow || airway || !renderer.webgl2 ? 0 : beat;
         const motion = inMotion() && (!renderer.webgl2 || state.isSoftwareRenderer || !state.subFocus);
         ref.render(camera, {
           arterialView,
           abdominalView,
+          include: airway?.include,
+          keepDetail: !!airway,
           spread: abdomen.spread(),
           flow: circulation.current(),
           where: ui.where,
@@ -1365,7 +1478,10 @@
         switchLocation('part');
         return;
       }
-      const key = (arteryScope(ui.only) || abdominalStudy(ui.only)) && !ui.part ? ui.only : selectedKey();
+      const key =
+        (arteryScope(ui.only) || abdominalStudy(ui.only) || airwayStudy(ui.only)) && !ui.part
+          ? ui.only
+          : selectedKey();
       if (!key) return;
       if (ui.study && !ui.part) {
         framePreset(activeCamera());
@@ -1393,7 +1509,10 @@
         switchLocation('part');
         return;
       }
-      const key = (arteryScope(ui.only) || abdominalStudy(ui.only)) && !ui.part ? ui.only : selectedKey();
+      const key =
+        (arteryScope(ui.only) || abdominalStudy(ui.only) || airwayStudy(ui.only)) && !ui.part
+          ? ui.only
+          : selectedKey();
       if (!cell.component(key) && (!key || !canUseMesh() || (ui.study && !ui.part) || (!ui.part && !GROUPS[key])))
         return;
       if (ui.only === key) {
@@ -1503,7 +1622,8 @@
       const arterial = !p && arteryScope(ui.only);
       const circle = ui.only === 'cerebral_circle';
       const organStudy = abdominalStudy(ui.only);
-      const alt = !p && organStudy;
+      const airway = airwayStudy(ui.only);
+      const alt = !p && (organStudy || airway);
       const renalCut = !p && abdomen.organ() === 'kidneys' && abdomen.mode() === 'section';
       let heading = language.primary(info),
         sub = language.secondary(info);
@@ -1528,6 +1648,10 @@
         bilingual(alt.name, alt.ko);
         tag = t(alt.type === 1 ? 'Separate pieces · same scale' : 'Reference anatomy');
         desc = language.about(ui.only, ABOUT[ui.only]);
+      } else if (lung.mode() === 'section') {
+        bilingual('Lung section', '폐 단면');
+        tag = t('Illustrative tissue pattern');
+        desc = language.about('lung_section', ABOUT.lung_section);
       } else if (renalCut) {
         bilingual('Kidney section', '신장 단면');
         tag = t('Illustrative tissue pattern');
@@ -1689,13 +1813,14 @@
         link.onclick = () => visit('organ_heart');
         section.append(link);
       }
-      if (mapped === 'organ_lungs' && canUseMesh() && !lung.active()) {
+      if ((mapped === 'organ_lungs' || airway) && canUseMesh() && !lung.active()) {
         const link = make('button', 'Explore lung lobes', 'open-study');
         link.insertAdjacentHTML('beforeend', icon('arrow'));
         link.onclick = () => visit('organ_lungs');
         section.append(link);
       }
       if (organStudy && p) abdomen.inspect(section, make);
+      if (airway) lung.airwayList(section, make);
       if (arteryScope(ui.only)) {
         const pieces = make('details', '', 'nearby path-pieces cerebral-pieces');
         pieces.open = true;
@@ -1721,13 +1846,15 @@
         }
         section.append(pieces);
       }
-      const targets = organStudy
-        ? []
-        : [...(p && mapped ? [mapped] : []), ...(arterial ? [] : related)]
-            .filter((k) => !step?.keys.includes(k))
-            .filter(
-              (k) => k !== info.key && catalog.book.has(k) && !(mapped === 'dermal_shell' && k === 'organ_heart'),
-            );
+      const targets =
+        organStudy || airway
+          ? []
+          : [...(p && mapped ? [mapped] : []), ...(arterial ? [] : related)]
+              .filter((k) => !step?.keys.includes(k))
+              .filter(
+                (k) =>
+                  k !== info.key && catalog.book.has(k) && !(mapped === 'dermal_shell' && k === 'organ_heart'),
+              );
       if (targets.length) {
         const links = make('details', '', 'nearby');
         links.append(make('summary', 'Related structures'));
@@ -1971,8 +2098,9 @@
       getBrainMode: brainMode,
       setBrainMode: changeBrain,
       getLungPartCount: () => ref?.lungs.parts.length || 0,
-      getLungMode: () => (lung.whole() ? ui.lungMode : null),
+      getLungMode: lung.mode,
       setLungMode: lung.change,
+      setAirwayMode: lung.airwayChange,
       getSelection: () => selectedKey(),
       getPartCount: () => ref?.parts.length || 0,
       search: (q) => catalog.search(q).map((e) => e.key),

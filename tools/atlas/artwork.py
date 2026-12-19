@@ -61,9 +61,8 @@ VIEWS = {
         "layers": {"organs": 1},
     },
     "respiratory": {
-        "view": {"target": [0, 1.332, 0.012], "radius": 0.45, "yaw": -0.21, "pitch": 0.19},
+        "view": {"target": [0, 1.35, 0.012], "radius": 0.508, "yaw": -0.21, "pitch": 0.13},
         "layers": {},
-        "mask": {"bronchi": 1, "airway": 1},
     },
     "digestion": {
         "view": {"target": [0, 1.065, 0.034], "radius": 0.52, "yaw": -0.18, "pitch": 0.16},
@@ -95,14 +94,14 @@ def chapter_images(assets, data):
         page.set_content(
             "<!DOCTYPE html><style>*{margin:0}canvas{display:block;width:100%;height:100vh}</style><canvas></canvas>"
         )
-        for name in ["math", "gl_pbr", "atlas_data", "skin_model", "atlas_renderer"]:
+        for name in ["math", "gl_pbr", "atlas_data", "skin_model", "atlas_renderer", "studio_locale", "anatomy_book"]:
             source = (
                 data if name == "atlas_data" else (assets / f"hwm_{name}.js").read_text(encoding="utf-8")
             )
             page.add_script_tag(content=source)
         images = page.evaluate(
             """(views) => {
-            const { Math: math, PBR, AtlasRenderer } = window.HWMStudio;
+            const { Math: math, PBR, AtlasRenderer, AnatomyBook } = window.HWMStudio;
             const canvas = document.querySelector("canvas");
             const renderer = new PBR.PBRRenderer(canvas);
             if (!renderer.webgl2) throw Error("A WebGL 2 implementation is required");
@@ -111,6 +110,11 @@ def chapter_images(assets, data):
             camera.minRadius = .0001;
             const images = {};
             for(const [key,options] of Object.entries(views)) {
+                if(key==="respiratory"){
+                    const {groups,include}=AnatomyBook.airwayStudy("airways");
+                    options.include=include;
+                    options.mask=Object.fromEntries(groups.map(name=>[name,1]));
+                }
                 camera.near=options.view.radius*.01;
                 camera.flyTo(options.view,0);
                 atlas.render(camera,options);
