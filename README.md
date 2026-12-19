@@ -1,6 +1,6 @@
 # Human World Model (`human-worldmodel`)
 
-**[3D 인체 아틀라스 열기](https://yj-yu.github.io/human-worldmodel/)** · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree)
+**[3D 인체 아틀라스 열기](https://yj-yu.github.io/human-worldmodel/)** · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
 공개 데모는 교육용 합성 데이터로 작동합니다. 모형을 드래그해 돌리고, 휠이나 두 손가락으로 확대하세요. 기본 화면은 압축 전송 시 약 5.5 MB로 조작을 시작할 수 있습니다. 전신 데이터까지 받으면 약 35 MB입니다. **내보내기**를 누르면 전체 모형을 담은 오프라인용 HTML을 저장합니다.
 
@@ -63,6 +63,8 @@ python -m http.server --bind 127.0.0.1 --directory "$preview/site" 8080
 [폐 단면](http://127.0.0.1:8765/#lungs-section)에서 기관지의 단면을 따라가거나, [폐혈관](http://127.0.0.1:8765/#pulmonary-vessels)에서 같은 각도로 [폐동맥](http://127.0.0.1:8765/#pulmonary-arteries)과 [폐정맥](http://127.0.0.1:8765/#pulmonary-veins)을 번갈아 본다. [후두](http://127.0.0.1:8765/#larynx) 안의 [성대](http://127.0.0.1:8765/#vocal-folds)는 위에서 양쪽 인대와 근육을 비교할 수 있다.
 
 [간 분절](http://127.0.0.1:8765/#liver-segments)에서 원본 조각을 비교하고 [간 혈관](http://127.0.0.1:8765/#liver-vessels)과 [담도](http://127.0.0.1:8765/#liver-ducts)를 투시해 볼 수 있다. [신장 단면](http://127.0.0.1:8765/#kidney-section), [신장 혈관](http://127.0.0.1:8765/#renal-vessels), [비뇨계](http://127.0.0.1:8765/#system-urinary)도 지원한다.
+
+[신장 내부](http://127.0.0.1:8765/#kidney-interior)에서 절단면을 옮기면 겉질에서 피라미드 사이로 뻗은 신장기둥을 볼 수 있다. [양쪽 신장 비교](http://127.0.0.1:8765/#kidney-compare), [같은 축척으로 네 층 펼치기](http://127.0.0.1:8765/#kidney-layers), [신장유두 확대](http://127.0.0.1:8765/#kidney-papilla) 등 15개 보기를 제공한다. Human Reference Atlas의 별도 신장 표본을 사용하며 조직 무늬는 교육용 표현이다.
 
 [전신 혈관](http://127.0.0.1:8765/#system-cardiovascular)을 열고 [동맥](http://127.0.0.1:8765/#arteries)과 [정맥](http://127.0.0.1:8765/#veins)을 같은 위치에서 비교한다. **부위별로 보기**를 누르면 [손바닥](http://127.0.0.1:8765/#hand-vessels)이나 [무릎](http://127.0.0.1:8765/#knee-vessels) 등으로 이동한다.
 

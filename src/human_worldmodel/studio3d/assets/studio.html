@@ -138,8 +138,22 @@
           <button data-abdomen="vessels" aria-pressed="false">Vessels</button>
           <button data-abdomen="ducts" aria-pressed="false">Ducts</button>
         </div>
+        <div class="subfocus-bar" id="renal-mode" role="group" aria-label="Renal anatomy" hidden>
+          <button id="renal-back" type="button" data-icon="arrow" aria-label="Previous step"></button>
+          <label class="gut-picker">
+            <img id="renal-preview" width="32" height="32" alt="" />
+            <span id="renal-title"></span>
+            <small id="renal-count" aria-hidden="true"></small>
+            <svg width="11" height="8" viewBox="0 0 12 8" aria-hidden="true">
+              <path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+            <select id="renal-select" aria-label="Renal anatomy"></select>
+          </label>
+          <button id="renal-next" type="button" data-icon="arrow" aria-label="Next step"></button>
+        </div>
         <div id="kidney-mode" role="group" aria-label="Kidney views" hidden>
           <button data-abdomen="surface" aria-pressed="true">Exterior</button>
+          <button id="renal-open" type="button">Interior</button>
           <button data-abdomen="section" aria-pressed="false">Section</button>
           <button data-abdomen="vessels" aria-pressed="false">Vessels</button>
           <button data-abdomen="urinary" aria-pressed="false">Urinary tract</button>
@@ -549,6 +563,15 @@
             <p>BodyParts3D, Copyright© The Database Center for Life Science, licensed under CC BY 4.0</p>
             <p>
               dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html<br />creativecommons.org/licenses/by/4.0/
+            </p>
+            <p>
+              Human Reference Atlas · Kristen Browne &amp; Heidi Schlehlein (2024). 3D Reference Organ for Kidney,
+              Male, Left and Right v1.3. HuBMAP CCF. NLM Visible Human Male. CC BY 4.0.
+            </p>
+            <p>DOI 10.48539/HBM759.JKKF.434 · 10.48539/HBM364.QTSC.334</p>
+            <p>
+              The kidney study uses a separate reference specimen. Adaptations include seam repairs, surface
+              interpolation, colour and illustrative tissue shading.
             </p>
           </details>
         </div>

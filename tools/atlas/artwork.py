@@ -140,6 +140,13 @@ for mode in (
     VIEWS["lungs-" + mode] = {"lung": mode, "layers": {}}
 
 
+for mode in (
+    "interior", "right", "compare", "layers", "capsule", "columns", "hilum", "pyramids",
+    "left-pyramids", "right-pyramids", "pyramid", "papilla", "lower", "upper", "short-axis",
+):
+    VIEWS["kidney-" + mode] = {"renal": True, "layers": {"organs": 1}}
+
+
 # Render the tall navigator last so prior square crops remain unchanged.
 VIEWS["spine"] = {"layers": {}, "mask": {"spine": 1, "discs": 1}}
 VIEWS["spine-map"] = {"layers": {}, "mask": {"spine": 1, "discs": 1}}
@@ -209,6 +216,15 @@ def chapter_images(assets, data):
                 if(key==="brain-section"){
                     options.mask=views.brain.mask;
                     options.plane=[-1,0,0,AnatomyBook.brainStudy("brain-arbor").middle];
+                }
+                if(options.renal){
+                    const study=AnatomyBook.renalStudy(key);
+                    options.view=AnatomyBook.renalView(key,1);
+                    options.plane=AnatomyBook.studyPlane(study);
+                    options.include=study.include;
+                    options.guide=study.outline;
+                    options.boneOffset=study.offset;
+                    options.boneSpread=1;
                 }
                 if(options.neural){
                     const study=AnatomyBook.brainStudy(key);

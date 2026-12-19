@@ -36,6 +36,8 @@ def test_atlas_credit_and_local_assets(studio_html):
         assert studio_html.count(f'data-hwm-asset="hwm_atlas_{asset}.js"') == 1
     assert "BodyParts3D, © The Database Center for Life Science" in studio_html
     assert "CC Attribution 4.0 International" in studio_html
+    assert "10.48539/HBM759.JKKF.434" in studio_html
+    assert "10.48539/HBM364.QTSC.334" in studio_html
     assert "creativecommons.org/licenses/by/4.0" in studio_html
 
 
@@ -1251,6 +1253,89 @@ def test_separated_liver_segments_and_renal_views(studio):
     page.click("#kidney-mode [data-abdomen=urinary]")
     page.wait_for_selector(".callout[data-key=FJ3144]:visible")
     assert page.evaluate("view.getIsolated()") == "urinary_tract"
+
+
+def test_renal_gallery_keeps_the_organ_and_part_ids_separate(studio):
+    page, _ = studio
+    open_studio(page, "#kidneys")
+    page.evaluate("app.setAnimationPaused(true)")
+    page.click("#renal-open")
+    page.wait_for_selector(".callout[data-key=renal-l-cortex]:visible")
+    assert page.evaluate("view.getRenalMode()") == "kidney-interior"
+    assert page.evaluate("view.getRenalPartCount()") == 46
+    assert page.evaluate("view.getPartCount()") == 2234
+    assert rendered_frame(page)["cutTriangles"] > 0
+    assert page.evaluate("view.search('신장 내부')[0]") == "kidney-interior"
+    assert page.evaluate("view.search('UBERON:0004200')[0]").startswith("renal-l-pyramid-")
+    assert page.locator("#renal-select option").count() == 15
+    assert page.locator("[data-renal-view]").count() == 15
+    assert page.locator("[data-renal-part]").count() == 22
+    page.click(".callout[data-key=renal-l-cortex]")
+    code = page.evaluate("view.getViewCode()")
+    assert "/kidney-interior/" in code and "/renal-l-cortex/" in code
+    for other in (code.replace("kidney-interior", "kidney-right"),
+                  code.replace("renal-l-cortex", "FJ3145"), code.replace("/L3/", "/L1/")):
+        assert not page.evaluate("s=>view.openViewCode(s)", other)
+    page.click("#flip")
+    assert rendered_frame(page)["cutTriangles"] > 0
+    page.select_option("#renal-select", "kidney-papilla")
+    page.click(".callout[data-key=renal-r-papilla-e]")
+    page.click("[data-renal-peer=renal-r-pyramid-e]")
+    assert page.evaluate("view.getSelection()") == "renal-r-pyramid-e"
+    assert page.locator("[data-renal-part]").count() == 2
+    page.click("#isolate")
+    assert page.evaluate("view.getIsolated()") == "renal-r-pyramid-e"
+    isolated = page.evaluate("view.getViewCode()")
+    assert "/renal-r-pyramid-e/" in isolated
+    wrong = isolated.split("/")
+    wrong[7] = "organ_heart"
+    assert not page.evaluate("s=>view.openViewCode(s)", "/".join(wrong))
+    assert page.evaluate("s=>view.openViewCode(s)", code)
+    assert page.evaluate("view.getViewCode()") == code
+    page.click("[data-renal-view=kidney-layers]")
+    assert page.evaluate("view.getSlice()") is None
+    page.wait_for_selector(".callout[data-key=renal-l-capsule]:visible")
+    assert page.is_hidden("#hwm-scale-bar-text")
+    assert page.evaluate("s=>view.openViewCode(s)", isolated)
+    assert page.evaluate("view.getSelection()") == "renal-r-pyramid-e"
+    page.click("#related .open-related:last-of-type")
+    page.wait_for_function("view.getAbdominalMode() === 'vessels'")
+    assert page.is_hidden("#renal-mode")
+    page.wait_for_selector(".callout[data-key=FJ2046]:visible")
+
+
+def test_software_kidney_section_selects_tissue_on_a_phone(studio):
+    page, _ = studio
+    page.add_init_script("""const get = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function(kind, ...opts) {
+          return kind === 'webgl2' ? null : get.call(this, kind, ...opts);
+        };""")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(STUDIO_URL + "#kidney-interior")
+    page.evaluate("window.app=window.__HWM_STUDIO_API__;window.view=app.explorer")
+    page.wait_for_selector(".callout[data-key=renal-l-cortex]:visible")
+    assert not page.evaluate("app.isWebGL2Ready()")
+    assert page.evaluate("view.getRenalMode()") == "kidney-interior"
+    # Read the actual canvas and picking buffer, including the cut faces.
+    tones = page.evaluate("""() => {
+        const c=document.querySelector('canvas'), r=c.getBoundingClientRect();
+        const rgba=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+        const cortex=new Set(), columns=new Set(), pyramids=new Set();
+        for(let y=0;y<c.height;y+=3) for(let x=0;x<c.width;x+=3) {
+            const i=4*(y*c.width+x);
+            if(!rgba[i+3])continue;
+            const key=view.pick(r.x+(x+.5)*r.width/c.width,r.y+(y+.5)*r.height/c.height);
+            if(key==='renal-l-cortex')cortex.add(rgba[i+1]);
+            if(key==='renal-l-column')columns.add(rgba[i+1]);
+            if(key?.startsWith('renal-l-pyramid-'))pyramids.add(key);
+        }
+        return [cortex.size, columns.size, pyramids.size];
+    }""")
+    assert min(tones[:2]) > 32 and tones[2] >= 5, tones
+    page.select_option("#renal-select", "kidney-layers")
+    page.wait_for_selector(".callout[data-key=renal-l-capsule]:visible")
+    page.click(".callout[data-key=renal-l-capsule]")
+    assert page.evaluate("view.getSelection()") == "renal-l-capsule"
 
 
 def test_lung_vessel_gallery_keeps_pose_and_visible_ids(studio):

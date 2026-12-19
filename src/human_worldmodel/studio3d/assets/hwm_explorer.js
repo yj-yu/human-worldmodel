@@ -21,6 +21,10 @@
     cardiacStudy,
     heartView,
     heartPlane,
+    renalViews,
+    renalStudy,
+    renalView,
+    studyPlane,
     brainViews,
     brainStudy,
     neuralView,
@@ -497,7 +501,7 @@
   // Every rendered pass and the focus camera must share the same rigid offset.
   const boneStudy = (key) => skullStudy(key) || spineStudy(key);
   function rigidBounds(part, key) {
-    const layout = boneStudy(key) || brainStudy(key);
+    const layout = boneStudy(key) || brainStudy(key) || renalStudy(key);
     const delta = layout?.offset?.(part);
     if (!delta) return part.bounds;
     const move = (v) => v.map((x, i) => x + delta[i]);
@@ -1460,7 +1464,22 @@
 
   // The stage selector and inspector gallery share a single ordering.
   // Keep the native select for keyboard and mobile navigation.
-  function studyGallery(ctx, { prefix, label, className, views, mode, change, getStudy, imageOf, legend }) {
+  function studyGallery(
+    ctx,
+    {
+      prefix,
+      label,
+      className,
+      views,
+      mode,
+      change,
+      getStudy,
+      imageOf,
+      legend,
+      parts = (ref) => ref.parts,
+      credit = 'BodyParts3D · Reference',
+    },
+  ) {
     const { ui, ref, shell, $, press, catalog, setSheet, fit } = ctx;
     const get = (id) => $(prefix + '-' + id);
     function list(holder, make) {
@@ -1489,7 +1508,7 @@
       if (study && legend) legend(study, holder, make);
       if (study) {
         const group = make('details', '', 'nearby path-pieces study-list');
-        const items = ref.parts.filter(study.include);
+        const items = parts(ref).filter(study.include);
         group.append(make('summary', t('Structures') + ' · ' + items.length));
         for (const p of items) {
           const row = make('button', language.primary(catalog.book.get(p.key)));
@@ -1537,7 +1556,7 @@
       get('title').textContent = language.primary(views[index]);
       get('count').textContent = index + 1 + ' / ' + views.length;
       if (getStudy(current)) {
-        $('reference-type').textContent = t('BodyParts3D · Reference');
+        $('reference-type').textContent = t(credit);
         $('stage-note').textContent = ui.cut ? t('Section') : t(label);
       }
     }
@@ -2184,6 +2203,206 @@
     };
   }
 
+  function renalExplorer(ctx) {
+    const {
+      ref,
+      state,
+      ui,
+      scene,
+      $,
+      camera,
+      fit,
+      press,
+      saveView,
+      refresh,
+      canUseMesh,
+      setSheet,
+      selectComponent,
+    } = ctx;
+    const mode = () =>
+      !state.subFocus && state.activeScale === 3 && canUseMesh() ? renalStudy(ui.only)?.key : null;
+    const active = () => !!mode() || !!(canUseMesh() && ref.byKey.get(ui.only)?.renalStudy);
+    const sources = (ref) => ref.renal.parts;
+    const gallery = studyGallery(ctx, {
+      prefix: 'renal',
+      label: 'Renal anatomy',
+      className: 'renal-study',
+      views: [...renalViews.values()],
+      mode,
+      change,
+      getStudy: renalStudy,
+      imageOf: (key) => chapterImages[key],
+      parts: sources,
+      credit: 'HRA · Reference',
+    });
+    const text = {
+      capsule: [
+        'The fibrous capsule wraps the kidney. It is separated from the underlying cortex in the layer view.',
+        '섬유성 피막은 신장 바깥을 둘러쌉니다. 층별 분리에서 안쪽 겉질과 비교해 보세요.',
+      ],
+      cortex: [
+        'The outer cortex lies beneath the capsule. It extends inward as columns between the medullary pyramids.',
+        '신장 겉질은 피막 안쪽에 있습니다. 피라미드 사이로 들어가는 겉질이 신장기둥입니다.',
+      ],
+      column: [
+        'The renal columns are extensions of cortical tissue between the medullary pyramids.',
+        '신장기둥은 겉질이 속질의 피라미드 사이로 뻗어 들어간 부분입니다.',
+      ],
+      hilum: [
+        'Renal vessels and the collecting system pass through this medial opening. This study shows its surface.',
+        '혈관과 소변이 나가는 길이 지나는 신장 안쪽의 입구입니다. 이 모형에서는 입구의 표면이 보입니다.',
+      ],
+      pyramid: [
+        'The base of a renal pyramid faces the cortex. Its narrower end forms the papilla. The streaks illustrate that direction.',
+        '신장피라미드의 밑면은 겉질을 향합니다. 좁아지는 끝은 유두를 이룹니다. 조직 결은 이 방향을 설명하기 위한 표현입니다.',
+      ],
+      papilla: [
+        'Collecting ducts open at the papilla, the tip of a pyramid. The microscopic openings are not resolved in this model.',
+        '신장피라미드의 끝인 유두로 집합관이 열립니다. 미세한 구멍은 이 모형에서 구분할 수 없습니다.',
+      ],
+    };
+    function change(key) {
+      const study = renalStudy(key);
+      if (!study || !ref || scene.customMeshes.size) return false;
+      const previous = renalStudy(ui.only);
+      saveView();
+      ctx.closeSearch();
+      setSheet(null);
+      if (!active()) ctx.setScale(3, true);
+      const preserve =
+        previous &&
+        previous.side === study.side &&
+        !ui.cut &&
+        !study.normal &&
+        ui.free &&
+        !previous.offset &&
+        !study.offset &&
+        !camera._fly &&
+        previous.frame[3] > 170 &&
+        study.frame[3] > 170;
+      Object.assign(ui, {
+        only: key,
+        focus: key,
+        part: null,
+        hover: null,
+        where: null,
+        free: !!preserve,
+        hideRight: false,
+        cut: !!study.normal,
+        cutOrigin: null,
+        depth: 0.5,
+        axis: study.normal ? 3 : 2,
+        flip: false,
+        rotate: false,
+        restoredBasis: 0,
+        flow: 0,
+      });
+      selectComponent('organ_kidneys');
+      press($('rotate'), false);
+      $('slice-depth').value = '50';
+      $('mobile-selection').hidden = true;
+      if (!preserve) fit(key, !previous);
+      refresh();
+      return true;
+    }
+    function description(part) {
+      return text[part.role][language.ko ? 1 : 0];
+    }
+    function draw(motion) {
+      const study = renalStudy(ui.only);
+      ref.render(camera, {
+        renal: true,
+        layers: { organs: 1 },
+        only: ref.byKey.get(ui.only),
+        selected: ui.part,
+        hover: ui.hover,
+        include: study?.include,
+        guide: study?.outline,
+        boneOffset: study?.offset,
+        boneSpread: 1,
+        beat: 0,
+        plane: ctx.plane(),
+        level: 3,
+        motion,
+        unlit: motion,
+        quality: state.isSoftwareRenderer ? 0.72 : 1.18,
+      });
+    }
+    function link(parent, make, title, go) {
+      const button = make('button', title, 'open-related');
+      button.insertAdjacentHTML('beforeend', icon('arrow'));
+      button.onclick = go;
+      parent.append(button);
+      return button;
+    }
+    function preview(parent, make) {
+      const open = link(parent, make, 'Inside the kidney', () => change('kidney-interior'));
+      open.className = 'open-study renal-entry';
+      const image = new Image(50, 50);
+      image.alt = '';
+      image.src = chapterImages['kidney-interior'];
+      open.prepend(image);
+    }
+    function inspect(parent, make) {
+      const p = ui.part;
+      if (p?.peer) {
+        const labels = ctx.catalog.book.get(p.peer);
+        const mate = link(parent, make, language.primary(labels), () => {
+          if (!mode()) {
+            const view =
+              p.role === 'pyramid' || p.role === 'papilla'
+                ? p.side === 'l'
+                  ? 'kidney-left-pyramids'
+                  : 'kidney-right-pyramids'
+                : p.side === 'l'
+                  ? 'kidney-columns'
+                  : 'kidney-hilum';
+            change(view);
+          }
+          setSheet(null);
+          ctx.tap(p.peer);
+          fit(p.peer);
+        });
+        mate.dataset.renalPeer = p.peer;
+        mate.title = t('Show paired surface');
+      }
+      if (!mode())
+        link(parent, make, 'Open kidney section', () =>
+          change(p?.side === 'r' ? 'kidney-right' : 'kidney-interior'),
+        );
+      gallery.list(parent, make);
+      link(parent, make, 'Return to renal vessels', () => {
+        ctx.visit('organ_kidneys');
+        ctx.abdomen.change('vessels', false);
+      });
+      const attribution = make('details', '', 'nearby renal-credit');
+      attribution.append(
+        make('summary', 'Human Reference Atlas · CC BY 4.0'),
+        make(
+          'p',
+          'Kristen Browne & Heidi Schlehlein (2024). 3D Reference Organ for Kidney, Male, Left and Right v1.3. HuBMAP CCF. NLM Visible Human Male.',
+        ),
+        make('p', 'DOI 10.48539/HBM759.JKKF.434 · 10.48539/HBM364.QTSC.334'),
+        make(
+          'p',
+          'The kidney study uses a separate reference specimen. Adaptations include seam repairs, surface interpolation, colour and illustrative tissue shading.',
+        ),
+      );
+      parent.append(attribution);
+    }
+    function sync() {
+      gallery.sync();
+      if (!active()) return;
+      $('reference-type').textContent = t('HRA · Reference');
+      if (renalStudy(ui.only)?.offset && !ui.cut) $('stage-note').textContent = t('Exploded diagram');
+    }
+    function bind() {
+      gallery.bind();
+      $('renal-open').onclick = () => change('kidney-interior');
+    }
+    return { mode, active, change, draw, sync, bind, description, inspect, preview };
+  }
+
   function abdominalExplorer(ctx) {
     const {
       $,
@@ -2584,6 +2803,7 @@
       const w = vf();
       if (ui.flow) return circulation.view(w);
       if (lung.whole()) return lung.view(w);
+      if (renalStudy(ui.only)) return renalView(ui.only, w, ui.axis === 3 && ui.flip);
       if (cardiacStudy(ui.only)) return heartView(ui.only, w, ui.axis === 3 && ui.flip);
       if (gutStudy(ui.only)) return gutView(ui.only, w);
       if (skullStudy(ui.only)) return skull.view(ui.only, w);
@@ -2797,7 +3017,8 @@
       if (ref && key === 'organ_lungs') return lung.separated() ? ref.lungs.splitBounds : ref.lungs.bounds;
       if (ref?.byKey.has(key)) {
         const part = ref.byKey.get(key);
-        if (boneStudy(ui.only) || brainStudy(ui.only)?.offset) return rigidBounds(part, ui.only);
+        if (boneStudy(ui.only) || brainStudy(ui.only)?.offset || renalStudy(ui.only)?.offset)
+          return rigidBounds(part, ui.only);
         if (part.frontBounds && ui.only === 'eye_optics') return part.frontBounds;
         if (
           (part.lungStudy && lung.separated()) ||
@@ -2822,8 +3043,11 @@
         const vertices = [];
         const bone = boneStudy(key);
         const neural = brainStudy(key);
+        const kidney = renalStudy(key);
+        const groups = kidney ? ref.renal.groups : ref.groups;
         for (const name of list)
-          for (const p of ref.groups.get(name)?.parts || []) {
+          for (const p of groups.get(name)?.parts || []) {
+            if (kidney && !kidney.include(p) && !kidney.outline?.(p)) continue;
             if (cardiacStudy(key) && !cardiacStudy(key).include(p) && !cardiacStudy(key).outline?.(p)) continue;
             if (gutStudy(key) && !gutStudy(key).include(p) && !gutStudy(key).guide?.(p)) continue;
             if (bone && !bone.include(p)) continue;
@@ -2833,7 +3057,7 @@
             if (airwayStudy(key) && !airwayStudy(key).include(p)) continue;
             if (key === 'cerebral_circle' && !ref.inCircle(p.key)) continue;
             const box =
-              bone || neural?.offset
+              bone || neural?.offset || kidney?.offset
                 ? rigidBounds(p, key)
                 : key === 'liver_segments'
                   ? p.splitBounds
@@ -2896,6 +3120,7 @@
           if (vesselStudy(key) || key === 'dermal_shell' || key === 'vasculature_aorta_vc' || key === 'FJ2810')
             view = baseView(Scenes5.CAMERA_PRESETS.L1);
           if (key === 'organ_lungs') view = lung.view(vf());
+          if (renalStudy(key)) view = renalView(key, vf(), ui.axis === 3 && ui.flip);
           if (cardiacStudy(key)) view = heartView(key, vf(), ui.axis === 3 && ui.flip);
           if (gutStudy(key)) view = gutView(key, vf());
           if (skullStudy(key)) view = skull.view(key, vf());
@@ -2956,7 +3181,10 @@
     }
     function plane() {
       if (!ui.cut) return null;
-      if (ui.axis === 3) return heartPlane(ui.only, ui.depth, ui.flip);
+      if (ui.axis === 3)
+        return renalStudy(ui.only)
+          ? studyPlane(renalStudy(ui.only), ui.depth, ui.flip)
+          : heartPlane(ui.only, ui.depth, ui.flip);
       const { min, max } = originBounds();
       const d = ui.axis;
       const p = [0, 0, 0, 0];
@@ -2999,7 +3227,7 @@
       $('brain-mode').hidden = !mode;
       for (const b of all('[data-brain-mode]')) press(b, b.dataset.brainMode === mode);
       $('section-tools').hidden = !ui.cut;
-      const tilted = !!cardiacStudy(ui.only)?.normal;
+      const tilted = !!(cardiacStudy(ui.only) || renalStudy(ui.only))?.normal;
       $('heart-oblique').hidden = !tilted;
       if (!tilted && ui.axis === 3) ui.axis = 2;
       all('[data-axis]').forEach((b) => press(b, Number(b.dataset.axis) === ui.axis));
@@ -3115,10 +3343,10 @@
     function faceCut() {
       ui.rotate = false;
       press($('rotate'), false);
-      if (ui.axis === 3 && cardiacStudy(ui.only)?.normal) {
+      if (ui.axis === 3 && (cardiacStudy(ui.only) || renalStudy(ui.only))?.normal) {
         ui.focus = ui.only;
         ui.free = false;
-        fly(heartView(ui.only, vf(), ui.flip));
+        fly(renalStudy(ui.only) ? renalView(ui.only, vf(), ui.flip) : heartView(ui.only, vf(), ui.flip));
         return;
       }
       if (muscleStudy(ui.only)) {
@@ -3191,10 +3419,17 @@
       }
       syncSection();
     }
-    // Skin and the independent lung reconstruction have their own data.
+    // The skin, lung and renal studies have independent geometry.
     // Leave them interactive while the hosted atlas receives the body.
     function bodyPending() {
-      return !!ref?.bodyStream && !ref.bodyStream.bytes && canUseMesh() && !ui.study && !lung.active();
+      return (
+        !!ref?.bodyStream &&
+        !ref.bodyStream.bytes &&
+        canUseMesh() &&
+        !ui.study &&
+        !lung.active() &&
+        !renal.active()
+      );
     }
     function bodyReady() {
       resetVisibility();
@@ -3258,6 +3493,7 @@
         cell.draw(items, particles, (visible, motion) => renderer.renderFrame(camera, visible, motion, frame));
       else if (!active) renderer.renderFrame(camera, items, particles, frame);
       else if (lung.active()) lung.draw(inMotion());
+      else if (renal.active()) renal.draw(inMotion());
       else if (ui.study) {
         const mask = {};
         for (const [k, p] of ref.tissue) {
@@ -3406,7 +3642,7 @@
       if ($('angle').querySelector('span').textContent !== name)
         $('angle').querySelector('span').textContent = name;
       const meter = $('hwm-scale-bar-text');
-      meter.parentElement.hidden = ui.study || lung.separated();
+      meter.parentElement.hidden = ui.study || lung.separated() || !!renalStudy(ui.only)?.offset;
       if (active && !ui.study) {
         const span = (2 * camera.radius * Math.tan(camera.fovY / 2)) / Math.max(1, frameArea.clientHeight);
         const meters = span * Math.min(75, canvas.clientWidth * 0.13);
@@ -3425,6 +3661,7 @@
       }
     }
     function visit(key, auto = true) {
+      if (renalStudy(key)) return renal.change(key);
       if (cardiacStudy(key)) return cardiac.change(key);
       if (brainStudy(key)) return changeBrain(key);
       const lobar = lungRoute(key);
@@ -3478,13 +3715,13 @@
         if (!canUseMesh() || state.activeScale !== scale || state.subFocus) setScale(scale, true);
         ui.part = part;
         ui.where = null;
-        ui.only = auto ? part.key : part.lungStudy ? 'organ_lungs' : null;
+        ui.only = auto || part.renalStudy ? part.key : part.lungStudy ? 'organ_lungs' : null;
         ui.lungMode = !auto && part.pulmonaryVessel ? 'tree' : 'surface';
         ui.cut = false;
         ui.hover = null;
         const parent = nodeOf(part);
         if (parent) selectComponent(parent);
-        if (auto) fit(part.key);
+        if (auto || part.renalStudy) fit(part.key, !!part.renalStudy);
         else if (part.lungStudy) fit('organ_lungs');
       } else {
         const node = scene.nodeById.get(key);
@@ -3625,7 +3862,15 @@
       }
     }
     function canLocate(part) {
-      return !!part && canUseMesh() && !part.lungStudy && !ui.study && !ui.flow && part.group !== 'skin';
+      return (
+        !!part &&
+        canUseMesh() &&
+        !part.lungStudy &&
+        !part.renalStudy &&
+        !ui.study &&
+        !ui.flow &&
+        part.group !== 'skin'
+      );
     }
     function switchLocation(mode) {
       if (!canLocate(ui.part) || !['part', 'near', 'body'].includes(mode)) return false;
@@ -3836,12 +4081,15 @@
       shell.classList.toggle('model-locator', locator);
       $('location-tools').hidden = !locator;
       for (const b of all('[data-location]')) press(b, b.dataset.location === (ui.where || 'part'));
-      const related = ui.study
-        ? ['skin-epidermis', 'skin-follicle', 'skin-sweat', 'skin-receptor']
-        : GUIDE[info.key] || GUIDE[mapped] || (p ? nearby(p) : []);
+      const related = renal.active()
+        ? []
+        : ui.study
+          ? ['skin-epidermis', 'skin-follicle', 'skin-sweat', 'skin-receptor']
+          : GUIDE[info.key] || GUIDE[mapped] || (p ? nearby(p) : []);
       const arterial = !p && arteryScope(ui.only);
       const circle = ui.only === 'cerebral_circle';
       const concept = catalog.study(ui.only);
+      const kidney = renalStudy(ui.only);
       const organStudy = abdominalStudy(ui.only);
       const airway = airwayStudy(ui.only);
       const optics = eyeStudy(ui.only);
@@ -3856,7 +4104,17 @@
       const regionGuide = (overview || (tree && !p)) && vessels.guide();
       const alt =
         !p &&
-        (organStudy || airway || optics || tree || cranium || column || region || digestive || heart || neural);
+        (kidney ||
+          organStudy ||
+          airway ||
+          optics ||
+          tree ||
+          cranium ||
+          column ||
+          region ||
+          digestive ||
+          heart ||
+          neural);
       const renalCut = !p && abdomen.organ() === 'kidneys' && abdomen.mode() === 'section';
       const detail = skin.current();
       let heading = language.primary(info),
@@ -3908,6 +4166,22 @@
         tag = [code ? 'FDI ' + code : language.region(p.lungStudy ? 'Lung study' : p.group), p.fma, p.key]
           .filter(Boolean)
           .join(' · ');
+        if (p.renalStudy) {
+          tag = 'HRA v1.3 · ' + p.fma;
+          desc = renal.description(p);
+        }
+      } else if (kidney) {
+        bilingual(kidney.name, kidney.ko);
+        desc = language.ko ? kidney.guide : kidney.notes;
+        tag =
+          'HRA v1.3 · ' +
+          t(
+            kidney.offset
+              ? 'Separate pieces · same scale'
+              : ui.cut
+                ? 'Illustrative tissue pattern'
+                : 'Reference anatomy',
+          );
       } else if (concept) {
         tag = 'BodyParts3D 4.0 · ' + concept.key;
         desc = conceptDescription(concept);
@@ -4043,6 +4317,7 @@
       }
       const anatomyOnly =
         ui.study ||
+        renal.active() ||
         !!tree ||
         !!digestive ||
         !!cranium ||
@@ -4100,6 +4375,8 @@
           }
           section.append(pieces);
         }
+      } else if (renal.active()) {
+        renal.inspect(section, make);
       } else if (lung.active()) {
         const link = make(
           'button',
@@ -4181,6 +4458,8 @@
         section.append(link);
       }
       if (organStudy && p) abdomen.inspect(section, make);
+      if (!renal.active() && canUseMesh() && (abdomen.organ() === 'kidneys' || mapped === 'organ_kidneys'))
+        renal.preview(section, make);
       if (airway) lung.airwayList(section, make);
       cardiac.list(section, make);
       brainGallery.list(section, make);
@@ -4235,7 +4514,7 @@
         section.append(pieces);
       }
       const targets =
-        tree || region || cranium || column || organStudy || airway || optics || concept
+        renal.active() || tree || region || cranium || column || organStudy || airway || optics || concept
           ? []
           : [...(p && mapped ? [mapped] : []), ...(arterial ? [] : related)]
               .filter((k) => !step?.keys.includes(k))
@@ -4253,7 +4532,7 @@
         });
         section.append(links);
       }
-      if (p && !concept && !ui.study && !lung.active() && !ui.flow && canUseMesh())
+      if (p && !concept && !ui.study && !lung.active() && !renal.active() && !ui.flow && canUseMesh())
         parentList(controls, p, section, make);
       const panel = $('hwm-inspector-panel');
       let note = $('part-note');
@@ -4311,6 +4590,7 @@
       abdomen.sync();
       gut.sync();
       cardiac.sync();
+      renal.sync();
       skull.sync();
       spine.sync();
       muscles.sync();
@@ -4389,6 +4669,8 @@
     controls.vessels = vessels;
     const cardiac = cardiacExplorer(controls);
     controls.cardiac = cardiac;
+    const renal = renalExplorer(controls);
+    controls.renal = renal;
     const brainGallery = neuralExplorer(controls, brainMode, changeBrain);
     const gut = digestiveExplorer(controls);
     controls.gut = gut;
@@ -4466,6 +4748,7 @@
       circulation.bind();
       gut.bind();
       cardiac.bind();
+      renal.bind();
       brainGallery.bind();
       skull.bind();
       spine.bind();
@@ -4534,6 +4817,9 @@
       setAbdominalMode: abdomen.change,
       getHeartMode: cardiac.mode,
       setHeartMode: cardiac.change,
+      getRenalMode: renal.mode,
+      setRenalMode: renal.change,
+      getRenalPartCount: () => ref?.renal.parts.length || 0,
       getDigestiveMode: gut.mode,
       setDigestiveMode: gut.change,
       getSkullMode: skull.mode,

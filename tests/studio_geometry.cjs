@@ -794,19 +794,18 @@ const pulmonary = new Set([...fma.get('FMA7309'), ...fma.get('FMA7310'), ...fma.
 for (const part of ref.parts.filter(p => arteries(p) || veins(p))) {
   assert.ok(arteries(part) !== veins(part) && combined(part) && pulmonary.has(part.key));
 }
+const skinId = REF_INDEX.length + lungs.length + 1;
+ref.tissue = Skin.buildSkinModel(skinId);
+assert.equal(ref.tissue.size, 12);
+const renalStart = skinId + ref.tissue.size;
+ref.renal = AtlasRenderer.renalAtlas(renalStart);
 for (const [name,groups] of Object.entries(AnatomyBook.GROUPS)) {
-  const source=name==='organ_lungs'?ref.lungs.groups:ref.groups;
+  const source=name==='organ_lungs'?ref.lungs.groups:AnatomyBook.renalStudy(name)?ref.renal.groups:ref.groups;
   for (const group of groups) assert.ok(source.has(group), group);
 }
 
-const skinId=REF_INDEX.length + lungs.length + 1;
-ref.tissue = Skin.buildSkinModel(skinId);
-assert.equal(ref.tissue.size, 12);
-
 // These two HRA reference kidneys share neither spatial frame nor IDs
 // with the whole body, the lung study or the twelve skin components.
-const renalStart = skinId + ref.tissue.size;
-ref.renal = AtlasRenderer.renalAtlas(renalStart);
 assert.equal(ref.renal.parts.length, 46);
 assert.equal(triangleCount(ref.renal), 671424);
 assert.equal(new Set(ref.renal.parts.map(p => p.key)).size, 46);
@@ -852,6 +851,41 @@ for (const [side, count] of [['l', 9], ['r', 10]]) {
     }
   }
 }
+
+// Every view uses real selectable surfaces. A faint outline must not
+// replace the underlying pyramid in the interaction buffer.
+const renalImages = new Set(), renalKeys = new Set();
+assert.equal(AnatomyBook.renalViews.size, 15);
+for (const [key, study] of AnatomyBook.renalViews) {
+  assert.equal(AnatomyBook.renalStudy(key), study);
+  assert.ok(AtlasData.chapterImages[key].startsWith('data:image/webp;base64,'));
+  renalImages.add(AtlasData.chapterImages[key]);
+  const visible = ref.renal.parts.filter(study.include);
+  assert.ok(visible.length > 0 && !study.include(ref.parts[0]));
+  for (const p of visible) {
+    assert.ok(!study.outline?.(p));
+    if (p.peer) assert.ok(visible.includes(renalByKey.get(p.peer)));
+    if (study.side) assert.equal(p.side, study.side);
+    if (study.offset) assert.ok(study.offset(p).every(Number.isFinite));
+    renalKeys.add(p.key);
+  }
+  const pose = AnatomyBook.renalView(key, 1.6);
+  const phone = AnatomyBook.renalView(key, .55);
+  assert.deepEqual(phone.target, pose.target);
+  assert.ok(phone.radius >= pose.radius && pose.radius > 0);
+  assert.ok([pose.yaw, pose.pitch, ...pose.target].every(Number.isFinite));
+  const section = AnatomyBook.studyPlane(study);
+  if (!study.normal) {
+    assert.equal(section, null);
+    continue;
+  }
+  assert.ok(Math.abs(Math.hypot(...section.slice(0, 3)) - 1) < 1e-8);
+  assert.deepEqual(AnatomyBook.studyPlane(study, .5, true), section.map(v => -v));
+  assert.ok(AnatomyBook.studyPlane(study, 0)[3] < section[3]);
+  assert.ok(AnatomyBook.studyPlane(study, 1)[3] > section[3]);
+}
+assert.equal(renalImages.size, 15);
+assert.deepEqual(renalKeys, new Set(renalByKey.keys()));
 
 for (const part of ref.tissue.values()) {
   assert.ok(part.skinStudy && part.id >= skinId);

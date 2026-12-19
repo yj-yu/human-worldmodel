@@ -192,14 +192,18 @@
       parents = new Map(),
       searchable = entries.slice();
     if (ref)
-      for (const detail of [...cardiacViews.values(), ...brainViews.values()]) {
+      for (const detail of [...cardiacViews.values(), ...brainViews.values(), ...renalViews.values()]) {
         const { key, name, ko, small } = detail;
         const fields = [key, name, ko, small];
+        if (key === 'kidney-interior')
+          fields.push('Kidney interior', '신장 내부', '콩팥 내부', '신장 속', 'Renal section');
+        if (key === 'kidney-pyramids') fields.push('신장피라미드', '신추체', 'renal medulla', '신장 속질', '수질');
+        if (key === 'kidney-papilla') fields.push('신장유두', '신유두', 'renal papilla');
         searchable.push({
           key,
           caption: name,
           ko,
-          scope: brainStudy(key) ? 'Brain views' : 'Heart views',
+          scope: renalStudy(key) ? 'Kidney views' : brainStudy(key) ? 'Brain views' : 'Heart views',
           names: fields.map(canonical),
           words: fields.join(' ').toLowerCase(),
         });
@@ -483,6 +487,7 @@
   const arteryScope = (key) => key === 'cerebral_arteries' || key === 'cerebral_circle';
   const abdominalStudy = (key) => (Object.hasOwn(ABDOMEN, key) ? ABDOMEN[key] : null);
   const partStudy = (key) =>
+    renalStudy(key) ||
     brainStudy(key) ||
     cardiacStudy(key) ||
     vesselStudy(key) ||
@@ -491,6 +496,7 @@
     spineStudy(key) ||
     muscleStudy(key);
   function validStudy(key, scale, sub) {
+    if (renalStudy(key)) return scale === 3 && !sub;
     if (cardiacStudy(key)) return scale === 3 && sub === 'heart';
     if (gutStudy(key)) return scale === 3 && !sub;
     if (skullStudy(key) || spineStudy(key) || muscleStudy(key)) return scale === 2 && !sub;
@@ -773,6 +779,7 @@
   function nodeOf(part) {
     if (!part) return null;
     if (part.lungStudy) return 'organ_lungs';
+    if (part.renalStudy) return 'organ_kidneys';
     if (regionParent.has(part.group)) return regionParent.get(part.group);
     if (GROUPS.brain_cortex.includes(part.group)) return 'brain_cortex';
     if (HEART_GROUPS.includes(part.group)) return 'organ_heart';
@@ -930,6 +937,7 @@
     }
     for (const p of ref?.parts || []) register(p.key, p.name, p.ko, p.group, p);
     for (const p of ref?.lungs?.parts || []) register(p.key, p.name, p.ko, 'Lung study', p);
+    for (const p of ref?.renal?.parts || []) register(p.key, p.name, p.ko, 'Kidney study', p);
     return addConcepts(book, entries, ref);
   }
   // Each preset uses the coordinates of the nine-piece 3.0 reconstruction.
@@ -1635,7 +1643,9 @@
   );
   const cardiacStudy = (key) => cardiacViews.get(key);
   function heartView(key, aspect = 1, flip = false) {
-    const study = cardiacStudy(key);
+    return studyPose(cardiacStudy(key), aspect, flip);
+  }
+  function studyPose(study, aspect, flip) {
     const [x, y, z, r, fit, a, b, c] = study.frame;
     const direction = study.normal || (c == null ? null : [a, b, c]);
     const yaw = direction ? Math.atan2(direction[0], direction[2]) : a;
@@ -1649,7 +1659,9 @@
     };
   }
   function heartPlane(key, depth = 0.5, flip = false) {
-    const study = cardiacStudy(key);
+    return studyPlane(cardiacStudy(key), depth, flip);
+  }
+  function studyPlane(study, depth = 0.5, flip = false) {
     if (!study?.normal) return null;
     const side = flip ? 1 : -1;
     return [
@@ -1657,6 +1669,246 @@
       -0.001 * side * (study.distance + study.travel * (2 * depth - 1)),
     ];
   }
+  // HRA v1.3. Keys under kidney-* address the independent specimen.
+  // Long-axis planes follow the papillae of each kidney, in millimetres.
+  const renalViews = new Map();
+  const renalStudy = (key) => renalViews.get(key);
+  const renalGroups = ['renal-capsule', 'renal-cortex', 'renal-columns', 'renal-medulla'];
+  const renalRows = { capsule: [-1, 1], cortex: [1, 1], columns: [-1, -1], medulla: [1, -1] };
+  const renalOffsets = new Map();
+  for (const [region, [col, row]] of Object.entries(renalRows)) {
+    const a = 0.052 * col,
+      b = 0.063 * row;
+    const yaw = 0.312,
+      pitch = 0.493;
+    renalOffsets.set('renal-' + region, [
+      a * Math.cos(yaw) - b * Math.sin(yaw) * Math.sin(pitch),
+      b * Math.cos(pitch),
+      -a * Math.sin(yaw) - b * Math.cos(yaw) * Math.sin(pitch),
+    ]);
+  }
+  function renalView(key, aspect = 1, flip = false) {
+    return studyPose(renalStudy(key), aspect, flip);
+  }
+  function addRenalView(mode, name, ko, thumb, small, side, frame, notes, guide, options = {}) {
+    const key = 'kidney-' + mode;
+    const match = (p) => p.renalStudy && (!side || p.side === side);
+    const include = (p) =>
+      match(p) &&
+      (!options.roles || options.roles.includes(p.role)) &&
+      (!options.pairs || (p.letter && options.pairs.includes(p.letter)));
+    const study = {
+      name,
+      ko,
+      thumb,
+      small,
+      key,
+      caption: name,
+      frame,
+      notes,
+      guide,
+      side,
+      include,
+      colors: true,
+      groups: renalGroups,
+      labels: options.labels,
+      offset: options.layers ? (p) => renalOffsets.get(p.group) : null,
+      outline: options.outline ? (p) => match(p) && p.role === 'cortex' : null,
+    };
+    if (options.plane) {
+      const [x, y, z, position, travel, tilt] = options.plane;
+      const length = Math.hypot(x, y, z);
+      study.normal = [x / length, y / length, z / length];
+      study.distance = position / length;
+      study.travel = travel;
+      study.tilt = tilt;
+    }
+    GROUPS[key] = renalGroups;
+    renalViews.set(key, study);
+  }
+  const medulla = ['pyramid', 'papilla'];
+  const innerRenal = ['column', 'hilum', ...medulla];
+  addRenalView(
+    'interior',
+    'Left kidney section',
+    '왼쪽 신장 단면',
+    'Left section',
+    '왼쪽 단면',
+    'l',
+    [71, 303, -26, 223, 0.76],
+    'Trace the outer cortex into the columns between the pyramids. Move the plane to follow each pyramid toward its papilla.',
+    '겉질이 피라미드 사이에서 신장기둥으로 이어집니다. 절단면을 움직여 피라미드가 좁아지며 유두로 이어지는 부분을 찾아보세요.',
+    { plane: [0.259, 0.5476, 0.7957, 165.46, 25, -0.101] },
+  );
+  addRenalView(
+    'right',
+    'Right kidney section',
+    '오른쪽 신장 단면',
+    'Right section',
+    '오른쪽 단면',
+    'r',
+    [-64, 285, -13, 219, 0.77],
+    'Follow the medial indentation into the hilum. Glimpses of the papillae appear as the section crosses the sinus.',
+    '안쪽으로 파인 신장문을 따라가 보세요. 절단면이 신장굴을 지날 때 안으로 돌출된 신장유두가 보입니다.',
+    { plane: [-0.4588, 0.4566, 0.7622, 155.65, 26, -0.105] },
+  );
+  addRenalView(
+    'compare',
+    'Both kidneys in section',
+    '양쪽 신장 단면',
+    'Compare',
+    '좌우 비교',
+    null,
+    [4, 294, -19, 295, 1.565],
+    'One oblique plane runs near the papillae on both sides. The right kidney appears on the left of this anterior view.',
+    '하나의 비스듬한 절단면이 양쪽 신장유두 부근을 지납니다. 앞에서 보면 화면 왼쪽에 오른쪽 신장이 있습니다.',
+    { plane: [0.04705, 0.53144, 0.84579, 144.42, 28, -0.137] },
+  );
+  addRenalView(
+    'layers',
+    'Kidney layers',
+    '신장 층별 분리',
+    'Layers',
+    '층별 분리',
+    'l',
+    [71, 303, -26, 449, 0.876, 0.312, 0.493],
+    'Compare the capsule and outer cortex above with the column and the pyramids below. All four groups keep the same scale.',
+    '위쪽의 피막과 겉질, 아래쪽의 신장기둥과 피라미드를 비교해 보세요. 왼쪽 신장의 네 묶음을 같은 축척으로 펼쳤습니다.',
+    { layers: true },
+  );
+  addRenalView(
+    'capsule',
+    'Renal capsule',
+    '신장피막',
+    'Capsule',
+    '피막',
+    'l',
+    [71, 303, -25, 221, 0.775, 0.79, 0.34],
+    'Rotate the left kidney to see the fibrous capsule around the outside and the indentation on the medial border.',
+    '왼쪽 신장을 돌려 바깥을 둘러싼 섬유성 피막과 안쪽 모서리가 움푹 들어간 곳을 살펴보세요.',
+    { roles: ['capsule'] },
+  );
+  addRenalView(
+    'columns',
+    'Renal columns',
+    '신장기둥',
+    'Columns',
+    '신장기둥',
+    'l',
+    [75, 302, -25, 202, 0.841, -0.14, 0.483],
+    'With the outer cortex hidden, the columns stand out between adjacent renal pyramids.',
+    '바깥 겉질을 숨긴 모습입니다. 이웃한 신장피라미드 사이로 들어가는 신장기둥을 살펴보세요.',
+    { roles: innerRenal },
+  );
+  addRenalView(
+    'hilum',
+    'Renal hilum',
+    '신장문',
+    'Hilum',
+    '신장문',
+    'r',
+    [-63, 286, -13, 201, 0.785, 0.367, 0.464],
+    'Look into the medial opening of the right kidney. The paler papillae point toward its interior.',
+    '오른쪽 신장의 안쪽이 오목하게 들어간 부분을 보세요. 옅은 색의 유두가 안으로 돌출되어 있습니다.',
+    { roles: innerRenal },
+  );
+  addRenalView(
+    'pyramids',
+    'Renal pyramids',
+    '양쪽 신장피라미드',
+    'Pyramids',
+    '피라미드',
+    null,
+    [4, 294, -19, 292, 1.56, 0.07, 0.472],
+    'The translucent outlines show the position of the 19 pyramids in this reference specimen. The number and shape vary between people.',
+    '반투명한 겉질 안에 이 표본의 피라미드 19개가 보입니다. 피라미드의 수와 모양은 사람마다 다릅니다.',
+    { roles: medulla, outline: true },
+  );
+  addRenalView(
+    'left-pyramids',
+    'Left renal medulla',
+    '왼쪽 신장 속질',
+    'Left medulla',
+    '왼쪽 속질',
+    'l',
+    [75, 304, -25, 211, 0.761, -0.14, 0.483],
+    'This left kidney has nine separately labelled pyramids. The light tips are the renal papillae.',
+    '이 왼쪽 신장의 피라미드 9개와 밝은 색의 끝부분인 신장유두를 하나씩 선택해 보세요.',
+    { roles: medulla, outline: true },
+  );
+  addRenalView(
+    'right-pyramids',
+    'Right renal medulla',
+    '오른쪽 신장 속질',
+    'Right medulla',
+    '오른쪽 속질',
+    'r',
+    [-63, 287, -13, 211, 0.751, 0.179, 0.49],
+    'Follow the ten pyramids of the right kidney toward their papillae. Select a tip to locate its pyramid.',
+    '이 오른쪽 신장의 피라미드 10개와 유두를 살펴보세요. 끝부분을 선택하면 짝을 이루는 피라미드를 찾을 수 있습니다.',
+    { roles: medulla, outline: true },
+  );
+
+  addRenalView(
+    'pyramid',
+    'Pyramid and papilla',
+    '피라미드와 유두',
+    'One pyramid',
+    '한 쌍',
+    'l',
+    [77, 302, -29, 58, 1.26, -0.917, 0.397],
+    'Follow the striations to the apex of pyramid F. Its papilla has a separate selection ID.',
+    '왼쪽 F 피라미드의 결이 모이는 곳을 따라가 보세요. 끝의 신장유두를 따로 선택할 수 있습니다.',
+    { roles: medulla, pairs: 'f' },
+  );
+  addRenalView(
+    'papilla',
+    'Tip of a renal pyramid',
+    '신장유두 확대',
+    'Papilla',
+    '유두 확대',
+    'r',
+    [-70, 299.1, -6.79, 31, 1.242, 0.392, 0.631],
+    'This close view shows the tip of pyramid E on the right. The colour boundary follows the edge shared by the two source surfaces.',
+    '오른쪽 E 피라미드의 끝을 확대했습니다. 색이 달라지는 경계는 원본에서 두 표면이 만나는 선입니다.',
+    { roles: medulla, pairs: 'e' },
+  );
+  addRenalView(
+    'lower',
+    'Lower pole of the right kidney',
+    '오른쪽 신장 아래극',
+    'Lower pole',
+    '아래극',
+    'r',
+    [-64, 261, 4, 89, 0.953, 0.343, 0.631],
+    'Compare the four neighbouring pyramids near the lower pole. Rotate the group to inspect the spacing between their papillae.',
+    '오른쪽 신장 아래극 부근의 피라미드 네 개를 비교합니다. 돌려서 유두 사이의 간격을 살펴보세요.',
+    { roles: medulla, pairs: 'ghij' },
+  );
+  addRenalView(
+    'upper',
+    'Upper pole of the left kidney',
+    '왼쪽 신장 위쪽 단면',
+    'Upper pole',
+    '위쪽 단면',
+    'l',
+    [65.036, 326.156, -40.588, 136, 1.092],
+    'This transverse section passes through the upper part of the left kidney. Move toward the pole and watch the number of intersected pyramids change.',
+    '왼쪽 신장의 위쪽을 가로로 잘랐습니다. 위쪽 끝으로 절단면을 옮기면 피라미드가 몇 개씩 보이는지 살펴보세요.',
+    { plane: [-0.213, 0.827, -0.521, 277.28, 29, -0.14] },
+  );
+  addRenalView(
+    'short-axis',
+    'Short axis of the left kidney',
+    '왼쪽 신장 단축 단면',
+    'Short axis',
+    '단축 단면',
+    'l',
+    [71, 303, -26, 137, 1.079],
+    'This plane crosses the long axis of the left kidney. Slide toward either pole and compare the width of the cortex.',
+    '왼쪽 신장의 긴 축을 가로질러 자릅니다. 위쪽과 아래쪽으로 절단면을 옮겨 겉질의 폭을 비교하세요.',
+    { plane: [-0.213, 0.827, -0.521, 249.28, 57, -0.093] },
+  );
   // Direction relative to the heart determines membership. The pulmonary
   // arteries and veins retain the opposite color convention from the limbs.
   const vesselTrees = {
@@ -3244,6 +3496,7 @@
     ['digestion', 'Digestion', 'system-digestive'],
     ['liver', 'Liver', 'liver'],
     ['kidneys', 'Kidneys', 'kidneys'],
+    ['kidney-interior', 'Inside the kidney', 'kidney-interior'],
   ];
   function studioChapters(ctx) {
     const {
@@ -3275,6 +3528,7 @@
       if (ui.flow) return 'heart-flow';
       if (state.subFocus === 'heart') return ui.cut ? 'valve' : 'heart';
       if (state.subFocus === 'liver') return 'liver';
+      if (renalStudy(ui.only) || ref.byKey.get(ui.only)?.renalStudy) return 'kidney-interior';
       if (abdominalStudy(ui.only)) return 'kidneys';
       if (ui.only === 'organ_lungs' || ref.byKey.get(ui.only)?.lungStudy) return 'lungs';
       if (airwayStudy(ui.only)) return 'respiratory';
@@ -3330,7 +3584,7 @@
         showToast('Open the reference atlas to explore the illustrated views.');
         return false;
       }
-      if (lungRoute(id)) return visit(id);
+      if (lungRoute(id) || renalStudy(id)) return visit(id);
       if (id === 'digestion') return ctx.gut.change('tract');
       if (id === 'skin') return showSkin();
       if (id === 'skull') return ctx.skull.change('surface');
@@ -3384,7 +3638,7 @@
       if (skinDetail(id)) return showSkin(id);
       if (id === 'skin-section') return showSkin();
       if (id === 'skin-split' || id === 'skin-inside') return showSkin(null, false, id.slice(5));
-      if (lungRoute(id)) return visit(id);
+      if (lungRoute(id) || renalStudy(id)) return visit(id);
       const digestive = {
         'oral-cavity': 'oral',
         'teeth-gums': 'mouth',
@@ -3487,6 +3741,10 @@
     cardiacStudy,
     heartView,
     heartPlane,
+    renalViews,
+    renalStudy,
+    renalView,
+    studyPlane,
     brainViews,
     brainStudy,
     neuralView,
