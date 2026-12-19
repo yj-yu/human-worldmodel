@@ -161,6 +161,14 @@ for (const [key, part] of ref.tissue) {
   const small = mobileSkin.get(key);
   assert.equal(part.id, small.id);
   checkGeometry(small, small.geometry);
+  assert.equal(part.geometry.fibers.length, part.n * 4);
+  assert.ok(part.geometry.fibers.every(Number.isFinite), key);
+  assert.equal(small.geometry.fibers, undefined);
+  assert.deepEqual(small.offset, part.offset);
+  for (const axis of [0, 1, 2]) {
+    const moved = part.bounds.center[axis] + part.offset[axis];
+    assert.ok(Math.abs(moved - part.splitBounds.center[axis]) < 1e-9);
+  }
   simpleTriangles += small.m;
   skinTriangles += part.m;
   for (const solid of part.sections) {
@@ -168,7 +176,24 @@ for (const [key, part] of ref.tissue) {
     assert.ok(solid.start >= 0 && solid.start + 3 * solid.m <= part.geometry.indices.length, key);
   }
 }
-assert.ok(simpleTriangles < skinTriangles / 3);
+assert.ok(skinTriangles > 500_000);
+assert.ok(simpleTriangles < skinTriangles / 5);
+
+// The epidermal and dermal sheets meet even at a papilla. Section shading
+// samples the same pair of heights as the geometry, including near pores.
+const epidermis = ref.tissue.get('skin-epidermis');
+const dermis = ref.tissue.get('skin-dermis');
+const { cols, rows } = epidermis.sheet;
+const gridLength = 3 * cols * rows;
+assert.deepEqual(dermis.geometry.positions.subarray(0, gridLength),
+  epidermis.geometry.positions.subarray(gridLength, 2 * gridLength));
+for (let i = 1; i < gridLength; i += 3) {
+  const top = epidermis.geometry.positions[i];
+  const seam = dermis.geometry.positions[i];
+  assert.ok(top > seam && top >= .001 && top <= .0015 && seam >= .0008 && seam <= .0013);
+}
+assert.ok(epidermis.splitBounds.min[1] > dermis.splitBounds.max[1]);
+assert.ok(dermis.splitBounds.min[1] > ref.tissue.get('skin-subcutis').splitBounds.max[1]);
 assert.ok(ref.tissue.get('skin-follicle').bounds.min[2] < -0.001);
 assert.ok(ref.tissue.get('skin-follicle').detailBounds.min[2] > 0);
 const fat = ref.tissue.get('skin-subcutis');

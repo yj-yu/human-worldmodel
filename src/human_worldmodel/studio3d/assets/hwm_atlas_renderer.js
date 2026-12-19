@@ -1177,6 +1177,35 @@
     return null;
   }
 
+  // Resample both heights of the actual epidermal sheet on arbitrary
+  // section planes. This tiny map is produced from the matching grid vertices.
+  function skinBoundaries(gl, surface) {
+    const { cols, rows } = surface.sheet;
+    const grid = surface.geometry.positions,
+      n = cols * rows;
+    const heights = new Uint8ClampedArray(2 * n);
+    for (let i = 0; i < n; i++) {
+      heights[2 * i] = Math.round((grid[3 * i + 1] * 1000 - 1) * 510);
+      heights[2 * i + 1] = Math.round((grid[3 * (i + n) + 1] * 1000 - 0.8) * 510);
+    }
+    const map = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE5);
+    gl.bindTexture(gl.TEXTURE_2D, map);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, cols, rows, 0, gl.RG, gl.UNSIGNED_BYTE, heights);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    for (const mode of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+      gl.texParameteri(gl.TEXTURE_2D, mode, gl.LINEAR);
+    for (const mode of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+      gl.texParameteri(gl.TEXTURE_2D, mode, gl.CLAMP_TO_EDGE);
+    gl.activeTexture(gl.TEXTURE0);
+    const dx = grid[3 * (n - 1)] - grid[0],
+      dz = grid[3 * (n - 1) + 2] - grid[2];
+    const x = (cols - 1) / (cols * dx),
+      z = (rows - 1) / (rows * dz);
+    return { map, uv: [x, z, 0.5 / cols - grid[0] * x, 0.5 / rows - grid[2] * z] };
+  }
+
   function materialPalette(gl, parts) {
     const rows = Math.ceil((parts.length + 1) / 256);
     const pixels = new Uint8Array(rows * 256 * 4);
@@ -1259,6 +1288,12 @@
     bronchi: 17,
     airway: 18,
     aortic: 19,
+    'skin-follicle': 20,
+    'skin-sebaceous': 21,
+    'skin-sweat': 22,
+    'skin-pili': 23,
+    'skin-receptor': 24,
+    'skin-ending': 25,
   });
 
   // Use the same clipping convention and vertex program in all three
@@ -1297,9 +1332,9 @@
   const MOTION_FS =
     interactionHeader +
     `
-    in vec3 normal;
+    centroid in vec3 normal;
     in vec4 weave;
-    in float ao;
+    centroid in float ao;
     uniform vec3 eye,tint,up,right;
     uniform highp usampler2D materialCodes;
     uniform int kind,route,selected,hovered;
@@ -1308,7 +1343,7 @@
       ${clipFragment}
       vec3 V=normalize(eye-pos);
       vec3 N=normalize(normal);
-      if(dot(N,V)<0.)N=-N;
+      if(dot(N,V)<0.&&(kind<7||cutting))N=-N;
       float nv=clamp(dot(N,V),0.,1.);
       float rim=(1.-nv)*(1.-nv);
       if(kind==1){
@@ -1460,9 +1495,10 @@
     uniform vec3 shift;
     uniform bool cutting;
     uniform vec4 plane;
-    out vec3 pos, normal, local;
+    out vec3 pos, local;
+    centroid out vec3 normal;
     flat out int id;
-    out float ao;
+    centroid out float ao;
     void main(){
       id=int(attrs.x+0.5);
       vec3 center=vec3(0.026,1.303,0.044);
@@ -1481,18 +1517,20 @@
   const detailFragment = (kind) => `#version 300 es
     precision highp float;
     precision highp int;
-    in vec3 pos, normal, local;
+    in vec3 pos, local;
+    centroid in vec3 normal;
     in vec4 weave;
     uniform highp sampler3D noiseField;
     uniform highp usampler2D materialCodes;
-    uniform highp sampler2D sectionEdges;
+    uniform highp sampler2D sectionEdges,skinDepth;
+    uniform vec4 skinUV;
     uniform highp sampler2DShadow shadows;
     uniform highp sampler2D lightDepth;
     uniform float depthSpan;
     uniform mat4 toLight;
     uniform bool shaded;
     flat in int id;
-    in float ao;
+    centroid in float ao;
     uniform vec3 eye, tint, up, right, shift;
     uniform vec4 plane;
     const int kind=${kind};
@@ -1543,6 +1581,23 @@
       }
       return sqrt(max(best,vec2(0.)));
     }
+    // A gently perturbed cell mosaic. Return the distance from the
+    // membrane and the local radial direction for stable, filtered relief.
+    vec4 skinCell(vec2 p){
+      vec2 f=fract(p),base=floor(p),radial=vec2(0.);
+      vec2 best=vec2(9.);
+      for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+        vec2 cell=vec2(x,y);
+        vec3 a=fract((base+cell).xyx*vec3(.1031,.1030,.0973));
+        a+=dot(a,a.yzx+33.33);
+        vec2 d=f-cell-.127-.746*fract((a.xx+a.yz)*a.zy);
+        float r=dot(d,d);
+        if(r<best.x)radial=d;
+        best=vec2(min(best.x,r),min(best.y,max(best.x,r)));
+      }
+      best=sqrt(best);
+      return vec4(radial,best.x,best.y-best.x);
+    }
     vec3 microNormal(vec3 n,float bump){
       vec3 x=dFdx(pos), y=dFdy(pos);
       vec3 u=cross(y,n),v=cross(n,x);
@@ -1563,7 +1618,9 @@
       bool activePart=selected==id;
       vec3 V=normalize(eye-pos);
       vec3 N=normalize(normal);
-      if(dot(N,V)<0.) N=-N;
+      // At grazing angles a smooth normal can face just beyond the
+      // silhouette. Do not invert the lighting on closed skin surfaces.
+      if(dot(N,V)<0.&&(kind<7||cutting))N=-N;
       float ndv=clamp(dot(N,V),0.,1.);
       float rim=pow(1.-ndv,2.);
       float alpha=opacity;
@@ -1694,40 +1751,160 @@
         gloss=mix(.29,.18,film)+.047*(thread-.5);
         spec=.012+.009*film+.007*line;
       } else if(kind>=7) {
-        vec3 localMM=local*1000.;
-        float fine=noise3(localMM*39.1);
-        float spots=noise3(localMM*9.6);
-        float field=noise3(localMM*3.2);
-        float detail=noise3(localMM*104.);
-        color*=.78+.13*fine+.14*spots+.16*field+.042*detail;
-        if(kind==8||kind==9){
-          gloss=.226;
-          spec=.012;
+        vec3 p=local*1000.;
+        float fine=noise3(p*48.7),mid=noise3(p*14.7);
+        float field=noise3(p*4.32),grain=noise3(p*126.);
+        float pixel=max(length(dFdx(p)),length(dFdy(p)));
+        float close=1.-smoothstep(.007,.018,pixel);
+        color*=.818+.115*fine+.102*mid+.121*field+.026*grain;
+        gloss=.315;
+        spec=.010;
+        if(kind==11||kind==12){
+          // For cut faces use the grid heights. For the exterior use the
+          // interpolated distances from the exact, piecewise linear surface.
+          vec2 heights=vec2(1.,.80)+.5*texture(skinDepth,local.xz*skinUV.xy+skinUV.zw).rg;
+          float below=cutting?heights.x-p.y:weave.y;
+          float basal=cutting?p.y-heights.y:weave.z;
+          if(kind==11){
+            float top=cutting?0.:max(0.,weave.w);
+            vec3 warp=p+.054*vec3(field,mid,field-mid)+.011*vec3(mid,fine,fine-mid);
+            vec2 relief=vec2(warp.x+.23*warp.z,warp.z-.29*warp.x);
+            vec4 plates=skinCell(relief*7.92+.062*mid+.026*fine);
+            float fissure=1.-smoothstep(.014,.138,plates.w);
+            float valleys=1.-smoothstep(.008,.118,abs(noise3(warp*vec3(8.,1.9,15.)+plates.z*.36)-.50));
+            float pores=(1.-smoothstep(.026,.097,plates.z))*smoothstep(.34,.66,field);
+            float creases=abs(noise3(warp*vec3(3.54,1.,18.))-.49);
+            float fineLines=1.-smoothstep(.018,.144,creases);
+            float rough=.307*fissure+.251*valleys+.766*pores+.128*fineLines;
+            vec3 surface=vec3(.942,.687,.494);
+            surface*=.766+.201*field+.118*mid+.146*fine-.328*rough;
+            surface+=vec3(.021,.032,.038)*(grain-.39);
+            // Flatten the corneocytes towards the outside. The deeper
+            // stratum is more cellular and has a warmer basal seam.
+            float horn=1.-smoothstep(.022,.034,below+.006*(mid-.5));
+            float basalRow=1.-smoothstep(.009,.034,basal+.013*(fine-.52));
+            float granules=1.-smoothstep(.004,.013,abs(below-.040+.009*(mid-.5)));
+            float xz=abs(normal.z)>abs(normal.x)?p.x:p.z;
+            vec4 cells=skinCell(vec2(xz*33.,(p.y+.63*below)*54.)+vec2(mid,field)*.29);
+            float membrane=1.-smoothstep(.014,.14,cells.w);
+            float nucleus=1.-smoothstep(.042,.229,cells.z);
+            float scales=sin(661.*below+8.*field+1.68*fine);
+            vec3 inner=mix(vec3(.918,.582,.455),vec3(.629,.302,.272),.87*basalRow);
+            inner=mix(inner,vec3(.994,.796,.599),horn);
+            inner*=.87+.095*mid+.12*fine+.052*grain+.051*field;
+            inner*=1.-.141*granules-(.37+.63*close)*(.182*nucleus+.097*membrane)*(1.-horn)
+              +.048*scales*horn*close;
+            color=mix(inner,surface,top);
+            N=organicNormal(N,warp*13.1,.074+.096*top);
+            N=organicNormal(N,warp*55.,.067+.118*top);
+            N=organicNormal(N,p*123.,.057);
+            vec2 ramp=plates.xy*(.122+.185*fissure-.68*pores);
+            N=normalize(N+top*vec3(ramp.x,0.,ramp.y));
+            gloss=.362-.074*top+.042*fine;
+            spec=.012+.005*top;
+          }else{
+            float papillary=1.-smoothstep(.015,.404,below);
+            // Two oblique, interlacing populations of collagen bundles.
+            vec3 warp=p+.072*vec3(mid,field,mid-field);
+            vec3 a=vec3(p.x+.29*p.z,p.y+.19*p.x+.036*sin(9.*p.x)+.087*field,p.z-.41*p.x);
+            vec3 b=vec3(p.z-.56*p.x,p.y-.34*p.x-.033*sin(11.*p.x+.87)+.067*field,p.z+.71*p.x);
+            float strand=noise3(a*vec3(2.29,56.,6.7)+mid*.47);
+            float crossThread=noise3(b*vec3(4.9,79.,4.22)+fine*.29);
+            float threads=mix(strand,crossThread,smoothstep(.22,.81,field));
+            float wisp=noise3(a*vec3(4.23,181.,16.4)+.35*field);
+            float glint=smoothstep(.48,.924,threads);
+            color*=.814+.166*field+.113*mid+.135*threads+.051*wisp;
+            color+=vec3(.132,.113,.102)*glint+vec3(.065,.076,.067)*papillary;
+            color+=vec3(.088,.128,.097)*(wisp-.5);
+            color=mix(color,vec3(.805,.282,.222),.115*smoothstep(.651,.774,mid));
+            color*=.876+.124*smoothstep(0.,.064,below);
+            N=organicNormal(N,warp*6.7,.092);
+            N=organicNormal(N,a*vec3(3.83,49.,11.),.156);
+            N=organicNormal(N,b*vec3(8.2,89.,7.),.09);
+            gloss=.35-.096*glint;
+            spec=.009+.006*glint;
+          }
+        }else if(kind==10){
+          vec2 cells=lobules(p*vec3(5.28,5.07,4.59)+.138*field);
+          float capsule=1.-smoothstep(.007,.094,cells.y-cells.x);
+          float large=cutting||weave.w<1.5?1.:0.;
+          float tissue=1.-smoothstep(.034,.17,abs(mid-.52));
+          vec3 volume=mix(color*(1.14-.28*cells.x),vec3(1.,.884,.654),.64*capsule);
+          float web=smoothstep(.49,.907,fine)*(.22+.78*close);
+          vec3 lobule=mix(color,vec3(.98,.853,.651),.27*web+.12*tissue);
+          lobule*=.952+.146*mid+.092*field;
+          color=mix(lobule,volume,large);
+          if(!cutting&&weave.w>3.5)color=vec3(.981,.803,.58)*(.86+.19*fine);
+          N=organicNormal(N,p*24.,.186);
+          N=organicNormal(N,p*63.,.085);
+          if(!cutting){
+            vec3 relief=microNormal(N,-.000009*capsule-.000013*cells.x);
+            N=normalize(mix(N,relief,large));
+          }
+          gloss=.26-.04*web;
+          spec=.017;
+        }else if(kind==9){
+          // Circumferential coordinates follow the curve, so the cuticle
+          // highlights stay parallel to the hair, even across the tube seam.
+          vec2 q=weave.xy;
+          float lengthwise=weave.z;
+          float strand=noise3(vec3(q*13.3,lengthwise*2.41));
+          float ridges=sin(lengthwise*338.+2.42*strand+.3*fine)*close;
+          float edge=smoothstep(.43,.817,strand);
+          color*=.62+.58*strand+.136*mid+.083*ridges;
+          color=mix(color,vec3(.59,.333,.188),.18*edge+.43*weave.w);
+          N=organicNormal(N,vec3(q*9.,lengthwise*1.34),.157);
+          N=organicNormal(N,vec3(q*28.,lengthwise*3.4),.092);
+          gloss=.186+.093*strand;
+          spec=.014+.012*edge;
+        }else if(kind==8){
+          float fineVessel=weave.w;
+          vec3 capillary=vec3(.847,.214,.227);
+          color=mix(color,capillary,.44*fineVessel);
+          color*=.93+.142*mid;
+          N=organicNormal(N,p*39.,.053);
+          gloss=.232;
+          spec=.015;
         }else{
-          N=microNormal(N,field*.000006+spots*.000005+fine*.0000024+detail*.0000004);
-          gloss=.31;
-          spec=.008;
-          color+=vec3(.13,.07,.029)*smoothstep(.66,.86,spots);
-          if(kind==10){
-            // Adjacent fragments can straddle the cut face. Evaluate the
-            // height field across the whole quad before fading the effect.
-            vec2 cells=lobules(localMM*vec3(4.78,5.23,4.59)+.12*field);
-            float capsule=1.-smoothstep(.008,.08,cells.y-cells.x);
-            vec3 fat=mix(color*(1.14-.28*cells.x),vec3(1.,.89,.70),.71*capsule);
-            float amount=cutting?1.:1.-smoothstep(.273,.307,localMM.z);
-            color=mix(color,fat,amount);
-            if(!cutting){
-              vec3 lobular=microNormal(N,-.000007*capsule-.000013*cells.x);
-              N=normalize(mix(N,lobular,amount));
+          N=organicNormal(N,p*17.3,.138);
+          N=organicNormal(N,p*54.,.085);
+          if(organ==${organs['skin-follicle']}&&!cutting){
+            float striae=noise3(vec3(weave.xy*18.,weave.z*4.9));
+            if(weave.w<2.5){
+              color=mix(vec3(.802,.391,.349),vec3(1.,.794,.616),weave.w-1.);
+              color*=.763+.219*striae+.127*mid+.083*field;
+              N=organicNormal(N,vec3(weave.xy*9.,weave.z*4.),.13);
+            }else{
+              color=mix(vec3(.613,.251,.232),vec3(.954,.542,.418),weave.w-3.);
+              color*=.711+.245*mid+.212*fine+.06*grain;
             }
-          }else if(kind==11){
-            float groove=abs(noise3(vec3(localMM.x*15.,localMM.y*31.,localMM.z*5.)+.29*spots)-.54);
-            float ridge=1.-smoothstep(.012,.112,groove);
-            color*=1.05-.105*ridge;
-            N=microNormal(N,spots*.000005+fine*.0000017-ridge*.0000025);
-          }else if(kind==12){
-            float strands=noise3(vec3(localMM.x+localMM.z*.4,localMM.y,localMM.z)*vec3(4.,39.,18.)+field);
-            color+=vec3(.11,.09,.06)*(strands-.44);
+            gloss=.273;
+            spec=.014;
+          }else if(organ==${organs['skin-pili']}){
+            float strand=noise3(vec3(weave.xy*6.97,weave.z*5.37));
+            color*=.734+.396*strand+.121*mid;
+            color+=vec3(.081,.026,.009);
+            gloss=.263;
+          }else if(organ==${organs['skin-sweat']}){
+            float duct=step(1.5,weave.w);
+            color=mix(vec3(.349,.701,.714),vec3(.732,.904,.791),duct);
+            color*=.839+.227*fine+.079*grain+.062*mid;
+            if(duct>.5&&!cutting)color*=.37+.63*smoothstep(.28,.646,length(weave.xy));
+            gloss=.247;
+            spec=.017;
+          }else if(organ==${organs['skin-sebaceous']}){
+            float core=smoothstep(.293,.711,mid);
+            color=mix(color,vec3(.984,.824,.57),.45*core);
+            color*=.89+.118*mid+.127*fine;
+            gloss=.276;
+            spec=.015;
+          }else if(organ==${organs['skin-receptor']}){
+            color=weave.w>2.5?vec3(1.,.662,.188):mix(vec3(.705,.349,.229),vec3(.997,.814,.549),weave.w-1.);
+            color*=.88+.192*fine+.075*grain;
+          }else{
+            float bundle=noise3(vec3(weave.xy*5.88,weave.z*6.));
+            color*=.894+.24*bundle;
+            spec=.011;
           }
         }
       } else if(kind==5&&organ==${organs.heart}){
@@ -1891,7 +2068,7 @@
       vec3 base=pow(max(vec3(.007),color),vec3(2.2));
       vec3 lights=vec3(1.,.89,.81)*1.50*keyDiffuse
         +vec3(.6,.77,1.)*.28*max(nf,0.)+vec3(.35,.80,1.)*.48*max(nb,0.);
-      float diffuseAO=pow(.24+.76*ao,1.45);
+      float diffuseAO=pow(.24+.76*clamp(ao,0.,1.),1.45);
       if(exposed && kind>=7)diffuseAO=mix(diffuseAO,1.,.51);
       vec3 indirect=base*(.071+.048*N.y+.062*ndv);
       vec3 linear=(base*lights+indirect)*diffuseAO;
@@ -2209,7 +2386,18 @@
       }
       return { segments, part, batches };
     }
-    let detail, interactive, selection, target, noise, palette, edgeMap, contextPass, lightPass, cellPick, locate;
+    let detail,
+      interactive,
+      selection,
+      target,
+      noise,
+      palette,
+      skinField,
+      edgeMap,
+      contextPass,
+      lightPass,
+      cellPick,
+      locate;
     const sampleLimit = 960;
     let previous = null,
       smallTissue = null;
@@ -2225,6 +2413,7 @@
             kind,
             layer,
             color,
+            parts: [p],
             triangles: p.m,
             geometry: gl ? null : p.geometry,
             mesh: gl ? renderer.uploadMesh(p.geometry) : null,
@@ -2255,6 +2444,7 @@
       selection = pass(PICK_FS, 'Anatomy selection');
       noise = textureNoise(gl);
       palette = materialPalette(gl, allParts);
+      skinField = skinBoundaries(gl, tissue.get('skin-epidermis'));
       edgeMap = sectionTexture(gl);
       const frames = new Map();
       for (const batch of [
@@ -2396,6 +2586,13 @@
         gl.uniform1i(uni.noiseField, 0);
         gl.uniform1i(uni.materialCodes, 2);
         gl.uniform1i(uni.sectionEdges, 3);
+        if (uni.skinDepth) {
+          gl.activeTexture(gl.TEXTURE5);
+          gl.bindTexture(gl.TEXTURE_2D, skinField.map);
+          gl.uniform1i(uni.skinDepth, 5);
+          gl.uniform4fv(uni.skinUV, skinField.uv);
+          gl.activeTexture(gl.TEXTURE0);
+        }
         gl.uniformMatrix4fv(uni.camera, false, view);
         gl.uniform3fv(uni.eye, camera.getEyePosition());
         gl.uniform3fv(uni.up, camera.getUpDirection());
@@ -2405,7 +2602,7 @@
         gl.uniform1i(uni.selected, opt.selected?.id || 0);
         gl.uniform1i(uni.hovered, opt.hover?.id || 0);
         gl.uniform1f(uni.beat, opt.beat || 0);
-        gl.uniform1i(uni.exposed, opt.study && (opt.inside || opt.only || opt.plane) ? 1 : 0);
+        gl.uniform1i(uni.exposed, opt.study && (opt.inside || opt.only || opt.plane || opt.spread) ? 1 : 0);
         gl.uniform1i(uni.cutting, 0);
         lightPass.bind(uni, light.enabled);
         return uni;

@@ -283,6 +283,7 @@
       part: null,
       study: false,
       inside: false,
+      splitSkin: false,
       lungMode: 'surface',
       flow: 0,
       hiddenTissues: new Set(),
@@ -385,6 +386,14 @@
       const w = vf();
       if (ui.flow) return circulation.view(w);
       if (lung.whole()) return lung.view(w);
+      if (skinSeparated())
+        return {
+          target: [0, 0.00002, -0.00038],
+          radius: 0.00976 / Math.min(1, w / (w < 0.94 ? 1.135 : 1.27)),
+          yaw: 0.37,
+          pitch: 0.26,
+          fovDeg: 33,
+        };
       if (ui.study)
         return {
           target: [0, 0.00023, -0.00038],
@@ -496,6 +505,7 @@
         part: null,
         study: false,
         inside: false,
+        splitSkin: false,
         lungMode: 'surface',
         flow: 0,
         hiddenTissues: new Set(),
@@ -539,6 +549,7 @@
         'part',
         'study',
         'inside',
+        'splitSkin',
         'lungMode',
         'flow',
         'only',
@@ -581,7 +592,7 @@
       if (ref && key === 'organ_lungs') return lung.separated() ? ref.lungs.splitBounds : ref.lungs.bounds;
       if (ref?.byKey.has(key)) {
         const part = ref.byKey.get(key);
-        if (part.lungStudy && lung.separated()) return part.splitBounds;
+        if ((part.lungStudy && lung.separated()) || (part.skinStudy && skinSeparated())) return part.splitBounds;
         if (ui.study && !ui.only && !ui.inside && !ui.cut && part.detailBounds) return part.detailBounds;
         return part.bounds;
       }
@@ -688,6 +699,11 @@
         (state.activeScale === 4 ? 'brain_cortex' : state.activeScale === 3 ? 'torso' : 'dermal_shell');
       if (ui.only === 'tract_digestive' && !ui.focus)
         return { min: [-0.18, 0.816, -0.08], max: [0.18, 1.28, 0.15] };
+      if (skinSeparated() && !ui.focus) {
+        const corners = [];
+        for (const p of ref.tissue.values()) corners.push(...p.splitBounds.min, ...p.splitBounds.max);
+        return MathLib.computeBounds(corners);
+      }
       if (ui.study && !ui.only && !ui.focus)
         return { min: [-0.00244, -0.00147, -0.00138], max: [0.00244, 0.0013, 0.0007] };
       return selectedBounds(key) || { min: [-0.27, 0.94, -0.14], max: [0.27, 1.49, 0.16] };
@@ -821,6 +837,7 @@
         ref.render(camera, {
           study: true,
           inside: ui.inside,
+          spread: skinSpread(),
           layers: {},
           mask,
           only: ref.tissue.get(ui.only),
@@ -977,7 +994,15 @@
       refresh();
       return true;
     }
-    function showSkin(key = null, zoom = false) {
+    const skinSeparated = () => ui.study && !ui.only && ui.splitSkin;
+    let layerFlight = null;
+    function skinSpread() {
+      const target = Number(skinSeparated());
+      const flight = camera._fly;
+      if (!flight || flight !== layerFlight?.flight) return target;
+      return MathLib.lerp(layerFlight.start, target, MathLib.Easing.cubicInOut(flight.elapsed / flight.duration));
+    }
+    function showSkin(key = null, zoom = false, mode = 'solid') {
       if (!ref || scene.customMeshes.size) {
         showToast('Open the reference atlas to explore the skin model.');
         return false;
@@ -988,7 +1013,8 @@
       if (!ui.study) setScale(1, true);
       Object.assign(ui, {
         study: true,
-        inside: false,
+        inside: mode === 'inside',
+        splitSkin: mode === 'split',
         part: ref.tissue.get(key) || null,
         only: null,
         where: null,
@@ -1007,12 +1033,21 @@
       refresh();
       return true;
     }
-    function showInside(value) {
-      if (!ui.study || ui.only || ui.inside === value) return;
+    function setSkinMode(mode) {
+      const split = mode === 'split',
+        inside = mode === 'inside';
+      if (!ui.study || ui.only || (ui.inside === inside && ui.splitSkin === split)) return;
+      const refit = ui.splitSkin !== split,
+        start = skinSpread();
       saveView();
-      ui.inside = value;
-      ui.hover = null;
+      Object.assign(ui, { inside, splitSkin: split, hover: null });
       $('mobile-selection').hidden = true;
+      if (refit) {
+        ui.focus = null;
+        ui.free = false;
+        framePreset(activeCamera());
+        if (camera._fly) layerFlight = { flight: camera._fly, start };
+      }
       refresh();
     }
     function choose(key) {
@@ -1254,7 +1289,8 @@
       shell.classList.toggle('skin-study', ui.study);
       shell.classList.toggle('skin-volume', ui.study && !ui.only);
       $('skin-mode').hidden = !ui.study || !!ui.only;
-      for (const b of all('[data-skin-mode]')) press(b, (b.dataset.skinMode === 'inside') === ui.inside);
+      for (const b of all('[data-skin-mode]'))
+        press(b, b.dataset.skinMode === (ui.inside ? 'inside' : ui.splitSkin ? 'split' : 'solid'));
       for (const b of all('[data-tissue]')) {
         const key = b.dataset.tissue;
         const hidden = ui.hiddenTissues.has(key) || (!!ui.only && key !== ui.only);
@@ -1426,13 +1462,15 @@
             ? 'Location'
             : ui.cut
               ? 'Section'
-              : ui.only
-                ? 'Isolated'
-                : state.activeScale === 5
-                  ? ui.structure
-                    ? 'Organelles'
-                    : 'Cellular pathways'
-                  : '',
+              : skinSeparated()
+                ? 'Exploded diagram'
+                : ui.only
+                  ? 'Isolated'
+                  : state.activeScale === 5
+                    ? ui.structure
+                      ? 'Organelles'
+                      : 'Cellular pathways'
+                    : '',
       );
       all('.scale-btn').forEach((b) => press(b, Number(b.dataset.scale) === state.activeScale));
       cell.sync();
@@ -1553,7 +1591,7 @@
       lung.bind();
       codes.bind();
       bookNav.mount();
-      for (const b of all('[data-skin-mode]')) b.onclick = () => showInside(b.dataset.skinMode === 'inside');
+      for (const b of all('[data-skin-mode]')) b.onclick = () => setSkinMode(b.dataset.skinMode);
       for (const b of all('[data-location]')) b.onclick = () => switchLocation(b.dataset.location);
       for (const button of all('[data-geometry]'))
         button.onclick = () => changeGeometry(button.dataset.geometry === 'model');
@@ -1615,6 +1653,7 @@
       showSkin,
       isSkinStudy: () => ui.study,
       isInsideSkin: () => ui.study && !ui.only && ui.inside,
+      isSkinSeparated: skinSeparated,
       getCamera: () => ({
         target: [...camera.target],
         radius: camera.radius,

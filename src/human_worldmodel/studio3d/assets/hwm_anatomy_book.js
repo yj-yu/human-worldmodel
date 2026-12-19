@@ -805,6 +805,7 @@
       if (location.hash.startsWith('#atlas/')) return ctx.codes.open(location.hash);
       const id = location.hash.slice(1);
       if (id === 'skin-section') return showSkin();
+      if (id === 'skin-split' || id === 'skin-inside') return showSkin(null, false, id.slice(5));
       if (id === 'brain-section') return open('brain') && ctx.openMidline();
       const chapter = chapters.find((row) => row[2] === id);
       if (chapter) return open(chapter[0]);

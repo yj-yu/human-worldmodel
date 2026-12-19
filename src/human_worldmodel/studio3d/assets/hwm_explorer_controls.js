@@ -313,6 +313,7 @@
         if (ui.study) {
           ui.hiddenTissues.clear();
           ui.inside = false;
+          ui.splitSkin = false;
           ui.only = null;
           ui.part = null;
           ui.focus = null;
@@ -709,6 +710,7 @@
         ui.flow,
         ui.study,
         ui.inside,
+        ui.splitSkin,
         ui.lungMode,
         ...ui.hiddenTissues,
         state.activeScale,
@@ -1033,6 +1035,12 @@
           ['skin-subcutis', -1, [-0.00106, -0.0011, 0.00048]],
           ['skin-receptor', 1, [0.00188, -0.0008, 0.00054]],
         ].map(([key, side, xyz]) => [key, key, side, xyz]);
+      if (ui.study && ui.splitSkin && !ui.only)
+        list = [
+          ['skin-epidermis', -1, [-0.00106, 0.00118, 0.0004]],
+          ['skin-dermis', 1, [0.00114, 0.00054, 0.0004]],
+          ['skin-subcutis', -1, [-0.00112, -0.00113, 0.0005]],
+        ].map(([key, side, xyz]) => [key, key, side, xyz]);
       if (ui.study && ui.inside && !ui.only)
         list = [
           ['skin-follicle', -1, [-0.0009, 0.00014, 0.00053]],
@@ -1065,7 +1073,9 @@
           continue;
         const anchor = anchorFor(part, goal);
         const [x, y, z] =
-          part.lungStudy && ctx.lung.separated() ? anchor.map((v, i) => v + part.offset[i]) : anchor;
+          (part.lungStudy && ctx.lung.separated()) || (part.skinStudy && ui.splitSkin && !ui.only)
+            ? anchor.map((v, i) => v + part.offset[i])
+            : anchor;
         const dot = (i) => vp[i] * x + vp[i + 4] * y + vp[i + 8] * z + vp[i + 12];
         const W = dot(3);
         if (W <= camera.near) continue;
@@ -1307,6 +1317,7 @@
       context: ui.context,
       study: ui.study,
       inside: ui.inside,
+      splitSkin: ui.splitSkin,
       lungMode: ctx.lung.whole() ? ui.lungMode : null,
       part: ui.part?.key || null,
       only: ui.only,
@@ -1400,6 +1411,7 @@
       )
         ui.where = view.where;
       ui.inside = ui.study && view.inside === true;
+      ui.splitSkin = ui.study && !ui.inside && view.splitSkin === true;
       if (ui.study && Array.isArray(view.hiddenTissues)) {
         for (const key of view.hiddenTissues) if (ref.tissue.has(key)) ui.hiddenTissues.add(key);
       }
@@ -1462,7 +1474,9 @@
       const scope = ctx.lung.active()
         ? 'lungs-' + (s.lungMode || 'surface')
         : s.study
-          ? 'skin'
+          ? s.splitSkin
+            ? 'skin-split'
+            : 'skin'
           : s.subFocus || 'L' + s.scale;
       const component = catalog.book.has(s.component) ? s.component : '-';
       const layers = STUDIO_LAYERS.map(([k]) => Math.round(100 * s.layers[k]));
@@ -1506,8 +1520,9 @@
       const fields = value.slice(prefix.length).split('/');
       if (fields.length !== 12 || fields.some((x) => !/^[a-zA-Z0-9,_.+-]+$/.test(x))) return null;
       const [scope, component, part, only, where, focus, step, slice, hidden, opacity, bits, pose] = fields;
-      if (!/^(skin|heart|liver|lungs-(surface|inside|split)|L[1-4])$/.test(scope)) return null;
-      const study = scope === 'skin',
+      if (!/^(skin(?:-split)?|heart|liver|lungs-(surface|inside|split)|L[1-4])$/.test(scope)) return null;
+      const splitSkin = scope === 'skin-split',
+        study = scope === 'skin' || splitSkin,
         subFocus = scope === 'heart' || scope === 'liver' ? scope : null;
       const lung = scope.startsWith('lungs-');
       const lungMode = lung ? scope.slice(6) : null;
@@ -1550,9 +1565,11 @@
         c[7] > 1.22
       )
         return null;
+      if (splitSkin && bits[1] === '1') return null;
       return {
         scale,
         study,
+        splitSkin,
         lungMode,
         subFocus,
         component: component === '-' ? null : component,

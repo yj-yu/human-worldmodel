@@ -169,6 +169,44 @@ def test_inside_skin_keeps_only_visible_targets_pickable(studio):
     page.wait_for_selector(".callout[data-key=skin-epidermis]:visible")
 
 
+def test_separated_skin_layers_keep_labels_and_snapshot(studio, tmp_path):
+    page, documents = studio
+    page.set_viewport_size({"width": 390, "height": 844})
+    open_studio(page, "#skin-split")
+    assert page.evaluate("view.isSkinSeparated() && !view.isInsideSkin()")
+    page.wait_for_selector(".callout[data-key=skin-subcutis]:visible")
+    labels = page.evaluate("""() => {
+        const box = document.querySelector('canvas').getBoundingClientRect();
+        return [...document.querySelectorAll('.callout:not([hidden])')].map(label => {
+            const {key, x, y} = label.dataset;
+            return [key, view.pick(box.x + Number(x), box.y + Number(y)), Number(y)];
+        });
+    }""")
+    assert all(key == value for key, value, _ in labels)
+    heights = {key: y for key, _, y in labels}
+    assert heights["skin-epidermis"] < heights["skin-dermis"] < heights["skin-subcutis"]
+    code = page.evaluate("view.getViewCode()")
+    assert code.startswith("#atlas/1/skin-split/")
+    page.click("[data-skin-mode=inside]")
+    assert page.evaluate("view.isInsideSkin() && !view.isSkinSeparated()")
+    page.click("#restore")
+    assert page.evaluate("view.getViewCode()") == code
+    page.click("#cut")
+    assert rendered_frame(page)["cutTriangles"] > 0
+    before = page.evaluate("view.getViewCode()")
+    with page.expect_download() as download:
+        page.click("#btn-export-html")
+    snapshot = tmp_path / "skin.html"
+    download.value.save_as(snapshot)
+    documents[STUDIO_URL] = snapshot.read_text(encoding="utf-8")
+    open_studio(page)
+    assert page.evaluate("view.getViewCode()") == before
+    assert page.evaluate("view.isSkinSeparated() && !!view.getSlice()")
+    page.goto(STUDIO_URL + code)
+    page.wait_for_function("view.isSkinSeparated() && !view.getSlice()")
+    assert page.evaluate("view.getViewCode()") == code
+
+
 def test_bone_section_keeps_materials_and_selection(studio):
     page, _ = studio
     open_studio(page, "#system-skeletal")
