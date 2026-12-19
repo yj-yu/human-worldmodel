@@ -543,6 +543,34 @@ def test_oral_section_and_digestive_labels_on_narrow_screen(studio):
     }""")
 
 
+def test_full_resolution_id_map_is_reused_only_for_the_drawn_frame(studio):
+    page, _ = studio
+    open_studio(page, "#eye")
+    page.evaluate("app.setAnimationPaused(true)")
+    page.wait_for_selector(".callout:visible")
+    results = page.evaluate("""() => {
+        const c = document.getElementById('hwm-gl-canvas'), gl = c.getContext('webgl2');
+        const rect = c.getBoundingClientRect();
+        const labels = [...document.querySelectorAll('.callout:not([hidden])')].map(t => t.dataset);
+        const read = gl.readPixels;
+        let count = 0;
+        gl.readPixels = function(...args) {count++; return read.apply(this, args);};
+        try {
+            const sample = p => view.pick(rect.x + Number(p.x), rect.y + Number(p.y));
+            const cached = labels.map(sample);
+            const first = count;
+            // Force a fresh frame and compare before its next asynchronous read.
+            app.renderFrameNow(.5);
+            const direct = labels.map(sample);
+            return [labels.map(t => t.key), cached, direct, first, count - first];
+        } finally {gl.readPixels = read;}
+    }""")
+    labels, cached, direct, first, second = results
+    assert labels and labels == cached == direct
+    assert first == 0
+    assert second == len(labels)
+
+
 def test_new_view_cancels_pending_gpu_labels(studio):
     page, _ = studio
     # Keep a real read outstanding while navigating. A stale transfer must
@@ -1223,6 +1251,109 @@ def test_separated_liver_segments_and_renal_views(studio):
     page.click("#kidney-mode [data-abdomen=urinary]")
     page.wait_for_selector(".callout[data-key=FJ3144]:visible")
     assert page.evaluate("view.getIsolated()") == "urinary_tract"
+
+
+def test_lung_vessel_gallery_keeps_pose_and_visible_ids(studio):
+    page, _ = studio
+    open_studio(page, "#lungs-tree")
+    page.evaluate("app.setAnimationPaused(true)")
+    assert page.evaluate("view.getLungMode()") == "tree"
+    assert page.locator("#lung-select option").count() == 15
+    assert page.locator("[data-lung-view]").count() == 15
+    assert page.evaluate("view.search('폐 관상 단면')[0]") == "lungs-coronal"
+    page.wait_for_selector(".callout[data-key=lung-vein]:visible")
+    assert page.is_hidden(".callout[data-key=lung-right-upper]")
+    page.click(".callout[data-key=lung-vein]")
+    code = page.evaluate("view.getViewCode()")
+    assert "/lungs-tree/" in code and "/lung-vein/" in code
+    assert not page.evaluate("c => view.openViewCode(c)", code.replace("lungs-tree", "lungs-arteries"))
+    assert not page.evaluate("c => view.openViewCode(c)", code.replace("lungs-tree", "lungs-unknown"))
+    assert not page.evaluate("c => view.openViewCode(c)", code.replace("lung-vein", "lung-right-lower"))
+    page.locator("#hwm-gl-canvas").press("ArrowRight")
+    pose = page.evaluate("view.getViewCode().split('/').pop()")
+    for mode, visible, hidden in [
+        ("arteries", "lung-artery", "lung-vein"),
+        ("veins", "lung-vein", "lung-artery"),
+        ("vessels", "lung-artery", "lung-bronchi"),
+    ]:
+        page.select_option("#lung-select", mode)
+        assert page.evaluate("view.getViewCode().split('/').pop()") == pose
+        page.wait_for_selector(f".callout[data-key={visible}]:visible")
+        assert page.is_hidden(f".callout[data-key={hidden}]")
+    page.click("#lung-next")
+    assert page.evaluate("view.getLungMode()") == "posterior"
+    assert page.evaluate("s=>view.openViewCode(s)", code)
+    assert page.evaluate("view.getSelection()") == "lung-vein"
+    page.click("[data-lung-view=axial]")
+    assert page.evaluate("view.getSlice()") == pytest.approx([0, -1, 0, 1.35294776])
+    assert rendered_frame(page)["cutTriangles"] > 0
+    page.fill("#slice-depth", "46")
+    section = page.evaluate("view.getViewCode()")
+    assert "/lungs-axial/" in section
+    page.click("[data-lung-mode=surface]")
+    assert page.evaluate("s => view.openViewCode(s)", section)
+    assert page.evaluate("view.getViewCode()") == section
+    assert page.input_value("#lung-select") == "axial"
+    assert page.input_value("#slice-depth") == "46"
+    assert not page.evaluate("s => view.openViewCode(s)", section.replace("lungs-axial", "lungs-coronal"))
+    page.click('[data-axis="0"]')
+    assert page.input_value("#lung-select") == "sagittal"
+    assert page.evaluate("view.getLungMode()") == "sagittal"
+    page.fill("#slice-depth", "29")
+    plane = page.evaluate("view.getSlice()")
+    assert plane[:3] == [-1, 0, 0] and plane[3] < 0
+    assert page.evaluate("view.getCamera().target[0]") == pytest.approx(plane[3])
+    assert rendered_frame(page)["cutTriangles"] > 0
+    page.click("#flip")
+    assert page.evaluate("view.getSlice()") == pytest.approx([1, 0, 0, -plane[3]])
+    assert page.evaluate("view.getCamera().target[0]") == pytest.approx(plane[3])
+    page.click("#close-cut")
+    assert page.evaluate("view.getLungMode()") == "tree"
+    assert page.evaluate("view.openChapter('respiratory')")
+    assert page.is_hidden("#lung-mode")
+    assert page.is_visible("#airway-mode")
+
+
+def test_software_lung_section_uses_tissue_and_lumens(studio):
+    page, _ = studio
+    page.add_init_script("""const get = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function(kind, ...opts) {
+          return kind === 'webgl2' ? null : get.call(this, kind, ...opts);
+        };""")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(STUDIO_URL + "#lungs-coronal")
+    page.evaluate("window.app=window.__HWM_STUDIO_API__;window.view=app.explorer")
+    page.wait_for_selector(".callout[data-key=lung-artery]:visible")
+    assert not page.evaluate("app.isWebGL2Ready()")
+    assert page.evaluate("view.getLungMode()") == "coronal"
+    assert page.evaluate("""() => {
+        const bar = document.querySelector('#lung-mode').getBoundingClientRect();
+        return ['angle','cut','btn-toggle-callouts'].every(id =>
+            document.getElementById(id).getBoundingClientRect().bottom <= bar.top);
+    }""")
+    # Match pixels to the original mesh IDs, including the pale airway
+    # border and its recessed centre, both on the same tracheal surface.
+    tones = page.evaluate("""() => {
+        const c=document.querySelector('canvas'), r=c.getBoundingClientRect();
+        const rgba=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+        let pale=0, dark=0, artery=0, vein=0;
+        const tissue=new Set();
+        for(let y=0;y<c.height;y+=3) for(let x=0;x<c.width;x+=3) {
+            const offset=4*(y*c.width+x);
+            if(!rgba[offset+3])continue;
+            const key=view.pick(r.x+(x+.5)*r.width/c.width,r.y+(y+.5)*r.height/c.height);
+            const red=rgba[offset], blue=rgba[offset+2];
+            if(key==='lung-right-upper')tissue.add(rgba[offset+1]);
+            if(key==='lung-trachea') {
+                if(red<76)dark++;
+                if(red>200)pale++;
+            }
+            if(key==='lung-artery' && blue>red*1.3)artery++;
+            if(key==='lung-vein' && red>blue*1.3)vein++;
+        }
+        return [tissue.size, pale, dark, artery, vein];
+    }""")
+    assert tones[0] > 45 and min(tones[1:]) > 8, tones
 
 
 def test_lung_section_and_laryngeal_landmarks(studio):

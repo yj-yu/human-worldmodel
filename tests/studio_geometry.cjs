@@ -703,6 +703,61 @@ for (const [i,p] of lungs.entries()) {
     for(let j=3;j<cap.length;j+=4)assert.equal(cap[j],p.id);
   }
 }
+// Each gallery entry is a subset of the same nine local meshes. Camera
+// framing has to survive portrait displays and match the thumbnail source.
+assert.equal(AnatomyBook.lungViews.size,15);
+for(const study of AnatomyBook.lungViews.values()){
+  const {key,image,axis,depth}=study;
+  assert.ok(AtlasData.chapterImages[image].startsWith('data:image/webp;base64,'));
+  assert.equal(AnatomyBook.lungRoute('lungs-'+key),study);
+  assert.equal(AnatomyBook.lungStudy(key),study);
+  const mask=AnatomyBook.lungMask(key,lungs);
+  const visible=lungs.filter(p=>mask[p.group]>=.13);
+  assert.ok(visible.length>=2);
+  for(const p of lungs){
+    const alpha=mask[p.group];
+    assert.equal(AnatomyBook.lungOpacity(study,p),alpha);
+    if(alpha>0 && alpha<1)assert.ok(p.isLobe && alpha<.13);
+  }
+  assert.equal(AnatomyBook.lungOpacity(study,ref.parts[0]),0);
+  const camera=AnatomyBook.lungView(key,1.21);
+  const phone=AnatomyBook.lungView(key,.61);
+  assert.equal(camera.target.length,3);
+  assert.ok(camera.radius>0&&phone.radius>=camera.radius);
+  assert.deepEqual(camera.target,phone.target);
+  if(axis!==undefined){
+    const {min,max}=ref.lungs.bounds;
+    const position=min[axis]+(max[axis]-min[axis])*depth/100;
+    assert.ok(depth>0&&depth<100);
+    for(const p of visible.filter(p=>p.pulmonaryVessel)){
+      assert.ok(sectionTriangles(p.geometry,[p],axis,position).length>0,key+' misses '+p.key);
+    }
+  }
+}
+assert.equal(AnatomyBook.lungRoute('lungs-constructor'),undefined);
+for(const key of ['arteries','veins','vessels']){
+  assert.deepEqual(AnatomyBook.lungView(key),AnatomyBook.lungView('tree'));
+}
+assert.equal(AnatomyBook.lungMask('veins',lungs)['lung-artery'],0);
+assert.equal(AnatomyBook.lungMask('arteries',lungs)['lung-vein'],0);
+assert.equal(AnatomyBook.lungMask('vessels',lungs)['lung-bronchi'],0);
+// Fitted cartilage is confined to the two main bronchi of the 3.0 reconstruction.
+for(const source of [ref.lungs.groups,ref.lungs.motion]){
+  const batch=source.get('lung-bronchi');
+  const arcs=AtlasRenderer.airwayRelief(batch);
+  assert.equal(arcs.length,4*batch.count);
+  assert.ok(arcs.every(Number.isFinite));
+  const sides=[0,0];
+  for(let i=0;i<batch.count;i++){
+    const along=arcs[4*i+2],blend=arcs[4*i+3];
+    assert.ok(blend>=0&&blend<=1);
+    if(blend>.25){
+      assert.ok(along>1&&along<58);
+      sides[Number(batch.geometry.positions[3*i]>0)]++;
+    }
+  }
+  assert.ok(sides.every(n=>n>10));
+}
 // The independent lung study must never receive release 4.0 landmarks.
 // Cartilage lighting must follow both ridges and the intervening grooves.
 for (const batch of [ref.lungs.groups.get('lung-trachea'), ref.groups.get('airway')]) {

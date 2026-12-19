@@ -3924,6 +3924,177 @@ dialog h2 {
   }
 }
 
+/* Keep the four lobe shortcuts reachable with the study picker. */
+#lung-mode {
+  width: max-content;
+  max-width: calc(100% - 18px);
+  align-items: center;
+}
+#lung-mode .gut-picker {
+  min-width: 0;
+  min-height: 34px;
+  padding-inline: 4px 8px;
+  gap: 6px;
+}
+#lung-mode :is(#lung-back, #lung-next) {
+  min-width: 32px;
+  min-height: 33px;
+  flex: none;
+  border-radius: 50%;
+  padding: 6px;
+}
+#lung-back svg {
+  transform: rotate(180deg);
+}
+#lung-mode svg,
+#lung-preview {
+  flex: none;
+}
+#lung-preview {
+  object-fit: contain;
+}
+#lung-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#lung-count {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+#lung-next {
+  margin-right: 4px;
+}
+#lung-mode [data-lung-mode] {
+  font-size: 12px;
+  padding-inline: 8px;
+}
+@media (min-width: 1301px) and (min-height: 561px) {
+  #lung-mode {
+    top: 59px;
+  }
+  .lobar-study .stage {
+    --upper: 96px;
+  }
+}
+@media (min-width: 981px) and (max-width: 1150px), (max-width: 700px) {
+  #lung-count {
+    display: none;
+  }
+  #lung-mode .gut-picker {
+    font-size: 12px;
+    gap: 4px;
+  }
+  #lung-mode [data-lung-mode] {
+    padding-inline: 6px;
+  }
+}
+@media (min-width: 981px) and (max-width: 1070px) {
+  #lung-mode :is(#lung-back, #lung-next) {
+    display: none;
+  }
+}
+@media (max-width: 584px) and (min-height: 561px), (max-width: 460px) and (orientation: portrait) {
+  #lung-mode {
+    display: grid;
+    grid-template-columns: auto auto auto auto;
+    gap: 2px;
+    top: 56px;
+    padding: 4px;
+    border-radius: 20px;
+  }
+  #lung-mode .gut-picker {
+    grid-column: 2/4;
+    justify-content: center;
+  }
+  #lung-mode :is(#lung-back, #lung-next) {
+    justify-self: center;
+    margin: 0;
+  }
+  #lung-mode [data-lung-mode] {
+    font-size: 11px;
+    padding-inline: 8px;
+  }
+  .lobar-study .stage {
+    --upper: 136px;
+  }
+  .lobar-study .callout span {
+    padding-inline: 4px;
+    font-size: 11px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .stage #lung-mode {
+    top: 3px;
+    max-width: calc(100% - 118px);
+    padding: 3px;
+  }
+  #lung-mode .gut-picker {
+    min-height: 28px;
+  }
+  #lung-mode :is(#lung-back, #lung-next) {
+    min-height: 28px;
+    padding: 4px;
+  }
+  #lung-preview {
+    width: 27px;
+    height: 27px;
+  }
+  #lung-count {
+    display: none;
+  }
+}
+@media (max-width: 365px) and (orientation: portrait),
+  (max-height: 560px) and (orientation: landscape) and (max-width: 438px) {
+  #lung-preview {
+    display: none;
+  }
+  #lung-mode [data-lung-mode] {
+    padding-inline: 6px;
+  }
+}
+@media (max-height: 560px) and (orientation: portrait) {
+  .lobar-study .stage:has(#hwm-l3-subfocus) #view-tools {
+    top: 3px;
+  }
+  .lobar-study .stage:has(#hwm-l3-subfocus) .restore {
+    top: 6px;
+  }
+  .lobar-study .stage {
+    --upper: 87px;
+  }
+  .stage #lung-mode {
+    display: flex;
+    top: 46px;
+  }
+}
+@media (max-height: 560px) and (max-width: 858px) {
+  /* The four shortcuts are also in the complete view selector. */
+  #lung-mode [data-lung-mode] {
+    display: none;
+  }
+  #lung-next {
+    margin-right: 0;
+  }
+  #lung-mode .gut-picker {
+    padding: 0 3px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) and (max-width: 400px) {
+  .stage #lung-mode {
+    max-width: calc(100% - 96px);
+  }
+  #lung-mode .gut-picker {
+    font-size: 11px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) and (max-width: 398px) {
+  #lung-mode :is(#lung-back, #lung-next) {
+    display: none;
+  }
+}
+
 #trace-blood {
   margin: 9px 0 0;
 }

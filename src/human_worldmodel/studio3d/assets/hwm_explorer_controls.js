@@ -15,6 +15,8 @@
     gutStudy,
     cardiacStudy,
     brainStudy,
+    lungStudy,
+    lungOpacity,
     skullStudy,
     partStudy,
     muscleStudy,
@@ -953,7 +955,7 @@
       return snapshot;
     }
     // A cached ID image maps hover positions without tracing a new ray or
-    // blocking the GPU on every mousemove. Clicks still use a full-size pass.
+    // blocking the GPU on every mousemove. Only a full-size map can answer clicks.
     const tip = $('cursor-label');
     let pointer = null;
     function clearPreview() {
@@ -1663,6 +1665,30 @@
       if (preset === 4 && ui.cut) preset = 'brainSection';
       let list = ui.only && !GROUPS[ui.only] ? [] : [...(refs[preset] || [])];
       const airway = airwayStudy(ui.only);
+      const lung = lungStudy(ctx.lung.mode());
+      if (lung?.key === 'carina') {
+        list = [
+          ['lung-trachea', 'lung-trachea', 1, [0.001, 1.392, -0.004]],
+          ['lung-bronchi', 'lung-bronchi', -1, [-0.016, 1.365, -0.009]],
+        ];
+      } else if (lung?.blood) {
+        // Start on different sides of the lung root. A centroid of the
+        // bilateral tree often lies in the gap between thin terminal twigs.
+        const goals = {
+          'lung-artery': [0.028, 1.362, 0.035],
+          'lung-vein': [-0.028, 1.328, 0.009],
+          'lung-bronchi': [-0.057, 1.355, -0.006],
+          'lung-trachea': [0, 1.431, 0.009],
+        };
+        const branches = [
+          ['lung-artery', 'lung-artery', 1],
+          ['lung-vein', 'lung-vein', -1],
+        ];
+        list = branches
+          .concat(list)
+          .filter((row) => lungOpacity(lung, ref.byKey.get(row[0])) >= 0.13)
+          .map((row) => row.concat([ui.cut || ui.free ? null : goals[row[0]]]));
+      }
       const cranial = skullStudy(ui.only);
       const column = spineStudy(ui.only);
       const region = muscleStudy(ui.only);
@@ -1824,12 +1850,14 @@
         let px = ((dot(0) / W) * 0.5 + 0.5) * w,
           py = (0.5 - (dot(1) / W) * 0.5) * h;
         if (part.group !== 'skin') {
-          const at = seen.nearest(
-            part.id,
-            px / w,
-            py / h,
-            !!(region || neural || column || cranial?.dental || (cranial && part.key === 'FJ3289')),
-          );
+          const center =
+            (lung?.blood && !goal) ||
+            region ||
+            neural ||
+            column ||
+            cranial?.dental ||
+            (cranial && part.key === 'FJ3289');
+          const at = seen.nearest(part.id, px / w, py / h, !!center, lung?.blood && !part.isLobe);
           // A small vessel can be narrower than a screen pixel in the
           // full-body locator. Keep the projected reference marker in view.
           if (at) {
@@ -1957,6 +1985,12 @@
           };
       return names[key] || term;
     }
+    function lungLabel(key, name, width) {
+      if (key === 'lung-artery') return language.ko ? '폐동맥' : width < 78 ? 'Pulm. a.' : 'Pulmonary a.';
+      if (key === 'lung-vein') return language.ko ? '폐정맥' : width < 78 ? 'Pulm. v.' : 'Pulmonary v.';
+      if (key === 'lung-bronchi') return language.ko ? '기관지' : 'Bronchi';
+      return name;
+    }
     function regionalName(entry, width) {
       const full = language.primary(entry);
       if (language.ko && /[가-힣]/.test(full)) return full.replace(/^(왼쪽|오른쪽|좌측|우측) /, '');
@@ -2005,7 +2039,8 @@
       const tight = w < 510 || ctx.frameArea.clientHeight < 430;
       // In portrait, reserve the space above and below this wide teaching
       // model for labels instead of covering its two cut faces.
-      const lobeLabels = ctx.lung.whole() && !ui.cut && ui.lungMode !== 'inside' && ui.focus === 'organ_lungs';
+      const lung = lungStudy(ctx.lung.mode());
+      const lobeLabels = !!lung && lung.key !== 'inside' && ui.focus === 'organ_lungs';
       const portraitDiagram =
         lobeLabels && ctx.lung.separated() && !ui.free && ctx.frameArea.clientHeight > w * 1.08;
       const abdominalLabels =
@@ -2043,13 +2078,15 @@
           (((ui.study && !ui.only && !ui.cut && !ui.focus) || lobeLabels) &&
             ctx.frameArea.clientHeight > w * 1.08));
       const middle = ctx.frameArea.offsetTop + ctx.frameArea.clientHeight * 0.5;
-      const menu = neural
-        ? $('brain-mode')
-        : ctx.cardiac.mode()
-          ? $('heart-mode')
-          : ui.study && !ui.only
-            ? $('skin-mode')
-            : (region || ctx.muscles.whole()) && $('muscle-mode');
+      const menu = lung
+        ? $('lung-mode')
+        : neural
+          ? $('brain-mode')
+          : ctx.cardiac.mode()
+            ? $('heart-mode')
+            : ui.study && !ui.only
+              ? $('skin-mode')
+              : (region || ctx.muscles.whole()) && $('muscle-mode');
       const top = Math.max(
         55,
         ctx.frameArea.offsetTop + (lobeLabels ? 26 : 18),
@@ -2106,7 +2143,8 @@
       }
       const vascular = !!ctx.vessels.mode();
       // Leave the vertical zoom rail reachable on small landscape screens.
-      const sideInset = neural && matchMedia('(max-height:560px) and (orientation:landscape)').matches ? 58 : 8;
+      const sideInset =
+        (lung || neural) && matchMedia('(max-height:560px) and (orientation:landscape)').matches ? 58 : 8;
       const sides = [[], []];
       for (const item of rows) {
         const dir = column?.pair
@@ -2303,17 +2341,19 @@
                       ? ctx.circulation.name(ctx.circulation.current())
                       : language.hint(catalog.book.get(item.key), compact);
           const available = vertical ? textWidth : Math.min(width, avail - 16);
-          el.firstElementChild.textContent = closeUp
-            ? skinLabel(item, display, available)
-            : region
-              ? regionalName(itemEntry, available)
-              : neural
-                ? neuralLabel(itemEntry)
-                : cardiac
-                  ? cardiacLabel(itemEntry, display)
-                  : !fdi && gutStudy(ui.only)
-                    ? digestiveLabel(item, display, available)
-                    : display;
+          el.firstElementChild.textContent = lung
+            ? lungLabel(item.key, display, available)
+            : closeUp
+              ? skinLabel(item, display, available)
+              : region
+                ? regionalName(itemEntry, available)
+                : neural
+                  ? neuralLabel(itemEntry)
+                  : cardiac
+                    ? cardiacLabel(itemEntry, display)
+                    : !fdi && gutStudy(ui.only)
+                      ? digestiveLabel(item, display, available)
+                      : display;
           el.setAttribute(
             'aria-label',
             language.ko ? language.primary(itemEntry) + ' 살펴보기' : 'Inspect ' + item.label,
@@ -2496,8 +2536,8 @@
           abdominalStudy(k)) &&
         !!ref.byKey.get(k)?.skinStudy === ui.study &&
         (k === 'organ_lungs' || !!ref.byKey.get(k)?.lungStudy) === lung;
-      if (lung && view.only === 'organ_lungs' && ['surface', 'inside', 'split'].includes(view.lungMode))
-        ui.lungMode = view.lungMode;
+      const lobar = lung && view.only === 'organ_lungs' && lungStudy(view.lungMode);
+      if (lobar && lobar.key !== 'section') ui.lungMode = lobar.key;
       if (accepted(view.part)) ui.part = ref.byKey.get(view.part) || null;
       if (
         concept ||
@@ -2510,6 +2550,12 @@
         ui.only = view.only;
       if (accepted(view.focus) || (ui.study && !view.splitSkin && !ui.only && skinDetail(view.focus)))
         ui.focus = view.focus;
+      if (lung && ui.only === 'organ_lungs') {
+        const study = lungStudy(ui.lungMode);
+        if (ui.part && lungOpacity(study, ui.part) < 0.13) ui.part = null;
+        if (ui.focus && ui.focus !== ui.only && lungOpacity(study, ref.byKey.get(ui.focus)) < 0.13)
+          ui.focus = ui.only;
+      }
       if (
         !ui.study &&
         !lung &&
@@ -2991,12 +3037,15 @@
       const fields = value.slice(prefix.length).split('/');
       if (fields.length !== 12 || fields.some((x) => !/^[a-zA-Z0-9,_.+-]+$/.test(x))) return null;
       const [scope, component, part, only, where, focus, step, slice, hidden, opacity, bits, pose] = fields;
-      if (!/^(skin(?:-split)?|heart|liver|lungs-(surface|inside|split)|L[1-4])$/.test(scope)) return null;
+      const lung = scope.startsWith('lungs-');
+      const lungMode = lung ? scope.slice(6) : null;
+      const lobar = lungStudy(lungMode);
+      // A legacy lung section is the surface study plus its cut controls.
+      if (lung ? !lobar || lungMode === 'section' : !/^(skin(?:-split)?|heart|liver|L[1-4])$/.test(scope))
+        return null;
       const splitSkin = scope === 'skin-split',
         study = scope === 'skin' || splitSkin,
         subFocus = scope === 'heart' || scope === 'liver' ? scope : null;
-      const lung = scope.startsWith('lungs-');
-      const lungMode = lung ? scope.slice(6) : null;
       const scale = study ? 1 : subFocus || lung ? 3 : Number(scope[1]);
       if (component !== '-' && (!scene.nodeById.has(component) || !catalog.book.has(component))) return null;
       const isPart = (id) =>
@@ -3022,6 +3071,14 @@
           where !== '-' ||
           only === '-' ||
           (only !== 'organ_lungs' && (part !== only || lungMode !== 'surface')))
+      )
+        return null;
+      if (
+        lung &&
+        only === 'organ_lungs' &&
+        [part, focus].some(
+          (id) => id !== '-' && id !== 'organ_lungs' && lungOpacity(lobar, ref.byKey.get(id)) < 0.13,
+        )
       )
         return null;
       const closeUp = scope === 'skin' && only === '-' && skinDetail(focus);
@@ -3067,6 +3124,7 @@
           ![0, 1].includes(cut[2]))
       )
         return null;
+      if (lobar?.axis !== undefined && lobar.axis !== cut?.[0]) return null;
       const hiddenTissues = hidden === '-' ? [] : hidden.split(',');
       if (hiddenTissues.length && (!study || hiddenTissues.some((key) => !ref.tissue.has(key)))) return null;
       const layers = numbers(opacity, STUDIO_LAYERS.length, 0, 100),

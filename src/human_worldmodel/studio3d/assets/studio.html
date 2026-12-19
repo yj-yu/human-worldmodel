@@ -227,6 +227,17 @@
           <button data-airway="vocal_folds" aria-pressed="false">Vocal folds</button>
         </div>
         <div id="lung-mode" role="group" aria-label="Lung display" hidden>
+          <button id="lung-back" type="button" data-icon="arrow" aria-label="Previous step"></button>
+          <label class="gut-picker">
+            <img id="lung-preview" width="32" height="32" alt="" />
+            <span id="lung-title"></span>
+            <small id="lung-count" aria-hidden="true"></small>
+            <svg width="11" height="8" viewBox="0 0 12 8" aria-hidden="true">
+              <path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+            <select id="lung-select" aria-label="Lung views"></select>
+          </label>
+          <button id="lung-next" type="button" data-icon="arrow" aria-label="Next step"></button>
           <button data-lung-mode="surface" aria-pressed="true">Lobes</button>
           <button data-lung-mode="section" aria-pressed="false">Section</button>
           <button data-lung-mode="inside" aria-pressed="false">Airway view</button>

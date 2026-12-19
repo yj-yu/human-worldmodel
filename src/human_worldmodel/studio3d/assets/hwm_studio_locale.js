@@ -191,6 +191,8 @@
     'Vocal folds': '성대',
     'Airway landmarks': '기도의 주요 구조',
     'BodyParts3D 4.0 · Airways': 'BodyParts3D 4.0 · 기도',
+    'Lung views': '폐 보기',
+    'Lung study': '폐 모형',
     Lungs: '폐',
     'Lung display': '폐 표시 방식',
     Lobes: '폐엽',

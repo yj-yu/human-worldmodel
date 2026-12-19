@@ -133,6 +133,13 @@ for detail in (
     VIEWS["skin-" + detail] = {"study": True, "layers": VIEWS["skin"]["layers"]}
 
 
+for mode in (
+    "split", "inside", "carina", "tree", "arteries", "veins", "vessels", "posterior",
+    "hilum", "section", "coronal", "axial", "sagittal", "right-hilum",
+):
+    VIEWS["lungs-" + mode] = {"lung": mode, "layers": {}}
+
+
 # Render the tall navigator last so prior square crops remain unchanged.
 VIEWS["spine"] = {"layers": {}, "mask": {"spine": 1, "discs": 1}}
 VIEWS["spine-map"] = {"layers": {}, "mask": {"spine": 1, "discs": 1}}
@@ -176,6 +183,19 @@ def chapter_images(assets, data):
                     if(axis!==null){
                         options.plane=[0,0,0,pose.target[axis]];
                         options.plane[axis]=-1;
+                    }
+                }
+                if(options.lung){
+                    const study=AnatomyBook.lungStudy(options.lung);
+                    options.mask=AnatomyBook.lungMask(study.key,atlas.lungs.parts);
+                    if(study.key!=="surface")options.view=AnatomyBook.lungView(study.key);
+                    if(study.key==="split")options.spread=1;
+                    if(study.axis!==undefined){
+                        const {axis,depth}=study;
+                        const {min,max}=atlas.lungs.bounds;
+                        options.plane=[0,0,0,min[axis]+(max[axis]-min[axis])*depth/100];
+                        options.plane[axis]=-1;
+                        if(study.blood)options.view.target[axis]=options.plane[3];
                     }
                 }
                 if(options.region)options.view=AnatomyBook.vascularView(options.region);

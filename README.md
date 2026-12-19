@@ -1,5 +1,9 @@
 # Human World Model (`human-worldmodel`)
 
+**[3D 인체 아틀라스 열기](https://yj-yu.github.io/human-worldmodel/)** · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree)
+
+공개 데모는 교육용 합성 데이터로 작동합니다. 모형을 드래그해 돌리고, 휠이나 두 손가락으로 확대하세요. 처음 열 때 약 37 MB를 내려받습니다. 로딩이 끝나면 **내보내기**로 오프라인용 HTML을 저장할 수 있습니다.
+
 > **10-Year Personal Full-Body Digital Twin & Multiscale World Model Platform**  
 > 서울대병원(SNUH) 임상 데이터 협력을 기반으로, 한 사람의 전신(뼈·근육·장기·혈관·신경계·세포/유전체)을 단계적으로 디지털 트윈화하고, 개입(운동·식단·수면·치료·노화)에 따른 생체 상태 전이를 예측·시각화하는 **Local-First Zero-PHI 멀티스케일 월드모델** 플랫폼입니다.
 
@@ -35,6 +39,8 @@ $$s_{t+1} = f_{\theta}(s_t, a_t, u_t) + \epsilon_t$$
 [대뇌피질 구역](http://127.0.0.1:8765/#brain-lobes)에서는 색상표와 36개 구조를 대조할 수 있다. 상단의 뇌 그림을 눌러 [대뇌반구 분리](http://127.0.0.1:8765/#brain-hemispheres), [뇌 관상 단면](http://127.0.0.1:8765/#brain-coronal), [뇌실계](http://127.0.0.1:8765/#brain-ventricles), [시신경과 시각로](http://127.0.0.1:8765/#brain-optic), [소뇌 시상 단면](http://127.0.0.1:8765/#brain-arbor) 등 21개 보기로 전환한다. [맥락얼기](http://127.0.0.1:8765/#brain-plexus)는 가쪽뇌실의 반투명한 윤곽을 통해 양쪽을 각각 선택할 수 있다.
 
 [네 방 단면](http://127.0.0.1:8765/#heart-four-chamber)에서 **사선면**의 깊이를 조절하거나 뒤집어 보자. 상단의 심장 그림을 누르면 [심실 단축](http://127.0.0.1:8765/#heart-short-axis), [좌심실 유출로](http://127.0.0.1:8765/#heart-left-outflow), [승모판과 유두근](http://127.0.0.1:8765/#heart-mitral) 등 15가지 보기로 이동할 수 있다. [관상 순환](http://127.0.0.1:8765/#heart-coronary)에서 직접 돌린 뒤 동맥과 정맥을 전환하면 같은 각도를 유지한다.
+
+[기관 갈림부](http://127.0.0.1:8765/#lungs-carina)에서 양쪽 주기관지를 따라간다. [기도와 혈관](http://127.0.0.1:8765/#lungs-tree)을 함께 띄운 뒤 [관상면](http://127.0.0.1:8765/#lungs-coronal), [가로면](http://127.0.0.1:8765/#lungs-axial), [시상면](http://127.0.0.1:8765/#lungs-sagittal)에서 깊이를 바꿔 단면을 비교한다.
 
 [폐 단면](http://127.0.0.1:8765/#lungs-section)에서 기관지의 단면을 따라가거나, [폐혈관](http://127.0.0.1:8765/#pulmonary-vessels)에서 같은 각도로 [폐동맥](http://127.0.0.1:8765/#pulmonary-arteries)과 [폐정맥](http://127.0.0.1:8765/#pulmonary-veins)을 번갈아 본다. [후두](http://127.0.0.1:8765/#larynx) 안의 [성대](http://127.0.0.1:8765/#vocal-folds)는 위에서 양쪽 인대와 근육을 비교할 수 있다.
 

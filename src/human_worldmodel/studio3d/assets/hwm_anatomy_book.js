@@ -205,6 +205,22 @@
         });
       }
     if (ref)
+      for (const detail of lungViews.values()) {
+        if (detail.key === 'surface') continue;
+        const { image: key, name, ko, small } = detail;
+        const fields = [key, name, ko, small];
+        if (detail.key === 'carina') fields.push('Carina', '기관분기부');
+        if (detail.key === 'hilum') fields.push('Pulmonary hilum', '폐문');
+        searchable.push({
+          key,
+          caption: name,
+          ko,
+          scope: 'Lung views',
+          names: fields.map(canonical),
+          words: fields.join(' ').toLowerCase(),
+        });
+      }
+    if (ref)
       for (const detail of skinDetails.values()) {
         const { key, name, ko, short, caption } = detail;
         const fields = [key, name, ko, short, caption];
@@ -916,6 +932,209 @@
     for (const p of ref?.lungs?.parts || []) register(p.key, p.name, p.ko, 'Lung study', p);
     return addConcepts(book, entries, ref);
   }
+  // Each preset uses the coordinates of the nine-piece 3.0 reconstruction.
+  // Keep 4.0 airway landmarks and the whole-body vascular atlas independent.
+  const lungViews = new Map();
+  const lungStudy = (key) => lungViews.get(key);
+  function lungRoute(id) {
+    return typeof id === 'string' && id.startsWith('lungs-') ? lungStudy(id.slice(6)) : null;
+  }
+  function lungPreset(key, name, ko, thumb, small, notes, guide, pose, options = {}) {
+    lungViews.set(key, {
+      key,
+      name,
+      caption: name,
+      ko,
+      thumb,
+      small,
+      notes,
+      guide,
+      pose,
+      image: key === 'surface' ? 'lungs' : 'lungs-' + key,
+      lobes: 1,
+      airway: true,
+      ...options,
+    });
+  }
+  const pleura = [0, 1.344, 0.013, 0.566, -0.146, 0.072, 37, 1.056];
+  const aligned = [0.001, 1.343, 0.01, 0.533, -0.357, 0.082, 37, 1.026];
+  lungPreset(
+    'surface',
+    'Lung lobes',
+    '폐엽',
+    'Lobes',
+    '폐엽',
+    'The right lung has three lobes. On the left, a single oblique fissure separates the two lobes. Turn the lungs to see how far the lower lobes extend up the back.',
+    '오른폐는 세 엽으로, 왼폐는 두 엽으로 나뉩니다. 모형을 뒤로 돌려 하엽이 등 쪽에서 얼마나 높이 올라오는지 살펴보세요.',
+    pleura,
+  );
+  lungPreset(
+    'split',
+    'Separated lobes',
+    '폐엽 분리도',
+    'Separate',
+    '분리도',
+    'The five lobes move apart to reveal the branching airways. The gaps are added for illustration.',
+    '기관지의 갈래가 드러나도록 다섯 엽을 벌렸습니다. 엽 사이의 간격은 구조를 구분하기 위한 연출입니다.',
+    [0, 1.314, 0.012, 1.012, -0.047, 0.105, 37, 0.94],
+  );
+  lungPreset(
+    'inside',
+    'Bronchial tree',
+    '기관지 투시',
+    'Airways',
+    '기관지',
+    'The trachea divides into two main bronchi. Their branches enter each lobe. The translucent surfaces show the outline of the lungs.',
+    '기관에서 갈라진 두 주기관지가 다시 가지를 내어 각 폐엽으로 들어갑니다. 반투명한 폐엽 안에서 기도의 경로를 따라가 보세요.',
+    pleura,
+    { lobes: 0.105 },
+  );
+  lungPreset(
+    'carina',
+    'Tracheal bifurcation',
+    '기관 갈림부',
+    'Bifurcation',
+    '갈림부',
+    'Follow the cartilage rings down to the fork. The right main bronchus generally follows a steeper path than the left. Rotate to compare their angles.',
+    '기관의 연골 고리를 따라 아래로 내려가면 양쪽 주기관지로 갈라집니다. 일반적으로 오른 주기관지는 왼쪽보다 더 수직에 가깝습니다.',
+    [0.002, 1.379, 0.006, 0.102, -0.014, 0.03, 37, 1.18],
+    { lobes: 0 },
+  );
+  lungPreset(
+    'tree',
+    'Airways and vessels',
+    '기관지와 폐혈관',
+    'All branches',
+    '기도와 혈관',
+    'Arteries run beside the bronchi. Veins take a separate path back toward the heart. Switch between arteries and veins to compare them from the same angle.',
+    '기관지 옆을 따라가는 폐동맥과 별도의 경로로 심장에 돌아가는 폐정맥을 살펴보세요. 동맥과 정맥 보기를 전환해도 시점이 유지됩니다.',
+    aligned,
+    { blood: 'both', lobes: 0.105 },
+  );
+  lungPreset(
+    'arteries',
+    'Pulmonary artery branches',
+    '기관지와 폐동맥',
+    'Arteries',
+    '폐동맥',
+    'The pulmonary arteries carry oxygen-poor blood from the right ventricle. Compare the blue branches with the neighboring airways.',
+    '폐동맥은 우심실에서 나온 산소가 적은 혈액을 폐로 보냅니다. 파란 가지와 그 옆을 달리는 기관지를 비교해 보세요.',
+    aligned,
+    { blood: 'artery', lobes: 0.105 },
+  );
+  lungPreset(
+    'veins',
+    'Pulmonary vein branches',
+    '기관지와 폐정맥',
+    'Veins',
+    '폐정맥',
+    'Oxygenated blood returns to the left atrium through pulmonary veins. This reconstruction preserves four separate groups of veins.',
+    '폐에서 산소를 받은 혈액은 폐정맥을 거쳐 좌심방으로 돌아갑니다. 이 모형에서는 원자료에 있는 네 무리의 정맥을 각각 따라갈 수 있습니다.',
+    aligned,
+    { blood: 'vein', lobes: 0.105 },
+  );
+  lungPreset(
+    'vessels',
+    'Pulmonary vessels',
+    '폐혈관 분포',
+    'Vessels',
+    '혈관 분포',
+    'Trace the two vessel trees without the airways. Their colors show the usual direction of oxygen transport. The smallest vessels are outside the resolution of this model.',
+    '기도를 숨긴 상태에서 폐동맥과 폐정맥의 갈래를 비교해 보세요. 색은 일반적인 산소 운반 경로를 구분합니다. 미세혈관은 이 모형에 포함되지 않습니다.',
+    aligned,
+    { blood: 'both', lobes: 0, airway: false },
+  );
+  lungPreset(
+    'posterior',
+    'Posterior lung roots',
+    '뒤에서 본 폐뿌리',
+    'Posterior',
+    '뒤쪽',
+    'From behind, the main bronchi lie toward the viewer. Look below the fork to see the separate venous branches approaching the heart.',
+    '등 쪽에서 바라보면 두 주기관지가 앞에 드러납니다. 그 아래로 폐정맥 가지들이 심장 쪽으로 모이는 모습을 볼 수 있습니다.',
+    [0.001, 1.343, 0.01, 0.544, 3.29, 0.15, 37, 1.026],
+    { blood: 'both', lobes: 0 },
+  );
+  lungPreset(
+    'hilum',
+    'Lung root close-up',
+    '폐뿌리 확대',
+    'Lung root',
+    '폐뿌리',
+    'At each hilum a main bronchus, pulmonary artery and pulmonary veins pass between the lung and the mediastinum. Rotate to compare their positions.',
+    '폐문은 기관지와 폐동맥, 폐정맥 등이 드나드는 자리입니다. 모형을 돌려 세 구조가 서로의 앞뒤로 어떻게 지나가는지 비교하세요.',
+    [0.001, 1.36, 0.018, 0.194, -0.42, 0.115, 37, 1.17],
+    { blood: 'both', lobes: 0 },
+  );
+  lungPreset(
+    'section',
+    'Lung section',
+    '폐 단면',
+    'Section',
+    '폐 단면',
+    'Move the cutting plane through the five lobes and follow the bronchial branches. The fine pattern on the cut surface illustrates the tissue.',
+    '절단면을 앞뒤로 옮기며 다섯 폐엽 안으로 이어지는 기관지를 살펴보세요. 절단면의 미세한 무늬는 폐 조직을 설명하기 위한 표현입니다.',
+    [0, 1.338, 0.013, 0.515, 0, 0, 37, 1.051],
+    { axis: 2, depth: 45 },
+  );
+  lungPreset(
+    'coronal',
+    'Coronal lung section',
+    '폐 관상 단면',
+    'Coronal',
+    '관상면',
+    'Compare the open airway with the colored vessel profiles in the same plane. The vessel meshes are solid casts. Their cut rims illustrate the boundaries.',
+    '같은 단면에서 기도의 빈 공간과 폐혈관의 단면을 비교하세요. 혈관은 속이 채워진 주형이며 가장자리 선은 경계를 알아보기 쉽게 그렸습니다.',
+    [0, 1.336, 0.005, 0.539, 0, 0, 36, 1.046],
+    { axis: 2, depth: 43, blood: 'both' },
+  );
+  lungPreset(
+    'axial',
+    'Axial lung section',
+    '폐 가로 단면',
+    'Axial',
+    '가로면',
+    'Look down from above. Move the plane toward the apex or base to see the vessels and airways change shape. The tissue texture is illustrative.',
+    '머리 쪽에서 발 쪽을 바라본 단면입니다. 위아래로 움직이며 혈관과 기관지의 모양을 비교하세요. 표면의 무늬는 조직을 설명하기 위한 표현입니다.',
+    [0, 1.353, 0.012, 0.398, 0, 1.561, 36, 0.884],
+    { axis: 1, depth: 53, blood: 'both' },
+  );
+  lungPreset(
+    'sagittal',
+    'Sagittal lung section',
+    '폐 시상 단면',
+    'Sagittal',
+    '시상면',
+    'The first cut passes through the right lung. Move the plane sideways and trace the branches between lobes. Dark profiles with pale rims indicate airways.',
+    '처음에는 오른폐를 옆에서 자른 단면이 보입니다. 절단면을 좌우로 옮겨 폐엽 안에서 갈라지는 기도와 혈관을 찾아보세요. 밝은 테두리를 두른 어두운 단면이 기도입니다.',
+    [-0.05457, 1.34, 0.012, 0.497, 1.570796, 0, 36, 1.045],
+    { axis: 0, depth: 29, blood: 'both' },
+  );
+  lungPreset(
+    'right-hilum',
+    'Right hilar section',
+    '오른쪽 폐문 단면',
+    'Right hilum',
+    '오른쪽 폐문',
+    'At the right lung root the pulmonary artery runs in front of the bronchus. Move the plane backward to uncover the airway. The cut vessel profiles show the source mesh boundaries.',
+    '오른쪽 폐뿌리에서 폐동맥은 주기관지 앞을 지납니다. 절단면을 뒤로 옮기며 기관지를 찾아보세요. 색이 칠해진 혈관 단면은 원본 모형의 경계를 따릅니다.',
+    [-0.043, 1.345, 0.013, 0.213, -0.19, 0.076, 37, 1.16],
+    { axis: 2, depth: 52, blood: 'both' },
+  );
+  function lungView(key, w = 1) {
+    const [x, y, z, radius, yaw, pitch, fovDeg, fit] = lungStudy(key).pose;
+    return { target: [x, y, z], radius: radius / Math.min(1, w * fit), yaw, pitch, fovDeg };
+  }
+  function lungOpacity(study, part) {
+    if (!study || !part?.lungStudy) return 0;
+    if (part.pulmonaryVessel) return Number(study.blood === 'both' || part.key === 'lung-' + study.blood);
+    return part.isLobe ? study.lobes : Number(study.airway);
+  }
+  function lungMask(key, parts) {
+    const study = lungStudy(key);
+    return Object.fromEntries(parts.map((part) => [part.group, lungOpacity(study, part)]));
+  }
+
   const brainViews = new Map();
   const brainStudy = (key) => brainViews.get(key);
   const cortex = corticalAreas.flatMap((area) => area[3]);
@@ -3111,6 +3330,7 @@
         showToast('Open the reference atlas to explore the illustrated views.');
         return false;
       }
+      if (lungRoute(id)) return visit(id);
       if (id === 'digestion') return ctx.gut.change('tract');
       if (id === 'skin') return showSkin();
       if (id === 'skull') return ctx.skull.change('surface');
@@ -3164,7 +3384,7 @@
       if (skinDetail(id)) return showSkin(id);
       if (id === 'skin-section') return showSkin();
       if (id === 'skin-split' || id === 'skin-inside') return showSkin(null, false, id.slice(5));
-      if (id === 'lungs-section') return open('lungs') && ctx.lung.change('section', true, false);
+      if (lungRoute(id)) return visit(id);
       const digestive = {
         'oral-cavity': 'oral',
         'teeth-gums': 'mouth',
@@ -3270,6 +3490,12 @@
     brainViews,
     brainStudy,
     neuralView,
+    lungViews,
+    lungStudy,
+    lungRoute,
+    lungView,
+    lungMask,
+    lungOpacity,
     skullStudy,
     skullView,
     muscleStudy,
