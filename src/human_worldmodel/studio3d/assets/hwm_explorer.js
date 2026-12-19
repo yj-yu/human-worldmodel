@@ -3014,6 +3014,12 @@
             : 'The disc distributes loads between vertebrae. The blue nucleus pulposus and surrounding layers of the annulus fibrosus in section are illustrative.';
           desc = [desc, text].filter(Boolean).join(' ');
         }
+        if (ui.cut && [3, -1].includes(refGroups[p.group]?.[2])) {
+          const note = language.ko
+            ? '단면 윤곽은 3D 모형을 따릅니다. 섬유 다발과 결합 조직의 무늬는 설명용입니다.'
+            : 'The cut follows the 3D mesh. Fiber bundles and connective tissue patterns are illustrative.';
+          desc = [desc, note].filter(Boolean).join(' ');
+        }
         if (ui.cut && p.group === 'digestive') {
           const note = language.ko
             ? '벽의 두께와 안쪽 주름, 표면의 미세 혈관은 설명을 위해 표현했습니다.'

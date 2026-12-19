@@ -175,17 +175,17 @@ def muscle_surface(points, faces):
     for r in (0.47, -0.36, 0.47, -0.36, 0.42, -0.28):
         total = np.stack([np.bincount(a, p[b, j], minlength=len(p)) for j in range(3)], axis=1)
         p += r * (total / count - p)
-    # Keep the displayed surface within 1.5 mm of the decimated mesh. Small
-    # muscles get a tighter proportional limit. No new attachment sites.
-    limit = min(1.5, 0.008 * np.ptp(points, axis=0).max())
+    # Limit fairing to a fraction of a millimetre on the full-resolution
+    # mesh, preserving each point and the native attachment topology.
+    limit = min(0.68, 0.005 * np.ptp(points, axis=0).max())
     d = p - points
     length = np.linalg.norm(d, axis=1, keepdims=True)
     d *= np.minimum(1.0, limit / np.maximum(1.0e-9, length))
 
     # Narrow facets can turn over or collapse even after a small displacement.
-    # Check the coordinates as they will be stored, including quantization.
+    # The storage grid is checked separately against these source faces.
     def normals(v):
-        a, b, c = np.round(v * 32)[faces].transpose(1, 0, 2)
+        a, b, c = v[faces].transpose(1, 0, 2)
         return np.cross(b - a, c - a)
 
     original = normals(points)
@@ -209,9 +209,14 @@ ABDOMINAL_VESSELS = frozenset(
 # supporting hyoid. Retain the vocal ligaments and small paired muscles.
 LARYNX = frozenset(f"FJ{i}" for i in range(2769, 2810))
 PULMONARY_BRANCHES = frozenset(("pulmonary arteries", "pulmonary veins"))
-# These four right-eye OBJs also contain minute, disconnected components
-# on the opposite side of the head. Vertex positions are in mm, +X left.
-STRAY_EYE_FACES = {"FJ1337": 10, "FJ1340": 18, "FJ1368": 4, "FJ1371": 4}
+# These right-sided OBJs include tiny, disconnected pieces on the
+# opposite side. Check the exact face count and bound the excluded area
+# in square millimetres. The Studio's positive X axis points left.
+STRAY_LEFT_FACES = {
+    "FJ1337": (10, .003), "FJ1340": (18, .003), "FJ1368": (4, .003), "FJ1371": (4, .003),
+    "FJ1588": (8, .09), "FJ1595": (20, .11), "FJ1599": (20, .04),
+    "FJ2549": (30, .28), "FJ2550": (50, .32), "FJ2551": (150, 1.65),
+}
 EYE_LAYERS = {"eyeball", "cornea", "aqueous", "ocular attachments"}
 
 
@@ -221,15 +226,43 @@ def eye_mesh(part: Part) -> bool:
     )
 
 
-def trim_eye_fragments(key, vertices, faces):
+def dense_tissue(part: Part) -> bool:
+    return (
+        part.surface in ("muscle", "tendon", "nerves")
+        and part.id not in LARYNX
+        and not eye_mesh(part)
+    )
+
+
+def raphe_faces(v, f):
+    """Keep the surface closed after welding the three collapsed faces of FJ2749."""
+    # One vertex lies exactly on its opposite edge. Split the adjacent
+    # triangle at that point. The other two faces repeat a single vertex.
+    a, b, c, d = 5844, 5843, 5842, 6030
+    flat = (f == (a, b, c)).all(axis=1)
+    opposite = (f == (a, c, d)).all(axis=1)
+    repeated = (np.diff(np.sort(f, axis=1), axis=1) == 0).any(axis=1)
+    if (
+        flat.sum() != 1 or opposite.sum() != 1 or repeated.sum() != 2
+        or np.any(np.cross(v[c] - v[a], v[b] - v[a]))
+        or np.dot(v[b] - v[a], v[b] - v[c]) >= 0
+    ):
+        raise ValueError("Unexpected pharyngeal raphe topology")
+    f[opposite] = (a, b, d)
+    f[flat] = (b, c, d)
+    return f[~repeated]
+
+
+def trim_left_fragments(key, vertices, faces):
     """Keep every triangle on the named side. Verify the excluded islands."""
+    expected, area_limit = STRAY_LEFT_FACES[key]
     left = (vertices[faces, 0] > 0).all(axis=1)
     kept = faces[~left]
     a, b, c = vertices[faces[left]].transpose(1, 0, 2)
     area = np.linalg.norm(np.cross(b - a, c - a), axis=1).sum() * 0.5
     if (
-        left.sum() != STRAY_EYE_FACES[key]
-        or area > 0.003
+        left.sum() != expected
+        or area > area_limit
         or vertices[kept, 0].max() >= 0
         or boundary_edges(kept)
     ):
@@ -305,7 +338,7 @@ def simplify(v, f, part: Part):
         return v, f
     # Retain the cortical folds, valve leaflets, fine coronary and cerebral
     # branches, bronchial trees and shared boundaries of liver segments.
-    if eye_mesh(part) or part.id in LARYNX or g in (
+    if dense_tissue(part) or eye_mesh(part) or part.id in LARYNX or g in (
         "skin", "arteries", "veins",
         "lung", "bronchi", "airway", "brain", "heart", "liver", "valves", "chamber",
         "coronary", "cardiac vein", "bile",
@@ -313,18 +346,7 @@ def simplify(v, f, part: Part):
         return v, f
     if g in ("aortic", "pulmonary", "caval", "pulmonary vein", "kidney", "urinary"):
         return refine(v, f)
-    ratios = {
-        "bone": 0.44,
-        "muscle": 0.12,
-    }
-    target = max(44, int(len(f) * ratios.get(g, 0.13)))
-    if g == "muscle":
-        if part.region in (
-            "pectorals", "deltoids", "upper arm", "gluteals", "quadriceps", "hamstrings", "calf"
-        ):
-            target = len(f)
-        elif np.ptp(v, axis=0).max() >= 90:
-            target = max(target, min(len(f), 1600))
+    target = max(44, int(len(f) * (0.44 if g == "bone" else 0.13)))
     if len(f) <= target:
         return v, f
     q, i = qem.simplify(v, f, target_count=target, agg=6)
@@ -342,8 +364,10 @@ ORIGIN = np.array([512, 100, 512])
 
 def display_mesh(part: Part, blob: bytes) -> Mesh:
     verts, faces = parse_obj(blob)
-    if part.id in STRAY_EYE_FACES:
-        verts, faces = trim_eye_fragments(part.id, verts, faces)
+    if part.id == "FJ2749":
+        faces = raphe_faces(verts, faces)
+    if part.id in STRAY_LEFT_FACES:
+        verts, faces = trim_left_fragments(part.id, verts, faces)
     if part.id in KNOWN_SPECKS:
         verts, faces = trim_source_fragments(part.id, verts, faces)
     vs, fs = simplify(verts, faces, part)
@@ -365,7 +389,7 @@ def display_mesh(part: Part, blob: bytes) -> Mesh:
         units = 10000
     if part.id in ORAL_PARTS:
         units = 40000  # two splits, retaining fractional edge midpoints
-    raw = part.region in SKELETAL or part.region == "digestive"
+    raw = dense_tissue(part) or part.region in SKELETAL or part.region == "digestive"
     if raw:
         # Validate each subtriangle against its original face, including
         # integer packing and the WebGL Float32 conversion to metres.
@@ -374,6 +398,8 @@ def display_mesh(part: Part, blob: bytes) -> Mesh:
         # If a very narrow source triangle needs finer coordinates, raise
         # precision for its mesh alone. The motion approximation is independent.
         grids = (32, 10000) if units == 32 else (units,)
+        if dense_tissue(part):
+            grids = (32, 64, 128, 256, 512, 1024, 2048, 4096, 10000)
         for precision in grids:
             quantized = np.round((vs + ORIGIN) * precision)
             shown = ((quantized - ORIGIN * precision) / (1000 * precision)).astype("f4").astype("f8")
@@ -403,13 +429,48 @@ def display_mesh(part: Part, blob: bytes) -> Mesh:
     )
 
 
+def tissue_motion_mesh(mesh, p, f):
+    """Keep the ends of thin muscles in the whole-body drag model."""
+    lo, hi = p.min(0), p.max(0)
+    span = (hi - lo).max()
+    if span < 37 and len(f) < 1400 and mesh.part.surface in ("muscle", "nerves"):
+        return None
+
+    # Face count alone can collapse a long, narrow muscle to just one end.
+    # Fit the simplification to both length and surface complexity. Retry at
+    # higher density if any extreme recedes by over 5 mm, or a new vertex
+    # strays more than 8 mm from its closest source sample.
+    count = max(12, int(5 + 0.082 * span + 0.0033 * len(f)))
+    # These superficial groups form the moving silhouette of the torso
+    # and limbs. Give them a larger share of the drag triangle budget.
+    if mesh.part.region in ("deltoids", "pectorals", "upper arm", "gluteals", "quadriceps", "hamstrings", "calf"):
+        count = max(count, int(len(f) * 0.032))
+    center = (lo + hi) * 0.5
+    local = p - center
+    tree = cKDTree(p)
+    while count < len(f):
+        for quality in (6.7, 7.15, 6.58):
+            v, i = qem.simplify(local, f, target_count=count, agg=quality)
+            if len(i) < 4 or not np.isfinite(v).all():
+                continue
+            v = (v + center).clip(lo, hi)
+            if max(np.max(v.min(0) - lo), np.max(hi - v.max(0))) > 5:
+                continue
+            distance, nearest = tree.query(v)
+            if distance.max() <= 8:
+                return Mesh(mesh.part, np.round(v * 32).astype("<u2"), i, mesh.light[nearest])
+        count = int(count * 1.26) + 2
+    return Mesh(mesh.part, np.round(p * 32).astype("<u2"), f, mesh.light)
+
+
 def motion_mesh(mesh: Mesh) -> Mesh | None:
     """Keep the part ordering even when a tiny element is omitted in motion."""
     p = mesh.unrounded if mesh.unrounded is not None else mesh.points.astype(np.float64) / mesh.units
     f = mesh.faces if mesh.motion_faces is None else mesh.motion_faces
     m = len(f)
     g = mesh.part.surface
-
+    if dense_tissue(mesh.part):
+        return tissue_motion_mesh(mesh, p, f)
     maxsize = np.ptp(p, axis=0).max()
     ratio = {
         "skin": 0.052,

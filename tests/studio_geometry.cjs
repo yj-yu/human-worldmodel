@@ -89,7 +89,7 @@ assert.equal(REF_INDEX.length, 2234);
 assert.equal(MOTION_PARTS.length, REF_INDEX.length);
 const triangleCount = (atlas) => atlas.parts.reduce((n, p) => n + p.m, 0);
 assert.ok(triangleCount(reduced) < triangleCount(ref) * 0.25);
-assert.ok(triangleCount(ref) >= 6_162_532);
+assert.ok(triangleCount(ref) >= 7_938_884);
 assert.ok(triangleCount(reduced) < 150_000);
 assert.equal(ref.groups.get('pectorals').triangles, 20992);
 // The 16-bit escape in the stream encodes a distance, not a vertex ID.
@@ -270,6 +270,46 @@ for (const atlas of [ref, reduced]) {
   }
 }
 
+// Paired meshes share only the corner order. Reversing the winding keeps
+// normals outward on both sides. Residuals retain the source asymmetry and
+// the lighting pass remains independent, even with different storage grids.
+const paired = ref.parts.filter(p => REF_INDEX[p.id - 1][12] !== undefined);
+assert.equal(paired.length, 162);
+let asymmetric = 0, mixedGrid = 0;
+for (const p of paired) {
+  const entry = REF_INDEX[p.id - 1], prior = ref.parts[entry[12]];
+  assert.ok(prior.id < p.id);
+  assert.equal(prior.key + 'M', p.key);
+  assert.deepEqual([p.group, p.n, p.m], [prior.group, prior.n, prior.m]);
+  if (REF_INDEX[prior.id - 1][7] !== entry[7]) ++mixedGrid;
+  const {positions, indices, uvs} = ref.groups.get(p.group).geometry;
+  let changed = false, relit = false;
+  for (let i = 0; i < p.m * 3; i += 3) {
+    const a = prior.start + i, b = p.start + i, offset = p.vertex - prior.vertex;
+    assert.equal(indices[b], indices[a] + offset);
+    assert.equal(indices[b+1], indices[a+2] + offset);
+    assert.equal(indices[b+2], indices[a+1] + offset);
+  }
+  for (let i = 0; i < p.n; ++i) {
+    const a = prior.vertex + i, b = p.vertex + i;
+    changed ||= positions[b*3] !== -positions[a*3] ||
+      positions[b*3+1] !== positions[a*3+1] || positions[b*3+2] !== positions[a*3+2];
+    relit ||= uvs[b*2+1] !== uvs[a*2+1];
+  }
+  if (changed) ++asymmetric;
+  assert.ok(relit, p.key);
+}
+assert.equal(asymmetric, 160);
+assert.equal(mixedGrid, 9);
+for (const [key, faces] of Object.entries({
+  FJ1459: 49212, FJ1459M: 49212, FJ1520: 10530, FJ2749: 12966,
+})) {
+  assert.equal(ref.parts.find(p => p.key === key).m, faces, key);
+}
+for (const key of ['FJ1588', 'FJ1595', 'FJ1599', 'FJ2549', 'FJ2550', 'FJ2551']) {
+  assert.ok(ref.parts.find(p => p.key === key).bounds.max[0] < 0, key + ' must stay on the anatomical right');
+}
+
 // The full and interactive meshes use one local frame per muscle or ligament.
 // A change of detail level must not restart the pattern in a new direction.
 const frames = new Map();
@@ -281,6 +321,7 @@ for (const atlas of [ref, reduced]) {
     assert.equal(field.length, batch.count * 4);
     assert.ok(field.every(Number.isFinite), group);
     for (const p of batch.parts) {
+      assert.ok(Math.abs(Math.hypot(...frames.get(p.key).axis) - 1) < 1e-6, p.key);
       const start = p.vertex * 4;
       let low = Infinity, high = -Infinity;
       for (let i = start; i < start + p.n * 4; i += 4) {

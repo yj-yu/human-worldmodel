@@ -301,6 +301,21 @@ def test_disc_section_keeps_one_id_and_describes_illustrative_layers(studio):
         assert page.evaluate("view.getViewCode()")
 
 
+def test_muscle_section_tracks_the_left_mesh_and_illustrative_bundles(studio):
+    page, _ = studio
+    open_studio(page, "#FJ1459M")
+    assert page.evaluate("view.getIsolated()") == "FJ1459M"
+    page.click("#cut")
+    for axis in range(3):
+        page.click(f"[data-axis='{axis}']")
+        assert rendered_frame(page)["cutTriangles"] > 0
+        assert "connective tissue patterns are illustrative" in page.inner_text("#anatomy-heading")
+        assert page.evaluate("view.getSelection()") == "FJ1459M"
+        assert page.evaluate("view.getViewCode()")
+    page.click("#close-cut")
+    assert "connective tissue patterns" not in page.inner_text("#anatomy-heading")
+
+
 def test_stomach_exposes_pickable_interior_across_slices(studio):
     page, _ = studio
     open_studio(page, "#system-digestive")

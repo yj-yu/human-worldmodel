@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from artwork import chapter_images
-from geometry import ORIGIN, Mesh, display_mesh, lung_meshes, motion_mesh, read_parts
+from geometry import ORIGIN, Mesh, dense_tissue, display_mesh, lung_meshes, motion_mesh, read_parts
 from lighting import bake, bake_skin
 
 ASSETS = Path(__file__).resolve().parents[2] / "src/human_worldmodel/studio3d/assets"
@@ -41,7 +41,7 @@ def zigzag(out, difference):
     out.append(value)
 
 
-def pack(vertices, light, faces, oriented=None):
+def pack(vertices, light, faces, oriented=None, traversal=None):
     # Reference triangle edges by recency. Each triangle contributes three
     # reversed edges, so a new triangle can reuse its neighbor's shared side.
     edges = {}
@@ -90,6 +90,8 @@ def pack(vertices, light, faces, oriented=None):
         edges[c, b] = top + 1
         edges[a, c] = top + 2
     assert len(order) == len(vertices)
+    if traversal is not None:
+        traversal.extend(order)
     out = bytearray()
     u = v = w = 0
     for index in order:
@@ -145,6 +147,40 @@ def pack_refinement(mesh, entry):
     return vertices, data
 
 
+def pack_counterpart(mesh, original, traversal):
+    """Predict positions from a paired source mesh, without imposing symmetry."""
+    # Some *M records have the same connectivity with opposite winding and
+    # a different vertex order. Check for a bijection across every corner.
+    # When either check fails, store the independent geometry as usual.
+    if (mesh.part.region != original.part.region or mesh.points.shape != original.points.shape
+            or mesh.faces.shape != original.faces.shape):
+        return None
+    reverse = original.faces[:, (0, 2, 1)]
+    permutation = np.empty(len(mesh.points), dtype=np.int32)
+    permutation[reverse] = mesh.faces
+    if (not np.array_equal(permutation[reverse], mesh.faces)
+            or len(np.unique(permutation)) != len(mesh.points)):
+        return None
+
+    # Integer coordinates still contain an offset of 512 mm on the X axis.
+    # The predictor is rounded onto the target grid. Every residual, however
+    # small, and the entire side-specific lighting field are stored verbatim.
+    mapped = permutation[traversal]
+    prior = original.points[traversal].astype(np.int64)
+    prior[:, 0] = 2 * ORIGIN[0] * original.units - prior[:, 0]
+    predicted = (prior * mesh.units + original.units // 2) // original.units
+    residual = (mesh.points[mapped] - predicted).ravel()
+    stream = bytearray(mesh.light[mapped].tobytes())
+    cursor = 0
+    for index in np.flatnonzero(residual).tolist():
+        zigzag(stream, index - cursor)
+        zigzag(stream, int(residual[index]))
+        cursor = index + 1
+    if cursor < len(residual):
+        zigzag(stream, len(residual) - cursor)
+    return stream
+
+
 def spatial_index(mesh):
     # Match Float32 model coordinates and the bounding radius used for
     # camera fitting before the browser ever allocates the geometry.
@@ -165,6 +201,10 @@ def encode(meshes: list[Mesh], moving: bool, names: tuple[str, str] | None = Non
     manifest = []
     stream = bytearray()
     indexed = not moving and names is None
+    parents = {
+        m.part.id[:-1] for m in meshes if indexed and m.part.id.endswith("M") and dense_tissue(m.part)
+    }
+    order = {}
     for mesh in meshes:
         part = mesh.part
         variant = motion_mesh(mesh) if moving else mesh
@@ -179,10 +219,20 @@ def encode(meshes: list[Mesh], moving: bool, names: tuple[str, str] | None = Non
             entry.append(variant.units)
         if not (0 <= variant.faces.min() <= variant.faces.max() < n):
             raise ValueError(f"Bad indices in {part.id}")
-        if indexed and variant.motion_faces is not None and len(variant.motion_faces) < m:
+        pair = order.get(part.id[:-1]) if part.id.endswith("M") else None
+        packed = pack_counterpart(variant, meshes[pair[0]], pair[1]) if pair else None
+        if packed is not None:
+            entry.extend((None, None, pair[0]))
+            vertices, indices = packed, b""
+        elif indexed and variant.motion_faces is not None and len(variant.motion_faces) < m:
             vertices, indices = pack_refinement(variant, entry)
         else:
-            vertices, indices = pack(variant.points.tolist(), variant.light.tolist(), variant.faces.tolist())
+            traversal = [] if part.id in parents else None
+            vertices, indices = pack(
+                variant.points.tolist(), variant.light.tolist(), variant.faces.tolist(), traversal=traversal
+            )
+            if traversal is not None:
+                order[part.id] = (len(manifest), traversal)
         if indexed:
             entry[8] = len(vertices) + len(indices)
         manifest.append(entry)

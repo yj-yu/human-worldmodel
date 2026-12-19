@@ -197,7 +197,7 @@
   // Root, bone and gingiva overlap in the source. Rank only the cut
   // faces so coplanar fragments cannot alternate as the camera turns.
   const cutRank = (finish) => (finish === 1 ? -1 : finish === 32 ? 1 : 0);
-  function createCutSurface(gl) {
+  function createCutSurface(gl, frames) {
     const buffer = gl.createBuffer(),
       vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
@@ -222,7 +222,9 @@
         const neural = organ >= organs.brain && organ <= organs.ventricles;
         const kidney = organ === organs.kidney;
         const disc = batch.group === 'discs';
+        const fibrous = batch.kind === 3 || batch.kind === -1;
         const contours =
+          fibrous ||
           batch.kind === 0 ||
           (batch.kind === 2 && !disc) ||
           batch.group === 'heart' ||
@@ -247,7 +249,17 @@
                 );
             const ranked = batch.group === 'skull' || batch.group === 'digestive';
             let uv = disc ? discCoordinates(batch, vertices) : tile.coords;
-            if (ranked) {
+            if (fibrous) {
+              // Locations 4 and 1 carry the edge map and the local fiber
+              // direction. Cap normals themselves come from the plane.
+              const axes = new Map(batch.parts.map((p) => [p.id, frames.get(p.key).axis]));
+              uv = new Float32Array(count * 5);
+              for (let j = 0; j < count; j++) {
+                uv[5 * j] = tile.coords[2 * j];
+                uv[5 * j + 1] = tile.coords[2 * j + 1];
+                uv.set(axes.get(vertices[j * 4 + 3]), 5 * j + 2);
+              }
+            } else if (ranked) {
               const rank = new Map(batch.parts.map((p) => [p.id, cutRank(partFinish(p)?.[3])]));
               uv = new Float32Array(count * 3);
               for (let j = 0; j < count; j++) {
@@ -261,7 +273,11 @@
               gl.bindVertexArray(vao);
               gl.bindBuffer(gl.ARRAY_BUFFER, coords);
               gl.enableVertexAttribArray(4);
-              gl.vertexAttribPointer(4, disc ? 4 : ranked ? 3 : 2, gl.FLOAT, false, 0, 0);
+              gl.vertexAttribPointer(4, disc ? 4 : ranked ? 3 : 2, gl.FLOAT, false, fibrous ? 20 : 0, 0);
+              if (fibrous) {
+                gl.enableVertexAttribArray(1);
+                gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 20, 8);
+              }
             }
             gl.bindBuffer(gl.ARRAY_BUFFER, coords);
             gl.bufferData(gl.ARRAY_BUFFER, uv, gl.DYNAMIC_DRAW);
@@ -934,11 +950,11 @@
       const { alpha, ghost, shell, target, map } = paint;
       const coat = paint.usePalette && finishes[id];
       const border = coat && gutWalls[coat[3] - 20];
-      const tile = border && paint.section;
+      const tile = (border || paint.fibrous) && paint.section;
       const inner = border && !tile && area < 0 && plane;
       const rgb = inner
         ? [185, 74, 66]
-        : tile
+        : tile && border
           ? [249, 186, 141]
           : paint.assembledEye && coat?.[3] === 12
             ? [10, 16, 19]
@@ -953,6 +969,7 @@
           if (u < 0 || q < 0 || r < 0) continue;
           const inv = u * za + q * zb + r * zc;
           if (inv <= depth[off] || u * sa + q * sb + r * sc < 0) continue;
+          let margin = 0;
           if (tile) {
             // Perspective-correct lookup in the same contour field as GL.
             const a = i / 3,
@@ -961,8 +978,9 @@
               tex = tile.coords;
             const s = ((u * za * tex[a] + q * zb * tex[b] + r * zc * tex[c]) * tile.width) / inv;
             const t = ((u * za * tex[a + 1] + q * zb * tex[b + 1] + r * zc * tex[c + 1]) * tile.height) / inv;
-            if (tile.pixels[Math.floor(t) * tile.width + Math.floor(s)] * ((1000 * gutRange) / 255) >= border)
-              continue;
+            const distance = tile.pixels[Math.floor(t) * tile.width + Math.floor(s)] / 255;
+            if (paint.fibrous) margin = 1 - MathLib.smoothstep(0.067, 0.53, 4 * distance);
+            else if (distance * 1000 * gutRange >= border) continue;
           }
           depth[off] = inv;
           const shade = u * v[i + 3] + q * v[j + 3] + r * v[k + 3];
@@ -973,6 +991,23 @@
           target[p + 1] = rgb[1] * shade + edge + 165 * highlight;
           target[p + 2] = rgb[2] * shade + edge * 1.3 + 130 * highlight;
           target[p + 3] = 255 * alpha * (shell ? 0.2 + 0.76 * rim : 1);
+          if (paint.fibrous) {
+            // Keep the pale sheath registered to each muscle even when viewed
+            // obliquely. Use lower-frequency shading than the GPU material.
+            const coords = paint.fibrous,
+              a = (i * 2) / 3,
+              b = (j * 2) / 3,
+              c = (k * 2) / 3;
+            const x = (clipAxis + 1) % 3,
+              y = (clipAxis + 2) % 3;
+            const s = (u * za * coords[a + x] + q * zb * coords[b + x] + r * zc * coords[c + x]) / inv;
+            const t = (u * za * coords[a + y] + q * zb * coords[b + y] + r * zc * coords[c + y]) / inv;
+            const bands = Math.sin(s * 340 + id + Math.sin(t * 183)) + 0.67 * Math.sin(t * 416 + id);
+            const tone = (0.953 + 0.061 * bands) * (1 - margin);
+            target[p] = tone * target[p] + 242 * margin;
+            target[p + 1] = tone * target[p + 1] + 202 * margin;
+            target[p + 2] = tone * target[p + 2] + 166 * margin;
+          }
           if (paint.disc) {
             const coords = paint.disc,
               a = (i * 2) / 3,
@@ -1134,7 +1169,8 @@
         }
       }
       if (!plane || ghost || guide || [1, 4, 8].includes(batch.kind)) return;
-      const outlines = batch.group === 'digestive' ? [] : null;
+      const muscle = batch.kind === 3 || batch.kind === -1;
+      const outlines = batch.group === 'digestive' || muscle ? [] : null;
       const cut = sectionTriangles(
         batch.geometry,
         selected,
@@ -1145,7 +1181,8 @@
       if (!cut.length) return;
       paint.eye = null;
       if (batch.group === 'discs') paint.disc = discCoordinates(batch, cut);
-      if (outlines) paint.section = sectionField(cut, clipAxis, outlines, gutRange);
+      if (outlines) paint.section = sectionField(cut, clipAxis, outlines, muscle ? 0.004 : gutRange);
+      if (muscle) paint.fibrous = cut;
       transform(
         cut,
         null,
@@ -1362,6 +1399,50 @@
     const origin = part.bounds.center,
       side = origin[0] < 0 ? -1 : 1;
     const name = part.name.toLowerCase();
+    // The serratus wraps around the ribs. An axis through the tallest
+    // dimension would draw vertical stripes across the individual slips.
+    // Use distance around the rib cage and fan out from the medial border
+    // of the scapula. These are illustrative, body-fixed material coordinates.
+    if (name.includes('serratus anterior')) {
+      return Object.assign(
+        (v, index, out) => {
+          const k = 3 * index,
+            j = 4 * index;
+          const x = Math.abs(v[k]) * 800,
+            y = v[k + 1] * 1000,
+            z = v[k + 2] * 1000 + 11;
+          const azimuth = Math.atan2(z, x);
+          const s = MathLib.clamp((azimuth + 0.96) / 1.57, 0, 1);
+          const slope = MathLib.smoothstep(1270, 1380, y);
+          const u = (y - 1317) / (0.44 + 0.87 * s + (0.27 - 0.56 * s) * slope);
+          out[j] = 105 * azimuth;
+          out[j + 1] = u;
+          out[j + 2] = 0.125 * (Math.sqrt(x * x + z * z) - 103);
+          out[j + 3] = 0.59 * (1 - MathLib.smoothstep(0, 0.17, s));
+        },
+        { axis: unit([side * 0.54, -0.19, 1]) },
+      );
+    }
+    // Both halves of trapezius converge towards the shoulder. The middle
+    // fibers run nearly horizontally between the upper and lower fans.
+    if (name.includes('trapezius') && !name.includes('transverse')) {
+      const ascending = name.includes('ascending');
+      const axis = unit([side, ascending ? 1.33 : -1, 0.23]);
+      return Object.assign(
+        (v, index, out) => {
+          const k = 3 * index,
+            j = 4 * index;
+          const x = 172 - Math.abs(v[k]) * 1000;
+          const y = (ascending ? 1430 : 1410) - v[k + 1] * 1000;
+          const d = Math.hypot(x, y);
+          out[j] = d;
+          out[j + 1] = Math.atan2(y, x) * 149;
+          out[j + 2] = 0.12 * v[k + 2] * 1000;
+          out[j + 3] = 0.65 * (1 - MathLib.smoothstep(24, 63, d));
+        },
+        { axis },
+      );
+    }
     function longitudinal() {
       if (part.group === 'pectorals') {
         if (name.includes('clavicular')) return [side, -0.41, -0.3];
@@ -1447,25 +1528,28 @@
       return [x, y, Math.sqrt(Math.max(0.01, r / n - x * x - y * y))];
     });
     const width = Math.max(...profile.map((row) => row[2]));
-    return (v, index, result) => {
-      const i = 3 * index,
-        out = 4 * index,
-        s = project(v, i, axis);
-      const u = clamp01((s - low) / length);
-      const j = Math.min(steps - 1, Math.floor(steps * u)),
-        f = steps * u - j;
-      const a = profile[j],
-        b = profile[j + 1];
-      const lateral = project(v, i, across) - MathLib.lerp(a[0], b[0], f);
-      const depth = project(v, i, normal) - MathLib.lerp(a[1], b[1], f);
-      const ratio = MathLib.lerp(a[2], b[2], f) / width;
-      const pull = 1 / (0.43 + 0.57 * ratio);
-      result[out] = s;
-      result[out + 1] = lateral * pull;
-      result[out + 2] = depth * pull;
-      result[out + 3] =
-        (1 - MathLib.smoothstep(0.21, 0.74, ratio)) * (1 - MathLib.smoothstep(0.03, 0.29, Math.min(u, 1 - u)));
-    };
+    return Object.assign(
+      (v, index, result) => {
+        const i = 3 * index,
+          out = 4 * index,
+          s = project(v, i, axis);
+        const u = clamp01((s - low) / length);
+        const j = Math.min(steps - 1, Math.floor(steps * u)),
+          f = steps * u - j;
+        const a = profile[j],
+          b = profile[j + 1];
+        const lateral = project(v, i, across) - MathLib.lerp(a[0], b[0], f);
+        const depth = project(v, i, normal) - MathLib.lerp(a[1], b[1], f);
+        const ratio = MathLib.lerp(a[2], b[2], f) / width;
+        const pull = 1 / (0.43 + 0.57 * ratio);
+        result[out] = s;
+        result[out + 1] = lateral * pull;
+        result[out + 2] = depth * pull;
+        result[out + 3] =
+          (1 - MathLib.smoothstep(0.21, 0.74, ratio)) * (1 - MathLib.smoothstep(0.03, 0.29, Math.min(u, 1 - u)));
+      },
+      { axis },
+    );
   }
 
   function tissueCoordinates(batch, frames, source = batch) {
@@ -1484,6 +1568,67 @@
     }
     return field;
   }
+
+  // Cut the same local fiber field on any of the three planes. The
+  // perimeter comes from the intersected mesh. The sheaths and internal
+  // bundles are an educational pattern in millimetres, not histology.
+  const fiberInterior = `
+    vec3 d=normalize(tissueAxis);
+    vec3 across=normalize(cross(d,abs(d.z)<.89?vec3(0.,0.,1.):vec3(0.,1.,0.)));
+    vec3 mm=local*1000.;
+    vec3 q=vec3(dot(mm,d),dot(mm,across),dot(mm,cross(d,across)));
+    vec3 seed=fract(float(id)*vec3(.4943,.8971,.4378))*41.;
+    q+=seed;
+    float edge=texture(sectionEdges,weave.xy).r*4.;
+    vec3 slow=q*vec3(.04,.15,.15);
+    float wash=noise3(slow);
+    float pools=noise3(slow*1.8+.7*wash);
+    vec4 rough=texture(noiseField,(q*vec3(.194,1.7,1.7)+wash)/64.);
+    float detail=rough.r;
+    vec4 fine=texture(noiseField,(mm*4.13+seed)/64.);
+    float pepper=fine.r;
+    float secondary=noise3(q*vec3(.038,.492,.492)-pools);
+    vec2 field=q.yz*.451+vec2(wash,pools)*.843+vec2(secondary,detail)*vec2(.394,.083);
+    vec2 grid=floor(field),p=fract(field);
+    vec2 nearest=vec2(10.);
+    float pigment=.5;
+    for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+      vec2 offset=vec2(i,j);
+      vec2 g=grid+offset;
+      vec3 a=fract(g.xyx*vec3(.1031,.11369,.13787));
+      a+=dot(a,a.yzx+19.19);
+      vec3 h=fract((a.xxy+a.yzz)*a.zyx);
+      vec2 diff=offset+.16+.68*h.xy-p;
+      float r=dot(diff,diff);
+      if(r<nearest.x){pigment=h.z;nearest.y=nearest.x;nearest.x=r;}
+      else nearest.y=min(nearest.y,r);
+    }
+    vec2 radii=sqrt(nearest);
+    float footprint=max(length(dFdx(field)),length(dFdy(field)));
+    float aa=clamp(footprint*.57,.019,.175);
+    float focus=1.-smoothstep(.12,.49,footprint);
+    float walls=1.-smoothstep(.004,.037+aa,radii.y-radii.x);
+    float linen=1.-smoothstep(.037,.118,abs(pools*.68+detail*.32-.474));
+    float strands=1.-smoothstep(.018,.111,abs(detail-.392));
+    float band=.71*wash+.29*pools;
+    float film=1.-smoothstep(.092,.29+.36*band,edge);
+    vec3 fascia=vec3(.977,.848,.716)*(.78+.23*wash+.22*detail+.084*pepper);
+    vec3 flesh=tint*vec3(.969,.856,.889)*(.58+.53*band+.25*detail+.118*pepper);
+    flesh*=1.+.34*focus*(pigment-.5)+.154*(seed.x/41.-.5);
+    flesh+=vec3(.106,.026,.018)*smoothstep(.11,.76,band);
+    float lace=1.-smoothstep(.014,.107,abs(.51*wash+.31*secondary+.18*detail-.453));
+    float septa=.044*linen+.094*strands+.11*lace+focus*walls*(.206+.206*secondary);
+    color=mix(flesh,fascia,septa);
+    color*=.72+.28*smoothstep(.03,1.3,edge);
+    color=mix(color,fascia,connective?.91:.84*film);
+    // Filter gradients together with their height samples so highlights
+    // stay soft even across adjacent fibers and sub-pixel section edges.
+    vec3 g=(rough.gba-vec3(128./255.))*vec3(.044,.478,.478);
+    vec3 slope=g.x*d+g.y*across+g.z*cross(d,across)+.172*(fine.gba-vec3(128./255.));
+    N=normalize(N-(slope-dot(N,slope)*N));
+    gloss=.22+.099*band;
+    spec=.014+.012*film;
+  `;
 
   // Illustrative microvasculature. Paint the two retinal arcades and the
   // anterior scleral field once, in mm, then sample them on the real tissue.
@@ -2818,6 +2963,7 @@
     layout(location=2) in vec2 attrs;
     layout(location=4) in vec4 fibers;
     out vec4 weave;
+    flat out vec3 tissueAxis;
     uniform mat4 camera;
     uniform float beat;
     uniform float pump;
@@ -2837,6 +2983,7 @@
       pos=p+shift-d*vec3(.047,.021,.046)*beat*pump;
       local=p;
       weave=fibers;
+      tissueAxis=n;
       normal=cutting?-plane.xyz:n;
       ao=cutting?1.:attrs.y;
       gl_Position=camera*vec4(pos,1.);
@@ -2852,6 +2999,7 @@
     in vec3 pos, local;
     centroid in vec3 normal;
     in vec4 weave;
+    flat in vec3 tissueAxis;
     uniform highp sampler3D noiseField;
     uniform highp usampler2D materialCodes;
     uniform highp sampler2D sectionEdges,skinDepth,ocularField,serosa;
@@ -3133,36 +3281,34 @@
         N=microNormal(N,rough);
       } else if(kind==3||kind==-1){
         bool connective=kind==-1;
-        // The longitudinal coordinate is in millimetres, with compressed
-        // cross-coordinates near the narrow ends of the muscle belly.
-        vec3 q=weave.xyz;
-        float weight=weave.w;
-        vec3 seed=fract(float(id)*vec3(.78531,.3193,.11709))*58.;
-        if(cutting){q=local*1000.;weight=0.;}
-        vec3 t=q*vec3(.019,.29,.29)+seed;
-        float bundle=noise3(t*.58);
-        vec3 warp=vec3(bundle,noise3(t*.29+.5),noise3(t*.25-.6));
-        t+=(warp-.5)*.76;
-        float coarse=noise3(t);
-        float thread=noise3(t*vec3(1.54,2.8,2.8));
-        float strand=noise3(t*vec3(5.1,8.9,8.9));
-        float speckle=noise3(local*2370.);
-        float line=smoothstep(.6,.86,coarse*.72+thread*.28);
-        float lace=smoothstep(.61,.81,thread*.65+strand*.35);
-        float grain=.31*bundle+.37*coarse+.22*thread+.10*strand;
-        float film=connective?1.:smoothstep(.38,1.12,weight*.94+.38*bundle+.28*line);
-        float cavity=1.-smoothstep(.08,.46,grain);
-        vec3 flesh=tint*mix(vec3(.67,.42,.57),vec3(1.32,1.35,1.15),grain);
-        flesh+=vec3(.054,.013,.005)*(seed.x/58.-.5);
-        flesh*=.84+.19*thread+.13*strand+.08*speckle;
-        flesh*=1.-cavity*.23;
-        vec3 fascia=vec3(.93,.825,.705)*(.69+.24*grain+.23*thread+.14*strand);
-        color=mix(flesh,fascia,film*.88);
-        color=mix(color,vec3(.992,.835,.70),(.15+.14*film)*line+.11*lace);
         if(cutting){
-          float stipple=noise3(local*830.);
-          color=mix(tint*.81,tint*1.12,stipple);
+          ${kind === 3 || kind === -1 ? fiberInterior : ''}
         }else{
+          // The longitudinal coordinate is in millimetres, with compressed
+          // cross-coordinates near the narrow ends of the muscle belly.
+          vec3 q=weave.xyz;
+          float weight=weave.w;
+          vec3 seed=fract(float(id)*vec3(.78531,.3193,.11709))*58.;
+          vec3 t=q*vec3(.019,.29,.29)+seed;
+          float bundle=noise3(t*.58);
+          vec3 warp=vec3(bundle,noise3(t*.29+.5),noise3(t*.25-.6));
+          t+=(warp-.5)*.76;
+          float coarse=noise3(t);
+          float thread=noise3(t*vec3(1.54,2.8,2.8));
+          float strand=noise3(t*vec3(5.1,8.9,8.9));
+          float speckle=noise3(local*2370.);
+          float line=smoothstep(.6,.86,coarse*.72+thread*.28);
+          float lace=smoothstep(.61,.81,thread*.65+strand*.35);
+          float grain=.31*bundle+.37*coarse+.22*thread+.10*strand;
+          float film=connective?1.:smoothstep(.38,1.12,weight*.94+.38*bundle+.28*line);
+          float cavity=1.-smoothstep(.08,.46,grain);
+          vec3 flesh=tint*mix(vec3(.67,.42,.57),vec3(1.32,1.35,1.15),grain);
+          flesh+=vec3(.054,.013,.005)*(seed.x/58.-.5);
+          flesh*=.84+.19*thread+.13*strand+.08*speckle;
+          flesh*=1.-cavity*.23;
+          vec3 fascia=vec3(.93,.825,.705)*(.69+.24*grain+.23*thread+.14*strand);
+          color=mix(flesh,fascia,film*.88);
+          color=mix(color,vec3(.992,.835,.70),(.15+.14*film)*line+.11*lace);
           float height=.00055*bundle+.00034*coarse+.00014*thread+.000054*strand+.000018*speckle;
           N=microNormal(N,height*(1.-.33*film));
           // Directional sheen breaks up along the fibre bundles.
@@ -3173,9 +3319,9 @@
           float satin=exp(-bend*bend*30.)*max(0.,dot(key,N));
           float shiftTint=.09*satin*(.53+thread+.41*film);
           color+=vec3(.9,.69,.5)*shiftTint;
+          gloss=mix(.29,.18,film)+.047*(thread-.5);
+          spec=.012+.009*film+.007*line;
         }
-        gloss=mix(.29,.18,film)+.047*(thread-.5);
-        spec=.012+.009*film+.007*line;
       } else if(kind>=7) {
         vec3 p=local*1000.;
         float fine=noise3(p*48.7),mid=noise3(p*14.7);
@@ -3646,7 +3792,7 @@
         gloss=.088+.094*m2+.080*(1.-wet);
         spec=.018*wet;
       }
-      if(cutting&&kind!=0&&kind!=13&&!neural&&!abdominal&&!digestive&&!(kind==5&&organ==${organs.heart})) {
+      if(cutting&&kind!=0&&kind!=13&&kind!=3&&kind!=-1&&!neural&&!abdominal&&!digestive&&!(kind==5&&organ==${organs.heart})) {
         vec3 grain=local*(kind>=7?44200.:1880.);
         float tissue=.65*noise3(grain)+.35*noise3(grain*.22);
         if(kind>=7)color*=.97+.18*tissue;
@@ -3815,11 +3961,8 @@
       }
       return (value >>> 1) ^ -(value & 1);
     }
-    function unpack(part, v, uv, indices, units = 32, baseN = part.n, baseM = part.m) {
+    function unpack(part, xyz, uv, indices, baseN = part.n, baseM = part.m) {
       const limit = part.vertex + baseN;
-      // Keep full integer precision until all predicted vertices have been
-      // recovered. The workspace aliases the final position buffer.
-      const xyz = new Int32Array(v.buffer, v.byteOffset, v.length);
       let x = 0,
         y = 0,
         z = 0;
@@ -3898,13 +4041,44 @@
         }
       }
       if (next !== end) throw Error('Unexpected shared edge count for ' + part.key);
-      for (let i = part.vertex * 3; i < end * 3; i += 3) {
-        v[i] = (xyz[i] - 512 * units) / (1000 * units);
-        v[i + 1] = (xyz[i + 1] - 100 * units) / (1000 * units);
-        v[i + 2] = (xyz[i + 2] - 512 * units) / (1000 * units);
+    }
+    function counterpart(part, parent, units, prior, xyz, uv, indices) {
+      if (
+        !parent ||
+        parent.group !== part.group ||
+        parent.n !== part.n ||
+        parent.m !== part.m ||
+        parent.id >= part.id
+      )
+        throw Error('Invalid atlas pair for ' + part.key);
+      const offset = part.vertex - parent.vertex;
+      // Geometry alone is predictable. Each side has its own positions,
+      // illumination and picking ID. Restore the original opposite winding.
+      for (let i = part.vertex; i < part.vertex + part.n; i++) {
+        const j = 3 * (i - offset),
+          k = i * 3;
+        xyz[k] = Math.floor(((1024 * prior - xyz[j]) * units + prior / 2) / prior);
+        xyz[k + 1] = Math.floor((xyz[j + 1] * units + prior / 2) / prior);
+        xyz[k + 2] = Math.floor((xyz[j + 2] * units + prior / 2) / prior);
+        uv[i * 2] = part.id;
+        uv[i * 2 + 1] = source[cursor++] / 255;
+      }
+      const end = 3 * (part.vertex + part.n);
+      for (let i = part.vertex * 3; i < end; ) {
+        const count = delta();
+        if (count < 0 || i + count > end) throw Error('Invalid atlas offset for ' + part.key);
+        i += count;
+        if (i < end) xyz[i++] += delta();
+      }
+      for (let i = 0; i < part.m * 3; i += 3) {
+        const k = part.start + i,
+          j = parent.start + i;
+        indices[k] = offset + indices[j];
+        indices[k + 1] = offset + indices[j + 2];
+        indices[k + 2] = offset + indices[j + 1];
       }
     }
-    return { unpack, complete: () => cursor === stop };
+    return { unpack, counterpart, complete: () => cursor === stop };
   }
   function decodeAtlas(moving = false) {
     return decodeGeometry(REF_INDEX, moving ? MOTION_DATA : REF_DATA, 1, moving ? MOTION_PARTS : null);
@@ -3941,13 +4115,28 @@
       const v = new Float32Array(batch.count * 3),
         uv = new Float32Array(batch.count * 2);
       const indices = new Uint32Array(batch.triangles * 3);
+      // Retain the integer triplets until the whole batch is decoded.
+      // The float positions reuse the same buffer in the final pass.
+      const xyz = new Int32Array(v.buffer);
       for (const part of batch.parts) {
-        const first = part.vertex;
+        const row = manifest[part.id - firstId];
+        if (variants) reader.unpack(part, xyz, uv, indices);
+        else if (row[12] !== undefined) {
+          const parent = row[12];
+          reader.counterpart(part, parts[parent], row[7], manifest[parent][7], xyz, uv, indices);
+        } else reader.unpack(part, xyz, uv, indices, row[10], row[11]);
+      }
+      for (const part of batch.parts) {
         const index = part.id - firstId;
-        const row = manifest[index];
-        if (variants) reader.unpack(part, v, uv, indices, variants[index][2]);
-        else reader.unpack(part, v, uv, indices, row[7], row[10], row[11]);
-        if (!indexed) part.bounds = MathLib.computeBounds(v.subarray(first * 3, (first + part.n) * 3));
+        const units = (variants ? variants[index][2] : manifest[index][7]) || 32;
+        const start = 3 * part.vertex,
+          end = start + part.n * 3;
+        for (let i = start; i < end; i += 3) {
+          v[i] = (xyz[i] - 512 * units) / (1000 * units);
+          v[i + 1] = (xyz[i + 1] - 100 * units) / (1000 * units);
+          v[i + 2] = (xyz[i + 2] - 512 * units) / (1000 * units);
+        }
+        if (!indexed) part.bounds = MathLib.computeBounds(v.subarray(start, end));
       }
       if (indexed && !reader.complete()) throw Error('Reference mesh size mismatch in ' + batch.group);
       return { positions: v, uvs: uv, indices, normals: MathLib.computeSmoothNormals(v, indices) };
@@ -4398,7 +4587,7 @@
             return mesh;
           },
         });
-        batch.section = (...args) => (section ??= createCutSurface(gl))(...args);
+        batch.section = (...args) => (section ??= createCutSurface(gl, frames))(...args);
       }
       // A single non-MSAA framebuffer serves exact one-pixel taps and
       // a cached, low-resolution visibility map for label placement.
