@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import sqlite3
 import sys
+from urllib.error import HTTPError, URLError
 
 from human_worldmodel.core.registry import BodySystemRegistry
 from human_worldmodel.core.state import Intervention, ScaleLevel, WorldState
@@ -25,6 +26,11 @@ from human_worldmodel.evolution.trial import (
 )
 from human_worldmodel.plugins.registry import BioPluginRegistry
 from human_worldmodel.plugins.sdk import scaffold_plugin, validate_plugin
+from human_worldmodel.studio3d.atlas import (
+    fetch_atlas_pack,
+    inspect_atlas_status,
+    verify_atlas_pack,
+)
 from human_worldmodel.studio3d.server import serve_studio, validate_loopback_host
 from human_worldmodel.twin.store import TwinStore
 from human_worldmodel.twin.updater import TwinUpdater
@@ -813,10 +819,29 @@ def cmd_trial(args: argparse.Namespace) -> int:
     return 0
 
 
+def _validate_dir_arg(raw_dir: str | None, *, flag_name: str = "--dir") -> Path | None:
+    """Validate an optional CLI directory path argument before passing to backend."""
+    if raw_dir is None:
+        return None
+    if not isinstance(raw_dir, str) or not raw_dir.strip():
+        raise ValueError(f"{flag_name} must be a non-empty directory path.")
+    if "\x00" in raw_dir:
+        raise ValueError(f"{flag_name} contains an invalid NUL byte.")
+    path = Path(raw_dir)
+    try:
+        resolved = path.expanduser().resolve()
+    except (OSError, RuntimeError) as exc:
+        raise ValueError(f"{flag_name} contains a symlink loop or unreadable path.") from exc
+    if resolved.exists() and not resolved.is_dir():
+        raise ValueError(f"{flag_name} '{path}' exists and is not a directory.")
+    return path
+
+
 def cmd_studio(args: argparse.Namespace) -> int:
     try:
         host = validate_loopback_host(args.host)
-    except ValueError as exc:
+        atlas_dir = _validate_dir_arg(getattr(args, "atlas_dir", None), flag_name="--atlas-dir")
+    except (ValueError, OSError, RuntimeError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
 
@@ -831,10 +856,113 @@ def cmd_studio(args: argparse.Namespace) -> int:
             host=host,
             port=args.port,
             open_browser=not bool(args.no_browser),
+            atlas_dir=atlas_dir,
         )
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, RuntimeError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
+    return 0
+
+
+def cmd_atlas_status(args: argparse.Namespace) -> int:
+    try:
+        atlas_dir = _validate_dir_arg(getattr(args, "dir", None), flag_name="--dir")
+        status = inspect_atlas_status(atlas_dir)
+    except (ValueError, OSError, RuntimeError, KeyError, json.JSONDecodeError) as exc:
+        if getattr(args, "json", False):
+            print(json.dumps({"available": False, "error": str(exc)}, indent=2, ensure_ascii=False, allow_nan=False))
+        else:
+            print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if getattr(args, "json", False):
+        print(json.dumps(status, indent=2, ensure_ascii=False, allow_nan=False))
+        return 0
+
+    print("=== BodyParts3D 4.0 Reference Anatomy Atlas Status ===")
+    print(f"Available   : {status.get('available', False)} (complete={status.get('complete', False)})")
+    print(f"Atlas Dir   : {status.get('atlas_dir_name', 'bodyparts3d')}")
+    print(f"Manifest    : {status.get('manifest_exists', False)}")
+    print(f"Chunks      : {status.get('chunks_present', 0)}/{status.get('chunks_expected', 15)}")
+    print(f"Total Bytes : {status.get('total_bytes', 0):,}")
+    print(
+        f"Inventory   : {status.get('mesh_count', 0)} meshes, "
+        f"{status.get('concept_count', 0)} FMA concepts, "
+        f"{status.get('systems_count', 0)} systems"
+    )
+    print(f"License     : {status.get('license', 'CC BY 4.0')}")
+    print(f"Attribution : {status.get('attribution_summary', '')}")
+    if not status.get("available"):
+        print("Install     : hwm atlas fetch")
+    return 0
+
+
+def cmd_atlas_verify(args: argparse.Namespace) -> int:
+    try:
+        atlas_dir = _validate_dir_arg(getattr(args, "dir", None), flag_name="--dir")
+        report = verify_atlas_pack(atlas_dir)
+    except (ValueError, OSError, RuntimeError, KeyError, json.JSONDecodeError) as exc:
+        if getattr(args, "json", False):
+            print(json.dumps({"valid": False, "errors": [str(exc)]}, indent=2, ensure_ascii=False, allow_nan=False))
+        else:
+            print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    valid = bool(report.get("valid", False))
+    if getattr(args, "json", False):
+        print(json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False))
+        return 0 if valid else 1
+
+    if valid:
+        print(
+            "ATLAS VERIFICATION PASSED: "
+            f"{report.get('chunks_verified', 0)} chunk(s), "
+            f"{report.get('mesh_count', 0)} meshes, "
+            f"{report.get('concept_count', 0)} FMA concepts verified."
+        )
+        return 0
+
+    errors = list(report.get("errors", []))
+    print(f"ATLAS VERIFICATION FAILED ({len(errors)} error(s)):")
+    for err in errors:
+        print(f"  - {err}")
+    print(f"Error: atlas verification failed ({len(errors)} error(s)).", file=sys.stderr)
+    return 1
+
+
+def cmd_atlas_fetch(args: argparse.Namespace) -> int:
+    try:
+        atlas_dir = _validate_dir_arg(getattr(args, "dir", None), flag_name="--dir")
+        source_url = getattr(args, "source_url", None)
+        if source_url is not None:
+            if not isinstance(source_url, str) or not source_url.strip():
+                raise ValueError("--source-url must be a non-empty http(s) URL.")
+            low_url = source_url.strip().lower()
+            if not low_url.startswith(("http://", "https://")) or any(c in source_url for c in ("\x00", "\r", "\n")):
+                raise ValueError("--source-url must start with http:// or https:// and contain no control characters.")
+        result = fetch_atlas_pack(
+            atlas_dir,
+            base_url=source_url.strip() if isinstance(source_url, str) else None,
+            force=bool(getattr(args, "force", False)),
+        )
+    except (ValueError, OSError, KeyError, json.JSONDecodeError, URLError, HTTPError, TimeoutError, RuntimeError) as exc:
+        if getattr(args, "json", False):
+            print(json.dumps({"ok": False, "error": str(exc)}, indent=2, ensure_ascii=False, allow_nan=False))
+        else:
+            print(f"Error: failed to fetch atlas pack: {exc}", file=sys.stderr)
+        return 1
+
+    if getattr(args, "json", False):
+        print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
+        return 0
+
+    print("=== BodyParts3D 4.0 Reference Anatomy Atlas Fetch Complete ===")
+    print(f"Atlas Dir   : {result.get('atlas_dir_name', 'bodyparts3d')}")
+    print(f"Downloaded  : {result.get('downloaded_count', 0)} | Skipped (cached): {result.get('skipped_count', 0)}")
+    print(f"Total Bytes : {result.get('total_bytes', 0):,}")
+    print(f"Meshes      : {result.get('mesh_count', 0)} | FMA Concepts: {result.get('concept_count', 0)}")
+    print(f"Checksums   : {result.get('checksums_file', 'checksums.sha256.json')}")
+    print(f"Attribution : {result.get('attribution_summary', '')}")
     return 0
 
 
@@ -886,6 +1014,137 @@ def cmd_dashboard(args: argparse.Namespace) -> int:
     print(f"Drift     : {safety.get('drift_status', 'OK')}")
     print(f"ALARA     : {safety.get('alara_notice', '')}")
     print(f"Notice    : {safety.get('non_diagnostic_notice', '')}")
+    return 0
+
+
+def _build_bio_model_from_store(store_arg: str | None) -> tuple[Any, str]:
+    from human_worldmodel.biology.world_model import BiologicalWorldModel
+
+    plugin_registry = BioPluginRegistry.with_builtin_pack(discover_external=False)
+    subject = "SUBJ-LOCAL000001"
+    store_dir = Path(store_arg) if store_arg else _default_store_dir()
+    if (store_dir / "twin_state.json").exists() or (store_dir / "twin_store.sqlite").exists():
+        store = TwinStore(store_dir)
+        store.hydrate_registry(plugin_registry)
+        subject = store.subject_pseudonym
+        store.close()
+    return BiologicalWorldModel(registry=plugin_registry), subject
+
+
+def cmd_bio_inspect(args: argparse.Namespace) -> int:
+    bio_model, subject = _build_bio_model_from_store(args.store)
+    snap = bio_model.evaluate(
+        subject_pseudonym=subject,
+        days=max(1, int(args.days)),
+        chronological_age=float(args.age),
+    )
+    if args.json:
+        print(json.dumps(snap.to_dict(), indent=2, ensure_ascii=False))
+        return 0
+    print(f"=== Biological World Model Snapshot ({subject}, {args.days}d, age={args.age:.1f}) ===")
+    print(f"Dominant Crosstalk Axis : {snap.crosstalk.dominant_axis} ({len(snap.crosstalk.edges)} pathways)")
+    print(f"Circadian Alignment     : {snap.circadian.circadian_alignment_score:.3f} (DLMO {snap.circadian.dlmo_hour:.1f}h, CAR {snap.circadian.peak_car_cortisol_ug_dl:.1f} ug/dL)")
+    print(f"Endocrine Anabolic/Catab: {snap.endocrine.anabolic_catabolic_ratio:.2f} (HPA gain {snap.endocrine.hpa_feedback_gain:.2f}, RAAS {snap.endocrine.raas_activity_index:.2f})")
+    print(f"Mito Bioenergetics      : {snap.hallmarks_aging.mitochondrial_bioenergetics:.3f} | Autophagy: {snap.hallmarks_aging.autophagy_mitophagy_flux:.3f} | Inflammaging: {snap.hallmarks_aging.inflammaging_index:.3f}")
+    last_proj = snap.aging_projection_10yr[-1]
+    print(f"10-Year Bio-Age Forecast: {last_proj.biological_age_mean:.2f} yr [90% CI {last_proj.biological_age_ci90_low:.2f}..{last_proj.biological_age_ci90_high:.2f}] (chronological {last_proj.chronological_age:.1f})")
+    print(f"Notice                  : {snap.safety_notice}")
+    return 0
+
+
+def cmd_bio_crosstalk(args: argparse.Namespace) -> int:
+    bio_model, subject = _build_bio_model_from_store(args.store)
+    snap = bio_model.evaluate(subject_pseudonym=subject, days=3)
+    if args.json:
+        print(json.dumps(snap.crosstalk.to_dict(), indent=2, ensure_ascii=False))
+        return 0
+    print(f"=== Inter-Organ Crosstalk Graph ({len(snap.crosstalk.edges)} pathways, dominant={snap.crosstalk.dominant_axis}) ===")
+    for edge in sorted(snap.crosstalk.edges, key=lambda e: e.intensity, reverse=True):
+        print(f"  {edge.flux:+.3f} | {edge.source_system:<20} -> {edge.target_system:<20} | {edge.mediator}")
+    return 0
+
+
+def cmd_bio_circadian(args: argparse.Namespace) -> int:
+    from human_worldmodel.biology.circadian import CircadianClockEngine
+
+    engine = CircadianClockEngine(habitual_wake_hour=float(args.wake_hour))
+    prof = engine.evaluate_day(
+        sleep_hours=float(args.sleep_hours),
+        stress_index=float(args.stress),
+        social_jetlag_hours=float(args.jetlag),
+        last_meal_hour=float(args.last_meal_hour),
+    )
+    if args.json:
+        print(json.dumps(prof.to_dict(), indent=2, ensure_ascii=False))
+        return 0
+    print(f"=== 24-Hour Circadian Master Clock (Wake {prof.wake_hour:.1f}h, DLMO {prof.dlmo_hour:.1f}h) ===")
+    print(f"Alignment Score          : {prof.circadian_alignment_score:.3f} (Desynchrony {prof.peripheral_desynchrony_index:.3f})")
+    print(f"Peak CAR Cortisol        : {prof.peak_car_cortisol_ug_dl:.2f} ug/dL | Peak Melatonin: {prof.peak_melatonin_pg_ml:.1f} pg/mL")
+    print(f"Meal-Timing Glucose Pen. : +{prof.meal_timing_glucose_penalty_mg_dl:.2f} mg/dL")
+    return 0
+
+
+def cmd_bio_pkpd(args: argparse.Namespace) -> int:
+    from human_worldmodel.biology.pkpd import PharmacokineticsEngine
+
+    pgx_map: dict[str, str] = {}
+    for entry in args.pgx or []:
+        if "=" not in entry:
+            print(f"Error: --pgx entry must be GENE=PHENOTYPE, got {entry!r}", file=sys.stderr)
+            return 1
+        gene, pheno = entry.split("=", 1)
+        pgx_map[gene.strip().upper()] = pheno.strip().lower()
+    engine = PharmacokineticsEngine()
+    try:
+        res = engine.simulate_dose(
+            str(args.compound),
+            dose_mg=args.dose_mg,
+            dose_hour=float(args.dose_hour),
+            body_mass_kg=float(args.mass_kg),
+            egfr_ml_min_173m2=float(args.egfr),
+            pgx_phenotypes=pgx_map,
+        )
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+    if args.json:
+        print(json.dumps(res.to_dict(), indent=2, ensure_ascii=False))
+        return 0
+    print(f"=== Research PK/PD Simulation: {res.compound_id} ({res.dose_mg} mg at {res.dose_hour:.1f}h) ===")
+    print(f"PGx Gene / Phenotype   : {res.pgx_gene} ({res.pgx_phenotype})")
+    print(f"Effective Half-Life    : {res.effective_half_life_hr:.2f} hr")
+    print(f"Cmax / Tmax / AUC24    : {res.cmax_mg_l:.4f} mg/L @ {res.tmax_hr:.1f}h | AUC={res.auc_24h_mg_hr_l:.3f} mg*hr/L")
+    print(f"Bedtime Residual Effect: {res.bedtime_residual_effect * 100:.1f}% ({res.emax_label})")
+    print(f"Notice                 : {res.safety_notice}")
+    return 0
+
+
+def cmd_bio_aging(args: argparse.Namespace) -> int:
+    bio_model, subject = _build_bio_model_from_store(args.store)
+    snap = bio_model.evaluate(subject_pseudonym=subject, days=7, chronological_age=float(args.age))
+    proj = bio_model.aging.project_multi_year(
+        chronological_age=float(args.age),
+        hallmarks=snap.hallmarks_aging,
+        years=int(args.years),
+    )
+    if args.json:
+        print(
+            json.dumps(
+                {
+                    "hallmarks_aging": snap.hallmarks_aging.to_dict(),
+                    "projection": [p.to_dict() for p in proj],
+                    "safety_notice": snap.safety_notice,
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+        return 0
+    h = snap.hallmarks_aging
+    print(f"=== Hallmarks of Aging & {args.years}-Year Projection ({subject}, {h.fidelity_label}) ===")
+    print(f"Aging Pace   : {h.biological_aging_pace:.3f}x | Mito: {h.mitochondrial_bioenergetics:.3f} | Autophagy: {h.autophagy_mitophagy_flux:.3f} | SASP: {h.senescent_sasp_burden:.3f}")
+    end_pt = proj[-1]
+    print(f"Year +{end_pt.year_offset:<2} BioAge: {end_pt.biological_age_mean:.2f} yr [90% CI {end_pt.biological_age_ci90_low:.2f}..{end_pt.biological_age_ci90_high:.2f}] vs Chronological {end_pt.chronological_age:.1f} yr")
     return 0
 
 
@@ -1111,7 +1370,70 @@ def build_parser() -> argparse.ArgumentParser:
         default=False,
         help="Do not automatically open the system web browser",
     )
+    p_studio.add_argument(
+        "--atlas-dir",
+        type=str,
+        default=None,
+        help="Optional local BodyParts3D 4.0 atlas cache directory (defaults to data/atlas/bodyparts3d)",
+    )
     p_studio.set_defaults(func=cmd_studio)
+
+    p_atlas = sub.add_parser(
+        "atlas",
+        help="Fetch, inspect, or verify the local CC BY 4.0 BodyParts3D 4.0 3D anatomy atlas pack",
+    )
+    atlas_sub = p_atlas.add_subparsers(dest="atlas_action", required=True)
+
+    p_atlas_status = atlas_sub.add_parser(
+        "status",
+        help="Show local BodyParts3D 4.0 atlas cache status and attribution summary",
+    )
+    p_atlas_status.add_argument(
+        "--dir",
+        type=str,
+        default=None,
+        help="Atlas cache directory (default: data/atlas/bodyparts3d)",
+    )
+    p_atlas_status.add_argument("--json", action="store_true", help="Output status report as JSON")
+    p_atlas_status.set_defaults(func=cmd_atlas_status)
+
+    p_atlas_verify = atlas_sub.add_parser(
+        "verify",
+        help="Verify atlas manifest, binary chunk alignment, finite geometry, checksums, and Zero-PHI hygiene",
+    )
+    p_atlas_verify.add_argument(
+        "--dir",
+        type=str,
+        default=None,
+        help="Atlas cache directory (default: data/atlas/bodyparts3d)",
+    )
+    p_atlas_verify.add_argument("--json", action="store_true", help="Output verification report as JSON")
+    p_atlas_verify.set_defaults(func=cmd_atlas_verify)
+
+    p_atlas_fetch = atlas_sub.add_parser(
+        "fetch",
+        help="Download and cache the CC BY 4.0 BodyParts3D 4.0 packed binary atlas locally",
+    )
+    p_atlas_fetch.add_argument(
+        "--dir",
+        type=str,
+        default=None,
+        help="Target atlas cache directory (default: data/atlas/bodyparts3d)",
+    )
+    p_atlas_fetch.add_argument(
+        "--source-url",
+        type=str,
+        default=None,
+        help="Override upstream atlas base URL (http:// or https://)",
+    )
+    p_atlas_fetch.add_argument(
+        "--force",
+        action="store_true",
+        default=False,
+        help="Re-download all files even if already cached",
+    )
+    p_atlas_fetch.add_argument("--json", action="store_true", help="Output fetch summary as JSON")
+    p_atlas_fetch.set_defaults(func=cmd_atlas_fetch)
 
     p_dash = sub.add_parser(
         "dashboard",
@@ -1166,6 +1488,51 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional Evolution Arena benchmark JSON file (from `hwm evolution benchmark --out`)",
     )
     p_dash.set_defaults(func=cmd_dashboard)
+
+    # Biological World Model Core CLI (`hwm bio`)
+    p_bio = sub.add_parser(
+        "bio",
+        help="Inspect and simulate the internal Biological World Model (crosstalk, circadian, endocrine, PK/PD, aging)",
+    )
+    bio_sub = p_bio.add_subparsers(dest="bio_action", required=True)
+
+    p_bio_inspect = bio_sub.add_parser("inspect", help="Run unified biological world-model evaluation")
+    p_bio_inspect.add_argument("--store", type=str, default=None, help="Optional TwinStore directory")
+    p_bio_inspect.add_argument("--days", type=int, default=7, help="Simulation horizon in days")
+    p_bio_inspect.add_argument("--age", type=float, default=35.0, help="Chronological age (years)")
+    p_bio_inspect.add_argument("--json", action="store_true", help="Output full biological snapshot as JSON")
+    p_bio_inspect.set_defaults(func=cmd_bio_inspect)
+
+    p_bio_xtalk = bio_sub.add_parser("crosstalk", help="Evaluate 16-pathway organ-to-organ signaling crosstalk")
+    p_bio_xtalk.add_argument("--store", type=str, default=None, help="Optional TwinStore directory")
+    p_bio_xtalk.add_argument("--json", action="store_true", help="Output crosstalk graph as JSON")
+    p_bio_xtalk.set_defaults(func=cmd_bio_crosstalk)
+
+    p_bio_circ = bio_sub.add_parser("circadian", help="Simulate 24-hour SCN & peripheral organ clock rhythms")
+    p_bio_circ.add_argument("--wake-hour", type=float, default=7.0, help="Habitual wake hour (0-24)")
+    p_bio_circ.add_argument("--sleep-hours", type=float, default=7.5, help="Sleep duration in hours")
+    p_bio_circ.add_argument("--jetlag", type=float, default=0.0, help="Social jetlag shift in hours")
+    p_bio_circ.add_argument("--last-meal-hour", type=float, default=19.5, help="Clock hour of last meal (0-24)")
+    p_bio_circ.add_argument("--stress", type=float, default=0.3, help="Stress index (0-1)")
+    p_bio_circ.add_argument("--json", action="store_true", help="Output 24-hour circadian profile as JSON")
+    p_bio_circ.set_defaults(func=cmd_bio_circadian)
+
+    p_bio_pkpd = bio_sub.add_parser("pkpd", help="Run PGx-modulated research PK/PD simulation (non-diagnostic)")
+    p_bio_pkpd.add_argument("--compound", type=str, default="caffeine", help="Compound ID (e.g., caffeine, metformin, omega3_epa_dha, vitamin_d3, atorvastatin)")
+    p_bio_pkpd.add_argument("--dose-mg", type=float, default=None, help="Dose in mg (defaults to compound reference)")
+    p_bio_pkpd.add_argument("--dose-hour", type=float, default=8.0, help="Clock hour of intake (0-24)")
+    p_bio_pkpd.add_argument("--mass-kg", type=float, default=72.0, help="Body mass in kg")
+    p_bio_pkpd.add_argument("--egfr", type=float, default=100.0, help="Renal eGFR (mL/min/1.73m2)")
+    p_bio_pkpd.add_argument("--pgx", action="append", default=[], help="PGx phenotype override GENE=PHENOTYPE (e.g. CYP1A2=poor)")
+    p_bio_pkpd.add_argument("--json", action="store_true", help="Output PK/PD trajectory as JSON")
+    p_bio_pkpd.set_defaults(func=cmd_bio_pkpd)
+
+    p_bio_aging = bio_sub.add_parser("aging", help="Evaluate 6 Hallmarks of Aging and project multi-year bio-age")
+    p_bio_aging.add_argument("--age", type=float, default=35.0, help="Chronological age (years)")
+    p_bio_aging.add_argument("--years", type=int, default=10, help="Projection horizon in years (1-30)")
+    p_bio_aging.add_argument("--store", type=str, default=None, help="Optional TwinStore directory")
+    p_bio_aging.add_argument("--json", action="store_true", help="Output aging projection as JSON")
+    p_bio_aging.set_defaults(func=cmd_bio_aging)
 
     return parser
 

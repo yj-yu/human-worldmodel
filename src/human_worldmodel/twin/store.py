@@ -216,12 +216,44 @@ CREATE TABLE IF NOT EXISTS anatomical_meshes (
     sha256 TEXT NOT NULL,
     volume_ml REAL,
     fidelity TEXT NOT NULL DEFAULT 'L2',
+    fma_id TEXT,
+    slot_id TEXT,
     registered_at TEXT NOT NULL,
     UNIQUE(organ_id, sha256)
 );
 CREATE INDEX IF NOT EXISTS idx_anatomical_meshes_organ
     ON anatomical_meshes (organ_id);
 """
+
+
+def _clean_optional_mesh_tag(name: str, value: str | None) -> str | None:
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValueError(f"{name} must be a string or None, got {type(value).__name__}")
+    if "\x00" in value or any(ord(ch) < 32 for ch in value):
+        raise ValueError(f"{name} must not contain NUL or control characters.")
+    cleaned = value.strip()
+    if not cleaned:
+        return None
+    if len(cleaned) > 120:
+        raise ValueError(f"{name} exceeds maximum length of 120 characters.")
+    return cleaned
+
+
+def _infer_mesh_fma_and_slot(
+    organ_id: str,
+    *,
+    fma_id: str | None = None,
+    slot_id: str | None = None,
+) -> tuple[str | None, str | None]:
+    """Infer canonical BodyParts3D FMA ID and Studio3D slot_id lazily (avoiding circular imports)."""
+    # Lazy import avoids circular import: studio3d.__init__ -> payload/server -> twin.store
+    from human_worldmodel.studio3d.atlas import resolve_organ_fma_and_slot
+
+    clean_fma = _clean_optional_mesh_tag("fma_id", fma_id)
+    clean_slot = _clean_optional_mesh_tag("slot_id", slot_id)
+    return resolve_organ_fma_and_slot(organ_id, fma_id=clean_fma, slot_id=clean_slot)
 
 
 def _to_utc_iso(ts: str) -> str:
@@ -388,6 +420,40 @@ class TwinStore:
         finally:
             conn.close()
 
+    @contextmanager
+    def _connect_readonly(self) -> Iterator[sqlite3.Connection]:
+        """Open an existing SQLite DB in strict read-only mode without creating dirs or WAL sidecars."""
+        try:
+            db_uri = self.db_file.resolve().as_uri()
+        except (OSError, RuntimeError) as exc:
+            raise sqlite3.OperationalError(f"Cannot resolve SQLite database path: {exc}") from exc
+
+        conn: sqlite3.Connection | None = None
+        try:
+            try:
+                conn = sqlite3.connect(f"{db_uri}?mode=ro", uri=True, timeout=30.0)
+                conn.row_factory = sqlite3.Row
+                conn.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone()
+            except sqlite3.OperationalError:
+                if conn is not None:
+                    conn.close()
+                    conn = None
+                conn = sqlite3.connect(f"{db_uri}?mode=ro&immutable=1", uri=True, timeout=30.0)
+                conn.row_factory = sqlite3.Row
+                conn.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone()
+            yield conn
+        finally:
+            if conn is not None:
+                conn.close()
+
+    @staticmethod
+    def _table_exists(conn: sqlite3.Connection, table_name: str) -> bool:
+        row = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name=? LIMIT 1",
+            (table_name,),
+        ).fetchone()
+        return row is not None
+
     def _upsert_subject_manifest(
         self,
         conn: sqlite3.Connection,
@@ -421,12 +487,28 @@ class TwinStore:
             ),
         )
 
+    def _migrate_schema(self, conn: sqlite3.Connection) -> None:
+        """Idempotently migrate pre-existing SQLite schemas (e.g., adding fma_id & slot_id)."""
+        rows = conn.execute("PRAGMA table_info(anatomical_meshes)").fetchall()
+        if not rows:
+            return
+        cols = {str(r[1]) for r in rows}
+        if "fma_id" not in cols:
+            conn.execute("ALTER TABLE anatomical_meshes ADD COLUMN fma_id TEXT")
+        if "slot_id" not in cols:
+            conn.execute("ALTER TABLE anatomical_meshes ADD COLUMN slot_id TEXT")
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_anatomical_meshes_fma "
+            "ON anatomical_meshes (fma_id)"
+        )
+
     def _ensure_db(self) -> None:
         if self._db_initialized and self.db_file.exists():
             return
         db_existed = self.db_file.exists()
         with self._connect() as conn:
             conn.executescript(_SCHEMA_DDL)
+            self._migrate_schema(conn)
             if not db_existed and self.state_file.exists():
                 self._backfill_db_from_data(conn)
             else:
@@ -521,8 +603,8 @@ class TwinStore:
             conn.execute(
                 """
                 INSERT OR IGNORE INTO anatomical_meshes (
-                    organ_id, mesh_path, modality, fmt, sha256, volume_ml, fidelity, registered_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    organ_id, mesh_path, modality, fmt, sha256, volume_ml, fidelity, fma_id, slot_id, registered_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     str(mesh.get("organ_id", "")),
@@ -532,6 +614,8 @@ class TwinStore:
                     str(mesh.get("sha256", "")),
                     mesh.get("volume_ml"),
                     str(mesh.get("fidelity", "L2")),
+                    mesh.get("fma_id"),
+                    mesh.get("slot_id"),
                     str(mesh.get("registered_at", now_iso)),
                 ),
             )
@@ -539,8 +623,19 @@ class TwinStore:
     def _load_from_sqlite(self) -> dict[str, Any] | None:
         if not self.db_file.exists():
             return None
+        if os.access(self.db_file, os.W_OK) and os.access(self.store_dir, os.W_OK):
+            try:
+                with self._connect() as conn:
+                    if self._table_exists(conn, "anatomical_meshes"):
+                        self._migrate_schema(conn)
+            except sqlite3.OperationalError:
+                # Tolerate read-only filesystems/mounts on legacy 9-column DBs;
+                # _connect_readonly() + _row_to_mesh() still loads all rows cleanly.
+                pass
+            except sqlite3.Error:
+                return None
         try:
-            with self._connect() as conn:
+            with self._connect_readonly() as conn:
                 tables = {
                     row[0]
                     for row in conn.execute(
@@ -813,17 +908,18 @@ class TwinStore:
         if not source_sha256:
             return False
         if self.db_file.exists():
-            with self._connect() as conn:
-                row = conn.execute(
-                    """
-                    SELECT 1 FROM ingestion_events
-                    WHERE source_sha256 = ? AND status IN ('ingested', 'force_reingested')
-                    LIMIT 1
-                    """,
-                    (source_sha256,),
-                ).fetchone()
-                if row is not None:
-                    return True
+            with self._connect_readonly() as conn:
+                if self._table_exists(conn, "ingestion_events"):
+                    row = conn.execute(
+                        """
+                        SELECT 1 FROM ingestion_events
+                        WHERE source_sha256 = ? AND status IN ('ingested', 'force_reingested')
+                        LIMIT 1
+                        """,
+                        (source_sha256,),
+                    ).fetchone()
+                    if row is not None:
+                        return True
         for entry in self.data.get("ingested_sources", []):
             if isinstance(entry, dict) and entry.get("sha256") == source_sha256:
                 return True
@@ -1004,7 +1100,9 @@ class TwinStore:
             sql += " LIMIT ?"
             params.append(min(int(limit), (1 << 63) - 1))
 
-        with self._connect() as conn:
+        with self._connect_readonly() as conn:
+            if not self._table_exists(conn, "observations"):
+                return []
             rows = conn.execute(sql, params).fetchall()
         return [self._row_to_observation(r) for r in rows]
 
@@ -1131,8 +1229,19 @@ class TwinStore:
         else:
             sql = f"SELECT * FROM vvuq_residuals{where_sql} ORDER BY observed_at_utc ASC, id ASC"
 
-        with self._connect() as conn:
-            rows = conn.execute(sql, params).fetchall()
+        with self._connect_readonly() as conn:
+            if not self._table_exists(conn, "vvuq_residuals"):
+                rows = None
+            else:
+                rows = conn.execute(sql, params).fetchall()
+        if rows is None:
+            items = list(self.data.get("vvuq_residuals", []))
+            if metric is not None:
+                items = [r for r in items if isinstance(r, dict) and r.get("metric") == metric]
+            if limit is not None:
+                lim = int(limit)
+                items = [] if lim <= 0 else items[-lim:]
+            return items
         return [self._row_to_residual(r) for r in rows]
 
     def append_world_state(self, state: WorldState, *, source_sha256: str = "") -> None:
@@ -1169,7 +1278,10 @@ class TwinStore:
         if not self.db_file.exists():
             latest = self.data.get("latest_world_state")
             return [latest] if isinstance(latest, dict) else []
-        with self._connect() as conn:
+        with self._connect_readonly() as conn:
+            if not self._table_exists(conn, "world_state_snapshots"):
+                latest = self.data.get("latest_world_state")
+                return [latest] if isinstance(latest, dict) else []
             rows = conn.execute(
                 """
                 SELECT state_json FROM (
@@ -1193,6 +1305,8 @@ class TwinStore:
         fmt: str | None = None,
         volume_ml: float | None = None,
         fidelity: str = "L2",
+        fma_id: str | None = None,
+        slot_id: str | None = None,
     ) -> dict[str, Any]:
         """Register a de-identified 3D anatomical surface mesh (.stl/.obj/.glb) for 3D Studio."""
         path = Path(mesh_path)
@@ -1214,6 +1328,12 @@ class TwinStore:
         if not inferred_fmt:
             raise ValueError(f"Cannot infer mesh format for '{path.name}'; specify fmt explicitly.")
 
+        resolved_fma_id, resolved_slot_id = _infer_mesh_fma_and_slot(
+            organ_id,
+            fma_id=fma_id,
+            slot_id=slot_id,
+        )
+
         file_sha256 = hashlib.sha256(resolved.read_bytes()).hexdigest()
         registered_at = datetime.now(timezone.utc).isoformat()
         mesh_path_str = str(resolved)
@@ -1223,14 +1343,16 @@ class TwinStore:
             conn.execute(
                 """
                 INSERT INTO anatomical_meshes (
-                    organ_id, mesh_path, modality, fmt, sha256, volume_ml, fidelity, registered_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    organ_id, mesh_path, modality, fmt, sha256, volume_ml, fidelity, fma_id, slot_id, registered_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(organ_id, sha256) DO UPDATE SET
                     mesh_path = excluded.mesh_path,
                     modality = excluded.modality,
                     fmt = excluded.fmt,
                     volume_ml = excluded.volume_ml,
                     fidelity = excluded.fidelity,
+                    fma_id = COALESCE(excluded.fma_id, anatomical_meshes.fma_id),
+                    slot_id = COALESCE(excluded.slot_id, anatomical_meshes.slot_id),
                     registered_at = excluded.registered_at
                 """,
                 (
@@ -1241,9 +1363,18 @@ class TwinStore:
                     file_sha256,
                     vol_f,
                     fidelity_lvl.value,
+                    resolved_fma_id,
+                    resolved_slot_id,
                     registered_at,
                 ),
             )
+            persisted = conn.execute(
+                "SELECT fma_id, slot_id FROM anatomical_meshes WHERE organ_id = ? AND sha256 = ?",
+                (organ_id, file_sha256),
+            ).fetchone()
+            if persisted is not None:
+                resolved_fma_id = persisted["fma_id"]
+                resolved_slot_id = persisted["slot_id"]
 
         record: dict[str, Any] = {
             "organ_id": organ_id,
@@ -1253,6 +1384,8 @@ class TwinStore:
             "sha256": file_sha256,
             "volume_ml": vol_f,
             "fidelity": fidelity_lvl.value,
+            "fma_id": resolved_fma_id,
+            "slot_id": resolved_slot_id,
             "registered_at": registered_at,
         }
         existing_meshes = [
@@ -1271,13 +1404,21 @@ class TwinStore:
 
     def list_mesh_assets(self) -> list[dict[str, Any]]:
         """List registered anatomical mesh assets."""
-        if not self.db_file.exists():
-            return list(self.data.get("anatomical_meshes", []))
-        with self._connect() as conn:
-            rows = conn.execute(
-                "SELECT * FROM anatomical_meshes ORDER BY organ_id ASC, registered_at DESC"
-            ).fetchall()
-        return [self._row_to_mesh(r) for r in rows]
+        if self.db_file.exists():
+            with self._connect_readonly() as conn:
+                if self._table_exists(conn, "anatomical_meshes"):
+                    rows = conn.execute(
+                        "SELECT * FROM anatomical_meshes ORDER BY organ_id ASC, registered_at DESC"
+                    ).fetchall()
+                    return [self._row_to_mesh(r) for r in rows]
+        out: list[dict[str, Any]] = []
+        for m in self.data.get("anatomical_meshes", []):
+            if isinstance(m, dict):
+                rec = dict(m)
+                rec.setdefault("fma_id", None)
+                rec.setdefault("slot_id", None)
+                out.append(rec)
+        return out
 
     def get_prospective_splits(
         self,
@@ -1296,24 +1437,25 @@ class TwinStore:
         """List ingested source lineage records, preferring SQLite when available."""
         if self.db_file.exists():
             try:
-                with self._connect() as conn:
-                    ev_rows = conn.execute(
-                        "SELECT source_name, source_sha256, adapter, modality, observations_count, ingested_at "
-                        "FROM ingestion_events ORDER BY id ASC"
-                    ).fetchall()
-                sql_sources = [
-                    {
-                        "source": r["source_name"],
-                        "sha256": r["source_sha256"],
-                        "adapter": r["adapter"],
-                        "modality": r["modality"],
-                        "observations": int(r["observations_count"]),
-                        "ingested_at": r["ingested_at"],
-                    }
-                    for r in ev_rows
-                ]
-                if sql_sources:
-                    return sql_sources
+                with self._connect_readonly() as conn:
+                    if self._table_exists(conn, "ingestion_events"):
+                        ev_rows = conn.execute(
+                            "SELECT source_name, source_sha256, adapter, modality, observations_count, ingested_at "
+                            "FROM ingestion_events ORDER BY id ASC"
+                        ).fetchall()
+                        sql_sources = [
+                            {
+                                "source": r["source_name"],
+                                "sha256": r["source_sha256"],
+                                "adapter": r["adapter"],
+                                "modality": r["modality"],
+                                "observations": int(r["observations_count"]),
+                                "ingested_at": r["ingested_at"],
+                            }
+                            for r in ev_rows
+                        ]
+                        if sql_sources:
+                            return sql_sources
             except sqlite3.Error:
                 pass
         return list(self.data.get("ingested_sources", []))
@@ -1330,30 +1472,36 @@ class TwinStore:
         )
         modalities: list[dict[str, Any]] = []
 
+        used_sqlite_sources = False
         if use_sqlite and self.db_file.exists():
-            with self._connect() as conn:
-                ev_rows = conn.execute(
-                    "SELECT id, source_name, source_sha256, adapter, modality, ingested_at "
-                    "FROM ingestion_events ORDER BY id ASC"
-                ).fetchall()
-            for r in ev_rows:
-                raw_sha = str(r["source_sha256"] or "")
-                sha = (
-                    raw_sha
-                    if _SHA256_RE.match(raw_sha)
-                    else hashlib.sha256(f"{r['source_name']}:{r['id']}".encode("utf-8")).hexdigest()
-                )
-                modalities.append(
-                    {
-                        "modality_id": f"mod-{r['id']:04d}-{sha[:8]}",
-                        "category": _map_manifest_category(str(r["modality"])),
-                        "standard": str(r["adapter"] or "generic"),
-                        "acquired_at": _ensure_rfc3339(str(r["ingested_at"]), strict=strict_timestamps),
-                        "sha256": sha,
-                        "deidentified": True,
-                    }
-                )
-        else:
+            with self._connect_readonly() as conn:
+                if self._table_exists(conn, "ingestion_events"):
+                    ev_rows = conn.execute(
+                        "SELECT id, source_name, source_sha256, adapter, modality, ingested_at "
+                        "FROM ingestion_events ORDER BY id ASC"
+                    ).fetchall()
+                    used_sqlite_sources = True
+                else:
+                    ev_rows = []
+            if used_sqlite_sources:
+                for r in ev_rows:
+                    raw_sha = str(r["source_sha256"] or "")
+                    sha = (
+                        raw_sha
+                        if _SHA256_RE.match(raw_sha)
+                        else hashlib.sha256(f"{r['source_name']}:{r['id']}".encode("utf-8")).hexdigest()
+                    )
+                    modalities.append(
+                        {
+                            "modality_id": f"mod-{r['id']:04d}-{sha[:8]}",
+                            "category": _map_manifest_category(str(r["modality"])),
+                            "standard": str(r["adapter"] or "generic"),
+                            "acquired_at": _ensure_rfc3339(str(r["ingested_at"]), strict=strict_timestamps),
+                            "sha256": sha,
+                            "deidentified": True,
+                        }
+                    )
+        if not used_sqlite_sources:
             for idx, src in enumerate(self.data.get("ingested_sources", []), start=1):
                 if not isinstance(src, dict):
                     continue
@@ -1455,7 +1603,7 @@ class TwinStore:
         sqlite_healthy = False
         if self.db_file.exists():
             try:
-                with self._connect() as conn:
+                with self._connect_readonly() as conn:
                     res = conn.execute("PRAGMA integrity_check;").fetchone()
                     if res is None or str(res[0]).lower() != "ok":
                         errors.append(
@@ -1521,75 +1669,85 @@ class TwinStore:
             events.sort(key=lambda item: (item[0], item[1]))
             return [e[2] for e in events]
 
-        with self._connect() as conn:
-            for r in conn.execute("SELECT * FROM ingestion_events ORDER BY id ASC").fetchall():
-                events.append(
-                    (
-                        _to_utc_iso(r["ingested_at"]),
-                        0,
-                        {
-                            "event_type": "ingestion",
-                            "timestamp": r["ingested_at"],
-                            "source_sha256": r["source_sha256"],
-                            "payload": {
-                                "source_name": r["source_name"],
-                                "adapter": r["adapter"],
-                                "modality": r["modality"],
-                                "observations_count": int(r["observations_count"]),
-                                "status": r["status"],
+        with self._connect_readonly() as conn:
+            tables = {
+                row[0]
+                for row in conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                ).fetchall()
+            }
+            if "ingestion_events" in tables:
+                for r in conn.execute("SELECT * FROM ingestion_events ORDER BY id ASC").fetchall():
+                    events.append(
+                        (
+                            _to_utc_iso(r["ingested_at"]),
+                            0,
+                            {
+                                "event_type": "ingestion",
+                                "timestamp": r["ingested_at"],
+                                "source_sha256": r["source_sha256"],
+                                "payload": {
+                                    "source_name": r["source_name"],
+                                    "adapter": r["adapter"],
+                                    "modality": r["modality"],
+                                    "observations_count": int(r["observations_count"]),
+                                    "status": r["status"],
+                                },
                             },
-                        },
+                        )
                     )
-                )
-            for r in conn.execute("SELECT * FROM observations ORDER BY observed_at_utc ASC, id ASC").fetchall():
-                events.append(
-                    (
-                        r["observed_at_utc"],
-                        1,
-                        {
-                            "event_type": "observation",
-                            "timestamp": r["observed_at"],
-                            "source_sha256": r["source_sha256"],
-                            "payload": {
-                                "event_id": r["event_id"],
-                                "metric": r["metric"],
-                                "value": float(r["value"]),
-                                "unit": r["unit"],
-                                "modality": r["modality"],
-                                "loinc_code": r["loinc_code"],
-                                "source": r["source"],
+            if "observations" in tables:
+                for r in conn.execute("SELECT * FROM observations ORDER BY observed_at_utc ASC, id ASC").fetchall():
+                    events.append(
+                        (
+                            r["observed_at_utc"],
+                            1,
+                            {
+                                "event_type": "observation",
+                                "timestamp": r["observed_at"],
+                                "source_sha256": r["source_sha256"],
+                                "payload": {
+                                    "event_id": r["event_id"],
+                                    "metric": r["metric"],
+                                    "value": float(r["value"]),
+                                    "unit": r["unit"],
+                                    "modality": r["modality"],
+                                    "loinc_code": r["loinc_code"],
+                                    "source": r["source"],
+                                },
                             },
-                        },
+                        )
                     )
-                )
-            for r in conn.execute("SELECT * FROM vvuq_residuals ORDER BY observed_at_utc ASC, id ASC").fetchall():
-                events.append(
-                    (
-                        r["observed_at_utc"],
-                        2,
-                        {
-                            "event_type": "vvuq_residual",
-                            "timestamp": r["observed_at"],
-                            "source_sha256": r["source_sha256"],
-                            "payload": self._row_to_residual(r),
-                        },
+            if "vvuq_residuals" in tables:
+                for r in conn.execute("SELECT * FROM vvuq_residuals ORDER BY observed_at_utc ASC, id ASC").fetchall():
+                    events.append(
+                        (
+                            r["observed_at_utc"],
+                            2,
+                            {
+                                "event_type": "vvuq_residual",
+                                "timestamp": r["observed_at"],
+                                "source_sha256": r["source_sha256"],
+                                "payload": self._row_to_residual(r),
+                            },
+                        )
                     )
-                )
-            for r in conn.execute(
-                "SELECT * FROM world_state_snapshots ORDER BY timestamp_utc ASC, id ASC"
-            ).fetchall():
-                events.append(
-                    (
-                        r["timestamp_utc"],
-                        3,
-                        {
-                            "event_type": "world_state",
-                            "timestamp": r["timestamp"],
-                            "source_sha256": r["source_sha256"],
-                            "payload": json.loads(r["state_json"]),
-                        },
+            if "world_state_snapshots" in tables:
+                for r in conn.execute(
+                    "SELECT * FROM world_state_snapshots ORDER BY timestamp_utc ASC, id ASC"
+                ).fetchall():
+                    events.append(
+                        (
+                            r["timestamp_utc"],
+                            3,
+                            {
+                                "event_type": "world_state",
+                                "timestamp": r["timestamp"],
+                                "source_sha256": r["source_sha256"],
+                                "payload": json.loads(r["state_json"]),
+                            },
+                        )
                     )
-                )
 
         events.sort(key=lambda item: (item[0], item[1]))
         return [item[2] for item in events]
@@ -1598,10 +1756,13 @@ class TwinStore:
         """Pure non-mutating event-sourced replay: rebuild WorldState from stored observations."""
         live_registry = registry or BioPluginRegistry.with_builtin_pack(discover_external=False)
         if self.db_file.exists():
-            with self._connect() as conn:
-                rows = conn.execute(
-                    "SELECT * FROM observations ORDER BY id ASC"
-                ).fetchall()
+            with self._connect_readonly() as conn:
+                if self._table_exists(conn, "observations"):
+                    rows = conn.execute(
+                        "SELECT * FROM observations ORDER BY id ASC"
+                    ).fetchall()
+                else:
+                    rows = []
             batches: list[list[NormalizedObservation]] = []
             current_sha: str | None = None
             current_batch: list[NormalizedObservation] = []
@@ -1672,6 +1833,9 @@ class TwinStore:
 
     @staticmethod
     def _row_to_mesh(row: sqlite3.Row) -> dict[str, Any]:
+        cols = set(row.keys())
+        raw_fma = row["fma_id"] if "fma_id" in cols else None
+        raw_slot = row["slot_id"] if "slot_id" in cols else None
         return {
             "organ_id": str(row["organ_id"]),
             "mesh_path": str(row["mesh_path"]),
@@ -1680,5 +1844,7 @@ class TwinStore:
             "sha256": str(row["sha256"]),
             "volume_ml": None if row["volume_ml"] is None else float(row["volume_ml"]),
             "fidelity": str(row["fidelity"]),
+            "fma_id": None if raw_fma is None else str(raw_fma),
+            "slot_id": None if raw_slot is None else str(raw_slot),
             "registered_at": str(row["registered_at"]),
         }

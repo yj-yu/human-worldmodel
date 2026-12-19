@@ -28,6 +28,16 @@ from human_worldmodel.coupling.orchestrator import DetailedStepRecord, IntraDayT
 from human_worldmodel.evolution.optimizer import CounterfactualParetoOptimizer
 from human_worldmodel.evolution.registry import ModelEvolutionRegistry
 from human_worldmodel.plugins.registry import BioPluginRegistry
+from human_worldmodel.studio3d.atlas import (
+    ATLAS_ATTRIBUTION_SUMMARY,
+    ATLAS_DATASET_ID,
+    ATLAS_LICENSE,
+    ATLAS_VERSION,
+    EXPECTED_CHUNK_COUNT,
+    TOTALSEGMENTATOR_AND_SLOT_TO_FMA,
+    inspect_atlas_status,
+    resolve_organ_fma_and_slot,
+)
 from human_worldmodel.twin.store import TwinStore
 
 STUDIO_PAYLOAD_SCHEMA_VERSION = "1.0.0"
@@ -365,11 +375,36 @@ def _max_fidelity(*levels: str) -> str:
     return best.value
 
 
-def _has_mesh_for(meshes: list[dict[str, Any]], slot_ids: tuple[str, ...]) -> bool:
+def _lookup_fma_for_key(key: str) -> str | None:
+    entry = TOTALSEGMENTATOR_AND_SLOT_TO_FMA.get(key)
+    if isinstance(entry, str) and entry.strip():
+        return entry.strip().upper()
+    if isinstance(entry, dict) and isinstance(entry.get("fma_id"), str) and entry["fma_id"].strip():
+        return entry["fma_id"].strip().upper()
+    return None
+
+
+def _has_mesh_for(
+    meshes: list[dict[str, Any]],
+    slot_ids: tuple[str, ...],
+    fma_ids: tuple[str, ...] = (),
+) -> bool:
     slot_set = {s.lower() for s in slot_ids}
+    fma_set = {f.upper() for f in fma_ids if f}
+    for s in slot_set:
+        mapped = _lookup_fma_for_key(s)
+        if mapped:
+            fma_set.add(mapped)
+
     for item in meshes:
-        oid = str(item.get("organ_id", "")).lower()
-        if oid in slot_set:
+        item_fma = str(item.get("fma_id") or "").strip().upper()
+        if item_fma and (item_fma in fma_set or item_fma.lower() in slot_set):
+            return True
+        item_slot = str(item.get("slot_id") or "").strip().lower()
+        if item_slot and item_slot in slot_set:
+            return True
+        oid = str(item.get("organ_id", "")).strip().lower()
+        if oid in slot_set or (oid and oid.upper() in fma_set):
             return True
         for s in slot_set:
             if s in oid or (oid and oid in s):
@@ -480,6 +515,11 @@ def _sanitize_meshes(
             raw_path = str(item.get("mesh_path") or item.get("filename") or "")
             filename = safe_basename(raw_path, default=f"{organ_id}.stl")
             sha = str(item.get("sha256", ""))
+            fma_id, slot_id = resolve_organ_fma_and_slot(
+                organ_id,
+                fma_id=item.get("fma_id"),
+                slot_id=item.get("slot_id"),
+            )
             by_key[(organ_id, sha or filename)] = {
                 "organ_id": organ_id,
                 "filename": filename,
@@ -492,6 +532,8 @@ def _sanitize_meshes(
                     else None
                 ),
                 "fidelity": str(item.get("fidelity", "L2")),
+                "fma_id": fma_id,
+                "slot_id": slot_id,
                 "registered_at": str(item.get("registered_at", "")),
                 "coordinate_frame": "subject_ras_v1",
             }
@@ -502,6 +544,16 @@ def _sanitize_meshes(
             filename = safe_basename(raw_path, default=f"{organ_id}.stl")
             key = (str(organ_id), filename)
             if not any(k[0] == str(organ_id) for k in by_key):
+                raw_fma = rec.get("fma_id")
+                if raw_fma is None:
+                    anat_id = rec.get("anatomical_id")
+                    if isinstance(anat_id, str) and re.fullmatch(r"fma[_:\-\s]?[0-9]+", anat_id.strip(), re.IGNORECASE):
+                        raw_fma = anat_id
+                fma_id, slot_id = resolve_organ_fma_and_slot(
+                    str(organ_id),
+                    fma_id=raw_fma,
+                    slot_id=rec.get("slot_id"),
+                )
                 by_key[key] = {
                     "organ_id": str(organ_id),
                     "filename": filename,
@@ -514,10 +566,51 @@ def _sanitize_meshes(
                         else None
                     ),
                     "fidelity": str(rec.get("fidelity", "L2")),
+                    "fma_id": fma_id,
+                    "slot_id": slot_id,
                     "registered_at": str(rec.get("registered_at", "")),
                     "coordinate_frame": str(rec.get("coordinate_frame", "subject_ras_v1")),
                 }
     return list(by_key.values())
+
+
+_URL_SCHEME_RE = re.compile(r"(?:https?|wss?)://", re.IGNORECASE)
+
+
+def _sanitize_atlas_status(raw: dict[str, Any]) -> dict[str, Any]:
+    """Ensure atlas status embedded in StudioStatePayload leaks zero host paths and zero URL schemes."""
+    clean = dict(raw)
+    clean["atlas_dir_name"] = safe_basename(clean.get("atlas_dir_name"), default="bodyparts3d")
+    for key, val in list(clean.items()):
+        if isinstance(val, str):
+            sanitized = val
+            while _URL_SCHEME_RE.search(sanitized):
+                sanitized = _URL_SCHEME_RE.sub("", sanitized)
+            clean[key] = sanitized
+    return sanitize_json_value(clean)
+
+
+def _safe_inspect_atlas_status(atlas_dir: Path | str | None) -> dict[str, Any]:
+    """Inspect atlas status defensively so symlink-loop paths degrade cleanly to unavailable."""
+    try:
+        return inspect_atlas_status(atlas_dir)
+    except (ValueError, OSError, RuntimeError):
+        return {
+            "available": False,
+            "complete": False,
+            "dataset_id": ATLAS_DATASET_ID,
+            "atlas_dir_name": safe_basename(atlas_dir, default="bodyparts3d"),
+            "manifest_exists": False,
+            "chunks_present": 0,
+            "chunks_expected": EXPECTED_CHUNK_COUNT,
+            "total_bytes": 0,
+            "mesh_count": 0,
+            "concept_count": 0,
+            "systems_count": 0,
+            "version": ATLAS_VERSION,
+            "license": ATLAS_LICENSE,
+            "attribution_summary": ATLAS_ATTRIBUTION_SUMMARY,
+        }
 
 
 def _sanitize_ingested_sources(live_store: TwinStore | None) -> list[dict[str, Any]]:
@@ -558,6 +651,7 @@ def build_studio_payload(
     evolution_benchmark: dict[str, Any] | None = None,
     body_systems_config: Path | str | None = None,
     evolution_config: Path | str | None = None,
+    atlas_dir: Path | str | None = None,
 ) -> dict[str, Any]:
     """Assemble the Zero-PHI StudioStatePayload v1.0.0 without mutating persisted storage."""
     if mode not in VALID_STUDIO_MODES:
@@ -796,7 +890,11 @@ def build_studio_payload(
     aging_pace = ws.get_metric(ScaleLevel.PHYSIOLOGY, "biological_aging_pace", 1.0)
 
     # L1 Surface
-    has_dermal_mesh = _has_mesh_for(anatomical_meshes, ("dermal_shell", "skin", "body_surface"))
+    has_dermal_mesh = _has_mesh_for(
+        anatomical_meshes,
+        ("dermal_shell", "skin", "body_surface"),
+        fma_ids=("FMA7163",),
+    )
     l1_fidelity = _max_fidelity(
         resolved_sys_fids.get("integumentary", "L0"),
         imaging_plugin.fidelity.value if imaging_plugin is not None else "L0",
@@ -848,6 +946,19 @@ def build_studio_payload(
             "spine",
             "pelvis",
         ),
+        fma_ids=(
+            "FMA13478",
+            "FMA16203",
+            "FMA9611",
+            "FMA24474",
+            "FMA24475",
+            "FMA9578",
+            "FMA9622",
+            "FMA22428",
+            "FMA22429",
+            "FMA58274",
+            "FMA77177",
+        ),
     )
     l2_fidelity = _max_fidelity(
         resolved_sys_fids.get("musculoskeletal", "L0"),
@@ -880,6 +991,25 @@ def build_studio_payload(
             "lung",
             "kidney",
         ),
+        fma_ids=(
+            "FMA7088",
+            "FMA7195",
+            "FMA7309",
+            "FMA7310",
+            "FMA7197",
+            "FMA7203",
+            "FMA7204",
+            "FMA7205",
+            "FMA13075",
+            "FMA16036",
+            "FMA10446",
+            "FMA24485",
+            "FMA24974",
+            "FMA3734",
+            "FMA7148",
+            "FMA7196",
+            "FMA7198",
+        ),
     )
     l3_plugins = [p for p in (fem_plugin, cardio_plugin, metab_plugin, resp_plugin) if p is not None]
     l3_fidelity = _max_fidelity(
@@ -909,9 +1039,22 @@ def build_studio_payload(
         sync_r = ws.get_metric(ScaleLevel.NEURAL, "brain_network_synchrony_r", 0.72)
         brain_net_activity = {net: round(clamp(0.42 + 0.35 * sync_r, 0.1, 1.0), 4) for net in _DEFAULT_BRAIN_NETWORKS}
 
-    l4_fidelity = neural_plugin.fidelity.value if neural_plugin is not None else "L0"
+    has_brain_mesh = _has_mesh_for(
+        anatomical_meshes,
+        ("brain_cortex", "dti_tracts", "brain"),
+        fma_ids=("FMA50801", "FMA241998", "FMA67943"),
+    )
+    l4_fidelity = _max_fidelity(
+        neural_plugin.fidelity.value if neural_plugin is not None else "L0",
+        "L2" if has_brain_mesh else "L0",
+    )
     l4_cal_status = (
-        neural_plugin.calibration_status() if neural_plugin is not None else HONEST_CALIBRATION_ABSTRACT
+        HONEST_CALIBRATION_SUBJECT
+        if (
+            (neural_plugin is not None and neural_plugin.calibration_status() == HONEST_CALIBRATION_SUBJECT)
+            or has_brain_mesh
+        )
+        else HONEST_CALIBRATION_ABSTRACT
     )
 
     # L5 Cellular & Metabolic Micro-World
@@ -1330,6 +1473,15 @@ def build_studio_payload(
         else []
     )
 
+    from human_worldmodel.biology.world_model import BiologicalWorldModel
+
+    bio_model = BiologicalWorldModel(registry=live_registry)
+    bio_snapshot = bio_model.evaluate(
+        subject_pseudonym=subject_pseudonym,
+        intervention=iv,
+        existing_world_state=ws,
+    )
+
     payload: dict[str, Any] = {
         "schema_version": STUDIO_PAYLOAD_SCHEMA_VERSION,
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -1379,6 +1531,8 @@ def build_studio_payload(
             "ingested_sources": ingested_sources,
         },
         "anatomical_meshes": anatomical_meshes,
+        "atlas": _sanitize_atlas_status(_safe_inspect_atlas_status(atlas_dir)),
+        "biological_telemetry": bio_snapshot.export_for_3d_studio(),
     }
     return sanitize_json_value(payload)
 

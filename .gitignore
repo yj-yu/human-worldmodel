@@ -5,6 +5,7 @@ data/deid/
 data/private/
 data/timeseries/
 data/geometry/
+data/atlas/
 !data/README.md
 !data/synthetic/
 

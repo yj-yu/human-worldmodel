@@ -92,6 +92,8 @@ flowchart TB
 - [ADR-004: 순수 Python 4-계층 멀티레이트 메커니즘 솔버 및 Joseph-Form 칼만 동화](docs/adr/ADR-004-multi-rate-mechanistic-solvers-and-kalman-assimilation.md)
 - [ADR-005: 순수 WebGL2 Zero-CDN PBR/SSS 3D 스튜디오 및 클라이언트 사이드 메쉬 로더](docs/adr/ADR-005-pure-webgl2-zero-cdn-pbr-3d-studio.md)
 - [ADR-006: 정직한 L0–L5 정밀도 계층 및 추상 대리모델 공개 계약](docs/adr/ADR-006-honest-l0-l5-fidelity-and-abstract-surrogate-contract.md)
+- [ADR-007: 분리형 생물학적 월드모델 코어 및 Zero-PHI 텔레메트리 계약](docs/adr/ADR-007-biological-world-model-core.md)
+- [11. 내부 생물학적 월드모델 코어 설계](docs/11-biological-world-model-blueprint.md) · [ATTRIBUTION.md](ATTRIBUTION.md)
 
 ---
 
@@ -107,29 +109,30 @@ human-worldmodel/
 │   ├── synthetic/                    # CI·데모용 완전 합성 검진/MRI 픽스처 (Zone C)
 │   └── README.md                     # 로컬 전용 데이터 디렉토리 규칙 (실제 PHI/DICOM Git 커밋 금지)
 ├── docs/
-│   ├── 01-architecture.md .. 10-contributor-researcher-guide.md
-│   └── adr/                          # ADR-001 .. ADR-006 아키텍처 의사결정 기록
+│   ├── 01-architecture.md .. 11-biological-world-model-blueprint.md
+│   └── adr/                          # ADR-001 .. ADR-007 아키텍처 의사결정 기록
 ├── schemas/                          # 3개 표준 Draft 2020-12 JSON Schema
 ├── src/human_worldmodel/
 │   ├── core/                         # WorldState, Intervention, ScaleLevel, FidelityLevel, UncertaintyBounds
+│   ├── biology/                      # 내부 생물학적 월드모델 코어 (장기 상호작용·생체시계·내분비·PGx PK/PD·노화표지)
 │   ├── twin/                         # SQLite+JSON TwinStore v2, UniversalDataNormalizer, TwinUpdater, SchemaValidator
 │   ├── ingestion/                    # 8종 어댑터 (DICOM, FHIR, OMOP, CGM, Wearables, Imaging/NIfTI, MoCap/C3D, VCF PGx/PRS)
 │   ├── coupling/                     # 4-계층 Multi-Rate Orchestrator, Joseph Kalman/DriftDetector, 순수 Python Numerics
 │   ├── plugins/                      # 9대 메커니즘 BioPlugin, Entry-Point Registry, Plugin SDK (scaffold/validate)
 │   ├── evolution/                    # 7대 진화 슬롯, Champion-Challenger Arena, Pareto Optimizer, Virtual N-of-1 Trial
-│   ├── studio3d/                     # Pillar 5: StudioStatePayload, Zero-CDN Bundler, Loopback Server + 오프라인 WebGL2 아틀라스
+│   ├── studio3d/                     # Pillar 5: StudioStatePayload, Zero-CDN Bundler, Loopback Server + 오프라인 WebGL2 아틀라스 + `atlas.py`
 │   ├── dashboard/                    # Pillar 4: Live Twin Dashboard Generator (2d/3d/hybrid) + 3 Zero-CDN 에셋
 │   ├── engines/                      # 하위 호환 ScaleEngine 레거시 계약
-│   └── cli.py                        # 13개 통합 `hwm` CLI 서브커맨드
-├── tests/                            # 전체 단위·통합·플러그인·WebGL2·대시보드·문서 무결성 테스트 스위트
+│   └── cli.py                        # 15개 통합 `hwm` CLI 서브커맨드
+├── tests/                            # 전체 단위·통합·플러그인·생물학·WebGL2·대시보드·문서 무결성 테스트 스위트
 └── pyproject.toml
 ```
 
 ---
 
-## 6. 빠른 시작 (Quickstart — 13-Command CLI Showcase)
+## 6. 빠른 시작 (Quickstart — 15-Command CLI Showcase)
 
-Python 3.11+ 환경에서 추가 의무 의존성 없이(`stdlib + pyyaml`) 전체 5-Pillar 워크플로우를 바로 실행할 수 있습니다.
+Python 3.11+ 환경에서 추가 의무 의존성 없이(`stdlib + pyyaml`) 전체 5-Pillar + 생물학적 월드모델 코어 워크플로우를 바로 실행할 수 있습니다.
 
 대시보드와 3D Studio의 브라우저 테스트는 개발용 의존성에 포함된 Playwright를 사용합니다. 전체 테스트를 실행할 때는 `google-chrome` 또는 `chromium`과 `node`도 PATH에 있어야 합니다.
 
@@ -156,25 +159,33 @@ hwm store export --kind manifest
 hwm simulate --days 14
 hwm simulate-demo --days 7
 
-# 5) 서드파티 바이오 플러그인 SDK 스캐폴딩 & 5단계 검증
+# 5) 내부 생물학적 월드모델 코어 (장기 상호작용·24시간 생체시계·PGx PK/PD·10년 노화 예측)
+hwm bio inspect --days 7 --age 35
+hwm bio crosstalk
+hwm bio circadian --wake-hour 7.0 --last-meal-hour 21.5 --jetlag 1.0
+hwm bio pkpd --compound caffeine --dose-mg 150 --dose-hour 14 --pgx CYP1A2=intermediate
+hwm bio aging --age 35 --years 10
+
+# 6) 서드파티 바이오 플러그인 SDK 스캐폴딩 & 5단계 검증
 hwm plugin scaffold demo_gut_axis --out /tmp/hwm_plugin_demo_gut_axis
 hwm plugin validate /tmp/hwm_plugin_demo_gut_axis
 
-# 6) 10년 AI 진화 슬롯 조회 & Champion-Challenger VVUQ 아레나 벤치마크
+# 7) 10년 AI 진화 슬롯 조회 & Champion-Challenger VVUQ 아레나 벤치마크
 hwm evolution
 hwm evolution benchmark --slot all --seed 42 --out /tmp/arena.json
 
-# 7) 안전제약 다목적 Pareto 최적화 & 가상 N-of-1 임상시험
+# 8) 안전제약 다목적 Pareto 최적화 & 가상 N-of-1 임상시험
 hwm optimize --days 14 --budget 24 --seed 42 --out /tmp/pareto.json
 hwm trial --arms baseline,structured_hypertrophy,metabolic_zone2 --days 14 --draws 15 --design parallel
 
-# 8) 5-스케일 포토리얼리스틱 WebGL2 3D 스튜디오 (루프백 127.0.0.1 전용)
+# 9) BodyParts3D 4.0 참조 아틀라스 캐시 확인 및 5-스케일 3D 스튜디오 실행
+hwm atlas status
 hwm studio --host 127.0.0.1 --port 8765 --no-browser
 
-# 9) Zero-CDN 인터랙티브 Live Twin Dashboard 생성 (2D / 3D / Hybrid)
+# 10) Zero-CDN 인터랙티브 Live Twin Dashboard 생성 (2D / 3D / Hybrid)
 hwm dashboard --out /tmp/twin_dashboard_hybrid.html --mode hybrid --days 14 --pareto-json /tmp/pareto.json --benchmark-json /tmp/arena.json
 
-# 10) 전체 테스트 스위트 실행
+# 11) 전체 테스트 스위트 실행
 pytest -v -W default
 ```
 

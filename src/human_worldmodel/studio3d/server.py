@@ -21,6 +21,17 @@ from human_worldmodel import __version__
 from human_worldmodel.core.state import Intervention, WorldState
 from human_worldmodel.evolution.optimizer import CounterfactualParetoOptimizer, SafetyConstraints
 from human_worldmodel.plugins.registry import BioPluginRegistry
+from human_worldmodel.studio3d.atlas import (
+    ATLAS_ATTRIBUTION_SUMMARY,
+    ATLAS_DATASET_ID,
+    ATLAS_LICENSE,
+    ATLAS_VERSION,
+    EXPECTED_CHUNK_COUNT,
+    MAX_MANIFEST_BYTES,
+    inspect_atlas_status,
+    resolve_atlas_dir,
+    validate_chunk_index,
+)
 from human_worldmodel.studio3d.bundle import (
     STUDIO_ASSET_FILES,
     build_studio_html,
@@ -57,8 +68,27 @@ _INTERVENTION_BOUNDS: dict[str, tuple[float, float]] = {
     "stress_index": (0.0, 1.0),
 }
 
+_ATLAS_CHUNK_PREFIX = "/api/atlas/chunk/"
+
+_ATLAS_UNAVAILABLE_MANIFEST: dict[str, Any] = {
+    "available": False,
+    "reason": "atlas_not_downloaded",
+    "install_command": "hwm atlas fetch",
+    "fallback": "procedural_41_node",
+}
+
 _KNOWN_GET_ROUTES: frozenset[str] = frozenset(
-    {"/", "/index.html", "/favicon.ico", "/api/health", "/api/state", "/api/snapshot", "/api/export/html"}
+    {
+        "/",
+        "/index.html",
+        "/favicon.ico",
+        "/api/health",
+        "/api/state",
+        "/api/snapshot",
+        "/api/export/html",
+        "/api/atlas/status",
+        "/api/atlas/manifest",
+    }
 )
 _KNOWN_POST_ROUTES: frozenset[str] = frozenset(
     {"/api/simulate", "/api/assimilate", "/api/optimize"}
@@ -261,6 +291,160 @@ def _resolve_asset_filename(raw_path: str) -> str:
     return raw_rem
 
 
+def _is_confined_to_dir(candidate: Path, root_resolved: Path) -> Path | None:
+    """Resolve candidate and verify it stays strictly within root_resolved; return None on symlink/escape/loop."""
+    try:
+        if candidate.is_symlink():
+            return None
+        resolved = candidate.resolve()
+        resolved.relative_to(root_resolved)
+    except (ValueError, OSError, RuntimeError):
+        return None
+    if resolved == root_resolved:
+        return None
+    return resolved
+
+
+def _load_valid_atlas_manifest(atlas_dir: Path | None) -> dict[str, Any] | None:
+    """Load and validate local atlas.json and confirm all declared chunks exist within atlas_dir."""
+    try:
+        root = resolve_atlas_dir(atlas_dir)
+        if not root.exists() or not root.is_dir():
+            return None
+        root_resolved = root.resolve()
+    except (ValueError, OSError, RuntimeError):
+        return None
+
+    manifest_resolved = _is_confined_to_dir(root / "atlas.json", root_resolved)
+    if manifest_resolved is None or not manifest_resolved.is_file():
+        return None
+
+    try:
+        if manifest_resolved.stat().st_size > MAX_MANIFEST_BYTES:
+            return None
+        raw_text = manifest_resolved.read_text(encoding="utf-8")
+        parsed = json.loads(raw_text, parse_constant=_reject_non_finite)
+    except (OSError, UnicodeDecodeError, ValueError, RuntimeError, json.JSONDecodeError):
+        return None
+
+    if not isinstance(parsed, dict):
+        return None
+    parts = parsed.get("parts")
+    chunks = parsed.get("chunks")
+    concepts = parsed.get("concepts")
+    if (
+        not isinstance(parts, list)
+        or not parts
+        or not isinstance(chunks, list)
+        or not chunks
+        or not isinstance(concepts, list)
+        or not concepts
+    ):
+        return None
+
+    for idx in range(len(chunks)):
+        chunk_resolved = _is_confined_to_dir(root / f"body-{idx}.bin.gz", root_resolved)
+        if chunk_resolved is None or not chunk_resolved.is_file():
+            return None
+
+    out = dict(parsed)
+    out["available"] = True
+    return out
+
+
+def _resolve_manifest_max_chunks(root: Path) -> int:
+    """Return declared chunk count from a valid confined atlas.json, else EXPECTED_CHUNK_COUNT."""
+    try:
+        if not root.exists() or not root.is_dir():
+            return EXPECTED_CHUNK_COUNT
+        root_resolved = root.resolve()
+    except (ValueError, OSError, RuntimeError):
+        return EXPECTED_CHUNK_COUNT
+    manifest_resolved = _is_confined_to_dir(root / "atlas.json", root_resolved)
+    if manifest_resolved is None or not manifest_resolved.is_file():
+        return EXPECTED_CHUNK_COUNT
+    try:
+        if manifest_resolved.stat().st_size > MAX_MANIFEST_BYTES:
+            return EXPECTED_CHUNK_COUNT
+        parsed = json.loads(manifest_resolved.read_text(encoding="utf-8"), parse_constant=_reject_non_finite)
+    except (OSError, UnicodeDecodeError, ValueError, RuntimeError, json.JSONDecodeError):
+        return EXPECTED_CHUNK_COUNT
+    if isinstance(parsed, dict) and isinstance(parsed.get("chunks"), list) and len(parsed["chunks"]) > 0:
+        return len(parsed["chunks"])
+    return EXPECTED_CHUNK_COUNT
+
+
+def _resolve_atlas_chunk_path(raw_path: str, atlas_dir: Path | None) -> Path:
+    """Strict raw+unquoted traversal guard, index validation, and symlink confinement for /api/atlas/chunk/<n>."""
+    raw_lower = raw_path.lower()
+    unquoted = unquote(raw_path)
+    if (
+        ".." in raw_path
+        or ".." in unquoted
+        or "\\" in raw_path
+        or "\\" in unquoted
+        or "\x00" in raw_path
+        or "\x00" in unquoted
+        or "%2e" in raw_lower
+        or "%2f" in raw_lower
+        or "%5c" in raw_lower
+        or "%00" in raw_lower
+    ):
+        raise _HTTPError(403, "forbidden_atlas_path", "Path traversal is forbidden.")
+
+    if not raw_path.startswith(_ATLAS_CHUNK_PREFIX) or not unquoted.startswith(_ATLAS_CHUNK_PREFIX):
+        raise _HTTPError(403, "forbidden_atlas_path", "Invalid atlas chunk prefix.")
+
+    raw_rem = raw_path[len(_ATLAS_CHUNK_PREFIX) :]
+    unq_rem = unquoted[len(_ATLAS_CHUNK_PREFIX) :]
+    if "/" in raw_rem or "/" in unq_rem:
+        raise _HTTPError(403, "forbidden_atlas_path", "Nested atlas chunk paths are forbidden.")
+    if raw_rem != unq_rem:
+        raise _HTTPError(403, "forbidden_atlas_path", "Encoded atlas chunk paths are forbidden.")
+    if not raw_rem:
+        raise _HTTPError(400, "invalid_chunk_index", "Atlas chunk index is required.")
+
+    try:
+        root = resolve_atlas_dir(atlas_dir)
+    except (ValueError, OSError, RuntimeError) as exc:
+        raise _HTTPError(403, "forbidden_atlas_path", "Atlas directory could not be resolved safely.") from exc
+
+    max_chunks = _resolve_manifest_max_chunks(root)
+    try:
+        chunk_idx = validate_chunk_index(raw_rem, max_chunks=max_chunks)
+    except ValueError as exc:
+        raise _HTTPError(400, "invalid_chunk_index", str(exc)) from exc
+
+    try:
+        root_resolved = root.resolve()
+        candidate = root / f"body-{chunk_idx}.bin.gz"
+        if candidate.is_symlink():
+            raise _HTTPError(
+                403,
+                "forbidden_atlas_path",
+                "Symlinked atlas chunk paths are forbidden.",
+            )
+        candidate_resolved = candidate.resolve()
+    except _HTTPError:
+        raise
+    except (ValueError, OSError, RuntimeError) as exc:
+        raise _HTTPError(403, "forbidden_atlas_path", "Atlas chunk path could not be resolved safely.") from exc
+
+    try:
+        candidate_resolved.relative_to(root_resolved)
+    except ValueError as exc:
+        raise _HTTPError(
+            403,
+            "forbidden_atlas_path",
+            "Atlas chunk symlink escapes configured atlas directory.",
+        ) from exc
+
+    if candidate_resolved == root_resolved or not candidate_resolved.exists() or not candidate_resolved.is_file():
+        raise _HTTPError(404, "atlas_chunk_not_found", f"Atlas chunk {chunk_idx} is not downloaded locally.")
+
+    return candidate_resolved
+
+
 def _parse_query_days_optimize(query_str: str, default_days: int) -> tuple[int, bool]:
     qs = parse_qs(query_str, keep_blank_values=False)
     days = default_days
@@ -364,14 +548,19 @@ class StudioServerConfig:
     quiet: bool = True
     body_systems_config: Path | None = None
     evolution_config: Path | None = None
+    atlas_dir: Path | None = None
 
 
 class StudioServerState:
     """Thread-safe shared state holder for Studio HTTP request handlers."""
 
-    def __init__(self, config: StudioServerConfig) -> None:
+    def __init__(self, config: StudioServerConfig, *, atlas_dir: Path | None = None) -> None:
         self.config = config
+        self.atlas_dir: Path | None = Path(atlas_dir) if atlas_dir is not None else config.atlas_dir
         self.lock = threading.RLock()
+
+    def resolved_atlas_dir(self) -> Path:
+        return resolve_atlas_dir(self.atlas_dir)
 
 
 class StudioThreadingHTTPServer(ThreadingHTTPServer):
@@ -480,7 +669,11 @@ def _build_handler_class() -> type[BaseHTTPRequestHandler]:
             )
 
         def _route_allow(self, path: str) -> str | None:
-            if path in _KNOWN_GET_ROUTES or path.startswith("/assets/"):
+            if (
+                path in _KNOWN_GET_ROUTES
+                or path.startswith("/assets/")
+                or path.startswith(_ATLAS_CHUNK_PREFIX)
+            ):
                 return "GET"
             if path in _KNOWN_POST_ROUTES:
                 return "POST"
@@ -546,6 +739,7 @@ def _build_handler_class() -> type[BaseHTTPRequestHandler]:
                             days=cfg.default_days,
                             body_systems_config=cfg.body_systems_config,
                             evolution_config=cfg.evolution_config,
+                            atlas_dir=st.atlas_dir,
                         )
                     html_doc = build_studio_html(payload, standalone=False, api_base="")
                     self._send_bytes(
@@ -603,6 +797,7 @@ def _build_handler_class() -> type[BaseHTTPRequestHandler]:
                             include_optimize=include_opt,
                             body_systems_config=cfg.body_systems_config,
                             evolution_config=cfg.evolution_config,
+                            atlas_dir=st.atlas_dir,
                         )
                     self._send_json(200, payload, head_only=head_only)
                     return
@@ -617,6 +812,7 @@ def _build_handler_class() -> type[BaseHTTPRequestHandler]:
                             include_optimize=include_opt,
                             body_systems_config=cfg.body_systems_config,
                             evolution_config=cfg.evolution_config,
+                            atlas_dir=st.atlas_dir,
                         )
                     html_doc = build_studio_html(payload, standalone=True, api_base="")
                     self._send_bytes(
@@ -631,6 +827,62 @@ def _build_handler_class() -> type[BaseHTTPRequestHandler]:
                     )
                     return
 
+                if path == "/api/atlas/status":
+                    try:
+                        atlas_status = inspect_atlas_status(st.atlas_dir)
+                    except (ValueError, OSError, RuntimeError):
+                        atlas_status = {
+                            "available": False,
+                            "complete": False,
+                            "dataset_id": ATLAS_DATASET_ID,
+                            "atlas_dir_name": safe_basename(st.atlas_dir, default="bodyparts3d"),
+                            "manifest_exists": False,
+                            "chunks_present": 0,
+                            "chunks_expected": EXPECTED_CHUNK_COUNT,
+                            "total_bytes": 0,
+                            "mesh_count": 0,
+                            "concept_count": 0,
+                            "systems_count": 0,
+                            "version": ATLAS_VERSION,
+                            "license": ATLAS_LICENSE,
+                            "attribution_summary": ATLAS_ATTRIBUTION_SUMMARY,
+                        }
+                    self._send_json(200, atlas_status, head_only=head_only)
+                    return
+
+                if path == "/api/atlas/manifest":
+                    manifest = _load_valid_atlas_manifest(st.atlas_dir)
+                    if manifest is None:
+                        self._send_json(
+                            200,
+                            dict(_ATLAS_UNAVAILABLE_MANIFEST),
+                            extra_headers={"Cache-Control": "no-store"},
+                            head_only=head_only,
+                        )
+                    else:
+                        self._send_json(
+                            200,
+                            manifest,
+                            extra_headers={"Cache-Control": "public, max-age=3600"},
+                            head_only=head_only,
+                        )
+                    return
+
+                if path.startswith(_ATLAS_CHUNK_PREFIX):
+                    chunk_path = _resolve_atlas_chunk_path(path, st.atlas_dir)
+                    try:
+                        raw_bytes = chunk_path.read_bytes()
+                    except OSError as exc:
+                        raise _HTTPError(404, "atlas_chunk_not_found", "Atlas chunk file is unavailable.") from exc
+                    self._send_bytes(
+                        200,
+                        raw_bytes,
+                        "application/octet-stream",
+                        extra_headers={"Cache-Control": "public, max-age=86400"},
+                        head_only=head_only,
+                    )
+                    return
+
                 raise _HTTPError(404, "not_found", f"Route not found: {path}")
             except _HTTPError as err:
                 self._send_error_json(err, head_only=head_only)
@@ -641,7 +893,11 @@ def _build_handler_class() -> type[BaseHTTPRequestHandler]:
             parts = urlsplit(self.path)
             path = parts.path
             try:
-                if path in _KNOWN_GET_ROUTES or path.startswith("/assets/"):
+                if (
+                    path in _KNOWN_GET_ROUTES
+                    or path.startswith("/assets/")
+                    or path.startswith(_ATLAS_CHUNK_PREFIX)
+                ):
                     raise _HTTPError(
                         405,
                         "method_not_allowed",
@@ -704,6 +960,7 @@ def _build_handler_class() -> type[BaseHTTPRequestHandler]:
                             },
                             body_systems_config=cfg.body_systems_config,
                             evolution_config=cfg.evolution_config,
+                            atlas_dir=st.atlas_dir,
                         )
 
                     self._send_json(
@@ -928,6 +1185,7 @@ def _build_handler_class() -> type[BaseHTTPRequestHandler]:
                             store=store,
                             body_systems_config=cfg.body_systems_config,
                             evolution_config=cfg.evolution_config,
+                            atlas_dir=st.atlas_dir,
                         )
 
                     self._send_json(
@@ -1026,6 +1284,7 @@ def create_studio_server(
     quiet: bool = True,
     body_systems_config: Path | str | None = None,
     evolution_config: Path | str | None = None,
+    atlas_dir: Path | str | None = None,
 ) -> StudioThreadingHTTPServer:
     """Create a configured loopback StudioThreadingHTTPServer (supports ephemeral ``port=0``)."""
     safe_host = validate_loopback_host(host, allow_non_loopback=allow_non_loopback)
@@ -1046,6 +1305,7 @@ def create_studio_server(
         quiet=bool(quiet),
         body_systems_config=Path(body_systems_config) if body_systems_config is not None else None,
         evolution_config=Path(evolution_config) if evolution_config is not None else None,
+        atlas_dir=Path(atlas_dir) if atlas_dir is not None else None,
     )
     state = StudioServerState(config)
     handler_cls = _build_handler_class()
@@ -1060,6 +1320,7 @@ def serve_studio(
     open_browser: bool = False,
     allow_non_loopback: bool = False,
     quiet: bool = False,
+    atlas_dir: Path | str | None = None,
 ) -> None:
     """Run the local-only 3D Studio server until interrupted (Ctrl+C)."""
     server = create_studio_server(
@@ -1068,6 +1329,7 @@ def serve_studio(
         port=port,
         allow_non_loopback=allow_non_loopback,
         quiet=quiet,
+        atlas_dir=atlas_dir,
     )
     url = server.server_url
     print(f"human-worldmodel 3D Studio listening on {url}")

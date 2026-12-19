@@ -1,0 +1,77 @@
+# Attribution & Third-Party Reference Anatomy Licenses
+
+This document provides formal attribution, dataset provenance, adaptation notices, and clinical/safety disclaimers for third-party reference anatomy data and open-source formats integrated with `human-worldmodel`.
+
+## Dual-License Separation
+
+- **`human-worldmodel` Software**: Python backend, multiscale physiological/biomechanical solvers, WebGL2 rendering engine, and CLI tools in this repository.
+- **Reference 3D Anatomy Data (Cached Locally, Not Committed to Git)**: Packed binary meshes (`atlas.json` and `body-0.bin.gz` through `body-14.bin.gz`, ~33 MB compressed) are downloaded on demand by `hwm atlas fetch` into the gitignored local cache directory `data/atlas/bodyparts3d/` and remain subject to the upstream **CC BY 4.0** license below.
+- **Binary Packing & GPU-Batched Rendering Format**: Adapted from `ashemag/human-atlas` under the **MIT License**.
+
+---
+
+## 1. BodyParts3D 4.0 — 3D Reference Human Anatomy (CC BY 4.0)
+
+> **BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.**
+
+- **Dataset**: BodyParts3D 4.0 (`isa_BP3D_4.0_obj_99.zip`, including IS-A and PART-OF anatomical ontology tables)
+- **Rights Holder**: The Database Center for Life Science (DBCLS), Joint Support-Center for Data Science Research, Research Organization of Information and Systems (ROIS)
+- **Official License Statement**: <https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html>  
+  *(License updated 2025-02-27 to CC BY 4.0 International; this official DBCLS re-licensing supersedes legacy CC BY-SA 2.1 Japan header comments retained inside historical source OBJ files.)*
+- **License Text**: Creative Commons Attribution 4.0 International (CC BY 4.0) — <https://creativecommons.org/licenses/by/4.0/>
+- **Official Download Archive**: <https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html>
+- **Primary Citation**:  
+  Mitsuhashi, N., Fujieda, K., Tamura, T., Kawamoto, S., Takagi, T., & Okubo, K. (2009). *BodyParts3D: 3D structure database for anatomical concepts*. **Nucleic Acids Research**, 37(Database issue), D782–D785.  
+  DOI: <https://doi.org/10.1093/nar/gkn613>
+
+### Summary of Adaptations
+
+The packed binary reference anatomy consumed by `human-worldmodel` applies the following documented transformations to the original BodyParts3D 4.0 OBJ release:
+
+1. **Coordinate Frame Standardization**: Converted from millimeters (Z-up) to meters (Y-up, `+X` Left, `+Z` Anterior) with plantar soles aligned to `Y = 0` (reference standing height `1.730 m`).
+2. **Geometry Optimization & Quantization**: Simplified via `meshoptimizer` (0.2% maximum relative geometric error), quantized vertex normals to signed 16-bit integers (`Int16 × 3`, scaled by `32767`), and packed into 15 strictly 4-byte-aligned gzipped binary chunks (`body-0.bin.gz` .. `body-14.bin.gz`) with an accompanying `atlas.json` manifest covering 2,234 individually selectable meshes, 3,432 FMA concepts, and 15 anatomical systems.
+3. **Multiscale Digital Twin Integration (`human-worldmodel`)**: Coupled with `human-worldmodel`'s 9 mechanistic Bio-Plugins via per-structure GPU telemetry textures, 3-axis anatomical cross-section clipping planes, bilingual Korean/English FMA search, seamless zoom into L5 cellular metabolism, and optional local-only SNUH MRI TotalSegmentator mesh overrides (`.stl`/`.obj`/`.glb`) by FMA ID or slot.
+
+---
+
+## 2. Foundational Model of Anatomy (FMA) Ontology
+
+Anatomical concept identifiers (`FMA*`) and transitive partonomy relationships (`concepts[].elements[]`) in `atlas.json` and `TOTALSEGMENTATOR_AND_SLOT_TO_FMA` reference the **Foundational Model of Anatomy (FMA)** ontology developed by the Structural Informatics Group at the University of Washington.
+
+- **Primary Citation**:  
+  Rosse, C., & Mejino, J. L. V., Jr. (2003). *A reference ontology for biomedical informatics: the Foundational Model of Anatomy*. **Journal of Biomedical Informatics**, 36(6), 478–500.  
+  DOI: <https://doi.org/10.1016/j.jbi.2003.11.007>
+
+---
+
+## 3. `ashemag/human-atlas` (MIT License)
+
+The packed binary chunk format (`atlas.json` + `body-0..14.bin.gz`), 15-system curation, and GPU-batched DataTexture rendering architecture are adapted from **`ashemag/human-atlas`**:
+
+- **Repository**: <https://github.com/ashemag/human-atlas>
+- **Pinned Reference Commit**: `1c38bf35c254a891200d3cedecfd57abebe83d8d`
+- **Copyright**: Copyright (c) 2026 ashemag
+- **License**: MIT License (<https://opensource.org/licenses/MIT>)
+- **Upstream Attribution Reference**: <https://github.com/ashemag/human-atlas/blob/1c38bf35c254a891200d3cedecfd57abebe83d8d/public/ATTRIBUTION.md>
+
+---
+
+## 4. HuBMAP Human Reference Atlas (CCF-HRA) — Companion / Historical Reference
+
+The HuBMAP Human Reference Atlas (CCF-HRA) 3D Reference Organ Set is cited here strictly as a **companion and historical reference** for future multi-sex and organ-scale anatomical harmonization. **No HuBMAP CCF-HRA meshes are included in the current BodyParts3D 4.0 male atlas pack.**
+
+- **Reference Dataset**: Kristen Browne and Heidi Schlehlein, Human Reference Atlas / HuBMAP, *3D Reference Organ Set for Female v1.5* (2023)
+- **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — <https://creativecommons.org/licenses/by/4.0/>
+- **DOI**: <https://doi.org/10.48539/HBM352.BTSQ.586>
+- **Dataset URI**: <https://lod.humanatlas.io/ref-organ/united-female/v1.5>
+
+---
+
+## 5. Anatomical Scope, Non-Diagnostic, ALARA & Zero-PHI Notices
+
+1. **Reference Anatomy Scope & Honest Fidelity (`L0` → `L2–L4`)**: BodyParts3D 4.0 represents an adult male reference body (derived from the TARO whole-body MRI dataset with anatomical illustration refinements). All reference atlas structures are explicitly labeled as **`L0 Reference Atlas (BodyParts3D 4.0)`** until overridden locally by subject-specific non-ionizing MRI meshes (e.g., SNUH 3T Dixon MRI + TotalSegmentator `.stl`/`.obj`/`.glb`), which elevate individual structures to **`L2–L4 Subject-Calibrated`**.
+2. **Non-Diagnostic Disclaimer**: `human-worldmodel` and its 3D reference anatomy viewer are **educational and research tools only — not a clinical, diagnostic, prognostic, or surgical tool**. Never use simulated states or reference anatomy overlays as a substitute for licensed medical evaluation.
+3. **ALARA Principle**: Subject anatomical personalization strictly prioritizes non-ionizing imaging modalities (MRI, ultrasound, 3D optical surface scans) and never recommends ionizing radiation (CT/PET/X-ray) solely for digital twin calibration.
+4. **Zero-PHI & Local-First Policy**: The downloaded reference atlas pack resides exclusively in gitignored `data/atlas/bodyparts3d/` and contains zero personal health information (PHI). Any subject-specific MRI meshes loaded into `hwm studio` remain strictly local in browser memory or the subject's local-only `TwinStore` and are never committed to Git.
+
+See also [README.md](README.md) and [08. 5-Scale Photorealistic 3D Multiscale Studio Specification](docs/08-3d-multiscale-studio-spec.md).
