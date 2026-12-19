@@ -1488,7 +1488,19 @@
       ids,
       overlay,
       screen = new Float32Array();
-    let matrix, view, plane, slab, clipAxis, partId, overId, faces, calls, caps, arterialView, abdominalView;
+    let matrix,
+      view,
+      plane,
+      slab,
+      clipAxis,
+      partId,
+      overId,
+      faces,
+      calls,
+      caps,
+      arterialView,
+      abdominalView,
+      neuralColors;
     // Screen x/y, reciprocal eye depth, shading, rim, signed depth on the cut.
     const stride = 6;
     let skin, heart, fragments, cardiacDetail;
@@ -1804,7 +1816,7 @@
       const guide =
         ((batch.group === 'digestive' || batch.group === 'heart') && alpha < 0.13) ||
         (lobe && alpha < 0.13) ||
-        (arterialView === 1 && batch.kind === 6) ||
+        ((arterialView === 1 || (neuralColors && alpha < 0.13)) && batch.kind === 6) ||
         (abdominalView > 1 && alpha < 0.13);
       const rgb = tint || (guide ? [86, 184, 214] : exterior ? [50, 137, 161] : batch.color.map((c) => c * 255));
       const translucent = alpha < 0.998;
@@ -1819,7 +1831,8 @@
         usePalette:
           !guide &&
           !tint &&
-          (batch.group === 'digestive' ||
+          ((neuralColors && batch.kind === 6) ||
+            batch.group === 'digestive' ||
             batch.kind === 13 ||
             (batch.kind === 0 && !lobe) ||
             batch.kind === 2 ||
@@ -2006,6 +2019,7 @@
       plane = opt.plane;
       slab = (plane && opt.slab) || 0;
       arterialView = opt.arterialView;
+      neuralColors = opt.neuralColors;
       eyeDetail = !moving && camera.radius < 0.25;
       clearEye = !opt.only && !opt.trace && !opt.plane && opt.eyeSpread == null && !opt.uncoveredEye;
       abdominalView = opt.abdominalView;
@@ -2632,6 +2646,45 @@
     gl.generateMipmap(gl.TEXTURE_2D);
     return texture;
   }
+  // Match bilateral structures by atlas keys. The teaching colours are
+  // opt-in, so individual parts and normal sections retain tissue shading.
+  const corticalAreas = [
+    ['Frontal', '전두엽', [238, 126, 101], [1744, 1745, 1787, 1788, 1793, 1794, 1800, 1801, 1833, 1834]],
+    ['Parietal', '두정엽', [80, 192, 188], [1732, 1733, 1797, 1798, 1835, 1836, 1841, 1842]],
+    ['Temporal', '측두엽', [247, 199, 92], [1746, 1747, 1783, 1784, 1789, 1790, 1837, 1838, 1839, 1840]],
+    ['Occipital', '후두엽', [129, 150, 227], [1791, 1792]],
+    ['Insula', '섬엽', [198, 144, 229], [1748, 1749]],
+    ['Limbic gyri', '변연이랑', [224, 100, 131], [1739, 1740, 1785, 1786]],
+  ];
+  const neuralPalette = new Map();
+  for (const [code, rgb, parts] of [
+    ...corticalAreas.map(([, , rgb, ids]) => [50, rgb, ids]),
+    [51, [193, 67, 83], [1755, 1803]], // Choroid plexus
+    [52, [81, 186, 221], [1767, 1814]], // Ventricular spaces
+    [52, [103, 208, 178], [1730]],
+    [52, [121, 158, 236], [1731]],
+    [52, [245, 194, 95], [1738, 1752]],
+    [53, [235, 131, 92], [1754, 1802]], // Caudate nucleus
+    [53, [87, 189, 167], [1776, 1823]], // Putamen
+    [53, [240, 196, 104], [1757, 1805]], // Globus pallidus
+    [53, [164, 141, 215], [1782, 1827]], // Thalamus
+    [53, [218, 108, 144], [1753, 1829, 1760, 1808]], // Amygdala, hypothalamus
+    [53, [231, 148, 83], [1759, 1807, 1766, 1813, 1779, 1826]], // Hippocampus, LGN, superior colliculi
+    [53, [78, 180, 184], [1762, 1810, 1816, '1816M', 1795]], // Inferior colliculi, MGN, pineal
+    [53, [228, 173, 123], [1769, 1831]], // Medulla
+    [53, [240, 155, 116], [1775, 1822]], // Pons
+    [53, [168, 159, 211], [1770, 1817]], // Midbrain
+    [53, [219, 142, 129], [1763, 1811, 1764, 1812, 1780, 1828, 1832]],
+    [54, [251, 220, 152], [1734, 1741, 1756, 1804, 1799, 1768, 1815]],
+    [54, [144, 166, 217], [1750, 1751, 1778, 1825, 1735, 1736]],
+    [54, [249, 235, 198], [1742, 1758, 1806, 1774, 1821, 1777, 1824, 1761, 1809, 1743]],
+    [55, [241, 200, 109], [1772, 1819]], // Optic nerves
+    [55, [230, 115, 97], [1771, 1818]], // Chiasm
+    [55, [91, 189, 184], [1773, 1820]], // Optic tracts
+  ]) {
+    for (const k of parts) neuralPalette.set('FJ' + k, [...rgb, code]);
+  }
+
   // Surface codes are shared with the motion and software renderers.
   // Coordinates are mm in the unshifted 4.0 frame. The iris, cornea
   // and lens are separate surfaces, with a real opening at the pupil.
@@ -2923,6 +2976,7 @@
     if (part.group === 'valves') return [255, 227, 181, 44 + valveFrame(part)];
     if (part.group === 'digestive') return gutPalette.get(part.key) || gutPalette.get(part.fma);
     if (part.group === 'liver' && segmentTones[part.fma]) return [...segmentTones[part.fma], 7];
+    if (neuralPalette.has(part.key)) return neuralPalette.get(part.key);
     if (eyeFinish.has(part.key)) return eyeFinish.get(part.key);
     if (circleParts.has(part.key)) return [255, 182, 66, 6];
     const { group, name } = part;
@@ -3805,7 +3859,7 @@
     uniform highp usampler2D materialCodes;
     uniform highp sampler2D sectionEdges;
     uniform int kind,route,selected,hovered,arterialView,abdominalView;
-    uniform bool assembledEye;
+    uniform bool assembledEye,neuralColors;
     uniform float opacity,emphasis;
     ${circleLight}
     ${shellSurface}
@@ -3828,9 +3882,12 @@
       if(arterialView==2&&organ==${organs['cerebral arteries']}){
         uvec4 entry=texelFetch(materialCodes,ivec2(id&255,id>>8),0);
         if(entry.a==6u)base=vec3(1.35,.774,.229);
-      }else if((kind==0&&organ==0&&opacity<.13)||(kind==5&&(organ==${organs.digestive}||organ==${organs.heart})&&opacity<.13)||(arterialView==1&&kind==6)||
+      }else if((kind==0&&organ==0&&opacity<.13)||(kind==5&&(organ==${organs.digestive}||organ==${organs.heart})&&opacity<.13)||((arterialView==1||neuralColors&&opacity<.13)&&kind==6)||
           (abdominalView>=2&&abdominalView<=4&&(organ==${organs.liver}||organ==${organs.kidney}))){
         frag=vec4(.35,.76,.87,opacity*(.462+rim));return;
+      }else if(neuralColors&&kind==6){
+        uvec4 entry=texelFetch(materialCodes,ivec2(id&255,id>>8),0);
+        if(entry.a>=50u)base=vec3(entry.rgb)/255.;
       }else if(abdominalView==1&&organ==${organs.liver}){
         base=vec3(texelFetch(materialCodes,ivec2(id&255,id>>8),0).rgb)/255.;
       }else if(kind==0&&organ!=0){
@@ -4058,7 +4115,7 @@
     uniform float slab,nearSection;
     const int kind=${kind};
     uniform int organ, selected, hovered, route, arterialView, abdominalView;
-    uniform bool cutting, exposed, assembledEye;
+    uniform bool cutting, exposed, assembledEye, neuralColors;
     uniform float opacity, emphasis;
     out vec4 frag;
     vec2 visibility(float ndl){
@@ -4178,7 +4235,7 @@
       // The cortex in the arterial view is an unpickable orientation
       // guide. Use little opacity at the center to preserve fine branches.
       bool husk=abdominalView>=2&&abdominalView<=4&&kind==5&&(organ==${organs.liver}||organ==${organs.kidney});
-      if((kind==0&&organ==0&&opacity<.13)||(kind==5&&(organ==${organs.digestive}||organ==${organs.heart})&&opacity<.13)||(arterialView==1&&kind==6)||husk){
+      if((kind==0&&organ==0&&opacity<.13)||(kind==5&&(organ==${organs.digestive}||organ==${organs.heart})&&opacity<.13)||((arterialView==1||neuralColors&&opacity<.13)&&kind==6)||husk){
         float facing=max(0.,dot(N,normalize(-right+.83*up+.44*V)));
         vec3 shell=mix(vec3(.126,.426,.545),vec3(.64,.929,1.),rim);
         frag=vec4(shell*(.766+.233*ao),opacity*(.355+1.42*rim+.314*facing));
@@ -4196,7 +4253,7 @@
       float wrap=kind==2 ? .12:.28;
 
       vec3 color=tint;
-      bool neural=kind==6&&organ>=${organs.brain}&&organ<=${organs.ventricles};
+      bool neural=kind==6&&((organ>=${organs.brain}&&organ<=${organs.ventricles})||neuralColors);
       bool digestive=kind==5&&organ==${organs.digestive};
       bool abdominal=kind==5&&((organ>=${organs.liver}&&organ<=${organs.bile})||organ==${organs.urinary});
       int finish=0;
@@ -4943,7 +5000,8 @@
         float wet=smoothstep(.28,.791,m);
         float glow=.792+.163*tissue+.12*m+.079*cell+.048*grain;
         wrap=.413;spec=.018;gloss=.167+.066*cell+.045*wet;
-        if(organ==${organs.brain}){
+        uint tissueCode=texelFetch(materialCodes,ivec2(id&255,id>>8),0).a;
+        if(tissueCode==50u){
           // Drive the stronger blush with the closest atlas artery. The
           // finer pial network is an illustrative surface detail in mm.
           float sulcus=1.-smoothstep(.39,.934,ao);
@@ -4979,6 +5037,22 @@
             N=organicNormal(N,p*.784,.137);
             N=organicNormal(N,p*2.17,.058);
           }
+        }else if(tissueCode==51u){
+          // An illustrative scalloped texture follows the actual plexus
+          // surface. Metal colours would hide the folds when viewed end on.
+          float bud=noise3(2.47*warp+.34*m);
+          float blush=smoothstep(.26,.76,bud);
+          color=mix(vec3(.542,.127,.142),vec3(1.018,.639,.498),.79*blush+.19*m)*glow;
+          N=organicNormal(N,2.47*warp,.68);
+          N=organicNormal(N,p*5.24,.166);
+          gloss=.21;spec=.023;
+        }else if(tissueCode==55u){
+          float side=sign(p.x);
+          float direction=abs(p.x)+.421*abs(p.z-25.);
+          float fibers=noise3(vec3(2.85*direction,1.88*(p.y+.155*p.z),.152*p.z)+.39*m);
+          color=mix(vec3(.826,.652,.441),vec3(1.087,.984,.742),.28+.69*fibers)*glow;
+          N=organicNormal(N,vec3(side*p.x,p.y,p.z*.17)*2.1,.172);
+          spec=.018;gloss=.238;
         }else if(organ==${organs.cerebellum}){
           // Folia wrap in the sagittal direction around the two sides
           // of the cerebellum. Follow the arch from the vermis toward the
@@ -5058,6 +5132,13 @@
           color=mix(vec3(.663,.309,.302),vec3(.996,.666,.51),.235+.434*tissue+.18*m)*glow;
           if(cutting)color*=.849+.188*smoothstep(.097,1.74,depth);
           N=organicNormal(N,p*1.24,.126);
+        }
+        if(neuralColors&&tissueCode>=50u&&tissueCode!=51u){
+          // Preserve fine shading and surface vessels in the study palette.
+          vec3 paint=vec3(texelFetch(materialCodes,ivec2(id&255,id>>8),0).rgb)/255.;
+          float light=dot(color,vec3(.42,.4,.18));
+          float value=clamp(light*(tissueCode==54u||tissueCode==55u?1.15:1.455),.45,1.24);
+          color=mix(color,paint*value,tissueCode==52u?.955:.871);
         }
         if(cutting){
           gloss=.384;spec=.009;
@@ -5184,6 +5265,10 @@
       if(kind==2&&finish==0&&exposed)diffuseAO=mix(diffuseAO,1.,.55);
       if(exposed && kind>=7)diffuseAO=mix(diffuseAO,1.,.51);
       if(digestive)diffuseAO=mix(diffuseAO,1.,exposed?.47:finish==29||finish==30?.4:.146);
+      if(neuralColors&&kind==6&&!cutting){
+        diffuseAO=mix(diffuseAO,1.,organ==${organs.brain}?.24:.58);
+        lights+=vec3(.135,.159,.177);
+      }
       if(abdominalView==1&&organ==${organs.liver})diffuseAO=mix(diffuseAO,1.,.773);
       vec3 indirect=base*(.071+.048*N.y+.062*ndv);
       vec3 linear=(base*lights+indirect)*diffuseAO;
@@ -5198,6 +5283,12 @@
       linear+=vec3(.83,.92,1.)*spec*.55*specular(N,V,fill,gloss*1.28)*ao;
       linear+=vec3(.52,.78,1.)*(spec*2.35*specular(N,V,back,.24)+rim*.094)*smoothstep(-.3,.6,nb)*ao;
       linear+=vec3(1.,.40,.15)*rim*max(nl,0.)*.08;
+      if(neuralColors&&organ==${organs.ventricles}&&!cutting){
+        vec3 R=reflect(-V,N);
+        vec3 pane=vec3(dot(R,right),dot(R,up),dot(R,front));
+        float line=exp(-pow(7.*abs(pane.x-.414),2.)-pow(2.41*abs(pane.y-.153),4.));
+        linear+=vec3(.53,.886,1.)*(.16*rim+.147*line*smoothstep(-.63,.65,pane.z));
+      }
       // A broad warm window and cool strip reflected in the thin film
       // covering the endocardium and leaflets. Keep cut faces matte.
       if(!cutting&&kind==5&&(organ==${organs.heart}||organ==${organs.valves})){
@@ -5851,7 +5942,7 @@
         const shift = offset ? offset.map((n) => n * opt.spread) : stationary;
         let members = segments || (part ? [part] : null);
         if (opt.include) {
-          if (opt.guide && !tap && (g === 'digestive' || g === 'heart')) {
+          if (opt.guide && !tap && (g === 'digestive' || g === 'heart' || batch.kind === 6)) {
             // Translucent organ outlines give the named branches context.
             // The solid draw, shadow pass and hit map use the same subset.
             const context = batch.parts.filter(opt.guide);
@@ -6261,7 +6352,12 @@
           gl.uniform1i(uni.serosa, coat ? 8 : 3);
         }
         if (uni.pialField) {
-          const visible = batches.some((b) => b.batch.group === 'brain' && b.alpha >= 0.13);
+          const visible = batches.some(
+            (b) =>
+              b.batch.group === 'brain' &&
+              b.alpha >= 0.13 &&
+              (!b.members || b.members.some((p) => neuralPalette.get(p.key)?.[3] === 50)),
+          );
           if (visible) {
             gl.activeTexture(gl.TEXTURE9);
             if (!pia) pia = pialTexture(gl, groups.get('brain'));
@@ -6293,6 +6389,7 @@
         gl.uniform1f(uni.nearSection, nearSection);
         gl.uniform1i(uni.route, opt.flow ? (opt.flow.oxygenated ? 1 : -1) : 0);
         gl.uniform1i(uni.arterialView, opt.arterialView || 0);
+        gl.uniform1i(uni.neuralColors, !!opt.neuralColors);
         gl.uniform1i(uni.abdominalView, opt.abdominalView || 0);
         // A single exposed surface needs no selection tint. This keeps
         // oblique tissue below a section from taking on the UI accent.
@@ -6339,7 +6436,9 @@
         // The skin has an inner wall. Shade only its nearest sample.
         // Blending both walls in index order leaves triangular overlaps
         // on the cheeks, shoulders and behind fingers seen edge-on.
-        const shell = !tap && (batch.kind === 1 || (opt.guide && batch.group === 'heart' && alpha < 0.13));
+        const shell =
+          !tap &&
+          (batch.kind === 1 || (opt.guide && (batch.group === 'heart' || batch.kind === 6) && alpha < 0.13));
         if (shell) {
           const pre = bind(selection);
           gl.uniform3fv(pre.shift, shift);
@@ -6548,6 +6647,7 @@
     corticalWeights,
     corticalRoots,
     corticalVessels,
+    corticalAreas,
     valveCoordinates,
     vesselField,
     layoutLiver,

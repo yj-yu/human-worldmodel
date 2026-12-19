@@ -14,6 +14,7 @@
     vesselStudy,
     gutStudy,
     cardiacStudy,
+    brainStudy,
     skullStudy,
     partStudy,
     muscleStudy,
@@ -99,15 +100,17 @@
       const caption = document.createElement('span');
       caption.textContent = language.primary(item);
       const note = document.createElement('small');
-      note.textContent = cardiacStudy(item.key)
-        ? t('Heart views')
-        : muscleStudy(item.key)
-          ? t('Muscles')
-          : spineStudy(item.key)
-            ? t('Spine & discs')
-            : item.code
-              ? t('Open this view')
-              : language.subtitle(item);
+      note.textContent = brainStudy(item.key)
+        ? t('Brain views')
+        : cardiacStudy(item.key)
+          ? t('Heart views')
+          : muscleStudy(item.key)
+            ? t('Muscles')
+            : spineStudy(item.key)
+              ? t('Spine & discs')
+              : item.code
+                ? t('Open this view')
+                : language.subtitle(item);
       el.append(caption, note);
       el.insertAdjacentHTML('beforeend', icon('arrow'));
       if (id !== undefined) {
@@ -271,6 +274,7 @@
       }
       if (
         !catalog.concepts.has(ui.only) &&
+        !brainStudy(ui.only) &&
         !cardiacStudy(ui.only) &&
         !gutStudy(ui.only) &&
         !skullStudy(ui.only) &&
@@ -838,6 +842,40 @@
     function cardiacLabel(item, fallback) {
       const titles = heartShort[item.key] || heartShort[item.part?.fma];
       return titles ? titles[language.ko ? 1 : 0] : fallback;
+    }
+    function neuralLabel(entry) {
+      if (entry.key === 'FJ1755' || entry.key === 'FJ1803') {
+        const left = entry.key === 'FJ1755';
+        return language.ko
+          ? left
+            ? '좌 맥락얼기'
+            : '우 맥락얼기'
+          : left
+            ? 'L choroid plexus'
+            : 'R choroid plexus';
+      }
+      const name = language.primary(entry);
+      if (language.ko)
+        return name
+          .replace(/^왼쪽 /, '좌 ')
+          .replace(/^오른쪽 /, '우 ')
+          .replace('대뇌반구 맥락얼기', '맥락얼기')
+          .replace('대뇌반구 백질', '대뇌 백질')
+          .replace('맥락얼기(맥락총)', '맥락얼기');
+      return name
+        .replace(/\b[Ll]eft /, 'L ')
+        .replace(/\b[Rr]ight /, 'R ')
+        .replace(/^(Anterior|Posterior) part of (.) superior temporal gyrus/, '$2 sup. temporal g.')
+        .replace('Choroid plexus of cerebral hemisphere', 'Choroid plexus')
+        .replace(/White matter of (.) cerebral hemisphere/, '$1 white matter')
+        .replace(' of forebrain', '')
+        .replace(' of thalamus', '')
+        .replace('superior ', 'sup. ')
+        .replace('inferior ', 'inf. ')
+        .replace('parietal lobule', 'parietal lob.')
+        .replace('Interventricular foramen', 'Foramen of Monro')
+        .replace(' geniculate body', ' geniculate')
+        .replace(' gyrus', ' g.');
     }
     let snapshot = null,
       lastKey = null,
@@ -1632,6 +1670,8 @@
       if (column) list = column.labels.map((key, i) => [key, key, i % 2 ? -1 : 1]);
       const heart = cardiacStudy(ui.only);
       if (heart) list = heart.labels.map((key) => [key, key, 0]);
+      const neural = brainStudy(ui.only);
+      if (neural) list = neural.labels.map((key) => [key, key, 0]);
       const gut = gutStudy(ui.only);
       if (gut)
         list = gut.labels.map((key, i) => {
@@ -1725,12 +1765,12 @@
       // Do not expose a projected center on the far side of a section. Wait
       // for this camera’s visible-ID pass before offering any atlas targets.
       if (!seen) return [];
-      if (region) {
+      if (region || neural) {
         // A slice can miss every surface landmark. Fall back to the largest
         // visible areas after keeping the selection and named landmarks first.
         const named = new Set(list.map((row) => row[0]));
-        const extra = region.ids
-          .filter((k) => !named.has(k))
+        const extra = (neural || region).ids
+          .filter((k) => !named.has(k) && k !== 'FJ1735' && k !== 'FJ1736')
           .map((k) => ref.byKey.get(k))
           .filter((p) => seen.area(p.id) > 0)
           .sort((a, b) => seen.area(b.id) - seen.area(a.id));
@@ -1768,7 +1808,7 @@
           const plane = ctx.plane();
           anchor[ui.axis] = -plane[3] / plane[ui.axis];
         }
-        const shift = cranial?.offset?.(part) || column?.offset?.(part);
+        const shift = cranial?.offset?.(part) || column?.offset?.(part) || neural?.offset?.(part);
         const [x, y, z] = shift
           ? anchor.map((v, i) => v + shift[i])
           : part.frontShift && ui.only === 'eye_optics'
@@ -1788,7 +1828,7 @@
             part.id,
             px / w,
             py / h,
-            !!(region || column || cranial?.dental || (cranial && part.key === 'FJ3289')),
+            !!(region || neural || column || cranial?.dental || (cranial && part.key === 'FJ3289')),
           );
           // A small vessel can be narrower than a screen pixel in the
           // full-body locator. Keep the projected reference marker in view.
@@ -1819,8 +1859,9 @@
       // surface, with an explicit selection taking precedence over area.
       const unique = new Map();
       for (const item of items) {
-        const other = unique.get(item.label);
-        if (!other || item.active || (!other.active && item.area > other.area)) unique.set(item.label, item);
+        const key = neural?.key === 'brain-plexus' ? item.key : item.label;
+        const other = unique.get(key);
+        if (!other || item.active || (!other.active && item.area > other.area)) unique.set(key, item);
       }
       return [...unique.values()];
     }
@@ -1983,8 +2024,10 @@
       const optical = eyeView && ui.only === 'eye_optics' && !ui.cut;
       const closeUp = !!skinDetail(ui.focus);
       const cardiac = cardiacStudy(ui.only);
+      const neural = brainStudy(ui.only);
       const groupLabels =
         !!region ||
+        !!neural ||
         !!cardiac ||
         closeUp ||
         catalog.concepts.has(ui.only) ||
@@ -1994,17 +2037,19 @@
         !ui.free &&
         (optical ||
           ((region || closeUp) && ui.cut && ctx.frameArea.clientHeight >= 0.81 * w) ||
-          (groupLabels && ctx.frameArea.clientHeight > w * (cardiac ? 0.8 : eyeView ? 0.88 : 1.07)) ||
+          (groupLabels && ctx.frameArea.clientHeight > w * (cardiac || neural ? 0.8 : eyeView ? 0.88 : 1.07)) ||
           (airwayLabels && ctx.frameArea.clientHeight > w * 1.17) ||
           (abdominalLabels && ctx.frameArea.clientHeight > w * 0.94) ||
           (((ui.study && !ui.only && !ui.cut && !ui.focus) || lobeLabels) &&
             ctx.frameArea.clientHeight > w * 1.08));
       const middle = ctx.frameArea.offsetTop + ctx.frameArea.clientHeight * 0.5;
-      const menu = ctx.cardiac.mode()
-        ? $('heart-mode')
-        : ui.study && !ui.only
-          ? $('skin-mode')
-          : (region || ctx.muscles.whole()) && $('muscle-mode');
+      const menu = neural
+        ? $('brain-mode')
+        : ctx.cardiac.mode()
+          ? $('heart-mode')
+          : ui.study && !ui.only
+            ? $('skin-mode')
+            : (region || ctx.muscles.whole()) && $('muscle-mode');
       const top = Math.max(
         55,
         ctx.frameArea.offsetTop + (lobeLabels ? 26 : 18),
@@ -2077,9 +2122,9 @@
         const half = sides[dir === 1 ? 1 : 0];
         if (half.length >= cap || valid.has(item.key)) continue;
         if (
-          (cardiac || vascular || region || (cranial && !arch)) &&
+          (cardiac || neural || vascular || region || (cranial && !arch)) &&
           sides.some((side) =>
-            side.some((s) => Math.hypot(s.x - item.x, s.y - item.y) < (cardiac ? 14 : tight ? 19 : 27)),
+            side.some((s) => Math.hypot(s.x - item.x, s.y - item.y) < (cardiac || neural ? 14 : tight ? 19 : 27)),
           )
         )
           continue;
@@ -2114,17 +2159,18 @@
             : half.length === 1
               ? item.y < middle
               : j === 0;
-          const reach = cardiac
-            ? 0.508
-            : eyeStudy(ui.only)
-              ? 0.494
-              : lobeLabels
-                ? 0.51
-                : airwayLabels
-                  ? 0.528
-                  : abdominalLabels
-                    ? 0.415
-                    : 0.426;
+          const reach =
+            neural || cardiac
+              ? 0.508
+              : eyeStudy(ui.only)
+                ? 0.494
+                : lobeLabels
+                  ? 0.51
+                  : airwayLabels
+                    ? 0.528
+                    : abdominalLabels
+                      ? 0.415
+                      : 0.426;
           const goal =
             arch && half.length > 1
               ? start + (extent * j) / (half.length - 1)
@@ -2259,18 +2305,20 @@
             ? skinLabel(item, display, available)
             : region
               ? regionalName(itemEntry, available)
-              : cardiac
-                ? cardiacLabel(itemEntry, display)
-                : !fdi && gutStudy(ui.only)
-                  ? digestiveLabel(item, display, available)
-                  : display;
+              : neural
+                ? neuralLabel(itemEntry)
+                : cardiac
+                  ? cardiacLabel(itemEntry, display)
+                  : !fdi && gutStudy(ui.only)
+                    ? digestiveLabel(item, display, available)
+                    : display;
           el.setAttribute(
             'aria-label',
             language.ko ? language.primary(itemEntry) + ' 살펴보기' : 'Inspect ' + item.label,
           );
           el.classList.toggle('tooth-number', !!fdi && arch);
           el.title =
-            region || cardiac || closeUp || column || vascular || cranial || gutStudy(ui.only)
+            region || neural || cardiac || closeUp || column || vascular || cranial || gutStudy(ui.only)
               ? language.primary(itemEntry)
               : language.hint(itemEntry, item.label);
           const mw = available;

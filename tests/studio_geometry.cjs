@@ -936,6 +936,62 @@ assert.equal(catalog.search('간')[0].scope,'liver');
 assert.equal(AnatomyBook.nodeOf(catalog.book.get('FJ2420').part), 'organ_heart');
 assert.equal(AnatomyBook.nodeOf(catalog.book.get('skin-sweat').part), null);
 
+// The neural atlas separates selectable anatomy from translucent guides.
+// Check both sides of each outline and all structures in the section presets.
+const brainSizes = {
+  lobes: [36, 448952], central: [4, 61168, 32], insula: [2, 19584, 34],
+  hemispheres: [105, 1441328], coronal: [105, 1441328], 'white-matter': [6, 56022],
+  ventricles: [6, 193520], plexus: [2, 39488, 2], basal: [10, 157954], limbic: [9, 36904],
+  diencephalon: [16, 50008], optic: [8, 14410], stem: [14, 59792], tectum: [13, 12946],
+  cerebellum: [10, 247192], arbor: [12, 277024], tentorium: [12, 296876],
+};
+assert.equal(AnatomyBook.brainViews.size, Object.keys(brainSizes).length);
+for (const [mode, [count, faces, guides=0]] of Object.entries(brainSizes)) {
+  const key = 'brain-' + mode;
+  const study = AnatomyBook.brainStudy(key);
+  assert.equal(AnatomyBook.partStudy(key), study);
+  assert.ok(AnatomyBook.validStudy(key, 4, null));
+  assert.ok(!AnatomyBook.validStudy(key, 4, 'heart') && !AnatomyBook.validStudy(key, 3, null));
+  assert.match(AtlasData.chapterImages[key], /^data:image\/webp;base64,/);
+  const shown = ref.parts.filter(study.include);
+  const guide = ref.parts.filter(p => study.outline?.(p));
+  assert.equal(shown.length, count);
+  assert.equal(study.ids.length, count);
+  assert.equal(guide.length, guides);
+  assert.ok(guide.every(p => !study.include(p)));
+  assert.equal(shown.reduce((n,p) => n+p.m,0), faces);
+  assert.equal(study.triangles, faces + guide.reduce((n,p) => n+p.m,0));
+  assert.ok(study.labels.every(k => shown.some(p => p.key === k)));
+  assert.ok([...shown,...guide].every(p => AnatomyBook.GROUPS[key].includes(p.group)));
+  if (study.offset) {
+    const moving = shown.filter(p => study.offset(p)[0] !== 0);
+    assert.equal(moving.length, 38);
+    for (const part of moving) {
+      const x = 0.062 * Math.sign(part.bounds.center[0]);
+      assert.deepEqual(study.offset(part), [x,0,0]);
+      const preview = reduced.parts.find(p => p.key === part.key);
+      if (preview) assert.deepEqual(study.offset(preview), [x,0,0]);
+    }
+  }
+  const view = AnatomyBook.neuralView(key, 1.2);
+  assert.ok(view.target.every(Number.isFinite) && view.radius>0);
+  assert.ok(AnatomyBook.neuralView(key, .57).radius>view.radius);
+  if (study.axis!==undefined) {
+    const reverse=AnatomyBook.neuralView(key,1.2,true);
+    assert.ok(Math.abs(reverse.yaw - view.yaw - Math.PI) < 1e-6);
+  }
+}
+const cortexTints = ref.parts.filter(AnatomyBook.brainStudy('brain-lobes').include)
+  .map(p => AtlasRenderer.partFinish(p));
+assert.ok(cortexTints.every(c => c[3] === 50));
+assert.equal(new Set(cortexTints.map(c => c.join())).size, 6);
+const arborPlane = AnatomyBook.brainStudy('brain-arbor').middle;
+const half = ref.groups.get('cerebellum');
+assert.ok(sectionTriangles(half.geometry, half.parts, 0, arborPlane).length > 5000);
+for (const name of ['brain-section', 'brain-arteries', 'brain-circle']) {
+  assert.match(AtlasData.chapterImages[name], /^data:image\/webp;base64,/);
+}
+
 // Multi-part stops use a single atlas batch. Each leaflet keeps its own ID.
 // Vessel classes in the reference are dispersed across four surface groups.
 // Cardiac studies retain the full resolution groups even while orbiting.

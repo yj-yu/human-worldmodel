@@ -203,6 +203,17 @@
           <button data-eye="muscles" aria-pressed="false" title="Eye muscles">Muscles</button>
         </div>
         <div id="brain-mode" role="group" aria-label="Brain views" hidden>
+          <button id="brain-back" type="button" data-icon="arrow" aria-label="Previous step"></button>
+          <label class="gut-picker">
+            <img id="brain-preview" width="32" height="32" alt="" />
+            <span id="brain-title"></span>
+            <small id="brain-count" aria-hidden="true"></small>
+            <svg width="11" height="8" viewBox="0 0 12 8" aria-hidden="true">
+              <path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+            <select id="brain-select" aria-label="Brain views"></select>
+          </label>
+          <button id="brain-next" type="button" data-icon="arrow" aria-label="Next step"></button>
           <button data-brain-mode="surface" aria-pressed="true">Cortex</button>
           <button data-brain-mode="midline" aria-pressed="false">Midline</button>
           <button data-brain-mode="arteries" aria-pressed="false">Arteries</button>

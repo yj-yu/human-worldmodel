@@ -1031,6 +1031,48 @@ def test_without_drawing_context_retains_inspector_and_search(studio):
     assert page.is_visible("#hwm-inspector-panel")
 
 
+def test_neural_gallery_preserves_planes_and_excludes_orientation_guides(studio):
+    page, _ = studio
+    open_studio(page, "#brain-lobes")
+    assert page.locator("#brain-select option").count() == 21
+    assert page.locator(".cortex-legend li").count() == 6
+    assert page.locator("[data-brain-part]").count() == 36
+    assert page.evaluate("view.search('소뇌 시상 단면')[0]") == "brain-arbor"
+    page.click("#brain-next")
+    assert page.evaluate("view.getBrainMode()") == "brain-central"
+    assert page.locator("[data-brain-part]").count() == 4
+    page.click("[data-brain-view='brain-plexus']")
+    assert page.locator("[data-brain-part]").count() == 2
+    assert not page.locator("[data-brain-part=FJ1767]").count()
+    page.wait_for_selector(".callout[data-key=FJ1755]:visible")
+    page.wait_for_selector(".callout[data-key=FJ1803]:visible")
+    hits = page.evaluate("""() => {
+        const rect = document.querySelector('canvas').getBoundingClientRect();
+        return [...document.querySelectorAll('.callout:not([hidden])')].map(b =>
+            [b.dataset.key, view.pick(rect.x + Number(b.dataset.x), rect.y + Number(b.dataset.y))]);
+    }""")
+    assert sorted(a for a, _ in hits) == ["FJ1755", "FJ1803"]
+    assert all(a == b for a, b in hits)
+    page.click(".callout[data-key=FJ1755]")
+    code = page.evaluate("view.getViewCode()")
+    assert "/FJ1755/brain-plexus/" in code
+    for invalid in (code.replace("/L4/", "/L3/"), code.replace("FJ1755", "FJ1767")):
+        assert not page.evaluate("s=>view.openViewCode(s)", invalid)
+    page.select_option("#brain-select", "brain-arbor")
+    assert rendered_frame(page)["cutTriangles"] > 0
+    plane = page.evaluate("view.getSlice()")
+    assert plane[:3] == [-1, 0, 0]
+    page.click("#flip")
+    assert page.evaluate("view.getSlice()") == [-v for v in plane]
+    page.click("[data-brain-mode=midline]")
+    assert page.evaluate("view.getSlice()") == plane
+    assert page.evaluate("s=>view.openViewCode(s)", code)
+    assert page.evaluate("view.getSelection()") == "FJ1755"
+    page.click("#language")
+    assert page.inner_text("#brain-title") == "맥락얼기"
+    assert page.locator("[data-brain-view][aria-current=true]").count() == 1
+
+
 def test_midline_labels_match_the_visible_cut(studio):
     page, _ = studio
     open_studio(page, "#brain-section")

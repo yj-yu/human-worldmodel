@@ -1,6 +1,7 @@
 (function (root) {
   'use strict';
   const studio = (root.HWMStudio = root.HWMStudio || {});
+  const { corticalAreas } = studio.AtlasRenderer;
   const { chapterImages, FMA_INDEX, REF_INDEX } = studio.AtlasData;
   const { t, language } = studio.Language;
   const lineIcons = {
@@ -191,14 +192,14 @@
       parents = new Map(),
       searchable = entries.slice();
     if (ref)
-      for (const detail of cardiacViews.values()) {
+      for (const detail of [...cardiacViews.values(), ...brainViews.values()]) {
         const { key, name, ko, small } = detail;
         const fields = [key, name, ko, small];
         searchable.push({
           key,
           caption: name,
           ko,
-          scope: 'Heart views',
+          scope: brainStudy(key) ? 'Brain views' : 'Heart views',
           names: fields.map(canonical),
           words: fields.join(' ').toLowerCase(),
         });
@@ -464,6 +465,7 @@
   const arteryScope = (key) => key === 'cerebral_arteries' || key === 'cerebral_circle';
   const abdominalStudy = (key) => (Object.hasOwn(ABDOMEN, key) ? ABDOMEN[key] : null);
   const partStudy = (key) =>
+    brainStudy(key) ||
     cardiacStudy(key) ||
     vesselStudy(key) ||
     gutStudy(key) ||
@@ -475,7 +477,7 @@
     if (gutStudy(key)) return scale === 3 && !sub;
     if (skullStudy(key) || spineStudy(key) || muscleStudy(key)) return scale === 2 && !sub;
     if (vesselStudy(key)) return scale === 1 && !sub;
-    if (eyeStudy(key)) return scale === 4 && !sub;
+    if (eyeStudy(key) || brainStudy(key)) return scale === 4 && !sub;
     if (arteryScope(key)) return scale === 4;
     if (airwayStudy(key)) return scale === 3 && !sub;
     const study = abdominalStudy(key);
@@ -907,6 +909,295 @@
     for (const p of ref?.parts || []) register(p.key, p.name, p.ko, p.group, p);
     for (const p of ref?.lungs?.parts || []) register(p.key, p.name, p.ko, 'Lung study', p);
     return addConcepts(book, entries, ref);
+  }
+  const brainViews = new Map();
+  const brainStudy = (key) => brainViews.get(key);
+  const cortex = corticalAreas.flatMap((area) => area[3]);
+  const cerebralWhite = [1758, 1806];
+  const opticTracts = [1771, 1772, 1773, 1818, 1819, 1820];
+  const ventricularSpaces = [1730, 1731, 1738, 1752, 1767, 1814];
+  const stem = [1769, 1831, 1770, 1817, 1774, 1821, 1775, 1822];
+  const cerebellum = [1781, 1830];
+  const colliculi = [1762, 1810, 1779, 1826];
+  const entireBrain = REF_INDEX.filter((row) => GROUPS.brain_cortex.includes(row[3]) && row[3] !== 'meninges').map(
+    (row) => row[0].slice(2),
+  );
+  // Use the same anatomical reference as the whole-brain sagittal
+  // section. The two cerebellar halves meet just off that plane.
+  function cortexMidline() {
+    const rows = REF_INDEX.filter((r) => r[3] === 'brain');
+    const edge = (r, i) => Math.fround(r[9][i] / (1000 * r[7]));
+    return 0.5 * (Math.min(...rows.map((r) => edge(r, 0))) + Math.max(...rows.map((r) => edge(r, 3))));
+  }
+  const neuralKeys = (numbers) => numbers.map((n) => 'FJ' + n);
+
+  // Move only the paired cortical surfaces and hemispheric white matter.
+  // The central commissures, ventricular spaces, nuclei and hindbrain
+  // stay at their native coordinates throughout the inspection layout.
+  const openedCortex = new Set(neuralKeys([...cortex, ...cerebralWhite]));
+  const hemiSteps = [
+    [-0.062, 0, 0],
+    [0, 0, 0],
+    [0.062, 0, 0],
+  ];
+  const hemisphereOffset = (p) => hemiSteps[openedCortex.has(p.key) ? (p.bounds.center[0] > 0 ? 2 : 0) : 1];
+
+  function addBrainView(mode, name, ko, thumb, small, frame, parts, marks, notes, guide, options = {}) {
+    const key = 'brain-' + mode,
+      ids = neuralKeys(parts);
+    const chosen = new Set(ids),
+      outline = new Set(neuralKeys(options.shell || []));
+    const rows = REF_INDEX.filter((r) => chosen.has(r[0]) || outline.has(r[0]));
+    const groups = [...new Set(rows.map((row) => row[3]))];
+    const triangles = rows.reduce((sum, r) => sum + r[5], 0);
+    const study = {
+      key,
+      name,
+      caption: name,
+      ko,
+      thumb,
+      small,
+      frame,
+      groups,
+      ids,
+      notes,
+      guide,
+      labels: neuralKeys(marks),
+      include: (p) => chosen.has(p.key),
+      outline: outline.size ? (p) => outline.has(p.key) && !chosen.has(p.key) : null,
+      colors: options.colors !== false,
+      offset: options.offset,
+      axis: options.axis,
+      middle: options.middle,
+      triangles,
+    };
+    brainViews.set(key, study);
+    GROUPS[key] = groups;
+  }
+  // Each frame gives a target in model mm, distance, width fit ratio and
+  // two viewing angles. Named sections use the selected meshes' own midpoint.
+  addBrainView(
+    'lobes',
+    'Cortical regions',
+    '대뇌피질 구역',
+    'Regions',
+    '피질 구역',
+    [-1, 1650, -10, 303, 0.858, -1.852, 0.298],
+    cortex,
+    [1788, 1792, 1836, 1790, 1801, 1798, 1838, 1733, 1842, 1834, 1747, 1745],
+    'Compare the frontal and parietal lobes across the central sulcus. Rotate underneath to see the temporal and occipital surfaces.',
+    '중심고랑을 사이에 두고 전두엽과 두정엽을 비교하세요. 아래로 돌려 측두엽과 후두엽의 밑면도 살펴볼 수 있습니다.',
+  );
+  addBrainView(
+    'central',
+    'Central sulcus',
+    '중심고랑 주변',
+    'Central',
+    '중심고랑',
+    [-1, 1657, -18, 278, 0.887, -0.522, 1.036],
+    [1800, 1801, 1797, 1798],
+    [1801, 1798, 1800, 1797],
+    'The precentral gyrus lies in front of the central sulcus and contains primary motor cortex. The postcentral gyrus behind it contains primary somatosensory cortex.',
+    '중심고랑 앞의 중심앞이랑에는 일차운동피질이, 뒤의 중심뒤이랑에는 일차몸감각피질이 있습니다.',
+    { shell: cortex },
+  );
+  addBrainView(
+    'insula',
+    'Insular cortex',
+    '섬엽',
+    'Insula',
+    '섬엽',
+    [-1, 1641, 1, 217, 0.923, -0.674, 0.21],
+    [1748, 1749],
+    [1749, 1748],
+    'The insula lies deep in the lateral sulcus. Turn the translucent cerebral surface to see how the two insulae face away from each other.',
+    '섬엽은 가쪽고랑 깊은 곳에 있습니다. 반투명한 대뇌 표면을 돌리며 양쪽 섬엽이 바깥을 향하는 모습을 확인하세요.',
+    { shell: cortex },
+  );
+  addBrainView(
+    'hemispheres',
+    'Separated hemispheres',
+    '대뇌반구 분리',
+    'Separated',
+    '반구 분리',
+    [-1, 1634, -10, 401, 0.805, -0.167, 0.503],
+    entireBrain,
+    [1742, 1781, 1787, 1788, 1775, 1822, 1745, 1744, 1769, 1831, 1793, 1794],
+    'The cortex and hemispheric white matter have each moved 62 mm outward. The central structures stay in place. Rotate above them to find the corpus callosum.',
+    '피질과 각 반구의 백질만 좌우로 62 mm씩 벌렸습니다. 중앙 구조는 제자리에 두었습니다. 위에서 내려다보며 뇌량을 찾아보세요.',
+    { offset: hemisphereOffset, colors: false },
+  );
+  addBrainView(
+    'coronal',
+    'Coronal section',
+    '뇌 관상 단면',
+    'Coronal',
+    '관상 단면',
+    [-1, 1627, -10, 303, 1.06, 0, 0],
+    entireBrain,
+    [1758, 1806, 1742, 1767, 1814, 1782, 1827, 1730, 1775, 1759, 1807],
+    'Move the plane from the frontal toward the occipital lobes. The blue casts show ventricular spaces between the surrounding nuclei and white matter.',
+    '절단면을 전두엽에서 후두엽 쪽으로 옮기며 심부 핵과 백질 사이에서 푸르게 표시한 뇌실 공간의 모양을 살펴보세요.',
+    { axis: 2 },
+  );
+  addBrainView(
+    'white-matter',
+    'Cerebral commissures',
+    '대뇌교련과 뇌궁',
+    'Commissures',
+    '교련·뇌궁',
+    [-1, 1633, -5, 169, 0.87, 1.144, 0.255],
+    [1734, 1741, 1742, 1756, 1804, 1799],
+    [1742, 1734, 1799, 1756, 1804, 1741],
+    'Find the arched corpus callosum above the fornix. Rotate below it to compare the smaller anterior and posterior commissures.',
+    '뇌궁 위에서 활처럼 휘어진 뇌량을 찾으세요. 아래쪽에서 앞교련과 뒤교련의 위치를 비교할 수 있습니다.',
+  );
+  addBrainView(
+    'ventricles',
+    'Ventricular system',
+    '뇌실계',
+    'Ventricles',
+    '뇌실',
+    [-1, 1618, -16, 187, 0.915, -0.838, 0.085],
+    ventricularSpaces,
+    [1767, 1814, 1730, 1738, 1731, 1752],
+    'Trace the two lateral ventricles to the third ventricle, then follow the cerebral aqueduct to the fourth. The coloured casts show spaces occupied by cerebrospinal fluid.',
+    '양쪽 가쪽뇌실에서 제3뇌실을 거쳐 중뇌수도관을 따라 제4뇌실로 내려가 보세요. 색으로 채운 부분은 뇌척수액이 차는 공간입니다.',
+  );
+  addBrainView(
+    'plexus',
+    'Choroid plexus',
+    '맥락얼기',
+    'Plexus',
+    '맥락얼기',
+    [-1, 1624, -12, 138, 0.956, -0.514, 0.574],
+    [1755, 1803],
+    [1755, 1803],
+    'Compare the paired choroid plexuses with the faint outlines of the lateral ventricles. The choroid plexus produces most of the cerebrospinal fluid.',
+    '양쪽 맥락얼기를 반투명하게 표시한 가쪽뇌실과 비교하세요. 맥락얼기는 뇌척수액의 대부분을 만듭니다.',
+    { shell: [1767, 1814] },
+  );
+  addBrainView(
+    'basal',
+    'Basal nuclei and thalamus',
+    '기저핵과 시상',
+    'Nuclei',
+    '기저핵',
+    [-1, 1635, -3, 148, 0.915, -2.747, 0.992],
+    [1754, 1802, 1776, 1823, 1757, 1805, 1782, 1827, 1750, 1751],
+    [1754, 1802, 1776, 1823, 1782, 1827, 1757, 1805, 1750, 1751],
+    'Trace the curved caudate nuclei around the thalami. The internal capsule runs between the putamen and globus pallidus on one side and the caudate and thalamus on the other.',
+    '시상 주변에서 휘어진 꼬리핵을 따라가 보세요. 속섬유막은 가쪽의 조가비핵·창백핵과 안쪽의 꼬리핵·시상 사이를 지납니다.',
+  );
+  addBrainView(
+    'limbic',
+    'Hippocampus and fornix',
+    '해마와 뇌궁',
+    'Hippocampus',
+    '해마·뇌궁',
+    [-1, 1620, -8, 137, 0.885, -0.675, 0.347],
+    [1759, 1807, 1753, 1829, 1756, 1804, 1741, 1768, 1815],
+    [1759, 1807, 1753, 1829, 1756, 1804, 1768, 1815, 1741],
+    'Locate the amygdala at the front of each hippocampus. Follow the arch of the fornix toward the mammillary bodies at the base of the brain.',
+    '해마 앞쪽의 편도체를 찾고 아치 모양의 뇌궁을 따라 뇌 바닥에 있는 유두체 쪽으로 이동해 보세요.',
+  );
+  addBrainView(
+    'diencephalon',
+    'Diencephalon',
+    '사이뇌',
+    'Diencephalon',
+    '사이뇌',
+    [3, 1626, -9, 101, 0.97, -2.479, -0.426],
+    [1782, 1827, 1760, 1808, 1766, 1813, 1816, '1816M', 1743, 1795, 1768, 1815, 1777, 1824, 1780, 1828],
+    [1782, 1827, 1795, 1760, 1808, 1766, 1813, 1816, '1816M', 1743, 1768, 1815],
+    'From behind, find the pineal body near the midline. Rotate below the thalamus to compare the medial and lateral geniculate bodies.',
+    '뒤에서 정중선 가까이에 있는 송과체를 찾으세요. 시상 아래쪽으로 돌려 안쪽무릎체와 가쪽무릎체를 비교할 수 있습니다.',
+  );
+  addBrainView(
+    'optic',
+    'Optic nerves and tracts',
+    '시신경과 시각로',
+    'Optic pathway',
+    '시각로',
+    [-1, 1611, 23, 166, 1.02, 0.052, -1.168],
+    [...opticTracts, 1766, 1813],
+    [1772, 1819, 1771, 1818, 1773, 1820, 1766, 1813],
+    'Follow each optic nerve into the chiasm. The two optic tracts run back toward the lateral geniculate bodies. The colours identify the three parts of the pathway.',
+    '시신경에서 시신경교차를 지나 가쪽무릎체 쪽으로 향하는 시각로를 따라가 보세요. 색상은 구조를 구분하기 위한 표시입니다.',
+  );
+  addBrainView(
+    'stem',
+    'Brainstem',
+    '뇌줄기',
+    'Brainstem',
+    '뇌줄기',
+    [-1, 1588, -13, 159, 1.14, -0.564, 0.108],
+    [...stem, ...colliculi, 1763, 1811],
+    [1775, 1769, 1774, 1770, 1779, 1762, 1763, 1826, 1810, 1817],
+    'Find the bulge of the pons between the midbrain and medulla. Turn to the back to see the paired colliculi of the midbrain.',
+    '중뇌와 연수 사이에서 앞으로 볼록한 교뇌를 찾으세요. 뒤로 돌리면 중뇌 뒤쪽의 위둔덕과 아래둔덕이 보입니다.',
+  );
+  addBrainView(
+    'tectum',
+    'Midbrain tectum',
+    '중뇌 덮개',
+    'Tectum',
+    '중뇌 덮개',
+    [-1, 1617, -17, 78, 0.83, 3.058, 0.345],
+    [...colliculi, 1761, 1809, 1766, 1813, 1816, '1816M', 1735, 1736, 1799],
+    [1779, 1826, 1762, 1810, 1766, 1813, 1816, '1816M'],
+    'The superior colliculi sit above the inferior pair. The atlas names for the two superior brachia (FJ1735 and FJ1736) disagree with their positions. Use the model for their shape only.',
+    '위둔덕과 아래둔덕이 두 쌍으로 나뉩니다. 위둔덕팔 FJ1735·FJ1736은 원본 명칭의 좌우가 모형 위치와 달라 모양만 참고하세요.',
+  );
+  addBrainView(
+    'cerebellum',
+    'Cerebellum',
+    '소뇌',
+    'Cerebellum',
+    '소뇌',
+    [-1, 1582, -47, 183, 0.785, 2.85, -0.173],
+    [...cerebellum, ...stem],
+    [1781, 1830, 1769, 1831, 1775, 1822],
+    'Turn the model to see how the folded cerebellar surface wraps around the back of the brainstem. The fine pattern of the folia is illustrative.',
+    '주름진 소뇌가 뇌줄기 뒤를 감싸는 모습을 살펴보세요. 소뇌이랑의 미세한 무늬는 설명을 위해 그렸습니다.',
+    { colors: false },
+  );
+  addBrainView(
+    'arbor',
+    'Cerebellar section',
+    '소뇌 시상 단면',
+    'Sagittal',
+    '소뇌 단면',
+    [-1, 1584, -35, 159, 0.94, Math.PI / 2, 0],
+    [...cerebellum, ...stem, 1731, 1738],
+    [1781, 1830, 1731, 1738, 1775, 1822, 1769, 1831],
+    'Look behind the fourth ventricle. The section follows the atlas contours. The pale branching pattern illustrates the distinction between grey and white matter.',
+    '제4뇌실 뒤쪽을 살펴보세요. 단면의 윤곽은 모형에서 계산합니다. 밝은 가지 무늬는 속질과 겉질을 구분하기 위한 설명용 표현입니다.',
+    { axis: 0, middle: cortexMidline(), colors: false },
+  );
+  addBrainView(
+    'tentorium',
+    'Tentorium and cerebellum',
+    '소뇌천막과 소뇌',
+    'Tentorium',
+    '소뇌천막',
+    [-5, 1594, -43, 197, 0.871, -2.693, 0.571],
+    [1843, ...cerebellum, ...stem, 1731],
+    [1843, 1781, 1830, 1769, 1831, 1770, 1817],
+    'The tentorium is a fold of dura above the cerebellum. This atlas contains only the portion on the anatomical right. Rotate below its edge to see the brainstem.',
+    '소뇌천막은 소뇌 위에서 경막이 접혀 생긴 구조입니다. 이 자료에는 인체 오른쪽 부분만 들어 있습니다. 아래로 돌려 뇌줄기를 살펴보세요.',
+    { colors: false },
+  );
+  function neuralView(key, w = 1, flip = false) {
+    const { frame, axis } = brainStudy(key);
+    const [x, y, z, d, fit, yaw, pitch] = frame;
+    return {
+      target: [x * 0.001, y * 0.001, z * 0.001],
+      radius: (d * 0.001) / Math.min(1, w * fit),
+      yaw: flip && axis !== undefined ? yaw + Math.PI : yaw,
+      pitch,
+      fovDeg: 38,
+    };
   }
   // Axes are fitted to the chamber casts, valve rings and apex of this
   // BodyParts3D release. Keep the eye separate from the cutting plane so
@@ -2767,6 +3058,7 @@
       if (spineStudy(ui.only)) return 'spine';
       if (muscleStudy(ui.only)) return 'muscles';
       if (eyeStudy(ui.only)) return 'eye';
+      if (brainStudy(ui.only)) return 'brain';
       if (ui.only)
         return (
           {
@@ -2862,6 +3154,7 @@
       const region = muscleRoute(id);
       if (region) return ctx.muscles.change(region.area, region.mode, region.left);
       if (cardiacStudy(id)) return ctx.cardiac.change(id);
+      if (brainStudy(id)) return ctx.changeBrain(id);
       if (skinDetail(id)) return showSkin(id);
       if (id === 'skin-section') return showSkin();
       if (id === 'skin-split' || id === 'skin-inside') return showSkin(null, false, id.slice(5));
@@ -2968,6 +3261,9 @@
     cardiacStudy,
     heartView,
     heartPlane,
+    brainViews,
+    brainStudy,
+    neuralView,
     skullStudy,
     skullView,
     muscleStudy,

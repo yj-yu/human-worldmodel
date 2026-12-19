@@ -55,6 +55,22 @@ VIEWS = {
             "ventricles": 1,
         },
     },
+    "brain-section": {
+        "view": {"target": [0, 1.626, -0.01], "radius": 0.302, "yaw": 1.570796, "pitch": 0},
+        "layers": {},
+    },
+    "brain-arteries": {
+        "view": {"target": [0, 1.602, -0.007], "radius": 0.305, "yaw": -0.679, "pitch": 0.126},
+        "layers": {},
+        "mask": {"cerebral arteries": 1, "brain": 0.09, "brainstem": 0.108, "cerebellum": 0.11},
+        "arterialView": 1,
+    },
+    "brain-circle": {
+        "view": {"target": [-0.00068, 1.613, 0.014], "radius": 0.102, "yaw": 0.066, "pitch": -1.08},
+        "layers": {},
+        "mask": {"cerebral arteries": 1},
+        "arterialView": 2,
+    },
     "skull": {"layers": {}, "mask": {"skull": 1}},
     "eye": {
         "view": {"target": [0.0294, 1.596, 0.062], "radius": 0.049, "yaw": 0.20, "pitch": 0.075, "fovDeg": 35},
@@ -93,6 +109,14 @@ for region in ("chest", "abdomen", "forearm", "hand", "knee", "foot"):
         "layers": {"skin": 0.85, "vasculature": 1},
         "mask": {"heart": 1, "coronary": 1, "hair": 0},
     }
+
+
+for mode in (
+    "lobes", "central", "insula", "hemispheres", "coronal", "white-matter",
+    "ventricles", "plexus", "basal", "limbic", "diencephalon", "optic", "stem",
+    "tectum", "cerebellum", "arbor", "tentorium",
+):
+    VIEWS["brain-" + mode] = {"neural": True, "layers": {}}
 
 
 for area in (
@@ -161,6 +185,28 @@ def chapter_images(assets, data):
                     options.view=AnatomyBook.muscleView(key);
                     options.include=study.include;
                     options.mask=Object.fromEntries(study.groups.map(name=>[name,1]));
+                }
+                if(key==="brain-section"){
+                    options.mask=views.brain.mask;
+                    options.plane=[-1,0,0,AnatomyBook.brainStudy("brain-arbor").middle];
+                }
+                if(options.neural){
+                    const study=AnatomyBook.brainStudy(key);
+                    options.view=AnatomyBook.neuralView(key,1.15);
+                    options.include=study.include;
+                    options.guide=study.outline;
+                    options.neuralColors=study.colors;
+                    options.boneOffset=study.offset;
+                    options.boneSpread=1;
+                    options.mask=Object.fromEntries(study.groups.map(name=>[name,1]));
+                    const {axis}=study;
+                    if(axis!==undefined){
+                        const members=atlas.parts.filter(study.include);
+                        const lo=Math.min(...members.map(p=>p.bounds.min[axis]));
+                        const hi=Math.max(...members.map(p=>p.bounds.max[axis]));
+                        options.plane=[0,0,0,study.middle??(lo+hi)*.5];
+                        options.plane[axis]=-1;
+                    }
                 }
                 if(options.cardiac){
                     const study=AnatomyBook.cardiacStudy(key);
