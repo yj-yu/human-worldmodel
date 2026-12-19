@@ -807,7 +807,6 @@ def test_reference_view_code_round_trip_by_search_and_fragment(studio):
     assert page.evaluate("document.documentElement.scrollWidth") == 390
 
 
-
 def test_software_atlas_uses_same_parts_and_click_targets(studio):
     page, _ = studio
     page.add_init_script("""const get = HTMLCanvasElement.prototype.getContext;
@@ -846,6 +845,30 @@ def test_software_atlas_uses_same_parts_and_click_targets(studio):
     page.click("[data-skin-mode=inside]")
     page.wait_for_selector(".callout[data-key=skin-sebaceous]:visible")
     assert page.evaluate("view.isInsideSkin()")
+    page.select_option("#skin-select", "skin-root")
+    page.wait_for_selector(".callout[data-key=skin-shaft]:visible")
+    assert page.evaluate("app.getDiagnostics().cutTriangles") > 0
+    # Two differently stained sheaths still share one follicle ID. Likewise
+    # the shaft is a single pick target even where its layers meet the cut.
+    assert page.evaluate("""() => {
+        const c = document.querySelector('canvas'), r = c.getBoundingClientRect();
+        const pixels = c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+        let inner = 0, outer = 0, shaft = 0, rim = 0;
+        for (let y=0; y<c.height; y+=5) for (let x=0; x<c.width; x+=5) {
+            const i = 4*(y*c.width+x);
+            if (!pixels[i+3]) continue;
+            const key = view.pick(r.left+(x+.5)*r.width/c.width, r.top+(y+.5)*r.height/c.height);
+            const red = pixels[i], green = pixels[i+1], blue = pixels[i+2];
+            if (key === 'skin-follicle') {
+                if (red>161 && green>138 && blue>105) inner++;
+                if (red>140 && red>1.51*green && blue<136) outer++;
+            } else if (key === 'skin-shaft') {
+                if (red<134 && green<84) shaft++;
+                if (red>159 && green>93) rim++;
+            }
+        }
+        return inner>100 && outer>100 && shaft>100 && rim>10;
+    }""")
     page.evaluate("location.hash='brain-section'")
     page.wait_for_selector(".callout[data-key=FJ1742]:visible")
     assert page.evaluate("view.getSlice()[0]") == -1
@@ -961,6 +984,18 @@ def test_separated_liver_segments_and_renal_views(studio):
             [b.dataset.key, view.pick(box.x + Number(b.dataset.x), box.y + Number(b.dataset.y))]);
     }""")
     assert len(pairs) == 10 and all(label == hit for label, hit in pairs)
+    # Two distinct atlas meshes carry the same Roman numeral VIII.
+    # Preserve their displayed identifiers in the rasterized legend.
+    page.evaluate("""() => {
+        const g = document.querySelector('#image-preview').getContext('2d');
+        const draw = g.fillText.bind(g);
+        window.printed = new Set();
+        g.fillText = (word, ...pos) => { printed.add(word); draw(word, ...pos); };
+    }""")
+    page.keyboard.press("p")
+    page.wait_for_selector("#image-dialog[open] #download-image:enabled")
+    assert page.evaluate("printed.has('VIII') && printed.has('FJ2823') && printed.has('FJ2824')")
+    page.keyboard.press("Escape")
     for key in ("FJ2823", "FJ2824"):
         page.click(f".callout[data-key={key}]")
         assert page.evaluate("view.getSelection()") == key

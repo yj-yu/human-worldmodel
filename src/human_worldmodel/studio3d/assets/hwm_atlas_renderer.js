@@ -199,6 +199,17 @@
   // Root, bone and gingiva overlap in the source. Rank only the cut
   // faces so coplanar fragments cannot alternate as the camera turns.
   const cutRank = (finish) => (finish === 1 ? -1 : finish === 32 ? 1 : 0);
+  // Preserve each swept wall on the plane, even where the two
+  // sheaths meet. Both belong to one selectable follicle.
+  function wallLabels(geometry, vertices, contours) {
+    const uv = new Float32Array(vertices.length);
+    for (const { source, start, end } of contours) {
+      const first = geometry.indices[source.start];
+      const tag = geometry.fibers[first * 4 + 3];
+      for (let j = start; j < end; j += 4) uv[j + 3] = tag;
+    }
+    return uv;
+  }
   function createCutSurface(gl, frames) {
     const buffer = gl.createBuffer(),
       vao = gl.createVertexArray();
@@ -257,14 +268,7 @@
             const ranked = batch.group === 'skull' || batch.group === 'digestive';
             let uv = disc ? discCoordinates(batch, vertices) : tile?.coords;
             if (sheath) {
-              // Preserve each swept wall on the plane, even where the two
-              // sheaths meet. Both belong to one selectable follicle.
-              uv = new Float32Array(count * 4);
-              for (const { source, start, end } of contours) {
-                const first = batch.geometry.indices[source.start];
-                const tag = batch.geometry.fibers[first * 4 + 3];
-                for (let j = start; j < end; j += 4) uv[j + 3] = tag;
-              }
+              uv = wallLabels(batch.geometry, vertices, contours);
             } else if (fibrous) {
               // Locations 4 and 1 carry the edge map and the local fiber
               // direction. Cap normals themselves come from the plane.
@@ -858,6 +862,364 @@
       return candidates[color[0] - 1]?.componentId;
     };
   }
+  // Resolve material detail for the front sample only. The software path
+  // stores the face and two perspective-correct barycentric weights while
+  // rasterizing. Shadows, texture and sheen never change the picking IDs.
+  function canvasSkin(groups) {
+    const { min, max, abs, floor, sqrt, sin } = Math;
+    const { smoothstep, lerp } = MathLib;
+    const surface = groups.get('skin-epidermis').parts[0];
+    const { cols, rows } = surface.sheet;
+    const height = surface.geometry.positions;
+    const length = cols * rows;
+    function boundary(x, z, lower) {
+      const u = ((x * 0.001 - height[0]) * (cols - 1)) / (height[(length - 1) * 3] - height[0]);
+      const v = ((z * 0.001 - height[2]) * (rows - 1)) / (height[(length - 1) * 3 + 2] - height[2]);
+      const j = min(cols - 2, max(0, floor(u))),
+        k = min(rows - 2, max(0, floor(v)));
+      const i = 3 * (j + k * cols + (lower ? length : 0)) + 1;
+      return (
+        1000 *
+        lerp(
+          lerp(height[i], height[i + 3], u - j),
+          lerp(height[i + 3 * cols], height[i + 3 * cols + 3], u - j),
+          v - k,
+        )
+      );
+    }
+    const grains = new Uint32Array(32768);
+    let seed = 131;
+    for (let i = 0; i < grains.length; i++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      grains[i] = seed;
+    }
+    function grain(t, a) {
+      return lerp(grains[t & 32767], grains[(t + 1) & 32767], a);
+    }
+    function noise(x, y, z) {
+      const i = floor(x),
+        j = floor(y),
+        k = floor(z);
+      const a = x - i,
+        b = y - j,
+        c = z - k;
+      const n = i + j * 127 + k * 2311;
+      return (
+        lerp(lerp(grain(n, a), grain(n + 127, a), b), lerp(grain(n + 2311, a), grain(n + 2438, a), b), c) /
+        4294967296
+      );
+    }
+    // The same cellular field continues through a cut or an exploded layer.
+    // The two nearest jittered centers define a membrane between them.
+    let radial, margin;
+    function cells(x, y, z, flat = false) {
+      const X = floor(x),
+        Y = floor(y),
+        Z = floor(z);
+      const u = x - X - 0.16,
+        v = y - Y - 0.16,
+        w = z - Z - 0.16;
+      let best = 20,
+        second = 20;
+      for (let k = flat ? 0 : -1; k <= (flat ? 0 : 1); k++)
+        for (let j = -1; j <= 1; j++) {
+          const base = X + (Y + j) * 127 + (Z + k) * 2311;
+          for (let i = -1; i <= 1; i++) {
+            const r = grains[(base + i) & 32767];
+            const dx = u - i - 0.00266 * ((r >>> 8) & 255);
+            const dy = v - j - 0.00266 * ((r >>> 16) & 255);
+            const dz = flat ? 0 : w - k - 0.00266 * (r >>> 24);
+            const dist = dx * dx + dy * dy + dz * dz;
+            if (dist < best) {
+              second = best;
+              best = dist;
+            } else if (dist < second) second = dist;
+          }
+        }
+      radial = sqrt(best);
+      margin = sqrt(second) - radial;
+    }
+    const model = [];
+    for (const batch of groups.values()) {
+      const p = batch.parts[0];
+      model[p.id] = {
+        group: p.key,
+        positions: p.geometry.positions,
+        indices: p.geometry.indices,
+        fibers: p.geometry.fibers,
+        rgb: batch.color.map((v) => 255 * v),
+        cut: null,
+        tags: null,
+        tile: null,
+      };
+    }
+    let faces, weights;
+    function start(n) {
+      if (faces?.length !== n) {
+        faces = new Int32Array(n);
+        weights = new Uint16Array(2 * n);
+      }
+      return { faces, weights };
+    }
+    function section(part, vertices, axis, contours) {
+      const material = model[part.id];
+      material.cut = vertices;
+      material.axis = axis;
+      if (part.key === 'skin-shaft') material.tile = sectionField(vertices, axis, contours, 0.000065);
+      if (part.key === 'skin-follicle') material.tags = wallLabels(part.geometry, vertices, contours);
+    }
+    function distance(tile, i, a, b, c) {
+      const t = tile.coords;
+      // Sample the field at texel centers, as with a bilinear GL lookup.
+      const x = tile.width * (a * t[i] + b * t[i + 2] + c * t[i + 4]) - 0.5;
+      const y = tile.height * (a * t[i + 1] + b * t[i + 3] + c * t[i + 5]) - 0.5;
+      const u = floor(x),
+        v = floor(y),
+        j = v * tile.width + u,
+        k = j + tile.width;
+      const p = tile.pixels;
+      return (65 * lerp(lerp(p[j], p[j + 1], x - u), lerp(p[k], p[k + 1], x - u), y - v)) / 255;
+    }
+    function resolve(out, ids, depth, width, h, pixel) {
+      const detail = 1 - smoothstep(0.003, 0.009, pixel);
+      const close = 1 - smoothstep(0.001, 0.003, pixel);
+      const hair = 1 - smoothstep(0.0014, 0.004, pixel);
+      const offsets = [1, -1, width, -width, 3 + 2 * width, -3 + 2 * width, 3 - 2 * width, -3 - 2 * width];
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < width; x++) {
+          const idx = y * width + x,
+            id = ids[idx];
+          if (!id) continue;
+          const data = model[id],
+            face = faces[idx],
+            cut = face < 0;
+          const p = 4 * ((h - y - 1) * width + x);
+          const a = weights[2 * idx] / 65535,
+            b = weights[2 * idx + 1] / 65535,
+            c = 1 - a - b;
+          const idxs = data.indices;
+          const i = cut ? -face - 1 : idxs[face],
+            j = cut ? i + 4 : idxs[face + 1],
+            k = cut ? i + 8 : idxs[face + 2];
+          const v = cut ? data.cut : data.positions;
+          const s = cut ? 1 : 3;
+          const X = 1000 * (a * v[i * s] + b * v[j * s] + c * v[k * s]);
+          const Y = 1000 * (a * v[i * s + 1] + b * v[j * s + 1] + c * v[k * s + 1]);
+          const Z = 1000 * (a * v[i * s + 2] + b * v[j * s + 2] + c * v[k * s + 2]);
+          const f = data.fibers;
+          const u = cut ? 0 : a * f[4 * i] + b * f[4 * j] + c * f[4 * k];
+          const t = cut ? 0 : a * f[4 * i + 1] + b * f[4 * j + 1] + c * f[4 * k + 1];
+          const arc = cut ? 0 : a * f[4 * i + 2] + b * f[4 * j + 2] + c * f[4 * k + 2];
+          const tag = cut ? data.tags?.[i + 3] || 0 : a * f[4 * i + 3] + b * f[4 * j + 3] + c * f[4 * k + 3];
+          let r = data.rgb[0],
+            g = data.rgb[1],
+            blue = data.rgb[2];
+          let light = out[p] / 160;
+          const rim = out[p + 1] / 255,
+            highlight = out[p + 2] / 255;
+          const field = noise(X * 6, Y * 6, Z * 6);
+          const mid = noise(X * 19, Y * 19, Z * 19);
+          const fine = noise(X * 87, Y * 87, Z * 87);
+          const micro = close ? noise(X * 314, Y * 314, Z * 314) : 0.5;
+          light *= 0.854 + 0.15 * field + 0.078 * mid + 0.064 * fine + 0.068 * (micro - 0.5);
+          let glint = 7 * rim;
+          switch (data.group) {
+            case 'skin-epidermis': {
+              // The thickness at a cut comes from the same two height grids
+              // as the mesh. Away from cuts the mesh carries both distances.
+              const below = cut ? boundary(X, Z, false) - Y : t;
+              const basal = cut ? Y - boundary(X, Z, true) : arc;
+              if (tag > 0.5) {
+                cells(7.9 * (X + 0.23 * Z) + 0.29 * mid, 7.9 * (Z - 0.29 * X) + 0.29 * field, 0, true);
+                const groove = 1 - smoothstep(0.011, 0.102, margin);
+                const furrow = 1 - smoothstep(0.018, 0.16, abs(noise(X * 6, Y * 2, Z * 16) - 0.54));
+                r = 248;
+                g = 187;
+                blue = 132;
+                light *= 1 - 0.11 * groove - 0.067 * furrow - 0.17 * (1 - smoothstep(0.016, 0.084, radial));
+                glint += 7 * detail * fine;
+              } else if (below < 0.026 + 0.003 * (mid - 0.5)) {
+                r = 255;
+                g = 213;
+                blue = 166;
+                light *= 1 + 0.058 * detail * sin(1150 * below + 4 * fine);
+              } else {
+                const transverse = cut ? data.axis === 1 : tag < -0.5;
+                const side = cut ? data.axis === 0 : abs(abs(X) - 2.44) < 0.00002;
+                const along = side ? Z : X;
+                cells(
+                  along * 51 + 0.31 * mid + 0.12 * fine,
+                  (transverse ? Z : below) * 65 + 0.34 * field + 1.17 * smoothstep(0.026, 0.059, below),
+                  0,
+                  true,
+                );
+                const edge = 1 - smoothstep(0.01, 0.117, margin);
+                const nucleus = 1 - smoothstep(0.104, 0.216, radial + 0.103 * (micro - 0.5));
+                const base = 1 - smoothstep(0.011, 0.021, basal + 0.005 * (fine - 0.5));
+                const dark = 0.52 * (1 - smoothstep(0.03, 0.056, below));
+                r = 234 - 53 * dark;
+                g = 144 - 61 * dark;
+                blue = 119 - 38 * dark;
+                light *= 1 + (0.057 - 0.164 * edge - 0.083 * radial - 0.39 * nucleus) * detail * (1 - base);
+                if (base) {
+                  const u = 87 * along + 0.31 * mid + 0.14 * fine;
+                  const v = (u - floor(u) - 0.5) * 1.74,
+                    w = (basal - 0.008) * 89;
+                  const focus = 1 - smoothstep(0.216, 0.578, sqrt(v * v + w * w));
+                  light *= 1 - base * (0.124 + detail * (0.41 * focus + 0.17 * smoothstep(0.62, 0.86, abs(v))));
+                  g -= 23 * base;
+                  blue -= 15 * base;
+                }
+              }
+              break;
+            }
+            case 'skin-dermis': {
+              const q = Y + 0.34 * X + 0.057 * field + 0.019 * sin(9 * X);
+              const a = noise(X * 5, q * 61, Z * 7);
+              const b = noise(X * 4, (Y - 0.26 * X + 0.064 * mid) * 81, Z * 6);
+              light *= 0.883 + 0.165 * lerp(a, b, field) + 0.061 * mid;
+              glint += 11 * smoothstep(0.51, 0.87, a);
+              r = 201;
+              g = 126;
+              blue = 107;
+              break;
+            }
+            case 'skin-subcutis':
+            case 'skin-sebaceous': {
+              const sebum = data.group === 'skin-sebaceous';
+              const scale = sebum ? 44 : tag > 2.5 ? 13.2 : 5.5;
+              cells(scale * X + 0.158 * mid, scale * Y + 0.158 * field, scale * Z + 0.121 * mid);
+              const layer = (1 - smoothstep(0.01, 0.113, margin)) * (sebum ? 0.41 * detail : 0.52);
+              if (tag > 3.5 && !sebum) {
+                r = 244;
+                g = 189;
+                blue = 126;
+              } else {
+                r = lerp(sebum ? 237 : 244, 255, layer);
+                g = lerp(sebum ? 183 : 175, 235, layer);
+                blue = lerp(sebum ? 109 : 66, 193, layer);
+                light *= 1.09 - 0.21 * radial + 0.091 * (fine - 0.5);
+              }
+              break;
+            }
+            case 'skin-shaft': {
+              if (cut) {
+                const d = distance(data.tile, i / 2, a, b, c);
+                const cortex = smoothstep(2.4, 4.7, d + 0.92 * (fine - 0.5));
+                const core = smoothstep(32, 39, d + 4.6 * (mid - 0.5));
+                r = lerp(lerp(228, 95, cortex), 45, core);
+                g = lerp(lerp(151, 48, cortex), 20, core);
+                blue = lerp(lerp(74, 27, cortex), 13, core);
+                light *= 1 + 0.27 * (micro - 0.5) + 0.23 * (fine - 0.5);
+              } else {
+                const pitch = arc * 129 + 0.39 * fine + 0.42 * mid + 0.71 * noise(u * 5, t * 5, arc * 43);
+                const layer = pitch - floor(pitch);
+                const streak = noise(u * 28, t * 28, arc * 4);
+                const tint = streak + 0.29 * tag;
+                r = 47 + 53 * tint;
+                g = 18 + 39 * tint;
+                blue = 9 + 20 * tint;
+                light *= 1 - hair * 0.344 * (1 - smoothstep(0.031, 0.201, layer));
+                glint += hair * 19 * (1 - smoothstep(0.01, 0.133, abs(layer - 0.83))) + 6 * streak;
+              }
+              break;
+            }
+            case 'skin-follicle': {
+              if (tag < 1.5) {
+                r = 201;
+                g = 99;
+                blue = 86;
+              } else if (tag < 2.5) {
+                r = 248;
+                g = 194;
+                blue = 148;
+              } else if (tag < 3.5) {
+                r = 163;
+                g = 67;
+                blue = 65;
+              } else {
+                r = 242;
+                g = 139;
+                blue = 105;
+              }
+              if (detail > 0) {
+                const core = tag > 2.5;
+                cells((X + 0.17 * Y) * 70 + 0.21 * fine, Y * (core ? 79 : 42) + 0.31 * mid, Z * 71);
+                light *=
+                  1 +
+                  detail *
+                    (0.05 -
+                      0.147 * (1 - smoothstep(0.009, 0.106, margin)) -
+                      0.32 * (1 - smoothstep(0.091, 0.231, radial)) -
+                      0.07 * radial);
+              }
+              break;
+            }
+            case 'skin-sweat': {
+              const duct = smoothstep(1.07, 1.9, tag);
+              const inner = cut ? 0 : 1 - smoothstep(0.68, 0.82, u * u + t * t);
+              r = lerp(112 + 46 * field, 213, duct);
+              g = lerp(204, 230, duct);
+              blue = lerp(198, 183, duct);
+              if (inner) {
+                r *= 1 - 0.61 * inner;
+                g *= 1 - 0.52 * inner;
+                blue *= 1 - 0.52 * inner;
+              }
+              if (detail > 0) {
+                cells(X * 61 + 0.19 * mid, Y * 56 + 0.14 * fine, Z * 68);
+                const wall = 1 - smoothstep(0.012, 0.142, margin);
+                const nucleus = 1 - smoothstep(0.051, 0.21, radial);
+                light *= 1 + detail * (0.064 - 0.141 * wall - (cut ? 0.52 : 0.29) * nucleus - 0.08 * radial);
+              }
+              break;
+            }
+            case 'skin-arteriole':
+            case 'skin-venule': {
+              const junction = smoothstep(0.87, 1.06, Y) * smoothstep(0.12, 0.85, tag);
+              r = lerp(r, 212, junction);
+              g = lerp(g, 62, junction);
+              blue = lerp(blue, 68, junction);
+              if (!cut) light *= 0.61 + 0.39 * smoothstep(0.61, 0.86, u * u + t * t);
+              glint += 15 * detail * fine;
+              break;
+            }
+            case 'skin-receptor': {
+              const lip = cut ? 0.76 : smoothstep(1.13, 1.99, tag);
+              if (tag > 2.5) {
+                r = 253;
+                g = 172;
+                blue = 33;
+              } else {
+                r = 194 + 60 * lip;
+                g = 97 + 116 * lip;
+                blue = 53 + 101 * lip;
+              }
+              break;
+            }
+          }
+          // Sample only nearby occluders. A remote edge cannot cast a halo
+          // across the air gap between separately displayed tissue layers.
+          if (x >= 3 && y >= 3 && x < width - 3 && y < h - 3) {
+            const center = 1 / depth[idx];
+            let cover = 0;
+            for (const offset of offsets) {
+              const gap = 1000 * (center - 1 / depth[idx + offset]);
+              if (gap > pixel * 2.8 && gap < 0.14) cover += 1 - gap / 0.14;
+            }
+            light *= 1 - 0.057 * cover;
+          }
+          const value = light > 1 ? 1 + (light - 1) * 0.48 : light;
+          const gloss = min(1, max(0, (light - 0.83) * 2.3));
+          glint += gloss ** 4 * 14 + 34 * rim * rim;
+          out[p] = r * value + glint + 40 * highlight;
+          out[p + 1] = g * value + glint + 165 * highlight;
+          out[p + 2] = blue * value + glint * 1.18 + 130 * highlight;
+          out[p + 3] = 255;
+        }
+    }
+    return { start, section, resolve };
+  }
   // When WebGL2 is unavailable, project the *same* indexed anatomy into
   // a Canvas2D image on demand. The depth and ID buffers stay in bottom-left
   // coordinates so a label, a click, and the visible surface agree.
@@ -889,6 +1251,7 @@
     let matrix, view, plane, slab, clipAxis, partId, overId, faces, calls, caps, arterialView, abdominalView;
     // Screen x/y, reciprocal eye depth, shading, rim, signed depth on the cut.
     const stride = 6;
+    let skin, fragments;
     function allocate(w, h) {
       if (width === w && height === h && canvas.width === w && canvas.height === h) {
         image.data.fill(0);
@@ -901,8 +1264,9 @@
       image = ctx.createImageData(w, h);
       depth = new Float32Array(w * h);
       ids = new Uint16Array(w * h);
-      layer = new Uint8ClampedArray(w * h * 4);
-      overlay = new Uint16Array(w * h);
+      // Opaque plates (including 4K tissue prints) need no extra color
+      // or ID buffer for transparent geometry.
+      layer = overlay = null;
     }
     function transform(v, normals, uv, first, end, cap, kind, shift, recess = false) {
       if (screen.length < stride * end) screen = new Float32Array(stride * end);
@@ -952,7 +1316,7 @@
     }
     // Rasterize at pixel centers. Interpolate reciprocal depth for the depth
     // test, and the homogeneous cut distance to clip edges crossing the plane.
-    function triangle(i, j, k, id, paint) {
+    function triangle(i, j, k, id, paint, face) {
       const v = screen;
       const za = v[i + 2],
         zb = v[j + 2],
@@ -1032,6 +1396,18 @@
           const rim = u * v[i + 4] + q * v[j + 4] + r * v[k + 4];
           const edge = 26 * rim;
           const p = ((height - 1 - y) * width + x) * 4;
+          if (paint.skin) {
+            // Keep unshifted surface coordinates for deferred tissue shading.
+            // A negative face offset identifies a four-component section.
+            fragments.faces[off] = face;
+            fragments.weights[2 * off] = (65535 * u * za) / inv;
+            fragments.weights[2 * off + 1] = (65535 * q * zb) / inv;
+            target[p] = 160 * shade;
+            target[p + 1] = 255 * rim;
+            target[p + 2] = 255 * highlight;
+            map[off] = id;
+            continue;
+          }
           target[p] = rgb[0] * shade + edge + 40 * highlight;
           target[p + 1] = rgb[1] * shade + edge + 165 * highlight;
           target[p + 2] = rgb[2] * shade + edge * 1.3 + 130 * highlight;
@@ -1179,6 +1555,10 @@
         (abdominalView > 1 && alpha < 0.13);
       const rgb = tint || (guide ? [86, 184, 214] : exterior ? [50, 137, 161] : batch.color.map((c) => c * 255));
       const translucent = alpha < 0.998;
+      if (translucent && !layer) {
+        layer = new Uint8ClampedArray(width * height * 4);
+        overlay = new Uint16Array(width * height);
+      }
       const paint = {
         rgb,
         alpha,
@@ -1197,6 +1577,7 @@
         target: translucent ? layer : image.data,
         map: translucent ? overlay : ids,
       };
+      paint.skin = !!fragments && !translucent && !!batch.parts[0].skinStudy;
       if (batch.kind === 3 && !tint && !ghost) paint.muscle = positions;
       paint.eye = eyeDetail && batch.kind === 13 && !ghost ? positions : null;
       const selected = subset || batch.parts;
@@ -1217,7 +1598,7 @@
           const a = indices[i],
             b = indices[i + 1],
             c = indices[i + 2];
-          triangle(stride * a, stride * b, stride * c, uvs[a * 2], paint);
+          triangle(stride * a, stride * b, stride * c, uvs[a * 2], paint, i);
         }
       }
       if (!plane || ghost || guide || [1, 4].includes(batch.kind)) return;
@@ -1228,11 +1609,13 @@
       if (slab) cap(distance + slab * plane[clipAxis]);
       function cap(position) {
         const muscle = batch.kind === 3 || batch.kind === -1;
-        const outlines = batch.group === 'digestive' || muscle ? [] : null;
+        const hair = paint.skin && (batch.group === 'skin-shaft' || batch.group === 'skin-follicle');
+        const outlines = batch.group === 'digestive' || muscle || hair ? [] : null;
         const cut = sectionTriangles(batch.geometry, selected, clipAxis, position, outlines);
         if (!cut.length) return;
         if (batch.group === 'discs') paint.disc = discCoordinates(batch, cut);
-        if (outlines) paint.section = sectionField(cut, clipAxis, outlines, muscle ? 0.004 : gutRange);
+        if (paint.skin) skin.section(batch.parts[0], cut, clipAxis, outlines);
+        else if (outlines) paint.section = sectionField(cut, clipAxis, outlines, muscle ? 0.004 : gutRange);
         if (muscle) paint.fibrous = cut;
         if (paint.muscle) paint.muscle = cut;
         transform(
@@ -1248,13 +1631,14 @@
         );
         for (let j = 0; j < cut.length; j += 12) {
           const i = (stride * j) / 4;
-          triangle(i, i + stride, i + 2 * stride, cut[j + 3], paint);
+          triangle(i, i + stride, i + 2 * stride, cut[j + 3], paint, -1 - j);
         }
         caps += cut.length / 12;
         calls++;
       }
     }
     function composite(shell, framing = null) {
+      if (!layer) return;
       const out = image.data;
       for (let p = 0; p < layer.length; p += 4) {
         let a = layer[p + 3] / 255;
@@ -1315,11 +1699,22 @@
       const { part, batches } = visibleBatches(visible, opt, false);
       const w = Math.max(1, canvas.clientWidth),
         h = Math.max(1, canvas.clientHeight);
-      const density = Math.min(moving ? 0.8 : 1.6, Math.sqrt((moving ? 130000 : 850000) / (w * h)));
+      const detailedSkin = opt.study && !moving;
+      const density = Math.min(
+        moving ? 0.8 : detailedSkin ? 2 : 1.6,
+        Math.sqrt((moving ? 130000 : detailedSkin ? 1520000 : 850000) / (w * h)),
+      );
       if (opt.printSize) allocate(...opt.printSize);
       else allocate(Math.max(1, Math.round(w * density)), Math.max(1, Math.round(h * density)));
       view = camera.getViewMatrix();
       matrix = camera.getViewProjMatrix(w / h);
+      if (detailedSkin) {
+        if (!skin) skin = canvasSkin(microGroups);
+        fragments = skin.start(width * height);
+      } else {
+        fragments = null;
+        if (!opt.study) skin = null;
+      }
       const solo = opt.only && !opt.where;
       partId = solo ? 0 : opt.selected?.id || 0;
       overId = solo ? 0 : opt.hover?.id || 0;
@@ -1350,6 +1745,10 @@
           if (members?.length === 0) continue;
           surface(batch, alpha, members, !!opt.trace && alpha < 0.13, tint, shift);
           painted = true;
+        }
+        if (painted && pass === 0 && detailedSkin) {
+          const pixel = (2000 * camera.radius * Math.tan(0.5 * camera.fovY)) / (height * camera.frameFraction);
+          skin.resolve(image.data, ids, depth, width, height, pixel);
         }
         if (painted && pass) composite(pass === 2);
       }

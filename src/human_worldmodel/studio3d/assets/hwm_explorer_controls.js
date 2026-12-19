@@ -2527,6 +2527,36 @@
         crop,
       };
     }
+    // Read the browser's line breaks before drawing at print resolution.
+    // Balanced English names and Korean labels can wrap at different places.
+    function labelRows(span, box, key) {
+      const size = parseFloat(getComputedStyle(span).fontSize) || 13;
+      const text = span.textContent;
+      const single = { text, y: box.height * 0.5, size };
+      const node = span.firstChild;
+      if (!node || node.nodeType !== Node.TEXT_NODE) return [single];
+      const range = document.createRange();
+      range.selectNodeContents(span);
+      if (ctx.ui.only === 'liver_segments' && getComputedStyle(span, '::after').content !== 'none') {
+        single.y = range.getBoundingClientRect().top - box.top + size * 0.54;
+        return [single, { text: key, y: box.height - 11, size: 10, id: true }];
+      }
+      if (range.getClientRects().length <= 1) return [single];
+      const rows = [];
+      let offset = 0;
+      for (const char of text) {
+        range.setStart(node, offset);
+        offset += char.length;
+        range.setEnd(node, offset);
+        const r = range.getBoundingClientRect();
+        if (!r.height) continue;
+        const y = r.top - box.top + r.height / 2;
+        const last = rows[rows.length - 1];
+        if (last && Math.abs(last.y - y) < size * 0.5) last.text += char;
+        else rows.push({ text: char, y, size });
+      }
+      return rows.length > 1 ? rows : [single];
+    }
     function annotations(g) {
       const bounds = canvas.getBoundingClientRect();
       const entries = [];
@@ -2538,9 +2568,8 @@
         const x = b.left - bounds.left,
           y = b.top - bounds.top;
         const active = el.classList.contains('active');
-        const term = span.textContent;
-        const px = parseFloat(getComputedStyle(span).fontSize) || 13;
-        entries.push({ x, y, w: b.width, h: b.height, px, term, active });
+        const rows = labelRows(span, b, el.dataset.key);
+        entries.push({ x, y, w: b.width, h: b.height, rows, active });
         if (ctx.ui.only === 'liver_segments') continue;
         const tx = Number(el.dataset.x),
           ty = Number(el.dataset.y);
@@ -2564,14 +2593,16 @@
       }
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      for (const { x, y, w, h, px, term, active } of entries) {
+      for (const { x, y, w, h, rows, active } of entries) {
         g.fillStyle = active ? '#0d3233' : '#0b1821ee';
         g.beginPath();
         g.roundRect(x, y, w, h, Math.min(5, h * 0.25));
         g.fill();
-        g.font = '500 ' + px + 'px system-ui, sans-serif';
-        g.fillStyle = active ? '#89f7dc' : '#e8f2f8';
-        g.fillText(term, x + w * 0.5, y + h * 0.51, Math.max(1, w - 8));
+        for (const row of rows) {
+          g.font = row.id ? '10px ui-monospace, monospace' : '500 ' + row.size + 'px system-ui, sans-serif';
+          g.fillStyle = row.id ? '#bdced7' : active ? '#89f7dc' : '#e8f2f8';
+          g.fillText(row.text.trim(), x + w * 0.5, y + row.y, Math.max(1, w - 8));
+        }
       }
     }
     function credit(g, width, height, total) {
