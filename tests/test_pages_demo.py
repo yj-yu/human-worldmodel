@@ -229,6 +229,30 @@ def test_public_gallery_loads_only_the_chosen_geometry_on_data_saver(staged_page
     assert {key for key, event in started.items() if event.is_set()} == {"renal"}
 
 
+def test_gallery_search_hint_fits_in_both_languages(staged_page):
+    page, base, _, _ = staged_page
+    page.add_init_script("Object.defineProperty(navigator,'connection',{value:{saveData:true}})")
+    page.goto(base + "#atlas", wait_until="domcontentloaded")
+    for lang in ("ko", "en"):
+        if lang == "en":
+            page.click("#close-atlas")
+            page.click("#language")
+            page.keyboard.press("g")
+        page.wait_for_selector("#atlas-dialog:visible")
+        assert page.locator("html").get_attribute("lang") == lang
+        for width, height in [(480, 320), (568, 320), (671, 920), (320, 620)]:
+            page.set_viewport_size({"width": width, "height": height})
+            # A search input clips its placeholder without increasing scrollWidth.
+            # Measure the text in the actual font and allow for the clear button.
+            assert page.locator("#atlas-query").evaluate("""input => {
+                const style = getComputedStyle(input, '::placeholder');
+                const g = document.createElement('canvas').getContext('2d');
+                g.font = style.fontSize + ' ' + style.fontFamily;
+                return input.clientWidth >= g.measureText(input.placeholder).width + parseFloat(style.fontSize);
+            }"""), (lang, width, height)
+            assert page.locator("#close-atlas").evaluate("el => el.getBoundingClientRect().right <= innerWidth")
+
+
 def test_data_saver_requests_only_the_selected_specimen(staged_page):
     page, base, hold, started = staged_page
     page.add_init_script("Object.defineProperty(navigator,'connection',{value:{saveData:true}})")

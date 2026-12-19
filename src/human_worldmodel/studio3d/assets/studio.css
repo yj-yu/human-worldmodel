@@ -2665,7 +2665,7 @@ button.identity:disabled small {
   background: #080f16;
   color: var(--dim);
   height: 42px;
-  width: min(35%, 340px);
+  width: clamp(288px, 35%, 340px);
 }
 .atlas-filter:focus-within {
   border-color: var(--accent);
@@ -2695,7 +2695,14 @@ button.identity:disabled small {
   align-items: center;
   scroll-padding: var(--gutter);
   padding: 0 var(--gutter) 13px;
-  box-shadow: 0 1px 0 var(--line);
+  border-bottom: 1px solid var(--line);
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--gutter),
+    black calc(100% - var(--gutter)),
+    transparent
+  );
   overscroll-behavior-x: contain;
 }
 #atlas-groups button {
@@ -2868,13 +2875,8 @@ button.identity:disabled small {
     font-size: 19px;
   }
   .atlas-filter {
-    order: 0;
-    width: 46%;
     height: 36px;
     font-size: 16px;
-  }
-  #close-atlas {
-    margin: 0;
   }
   #atlas-groups {
     padding-bottom: 5px;
@@ -2889,6 +2891,19 @@ button.identity:disabled small {
   }
   #atlas-grid img {
     aspect-ratio: 1.3;
+  }
+}
+/* Keep the search hint on its own row until the title, count and close button fit beside it. */
+@media (max-height: 560px) and (orientation: landscape) and (min-width: 560px) {
+  .atlas-head {
+    flex-wrap: nowrap;
+  }
+  .atlas-filter {
+    order: 0;
+    width: max(288px, 46%);
+  }
+  #close-atlas {
+    margin: 0;
   }
 }
 
