@@ -907,6 +907,31 @@ def test_software_atlas_uses_same_parts_and_click_targets(studio):
             [b.dataset.key, view.pick(box.left+Number(b.dataset.x),box.top+Number(b.dataset.y))]);
     }""")
     assert len(hits) >= 3 and all(label == hit for label, hit in hits)
+    page.evaluate("location.hash='heart-section'")
+    page.wait_for_selector(".callout[data-key=FJ2428]:visible")
+    assert page.evaluate("view.getSlice()?.[2] === -1 && app.getDiagnostics().cutTriangles > 0")
+    # Samples on a cut wall and a leaflet must retain their different
+    # materials, even though the resolved color and hit maps share a pass.
+    material = page.evaluate("""() => {
+        const c = document.querySelector('canvas'), r = c.getBoundingClientRect();
+        const pixels = c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+        const wall = new Set(), leaf = new Set();
+        let black = 0;
+        for (let y=0; y<c.height; y+=6) for(let x=0; x<c.width; x+=6) {
+            const i = 4*(y*c.width+x);
+            if (!pixels[i+3]) continue;
+            const id = view.pick(r.left+(x+.5)*r.width/c.width,r.top+(y+.5)*r.height/c.height);
+            const red=pixels[i], green=pixels[i+1], blue=pixels[i+2];
+            if(id==='FJ2428'){
+                if(!red && !green && !blue)black++;
+                if(red>1.6*green)wall.add(red);
+            }
+            if(['FJ2420','FJ2432','FJ2421','FJ2433','FJ2436'].includes(id)
+                && green>115 && red<1.53*green)leaf.add(red);
+        }
+        return [black,wall.size,leaf.size];
+    }""")
+    assert material[0] == 0 and material[1] > 45 and material[2] > 8, material
     assert page.evaluate("view.showFlowStep(9)")
     page.wait_for_selector(".callout[data-key=FJ2420]:visible")
     assert page.evaluate("view.getSelection()") == "FJ2420"
