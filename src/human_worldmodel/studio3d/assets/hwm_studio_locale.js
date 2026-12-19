@@ -329,6 +329,7 @@
     'Explore skin & hair': '피부와 모발 살펴보기',
     'Return to whole body': '전신으로 돌아가기',
     'See all skin structures': '피부 전체 구조 보기',
+    'Public demo · Synthetic data': '공개 데모 · 합성 데이터',
     'Standalone · Local Preview': '독립 파일 · 로컬 미리보기',
     'Live Studio': '라이브 스튜디오',
     'Local what-if preview': '로컬 가정 시나리오',

@@ -43,12 +43,17 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert not subject["has_store"] and not subject["observations_count"]
     assert subject["subject_pseudonym"] == "demo" and subject["clinical_partner"] == ""
     files = embedded("const files")
-    body = embedded("const body")
+    meshes = embedded("const meshes")
     assert [name for name, *_ in files] == list(STUDIO_JS_ASSETS)
-    assert body[0] == "hwm_body.mesh"
+    assert [(m["key"], m["field"], m["file"][0]) for m in meshes] == [
+        ("body", "REF_DATA", "hwm_body.mesh"),
+        ("lung", "LUNG_DATA", "hwm_lung.mesh"),
+        ("renal", "RENAL_DATA", "hwm_renal.mesh"),
+    ]
     assert set(demo.iterdir()) == {demo / "index.html", demo / "assets"}
     expected = set()
-    for name, stem, size, packed in [body, *files]:
+    resources = {}
+    for name, stem, size, packed in [*files, *(m["file"] for m in meshes)]:
         raw = demo / "assets" / (stem + Path(name).suffix)
         expected.add(raw)
         data = raw.read_bytes()
@@ -58,23 +63,35 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
             compressed = raw.with_suffix(".bin")
             expected.add(compressed)
             assert gzip.decompress(compressed.read_bytes()) == data
-        if name == body[0]:
-            geometry = base64.b64encode(data)
-        elif name == "hwm_atlas_data.js":
-            original = data.replace(b"const REF_DATA=studio.bodyStream;", b'const REF_DATA="' + geometry + b'";')
-            assert original == ("\n" + read_studio_asset(name) + "\n").encode("utf-8")
+        resources[name] = data
     assert set((demo / "assets").iterdir()) == expected
 
+    # Reassemble every script in memory. The details asset shares two
+    # streams so both placeholders must be restored before snapshotting.
+    for m in meshes:
+        name = m["script"]
+        stub = "const {field}=studio.{key}Stream;".format(**m).encode()
+        assert resources[name].count(stub) == 1
+        encoded = base64.b64encode(resources[m["file"][0]])
+        original = b'const ' + m["field"].encode() + b'="' + encoded + b'";'
+        resources[name] = resources[name].replace(stub, original)
+    for name in STUDIO_JS_ASSETS:
+        assert resources[name] == ("\n" + read_studio_asset(name) + "\n").encode("utf-8")
 
-def test_skin_is_interactive_before_body_and_early_export_includes_both(demo):
+
+@pytest.fixture
+def staged_page(demo):
+    """Gate individual streams and record every request made by the hosted UI."""
     playwright = pytest.importorskip("playwright.sync_api")
-    release = Event()
-    started = Event()
+    hold = {key: Event() for key in ("body", "lung", "renal")}
+    started = {key: Event() for key in hold}
 
     class Handler(SimpleHTTPRequestHandler):
         def do_GET(self):
-            if self.path.startswith("/assets/hwm_body-"):
-                started.set()
+            for key, release in hold.items():
+                if not self.path.startswith(f"/assets/hwm_{key}-"):
+                    continue
+                started[key].set()
                 if not release.wait(60):
                     return self.send_error(503)
             super().do_GET()
@@ -99,25 +116,85 @@ def test_skin_is_interactive_before_body_and_early_export_includes_both(demo):
         page.on("request", lambda r: requests.append((r.method, r.url)))
         page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
         try:
-            page.goto(base, wait_until="domcontentloaded")
-            page.wait_for_selector(".callout:visible")
-            assert started.wait(10)
-            assert page.evaluate("window.__HWM_STUDIO_API__.explorer.isSkinStudy()")
-            assert page.is_hidden("#opening")
-            with page.expect_download(timeout=60_000) as saved:
-                page.click("#btn-export-html")
-                page.wait_for_selector("#opening:visible")
-                release.set()
-            snapshot = saved.value.path().read_text(encoding="utf-8")
-            assert "data-demo" not in snapshot
-            assert "const REF_DATA=studio.bodyStream;" not in snapshot
-            assert read_studio_asset("hwm_atlas_data.js") in snapshot
-            assert not verify_zero_cdn_html(snapshot)
-            assert all(method == "GET" and url.startswith(base) for method, url in requests)
-            assert not errors
+            yield page, base, hold, started
         finally:
-            release.set()
+            for release in hold.values():
+                release.set()
             browser.close()
             server.shutdown()
             server.server_close()
             worker.join()
+            assert all(method == "GET" and url.startswith(base) for method, url in requests)
+            assert not errors
+
+
+def test_skin_is_interactive_before_any_geometry_and_export_waits_for_all(staged_page):
+    page, base, hold, started = staged_page
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector(".callout:visible")
+    assert all(event.wait(10) for event in started.values())
+    assert page.evaluate("window.__HWM_STUDIO_API__.explorer.isSkinStudy()")
+    assert page.is_hidden("#opening")
+    assert "공개 데모" in page.inner_text("#hwm-mode-chip")
+    page.click("#btn-export-html")
+    page.click("#resume-demo")
+    assert page.is_hidden("#opening")
+    assert not page.evaluate("document.getElementById('hwm-studio-root').inert")
+    with page.expect_download(timeout=60_000) as saved:
+        page.click("#btn-export-html")
+        page.wait_for_selector("#opening:visible")
+        for release in hold.values():
+            release.set()
+    snapshot = saved.value.path().read_text(encoding="utf-8")
+    assert "data-demo" not in snapshot
+    assert '"publicDemo":true' not in snapshot
+    assert "const REF_DATA=studio.bodyStream;" not in snapshot
+    assert read_studio_asset("hwm_atlas_data.js") in snapshot
+    assert read_studio_asset("hwm_atlas_details.js") in snapshot
+    assert not verify_zero_cdn_html(snapshot)
+
+
+def test_renal_view_switches_to_lungs_while_body_download_is_stalled(staged_page):
+    page, base, hold, started = staged_page
+    hold["renal"].set()
+    page.goto(base + "#kidney-interior", wait_until="domcontentloaded")
+    page.wait_for_selector(".callout[data-key=renal-l-cortex]:visible")
+    assert started["lung"].wait(10) and started["body"].wait(10)
+    page.evaluate("window.view=__HWM_STUDIO_API__.explorer")
+    renal = page.evaluate("view.getViewCode()")
+    assert "/kidney-interior/" in renal
+    page.evaluate("location.hash='lungs-tree'")
+    page.wait_for_selector("#opening:visible")
+    assert page.evaluate("document.getElementById('hwm-studio-root').inert")
+    hold["lung"].set()
+    page.wait_for_selector(".callout[data-key=lung-vein]:visible")
+    assert page.is_hidden("#opening")
+    assert page.evaluate("view.getLungMode()") == "tree"
+    assert page.evaluate("s => view.openViewCode(s)", renal)
+    page.wait_for_selector(".callout[data-key=renal-l-cortex]:visible")
+    assert not page.evaluate("document.getElementById('hwm-studio-root').inert")
+    hold["body"].set()
+    page.wait_for_selector("[data-demo]", state="detached")
+    assert page.evaluate("view.getViewCode()") == renal
+
+
+def test_data_saver_requests_only_the_selected_specimen(staged_page):
+    page, base, hold, started = staged_page
+    page.add_init_script("Object.defineProperty(navigator,'connection',{value:{saveData:true}})")
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector(".callout:visible")
+    assert not any(event.is_set() for event in started.values())
+    page.evaluate("location.hash='kidney-layers'")
+    page.wait_for_selector("#opening:visible")
+    assert started["renal"].wait(10)
+    hold["renal"].set()
+    page.wait_for_selector(".callout[data-key=renal-l-capsule]:visible")
+    assert page.is_hidden("#opening") and page.is_hidden("#body-track")
+    assert not started["lung"].is_set() and not started["body"].is_set()
+    page.evaluate("location.hash='lungs-tree'")
+    page.wait_for_selector("#opening:visible")
+    assert started["lung"].wait(10)
+    page.click("#resume-demo")
+    page.wait_for_selector("#opening", state="hidden")
+    assert page.evaluate("window.__HWM_STUDIO_API__.explorer.isSkinStudy()")
+    assert not started["body"].is_set()

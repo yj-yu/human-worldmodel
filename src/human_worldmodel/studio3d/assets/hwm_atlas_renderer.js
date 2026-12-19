@@ -6981,9 +6981,13 @@
           if (!renderer.contextLost) draw(camera, last);
         }
       }
-      const bodyStream = typeof REF_DATA === 'string' ? null : REF_DATA;
+      // Standalone files already include every stream as a base64 string.
+      // The hosted demo supplies a lazy, independently loaded buffer instead.
+      const deferred = (data) => (typeof data === 'string' ? null : data);
       return {
-        bodyStream,
+        bodyStream: deferred(REF_DATA),
+        lungStream: deferred(LUNG_DATA),
+        renalStream: deferred(RENAL_DATA),
         render(camera, opt) {
           draw(camera, opt);
           last = opt;

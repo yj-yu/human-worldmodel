@@ -2742,7 +2742,7 @@
       return !!(camera._fly || ui.rotate || ui.motion);
     }
     function needsAnimation() {
-      if (document.hidden || renderer.contextLost || !renderer.webgl2 || bodyPending()) return false;
+      if (document.hidden || renderer.contextLost || !renderer.webgl2 || pendingMesh()) return false;
       if (camera._fly || ui.rotate) return true;
       // Drag events and the settle timer already request their own frames.
       // Repeating an unchanged preview backs up the software GPU queue.
@@ -2808,7 +2808,7 @@
       if (gutStudy(ui.only)) return gutView(ui.only, w);
       if (skullStudy(ui.only)) return skull.view(ui.only, w);
       if (muscleStudy(ui.only)) return muscles.view(ui.only, w);
-      if (spineStudy(ui.only) && !bodyPending()) return spine.view(ui.only, w);
+      if (spineStudy(ui.only) && !pendingMesh()) return spine.view(ui.only, w);
       if (eyeStudy(ui.only)) return eye.view(ui.only, w);
       if (brainMode()) return brainView(ui.only, w);
       if (abdomen.organ()) return abdomen.view(ui.only || 'organ_liver', w);
@@ -3114,7 +3114,7 @@
             }
             return;
           }
-          if (catalog.concepts.has(key) && !bodyPending()) {
+          if (catalog.concepts.has(key) && !pendingMesh()) {
             view = conceptFrame(ref, catalog.study(key), vf());
           }
           if (vesselStudy(key) || key === 'dermal_shell' || key === 'vasculature_aorta_vc' || key === 'FJ2810')
@@ -3124,7 +3124,7 @@
           if (cardiacStudy(key)) view = heartView(key, vf(), ui.axis === 3 && ui.flip);
           if (gutStudy(key)) view = gutView(key, vf());
           if (skullStudy(key)) view = skull.view(key, vf());
-          if (spineStudy(key) && !bodyPending()) view = spine.view(key, vf());
+          if (spineStudy(key) && !pendingMesh()) view = spine.view(key, vf());
           if (muscleStudy(key)) view = muscles.view(key, vf());
           if (eyeStudy(key)) view = eye.view(key, vf());
           if (airwayStudy(key)) view = lung.airwayView(key, vf());
@@ -3419,30 +3419,33 @@
       }
       syncSection();
     }
-    // The skin, lung and renal studies have independent geometry.
-    // Leave them interactive while the hosted atlas receives the body.
-    function bodyPending() {
-      return (
-        !!ref?.bodyStream &&
-        !ref.bodyStream.bytes &&
-        canUseMesh() &&
-        !ui.study &&
-        !lung.active() &&
-        !renal.active()
-      );
+    // Navigation uses the always-resident bounds. Picking, drawing and
+    // vertex-based camera fits must wait for the active specimen alone.
+    function pendingMesh() {
+      if (!ref || !canUseMesh() || ui.study) return null;
+      const stream = lung.active() ? ref.lungStream : renal.active() ? ref.renalStream : ref.bodyStream;
+      return stream && !stream.bytes ? stream : null;
     }
-    function bodyReady() {
+    function meshReady() {
       resetVisibility();
       // These two fits use vertices, in addition to the packed bounds.
       if (!ui.free && (catalog.concepts.has(ui.focus) || spineStudy(ui.focus))) fit(ui.focus, true);
       refreshFrame();
     }
-    let lastScale = 0;
+    let lastScale = 0,
+      waitingFor = null;
     function draw(items, particles, frame) {
       if (renderer.contextLost) return;
-      if (bodyPending()) {
-        ref.bodyStream.wait(bodyReady);
+      const pending = pendingMesh();
+      if (pending) {
+        if (waitingFor !== pending) pending.wait(meshReady);
+        waitingFor = pending;
         return;
+      }
+      // Hash navigation can return to a ready view during a slow download.
+      if (waitingFor) {
+        waitingFor.dismiss();
+        waitingFor = null;
       }
       controls.fitLayout?.();
       // A synchronous render already includes any pending HUD or camera edits.
@@ -3967,7 +3970,7 @@
       refresh();
     }
     function pick(x, y) {
-      if (bodyPending()) return;
+      if (pendingMesh()) return;
       const rect = canvas.getBoundingClientRect();
       if (ref && state.activeScale === 5)
         return ref.pickCell(camera, (x - rect.left) / rect.width, (y - rect.top) / rect.height, cell.items());
@@ -4654,7 +4657,7 @@
       showToast,
       setAnimationPaused,
       canUseMesh,
-      bodyPending,
+      pendingMesh,
       selectedKey,
       entry,
       syncLayerSlidersUI,

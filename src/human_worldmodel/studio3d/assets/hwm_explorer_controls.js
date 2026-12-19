@@ -902,7 +902,7 @@
       lastKey = null;
     }
     function visibility(w, h) {
-      if (camera._fly || ui.rotate || ui.motion || ctx.bodyPending() || (!state.showCallouts && !pointer))
+      if (camera._fly || ui.rotate || ui.motion || ctx.pendingMesh() || (!state.showCallouts && !pointer))
         return null;
       const key = [
         w,
@@ -942,7 +942,7 @@
           !ui.rotate &&
           !ui.motion &&
           !ctx.renderer.contextLost &&
-          !ctx.bodyPending() &&
+          !ctx.pendingMesh() &&
           canUseMesh() &&
           (state.showCallouts || pointer);
         function ready(map) {
@@ -2089,7 +2089,7 @@
       layer.hidden =
         !state.showCallouts ||
         ctx.renderer.contextLost ||
-        ctx.bodyPending() ||
+        ctx.pendingMesh() ||
         (!ctx.renderer.webgl2 && !canUseMesh());
       if (layer.hidden) return;
       const w = canvas.clientWidth,

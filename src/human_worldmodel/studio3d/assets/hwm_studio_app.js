@@ -290,7 +290,7 @@
 
     function updateModeBadges() {
       const modeChip = $('hwm-mode-chip');
-      if (modeChip) modeChip.textContent = t(isStandalone ? 'Standalone · Local Preview' : 'Live Studio');
+      if (modeChip) modeChip.textContent = t(cfg.publicDemo ? 'Public demo · Synthetic data' : isStandalone ? 'Standalone · Local Preview' : 'Live Studio');
       const rendPill = $('hwm-renderer-pill');
       if (rendPill) rendPill.textContent = renderer.webgl2 ? 'WebGL2 PBR' : renderer.ctx2d ? t('Software 3D') : t('WebGL2 unavailable');
     }

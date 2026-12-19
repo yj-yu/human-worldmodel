@@ -14,6 +14,13 @@ from human_worldmodel.studio3d import STUDIO_JS_ASSETS, build_studio_html, build
 from human_worldmodel.studio3d.bundle import serialize_embedded_json
 
 HERE = Path(__file__).resolve().parent
+# (script, constant, stream name). The scene and search index use the
+# packaged bounds immediately. Only the vertex streams are deferred.
+GEOMETRY = (
+    ("hwm_atlas_data.js", "REF_DATA", "body"),
+    ("hwm_atlas_details.js", "LUNG_DATA", "lung"),
+    ("hwm_atlas_details.js", "RENAL_DATA", "renal"),
+)
 
 
 def publish(assets: Path, name: str, data: bytes) -> tuple[str, str, int, bool]:
@@ -55,7 +62,7 @@ def build(output: Path, revision: str) -> None:
     cursor = start
     manifest = []
     cover = None
-    body = None
+    meshes = []
     for name in STUDIO_JS_ASSETS:
         tag = f'<script data-hwm-asset="{name}">'
         before = html.index(tag, cursor)
@@ -68,22 +75,23 @@ def build(output: Path, revision: str) -> None:
         if b"const chapterImages=" in data:
             images = json.loads(data.split(b"const chapterImages=", 1)[1].split(b";\n", 1)[0])
             cover = images["skin"]
-        if name == "hwm_atlas_data.js":
-            # Keep names, bounds, motion meshes and search data ready for
-            # navigation. Fetch the exact full-resolution bytes separately.
-            lead = b"const REF_DATA="
-            prefix, encoded = data.split(lead + b'"', 1)
-            field, suffix = encoded.split(b'";', 1)
-            body = publish(assets, "hwm_body.mesh", base64.b64decode(field, validate=True))
-            data = prefix + lead + b"studio.bodyStream;" + suffix
+        for script, field, key in GEOMETRY:
+            if script != name:
+                continue
+            lead = f"const {field}=".encode("ascii")
+            prefix, encoded = data.split(lead + b'"')
+            value, suffix = encoded.split(b'";', 1)
+            file = publish(assets, f"hwm_{key}.mesh", base64.b64decode(value, validate=True))
+            meshes.append(dict(script=script, field=field, key=key, file=file))
+            data = prefix + lead + f"studio.{key}Stream;".encode("ascii") + suffix
         manifest.append(publish(assets, name, data))
-    if not body:
+    if len(meshes) != len(GEOMETRY):
         raise ValueError("Missing reference geometry")
     if not cover or not cover.startswith("data:image/webp;base64,"):
         raise ValueError("Missing atlas preview")
     cover_html = (HERE / "cover.html").read_text(encoding="utf-8").replace("@PREVIEW@", cover)
     loader = (HERE / "load.js").read_text(encoding="utf-8").replace("/*@SCRIPTS@*/ []", serialize_embedded_json(manifest))
-    loader = loader.replace("/*@BODY@*/ []", serialize_embedded_json(body))
+    loader = loader.replace("/*@MESHES@*/ []", serialize_embedded_json(meshes))
     html = html[:start] + '<script data-demo>\n' + loader + '\n</script>' + html[cursor:]
     html = html.replace("<body>", "<body>\n" + cover_html, 1)
     if "data-hwm-asset=" in html or "window.__HWM_INITIAL_STATE__" not in html:
