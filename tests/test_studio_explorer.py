@@ -1031,6 +1031,53 @@ def test_without_drawing_context_retains_inspector_and_search(studio):
     assert page.is_visible("#hwm-inspector-panel")
 
 
+def test_software_cerebellar_section_and_shifted_hemispheres(studio):
+    page, _ = studio
+    page.add_init_script("""const get = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function(kind, ...opts) {
+          return kind === 'webgl2' ? null : get.call(this, kind, ...opts);
+        };""")
+    page.goto(STUDIO_URL + "#brain-arbor")
+    page.wait_for_selector(".callout[data-key=FJ1731]:visible")
+    page.evaluate("window.app=window.__HWM_STUDIO_API__;window.view=app.explorer")
+    assert not page.evaluate("app.isWebGL2Ready()")
+    # Sample the actual picked surfaces. The pale core and the warmer
+    # margin are on one cerebellar mesh, each with continuous shading.
+    tones = page.evaluate("""() => {
+        const c = document.querySelector('canvas'), r = c.getBoundingClientRect();
+        const data = c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+        const core = new Set(), border = new Set();
+        for(let y=0; y<c.height; y+=6) for(let x=0; x<c.width; x+=6) {
+            const i = 4*(y*c.width+x);
+            if(!data[i+3])continue;
+            const id = view.pick(r.x+(x+.5)*r.width/c.width,r.y+(y+.5)*r.height/c.height);
+            if(id!=='FJ1781' && id!=='FJ1830')continue;
+            const red=data[i], green=data[i+1];
+            if(green>167 && red<1.38*green)core.add(green);
+            if(green>45 && red>1.73*green)border.add(green);
+        }
+        return [core.size, border.size];
+    }""")
+    assert min(tones) > 24, tones
+    page.click("#language")
+    page.select_option("#brain-select", "brain-hemispheres")
+    page.wait_for_selector(".callout[data-key=FJ1742]:visible")
+    assert page.evaluate("""() =>
+        [...document.querySelectorAll('.callout:not([hidden]) span')].every(el =>
+            el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= 36)
+    """)
+    page.click("#cut")
+    page.click("[data-axis='2']")
+    page.wait_for_selector(".callout[data-key=FJ1742]:visible")
+    assert page.evaluate("view.getSlice()[2] === -1 && app.getDiagnostics().cutTriangles > 0")
+    hits = page.evaluate("""() => {
+        const r = document.querySelector('canvas').getBoundingClientRect();
+        return [...document.querySelectorAll('.callout:not([hidden])')].map(b =>
+            [b.dataset.key,view.pick(r.left+Number(b.dataset.x),r.top+Number(b.dataset.y))]);
+    }""")
+    assert len(hits) >= 3 and all(a == b for a, b in hits), hits
+
+
 def test_neural_gallery_preserves_planes_and_excludes_orientation_guides(studio):
     page, _ = studio
     open_studio(page, "#brain-lobes")

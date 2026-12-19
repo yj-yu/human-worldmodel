@@ -3711,6 +3711,24 @@ dialog h2 {
   background: #08161ddd;
   z-index: 1;
 }
+.brain-study .callout {
+  container-type: inline-size;
+}
+.brain-study .callout span {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  line-height: 1.14;
+  text-align: center;
+  padding-block: 3px;
+}
+@container (max-width:106px) {
+  .brain-study .callout span {
+    font-size: 11px;
+    padding-inline: 4px;
+  }
+}
 .study-regions button span {
   max-width: 100%;
   font-size: 11px;

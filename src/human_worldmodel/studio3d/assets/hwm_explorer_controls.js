@@ -2105,6 +2105,8 @@
         return;
       }
       const vascular = !!ctx.vessels.mode();
+      // Leave the vertical zoom rail reachable on small landscape screens.
+      const sideInset = neural && matchMedia('(max-height:560px) and (orientation:landscape)').matches ? 58 : 8;
       const sides = [[], []];
       for (const item of rows) {
         const dir = column?.pair
@@ -2239,8 +2241,8 @@
             : vertical
               ? w * 0.5 + sign * (w * distance + textWidth * 0.5)
               : i
-                ? Math.min(w - 8, Math.max(w * 0.5 + lead, item.x + width + 19))
-                : Math.max(8, Math.min(w * 0.5 - lead, item.x - width - 19));
+                ? Math.min(w - sideInset, Math.max(w * 0.5 + lead, item.x + width + 19))
+                : Math.max(sideInset, Math.min(w * 0.5 - lead, item.x - width - 19));
           const avail = Math.abs(item.x - x);
           const vessel = vesselAbbrev[item.key.replace(/M$/, '')];
           const skullHint = cranial && Math.min(width, avail - 16) < 121 && title[item.key]?.replace(/ bone$/, '');

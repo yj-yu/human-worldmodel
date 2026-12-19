@@ -1281,32 +1281,45 @@
     }
     return { section, resolve };
   }
-  // Resolve only the visible samples in a stationary cardiac close-up.
-  // The wall weights and valve coordinates are shared with the GPU pass.
+  // Resolve visible samples only, using the same local coordinates,
+  // selection IDs and per-vertex tissue weights as the GPU pass.
   const chamberColors = {
     FJ2422: [204, 66, 62],
     FJ2425: [235, 125, 97],
     FJ2423: [46, 118, 188],
     FJ2424: [71, 169, 193],
   };
-  function canvasHeart() {
+  function canvasOrgans(finishes) {
     const { max, min, abs, floor, sin, cos } = Math;
     const { lerp, smoothstep } = MathLib;
     const { noise } = sampleNoise();
     const meshes = new WeakMap();
     const sources = [],
-      casts = [];
+      casts = [],
+      slices = [];
+    const neural = neuralMaterial(noise);
+    const sample = { red: 0, green: 0, blue: 0, light: 0, shine: 0 };
     function load(batch) {
       if (meshes.has(batch)) return meshes.get(batch);
       const wall = batch.group === 'heart',
         valve = batch.group === 'valves';
       const surface = batch.group === 'aortic' ? aorticSurface(batch) : batch.geometry;
+      const cortex = batch.group === 'brain';
       const data = {
         ...surface,
+        source: batch,
         wall,
         valve,
         rgb: batch.color.map((c) => 255 * c),
-        field: wall ? wallWeights(batch) : valve ? valveCoordinates(batch) : null,
+        neural: batch.kind === 6,
+        organ: organs[batch.group],
+        field: wall
+          ? wallWeights(batch)
+          : valve
+            ? valveCoordinates(batch)
+            : cortex
+              ? corticalWeights(batch)
+              : null,
       };
       meshes.set(batch, data);
       for (const part of batch.parts) {
@@ -1315,12 +1328,13 @@
       }
       return data;
     }
-    function section(batch, cut, edges) {
-      const data = meshes.get(batch);
-      data.cut = cut;
-      data.edges = edges;
+    function section(parts, cut, edges) {
+      // A batch can appear at several offsets. Keep each slice with its
+      // own parts so displaced hemispheres never share a cap texture.
+      const surface = { cut, edges };
+      for (const p of parts) slices[p.id] = surface;
     }
-    function resolve(out, ids, depth, width, h, pixel, { faces, weights }, view) {
+    function resolve(out, ids, depth, width, h, pixel, { faces, weights }, view, neuralColors) {
       const fine = 1 - smoothstep(0.08, 0.33, pixel);
       const neighbors = [
         -2,
@@ -1347,7 +1361,8 @@
           const i = cut ? -face - 1 : ix[face],
             j = cut ? i + 4 : ix[face + 1],
             k = cut ? i + 8 : ix[face + 2];
-          const v = cut ? data.cut : data.positions;
+          const slice = cut ? slices[ids[offset]] : null;
+          const v = cut ? slice.cut : data.positions;
           const s = cut ? 1 : 3;
           const X = 1000 * (a * v[i * s] + b * v[j * s] + c * v[k * s]) - 28;
           const Y = 1000 * (a * v[i * s + 1] + b * v[j * s + 1] + c * v[k * s + 1]) - 1298;
@@ -1357,7 +1372,7 @@
           const t = f && !cut ? a * f[i * 4 + 1] + b * f[j * 4 + 1] + c * f[k * 4 + 1] : 0;
           const grain = noise(X * 2.13, Y * 2.13, Z * 2.13);
           const film = noise(X * 0.089, Y * 0.089, Z * 0.089);
-          const bed = noise(X * 0.2 + film, Y * 0.2, Z * 0.2);
+          const bed = data.neural ? 0 : noise(X * 0.2 + film, Y * 0.2, Z * 0.2);
           let light = out[p] / 160;
           const rim = out[p + 1] / 255,
             highlight = out[p + 2] / 255;
@@ -1380,7 +1395,33 @@
             shine = 53 * max(0, min(1, half)) ** 52 + 24 * max(0, min(1, side)) ** 86;
             shine *= min(1, light * 1.21);
           }
-          if (data.wall) {
+          if (data.neural) {
+            const coat = finishes[ids[offset]];
+            sample.light = light;
+            sample.shine = shine;
+            neural.shade(
+              sample,
+              data,
+              coat,
+              neuralColors,
+              pixel,
+              X + 28,
+              Y - 328,
+              Z + 52,
+              grain,
+              film,
+              u,
+              rim,
+              slice,
+              i,
+              j,
+              k,
+              a,
+              b,
+              c,
+            );
+            ({ red, green, blue, light, shine } = sample);
+          } else if (data.wall) {
             const axial = -0.49 * X + 0.84 * Y - 0.32 * Z;
             const angle = axial * (0.031 + 0.00013 * axial) + 0.22;
             const left = 0.863 * X + 0.504 * Y;
@@ -1392,7 +1433,7 @@
             const cord = noise(along * 2.44 + 0.44 * line, across * 1.87 + bed, axial * 0.18);
             const tissue = 0.31 * film + 0.26 * bed + 0.22 * bundle + 0.21 * grain;
             if (cut) {
-              const tile = data.edges,
+              const tile = slice.edges,
                 z = i / 2,
                 tex = tile.coords;
               const sx = floor(tile.width * (a * tex[z] + b * tex[z + 2] + c * tex[z + 4]));
@@ -1460,6 +1501,202 @@
     return { load, section, resolve };
   }
 
+  // Software neural study plates. Work in unshifted atlas millimetres:
+  // separating a hemisphere must not slide the vessels across its surface.
+  function neuralMaterial(noise) {
+    const { abs, min, max, floor, sqrt, sin, cos, atan2 } = Math;
+    const { smoothstep, lerp } = MathLib;
+    const size = 2048;
+    let pia = null;
+    function bilinear(field, width, s, t, stride = 1, channel = 0) {
+      const x = floor(s),
+        y = floor(t),
+        u = s - x,
+        v = t - y;
+      const i = (y * width + x) * stride + channel,
+        j = i + stride * width;
+      return lerp(lerp(field[i], field[i + stride], u), lerp(field[j], field[j + stride], u), v) / 255;
+    }
+    function margin(tile, index, a, b, c) {
+      const z = index / 2,
+        tex = tile.coords;
+      const s = tile.width * (a * tex[z] + b * tex[z + 2] + c * tex[z + 4]) - 0.5;
+      const t = tile.height * (a * tex[z + 1] + b * tex[z + 3] + c * tex[z + 5]) - 0.5;
+      return 4 * bilinear(tile.pixels, tile.width, s, t);
+    }
+    // Reuse the equal-area hemispheric chart and the same arterial roots.
+    // Fade the small branches on inward-facing surfaces and at a distance.
+    function vessels(data, x, y, z, pixel, i, j, k, a, b, c) {
+      const hx = (x + 0.68) / 66,
+        hy = (y - 18) / 61,
+        hz = (z - 3) / 86;
+      const r = sqrt(hx * hx + hy * hy + hz * hz);
+      if (r < 0.659 || abs(hx) < 0.03 * r || pixel >= 0.76) return 0;
+      const n = data.normals;
+      const nx = a * n[3 * i] + b * n[3 * j] + c * n[3 * k];
+      const ny = a * n[3 * i + 1] + b * n[3 * j + 1] + c * n[3 * k + 1];
+      const nz = a * n[3 * i + 2] + b * n[3 * j + 2] + c * n[3 * k + 2];
+      const inside = (hx * nx + hy * ny + hz * nz) / r;
+      if (inside < 0.087) return 0;
+      const angle = abs(hx) / r;
+      const cover =
+        smoothstep(0.659, 0.929, r) *
+        smoothstep(0.03, 0.212, angle) *
+        smoothstep(0.087, 0.484, inside) *
+        (1 - smoothstep(0.18, 0.76, pixel));
+      const scale = ((66 / 204) * size * sqrt(2 / (1 + angle))) / r;
+      if (!pia) pia = corticalVessels(data.source, size);
+      const half = size / 2 - 0.5;
+      return cover * bilinear(pia, size, half + hz * scale, half + hy * scale, 2, Number(hx < 0));
+    }
+
+    function shade(sample, data, coat, colors, pixel, x, y, z, grain, tissue, u, rim, slice, i, j, k, a, b, c) {
+      const code = coat?.[3];
+      const organ = data.organ;
+      const depth = slice ? margin(slice.edges, i, a, b, c) : 0;
+      const m = noise(0.343 * x + 0.33 * tissue, 0.343 * y, 0.343 * z + 0.31 * grain);
+      const cell = noise(1.32 * x + 0.74 * m, 1.32 * y + 0.53 * tissue, 1.32 * z + 0.57 * m);
+      const glow = 0.788 + 0.172 * tissue + 0.111 * m + 0.092 * cell + 0.075 * grain;
+      let red,
+        green,
+        blue,
+        shine = sample.shine;
+      let light = slice ? 1 : 0.945 * sample.light + 0.084;
+      if (code === 50) {
+        const line = noise(1.382 * x + 0.37 * m, 0.229 * y + cell, 0.857 * z + 0.83 * tissue);
+        if (slice) {
+          const layer = depth + 0.24 * (grain - 0.5) + 0.57 * (m - 0.5);
+          const inner = smoothstep(0.15, 2.87, layer);
+          const band = 1 - smoothstep(0.04, 0.29, abs(layer - 1.33 - 0.35 * tissue));
+          const outer = 1 - smoothstep(0.08, 0.413, depth);
+          red = 162 + 85 * inner + 21 * band + 20 * outer;
+          green = 76 + 91 * inner + 17 * band + 19 * outer;
+          blue = 73 + 65 * inner + 15 * band + 16 * outer;
+          light *= 0.89 + 0.178 * line;
+        } else {
+          const trace = vessels(data, x, y, z, pixel, i, j, k, a, b, c);
+          const wash = smoothstep(0.058, 0.86, u);
+          const artery = min(0.845, 0.645 * trace + 0.458 * wash);
+          const lobe = noise(0.064 * x + 0.08 * cell, 0.064 * y, 0.064 * z);
+          const tone = 0.24 + 0.72 * lobe;
+          const sheen = smoothstep(0.372, 0.798, line);
+          const crease = 1 - smoothstep(0.3, 0.82, light);
+          red = lerp(206 + 49 * tone - 17 * crease, 144, artery) + 23 * sheen;
+          green = lerp(103 + 96 * tone - 36 * crease, 22, artery) + 16 * sheen;
+          blue = lerp(95 + 76 * tone - 28 * crease, 26, artery) + 13 * sheen;
+          shine *= 0.64 + 0.63 * cell + 0.33 * trace;
+        }
+      } else if (code === 51) {
+        const bud = noise(2.47 * x + 0.34 * m, 2.47 * y + 0.47 * tissue, 2.47 * z + 0.32 * cell);
+        const blush = 0.79 * smoothstep(0.26, 0.76, bud) + 0.19 * m;
+        red = 138 + 122 * blush;
+        green = 32 + 131 * blush;
+        blue = 36 + 91 * blush;
+        shine *= 0.43 + 1.47 * blush;
+      } else if (code === 55) {
+        const side = abs(x) + 0.421 * abs(z - 25);
+        const fibers = noise(2.85 * side + 0.39 * m, 1.88 * (y + 0.155 * z), 0.152 * z);
+        red = 229 + 46 * fibers;
+        green = 190 + 59 * fibers;
+        blue = 134 + 53 * fibers;
+      } else if (organ === organs.cerebellum) {
+        const dx = x + 0.68,
+          dy = y + 33,
+          dz = z + 37.7;
+        if (slice) {
+          const threads = noise(dx * 0.24 + tissue, dy * 0.787 - dz * 0.214 + tissue, dz * 0.253 + tissue);
+          const soft = depth + 0.65 * (tissue - 0.5) + 0.34 * (threads - 0.5) + 0.16 * (grain - 0.5);
+          const pale = smoothstep(0.56, 1.62, soft);
+          const limen = 1 - smoothstep(0.035, 0.321, abs(soft - 0.648));
+          red = 176 + 93 * pale - 25 * limen;
+          green = 79 + 146 * pale - 23 * limen;
+          blue = 71 + 110 * pale - 20 * limen;
+          light *= 0.841 + 0.18 * threads + 0.102 * m;
+        } else {
+          // Angular harmonics wrap around each half. Attenuate frequencies
+          // using the projected arc per pixel to avoid aliasing on zoom-out.
+          const side = abs(dx),
+            arch = smoothstep(2, 25, side);
+          const low = noise(0.045 * dx, 0.066 * dy, 0.071 * dz);
+          const base = dy + 7.8 * arch - 1.5 * smoothstep(31, 53, side) - 1.2;
+          const left = -dz - 1.3 * arch,
+            up = (base - 0.083 * dz) * (1 + 0.33 * arch);
+          const radius = max(0.01, sqrt(left * left + up * up));
+          const phi =
+            atan2(up, left) +
+            0.009 * side -
+            0.014 * max(0, side - 26) +
+            0.174 * (low - 0.5) +
+            0.047 * (tissue - 0.5) +
+            0.0077 * (m - 0.5);
+          const major = 11 * phi + 2.73 * low + 0.169 * side - 0.053 * radius;
+          const lobe = sin(major);
+          const phase = 79 * phi + 1.94 * lobe + 2.14 * tissue + 0.063 * radius + 0.045 * side;
+          const detail = 2 * phase + 3.74 * low + 3.18 * m;
+          const width = ((82 + 19 * cos(major)) * pixel) / radius;
+          const arc = smoothstep(3.4, 13, radius);
+          const folds = arc * (1 - smoothstep(0.94, 2.98, width));
+          const fine = arc * (1 - smoothstep(0.61, 1.68, width));
+          const folia = (0.5 + 0.5 * cos(phase)) ** 3.39 * folds;
+          const secondary = (0.5 + 0.5 * cos(detail)) ** 3.75 * fine;
+          const crease = (0.5 + 0.5 * cos(major)) ** 7.38 * arc;
+          const furrow = 0.557 * folia + 0.187 * secondary + 0.427 * crease + 0.096 * (1 - folds);
+          const groove = 0.093 * (1 - arch) + 0.87 * furrow + 0.114 * low;
+          red = 248 - 108 * groove;
+          green = 176 - 134 * groove;
+          blue = 148 - 106 * groove;
+          const slope =
+            (0.083 + folia) * sin(phase) * folds + 0.256 * secondary * sin(detail) + 0.887 * crease * lobe;
+          light *= 0.902 + 0.171 * low + 0.036 * tissue + 0.247 * slope;
+          shine *= max(0, 0.8 + 0.88 * slope - 0.89 * groove);
+        }
+      } else if (organ === organs.brainstem) {
+        const height = y + 0.275 * z;
+        const bundle = noise(x * 1.254 + tissue * 0.83, height * 0.106, (z - 0.17 * height) * 1.35);
+        const transverse = noise(x * 0.17 + tissue, height * 1.314, z * 0.729);
+        const bands = lerp(bundle, transverse, smoothstep(-43, -31, height) * (1 - smoothstep(-21, -14, height)));
+        red = 216 + 35 * bands;
+        green = 146 + 63 * bands;
+        blue = 116 + 53 * bands;
+        if (slice) light *= 0.866 + 0.155 * smoothstep(0.046, 1.62, depth);
+      } else if (organ === organs['white matter']) {
+        const radius = sqrt((y - 0.7) ** 2 + (0.49 * z) ** 2);
+        const thread = noise(x * 0.174 + 0.535 * tissue, radius * 2.4, z * 0.209 + 0.535 * tissue);
+        red = 241 + 38 * thread;
+        green = 212 + 51 * thread;
+        blue = 167 + 58 * thread;
+        if (slice) light *= 0.858 + 0.178 * smoothstep(0.039, 1.63, depth);
+      } else if (organ === organs.ventricles) {
+        const tint = 0.21 + 0.33 * rim + 0.28 * tissue;
+        red = 49 + 131 * tint;
+        green = 127 + 111 * tint;
+        blue = 151 + 95 * tint;
+        if (slice) light *= 0.741 + 0.306 * smoothstep(0.036, 2.13, depth);
+        shine *= 1.25;
+      } else {
+        const tint = 0.235 + 0.434 * tissue + 0.18 * m;
+        red = 169 + 85 * tint;
+        green = 79 + 91 * tint;
+        blue = 77 + 53 * tint;
+        if (slice) light *= 0.849 + 0.188 * smoothstep(0.097, 1.74, depth);
+      }
+      if (colors && code >= 50 && code !== 51) {
+        const value = (0.42 * red + 0.4 * green + 0.18 * blue) / 255;
+        const scale = max(0.45, min(1.24, value * (code === 54 || code === 55 ? 1.15 : 1.455)));
+        const paint = code === 52 ? 0.955 : 0.871;
+        red = lerp(red, coat[0] * scale, paint);
+        green = lerp(green, coat[1] * scale, paint);
+        blue = lerp(blue, coat[2] * scale, paint);
+      }
+      sample.red = red;
+      sample.green = green;
+      sample.blue = blue;
+      sample.shine = shine;
+      sample.light = light * (organ === organs.ventricles ? 1 : glow);
+    }
+    return { shade };
+  }
+
   // When WebGL2 is unavailable, project the *same* indexed anatomy into
   // a Canvas2D image on demand. The depth and ID buffers stay in bottom-left
   // coordinates so a label, a click, and the visible surface agree.
@@ -1503,7 +1740,7 @@
       neuralColors;
     // Screen x/y, reciprocal eye depth, shading, rim, signed depth on the cut.
     const stride = 6;
-    let skin, heart, fragments, cardiacDetail;
+    let skin, organsView, fragments, organDetail;
     function allocate(w, h) {
       if (width === w && height === h && canvas.width === w && canvas.height === h) {
         image.data.fill(0);
@@ -1844,9 +2081,9 @@
         map: translucent ? overlay : ids,
       };
       paint.skin = !!fragments && !translucent && !!batch.parts[0].skinStudy;
-      paint.deferred = paint.skin || (cardiacDetail && !translucent && !ghost && !tint);
+      paint.deferred = paint.skin || (organDetail && !translucent && !ghost && !tint);
       const { positions, indices, normals, uvs } =
-        paint.deferred && cardiacDetail ? heart.load(batch) : batch.geometry;
+        paint.deferred && organDetail ? organsView.load(batch) : batch.geometry;
       if (batch.kind === 3 && !tint && !ghost) paint.muscle = positions;
       paint.eye = eyeDetail && batch.kind === 13 && !ghost ? positions : null;
       const selected = subset || batch.parts;
@@ -1886,7 +2123,7 @@
       function cap(position) {
         const muscle = batch.kind === 3 || batch.kind === -1;
         const hair = paint.skin && (batch.group === 'skin-shaft' || batch.group === 'skin-follicle');
-        const wall = paint.deferred && cardiacDetail && batch.group === 'heart';
+        const wall = paint.deferred && organDetail && (batch.group === 'heart' || batch.kind === 6);
         const outlines = batch.group === 'digestive' || muscle || hair || wall ? [] : null;
         const projected = angled && obliqueSection(batch.geometry, selected, plane, 0, shift, outlines);
         const cut = angled
@@ -1895,11 +2132,11 @@
         if (!cut.length) return;
         if (batch.group === 'discs') paint.disc = discCoordinates(batch, cut);
         if (paint.skin) skin.section(batch.parts[0], cut, clipAxis, outlines);
-        else if (paint.deferred && cardiacDetail) {
+        else if (paint.deferred && organDetail) {
           const field = wall
             ? sectionField(angled ? projected.planar : cut, angled ? 2 : clipAxis, outlines)
             : null;
-          heart.section(batch, cut, field);
+          organsView.section(selected, cut, field);
         } else if (outlines) paint.section = sectionField(cut, clipAxis, outlines, muscle ? 0.004 : gutRange);
         if (muscle) paint.fibrous = cut;
         if (paint.muscle) paint.muscle = cut;
@@ -1985,7 +2222,7 @@
       const w = Math.max(1, canvas.clientWidth),
         h = Math.max(1, canvas.clientHeight);
       const detailedSkin = opt.study && !moving;
-      cardiacDetail =
+      organDetail =
         !moving &&
         !opt.study &&
         !opt.flow &&
@@ -1993,8 +2230,14 @@
         !opt.trace &&
         camera.radius < 0.62 &&
         batches.length > 0 &&
-        batches.every((b) => cardiac.includes(b.batch.group));
-      const detail = detailedSkin || cardiacDetail;
+        (batches.every((b) => cardiac.includes(b.batch.group)) ||
+          batches.every(
+            ({ batch }) =>
+              batch.kind === 6 &&
+              (opt.neuralColors ||
+                (organs[batch.group] >= organs.brain && organs[batch.group] <= organs.ventricles)),
+          ));
+      const detail = detailedSkin || organDetail;
       const density = Math.min(
         moving ? 0.8 : detail ? 2 : 1.6,
         Math.sqrt((moving ? 130000 : detail ? 1520000 : 850000) / (w * h)),
@@ -2009,10 +2252,10 @@
           fragments = { faces: new Int32Array(count), weights: new Uint16Array(2 * count) };
         }
         if (detailedSkin && !skin) skin = canvasSkin(microGroups);
-        if (cardiacDetail && !heart) heart = canvasHeart();
+        if (organDetail && !organsView) organsView = canvasOrgans(finishes);
       } else fragments = null;
       if (!opt.study) skin = null;
-      if (!cardiacDetail && !moving) heart = null;
+      if (!organDetail && !moving) organsView = null;
       const solo = opt.only && !opt.where;
       partId = solo ? 0 : opt.selected?.id || 0;
       overId = solo ? 0 : opt.hover?.id || 0;
@@ -2042,14 +2285,14 @@
           if ((batch.kind === 1 ? 2 : alpha < 0.998 ? 1 : 0) !== pass) continue;
           const members = shift === stationary ? onScreen(batch, items, inside) : items;
           if (members?.length === 0) continue;
-          surface(batch, alpha, members, !!opt.trace && alpha < 0.13, tint || (!cardiacDetail && cast), shift);
+          surface(batch, alpha, members, !!opt.trace && alpha < 0.13, tint || (!organDetail && cast), shift);
           painted = true;
         }
         if (painted && pass === 0 && detail) {
           const pixel =
             (2000 * camera.radius * Math.tan(0.5 * camera.fovY)) / (height * (camera.frameFraction || 1));
           if (detailedSkin) skin.resolve(image.data, ids, depth, width, height, pixel, fragments);
-          else heart.resolve(image.data, ids, depth, width, height, pixel, fragments, view);
+          else organsView.resolve(image.data, ids, depth, width, height, pixel, fragments, view, neuralColors);
         }
         if (painted && pass) composite(pass === 2);
       }
