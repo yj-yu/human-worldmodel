@@ -1620,6 +1620,19 @@
       anchors.set(cacheKey, v);
       return v;
     }
+    // Aim at the lateral band of cortex and the opposite shoulder of the
+    // capsule in specimen space. The final tip must still hit a visible ID.
+    function renalMargin(part, plane) {
+      const { center, size } = part.bounds;
+      const sign = part.side === 'l' ? 1 : -1;
+      const cortex = part.role === 'cortex';
+      const x = center[0] + sign * size[0] * (cortex ? 0.39 : -0.35);
+      const y = center[1] + (cortex ? 0 : size[1] * 0.15);
+      const z = center[2];
+      const [a, b, c, d] = plane;
+      const distance = a * x + b * y + c * z + d;
+      return [x - a * distance, y - b * distance, z - c * distance];
+    }
     // Choose separate target regions for the shells around the vitreous
     // body. All leader tips are still snapped to visible source IDs.
     const eyeGoals = {
@@ -1848,6 +1861,7 @@
           .map((p) => [p.key, p.key, 0]);
       }
       const items = [];
+      const renalPlane = kidney && !kidney.offset && ui.cut && ctx.plane();
       for (const [key, id, side, goal] of list) {
         const part = ref.byKey.get(id);
         if (!part || !catalog.book.has(key) || (ui.study && ui.hiddenTissues.has(key))) continue;
@@ -1861,8 +1875,10 @@
           !(HEART_GROUPS.includes(part.group) && scene.targetLayerOpacities.vasculature > 0.05)
         )
           continue;
-        const anchor =
-          region && ui.cut
+        const border = renalPlane && (part.role === 'cortex' || part.role === 'capsule');
+        const anchor = border
+          ? renalMargin(part, renalPlane)
+          : region && ui.cut
             ? part.bounds.center.slice()
             : goal && (detail || (eyeStudy(ui.only) && ui.cut))
               ? goal
@@ -1888,7 +1904,6 @@
         let px = ((dot(0) / W) * 0.5 + 0.5) * w,
           py = (0.5 - (dot(1) / W) * 0.5) * h;
         if (part.group !== 'skin') {
-          const border = kidney && !kidney.offset && (part.role === 'cortex' || part.role === 'capsule');
           const center =
             (lung?.blood && !goal) ||
             region ||
@@ -1897,9 +1912,6 @@
             column ||
             cranial?.dental ||
             (cranial && part.key === 'FJ3289');
-          // Put the cortex marker in the broad outer margin, away from the
-          // cut through the hilum. Still snap to a visible sample after orbit.
-          if (border) px = px + (part.side === 'l' ? 1 : -1) * Math.min(w * 0.142, h * 0.205);
           const at = seen.nearest(part.id, px / w, py / h, !!center, !!kidney || (lung?.blood && !part.isLobe));
           // A small vessel can be narrower than a screen pixel in the
           // full-body locator. Keep the projected reference marker in view.

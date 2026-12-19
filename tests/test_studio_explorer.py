@@ -646,11 +646,26 @@ def test_oral_section_and_digestive_labels_on_narrow_screen(studio):
     }""")
 
 
-def test_full_resolution_id_map_is_reused_only_for_the_drawn_frame(studio):
+@pytest.mark.parametrize("route", ["#eye", "#kidney-interior"])
+def test_full_resolution_id_map_is_reused_only_for_the_drawn_frame(studio, route):
     page, _ = studio
-    open_studio(page, "#eye")
+    if route == "#kidney-interior":
+        # The narrow, tall viewport used to get one ID per 3x3 block. On
+        # the oblique cut the cortex marker could then land on pyramid F.
+        session = page.context.new_cdp_session(page)
+        session.send("Emulation.setDeviceMetricsOverride", {
+            "width": 393, "height": 852, "deviceScaleFactor": 3, "mobile": True,
+        })
+    open_studio(page, route)
     page.evaluate("app.setAnimationPaused(true)")
     page.wait_for_selector(".callout:visible")
+    if route == "#kidney-interior":
+        page.wait_for_selector(".callout[data-key=renal-l-cortex]:visible")
+        assert page.evaluate("""() => {
+            const canvas = document.querySelector('canvas');
+            const cortex = document.querySelector('.callout[data-key=renal-l-cortex]');
+            return canvas.height > 960 && +cortex.dataset.x > canvas.clientWidth * .65;
+        }""")
     results = page.evaluate("""() => {
         const c = document.getElementById('hwm-gl-canvas'), gl = c.getContext('webgl2');
         const rect = c.getBoundingClientRect();

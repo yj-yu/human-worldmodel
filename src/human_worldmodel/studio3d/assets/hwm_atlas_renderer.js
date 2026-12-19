@@ -7229,6 +7229,7 @@
       interactive,
       selection,
       target,
+      fitTarget,
       noise,
       palette,
       skinField,
@@ -7240,7 +7241,10 @@
       lightPass,
       cellPick,
       locate;
-    const sampleLimit = 960;
+    // An area budget keeps portrait phones at native picking resolution.
+    // Keep both axes within the WebGL 2 minimum renderbuffer limit.
+    const sampleBudget = 1280 * 1024;
+    const maxSampleEdge = 2048;
     let previous = null,
       smallTissue = null,
       exactHits = null;
@@ -7343,24 +7347,31 @@
         });
         batch.section = (side, ...args) => (cuts[side] ??= createCutSurface(gl, frames))(...args);
       }
-      // A single non-MSAA framebuffer serves exact one-pixel taps and
-      // a cached, low-resolution visibility map for label placement.
+      // Reuse one non-MSAA framebuffer for taps and label visibility. Grow
+      // it on demand, allowing the other axis to shrink after rotation.
       target = gl.createFramebuffer();
       gl.bindFramebuffer(gl.FRAMEBUFFER, target);
-      const color = gl.createRenderbuffer(),
-        z = gl.createRenderbuffer();
-      for (const [rb, format, point] of [
-        [color, gl.RGBA8, gl.COLOR_ATTACHMENT0],
-        [z, gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT],
-      ]) {
-        gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
-        gl.renderbufferStorage(gl.RENDERBUFFER, format, sampleLimit, sampleLimit);
-        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, point, gl.RENDERBUFFER, rb);
-      }
-      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
-        throw Error('Selection buffer incomplete');
+      const attachments = [
+        [gl.createRenderbuffer(), gl.RGBA8, gl.COLOR_ATTACHMENT0],
+        [gl.createRenderbuffer(), gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT],
+      ];
+      let capacityX = 0,
+        capacityY = 0;
+      fitTarget = (w, h) => {
+        if (w <= capacityX && h <= capacityY) return;
+        capacityX = Math.ceil(w / 32) * 32;
+        capacityY = Math.ceil(h / 32) * 32;
+        for (const [rb, format, point] of attachments) {
+          gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+          gl.renderbufferStorage(gl.RENDERBUFFER, format, capacityX, capacityY);
+          gl.framebufferRenderbuffer(gl.FRAMEBUFFER, point, gl.RENDERBUFFER, rb);
+        }
+        gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+          throw Error('Selection buffer incomplete');
+      };
+      fitTarget(1, 1);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.bindRenderbuffer(gl.RENDERBUFFER, null);
       contextPass = makeContextPass(renderer, reduced);
       locate = makeLocatorPass(renderer, groups, reduced);
       lightPass = makeLightPass(renderer);
@@ -7521,11 +7532,14 @@
       }
       // Use an odd stride so each cached sample is centered on a real tap
       // pixel, even when the viewport is wider than the visibility buffer.
-      const stride = tap?.map ? Math.ceil(Math.max(w, h) / sampleLimit) | 1 : 1;
+      const stride = tap?.map
+        ? Math.ceil(Math.max(w / maxSampleEdge, h / maxSampleEdge, Math.sqrt((w * h) / sampleBudget))) | 1
+        : 1;
       const width = tap?.map ? Math.ceil(w / stride) : 1;
       const height = tap?.map ? Math.ceil(h / stride) : 1;
       gl.bindFramebuffer(gl.FRAMEBUFFER, tap ? target : null);
       if (tap) {
+        fitTarget(width, height);
         gl.enable(gl.SCISSOR_TEST);
         gl.scissor(0, 0, width, height);
         if (tap.map) gl.viewport(0, 0, width, height);
@@ -7836,26 +7850,29 @@
       renderer.activeScale = opt.level || 1;
     }
     function visibilityMap(ids, w, spanX, spanY, beat) {
-      const points = new Map();
+      // Count each visible ID first, then pack its samples in scan order.
+      // One pixel index costs four bytes even in a full-screen close-up.
+      const start = new Uint32Array(allParts.length + 2);
+      for (let k = 0; k < ids.length; k++) {
+        if (ids[k]) start[ids[k] + 1]++;
+      }
+      for (let id = 1; id < start.length; id++) start[id] += start[id - 1];
+      const points = new Uint32Array(start[start.length - 1]);
+      const cursor = start.slice();
       for (let k = 0; k < ids.length; k++) {
         const id = ids[k];
-        if (!id) continue;
-        let list = points.get(id);
-        if (!list) {
-          list = [];
-          points.set(id, list);
-        }
-        list.push(k);
+        if (id) points[cursor[id]++] = k;
       }
+      const area = (id) => start[id + 1] - start[id] || 0;
       const near = new Map();
       function nearest(id, px, py, centerVisible = false, interior = false) {
-        if (!points.has(id)) return null;
+        if (!area(id)) return null;
         if (near.has(id)) return near.get(id);
+        const pixels = points.subarray(start[id], start[id + 1]);
         if (centerVisible) {
           // The centre of the root often projects behind a neighbouring crown.
           // Use the centroid of the visible pixels as a goal, then snap back
           // to a real ID sample even if the projected shape is concave.
-          const pixels = points.get(id);
           let sx = 0,
             sy = 0;
           for (const k of pixels) {
@@ -7867,7 +7884,7 @@
         }
         let best = Infinity,
           hit;
-        for (const k of points.get(id)) {
+        for (const k of pixels) {
           const x = (k % w) + 0.5,
             y = ((k / w) | 0) + 0.5;
           if (x >= spanX || y >= spanY) continue;
@@ -7908,7 +7925,7 @@
         if (x < 0 || y < 0 || x >= 1 || y >= 1) return null;
         return allParts[ids[Math.floor(x * spanX) + (Math.ceil((1 - y) * spanY) - 1) * w] - 1] || null;
       }
-      return { nearest, beat, at, area: (id) => points.get(id)?.length || 0 };
+      return { nearest, beat, at, area };
     }
     return {
       parts,
