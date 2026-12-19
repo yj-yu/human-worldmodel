@@ -1353,8 +1353,12 @@
     const meshes = new WeakMap();
     const sources = [],
       casts = [],
-      slices = [];
+      slices = [],
+      discRadius = [];
     const neural = neuralMaterial(noise);
+    const digestive = digestiveSoftware(noise, cells);
+    const skeletal = skeletalSoftware(noise);
+    const annulus = discSoftware(noise);
     const pulmonary = pulmonaryMaterial(noise, cells);
     const kidneys = renalSoftware(noise, cells),
       renalParts = [];
@@ -1371,35 +1375,43 @@
         source: batch,
         wall,
         valve,
+        digestive: batch.group === 'digestive',
+        bone: batch.kind === 2,
         rgb: batch.color.map((c) => 255 * c),
         neural: batch.kind === 6,
         lung: batch.kind === 0,
         organ: organs[batch.group],
-        field: air
-          ? airwayRelief(batch)
-          : wall
-            ? wallWeights(batch)
-            : valve
-              ? valveCoordinates(batch)
-              : cortex
-                ? corticalWeights(batch)
-                : null,
+        field:
+          batch.group === 'discs'
+            ? discCoordinates(batch)
+            : batch.group === 'skull'
+              ? enamelCoordinates(batch)
+              : air
+                ? airwayRelief(batch)
+                : wall
+                  ? wallWeights(batch)
+                  : valve
+                    ? valveCoordinates(batch)
+                    : cortex
+                      ? corticalWeights(batch)
+                      : null,
       };
       meshes.set(batch, data);
       for (const part of batch.parts) {
         sources[part.id] = data;
+        if (batch.group === 'discs') discRadius[part.id] = 500 * (part.bounds.max[0] - part.bounds.min[0]);
         if (part.renalStudy) renalParts[part.id] = part;
         if (batch.group === 'chamber') casts[part.id] = chamberColors[part.key];
       }
       return data;
     }
-    function section(parts, cut, edges) {
+    function section(parts, cut, edges, disc) {
       // A batch can appear at several offsets. Keep each slice with its
       // own parts so displaced hemispheres never share a cap texture.
-      const surface = { cut, edges };
+      const surface = { cut, edges, disc };
       for (const p of parts) slices[p.id] = surface;
     }
-    function resolve(out, ids, depth, width, h, pixel, { faces, weights }, view, neuralColors) {
+    function resolve(out, ids, depth, width, h, pixel, { faces, weights }, view, neuralColors, regional) {
       const fine = 1 - smoothstep(0.08, 0.33, pixel);
       const neighbors = [
         -2,
@@ -1415,7 +1427,7 @@
         for (let x = 0; x < width; x++) {
           const offset = y * width + x,
             data = sources[ids[offset]];
-          if (!data) continue;
+          if (!data || (regional && !data.digestive && !data.bone)) continue;
           const p = 4 * ((h - y - 1) * width + x),
             face = faces[offset],
             cut = face < 0;
@@ -1451,6 +1463,11 @@
             const nx = a * n[i * 3] + b * n[j * 3] + c * n[k * 3];
             const ny = a * n[i * 3 + 1] + b * n[j * 3 + 1] + c * n[k * 3 + 1];
             const nz = a * n[i * 3 + 2] + b * n[j * 3 + 2] + c * n[k * 3 + 2];
+            if (data.digestive) {
+              sample.nx = nx;
+              sample.ny = ny;
+              sample.nz = nz;
+            }
             const r = view[0] * nx + view[4] * ny + view[8] * nz;
             const up = view[1] * nx + view[5] * ny + view[9] * nz;
             const front = view[2] * nx + view[6] * ny + view[10] * nz;
@@ -1460,7 +1477,56 @@
             shine = 53 * max(0, min(1, half)) ** 52 + 24 * max(0, min(1, side)) ** 86;
             shine *= min(1, light * 1.21);
           }
-          if (renalParts[ids[offset]]) {
+          if (data.digestive) {
+            sample.light = light;
+            sample.shine = shine;
+            digestive(
+              sample,
+              finishes[ids[offset]] || rgb,
+              pixel,
+              X + 28,
+              Y + 119,
+              Z + 40,
+              cut,
+              out[p + 3] / 255,
+              grain,
+              film,
+              bed,
+            );
+            ({ red, green, blue, light, shine } = sample);
+          } else if (discRadius[ids[offset]]) {
+            const field = cut ? slice.disc : f;
+            const q = cut ? 1 : 4;
+            const lateral = a * field[i * q] + b * field[j * q] + c * field[k * q];
+            const front = a * field[i * q + 1] + b * field[j * q + 1] + c * field[k * q + 1];
+            const height = a * field[i * q + 3] + b * field[j * q + 3] + c * field[k * q + 3];
+            sample.light = light;
+            sample.shine = shine;
+            annulus(sample, lateral, front, height, pixel / discRadius[ids[offset]], grain, film, bed, cut);
+            ({ red, green, blue, light, shine } = sample);
+          } else if (data.bone) {
+            sample.light = light;
+            sample.shine = shine;
+            skeletal(
+              sample,
+              finishes[ids[offset]] || rgb,
+              pixel,
+              X + 28,
+              Y + 1298,
+              Z + 40,
+              grain,
+              film,
+              bed,
+              rim,
+              u,
+              slice,
+              i,
+              a,
+              b,
+              c,
+            );
+            ({ red, green, blue, light, shine } = sample);
+          } else if (renalParts[ids[offset]]) {
             sample.light = light;
             sample.shine = shine;
             kidneys(sample, renalParts[ids[offset]], pixel, X + 28, Y + 1298, Z + 40, slice, i, a, b, c);
@@ -1775,6 +1841,318 @@
     return { shade };
   }
 
+  // Match the digestive shader in organ space. Units are millimetres
+  // relative to the stomach, including when a clip plane or camera moves.
+  function digestiveSoftware(noise, cells) {
+    const { abs, max, cos, sin, atan2, sqrt, floor } = Math;
+    const { lerp, smoothstep } = MathLib;
+    let vessels;
+    // Project the same branching pattern as the GPU onto the outer coat.
+    // The two channels contribute to one stain strength in the CPU pass.
+    const n = 512;
+    function trace(u, v) {
+      const a = u * n - 0.5,
+        b = v * n - 0.5;
+      const x = floor(a),
+        y = floor(b);
+      const left = x & (n - 1),
+        right = (x + 1) & (n - 1);
+      const low = (y & (n - 1)) * n,
+        high = ((y + 1) & (n - 1)) * n;
+      return (
+        lerp(
+          lerp(vessels[low + left], vessels[low + right], a - x),
+          lerp(vessels[high + left], vessels[high + right], a - x),
+          b - y,
+        ) / 255
+      );
+    }
+    function network(nx, ny, nz, x, y, z) {
+      if (!vessels) {
+        const layers = serosaPattern(n);
+        vessels = new Uint8ClampedArray(n * n);
+        for (let i = 0; i < vessels.length; i++) vessels[i] = layers[i * 2] + 0.68 * layers[i * 2 + 1];
+      }
+      const a = nx * nx * nx * nx,
+        b = ny * ny * ny * ny,
+        c = nz * nz * nz * nz;
+      const xz = b > 0.005 ? b * trace(x + 0.661, z + 0.661) : 0;
+      const xy = c > 0.005 ? c * trace(x + 0.314, y + 0.314) : 0;
+      const zy = a > 0.005 ? a * trace(z, y) : 0;
+      return (xz + xy + zy) / max(0.001, a + b + c);
+    }
+    return (s, coat, pixel, x, y, z, cut, depth, grain, cloud, body) => {
+      const code = coat[3],
+        tube = code >= 20 && code <= 27;
+      const close = 1 - smoothstep(0.15, 0.64, pixel);
+      const film = noise(0.54 * x + 0.61 * body, 0.54 * y + 0.61 * body, 0.54 * z + 0.61 * body);
+      const tone = 0.738 + 0.202 * cloud + 0.19 * body + 0.086 * film + 0.049 * grain;
+      let [red, green, blue] = coat;
+      let light = s.light,
+        shine = s.shine;
+      if (tube && cut) {
+        // Keep the open lumen. Only the retained margin is tissue, with
+        // pale outer serosa, a muscle layer, submucosa and mucosal rim.
+        const d = depth + 0.048 * (grain - 0.5);
+        const muscle = smoothstep(0.025, 0.136, d),
+          coatBand = smoothstep(0.461, 0.589, d);
+        const lining = smoothstep(0.624, 0.741, d);
+        red = lerp(lerp(lerp(255, 208, muscle), 252, coatBand), 216, lining);
+        green = lerp(lerp(lerp(227, 102, muscle), 196, coatBand), 89, lining);
+        blue = lerp(lerp(lerp(171, 70, muscle), 139, coatBand), 68, lining);
+        light =
+          (0.822 + 0.122 * film + 0.069 * grain + 0.03 * close * sin(d * 62 + film)) *
+          (1 - 0.198 * smoothstep(0.81, 1, depth));
+        shine = 0;
+      } else if (tube && depth) {
+        // Visible far wall. The phase follows the bent gastric axis so
+        // folds wrap around the interior instead of crossing the opening.
+        const gastric = code === 20;
+        const radius = sqrt((x + 3) * (x + 3) + (y - 3) * (y - 3));
+        const bend = atan2(y - 3, x + 3);
+        const u = gastric ? radius : code === 21 ? x + 0.33 * z : y;
+        const v = gastric ? bend * 42 : code === 21 ? y : x + 0.36 * z;
+        const w = z + (gastric ? 4.32 : 2.32) * (cloud - 0.5);
+        const broad = noise(0.156 * u + 0.57 * body, 0.043 * v + 0.094 * film, 0.173 * w + 0.16);
+        const strip = noise(0.297 * u + 0.46 * broad, 0.061 * v + 0.46 * broad, 0.32 * w + 0.14 * body);
+        const ripple = lerp(strip, broad, 0.72);
+        let relief = smoothstep(0.179, 0.736, ripple);
+        let crease = 1 - smoothstep(0.024, 0.246, abs(ripple - 0.449));
+        let sheen = 0;
+        if (gastric) {
+          const r = 36 + 30 * smoothstep(-1.65, -0.19, bend) - 32 * smoothstep(0.3, 1.14, bend);
+          const center = 77 - 33 * smoothstep(-1.15, 0, bend) - 13 * smoothstep(0.18, 1.24, bend);
+          const a = radius - r,
+            b = z - center,
+            span = sqrt(a * a + b * b);
+          const phi = atan2(b, a + 0.00001);
+          const scale = 5.1 / max(1, span);
+          const large = noise(a * scale, b * scale, bend * 2.73);
+          const drift = noise(
+            2.1 * a * scale + 0.49 * body,
+            2.1 * b * scale + 0.49 * body,
+            bend * 5.733 + 0.49 * body,
+          );
+          const wave = 23 * phi + 10.2 * large + 4.31 * drift + 1.33 * body + 0.84 * film;
+          const ridge = 0.5 + 0.336 * cos(wave) + 0.164 * cos(17 * phi + 9.21 * broad + 0.88 * body);
+          const ends = smoothstep(0.14, 0.53, 0.62 * body + 0.38 * large) * smoothstep(5, 19, span);
+          relief = lerp(relief, ridge, 0.821 * ends);
+          crease = lerp(crease, 1 - smoothstep(0.46, 0.856, ridge), 0.717 * ends);
+          sheen = ends * smoothstep(0.754, 0.965, ridge + 0.18 * sin(wave)) * smoothstep(0.28, 0.8, film);
+        }
+        const p = 0.59 * relief + 0.26 * film + 0.15 * grain;
+        red = 146 + 104 * p;
+        green = 49 + 88 * p;
+        blue = 37 + 74 * p;
+        light =
+          (0.49 + 0.504 * light) *
+          tone *
+          (0.863 + 0.183 * relief - 0.169 * crease + 0.079 * close * (grain - 0.5));
+        shine = shine * (0.27 + 0.714 * relief) + 37 * sheen + 27 * smoothstep(0.773, 0.947, p);
+      } else {
+        const stain =
+          !cut && close > 0 && (code <= 29 || code === 31 || code === 32)
+            ? network(s.nx, s.ny, s.nz, (x + 0.37 * body) / 96, (y + 0.34 * film) / 96, (z + 0.5 * cloud) / 96) *
+              close
+            : 0;
+        if (tube) {
+          const fiber = noise(1.036 * x + 0.34 * film, 0.126 * y + 0.51 * body, 0.916 * z + 0.42 * cloud);
+          const cross = noise(0.155 * x + 0.59 * body, 1.117 * y + 0.57 * cloud, 1.389 * z + 0.56 * film);
+          const veil = 0.69 * fiber + 0.31 * cross;
+          const pearl = close * smoothstep(0.61, 0.838, 0.6 * veil + 0.28 * film + 0.12 * grain);
+          red += 22 * pearl - 17 * stain;
+          green += 43 * pearl - 59 * stain;
+          blue += 34 * pearl - 36 * stain;
+          light = (0.2 + 0.798 * light) * tone * (0.899 + 0.149 * veil + 0.061 * grain);
+          shine *= 0.87 + 0.44 * film;
+        } else if (code === 29 || code === 31 || code === 34) {
+          const scale = code === 29 ? 0.357 : code === 34 ? 0.529 : 0.388;
+          const cell = cells(scale * x + 0.19 * body, scale * y + 0.341 * film, scale * z + 0.69 * cloud);
+          const ridge = 1 - smoothstep(0.013, 0.169, cell.margin);
+          const lobe = 1 - smoothstep(0.12, 0.74, cell.radial);
+          const fill = 0.272 * lobe + 0.224 * film + 0.127 * grain + 0.21 * body + 0.197 * cloud;
+          red = red * (0.883 + 0.217 * fill) - 21 * stain;
+          green = green * (0.742 + 0.538 * fill) - 38 * stain;
+          blue = blue * (0.796 + 0.764 * fill) - 23 * stain;
+          light = (cut ? 1 : 0.254 + 0.746 * light) * tone * (0.981 + 0.06 * lobe - 0.079 * ridge);
+          shine *= 0.45 + 0.32 * lobe;
+        } else if (code === 33) {
+          if (cut) {
+            const dy = y - 330,
+              dz = z - 26;
+            const ray = atan2(dy, dz),
+              r = sqrt(dy * dy + dz * dz);
+            const strand = noise(0.346 * r + 1.1 * body, 23 * ray + 2.95 * film, 1.78 * x + 0.65 * grain);
+            const thread = noise(0.87 * r + 0.34 * grain, 67 * ray + 0.55 * strand, 5.3 * x + 0.38 * strand);
+            const band = smoothstep(0.414, 0.874, 0.74 * strand + 0.26 * thread);
+            red = 181 + 41 * band;
+            green = 71 + 68 * band;
+            blue = 57 + 49 * band;
+            light = tone * (0.91 + 0.146 * grain);
+            shine = 0;
+          } else {
+            const cell = cells(x * 1.425 + 0.19 * body, z * 1.425 + 0.18 * film, 0, true);
+            const top = smoothstep(-0.14, 0.65, s.ny);
+            const bud = (1 - smoothstep(0.042, 0.532, cell.radial)) * top * close;
+            const line = x + 0.32 + 0.91 * (body - 0.5) + 0.264 * (film - 0.5);
+            const groove =
+              top * Math.exp((-line * line) / 0.524) * smoothstep(9, 25, z) * (1 - smoothstep(56, 72, z));
+            const filmLight = smoothstep(0.33, 0.73, 0.61 * body + 0.39 * film);
+            red += 11 * top + 26 * bud;
+            green += top * (19 + 10 * filmLight) + 46 * bud;
+            blue += top * (12 + 5 * filmLight) + 37 * bud;
+            light = (0.174 + 0.826 * light) * tone * (1 - 0.247 * groove);
+            shine *= 0.88;
+          }
+        } else {
+          light *= tone;
+          green -= 35 * stain;
+          blue -= 21 * stain;
+        }
+      }
+      s.red = red;
+      s.green = green;
+      s.blue = blue;
+      s.light = light;
+      s.shine = shine;
+    };
+  }
+
+  // Compact bone and the spongy interior share the mesh contour. The
+  // tissue pattern and cortical thickness are illustrative, as on WebGL.
+  function skeletalSoftware(noise) {
+    const { lerp, smoothstep } = MathLib;
+    const { abs, max } = Math;
+    return (s, coat, pixel, x, y, z, grain, cloud, marble, rim, depth, slice, i, a, b, c) => {
+      const finish = coat[3];
+      const flakes = noise(x * 0.682 + 0.28 * cloud, y * 0.682 + 0.28 * cloud, z * 0.682 + 0.28 * cloud);
+      const fine = 1 - smoothstep(0.16, 0.68, pixel);
+      const fleck = noise(3.78 * x, 3.78 * y, 3.78 * z);
+      const pores = fine * smoothstep(0.64, 0.892, 0.67 * grain + 0.33 * fleck);
+      let [red, green, blue] = coat;
+      let light = s.light,
+        shine = s.shine;
+      if (slice) {
+        const inner = contourDepth(slice.edges, i / 2, a, b, c);
+        light = 1;
+        shine = 0;
+        if (finish === 1) {
+          const root = smoothstep(0.04, 0.94, inner);
+          red = 252 - 3 * root;
+          green = 249 - 36 * root;
+          blue = 235 - 82 * root;
+          light = 0.961 + 0.076 * grain;
+        } else if (!finish) {
+          const u = 0.64 * x + 0.94 * marble,
+            v = 0.51 * y + cloud,
+            w = 0.69 * z + flakes * 0.61;
+          const plate = noise(u * 1.25, v * 1.25, w * 1.25);
+          const filament = noise(u * 2.76 + 0.5 * plate, v * 2.76 + 0.5 * plate, w * 2.76 + 0.5 * plate);
+          const gaps = abs(0.67 * plate + 0.23 * filament + 0.1 * grain - 0.5);
+          const branches = 0.55 * filament + 0.27 * plate + 0.18 * grain;
+          const strands = 1 - smoothstep(0.018, 0.094, abs(branches - 0.479));
+          const core = 1 - smoothstep(0.012, 0.106, gaps);
+          const strut = lerp(0.76 * core, max(core, 0.83 * strands), smoothstep(0.19, 0.7, marble));
+          const veil = 0.49 * grain + 0.26 * marble + 0.25 * cloud;
+          const margin = 0.5 + 0.73 * cloud + 0.37 * marble + 0.12 * plate;
+          const inside = smoothstep(margin - 0.15, margin + 0.16, inner);
+          const shadow =
+            (1 - 0.41 * smoothstep(0.13, 0.41, gaps)) * (0.81 + 0.19 * smoothstep(0, 1.3, inner - margin));
+          const lattice = strut * (0.44 + 0.36 * veil);
+          const edge = (0.82 + 0.36 * grain) * (1 - 0.106 * smoothstep(0.09, 0.45, abs(inner - margin + 0.4)));
+          red = lerp(272 * edge, lerp((99 + 169 * veil + 32 * (filament - 0.48)) * shadow, 274, lattice), inside);
+          green = lerp(
+            242 * edge,
+            lerp((32 + 162 * veil + 38 * (filament - 0.48)) * shadow, 227, lattice),
+            inside,
+          );
+          blue = lerp(192 * edge, lerp((18 + 108 * veil + 29 * (filament - 0.48)) * shadow, 177, lattice), inside);
+        }
+      } else if (finish === 1) {
+        // The original tooth's crown-to-root coordinate follows the tooth
+        // even when the dentition is separated for inspection.
+        const d = depth + 0.16 * (marble - 0.5) + 0.046 * (flakes - 0.5);
+        const crown = 1 - smoothstep(0.88, 1.19, d);
+        const edge = 1 - smoothstep(0.025, 0.46, d);
+        const column = noise(x * 2.48 + marble, y * 0.25 + marble, z * 2.74 + marble);
+        const root = 0.909 + 0.137 * marble + 0.071 * grain + 0.044 * (column - 0.5) - 0.075 * pores;
+        const ivory = 1 - smoothstep(0.27, 0.98, d);
+        red = lerp(235 * root, 257 - 12 * (edge + 0.66 * rim), crown);
+        green = lerp(206 * root, 233 + 19 * ivory, crown);
+        blue = lerp(164 * root, 204 + 31 * ivory + 16 * (edge + 0.66 * rim), crown);
+        light = 0.174 + 0.826 * light;
+        shine *= 0.42 + 0.79 * crown;
+      } else if (finish) {
+        light =
+          (0.185 + 0.815 * light) * (0.831 + 0.142 * marble + 0.094 * flakes + 0.086 * cloud + 0.034 * grain);
+        shine *= 0.72;
+      } else {
+        const stain = smoothstep(0.52, 0.849, 0.4 * cloud + 0.36 * marble + 0.24 * flakes);
+        const line = abs(noise(x * 0.34 + 0.48 * cloud, y * 0.34 + 0.55 * marble, z * 0.34 + 0.3 * grain) - 0.5);
+        const tracer = 1 - smoothstep(0.015, 0.087, line);
+        red = lerp(red, 250, 0.276) - 26 * stain - 47 * pores + 12 * tracer;
+        green = lerp(green, 235, 0.276) - 37 * stain - 52 * pores + 10 * tracer;
+        blue = lerp(blue, 210, 0.276) - 40 * stain - 48 * pores + 7 * tracer;
+        light *= 0.783 + 0.14 * cloud + 0.116 * marble + 0.1 * flakes + 0.052 * grain + 0.047 * fleck;
+        shine *= 0.247 + 0.122 * flakes;
+      }
+      s.red = red;
+      s.green = green;
+      s.blue = blue;
+      s.light = light;
+      s.shine = shine;
+    };
+  }
+
+  // Disc coordinates follow the fitted inclination of each level. Filter
+  // the finest concentric lamellae when they are thinner than a pixel.
+  function discSoftware(noise) {
+    const { abs, cos, sin, sqrt } = Math;
+    const { lerp, smoothstep } = MathLib;
+    return (s, x, y, z, pixel, grain, cloud, body, cut) => {
+      const ap = y + 0.102 - 0.166 * x * x;
+      const radial = sqrt(1.024 * x * x + 1.311 * ap * ap);
+      const edge = smoothstep(0.69, 0.962, abs(z));
+      if (!cut) {
+        const phase = 81 * (radial + 0.034 * z * z + 0.045 * (body - 0.53)) + 1.37 * cloud + 0.51 * grain;
+        const turn = sin(0.5 * phase);
+        const strand = noise(x * 8.93, y * 8.93, z * 26 + 4.6 * turn);
+        const cross = z * 17.2 + 6.5 * turn * x * y + 1.89 * body;
+        const threads = sin(cross) * (0.5 + 0.5 * sin(0.57 * cross + body));
+        const layer = 0.15 + 0.55 * (0.62 * strand + 0.27 * body + 0.11 * grain) + 0.23 * edge;
+        s.red = 161 + 85 * layer;
+        s.green = 185 + 52 * layer;
+        s.blue = 199 + 14 * layer;
+        s.light *=
+          0.773 +
+          0.242 * body +
+          0.115 * strand +
+          0.086 * grain +
+          0.072 * threads * (1 - smoothstep(1.3, 3.1, 81 * pixel));
+        s.shine *= 0.54;
+        return;
+      }
+      const drift = noise(x * 7.1 + cloud, y * 9.6, z * 5.5);
+      const radius = radial - 0.073 * z * z + 0.053 * (body - 0.5) + 0.021 * (drift - 0.5);
+      const ring = 164 * radius + 0.79 * cloud + 0.86 * drift + 0.89 * sin(27 * radius + 2.25 * grain);
+      const aa = 1 - smoothstep(1.42, 3.48, 164 * pixel);
+      const strand = 0.5 + 0.5 * sin(ring * 2.16 + 11.42 * z + 3.33 * body);
+      const curl = noise(radius * 114, z * 8.3 + grain, radial * 4 + x * 1.77);
+      const layer = smoothstep(-0.88, 0.27, cos(ring));
+      const height = z + 0.054 * (grain - 0.5);
+      const core = 1 - smoothstep(0.372, 0.587, sqrt(radius * radius + height * height) + 0.061 * (grain - 0.49));
+      const bands = 0.636 + aa * (0.282 * layer + 0.093 * strand + 0.26 * curl - 0.342);
+      const frost = noise(x * 66 + 0.62 * body, y * 66 + 0.62 * body, z * 18 + 0.62 * body);
+      const tone = 0.724 + 0.163 * body + 0.109 * cloud + 0.166 * grain + 0.143 * frost;
+      const gel = 0.28 * cloud + 0.26 * grain + 0.24 * drift + 0.14 * frost + 0.08 * body;
+      const glint = smoothstep(0.605, 0.864, 0.588 * frost + 0.412 * grain);
+      s.red = lerp(lerp((125 + 146 * bands) * tone, 212, edge), 79 + 129 * gel + 47 * glint, core);
+      s.green = lerp(lerp((132 + 122 * bands) * tone, 198, edge), 122 + 119 * gel + 63 * glint, core);
+      s.blue = lerp(lerp((127 + 94 * bands) * tone, 180, edge), 145 + 106 * gel + 68 * glint, core);
+      s.light = 1;
+      s.shine = 0;
+    };
+  }
   // Software rendering of the independent pulmonary reconstruction.
   // Map each section to its own mesh contour in millimetres. All tissue
   // coordinates stay on the unshifted lobe while the lobes are separated.
@@ -1996,7 +2374,9 @@
       neuralColors;
     // Screen x/y, reciprocal eye depth, shading, rim, signed depth on the cut.
     const stride = 6;
-    let skin, organsView, fragments, organDetail;
+    let skin, organsView, fragments, organDetail, regional;
+    const regionalMaterial = (batch) =>
+      batch.group === 'digestive' || (batch.kind === 2 && batch.group !== 'meninges');
     function allocate(w, h) {
       if (width === w && height === h && canvas.width === w && canvas.height === h) {
         image.data.fill(0);
@@ -2133,7 +2513,10 @@
             const t = ((u * za * tex[a + 1] + q * zb * tex[b + 1] + r * zc * tex[c + 1]) * tile.height) / inv;
             const distance = tile.pixels[Math.floor(t) * tile.width + Math.floor(s)] / 255;
             if (paint.fibrous) margin = 1 - MathLib.smoothstep(0.067, 0.53, 4 * distance);
-            else if (distance * 1000 * gutRange >= border) continue;
+            else {
+              margin = (distance * 1000 * gutRange) / border;
+              if (margin >= 1) continue;
+            }
           }
           depth[off] = inv;
           const shade = u * v[i + 3] + q * v[j + 3] + r * v[k + 3];
@@ -2149,6 +2532,9 @@
             target[p] = 160 * shade;
             target[p + 1] = 255 * rim;
             target[p + 2] = 255 * highlight;
+            // Until material resolution the spare alpha byte can distinguish
+            // the back wall from the outer coat, or carry the cut wall depth.
+            if (border) target[p + 3] = tile ? 255 * margin : inner ? 255 : 0;
             map[off] = id;
             continue;
           }
@@ -2338,7 +2724,8 @@
         map: translucent ? overlay : ids,
       };
       paint.skin = !!fragments && !translucent && !!batch.parts[0].skinStudy;
-      paint.deferred = paint.skin || (organDetail && !translucent && !ghost && !tint);
+      paint.deferred =
+        paint.skin || (organDetail && !translucent && !ghost && !tint && (!regional || regionalMaterial(batch)));
       const { positions, indices, normals, uvs } =
         paint.deferred && organDetail ? organsView.load(batch) : batch.geometry;
       if (batch.kind === 3 && !tint && !ghost) paint.muscle = positions;
@@ -2383,7 +2770,8 @@
         const wall =
           paint.deferred &&
           organDetail &&
-          (batch.group === 'heart' || batch.kind === 6 || batch.kind === 14 || batch.kind === 0);
+          batch.group !== 'discs' &&
+          (regional || batch.group === 'heart' || batch.kind === 6 || batch.kind === 14 || batch.kind === 0);
         const outlines = batch.group === 'digestive' || muscle || hair || wall ? [] : null;
         const projected = angled && obliqueSection(batch.geometry, selected, plane, 0, shift, outlines);
         const cut = angled
@@ -2393,15 +2781,12 @@
         if (batch.group === 'discs') paint.disc = discCoordinates(batch, cut);
         if (paint.skin) skin.section(batch.parts[0], cut, clipAxis, outlines);
         else if (paint.deferred && organDetail) {
+          const range = batch.group === 'digestive' ? gutRange : batch.kind === 14 ? 0.009 : 0.004;
           const field = wall
-            ? sectionField(
-                angled ? projected.planar : cut,
-                angled ? 2 : clipAxis,
-                outlines,
-                batch.kind === 14 ? 0.009 : 0.004,
-              )
+            ? sectionField(angled ? projected.planar : cut, angled ? 2 : clipAxis, outlines, range)
             : null;
-          organsView.section(selected, cut, field);
+          if (batch.group === 'digestive') paint.section = field;
+          organsView.section(selected, cut, field, paint.disc);
         } else if (outlines) paint.section = sectionField(cut, clipAxis, outlines, muscle ? 0.004 : gutRange);
         if (muscle) paint.fibrous = cut;
         if (paint.muscle) paint.muscle = cut;
@@ -2491,6 +2876,16 @@
       const w = Math.max(1, canvas.clientWidth),
         h = Math.max(1, canvas.clientHeight);
       const detailedSkin = opt.study && !moving;
+      // Gut and bone studies can also include vessels or other guides.
+      // Preserve their own renderers and process only the opaque tissue.
+      regional =
+        (!opt.motion || !!opt.printSize) &&
+        !opt.slab &&
+        (opt.tissueStudy ||
+          opt.only?.group === 'digestive' ||
+          refGroups[opt.only?.group]?.[0] === 'skeleton' ||
+          (opt.level === 2 && opt.plane)) &&
+        batches.some(({ batch, alpha }) => regionalMaterial(batch) && alpha >= 0.998);
       organDetail =
         !moving &&
         !opt.study &&
@@ -2498,7 +2893,8 @@
         !opt.where &&
         !opt.trace &&
         batches.length > 0 &&
-        (opt.renal ||
+        (regional ||
+          opt.renal ||
           opt.lung ||
           (camera.radius < 0.62 &&
             (batches.every((b) => cardiac.includes(b.batch.group)) ||
@@ -2563,7 +2959,19 @@
           const pixel =
             (2000 * camera.radius * Math.tan(0.5 * camera.fovY)) / (height * (camera.frameFraction || 1));
           if (detailedSkin) skin.resolve(image.data, ids, depth, width, height, pixel, fragments);
-          else organsView.resolve(image.data, ids, depth, width, height, pixel, fragments, view, neuralColors);
+          else
+            organsView.resolve(
+              image.data,
+              ids,
+              depth,
+              width,
+              height,
+              pixel,
+              fragments,
+              view,
+              neuralColors,
+              regional,
+            );
         }
         if (painted && pass) composite(pass === 2);
       }

@@ -3605,6 +3605,7 @@
         ref.render(camera, {
           arterialView,
           abdominalView,
+          tissueStudy: !!(digestive || bone),
           guide: digestive?.guide || heart?.outline || neural?.outline,
           neuralColors: neural?.colors,
           chamberCasts: ui.only === 'heart-chambers',

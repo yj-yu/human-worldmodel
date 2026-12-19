@@ -521,6 +521,54 @@ def test_end_on_cut_fits_the_muscle_and_tracks_depth_at_the_same_scale(studio):
     assert page.evaluate("view.getCamera()") == before
 
 
+def test_software_wall_and_bone_sections_retain_tissue_ids_on_a_phone(studio):
+    page, _ = studio
+    page.add_init_script("""const get=HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext=function(kind,...args) {
+            return kind==='webgl2'?null:get.call(this,kind,...args);
+        };""")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(STUDIO_URL + "#stomach-section")
+    page.evaluate("window.app=__HWM_STUDIO_API__; window.view=app.explorer; app.setAnimationPaused(true)")
+    assert not page.evaluate("app.isWebGL2Ready()")
+    # Measure only samples whose displayed surface is also pickable.
+    page.evaluate("""() => {
+        window.tones = () => {
+            const c=document.querySelector('canvas'), r=c.getBoundingClientRect();
+            const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+            const result={};
+            for(let y=0;y<c.height;y+=3) for(let x=0;x<c.width;x+=3){
+                const p=4*(y*c.width+x);
+                if(!pixels[p+3])continue;
+                const key=view.pick(r.x+(x+.5)*r.width/c.width,r.y+(y+.5)*r.height/c.height);
+                if(key)(result[key]??=new Set()).add(pixels[p+1]);
+            }
+            return Object.fromEntries(Object.entries(result).map(([key,set])=>[key,set.size]));
+        };
+    }""")
+    page.wait_for_function("view.getDigestiveMode()==='section' && tones().FJ2564>145")
+    assert page.evaluate("app.getDiagnostics().cutTriangles") > 0
+    initial = page.evaluate("view.getViewCode()")
+    page.fill("#slice-depth", "47")
+    page.wait_for_function("view.getSlice() && tones().FJ2564>145")
+    assert initial != page.evaluate("view.getViewCode()")
+
+    # Tongue and jaw use different materials in a shared oral section.
+    page.evaluate("location.hash='oral-cavity'")
+    page.wait_for_function("view.getDigestiveMode()==='oral' && tones().FJ2761>45")
+    oral = page.evaluate("tones()")
+    assert oral["FJ2761"] > 45 and oral["FJ3289"] > 140
+
+    # Preserve the distinct disc between the two cut vertebrae.
+    page.evaluate("location.hash='l4-l5-section'")
+    page.wait_for_function("view.getSpineMode()==='section' && tones().FJ3216>70")
+    column = page.evaluate("tones()")
+    assert min(column["FJ3165"], column["FJ3168"]) > 160 and column["FJ3216"] > 70
+    assert page.evaluate("code=>view.openViewCode(code)", initial)
+    page.wait_for_function("tones().FJ2564>145")
+    assert page.evaluate("view.getViewCode()") == initial
+
+
 def test_stomach_exposes_pickable_interior_across_slices(studio):
     page, _ = studio
     open_studio(page, "#system-digestive")
