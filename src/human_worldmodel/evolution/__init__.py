@@ -1,5 +1,76 @@
-"""AI Model Evolution Registry."""
+"""AI Model Evolution Registry, Champion-Challenger Arena, Pareto Optimizer & Virtual N-of-1 Trial Engine."""
 
+from human_worldmodel.evolution.arena import (
+    ARENA_SCHEMA_VERSION,
+    PHYSIOLOGICAL_BOUNDS,
+    SLOT_BENCHMARK_SPECS,
+    AdaptiveCalibrationChallenger,
+    ArenaBenchmarkReport,
+    BenchmarkDataset,
+    CandidateEvalResult,
+    EvolutionArena,
+    PromotionDecision,
+    SlotBenchmarkSpec,
+    VVUQMetrics,
+    audit_physiological_invariants,
+    compute_reproducibility_hash,
+    compute_vvuq_metrics,
+    decide_promotion,
+    load_challenger_plugin,
+)
+from human_worldmodel.evolution.optimizer import (
+    ALARA_SAFETY_NOTE,
+    CounterfactualParetoOptimizer,
+    OptimizationBounds,
+    ParetoOptimizationReport,
+    ParetoSolution,
+    SafetyConstraints,
+)
 from human_worldmodel.evolution.registry import AIEvolutionSlot, ModelEvolutionRegistry
+from human_worldmodel.evolution.trial import (
+    BUILTIN_TRIAL_ARMS,
+    TRIAL_ENDPOINTS,
+    ArmComparison,
+    TrialArmSpec,
+    TrialEndpointSummary,
+    VirtualNof1TrialEngine,
+    VirtualTrialReport,
+    get_builtin_trial_arm,
+    load_custom_arms_json,
+)
 
-__all__ = ["AIEvolutionSlot", "ModelEvolutionRegistry"]
+__all__ = [
+    "AIEvolutionSlot",
+    "ALARA_SAFETY_NOTE",
+    "ARENA_SCHEMA_VERSION",
+    "AdaptiveCalibrationChallenger",
+    "ArenaBenchmarkReport",
+    "ArmComparison",
+    "BUILTIN_TRIAL_ARMS",
+    "BenchmarkDataset",
+    "CandidateEvalResult",
+    "CounterfactualParetoOptimizer",
+    "EvolutionArena",
+    "ModelEvolutionRegistry",
+    "OptimizationBounds",
+    "PHYSIOLOGICAL_BOUNDS",
+    "ParetoOptimizationReport",
+    "ParetoSolution",
+    "PromotionDecision",
+    "SLOT_BENCHMARK_SPECS",
+    "SafetyConstraints",
+    "SlotBenchmarkSpec",
+    "TRIAL_ENDPOINTS",
+    "TrialArmSpec",
+    "TrialEndpointSummary",
+    "VVUQMetrics",
+    "VirtualNof1TrialEngine",
+    "VirtualTrialReport",
+    "audit_physiological_invariants",
+    "compute_reproducibility_hash",
+    "compute_vvuq_metrics",
+    "decide_promotion",
+    "get_builtin_trial_arm",
+    "load_challenger_plugin",
+    "load_custom_arms_json",
+]

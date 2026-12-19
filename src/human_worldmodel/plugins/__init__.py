@@ -17,6 +17,16 @@ from human_worldmodel.plugins.musculoskeletal_fem import (
 from human_worldmodel.plugins.neural_brain import NeuralBrainPlugin
 from human_worldmodel.plugins.registry import BioPluginRegistry
 from human_worldmodel.plugins.respiratory_renal import RespiratoryRenalPlugin
+from human_worldmodel.plugins.sdk import (
+    ConformanceCheckResult,
+    PluginValidationReport,
+    SDK_FORBIDDEN_EXTENSIONS,
+    SDK_FORBIDDEN_SUBSTRINGS,
+    ScaffoldResult,
+    scaffold_plugin,
+    validate_plugin,
+    validate_plugin_slug,
+)
 from human_worldmodel.plugins.worldmodel_surrogate import AIWorldModelSurrogatePlugin
 
 __all__ = [
@@ -25,13 +35,21 @@ __all__ = [
     "BioPluginMetadata",
     "BioPluginRegistry",
     "CardiovascularHemodynamicsPlugin",
+    "ConformanceCheckResult",
     "GenomicsVirtualCellPlugin",
     "ImagingAnatomyPlugin",
     "MetabolicHepaticPlugin",
     "MusculoskeletalBiomechanicsPlugin",
     "NeuralBrainPlugin",
     "NormalizedObservation",
+    "PluginValidationReport",
     "RespiratoryRenalPlugin",
+    "SDK_FORBIDDEN_EXTENSIONS",
+    "SDK_FORBIDDEN_SUBSTRINGS",
+    "ScaffoldResult",
     "TissueFEMPlugin",
     "bayesian_scalar_update",
+    "scaffold_plugin",
+    "validate_plugin",
+    "validate_plugin_slug",
 ]
