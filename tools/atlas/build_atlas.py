@@ -31,6 +31,8 @@ FOOTER = """  studio.AtlasData=Object.freeze({REF_INDEX,REF_DATA,MOTION_PARTS,MO
 
 def zigzag(out, difference):
     value = (difference << 1) ^ (difference >> 31)
+    if value >= 1 << 28:
+        raise ValueError("Coordinate outside the four-byte atlas encoding")
     while value > 127:
         out.append((value & 127) | 128)
         value >>= 7
@@ -112,7 +114,10 @@ def encode(meshes: list[Mesh], moving: bool, names: tuple[str, str] | None = Non
             manifest.append([0, 0])
             continue
         n, m = len(variant.points), len(variant.faces)
-        manifest.append([n, m] if moving else [part.id, part.name, part.fma, part.region, n, m, part.ko])
+        entry = [n, m] if moving else [part.id, part.name, part.fma, part.region, n, m, part.ko]
+        if variant.units != 32:
+            entry.append(variant.units)
+        manifest.append(entry)
         if not (0 <= variant.faces.min() <= variant.faces.max() < n):
             raise ValueError(f"Bad indices in {part.id}")
         vertices, indices = pack(variant.points.tolist(), variant.light.tolist(), variant.faces.tolist())

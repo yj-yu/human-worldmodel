@@ -36,10 +36,12 @@ class Part:
 @dataclass
 class Mesh:
     part: Part
-    points: np.ndarray  # uint16 triplets at 32 units/mm, in Studio axes
+    points: np.ndarray  # integer triplets in Studio axes, with an implicit world offset
     faces: np.ndarray
     light: np.ndarray | None = None  # one byte per vertex from the offline bake
     unrounded: np.ndarray | None = None  # for thin structures in the motion bake
+    motion_faces: np.ndarray | None = None
+    units: int = 32  # integer steps per millimetre
 
 
 def read_parts(directory: Path):
@@ -119,7 +121,7 @@ def boundary_edges(f):
     return int((count % 2 == 1).sum())
 
 
-def split_edges(v, f, *, curved=False):
+def split_edges(v, f, *, max_offset=0.0):
     """Share exactly one new vertex between the two faces of each edge."""
     edges = f[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
     a, b = edges.T
@@ -127,7 +129,7 @@ def split_edges(v, f, *, curved=False):
     pairs, inv = np.unique(key, return_inverse=True)
     p, q = divmod(pairs, len(v))
     e = (v[p] + v[q]) * 0.5
-    if curved:
+    if max_offset:
         # Cubic PN-triangle edge midpoints, using area-weighted normals.
         # Bound the offset near sharp cusps and keep every source vertex.
         x, y, z = v[f].transpose(1, 0, 2)
@@ -139,7 +141,13 @@ def split_edges(v, f, *, curved=False):
         edge = v[q] - v[p]
         a, b = normals[p], normals[q]
         delta = ((edge * b).sum(1)[:, None] * b - (edge * a).sum(1)[:, None] * a) / 8
-        limit = np.minimum(0.1, 0.1 * np.linalg.norm(edge, axis=1, keepdims=True))
+        limit = np.minimum(max_offset, 0.1 * np.linalg.norm(edge, axis=1, keepdims=True))
+        # A very narrow source triangle can invert if an edge moves by a
+        # sizeable fraction of its altitude. Apply the stricter neighbour's
+        # limit to their shared vertex, including on a second subdivision.
+        longest = np.linalg.norm(edge, axis=1)[inv].reshape(-1, 3).max(axis=1)
+        altitude = np.linalg.norm(face_normal, axis=1) / np.maximum(longest, 1e-10)
+        np.minimum.at(limit[:, 0], inv.ravel(), np.repeat(0.12 * altitude, 3))
         e += delta * np.minimum(1.0, limit / np.maximum(np.linalg.norm(delta, axis=1, keepdims=True), 1e-9))
         e = e.clip(v.min(0), v.max(0))
     u, w, z = inv.ravel().reshape(-1, 3).T + len(v)
@@ -230,22 +238,26 @@ def trim_eye_fragments(key, vertices, faces):
     return vertices[used], indices.reshape(-1, 3).astype(np.int32)
 
 
-# Isolated specks in the two upper second molars and ethmoid. Several of
-# these components collapse to points in the packed coordinate grid.
-SKULL_SPECKS = {"FJ1263": (1, 4), "FJ1275": (1, 12), "FJ3199": (17, 342)}
+# Isolated specks in the two upper second molars, ethmoid and taenia
+# mesocolica. Some collapse to points on the default coordinate grid.
+KNOWN_SPECKS = {"FJ1263": (1, 4), "FJ1275": (1, 12), "FJ3199": (17, 342), "FJ2569": (1, 8)}
 
 
-def trim_skull_fragments(key, vertices, faces):
+def trim_source_fragments(key, vertices, faces):
     a, b = faces[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2).T
     graph = csr_matrix((np.ones(len(a)), (a, b)), shape=(len(vertices),) * 2)
     _, labels = connected_components(graph, directed=False)
     x, y, z = vertices[faces].transpose(1, 0, 2)
     area = np.linalg.norm(np.cross(y - x, z - x), axis=1) * 0.5
     component = labels[faces[:, 0]]
-    small = np.bincount(component, weights=area) < 0.06  # square millimetres
+    size = np.bincount(component, weights=area)
+    small = size < 0.06  # square millimetres
+    if key == "FJ2569":
+        # Only remove the disconnected island containing repeated indices.
+        small = (size < 0.000007) & np.isin(np.arange(len(size)), component[area == 0])
     drop = small[component]
     kept = faces[~drop]
-    if (small.sum(), drop.sum()) != SKULL_SPECKS[key] or boundary_edges(kept):
+    if (small.sum(), drop.sum()) != KNOWN_SPECKS[key] or boundary_edges(kept):
         raise ValueError(f"Unexpected detached surface in {key}")
     used, indices = np.unique(kept, return_inverse=True)
     if not np.array_equal(np.ptp(vertices[used], axis=0), np.ptp(vertices, axis=0)):
@@ -253,11 +265,24 @@ def trim_skull_fragments(key, vertices, faces):
     return vertices[used], indices.reshape(-1, 3).astype(np.int32)
 
 
+# Keep the mesenteries, longitudinal bands, and fine pancreatic ducts at
+# source resolution. Subdivide the coarser exposed organs for close views.
+FINE_DIGESTIVE = frozenset(("FJ1896", "FJ2568", "FJ2569", "FJ2570", "FJ2630", "FJ3396", "FJ3397", "FJ3398"))
+ORAL_PARTS = frozenset(("FJ1252", "FJ1253", "FJ2761", "FJ2765", "FJ2766", "FJ2767", "FJ2768", "FJ2814"))
+
+
 def simplify(v, f, part: Part):
     g = part.surface
+    if part.region == "digestive":
+        if part.id in FINE_DIGESTIVE:
+            return v, f
+        v, f = split_edges(v, f, max_offset=0.48)
+        if part.id in ORAL_PARTS or part.id in ("FJ2563", "FJ2564"):
+            v, f = split_edges(v, f, max_offset=0.16)
+        return v, f
     if part.region == "skull":
         if part.name.endswith(" tooth"):
-            return split_edges(v, f, curved=True)
+            return split_edges(v, f, max_offset=0.1)
         return v, f
     # Retain the cortical folds, valve leaflets, fine coronary and cerebral
     # branches, bronchial trees and shared boundaries of liver segments.
@@ -272,7 +297,6 @@ def simplify(v, f, part: Part):
     ratios = {
         "bone": 0.44,
         "muscle": 0.12,
-        "digestive": 0.42,
     }
     target = max(44, int(len(f) * ratios.get(g, 0.13)))
     if g == "muscle":
@@ -301,8 +325,8 @@ def display_mesh(part: Part, blob: bytes) -> Mesh:
     verts, faces = parse_obj(blob)
     if part.id in STRAY_EYE_FACES:
         verts, faces = trim_eye_fragments(part.id, verts, faces)
-    if part.id in SKULL_SPECKS:
-        verts, faces = trim_skull_fragments(part.id, verts, faces)
+    if part.id in KNOWN_SPECKS:
+        verts, faces = trim_source_fragments(part.id, verts, faces)
     vs, fs = simplify(verts, faces, part)
     if part.id in ("FJ3411", "FJ3413"):
         # Reduce the gap where the two simplified great vessel rims meet.
@@ -315,20 +339,46 @@ def display_mesh(part: Part, blob: bytes) -> Mesh:
         raise ValueError(f"Unexpected boundary in {part.id}")
     if part.surface == "muscle" and np.ptp(vs, axis=0).max() >= 70:
         vs = muscle_surface(vs, fs)
-    quantized = np.round((vs + ORIGIN) * 32)
-    if not (np.isfinite(quantized).all() and 0 <= quantized.min() <= quantized.max() <= 65535):
+    # Preserve source digits on thin sheets. A global finer grid would
+    # inflate every frame and every part for a small handful of surfaces.
+    units = 32
+    if part.id in FINE_DIGESTIVE or part.id in ("FJ3199", "FJ3269"):
+        units = 10000
+    if part.id in ORAL_PARTS:
+        units = 40000  # two splits, retaining fractional edge midpoints
+    quantized = np.round((vs + ORIGIN) * units)
+    precision = np.dtype("<u4" if units != 32 else "<u2")
+    if not (np.isfinite(quantized).all() and 0 <= quantized.min() <= quantized.max() <= np.iinfo(precision).max):
         raise ValueError(f"Coordinates out of range for {part.id}")
+    if part.region == "digestive":
+        # Validate each subtriangle against its original face, including
+        # integer packing and the WebGL Float32 conversion to metres.
+        x, y, z = verts[faces].transpose(1, 0, 2)
+        refs = np.cross(y - x, z - x)
+        shown = ((quantized - ORIGIN * units) / (1000 * units)).astype("f4").astype("f8")
+        x, y, z = shown[fs].transpose(1, 0, 2)
+        normals = np.cross(y - x, z - x).reshape(-1, len(faces), 3)
+        if (np.sum(refs * normals, axis=-1) <= 0).any():
+            raise ValueError(f"Degenerate or folded digestive triangle in {part.id}")
     # Quantizing tiny laryngeal folds before decimation creates coincident
     # positions that prevent edge collapses. Keep their source coordinates
     # until the drag mesh has also been simplified.
-    original = vs + ORIGIN if part.id in LARYNX or eye_mesh(part) or part.region == "skull" else None
-    return Mesh(part, quantized.astype("<u2"), fs.astype(np.int32), unrounded=original)
+    keep = part.id in LARYNX or eye_mesh(part) or part.region == "skull"
+    original = vs + ORIGIN if keep else None
+    # Split edges append vertices without changing any source indices.
+    # Decimate the source topology directly during whole-body motion.
+    raw = part.region == "digestive"
+    return Mesh(
+        part, quantized.astype(precision), fs.astype(np.int32),
+        unrounded=verts + ORIGIN if raw else original,
+        motion_faces=faces if raw else None, units=units,
+    )
 
 
 def motion_mesh(mesh: Mesh) -> Mesh | None:
     """Keep the part ordering even when a tiny element is omitted in motion."""
-    p = mesh.unrounded if mesh.unrounded is not None else mesh.points.astype(np.float64) / 32
-    f = mesh.faces
+    p = mesh.unrounded if mesh.unrounded is not None else mesh.points.astype(np.float64) / mesh.units
+    f = mesh.faces if mesh.motion_faces is None else mesh.motion_faces
     m = len(f)
     g = mesh.part.surface
 
@@ -364,6 +414,8 @@ def motion_mesh(mesh: Mesh) -> Mesh | None:
         ratio = 0.026
     if mesh.part.id in LARYNX:
         ratio = 0.009
+    if mesh.part.region == "digestive":
+        ratio = 0.02 if mesh.part.id in FINE_DIGESTIVE else 0.033
     if mesh.part.region == "skull":
         ratio = 0.0053 if mesh.part.name.endswith(" tooth") else 0.023
     if eye_mesh(mesh.part):

@@ -77,7 +77,7 @@ assert.equal(REF_INDEX.length, 2234);
 assert.equal(MOTION_PARTS.length, REF_INDEX.length);
 const triangleCount = (atlas) => atlas.parts.reduce((n, p) => n + p.m, 0);
 assert.ok(triangleCount(reduced) < triangleCount(ref) * 0.25);
-assert.ok(triangleCount(ref) >= 4_740_410);
+assert.ok(triangleCount(ref) >= 5_077_832);
 assert.ok(triangleCount(reduced) < 150_000);
 assert.equal(ref.groups.get('pectorals').triangles, 20992);
 // The 16-bit escape in the stream encodes a distance, not a vertex ID.
@@ -94,6 +94,35 @@ for (const [name, count, triangles] of [['arteries', 281, 677_520], ['veins', 25
   assert.equal(batch.triangles, triangles);
 }
 
+// The thin mesenteries and oral structures have their own precision.
+const digestive = ref.groups.get('digestive');
+assert.equal(digestive.parts.length, 81);
+assert.equal(digestive.triangles, 397_214);
+assert.equal(new Set(digestive.parts.map(p => AtlasRenderer.partFinish(p)[3])).size, 16);
+assert.equal(REF_INDEX.find(row => row[0] === 'FJ3396')[7], 10_000);
+assert.equal(REF_INDEX.find(row => row[0] === 'FJ2814')[7], 40_000);
+assert.equal(MOTION_PARTS.length, MOTION_PARTS.filter(row => row.length === 2).length);
+for (const p of digestive.parts) {
+  const { positions: v, indices } = digestive.geometry;
+  const coat = AtlasRenderer.partFinish(p);
+  assert.ok(coat[3] >= 20 && coat[3] <= 35);
+  for (let t = p.start; t < p.start + 3 * p.m; t += 3) {
+    const a = indices[t] * 3, b = indices[t + 1] * 3, c = indices[t + 2] * 3;
+    const x = v[b] - v[a], y = v[b+1] - v[a+1], z = v[b+2] - v[a+2];
+    const u = v[c] - v[a], s = v[c+1] - v[a+1], w = v[c+2] - v[a+2];
+    assert.ok(y*w !== z*s || z*u !== x*w || x*s !== y*u, p.key + ' collapsed during packing');
+  }
+}
+const stomach = digestive.parts.find(p => p.key === 'FJ2564');
+assert.equal(stomach.m, 28960);
+for (let axis = 0; axis < 3; axis++) {
+  const outlines = [];
+  const cap = sectionTriangles(digestive.geometry, [stomach], axis, stomach.bounds.center[axis], outlines);
+  assert.ok(cap.length && outlines.length === 1);
+  const tile = AtlasRenderer.sectionField(cap, axis, outlines, .006);
+  assert.ok(tile.coords.every(x => x >= 0 && x <= 1));
+  assert.ok(tile.pixels.some(x => x < 30) && tile.pixels.some(x => x > 190 && x < 255));
+}
 assert.equal(ref.groups.get('heart').triangles, 66784);
 assert.equal(ref.groups.get('valves').triangles, 34778);
 assert.equal(ref.groups.get('liver').triangles, 137338);

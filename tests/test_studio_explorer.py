@@ -222,6 +222,24 @@ def test_bone_section_keeps_materials_and_selection(studio):
     assert page.evaluate("!view.getSlice()")
 
 
+def test_stomach_exposes_pickable_interior_across_slices(studio):
+    page, _ = studio
+    open_studio(page, "#system-digestive")
+    assert page.evaluate("view.visit('FJ2564')")
+    page.wait_for_function("view.getIsolated()==='FJ2564' && !view.getMotion()")
+    page.click("#cut")
+    for depth in ("57", "42"):
+        page.fill("#slice-depth", depth)
+        assert rendered_frame(page)["cutTriangles"] > 0
+        assert page.evaluate("view.getSelection()") == "FJ2564"
+        assert page.evaluate("""() => {
+            const box = document.querySelector('canvas').getBoundingClientRect();
+            return view.pick(box.x + .55*box.width, box.y + .47*box.height);
+        }""") == "FJ2564"
+    page.click("#close-cut")
+    assert not page.evaluate("view.getSlice()")
+
+
 def test_selection_and_context_recovery(studio):
     page, _ = studio
     open_studio(page, "#heart-section")

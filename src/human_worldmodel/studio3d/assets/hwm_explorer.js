@@ -2517,6 +2517,12 @@
           'Explore the three tissue layers and the structures embedded in them. Select a gland, nerve or follicle to see its role.';
         desc = language.about(p ? info.key : 'skin', p?.about || guide);
       } else if (p) {
+        if (ui.cut && p.group === 'digestive') {
+          const note = language.ko
+            ? '벽의 두께와 안쪽 주름, 표면의 미세 혈관은 설명을 위해 표현했습니다.'
+            : 'Wall thickness, folds and fine surface vessels are illustrative.';
+          desc = [desc, note].filter(Boolean).join(' ');
+        }
         const code = toothCode(p.key);
         tag = [code ? 'FDI ' + code : language.region(p.lungStudy ? 'Lung study' : p.group), p.fma, p.key]
           .filter(Boolean)

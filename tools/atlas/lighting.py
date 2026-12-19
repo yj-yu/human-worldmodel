@@ -28,7 +28,12 @@ def bake(meshes: list[Mesh]):
             group = "brain"
         if group in ("arteries", "veins"):
             group = "vessels"
-        groups[group].append((mesh.points.astype(np.float32) / 32 - ORIGIN, mesh.faces, mesh))
+        # These are alternate, overlapping records for the pancreas and
+        # duct. Baking them against each other would blacken both surfaces.
+        if mesh.part.id in ("FJ1895", "FJ1896"):
+            group = "pancreas"
+        positions = mesh.points.astype(np.float64) / mesh.units - ORIGIN
+        groups[group].append((positions, mesh.faces, mesh))
     for group, items in groups.items():
         occlusion(group, items)
 
@@ -64,7 +69,7 @@ def occlusion(group, items):
         "vessels": 5,
         "digestive": 22,
     }.get(group, 8.0)
-    samples = 80 if group in ("cardiac", "brain", "liver", "kidney") else 36
+    samples = 80 if group in ("cardiac", "brain", "liver", "kidney", "digestive") else 36
     rng = np.random.default_rng(78150)
     i = np.arange(samples) + 0.5
     dist = np.sqrt(i / samples)

@@ -194,6 +194,9 @@
     return new Float32Array(triangles);
   }
 
+  // Root, bone and gingiva overlap in the source. Rank only the cut
+  // faces so coplanar fragments cannot alternate as the camera turns.
+  const cutRank = (finish) => (finish === 1 ? -1 : finish === 32 ? 1 : 0);
   function createCutSurface(gl) {
     const buffer = gl.createBuffer(),
       vao = gl.createVertexArray();
@@ -219,24 +222,47 @@
         const neural = organ >= organs.brain && organ <= organs.ventricles;
         const kidney = organ === organs.kidney;
         const contours =
-          batch.kind === 0 || batch.kind === 2 || batch.group === 'heart' || neural || kidney ? [] : null;
+          batch.kind === 0 ||
+          batch.kind === 2 ||
+          batch.group === 'heart' ||
+          neural ||
+          kidney ||
+          organ === organs.digestive
+            ? []
+            : null;
         const vertices = sectionTriangles(batch.geometry, members || batch.parts, d, position, contours);
         count = vertices.length / 4;
         if (count) {
           gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
           gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.DYNAMIC_DRAW);
           if (contours) {
-            const tile = sectionField(vertices, d, contours, kidney ? 0.015 : 0.004);
+            const tile = sectionField(
+              vertices,
+              d,
+              contours,
+              kidney ? 0.015 : organ === organs.digestive ? gutRange : 0.004,
+            );
+            const ranked = batch.group === 'skull' || batch.group === 'digestive';
+            let uv = tile.coords;
+            if (ranked) {
+              const rank = new Map(batch.parts.map((p) => [p.id, cutRank(partFinish(p)?.[3])]));
+              uv = new Float32Array(count * 3);
+              for (let j = 0; j < count; j++) {
+                uv[3 * j] = tile.coords[2 * j];
+                uv[3 * j + 1] = tile.coords[2 * j + 1];
+                uv[3 * j + 2] = rank.get(vertices[j * 4 + 3]) || 0;
+              }
+            }
             if (!field) {
               field = sectionTexture(gl);
               coords = gl.createBuffer();
               gl.bindVertexArray(vao);
               gl.bindBuffer(gl.ARRAY_BUFFER, coords);
               gl.enableVertexAttribArray(4);
-              gl.vertexAttribPointer(4, 2, gl.FLOAT, false, 8, 0);
+              gl.vertexAttribPointer(4, ranked ? 3 : 2, gl.FLOAT, false, 0, 0);
             }
             gl.bindBuffer(gl.ARRAY_BUFFER, coords);
-            gl.bufferData(gl.ARRAY_BUFFER, tile.coords, gl.DYNAMIC_DRAW);
+            gl.bufferData(gl.ARRAY_BUFFER, uv, gl.DYNAMIC_DRAW);
             gl.activeTexture(gl.TEXTURE3);
             gl.bindTexture(gl.TEXTURE_2D, field);
             gl.texImage2D(
@@ -842,6 +868,7 @@
         screen[k + 5] =
           !cap && plane ? ((v[j + clipAxis] + shift[clipAxis]) * plane[clipAxis] + plane[3]) * inv : 1;
         if (cap) {
+          screen[k + 2] *= 1 - 0.00002 * cutRank(finishes[v[j + 3]]?.[3]);
           screen[k + 3] = 1.12;
           screen[k + 4] = 0;
           continue;
@@ -901,7 +928,16 @@
         ey = (ax - cx) / area;
       const { alpha, ghost, shell, target, map } = paint;
       const coat = paint.usePalette && finishes[id];
-      const rgb = paint.assembledEye && coat?.[3] === 12 ? [10, 16, 19] : coat || paint.rgb;
+      const border = coat && gutWalls[coat[3] - 20];
+      const tile = border && paint.section;
+      const inner = border && !tile && area < 0 && plane;
+      const rgb = inner
+        ? [185, 74, 66]
+        : tile
+          ? [249, 186, 141]
+          : paint.assembledEye && coat?.[3] === 12
+            ? [10, 16, 19]
+            : coat || paint.rgb;
       const highlight = !ghost && (overId === id ? 0.17 : partId === id ? 0.075 : 0);
       for (let y = bottom; y <= top; y++) {
         let u = (left + 0.5 - cx) * dx + (y + 0.5 - cy) * dy,
@@ -912,6 +948,17 @@
           if (u < 0 || q < 0 || r < 0) continue;
           const inv = u * za + q * zb + r * zc;
           if (inv <= depth[off] || u * sa + q * sb + r * sc < 0) continue;
+          if (tile) {
+            // Perspective-correct lookup in the same contour field as GL.
+            const a = i / 3,
+              b = j / 3,
+              c = k / 3,
+              tex = tile.coords;
+            const s = ((u * za * tex[a] + q * zb * tex[b] + r * zc * tex[c]) * tile.width) / inv;
+            const t = ((u * za * tex[a + 1] + q * zb * tex[b + 1] + r * zc * tex[c + 1]) * tile.height) / inv;
+            if (tile.pixels[Math.floor(t) * tile.width + Math.floor(s)] * ((1000 * gutRange) / 255) >= border)
+              continue;
+          }
           depth[off] = inv;
           const shade = u * v[i + 3] + q * v[j + 3] + r * v[k + 3];
           const rim = u * v[i + 4] + q * v[j + 4] + r * v[k + 4];
@@ -1017,7 +1064,10 @@
       const exterior = batch.kind === 1;
       const lobe = batch.parts[0].isLobe;
       const guide =
-        (lobe && alpha < 0.13) || (arterialView === 1 && batch.kind === 6) || (abdominalView > 1 && alpha < 0.13);
+        (batch.group === 'digestive' && alpha < 0.13) ||
+        (lobe && alpha < 0.13) ||
+        (arterialView === 1 && batch.kind === 6) ||
+        (abdominalView > 1 && alpha < 0.13);
       const rgb = tint || (guide ? [86, 184, 214] : exterior ? [50, 137, 161] : batch.color.map((c) => c * 255));
       const translucent = alpha < 0.998;
       const paint = {
@@ -1025,8 +1075,10 @@
         alpha,
         assembledEye: clearEye,
         usePalette:
+          !guide &&
           !tint &&
-          (batch.kind === 13 ||
+          (batch.group === 'digestive' ||
+            batch.kind === 13 ||
             (batch.kind === 0 && !lobe) ||
             batch.kind === 2 ||
             (abdominalView === 1 && batch.group === 'liver') ||
@@ -1059,14 +1111,17 @@
         }
       }
       if (!plane || ghost || guide || [1, 4, 8].includes(batch.kind)) return;
+      const outlines = batch.group === 'digestive' ? [] : null;
       const cut = sectionTriangles(
         batch.geometry,
         selected,
         clipAxis,
         -plane[3] / plane[clipAxis] - shift[clipAxis],
+        outlines,
       );
       if (!cut.length) return;
       paint.eye = null;
+      if (outlines) paint.section = sectionField(cut, clipAxis, outlines, gutRange);
       transform(
         cut,
         null,
@@ -1791,6 +1846,7 @@
     }
   }
   function partFinish(part) {
+    if (part.group === 'digestive') return gutPalette.get(part.key) || gutPalette.get(part.fma);
     if (part.group === 'liver' && segmentTones[part.fma]) return [...segmentTones[part.fma], 7];
     if (eyeFinish.has(part.key)) return eyeFinish.get(part.key);
     if (circleParts.has(part.key)) return [255, 182, 66, 6];
@@ -1966,8 +2022,311 @@
     'lung-bronchi': 17,
   });
 
+  // One finish per tissue, regardless of the number of FJ elements in
+  // each FMA subdivision. Units on the illustrative rim are shader mm.
+  const gutPalette = new Map();
+  for (const [coat, keys] of [
+    [[216, 116, 105, 20], [2564]], // stomach
+    [[195, 132, 113, 21], [2563]], // oesophagus
+    [[228, 151, 116, 22], [2573]], // duodenum
+    [
+      [228, 137, 109, 23],
+      ['FMA16981', 'FMA16982', 'FMA16983'],
+    ], // jejunum
+    [
+      [218, 151, 126, 24],
+      ['FMA14964', 'FMA14965', 'FMA14966'],
+    ], // ileum
+    [
+      [203, 136, 121, 25],
+      [2566, 2567, 2572, 2599],
+    ], // colon and ileocaecal junction
+    [[208, 113, 106, 26], [2571]],
+    [[211, 129, 121, 27], [2565]],
+    [
+      [244, 196, 149, 28],
+      [2568, 2569, 2570],
+    ], // longitudinal bands
+    [
+      [237, 169, 100, 29],
+      [1895, 2629],
+    ], // pancreas
+    [
+      [111, 212, 198, 30],
+      [1896, 2630],
+    ], // ducts
+    [
+      [242, 202, 139, 31],
+      [3396, 3397, 3398],
+    ], // mesenteries
+    [
+      [201, 93, 99, 32],
+      [1252, 1253],
+    ], // gingiva
+    [[206, 92, 98, 33], [2761]], // tongue
+    [
+      [231, 160, 108, 34],
+      [2765, 2766, 2767, 2768],
+    ],
+    [[180, 76, 82, 35], [2814]],
+  ]) {
+    for (const key of keys) gutPalette.set(typeof key === 'number' ? 'FJ' + key : key, coat);
+  }
+  // The source encloses these organs as solids. Keep the outer contour
+  // and expose the far wall on a cut by giving the cap a diagrammatic
+  // margin. Use the same profile in the GL, ID and software passes.
+  const gutWalls = [3.9, 2.48, 2.03, 1.84, 1.47, 2.52, 2.67, 1.29];
+  const gutRange = 0.006;
+  const gutSection = `
+    float rimDepth=0.,margin=0.;
+    if(cutting&&organ==${organs.digestive}){
+      int lining=int(texelFetch(materialCodes,ivec2(id&255,id>>8),0).a)-20;
+      if(lining>=0&&lining<8){
+        const float border[8]=float[8](${gutWalls.join(',')});
+        margin=border[lining];
+        rimDepth=texture(sectionEdges,weave.xy).r*${(gutRange * 1000).toFixed(1)};
+        if(rimDepth>=margin)discard;
+      }
+    }
+  `;
+  const digestiveMaterial = `
+        ${gutSection}
+        vec3 p=local*1000.-vec3(0.,1179.,0.);
+        float px=max(length(dFdx(p)),length(dFdy(p)));
+        float macro=1.-smoothstep(.16,.65,px);
+        float cloud=noise3(.046*p);
+        vec3 q=p+2.2*(vec3(cloud,noise3(p*.073),noise3(p*.081+5.))-.5);
+        float body=noise3(q*.14);
+        float tissue=noise3(q*.502+.626*body);
+        float film=noise3(p*1.421+.309*cloud);
+        float grain=noise3(p*5.81);
+        float salt=noise3(p*14.53);
+        vec2 network=vec2(0.);
+        if(!cutting&&(finish<30||finish==31||finish==32)){
+          vec3 weight=N*N;weight*=weight;
+          weight/=dot(weight,vec3(1.));
+          vec3 uv=(p+.34*(q-p)+.223*(tissue-.5))/96.;
+          network=texture(serosa,uv.zy).rg*weight.x+
+            texture(serosa,uv.xz+.661).rg*weight.y+
+            texture(serosa,uv.xy+.314).rg*weight.z;
+        }
+        float tinting=.729+.218*cloud+.148*body+.093*tissue+.056*film+.038*grain;
+        float wet=smoothstep(.22,.73,.58*body+.42*film);
+        gloss=.127+.065*tissue+.048*(1.-wet);
+        spec=.021+.008*film;
+        wrap=.39;
+        if(finish>=20&&finish<=27){
+          // Folds run around the lesser curvature. The mesh is a closed
+          // envelope, so only a clipped view reveals this shaded interior.
+          float gastric=finish==20?1.:0.;
+          vec2 center=vec2(.921*q.x,q.y)+vec2(3.,-3.);
+          float radius=length(center);
+          float arc=atan(center.y,center.x);
+          float u=finish==20?radius:finish==21?q.x+.33*q.z:q.y;
+          float v=finish==20?arc*42.:finish==21?q.y:q.x+.36*q.z;
+          float w=q.z+(2.32+2.*gastric)*(cloud-.5);
+          vec3 map=vec3(u,v,w)+.52*(tissue-.5);
+          float longFiber=noise3(map*vec3(1.036,.113,.926)+.37*body);
+          float fine=noise3(map*vec3(3.236,.26,3.18)+.396*longFiber);
+          if(cutting){
+            float x=rimDepth/margin;
+            float boundary=x+.055*(film-.5);
+            float smoothMuscle=smoothstep(.026,.13,boundary);
+            float coat=smoothstep(.47,.59,boundary);
+            float lining=smoothstep(.61,.74,boundary);
+            float relief=sin(62.*boundary+1.53*tissue)*.5+.5;
+            vec3 wall=mix(vec3(1.,.904,.718),vec3(.829,.397,.272),smoothMuscle);
+            wall=mix(wall,vec3(1.,.775,.501),coat);
+            wall=mix(wall,vec3(.861,.359,.264),lining);
+            wall*=.88+.16*film+.089*grain+.074*relief;
+            color=wall*(1.-.19*smoothstep(.8,1.,x));
+            N=microNormal(N,.000036*tissue+.000027*relief);
+            gloss=.34;spec=.011;
+          }else if(!gl_FrontFacing&&any(notEqual(plane.xyz,vec3(0.)))){
+            vec3 groove=map*vec3(.156,.043,.173);
+            float broad=noise3(groove+vec3(.57*body,.094*tissue,.16));
+            float strip=noise3(groove*vec3(1.91,1.42,1.85)+.46*broad+.14*body);
+            float ripple=mix(strip,broad,.72);
+            float relief=smoothstep(.179,.736,ripple);
+            float crease=1.-smoothstep(.025,.271,abs(ripple-.449));
+            if(finish==20){
+              // Bend the long folds around the stomach. Mapping the phase
+              // onto a circle avoids a seam across the greater curvature.
+              float bend=atan(p.y-3.,p.x+3.);
+              float r=36.+30.*smoothstep(-1.65,-.19,bend)-32.*smoothstep(.30,1.14,bend);
+              float z=77.-33.*smoothstep(-1.15,0.,bend)-13.*smoothstep(.18,1.24,bend);
+              vec2 ray=vec2(length(p.xy+vec2(3.,-3.))-r,p.z-z);
+              float phi=atan(ray.y,ray.x+1.e-5);
+              vec3 tube=vec3(ray*(5.1/max(1.,length(ray))),bend*2.73);
+              float large=noise3(tube);
+              float meander=noise3(tube*2.1+.49*body);
+              float wave=23.*phi+10.2*large+4.31*meander+1.33*body+.84*tissue;
+              float ridge=.5+.336*cos(wave)+.164*cos(17.*phi+9.21*broad+.88*body);
+              float pinch=smoothstep(.46,.856,ridge);
+              float ends=smoothstep(.14,.53,.62*body+.38*large);
+              ends*=smoothstep(5.,19.,length(ray));
+              relief=mix(relief,ridge,.821*ends);
+              crease=mix(crease,1.-pinch,.717*ends);
+            }
+            float papilla=noise3(p*2.392+.45*longFiber);
+            float pits=smoothstep(.699,.856,.63*grain+.37*salt);
+            vec3 lining=mix(vec3(.593,.186,.136),vec3(1.054,.536,.417),.54*relief+.27*film+.19*papilla);
+            float shadow=smoothstep(0.,6.,planeDist*1000.);
+            color=lining*tinting*(.72+.28*shadow-.236*crease-.136*pits*macro);
+            float bump=(.96*relief-1.06*crease)*(.54+.855*gastric)+.083*longFiber+.037*papilla;
+            N=microNormal(N,bump*.001);
+            N=organicNormal(N,p*1.44,.087);
+            gloss=.14+.096*grain;spec=.022;wrap=.437;
+          }else{
+            // Fine, crossed fibres below a continuous serosal highlight.
+            float crossGrain=noise3(map*vec3(.138,1.147,1.543)+.354*body);
+            float veil=.66*longFiber+.34*crossGrain;
+            float pearly=smoothstep(.596,.819,.54*veil+.297*film+.163*fine);
+            float lining=.57+.264*body+.393*veil;
+            color*=tinting*(.908+.105*veil+.084*fine);
+            color+=vec3(.089,.176,.141)*pearly;
+            color-=lining*(vec3(.053,.239,.154)*network.x+vec3(.204,.134,.055)*network.y);
+            color=mix(color,vec3(1.,.748,.602),.096*rim+.076*wet);
+            N=microNormal(N,.00013*veil+.000036*fine+.000105*body);
+            N=organicNormal(N,p*1.384,.103);
+          }
+        }else if(finish==29||finish==31||finish==34){
+          // Fat and glandular tissue have differently sized lobules.
+          float scale=finish==29?.357:finish==34?.529:.388;
+          vec3 seed=q*scale+.162*tissue+vec3(.171*body,.63*noise3(p*.227),.715*tissue);
+          vec2 cell=lobules(seed);
+          vec2 lobule=lobules(.42*seed+.413*grain);
+          float ridge=1.-smoothstep(.017,.148,cell.y-cell.x);
+          float lobe=1.-smoothstep(.14,.797,cell.x);
+          float septum=1.-smoothstep(.024,.128,abs(.54-body));
+          float fill=.31*lobe+.183*film+.072*grain+.31*body+.16*cloud;
+          color=mix(color*vec3(.89,.693,.75),color*vec3(1.14,1.264,1.49),fill);
+          float planeMark=smoothstep(.026,.119,lobule.y-lobule.x);
+          color*=tinting*(.945-.061*ridge-.037*septum+.086*planeMark);
+          color-=vec3(.107,.179,.079)*(network.x+.67*network.y);
+          color+=vec3(.163,.144,.094)*smoothstep(.546,.803,tissue)*ridge;
+          if(finish==31)color=mix(color,vec3(.982,.821,.644),.262);
+          N=microNormal(N,.000212*lobe-.000056*ridge+.000138*film+.000034*grain+.000366*body+.000043*planeMark);
+          N=organicNormal(N,p*2.34,.109);
+          gloss=.185+.185*grain;spec=.017;
+        }else if(finish==28||finish==30){
+          color*=tinting;
+          if(finish==28)color+=vec3(.109,.122,.093)*(tissue-.47);
+          else color+=vec3(.056,.147,.105)*rim;
+          N=organicNormal(N,p*.561,.157);
+        }else{
+          // Tongue papillae are strongest on the dorsal surface.
+          vec4 cell=skinCell(p.xz*1.425+vec2(.19*body,.18*film));
+          float top=finish==33?smoothstep(-.14,.65,N.y):0.;
+          float midline=p.x+.32+.91*(body-.5)+.264*(film-.5);
+          float sulcus=top*exp(-midline*midline/.524)*smoothstep(9.,25.,p.z)*(1.-smoothstep(56.,72.,p.z));
+          float bud=1.-smoothstep(.042,.532,cell.z);
+          float streak=noise3(q*vec3(1.932,.336,1.612));
+          float blush=noise3(.241*q+vec3(.52*body));
+          color*=tinting*(.92+.16*streak);
+          color+=vec3(.156,.066,.072)*(blush-.46);
+          color=mix(color,vec3(.956,.734,.638),(.047+.322*bud+.108*grain+.233*blush)*top);
+          color*=1.-.327*sulcus;
+          color+=vec3(.047,.121,.113)*rim-vec3(.105,.069,.031)*(network.y+.622*network.x);
+          N=microNormal(N,.000123*top*bud+.000033*film+.000032*streak-.000352*sulcus);
+          N=organicNormal(N,p*3.68,.119);
+          gloss=.169+.085*film;spec=.018;
+          if(cutting&&finish==33){
+            // Directional fascicles and pale sheets inside the tongue.
+            vec2 fibers=p.yz-vec2(330.,26.);
+            float ray=atan(fibers.x,fibers.y);
+            vec3 core=vec3(length(fibers)*.346,ray*23.,p.x*1.78);
+            float bundles=noise3(core+vec3(1.1*body,2.95*tissue,.65*film));
+            float thread=noise3(core*3.42+.385*bundles);
+            float light=smoothstep(.47,.864,.813*bundles+.187*thread);
+            float shell=1.-smoothstep(.041,.121,texture(sectionEdges,weave.xy).r);
+            color=mix(vec3(.68,.209,.193),vec3(.939,.709,.543),.14*film+.10*thread+.35*light+.21*shell);
+            color*=tinting;
+            N=microNormal(N,.000035*thread+.000091*bundles);
+          }
+        }
+  `;
+
+  // Faint branching colour under the serosa. The repeating pattern has no
+  // anatomical IDs, flow values or vessel paths. The eight gastric trunks
+  // in the vascular view come directly from the separate atlas meshes.
+  function serosaPattern(n = 1024) {
+    const pixels = new Uint8Array(n * n * 2);
+    let seed = 47389;
+    const rand = () => {
+      seed = (Math.imul(1664525, seed) + 1013904223) | 0;
+      return (seed >>> 0) / 4294967296;
+    };
+    const vary = () => 2 * rand() - 1;
+    const scale = n / 96;
+    function line(x, y, angle, radius, length, depth, channel, power) {
+      const phase = 6.28 * rand(),
+        step = 0.053;
+      let splay = rand() < 0.5 ? -1 : 1,
+        fork = length * (0.12 + 0.16 * rand());
+      let drift = 0;
+      for (let s = 0; s < length; s += step) {
+        const t = s / length;
+        const r = radius * (1 - 0.79 * t) * scale;
+        const strength = power * Math.min(1, 5 * (1 - t), depth === 3 ? 6 * t : 1);
+        const a = x * scale,
+          b = y * scale;
+        for (let py = Math.floor(b - r - 0.8); py <= b + r + 0.8; py++)
+          for (let px = Math.floor(a - r - 0.8); px <= a + r + 0.8; px++) {
+            const u = px + 0.5 - a,
+              v = py + 0.5 - b;
+            const weight = Math.min(1, 1.7 * r, r + 0.8 - Math.sqrt(u * u + v * v));
+            if (weight <= 0) continue;
+            const i = (((py + n) % n) * n + ((px + n) % n)) * 2 + channel;
+            pixels[i] = Math.max(pixels[i], Math.round(255 * weight * strength));
+          }
+        drift = 0.963 * drift + 0.0083 * vary();
+        angle += drift * 0.17 + 0.013 * vary();
+        const a0 = angle + 0.162 * Math.sin(phase + 1.31 * s) + 0.103 * Math.cos(phase + 3.87 * s);
+        x += Math.cos(a0) * step;
+        y += Math.sin(a0) * step;
+        if (s > fork && depth > 0) {
+          const offset = (0.31 + 0.57 * rand()) * splay;
+          line(
+            x,
+            y,
+            a0 + offset,
+            radius * (0.43 + 0.16 * rand()),
+            length * (0.213 + 0.254 * rand()),
+            depth - 1,
+            channel,
+            power * 0.86,
+          );
+          angle -= 0.22 * offset;
+          splay = -splay;
+          fork += length * (0.191 + 0.124 * rand());
+        }
+      }
+    }
+    for (let j = 0; j < 19; j++) {
+      const x = 96 * rand(),
+        y = 96 * rand(),
+        d = 6.28 * rand();
+      const channel = j % 3 === 0 ? 1 : 0;
+      const length = 12 + 13 * rand();
+      line(x, y, d, 0.122 + 0.159 * rand(), length, 3, channel, 1);
+      if (j % 5 === 1) line(x + 0.593, y + 0.713, d - 0.085, 0.192, length * 0.83, 3, 1 - channel, 0.775);
+    }
+    return pixels;
+  }
+  function serosaTexture(gl) {
+    const tex = gl.createTexture(),
+      n = 1024;
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, n, n, 0, gl.RG, gl.UNSIGNED_BYTE, serosaPattern(n));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    return tex;
+  }
+
   // All section-capable passes use identical clipping and vertex positions.
-  // The small ID shader never samples lighting or tissue textures.
+  // The ID shader tests open margins on cuts and skips all lighting.
   const clipFragment = `
       // The two source meshes close the aorta at their junction. Hide
       // the lids only in the joined section. Isolated parts remain closed.
@@ -2106,8 +2465,12 @@
   const PICK_FS =
     interactionHeader +
     `
+    in vec4 weave;
+    uniform highp usampler2D materialCodes;
+    uniform highp sampler2D sectionEdges;
     void main(){
       ${clipFragment}
+      ${gutSection}
       frag=vec4(float(id & 255)/255.,float((id>>8)&255)/255.,0.,1.);
     }
   `;
@@ -2121,6 +2484,7 @@
     centroid in float ao;
     uniform vec3 eye,tint,up,right;
     uniform highp usampler2D materialCodes;
+    uniform highp sampler2D sectionEdges;
     uniform int kind,route,selected,hovered,arterialView,abdominalView;
     uniform bool assembledEye;
     uniform float opacity,emphasis;
@@ -2145,7 +2509,7 @@
       if(arterialView==2&&organ==${organs['cerebral arteries']}){
         uvec4 entry=texelFetch(materialCodes,ivec2(id&255,id>>8),0);
         if(entry.a==6u)base=vec3(1.35,.774,.229);
-      }else if((kind==0&&organ==0&&opacity<.13)||(arterialView==1&&kind==6)||
+      }else if((kind==0&&organ==0&&opacity<.13)||(kind==5&&organ==${organs.digestive}&&opacity<.13)||(arterialView==1&&kind==6)||
           (abdominalView>=2&&abdominalView<=4&&(organ==${organs.liver}||organ==${organs.kidney}))){
         frag=vec4(.35,.76,.87,opacity*(.462+rim));return;
       }else if(abdominalView==1&&organ==${organs.liver}){
@@ -2163,6 +2527,12 @@
           base=mix(vec3(.49,.291,.118),base,smoothstep(2.71,3.7,r));
           base*=.38+.62*(1.-smoothstep(5.46,6.43,r));
         }
+      }else if(kind==5&&organ==${organs.digestive}){
+        ${gutSection}
+        uvec4 entry=texelFetch(materialCodes,ivec2(id&255,id>>8),0);
+        base=vec3(entry.rgb)/255.;
+        if(cutting&&margin>0.)base=mix(vec3(.993,.835,.65),vec3(.778,.347,.294),rimDepth/margin);
+        else if(!gl_FrontFacing&&entry.a<28u)base=vec3(.726,.292,.257);
       }else if(kind==2){
         uvec4 entry=texelFetch(materialCodes,ivec2(id&255,id>>8),0);
         if(entry.a>0u)base=vec3(entry.rgb)/255.;
@@ -2329,6 +2699,7 @@
       normal=cutting?-plane.xyz:n;
       ao=cutting?1.:attrs.y;
       gl_Position=camera*vec4(pos,1.);
+      if(cutting)gl_Position.z+=fibers.z*.000002*gl_Position.w;
       ${distant ? vesselLight : ''}
     }
   `;
@@ -2342,7 +2713,7 @@
     in vec4 weave;
     uniform highp sampler3D noiseField;
     uniform highp usampler2D materialCodes;
-    uniform highp sampler2D sectionEdges,skinDepth,ocularField;
+    uniform highp sampler2D sectionEdges,skinDepth,ocularField,serosa;
     uniform vec4 skinUV;
     uniform highp sampler2DShadow shadows;
     uniform highp sampler2D lightDepth;
@@ -2450,7 +2821,7 @@
       // The cortex in the arterial view is an unpickable orientation
       // guide. Use little opacity at the center to preserve fine branches.
       bool husk=abdominalView>=2&&abdominalView<=4&&kind==5&&(organ==${organs.liver}||organ==${organs.kidney});
-      if((kind==0&&organ==0&&opacity<.13)||(arterialView==1&&kind==6)||husk){
+      if((kind==0&&organ==0&&opacity<.13)||(kind==5&&organ==${organs.digestive}&&opacity<.13)||(arterialView==1&&kind==6)||husk){
         float facing=max(0.,dot(N,normalize(-right+.83*up+.44*V)));
         vec3 shell=mix(vec3(.126,.426,.545),vec3(.64,.929,1.),rim);
         frag=vec4(shell*(.766+.233*ao),opacity*(.355+1.42*rim+.314*facing));
@@ -2469,9 +2840,10 @@
 
       vec3 color=tint;
       bool neural=kind==6&&organ>=${organs.brain}&&organ<=${organs.ventricles};
+      bool digestive=kind==5&&organ==${organs.digestive};
       bool abdominal=kind==5&&((organ>=${organs.liver}&&organ<=${organs.bile})||organ==${organs.urinary});
       int finish=0;
-      if(kind==2||kind==13){
+      if(kind==2||kind==13||digestive){
         uvec4 surface=texelFetch(materialCodes,ivec2(id&255,id>>8),0);
         finish=int(surface.a);
         if(finish>0)color=vec3(surface.rgb)/255.;
@@ -2885,6 +3257,8 @@
         color+=vec3(.078,.117,.147)*rim;
         N=organicNormal(N,p*1.02,.072);
         gloss=.157+.037*tissue;spec=.017;wrap=.494;
+      } else if(digestive){
+        ${kind === 5 ? digestiveMaterial : ''}
       } else if(abdominal){
         vec3 p=local*1000.-vec3(0.,1136.,0.);
         float cloud=noise3(p*.044);
@@ -3130,7 +3504,7 @@
         gloss=.088+.094*m2+.080*(1.-wet);
         spec=.018*wet;
       }
-      if(cutting&&kind!=0&&kind!=13&&!neural&&!abdominal&&!(kind==5&&organ==${organs.heart})) {
+      if(cutting&&kind!=0&&kind!=13&&!neural&&!abdominal&&!digestive&&!(kind==5&&organ==${organs.heart})) {
         vec3 grain=local*(kind>=7?44200.:1880.);
         float tissue=.65*noise3(grain)+.35*noise3(grain*.22);
         if(kind>=7)color*=.97+.18*tissue;
@@ -3191,9 +3565,14 @@
         if(finish==10)lights=mix(vec3(.838,.702,.638),lights,.358);
         if(cutting)lights+=vec3(.185,.194,.225);
       }
+      if(digestive&&!cutting&&!gl_FrontFacing&&finish<=27){
+        // Reflected warm light from the surrounding mucosal surface.
+        lights+=vec3(.38,.32,.245)*(.322+.678*ndv);
+      }
       if(kind==2&&finish==1)diffuseAO=mix(diffuseAO,1.,exposed?.76:.30);
       if(kind==2&&finish==0&&exposed)diffuseAO=mix(diffuseAO,1.,.55);
       if(exposed && kind>=7)diffuseAO=mix(diffuseAO,1.,.51);
+      if(digestive)diffuseAO=mix(diffuseAO,1.,exposed?.47:finish==29||finish==30?.4:.146);
       if(abdominalView==1&&organ==${organs.liver})diffuseAO=mix(diffuseAO,1.,.773);
       vec3 indirect=base*(.071+.048*N.y+.062*ndv);
       vec3 linear=(base*lights+indirect)*diffuseAO;
@@ -3262,7 +3641,7 @@
       if(lumen)linear=linear*.237+base*vec3(.116,.092,.088);
       float contour=kind==4?.00083:kind>=7?.000004:.0001;
       float edge=cutting?0.:1.-smoothstep(0.,max(contour,fwidth(planeDist)*1.6),planeDist);
-      linear=mix(linear,kind==4?vec3(.98,.7,.55):vec3(.9,.55,.28),edge*(kind==0||neural||abdominal?.243:1.));
+      linear=mix(linear,kind==4?vec3(.98,.7,.55):vec3(.9,.55,.28),edge*(kind==0||neural||abdominal||digestive?.243:1.));
       vec3 mapped=linear/(.98+.59*linear);
       frag=vec4(pow(mapped,vec3(.454545)),alpha);
     }
@@ -3284,10 +3663,11 @@
       if (value >= 128) {
         value = (value & 127) | (source[cursor++] << 7);
         if (value >= 16384) value = (value & 16383) | (source[cursor++] << 14);
+        if (value >= 2097152) value = (value & 2097151) | (source[cursor++] << 21);
       }
       return (value >>> 1) ^ -(value & 1);
     }
-    function unpack(part, v, uv, indices) {
+    function unpack(part, v, uv, indices, units = 32) {
       const limit = part.vertex + part.n;
       let x = 0,
         y = 0,
@@ -3296,9 +3676,9 @@
         x += delta();
         y += delta();
         z += delta();
-        v[3 * i] = (x - 16384) / 32000;
-        v[3 * i + 1] = (y - 3200) / 32000;
-        v[3 * i + 2] = (z - 16384) / 32000;
+        v[3 * i] = (x - 512 * units) / (1000 * units);
+        v[3 * i + 1] = (y - 100 * units) / (1000 * units);
+        v[3 * i + 2] = (z - 512 * units) / (1000 * units);
         uv[2 * i] = part.id;
         uv[2 * i + 1] = source[cursor++] / 255;
       }
@@ -3366,7 +3746,8 @@
       const indices = new Uint32Array(batch.triangles * 3);
       for (const part of batch.parts) {
         const first = part.vertex;
-        reader.unpack(part, v, uv, indices);
+        const index = part.id - firstId;
+        reader.unpack(part, v, uv, indices, variants ? variants[index][2] : manifest[index][7]);
         part.bounds = MathLib.computeBounds(v.subarray(first * 3, (first + part.n) * 3));
       }
       batch.geometry = { positions: v, uvs: uv, indices, normals: MathLib.computeSmoothNormals(v, indices) };
@@ -3630,6 +4011,12 @@
         const shift = offset ? offset.map((n) => n * opt.spread) : stationary;
         let members = segments || (part ? [part] : null);
         if (opt.include) {
+          if (opt.guide && !tap && g === 'digestive') {
+            // Translucent organ outlines give the named branches context.
+            // The solid draw, shadow pass and hit map use the same subset.
+            const context = batch.parts.filter(opt.guide);
+            if (context.length) batches.push({ batch, alpha: 0.108, shift, members: context });
+          }
           const selected = batch.parts.filter(opt.include);
           if (!selected.length) continue;
           if (opt.boneOffset) {
@@ -3685,6 +4072,7 @@
       palette,
       skinField,
       eyeField,
+      liningField,
       edgeMap,
       contextPass,
       lightPass,
@@ -3737,6 +4125,7 @@
       };
       interactive = pass(MOTION_FS, 'Anatomy in motion');
       selection = pass(PICK_FS, 'Anatomy selection');
+      liningField = null;
       noise = textureNoise(gl);
       palette = materialPalette(gl, allParts);
       skinField = skinBoundaries(gl, tissue.get('skin-epidermis'));
@@ -3950,6 +4339,16 @@
         gl.uniform1i(uni.noiseField, 0);
         gl.uniform1i(uni.materialCodes, 2);
         gl.uniform1i(uni.sectionEdges, 3);
+        if (uni.serosa) {
+          const coat = batches.some((b) => b.batch.group === 'digestive');
+          if (coat) {
+            gl.activeTexture(gl.TEXTURE8);
+            if (!liningField) liningField = serosaTexture(gl);
+            gl.bindTexture(gl.TEXTURE_2D, liningField);
+            gl.activeTexture(gl.TEXTURE0);
+          }
+          gl.uniform1i(uni.serosa, coat ? 8 : 3);
+        }
         if (uni.ocularField) {
           gl.activeTexture(gl.TEXTURE6);
           if (!eyeField) eyeField = ocularTexture(gl);
@@ -4046,7 +4445,7 @@
         if (shell) gl.depthFunc(gl.LESS);
         if (
           opt.plane &&
-          !(opt.trace && alpha < 0.13) &&
+          !((opt.trace || opt.guide) && alpha < 0.13) &&
           !(batch.parts[0].isLobe && alpha < 0.13) &&
           !(opt.arterialView && batch.kind === 6) &&
           !(opt.abdominalView > 1 && alpha < 0.13) &&
