@@ -15,6 +15,7 @@
     gutStudy,
     skullStudy,
     partStudy,
+    muscleStudy,
     spineStudy,
     spinePart,
     toothCode,
@@ -96,11 +97,13 @@
       const caption = document.createElement('span');
       caption.textContent = language.primary(item);
       const note = document.createElement('small');
-      note.textContent = spineStudy(item.key)
-        ? t('Spine & discs')
-        : item.code
-          ? t('Open this view')
-          : language.subtitle(item);
+      note.textContent = muscleStudy(item.key)
+        ? t('Muscles')
+        : spineStudy(item.key)
+          ? t('Spine & discs')
+          : item.code
+            ? t('Open this view')
+            : language.subtitle(item);
       el.append(caption, note);
       el.insertAdjacentHTML('beforeend', icon('arrow'));
       if (id !== undefined) {
@@ -266,6 +269,7 @@
         !gutStudy(ui.only) &&
         !skullStudy(ui.only) &&
         !spineStudy(ui.only) &&
+        !muscleStudy(ui.only) &&
         !eyeStudy(ui.only)
       )
         return;
@@ -1542,6 +1546,8 @@
       const airway = airwayStudy(ui.only);
       const cranial = skullStudy(ui.only);
       const column = spineStudy(ui.only);
+      const region = muscleStudy(ui.only);
+      if (region) list = region.labels.map((key, i) => [key, key, i % 2 ? -1 : 1]);
       if (column) list = column.labels.map((key, i) => [key, key, i % 2 ? -1 : 1]);
       const gut = gutStudy(ui.only);
       if (gut)
@@ -1634,6 +1640,17 @@
       // Do not expose a projected center on the far side of a section. Wait
       // for this camera’s visible-ID pass before offering any atlas targets.
       if (!seen) return [];
+      if (region) {
+        // A slice can miss every surface landmark. Fall back to the largest
+        // visible areas after keeping the selection and named landmarks first.
+        const named = new Set(list.map((row) => row[0]));
+        const extra = region.ids
+          .filter((k) => !named.has(k))
+          .map((k) => ref.byKey.get(k))
+          .filter((p) => seen.area(p.id) > 0)
+          .sort((a, b) => seen.area(b.id) - seen.area(a.id));
+        for (const p of extra.slice(0, 10)) list.push([p.key, p.key, 0]);
+      }
       const concept = catalog.study(ui.only);
       if (concept && !ui.part) {
         list = concept.parts
@@ -1656,7 +1673,16 @@
           !(HEART_GROUPS.includes(part.group) && scene.targetLayerOpacities.vasculature > 0.05)
         )
           continue;
-        const anchor = goal && eyeStudy(ui.only) && ui.cut ? goal : anchorFor(part, goal);
+        const anchor =
+          region && ui.cut
+            ? part.bounds.center.slice()
+            : goal && eyeStudy(ui.only) && ui.cut
+              ? goal
+              : anchorFor(part, goal);
+        if (region && ui.cut) {
+          const plane = ctx.plane();
+          anchor[ui.axis] = -plane[3] / plane[ui.axis];
+        }
         const shift = cranial?.offset?.(part) || column?.offset?.(part);
         const [x, y, z] = shift
           ? anchor.map((v, i) => v + shift[i])
@@ -1677,7 +1703,7 @@
             part.id,
             px / w,
             py / h,
-            !!(column || cranial?.dental || (cranial && part.key === 'FJ3289')),
+            !!(region || column || cranial?.dental || (cranial && part.key === 'FJ3289')),
           );
           // A small vessel can be narrower than a screen pixel in the
           // full-body locator. Keep the projected reference marker in view.
@@ -1779,6 +1805,45 @@
           .replace(' vein', ' v.')
       );
     }
+    function regionalName(entry, width) {
+      const full = language.primary(entry);
+      if (language.ko && /[가-힣]/.test(full)) return full.replace(/^(왼쪽|오른쪽|좌측|우측) /, '');
+      const simple = full
+        .replace(/\b(right|left) /gi, '')
+        .replace(/^(Set of )/i, '')
+        .replace(/ muscles?\b/g, '')
+        .replace(/ of (the )?(hand|foot)$/, '')
+        .replace(/^./, (x) => x.toUpperCase());
+      if (simple.length < width * 0.18) return simple;
+      if (width < 95) {
+        const handNames = {
+          FJ1466: 'Abd. dig. min.',
+          FJ1470: 'Flex. dig. min.',
+          FJ1475: 'FDS',
+          FJ1482: 'Opp. dig. min.',
+          FJ1491: 'Ext. dig. min.',
+          FJ1492: 'Ext. digitorum',
+          FJ1497: 'FDP',
+          FJ1498: 'FPL',
+          FJ1499: 'FDS',
+          FJ1502: 'Palmaris long.',
+        };
+        const hint = handNames[entry.key.replace(/M$/, '')];
+        if (hint) return hint;
+      }
+      return simple
+        .replace('Medial head of ', 'Med. ')
+        .replace('Lateral head of ', 'Lat. ')
+        .replace('Long head of ', 'Long ')
+        .replace('Short head of ', 'Short ')
+        .replace(' part of ', ' ')
+        .replace(' artery', ' a.')
+        .replace(' vein', ' v.')
+        .replace('Superior ', 'Sup. ')
+        .replace('Inferior ', 'Inf. ')
+        .replace('Anterior ', 'Ant. ')
+        .replace('Posterior ', 'Post. ');
+    }
     function arrangeLabels() {
       layer.hidden = !state.showCallouts || ctx.renderer.contextLost || (!ctx.renderer.webgl2 && !canUseMesh());
       if (layer.hidden) return;
@@ -1801,20 +1866,27 @@
       const eyeView = !!eyeStudy(ui.only) && !ui.free && (!ui.focus || ui.focus === ui.only);
       const cranial = skullStudy(ui.only);
       const column = spineStudy(ui.only);
+      const region = muscleStudy(ui.only);
       const toothLabels = cranial?.dental;
       const arch = toothLabels && !cranial.offset;
       const optical = eyeView && ui.only === 'eye_optics' && !ui.cut;
-      const groupLabels = catalog.concepts.has(ui.only) || !!gutStudy(ui.only) || !!eyeStudy(ui.only);
+      const groupLabels = !!region || catalog.concepts.has(ui.only) || !!gutStudy(ui.only) || !!eyeStudy(ui.only);
       const vertical =
         !ui.free &&
         (optical ||
+          (region && ui.cut && ctx.frameArea.clientHeight >= 0.81 * w) ||
           (groupLabels && ctx.frameArea.clientHeight > w * (eyeView ? 0.88 : 1.07)) ||
           (airwayLabels && ctx.frameArea.clientHeight > w * 1.17) ||
           (abdominalLabels && ctx.frameArea.clientHeight > w * 0.94) ||
           (((ui.study && !ui.only && !ui.cut && !ui.focus) || lobeLabels) &&
             ctx.frameArea.clientHeight > w * 1.08));
       const middle = ctx.frameArea.offsetTop + ctx.frameArea.clientHeight * 0.5;
-      const top = Math.max(55, ctx.frameArea.offsetTop + (lobeLabels ? 26 : 18));
+      const menu = (region || ctx.muscles.whole()) && $('muscle-mode');
+      const top = Math.max(
+        55,
+        ctx.frameArea.offsetTop + (lobeLabels ? 26 : 18),
+        menu ? menu.offsetTop + menu.offsetHeight + 20 : 0,
+      );
       const bottom = ctx.frameArea.offsetTop + ctx.frameArea.clientHeight - 25;
       const lowArch = arch && ctx.frameArea.clientHeight < 225;
       const spacing = arch ? clampPos((bottom - top) / 6, lowArch ? 25 : 30, 39) : 39;
@@ -1882,7 +1954,7 @@
         const half = sides[dir === 1 ? 1 : 0];
         if (half.length >= cap || valid.has(item.key)) continue;
         if (
-          (vascular || (cranial && !arch)) &&
+          (vascular || region || (cranial && !arch)) &&
           sides.some((side) => side.some((s) => Math.hypot(s.x - item.x, s.y - item.y) < (tight ? 19 : 27)))
         )
           continue;
@@ -2056,15 +2128,18 @@
                       ? ctx.circulation.name(ctx.circulation.current())
                       : language.hint(catalog.book.get(item.key), compact);
           const available = vertical ? textWidth : Math.min(width, avail - 16);
-          el.firstElementChild.textContent =
-            !fdi && gutStudy(ui.only) ? digestiveLabel(item, display, available) : display;
+          el.firstElementChild.textContent = region
+            ? regionalName(itemEntry, available)
+            : !fdi && gutStudy(ui.only)
+              ? digestiveLabel(item, display, available)
+              : display;
           el.setAttribute(
             'aria-label',
             language.ko ? language.primary(itemEntry) + ' 살펴보기' : 'Inspect ' + item.label,
           );
           el.classList.toggle('tooth-number', !!fdi && arch);
           el.title =
-            column || vascular || cranial || gutStudy(ui.only)
+            region || column || vascular || cranial || gutStudy(ui.only)
               ? language.primary(itemEntry)
               : language.hint(itemEntry, item.label);
           const mw = available;
@@ -2075,6 +2150,10 @@
           el.style.left = Math.round(x) + 'px';
           el.style.top = Math.round(labelY) + 'px';
           el.style.width = mw + 'px';
+          if (region && (el.firstElementChild.scrollHeight > 36 || el.firstElementChild.scrollWidth > mw + 1)) {
+            el.hidden = true;
+            return;
+          }
           const offset = vertical ? mw * 0.5 : mw;
           el.classList.toggle('above-below', vertical);
           const dx = item.x - (x - sign * offset),

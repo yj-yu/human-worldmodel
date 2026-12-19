@@ -301,6 +301,86 @@ def test_disc_section_keeps_one_id_and_describes_illustrative_layers(studio):
         assert page.evaluate("view.getViewCode()")
 
 
+def test_regional_muscles_compare_camera_and_match_real_sides(studio):
+    page, _ = studio
+    page.set_viewport_size({"width": 390, "height": 844})
+    open_studio(page, "#rotator-cuff")
+    assert page.evaluate("view.getIsolated()") == "limb_shoulder_r_deep"
+    assert page.evaluate("view.search('왼쪽 회전근개')[0]") == "limb_shoulder_l_deep"
+    assert page.locator("#muscle-select option").count() == 14
+    assert page.locator("[data-muscle-part]").count() == 7
+    page.keyboard.press("=")
+    before = page.evaluate("view.getCamera()")
+    page.click("[data-muscle=surface]")
+    assert page.evaluate("view.getCamera()") == before
+    page.click("#muscle-side")
+    assert page.evaluate("view.getIsolated()") == "limb_shoulder_l_surface"
+    assert page.locator("[data-muscle-part=FJ1500M]").count() == 1
+    assert page.locator("[data-muscle-part=FJ1500]").count() == 0
+    after = page.evaluate("view.getCamera()")
+    assert after["target"][0] == pytest.approx(-before["target"][0])
+    assert after["yaw"] == pytest.approx(-before["yaw"])
+    assert after["radius"] == pytest.approx(before["radius"])
+    page.click("[data-muscle=vessels]")
+    assert page.evaluate("view.getCamera()") == after
+    assert page.locator("[data-muscle-part=FJ1500M]").count() == 0
+    assert rendered_frame(page)["triangleCount"] > 1000
+    page.select_option("#muscle-select", "hand")
+    assert page.evaluate("view.getIsolated()") == "limb_hand_l_vessels"
+    assert not page.evaluate("view.setMuscleView('hand','bad',true)")
+    assert page.evaluate("view.getMuscleMode()") == "vessels"
+    assert page.evaluate("view.openChapter('muscles')")
+    assert page.locator("[data-muscle-region] img").count() == 13
+    assert page.is_hidden("#muscle-side")
+    assert page.evaluate("view.openChapter('skull')")
+    assert page.is_hidden("#muscle-mode")
+
+
+@pytest.mark.parametrize("software", [False, True], ids=["webgl2", "canvas2d"])
+def test_two_sided_regional_sections_and_pickable_labels(studio, software):
+    page, _ = studio
+    if software:
+        page.add_init_script("""const get=HTMLCanvasElement.prototype.getContext;
+            HTMLCanvasElement.prototype.getContext=function(type,...args){
+              return type==='webgl2'?null:get.call(this,type,...args);
+            };""")
+    page.set_viewport_size({"width": 320, "height": 670})
+    page.goto(STUDIO_URL + "#left-hand-section")
+    page.wait_for_selector(".callout:visible")
+    page.evaluate("window.app=__HWM_STUDIO_API__;window.view=app.explorer;app.setAnimationPaused(true)")
+    assert page.evaluate("app.isWebGL2Ready()") != software
+    assert page.evaluate("view.getMuscleMode()") == "section"
+    assert page.evaluate("view.getSectionThickness()") == 0.010
+    assert page.evaluate("app.getDiagnostics().cutTriangles") > 100
+    hits = page.evaluate("""() => {
+        const box = document.querySelector('canvas').getBoundingClientRect();
+        return Array.from(document.querySelectorAll('.callout:not([hidden])'), el =>
+            [el.dataset.key, view.pick(box.x + Number(el.dataset.x), box.y + Number(el.dataset.y))]);
+    }""")
+    assert len(hits) >= 2 and all(expected == picked for expected, picked in hits)
+    page.select_option("#muscle-select", "thigh")
+    assert page.evaluate("view.getSectionThickness()") == 0.024
+    before = page.evaluate("view.getCamera()")
+    page.fill("#slice-depth", "64")
+    page.wait_for_function("!view.getMotion() && app.getDiagnostics().cutTriangles>100")
+    assert page.evaluate("view.getCamera().radius") == pytest.approx(before["radius"])
+    assert page.evaluate("view.getCamera().target[1]") > before["target"][1] + .05
+    code = page.evaluate("view.getViewCode()")
+    assert "/limb_thigh_l_surface/" in code
+    assert not page.evaluate("s=>view.openViewCode(s)", code.replace("/L2/", "/L1/"))
+    assert not page.evaluate("s=>view.openViewCode(s)", code.replace("/-/-/limb_", "/-/FJ1500/limb_"))
+    page.click("#flip")
+    assert page.evaluate("view.getCamera().pitch") < 0
+    page.click("#close-cut")
+    assert page.evaluate("view.getSectionThickness()") == 0
+    assert page.evaluate("s=>view.openViewCode(s)", code)
+    assert page.evaluate("view.getViewCode()") == code
+    assert page.evaluate("view.visit('limb_foot_l_surface')")
+    page.click("[data-muscle=section]")
+    assert page.evaluate("view.getSlice().slice(0,3)") == [0, 0, -1]
+    assert page.evaluate("view.getSectionThickness()") == 0.010
+
+
 def test_muscle_section_tracks_the_left_mesh_and_illustrative_bundles(studio):
     page, _ = studio
     open_studio(page, "#FJ1459M")

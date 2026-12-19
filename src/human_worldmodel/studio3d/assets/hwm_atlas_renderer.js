@@ -252,12 +252,16 @@
             if (fibrous) {
               // Locations 4 and 1 carry the edge map and the local fiber
               // direction. Cap normals themselves come from the plane.
-              const axes = new Map(batch.parts.map((p) => [p.id, frames.get(p.key).axis]));
-              uv = new Float32Array(count * 5);
+              const axes = new Map(
+                batch.parts.map((p) => [p.id, { axis: frames.get(p.key).axis, tendon: tendonRanges.get(p.key) }]),
+              );
+              uv = new Float32Array(count * 7);
               for (let j = 0; j < count; j++) {
-                uv[5 * j] = tile.coords[2 * j];
-                uv[5 * j + 1] = tile.coords[2 * j + 1];
-                uv.set(axes.get(vertices[j * 4 + 3]), 5 * j + 2);
+                const { axis, tendon } = axes.get(vertices[j * 4 + 3]);
+                uv[7 * j] = tile.coords[2 * j];
+                uv[7 * j + 1] = tile.coords[2 * j + 1];
+                uv[7 * j + 3] = tendon?.(vertices[4 * j + 1]) || 0;
+                uv.set(axis, 7 * j + 4);
               }
             } else if (ranked) {
               const rank = new Map(batch.parts.map((p) => [p.id, cutRank(partFinish(p)?.[3])]));
@@ -273,10 +277,17 @@
               gl.bindVertexArray(vao);
               gl.bindBuffer(gl.ARRAY_BUFFER, coords);
               gl.enableVertexAttribArray(4);
-              gl.vertexAttribPointer(4, disc ? 4 : ranked ? 3 : 2, gl.FLOAT, false, fibrous ? 20 : 0, 0);
+              gl.vertexAttribPointer(
+                4,
+                disc || fibrous ? 4 : ranked ? 3 : 2,
+                gl.FLOAT,
+                false,
+                fibrous ? 28 : 0,
+                0,
+              );
               if (fibrous) {
                 gl.enableVertexAttribArray(1);
-                gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 20, 8);
+                gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 16);
               }
             }
             gl.bindBuffer(gl.ARRAY_BUFFER, coords);
@@ -597,13 +608,15 @@
       `#version 300 es
       precision highp float;
       in float distanceToPlane;
-      void main(){if(distanceToPlane<0.)discard;}`,
+      uniform float slab;
+      void main(){if(distanceToPlane<0.||(slab>0.&&distanceToPlane>slab))discard;}`,
       'Anatomical contact shadows',
     );
     if (!depthProgram) throw Error('Unable to prepare the atlas light pass.');
     const matrixLoc = gl.getUniformLocation(depthProgram, 'light');
     const translation = gl.getUniformLocation(depthProgram, 'shift');
     const clip = gl.getUniformLocation(depthProgram, 'plane');
+    const thickness = gl.getUniformLocation(depthProgram, 'slab');
     const size = 1024;
     const map = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, map);
@@ -632,7 +645,7 @@
     let key = null,
       projection = null,
       depthSpan = 0;
-    function update(camera, w, h, batches, part, plane = [0, 0, 0, 1]) {
+    function update(camera, w, h, batches, part, plane = [0, 0, 0, 1], slab = 0) {
       const stats = { calls: 0, triangles: 0, enabled: false };
       if (!complete || camera.radius > 1.25) return stats;
       const opaque = batches.filter(({ batch, alpha }) => batch.kind !== 1 && alpha >= 0.998);
@@ -645,6 +658,7 @@
         camera.fovY,
         part?.id,
         ...plane,
+        slab,
         ...opaque.map(
           ({ batch, shift, members }) =>
             batch.group + shift.join(',') + ':' + (members?.map((p) => p.id).join(',') || ''),
@@ -677,6 +691,7 @@
       gl.useProgram(depthProgram);
       gl.uniformMatrix4fv(matrixLoc, false, projection);
       gl.uniform4fv(clip, plane);
+      gl.uniform1f(thickness, slab);
       const inside = clipTest(projection, null, size, size);
       for (const { batch, shift, members: items } of opaque) {
         const members = shift === stationary ? onScreen(batch, items, inside) : items;
@@ -846,6 +861,7 @@
       ctx = renderer.ctx2d;
     const finishes = [null, ...allParts.map(partFinish)];
     const teeth = [null, ...allParts.map(toothGuide)];
+    const tendons = [null, ...allParts.map((p) => tendonRanges.get(p.key))];
     let width = 0,
       height = 0,
       image,
@@ -854,7 +870,7 @@
       ids,
       overlay,
       screen = new Float32Array();
-    let matrix, view, plane, clipAxis, partId, overId, faces, calls, caps, arterialView, abdominalView;
+    let matrix, view, plane, slab, clipAxis, partId, overId, faces, calls, caps, arterialView, abdominalView;
     // Screen x/y, reciprocal eye depth, shading, rim, signed depth on the cut.
     const stride = 6;
     function allocate(w, h) {
@@ -951,6 +967,16 @@
       const { alpha, ghost, shell, target, map } = paint;
       const coat = paint.usePalette && finishes[id];
       const border = coat && gutWalls[coat[3] - 20];
+      // Keep the transition to tendon in object space. The cut has a
+      // four-component position, the skin of a muscle has three.
+      const tendon = paint.muscle && tendons[id];
+      let ha, hb, hc;
+      if (tendon) {
+        const f = (paint.cap ? 4 : 3) / stride;
+        ha = paint.muscle[i * f + 1] * za;
+        hb = paint.muscle[j * f + 1] * zb;
+        hc = paint.muscle[k * f + 1] * zc;
+      }
       const tile = (border || paint.fibrous) && paint.section;
       const inner = border && !tile && area < 0 && plane;
       const rgb = inner
@@ -969,7 +995,9 @@
           const r = 1 - u - q;
           if (u < 0 || q < 0 || r < 0) continue;
           const inv = u * za + q * zb + r * zc;
-          if (inv <= depth[off] || u * sa + q * sb + r * sc < 0) continue;
+          if (inv <= depth[off]) continue;
+          const distanceToPlane = u * sa + q * sb + r * sc;
+          if (distanceToPlane < 0 || (slab && !paint.cap && distanceToPlane > slab * inv)) continue;
           let margin = 0;
           if (tile) {
             // Perspective-correct lookup in the same contour field as GL.
@@ -992,6 +1020,12 @@
           target[p + 1] = rgb[1] * shade + edge + 165 * highlight;
           target[p + 2] = rgb[2] * shade + edge * 1.3 + 130 * highlight;
           target[p + 3] = 255 * alpha * (shell ? 0.2 + 0.76 * rim : 1);
+          if (tendon) {
+            const blend = 0.92 * tendon((u * ha + q * hb + r * hc) / inv) * shade;
+            target[p] += blend * (224 - rgb[0]);
+            target[p + 1] += blend * (195 - rgb[1]);
+            target[p + 2] += blend * (167 - rgb[2]);
+          }
           if (paint.fibrous) {
             // Keep the pale sheath registered to each muscle even when viewed
             // obliquely. Use lower-frequency shading than the GPU material.
@@ -1147,6 +1181,7 @@
         target: translucent ? layer : image.data,
         map: translucent ? overlay : ids,
       };
+      if (batch.kind === 3 && !tint && !ghost) paint.muscle = positions;
       paint.eye = eyeDetail && batch.kind === 13 && !ghost ? positions : null;
       const selected = subset || batch.parts;
       if (subset) {
@@ -1170,37 +1205,38 @@
         }
       }
       if (!plane || ghost || guide || [1, 4, 8].includes(batch.kind)) return;
-      const muscle = batch.kind === 3 || batch.kind === -1;
-      const outlines = batch.group === 'digestive' || muscle ? [] : null;
-      const cut = sectionTriangles(
-        batch.geometry,
-        selected,
-        clipAxis,
-        -plane[3] / plane[clipAxis] - shift[clipAxis],
-        outlines,
-      );
-      if (!cut.length) return;
+      paint.cap = true;
       paint.eye = null;
-      if (batch.group === 'discs') paint.disc = discCoordinates(batch, cut);
-      if (outlines) paint.section = sectionField(cut, clipAxis, outlines, muscle ? 0.004 : gutRange);
-      if (muscle) paint.fibrous = cut;
-      transform(
-        cut,
-        null,
-        null,
-        0,
-        cut.length / 4,
-        true,
-        batch.kind,
-        shift,
-        lobe || batch.group === 'ocular attachments',
-      );
-      for (let j = 0; j < cut.length; j += 12) {
-        const i = (stride * j) / 4;
-        triangle(i, i + stride, i + 2 * stride, cut[j + 3], paint);
+      const distance = -plane[3] / plane[clipAxis] - shift[clipAxis];
+      cap(distance);
+      if (slab) cap(distance + slab * plane[clipAxis]);
+      function cap(position) {
+        const muscle = batch.kind === 3 || batch.kind === -1;
+        const outlines = batch.group === 'digestive' || muscle ? [] : null;
+        const cut = sectionTriangles(batch.geometry, selected, clipAxis, position, outlines);
+        if (!cut.length) return;
+        if (batch.group === 'discs') paint.disc = discCoordinates(batch, cut);
+        if (outlines) paint.section = sectionField(cut, clipAxis, outlines, muscle ? 0.004 : gutRange);
+        if (muscle) paint.fibrous = cut;
+        if (paint.muscle) paint.muscle = cut;
+        transform(
+          cut,
+          null,
+          null,
+          0,
+          cut.length / 4,
+          true,
+          batch.kind,
+          shift,
+          lobe || batch.group === 'ocular attachments',
+        );
+        for (let j = 0; j < cut.length; j += 12) {
+          const i = (stride * j) / 4;
+          triangle(i, i + stride, i + 2 * stride, cut[j + 3], paint);
+        }
+        caps += cut.length / 12;
+        calls++;
       }
-      caps += cut.length / 12;
-      calls++;
     }
     function composite(shell, framing = null) {
       const out = image.data;
@@ -1272,6 +1308,7 @@
       partId = solo ? 0 : opt.selected?.id || 0;
       overId = solo ? 0 : opt.hover?.id || 0;
       plane = opt.plane;
+      slab = (plane && opt.slab) || 0;
       arterialView = opt.arterialView;
       eyeDetail = !moving && camera.radius < 0.25;
       clearEye = !opt.only && !opt.trace && !opt.plane && opt.eyeSpread == null && !opt.uncoveredEye;
@@ -1385,6 +1422,26 @@
     }
     return field;
   }
+  // BodyParts3D merges many distal tendons into the muscle surface. Use
+  // soft material transitions in model space, with no new anatomical IDs.
+  // Values are illustrative heights above the sole of this reconstruction.
+  const tendonRanges = new Map();
+  for (const [begin, end, names] of [
+    [0.892, 0.981, [1472, 1473, 1475, 1487, 1489, 1490, 1491, 1492, 1496, 1497, 1498, 1499, 1517, 1518]],
+    [0.884, 0.934, [1484, 1493, 1494, 1495]],
+    [0.97, 1.045, [1502]],
+    [0.114, 0.199, [1406, 1408, 1409, 1410, 1414, 1415, 1439, 1440]],
+    [0.092, 0.131, [1411]],
+    [0.366, 0.448, [1429]],
+    [0.462, 0.517, [1433, 1441, 1442, 1443]],
+    [0.401, 0.462, [1395, 1421, 1434, 1435, 1436, 1444]],
+  ])
+    for (const n of names) {
+      const mask = (y) => 1 - MathLib.smoothstep(begin, end, y);
+      tendonRanges.set('FJ' + n, mask);
+      tendonRanges.set('FJ' + n + 'M', mask);
+    }
+
   // Surface shading for the reference meshes, not a measurement of muscle
   // architecture. Long bundles follow a principal axis. Broad fan-shaped
   // muscles need a longitudinal guide because their widest axis can run
@@ -1567,7 +1624,11 @@
     for (const part of batch.parts) {
       if (!frames.has(part.key)) frames.set(part.key, tissueFrame(part, positions));
       const map = frames.get(part.key);
-      for (let i = part.vertex; i < part.vertex + part.n; i++) map(positions, i, field);
+      const tendon = tendonRanges.get(part.key);
+      for (let i = part.vertex; i < part.vertex + part.n; i++) {
+        map(positions, i, field);
+        if (tendon) field[4 * i + 3] = Math.max(field[4 * i + 3], tendon(positions[3 * i + 1]));
+      }
     }
     return field;
   }
@@ -1623,7 +1684,7 @@
     float septa=.044*linen+.094*strands+.11*lace+focus*walls*(.206+.206*secondary);
     color=mix(flesh,fascia,septa);
     color*=.72+.28*smoothstep(.03,1.3,edge);
-    color=mix(color,fascia,connective?.91:.84*film);
+    color=mix(color,fascia,connective?.91:max(.91*weave.w,.84*film));
     // Filter gradients together with their height samples so highlights
     // stay soft even across adjacent fibers and sub-pixel section edges.
     vec3 g=(rough.gba-vec3(128./255.))*vec3(.044,.478,.478);
@@ -2625,7 +2686,7 @@
         if(atJoint&&abs(face.y)>.70*length(face))discard;
       }
       float planeDist=dot(vec4(pos,1.),plane);
-      if(!cutting&&planeDist<0.)discard;
+      if(!cutting&&(planeDist<0.||(slab>0.&&planeDist>slab)))discard;
   `;
   // In the basal close-up the light follows the vessel group in model
   // space. Zoom, rotation and clipping cannot move it across a branch.
@@ -2673,6 +2734,7 @@
     in vec3 pos,local;
     flat in int id;
     uniform vec4 plane;
+    uniform float slab;
     uniform int organ;
     uniform bool cutting;
     out vec4 frag;
@@ -3016,6 +3078,7 @@
     centroid in float ao;
     uniform vec3 eye, tint, up, right, shift;
     uniform vec4 plane;
+    uniform float slab;
     const int kind=${kind};
     uniform int organ, selected, hovered, route, arterialView, abdominalView;
     uniform bool cutting, exposed, assembledEye;
@@ -4604,8 +4667,8 @@
       for (const batch of surfaces.flatMap((b) => b.pages || b)) {
         // Upload and decorate only a batch that is about to be drawn.
         // Slots are reinstalled on each WebGL context restoration.
-        let mesh = null,
-          section = null;
+        let mesh = null;
+        const cuts = [];
         Object.defineProperty(batch, 'mesh', {
           configurable: true,
           get() {
@@ -4638,7 +4701,7 @@
             return mesh;
           },
         });
-        batch.section = (...args) => (section ??= createCutSurface(gl, frames))(...args);
+        batch.section = (side, ...args) => (cuts[side] ??= createCutSurface(gl, frames))(...args);
       }
       // A single non-MSAA framebuffer serves exact one-pixel taps and
       // a cached, low-resolution visibility map for label placement.
@@ -4786,9 +4849,11 @@
         triangles = surrounds.triangles,
         cutTriangles = 0;
       const { segments, part, batches } = visibleBatches(visible, opt, tap);
+      const slab = (opt.plane && opt.slab) || 0;
+      const reverse = slab && [-opt.plane[0], -opt.plane[1], -opt.plane[2], slab - opt.plane[3]];
       const light =
         !tap && !segments && !moving && !opt.motion && !opt.unlit
-          ? lightPass.update(camera, w, h, batches, part, opt.plane || undefined)
+          ? lightPass.update(camera, w, h, batches, part, opt.plane || undefined, slab)
           : { enabled: false, calls: 0, triangles: 0 };
       const exterior =
         !tap &&
@@ -4839,6 +4904,7 @@
         gl.uniform3fv(uni.up, camera.getUpDirection());
         gl.uniform3f(uni.right, Math.cos(camera.azimuth), 0, -Math.sin(camera.azimuth));
         gl.uniform4fv(uni.plane, opt.plane || [0, 0, 0, 1]);
+        gl.uniform1f(uni.slab, slab);
         gl.uniform1i(uni.route, opt.flow ? (opt.flow.oxygenated ? 1 : -1) : 0);
         gl.uniform1i(uni.arterialView, opt.arterialView || 0);
         gl.uniform1i(uni.abdominalView, opt.abdominalView || 0);
@@ -4937,7 +5003,18 @@
             gl.enable(gl.POLYGON_OFFSET_FILL);
             gl.polygonOffset(1, zonule ? 14 : 6);
           }
-          const n = batch.section(batch, members, opt.plane, pump, shift);
+          const n = batch.section(0, batch, members, opt.plane, pump, shift);
+          if (reverse) {
+            // Opposite normal, independent geometry and contour textures.
+            // Rebind the near plane before the next draw sharing this shader.
+            gl.uniform4fv(uni.plane, reverse);
+            const far = batch.section(1, batch, members, reverse, pump, shift);
+            if (far) {
+              cutTriangles += far;
+              calls++;
+            }
+            gl.uniform4fv(uni.plane, opt.plane);
+          }
           if (zonule || batch.layer === 'tissue' || batch.parts[0].isLobe) gl.disable(gl.POLYGON_OFFSET_FILL);
           gl.uniform1i(uni.cutting, 0);
           if (n) {

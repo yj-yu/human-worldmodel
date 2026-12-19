@@ -141,6 +141,20 @@
           <button type="button" aria-pressed="false"></button>
           <button type="button" aria-pressed="false"></button>
         </div>
+        <div id="muscle-mode" role="group" aria-label="Regional anatomy" hidden>
+          <label class="gut-picker">
+            <span></span>
+            <svg width="11" height="8" viewBox="0 0 12 8" aria-hidden="true">
+              <path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+            <select id="muscle-select" aria-label="Body region"></select>
+          </label>
+          <button id="muscle-side" type="button"></button>
+          <button data-muscle="surface" aria-pressed="true"></button>
+          <button data-muscle="deep" aria-pressed="false"></button>
+          <button data-muscle="vessels" aria-pressed="false"></button>
+          <button data-muscle="section" aria-pressed="false"></button>
+        </div>
         <div id="spine-mode" role="group" aria-label="Spine views" hidden>
           <label class="gut-picker">
             <span></span>

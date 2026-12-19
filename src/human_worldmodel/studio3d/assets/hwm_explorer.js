@@ -19,6 +19,12 @@
     gutView,
     skullStudy,
     skullView,
+    muscleStudy,
+    muscleAreas,
+    muscleKey,
+    muscleView,
+    muscleBounds,
+    muscleThickness,
     spinalColumn,
     spineAreas,
     spineStudy,
@@ -894,6 +900,278 @@
     return { view, mode, change, sync, list, link, bind, describe };
   }
 
+  function muscleExplorer(ctx) {
+    const { ui, ref, scene, state, $, all, press, shell, catalog, saveView, fit, canUseMesh, camera } = ctx;
+    const names = {
+      surface: ['Surface', '표층'],
+      deep: ['Deep', '심층'],
+      vessels: ['Vessels', '혈관'],
+      section: ['Section', '단면'],
+    };
+    const regions = {
+      chest: [
+        'Trace the fan of the pectoralis major from chest to arm. In Deep, find the serratus anterior along the ribs.',
+        '가슴에서 위팔로 부채처럼 모이는 큰가슴근을 따라가 보세요. 심층에서는 갈비뼈를 감싼 앞톱니근을 찾을 수 있습니다.',
+      ],
+      scapula: [
+        'Look beneath the trapezius to see how the two rhomboids connect the inner edge of the shoulder blade to the spine.',
+        '등세모근 아래를 살펴보세요. 큰마름근과 작은마름근이 어깨뼈의 안쪽 가장자리를 척추와 잇습니다.',
+      ],
+      shoulder: [
+        'The four rotator cuff muscles stabilize the head of the humerus. In Deep, rotate the shoulder to see the subscapularis on the front of the shoulder blade.',
+        '회전근개를 이루는 네 근육이 위팔뼈 머리를 안정시킵니다. 심층에서 어깨를 돌려 어깨뼈 앞면의 어깨밑근을 찾아보세요.',
+      ],
+      upper: [
+        'Compare the two heads of the biceps in front with the triceps behind the humerus. Deep reveals the brachialis beneath the biceps.',
+        '위팔뼈 앞의 위팔두갈래근과 뒤의 위팔세갈래근을 비교해 보세요. 심층에서 두갈래근 아래의 위팔근이 보입니다.',
+      ],
+      elbow: [
+        'Follow the triceps to the tip of the elbow. Turn to the front and compare where the biceps and brachialis attach to the forearm.',
+        '팔꿈치 끝까지 위팔세갈래근을 따라가 보세요. 앞쪽으로 돌려 위팔두갈래근과 위팔근이 아래팔에 붙는 자리를 비교할 수 있습니다.',
+      ],
+      forearm: [
+        'Turn the forearm to compare the flexors on the palm side with the extensors on the back. Trace the tendons past the wrist.',
+        '아래팔을 돌려 손바닥 쪽 굽힘근과 손등 쪽 폄근을 비교하고 힘줄이 손목을 지나는 길을 따라가 보세요.',
+      ],
+      hand: [
+        'Find the muscles at the base of the thumb. In Deep, look between the metacarpals for the interosseous muscles.',
+        '엄지손가락 뿌리의 근육을 살펴보세요. 심층에서는 손허리뼈 사이의 뼈사이근을 찾을 수 있습니다.',
+      ],
+      hip: [
+        'Look beneath the gluteus maximus for the short rotators of the hip. Follow the piriformis from the sacrum toward the femur.',
+        '큰볼기근 아래에서 엉덩관절을 돌리는 짧은 근육을 찾아보세요. 궁둥구멍근은 엉치뼈에서 넙다리뼈 쪽으로 뻗습니다.',
+      ],
+      thigh: [
+        'Follow the diagonal course of the sartorius. Look beneath the rectus femoris for the vastus intermedius against the femur.',
+        '허벅지를 비스듬히 가로지르는 넙다리빗근을 따라가 보세요. 넙다리곧은근 밑에는 중간넓은근이 넙다리뼈에 붙어 있습니다.',
+      ],
+      knee: [
+        'Locate the patella in front of the joint. In Deep, turn to the back to find the popliteus crossing the joint obliquely.',
+        '관절 앞의 무릎뼈를 찾아보세요. 심층에서 뒤쪽으로 돌리면 관절을 비스듬히 가로지르는 오금근이 보입니다.',
+      ],
+      calf: [
+        'Compare the two heads of the gastrocnemius. Look beneath them for the broad soleus and trace the Achilles tendon to the heel.',
+        '장딴지근의 두 갈래를 비교해 보세요. 그 아래 넓은 가자미근을 찾고 아킬레스힘줄을 따라 발꿈치까지 내려가 보세요.',
+      ],
+      ankle: [
+        'Find the bony prominences of the tibia and fibula. Follow the tendons that turn behind them on their way into the foot.',
+        '정강뼈와 종아리뼈 끝이 튀어나온 복사뼈를 찾아보세요. 그 뒤에서 방향을 바꿔 발로 이어지는 힘줄을 따라가 보세요.',
+      ],
+      foot: [
+        'Start on the sole and follow the flexors to the toes. Deep exposes the small muscles between the metatarsals.',
+        '발바닥에서 발가락으로 이어지는 굽힘근을 따라가 보세요. 심층에서 발허리뼈 사이의 작은 근육을 살펴볼 수 있습니다.',
+      ],
+    };
+    function whole() {
+      const layers = scene.targetLayerOpacities;
+      return (
+        canUseMesh() &&
+        state.activeScale === 2 &&
+        !ui.only &&
+        !state.subFocus &&
+        layers.muscles > 0.95 &&
+        layers.skeleton < 0.4
+      );
+    }
+    function mode() {
+      const study = muscleStudy(ui.only);
+      return study && canUseMesh() ? (ui.cut ? 'section' : study.mode) : null;
+    }
+    function thickness() {
+      const study = muscleStudy(ui.only);
+      return ui.cut && study ? muscleThickness(study.area) : 0;
+    }
+    function view(key, aspect) {
+      return muscleView(key, aspect, ui.cut, ui.depth, ui.flip, ui.axis);
+    }
+    function change(area, name = 'surface', left = false) {
+      if (
+        !ref ||
+        scene.customMeshes.size ||
+        typeof area !== 'string' ||
+        typeof left !== 'boolean' ||
+        !Object.hasOwn(names, name)
+      )
+        return false;
+      const study = muscleStudy(muscleKey(area, left, name === 'section' ? 'surface' : name));
+      if (!study || study.area !== area) return false;
+      const before = muscleStudy(ui.only);
+      const same = before?.area === area;
+      const compare = same && ui.cut === (name === 'section') && (!ui.focus || ui.focus === ui.only);
+      const flipSide = compare && before.left !== left;
+      const part = ui.part && study.include(ui.part) ? ui.part : null;
+      saveView();
+      ctx.closeSearch();
+      ctx.setSheet(null);
+      if (!before || state.activeScale !== 2 || state.subFocus) ctx.setScale(2, true);
+      Object.assign(ui, {
+        only: study.key,
+        focus: study.key,
+        part,
+        hover: null,
+        where: null,
+        hideRight: false,
+        rotate: false,
+        cut: name === 'section',
+        cutOrigin: null,
+      });
+      press($('rotate'), false);
+      $('mobile-selection').hidden = true;
+      if (!compare) {
+        Object.assign(ui, {
+          free: false,
+          restoredBasis: 0,
+          depth: 0.5,
+          flip: false,
+          axis: muscleAreas[area].cut[4],
+        });
+        fit(study.key, !!before);
+      } else if (flipSide) {
+        // Preserve a manually chosen angle and magnification across sides.
+        // The camera crosses the midline. The mesh comes from the opposite ID.
+        const [x, y, z] = camera.target;
+        if (ui.axis === 0) {
+          ui.flip = !ui.flip;
+          ui.depth = 1 - ui.depth;
+        }
+        ctx.fly({ target: [-x, y, z], yaw: -camera.azimuth }, true);
+      }
+      $('slice-depth').value = String(100 * ui.depth);
+      const component =
+        {
+          chest: 'pectorals',
+          scapula: 'erector_spinae',
+          shoulder: 'deltoids',
+          hip: 'glutes',
+          thigh: 'quadriceps',
+          knee: 'quadriceps',
+          calf: 'gastrocnemius',
+          ankle: 'gastrocnemius',
+          foot: 'gastrocnemius',
+        }[area] || 'biceps_triceps';
+      ctx.selectComponent('muscle_' + component);
+      return true;
+    }
+    function caption(study) {
+      const label = names[ui.cut ? 'section' : study.mode][language.ko ? 1 : 0];
+      return ui.cut
+        ? label + ' · ' + Math.round(1000 * thickness()) + ' mm'
+        : label + ' · ' + t('Reference anatomy');
+    }
+    function describe(study) {
+      if (ui.cut)
+        return language.ko
+          ? '깊이를 움직여 뼈와 근육의 단면을 비교하고, 절편을 돌려 뒷면을 살펴보세요. 단면은 모형을 따르며 조직 무늬와 색은 설명용입니다.'
+          : 'Slide the section along the model, then rotate the slice to see its other face. The cut follows the meshes. Tissue patterns and colors are illustrative.';
+      if (study.mode === 'vessels')
+        return language.ko
+          ? '뼈를 기준으로 빨간 동맥과 파란 정맥의 경로를 비교해 보세요. 원자료의 일부 가지만 표시하며 중간에 끊어진 곳이 있습니다.'
+          : 'Use the bones as landmarks to compare arteries in red and veins in blue. The source includes only some branches and has gaps along their course.';
+      return (
+        regions[study.area][language.ko ? 1 : 0] +
+        (language.ko
+          ? ' 섬유의 방향과 힘줄로 이어지는 색 변화는 설명용입니다.'
+          : ' Fiber direction and the pale transitions to tendon are illustrative.')
+      );
+    }
+    function gallery(holder, make) {
+      const nav = make('div', '', 'vascular-regions');
+      for (const [area, region] of Object.entries(muscleAreas)) {
+        const button = make('button', '');
+        button.dataset.muscleRegion = area;
+        const src = chapterImages['muscles-' + area];
+        if (src) {
+          const image = new Image(54, 54);
+          image.alt = '';
+          image.decoding = 'async';
+          image.src = src;
+          button.append(image);
+        }
+        button.append(make('span', language.ko ? region.ko : region.name));
+        button.onclick = () => change(area);
+        nav.append(button);
+      }
+      holder.append(make('h3', t('Explore by region'), 'region-heading'), nav);
+    }
+    function list(holder, make) {
+      const study = muscleStudy(ui.only);
+      if (!study) return gallery(holder, make);
+      const group = make('details', '', 'nearby path-pieces spine-list');
+      group.open = true;
+      const ids = [...new Set(study.labels.concat(study.ids))];
+      group.append(make('summary', t('Structures') + ' · ' + ids.length));
+      for (const key of ids) {
+        const row = make('button', language.primary(catalog.book.get(key)));
+        row.dataset.musclePart = key;
+        row.append(make('small', key));
+        press(row, ui.part?.key === key);
+        row.onclick = () => {
+          ctx.setSheet(null);
+          if (ui.focus !== ui.only) fit(ui.only);
+          ctx.tap(key);
+        };
+        group.append(row);
+      }
+      holder.append(group);
+    }
+    function sync() {
+      const study = muscleStudy(ui.only);
+      const active = mode(),
+        visible = !!active || whole();
+      shell.classList.toggle('muscle-study', visible);
+      $('muscle-mode').hidden = !visible;
+      if (!visible) return;
+      const select = $('muscle-select');
+      if (select.lang !== document.documentElement.lang || !select.options.length) {
+        select.lang = document.documentElement.lang;
+        select.replaceChildren(new Option(t('Whole body'), 'all'));
+        for (const [id, r] of Object.entries(muscleAreas))
+          select.append(new Option(language.ko ? r.ko : r.name, id));
+      }
+      select.value = study?.area || 'all';
+      const label = $('muscle-mode').querySelector('span');
+      const short = { hand: 'Hand', scapula: 'Scapula', chest: 'Chest' };
+      label.textContent = study
+        ? language.ko
+          ? muscleAreas[study.area].ko
+          : short[study.area] || muscleAreas[study.area].name
+        : t('Explore by region');
+      const side = $('muscle-side');
+      side.hidden = !active;
+      for (const b of all('[data-muscle]')) {
+        b.hidden = !active;
+        b.textContent = names[b.dataset.muscle][language.ko ? 1 : 0];
+        press(b, b.dataset.muscle === active);
+      }
+      if (!study) return;
+      side.textContent = language.ko ? (study.left ? '좌' : '우') : study.left ? 'L' : 'R';
+      side.title = language.ko
+        ? study.left
+          ? '오른쪽 보기'
+          : '왼쪽 보기'
+        : study.left
+          ? 'Show right side'
+          : 'Show left side';
+      side.setAttribute('aria-label', language.primary(study) + ' · ' + side.title);
+      $('reference-type').textContent = 'BodyParts3D 4.0 · ' + t('Muscles');
+      $('stage-note').textContent =
+        language.primary(study) +
+        ' · ' +
+        names[active][language.ko ? 1 : 0] +
+        (ui.cut ? ' ' + Math.round(thickness() * 1000) + ' mm' : '');
+    }
+    function bind() {
+      const current = () => muscleStudy(ui.only);
+      for (const b of all('[data-muscle]'))
+        b.onclick = () => change(current().area, b.dataset.muscle, current().left);
+      $('muscle-side').onclick = () => change(current().area, mode(), !current().left);
+      $('muscle-select').onchange = (e) =>
+        e.target.value === 'all'
+          ? ctx.openChapter('muscles')
+          : change(e.target.value, mode() || 'surface', current()?.left);
+    }
+    return { mode, whole, change, view, thickness, caption, describe, list, bind, sync };
+  }
   function digestiveExplorer(ctx) {
     const {
       ui,
@@ -1964,6 +2242,7 @@
       if (lung.whole()) return lung.view(w);
       if (gutStudy(ui.only)) return gutView(ui.only, w);
       if (skullStudy(ui.only)) return skull.view(ui.only, w);
+      if (muscleStudy(ui.only)) return muscles.view(ui.only, w);
       if (spineStudy(ui.only)) return spine.view(ui.only, w);
       if (eyeStudy(ui.only)) return eye.view(ui.only, w);
       if (brainMode()) return brainView(ui.only, w);
@@ -2200,6 +2479,7 @@
           for (const p of ref.groups.get(name)?.parts || []) {
             if (gutStudy(key) && !gutStudy(key).include(p) && !gutStudy(key).guide?.(p)) continue;
             if (bone && !bone.include(p)) continue;
+            if (muscleStudy(key) && !muscleStudy(key).include(p)) continue;
             if (eyeStudy(key) && !eyeStudy(key).include(p)) continue;
             if (airwayStudy(key) && !airwayStudy(key).include(p)) continue;
             if (key === 'cerebral_circle' && !ref.inCircle(p.key)) continue;
@@ -2263,6 +2543,7 @@
           if (gutStudy(key)) view = gutView(key, vf());
           if (skullStudy(key)) view = skull.view(key, vf());
           if (spineStudy(key)) view = spine.view(key, vf());
+          if (muscleStudy(key)) view = muscles.view(key, vf());
           if (eyeStudy(key)) view = eye.view(key, vf());
           if (airwayStudy(key)) view = lung.airwayView(key, vf());
           if (ui.cut && isolatedSection()?.key === key) view = sectionView(isolatedSection());
@@ -2302,6 +2583,7 @@
         ui.focus ||
         { heart: 'organ_heart', liver: 'organ_liver' }[state.subFocus] ||
         (state.activeScale === 4 ? 'brain_cortex' : state.activeScale === 3 ? 'torso' : 'dermal_shell');
+      if (muscleStudy(ui.only)) return muscleBounds(ui.only);
       if (vesselStudy(ui.only)) return selectedBounds('dermal_shell');
       if (ui.only === 'tract_digestive' && !ui.focus)
         return { min: [-0.18, 0.816, -0.08], max: [0.18, 1.28, 0.15] };
@@ -2448,6 +2730,12 @@
     function faceCut() {
       ui.rotate = false;
       press($('rotate'), false);
+      if (muscleStudy(ui.only)) {
+        ui.free = false;
+        ui.focus = ui.only;
+        fly(muscles.view(ui.only, vf()));
+        return;
+      }
       const part = isolatedSection();
       if (part) ui.free = false;
       fly(sectionView(part));
@@ -2456,13 +2744,15 @@
       const old = ui.depth;
       ui.depth = depth;
       const part = isolatedSection();
-      if (!part) return;
-      if (!ui.free) fly(sectionView(part), true);
+      const region = muscleStudy(ui.only);
+      if (!part && !region) return;
+      if (!ui.free) fly(region ? muscles.view(ui.only, vf()) : sectionView(part), true);
       else {
         // If the user zoomed into the section, advance along the same
         // normal without resetting the chosen zoom, pan or orientation.
         const target = [...camera.target];
-        target[ui.axis] += (depth - old) * part.bounds.size[ui.axis];
+        const bounds = region ? muscleBounds(ui.only) : part.bounds;
+        target[ui.axis] += (depth - old) * (bounds.max[ui.axis] - bounds.min[ui.axis]);
         fly({ target }, true);
       }
     }
@@ -2477,7 +2767,8 @@
         ui.where = null;
         fit(ui.part.key, true);
       }
-      const part = isolatedSection();
+      const region = muscleStudy(ui.only);
+      const part = region || isolatedSection();
       if (value && !ui.cut) {
         ui.cutOrigin = part ? { key: part.key, pose: cameraPose(), free: ui.free } : null;
       }
@@ -2492,6 +2783,8 @@
         if (ui.cutOrigin?.key === part.key) {
           ui.free = ui.cutOrigin.free;
           fly(ui.cutOrigin.pose);
+        } else if (region) {
+          fit(ui.only);
         } else {
           ui.free = false;
           const pose = { yaw: 0, pitch: 0 };
@@ -2595,19 +2888,30 @@
         const digestive = gutStudy(ui.only);
         const bone = boneStudy(ui.only);
         const optics = eyeStudy(ui.only);
+        const region = muscleStudy(ui.only);
         ui.beat =
-          ui.where || ui.flow || tree || digestive || optics || airway || concept || !renderer.webgl2 ? 0 : beat;
+          ui.where || ui.flow || region || tree || digestive || optics || airway || concept || !renderer.webgl2
+            ? 0
+            : beat;
         const motion = inMotion() && (!renderer.webgl2 || state.isSoftwareRenderer || !state.subFocus);
         ref.render(camera, {
           arterialView,
           abdominalView,
           guide: digestive?.guide,
-          include: concept?.include || digestive?.include || bone?.include || optics?.include || airway?.include,
+          slab: muscles.thickness(),
+          include:
+            concept?.include ||
+            region?.include ||
+            digestive?.include ||
+            bone?.include ||
+            optics?.include ||
+            airway?.include,
           ...bones.layout(bone),
           eyeSpread: eye.spread(),
           uncoveredEye: concept && !concept.hasIris,
           trace: concept && ui.part,
           keepDetail:
+            !!region ||
             !!digestive ||
             !!bone ||
             !!optics ||
@@ -2672,6 +2976,8 @@
       }
     }
     function visit(key, auto = true) {
+      const region = muscleStudy(key);
+      if (region) return muscles.change(region.area, region.mode, region.left);
       const column = spineStudy(key);
       if (column) return spine.change(column.area, column.split ? 'split' : 'surface');
       const item = catalog.book.get(key);
@@ -3046,12 +3352,13 @@
       const airway = airwayStudy(ui.only);
       const optics = eyeStudy(ui.only);
       const cranium = skullStudy(ui.only);
+      const region = muscleStudy(ui.only);
       const column = spineStudy(ui.only);
       const tree = vesselStudy(ui.only);
       const digestive = gutStudy(ui.only);
       const overview = vessels.overview() && !tree;
       const regionGuide = (overview || (tree && !p)) && vessels.guide();
-      const alt = !p && (organStudy || airway || optics || tree || cranium || column || digestive);
+      const alt = !p && (organStudy || airway || optics || tree || cranium || column || region || digestive);
       const renalCut = !p && abdomen.organ() === 'kidneys' && abdomen.mode() === 'section';
       let heading = language.primary(info),
         sub = language.secondary(info);
@@ -3106,6 +3413,9 @@
               : 'Reference anatomy',
         );
         if (gut.mode() === 'section') desc = language.about('gut_section', ABOUT.gut_section);
+      } else if (region) {
+        tag = muscles.caption(region);
+        desc = muscles.describe(region);
       } else if (column) {
         tag = t(
           column.split ? 'Separate pieces · same scale' : ui.cut ? 'Illustrative section' : 'Reference anatomy',
@@ -3199,6 +3509,7 @@
         !!tree ||
         !!digestive ||
         !!cranium ||
+        !!region ||
         !!column ||
         arteryScope(ui.only) ||
         !!organStudy ||
@@ -3332,7 +3643,8 @@
       else if (canUseMesh() && (p?.group === 'digestive' || toothCode(p?.key) || cranium?.dental)) {
         gut.openFrom(p, section, make);
       }
-      if (column) spine.list(section, make);
+      if (region || muscles.whole()) muscles.list(section, make);
+      else if (column) spine.list(section, make);
       else if (canUseMesh() && (mapped === 'skeleton_spine' || spinePart(p?.key))) spine.link(section, make, p);
       if (cranium) skull.list(section, make);
       else if (
@@ -3378,7 +3690,7 @@
         section.append(pieces);
       }
       const targets =
-        tree || cranium || column || organStudy || airway || optics || concept
+        tree || region || cranium || column || organStudy || airway || optics || concept
           ? []
           : [...(p && mapped ? [mapped] : []), ...(arterial ? [] : related)]
               .filter((k) => !step?.keys.includes(k))
@@ -3455,6 +3767,7 @@
       gut.sync();
       skull.sync();
       spine.sync();
+      muscles.sync();
       eye.sync();
       vessels.sync();
       if (brainMode() && !ui.cut)
@@ -3531,6 +3844,8 @@
     controls.bones = bones;
     const spine = spinalExplorer(controls);
     controls.spine = spine;
+    const muscles = muscleExplorer(controls);
+    controls.muscles = muscles;
     const skull = skullExplorer(controls);
     controls.skull = skull;
     const eye = eyeExplorer(controls);
@@ -3597,6 +3912,7 @@
       gut.bind();
       skull.bind();
       spine.bind();
+      muscles.bind();
       eye.bind();
       vessels.bind();
       lung.bind();
@@ -3664,6 +3980,9 @@
       setSkullMode: skull.change,
       getSpineMode: spine.mode,
       setSpineView: spine.change,
+      getMuscleMode: muscles.mode,
+      setMuscleView: muscles.change,
+      getSectionThickness: muscles.thickness,
       getEyeMode: eye.mode,
       setEyeMode: eye.change,
       getVesselMode: vessels.mode,

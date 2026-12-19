@@ -89,6 +89,13 @@ for region in ("chest", "abdomen", "forearm", "hand", "knee", "foot"):
     }
 
 
+for area in (
+    "chest", "scapula", "shoulder", "upper", "elbow", "forearm", "hand",
+    "hip", "thigh", "knee", "calf", "ankle", "foot",
+):
+    VIEWS["muscles-" + area] = {"area": area, "layers": {}}
+
+
 # Render the tall navigator last so prior square crops remain unchanged.
 VIEWS["spine"] = {"layers": {}, "mask": {"spine": 1, "discs": 1}}
 VIEWS["spine-map"] = {"layers": {}, "mask": {"spine": 1, "discs": 1}}
@@ -127,6 +134,13 @@ def chapter_images(assets, data):
             const images = {};
             for(const [key,options] of Object.entries(views)) {
                 if(options.region)options.view=AnatomyBook.vascularView(options.region);
+                if(options.area){
+                    const key=AnatomyBook.muscleKey(options.area,false,"surface");
+                    const study=AnatomyBook.muscleStudy(key);
+                    options.view=AnatomyBook.muscleView(key);
+                    options.include=study.include;
+                    options.mask=Object.fromEntries(study.groups.map(name=>[name,1]));
+                }
                 if(options.gut){
                     const study=AnatomyBook.gutStudy("gut_"+options.gut);
                     options.view=AnatomyBook.gutView(study.key);

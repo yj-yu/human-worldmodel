@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
   const studio = (root.HWMStudio = root.HWMStudio || {});
-  const { chapterImages, FMA_INDEX } = studio.AtlasData;
+  const { chapterImages, FMA_INDEX, REF_INDEX } = studio.AtlasData;
   const { t, language } = studio.Language;
   const lineIcons = {
     search: 'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0Zm-1.7 4.6L21 21',
@@ -238,7 +238,7 @@
       const code = concepts.get(q.toUpperCase());
       if (!code) {
         const results = findEntries(searchable, query);
-        const level = ref && spineMatch(query);
+        const level = ref && (spineMatch(query) || muscleMatch(query));
         if (level) results.unshift(level);
         return results;
       }
@@ -437,10 +437,11 @@
   });
   const arteryScope = (key) => key === 'cerebral_arteries' || key === 'cerebral_circle';
   const abdominalStudy = (key) => (Object.hasOwn(ABDOMEN, key) ? ABDOMEN[key] : null);
-  const partStudy = (key) => vesselStudy(key) || gutStudy(key) || skullStudy(key) || spineStudy(key);
+  const partStudy = (key) =>
+    vesselStudy(key) || gutStudy(key) || skullStudy(key) || spineStudy(key) || muscleStudy(key);
   function validStudy(key, scale, sub) {
     if (gutStudy(key)) return scale === 3 && !sub;
-    if (skullStudy(key) || spineStudy(key)) return scale === 2 && !sub;
+    if (skullStudy(key) || spineStudy(key) || muscleStudy(key)) return scale === 2 && !sub;
     if (vesselStudy(key)) return scale === 1 && !sub;
     if (eyeStudy(key)) return scale === 4 && !sub;
     if (arteryScope(key)) return scale === 4;
@@ -1191,6 +1192,553 @@
     return cache.get(cacheKey).view;
   }
 
+  // The source has separate IDs for each side, including hand and foot
+  // bones. Use the recorded part on that side. No geometry is reflected.
+  const oppositeSide = {
+    1937: 1972,
+    1938: 1976,
+    2055: 2073,
+    2057: 2063,
+    2129: 2128,
+    2130: 2065,
+    2131: 2066,
+    2132: 2097,
+    2135: 2099,
+    2136: 2068,
+    2137: 2069,
+    2143: 2074,
+    2144: 2102,
+    2145: 2103,
+    2150: 2076,
+    2151: 2107,
+    2152: 2077,
+    2153: 2108,
+    2158: 2078,
+    2159: 2079,
+    2162: 2080,
+    2164: 2082,
+    2166: 2083,
+    2167: 2084,
+    2169: 2085,
+    2170: 2086,
+    2171: 2117,
+    2172: 2087,
+    2173: 2118,
+    2176: 2121,
+    2179: 2089,
+    2181: 2124,
+    2182: 2125,
+    2193: 2183,
+    2194: 2184,
+    2200: 2187,
+    2201: 2188,
+    2202: 2189,
+    2262: 2261,
+    2264: 2212,
+    2265: 2213,
+    2266: 2214,
+    2267: 2215,
+    2268: 2216,
+    2269: 2217,
+    2270: 2218,
+    2271: 2219,
+    2272: 2220,
+    2273: 2221,
+    2274: 2222,
+    2275: 2223,
+    2277: 2225,
+    2279: 2227,
+    2281: 2229,
+    2283: 2231,
+    2284: 2232,
+    2285: 2233,
+    2286: 2234,
+    2287: 2235,
+    2288: 2236,
+    2289: 2237,
+    2290: 2238,
+    2291: 2239,
+    2292: 2240,
+    2293: 2241,
+    2294: 2242,
+    2295: 2243,
+    2296: 2244,
+    2297: 2245,
+    2298: 2246,
+    2299: 2247,
+    2300: 2248,
+    2301: 2249,
+    2302: 2250,
+    2303: 2251,
+    2310: 2258,
+    2311: 2259,
+    2312: 2260,
+    2341: 2313,
+    2342: 2314,
+    2343: 2315,
+    2344: 2316,
+    2345: 2317,
+    2349: 2319,
+    2350: 2320,
+    2351: 2321,
+    2353: 2323,
+    2354: 2324,
+    2355: 2325,
+    2356: 2326,
+    2357: 2340,
+    2358: 2327,
+    2359: 2328,
+    2360: 2329,
+    2362: 2331,
+    2363: 2332,
+    2364: 2333,
+    2365: 2334,
+    2366: 2335,
+    2368: 2336,
+    2370: 2337,
+    2373: 2374,
+    3152: 3288,
+    3189: 3179,
+    3190: 3180,
+    3191: 3181,
+    3192: 3182,
+    3193: 3183,
+    3194: 3184,
+    3195: 3185,
+    3196: 3186,
+    3197: 3187,
+    3198: 3188,
+    3292: 3291,
+    3300: 3293,
+    3301: 3294,
+    3302: 3295,
+    3303: 3296,
+    3304: 3297,
+    3305: 3298,
+    3306: 3299,
+    3308: 3307,
+    3310: 3329,
+    3319: 3328,
+    3320: 3311,
+    3321: 3312,
+    3322: 3313,
+    3323: 3314,
+    3324: 3315,
+    3325: 3316,
+    3326: 3317,
+    3327: 3318,
+    3330: 3225,
+    3331: 3226,
+    3332: 3227,
+    3333: 3239,
+    3334: 3228,
+    3335: 3242,
+    3336: 3229,
+    3337: 3245,
+    3338: 3230,
+    3339: 3248,
+    3340: 3231,
+    3341: 3251,
+    3342: 3232,
+    3343: 3254,
+    3344: 3233,
+    3345: 3255,
+    3346: 3234,
+    3347: 3235,
+    3348: 3236,
+    3349: 3277,
+    3350: 3240,
+    3351: 3241,
+    3352: 3243,
+    3353: 3244,
+    3354: 3246,
+    3355: 3247,
+    3356: 3249,
+    3357: 3250,
+    3358: 3252,
+    3359: 3253,
+    3360: 3256,
+    3361: 3257,
+    3362: 3237,
+    3364: 3258,
+    3365: 3259,
+    3366: 3260,
+    3367: 3261,
+    3368: 3262,
+    3370: 3264,
+    3372: 3266,
+    3373: 3267,
+    3374: 3268,
+    3376: 3270,
+    3377: 3271,
+    3381: 3275,
+    3382: 3276,
+    3383: 3278,
+    3384: 3279,
+    3385: 3280,
+    3387: 3282,
+    3388: 3283,
+    3389: 3284,
+    3390: 3285,
+    3391: 3286,
+    3606: 3513,
+    3616: 3531,
+  };
+  const muscleBeds = {
+    hand: [
+      3193, 3194, 3196, 3197, 3198, 3292, 3303, 3304, 3306, 3322, 3323, 3325, 3326, 3327, 3350, 3352, 3354, 3356,
+      3358, 3361, 3367, 3374, 3382, 3383, 3388, 3389, 3390,
+    ],
+    foot: [
+      3189, 3190, 3191, 3192, 3195, 3300, 3301, 3302, 3305, 3308, 3310, 3319, 3320, 3321, 3324, 3351, 3353, 3355,
+      3357, 3359, 3360, 3364, 3370, 3372, 3373, 3376, 3377, 3385,
+    ],
+    ribs: [
+      3153, 3178, 3290, 3330, 3331, 3332, 3333, 3334, 3335, 3336, 3337, 3338, 3339, 3340, 3341, 3342, 3343, 3344,
+      3345, 3346, 3347, 3348,
+    ],
+  };
+  const muscleAreas = {
+    chest: {
+      name: 'Chest wall',
+      ko: '가슴벽',
+      pose: [-92, 1300, 42, 487, -0.62, 0.068, 1.08],
+      cut: [-91, 1275, -8, 444, 1, 136],
+      bones: ['ribs', 3362, 3384, 3368],
+      outer: [1446, 1447, 1464],
+      deep: [1451, 1454, 1455, 1456, 1459, 1460, 1461],
+      vessels: [1937, 1938, 1993, 2268, 2269, 2285, 2298, 2299],
+      labels: {
+        surface: [1447, 1464, 1446, 1459, 3362, 1451],
+        deep: [1456, 1459, 1451, 1460, 1455, 3362],
+        vessels: [1937, 1938, 2268, 2269, 2285, 2298],
+      },
+    },
+    scapula: {
+      name: 'Scapular region',
+      ko: '견갑부',
+      pose: [-91, 1330, -55, 490, -2.81, 0.095, 1.1],
+      cut: [-93, 1350, -14, 434, 1, 126],
+      bones: ['ribs', 3384, 3368, 3362],
+      outer: [1520, 1521, 1554, 1513],
+      deep: [1532, 1536, 1537, 1459, 1500, 1504, 1506, 1507, 1508, 1462, 1463],
+      vessels: [2273, 2274, 2284, 2298, 2299, 2302, 2303, 2268, 2269],
+      labels: {
+        surface: [1520, 1521, 1554, 1513, 1500, 1532],
+        deep: [1532, 1536, 1537, 1500, 1506, 1508, 1507],
+        vessels: [2284, 2273, 2274, 2303, 2302, 2298],
+      },
+    },
+    shoulder: {
+      name: 'Shoulder',
+      ko: '어깨',
+      pose: [-132, 1351, -47, 367, -2.49, 0.21, 1.07],
+      cut: [-161, 1379, -17, 295, 1, 76],
+      bones: [3362, 3384, 3368],
+      outer: [1467, 1468, 1513, 1507, 1488, 1478, 1479, 1512],
+      deep: [1500, 1504, 1506, 1508],
+      vessels: [2264, 2265, 2268, 2269, 2271, 2272, 2273, 2274, 2291, 2292, 2298, 2299, 2302, 2303, 2341],
+      labels: {
+        surface: [1467, 1513, 1468, 1500, 1507, 1479, 3384],
+        deep: [1506, 1500, 1508, 1504, 3368, 3384, 3362],
+        vessels: [2268, 2269, 2291, 2273, 2298, 2264],
+      },
+    },
+    upper: {
+      name: 'Upper arm',
+      ko: '위팔',
+      pose: [-191, 1261, -15, 613, -0.26, 0.035, 0.59],
+      cut: [-198, 1236, -15, 248, 1, 125],
+      bones: [3368, 3384, 3349, 3391, 3362],
+      outer: [1477, 1478, 1479, 1512, 1467, 1468, 1513],
+      deep: [1486, 1488, 1480, 1485, 1487],
+      vessels: [2262, 2264, 2265, 2267, 2268, 2269, 2270, 2271, 2272, 2277, 2291, 2292, 2341, 2362, 2373],
+      labels: {
+        surface: [1478, 1512, 1479, 1477, 1487, 1468],
+        deep: [1486, 1488, 1480, 3368, 1487],
+        vessels: [2271, 2270, 2272, 2277, 2341, 2268],
+      },
+    },
+    elbow: {
+      name: 'Elbow',
+      ko: '팔꿈치',
+      pose: [-216, 1122, -24, 342, -0.64, 0.016, 0.94],
+      cut: [-216, 1120, -26, 238, 1, 74],
+      bones: [3368, 3349, 3391],
+      outer: [1477, 1478, 1479, 1512, 1487, 1490, 1473, 1474, 1475, 1492, 1496, 1499, 1502],
+      deep: [1480, 1485, 1486, 1489, 1497, 1505, 1516, 1518, 1476],
+      vessels: [
+        2262, 2267, 2270, 2271, 2272, 2275, 2277, 2286, 2287, 2293, 2294, 2295, 2296, 2297, 2310, 2311, 2312, 2341,
+        2362, 2373,
+      ],
+      labels: {
+        surface: [1478, 1487, 1474, 1486, 1490, 1473, 1485],
+        deep: [1485, 1486, 1489, 1505, 3391, 3349, 3368],
+        vessels: [2271, 2287, 2294, 2310, 2272, 2270],
+      },
+    },
+    forearm: {
+      name: 'Forearm',
+      ko: '아래팔',
+      pose: [-237, 999, 6, 510, -0.3, 0.085, 0.625],
+      cut: [-236, 1004, 1, 216, 1, 104],
+      bones: [3349, 3391, 1476, 3368, 'hand'],
+      outer: [1472, 1473, 1474, 1475, 1487, 1489, 1490, 1491, 1492, 1496, 1499, 1502, 1517],
+      deep: [1484, 1493, 1494, 1495, 1497, 1498, 1503, 1505, 1516, 1518],
+      vessels: [
+        2266, 2270, 2271, 2272, 2275, 2283, 2286, 2287, 2288, 2293, 2294, 2295, 2296, 2297, 2310, 2311, 2312, 2341,
+      ],
+      labels: {
+        surface: [1487, 1496, 1473, 1474, 1475, 1492, 1502],
+        deep: [1497, 1498, 1503, 1505, 3349, 3391],
+        vessels: [2294, 2310, 2272, 2270, 2286, 2266, 2296],
+      },
+    },
+    hand: {
+      name: 'Hand & wrist',
+      ko: '손과 손목',
+      pose: [-273, 811, 53, 352, -0.17, -0.024, 0.74],
+      cut: [-268, 837, 49, 212, 1, 70],
+      bones: ['hand', 3349, 3391],
+      outer: [1466, 1470, 1471, 1473, 1475, 1483, 1491, 1492, 1496, 1497, 1498, 1499, 1502, 1514],
+      deep: [1481, 1482, 1484, 1493, 1494, 1495, 1501, 1509, 1510, 1511, 1515],
+      vessels: [
+        2279, 2281, 2283, 2288, 2289, 2290, 2294, 2296, 2300, 2301, 2310, 2312, 2342, 2343, 2344, 2345, 2349, 2350,
+        2351, 2353, 2354, 2355, 2356, 2357, 2358, 2359, 2360, 2363, 2364, 2365, 2366, 2367, 2368, 2369, 2370,
+      ],
+      labels: {
+        surface: [1483, 1466, 1471, 1497, 1498, 1510, 1470],
+        deep: [1481, 1482, 1501, 1509, 1510, 1511, 1515],
+        vessels: [2300, 2279, 2294, 2310, 2344, 2281, 2301],
+      },
+    },
+    hip: {
+      name: 'Hip',
+      ko: '엉덩관절',
+      pose: [-103, 874, -16, 520, -2.45, 0.139, 0.96],
+      cut: [-98, 884, -33, 452, 1, 110],
+      bones: [3152, 3365, 3393],
+      outer: [1418, 1419, 1423, 1434, 1438, 1395, 1435, 1436],
+      deep: [1416, 1417, 1420, 1422, 1425, 1426, 1428, 1432, 1427],
+      vessels: [2057, 2135, 2143, 2144, 2145, 2158, 2201, 2202, 3606, 3616],
+      labels: {
+        surface: [1418, 1419, 1438, 1423, 1395, 1436],
+        deep: [1420, 1428, 1417, 1416, 1432, 3365, 3152],
+        vessels: [3616, 3606, 2143, 2144, 2158],
+      },
+    },
+    thigh: {
+      name: 'Thigh',
+      ko: '허벅지',
+      pose: [-96, 689, 2, 819, -0.29, 0.039, 0.58],
+      cut: [-94, 667, 10, 330, 1, 186],
+      bones: [3365, 3381, 3152, 3387, 3366],
+      outer: [1395, 1402, 1421, 1423, 1433, 1434, 1436, 1438, 1442, 1443],
+      deep: [1401, 1403, 1404, 1427, 1435, 1441, 1444],
+      vessels: [2057, 2135, 2137, 2143, 2144, 2145, 2158, 2170, 2171, 2201, 2202],
+      labels: {
+        surface: [1433, 1442, 1443, 1434, 1402, 1395, 1436],
+        deep: [1441, 1401, 1403, 1435, 1444, 3365],
+        vessels: [2143, 2144, 2145, 2135, 2158, 2057],
+      },
+    },
+    knee: {
+      name: 'Knee',
+      ko: '무릎',
+      pose: [-79, 464, -13, 387, -0.51, 0.091, 0.796],
+      cut: [-80, 471, -15, 278, 1, 80],
+      bones: [3365, 3366, 3381, 3387],
+      outer: [1394, 1395, 1397, 1421, 1423, 1429, 1433, 1434, 1436, 1442, 1443],
+      deep: [1430, 1435, 1437, 1439, 1441, 1444],
+      vessels: [
+        2130, 2131, 2132, 2137, 2143, 2144, 2145, 2150, 2151, 2152, 2153, 2162, 2166, 2167, 2170, 2171, 2172, 2173,
+        2176, 2181, 2182, 2200,
+      ],
+      labels: {
+        surface: [3381, 1442, 1443, 1423, 1433, 3387, 1397],
+        deep: [3365, 3381, 3387, 3366, 1430, 1435],
+        vessels: [2170, 2171, 2162, 2166, 2150, 2152, 2172],
+      },
+    },
+    calf: {
+      name: 'Lower leg',
+      ko: '종아리',
+      pose: [-82, 265, -11, 674, -2.75, 0.032, 0.55],
+      cut: [-81, 268, -13, 242, 1, 141],
+      bones: [3366, 3387, 1392, 3365, 3381, 'foot'],
+      outer: [1394, 1397, 1410, 1406, 1439],
+      deep: [1405, 1408, 1409, 1411, 1414, 1415, 1429, 1430, 1437, 1440],
+      vessels: [2130, 2132, 2145, 2170, 2171, 2172, 2173, 2176, 2193, 2194, 2200],
+      labels: {
+        surface: [1394, 1397, 1437, 1405, 1410, 1439],
+        deep: [1437, 1405, 1409, 1414, 1415, 1440, 1429],
+        vessels: [2172, 2130, 2173, 2145, 2176, 2170, 2200],
+      },
+    },
+    ankle: {
+      name: 'Ankle',
+      ko: '발목',
+      pose: [-87, 86, -10, 336, -1.27, 0.16, 0.978],
+      cut: [-82, 87, -13, 229, 1, 63],
+      bones: [3366, 3387, 1392, 'foot'],
+      outer: [1406, 1408, 1410, 1411, 1437, 1439],
+      deep: [1405, 1409, 1414, 1415, 1424, 1440],
+      vessels: [2055, 2129, 2130, 2132, 2136, 2145, 2159, 2164, 2169, 2172, 2173, 2176, 2179, 2193, 2194, 2200],
+      labels: {
+        surface: [1405, 1439, 1406, 1410, 3366, 3385, 3360],
+        deep: [1405, 1409, 1440, 1415, 3385, 3360],
+        vessels: [2130, 2172, 2173, 2145, 2055, 2176],
+      },
+    },
+    foot: {
+      name: 'Foot',
+      ko: '발',
+      pose: [-90, 37, 52, 436, -0.38, -1.19, 0.702],
+      cut: [-89, 38, 62, 245, 2, 78],
+      bones: ['foot'],
+      outer: [1390, 1400, 1406, 1407, 1408, 1409, 1410, 1411, 1413, 1414, 1415, 1424, 1439, 1440],
+      deep: [1383, 1384, 1385, 1386, 1387, 1388, 1389, 1391, 1393, 1396, 1398, 1399, 1412, 1445],
+      vessels: [2055, 2129, 2130, 2132, 2136, 2159, 2164, 2169, 2172, 2173, 2179],
+      labels: {
+        surface: [1400, 1390, 1413, 1414, 1415, 3360],
+        deep: [1398, 1445, 1412, 1393, 1385, 1386, 1391],
+        vessels: [2159, 2164, 2169, 2055, 2136, 2129],
+      },
+    },
+  };
+  const muscleViews = new Map();
+  const muscleStudy = (key) => muscleViews.get(key);
+  const muscleKey = (area, left, mode) => 'limb_' + area + '_' + (left ? 'l' : 'r') + '_' + mode;
+  function muscleId(n, left) {
+    if (!left || [3153, 3178, 3290, 3393].includes(n)) return 'FJ' + n;
+    if (n < 1600) return 'FJ' + n + 'M';
+    return oppositeSide[n] ? 'FJ' + oppositeSide[n] : null;
+  }
+  function registerMuscleStudies() {
+    const groupsById = new Map(REF_INDEX.map((row) => [row[0], row[3]]));
+    for (const [area, region] of Object.entries(muscleAreas)) {
+      const bones = region.bones.flatMap((n) => muscleBeds[n] || n);
+      for (const left of [false, true]) {
+        const idsFor = (numbers) => numbers.map((n) => muscleId(n, left)).filter(Boolean);
+        const name = (left ? 'Left ' : 'Right ') + region.name.toLowerCase(),
+          ko = (left ? '왼쪽 ' : '오른쪽 ') + region.ko;
+        for (const mode of ['surface', 'deep', 'vessels']) {
+          const tissue =
+            mode === 'vessels' ? region.vessels : mode === 'deep' ? region.deep : region.deep.concat(region.outer);
+          const ids = idsFor(bones.concat(tissue));
+          const labels = idsFor(region.labels[mode]);
+          const set = new Set(ids),
+            groups = [...new Set(ids.map((id) => groupsById.get(id)))];
+          const key = muscleKey(area, left, mode);
+          const study = {
+            key,
+            area,
+            name,
+            caption: name,
+            ko,
+            left,
+            mode,
+            groups,
+            ids,
+            labels,
+            include: (p) => set.has(p.key),
+          };
+          muscleViews.set(key, study);
+          GROUPS[key] = groups;
+        }
+      }
+    }
+  }
+  registerMuscleStudies();
+  // Each region is a window on the full-length bones, muscles and vessels.
+  // Sweeps are local to the joint, including when an entire femur is visible.
+  function muscleThickness(area) {
+    return ['foot', 'ankle', 'hand'].includes(area)
+      ? 0.01
+      : ['chest', 'hip', 'scapula', 'thigh'].includes(area)
+        ? 0.024
+        : 0.016;
+  }
+  function muscleBounds(key) {
+    const study = muscleStudy(key);
+    const [x, y, z, radius, axis, span] = muscleAreas[study.area].cut;
+    const center = [(study.left ? -x : x) / 1000, y / 1000, z / 1000];
+    const half = center.map((_, i) => (i === axis ? span : radius * 0.241) / 1000);
+    return { center, min: center.map((v, i) => v - half[i]), max: center.map((v, i) => v + half[i]) };
+  }
+  function muscleView(key, aspect = 1, section = false, depth = 0.5, flip = false, axis) {
+    const study = muscleStudy(key);
+    const { pose, cut } = muscleAreas[study.area];
+    const side = study.left ? -1 : 1;
+    const [x, y, z, radius, yaw, pitch, fit] = pose;
+    if (section) {
+      const { min, max, center } = muscleBounds(key);
+      const d = axis ?? cut[4],
+        q = flip ? -1 : 1;
+      center[d] = min[d] + depth * (max[d] - min[d]);
+      const framed =
+        d === cut[4] ? cut[3] / 1000 / Math.min(1, aspect / 1.13) : radius / 1000 / Math.min(1, aspect / 0.88);
+      return {
+        target: center,
+        radius: framed,
+        yaw: d === 0 ? (q * Math.PI) / 2 : d === 2 && flip ? Math.PI : 0,
+        pitch: d === 1 ? (q * Math.PI) / 2 : 0,
+        fovDeg: 36,
+      };
+    }
+    return {
+      target: [(side * x) / 1000, y / 1000, z / 1000],
+      radius: radius / 1000 / Math.min(1, aspect / fit),
+      yaw: side * yaw,
+      pitch,
+      fovDeg: 36,
+    };
+  }
+  function muscleRoute(id) {
+    const match =
+      /^(?:(left|right)-)?(rotator-cuff|upper-arm|lower-leg|chest-wall|[a-z]+)(?:-(deep|vessels|section))?$/.exec(
+        id,
+      );
+    if (!match) return null;
+    const [, side, name, mode] = match;
+    const area =
+      { 'rotator-cuff': 'shoulder', 'upper-arm': 'upper', 'lower-leg': 'calf', 'chest-wall': 'chest' }[name] ||
+      name;
+    if (!Object.hasOwn(muscleAreas, area)) return null;
+    return { area, left: side === 'left', mode: mode || (name === 'rotator-cuff' ? 'deep' : 'surface') };
+  }
+  function muscleMatch(query) {
+    const q = query.trim().toLowerCase().replace(/\s+/g, '-');
+    const route = muscleRoute(q);
+    if (route && route.mode !== 'section') return muscleStudy(muscleKey(route.area, route.left, route.mode));
+    const left = /^(왼쪽|좌측|left)-?/.test(q);
+    const bare = q.replace(/^(왼쪽|좌측|오른쪽|우측|right|left)-?/, '').replaceAll('-', '');
+    if (bare === '회전근개' || bare === '돌림근띠' || bare === 'rotatorcuff')
+      return muscleStudy(muscleKey('shoulder', left, 'deep'));
+    const aliases = {
+      견관절: 'shoulder',
+      어깨관절: 'shoulder',
+      견갑골주위: 'scapula',
+      상완: 'upper',
+      전완: 'forearm',
+      손: 'hand',
+      손목: 'hand',
+      고관절: 'hip',
+      대퇴: 'thigh',
+      발: 'foot',
+      하퇴: 'calf',
+      wrist: 'hand',
+      palm: 'hand',
+    };
+    const area = Object.hasOwn(aliases, bare)
+      ? aliases[bare]
+      : Object.keys(muscleAreas).find((k) => {
+          const row = muscleAreas[k];
+          return row.ko.replaceAll(' ', '') === bare || row.name.toLowerCase().replaceAll(' ', '') === bare;
+        });
+    return area && muscleStudy(muscleKey(area, left, 'surface'));
+  }
+
   // The release divides the folded bowel into individual closed pieces.
   // Use the six FMA memberships, never their OBJ order, for regional views.
   const jejunum = new Set(['FMA16981', 'FMA16982', 'FMA16983']);
@@ -1729,6 +2277,7 @@
       if (gutStudy(ui.only)) return 'digestion';
       if (skullStudy(ui.only)) return 'skull';
       if (spineStudy(ui.only)) return 'spine';
+      if (muscleStudy(ui.only)) return 'muscles';
       if (eyeStudy(ui.only)) return 'eye';
       if (ui.only)
         return (
@@ -1822,6 +2371,8 @@
         if (!open('vascular')) return false;
         return ctx.vessels.frame(id.slice(0, -8));
       }
+      const region = muscleRoute(id);
+      if (region) return ctx.muscles.change(region.area, region.mode, region.left);
       if (id === 'skin-section') return showSkin();
       if (id === 'skin-split' || id === 'skin-inside') return showSkin(null, false, id.slice(5));
       if (id === 'lungs-section') return open('lungs') && ctx.lung.change('section', true, false);
@@ -1925,6 +2476,12 @@
     gutView,
     skullStudy,
     skullView,
+    muscleStudy,
+    muscleAreas,
+    muscleKey,
+    muscleView,
+    muscleBounds,
+    muscleThickness,
     spinalColumn,
     spineAreas,
     spineStudy,

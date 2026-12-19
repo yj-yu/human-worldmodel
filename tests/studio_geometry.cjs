@@ -353,6 +353,9 @@ for (const atlas of [ref, reduced]) {
         low = Math.min(low, field[i]);
         high = Math.max(high, field[i]);
         assert.ok(field[i + 3] >= 0 && field[i + 3] <= 1, p.key);
+        if ((p.key === 'FJ1497' || p.key === 'FJ1497M') && batch.geometry.positions[i*3/4+1] < .892) {
+          assert.equal(field[i+3], 1, p.key);
+        }
       }
       assert.ok(high > low, p.key);
     }
@@ -376,6 +379,62 @@ assert.deepEqual(
 for (const p of reduced.parts) assert.equal(finishCode(p), fullFinish.get(p.key), p.key);
 assert.equal(ref.groups.get('ocular attachments').parts.length, 9);
 assert.equal(refGroups[ref.parts.find(p => p.key === 'FJ1320').group][0], 'nervous');
+
+// The left side has its own source IDs. Validate every filter against
+// coordinates as well as names, including the four shared midline bones.
+const {muscleAreas, muscleStudy, muscleKey, muscleBounds, muscleView, muscleThickness} = AnatomyBook;
+assert.equal(Object.keys(muscleAreas).length, 13);
+const regionalIds = new Set();
+const midline = new Set(['FJ3153', 'FJ3178', 'FJ3290', 'FJ3393']);
+for (const [area, profile] of Object.entries(muscleAreas)) {
+  assert.match(AtlasData.chapterImages['muscles-' + area], /^data:image\/webp;base64,/);
+  for (const left of [false, true]) {
+    const all = muscleStudy(muscleKey(area,left,'surface'));
+    for (const mode of ['surface', 'deep', 'vessels']) {
+      const key = muscleKey(area,left,mode);
+      const study = muscleStudy(key);
+      assert.equal(AnatomyBook.partStudy(key), study);
+      assert.ok(AnatomyBook.validStudy(key,2,null) && !AnatomyBook.validStudy(key,1,null));
+      const members = ref.parts.filter(study.include);
+      assert.deepEqual(members.map(p=>p.key).sort(), [...study.ids].sort(), key);
+      assert.ok(study.labels.length && study.labels.every(k=>study.ids.includes(k)), key);
+      if (mode==='deep') assert.ok(members.every(all.include) && members.length < all.ids.length, key);
+      for (const p of members) {
+        regionalIds.add(p.key);
+        assert.ok(study.groups.includes(p.group), p.key);
+        if (!midline.has(p.key)) assert.equal(p.bounds.center[0] > 0, left, key+' '+p.key);
+        if (mode==='vessels') assert.notEqual(refGroups[p.group][2], 3, p.key);
+      }
+      const view = muscleView(key,.59);
+      assert.equal(view.target[0] > 0, left);
+      assert.ok(view.radius >= muscleView(key,1.5).radius);
+    }
+    const {min, max, center} = muscleBounds(all.key);
+    const axis = profile.cut[4];
+    const near = muscleView(all.key,1,true,.5);
+    const far = muscleView(all.key,1,true,.7,true);
+    assert.ok(Math.abs(near.target[axis] - center[axis]) < 1e-8);
+    assert.ok(Math.abs(far.target[axis] - near.target[axis] - .2*(max[axis]-min[axis])) < 1e-8);
+    assert.equal(near.radius, far.radius);
+    for (const distance of [center[axis], center[axis]-muscleThickness(area)]) {
+      let count = 0;
+      for (const group of all.groups) {
+        const batch = ref.groups.get(group);
+        const cut = sectionTriangles(batch.geometry, batch.parts.filter(all.include), axis, distance);
+        for (let j=0; j<cut.length; j+=4) {
+          assert.ok(all.include(ref.parts[cut[j+3]-1]));
+          assert.ok(Math.abs(cut[j+axis]-distance) < 1e-6);
+        }
+        count += cut.length / 12;
+      }
+      assert.ok(count > 12, all.key);
+    }
+  }
+}
+assert.equal(regionalIds.size, 647);
+assert.ok(!regionalIds.has('FJ2190'));
+assert.deepEqual(muscleStudy('limb_shoulder_l_deep').ids.filter(id=>id.endsWith('M')).sort(),
+  ['FJ1500M', 'FJ1504M', 'FJ1506M', 'FJ1508M']);
 
 // Verify each linked interval against source coordinates and project the
 // actual vertices at phone and desktop aspect ratios, with rigid offsets.

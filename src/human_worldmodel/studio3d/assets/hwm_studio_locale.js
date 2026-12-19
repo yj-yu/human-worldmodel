@@ -52,6 +52,8 @@
     'Segment list': '분절 목록',
     'Spine & discs': '척추와 디스크',
     'Spine views': '척추 관찰 방식',
+    'Regional anatomy': '부위별 해부',
+    'Body region': '신체 부위',
     'Spinal level': '척추 구간',
     'Explore the spine': '척추 살펴보기',
     'Spinal levels': '척추 구간',
