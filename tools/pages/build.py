@@ -9,6 +9,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+from urllib.parse import quote
 
 from human_worldmodel.studio3d import STUDIO_JS_ASSETS, build_studio_html, build_studio_payload
 from human_worldmodel.studio3d.bundle import serialize_embedded_json
@@ -85,6 +86,40 @@ def geometry_pages(assets: Path, key: str, data: bytes, source: bytes) -> list[d
     return pages
 
 
+# Social readers fetch the raw document without running Studio. Keep the
+# canonical URL and the reviewed render out of the offline snapshot.
+SITE = "https://yj-yu.github.io/human-worldmodel/"
+TITLE = "Human Worldmodel · 3D 인체 아틀라스"
+DESCRIPTION = "피부와 모발, 심장, 뇌, 폐와 신장까지. 교육용 3D 모형을 돌리고 단면을 살펴보세요."
+MARK = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
+    '<rect width="32" height="32" rx="7" fill="#0a141c"/>'
+    '<g fill="none" stroke="#81e6cf" stroke-width="2">'
+    '<ellipse cx="16" cy="16" rx="6" ry="13" transform="rotate(37 16 16)"/>'
+    '<ellipse cx="16" cy="16" rx="6" ry="13" transform="rotate(-37 16 16)"/>'
+    '</g><circle cx="16" cy="16" r="2" fill="#81e6cf"/></svg>'
+)
+
+
+def link_preview(assets: Path) -> str:
+    image = (HERE / "atlas.jpg").read_bytes()
+    (assets / "atlas.jpg").write_bytes(image)
+    version = hashlib.sha256(image).hexdigest()[:12]
+    return (
+        f'<meta property="og:title" content="{TITLE}" data-demo />\n'
+        f'<meta property="og:image" content="{SITE}assets/atlas.jpg?v={version}" data-demo />\n'
+        '<meta property="og:image:type" content="image/jpeg" data-demo />\n'
+        '<meta property="og:image:width" content="1200" data-demo />\n'
+        '<meta property="og:image:height" content="630" data-demo />\n'
+        '<meta property="og:image:alt" content="모낭과 땀샘, 혈관이 보이는 3D 피부 단면" data-demo />\n'
+        f'<meta property="og:description" content="{DESCRIPTION}" data-demo />\n'
+        f'<meta property="og:url" content="{SITE}" data-demo />\n'
+        '<meta property="og:type" content="website" data-demo />\n'
+        '<meta property="og:locale" content="ko_KR" data-demo />\n'
+        '<meta name="twitter:card" content="summary_large_image" data-demo />\n'
+    )
+
+
 def build(output: Path, revision: str) -> None:
     if not re.fullmatch(r"[a-f0-9]{7,40}|local", revision):
         raise ValueError("Expected a commit ID")
@@ -98,16 +133,19 @@ def build(output: Path, revision: str) -> None:
     if subject["has_store"] or subject["observations_count"]:
         raise ValueError("Only the synthetic Studio may be published")
     subject.update(subject_pseudonym="demo", clinical_partner="")
-    html = build_studio_html(payload, standalone=True, title="Human Worldmodel · 3D 인체 아틀라스")
+    html = build_studio_html(payload, standalone=True, title=TITLE)
     html = html.replace('<html lang="en">', f'<html lang="ko" data-revision="{revision}">')
     html = html.replace(
         '<meta charset="utf-8" />',
         '<meta charset="utf-8" />\n'
-        '<meta name="description" content="인체의 구조와 단면을 직접 탐색하는 교육용 3D 아틀라스" />\n'
+        f'{link_preview(assets)}'
+        f'<meta name="description" content="{DESCRIPTION}" />\n'
+        '<meta name="theme-color" content="#0a141c" />\n'
         '<meta name="referrer" content="no-referrer" />\n'
         '<meta http-equiv="Content-Security-Policy" content="connect-src \'self\'; '
         'base-uri \'none\'; object-src \'none\'; form-action \'none\'" />',
     )
+    html = html.replace('href="data:,"', f'href="data:image/svg+xml,{quote(MARK)}"', 1)
     # Keep the dashboard's validated bootstrap and stylesheet. Deliver scripts
     # as independently cacheable resources. Reinsert their contents in order
     # so Export still produces a single HTML document with no network access.

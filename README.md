@@ -42,6 +42,8 @@ python -m http.server --bind 127.0.0.1 --directory "$preview/site" 8080
 
 브라우저에서 `http://127.0.0.1:8080/`을 엽니다. 등록된 각 구조의 좌표와 이름을 먼저 읽고 현재 시점에 필요한 메시부터 받습니다. 나머지 파일은 작은 것부터 백그라운드에서 받습니다. 브라우저가 데이터 절약 모드를 알리면 다른 모형은 해당 보기를 열거나 내보낼 때 받습니다. 원본 모형과 내보낸 HTML은 같은 3D 데이터를 사용합니다.
 
+링크 미리보기에는 [3D 피부 단면](tools/pages/atlas.jpg)을 사용합니다. 피부 모형이나 장면 수가 바뀌면 Chromium과 Noto Sans CJK KR이 설치된 환경에서 `python tools/pages/render_preview.py`로 다시 만들 수 있습니다. 시스템 브라우저를 쓸 때는 `--chromium /usr/bin/chromium`을 덧붙입니다.
+
 공개 사이트를 갱신하려면 검증한 커밋을 `main`에 올리고 [Pages 배포 워크플로](https://github.com/yj-yu/human-worldmodel/actions/workflows/pages.yml)에서 **Run workflow**를 실행합니다. GitHub CLI에서는 `gh workflow run pages.yml --ref main`으로 실행합니다. 공개 페이지의 `<html data-revision>` 값으로 배포한 커밋을 확인할 수 있습니다.
 
 </details>

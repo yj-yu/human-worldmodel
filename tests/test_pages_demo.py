@@ -51,7 +51,14 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     pages = [page["file"] for mesh in meshes for page in mesh["pages"]]
     assert len({p[0] for p in pages}) == len(pages)
     assert set(demo.iterdir()) == {demo / "index.html", demo / "assets"}
-    expected = set()
+    poster = demo / "assets" / "atlas.jpg"
+    data = poster.read_bytes()
+    assert data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9") and len(data) < 500_000
+    version = hashlib.sha256(data).hexdigest()[:12]
+    url = f"https://yj-yu.github.io/human-worldmodel/assets/atlas.jpg?v={version}"
+    assert f'<meta property="og:image" content="{url}"' in html
+    assert 'name="twitter:card" content="summary_large_image"' in html
+    expected = {poster}
     resources = {}
     for name, stem, size, packed in [*files, *pages]:
         raw = demo / "assets" / (stem + Path(name).suffix)
@@ -166,6 +173,7 @@ def test_skin_is_interactive_before_any_geometry_and_export_waits_for_all(staged
     snapshot = saved.value.path().read_text(encoding="utf-8")
     assert "data-demo" not in snapshot
     assert '"publicDemo":true' not in snapshot
+    assert "yj-yu.github.io" not in snapshot and "og:image" not in snapshot
     assert "const REF_DATA=studio.bodyStream;" not in snapshot
     assert read_studio_asset("hwm_atlas_data.js") in snapshot
     assert read_studio_asset("hwm_atlas_details.js") in snapshot
