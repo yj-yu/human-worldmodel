@@ -882,6 +882,7 @@ def test_reference_view_code_round_trip_by_search_and_fragment(studio):
     page.wait_for_function("view.getSlice()?.[2] === -1 && !view.getMotion()")
     page.click("#show-code")
     assert page.locator("#view-dialog").is_visible()
+    assert page.is_hidden("#view-format")
     token = page.input_value("#view-code")
     assert token.startswith("#atlas/1/heart/organ_heart/")
     assert "://" not in token and "file:" not in token

@@ -3070,6 +3070,12 @@
     const dialog = $('view-dialog'),
       field = $('view-code');
     const prefix = '#atlas/1/';
+    // Only the public demo has a shareable page. Never copy query strings,
+    // existing fragments, private dashboard addresses or local file paths.
+    const shareBase =
+      window.__HWM_STUDIO_CONFIG__?.publicDemo && /^https?:$/.test(location.protocol)
+        ? location.origin + location.pathname
+        : '';
     function create() {
       if (!canUseMesh()) return null;
       const s = readStudioView(ctx);
@@ -3115,14 +3121,9 @@
       return list.map(Number);
     }
     function read(value) {
-      if (
-        !ref ||
-        scene.customMeshes.size ||
-        typeof value !== 'string' ||
-        value.length > 512 ||
-        !value.startsWith(prefix)
-      )
-        return null;
+      if (!ref || scene.customMeshes.size || typeof value !== 'string') return null;
+      if (shareBase && value.startsWith(shareBase + prefix)) value = value.slice(shareBase.length);
+      if (value.length > 512 || !value.startsWith(prefix)) return null;
       const fields = value.slice(prefix.length).split('/');
       if (fields.length !== 12 || fields.some((x) => !/^[a-zA-Z0-9,_.+-]+$/.test(x))) return null;
       const [scope, component, part, only, where, focus, step, slice, hidden, opacity, bits, pose] = fields;
@@ -3269,14 +3270,36 @@
       return applyStudioView(ctx, view);
     }
     function bind() {
+      const format = $('view-format');
+      const kind = $('copy-kind');
+      let code = '',
+        link = false;
+      function display(asLink) {
+        link = asLink && !!shareBase;
+        field.value = link ? shareBase + code : code;
+        $('view-result').textContent = '';
+        if (!shareBase) return;
+        $('view-heading').textContent = t('Share this view');
+        $('view-explain').textContent = t(
+          link
+            ? 'Open this link in a browser to see the same view.'
+            : 'Paste this code into Studio search and press Enter to open the same view.',
+        );
+        field.setAttribute('aria-label', t(link ? 'View link' : 'View code'));
+        kind.textContent = t(link ? 'Copy link' : 'Copy code');
+        ctx.press($('as-link'), link);
+        ctx.press($('as-code'), !link);
+      }
+      format.hidden = !shareBase;
+      $('as-link').onclick = () => display(true);
+      $('as-code').onclick = () => display(false);
       $('show-code').onclick = () => {
-        const code = create();
+        code = create();
         if (!code) {
           ctx.showToast(t('Choose a reference view first.'));
           return;
         }
-        field.value = code;
-        $('view-result').textContent = '';
+        display(!!shareBase);
         $('view-subject').textContent = $('anatomy-heading').querySelector('h1').textContent;
         dialog.showModal();
         field.select();
@@ -3284,18 +3307,24 @@
       $('dismiss-view').onclick = () => dialog.close();
       dialog.addEventListener('close', () => {
         field.value = '';
+        code = '';
       });
       field.onclick = () => field.select();
       $('copy-code').onclick = async () => {
-        const code = field.value;
+        const text = link ? shareBase + code : code;
         try {
-          await navigator.clipboard.writeText(code);
-          if (dialog.open && field.value === code) $('view-result').textContent = t('View code copied.');
+          await navigator.clipboard.writeText(text);
+          if (dialog.open && field.value === text)
+            $('view-result').textContent = t(link ? 'Link copied.' : 'View code copied.');
         } catch {
-          if (!dialog.open || field.value !== code) return;
+          if (!dialog.open || field.value !== text) return;
           field.focus();
           field.select();
-          $('view-result').textContent = t('Copy the selected code with your device’s copy command.');
+          $('view-result').textContent = t(
+            link
+              ? 'Copy the selected link with your device’s copy command.'
+              : 'Copy the selected code with your device’s copy command.',
+          );
         }
       };
     }

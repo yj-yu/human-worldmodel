@@ -198,3 +198,41 @@ def test_data_saver_requests_only_the_selected_specimen(staged_page):
     page.wait_for_selector("#opening", state="hidden")
     assert page.evaluate("window.__HWM_STUDIO_API__.explorer.isSkinStudy()")
     assert not started["body"].is_set()
+
+
+def test_public_link_opens_the_same_section_without_query_or_subject(staged_page):
+    page, base, hold, started = staged_page
+    page.add_init_script("""Object.defineProperty(navigator,'connection',{value:{saveData:true}});
+        Object.defineProperty(navigator,'clipboard',{value:{
+            writeText:async value=>{window.copied=value}
+        }});""")
+    hold["renal"].set()
+    page.goto(base + "?source=private-test#kidney-interior", wait_until="domcontentloaded")
+    page.wait_for_selector(".callout[data-key=renal-l-cortex]:visible")
+    page.fill("#slice-depth", "47")
+    page.click("[data-sheet=inspect]")
+    page.click("#show-code")
+    page.click("#copy-code")
+    link = page.evaluate("window.copied")
+    code = page.evaluate("__HWM_STUDIO_API__.explorer.getViewCode()")
+    assert link == base + code
+    assert code.startswith("#atlas/1/L3/") and "/kidney-interior/" in code
+    assert "3,47," in code and "private-test" not in link
+    assert "demo" not in link and page.input_value("#view-code") == link
+    assert page.inner_text("#copy-kind") == "링크 복사"
+    page.click("#as-code")
+    page.click("#copy-code")
+    assert page.evaluate("window.copied") == code
+    assert page.inner_text("#copy-kind") == "코드 복사"
+    page.click("#as-link")
+    assert page.input_value("#view-code") == link
+    # Navigate to the copied address after discarding the whole document.
+    page.goto("about:blank")
+    page.goto(link, wait_until="domcontentloaded")
+    page.wait_for_selector(".callout[data-key=renal-l-cortex]:visible")
+    page.evaluate("window.view=__HWM_STUDIO_API__.explorer")
+    assert page.evaluate("view.getViewCode()") == code
+    assert page.input_value("#slice-depth") == "47"
+    assert page.evaluate("s=>view.openViewCode(s)", link)
+    assert not page.evaluate("s=>view.openViewCode(s)", base + "other/" + code)
+    assert not started["body"].is_set() and not started["lung"].is_set()

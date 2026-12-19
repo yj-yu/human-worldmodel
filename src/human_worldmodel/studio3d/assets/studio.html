@@ -582,8 +582,8 @@
           <div class="chapter" data-icon="inspect">Structure</div>
           <button
             id="show-code"
-            title="View code"
-            aria-label="View code"
+            title="Share this view"
+            aria-label="Share this view"
             aria-haspopup="dialog"
             data-icon="link"
             hidden
@@ -712,12 +712,16 @@
           <button id="dismiss-view" data-icon="close" aria-label="Close"></button>
         </div>
         <div id="view-subject"></div>
+        <div id="view-format" role="group" aria-label="Share format" hidden>
+          <button type="button" id="as-link" aria-pressed="true">Link</button>
+          <button type="button" id="as-code" aria-pressed="false">View code</button>
+        </div>
         <p id="view-explain">Paste this code into Studio search and press Enter to open the same view.</p>
         <p class="code-note">
           Includes reference structures and view settings. Measurements and local files stay on this device.
         </p>
         <input id="view-code" dir="ltr" aria-label="View code" autocomplete="off" readonly />
-        <button id="copy-code" data-icon="link">Copy code</button>
+        <button id="copy-code" data-icon="link"><span id="copy-kind">Copy code</span></button>
         <div id="view-result" role="status"></div>
       </dialog>
       <dialog id="help-dialog" aria-labelledby="help-heading">

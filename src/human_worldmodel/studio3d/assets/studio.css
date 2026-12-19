@@ -4421,6 +4421,24 @@ dialog h2 {
   color: var(--accent);
   overflow-wrap: anywhere;
 }
+#view-format:not([hidden]) {
+  display: flex;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 10px;
+  background: #081219;
+  border: 1px solid var(--border);
+  margin-top: 14px;
+}
+#view-format button {
+  flex: 1;
+  border-radius: 7px;
+  height: 36px;
+  justify-content: center;
+}
+#view-format button[aria-pressed='true'] {
+  background: #1c373b;
+}
 #view-dialog p {
   color: var(--muted);
   font-size: 14px;
@@ -4462,6 +4480,43 @@ dialog h2 {
 @media (max-width: 360px) {
   #view-dialog {
     padding: 15px;
+  }
+}
+@media (max-height: 480px) and (min-width: 480px) {
+  #view-dialog[open] {
+    width: min(595px, calc(100vw - 28px));
+    max-height: calc(100dvh - 16px);
+    padding: 10px 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(182px, auto);
+    gap: 6px 12px;
+    align-items: center;
+    line-height: 1.4;
+  }
+  #view-dialog .row,
+  #view-dialog p,
+  #view-result {
+    grid-column: 1/-1;
+  }
+  #view-dialog h2 {
+    font-size: 18px;
+  }
+  #view-format:not([hidden]),
+  #view-subject,
+  #view-dialog p,
+  #view-dialog .code-note,
+  #copy-code,
+  #view-result:not(:empty) {
+    margin: 0;
+  }
+  #view-format button {
+    height: 33px;
+    padding: 0 6px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  #view-code {
+    min-width: 0;
   }
 }
 
