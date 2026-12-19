@@ -303,7 +303,7 @@
       hideRight: false,
       functional: false,
       initialized: false,
-      queued: false,
+      queued: null,
       angle: 0,
       lastTime: 0,
       finishedFlight: false,
@@ -351,11 +351,10 @@
       return scene.layerOpacities.organs > 0.12 || scene.layerOpacities.vasculature > 0.12;
     }
     function refreshFrame() {
-      if (!ui.initialized || ui.queued || renderer.contextLost) return;
+      if (!ui.initialized || ui.queued !== null || renderer.contextLost) return;
       if (state.animationPaused) {
-        ui.queued = true;
-        requestAnimationFrame(() => {
-          ui.queued = false;
+        ui.queued = requestAnimationFrame(() => {
+          ui.queued = null;
           if (!renderer.contextLost) renderFrameNow();
         });
       } else if (state.rafId === null) {
@@ -766,6 +765,12 @@
       syncSection();
     }
     function draw(items, particles, frame) {
+      // A synchronous render already includes any pending HUD or camera edits.
+      // Do not enqueue the same expensive image twice on paused displays.
+      if (ui.queued !== null) {
+        cancelAnimationFrame(ui.queued);
+        ui.queued = null;
+      }
       if (renderer.contextLost) return;
       if (ui.rotate && !camera._fly && !state.animationPaused) {
         camera.orbit(Math.max(0, Math.min(0.25, frame.time - ui.lastTime)) * 0.28, 0);

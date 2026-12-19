@@ -185,10 +185,24 @@ def test_mobile_and_five_scales(studio):
     page, _ = studio
     open_studio(page)
     for scale in range(1, 6):
+        # Verify the framebuffer before moving to the next scale. Counting
+        # submitted triangles alone can leave five full frames queued on a
+        # software GPU and miss a blank or invalid frame.
         diag = page.evaluate(
-            "(s)=>{app.setScale(s,true);app.renderFrameNow(.5);return app.getDiagnostics()}", scale
+            """(s) => {
+              app.setScale(s, true);
+              app.renderFrameNow(.5);
+              const gl = document.querySelector('canvas').getContext('webgl2');
+              const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+              const pixels = new Uint8Array(w * h * 4);
+              gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+              let painted = 0;
+              for (let i = 3; i < pixels.length; i += 4) if (pixels[i]) painted++;
+              return {...app.getDiagnostics(), painted, error: gl.getError()};
+            }""", scale
         )
         assert diag["activeScale"] == scale
+        assert diag["painted"] > 0 and diag["error"] == 0
         assert diag["drawCalls"] and diag["triangleCount"] and not diag["shaderErrors"]
     page.set_viewport_size({"width": 390, "height": 844})
     page.click("button[data-scale='1']")
@@ -205,6 +219,37 @@ def test_mobile_and_five_scales(studio):
     page.fill("#find", "FJ2420")
     page.keyboard.press("Enter")
     assert page.evaluate("view.getIsolated()") == "FJ2420"
+
+
+def test_motion_pass_returns_to_detailed_skin(studio):
+    page, _ = studio
+    page.set_viewport_size({"width": 390, "height": 844})
+    open_studio(page, "#system-integumentary")
+    page.wait_for_selector(".callout[data-key=skin-follicle]:visible")
+    initial = page.evaluate("""() => {
+        const c = document.querySelector('canvas');
+        window.restImage = c.toDataURL();
+        return app.getDiagnostics().triangleCount;
+    }""")
+    moving = page.evaluate("""() => {
+        const c = document.querySelector('canvas');
+        for (const key of ['ArrowLeft', 'ArrowRight']) {
+          c.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}));
+          app.renderFrameNow(.5);
+        }
+        const gl = c.getContext('webgl2');
+        return [view.getMotion(), app.getDiagnostics().triangleCount, gl.getError()];
+    }""")
+    assert moving[0] and 0 < moving[1] < initial and moving[2] == 0
+    page.wait_for_function("!view.getMotion()")
+    assert page.evaluate("app.getDiagnostics().triangleCount") >= 200_000
+    assert page.evaluate("document.querySelector('canvas').toDataURL() === window.restImage")
+    page.wait_for_selector(".callout[data-key=skin-follicle]:visible")
+    assert page.evaluate("""() => {
+        const marker = document.querySelector('.callout[data-key=skin-follicle]');
+        const box = document.querySelector('canvas').getBoundingClientRect();
+        return view.pick(box.x + Number(marker.dataset.x), box.y + Number(marker.dataset.y));
+    }""") == "skin-follicle"
 
 
 def test_local_mesh_is_excluded_from_standalone_snapshot(studio, tmp_path):

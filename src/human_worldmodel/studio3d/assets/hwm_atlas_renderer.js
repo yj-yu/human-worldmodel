@@ -1261,6 +1261,95 @@
     aortic: 19,
   });
 
+  // Use the same clipping convention and vertex program in all three
+  // passes. The small ID shader never samples lighting or tissue textures.
+  const clipFragment = `
+      // The two source meshes close the aorta at their junction. Hide
+      // the lids only in the joined section. Isolated parts remain closed.
+      if(organ==${organs.aortic}&&any(notEqual(plane.xyz,vec3(0.)))){
+        vec3 face=cross(dFdx(local),dFdy(local));
+        bool atJoint=abs(local.y-1.3600112)<.0011&&local.z>.015;
+        if(atJoint&&abs(face.y)>.70*length(face))discard;
+      }
+      float planeDist=dot(vec4(pos,1.),plane);
+      if(!cutting&&planeDist<0.)discard;
+  `;
+  const interactionHeader = `#version 300 es
+    precision highp float;
+    precision highp int;
+    in vec3 pos,local;
+    flat in int id;
+    uniform vec4 plane;
+    uniform int organ;
+    uniform bool cutting;
+    out vec4 frag;
+  `;
+  const PICK_FS =
+    interactionHeader +
+    `
+    void main(){
+      ${clipFragment}
+      frag=vec4(float(id & 255)/255.,float((id>>8)&255)/255.,0.,1.);
+    }
+  `;
+  // A separate shader for drags. Approximate the key, fill, back and
+  // highlights from the final pass without evaluating its fine relief.
+  const MOTION_FS =
+    interactionHeader +
+    `
+    in vec3 normal;
+    in vec4 weave;
+    in float ao;
+    uniform vec3 eye,tint,up,right;
+    uniform highp usampler2D materialCodes;
+    uniform int kind,route,selected,hovered;
+    uniform float opacity,emphasis;
+    void main(){
+      ${clipFragment}
+      vec3 V=normalize(eye-pos);
+      vec3 N=normalize(normal);
+      if(dot(N,V)<0.)N=-N;
+      float nv=clamp(dot(N,V),0.,1.);
+      float rim=(1.-nv)*(1.-nv);
+      if(kind==1){
+        float diffuse=max(dot(N,vec3(-.57,.667,.48)),0.);
+        vec3 light=vec3(.055,.20,.26)+vec3(.3,.61,.64)*rim+vec3(.13,.25,.28)*diffuse;
+        frag=vec4(light*(.74+.26*ao),opacity*(.14+.78*rim+.082*diffuse));
+        return;
+      }
+      vec3 front=cross(right,up);
+      vec3 key=.70*up+.494*front-.515*right;
+      float nl=dot(key,N);
+      float diffuse=max(0.,.79*nl+.21);
+      vec3 base=tint;
+      if(kind==2){
+        uvec4 entry=texelFetch(materialCodes,ivec2(id&255,id>>8),0);
+        if(entry.a>0u)base=vec3(entry.rgb)/255.;
+        else if(cutting)base=vec3(.95,.624,.46);
+      }else if(kind==5&&organ==${organs.heart}&&!cutting){
+        base=mix(tint,vec3(.952,.72,.47),.76*smoothstep(.37,.94,weave.x));
+      }else if(kind==3&&!cutting){
+        base=mix(tint,vec3(.92,.813,.702),.63*weave.w);
+      }
+      if(cutting)base*=1.16;
+      float rightLight=max(0.,dot(.2*up+.54*front+.82*right,N));
+      float back=max(0.,dot(.34*up-.68*front+.66*right,N));
+      float darkening=.29+.71*ao;
+      vec3 color=base*base*(vec3(1.43,1.27,1.12)*diffuse*sqrt(diffuse)+
+        vec3(.16,.212,.285)*rightLight+vec3(.173,.358,.49)*back+.13)*darkening;
+      float lobe=max(0.,dot(normalize(V+key),N));
+      lobe*=lobe;lobe*=lobe;lobe*=lobe;lobe*=lobe;lobe*=lobe;
+      color+=vec3(.125,.105,.088)*lobe*ao+vec3(.05,.08,.104)*back*rim;
+      if(route!=0){
+        vec3 highlight=route>0?vec3(1.,.155,.056):vec3(.025,.478,1.);
+        color=highlight*(.17+.9*diffuse+.37*rim)+vec3(.15*lobe)+.2*rim;
+      }
+      if(id==selected||id==hovered||emphasis>0.)color+=vec3(.10,.79,.64)*(.044+.48*rim);
+      if(kind==4&&!gl_FrontFacing)color*=.31;
+      frag=vec4(sqrt(max(vec3(0.),color/(.96+.59*color))),opacity);
+    }
+  `;
+
   // BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
   // The study uses simplified, re-oriented and quantized meshes from release 4.0.
   const refGroups = {
@@ -1359,6 +1448,7 @@
   }
   const REF_VS = `#version 300 es
     precision highp float;
+    invariant gl_Position;
     layout(location=0) in vec3 p;
     layout(location=1) in vec3 n;
     layout(location=2) in vec2 attrs;
@@ -1403,8 +1493,8 @@
     in float ao;
     uniform vec3 eye, tint, up, right, shift;
     uniform vec4 plane;
-    uniform int kind, organ, pick, selected, hovered, route;
-    uniform bool cutting, exposed, moving;
+    uniform int kind, organ, selected, hovered, route;
+    uniform bool cutting, exposed;
     uniform float opacity, emphasis;
     out vec4 frag;
     vec2 visibility(float ndl){
@@ -1466,20 +1556,7 @@
       return a/(d*d+0.00001)*max(dot(n,l),0.);
     }
     void main(){
-      // The ascending aorta and arch have separate flat closures in
-      // the source. Hide the two internal lids only on a joined section,
-      // with the same rule in the ID pass. Single-part views stay intact.
-      if(organ==${organs.aortic}&&any(notEqual(plane.xyz,vec3(0.)))){
-        vec3 face=cross(dFdx(local),dFdy(local));
-        bool atJoint=abs(local.y-1.3600112)<.0011&&local.z>.015;
-        if(atJoint&&abs(face.y)>.70*length(face))discard;
-      }
-      float planeDist=dot(vec4(pos,1.),plane);
-      if(!cutting && planeDist<0.) discard;
-      if(pick!=0){
-        frag=vec4(float(id & 255)/255.,float((id>>8)&255)/255.,0.,1.);
-        return;
-      }
+      ${clipFragment}
       bool activePart=selected==id;
       vec3 V=normalize(eye-pos);
       vec3 N=normalize(normal);
@@ -1613,9 +1690,6 @@
         }
         gloss=mix(.29,.18,film)+.047*(thread-.5);
         spec=.012+.009*film+.007*line;
-      } else if(kind>=7 && moving) {
-        gloss=.35;
-        spec=.008;
       } else if(kind>=7) {
         vec3 localMM=local*1000.;
         float fine=noise3(localMM*39.1);
@@ -2132,7 +2206,7 @@
       }
       return { segments, part, batches };
     }
-    let program, uni, target, noise, palette, edgeMap, contextPass, lightPass, cellPick, locate;
+    let detail, interactive, selection, target, noise, palette, edgeMap, contextPass, lightPass, cellPick, locate;
     const sampleLimit = 960;
     let previous = null,
       smallTissue = null;
@@ -2158,43 +2232,23 @@
     }
     function prepare() {
       if (!gl) return;
-      program = renderer._linkProgram(REF_VS, REF_FS, 'Anatomy');
-      if (!program) throw Error(renderer.shaderErrors.join('\n'));
+      function pass(source, label) {
+        const program = renderer._linkProgram(REF_VS, source, label);
+        if (!program) throw Error(renderer.shaderErrors.join('\n'));
+        const uni = {};
+        const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
+        for (let i = 0; i < count; i++) {
+          const name = gl.getActiveUniform(program, i).name;
+          uni[name] = gl.getUniformLocation(program, name);
+        }
+        return { program, uni };
+      }
+      detail = pass(REF_FS, 'Anatomy');
+      interactive = pass(MOTION_FS, 'Anatomy in motion');
+      selection = pass(PICK_FS, 'Anatomy selection');
       noise = textureNoise(gl);
       palette = materialPalette(gl, allParts);
       edgeMap = sectionTexture(gl);
-      uni = {};
-      for (const k of [
-        'camera',
-        'eye',
-        'up',
-        'right',
-        'tint',
-        'plane',
-        'kind',
-        'organ',
-        'route',
-        'selected',
-        'hovered',
-        'opacity',
-        'emphasis',
-        'pick',
-        'beat',
-        'pump',
-        'cutting',
-        'exposed',
-        'moving',
-        'shift',
-        'noiseField',
-        'materialCodes',
-        'sectionEdges',
-        'shadows',
-        'lightDepth',
-        'depthSpan',
-        'shaded',
-        'toLight',
-      ])
-        uni[k] = gl.getUniformLocation(program, k);
       const frames = new Map();
       for (const batch of [
         ...groups.values(),
@@ -2258,7 +2312,8 @@
     }
     prepare();
     function render(camera, opt, tap) {
-      if (!program || renderer.contextLost) return;
+      if (!detail || renderer.contextLost) return;
+      const { program, uni } = tap ? selection : opt.motion ? interactive : detail;
       const moving = !opt.only && !opt.flow && !tap && opt.motion && !(opt.study && opt.plane);
       const visible = opt.lung
         ? lungs.groups
@@ -2269,7 +2324,7 @@
           : moving
             ? reduced
             : groups;
-      if (!tap) renderer.motionQuality = moving ? opt.quality || 1 : 0;
+      if (!tap) renderer.motionQuality = opt.motion ? opt.quality || 1 : 0;
       const [w, h] = renderer._syncCanvasSize();
       // Use an odd stride so each cached sample is centered on a real tap
       // pixel, even when the viewport is wider than the visibility buffer.
@@ -2326,12 +2381,10 @@
       gl.uniform3fv(uni.up, camera.getUpDirection());
       gl.uniform3f(uni.right, Math.cos(camera.azimuth), 0, -Math.sin(camera.azimuth));
       gl.uniform4fv(uni.plane, opt.plane || [0, 0, 0, 1]);
-      gl.uniform1i(uni.pick, tap ? 1 : 0);
       gl.uniform1i(uni.route, opt.flow ? (opt.flow.oxygenated ? 1 : -1) : 0);
       gl.uniform1i(uni.selected, opt.selected?.id || 0);
       gl.uniform1i(uni.hovered, opt.hover?.id || 0);
       gl.uniform1f(uni.beat, opt.beat || 0);
-      gl.uniform1i(uni.moving, moving ? 1 : 0);
       gl.uniform1i(uni.exposed, opt.study && (opt.inside || opt.only || opt.plane) ? 1 : 0);
       gl.uniform1i(uni.cutting, 0);
       let calls = surrounds.calls,
@@ -2415,7 +2468,7 @@
       }
       previous = opt;
       Object.assign(renderer.stats, {
-        moving: !!moving,
+        moving: !!opt.motion,
         drawCalls: calls,
         triangleCount: triangles + cutTriangles,
         cutTriangles,
