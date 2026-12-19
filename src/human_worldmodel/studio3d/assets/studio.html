@@ -93,6 +93,19 @@
           <button class="chip-btn" data-subfocus="knee_fem" type="button">Knee FEM</button>
         </div>
 
+        <div class="subfocus-bar" id="heart-mode" role="group" aria-label="Heart views" hidden>
+          <button id="heart-back" type="button" data-icon="arrow" aria-label="Previous step"></button>
+          <label class="gut-picker">
+            <img id="heart-preview" width="32" height="32" alt="" />
+            <span id="heart-title"></span>
+            <small id="heart-count" aria-hidden="true"></small>
+            <svg width="11" height="8" viewBox="0 0 12 8" aria-hidden="true">
+              <path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+            <select id="heart-select" aria-label="Heart views"></select>
+          </label>
+          <button id="heart-next" type="button" data-icon="arrow" aria-label="Next step"></button>
+        </div>
         <section id="heart-guide" aria-label="Blood flow guide" hidden>
           <div class="path-controls">
             <button id="path-back" data-icon="arrow" aria-label="Previous step" title="Previous step"></button>
@@ -274,7 +287,7 @@
           </div>
           <div class="seg">
             <button data-axis="0">Sagittal</button><button data-axis="1">Axial</button
-            ><button data-axis="2">Coronal</button>
+            ><button data-axis="2">Coronal</button><button id="heart-oblique" data-axis="3" hidden>Oblique</button>
           </div>
           <div class="cut-depth">
             <input type="range" min="0" max="100" value="50" id="slice-depth" aria-label="Slice depth" /><output

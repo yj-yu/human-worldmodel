@@ -81,6 +81,12 @@ VIEWS = {
 for mode in ("oral", "upper", "stomach", "small", "colon", "mesentery", "pancreas", "abdomen"):
     VIEWS["gut-" + mode] = {"gut": mode, "layers": {}}
 
+for mode in (
+    "four-chamber", "short-axis", "left-outflow", "right-outflow", "chambers", "valves",
+    "mitral", "tricuspid", "aortic-valve", "pulmonary-valve", "coronary", "arteries", "veins",
+):
+    VIEWS["heart-" + mode] = {"cardiac": mode, "layers": {}}
+
 for region in ("chest", "abdomen", "forearm", "hand", "knee", "foot"):
     VIEWS["vessels-" + region] = {
         "region": region,
@@ -155,6 +161,15 @@ def chapter_images(assets, data):
                     options.view=AnatomyBook.muscleView(key);
                     options.include=study.include;
                     options.mask=Object.fromEntries(study.groups.map(name=>[name,1]));
+                }
+                if(options.cardiac){
+                    const study=AnatomyBook.cardiacStudy(key);
+                    options.view=AnatomyBook.heartView(key);
+                    options.include=study.include;
+                    options.guide=study.outline;
+                    options.chamberCasts=key==="heart-chambers";
+                    options.mask=Object.fromEntries(study.groups.map(name=>[name,1]));
+                    options.plane=AnatomyBook.heartPlane(key);
                 }
                 if(options.gut){
                     const study=AnatomyBook.gutStudy("gut_"+options.gut);

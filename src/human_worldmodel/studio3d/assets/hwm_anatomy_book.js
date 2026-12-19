@@ -191,6 +191,19 @@
       parents = new Map(),
       searchable = entries.slice();
     if (ref)
+      for (const detail of cardiacViews.values()) {
+        const { key, name, ko, small } = detail;
+        const fields = [key, name, ko, small];
+        searchable.push({
+          key,
+          caption: name,
+          ko,
+          scope: 'Heart views',
+          names: fields.map(canonical),
+          words: fields.join(' ').toLowerCase(),
+        });
+      }
+    if (ref)
       for (const detail of skinDetails.values()) {
         const { key, name, ko, short, caption } = detail;
         const fields = [key, name, ko, short, caption];
@@ -451,8 +464,14 @@
   const arteryScope = (key) => key === 'cerebral_arteries' || key === 'cerebral_circle';
   const abdominalStudy = (key) => (Object.hasOwn(ABDOMEN, key) ? ABDOMEN[key] : null);
   const partStudy = (key) =>
-    vesselStudy(key) || gutStudy(key) || skullStudy(key) || spineStudy(key) || muscleStudy(key);
+    cardiacStudy(key) ||
+    vesselStudy(key) ||
+    gutStudy(key) ||
+    skullStudy(key) ||
+    spineStudy(key) ||
+    muscleStudy(key);
   function validStudy(key, scale, sub) {
+    if (cardiacStudy(key)) return scale === 3 && sub === 'heart';
     if (gutStudy(key)) return scale === 3 && !sub;
     if (skullStudy(key) || spineStudy(key) || muscleStudy(key)) return scale === 2 && !sub;
     if (vesselStudy(key)) return scale === 1 && !sub;
@@ -888,6 +907,239 @@
     for (const p of ref?.parts || []) register(p.key, p.name, p.ko, p.group, p);
     for (const p of ref?.lungs?.parts || []) register(p.key, p.name, p.ko, 'Lung study', p);
     return addConcepts(book, entries, ref);
+  }
+  // Axes are fitted to the chamber casts, valve rings and apex of this
+  // BodyParts3D release. Keep the eye separate from the cutting plane so
+  // that camera controls never rotate the section through the specimen.
+  const cardiacViews = new Map();
+  const cardiacWalls = ['heart', 'valves', 'coronary', 'cardiac vein'];
+  const coronaryArteries = new Set(
+    [74912, 3872, 3860, 3876, 3868, 3874, 3895, 3818, 3807, 3815, 3840, 3837, 3802, 3892, 3847, 3848, 3855].map(
+      (n) => 'FMA' + n,
+    ),
+  );
+  const coronaryVeins = new Set([4706, 4707, 66403, 4713, 4712, 4708, 4714, 76767, 4716].map((n) => 'FMA' + n));
+  function addCardiacView(mode, name, ko, thumb, small, frame, labels, notes, guide, options = {}) {
+    const key = 'heart-' + mode;
+    const groups = options.groups || cardiacWalls;
+    const parts = options.ids && new Set(options.ids.map((n) => 'FJ' + n));
+    const include = options.include || (parts ? (p) => parts.has(p.key) : (p) => groups.includes(p.group));
+    const study = {
+      key,
+      name,
+      ko,
+      caption: name,
+      thumb,
+      small,
+      frame,
+      groups,
+      include,
+      notes,
+      guide,
+      labels: labels.map((n) => 'FJ' + n),
+      outline: options.outline ? (p) => p.group === 'heart' : null,
+    };
+    if (options.cut) {
+      const [x, y, z, delta, travel, tilt] = options.cut;
+      const d = Math.hypot(x, y, z);
+      study.normal = [x / d, y / d, z / d];
+      study.distance = delta + study.normal.reduce((a, b, i) => a + b * options.pivot[i], 0);
+      study.travel = travel;
+      study.tilt = tilt;
+    }
+    cardiacViews.set(key, study);
+    GROUPS[key] = groups;
+  }
+  // Target, camera distance and width fit ratio in model millimetres.
+  // The direction vector points toward the observer. A cut also includes
+  // the centre offset, half travel and an optional camera tilt (radians).
+  addCardiacView(
+    'four-chamber',
+    'Four-chamber section',
+    '네 방 단면',
+    '4 chambers',
+    '네 방',
+    [22, 1297, 37, 239, 0.93],
+    [2439, 2438, 2421, 2420, 2428, 2433, 2432],
+    'Follow the septum from the apex toward the atria. Compare the two atrioventricular valves and the cords below them.',
+    '심장 끝에서 심방 쪽으로 중격을 따라가 보세요. 양쪽 방실판과 그 아래에 연결된 힘줄끈을 비교할 수 있습니다.',
+    { cut: [0.254, 0.915, 0.312, 3.5, 49, -0.075], pivot: [12.12, 1303.19, 26.22] },
+  );
+  addCardiacView(
+    'short-axis',
+    'Ventricular short axis',
+    '심실 단축 단면',
+    'Short axis',
+    '단축',
+    [35, 1293, 46, 193, 0.97],
+    [2428, 2429, 2430, 2418, 2419, 2437],
+    'Slide from the apex toward the base to compare the shapes of the two cavities. Look for papillary muscles projecting into them.',
+    '절단면을 심장 끝에서 기저부로 옮겨 두 심실의 모양을 비교하세요. 벽에서 안으로 솟은 유두근이 보입니다.',
+    { cut: [-0.63, 0.499, -0.595, 0, 51, -0.06], pivot: [36, 1295, 47] },
+  );
+  addCardiacView(
+    'left-outflow',
+    'Left ventricular outflow',
+    '좌심실 유출로',
+    'LV outflow',
+    '좌심실',
+    [30, 1310, 30, 239, 0.99],
+    [2426, 2420, 2438, 2428, 2431, 2435, 2432],
+    'Find the anterior mitral leaflet between the inflow and outflow paths. Follow the left ventricle toward the aortic valve.',
+    '들어오는 길과 나가는 길 사이의 승모판 앞판을 찾으세요. 좌심실에서 대동맥판으로 이어지는 방향을 확인할 수 있습니다.',
+    { cut: [0.788, 0.513, -0.34, 2.2, 53, 0.029], pivot: [25.49, 1308.55, 16.78] },
+  );
+  addCardiacView(
+    'right-outflow',
+    'Right ventricular outflow',
+    '우심실 유출로',
+    'RV outflow',
+    '우심실',
+    [11, 1309, 47, 219, 0.99],
+    [2417, 2421, 2439, 2428, 2427, 2434, 2436],
+    'Follow the right ventricle toward the pulmonary valve. Adjust the depth to compare this outlet with the tricuspid valve.',
+    '우심실에서 폐동맥판 쪽으로 따라가 보세요. 깊이를 조절해 유출로와 삼첨판의 위치를 비교할 수 있습니다.',
+    { cut: [-0.606, 0.244, 0.757, 2, 55, -0.041], pivot: [4.63, 1309.89, 43.56] },
+  );
+  addCardiacView(
+    'chambers',
+    'Chamber casts',
+    '심장 내강 모형',
+    'Cavities',
+    '내강',
+    [16, 1301, 29, 231, 0.96, 0.78, 1.2],
+    [2422, 2423, 2425, 2424],
+    'These shapes fill the spaces inside the heart. Blue marks the right side and red the left. Rotate to find the atria behind the ventricles.',
+    '심장 안의 빈 공간을 채운 모형입니다. 오른쪽은 파란색, 왼쪽은 붉은색입니다. 모형을 돌려 심실 뒤쪽의 심방을 찾아보세요.',
+    { groups: ['chamber'] },
+  );
+  addCardiacView(
+    'valves',
+    'Valve plane',
+    '판막 배열',
+    '4 valves',
+    '판막',
+    [15, 1311, 30, 155, 1.04, -0.689, 0.483, -0.519],
+    [2420, 2421, 2435, 2427, 2432, 2436, 2426, 2434],
+    'Compare the four openings from above the ventricles. The atlas represents the four valves with eleven leaflets and cusps.',
+    '심실 위에서 네 판막의 배열을 살펴보세요. 이 모형은 판막 네 개를 이루는 판막엽과 판막첨 열한 개를 구분합니다.',
+    { groups: ['valves'] },
+  );
+  addCardiacView(
+    'mitral',
+    'Mitral apparatus',
+    '승모판과 유두근',
+    'Mitral',
+    '승모판',
+    [44, 1286, 30, 145, 1.1, -0.22, 0.849, 0.48],
+    [2420, 2432, 2429, 2418],
+    'Trace the cords from the two leaflets toward the left ventricular papillary muscle. These attachments help the valve resist inversion during contraction.',
+    '두 판막엽에서 좌심실 유두근으로 이어지는 힘줄끈을 살펴보세요. 심실이 수축할 때 판막이 뒤집히지 않도록 지지합니다.',
+    { groups: ['valves', 'heart'], ids: [2420, 2432, 2429, 2418] },
+  );
+  addCardiacView(
+    'tricuspid',
+    'Tricuspid apparatus',
+    '삼첨판과 유두근',
+    'Tricuspid',
+    '삼첨판',
+    [16, 1286, 49, 145, 1.1, -0.188, 0.757, 0.625],
+    [2421, 2433, 2436, 2419, 2430, 2437],
+    'Turn the model to separate the anterior, posterior and septal leaflets. Follow the cords to their papillary muscles in the right ventricle.',
+    '회전하면서 앞판, 뒤판, 중격판을 구별해 보세요. 힘줄끈이 우심실의 유두근으로 이어집니다.',
+    { groups: ['valves', 'heart'], ids: [2421, 2433, 2436, 2419, 2430, 2437] },
+  );
+  addCardiacView(
+    'aortic-valve',
+    'Aortic valve cusps',
+    '대동맥판의 세 판막첨',
+    'Aortic',
+    '대동맥판',
+    [19, 1322, 29, 57, 1.04, -0.461, 0.887, 0.031],
+    [2426, 2431, 2435],
+    'Look into each pocket, then rotate to the side to see the curved edges. The three cusps prevent backflow into the left ventricle.',
+    '각 판막첨의 주머니 안을 보고 옆으로 돌려 휘어진 가장자리를 살펴보세요. 세 판막첨은 좌심실로 피가 되돌아가는 것을 막습니다.',
+    { groups: ['valves'], ids: [2426, 2431, 2435] },
+  );
+  addCardiacView(
+    'pulmonary-valve',
+    'Pulmonary valve cusps',
+    '폐동맥판의 세 판막첨',
+    'Pulmonary',
+    '폐동맥판',
+    [24, 1333, 53, 68, 1.04, 0.303, 0.953, 0.013],
+    [2417, 2427, 2434],
+    'The three pockets sit at the outlet of the right ventricle. Compare their free edges with the cusps of the aortic valve.',
+    '우심실 출구의 세 주머니를 살펴보세요. 판막첨의 자유 가장자리를 대동맥판과 비교할 수 있습니다.',
+    { groups: ['valves'], ids: [2417, 2427, 2434] },
+  );
+  // Some septal branches and cardiac veins belong to the atlas's general
+  // vessel groups. Match by FMA membership, including every split segment.
+  const cardiacArtery = (p) => coronaryArteries.has(p.fma);
+  const cardiacVein = (p) => coronaryVeins.has(p.fma);
+  addCardiacView(
+    'coronary',
+    'Coronary circulation',
+    '관상 순환',
+    'Vessels',
+    '관상 순환',
+    [25, 1297, 36, 226, 1, -0.18, 0.08],
+    [2631, 2723, 2656, 2655, 2649, 2667, 2737, 2692, 2678],
+    'Follow the red arteries and blue veins on the outline of the heart. Rotate toward the back to find the coronary sinus.',
+    '희미하게 보이는 심장 표면을 따라 붉은 동맥과 푸른 정맥을 살펴보세요. 뒤쪽으로 돌리면 관상정맥동이 보입니다.',
+    {
+      groups: ['heart', 'coronary', 'arteries', 'cardiac vein', 'veins'],
+      include: (p) => cardiacArtery(p) || cardiacVein(p),
+      outline: true,
+    },
+  );
+  addCardiacView(
+    'arteries',
+    'Coronary artery branches',
+    '관상동맥 가지',
+    'Arteries',
+    '동맥',
+    [22, 1295, 34, 227, 1, 0.31, 0.14],
+    [2631, 2723, 2737, 2649, 2667, 2692, 2635, 2653, 2674, 2697],
+    'Locate the short left main trunk. Its anterior interventricular branch descends toward the apex while the circumflex branch curves around the heart.',
+    '짧은 왼쪽 관상동맥 주간부에서 나오는 두 가지를 찾으세요. 앞심실사이가지가 심장 끝으로 내려가고 회선가지는 옆으로 휘어집니다.',
+    { groups: ['heart', 'coronary', 'arteries'], include: cardiacArtery, outline: true },
+  );
+  addCardiacView(
+    'veins',
+    'Cardiac venous drainage',
+    '심장정맥과 관상정맥동',
+    'Veins',
+    '정맥',
+    [26, 1296, 36, 222, 1, 2.88, 0.05],
+    [2655, 2656, 2684, 2709, 2724, 2704, 2660, 2691, 2701, 2731],
+    'Find the coronary sinus in the groove on the back of the heart. Trace the great and middle cardiac veins toward it.',
+    '심장 뒷면의 고랑에서 관상정맥동을 찾으세요. 큰심장정맥과 중간심장정맥이 합류하는 경로를 따라가 보세요.',
+    { groups: ['heart', 'cardiac vein', 'veins'], include: cardiacVein, outline: true },
+  );
+  const cardiacStudy = (key) => cardiacViews.get(key);
+  function heartView(key, aspect = 1, flip = false) {
+    const study = cardiacStudy(key);
+    const [x, y, z, r, fit, a, b, c] = study.frame;
+    const direction = study.normal || (c == null ? null : [a, b, c]);
+    const yaw = direction ? Math.atan2(direction[0], direction[2]) : a;
+    const pitch = direction ? Math.asin(direction[1] / Math.hypot(...direction)) + (study.tilt || 0) : b;
+    return {
+      target: [x * 0.001, y * 0.001, z * 0.001],
+      radius: (r * 0.001) / Math.min(1, aspect / fit),
+      yaw: flip ? yaw + Math.PI : yaw,
+      pitch: flip ? -pitch : pitch,
+      fovDeg: 36,
+    };
+  }
+  function heartPlane(key, depth = 0.5, flip = false) {
+    const study = cardiacStudy(key);
+    if (!study?.normal) return null;
+    const side = flip ? 1 : -1;
+    return [
+      ...study.normal.map((v) => side * v),
+      -0.001 * side * (study.distance + study.travel * (2 * depth - 1)),
+    ];
   }
   // Direction relative to the heart determines membership. The pulmonary
   // arteries and veins retain the opposite color convention from the limbs.
@@ -2609,6 +2861,7 @@
       }
       const region = muscleRoute(id);
       if (region) return ctx.muscles.change(region.area, region.mode, region.left);
+      if (cardiacStudy(id)) return ctx.cardiac.change(id);
       if (skinDetail(id)) return showSkin(id);
       if (id === 'skin-section') return showSkin();
       if (id === 'skin-split' || id === 'skin-inside') return showSkin(null, false, id.slice(5));
@@ -2711,6 +2964,10 @@
     gutModes,
     gutStudy,
     gutView,
+    cardiacViews,
+    cardiacStudy,
+    heartView,
+    heartPlane,
     skullStudy,
     skullView,
     muscleStudy,

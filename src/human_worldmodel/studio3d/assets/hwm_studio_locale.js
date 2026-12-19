@@ -204,6 +204,9 @@
     'Inspect airway branches': '기도 가지 살펴보기',
     'The separate lung atlas uses seven BodyParts3D 3.0 meshes. The exploded view moves the lobes for illustration.':
       '폐 모형은 BodyParts3D 3.0의 메쉬 7개를 별도로 사용했습니다. 펼쳐 보기는 각 폐엽의 모양을 비교하기 위해 위치를 옮긴 분리도입니다.',
+    'Heart views': '심장 보기',
+    'Heart exterior': '심장 겉면',
+    Oblique: '사선면',
     Heart: '심장',
     'Inside the heart': '심장 내부',
     Brain: '뇌',

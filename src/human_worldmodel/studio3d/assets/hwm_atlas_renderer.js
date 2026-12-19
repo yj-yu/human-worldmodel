@@ -1275,12 +1275,19 @@
   }
   // Resolve only the visible samples in a stationary cardiac close-up.
   // The wall weights and valve coordinates are shared with the GPU pass.
+  const chamberColors = {
+    FJ2422: [204, 66, 62],
+    FJ2425: [235, 125, 97],
+    FJ2423: [46, 118, 188],
+    FJ2424: [71, 169, 193],
+  };
   function canvasHeart() {
     const { max, min, abs, floor, sin, cos } = Math;
     const { lerp, smoothstep } = MathLib;
     const { noise } = sampleNoise();
     const meshes = new WeakMap();
-    const sources = [];
+    const sources = [],
+      casts = [];
     function load(batch) {
       if (meshes.has(batch)) return meshes.get(batch);
       const wall = batch.group === 'heart',
@@ -1294,7 +1301,10 @@
         field: wall ? wallWeights(batch) : valve ? valveCoordinates(batch) : null,
       };
       meshes.set(batch, data);
-      for (const part of batch.parts) sources[part.id] = data;
+      for (const part of batch.parts) {
+        sources[part.id] = data;
+        if (batch.group === 'chamber') casts[part.id] = chamberColors[part.key];
+      }
       return data;
     }
     function section(batch, cut, edges) {
@@ -1343,9 +1353,10 @@
           let light = out[p] / 160;
           const rim = out[p + 1] / 255,
             highlight = out[p + 2] / 255;
-          let red = data.rgb[0],
-            green = data.rgb[1],
-            blue = data.rgb[2];
+          const rgb = casts[ids[offset]] || data.rgb;
+          let red = rgb[0],
+            green = rgb[1],
+            blue = rgb[2];
           let shine = 0;
           if (!cut) {
             const n = data.normals;
@@ -1783,7 +1794,7 @@
       const exterior = batch.kind === 1;
       const lobe = batch.parts[0].isLobe;
       const guide =
-        (batch.group === 'digestive' && alpha < 0.13) ||
+        ((batch.group === 'digestive' || batch.group === 'heart') && alpha < 0.13) ||
         (lobe && alpha < 0.13) ||
         (arterialView === 1 && batch.kind === 6) ||
         (abdominalView > 1 && alpha < 0.13);
@@ -2005,11 +2016,11 @@
       const inside = clipTest(matrix, null, width, height);
       for (let pass = 0; pass < 3; pass++) {
         let painted = false;
-        for (const { batch, alpha, shift, members: items } of batches) {
+        for (const { batch, alpha, shift, members: items, cast } of batches) {
           if ((batch.kind === 1 ? 2 : alpha < 0.998 ? 1 : 0) !== pass) continue;
           const members = shift === stationary ? onScreen(batch, items, inside) : items;
           if (members?.length === 0) continue;
-          surface(batch, alpha, members, !!opt.trace && alpha < 0.13, tint, shift);
+          surface(batch, alpha, members, !!opt.trace && alpha < 0.13, tint || (!cardiacDetail && cast), shift);
           painted = true;
         }
         if (painted && pass === 0 && detail) {
@@ -3661,7 +3672,7 @@
       if(arterialView==2&&organ==${organs['cerebral arteries']}){
         uvec4 entry=texelFetch(materialCodes,ivec2(id&255,id>>8),0);
         if(entry.a==6u)base=vec3(1.35,.774,.229);
-      }else if((kind==0&&organ==0&&opacity<.13)||(kind==5&&organ==${organs.digestive}&&opacity<.13)||(arterialView==1&&kind==6)||
+      }else if((kind==0&&organ==0&&opacity<.13)||(kind==5&&(organ==${organs.digestive}||organ==${organs.heart})&&opacity<.13)||(arterialView==1&&kind==6)||
           (abdominalView>=2&&abdominalView<=4&&(organ==${organs.liver}||organ==${organs.kidney}))){
         frag=vec4(.35,.76,.87,opacity*(.462+rim));return;
       }else if(abdominalView==1&&organ==${organs.liver}){
@@ -4011,7 +4022,7 @@
       // The cortex in the arterial view is an unpickable orientation
       // guide. Use little opacity at the center to preserve fine branches.
       bool husk=abdominalView>=2&&abdominalView<=4&&kind==5&&(organ==${organs.liver}||organ==${organs.kidney});
-      if((kind==0&&organ==0&&opacity<.13)||(kind==5&&organ==${organs.digestive}&&opacity<.13)||(arterialView==1&&kind==6)||husk){
+      if((kind==0&&organ==0&&opacity<.13)||(kind==5&&(organ==${organs.digestive}||organ==${organs.heart})&&opacity<.13)||(arterialView==1&&kind==6)||husk){
         float facing=max(0.,dot(N,normalize(-right+.83*up+.44*V)));
         vec3 shell=mix(vec3(.126,.426,.545),vec3(.64,.929,1.),rim);
         frag=vec4(shell*(.766+.233*ao),opacity*(.355+1.42*rim+.314*facing));
@@ -5637,7 +5648,7 @@
         const shift = offset ? offset.map((n) => n * opt.spread) : stationary;
         let members = segments || (part ? [part] : null);
         if (opt.include) {
-          if (opt.guide && !tap && g === 'digestive') {
+          if (opt.guide && !tap && (g === 'digestive' || g === 'heart')) {
             // Translucent organ outlines give the named branches context.
             // The solid draw, shadow pass and hit map use the same subset.
             const context = batch.parts.filter(opt.guide);
@@ -5645,6 +5656,11 @@
           }
           const selected = batch.parts.filter(opt.include);
           if (!selected.length) continue;
+          if (opt.chamberCasts && g === 'chamber') {
+            for (const p of selected)
+              batches.push({ batch, alpha, shift, members: [p], cast: chamberColors[p.key] });
+            continue;
+          }
           if (opt.boneOffset) {
             // Draw contiguous ranges together within each rigid group.
             // Lighting, clipping and the ID buffer receive the same shift.
@@ -6090,7 +6106,7 @@
       const pixelSize = (2 * camera.radius) / (h * Math.hypot(view[1], view[5], view[9]));
       const broadView =
         pixelSize > 0.00044 && !opt.plane && !opt.flow && !opt.arterialView && !opt.printSize && !opt.where;
-      for (const { batch, alpha, shift, members: items } of batches) {
+      for (const { batch, alpha, shift, members: items, cast } of batches) {
         const members =
           cardiac.includes(batch.group) || shift !== stationary ? items : onScreen(batch, items, inside);
         if (members?.length === 0) continue;
@@ -6108,7 +6124,7 @@
         // The skin has an inner wall. Shade only its nearest sample.
         // Blending both walls in index order leaves triangular overlaps
         // on the cheeks, shoulders and behind fingers seen edge-on.
-        const shell = !tap && batch.kind === 1;
+        const shell = !tap && (batch.kind === 1 || (opt.guide && batch.group === 'heart' && alpha < 0.13));
         if (shell) {
           const pre = bind(selection);
           gl.uniform3fv(pre.shift, shift);
@@ -6137,7 +6153,7 @@
           gl.cullFace(gl.BACK);
         }
         gl.uniform1f(uni.pump, cardiac.includes(batch.group) ? 1 : 0);
-        gl.uniform3fv(uni.tint, batch.color);
+        gl.uniform3fv(uni.tint, cast ? cast.map((v) => v / 255) : batch.color);
         if (uni.kind) gl.uniform1i(uni.kind, batch.kind);
         gl.uniform1i(uni.organ, part && batch.group === 'aortic' ? 0 : organs[batch.group] || 0);
         gl.uniform1f(uni.opacity, alpha);

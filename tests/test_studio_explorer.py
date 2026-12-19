@@ -743,6 +743,61 @@ def test_small_part_location_and_navigation(studio):
     assert page.evaluate("view.isSkinStudy() && !view.getLocation()")
 
 
+def test_cardiac_sections_restore_the_oblique_plane_and_valve_selection(studio):
+    page, _ = studio
+    open_studio(page, "#heart-four-chamber")
+    assert page.evaluate("view.getHeartMode()") == "heart-four-chamber"
+    assert page.locator("#heart-select option").count() == 15
+    page.fill("#find", "네 방 단면")
+    page.wait_for_selector("#matches [data-key=heart-four-chamber]")
+    page.keyboard.press("Escape")
+    page.click("#language")
+    assert page.inner_text("#heart-title") == "네 방 단면"
+    page.click("#language")
+    assert page.inner_text("#heart-title") == "Four-chamber section"
+    assert page.locator("[data-heart-view][aria-current=true]").count() == 1
+    assert rendered_frame(page)["cutTriangles"] > 0
+    plane = page.evaluate("view.getSlice()")
+    assert all(abs(x) > 0.2 for x in plane[:3])
+    page.fill("#slice-depth", "54")
+    moved = page.evaluate("view.getSlice()")
+    assert moved[:3] == plane[:3] and moved[3] > plane[3]
+    page.click("#flip")
+    assert page.evaluate("view.getSlice()") == [-x for x in moved]
+    code = page.evaluate("view.getViewCode()")
+    assert "/3,54,1/" in code
+    for invalid in (code.replace("/heart/", "/L3/"), code.replace("four-chamber", "mitral")):
+        assert not page.evaluate("s=>view.openViewCode(s)", invalid)
+    page.click("[data-axis='1']")
+    assert page.evaluate("view.getSlice()[1]") == 1
+    page.click("#heart-next")
+    assert page.evaluate("view.getHeartMode()") == "heart-short-axis"
+    assert page.evaluate("s=>view.openViewCode(s)", code)
+    assert page.evaluate("view.getSlice()") == [-x for x in moved]
+    page.select_option("#heart-select", "heart-mitral")
+    assert not page.evaluate("view.getSlice()")
+    assert page.is_hidden("#heart-oblique")
+    assert page.locator("[data-heart-part]").count() == 4
+    page.click(".callout[data-key=FJ2420]:visible")
+    assert page.evaluate("view.getSelection()") == "FJ2420"
+    assert "/FJ2420/heart-mitral/" in page.evaluate("view.getViewCode()")
+    page.select_option("#heart-select", "heart-coronary")
+    assert page.locator("[data-heart-part]").count() == 104
+    assert not page.locator("[data-heart-part=FJ2428]").count()
+    # During a drag, only the wall prepass, the translucent wall and
+    # the 104 full-detail vessel pieces contribute to this count.
+    triangles = page.evaluate("""() => {
+        const c = document.querySelector('canvas');
+        c.dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowRight', bubbles:true, cancelable:true}));
+        app.renderFrameNow(.5);
+        return app.getDiagnostics().triangleCount;
+    }""")
+    assert triangles == 2 * 267136 + 142586
+    assert page.evaluate("view.setHeartMode('heart-section')")
+    assert page.evaluate("view.getSlice()[2]") == -1
+    assert page.input_value("#slice-depth") == "60"
+
+
 def test_heart_flow_preserves_individual_leaflets_and_history(studio, tmp_path):
     page, documents = studio
     open_studio(page, "#heart-flow")

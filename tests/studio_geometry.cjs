@@ -904,6 +904,57 @@ assert.equal(AnatomyBook.nodeOf(catalog.book.get('FJ2420').part), 'organ_heart')
 assert.equal(AnatomyBook.nodeOf(catalog.book.get('skin-sweat').part), null);
 
 // Multi-part stops use a single atlas batch. Each leaflet keeps its own ID.
+// Vessel classes in the reference are dispersed across four surface groups.
+// Cardiac studies retain the full resolution groups even while orbiting.
+const heartSizes = {
+  'four-chamber':[80,533184], 'short-axis':[80,533184],
+  'left-outflow':[80,533184], 'right-outflow':[80,533184],
+  chambers:[4,27792], valves:[11,139112], mitral:[4,51896], tricuspid:[6,80120],
+  'aortic-valve':[3,8600], 'pulmonary-valve':[3,14552],
+  coronary:[104,142586], arteries:[59,111188], veins:[45,31398],
+};
+assert.equal(AnatomyBook.cardiacViews.size, Object.keys(heartSizes).length);
+for (const [mode, counts] of Object.entries(heartSizes)) {
+  const key = 'heart-' + mode;
+  const study = AnatomyBook.cardiacStudy(key);
+  assert.equal(AnatomyBook.partStudy(key), study);
+  assert.ok(AnatomyBook.validStudy(key, 3, 'heart'));
+  assert.ok(!AnatomyBook.validStudy(key, 3, null) && !AnatomyBook.validStudy(key, 3, 'liver'));
+  assert.ok(!AnatomyBook.validStudy(key, 1, 'heart'));
+  assert.match(AtlasData.chapterImages[key], /^data:image\/webp;base64,/);
+  const solid = ref.parts.filter(study.include);
+  const guide = ref.parts.filter(p => study.outline?.(p));
+  const keys = parts => parts.map(p => p.key).sort();
+  assert.deepEqual([solid.length, solid.reduce((n,p) => n+p.m,0)], counts);
+  if (study.outline) {
+    // The whole-body proxy omits small veins. Dragging a coronary study
+    // needs the full atlas to keep these three landmarks in the hit map.
+    const missing = mode === 'arteries' ? [] : ['FJ2683','FJ2691','FJ2712'];
+    const detailed = new Set(keys(reduced.parts.filter(study.include)));
+    assert.deepEqual(keys(solid).filter(k => !detailed.has(k)), missing);
+  } else assert.deepEqual(keys(reduced.parts.filter(study.include)), keys(solid));
+  assert.ok(study.labels.every(k => solid.some(p => p.key === k)));
+  assert.equal(guide.length, study.outline ? 8 : 0);
+  assert.ok(guide.every(p => !study.include(p)));
+  assert.ok([...solid,...guide].every(p => study.groups.includes(p.group)));
+  const view = AnatomyBook.heartView(key, 1.6);
+  assert.ok(AnatomyBook.heartView(key, .57).radius > view.radius);
+  const cut = AnatomyBook.heartPlane(key);
+  if (counts[0] === 80) {
+    assert.ok(Math.abs(Math.hypot(...cut.slice(0,3))-1) < 1e-8);
+    const far = AnatomyBook.heartPlane(key, .65);
+    assert.ok(far[3] > cut[3] && far[3] - cut[3] < .020);
+    assert.deepEqual(AnatomyBook.heartPlane(key, .65, true), far.map(n => -n));
+    const inFront = p => p.reduce((a,v,i) => a + v*cut[i], cut[3]);
+    const eye = [Math.sin(view.yaw)*Math.cos(view.pitch),Math.sin(view.pitch),Math.cos(view.yaw)*Math.cos(view.pitch)];
+    assert.ok(Math.abs(inFront(view.target)) < .025);
+    assert.ok(inFront(view.target.map((v,i) => v + eye[i]*view.radius)) < 0);
+  } else assert.equal(cut, null);
+}
+for (const p of ref.parts) {
+  const pair = ['heart-arteries','heart-veins'].filter(k => AnatomyBook.cardiacStudy(k).include(p));
+  assert.equal(pair.length, Number(AnatomyBook.cardiacStudy('heart-coronary').include(p)));
+}
 assert.equal(AnatomyBook.heartPath.length, 12);
 for (const [i, step] of AnatomyBook.heartPath.entries()) {
   const structures = step.keys.map((id) => catalog.book.get(id).part);

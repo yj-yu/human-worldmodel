@@ -13,6 +13,7 @@
     GROUPS,
     vesselStudy,
     gutStudy,
+    cardiacStudy,
     skullStudy,
     partStudy,
     muscleStudy,
@@ -98,13 +99,15 @@
       const caption = document.createElement('span');
       caption.textContent = language.primary(item);
       const note = document.createElement('small');
-      note.textContent = muscleStudy(item.key)
-        ? t('Muscles')
-        : spineStudy(item.key)
-          ? t('Spine & discs')
-          : item.code
-            ? t('Open this view')
-            : language.subtitle(item);
+      note.textContent = cardiacStudy(item.key)
+        ? t('Heart views')
+        : muscleStudy(item.key)
+          ? t('Muscles')
+          : spineStudy(item.key)
+            ? t('Spine & discs')
+            : item.code
+              ? t('Open this view')
+              : language.subtitle(item);
       el.append(caption, note);
       el.insertAdjacentHTML('beforeend', icon('arrow'));
       if (id !== undefined) {
@@ -268,6 +271,7 @@
       }
       if (
         !catalog.concepts.has(ui.only) &&
+        !cardiacStudy(ui.only) &&
         !gutStudy(ui.only) &&
         !skullStudy(ui.only) &&
         !spineStudy(ui.only) &&
@@ -792,6 +796,49 @@
   }
   function studioLabels(ctx) {
     const { $, state, scene, ui, ref, canvas, camera, canUseMesh, catalog, tap, selectedKey } = ctx;
+    const heartShort = {
+      FJ2417: ['Left anterior', '왼앞판막첨'],
+      FJ2418: ['Lateral head', '가쪽유두근 머리'],
+      FJ2419: ['Ant. papillary', '앞유두근'],
+      FJ2420: ['Mitral · ant.', '승모판 앞판'],
+      FJ2421: ['Tricuspid · ant.', '삼첨판 앞판'],
+      FJ2422: ['Left ventricle', '좌심실'],
+      FJ2423: ['Right ventricle', '우심실'],
+      FJ2424: ['Right atrium', '우심방'],
+      FJ2425: ['Left atrium', '좌심방'],
+      FJ2426: ['Left posterior', '왼뒤판막첨'],
+      FJ2427: ['Posterior cusp', '뒤판막첨'],
+      FJ2428: ['Ventricular wall', '심실 벽'],
+      FJ2429: ['Lat. papillary', '가쪽유두근'],
+      FJ2430: ['Post. papillary', '뒤유두근'],
+      FJ2431: ['Right posterior', '오른뒤판막첨'],
+      FJ2432: ['Mitral · post.', '승모판 뒤판'],
+      FJ2433: ['Tricuspid · post.', '삼첨판 뒤판'],
+      FJ2434: ['Right anterior', '오른앞판막첨'],
+      FJ2435: ['Anterior cusp', '앞판막첨'],
+      FJ2436: ['Septal leaflet', '중격판'],
+      FJ2437: ['Septal papillary', '중격유두근'],
+      FJ2438: ['Left atrial wall', '좌심방 벽'],
+      FJ2439: ['Right atrial wall', '우심방 벽'],
+      FMA74912: ['LAD', '앞심실사이가지'],
+      FMA3802: ['Right coronary', '우관상동맥'],
+      FMA3855: ['Left main', '좌관상동맥'],
+      FMA3895: ['Circumflex', '회선가지'],
+      FMA3840: ['Post. descending', '뒤심실사이가지'],
+      FMA3818: ['Right marginal', '우연가지'],
+      FMA4706: ['Coronary sinus', '관상정맥동'],
+      FMA4707: ['Great cardiac v.', '큰심장정맥'],
+      FMA4713: ['Middle cardiac v.', '중간심장정맥'],
+      FMA4712: ['Posterior LV v.', '좌심실뒤정맥'],
+      FMA4708: ['Left marginal v.', '왼모서리정맥'],
+      FMA4714: ['Small cardiac v.', '작은심장정맥'],
+      FMA66403: ['Ant. IV vein', '앞심실사이정맥'],
+      FMA3860: ['Diagonal', '대각가지'],
+    };
+    function cardiacLabel(item, fallback) {
+      const titles = heartShort[item.key] || heartShort[item.part?.fma];
+      return titles ? titles[language.ko ? 1 : 0] : fallback;
+    }
     let snapshot = null,
       lastKey = null,
       queued = null,
@@ -1583,6 +1630,8 @@
       const region = muscleStudy(ui.only);
       if (region) list = region.labels.map((key, i) => [key, key, i % 2 ? -1 : 1]);
       if (column) list = column.labels.map((key, i) => [key, key, i % 2 ? -1 : 1]);
+      const heart = cardiacStudy(ui.only);
+      if (heart) list = heart.labels.map((key) => [key, key, 0]);
       const gut = gutStudy(ui.only);
       if (gut)
         list = gut.labels.map((key, i) => {
@@ -1933,19 +1982,29 @@
       const arch = toothLabels && !cranial.offset;
       const optical = eyeView && ui.only === 'eye_optics' && !ui.cut;
       const closeUp = !!skinDetail(ui.focus);
+      const cardiac = cardiacStudy(ui.only);
       const groupLabels =
-        !!region || closeUp || catalog.concepts.has(ui.only) || !!gutStudy(ui.only) || !!eyeStudy(ui.only);
+        !!region ||
+        !!cardiac ||
+        closeUp ||
+        catalog.concepts.has(ui.only) ||
+        !!gutStudy(ui.only) ||
+        !!eyeStudy(ui.only);
       const vertical =
         !ui.free &&
         (optical ||
           ((region || closeUp) && ui.cut && ctx.frameArea.clientHeight >= 0.81 * w) ||
-          (groupLabels && ctx.frameArea.clientHeight > w * (eyeView ? 0.88 : 1.07)) ||
+          (groupLabels && ctx.frameArea.clientHeight > w * (cardiac ? 0.8 : eyeView ? 0.88 : 1.07)) ||
           (airwayLabels && ctx.frameArea.clientHeight > w * 1.17) ||
           (abdominalLabels && ctx.frameArea.clientHeight > w * 0.94) ||
           (((ui.study && !ui.only && !ui.cut && !ui.focus) || lobeLabels) &&
             ctx.frameArea.clientHeight > w * 1.08));
       const middle = ctx.frameArea.offsetTop + ctx.frameArea.clientHeight * 0.5;
-      const menu = ui.study && !ui.only ? $('skin-mode') : (region || ctx.muscles.whole()) && $('muscle-mode');
+      const menu = ctx.cardiac.mode()
+        ? $('heart-mode')
+        : ui.study && !ui.only
+          ? $('skin-mode')
+          : (region || ctx.muscles.whole()) && $('muscle-mode');
       const top = Math.max(
         55,
         ctx.frameArea.offsetTop + (lobeLabels ? 26 : 18),
@@ -2018,8 +2077,10 @@
         const half = sides[dir === 1 ? 1 : 0];
         if (half.length >= cap || valid.has(item.key)) continue;
         if (
-          (vascular || region || (cranial && !arch)) &&
-          sides.some((side) => side.some((s) => Math.hypot(s.x - item.x, s.y - item.y) < (tight ? 19 : 27)))
+          (cardiac || vascular || region || (cranial && !arch)) &&
+          sides.some((side) =>
+            side.some((s) => Math.hypot(s.x - item.x, s.y - item.y) < (cardiac ? 14 : tight ? 19 : 27)),
+          )
         )
           continue;
         if (
@@ -2053,15 +2114,17 @@
             : half.length === 1
               ? item.y < middle
               : j === 0;
-          const reach = eyeStudy(ui.only)
-            ? 0.494
-            : lobeLabels
-              ? 0.51
-              : airwayLabels
-                ? 0.528
-                : abdominalLabels
-                  ? 0.415
-                  : 0.426;
+          const reach = cardiac
+            ? 0.508
+            : eyeStudy(ui.only)
+              ? 0.494
+              : lobeLabels
+                ? 0.51
+                : airwayLabels
+                  ? 0.528
+                  : abdominalLabels
+                    ? 0.415
+                    : 0.426;
           const goal =
             arch && half.length > 1
               ? start + (extent * j) / (half.length - 1)
@@ -2196,16 +2259,18 @@
             ? skinLabel(item, display, available)
             : region
               ? regionalName(itemEntry, available)
-              : !fdi && gutStudy(ui.only)
-                ? digestiveLabel(item, display, available)
-                : display;
+              : cardiac
+                ? cardiacLabel(itemEntry, display)
+                : !fdi && gutStudy(ui.only)
+                  ? digestiveLabel(item, display, available)
+                  : display;
           el.setAttribute(
             'aria-label',
             language.ko ? language.primary(itemEntry) + ' 살펴보기' : 'Inspect ' + item.label,
           );
           el.classList.toggle('tooth-number', !!fdi && arch);
           el.title =
-            region || closeUp || column || vascular || cranial || gutStudy(ui.only)
+            region || cardiac || closeUp || column || vascular || cranial || gutStudy(ui.only)
               ? language.primary(itemEntry)
               : language.hint(itemEntry, item.label);
           const mw = available;
@@ -2410,7 +2475,8 @@
         for (const key of view.hiddenTissues) if (ref.tissue.has(key)) ui.hiddenTissues.add(key);
       }
       ui.context = view.context !== false;
-      ui.axis = [0, 1, 2].includes(view.axis) ? view.axis : 2;
+      ui.axis =
+        view.axis === 3 && cardiacStudy(ui.only)?.normal ? 3 : [0, 1, 2].includes(view.axis) ? view.axis : 2;
       ui.depth = Number.isFinite(view.depth) ? MathLib.clamp(view.depth, 0, 1) : 0.5;
       ui.flip = view.flip === true;
       ui.cut = view.cut === true;
@@ -2944,7 +3010,13 @@
       if (!/^(0|[1-9]|1[0-2])$/.test(step) || !/^[01]{3}$/.test(bits)) return null;
       if (step !== '0' && (scope !== 'heart' || part === '-' || only !== '-' || slice !== '-')) return null;
       const cut = slice === '-' ? null : numbers(slice, 3, 0, 100);
-      if (slice !== '-' && (!cut || ![0, 1, 2].includes(cut[0]) || ![0, 1].includes(cut[2]))) return null;
+      if (
+        slice !== '-' &&
+        (!cut ||
+          !([0, 1, 2].includes(cut[0]) || (cut[0] === 3 && cardiacStudy(only)?.normal)) ||
+          ![0, 1].includes(cut[2]))
+      )
+        return null;
       const hiddenTissues = hidden === '-' ? [] : hidden.split(',');
       if (hiddenTissues.length && (!study || hiddenTissues.some((key) => !ref.tissue.has(key)))) return null;
       const layers = numbers(opacity, STUDIO_LAYERS.length, 0, 100),

@@ -17,6 +17,10 @@
     gutModes,
     gutStudy,
     gutView,
+    cardiacViews,
+    cardiacStudy,
+    heartView,
+    heartPlane,
     skullStudy,
     skullView,
     muscleStudy,
@@ -1444,6 +1448,143 @@
     return { mode, change, sync, bind, list, openFrom };
   }
 
+  function cardiacExplorer(ctx) {
+    const { ui, ref, shell, state, scene, $, press, catalog, setSheet, saveView, refresh, fit, canUseMesh } = ctx;
+    const views = [
+      { key: 'heart', caption: 'Heart exterior', ko: '심장 겉면', thumb: 'Exterior', small: '겉면' },
+      { key: 'heart-section', caption: 'Inside the heart', ko: '심장 내부', thumb: 'Inside', small: '내부' },
+      ...cardiacViews.values(),
+    ];
+    const imageOf = (key) => chapterImages[key === 'heart-section' ? 'valve' : key];
+    function mode() {
+      if (state.subFocus !== 'heart' || !canUseMesh() || ui.flow || ui.where) return null;
+      if (cardiacStudy(ui.only)) return ui.only;
+      return ui.only && ui.only !== 'organ_heart' ? null : ui.cut ? 'heart-section' : 'heart';
+    }
+    function change(key) {
+      if (!ref || scene.customMeshes.size) return false;
+      if (key === 'heart' || key === 'heart-section') {
+        if (!ctx.visit('organ_heart')) return false;
+        if (key === 'heart-section') {
+          ctx.framePreset(ctx.activeCamera(), true);
+          ctx.changeCut(true);
+          refresh();
+        }
+        return true;
+      }
+      const study = cardiacStudy(key);
+      if (!study) return false;
+      saveView();
+      ctx.closeSearch();
+      setSheet(null);
+      // A shared pose makes the two vessel overlays directly comparable
+      // after orbiting, but each has its own reproducible opening angle.
+      const sameFamily = study.outline && cardiacStudy(ui.only)?.outline;
+      const preserve = sameFamily && ui.free && !ui.cut && !ctx.camera._fly;
+      if (!mode()) ctx.setSubFocus('heart', true);
+      Object.assign(ui, {
+        only: key,
+        focus: key,
+        part: null,
+        hover: null,
+        where: null,
+        free: !!preserve,
+        hideRight: false,
+        cut: !!study.normal,
+        cutOrigin: null,
+        depth: 0.5,
+        axis: study.normal ? 3 : 2,
+        flip: false,
+        rotate: false,
+        restoredBasis: 0,
+      });
+      press($('rotate'), false);
+      $('slice-depth').value = '50';
+      $('mobile-selection').hidden = true;
+      if (!preserve) fit(key);
+      refresh();
+      return true;
+    }
+    function list(holder, make) {
+      const current = mode();
+      if (!current) return;
+      const nav = make('div', '', 'vascular-regions cardiac-regions');
+      const title = t('Heart views');
+      nav.setAttribute('role', 'group');
+      nav.setAttribute('aria-label', title);
+      for (const study of views) {
+        const label = language.ko ? study.small : study.thumb;
+        const button = make('button', '');
+        button.dataset.heartView = study.key;
+        button.title = language.primary(study);
+        button.setAttribute('aria-label', button.title);
+        if (study.key === current) button.setAttribute('aria-current', 'true');
+        const image = new Image(54, 54);
+        image.alt = '';
+        image.decoding = 'async';
+        image.src = imageOf(study.key);
+        button.append(image, make('span', label));
+        button.onclick = () => change(study.key);
+        nav.append(button);
+      }
+      const study = cardiacStudy(current);
+      if (study) {
+        const group = make('details', '', 'nearby path-pieces cardiac-list');
+        const items = ref.parts.filter(study.include);
+        group.append(make('summary', t('Structures') + ' · ' + items.length));
+        for (const p of items) {
+          const row = make('button', language.primary(catalog.book.get(p.key)));
+          row.dataset.heartPart = p.key;
+          row.append(make('small', p.key));
+          press(row, p === ui.part);
+          row.onclick = () => {
+            setSheet(null);
+            if (ui.focus !== ui.only) fit(ui.only);
+            ctx.tap(p.key);
+          };
+          group.append(row);
+        }
+        holder.append(group);
+      }
+      holder.append(make('h3', title, 'region-heading'), nav);
+    }
+    let locale = null;
+    function sync() {
+      const current = mode();
+      shell.classList.toggle('cardiac-study', !!current);
+      const bar = $('heart-mode');
+      bar.hidden = !current;
+      if (!current) return;
+      const picker = $('heart-select');
+      if (locale !== language.ko) {
+        locale = language.ko;
+        picker.replaceChildren(...views.map((entry) => new Option(language.primary(entry), entry.key)));
+      }
+      const index = views.findIndex((entry) => entry.key === current);
+      picker.value = current;
+      const prev = views[(index - 1 + views.length) % views.length];
+      const next = views[(index + 1) % views.length];
+      for (const [button, item] of [
+        [$('heart-back'), prev],
+        [$('heart-next'), next],
+      ]) {
+        button.title = language.primary(item);
+        button.setAttribute('aria-label', button.title);
+        button.onclick = () => change(item.key);
+      }
+      $('heart-preview').src = imageOf(current);
+      $('heart-title').textContent = language.primary(views[index]);
+      $('heart-count').textContent = index + 1 + ' / ' + views.length;
+      if (cardiacStudy(current)) {
+        $('reference-type').textContent = t('BodyParts3D · Reference');
+        $('stage-note').textContent = ui.cut ? t('Section') : t('Heart views');
+      }
+    }
+    function bind() {
+      $('heart-select').onchange = (e) => change(e.target.value);
+    }
+    return { mode, change, list, sync, bind };
+  }
   function eyeExplorer(ctx) {
     const {
       ui,
@@ -2302,6 +2443,7 @@
       const w = vf();
       if (ui.flow) return circulation.view(w);
       if (lung.whole()) return lung.view(w);
+      if (cardiacStudy(ui.only)) return heartView(ui.only, w, ui.axis === 3 && ui.flip);
       if (gutStudy(ui.only)) return gutView(ui.only, w);
       if (skullStudy(ui.only)) return skull.view(ui.only, w);
       if (muscleStudy(ui.only)) return muscles.view(ui.only, w);
@@ -2540,6 +2682,7 @@
         const bone = boneStudy(key);
         for (const name of list)
           for (const p of ref.groups.get(name)?.parts || []) {
+            if (cardiacStudy(key) && !cardiacStudy(key).include(p) && !cardiacStudy(key).outline?.(p)) continue;
             if (gutStudy(key) && !gutStudy(key).include(p) && !gutStudy(key).guide?.(p)) continue;
             if (bone && !bone.include(p)) continue;
             if (muscleStudy(key) && !muscleStudy(key).include(p)) continue;
@@ -2609,6 +2752,7 @@
           if (vesselStudy(key) || key === 'dermal_shell' || key === 'vasculature_aorta_vc' || key === 'FJ2810')
             view = baseView(Scenes5.CAMERA_PRESETS.L1);
           if (key === 'organ_lungs') view = lung.view(vf());
+          if (cardiacStudy(key)) view = heartView(key, vf(), ui.axis === 3 && ui.flip);
           if (gutStudy(key)) view = gutView(key, vf());
           if (skullStudy(key)) view = skull.view(key, vf());
           if (spineStudy(key)) view = spine.view(key, vf());
@@ -2668,6 +2812,7 @@
     }
     function plane() {
       if (!ui.cut) return null;
+      if (ui.axis === 3) return heartPlane(ui.only, ui.depth, ui.flip);
       const { min, max } = originBounds();
       const d = ui.axis;
       const p = [0, 0, 0, 0];
@@ -2702,6 +2847,9 @@
       $('brain-mode').hidden = !mode;
       for (const b of all('[data-brain-mode]')) press(b, b.dataset.brainMode === mode);
       $('section-tools').hidden = !ui.cut;
+      const tilted = !!cardiacStudy(ui.only)?.normal;
+      $('heart-oblique').hidden = !tilted;
+      if (!tilted && ui.axis === 3) ui.axis = 2;
       all('[data-axis]').forEach((b) => press(b, Number(b.dataset.axis) === ui.axis));
       press($('flip'), ui.flip);
       $('slice-value').textContent = Math.round(ui.depth * 100) + '%';
@@ -2800,6 +2948,12 @@
     function faceCut() {
       ui.rotate = false;
       press($('rotate'), false);
+      if (ui.axis === 3 && cardiacStudy(ui.only)?.normal) {
+        ui.focus = ui.only;
+        ui.free = false;
+        fly(heartView(ui.only, vf(), ui.flip));
+        return;
+      }
       if (muscleStudy(ui.only)) {
         ui.free = false;
         ui.focus = ui.only;
@@ -2843,7 +2997,7 @@
         ui.cutOrigin = part ? { key: part.key, pose: cameraPose(), free: ui.free } : null;
       }
       ui.cut = value;
-      if (ui.cut && ui.axis === 2 && state.subFocus === 'heart') {
+      if (ui.cut && ui.axis === 2 && state.subFocus === 'heart' && !cardiacStudy(ui.only)) {
         ui.depth = 0.6;
         $('slice-depth').value = '60';
       }
@@ -2975,23 +3129,35 @@
         const beat = phase > 0.4 ? 0 : Math.pow(Math.sin((phase * Math.PI) / 0.4), 2);
         const airway = airwayStudy(ui.only);
         const digestive = gutStudy(ui.only);
+        const heart = cardiacStudy(ui.only);
         const bone = boneStudy(ui.only);
         const optics = eyeStudy(ui.only);
         const region = muscleStudy(ui.only);
         ui.beat =
-          ui.where || ui.flow || region || tree || digestive || optics || airway || concept || !renderer.webgl2
+          ui.where ||
+          ui.flow ||
+          region ||
+          tree ||
+          digestive ||
+          heart ||
+          optics ||
+          airway ||
+          concept ||
+          !renderer.webgl2
             ? 0
             : beat;
         const motion = inMotion() && (!renderer.webgl2 || state.isSoftwareRenderer || !state.subFocus);
         ref.render(camera, {
           arterialView,
           abdominalView,
-          guide: digestive?.guide,
+          guide: digestive?.guide || heart?.outline,
+          chamberCasts: ui.only === 'heart-chambers',
           slab: muscles.thickness(),
           include:
             concept?.include ||
             region?.include ||
             digestive?.include ||
+            heart?.include ||
             bone?.include ||
             optics?.include ||
             airway?.include,
@@ -3001,6 +3167,7 @@
           trace: concept && ui.part,
           keepDetail:
             !!region ||
+            !!heart ||
             !!digestive ||
             !!bone ||
             !!optics ||
@@ -3065,6 +3232,7 @@
       }
     }
     function visit(key, auto = true) {
+      if (cardiacStudy(key)) return cardiac.change(key);
       if (skinDetail(key)) return showSkin(key);
       const region = muscleStudy(key);
       if (region) return muscles.change(region.area, region.mode, region.left);
@@ -3475,9 +3643,11 @@
       const column = spineStudy(ui.only);
       const tree = vesselStudy(ui.only);
       const digestive = gutStudy(ui.only);
+      const heart = cardiacStudy(ui.only);
       const overview = vessels.overview() && !tree;
       const regionGuide = (overview || (tree && !p)) && vessels.guide();
-      const alt = !p && (organStudy || airway || optics || tree || cranium || column || region || digestive);
+      const alt =
+        !p && (organStudy || airway || optics || tree || cranium || column || region || digestive || heart);
       const renalCut = !p && abdomen.organ() === 'kidneys' && abdomen.mode() === 'section';
       const detail = skin.current();
       let heading = language.primary(info),
@@ -3527,6 +3697,16 @@
       } else if (concept) {
         tag = 'BodyParts3D 4.0 · ' + concept.key;
         desc = conceptDescription(concept);
+      } else if (heart) {
+        bilingual(heart.name, heart.ko);
+        desc = language.ko ? heart.guide : heart.notes;
+        tag = t(
+          heart.outline
+            ? 'Translucent outline for orientation'
+            : ui.cut
+              ? 'Illustrative section'
+              : 'Reference anatomy',
+        );
       } else if (digestive) {
         if (gut.mode() === 'section') bilingual('Stomach section', '위 단면');
         tag = t(
@@ -3764,6 +3944,7 @@
       }
       if (organStudy && p) abdomen.inspect(section, make);
       if (airway) lung.airwayList(section, make);
+      cardiac.list(section, make);
       if (digestive) gut.list(section, make);
       else if (canUseMesh() && (p?.group === 'digestive' || toothCode(p?.key) || cranium?.dental)) {
         gut.openFrom(p, section, make);
@@ -3890,6 +4071,7 @@
       lung.sync();
       abdomen.sync();
       gut.sync();
+      cardiac.sync();
       skull.sync();
       spine.sync();
       muscles.sync();
@@ -3964,6 +4146,8 @@
     };
     const vessels = vesselExplorer(controls);
     controls.vessels = vessels;
+    const cardiac = cardiacExplorer(controls);
+    controls.cardiac = cardiac;
     const gut = digestiveExplorer(controls);
     controls.gut = gut;
     const bones = boneTransition(controls);
@@ -4004,7 +4188,9 @@
       }
       for (const row of all('[data-cell-node]'))
         row.textContent = language.primary(catalog.book.get(row.dataset.cellNode));
-      for (const row of all('.catalog-row')) {
+      // The permanent catalogue contains structures. Transient results also
+      // contain camera presets and are rebuilt when search opens again.
+      for (const row of all('#structure-list .catalog-row')) {
         const item = catalog.book.get(row.dataset.key);
         row.firstElementChild.textContent = language.primary(item);
         row.querySelector('small').textContent = language.subtitle(item);
@@ -4037,6 +4223,7 @@
       bind();
       circulation.bind();
       gut.bind();
+      cardiac.bind();
       skull.bind();
       spine.bind();
       muscles.bind();
@@ -4102,6 +4289,8 @@
       showFlowStep: circulation.show,
       getAbdominalMode: abdomen.mode,
       setAbdominalMode: abdomen.change,
+      getHeartMode: cardiac.mode,
+      setHeartMode: cardiac.change,
       getDigestiveMode: gut.mode,
       setDigestiveMode: gut.change,
       getSkullMode: skull.mode,
