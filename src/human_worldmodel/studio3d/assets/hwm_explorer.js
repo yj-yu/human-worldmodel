@@ -2242,7 +2242,10 @@
     }
     function needsAnimation() {
       if (document.hidden || renderer.contextLost || !renderer.webgl2) return false;
-      if (inMotion()) return true;
+      if (camera._fly || ui.rotate) return true;
+      // Drag events and the settle timer already request their own frames.
+      // Repeating an unchanged preview backs up the software GPU queue.
+      if (ui.motion) return !state.isSoftwareRenderer;
       if (state.activeScale === 5 && (ui.structure || ui.only)) return false;
       if (!canUseMesh()) return true;
       if (ui.study || ui.where || ui.flow) return false;
@@ -2861,14 +2864,16 @@
       }
       syncSection();
     }
+    let lastScale = 0;
     function draw(items, particles, frame) {
+      if (renderer.contextLost) return;
+      controls.fitLayout?.();
       // A synchronous render already includes any pending HUD or camera edits.
       // Do not enqueue the same expensive image twice on paused displays.
       if (ui.queued !== null) {
         cancelAnimationFrame(ui.queued);
         ui.queued = null;
       }
-      if (renderer.contextLost) return;
       if (ui.rotate && !camera._fly && !state.animationPaused) {
         camera.orbit(Math.max(0, Math.min(0.25, frame.time - ui.lastTime)) * 0.28, 0);
       }
@@ -2878,6 +2883,23 @@
       const top = frameArea.offsetTop;
       camera.setFrameInsets(top, canvas.clientHeight - top - frameArea.clientHeight, canvas.clientHeight);
       const active = canUseMesh();
+      // Keep quick scale changes responsive even when no camera flight
+      // is requested. Leave the first frame and targeted views intact.
+      if (
+        lastScale &&
+        lastScale !== state.activeScale &&
+        active &&
+        renderer.webgl2 &&
+        state.isSoftwareRenderer &&
+        !state.subFocus &&
+        !ui.only &&
+        !ui.study &&
+        !ui.cut &&
+        !ui.flow &&
+        !ui.where
+      )
+        moving();
+      lastScale = state.activeScale;
       if (ui.custom !== !!scene.customMeshes.size) {
         ui.custom = !!scene.customMeshes.size;
         if (ui.custom) {
@@ -3170,6 +3192,10 @@
       press($('rotate'), false);
       camera.minRadius = 0.00014;
       // Change coordinate frames and active cut planes atomically.
+      // Keep the first interaction light on software WebGL. A rapid switch
+      // to the inside or layer view supersedes this preview. The existing
+      // gesture timer submits one final, full-resolution, labeled frame.
+      if (state.isSoftwareRenderer && renderer.webgl2 && !cut && !detail && !key) moving();
       framePreset(activeCamera(), jump || zoom);
       if (zoom && ui.part) fit(key);
       switchTab('layers');
@@ -3186,6 +3212,7 @@
       const closeUp = skin.current();
       saveView();
       Object.assign(ui, { inside, splitSkin: split, hover: null });
+      if (state.isSoftwareRenderer && renderer.webgl2 && !ui.cut && !closeUp) moving();
       $('mobile-selection').hidden = true;
       if (refit) {
         if (closeUp) {
@@ -3956,7 +3983,7 @@
     controls.abdomen = abdomen;
     const cell = studioCell(controls);
     controls.cell = cell;
-    const { closeSearch, bind, pause } = studioControls(controls);
+    const { closeSearch, bind, pause, moving } = studioControls(controls);
     controls.closeSearch = closeSearch;
     const { arrangeLabels, resetVisibility, labelsReady } = studioLabels(controls);
     controls.labelsReady = labelsReady;

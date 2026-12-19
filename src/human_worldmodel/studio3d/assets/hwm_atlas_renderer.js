@@ -5346,6 +5346,54 @@
       };
     }
     prepare();
+    // A visibility pass can sit behind several expensive frames. Request
+    // an asynchronous transfer and return to the UI before waiting for it.
+    // Only an explicit single-pixel pick needs an immediate answer.
+    function requestPixels(width, height, ready) {
+      if (gl.isContextLost()) return null;
+      const buffer = gl.createBuffer();
+      if (!buffer) return null;
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer);
+      const size = 4 * width * height;
+      gl.bufferData(gl.PIXEL_PACK_BUFFER, size, gl.STREAM_READ);
+      gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, 0);
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+      const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      gl.flush();
+      let pending = setTimeout(check, 0);
+      function cancel() {
+        if (pending === null) return;
+        clearTimeout(pending);
+        pending = null;
+        if (fence) gl.deleteSync(fence);
+        gl.deleteBuffer(buffer);
+      }
+      function check() {
+        if (gl.isContextLost()) {
+          cancel();
+          return;
+        }
+        if (fence && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) {
+          pending = setTimeout(check, 16);
+          return;
+        }
+        const pixels = new Uint8Array(size);
+        try {
+          gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer);
+          gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, pixels);
+        } finally {
+          gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+          cancel();
+        }
+        if (!gl.isContextLost()) ready(pixels);
+      }
+      return cancel;
+    }
+    function resolveIds(pixels, width, spanX, spanY, beat) {
+      const ids = new Uint16Array(pixels.length / 4);
+      for (let i = 0; i < ids.length; i++) ids[i] = pixels[4 * i] + 256 * pixels[4 * i + 1];
+      return visibilityMap(ids, width, spanX, spanY, beat);
+    }
     function render(camera, opt, tap) {
       if (!detail || renderer.contextLost) return;
       const shared = tap ? selection : opt.motion ? interactive : null;
@@ -5606,17 +5654,21 @@
       gl.disable(gl.BLEND);
       gl.enable(gl.DITHER);
       if (tap) {
-        const pixel = new Uint8Array(width * height * 4);
-        gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
-        gl.disable(gl.SCISSOR_TEST);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        gl.viewport(0, 0, w, h);
-        if (tap.map) {
-          const ids = new Uint16Array(pixel.length / 4);
-          for (let i = 0; i < ids.length; i++) ids[i] = pixel[4 * i] + 256 * pixel[4 * i + 1];
-          return visibilityMap(ids, width, w / stride, h / stride, opt.beat || 0);
+        try {
+          if (tap.ready) {
+            return requestPixels(width, height, (pixels) =>
+              tap.ready(resolveIds(pixels, width, w / stride, h / stride, opt.beat || 0)),
+            );
+          }
+          const pixel = new Uint8Array(width * height * 4);
+          gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+          if (tap.map) return resolveIds(pixel, width, w / stride, h / stride, opt.beat || 0);
+          return allParts[pixel[0] + 256 * pixel[1] - 1];
+        } finally {
+          gl.disable(gl.SCISSOR_TEST);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.viewport(0, 0, w, h);
         }
-        return allParts[pixel[0] + 256 * pixel[1] - 1];
       }
       previous = opt;
       Object.assign(renderer.stats, {
@@ -5695,6 +5747,7 @@
       prepare,
       pickCell: (...args) => cellPick(...args),
       visibility: (camera) => (previous ? render(camera, previous, { map: true }) : null),
+      requestVisibility: (camera, ready) => (previous ? render(camera, previous, { map: true, ready }) : null),
       pick: (camera, x, y) => (previous ? render(camera, previous, { x, y }) : null),
     };
   }

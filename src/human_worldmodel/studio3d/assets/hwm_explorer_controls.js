@@ -596,9 +596,18 @@
       modal.addEventListener('click', (e) => {
         if (e.target === modal) modal.close();
       });
-      let lastAspect = 0;
-      new ResizeObserver(() => {
-        const aspect = canvas.clientWidth / Math.max(1, ctx.frameArea.clientHeight);
+      let lastAspect = 0,
+        lastLayout = '';
+      // Fit the camera before drawing. A changed toolbar or section panel
+      // may have already been laid out by the time ResizeObserver fires.
+      function fitLayout() {
+        const { clientWidth: w, clientHeight: h } = canvas;
+        const { offsetTop: top, clientHeight: height } = ctx.frameArea;
+        const layout = [w, h, top, height].join('/');
+        if (layout === lastLayout) return false;
+        lastLayout = layout;
+        if (!w || !h || !height) return false;
+        const aspect = w / height;
         if (!ui.free) ui.restoredBasis = 0;
         if (!camera._fly && ui.free && ui.restoredBasis && canUseMesh()) {
           const current = frameBasis(ctx);
@@ -613,7 +622,11 @@
           camera.orbit(yaw - camera.azimuth, pitch - camera.elevation);
         }
         lastAspect = aspect;
-        refreshFrame();
+        return true;
+      }
+      ctx.fitLayout = fitLayout;
+      new ResizeObserver(() => {
+        if (fitLayout()) refreshFrame();
       }).observe(ctx.frameArea);
     }
     function bindGestures() {
@@ -775,20 +788,26 @@
       readings('metrics');
       if (reduce.matches) pause(true);
     }
-    return { bind, closeSearch, pause };
+    return { bind, closeSearch, pause, moving };
   }
   function studioLabels(ctx) {
     const { $, state, scene, ui, ref, canvas, camera, canUseMesh, catalog, tap, selectedKey } = ctx;
     let snapshot = null,
       lastKey = null,
+      queued = null,
+      cancelRead = null;
+    function cancelVisibility() {
+      if (queued !== null) clearTimeout(queued);
       queued = null;
+      cancelRead?.();
+      cancelRead = null;
+    }
     function resetVisibility() {
       for (const element of elements.values()) element.hidden = true;
       clearPreview();
-      if (queued !== null) clearTimeout(queued);
+      cancelVisibility();
       snapshot = null;
       lastKey = null;
-      queued = null;
     }
     function visibility(w, h) {
       if (camera._fly || ui.rotate || ui.motion || (!state.showCallouts && !pointer)) return null;
@@ -820,24 +839,30 @@
         state.subFocus,
         ...Object.values(scene.targetLayerOpacities),
       ].join('/');
-      if (key !== lastKey || (!snapshot && queued === null)) {
+      if (key !== lastKey || (!snapshot && queued === null && !cancelRead)) {
+        cancelVisibility();
         lastKey = key;
         snapshot = null;
-        if (queued !== null) clearTimeout(queued);
-        queued = setTimeout(() => {
-          queued = null;
-          if (
-            key !== lastKey ||
-            camera._fly ||
-            ui.rotate ||
-            ui.motion ||
-            !canUseMesh() ||
-            (!state.showCallouts && !pointer)
-          )
-            return;
-          snapshot = ref.visibility(camera);
+        const needed = () =>
+          key === lastKey &&
+          !camera._fly &&
+          !ui.rotate &&
+          !ui.motion &&
+          !ctx.renderer.contextLost &&
+          canUseMesh() &&
+          (state.showCallouts || pointer);
+        function ready(map) {
+          cancelRead = null;
+          if (!map || !needed()) return;
+          snapshot = map;
           arrangeLabels();
           previewPointer();
+        }
+        queued = setTimeout(() => {
+          queued = null;
+          if (!needed()) return;
+          cancelRead = ref.requestVisibility?.(camera, ready);
+          if (!cancelRead && needed()) ready(ref.visibility(camera));
         }, 130);
       }
       return snapshot;

@@ -538,6 +538,35 @@ def test_oral_section_and_digestive_labels_on_narrow_screen(studio):
     }""")
 
 
+def test_new_view_cancels_pending_gpu_labels(studio):
+    page, _ = studio
+    # Keep a real read outstanding while navigating. A stale transfer must
+    # never relabel another organ or leave a pixel pack buffer bound.
+    page.add_init_script("""(() => {
+        const proto = WebGL2RenderingContext.prototype;
+        const wait = proto.clientWaitSync, dispose = proto.deleteSync;
+        window.pending = null;
+        proto.clientWaitSync = function(sync, ...args) {
+            if (!window.pending) window.pending = sync;
+            if (window.pending === sync) return this.TIMEOUT_EXPIRED;
+            return wait.call(this, sync, ...args);
+        };
+        proto.deleteSync = function(sync) {
+            if (sync === window.pending) window.disposed = true;
+            return dispose.call(this, sync);
+        };
+    })()""")
+    open_studio(page, "#eye")
+    page.wait_for_function("!!window.pending")
+    assert page.evaluate("view.visit('FJ2420')")
+    page.wait_for_selector(".callout[data-key=FJ2420]:visible")
+    assert page.evaluate("""() => {
+        const gl = document.getElementById('hwm-gl-canvas').getContext('webgl2');
+        return window.disposed && !gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING)
+            && gl.getError() === gl.NO_ERROR;
+    }""")
+
+
 def test_selection_and_context_recovery(studio):
     page, _ = studio
     open_studio(page, "#heart-section")
