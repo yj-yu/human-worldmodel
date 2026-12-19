@@ -3360,10 +3360,10 @@
       press($('rotate'), false);
       camera.minRadius = 0.00014;
       // Change coordinate frames and active cut planes atomically.
-      // Keep the first interaction light on software WebGL. A rapid switch
-      // to the inside or layer view supersedes this preview. The existing
-      // gesture timer submits one final, full-resolution, labeled frame.
-      if (state.isSoftwareRenderer && renderer.webgl2 && !cut && !detail && !key) moving();
+      // Software WebGL can queue several expensive frames while switching
+      // close-ups and scrubbing a section. Share the drag preview and its
+      // settle timer so only the last pose needs full lighting and labels.
+      if (state.isSoftwareRenderer && renderer.webgl2 && (!key || (detail && ui.initialized))) moving();
       framePreset(activeCamera(), jump || zoom);
       if (zoom && ui.part) fit(key);
       switchTab('layers');
