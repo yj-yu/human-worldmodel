@@ -1,0 +1,6 @@
+# Optional asset build only. The distributed Studio has no scientific Python runtime requirements.
+numpy==2.5.5
+scipy==1.18.1
+fast-simplification==0.2.0
+embreex==4.4.0.post1
+playwright==1.66.1

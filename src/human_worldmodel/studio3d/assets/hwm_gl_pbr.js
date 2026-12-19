@@ -13,6 +13,10 @@
     FEM_VON_MISES: 5,
     NEURAL_CONNECTOME: 6,
     CELL_MEMBRANE_GLASS: 7,
+    CELL_ORGANELLE: 8,
+    CELL_NUCLEUS: 9,
+    PATHWAY_NODE: 10,
+    PATHWAY_LINK: 11,
   });
 
   const VS_PBR_SOURCE = `#version 300 es
@@ -354,16 +358,54 @@ void main() {
       emissive += uBaseColor * (0.35 + 1.45 * pulse) * dim + vec3(0.85, 0.96, 1.0) * pulse * 0.48 * dim;
     }
   } else if (uMaterialMode == 7) {
-    // Translucent cellular phospholipid bilayer glass / refractive signaling nodes
-    float lattice = 0.5 + 0.5 * sin(vUV.x * 84.0) * sin(vUV.y * 84.0);
-    albedo = mix(albedo * 0.88, albedo * 1.14, lattice);
-    rough = 0.14;
-    clearcoat = 0.92;
-    emissive += (uBaseColor * 0.35 + vec3(0.16, 0.82, 0.94) * 0.45) * (0.28 + fresnelRim * 1.15);
-    if (alpha < 0.85) {
-      alpha = mix(alpha * 0.42, min(alpha * 1.6, 0.92), pow(1.0 - NdotV, 1.5));
-    }
+    // Glass-like membrane cutaway. The lipid heads catch more light than the sheets.
+    float head = smoothstep(0.55, 0.8, vStress);
+    float textureScale = valueNoise3(vWorldPos * 78.0);
+    float ripple = valueNoise3(vWorldPos * 32.0);
+    float edge = pow(1. - clamp(NdotV,0.,1.),1.8);
+    albedo = mix(vec3(0.015,0.078,0.11),vec3(0.09,0.38,0.39),head);
+    albedo *= .62+.38*textureScale+.15*ripple;
+    rough = .26;
+    clearcoat = .42;
+    alpha *= mix(.032+.54*edge+.042*textureScale,1.,head);
+    emissive = vec3(.018,.19,.25)*(.10+.9*edge+.2*head);
+  } else if (uMaterialMode == 8) {
+    // Cristae and organelles. The material tag on each vertex distinguishes
+    // folded interiors from the outer membranes and ribosomes.
+    float ridges=smoothstep(.74,.92,vStress);
+    float variation=.82+.22*valueNoise3(113.*vWorldPos)+.14*valueNoise3(413.*vWorldPos);
+    albedo = mix(uBaseColor, vec3(1.,.59,.17),ridges*.82)*variation;
+    float inner=1.-smoothstep(.06,.32,abs(vStress-.50));
+    albedo*=1.-.35*inner;
+    rough=.31;
+    clearcoat=.32;
+    wrapFactor=.16;
+    emissive *= .042+.09*ridges;
+  } else if (uMaterialMode == 9) {
+    float grain=valueNoise3(vWorldPos * 161.);
+    float pore=smoothstep(.67,.8,valueNoise3(vWorldPos*80.));
+    float core=step(.68,vStress);
+    albedo=mix(uBaseColor*vec3(.89,.68,1.45),vec3(.72,.45,.93),core)*(.52+.5*grain+.27*pore);
+    alpha *= mix(.29+.54*fresnelRim+.1*grain+.36*pore,1.,core);
+    emissive*=.08;
+    rough=.32;
+    clearcoat=.22;
+  } else if (uMaterialMode == 10) {
+    float orbit=smoothstep(.92,1.,vStress);
+    albedo=pow(uBaseColor,vec3(2.2))*.50;
+    emissive=albedo*(.09+.44*fresnelRim+.26*uEmissiveIntensity+1.15*orbit);
+    metal=.2;
+    rough=.28;
+    clearcoat=.36;
+  } else if (uMaterialMode == 11) {
+    float wave=fract(vUV.y-uTime*.55);
+    float pulse=smoothstep(.78,.96,wave)*(1.-smoothstep(.96,1.,wave));
+    vec3 hue=mix(vec3(.94,.27,.16),vec3(.13,.65,.84),step(.6,vStress));
+    float dashed=mix(smoothstep(.16,.24,fract(vUV.y*13.)),1.,step(.6,vStress));
+    fragColor=vec4(hue+vec3(.44)*pulse,(.50+.47*pulse)*dashed*alpha);
+    return;
   }
+
 
   // 3-Point Clinical Studio + Crisp Teal Rim Lighting Rig
   vec3 Lkey  = normalize(vec3(0.55, 0.71, 0.44));
@@ -391,6 +433,9 @@ void main() {
   vec3 selGlow = vec3(0.22, 0.84, 1.00) * uHighlight * selStrength;
 
   vec3 linearColor = ambient + Lo + emissive + selGlow;
+  if (uMaterialMode >= 7) {
+    linearColor = (ambient*.58 + Lo*.52 + emissive + selGlow*.27);
+  }
   vec3 mapped = acesFilmic(linearColor);
   vec3 srgb = pow(max(mapped, vec3(0.0)), vec3(1.0 / 2.2));
 
@@ -537,7 +582,7 @@ void main() {
 
       const gl = this.canvas.getContext('webgl2', {
         antialias: true,
-        alpha: false,
+        alpha: true,
         depth: true,
         preserveDrawingBuffer: true,
       });
@@ -838,7 +883,7 @@ void main() {
 
     _syncCanvasSize() {
       if (!this.canvas) return [800, 600];
-      const dpr = Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 2);
+      const dpr = this.motionQuality || Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 2);
       const cssW = this.canvas.clientWidth || this.canvas.width || 960;
       const cssH = this.canvas.clientHeight || this.canvas.height || 640;
       const targetW = Math.max(1, Math.round(cssW * dpr));
@@ -918,6 +963,7 @@ void main() {
 
     _renderCanvas2DFallback(frameState) {
       const [w, h] = this._syncCanvasSize();
+      Object.assign(this.stats,{moving:false,drawCalls:0,triangleCount:0,cutTriangles:0,particleCount:0});
       this.stats.viewport = [w, h];
       this.stats.frameCount += 1;
       if (!this.ctx2d) return;
@@ -957,6 +1003,7 @@ void main() {
       }
 
       const gl = this.gl;
+      this.motionQuality=0;
       const [w, h] = this._syncCanvasSize();
       const aspect = Math.max(w / Math.max(h, 1), 1e-4);
       const viewProj = camera.getViewProjMatrix(aspect);
@@ -972,7 +1019,7 @@ void main() {
       gl.viewport(0, 0, w, h);
       gl.depthMask(true);
       gl.disable(gl.BLEND);
-      gl.clearColor(0.024, 0.039, 0.071, 1.0);
+      gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
       const opaque = [];

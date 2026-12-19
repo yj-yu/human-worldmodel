@@ -669,6 +669,8 @@
     },
   };
 
+  const MAX_ELEVATION = Math.PI / 2;
+
   class OrbitCamera {
     constructor(opts) {
       const o = opts || {};
@@ -681,8 +683,8 @@
       this.azimuth = o.azimuth !== undefined ? o.azimuth : (o.yaw !== undefined ? o.yaw : 0.22);
       this.elevation = clamp(
         o.elevation !== undefined ? o.elevation : (o.pitch !== undefined ? o.pitch : 0.08),
-        -1.42,
-        1.42
+        -MAX_ELEVATION,
+        MAX_ELEVATION
       );
       this.fovY = o.fovY !== undefined ? o.fovY : (o.fovDeg !== undefined ? o.fovDeg * DEG2RAD : 40.0 * DEG2RAD);
       this.near = o.near !== undefined ? o.near : 0.02;
@@ -697,8 +699,8 @@
       const dstAz = preset.azimuth !== undefined ? preset.azimuth : (preset.yaw !== undefined ? preset.yaw : this.azimuth);
       const dstEl = clamp(
         preset.elevation !== undefined ? preset.elevation : (preset.pitch !== undefined ? preset.pitch : this.elevation),
-        -1.42,
-        1.42
+        -MAX_ELEVATION,
+        MAX_ELEVATION
       );
       const dstFov = preset.fovY !== undefined
         ? preset.fovY
@@ -740,7 +742,7 @@
       Vec3.lerp(this._fly.srcTarget, this._fly.dstTarget, k, this.target);
       this.radius = lerp(this._fly.srcRadius, this._fly.dstRadius, k);
       this.azimuth = this._fly.srcAzimuth + this._fly.deltaAzimuth * k;
-      this.elevation = clamp(lerp(this._fly.srcElevation, this._fly.dstElevation, k), -1.42, 1.42);
+      this.elevation = clamp(lerp(this._fly.srcElevation, this._fly.dstElevation, k), -MAX_ELEVATION, MAX_ELEVATION);
       this.fovY = lerp(this._fly.srcFov, this._fly.dstFov, k);
       if (rawT >= 1.0) {
         this._fly = null;
@@ -751,7 +753,7 @@
     orbit(dAzimuth, dElevation) {
       this._fly = null;
       this.azimuth += dAzimuth;
-      this.elevation = clamp(this.elevation + dElevation, -1.42, 1.42);
+      this.elevation = clamp(this.elevation + dElevation, -MAX_ELEVATION, MAX_ELEVATION);
     }
 
     zoom(factor) {
@@ -764,9 +766,10 @@
       const cosA = Math.cos(this.azimuth);
       const sinA = Math.sin(this.azimuth);
       const scale = this.radius * 0.0022;
-      this.target[0] += (-cosA * dx) * scale;
-      this.target[2] += (sinA * dx) * scale;
-      this.target[1] += dy * scale;
+      const up = this.getUpDirection();
+      this.target[0] += (-cosA * dx + up[0] * dy) * scale;
+      this.target[2] += (sinA * dx + up[2] * dy) * scale;
+      this.target[1] += up[1] * dy * scale;
     }
 
     getEyePosition(out) {
@@ -778,13 +781,37 @@
       return o;
     }
 
+    // At the superior and inferior poles, world up is parallel to the view.
+    // A continuous screen basis keeps axial sections and pan directions stable.
+    getUpDirection() {
+      const sinE = Math.sin(this.elevation);
+      return [
+        -Math.sin(this.azimuth) * sinE,
+        Math.cos(this.elevation),
+        -Math.cos(this.azimuth) * sinE,
+      ];
+    }
+
     getViewMatrix(out) {
-      const eye = this.getEyePosition();
-      return Mat4.lookAt(eye, this.target, [0.0, 1.0, 0.0], out);
+      return Mat4.lookAt(this.getEyePosition(), this.target, this.getUpDirection(), out);
+    }
+
+    // Frame the subject between toolbars, while the surrounding margins
+    // remain part of the drawable, draggable and pickable viewport.
+    setFrameInsets(top, bottom, height) {
+      const h = Math.max(1, height);
+      this.frameFraction = clamp(1 - (top + bottom) / h, 0.01, 1);
+      this.frameOffset = (bottom - top) / h;
     }
 
     getProjMatrix(aspect, out) {
-      return Mat4.perspective(this.fovY, aspect, this.near, this.far, out);
+      const matrix = Mat4.perspective(this.fovY, aspect, this.near, this.far, out);
+      if (this.frameFraction !== undefined) {
+        matrix[0] *= this.frameFraction;
+        matrix[5] *= this.frameFraction;
+        matrix[9] -= this.frameOffset;
+      }
+      return matrix;
     }
 
     getViewProjMatrix(aspect, out) {

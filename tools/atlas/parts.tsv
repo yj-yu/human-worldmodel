@@ -1,0 +1,2235 @@
+id	fma	name	surface	region	ko
+FJ1252	FMA59763	Gingiva of upper jaw	digestive	digestive	위턱 잇몸
+FJ1253	FMA59764	Gingiva of lower jaw	digestive	digestive	아래턱 잇몸
+FJ1254	FMA55704	Left lower first secondary molar tooth	bone	skull	왼쪽 아래턱 제1큰어금니 · 영구치
+FJ1255	FMA55693	Left lower first secondary premolar tooth	bone	skull	왼쪽 아래턱 제1작은어금니 · 영구치
+FJ1256	FMA55703	Left lower second secondary molar tooth	bone	skull	왼쪽 아래턱 제2큰어금니 · 영구치
+FJ1257	FMA55692	Left lower second secondary premolar tooth	bone	skull	왼쪽 아래턱 제2작은어금니 · 영구치
+FJ1258	FMA57143	Left lower central secondary incisor tooth	bone	skull	왼쪽 아래턱 가운데앞니 · 영구치
+FJ1259	FMA57141	Left lower lateral secondary incisor tooth	bone	skull	왼쪽 아래턱 가쪽앞니 · 영구치
+FJ1260	FMA55687	Left lower secondary canine tooth	bone	skull	왼쪽 아래턱 송곳니 · 영구치
+FJ1261	FMA55699	Left upper first secondary molar tooth	bone	skull	왼쪽 위턱 제1큰어금니 · 영구치
+FJ1262	FMA55690	Left upper first secondary premolar tooth	bone	skull	왼쪽 위턱 제1작은어금니 · 영구치
+FJ1263	FMA55700	Left upper second secondary molar tooth	bone	skull	왼쪽 위턱 제2큰어금니 · 영구치
+FJ1264	FMA55691	Left upper second secondary premolar tooth	bone	skull	왼쪽 위턱 제2작은어금니 · 영구치
+FJ1265	FMA55682	Left upper central secondary incisor tooth	bone	skull	왼쪽 위턱 가운데앞니 · 영구치
+FJ1266	FMA55683	Left upper lateral secondary incisor tooth	bone	skull	왼쪽 위턱 가쪽앞니 · 영구치
+FJ1267	FMA55799	Left upper secondary canine tooth	bone	skull	왼쪽 위턱 송곳니 · 영구치
+FJ1268	FMA55705	Right lower first secondary molar tooth	bone	skull	오른쪽 아래턱 제1큰어금니 · 영구치
+FJ1269	FMA55694	Right lower first secondary premolar tooth	bone	skull	오른쪽 아래턱 제1작은어금니 · 영구치
+FJ1270	FMA55706	Right lower second secondary molar tooth	bone	skull	오른쪽 아래턱 제2큰어금니 · 영구치
+FJ1271	FMA55695	Right lower second secondary premolar tooth	bone	skull	오른쪽 아래턱 제2작은어금니 · 영구치
+FJ1272	FMA57142	Right lower central secondary incisor tooth	bone	skull	오른쪽 아래턱 가운데앞니 · 영구치
+FJ1273	FMA57140	Right lower lateral secondary incisor tooth	bone	skull	오른쪽 아래턱 가쪽앞니 · 영구치
+FJ1274	FMA55686	Right lower secondary canine tooth	bone	skull	오른쪽 아래턱 송곳니 · 영구치
+FJ1275	FMA55697	Right upper second secondary molar tooth	bone	skull	오른쪽 위턱 제2큰어금니 · 영구치
+FJ1276	FMA55698	Right upper first secondary molar tooth	bone	skull	오른쪽 위턱 제1큰어금니 · 영구치
+FJ1277	FMA55689	Right upper first secondary premolar tooth	bone	skull	오른쪽 위턱 제1작은어금니 · 영구치
+FJ1278	FMA55688	Right upper second secondary premolar tooth	bone	skull	오른쪽 위턱 제2작은어금니 · 영구치
+FJ1279	FMA55681	Right upper central secondary incisor tooth	bone	skull	오른쪽 위턱 가운데앞니 · 영구치
+FJ1280	FMA55680	Right upper lateral secondary incisor tooth	bone	skull	오른쪽 위턱 가쪽앞니 · 영구치
+FJ1281	FMA55798	Right upper secondary canine tooth	bone	skull	오른쪽 위턱 송곳니 · 영구치
+FJ1282	FMA58082	Anterior chamber of left eyeball	sensory	sensory	왼쪽 안구 전방
+FJ1283	FMA52677	Left anterior ethmoidal nerve	nerves	nerves	왼쪽 앞벌집신경
+FJ1284	FMA49145	Check ligament of left lateral rectus	tendon	tendon	왼쪽 외직근 억제인대
+FJ1285	FMA58300	Left choroid	sensory	sensory	왼쪽 맥락막
+FJ1286	FMA58300	Left choroid	sensory	sensory	왼쪽 맥락막
+FJ1287	FMA58484	Left corona ciliaris	sensory	sensory	왼쪽 섬모체관
+FJ1288	FMA53550	Left ciliary ganglion	nerves	nerves	왼쪽 섬모체신경절
+FJ1289	FMA58240	Left cornea	sensory	sensory	왼쪽 각막
+FJ1290	FMA52640	Left frontal nerve	nerves	nerves	왼쪽 이마신경
+FJ1291	FMA49073	Left common tendinous ring	tendon	tendon	왼쪽 온힘줄고리
+FJ1292	FMA49148	Check ligament of left medial rectus	tendon	tendon	왼쪽 내직근 억제인대
+FJ1293	FMA52577	Inferior branch of left oculomotor nerve	nerves	nerves	왼쪽 눈돌림신경 아래가지
+FJ1294	FMA49051	Left inferior oblique	muscle	muscle	왼쪽 하사근
+FJ1295	FMA49047	Left inferior rectus	muscle	muscle	왼쪽 하직근
+FJ1296	FMA52699	Left infratrochlear nerve	nerves	nerves	왼쪽 도르래아래신경
+FJ1297	FMA58237	Left iris	sensory	sensory	왼쪽 홍채
+FJ1298	FMA59583	Left lacrimal canaliculus	sensory	sensory	왼쪽 눈물소관
+FJ1299	FMA59103	Left lacrimal gland	sensory	sensory	왼쪽 눈물샘
+FJ1300	FMA52630	Left lacrimal nerve	nerves	nerves	왼쪽 눈물신경
+FJ1301	FMA59542	Left lacrimal lake	sensory	sensory	왼쪽 눈물호수
+FJ1302	FMA59556	Left nasolacrimal duct	sensory	sensory	왼쪽 코눈물관
+FJ1304	FMA49055	Left lateral rectus	muscle	muscle	왼쪽 외직근
+FJ1305	FMA58243	Left lens	sensory	sensory	왼쪽 수정체
+FJ1306	FMA49049	Left levator palpebrae superioris	muscle	muscle	왼쪽 위눈꺼풀올림근
+FJ1308	FMA49057	Left medial rectus	muscle	muscle	왼쪽 내직근
+FJ1309	FMA59546	Left lacrimal sac	sensory	sensory	왼쪽 눈물주머니
+FJ1310	FMA52670	Left nasociliary nerve	nerves	nerves	왼쪽 코섬모체신경
+FJ1311	FMA52674	Communicating branch of left nasociliary nerve with left ciliary ganglion	nerves	nerves	왼쪽 코섬모체신경과 섬모체신경절의 교통가지
+FJ1312	FMA52623	Left ophthalmic nerve	nerves	nerves	왼쪽 눈신경
+FJ1313	FMA50878	Left optic nerve	nerves	nerves	왼쪽 시신경
+FJ1315	FMA52716	Left posterior ethmoidal nerve	nerves	nerves	왼쪽 뒤벌집신경
+FJ1316	FMA58608	Optic part of left retina	nerves	nerves	왼쪽 망막 시각부
+FJ1317	FMA58272	Left sclera	sensory	sensory	왼쪽 공막
+FJ1318	FMA82735	Left long ciliary nerve	nerves	nerves	왼쪽 긴섬모체신경
+FJ1319	FMA7041	Short ciliary nerve	nerves	nerves	짧은섬모체신경
+FJ1320	FMA58840	Suspensory ligament of left lens	tendon	tendon	왼쪽 수정체걸이인대
+FJ1321	FMA52575	Superior branch of left oculomotor nerve	nerves	nerves	왼쪽 눈돌림신경 위가지
+FJ1322	FMA49053	Left superior oblique	muscle	muscle	왼쪽 상사근
+FJ1323	FMA49045	Left superior rectus	muscle	muscle	왼쪽 상직근
+FJ1324	FMA59092	Tarsal plate of left upper eyelid	sensory	sensory	왼쪽 위눈꺼풀판
+FJ1325	FMA52657	Left supra-orbital nerve	nerves	nerves	왼쪽 눈확위신경
+FJ1326	FMA52644	Left supratrochlear nerve	nerves	nerves	왼쪽 도르래위신경
+FJ1328	FMA59090	Tarsal plate of left lower eyelid	sensory	sensory	왼쪽 아래눈꺼풀판
+FJ1329	FMA49068	Trochlea of left superior oblique	muscle	muscle	왼쪽 상사근 도르래
+FJ1330	FMA50882	Left trochlear nerve	nerves	nerves	왼쪽 도르래신경
+FJ1331	FMA58829	Left vitreous body	sensory	sensory	왼쪽 유리체
+FJ1332	FMA58081	Anterior chamber of right eyeball	sensory	sensory	오른쪽 안구 전방
+FJ1333	FMA52676	Right anterior ethmoidal nerve	nerves	nerves	오른쪽 앞벌집신경
+FJ1334	FMA49144	Check ligament of right lateral rectus	tendon	tendon	오른쪽 외직근 억제인대
+FJ1335	FMA49147	Check ligament of right medial rectus	tendon	tendon	오른쪽 내직근 억제인대
+FJ1336	FMA58299	Right choroid	sensory	sensory	오른쪽 맥락막
+FJ1337	FMA58299	Right choroid	sensory	sensory	오른쪽 맥락막
+FJ1338	FMA58483	Right corona ciliaris	sensory	sensory	오른쪽 섬모체관
+FJ1339	FMA53549	Right ciliary ganglion	nerves	nerves	오른쪽 섬모체신경절
+FJ1340	FMA58239	Right cornea	sensory	sensory	오른쪽 각막
+FJ1341	FMA52639	Right frontal nerve	nerves	nerves	오른쪽 이마신경
+FJ1342	FMA49072	Right common tendinous ring	tendon	tendon	오른쪽 온힘줄고리
+FJ1343	FMA54159	Tendon of right levator palpebrae superioris	tendon	tendon	오른쪽 위눈꺼풀올림근 힘줄
+FJ1344	FMA52576	Inferior branch of right oculomotor nerve	nerves	nerves	오른쪽 눈돌림신경 아래가지
+FJ1345	FMA49050	Right inferior oblique	muscle	muscle	오른쪽 하사근
+FJ1346	FMA49046	Right inferior rectus	muscle	muscle	오른쪽 하직근
+FJ1347	FMA52698	Right infratrochlear nerve	nerves	nerves	오른쪽 도르래아래신경
+FJ1348	FMA58236	Right iris	sensory	sensory	오른쪽 홍채
+FJ1349	FMA59582	Right lacrimal canaliculus	sensory	sensory	오른쪽 눈물소관
+FJ1350	FMA59102	Right lacrimal gland	sensory	sensory	오른쪽 눈물샘
+FJ1351	FMA52629	Right lacrimal nerve	nerves	nerves	오른쪽 눈물신경
+FJ1352	FMA59541	Right lacrimal lake	sensory	sensory	오른쪽 눈물호수
+FJ1353	FMA59555	Right nasolacrimal duct	sensory	sensory	오른쪽 코눈물관
+FJ1355	FMA49054	Right lateral rectus	muscle	muscle	오른쪽 외직근
+FJ1356	FMA58242	Right lens	sensory	sensory	오른쪽 수정체
+FJ1357	FMA49048	Right levator palpebrae superioris	muscle	muscle	오른쪽 위눈꺼풀올림근
+FJ1359	FMA49056	Right medial rectus	muscle	muscle	오른쪽 내직근
+FJ1360	FMA59545	Right lacrimal sac	sensory	sensory	오른쪽 눈물주머니
+FJ1361	FMA52669	Right nasociliary nerve	nerves	nerves	오른쪽 코섬모체신경
+FJ1362	FMA52673	Communicating branch of right nasociliary nerve with right ciliary ganglion	nerves	nerves	오른쪽 코섬모체신경과 섬모체신경절의 교통가지
+FJ1363	FMA52622	Right ophthalmic nerve	nerves	nerves	오른쪽 눈신경
+FJ1364	FMA50875	Right optic nerve	nerves	nerves	오른쪽 시신경
+FJ1366	FMA52715	Right posterior ethmoidal nerve	nerves	nerves	오른쪽 뒤벌집신경
+FJ1367	FMA58607	Optic part of right retina	nerves	nerves	오른쪽 망막 시각부
+FJ1368	FMA58271	Right sclera	sensory	sensory	오른쪽 공막
+FJ1369	FMA82734	Right long ciliary nerve	nerves	nerves	오른쪽 긴섬모체신경
+FJ1370	FMA7041	Short ciliary nerve	nerves	nerves	짧은섬모체신경
+FJ1371	FMA58839	Suspensory ligament of right lens	tendon	tendon	오른쪽 수정체걸이인대
+FJ1372	FMA52574	Superior branch of right oculomotor nerve	nerves	nerves	오른쪽 눈돌림신경 위가지
+FJ1373	FMA49052	Right superior oblique	muscle	muscle	오른쪽 상사근
+FJ1374	FMA49044	Right superior rectus	muscle	muscle	오른쪽 상직근
+FJ1375	FMA59091	Tarsal plate of right upper eyelid	sensory	sensory	오른쪽 위눈꺼풀판
+FJ1376	FMA52656	Right supra-orbital nerve	nerves	nerves	오른쪽 눈확위신경
+FJ1377	FMA52643	Right supratrochlear nerve	nerves	nerves	오른쪽 도르래위신경
+FJ1379	FMA59089	Tarsal plate of right lower eyelid	sensory	sensory	오른쪽 아래눈꺼풀판
+FJ1380	FMA49067	Trochlea of right superior oblique	muscle	muscle	오른쪽 상사근 도르래
+FJ1381	FMA50881	Right trochlear nerve	nerves	nerves	오른쪽 도르래신경
+FJ1382	FMA58828	Right vitreous body	sensory	sensory	오른쪽 유리체
+FJ1383	FMA37717	First lumbrical of right foot	muscle	muscle	오른쪽 발 제1벌레근
+FJ1383M	FMA37718	First lumbrical of left foot	muscle	muscle	왼쪽 발 제1벌레근
+FJ1384	FMA37745	First plantar interosseous of right foot	muscle	muscle	오른쪽 발 제1바닥뼈사이근
+FJ1384M	FMA37746	First plantar interosseous of left foot	muscle	muscle	왼쪽 발 제1바닥뼈사이근
+FJ1385	FMA37719	Second lumbrical of right foot	muscle	muscle	오른쪽 발 제2벌레근
+FJ1385M	FMA37720	Second lumbrical of left foot	muscle	muscle	왼쪽 발 제2벌레근
+FJ1386	FMA37743	Second plantar interosseous of right foot	muscle	muscle	오른쪽 발 제2바닥뼈사이근
+FJ1386M	FMA37744	Second plantar interosseous of left foot	muscle	muscle	왼쪽 발 제2바닥뼈사이근
+FJ1387	FMA37485	Third lumbrical of right foot	muscle	muscle	오른쪽 발 제3벌레근
+FJ1387M	FMA37486	Third lumbrical of left foot	muscle	muscle	왼쪽 발 제3벌레근
+FJ1388	FMA37741	Third plantar interosseous of right foot	muscle	muscle	오른쪽 발 제3바닥뼈사이근
+FJ1388M	FMA37742	Third plantar interosseous of left foot	muscle	muscle	왼쪽 발 제3바닥뼈사이근
+FJ1389	FMA37483	Fourth lumbrical of right foot	muscle	muscle	오른쪽 발 제4벌레근
+FJ1389M	FMA37484	Fourth lumbrical of left foot	muscle	muscle	왼쪽 발 제4벌레근
+FJ1390	FMA37463	Abductor digiti minimi of right foot	muscle	muscle	오른쪽 새끼발가락벌림근
+FJ1390M	FMA37464	Abductor digiti minimi of left foot	muscle	muscle	왼쪽 새끼발가락벌림근
+FJ1391	FMA37471	Flexor digiti minimi brevis of right foot	muscle	muscle	오른쪽 짧은새끼발가락굽힘근
+FJ1391M	FMA37472	Flexor digiti minimi brevis of left foot	muscle	muscle	왼쪽 짧은새끼발가락굽힘근
+FJ1392	FMA35192	Interosseous membrane of right leg	tendon	tendon	오른쪽 종아리 뼈사이막
+FJ1392M	FMA35193	Interosseous membrane of left leg	tendon	tendon	왼쪽 종아리 뼈사이막
+FJ1393	FMA45973	Lateral head of right flexor hallucis brevis	muscle	muscle	오른쪽 짧은엄지발가락굽힘근 가쪽갈래
+FJ1393M	FMA45974	Lateral head of left flexor hallucis brevis	muscle	muscle	왼쪽 짧은엄지발가락굽힘근 가쪽갈래
+FJ1394	FMA45960	Lateral head of right gastrocnemius	muscle	calf	오른쪽 비복근 외측두
+FJ1394M	FMA45961	Lateral head of left gastrocnemius	muscle	calf	왼쪽 비복근 외측두
+FJ1395	FMA45888	Long head of right biceps femoris	muscle	hamstrings	오른쪽 대퇴이두근 장두
+FJ1395M	FMA45889	Long head of left biceps femoris	muscle	hamstrings	왼쪽 대퇴이두근 장두
+FJ1396	FMA45971	Medial head of right flexor hallucis brevis	muscle	muscle	오른쪽 짧은엄지발가락굽힘근 안쪽갈래
+FJ1396M	FMA45972	Medial head of left flexor hallucis brevis	muscle	muscle	왼쪽 짧은엄지발가락굽힘근 안쪽갈래
+FJ1397	FMA45957	Medial head of right gastrocnemius	muscle	calf	오른쪽 비복근 내측두
+FJ1397M	FMA45958	Medial head of left gastrocnemius	muscle	calf	왼쪽 비복근 내측두
+FJ1398	FMA46018	Oblique head of right adductor hallucis	muscle	muscle	오른쪽 엄지발가락모음근 빗갈래
+FJ1398M	FMA46019	Oblique head of left adductor hallucis	muscle	muscle	왼쪽 엄지발가락모음근 빗갈래
+FJ1399	FMA86034	Opponens digiti minimi of right foot	muscle	muscle	오른쪽 새끼발가락맞섬근
+FJ1399M	FMA86035	Opponens digiti minimi of left foot	muscle	muscle	왼쪽 새끼발가락맞섬근
+FJ1400	FMA37459	Right abductor hallucis	muscle	muscle	오른쪽 엄지발가락벌림근
+FJ1400M	FMA37460	Left abductor hallucis	muscle	muscle	왼쪽 엄지발가락벌림근
+FJ1401	FMA22452	Right adductor brevis	muscle	muscle	오른쪽 단내전근
+FJ1401M	FMA22454	Left adductor brevis	muscle	muscle	왼쪽 단내전근
+FJ1402	FMA22456	Right adductor longus	muscle	muscle	오른쪽 장내전근
+FJ1402M	FMA22457	Left adductor longus	muscle	muscle	왼쪽 장내전근
+FJ1403	FMA22459	Right adductor magnus	muscle	muscle	오른쪽 대내전근
+FJ1403M	FMA22460	Left adductor magnus	muscle	muscle	왼쪽 대내전근
+FJ1404	FMA43886	Right adductor minimus	muscle	muscle	오른쪽 소내전근
+FJ1404M	FMA43887	Left adductor minimus	muscle	muscle	왼쪽 소내전근
+FJ1405	FMA258847	Right calcaneal tendon	tendon	tendon	오른쪽 아킬레스건
+FJ1405M	FMA264844	Left calcaneal tendon	tendon	tendon	왼쪽 아킬레스건
+FJ1406	FMA22548	Right extensor digitorum longus	muscle	muscle	오른쪽 긴발가락폄근
+FJ1406M	FMA22549	Left extensor digitorum longus	muscle	muscle	왼쪽 긴발가락폄근
+FJ1407	FMA51144	Right extensor hallucis brevis	muscle	muscle	오른쪽 짧은엄지발가락폄근
+FJ1407M	FMA51145	Left extensor hallucis brevis	muscle	muscle	왼쪽 짧은엄지발가락폄근
+FJ1408	FMA22546	Right extensor hallucis longus	muscle	muscle	오른쪽 긴엄지발가락폄근
+FJ1408M	FMA22547	Left extensor hallucis longus	muscle	muscle	왼쪽 긴엄지발가락폄근
+FJ1409	FMA22554	Right fibularis brevis	muscle	muscle	오른쪽 단비골근
+FJ1409M	FMA22555	Left fibularis brevis	muscle	muscle	왼쪽 단비골근
+FJ1410	FMA22552	Right fibularis longus	muscle	muscle	오른쪽 장비골근
+FJ1410M	FMA22553	Left fibularis longus	muscle	muscle	왼쪽 장비골근
+FJ1411	FMA22550	Right fibularis tertius	muscle	muscle	오른쪽 제3비골근
+FJ1411M	FMA22551	Left fibularis tertius	muscle	muscle	왼쪽 제3비골근
+FJ1412	FMA37465	Right flexor accessorius	muscle	muscle	오른쪽 발바닥네모근
+FJ1412M	FMA37466	Left flexor accessorius	muscle	muscle	왼쪽 발바닥네모근
+FJ1413	FMA37461	Right flexor digitorum brevis	muscle	muscle	오른쪽 짧은발가락굽힘근
+FJ1413M	FMA37462	Left flexor digitorum brevis	muscle	muscle	왼쪽 짧은발가락굽힘근
+FJ1414	FMA65016	Right flexor digitorum longus	muscle	muscle	오른쪽 긴발가락굽힘근
+FJ1414M	FMA65017	Left flexor digitorum longus	muscle	muscle	왼쪽 긴발가락굽힘근
+FJ1415	FMA65014	Right flexor hallucis longus	muscle	muscle	오른쪽 긴엄지발가락굽힘근
+FJ1415M	FMA65015	Left flexor hallucis longus	muscle	muscle	왼쪽 긴엄지발가락굽힘근
+FJ1416	FMA22336	Right gemellus inferior	muscle	muscle	오른쪽 하쌍자근
+FJ1416M	FMA22337	Left gemellus inferior	muscle	muscle	왼쪽 하쌍자근
+FJ1417	FMA22334	Right gemellus superior	muscle	muscle	오른쪽 상쌍자근
+FJ1417M	FMA22335	Left gemellus superior	muscle	muscle	왼쪽 상쌍자근
+FJ1418	FMA22328	Right gluteus maximus	muscle	gluteals	오른쪽 대둔근
+FJ1418M	FMA22329	Left gluteus maximus	muscle	gluteals	왼쪽 대둔근
+FJ1419	FMA22330	Right gluteus medius	muscle	gluteals	오른쪽 중둔근
+FJ1419M	FMA22331	Left gluteus medius	muscle	gluteals	왼쪽 중둔근
+FJ1420	FMA22332	Right gluteus minimus	muscle	gluteals	오른쪽 소둔근
+FJ1420M	FMA22333	Left gluteus minimus	muscle	gluteals	왼쪽 소둔근
+FJ1421	FMA43883	Right gracilis	muscle	muscle	오른쪽 박근
+FJ1421M	FMA43884	Left gracilis	muscle	muscle	왼쪽 박근
+FJ1422	FMA22322	Right iliacus	muscle	muscle	오른쪽 장골근
+FJ1422M	FMA22323	Left iliacus	muscle	muscle	왼쪽 장골근
+FJ1423	FMA58776	Right iliotibial tract	tendon	tendon	오른쪽 장경인대
+FJ1423M	FMA58777	Left iliotibial tract	tendon	tendon	왼쪽 장경인대
+FJ1424	FMA44249	Right long plantar ligament	tendon	tendon	오른쪽 긴발바닥인대
+FJ1424M	FMA44250	Left long plantar ligament	tendon	tendon	왼쪽 긴발바닥인대
+FJ1425	FMA22326	Right obturator externus	muscle	muscle	오른쪽 외폐쇄근
+FJ1425M	FMA22327	Left obturator externus	muscle	muscle	왼쪽 외폐쇄근
+FJ1426	FMA22324	Right obturator internus	muscle	muscle	오른쪽 내폐쇄근
+FJ1426M	FMA22325	Left obturator internus	muscle	muscle	왼쪽 내폐쇄근
+FJ1427	FMA22450	Right pectineus	muscle	muscle	오른쪽 치골근
+FJ1427M	FMA22451	Left pectineus	muscle	muscle	왼쪽 치골근
+FJ1428	FMA22340	Right piriformis	muscle	muscle	오른쪽 이상근
+FJ1428M	FMA22341	Left piriformis	muscle	muscle	왼쪽 이상근
+FJ1429	FMA22560	Right plantaris	muscle	muscle	오른쪽 족척근
+FJ1429M	FMA22561	Left plantaris	muscle	muscle	왼쪽 족척근
+FJ1430	FMA22591	Right popliteus	muscle	muscle	오른쪽 슬와근
+FJ1430M	FMA22592	Left popliteus	muscle	muscle	왼쪽 슬와근
+FJ1431	FMA22342	Right psoas major	muscle	muscle	오른쪽 대요근
+FJ1431M	FMA22343	Left psoas major	muscle	muscle	왼쪽 대요근
+FJ1432	FMA22338	Right quadratus femoris	muscle	muscle	오른쪽 대퇴방형근
+FJ1432M	FMA22339	Left quadratus femoris	muscle	muscle	왼쪽 대퇴방형근
+FJ1433	FMA38928	Right rectus femoris	muscle	quadriceps	오른쪽 대퇴직근
+FJ1433M	FMA38929	Left rectus femoris	muscle	quadriceps	왼쪽 대퇴직근
+FJ1434	FMA22354	Right sartorius	muscle	muscle	오른쪽 봉공근
+FJ1434M	FMA22355	Left sartorius	muscle	muscle	왼쪽 봉공근
+FJ1435	FMA22448	Right semimembranosus	muscle	hamstrings	오른쪽 반막근
+FJ1435M	FMA22449	Left semimembranosus	muscle	hamstrings	왼쪽 반막근
+FJ1436	FMA22358	Right semitendinosus	muscle	hamstrings	오른쪽 반건양근
+FJ1436M	FMA22359	Left semitendinosus	muscle	hamstrings	왼쪽 반건양근
+FJ1437	FMA22558	Right soleus	muscle	muscle	오른쪽 가자미근
+FJ1437M	FMA22559	Left soleus	muscle	muscle	왼쪽 가자미근
+FJ1438	FMA22425	Right tensor fasciae latae	muscle	muscle	오른쪽 대퇴근막장근
+FJ1438M	FMA22426	Left tensor fasciae latae	muscle	muscle	왼쪽 대퇴근막장근
+FJ1439	FMA22544	Right tibialis anterior	muscle	muscle	오른쪽 전경골근
+FJ1439M	FMA22545	Left tibialis anterior	muscle	muscle	왼쪽 전경골근
+FJ1440	FMA65018	Right tibialis posterior	muscle	muscle	오른쪽 후경골근
+FJ1440M	FMA65019	Left tibialis posterior	muscle	muscle	왼쪽 후경골근
+FJ1441	FMA38934	Right vastus intermedius	muscle	quadriceps	오른쪽 중간광근
+FJ1441M	FMA38935	Left vastus intermedius	muscle	quadriceps	왼쪽 중간광근
+FJ1442	FMA38930	Right vastus lateralis	muscle	quadriceps	오른쪽 외측광근
+FJ1442M	FMA38931	Left vastus lateralis	muscle	quadriceps	왼쪽 외측광근
+FJ1443	FMA38932	Right vastus medialis	muscle	quadriceps	오른쪽 내측광근
+FJ1443M	FMA38933	Left vastus medialis	muscle	quadriceps	왼쪽 내측광근
+FJ1444	FMA45891	Short head of right biceps femoris	muscle	hamstrings	오른쪽 대퇴이두근 단두
+FJ1444M	FMA45892	Short head of left biceps femoris	muscle	hamstrings	왼쪽 대퇴이두근 단두
+FJ1445	FMA46020	Transverse head of right adductor hallucis	muscle	muscle	오른쪽 엄지발가락모음근 가로갈래
+FJ1445M	FMA46021	Transverse head of left adductor hallucis	muscle	muscle	왼쪽 엄지발가락모음근 가로갈래
+FJ1446	FMA45874	Abdominal part of right pectoralis major	muscle	pectorals	오른쪽 대흉근 복부
+FJ1446M	FMA45875	Abdominal part of left pectoralis major	muscle	pectorals	왼쪽 대흉근 복부
+FJ1447	FMA34690	Clavicular part of right pectoralis major	muscle	pectorals	오른쪽 대흉근 쇄골부
+FJ1447M	FMA34691	Clavicular part of left pectoralis major	muscle	pectorals	왼쪽 대흉근 쇄골부
+FJ1448	FMA11336	Linea alba	tendon	tendon	백선
+FJ1449M	FMA46444	Left coccygeus	muscle	muscle	왼쪽 미골근
+FJ1450	FMA21930	External anal sphincter	muscle	muscle	외항문괄약근
+FJ1450M	FMA21930	External anal sphincter	muscle	muscle	외항문괄약근
+FJ1451	FMA9756	External intercostal muscle	muscle	muscle	외늑간근
+FJ1451M	FMA9756	External intercostal muscle	muscle	muscle	외늑간근
+FJ1452	FMA13336	Right external oblique	muscle	muscle	오른쪽 외복사근
+FJ1452M	FMA13337	Left external oblique	muscle	muscle	왼쪽 외복사근
+FJ1453M	FMA45859	Left iliococcygeus	muscle	muscle	왼쪽 장골미골근
+FJ1454	FMA9758	Innermost intercostal muscle	muscle	muscle	최내늑간근
+FJ1454M	FMA9758	Innermost intercostal muscle	muscle	muscle	최내늑간근
+FJ1455	FMA9757	Internal intercostal muscle	muscle	muscle	내늑간근
+FJ1455M	FMA9757	Internal intercostal muscle	muscle	muscle	내늑간근
+FJ1456	FMA13375	Right pectoralis minor	muscle	muscle	오른쪽 소흉근
+FJ1456M	FMA13376	Left pectoralis minor	muscle	muscle	왼쪽 소흉근
+FJ1457M	FMA45855	Left pubococcygeus	muscle	muscle	왼쪽 치골미골근
+FJ1458M	FMA45857	Left puborectalis	muscle	muscle	왼쪽 치골직장근
+FJ1459	FMA13398	Right serratus anterior	muscle	muscle	오른쪽 전거근
+FJ1459M	FMA13399	Left serratus anterior	muscle	muscle	왼쪽 전거근
+FJ1460	FMA13412	Right subclavius	muscle	muscle	오른쪽 쇄골하근
+FJ1460M	FMA13411	Left subclavius	muscle	muscle	왼쪽 쇄골하근
+FJ1461	FMA9761	Right transversus thoracis	muscle	muscle	오른쪽 흉횡근
+FJ1461M	FMA9762	Left transversus thoracis	muscle	muscle	왼쪽 흉횡근
+FJ1462	FMA74077	Set of right levatores costarum breves	muscle	muscle	오른쪽 짧은갈비올림근군
+FJ1462M	FMA74078	Set of left levatores costarum breves	muscle	muscle	왼쪽 짧은갈비올림근군
+FJ1463	FMA74075	Set of right levatores costarum longi	muscle	muscle	오른쪽 긴갈비올림근군
+FJ1463M	FMA74076	Set of left levatores costarum longi	muscle	muscle	왼쪽 긴갈비올림근군
+FJ1464	FMA79979	Sternocostal part of right pectoralis major	muscle	pectorals	오른쪽 대흉근 흉늑부
+FJ1464M	FMA79980	Sternocostal part of left pectoralis major	muscle	pectorals	왼쪽 대흉근 흉늑부
+FJ1465	FMA46442	Tendinous arch of levator ani	tendon	tendon	항문올림근 힘줄활
+FJ1465M	FMA46442	Tendinous arch of levator ani	tendon	tendon	항문올림근 힘줄활
+FJ1466	FMA37396	Abductor digiti minimi of right hand	muscle	muscle	오른쪽 새끼손가락벌림근
+FJ1466M	FMA37397	Abductor digiti minimi of left hand	muscle	muscle	왼쪽 새끼손가락벌림근
+FJ1467	FMA34682	Acromial part of right deltoid	muscle	deltoids	오른쪽 삼각근 견봉부
+FJ1467M	FMA34683	Acromial part of left deltoid	muscle	deltoids	왼쪽 삼각근 견봉부
+FJ1468	FMA34680	Clavicular part of right deltoid	muscle	deltoids	오른쪽 삼각근 쇄골부
+FJ1468M	FMA34681	Clavicular part of left deltoid	muscle	deltoids	왼쪽 삼각근 쇄골부
+FJ1469	FMA37389	Left flexor pollicis brevis	muscle	muscle	왼쪽 짧은엄지굽힘근
+FJ1469M	FMA37388	Right flexor pollicis brevis	muscle	muscle	오른쪽 짧은엄지굽힘근
+FJ1470	FMA37398	Flexor digiti minimi brevis of right hand	muscle	muscle	오른쪽 짧은새끼손가락굽힘근
+FJ1470M	FMA37399	Flexor digiti minimi brevis of left hand	muscle	muscle	왼쪽 짧은새끼손가락굽힘근
+FJ1471	FMA40120	Flexor retinaculum of right wrist	tendon	tendon	오른쪽 손목 굽힘근지지띠
+FJ1471M	FMA40121	Flexor retinaculum of left wrist	tendon	tendon	왼쪽 손목 굽힘근지지띠
+FJ1472	FMA38507	Right extensor carpi ulnaris	muscle	muscle	오른쪽 척측수근신근
+FJ1472M	FMA38508	Left extensor carpi ulnaris	muscle	muscle	왼쪽 척측수근신근
+FJ1473	FMA38617	Humeral head of right flexor carpi ulnaris	muscle	muscle	오른쪽 척측수근굴근 상완골갈래
+FJ1473M	FMA38618	Humeral head of left flexor carpi ulnaris	muscle	muscle	왼쪽 척측수근굴근 상완골갈래
+FJ1474	FMA38560	Humeral head of right pronator teres	muscle	muscle	오른쪽 원회내근 상완골갈래
+FJ1474M	FMA38561	Humeral head of left pronator teres	muscle	muscle	왼쪽 원회내근 상완골갈래
+FJ1475	FMA38470	Right flexor digitorum superficialis	muscle	muscle	오른쪽 얕은손가락굽힘근
+FJ1475M	FMA38471	Left flexor digitorum superficialis	muscle	muscle	왼쪽 얕은손가락굽힘근
+FJ1476	FMA23707	Interosseous membrane of right forearm	tendon	tendon	오른쪽 아래팔 뼈사이막
+FJ1476M	FMA23708	Interosseous membrane of left forearm	tendon	tendon	왼쪽 아래팔 뼈사이막
+FJ1477	FMA37697	Lateral head of right triceps brachii	muscle	upper arm	오른쪽 상완삼두근 외측두
+FJ1477M	FMA37698	Lateral head of left triceps brachii	muscle	upper arm	왼쪽 상완삼두근 외측두
+FJ1478	FMA37686	Long head of right biceps brachii	muscle	upper arm	오른쪽 상완이두근 장두
+FJ1478M	FMA37687	Long head of left biceps brachii	muscle	upper arm	왼쪽 상완이두근 장두
+FJ1479	FMA37699	Long head of right triceps brachii	muscle	upper arm	오른쪽 상완삼두근 장두
+FJ1479M	FMA37700	Long head of left triceps brachii	muscle	upper arm	왼쪽 상완삼두근 장두
+FJ1480	FMA37695	Medial head of right triceps brachii	muscle	upper arm	오른쪽 상완삼두근 내측두
+FJ1480M	FMA37696	Medial head of left triceps brachii	muscle	upper arm	왼쪽 상완삼두근 내측두
+FJ1481	FMA46121	Oblique head of right adductor pollicis	muscle	muscle	오른쪽 엄지모음근 빗갈래
+FJ1481M	FMA46122	Oblique head of left adductor pollicis	muscle	muscle	왼쪽 엄지모음근 빗갈래
+FJ1482	FMA37400	Opponens digiti minimi of right hand	muscle	muscle	오른쪽 새끼손가락맞섬근
+FJ1482M	FMA37401	Opponens digiti minimi of left hand	muscle	muscle	왼쪽 새끼손가락맞섬근
+FJ1483	FMA37386	Right abductor pollicis brevis	muscle	muscle	오른쪽 짧은엄지벌림근
+FJ1483M	FMA37387	Left abductor pollicis brevis	muscle	muscle	왼쪽 짧은엄지벌림근
+FJ1484	FMA38516	Right abductor pollicis longus	muscle	muscle	오른쪽 긴엄지벌림근
+FJ1484M	FMA38517	Left abductor pollicis longus	muscle	muscle	왼쪽 긴엄지벌림근
+FJ1485	FMA37705	Right anconeus	muscle	muscle	오른쪽 주근
+FJ1485M	FMA37706	Left anconeus	muscle	muscle	왼쪽 주근
+FJ1486	FMA37668	Right brachialis	muscle	muscle	오른쪽 상완근
+FJ1486M	FMA37669	Left brachialis	muscle	muscle	왼쪽 상완근
+FJ1487	FMA38486	Right brachioradialis	muscle	muscle	오른쪽 상완요골근
+FJ1487M	FMA38487	Left brachioradialis	muscle	muscle	왼쪽 상완요골근
+FJ1488	FMA37665	Right coracobrachialis	muscle	muscle	오른쪽 오훼완근
+FJ1488M	FMA37666	Left coracobrachialis	muscle	muscle	왼쪽 오훼완근
+FJ1489	FMA38498	Right extensor carpi radialis brevis	muscle	muscle	오른쪽 단요측수근신근
+FJ1489M	FMA38499	Left extensor carpi radialis brevis	muscle	muscle	왼쪽 단요측수근신근
+FJ1490	FMA38495	Right extensor carpi radialis longus	muscle	muscle	오른쪽 장요측수근신근
+FJ1490M	FMA38496	Left extensor carpi radialis longus	muscle	muscle	왼쪽 장요측수근신근
+FJ1491	FMA38504	Right extensor digiti minimi	muscle	muscle	오른쪽 새끼손가락폄근
+FJ1491M	FMA38505	Left extensor digiti minimi	muscle	muscle	왼쪽 새끼손가락폄근
+FJ1492	FMA38501	Right extensor digitorum	muscle	muscle	오른쪽 손가락폄근
+FJ1492M	FMA38502	Left extensor digitorum	muscle	muscle	왼쪽 손가락폄근
+FJ1493	FMA38525	Right extensor indicis	muscle	muscle	오른쪽 집게폄근
+FJ1493M	FMA38526	Left extensor indicis	muscle	muscle	왼쪽 집게폄근
+FJ1494	FMA38519	Right extensor pollicis brevis	muscle	muscle	오른쪽 짧은엄지폄근
+FJ1494M	FMA38520	Left extensor pollicis brevis	muscle	muscle	왼쪽 짧은엄지폄근
+FJ1495	FMA38522	Right extensor pollicis longus	muscle	muscle	오른쪽 긴엄지폄근
+FJ1495M	FMA38523	Left extensor pollicis longus	muscle	muscle	왼쪽 긴엄지폄근
+FJ1496	FMA38460	Right flexor carpi radialis	muscle	muscle	오른쪽 요측수근굴근
+FJ1496M	FMA38461	Left flexor carpi radialis	muscle	muscle	왼쪽 요측수근굴근
+FJ1497	FMA38479	Right flexor digitorum profundus	muscle	muscle	오른쪽 깊은손가락굽힘근
+FJ1497M	FMA38480	Left flexor digitorum profundus	muscle	muscle	왼쪽 깊은손가락굽힘근
+FJ1498	FMA38482	Right flexor pollicis longus	muscle	muscle	오른쪽 긴엄지굽힘근
+FJ1498M	FMA38484	Left flexor pollicis longus	muscle	muscle	왼쪽 긴엄지굽힘근
+FJ1499	FMA38470	Right flexor digitorum superficialis	muscle	muscle	오른쪽 얕은손가락굽힘근
+FJ1499M	FMA38471	Left flexor digitorum superficialis	muscle	muscle	왼쪽 얕은손가락굽힘근
+FJ1500	FMA32547	Right infraspinatus muscle	muscle	muscle	오른쪽 극하근
+FJ1500M	FMA32548	Left infraspinatus muscle	muscle	muscle	왼쪽 극하근
+FJ1501	FMA37390	Right opponens pollicis	muscle	muscle	오른쪽 엄지맞섬근
+FJ1501M	FMA37391	Left opponens pollicis	muscle	muscle	왼쪽 엄지맞섬근
+FJ1502	FMA38463	Right palmaris longus	muscle	muscle	오른쪽 장장근
+FJ1502M	FMA38464	Left palmaris longus	muscle	muscle	왼쪽 장장근
+FJ1503	FMA38454	Right pronator quadratus	muscle	muscle	오른쪽 방형회내근
+FJ1503M	FMA38455	Left pronator quadratus	muscle	muscle	왼쪽 방형회내근
+FJ1504	FMA13414	Right subscapularis	muscle	muscle	오른쪽 견갑하근
+FJ1504M	FMA13415	Left subscapularis	muscle	muscle	왼쪽 견갑하근
+FJ1505	FMA38513	Right supinator	muscle	muscle	오른쪽 회외근
+FJ1505M	FMA38514	Left supinator	muscle	muscle	왼쪽 회외근
+FJ1506	FMA32544	Right supraspinatus	muscle	muscle	오른쪽 극상근
+FJ1506M	FMA32545	Left supraspinatus	muscle	muscle	왼쪽 극상근
+FJ1507	FMA32551	Right teres major	muscle	muscle	오른쪽 대원근
+FJ1507M	FMA32552	Left teres major	muscle	muscle	왼쪽 대원근
+FJ1508	FMA32553	Right teres minor	muscle	muscle	오른쪽 소원근
+FJ1508M	FMA32554	Left teres minor	muscle	muscle	왼쪽 소원근
+FJ1509	FMA42404	Set of dorsal interossei of right hand	muscle	muscle	오른쪽 손등뼈사이근군
+FJ1509M	FMA42405	Set of dorsal interossei of left hand	muscle	muscle	왼쪽 손등뼈사이근군
+FJ1510	FMA42398	Set of lumbricals of right hand	muscle	muscle	오른쪽 손 벌레근군
+FJ1510M	FMA42399	Set of lumbricals of left hand	muscle	muscle	왼쪽 손 벌레근군
+FJ1511	FMA42402	Set of palmar interossei of right hand	muscle	muscle	오른쪽 손바닥뼈사이근군
+FJ1511M	FMA42403	Set of palmar interossei of left hand	muscle	muscle	왼쪽 손바닥뼈사이근군
+FJ1512	FMA37684	Short head of right biceps brachii	muscle	upper arm	오른쪽 상완이두근 단두
+FJ1512M	FMA37685	Short head of left biceps brachii	muscle	upper arm	왼쪽 상완이두근 단두
+FJ1513	FMA34684	Spinal part of right deltoid	muscle	deltoids	오른쪽 삼각근 견갑극부
+FJ1513M	FMA34685	Spinal part of left deltoid	muscle	deltoids	왼쪽 삼각근 견갑극부
+FJ1514	FMA65198	Superficial head of right flexor pollicis brevis	muscle	muscle	오른쪽 짧은엄지굽힘근 얕은갈래
+FJ1514M	FMA65199	Superficial head of left flexor pollicis brevis	muscle	muscle	왼쪽 짧은엄지굽힘근 얕은갈래
+FJ1515	FMA46123	Transverse head of right adductor pollicis	muscle	muscle	오른쪽 엄지모음근 가로갈래
+FJ1515M	FMA46124	Transverse head of left adductor pollicis	muscle	muscle	왼쪽 엄지모음근 가로갈래
+FJ1516	FMA38562	Ulnar head of right pronator teres	muscle	muscle	오른쪽 원회내근 척골갈래
+FJ1516M	FMA38563	Ulnar head of left pronator teres	muscle	muscle	왼쪽 원회내근 척골갈래
+FJ1517	FMA38507	Right extensor carpi ulnaris	muscle	muscle	오른쪽 척측수근신근
+FJ1517M	FMA38508	Left extensor carpi ulnaris	muscle	muscle	왼쪽 척측수근신근
+FJ1518	FMA38619	Ulnar head of right flexor carpi ulnaris	muscle	muscle	오른쪽 척측수근굴근 척골갈래
+FJ1518M	FMA38620	Ulnar head of left flexor carpi ulnaris	muscle	muscle	왼쪽 척측수근굴근 척골갈래
+FJ1520	FMA33581	Ascending part of right trapezius	muscle	muscle	오른쪽 승모근 하부섬유
+FJ1520M	FMA33583	Ascending part of left trapezius	muscle	muscle	왼쪽 승모근 하부섬유
+FJ1521	FMA33586	Descending part of right trapezius	muscle	muscle	오른쪽 승모근 상부섬유
+FJ1521M	FMA33587	Descending part of left trapezius	muscle	muscle	왼쪽 승모근 상부섬유
+FJ1522	FMA23089	Right lumbar rotator	muscle	muscle	오른쪽 요추 회선근
+FJ1522M	FMA23090	Left lumbar rotator	muscle	muscle	왼쪽 요추 회선근
+FJ1524	FMA81752	Right cervical rotator	muscle	muscle	오른쪽 경추 회선근
+FJ1524M	FMA81753	Left cervical rotator	muscle	muscle	왼쪽 경추 회선근
+FJ1525	FMA23083	Thoracic rotator	muscle	muscle	흉추 회선근
+FJ1525M	FMA23083	Thoracic rotator	muscle	muscle	흉추 회선근
+FJ1526	FMA22744	Right iliocostalis cervicis	muscle	erector spinae	오른쪽 경장늑근
+FJ1526M	FMA22745	Left iliocostalis cervicis	muscle	erector spinae	왼쪽 경장늑근
+FJ1527	FMA22740	Right iliocostalis lumborum	muscle	erector spinae	오른쪽 요장늑근
+FJ1527M	FMA22741	Left iliocostalis lumborum	muscle	erector spinae	왼쪽 요장늑근
+FJ1528	FMA22742	Right iliocostalis thoracis	muscle	erector spinae	오른쪽 흉장늑근
+FJ1528M	FMA22743	Left iliocostalis thoracis	muscle	erector spinae	왼쪽 흉장늑근
+FJ1532	FMA32540	Right levator scapulae	muscle	muscle	오른쪽 견갑거근
+FJ1532M	FMA32541	Left levator scapulae	muscle	muscle	왼쪽 견갑거근
+FJ1533	FMA22754	Right longissimus capitis	muscle	erector spinae	오른쪽 두최장근
+FJ1533M	FMA22756	Left longissimus capitis	muscle	erector spinae	왼쪽 두최장근
+FJ1534	FMA22757	Right longissimus cervicis	muscle	erector spinae	오른쪽 경최장근
+FJ1534M	FMA22758	Left longissimus cervicis	muscle	erector spinae	왼쪽 경최장근
+FJ1535	FMA22751	Right longissimus thoracis	muscle	erector spinae	오른쪽 흉최장근
+FJ1535M	FMA22753	Left longissimus thoracis	muscle	erector spinae	왼쪽 흉최장근
+FJ1536	FMA13381	Right rhomboid major	muscle	muscle	오른쪽 대능형근
+FJ1536M	FMA13382	Left rhomboid major	muscle	muscle	왼쪽 대능형근
+FJ1537	FMA13383	Right rhomboid minor	muscle	muscle	오른쪽 소능형근
+FJ1537M	FMA13384	Left rhomboid minor	muscle	muscle	왼쪽 소능형근
+FJ1538	FMA22876	Right semispinalis capitis	muscle	muscle	오른쪽 두반극근
+FJ1538M	FMA22877	Left semispinalis capitis	muscle	muscle	왼쪽 두반극근
+FJ1539	FMA22874	Right semispinalis cervicis	muscle	muscle	오른쪽 경반극근
+FJ1539M	FMA22875	Left semispinalis cervicis	muscle	muscle	왼쪽 경반극근
+FJ1540	FMA22872	Right semispinalis thoracis	muscle	muscle	오른쪽 흉반극근
+FJ1540M	FMA22873	Left semispinalis thoracis	muscle	muscle	왼쪽 흉반극근
+FJ1541	FMA13405	Right serratus posterior inferior	muscle	muscle	오른쪽 하후거근
+FJ1541M	FMA13406	Left serratus posterior inferior	muscle	muscle	왼쪽 하후거근
+FJ1542	FMA13403	Right serratus posterior superior	muscle	muscle	오른쪽 상후거근
+FJ1542M	FMA13404	Left serratus posterior superior	muscle	muscle	왼쪽 상후거근
+FJ1543	FMA77179	Spinalis	muscle	muscle	극근
+FJ1543M	FMA77179	Spinalis	muscle	muscle	극근
+FJ1544	FMA22779	Right spinalis thoracis	muscle	erector spinae	오른쪽 흉극근
+FJ1544M	FMA22780	Left spinalis thoracis	muscle	erector spinae	왼쪽 흉극근
+FJ1545	FMA22728	Right splenius capitis	muscle	muscle	오른쪽 두판상근
+FJ1545M	FMA22729	Left splenius capitis	muscle	muscle	왼쪽 두판상근
+FJ1546	FMA22726	Right splenius cervicis	muscle	muscle	오른쪽 경판상근
+FJ1546M	FMA22727	Left splenius cervicis	muscle	muscle	왼쪽 경판상근
+FJ1547	FMA22850	Lateral lumbar intertransversarius	muscle	muscle	요추 가쪽가로돌기사이근
+FJ1547M	FMA22850	Lateral lumbar intertransversarius	muscle	muscle	요추 가쪽가로돌기사이근
+FJ1548	FMA22851	Medial lumbar intertransversarius	muscle	muscle	요추 안쪽가로돌기사이근
+FJ1548M	FMA22851	Medial lumbar intertransversarius	muscle	muscle	요추 안쪽가로돌기사이근
+FJ1549	FMA71442	Set of anterior cervical intertransversarii	muscle	muscle	경추 앞가로돌기사이근군
+FJ1549M	FMA71442	Set of anterior cervical intertransversarii	muscle	muscle	경추 앞가로돌기사이근군
+FJ1550	FMA71307	Set of interspinales lumborum	muscle	muscle	요추 가시사이근군
+FJ1550M	FMA71307	Set of interspinales lumborum	muscle	muscle	요추 가시사이근군
+FJ1551	FMA22890	Right interspinalis thoracis	muscle	erector spinae	오른쪽 흉추 가시사이근
+FJ1551M	FMA22891	Left interspinalis thoracis	muscle	erector spinae	왼쪽 흉추 가시사이근
+FJ1552	FMA71309	Set of interspinales cervicis	muscle	muscle	경추 가시사이근군
+FJ1552M	FMA71309	Set of interspinales cervicis	muscle	muscle	경추 가시사이근군
+FJ1553	FMA71443	Set of posterior cervical intertransversarii	muscle	muscle	경추 뒤가로돌기사이근군
+FJ1553M	FMA71443	Set of posterior cervical intertransversarii	muscle	muscle	경추 뒤가로돌기사이근군
+FJ1554	FMA33584	Transverse part of right trapezius	muscle	muscle	오른쪽 승모근 중부섬유
+FJ1554M	FMA33585	Transverse part of left trapezius	muscle	muscle	왼쪽 승모근 중부섬유
+FJ1555	FMA46293	Left digastric	muscle	muscle	왼쪽 이복근
+FJ1556	FMA46292	Right digastric	muscle	muscle	오른쪽 이복근
+FJ1557	FMA46288	Inferior oblique part of left longus colli	muscle	muscle	왼쪽 경장근 아래빗부분
+FJ1558	FMA45740	Left platysma	muscle	muscle	왼쪽 광경근
+FJ1559	FMA46327	Left geniohyoid	muscle	muscle	왼쪽 이설골근
+FJ1560	FMA46293	Left digastric	muscle	muscle	왼쪽 이복근
+FJ1561	FMA46310	Left longus capitis	muscle	muscle	왼쪽 두장근
+FJ1562	FMA46322	Left mylohyoid	muscle	muscle	왼쪽 악설골근
+FJ1563	FMA32537	Left obliquus capitis inferior	muscle	muscle	왼쪽 하두사근
+FJ1564	FMA32535	Left obliquus capitis superior	muscle	muscle	왼쪽 상두사근
+FJ1565	FMA13349	Left omohyoid	muscle	muscle	왼쪽 견갑설골근
+FJ1566	FMA46314	Left rectus capitis anterior	muscle	muscle	왼쪽 전두직근
+FJ1567	FMA32531	Left rectus capitis posterior major	muscle	muscle	왼쪽 대후두직근
+FJ1568	FMA32533	Left rectus capitis posterior minor	muscle	muscle	왼쪽 소후두직근
+FJ1569	FMA46318	Left rectus capitis lateralis	muscle	muscle	왼쪽 외측두직근
+FJ1570	FMA13393	Left scalenus anterior	muscle	muscle	왼쪽 전사각근
+FJ1571	FMA13391	Left scalenus medius	muscle	muscle	왼쪽 중사각근
+FJ1572	FMA13389	Left scalenus posterior	muscle	muscle	왼쪽 후사각근
+FJ1573	FMA13409	Left sternocleidomastoid	muscle	muscle	왼쪽 흉쇄유돌근
+FJ1574	FMA13347	Left sternohyoid	muscle	muscle	왼쪽 흉골설골근
+FJ1575	FMA13351	Left sternothyroid	muscle	muscle	왼쪽 흉골갑상근
+FJ1576	FMA45827	Left stylohyoid	muscle	muscle	왼쪽 경돌설골근
+FJ1577	FMA13353	Left thyrohyoid	muscle	muscle	왼쪽 갑상설골근
+FJ1578	FMA46293	Left digastric	muscle	muscle	왼쪽 이복근
+FJ1579	FMA46292	Right digastric	muscle	muscle	오른쪽 이복근
+FJ1580	FMA46326	Right geniohyoid	muscle	muscle	오른쪽 이설골근
+FJ1581	FMA258850	Right intermediate tendon	tendon	tendon	오른쪽 중간힘줄
+FJ1582	FMA46309	Right longus capitis	muscle	muscle	오른쪽 두장근
+FJ1583	FMA46321	Right mylohyoid	muscle	muscle	오른쪽 악설골근
+FJ1584	FMA32536	Right obliquus capitis inferior	muscle	muscle	오른쪽 하두사근
+FJ1585	FMA32534	Right obliquus capitis superior	muscle	muscle	오른쪽 상두사근
+FJ1586	FMA13348	Right omohyoid	muscle	muscle	오른쪽 견갑설골근
+FJ1587	FMA45739	Right platysma	muscle	muscle	오른쪽 광경근
+FJ1588	FMA46313	Right rectus capitis anterior	muscle	muscle	오른쪽 전두직근
+FJ1589	FMA32530	Right rectus capitis posterior major	muscle	muscle	오른쪽 대후두직근
+FJ1590	FMA32532	Right rectus capitis posterior minor	muscle	muscle	오른쪽 소후두직근
+FJ1591	FMA46317	Right rectus capitis lateralis	muscle	muscle	오른쪽 외측두직근
+FJ1592	FMA13392	Right scalenus anterior	muscle	muscle	오른쪽 전사각근
+FJ1593	FMA13390	Right scalenus medius	muscle	muscle	오른쪽 중사각근
+FJ1594	FMA13388	Right scalenus posterior	muscle	muscle	오른쪽 후사각근
+FJ1595	FMA13408	Right sternocleidomastoid	muscle	muscle	오른쪽 흉쇄유돌근
+FJ1596	FMA13346	Right sternohyoid	muscle	muscle	오른쪽 흉골설골근
+FJ1597	FMA13350	Right sternothyroid	muscle	muscle	오른쪽 흉골갑상근
+FJ1598	FMA45826	Right stylohyoid	muscle	muscle	오른쪽 경돌설골근
+FJ1599	FMA13352	Right thyrohyoid	muscle	muscle	오른쪽 갑상설골근
+FJ1600	FMA46284	Superior oblique part of left longus colli	muscle	muscle	왼쪽 경장근 위빗부분
+FJ1601	FMA46286	Vertical intermediate part of left longus colli	muscle	muscle	왼쪽 경장근 수직부
+FJ1654	FMA50029	Right anterior cerebral artery	arteries	arteries	오른쪽 전대뇌동맥
+FJ1654M	FMA50030	Left anterior cerebral artery	arteries	arteries	왼쪽 전대뇌동맥
+FJ1655	FMA50169	Anterior communicating artery	arteries	arteries	전교통동맥
+FJ1656	FMA50544	Anterior inferior cerebellar artery	arteries	arteries	전하소뇌동맥
+FJ1656M	FMA50544	Anterior inferior cerebellar artery	arteries	arteries	전하소뇌동맥
+FJ1657	FMA50532	Right anterior spinal artery	arteries	arteries	오른쪽 전척수동맥
+FJ1657M	FMA50533	Left anterior spinal artery	arteries	arteries	왼쪽 전척수동맥
+FJ1658	FMA50088	Right anterior choroidal artery	arteries	arteries	오른쪽 전맥락총동맥
+FJ1658M	FMA50089	Left anterior choroidal artery	arteries	arteries	왼쪽 전맥락총동맥
+FJ1659	FMA50383	Right anterior temporal artery	arteries	arteries	오른쪽 앞관자동맥
+FJ1659M	FMA50384	Left anterior temporal artery	arteries	arteries	왼쪽 앞관자동맥
+FJ1660	FMA50369	Insular part of right middle cerebral artery	arteries	arteries	오른쪽 중대뇌동맥 섬부분
+FJ1660M	FMA50370	Insular part of left middle cerebral artery	arteries	arteries	왼쪽 중대뇌동맥 섬부분
+FJ1661	FMA50678	Anterior temporal branch of right lateral occipital artery	arteries	arteries	오른쪽 가쪽뒤통수동맥 앞관자가지
+FJ1661M	FMA50679	Anterior temporal branch of left lateral occipital artery	arteries	arteries	왼쪽 가쪽뒤통수동맥 앞관자가지
+FJ1662	FMA50377	Anterolateral central branch of right middle cerebral artery	arteries	arteries	오른쪽 중대뇌동맥 앞가쪽중심가지
+FJ1662M	FMA50378	Anterolateral central branch of left middle cerebral artery	arteries	arteries	왼쪽 중대뇌동맥 앞가쪽중심가지
+FJ1663	FMA50377	Anterolateral central branch of right middle cerebral artery	arteries	arteries	오른쪽 중대뇌동맥 앞가쪽중심가지
+FJ1663M	FMA50378	Anterolateral central branch of left middle cerebral artery	arteries	arteries	왼쪽 중대뇌동맥 앞가쪽중심가지
+FJ1664	FMA77439	Artery of central sulcus	arteries	arteries	중심고랑동맥
+FJ1664M	FMA77439	Artery of central sulcus	arteries	arteries	중심고랑동맥
+FJ1665	FMA77439	Artery of central sulcus	arteries	arteries	중심고랑동맥
+FJ1665M	FMA77439	Artery of central sulcus	arteries	arteries	중심고랑동맥
+FJ1666	FMA50483	Artery of right postcentral sulcus	arteries	arteries	오른쪽 중심뒤고랑동맥
+FJ1666M	FMA50484	Artery of left postcentral sulcus	arteries	arteries	왼쪽 중심뒤고랑동맥
+FJ1667	FMA50486	Right anterior parietal artery	arteries	arteries	오른쪽 앞마루동맥
+FJ1667M	FMA50487	Left anterior parietal artery	arteries	arteries	왼쪽 앞마루동맥
+FJ1668	FMA50480	Artery of right precentral sulcus	arteries	arteries	오른쪽 중심앞고랑동맥
+FJ1668M	FMA50481	Artery of left precentral sulcus	arteries	arteries	왼쪽 중심앞고랑동맥
+FJ1669	FMA50480	Artery of right precentral sulcus	arteries	arteries	오른쪽 중심앞고랑동맥
+FJ1669M	FMA50481	Artery of left precentral sulcus	arteries	arteries	왼쪽 중심앞고랑동맥
+FJ1670	FMA50480	Artery of right precentral sulcus	arteries	arteries	오른쪽 중심앞고랑동맥
+FJ1670M	FMA50481	Artery of left precentral sulcus	arteries	arteries	왼쪽 중심앞고랑동맥
+FJ1671	FMA50361	Precuneal branch of right pericallosal artery	arteries	arteries	오른쪽 뇌량주위동맥 쐐기앞소엽가지
+FJ1671M	FMA50362	Precuneal branch of left pericallosal artery	arteries	arteries	왼쪽 뇌량주위동맥 쐐기앞소엽가지
+FJ1672	FMA50542	Basilar artery	arteries	arteries	뇌기저동맥
+FJ1673	FMA50476	Branch of right middle cerebral artery to right angular gyrus	arteries	arteries	오른쪽 중대뇌동맥 모이랑가지
+FJ1673M	FMA50477	Branch of left middle cerebral artery to left angular gyrus	arteries	arteries	왼쪽 중대뇌동맥 모이랑가지
+FJ1674	FMA50146	Branch of right anterior choroidal artery to posterior limb of right internal capsule	arteries	arteries	오른쪽 전맥락총동맥 내포뒤다리가지
+FJ1674M	FMA50147	Branch of left anterior choroidal artery to posterior limb of left internal capsule	arteries	arteries	왼쪽 전맥락총동맥 내포뒤다리가지
+FJ1675	FMA50670	Right thalamogeniculate artery	arteries	arteries	오른쪽 시상무릎체동맥
+FJ1675M	FMA50671	Left thalamogeniculate artery	arteries	arteries	왼쪽 시상무릎체동맥
+FJ1676	FMA50347	Right callosomarginal artery	arteries	arteries	오른쪽 뇌량모서리동맥
+FJ1676M	FMA50348	Left callosomarginal artery	arteries	arteries	왼쪽 뇌량모서리동맥
+FJ1677	FMA50684	Right splenial artery	arteries	arteries	오른쪽 뇌량팽대동맥
+FJ1677M	FMA50685	Left splenial artery	arteries	arteries	왼쪽 뇌량팽대동맥
+FJ1678	FMA50684	Right splenial artery	arteries	arteries	오른쪽 뇌량팽대동맥
+FJ1678M	FMA50685	Left splenial artery	arteries	arteries	왼쪽 뇌량팽대동맥
+FJ1679	FMA50428	Hypothalamic branch of right posterior communicating artery	arteries	arteries	오른쪽 후교통동맥 시상하부가지
+FJ1679M	FMA50429	Hypothalamic branch of left posterior communicating artery	arteries	arteries	왼쪽 후교통동맥 시상하부가지
+FJ1680	FMA50680	Middle temporal branch of right lateral occipital artery	arteries	arteries	오른쪽 가쪽뒤통수동맥 중간관자가지
+FJ1680M	FMA50681	Middle temporal branch of left lateral occipital artery	arteries	arteries	왼쪽 가쪽뒤통수동맥 중간관자가지
+FJ1681	FMA50351	Intermediomedial branch of right callosomarginal artery	arteries	arteries	오른쪽 뇌량모서리동맥 중간안쪽가지
+FJ1681M	FMA50352	Intermediomedial branch of left callosomarginal artery	arteries	arteries	왼쪽 뇌량모서리동맥 중간안쪽가지
+FJ1682	FMA3949	Right internal carotid artery	arteries	arteries	오른쪽 내경동맥
+FJ1682M	FMA4062	Left internal carotid artery	arteries	arteries	왼쪽 내경동맥
+FJ1683	FMA50578	Lateral branch of right superior cerebellar artery	arteries	arteries	오른쪽 상소뇌동맥 가쪽가지
+FJ1683M	FMA50579	Lateral branch of left superior cerebellar artery	arteries	arteries	왼쪽 상소뇌동맥 가쪽가지
+FJ1684	FMA50568	Lateral branch of right pontine artery	arteries	arteries	오른쪽 교뇌동맥 가쪽가지
+FJ1684M	FMA50569	Lateral branch of left pontine artery	arteries	arteries	왼쪽 교뇌동맥 가쪽가지
+FJ1685	FMA50443	Right lateral frontobasal artery	arteries	arteries	오른쪽 가쪽이마바닥동맥
+FJ1685M	FMA50444	Left lateral frontobasal artery	arteries	arteries	왼쪽 가쪽이마바닥동맥
+FJ1686	FMA50443	Right lateral frontobasal artery	arteries	arteries	오른쪽 가쪽이마바닥동맥
+FJ1686M	FMA50444	Left lateral frontobasal artery	arteries	arteries	왼쪽 가쪽이마바닥동맥
+FJ1687	FMA50643	Right lateral occipital artery	arteries	arteries	오른쪽 가쪽뒤통수동맥
+FJ1687M	FMA50644	Left lateral occipital artery	arteries	arteries	왼쪽 가쪽뒤통수동맥
+FJ1688	FMA50581	Medial branch of right superior cerebellar artery	arteries	arteries	오른쪽 상소뇌동맥 안쪽가지
+FJ1688M	FMA50582	Medial branch of left superior cerebellar artery	arteries	arteries	왼쪽 상소뇌동맥 안쪽가지
+FJ1689	FMA50566	Medial branch of right pontine artery	arteries	arteries	오른쪽 교뇌동맥 안쪽가지
+FJ1689M	FMA50567	Medial branch of left pontine artery	arteries	arteries	왼쪽 교뇌동맥 안쪽가지
+FJ1690	FMA50343	Right medial frontobasal artery	arteries	arteries	오른쪽 안쪽이마바닥동맥
+FJ1690M	FMA50344	Left medial frontobasal artery	arteries	arteries	왼쪽 안쪽이마바닥동맥
+FJ1691	FMA50645	Right medial occipital artery	arteries	arteries	오른쪽 안쪽뒤통수동맥
+FJ1691M	FMA50646	Left medial occipital artery	arteries	arteries	왼쪽 안쪽뒤통수동맥
+FJ1692	FMA50366	Sphenoid part of right middle cerebral artery	arteries	arteries	오른쪽 중대뇌동맥 나비뼈부분
+FJ1692M	FMA50367	Sphenoid part of left middle cerebral artery	arteries	arteries	왼쪽 중대뇌동맥 나비뼈부분
+FJ1693	FMA50467	Middle temporal branch of right middle cerebral artery	arteries	arteries	오른쪽 중대뇌동맥 중간관자가지
+FJ1693M	FMA50468	Middle temporal branch of left middle cerebral artery	arteries	arteries	왼쪽 중대뇌동맥 중간관자가지
+FJ1694	FMA50369	Insular part of right middle cerebral artery	arteries	arteries	오른쪽 중대뇌동맥 섬부분
+FJ1694M	FMA50370	Insular part of left middle cerebral artery	arteries	arteries	왼쪽 중대뇌동맥 섬부분
+FJ1695	FMA49869	Right ophthalmic artery	arteries	arteries	오른쪽 안동맥
+FJ1695M	FMA49870	Left ophthalmic artery	arteries	arteries	왼쪽 안동맥
+FJ1696	FMA50357	Paracentral branch of right callosomarginal artery	arteries	arteries	오른쪽 뇌량모서리동맥 중심곁가지
+FJ1696M	FMA50358	Paracentral branch of left callosomarginal artery	arteries	arteries	왼쪽 뇌량모서리동맥 중심곁가지
+FJ1697	FMA50357	Paracentral branch of right callosomarginal artery	arteries	arteries	오른쪽 뇌량모서리동맥 중심곁가지
+FJ1697M	FMA50358	Paracentral branch of left callosomarginal artery	arteries	arteries	왼쪽 뇌량모서리동맥 중심곁가지
+FJ1698	FMA50357	Paracentral branch of right callosomarginal artery	arteries	arteries	오른쪽 뇌량모서리동맥 중심곁가지
+FJ1698M	FMA50358	Paracentral branch of left callosomarginal artery	arteries	arteries	왼쪽 뇌량모서리동맥 중심곁가지
+FJ1699	FMA50359	Right pericallosal artery	arteries	arteries	오른쪽 뇌량주위동맥
+FJ1699M	FMA50360	Left pericallosal artery	arteries	arteries	왼쪽 뇌량주위동맥
+FJ1700	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
+FJ1700M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
+FJ1701	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
+FJ1701M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
+FJ1702	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
+FJ1702M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
+FJ1703	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
+FJ1703M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
+FJ1704	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
+FJ1704M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
+FJ1705	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
+FJ1705M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
+FJ1706	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
+FJ1706M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
+FJ1707	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
+FJ1707M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
+FJ1708	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
+FJ1708M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
+FJ1709	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
+FJ1709M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
+FJ1710	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
+FJ1710M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
+FJ1711	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
+FJ1711M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
+FJ1712	FMA50380	Right polar temporal artery	arteries	arteries	오른쪽 관자극동맥
+FJ1712M	FMA50381	Left polar temporal artery	arteries	arteries	왼쪽 관자극동맥
+FJ1713	FMA50085	Right posterior communicating artery	arteries	arteries	오른쪽 후교통동맥
+FJ1713M	FMA50086	Left posterior communicating artery	arteries	arteries	왼쪽 후교통동맥
+FJ1714	FMA50641	Postcommunicating part of right posterior cerebral artery	arteries	arteries	오른쪽 후대뇌동맥 교통후부분
+FJ1714M	FMA50642	Postcommunicating part of left posterior cerebral artery	arteries	arteries	왼쪽 후대뇌동맥 교통후부분
+FJ1715	FMA50519	Right posterior inferior cerebellar artery	arteries	arteries	오른쪽 후하소뇌동맥
+FJ1715M	FMA50520	Left posterior inferior cerebellar artery	arteries	arteries	왼쪽 후하소뇌동맥
+FJ1716	FMA50489	Right posterior parietal artery	arteries	arteries	오른쪽 뒤마루동맥
+FJ1716M	FMA50490	Left posterior parietal artery	arteries	arteries	왼쪽 뒤마루동맥
+FJ1717	FMA50470	Posterior temporal branch of right middle cerebral artery	arteries	arteries	오른쪽 중대뇌동맥 뒤관자가지
+FJ1717M	FMA50471	Posterior temporal branch of left middle cerebral artery	arteries	arteries	왼쪽 중대뇌동맥 뒤관자가지
+FJ1718	FMA76128	Trunk of inferior terminal branch of right middle cerebral artery	arteries	arteries	오른쪽 중대뇌동맥 아래종말가지 줄기
+FJ1718M	FMA76129	Trunk of inferior terminal branch of left middle cerebral artery	arteries	arteries	왼쪽 중대뇌동맥 아래종말가지 줄기
+FJ1719	FMA71502	Set of posterior temporal branches of lateral occipital artery	arteries	arteries	가쪽뒤통수동맥 뒤관자가지군
+FJ1719M	FMA71502	Set of posterior temporal branches of lateral occipital artery	arteries	arteries	가쪽뒤통수동맥 뒤관자가지군
+FJ1720	FMA50664	Right thalamoperforating artery	arteries	arteries	오른쪽 시상관통동맥
+FJ1720M	FMA50665	Left thalamoperforating artery	arteries	arteries	왼쪽 시상관통동맥
+FJ1721	FMA50660	Posteromedial central branch of right posterior cerebral artery	arteries	arteries	오른쪽 후대뇌동맥 뒤안쪽중심가지
+FJ1721M	FMA50661	Posteromedial central branch of left posterior cerebral artery	arteries	arteries	왼쪽 후대뇌동맥 뒤안쪽중심가지
+FJ1722	FMA50353	Posteromedial branch of right callosomarginal artery	arteries	arteries	오른쪽 뇌량모서리동맥 뒤안쪽가지
+FJ1722M	FMA50354	Posteromedial branch of left callosomarginal artery	arteries	arteries	왼쪽 뇌량모서리동맥 뒤안쪽가지
+FJ1723	FMA50639	Precommunicating part of right posterior cerebral artery	arteries	arteries	오른쪽 후대뇌동맥 교통전부분
+FJ1723M	FMA50640	Precommunicating part of left posterior cerebral artery	arteries	arteries	왼쪽 후대뇌동맥 교통전부분
+FJ1724	FMA50445	Right prefrontal artery	arteries	arteries	오른쪽 전전두동맥
+FJ1724M	FMA50478	Left prefrontal artery	arteries	arteries	왼쪽 전전두동맥
+FJ1725	FMA3958	Right vertebral artery	arteries	arteries	오른쪽 추골동맥
+FJ1725M	FMA4066	Left vertebral artery	arteries	arteries	왼쪽 추골동맥
+FJ1726	FMA50574	Right superior cerebellar artery	arteries	arteries	오른쪽 상소뇌동맥
+FJ1726M	FMA50575	Left superior cerebellar artery	arteries	arteries	왼쪽 상소뇌동맥
+FJ1727	FMA50672	Right posterior medial choroidal artery	arteries	arteries	오른쪽 뒤안쪽맥락총동맥
+FJ1727M	FMA50673	Left posterior medial choroidal artery	arteries	arteries	왼쪽 뒤안쪽맥락총동맥
+FJ1728	FMA50696	Superior vermian branch of medial branch of right superior cerebellar artery	arteries	arteries	오른쪽 상소뇌동맥 안쪽가지의 위벌레가지
+FJ1728M	FMA50697	Superior vermian branch of medial branch of left superior cerebellar artery	arteries	arteries	왼쪽 상소뇌동맥 안쪽가지의 위벌레가지
+FJ1729	FMA50473	Temporo-occipital branch of right middle cerebral artery	arteries	arteries	오른쪽 중대뇌동맥 관자뒤통수가지
+FJ1729M	FMA50474	Temporo-occipital branch of left middle cerebral artery	arteries	arteries	왼쪽 중대뇌동맥 관자뒤통수가지
+FJ1730	FMA78454	Third ventricle	brain	ventricles	제3뇌실
+FJ1731	FMA78469	Fourth ventricle	brain	ventricles	제4뇌실
+FJ1732	FMA72670	Left angular gyrus	brain	brain	왼쪽 각이랑
+FJ1733	FMA72669	Right angular gyrus	brain	brain	오른쪽 각이랑
+FJ1734	FMA61961	Anterior commissure	brain	white matter	앞맞교차
+FJ1735	FMA73462	Brachium of left superior colliculus	brain	brain	왼쪽 위둔덕팔
+FJ1736	FMA73461	Brachium of right superior colliculus	brain	brain	오른쪽 위둔덕팔
+FJ1737	FMA78497	Central canal of spinal cord	nerves	nerves	척수 중심관
+FJ1738	FMA78467	Cerebral aqueduct	brain	ventricles	중뇌수도관
+FJ1739	FMA72718	Left cingulate gyrus	brain	brain	왼쪽 띠이랑
+FJ1740	FMA72717	Right cingulate gyrus	brain	brain	오른쪽 띠이랑
+FJ1741	FMA61970	Commissure of fornix of forebrain	brain	white matter	뇌궁맞교차
+FJ1742	FMA86464	Corpus callosum	brain	white matter	뇌량
+FJ1743	FMA62032	Habenula	brain	brain	고삐핵 부위
+FJ1744	FMA72658	Left inferior frontal gyrus	brain	brain	왼쪽 아래이마이랑
+FJ1745	FMA72657	Right inferior frontal gyrus	brain	brain	오른쪽 아래이마이랑
+FJ1746	FMA72688	Left inferior temporal gyrus	brain	brain	왼쪽 아래관자이랑
+FJ1747	FMA72687	Right inferior temporal gyrus	brain	brain	오른쪽 아래관자이랑
+FJ1748	FMA72978	Left insula	brain	brain	왼쪽 섬엽
+FJ1749	FMA72977	Right insula	brain	brain	오른쪽 섬엽
+FJ1750	FMA72907	Left internal capsule	brain	white matter	왼쪽 속섬유막
+FJ1751	FMA72906	Right internal capsule	brain	white matter	오른쪽 속섬유막
+FJ1752	FMA75351	Interventricular foramen	brain	ventricles	뇌실사이구멍
+FJ1753	FMA72833	Left amygdala	brain	deep brain	왼쪽 편도체
+FJ1754	FMA72827	Left caudate nucleus	brain	deep brain	왼쪽 꼬리핵
+FJ1755	FMA61934	Choroid plexus of cerebral hemisphere	brain	brain	대뇌반구 맥락얼기
+FJ1756	FMA72925	Left fornix of forebrain	brain	white matter	왼쪽 뇌궁
+FJ1757	FMA72831	Left globus pallidus	brain	deep brain	왼쪽 창백핵
+FJ1758	FMA260794	White matter of left cerebral hemisphere	brain	white matter	왼쪽 대뇌반구 백질
+FJ1759	FMA72714	Left hippocampus	brain	deep brain	왼쪽 해마
+FJ1760	FMA62008	Hypothalamus	brain	deep brain	시상하부
+FJ1761	FMA73464	Brachium of left inferior colliculus	brain	brain	왼쪽 아래둔덕팔
+FJ1762	FMA73435	Left inferior colliculus	brain	brain	왼쪽 아래둔덕
+FJ1763	FMA83740	Interpeduncular fossa	brain	brain	다리사이오목
+FJ1764	FMA61975	Lamina terminalis	brain	brain	종말판
+FJ1766	FMA73304	Left lateral geniculate body	brain	brain	왼쪽 가쪽무릎체
+FJ1767	FMA78450	Left lateral ventricle	brain	ventricles	왼쪽 가쪽뇌실
+FJ1768	FMA74877	Mammillary body	brain	brain	유두체
+FJ1769	FMA62004	Medulla oblongata	brain	brainstem	연수
+FJ1770	FMA61993	Midbrain	brain	brainstem	중뇌
+FJ1771	FMA62045	Optic chiasm	nerves	nerves	시신경 교차
+FJ1772	FMA50878	Left optic nerve	nerves	nerves	왼쪽 시신경
+FJ1773	FMA67936	Left optic tract	nerves	nerves	왼쪽 시각로
+FJ1774	FMA62394	Peduncle of midbrain	brain	brainstem	대뇌다리
+FJ1775	FMA67943	Pons	brain	brainstem	교뇌
+FJ1776	FMA72829	Left putamen	brain	deep brain	왼쪽 조가비핵
+FJ1777	FMA73414	Left stria medullaris of thalamus	brain	deep brain	왼쪽 시상수질줄무늬
+FJ1778	FMA72940	Left stria terminalis	brain	brain	왼쪽 분계선조
+FJ1779	FMA73423	Left superior colliculus	brain	brain	왼쪽 위둔덕
+FJ1780	FMA62327	Tuber cinereum	brain	brain	회색융기
+FJ1781	FMA67944	Cerebellum	brain	cerebellum	소뇌
+FJ1782	FMA258716	Left thalamus	brain	deep brain	왼쪽 시상
+FJ1783	FMA72690	Left fusiform gyrus	brain	brain	왼쪽 방추이랑
+FJ1784	FMA72689	Right fusiform gyrus	brain	brain	오른쪽 방추이랑
+FJ1785	FMA72706	Left parahippocampal gyrus	brain	brain	왼쪽 해마곁이랑
+FJ1786	FMA72705	Right parahippocampal gyrus	brain	brain	오른쪽 해마곁이랑
+FJ1787	FMA72656	Left middle frontal gyrus	brain	brain	왼쪽 중간이마이랑
+FJ1788	FMA72655	Right middle frontal gyrus	brain	brain	오른쪽 중간이마이랑
+FJ1789	FMA72686	Left middle temporal gyrus	brain	brain	왼쪽 중간관자이랑
+FJ1790	FMA72685	Right middle temporal gyrus	brain	brain	오른쪽 중간관자이랑
+FJ1791	FMA72976	Left occipital lobe	brain	brain	왼쪽 후두엽
+FJ1792	FMA72975	Right occipital lobe	brain	brain	오른쪽 후두엽
+FJ1793	FMA256194	Orbital gyrus	brain	brain	안와이랑
+FJ1794	FMA256194	Orbital gyrus	brain	brain	안와이랑
+FJ1795	FMA62033	Pineal body	brain	brain	송과체
+FJ1796	FMA13889	Pituitary gland	endocrine	endocrine	뇌하수체
+FJ1797	FMA72666	Left postcentral gyrus	brain	brain	왼쪽 중심뒤이랑
+FJ1798	FMA72665	Right postcentral gyrus	brain	brain	오른쪽 중심뒤이랑
+FJ1799	FMA62072	Posterior commissure	brain	white matter	뒤맞교차
+FJ1800	FMA72662	Left precentral gyrus	brain	brain	왼쪽 중심앞이랑
+FJ1801	FMA72661	Right precentral gyrus	brain	brain	오른쪽 중심앞이랑
+FJ1802	FMA72826	Right caudate nucleus	brain	deep brain	오른쪽 꼬리핵
+FJ1803	FMA61934	Choroid plexus of cerebral hemisphere	brain	brain	대뇌반구 맥락얼기
+FJ1804	FMA72924	Right fornix of forebrain	brain	white matter	오른쪽 뇌궁
+FJ1805	FMA72830	Right globus pallidus	brain	deep brain	오른쪽 창백핵
+FJ1806	FMA260791	White matter of right cerebral hemisphere	brain	white matter	오른쪽 대뇌반구 백질
+FJ1807	FMA72713	Right hippocampus	brain	deep brain	오른쪽 해마
+FJ1808	FMA62008	Hypothalamus	brain	deep brain	시상하부
+FJ1809	FMA73463	Brachium of right inferior colliculus	brain	brain	오른쪽 아래둔덕팔
+FJ1810	FMA73434	Right inferior colliculus	brain	brain	오른쪽 아래둔덕
+FJ1811	FMA83740	Interpeduncular fossa	brain	brain	다리사이오목
+FJ1812	FMA61975	Lamina terminalis	brain	brain	종말판
+FJ1813	FMA73303	Right lateral geniculate body	brain	brain	오른쪽 가쪽무릎체
+FJ1814	FMA78449	Right lateral ventricle	brain	ventricles	오른쪽 가쪽뇌실
+FJ1815	FMA74877	Mammillary body	brain	brain	유두체
+FJ1816	FMA73309	Right medial geniculate body	brain	brain	오른쪽 안쪽무릎체
+FJ1816M	FMA73310	Left medial geniculate body	brain	brain	왼쪽 안쪽무릎체
+FJ1817	FMA61993	Midbrain	brain	brainstem	중뇌
+FJ1818	FMA62045	Optic chiasm	nerves	nerves	시신경 교차
+FJ1819	FMA50875	Right optic nerve	nerves	nerves	오른쪽 시신경
+FJ1820	FMA62382	Right optic tract	nerves	nerves	오른쪽 시각로
+FJ1821	FMA62394	Peduncle of midbrain	brain	brainstem	대뇌다리
+FJ1822	FMA67943	Pons	brain	brainstem	교뇌
+FJ1823	FMA72828	Right putamen	brain	deep brain	오른쪽 조가비핵
+FJ1824	FMA73413	Right stria medullaris of thalamus	brain	deep brain	오른쪽 시상수질줄무늬
+FJ1825	FMA61974	Stria terminalis	brain	brain	분계선조
+FJ1826	FMA73422	Right superior colliculus	brain	brain	오른쪽 위둔덕
+FJ1827	FMA258714	Right thalamus	brain	deep brain	오른쪽 시상
+FJ1828	FMA62327	Tuber cinereum	brain	brain	회색융기
+FJ1829	FMA72832	Right amygdala	brain	deep brain	오른쪽 편도체
+FJ1830	FMA67944	Cerebellum	brain	cerebellum	소뇌
+FJ1831	FMA62004	Medulla oblongata	brain	brainstem	연수
+FJ1832	FMA61842	Septum of telencephalon	brain	brain	종뇌중격
+FJ1833	FMA72654	Left superior frontal gyrus	brain	brain	왼쪽 위이마이랑
+FJ1834	FMA72653	Right superior frontal gyrus	brain	brain	오른쪽 위이마이랑
+FJ1835	FMA72672	Left superior parietal lobule	brain	brain	왼쪽 위마루소엽
+FJ1836	FMA72671	Right superior parietal lobule	brain	brain	오른쪽 위마루소엽
+FJ1837	FMA72801	Anterior part of left superior temporal gyrus	brain	brain	왼쪽 위관자이랑 앞부분
+FJ1838	FMA72800	Anterior part of right superior temporal gyrus	brain	brain	오른쪽 위관자이랑 앞부분
+FJ1839	FMA72805	Posterior part of left superior temporal gyrus	brain	brain	왼쪽 위관자이랑 뒷부분
+FJ1840	FMA72804	Posterior part of right superior temporal gyrus	brain	brain	오른쪽 위관자이랑 뒷부분
+FJ1841	FMA72668	Left supramarginal gyrus	brain	brain	왼쪽 모서리위이랑
+FJ1842	FMA72667	Right supramarginal gyrus	brain	brain	오른쪽 모서리위이랑
+FJ1843	FMA83966	Tentorium cerebelli	brain	meninges	소뇌천막
+FJ1844	FMA50542	Basilar artery	arteries	arteries	뇌기저동맥
+FJ1846	FMA50737	Celiac artery	arteries	arteries	복강동맥
+FJ1853	FMA50735	Hepatic portal vein	veins	veins	간문맥
+FJ1858	FMA15747	Hepatovenous segment IX	liver	liver	간 9분절
+FJ1867	FMA15793	Tributary of middle hepatic vein	veins	veins	중간정맥 유입지
+FJ1874	FMA71710	Left lobe branch of left hepatic artery	arteries	arteries	왼쪽 간동맥 왼엽가지
+FJ1883	FMA71889	Caudate lobe tributary of left hepatic biliary tree	bile	bile	왼쪽 간내담관 꼬리엽가지
+FJ1893	FMA15415	Left portal vein	veins	veins	왼쪽 문맥
+FJ1895	FMA7198	Pancreas	digestive	digestive	췌장
+FJ1896	FMA10419	Pancreatic duct	digestive	digestive	췌관
+FJ1913	FMA15414	Right portal vein	veins	veins	오른쪽 문맥
+FJ1914	FMA82706	Caudate lobe branch of right portal vein	veins	veins	오른쪽 문맥 꼬리엽가지
+FJ1916	FMA70447	Caudate lobe branch of right hepatic artery	arteries	arteries	오른쪽 간동맥 꼬리엽가지
+FJ1924	FMA71708	Right lobe branch of right hepatic artery	arteries	arteries	오른쪽 간동맥 오른엽가지
+FJ1928	FMA14749	Superior mesenteric artery	arteries	arteries	상장간막동맥
+FJ1931	FMA87217	Descending thoracic aorta	arteries	arteries	하행 흉부 대동맥
+FJ1932	FMA3789	Abdominal aorta	arteries	arteries	복부 대동맥
+FJ1933	FMA68109	Bronchial artery	arteries	arteries	기관지동맥
+FJ1934	FMA4149	Esophageal artery	arteries	arteries	식도동맥
+FJ1935	FMA5042	Right superior intercostal artery	arteries	arteries	오른쪽 위늑간동맥
+FJ1936	FMA3988	Right superior epigastric artery	arteries	arteries	오른쪽 상복벽동맥
+FJ1937	FMA3969	Right internal thoracic artery	arteries	arteries	오른쪽 내흉동맥
+FJ1938	FMA22675	Right lateral thoracic artery	arteries	arteries	오른쪽 외측흉동맥
+FJ1939	FMA66242	Right first posterior intercostal artery	arteries	arteries	오른쪽 제1뒤늑간동맥
+FJ1950	FMA5041	Right second posterior intercostal artery	arteries	arteries	오른쪽 제2뒤늑간동맥
+FJ1961	FMA63822	Posterior intercostal arteries	arteries	arteries	뒤늑간동맥군
+FJ1967	FMA4634	Right subcostal artery	arteries	arteries	오른쪽 늑하동맥
+FJ1969	FMA10692	Right musculophrenic artery	arteries	arteries	오른쪽 근횡격동맥
+FJ1970	FMA4088	Left superior intercostal artery	arteries	arteries	왼쪽 위늑간동맥
+FJ1971	FMA4083	Left superior epigastric artery	arteries	arteries	왼쪽 상복벽동맥
+FJ1972	FMA4068	Left internal thoracic artery	arteries	arteries	왼쪽 내흉동맥
+FJ1973	FMA66243	Left first posterior intercostal artery	arteries	arteries	왼쪽 제1뒤늑간동맥
+FJ1974	FMA4112	Left second posterior intercostal artery	arteries	arteries	왼쪽 제2뒤늑간동맥
+FJ1975	FMA63822	Posterior intercostal arteries	arteries	arteries	뒤늑간동맥군
+FJ1976	FMA22676	Left lateral thoracic artery	arteries	arteries	왼쪽 외측흉동맥
+FJ1977	FMA4654	Left subcostal artery	arteries	arteries	왼쪽 늑하동맥
+FJ1979	FMA4077	Left musculophrenic artery	arteries	arteries	왼쪽 근횡격동맥
+FJ1981	FMA5011	Accessory hemiazygos vein	veins	veins	부반기정맥
+FJ1985	FMA70839	Set of anterior intercostal veins	veins	veins	앞늑간정맥군
+FJ1986	FMA4797	Left superior intercostal vein	veins	veins	왼쪽 위늑간정맥
+FJ1987	FMA4951	Left subcostal vein	veins	veins	왼쪽 늑하정맥
+FJ1988	FMA4786	Left musculophrenic vein	veins	veins	왼쪽 근횡격정맥
+FJ1991	FMA4877	Right superior intercostal vein	veins	veins	오른쪽 위늑간정맥
+FJ1993	FMA4758	Right internal thoracic vein	veins	veins	오른쪽 내흉정맥
+FJ1994	FMA70839	Set of anterior intercostal veins	veins	veins	앞늑간정맥군
+FJ1995	FMA4844	Right subcostal vein	veins	veins	오른쪽 늑하정맥
+FJ1996	FMA4772	Right musculophrenic vein	veins	veins	오른쪽 근횡격정맥
+FJ2011	FMA14749	Superior mesenteric artery	arteries	arteries	상장간막동맥
+FJ2013	FMA50737	Celiac artery	arteries	arteries	복강동맥
+FJ2025	FMA14824	Marginal colic artery	arteries	arteries	결장모서리동맥
+FJ2034	FMA14819	Ileal branch of inferior branch of ileocolic artery	arteries	arteries	회결장동맥 아래가지의 회장가지
+FJ2038	FMA14752	Right renal artery	arteries	arteries	오른쪽 신장동맥
+FJ2041	FMA8620	Right anterior segmental artery	arteries	arteries	오른쪽 앞분절동맥
+FJ2042	FMA86340	Superior segmental branch of right renal artery	arteries	arteries	오른쪽 신장동맥 위분절가지
+FJ2043	FMA86346	Inferior segmental branch of right renal artery	arteries	arteries	오른쪽 신장동맥 아래분절가지
+FJ2044	FMA8620	Right anterior segmental artery	arteries	arteries	오른쪽 앞분절동맥
+FJ2045	FMA86348	Posterior segmental branch of right renal artery	arteries	arteries	오른쪽 신장동맥 뒤분절가지
+FJ2046	FMA14753	Left renal artery	arteries	arteries	왼쪽 신장동맥
+FJ2049	FMA86347	Inferior segmental branch of left renal artery	arteries	arteries	왼쪽 신장동맥 아래분절가지
+FJ2052	FMA86341	Superior segmental branch of left renal artery	arteries	arteries	왼쪽 신장동맥 위분절가지
+FJ2053	FMA86349	Posterior segmental branch of left renal artery	arteries	arteries	왼쪽 신장동맥 뒤분절가지
+FJ2054	FMA86349	Posterior segmental branch of left renal artery	arteries	arteries	왼쪽 신장동맥 뒤분절가지
+FJ2055	FMA43916	Right dorsalis pedis artery	arteries	arteries	오른쪽 족배동맥
+FJ2056	FMA21354	Deep dorsal vein of penis	veins	veins	깊은음경등정맥
+FJ2057	FMA21422	Descending branch of right lateral circumflex femoral artery	arteries	arteries	오른쪽 외측대퇴회선동맥 내림가지
+FJ2058	FMA69517	Distal perforating artery	arteries	arteries	먼쪽관통동맥
+FJ2059	FMA44882	Dorsal venous arch of left foot	veins	veins	왼쪽 발등정맥활
+FJ2060	FMA44882	Dorsal venous arch of left foot	veins	veins	왼쪽 발등정맥활
+FJ2061	FMA44881	Dorsal venous arch of right foot	veins	veins	오른쪽 발등정맥활
+FJ2062	FMA44881	Dorsal venous arch of right foot	veins	veins	오른쪽 발등정맥활
+FJ2063	FMA21423	Descending branch of left lateral circumflex femoral artery	arteries	arteries	왼쪽 외측대퇴회선동맥 내림가지
+FJ2064	FMA69517	Distal perforating artery	arteries	arteries	먼쪽관통동맥
+FJ2065	FMA43897	Left anterior tibial artery	arteries	arteries	왼쪽 전경골동맥
+FJ2066	FMA43908	Left anterior tibial recurrent artery	arteries	arteries	왼쪽 전경골반회동맥
+FJ2067	FMA69495	Left arcuate artery	arteries	arteries	왼쪽 활꼴동맥
+FJ2068	FMA69515	Left deep plantar artery	arteries	arteries	왼쪽 깊은발바닥동맥
+FJ2069	FMA22508	Left descending genicular artery	arteries	arteries	왼쪽 내림무릎동맥
+FJ2072	FMA44660	Dorsal digital artery of foot	arteries	arteries	발등쪽발가락동맥
+FJ2073	FMA43917	Left dorsalis pedis artery	arteries	arteries	왼쪽 족배동맥
+FJ2074	FMA70250	Left femoral artery	arteries	arteries	왼쪽 대퇴동맥
+FJ2076	FMA43893	Left inferior lateral genicular artery	arteries	arteries	왼쪽 아래가쪽무릎동맥
+FJ2077	FMA43891	Left inferior medial genicular artery	arteries	arteries	왼쪽 아래안쪽무릎동맥
+FJ2078	FMA20802	Left lateral circumflex femoral artery	arteries	arteries	왼쪽 외측대퇴회선동맥
+FJ2079	FMA43932	Left lateral plantar artery	arteries	arteries	왼쪽 가쪽발바닥동맥
+FJ2080	FMA22589	Left lateral superior genicular artery	arteries	arteries	왼쪽 위가쪽무릎동맥
+FJ2081	FMA69491	Left lateral tarsal artery	arteries	arteries	왼쪽 가쪽발목동맥
+FJ2082	FMA43930	Left medial plantar artery	arteries	arteries	왼쪽 안쪽발바닥동맥
+FJ2083	FMA22587	Left medial superior genicular artery	arteries	arteries	왼쪽 위안쪽무릎동맥
+FJ2084	FMA22563	Left middle genicular artery	arteries	arteries	왼쪽 중간무릎동맥
+FJ2085	FMA43944	Left plantar arch	arteries	arteries	왼쪽 발바닥동맥활
+FJ2086	FMA77381	Left popliteal artery	arteries	arteries	왼쪽 슬와동맥
+FJ2087	FMA43899	Left posterior tibial artery	arteries	arteries	왼쪽 후경골동맥
+FJ2089	FMA43938	Left superficial medial plantar artery	arteries	arteries	왼쪽 얕은안쪽발바닥동맥
+FJ2090	FMA70815	Set of perforating arteries	arteries	arteries	관통동맥군
+FJ2091	FMA71562	Set of calcaneal branches of posterior tibial artery	arteries	arteries	후경골동맥 발꿈치가지군
+FJ2092	FMA70821	Set of common plantar digital arteries	arteries	arteries	온발바닥쪽발가락동맥군
+FJ2093	FMA70801	Set of dorsal digital arteries	arteries	arteries	발등쪽발가락동맥군
+FJ2094	FMA70815	Set of perforating arteries	arteries	arteries	관통동맥군
+FJ2095	FMA71564	Set of plantar digital arteries proper	arteries	arteries	고유발바닥쪽발가락동맥군
+FJ2096	FMA43956	Plantar metatarsal artery	arteries	arteries	발바닥쪽발허리동맥
+FJ2097	FMA44337	Left anterior tibial vein	veins	veins	왼쪽 전경골정맥
+FJ2099	FMA51043	Left deep femoral vein	veins	veins	왼쪽 심부대퇴정맥
+FJ2100	FMA70922	Set of perforating veins	veins	veins	관통정맥군
+FJ2102	FMA21189	Left femoral vein	veins	veins	왼쪽 대퇴정맥
+FJ2103	FMA21380	Left great saphenous vein	veins	veins	왼쪽 대복재정맥
+FJ2107	FMA44888	Left genicular vein	veins	veins	왼쪽 무릎정맥
+FJ2108	FMA44888	Left genicular vein	veins	veins	왼쪽 무릎정맥
+FJ2113	FMA44499	Tributary of plantar venous arch	veins	veins	발바닥정맥활 유입지
+FJ2115	FMA44499	Tributary of plantar venous arch	veins	veins	발바닥정맥활 유입지
+FJ2117	FMA44329	Left popliteal vein	veins	veins	왼쪽 슬와정맥
+FJ2118	FMA44339	Left posterior tibial vein	veins	veins	왼쪽 후경골정맥
+FJ2119	FMA70922	Set of perforating veins	veins	veins	관통정맥군
+FJ2120	FMA70919	Set of plantar digital veins	veins	veins	발바닥쪽발가락정맥군
+FJ2121	FMA44335	Left small saphenous vein	veins	veins	왼쪽 소복재정맥
+FJ2122	FMA44341	Left superficial epigastric vein	veins	veins	왼쪽 얕은복벽정맥
+FJ2124	FMA44888	Left genicular vein	veins	veins	왼쪽 무릎정맥
+FJ2125	FMA44888	Left genicular vein	veins	veins	왼쪽 무릎정맥
+FJ2127	FMA70815	Set of perforating arteries	arteries	arteries	관통동맥군
+FJ2128	FMA44884	Plantar venous arch of left foot	veins	veins	왼쪽 발바닥정맥활
+FJ2129	FMA44883	Plantar venous arch of right foot	veins	veins	오른쪽 발바닥정맥활
+FJ2130	FMA43896	Right anterior tibial artery	arteries	arteries	오른쪽 전경골동맥
+FJ2131	FMA43907	Right anterior tibial recurrent artery	arteries	arteries	오른쪽 전경골반회동맥
+FJ2132	FMA44336	Right anterior tibial vein	veins	veins	오른쪽 전경골정맥
+FJ2133	FMA69494	Right arcuate artery	arteries	arteries	오른쪽 활꼴동맥
+FJ2135	FMA51042	Right deep femoral vein	veins	veins	오른쪽 심부대퇴정맥
+FJ2136	FMA69514	Right deep plantar artery	arteries	arteries	오른쪽 깊은발바닥동맥
+FJ2137	FMA22507	Right descending genicular artery	arteries	arteries	오른쪽 내림무릎동맥
+FJ2138	FMA70922	Set of perforating veins	veins	veins	관통정맥군
+FJ2141	FMA44660	Dorsal digital artery of foot	arteries	arteries	발등쪽발가락동맥
+FJ2143	FMA70249	Right femoral artery	arteries	arteries	오른쪽 대퇴동맥
+FJ2144	FMA21188	Right femoral vein	veins	veins	오른쪽 대퇴정맥
+FJ2145	FMA21379	Right great saphenous vein	veins	veins	오른쪽 대복재정맥
+FJ2150	FMA43892	Right inferior lateral genicular artery	arteries	arteries	오른쪽 아래가쪽무릎동맥
+FJ2151	FMA44887	Right genicular vein	veins	veins	오른쪽 무릎정맥
+FJ2152	FMA43890	Right inferior medial genicular artery	arteries	arteries	오른쪽 아래안쪽무릎동맥
+FJ2153	FMA44887	Right genicular vein	veins	veins	오른쪽 무릎정맥
+FJ2158	FMA20801	Right lateral circumflex femoral artery	arteries	arteries	오른쪽 외측대퇴회선동맥
+FJ2159	FMA43931	Right lateral plantar artery	arteries	arteries	오른쪽 가쪽발바닥동맥
+FJ2160	FMA44499	Tributary of plantar venous arch	veins	veins	발바닥정맥활 유입지
+FJ2162	FMA22588	Right lateral superior genicular artery	arteries	arteries	오른쪽 위가쪽무릎동맥
+FJ2163	FMA69490	Right lateral tarsal artery	arteries	arteries	오른쪽 가쪽발목동맥
+FJ2164	FMA43929	Right medial plantar artery	arteries	arteries	오른쪽 안쪽발바닥동맥
+FJ2165	FMA44499	Tributary of plantar venous arch	veins	veins	발바닥정맥활 유입지
+FJ2166	FMA22586	Right medial superior genicular artery	arteries	arteries	오른쪽 위안쪽무릎동맥
+FJ2167	FMA22562	Right middle genicular artery	arteries	arteries	오른쪽 중간무릎동맥
+FJ2169	FMA43943	Right plantar arch	arteries	arteries	오른쪽 발바닥동맥활
+FJ2170	FMA77380	Right popliteal artery	arteries	arteries	오른쪽 슬와동맥
+FJ2171	FMA44328	Right popliteal vein	veins	veins	오른쪽 슬와정맥
+FJ2172	FMA43898	Right posterior tibial artery	arteries	arteries	오른쪽 후경골동맥
+FJ2173	FMA44338	Right posterior tibial vein	veins	veins	오른쪽 후경골정맥
+FJ2174	FMA70922	Set of perforating veins	veins	veins	관통정맥군
+FJ2175	FMA70919	Set of plantar digital veins	veins	veins	발바닥쪽발가락정맥군
+FJ2176	FMA44334	Right small saphenous vein	veins	veins	오른쪽 소복재정맥
+FJ2178	FMA44340	Right superficial epigastric vein	veins	veins	오른쪽 얕은복벽정맥
+FJ2179	FMA43937	Right superficial medial plantar artery	arteries	arteries	오른쪽 얕은안쪽발바닥동맥
+FJ2181	FMA44887	Right genicular vein	veins	veins	오른쪽 무릎정맥
+FJ2182	FMA44887	Right genicular vein	veins	veins	오른쪽 무릎정맥
+FJ2183	FMA44337	Left anterior tibial vein	veins	veins	왼쪽 전경골정맥
+FJ2184	FMA44886	Left fibular vein	veins	veins	왼쪽 비골정맥
+FJ2185	FMA70917	Set of dorsal digital veins	veins	veins	발등쪽발가락정맥군
+FJ2186	FMA22954	Dorsal metacarpal vein	veins	veins	손등쪽손허리정맥
+FJ2187	FMA44886	Left fibular vein	veins	veins	왼쪽 비골정맥
+FJ2188	FMA44922	Left lateral circumflex femoral vein	veins	veins	왼쪽 외측대퇴회선정맥
+FJ2189	FMA44919	Left medial circumflex femoral vein	veins	veins	왼쪽 내측대퇴회선정맥
+FJ2190	FMA44885	Right fibular vein	veins	veins	오른쪽 비골정맥
+FJ2191	FMA44504	Plantar metatarsal vein	veins	veins	발바닥쪽발허리정맥
+FJ2192	FMA70922	Set of perforating veins	veins	veins	관통정맥군
+FJ2193	FMA44336	Right anterior tibial vein	veins	veins	오른쪽 전경골정맥
+FJ2194	FMA44885	Right fibular vein	veins	veins	오른쪽 비골정맥
+FJ2195	FMA71562	Set of calcaneal branches of posterior tibial artery	arteries	arteries	후경골동맥 발꿈치가지군
+FJ2196	FMA70821	Set of common plantar digital arteries	arteries	arteries	온발바닥쪽발가락동맥군
+FJ2197	FMA70801	Set of dorsal digital arteries	arteries	arteries	발등쪽발가락동맥군
+FJ2198	FMA70917	Set of dorsal digital veins	veins	veins	발등쪽발가락정맥군
+FJ2199	FMA22954	Dorsal metacarpal vein	veins	veins	손등쪽손허리정맥
+FJ2200	FMA44885	Right fibular vein	veins	veins	오른쪽 비골정맥
+FJ2201	FMA44920	Right lateral circumflex femoral vein	veins	veins	오른쪽 외측대퇴회선정맥
+FJ2202	FMA44918	Right medial circumflex femoral vein	veins	veins	오른쪽 내측대퇴회선정맥
+FJ2203	FMA70815	Set of perforating arteries	arteries	arteries	관통동맥군
+FJ2204	FMA71564	Set of plantar digital arteries proper	arteries	arteries	고유발바닥쪽발가락동맥군
+FJ2205	FMA71564	Set of plantar digital arteries proper	arteries	arteries	고유발바닥쪽발가락동맥군
+FJ2206	FMA43956	Plantar metatarsal artery	arteries	arteries	발바닥쪽발허리동맥
+FJ2207	FMA44504	Plantar metatarsal vein	veins	veins	발바닥쪽발허리정맥
+FJ2208	FMA21384	Superficial dorsal vein of penis	veins	veins	얕은음경등정맥
+FJ2209	FMA10697	Right inferior thyroid artery	arteries	arteries	오른쪽 하갑상동맥
+FJ2210	FMA10680	Left inferior thyroid artery	arteries	arteries	왼쪽 하갑상동맥
+FJ2211	FMA23069	Acromial branch of left thoraco-acromial artery	arteries	arteries	왼쪽 흉견봉동맥 견봉가지
+FJ2212	FMA22683	Left anterior circumflex humeral artery	arteries	arteries	왼쪽 전상완회선동맥
+FJ2213	FMA77955	Left anterior circumflex humeral vein	veins	veins	왼쪽 전상완회선정맥
+FJ2214	FMA22813	Left anterior interosseous artery	arteries	arteries	왼쪽 앞뼈사이동맥
+FJ2215	FMA22713	Left inferior ulnar collateral artery	arteries	arteries	왼쪽 아래척골곁동맥
+FJ2216	FMA22656	Left axillary artery	arteries	arteries	왼쪽 액와동맥
+FJ2217	FMA13331	Left axillary vein	veins	veins	왼쪽 액와정맥
+FJ2218	FMA22910	Left basilic vein	veins	veins	왼쪽 척측피정맥
+FJ2219	FMA22692	Left brachial artery	arteries	arteries	왼쪽 상완동맥
+FJ2220	FMA13326	Left cephalic vein	veins	veins	왼쪽 요측피정맥
+FJ2221	FMA23181	Left circumflex scapular artery	arteries	arteries	왼쪽 견갑회선동맥
+FJ2222	FMA77950	Left circumflex scapular vein	veins	veins	왼쪽 견갑회선정맥
+FJ2223	FMA22808	Left common interosseous artery	arteries	arteries	왼쪽 온뼈사이동맥
+FJ2224	FMA4086	Left costocervical trunk	arteries	arteries	왼쪽 갈비목동맥줄기
+FJ2225	FMA22697	Left deep brachial artery	arteries	arteries	왼쪽 심부상완동맥
+FJ2226	FMA4134	Left deep cervical artery	arteries	arteries	왼쪽 심경동맥
+FJ2227	FMA22840	Left deep palmar arch	arteries	arteries	왼쪽 깊은손바닥동맥활
+FJ2228	FMA62507	Dorsal venous network of left hand	veins	veins	왼쪽 손등정맥그물
+FJ2229	FMA22913	Left deep palmar venous arch	veins	veins	왼쪽 깊은손바닥정맥활
+FJ2230	FMA23073	Deltoid branch of left thoraco-acromial artery	arteries	arteries	왼쪽 흉견봉동맥 삼각근가지
+FJ2231	FMA22773	Dorsal carpal branch of left radial artery	arteries	arteries	왼쪽 요골동맥 손목등가지
+FJ2232	FMA10552	Left dorsal scapular artery	arteries	arteries	왼쪽 등쪽견갑동맥
+FJ2233	FMA71212	Left lateral thoracic vein	veins	veins	왼쪽 외측흉정맥
+FJ2234	FMA22969	Left median antebrachial vein	veins	veins	왼쪽 정중전완정맥
+FJ2235	FMA22965	Left median cubital vein	veins	veins	왼쪽 정중주정맥
+FJ2236	FMA22822	Left dorsal carpal branch of ulnar artery	arteries	arteries	왼쪽 척골동맥 손목등가지
+FJ2237	FMA22865	Left palmar metacarpal artery	arteries	arteries	왼쪽 손바닥쪽손허리동맥
+FJ2238	FMA22921	Left palmar metacarpal vein	veins	veins	왼쪽 손바닥쪽손허리정맥
+FJ2239	FMA22687	Left posterior circumflex humeral artery	arteries	arteries	왼쪽 후상완회선동맥
+FJ2240	FMA22687	Left posterior circumflex humeral artery	arteries	arteries	왼쪽 후상완회선동맥
+FJ2241	FMA22805	Left posterior ulnar recurrent artery	arteries	arteries	왼쪽 뒤척골반회동맥
+FJ2242	FMA22734	Left radial artery	arteries	arteries	왼쪽 요골동맥
+FJ2243	FMA22766	Left radial recurrent artery	arteries	arteries	왼쪽 요골반회동맥
+FJ2244	FMA22949	Left radial vein	veins	veins	왼쪽 요골정맥
+FJ2245	FMA268669	Left recurrent interosseous artery	arteries	arteries	왼쪽 뼈사이반회동맥
+FJ2246	FMA22679	Left subscapular artery	arteries	arteries	왼쪽 견갑하동맥
+FJ2247	FMA23115	Left subscapular vein	veins	veins	왼쪽 견갑하정맥
+FJ2248	FMA22837	Left superficial palmar arterial arch	arteries	arteries	왼쪽 얕은손바닥동맥활
+FJ2249	FMA22916	Left superficial palmar venous arch	veins	veins	왼쪽 얕은손바닥정맥활
+FJ2250	FMA50860	Left suprascapular vein	veins	veins	왼쪽 견갑상정맥
+FJ2251	FMA10681	Left suprascapular artery	arteries	arteries	왼쪽 견갑상동맥
+FJ2252	FMA66564	Trunk of left thoraco-acromial artery	arteries	arteries	왼쪽 흉견봉동맥 줄기
+FJ2253	FMA66322	Left thoracodorsal artery	arteries	arteries	왼쪽 흉배동맥
+FJ2254	FMA71215	Left thoracodorsal vein	veins	veins	왼쪽 흉배정맥
+FJ2255	FMA4084	Left thyrocervical trunk	arteries	arteries	왼쪽 갑상목동맥줄기
+FJ2256	FMA10683	Left superficial cervical artery	arteries	arteries	왼쪽 얕은목동맥
+FJ2257	FMA10682	Left transverse cervical artery	arteries	arteries	왼쪽 횡경동맥
+FJ2258	FMA22798	Left ulnar artery	arteries	arteries	왼쪽 척골동맥
+FJ2259	FMA22802	Left anterior ulnar recurrent artery	arteries	arteries	왼쪽 앞척골반회동맥
+FJ2260	FMA22952	Left ulnar vein	veins	veins	왼쪽 척골정맥
+FJ2261	FMA23127	Radial collateral branch of left deep brachial artery	arteries	arteries	왼쪽 심부상완동맥 요골곁가지
+FJ2262	FMA23126	Radial collateral branch of right deep brachial artery	arteries	arteries	오른쪽 심부상완동맥 요골곁가지
+FJ2263	FMA23068	Acromial branch of right thoraco-acromial artery	arteries	arteries	오른쪽 흉견봉동맥 견봉가지
+FJ2264	FMA22682	Right anterior circumflex humeral artery	arteries	arteries	오른쪽 전상완회선동맥
+FJ2265	FMA77954	Right anterior circumflex humeral vein	veins	veins	오른쪽 전상완회선정맥
+FJ2266	FMA22812	Right anterior interosseous artery	arteries	arteries	오른쪽 앞뼈사이동맥
+FJ2267	FMA22712	Right inferior ulnar collateral artery	arteries	arteries	오른쪽 아래척골곁동맥
+FJ2268	FMA22655	Right axillary artery	arteries	arteries	오른쪽 액와동맥
+FJ2269	FMA13330	Right axillary vein	veins	veins	오른쪽 액와정맥
+FJ2270	FMA22909	Right basilic vein	veins	veins	오른쪽 척측피정맥
+FJ2271	FMA22691	Right brachial artery	arteries	arteries	오른쪽 상완동맥
+FJ2272	FMA13325	Right cephalic vein	veins	veins	오른쪽 요측피정맥
+FJ2273	FMA23180	Right circumflex scapular artery	arteries	arteries	오른쪽 견갑회선동맥
+FJ2274	FMA77949	Right circumflex scapular vein	veins	veins	오른쪽 견갑회선정맥
+FJ2275	FMA22807	Right common interosseous artery	arteries	arteries	오른쪽 온뼈사이동맥
+FJ2276	FMA5039	Right costocervical trunk	arteries	arteries	오른쪽 갈비목동맥줄기
+FJ2277	FMA22696	Right deep brachial artery	arteries	arteries	오른쪽 심부상완동맥
+FJ2278	FMA10660	Right deep cervical artery	arteries	arteries	오른쪽 심경동맥
+FJ2279	FMA22839	Right deep palmar arch	arteries	arteries	오른쪽 깊은손바닥동맥활
+FJ2280	FMA62506	Dorsal venous network of right hand	veins	veins	오른쪽 손등정맥그물
+FJ2281	FMA22912	Right deep palmar venous arch	veins	veins	오른쪽 깊은손바닥정맥활
+FJ2282	FMA23072	Deltoid branch of right thoraco-acromial artery	arteries	arteries	오른쪽 흉견봉동맥 삼각근가지
+FJ2283	FMA22772	Dorsal carpal branch of right radial artery	arteries	arteries	오른쪽 요골동맥 손목등가지
+FJ2284	FMA4057	Right dorsal scapular artery	arteries	arteries	오른쪽 등쪽견갑동맥
+FJ2285	FMA71211	Right lateral thoracic vein	veins	veins	오른쪽 외측흉정맥
+FJ2286	FMA22968	Right median antebrachial vein	veins	veins	오른쪽 정중전완정맥
+FJ2287	FMA22964	Right median cubital vein	veins	veins	오른쪽 정중주정맥
+FJ2288	FMA22821	Right dorsal carpal branch of ulnar artery	arteries	arteries	오른쪽 척골동맥 손목등가지
+FJ2289	FMA22864	Right palmar metacarpal artery	arteries	arteries	오른쪽 손바닥쪽손허리동맥
+FJ2290	FMA22920	Right palmar metacarpal vein	veins	veins	오른쪽 손바닥쪽손허리정맥
+FJ2291	FMA22685	Right posterior circumflex humeral artery	arteries	arteries	오른쪽 후상완회선동맥
+FJ2292	FMA22685	Right posterior circumflex humeral artery	arteries	arteries	오른쪽 후상완회선동맥
+FJ2293	FMA22804	Right posterior ulnar recurrent artery	arteries	arteries	오른쪽 뒤척골반회동맥
+FJ2294	FMA22733	Right radial artery	arteries	arteries	오른쪽 요골동맥
+FJ2295	FMA22764	Right radial recurrent artery	arteries	arteries	오른쪽 요골반회동맥
+FJ2296	FMA22948	Right radial vein	veins	veins	오른쪽 요골정맥
+FJ2297	FMA268667	Right recurrent interosseous artery	arteries	arteries	오른쪽 뼈사이반회동맥
+FJ2298	FMA22678	Right subscapular artery	arteries	arteries	오른쪽 견갑하동맥
+FJ2299	FMA23114	Right subscapular vein	veins	veins	오른쪽 견갑하정맥
+FJ2300	FMA22835	Right superficial palmar arterial arch	arteries	arteries	오른쪽 얕은손바닥동맥활
+FJ2301	FMA22915	Right superficial palmar venous arch	veins	veins	오른쪽 얕은손바닥정맥활
+FJ2302	FMA50859	Right suprascapular vein	veins	veins	오른쪽 견갑상정맥
+FJ2303	FMA10698	Right suprascapular artery	arteries	arteries	오른쪽 견갑상동맥
+FJ2304	FMA66563	Trunk of right thoraco-acromial artery	arteries	arteries	오른쪽 흉견봉동맥 줄기
+FJ2305	FMA66321	Right thoracodorsal artery	arteries	arteries	오른쪽 흉배동맥
+FJ2306	FMA71214	Right thoracodorsal vein	veins	veins	오른쪽 흉배정맥
+FJ2307	FMA3992	Right thyrocervical trunk	arteries	arteries	오른쪽 갑상목동맥줄기
+FJ2308	FMA10700	Right superficial cervical artery	arteries	arteries	오른쪽 얕은목동맥
+FJ2309	FMA10699	Right transverse cervical artery	arteries	arteries	오른쪽 횡경동맥
+FJ2310	FMA22797	Right ulnar artery	arteries	arteries	오른쪽 척골동맥
+FJ2311	FMA22801	Right anterior ulnar recurrent artery	arteries	arteries	오른쪽 앞척골반회동맥
+FJ2312	FMA22951	Right ulnar vein	veins	veins	오른쪽 척골정맥
+FJ2313	FMA22936	Left medial brachial vein	veins	veins	왼쪽 안쪽상완정맥
+FJ2314	FMA22778	Left arteria radialis indicis	arteries	arteries	왼쪽 검지노쪽동맥
+FJ2315	FMA85118	Left first common palmar digital artery	arteries	arteries	왼쪽 제1온바닥쪽손가락동맥
+FJ2316	FMA85120	Left second common palmar digital artery	arteries	arteries	왼쪽 제2온바닥쪽손가락동맥
+FJ2317	FMA85122	Left third common palmar digital artery	arteries	arteries	왼쪽 제3온바닥쪽손가락동맥
+FJ2318	FMA70801	Set of dorsal digital arteries	arteries	arteries	손등쪽손가락동맥군
+FJ2319	FMA85103	Proper palmar digital vein of left little finger	veins	veins	왼쪽 새끼손가락 고유바닥쪽손가락정맥
+FJ2320	FMA22921	Left palmar metacarpal vein	veins	veins	왼쪽 손바닥쪽손허리정맥
+FJ2321	FMA85103	Proper palmar digital vein of left little finger	veins	veins	왼쪽 새끼손가락 고유바닥쪽손가락정맥
+FJ2322	FMA22923	Common palmar digital vein	veins	veins	온바닥쪽손가락정맥
+FJ2323	FMA22921	Left palmar metacarpal vein	veins	veins	왼쪽 손바닥쪽손허리정맥
+FJ2324	FMA85097	Proper palmar digital vein of left index finger	veins	veins	왼쪽 검지 고유바닥쪽손가락정맥
+FJ2325	FMA85097	Proper palmar digital vein of left index finger	veins	veins	왼쪽 검지 고유바닥쪽손가락정맥
+FJ2326	FMA85099	Proper palmar digital vein of left middle finger	veins	veins	왼쪽 중지 고유바닥쪽손가락정맥
+FJ2327	FMA85101	Proper palmar digital vein of left ring finger	veins	veins	왼쪽 약지 고유바닥쪽손가락정맥
+FJ2328	FMA85101	Proper palmar digital vein of left ring finger	veins	veins	왼쪽 약지 고유바닥쪽손가락정맥
+FJ2329	FMA85103	Proper palmar digital vein of left little finger	veins	veins	왼쪽 새끼손가락 고유바닥쪽손가락정맥
+FJ2330	FMA23064	Pectoral branch of left thoraco-acromial artery	arteries	arteries	왼쪽 흉견봉동맥 가슴가지
+FJ2331	FMA23125	Middle collateral branch of left deep brachial artery	arteries	arteries	왼쪽 심부상완동맥 중간곁가지
+FJ2332	FMA22778	Left arteria radialis indicis	arteries	arteries	왼쪽 검지노쪽동맥
+FJ2333	FMA23051	Medial proper palmar digital artery of left index finger	arteries	arteries	왼쪽 검지 안쪽 고유바닥쪽손가락동맥
+FJ2334	FMA22860	Lateral proper palmar digital artery of left middle finger	arteries	arteries	왼쪽 중지 가쪽 고유바닥쪽손가락동맥
+FJ2335	FMA85116	Lateral proper palmar digital artery of left ring finger	arteries	arteries	왼쪽 약지 가쪽 고유바닥쪽손가락동맥
+FJ2336	FMA23055	Lateral proper palmar digital artery of left little finger	arteries	arteries	왼쪽 새끼손가락 가쪽 고유바닥쪽손가락동맥
+FJ2337	FMA85124	Left fourth common palmar digital artery	arteries	arteries	왼쪽 제4온바닥쪽손가락동맥
+FJ2338	FMA22907	Left arteria princeps pollicis	arteries	arteries	왼쪽 엄지주동맥
+FJ2339	FMA22907	Left arteria princeps pollicis	arteries	arteries	왼쪽 엄지주동맥
+FJ2340	FMA85099	Proper palmar digital vein of left middle finger	veins	veins	왼쪽 중지 고유바닥쪽손가락정맥
+FJ2341	FMA22935	Right medial brachial vein	veins	veins	오른쪽 안쪽상완정맥
+FJ2342	FMA22777	Right arteria radialis indicis	arteries	arteries	오른쪽 검지노쪽동맥
+FJ2343	FMA22856	Right first common palmar digital artery	arteries	arteries	오른쪽 제1온바닥쪽손가락동맥
+FJ2344	FMA85119	Right second common palmar digital artery	arteries	arteries	오른쪽 제2온바닥쪽손가락동맥
+FJ2345	FMA85121	Right third common palmar digital artery	arteries	arteries	오른쪽 제3온바닥쪽손가락동맥
+FJ2346	FMA70801	Set of dorsal digital arteries	arteries	arteries	손등쪽손가락동맥군
+FJ2347	FMA70800	Set of dorsal metacarpal arteries	arteries	arteries	손등쪽손허리동맥군
+FJ2348	FMA70800	Set of dorsal metacarpal arteries	arteries	arteries	손등쪽손허리동맥군
+FJ2349	FMA85102	Proper palmar digital vein of right little finger	veins	veins	오른쪽 새끼손가락 고유바닥쪽손가락정맥
+FJ2350	FMA22920	Right palmar metacarpal vein	veins	veins	오른쪽 손바닥쪽손허리정맥
+FJ2351	FMA85102	Proper palmar digital vein of right little finger	veins	veins	오른쪽 새끼손가락 고유바닥쪽손가락정맥
+FJ2352	FMA22923	Common palmar digital vein	veins	veins	온바닥쪽손가락정맥
+FJ2353	FMA22920	Right palmar metacarpal vein	veins	veins	오른쪽 손바닥쪽손허리정맥
+FJ2354	FMA85096	Proper palmar digital vein of right index finger	veins	veins	오른쪽 검지 고유바닥쪽손가락정맥
+FJ2355	FMA85096	Proper palmar digital vein of right index finger	veins	veins	오른쪽 검지 고유바닥쪽손가락정맥
+FJ2356	FMA85098	Proper palmar digital vein of right middle finger	veins	veins	오른쪽 중지 고유바닥쪽손가락정맥
+FJ2357	FMA85098	Proper palmar digital vein of right middle finger	veins	veins	오른쪽 중지 고유바닥쪽손가락정맥
+FJ2358	FMA85100	Proper palmar digital vein of right ring finger	veins	veins	오른쪽 약지 고유바닥쪽손가락정맥
+FJ2359	FMA85100	Proper palmar digital vein of right ring finger	veins	veins	오른쪽 약지 고유바닥쪽손가락정맥
+FJ2360	FMA85102	Proper palmar digital vein of right little finger	veins	veins	오른쪽 새끼손가락 고유바닥쪽손가락정맥
+FJ2361	FMA23063	Pectoral branch of right thoraco-acromial artery	arteries	arteries	오른쪽 흉견봉동맥 가슴가지
+FJ2362	FMA23124	Middle collateral branch of right deep brachial artery	arteries	arteries	오른쪽 심부상완동맥 중간곁가지
+FJ2363	FMA22777	Right arteria radialis indicis	arteries	arteries	오른쪽 검지노쪽동맥
+FJ2364	FMA23050	Medial proper palmar digital artery of right index finger	arteries	arteries	오른쪽 검지 안쪽 고유바닥쪽손가락동맥
+FJ2365	FMA22858	Lateral proper palmar digital artery of right middle finger	arteries	arteries	오른쪽 중지 가쪽 고유바닥쪽손가락동맥
+FJ2366	FMA85115	Lateral proper palmar digital artery of right ring finger	arteries	arteries	오른쪽 약지 가쪽 고유바닥쪽손가락동맥
+FJ2367	FMA85112	Medial proper palmar digital artery of right middle finger	arteries	arteries	오른쪽 중지 안쪽 고유바닥쪽손가락동맥
+FJ2368	FMA23054	Lateral proper palmar digital artery of right little finger	arteries	arteries	오른쪽 새끼손가락 가쪽 고유바닥쪽손가락동맥
+FJ2369	FMA23052	Medial proper palmar digital artery of right ring finger	arteries	arteries	오른쪽 약지 안쪽 고유바닥쪽손가락동맥
+FJ2370	FMA85123	Right fourth common palmar digital artery	arteries	arteries	오른쪽 제4온바닥쪽손가락동맥
+FJ2371	FMA22905	Right arteria princeps pollicis	arteries	arteries	오른쪽 엄지주동맥
+FJ2372	FMA22905	Right arteria princeps pollicis	arteries	arteries	오른쪽 엄지주동맥
+FJ2373	FMA22707	Right superior ulnar collateral artery	arteries	arteries	오른쪽 위척골곁동맥
+FJ2374	FMA22708	Left superior ulnar collateral artery	arteries	arteries	왼쪽 위척골곁동맥
+FJ2386	FMA70447	Caudate lobe branch of right hepatic artery	arteries	arteries	오른쪽 간동맥 꼬리엽가지
+FJ2394	FMA71708	Right lobe branch of right hepatic artery	arteries	arteries	오른쪽 간동맥 오른엽가지
+FJ2404	FMA15415	Left portal vein	veins	veins	왼쪽 문맥
+FJ2405	FMA15414	Right portal vein	veins	veins	오른쪽 문맥
+FJ2409	FMA15745	Hepatovenous segment VII	liver	liver	간 7분절
+FJ2414	FMA14340	Middle hepatic vein	veins	veins	중간정맥
+FJ2415	FMA14339	Left hepatic vein	veins	veins	왼쪽 간정맥
+FJ2416	FMA14338	Right hepatic vein	veins	veins	오른쪽 간정맥
+FJ2417	FMA7247	Left anterior cusp of pulmonary valve	valves	valves	폐동맥판 왼앞판막첨
+FJ2418	FMA7265	Anterolateral head of lateral papillary muscle of left ventricle	heart	heart	좌심실 가쪽유두근 앞가쪽갈래
+FJ2419	FMA7260	Anterior papillary muscle of right ventricle	heart	heart	우심실 앞유두근
+FJ2420	FMA7242	Anterior leaflet of mitral valve	valves	valves	승모판 앞판
+FJ2421	FMA7238	Anterior leaflet of tricuspid valve	valves	valves	삼첨판 앞판
+FJ2422	FMA9466	Cavity of left ventricle	chamber	chamber	좌심실강
+FJ2423	FMA9291	Cavity of right ventricle	chamber	chamber	우심실강
+FJ2424	FMA11359	Cavity of right atrium	chamber	chamber	우심방강
+FJ2425	FMA9465	Cavity of left atrium	chamber	chamber	좌심방강
+FJ2426	FMA7254	Left posterior cusp of aortic valve	valves	valves	대동맥판 왼뒤판막첨
+FJ2427	FMA7250	Posterior cusp of pulmonary valve	valves	valves	폐동맥판 뒤판막첨
+FJ2428	FMA13884	Wall of ventricle	heart	heart	심실 벽
+FJ2429	FMA7264	Lateral papillary muscle of left ventricle	heart	heart	좌심실 가쪽유두근
+FJ2430	FMA7261	Posterior papillary muscle of right ventricle	heart	heart	우심실 뒤유두근
+FJ2431	FMA7252	Right posterior cusp of aortic valve	valves	valves	대동맥판 오른뒤판막첨
+FJ2432	FMA7243	Posterior leaflet of mitral valve	valves	valves	승모판 뒤판
+FJ2433	FMA7239	Posterior leaflet of tricuspid valve	valves	valves	삼첨판 뒤판
+FJ2434	FMA7249	Right anterior cusp of pulmonary valve	valves	valves	폐동맥판 오른앞판막첨
+FJ2435	FMA7253	Anterior cusp of aortic valve	valves	valves	대동맥판 앞판막첨
+FJ2436	FMA7240	Septal leaflet of tricuspid valve	valves	valves	삼첨판 중격판
+FJ2437	FMA7262	Septal papillary muscle of right ventricle	heart	heart	우심실 중격유두근
+FJ2438	FMA9531	Wall of left atrium	heart	heart	좌심방 벽
+FJ2439	FMA9457	Wall of right atrium	heart	heart	우심방 벽
+FJ2440	FMA9615	Cricoid cartilage	bone	bone	윤상연골
+FJ2441	FMA68227	Inferior lingular bronchial tree	bronchi	bronchi	아래혀구역 기관지 가지
+FJ2442	FMA68230	Left medial basal segmental bronchial tree	bronchi	bronchi	왼쪽 안쪽바닥분절 기관지 가지
+FJ2443	FMA68222	Left anterior segmental bronchial tree	bronchi	bronchi	왼쪽 앞분절 기관지 가지
+FJ2444	FMA68223	Left apical segmental bronchial tree	bronchi	bronchi	왼쪽 꼭대기분절 기관지 가지
+FJ2445	FMA68232	Left lateral basal segmental bronchial tree	bronchi	bronchi	왼쪽 가쪽바닥분절 기관지 가지
+FJ2446	FMA68233	Left posterior basal segmental bronchial tree	bronchi	bronchi	왼쪽 뒤바닥분절 기관지 가지
+FJ2447	FMA68225	Left posterior segmental bronchial tree	bronchi	bronchi	왼쪽 뒤분절 기관지 가지
+FJ2448	FMA68228	Left superior segmental bronchial tree	bronchi	bronchi	왼쪽 위분절 기관지 가지
+FJ2449	FMA68215	Lateral segmental bronchial tree	bronchi	bronchi	가쪽분절 기관지 가지
+FJ2450	FMA7396	Left main bronchus	airway	airway	왼쪽 주기관지
+FJ2451	FMA68214	Medial segmental bronchial tree	bronchi	bronchi	안쪽분절 기관지 가지
+FJ2452	FMA68321	Right anterior basal segmental bronchial tree	bronchi	bronchi	오른쪽 앞바닥분절 기관지 가지
+FJ2453	FMA68212	Right anterior segmental bronchial tree	bronchi	bronchi	오른쪽 앞분절 기관지 가지
+FJ2454	FMA68211	Right apical segmental bronchial tree	bronchi	bronchi	오른쪽 꼭대기분절 기관지 가지
+FJ2455	FMA68220	Right lateral basal segmental bronchial tree	bronchi	bronchi	오른쪽 가쪽바닥분절 기관지 가지
+FJ2456	FMA68218	Right medial basal segmental bronchial tree	bronchi	bronchi	오른쪽 안쪽바닥분절 기관지 가지
+FJ2457	FMA68221	Right posterior basal segmental bronchial tree	bronchi	bronchi	오른쪽 뒤바닥분절 기관지 가지
+FJ2458	FMA68213	Right posterior segmental bronchial tree	bronchi	bronchi	오른쪽 뒤분절 기관지 가지
+FJ2459	FMA68216	Right superior segmental bronchial tree	bronchi	bronchi	오른쪽 위분절 기관지 가지
+FJ2460	FMA68223	Left apical segmental bronchial tree	bronchi	bronchi	왼쪽 꼭대기분절 기관지 가지
+FJ2461	FMA68223	Left apical segmental bronchial tree	bronchi	bronchi	왼쪽 꼭대기분절 기관지 가지
+FJ2462	FMA68223	Left apical segmental bronchial tree	bronchi	bronchi	왼쪽 꼭대기분절 기관지 가지
+FJ2463	FMA68223	Left apical segmental bronchial tree	bronchi	bronchi	왼쪽 꼭대기분절 기관지 가지
+FJ2464	FMA68223	Left apical segmental bronchial tree	bronchi	bronchi	왼쪽 꼭대기분절 기관지 가지
+FJ2465	FMA68225	Left posterior segmental bronchial tree	bronchi	bronchi	왼쪽 뒤분절 기관지 가지
+FJ2466	FMA68225	Left posterior segmental bronchial tree	bronchi	bronchi	왼쪽 뒤분절 기관지 가지
+FJ2467	FMA68222	Left anterior segmental bronchial tree	bronchi	bronchi	왼쪽 앞분절 기관지 가지
+FJ2468	FMA68222	Left anterior segmental bronchial tree	bronchi	bronchi	왼쪽 앞분절 기관지 가지
+FJ2469	FMA68222	Left anterior segmental bronchial tree	bronchi	bronchi	왼쪽 앞분절 기관지 가지
+FJ2470	FMA68221	Right posterior basal segmental bronchial tree	bronchi	bronchi	오른쪽 뒤바닥분절 기관지 가지
+FJ2471	FMA68222	Left anterior segmental bronchial tree	bronchi	bronchi	왼쪽 앞분절 기관지 가지
+FJ2472	FMA68222	Left anterior segmental bronchial tree	bronchi	bronchi	왼쪽 앞분절 기관지 가지
+FJ2473	FMA68222	Left anterior segmental bronchial tree	bronchi	bronchi	왼쪽 앞분절 기관지 가지
+FJ2474	FMA68222	Left anterior segmental bronchial tree	bronchi	bronchi	왼쪽 앞분절 기관지 가지
+FJ2475	FMA68227	Inferior lingular bronchial tree	bronchi	bronchi	아래혀구역 기관지 가지
+FJ2476	FMA68226	Superior lingular bronchial tree	bronchi	bronchi	위혀구역 기관지 가지
+FJ2477	FMA68226	Superior lingular bronchial tree	bronchi	bronchi	위혀구역 기관지 가지
+FJ2478	FMA68226	Superior lingular bronchial tree	bronchi	bronchi	위혀구역 기관지 가지
+FJ2479	FMA68228	Left superior segmental bronchial tree	bronchi	bronchi	왼쪽 위분절 기관지 가지
+FJ2480	FMA68228	Left superior segmental bronchial tree	bronchi	bronchi	왼쪽 위분절 기관지 가지
+FJ2481	FMA68221	Right posterior basal segmental bronchial tree	bronchi	bronchi	오른쪽 뒤바닥분절 기관지 가지
+FJ2482	FMA68228	Left superior segmental bronchial tree	bronchi	bronchi	왼쪽 위분절 기관지 가지
+FJ2483	FMA68228	Left superior segmental bronchial tree	bronchi	bronchi	왼쪽 위분절 기관지 가지
+FJ2484	FMA68228	Left superior segmental bronchial tree	bronchi	bronchi	왼쪽 위분절 기관지 가지
+FJ2485	FMA68228	Left superior segmental bronchial tree	bronchi	bronchi	왼쪽 위분절 기관지 가지
+FJ2486	FMA68221	Right posterior basal segmental bronchial tree	bronchi	bronchi	오른쪽 뒤바닥분절 기관지 가지
+FJ2487	FMA68221	Right posterior basal segmental bronchial tree	bronchi	bronchi	오른쪽 뒤바닥분절 기관지 가지
+FJ2488	FMA68218	Right medial basal segmental bronchial tree	bronchi	bronchi	오른쪽 안쪽바닥분절 기관지 가지
+FJ2489	FMA68221	Right posterior basal segmental bronchial tree	bronchi	bronchi	오른쪽 뒤바닥분절 기관지 가지
+FJ2490	FMA68220	Right lateral basal segmental bronchial tree	bronchi	bronchi	오른쪽 가쪽바닥분절 기관지 가지
+FJ2491	FMA68220	Right lateral basal segmental bronchial tree	bronchi	bronchi	오른쪽 가쪽바닥분절 기관지 가지
+FJ2492	FMA68220	Right lateral basal segmental bronchial tree	bronchi	bronchi	오른쪽 가쪽바닥분절 기관지 가지
+FJ2493	FMA68321	Right anterior basal segmental bronchial tree	bronchi	bronchi	오른쪽 앞바닥분절 기관지 가지
+FJ2494	FMA68321	Right anterior basal segmental bronchial tree	bronchi	bronchi	오른쪽 앞바닥분절 기관지 가지
+FJ2495	FMA68216	Right superior segmental bronchial tree	bronchi	bronchi	오른쪽 위분절 기관지 가지
+FJ2496	FMA68216	Right superior segmental bronchial tree	bronchi	bronchi	오른쪽 위분절 기관지 가지
+FJ2497	FMA68216	Right superior segmental bronchial tree	bronchi	bronchi	오른쪽 위분절 기관지 가지
+FJ2498	FMA68216	Right superior segmental bronchial tree	bronchi	bronchi	오른쪽 위분절 기관지 가지
+FJ2499	FMA68216	Right superior segmental bronchial tree	bronchi	bronchi	오른쪽 위분절 기관지 가지
+FJ2500	FMA68216	Right superior segmental bronchial tree	bronchi	bronchi	오른쪽 위분절 기관지 가지
+FJ2501	FMA68216	Right superior segmental bronchial tree	bronchi	bronchi	오른쪽 위분절 기관지 가지
+FJ2502	FMA68216	Right superior segmental bronchial tree	bronchi	bronchi	오른쪽 위분절 기관지 가지
+FJ2503	FMA68215	Lateral segmental bronchial tree	bronchi	bronchi	가쪽분절 기관지 가지
+FJ2504	FMA68215	Lateral segmental bronchial tree	bronchi	bronchi	가쪽분절 기관지 가지
+FJ2505	FMA68215	Lateral segmental bronchial tree	bronchi	bronchi	가쪽분절 기관지 가지
+FJ2506	FMA68214	Medial segmental bronchial tree	bronchi	bronchi	안쪽분절 기관지 가지
+FJ2507	FMA68214	Medial segmental bronchial tree	bronchi	bronchi	안쪽분절 기관지 가지
+FJ2508	FMA68214	Medial segmental bronchial tree	bronchi	bronchi	안쪽분절 기관지 가지
+FJ2509	FMA68212	Right anterior segmental bronchial tree	bronchi	bronchi	오른쪽 앞분절 기관지 가지
+FJ2510	FMA68212	Right anterior segmental bronchial tree	bronchi	bronchi	오른쪽 앞분절 기관지 가지
+FJ2511	FMA68212	Right anterior segmental bronchial tree	bronchi	bronchi	오른쪽 앞분절 기관지 가지
+FJ2512	FMA68212	Right anterior segmental bronchial tree	bronchi	bronchi	오른쪽 앞분절 기관지 가지
+FJ2513	FMA68212	Right anterior segmental bronchial tree	bronchi	bronchi	오른쪽 앞분절 기관지 가지
+FJ2514	FMA68212	Right anterior segmental bronchial tree	bronchi	bronchi	오른쪽 앞분절 기관지 가지
+FJ2515	FMA68213	Right posterior segmental bronchial tree	bronchi	bronchi	오른쪽 뒤분절 기관지 가지
+FJ2516	FMA68213	Right posterior segmental bronchial tree	bronchi	bronchi	오른쪽 뒤분절 기관지 가지
+FJ2517	FMA68213	Right posterior segmental bronchial tree	bronchi	bronchi	오른쪽 뒤분절 기관지 가지
+FJ2518	FMA68213	Right posterior segmental bronchial tree	bronchi	bronchi	오른쪽 뒤분절 기관지 가지
+FJ2519	FMA68213	Right posterior segmental bronchial tree	bronchi	bronchi	오른쪽 뒤분절 기관지 가지
+FJ2520	FMA68211	Right apical segmental bronchial tree	bronchi	bronchi	오른쪽 꼭대기분절 기관지 가지
+FJ2521	FMA68211	Right apical segmental bronchial tree	bronchi	bronchi	오른쪽 꼭대기분절 기관지 가지
+FJ2522	FMA68211	Right apical segmental bronchial tree	bronchi	bronchi	오른쪽 꼭대기분절 기관지 가지
+FJ2523	FMA68211	Right apical segmental bronchial tree	bronchi	bronchi	오른쪽 꼭대기분절 기관지 가지
+FJ2524	FMA68211	Right apical segmental bronchial tree	bronchi	bronchi	오른쪽 꼭대기분절 기관지 가지
+FJ2525	FMA68211	Right apical segmental bronchial tree	bronchi	bronchi	오른쪽 꼭대기분절 기관지 가지
+FJ2526	FMA68211	Right apical segmental bronchial tree	bronchi	bronchi	오른쪽 꼭대기분절 기관지 가지
+FJ2527	FMA68233	Left posterior basal segmental bronchial tree	bronchi	bronchi	왼쪽 뒤바닥분절 기관지 가지
+FJ2528	FMA68233	Left posterior basal segmental bronchial tree	bronchi	bronchi	왼쪽 뒤바닥분절 기관지 가지
+FJ2529	FMA68233	Left posterior basal segmental bronchial tree	bronchi	bronchi	왼쪽 뒤바닥분절 기관지 가지
+FJ2530	FMA68233	Left posterior basal segmental bronchial tree	bronchi	bronchi	왼쪽 뒤바닥분절 기관지 가지
+FJ2531	FMA68233	Left posterior basal segmental bronchial tree	bronchi	bronchi	왼쪽 뒤바닥분절 기관지 가지
+FJ2532	FMA68232	Left lateral basal segmental bronchial tree	bronchi	bronchi	왼쪽 가쪽바닥분절 기관지 가지
+FJ2533	FMA68232	Left lateral basal segmental bronchial tree	bronchi	bronchi	왼쪽 가쪽바닥분절 기관지 가지
+FJ2534	FMA68232	Left lateral basal segmental bronchial tree	bronchi	bronchi	왼쪽 가쪽바닥분절 기관지 가지
+FJ2535	FMA68231	Left anterior basal segmental bronchial tree	bronchi	bronchi	왼쪽 앞바닥분절 기관지 가지
+FJ2536	FMA68231	Left anterior basal segmental bronchial tree	bronchi	bronchi	왼쪽 앞바닥분절 기관지 가지
+FJ2537	FMA68230	Left medial basal segmental bronchial tree	bronchi	bronchi	왼쪽 안쪽바닥분절 기관지 가지
+FJ2538	FMA68231	Left anterior basal segmental bronchial tree	bronchi	bronchi	왼쪽 앞바닥분절 기관지 가지
+FJ2539	FMA68418	Right main bronchus proper	airway	airway	오른쪽 주기관지
+FJ2540	FMA68226	Superior lingular bronchial tree	bronchi	bronchi	위혀구역 기관지 가지
+FJ2541	FMA7394	Trachea	airway	airway	기관
+FJ2542	FMA46444	Left coccygeus	muscle	muscle	왼쪽 미골근
+FJ2543	FMA21930	External anal sphincter	muscle	muscle	외항문괄약근
+FJ2544	FMA45859	Left iliococcygeus	muscle	muscle	왼쪽 장골미골근
+FJ2545	FMA45855	Left pubococcygeus	muscle	muscle	왼쪽 치골미골근
+FJ2546	FMA45857	Left puborectalis	muscle	muscle	왼쪽 치골직장근
+FJ2547	FMA46443	Right coccygeus	muscle	muscle	오른쪽 미골근
+FJ2548	FMA21930	External anal sphincter	muscle	muscle	외항문괄약근
+FJ2549	FMA45858	Right iliococcygeus	muscle	muscle	오른쪽 장골미골근
+FJ2550	FMA45854	Right pubococcygeus	muscle	muscle	오른쪽 치골미골근
+FJ2551	FMA45856	Right puborectalis	muscle	muscle	오른쪽 치골직장근
+FJ2552	FMA46442	Tendinous arch of levator ani	tendon	tendon	항문올림근 힘줄활
+FJ2553	FMA46442	Tendinous arch of levator ani	tendon	tendon	항문올림근 힘줄활
+FJ2554	FMA59505	Right major alar cartilage	bone	skull	오른쪽 큰콧방울연골
+FJ2555	FMA59506	Left major alar cartilage	bone	skull	왼쪽 큰콧방울연골
+FJ2556	FMA59513	Left lateral nasal cartilage	bone	skull	왼쪽 가쪽코연골
+FJ2557	FMA59503	Septal nasal cartilage	bone	skull	코중격연골
+FJ2558	FMA59512	Right lateral nasal cartilage	bone	skull	오른쪽 가쪽코연골
+FJ2561	FMA7196	Spleen	digestive	spleen	비장
+FJ2562	FMA14773	Splenic artery	arteries	arteries	비장동맥
+FJ2563	FMA7131	Esophagus	digestive	digestive	식도
+FJ2564	FMA7148	Stomach	digestive	digestive	위
+FJ2565	FMA14542	Appendix	digestive	digestive	충수
+FJ2566	FMA14545	Ascending colon	digestive	digestive	상행 결장
+FJ2567	FMA14547	Descending colon	digestive	digestive	하행 결장
+FJ2568	FMA15044	Taenia libera	digestive	digestive	자유결장띠
+FJ2569	FMA15042	Taenia mesocolica	digestive	digestive	결장간막띠
+FJ2570	FMA15043	Taenia omentalis	digestive	digestive	그물막띠
+FJ2571	FMA14544	Rectum	digestive	digestive	직장
+FJ2572	FMA14546	Transverse colon	digestive	digestive	횡행결장
+FJ2573	FMA7206	Duodenum	digestive	digestive	십이지장
+FJ2574	FMA14964	Proximal part of ileum	digestive	digestive	회장 근위부
+FJ2575	FMA14964	Proximal part of ileum	digestive	digestive	회장 근위부
+FJ2576	FMA14965	Middle part of ileum	digestive	digestive	회장 중간부
+FJ2577	FMA14965	Middle part of ileum	digestive	digestive	회장 중간부
+FJ2578	FMA14965	Middle part of ileum	digestive	digestive	회장 중간부
+FJ2579	FMA14965	Middle part of ileum	digestive	digestive	회장 중간부
+FJ2580	FMA14965	Middle part of ileum	digestive	digestive	회장 중간부
+FJ2581	FMA14965	Middle part of ileum	digestive	digestive	회장 중간부
+FJ2582	FMA14965	Middle part of ileum	digestive	digestive	회장 중간부
+FJ2583	FMA14965	Middle part of ileum	digestive	digestive	회장 중간부
+FJ2584	FMA14965	Middle part of ileum	digestive	digestive	회장 중간부
+FJ2585	FMA14964	Proximal part of ileum	digestive	digestive	회장 근위부
+FJ2586	FMA14965	Middle part of ileum	digestive	digestive	회장 중간부
+FJ2587	FMA14966	Distal part of ileum	digestive	digestive	회장 원위부
+FJ2588	FMA14966	Distal part of ileum	digestive	digestive	회장 원위부
+FJ2589	FMA14966	Distal part of ileum	digestive	digestive	회장 원위부
+FJ2590	FMA14966	Distal part of ileum	digestive	digestive	회장 원위부
+FJ2591	FMA14966	Distal part of ileum	digestive	digestive	회장 원위부
+FJ2592	FMA14966	Distal part of ileum	digestive	digestive	회장 원위부
+FJ2593	FMA14966	Distal part of ileum	digestive	digestive	회장 원위부
+FJ2594	FMA14966	Distal part of ileum	digestive	digestive	회장 원위부
+FJ2595	FMA14966	Distal part of ileum	digestive	digestive	회장 원위부
+FJ2596	FMA14964	Proximal part of ileum	digestive	digestive	회장 근위부
+FJ2597	FMA14966	Distal part of ileum	digestive	digestive	회장 원위부
+FJ2598	FMA14966	Distal part of ileum	digestive	digestive	회장 원위부
+FJ2599	FMA11338	Ileocecal junction	digestive	digestive	회맹부
+FJ2600	FMA14964	Proximal part of ileum	digestive	digestive	회장 근위부
+FJ2601	FMA14964	Proximal part of ileum	digestive	digestive	회장 근위부
+FJ2602	FMA14964	Proximal part of ileum	digestive	digestive	회장 근위부
+FJ2603	FMA14964	Proximal part of ileum	digestive	digestive	회장 근위부
+FJ2604	FMA14964	Proximal part of ileum	digestive	digestive	회장 근위부
+FJ2605	FMA14964	Proximal part of ileum	digestive	digestive	회장 근위부
+FJ2606	FMA16981	Proximal part of jejunum	digestive	digestive	공장 근위부
+FJ2607	FMA16982	Middle part of jejunum	digestive	digestive	공장 중간부
+FJ2608	FMA16982	Middle part of jejunum	digestive	digestive	공장 중간부
+FJ2609	FMA16982	Middle part of jejunum	digestive	digestive	공장 중간부
+FJ2610	FMA16982	Middle part of jejunum	digestive	digestive	공장 중간부
+FJ2611	FMA16983	Distal part of jejunum	digestive	digestive	공장 원위부
+FJ2612	FMA16983	Distal part of jejunum	digestive	digestive	공장 원위부
+FJ2613	FMA16983	Distal part of jejunum	digestive	digestive	공장 원위부
+FJ2614	FMA16983	Distal part of jejunum	digestive	digestive	공장 원위부
+FJ2615	FMA16983	Distal part of jejunum	digestive	digestive	공장 원위부
+FJ2616	FMA16983	Distal part of jejunum	digestive	digestive	공장 원위부
+FJ2617	FMA16981	Proximal part of jejunum	digestive	digestive	공장 근위부
+FJ2618	FMA16983	Distal part of jejunum	digestive	digestive	공장 원위부
+FJ2619	FMA16983	Distal part of jejunum	digestive	digestive	공장 원위부
+FJ2620	FMA16983	Distal part of jejunum	digestive	digestive	공장 원위부
+FJ2621	FMA16983	Distal part of jejunum	digestive	digestive	공장 원위부
+FJ2622	FMA16981	Proximal part of jejunum	digestive	digestive	공장 근위부
+FJ2623	FMA16981	Proximal part of jejunum	digestive	digestive	공장 근위부
+FJ2624	FMA16981	Proximal part of jejunum	digestive	digestive	공장 근위부
+FJ2625	FMA16981	Proximal part of jejunum	digestive	digestive	공장 근위부
+FJ2626	FMA16981	Proximal part of jejunum	digestive	digestive	공장 근위부
+FJ2627	FMA16981	Proximal part of jejunum	digestive	digestive	공장 근위부
+FJ2628	FMA16982	Middle part of jejunum	digestive	digestive	공장 중간부
+FJ2629	FMA63120	Parenchyma of pancreas	digestive	digestive	췌장 실질
+FJ2630	FMA63103	Pancreatic duct tree	digestive	digestive	췌관 가지
+FJ2631	FMA74912	Trunk of anterior interventricular branch of left coronary artery	coronary	coronary	좌관상동맥 전실간지 줄기
+FJ2632	FMA3872	First right anterior branch of anterior interventricular branch of left coronary artery	coronary	coronary	좌전하행지 제1오른앞가지
+FJ2633	FMA3860	Diagonal branch of anterior descending branch of left coronary artery	coronary	coronary	좌전하행지 대각가지
+FJ2634	FMA3860	Diagonal branch of anterior descending branch of left coronary artery	coronary	coronary	좌전하행지 대각가지
+FJ2635	FMA3860	Diagonal branch of anterior descending branch of left coronary artery	coronary	coronary	좌전하행지 대각가지
+FJ2636	FMA3860	Diagonal branch of anterior descending branch of left coronary artery	coronary	coronary	좌전하행지 대각가지
+FJ2637	FMA3860	Diagonal branch of anterior descending branch of left coronary artery	coronary	coronary	좌전하행지 대각가지
+FJ2638	FMA3860	Diagonal branch of anterior descending branch of left coronary artery	coronary	coronary	좌전하행지 대각가지
+FJ2639	FMA3860	Diagonal branch of anterior descending branch of left coronary artery	coronary	coronary	좌전하행지 대각가지
+FJ2640	FMA3860	Diagonal branch of anterior descending branch of left coronary artery	coronary	coronary	좌전하행지 대각가지
+FJ2641	FMA3876	Third right anterior branch of anterior interventricular branch of left coronary artery	coronary	coronary	좌전하행지 제3오른앞가지
+FJ2642	FMA3860	Diagonal branch of anterior descending branch of left coronary artery	coronary	coronary	좌전하행지 대각가지
+FJ2643	FMA3868	Conus branch of anterior interventricular branch of left coronary artery	coronary	coronary	좌전하행지 원뿔가지
+FJ2644	FMA3868	Conus branch of anterior interventricular branch of left coronary artery	coronary	coronary	좌전하행지 원뿔가지
+FJ2645	FMA3872	First right anterior branch of anterior interventricular branch of left coronary artery	coronary	coronary	좌전하행지 제1오른앞가지
+FJ2646	FMA3874	Second right anterior branch of anterior interventricular branch of left coronary artery	coronary	coronary	좌전하행지 제2오른앞가지
+FJ2647	FMA3876	Third right anterior branch of anterior interventricular branch of left coronary artery	coronary	coronary	좌전하행지 제3오른앞가지
+FJ2648	FMA3860	Diagonal branch of anterior descending branch of left coronary artery	coronary	coronary	좌전하행지 대각가지
+FJ2649	FMA3895	Circumflex branch of left coronary artery	coronary	coronary	좌관상동맥 회선지
+FJ2650	FMA3895	Circumflex branch of left coronary artery	coronary	coronary	좌관상동맥 회선지
+FJ2651	FMA3895	Circumflex branch of left coronary artery	coronary	coronary	좌관상동맥 회선지
+FJ2652	FMA3895	Circumflex branch of left coronary artery	coronary	coronary	좌관상동맥 회선지
+FJ2653	FMA3895	Circumflex branch of left coronary artery	coronary	coronary	좌관상동맥 회선지
+FJ2654	FMA3895	Circumflex branch of left coronary artery	coronary	coronary	좌관상동맥 회선지
+FJ2655	FMA4706	Coronary sinus	cardiac vein	cardiac vein	관상정맥동
+FJ2656	FMA4707	Great cardiac vein	cardiac vein	cardiac vein	큰심장정맥
+FJ2657	FMA66403	Anterior interventricular vein	veins	veins	앞심실사이정맥
+FJ2658	FMA66403	Anterior interventricular vein	veins	veins	앞심실사이정맥
+FJ2659	FMA66403	Anterior interventricular vein	veins	veins	앞심실사이정맥
+FJ2660	FMA66403	Anterior interventricular vein	veins	veins	앞심실사이정맥
+FJ2661	FMA66403	Anterior interventricular vein	veins	veins	앞심실사이정맥
+FJ2662	FMA66403	Anterior interventricular vein	veins	veins	앞심실사이정맥
+FJ2663	FMA66403	Anterior interventricular vein	veins	veins	앞심실사이정맥
+FJ2664	FMA66403	Anterior interventricular vein	veins	veins	앞심실사이정맥
+FJ2665	FMA66403	Anterior interventricular vein	veins	veins	앞심실사이정맥
+FJ2667	FMA3818	Marginal branch of right coronary artery	coronary	coronary	우관상동맥 모서리가지
+FJ2668	FMA3818	Marginal branch of right coronary artery	coronary	coronary	우관상동맥 모서리가지
+FJ2670	FMA3807	Right conus artery	coronary	coronary	오른쪽 원뿔동맥
+FJ2671	FMA3815	First anterior ventricular branch of right coronary artery	coronary	coronary	우관상동맥 제1앞심실가지
+FJ2672	FMA3818	Marginal branch of right coronary artery	coronary	coronary	우관상동맥 모서리가지
+FJ2673	FMA3815	First anterior ventricular branch of right coronary artery	coronary	coronary	우관상동맥 제1앞심실가지
+FJ2674	FMA3818	Marginal branch of right coronary artery	coronary	coronary	우관상동맥 모서리가지
+FJ2675	FMA3818	Marginal branch of right coronary artery	coronary	coronary	우관상동맥 모서리가지
+FJ2676	FMA3807	Right conus artery	coronary	coronary	오른쪽 원뿔동맥
+FJ2677	FMA3815	First anterior ventricular branch of right coronary artery	coronary	coronary	우관상동맥 제1앞심실가지
+FJ2678	FMA4713	Middle cardiac vein	veins	veins	중간심장정맥
+FJ2679	FMA4713	Middle cardiac vein	veins	veins	중간심장정맥
+FJ2680	FMA4713	Middle cardiac vein	veins	veins	중간심장정맥
+FJ2681	FMA4713	Middle cardiac vein	veins	veins	중간심장정맥
+FJ2682	FMA4713	Middle cardiac vein	veins	veins	중간심장정맥
+FJ2683	FMA4713	Middle cardiac vein	veins	veins	중간심장정맥
+FJ2684	FMA4713	Middle cardiac vein	veins	veins	중간심장정맥
+FJ2685	FMA4713	Middle cardiac vein	veins	veins	중간심장정맥
+FJ2686	FMA4713	Middle cardiac vein	veins	veins	중간심장정맥
+FJ2687	FMA4713	Middle cardiac vein	veins	veins	중간심장정맥
+FJ2688	FMA4713	Middle cardiac vein	veins	veins	중간심장정맥
+FJ2689	FMA4713	Middle cardiac vein	veins	veins	중간심장정맥
+FJ2690	FMA4713	Middle cardiac vein	veins	veins	중간심장정맥
+FJ2691	FMA4713	Middle cardiac vein	veins	veins	중간심장정맥
+FJ2692	FMA3840	Posterior interventricular branch of right coronary artery	coronary	coronary	우관상동맥 뒤심실사이가지
+FJ2693	FMA3840	Posterior interventricular branch of right coronary artery	coronary	coronary	우관상동맥 뒤심실사이가지
+FJ2694	FMA3840	Posterior interventricular branch of right coronary artery	coronary	coronary	우관상동맥 뒤심실사이가지
+FJ2695	FMA3840	Posterior interventricular branch of right coronary artery	coronary	coronary	우관상동맥 뒤심실사이가지
+FJ2696	FMA3840	Posterior interventricular branch of right coronary artery	coronary	coronary	우관상동맥 뒤심실사이가지
+FJ2697	FMA3840	Posterior interventricular branch of right coronary artery	coronary	coronary	우관상동맥 뒤심실사이가지
+FJ2698	FMA3840	Posterior interventricular branch of right coronary artery	coronary	coronary	우관상동맥 뒤심실사이가지
+FJ2699	FMA3840	Posterior interventricular branch of right coronary artery	coronary	coronary	우관상동맥 뒤심실사이가지
+FJ2700	FMA3840	Posterior interventricular branch of right coronary artery	coronary	coronary	우관상동맥 뒤심실사이가지
+FJ2701	FMA4712	Posterior vein of left ventricle	veins	veins	왼쪽 심실뒤정맥
+FJ2702	FMA4712	Posterior vein of left ventricle	veins	veins	왼쪽 심실뒤정맥
+FJ2703	FMA4708	Left marginal vein	veins	veins	왼쪽 모서리정맥
+FJ2704	FMA4708	Left marginal vein	veins	veins	왼쪽 모서리정맥
+FJ2705	FMA4708	Left marginal vein	veins	veins	왼쪽 모서리정맥
+FJ2706	FMA4712	Posterior vein of left ventricle	veins	veins	왼쪽 심실뒤정맥
+FJ2707	FMA4712	Posterior vein of left ventricle	veins	veins	왼쪽 심실뒤정맥
+FJ2708	FMA4712	Posterior vein of left ventricle	veins	veins	왼쪽 심실뒤정맥
+FJ2709	FMA4712	Posterior vein of left ventricle	veins	veins	왼쪽 심실뒤정맥
+FJ2710	FMA4712	Posterior vein of left ventricle	veins	veins	왼쪽 심실뒤정맥
+FJ2711	FMA4712	Posterior vein of left ventricle	veins	veins	왼쪽 심실뒤정맥
+FJ2712	FMA4712	Posterior vein of left ventricle	veins	veins	왼쪽 심실뒤정맥
+FJ2713	FMA4712	Posterior vein of left ventricle	veins	veins	왼쪽 심실뒤정맥
+FJ2714	FMA3837	First posterior ventricular branch of right coronary artery	coronary	coronary	우관상동맥 제1뒤심실가지
+FJ2715	FMA3837	First posterior ventricular branch of right coronary artery	coronary	coronary	우관상동맥 제1뒤심실가지
+FJ2716	FMA3837	First posterior ventricular branch of right coronary artery	coronary	coronary	우관상동맥 제1뒤심실가지
+FJ2717	FMA3837	First posterior ventricular branch of right coronary artery	coronary	coronary	우관상동맥 제1뒤심실가지
+FJ2718	FMA3837	First posterior ventricular branch of right coronary artery	coronary	coronary	우관상동맥 제1뒤심실가지
+FJ2719	FMA3837	First posterior ventricular branch of right coronary artery	coronary	coronary	우관상동맥 제1뒤심실가지
+FJ2720	FMA3837	First posterior ventricular branch of right coronary artery	coronary	coronary	우관상동맥 제1뒤심실가지
+FJ2721	FMA3837	First posterior ventricular branch of right coronary artery	coronary	coronary	우관상동맥 제1뒤심실가지
+FJ2722	FMA3837	First posterior ventricular branch of right coronary artery	coronary	coronary	우관상동맥 제1뒤심실가지
+FJ2723	FMA3802	Trunk of right coronary artery	coronary	coronary	오른쪽 관상동맥 줄기
+FJ2724	FMA4714	Small cardiac vein	cardiac vein	cardiac vein	작은심장정맥
+FJ2725	FMA76767	Anterior cardiac vein	veins	veins	앞심장정맥
+FJ2727	FMA4716	Right marginal vein	cardiac vein	cardiac vein	오른모서리정맥
+FJ2728	FMA4716	Right marginal vein	cardiac vein	cardiac vein	오른모서리정맥
+FJ2729	FMA4716	Right marginal vein	cardiac vein	cardiac vein	오른모서리정맥
+FJ2730	FMA76767	Anterior cardiac vein	veins	veins	앞심장정맥
+FJ2731	FMA4714	Small cardiac vein	cardiac vein	cardiac vein	작은심장정맥
+FJ2732	FMA3892	Septal branch of anterior interventricular artery	arteries	arteries	앞심실사이동맥 중격가지
+FJ2733	FMA3892	Septal branch of anterior interventricular artery	arteries	arteries	앞심실사이동맥 중격가지
+FJ2734	FMA3892	Septal branch of anterior interventricular artery	arteries	arteries	앞심실사이동맥 중격가지
+FJ2735	FMA3847	First septal branch of right posterior interventricular artery	arteries	arteries	오른쪽 뒤심실사이동맥 제1중격가지
+FJ2736	FMA3848	Second septal branch of right posterior interventricular artery	arteries	arteries	오른쪽 뒤심실사이동맥 제2중격가지
+FJ2737	FMA3855	Trunk of left coronary artery	coronary	coronary	좌관상동맥 주간부
+FJ2738	FMA46702	Left genioglossus	muscle	muscle	왼쪽 이설근
+FJ2739	FMA46704	Left hyoglossus	muscle	muscle	왼쪽 설골설근
+FJ2740	FMA46636	Left inferior pharyngeal constrictor	muscle	muscle	왼쪽 하인두수축근
+FJ2741	FMA46729	Left levator veli palatini	muscle	muscle	왼쪽 구개범거근
+FJ2742	FMA46633	Right middle pharyngeal constrictor	muscle	muscle	오른쪽 중인두수축근
+FJ2743	FMA46672	Left palatopharyngeus	muscle	muscle	왼쪽 구개인두근
+FJ2744	FMA55620	Left pterygomandibular raphe	tendon	tendon	왼쪽 날개아래턱솔기
+FJ2745	FMA46670	Left salpingopharyngeus	muscle	muscle	왼쪽 이관인두근
+FJ2746	FMA46668	Left stylopharyngeus	muscle	muscle	왼쪽 경돌인두근
+FJ2747	FMA46632	Left superior pharyngeal constrictor	muscle	muscle	왼쪽 상인두수축근
+FJ2748	FMA46732	Left tensor veli palatini	muscle	muscle	왼쪽 구개범장근
+FJ2749	FMA55077	Pharyngeal raphe	tendon	tendon	인두솔기
+FJ2750	FMA46698	Right genioglossus	muscle	muscle	오른쪽 이설근
+FJ2751	FMA46703	Right hyoglossus	muscle	muscle	오른쪽 설골설근
+FJ2752	FMA46635	Right inferior pharyngeal constrictor	muscle	muscle	오른쪽 하인두수축근
+FJ2753	FMA46728	Right levator veli palatini	muscle	muscle	오른쪽 구개범거근
+FJ2754	FMA46634	Left middle pharyngeal constrictor	muscle	muscle	왼쪽 중인두수축근
+FJ2755	FMA46671	Right palatopharyngeus	muscle	muscle	오른쪽 구개인두근
+FJ2756	FMA55619	Right pterygomandibular raphe	tendon	tendon	오른쪽 날개아래턱솔기
+FJ2757	FMA46669	Right salpingopharyngeus	muscle	muscle	오른쪽 이관인두근
+FJ2758	FMA46667	Right stylopharyngeus	muscle	muscle	오른쪽 경돌인두근
+FJ2759	FMA46631	Right superior pharyngeal constrictor	muscle	muscle	오른쪽 상인두수축근
+FJ2760	FMA46731	Right tensor veli palatini	muscle	muscle	오른쪽 구개범장근
+FJ2761	FMA54640	Tongue	digestive	digestive	혀
+FJ2762	FMA46733	Uvular muscle	muscle	muscle	구개수근
+FJ2763	FMA72311	Left stylohyoid ligament	tendon	tendon	왼쪽 붓목뿔인대
+FJ2764	FMA72309	Right stylohyoid ligament	tendon	tendon	오른쪽 붓목뿔인대
+FJ2765	FMA59805	Left sublingual gland	digestive	digestive	왼쪽 설하선
+FJ2766	FMA59803	Left submandibular gland	digestive	digestive	왼쪽 악하선
+FJ2767	FMA59804	Right sublingual gland	digestive	digestive	오른쪽 설하선
+FJ2768	FMA59802	Right submandibular gland	digestive	digestive	오른쪽 악하선
+FJ2769	FMA9615	Cricoid cartilage	bone	bone	윤상연골
+FJ2770	FMA55130	Epiglottis	airway	airway	후두개
+FJ2771	FMA55227	Hyo-epiglottic ligament	tendon	tendon	설골후두개인대
+FJ2772	FMA52749	Hyoid bone	bone	skull	설골
+FJ2773	FMA55118	Left cuneiform cartilage	bone	bone	왼쪽 소설상연골
+FJ2774	FMA46605	Left aryepiglotticus	muscle	muscle	왼쪽 피열후두개근
+FJ2775	FMA55114	Left arytenoid cartilage	bone	bone	왼쪽 피열연골
+FJ2776	FMA55116	Left corniculate cartilage	bone	bone	왼쪽 소각연골
+FJ2777	FMA55252	Left conus elasticus	airway	airway	왼쪽 탄력원뿔
+FJ2778	FMA46581	Left lateral crico-arytenoid	muscle	muscle	왼쪽 가쪽윤상피열근
+FJ2779	FMA55141	Left lateral thyrohyoid ligament	tendon	tendon	왼쪽 가쪽 갑상설골인대
+FJ2780	FMA46585	Left oblique arytenoid	muscle	muscle	왼쪽 빗피열근
+FJ2781	FMA46614	Oblique part of left cricothyroid	muscle	muscle	왼쪽 윤상갑상근 빗부분
+FJ2782	FMA46578	Left posterior crico-arytenoid	muscle	muscle	왼쪽 후윤상피열근
+FJ2783	FMA46612	Straight part of left cricothyroid	muscle	muscle	왼쪽 윤상갑상근 곧은부분
+FJ2784	FMA46590	Left thyro-arytenoid	muscle	muscle	왼쪽 갑상피열근
+FJ2785	FMA46590	Left thyro-arytenoid	muscle	muscle	왼쪽 갑상피열근
+FJ2786	FMA55134	Left thyrohyoid membrane	tendon	tendon	왼쪽 갑상설골막
+FJ2787	FMA55246	Left vocal ligament	tendon	tendon	왼쪽 성대인대
+FJ2788	FMA46593	Left vocalis	muscle	muscle	왼쪽 성대근
+FJ2789	FMA55237	Median cricothyroid ligament	tendon	tendon	정중 윤상갑상인대
+FJ2790	FMA55138	Median thyrohyoid ligament	tendon	tendon	정중 갑상설골인대
+FJ2791	FMA46604	Right aryepiglotticus	muscle	muscle	오른쪽 피열후두개근
+FJ2792	FMA55113	Right arytenoid cartilage	bone	bone	오른쪽 피열연골
+FJ2793	FMA55115	Right corniculate cartilage	bone	bone	오른쪽 소각연골
+FJ2794	FMA55251	Right conus elasticus	airway	airway	오른쪽 탄력원뿔
+FJ2795	FMA55117	Right cuneiform cartilage	bone	bone	오른쪽 소설상연골
+FJ2796	FMA46580	Right lateral crico-arytenoid	muscle	muscle	오른쪽 가쪽윤상피열근
+FJ2797	FMA55140	Right lateral thyrohyoid ligament	tendon	tendon	오른쪽 가쪽 갑상설골인대
+FJ2798	FMA46584	Right oblique arytenoid	muscle	muscle	오른쪽 빗피열근
+FJ2799	FMA46613	Oblique part of right cricothyroid	muscle	muscle	오른쪽 윤상갑상근 빗부분
+FJ2800	FMA46577	Right posterior crico-arytenoid	muscle	muscle	오른쪽 후윤상피열근
+FJ2801	FMA46611	Straight part of right cricothyroid	muscle	muscle	오른쪽 윤상갑상근 곧은부분
+FJ2802	FMA46589	Right thyro-arytenoid	muscle	muscle	오른쪽 갑상피열근
+FJ2803	FMA46589	Right thyro-arytenoid	muscle	muscle	오른쪽 갑상피열근
+FJ2804	FMA55133	Right thyrohyoid membrane	tendon	tendon	오른쪽 갑상설골막
+FJ2805	FMA55245	Right vocal ligament	tendon	tendon	오른쪽 성대인대
+FJ2806	FMA46592	Right vocalis	muscle	muscle	오른쪽 성대근
+FJ2807	FMA55230	Thyro-epiglottic ligament	tendon	tendon	갑상후두개인대
+FJ2808	FMA55099	Thyroid cartilage	bone	bone	갑상연골
+FJ2809	FMA46582	Transverse arytenoid	muscle	muscle	가로피열근
+FJ2810	FMA7163	Skin	skin	skin	피부
+FJ2811	FMA52781	External ear	sensory	sensory	외이
+FJ2812	FMA54237	Eyebrow	hair	hair	눈썹
+FJ2813	FMA54241	Hair of head	hair	hair	두피 모발
+FJ2814	FMA59816	Lip	digestive	digestive	입술
+FJ2815	FMA54319	Pubic hair	hair	hair	음모
+FJ2816	FMA13365	Caudate lobe of liver	liver	liver	간 꼬리엽
+FJ2817	FMA7202	Gallbladder	digestive	bile	담낭
+FJ2818	FMA15739	Hepatovenous segment II	liver	liver	간 2분절
+FJ2819	FMA15741	Hepatovenous segment III	liver	liver	간 3분절
+FJ2820	FMA15742	Hepatovenous segment IV	liver	liver	간 4분절
+FJ2821	FMA15743	Hepatovenous segment V	liver	liver	간 5분절
+FJ2822	FMA15744	Hepatovenous segment VI	liver	liver	간 6분절
+FJ2823	FMA15746	Hepatovenous segment VIII	liver	liver	간 8분절
+FJ2824	FMA15746	Hepatovenous segment VIII	liver	liver	간 8분절
+FJ2881	FMA8647	Left posterior basal segmental artery	arteries	arteries	왼쪽 뒤바닥분절동맥
+FJ2882	FMA8646	Left lateral basal segmental artery	arteries	arteries	왼쪽 가쪽바닥분절동맥
+FJ2883	FMA8645	Left anterior basal segmental artery	arteries	arteries	왼쪽 앞바닥분절동맥
+FJ2884	FMA8644	Left medial basal segmental artery	arteries	arteries	왼쪽 안쪽바닥분절동맥
+FJ2885	FMA8644	Left medial basal segmental artery	arteries	arteries	왼쪽 안쪽바닥분절동맥
+FJ2886	FMA8645	Left anterior basal segmental artery	arteries	arteries	왼쪽 앞바닥분절동맥
+FJ2887	FMA8645	Left anterior basal segmental artery	arteries	arteries	왼쪽 앞바닥분절동맥
+FJ2888	FMA8642	Left superior segmental artery	arteries	arteries	왼쪽 위분절동맥
+FJ2889	FMA8642	Left superior segmental artery	arteries	arteries	왼쪽 위분절동맥
+FJ2890	FMA8642	Left superior segmental artery	arteries	arteries	왼쪽 위분절동맥
+FJ2891	FMA8642	Left superior segmental artery	arteries	arteries	왼쪽 위분절동맥
+FJ2892	FMA8647	Left posterior basal segmental artery	arteries	arteries	왼쪽 뒤바닥분절동맥
+FJ2893	FMA8642	Left superior segmental artery	arteries	arteries	왼쪽 위분절동맥
+FJ2894	FMA8642	Left superior segmental artery	arteries	arteries	왼쪽 위분절동맥
+FJ2895	FMA8642	Left superior segmental artery	arteries	arteries	왼쪽 위분절동맥
+FJ2896	FMA8640	Inferior lingular artery	arteries	arteries	아래혀구역동맥
+FJ2897	FMA8640	Inferior lingular artery	arteries	arteries	아래혀구역동맥
+FJ2898	FMA8639	Superior lingular artery	arteries	arteries	위혀구역동맥
+FJ2899	FMA8639	Superior lingular artery	arteries	arteries	위혀구역동맥
+FJ2900	FMA8639	Superior lingular artery	arteries	arteries	위혀구역동맥
+FJ2901	FMA8639	Superior lingular artery	arteries	arteries	위혀구역동맥
+FJ2902	FMA13279	Left anterior segmental artery	arteries	arteries	왼쪽 앞분절동맥
+FJ2903	FMA8647	Left posterior basal segmental artery	arteries	arteries	왼쪽 뒤바닥분절동맥
+FJ2904	FMA13279	Left anterior segmental artery	arteries	arteries	왼쪽 앞분절동맥
+FJ2905	FMA13279	Left anterior segmental artery	arteries	arteries	왼쪽 앞분절동맥
+FJ2906	FMA13279	Left anterior segmental artery	arteries	arteries	왼쪽 앞분절동맥
+FJ2907	FMA13279	Left anterior segmental artery	arteries	arteries	왼쪽 앞분절동맥
+FJ2908	FMA13279	Left anterior segmental artery	arteries	arteries	왼쪽 앞분절동맥
+FJ2909	FMA13279	Left anterior segmental artery	arteries	arteries	왼쪽 앞분절동맥
+FJ2910	FMA13279	Left anterior segmental artery	arteries	arteries	왼쪽 앞분절동맥
+FJ2911	FMA8635	Left posterior segmental artery	arteries	arteries	왼쪽 뒤분절동맥
+FJ2912	FMA8635	Left posterior segmental artery	arteries	arteries	왼쪽 뒤분절동맥
+FJ2913	FMA8635	Left posterior segmental artery	arteries	arteries	왼쪽 뒤분절동맥
+FJ2914	FMA8647	Left posterior basal segmental artery	arteries	arteries	왼쪽 뒤바닥분절동맥
+FJ2915	FMA8634	Left apical segmental artery	arteries	arteries	왼쪽 꼭대기분절동맥
+FJ2916	FMA8634	Left apical segmental artery	arteries	arteries	왼쪽 꼭대기분절동맥
+FJ2917	FMA8634	Left apical segmental artery	arteries	arteries	왼쪽 꼭대기분절동맥
+FJ2918	FMA8634	Left apical segmental artery	arteries	arteries	왼쪽 꼭대기분절동맥
+FJ2919	FMA8647	Left posterior basal segmental artery	arteries	arteries	왼쪽 뒤바닥분절동맥
+FJ2920	FMA8647	Left posterior basal segmental artery	arteries	arteries	왼쪽 뒤바닥분절동맥
+FJ2921	FMA8646	Left lateral basal segmental artery	arteries	arteries	왼쪽 가쪽바닥분절동맥
+FJ2922	FMA8646	Left lateral basal segmental artery	arteries	arteries	왼쪽 가쪽바닥분절동맥
+FJ2923	FMA8646	Left lateral basal segmental artery	arteries	arteries	왼쪽 가쪽바닥분절동맥
+FJ2924	FMA50873	Left pulmonary artery	pulmonary	pulmonary	좌폐동맥
+FJ2925	FMA49916	Left superior pulmonary vein	pulmonary vein	pulmonary vein	왼쪽 상폐정맥
+FJ2926	FMA9438	Left posterior segmental vein	veins	veins	왼쪽 뒤분절정맥
+FJ2927	FMA9438	Left posterior segmental vein	veins	veins	왼쪽 뒤분절정맥
+FJ2928	FMA9438	Left posterior segmental vein	veins	veins	왼쪽 뒤분절정맥
+FJ2929	FMA9438	Left posterior segmental vein	veins	veins	왼쪽 뒤분절정맥
+FJ2930	FMA8667	Left anterior segmental vein	veins	veins	왼쪽 앞분절정맥
+FJ2931	FMA8667	Left anterior segmental vein	veins	veins	왼쪽 앞분절정맥
+FJ2932	FMA8667	Left anterior segmental vein	veins	veins	왼쪽 앞분절정맥
+FJ2933	FMA49916	Left superior pulmonary vein	pulmonary vein	pulmonary vein	왼쪽 상폐정맥
+FJ2934	FMA8669	Inferior lingular vein	veins	veins	아래혀구역정맥
+FJ2935	FMA8669	Inferior lingular vein	veins	veins	아래혀구역정맥
+FJ2936	FMA9437	Left apical segmental vein	veins	veins	왼쪽 꼭대기분절정맥
+FJ2937	FMA8668	Superior lingular vein	veins	veins	위혀구역정맥
+FJ2938	FMA8668	Superior lingular vein	veins	veins	위혀구역정맥
+FJ2939	FMA9438	Left posterior segmental vein	veins	veins	왼쪽 뒤분절정맥
+FJ2940	FMA9438	Left posterior segmental vein	veins	veins	왼쪽 뒤분절정맥
+FJ2941	FMA9438	Left posterior segmental vein	veins	veins	왼쪽 뒤분절정맥
+FJ2942	FMA9438	Left posterior segmental vein	veins	veins	왼쪽 뒤분절정맥
+FJ2943	FMA9438	Left posterior segmental vein	veins	veins	왼쪽 뒤분절정맥
+FJ2944	FMA49913	Left inferior pulmonary vein	pulmonary vein	pulmonary vein	왼쪽 하폐정맥
+FJ2945	FMA9451	Left posterior basal segmental vein	veins	veins	왼쪽 뒤바닥분절정맥
+FJ2946	FMA9451	Left posterior basal segmental vein	veins	veins	왼쪽 뒤바닥분절정맥
+FJ2947	FMA9437	Left apical segmental vein	veins	veins	왼쪽 꼭대기분절정맥
+FJ2948	FMA9451	Left posterior basal segmental vein	veins	veins	왼쪽 뒤바닥분절정맥
+FJ2949	FMA9451	Left posterior basal segmental vein	veins	veins	왼쪽 뒤바닥분절정맥
+FJ2950	FMA49913	Left inferior pulmonary vein	pulmonary vein	pulmonary vein	왼쪽 하폐정맥
+FJ2951	FMA9450	Left lateral basal segmental vein	veins	veins	왼쪽 가쪽바닥분절정맥
+FJ2952	FMA9450	Left lateral basal segmental vein	veins	veins	왼쪽 가쪽바닥분절정맥
+FJ2953	FMA9450	Left lateral basal segmental vein	veins	veins	왼쪽 가쪽바닥분절정맥
+FJ2954	FMA9450	Left lateral basal segmental vein	veins	veins	왼쪽 가쪽바닥분절정맥
+FJ2955	FMA49913	Left inferior pulmonary vein	pulmonary vein	pulmonary vein	왼쪽 하폐정맥
+FJ2956	FMA8678	Left anterior basal segmental vein	veins	veins	왼쪽 앞바닥분절정맥
+FJ2957	FMA8678	Left anterior basal segmental vein	veins	veins	왼쪽 앞바닥분절정맥
+FJ2958	FMA9437	Left apical segmental vein	veins	veins	왼쪽 꼭대기분절정맥
+FJ2959	FMA8678	Left anterior basal segmental vein	veins	veins	왼쪽 앞바닥분절정맥
+FJ2960	FMA8678	Left anterior basal segmental vein	veins	veins	왼쪽 앞바닥분절정맥
+FJ2961	FMA9437	Left apical segmental vein	veins	veins	왼쪽 꼭대기분절정맥
+FJ2962	FMA9437	Left apical segmental vein	veins	veins	왼쪽 꼭대기분절정맥
+FJ2963	FMA9437	Left apical segmental vein	veins	veins	왼쪽 꼭대기분절정맥
+FJ2964	FMA9437	Left apical segmental vein	veins	veins	왼쪽 꼭대기분절정맥
+FJ2965	FMA9438	Left posterior segmental vein	veins	veins	왼쪽 뒤분절정맥
+FJ2966	FMA8612	Pulmonary trunk	pulmonary	pulmonary	폐동맥 줄기
+FJ2967	FMA68662	Apical part of right apical segmental artery	arteries	arteries	오른쪽 꼭대기분절동맥 꼭대기부분
+FJ2968	FMA68670	Apical part of right posterior segmental artery	arteries	arteries	오른쪽 뒤분절동맥 꼭대기부분
+FJ2969	FMA68670	Apical part of right posterior segmental artery	arteries	arteries	오른쪽 뒤분절동맥 꼭대기부분
+FJ2970	FMA68673	Posterior part of right posterior segmental artery	arteries	arteries	오른쪽 뒤분절동맥 뒷부분
+FJ2971	FMA68673	Posterior part of right posterior segmental artery	arteries	arteries	오른쪽 뒤분절동맥 뒷부분
+FJ2972	FMA68673	Posterior part of right posterior segmental artery	arteries	arteries	오른쪽 뒤분절동맥 뒷부분
+FJ2973	FMA68197	Right upper lobar artery	arteries	arteries	오른쪽 위엽동맥
+FJ2974	FMA68677	Posterior branch of right anterior segmental artery	arteries	arteries	오른쪽 앞분절동맥 뒤가지
+FJ2975	FMA68683	Anterior branch of right anterior segmental artery	arteries	arteries	오른쪽 앞분절동맥 앞가지
+FJ2976	FMA68683	Anterior branch of right anterior segmental artery	arteries	arteries	오른쪽 앞분절동맥 앞가지
+FJ2977	FMA68683	Anterior branch of right anterior segmental artery	arteries	arteries	오른쪽 앞분절동맥 앞가지
+FJ2978	FMA68665	Anterior part of right apical segmental artery	arteries	arteries	오른쪽 꼭대기분절동맥 앞부분
+FJ2979	FMA68683	Anterior branch of right anterior segmental artery	arteries	arteries	오른쪽 앞분절동맥 앞가지
+FJ2980	FMA68677	Posterior branch of right anterior segmental artery	arteries	arteries	오른쪽 앞분절동맥 뒤가지
+FJ2981	FMA68677	Posterior branch of right anterior segmental artery	arteries	arteries	오른쪽 앞분절동맥 뒤가지
+FJ2982	FMA68691	Anterior branch of lateral segmental artery	arteries	arteries	가쪽분절동맥 앞가지
+FJ2983	FMA68690	Posterior branch of lateral segmental artery	arteries	arteries	가쪽분절동맥 뒤가지
+FJ2984	FMA68690	Posterior branch of lateral segmental artery	arteries	arteries	가쪽분절동맥 뒤가지
+FJ2985	FMA68691	Anterior branch of lateral segmental artery	arteries	arteries	가쪽분절동맥 앞가지
+FJ2986	FMA68693	Superior branch of medial segmental artery	arteries	arteries	안쪽분절동맥 위가지
+FJ2987	FMA68694	Inferior branch of medial segmental artery	arteries	arteries	안쪽분절동맥 아래가지
+FJ2988	FMA68694	Inferior branch of medial segmental artery	arteries	arteries	안쪽분절동맥 아래가지
+FJ2989	FMA68665	Anterior part of right apical segmental artery	arteries	arteries	오른쪽 꼭대기분절동맥 앞부분
+FJ2990	FMA68693	Superior branch of medial segmental artery	arteries	arteries	안쪽분절동맥 위가지
+FJ2991	FMA68712	Lateral branch of right superior segmental artery	arteries	arteries	오른쪽 위분절동맥 가쪽가지
+FJ2992	FMA68712	Lateral branch of right superior segmental artery	arteries	arteries	오른쪽 위분절동맥 가쪽가지
+FJ2993	FMA68712	Lateral branch of right superior segmental artery	arteries	arteries	오른쪽 위분절동맥 가쪽가지
+FJ2994	FMA68706	Medial branch of right superior segmental artery	arteries	arteries	오른쪽 위분절동맥 안쪽가지
+FJ2995	FMA68706	Medial branch of right superior segmental artery	arteries	arteries	오른쪽 위분절동맥 안쪽가지
+FJ2996	FMA68706	Medial branch of right superior segmental artery	arteries	arteries	오른쪽 위분절동맥 안쪽가지
+FJ2997	FMA68709	Superior branch of right superior segmental artery	arteries	arteries	오른쪽 위분절동맥 위가지
+FJ2998	FMA68709	Superior branch of right superior segmental artery	arteries	arteries	오른쪽 위분절동맥 위가지
+FJ2999	FMA68709	Superior branch of right superior segmental artery	arteries	arteries	오른쪽 위분절동맥 위가지
+FJ3000	FMA68665	Anterior part of right apical segmental artery	arteries	arteries	오른쪽 꼭대기분절동맥 앞부분
+FJ3001	FMA68725	Lateral branch of right anterior basal segmental artery	arteries	arteries	오른쪽 앞바닥분절동맥 가쪽가지
+FJ3002	FMA68723	Basal branch of right anterior basal segmental artery	arteries	arteries	오른쪽 앞바닥분절동맥 바닥가지
+FJ3003	FMA68723	Basal branch of right anterior basal segmental artery	arteries	arteries	오른쪽 앞바닥분절동맥 바닥가지
+FJ3004	FMA68728	Lateral branch of right lateral basal segmental artery	arteries	arteries	오른쪽 가쪽바닥분절동맥 가쪽가지
+FJ3005	FMA68728	Lateral branch of right lateral basal segmental artery	arteries	arteries	오른쪽 가쪽바닥분절동맥 가쪽가지
+FJ3006	FMA68728	Lateral branch of right lateral basal segmental artery	arteries	arteries	오른쪽 가쪽바닥분절동맥 가쪽가지
+FJ3007	FMA68728	Lateral branch of right lateral basal segmental artery	arteries	arteries	오른쪽 가쪽바닥분절동맥 가쪽가지
+FJ3008	FMA68741	Mediobasal branch of right posterior basal segmental artery	arteries	arteries	오른쪽 뒤바닥분절동맥 안쪽바닥가지
+FJ3009	FMA68735	Accessory subsuperior branch of right posterior basal segmental artery	arteries	arteries	오른쪽 뒤바닥분절동맥 부가지
+FJ3010	FMA68735	Accessory subsuperior branch of right posterior basal segmental artery	arteries	arteries	오른쪽 뒤바닥분절동맥 부가지
+FJ3011	FMA68665	Anterior part of right apical segmental artery	arteries	arteries	오른쪽 꼭대기분절동맥 앞부분
+FJ3012	FMA68741	Mediobasal branch of right posterior basal segmental artery	arteries	arteries	오른쪽 뒤바닥분절동맥 안쪽바닥가지
+FJ3013	FMA68738	Laterobasal branch of right posterior basal segmental artery	arteries	arteries	오른쪽 뒤바닥분절동맥 가쪽바닥가지
+FJ3014	FMA68738	Laterobasal branch of right posterior basal segmental artery	arteries	arteries	오른쪽 뒤바닥분절동맥 가쪽바닥가지
+FJ3015	FMA68662	Apical part of right apical segmental artery	arteries	arteries	오른쪽 꼭대기분절동맥 꼭대기부분
+FJ3016	FMA68662	Apical part of right apical segmental artery	arteries	arteries	오른쪽 꼭대기분절동맥 꼭대기부분
+FJ3017	FMA68662	Apical part of right apical segmental artery	arteries	arteries	오른쪽 꼭대기분절동맥 꼭대기부분
+FJ3018	FMA68670	Apical part of right posterior segmental artery	arteries	arteries	오른쪽 뒤분절동맥 꼭대기부분
+FJ3019	FMA50872	Right pulmonary artery	pulmonary	pulmonary	우폐동맥
+FJ3020	FMA49914	Right superior pulmonary vein	pulmonary vein	pulmonary vein	오른쪽 상폐정맥
+FJ3021	FMA68928	Inferior part of right anterior segmental vein	veins	veins	오른쪽 앞분절정맥 아래부분
+FJ3022	FMA8663	Right posterior segmental vein	veins	veins	오른쪽 뒤분절정맥
+FJ3023	FMA8663	Right posterior segmental vein	veins	veins	오른쪽 뒤분절정맥
+FJ3024	FMA8663	Right posterior segmental vein	veins	veins	오른쪽 뒤분절정맥
+FJ3025	FMA8663	Right posterior segmental vein	veins	veins	오른쪽 뒤분절정맥
+FJ3026	FMA8663	Right posterior segmental vein	veins	veins	오른쪽 뒤분절정맥
+FJ3027	FMA68926	Superior part of right anterior segmental vein	veins	veins	오른쪽 앞분절정맥 위부분
+FJ3028	FMA8662	Right anterior segmental vein	veins	veins	오른쪽 앞분절정맥
+FJ3029	FMA8662	Right anterior segmental vein	veins	veins	오른쪽 앞분절정맥
+FJ3030	FMA68982	Superior part of medial segmental vein	veins	veins	안쪽분절정맥 위부분
+FJ3031	FMA68880	Trunk of right apical segmental vein	veins	veins	오른쪽 꼭대기분절정맥 줄기
+FJ3032	FMA68983	Inferior part of medial segmental vein	veins	veins	안쪽분절정맥 아래부분
+FJ3033	FMA68983	Inferior part of medial segmental vein	veins	veins	안쪽분절정맥 아래부분
+FJ3034	FMA68945	Anterior part of lateral segmental vein	veins	veins	가쪽분절정맥 앞부분
+FJ3035	FMA68945	Anterior part of lateral segmental vein	veins	veins	가쪽분절정맥 앞부분
+FJ3036	FMA68945	Anterior part of lateral segmental vein	veins	veins	가쪽분절정맥 앞부분
+FJ3037	FMA68944	Posterior part of lateral segmental vein	veins	veins	가쪽분절정맥 뒷부분
+FJ3038	FMA68944	Posterior part of lateral segmental vein	veins	veins	가쪽분절정맥 뒷부분
+FJ3039	FMA68944	Posterior part of lateral segmental vein	veins	veins	가쪽분절정맥 뒷부분
+FJ3040	FMA49911	Right inferior pulmonary vein	pulmonary vein	pulmonary vein	오른쪽 하폐정맥
+FJ3041	FMA9428	Right posterior basal segmental vein	veins	veins	오른쪽 뒤바닥분절정맥
+FJ3042	FMA68921	Anterior part of right apical segmental vein	veins	veins	오른쪽 꼭대기분절정맥 앞부분
+FJ3043	FMA9428	Right posterior basal segmental vein	veins	veins	오른쪽 뒤바닥분절정맥
+FJ3044	FMA9428	Right posterior basal segmental vein	veins	veins	오른쪽 뒤바닥분절정맥
+FJ3045	FMA9428	Right posterior basal segmental vein	veins	veins	오른쪽 뒤바닥분절정맥
+FJ3046	FMA9428	Right posterior basal segmental vein	veins	veins	오른쪽 뒤바닥분절정맥
+FJ3047	FMA9428	Right posterior basal segmental vein	veins	veins	오른쪽 뒤바닥분절정맥
+FJ3048	FMA9428	Right posterior basal segmental vein	veins	veins	오른쪽 뒤바닥분절정맥
+FJ3049	FMA8673	Right anterior basal segmental vein	veins	veins	오른쪽 앞바닥분절정맥
+FJ3050	FMA8670	Right superior segmental vein	veins	veins	오른쪽 위분절정맥
+FJ3051	FMA8670	Right superior segmental vein	veins	veins	오른쪽 위분절정맥
+FJ3052	FMA8670	Right superior segmental vein	veins	veins	오른쪽 위분절정맥
+FJ3053	FMA68921	Anterior part of right apical segmental vein	veins	veins	오른쪽 꼭대기분절정맥 앞부분
+FJ3054	FMA9422	Right medial basal segmental vein	veins	veins	오른쪽 안쪽바닥분절정맥
+FJ3055	FMA9422	Right medial basal segmental vein	veins	veins	오른쪽 안쪽바닥분절정맥
+FJ3056	FMA8673	Right anterior basal segmental vein	veins	veins	오른쪽 앞바닥분절정맥
+FJ3057	FMA9428	Right posterior basal segmental vein	veins	veins	오른쪽 뒤바닥분절정맥
+FJ3058	FMA9428	Right posterior basal segmental vein	veins	veins	오른쪽 뒤바닥분절정맥
+FJ3059	FMA9425	Right lateral basal segmental vein	veins	veins	오른쪽 가쪽바닥분절정맥
+FJ3060	FMA9425	Right lateral basal segmental vein	veins	veins	오른쪽 가쪽바닥분절정맥
+FJ3061	FMA9425	Right lateral basal segmental vein	veins	veins	오른쪽 가쪽바닥분절정맥
+FJ3062	FMA9425	Right lateral basal segmental vein	veins	veins	오른쪽 가쪽바닥분절정맥
+FJ3063	FMA8670	Right superior segmental vein	veins	veins	오른쪽 위분절정맥
+FJ3064	FMA8681	Apical part of right apical segmental vein	veins	veins	오른쪽 꼭대기분절정맥 꼭대기부분
+FJ3065	FMA8670	Right superior segmental vein	veins	veins	오른쪽 위분절정맥
+FJ3066	FMA8670	Right superior segmental vein	veins	veins	오른쪽 위분절정맥
+FJ3067	FMA8681	Apical part of right apical segmental vein	veins	veins	오른쪽 꼭대기분절정맥 꼭대기부분
+FJ3068	FMA8681	Apical part of right apical segmental vein	veins	veins	오른쪽 꼭대기분절정맥 꼭대기부분
+FJ3069	FMA8663	Right posterior segmental vein	veins	veins	오른쪽 뒤분절정맥
+FJ3070	FMA8663	Right posterior segmental vein	veins	veins	오른쪽 뒤분절정맥
+FJ3071	FMA71867	Anterior superior tributary of right hepatic biliary tree	bile	bile	오른쪽 간내담관 앞위가지
+FJ3072	FMA71868	Anterior inferior tributary of right hepatic biliary tree	bile	bile	오른쪽 간내담관 앞아래가지
+FJ3073	FMA15420	Anterior superior segmental branch of right portal vein	veins	veins	오른쪽 문맥 앞위분절가지
+FJ3074	FMA15421	Anterior inferior segmental branch of right portal vein	veins	veins	오른쪽 문맥 앞아래분절가지
+FJ3075	FMA70443	Anterior inferior segmental hepatic artery	arteries	arteries	간동맥 앞아래분절가지
+FJ3076	FMA70442	Anterior superior segmental hepatic artery	arteries	arteries	간동맥 앞위분절가지
+FJ3077	FMA70455	Caudate lobe branch of left hepatic artery	arteries	arteries	왼쪽 간동맥 꼬리엽가지
+FJ3078	FMA14771	Common hepatic artery	arteries	arteries	총간동맥
+FJ3079	FMA14668	Common hepatic duct	bile	bile	총간관
+FJ3080	FMA14539	Cystic duct	digestive	bile	담낭관
+FJ3081	FMA14772	Hepatic artery proper	arteries	arteries	고유간동맥
+FJ3082	FMA71904	Pre-hepatic portal vein	veins	veins	간전문맥
+FJ3083	FMA15800	Anterior inferior segmental tributary of middle hepatic vein	veins	veins	중간정맥 앞아래분절 유입지
+FJ3084	FMA15801	Medial inferior segmental tributary of middle hepatic vein	veins	veins	중간정맥 안쪽아래분절 유입지
+FJ3085	FMA15801	Medial inferior segmental tributary of middle hepatic vein	veins	veins	중간정맥 안쪽아래분절 유입지
+FJ3086	FMA15800	Anterior inferior segmental tributary of middle hepatic vein	veins	veins	중간정맥 앞아래분절 유입지
+FJ3088	FMA71887	Lateral superior tributary of left hepatic biliary tree	bile	bile	왼쪽 간내담관 가쪽위가지
+FJ3089	FMA71888	Lateral inferior tributary of left hepatic biliary tree	bile	bile	왼쪽 간내담관 가쪽아래가지
+FJ3090	FMA71887	Lateral superior tributary of left hepatic biliary tree	bile	bile	왼쪽 간내담관 가쪽위가지
+FJ3091	FMA70452	Lateral superior segmental hepatic artery	arteries	arteries	간동맥 가쪽위분절가지
+FJ3092	FMA70453	Lateral inferior segmental hepatic artery	arteries	arteries	간동맥 가쪽아래분절가지
+FJ3093	FMA70452	Lateral superior segmental hepatic artery	arteries	arteries	간동맥 가쪽위분절가지
+FJ3094	FMA76903	Left duct of caudate lobe of liver	bile	bile	왼쪽 간 꼬리엽관
+FJ3095	FMA70457	Trunk of left hepatic artery	arteries	arteries	왼쪽 간동맥 줄기
+FJ3096	FMA14670	Left hepatic duct	bile	bile	왼쪽 간관
+FJ3097	FMA15804	Lateral inferior segmental tributary of left hepatic vein	veins	veins	왼쪽 간정맥 가쪽아래분절 유입지
+FJ3098	FMA15803	Lateral superior segmental tributary of left hepatic vein	veins	veins	왼쪽 간정맥 가쪽위분절 유입지
+FJ3099	FMA15804	Lateral inferior segmental tributary of left hepatic vein	veins	veins	왼쪽 간정맥 가쪽아래분절 유입지
+FJ3100	FMA15804	Lateral inferior segmental tributary of left hepatic vein	veins	veins	왼쪽 간정맥 가쪽아래분절 유입지
+FJ3101	FMA15802	Medial superior segmental tributary of left hepatic vein	veins	veins	왼쪽 간정맥 안쪽위분절 유입지
+FJ3102	FMA82697	Trunk of left portal vein	veins	veins	왼쪽 문맥 줄기
+FJ3103	FMA71886	Medial inferior tributary of left hepatic biliary tree	bile	bile	왼쪽 간내담관 안쪽아래가지
+FJ3104	FMA71885	Medial superior tributary of left hepatic biliary tree	bile	bile	왼쪽 간내담관 안쪽위가지
+FJ3105	FMA71885	Medial superior tributary of left hepatic biliary tree	bile	bile	왼쪽 간내담관 안쪽위가지
+FJ3106	FMA70450	Medial inferior segmental hepatic artery	arteries	arteries	간동맥 안쪽아래분절가지
+FJ3107	FMA70449	Medial superior segmental hepatic artery	arteries	arteries	간동맥 안쪽위분절가지
+FJ3108	FMA71870	Posterior inferior tributary of right hepatic biliary tree	bile	bile	오른쪽 간내담관 뒤아래가지
+FJ3109	FMA71869	Posterior superior tributary of right hepatic biliary tree	bile	bile	오른쪽 간내담관 뒤위가지
+FJ3110	FMA71869	Posterior superior tributary of right hepatic biliary tree	bile	bile	오른쪽 간내담관 뒤위가지
+FJ3111	FMA15424	Posterior inferior segmental branch of right portal vein	veins	veins	오른쪽 문맥 뒤아래분절가지
+FJ3112	FMA15423	Posterior superior segmental branch of right portal vein	veins	veins	오른쪽 문맥 뒤위분절가지
+FJ3113	FMA15423	Posterior superior segmental branch of right portal vein	veins	veins	오른쪽 문맥 뒤위분절가지
+FJ3114	FMA70446	Posterior inferior segmental hepatic artery	arteries	arteries	간동맥 뒤아래분절가지
+FJ3115	FMA70445	Posterior superior segmental hepatic artery	arteries	arteries	간동맥 뒤위분절가지
+FJ3116	FMA70445	Posterior superior segmental hepatic artery	arteries	arteries	간동맥 뒤위분절가지
+FJ3117	FMA70456	Trunk of right hepatic artery	arteries	arteries	오른쪽 간동맥 줄기
+FJ3118	FMA15797	Posterior inferior segmental tributary of right hepatic vein	veins	veins	오른쪽 간정맥 뒤아래분절 유입지
+FJ3119	FMA15796	Posterior superior segmental tributary of right hepatic vein	veins	veins	오른쪽 간정맥 뒤위분절 유입지
+FJ3120	FMA15797	Posterior inferior segmental tributary of right hepatic vein	veins	veins	오른쪽 간정맥 뒤아래분절 유입지
+FJ3121	FMA15798	Anterior superior segmental tributary of right hepatic vein	veins	veins	오른쪽 간정맥 앞위분절 유입지
+FJ3122	FMA82695	Trunk of right portal vein	veins	veins	오른쪽 문맥 줄기
+FJ3123	FMA14669	Right hepatic duct	bile	bile	오른쪽 간관
+FJ3124	FMA15425	Caudate lobe branch of left portal vein	veins	veins	왼쪽 문맥 꼬리엽가지
+FJ3125	FMA15432	Lateral inferior segmental branch of left portal vein	veins	veins	왼쪽 문맥 가쪽아래분절가지
+FJ3126	FMA15431	Lateral superior segmental branch of left portal vein	veins	veins	왼쪽 문맥 가쪽위분절가지
+FJ3127	FMA15428	Medial superior segmental branch of left portal vein	veins	veins	왼쪽 문맥 안쪽위분절가지
+FJ3128	FMA15429	Medial inferior segmental branch of left portal vein	veins	veins	왼쪽 문맥 안쪽아래분절가지
+FJ3129	FMA15630	Left adrenal gland	endocrine	endocrine	왼쪽 부신
+FJ3130	FMA15629	Right adrenal gland	endocrine	endocrine	오른쪽 부신
+FJ3131	FMA13295	Diaphragm	muscle	muscle	횡격막
+FJ3132	FMA19618	Corpus cavernosum of penis	urinary	reproductive	음경해면체
+FJ3133	FMA19617	Corpus spongiosum of penis	urinary	reproductive	요도해면체
+FJ3134	FMA18247	Glans penis	urinary	reproductive	귀두
+FJ3135	FMA19236	Left deferent duct	urinary	reproductive	왼쪽 정관
+FJ3136	FMA18257	Left epididymis	urinary	reproductive	왼쪽 부고환
+FJ3137	FMA19388	Left seminal vesicle	urinary	reproductive	왼쪽 정낭
+FJ3138	FMA7212	Left testis	urinary	reproductive	왼쪽 고환
+FJ3139	FMA9600	Prostate	urinary	reproductive	전립선
+FJ3140	FMA19235	Right deferent duct	urinary	reproductive	오른쪽 정관
+FJ3141	FMA18256	Right epididymis	urinary	reproductive	오른쪽 부고환
+FJ3142	FMA7211	Right testis	urinary	reproductive	오른쪽 고환
+FJ3143	FMA19387	Right seminal vesicle	urinary	reproductive	오른쪽 정낭
+FJ3144	FMA15572	Left ureter	urinary	urinary	왼쪽 요관
+FJ3145	FMA7205	Left kidney	kidney	kidney	왼쪽 신장
+FJ3146	FMA15571	Right ureter	urinary	urinary	오른쪽 요관
+FJ3147	FMA7204	Right kidney	kidney	kidney	오른쪽 신장
+FJ3148	FMA19667	Urethra	urinary	urinary	요도
+FJ3149	FMA15900	Urinary bladder	urinary	urinary	방광
+FJ3150	FMA71195	Left lobe of thymus	endocrine	endocrine	왼쪽 흉선엽
+FJ3151	FMA71194	Right lobe of thymus	endocrine	endocrine	오른쪽 흉선엽
+FJ3152	FMA16586	Right hip bone	bone	pelvis	오른쪽 볼기뼈
+FJ3153	FMA7488	Xiphoid process	bone	thorax	검상돌기
+FJ3154	FMA10037	Tenth thoracic vertebra	bone	spine	제10흉추
+FJ3155	FMA10059	Eleventh thoracic vertebra	bone	spine	제11흉추
+FJ3156	FMA10081	Twelfth thoracic vertebra	bone	spine	제12흉추
+FJ3157	FMA13072	First lumbar vertebra	bone	spine	제1요추
+FJ3158	FMA9165	First thoracic vertebra	bone	spine	제1흉추
+FJ3159	FMA13073	Second lumbar vertebra	bone	spine	제2요추
+FJ3160	FMA9187	Second thoracic vertebra	bone	spine	제2흉추
+FJ3161	FMA12521	Third cervical vertebra	bone	spine	제3경추
+FJ3162	FMA13074	Third lumbar vertebra	bone	spine	제3요추
+FJ3163	FMA9209	Third thoracic vertebra	bone	spine	제3흉추
+FJ3164	FMA12522	Fourth cervical vertebra	bone	spine	제4경추
+FJ3165	FMA13075	Fourth lumbar vertebra	bone	spine	제4요추
+FJ3166	FMA9248	Fourth thoracic vertebra	bone	spine	제4흉추
+FJ3167	FMA12523	Fifth cervical vertebra	bone	spine	제5경추
+FJ3168	FMA13076	Fifth lumbar vertebra	bone	spine	제5요추
+FJ3169	FMA9922	Fifth thoracic vertebra	bone	spine	제5흉추
+FJ3170	FMA12524	Sixth cervical vertebra	bone	spine	제6경추
+FJ3171	FMA9945	Sixth thoracic vertebra	bone	spine	제6흉추
+FJ3172	FMA12525	Seventh cervical vertebra	bone	spine	제7경추
+FJ3173	FMA9968	Seventh thoracic vertebra	bone	spine	제7흉추
+FJ3174	FMA9991	Eighth thoracic vertebra	bone	spine	제8흉추
+FJ3175	FMA10014	Ninth thoracic vertebra	bone	spine	제9흉추
+FJ3176	FMA12519	Atlas	bone	spine	첫째 목뼈
+FJ3177	FMA12520	Axis	bone	spine	제2경추 · 중쇠뼈
+FJ3178	FMA7487	Body of sternum	bone	thorax	흉골체
+FJ3179	FMA32653	Distal phalanx of left second toe	bone	leg bones	왼쪽 제2발가락 원위지골
+FJ3180	FMA32655	Distal phalanx of left third toe	bone	leg bones	왼쪽 제3발가락 원위지골
+FJ3181	FMA32657	Distal phalanx of left fourth toe	bone	leg bones	왼쪽 제4발가락 원위지골
+FJ3182	FMA32651	Distal phalanx of left big toe	bone	leg bones	왼쪽 엄지발가락 원위지골
+FJ3183	FMA23953	Distal phalanx of left index finger	bone	arm bones	왼쪽 검지 원위지골
+FJ3184	FMA23959	Distal phalanx of left little finger	bone	arm bones	왼쪽 새끼손가락 원위지골
+FJ3185	FMA32659	Distal phalanx of left little toe	bone	leg bones	왼쪽 새끼발가락 원위지골
+FJ3186	FMA23955	Distal phalanx of left middle finger	bone	arm bones	왼쪽 중지 원위지골
+FJ3187	FMA23957	Distal phalanx of left ring finger	bone	arm bones	왼쪽 약지 원위지골
+FJ3188	FMA23951	Distal phalanx of left thumb	bone	arm bones	왼쪽 엄지 원위지골
+FJ3189	FMA32652	Distal phalanx of right second toe	bone	leg bones	오른쪽 제2발가락 원위지골
+FJ3190	FMA32654	Distal phalanx of right third toe	bone	leg bones	오른쪽 제3발가락 원위지골
+FJ3191	FMA32656	Distal phalanx of right fourth toe	bone	leg bones	오른쪽 제4발가락 원위지골
+FJ3192	FMA32650	Distal phalanx of right big toe	bone	leg bones	오른쪽 엄지발가락 원위지골
+FJ3193	FMA24460	Distal phalanx of right index finger	bone	arm bones	오른쪽 검지 원위지골
+FJ3194	FMA24463	Distal phalanx of right little finger	bone	arm bones	오른쪽 새끼손가락 원위지골
+FJ3195	FMA32658	Distal phalanx of right little toe	bone	leg bones	오른쪽 새끼발가락 원위지골
+FJ3196	FMA24461	Distal phalanx of right middle finger	bone	arm bones	오른쪽 중지 원위지골
+FJ3197	FMA24462	Distal phalanx of right ring finger	bone	arm bones	오른쪽 약지 원위지골
+FJ3198	FMA24459	Distal phalanx of right thumb	bone	arm bones	오른쪽 엄지 원위지골
+FJ3199	FMA52740	Ethmoid	bone	skull	사골
+FJ3200	FMA52734	Frontal bone	bone	skull	이마뼈
+FJ3201	FMA52749	Hyoid bone	bone	skull	설골
+FJ3202	FMA25058	Intervertebral disk of axis	bone	discs	제2경추 추간판
+FJ3203	FMA13501	Intervertebral disk of fourth thoracic vertebra	bone	discs	제4흉추 추간판
+FJ3204	FMA13502	Intervertebral disk of fifth thoracic vertebra	bone	discs	제5흉추 추간판
+FJ3205	FMA13503	Intervertebral disk of sixth thoracic vertebra	bone	discs	제6흉추 추간판
+FJ3206	FMA13504	Intervertebral disk of seventh thoracic vertebra	bone	discs	제7흉추 추간판
+FJ3207	FMA13505	Intervertebral disk of eighth thoracic vertebra	bone	discs	제8흉추 추간판
+FJ3208	FMA13506	Intervertebral disk of ninth thoracic vertebra	bone	discs	제9흉추 추간판
+FJ3209	FMA13507	Intervertebral disk of tenth thoracic vertebra	bone	discs	제10흉추 추간판
+FJ3210	FMA13508	Intervertebral disk of eleventh thoracic vertebra	bone	discs	제11흉추 추간판
+FJ3211	FMA10446	Intervertebral disk	bone	discs	추간판
+FJ3212	FMA16033	Intervertebral disk of first lumbar vertebra	bone	discs	제1요추 추간판
+FJ3213	FMA13896	Intervertebral disk of third cervical vertebra	bone	discs	제3경추 추간판
+FJ3214	FMA16034	Intervertebral disk of second lumbar vertebra	bone	discs	제2요추 추간판
+FJ3215	FMA16035	Intervertebral disk of third lumbar vertebra	bone	discs	제3요추 추간판
+FJ3216	FMA16036	Intervertebral disk of fourth lumbar vertebra	bone	discs	제4요추 추간판
+FJ3217	FMA16037	Intervertebral disk of fifth lumbar vertebra	bone	discs	제5요추 추간판
+FJ3218	FMA13897	Intervertebral disk of fourth cervical vertebra	bone	discs	제4경추 추간판
+FJ3219	FMA13898	Intervertebral disk of fifth cervical vertebra	bone	discs	제5경추 추간판
+FJ3220	FMA13899	Intervertebral disk of sixth cervical vertebra	bone	discs	제6경추 추간판
+FJ3221	FMA13900	Intervertebral disk of seventh cervical vertebra	bone	discs	제7경추 추간판
+FJ3222	FMA10458	Intervertebral disk of first thoracic vertebra	bone	discs	제1흉추 추간판
+FJ3223	FMA13495	Intervertebral disk of second thoracic vertebra	bone	discs	제2흉추 추간판
+FJ3224	FMA13500	Intervertebral disk of third thoracic vertebra	bone	discs	제3흉추 추간판
+FJ3225	FMA8472	Left tenth rib	bone	thorax	왼쪽 제10늑골
+FJ3226	FMA8532	Left eleventh rib	bone	thorax	왼쪽 제11늑골
+FJ3227	FMA8534	Left twelfth rib	bone	thorax	왼쪽 제12늑골
+FJ3228	FMA7987	Left first rib	bone	thorax	왼쪽 제1늑골
+FJ3229	FMA8012	Left second rib	bone	thorax	왼쪽 제2늑골
+FJ3230	FMA8039	Left third rib	bone	thorax	왼쪽 제3늑골
+FJ3231	FMA8148	Left fourth rib	bone	thorax	왼쪽 제4늑골
+FJ3232	FMA8093	Left fifth rib	bone	thorax	왼쪽 제5늑골
+FJ3233	FMA8202	Left sixth rib	bone	thorax	왼쪽 제6늑골
+FJ3234	FMA8256	Left seventh rib	bone	thorax	왼쪽 제7늑골
+FJ3235	FMA8310	Left eighth rib	bone	thorax	왼쪽 제8늑골
+FJ3236	FMA8391	Left ninth rib	bone	thorax	왼쪽 제9늑골
+FJ3237	FMA13323	Left clavicle	bone	arm bones	왼쪽 쇄골
+FJ3239	FMA8005	Left first costal cartilage	bone	thorax	왼쪽 제1늑연골
+FJ3240	FMA24465	Left first metacarpal bone	bone	arm bones	왼쪽 제1중수골
+FJ3241	FMA24508	Left first metatarsal bone	bone	leg bones	왼쪽 제1중족골
+FJ3242	FMA8031	Left second costal cartilage	bone	thorax	왼쪽 제2늑연골
+FJ3243	FMA24467	Left second metacarpal bone	bone	arm bones	왼쪽 제2중수골
+FJ3244	FMA24510	Left second metatarsal bone	bone	leg bones	왼쪽 제2중족골
+FJ3245	FMA8058	Left third costal cartilage	bone	thorax	왼쪽 제3늑연골
+FJ3246	FMA24469	Left third metacarpal bone	bone	arm bones	왼쪽 제3중수골
+FJ3247	FMA24512	Left third metatarsal bone	bone	leg bones	왼쪽 제3중족골
+FJ3248	FMA8167	Left fourth costal cartilage	bone	thorax	왼쪽 제4늑연골
+FJ3249	FMA24471	Left fourth metacarpal bone	bone	arm bones	왼쪽 제4중수골
+FJ3250	FMA24514	Left fourth metatarsal bone	bone	leg bones	왼쪽 제4중족골
+FJ3251	FMA8112	Left fifth costal cartilage	bone	thorax	왼쪽 제5늑연골
+FJ3252	FMA24473	Left fifth metacarpal bone	bone	arm bones	왼쪽 제5중수골
+FJ3253	FMA24516	Left fifth metatarsal bone	bone	leg bones	왼쪽 제5중족골
+FJ3254	FMA8221	Left sixth costal cartilage	bone	thorax	왼쪽 제6늑연골
+FJ3255	FMA8275	Left seventh costal cartilage	bone	thorax	왼쪽 제7늑연골
+FJ3256	FMA24498	Left calcaneus	bone	leg bones	왼쪽 종골
+FJ3257	FMA24447	Left capitate	bone	arm bones	왼쪽 유두골
+FJ3258	FMA24529	Left cuboid bone	bone	leg bones	왼쪽 입방골
+FJ3259	FMA24475	Left femur	bone	leg bones	왼쪽 대퇴골
+FJ3260	FMA24481	Left fibula	bone	leg bones	왼쪽 비골
+FJ3261	FMA24449	Left hamate	bone	arm bones	왼쪽 유구골
+FJ3262	FMA23131	Left humerus	bone	arm bones	왼쪽 상완골
+FJ3263	FMA54738	Left inferior nasal concha	bone	skull	왼쪽 아래코선반
+FJ3264	FMA24524	Left intermediate cuneiform bone	bone	leg bones	왼쪽 중간쐐기뼈
+FJ3265	FMA53646	Left lacrimal bone	bone	skull	왼쪽 눈물뼈
+FJ3266	FMA45098	Sesamoid bone of left foot	bone	leg bones	왼쪽 발 종자골
+FJ3267	FMA24526	Left lateral cuneiform bone	bone	leg bones	왼쪽 가쪽쐐기뼈
+FJ3268	FMA24438	Left lunate	bone	arm bones	왼쪽 월상골
+FJ3269	FMA53650	Left maxilla	bone	skull	왼쪽 위턱뼈
+FJ3270	FMA45098	Sesamoid bone of left foot	bone	leg bones	왼쪽 발 종자골
+FJ3271	FMA24522	Left medial cuneiform bone	bone	leg bones	왼쪽 안쪽쐐기뼈
+FJ3272	FMA53648	Left nasal bone	bone	skull	왼쪽 코뼈
+FJ3273	FMA53656	Left palatine bone	bone	skull	왼쪽 입천장뼈
+FJ3274	FMA52789	Left parietal bone	bone	skull	왼쪽 마루뼈
+FJ3275	FMA24487	Left patella	bone	leg bones	왼쪽 슬개골
+FJ3276	FMA24442	Left pisiform	bone	arm bones	왼쪽 두상골
+FJ3277	FMA23465	Left radius	bone	arm bones	왼쪽 요골
+FJ3278	FMA24436	Left scaphoid	bone	arm bones	왼쪽 손목 주상골
+FJ3279	FMA13396	Left scapula	bone	arm bones	왼쪽 견갑골
+FJ3280	FMA24483	Left talus	bone	leg bones	왼쪽 거골
+FJ3281	FMA52739	Left temporal bone	bone	skull	왼쪽 관자뼈
+FJ3282	FMA24478	Left tibia	bone	leg bones	왼쪽 경골
+FJ3283	FMA24444	Left trapezium	bone	arm bones	왼쪽 대능형골
+FJ3284	FMA24445	Left trapezoid	bone	arm bones	왼쪽 소능형골
+FJ3285	FMA24440	Left triquetral	bone	arm bones	왼쪽 삼각골
+FJ3286	FMA23468	Left ulna	bone	arm bones	왼쪽 척골
+FJ3287	FMA52893	Left zygomatic bone	bone	skull	왼쪽 광대뼈
+FJ3288	FMA16587	Left hip bone	bone	pelvis	왼쪽 볼기뼈
+FJ3289	FMA52748	Mandible	bone	skull	아래턱뼈
+FJ3290	FMA7486	Manubrium	bone	thorax	흉골병
+FJ3291	FMA23942	Middle phalanx of left ring finger	bone	arm bones	왼쪽 약지 중위지골
+FJ3292	FMA24457	Middle phalanx of right ring finger	bone	arm bones	오른쪽 약지 중위지골
+FJ3293	FMA32643	Middle phalanx of left second toe	bone	leg bones	왼쪽 제2발가락 중위지골
+FJ3294	FMA32645	Middle phalanx of left third toe	bone	leg bones	왼쪽 제3발가락 중위지골
+FJ3295	FMA32647	Middle phalanx of left fourth toe	bone	leg bones	왼쪽 제4발가락 중위지골
+FJ3296	FMA23938	Middle phalanx of left index finger	bone	arm bones	왼쪽 검지 중위지골
+FJ3297	FMA23944	Middle phalanx of left little finger	bone	arm bones	왼쪽 새끼손가락 중위지골
+FJ3298	FMA230988	Middle phalanx of left little toe	bone	leg bones	왼쪽 새끼발가락 중위지골
+FJ3299	FMA23940	Middle phalanx of left middle finger	bone	arm bones	왼쪽 중지 중위지골
+FJ3300	FMA32642	Middle phalanx of right second toe	bone	leg bones	오른쪽 제2발가락 중위지골
+FJ3301	FMA32644	Middle phalanx of right third toe	bone	leg bones	오른쪽 제3발가락 중위지골
+FJ3302	FMA32646	Middle phalanx of right fourth toe	bone	leg bones	오른쪽 제4발가락 중위지골
+FJ3303	FMA24455	Middle phalanx of right index finger	bone	arm bones	오른쪽 검지 중위지골
+FJ3304	FMA24458	Middle phalanx of right little finger	bone	arm bones	오른쪽 새끼손가락 중위지골
+FJ3305	FMA230986	Middle phalanx of right little toe	bone	leg bones	오른쪽 새끼발가락 중위지골
+FJ3306	FMA24456	Middle phalanx of right middle finger	bone	arm bones	오른쪽 중지 중위지골
+FJ3307	FMA24501	Navicular bone of left foot	bone	leg bones	왼쪽 발 주상골
+FJ3308	FMA24500	Navicular bone of right foot	bone	leg bones	오른쪽 발 주상골
+FJ3309	FMA52735	Occipital bone	bone	skull	뒤통수뼈
+FJ3310	FMA43253	Proximal phalanx of right big toe	bone	leg bones	오른쪽 엄지발가락 근위지골
+FJ3311	FMA32637	Proximal phalanx of left third toe	bone	leg bones	왼쪽 제3발가락 근위지골
+FJ3312	FMA32639	Proximal phalanx of left fourth toe	bone	leg bones	왼쪽 제4발가락 근위지골
+FJ3313	FMA71915	Proximal phalanx of left index finger	bone	arm bones	왼쪽 검지 근위지골
+FJ3314	FMA66791	Proximal phalanx of left little finger	bone	arm bones	왼쪽 새끼손가락 근위지골
+FJ3315	FMA32641	Proximal phalanx of left little toe	bone	leg bones	왼쪽 새끼발가락 근위지골
+FJ3316	FMA71908	Proximal phalanx of left middle finger	bone	arm bones	왼쪽 중지 근위지골
+FJ3317	FMA71916	Proximal phalanx of left ring finger	bone	arm bones	왼쪽 약지 근위지골
+FJ3318	FMA65470	Proximal phalanx of left thumb	bone	arm bones	왼쪽 엄지 근위지골
+FJ3319	FMA32634	Proximal phalanx of right second toe	bone	leg bones	오른쪽 제2발가락 근위지골
+FJ3320	FMA32636	Proximal phalanx of right third toe	bone	leg bones	오른쪽 제3발가락 근위지골
+FJ3321	FMA32638	Proximal phalanx of right fourth toe	bone	leg bones	오른쪽 제4발가락 근위지골
+FJ3322	FMA24451	Proximal phalanx of right index finger	bone	arm bones	오른쪽 검지 근위지골
+FJ3323	FMA24454	Proximal phalanx of right little finger	bone	arm bones	오른쪽 새끼손가락 근위지골
+FJ3324	FMA32640	Proximal phalanx of right little toe	bone	leg bones	오른쪽 새끼발가락 근위지골
+FJ3325	FMA24452	Proximal phalanx of right middle finger	bone	arm bones	오른쪽 중지 근위지골
+FJ3326	FMA24453	Proximal phalanx of right ring finger	bone	arm bones	오른쪽 약지 근위지골
+FJ3327	FMA24450	Proximal phalanx of right thumb	bone	arm bones	오른쪽 엄지 근위지골
+FJ3328	FMA32635	Proximal phalanx of left second toe	bone	leg bones	왼쪽 제2발가락 근위지골
+FJ3329	FMA43254	Proximal phalanx of left big toe	bone	leg bones	왼쪽 엄지발가락 근위지골
+FJ3330	FMA8445	Right tenth rib	bone	thorax	오른쪽 제10늑골
+FJ3331	FMA8531	Right eleventh rib	bone	thorax	오른쪽 제11늑골
+FJ3332	FMA8533	Right twelfth rib	bone	thorax	오른쪽 제12늑골
+FJ3333	FMA7875	Right first costal cartilage	bone	thorax	오른쪽 제1늑연골
+FJ3334	FMA7857	Right first rib	bone	thorax	오른쪽 제1늑골
+FJ3335	FMA7886	Right second costal cartilage	bone	thorax	오른쪽 제2늑연골
+FJ3336	FMA7882	Right second rib	bone	thorax	오른쪽 제2늑골
+FJ3337	FMA7913	Right third costal cartilage	bone	thorax	오른쪽 제3늑연골
+FJ3338	FMA7909	Right third rib	bone	thorax	오른쪽 제3늑골
+FJ3339	FMA7976	Right fourth costal cartilage	bone	thorax	오른쪽 제4늑연골
+FJ3340	FMA7957	Right fourth rib	bone	thorax	오른쪽 제4늑골
+FJ3341	FMA8070	Right fifth costal cartilage	bone	thorax	오른쪽 제5늑연골
+FJ3342	FMA8066	Right fifth rib	bone	thorax	오른쪽 제5늑골
+FJ3343	FMA8194	Right sixth costal cartilage	bone	thorax	오른쪽 제6늑연골
+FJ3344	FMA8175	Right sixth rib	bone	thorax	오른쪽 제6늑골
+FJ3345	FMA8248	Right seventh costal cartilage	bone	thorax	오른쪽 제7늑연골
+FJ3346	FMA8229	Right seventh rib	bone	thorax	오른쪽 제7늑골
+FJ3347	FMA8283	Right eighth rib	bone	thorax	오른쪽 제8늑골
+FJ3348	FMA8364	Right ninth rib	bone	thorax	오른쪽 제9늑골
+FJ3349	FMA23464	Right radius	bone	arm bones	오른쪽 요골
+FJ3350	FMA24464	Right first metacarpal bone	bone	arm bones	오른쪽 제1중수골
+FJ3351	FMA24507	Right first metatarsal bone	bone	leg bones	오른쪽 제1중족골
+FJ3352	FMA24466	Right second metacarpal bone	bone	arm bones	오른쪽 제2중수골
+FJ3353	FMA24509	Right second metatarsal bone	bone	leg bones	오른쪽 제2중족골
+FJ3354	FMA24468	Right third metacarpal bone	bone	arm bones	오른쪽 제3중수골
+FJ3355	FMA24511	Right third metatarsal bone	bone	leg bones	오른쪽 제3중족골
+FJ3356	FMA24470	Right fourth metacarpal bone	bone	arm bones	오른쪽 제4중수골
+FJ3357	FMA24513	Right fourth metatarsal bone	bone	leg bones	오른쪽 제4중족골
+FJ3358	FMA24472	Right fifth metacarpal bone	bone	arm bones	오른쪽 제5중수골
+FJ3359	FMA24515	Right fifth metatarsal bone	bone	leg bones	오른쪽 제5중족골
+FJ3360	FMA24497	Right calcaneus	bone	leg bones	오른쪽 종골
+FJ3361	FMA24446	Right capitate	bone	arm bones	오른쪽 유두골
+FJ3362	FMA13322	Right clavicle	bone	arm bones	오른쪽 쇄골
+FJ3364	FMA24528	Right cuboid bone	bone	leg bones	오른쪽 입방골
+FJ3365	FMA24474	Right femur	bone	leg bones	오른쪽 대퇴골
+FJ3366	FMA24480	Right fibula	bone	leg bones	오른쪽 비골
+FJ3367	FMA24448	Right hamate	bone	arm bones	오른쪽 유구골
+FJ3368	FMA23130	Right humerus	bone	arm bones	오른쪽 상완골
+FJ3369	FMA54737	Right inferior nasal concha	bone	skull	오른쪽 아래코선반
+FJ3370	FMA24523	Right intermediate cuneiform bone	bone	leg bones	오른쪽 중간쐐기뼈
+FJ3371	FMA53645	Right lacrimal bone	bone	skull	오른쪽 눈물뼈
+FJ3372	FMA45097	Sesamoid bone of right foot	bone	leg bones	오른쪽 발 종자골
+FJ3373	FMA24525	Right lateral cuneiform bone	bone	leg bones	오른쪽 가쪽쐐기뼈
+FJ3374	FMA24437	Right lunate	bone	arm bones	오른쪽 월상골
+FJ3375	FMA53649	Right maxilla	bone	skull	오른쪽 위턱뼈
+FJ3376	FMA45097	Sesamoid bone of right foot	bone	leg bones	오른쪽 발 종자골
+FJ3377	FMA24521	Right medial cuneiform bone	bone	leg bones	오른쪽 안쪽쐐기뼈
+FJ3378	FMA53647	Right nasal bone	bone	skull	오른쪽 코뼈
+FJ3379	FMA53655	Right palatine bone	bone	skull	오른쪽 입천장뼈
+FJ3380	FMA52788	Right parietal bone	bone	skull	오른쪽 마루뼈
+FJ3381	FMA24486	Right patella	bone	leg bones	오른쪽 슬개골
+FJ3382	FMA24441	Right pisiform	bone	arm bones	오른쪽 두상골
+FJ3383	FMA24435	Right scaphoid	bone	arm bones	오른쪽 손목 주상골
+FJ3384	FMA13395	Right scapula	bone	arm bones	오른쪽 견갑골
+FJ3385	FMA24482	Right talus	bone	leg bones	오른쪽 거골
+FJ3386	FMA52738	Right temporal bone	bone	skull	오른쪽 관자뼈
+FJ3387	FMA24477	Right tibia	bone	leg bones	오른쪽 경골
+FJ3388	FMA24443	Right trapezium	bone	arm bones	오른쪽 대능형골
+FJ3389	FMA23725	Right trapezoid	bone	arm bones	오른쪽 소능형골
+FJ3390	FMA24439	Right triquetral	bone	arm bones	오른쪽 삼각골
+FJ3391	FMA23467	Right ulna	bone	arm bones	오른쪽 척골
+FJ3392	FMA52892	Right zygomatic bone	bone	skull	오른쪽 광대뼈
+FJ3393	FMA16202	Sacrum	bone	spine	천골
+FJ3394	FMA52736	Sphenoid bone	bone	skull	나비뼈
+FJ3395	FMA9710	Vomer	bone	skull	보습뼈
+FJ3396	FMA14643	Mesentery of small intestine	digestive	digestive	소장 장간막
+FJ3397	FMA16549	Mesoappendix	digestive	digestive	충수간막
+FJ3398	FMA14647	Transverse mesocolon	digestive	digestive	횡행결장간막
+FJ3399	FMA14828	Ascending branch of left colic artery	arteries	arteries	왼쪽 결장동맥 오름가지
+FJ3400	FMA15394	Left colic vein	veins	veins	왼쪽 결장정맥
+FJ3401	FMA70479	Anterior inferior pancreaticoduodenal artery	arteries	arteries	전하췌십이지장동맥
+FJ3406	FMA14816	Anterior cecal artery	arteries	arteries	앞맹장동맥
+FJ3409	FMA14782	Anterior superior pancreaticoduodenal artery	arteries	arteries	전상췌십이지장동맥
+FJ3410	FMA14818	Appendicular artery	arteries	arteries	충수동맥
+FJ3411	FMA3768	Arch of aorta	aortic	aortic	대동맥궁
+FJ3413	FMA3736	Ascending aorta	aortic	aortic	상행 대동맥
+FJ3414	FMA14820	Ascending branch of inferior branch of ileocolic artery	arteries	arteries	회결장동맥 아래가지의 오름가지
+FJ3415	FMA15408	Ileocolic vein	veins	veins	회결장정맥
+FJ3416	FMA4838	Azygos vein	veins	veins	기정맥
+FJ3417	FMA3932	Brachiocephalic artery	aortic	aortic	팔머리동맥
+FJ3418	FMA14177	Bronchial branch of arch of aorta	arteries	arteries	대동맥궁 기관지가지
+FJ3419	FMA14793	Caudal pancreatic artery	arteries	arteries	췌장꼬리동맥
+FJ3420	FMA14773	Splenic artery	arteries	arteries	비장동맥
+FJ3421	FMA14812	Celiac trunk	arteries	arteries	복강동맥줄기
+FJ3426	FMA21386	Left superficial dorsal vein of penis	veins	veins	왼쪽 얕은음경등정맥
+FJ3427	FMA3784	Descending aorta	arteries	arteries	하행 대동맥
+FJ3428	FMA14829	Descending branch of left colic artery	arteries	arteries	왼쪽 결장동맥 내림가지
+FJ3429	FMA15394	Left colic vein	veins	veins	왼쪽 결장정맥
+FJ3430	FMA14787	Dorsal pancreatic artery	arteries	arteries	등쪽췌장동맥
+FJ3431	FMA71537	Set of oesophageal branches of thoracic aorta	arteries	arteries	흉부대동맥 식도가지군
+FJ3432	FMA76574	Trunk of gastroduodenal artery	arteries	arteries	위십이지장동맥 줄기
+FJ3433	FMA14792	Great pancreatic artery	arteries	arteries	큰췌장동맥
+FJ3434	FMA4944	Hemiazygos vein	veins	veins	반기정맥
+FJ3437	FMA14809	Ileal artery	arteries	arteries	회장동맥
+FJ3438	FMA15405	Ileal vein	veins	veins	회장정맥
+FJ3439	FMA14815	Ileocolic artery	arteries	arteries	회결장동맥
+FJ3440	FMA15408	Ileocolic vein	veins	veins	회결장정맥
+FJ3441	FMA10951	Inferior vena cava	veins	veins	하대정맥
+FJ3442	FMA14750	Inferior mesenteric artery	arteries	arteries	하장간막동맥
+FJ3443	FMA15391	Inferior mesenteric vein	veins	veins	하장간막정맥
+FJ3444	FMA14790	Inferior pancreatic artery	arteries	arteries	아래췌장동맥
+FJ3446	FMA14805	Inferior pancreaticoduodenal artery	arteries	arteries	하췌십이지장동맥
+FJ3447	FMA68068	Inferior phrenic vein	veins	veins	하횡격막정맥
+FJ3448	FMA68068	Inferior phrenic vein	veins	veins	하횡격막정맥
+FJ3449	FMA68068	Inferior phrenic vein	veins	veins	하횡격막정맥
+FJ3450	FMA68068	Inferior phrenic vein	veins	veins	하횡격막정맥
+FJ3451	FMA68068	Inferior phrenic vein	veins	veins	하횡격막정맥
+FJ3452	FMA68068	Inferior phrenic vein	veins	veins	하횡격막정맥
+FJ3458	FMA70487	Anterior division of left renal artery	arteries	arteries	왼쪽 신장동맥 앞갈래
+FJ3459	FMA70487	Anterior division of left renal artery	arteries	arteries	왼쪽 신장동맥 앞갈래
+FJ3460	FMA70487	Anterior division of left renal artery	arteries	arteries	왼쪽 신장동맥 앞갈래
+FJ3461	FMA70487	Anterior division of left renal artery	arteries	arteries	왼쪽 신장동맥 앞갈래
+FJ3462	FMA70487	Anterior division of left renal artery	arteries	arteries	왼쪽 신장동맥 앞갈래
+FJ3463	FMA70487	Anterior division of left renal artery	arteries	arteries	왼쪽 신장동맥 앞갈래
+FJ3464	FMA14766	Left common iliac artery	arteries	arteries	왼쪽 총장골동맥
+FJ3465	FMA21388	Left common iliac vein	veins	veins	왼쪽 총장골정맥
+FJ3466	FMA18807	Left external iliac artery	arteries	arteries	왼쪽 외장골동맥
+FJ3467	FMA69266	Left inferior suprarenal artery	arteries	arteries	왼쪽 하부신동맥
+FJ3468	FMA18810	Left internal iliac artery	arteries	arteries	왼쪽 내장골동맥
+FJ3469	FMA18888	Left internal iliac vein	veins	veins	왼쪽 내장골정맥
+FJ3470	FMA18888	Left internal iliac vein	veins	veins	왼쪽 내장골정맥
+FJ3471	FMA18888	Left internal iliac vein	veins	veins	왼쪽 내장골정맥
+FJ3472	FMA14756	Left middle suprarenal artery	arteries	arteries	왼쪽 중부신동맥
+FJ3473	FMA70490	Posterior division of left renal artery	arteries	arteries	왼쪽 신장동맥 뒤갈래
+FJ3474	FMA70490	Posterior division of left renal artery	arteries	arteries	왼쪽 신장동맥 뒤갈래
+FJ3475	FMA70490	Posterior division of left renal artery	arteries	arteries	왼쪽 신장동맥 뒤갈래
+FJ3476	FMA66364	Trunk of left renal artery	arteries	arteries	왼쪽 신장동맥 줄기
+FJ3477	FMA14336	Left renal vein	veins	veins	왼쪽 신장정맥
+FJ3478	FMA14336	Left renal vein	veins	veins	왼쪽 신장정맥
+FJ3479	FMA4694	Left subclavian artery	aortic	aortic	왼쪽 쇄골하동맥
+FJ3480	FMA14349	Left suprarenal vein	veins	veins	왼쪽 부신정맥
+FJ3481	FMA70493	Ureteric segment of left renal artery	arteries	arteries	왼쪽 신장동맥 요관분절
+FJ3482	FMA4761	Left brachiocephalic vein	veins	veins	왼쪽 팔머리정맥
+FJ3483	FMA4058	Left common carotid artery	aortic	aortic	왼쪽 총경동맥
+FJ3484	FMA18886	Left external iliac vein	veins	veins	왼쪽 외장골정맥
+FJ3485	FMA4762	Left internal jugular vein	veins	veins	왼쪽 내경정맥
+FJ3486	FMA4763	Left subclavian vein	veins	veins	왼쪽 쇄골하정맥
+FJ3493	FMA4950	Left ascending lumbar vein	veins	veins	왼쪽 상행요정맥
+FJ3494	FMA14826	Left colic artery	arteries	arteries	왼쪽 결장동맥
+FJ3495	FMA15394	Left colic vein	veins	veins	왼쪽 결장정맥
+FJ3496	FMA20819	Left dorsal artery of penis	arteries	arteries	왼쪽 음경등동맥
+FJ3497	FMA20819	Left dorsal artery of penis	arteries	arteries	왼쪽 음경등동맥
+FJ3499	FMA14768	Left gastric artery	arteries	arteries	왼쪽 위동맥
+FJ3500	FMA15399	Left gastric vein	veins	veins	왼쪽 위정맥
+FJ3501	FMA14796	Left gastro-epiploic artery	arteries	arteries	왼쪽 위그물막동맥
+FJ3502	FMA15390	Left gastroepiploic vein	veins	veins	왼쪽 위그물막정맥
+FJ3510	FMA18904	Left iliolumbar vein	veins	veins	왼쪽 장골요정맥
+FJ3511	FMA20689	Left inferior epigastric artery	arteries	arteries	왼쪽 하복벽동맥
+FJ3512	FMA21164	Left inferior epigastric vein	veins	veins	왼쪽 하복벽정맥
+FJ3513	FMA18913	Left inferior gluteal vein	veins	veins	왼쪽 하둔정맥
+FJ3514	FMA14747	Left inferior phrenic artery	arteries	arteries	왼쪽 하횡격막동맥
+FJ3515	FMA14747	Left inferior phrenic artery	arteries	arteries	왼쪽 하횡격막동맥
+FJ3516	FMA14747	Left inferior phrenic artery	arteries	arteries	왼쪽 하횡격막동맥
+FJ3517	FMA14747	Left inferior phrenic artery	arteries	arteries	왼쪽 하횡격막동맥
+FJ3518	FMA14747	Left inferior phrenic artery	arteries	arteries	왼쪽 하횡격막동맥
+FJ3519	FMA14747	Left inferior phrenic artery	arteries	arteries	왼쪽 하횡격막동맥
+FJ3520	FMA14747	Left inferior phrenic artery	arteries	arteries	왼쪽 하횡격막동맥
+FJ3522	FMA18886	Left external iliac vein	veins	veins	왼쪽 외장골정맥
+FJ3523	FMA18886	Left external iliac vein	veins	veins	왼쪽 외장골정맥
+FJ3524	FMA18886	Left external iliac vein	veins	veins	왼쪽 외장골정맥
+FJ3525	FMA18919	Left internal pudendal vein	veins	veins	왼쪽 내음부정맥
+FJ3526	FMA18907	Left lateral sacral vein	veins	veins	왼쪽 가쪽천골정맥
+FJ3527	FMA18916	Left obturator vein	veins	veins	왼쪽 폐쇄정맥
+FJ3529	FMA20736	Left superficial epigastric artery	arteries	arteries	왼쪽 얕은복벽동맥
+FJ3530	FMA4785	Left superior epigastric vein	veins	veins	왼쪽 상복벽정맥
+FJ3531	FMA18910	Left superior gluteal vein	veins	veins	왼쪽 상둔정맥
+FJ3532	FMA14760	Left testicular artery	arteries	arteries	왼쪽 고환동맥
+FJ3533	FMA14345	Left testicular vein	veins	veins	왼쪽 고환정맥
+FJ3534	FMA14831	Marginal artery of colon	arteries	arteries	결장모서리동맥
+FJ3541	FMA77168	Median sacral vein	veins	veins	정중천골정맥
+FJ3542	FMA14810	Middle colic artery	arteries	arteries	중결장동맥
+FJ3543	FMA15406	Middle colic vein	veins	veins	중결장정맥
+FJ3544	FMA14773	Splenic artery	arteries	arteries	비장동맥
+FJ3545	FMA15398	Pancreaticoduodenal vein	veins	veins	췌십이지장정맥
+FJ3546	FMA70480	Posterior inferior pancreaticoduodenal artery	arteries	arteries	후하췌십이지장동맥
+FJ3553	FMA14817	Posterior cecal artery	arteries	arteries	뒤맹장동맥
+FJ3557	FMA14784	Posterior superior pancreaticoduodenal artery	arteries	arteries	후상췌십이지장동맥
+FJ3558	FMA70486	Anterior division of right renal artery	arteries	arteries	오른쪽 신장동맥 앞갈래
+FJ3559	FMA70486	Anterior division of right renal artery	arteries	arteries	오른쪽 신장동맥 앞갈래
+FJ3560	FMA70486	Anterior division of right renal artery	arteries	arteries	오른쪽 신장동맥 앞갈래
+FJ3561	FMA70486	Anterior division of right renal artery	arteries	arteries	오른쪽 신장동맥 앞갈래
+FJ3562	FMA70486	Anterior division of right renal artery	arteries	arteries	오른쪽 신장동맥 앞갈래
+FJ3563	FMA70486	Anterior division of right renal artery	arteries	arteries	오른쪽 신장동맥 앞갈래
+FJ3564	FMA3941	Right common carotid artery	arteries	arteries	오른쪽 총경동맥
+FJ3565	FMA14765	Right common iliac artery	arteries	arteries	오른쪽 총장골동맥
+FJ3566	FMA21387	Right common iliac vein	veins	veins	오른쪽 총장골정맥
+FJ3567	FMA18806	Right external iliac artery	arteries	arteries	오른쪽 외장골동맥
+FJ3568	FMA18885	Right external iliac vein	veins	veins	오른쪽 외장골정맥
+FJ3569	FMA18809	Right internal iliac artery	arteries	arteries	오른쪽 내장골동맥
+FJ3570	FMA18887	Right internal iliac vein	veins	veins	오른쪽 내장골정맥
+FJ3571	FMA18887	Right internal iliac vein	veins	veins	오른쪽 내장골정맥
+FJ3572	FMA18887	Right internal iliac vein	veins	veins	오른쪽 내장골정맥
+FJ3573	FMA70489	Posterior division of right renal artery	arteries	arteries	오른쪽 신장동맥 뒤갈래
+FJ3574	FMA70489	Posterior division of right renal artery	arteries	arteries	오른쪽 신장동맥 뒤갈래
+FJ3575	FMA70489	Posterior division of right renal artery	arteries	arteries	오른쪽 신장동맥 뒤갈래
+FJ3576	FMA66363	Trunk of right renal artery	arteries	arteries	오른쪽 신장동맥 줄기
+FJ3577	FMA14335	Right renal vein	veins	veins	오른쪽 신장정맥
+FJ3578	FMA14335	Right renal vein	veins	veins	오른쪽 신장정맥
+FJ3579	FMA3953	Right subclavian artery	arteries	arteries	오른쪽 쇄골하동맥
+FJ3580	FMA14343	Right suprarenal vein	veins	veins	오른쪽 부신정맥
+FJ3581	FMA70492	Ureteric segment of right renal artery	arteries	arteries	오른쪽 신장동맥 요관분절
+FJ3582	FMA70492	Ureteric segment of right renal artery	arteries	arteries	오른쪽 신장동맥 요관분절
+FJ3583	FMA4751	Right brachiocephalic vein	veins	veins	오른쪽 팔머리정맥
+FJ3584	FMA69265	Right inferior suprarenal artery	arteries	arteries	오른쪽 하부신동맥
+FJ3585	FMA4754	Right internal jugular vein	veins	veins	오른쪽 내경정맥
+FJ3586	FMA14755	Right middle suprarenal artery	arteries	arteries	오른쪽 중부신동맥
+FJ3587	FMA4755	Right subclavian vein	veins	veins	오른쪽 쇄골하정맥
+FJ3589	FMA4843	Right ascending lumbar vein	veins	veins	오른쪽 상행요정맥
+FJ3590	FMA14811	Right colic artery	arteries	arteries	오른쪽 결장동맥
+FJ3591	FMA15407	Right colic vein	veins	veins	오른쪽 결장정맥
+FJ3592	FMA20818	Right dorsal artery of penis	arteries	arteries	오른쪽 음경등동맥
+FJ3593	FMA20818	Right dorsal artery of penis	arteries	arteries	오른쪽 음경등동맥
+FJ3594	FMA14776	Right gastric artery	arteries	arteries	오른쪽 위동맥
+FJ3595	FMA15400	Right gastric vein	veins	veins	오른쪽 위정맥
+FJ3596	FMA14781	Right gastro-epiploic artery	arteries	arteries	오른쪽 위그물막동맥
+FJ3597	FMA15397	Right gastroepiploic vein	veins	veins	오른쪽 위그물막정맥
+FJ3603	FMA18903	Right iliolumbar vein	veins	veins	오른쪽 장골요정맥
+FJ3604	FMA20688	Right inferior epigastric artery	arteries	arteries	오른쪽 하복벽동맥
+FJ3605	FMA21163	Right inferior epigastric vein	veins	veins	오른쪽 하복벽정맥
+FJ3606	FMA18912	Right inferior gluteal vein	veins	veins	오른쪽 하둔정맥
+FJ3607	FMA18887	Right internal iliac vein	veins	veins	오른쪽 내장골정맥
+FJ3608	FMA18887	Right internal iliac vein	veins	veins	오른쪽 내장골정맥
+FJ3609	FMA18887	Right internal iliac vein	veins	veins	오른쪽 내장골정맥
+FJ3610	FMA18918	Right internal pudendal vein	veins	veins	오른쪽 내음부정맥
+FJ3611	FMA18906	Right lateral sacral vein	veins	veins	오른쪽 가쪽천골정맥
+FJ3612	FMA18915	Right obturator vein	veins	veins	오른쪽 폐쇄정맥
+FJ3614	FMA20735	Right superficial epigastric artery	arteries	arteries	오른쪽 얕은복벽동맥
+FJ3615	FMA4771	Right superior epigastric vein	veins	veins	오른쪽 상복벽정맥
+FJ3616	FMA18909	Right superior gluteal vein	veins	veins	오른쪽 상둔정맥
+FJ3617	FMA14759	Right testicular artery	arteries	arteries	오른쪽 고환동맥
+FJ3618	FMA14341	Right testicular vein	veins	veins	오른쪽 고환정맥
+FJ3619	FMA14746	Right inferior phrenic artery	arteries	arteries	오른쪽 하횡격막동맥
+FJ3620	FMA14746	Right inferior phrenic artery	arteries	arteries	오른쪽 하횡격막동맥
+FJ3621	FMA14746	Right inferior phrenic artery	arteries	arteries	오른쪽 하횡격막동맥
+FJ3622	FMA14746	Right inferior phrenic artery	arteries	arteries	오른쪽 하횡격막동맥
+FJ3623	FMA14746	Right inferior phrenic artery	arteries	arteries	오른쪽 하횡격막동맥
+FJ3624	FMA14746	Right inferior phrenic artery	arteries	arteries	오른쪽 하횡격막동맥
+FJ3625	FMA14746	Right inferior phrenic artery	arteries	arteries	오른쪽 하횡격막동맥
+FJ3626	FMA14746	Right inferior phrenic artery	arteries	arteries	오른쪽 하횡격막동맥
+FJ3631	FMA15370	Lumbar vein	veins	veins	요정맥
+FJ3632	FMA14735	Lumbar artery	arteries	arteries	요동맥
+FJ3635	FMA15370	Lumbar vein	veins	veins	요정맥
+FJ3636	FMA14735	Lumbar artery	arteries	arteries	요동맥
+FJ3637	FMA21385	Right superficial dorsal vein of penis	veins	veins	오른쪽 얕은음경등정맥
+FJ3638	FMA14830	Sigmoid artery	arteries	arteries	구불결장동맥
+FJ3639	FMA15395	Sigmoid vein	veins	veins	구불결장정맥
+FJ3640	FMA14773	Splenic artery	arteries	arteries	비장동맥
+FJ3641	FMA14331	Splenic vein	veins	veins	비장정맥
+FJ3644	FMA66358	Trunk of superior mesenteric artery	arteries	arteries	상장간막동맥 줄기
+FJ3645	FMA4720	Superior vena cava	caval	caval	상대정맥
+FJ3646	FMA15398	Pancreaticoduodenal vein	veins	veins	췌십이지장정맥
+FJ3647	FMA14332	Superior mesenteric vein	veins	veins	상장간막정맥
+FJ3648	FMA78121	Superior phrenic vein	veins	veins	상횡격막정맥
+FJ3649	FMA78121	Superior phrenic vein	veins	veins	상횡격막정맥
+FJ3650	FMA78121	Superior phrenic vein	veins	veins	상횡격막정맥
+FJ3651	FMA78121	Superior phrenic vein	veins	veins	상횡격막정맥
+FJ3652	FMA78121	Superior phrenic vein	veins	veins	상횡격막정맥
+FJ3653	FMA78121	Superior phrenic vein	veins	veins	상횡격막정맥
+FJ3654	FMA78121	Superior phrenic vein	veins	veins	상횡격막정맥
+FJ3655	FMA15398	Pancreaticoduodenal vein	veins	veins	췌십이지장정맥
+FJ3656	FMA14832	Superior rectal artery	arteries	arteries	상직장동맥
+FJ3657	FMA15393	Superior rectal vein	veins	veins	상직장정맥
+FJ3658	FMA12858	Ascending lumbar vein	veins	veins	상행요정맥
+FJ3659	FMA10951	Inferior vena cava	veins	veins	하대정맥

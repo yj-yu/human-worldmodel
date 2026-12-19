@@ -1,0 +1,266 @@
+"""Build the 4.0 atlas and a separate lung study from 3.0 OBJ files."""
+
+from __future__ import annotations
+
+import csv
+import re
+from dataclasses import dataclass
+from hashlib import file_digest
+from pathlib import Path
+from zipfile import ZipFile
+
+import fast_simplification as qem
+import numpy as np
+from scipy.spatial import cKDTree
+
+SOURCE = "isa_BP3D_4.0_obj_99.zip"
+CHECKSUMS = {
+    SOURCE: "ac7d9ab0b3d75b4c75445f0f39e3782f309bbb321d2191f449773107ae504793",
+    "isa_element_parts.txt": "a3de74423f943b0d724ae8f59b3a817f87c423a544f8db98113b1980817cbeaf",
+}
+
+
+@dataclass(frozen=True)
+class Part:
+    id: str
+    fma: str
+    name: str
+    surface: str
+    region: str
+    ko: str
+
+
+@dataclass
+class Mesh:
+    part: Part
+    points: np.ndarray  # uint16 triplets at 32 units/mm, in Studio axes
+    faces: np.ndarray
+    light: np.ndarray | None = None  # one byte per vertex from the offline bake
+
+
+def read_parts(directory: Path):
+    """Use the checked-in ID map, verifying both OBJ headers and ISA membership."""
+    for name, checksum in CHECKSUMS.items():
+        with (directory / name).open("rb") as f:
+            if file_digest(f, "sha256").hexdigest() != checksum:
+                raise ValueError(f"Unexpected BodyParts3D source bytes in {name}")
+    parts_file = Path(__file__).with_name("parts.tsv")
+    with parts_file.open(encoding="utf-8", newline="") as f:
+        entries = [Part(**row) for row in csv.DictReader(f, delimiter="\t")]
+    with (directory / "isa_element_parts.txt").open(encoding="utf-8") as f:
+        next(f)
+        membership = {(key, name) for code, name, key in csv.reader(f, delimiter="\t")}
+    if len(entries) != 2234 or len({part.id for part in entries}) != 2234:
+        raise ValueError("Expected 2,234 unique anatomical elements")
+    with ZipFile(directory / SOURCE) as archive:
+        names = {Path(path).stem: path for path in archive.namelist() if path.endswith(".obj")}
+        if names.keys() != {part.id for part in entries}:
+            raise ValueError("Atlas index and OBJ archive disagree")
+        for part in entries:
+            if not re.search("[가-힣]", part.ko):
+                raise ValueError(f"Missing display name for {part.id}")
+            blob = archive.read(names[part.id])
+            header = blob[:700].decode()
+            name = re.search("English name : (.*)", header)[1].strip()
+            fma = re.search("Concept ID : (.*)", header)[1].strip()
+            # Seventeen OBJ headers lack a name. Their opposite-side entries
+            # use the same non-lateralized term, checked here against ISA.
+            if not name:
+                mirror = archive.read(names[part.id + "M"])[:700].decode()
+                name = re.search("English name : (.*)", mirror)[1].strip()
+                fma = re.search("Concept ID : (.*)", mirror)[1].strip()
+            if (part.id, part.name.lower()) not in membership or (part.name, part.fma) != (name, fma):
+                raise ValueError(f"Unrecognized anatomical concept {part.id}")
+            yield part, blob
+
+
+def parse_obj(blob):
+    pos = blob.index(b"\nv ") + 1
+    end = blob.index(b"\nvn ")
+    v = np.fromstring(blob[pos + 2 : end].replace(b"\nv ", b" "), sep=" ", dtype=np.float64).reshape(
+        -1, 3
+    )
+    f = blob[blob.index(b"\nf ") + 3 :]
+    f = (
+        np.fromstring(f.replace(b"\nf ", b" ").replace(b"//", b" "), dtype=np.int32, sep=" ").reshape(
+            -1, 6
+        )[:, ::2]
+        - 1
+    )
+    assert f.min() >= 0 and f.max() < len(v)
+    v = v[:, [0, 2, 1]].copy()
+    v[:, 1] += 78.1112
+    v[:, 2] = -v[:, 2] - 90
+    # OBJ splits positions at hard normal seams. Weld identical vertices before
+    # decimating so neighboring triangles cannot pull the two sides apart.
+    pts, rev = np.unique(v, axis=0, return_inverse=True)
+    return pts, rev.ravel()[f].astype(np.int32)
+
+
+def boundary_edges(f):
+    edge = f[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
+    a, b = edge.astype(np.int64).T
+    key = (np.minimum(a, b) << 32) + np.maximum(a, b)
+    _, count = np.unique(key, return_counts=True)
+    return int((count % 2 == 1).sum())
+
+
+def refine(v, f):
+    # Equal edge splitting and one mild relaxation pass on the short great vessels.
+    edges = f[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
+    a, b = edges.T
+    key = np.minimum(a, b) * len(v) + np.maximum(a, b)
+    pairs, inv = np.unique(key, return_inverse=True)
+    p, q = divmod(pairs, len(v))
+    e = (v[p] + v[q]) * 0.5
+    u, w, z = inv.ravel().reshape(-1, 3).T + len(v)
+    x, y, t = f.T
+    f = np.vstack([np.stack(xs, axis=1) for xs in [(x, u, z), (u, y, w), (z, w, t), (u, w, z)]])
+    v = np.vstack([v, e])
+    a, b = f[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2).T
+    for r in [0.35, -0.23, 0.35, -0.23]:
+        acc = np.stack([np.bincount(a, weights=v[b, j], minlength=len(v)) for j in range(3)], axis=1)
+        avg = acc / np.maximum(1, np.bincount(a, minlength=len(v))[:, None])
+        v += r * (avg - v)
+    return v, f
+
+
+def simplify(v, f, g):
+    if g == "lung":
+        return v, f  # Preserve fissures and the branching of the bronchial tree.
+    if g in ("aortic", "pulmonary", "caval", "pulmonary vein", "kidney"):
+        return refine(v, f)
+    ratios = {
+        "skin": 0.33,
+        "bone": 0.24,
+        "muscle": 0.12,
+        "brain": 0.39,
+        "heart": 0.92,
+        "digestive": 0.42,
+        "bronchi": 0.27,
+        "airway": 0.33,
+        "liver": 0.53,
+        "arteries": 0.20,
+        "veins": 0.16,
+        "cardiac vein": 0.46,
+        "coronary": 0.72,
+        "valves": 0.4,
+        "chamber": 0.65,
+    }
+    target = max(44, int(len(f) * ratios.get(g, 0.13)))
+    if len(f) <= target:
+        return v, f
+    q, i = qem.simplify(v, f, target_count=target, agg=6)
+    if (
+        len(i) < 12
+        or np.amax(np.abs(np.max(q, axis=0) - np.max(v, axis=0))) > 12
+        or np.amax(np.abs(np.min(q, axis=0) - np.min(v, axis=0))) > 12
+    ):
+        return v, f
+    return q, i
+
+
+ORIGIN = np.array([512, 100, 512])
+
+
+def display_mesh(part: Part, blob: bytes) -> Mesh:
+    verts, faces = parse_obj(blob)
+    vs, fs = simplify(verts, faces, part.surface)
+    if part.id in ("FJ3411", "FJ3413"):
+        # Reduce the gap where the two simplified great vessel rims meet.
+        side = 1 if part.id == "FJ3411" else -1
+        t = np.clip(1 - np.abs(vs[:, 1] - 1360.0112) / 4, 0, 1)
+        vs[:, 1] -= side * 0.92 * t
+    if boundary_edges(fs):
+        vs, fs = verts, faces
+    if boundary_edges(fs) != (12 if part.id == "FJ3553" else 0):
+        raise ValueError(f"Unexpected boundary in {part.id}")
+    quantized = np.round((vs + ORIGIN) * 32)
+    if not (
+        np.isfinite(quantized).all()
+        and 0 <= quantized.min() <= quantized.max() <= 65535
+        and len(vs) < 65535
+    ):
+        raise ValueError(f"Coordinates or indices out of range for {part.id}")
+    return Mesh(part, quantized.astype("<u2"), fs.astype(np.int32))
+
+
+def motion_mesh(mesh: Mesh) -> Mesh | None:
+    """Keep the part ordering even when a tiny element is omitted in motion."""
+    p = mesh.points.astype(np.float64) / 32
+    f = mesh.faces
+    m = len(f)
+    g = mesh.part.surface
+
+    maxsize = np.ptp(p, axis=0).max()
+    ratio = {
+        "skin": 0.16,
+        "bone": 0.084,
+        "muscle": 0.048,
+        "heart": 0.132,
+        "valves": 0.10,
+        "chamber": 0.18,
+        "liver": 0.085,
+        "brain": 0.053,
+        "sensory": 0.022,
+        "kidney": 0.16,
+        "arteries": 0.086,
+        "veins": 0.077,
+        "coronary": 0.10,
+        "cardiac vein": 0.09,
+        "aortic": 0.12,
+        "pulmonary": 0.055,
+        "pulmonary vein": 0.085,
+        "caval": 0.16,
+    }.get(g, 0.08)
+    count = max(14, int(ratio * m))
+    if (
+        g in ("arteries", "veins", "muscle", "nerves")
+        and maxsize < 37
+        and m <= 180
+        or g == "sensory"
+        and maxsize < 16
+    ):
+        return None
+    if m < count + 2:
+        v, i = p, f
+    else:
+        v, i = qem.simplify(p, f, target_count=count, agg=6)
+    if len(i) < 4 or not np.isfinite(v).all():
+        return None
+    v = v.clip(p.min(0), p.max(0))
+    a = cKDTree(p).query(v)[1]
+    return Mesh(mesh.part, np.round(v * 32).astype("<u2"), i, mesh.light[a])
+
+# Keep this seven-part organ study in its own coordinate frame. The ISA
+# release 4 mesh set supplies bronchial branches but not lobar surfaces.
+LUNG_ARCHIVE = "BodyParts3D_3.0_obj_99.zip"
+LUNG_SHA256 = "5ca7f9c4e1663174dfedc8d5a4e8f7efdc7779fd3df307c2c85a4f768ccc5edc"
+LUNG_PARTS = (
+    ("lung-right-upper", "FMA7333", "Right upper lobe", "오른쪽 폐 상엽"),
+    ("lung-right-middle", "FMA7383", "Right middle lobe", "오른쪽 폐 중엽"),
+    ("lung-right-lower", "FMA7337", "Right lower lobe", "오른쪽 폐 하엽"),
+    ("lung-left-upper", "FMA7370", "Left upper lobe", "왼쪽 폐 상엽"),
+    ("lung-left-lower", "FMA7371", "Left lower lobe", "왼쪽 폐 하엽"),
+    ("lung-trachea", "FMA7394", "Trachea", "기관"),
+    ("lung-bronchi", "FMA7409", "Bronchial tree", "기관지 나무"),
+)
+
+
+def lung_meshes(directory: Path) -> list[Mesh]:
+    """Read the five lobes, trachea and bronchi from the same release."""
+    path = directory / LUNG_ARCHIVE
+    with path.open("rb") as f:
+        if file_digest(f, "sha256").hexdigest() != LUNG_SHA256:
+            raise ValueError(f"Unexpected BodyParts3D source bytes in {path.name}")
+    meshes = []
+    with ZipFile(path) as archive:
+        for key, fma, name, ko in LUNG_PARTS:
+            lines = archive.read(f"{path.stem}/{fma}.obj").splitlines()
+            # Version 3 alternates v and vn. Group the records without
+            # changing the order of vertices, normals, or indexed faces.
+            blob = b"\n" + b"\n".join(
+                line for tag in (b"v ", b"vn ", b"f ") for line in lines if line.startswith(tag)
+            )
+            meshes.append(display_mesh(Part(key, fma, name, "lung", key, ko), blob))
+    return meshes

@@ -1,0 +1,130 @@
+"""Render the bundled navigation artwork with the Studio's own WebGL2 renderer."""
+
+import shutil
+
+from playwright.sync_api import sync_playwright
+
+VIEWS = {
+    "vascular": {
+        "view": {"target": [0, 1.33, 0], "radius": 0.77, "yaw": -0.37, "pitch": 0.12},
+        "layers": {"skin": 0.82, "vasculature": 1},
+        "mask": {"heart": 1, "coronary": 1},
+    },
+    "skin": {
+        "view": {"target": [0, 0.00017, -0.00035], "radius": 0.00815, "yaw": 0.38, "pitch": 0.28},
+        "study": True,
+        "layers": {"tissue": 1, "adnexa": 1, "blood": 1, "nerve": 1},
+    },
+    "skeleton": {
+        "view": {"target": [0, 1.61, 0.02], "radius": 0.383, "yaw": 0.44, "pitch": 0.14},
+        "layers": {"skeleton": 1},
+    },
+    "muscles": {
+        "view": {"target": [0.069, 1.318, 0.019], "radius": 0.61, "yaw": 0.6, "pitch": 0.12},
+        "layers": {"muscles": 1, "skeleton": 0.24},
+    },
+    "heart": {
+        "view": {"target": [0.011, 1.331, 0.026], "radius": 0.317, "yaw": -0.2, "pitch": 0.1},
+        "onlyHeart": True,
+        "layers": {"organs": 1, "vasculature": 1},
+    },
+    "heart-flow": {
+        "view": {"target": [0.013, 1.323, 0.024], "radius": 0.247, "yaw": -0.21, "pitch": 0.06},
+        "flow": {"keys": ["FJ2423"], "oxygenated": False},
+        "layers": {},
+    },
+    "liver": {
+        "view": {"target": [-0.01, 1.189, 0.018], "radius": 0.346, "yaw": -0.61, "pitch": 0.15},
+        "layers": {},
+        "mask": {"liver": 1, "bile": 1},
+    },
+    "kidneys": {
+        "view": {"target": [0.007, 1.112, -0.006], "radius": 0.3, "yaw": 3.05, "pitch": 0.06},
+        "layers": {},
+        "mask": {"kidney": 1, "urinary": 0.28},
+    },
+    "brain": {
+        "view": {"target": [0, 1.623, -0.007], "radius": 0.299, "yaw": -1.1, "pitch": 0.2},
+        "layers": {},
+        "mask": {
+            "brain": 1,
+            "brainstem": 1,
+            "cerebellum": 1,
+            "deep brain": 1,
+            "white matter": 1,
+            "ventricles": 1,
+        },
+    },
+    "lungs": {
+        "view": {"target": [0, 1.33, 0.015], "radius": 0.451, "yaw": -0.26, "pitch": 0.06},
+        "lung": "surface",
+        "layers": {"organs": 1},
+    },
+    "respiratory": {
+        "view": {"target": [0, 1.332, 0.012], "radius": 0.45, "yaw": -0.21, "pitch": 0.19},
+        "layers": {},
+        "mask": {"bronchi": 1, "airway": 1},
+    },
+    "digestion": {
+        "view": {"target": [0, 1.065, 0.034], "radius": 0.52, "yaw": -0.18, "pitch": 0.16},
+        "layers": {},
+        "mask": {"digestive": 1, "liver": 1},
+    },
+    "valve": {
+        "view": {"target": [0.028, 1.298, 0.04], "radius": 0.225, "yaw": 0.03, "pitch": 0.04},
+        "plane": [0, 0, -1, 0.036],
+        "onlyHeart": True,
+        "layers": {"organs": 1, "vasculature": 1},
+    },
+}
+
+
+def chapter_images(assets, data):
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(
+            executable_path=shutil.which("chromium") or shutil.which("google-chrome"),
+            args=[
+                "--enable-webgl",
+                "--use-gl=angle",
+                "--use-angle=swiftshader",
+                "--enable-unsafe-swiftshader",
+            ],
+        )
+        page = browser.new_page(viewport={"width": 184, "height": 184})
+        page.route("**/*", lambda route: route.abort())
+        page.set_content(
+            "<!DOCTYPE html><style>*{margin:0}canvas{display:block;width:100%;height:100vh}</style><canvas></canvas>"
+        )
+        for name in ["math", "gl_pbr", "atlas_data", "skin_model", "atlas_renderer"]:
+            source = (
+                data if name == "atlas_data" else (assets / f"hwm_{name}.js").read_text(encoding="utf-8")
+            )
+            page.add_script_tag(content=source)
+        images = page.evaluate(
+            """(views) => {
+            const { Math: math, PBR, AtlasRenderer } = window.HWMStudio;
+            const canvas = document.querySelector("canvas");
+            const renderer = new PBR.PBRRenderer(canvas);
+            if (!renderer.webgl2) throw Error("A WebGL 2 implementation is required");
+            const atlas = AtlasRenderer.referenceRenderer(renderer);
+            const camera = new math.OrbitCamera({target:[0,.86,0],radius:2.68,yaw:0,pitch:0});
+            camera.minRadius = .0001;
+            const images = {};
+            for(const [key,options] of Object.entries(views)) {
+                camera.near=options.view.radius*.01;
+                camera.flyTo(options.view,0);
+                atlas.render(camera,options);
+                if (renderer.gl.getError() || !renderer.getDiagnostics().triangleCount)
+                    throw Error("Rendering failed for "+key);
+                images[key]=canvas.toDataURL("image/webp",.94);
+            }
+            return images;
+        }""",
+            VIEWS,
+        )
+        browser.close()
+    if images.keys() != VIEWS.keys() or any(
+        not image.startswith("data:image/webp;base64,") for image in images.values()
+    ):
+        raise ValueError("Missing chapter thumbnails")
+    return images

@@ -1,0 +1,1832 @@
+(function (root) {
+  'use strict';
+  const studio = (root.HWMStudio = root.HWMStudio || {});
+
+  const MathLib = studio.Math;
+  const { buildSkinModel } = studio.Skin;
+  const { REF_INDEX, REF_DATA, MOTION_PARTS, MOTION_DATA, LUNG_INDEX, LUNG_DATA } = studio.AtlasData;
+  // Match the plane to the moving surface in model space, before the vertex
+  // shader contracts the heart. Fill pairs of crossings, keeping lumens open.
+  function sectionTriangles(mesh, parts, axis, depth) {
+    const { positions: v, indices: indices } = mesh;
+    const X = (axis + 1) % 3,
+      Y = (axis + 2) % 3;
+    const triangles = [];
+    const point = [0, 0, 0];
+    point[axis] = depth;
+    function crossing(i, j) {
+      if (i > j) [i, j] = [j, i];
+      const t = (depth - v[i + axis]) / (v[j + axis] - v[i + axis]);
+      const a = v[i + X] + t * (v[j + X] - v[i + X]);
+      const b = v[i + Y] + t * (v[j + Y] - v[i + Y]);
+      return [a, b];
+    }
+    function vertex(x, y, id) {
+      point[X] = x;
+      point[Y] = y;
+      triangles.push(point[0], point[1], point[2], id);
+    }
+    const bodies = parts.some((p) => p.sections) ? parts.flatMap((p) => p.sections || [p]) : parts;
+    for (const part of bodies) {
+      if (part.key === 'FJ3553') continue; // The source vessel has an open end.
+      if (part.bounds.max[axis] <= depth || part.bounds.min[axis] >= depth) continue;
+      const events = [];
+      const start = triangles.length;
+      const end = part.start + part.m * 3;
+      for (let i = part.start; i < end; i += 3) {
+        const a = indices[i] * 3,
+          b = indices[i + 1] * 3,
+          c = indices[i + 2] * 3;
+        const ba = v[a + axis] >= depth,
+          bb = v[b + axis] >= depth,
+          bc = v[c + axis] >= depth;
+        if (ba === bb && ba === bc) continue;
+        const p = ba !== bb ? crossing(a, b) : crossing(c, a);
+        const q = bb !== bc ? crossing(b, c) : crossing(c, a);
+        if (p[1] === q[1]) continue;
+        const slope = (q[0] - p[0]) / (q[1] - p[1]);
+        const edge = { at: (y) => p[0] + (y - p[1]) * slope };
+        events.push({ edge, y: Math.min(p[1], q[1]), add: true }, { edge, y: Math.max(p[1], q[1]), add: false });
+      }
+      events.sort((a, b) => a.y - b.y);
+      const open = new Set();
+      for (let i = 0; i + 1 < events.length; i++) {
+        const { edge, y: y0, add } = events[i];
+        if (add) open.add(edge);
+        else open.delete(edge);
+        const y1 = events[i + 1].y;
+        if (y1 - y0 < 1e-9) continue;
+        // An imported open shell has no defined interior. Never invent a lid.
+        if (open.size % 2) {
+          triangles.length = start;
+          break;
+        }
+        const mid = (y0 + y1) * 0.5;
+        const edges = [...open].sort((a, b) => a.at(mid) - b.at(mid));
+        for (let j = 0; j < edges.length; j += 2) {
+          const left = edges[j],
+            right = edges[j + 1];
+          const x00 = left.at(y0),
+            x01 = left.at(y1),
+            x10 = right.at(y0),
+            x11 = right.at(y1);
+          if (x10 - x00 > 1e-9) {
+            vertex(x00, y0, part.id);
+            vertex(x10, y0, part.id);
+            vertex(x01, y1, part.id);
+          }
+          if (x11 - x01 > 1e-9) {
+            vertex(x10, y0, part.id);
+            vertex(x11, y1, part.id);
+            vertex(x01, y1, part.id);
+          }
+        }
+      }
+    }
+    return new Float32Array(triangles);
+  }
+
+  function createCutSurface(gl) {
+    const buffer = gl.createBuffer(),
+      vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.enableVertexAttribArray(0);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 16, 0);
+    gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 16, 12);
+    gl.bindVertexArray(null);
+    let cache = '',
+      count = 0;
+    return (batch, part, plane, pump, shift) => {
+      const d = plane.findIndex((c) => c !== 0);
+      const axis = [0.026, 1.303, 0.044][d];
+      const radius = 1 - [0.047, 0.021, 0.046][d] * pump;
+      const position = axis + (-plane[3] / plane[d] - axis - shift[d]) / radius;
+      const key = [d, position, part?.id].join('|');
+      if (cache !== key) {
+        const vertices = sectionTriangles(batch.geometry, part ? [part] : batch.parts, d, position);
+        count = vertices.length / 4;
+        if (count) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+          gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.DYNAMIC_DRAW);
+        }
+        cache = key;
+      }
+      if (count) {
+        gl.bindVertexArray(vao);
+        gl.drawArrays(gl.TRIANGLES, 0, count);
+      }
+      return count / 3;
+    };
+  }
+  // A separate depth buffer keeps neighboring structures behind the focal organ.
+  // Camera motion changes the projected anatomy. Heartbeats reuse the last view.
+  function makeContextPass(renderer, meshes) {
+    const gl = renderer.gl;
+    const surface = renderer._linkProgram(
+      `#version 300 es
+      layout(location=0) in vec3 p;
+      layout(location=1) in vec3 n;
+      uniform mat4 camera;
+      out vec3 normal,position;
+      void main() {
+        position=p;
+        normal=n;
+        gl_Position=camera*vec4(p,1.);
+      }`,
+      `#version 300 es
+      precision highp float;
+      in vec3 normal,position;
+      uniform vec3 eye,center,tint;
+      out vec4 frag;
+      void main(){
+        vec3 V=normalize(eye-center);
+        vec3 delta=position-center;
+        float depth=dot(delta,V);
+        if(depth>.015)discard;
+        vec3 N=normalize(normal);
+        float wrap=max(0.,.4+.6*dot(normalize(vec3(-.5,.9,.1)+V),N));
+        float intensity=.09+.96*wrap*wrap+.22*pow(max(0.,1.-abs(dot(N,V))),3.);
+        float falloff=1.-smoothstep(.03,.22,abs(depth));
+        vec3 color=mix(vec3(.21,.28,.36),tint,.78);
+        float alpha=(1.-smoothstep(-.04,.015,depth))*(.36+.64*falloff);
+        frag=vec4(color*intensity*alpha,alpha);
+      }`,
+      'Surrounding structures',
+    );
+    const screen = renderer._linkProgram(
+      `#version 300 es
+      out vec2 uv;
+      void main(){
+        uv=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);
+        gl_Position=vec4(uv*2.-1.,0.,1.);
+      }`,
+      `#version 300 es
+      precision highp float;
+      in vec2 uv;
+      uniform sampler2D surroundings;
+      out vec4 frag;
+      void main() {
+        vec4 sampleColor=texture(surroundings,uv)*.20;
+        vec2 d=1./vec2(textureSize(surroundings,0));
+        for(int i=0;i<8;i++){
+          float angle=2.399963*float(i);
+          vec2 offset=d*(.73*sqrt(float(i+1)))*vec2(cos(angle),sin(angle));
+          sampleColor+=.10*texture(surroundings,uv+offset);
+        }
+        float dist=length((uv-.5)*vec2(1.22,1.));
+        float vignette=1.-smoothstep(.27,.68,dist);
+        frag=sampleColor*mix(.012,.28,vignette);
+      }`,
+      'Anatomical depth of field',
+    );
+    if (!screen || !surface) throw Error('Unable to prepare the anatomical context shaders.');
+    const uniforms = {};
+    for (const key of ['camera', 'center', 'eye', 'tint']) uniforms[key] = gl.getUniformLocation(surface, key);
+    const source = gl.getUniformLocation(screen, 'surroundings');
+    const fbo = gl.createFramebuffer(),
+      image = gl.createTexture(),
+      z = gl.createRenderbuffer();
+    const size = 256;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, image);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, image, 0);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, z);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, size, size);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, z);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+      throw Error('Anatomical context buffer incomplete');
+    gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    let projection = null;
+    const shared = ['spine', 'thorax', 'veins', 'arteries', 'discs'];
+    const neighbors = {
+      heart: [...shared, 'airway', 'bronchi', 'liver', 'digestive'],
+      liver: [...shared, 'digestive', 'spleen', 'kidney', 'heart', 'caval', 'aortic'],
+    };
+    return (camera, width, height, organ) => {
+      const matrix = camera.getViewProjMatrix(width / height);
+      const key = organ + '/' + matrix.join('/');
+      let triangles = 0,
+        calls = 0;
+      if (key !== projection) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.viewport(0, 0, size, size);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.useProgram(surface);
+        gl.uniformMatrix4fv(uniforms.camera, false, matrix);
+        gl.uniform3fv(uniforms.eye, camera.getEyePosition());
+        gl.uniform3fv(uniforms.center, camera.target);
+        for (const group of neighbors[organ]) {
+          const batch = meshes.get(group);
+          if (!batch) continue;
+          gl.uniform3fv(uniforms.tint, batch.color);
+          gl.bindVertexArray(batch.mesh.vao);
+          gl.drawElements(gl.TRIANGLES, batch.triangles * 3, gl.UNSIGNED_INT, 0);
+          triangles += batch.triangles;
+          calls++;
+        }
+        gl.bindVertexArray(null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, width, height);
+        projection = key;
+      }
+      gl.useProgram(screen);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, image);
+      gl.uniform1i(source, 0);
+      gl.disable(gl.DEPTH_TEST);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.enable(gl.DEPTH_TEST);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      return { calls: calls + 1, triangles };
+    };
+  }
+  // Draw the frame of reference first and reset only its depth. The selected
+  // element then keeps its own color, depth ordering, and single-pixel pick ID.
+  function makeLocatorPass(renderer, full, reduced) {
+    const gl = renderer.gl;
+    const shader = renderer._linkProgram(
+      `#version 300 es
+      layout(location=0) in vec3 p;
+      layout(location=1) in vec3 n;
+      layout(location=2) in vec2 attrs;
+      uniform mat4 camera;
+      out vec3 normal,position;
+      out float light;
+      void main(){
+        normal=n;
+        position=p;
+        light=attrs.y;
+        gl_Position=camera*vec4(p,1.);
+      }`,
+      `#version 300 es
+      precision highp float;
+      in vec3 normal,position;
+      in float light;
+      uniform vec3 eye;
+      uniform float detail,skeleton;
+      uniform vec2 viewport,framing;
+      uniform int layer;
+      out vec4 frag;
+      void main(){
+        vec3 N=normalize(normal);
+        vec3 V=normalize(eye-position);
+        float bend=pow(max(0.,1.-abs(dot(N,V))),1.5);
+        float diffuse=smoothstep(-.7,1.,dot(N,normalize(V+vec3(-.5,.63,0.))));
+        float glow=(.27+.73*light)*(.15+.84*diffuse*diffuse+.28*bend);
+        float edge=length((gl_FragCoord.xy-.5*viewport)/viewport.y);
+        float fade=1.-detail*.82*smoothstep(.22,.64,edge);
+        if(layer==3){
+          vec2 delta=gl_FragCoord.xy-viewport*vec2(.5,.5+.5*framing.y);
+          float v=length(delta)/max(1.,min(viewport.x,viewport.y*framing.x));
+          float feather=1.-smoothstep(.35,.585,v);
+          float a=(.31+.45*bend)*feather;
+          vec3 ink=mix(vec3(.25,.42,.54),vec3(.54,.78,.86),.40*diffuse+.56*bend);
+          frag=vec4((ink*(.29+.90*glow)+vec3(.09,.14,.16)*bend)*a,a);
+        }else if(layer==2){
+          float a=(.052+.63*bend)*fade*mix(1.,.4,detail);
+          frag=vec4(vec3(.21,.59,.68)*(.31+.47*diffuse+.26*bend)*a,a);
+        }else{
+          vec3 ink=layer==0?vec3(.56,.72,.83):vec3(.43,.64,.74);
+          float a=fade*(layer==0?skeleton:mix(.42,.61,detail));
+          frag=vec4(ink*glow*a,a);
+        }
+      }`,
+      'Structure location',
+    );
+    if (!shader) throw Error('Unable to prepare the anatomical locator.');
+    const view = gl.getUniformLocation(shader, 'camera'),
+      eye = gl.getUniformLocation(shader, 'eye');
+    const layer = gl.getUniformLocation(shader, 'layer');
+    const detail = gl.getUniformLocation(shader, 'detail'),
+      skeleton = gl.getUniformLocation(shader, 'skeleton');
+    const viewport = gl.getUniformLocation(shader, 'viewport'),
+      framing = gl.getUniformLocation(shader, 'framing');
+    return (camera, width, height, selected, motion, heart) => {
+      gl.useProgram(shader);
+      gl.uniformMatrix4fv(view, false, camera.getViewProjMatrix(width / height));
+      gl.uniform3fv(eye, camera.getEyePosition());
+      const layerName = refGroups[selected.group][0];
+      const zoom = Math.max(0, Math.min(1, (2 - camera.radius) / 1.4));
+      gl.uniform2f(viewport, width, height);
+      gl.uniform2f(framing, camera.frameFraction ?? 1, camera.frameOffset ?? 0);
+      gl.uniform1f(detail, zoom);
+      gl.uniform1f(skeleton, layerName === 'skeleton' ? 0.6 : 0.47 - 0.23 * zoom);
+      const geometry = motion || camera.radius > 1.35 ? reduced : full;
+      const stats = { triangles: 0, calls: 0 };
+      gl.enable(gl.CULL_FACE);
+      gl.cullFace(gl.BACK);
+      gl.disable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      if (heart) {
+        gl.uniform1i(layer, 3);
+        for (const key of heart) {
+          if (key === 'chamber') continue;
+          const batch = geometry.get(key);
+          if (!batch) continue;
+          gl.bindVertexArray(batch.mesh.vao);
+          gl.drawElements(gl.TRIANGLES, 3 * batch.triangles, gl.UNSIGNED_INT, 0);
+          stats.triangles += batch.triangles;
+          stats.calls++;
+        }
+      }
+      for (let pass = 0; !heart && pass < 3; pass++) {
+        // Start a fresh depth layer so the cranium and ribs don't hide
+        // the brain and heart when locating an internal structure.
+        if (pass > 0) {
+          gl.clear(gl.DEPTH_BUFFER_BIT);
+          gl.enable(gl.BLEND);
+        }
+        gl.uniform1i(layer, pass);
+        for (const batch of geometry.values()) {
+          if (pass === 0 && batch.layer !== 'skeleton') continue;
+          if (
+            pass === 1 &&
+            (layerName === 'skeleton' ||
+              layerName === 'skin' ||
+              batch.layer !== layerName ||
+              batch.group === 'chamber' ||
+              batch.group === 'meninges')
+          )
+            continue;
+          if (pass === 2 && batch.group !== 'skin') continue;
+          gl.bindVertexArray(batch.mesh.vao);
+          function draw(start, length) {
+            if (!length) return;
+            gl.drawElements(gl.TRIANGLES, length, gl.UNSIGNED_INT, 4 * start);
+            stats.triangles += length / 3;
+            stats.calls++;
+          }
+          const except = batch.group === selected.group && batch.parts.find((p) => p.key === selected.key);
+          if (!except) draw(0, batch.triangles * 3);
+          else {
+            draw(0, except.start);
+            const tail = except.start + except.m * 3;
+            draw(tail, batch.triangles * 3 - tail);
+          }
+        }
+      }
+      gl.bindVertexArray(null);
+      gl.disable(gl.CULL_FACE);
+      gl.disable(gl.BLEND);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      return stats;
+    };
+  }
+
+  // Orthographic depth from the key light. The atlas and its texture are in
+  // model space, so a heartbeat can reuse the previous contact shadow.
+  function makeLightPass(renderer) {
+    const gl = renderer.gl;
+    const depthProgram = renderer._linkProgram(
+      `#version 300 es
+      layout(location=0) in vec3 position;
+      uniform mat4 light;
+      uniform vec3 shift;
+      void main(){ gl_Position=light*vec4(position+shift,1.); }`,
+      `#version 300 es
+      precision mediump float;
+      void main(){}`,
+      'Anatomical contact shadows',
+    );
+    if (!depthProgram) throw Error('Unable to prepare the atlas light pass.');
+    const matrixLoc = gl.getUniformLocation(depthProgram, 'light');
+    const translation = gl.getUniformLocation(depthProgram, 'shift');
+    const size = 1024;
+    const map = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, map);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, size, size);
+    for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+      gl.texParameteri(gl.TEXTURE_2D, axis, gl.CLAMP_TO_EDGE);
+    for (const mode of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+      gl.texParameteri(gl.TEXTURE_2D, mode, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, map, 0);
+    gl.drawBuffers([gl.NONE]);
+    gl.readBuffer(gl.NONE);
+    const complete = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+    let key = null,
+      projection = null;
+    function update(camera, w, h, batches, part) {
+      const stats = { calls: 0, triangles: 0, enabled: false };
+      if (!complete || camera.radius > 1.25) return stats;
+      const opaque = batches.filter(({ batch, alpha }) => batch.kind !== 1 && alpha >= 0.998);
+      if (!opaque.length) return stats;
+      const signature = [
+        ...camera.target,
+        camera.azimuth,
+        camera.elevation,
+        camera.radius,
+        camera.fovY,
+        part?.id,
+        ...opaque.map(({ batch, shift }) => batch.group + shift.join(',')),
+      ].join('/');
+      stats.enabled = true;
+      if (signature === key) return stats;
+      key = signature;
+      const { Mat4 } = MathLib;
+      const span = 1.34 * camera.radius * Math.tan(camera.fovY * 0.5);
+      const yaw = camera.azimuth;
+      const s = Math.sin(yaw),
+        c = Math.cos(yaw);
+      const up = camera.getUpDirection(),
+        ce = Math.cos(camera.elevation);
+      const forward = [s * ce, Math.sin(camera.elevation), c * ce];
+      const right = [c, 0, -s];
+      const dir = up.map((v, i) => 0.72 * v + 0.51 * forward[i] - 0.53 * right[i]);
+      const eye = dir.map((v, i) => camera.target[i] + (2 * span * v) / Math.hypot(...dir));
+      const view = Mat4.lookAt(eye, camera.target, up);
+      const ortho = Mat4.fromScaling([1 / span, 1 / span, -0.5 / span]);
+      ortho[14] = -1;
+      projection = Mat4.multiply(ortho, view);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.viewport(0, 0, size, size);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.POLYGON_OFFSET_FILL);
+      gl.polygonOffset(1.15, 1.5);
+      gl.useProgram(depthProgram);
+      gl.uniformMatrix4fv(matrixLoc, false, projection);
+      for (const { batch, shift } of opaque) {
+        gl.uniform3fv(translation, shift);
+        const count = part ? part.m : batch.triangles;
+        gl.bindVertexArray(batch.mesh.vao);
+        gl.drawElements(gl.TRIANGLES, 3 * count, gl.UNSIGNED_INT, part ? part.start * 4 : 0);
+        stats.triangles += count;
+        stats.calls++;
+      }
+      gl.bindVertexArray(null);
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, w, h);
+      return stats;
+    }
+    function bind(uniforms, enabled) {
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, map);
+      gl.uniform1i(uniforms.shadows, 1);
+      gl.uniform1i(uniforms.shaded, enabled ? 1 : 0);
+      if (enabled) gl.uniformMatrix4fv(uniforms.toLight, false, projection);
+      gl.activeTexture(gl.TEXTURE0);
+    }
+    return { update, bind };
+  }
+  // Resolve the exact transformed component, including separated mitochondria.
+  // Leaders and signaling edges are annotations and never occlude a pick.
+  function makeCellPick(renderer, target) {
+    const gl = renderer.gl;
+    const program = renderer._linkProgram(
+      `#version 300 es
+      layout(location=0) in vec3 point;
+      uniform mat4 model;
+      uniform mat4 view;
+      void main(){ gl_Position=view*model*vec4(point,1.); }
+    `,
+      `#version 300 es
+      precision highp float;
+      uniform float key;
+      out vec4 frag;
+      void main(){frag=vec4(key/255.,0.,0.,1.);}
+    `,
+      'Cell selection',
+    );
+    const model = gl.getUniformLocation(program, 'model'),
+      view = gl.getUniformLocation(program, 'view');
+    const key = gl.getUniformLocation(program, 'key');
+    return (camera, x, y, items) => {
+      if (renderer.contextLost || !items.length) return null;
+      const [w, h] = renderer.stats.viewport;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(0, 0, 1, 1);
+      gl.viewport(-Math.floor(x * w), Math.floor(y * h) + 1 - h, w, h);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthMask(true);
+      gl.depthFunc(gl.LESS);
+      gl.disable(gl.CULL_FACE);
+      gl.disable(gl.DITHER);
+      gl.disable(gl.BLEND);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(program);
+      gl.uniformMatrix4fv(view, false, camera.getViewProjMatrix(w / h));
+      const candidates = items.filter((item) => item.componentId !== 'pathway_edges' && item.gpuMesh?.vao);
+      for (let i = 0; i < candidates.length; i++) {
+        const item = candidates[i],
+          mesh = item.gpuMesh;
+        gl.uniform1f(key, i + 1);
+        gl.uniformMatrix4fv(model, false, item.modelMatrix);
+        gl.bindVertexArray(mesh.vao);
+        gl.drawElements(gl.TRIANGLES, mesh.indexCount, mesh.indexType, 0);
+        // Treat the transparent cell membrane as a fallback for empty space.
+        if (item.componentId === 'cell_plasma_membrane') gl.clear(gl.DEPTH_BUFFER_BIT);
+      }
+      const color = new Uint8Array(4);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, color);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.enable(gl.DITHER);
+      gl.bindVertexArray(null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, w, h);
+      return candidates[color[0] - 1]?.componentId;
+    };
+  }
+  // When WebGL2 is unavailable, project the *same* indexed anatomy into
+  // a Canvas2D image on demand. The depth and ID buffers stay in bottom-left
+  // coordinates so a label, a click, and the visible surface agree.
+  function canvasAtlas(renderer, source) {
+    const {
+      groups,
+      reduced,
+      lungs,
+      microGroups,
+      tissueInMotion,
+      visibleBatches,
+      cardiac,
+      allParts,
+      visibilityMap,
+    } = source;
+    const canvas = renderer.canvas,
+      ctx = renderer.ctx2d;
+    let width = 0,
+      height = 0,
+      image,
+      depth,
+      layer,
+      ids,
+      overlay,
+      screen = new Float32Array();
+    let matrix, view, plane, clipAxis, partId, overId, faces, calls, caps;
+    // Screen x/y, reciprocal eye depth, shading, rim, signed depth on the cut.
+    const stride = 6;
+    function allocate(w, h) {
+      if (width === w && height === h && canvas.width === w && canvas.height === h) {
+        image.data.fill(0);
+        depth.fill(0);
+        ids.fill(0);
+        return;
+      }
+      canvas.width = width = w;
+      canvas.height = height = h;
+      image = ctx.createImageData(w, h);
+      depth = new Float32Array(w * h);
+      ids = new Uint16Array(w * h);
+      layer = new Uint8ClampedArray(w * h * 4);
+      overlay = new Uint16Array(w * h);
+    }
+    function transform(v, normals, uv, first, end, cap, kind, shift) {
+      if (screen.length < stride * end) screen = new Float32Array(stride * end);
+      const m = matrix,
+        a = view;
+      for (let i = first; i < end; i++) {
+        const j = i * (cap ? 4 : 3),
+          k = i * stride,
+          x = v[j] + shift[0],
+          y = v[j + 1] + shift[1],
+          z = v[j + 2] + shift[2];
+        const w = m[3] * x + m[7] * y + m[11] * z + m[15];
+        const inv = 1 / w;
+        screen[k] = (0.5 + 0.5 * (m[0] * x + m[4] * y + m[8] * z + m[12]) * inv) * width;
+        screen[k + 1] = (0.5 + 0.5 * (m[1] * x + m[5] * y + m[9] * z + m[13]) * inv) * height;
+        screen[k + 2] = cap && kind >= 10 ? inv * 0.99999 : inv;
+        screen[k + 5] =
+          !cap && plane ? ((v[j + clipAxis] + shift[clipAxis]) * plane[clipAxis] + plane[3]) * inv : 1;
+        if (cap) {
+          screen[k + 3] = 1.12;
+          screen[k + 4] = 0;
+          continue;
+        }
+        const nx = normals[j],
+          ny = normals[j + 1],
+          nz = normals[j + 2];
+        const u = nx * a[0] + ny * a[4] + nz * a[8],
+          t = nx * a[1] + ny * a[5] + nz * a[9],
+          f = nx * a[2] + ny * a[6] + nz * a[10];
+        const light = Math.max(0, (0.8 * f - 0.38 * u + 0.46 * t) * (f < 0 ? -1 : 1));
+        const rim = (1 - Math.min(1, Math.abs(f))) ** 2;
+        const ao = uv[2 * i + 1];
+        screen[k + 3] = (0.43 + 0.68 * light + 0.2 * rim) * (0.38 + 0.62 * ao);
+        screen[k + 4] = rim;
+      }
+    }
+    // Rasterize at pixel centers. Interpolate reciprocal depth for the depth
+    // test, and the homogeneous cut distance to clip edges crossing the plane.
+    function triangle(i, j, k, id, paint) {
+      const v = screen;
+      const za = v[i + 2],
+        zb = v[j + 2],
+        zc = v[k + 2];
+      if (!(za > 0 && zb > 0 && zc > 0)) return;
+      const sa = v[i + 5],
+        sb = v[j + 5],
+        sc = v[k + 5];
+      if (sa < 0 && sb < 0 && sc < 0) return;
+      const ax = v[i],
+        ay = v[i + 1],
+        bx = v[j],
+        by = v[j + 1],
+        cx = v[k],
+        cy = v[k + 1];
+      const left = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - 0.5));
+      const right = Math.min(width - 1, Math.floor(Math.max(ax, bx, cx) - 0.5));
+      if (left > right) return;
+      const bottom = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5));
+      const top = Math.min(height - 1, Math.floor(Math.max(ay, by, cy) - 0.5));
+      if (bottom > top) return;
+      const area = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
+      if (Math.abs(area) < 1e-8) return;
+      const dx = (by - cy) / area,
+        dy = (cx - bx) / area,
+        ex = (cy - ay) / area,
+        ey = (ax - cx) / area;
+      const { rgb, alpha, ghost, shell, target, map } = paint;
+      const highlight = !ghost && (overId === id ? 0.17 : partId === id ? 0.075 : 0);
+      for (let y = bottom; y <= top; y++) {
+        let u = (left + 0.5 - cx) * dx + (y + 0.5 - cy) * dy,
+          q = (left + 0.5 - cx) * ex + (y + 0.5 - cy) * ey;
+        let off = y * width + left;
+        for (let x = left; x <= right; x++, off++, u += dx, q += ex) {
+          const r = 1 - u - q;
+          if (u < 0 || q < 0 || r < 0) continue;
+          const inv = u * za + q * zb + r * zc;
+          if (inv <= depth[off] || u * sa + q * sb + r * sc < 0) continue;
+          depth[off] = inv;
+          const shade = u * v[i + 3] + q * v[j + 3] + r * v[k + 3];
+          const rim = u * v[i + 4] + q * v[j + 4] + r * v[k + 4];
+          const edge = 26 * rim;
+          const p = ((height - 1 - y) * width + x) * 4;
+          target[p] = rgb[0] * shade + edge + 40 * highlight;
+          target[p + 1] = rgb[1] * shade + edge + 165 * highlight;
+          target[p + 2] = rgb[2] * shade + edge * 1.3 + 130 * highlight;
+          target[p + 3] = 255 * alpha * (shell ? 0.2 + 0.76 * rim : 1);
+          if (!ghost && alpha >= 0.13) map[off] = id;
+        }
+      }
+    }
+    function surface(batch, alpha, subset, ghost, tint, shift = stationary) {
+      const { positions, indices, normals, uvs } = batch.geometry;
+      const exterior = batch.kind === 1;
+      const rgb = tint || (exterior ? [50, 137, 161] : batch.color.map((c) => c * 255));
+      const translucent = alpha < 0.998;
+      const paint = {
+        rgb,
+        alpha,
+        shell: exterior,
+        ghost,
+        target: translucent ? layer : image.data,
+        map: translucent ? overlay : ids,
+      };
+      const selected = subset || batch.parts;
+      const first = subset ? Math.min(...subset.map((p) => p.vertex)) : 0;
+      const end = subset ? Math.max(...subset.map((p) => p.vertex + p.n)) : positions.length / 3;
+      transform(positions, normals, uvs, first, end, false, batch.kind, shift);
+      if (!subset) draw(0, batch.triangles);
+      else for (const p of subset) draw(p.start, p.m);
+      function draw(start, count) {
+        calls++;
+        faces += count;
+        for (let i = start, finish = start + 3 * count; i < finish; i += 3) {
+          const a = indices[i],
+            b = indices[i + 1],
+            c = indices[i + 2];
+          triangle(stride * a, stride * b, stride * c, uvs[a * 2], paint);
+        }
+      }
+      if (!plane || ghost || [1, 4, 8].includes(batch.kind)) return;
+      const cut = sectionTriangles(
+        batch.geometry,
+        selected,
+        clipAxis,
+        -plane[3] / plane[clipAxis] - shift[clipAxis],
+      );
+      if (!cut.length) return;
+      transform(cut, null, null, 0, cut.length / 4, true, batch.kind, shift);
+      for (let j = 0; j < cut.length; j += 12) {
+        const i = (stride * j) / 4;
+        triangle(i, i + stride, i + 2 * stride, cut[j + 3], paint);
+      }
+      caps += cut.length / 12;
+      calls++;
+    }
+    function composite(shell, framing = null) {
+      const out = image.data;
+      for (let p = 0; p < layer.length; p += 4) {
+        let a = layer[p + 3] / 255;
+        if (!a) continue;
+        if (framing) {
+          const index = p >> 2;
+          const x = (index % width) + 0.5 - width * 0.5;
+          const y = Math.floor(index / width) + 0.5 - framing.middle;
+          const distance = Math.sqrt(x * x + y * y) / framing.span;
+          const t = Math.min(1, Math.max(0, (distance - 0.36) / 0.25));
+          a *= 1 - t * t * (3 - 2 * t);
+          if (!a) continue;
+        }
+        const b = ((1 - a) * out[p + 3]) / 255;
+        for (let k = p; k < p + 3; k++) out[k] = (a * layer[k] + b * out[k]) / (a + b);
+        out[p + 3] = 255 * (a + b);
+      }
+      for (let i = 0; i < ids.length; i++) {
+        if (overlay[i] && (!shell || !ids[i])) ids[i] = overlay[i];
+      }
+      overlay.fill(0);
+      layer.fill(0);
+    }
+    function surroundings(opt, part, camera) {
+      if (!opt.where && !opt.flow && !opt.context) return;
+      const name = part && refGroups[part.group][0];
+      const heart = opt.flow || opt.context === 'heart';
+      for (const batch of reduced.values()) {
+        const show = opt.context
+          ? ['thorax', 'spine', 'discs'].includes(batch.group)
+          : heart
+            ? cardiac.includes(batch.group) && batch.group !== 'chamber'
+            : batch.layer === 'skeleton' || (batch.layer === name && batch.group !== 'chamber');
+        if (show) surface(batch, opt.context ? 0.21 : 0.5, null, true, [106, 164, 188]);
+      }
+      composite(
+        false,
+        opt.flow || opt.context
+          ? {
+              middle: 0.5 * (1 - camera.frameOffset) * height,
+              span: Math.max(1, Math.min(width, height * camera.frameFraction)),
+            }
+          : null,
+      );
+      depth.fill(0);
+    }
+    function render(camera, opt) {
+      const moving = !!opt.motion && !opt.plane && !opt.only && !opt.flow;
+      const visible = opt.lung
+        ? lungs.groups
+        : opt.study
+          ? moving
+            ? tissueInMotion()
+            : microGroups
+          : moving
+            ? reduced
+            : groups;
+      const { segments, part, batches } = visibleBatches(visible, opt, false);
+      const w = Math.max(1, canvas.clientWidth),
+        h = Math.max(1, canvas.clientHeight);
+      const density = Math.min(moving ? 0.8 : 1.6, Math.sqrt((moving ? 130000 : 850000) / (w * h)));
+      allocate(Math.max(1, Math.round(w * density)), Math.max(1, Math.round(h * density)));
+      view = camera.getViewMatrix();
+      matrix = camera.getViewProjMatrix(w / h);
+      partId = opt.selected?.id || 0;
+      overId = opt.hover?.id || 0;
+      plane = opt.plane;
+      clipAxis = plane?.findIndex((x) => x !== 0);
+      faces = calls = caps = 0;
+      surroundings(opt, part, camera);
+      const tint = opt.flow
+        ? opt.flow.oxygenated
+          ? [240, 123, 96]
+          : [87, 170, 218]
+        : opt.where
+          ? [241, 134, 100]
+          : null;
+      const chosen = segments || (part ? [part] : null);
+      // Resolve opaque tissue, partially visible organs and the technical
+      // outer shell separately. The shell never steals a pick from an organ.
+      for (let pass = 0; pass < 3; pass++) {
+        let painted = false;
+        for (const { batch, alpha, shift } of batches) {
+          if ((batch.kind === 1 ? 2 : alpha < 0.998 ? 1 : 0) !== pass) continue;
+          surface(batch, alpha, chosen, false, tint, shift);
+          painted = true;
+        }
+        if (painted && pass) composite(pass === 2);
+      }
+      ctx.putImageData(image, 0, 0);
+      Object.assign(renderer.stats, {
+        moving,
+        drawCalls: calls,
+        triangleCount: faces + caps,
+        cutTriangles: caps,
+        particleCount: 0,
+        viewport: [width, height],
+        frameCount: renderer.stats.frameCount + 1,
+      });
+      renderer.activeScale = opt.level || 1;
+    }
+    function pick(camera, x, y) {
+      if (x < 0 || x >= 1 || y < 0 || y >= 1 || !ids) return;
+      return allParts[ids[(height - 1 - Math.floor(y * height)) * width + Math.floor(x * width)] - 1];
+    }
+    const visibility = () => (ids ? visibilityMap(ids.slice(), width, width, height, 0) : null);
+    return { render, pick, visibility, pickCell: () => null };
+  }
+
+  // BodyParts3D 3.0 is a different reconstruction. Keep the seven meshes
+  // together, apart from the 4.0 whole-body batches and their locator pass.
+  const stationary = [0, 0, 0];
+  function pulmonaryStudy() {
+    const { groups, parts } = decodeGeometry(LUNG_INDEX, LUNG_DATA, REF_INDEX.length + 1);
+    // Translation only. Separating the lobes is an exploded illustration,
+    // never a respiratory cycle or a measured physical displacement.
+    const offsets = {
+      'lung-right-upper': [-0.141, 0.139, 0],
+      'lung-right-middle': [-0.153, 0.015, 0.007],
+      'lung-right-lower': [-0.139, -0.156, 0],
+      'lung-left-upper': [0.139, 0.126, 0.006],
+      'lung-left-lower': [0.132, -0.121, 0],
+    };
+    const full = [],
+      apart = [];
+    for (const p of parts) {
+      p.lungStudy = true;
+      p.geometry = groups.get(p.group).geometry;
+      p.offset = offsets[p.key] || stationary;
+      p.isLobe = !!offsets[p.key];
+      const vertices = [...p.bounds.min, ...p.bounds.max];
+      const moved = vertices.map((value, i) => value + p.offset[i % 3]);
+      p.splitBounds = MathLib.computeBounds(moved);
+      full.push(...vertices);
+      apart.push(...moved);
+    }
+    return { groups, parts, bounds: MathLib.computeBounds(full), splitBounds: MathLib.computeBounds(apart) };
+  }
+
+  // BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
+  // The study uses simplified, re-oriented and quantized meshes from release 4.0.
+  const refGroups = {
+    'lung-right-upper': ['organs', '#d97e7a', 0],
+    'lung-left-upper': ['organs', '#db817b', 0],
+    'lung-right-middle': ['organs', '#ef9c74', 0],
+    'lung-right-lower': ['organs', '#ae5464', 0],
+    'lung-left-lower': ['organs', '#b95c6b', 0],
+    'lung-trachea': ['organs', '#f7d4a9', 2],
+    'lung-bronchi': ['organs', '#ffdea9', 2],
+    skin: ['skin', '#8fcdc8', 1],
+    bone: ['skeleton', '#ecd6ad', 2],
+    tendon: ['skeleton', '#aa9c85', 2],
+    muscle: ['muscles', '#be5142', 3],
+    arteries: ['vasculature', '#e44334', 4],
+    veins: ['vasculature', '#478ec8', 4],
+    aortic: ['vasculature', '#b33128', 4],
+    caval: ['vasculature', '#486fa6', 4],
+    pulmonary: ['vasculature', '#456ba7', 4],
+    'pulmonary vein': ['vasculature', '#b7322d', 4],
+    coronary: ['organs', '#d45732', 4],
+    'cardiac vein': ['organs', '#456c99', 4],
+    heart: ['organs', '#a93e37', 5],
+    valves: ['organs', '#ffe3b5', 5],
+    chamber: ['organs', '#c35553', 5],
+    'white matter': ['nervous', '#f4d5ac', 6],
+    'deep brain': ['nervous', '#cc7f75', 6],
+    ventricles: ['nervous', '#769faa', 6],
+    meninges: ['nervous', '#e4e0cb', 2],
+    brainstem: ['nervous', '#ddb192', 6],
+    cerebellum: ['nervous', '#de9d79', 6],
+    brain: ['nervous', '#ebaa85', 6],
+    nerves: ['nervous', '#f3cb73', 6],
+    liver: ['organs', '#933d3f', 5],
+    bile: ['organs', '#76a169', 5],
+    kidney: ['organs', '#b54330', 5],
+    bronchii: ['organs', '#d99471', 5],
+    bronchi: ['organs', '#f0c6a7', 5],
+    airway: ['organs', '#f0cca1', 5],
+    urinary: ['organs', '#d8a16e', 5],
+    digestive: ['organs', '#c58168', 5],
+    other: ['organs', '#ca7164', 5],
+    endocrine: ['organs', '#c0765c', 5],
+    hair: ['skin', '#3a5262', 1],
+    sensory: ['nervous', '#b8c7cc', 6],
+    spleen: ['organs', '#854052', 5],
+    reproductive: ['organs', '#b57b66', 5],
+    skull: ['skeleton', '#ecd6ad', 2],
+    spine: ['skeleton', '#ead0a6', 2],
+    thorax: ['skeleton', '#ebcfaa', 2],
+    pelvis: ['skeleton', '#ebd0ab', 2],
+    discs: ['skeleton', '#9cbdc0', 2],
+    'arm bones': ['skeleton', '#ecd6ad', 2],
+    'leg bones': ['skeleton', '#ecd6ad', 2],
+    pectorals: ['muscles', '#c45646', 3],
+    deltoids: ['muscles', '#ba5341', 3],
+    'upper arm': ['muscles', '#ba4736', 3],
+    'erector spinae': ['muscles', '#c45646', 3],
+    gluteals: ['muscles', '#ae473b', 3],
+    quadriceps: ['muscles', '#bd4b3b', 3],
+    hamstrings: ['muscles', '#b74b3b', 3],
+    calf: ['muscles', '#c3543d', 3],
+  };
+  function textureNoise(gl) {
+    const tex = gl.createTexture(),
+      width = 64;
+    const pixels = new Uint8Array(width * width * width);
+    let seed = 57649;
+    for (let i = 0; i < pixels.length; i++) {
+      seed ^= seed << 13;
+      seed ^= seed >>> 17;
+      seed ^= seed << 5;
+      pixels[i] = (seed >>> 16) & 255;
+    }
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_3D, tex);
+    gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, width, width, width, 0, gl.RED, gl.UNSIGNED_BYTE, pixels);
+    gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.generateMipmap(gl.TEXTURE_3D);
+    return tex;
+  }
+  const REF_VS = `#version 300 es
+    precision highp float;
+    layout(location=0) in vec3 p;
+    layout(location=1) in vec3 n;
+    layout(location=2) in vec2 attrs;
+    uniform mat4 camera;
+    uniform float beat;
+    uniform float pump;
+    uniform vec3 shift;
+    uniform bool cutting;
+    uniform vec4 plane;
+    out vec3 pos, normal, local;
+    flat out int id;
+    out float ao;
+    void main(){
+      id=int(attrs.x+0.5);
+      vec3 center=vec3(0.026,1.303,0.044);
+      vec3 d=p-center;
+      // Use a shared origin for the cardiac wall, valves and coronary vessels.
+      pos=p+shift-d*vec3(.047,.021,.046)*beat*pump;
+      local=p;
+      normal=cutting?-plane.xyz:n;
+      ao=cutting?1.:attrs.y;
+      gl_Position=camera*vec4(pos,1.);
+    }
+  `;
+  const REF_FS = `#version 300 es
+    precision highp float;
+    precision highp int;
+    in vec3 pos, normal, local;
+    uniform highp sampler3D noiseField;
+    uniform highp sampler2DShadow shadows;
+    uniform mat4 toLight;
+    uniform bool shaded;
+    flat in int id;
+    in float ao;
+    uniform vec3 eye, tint, up, right, shift;
+    uniform vec4 plane;
+    uniform int kind, pick, selected, hovered, route;
+    uniform bool cutting, exposed, moving;
+    uniform float opacity, emphasis;
+    out vec4 frag;
+    float visibility(float ndl){
+      if(!shaded)return 1.;
+      vec3 q=(toLight*vec4(local+shift,1.)).xyz*.5+.5;
+      float bound=max(max(abs(q.x-.5),abs(q.y-.5)),abs(q.z-.5));
+      if(bound>=.5)return 1.;
+      float stepSize=1./float(textureSize(shadows,0).x);
+      q.z-=stepSize*(.14+.72*(1.-max(ndl,0.)));
+      float light=0.;
+      for(int i=0;i<9;i++){
+        float a=float(i)*2.399963;
+        vec2 offset=vec2(cos(a),sin(a))*sqrt(float(i))*stepSize*1.05;
+        light+=texture(shadows,vec3(q.xy+offset,q.z));
+      }
+      return mix(light/9.,1.,smoothstep(.42,.5,bound));
+    }
+    float noise3(vec3 p){
+      return texture(noiseField,p*(1./64.)).r;
+    }
+    // Distances to the closest two fat lobules. Evaluating in physical
+    // coordinates keeps the septa aligned when the section plane is moved.
+    vec2 lobules(vec3 p) {
+      vec3 base=floor(p),f=fract(p);
+      vec2 best=vec2(9.);
+      for(int z=-1;z<=1;z++)for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+        vec3 cell=vec3(x,y,z);
+        vec3 seed=fract((base+cell)*vec3(.1031,.11369,.13787));
+        seed+=dot(seed,seed.yzx+19.19);
+        vec3 jitter=fract((seed.xxy+seed.yxx)*seed.zyx);
+        vec3 d=cell+.18+.64*jitter-f;
+        float r=dot(d,d);
+        best=vec2(min(best.x,r),min(best.y,max(best.x,r)));
+      }
+      return sqrt(max(best,vec2(0.)));
+    }
+    vec3 microNormal(vec3 n,float bump){
+      vec3 x=dFdx(pos), y=dFdy(pos);
+      vec3 u=cross(y,n),v=cross(n,x);
+      float det=dot(x,u);
+      vec3 tilt=u*dFdx(bump)+v*dFdy(bump);
+      if (abs(det)<1.e-12) return n;
+      return normalize(n-tilt/det);
+    }
+    float specular(vec3 n,vec3 v,vec3 l,float spread){
+      vec3 h=normalize(v+l);
+      float nh=max(0.,dot(n,h));
+      float a=spread*spread;
+      float d=1.+nh*nh*(a-1.);
+      return a/(d*d+0.00001)*max(dot(n,l),0.);
+    }
+    void main(){
+      float planeDist=dot(vec4(pos,1.),plane);
+      if(!cutting && planeDist<0.) discard;
+      if(pick!=0){
+        frag=vec4(float(id & 255)/255.,float((id>>8)&255)/255.,0.,1.);
+        return;
+      }
+      bool activePart=selected==id;
+      vec3 V=normalize(eye-pos);
+      vec3 N=normalize(normal);
+      if(dot(N,V)<0.) N=-N;
+      float ndv=clamp(dot(N,V),0.,1.);
+      float rim=pow(1.-ndv,2.);
+      float alpha=opacity;
+      if(kind==1) {
+        // Technical silhouette. Never present the generic reference as the subject's skin.
+        float contour=pow(1.-ndv,1.65);
+        float diffuse=max(dot(N,normalize(vec3(-.6,.7,.5))),0.);
+        vec3 light=vec3(.055,.20,.26)+vec3(.3,.61,.64)*contour+vec3(.13,.25,.28)*diffuse;
+        light*=.74+.26*ao;
+        alpha=opacity*(.14+.78*contour+.082*diffuse);
+        frag=vec4(light,alpha);
+        return;
+      }
+      vec3 front=normalize(cross(right,up));
+      vec3 key=normalize(.72*up+.51*front-.53*right);
+      vec3 fill=normalize(.17*up+.44*front+.75*right);
+      vec3 back=normalize(.31*up-.65*front+.65*right);
+
+      float wrap=kind==2 ? .12:.28;
+
+      vec3 color=tint;
+      float gloss=.25;
+      float spec=.008;
+      if(kind==0){
+        // Procedural color underneath a smooth, reflective pleural surface.
+        // Keep it attached to the unshifted model during lobe separation.
+        float mottling=noise3(local*132.);
+        float fine=noise3(local*740.+mottling);
+        float grain=noise3(local*2180.);
+        float bands=abs(noise3(local*262.+.8*mottling)-.5);
+        color*=.65+.34*mottling+.20*fine+.11*grain;
+        color+=vec3(.060,.044,.050)*smoothstep(.20,.41,bands);
+        N=microNormal(N,.00034*mottling+.000078*fine+.000022*grain);
+        gloss=.156+.08*mottling;
+        spec=.016;
+      } else if(kind==2){
+        float m=noise3(local*280.);
+        color*=.85+.24*m;
+        N=microNormal(N,.00016*m);
+        gloss=.42;
+      } else if(kind==3){
+        float fibers=.5+.5*sin(1850.*local.x+1650.*local.z+200.*local.y+4.*noise3(55.*local));
+        float alias=1.-smoothstep(.0007,.0025,fwidth(pos.x)+fwidth(pos.y));
+        color*=.88+.15*noise3(80.*pos)+.15*fibers*alias;
+        N=microNormal(N,.000035*fibers*alias+.00023*noise3(165.*local));
+        gloss=.32;
+        spec=.011;
+      } else if(kind>=7 && moving) {
+        gloss=.35;
+        spec=.008;
+      } else if(kind>=7) {
+        vec3 localMM=local*1000.;
+        float fine=noise3(localMM*39.1);
+        float spots=noise3(localMM*9.6);
+        float field=noise3(localMM*3.2);
+        float detail=noise3(localMM*104.);
+        color*=.78+.13*fine+.14*spots+.16*field+.042*detail;
+        if(kind==8||kind==9){
+          gloss=.226;
+          spec=.012;
+        }else{
+          N=microNormal(N,field*.000006+spots*.000005+fine*.0000024+detail*.0000004);
+          gloss=.31;
+          spec=.008;
+          color+=vec3(.13,.07,.029)*smoothstep(.66,.86,spots);
+          if(kind==10){
+            // Adjacent fragments can straddle the cut face. Evaluate the
+            // height field across the whole quad before fading the effect.
+            vec2 cells=lobules(localMM*vec3(4.78,5.23,4.59)+.12*field);
+            float capsule=1.-smoothstep(.008,.08,cells.y-cells.x);
+            vec3 fat=mix(color*(1.14-.28*cells.x),vec3(1.,.89,.70),.71*capsule);
+            float amount=cutting?1.:1.-smoothstep(.273,.307,localMM.z);
+            color=mix(color,fat,amount);
+            if(!cutting){
+              vec3 lobular=microNormal(N,-.000007*capsule-.000013*cells.x);
+              N=normalize(mix(N,lobular,amount));
+            }
+          }else if(kind==11){
+            float groove=abs(noise3(vec3(localMM.x*15.,localMM.y*31.,localMM.z*5.)+.29*spots)-.54);
+            float ridge=1.-smoothstep(.012,.112,groove);
+            color*=1.05-.105*ridge;
+            N=microNormal(N,spots*.000005+fine*.0000017-ridge*.0000025);
+          }else if(kind==12){
+            float strands=noise3(vec3(localMM.x+localMM.z*.4,localMM.y,localMM.z)*vec3(4.,39.,18.)+field);
+            color+=vec3(.11,.09,.06)*(strands-.44);
+          }
+        }
+      } else if(kind==4) {
+        // Broad color variation under a fine, slightly reflective outer coat.
+        float marbling=noise3(local*163.);
+        float fibers=noise3(local*vec3(890.,285.,930.)+marbling*2.);
+        float pores=noise3(2260.*local);
+        float strands=abs(noise3(local*535.+vec3(fibers,marbling,pores))-.51);
+        color*=.71+.28*marbling+.14*fibers+.10*pores;
+        color+=vec3(.074,.058,.041)*smoothstep(.18,.40,strands);
+        N=microNormal(N,.00019*marbling+.00007*fibers+.000022*pores+.000033*strands);
+        gloss=.121+.088*fibers;
+        spec=.018;
+      } else {
+        // Two scales of vascular mottling. Keep high-frequency detail in local space.
+        vec3 c=local*vec3(1.15,.9,1.1);
+        float m=noise3(c*109.);
+        float m2=noise3(c*446.);
+        float m3=noise3(c*1180.);
+        float grain=noise3(c*3550.);
+        float fibers=noise3(vec3(c.x-.6*c.y,c.y+.55*c.x,c.z)*vec3(450.,73.,270.)+m);
+        float wet=kind==5?1.:.5;
+        color*=.64+.28*m+.16*m2+.15*fibers+.088*m3;
+        if(kind==5){
+          float fine=noise3(1850.*c+vec3(m3*2.,m*10.,m2*4.));
+          color+=vec3(.075,.052,.025)*(smoothstep(.60,.86,fine)-.2);
+          color*=mix(vec3(.96,.8,.72),vec3(1.04,1.16,1.12),smoothstep(.2,.8,m));
+        }
+        color+=vec3(.045,.03,.025)*(m2-.5);
+        N=microNormal(N,wet*(.00024*m+.000097*m2+.000063*m3+.000021*grain+.000085*fibers));
+        gloss=.088+.094*m2+.080*(1.-wet);
+        spec=.018*wet;
+      }
+      if(cutting) {
+        vec3 grain=local*(kind>=7?44200.:1880.);
+        float tissue=.65*noise3(grain)+.35*noise3(grain*.22);
+        if(kind>=7)color*=.97+.18*tissue;
+        else color=mix(color,color*vec3(1.75,1.46,1.33),.25+tissue*.65);
+        if(kind==2) color=mix(vec3(.53,.27,.19),color,smoothstep(.20,.68,tissue));
+        if(kind==5) color=mix(color,vec3(.96,.76,.50),.18*tissue);
+        N=microNormal(normalize(normal),(kind>=7?.000003:.000048)*tissue);
+        gloss=.54;
+        spec=.006;
+      }
+      float nl=dot(N,key),nf=dot(N,fill),nb=dot(N,back);
+      float vis=visibility(nl);
+      float keyDiffuse=pow(max(0.,(nl+wrap)/(1.+wrap)),1.45)*mix(.31,1.,vis);
+      vec3 base=pow(max(vec3(.007),color),vec3(2.2));
+      vec3 lights=vec3(1.,.89,.81)*1.50*keyDiffuse
+        +vec3(.6,.77,1.)*.28*max(nf,0.)+vec3(.35,.80,1.)*.48*max(nb,0.);
+      float diffuseAO=pow(.24+.76*ao,1.45);
+      if(exposed && kind>=7)diffuseAO=mix(diffuseAO,1.,.51);
+      vec3 indirect=base*(.071+.048*N.y+.062*ndv);
+      vec3 linear=(base*lights+indirect)*diffuseAO;
+      if(kind==0||kind==4||kind==5||kind==7||kind>9){
+        float scatter=(1.-smoothstep(-.4,.75,nl))*smoothstep(-.95,.0,nl)*diffuseAO;
+        linear+=base*vec3(.19,.047,.024)*scatter;
+      }
+      linear+=vec3(1.,.88,.76)*spec*specular(N,V,key,gloss)*ao*vis;
+      linear+=vec3(1.,.96,.9)*spec*.52*specular(N,V,normalize(.1*up+.9*front-.27*right),gloss*.67)*ao;
+      linear+=vec3(.83,.92,1.)*spec*.55*specular(N,V,fill,gloss*1.28)*ao;
+      linear+=vec3(.52,.78,1.)*(spec*2.35*specular(N,V,back,.24)+rim*.094)*smoothstep(-.3,.6,nb)*ao;
+      linear+=vec3(1.,.40,.15)*rim*max(nl,0.)*.08;
+      if(!cutting && (kind==0||kind==4||kind==5||kind==6)){
+        // Two soft studio strips in the clear upper layer.
+        vec3 R=reflect(-V,N);
+        float strip=exp(-pow(abs(dot(R,front)-.44)*4.3,2.)-pow(abs(dot(R,right)+.72)*7.1,2.));
+        float sheen=pow(clamp(dot(R,normalize(.26*right+.48*front+.8*up)),0.,1.),13.);
+        linear+=vec3(1.,.86,.75)*(.045*strip+.026*sheen)*ao;
+      }
+      if(route!=0){
+        vec3 highlight=route>0?vec3(1.,.155,.056):vec3(.025,.478,1.);
+        float diffuse=.17+.89*keyDiffuse+.24*max(0.,nf);
+        float reflection=specular(N,V,key,.245)+specular(N,V,fill,.31)*.5;
+        float relief=clamp(length(color)/max(.01,length(tint)),.45,1.33);
+        linear=highlight*(diffuse*relief*(.4+.6*diffuseAO)+.37*rim)+vec3(.024*reflection)+.23*rim;
+      }
+      if(hovered==id)linear+=vec3(.10,.80,.63)*(.065+.35*rim);
+      if(route==0 && (activePart || emphasis>0.)) linear+=vec3(.11,.73,.64)*(.03+.49*rim)*(activePart?1.:emphasis);
+      if(emphasis>0.)linear+=vec3(.085,.036,.011)+.24*base;
+      bool lumen=kind==4 && !gl_FrontFacing;
+      if(lumen) linear*=.18;
+      float contour=kind==4?.00048:kind>=7?.000004:.0001;
+      float edge=cutting?0.:1.-smoothstep(0.,max(contour,fwidth(planeDist)*1.6),planeDist);
+      linear=mix(linear,kind==4?vec3(.98,.7,.55):vec3(.9,.55,.28),edge);
+      vec3 mapped=linear/(.98+.59*linear);
+      frag=vec4(pow(mapped,vec3(.454545)),alpha);
+    }
+  `;
+
+  // The geometry is stored inline. All integer positions, baked light values
+  // and oriented faces survive packing. No fetch or asynchronous decoder.
+  function geometryReader(encoded) {
+    let source;
+    if (Uint8Array.fromBase64) source = Uint8Array.fromBase64(encoded);
+    else {
+      const raw = atob(encoded);
+      source = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) source[i] = raw.charCodeAt(i);
+    }
+    let cursor = 0;
+    function delta() {
+      let value = source[cursor++];
+      if (value >= 128) {
+        value = (value & 127) | (source[cursor++] << 7);
+        if (value >= 16384) value = (value & 16383) | (source[cursor++] << 14);
+      }
+      return (value >>> 1) ^ -(value & 1);
+    }
+    function unpack(part, v, uv, indices) {
+      const limit = part.vertex + part.n;
+      let x = 0,
+        y = 0,
+        z = 0;
+      for (let i = part.vertex; i < limit; i++) {
+        x += delta();
+        y += delta();
+        z += delta();
+        v[3 * i] = (x - 16384) / 32000;
+        v[3 * i + 1] = (y - 3200) / 32000;
+        v[3 * i + 2] = (z - 16384) / 32000;
+        uv[2 * i] = part.id;
+        uv[2 * i + 1] = source[cursor++] / 255;
+      }
+      // The order of first use determines vertex IDs. Zero introduces a new
+      // vertex. Other codes are backwards distances with one/two-byte escapes.
+      let next = part.vertex;
+      const read = (code) => {
+        if (!code) return next++;
+        const distance =
+          code < 14 ? code : code === 14 ? source[cursor++] : source[cursor++] | (source[cursor++] << 8);
+        return next - distance;
+      };
+      for (let i = part.start; i < part.start + part.m * 3; i += 3) {
+        const byte = source[cursor++];
+        if (byte < 240) {
+          // Reverse a shared edge of one of the last five triangles.
+          const edge = i - (byte >> 4) - 1;
+          indices[i] = indices[edge % 3 === 2 ? edge - 2 : edge + 1];
+          indices[i + 1] = indices[edge];
+          indices[i + 2] = read(byte & 15);
+        } else {
+          const pair = source[cursor++];
+          indices[i] = read(byte & 15);
+          indices[i + 1] = read(pair & 15);
+          indices[i + 2] = read(pair >> 4);
+        }
+      }
+      if (next !== limit) throw Error('Unexpected vertex count for ' + part.key);
+    }
+    return { unpack, complete: () => cursor === source.length };
+  }
+  function decodeAtlas(moving = false) {
+    return decodeGeometry(REF_INDEX, moving ? MOTION_DATA : REF_DATA, 1, moving ? MOTION_PARTS : null);
+  }
+  function decodeGeometry(manifest, encoded, firstId, variants = null) {
+    const reader = geometryReader(encoded);
+    const groups = new Map(),
+      parts = [];
+    for (let i = 0; i < manifest.length; i++) {
+      const [key, name, fma, group, fullN, fullM, ko] = manifest[i];
+      const [n, m] = variants ? variants[i] : [fullN, fullM];
+      if (m === 0) continue;
+      if (!groups.has(group)) groups.set(group, { group, parts: [], count: 0, triangles: 0 });
+      const batch = groups.get(group);
+      const part = {
+        key,
+        name,
+        fma,
+        ko,
+        group,
+        n,
+        m,
+        id: firstId + i,
+        start: batch.triangles * 3,
+        vertex: batch.count,
+      };
+      batch.count += n;
+      batch.triangles += m;
+      parts.push(part);
+      batch.parts.push(part);
+    }
+    for (const batch of groups.values()) {
+      const v = new Float32Array(batch.count * 3),
+        uv = new Float32Array(batch.count * 2);
+      const indices = new Uint32Array(batch.triangles * 3);
+      for (const part of batch.parts) {
+        const first = part.vertex;
+        reader.unpack(part, v, uv, indices);
+        part.bounds = MathLib.computeBounds(v.subarray(first * 3, (first + part.n) * 3));
+      }
+      batch.geometry = { positions: v, uvs: uv, indices, normals: MathLib.computeSmoothNormals(v, indices) };
+    }
+    if (!reader.complete()) throw Error('Reference mesh size mismatch.');
+    return { groups, parts };
+  }
+  // The arch and ascending aorta meet at a common trim plane in release 4.
+  // Near their junction interpolate lighting from the two neighboring walls.
+  // Keep original triangles, IDs and coordinates for inspection and sections.
+  function aorticSurface(batch) {
+    const { positions, indices } = batch.geometry;
+    const normals = batch.geometry.normals.slice();
+    const uvs = batch.geometry.uvs.slice();
+    const seam = [],
+      walls = [],
+      height = 1.3600112;
+    for (const part of batch.parts) {
+      if (!['FJ3411', 'FJ3413'].includes(part.key)) continue;
+      for (let i = part.vertex; i < part.vertex + part.n; i++) {
+        if (positions[i * 3 + 2] < 0.015) continue;
+        const dy = Math.abs(positions[i * 3 + 1] - height);
+        if (dy < 0.0038) seam.push(i);
+        if (dy > 0.0026 && dy < 0.0095 && Math.abs(normals[i * 3 + 1]) < 0.8) walls.push(i);
+      }
+    }
+    for (const i of seam) {
+      const at = 3 * i;
+      let sum = 0,
+        nx = 0,
+        ny = 0,
+        nz = 0,
+        luminance = 0;
+      for (const j of walls) {
+        const near = 3 * j;
+        const dx = positions[at] - positions[near],
+          dy = positions[at + 1] - positions[near + 1],
+          dz = positions[at + 2] - positions[near + 2];
+        const weight = Math.exp(-(dx * dx + 0.45 * dy * dy + dz * dz) / 0.000017);
+        nx += normals[near] * weight;
+        ny += normals[near + 1] * weight;
+        nz += normals[near + 2] * weight;
+        luminance += uvs[j * 2 + 1] * weight;
+        sum += weight;
+      }
+      if (sum < 0.001) continue;
+      const f = 1 - MathLib.smoothstep(0.00125, 0.0038, Math.abs(positions[at + 1] - height));
+      const length = Math.hypot(nx, ny, nz) || 1;
+      normals[at] = MathLib.lerp(normals[at], nx / length, f);
+      normals[at + 1] = MathLib.lerp(normals[at + 1], ny / length, f);
+      normals[at + 2] = MathLib.lerp(normals[at + 2], nz / length, f);
+      uvs[2 * i + 1] = MathLib.lerp(uvs[2 * i + 1], luminance / sum, f);
+    }
+    return { positions, indices, normals, uvs };
+  }
+  // Keep segmentation in the index buffer, but reconstruct the outer surface
+  // lighting from nearby exposed vertices across artificial segment boundaries.
+  function liverSurface({ geometry }) {
+    const { positions: p, indices, normals: n, uvs: uv } = geometry;
+    const normals = n.slice(),
+      uvs = uv.slice();
+    const grid = new Map(),
+      range = 0.0078;
+    const cell = (axis, i) => Math.floor(p[i * 3 + axis] / range);
+    const hash = (x, y, z) => x + y * 256 + z * 65536;
+    for (let i = 0; i < uv.length / 2; i++) {
+      if (uv[2 * i + 1] < 0.76) continue;
+      const k = hash(cell(0, i), cell(1, i), cell(2, i));
+      if (!grid.has(k)) grid.set(k, []);
+      grid.get(k).push(i);
+    }
+    for (let i = 0; i < uv.length / 2; i++) {
+      if (uv[2 * i + 1] > 0.985) continue;
+      const a = 3 * i;
+      const x = cell(0, i),
+        y = cell(1, i),
+        z = cell(2, i);
+      let nx = 0,
+        ny = 0,
+        nz = 0,
+        light = 0,
+        sum = 0,
+        other = 0;
+      for (let dx = -1; dx <= 1; dx++)
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dz = -1; dz <= 1; dz++) {
+            const points = grid.get(hash(x + dx, y + dy, z + dz));
+            if (!points) continue;
+            for (const j of points) {
+              const b = 3 * j;
+              const r = (p[a] - p[b]) ** 2 + (p[a + 1] - p[b + 1]) ** 2 + (p[a + 2] - p[b + 2]) ** 2;
+              if (r > range * range) continue;
+              const weight = (1 - r / (range * range)) ** 2 * uv[2 * j + 1];
+              nx += n[b] * weight;
+              ny += n[b + 1] * weight;
+              nz += n[b + 2] * weight;
+              light += uv[2 * j + 1] * weight;
+              if (uv[2 * j] !== uv[2 * i]) other += weight;
+              sum += weight;
+            }
+          }
+      if (!other) continue;
+      const length = Math.hypot(nx, ny, nz);
+      if (length < sum * 0.8) continue;
+      const f = MathLib.smoothstep(0.02, 0.25, other) * MathLib.smoothstep(0.45, 1.95, sum);
+      normals[a] = MathLib.lerp(n[a], nx / length, f);
+      normals[a + 1] = MathLib.lerp(n[a + 1], ny / length, f);
+      normals[a + 2] = MathLib.lerp(n[a + 2], nz / length, f);
+      uvs[2 * i + 1] = MathLib.lerp(uv[2 * i + 1], light / sum, f);
+    }
+    return { positions: p, indices, normals, uvs };
+  }
+  function referenceRenderer(renderer) {
+    const { groups, parts } = decodeAtlas();
+    const reduced = decodeAtlas(true).groups;
+    const gl = renderer.gl;
+    const byKey = new Map(parts.map((part) => [part.key, part]));
+    const lungs = pulmonaryStudy();
+    for (const p of lungs.parts) byKey.set(p.key, p);
+    const skinId = parts.length + lungs.parts.length + 1;
+    const tissue = buildSkinModel(skinId);
+    const allParts = parts.concat(lungs.parts, [...tissue.values()]);
+    const microGroups = new Map();
+    for (const p of tissue.values()) {
+      byKey.set(p.key, p);
+      microGroups.set(p.group, { group: p.key, parts: [p], geometry: p.geometry, count: p.n, triangles: p.m });
+      refGroups[p.key] = [
+        p.layer,
+        p.color,
+        p.layer === 'blood'
+          ? 8
+          : p.key === 'skin-shaft'
+            ? 9
+            : { 'skin-subcutis': 10, 'skin-epidermis': 11, 'skin-dermis': 12 }[p.key] || 7,
+      ];
+    }
+    const cardiac = [
+      'heart',
+      'coronary',
+      'cardiac vein',
+      'valves',
+      'chamber',
+      'aortic',
+      'caval',
+      'pulmonary',
+      'pulmonary vein',
+    ];
+    for (const batch of [
+      ...groups.values(),
+      ...reduced.values(),
+      ...lungs.groups.values(),
+      ...microGroups.values(),
+    ]) {
+      const [layer, hex, kind] = refGroups[batch.group];
+      batch.color = hex.match(/[a-f0-9]{2}/gi).map((c) => parseInt(c, 16) / 255);
+      batch.kind = kind;
+      batch.layer = layer;
+    }
+    function visibleBatches(visible, opt, tap) {
+      const segments = opt.flow?.keys.map((key) => byKey.get(key));
+      const part = segments ? segments[0] : opt.only;
+      const batches = [];
+      for (const batch of visible.values()) {
+        const g = batch.group;
+        if (part && g !== part.group) continue;
+        if (g === 'chamber' && opt.selected?.group !== 'chamber' && !segments) continue;
+        let alpha = part ? 1 : opt.layers[batch.layer] || 0;
+        if (opt.mask && !segments) alpha = opt.mask[g] ?? alpha;
+        if (opt.onlyHeart && !cardiac.includes(g)) continue;
+        if (alpha <= 0.006 || (tap && alpha < 0.13)) continue;
+        if (g === 'skin' || g === 'hair') alpha = Math.min(alpha, 0.99);
+        const offset = opt.spread && batch.parts[0]?.offset;
+        const shift = offset ? offset.map((n) => n * opt.spread) : stationary;
+        batches.push({ batch, alpha, shift });
+      }
+      return { segments, part, batches };
+    }
+    let program, uni, target, noise, contextPass, lightPass, cellPick, locate;
+    const sampleLimit = 960;
+    let previous = null,
+      smallTissue = null;
+    // Allocate this compact geometry only if the skin is actually rotated.
+    // Intersections, section caps, and stable views use the original mesh.
+    function tissueInMotion() {
+      if (!smallTissue) {
+        smallTissue = new Map();
+        for (const [key, p] of buildSkinModel(skinId, true)) {
+          const { group, kind, layer, color } = microGroups.get(key);
+          smallTissue.set(key, {
+            group,
+            kind,
+            layer,
+            color,
+            triangles: p.m,
+            geometry: gl ? null : p.geometry,
+            mesh: gl ? renderer.uploadMesh(p.geometry) : null,
+          });
+        }
+      }
+      return smallTissue;
+    }
+    function prepare() {
+      if (!gl) return;
+      program = renderer._linkProgram(REF_VS, REF_FS, 'Anatomy');
+      if (!program) throw Error(renderer.shaderErrors.join('\n'));
+      noise = textureNoise(gl);
+      uni = {};
+      for (const k of [
+        'camera',
+        'eye',
+        'up',
+        'right',
+        'tint',
+        'plane',
+        'kind',
+        'route',
+        'selected',
+        'hovered',
+        'opacity',
+        'emphasis',
+        'pick',
+        'beat',
+        'pump',
+        'cutting',
+        'exposed',
+        'moving',
+        'shift',
+        'noiseField',
+        'shadows',
+        'shaded',
+        'toLight',
+      ])
+        uni[k] = gl.getUniformLocation(program, k);
+      for (const batch of [
+        ...groups.values(),
+        ...reduced.values(),
+        ...lungs.groups.values(),
+        ...microGroups.values(),
+      ]) {
+        batch.mesh = renderer.uploadMesh(
+          batch.group === 'aortic'
+            ? aorticSurface(batch)
+            : batch.group === 'liver'
+              ? liverSurface(batch)
+              : batch.geometry,
+        );
+        batch.section = createCutSurface(gl);
+      }
+      // A single non-MSAA framebuffer serves exact one-pixel taps and
+      // a cached, low-resolution visibility map for label placement.
+      target = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+      const color = gl.createRenderbuffer(),
+        z = gl.createRenderbuffer();
+      for (const [rb, format, point] of [
+        [color, gl.RGBA8, gl.COLOR_ATTACHMENT0],
+        [z, gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT],
+      ]) {
+        gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+        gl.renderbufferStorage(gl.RENDERBUFFER, format, sampleLimit, sampleLimit);
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, point, gl.RENDERBUFFER, rb);
+      }
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+        throw Error('Selection buffer incomplete');
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+      contextPass = makeContextPass(renderer, reduced);
+      locate = makeLocatorPass(renderer, groups, reduced);
+      lightPass = makeLightPass(renderer);
+      cellPick = makeCellPick(renderer, target);
+      previous = null;
+      smallTissue = null;
+    }
+    if (!gl) {
+      const cpu = canvasAtlas(renderer, {
+        groups,
+        reduced,
+        lungs,
+        microGroups,
+        tissueInMotion,
+        visibleBatches,
+        cardiac,
+        allParts,
+        visibilityMap,
+      });
+      return { parts, tissue, byKey, groups, lungs, ...cpu };
+    }
+    prepare();
+    function render(camera, opt, tap) {
+      if (!program || renderer.contextLost) return;
+      const moving = !opt.only && !opt.flow && !tap && opt.motion && !(opt.study && opt.plane);
+      const visible = opt.lung
+        ? lungs.groups
+        : opt.study
+          ? moving
+            ? tissueInMotion()
+            : microGroups
+          : moving
+            ? reduced
+            : groups;
+      if (!tap) renderer.motionQuality = moving ? opt.quality || 1 : 0;
+      const [w, h] = renderer._syncCanvasSize();
+      // Use an odd stride so each cached sample is centered on a real tap
+      // pixel, even when the viewport is wider than the visibility buffer.
+      const stride = tap?.map ? Math.ceil(Math.max(w, h) / sampleLimit) | 1 : 1;
+      const width = tap?.map ? Math.ceil(w / stride) : 1;
+      const height = tap?.map ? Math.ceil(h / stride) : 1;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, tap ? target : null);
+      if (tap) {
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(0, 0, width, height);
+        if (tap.map) gl.viewport(0, 0, width, height);
+        else gl.viewport(-Math.floor(tap.x * w), Math.floor(tap.y * h) + 1 - h, w, h);
+      } else gl.viewport(0, 0, w, h);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LESS);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+      gl.disable(gl.DITHER);
+      gl.disable(gl.CULL_FACE);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      const surrounds = tap
+        ? { calls: 0, triangles: 0 }
+        : opt.flow
+          ? locate(camera, w, h, byKey.get(opt.flow.keys[0]), opt.motion, cardiac)
+          : opt.where && opt.only
+            ? locate(camera, w, h, opt.only, opt.motion)
+            : opt.context
+              ? contextPass(camera, w, h, opt.context)
+              : { calls: 0, triangles: 0 };
+      gl.useProgram(program);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_3D, noise);
+      gl.uniform1i(uni.noiseField, 0);
+      const view = camera.getViewProjMatrix(w / h).slice();
+      if (stride > 1) {
+        // A partial last row or column must not stretch the sampling grid.
+        const sx = w / (width * stride),
+          sy = h / (height * stride);
+        for (let i = 0; i < 16; i += 4) {
+          view[i] = sx * view[i] + (sx - 1) * view[i + 3];
+          view[i + 1] = sy * view[i + 1] + (sy - 1) * view[i + 3];
+        }
+      }
+      gl.uniformMatrix4fv(uni.camera, false, view);
+      gl.uniform3fv(uni.eye, camera.getEyePosition());
+      gl.uniform3fv(uni.up, camera.getUpDirection());
+      gl.uniform3f(uni.right, Math.cos(camera.azimuth), 0, -Math.sin(camera.azimuth));
+      gl.uniform4fv(uni.plane, opt.plane || [0, 0, 0, 1]);
+      gl.uniform1i(uni.pick, tap ? 1 : 0);
+      gl.uniform1i(uni.route, opt.flow ? (opt.flow.oxygenated ? 1 : -1) : 0);
+      gl.uniform1i(uni.selected, opt.selected?.id || 0);
+      gl.uniform1i(uni.hovered, opt.hover?.id || 0);
+      gl.uniform1f(uni.beat, opt.beat || 0);
+      gl.uniform1i(uni.moving, moving ? 1 : 0);
+      gl.uniform1i(uni.exposed, opt.study && (opt.inside || opt.only || opt.plane) ? 1 : 0);
+      gl.uniform1i(uni.cutting, 0);
+      let calls = surrounds.calls,
+        triangles = surrounds.triangles,
+        cutTriangles = 0;
+      const { segments, part, batches } = visibleBatches(visible, opt, tap);
+      const light =
+        !tap && !segments && !moving && !opt.motion && !opt.plane && !opt.unlit
+          ? lightPass.update(camera, w, h, batches, part)
+          : { enabled: false, calls: 0, triangles: 0 };
+      if (light.calls) gl.useProgram(program);
+      lightPass.bind(uni, light.enabled);
+      calls += light.calls;
+      triangles += light.triangles;
+      batches.sort((a, b) => (a.batch.group === 'skin' ? 1 : b.batch.group === 'skin' ? -1 : b.alpha - a.alpha));
+      for (const { batch, alpha, shift } of batches) {
+        gl.uniform3fv(uni.shift, shift);
+        if (tap && batch.kind === 1 && batches.some((b) => b.batch.kind !== 1)) continue;
+        if (!tap && alpha < 0.998) {
+          gl.enable(gl.BLEND);
+          gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+          if (opt.plane) gl.disable(gl.CULL_FACE);
+          else gl.enable(gl.CULL_FACE);
+          gl.cullFace(gl.BACK);
+        }
+        gl.uniform1f(uni.pump, cardiac.includes(batch.group) ? 1 : 0);
+        gl.uniform3fv(uni.tint, batch.color);
+        gl.uniform1i(uni.kind, batch.kind);
+        gl.uniform1f(uni.opacity, alpha);
+        gl.uniform1f(uni.emphasis, opt.where ? 1 : 0);
+        gl.bindVertexArray(batch.mesh.vao);
+        if (segments) {
+          // A valve consists of multiple leaflets. Keep the original picking
+          // IDs and surface boundaries when highlighting them together.
+          for (const member of segments) {
+            gl.drawElements(gl.TRIANGLES, member.m * 3, gl.UNSIGNED_INT, member.start * 4);
+            calls++;
+            triangles += member.m;
+          }
+        } else {
+          const count = part ? part.m : batch.triangles;
+          gl.drawElements(gl.TRIANGLES, count * 3, gl.UNSIGNED_INT, part ? part.start * 4 : 0);
+          calls++;
+          triangles += count;
+        }
+        if (opt.plane && batch.kind !== 1 && batch.kind !== 4 && batch.kind !== 8) {
+          gl.disable(gl.CULL_FACE);
+          gl.uniform1i(uni.cutting, 1);
+          const pump = cardiac.includes(batch.group) ? opt.beat || 0 : 0;
+          // Recess the cap of the skin matrix by a few depth units. A
+          // co-planar follicle or sweat duct must keep its own color and ID.
+          if (batch.layer === 'tissue') {
+            gl.enable(gl.POLYGON_OFFSET_FILL);
+            gl.polygonOffset(1, 6);
+          }
+          const n = batch.section(batch, part, opt.plane, pump, shift);
+          if (batch.layer === 'tissue') gl.disable(gl.POLYGON_OFFSET_FILL);
+          gl.uniform1i(uni.cutting, 0);
+          if (n) {
+            cutTriangles += n;
+            calls++;
+          }
+        }
+      }
+      gl.bindVertexArray(null);
+      gl.disable(gl.BLEND);
+      gl.enable(gl.DITHER);
+      if (tap) {
+        const pixel = new Uint8Array(width * height * 4);
+        gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        gl.disable(gl.SCISSOR_TEST);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, w, h);
+        if (tap.map) {
+          const ids = new Uint16Array(pixel.length / 4);
+          for (let i = 0; i < ids.length; i++) ids[i] = pixel[4 * i] + 256 * pixel[4 * i + 1];
+          return visibilityMap(ids, width, w / stride, h / stride, opt.beat || 0);
+        }
+        return allParts[pixel[0] + 256 * pixel[1] - 1];
+      }
+      previous = opt;
+      Object.assign(renderer.stats, {
+        moving: !!moving,
+        drawCalls: calls,
+        triangleCount: triangles + cutTriangles,
+        cutTriangles,
+        particleCount: 0,
+        viewport: [w, h],
+        frameCount: renderer.stats.frameCount + 1,
+      });
+      renderer.activeScale = opt.level || 1;
+    }
+    function visibilityMap(ids, w, spanX, spanY, beat) {
+      const points = new Map();
+      for (let k = 0; k < ids.length; k++) {
+        const id = ids[k];
+        if (!id) continue;
+        let list = points.get(id);
+        if (!list) {
+          list = [];
+          points.set(id, list);
+        }
+        list.push(k);
+      }
+      const near = new Map();
+      function nearest(id, px, py) {
+        if (!points.has(id)) return null;
+        if (near.has(id)) return near.get(id);
+        let best = Infinity,
+          hit;
+        for (const k of points.get(id)) {
+          const x = (k % w) + 0.5,
+            y = ((k / w) | 0) + 0.5;
+          if (x >= spanX || y >= spanY) continue;
+          let score = (x - px * spanX) ** 2 + (y - (1 - py) * spanY) ** 2;
+          if (score >= best) continue;
+          // Favor pixels just inside a surface, away from depth discontinuities.
+          if (ids[k - 1] !== id || ids[k + 1] !== id || ids[k - w] !== id || ids[k + w] !== id) score += 55;
+          if (score < best) {
+            best = score;
+            hit = [x / spanX, 1 - y / spanY];
+          }
+        }
+        near.set(id, hit);
+        return hit;
+      }
+      function at(x, y) {
+        if (x < 0 || y < 0 || x >= 1 || y >= 1) return null;
+        return allParts[ids[Math.floor(x * spanX) + (Math.ceil((1 - y) * spanY) - 1) * w] - 1] || null;
+      }
+      return { nearest, beat, at, area: (id) => points.get(id)?.length || 0 };
+    }
+    return {
+      parts,
+      tissue,
+      byKey,
+      groups,
+      lungs,
+      render,
+      prepare,
+      pickCell: (...args) => cellPick(...args),
+      visibility: (camera) => (previous ? render(camera, previous, { map: true }) : null),
+      pick: (camera, x, y) => (previous ? render(camera, previous, { x, y }) : null),
+    };
+  }
+
+  studio.AtlasRenderer = Object.freeze({
+    refGroups,
+    referenceRenderer,
+    sectionTriangles,
+    decodeAtlas,
+    pulmonaryStudy,
+  });
+})(typeof window !== 'undefined' ? window : globalThis);
