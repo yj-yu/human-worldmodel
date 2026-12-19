@@ -176,6 +176,43 @@ for (const p of reduced.parts) assert.equal(finishCode(p), fullFinish.get(p.key)
 assert.equal(ref.groups.get('ocular attachments').parts.length, 9);
 assert.equal(refGroups[ref.parts.find(p => p.key === 'FJ1320').group][0], 'nervous');
 
+// The globe, retinal cup and separated anterior structures share the
+// same vertex IDs. Fragments across the midline must not distort a fit.
+assert.match(AtlasData.chapterImages.eye, /^data:image\/webp;base64,/);
+for (const [key, count, faces] of [
+  ['eye_globe',11,141656], ['eye_retina',3,91832], ['eye_optics',5,34608], ['eye_muscles',23,173152],
+]) {
+  const { groups, include } = AnatomyBook.eyeStudy(key);
+  const members = ref.parts.filter(include);
+  assert.equal(members.length, count);
+  assert.ok(members.every(p => groups.includes(p.group) && p.bounds.min[0] >= 0));
+  assert.equal(triangleCount({parts: members}), faces);
+  for (const cut of [false,true]) {
+    assert.ok(AnatomyBook.eyeLandmarks(key,cut).every(id => members.some(p => p.key === id)));
+  }
+  assert.ok(AnatomyBook.validStudy(key,4,null));
+  assert.ok(!AnatomyBook.validStudy(key,3,null));
+}
+for (const atlas of [ref,reduced]) {
+  AtlasRenderer.layoutOptics(atlas.groups);
+  for (const part of atlas.parts) {
+    if (['FJ1337','FJ1340','FJ1368','FJ1371'].includes(part.key))assert.ok(part.bounds.max[0] < 0);
+    const coat = AtlasRenderer.partFinish(part);
+    if (refGroups[part.group][2] === 13)assert.ok(coat[3] >= 8 && coat[3] <= 16);
+    assert.equal(!!part.frontShift, AnatomyBook.eyeStudy('eye_optics').include(part));
+    if (!part.frontShift)continue;
+    for(let i=0;i<3;++i) {
+      assert.ok(Math.abs(part.frontBounds.center[i]-part.bounds.center[i]-part.frontShift[i])<1e-6);
+      assert.ok(Math.abs(part.frontBounds.size[i]-part.bounds.size[i])<1e-6);
+    }
+  }
+}
+const opticalPlanes = ['FJ1289','FJ1297','FJ1305','FJ1320'].map(key => ref.parts.find(p => p.key === key).frontBounds);
+for (let i=1; i<opticalPlanes.length; ++i) assert.ok(opticalPlanes[i-1].min[2] > opticalPlanes[i].max[2]);
+const retinalField = AtlasRenderer.ocularVessels(256);
+assert.deepEqual(retinalField,AtlasRenderer.ocularVessels(256));
+for(let c=0;c<3;++c)assert.ok(retinalField.filter((v,i)=>i%4===c && v>65).length>360);
+
 // The isolated study is drawn from a different reconstruction. Never
 // register its meshes in the whole-body or motion render batches.
 ref.lungs = AtlasRenderer.pulmonaryStudy();

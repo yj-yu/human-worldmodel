@@ -13,6 +13,8 @@
     layersAt,
     HEART_GROUPS,
     GROUPS,
+    eyeStudy,
+    eyeLandmarks,
     airwayStudy,
     arteryScope,
     abdominalStudy,
@@ -254,6 +256,144 @@
       }
     };
     section.append(links);
+  }
+  function eyeExplorer(ctx) {
+    const {
+      ui,
+      ref,
+      shell,
+      scene,
+      state,
+      camera,
+      $,
+      all,
+      press,
+      catalog,
+      setSheet,
+      saveView,
+      refresh,
+      fit,
+      canUseMesh,
+    } = ctx;
+    const modes = {
+      globe: 'eye_globe',
+      section: 'eye_globe',
+      retina: 'eye_retina',
+      layers: 'eye_optics',
+      muscles: 'eye_muscles',
+    };
+    function mode() {
+      if (!canUseMesh()) return null;
+      if (ui.only === 'eye_globe') return ui.cut ? 'section' : 'globe';
+      return Object.keys(modes).find((k) => modes[k] === ui.only) || null;
+    }
+    function view(key, w) {
+      if (key === 'eye_optics') {
+        // Steepen the optical axis in portrait so all four planes remain in frame.
+        const t = MathLib.clamp((1.26 - w) / 0.63, 0, 1);
+        return {
+          target: [0.0296, 1.596, 0.073],
+          radius: (0.092 + 0.004 * t) / Math.min(1, w / (1.13 - 0.102 * t)),
+          yaw: 0.798 - 0.146 * t,
+          pitch: 0.35 + 0.38 * t,
+          fovDeg: 33,
+        };
+      }
+      const scale = Math.min(1, w);
+      if (key === 'eye_muscles')
+        return { target: [0.0258, 1.6, 0.052], radius: 0.104 / scale, yaw: 1.004, pitch: 0.219, fovDeg: 35 };
+      if (key === 'eye_retina')
+        return { target: [0.0292, 1.5962, 0.059], radius: 0.049 / scale, yaw: 0, pitch: 0.016, fovDeg: 35 };
+      if (ui.cut && ui.axis === 0)
+        return {
+          target: [0.0291, 1.596, 0.062],
+          radius: 0.05 / scale,
+          yaw: (ui.flip ? -1 : 1) * 1.28,
+          pitch: 0.15,
+          fovDeg: 35,
+        };
+      return { target: [0.0294, 1.596, 0.062], radius: 0.051 / scale, yaw: 0.2, pitch: 0.075, fovDeg: 35 };
+    }
+    let opening = null;
+    function spread() {
+      if (ui.only !== 'eye_optics') return null;
+      if (!camera._fly || camera._fly !== opening) return 1;
+      return MathLib.Easing.cubicInOut(opening.elapsed / opening.duration);
+    }
+    function change(name) {
+      if (!ref || scene.customMeshes.size || !Object.hasOwn(modes, name)) return false;
+      const key = modes[name];
+      const section = name === 'section',
+        retina = name === 'retina';
+      const separate = name === 'layers' && ui.only === 'eye_globe';
+      saveView();
+      ctx.closeSearch();
+      setSheet(null);
+      if (!canUseMesh() || state.activeScale !== 4 || !eyeStudy(ui.only)) ctx.setScale(4, true);
+      Object.assign(ui, {
+        only: key,
+        focus: key,
+        part: null,
+        hover: null,
+        where: null,
+        hideRight: false,
+        free: false,
+        cut: section || retina,
+        axis: section ? 0 : 2,
+        depth: section ? 0.52 : retina ? 0.48 : 0.5,
+        flip: false,
+        rotate: false,
+        restoredBasis: 0,
+      });
+      press($('rotate'), false);
+      $('slice-depth').value = String(Math.round(ui.depth * 100));
+      $('mobile-selection').hidden = true;
+      refresh();
+      fit(key);
+      opening = separate ? camera._fly : null;
+      return true;
+    }
+    function list(holder, make) {
+      const landmarks = eyeLandmarks(ui.only, ui.cut);
+      const pieces = make('details', '', 'nearby path-pieces eye-pieces');
+      pieces.open = true;
+      pieces.append(make('summary', t('Eye landmarks') + ' · ' + landmarks.length));
+      for (const key of landmarks) {
+        const item = catalog.book.get(key);
+        const row = make('button', language.primary(item));
+        row.dataset.eyePart = key;
+        const finish = partFinish(item.part);
+        const color = finish ? 'rgb(' + finish.slice(0, 3).join(',') + ')' : refGroups[item.part.group][1];
+        row.style.setProperty('--swatch', color);
+        row.append(make('small', key));
+        press(row, ui.part?.key === key);
+        row.onclick = () => {
+          if (key === 'FJ1289' && !ui.cut && ui.only !== 'eye_optics') {
+            ctx.visit(key);
+            return;
+          }
+          setSheet(null);
+          ctx.tap(key);
+        };
+        pieces.append(row);
+      }
+      holder.append(pieces);
+    }
+    function sync() {
+      const current = mode();
+      shell.classList.toggle('eye-study', !!current);
+      $('eye-mode').hidden = !current;
+      if (!current) return;
+      for (const b of all('[data-eye]')) press(b, b.dataset.eye === current);
+      $('reference-type').textContent = t('BodyParts3D 4.0 · Eye');
+      $('stage-note').textContent = t(
+        current === 'layers' ? 'Exploded diagram' : current === 'section' ? 'Section' : eyeStudy(ui.only).name,
+      );
+    }
+    function bind() {
+      for (const b of all('[data-eye]')) b.onclick = () => change(b.dataset.eye);
+    }
+    return { mode, change, view, spread, list, sync, bind };
   }
   function studioCell(ctx) {
     const { $, all, press, ui, state, scene, catalog, choose, setSheet, refreshFrame, framePreset, activeCamera } =
@@ -890,7 +1030,9 @@
       custom: false,
     };
     const entry = () =>
-      catalog.book.get(ui.part?.key || catalog.concepts.get(ui.only)?.key || scene.selectedComponentId);
+      ui.part
+        ? catalog.book.get(ui.part.key)
+        : eyeStudy(ui.only) || catalog.concepts.get(ui.only) || catalog.book.get(scene.selectedComponentId);
     const selectedKey = () => entry()?.key || '';
     const canUseMesh = () =>
       !!ref &&
@@ -965,6 +1107,7 @@
       const w = vf();
       if (ui.flow) return circulation.view(w);
       if (lung.whole()) return lung.view(w);
+      if (eyeStudy(ui.only)) return eye.view(ui.only, w);
       if (brainMode()) return brainView(ui.only, w);
       if (abdomen.organ()) return abdomen.view(ui.only || 'organ_liver', w);
       if (skinSeparated())
@@ -1166,6 +1309,7 @@
       if (ref && key === 'organ_lungs') return lung.separated() ? ref.lungs.splitBounds : ref.lungs.bounds;
       if (ref?.byKey.has(key)) {
         const part = ref.byKey.get(key);
+        if (part.frontBounds && ui.only === 'eye_optics') return part.frontBounds;
         if (
           (part.lungStudy && lung.separated()) ||
           (part.skinStudy && skinSeparated()) ||
@@ -1189,9 +1333,10 @@
         const vertices = [];
         for (const name of list)
           for (const p of ref.groups.get(name)?.parts || []) {
+            if (eyeStudy(key) && !eyeStudy(key).include(p)) continue;
             if (airwayStudy(key) && !airwayStudy(key).include(p)) continue;
             if (key === 'cerebral_circle' && !ref.inCircle(p.key)) continue;
-            const box = key === 'liver_segments' ? p.splitBounds : p.bounds;
+            const box = key === 'liver_segments' ? p.splitBounds : key === 'eye_optics' ? p.frontBounds : p.bounds;
             vertices.push(...box.min, ...box.max);
           }
         return MathLib.computeBounds(vertices);
@@ -1242,6 +1387,7 @@
           if (key === 'dermal_shell' || key === 'vasculature_aorta_vc' || key === 'FJ2810')
             view = baseView(Scenes5.CAMERA_PRESETS.L1);
           if (key === 'organ_lungs') view = lung.view(vf());
+          if (eyeStudy(key)) view = eye.view(key, vf());
           if (airwayStudy(key)) view = lung.airwayView(key, vf());
           if (key === 'organ_heart')
             view = { target: [0.01, 1.342, 0.019], radius: 0.381 / Math.min(1, vf() * 1.13), fovDeg: 36 };
@@ -1482,7 +1628,7 @@
         if (state.activeScale === 4) {
           mask.meninges = L.nervous * 0.19;
           mask.sensory = L.nervous * 0.12;
-          mask['ocular attachments'] = mask.sensory;
+          mask.eyeball = mask.cornea = mask.aqueous = mask['ocular attachments'] = mask.sensory;
           mask.hair = 0;
         }
         if (state.activeScale === 2 && L.muscles > 0.98 && L.skeleton < 0.1) mask.skull = 0.46;
@@ -1506,14 +1652,17 @@
         const phase = ((frame.time * clamp(Number.isFinite(hr) ? hr : 60, 25, 220)) / 60) % 1;
         const beat = phase > 0.4 ? 0 : Math.pow(Math.sin((phase * Math.PI) / 0.4), 2);
         const airway = airwayStudy(ui.only);
-        ui.beat = ui.where || ui.flow || airway || concept || !renderer.webgl2 ? 0 : beat;
+        const optics = eyeStudy(ui.only);
+        ui.beat = ui.where || ui.flow || optics || airway || concept || !renderer.webgl2 ? 0 : beat;
         const motion = inMotion() && (!renderer.webgl2 || state.isSoftwareRenderer || !state.subFocus);
         ref.render(camera, {
           arterialView,
           abdominalView,
-          include: concept?.include || airway?.include,
+          include: concept?.include || optics?.include || airway?.include,
+          eyeSpread: eye.spread(),
+          uncoveredEye: concept && !concept.hasIris,
           trace: concept && ui.part,
-          keepDetail: !!airway || concept?.triangles <= 235000 || !!(concept && ui.part),
+          keepDetail: !!optics || !!airway || concept?.triangles <= 235000 || !!(concept && ui.part),
           spread: abdomen.spread(),
           flow: circulation.current(),
           where: ui.where,
@@ -1894,7 +2043,24 @@
       }
       return keys;
     }
+    let labelScope = '';
     function refresh() {
+      // A shared landmark can still be visible at its previous position
+      // until the new camera and ID pass are ready.
+      const scope = [
+        state.activeScale,
+        state.subFocus,
+        ui.only,
+        ui.cut,
+        ui.flow,
+        ui.where,
+        ui.study,
+        ui.functional,
+      ].join('/');
+      if (labelScope !== scope) {
+        labelScope = scope;
+        resetVisibility();
+      }
       const info = entry();
       if (!info) return;
       const p = info.part;
@@ -1914,7 +2080,8 @@
       const concept = catalog.study(ui.only);
       const organStudy = abdominalStudy(ui.only);
       const airway = airwayStudy(ui.only);
-      const alt = !p && (organStudy || airway);
+      const optics = eyeStudy(ui.only);
+      const alt = !p && (organStudy || airway || optics);
       const renalCut = !p && abdomen.organ() === 'kidneys' && abdomen.mode() === 'section';
       let heading = language.primary(info),
         sub = language.secondary(info);
@@ -1938,6 +2105,11 @@
       } else if (concept) {
         tag = 'BodyParts3D 4.0 · ' + concept.key;
         desc = conceptDescription(concept);
+      } else if (optics) {
+        const section = ui.only === 'eye_globe' && ui.cut;
+        if (section) bilingual('Eye section', '안구 단면');
+        tag = t(ui.only === 'eye_optics' ? 'Separate pieces · same scale' : 'Illustrative color and vessels');
+        if (section) desc = language.about('eye_section', ABOUT.eye_section);
       } else if (alt) {
         bilingual(alt.name, alt.ko);
         tag = t(alt.type === 1 ? 'Separate pieces · same scale' : 'Reference anatomy');
@@ -1996,7 +2168,7 @@
         b.lastElementChild.innerHTML = icon(hidden ? 'eyeOff' : 'eye');
         press(b.lastElementChild, !hidden);
       }
-      const anatomyOnly = ui.study || arteryScope(ui.only) || !!organStudy || !!airway || !!concept;
+      const anatomyOnly = ui.study || arteryScope(ui.only) || !!organStudy || !!optics || !!airway || !!concept;
       for (const el of all('[data-read]')) el.closest('nav').hidden = anatomyOnly;
       if (anatomyOnly) {
         $('hwm-inspector-panel').hidden = true;
@@ -2117,6 +2289,13 @@
       }
       if (organStudy && p) abdomen.inspect(section, make);
       if (airway) lung.airwayList(section, make);
+      if (optics) eye.list(section, make);
+      else if (canUseMesh() && (info.key === 'FMA54450' || (p && eyeStudy('eye_muscles').include(p)))) {
+        const link = make('button', 'Explore the left eye', 'open-related');
+        link.insertAdjacentHTML('beforeend', icon('arrow'));
+        link.onclick = () => eye.change('globe');
+        section.append(link);
+      }
       if (arteryScope(ui.only)) {
         const pieces = make('details', '', 'nearby path-pieces cerebral-pieces');
         pieces.open = true;
@@ -2143,7 +2322,7 @@
         section.append(pieces);
       }
       const targets =
-        organStudy || airway || concept
+        organStudy || airway || optics || concept
           ? []
           : [...(p && mapped ? [mapped] : []), ...(arterial ? [] : related)]
               .filter((k) => !step?.keys.includes(k))
@@ -2215,6 +2394,7 @@
       cell.sync();
       lung.sync();
       abdomen.sync();
+      eye.sync();
       if (brainMode() && !ui.cut)
         $('stage-note').textContent = t(
           circle ? 'Circle of Willis' : arterial || arteryScope(ui.only) ? 'Cerebral arteries' : 'Cortex',
@@ -2279,6 +2459,8 @@
       saveView,
       renderer,
     };
+    const eye = eyeExplorer(controls);
+    controls.eye = eye;
     const lung = lungExplorer(controls);
     controls.lung = lung;
     const abdomen = abdominalExplorer(controls);
@@ -2286,6 +2468,7 @@
     const cell = studioCell(controls);
     controls.cell = cell;
     const { closeSearch, bind, pause } = studioControls(controls);
+    controls.closeSearch = closeSearch;
     const { arrangeLabels, resetVisibility } = studioLabels(controls);
     const circulation = createCirculation({ ...controls, closeSearch });
     controls.circulation = circulation;
@@ -2336,6 +2519,7 @@
     function init() {
       bind();
       circulation.bind();
+      eye.bind();
       lung.bind();
       abdomen.bind();
       for (const b of all('[data-brain-mode]')) b.onclick = () => changeBrain(b.dataset.brainMode);
@@ -2395,6 +2579,8 @@
       showFlowStep: circulation.show,
       getAbdominalMode: abdomen.mode,
       setAbdominalMode: abdomen.change,
+      getEyeMode: eye.mode,
+      setEyeMode: eye.change,
       getBrainMode: brainMode,
       setBrainMode: changeBrain,
       getLungPartCount: () => ref?.lungs.parts.length || 0,

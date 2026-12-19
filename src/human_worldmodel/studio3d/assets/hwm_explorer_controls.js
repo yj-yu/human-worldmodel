@@ -11,6 +11,8 @@
     STUDIO_LAYERS,
     HEART_GROUPS,
     GROUPS,
+    eyeStudy,
+    eyeLandmarks,
     airwayStudy,
     arteryScope,
     abdominalStudy,
@@ -117,9 +119,11 @@
       const code = query.value.trim();
       const preset = ctx.codes.read(code);
       if (preset) {
-        const item = catalog.book.get(
-          preset.part || catalog.concepts.get(preset.only)?.key || preset.component || 'dermal_shell',
-        );
+        const item =
+          catalog.book.get(preset.part) ||
+          eyeStudy(preset.only) ||
+          catalog.concepts.get(preset.only) ||
+          catalog.book.get(preset.component || 'dermal_shell');
         results = [{ ...item, code }];
       } else results = catalog.search(query.value);
       rowCount = 0;
@@ -239,7 +243,8 @@
       }
     }
     function leaveConcept() {
-      if (!catalog.concepts.has(ui.only)) return;
+      if (!catalog.concepts.has(ui.only) && !eyeStudy(ui.only)) return;
+      ui.only = null;
       ui.part = null;
       ui.focus = null;
       ui.cut = false;
@@ -729,6 +734,7 @@
       lastKey = null,
       queued = null;
     function resetVisibility() {
+      for (const element of elements.values()) element.hidden = true;
       clearPreview();
       if (queued !== null) clearTimeout(queued);
       snapshot = null;
@@ -888,6 +894,24 @@
       FJ3168: 'L5 vertebra',
       FJ3289: 'Mandible',
       FJ3200: 'Frontal bone',
+      FJ1282: 'Anterior chamber',
+      FJ1285: 'Choroid',
+      FJ1287: 'Ciliary crown',
+      FJ1289: 'Cornea',
+      FJ1297: 'Iris',
+      FJ1305: 'Lens',
+      FJ1316: 'Retina',
+      FJ1317: 'Sclera',
+      FJ1320: 'Lens zonule',
+      FJ1331: 'Vitreous',
+      FJ1313: 'Optic nerve',
+      FJ1304: 'Lateral rectus',
+      FJ1323: 'Superior rectus',
+      FJ1295: 'Inferior rectus',
+      FJ1308: 'Medial rectus',
+      FJ1294: 'Inferior oblique',
+      FJ1322: 'Superior oblique',
+      FJ1306: 'Eyelid levator',
       FJ3259: 'Femur',
       FJ3262: 'Humerus',
       FJ3275: 'Patella',
@@ -1188,6 +1212,38 @@
       anchors.set(cacheKey, v);
       return v;
     }
+    // Choose separate target regions for the shells around the vitreous
+    // body. All leader tips are still snapped to visible source IDs.
+    const eyeGoals = {
+      globe: { FJ1297: [25.8, 1597.9, 72.5], FJ1317: [37, 1602, 70.2], FJ1305: [30.4, 1595.5, 71.5] },
+      section: {
+        FJ1289: [29.6, 1599.7, 75],
+        FJ1282: [29.6, 1597.3, 73.45],
+        FJ1305: [29.6, 1595, 69.6],
+        FJ1297: [29.6, 1592.1, 71.8],
+        FJ1317: [29.6, 1603.6, 51.8],
+        FJ1285: [29.6, 1599.9, 51.3],
+        FJ1316: [29.6, 1594.1, 52],
+        FJ1331: [29.6, 1590.8, 57.8],
+      },
+      layers: {
+        FJ1289: [30.5, 1600.4, 75.2],
+        FJ1297: [29.1, 1592, 72.6],
+        FJ1305: [30.6, 1599.6, 71.1],
+        FJ1287: [30.7, 1603.4, 69.3],
+        FJ1320: [29.5, 1589.4, 69.3],
+      },
+      retina: { FJ1316: [23, 1599.5, 54], FJ1285: [39.2, 1591.2, 60.5], FJ1317: [36, 1606.5, 60.5] },
+      muscles: {
+        FJ1304: [43.5, 1597, 53],
+        FJ1295: [30, 1584, 52],
+        FJ1323: [29, 1608.2, 56],
+        FJ1294: [27, 1585, 65],
+        FJ1322: [14, 1611.9, 64],
+        FJ1306: [20, 1610, 43],
+        FJ1313: [9.4, 1606, 26],
+      },
+    };
     function options(w, h) {
       if (!canUseMesh()) {
         return scene
@@ -1217,6 +1273,15 @@
       if (preset === 4 && ui.cut) preset = 'brainSection';
       let list = ui.only && !GROUPS[ui.only] ? [] : [...(refs[preset] || [])];
       const airway = airwayStudy(ui.only);
+      if (eyeStudy(ui.only)) {
+        const goals = eyeGoals[ctx.eye.mode()];
+        list = eyeLandmarks(ui.only, ui.cut).map((key, i) => [
+          key,
+          key,
+          i % 2 ? 1 : -1,
+          goals[key]?.map((c) => c * 0.001),
+        ]);
+      }
       if (airway)
         list = airway.landmarks.map((key, i) => {
           const x = ref.byKey.get(key).bounds.center[0];
@@ -1284,13 +1349,15 @@
           !(HEART_GROUPS.includes(part.group) && scene.targetLayerOpacities.vasculature > 0.05)
         )
           continue;
-        const anchor = anchorFor(part, goal);
+        const anchor = goal && eyeStudy(ui.only) && ui.cut ? goal : anchorFor(part, goal);
         const [x, y, z] =
-          (part.lungStudy && ctx.lung.separated()) ||
-          (part.skinStudy && ui.splitSkin && !ui.only) ||
-          (part.segmentNumber && ui.only === 'liver_segments')
-            ? anchor.map((v, i) => v + part.offset[i])
-            : anchor;
+          part.frontShift && ui.only === 'eye_optics'
+            ? anchor.map((v, i) => v + part.frontShift[i])
+            : (part.lungStudy && ctx.lung.separated()) ||
+                (part.skinStudy && ui.splitSkin && !ui.only) ||
+                (part.segmentNumber && ui.only === 'liver_segments')
+              ? anchor.map((v, i) => v + part.offset[i])
+              : anchor;
         const dot = (i) => vp[i] * x + vp[i + 4] * y + vp[i + 8] * z + vp[i + 12];
         const W = dot(3);
         if (W <= camera.near) continue;
@@ -1368,10 +1435,13 @@
         (!ui.focus || ui.focus === ui.only || ui.focus === 'organ_liver');
       const airwayLabels =
         airwayStudy(ui.only) && ui.only !== 'vocal_folds' && (!ui.focus || ui.focus === ui.only);
-      const groupLabels = catalog.concepts.has(ui.only);
+      const eyeView = !!eyeStudy(ui.only) && !ui.free && (!ui.focus || ui.focus === ui.only);
+      const optical = eyeView && ui.only === 'eye_optics' && !ui.cut;
+      const groupLabels = catalog.concepts.has(ui.only) || !!eyeStudy(ui.only);
       const vertical =
         !ui.free &&
-        ((groupLabels && ctx.frameArea.clientHeight > w * 1.07) ||
+        (optical ||
+          (groupLabels && ctx.frameArea.clientHeight > w * (eyeView ? 0.88 : 1.07)) ||
           (airwayLabels && ctx.frameArea.clientHeight > w * 1.17) ||
           (abdominalLabels && ctx.frameArea.clientHeight > w * 0.94) ||
           (((ui.study && !ui.only && !ui.cut && !ui.focus) || lobeLabels) &&
@@ -1382,16 +1452,18 @@
       const cap =
         bottom - top < 5
           ? 0
-          : Math.min(
-              portraitDiagram
-                ? 4
-                : ui.only === 'urinary_tract' && bottom - top > 284
-                  ? 3
-                  : tight || vertical
-                    ? 2
-                    : 4,
-              Math.floor((bottom - top) / 38) + 1,
-            );
+          : optical
+            ? 5
+            : Math.min(
+                portraitDiagram
+                  ? 4
+                  : ui.only === 'urinary_tract' && bottom - top > 284
+                    ? 3
+                    : tight || vertical
+                      ? 2
+                      : 4,
+                Math.floor((bottom - top) / 38) + 1,
+              );
       const valid = new Set();
       const rows = options(w, h).sort((a, b) => Number(b.active) - Number(a.active));
       if (ui.only === 'liver_segments') {
@@ -1423,9 +1495,12 @@
       }
       const sides = [[], []];
       for (const item of rows) {
-        const dir =
-          Math.abs(item.x - w * 0.5) >
-          w * (ui.only === 'cerebral_circle' || ui.only === 'vocal_folds' ? 0.021 : 0.1)
+        const dir = optical
+          ? ['FJ1289', 'FJ1297'].includes(item.key)
+            ? -1
+            : 1
+          : Math.abs(item.x - w * 0.5) >
+              w * (ui.only === 'cerebral_circle' || ui.only === 'vocal_folds' ? 0.021 : 0.1)
             ? Math.sign(item.x - w * 0.5)
             : item.side || Math.sign(item.x - w * 0.5) || 1;
         const half = sides[dir === 1 ? 1 : 0];
@@ -1446,42 +1521,68 @@
           // The five lobe silhouettes leave two clear spaces in the middle
           // column for the airways, even on narrow portrait screens.
           const centerColumn = portraitDiagram && ['lung-trachea', 'lung-bronchi'].includes(item.key);
-          const above = half.length === 1 ? item.y < middle : j === 0;
-          const reach = lobeLabels ? 0.51 : airwayLabels ? 0.528 : abdominalLabels ? 0.415 : 0.426;
+          const above = optical
+            ? !['FJ1297', 'FJ1320'].includes(item.key)
+            : half.length === 1
+              ? item.y < middle
+              : j === 0;
+          const reach = eyeStudy(ui.only)
+            ? 0.494
+            : lobeLabels
+              ? 0.51
+              : airwayLabels
+                ? 0.528
+                : abdominalLabels
+                  ? 0.415
+                  : 0.426;
           const goal = vertical ? middle + w * (above ? -reach : reach) : item.y;
           const row = portraitDiagram
             ? ({ 'lung-trachea': -0.35, 'lung-bronchi': 0.274, 'lung-right-middle': -0.135 }[item.key] ??
               (item.key.endsWith('upper') ? -0.493 : 0.495))
             : 0;
-          const t = portraitDiagram
-            ? clampPos(middle + w * row, top, bottom)
-            : clampPos(goal, prev + 39, bottom - (half.length - j - 1) * 39);
+          const t = optical
+            ? clampPos(
+                item.y + (above ? -1 : 1) * Math.min(125, 0.232 * Math.min(w, ctx.frameArea.clientHeight)),
+                top,
+                bottom,
+              )
+            : portraitDiagram
+              ? clampPos(middle + w * row, top, bottom)
+              : clampPos(goal, prev + 39, bottom - (half.length - j - 1) * 39);
           prev = t;
           const el = label(item);
-          const width = Math.min(
-            lobeLabels && !vertical ? 119 : groupLabels ? 175 : 145,
-            w *
-              (portraitDiagram
-                ? 0.314
-                : vertical
-                  ? 0.338
-                  : tight
-                    ? airwayStudy(ui.only)
-                      ? 0.276
-                      : 0.237
-                    : groupLabels
-                      ? 0.228
-                      : 0.2),
-          );
-          const lead = Math.min(w * (lobeLabels ? 0.486 : 0.415), w * 0.5 - 11);
+          const width =
+            eyeView && !vertical
+              ? clampPos(w * 0.5 - 0.477 * ctx.frameArea.clientHeight, language.ko ? 72 : 85, 144)
+              : Math.min(
+                  lobeLabels && !vertical ? 119 : groupLabels ? 175 : 145,
+                  w *
+                    (portraitDiagram
+                      ? 0.314
+                      : vertical
+                        ? 0.338
+                        : tight
+                          ? airwayStudy(ui.only)
+                            ? 0.276
+                            : 0.237
+                          : groupLabels
+                            ? 0.228
+                            : 0.2),
+                );
+          const lead = eyeView ? w * 0.5 - 11 : Math.min(w * (lobeLabels ? 0.486 : 0.415), w * 0.5 - 11);
           const distance = centerColumn ? 0 : portraitDiagram ? 0.312 : 0.245;
-          const textWidth =
-            vertical && (abdominalLabels || airwayLabels || groupLabels) ? Math.min(width + 18, w * 0.43) : width;
-          const x = vertical
-            ? w * 0.5 + sign * (w * distance + textWidth * 0.5)
-            : i
-              ? Math.min(w - 8, Math.max(w * 0.5 + lead, item.x + width + 19))
-              : Math.max(8, Math.min(w * 0.5 - lead, item.x - width - 19));
+          const textWidth = optical
+            ? Math.min(item.key === 'FJ1287' ? w * 0.303 : w * 0.264, 136)
+            : vertical && (abdominalLabels || airwayLabels || groupLabels)
+              ? Math.min(width + 18, w * 0.43)
+              : width;
+          const x = optical
+            ? clampPos(item.x, 8 + 0.5 * textWidth, w - 8 - 0.5 * textWidth) + sign * 0.5 * textWidth
+            : vertical
+              ? w * 0.5 + sign * (w * distance + textWidth * 0.5)
+              : i
+                ? Math.min(w - 8, Math.max(w * 0.5 + lead, item.x + width + 19))
+                : Math.max(8, Math.min(w * 0.5 - lead, item.x - width - 19));
           const avail = Math.abs(item.x - x);
           const vessel = vesselAbbrev[item.key.replace(/M$/, '')];
           const compact =
@@ -1517,15 +1618,17 @@
                   .map((word) => word[0].toUpperCase())
                   .join(''));
           const display =
-            centerColumn && item.key === 'lung-bronchi'
-              ? language.ko
-                ? '기관지'
-                : 'Bronchi'
-              : shortLobe
-                ? lobeHint
-                : ui.flow
-                  ? ctx.circulation.name(ctx.circulation.current())
-                  : language.hint(catalog.book.get(item.key), compact);
+            optical && !language.ko && w < 450
+              ? { FJ1287: 'Ciliary crown', FJ1320: 'Zonule' }[item.key] || item.label
+              : centerColumn && item.key === 'lung-bronchi'
+                ? language.ko
+                  ? '기관지'
+                  : 'Bronchi'
+                : shortLobe
+                  ? lobeHint
+                  : ui.flow
+                    ? ctx.circulation.name(ctx.circulation.current())
+                    : language.hint(catalog.book.get(item.key), compact);
           el.firstElementChild.textContent = display;
           el.setAttribute(
             'aria-label',
@@ -1671,13 +1774,16 @@
         !state.subFocus &&
         (view.only === 'organ_lungs' || !!ref.byKey.get(view.only)?.lungStudy);
       const concept = state.activeScale === 1 && !ui.study ? catalog.study(view.only) : null;
+      const eye = eyeStudy(view.only);
       const allowed = (k) =>
         validStudy(k, state.activeScale, state.subFocus) &&
+        (!eyeStudy(k) || k === view.only) &&
+        (!eye || k === eye.key || (ref.byKey.has(k) && eye.include(ref.byKey.get(k)))) &&
         (!catalog.concepts.has(k) || k === concept?.key) &&
         (!concept || k === concept.key || (ref.byKey.has(k) && concept.include(ref.byKey.get(k))));
       const accepted = (k) =>
         allowed(k) &&
-        (catalog.book.has(k) || arteryScope(k) || airwayStudy(k) || abdominalStudy(k)) &&
+        (catalog.book.has(k) || arteryScope(k) || eyeStudy(k) || airwayStudy(k) || abdominalStudy(k)) &&
         !!ref.byKey.get(k)?.skinStudy === ui.study &&
         (k === 'organ_lungs' || !!ref.byKey.get(k)?.lungStudy) === lung;
       if (lung && view.only === 'organ_lungs' && ['surface', 'inside', 'split'].includes(view.lungMode))
@@ -1770,7 +1876,8 @@
             ? 'skin-split'
             : 'skin'
           : s.subFocus || 'L' + s.scale;
-      const component = !catalog.concepts.has(s.only) && catalog.book.has(s.component) ? s.component : '-';
+      const component =
+        !eyeStudy(s.only) && !catalog.concepts.has(s.only) && catalog.book.has(s.component) ? s.component : '-';
       const layers = STUDIO_LAYERS.map(([k]) => Math.round(100 * s.layers[k]));
       const bits = [s.context, s.inside, s.labels].map(Number).join('');
       const cut = s.cut ? [s.axis, Math.round(100 * s.depth), Number(s.flip)].join(',') : '-';
@@ -1847,6 +1954,14 @@
         return null;
       if ((part !== '-' && !isPart(part)) || !valid(only) || !valid(focus)) return null;
       if (!validStudy(only, scale, subFocus) || !validStudy(focus, scale, subFocus)) return null;
+      const eye = eyeStudy(only);
+      if (eyeStudy(focus) && focus !== only) return null;
+      if (
+        eye &&
+        ((part !== '-' && !eye.include(ref.byKey.get(part))) ||
+          (focus !== '-' && focus !== only && (!isPart(focus) || !eye.include(ref.byKey.get(focus)))))
+      )
+        return null;
       if (airwayStudy(only) && part !== '-' && !airwayStudy(only).include(ref.byKey.get(part))) return null;
       if (
         (arteryScope(only) || abdominalStudy(only)) &&

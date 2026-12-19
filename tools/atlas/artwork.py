@@ -55,6 +55,10 @@ VIEWS = {
             "ventricles": 1,
         },
     },
+    "eye": {
+        "view": {"target": [0.0294, 1.596, 0.062], "radius": 0.049, "yaw": 0.20, "pitch": 0.075, "fovDeg": 35},
+        "layers": {"nervous": 1},
+    },
     "lungs": {
         "view": {"target": [0, 1.33, 0.015], "radius": 0.451, "yaw": -0.26, "pitch": 0.06},
         "lung": "surface",
@@ -110,6 +114,7 @@ def chapter_images(assets, data):
             camera.minRadius = .0001;
             const images = {};
             for(const [key,options] of Object.entries(views)) {
+                if(key==="eye")options.include=AnatomyBook.eyeStudy("eye_globe").include;
                 if(key==="respiratory"){
                     const {groups,include}=AnatomyBook.airwayStudy("airways");
                     options.include=include;

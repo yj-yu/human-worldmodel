@@ -34,6 +34,19 @@
     'Show hepatic vessels': '간 혈관 보기',
     'Explore the urinary tract': '비뇨계 살펴보기',
     'Segment list': '분절 목록',
+    Eye: '눈',
+    'Eye views': '눈 관찰 방식',
+    Globe: '안구',
+    Retina: '망막',
+    Optics: '분리',
+    'Eye landmarks': '눈의 주요 구조',
+    'Eye muscles': '눈 근육',
+    'Left eye': '왼쪽 눈',
+    'Front of the eye': '눈의 앞쪽 구조',
+    'BodyParts3D 4.0 · Eye': 'BodyParts3D 4.0 · 눈',
+    'Illustrative color and vessels': '색상과 미세 혈관은 예시입니다',
+    'Eye section': '안구 단면',
+    'Explore the left eye': '왼쪽 눈 살펴보기',
     'Arterial landmarks': '주요 동맥',
     'Brain views': '뇌 관찰 방식',
     Cortex: '겉면',
@@ -384,6 +397,24 @@
     'skin-sweat': '에크린 땀샘',
   };
   const briefKo = {
+    FJ1282: '전방',
+    FJ1285: '맥락막',
+    FJ1287: '섬모체관',
+    FJ1289: '각막',
+    FJ1297: '홍채',
+    FJ1305: '수정체',
+    FJ1316: '망막',
+    FJ1317: '공막',
+    FJ1320: '수정체걸이인대',
+    FJ1331: '유리체',
+    FJ1313: '시신경',
+    FJ1304: '외직근',
+    FJ1323: '상직근',
+    FJ1295: '하직근',
+    FJ1308: '내직근',
+    FJ1294: '하사근',
+    FJ1322: '상사근',
+    FJ1306: '위눈꺼풀올림근',
     FJ1654: '전대뇌동맥',
     FJ1654M: '전대뇌동맥',
     FJ1655: '전교통동맥',
@@ -454,6 +485,16 @@
   const aboutKo = {
     lung_section:
       '폐엽 안에서 잘린 기관지를 따라가 보세요. 어둡게 보이는 부분이 공기가 지나는 곳입니다. 벽의 두께와 해면 모양의 조직 무늬는 설명용입니다.',
+    eye_globe:
+      '왼쪽 눈의 투명한 각막 너머로 홍채가 보입니다. 빛은 홍채 중앙의 구멍인 동공을 통과합니다. 홍채 색과 미세 혈관은 이해를 돕기 위한 예시입니다.',
+    eye_section:
+      '각막과 동공을 거친 빛은 수정체와 유리체를 지나 망막에 닿습니다. 투명한 구조에 색을 입혀 경계를 구분했습니다.',
+    eye_retina:
+      '안구 안쪽의 망막에서 어둡게 표시한 곳이 황반입니다. 시신경유두와 그 주변으로 뻗어 나가는 미세 혈관은 교육용으로 그렸습니다.',
+    eye_optics:
+      '각막, 홍채, 수정체와 섬모체 부위를 앞에서부터 차례로 살펴보세요. 각 구조의 상대적인 크기를 유지하고 간격을 넓혔습니다.',
+    eye_muscles:
+      '눈을 움직이는 여섯 근육이 공막에 붙는 곳을 찾아보세요. 뒤로 돌리면 안구에서 이어지는 시신경이 보입니다.',
     airways:
       '후두에서 이어지는 기관이 두 갈래로 나뉘는 곳을 찾아보세요. 오른쪽 주기관지가 왼쪽보다 더 가파르게 내려갑니다.',
     pulmonary_arteries:
@@ -579,6 +620,10 @@
     'FMA groups': 'FMA 분류',
     'Lung study': '폐 모형',
     'Skin section': '피부 단면',
+    eyeball: '안구',
+    cornea: '각막',
+    aqueous: '안방수',
+    'ocular attachments': '안구 부속 구조',
     airway: '기도',
     aortic: '대동맥 줄기',
     'arm bones': '팔뼈',

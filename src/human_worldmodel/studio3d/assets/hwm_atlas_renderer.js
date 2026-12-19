@@ -778,7 +778,7 @@
         const inv = 1 / w;
         screen[k] = (0.5 + 0.5 * (m[0] * x + m[4] * y + m[8] * z + m[12]) * inv) * width;
         screen[k + 1] = (0.5 + 0.5 * (m[1] * x + m[5] * y + m[9] * z + m[13]) * inv) * height;
-        screen[k + 2] = cap && (kind >= 10 || recess) ? inv * 0.99999 : inv;
+        screen[k + 2] = cap && ((kind >= 10 && kind <= 12) || recess) ? inv * 0.99999 : inv;
         screen[k + 5] =
           !cap && plane ? ((v[j + clipAxis] + shift[clipAxis]) * plane[clipAxis] + plane[3]) * inv : 1;
         if (cap) {
@@ -835,7 +835,8 @@
         ex = (cy - ay) / area,
         ey = (ax - cx) / area;
       const { alpha, ghost, shell, target, map } = paint;
-      const rgb = (paint.usePalette && finishes[id]) || paint.rgb;
+      const coat = paint.usePalette && finishes[id];
+      const rgb = paint.assembledEye && coat?.[3] === 12 ? [10, 16, 19] : coat || paint.rgb;
       const highlight = !ghost && (overId === id ? 0.17 : partId === id ? 0.075 : 0);
       for (let y = bottom; y <= top; y++) {
         let u = (left + 0.5 - cx) * dx + (y + 0.5 - cy) * dy,
@@ -855,7 +856,94 @@
           target[p + 1] = rgb[1] * shade + edge + 165 * highlight;
           target[p + 2] = rgb[2] * shade + edge * 1.3 + 130 * highlight;
           target[p + 3] = 255 * alpha * (shell ? 0.2 + 0.76 * rim : 1);
+          if (paint.eye && coat) {
+            const mm = 1000 / inv;
+            paintEye(
+              target,
+              p,
+              coat[3],
+              paint.eye,
+              i / 2,
+              j / 2,
+              k / 2,
+              u * za * mm,
+              q * zb * mm,
+              r * zc * mm,
+              shade,
+            );
+            target[p + 1] += 129 * highlight;
+            target[p + 2] += 71 * highlight;
+          }
           if (!ghost && alpha >= 0.13) map[off] = id;
+        }
+      }
+    }
+    let clearEye = false,
+      eyeDetail = false,
+      eyeField;
+    // On the software path, reconstruct the unshifted position from the
+    // perspective-correct weights. Only shade close, stationary surfaces.
+    function paintEye(out, index, finish, v, i, j, k, a, b, c, light) {
+      const x = a * v[i] + b * v[j] + c * v[k],
+        y = a * v[i + 1] + b * v[j + 1] + c * v[k + 1],
+        z = a * v[i + 2] + b * v[j + 2] + c * v[k + 2];
+      const dx = x - (x > 0 ? 29.78 : -31.1),
+        dy = y - 1595.88;
+      if (finish === 11) {
+        const r = Math.sqrt(dx * dx + dy * dy),
+          t = Math.max(0, Math.min(1, (r - 1.59) / 4.84));
+        const angle = Math.atan2(dy, dx);
+        const wave = Math.sin(17 * angle - 1.1 * r) + 0.4 * Math.cos(33 * angle + 2 * r);
+        const u = angle + 0.012 * wave + 0.013 * Math.sin(6 * angle - 1.4 * r);
+        const rays = Math.sin(113 * u + 0.6 * r) + 0.39 * Math.cos(343 * u) + 0.75 * Math.sin(217 * u - 3 * r);
+        const gold = Math.min(1, Math.max(0, 3.4 - 8.6 * t + 0.42 * wave));
+        const rim = Math.min(1, 14 * t, 5 * (1 - t));
+        const grain =
+          (0.88 + 0.13 * wave + 0.23 * rays + 0.074 * Math.sin(31 * r + wave * 2)) * rim * (0.46 + 0.56 * light);
+        out[index] = 17 + (50 + 143 * gold) * grain;
+        out[index + 1] = 24 + (105 + 49 * gold) * grain;
+        out[index + 2] = 27 + (123 - 37 * gold) * grain;
+      } else if (finish === 15 && clearEye) {
+        const dz = z - 67.59,
+          inv = 1 / Math.sqrt(dx * dx + dy * dy + dz * dz);
+        const h = (view[0] * dx + view[4] * dy + view[8] * dz) * inv + 0.127;
+        const u = (view[1] * dx + view[5] * dy + view[9] * dz) * inv - 0.207;
+        const d = h * h + u * u;
+        const glare = Math.min(1, Math.exp(-107 * d) * 0.58 + Number(Math.abs(h) < 0.061 && Math.abs(u) < 0.042));
+        out[index] = 74 + 181 * glare;
+        out[index + 1] = 125 + 130 * glare;
+        out[index + 2] = 154 + 87 * glare;
+        out[index + 3] = 18 + 228 * glare;
+      } else if (finish === 8 || finish === 10) {
+        const sclera = finish === 8;
+        const gx = x - (x > 0 ? 29.15 : -30.51),
+          gy = y - 1596.19,
+          gz = z - 61.13;
+        const length = Math.sqrt(gx * gx + gy * gy + gz * gz),
+          zDir = gz / length;
+        const scale =
+          ((sclera ? 13 : 10.9) * Math.sqrt(2 / Math.max(0.0001, 1 + (sclera ? zDir : -zDir)))) / length;
+        const qx = scale * gx * (x > 0 ? 1 : -1),
+          qy = scale * gy;
+        const n = 768,
+          mapScale = n / (sclera ? 52 : 44);
+        const col = Math.floor(n / 2 + qx * mapScale),
+          row = Math.floor(n / 2 + qy * mapScale);
+        if (col < 0 || row < 0 || col >= n || row >= n) return;
+        if (!eyeField) eyeField = ocularVessels(n);
+        const offset = 4 * (row * n + col);
+        if (sclera) {
+          const veins = eyeField[offset + 2] * Math.max(0, Math.min(0.72, (zDir + 0.18) * 4, (0.86 - zDir) * 9));
+          out[index] -= 0.21 * veins;
+          out[index + 1] -= 0.65 * veins;
+          out[index + 2] -= 0.58 * veins;
+        } else {
+          const veins = Math.max(eyeField[offset], eyeField[offset + 1]);
+          const disc = Math.max(0, 1 - ((qx + 1.26) ** 2 + ((qy - 2.14) * 0.8) ** 2));
+          const spot = Math.max(0, 1 - 0.38 * ((qx - 3.3) ** 2 + (qy - 1.1) ** 2));
+          out[index] = 178 + 47 * light - 0.34 * veins + 78 * disc - 71 * spot;
+          out[index + 1] = 76 + 50 * light - 0.39 * veins + 119 * disc - 53 * spot;
+          out[index + 2] = 38 + 30 * light - 0.09 * veins + 104 * disc - 18 * spot;
         }
       }
     }
@@ -870,9 +958,11 @@
       const paint = {
         rgb,
         alpha,
+        assembledEye: clearEye,
         usePalette:
           !tint &&
-          ((batch.kind === 0 && !lobe) ||
+          (batch.kind === 13 ||
+            (batch.kind === 0 && !lobe) ||
             batch.kind === 2 ||
             (abdominalView === 1 && batch.group === 'liver') ||
             (arterialView === 2 && batch.group === 'cerebral arteries')),
@@ -881,6 +971,7 @@
         target: translucent ? layer : image.data,
         map: translucent ? overlay : ids,
       };
+      paint.eye = eyeDetail && batch.kind === 13 && !ghost ? positions : null;
       const selected = subset || batch.parts;
       const first = subset ? Math.min(...subset.map((p) => p.vertex)) : 0;
       const end = subset ? Math.max(...subset.map((p) => p.vertex + p.n)) : positions.length / 3;
@@ -905,7 +996,18 @@
         -plane[3] / plane[clipAxis] - shift[clipAxis],
       );
       if (!cut.length) return;
-      transform(cut, null, null, 0, cut.length / 4, true, batch.kind, shift, lobe);
+      paint.eye = null;
+      transform(
+        cut,
+        null,
+        null,
+        0,
+        cut.length / 4,
+        true,
+        batch.kind,
+        shift,
+        lobe || batch.group === 'ocular attachments',
+      );
       for (let j = 0; j < cut.length; j += 12) {
         const i = (stride * j) / 4;
         triangle(i, i + stride, i + 2 * stride, cut[j + 3], paint);
@@ -982,6 +1084,8 @@
       overId = opt.hover?.id || 0;
       plane = opt.plane;
       arterialView = opt.arterialView;
+      eyeDetail = !moving && camera.radius < 0.25;
+      clearEye = !opt.only && !opt.trace && !opt.plane && opt.eyeSpread == null && !opt.uncoveredEye;
       abdominalView = opt.abdominalView;
       clipAxis = plane?.findIndex((x) => x !== 0);
       faces = calls = caps = 0;
@@ -1222,6 +1326,340 @@
     return field;
   }
 
+  // Illustrative microvasculature. Paint the two retinal arcades and the
+  // anterior scleral field once, in mm, then sample them on the real tissue.
+  // The two hemispheres use opposite Lambert azimuthal projections. Mipmaps
+  // keep thin branches stable when zooming out.
+  function ocularVessels(n = 1024) {
+    const data = new Uint8Array(n * n * 4);
+    let seed = 31041;
+    const unit = () => {
+      seed = (Math.imul(1664525, seed) + 1013904223) | 0;
+      return (seed >>> 0) / 4294967296;
+    };
+    const vary = () => 2 * unit() - 1;
+    function dab(channel, x, y, radius, strength) {
+      const scale = n / (channel === 2 ? 52 : 44);
+      const a = x * scale + n * 0.5,
+        b = y * scale + n * 0.5,
+        r = radius * scale;
+      const reach = Math.ceil(r + 1);
+      for (let j = Math.max(0, Math.floor(b) - reach); j <= Math.min(n - 1, b + reach); j++) {
+        for (let i = Math.max(0, Math.floor(a) - reach); i <= Math.min(n - 1, a + reach); i++) {
+          const dx = i + 0.5 - a,
+            dy = j + 0.5 - b;
+          const coverage = Math.min(1, 2 * r, r + 0.62 - Math.sqrt(dx * dx + dy * dy));
+          const k = (n * j + i) * 4 + channel;
+          if (coverage > 0) data[k] = Math.max(data[k], Math.round(255 * strength * coverage));
+        }
+      }
+    }
+    function vessel(channel, x, y, angle, turn, length, radius, depth, strength) {
+      const phase = unit() * Math.PI * 2;
+      const step = 0.03;
+      let fork = length * (0.17 + 0.14 * unit()),
+        sign = vary() > 0 ? 1 : -1;
+      let wobble = 0;
+      for (let s = 0; s < length; s += step) {
+        const f = s / length;
+        const r = radius * (1 - 0.77 * f);
+        if (channel === 2 && x * x + y * y < 53) break;
+        dab(channel, x, y, r, strength * Math.min(1, (1 - f) * 4.2));
+        wobble = 0.91 * wobble + 0.022 * vary();
+        const a = angle + 0.092 * Math.sin(phase + s * 2.47) + 0.035 * Math.sin(phase + s * 7.4) + wobble;
+        x += Math.cos(a) * step;
+        y += Math.sin(a) * step;
+        angle += (turn * (1 - f) * 1.63 + 1.2 * vary()) * step;
+        if (s > fork && depth > 0) {
+          const offset = sign * (0.32 + 0.61 * unit());
+          const child = length * (0.23 + 0.29 * unit());
+          vessel(
+            channel,
+            x,
+            y,
+            a + offset,
+            (-offset * 0.74) / child + 0.089 * vary(),
+            child,
+            r * 0.58,
+            depth - 1,
+            strength * 0.91,
+          );
+          fork += length * (0.16 + 0.18 * unit());
+          sign = -sign;
+          angle -= offset * 0.075;
+        }
+      }
+    }
+    // The disc lies near the closest points of FJ1313 and FJ1316.
+    for (const h of [-1, 1])
+      for (const channel of [0, 1]) {
+        const w = channel === 1 ? 0.112 : 0.085;
+        const a = 1.615 - channel * 0.34;
+        vessel(channel, -1.26, 2.14, h * a, -h * (0.123 - 0.014 * channel), 17, w, 3, 0.99);
+        vessel(channel, -1.26, 2.14, h * (2.07 + channel * 0.27), h * 0.076, 14, w * 0.9, 3, 0.933);
+        vessel(channel, -1.26, 2.14, h * (2.78 + 0.23 * channel), h * 0.05, 9, w * 0.6, 2, 0.81);
+      }
+    for (let i = 0; i < 35; i++) {
+      const angle = ((i + 0.79 * unit()) * 2 * Math.PI) / 35;
+      const radius = 18.8 + 1.8 * vary();
+      vessel(
+        2,
+        Math.cos(angle) * radius,
+        Math.sin(angle) * radius,
+        angle + Math.PI + 0.36 * vary(),
+        0.077 * vary(),
+        11.2 + 3.73 * vary(),
+        0.035 + 0.064 * unit(),
+        2,
+        0.64 + 0.36 * unit(),
+      );
+    }
+    return data;
+  }
+  function ocularTexture(gl) {
+    const texture = gl.createTexture(),
+      n = 1024;
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, ocularVessels(n));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+      gl.texParameteri(gl.TEXTURE_2D, side, gl.CLAMP_TO_EDGE);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    return texture;
+  }
+
+  // Surface codes are shared with the motion and software renderers.
+  // Coordinates are mm in the unshifted 4.0 frame. The iris, cornea
+  // and lens are separate surfaces, with a real opening at the pupil.
+  const ocularFinishes = [
+    [
+      [1317, 1368],
+      [247, 239, 225, 8],
+    ], // sclera
+    [
+      [1285, 1286, 1336, 1337],
+      [116, 45, 32, 9],
+    ], // choroid
+    [
+      [1316, 1367],
+      [238, 149, 66, 10],
+    ], // retina
+    [
+      [1297, 1348],
+      [70, 151, 147, 11],
+    ], // iris
+    [
+      [1305, 1356],
+      [162, 201, 212, 12],
+    ], // lens
+    [
+      [1331, 1382],
+      [71, 116, 145, 13],
+    ], // vitreous body
+    [
+      [1287, 1338],
+      [135, 57, 43, 14],
+    ], // corona ciliaris
+    [
+      [1289, 1340],
+      [136, 196, 215, 15],
+    ], // cornea
+    [
+      [1282, 1332],
+      [108, 174, 197, 16],
+    ], // anterior chamber
+  ];
+  const eyeFinish = new Map(ocularFinishes.flatMap(([keys, rgba]) => keys.map((n) => ['FJ' + n, rgba])));
+  // Translate the anterior elements along the optical axis. Keep their
+  // scale and their source coordinates for all material calculations.
+  function layoutOptics(groups) {
+    const spacing = { FJ1289: 0.0265, FJ1297: 0.012, FJ1305: -0.003, FJ1320: -0.022, FJ1287: -0.022 };
+    for (const name of ['cornea', 'eyeball', 'ocular attachments']) {
+      for (const p of groups.get(name)?.parts || []) {
+        if (!Object.hasOwn(spacing, p.key)) continue;
+        p.frontShift = [0, 0, spacing[p.key]];
+        const points = [...p.bounds.min, ...p.bounds.max];
+        p.frontBounds = MathLib.computeBounds(points.map((v, i) => v + p.frontShift[i % 3]));
+      }
+    }
+  }
+  const ocularMaterial = `
+        vec3 p=local*1000.;
+        float side=sign(p.x);
+        vec3 pole=vec3(side>0.?29.78:-31.10,1595.88,71.2);
+        vec3 origin=vec3(side>0.?29.15:-30.51,1596.19,61.13);
+        vec3 offset=p-pole;
+        vec2 iris=offset.xy;
+        float r=length(iris);
+        vec2 dir=iris/max(r,.00001);
+        float theta=atan(iris.y,iris.x);
+        float mm=max(length(dFdx(p)),length(dFdy(p)));
+        float close=1.-smoothstep(.046,.36,mm);
+        float detail=1.-smoothstep(.016,.097,mm);
+        float wash=noise3(p*.61),grain=noise3(p*8.12);
+        gloss=.247;
+        spec=.012;
+        if(finish==8){
+          // Episcleral vessels grow toward the limbus. Warp a local,
+          // periodic angular field to make tapering tributaries.
+          vec3 globe=normalize(p-origin);
+          float polar=acos(clamp(globe.z,-1.,1.));
+          vec2 cap=vec2(globe.x*side,globe.y)*sqrt(2./max(.0001,1.+globe.z))*13.;
+          float mesh=texture(ocularField,cap/52.+.5).b;
+          float strength=.87*mesh*smoothstep(.55,.667,polar)*(1.-smoothstep(1.56,1.84,polar));
+          float blush=smoothstep(.82,1.33,polar);
+          vec3 white=mix(vec3(1.,.992,.947),vec3(1.,.717,.67),blush*(.155+.7*wash));
+          white*=.883+.113*wash+.084*grain;
+          color=mix(white,vec3(.666,.168,.117),cutting?0.:strength*close);
+          if(!cutting)color*=1.-.052*strength;
+          float limbus=1.-smoothstep(6.55,7.19,r);
+          color=mix(color,vec3(.159,.234,.283),.46*limbus*smoothstep(9.73,11.92,p.z-origin.z));
+          N=organicNormal(N,p*3.6,.062);
+          N=organicNormal(N,p*12.5,.034);
+          gloss=.19;
+          spec=.019;
+        }else if(finish==11){
+          // Radial streaks, crypts along the collarette, and outer
+          // contraction folds. Angular noise uses the unit direction
+          // rather than an angle coordinate to avoid a meridian seam.
+          float t=clamp((r-1.59)/4.84,0.,1.);
+          float bend=(noise3(vec3(dir*5.,t*3.1))-.5)*.217;
+          vec2 turn=dir+vec2(-dir.y,dir.x)*bend;
+          float twist=.66*bend+.017*sin(r*4.2+.73*wash)+.013*(noise3(p*3.66)-.5);
+          vec2 curls=dir+vec2(-dir.y,dir.x)*twist;
+          float w=noise3(vec3(curls*19.7,t*6.16));
+          float spoke=noise3(vec3(curls*46.4,t*7.19));
+          float lace=noise3(vec3(turn*24.4,t*3.6));
+          float ray=noise3(vec3(curls*112.,t*13.8));
+          float cell=noise3(vec3(turn*39.,t*19.3));
+          float cracks=noise3(vec3(turn*32.,t*7.8));
+          float fleck=noise3(p*23.);
+          float rimBand=1.-smoothstep(.76,.995,t+.052*(w-.5));
+          float ridge=.351+.244*(w-.5)+.127*(lace-.5);
+          float collarette=1.-smoothstep(.015,.096,abs(t-ridge));
+          float inner=1.-smoothstep(ridge-.12,ridge+.127,t);
+          float crypt=smoothstep(.48,.75,lace)*collarette;
+          crypt+=.66*smoothstep(.615,.79,cracks)*smoothstep(.23,.348,t);
+          float lines=sin(31.*r+4.31*wash+2.7*w)*smoothstep(.51,.79,t);
+          float freckles=smoothstep(.734,.936,cell)*smoothstep(.32,.61,t);
+          vec3 outer=mix(vec3(.086,.218,.222),vec3(.438,.666,.682),smoothstep(.13,.907,w));
+          vec3 gold=mix(vec3(.368,.269,.133),vec3(.846,.718,.44),smoothstep(.211,.818,spoke));
+          color=mix(outer,gold,inner*(.53+.44*w));
+          color*=.126+.84*spoke+.551*ray+.178*lace+.083*lines+.166*fleck+.182*cell;
+          color+=vec3(.472,.362,.149)*collarette*spoke+.035*grain;
+          color=mix(color,vec3(.458,.296,.064),.944*freckles);
+          color*=1.-min(.863,.75*crypt);
+          color=mix(vec3(.033,.071,.090),color,rimBand*smoothstep(0.,.078,t));
+          float ridgeHeight=.057*spoke+.021*ray+.009*lines+.016*w+.029*cell+.067*(collarette-crypt);
+          if(cutting)color=mix(vec3(.115,.216,.222),vec3(.232,.549,.488),.3+.53*wash);
+          if(!cutting)N=microNormal(N,ridgeHeight*.001);
+          gloss=.37;spec=.002;
+        }else if(finish==9||finish==10){
+          // Pigmented choroid beneath the lighter curved retina. The
+          // fine branching pattern is illustrative, not a vessel map.
+          vec3 globe=normalize(p-origin);
+          vec2 q=vec2(globe.x*side,globe.y)*sqrt(2./max(.0001,1.-globe.z))*10.9;
+          vec2 ink=texture(ocularField,q/44.+.5).rg;
+          float plexus=clamp(ink.r+ink.g,0.,1.)*close;
+          float wave=noise3(.132*p);
+          float disc=length((q-vec2(-1.26,2.14))*vec2(.98,.8));
+          if(finish==10){
+            color=mix(vec3(.878,.315,.13),vec3(1.10,.79,.437),wash*.64+.3*wave);
+            color*=.807+.269*grain+.151*noise3(p*1.87);
+            color=mix(color,vec3(.52,.139,.154),.49*(1.-smoothstep(.36,1.69,length(q-vec2(3.3,1.1)))));
+            float nerveHead=1.-smoothstep(.678,1.022,disc+.168*(grain-.5));
+            color=mix(color,vec3(1.45,1.073,.755)-.28*disc*vec3(.38,.94,1.),nerveHead);
+            plexus*=smoothstep(.087,.685,disc)*smoothstep(.43,1.28,length(q-vec2(3.3,1.1)));
+            color=mix(color,mix(vec3(.724,.122,.075),vec3(.43,.078,.069),ink.g),.945*plexus);
+          }else{
+            color*=.535+.578*wash+.477*grain+.42*plexus;
+            if(assembledEye)color=mix(color,vec3(.025,.067,.085),smoothstep(65.,69.6,p.z));
+          }
+          N=organicNormal(N,p*4.2,.073);gloss=.25;
+        }else if(finish==14){
+          float furrow=.5+.5*cos(theta*73.+wash);
+          color=mix(vec3(.288,.064,.035),vec3(.855,.396,.229),.454*furrow+.46*wash);
+          if(!cutting)N=microNormal(N,.000016*furrow+.000004*grain);
+          gloss=.19;
+        }else if(finish==12||finish==13||finish==16){
+          // Behind the iris the pupil is an aperture into a dark globe.
+          // In section the lens and fluid spaces have distinct tints.
+          float edge=pow(1.-ndv,1.25);
+          color=mix(color,vec3(.796,.971,1.),.61*edge);
+          if(finish==12){
+            float fiber=sin(r*42.+.71*wash);
+            color+=vec3(.038,.037,.025)*fiber*detail;
+            if(assembledEye){
+              color=mix(vec3(.011,.026,.034),color,smoothstep(3.74,5.3,r));
+              spec=.00018;
+            }
+          }
+          if(finish==12&&!assembledEye&&!cutting){
+            float poles=smoothstep(.15,.64,abs(N.z));
+            vec3 axis=normalize(vec3(iris*(N.z<0.?1.37:1.),(p.z-69.5)*4.2));
+            N=normalize(mix(N,axis,.56*poles));
+            vec2 fan=dir+vec2(-dir.y,dir.x)*(.027*wash+.117*(5.2-r));
+            float fibers=noise3(vec3(fan*149.,p.z*.5));
+            color=mix(vec3(.195,.462,.538),vec3(.865,.959,.838),.23+.52*ndv);
+            color+=.126*fibers*detail*smoothstep(.28,4.8,r)-.133*grain*detail;
+            spec=.015;
+          }
+          if(cutting){
+            vec3 l=(p-vec3(pole.x,1596.,69.26))/vec3(5.1,5.1,2.36);
+            float d=length(l);
+            if(finish==12){
+              float capsule=smoothstep(.82,1.046,d);
+              float striae=sin(112.*d+4.*wash+.67*grain);
+              color=mix(vec3(1.052,1.062,.951),vec3(.338,.738,.827),smoothstep(.24,1.16,d));
+              color+=.021*striae*detail+.043*(wash-.5)+.096*capsule;
+            }
+            if(finish==13){
+              float wall=length((p-origin)*vec3(.965,.965,1.069));
+              float pocket=smoothstep(1.01,2.06,d);
+              vec3 gel=mix(vec3(.627,.813,.862),vec3(.124,.304,.427),smoothstep(1.64,10.7,wall));
+              gel*=.53+.47*pocket;
+              gel+=vec3(.098,.17,.211)*exp(-abs(wall-10.13)*3.36);
+              gel+=vec3(.16,.246,.26)*exp(-abs(d-1.12)*10.4);
+              color=gel+.033*(wash-.5)+.047*noise3(p*.253);
+            }
+            if(finish==16)color=mix(vec3(.228,.521,.625),vec3(.783,.937,1.),.19+.63*smoothstep(71.42,75.4,p.z));
+          }
+          gloss=.14;
+        }else if(finish==15){
+          vec3 axis=normalize(offset+vec3(0.,0.,3.61));
+          if(!cutting&&N.z>.14)N=normalize(mix(N,axis,.72));
+          vec3 R=reflect(-V,N);
+          float dt=dot(R,front);
+          vec2 spot=vec2(dot(R,right),dot(R,up))+.014*(wash-.5);
+          vec2 windowUV=mat2(.961,-.276,.276,.961)*(spot-vec2(-.245,.392));
+          float glint=1.-smoothstep(.013,.067,length(max(abs(windowUV)-vec2(.087,.046),0.)));
+          glint*=.61+.39*smoothstep(.003,.017,abs(windowUV.x-.032));
+          float glint2=1.-smoothstep(.48,1.,length((spot-vec2(.51,.254))*vec2(19.,8.7)));
+          float field=clamp((glint+glint2*.648)*smoothstep(.22,.51,dt),0.,1.);
+          float sky=pow(max(0.,dot(R,normalize(.45*up+.75*front+.3*right))),4.);
+          color=mix(vec3(.213,.42,.51),vec3(.712,.914,.953),.17+.389*sky);
+          gloss=.095;spec=.021;
+          if(assembledEye){
+            // Respect the depth of the actual front shell. The iris and
+            // pupil were depth-tested first, as were any obscuring lids.
+            float dry=pow(1.-ndv,3.);
+            float film=mix(.049,.284,sky)+.56*dry;
+            float reflection=specular(N,V,key,.133);
+            float spark=clamp(field+.019*reflection,0.,.978);
+            vec3 window=mix(vec3(.186,.316,.449)+vec3(.36,.41,.49)*sky,vec3(1.,.992,.939),spark);
+            if(activePart||hovered==id)window+=vec3(.018,.28,.195);
+            frag=vec4(window,max(spark,min(1.,film)*min(1.,opacity*7.5)));
+            return;
+          }else if(!cutting){
+            color+=vec3(.802,.88,.94)*field+.14*sky+.223*pow(1.-ndv,1.5);
+          }else{
+            color=mix(vec3(.156,.335,.443),vec3(.668,.891,.954),smoothstep(71.15,76.07,p.z));
+            color+=.027*cos(length(offset+vec3(.0,.0,5.1))*49.)*detail;
+          }
+        }
+        if(cutting)color*=.962+.071*grain;
+  `;
   // RGB and a finish index per anatomical ID. One lookup handles both the
   // regular mesh and its cut face. The picking IDs and draw batches stay intact.
   // FMA50454 in the BodyParts3D 4.0 part-of table. The five records
@@ -1274,6 +1712,7 @@
   }
   function partFinish(part) {
     if (part.group === 'liver' && segmentTones[part.fma]) return [...segmentTones[part.fma], 7];
+    if (eyeFinish.has(part.key)) return eyeFinish.get(part.key);
     if (circleParts.has(part.key)) return [255, 182, 66, 6];
     const { group, name } = part;
     if (group === 'discs') return [159, 192, 201, 3];
@@ -1470,6 +1909,7 @@
     uniform vec3 eye,tint,up,right;
     uniform highp usampler2D materialCodes;
     uniform int kind,route,selected,hovered,arterialView,abdominalView;
+    uniform bool assembledEye;
     uniform float opacity,emphasis;
     ${circleLight}
     void main(){
@@ -1501,6 +1941,16 @@
       }else if(kind==0&&organ!=0){
         if(!cutting)base=mix(base,vec3(.79,.408,.283),weave.y*(1.-weave.x)*.67);
         else base*=.63;
+      }else if(kind==13){
+        uvec4 entry=texelFetch(materialCodes,ivec2(id&255,id>>8),0);
+        base=vec3(entry.rgb)/255.;
+        if(entry.a==12u&&assembledEye)base=vec3(.017,.032,.041);
+        if(entry.a==11u){
+          vec2 p=local.xy*1000.-vec2(local.x>.0?29.78:-31.1,1595.88);
+          float r=length(p);
+          base=mix(vec3(.49,.291,.118),base,smoothstep(2.71,3.7,r));
+          base*=.38+.62*(1.-smoothstep(5.46,6.43,r));
+        }
       }else if(kind==2){
         uvec4 entry=texelFetch(materialCodes,ivec2(id&255,id>>8),0);
         if(entry.a>0u)base=vec3(entry.rgb)/255.;
@@ -1544,6 +1994,9 @@
     bone: ['skeleton', '#ecd6ad', 2],
     tendon: ['skeleton', '#e4cfb3', -1],
     'ocular attachments': ['nervous', '#ead9c5', -1],
+    eyeball: ['nervous', '#e4d9cf', 13],
+    cornea: ['nervous', '#91c6ca', 13],
+    aqueous: ['nervous', '#6994af', 13],
     muscle: ['muscles', '#be5142', 3],
     'pulmonary arteries': ['vasculature', '#428ad9', 4],
     'pulmonary veins': ['vasculature', '#ec4a39', 4],
@@ -1675,7 +2128,7 @@
     in vec4 weave;
     uniform highp sampler3D noiseField;
     uniform highp usampler2D materialCodes;
-    uniform highp sampler2D sectionEdges,skinDepth;
+    uniform highp sampler2D sectionEdges,skinDepth,ocularField;
     uniform vec4 skinUV;
     uniform highp sampler2DShadow shadows;
     uniform highp sampler2D lightDepth;
@@ -1688,7 +2141,7 @@
     uniform vec4 plane;
     const int kind=${kind};
     uniform int organ, selected, hovered, route, arterialView, abdominalView;
-    uniform bool cutting, exposed;
+    uniform bool cutting, exposed, assembledEye;
     uniform float opacity, emphasis;
     out vec4 frag;
     vec2 visibility(float ndl){
@@ -1808,14 +2261,16 @@
       bool neural=kind==6&&organ>=${organs.brain}&&organ<=${organs.ventricles};
       bool abdominal=kind==5&&((organ>=${organs.liver}&&organ<=${organs.bile})||organ==${organs.urinary});
       int finish=0;
-      if(kind==2){
+      if(kind==2||kind==13){
         uvec4 surface=texelFetch(materialCodes,ivec2(id&255,id>>8),0);
         finish=int(surface.a);
         if(finish>0)color=vec3(surface.rgb)/255.;
       }
       float gloss=.25;
       float spec=.008;
-      if(kind==0){
+      if(kind==13){
+        ${kind === 13 ? ocularMaterial : ''}
+      }else if(kind==0){
         // Work in unshifted millimetres so the pattern follows a lobe
         // through separation and intersects the moving section plane.
         vec3 p=local*1000.;
@@ -2455,7 +2910,7 @@
         gloss=.088+.094*m2+.080*(1.-wet);
         spec=.018*wet;
       }
-      if(cutting&&kind!=0&&!neural&&!abdominal&&!(kind==5&&organ==${organs.heart})) {
+      if(cutting&&kind!=0&&kind!=13&&!neural&&!abdominal&&!(kind==5&&organ==${organs.heart})) {
         vec3 grain=local*(kind>=7?44200.:1880.);
         float tissue=.65*noise3(grain)+.35*noise3(grain*.22);
         if(kind>=7)color*=.97+.18*tissue;
@@ -2507,6 +2962,12 @@
       vec3 lights=vec3(1.,.89,.81)*1.50*keyDiffuse
         +vec3(.6,.77,1.)*.28*max(nf,0.)+vec3(.35,.80,1.)*.48*max(nb,0.);
       float diffuseAO=pow(.24+.76*clamp(ao,0.,1.),1.45);
+      if(kind==13){
+        diffuseAO=mix(diffuseAO,1.,.62);
+        if(finish==11)lights+=vec3(.26,.235,.22);
+        if(finish==10)lights=mix(vec3(.838,.702,.638),lights,.358);
+        if(cutting)lights+=vec3(.185,.194,.225);
+      }
       if(exposed && kind>=7)diffuseAO=mix(diffuseAO,1.,.51);
       if(abdominalView==1&&organ==${organs.liver})diffuseAO=mix(diffuseAO,1.,.773);
       vec3 indirect=base*(.071+.048*N.y+.062*ndv);
@@ -2539,6 +3000,26 @@
       if(hovered==id)linear+=vec3(.10,.80,.63)*(.065+.35*rim);
       if(route==0 && (activePart || emphasis>0.)) linear+=vec3(.11,.73,.64)*(.03+.49*rim)*(activePart?1.:emphasis);
       if(emphasis>0.)linear+=vec3(.085,.036,.011)+.24*base;
+      if(kind==13&&!assembledEye&&!cutting&&(finish==12||finish==15)){
+        vec3 R=reflect(-V,N);
+        // An isolated anterior surface reflects the studio and transmits
+        // a cool backdrop. The highlights turn with the actual local normal.
+        vec3 T=refract(-V,N,finish==12?.706:.728);
+        float fresnel=pow(1.-clamp(dot(N,V),0.,1.),3.2);
+        float fold=dot(T,normalize(.4*right-.75*front-.6*up));
+        vec2 reflection=vec2(dot(R,right),dot(R,up));
+        float wall=dot(R,front);
+        float skylight=pow(max(0.,dot(R,normalize(.64*up-.24*right+.61*front))),14.);
+        float horizon=exp(-abs(dot(R,normalize(.75*up+.286*right+.43*front)))*7.);
+        float panel=(1.-smoothstep(.012,.081,length(max(abs(reflection-vec2(-.34,.57))-vec2(.22,.040),0.))))*smoothstep(.19,.76,wall);
+        float panel2=exp(-abs(reflection.x-.83)*32.)*smoothstep(-.33,.01,reflection.y)*(1.-smoothstep(.1,.59,reflection.y));
+        float focus=exp(-32.*abs(fold-.83));
+        vec3 glass=mix(vec3(.017,.061,.096),vec3(.072,.234,.321),.5+.5*dot(T,up));
+        glass+=vec3(.31,.58,.614)*(.272*focus+.246*horizon+.528*skylight+.052*panel2);
+        glass+=vec3(.71,.921,1.)*(.838*panel+.334*panel2+1.68*fresnel);
+        linear=glass+linear*(finish==15?.398:.56);
+      }
+      if(kind==13&&finish==12&&assembledEye)linear*=.078;
       if(kind==4)linear=ringIllumination(linear);
       bool lumen=kind==4 && !gl_FrontFacing;
       if(lumen)linear=linear*.237+base*vec3(.116,.092,.088);
@@ -2765,6 +3246,8 @@
     const { groups, parts } = decodeAtlas();
     const reduced = decodeAtlas(true).groups;
     layoutLiver(groups, reduced);
+    layoutOptics(groups);
+    layoutOptics(reduced);
     const gl = renderer.gl;
     const byKey = new Map(parts.map((part) => [part.key, part]));
     const lungs = pulmonaryStudy();
@@ -2808,6 +3291,9 @@
       batch.kind = kind;
       batch.layer = layer;
     }
+    function assembledEye(opt) {
+      return !opt.only && !opt.trace && !opt.plane && opt.eyeSpread == null && !opt.uncoveredEye;
+    }
     function visibleBatches(visible, opt, tap) {
       const segments = opt.flow?.keys.map((key) => byKey.get(key));
       const part = segments ? segments[0] : opt.only;
@@ -2824,6 +3310,12 @@
         let alpha = part ? 1 : opt.layers[batch.layer] || 0;
         if (opt.mask && !segments) alpha = opt.mask[g] ?? alpha;
         if (opt.onlyHeart && !cardiac.includes(g)) continue;
+        if (assembledEye(opt)) {
+          // Leave a clear optical path to the iris. A cornea seen in
+          // section or isolated is opaque and can itself be picked.
+          if (g === 'aqueous') continue;
+          if (g === 'cornea') alpha = Math.min(alpha, 0.119);
+        }
         if (alpha <= 0.006 || (tap && alpha < 0.13)) continue;
         if (g === 'skin' || g === 'hair') alpha = Math.min(alpha, 0.99);
         if (g === 'liver' && opt.abdominalView === 1 && !part) {
@@ -2839,6 +3331,13 @@
         if (opt.include) {
           const selected = batch.parts.filter(opt.include);
           if (!selected.length) continue;
+          if (opt.eyeSpread != null) {
+            for (const p of selected) {
+              const shift = p.frontShift.map((x) => x * opt.eyeSpread);
+              batches.push({ batch, alpha, shift, members: [p] });
+            }
+            continue;
+          }
           if (opt.trace) {
             // Keep the member at its true coordinates. Surrounding members
             // contribute context, never a label, hit, or opaque shadow.
@@ -2869,6 +3368,7 @@
       noise,
       palette,
       skinField,
+      eyeField,
       edgeMap,
       contextPass,
       lightPass,
@@ -2912,6 +3412,7 @@
         return { program, uni };
       }
       const families = new Map();
+      eyeField = null;
       detail = (kind) => {
         if (!families.has(kind)) families.set(kind, pass(detailFragment(kind), 'Anatomy material ' + kind));
         return families.get(kind);
@@ -3066,6 +3567,13 @@
         gl.uniform1i(uni.noiseField, 0);
         gl.uniform1i(uni.materialCodes, 2);
         gl.uniform1i(uni.sectionEdges, 3);
+        if (uni.ocularField) {
+          gl.activeTexture(gl.TEXTURE6);
+          if (!eyeField) eyeField = ocularTexture(gl);
+          gl.bindTexture(gl.TEXTURE_2D, eyeField);
+          gl.uniform1i(uni.ocularField, 6);
+          gl.activeTexture(gl.TEXTURE0);
+        }
         if (uni.skinDepth) {
           gl.activeTexture(gl.TEXTURE5);
           gl.bindTexture(gl.TEXTURE_2D, skinField.map);
@@ -3084,6 +3592,7 @@
         gl.uniform1i(uni.selected, opt.selected?.id || 0);
         gl.uniform1i(uni.hovered, opt.hover?.id || 0);
         gl.uniform1f(uni.beat, opt.beat || 0);
+        gl.uniform1i(uni.assembledEye, assembledEye(opt) ? 1 : 0);
         gl.uniform1i(uni.exposed, opt.study && (opt.inside || opt.only || opt.plane || opt.spread) ? 1 : 0);
         gl.uniform1i(uni.cutting, 0);
         lightPass.bind(uni, light.enabled);
@@ -3139,12 +3648,13 @@
           const pump = cardiac.includes(batch.group) ? opt.beat || 0 : 0;
           // Recess tissue caps so co-planar follicles, ducts and
           // bronchi keep their color and anatomical picking IDs.
-          if (batch.layer === 'tissue' || batch.parts[0].isLobe) {
+          const zonule = batch.group === 'ocular attachments';
+          if (zonule || batch.layer === 'tissue' || batch.parts[0].isLobe) {
             gl.enable(gl.POLYGON_OFFSET_FILL);
-            gl.polygonOffset(1, 6);
+            gl.polygonOffset(1, zonule ? 14 : 6);
           }
           const n = batch.section(batch, members, opt.plane, pump, shift);
-          if (batch.layer === 'tissue' || batch.parts[0].isLobe) gl.disable(gl.POLYGON_OFFSET_FILL);
+          if (zonule || batch.layer === 'tissue' || batch.parts[0].isLobe) gl.disable(gl.POLYGON_OFFSET_FILL);
           gl.uniform1i(uni.cutting, 0);
           if (n) {
             cutTriangles += n;
@@ -3248,5 +3758,7 @@
     vesselField,
     layoutLiver,
     airwayRelief,
+    ocularVessels,
+    layoutOptics,
   });
 })(typeof window !== 'undefined' ? window : globalThis);

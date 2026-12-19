@@ -220,7 +220,15 @@
       const groups = [...new Set(parts.map((p) => p.group))];
       const triangles = parts.reduce((total, p) => total + p.m, 0);
       const lowBranches = parts.length < 300 && (ids.has('FJ2041') || ids.has('FJ2044'));
-      cached = { ...concept, parts, groups, triangles, lowBranches, include: (p) => ids.has(p.key) };
+      cached = {
+        ...concept,
+        parts,
+        groups,
+        triangles,
+        lowBranches,
+        hasIris: ids.has('FJ1297') || ids.has('FJ1348'),
+        include: (p) => ids.has(p.key),
+      };
       return cached;
     }
     function search(query) {
@@ -423,6 +431,7 @@
   const arteryScope = (key) => key === 'cerebral_arteries' || key === 'cerebral_circle';
   const abdominalStudy = (key) => (Object.hasOwn(ABDOMEN, key) ? ABDOMEN[key] : null);
   function validStudy(key, scale, sub) {
+    if (eyeStudy(key)) return scale === 4 && !sub;
     if (arteryScope(key)) return scale === 4;
     if (airwayStudy(key)) return scale === 3 && !sub;
     const study = abdominalStudy(key);
@@ -471,6 +480,16 @@
       'The stomach mixes food with digestive secretions. Rotate to find the pancreas behind it and the duodenum at its outlet.',
     lung_section:
       'Follow the cut bronchi through each lobe. The darker centers mark the paths of the airways. The wall thickness and spongy texture are illustrative.',
+    eye_globe:
+      'Look through the clear cornea at the iris of the left eye. Light passes through its central opening, the pupil. Iris color and fine vessels are illustrative.',
+    eye_section:
+      'Follow the path of light through the cornea, pupil, lens and vitreous body to the retina. The clear structures are tinted to distinguish their boundaries.',
+    eye_retina:
+      'The retina lines the back of the eye. The dark spot represents the macula. The optic disc and branching vessels are drawn for teaching.',
+    eye_optics:
+      'Compare the cornea, iris, lens and ciliary region. The pieces keep their relative size. The gaps have been widened to reveal the structures.',
+    eye_muscles:
+      'Six muscles move the eyeball. Rotate to see how they attach to the sclera. Follow the optic nerve from the back of the eye.',
     airways:
       'Trace the trachea from the larynx down to its fork. The right main bronchus descends more steeply than the left.',
     pulmonary_arteries:
@@ -788,6 +807,51 @@
     for (const p of ref?.lungs?.parts || []) register(p.key, p.name, p.ko, 'Lung study', p);
     return addConcepts(book, entries, ref);
   }
+  // BodyParts3D 4.0 left eye. Keep the selected element, the iris aperture
+  // and the visible cut at the same scale across views.
+  const globeKeys = [1282, 1285, 1286, 1287, 1289, 1297, 1305, 1316, 1317, 1320, 1331];
+  const globeGroups = ['eyeball', 'cornea', 'aqueous', 'ocular attachments'];
+  const ocularViews = {
+    eye_globe: {
+      name: 'Left eye',
+      ko: '왼쪽 눈',
+      groups: globeGroups,
+      keys: globeKeys,
+      landmarks: ['FJ1297', 'FJ1317', 'FJ1289', 'FJ1305'],
+    },
+    eye_retina: {
+      name: 'Retina',
+      ko: '망막',
+      groups: ['eyeball'],
+      keys: [1285, 1316, 1317],
+      landmarks: ['FJ1316', 'FJ1285', 'FJ1317'],
+    },
+    eye_optics: {
+      name: 'Front of the eye',
+      ko: '눈의 앞쪽 구조',
+      groups: ['cornea', 'eyeball', 'ocular attachments'],
+      keys: [1289, 1297, 1305, 1320, 1287],
+      landmarks: ['FJ1289', 'FJ1297', 'FJ1305', 'FJ1320', 'FJ1287'],
+    },
+    eye_muscles: {
+      name: 'Eye muscles',
+      ko: '눈 근육',
+      groups: [...globeGroups, 'muscle', 'nerves'],
+      keys: [...globeKeys, 1284, 1291, 1292, 1294, 1295, 1304, 1306, 1308, 1313, 1322, 1323, 1329],
+      landmarks: ['FJ1313', 'FJ1304', 'FJ1323', 'FJ1295', 'FJ1308', 'FJ1294', 'FJ1322', 'FJ1306', 'FJ1297'],
+    },
+  };
+  const sectionLandmarks = ['FJ1289', 'FJ1305', 'FJ1316', 'FJ1331', 'FJ1297', 'FJ1285', 'FJ1317', 'FJ1282'];
+  for (const [key, study] of Object.entries(ocularViews)) {
+    const keys = new Set(study.keys.map((n) => 'FJ' + n));
+    study.key = key;
+    study.caption = study.name;
+    study.include = (part) => keys.has(part.key);
+    GROUPS[key] = study.groups;
+  }
+  const eyeStudy = (key) => (Object.hasOwn(ocularViews, key) ? ocularViews[key] : null);
+  const eyeLandmarks = (key, cut) => (cut && key === 'eye_globe' ? sectionLandmarks : eyeStudy(key).landmarks);
+
   // One representative route through the upper body return and the heart.
   // Every stop highlights original surface or cavity IDs, never inferred flow,
   // chamber pressures or oxygen saturations. The learner sets the pace.
@@ -1032,6 +1096,7 @@
     ['valve', 'Inside the heart', 'heart-section'],
     ['heart-flow', 'Blood flow guide', 'heart-flow'],
     ['brain', 'Brain', 'brain'],
+    ['eye', 'Eye', 'eye'],
     ['lungs', 'Lungs', 'lungs'],
     ['respiratory', 'Airways', 'system-respiratory'],
     ['digestion', 'Digestion', 'system-digestive'],
@@ -1070,6 +1135,7 @@
       if (abdominalStudy(ui.only)) return 'kidneys';
       if (ui.only === 'organ_lungs' || ref.byKey.get(ui.only)?.lungStudy) return 'lungs';
       if (airwayStudy(ui.only)) return 'respiratory';
+      if (eyeStudy(ui.only)) return 'eye';
       if (ui.only)
         return (
           {
@@ -1117,6 +1183,7 @@
         return false;
       }
       if (id === 'skin') return showSkin();
+      if (id === 'eye') return ctx.eye.change('globe');
       if (id === 'heart-flow') return ctx.circulation.show(1);
       if (id === 'valve') {
         if (!visit('organ_heart')) return false;
@@ -1157,6 +1224,7 @@
       if (id === 'skin-section') return showSkin();
       if (id === 'skin-split' || id === 'skin-inside') return showSkin(null, false, id.slice(5));
       if (id === 'lungs-section') return open('lungs') && ctx.lung.change('section', true, false);
+      if (id.startsWith('eye-')) return ctx.eye.change(id.slice(4));
       const airway = {
         'pulmonary-vessels': 'pulmonary_vessels',
         'pulmonary-arteries': 'pulmonary_arteries',
@@ -1217,6 +1285,8 @@
     layersAt,
     HEART_GROUPS,
     GROUPS,
+    eyeStudy,
+    eyeLandmarks,
     airwayStudy,
     arteryScope,
     abdominalStudy,

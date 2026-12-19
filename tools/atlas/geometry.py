@@ -179,13 +179,40 @@ ABDOMINAL_VESSELS = frozenset(
 # supporting hyoid. Retain the vocal ligaments and small paired muscles.
 LARYNX = frozenset(f"FJ{i}" for i in range(2769, 2810))
 PULMONARY_BRANCHES = frozenset(("pulmonary arteries", "pulmonary veins"))
+# These four right-eye OBJs also contain minute, disconnected components
+# on the opposite side of the head. Vertex positions are in mm, +X left.
+STRAY_EYE_FACES = {"FJ1337": 10, "FJ1340": 18, "FJ1368": 4, "FJ1371": 4}
+EYE_LAYERS = {"eyeball", "cornea", "aqueous", "ocular attachments"}
+
+
+def eye_mesh(part: Part) -> bool:
+    return part.region in EYE_LAYERS or part.id in ("FJ1313", "FJ1364") or (
+        "FJ1282" <= part.id <= "FJ1382" and part.surface in ("muscle", "sensory")
+    )
+
+
+def trim_eye_fragments(key, vertices, faces):
+    """Keep every triangle on the named side. Verify the excluded islands."""
+    left = (vertices[faces, 0] > 0).all(axis=1)
+    kept = faces[~left]
+    a, b, c = vertices[faces[left]].transpose(1, 0, 2)
+    area = np.linalg.norm(np.cross(b - a, c - a), axis=1).sum() * 0.5
+    if (
+        left.sum() != STRAY_EYE_FACES[key]
+        or area > 0.003
+        or vertices[kept, 0].max() >= 0
+        or boundary_edges(kept)
+    ):
+        raise ValueError(f"Unexpected contralateral component of {key}")
+    used, indices = np.unique(kept, return_inverse=True)
+    return vertices[used], indices.reshape(-1, 3).astype(np.int32)
 
 
 def simplify(v, f, part: Part):
     g = part.surface
     # Retain the cortical folds, valve leaflets, fine coronary and cerebral
     # branches, bronchial trees and shared boundaries of liver segments.
-    if part.region in PULMONARY_BRANCHES:
+    if part.region in PULMONARY_BRANCHES or eye_mesh(part):
         return v, f
     if part.id in LARYNX or part.region in ABDOMINAL_VESSELS or g in (
         "lung", "bronchi", "airway", "brain", "heart", "liver", "valves", "chamber",
@@ -227,6 +254,8 @@ ORIGIN = np.array([512, 100, 512])
 
 def display_mesh(part: Part, blob: bytes) -> Mesh:
     verts, faces = parse_obj(blob)
+    if part.id in STRAY_EYE_FACES:
+        verts, faces = trim_eye_fragments(part.id, verts, faces)
     vs, fs = simplify(verts, faces, part)
     if part.id in ("FJ3411", "FJ3413"):
         # Reduce the gap where the two simplified great vessel rims meet.
@@ -249,7 +278,7 @@ def display_mesh(part: Part, blob: bytes) -> Mesh:
     # Quantizing tiny laryngeal folds before decimation creates coincident
     # positions that prevent edge collapses. Keep their source coordinates
     # until the drag mesh has also been simplified.
-    original = vs + ORIGIN if part.id in LARYNX else None
+    original = vs + ORIGIN if part.id in LARYNX or eye_mesh(part) else None
     return Mesh(part, quantized.astype("<u2"), fs.astype(np.int32), unrounded=original)
 
 
@@ -292,6 +321,10 @@ def motion_mesh(mesh: Mesh) -> Mesh | None:
         ratio = 0.026
     if mesh.part.id in LARYNX:
         ratio = 0.009
+    if eye_mesh(mesh.part):
+        # Eye studies always use the full surface, including during a drag.
+        # This approximant is only for motion at larger scales.
+        ratio = 0.006
     count = max(14, int(ratio * m))
     if (
         g in ("arteries", "veins", "muscle", "nerves")

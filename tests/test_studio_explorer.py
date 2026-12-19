@@ -712,6 +712,44 @@ def test_lung_section_and_laryngeal_landmarks(studio):
     assert page.evaluate("view.getViewCode()") == code
 
 
+def test_eye_sections_and_optical_planes(studio):
+    page, _ = studio
+    open_studio(page, "#eye-section")
+    page.evaluate("app.setAnimationPaused(true)")
+    assert page.evaluate("view.getEyeMode()") == "section"
+    assert rendered_frame(page)["cutTriangles"] > 0
+    assert 0.029 < page.evaluate("view.getSlice()[3]") < 0.030
+    section = page.evaluate("view.getViewCode()")
+    for mode, key in [("retina", "FJ1316"), ("layers", "FJ1297"), ("muscles", "FJ1304"), ("globe", "FJ1297")]:
+        page.click(f"[data-eye={mode}]")
+        assert page.evaluate("view.getEyeMode()") == mode
+        # Retina and iris also occur in the previous view. Wait for the
+        # new draw before reading its visible ID buffer.
+        frame = rendered_frame(page)
+        assert (frame["cutTriangles"] > 0) == (mode == "retina")
+        page.wait_for_selector(f".callout[data-key={key}]:visible")
+        labels = page.evaluate("""() => {
+            const box = document.querySelector('canvas').getBoundingClientRect();
+            return [...document.querySelectorAll('.callout:not([hidden])')].map(b =>
+                [b.dataset.key, view.pick(box.x + Number(b.dataset.x), box.y + Number(b.dataset.y))]);
+        }""")
+        assert labels and all(name == hit for name, hit in labels), (mode, labels)
+        if mode == "layers":
+            page.click("[data-eye-part=FJ1297]")
+            code = page.evaluate("view.getViewCode()")
+            assert "/FJ1297/eye_optics/" in code
+            for before, after in [("L4", "L1"), ("FJ1297", "FJ1348")]:
+                assert not page.evaluate("s=>view.openViewCode(s)", code.replace(before, after))
+    assert page.evaluate("view.getSlice()") is None
+    page.keyboard.press("/")
+    page.fill("#find", section)
+    assert page.locator("#matches [role=option]").first.get_attribute("data-key") == "eye_globe"
+    page.keyboard.press("Enter")
+    assert page.evaluate("view.getEyeMode()") == "section"
+    assert page.evaluate("s=>view.openViewCode(s)", code)
+    assert page.evaluate("view.getViewCode()") == code
+
+
 def test_fma_lookup_highlight_and_view_restore(studio):
     page, _ = studio
     open_studio(page, "#FMA46565")

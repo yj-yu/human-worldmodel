@@ -29,14 +29,14 @@ FJ1278	FMA55688	Right upper second secondary premolar tooth	bone	skull	오른쪽
 FJ1279	FMA55681	Right upper central secondary incisor tooth	bone	skull	오른쪽 위턱 가운데앞니 · 영구치
 FJ1280	FMA55680	Right upper lateral secondary incisor tooth	bone	skull	오른쪽 위턱 가쪽앞니 · 영구치
 FJ1281	FMA55798	Right upper secondary canine tooth	bone	skull	오른쪽 위턱 송곳니 · 영구치
-FJ1282	FMA58082	Anterior chamber of left eyeball	sensory	sensory	왼쪽 안구 전방
+FJ1282	FMA58082	Anterior chamber of left eyeball	sensory	aqueous	왼쪽 안구 전방
 FJ1283	FMA52677	Left anterior ethmoidal nerve	nerves	nerves	왼쪽 앞벌집신경
 FJ1284	FMA49145	Check ligament of left lateral rectus	tendon	ocular attachments	왼쪽 외직근 억제인대
-FJ1285	FMA58300	Left choroid	sensory	sensory	왼쪽 맥락막
-FJ1286	FMA58300	Left choroid	sensory	sensory	왼쪽 맥락막
-FJ1287	FMA58484	Left corona ciliaris	sensory	sensory	왼쪽 섬모체관
+FJ1285	FMA58300	Left choroid	sensory	eyeball	왼쪽 맥락막
+FJ1286	FMA58300	Left choroid	sensory	eyeball	왼쪽 맥락막
+FJ1287	FMA58484	Left corona ciliaris	sensory	eyeball	왼쪽 섬모체관
 FJ1288	FMA53550	Left ciliary ganglion	nerves	nerves	왼쪽 섬모체신경절
-FJ1289	FMA58240	Left cornea	sensory	sensory	왼쪽 각막
+FJ1289	FMA58240	Left cornea	sensory	cornea	왼쪽 각막
 FJ1290	FMA52640	Left frontal nerve	nerves	nerves	왼쪽 이마신경
 FJ1291	FMA49073	Left common tendinous ring	tendon	ocular attachments	왼쪽 온힘줄고리
 FJ1292	FMA49148	Check ligament of left medial rectus	tendon	ocular attachments	왼쪽 내직근 억제인대
@@ -44,14 +44,14 @@ FJ1293	FMA52577	Inferior branch of left oculomotor nerve	nerves	nerves	왼쪽 �
 FJ1294	FMA49051	Left inferior oblique	muscle	muscle	왼쪽 하사근
 FJ1295	FMA49047	Left inferior rectus	muscle	muscle	왼쪽 하직근
 FJ1296	FMA52699	Left infratrochlear nerve	nerves	nerves	왼쪽 도르래아래신경
-FJ1297	FMA58237	Left iris	sensory	sensory	왼쪽 홍채
+FJ1297	FMA58237	Left iris	sensory	eyeball	왼쪽 홍채
 FJ1298	FMA59583	Left lacrimal canaliculus	sensory	sensory	왼쪽 눈물소관
 FJ1299	FMA59103	Left lacrimal gland	sensory	sensory	왼쪽 눈물샘
 FJ1300	FMA52630	Left lacrimal nerve	nerves	nerves	왼쪽 눈물신경
 FJ1301	FMA59542	Left lacrimal lake	sensory	sensory	왼쪽 눈물호수
 FJ1302	FMA59556	Left nasolacrimal duct	sensory	sensory	왼쪽 코눈물관
 FJ1304	FMA49055	Left lateral rectus	muscle	muscle	왼쪽 외직근
-FJ1305	FMA58243	Left lens	sensory	sensory	왼쪽 수정체
+FJ1305	FMA58243	Left lens	sensory	eyeball	왼쪽 수정체
 FJ1306	FMA49049	Left levator palpebrae superioris	muscle	muscle	왼쪽 위눈꺼풀올림근
 FJ1308	FMA49057	Left medial rectus	muscle	muscle	왼쪽 내직근
 FJ1309	FMA59546	Left lacrimal sac	sensory	sensory	왼쪽 눈물주머니
@@ -60,8 +60,8 @@ FJ1311	FMA52674	Communicating branch of left nasociliary nerve with left ciliary
 FJ1312	FMA52623	Left ophthalmic nerve	nerves	nerves	왼쪽 눈신경
 FJ1313	FMA50878	Left optic nerve	nerves	nerves	왼쪽 시신경
 FJ1315	FMA52716	Left posterior ethmoidal nerve	nerves	nerves	왼쪽 뒤벌집신경
-FJ1316	FMA58608	Optic part of left retina	nerves	nerves	왼쪽 망막 시각부
-FJ1317	FMA58272	Left sclera	sensory	sensory	왼쪽 공막
+FJ1316	FMA58608	Optic part of left retina	nerves	eyeball	왼쪽 망막 시각부
+FJ1317	FMA58272	Left sclera	sensory	eyeball	왼쪽 공막
 FJ1318	FMA82735	Left long ciliary nerve	nerves	nerves	왼쪽 긴섬모체신경
 FJ1319	FMA7041	Short ciliary nerve	nerves	nerves	짧은섬모체신경
 FJ1320	FMA58840	Suspensory ligament of left lens	tendon	ocular attachments	왼쪽 수정체걸이인대
@@ -74,16 +74,16 @@ FJ1326	FMA52644	Left supratrochlear nerve	nerves	nerves	왼쪽 도르래위신�
 FJ1328	FMA59090	Tarsal plate of left lower eyelid	sensory	sensory	왼쪽 아래눈꺼풀판
 FJ1329	FMA49068	Trochlea of left superior oblique	muscle	muscle	왼쪽 상사근 도르래
 FJ1330	FMA50882	Left trochlear nerve	nerves	nerves	왼쪽 도르래신경
-FJ1331	FMA58829	Left vitreous body	sensory	sensory	왼쪽 유리체
-FJ1332	FMA58081	Anterior chamber of right eyeball	sensory	sensory	오른쪽 안구 전방
+FJ1331	FMA58829	Left vitreous body	sensory	eyeball	왼쪽 유리체
+FJ1332	FMA58081	Anterior chamber of right eyeball	sensory	aqueous	오른쪽 안구 전방
 FJ1333	FMA52676	Right anterior ethmoidal nerve	nerves	nerves	오른쪽 앞벌집신경
 FJ1334	FMA49144	Check ligament of right lateral rectus	tendon	ocular attachments	오른쪽 외직근 억제인대
 FJ1335	FMA49147	Check ligament of right medial rectus	tendon	ocular attachments	오른쪽 내직근 억제인대
-FJ1336	FMA58299	Right choroid	sensory	sensory	오른쪽 맥락막
-FJ1337	FMA58299	Right choroid	sensory	sensory	오른쪽 맥락막
-FJ1338	FMA58483	Right corona ciliaris	sensory	sensory	오른쪽 섬모체관
+FJ1336	FMA58299	Right choroid	sensory	eyeball	오른쪽 맥락막
+FJ1337	FMA58299	Right choroid	sensory	eyeball	오른쪽 맥락막
+FJ1338	FMA58483	Right corona ciliaris	sensory	eyeball	오른쪽 섬모체관
 FJ1339	FMA53549	Right ciliary ganglion	nerves	nerves	오른쪽 섬모체신경절
-FJ1340	FMA58239	Right cornea	sensory	sensory	오른쪽 각막
+FJ1340	FMA58239	Right cornea	sensory	cornea	오른쪽 각막
 FJ1341	FMA52639	Right frontal nerve	nerves	nerves	오른쪽 이마신경
 FJ1342	FMA49072	Right common tendinous ring	tendon	ocular attachments	오른쪽 온힘줄고리
 FJ1343	FMA54159	Tendon of right levator palpebrae superioris	tendon	ocular attachments	오른쪽 위눈꺼풀올림근 힘줄
@@ -91,14 +91,14 @@ FJ1344	FMA52576	Inferior branch of right oculomotor nerve	nerves	nerves	오른�
 FJ1345	FMA49050	Right inferior oblique	muscle	muscle	오른쪽 하사근
 FJ1346	FMA49046	Right inferior rectus	muscle	muscle	오른쪽 하직근
 FJ1347	FMA52698	Right infratrochlear nerve	nerves	nerves	오른쪽 도르래아래신경
-FJ1348	FMA58236	Right iris	sensory	sensory	오른쪽 홍채
+FJ1348	FMA58236	Right iris	sensory	eyeball	오른쪽 홍채
 FJ1349	FMA59582	Right lacrimal canaliculus	sensory	sensory	오른쪽 눈물소관
 FJ1350	FMA59102	Right lacrimal gland	sensory	sensory	오른쪽 눈물샘
 FJ1351	FMA52629	Right lacrimal nerve	nerves	nerves	오른쪽 눈물신경
 FJ1352	FMA59541	Right lacrimal lake	sensory	sensory	오른쪽 눈물호수
 FJ1353	FMA59555	Right nasolacrimal duct	sensory	sensory	오른쪽 코눈물관
 FJ1355	FMA49054	Right lateral rectus	muscle	muscle	오른쪽 외직근
-FJ1356	FMA58242	Right lens	sensory	sensory	오른쪽 수정체
+FJ1356	FMA58242	Right lens	sensory	eyeball	오른쪽 수정체
 FJ1357	FMA49048	Right levator palpebrae superioris	muscle	muscle	오른쪽 위눈꺼풀올림근
 FJ1359	FMA49056	Right medial rectus	muscle	muscle	오른쪽 내직근
 FJ1360	FMA59545	Right lacrimal sac	sensory	sensory	오른쪽 눈물주머니
@@ -107,8 +107,8 @@ FJ1362	FMA52673	Communicating branch of right nasociliary nerve with right cilia
 FJ1363	FMA52622	Right ophthalmic nerve	nerves	nerves	오른쪽 눈신경
 FJ1364	FMA50875	Right optic nerve	nerves	nerves	오른쪽 시신경
 FJ1366	FMA52715	Right posterior ethmoidal nerve	nerves	nerves	오른쪽 뒤벌집신경
-FJ1367	FMA58607	Optic part of right retina	nerves	nerves	오른쪽 망막 시각부
-FJ1368	FMA58271	Right sclera	sensory	sensory	오른쪽 공막
+FJ1367	FMA58607	Optic part of right retina	nerves	eyeball	오른쪽 망막 시각부
+FJ1368	FMA58271	Right sclera	sensory	eyeball	오른쪽 공막
 FJ1369	FMA82734	Right long ciliary nerve	nerves	nerves	오른쪽 긴섬모체신경
 FJ1370	FMA7041	Short ciliary nerve	nerves	nerves	짧은섬모체신경
 FJ1371	FMA58839	Suspensory ligament of right lens	tendon	ocular attachments	오른쪽 수정체걸이인대
@@ -121,7 +121,7 @@ FJ1377	FMA52643	Right supratrochlear nerve	nerves	nerves	오른쪽 도르래위�
 FJ1379	FMA59089	Tarsal plate of right lower eyelid	sensory	sensory	오른쪽 아래눈꺼풀판
 FJ1380	FMA49067	Trochlea of right superior oblique	muscle	muscle	오른쪽 상사근 도르래
 FJ1381	FMA50881	Right trochlear nerve	nerves	nerves	오른쪽 도르래신경
-FJ1382	FMA58828	Right vitreous body	sensory	sensory	오른쪽 유리체
+FJ1382	FMA58828	Right vitreous body	sensory	eyeball	오른쪽 유리체
 FJ1383	FMA37717	First lumbrical of right foot	muscle	muscle	오른쪽 발 제1벌레근
 FJ1383M	FMA37718	First lumbrical of left foot	muscle	muscle	왼쪽 발 제1벌레근
 FJ1384	FMA37745	First plantar interosseous of right foot	muscle	muscle	오른쪽 발 제1바닥뼈사이근
