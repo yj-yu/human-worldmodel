@@ -29,6 +29,9 @@ jobs:
       - name: Run test suite
         run: pytest -v
 
+      - name: Check live Studio and offline 3D exports in Chrome
+        run: pytest -c e2e_tests/pytest.ini -m browser -v e2e_tests
+
       - name: Smoke test CLI commands
         run: |
           hwm status
