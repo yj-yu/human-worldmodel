@@ -244,6 +244,76 @@ MEDICAL_EVIDENCE_REGISTRY: dict[str, MedicalReference] = {
         ),
         url="https://arxiv.org/abs/2106.00170",
     ),
+    "dalla_man_2007_glucose": MedicalReference(
+        ref_id="dalla_man_2007_glucose",
+        title="Meal Simulation Model of the Glucose-Insulin System",
+        authors="Dalla Man C, Rizza RA, Cobelli C",
+        journal="IEEE Trans Biomed Eng 54(10):1740-1749",
+        year=2007,
+        identifier="doi:10.1109/TBME.2007.893506",
+        domain="continuous_physiology_ode",
+        key_parameters=(
+            "FDA-accepted UVA/Padova compartmental oral glucose absorption (Q_sto1, Q_sto2, Q_gut), "
+            "plasma glucose/insulin kinetics, circadian SI modulation, and GLUT4 exercise NIMGU."
+        ),
+        url="https://ieeexplore.ieee.org/document/4303268",
+    ),
+    "stergiopulos_1999_windkessel": MedicalReference(
+        ref_id="stergiopulos_1999_windkessel",
+        title="Total arterial inertance as the fourth element of the Windkessel model (3/4-element Windkessel & LV Elastance)",
+        authors="Stergiopulos N, Westerhof BE, Westerhof N",
+        journal="Am J Physiol Heart Circ Physiol 276(1):H81-H88",
+        year=1999,
+        identifier="PMID:9887020",
+        domain="cardiovascular_hemodynamics",
+        key_parameters=(
+            "Suga-Sagawa double-Hill time-varying LV elastance E(t) coupled to 3-element Windkessel "
+            "(Rc, Rp, Ca) yielding beat-to-beat PV loops, LVEF, Stroke Work, and Ea/Ees coupling."
+        ),
+        url="https://pubmed.ncbi.nlm.nih.gov/9887020/",
+    ),
+    "saltelli_2010_sobol": MedicalReference(
+        ref_id="saltelli_2010_sobol",
+        title="Variance based sensitivity analysis of model output: Design and estimator for the total sensitivity index",
+        authors="Saltelli A, Annoni P, Azzini I, Campolongo F, Ratto M, Tarantola S",
+        journal="Comput Phys Commun 181(2):259-270",
+        year=2010,
+        identifier="doi:10.1016/j.cpc.2009.09.018",
+        domain="sensitivity_identifiability",
+        key_parameters=(
+            "Quasi-Monte Carlo Saltelli/Jansen estimators for First-Order (S_i) and Total-Effect (S_Ti) "
+            "variance decomposition across nonlinear biophysical ODE parameter spaces."
+        ),
+        url="https://www.andreasaltelli.eu/file/repository/PUBLISHED_PAPER.pdf",
+    ),
+    "asme_vv40_2018": MedicalReference(
+        ref_id="asme_vv40_2018",
+        title="Assessing Credibility of Computational Modeling through Verification and Validation: Application to Medical Devices",
+        authors="American Society of Mechanical Engineers (ASME V&V 40 Subcommittee)",
+        journal="ASME V&V 40-2018 Standard (see also Viceconti et al., PMC7883933)",
+        year=2018,
+        identifier="PMC7883933",
+        domain="vvuq_credibility",
+        key_parameters=(
+            "Risk-informed credibility protocol separating Code Verification (RK45 order & conservation), "
+            "Calculation Verification, Validation against domain comparators, and UQ calibration."
+        ),
+        url="https://pmc.ncbi.nlm.nih.gov/articles/PMC7883933/",
+    ),
+    "gneiting_raftery_2007_crps": MedicalReference(
+        ref_id="gneiting_raftery_2007_crps",
+        title="Strictly Proper Scoring Rules, Prediction, and Estimation",
+        authors="Gneiting T, Raftery AE",
+        journal="J Am Stat Assoc 102(477):359-378",
+        year=2007,
+        identifier="doi:10.1198/016214506000001437",
+        domain="uncertainty_quantification",
+        key_parameters=(
+            "Closed-form Continuous Ranked Probability Score (CRPS) and Winkler interval score "
+            "for proper probabilistic forecast evaluation."
+        ),
+        url="https://doi.org/10.1198/016214506000001437",
+    ),
 }
 
 

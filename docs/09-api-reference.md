@@ -2,7 +2,7 @@
 
 본 문서는 `human-worldmodel` v0.1.0의 전체 **15개 CLI 서브커맨드(`hwm`)**, **10개 Python 패키지 공개 API**, **로컬 3D Studio REST API**, 그리고 **`StudioStatePayload` v1.0.0 및 JSON Schema 계약**에 대한 공식 레퍼런스입니다.
 
-> **관련 문서:** [01. 아키텍처](01-architecture.md) · [07. 플러그인 SDK 가이드](07-plugin-sdk-guide.md) · [08. 3D 멀티스케일 스튜디오 명세](08-3d-multiscale-studio-spec.md) · [10. 기여자·연구자 가이드](10-contributor-researcher-guide.md) · [11. 생물학적 월드모델 코어](11-biological-world-model-blueprint.md) · [12. 동료심사 의학 근거 매트릭스](12-medical-evidence-and-literature-matrix.md) · [ATTRIBUTION.md](../ATTRIBUTION.md)
+> **관련 문서:** [01. 아키텍처](01-architecture.md) · [07. 플러그인 SDK 가이드](07-plugin-sdk-guide.md) · [08. 3D 멀티스케일 스튜디오 명세](08-3d-multiscale-studio-spec.md) · [10. 기여자·연구자 가이드](10-contributor-researcher-guide.md) · [11. 생물학적 월드모델 코어](11-biological-world-model-blueprint.md) · [12. 동료심사 의학 근거 매트릭스](12-medical-evidence-and-literature-matrix.md) · [13. 학술 시뮬레이션 & ASME V&V 40](13-academic-simulation-and-vv40-protocol.md) · [ATTRIBUTION.md](../ATTRIBUTION.md)
 
 ---
 
@@ -32,7 +32,7 @@
 | 14 | `hwm atlas` | `status` | `--dir` (`data/atlas/bodyparts3d`), `--json` | 로컬 BodyParts3D 4.0 참조 해부학 아틀라스 캐시 상태 및 출처 요약 조회 |
 | 14b | `hwm atlas` | `verify` | `--dir` (`data/atlas/bodyparts3d`), `--json` | 매니페스트 스키마, 바이너리 청크 4바이트 정렬, 유한 좌표·인덱스, SHA-256 및 Zero-PHI 무결성 검증 |
 | 14c | `hwm atlas` | `fetch` | `--dir`, `--source-url`, `--force`, `--json` | CC BY 4.0 BodyParts3D 4.0 패킹 바이너리 아틀라스 다운로드 및 로컬 캐시(원자적 쓰기 + SHA-256) |
-| 15 | `hwm bio` | `inspect` \| `crosstalk` \| `circadian` \| `pkpd` \| `aging` \| `clinical` \| `evidence` \| `train` \| `predict` \| `cardiorenal` | `--store`, `--backend`, `--phenotype`, `--checkpoint`, `--horizon`, `--sodium-g`, `--potassium-g`, `--egfr`, `--age`, `--sex`, `--cystatin-c`, `--json` | 내부 생물학적 월드모델 코어(16-경로 장기 상호작용·24시간 생체시계·내분비·CPIC 2022 PGx·Cell 2023 12대 노화·Levine PhenoAge·Guyton 신장-혈압 ODE·Bayesian RLS/Ensemble MLP 하이브리드 학습 및 Conformal 90% CI 예측) |
+| 15 | `hwm bio` | `inspect` \| `crosstalk` \| `circadian` \| `pkpd` \| `aging` \| `clinical` \| `evidence` \| `train` \| `predict` \| `cardiorenal` \| `ode` \| `sensitivity` \| `vv40` | `--store`, `--model`, `--n-base`, `--fast`, `--latex-out`, `--backend`, `--phenotype`, `--checkpoint`, `--horizon`, `--sodium-g`, `--json` | 내부 생물학적 월드모델 코어 + 연속시간 RK45 ODE(Dalla Man CGM·Windkessel 심장 PV-Loop·면역-장내미생물) + Sobol/FIM/D-Optimal OED + ASME V&V 40 벤치마크 & LaTeX 내보내기 |
 
 ---
 

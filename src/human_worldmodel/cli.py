@@ -1347,6 +1347,107 @@ def cmd_bio_cardiorenal(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_bio_ode(args: argparse.Namespace) -> int:
+    from human_worldmodel.simulation import (
+        CardiacHemodynamicsParameters,
+        DallaManGlucoseInsulinODE,
+        GlucoseInsulinParameters,
+        ImmuneMicrobiomeODE,
+        WindkesselCardiacPVODE,
+    )
+
+    model = str(args.model)
+    if model == "cgm":
+        res = DallaManGlucoseInsulinODE().simulate_day(
+            params=GlucoseInsulinParameters(si_per_min_per_uu=float(args.si))
+        )
+        out = res.to_dict()
+        if args.json:
+            print(json.dumps(out, indent=2, ensure_ascii=False))
+            return 0
+        print(f"=== Dalla Man 24h RK45 CGM ODE (steps={res.rk45_steps}) ===")
+        print(f"Mean / Peak / Nadir : {res.mean_glucose_mg_dl:.1f} / {res.peak_glucose_mg_dl:.1f} / {res.nadir_glucose_mg_dl:.1f} mg/dL")
+        print(f"TIR (70-180) / TITR : {res.tir_70_180_pct:.1f}% / {res.titr_70_140_pct:.1f}% | CV={res.cv_pct:.1f}% | GMI={res.gmi_pct:.2f}% | MAGE={res.mage_mg_dl:.1f}")
+        return 0
+    if model == "cardiac":
+        res_cv = WindkesselCardiacPVODE().simulate_pv_loop(
+            params=CardiacHemodynamicsParameters(
+                heart_rate_bpm=float(args.hr),
+                r_p_mmhg_s_per_ml=float(args.rp),
+            )
+        )
+        out = res_cv.to_dict()
+        if args.json:
+            print(json.dumps(out, indent=2, ensure_ascii=False))
+            return 0
+        print(f"=== Suga-Sagawa 3-Element Windkessel LV PV-Loop ODE (steps={res_cv.rk45_steps}) ===")
+        print(f"EDV / ESV / SV      : {res_cv.edv_ml:.1f} / {res_cv.esv_ml:.1f} / {res_cv.stroke_volume_ml:.1f} mL | LVEF={res_cv.lvef_pct:.1f}% | CO={res_cv.cardiac_output_l_min:.2f} L/min")
+        print(f"SBP / DBP / MAP     : {res_cv.sbp_mmhg:.1f} / {res_cv.dbp_mmhg:.1f} / {res_cv.map_mmhg:.1f} mmHg | Ea/Ees={res_cv.ea_ees_coupling_ratio:.3f} | SW={res_cv.stroke_work_mmhg_ml:.0f} mmHg*mL")
+        return 0
+    res_im = ImmuneMicrobiomeODE().simulate(
+        dietary_fiber_g_day=float(args.fiber_g),
+        chronic_stress=float(args.stress),
+    )
+    out = res_im.to_dict()
+    if args.json:
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+        return 0
+    print(f"=== Gut-Microbiome-Immune 7d RK45 ODE (steps={res_im.rk45_steps}) ===")
+    print(f"SCFA / Barrier / LPS: {out['final_scfa_index']:.3f} / {out['final_barrier_integrity']:.3f} / {out['final_portal_lps']:.3f}")
+    print(f"IL-10 / TNF-a Ratio : {out['il10_to_tnf_ratio']:.2f} | Inflammaging Risk={out['final_inflammaging_risk']:.3f}")
+    return 0
+
+
+def cmd_bio_sensitivity(args: argparse.Namespace) -> int:
+    from human_worldmodel.simulation import (
+        optimal_experimental_design_snuh,
+        run_builtin_glucose_sobol_and_identifiability,
+    )
+
+    sens = run_builtin_glucose_sobol_and_identifiability(n_base=max(16, int(args.n_base)))
+    oed = optimal_experimental_design_snuh()
+    combined = {**sens, "snuh_oed": oed}
+    if args.json:
+        print(json.dumps(combined, indent=2, ensure_ascii=False))
+        return 0
+    print("=== Saltelli-Sobol Global Sensitivity (Dalla Man Peak Glucose) ===")
+    for item in sens["sobol"]["indices"]:
+        print(f"  #{item['rank']} {item['parameter']:<22} S_i={item['first_order_si']:.3f} | S_Ti={item['total_effect_sti']:.3f} | inter={item['interaction_index']:.3f}")
+    print(f"=== Fisher Identifiability (cond={sens['fisher_identifiability']['condition_number']:.2e}) ===")
+    for p in sens["fisher_identifiability"]["parameters"]:
+        print(f"  {p['parameter']:<22} CR-CV={p['cramer_rao_rel_std_pct']:6.1f}% ({p['status']})")
+    print("=== Bayesian D-Optimal Non-Ionizing SNUH Assay Priority (ALARA) ===")
+    for a in oed["ranked_assays"]:
+        print(f"  {a['d_optimal_info_gain_nats']:6.3f} nats | {a['label']} ({a['modality']})")
+    return 0
+
+
+def cmd_bio_vv40(args: argparse.Namespace) -> int:
+    from human_worldmodel.simulation import run_asme_vv40_credibility_suite
+
+    rep = run_asme_vv40_credibility_suite(fast=bool(args.fast))
+    if args.latex_out:
+        out_p = Path(args.latex_out)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(rep["latex_table"], encoding="utf-8")
+    if args.json:
+        print(json.dumps(rep, indent=2, ensure_ascii=False))
+        return 0
+    cv = rep["code_verification"]
+    pv = rep["physiological_validation"]
+    print(f"=== ASME V&V 40-2018 Credibility Assessment (OVERALL PASS={rep['overall_passed']}) ===")
+    print(f"1. Code Verification : PASS={cv['passed']} | RK45 Order={cv['empirical_convergence_order']} | Mass Drift={cv['max_mass_conservation_drift']:.2e}")
+    print(f"2. Domain Validation : PASS={pv['passed']} (CGM={pv['glucose_cgm']['passed']}, CardiacPV={pv['cardiac_pv_loop']['passed']}, Immune={pv['immune_microbiome']['passed']})")
+    print("3. Predictive UQ Benchmark (CRPS & Winkler90):")
+    for row in rep["predictive_uq_benchmark"]["rows"]:
+        print(
+            f"  {row['phenotype']:<26} {row['backend']:<13} MAE Gain={row['mean_mae_gain_pct']:+5.1f}% | CRPS={row['mean_crps']:.2f} | Cov90={row['empirical_cov90_pct']:.1f}%"
+        )
+    if args.latex_out:
+        print(f"LaTeX Table Saved    : {args.latex_out}")
+    return 0
+
+
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -1820,6 +1921,36 @@ def build_parser() -> argparse.ArgumentParser:
     p_bio_cr.add_argument("--salt-sensitivity", type=float, default=0.40, help="Salt sensitivity index (0.1-0.95)")
     p_bio_cr.add_argument("--json", action="store_true", help="Output cardiorenal ODE trajectory as JSON")
     p_bio_cr.set_defaults(func=cmd_bio_cardiorenal)
+
+    p_bio_ode = bio_sub.add_parser(
+        "ode",
+        help="Run adaptive RK45 continuous-time biophysical ODEs (Dalla Man CGM, Windkessel PV-loop, Immune-Microbiome)",
+    )
+    p_bio_ode.add_argument("--model", choices=("cgm", "cardiac", "immune"), default="cgm", help="Continuous ODE system")
+    p_bio_ode.add_argument("--si", type=float, default=0.00058, help="Insulin sensitivity S_I (cgm model)")
+    p_bio_ode.add_argument("--hr", type=float, default=68.0, help="Heart rate bpm (cardiac model)")
+    p_bio_ode.add_argument("--rp", type=float, default=0.98, help="Peripheral resistance Rp (cardiac model)")
+    p_bio_ode.add_argument("--fiber-g", type=float, default=28.0, help="Dietary fiber g/day (immune model)")
+    p_bio_ode.add_argument("--stress", type=float, default=0.25, help="Chronic stress 0-1 (immune model)")
+    p_bio_ode.add_argument("--json", action="store_true", help="Output ODE metrics as JSON")
+    p_bio_ode.set_defaults(func=cmd_bio_ode)
+
+    p_bio_sens = bio_sub.add_parser(
+        "sensitivity",
+        help="Run Saltelli-Sobol global sensitivity, Fisher identifiability, and ALARA SNUH D-Optimal assay design",
+    )
+    p_bio_sens.add_argument("--n-base", type=int, default=24, help="Base Halton sample count for Saltelli-Sobol")
+    p_bio_sens.add_argument("--json", action="store_true", help="Output full sensitivity, FIM, and OED report as JSON")
+    p_bio_sens.set_defaults(func=cmd_bio_sensitivity)
+
+    p_bio_vv40 = bio_sub.add_parser(
+        "vv40",
+        help="Run ASME V&V 40-2018 code verification, domain validation, CRPS/Winkler UQ benchmark, and LaTeX export",
+    )
+    p_bio_vv40.add_argument("--fast", action="store_true", default=False, help="Use compact 60-day UQ benchmark")
+    p_bio_vv40.add_argument("--latex-out", type=str, default=None, help="Optional path to save LaTeX booktabs table")
+    p_bio_vv40.add_argument("--json", action="store_true", help="Output full ASME V&V 40 credibility JSON")
+    p_bio_vv40.set_defaults(func=cmd_bio_vv40)
 
     return parser
 
