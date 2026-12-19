@@ -109,11 +109,20 @@ def studio(chromium, studio_html):
             assert not errors
 
 
-def open_studio(page, suffix=""):
+def disable_webgl2(page):
+    page.add_init_script("""const get = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function(kind, ...opts) {
+          return kind === 'webgl2' ? null : get.call(this, kind, ...opts);
+        };""")
+
+
+def open_studio(page, suffix="", *, software=False):
+    if software:
+        disable_webgl2(page)
     page.goto(STUDIO_URL + suffix)
     page.wait_for_function("window.__HWM_STUDIO_API__?.getDiagnostics().frameCount > 0")
     page.evaluate("window.app=window.__HWM_STUDIO_API__;window.view=app.explorer")
-    assert page.evaluate("app.isWebGL2Ready()")
+    assert page.evaluate("app.isWebGL2Ready()") != software
     assert page.evaluate("view.getPartCount()") == 2234
 
 
@@ -436,10 +445,7 @@ def test_regional_muscles_compare_camera_and_match_real_sides(studio):
 def test_two_sided_regional_sections_and_pickable_labels(studio, software):
     page, _ = studio
     if software:
-        page.add_init_script("""const get=HTMLCanvasElement.prototype.getContext;
-            HTMLCanvasElement.prototype.getContext=function(type,...args){
-              return type==='webgl2'?null:get.call(this,type,...args);
-            };""")
+        disable_webgl2(page)
     page.set_viewport_size({"width": 320, "height": 670})
     page.goto(STUDIO_URL + "#left-hand-section")
     page.wait_for_selector(".callout:visible")
@@ -523,10 +529,7 @@ def test_end_on_cut_fits_the_muscle_and_tracks_depth_at_the_same_scale(studio):
 
 def test_software_wall_and_bone_sections_retain_tissue_ids_on_a_phone(studio):
     page, _ = studio
-    page.add_init_script("""const get=HTMLCanvasElement.prototype.getContext;
-        HTMLCanvasElement.prototype.getContext=function(kind,...args) {
-            return kind==='webgl2'?null:get.call(this,kind,...args);
-        };""")
+    disable_webgl2(page)
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(STUDIO_URL + "#stomach-section")
     page.evaluate("window.app=__HWM_STUDIO_API__; window.view=app.explorer; app.setAnimationPaused(true)")
@@ -999,6 +1002,25 @@ def test_cardiac_sections_restore_the_oblique_plane_and_valve_selection(studio):
     assert page.input_value("#slice-depth") == "60"
 
 
+@pytest.mark.parametrize("software", [False, True], ids=["webgl2", "canvas2d"])
+def test_left_outflow_keeps_all_aortic_cusps_and_mitral_leaflets_pickable(studio, software):
+    page, _ = studio
+    open_studio(page, "#heart-left-outflow", software=software)
+    page.evaluate("app.setAnimationPaused(true)")
+    page.wait_for_selector(".callout[data-key=FJ2426]:visible")
+    hits = page.evaluate("""() => {
+        const box = document.querySelector('canvas').getBoundingClientRect();
+        return Array.from(document.querySelectorAll('.callout:not([hidden])'), ({dataset: d}) =>
+            [d.key, view.pick(box.x + Number(d.x), box.y + Number(d.y))]);
+    }""")
+    # The anterior aortic cusp lies almost exactly on the midline.
+    # Rounding its projected position must not hide it in a full column.
+    aortic = {"FJ2426", "FJ2431", "FJ2435"}
+    mitral = {"FJ2420", "FJ2432"}
+    assert aortic | mitral <= {key for key, _ in hits}
+    assert all(key == picked for key, picked in hits)
+
+
 def test_heart_flow_preserves_individual_leaflets_and_history(studio, tmp_path):
     page, documents = studio
     open_studio(page, "#heart-flow")
@@ -1095,10 +1117,7 @@ def test_reference_view_code_round_trip_by_search_and_fragment(studio):
 
 def test_software_atlas_uses_same_parts_and_click_targets(studio):
     page, _ = studio
-    page.add_init_script("""const get = HTMLCanvasElement.prototype.getContext;
-        HTMLCanvasElement.prototype.getContext = function(kind, ...opts) {
-          return kind === 'webgl2' ? null : get.call(this, kind, ...opts);
-        };""")
+    disable_webgl2(page)
     page.goto(STUDIO_URL + "#system-integumentary")
     page.wait_for_selector(".callout[data-key=skin-follicle]:visible")
     page.evaluate("window.app=window.__HWM_STUDIO_API__;window.view=app.explorer")
@@ -1236,10 +1255,7 @@ def test_without_drawing_context_retains_inspector_and_search(studio):
 
 def test_software_cerebellar_section_and_shifted_hemispheres(studio):
     page, _ = studio
-    page.add_init_script("""const get = HTMLCanvasElement.prototype.getContext;
-        HTMLCanvasElement.prototype.getContext = function(kind, ...opts) {
-          return kind === 'webgl2' ? null : get.call(this, kind, ...opts);
-        };""")
+    disable_webgl2(page)
     page.goto(STUDIO_URL + "#brain-arbor")
     page.wait_for_selector(".callout[data-key=FJ1731]:visible")
     page.evaluate("window.app=window.__HWM_STUDIO_API__;window.view=app.explorer")
@@ -1489,10 +1505,7 @@ def test_renal_gallery_keeps_the_organ_and_part_ids_separate(studio):
 
 def test_software_kidney_section_selects_tissue_on_a_phone(studio):
     page, _ = studio
-    page.add_init_script("""const get = HTMLCanvasElement.prototype.getContext;
-        HTMLCanvasElement.prototype.getContext = function(kind, ...opts) {
-          return kind === 'webgl2' ? null : get.call(this, kind, ...opts);
-        };""")
+    disable_webgl2(page)
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(STUDIO_URL + "#kidney-interior")
     page.evaluate("window.app=window.__HWM_STUDIO_API__;window.view=app.explorer")
@@ -1584,10 +1597,7 @@ def test_lung_vessel_gallery_keeps_pose_and_visible_ids(studio):
 
 def test_software_lung_section_uses_tissue_and_lumens(studio):
     page, _ = studio
-    page.add_init_script("""const get = HTMLCanvasElement.prototype.getContext;
-        HTMLCanvasElement.prototype.getContext = function(kind, ...opts) {
-          return kind === 'webgl2' ? null : get.call(this, kind, ...opts);
-        };""")
+    disable_webgl2(page)
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(STUDIO_URL + "#lungs-coronal")
     page.evaluate("window.app=window.__HWM_STUDIO_API__;window.view=app.explorer")
@@ -1759,10 +1769,7 @@ def test_switching_to_simulation_preserves_the_atlas_view(studio):
 def test_isolated_lungs_have_independent_ids_and_views(studio, software):
     page, _ = studio
     if software:
-        page.add_init_script("""const get=HTMLCanvasElement.prototype.getContext;
-          HTMLCanvasElement.prototype.getContext=function(type,...args){
-            return type==='webgl2'?null:get.call(this,type,...args);
-          };""")
+        disable_webgl2(page)
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(STUDIO_URL + "#lungs")
     page.wait_for_selector(".callout[data-key=lung-right-upper]:visible")

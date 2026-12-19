@@ -2249,7 +2249,12 @@
                   w * (vascular || ui.only === 'cerebral_circle' || ui.only === 'vocal_folds' ? 0.021 : 0.1)
                 ? Math.sign(item.x - w * 0.5)
                 : item.side || Math.sign(item.x - w * 0.5) || 1;
-        const half = sides[dir === 1 ? 1 : 0];
+        // Rounding can push a midline valve or coronary branch into a full
+        // column. On wide cardiac views, try the other side before hiding it.
+        const preferred = dir === 1 ? 1 : 0;
+        const nearMiddle = Math.abs(item.x - w * 0.5) <= w * 0.05;
+        const moveAcross = cardiac && !tight && !vertical && nearMiddle && sides[preferred].length >= cap;
+        const half = sides[moveAcross ? 1 - preferred : preferred];
         if (half.length >= cap || valid.has(item.key)) continue;
         if (
           (cardiac || neural || kidney || vascular || region || (cranial && !arch)) &&
