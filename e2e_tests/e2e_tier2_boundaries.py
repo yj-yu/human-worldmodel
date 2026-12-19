@@ -1376,17 +1376,15 @@ class TestPillar4DocsBoundaries:
         assert run_hwm("audit-repo").returncode == 0
 
     def test_t2_f4_2_adrs_have_unique_numbers_and_distinct_content(self) -> None:
-        adrs = sorted((REPO_ROOT / "docs" / "adr").glob("ADR-00*.md"))
-        assert len(adrs) == 6
+        # ADR-007 defines the telemetry contract consumed by Studio. Keep
+        # the entire sequence mandatory as new decisions are added.
+        adrs = sorted((REPO_ROOT / "docs" / "adr").glob("ADR-*.md"))
+        assert len(adrs) >= 7
         hashes = set()
-        nums = set()
-        for adr in adrs:
-            m = re.match(r"ADR-(\d{3})", adr.name)
-            assert m is not None
-            nums.add(m.group(1))
+        for number, adr in enumerate(adrs, start=1):
+            assert adr.name.startswith(f"ADR-{number:03d}-"), adr.name
             hashes.add(hashlib.sha256(adr.read_bytes()).hexdigest())
-        assert nums == {"001", "002", "003", "004", "005", "006"}
-        assert len(hashes) == 6
+        assert len(hashes) == len(adrs)
 
     def test_t2_f4_2_original_docs_01_through_06_preserved_intact(self) -> None:
         for idx in range(1, 7):
