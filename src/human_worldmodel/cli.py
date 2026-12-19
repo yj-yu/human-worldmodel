@@ -1199,6 +1199,154 @@ def cmd_bio_evidence(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_bio_train(args: argparse.Namespace) -> int:
+    from human_worldmodel.learning import (
+        WorldModelTrainer,
+        build_dataset_from_twin_store,
+        generate_synthetic_subject_episodes,
+    )
+
+    trainer = WorldModelTrainer()
+    if args.store:
+        from human_worldmodel.twin.store import TwinStore
+
+        store = TwinStore.load(args.store)
+        try:
+            dataset = build_dataset_from_twin_store(store)
+        finally:
+            store.close()
+    else:
+        dataset = generate_synthetic_subject_episodes(
+            trainer.orchestrator,
+            days=max(12, int(args.days)),
+            phenotype=str(args.phenotype),
+            seed=int(args.seed),
+        )
+
+    predictor, report = trainer.train(
+        dataset,
+        backend=str(args.backend),
+        epochs=int(args.epochs),
+        seed=int(args.seed),
+    )
+    saved_path: str | None = None
+    if args.out:
+        saved_path = str(predictor.save(args.out))
+
+    if args.json:
+        payload = report.to_dict()
+        if saved_path:
+            payload["checkpoint_path"] = saved_path
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
+        return 0
+
+    print(
+        f"=== Hybrid World Model Training Report ({report.backend}, {report.phenotype_label}) ==="
+    )
+    print(
+        f"Chronological Split : train={report.train_count} | cal={report.calibration_count} | test={report.test_count}"
+    )
+    print(
+        f"Held-out MAE Gain   : {report.mean_mae_improvement_pct:+.1f}% vs. population physics baseline"
+    )
+    print(f"Conformal 90% Cov.  : {report.mean_empirical_coverage_90 * 100:.1f}% empirical coverage on unseen future days")
+    for name in ("fasting_glucose_mg_dl", "postprandial_peak_glucose_mg_dl", "systolic_bp_mmhg", "hrv_rmssd_ms", "resting_hr_bpm"):
+        m = report.metrics[name]
+        print(
+            f"  {name:<33} base MAE={m.baseline_mae:5.2f} -> learned MAE={m.hybrid_mae:5.2f} ({m.mae_improvement_pct:+5.1f}%) | cov90={m.empirical_coverage_90*100:4.0f}%"
+        )
+    if saved_path:
+        print(f"Checkpoint Saved    : {saved_path}")
+    print(f"Notice              : {report.safety_notice}")
+    return 0
+
+
+def cmd_bio_predict(args: argparse.Namespace) -> int:
+    from datetime import datetime, timezone
+    from human_worldmodel.core.state import Intervention, WorldState
+    from human_worldmodel.learning import (
+        HybridWorldModelPredictor,
+        WorldModelTrainer,
+        generate_synthetic_subject_episodes,
+    )
+
+    if args.checkpoint:
+        predictor = HybridWorldModelPredictor.load(args.checkpoint)
+    else:
+        trainer = WorldModelTrainer()
+        ds = generate_synthetic_subject_episodes(
+            trainer.orchestrator,
+            days=60,
+            phenotype=str(args.phenotype),
+            seed=42,
+        )
+        predictor, _ = trainer.train(ds, backend=str(args.backend))
+
+    iv = Intervention(
+        exercise_minutes=float(args.exercise_min),
+        exercise_intensity=0.62,
+        resistance_load_bw=0.45,
+        sleep_hours=float(args.sleep_hours),
+        carbohydrate_grams=float(args.carbs),
+        protein_grams=125.0,
+        stress_index=float(args.stress),
+    )
+    seed_state = WorldState(
+        subject_pseudonym=predictor.subject_pseudonym,
+        timestamp=datetime.now(timezone.utc),
+    )
+    steps = predictor.rollout(seed_state, [iv] * max(1, min(30, int(args.horizon))))
+    if args.json:
+        print(
+            json.dumps(
+                {
+                    "backend": predictor.learner.backend_name,
+                    "training_summary": predictor.training_summary,
+                    "steps": [s.to_dict() for s in steps],
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+        return 0
+    last = steps[-1]
+    print(f"=== Learned Hybrid World Model {len(steps)}-Day Forecast ({predictor.learner.backend_name}) ===")
+    print(f"Epistemic OOD Score : {last.epistemic_ood_score:.3f} (warning={last.ood_warning})")
+    for name in ("fasting_glucose_mg_dl", "postprandial_peak_glucose_mg_dl", "systolic_bp_mmhg", "hrv_rmssd_ms", "resting_hr_bpm"):
+        d = last.predictions[name]
+        print(
+            f"  Day {last.day} {name:<32}: {d.hybrid_mean:6.2f} [90% CI {d.ci90_low:6.2f}..{d.ci90_high:6.2f}] (phys={d.physics_mean:.2f}, res={d.learned_residual:+.2f})"
+        )
+    return 0
+
+
+def cmd_bio_cardiorenal(args: argparse.Namespace) -> int:
+    from human_worldmodel.biology.cardiorenal import CardiorenalODEEngine
+
+    res = CardiorenalODEEngine().simulate(
+        days=int(args.days),
+        sodium_intake_g_day=float(args.sodium_g),
+        potassium_intake_g_day=float(args.potassium_g),
+        egfr_ml_min_173m2=float(args.egfr),
+        stress_sns_index=float(args.stress),
+        salt_sensitivity_index=float(args.salt_sensitivity),
+    )
+    if args.json:
+        print(json.dumps(res.to_dict(), indent=2, ensure_ascii=False))
+        return 0
+    print(
+        f"=== Guyton Cardiorenal ODE ({args.days}d | Na={res.sodium_intake_g_day:.1f}g/d, K={res.potassium_intake_g_day:.1f}g/d, eGFR={res.egfr_ml_min_173m2:.0f}) ==="
+    )
+    print(
+        f"Baseline -> Steady BP : {res.baseline_sbp_mmhg:.1f} -> {res.steady_state_sbp_mmhg:.1f}/{res.steady_state_dbp_mmhg:.1f} mmHg (delta {res.delta_sbp_mmhg:+.1f} mmHg)"
+    )
+    print(
+        f"P-N Curve Shift       : {res.pressure_natriuresis_shift_mmhg:+.2f} mmHg | Eff. Salt Sensitivity: {res.salt_sensitivity_index:.2f}"
+    )
+    print(f"Notice                : {res.safety_notice}")
+    return 0
+
+
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -1616,6 +1764,62 @@ def build_parser() -> argparse.ArgumentParser:
     p_bio_ev.add_argument("--domain", type=str, default=None, help="Optional domain filter (e.g. renal, aging, statin)")
     p_bio_ev.add_argument("--json", action="store_true", help="Output citations as JSON")
     p_bio_ev.set_defaults(func=cmd_bio_evidence)
+
+    p_bio_train = bio_sub.add_parser(
+        "train",
+        help="Train a personalized Hybrid Physics + Residual World Model with Conformal Prediction",
+    )
+    p_bio_train.add_argument("--store", type=str, default=None, help="Optional TwinStore directory with longitudinal observations")
+    p_bio_train.add_argument(
+        "--backend",
+        choices=("bayesian_rls", "mlp_ensemble"),
+        default="bayesian_rls",
+        help="Trainable residual learner backend (default: bayesian_rls)",
+    )
+    p_bio_train.add_argument(
+        "--phenotype",
+        choices=("insulin_sensitive_responder", "carb_sensitive_metabolic", "salt_stress_hypertensive", "slow_recovery_endurance"),
+        default="carb_sensitive_metabolic",
+        help="Synthetic N-of-1 phenotype benchmark when --store is omitted",
+    )
+    p_bio_train.add_argument("--days", type=int, default=90, help="Longitudinal training episode length in days")
+    p_bio_train.add_argument("--epochs", type=int, default=70, help="Training epochs for mlp_ensemble backend")
+    p_bio_train.add_argument("--seed", type=int, default=42, help="Deterministic random seed")
+    p_bio_train.add_argument("--out", type=str, default=None, help="Optional Zero-PHI JSON checkpoint output path")
+    p_bio_train.add_argument("--json", action="store_true", help="Output full training & VVUQ evaluation report as JSON")
+    p_bio_train.set_defaults(func=cmd_bio_train)
+
+    p_bio_pred = bio_sub.add_parser(
+        "predict",
+        help="Run multi-day probabilistic rollout using a trained Hybrid World Model checkpoint",
+    )
+    p_bio_pred.add_argument("--checkpoint", type=str, default=None, help="Path to trained Zero-PHI checkpoint JSON")
+    p_bio_pred.add_argument("--backend", choices=("bayesian_rls", "mlp_ensemble"), default="bayesian_rls")
+    p_bio_pred.add_argument(
+        "--phenotype",
+        choices=("insulin_sensitive_responder", "carb_sensitive_metabolic", "salt_stress_hypertensive", "slow_recovery_endurance"),
+        default="carb_sensitive_metabolic",
+    )
+    p_bio_pred.add_argument("--horizon", type=int, default=7, help="Forecast horizon in days (1-30)")
+    p_bio_pred.add_argument("--exercise-min", type=float, default=45.0, help="Daily exercise minutes")
+    p_bio_pred.add_argument("--sleep-hours", type=float, default=7.2, help="Daily sleep hours")
+    p_bio_pred.add_argument("--carbs", type=float, default=240.0, help="Daily carbohydrate intake (g)")
+    p_bio_pred.add_argument("--stress", type=float, default=0.35, help="Daily stress index (0-1)")
+    p_bio_pred.add_argument("--json", action="store_true", help="Output probabilistic forecast as JSON")
+    p_bio_pred.set_defaults(func=cmd_bio_predict)
+
+    p_bio_cr = bio_sub.add_parser(
+        "cardiorenal",
+        help="Run Guyton Cardiorenal pressure-natriuresis Na+/K+/volume/BP ODE simulation",
+    )
+    p_bio_cr.add_argument("--days", type=int, default=14, help="Simulation horizon in days (1-90)")
+    p_bio_cr.add_argument("--sodium-g", type=float, default=3.8, help="Daily dietary sodium intake (g/day)")
+    p_bio_cr.add_argument("--potassium-g", type=float, default=2.8, help="Daily dietary potassium intake (g/day)")
+    p_bio_cr.add_argument("--egfr", type=float, default=98.0, help="Renal eGFR (mL/min/1.73m^2)")
+    p_bio_cr.add_argument("--stress", type=float, default=0.30, help="Sympathetic stress index (0-1)")
+    p_bio_cr.add_argument("--salt-sensitivity", type=float, default=0.40, help="Salt sensitivity index (0.1-0.95)")
+    p_bio_cr.add_argument("--json", action="store_true", help="Output cardiorenal ODE trajectory as JSON")
+    p_bio_cr.set_defaults(func=cmd_bio_cardiorenal)
 
     return parser
 

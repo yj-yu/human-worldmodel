@@ -32,7 +32,7 @@
 | 14 | `hwm atlas` | `status` | `--dir` (`data/atlas/bodyparts3d`), `--json` | 로컬 BodyParts3D 4.0 참조 해부학 아틀라스 캐시 상태 및 출처 요약 조회 |
 | 14b | `hwm atlas` | `verify` | `--dir` (`data/atlas/bodyparts3d`), `--json` | 매니페스트 스키마, 바이너리 청크 4바이트 정렬, 유한 좌표·인덱스, SHA-256 및 Zero-PHI 무결성 검증 |
 | 14c | `hwm atlas` | `fetch` | `--dir`, `--source-url`, `--force`, `--json` | CC BY 4.0 BodyParts3D 4.0 패킹 바이너리 아틀라스 다운로드 및 로컬 캐시(원자적 쓰기 + SHA-256) |
-| 15 | `hwm bio` | `inspect` \| `crosstalk` \| `circadian` \| `pkpd` \| `aging` \| `clinical` \| `evidence` | `--store`, `--days`, `--age`, `--sex`, `--cystatin-c`, `--wake-hour`, `--last-meal-hour`, `--jetlag`, `--compound`, `--pgx`, `--years`, `--domain`, `--json` | 내부 생물학적 월드모델 코어(16-경로 장기 상호작용·24시간 생체시계·내분비·CPIC 2022 PGx PK/PD·Cell 2023 12대 노화 표지·CKD-EPI 2021/EASL MASLD/KSSO/AWGS/AHA CKM 임상 지표 및 문헌 레지스트리) |
+| 15 | `hwm bio` | `inspect` \| `crosstalk` \| `circadian` \| `pkpd` \| `aging` \| `clinical` \| `evidence` \| `train` \| `predict` \| `cardiorenal` | `--store`, `--backend`, `--phenotype`, `--checkpoint`, `--horizon`, `--sodium-g`, `--potassium-g`, `--egfr`, `--age`, `--sex`, `--cystatin-c`, `--json` | 내부 생물학적 월드모델 코어(16-경로 장기 상호작용·24시간 생체시계·내분비·CPIC 2022 PGx·Cell 2023 12대 노화·Levine PhenoAge·Guyton 신장-혈압 ODE·Bayesian RLS/Ensemble MLP 하이브리드 학습 및 Conformal 90% CI 예측) |
 
 ---
 

@@ -202,6 +202,48 @@ MEDICAL_EVIDENCE_REGISTRY: dict[str, MedicalReference] = {
         ),
         url="https://pubmed.ncbi.nlm.nih.gov/35029144/",
     ),
+    "levine_2018_phenoage": MedicalReference(
+        ref_id="levine_2018_phenoage",
+        title="An epigenetic biomarker of aging for lifespan and healthspan (Clinical PhenoAge)",
+        authors="Levine ME, Lu AT, Quach A, et al.",
+        journal="Aging (Albany NY) 10(4):573-591",
+        year=2018,
+        identifier="doi:10.18632/aging.101414",
+        domain="cellular_aging",
+        key_parameters=(
+            "Exact 9-biomarker Gompertz mortality-calibrated biological age (albumin, creatinine, "
+            "glucose, ln(CRP), lymphocyte%, MCV, RDW, ALP, WBC + age; gamma=0.0076927)."
+        ),
+        url="https://pubmed.ncbi.nlm.nih.gov/29676998/",
+    ),
+    "guyton_cardiorenal_2024": MedicalReference(
+        ref_id="guyton_cardiorenal_2024",
+        title="Primary Role of the Kidney in Pathogenesis of Hypertension (Pressure-Natriuresis)",
+        authors="Kwon TH, et al.",
+        journal="Electrolyte Blood Press / PMC10817438",
+        year=2024,
+        identifier="PMC10817438",
+        domain="cardiorenal_hemodynamics",
+        key_parameters=(
+            "Guyton pressure-natriuresis feedback linking dietary Na+/K+, renal GFR nephron mass, "
+            "RAAS/SNS rightward setpoint shift, ECF volume, endothelial NO tone, and MAP/SBP."
+        ),
+        url="https://pmc.ncbi.nlm.nih.gov/articles/PMC10817438/",
+    ),
+    "gibbs_candes_2021_aci": MedicalReference(
+        ref_id="gibbs_candes_2021_aci",
+        title="Adaptive Conformal Inference Under Distribution Shift",
+        authors="Gibbs I, Candès EJ",
+        journal="Adv Neural Inf Process Syst (NeurIPS) 34",
+        year=2021,
+        identifier="arXiv:2106.00170",
+        domain="uncertainty_quantification",
+        key_parameters=(
+            "Distribution-free finite-sample conformal prediction intervals with online adaptive "
+            "alpha updates maintaining empirical coverage under longitudinal physiological drift."
+        ),
+        url="https://arxiv.org/abs/2106.00170",
+    ),
 }
 
 

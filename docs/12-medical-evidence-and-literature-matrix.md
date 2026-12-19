@@ -17,6 +17,9 @@
 | `morris_scheer_2015_circadian` | Morris CJ, Scheer FAJL et al., *PNAS* 112(17):E2225–E2234 | 2015 | `doi:10.1073/pnas.1418955112` | Circadian misalignment glucose intolerance (+6% 2h glucose AUC, +14% late-phase insulin AUC, skeletal-muscle insulin resistance). |
 | `severinsen_pedersen_2020_myokines` | Severinsen MCK & Pedersen BK, *Endocr Rev* 41(4):594–609 | 2020 | `PMC7288608` | Exercise myokines: acute muscle IL-6 anti-inflammatory pulse (IL-10 induction), irisin/cathepsin B → hippocampal BDNF, osteocalcin crosstalk. |
 | `wallace_2004_homa` | Wallace TM, Levy JC, Matthews DR, *Diabetes Care* 27:1487–1495 | 2004 | `doi:10.2337/diacare.27.6.1487` | Fasting `HOMA-IR = (glucose_mg_dL * insulin_uU_mL) / 405` and `HOMA-%B` beta-cell homeostasis (`clinical_indices.py`). |
+| `levine_2018_phenoage` | Levine ME, Lu AT, Quach A, et al., *Aging (Albany NY)* 10(4):573–591 | 2018 | `doi:10.18632/aging.101414` | Exact 9-biomarker Gompertz mortality-calibrated Clinical PhenoAge evaluated in overflow-safe log-space (`clinical_indices.py`). |
+| `guyton_cardiorenal_2024` | Kwon TH et al., *Electrolyte Blood Press* | 2024 | `PMC10817438` | Guyton pressure-natriuresis Na⁺/K⁺/ECF volume/RAAS/BP multi-day ODE (`cardiorenal.py`). |
+| `gibbs_candes_2021_aci` | Gibbs I, Candès EJ, *NeurIPS* 34 | 2021 | `arXiv:2106.00170` | Distribution-free Split & Online Adaptive Conformal Prediction (ACI) for Hybrid World Model uncertainty (`learning/conformal.py`). |
 
 ## 2. Exact Implemented Clinical Equations
 

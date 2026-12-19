@@ -145,6 +145,30 @@ class AHACKMStageAssessment:
 
 
 @dataclass(frozen=True)
+class PhenoAgeAssessment:
+    """Exact Levine et al. (Aging 2018) 9-blood-biomarker phenotypic biological age."""
+
+    chronological_age: float
+    phenoage_years: float
+    phenoage_accel_years: float
+    mortality_score_10yr: float
+    linear_predictor_xb: float
+    top_risk_drivers: tuple[dict[str, Any], ...]
+    citation_ref_id: str = "levine_2018_phenoage"
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "chronological_age": round(self.chronological_age, 1),
+            "phenoage_years": round(self.phenoage_years, 2),
+            "phenoage_accel_years": round(self.phenoage_accel_years, 2),
+            "mortality_score_10yr": round(self.mortality_score_10yr, 5),
+            "linear_predictor_xb": round(self.linear_predictor_xb, 4),
+            "top_risk_drivers": list(self.top_risk_drivers),
+            "citation_ref_id": self.citation_ref_id,
+        }
+
+
+@dataclass(frozen=True)
 class ClinicalIndicesSnapshot:
     """Unified peer-reviewed clinical physiology assessment bundle (Zero-PHI, non-diagnostic)."""
 
@@ -153,6 +177,7 @@ class ClinicalIndicesSnapshot:
     metabolic_homa: MetabolicHOMAAssessment
     korean_body_sarcopenia: KoreanBodyCompSarcopeniaAssessment
     aha_ckm: AHACKMStageAssessment
+    phenoage: PhenoAgeAssessment | None = None
     safety_notice: str = CLINICAL_INDICES_NOTICE
 
     def to_dict(self) -> dict[str, Any]:
@@ -162,6 +187,7 @@ class ClinicalIndicesSnapshot:
             "metabolic_homa": self.metabolic_homa.to_dict(),
             "korean_body_sarcopenia": self.korean_body_sarcopenia.to_dict(),
             "aha_ckm": self.aha_ckm.to_dict(),
+            "phenoage": self.phenoage.to_dict() if self.phenoage is not None else None,
             "safety_notice": self.safety_notice,
         }
 
@@ -451,6 +477,88 @@ def classify_aha_ckm_stage(
     )
 
 
+def compute_phenoage_levine_2018(
+    *,
+    age_years: float,
+    albumin_g_l: float = 44.0,
+    serum_creatinine_mg_dl: float = 0.88,
+    fasting_glucose_mg_dl: float = 90.0,
+    hs_crp_mg_l: float = 0.8,
+    lymphocyte_pct: float = 31.0,
+    mcv_fl: float = 89.0,
+    rdw_pct: float = 12.6,
+    alp_u_l: float = 68.0,
+    wbc_10e9_l: float = 5.8,
+) -> PhenoAgeAssessment:
+    """Compute exact Levine et al. (Aging 2018) 9-biomarker clinical PhenoAge in overflow-safe log-space.
+
+    Unit conversions follow original Levine 2018 / NHANES specification:
+      - albumin: g/L (auto-scales if supplied in g/dL <= 10)
+      - creatinine: umol/L = mg/dL * 88.4017
+      - glucose: mmol/L = mg/dL / 18.0182
+      - CRP: mg/dL = max(0.005, hs_crp_mg_l / 10.0) (0.05 mg/L floor)
+    """
+    age = max(18.0, min(110.0, float(age_years)))
+    alb = float(albumin_g_l) * 10.0 if float(albumin_g_l) <= 10.0 else float(albumin_g_l)
+    alb = max(20.0, min(60.0, alb))
+    cr_umol = max(25.0, float(serum_creatinine_mg_dl) * 88.4017)
+    glu_mmol = max(2.5, float(fasting_glucose_mg_dl) / 18.0182)
+    crp_mg_dl = max(0.005, float(hs_crp_mg_l) / 10.0)
+    lymph = max(5.0, min(70.0, float(lymphocyte_pct)))
+    mcv = max(60.0, min(125.0, float(mcv_fl)))
+    rdw = max(10.0, min(25.0, float(rdw_pct)))
+    alp = max(20.0, min(500.0, float(alp_u_l)))
+    wbc = max(1.5, min(30.0, float(wbc_10e9_l)))
+
+    xb = (
+        -19.9067
+        - 0.0336 * alb
+        + 0.0095 * cr_umol
+        + 0.1953 * glu_mmol
+        + 0.0954 * math.log(crp_mg_dl)
+        - 0.0120 * lymph
+        + 0.0268 * mcv
+        + 0.3306 * rdw
+        + 0.00188 * alp
+        + 0.0554 * wbc
+        + 0.0804 * age
+    )
+    gamma = 0.0076927
+    gompertz_factor = (math.exp(120.0 * gamma) - 1.0) / gamma
+    cum_hazard = math.exp(min(50.0, xb)) * gompertz_factor
+    mortality_10yr = 1.0 - math.exp(-cum_hazard)
+    # Overflow/underflow-safe analytic log-space identity: ln(-0.00553 * ln(1 - M)) = ln(0.00553) + xb + ln(gompertz)
+    phenoage = 141.50225 + (math.log(0.00553) + xb + math.log(gompertz_factor)) / 0.090165
+    accel = phenoage - age
+
+    # Deviation from healthy adult reference center weighted by Levine hazard slope
+    deltas = [
+        ("albumin_g_l", -0.0336 * (alb - 44.0)),
+        ("creatinine_umol_l", 0.0095 * (cr_umol - 75.0)),
+        ("glucose_mmol_l", 0.1953 * (glu_mmol - 4.9)),
+        ("ln_crp_mg_dl", 0.0954 * (math.log(crp_mg_dl) - math.log(0.08))),
+        ("lymphocyte_pct", -0.0120 * (lymph - 32.0)),
+        ("mcv_fl", 0.0268 * (mcv - 89.0)),
+        ("rdw_pct", 0.3306 * (rdw - 12.5)),
+        ("alp_u_l", 0.00188 * (alp - 68.0)),
+        ("wbc_10e9_l", 0.0554 * (wbc - 5.8)),
+    ]
+    deltas.sort(key=lambda item: abs(item[1]), reverse=True)
+    top_drivers = tuple(
+        {"biomarker": k, "delta_xb": round(v, 4), "approx_years": round(v / 0.090165, 2)}
+        for k, v in deltas[:4]
+    )
+
+    return PhenoAgeAssessment(
+        chronological_age=age,
+        phenoage_years=phenoage,
+        phenoage_accel_years=accel,
+        mortality_score_10yr=mortality_10yr,
+        linear_predictor_xb=xb,
+        top_risk_drivers=top_drivers,
+    )
+
+
 class ClinicalBiomarkerEngine:
     """Facade computing all peer-reviewed clinical physiology indices from a WorldState & lab inputs."""
 
@@ -477,6 +585,13 @@ class ClinicalBiomarkerEngine:
         asmi_kg_m2: float = 7.9,
         handgrip_kg: float = 41.0,
         gait_speed_m_s: float = 1.35,
+        albumin_g_l: float = 44.0,
+        hs_crp_mg_l: float = 0.8,
+        lymphocyte_pct: float = 31.0,
+        mcv_fl: float = 89.0,
+        rdw_pct: float = 12.6,
+        alp_u_l: float = 68.0,
+        wbc_10e9_l: float = 5.8,
         subclinical_cvd_present: bool = False,
         clinical_cvd_present: bool = False,
     ) -> ClinicalIndicesSnapshot:
@@ -522,10 +637,23 @@ class ClinicalBiomarkerEngine:
             subclinical_cvd_present=subclinical_cvd_present,
             clinical_cvd_present=clinical_cvd_present,
         )
+        pheno = compute_phenoage_levine_2018(
+            age_years=age_years,
+            albumin_g_l=albumin_g_l,
+            serum_creatinine_mg_dl=serum_creatinine_mg_dl,
+            fasting_glucose_mg_dl=fasting_glucose_mg_dl,
+            hs_crp_mg_l=hs_crp_mg_l,
+            lymphocyte_pct=lymphocyte_pct,
+            mcv_fl=mcv_fl,
+            rdw_pct=rdw_pct,
+            alp_u_l=alp_u_l,
+            wbc_10e9_l=wbc_10e9_l,
+        )
         return ClinicalIndicesSnapshot(
             renal=renal,
             hepatic_masld=hepatic,
             metabolic_homa=homa,
             korean_body_sarcopenia=korean_sarco,
             aha_ckm=ckm,
+            phenoage=pheno,
         )

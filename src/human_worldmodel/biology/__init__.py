@@ -1,5 +1,11 @@
-"""Deep Biological World Model core: organ crosstalk, circadian clocks, endocrinology, PK/PD, aging & clinical indices."""
+"""Deep Biological World Model core: organ crosstalk, circadian clocks, endocrinology, PK/PD, aging, cardiorenal & clinical indices."""
 
+from human_worldmodel.biology.cardiorenal import (
+    CARDIORENAL_RESEARCH_NOTICE,
+    CardiorenalDayPoint,
+    CardiorenalODEEngine,
+    CardiorenalSimulationResult,
+)
 from human_worldmodel.biology.circadian import CircadianClockEngine, CircadianHourPoint, CircadianProfile
 from human_worldmodel.biology.clinical_indices import (
     CLINICAL_INDICES_NOTICE,
@@ -9,12 +15,14 @@ from human_worldmodel.biology.clinical_indices import (
     HepaticMASLDAssessment,
     KoreanBodyCompSarcopeniaAssessment,
     MetabolicHOMAAssessment,
+    PhenoAgeAssessment,
     RenalAssessment,
     classify_aha_ckm_stage,
     classify_korean_body_comp_and_sarcopenia,
     compute_egfr_ckd_epi_2021,
     compute_homa_ir,
     compute_masld_and_fib4,
+    compute_phenoage_levine_2018,
 )
 from human_worldmodel.biology.crosstalk import (
     CANONICAL_PATHWAYS,
@@ -51,8 +59,12 @@ __all__ = [
     "BiologicalSnapshot",
     "BiologicalWorldModel",
     "CANONICAL_PATHWAYS",
+    "CARDIORENAL_RESEARCH_NOTICE",
     "CLINICAL_INDICES_NOTICE",
     "CURATED_COMPOUNDS",
+    "CardiorenalDayPoint",
+    "CardiorenalODEEngine",
+    "CardiorenalSimulationResult",
     "CircadianClockEngine",
     "CircadianHourPoint",
     "CircadianProfile",
@@ -76,6 +88,7 @@ __all__ = [
     "PKPD_RESEARCH_NOTICE",
     "PathwayFlux",
     "PharmacokineticsEngine",
+    "PhenoAgeAssessment",
     "RenalAssessment",
     "SignalingPathway",
     "classify_aha_ckm_stage",
@@ -83,5 +96,6 @@ __all__ = [
     "compute_egfr_ckd_epi_2021",
     "compute_homa_ir",
     "compute_masld_and_fib4",
+    "compute_phenoage_levine_2018",
     "list_medical_references",
 ]
