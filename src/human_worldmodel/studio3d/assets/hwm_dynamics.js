@@ -1,0 +1,532 @@
+/* Intraday, paired, single-subject scenarios. No network, storage, DOM or wall clock.
+ * Model assumptions and verification scope: docs/14-world-state.md.
+ * This is a research simulator. These trajectories are not medical observations.
+ */
+(function (root) {
+  'use strict';
+  const studio = (root.HWMStudio ||= {});
+  const clip = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+  const positive = (x) => Math.max(0, x);
+  const approach = (value, target, tau) => target + (value - target) * Math.exp(-1 / tau);
+  const within = (value, limits) => Number.isFinite(value) && value >= limits.min && value <= limits.max;
+  const range = (min, max, value, unit, step = 1) => ({ min, max, value, unit, step });
+
+  const profile = {
+    age: range(18, 80, 35, 'yr'),
+    mass: range(40, 160, 72, 'kg', 0.1),
+    hr: range(40, 105, 60, 'bpm', 0.1),
+    glucose: range(70, 125, 90, 'mg/dL', 0.1),
+    fitness: range(18, 85, 44, 'mL/kg/min', 0.1),
+    flow: range(3, 8, 4.8, 'L/min', 0.1),
+    breaths: range(10, 22, 14, '/min'),
+  };
+  const events = {
+    meal: range(1, 160, 60, 'g'),
+    walk: { ...range(2, 6.5, 4.8, 'km/h', 0.1), duration: 30, exercise: true },
+    run: { ...range(6, 20, 9, 'km/h', 0.1), duration: 30, exercise: true },
+    cycle: { ...range(8, 38, 18, 'km/h', 0.1), duration: 40, exercise: true },
+    lift: { ...range(3, 8, 5, 'MET', 0.1), duration: 30, exercise: true },
+    water: range(10, 1500, 300, 'mL'),
+    coffee: range(1, 300, 100, 'mg'),
+    sleep: range(0, 12, 8, 'h', 0.1),
+    stress: { ...range(1, 10, 6, '/10'), duration: 30 },
+    heat: { ...range(25, 42, 32, '°C', 0.1), duration: 60 },
+  };
+  const metrics = {
+    hr: ['bpm', 0],
+    glucose: ['mg/dL', 0],
+    breaths: ['/min', 1],
+    flow: ['L/min', 1],
+    oxygen: ['mL/kg/min', 1],
+    water: ['mL', 0],
+    energy: ['kcal', 0],
+    insulin: ['µU/mL', 1],
+    gut: ['g', 1],
+    caffeine: ['mg/L', 2],
+    pressure: ['%', 0],
+    sweat: ['mL', 0],
+  };
+  const metricNames = Object.keys(metrics);
+  const maxEvents = 16;
+  const maxDuration = (kind) => (kind === 'heat' || kind === 'stress' ? 480 : 180);
+  function fromPayload(payload) {
+    const p = payload?.world_state?.scales?.physiology;
+    const fields = {
+      mass: payload?.subject?.body_mass_kg,
+      hr: p?.resting_hr_bpm,
+      glucose: p?.fasting_glucose_mg_dl,
+      fitness: p?.vo2max_ml_kg_min,
+      flow: p?.cardiac_output_l_min,
+    };
+    const person = {};
+    const used = [],
+      excluded = [];
+    for (const [key, spec] of Object.entries(profile)) {
+      const ok = within(fields[key], spec);
+      person[key] = ok ? fields[key] : spec.value;
+      if (ok) used.push(key);
+      else if (fields[key] != null) excluded.push(key);
+    }
+    return { person, used, excluded };
+  }
+  function personOf(input = {}) {
+    const person = {};
+    for (const [key, spec] of Object.entries(profile)) {
+      const value = Object.hasOwn(input, key) ? input[key] : spec.value;
+      if (!within(value, spec)) throw new RangeError(key);
+      person[key] = value;
+    }
+    return person;
+  }
+  function makeEvent(kind, at = 0, changes = {}) {
+    if (!Object.hasOwn(events, kind)) throw new RangeError('kind');
+    const spec = events[kind];
+    const e = { kind, at, amount: changes.amount === undefined ? spec.value : changes.amount };
+    if (spec.duration) e.duration = changes.duration === undefined ? spec.duration : changes.duration;
+    if (kind === 'meal') e.gi = changes.gi === undefined ? 0.65 : changes.gi;
+    return e;
+  }
+  function check(eventsIn) {
+    if (!Array.isArray(eventsIn) || eventsIn.length > maxEvents) throw new RangeError('count');
+    const out = [];
+    for (const raw of eventsIn) {
+      const e = makeEvent(raw?.kind, raw?.at, raw);
+      const { kind, at, duration, amount } = e;
+      const spec = events[kind];
+      if (!within(amount, spec)) throw new RangeError(kind);
+      if (kind === 'meal' && !(Number.isFinite(e.gi) && e.gi >= 0.35 && e.gi <= 1)) throw new RangeError('gi');
+      if (spec.duration && !(Number.isInteger(duration) && duration >= 1 && duration <= maxDuration(kind)))
+        throw new RangeError('duration');
+      if (!Number.isInteger(at) || at < 0 || at + (duration || 1) > 1440) throw new RangeError('time');
+      if (kind === 'sleep' && (at !== 0 || out.some((other) => other.kind === 'sleep')))
+        throw new RangeError('sleepCount');
+      if (
+        duration &&
+        out.some(
+          (other) =>
+            (other.kind === kind || (spec.exercise && events[other.kind].exercise)) &&
+            other.at < at + duration &&
+            other.at + other.duration > at,
+        )
+      )
+        throw new RangeError('overlap');
+      out.push(e);
+    }
+    return out;
+  }
+  function span(...lists) {
+    const end = Math.max(0, ...lists.flat().map((e) => e.at + (e.duration || 0)));
+    return clip(Math.ceil((end + 180) / 60) * 60, 360, 1440);
+  }
+
+  // Bateman oral absorption in biology/pkpd.py, caffeine, reference clearance.
+  function caffeine(minutes, mg, kg, halfLife = 5) {
+    if (minutes <= 0) return 0;
+    const h = minutes / 60,
+      ka = 2.2,
+      ke = Math.LN2 / halfLife;
+    return ((((0.99 * mg) / (0.65 * kg)) * ka) / (ka - ke)) * (Math.exp(-ke * h) - Math.exp(-ka * h));
+  }
+
+  // Level ACSM walking and running relations, coarse road cycling MET anchors.
+  function demand({ kind, amount }) {
+    const speed = (amount * 1000) / 60;
+    if (kind === 'walk') return 3.5 + 0.1 * speed;
+    if (kind === 'run') return 3.5 + 0.2 * speed;
+    if (kind === 'lift') return 3.5 * amount;
+    if (kind === 'cycle') {
+      const anchors = [
+        [8, 3.5],
+        [15, 4],
+        [18, 6.8],
+        [21, 8],
+        [24, 10],
+        [28, 12],
+        [32, 15.8],
+        [38, 16.8],
+      ];
+      for (let i = 1; i < anchors.length; i++) {
+        const [v, met] = anchors[i],
+          [v0, m0] = anchors[i - 1];
+        if (amount <= v) return 3.5 * (m0 + ((met - m0) * (amount - v0)) / (v - v0));
+      }
+    }
+    return 3.5;
+  }
+
+  // The shared glucose solver uses state [G, X, I, (solid, liquid, gut)*].
+  // In reference mode the combined tract, Gaussian feed and time-dependent GI
+  // reproduce simulation/physiology_ode.py. For interactive scenarios each meal
+  // has its own tract, with a causal, mass-normalised eating pulse.
+  const pulse = Array.from({ length: 46 }, (_, t) => Math.exp(-0.5 * ((t + 0.5 - 8) / 6) ** 2));
+  const integral = pulse.reduce((a, b) => a + b);
+  function glucoseTrace(
+    person,
+    meals,
+    n,
+    start,
+    load,
+    reactivity,
+    sensitivity = 1,
+    absorption = 1,
+    reference = false,
+  ) {
+    const y = new Float64Array(3 + 3 * (reference ? 1 : meals.length));
+    const blank = () => new Float64Array(y.length);
+    const a = blank(),
+      b = blank(),
+      c = blank(),
+      d = blank(),
+      tmp = blank();
+    const glucose = new Float64Array(n + 1),
+      insulin = new Float64Array(n + 1),
+      gut = new Float64Array(n + 1);
+    const basal = person.glucose,
+      vg = 1.88 * person.mass;
+    y[0] = basal;
+    y[2] = 6.5;
+    let interval = 0;
+    function rhs(t, s, delta) {
+      let flux = 0;
+      for (let j = 3; j < s.length; j += 3) {
+        let feed = 0,
+          gi;
+        if (reference) {
+          let weighted = 0;
+          for (const e of meals) {
+            const dt = t - e.at;
+            if (dt < -25 || dt > 45) continue;
+            const rate = (e.amount * 1000 * Math.exp(-0.5 * ((dt - 8) / 6) ** 2)) / (6 * Math.sqrt(2 * Math.PI));
+            feed += rate;
+            weighted += rate * e.gi;
+          }
+          gi = feed > 1e-6 ? weighted / feed : 0.65;
+        } else {
+          const e = meals[(j - 3) / 3],
+            age = interval - e.at;
+          if (age < 0) {
+            delta[j] = delta[j + 1] = delta[j + 2] = 0;
+            continue;
+          }
+          feed = age < pulse.length ? (pulse[age] * e.amount * 1000) / integral : 0;
+          gi = e.gi;
+        }
+        const grind = 0.055 * s[j],
+          empty = 0.036 * (0.7 + 0.6 * gi) * absorption * s[j + 1],
+          uptake = 0.048 * s[j + 2];
+        delta[j] = feed - grind;
+        delta[j + 1] = grind - empty;
+        delta[j + 2] = empty - uptake;
+        flux += uptake;
+      }
+      const g = s[0],
+        x = s[1],
+        i = s[2];
+      const circ = 1 + 0.22 * Math.cos((2 * Math.PI * (start + t - 570)) / 1440);
+      // Buffer the exercise sink below fasting in scenario mode. The source
+      // model does not implement a glucagon axis during prolonged fasting.
+      const buffer = reference ? 1 : clip((g - basal + 12) / 22, 0, 1);
+      const hepatic = reference ? 0 : 0.055 * positive(basal - g - 4) + reactivity[interval];
+      delta[0] =
+        -0.018 * (g - basal) -
+        (x * circ + 0.018 * load[interval] * buffer) * g +
+        (0.9 * flux) / vg -
+        0.0011 * positive(g - 180) +
+        hepatic;
+      delta[1] = -0.025 * x + 0.025 * 0.00058 * sensitivity * positive(i - 6.5);
+      delta[2] = 0.14 * positive(g - basal + (reference ? 4 : 0)) - 0.12 * (i - 6.5);
+    }
+    function step(slope, factor) {
+      for (let j = 0; j < y.length; j++) tmp[j] = y[j] + factor * slope[j];
+    }
+    for (let t = 0; t <= n; t++) {
+      glucose[t] = y[0];
+      insulin[t] = y[2];
+      for (let j = 3; j < y.length; j++) gut[t] += y[j] / 1000;
+      if (t === n) break;
+      interval = t;
+      rhs(t, y, a);
+      step(a, 0.5);
+      rhs(t + 0.5, tmp, b);
+      step(b, 0.5);
+      rhs(t + 0.5, tmp, c);
+      step(c, 1);
+      rhs(t + 1, tmp, d);
+      for (let j = 0; j < y.length; j++) y[j] += (a[j] + 2 * b[j] + 2 * c[j] + d[j]) / 6;
+    }
+    return { glucose, insulin, gut };
+  }
+
+  function muscleLoad(t, bouts) {
+    let total = 0;
+    for (const e of bouts) {
+      const elapsed = t - e.at,
+        after = elapsed - e.duration;
+      if (elapsed >= 0 && after <= 120)
+        total = Math.max(total, e.intensity * (after <= 0 ? 1 : 0.35 * Math.exp(-after / 45)));
+    }
+    return total;
+  }
+  // Explicit reference pathway for numerical cross-checks only.
+  function referenceTrace(person, meals, bouts, n) {
+    const load = Float64Array.from({ length: n }, (_, t) => muscleLoad(t + 0.5, bouts));
+    return glucoseTrace(personOf(person), check(meals), n, 0, load, null, 1, 1, true);
+  }
+
+  function simulate(person, list, n, start, v = {}) {
+    const { mass, hr, fitness, age, flow, breaths } = person;
+    const data = {};
+    for (const key of metricNames) data[key] = new Float64Array(n + 1);
+    const flags = new Set();
+    const by = (kind) => list.filter((e) => e.kind === kind);
+    const meals = by('meal'),
+      drinks = by('water'),
+      coffee = by('coffee'),
+      hot = by('heat'),
+      tension = by('stress');
+    const hours = by('sleep')[0]?.amount ?? 8;
+    const loss = positive(8 - hours);
+    const capacity = fitness - 3.5;
+    const hrMax = 208 - 0.7 * age + (v.maxHr ?? 0);
+    const bouts = list
+      .filter((e) => events[e.kind].exercise)
+      .map((e) => {
+        const required = (demand(e) - 3.5) * (v.cost ?? 1);
+        if (required > 0.95 * capacity) flags.add('capacity');
+        const reserve = Math.min(0.95, required / capacity);
+        if (reserve > 0.8 && e.duration > 60) flags.add('sustained');
+        return { ...e, reserve, intensity: (reserve * capacity + 3.5) / fitness };
+      });
+    if (hours < 3 || hours > 10) flags.add('sleep');
+    if (list.some((e) => e.at + (e.duration || 0) + 120 > n)) flags.add('tail');
+    if (coffee.reduce((m, e) => m + e.amount, 0) > 400 || drinks.reduce((m, e) => m + e.amount, 0) > 4000)
+      flags.add('intake');
+    const load = new Float64Array(n),
+      reactivity = new Float64Array(n);
+    const active = (seq, t) => seq.find((e) => t >= e.at && t < e.at + e.duration);
+    let uptake = 0,
+      stimulus = 0,
+      warmth = 0,
+      sweating = 0,
+      ingested = 0,
+      absorbed = 0;
+    let pulse = hr + loss * 0.7,
+      extra = 0;
+    const priorPressure = 0.71 * Math.exp(-hours / 4.2);
+    for (let t = 0; t <= n; t++) {
+      let concentration = 0;
+      for (const e of coffee) concentration += caffeine(t - e.at, e.amount, mass, v.halfLife);
+      const activation = concentration ** 1.4 / (concentration ** 1.4 + 2.5 ** 1.4);
+      const shortfall = positive(sweating - absorbed) / (mass * 10);
+      const o2 = uptake * capacity;
+      data.hr[t] = pulse;
+      data.breaths[t] = breaths + uptake * (17 + 13 * uptake) + stimulus * 4 + 1.8 * warmth;
+      data.oxygen[t] = 3.5 + o2;
+      data.flow[t] = flow + (5 * o2 * mass) / 1000 + 0.9 * stimulus + 0.7 * warmth + 0.18 * activation;
+      data.energy[t] = extra;
+      data.caffeine[t] = concentration;
+      data.water[t] = absorbed - sweating;
+      data.sweat[t] = sweating;
+      data.pressure[t] = 100 * (1 - (1 - priorPressure) * Math.exp(-t / (60 * 18.2)));
+      if (shortfall > 2) flags.add('fluid');
+      if (t === n) break;
+      const effort = active(bouts, t);
+      const target = effort?.reserve ?? 0;
+      stimulus = approach(stimulus, (active(tension, t)?.amount || 0) / 10, active(tension, t) ? 2 : 12);
+      const temp = active(hot, t)?.amount ?? 22;
+      warmth = approach(warmth, (temp - 22) / 15, temp > 22 ? 12 : 18);
+      for (const e of drinks) if (t === e.at) ingested += e.amount;
+      absorbed = approach(absorbed, ingested, 18);
+      // Extra sweat only, in mL. The exercise component mirrors
+      // plugins/respiratory_renal.py. No basal urine or insensible loss.
+      sweating +=
+        (1000 / 60) *
+        (v.sweat ?? 1) *
+        ((effort ? 0.4 + 0.9 * effort.intensity : 0) + warmth * (0.24 + 0.42 * target));
+      const drive =
+        (v.reactivity ?? 1) *
+        (stimulus * 18 +
+          warmth * (6 + 7 * target) +
+          Math.min(3, shortfall) * 4 * target +
+          activation * 5 +
+          loss * 0.7);
+      const aim = Math.min(hrMax, hr + (hrMax - hr) * target + drive);
+      pulse = approach(pulse, aim, (aim > pulse ? 1.05 : 2.1) * (v.kinetics ?? 1));
+      const prev = uptake;
+      uptake = approach(prev, target, (target > prev ? 0.75 : 1.2) * (v.kinetics ?? 1));
+      extra += (((prev + uptake) * 0.5 * capacity * mass) / 1000) * 4.9;
+      load[t] = muscleLoad(t + 0.5, bouts);
+      reactivity[t] = 0.32 * stimulus * (v.reactivity ?? 1);
+    }
+    const si = (v.si ?? 1) * (1 - loss * 0.035);
+    const sugars = glucoseTrace(person, meals, n, start, load, reactivity, si, v.absorption);
+    if (sugars.glucose.some((g) => g < 70 || g > 200)) flags.add('glucose');
+    Object.assign(data, sugars);
+    return { data, flags: Array.from(flags), n, start, person, events: list };
+  }
+
+  function plan(person, list, n = span(list), start = 480) {
+    if (!Number.isInteger(n) || n < 1 || n > 1440 || !Number.isInteger(start) || start < 0 || start >= 1440)
+      throw new RangeError('time');
+    const checked = check(list);
+    if (checked.some((e) => e.at + (e.duration || 1) > n)) throw new RangeError('time');
+    return simulate(personOf(person), checked, n, start);
+  }
+
+  // Fixed low-discrepancy samples of model parameters, not a fitted population
+  // distribution. The envelope is a sensitivity visualisation, not a CI.
+  function variation(i) {
+    function sample(base, width, center = 1) {
+      let x = 0,
+        f = 1 / base;
+      for (let k = i; k > 0; k = Math.floor(k / base)) {
+        x += f * (k % base);
+        f /= base;
+      }
+      return center + (x * 2 - 1) * width;
+    }
+    return {
+      si: sample(2, 0.27),
+      absorption: sample(3, 0.22),
+      maxHr: sample(5, 10, 0),
+      cost: sample(7, 0.12),
+      kinetics: sample(11, 0.25),
+      reactivity: sample(13, 0.35),
+      halfLife: sample(17, 2, 5),
+      sweat: sample(19, 0.35),
+    };
+  }
+  function envelope(run) {
+    const { person, events, n, start } = run;
+    const bands = {};
+    for (const id of metricNames) {
+      const values = run.data[id];
+      bands[id] = { low: values.slice(), high: values.slice() };
+    }
+    const samples = 24;
+    for (let i = 1; i <= samples; i++) {
+      const { data } = simulate(person, events, n, start, variation(i));
+      for (const id of metricNames) {
+        const values = data[id],
+          { low, high } = bands[id];
+        for (let t = 0; t <= n; t++) {
+          if (values[t] < low[t]) low[t] = values[t];
+          if (values[t] > high[t]) high[t] = values[t];
+        }
+      }
+    }
+    return bands;
+  }
+  function compare(person, list, reference = [], start = 480, length) {
+    const n = length ?? span(list, reference);
+    const current = plan(person, list, n, start);
+    const base = plan(person, reference, n, start);
+    const bands = envelope(current);
+    const effects = {};
+    for (const id of metricNames) {
+      const x = current.data[id],
+        y = base.data[id];
+      let max = 0,
+        min = 0,
+        impact = 0,
+        sum = 0;
+      for (let t = 0; t <= n; t++) {
+        if (x[t] > x[max]) max = t;
+        if (x[t] < x[min]) min = t;
+        if (Math.abs(x[t] - y[t]) > Math.abs(x[impact] - y[impact])) impact = t;
+        if (t > 0) sum += (x[t] + x[t - 1] - y[t] - y[t - 1]) / 2;
+      }
+      effects[id] = { max, min, impact, delta: x[impact] - y[impact], meanDelta: sum / n };
+    }
+    return { current, base, bands, effects };
+  }
+
+  // Remove exactly one event and re-integrate the other events.
+  // Effects need not add up, since uptake, clearance and exertion interact.
+  function contributions(run) {
+    return run.events.map((event, i) => {
+      const rest = run.events.filter((_, j) => j !== i);
+      const { data } = simulate(run.person, rest, run.n, run.start);
+      for (const key of metricNames) {
+        const values = data[key];
+        for (let t = 0; t <= run.n; t++) values[t] = run.data[key][t] - values[t];
+      }
+      return { event, data };
+    });
+  }
+
+  // Observed points stay separate from model outputs. Each row has an
+  // elapsed minute and one or both readings in bpm and mg/dL respectively.
+  function parseMeasurements(raw) {
+    if (typeof raw !== 'string' || raw.length > 100000) throw new RangeError('rows');
+    const lines = raw
+      .replace(/^\uFEFF/, '')
+      .trim()
+      .split(/\r?\n/);
+    if (!raw.trim()) return [];
+    const cells = (line) => line.split(/[,;\t]/).map((v) => v.trim());
+    const keys = cells(lines[0].toLowerCase());
+    if (
+      keys[0] !== 'minute' ||
+      keys.length < 2 ||
+      keys.length > 3 ||
+      new Set(keys).size !== keys.length ||
+      !keys.slice(1).every((k) => k === 'hr' || k === 'glucose')
+    )
+      throw new RangeError('header');
+    const rows = new Map();
+    const limits = { minute: range(0, 1440), hr: range(20, 260), glucose: range(20, 600) };
+    for (const line of lines.slice(1)) {
+      if (!line.trim()) continue;
+      const row = cells(line);
+      if (row.length !== keys.length || !/^\d+$/.test(row[0]) || !row.slice(1).some(Boolean))
+        throw new RangeError('row');
+      const minute = Number(row[0]),
+        point = rows.get(minute) || { minute };
+      for (let j = 0; j < keys.length; j++) {
+        if (!row[j]) continue;
+        const v = Number(row[j]),
+          key = keys[j];
+        if (!/^\d+(?:\.\d+)?$/.test(row[j]) || !within(v, limits[key]) || (j > 0 && Object.hasOwn(point, key)))
+          throw new RangeError('row');
+        point[key] = v;
+      }
+      rows.set(minute, point);
+    }
+    if (!rows.size) throw new RangeError('rows');
+    return Array.from(rows.values()).sort((a, b) => a.minute - b.minute);
+  }
+  function evaluate(run, points, key) {
+    const rows = points.filter((p) => p.minute <= run.n && Object.hasOwn(p, key));
+    if (!rows.length) return null;
+    let sum = 0,
+      abs = 0;
+    for (const row of rows) {
+      const error = run.data[key][row.minute] - row[key];
+      sum += error;
+      abs += Math.abs(error);
+    }
+    return { count: rows.length, mae: abs / rows.length, bias: sum / rows.length };
+  }
+
+  studio.Dynamics = Object.freeze({
+    profile,
+    events,
+    metrics,
+    maxEvents,
+    maxDuration,
+    fromPayload,
+    personOf,
+    makeEvent,
+    check,
+    span,
+    plan,
+    compare,
+    contributions,
+    caffeine,
+    demand,
+    parseMeasurements,
+    evaluate,
+    referenceTrace,
+  });
+})(globalThis);
