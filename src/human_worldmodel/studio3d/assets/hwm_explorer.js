@@ -152,6 +152,15 @@
             pitch: 1.455,
             fovDeg: 36,
           };
+        case 'pulmonary_arteries':
+        case 'pulmonary_veins':
+          return {
+            target: [0.001, 1.318, 0.008],
+            radius: 0.449 / Math.min(1, w * 0.927),
+            yaw: -0.324,
+            pitch: 0.116,
+            fovDeg: 37,
+          };
         case 'pulmonary_vessels':
           return {
             target: [0, 1.33, 0.012],
@@ -170,9 +179,12 @@
           };
       }
     }
+    const circulation = (key) => !!airwayStudy(key) && key.startsWith('pulmonary_');
     function airwayChange(key, record = true) {
       if (!canUseMesh() || !airwayStudy(ui.only) || !airwayStudy(key)) return false;
+      if (record && key === ui.only && !ui.part && !ui.cut && !ui.free) return true;
       if (record) saveView();
+      const compare = circulation(key) && circulation(ui.only) && !ui.cut && (!ui.focus || ui.focus === ui.only);
       Object.assign(ui, {
         only: key,
         focus: key,
@@ -183,7 +195,7 @@
         axis: 2,
         depth: 0.5,
         flip: false,
-        free: false,
+        free: compare && ui.free,
         restoredBasis: 0,
         hideRight: false,
         rotate: false,
@@ -194,7 +206,8 @@
       setSheet(null);
       selectComponent('organ_lungs');
       refresh();
-      framePreset(activeCamera());
+      // Hold the pose when comparing arterial and venous paths.
+      if (!compare) framePreset(activeCamera());
       return true;
     }
     function airwayList(holder, make) {
@@ -250,6 +263,7 @@
       return true;
     }
     function bind() {
+      for (const b of all('[data-vessels]')) b.onclick = () => airwayChange(b.dataset.vessels);
       for (const b of all('[data-airway]')) b.onclick = () => airwayChange(b.dataset.airway);
       for (const b of all('[data-lung-mode]')) b.onclick = () => change(b.dataset.lungMode);
       if (!ref) return;
@@ -271,7 +285,11 @@
       const airway = canUseMesh() && airwayStudy(ui.only);
       shell.classList.toggle('lung-study', !!(visible || airway));
       $('airway-mode').hidden = !airway;
-      for (const b of all('[data-airway]')) press(b, b.dataset.airway === ui.only);
+      const vessels = airway && circulation(ui.only);
+      $('pulmonary-key').hidden = !vessels || ui.cut;
+      for (const b of all('[data-vessels]')) press(b, b.dataset.vessels === ui.only);
+      for (const b of all('[data-airway]'))
+        press(b, b.dataset.airway === (vessels ? 'pulmonary_vessels' : ui.only));
       if (airway) {
         $('reference-type').textContent = t('BodyParts3D 4.0 · Airways');
         $('stage-note').textContent = t(ui.cut ? 'Section' : airway.name);
@@ -1702,7 +1720,7 @@
         b.lastElementChild.innerHTML = icon(hidden ? 'eyeOff' : 'eye');
         press(b.lastElementChild, !hidden);
       }
-      const anatomyOnly = ui.study || arteryScope(ui.only) || !!organStudy;
+      const anatomyOnly = ui.study || arteryScope(ui.only) || !!organStudy || !!airway;
       for (const el of all('[data-read]')) el.closest('nav').hidden = anatomyOnly;
       if (anatomyOnly) {
         $('hwm-inspector-panel').hidden = true;

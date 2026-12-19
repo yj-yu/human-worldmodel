@@ -684,6 +684,12 @@ def test_lung_section_and_laryngeal_landmarks(studio):
     page.wait_for_selector(".callout[data-key=FJ2541]:visible")
     page.click("[data-airway=pulmonary_vessels]")
     page.wait_for_selector(".callout[data-key=FJ3019]:visible")
+    pose = page.evaluate("view.getViewCode().split('/').pop()")
+    for group, part in [("pulmonary_arteries", "FJ3019"), ("pulmonary_veins", "FJ3020")]:
+        page.click(f"[data-vessels={group}]")
+        page.wait_for_selector(f".callout[data-key={part}]:visible")
+        assert page.evaluate("view.getIsolated()") == group
+        assert page.evaluate("view.getViewCode().split('/').pop()") == pose
     page.click("[data-airway=larynx]")
     page.wait_for_selector(".callout[data-key=FJ2808]:visible")
     page.click("[data-airway=vocal_folds]")

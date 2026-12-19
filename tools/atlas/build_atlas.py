@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import csv
 import json
 import struct
 import tempfile
@@ -23,7 +24,7 @@ HEADER = """// BodyParts3D, © The Database Center for Life Science licensed und
   'use strict';
   const studio=root.HWMStudio=root.HWMStudio||{};
 """
-FOOTER = """  studio.AtlasData=Object.freeze({REF_INDEX,REF_DATA,MOTION_PARTS,MOTION_DATA,LUNG_INDEX,LUNG_DATA,SKIN_LIGHTING,chapterImages});
+FOOTER = """  studio.AtlasData=Object.freeze({REF_INDEX,REF_DATA,MOTION_PARTS,MOTION_DATA,LUNG_INDEX,LUNG_DATA,FMA_INDEX,SKIN_LIGHTING,chapterImages});
 })(typeof window!=='undefined'?window:globalThis);
 """
 
@@ -120,6 +121,23 @@ def encode(meshes: list[Mesh], moving: bool, names: tuple[str, str] | None = Non
     return const(names[0], manifest) + const(names[1], stream)
 
 
+def concept_index(directory: Path, keys: list[str]) -> list:
+    """Map the union of both checksummed tables to 4.0 manifest offsets."""
+    positions = {key: i for i, key in enumerate(keys)}
+    names: dict[str, str] = {}
+    members: dict[str, set[int]] = defaultdict(set)
+    for source in ("isa_element_parts.txt", "partof_element_parts.txt"):
+        with (directory / source).open(encoding="utf-8", newline="") as table:
+            next(table)
+            for code, name, key in csv.reader(table, delimiter="\t"):
+                if key not in positions or names.setdefault(code, name) != name:
+                    raise ValueError(f"Inconsistent 4.0 concept {code} / {key}")
+                members[code].add(positions[key])
+    if len(names) != 3432 or sum(map(len, members.values())) != 46234:
+        raise ValueError("Incomplete BodyParts3D 4.0 concept index")
+    return [[code, names[code], sorted(members[code])] for code in sorted(names)]
+
+
 def build(directory: Path) -> str:
     surfaces = defaultdict(list)
     for part, blob in read_parts(directory):
@@ -134,6 +152,9 @@ def build(directory: Path) -> str:
     lungs = lung_meshes(directory)
     bake(lungs)
     script += "\n" + encode(lungs, False, ("LUNG_INDEX", "LUNG_DATA"))
+    # Mesh sorting can change as display regions evolve. Resolve offsets
+    # after sorting and use only the 4.0 manifest for the concept table.
+    script += "\n" + const("FMA_INDEX", concept_index(directory, [m.part.id for m in meshes]))
     script += "\n  " + const("SKIN_LIGHTING", bake_skin(ASSETS))
     print("Rendering chapter thumbnails", flush=True)
     images = chapter_images(ASSETS, script + "const chapterImages={};\n" + FOOTER)
@@ -143,7 +164,7 @@ def build(directory: Path) -> str:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "directory", type=Path, help="Directory with the 3.0 and 4.0 ZIP files and isa_element_parts.txt"
+        "directory", type=Path, help="Directory with the 3.0 and 4.0 OBJ archives plus the 4.0 ISA and part-of tables"
     )
     parser.add_argument("--output", type=Path, default=ASSETS / "hwm_atlas_data.js")
     args = parser.parse_args()

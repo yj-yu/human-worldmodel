@@ -787,6 +787,7 @@ dialog,
     #kidney-mode,
     #brain-mode,
     #airway-mode,
+    #pulmonary-key,
     #lung-mode,
     #skin-mode,
     #location-tools,
@@ -2715,6 +2716,66 @@ dialog h2 {
   :is(#liver-mode, #kidney-mode, #airway-mode, #lung-mode) button {
     font-size: 11px;
     padding-inline: 5px;
+  }
+}
+
+/* The three views share the same pose for visual comparison. */
+#pulmonary-key {
+  position: absolute;
+  bottom: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  background: #0b1923e8;
+  border: 1px solid var(--line);
+  border-radius: 21px;
+  padding: 3px;
+  gap: 3px;
+  white-space: nowrap;
+}
+#pulmonary-key button {
+  font-size: 12px;
+  min-height: 31px;
+  padding: 5px 12px;
+  border-radius: 18px;
+}
+#pulmonary-key button[aria-pressed='true'] {
+  background: #1c343b;
+  color: var(--accent);
+}
+#pulmonary-key button:not(:first-child):before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ec4a39;
+}
+#pulmonary-key button:nth-child(2):before {
+  background: #528fe3;
+}
+.stage:has(#pulmonary-key:not([hidden])) {
+  --lower: 113px;
+}
+@media (max-width: 520px) {
+  #pulmonary-key {
+    gap: 0;
+  }
+  #pulmonary-key button {
+    padding-inline: 6px;
+    gap: 4px;
+    font-size: 11px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #pulmonary-key {
+    bottom: 4px;
+  }
+  #pulmonary-key button {
+    padding: 2px 7px;
+    min-height: 28px;
+  }
+  .stage:has(#pulmonary-key:not([hidden])) {
+    --lower: 39px;
   }
 }
 

@@ -178,12 +178,15 @@ ABDOMINAL_VESSELS = frozenset(
 # FJ2769–2809 in the verified 4.0 map cover the larynx and its
 # supporting hyoid. Retain the vocal ligaments and small paired muscles.
 LARYNX = frozenset(f"FJ{i}" for i in range(2769, 2810))
+PULMONARY_BRANCHES = frozenset(("pulmonary arteries", "pulmonary veins"))
 
 
 def simplify(v, f, part: Part):
     g = part.surface
     # Retain the cortical folds, valve leaflets, fine coronary and cerebral
     # branches, bronchial trees and shared boundaries of liver segments.
+    if part.region in PULMONARY_BRANCHES:
+        return v, f
     if part.id in LARYNX or part.region in ABDOMINAL_VESSELS or g in (
         "lung", "bronchi", "airway", "brain", "heart", "liver", "valves", "chamber",
         "coronary", "cardiac vein", "bile",
@@ -285,13 +288,15 @@ def motion_mesh(mesh: Mesh) -> Mesh | None:
         ratio = 0.05
     if mesh.part.region in ABDOMINAL_VESSELS or mesh.part.region == "cerebral arteries":
         ratio = 0.032
+    if mesh.part.region in PULMONARY_BRANCHES:
+        ratio = 0.026
     if mesh.part.id in LARYNX:
         ratio = 0.009
     count = max(14, int(ratio * m))
     if (
         g in ("arteries", "veins", "muscle", "nerves")
         and maxsize < 37
-        and m <= 180
+        and m <= (400 if mesh.part.region in PULMONARY_BRANCHES else 180)
         or g == "sensory"
         and maxsize < 16
     ):

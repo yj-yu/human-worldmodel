@@ -921,6 +921,11 @@
       FJ3477: 'L. renal v.',
     };
     const airwayShort = {
+      FJ2881: 'L. basal a.',
+      FJ2900: 'Lingular a.',
+      FJ2978: 'R. apical a.',
+      FJ3063: 'R. sup. v.',
+      FJ2926: 'L. post. v.',
       FJ2787: 'L. vocal lig.',
       FJ2805: 'R. vocal lig.',
       FJ2788: 'L. vocalis',

@@ -10,7 +10,24 @@ for (const file of ['math', 'atlas_data', 'studio_locale', 'skin_model', 'atlas_
 }
 const { AtlasData, AtlasRenderer, Skin, AnatomyBook, Math: math } = globalThis.HWMStudio;
 const { decodeAtlas, refGroups, sectionTriangles } = AtlasRenderer;
-const { REF_INDEX, MOTION_PARTS } = AtlasData;
+const { REF_INDEX, MOTION_PARTS, FMA_INDEX } = AtlasData;
+
+const fma = new Map();
+let assignments = 0;
+for (const [key, title, offsets] of FMA_INDEX) {
+  assert.match(key, /^FMA\d+$/);
+  assert.ok(!fma.has(key) && title && offsets.length);
+  assert.ok(offsets.every(i => Number.isInteger(i) && i >= 0 && i < REF_INDEX.length));
+  const members = offsets.map(i => REF_INDEX[i][0]);
+  assert.equal(new Set(members).size, members.length);
+  fma.set(key, members);
+  assignments += members.length;
+}
+assert.equal(fma.size, 3432);
+assert.equal(assignments, 46234);
+assert.deepEqual(fma.get('FMA22559'), ['FJ1437M']);
+assert.deepEqual(fma.get('FMA50454').sort(), ['FJ1655','FJ1713','FJ1713M','FJ1723','FJ1723M']);
+assert.equal(fma.get('FMA7371').length, 56);
 
 function checkGeometry(part, mesh) {
   const { start, vertex, n, m, id, key } = part;
@@ -195,7 +212,8 @@ for (const batch of [ref.lungs.groups.get('lung-trachea'), ref.groups.get('airwa
   assert.ok(signal.filter((v,i) => !(i%4) && v < .20).length > 200);
 }
 for (const [key, count, faces] of [
-  ['airways',142,211228], ['pulmonary_vessels',111,106578], ['larynx',41,144762], ['vocal_folds',13,34622],
+  ['airways',142,211228], ['pulmonary_vessels',291,167896],
+  ['pulmonary_arteries',98,70090], ['pulmonary_veins',92,31340], ['larynx',41,144762], ['vocal_folds',13,34622],
 ]) {
   const { groups, include, landmarks } = AnatomyBook.airwayStudy(key);
   const members = ref.parts.filter(include);
@@ -204,9 +222,19 @@ for (const [key, count, faces] of [
   assert.equal(triangleCount({parts: members}), faces);
   assert.ok(landmarks.every(id => members.some(p => p.key === id)));
   assert.ok(!lungs.some(include));
+  if (key.startsWith('pulmonary_')) {
+    assert.ok(members.every(p => p.key !== 'FJ2041' && p.key !== 'FJ2044'));
+  }
   assert.ok(AnatomyBook.validStudy(key, 3, null));
   assert.ok(!AnatomyBook.validStudy(key, 4, null));
   assert.ok(!AnatomyBook.validStudy(key, 3, 'liver'));
+}
+const arteries = AnatomyBook.airwayStudy('pulmonary_arteries').include;
+const veins = AnatomyBook.airwayStudy('pulmonary_veins').include;
+const combined = AnatomyBook.airwayStudy('pulmonary_vessels').include;
+const pulmonary = new Set([...fma.get('FMA7309'), ...fma.get('FMA7310'), ...fma.get('FMA45621')]);
+for (const part of ref.parts.filter(p => arteries(p) || veins(p))) {
+  assert.ok(arteries(part) !== veins(part) && combined(part) && pulmonary.has(part.key));
 }
 for (const [name,groups] of Object.entries(AnatomyBook.GROUPS)) {
   const source=name==='organ_lungs'?ref.lungs.groups:ref.groups;

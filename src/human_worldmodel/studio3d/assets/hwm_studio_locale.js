@@ -104,6 +104,10 @@
     'Skin & hair': '피부와 모발',
     Skeleton: '골격',
     Muscles: '근육',
+    'Pulmonary circulation': '폐순환',
+    'All branches': '전체',
+    'Pulmonary arteries': '폐동맥',
+    'Pulmonary veins': '폐정맥',
     'Airway anatomy': '기도 구조',
     'Pulmonary vessels': '폐혈관',
     Larynx: '후두',
@@ -451,6 +455,10 @@
       '폐엽 안에서 잘린 기관지를 따라가 보세요. 어둡게 보이는 부분이 공기가 지나는 곳입니다. 벽의 두께와 해면 모양의 조직 무늬는 설명용입니다.',
     airways:
       '후두에서 이어지는 기관이 두 갈래로 나뉘는 곳을 찾아보세요. 오른쪽 주기관지가 왼쪽보다 더 가파르게 내려갑니다.',
+    pulmonary_arteries:
+      '폐동맥줄기가 좌우 폐동맥으로 나뉩니다. 파란색으로 표시한 혈관을 따라 심장에서 나온 혈액이 양쪽 폐로 들어가는 경로를 확인해 보세요.',
+    pulmonary_veins:
+      '가는 가지들이 양쪽 폐의 위폐정맥과 아래폐정맥으로 모입니다. 폐에서 산소를 받은 혈액이 폐정맥을 거쳐 왼심방으로 돌아갑니다.',
     pulmonary_vessels:
       '파란색 폐동맥은 심장에서 폐로 혈액을 보냅니다. 빨간색 폐정맥은 산소를 공급받은 혈액을 심장으로 돌려보냅니다. 여기에는 일부 가지만 표시됩니다.',
     larynx:
@@ -574,6 +582,8 @@
     'arm bones': '팔뼈',
     arteries: '동맥',
     bile: '담낭과 담관',
+    'pulmonary arteries': '폐동맥 가지',
+    'pulmonary veins': '폐정맥 가지',
     'renal arteries': '신장동맥',
     'renal veins': '신장정맥',
     'hepatic arteries': '간동맥',

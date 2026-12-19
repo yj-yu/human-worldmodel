@@ -5,7 +5,8 @@ This document provides formal attribution, dataset provenance, adaptation notice
 ## Dual-License Separation
 
 - **`human-worldmodel` Software**: Python backend, multiscale physiological/biomechanical solvers, WebGL2 rendering engine, and CLI tools in this repository.
-- **Reference 3D Anatomy Data (Cached Locally, Not Committed to Git)**: Packed binary meshes (`atlas.json` and `body-0.bin.gz` through `body-14.bin.gz`, ~33 MB compressed) are downloaded on demand by `hwm atlas fetch` into the gitignored local cache directory `data/atlas/bodyparts3d/` and remain subject to the upstream **CC BY 4.0** license below.
+- **Optional CLI atlas cache**: Packed binary meshes (`atlas.json` and `body-0.bin.gz` through `body-14.bin.gz`, ~33 MB compressed) are downloaded on demand by `hwm atlas fetch` into the gitignored local cache directory `data/atlas/bodyparts3d/` and remain subject to the upstream **CC BY 4.0** license below.
+- **Bundled Studio atlas**. The repository includes a separate offline adaptation in `hwm_atlas_data.js`. The whole body, concept index and chapter thumbnails use BodyParts3D 4.0. The separate lung study uses [BodyParts3D 3.0](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/README_e.html#Sec3). BodyParts3D, Copyright© The Database Center for Life Science, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [The Studio build notes](tools/atlas/README.md) describe the source tables, mesh reduction, quantization, lighting, labeling and other adaptations.
 - **Binary Packing & GPU-Batched Rendering Format**: Adapted from `ashemag/human-atlas` under the **MIT License**.
 
 ---
@@ -26,7 +27,7 @@ This document provides formal attribution, dataset provenance, adaptation notice
 
 ### Summary of Adaptations
 
-The packed binary reference anatomy consumed by `human-worldmodel` applies the following documented transformations to the original BodyParts3D 4.0 OBJ release:
+The optional CLI cache for `human-worldmodel` applies the following documented transformations to the original BodyParts3D 4.0 OBJ release:
 
 1. **Coordinate Frame Standardization**: Converted from millimeters (Z-up) to meters (Y-up, `+X` Left, `+Z` Anterior) with plantar soles aligned to `Y = 0` (reference standing height `1.730 m`).
 2. **Geometry Optimization & Quantization**: Simplified via `meshoptimizer` (0.2% maximum relative geometric error), quantized vertex normals to signed 16-bit integers (`Int16 × 3`, scaled by `32767`), and packed into 15 strictly 4-byte-aligned gzipped binary chunks (`body-0.bin.gz` .. `body-14.bin.gz`) with an accompanying `atlas.json` manifest covering 2,234 individually selectable meshes, 3,432 FMA concepts, and 15 anatomical systems.
@@ -36,7 +37,7 @@ The packed binary reference anatomy consumed by `human-worldmodel` applies the f
 
 ## 2. Foundational Model of Anatomy (FMA) Ontology
 
-Anatomical concept identifiers (`FMA*`) and transitive partonomy relationships (`concepts[].elements[]`) in `atlas.json` and `TOTALSEGMENTATOR_AND_SLOT_TO_FMA` reference the **Foundational Model of Anatomy (FMA)** ontology developed by the Structural Informatics Group at the University of Washington.
+Anatomical concept identifiers (`FMA*`) and transitive partonomy relationships (`concepts[].elements[]`) in `atlas.json`, the Studio `FMA_INDEX` and `TOTALSEGMENTATOR_AND_SLOT_TO_FMA` reference the **Foundational Model of Anatomy (FMA)** ontology developed by the Structural Informatics Group at the University of Washington.
 
 - **Primary Citation**:  
   Rosse, C., & Mejino, J. L. V., Jr. (2003). *A reference ontology for biomedical informatics: the Foundational Model of Anatomy*. **Journal of Biomedical Informatics**, 36(6), 478–500.  

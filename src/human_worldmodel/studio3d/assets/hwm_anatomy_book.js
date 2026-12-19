@@ -141,6 +141,8 @@
       'aortic',
       'renal arteries',
       'renal veins',
+      'pulmonary arteries',
+      'pulmonary veins',
       'hepatic arteries',
       'hepatic veins',
       'portal',
@@ -168,6 +170,8 @@
     'FJ2806',
     'FJ2809',
   ]);
+  const lungArteries = ['pulmonary', 'pulmonary arteries'];
+  const lungVeins = ['pulmonary vein', 'pulmonary veins'];
   const RESPIRATORY = Object.freeze({
     airways: {
       name: 'Airways',
@@ -179,13 +183,27 @@
     pulmonary_vessels: {
       name: 'Pulmonary vessels',
       ko: '폐혈관',
-      groups: ['airway', 'bronchi', 'pulmonary', 'pulmonary vein'],
+      groups: ['airway', 'bronchi', ...lungArteries, ...lungVeins],
       include: (p) =>
         p.group === 'bronchi' ||
-        p.group === 'pulmonary' ||
-        p.group === 'pulmonary vein' ||
+        lungArteries.includes(p.group) ||
+        lungVeins.includes(p.group) ||
         ['FJ2450', 'FJ2539', 'FJ2541'].includes(p.key),
       landmarks: ['FJ2966', 'FJ3019', 'FJ2924', 'FJ3020', 'FJ2925', 'FJ3040', 'FJ2950'],
+    },
+    pulmonary_arteries: {
+      name: 'Pulmonary arteries',
+      ko: '폐동맥',
+      groups: lungArteries,
+      include: (p) => lungArteries.includes(p.group),
+      landmarks: ['FJ2966', 'FJ3019', 'FJ2924', 'FJ2881', 'FJ2978', 'FJ2900'],
+    },
+    pulmonary_veins: {
+      name: 'Pulmonary veins',
+      ko: '폐정맥',
+      groups: lungVeins,
+      include: (p) => lungVeins.includes(p.group),
+      landmarks: ['FJ3020', 'FJ2925', 'FJ3040', 'FJ2950', 'FJ3063', 'FJ2926'],
     },
     larynx: {
       name: 'Larynx',
@@ -288,6 +306,10 @@
       'Follow the cut bronchi through each lobe. The darker centers mark the paths of the airways. The wall thickness and spongy texture are illustrative.',
     airways:
       'Trace the trachea from the larynx down to its fork. The right main bronchus descends more steeply than the left.',
+    pulmonary_arteries:
+      'The pulmonary trunk divides into two arteries. Trace their branches to the right and left lungs. Blue marks blood on its way to collect oxygen.',
+    pulmonary_veins:
+      'Branches converge into the superior and inferior pulmonary veins on each side. These veins carry oxygenated blood toward the left atrium.',
     pulmonary_vessels:
       'The pulmonary arteries in blue carry blood from the heart toward the lungs. Pulmonary veins in red return oxygenated blood to the heart. The model shows selected branches.',
     larynx:
@@ -450,6 +472,8 @@
         skin: 'dermal_shell',
         kidney: 'organ_kidneys',
         liver: 'organ_liver',
+        'pulmonary arteries': 'organ_lungs',
+        'pulmonary veins': 'organ_lungs',
         bile: 'organ_liver',
         bronchi: 'organ_lungs',
         airway: 'organ_lungs',
@@ -948,7 +972,13 @@
       if (id === 'skin-section') return showSkin();
       if (id === 'skin-split' || id === 'skin-inside') return showSkin(null, false, id.slice(5));
       if (id === 'lungs-section') return open('lungs') && ctx.lung.change('section', true, false);
-      const airway = { 'pulmonary-vessels': 'pulmonary_vessels', larynx: 'larynx', 'vocal-folds': 'vocal_folds' };
+      const airway = {
+        'pulmonary-vessels': 'pulmonary_vessels',
+        'pulmonary-arteries': 'pulmonary_arteries',
+        'pulmonary-veins': 'pulmonary_veins',
+        larynx: 'larynx',
+        'vocal-folds': 'vocal_folds',
+      };
       if (Object.hasOwn(airway, id)) return open('respiratory') && ctx.lung.airwayChange(airway[id], false);
       const abdomen = {
         'liver-segments': ['liver', 'segments'],

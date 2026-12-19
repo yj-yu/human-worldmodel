@@ -1522,196 +1522,196 @@ FJ2821	FMA15743	Hepatovenous segment V	liver	liver	간 5분절
 FJ2822	FMA15744	Hepatovenous segment VI	liver	liver	간 6분절
 FJ2823	FMA15746	Hepatovenous segment VIII	liver	liver	간 8분절
 FJ2824	FMA15746	Hepatovenous segment VIII	liver	liver	간 8분절
-FJ2881	FMA8647	Left posterior basal segmental artery	arteries	arteries	왼쪽 뒤바닥분절동맥
-FJ2882	FMA8646	Left lateral basal segmental artery	arteries	arteries	왼쪽 가쪽바닥분절동맥
-FJ2883	FMA8645	Left anterior basal segmental artery	arteries	arteries	왼쪽 앞바닥분절동맥
-FJ2884	FMA8644	Left medial basal segmental artery	arteries	arteries	왼쪽 안쪽바닥분절동맥
-FJ2885	FMA8644	Left medial basal segmental artery	arteries	arteries	왼쪽 안쪽바닥분절동맥
-FJ2886	FMA8645	Left anterior basal segmental artery	arteries	arteries	왼쪽 앞바닥분절동맥
-FJ2887	FMA8645	Left anterior basal segmental artery	arteries	arteries	왼쪽 앞바닥분절동맥
-FJ2888	FMA8642	Left superior segmental artery	arteries	arteries	왼쪽 위분절동맥
-FJ2889	FMA8642	Left superior segmental artery	arteries	arteries	왼쪽 위분절동맥
-FJ2890	FMA8642	Left superior segmental artery	arteries	arteries	왼쪽 위분절동맥
-FJ2891	FMA8642	Left superior segmental artery	arteries	arteries	왼쪽 위분절동맥
-FJ2892	FMA8647	Left posterior basal segmental artery	arteries	arteries	왼쪽 뒤바닥분절동맥
-FJ2893	FMA8642	Left superior segmental artery	arteries	arteries	왼쪽 위분절동맥
-FJ2894	FMA8642	Left superior segmental artery	arteries	arteries	왼쪽 위분절동맥
-FJ2895	FMA8642	Left superior segmental artery	arteries	arteries	왼쪽 위분절동맥
-FJ2896	FMA8640	Inferior lingular artery	arteries	arteries	아래혀구역동맥
-FJ2897	FMA8640	Inferior lingular artery	arteries	arteries	아래혀구역동맥
-FJ2898	FMA8639	Superior lingular artery	arteries	arteries	위혀구역동맥
-FJ2899	FMA8639	Superior lingular artery	arteries	arteries	위혀구역동맥
-FJ2900	FMA8639	Superior lingular artery	arteries	arteries	위혀구역동맥
-FJ2901	FMA8639	Superior lingular artery	arteries	arteries	위혀구역동맥
-FJ2902	FMA13279	Left anterior segmental artery	arteries	arteries	왼쪽 앞분절동맥
-FJ2903	FMA8647	Left posterior basal segmental artery	arteries	arteries	왼쪽 뒤바닥분절동맥
-FJ2904	FMA13279	Left anterior segmental artery	arteries	arteries	왼쪽 앞분절동맥
-FJ2905	FMA13279	Left anterior segmental artery	arteries	arteries	왼쪽 앞분절동맥
-FJ2906	FMA13279	Left anterior segmental artery	arteries	arteries	왼쪽 앞분절동맥
-FJ2907	FMA13279	Left anterior segmental artery	arteries	arteries	왼쪽 앞분절동맥
-FJ2908	FMA13279	Left anterior segmental artery	arteries	arteries	왼쪽 앞분절동맥
-FJ2909	FMA13279	Left anterior segmental artery	arteries	arteries	왼쪽 앞분절동맥
-FJ2910	FMA13279	Left anterior segmental artery	arteries	arteries	왼쪽 앞분절동맥
-FJ2911	FMA8635	Left posterior segmental artery	arteries	arteries	왼쪽 뒤분절동맥
-FJ2912	FMA8635	Left posterior segmental artery	arteries	arteries	왼쪽 뒤분절동맥
-FJ2913	FMA8635	Left posterior segmental artery	arteries	arteries	왼쪽 뒤분절동맥
-FJ2914	FMA8647	Left posterior basal segmental artery	arteries	arteries	왼쪽 뒤바닥분절동맥
-FJ2915	FMA8634	Left apical segmental artery	arteries	arteries	왼쪽 꼭대기분절동맥
-FJ2916	FMA8634	Left apical segmental artery	arteries	arteries	왼쪽 꼭대기분절동맥
-FJ2917	FMA8634	Left apical segmental artery	arteries	arteries	왼쪽 꼭대기분절동맥
-FJ2918	FMA8634	Left apical segmental artery	arteries	arteries	왼쪽 꼭대기분절동맥
-FJ2919	FMA8647	Left posterior basal segmental artery	arteries	arteries	왼쪽 뒤바닥분절동맥
-FJ2920	FMA8647	Left posterior basal segmental artery	arteries	arteries	왼쪽 뒤바닥분절동맥
-FJ2921	FMA8646	Left lateral basal segmental artery	arteries	arteries	왼쪽 가쪽바닥분절동맥
-FJ2922	FMA8646	Left lateral basal segmental artery	arteries	arteries	왼쪽 가쪽바닥분절동맥
-FJ2923	FMA8646	Left lateral basal segmental artery	arteries	arteries	왼쪽 가쪽바닥분절동맥
+FJ2881	FMA8647	Left posterior basal segmental artery	arteries	pulmonary arteries	왼쪽 뒤바닥분절동맥
+FJ2882	FMA8646	Left lateral basal segmental artery	arteries	pulmonary arteries	왼쪽 가쪽바닥분절동맥
+FJ2883	FMA8645	Left anterior basal segmental artery	arteries	pulmonary arteries	왼쪽 앞바닥분절동맥
+FJ2884	FMA8644	Left medial basal segmental artery	arteries	pulmonary arteries	왼쪽 안쪽바닥분절동맥
+FJ2885	FMA8644	Left medial basal segmental artery	arteries	pulmonary arteries	왼쪽 안쪽바닥분절동맥
+FJ2886	FMA8645	Left anterior basal segmental artery	arteries	pulmonary arteries	왼쪽 앞바닥분절동맥
+FJ2887	FMA8645	Left anterior basal segmental artery	arteries	pulmonary arteries	왼쪽 앞바닥분절동맥
+FJ2888	FMA8642	Left superior segmental artery	arteries	pulmonary arteries	왼쪽 위분절동맥
+FJ2889	FMA8642	Left superior segmental artery	arteries	pulmonary arteries	왼쪽 위분절동맥
+FJ2890	FMA8642	Left superior segmental artery	arteries	pulmonary arteries	왼쪽 위분절동맥
+FJ2891	FMA8642	Left superior segmental artery	arteries	pulmonary arteries	왼쪽 위분절동맥
+FJ2892	FMA8647	Left posterior basal segmental artery	arteries	pulmonary arteries	왼쪽 뒤바닥분절동맥
+FJ2893	FMA8642	Left superior segmental artery	arteries	pulmonary arteries	왼쪽 위분절동맥
+FJ2894	FMA8642	Left superior segmental artery	arteries	pulmonary arteries	왼쪽 위분절동맥
+FJ2895	FMA8642	Left superior segmental artery	arteries	pulmonary arteries	왼쪽 위분절동맥
+FJ2896	FMA8640	Inferior lingular artery	arteries	pulmonary arteries	아래혀구역동맥
+FJ2897	FMA8640	Inferior lingular artery	arteries	pulmonary arteries	아래혀구역동맥
+FJ2898	FMA8639	Superior lingular artery	arteries	pulmonary arteries	위혀구역동맥
+FJ2899	FMA8639	Superior lingular artery	arteries	pulmonary arteries	위혀구역동맥
+FJ2900	FMA8639	Superior lingular artery	arteries	pulmonary arteries	위혀구역동맥
+FJ2901	FMA8639	Superior lingular artery	arteries	pulmonary arteries	위혀구역동맥
+FJ2902	FMA13279	Left anterior segmental artery	arteries	pulmonary arteries	왼쪽 앞분절동맥
+FJ2903	FMA8647	Left posterior basal segmental artery	arteries	pulmonary arteries	왼쪽 뒤바닥분절동맥
+FJ2904	FMA13279	Left anterior segmental artery	arteries	pulmonary arteries	왼쪽 앞분절동맥
+FJ2905	FMA13279	Left anterior segmental artery	arteries	pulmonary arteries	왼쪽 앞분절동맥
+FJ2906	FMA13279	Left anterior segmental artery	arteries	pulmonary arteries	왼쪽 앞분절동맥
+FJ2907	FMA13279	Left anterior segmental artery	arteries	pulmonary arteries	왼쪽 앞분절동맥
+FJ2908	FMA13279	Left anterior segmental artery	arteries	pulmonary arteries	왼쪽 앞분절동맥
+FJ2909	FMA13279	Left anterior segmental artery	arteries	pulmonary arteries	왼쪽 앞분절동맥
+FJ2910	FMA13279	Left anterior segmental artery	arteries	pulmonary arteries	왼쪽 앞분절동맥
+FJ2911	FMA8635	Left posterior segmental artery	arteries	pulmonary arteries	왼쪽 뒤분절동맥
+FJ2912	FMA8635	Left posterior segmental artery	arteries	pulmonary arteries	왼쪽 뒤분절동맥
+FJ2913	FMA8635	Left posterior segmental artery	arteries	pulmonary arteries	왼쪽 뒤분절동맥
+FJ2914	FMA8647	Left posterior basal segmental artery	arteries	pulmonary arteries	왼쪽 뒤바닥분절동맥
+FJ2915	FMA8634	Left apical segmental artery	arteries	pulmonary arteries	왼쪽 꼭대기분절동맥
+FJ2916	FMA8634	Left apical segmental artery	arteries	pulmonary arteries	왼쪽 꼭대기분절동맥
+FJ2917	FMA8634	Left apical segmental artery	arteries	pulmonary arteries	왼쪽 꼭대기분절동맥
+FJ2918	FMA8634	Left apical segmental artery	arteries	pulmonary arteries	왼쪽 꼭대기분절동맥
+FJ2919	FMA8647	Left posterior basal segmental artery	arteries	pulmonary arteries	왼쪽 뒤바닥분절동맥
+FJ2920	FMA8647	Left posterior basal segmental artery	arteries	pulmonary arteries	왼쪽 뒤바닥분절동맥
+FJ2921	FMA8646	Left lateral basal segmental artery	arteries	pulmonary arteries	왼쪽 가쪽바닥분절동맥
+FJ2922	FMA8646	Left lateral basal segmental artery	arteries	pulmonary arteries	왼쪽 가쪽바닥분절동맥
+FJ2923	FMA8646	Left lateral basal segmental artery	arteries	pulmonary arteries	왼쪽 가쪽바닥분절동맥
 FJ2924	FMA50873	Left pulmonary artery	pulmonary	pulmonary	좌폐동맥
 FJ2925	FMA49916	Left superior pulmonary vein	pulmonary vein	pulmonary vein	왼쪽 상폐정맥
-FJ2926	FMA9438	Left posterior segmental vein	veins	veins	왼쪽 뒤분절정맥
-FJ2927	FMA9438	Left posterior segmental vein	veins	veins	왼쪽 뒤분절정맥
-FJ2928	FMA9438	Left posterior segmental vein	veins	veins	왼쪽 뒤분절정맥
-FJ2929	FMA9438	Left posterior segmental vein	veins	veins	왼쪽 뒤분절정맥
-FJ2930	FMA8667	Left anterior segmental vein	veins	veins	왼쪽 앞분절정맥
-FJ2931	FMA8667	Left anterior segmental vein	veins	veins	왼쪽 앞분절정맥
-FJ2932	FMA8667	Left anterior segmental vein	veins	veins	왼쪽 앞분절정맥
+FJ2926	FMA9438	Left posterior segmental vein	veins	pulmonary veins	왼쪽 뒤분절정맥
+FJ2927	FMA9438	Left posterior segmental vein	veins	pulmonary veins	왼쪽 뒤분절정맥
+FJ2928	FMA9438	Left posterior segmental vein	veins	pulmonary veins	왼쪽 뒤분절정맥
+FJ2929	FMA9438	Left posterior segmental vein	veins	pulmonary veins	왼쪽 뒤분절정맥
+FJ2930	FMA8667	Left anterior segmental vein	veins	pulmonary veins	왼쪽 앞분절정맥
+FJ2931	FMA8667	Left anterior segmental vein	veins	pulmonary veins	왼쪽 앞분절정맥
+FJ2932	FMA8667	Left anterior segmental vein	veins	pulmonary veins	왼쪽 앞분절정맥
 FJ2933	FMA49916	Left superior pulmonary vein	pulmonary vein	pulmonary vein	왼쪽 상폐정맥
-FJ2934	FMA8669	Inferior lingular vein	veins	veins	아래혀구역정맥
-FJ2935	FMA8669	Inferior lingular vein	veins	veins	아래혀구역정맥
-FJ2936	FMA9437	Left apical segmental vein	veins	veins	왼쪽 꼭대기분절정맥
-FJ2937	FMA8668	Superior lingular vein	veins	veins	위혀구역정맥
-FJ2938	FMA8668	Superior lingular vein	veins	veins	위혀구역정맥
-FJ2939	FMA9438	Left posterior segmental vein	veins	veins	왼쪽 뒤분절정맥
-FJ2940	FMA9438	Left posterior segmental vein	veins	veins	왼쪽 뒤분절정맥
-FJ2941	FMA9438	Left posterior segmental vein	veins	veins	왼쪽 뒤분절정맥
-FJ2942	FMA9438	Left posterior segmental vein	veins	veins	왼쪽 뒤분절정맥
-FJ2943	FMA9438	Left posterior segmental vein	veins	veins	왼쪽 뒤분절정맥
+FJ2934	FMA8669	Inferior lingular vein	veins	pulmonary veins	아래혀구역정맥
+FJ2935	FMA8669	Inferior lingular vein	veins	pulmonary veins	아래혀구역정맥
+FJ2936	FMA9437	Left apical segmental vein	veins	pulmonary veins	왼쪽 꼭대기분절정맥
+FJ2937	FMA8668	Superior lingular vein	veins	pulmonary veins	위혀구역정맥
+FJ2938	FMA8668	Superior lingular vein	veins	pulmonary veins	위혀구역정맥
+FJ2939	FMA9438	Left posterior segmental vein	veins	pulmonary veins	왼쪽 뒤분절정맥
+FJ2940	FMA9438	Left posterior segmental vein	veins	pulmonary veins	왼쪽 뒤분절정맥
+FJ2941	FMA9438	Left posterior segmental vein	veins	pulmonary veins	왼쪽 뒤분절정맥
+FJ2942	FMA9438	Left posterior segmental vein	veins	pulmonary veins	왼쪽 뒤분절정맥
+FJ2943	FMA9438	Left posterior segmental vein	veins	pulmonary veins	왼쪽 뒤분절정맥
 FJ2944	FMA49913	Left inferior pulmonary vein	pulmonary vein	pulmonary vein	왼쪽 하폐정맥
-FJ2945	FMA9451	Left posterior basal segmental vein	veins	veins	왼쪽 뒤바닥분절정맥
-FJ2946	FMA9451	Left posterior basal segmental vein	veins	veins	왼쪽 뒤바닥분절정맥
-FJ2947	FMA9437	Left apical segmental vein	veins	veins	왼쪽 꼭대기분절정맥
-FJ2948	FMA9451	Left posterior basal segmental vein	veins	veins	왼쪽 뒤바닥분절정맥
-FJ2949	FMA9451	Left posterior basal segmental vein	veins	veins	왼쪽 뒤바닥분절정맥
+FJ2945	FMA9451	Left posterior basal segmental vein	veins	pulmonary veins	왼쪽 뒤바닥분절정맥
+FJ2946	FMA9451	Left posterior basal segmental vein	veins	pulmonary veins	왼쪽 뒤바닥분절정맥
+FJ2947	FMA9437	Left apical segmental vein	veins	pulmonary veins	왼쪽 꼭대기분절정맥
+FJ2948	FMA9451	Left posterior basal segmental vein	veins	pulmonary veins	왼쪽 뒤바닥분절정맥
+FJ2949	FMA9451	Left posterior basal segmental vein	veins	pulmonary veins	왼쪽 뒤바닥분절정맥
 FJ2950	FMA49913	Left inferior pulmonary vein	pulmonary vein	pulmonary vein	왼쪽 하폐정맥
-FJ2951	FMA9450	Left lateral basal segmental vein	veins	veins	왼쪽 가쪽바닥분절정맥
-FJ2952	FMA9450	Left lateral basal segmental vein	veins	veins	왼쪽 가쪽바닥분절정맥
-FJ2953	FMA9450	Left lateral basal segmental vein	veins	veins	왼쪽 가쪽바닥분절정맥
-FJ2954	FMA9450	Left lateral basal segmental vein	veins	veins	왼쪽 가쪽바닥분절정맥
+FJ2951	FMA9450	Left lateral basal segmental vein	veins	pulmonary veins	왼쪽 가쪽바닥분절정맥
+FJ2952	FMA9450	Left lateral basal segmental vein	veins	pulmonary veins	왼쪽 가쪽바닥분절정맥
+FJ2953	FMA9450	Left lateral basal segmental vein	veins	pulmonary veins	왼쪽 가쪽바닥분절정맥
+FJ2954	FMA9450	Left lateral basal segmental vein	veins	pulmonary veins	왼쪽 가쪽바닥분절정맥
 FJ2955	FMA49913	Left inferior pulmonary vein	pulmonary vein	pulmonary vein	왼쪽 하폐정맥
-FJ2956	FMA8678	Left anterior basal segmental vein	veins	veins	왼쪽 앞바닥분절정맥
-FJ2957	FMA8678	Left anterior basal segmental vein	veins	veins	왼쪽 앞바닥분절정맥
-FJ2958	FMA9437	Left apical segmental vein	veins	veins	왼쪽 꼭대기분절정맥
-FJ2959	FMA8678	Left anterior basal segmental vein	veins	veins	왼쪽 앞바닥분절정맥
-FJ2960	FMA8678	Left anterior basal segmental vein	veins	veins	왼쪽 앞바닥분절정맥
-FJ2961	FMA9437	Left apical segmental vein	veins	veins	왼쪽 꼭대기분절정맥
-FJ2962	FMA9437	Left apical segmental vein	veins	veins	왼쪽 꼭대기분절정맥
-FJ2963	FMA9437	Left apical segmental vein	veins	veins	왼쪽 꼭대기분절정맥
-FJ2964	FMA9437	Left apical segmental vein	veins	veins	왼쪽 꼭대기분절정맥
-FJ2965	FMA9438	Left posterior segmental vein	veins	veins	왼쪽 뒤분절정맥
+FJ2956	FMA8678	Left anterior basal segmental vein	veins	pulmonary veins	왼쪽 앞바닥분절정맥
+FJ2957	FMA8678	Left anterior basal segmental vein	veins	pulmonary veins	왼쪽 앞바닥분절정맥
+FJ2958	FMA9437	Left apical segmental vein	veins	pulmonary veins	왼쪽 꼭대기분절정맥
+FJ2959	FMA8678	Left anterior basal segmental vein	veins	pulmonary veins	왼쪽 앞바닥분절정맥
+FJ2960	FMA8678	Left anterior basal segmental vein	veins	pulmonary veins	왼쪽 앞바닥분절정맥
+FJ2961	FMA9437	Left apical segmental vein	veins	pulmonary veins	왼쪽 꼭대기분절정맥
+FJ2962	FMA9437	Left apical segmental vein	veins	pulmonary veins	왼쪽 꼭대기분절정맥
+FJ2963	FMA9437	Left apical segmental vein	veins	pulmonary veins	왼쪽 꼭대기분절정맥
+FJ2964	FMA9437	Left apical segmental vein	veins	pulmonary veins	왼쪽 꼭대기분절정맥
+FJ2965	FMA9438	Left posterior segmental vein	veins	pulmonary veins	왼쪽 뒤분절정맥
 FJ2966	FMA8612	Pulmonary trunk	pulmonary	pulmonary	폐동맥 줄기
-FJ2967	FMA68662	Apical part of right apical segmental artery	arteries	arteries	오른쪽 꼭대기분절동맥 꼭대기부분
-FJ2968	FMA68670	Apical part of right posterior segmental artery	arteries	arteries	오른쪽 뒤분절동맥 꼭대기부분
-FJ2969	FMA68670	Apical part of right posterior segmental artery	arteries	arteries	오른쪽 뒤분절동맥 꼭대기부분
-FJ2970	FMA68673	Posterior part of right posterior segmental artery	arteries	arteries	오른쪽 뒤분절동맥 뒷부분
-FJ2971	FMA68673	Posterior part of right posterior segmental artery	arteries	arteries	오른쪽 뒤분절동맥 뒷부분
-FJ2972	FMA68673	Posterior part of right posterior segmental artery	arteries	arteries	오른쪽 뒤분절동맥 뒷부분
-FJ2973	FMA68197	Right upper lobar artery	arteries	arteries	오른쪽 위엽동맥
-FJ2974	FMA68677	Posterior branch of right anterior segmental artery	arteries	arteries	오른쪽 앞분절동맥 뒤가지
-FJ2975	FMA68683	Anterior branch of right anterior segmental artery	arteries	arteries	오른쪽 앞분절동맥 앞가지
-FJ2976	FMA68683	Anterior branch of right anterior segmental artery	arteries	arteries	오른쪽 앞분절동맥 앞가지
-FJ2977	FMA68683	Anterior branch of right anterior segmental artery	arteries	arteries	오른쪽 앞분절동맥 앞가지
-FJ2978	FMA68665	Anterior part of right apical segmental artery	arteries	arteries	오른쪽 꼭대기분절동맥 앞부분
-FJ2979	FMA68683	Anterior branch of right anterior segmental artery	arteries	arteries	오른쪽 앞분절동맥 앞가지
-FJ2980	FMA68677	Posterior branch of right anterior segmental artery	arteries	arteries	오른쪽 앞분절동맥 뒤가지
-FJ2981	FMA68677	Posterior branch of right anterior segmental artery	arteries	arteries	오른쪽 앞분절동맥 뒤가지
-FJ2982	FMA68691	Anterior branch of lateral segmental artery	arteries	arteries	가쪽분절동맥 앞가지
-FJ2983	FMA68690	Posterior branch of lateral segmental artery	arteries	arteries	가쪽분절동맥 뒤가지
-FJ2984	FMA68690	Posterior branch of lateral segmental artery	arteries	arteries	가쪽분절동맥 뒤가지
-FJ2985	FMA68691	Anterior branch of lateral segmental artery	arteries	arteries	가쪽분절동맥 앞가지
-FJ2986	FMA68693	Superior branch of medial segmental artery	arteries	arteries	안쪽분절동맥 위가지
-FJ2987	FMA68694	Inferior branch of medial segmental artery	arteries	arteries	안쪽분절동맥 아래가지
-FJ2988	FMA68694	Inferior branch of medial segmental artery	arteries	arteries	안쪽분절동맥 아래가지
-FJ2989	FMA68665	Anterior part of right apical segmental artery	arteries	arteries	오른쪽 꼭대기분절동맥 앞부분
-FJ2990	FMA68693	Superior branch of medial segmental artery	arteries	arteries	안쪽분절동맥 위가지
-FJ2991	FMA68712	Lateral branch of right superior segmental artery	arteries	arteries	오른쪽 위분절동맥 가쪽가지
-FJ2992	FMA68712	Lateral branch of right superior segmental artery	arteries	arteries	오른쪽 위분절동맥 가쪽가지
-FJ2993	FMA68712	Lateral branch of right superior segmental artery	arteries	arteries	오른쪽 위분절동맥 가쪽가지
-FJ2994	FMA68706	Medial branch of right superior segmental artery	arteries	arteries	오른쪽 위분절동맥 안쪽가지
-FJ2995	FMA68706	Medial branch of right superior segmental artery	arteries	arteries	오른쪽 위분절동맥 안쪽가지
-FJ2996	FMA68706	Medial branch of right superior segmental artery	arteries	arteries	오른쪽 위분절동맥 안쪽가지
-FJ2997	FMA68709	Superior branch of right superior segmental artery	arteries	arteries	오른쪽 위분절동맥 위가지
-FJ2998	FMA68709	Superior branch of right superior segmental artery	arteries	arteries	오른쪽 위분절동맥 위가지
-FJ2999	FMA68709	Superior branch of right superior segmental artery	arteries	arteries	오른쪽 위분절동맥 위가지
-FJ3000	FMA68665	Anterior part of right apical segmental artery	arteries	arteries	오른쪽 꼭대기분절동맥 앞부분
-FJ3001	FMA68725	Lateral branch of right anterior basal segmental artery	arteries	arteries	오른쪽 앞바닥분절동맥 가쪽가지
-FJ3002	FMA68723	Basal branch of right anterior basal segmental artery	arteries	arteries	오른쪽 앞바닥분절동맥 바닥가지
-FJ3003	FMA68723	Basal branch of right anterior basal segmental artery	arteries	arteries	오른쪽 앞바닥분절동맥 바닥가지
-FJ3004	FMA68728	Lateral branch of right lateral basal segmental artery	arteries	arteries	오른쪽 가쪽바닥분절동맥 가쪽가지
-FJ3005	FMA68728	Lateral branch of right lateral basal segmental artery	arteries	arteries	오른쪽 가쪽바닥분절동맥 가쪽가지
-FJ3006	FMA68728	Lateral branch of right lateral basal segmental artery	arteries	arteries	오른쪽 가쪽바닥분절동맥 가쪽가지
-FJ3007	FMA68728	Lateral branch of right lateral basal segmental artery	arteries	arteries	오른쪽 가쪽바닥분절동맥 가쪽가지
-FJ3008	FMA68741	Mediobasal branch of right posterior basal segmental artery	arteries	arteries	오른쪽 뒤바닥분절동맥 안쪽바닥가지
-FJ3009	FMA68735	Accessory subsuperior branch of right posterior basal segmental artery	arteries	arteries	오른쪽 뒤바닥분절동맥 부가지
-FJ3010	FMA68735	Accessory subsuperior branch of right posterior basal segmental artery	arteries	arteries	오른쪽 뒤바닥분절동맥 부가지
-FJ3011	FMA68665	Anterior part of right apical segmental artery	arteries	arteries	오른쪽 꼭대기분절동맥 앞부분
-FJ3012	FMA68741	Mediobasal branch of right posterior basal segmental artery	arteries	arteries	오른쪽 뒤바닥분절동맥 안쪽바닥가지
-FJ3013	FMA68738	Laterobasal branch of right posterior basal segmental artery	arteries	arteries	오른쪽 뒤바닥분절동맥 가쪽바닥가지
-FJ3014	FMA68738	Laterobasal branch of right posterior basal segmental artery	arteries	arteries	오른쪽 뒤바닥분절동맥 가쪽바닥가지
-FJ3015	FMA68662	Apical part of right apical segmental artery	arteries	arteries	오른쪽 꼭대기분절동맥 꼭대기부분
-FJ3016	FMA68662	Apical part of right apical segmental artery	arteries	arteries	오른쪽 꼭대기분절동맥 꼭대기부분
-FJ3017	FMA68662	Apical part of right apical segmental artery	arteries	arteries	오른쪽 꼭대기분절동맥 꼭대기부분
-FJ3018	FMA68670	Apical part of right posterior segmental artery	arteries	arteries	오른쪽 뒤분절동맥 꼭대기부분
+FJ2967	FMA68662	Apical part of right apical segmental artery	arteries	pulmonary arteries	오른쪽 꼭대기분절동맥 꼭대기부분
+FJ2968	FMA68670	Apical part of right posterior segmental artery	arteries	pulmonary arteries	오른쪽 뒤분절동맥 꼭대기부분
+FJ2969	FMA68670	Apical part of right posterior segmental artery	arteries	pulmonary arteries	오른쪽 뒤분절동맥 꼭대기부분
+FJ2970	FMA68673	Posterior part of right posterior segmental artery	arteries	pulmonary arteries	오른쪽 뒤분절동맥 뒷부분
+FJ2971	FMA68673	Posterior part of right posterior segmental artery	arteries	pulmonary arteries	오른쪽 뒤분절동맥 뒷부분
+FJ2972	FMA68673	Posterior part of right posterior segmental artery	arteries	pulmonary arteries	오른쪽 뒤분절동맥 뒷부분
+FJ2973	FMA68197	Right upper lobar artery	arteries	pulmonary arteries	오른쪽 위엽동맥
+FJ2974	FMA68677	Posterior branch of right anterior segmental artery	arteries	pulmonary arteries	오른쪽 앞분절동맥 뒤가지
+FJ2975	FMA68683	Anterior branch of right anterior segmental artery	arteries	pulmonary arteries	오른쪽 앞분절동맥 앞가지
+FJ2976	FMA68683	Anterior branch of right anterior segmental artery	arteries	pulmonary arteries	오른쪽 앞분절동맥 앞가지
+FJ2977	FMA68683	Anterior branch of right anterior segmental artery	arteries	pulmonary arteries	오른쪽 앞분절동맥 앞가지
+FJ2978	FMA68665	Anterior part of right apical segmental artery	arteries	pulmonary arteries	오른쪽 꼭대기분절동맥 앞부분
+FJ2979	FMA68683	Anterior branch of right anterior segmental artery	arteries	pulmonary arteries	오른쪽 앞분절동맥 앞가지
+FJ2980	FMA68677	Posterior branch of right anterior segmental artery	arteries	pulmonary arteries	오른쪽 앞분절동맥 뒤가지
+FJ2981	FMA68677	Posterior branch of right anterior segmental artery	arteries	pulmonary arteries	오른쪽 앞분절동맥 뒤가지
+FJ2982	FMA68691	Anterior branch of lateral segmental artery	arteries	pulmonary arteries	가쪽분절동맥 앞가지
+FJ2983	FMA68690	Posterior branch of lateral segmental artery	arteries	pulmonary arteries	가쪽분절동맥 뒤가지
+FJ2984	FMA68690	Posterior branch of lateral segmental artery	arteries	pulmonary arteries	가쪽분절동맥 뒤가지
+FJ2985	FMA68691	Anterior branch of lateral segmental artery	arteries	pulmonary arteries	가쪽분절동맥 앞가지
+FJ2986	FMA68693	Superior branch of medial segmental artery	arteries	pulmonary arteries	안쪽분절동맥 위가지
+FJ2987	FMA68694	Inferior branch of medial segmental artery	arteries	pulmonary arteries	안쪽분절동맥 아래가지
+FJ2988	FMA68694	Inferior branch of medial segmental artery	arteries	pulmonary arteries	안쪽분절동맥 아래가지
+FJ2989	FMA68665	Anterior part of right apical segmental artery	arteries	pulmonary arteries	오른쪽 꼭대기분절동맥 앞부분
+FJ2990	FMA68693	Superior branch of medial segmental artery	arteries	pulmonary arteries	안쪽분절동맥 위가지
+FJ2991	FMA68712	Lateral branch of right superior segmental artery	arteries	pulmonary arteries	오른쪽 위분절동맥 가쪽가지
+FJ2992	FMA68712	Lateral branch of right superior segmental artery	arteries	pulmonary arteries	오른쪽 위분절동맥 가쪽가지
+FJ2993	FMA68712	Lateral branch of right superior segmental artery	arteries	pulmonary arteries	오른쪽 위분절동맥 가쪽가지
+FJ2994	FMA68706	Medial branch of right superior segmental artery	arteries	pulmonary arteries	오른쪽 위분절동맥 안쪽가지
+FJ2995	FMA68706	Medial branch of right superior segmental artery	arteries	pulmonary arteries	오른쪽 위분절동맥 안쪽가지
+FJ2996	FMA68706	Medial branch of right superior segmental artery	arteries	pulmonary arteries	오른쪽 위분절동맥 안쪽가지
+FJ2997	FMA68709	Superior branch of right superior segmental artery	arteries	pulmonary arteries	오른쪽 위분절동맥 위가지
+FJ2998	FMA68709	Superior branch of right superior segmental artery	arteries	pulmonary arteries	오른쪽 위분절동맥 위가지
+FJ2999	FMA68709	Superior branch of right superior segmental artery	arteries	pulmonary arteries	오른쪽 위분절동맥 위가지
+FJ3000	FMA68665	Anterior part of right apical segmental artery	arteries	pulmonary arteries	오른쪽 꼭대기분절동맥 앞부분
+FJ3001	FMA68725	Lateral branch of right anterior basal segmental artery	arteries	pulmonary arteries	오른쪽 앞바닥분절동맥 가쪽가지
+FJ3002	FMA68723	Basal branch of right anterior basal segmental artery	arteries	pulmonary arteries	오른쪽 앞바닥분절동맥 바닥가지
+FJ3003	FMA68723	Basal branch of right anterior basal segmental artery	arteries	pulmonary arteries	오른쪽 앞바닥분절동맥 바닥가지
+FJ3004	FMA68728	Lateral branch of right lateral basal segmental artery	arteries	pulmonary arteries	오른쪽 가쪽바닥분절동맥 가쪽가지
+FJ3005	FMA68728	Lateral branch of right lateral basal segmental artery	arteries	pulmonary arteries	오른쪽 가쪽바닥분절동맥 가쪽가지
+FJ3006	FMA68728	Lateral branch of right lateral basal segmental artery	arteries	pulmonary arteries	오른쪽 가쪽바닥분절동맥 가쪽가지
+FJ3007	FMA68728	Lateral branch of right lateral basal segmental artery	arteries	pulmonary arteries	오른쪽 가쪽바닥분절동맥 가쪽가지
+FJ3008	FMA68741	Mediobasal branch of right posterior basal segmental artery	arteries	pulmonary arteries	오른쪽 뒤바닥분절동맥 안쪽바닥가지
+FJ3009	FMA68735	Accessory subsuperior branch of right posterior basal segmental artery	arteries	pulmonary arteries	오른쪽 뒤바닥분절동맥 부가지
+FJ3010	FMA68735	Accessory subsuperior branch of right posterior basal segmental artery	arteries	pulmonary arteries	오른쪽 뒤바닥분절동맥 부가지
+FJ3011	FMA68665	Anterior part of right apical segmental artery	arteries	pulmonary arteries	오른쪽 꼭대기분절동맥 앞부분
+FJ3012	FMA68741	Mediobasal branch of right posterior basal segmental artery	arteries	pulmonary arteries	오른쪽 뒤바닥분절동맥 안쪽바닥가지
+FJ3013	FMA68738	Laterobasal branch of right posterior basal segmental artery	arteries	pulmonary arteries	오른쪽 뒤바닥분절동맥 가쪽바닥가지
+FJ3014	FMA68738	Laterobasal branch of right posterior basal segmental artery	arteries	pulmonary arteries	오른쪽 뒤바닥분절동맥 가쪽바닥가지
+FJ3015	FMA68662	Apical part of right apical segmental artery	arteries	pulmonary arteries	오른쪽 꼭대기분절동맥 꼭대기부분
+FJ3016	FMA68662	Apical part of right apical segmental artery	arteries	pulmonary arteries	오른쪽 꼭대기분절동맥 꼭대기부분
+FJ3017	FMA68662	Apical part of right apical segmental artery	arteries	pulmonary arteries	오른쪽 꼭대기분절동맥 꼭대기부분
+FJ3018	FMA68670	Apical part of right posterior segmental artery	arteries	pulmonary arteries	오른쪽 뒤분절동맥 꼭대기부분
 FJ3019	FMA50872	Right pulmonary artery	pulmonary	pulmonary	우폐동맥
 FJ3020	FMA49914	Right superior pulmonary vein	pulmonary vein	pulmonary vein	오른쪽 상폐정맥
-FJ3021	FMA68928	Inferior part of right anterior segmental vein	veins	veins	오른쪽 앞분절정맥 아래부분
-FJ3022	FMA8663	Right posterior segmental vein	veins	veins	오른쪽 뒤분절정맥
-FJ3023	FMA8663	Right posterior segmental vein	veins	veins	오른쪽 뒤분절정맥
-FJ3024	FMA8663	Right posterior segmental vein	veins	veins	오른쪽 뒤분절정맥
-FJ3025	FMA8663	Right posterior segmental vein	veins	veins	오른쪽 뒤분절정맥
-FJ3026	FMA8663	Right posterior segmental vein	veins	veins	오른쪽 뒤분절정맥
-FJ3027	FMA68926	Superior part of right anterior segmental vein	veins	veins	오른쪽 앞분절정맥 위부분
-FJ3028	FMA8662	Right anterior segmental vein	veins	veins	오른쪽 앞분절정맥
-FJ3029	FMA8662	Right anterior segmental vein	veins	veins	오른쪽 앞분절정맥
-FJ3030	FMA68982	Superior part of medial segmental vein	veins	veins	안쪽분절정맥 위부분
-FJ3031	FMA68880	Trunk of right apical segmental vein	veins	veins	오른쪽 꼭대기분절정맥 줄기
-FJ3032	FMA68983	Inferior part of medial segmental vein	veins	veins	안쪽분절정맥 아래부분
-FJ3033	FMA68983	Inferior part of medial segmental vein	veins	veins	안쪽분절정맥 아래부분
-FJ3034	FMA68945	Anterior part of lateral segmental vein	veins	veins	가쪽분절정맥 앞부분
-FJ3035	FMA68945	Anterior part of lateral segmental vein	veins	veins	가쪽분절정맥 앞부분
-FJ3036	FMA68945	Anterior part of lateral segmental vein	veins	veins	가쪽분절정맥 앞부분
-FJ3037	FMA68944	Posterior part of lateral segmental vein	veins	veins	가쪽분절정맥 뒷부분
-FJ3038	FMA68944	Posterior part of lateral segmental vein	veins	veins	가쪽분절정맥 뒷부분
-FJ3039	FMA68944	Posterior part of lateral segmental vein	veins	veins	가쪽분절정맥 뒷부분
+FJ3021	FMA68928	Inferior part of right anterior segmental vein	veins	pulmonary veins	오른쪽 앞분절정맥 아래부분
+FJ3022	FMA8663	Right posterior segmental vein	veins	pulmonary veins	오른쪽 뒤분절정맥
+FJ3023	FMA8663	Right posterior segmental vein	veins	pulmonary veins	오른쪽 뒤분절정맥
+FJ3024	FMA8663	Right posterior segmental vein	veins	pulmonary veins	오른쪽 뒤분절정맥
+FJ3025	FMA8663	Right posterior segmental vein	veins	pulmonary veins	오른쪽 뒤분절정맥
+FJ3026	FMA8663	Right posterior segmental vein	veins	pulmonary veins	오른쪽 뒤분절정맥
+FJ3027	FMA68926	Superior part of right anterior segmental vein	veins	pulmonary veins	오른쪽 앞분절정맥 위부분
+FJ3028	FMA8662	Right anterior segmental vein	veins	pulmonary veins	오른쪽 앞분절정맥
+FJ3029	FMA8662	Right anterior segmental vein	veins	pulmonary veins	오른쪽 앞분절정맥
+FJ3030	FMA68982	Superior part of medial segmental vein	veins	pulmonary veins	안쪽분절정맥 위부분
+FJ3031	FMA68880	Trunk of right apical segmental vein	veins	pulmonary veins	오른쪽 꼭대기분절정맥 줄기
+FJ3032	FMA68983	Inferior part of medial segmental vein	veins	pulmonary veins	안쪽분절정맥 아래부분
+FJ3033	FMA68983	Inferior part of medial segmental vein	veins	pulmonary veins	안쪽분절정맥 아래부분
+FJ3034	FMA68945	Anterior part of lateral segmental vein	veins	pulmonary veins	가쪽분절정맥 앞부분
+FJ3035	FMA68945	Anterior part of lateral segmental vein	veins	pulmonary veins	가쪽분절정맥 앞부분
+FJ3036	FMA68945	Anterior part of lateral segmental vein	veins	pulmonary veins	가쪽분절정맥 앞부분
+FJ3037	FMA68944	Posterior part of lateral segmental vein	veins	pulmonary veins	가쪽분절정맥 뒷부분
+FJ3038	FMA68944	Posterior part of lateral segmental vein	veins	pulmonary veins	가쪽분절정맥 뒷부분
+FJ3039	FMA68944	Posterior part of lateral segmental vein	veins	pulmonary veins	가쪽분절정맥 뒷부분
 FJ3040	FMA49911	Right inferior pulmonary vein	pulmonary vein	pulmonary vein	오른쪽 하폐정맥
-FJ3041	FMA9428	Right posterior basal segmental vein	veins	veins	오른쪽 뒤바닥분절정맥
-FJ3042	FMA68921	Anterior part of right apical segmental vein	veins	veins	오른쪽 꼭대기분절정맥 앞부분
-FJ3043	FMA9428	Right posterior basal segmental vein	veins	veins	오른쪽 뒤바닥분절정맥
-FJ3044	FMA9428	Right posterior basal segmental vein	veins	veins	오른쪽 뒤바닥분절정맥
-FJ3045	FMA9428	Right posterior basal segmental vein	veins	veins	오른쪽 뒤바닥분절정맥
-FJ3046	FMA9428	Right posterior basal segmental vein	veins	veins	오른쪽 뒤바닥분절정맥
-FJ3047	FMA9428	Right posterior basal segmental vein	veins	veins	오른쪽 뒤바닥분절정맥
-FJ3048	FMA9428	Right posterior basal segmental vein	veins	veins	오른쪽 뒤바닥분절정맥
-FJ3049	FMA8673	Right anterior basal segmental vein	veins	veins	오른쪽 앞바닥분절정맥
-FJ3050	FMA8670	Right superior segmental vein	veins	veins	오른쪽 위분절정맥
-FJ3051	FMA8670	Right superior segmental vein	veins	veins	오른쪽 위분절정맥
-FJ3052	FMA8670	Right superior segmental vein	veins	veins	오른쪽 위분절정맥
-FJ3053	FMA68921	Anterior part of right apical segmental vein	veins	veins	오른쪽 꼭대기분절정맥 앞부분
-FJ3054	FMA9422	Right medial basal segmental vein	veins	veins	오른쪽 안쪽바닥분절정맥
-FJ3055	FMA9422	Right medial basal segmental vein	veins	veins	오른쪽 안쪽바닥분절정맥
-FJ3056	FMA8673	Right anterior basal segmental vein	veins	veins	오른쪽 앞바닥분절정맥
-FJ3057	FMA9428	Right posterior basal segmental vein	veins	veins	오른쪽 뒤바닥분절정맥
-FJ3058	FMA9428	Right posterior basal segmental vein	veins	veins	오른쪽 뒤바닥분절정맥
-FJ3059	FMA9425	Right lateral basal segmental vein	veins	veins	오른쪽 가쪽바닥분절정맥
-FJ3060	FMA9425	Right lateral basal segmental vein	veins	veins	오른쪽 가쪽바닥분절정맥
-FJ3061	FMA9425	Right lateral basal segmental vein	veins	veins	오른쪽 가쪽바닥분절정맥
-FJ3062	FMA9425	Right lateral basal segmental vein	veins	veins	오른쪽 가쪽바닥분절정맥
-FJ3063	FMA8670	Right superior segmental vein	veins	veins	오른쪽 위분절정맥
-FJ3064	FMA8681	Apical part of right apical segmental vein	veins	veins	오른쪽 꼭대기분절정맥 꼭대기부분
-FJ3065	FMA8670	Right superior segmental vein	veins	veins	오른쪽 위분절정맥
-FJ3066	FMA8670	Right superior segmental vein	veins	veins	오른쪽 위분절정맥
-FJ3067	FMA8681	Apical part of right apical segmental vein	veins	veins	오른쪽 꼭대기분절정맥 꼭대기부분
-FJ3068	FMA8681	Apical part of right apical segmental vein	veins	veins	오른쪽 꼭대기분절정맥 꼭대기부분
-FJ3069	FMA8663	Right posterior segmental vein	veins	veins	오른쪽 뒤분절정맥
-FJ3070	FMA8663	Right posterior segmental vein	veins	veins	오른쪽 뒤분절정맥
+FJ3041	FMA9428	Right posterior basal segmental vein	veins	pulmonary veins	오른쪽 뒤바닥분절정맥
+FJ3042	FMA68921	Anterior part of right apical segmental vein	veins	pulmonary veins	오른쪽 꼭대기분절정맥 앞부분
+FJ3043	FMA9428	Right posterior basal segmental vein	veins	pulmonary veins	오른쪽 뒤바닥분절정맥
+FJ3044	FMA9428	Right posterior basal segmental vein	veins	pulmonary veins	오른쪽 뒤바닥분절정맥
+FJ3045	FMA9428	Right posterior basal segmental vein	veins	pulmonary veins	오른쪽 뒤바닥분절정맥
+FJ3046	FMA9428	Right posterior basal segmental vein	veins	pulmonary veins	오른쪽 뒤바닥분절정맥
+FJ3047	FMA9428	Right posterior basal segmental vein	veins	pulmonary veins	오른쪽 뒤바닥분절정맥
+FJ3048	FMA9428	Right posterior basal segmental vein	veins	pulmonary veins	오른쪽 뒤바닥분절정맥
+FJ3049	FMA8673	Right anterior basal segmental vein	veins	pulmonary veins	오른쪽 앞바닥분절정맥
+FJ3050	FMA8670	Right superior segmental vein	veins	pulmonary veins	오른쪽 위분절정맥
+FJ3051	FMA8670	Right superior segmental vein	veins	pulmonary veins	오른쪽 위분절정맥
+FJ3052	FMA8670	Right superior segmental vein	veins	pulmonary veins	오른쪽 위분절정맥
+FJ3053	FMA68921	Anterior part of right apical segmental vein	veins	pulmonary veins	오른쪽 꼭대기분절정맥 앞부분
+FJ3054	FMA9422	Right medial basal segmental vein	veins	pulmonary veins	오른쪽 안쪽바닥분절정맥
+FJ3055	FMA9422	Right medial basal segmental vein	veins	pulmonary veins	오른쪽 안쪽바닥분절정맥
+FJ3056	FMA8673	Right anterior basal segmental vein	veins	pulmonary veins	오른쪽 앞바닥분절정맥
+FJ3057	FMA9428	Right posterior basal segmental vein	veins	pulmonary veins	오른쪽 뒤바닥분절정맥
+FJ3058	FMA9428	Right posterior basal segmental vein	veins	pulmonary veins	오른쪽 뒤바닥분절정맥
+FJ3059	FMA9425	Right lateral basal segmental vein	veins	pulmonary veins	오른쪽 가쪽바닥분절정맥
+FJ3060	FMA9425	Right lateral basal segmental vein	veins	pulmonary veins	오른쪽 가쪽바닥분절정맥
+FJ3061	FMA9425	Right lateral basal segmental vein	veins	pulmonary veins	오른쪽 가쪽바닥분절정맥
+FJ3062	FMA9425	Right lateral basal segmental vein	veins	pulmonary veins	오른쪽 가쪽바닥분절정맥
+FJ3063	FMA8670	Right superior segmental vein	veins	pulmonary veins	오른쪽 위분절정맥
+FJ3064	FMA8681	Apical part of right apical segmental vein	veins	pulmonary veins	오른쪽 꼭대기분절정맥 꼭대기부분
+FJ3065	FMA8670	Right superior segmental vein	veins	pulmonary veins	오른쪽 위분절정맥
+FJ3066	FMA8670	Right superior segmental vein	veins	pulmonary veins	오른쪽 위분절정맥
+FJ3067	FMA8681	Apical part of right apical segmental vein	veins	pulmonary veins	오른쪽 꼭대기분절정맥 꼭대기부분
+FJ3068	FMA8681	Apical part of right apical segmental vein	veins	pulmonary veins	오른쪽 꼭대기분절정맥 꼭대기부분
+FJ3069	FMA8663	Right posterior segmental vein	veins	pulmonary veins	오른쪽 뒤분절정맥
+FJ3070	FMA8663	Right posterior segmental vein	veins	pulmonary veins	오른쪽 뒤분절정맥
 FJ3071	FMA71867	Anterior superior tributary of right hepatic biliary tree	bile	bile	오른쪽 간내담관 앞위가지
 FJ3072	FMA71868	Anterior inferior tributary of right hepatic biliary tree	bile	bile	오른쪽 간내담관 앞아래가지
 FJ3073	FMA15420	Anterior superior segmental branch of right portal vein	veins	portal	오른쪽 문맥 앞위분절가지
