@@ -787,6 +787,7 @@ dialog,
     #kidney-mode,
     #brain-mode,
     #airway-mode,
+    #concept-mode,
     #pulmonary-key,
     #lung-mode,
     #skin-mode,
@@ -854,10 +855,31 @@ dialog,
   scroll-padding: 16px;
 }
 #hwm-left-dock {
+  flex-direction: column;
   grid-column: 1;
   padding-left: var(--pad);
   padding-right: 13px;
   position: relative;
+}
+#dock-pages {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin: -7px -7px 0 0;
+  padding: 7px 7px 0 0;
+  scroll-padding-block: 5px;
+}
+#hwm-left-dock :is(.search, .sheet-grip, .tab-list) {
+  flex: none;
+}
+@media (min-width: 981px) and (min-height: 561px) {
+  #hwm-studio-root:not(.clear) #hwm-left-dock {
+    display: flex;
+  }
+}
+#hwm-studio-root:is([data-sheet='layers'], [data-sheet='index'], [data-sheet='simulate']):not(.clear)
+  #hwm-left-dock {
+  display: flex;
 }
 #hwm-right-dock {
   grid-column: 3;
@@ -2551,7 +2573,17 @@ dialog h2 {
   }
 }
 
-:is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #airway-mode, #lung-mode, #skin-mode, #cell-mode) {
+:is(
+  #concept-mode,
+  #location-tools,
+  #liver-mode,
+  #kidney-mode,
+  #brain-mode,
+  #airway-mode,
+  #lung-mode,
+  #skin-mode,
+  #cell-mode
+) {
   position: absolute;
   left: 50%;
   top: 20px;
@@ -2564,14 +2596,34 @@ dialog h2 {
   background: #0b161edb;
   z-index: 1;
 }
-:is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #airway-mode, #lung-mode, #skin-mode, #cell-mode)
+:is(
+    #concept-mode,
+    #location-tools,
+    #liver-mode,
+    #kidney-mode,
+    #brain-mode,
+    #airway-mode,
+    #lung-mode,
+    #skin-mode,
+    #cell-mode
+  )
   button {
   font-size: 13px;
   border-radius: 19px;
   padding: 7px 14px;
   white-space: nowrap;
 }
-:is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #airway-mode, #lung-mode, #skin-mode, #cell-mode)
+:is(
+    #concept-mode,
+    #location-tools,
+    #liver-mode,
+    #kidney-mode,
+    #brain-mode,
+    #airway-mode,
+    #lung-mode,
+    #skin-mode,
+    #cell-mode
+  )
   button[aria-pressed='true'] {
   background: #1c343b;
 }
@@ -2594,32 +2646,74 @@ dialog h2 {
   margin-right: 6px;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--tint) 18%, transparent);
 }
-:is(.model-cell, .model-locator, .lung-study, .abdomen-study, .brain-study, .skin-volume) .stage {
+:is(.model-cell, .concept-study, .model-locator, .lung-study, .abdomen-study, .brain-study, .skin-volume) .stage {
   --upper: 30px;
 }
 @media (max-width: 1300px) {
-  :is(.model-cell, .model-locator, .lung-study, .abdomen-study, .brain-study, .skin-volume) .stage {
+  :is(.model-cell, .concept-study, .model-locator, .lung-study, .abdomen-study, .brain-study, .skin-volume)
+    .stage {
     --upper: 92px;
   }
-  :is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #airway-mode, #lung-mode, #skin-mode, #cell-mode) {
+  :is(
+    #concept-mode,
+    #location-tools,
+    #liver-mode,
+    #kidney-mode,
+    #brain-mode,
+    #airway-mode,
+    #lung-mode,
+    #skin-mode,
+    #cell-mode
+  ) {
     top: 58px;
   }
 }
 @media (max-width: 980px) {
-  :is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #airway-mode, #lung-mode, #skin-mode, #cell-mode) {
+  :is(
+    #concept-mode,
+    #location-tools,
+    #liver-mode,
+    #kidney-mode,
+    #brain-mode,
+    #airway-mode,
+    #lung-mode,
+    #skin-mode,
+    #cell-mode
+  ) {
     top: 52px;
   }
 }
 @media (max-height: 560px) and (orientation: landscape) {
-  :is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #airway-mode, #lung-mode, #skin-mode, #cell-mode) {
+  :is(
+    #concept-mode,
+    #location-tools,
+    #liver-mode,
+    #kidney-mode,
+    #brain-mode,
+    #airway-mode,
+    #lung-mode,
+    #skin-mode,
+    #cell-mode
+  ) {
     top: 6px;
   }
-  :is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #airway-mode, #lung-mode, #skin-mode, #cell-mode)
+  :is(
+      #concept-mode,
+      #location-tools,
+      #liver-mode,
+      #kidney-mode,
+      #brain-mode,
+      #airway-mode,
+      #lung-mode,
+      #skin-mode,
+      #cell-mode
+    )
     button {
     font-size: 12px;
     padding: 6px 10px;
   }
-  :is(.model-cell, .model-locator, .lung-study, .abdomen-study, .brain-study, .skin-volume) .stage {
+  :is(.model-cell, .concept-study, .model-locator, .lung-study, .abdomen-study, .brain-study, .skin-volume)
+    .stage {
     --upper: 44px;
   }
 }
@@ -2638,7 +2732,7 @@ dialog h2 {
     padding-inline: 6px;
   }
 }
-:is(.model-locator, .lung-study, .abdomen-study) #hwm-l3-subfocus {
+:is(.concept-study, .model-locator, .lung-study, .abdomen-study) #hwm-l3-subfocus {
   display: none !important;
 }
 .model-locator .callout.active i:after {
@@ -2661,12 +2755,21 @@ dialog h2 {
   background: #0d292b;
 }
 @media (min-width: 1301px) {
-  :is(.model-locator, .lung-study, .abdomen-study, .brain-study, .skin-volume) .stage {
+  :is(.concept-study, .model-locator, .lung-study, .abdomen-study, .brain-study, .skin-volume) .stage {
     --upper: 53px;
   }
 }
 @media (max-height: 560px) and (orientation: landscape) {
-  :is(#location-tools, #liver-mode, #kidney-mode, #brain-mode, #airway-mode, #lung-mode, #skin-mode) {
+  :is(
+    #concept-mode,
+    #location-tools,
+    #liver-mode,
+    #kidney-mode,
+    #brain-mode,
+    #airway-mode,
+    #lung-mode,
+    #skin-mode
+  ) {
     max-width: calc(100% - 130px);
   }
 }
@@ -2776,6 +2879,134 @@ dialog h2 {
   }
   .stage:has(#pulmonary-key:not([hidden])) {
     --lower: 39px;
+  }
+}
+
+#concept-mode {
+  padding: 4px 6px 4px 15px;
+  max-width: min(350px, calc(100% - 58px));
+  font-size: 13px;
+  color: var(--ink);
+  gap: 12px;
+}
+#concept-mode span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#concept-mode small {
+  flex: none;
+  white-space: nowrap;
+  border-radius: 15px;
+  color: var(--accent);
+  background: #193337;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+#concept-mode:hover {
+  border-color: var(--accent);
+}
+.concept-parents summary {
+  padding-block: 8px;
+  cursor: pointer;
+}
+.concept-parents button {
+  display: grid;
+  justify-content: start;
+  gap: 3px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  padding: 10px 4px;
+}
+.concept-parents small,
+.concept-result small {
+  color: #87d4c6;
+}
+.concept-parts {
+  margin-top: 12px;
+}
+.concept-rows button {
+  border-radius: 0;
+  display: flex;
+  width: 100%;
+  line-height: 1.42;
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  padding: 9px 4px;
+  gap: 8px;
+  min-height: 39px;
+  overflow-wrap: anywhere;
+}
+.concept-rows button:before {
+  content: '';
+  background: var(--swatch);
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.concept-rows button[aria-pressed='true'] {
+  color: var(--accent);
+  background: #102c2e;
+}
+.concept-rows small {
+  margin-left: auto;
+  color: var(--muted);
+  font:
+    10px ui-monospace,
+    monospace;
+  white-space: nowrap;
+}
+.concept-paging {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-block: 4px;
+}
+.concept-paging span {
+  color: var(--accent);
+  font-size: 12px;
+  margin-right: auto;
+  padding-block: 7px;
+}
+.concept-paging button {
+  padding: 8px;
+  min-width: 34px;
+}
+.concept-paging button:first-of-type {
+  transform: rotate(180deg);
+}
+.concept-paging .icon {
+  width: 15px;
+  height: 15px;
+}
+.concept-note {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-top: 16px;
+}
+#concept-filter {
+  width: 100%;
+  font-size: 14px;
+  border-radius: 8px;
+  background: #101a23;
+  color: var(--ink);
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+}
+#concept-filter::placeholder {
+  color: var(--muted);
+}
+@media (min-width: 1301px) {
+  #concept-mode {
+    max-width: calc(100% - 480px);
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #concept-mode {
+    max-width: calc(100% - 150px);
   }
 }
 

@@ -299,6 +299,26 @@ for (let axis = 0; axis < 3; axis++) {
   for (let i = 3; i < cut.length; i += 4) assert.equal(cut[i], fat.id);
 }
 const catalog = AnatomyBook.makeCatalog({ nodes: [] }, ref);
+assert.equal(catalog.concepts.size, 3432);
+assert.equal(catalog.search('FMA:22559')[0].key,'FJ1437M');
+assert.equal(catalog.search('FMA7371')[0].key,'lung-left-lower');
+assert.equal(catalog.search('FMA7371')[1].key,'FMA7371');
+for (const label of ['FMA: 50454', 'FMA50454', '윌리스동맥고리', 'Circle of Willis']) {
+  assert.equal(catalog.search(label)[0].key,'FMA50454');
+}
+assert.equal(catalog.search('FMA:404040404').length,0);
+assert.equal(catalog.study('FJ1655'),null);
+assert.ok(catalog.containing('FJ1655').some(row=>row.key==='FMA50454'));
+assert.equal(catalog.containing('lung-left-lower').length,0);
+assert.ok(catalog.study('FMA7309').lowBranches);
+assert.equal(catalog.study('FMA46565').parts.length,43);
+for (const [key, elements] of fma) {
+  const study = catalog.study(key);
+  assert.deepEqual(study.parts.map(p=>p.key).sort(),elements.slice().sort(),key);
+  assert.ok(study.triangles > 0);
+  assert.ok(study.parts.every(p => study.include(p) && study.groups.includes(p.group)));
+  assert.ok(!study.include(lungs[0]));
+}
 for (const [query, key] of [
   ['FJ2420', 'FJ2420'],
   ['Mitral valve', 'FJ2420'],

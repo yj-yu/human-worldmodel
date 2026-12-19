@@ -83,6 +83,7 @@
       el.type = 'button';
       el.className = 'catalog-row';
       el.dataset.key = item.key;
+      if (item.offsets) el.classList.add('concept-result');
       const caption = document.createElement('span');
       caption.textContent = language.primary(item);
       const note = document.createElement('small');
@@ -116,7 +117,9 @@
       const code = query.value.trim();
       const preset = ctx.codes.read(code);
       if (preset) {
-        const item = catalog.book.get(preset.part || preset.component || 'dermal_shell');
+        const item = catalog.book.get(
+          preset.part || catalog.concepts.get(preset.only)?.key || preset.component || 'dermal_shell',
+        );
         results = [{ ...item, code }];
       } else results = catalog.search(query.value);
       rowCount = 0;
@@ -192,11 +195,29 @@
         if (!clusters.has(id)) clusters.set(id, []);
         clusters.get(id).push(e);
       }
+      if (ref)
+        clusters.set(
+          'FMA groups',
+          [
+            'FMA46565',
+            'FMA13478',
+            'FMA7574',
+            'FMA11344',
+            'FMA9713',
+            'FMA54449',
+            'FMA55244',
+            'FMA50454',
+            'FMA49893',
+            'FMA7236',
+            'FMA50735',
+            'FMA7200',
+          ].map((k) => catalog.book.get(k)),
+        );
       for (const [title, items] of clusters) {
         const details = document.createElement('details');
         const summary = document.createElement('summary');
         const span = document.createElement('span');
-        span.textContent = items.length;
+        span.textContent = title === 'FMA groups' ? catalog.concepts.size.toLocaleString('en') : items.length;
         const name = document.createElement('b');
         name.dataset.region = title;
         name.textContent = language.region(title);
@@ -205,13 +226,28 @@
         details.addEventListener('toggle', () => {
           if (!details.open || details.children.length > 1) return;
           const frag = document.createDocumentFragment();
+          if (title === 'FMA groups') {
+            const note = document.createElement('div');
+            note.className = 'results-note';
+            note.textContent = t('Featured groups · Search all by ID');
+            frag.append(note);
+          }
           for (const row of items) frag.append(resultButton(row));
           details.append(frag);
         });
         index.append(details);
       }
     }
+    function leaveConcept() {
+      if (!catalog.concepts.has(ui.only)) return;
+      ui.part = null;
+      ui.focus = null;
+      ui.cut = false;
+      ui.free = false;
+      framePreset(activeCamera(), true);
+    }
     function leaveSolo() {
+      leaveConcept();
       if (state.activeScale === 5 || (state.subFocus && !ui.functional)) {
         const targets = { ...scene.targetLayerOpacities };
         if (state.activeScale === 5) setScale(1, true);
@@ -332,6 +368,7 @@
           refresh();
           return;
         }
+        leaveConcept();
         ui.only = null;
         ui.where = null;
         scene.setScale(state.activeScale, state.subFocus, true);
@@ -715,6 +752,7 @@
         ui.depth,
         ui.axis,
         ui.only,
+        catalog.concepts.has(ui.only) ? ui.part?.key : null,
         ui.focus,
         ui.where,
         ui.flow,
@@ -1224,11 +1262,19 @@
       // Do not expose a projected center on the far side of a section. Wait
       // for this camera’s visible-ID pass before offering any atlas targets.
       if (!seen) return [];
+      const concept = catalog.study(ui.only);
+      if (concept && !ui.part) {
+        list = concept.parts
+          .filter((p) => seen.area(p.id) > 0)
+          .sort((a, b) => seen.area(b.id) - seen.area(a.id))
+          .slice(0, 16)
+          .map((p) => [p.key, p.key, 0]);
+      }
       const items = [];
       for (const [key, id, side, goal] of list) {
         const part = ref.byKey.get(id);
         if (!part || !catalog.book.has(key) || (ui.study && ui.hiddenTissues.has(key))) continue;
-        if (ui.only && !GROUPS[ui.only]?.includes(part.group) && ui.only !== part.key) continue;
+        if (ui.only && !concept && !GROUPS[ui.only]?.includes(part.group) && ui.only !== part.key) continue;
         const alpha = scene.targetLayerOpacities[refGroups[part.group][0]];
         if (
           !ui.study &&
@@ -1322,9 +1368,11 @@
         (!ui.focus || ui.focus === ui.only || ui.focus === 'organ_liver');
       const airwayLabels =
         airwayStudy(ui.only) && ui.only !== 'vocal_folds' && (!ui.focus || ui.focus === ui.only);
+      const groupLabels = catalog.concepts.has(ui.only);
       const vertical =
         !ui.free &&
-        ((airwayLabels && ctx.frameArea.clientHeight > w * 1.17) ||
+        ((groupLabels && ctx.frameArea.clientHeight > w * 1.07) ||
+          (airwayLabels && ctx.frameArea.clientHeight > w * 1.17) ||
           (abdominalLabels && ctx.frameArea.clientHeight > w * 0.94) ||
           (((ui.study && !ui.only && !ui.cut && !ui.focus) || lobeLabels) &&
             ctx.frameArea.clientHeight > w * 1.08));
@@ -1411,13 +1459,24 @@
           prev = t;
           const el = label(item);
           const width = Math.min(
-            lobeLabels && !vertical ? 119 : 137,
+            lobeLabels && !vertical ? 119 : groupLabels ? 175 : 145,
             w *
-              (portraitDiagram ? 0.314 : vertical ? 0.338 : tight ? (airwayStudy(ui.only) ? 0.276 : 0.237) : 0.2),
+              (portraitDiagram
+                ? 0.314
+                : vertical
+                  ? 0.338
+                  : tight
+                    ? airwayStudy(ui.only)
+                      ? 0.276
+                      : 0.237
+                    : groupLabels
+                      ? 0.228
+                      : 0.2),
           );
           const lead = Math.min(w * (lobeLabels ? 0.486 : 0.415), w * 0.5 - 11);
           const distance = centerColumn ? 0 : portraitDiagram ? 0.312 : 0.245;
-          const textWidth = vertical && (abdominalLabels || airwayLabels) ? Math.min(width + 18, w * 0.43) : width;
+          const textWidth =
+            vertical && (abdominalLabels || airwayLabels || groupLabels) ? Math.min(width + 18, w * 0.43) : width;
           const x = vertical
             ? w * 0.5 + sign * (w * distance + textWidth * 0.5)
             : i
@@ -1611,7 +1670,11 @@
         state.activeScale === 3 &&
         !state.subFocus &&
         (view.only === 'organ_lungs' || !!ref.byKey.get(view.only)?.lungStudy);
-      const allowed = (k) => validStudy(k, state.activeScale, state.subFocus);
+      const concept = state.activeScale === 1 && !ui.study ? catalog.study(view.only) : null;
+      const allowed = (k) =>
+        validStudy(k, state.activeScale, state.subFocus) &&
+        (!catalog.concepts.has(k) || k === concept?.key) &&
+        (!concept || k === concept.key || (ref.byKey.has(k) && concept.include(ref.byKey.get(k))));
       const accepted = (k) =>
         allowed(k) &&
         (catalog.book.has(k) || arteryScope(k) || airwayStudy(k) || abdominalStudy(k)) &&
@@ -1621,6 +1684,7 @@
         ui.lungMode = view.lungMode;
       if (accepted(view.part)) ui.part = ref.byKey.get(view.part) || null;
       if (
+        concept ||
         (!ui.study &&
           allowed(view.only) &&
           (view.only === 'organ_lungs') === lung &&
@@ -1706,7 +1770,7 @@
             ? 'skin-split'
             : 'skin'
           : s.subFocus || 'L' + s.scale;
-      const component = catalog.book.has(s.component) ? s.component : '-';
+      const component = !catalog.concepts.has(s.only) && catalog.book.has(s.component) ? s.component : '-';
       const layers = STUDIO_LAYERS.map(([k]) => Math.round(100 * s.layers[k]));
       const bits = [s.context, s.inside, s.labels].map(Number).join('');
       const cut = s.cut ? [s.axis, Math.round(100 * s.depth), Number(s.flip)].join(',') : '-';
@@ -1758,8 +1822,21 @@
       if (component !== '-' && (!scene.nodeById.has(component) || !catalog.book.has(component))) return null;
       const isPart = (id) =>
         ref.byKey.has(id) && !!ref.byKey.get(id).skinStudy === study && !!ref.byKey.get(id).lungStudy === lung;
+      const concept = catalog.study(only);
+      if (
+        concept &&
+        (scope !== 'L1' ||
+          component !== '-' ||
+          where !== '-' ||
+          (part !== '-' && (!isPart(part) || !concept.include(ref.byKey.get(part)))) ||
+          (focus !== '-' && focus !== only && (!isPart(focus) || !concept.include(ref.byKey.get(focus)))))
+      )
+        return null;
       const valid = (id) =>
-        id === '-' || isPart(id) || (!study && (id === 'organ_lungs') === lung && Object.hasOwn(GROUPS, id));
+        id === '-' ||
+        concept?.key === id ||
+        isPart(id) ||
+        (!study && (id === 'organ_lungs') === lung && Object.hasOwn(GROUPS, id));
       if (
         lung &&
         (component !== 'organ_lungs' ||

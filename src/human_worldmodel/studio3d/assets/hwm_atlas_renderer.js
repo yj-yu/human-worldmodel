@@ -999,7 +999,7 @@
         let painted = false;
         for (const { batch, alpha, shift, members } of batches) {
           if ((batch.kind === 1 ? 2 : alpha < 0.998 ? 1 : 0) !== pass) continue;
-          surface(batch, alpha, members, false, tint, shift);
+          surface(batch, alpha, members, !!opt.trace && alpha < 0.13, tint, shift);
           painted = true;
         }
         if (painted && pass) composite(pass === 2);
@@ -2839,6 +2839,22 @@
         if (opt.include) {
           const selected = batch.parts.filter(opt.include);
           if (!selected.length) continue;
+          if (opt.trace) {
+            // Keep the member at its true coordinates. Surrounding members
+            // contribute context, never a label, hit, or opaque shadow.
+            const target = selected.find((p) => p.key === opt.trace.key);
+            if (target) batches.push({ batch, alpha, shift, members: [target] });
+            if (!tap && selected.length > Number(!!target)) {
+              const others = target ? selected.filter((p) => p !== target) : selected;
+              batches.push({
+                batch,
+                alpha: 0.095,
+                shift,
+                members: others.length === batch.parts.length ? null : others,
+              });
+            }
+            continue;
+          }
           // Preserve a single draw when the study includes the full batch.
           members = selected.length === batch.parts.length ? null : selected;
         }
@@ -3110,6 +3126,7 @@
         }
         if (
           opt.plane &&
+          !(opt.trace && alpha < 0.13) &&
           !(batch.parts[0].isLobe && alpha < 0.13) &&
           !(opt.arterialView && batch.kind === 6) &&
           !(opt.abdominalView > 1 && alpha < 0.13) &&

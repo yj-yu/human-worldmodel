@@ -25,6 +25,236 @@
   } = studio.AnatomyBook;
   const { studioControls, studioLabels, writeStudioSnapshot, applyStudioView, readStudioView, atlasViewCodes } =
     studio.ExplorerControls;
+  // Some thin sets are best read from above or below, not edge-on.
+  function conceptOrientation(key) {
+    if (key === 'FMA50454') return { yaw: 0.025, pitch: -1.23 };
+    if (['FMA55244', 'FMA7234', 'FMA7235', 'FMA7236', 'FMA7241', 'FMA7246'].includes(key))
+      return { yaw: 0.11, pitch: 1.24 };
+    if (key === 'FMA50801') return { yaw: -0.82, pitch: 0.21 };
+    if (key === 'FMA46565') return { yaw: 0.48, pitch: 0.09 };
+    if (key === 'FMA11343' || key === 'FMA11344') return { yaw: key === 'FMA11343' ? -1.11 : 1.11, pitch: 0.73 };
+    if (key === 'FMA54449' || key === 'FMA54450') return { yaw: key === 'FMA54449' ? -0.48 : 0.48, pitch: 0.075 };
+    if (key === 'FMA13478') return { yaw: 1.2, pitch: 0.05 };
+    return { yaw: 0.225, pitch: 0.075 };
+  }
+  // Fit actual vertices to four frustum planes. Each pair of opposite
+  // planes gives both the required distance and an offset to center the
+  // silhouette. Using a rotated world AABB leaves excessive empty space
+  // for oblique views, e.g. an eye socket or the arch of a foot.
+  function conceptFrame(ref, group, aspect) {
+    const pose = conceptOrientation(group.key);
+    const center = group.bounds.center;
+    const v = new MathLib.OrbitCamera(pose).getViewMatrix();
+    const slope = Math.tan((17.5 * Math.PI) / 180);
+    const ax = 1 / (slope * aspect * (aspect < 0.94 ? 0.846 : 0.681)),
+      ay = 1 / (slope * 0.825);
+    let left = -Infinity,
+      right = -Infinity,
+      bottom = -Infinity,
+      top = -Infinity,
+      near = -Infinity;
+    for (const p of group.parts) {
+      const xyz = ref.groups.get(p.group).geometry.positions;
+      for (let j = p.vertex * 3, end = j + p.n * 3; j < end; j += 3) {
+        const x = xyz[j] - center[0],
+          y = xyz[j + 1] - center[1],
+          z = xyz[j + 2] - center[2];
+        const X = (x * v[0] + y * v[4] + z * v[8]) * ax,
+          Y = (x * v[1] + y * v[5] + z * v[9]) * ay,
+          Z = x * v[2] + y * v[6] + z * v[10];
+        left = Math.max(left, Z - X);
+        right = Math.max(right, Z + X);
+        bottom = Math.max(bottom, Z - Y);
+        top = Math.max(top, Z + Y);
+        near = Math.max(near, Z);
+      }
+    }
+    const dx = (right - left) / 2 / ax,
+      dy = (top - bottom) / 2 / ay;
+    const target = Array.from(center, (pos, i) => pos + dx * v[i * 4] + dy * v[i * 4 + 1]);
+    const radius = Math.max((left + right) / 2, (bottom + top) / 2, near * 1.17, 0.0035);
+    return { ...pose, target, radius, fovDeg: 35 };
+  }
+  const countParts = (n) => n.toLocaleString('en') + (language.ko ? '개 요소' : n === 1 ? ' part' : ' parts');
+  function conceptDescription(group) {
+    if (group.key === 'FMA50454')
+      return language.ko
+        ? '이 분류에는 교통동맥 등 다섯 부분이 속합니다. 주변 뇌동맥을 함께 보면 혈관이 고리로 이어지는 위치를 확인할 수 있습니다.'
+        : 'This group covers five segments. Include the surrounding cerebral arteries to see where the segments join the ring.';
+    if (group.lowBranches)
+      return language.ko
+        ? '원자료 분류에 오른쪽 신장 부근의 혈관도 포함됩니다. 흉부만 보려면 폐혈관 보기를 이용하세요.'
+        : 'This source group also includes vessels near the right kidney. Use the pulmonary view to examine the chest alone.';
+    return language.ko
+      ? '원자료의 분류에 속한 요소입니다. 하나를 선택하면 주변이 흐려지고 선택한 구조의 위치가 드러납니다.'
+      : 'This group follows the source classification. Pick a part to reveal its position within the group.';
+  }
+  function resetConcept(ctx, group) {
+    const { $, ui, fit, refresh } = ctx;
+    ui.part = null;
+    ui.hover = null;
+    $('mobile-selection').hidden = true;
+    if (ui.focus !== group.key) fit(group.key);
+    refresh();
+  }
+  function syncConcept(ctx, group) {
+    const { $, ui, shell, small } = ctx;
+    const button = $('concept-mode');
+    shell.classList.toggle('concept-study', !!group);
+    button.hidden = !group;
+    if (!group) return;
+    const title = language.primary(group);
+    const action = ui.part ? (language.ko ? '전체 보기' : 'Show all') : countParts(group.parts.length);
+    button.firstElementChild.textContent = title;
+    button.lastElementChild.textContent = action;
+    button.title = title + ' · ' + group.key + ' · ' + action;
+    button.onclick = () => {
+      if (ui.part) {
+        resetConcept(ctx, group);
+        return;
+      }
+      ui.hideRight = false;
+      shell.classList.remove('hide-right');
+      $('reopen').hidden = true;
+      if (small.matches) ctx.setSheet('inspect');
+      const target = $('concept-filter') || $('related').querySelector('button');
+      if (target) {
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: 'nearest' });
+      }
+    };
+    $('reference-type').textContent = 'BodyParts3D 4.0 · ' + group.key;
+    $('stage-note').textContent = ui.cut ? t('Section') : countParts(group.parts.length);
+  }
+  // Paginate in place. A large parent can include all 2,234 parts.
+  function conceptList(ctx, group, section, make) {
+    const { ui, catalog, press } = ctx;
+    const selected = ui.part;
+    if (!selected && group.key === 'FMA50454') {
+      const ring = make(
+        'button',
+        language.ko ? '주변 뇌동맥과 함께 보기' : 'See surrounding arteries',
+        'open-study',
+      );
+      ring.onclick = () => ctx.openChapter('brain') && ctx.changeBrain('circle', false);
+      ring.insertAdjacentHTML('beforeend', icon('arrow'));
+      section.append(ring);
+    }
+    if (selected || group.lowBranches) {
+      const link = make(
+        'button',
+        selected
+          ? (language.ko ? '전체 보기' : 'Show all') + ' · ' + countParts(group.parts.length)
+          : t('Pulmonary vessels'),
+        'open-related',
+      );
+      if (!selected)
+        link.onclick = () => ctx.openChapter('respiratory') && ctx.lung.airwayChange('pulmonary_vessels', false);
+      else link.onclick = () => resetConcept(ctx, group);
+      link.insertAdjacentHTML('beforeend', icon('arrow'));
+      section.append(link);
+    }
+    const parts = group.parts,
+      pageSize = 9;
+    const box = make('div', '', 'concept-parts');
+    const bar = make('div', '', 'concept-paging');
+    const status = make('span', '');
+    status.setAttribute('aria-live', 'polite');
+    const rows = make('div', '', 'concept-rows');
+    const previous = make('button', ''),
+      next = make('button', '');
+    previous.innerHTML = next.innerHTML = icon('arrow');
+    previous.setAttribute('aria-label', language.ko ? '이전 요소' : 'Previous parts');
+    next.setAttribute('aria-label', language.ko ? '다음 요소' : 'Next parts');
+    let list = parts;
+    let index = Math.max(0, Math.floor(parts.indexOf(selected) / pageSize) * pageSize);
+    if (parts.length > pageSize) {
+      const filter = make('input', '');
+      filter.id = 'concept-filter';
+      filter.type = 'search';
+      filter.placeholder = language.ko ? '이 분류에서 검색' : 'Find in this group';
+      filter.setAttribute('aria-label', filter.placeholder);
+      filter.oninput = () => {
+        const tokens = filter.value.toLowerCase().trim().split(/\s+/);
+        list = parts.filter((p) => tokens.every((token) => catalog.book.get(p.key).words.includes(token)));
+        index = 0;
+        page();
+      };
+      previous.onclick = () => {
+        index -= pageSize;
+        page();
+      };
+      next.onclick = () => {
+        index += pageSize;
+        page();
+      };
+      box.append(filter);
+      bar.append(status, previous, next);
+    } else bar.append(status);
+    box.append(bar, rows);
+    section.append(box);
+    function page() {
+      previous.disabled = index <= 0;
+      next.disabled = index + pageSize >= list.length;
+      status.textContent = !list.length
+        ? t('No matching structures')
+        : list.length <= pageSize
+          ? countParts(list.length)
+          : index + 1 + '–' + Math.min(index + pageSize, list.length) + ' / ' + list.length;
+      rows.replaceChildren();
+      for (const part of list.slice(index, index + pageSize)) {
+        const item = catalog.book.get(part.key);
+        const row = make('button', '');
+        row.dataset.conceptPart = part.key;
+        row.title = language.subtitle(item);
+        const finish = part.group === 'liver' || part.group === 'cerebral arteries' ? null : partFinish(part);
+        row.style.setProperty(
+          '--swatch',
+          finish ? 'rgb(' + finish.slice(0, 3).join(',') + ')' : refGroups[part.group][1],
+        );
+        row.append(make('span', language.primary(item)), make('small', item.key));
+        press(row, part === selected);
+        row.onclick = () => {
+          ctx.setSheet(null);
+          if (part === selected) resetConcept(ctx, group);
+          else ctx.tap(part.key);
+        };
+        rows.append(row);
+      }
+    }
+    page();
+    const note = make(
+      'p',
+      language.ko
+        ? 'BodyParts3D 4.0의 ISA·part-of 소속을 합쳤습니다. 일부 구조만 포함될 수 있습니다.'
+        : 'Groups combine the BodyParts3D 4.0 IS-A and part-of tables. Coverage may be partial.',
+      'concept-note',
+    );
+    box.append(note);
+  }
+  function parentList(ctx, part, section, make) {
+    const parents = ctx.catalog.containing(part.key);
+    if (!parents.length) return;
+    const links = make('details', '', 'nearby concept-parents');
+    links.append(make('summary', (language.ko ? 'FMA 분류' : 'FMA groups') + ' · ' + parents.length));
+    links.ontoggle = () => {
+      if (!links.open || links.childElementCount > 1) return;
+      for (const group of parents) {
+        const row = make('button', '');
+        row.dataset.concept = group.key;
+        row.append(
+          make('span', language.primary(group)),
+          make('small', group.key + ' · ' + countParts(group.offsets.length)),
+        );
+        row.onclick = () => {
+          ctx.visit(group.key);
+          ctx.$('hwm-right-dock').scrollTop = 0;
+        };
+        links.append(row);
+      }
+    };
+    section.append(links);
+  }
   function studioCell(ctx) {
     const { $, all, press, ui, state, scene, catalog, choose, setSheet, refreshFrame, framePreset, activeCamera } =
       ctx;
@@ -659,7 +889,8 @@
       lastPick: null,
       custom: false,
     };
-    const entry = () => catalog.book.get(ui.part?.key || scene.selectedComponentId);
+    const entry = () =>
+      catalog.book.get(ui.part?.key || catalog.concepts.get(ui.only)?.key || scene.selectedComponentId);
     const selectedKey = () => entry()?.key || '';
     const canUseMesh = () =>
       !!ref &&
@@ -944,6 +1175,15 @@
         if (ui.study && !ui.only && !ui.inside && !ui.cut && part.detailBounds) return part.detailBounds;
         return part.bounds;
       }
+      const concept = catalog.study(key);
+      if (concept) {
+        if (!concept.bounds) {
+          const vertices = [];
+          for (const p of concept.parts) vertices.push(...p.bounds.min, ...p.bounds.max);
+          concept.bounds = MathLib.computeBounds(vertices);
+        }
+        return concept.bounds;
+      }
       const list = GROUPS[key];
       if (list && ref) {
         const vertices = [];
@@ -995,6 +1235,9 @@
               fly({ ...local, ...pose, radius }, now);
             }
             return;
+          }
+          if (catalog.concepts.has(key)) {
+            view = conceptFrame(ref, catalog.study(key), vf());
           }
           if (key === 'dermal_shell' || key === 'vasculature_aorta_vc' || key === 'FJ2810')
             view = baseView(Scenes5.CAMERA_PRESETS.L1);
@@ -1244,7 +1487,12 @@
         }
         if (state.activeScale === 2 && L.muscles > 0.98 && L.skeleton < 0.1) mask.skull = 0.46;
         const only = ref.byKey.get(ui.only);
-        const scope = ui.only ? GROUPS[ui.only] : state.subFocus ? GROUPS['organ_' + state.subFocus] : null;
+        const concept = catalog.study(ui.only);
+        const scope = ui.only
+          ? concept?.groups || GROUPS[ui.only]
+          : state.subFocus
+            ? GROUPS['organ_' + state.subFocus]
+            : null;
         if (only) mask[only.group] = 1;
         else if (scope) {
           for (const g of ref.groups.keys()) mask[g] = scope.includes(g) ? 1 : 0;
@@ -1258,13 +1506,14 @@
         const phase = ((frame.time * clamp(Number.isFinite(hr) ? hr : 60, 25, 220)) / 60) % 1;
         const beat = phase > 0.4 ? 0 : Math.pow(Math.sin((phase * Math.PI) / 0.4), 2);
         const airway = airwayStudy(ui.only);
-        ui.beat = ui.where || ui.flow || airway || !renderer.webgl2 ? 0 : beat;
+        ui.beat = ui.where || ui.flow || airway || concept || !renderer.webgl2 ? 0 : beat;
         const motion = inMotion() && (!renderer.webgl2 || state.isSoftwareRenderer || !state.subFocus);
         ref.render(camera, {
           arterialView,
           abdominalView,
-          include: airway?.include,
-          keepDetail: !!airway,
+          include: concept?.include || airway?.include,
+          trace: concept && ui.part,
+          keepDetail: !!airway || concept?.triangles <= 235000 || !!(concept && ui.part),
           spread: abdomen.spread(),
           flow: circulation.current(),
           where: ui.where,
@@ -1326,12 +1575,24 @@
       const item = catalog.book.get(key);
       if (!item) return false;
       const { part } = item;
+      if (item.offsets && scene.customMeshes.size) {
+        showToast('Revert the custom mesh to explore reference parts.');
+        return false;
+      }
       saveView();
       closeSearch();
       setSheet(null);
       if (part?.skinStudy) {
         ui.history.pop();
         return showSkin(part.key, auto);
+      }
+      if (item.offsets) {
+        setScale(1, true);
+        ui.only = key;
+        ui.hideRight = false;
+        refresh();
+        fit(key);
+        return true;
       }
       if (ui.study) setScale(1, true);
       if (part) {
@@ -1458,8 +1719,8 @@
         visit(key);
         return;
       }
+      ui.read = 'metrics';
       choose(key);
-      readings('metrics');
       if (small.matches) {
         $('tap-label').firstElementChild.textContent = entry() ? language.primary(entry()) : t('Selection');
         $('tap-isolate').hidden = $('isolate').disabled;
@@ -1509,7 +1770,7 @@
         visit(key);
         return;
       }
-      if (!ui.part && !GROUPS[key] && canUseMesh()) {
+      if (!ui.part && !GROUPS[key] && !catalog.concepts.has(key) && canUseMesh()) {
         visit(key);
         return;
       }
@@ -1531,7 +1792,13 @@
         (arteryScope(ui.only) || abdominalStudy(ui.only) || airwayStudy(ui.only)) && !ui.part
           ? ui.only
           : selectedKey();
-      if (!cell.component(key) && (!key || !canUseMesh() || (ui.study && !ui.part) || (!ui.part && !GROUPS[key])))
+      if (
+        !cell.component(key) &&
+        (!key ||
+          !canUseMesh() ||
+          (ui.study && !ui.part) ||
+          (!ui.part && !GROUPS[key] && !catalog.concepts.has(key)))
+      )
         return;
       if (ui.only === key) {
         restoreView();
@@ -1573,10 +1840,15 @@
       }
       if (id === 'index' || id === 'layers' || id === 'simulate') switchTab(id);
     }
+    const tabOffsets = new Map();
     function switchTab(panel) {
+      const pages = $('dock-pages');
+      if (pages.clientHeight) tabOffsets.set(ui.panel, pages.scrollTop);
       ui.panel = panel;
       all('.tab-content').forEach((p) => (p.hidden = p.id !== panel));
       all('[data-panel]').forEach((b) => press(b, b.dataset.panel === panel));
+      pages.scrollTop = tabOffsets.get(panel) || 0;
+      if (panel === 'index') bookNav.reveal();
     }
     function readings(key) {
       ui.read = key;
@@ -1639,6 +1911,7 @@
         : GUIDE[info.key] || GUIDE[mapped] || (p ? nearby(p) : []);
       const arterial = !p && arteryScope(ui.only);
       const circle = ui.only === 'cerebral_circle';
+      const concept = catalog.study(ui.only);
       const organStudy = abdominalStudy(ui.only);
       const airway = airwayStudy(ui.only);
       const alt = !p && (organStudy || airway);
@@ -1662,6 +1935,9 @@
         desc = language.about(p ? info.key : 'skin', p?.about || guide);
       } else if (p) {
         tag = [language.region(p.lungStudy ? 'Lung study' : p.group), p.fma, p.key].filter(Boolean).join(' · ');
+      } else if (concept) {
+        tag = 'BodyParts3D 4.0 · ' + concept.key;
+        desc = conceptDescription(concept);
       } else if (alt) {
         bilingual(alt.name, alt.ko);
         tag = t(alt.type === 1 ? 'Separate pieces · same scale' : 'Reference anatomy');
@@ -1720,7 +1996,7 @@
         b.lastElementChild.innerHTML = icon(hidden ? 'eyeOff' : 'eye');
         press(b.lastElementChild, !hidden);
       }
-      const anatomyOnly = ui.study || arteryScope(ui.only) || !!organStudy || !!airway;
+      const anatomyOnly = ui.study || arteryScope(ui.only) || !!organStudy || !!airway || !!concept;
       for (const el of all('[data-read]')) el.closest('nav').hidden = anatomyOnly;
       if (anatomyOnly) {
         $('hwm-inspector-panel').hidden = true;
@@ -1775,6 +2051,8 @@
           else lung.change('surface');
         };
         section.append(link);
+      } else if (concept) {
+        conceptList(controls, concept, section, make);
       } else if (canLocate(p) && !locator) {
         const link = make('button', 'Locate in body', 'open-related');
         link.insertAdjacentHTML('beforeend', icon('arrow'));
@@ -1865,7 +2143,7 @@
         section.append(pieces);
       }
       const targets =
-        organStudy || airway
+        organStudy || airway || concept
           ? []
           : [...(p && mapped ? [mapped] : []), ...(arterial ? [] : related)]
               .filter((k) => !step?.keys.includes(k))
@@ -1883,6 +2161,8 @@
         });
         section.append(links);
       }
+      if (p && !concept && !ui.study && !lung.active() && !ui.flow && canUseMesh())
+        parentList(controls, p, section, make);
       const panel = $('hwm-inspector-panel');
       let note = $('part-note');
       if (!note) {
@@ -1899,7 +2179,7 @@
             : 'Readings for ' + catalog.book.get(mapped)?.caption.toLowerCase() + ' · whole component'
           : t('Reference geometry only. No subject measurements are linked to this part.');
       panel.classList.toggle('unlinked', !!p && !mapped);
-      const isolated = canUseMesh() && (p || (!ui.study && GROUPS[info.key]));
+      const isolated = canUseMesh() && (p || concept || (!ui.study && GROUPS[info.key]));
       $('isolate').disabled = !isolated && !cell.component(info.key);
       press($('isolate'), (ui.only === info.key || arterial || !!alt) && !ui.where);
       $('restore').hidden = ui.history.length === 0;
@@ -1939,6 +2219,7 @@
         $('stage-note').textContent = t(
           circle ? 'Circle of Willis' : arterial || arteryScope(ui.only) ? 'Cerebral arteries' : 'Cortex',
         );
+      syncConcept(controls, concept);
       bookNav.sync();
       renderStatus();
       syncSection();
@@ -2011,6 +2292,7 @@
     const codes = atlasViewCodes({ ...controls, closeSearch });
     controls.codes = codes;
     const bookNav = studioChapters({ ...controls, closeSearch });
+    controls.openChapter = bookNav.open;
     function localize(code) {
       language.set(code);
       closeSearch();

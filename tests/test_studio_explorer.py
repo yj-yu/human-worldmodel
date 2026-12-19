@@ -712,6 +712,40 @@ def test_lung_section_and_laryngeal_landmarks(studio):
     assert page.evaluate("view.getViewCode()") == code
 
 
+def test_fma_lookup_highlight_and_view_restore(studio):
+    page, _ = studio
+    open_studio(page, "#FMA46565")
+    page.evaluate("app.setAnimationPaused(true)")
+    page.wait_for_selector(".callout[data-key=FJ3200]:visible")
+    assert page.evaluate("view.getSelection()") == "FMA46565"
+    assert page.locator("[data-concept-part]").count() == 9
+    page.fill("#concept-filter", "FJ3200")
+    assert page.locator("[data-concept-part]").count() == 1
+    page.click("[data-concept-part=FJ3200]")
+    page.wait_for_selector(".callout.active[data-key=FJ3200]:visible")
+    assert page.locator(".callout:visible").count() == 1
+    assert not page.is_visible("#hwm-inspector-panel")
+    code = page.evaluate("view.getViewCode()")
+    assert "/FJ3200/FMA46565/" in code
+    for before, after in [("L1", "L2"), ("FJ3200", "FJ1655"), ("FMA46565", "FMA50454")]:
+        assert not page.evaluate("s=>view.openViewCode(s)", code.replace(before, after))
+    page.click("#concept-mode")
+    assert page.evaluate("view.getSelection()") == "FMA46565"
+    page.fill("#find", "FMA:50454")
+    assert page.locator("#matches button").first.get_attribute("data-key") == "FMA50454"
+    page.press("#find", "Enter")
+    assert page.evaluate("view.getIsolated()") == "FMA50454"
+    assert page.locator("[data-concept-part]").count() == 5
+    page.click("#related .open-study")
+    assert page.evaluate("view.getIsolated()") == "cerebral_circle"
+    assert page.evaluate("s=>view.openViewCode(s)", code)
+    assert page.evaluate("view.getViewCode()") == code
+    page.click("#isolate")
+    assert page.evaluate("view.getIsolated()") == "FJ3200"
+    page.click("#restore")
+    assert page.evaluate("view.getViewCode()") == code
+
+
 def test_switching_to_simulation_preserves_the_atlas_view(studio):
     page, _ = studio
     open_studio(page, "#heart-section")

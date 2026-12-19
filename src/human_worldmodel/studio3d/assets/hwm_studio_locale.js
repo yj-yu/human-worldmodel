@@ -108,6 +108,7 @@
     'All branches': '전체',
     'Pulmonary arteries': '폐동맥',
     'Pulmonary veins': '폐정맥',
+    'Featured groups · Search all by ID': '대표 분류 · ID로 전체 검색',
     'Airway anatomy': '기도 구조',
     'Pulmonary vessels': '폐혈관',
     Larynx: '후두',
@@ -575,6 +576,7 @@
     'Organs & FEM': '장기와 FEM',
     Neural: '신경',
     Cellular: '세포',
+    'FMA groups': 'FMA 분류',
     'Lung study': '폐 모형',
     'Skin section': '피부 단면',
     airway: '기도',
@@ -676,7 +678,24 @@
     }
     const region = (key, inKorean = ko) => (inKorean && Object.hasOwn(groupKo, key) ? groupKo[key] : key);
     const subtitle = (item) =>
-      [secondary(item), region(item.scope), item.part?.fma, item.part?.key].filter(Boolean).join(' · ');
+      item.offsets
+        ? [
+            item.key,
+            '4.0',
+            item.offsets.length + (ko ? '개 요소' : item.offsets.length === 1 ? ' part' : ' parts'),
+            secondary(item),
+          ]
+            .filter(Boolean)
+            .join(' · ')
+        : [
+            secondary(item),
+            item.part?.lungStudy ? '3.0' : null,
+            region(item.scope),
+            item.part?.fma,
+            item.part?.key,
+          ]
+            .filter(Boolean)
+            .join(' · ');
     return {
       set,
       bind,

@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
   const studio = (root.HWMStudio = root.HWMStudio || {});
-  const { chapterImages } = studio.AtlasData;
+  const { chapterImages, FMA_INDEX } = studio.AtlasData;
   const { t, language } = studio.Language;
   const lineIcons = {
     search: 'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0Zm-1.7 4.6L21 21',
@@ -71,6 +71,173 @@
       dti_tracts: 'White matter',
     };
     return brief[node.component_id] || node.label_en.split(' (')[0].split(' [')[0];
+  }
+  // Labels for sets whose English concept is broader than any one member.
+  // Reuse translated FJ labels only if the concept and part are identical.
+  const conceptKo = {
+    FMA11343: '오른발',
+    FMA11344: '왼발',
+    FMA12516: '치아',
+    FMA13303: '상완골',
+    FMA13478: '척주',
+    FMA13894: '요추 추간판',
+    FMA13895: '경추 추간판',
+    FMA10455: '흉추 추간판',
+    FMA14334: '신장정맥',
+    FMA14337: '간정맥',
+    FMA14751: '신장동맥',
+    FMA14752: '오른쪽 신장동맥',
+    FMA14753: '왼쪽 신장동맥',
+    FMA14769: '간동맥',
+    FMA14771: '총간동맥',
+    FMA14778: '오른쪽 간동맥',
+    FMA14779: '왼쪽 간동맥',
+    FMA15414: '오른쪽 간문맥',
+    FMA15415: '왼쪽 간문맥',
+    FMA15746: '간 8분절',
+    FMA20394: '인체',
+    FMA228642: '전신 혈관',
+    FMA23881: '골격계',
+    FMA23889: '손목뼈',
+    FMA24728: '얼굴',
+    FMA265130: '호흡기',
+    FMA26661: '오른쪽 기관지 나무',
+    FMA26662: '왼쪽 기관지 나무',
+    FMA3734: '대동맥',
+    FMA3784: '내림대동맥',
+    FMA45621: '폐혈관계',
+    FMA45623: '체동맥계',
+    FMA45662: '하부 호흡기',
+    FMA45842: '폐동맥 분지',
+    FMA46565: '두개골',
+    FMA49893: '관상동맥',
+    FMA50039: '우관상동맥',
+    FMA50040: '좌관상동맥',
+    FMA49911: '오른쪽 하폐정맥',
+    FMA49913: '왼쪽 하폐정맥',
+    FMA49914: '오른쪽 상폐정맥',
+    FMA49916: '왼쪽 상폐정맥',
+    FMA50028: '전대뇌동맥',
+    FMA50031: '전대뇌동맥 가지',
+    FMA50081: '중대뇌동맥 가지',
+    FMA50586: '후대뇌동맥 가지',
+    FMA5018: '뼈',
+    FMA5022: '근육',
+    FMA50454: '윌리스동맥고리',
+    FMA50720: '동맥',
+    FMA50723: '정맥',
+    FMA50735: '간문맥',
+    FMA50801: '뇌',
+    FMA50863: '시신경',
+    FMA50872: '우폐동맥',
+    FMA50873: '좌폐동맥',
+    FMA50875: '오른쪽 시신경',
+    FMA50878: '왼쪽 시신경',
+    FMA52570: '뇌신경 가지',
+    FMA54449: '오른쪽 눈',
+    FMA54450: '왼쪽 눈',
+    FMA55244: '성대인대',
+    FMA5865: '뇌신경',
+    FMA61819: '왼쪽 대뇌반구',
+    FMA65132: '신경',
+    FMA66326: '폐동맥',
+    FMA66643: '폐정맥',
+    FMA66645: '문맥',
+    FMA67292: '오른쪽 대뇌반구',
+    FMA67498: '장기',
+    FMA67944: '소뇌',
+    FMA7088: '심장',
+    FMA71132: '위장관',
+    FMA7152: '소화계',
+    FMA7154: '머리',
+    FMA7158: '호흡계',
+    FMA7161: '심혈관계',
+    FMA7181: '몸통',
+    FMA7184: '하지',
+    FMA7185: '오른쪽 상지',
+    FMA7186: '왼쪽 상지',
+    FMA7187: '오른쪽 하지',
+    FMA7188: '왼쪽 하지',
+    FMA7197: '간',
+    FMA7200: '소장',
+    FMA7201: '대장',
+    FMA7203: '신장',
+    FMA7234: '삼첨판',
+    FMA7235: '승모판',
+    FMA7236: '대동맥판',
+    FMA7237: '삼첨판 판막엽',
+    FMA7241: '승모판 판막엽',
+    FMA7246: '폐동맥판',
+    FMA7309: '오른쪽 폐',
+    FMA7310: '왼쪽 폐',
+    FMA7333: '오른쪽 폐 상엽',
+    FMA7371: '왼쪽 폐 하엽',
+    FMA7482: '근골격계',
+    FMA7574: '늑골',
+    FMA9139: '흉추',
+    FMA9576: '흉부',
+    FMA9578: '골반',
+    FMA9611: '대퇴골',
+    FMA9713: '오른손',
+    FMA9714: '왼손',
+    FMA9826: '종격',
+    FMA9915: '경추',
+    FMA9921: '요추',
+  };
+  function addConcepts(book, entries, ref) {
+    const concepts = new Map(),
+      parents = new Map(),
+      searchable = entries.slice();
+    if (ref)
+      for (const [key, title, offsets] of FMA_INDEX) {
+        const single = offsets.length === 1 ? ref.parts[offsets[0]] : null;
+        const direct = single?.fma === key;
+        const ko = conceptKo[key] || (direct ? single.ko : '');
+        const fields = [key, title, ko];
+        if (key === 'FMA50454') fields.push('Circle of Willis', '대뇌동맥고리', '윌리스환');
+        const caption = title.charAt(0).toUpperCase() + title.slice(1);
+        const names = fields.filter(Boolean).map(canonical);
+        const concept = { key, caption, ko, offsets, scope: 'FMA', names, words: fields.join(' ').toLowerCase() };
+        concepts.set(key, concept);
+        book.set(key, concept);
+        if (!direct) searchable.push(concept);
+        if (offsets.length > 1)
+          for (const i of offsets) {
+            const part = ref.parts[i];
+            if (!parents.has(part.key)) parents.set(part.key, []);
+            parents.get(part.key).push(concept);
+          }
+      }
+    // Decoded motion parts have different array offsets. Membership is by
+    // stable FJ key in all visibility, picking, and rendering passes.
+    let cached = null;
+    function study(key) {
+      const concept = concepts.get(key);
+      if (!concept) return null;
+      if (cached?.key === key) return cached;
+      const parts = concept.offsets.map((i) => ref.parts[i]);
+      const ids = new Set(parts.map((p) => p.key));
+      const groups = [...new Set(parts.map((p) => p.group))];
+      const triangles = parts.reduce((total, p) => total + p.m, 0);
+      const lowBranches = parts.length < 300 && (ids.has('FJ2041') || ids.has('FJ2044'));
+      cached = { ...concept, parts, groups, triangles, lowBranches, include: (p) => ids.has(p.key) };
+      return cached;
+    }
+    function search(query) {
+      const q = canonical(query);
+      const code = concepts.get(q.toUpperCase());
+      if (!code) return findEntries(searchable, query);
+      // A separate 3.0 lung lobe can share the FMA code with 4.0 vessels.
+      const lobes = entries.filter((e) => e.part?.lungStudy && e.part.fma === code.key);
+      const members = code.offsets.map((i) => book.get(ref.parts[i].key));
+      return members.length === 1 && members[0].part.fma === code.key
+        ? [...lobes, ...members]
+        : [...lobes, code, ...members];
+    }
+    function containing(key) {
+      return (parents.get(key) || []).slice().sort((a, b) => a.offsets.length - b.offsets.length);
+    }
+    return { book, entries, concepts, study, containing, search };
   }
   // The original component identifiers are the only source of subject-specific readings.
   const OVERVIEW = { skin: 0.9, skeleton: 0, muscles: 0, organs: 0, vasculature: 1, nervous: 0 };
@@ -556,7 +723,7 @@
       .split(/\s+/)
       .map((t) => [t, terms.filter(([keys]) => keys.includes(t)).map(([, pattern]) => pattern)]);
     function score(row) {
-      if (row.names.includes(q)) return 0;
+      if (row.names.includes(q)) return topic && row.offsets ? 1 : 0;
       if (topic) {
         if (!topic.test(row.words)) return -1;
         if (
@@ -577,7 +744,11 @@
       .map((e) => [e, score(e)])
       .filter(([, s]) => s >= 0)
       .sort(
-        ([a, i], [b, j]) => i - j || Number(!!a.part) - Number(!!b.part) || a.caption.length - b.caption.length,
+        ([a, i], [b, j]) =>
+          i - j ||
+          Number(!!a.offsets) - Number(!!b.offsets) ||
+          Number(!!a.part) - Number(!!b.part) ||
+          a.caption.length - b.caption.length,
       )
       .map(([e]) => e);
   }
@@ -615,7 +786,7 @@
     }
     for (const p of ref?.parts || []) register(p.key, p.name, p.ko, p.group, p);
     for (const p of ref?.lungs?.parts || []) register(p.key, p.name, p.ko, 'Lung study', p);
-    return { book, entries, search: (query) => findEntries(entries, query) };
+    return addConcepts(book, entries, ref);
   }
   // One representative route through the upper body return and the heart.
   // Every stop highlights original surface or cavity IDs, never inferred flow,
@@ -917,6 +1088,16 @@
       }
       return '';
     }
+    let lastChapter = '';
+    function reveal() {
+      const b = buttons.get(current());
+      const pages = $('dock-pages');
+      if (ui.panel !== 'index' || !b || !pages.clientHeight) return;
+      const rect = b.getBoundingClientRect(),
+        area = pages.getBoundingClientRect();
+      if (rect.bottom > area.bottom) pages.scrollTop += rect.bottom - area.bottom + 6;
+      else if (rect.top < area.top) pages.scrollTop += rect.top - area.top - 6;
+    }
     function sync() {
       const key = current();
       for (const [id, b] of buttons) {
@@ -925,6 +1106,10 @@
         b.disabled = !!scene.customMeshes.size;
       }
       $('chapters').hidden = !ref || !!scene.customMeshes.size;
+      if (key !== lastChapter) {
+        reveal();
+        lastChapter = key;
+      }
     }
     function open(id) {
       if (!ref || scene.customMeshes.size) {
@@ -1021,7 +1206,7 @@
       window.addEventListener('hashchange', route);
       sync();
     }
-    return { mount, sync, route, open };
+    return { mount, sync, route, open, reveal };
   }
 
   studio.AnatomyBook = Object.freeze({
