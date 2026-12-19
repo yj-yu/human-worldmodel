@@ -81,6 +81,13 @@ VIEWS = {
     },
 }
 
+for region in ("chest", "abdomen", "forearm", "hand", "knee", "foot"):
+    VIEWS["vessels-" + region] = {
+        "region": region,
+        "layers": {"skin": 0.85, "vasculature": 1},
+        "mask": {"heart": 1, "coronary": 1, "hair": 0},
+    }
+
 
 def chapter_images(assets, data):
     with sync_playwright() as pw:
@@ -114,6 +121,7 @@ def chapter_images(assets, data):
             camera.minRadius = .0001;
             const images = {};
             for(const [key,options] of Object.entries(views)) {
+                if(options.region)options.view=AnatomyBook.vascularView(options.region);
                 if(key==="eye")options.include=AnatomyBook.eyeStudy("eye_globe").include;
                 if(key==="respiratory"){
                     const {groups,include}=AnatomyBook.airwayStudy("airways");

@@ -13,6 +13,7 @@
     layersAt,
     HEART_GROUPS,
     GROUPS,
+    vesselStudy,
     eyeStudy,
     eyeLandmarks,
     airwayStudy,
@@ -24,6 +25,8 @@
     makeCatalog,
     studioChapters,
     createCirculation,
+    vascularView,
+    vascularRegions,
   } = studio.AnatomyBook;
   const { studioControls, studioLabels, writeStudioSnapshot, applyStudioView, readStudioView, atlasViewCodes } =
     studio.ExplorerControls;
@@ -257,6 +260,203 @@
     };
     section.append(links);
   }
+  function vesselExplorer(ctx) {
+    const {
+      ui,
+      ref,
+      scene,
+      state,
+      shell,
+      all,
+      $,
+      press,
+      selectComponent,
+      canUseMesh,
+      saveView,
+      setSheet,
+      refresh,
+      fly,
+      canvas,
+      frameArea,
+    } = ctx;
+    const filters = { both: null, arteries: 'arterial_tree', veins: 'venous_tree' };
+    function mode() {
+      if (!canUseMesh() || ui.where || ui.study || ui.flow || state.activeScale !== 1 || state.subFocus)
+        return null;
+      const tree = vesselStudy(ui.only);
+      if (tree) return tree.mode;
+      const l = scene.targetLayerOpacities;
+      return !ui.only && l.vasculature > 0.7 && !l.organs && !l.muscles && !l.nervous && !l.skeleton
+        ? 'both'
+        : null;
+    }
+    // Recover the original bookmark after a view code is opened or restored.
+    // Panning away releases the bookmark. Orbit and zoom keep the same target.
+    function region(point = ctx.camera._fly?.dstTarget || ctx.camera.target) {
+      return Object.keys(vascularRegions).find((key) =>
+        vascularRegions[key][2].every((v, i) => Math.abs(v - point[i]) < 1e-6),
+      );
+    }
+    function frameLimit(point) {
+      const key = region(point);
+      return key ? vascularRegions[key][6] : 0.47;
+    }
+    function mark() {
+      const active = region();
+      for (const b of all('.vascular-regions [data-region]')) {
+        if (b.dataset.region === active) b.setAttribute('aria-current', 'true');
+        else b.removeAttribute('aria-current');
+      }
+    }
+    const guides = {
+      chest: [
+        'Chest',
+        '가슴',
+        'Follow the arch of the aorta above the heart. Blue pulmonary arteries branch toward the lungs. Red pulmonary veins return to the left atrium.',
+        '심장 위로 굽은 대동맥궁을 찾으세요. 파란색 폐동맥은 양쪽 폐로 갈라지고, 빨간색 폐정맥은 좌심방으로 돌아옵니다.',
+      ],
+      abdomen: [
+        'Abdomen',
+        '복부',
+        'Find the abdominal aorta and the inferior vena cava. The left renal vein crosses in front of the aorta.',
+        '복부 대동맥과 하대정맥을 찾으세요. 왼쪽 신장정맥은 대동맥 앞을 가로질러 하대정맥으로 이어집니다.',
+      ],
+      forearm: [
+        'Left forearm',
+        '왼쪽 아래팔',
+        'The radial artery runs toward the thumb and the ulnar artery toward the little finger. Switch to veins to follow the superficial network.',
+        '요골동맥은 엄지 쪽, 척골동맥은 새끼손가락 쪽을 지납니다. 정맥으로 바꿔 피부에 가까운 혈관을 따라가 보세요.',
+      ],
+      hand: [
+        'Left palm',
+        '왼쪽 손바닥',
+        'Find the two palmar arterial arches. Trace the branches toward the fingers, then turn the hand over to see the dorsal venous network.',
+        '손바닥의 얕은동맥활과 깊은동맥활에서 손가락으로 향하는 가지를 따라가 보세요. 손을 뒤집으면 손등의 정맥그물을 볼 수 있습니다.',
+      ],
+      knee: [
+        'Left knee',
+        '왼쪽 무릎',
+        'Look behind the knee at the popliteal artery and vein. Rotate to compare the smaller branches around the joint.',
+        '무릎 뒤쪽 오금동맥과 오금정맥을 찾아보세요. 옆으로 돌리면 관절 둘레를 지나는 가는 가지들이 보입니다.',
+      ],
+      foot: [
+        'Left foot',
+        '왼발',
+        'Find the dorsalis pedis artery on top of the foot. Rotate to the sole to see the plantar arch and branches to the toes.',
+        '발등동맥을 찾은 뒤 발바닥 쪽으로 돌려 보세요. 발바닥동맥활과 발가락으로 향하는 가지를 살펴볼 수 있습니다.',
+      ],
+    };
+    const overview = () =>
+      !ui.part && !!mode() && (!!vesselStudy(ui.only) || scene.selectedComponentId === 'dermal_shell');
+    function toggleSkin() {
+      saveView();
+      const next = scene.targetLayerOpacities.skin > 0.01 ? 0 : layersAt[1].skin;
+      scene.setLayerOpacity('skin', next);
+      scene.layerOpacities.skin = next;
+      ctx.syncLayerSlidersUI();
+      refresh();
+    }
+    function change(name) {
+      if (!ref || scene.customMeshes.size || !Object.hasOwn(filters, name)) return false;
+      const prev = mode();
+      if (prev === name) return true;
+      saveView();
+      ctx.closeSearch();
+      setSheet(null);
+      if (!prev) ctx.setScale(1, true);
+      const keep = ui.part && (name === 'both' || vesselStudy(filters[name]).include(ui.part));
+      Object.assign(ui, {
+        only: filters[name],
+        part: keep ? ui.part : null,
+        hover: null,
+        where: null,
+        focus: null,
+        free: true,
+        hideRight: false,
+      });
+      $('mobile-selection').hidden = true;
+      if (keep) refresh();
+      else selectComponent(name === 'both' ? 'dermal_shell' : 'vasculature_aorta_vc');
+      return true;
+    }
+    function frame(key) {
+      if (!Object.hasOwn(vascularRegions, key) || !mode()) return false;
+      saveView();
+      setSheet(null);
+      Object.assign(ui, { part: null, hover: null, focus: null, cut: false, rotate: false, free: true });
+      $('mobile-selection').hidden = true;
+      press($('rotate'), false);
+      selectComponent(ui.only ? 'vasculature_aorta_vc' : 'dermal_shell');
+      const aspect = canvas.clientWidth / Math.max(1, frameArea.clientHeight);
+      const pose = vascularView(key, aspect);
+      ui.restoredBasis = Math.min(aspect, frameLimit(pose.target));
+      fly(pose);
+      refresh();
+      return true;
+    }
+    function sync() {
+      const selected = mode();
+      const group = overview();
+      const skinHidden = scene.targetLayerOpacities.skin <= 0.01;
+      const focus = group ? 'Whole body' : 'Focus';
+      const isolate = group ? (skinHidden ? 'Show skin' : 'Hide skin') : 'Isolate';
+      for (const [id, label, shortcut] of [
+        ['focus', focus, 'F'],
+        ['isolate', isolate, 'I'],
+      ]) {
+        const button = $(id);
+        button.lastChild.nodeValue = t(label);
+        button.title = t(label) + ' (' + shortcut + ')';
+      }
+      if (group) {
+        $('isolate').disabled = false;
+        press($('isolate'), skinHidden);
+      }
+      shell.classList.toggle('vascular-study', !!selected);
+      $('vascular-mode').hidden = !selected;
+      if (!selected) return;
+      mark();
+      for (const b of all('[data-vessel]')) press(b, b.dataset.vessel === selected);
+      if (vesselStudy(ui.only) && !ui.cut) $('stage-note').textContent = language.primary(vesselStudy(ui.only));
+    }
+    function gallery(section, make) {
+      const nav = make('div', '', 'vascular-regions');
+      nav.setAttribute('role', 'group');
+      nav.setAttribute('aria-label', t('Explore by region'));
+      for (const [key, [en, ko]] of Object.entries(vascularRegions)) {
+        const button = make('button', '');
+        button.dataset.region = key;
+        const image = new Image(54, 54);
+        image.alt = '';
+        image.decoding = 'async';
+        image.src = chapterImages['vessels-' + key];
+        button.append(image, make('span', language.ko ? ko : en));
+        button.onclick = () => frame(key);
+        nav.append(button);
+      }
+      section.append(make('h3', t('Explore by region'), 'region-heading'), nav);
+    }
+    function bind() {
+      for (const b of all('[data-vessel]')) {
+        b.onclick = () => change(b.dataset.vessel);
+      }
+    }
+    return {
+      change,
+      frame,
+      sync,
+      mode,
+      bind,
+      gallery,
+      mark,
+      region,
+      frameLimit,
+      overview,
+      toggleSkin,
+      guide: () => guides[region()],
+    };
+  }
+
   function eyeExplorer(ctx) {
     const {
       ui,
@@ -1033,7 +1233,10 @@
     const entry = () =>
       ui.part
         ? catalog.book.get(ui.part.key)
-        : eyeStudy(ui.only) || catalog.concepts.get(ui.only) || catalog.book.get(scene.selectedComponentId);
+        : vesselStudy(ui.only) ||
+          eyeStudy(ui.only) ||
+          catalog.concepts.get(ui.only) ||
+          catalog.book.get(scene.selectedComponentId);
     const selectedKey = () => entry()?.key || '';
     const canUseMesh = () =>
       !!ref &&
@@ -1063,6 +1266,7 @@
       )
         return true;
       const isolated = ui.only || state.subFocus;
+      if (vesselStudy(ui.only)) return false;
       if (isolated)
         return (
           isolated === 'heart' ||
@@ -1385,7 +1589,7 @@
           if (catalog.concepts.has(key)) {
             view = conceptFrame(ref, catalog.study(key), vf());
           }
-          if (key === 'dermal_shell' || key === 'vasculature_aorta_vc' || key === 'FJ2810')
+          if (vesselStudy(key) || key === 'dermal_shell' || key === 'vasculature_aorta_vc' || key === 'FJ2810')
             view = baseView(Scenes5.CAMERA_PRESETS.L1);
           if (key === 'organ_lungs') view = lung.view(vf());
           if (eyeStudy(key)) view = eye.view(key, vf());
@@ -1426,6 +1630,7 @@
         ui.focus ||
         { heart: 'organ_heart', liver: 'organ_liver' }[state.subFocus] ||
         (state.activeScale === 4 ? 'brain_cortex' : state.activeScale === 3 ? 'torso' : 'dermal_shell');
+      if (vesselStudy(ui.only)) return selectedBounds('dermal_shell');
       if (ui.only === 'tract_digestive' && !ui.focus)
         return { min: [-0.18, 0.816, -0.08], max: [0.18, 1.28, 0.15] };
       if (skinSeparated() && !ui.focus) {
@@ -1647,6 +1852,8 @@
         else if (scope) {
           for (const g of ref.groups.keys()) mask[g] = scope.includes(g) ? 1 : 0;
         }
+        const tree = vesselStudy(ui.only);
+        if (tree) mask.skin = L.skin;
         const abdominalView = abdominalStudy(ui.only)?.type || 0;
         if (abdominalView === 2 || abdominalView === 3) mask.liver = 0.109;
         if (abdominalView === 4) mask.kidney = 0.113;
@@ -1657,7 +1864,7 @@
         const beat = phase > 0.4 ? 0 : Math.pow(Math.sin((phase * Math.PI) / 0.4), 2);
         const airway = airwayStudy(ui.only);
         const optics = eyeStudy(ui.only);
-        ui.beat = ui.where || ui.flow || optics || airway || concept || !renderer.webgl2 ? 0 : beat;
+        ui.beat = ui.where || ui.flow || tree || optics || airway || concept || !renderer.webgl2 ? 0 : beat;
         const motion = inMotion() && (!renderer.webgl2 || state.isSoftwareRenderer || !state.subFocus);
         ref.render(camera, {
           arterialView,
@@ -1868,6 +2075,7 @@
       refresh();
     }
     function tap(key) {
+      if (key === 'dermal_shell' && vessels.mode() === 'both') key = 'FJ2810';
       if (ui.flow) {
         visit(key);
         return;
@@ -1902,6 +2110,15 @@
       return true;
     }
     function focus() {
+      if (vessels.overview()) {
+        saveView();
+        ui.focus = null;
+        ui.free = false;
+        framePreset(activeCamera());
+        setSheet(null);
+        refresh();
+        return;
+      }
       if (ui.flow) {
         visit(ui.part.key);
         return;
@@ -1933,6 +2150,7 @@
       refresh();
     }
     function isolate() {
+      if (vessels.overview()) return vessels.toggleSkin();
       if (ui.flow) {
         visit(ui.part.key);
         return;
@@ -2085,7 +2303,10 @@
       const organStudy = abdominalStudy(ui.only);
       const airway = airwayStudy(ui.only);
       const optics = eyeStudy(ui.only);
-      const alt = !p && (organStudy || airway || optics);
+      const tree = vesselStudy(ui.only);
+      const overview = vessels.overview() && !tree;
+      const regionGuide = (overview || (tree && !p)) && vessels.guide();
+      const alt = !p && (organStudy || airway || optics || tree);
       const renalCut = !p && abdomen.organ() === 'kidneys' && abdomen.mode() === 'section';
       let heading = language.primary(info),
         sub = language.secondary(info);
@@ -2114,6 +2335,15 @@
         if (section) bilingual('Eye section', '안구 단면');
         tag = t(ui.only === 'eye_optics' ? 'Separate pieces · same scale' : 'Illustrative color and vessels');
         if (section) desc = language.about('eye_section', ABOUT.eye_section);
+      } else if (regionGuide) {
+        const [en, ko, enText, koText] = regionGuide;
+        bilingual(en, ko);
+        tag = tree ? language.primary(tree) : t('All vessels');
+        desc = language.ko ? koText : enText;
+      } else if (overview) {
+        bilingual('Circulation', '혈액 순환');
+        tag = t('1,034 vessel meshes');
+        desc = language.about('vascular', ABOUT.vascular);
       } else if (alt) {
         bilingual(alt.name, alt.ko);
         tag = t(alt.type === 1 ? 'Separate pieces · same scale' : 'Reference anatomy');
@@ -2172,7 +2402,8 @@
         b.lastElementChild.innerHTML = icon(hidden ? 'eyeOff' : 'eye');
         press(b.lastElementChild, !hidden);
       }
-      const anatomyOnly = ui.study || arteryScope(ui.only) || !!organStudy || !!optics || !!airway || !!concept;
+      const anatomyOnly =
+        ui.study || !!tree || arteryScope(ui.only) || !!organStudy || !!optics || !!airway || !!concept;
       for (const el of all('[data-read]')) el.closest('nav').hidden = anatomyOnly;
       if (anatomyOnly) {
         $('hwm-inspector-panel').hidden = true;
@@ -2275,6 +2506,8 @@
         other.insertAdjacentHTML('beforeend', icon('arrow'));
         other.onclick = () => changeBrain(arterial ? 'surface' : 'arteries');
         section.append(other);
+      } else if ((tree && !p) || (overview && regionGuide)) {
+        vessels.gallery(section, make);
       } else if (mapped === 'dermal_shell' && canUseMesh()) {
         const study = make('button', 'Explore skin & hair', 'open-study');
         study.insertAdjacentHTML('beforeend', icon('arrow'));
@@ -2285,6 +2518,7 @@
         link.onclick = () => visit('organ_heart');
         section.append(link);
       }
+      if (overview && !regionGuide) vessels.gallery(section, make);
       if ((mapped === 'organ_lungs' || airway) && canUseMesh() && !lung.active()) {
         const link = make('button', 'Explore lung lobes', 'open-study');
         link.insertAdjacentHTML('beforeend', icon('arrow'));
@@ -2326,7 +2560,7 @@
         section.append(pieces);
       }
       const targets =
-        organStudy || airway || optics || concept
+        tree || organStudy || airway || optics || concept
           ? []
           : [...(p && mapped ? [mapped] : []), ...(arterial ? [] : related)]
               .filter((k) => !step?.keys.includes(k))
@@ -2353,14 +2587,16 @@
         note.id = 'part-note';
         panel.prepend(note);
       }
-      note.hidden = !p;
-      note.textContent = !p
-        ? ''
-        : mapped
-          ? language.ko
-            ? language.primary(catalog.book.get(mapped)) + ' 전체에 대한 지표입니다.'
-            : 'Readings for ' + catalog.book.get(mapped)?.caption.toLowerCase() + ' · whole component'
-          : t('Reference geometry only. No subject measurements are linked to this part.');
+      note.hidden = !p && !overview;
+      note.textContent = overview
+        ? t('Model readings for the skin')
+        : !p
+          ? ''
+          : mapped
+            ? language.ko
+              ? language.primary(catalog.book.get(mapped)) + ' 전체에 대한 지표입니다.'
+              : 'Readings for ' + catalog.book.get(mapped)?.caption.toLowerCase() + ' · whole component'
+            : t('Reference geometry only. No subject measurements are linked to this part.');
       panel.classList.toggle('unlinked', !!p && !mapped);
       const isolated = canUseMesh() && (p || concept || (!ui.study && GROUPS[info.key]));
       $('isolate').disabled = !isolated && !cell.component(info.key);
@@ -2399,6 +2635,7 @@
       lung.sync();
       abdomen.sync();
       eye.sync();
+      vessels.sync();
       if (brainMode() && !ui.cut)
         $('stage-note').textContent = t(
           circle ? 'Circle of Willis' : arterial || arteryScope(ui.only) ? 'Cerebral arteries' : 'Cortex',
@@ -2464,6 +2701,8 @@
       saveView,
       renderer,
     };
+    const vessels = vesselExplorer(controls);
+    controls.vessels = vessels;
     const eye = eyeExplorer(controls);
     controls.eye = eye;
     const lung = lungExplorer(controls);
@@ -2526,6 +2765,7 @@
       bind();
       circulation.bind();
       eye.bind();
+      vessels.bind();
       lung.bind();
       abdomen.bind();
       for (const b of all('[data-brain-mode]')) b.onclick = () => changeBrain(b.dataset.brainMode);
@@ -2587,6 +2827,9 @@
       setAbdominalMode: abdomen.change,
       getEyeMode: eye.mode,
       setEyeMode: eye.change,
+      getVesselMode: vessels.mode,
+      setVesselMode: vessels.change,
+      showVesselRegion: vessels.frame,
       getBrainMode: brainMode,
       setBrainMode: changeBrain,
       getLungPartCount: () => ref?.lungs.parts.length || 0,

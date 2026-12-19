@@ -121,6 +121,26 @@ for (const [key, count] of Object.entries({
   assert.ok(AnatomyBook.GROUPS.vasculature_aorta_vc.includes(key));
   assert.equal(refGroups[key][0], 'vasculature');
 }
+// Classify by direction, including the pulmonary vessels and portal system.
+const trees = ['arterial_tree', 'venous_tree'].map(AnatomyBook.vesselStudy);
+for (const part of ref.parts) {
+  const expected = refGroups[part.group][2] === 4 ? 1 : 0;
+  assert.equal(trees.filter(tree => tree.include(part)).length, expected, part.key);
+}
+assert.ok(trees[0].include(ref.parts.find(p => p.key === 'FJ2966')));
+assert.ok(trees[1].include(ref.parts.find(p => p.key === 'FJ2925')));
+assert.ok(trees[1].include(ref.parts.find(p => p.key === 'FJ2404')));
+for (const [i,count,faces] of [[0, 639, 1_007_248], [1, 395, 955_504]]) {
+  const parts = ref.parts.filter(trees[i].include);
+  assert.equal(parts.length, count);
+  assert.equal(parts.reduce((acc,p) => acc + p.m, 0), faces);
+}
+assert.equal(Object.keys(AnatomyBook.vascularRegions).length, 6);
+for (const key of Object.keys(AnatomyBook.vascularRegions)) {
+  assert.match(AtlasData.chapterImages['vessels-' + key], /^data:image\/webp;base64,/);
+  const pose = AnatomyBook.vascularView(key, .57);
+  assert.ok(pose.target.every(Number.isFinite) && pose.radius > 0);
+}
 const arterial = ref.groups.get('cerebral arteries');
 assert.equal(arterial.parts.length, 149);
 assert.equal(arterial.triangles, 177838);

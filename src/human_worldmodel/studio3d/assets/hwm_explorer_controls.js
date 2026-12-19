@@ -11,6 +11,7 @@
     STUDIO_LAYERS,
     HEART_GROUPS,
     GROUPS,
+    vesselStudy,
     eyeStudy,
     eyeLandmarks,
     airwayStudy,
@@ -121,6 +122,7 @@
       if (preset) {
         const item =
           catalog.book.get(preset.part) ||
+          vesselStudy(preset.only) ||
           eyeStudy(preset.only) ||
           catalog.concepts.get(preset.only) ||
           catalog.book.get(preset.component || 'dermal_shell');
@@ -243,6 +245,12 @@
       }
     }
     function leaveConcept() {
+      if (vesselStudy(ui.only)) {
+        ui.only = null;
+        ui.focus = null;
+        ui.part = null;
+        return;
+      }
       if (!catalog.concepts.has(ui.only) && !eyeStudy(ui.only)) return;
       ui.only = null;
       ui.part = null;
@@ -476,6 +484,7 @@
       rotate(false);
       if (ui.focus) fit(ui.focus);
       else framePreset(activeCamera());
+      if (ctx.vessels.mode()) refresh();
     }
     let settle = 0;
     function moving() {
@@ -891,6 +900,51 @@
       FJ2074: 'Femoral artery',
       FJ2271: 'Brachial artery',
       FJ3564: 'Carotid artery',
+      FJ2219: 'Brachial artery',
+      FJ2086: 'Popliteal artery',
+      FJ2117: 'Popliteal vein',
+      FJ2103: 'Great saphenous',
+      FJ2102: 'Femoral vein',
+      FJ3441: 'Inferior vena cava',
+      FJ2220: 'Cephalic vein',
+      FJ2218: 'Basilic vein',
+      FJ2242: 'Radial artery',
+      FJ2258: 'Ulnar artery',
+      FJ2248: 'Superficial arch',
+      FJ2249: 'Venous arch',
+      FJ2228: 'Dorsal network',
+      FJ3479: 'Subclavian artery',
+      FJ2227: 'Deep arch',
+      FJ2229: 'Deep venous arch',
+      FJ2338: 'Thumb artery',
+      FJ2333: 'Index artery',
+      FJ2336: 'Little finger artery',
+      FJ2326: 'Middle finger vein',
+      FJ2321: 'Little finger vein',
+      FJ2324: 'Index vein',
+      FJ2214: 'Ant. interosseous',
+      FJ2234: 'Median forearm v.',
+      FJ2080: 'Lat. sup. genicular',
+      FJ2077: 'Med. inf. genicular',
+      FJ2107: 'Genicular vein',
+      FJ2125: 'Genicular vein',
+      FJ2087: 'Posterior tibial',
+      FJ2118: 'Posterior tibial v.',
+      FJ2085: 'Plantar arch',
+      FJ2092: 'Plantar digital',
+      FJ2185: 'Dorsal digital v.',
+      FJ2120: 'Plantar digital v.',
+      FJ2244: 'Radial vein',
+      FJ2260: 'Ulnar vein',
+      FJ2073: 'Dorsalis pedis',
+      FJ2059: 'Dorsal arch',
+      FJ2060: 'Dorsal arch',
+      FJ2082: 'Medial plantar',
+      FJ2079: 'Lateral plantar',
+      FJ2128: 'Plantar arch',
+      FJ2065: 'Anterior tibial',
+      FJ2183: 'Anterior tibial',
+      FJ2121: 'Small saphenous',
       FJ1464: 'Pectoralis major',
       FJ1467M: 'Deltoid',
       FJ1478M: 'Biceps',
@@ -1019,6 +1073,56 @@
       FJ3040: 'R. inf. PV',
       FJ2950: 'L. inf. PV',
     };
+    const vascularShort = {
+      FJ2271: 'Brachial',
+      FJ2219: 'Brachial',
+      FJ2220: 'Cephalic',
+      FJ2218: 'Basilic',
+      FJ3479: 'Subclavian',
+      FJ3411: 'Arch',
+      FJ3645: 'SVC',
+      FJ3441: 'IVC',
+      FJ2102: 'Femoral v.',
+      FJ2103: 'Great saph.',
+      FJ2248: 'Palm a.',
+      FJ2249: 'Palm v.',
+      FJ2227: 'Deep arch',
+      FJ2228: 'Dorsal v.',
+      FJ2229: 'Deep v.',
+      FJ2338: 'Thumb a.',
+      FJ2333: 'Index a.',
+      FJ2336: 'Little a.',
+      FJ2324: 'Index v.',
+      FJ2321: 'Little v.',
+      FJ2326: 'Middle v.',
+      FJ2242: 'Radial a.',
+      FJ2258: 'Ulnar a.',
+      FJ2244: 'Radial v.',
+      FJ2260: 'Ulnar v.',
+      FJ2214: 'AIA',
+      FJ2234: 'Median v.',
+      FJ2086: 'Popliteal a.',
+      FJ2117: 'Popliteal v.',
+      FJ2080: 'SLGA',
+      FJ2077: 'IMGA',
+      FJ2107: 'Genicular',
+      FJ2125: 'Genicular',
+      FJ2087: 'PTA',
+      FJ2118: 'PTV',
+      FJ2073: 'DPA',
+      FJ2085: 'Arch',
+      FJ2128: 'Plantar v.',
+      FJ2059: 'Dorsal v.',
+      FJ2060: 'Dorsal v.',
+      FJ2092: 'Digital a.',
+      FJ2185: 'Digital v.',
+      FJ2120: 'Digital v.',
+      FJ2121: 'Small saph.',
+      FJ2079: 'Lateral',
+      FJ2082: 'Medial',
+      FJ2065: 'ATA',
+      FJ2183: 'ATV',
+    };
     const vesselAbbrev = {
       FJ1654: 'ACA',
       FJ1655: 'AComA',
@@ -1122,6 +1226,48 @@
       biliary_tree: landmarks([2817, -1], [3079, 1], [3096, 1], [3123, -1], [3080, 1]),
       renal_vessels: landmarks([2038, -1], [2046, 1], [3477, 1], [3577, -1]),
       urinary_tract: landmarks([3145, 1], [3147, -1], [3144, 1], [3146, -1], [3149, 1], [3148, -1]),
+      arterial_tree: landmarks(
+        [3564, -1],
+        [3411, 1],
+        [2074, 1],
+        [2271, -1],
+        [1932, -1],
+        [3479, 1],
+        [2219, 1],
+        [2242, 1],
+        [2258, -1],
+        [2248, -1],
+        [2065, -1],
+        [2086, 1],
+        [2073, 1],
+        [2079, -1],
+        [2082, 1],
+        [2038, -1],
+        [2046, 1],
+        [1655, 1],
+        [1725, -1],
+      ),
+      venous_tree: landmarks(
+        [3645, -1],
+        [2220, 1],
+        [3441, -1],
+        [2102, 1],
+        [2103, -1],
+        [3477, 1],
+        [3577, -1],
+        [2415, 1],
+        [2218, -1],
+        [2244, 1],
+        [2260, -1],
+        [2249, 1],
+        [2228, -1],
+        [2117, 1],
+        [2183, -1],
+        [2121, 1],
+        [2059, 1],
+        [2060, 1],
+        [2128, -1],
+      ),
       cerebral_arteries: landmarks(
         [1682, -1],
         ['1682M', 1],
@@ -1204,6 +1350,34 @@
         ['FJ2818', 'FJ2818', 1],
       ],
     };
+    // Prioritize the region at the focal point. Other limbs may be visible
+    // in the margin of a wide display, but do not label them as local branches.
+    const vascularLandmarks = {
+      chest: [
+        [3411, 3479, 3564, 2924, 3019, 2966, 2723, 2631],
+        [3645, 3441, 2925, 3020, 3040, 2950],
+      ],
+      abdomen: [
+        [1932, 2038, 2046, 3078, 3081],
+        [3441, 3477, 3577, 1853, 3082, 2415, 2416],
+      ],
+      forearm: [
+        [2242, 2258, 2214, 2219],
+        [2220, 2218, 2244, 2260, 2234],
+      ],
+      hand: [
+        [2248, 2338, 2336, 2333, 2227],
+        [2228, 2324, 2249, 2321, 2229, 2326],
+      ],
+      knee: [
+        [2086, 2080, 2077, 2087, 2065],
+        [2117, 2103, 2107, 2125, 2118, 2121],
+      ],
+      foot: [
+        [2073, 2085, 2092, 2079, 2082],
+        [2059, 2128, 2185, 2120, 2060],
+      ],
+    };
     function anchorFor(p, goal) {
       const cacheKey = (goal ? goal.join('/') : 'center') + ':' + p.id;
       if (anchors.has(cacheKey)) return anchors.get(cacheKey);
@@ -1283,6 +1457,26 @@
       if (preset === 4 && ui.cut) preset = 'brainSection';
       let list = ui.only && !GROUPS[ui.only] ? [] : [...(refs[preset] || [])];
       const airway = airwayStudy(ui.only);
+      const treeMode = ctx.vessels.mode();
+      if (treeMode) {
+        const pair = vascularLandmarks[ctx.vessels.region()];
+        if (pair) {
+          const [a, v] = pair;
+          const ids =
+            treeMode === 'arteries'
+              ? a
+              : treeMode === 'veins'
+                ? v
+                : a
+                    .flatMap((id, i) => [id, v[i]])
+                    .concat(v.slice(a.length))
+                    .filter(Boolean);
+          list = ids.map((id, i) => ['FJ' + id, 'FJ' + id, i % 2 ? 1 : -1]);
+          if (treeMode === 'both' && pair === vascularLandmarks.chest) list.unshift(['organ_heart', 'FJ2428', 1]);
+        } else if (treeMode === 'both' && camera.radius < 1.7) {
+          list = [['organ_heart', 'FJ2428', 1], ...refs.arterial_tree, ...refs.venous_tree];
+        }
+      }
       if (eyeStudy(ui.only)) {
         const goals = eyeGoals[ctx.eye.mode()];
         list = eyeLandmarks(ui.only, ui.cut).map((key, i) => {
@@ -1508,6 +1702,7 @@
         for (const [key, el] of elements) if (!valid.has(key)) el.hidden = true;
         return;
       }
+      const vascular = !!ctx.vessels.mode();
       const sides = [[], []];
       for (const item of rows) {
         const dir = optical
@@ -1515,11 +1710,16 @@
             ? -1
             : 1
           : Math.abs(item.x - w * 0.5) >
-              w * (ui.only === 'cerebral_circle' || ui.only === 'vocal_folds' ? 0.021 : 0.1)
+              w * (vascular || ui.only === 'cerebral_circle' || ui.only === 'vocal_folds' ? 0.021 : 0.1)
             ? Math.sign(item.x - w * 0.5)
             : item.side || Math.sign(item.x - w * 0.5) || 1;
         const half = sides[dir === 1 ? 1 : 0];
         if (half.length >= cap || valid.has(item.key)) continue;
+        if (
+          vascular &&
+          sides.some((side) => side.some((s) => Math.hypot(s.x - item.x, s.y - item.y) < (tight ? 19 : 27)))
+        )
+          continue;
         if (!vertical && (dir === 1 ? w - item.x : item.x) < Math.min(96, w * 0.225)) continue;
         if (item.y < top - 33 || item.y > bottom + 12) continue;
         half.push(item);
@@ -1601,6 +1801,9 @@
           const avail = Math.abs(item.x - x);
           const vessel = vesselAbbrev[item.key.replace(/M$/, '')];
           const compact =
+            (vascular &&
+              Math.min(width, avail - 16) < 116 &&
+              (vascularShort[item.key] || airwayShort[item.key] || shortMedical[item.key])) ||
             (vessel && (tight || Math.min(avail - 16, width) < 147) ? vessel : '') ||
             (airwayStudy(ui.only) &&
               Math.min(width, vertical ? width : avail - 16) < 127 &&
@@ -1649,7 +1852,7 @@
             'aria-label',
             language.ko ? language.primary(itemEntry) + ' 살펴보기' : 'Inspect ' + item.label,
           );
-          el.title = language.hint(catalog.book.get(item.key), item.label);
+          el.title = vascular ? language.primary(itemEntry) : language.hint(itemEntry, item.label);
           const mw = vertical ? textWidth : Math.min(width, avail - 16);
           el.hidden = mw < 28;
           if (el.hidden) return;
@@ -1706,10 +1909,13 @@
   }
   // Compare the usable frame, excluding study tools and the lower toolbar.
   // Wide plates use more horizontal room than the tall whole-body view.
-  function frameBasis({ ui, state, canvas, frameArea }) {
+  function frameBasis({ ui, state, canvas, frameArea, vessels }, target) {
     const aspect = canvas.clientWidth / Math.max(1, frameArea.clientHeight);
-    const whole = ui.where === 'body' || (!ui.study && !ui.only && !ui.focus && state.activeScale <= 2);
-    const limit = ui.study && !ui.only && !ui.focus ? 1.22 : whole ? 0.47 : 1;
+    const whole =
+      ui.where === 'body' ||
+      (!ui.study && (!ui.only || vesselStudy(ui.only)) && !ui.focus && state.activeScale <= 2);
+    const limit =
+      ui.study && !ui.only && !ui.focus ? 1.22 : whole ? (vessels.mode() ? vessels.frameLimit(target) : 0.47) : 1;
     return MathLib.clamp(aspect, 0.1, limit);
   }
   function readStudioView(ctx) {
@@ -1796,16 +2002,24 @@
         !state.subFocus &&
         (view.only === 'organ_lungs' || !!ref.byKey.get(view.only)?.lungStudy);
       const concept = state.activeScale === 1 && !ui.study ? catalog.study(view.only) : null;
+      const tree = vesselStudy(view.only);
       const eye = eyeStudy(view.only);
       const allowed = (k) =>
         validStudy(k, state.activeScale, state.subFocus) &&
+        (!vesselStudy(k) || k === view.only) &&
+        (!tree || k === tree.key || (ref.byKey.has(k) && tree.include(ref.byKey.get(k)))) &&
         (!eyeStudy(k) || k === view.only) &&
         (!eye || k === eye.key || (ref.byKey.has(k) && eye.include(ref.byKey.get(k)))) &&
         (!catalog.concepts.has(k) || k === concept?.key) &&
         (!concept || k === concept.key || (ref.byKey.has(k) && concept.include(ref.byKey.get(k))));
       const accepted = (k) =>
         allowed(k) &&
-        (catalog.book.has(k) || arteryScope(k) || eyeStudy(k) || airwayStudy(k) || abdominalStudy(k)) &&
+        (catalog.book.has(k) ||
+          vesselStudy(k) ||
+          arteryScope(k) ||
+          eyeStudy(k) ||
+          airwayStudy(k) ||
+          abdominalStudy(k)) &&
         !!ref.byKey.get(k)?.skinStudy === ui.study &&
         (k === 'organ_lungs' || !!ref.byKey.get(k)?.lungStudy) === lung;
       if (lung && view.only === 'organ_lungs' && ['surface', 'inside', 'split'].includes(view.lungMode))
@@ -1857,7 +2071,7 @@
       c.fovY > 0.1 &&
       c.fovY < 2
     ) {
-      const basis = frameBasis(ctx);
+      const basis = frameBasis(ctx, c.target);
       const adjust =
         canUseMesh() &&
         Number.isFinite(c.basis) &&
@@ -1876,6 +2090,7 @@
       );
       ui.restoredBasis = basis;
       ui.free = true;
+      if (ctx.vessels.mode()) refresh();
     }
     return true;
   }
@@ -2225,7 +2440,9 @@
             : 'skin'
           : s.subFocus || 'L' + s.scale;
       const component =
-        !eyeStudy(s.only) && !catalog.concepts.has(s.only) && catalog.book.has(s.component) ? s.component : '-';
+        !vesselStudy(s.only) && !eyeStudy(s.only) && !catalog.concepts.has(s.only) && catalog.book.has(s.component)
+          ? s.component
+          : '-';
       const layers = STUDIO_LAYERS.map(([k]) => Math.round(100 * s.layers[k]));
       const bits = [s.context, s.inside, s.labels].map(Number).join('');
       const cut = s.cut ? [s.axis, Math.round(100 * s.depth), Number(s.flip)].join(',') : '-';
@@ -2302,6 +2519,16 @@
         return null;
       if ((part !== '-' && !isPart(part)) || !valid(only) || !valid(focus)) return null;
       if (!validStudy(only, scale, subFocus) || !validStudy(focus, scale, subFocus)) return null;
+      const tree = vesselStudy(only);
+      if (vesselStudy(focus) && focus !== only) return null;
+      if (
+        tree &&
+        (component !== '-' ||
+          where !== '-' ||
+          (part !== '-' && !tree.include(ref.byKey.get(part))) ||
+          (focus !== '-' && focus !== only && (!isPart(focus) || !tree.include(ref.byKey.get(focus)))))
+      )
+        return null;
       const eye = eyeStudy(only);
       if (eyeStudy(focus) && focus !== only) return null;
       if (

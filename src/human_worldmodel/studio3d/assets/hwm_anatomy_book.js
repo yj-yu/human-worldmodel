@@ -433,6 +433,7 @@
   const arteryScope = (key) => key === 'cerebral_arteries' || key === 'cerebral_circle';
   const abdominalStudy = (key) => (Object.hasOwn(ABDOMEN, key) ? ABDOMEN[key] : null);
   function validStudy(key, scale, sub) {
+    if (vesselStudy(key)) return scale === 1 && !sub;
     if (eyeStudy(key)) return scale === 4 && !sub;
     if (arteryScope(key)) return scale === 4;
     if (airwayStudy(key)) return scale === 3 && !sub;
@@ -466,6 +467,12 @@
     muscle_erector_spinae: 'These paired muscles run alongside the spine and help extend and stabilize the back.',
     muscle_biceps_triceps:
       'The biceps flexes the elbow and turns the forearm palm up. The triceps straightens the elbow.',
+    vascular:
+      'Compare arteries and veins from the same angle. In the lungs, blue arteries carry blood from the heart and red veins bring it back. Some branches are missing in the source.',
+    arterial_tree:
+      'Arteries carry blood away from the heart. Systemic arteries appear red. The blue pulmonary arteries carry blood to the lungs. The source model contains gaps between some segments.',
+    venous_tree:
+      'Veins return blood toward the heart. The pulmonary veins are shown in red, and the hepatic portal system in teal. The source model contains selected branches.',
     dermal_shell:
       'The skin forms a protective barrier. The translucent outer surface lets you trace vessels from the heart to the limbs.',
     skeleton_spine:
@@ -809,6 +816,53 @@
     for (const p of ref?.lungs?.parts || []) register(p.key, p.name, p.ko, 'Lung study', p);
     return addConcepts(book, entries, ref);
   }
+  // Direction relative to the heart determines membership. The pulmonary
+  // arteries and veins retain the opposite color convention from the limbs.
+  const vesselTrees = {
+    arterial_tree: {
+      name: 'Arterial tree',
+      ko: '동맥계',
+      mode: 'arteries',
+      groups: [
+        'arteries',
+        'aortic',
+        'coronary',
+        'cerebral arteries',
+        'renal arteries',
+        'hepatic arteries',
+        ...lungArteries,
+      ],
+    },
+    venous_tree: {
+      name: 'Venous system',
+      ko: '정맥계',
+      mode: 'veins',
+      groups: ['veins', 'caval', 'cardiac vein', 'portal', 'renal veins', 'hepatic veins', ...lungVeins],
+    },
+  };
+  for (const [key, tree] of Object.entries(vesselTrees)) {
+    tree.key = key;
+    tree.caption = tree.name;
+    tree.include = (p) => tree.groups.includes(p.group);
+    GROUPS[key] = tree.groups;
+  }
+  const vesselStudy = (key) => (Object.hasOwn(vesselTrees, key) ? vesselTrees[key] : null);
+
+  // Use the same cameras for the navigation artwork and live views.
+  // Coordinates refer to the 4.0 reconstruction, in meters.
+  const vascularRegions = Object.freeze({
+    chest: ['Chest', '가슴', [0.002, 1.319, 0.019], 0.606, -0.26, 0.064, 0.92],
+    abdomen: ['Abdomen', '배', [0.002, 1.098, 0.012], 0.579, 0.253, 0.124, 0.84],
+    forearm: ['Forearm', '아래팔', [0.234, 1.002, 0.018], 0.442, 0.073, 0.102, 0.58],
+    hand: ['Palm', '손바닥', [0.273, 0.817, 0.055], 0.393, -0.164, 0.032, 0.756],
+    knee: ['Knee', '무릎', [0.081, 0.461, -0.014], 0.387, 3.395, -0.053, 0.62],
+    foot: ['Foot', '발', [0.089, 0.054, 0.055], 0.465, 0.462, 1.067, 0.78],
+  });
+  function vascularView(key, aspect = 1) {
+    const [, , target, radius, yaw, pitch, fit] = vascularRegions[key];
+    return { target: [...target], radius: radius / Math.min(1, aspect / fit), yaw, pitch, fovDeg: 36 };
+  }
+
   // BodyParts3D 4.0 left eye. Keep the selected element, the iris aperture
   // and the visible cut at the same scale across views.
   const globeKeys = [1282, 1285, 1286, 1287, 1289, 1297, 1305, 1316, 1317, 1320, 1331];
@@ -1131,6 +1185,7 @@
     function current() {
       if (!ref || ui.functional || scene.customMeshes.size) return '';
       if (ui.study) return 'skin';
+      if (vesselStudy(ui.only)) return 'vascular';
       if (ui.flow) return 'heart-flow';
       if (state.subFocus === 'heart') return ui.cut ? 'valve' : 'heart';
       if (state.subFocus === 'liver') return 'liver';
@@ -1223,6 +1278,11 @@
     function route() {
       if (location.hash.startsWith('#atlas/')) return ctx.codes.open(location.hash);
       const id = location.hash.slice(1);
+      if (id === 'arteries' || id === 'veins') return open('vascular') && ctx.vessels.change(id);
+      if (id.endsWith('-vessels') && Object.hasOwn(vascularRegions, id.slice(0, -8))) {
+        if (!open('vascular')) return false;
+        return ctx.vessels.frame(id.slice(0, -8));
+      }
       if (id === 'skin-section') return showSkin();
       if (id === 'skin-split' || id === 'skin-inside') return showSkin(null, false, id.slice(5));
       if (id === 'lungs-section') return open('lungs') && ctx.lung.change('section', true, false);
@@ -1287,6 +1347,7 @@
     layersAt,
     HEART_GROUPS,
     GROUPS,
+    vesselStudy,
     eyeStudy,
     eyeLandmarks,
     airwayStudy,
@@ -1300,5 +1361,7 @@
     studioChapters,
     createCirculation,
     heartPath,
+    vascularRegions,
+    vascularView,
   });
 })(typeof window !== 'undefined' ? window : globalThis);

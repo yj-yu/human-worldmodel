@@ -902,3 +902,64 @@ def test_offline_png_redraws_and_restores_reference_view(studio, tmp_path):
     assert page.is_hidden("#save-image")
     page.keyboard.press("p")
     assert page.is_hidden("#image-dialog")
+
+
+def test_compare_vessel_trees_in_place_and_share_the_same_hand(studio):
+    page, _ = studio
+    open_studio(page, "#hand-vessels")
+    page.evaluate("app.setAnimationPaused(true)")
+    assert page.evaluate("view.getVesselMode()") == "both"
+    page.wait_for_selector("[data-region=hand][aria-current=true]")
+    page.wait_for_function("""() => {
+        const images = [...document.querySelectorAll('[data-region] img')];
+        return images.length === 6 && images.every(m => m.complete && m.naturalWidth > 20);
+    }""")
+    both = rendered_frame(page)
+    camera = page.evaluate("view.getCamera()")
+    page.click("#isolate")
+    assert page.evaluate("view.getLayers().skin") == 0
+    assert rendered_frame(page)["painted"] < both["painted"]
+    page.click("#isolate")
+    assert page.evaluate("view.getLayers().skin") > 0
+    page.click("[data-vessel=arteries]")
+    page.wait_for_selector(".callout[data-key=FJ2248]:visible")
+    assert page.evaluate("view.getCamera()") == camera
+    assert page.is_hidden("#hwm-inspector-panel")
+    assert page.evaluate("view.getIsolated()") == "arterial_tree"
+    assert page.is_hidden(".callout[data-key=FJ2228]")
+    rendered_frame(page)
+    # The outline is translucent. Pick a vessel through the skin.
+    picked = page.evaluate("""() => {
+        const box = document.querySelector('canvas').getBoundingClientRect();
+        const dot = document.querySelector('.callout[data-key=FJ2248]').dataset;
+        return view.pick(box.x + Number(dot.x), box.y + Number(dot.y));
+    }""")
+    assert picked == "FJ2248"
+    page.click(".callout[data-key=FJ2248]")
+    code = page.evaluate("view.getViewCode()")
+    assert "/FJ2248/arterial_tree/" in code
+    assert not page.evaluate("s=>view.openViewCode(s)", code.replace("FJ2248", "FJ2249"))
+    page.click("#isolate")
+    assert page.evaluate("view.getIsolated()") == "FJ2248"
+    page.click("#restore")
+    assert page.evaluate("view.getViewCode()") == code
+    page.click("[data-vessel=veins]")
+    page.wait_for_selector(".callout[data-key=FJ2228]:visible")
+    assert page.evaluate("view.getSelection()") == "venous_tree"
+    assert page.evaluate("view.getCamera()") == camera
+    page.click("[data-region=chest]")
+    assert page.evaluate("view.getCamera()") != camera
+    assert page.evaluate("view.getVesselMode()") == "veins"
+    page.click("#cut")
+    cut = page.evaluate("view.getSlice()")
+    assert cut
+    page.click("[data-vessel=arteries]")
+    assert page.evaluate("view.getSlice()") == cut
+    assert page.evaluate("s=>view.openViewCode(s)", code)
+    assert page.evaluate("view.getViewCode()") == code
+    assert page.evaluate("view.getVesselMode()") == "arteries"
+    assert page.evaluate("!view.getSlice() && view.getSelection()==='FJ2248'")
+    page.click("[data-vessel=both]")
+    assert page.evaluate("view.getSelection()") == "FJ2248"
+    page.evaluate("view.visit('organ_heart')")
+    assert page.is_hidden("#vascular-mode")
