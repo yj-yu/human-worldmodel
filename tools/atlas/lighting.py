@@ -70,6 +70,8 @@ def occlusion(group, items):
         "digestive": 22,
     }.get(group, 8.0)
     samples = 80 if group in ("cardiac", "brain", "liver", "kidney", "digestive") else 36
+    if group == "bone":
+        samples = 64
     rng = np.random.default_rng(78150)
     i = np.arange(samples) + 0.5
     dist = np.sqrt(i / samples)

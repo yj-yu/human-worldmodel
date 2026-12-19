@@ -271,8 +271,27 @@ FINE_DIGESTIVE = frozenset(("FJ1896", "FJ2568", "FJ2569", "FJ2570", "FJ2630", "F
 ORAL_PARTS = frozenset(("FJ1252", "FJ1253", "FJ2761", "FJ2765", "FJ2766", "FJ2767", "FJ2768", "FJ2814"))
 
 
+SKELETAL = frozenset(("arm bones", "leg bones", "spine", "pelvis", "thorax", "discs"))
+
+
+def skeletal_surface(part: Part, v, f):
+    """Keep all source points. Round the silhouettes of the coarser meshes."""
+    if part.region in ("thorax", "discs") or len(f) > 6500:
+        return v, f
+    size = np.ptp(v, axis=0).max()
+    # The two patellae only contain about 300 triangles apiece. The long
+    # bones and hip bones have many long edges near their joint surfaces.
+    extra = size > 100 or part.name.endswith(" patella")
+    v, f = split_edges(v, f, max_offset=min(0.54, size * 0.005))
+    if extra:
+        v, f = split_edges(v, f, max_offset=min(0.164, size * 0.0015))
+    return v, f
+
+
 def simplify(v, f, part: Part):
     g = part.surface
+    if part.region in SKELETAL:
+        return skeletal_surface(part, v, f)
     if part.region == "digestive":
         if part.id in FINE_DIGESTIVE:
             return v, f
@@ -346,20 +365,30 @@ def display_mesh(part: Part, blob: bytes) -> Mesh:
         units = 10000
     if part.id in ORAL_PARTS:
         units = 40000  # two splits, retaining fractional edge midpoints
-    quantized = np.round((vs + ORIGIN) * units)
-    precision = np.dtype("<u4" if units != 32 else "<u2")
-    if not (np.isfinite(quantized).all() and 0 <= quantized.min() <= quantized.max() <= np.iinfo(precision).max):
-        raise ValueError(f"Coordinates out of range for {part.id}")
-    if part.region == "digestive":
+    raw = part.region in SKELETAL or part.region == "digestive"
+    if raw:
         # Validate each subtriangle against its original face, including
         # integer packing and the WebGL Float32 conversion to metres.
         x, y, z = verts[faces].transpose(1, 0, 2)
         refs = np.cross(y - x, z - x)
-        shown = ((quantized - ORIGIN * units) / (1000 * units)).astype("f4").astype("f8")
-        x, y, z = shown[fs].transpose(1, 0, 2)
-        normals = np.cross(y - x, z - x).reshape(-1, len(faces), 3)
-        if (np.sum(refs * normals, axis=-1) <= 0).any():
-            raise ValueError(f"Degenerate or folded digestive triangle in {part.id}")
+        # If a very narrow source triangle needs finer coordinates, raise
+        # precision for its mesh alone. The motion approximation is independent.
+        grids = (32, 10000) if units == 32 else (units,)
+        for precision in grids:
+            quantized = np.round((vs + ORIGIN) * precision)
+            shown = ((quantized - ORIGIN * precision) / (1000 * precision)).astype("f4").astype("f8")
+            x, y, z = shown[fs].transpose(1, 0, 2)
+            normals = np.cross(y - x, z - x).reshape(-1, len(faces), 3)
+            if np.all(np.sum(refs * normals, axis=-1) > 0):
+                units = precision
+                break
+        else:
+            raise ValueError(f"Degenerate or folded triangle in {part.id}")
+    else:
+        quantized = np.round((vs + ORIGIN) * units)
+    dtype = np.dtype("<u4" if units != 32 else "<u2")
+    if not (np.isfinite(quantized).all() and 0 <= quantized.min() <= quantized.max() <= np.iinfo(dtype).max):
+        raise ValueError(f"Coordinates out of range for {part.id}")
     # Quantizing tiny laryngeal folds before decimation creates coincident
     # positions that prevent edge collapses. Keep their source coordinates
     # until the drag mesh has also been simplified.
@@ -367,9 +396,8 @@ def display_mesh(part: Part, blob: bytes) -> Mesh:
     original = vs + ORIGIN if keep else None
     # Split edges append vertices without changing any source indices.
     # Decimate the source topology directly during whole-body motion.
-    raw = part.region == "digestive"
     return Mesh(
-        part, quantized.astype(precision), fs.astype(np.int32),
+        part, quantized.astype(dtype), fs.astype(np.int32),
         unrounded=verts + ORIGIN if raw else original,
         motion_faces=faces if raw else None, units=units,
     )
@@ -414,6 +442,8 @@ def motion_mesh(mesh: Mesh) -> Mesh | None:
         ratio = 0.026
     if mesh.part.id in LARYNX:
         ratio = 0.009
+    if mesh.part.region in SKELETAL:
+        ratio = 0.0215
     if mesh.part.region == "digestive":
         ratio = 0.02 if mesh.part.id in FINE_DIGESTIVE else 0.033
     if mesh.part.region == "skull":

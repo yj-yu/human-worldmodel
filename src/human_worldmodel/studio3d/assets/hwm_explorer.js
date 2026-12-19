@@ -2748,6 +2748,12 @@
           'Explore the three tissue layers and the structures embedded in them. Select a gland, nerve or follicle to see its role.';
         desc = language.about(p ? info.key : 'skin', p?.about || guide);
       } else if (p) {
+        if (p.group === 'discs') {
+          const text = language.ko
+            ? '추간판은 척추뼈 사이에서 하중을 분산합니다. 단면의 푸른 수핵과 이를 둘러싼 섬유륜은 구조를 설명하기 위한 표현입니다.'
+            : 'The disc distributes loads between vertebrae. The blue nucleus pulposus and surrounding layers of the annulus fibrosus in section are illustrative.';
+          desc = [desc, text].filter(Boolean).join(' ');
+        }
         if (ui.cut && p.group === 'digestive') {
           const note = language.ko
             ? '벽의 두께와 안쪽 주름, 표면의 미세 혈관은 설명을 위해 표현했습니다.'

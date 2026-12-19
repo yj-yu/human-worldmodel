@@ -221,9 +221,10 @@
         const organ = organs[batch.group];
         const neural = organ >= organs.brain && organ <= organs.ventricles;
         const kidney = organ === organs.kidney;
+        const disc = batch.group === 'discs';
         const contours =
           batch.kind === 0 ||
-          batch.kind === 2 ||
+          (batch.kind === 2 && !disc) ||
           batch.group === 'heart' ||
           neural ||
           kidney ||
@@ -235,15 +236,17 @@
         if (count) {
           gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
           gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.DYNAMIC_DRAW);
-          if (contours) {
-            const tile = sectionField(
-              vertices,
-              d,
-              contours,
-              kidney ? 0.015 : organ === organs.digestive ? gutRange : 0.004,
-            );
+          if (contours || disc) {
+            const tile = disc
+              ? null
+              : sectionField(
+                  vertices,
+                  d,
+                  contours,
+                  kidney ? 0.015 : organ === organs.digestive ? gutRange : 0.004,
+                );
             const ranked = batch.group === 'skull' || batch.group === 'digestive';
-            let uv = tile.coords;
+            let uv = disc ? discCoordinates(batch, vertices) : tile.coords;
             if (ranked) {
               const rank = new Map(batch.parts.map((p) => [p.id, cutRank(partFinish(p)?.[3])]));
               uv = new Float32Array(count * 3);
@@ -253,30 +256,32 @@
                 uv[3 * j + 2] = rank.get(vertices[j * 4 + 3]) || 0;
               }
             }
-            if (!field) {
-              field = sectionTexture(gl);
+            if (!coords) {
               coords = gl.createBuffer();
               gl.bindVertexArray(vao);
               gl.bindBuffer(gl.ARRAY_BUFFER, coords);
               gl.enableVertexAttribArray(4);
-              gl.vertexAttribPointer(4, ranked ? 3 : 2, gl.FLOAT, false, 0, 0);
+              gl.vertexAttribPointer(4, disc ? 4 : ranked ? 3 : 2, gl.FLOAT, false, 0, 0);
             }
             gl.bindBuffer(gl.ARRAY_BUFFER, coords);
             gl.bufferData(gl.ARRAY_BUFFER, uv, gl.DYNAMIC_DRAW);
-            gl.activeTexture(gl.TEXTURE3);
-            gl.bindTexture(gl.TEXTURE_2D, field);
-            gl.texImage2D(
-              gl.TEXTURE_2D,
-              0,
-              gl.R8,
-              tile.width,
-              tile.height,
-              0,
-              gl.RED,
-              gl.UNSIGNED_BYTE,
-              tile.pixels,
-            );
-            gl.activeTexture(gl.TEXTURE0);
+            if (tile) {
+              if (!field) field = sectionTexture(gl);
+              gl.activeTexture(gl.TEXTURE3);
+              gl.bindTexture(gl.TEXTURE_2D, field);
+              gl.texImage2D(
+                gl.TEXTURE_2D,
+                0,
+                gl.R8,
+                tile.width,
+                tile.height,
+                0,
+                gl.RED,
+                gl.UNSIGNED_BYTE,
+                tile.pixels,
+              );
+              gl.activeTexture(gl.TEXTURE0);
+            }
           }
         }
         cache = key;
@@ -968,6 +973,24 @@
           target[p + 1] = rgb[1] * shade + edge + 165 * highlight;
           target[p + 2] = rgb[2] * shade + edge * 1.3 + 130 * highlight;
           target[p + 3] = 255 * alpha * (shell ? 0.2 + 0.76 * rim : 1);
+          if (paint.disc) {
+            const coords = paint.disc,
+              a = (i * 2) / 3,
+              b = (j * 2) / 3,
+              c = (k * 2) / 3;
+            const lateral = (u * za * coords[a] + q * zb * coords[b] + r * zc * coords[c]) / inv;
+            const front =
+              (u * za * coords[a + 1] + q * zb * coords[b + 1] + r * zc * coords[c + 1]) / inv +
+              0.102 -
+              0.166 * lateral * lateral;
+            const height = (u * za * coords[a + 3] + q * zb * coords[b + 3] + r * zc * coords[c + 3]) / inv;
+            const radial = Math.hypot(lateral * 1.012, front * 1.145) - 0.073 * height * height;
+            const gel = MathLib.clamp((0.577 - Math.hypot(radial, height)) * 5.3, 0, 1);
+            const bands = 10 * Math.sin(110 * radial + Math.sin(19 * radial + height)) * (1 - gel);
+            target[p] = 203 + bands - 59 * gel + 40 * highlight;
+            target[p + 1] = 194 + bands - 6 * gel + 165 * highlight;
+            target[p + 2] = 177 + bands + 26 * gel + 130 * highlight;
+          }
           if (paint.eye && coat) {
             const mm = 1000 / inv;
             paintEye(
@@ -1121,6 +1144,7 @@
       );
       if (!cut.length) return;
       paint.eye = null;
+      if (batch.group === 'discs') paint.disc = discCoordinates(batch, cut);
       if (outlines) paint.section = sectionField(cut, clipAxis, outlines, gutRange);
       transform(
         cut,
@@ -1933,6 +1957,123 @@
     gl.activeTexture(gl.TEXTURE0);
     return palette;
   }
+
+  // Fit the inclination of each intervertebral disc in the sagittal plane.
+  // The resulting coordinates are continuous on the outside and on any
+  // moving section. Internal layers are a shading aid within a single ID.
+  const discFrames = new WeakMap();
+  function discFrame(part, points) {
+    if (discFrames.has(part)) return discFrames.get(part);
+    const { min, max, center } = part.bounds;
+    const start = part.vertex * 3,
+      end = start + part.n * 3;
+    let yy = 0,
+      yz = 0,
+      zz = 0;
+    for (let i = start; i < end; i += 3) {
+      const y = points[i + 1] - center[1],
+        z = points[i + 2] - center[2];
+      yy += y * y;
+      yz += y * z;
+      zz += z * z;
+    }
+    const slope = Math.atan2(2 * yz, zz - yy) * 0.5;
+    const s = Math.sin(slope),
+      c = Math.cos(slope);
+    let low = Infinity,
+      high = -Infinity,
+      back = Infinity,
+      front = -Infinity;
+    for (let i = start; i < end; i += 3) {
+      const y = points[i + 1],
+        z = points[i + 2];
+      const a = y * s + z * c,
+        h = y * c - z * s;
+      low = Math.min(low, h);
+      high = Math.max(high, h);
+      back = Math.min(back, a);
+      front = Math.max(front, a);
+    }
+    const scale = (span) => 2 / Math.max(1e-6, span);
+    const X = scale(max[0] - min[0]),
+      H = scale(high - low),
+      A = scale(front - back);
+    const project = (array, i, out, j) => {
+      const y = array[i + 1],
+        z = array[i + 2];
+      out[j] = (array[i] - center[0]) * X;
+      out[j + 1] = (y * s + z * c - (front + back) * 0.5) * A;
+      // Leave component 2 at zero. It supplies the cut-surface depth bias.
+      out[j + 3] = (y * c - z * s - (low + high) * 0.5) * H;
+    };
+    discFrames.set(part, project);
+    return project;
+  }
+  function discCoordinates(batch, cut = null) {
+    const { positions } = batch.geometry;
+    const coords = new Float32Array(cut?.length ?? batch.count * 4);
+    const byId = new Map();
+    for (const part of batch.parts) {
+      const project = discFrame(part, positions);
+      if (cut) byId.set(part.id, project);
+      else for (let i = part.vertex; i < part.vertex + part.n; i++) project(positions, i * 3, coords, i * 4);
+    }
+    if (cut) for (let i = 0; i < cut.length; i += 4) byId.get(cut[i + 3])(cut, i, coords, i);
+    return coords;
+  }
+  const annulusMaterial = `
+    // Collagen bundles run obliquely, reversing from one lamella to the
+    // next. Fade the finest bands before they shrink below a screen pixel.
+    vec3 uvw=weave.xyw;
+    float ap=uvw.y+.105-.155*uvw.x*uvw.x;
+    float rr=length(vec2(.978*uvw.x,1.13*ap));
+    float radial=rr+.034*uvw.z*uvw.z+.045*(marble-.53)+.017*(flakes-.5);
+    float phase=radial*81.+1.37*cloud+.51*chip;
+    float aa=1.-smoothstep(1.3,3.1,fwidth(phase));
+    float turn=sin(phase*.5);
+    float crossing=uvw.z*17.2+6.5*turn*uvw.x*uvw.y+1.89*luster;
+    float threads=sin(crossing)*(.5+.5*sin(.57*crossing+marble));
+    float strand=noise3(vec3(uvw.xy*8.93,uvw.z*26.+4.6*turn));
+    float striation=.62*strand+.27*luster+.11*flakes;
+    float endPlate=smoothstep(.638,.962,abs(uvw.z));
+    vec3 edgeTint=mix(vec3(.631,.728,.78),vec3(.965,.929,.834),.15+.55*striation+.23*endPlate);
+    color=edgeTint*(.82+.264*marble+.102*flakes+.084*chip+.064*threads*aa);
+    rough=.000037*strand+.000013*chip+.000026*flakes+.000012*aa*threads;
+    gloss=.212+.094*strand;
+    spec=.016;
+    wrap=.283;
+  `;
+  const discInterior = `
+    vec3 q=weave.xyw;
+    float ap=q.y+.102-.166*q.x*q.x;
+    float radial=length(vec2(1.012*q.x,1.145*ap));
+    float ripple=.6*broad+.4*plate;
+    float frost=noise3(mm*3.68+.62*mottling);
+    float radius=radial-.073*q.z*q.z+.064*(mottling-.5)+.008*(filament-.5)+.021*(plate-.5);
+    float ring=radius*164.+.79*broad+.86*plate+.89*sin(27.*radius+2.25*tissue);
+    float strength=1.-smoothstep(1.42,3.48,fwidth(ring));
+    float layer=smoothstep(-.88,.27,cos(ring));
+    float strand=.5+.5*sin(ring*2.16+11.42*q.z+3.33*mottling);
+    float curl=noise3(vec3(radius*114.,q.z*8.3+frost,radial*4.+q.x*1.77));
+    float height=abs(q.z+.054*(tissue-.5));
+    float edge=smoothstep(.735,.967,height);
+    float core=length(vec2(radius,1.002*height));
+    float nucleus=1.-smoothstep(.372,.587,core+.067*(frost-.49));
+    vec3 ringColor=mix(vec3(.489,.516,.497),vec3(1.064,.995,.868),
+       .636+strength*(.282*layer+.093*strand+.26*curl-.342));
+    ringColor*=.669+.21*mottling+.132*broad+.124*filament+.156*tissue+.14*frost;
+    ringColor+=vec3(.062,.071,.079)*smoothstep(.75,.95,radius);
+    ringColor=mix(ringColor,vec3(.87,.823,.741)*(.83+.22*tissue),edge*.76);
+    float pool=.276*broad+.254*tissue+.239*plate+.141*frost+.09*filament;
+    vec3 gel=mix(vec3(.269,.444,.527),vec3(.862,1.006,1.036),.076+.876*pool);
+    float glint=noise3(mm*vec3(1.48,3.36,1.59)+.92*plate);
+    gel+=vec3(.19,.274,.285)*smoothstep(.605,.864,.588*glint+.412*tissue);
+    gel*=.784+.206*ripple+.181*frost+.132*glint;
+    gel+=vec3(.087,.133,.128)*(plate-.5)+.045*(filament-.5);
+    color=mix(ringColor,gel,nucleus);
+    tissue=mix((strength*(.135*layer+.163*curl+.047*strand)+.23*tissue+.14*filament+.063*frost)*(1.-edge*.61),
+      .34*pool+.136*filament+.214*glint+.063*frost,nucleus);
+  `;
 
   // Repeatable accent map on the heart wall. Only use nearby points on the
   // atlas coronary vessels, never projected screen coordinates. This is a
@@ -2967,9 +3108,10 @@
           gloss=mix(.379,.13+.042*flakes,crown);
           spec=mix(.009,.025,crown);
           wrap=.24+.12*crown;
+        }else if(finish==3){
+          ${kind === 2 ? annulusMaterial : ''}
         }else if(finish>1){
-          float band=noise3(grainP*vec3(.14,1.38,.105)+.33*flakes);
-          float layer=finish==3?band:marble;
+          float layer=marble;
           color*=.839+.145*layer+.09*flakes+.067*cloud+.038*chip;
           color+=vec3(.042,.052,.075)*rim+vec3(.047,.023,-.01)*(flakes-.4);
           rough=.000035*layer+.000018*flakes+.000005*chip;
@@ -3543,13 +3685,13 @@
             color=mix(vec3(1.,.98,.923),vec3(.979,.836,.594),smoothstep(.04,.94,inner));
             tissue*=.24;
           }else if(finish==3){
-            color=mix(color*.83,vec3(.94,.956,.932),smoothstep(.42,3.85,inner)*.54);
+            ${kind === 2 ? discInterior : ''}
           }
         }
         if(kind==5) color=mix(color,vec3(.96,.76,.50),.18*tissue);
         N=microNormal(normalize(normal),(kind>=7?.000003:kind==2?.000129:.000048)*tissue);
-        gloss=.54;
-        spec=.006;
+        gloss=finish==3?.279:.54;
+        spec=finish==3?.018:.006;
       }
       float nl=dot(N,key),nf=dot(N,fill),nb=dot(N,back);
       vec2 illumination=visibility(nl);
@@ -3649,7 +3791,11 @@
 
   // The geometry is stored inline. All integer positions, baked light values
   // and oriented faces survive packing. No fetch or asynchronous decoder.
-  function geometryReader(encoded) {
+  function geometryReader(encoded, offset = 0, bytes = null) {
+    // Decode just this batch, including the partial base64 triples at its
+    // ends. The compact motion and lung streams still use a single reader.
+    const skip = offset % 3;
+    if (bytes !== null) encoded = encoded.slice(Math.floor(offset / 3) * 4, Math.ceil((offset + bytes) / 3) * 4);
     let source;
     if (Uint8Array.fromBase64) source = Uint8Array.fromBase64(encoded);
     else {
@@ -3657,7 +3803,9 @@
       source = new Uint8Array(raw.length);
       for (let i = 0; i < raw.length; i++) source[i] = raw.charCodeAt(i);
     }
-    let cursor = 0;
+    let cursor = skip;
+    const stop = bytes === null ? source.length : skip + bytes;
+    if (stop > source.length) throw Error('Truncated atlas batch');
     function delta() {
       let value = source[cursor++];
       if (value >= 128) {
@@ -3667,8 +3815,11 @@
       }
       return (value >>> 1) ^ -(value & 1);
     }
-    function unpack(part, v, uv, indices, units = 32) {
-      const limit = part.vertex + part.n;
+    function unpack(part, v, uv, indices, units = 32, baseN = part.n, baseM = part.m) {
+      const limit = part.vertex + baseN;
+      // Keep full integer precision until all predicted vertices have been
+      // recovered. The workspace aliases the final position buffer.
+      const xyz = new Int32Array(v.buffer, v.byteOffset, v.length);
       let x = 0,
         y = 0,
         z = 0;
@@ -3676,9 +3827,9 @@
         x += delta();
         y += delta();
         z += delta();
-        v[3 * i] = (x - 512 * units) / (1000 * units);
-        v[3 * i + 1] = (y - 100 * units) / (1000 * units);
-        v[3 * i + 2] = (z - 512 * units) / (1000 * units);
+        xyz[3 * i] = x;
+        xyz[3 * i + 1] = y;
+        xyz[3 * i + 2] = z;
         uv[2 * i] = part.id;
         uv[2 * i + 1] = source[cursor++] / 255;
       }
@@ -3691,7 +3842,7 @@
           code < 14 ? code : code === 14 ? source[cursor++] : source[cursor++] | (source[cursor++] << 8);
         return next - distance;
       };
-      for (let i = part.start; i < part.start + part.m * 3; i += 3) {
+      for (let i = part.start; i < part.start + baseM * 3; i += 3) {
         const byte = source[cursor++];
         if (byte < 240) {
           // Reverse a shared edge of one of the last five triangles.
@@ -3707,14 +3858,60 @@
         }
       }
       if (next !== limit) throw Error('Unexpected vertex count for ' + part.key);
+      const end = part.vertex + part.n;
+      for (let faces = baseM; faces < part.m; faces *= 4) {
+        if (!faces || faces * 4 > part.m) throw Error('Invalid refinement for ' + part.key);
+        const shared = new Map();
+        function midpoint(a, b) {
+          const key = Math.min(a, b) * end + Math.max(a, b);
+          const known = shared.get(key);
+          if (known !== undefined) return known;
+          const at = next++;
+          shared.set(key, at);
+          for (let d = 0; d < 3; d++) xyz[3 * at + d] = ((xyz[3 * a + d] + xyz[3 * b + d]) >> 1) + delta();
+          uv[2 * at] = part.id;
+          uv[2 * at + 1] = source[cursor++] / 255;
+          return at;
+        }
+        const step = 3 * faces;
+        for (let i = part.start; i < part.start + step; i += 3) {
+          const a = indices[i],
+            b = indices[i + 1],
+            c = indices[i + 2];
+          const u = midpoint(a, b),
+            w = midpoint(b, c),
+            t = midpoint(c, a);
+          indices[i + 1] = u;
+          indices[i + 2] = t;
+          let j = i + step;
+          indices[j] = u;
+          indices[j + 1] = b;
+          indices[j + 2] = w;
+          j += step;
+          indices[j] = t;
+          indices[j + 1] = w;
+          indices[j + 2] = c;
+          j += step;
+          indices[j] = u;
+          indices[j + 1] = w;
+          indices[j + 2] = t;
+        }
+      }
+      if (next !== end) throw Error('Unexpected shared edge count for ' + part.key);
+      for (let i = part.vertex * 3; i < end * 3; i += 3) {
+        v[i] = (xyz[i] - 512 * units) / (1000 * units);
+        v[i + 1] = (xyz[i + 1] - 100 * units) / (1000 * units);
+        v[i + 2] = (xyz[i + 2] - 512 * units) / (1000 * units);
+      }
     }
-    return { unpack, complete: () => cursor === source.length };
+    return { unpack, complete: () => cursor === stop };
   }
   function decodeAtlas(moving = false) {
     return decodeGeometry(REF_INDEX, moving ? MOTION_DATA : REF_DATA, 1, moving ? MOTION_PARTS : null);
   }
   function decodeGeometry(manifest, encoded, firstId, variants = null) {
-    const reader = geometryReader(encoded);
+    const indexed = !variants && manifest[0]?.[8] !== undefined;
+    const stream = indexed ? null : geometryReader(encoded);
     const groups = new Map(),
       parts = [];
     for (let i = 0; i < manifest.length; i++) {
@@ -3740,19 +3937,51 @@
       parts.push(part);
       batch.parts.push(part);
     }
-    for (const batch of groups.values()) {
+    function loadBatch(batch, reader) {
       const v = new Float32Array(batch.count * 3),
         uv = new Float32Array(batch.count * 2);
       const indices = new Uint32Array(batch.triangles * 3);
       for (const part of batch.parts) {
         const first = part.vertex;
         const index = part.id - firstId;
-        reader.unpack(part, v, uv, indices, variants ? variants[index][2] : manifest[index][7]);
-        part.bounds = MathLib.computeBounds(v.subarray(first * 3, (first + part.n) * 3));
+        const row = manifest[index];
+        if (variants) reader.unpack(part, v, uv, indices, variants[index][2]);
+        else reader.unpack(part, v, uv, indices, row[7], row[10], row[11]);
+        if (!indexed) part.bounds = MathLib.computeBounds(v.subarray(first * 3, (first + part.n) * 3));
       }
-      batch.geometry = { positions: v, uvs: uv, indices, normals: MathLib.computeSmoothNormals(v, indices) };
+      if (indexed && !reader.complete()) throw Error('Reference mesh size mismatch in ' + batch.group);
+      return { positions: v, uvs: uv, indices, normals: MathLib.computeSmoothNormals(v, indices) };
     }
-    if (!reader.complete()) throw Error('Reference mesh size mismatch.');
+    // Expose every name and bound immediately. Camera presets, FMA search
+    // and frustum rejection do not need to allocate the high-resolution mesh.
+    let offset = 0;
+    for (const batch of groups.values()) {
+      if (!indexed) {
+        batch.geometry = loadBatch(batch, stream);
+        continue;
+      }
+      const start = offset;
+      for (const p of batch.parts) {
+        const row = manifest[p.id - firstId],
+          divisor = row[7] * 1000,
+          box = row[9];
+        offset += row[8];
+        p.bounds = MathLib.computeBounds(box.slice(0, 6).map((x) => Math.fround(x / divisor)));
+        p.bounds.radius = Math.sqrt(box[6]);
+      }
+      const bytes = offset - start;
+      Object.defineProperty(batch, 'geometry', {
+        configurable: true,
+        enumerable: true,
+        get() {
+          const data = loadBatch(batch, geometryReader(encoded, start, bytes));
+          Object.defineProperty(batch, 'geometry', { value: data, enumerable: true });
+          return data;
+        },
+      });
+    }
+    const size = (encoded.length / 4) * 3 - (encoded.endsWith('==') ? 2 : encoded.endsWith('=') ? 1 : 0);
+    if (indexed ? offset !== size : !stream.complete()) throw Error('Reference mesh size mismatch.');
     return { groups, parts };
   }
   // The arch and ascending aorta meet at a common trim plane in release 4.
@@ -4154,15 +4383,17 @@
             const fibers =
               batch.group === 'skull'
                 ? enamelCoordinates(batch)
-                : batch.group === 'lung-trachea' || batch.group === 'airway'
-                  ? airwayRelief(batch)
-                  : batch.kind === 3 || batch.kind === -1
-                    ? tissueCoordinates(batch, frames, groups.get(batch.group))
-                    : batch.group === 'heart'
-                      ? coronaryField(batch, groups)
-                      : batch.group === 'brain' && batch === groups.get('brain')
-                        ? vesselField(batch, groups, ['cerebral arteries'], 0.00245)
-                        : null;
+                : batch.group === 'discs'
+                  ? discCoordinates(batch)
+                  : batch.group === 'lung-trachea' || batch.group === 'airway'
+                    ? airwayRelief(batch)
+                    : batch.kind === 3 || batch.kind === -1
+                      ? tissueCoordinates(batch, frames, groups.get(batch.group))
+                      : batch.group === 'heart'
+                        ? coronaryField(batch, groups)
+                        : batch.group === 'brain' && batch === groups.get('brain')
+                          ? vesselField(batch, groups, ['cerebral arteries'], 0.00245)
+                          : null;
             mesh = renderer.uploadMesh(fibers ? { ...surface, fibers } : surface);
             return mesh;
           },
@@ -4579,6 +4810,7 @@
     partFinish,
     toothGuide,
     enamelCoordinates,
+    discCoordinates,
     sectionField,
     coronaryField,
     vesselField,

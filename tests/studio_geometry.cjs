@@ -53,7 +53,14 @@ function checkAtlas(moving) {
   const keys = new Set();
   for (const [group, batch] of atlas.groups) {
     assert.ok(Object.hasOwn(refGroups, group), group);
+    // Metadata must be usable before a large position or index buffer
+    // exists. Accessing one group cannot decode the other groups.
+    if (!moving) {
+      assert.equal(typeof Object.getOwnPropertyDescriptor(batch, 'geometry').get, 'function');
+      assert.ok(batch.parts.every(p => p.bounds.radius > 0));
+    }
     const mesh = batch.geometry;
+    assert.equal(batch.geometry, mesh);
     assert.equal(mesh.positions.length, 3 * batch.count);
     assert.equal(mesh.normals.length, mesh.positions.length);
     assert.equal(mesh.indices.length, 3 * batch.triangles);
@@ -65,6 +72,11 @@ function checkAtlas(moving) {
       assert.ok(name && !keys.has(key), key);
       keys.add(key);
       checkGeometry(part, mesh);
+      if (!moving) {
+        const start = part.vertex * 3;
+        const v = mesh.positions.subarray(start, start + part.n*3);
+        assert.deepEqual(math.computeBounds(v), part.bounds, key);
+      }
     }
   }
   assert.equal(keys.size, moving ? MOTION_PARTS.filter(([, f]) => f > 0).length : 2234);
@@ -77,7 +89,7 @@ assert.equal(REF_INDEX.length, 2234);
 assert.equal(MOTION_PARTS.length, REF_INDEX.length);
 const triangleCount = (atlas) => atlas.parts.reduce((n, p) => n + p.m, 0);
 assert.ok(triangleCount(reduced) < triangleCount(ref) * 0.25);
-assert.ok(triangleCount(ref) >= 5_077_832);
+assert.ok(triangleCount(ref) >= 6_162_532);
 assert.ok(triangleCount(reduced) < 150_000);
 assert.equal(ref.groups.get('pectorals').triangles, 20992);
 // The 16-bit escape in the stream encodes a distance, not a vertex ID.
@@ -95,6 +107,38 @@ for (const [name, count, triangles] of [['arteries', 281, 677_520], ['veins', 25
 }
 
 // The thin mesenteries and oral structures have their own precision.
+// All six musculoskeletal groups retain the vertices of the source.
+for (const [group, count, triangles] of [
+  ['arm bones',64,340662], ['leg bones',64,323944], ['pelvis',2,75296],
+  ['spine',25,297282], ['discs',23,54134], ['thorax',41,194110],
+]) {
+  const batch = ref.groups.get(group);
+  assert.equal(batch.parts.length, count);
+  assert.equal(batch.triangles, triangles);
+  const { positions:v, indices:ix } = batch.geometry;
+  for (let i = 0; i < ix.length; i += 3) {
+    const a=ix[i]*3, b=ix[i+1]*3, c=ix[i+2]*3;
+    const x=v[b]-v[a], y=v[b+1]-v[a+1], z=v[b+2]-v[a+2];
+    const dx=v[c]-v[a], dy=v[c+1]-v[a+1], dz=v[c+2]-v[a+2];
+    assert.ok(y*dz!==z*dy || z*dx!==x*dz || x*dy!==y*dx, group);
+  }
+}
+const discs = ref.groups.get('discs');
+const fitted = AtlasRenderer.discCoordinates(discs);
+assert.equal(fitted.length, discs.count*4);
+for (const p of discs.parts) {
+  const coords = fitted.subarray(p.vertex*4, (p.vertex+p.n)*4);
+  for (const channel of [0,1,3]) {
+    const values = coords.filter((_,i) => i%4===channel);
+    assert.ok(Math.abs(Math.min(...values)+1)<1e-5 && Math.abs(Math.max(...values)-1)<1e-5);
+  }
+  for (let axis=0; axis<3; axis++) {
+    const face=sectionTriangles(discs.geometry,[p],axis,p.bounds.center[axis]);
+    const guide=AtlasRenderer.discCoordinates(discs,face);
+    assert.ok(face.length && guide.length===face.length);
+    assert.ok(guide.every((v,j) => j%4===2 ? v===0 : Math.abs(v)<1.0001));
+  }
+}
 const digestive = ref.groups.get('digestive');
 assert.equal(digestive.parts.length, 81);
 assert.equal(digestive.triangles, 397_214);

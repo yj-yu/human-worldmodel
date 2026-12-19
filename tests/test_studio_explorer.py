@@ -250,6 +250,19 @@ def test_bone_section_keeps_materials_and_selection(studio):
     assert page.evaluate("!view.getSlice()")
 
 
+def test_disc_section_keeps_one_id_and_describes_illustrative_layers(studio):
+    page, _ = studio
+    open_studio(page, "#FJ3216")
+    assert page.evaluate("view.getSelection()") == "FJ3216"
+    assert "annulus fibrosus" in page.inner_text("#anatomy-heading")
+    page.click("#cut")
+    for axis in range(3):
+        page.click(f"[data-axis='{axis}']")
+        assert rendered_frame(page)["cutTriangles"] > 0
+        assert page.evaluate("view.getSelection()") == "FJ3216"
+        assert page.evaluate("view.getViewCode()")
+
+
 def test_stomach_exposes_pickable_interior_across_slices(studio):
     page, _ = studio
     open_studio(page, "#system-digestive")

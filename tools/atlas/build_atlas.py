@@ -11,8 +11,10 @@ import tempfile
 from collections import defaultdict
 from pathlib import Path
 
+import numpy as np
+
 from artwork import chapter_images
-from geometry import Mesh, display_mesh, lung_meshes, motion_mesh, read_parts
+from geometry import ORIGIN, Mesh, display_mesh, lung_meshes, motion_mesh, read_parts
 from lighting import bake, bake_skin
 
 ASSETS = Path(__file__).resolve().parents[2] / "src/human_worldmodel/studio3d/assets"
@@ -39,7 +41,7 @@ def zigzag(out, difference):
     out.append(value)
 
 
-def pack(vertices, light, faces):
+def pack(vertices, light, faces, oriented=None):
     # Reference triangle edges by recency. Each triangle contributes three
     # reversed edges, so a new triangle can reuse its neighbor's shared side.
     edges = {}
@@ -75,6 +77,8 @@ def pack(vertices, light, faces):
                 offset = top - edges.get((c, a), -100)
                 if offset <= 15:
                     a, b, c = c, a, b
+        if oriented is not None:
+            oriented.append((a, b, c))
         escape.clear()
         if offset <= 15:
             data.append(((offset - 1) << 4) | vertex(c))
@@ -98,6 +102,59 @@ def pack(vertices, light, faces):
     return out, data
 
 
+def pack_refinement(mesh, entry):
+    """Predict each shared midpoint from its two packed endpoints, exactly."""
+    # A source face is replaced by four faces per split. Rebuild connectivity
+    # instead of storing a second full index buffer. Traverse parents in the
+    # same cyclic corner order that the base triangle decoder will see.
+    oriented = []
+    points = mesh.points.astype(np.int64)
+    n = len(mesh.unrounded)
+    vertices, data = pack(points[:n].tolist(), mesh.light[:n].tolist(), mesh.motion_faces.tolist(), oriented)
+    entry.extend((n, len(oriented)))
+    faces = np.asarray(oriented, dtype=np.int64)
+    while len(faces) < len(mesh.faces):
+        a, b = faces[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2).T
+        # split_edges assigned vertex IDs by sorted endpoint pair. Stream
+        # their residuals in order of first encounter, one vertex per edge.
+        pairs, first, inv = np.unique(
+            np.minimum(a, b) * n + np.maximum(a, b), return_index=True, return_inverse=True
+        )
+        p, q = divmod(pairs, n)
+        last = n + len(pairs)
+        residuals = points[n:last] - (points[p] + points[q]) // 2
+        order = np.argsort(first)
+        for row, light in zip(residuals[order].tolist(), mesh.light[n:last][order].tolist(), strict=True):
+            for component in row:
+                zigzag(data, component)
+            data.append(light)
+        x, y, z = faces.T
+        u, w, t = inv.ravel().reshape(-1, 3).T + n
+        faces = np.vstack([np.stack(tri, axis=1) for tri in ((x, u, t), (u, y, w), (t, w, z), (u, w, t))])
+        n = last
+
+    # Check coverage and orientation, allowing only a cyclic rotation of
+    # each face and permutation of whole faces.
+    def canonical(triangles):
+        positions = (np.argmin(triangles, axis=1)[:, None] + np.arange(3)) % 3
+        rows = np.take_along_axis(triangles, positions, axis=1)
+        return rows[np.lexsort(rows.T)]
+
+    if n != len(points) or not np.array_equal(canonical(faces), canonical(mesh.faces)):
+        raise ValueError(f"Unexpected subdivision topology in {mesh.part.id}")
+    return vertices, data
+
+
+def spatial_index(mesh):
+    # Match Float32 model coordinates and the bounding radius used for
+    # camera fitting before the browser ever allocates the geometry.
+    xyz = mesh.points.astype(np.int64) - ORIGIN * mesh.units
+    decoded = (xyz / (1000 * mesh.units)).astype("f4").astype("f8")
+    distances = decoded - (decoded.min(0) + decoded.max(0)) * 0.5
+    radius2 = float(np.max(np.sum(distances * distances, axis=1)))
+    return [*xyz.min(0).tolist(), *xyz.max(0).tolist(), radius2]
+
+
 def const(name, value):
     if isinstance(value, (bytes, bytearray)):
         value = base64.b64encode(value).decode("ascii")
@@ -107,6 +164,7 @@ def const(name, value):
 def encode(meshes: list[Mesh], moving: bool, names: tuple[str, str] | None = None):
     manifest = []
     stream = bytearray()
+    indexed = not moving and names is None
     for mesh in meshes:
         part = mesh.part
         variant = motion_mesh(mesh) if moving else mesh
@@ -115,12 +173,19 @@ def encode(meshes: list[Mesh], moving: bool, names: tuple[str, str] | None = Non
             continue
         n, m = len(variant.points), len(variant.faces)
         entry = [n, m] if moving else [part.id, part.name, part.fma, part.region, n, m, part.ko]
-        if variant.units != 32:
+        if indexed:
+            entry.extend((variant.units, 0, spatial_index(variant)))
+        elif variant.units != 32:
             entry.append(variant.units)
-        manifest.append(entry)
         if not (0 <= variant.faces.min() <= variant.faces.max() < n):
             raise ValueError(f"Bad indices in {part.id}")
-        vertices, indices = pack(variant.points.tolist(), variant.light.tolist(), variant.faces.tolist())
+        if indexed and variant.motion_faces is not None and len(variant.motion_faces) < m:
+            vertices, indices = pack_refinement(variant, entry)
+        else:
+            vertices, indices = pack(variant.points.tolist(), variant.light.tolist(), variant.faces.tolist())
+        if indexed:
+            entry[8] = len(vertices) + len(indices)
+        manifest.append(entry)
         stream.extend(vertices)
         stream.extend(indices)
     count = sum(row[1 if moving else 5] for row in manifest)
