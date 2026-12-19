@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title><!-- HWM_DASHBOARD_TITLE --></title>
+  <!-- HWM_DASHBOARD_CSS -->
+</head>
+<body>
+  <header id="hwm-dash-topbar" class="dash-topbar">
+    <div class="topbar-brand">
+      <div class="brand-mark" aria-hidden="true">HW</div>
+      <div class="brand-copy">
+        <div class="brand-title">human-worldmodel · Live Twin Dashboard</div>
+        <div id="hwm-dash-subject-meta" class="brand-sub">Loading digital twin telemetry...</div>
+      </div>
+    </div>
+
+    <nav id="hwm-tab-bar" class="tab-bar hidden" role="tablist" aria-label="Dashboard View Mode">
+      <button id="tab-btn-2d" type="button" class="tab-btn active" data-tab="2d" role="tab" aria-selected="true" aria-controls="hwm-tab-2d">
+        2D Twin Report
+      </button>
+      <button id="tab-btn-3d" type="button" class="tab-btn" data-tab="3d" role="tab" aria-selected="false" aria-controls="hwm-tab-3d">
+        5-Scale 3D Studio
+      </button>
+    </nav>
+
+    <div class="topbar-status">
+      <span id="hwm-dash-mode-pill" class="status-pill pill-cyan">Standalone</span>
+      <span id="hwm-dash-drift-pill" class="status-pill pill-emerald">DRIFT: OK</span>
+    </div>
+  </header>
+
+  <main id="hwm-tab-2d" class="dash-main" role="tabpanel" aria-labelledby="tab-btn-2d">
+    <!-- Panel 1: Clinical Non-Diagnostic & ALARA Safety Header + Alerts + Executive KPIs -->
+    <section id="panel-safety-header" class="dash-card">
+      <div class="safety-strip">
+        <div class="safety-box safety-nondiag">
+          <div class="safety-tag">Non-Diagnostic Research Tool</div>
+          <p id="hwm-nondiag-text" class="safety-text"></p>
+        </div>
+        <div class="safety-box safety-alara">
+          <div class="safety-tag">ALARA Zero-Ionizing Priority</div>
+          <p id="hwm-alara-text" class="safety-text"></p>
+        </div>
+      </div>
+
+      <div id="hwm-drift-banner" class="alert-banner alert-rose hidden" role="alert">
+        <div class="alert-head">
+          <span class="alert-badge badge-rose">RECALIBRATION_REQUIRED</span>
+          <strong class="alert-title">Longitudinal Model Drift Detected (3+ Consecutive 95% CI Escapes)</strong>
+        </div>
+        <div id="hwm-drift-metrics" class="alert-chips"></div>
+        <ol id="hwm-drift-checklist" class="alert-checklist"></ol>
+      </div>
+
+      <div id="hwm-escalation-banner" class="alert-banner alert-crimson hidden" role="alert">
+        <div class="alert-head">
+          <span class="alert-badge badge-crimson">CLINICAL_ESCALATION_ADVISORY</span>
+          <strong class="alert-title">Acute Clinical Outlier Detected — Prioritize SNUH Physician Review</strong>
+        </div>
+        <div id="hwm-escalation-list" class="alert-list"></div>
+      </div>
+
+      <div id="hwm-ood-banner" class="alert-banner alert-amber hidden" role="status">
+        <div class="alert-head">
+          <span class="alert-badge badge-amber">OOD EXTRAPOLATION WARNING</span>
+          <strong id="hwm-ood-title" class="alert-title">Intervention or State Outside Validated Domain</strong>
+        </div>
+        <div id="hwm-ood-reasons" class="alert-chips"></div>
+        <p class="alert-note">Out-of-distribution projections are exploratory only and must not be treated as execution recommendations.</p>
+      </div>
+
+      <div id="hwm-kpi-strip" class="kpi-strip"></div>
+    </section>
+
+    <!-- Panel 2: 10-System Fidelity Ladder Matrix & ALARA Next-Measurement Recommendations -->
+    <section id="panel-fidelity-ladder" class="dash-card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">10-System Full-Body Fidelity Ladder (L0–L5)</h2>
+          <p class="card-subtitle">Honest calibration status against Year 1 / Year 4 / Year 10 roadmap targets (<code>configs/body_systems_10yr.yaml</code>)</p>
+        </div>
+        <div class="legend-inline">
+          <span class="badge-calibrated">Subject-Calibrated</span>
+          <span class="badge-abstract">Abstract / Surrogate</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="hwm-fidelity-matrix" class="data-table">
+          <thead>
+            <tr>
+              <th>Body System</th>
+              <th>Fidelity Ladder (L0–L5)</th>
+              <th>Honest Calibration</th>
+              <th>Active Evidence Modalities</th>
+              <th>ALARA Upgrade Path</th>
+            </tr>
+          </thead>
+          <tbody id="hwm-fidelity-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="sub-section">
+        <h3 class="sub-title">ALARA Active Uncertainty Reduction — Recommended Next Measurements</h3>
+        <div id="hwm-alara-recs" class="alara-grid"></div>
+      </div>
+    </section>
+
+    <!-- Panel 3: Interactive Counterfactual Trajectory Explorer & 24h Intra-Day Waveforms -->
+    <section id="panel-trajectories" class="dash-card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Interactive Counterfactual Trajectory Explorer (90% CI Ribbons)</h2>
+          <p id="hwm-traj-subtitle" class="card-subtitle">Compare longitudinal intervention protocols with propagated 90% credible intervals</p>
+        </div>
+        <div id="hwm-traj-scenario-toggles" class="scenario-toggles"></div>
+      </div>
+
+      <div id="hwm-traj-metric-pills" class="metric-pills" role="group" aria-label="Trajectory Metric Selector"></div>
+
+      <div class="chart-stage">
+        <svg id="hwm-trajectory-svg" class="traj-svg" viewBox="0 0 840 320" role="img" aria-label="Counterfactual Trajectory Chart"></svg>
+        <div id="hwm-traj-tooltip" class="traj-tooltip">Hover or click any day column to inspect exact values and 90% CI bounds.</div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="hwm-traj-summary-table" class="data-table compact-table">
+          <thead>
+            <tr>
+              <th>Scenario</th>
+              <th>Day 1</th>
+              <th>Final Day</th>
+              <th>Delta (Δ)</th>
+              <th>Min – Max</th>
+              <th>Final 90% CI</th>
+            </tr>
+          </thead>
+          <tbody id="hwm-traj-summary-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="hwm-intraday-panel" class="sub-section">
+        <h3 class="sub-title">24-Hour Intra-Day Mechanistic Waveforms (Multi-Rate Tier 3 Sub-Stepping)</h3>
+        <div class="waveform-grid">
+          <div class="waveform-card">
+            <div class="wf-head">
+              <span class="wf-title">Glucose Dynamics (mg/dL · TIR 70–180)</span>
+              <span id="hwm-wf-glucose-meta" class="wf-meta"></span>
+            </div>
+            <svg id="hwm-wf-glucose" class="wf-svg" viewBox="0 0 380 135" role="img" aria-label="24-hour Glucose Waveform"></svg>
+          </div>
+          <div class="waveform-card">
+            <div class="wf-head">
+              <span class="wf-title">Cardiovascular (HR bpm · SBP mmHg)</span>
+              <span id="hwm-wf-cardio-meta" class="wf-meta"></span>
+            </div>
+            <svg id="hwm-wf-cardio" class="wf-svg" viewBox="0 0 380 135" role="img" aria-label="24-hour Cardiovascular Waveform"></svg>
+          </div>
+          <div class="waveform-card">
+            <div class="wf-head">
+              <span class="wf-title">Sleep S · Muscle Activation · ATP Flux</span>
+              <span id="hwm-wf-bio-meta" class="wf-meta"></span>
+            </div>
+            <svg id="hwm-wf-bio" class="wf-svg" viewBox="0 0 380 135" role="img" aria-label="24-hour Bioenergetic Waveform"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panels 4 & 6: VVUQ Scorecard & Pareto Frontier (2-column desktop grid) -->
+    <div class="grid-2">
+      <!-- Panel 4: VVUQ Scorecard & Drift Detection -->
+      <section id="panel-vvuq" class="dash-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">VVUQ Scorecard &amp; Drift Detection</h2>
+            <p class="card-subtitle">ASME V&amp;V 40 prospective prediction error &amp; 90%/95% CI coverage</p>
+          </div>
+        </div>
+
+        <div id="hwm-vvuq-kpis" class="vvuq-kpi-grid"></div>
+
+        <div class="table-wrap table-scroll">
+          <table id="hwm-vvuq-residuals-table" class="data-table compact-table">
+            <thead>
+              <tr>
+                <th>Observed At</th>
+                <th>Metric</th>
+                <th>Pred</th>
+                <th>Actual</th>
+                <th>Abs Err</th>
+                <th>90% CI</th>
+                <th>In 90%</th>
+                <th>In 95%</th>
+              </tr>
+            </thead>
+            <tbody id="hwm-vvuq-residuals-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="hwm-recal-protocol" class="recal-card">
+          <div class="recal-head">
+            <strong id="hwm-recal-title">ASME V&amp;V 40 4-Step Recalibration Protocol</strong>
+            <span id="hwm-recal-badge" class="status-pill pill-emerald">MONITORING</span>
+          </div>
+          <ol id="hwm-recal-steps" class="recal-list"></ol>
+        </div>
+      </section>
+
+      <!-- Panel 6: Virtual N-of-1 / Pareto Frontier Scatter Plot -->
+      <section id="panel-pareto" class="dash-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Virtual N-of-1 Counterfactual Pareto Frontier</h2>
+            <p id="hwm-pareto-subtitle" class="card-subtitle">Maximize Resilience vs Minimize Biological Aging Pace under hard FEM &amp; Glycemic safety guards</p>
+          </div>
+        </div>
+
+        <div id="hwm-pareto-empty" class="empty-state hidden">
+          <div class="empty-title">No Pareto Frontier Loaded</div>
+          <p class="empty-text">Generate safety-constrained counterfactual optimal protocols by passing <code>--optimize</code> or pre-computed <code>--pareto-json</code>:</p>
+          <pre class="empty-code">hwm dashboard --store &lt;dir&gt; --out report.html --optimize
+hwm optimize --out pareto.json &amp;&amp; hwm dashboard --store &lt;dir&gt; --out report.html --pareto-json pareto.json</pre>
+        </div>
+
+        <div id="hwm-pareto-content" class="pareto-content">
+          <div class="pareto-chart-wrap">
+            <svg id="hwm-pareto-svg" class="pareto-svg" viewBox="0 0 640 320" role="img" aria-label="Pareto Frontier Scatter Plot"></svg>
+            <div class="pareto-legend">
+              <span class="leg-item"><span class="dot dot-emerald"></span>Low Injury Risk (&lt;0.25)</span>
+              <span class="leg-item"><span class="dot dot-amber"></span>Moderate (0.25–0.38)</span>
+              <span class="leg-item"><span class="dot dot-rose"></span>High (&gt;0.38)</span>
+              <span class="leg-item"><span class="dot dot-ring-cyan"></span>Selected</span>
+              <span class="leg-item"><span class="dot dot-ring-dashed"></span>Infeasible / OOD</span>
+            </div>
+          </div>
+
+          <div id="hwm-pareto-inspector" class="pareto-inspector"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Panel 5: AI Evolution Slots & Champion-Challenger Arena -->
+    <section id="panel-evolution" class="dash-card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">10-Year AI Evolution Slots &amp; Champion-Challenger Arena</h2>
+          <p class="card-subtitle">7 pluggable foundation-model slots (<code>configs/ai_evolution_slots.yaml</code>) with automated safety-veto promotion governance</p>
+        </div>
+      </div>
+
+      <div id="hwm-arena-summary" class="arena-summary hidden"></div>
+
+      <div class="table-wrap">
+        <table id="hwm-evolution-table" class="data-table">
+          <thead>
+            <tr>
+              <th>Slot &amp; Capability</th>
+              <th>Active Model &amp; Future Candidates</th>
+              <th>Plugin &amp; Mode</th>
+              <th>VVUQ Target</th>
+              <th>Champion-Challenger Arena</th>
+            </tr>
+          </thead>
+          <tbody id="hwm-evolution-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Panel 7: Posterior Parameters & Zero-PHI SHA-256 Data Lineage -->
+    <section id="panel-parameters-lineage" class="dash-card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Posterior Parameters &amp; Zero-PHI SHA-256 Data Lineage</h2>
+          <p id="hwm-kalman-meta" class="card-subtitle">Kalman/Bayesian posterior uncertainty (epistemic vs aleatoric) &amp; cryptographic ingestion provenance</p>
+        </div>
+        <div class="filter-bar">
+          <label for="hwm-plugin-filter" class="filter-label">Plugin Filter</label>
+          <select id="hwm-plugin-filter" class="filter-select">
+            <option value="all">All Plugins</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <h3 class="sub-title">Kalman Posterior Parameter Vector (18 Tracked Parameters: Mean ± Epistemic / Aleatoric &amp; 90% CI)</h3>
+        <div class="table-wrap table-scroll">
+          <table id="hwm-kalman-table" class="data-table compact-table">
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Scale</th>
+                <th>Plugin</th>
+                <th>Mean</th>
+                <th>Epistemic ±</th>
+                <th>Aleatoric ±</th>
+                <th>90% CI</th>
+                <th>Epistemic %</th>
+              </tr>
+            </thead>
+            <tbody id="hwm-kalman-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <h3 class="sub-title">BioPlugin Posterior Parameters (mean ± std)</h3>
+        <div class="table-wrap">
+          <table id="hwm-params-table" class="data-table compact-table">
+            <thead>
+              <tr>
+                <th>Plugin &amp; Scale</th>
+                <th>Fidelity &amp; Status</th>
+                <th>Backend Mode</th>
+                <th>Evidence Modalities</th>
+                <th>Posterior Parameters</th>
+              </tr>
+            </thead>
+            <tbody id="hwm-params-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <h3 class="sub-title">Zero-PHI Cryptographic Data Lineage (SHA-256 Provenance)</h3>
+        <div class="table-wrap">
+          <table id="hwm-lineage-table" class="data-table compact-table">
+            <thead>
+              <tr>
+                <th>Source File (Safe Basename)</th>
+                <th>SHA-256 Digest</th>
+                <th>Adapter</th>
+                <th>Modality</th>
+                <th>Observations</th>
+                <th>Ingested At</th>
+              </tr>
+            </thead>
+            <tbody id="hwm-lineage-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="hwm-meshes-section" class="meshes-wrap hidden">
+          <h4 class="sub-mini-title">Registered Local 3D Anatomical Meshes (Basename &amp; SHA-256 Only)</h4>
+          <div class="table-wrap">
+            <table id="hwm-meshes-table" class="data-table compact-table">
+              <thead>
+                <tr>
+                  <th>Organ Slot</th>
+                  <th>Filename</th>
+                  <th>Format</th>
+                  <th>Modality</th>
+                  <th>Volume (mL)</th>
+                  <th>Fidelity</th>
+                  <th>SHA-256</th>
+                </tr>
+              </thead>
+              <tbody id="hwm-meshes-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <p class="zero-phi-footnote">Zero-PHI Provenance Guarantee: Safe basenames and SHA-256 digests only — zero host directory paths, personal identifiers, or raw clinical/genomic sequences are embedded in this report.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Tab 2: Lazy-Mounted Standalone 5-Scale WebGL2 3D Studio (Hybrid Mode) -->
+  <section id="hwm-tab-3d" class="tab-3d hidden" role="tabpanel" aria-labelledby="tab-btn-3d">
+    <iframe id="hwm-studio3d-frame" class="studio3d-frame" title="human-worldmodel 5-Scale 3D Multiscale Studio"></iframe>
+  </section>
+
+  <!-- HWM_DASHBOARD_BOOTSTRAP -->
+  <!-- HWM_DASHBOARD_SCRIPTS -->
+</body>
+</html>

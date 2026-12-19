@@ -1,7 +1,7 @@
 # Human World Model (`human-worldmodel`)
 
 > **10-Year Personal Full-Body Digital Twin & Multiscale World Model Platform**  
-> 서울대병원(SNUH) 임상 데이터 협력을 기반으로, 한 사람의 전신(뼈·근육·장기·혈관·신경계·세포/유전체)을 단계적으로 디지털 트윈화하고, 개입(운동·식단·수면·치료·노화)에 따른 생체 상태 전이를 예측하는 **개인 멀티스케일 월드모델** 프로젝트입니다.
+> 서울대병원(SNUH) 임상 데이터 협력을 기반으로, 한 사람의 전신(뼈·근육·장기·혈관·신경계·세포/유전체)을 단계적으로 디지털 트윈화하고, 개입(운동·식단·수면·치료·노화)에 따른 생체 상태 전이를 예측·시각화하는 **Local-First Zero-PHI 멀티스케일 월드모델** 플랫폼입니다.
 
 ---
 
@@ -11,37 +11,46 @@
 
 $$s_{t+1} = f_{\theta}(s_t, a_t, u_t) + \epsilon_t$$
 
-- $s_t$: 시점 $t$에서의 전신 멀티스케일 생체 상태 (해부학·근골격·장기생리·신경·세포/분자)
-- $a_t$: 개입(Intervention) — 운동 부하, 식단, 수면, 재활, 약물/보충제 등
+- $s_t$: 시점 $t$에서의 전신 멀티스케일 생체 상태 (해부학·근골격·장기생리·조직 FEM·신경·세포/분자)
+- $a_t$: 개입(Intervention) — 운동 부하, 저항 훈련, 식단, 수면, 재활, 약물/보충제 등
 - $u_t$: 외생 환경 변수 — 스트레스, 환경 온도/고도, 감염 등
-- $\epsilon_t$: 관측 불가능한 생물학적 변동성 및 모델 불확실성 (Uncertainty Quantification)
-
-### 설계 원칙: Top-Down Multiscale Coupling
-37조 개 세포를 바닥부터(Bottom-up) 단일 물리 엔진으로 실시간 계산하는 것은 비침습 관측 한계와 계산 복잡도 때문에 불가능합니다. 본 프로젝트는 **검증 가능한 거시 스케일(해부학·근골격·전신생리)에서 시작해, 조직(FEM)·신경계·세포(AI Virtual Cell) 계층을 표준 인터페이스로 결합**하는 하이브리드 아키텍처를 채택합니다.
-
-```mermaid
-flowchart TB
-    L0["Layer 0: Local-First Personal Bio-Data Lake<br/>DICOM (MRI/CT) | HL7 FHIR / OMOP CDM | Wearables / CGM | MoCap / sEMG | 30x WGS / Multi-omics"]
-    L1["Layer 1: 4D Subject Anatomical Atlas & Registry<br/>Common Coordinate Frame | Longitudinal Registration | Full-Body Coverage Matrix (L0-L5)"]
-    L2A["Musculoskeletal & FEM<br/>OpenSim / MyoSuite / FEBio"]
-    L2B["Organs & Physiology<br/>Pulse / SimVascular / ODE"]
-    L2C["Neural Control & Brain<br/>TVB (Macro) / sEMG Reflex"]
-    L2D["Cellular & Molecular<br/>WGS + AI Virtual Cell Surrogate"]
-    L3["Layer 3: Multi-Rate Coupling & Data Assimilation<br/>Boundary Condition Bus | Bayesian Calibration | VVUQ"]
-    L4["Layer 4: Unified Physics-Informed AI World Model<br/>Fast Neural Surrogate | Counterfactual What-If Simulator"]
-
-    L0 --> L1
-    L1 --> L2A & L2B & L2C & L2D
-    L2A & L2B & L2C & L2D --> L3
-    L3 --> L4
-    L4 -.->|"Prediction vs. Real Measurement Error"| L3
-```
+- $\epsilon_t$: 인식론적(Epistemic)·우연적(Aleatoric) 불확실성 (50%/90%/95% CI, VVUQ & Drift 감시)
 
 ---
 
-## 2. 10년 전신 구축 로드맵 요약
+## 2. 5-Pillar 통합 플랫폼 아키텍처 (5-Pillar Architecture)
 
-자세한 연차별 마일스톤, 정밀도 단계(L0~L5), 검증 지표는 [10년 마스터 로드맵](docs/02-roadmap-10yr.md)을 참고하세요.
+37조 개 세포를 바닥부터(Bottom-Up) 단일 물리 엔진으로 계산하는 대신, **검증 가능한 거시 스케일에서 시작해 조직(FEM)·신경·세포(AI Virtual Cell)를 표준 `BoundaryCondition` 버스로 결합**하고, 아직 비침습 측정이 어려운 영역은 **정직한 추상 계층(`Abstract / Surrogate`)**으로 명시하며 10년간 점진적으로 고도화합니다.
+
+```mermaid
+flowchart TB
+    P1["Pillar 1: Local-First Longitudinal Data Lake v2 & 8 Multimodal Adapters<br/>SQLite + JSON TwinStore (SHA-256 Lineage & Dedup) | DICOM PS3.15 | FHIR | OMOP CDM v5.4 | CGM | Wearables | NIfTI/TotalSegmentator | OpenCap/C3D/sEMG | Zero-PHI VCF PGx/PRS"]
+    P2["Pillar 2: Mechanistic Multiscale Solvers, 4-Tier Multi-Rate & Kalman Assimilation<br/>9 BioPlugins (Bergman, 3-El Windkessel, Banister+Hill+FEM+Wolff, Borbély+Kuramoto, mTOR/AMPK/NF-κB/NRF2)<br/>Joseph-Form KalmanBayesianAssimilator | 50/90/95% CI | RECALIBRATION_REQUIRED DriftDetector"]
+    P3["Pillar 3: Plugin SDK, AI Evolution Arena & Virtual N-of-1 Optimizer<br/>hwm plugin scaffold|validate | Champion-Challenger Arena (Safety Veto) | Constrained Pareto Optimizer | Posterior Monte Carlo Virtual Trial"]
+    P4["Pillar 4: Live Twin Dashboard (Zero-CDN 2D / 3D / Hybrid HTML) & Global Docs<br/>hwm dashboard --mode 2d|3d|hybrid | SVG 90% CI Ribbons | 10-System Fidelity Ladder | VVUQ Scorecard | Pareto Scatter | docs/01..10 & ADR-001..006"]
+    P5["Pillar 5: 5-Scale Photorealistic Pure WebGL2 3D Multiscale Studio<br/>hwm studio (Loopback 127.0.0.1) | GLSL ES 3.00 PBR + Dermal SSS + Instanced Particles | Drop-In .stl/.obj/.glb Mesh Slots<br/>L1 Surface -> L2 MSK -> L3 Organs & FEM -> L4 Neural -> L5 Cellular (Honest L0–L5 Badges)"]
+
+    P1 --> P2
+    P2 --> P3
+    P2 --> P5
+    P3 --> P4
+    P5 --> P4
+    P4 -.->|"Prospective VVUQ Residuals & ALARA Active Measurement"| P1
+```
+
+| Pillar | 핵심 구성요소 | 주요 CLI |
+| :--- | :--- | :--- |
+| **Pillar 1: Data Lake v2 & Ingestion** | 이벤트 소싱 SQLite + 하위 호환 JSON `TwinStore`, SHA-256 계보/중복방지, Draft 2020-12 스키마 검증, 8종 임상/센서/영상/유전체 어댑터 | `hwm ingest`, `hwm store inspect\|export\|validate`, `hwm audit-repo` |
+| **Pillar 2: Mechanistic Solvers & Kalman** | 9대 메커니즘 바이오 플러그인, 4-계층 멀티레이트 오케스트레이터(24h 파형), Joseph-Form 칼만 동화, 3연속 95% CI 이탈 드리프트 감지 | `hwm status`, `hwm plugins`, `hwm simulate`, `hwm simulate-demo` |
+| **Pillar 3: SDK, Arena & N-of-1 Trial** | 서드파티 플러그인 스캐폴딩/5단계 검증, 7대 AI 진화 슬롯 Champion-Challenger 아레나, 안전제약 Pareto 최적화, 가상 N-of-1 임상시험 | `hwm plugin scaffold\|validate`, `hwm evolution [benchmark]`, `hwm optimize`, `hwm trial` |
+| **Pillar 4: Live Dashboard & Global Docs** | Zero-CDN 단독 인터랙티브 HTML 대시보드(2D/3D/Hybrid), 10개 기술 문서 및 6개 ADR | `hwm dashboard --mode 2d\|3d\|hybrid` |
+| **Pillar 5: 5-Scale WebGL2 3D Studio** | Pure WebGL2 PBR+SSS 5-스케일 3D 줌(피부→근골격→장기/FEM→뇌→세포), 15개 `.stl`/`.obj`/`.glb` 드롭인 메쉬 슬롯, 정직한 `L0`–`L5` 배지 | `hwm studio`, `hwm dashboard --mode 3d\|hybrid` |
+
+---
+
+## 3. 10년 전신 구축 로드맵 요약
+
+자세한 연차별 마일스톤, 정밀도 단계(`L0`–`L5`), 검증 지표는 [02. 10년 전신 디지털 트윈 마스터 로드맵](docs/02-roadmap-10yr.md)을 참고하세요.
 
 | 단계 | 기간 | 핵심 목표 | 주요 산출물 |
 | :--- | :--- | :--- | :--- |
@@ -54,75 +63,116 @@ flowchart TB
 
 ---
 
-## 3. 문서 구성 (Documentation)
+## 4. 문서 및 아키텍처 의사결정 기록 (Documentation & ADRs)
 
+### 핵심 기술 명세서 (`docs/01`–`docs/10`)
 - [01. 멀티스케일 월드모델 아키텍처](docs/01-architecture.md)
 - [02. 10년 전신 디지털 트윈 마스터 로드맵](docs/02-roadmap-10yr.md)
 - [03. 서울대병원(SNUH) 협력 임상 데이터 수집·거버넌스 프로토콜](docs/03-snuh-clinical-data-protocol.md)
 - [04. 멀티스케일 연동(Co-Simulation) 및 대리모델 명세](docs/04-multiscale-coupling-spec.md)
 - [05. 검증·불확실성 정량화(VVUQ) 및 임상 안전 원칙](docs/05-validation-and-safety.md)
 - [06. 바이오 플러그인 아키텍처 & 장기 AI 진화 가이드](docs/06-bio-plugins-and-ai-evolution.md)
+- [07. 바이오 플러그인 SDK & 서드파티 확장 가이드](docs/07-plugin-sdk-guide.md)
+- [08. 5-스케일 포토리얼리스틱 3D 멀티스케일 스튜디오 명세](docs/08-3d-multiscale-studio-spec.md)
+- [09. CLI · Python API · REST API 레퍼런스](docs/09-api-reference.md)
+- [10. 기여자 및 임상·바이오 연구자 가이드](docs/10-contributor-researcher-guide.md)
+
+### 아키텍처 의사결정 기록 (`docs/adr/`)
+- [ADR-001: 로컬 우선 개인정보 보호 데이터 레이크 및 Zero-PHI 가드](docs/adr/ADR-001-local-first-privacy-preserving-data-lake.md)
+- [ADR-002: 탑다운 멀티스케일 경계조건 버스 및 바이오 플러그인 레지스트리](docs/adr/ADR-002-top-down-multiscale-boundary-bus.md)
+- [ADR-003: 이벤트 소싱 SQLite + 하위 호환 JSON 이중 기록 TwinStore v2](docs/adr/ADR-003-event-sourced-sqlite-twin-store.md)
+- [ADR-004: 순수 Python 4-계층 멀티레이트 메커니즘 솔버 및 Joseph-Form 칼만 동화](docs/adr/ADR-004-multi-rate-mechanistic-solvers-and-kalman-assimilation.md)
+- [ADR-005: 순수 WebGL2 Zero-CDN PBR/SSS 3D 스튜디오 및 클라이언트 사이드 메쉬 로더](docs/adr/ADR-005-pure-webgl2-zero-cdn-pbr-3d-studio.md)
+- [ADR-006: 정직한 L0–L5 정밀도 계층 및 추상 대리모델 공개 계약](docs/adr/ADR-006-honest-l0-l5-fidelity-and-abstract-surrogate-contract.md)
 
 ---
 
-## 4. 리포지토리 구조
+## 5. 리포지토리 구조 (Repository Tree)
 
 ```text
 human-worldmodel/
+├── .github/workflows/ci.yml          # Python 3.12 CI: hwm audit-repo, pytest, CLI smoke checks
 ├── configs/
-│   ├── body_systems_10yr.yaml        # 전신 10대 기관계 & 10년 목표 정밀도(L0-L5) 레지스트리
+│   ├── body_systems_10yr.yaml        # 전신 10대 기관계 & 10년 목표 정밀도(L0–L5) 레지스트리
 │   └── ai_evolution_slots.yaml       # 7대 AI 파운데이션 모델 진화·교체 슬롯 (2026–2036)
 ├── data/
-│   ├── synthetic/                    # CI·데모용 완전 합성 검진/MRI 픽스처
+│   ├── synthetic/                    # CI·데모용 완전 합성 검진/MRI 픽스처 (Zone C)
 │   └── README.md                     # 로컬 전용 데이터 디렉토리 규칙 (실제 PHI/DICOM Git 커밋 금지)
-├── docs/                             # 아키텍처, 10년 로드맵, SNUH 임상 프로토콜, 연동/검증/플러그인 명세
-├── schemas/                          # JSON Schema (매니페스트, 바이오마커 이벤트, 통합 월드 상태)
+├── docs/
+│   ├── 01-architecture.md .. 10-contributor-researcher-guide.md
+│   └── adr/                          # ADR-001 .. ADR-006 아키텍처 의사결정 기록
+├── schemas/                          # 3개 표준 Draft 2020-12 JSON Schema
 ├── src/human_worldmodel/
-│   ├── core/                         # WorldState, Intervention, 전신 커버리지 레지스트리
-│   ├── ingestion/                    # DICOM PHI 익명화(PS3.15), FHIR/LOINC 임상 데이터 로더
-│   ├── plugins/                      # 9대 도메인 바이오 플러그인 & 동적 Entry-Point 레지스트리
-│   ├── twin/                         # UniversalDataNormalizer, TwinStore, 베이지안 TwinUpdater
-│   ├── evolution/                    # AI 모델 진화 슬롯 & Champion-Challenger 레지스트리
-│   ├── engines/                      # ScaleEngine 기본 계약
-│   ├── coupling/                     # Multi-rate Co-Simulation 오케스트레이터
-│   └── cli.py                        # CLI (`hwm status`, `hwm plugins`, `hwm ingest`, `hwm simulate`, `hwm evolution`)
-├── tests/                            # 단위·통합·플러그인·자동동화·보안 가드 테스트
+│   ├── core/                         # WorldState, Intervention, ScaleLevel, FidelityLevel, UncertaintyBounds
+│   ├── twin/                         # SQLite+JSON TwinStore v2, UniversalDataNormalizer, TwinUpdater, SchemaValidator
+│   ├── ingestion/                    # 8종 어댑터 (DICOM, FHIR, OMOP, CGM, Wearables, Imaging/NIfTI, MoCap/C3D, VCF PGx/PRS)
+│   ├── coupling/                     # 4-계층 Multi-Rate Orchestrator, Joseph Kalman/DriftDetector, 순수 Python Numerics
+│   ├── plugins/                      # 9대 메커니즘 BioPlugin, Entry-Point Registry, Plugin SDK (scaffold/validate)
+│   ├── evolution/                    # 7대 진화 슬롯, Champion-Challenger Arena, Pareto Optimizer, Virtual N-of-1 Trial
+│   ├── studio3d/                     # Pillar 5: StudioStatePayload, Zero-CDN Bundler, Loopback Server + 8 WebGL2 에셋
+│   ├── dashboard/                    # Pillar 4: Live Twin Dashboard Generator (2d/3d/hybrid) + 3 Zero-CDN 에셋
+│   ├── engines/                      # 하위 호환 ScaleEngine 레거시 계약
+│   └── cli.py                        # 13개 통합 `hwm` CLI 서브커맨드
+├── tests/                            # 전체 단위·통합·플러그인·WebGL2·대시보드·문서 무결성 테스트 스위트
 └── pyproject.toml
 ```
 
 ---
 
-## 5. 빠른 시작 (Quickstart)
+## 6. 빠른 시작 (Quickstart — 13-Command CLI Showcase)
 
-Python 3.11+ 환경에서 개발 모드로 설치하고 9대 바이오 플러그인, 자동 데이터 동화(`hwm ingest`), 멀티스케일 시뮬레이션을 바로 실행할 수 있습니다.
+Python 3.11+ 환경에서 추가 의무 의존성 없이(`stdlib + pyyaml`) 전체 5-Pillar 워크플로우를 바로 실행할 수 있습니다.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 
-# 등록된 9대 바이오 플러그인 및 네이티브 백엔드 감지 상태 확인
+# 1) Zero-PHI 리포지토리 보안 감사
+hwm audit-repo
+
+# 2) 전신 10대 기관계 현황 및 9대 바이오 플러그인 확인
+hwm status
 hwm plugins
 
-# 합성 검진 CSV / MRI 체적 JSON을 투입해 베이지안 자동 동화 테스트
+# 3) 합성 검진 CSV / MRI 체적 JSON 동화 및 TwinStore 검사·검증·내보내기
 hwm ingest data/synthetic/snuh_checkup_sample.csv
 hwm ingest data/synthetic/mri_anatomy_sample.json
+hwm store inspect
+hwm store validate
+hwm store export --kind manifest
 
-# 보정된 전신 9-플러그인 멀티스케일 월드모델 14일 시뮬레이션
+# 4) 멀티스케일 14일 반사실적 시뮬레이션 (simulate / simulate-demo)
 hwm simulate --days 14
+hwm simulate-demo --days 7
 
-# 전신 10대 기관계 커버리지 및 10년 AI 진화 슬롯 조회
-hwm status
+# 5) 서드파티 바이오 플러그인 SDK 스캐폴딩 & 5단계 검증
+hwm plugin scaffold demo_gut_axis --out /tmp/hwm_plugin_demo_gut_axis
+hwm plugin validate /tmp/hwm_plugin_demo_gut_axis
+
+# 6) 10년 AI 진화 슬롯 조회 & Champion-Challenger VVUQ 아레나 벤치마크
 hwm evolution
+hwm evolution benchmark --slot all --seed 42 --out /tmp/arena.json
 
-# 테스트 실행
-pytest
+# 7) 안전제약 다목적 Pareto 최적화 & 가상 N-of-1 임상시험
+hwm optimize --days 14 --budget 24 --seed 42 --out /tmp/pareto.json
+hwm trial --arms baseline,structured_hypertrophy,metabolic_zone2 --days 14 --draws 15 --design parallel
+
+# 8) 5-스케일 포토리얼리스틱 WebGL2 3D 스튜디오 (루프백 127.0.0.1 전용)
+hwm studio --host 127.0.0.1 --port 8765 --no-browser
+
+# 9) Zero-CDN 인터랙티브 Live Twin Dashboard 생성 (2D / 3D / Hybrid)
+hwm dashboard --out /tmp/twin_dashboard_hybrid.html --mode hybrid --days 14 --pareto-json /tmp/pareto.json --benchmark-json /tmp/arena.json
+
+# 10) 전체 테스트 스위트 실행
+pytest -v -W default
 ```
 
 ---
 
-## 6. 데이터 보안 및 안전 절대 원칙
+## 7. 데이터 보안 및 임상 안전 절대 원칙 (Zero-PHI · ALARA · Non-Diagnostic · Honest Fidelity)
 
-1. **Zero-PHI in Git:** 실제 의료 영상(`.dcm`, `.nii`), 유전체(`.vcf`, `.bam`, `.fastq`), 개인 식별 가능한 검진 기록은 `.gitignore` 및 CI 가드로 원천 차단되며, 로컬 암호화 스토리지에만 보관합니다.
-2. **ALARA 방사선 안전 원칙:** 시뮬레이션 해상도를 높이기 위해 임상적 필요가 없는 CT 등 전리방사선 촬영을 절대 수행하지 않습니다. 무방사선 모달리티(MRI, 초음파, 3D 광학 스캔, 모션캡처, 웨어러블, 혈액)를 최우선으로 사용합니다.
-3. **임상 비진단 원칙:** 본 월드모델은 연구·탐색·가설 생성 도구이며 의료 진단이나 처방을 대체하지 않습니다. 모든 임상적 해석과 의사결정은 서울대병원 담당 의료진의 판단을 따릅니다.
+1. **Zero-PHI in Git:** 실제 의료 영상(`.dcm`, `.nii`), 유전체(`.vcf`, `.bam`, `.fastq`), 개인 식별 가능한 검진 기록 및 로컬 SQLite DB(`*.sqlite*`)는 `.gitignore`와 `hwm audit-repo`로 원천 차단되며, 로컬 암호화 스토리지에만 보관합니다.
+2. **ALARA 방사선 안전 원칙:** 시뮬레이션 해상도를 높이기 위해 임상적 필요가 없는 CT 등 전리방사선 촬영을 절대 추천하거나 수행하지 않습니다. 무방사선 모달리티(MRI, 초음파, 3D 광학 스캔, 모션캡처, 웨어러블, CGM, 혈액)를 최우선으로 사용합니다.
+3. **임상 비진단(Non-Diagnostic) 원칙:** 본 월드모델은 연구·탐색·가설 생성 도구이며 의료 진단이나 처방을 대체하지 않습니다. 모든 임상적 해석과 급성 이상치 에스컬레이션(`CLINICAL_ESCALATION_ADVISORY`) 대응은 서울대병원(SNUH) 담당 의료진의 판단을 최우선으로 따릅니다.
+4. **정직한 정밀도 공개(Honest Fidelity):** 모든 기관계·플러그인·3D 객체는 실시간 `L0`–`L5` 등급과 `Subject-Calibrated` vs `Abstract / Surrogate` 배지를 투명하게 표시하며, 미측정 미시 도메인과 외삽 구간(OOD)을 과장하지 않습니다.
