@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const dir = path.resolve(__dirname, '../src/human_worldmodel/studio3d/assets');
 
-for (const file of ['math', 'atlas_data', 'studio_locale', 'skin_model', 'atlas_renderer', 'anatomy_book']) {
+for (const file of ['math', 'atlas_data', 'atlas_details', 'atlas_artwork', 'studio_locale', 'skin_model', 'atlas_renderer', 'anatomy_book']) {
   require(path.join(dir, 'hwm_' + file + '.js'));
 }
 const { AtlasData, AtlasRenderer, Skin, AnatomyBook, Math: math } = globalThis.HWMStudio;

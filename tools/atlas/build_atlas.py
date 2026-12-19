@@ -26,9 +26,19 @@ HEADER = """// BodyParts3D, © The Database Center for Life Science licensed und
   'use strict';
   const studio=root.HWMStudio=root.HWMStudio||{};
 """
-FOOTER = """  studio.AtlasData=Object.freeze({REF_INDEX,REF_DATA,MOTION_PARTS,MOTION_DATA,LUNG_INDEX,LUNG_DATA,FMA_INDEX,SKIN_LIGHTING,CARDIAC_LIGHTING,CORTICAL_LIGHTING,chapterImages});
-})(typeof window!=='undefined'?window:globalThis);
-"""
+BODY_FILE = "hwm_atlas_data.js"
+DETAIL_FILE = "hwm_atlas_details.js"
+ARTWORK_FILE = "hwm_atlas_artwork.js"
+BODY_FIELDS = "REF_INDEX,REF_DATA,MOTION_PARTS,MOTION_DATA,FMA_INDEX"
+DETAIL_FIELDS = "LUNG_INDEX,LUNG_DATA,SKIN_LIGHTING,CARDIAC_LIGHTING,CORTICAL_LIGHTING"
+
+
+def module(source: str, fields: str) -> str:
+    """Combine independent, immutable payloads before starting the renderer."""
+    return (
+        HEADER + source + "\n  studio.AtlasData=Object.freeze({...studio.AtlasData," + fields
+        + "});\n})(typeof window!=='undefined'?window:globalThis);\n"
+    )
 
 
 def zigzag(out, difference):
@@ -278,7 +288,7 @@ def concept_index(directory: Path, keys: list[str]) -> list:
     return [[code, names[code], sorted(members[code])] for code in sorted(names)]
 
 
-def build(directory: Path) -> str:
+def build_assets(directory: Path) -> dict[str, str]:
     surfaces = defaultdict(list)
     for part, blob in read_parts(directory):
         surfaces[part.surface].append(display_mesh(part, blob))
@@ -288,39 +298,71 @@ def build(directory: Path) -> str:
     print(f"Baking light for {len(meshes):,} parts", flush=True)
     bake(meshes)
     meshes.sort(key=lambda mesh: mesh.part.region)
-    script = HEADER + encode(meshes, False) + "\n" + encode(meshes, True)
+    body = encode(meshes, False) + "\n" + encode(meshes, True)
+    # Resolve concept offsets in the final, sorted 4.0 manifest.
+    body += "\n" + const("FMA_INDEX", concept_index(directory, [m.part.id for m in meshes]))
+    body = module(body, BODY_FIELDS)
     lungs = lung_meshes(directory)
     bake(lungs)
-    script += "\n" + encode(lungs, False, ("LUNG_INDEX", "LUNG_DATA"))
-    # Mesh sorting can change as display regions evolve. Resolve offsets
-    # after sorting and use only the 4.0 manifest for the concept table.
-    script += "\n" + const("FMA_INDEX", concept_index(directory, [m.part.id for m in meshes]))
-    script += "\n  " + const("SKIN_LIGHTING", bake_skin(ASSETS))
+    details = encode(lungs, False, ("LUNG_INDEX", "LUNG_DATA"))
+    details += "\n  " + const("SKIN_LIGHTING", bake_skin(ASSETS))
+    geometry = body + module(details + "const CARDIAC_LIGHTING='',CORTICAL_LIGHTING='';\n", DETAIL_FIELDS)
     print("Baking cardiac wall shading", flush=True)
-    geometry = script + "const CARDIAC_LIGHTING='',CORTICAL_LIGHTING='',chapterImages={};\n" + FOOTER
-    script += "\n  " + const("CARDIAC_LIGHTING", bake_heart(ASSETS, geometry))
+    details += "\n  " + const("CARDIAC_LIGHTING", bake_heart(ASSETS, geometry))
     print("Baking cortical artery shading", flush=True)
-    script += "\n  " + const("CORTICAL_LIGHTING", bake_cortex(ASSETS, geometry))
+    details += "\n  " + const("CORTICAL_LIGHTING", bake_cortex(ASSETS, geometry))
+    details = module(details, DETAIL_FIELDS)
+    return {BODY_FILE: body, DETAIL_FILE: details, ARTWORK_FILE: artwork(body + details)}
+
+
+def artwork(geometry: str) -> str:
+    """Render the gallery from packed meshes, without reprocessing the OBJ files."""
     print("Rendering chapter thumbnails", flush=True)
-    images = chapter_images(ASSETS, script + "const chapterImages={};\n" + FOOTER)
-    return script + "\n  " + const("chapterImages", images) + "\n" + FOOTER
+    images = chapter_images(ASSETS, geometry + module("const chapterImages={};\n", "chapterImages"))
+    return module("  " + const("chapterImages", images), "chapterImages")
+
+
+def build(directory: Path) -> str:
+    """Return one self-contained script for callers that use the original interface."""
+    return "".join(build_assets(directory).values())
+
+
+def publish(directory: Path, files: dict[str, str]) -> None:
+    """Finish all renders and writes before replacing any installed asset."""
+    directory.mkdir(exist_ok=True, parents=True)
+    with tempfile.TemporaryDirectory(dir=directory) as scratch:
+        for name, source in files.items():
+            if (directory / name).is_dir():
+                raise IsADirectoryError(directory / name)
+            path = Path(scratch) / name
+            path.write_text(source, encoding="utf-8")
+            path.chmod(0o644)
+        for name in files:
+            (Path(scratch) / name).replace(directory / name)
+            print(directory / name)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "directory", type=Path, help="Directory with the 3.0 and 4.0 OBJ archives plus the 4.0 ISA and part-of tables"
+        "directory", nargs="?", type=Path, help="Directory with both OBJ archives and 4.0 ISA and part-of tables"
     )
-    parser.add_argument("--output", type=Path, default=ASSETS / "hwm_atlas_data.js")
+    parser.add_argument("--artwork-only", action="store_true", help="Render previews from the installed geometry")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--output", type=Path, help="Write a single combined script")
+    output.add_argument("--output-dir", type=Path, default=ASSETS, help="Directory for the packaged scripts")
     args = parser.parse_args()
-    result = build(args.directory)
-    # Publish atomically. A failed build must leave the existing asset intact.
-    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=args.output.parent, delete=False) as f:
-        f.write(result)
-        temp = Path(f.name)
-    temp.chmod(0o644)
-    temp.replace(args.output)
-    print(args.output)
+    if args.artwork_only:
+        if args.directory or args.output:
+            parser.error("--artwork-only reads installed meshes and supports --output-dir")
+        geometry = "".join((ASSETS / name).read_text(encoding="utf-8") for name in (BODY_FILE, DETAIL_FILE))
+        publish(args.output_dir, {ARTWORK_FILE: artwork(geometry)})
+    elif not args.directory:
+        parser.error("Provide the source directory or select --artwork-only")
+    elif args.output:
+        publish(args.output.parent, {args.output.name: build(args.directory)})
+    else:
+        publish(args.output_dir, build_assets(args.directory))
 
 
 if __name__ == "__main__":

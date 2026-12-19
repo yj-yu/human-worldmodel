@@ -42,7 +42,9 @@ flowchart LR
 | `hwm_mesh_loaders.js` | 100% 브라우저 메모리 기반 Binary/ASCII `.stl`, `.obj`, `.glb` 파서, 버텍스 웰딩, RAS+ 자동 정합 |
 | `hwm_anatomy_geom.js` | 절차적 전신 피부 쉘, 두개골·24절 척추·L4–L5 디스크·골반·사지 골격, 횡문근, 심장·폐·간·신장, 뇌구, 세포 소기관 기하학 |
 | `hwm_scenes_5scale.js` | 5-스케일 계층 씬 그래프, 9개 카메라 프리셋, 실시간 생리/FEM/신경/세포 텔레메트리 바인딩 |
-| `hwm_atlas_data.js` | BodyParts3D 4.0의 정밀·이동용 형상, 3.0의 독립된 폐 모형, 정점 조명, 탐색 이미지 |
+| `hwm_atlas_data.js` | BodyParts3D 4.0의 정밀·이동용 형상과 FMA 구조 색인 |
+| `hwm_atlas_details.js` | 3.0 폐 모형과 피부·심장·뇌의 조명 데이터 |
+| `hwm_atlas_artwork.js` | 같은 렌더러로 그린 탐색용 미리보기 |
 | `hwm_studio_locale.js` | 한국어와 영어, 화면 항목별 표시명과 설명 |
 | `hwm_skin_model.js` | 피부와 모발 단면을 이루는 12가지 교육용 구조 |
 | `hwm_atlas_renderer.js` | 압축 해제, 조직별 재질, 그림자, 절단면, 구조 ID 판독 |

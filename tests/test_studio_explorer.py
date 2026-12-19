@@ -32,7 +32,8 @@ def studio_html():
 
 def test_atlas_credit_and_local_assets(studio_html):
     assert not verify_zero_cdn_html(studio_html)
-    assert studio_html.count('data-hwm-asset="hwm_atlas_data.js"') == 1
+    for asset in ("data", "details", "artwork"):
+        assert studio_html.count(f'data-hwm-asset="hwm_atlas_{asset}.js"') == 1
     assert "BodyParts3D, © The Database Center for Life Science" in studio_html
     assert "CC Attribution 4.0 International" in studio_html
     assert "creativecommons.org/licenses/by/4.0" in studio_html

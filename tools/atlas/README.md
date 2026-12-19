@@ -24,7 +24,7 @@ BodyParts3D, Copyright© The Database Center for Life Science, licensed under CC
 
 ## 로컬에서 다시 만들기
 
-배포한 Studio와 일반 테스트는 저장소에 포함된 `hwm_atlas_data.js`를 바로 사용한다. 아래 과정은 **에셋을 다시 만들 때만** 필요하다. Python 3.12, Node.js 24, Chromium 156과 Linux x86-64에서 확인했다. 대용량 원본 파일과 빌드 환경은 저장소 밖에 둔다.
+배포한 Studio와 일반 테스트는 저장소의 `hwm_atlas_data.js`(전신과 FMA 색인), `hwm_atlas_details.js`(폐와 세부 조명), `hwm_atlas_artwork.js`(탐색 이미지)를 바로 사용한다. 단독 HTML을 내보내면 세 파일이 모두 내장된다. 아래 과정은 **에셋을 다시 만들 때만** 필요하다. Python 3.12, Node.js 24, Chromium 156과 Linux x86-64에서 확인했다. 대용량 원본 파일과 빌드 환경은 저장소 밖에 둔다.
 
 1. [4.0 OBJ 압축 파일](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_BP3D_4.0_obj_99.zip)과 [ISA 소속 표](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_element_parts.txt), [part-of 소속 표](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_element_parts.txt), [3.0 OBJ 압축 파일](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/BodyParts3D_3.0_obj_99.zip)을 한 디렉터리에 저장한다. 파일 이름과 압축 형식을 유지한다. `geometry.py`에서 네 입력의 SHA-256을 대조한다.
 2. 저장소 루트에서 아래처럼 별도 빌드 환경을 만든다. 예시의 `$HOME/bp3d4`는 위 네 파일을 둔 경로다. 시스템에 Chromium이 없으면 이 환경에서 `python -m playwright install chromium`을 한 번 실행한다.
@@ -39,7 +39,9 @@ node tests/studio_geometry.cjs
 
 3. 앱 개발 환경에서 `python -m pytest -q tests/test_studio_explorer.py`를 실행해 단면, 클릭, 복구, 단독 HTML을 확인한다. Playwright나 Chromium이 없으면 브라우저 검사는 건너뛴다.
 
-빌더는 네 입력을 로컬에서 읽는다. 브라우저에서도 네트워크 요청을 차단한 상태로 미리보기를 그린다. 결과를 비교하려면 `--output /tmp/hwm_atlas_data.js`를 붙인다. 기본 출력은 `src/human_worldmodel/studio3d/assets/hwm_atlas_data.js`다. 빌드가 성공하면 완성된 파일로 한 번에 교체한다. 프리뷰의 WebP 바이트는 Chromium 버전과 그래픽 구현에 따라 달라질 수 있다.
+빌더는 네 입력을 로컬에서 읽는다. 브라우저에서도 네트워크 요청을 차단한 상태로 미리보기를 그린다. 기본 출력 폴더는 `src/human_worldmodel/studio3d/assets`다. 결과를 비교하려면 `--output-dir /tmp/hwm-atlas`를 붙인다. 기존의 `--output /tmp/hwm_atlas_data.js` 옵션은 세 모듈을 합친 스크립트 한 개를 만든다.
+
+시점이나 재질만 바꿨다면 `python tools/atlas/build_atlas.py --artwork-only`로 설치된 형상을 읽어 탐색 이미지만 갱신한다. 모든 렌더링과 임시 파일 기록을 마친 뒤 각 파일을 교체한다. 프리뷰의 WebP 바이트는 Chromium 버전과 그래픽 구현에 따라 달라질 수 있다.
 
 ## 선택 단위와 변환
 
