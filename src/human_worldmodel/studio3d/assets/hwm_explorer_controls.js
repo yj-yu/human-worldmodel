@@ -5,7 +5,8 @@
   const MathLib = studio.Math;
   const { refGroups } = studio.AtlasRenderer;
   const { language, t } = studio.Language;
-  const { icon, shortName, STUDIO_LAYERS, HEART_GROUPS, GROUPS } = studio.AnatomyBook;
+  const { icon, shortName, STUDIO_LAYERS, HEART_GROUPS, GROUPS, arteryScope, abdominalStudy, validStudy } =
+    studio.AnatomyBook;
   function studioControls(ctx) {
     const {
       $,
@@ -869,8 +870,46 @@
       FJ1725M: 'Vertebral',
       FJ1692: 'Middle cerebral',
       FJ1692M: 'Middle cerebral',
+      FJ1853: 'Portal vein',
+      FJ3082: 'Portal vein',
+      FJ2414: 'Middle hepatic vein',
+      FJ2416: 'R. hepatic vein',
+      FJ2415: 'L. hepatic vein',
+      FJ2404: 'Left portal vein',
+      FJ2405: 'Right portal vein',
+      FJ3081: 'Hepatic artery',
+      FJ3078: 'Common hepatic',
+      FJ2817: 'Gallbladder',
+      FJ3080: 'Cystic duct',
+      FJ3079: 'Common hepatic duct',
+      FJ3096: 'Left hepatic duct',
+      FJ3123: 'Right hepatic duct',
+      FJ3146: 'Right ureter',
+      FJ3144: 'Left ureter',
+      FJ3149: 'Bladder',
+      FJ3148: 'Urethra',
+      FJ2038: 'R. renal artery',
+      FJ2046: 'L. renal artery',
+      FJ3477: 'L. renal vein',
+      FJ3577: 'R. renal vein',
       FJ3145: 'Left kidney',
       FJ3147: 'Right kidney',
+    };
+    const shortMedical = {
+      FJ2416: 'R. hepatic v.',
+      FJ2415: 'L. hepatic v.',
+      FJ2414: 'Middle HV',
+      FJ2404: 'L. portal v.',
+      FJ2405: 'R. portal v.',
+      FJ3081: 'Hepatic a.',
+      FJ3078: 'Common HA',
+      FJ3079: 'Hepatic duct',
+      FJ3096: 'L. hepatic duct',
+      FJ3123: 'R. hepatic duct',
+      FJ2038: 'R. renal a.',
+      FJ2046: 'L. renal a.',
+      FJ3577: 'R. renal v.',
+      FJ3477: 'L. renal v.',
     };
     const vesselAbbrev = {
       FJ1654: 'ACA',
@@ -949,6 +988,32 @@
       ],
       4: cortex,
       brainSection: midline,
+      liver_segments: landmarks(
+        [2816, -1],
+        [2818, 1],
+        [2819, 1],
+        [2820, -1],
+        [2821, -1],
+        [2822, 1],
+        [2409, 1],
+        [2823, -1],
+        [2824, -1],
+        [1858, 1],
+      ),
+      hepatic_vessels: landmarks(
+        [1853, -1],
+        [3082, -1],
+        [2416, -1],
+        [2415, 1],
+        [2404, 1],
+        [2405, -1],
+        [3081, 1],
+        [3078, 1],
+        [2414, 1],
+      ),
+      biliary_tree: landmarks([2817, -1], [3079, 1], [3096, 1], [3123, -1], [3080, 1]),
+      renal_vessels: landmarks([2038, -1], [2046, 1], [3477, 1], [3577, -1]),
+      urinary_tract: landmarks([3145, 1], [3147, -1], [3144, 1], [3146, -1], [3149, 1], [3148, -1]),
       cerebral_arteries: landmarks(
         [1682, -1],
         ['1682M', 1],
@@ -1129,7 +1194,9 @@
           continue;
         const anchor = anchorFor(part, goal);
         const [x, y, z] =
-          (part.lungStudy && ctx.lung.separated()) || (part.skinStudy && ui.splitSkin && !ui.only)
+          (part.lungStudy && ctx.lung.separated()) ||
+          (part.skinStudy && ui.splitSkin && !ui.only) ||
+          (part.segmentNumber && ui.only === 'liver_segments')
             ? anchor.map((v, i) => v + part.offset[i])
             : anchor;
         const dot = (i) => vp[i] * x + vp[i + 4] * y + vp[i + 8] * z + vp[i + 12];
@@ -1159,7 +1226,7 @@
           x: px,
           y: py,
           side,
-          label: title[key] || catalog.book.get(key).caption,
+          label: ui.only === 'liver_segments' ? part.name + part.key : title[key] || catalog.book.get(key).caption,
           active: key === choice,
           area: seen.area(part.id),
         });
@@ -1202,19 +1269,61 @@
       const lobeLabels = ctx.lung.whole() && !ui.cut && ui.lungMode !== 'inside' && ui.focus === 'organ_lungs';
       const portraitDiagram =
         lobeLabels && ctx.lung.separated() && !ui.free && ctx.frameArea.clientHeight > w * 1.08;
+      const abdominalLabels =
+        ctx.abdomen.organ() &&
+        ui.only !== 'liver_segments' &&
+        ui.only !== 'urinary_tract' &&
+        (!ui.focus || ui.focus === ui.only || ui.focus === 'organ_liver');
       const vertical =
-        ((ui.study && !ui.only && !ui.cut && !ui.focus) || lobeLabels) &&
         !ui.free &&
-        ctx.frameArea.clientHeight > w * 1.08;
+        ((abdominalLabels && ctx.frameArea.clientHeight > w * 0.94) ||
+          (((ui.study && !ui.only && !ui.cut && !ui.focus) || lobeLabels) &&
+            ctx.frameArea.clientHeight > w * 1.08));
       const middle = ctx.frameArea.offsetTop + ctx.frameArea.clientHeight * 0.5;
       const top = Math.max(55, ctx.frameArea.offsetTop + (lobeLabels ? 26 : 18));
       const bottom = ctx.frameArea.offsetTop + ctx.frameArea.clientHeight - 25;
       const cap =
         bottom - top < 5
           ? 0
-          : Math.min(portraitDiagram ? 4 : tight || vertical ? 2 : 4, Math.floor((bottom - top) / 38) + 1);
+          : Math.min(
+              portraitDiagram
+                ? 4
+                : ui.only === 'urinary_tract' && bottom - top > 284
+                  ? 3
+                  : tight || vertical
+                    ? 2
+                    : 4,
+              Math.floor((bottom - top) / 38) + 1,
+            );
       const valid = new Set();
       const rows = options(w, h).sort((a, b) => Number(b.active) - Number(a.active));
+      if (ui.only === 'liver_segments') {
+        const spots = [];
+        for (const item of rows) {
+          const { x, y, key } = item;
+          if (x < 22 || x > w - 22 || y < top - 10 || y > bottom + 12) continue;
+          if (spots.some((s) => Math.abs(s.x - x) < 54 && Math.abs(s.y - y) < 31)) continue;
+          spots.push({ x, y });
+          const el = label(item);
+          const p = ref.byKey.get(key);
+          const title = language.primary(catalog.book.get(key)) + ' · ' + key;
+          el.setAttribute('aria-label', title);
+          el.title = title;
+          el.firstElementChild.textContent = p.segmentNumber;
+          el.firstElementChild.dataset.id = key;
+          el.hidden = false;
+          el.classList.toggle('active', item.active);
+          el.classList.remove('to-right', 'above-below');
+          el.style.left = x + 'px';
+          el.style.top = y + 'px';
+          el.style.width = '';
+          el.dataset.x = x.toFixed(2);
+          el.dataset.y = y.toFixed(2);
+          valid.add(key);
+        }
+        for (const [key, el] of elements) if (!valid.has(key)) el.hidden = true;
+        return;
+      }
       const sides = [[], []];
       for (const item of rows) {
         const dir =
@@ -1240,7 +1349,7 @@
           // column for the airways, even on narrow portrait screens.
           const centerColumn = portraitDiagram && ['lung-trachea', 'lung-bronchi'].includes(item.key);
           const above = half.length === 1 ? item.y < middle : j === 0;
-          const reach = lobeLabels ? 0.51 : 0.426;
+          const reach = lobeLabels ? 0.51 : abdominalLabels ? 0.415 : 0.426;
           const goal = vertical ? middle + w * (above ? -reach : reach) : item.y;
           const row = portraitDiagram
             ? ({ 'lung-trachea': -0.35, 'lung-bronchi': 0.274, 'lung-right-middle': -0.135 }[item.key] ??
@@ -1257,8 +1366,9 @@
           );
           const lead = Math.min(w * (lobeLabels ? 0.486 : 0.415), w * 0.5 - 11);
           const distance = centerColumn ? 0 : portraitDiagram ? 0.312 : 0.245;
+          const textWidth = vertical && abdominalLabels ? Math.min(width + 18, w * 0.43) : width;
           const x = vertical
-            ? w * 0.5 + sign * (w * distance + width * 0.5)
+            ? w * 0.5 + sign * (w * distance + textWidth * 0.5)
             : i
               ? Math.min(w - 8, Math.max(w * 0.5 + lead, item.x + width + 19))
               : Math.max(8, Math.min(w * 0.5 - lead, item.x - width - 19));
@@ -1266,6 +1376,7 @@
           const vessel = vesselAbbrev[item.key.replace(/M$/, '')];
           const compact =
             (vessel && (tight || Math.min(avail - 16, width) < 147) ? vessel : '') ||
+            (abdominalLabels && Math.min(width, vertical ? width : avail - 16) < 124 && shortMedical[item.key]) ||
             (tight &&
               {
                 FJ3564: 'Carotid',
@@ -1308,7 +1419,7 @@
             language.ko ? language.primary(itemEntry) + ' 살펴보기' : 'Inspect ' + item.label,
           );
           el.title = language.hint(catalog.book.get(item.key), item.label);
-          const mw = vertical ? width : Math.min(width, avail - 16);
+          const mw = vertical ? textWidth : Math.min(width, avail - 16);
           el.hidden = mw < 28;
           if (el.hidden) return;
           el.classList.toggle('active', item.active);
@@ -1446,11 +1557,10 @@
         state.activeScale === 3 &&
         !state.subFocus &&
         (view.only === 'organ_lungs' || !!ref.byKey.get(view.only)?.lungStudy);
-      const brainScope = (k) => k === 'cerebral_circle' || k === 'cerebral_arteries';
-      const allowed = (k) => !brainScope(k) || state.activeScale === 4;
+      const allowed = (k) => validStudy(k, state.activeScale, state.subFocus);
       const accepted = (k) =>
         allowed(k) &&
-        (catalog.book.has(k) || brainScope(k)) &&
+        (catalog.book.has(k) || arteryScope(k) || abdominalStudy(k)) &&
         !!ref.byKey.get(k)?.skinStudy === ui.study &&
         (k === 'organ_lungs' || !!ref.byKey.get(k)?.lungStudy) === lung;
       if (lung && view.only === 'organ_lungs' && ['surface', 'inside', 'split'].includes(view.lungMode))
@@ -1605,9 +1715,13 @@
       )
         return null;
       if ((part !== '-' && !isPart(part)) || !valid(only) || !valid(focus)) return null;
-      const brainScope = (id) => id === 'cerebral_circle' || id === 'cerebral_arteries';
-      if ((brainScope(only) || brainScope(focus)) && scope !== 'L4') return null;
-      if (brainScope(only) && part !== '-' && ref.byKey.get(part).group !== 'cerebral arteries') return null;
+      if (!validStudy(only, scale, subFocus) || !validStudy(focus, scale, subFocus)) return null;
+      if (
+        (arteryScope(only) || abdominalStudy(only)) &&
+        part !== '-' &&
+        !GROUPS[only].includes(ref.byKey.get(part).group)
+      )
+        return null;
       if (
         where !== '-' &&
         (!['near', 'body'].includes(where) || study || part === '-' || part !== only || slice !== '-')

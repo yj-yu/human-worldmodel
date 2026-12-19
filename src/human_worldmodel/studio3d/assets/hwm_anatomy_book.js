@@ -129,11 +129,66 @@
     ],
     organ_liver: ['liver', 'bile'],
     organ_kidneys: ['kidney'],
-    vasculature_aorta_vc: ['arteries', 'cerebral arteries', 'veins', 'caval', 'aortic'],
+    liver_segments: ['liver'],
+    hepatic_vessels: ['hepatic arteries', 'portal', 'hepatic veins'],
+    biliary_tree: ['bile'],
+    renal_vessels: ['renal arteries', 'renal veins'],
+    urinary_tract: ['kidney', 'urinary'],
+    vasculature_aorta_vc: [
+      'arteries',
+      'cerebral arteries',
+      'veins',
+      'caval',
+      'aortic',
+      'renal arteries',
+      'renal veins',
+      'hepatic arteries',
+      'hepatic veins',
+      'portal',
+    ],
     cerebral_arteries: ['cerebral arteries'],
     cerebral_circle: ['cerebral arteries'],
     brain_cortex: ['brain', 'white matter', 'deep brain', 'brainstem', 'cerebellum', 'ventricles'],
   };
+  const ABDOMEN = Object.freeze({
+    liver_segments: { name: 'Liver segments', ko: '간 분절', mode: 'segments', type: 1 },
+    hepatic_vessels: {
+      name: 'Hepatic vessels',
+      ko: '간 혈관',
+      mode: 'vessels',
+      type: 2,
+      keys: ['FJ1853', 'FJ2404', 'FJ2405', 'FJ3078', 'FJ3081', 'FJ2414', 'FJ2415', 'FJ2416'],
+    },
+    biliary_tree: {
+      name: 'Biliary tree',
+      ko: '담도와 담낭',
+      mode: 'ducts',
+      type: 3,
+      keys: ['FJ2817', 'FJ3080', 'FJ3079', 'FJ3096', 'FJ3123'],
+    },
+    renal_vessels: {
+      name: 'Renal vessels',
+      ko: '신장 혈관',
+      mode: 'vessels',
+      type: 4,
+      keys: ['FJ2038', 'FJ2046', 'FJ3477', 'FJ3577'],
+    },
+    urinary_tract: {
+      name: 'Urinary tract',
+      ko: '비뇨계',
+      mode: 'urinary',
+      type: 5,
+      keys: ['FJ3145', 'FJ3147', 'FJ3144', 'FJ3146', 'FJ3149', 'FJ3148'],
+    },
+  });
+  const arteryScope = (key) => key === 'cerebral_arteries' || key === 'cerebral_circle';
+  const abdominalStudy = (key) => (Object.hasOwn(ABDOMEN, key) ? ABDOMEN[key] : null);
+  function validStudy(key, scale, sub) {
+    if (arteryScope(key)) return scale === 4;
+    const study = abdominalStudy(key);
+    if (study) return scale === 3 && (study.type <= 3 ? sub === 'liver' : !sub);
+    return true;
+  }
   const regionParent = new Map();
   for (const [key, groups] of Object.entries(GROUPS)) {
     if (key.startsWith('skeleton_') || key.startsWith('muscle_'))
@@ -198,6 +253,18 @@
       'Blood enters each kidney through a renal artery. Rotate to a posterior view to see their position behind the abdominal organs.',
     vasculature_aorta_vc:
       'The aorta carries blood away from the left ventricle. The venae cavae return blood from the body to the right atrium.',
+    liver_segments:
+      'Compare ten meshes at the same scale. Some overlap in the source. Their positions are separated for inspection. Both pieces labeled VIII share a concept ID.',
+    hepatic_vessels:
+      'The hepatic artery (red) and portal vein (teal) enter the liver. The hepatic veins (blue) carry blood away. Use the transparent surface to follow their course.',
+    biliary_tree:
+      'Trace the branches of the bile ducts toward the common hepatic duct. The cystic duct connects the gallbladder to the biliary tree.',
+    renal_vessels:
+      'The renal arteries enter each kidney at its hilum. Follow their branches in red and compare them with the renal veins in blue.',
+    urinary_tract:
+      'A ureter leads from each kidney to the bladder. The urethra carries urine from the bladder to the outside.',
+    kidney_section:
+      'Compare the cut surfaces of the two kidneys. The darker rays illustrate the medulla. Their count and spacing are schematic.',
     cerebral_arteries:
       'Follow the internal carotid and vertebral arteries to the base of the brain. A translucent surface shows their position relative to the cortex.',
     cerebral_circle:
@@ -740,6 +807,7 @@
       if (ui.flow) return 'heart-flow';
       if (state.subFocus === 'heart') return ui.cut ? 'valve' : 'heart';
       if (state.subFocus === 'liver') return 'liver';
+      if (abdominalStudy(ui.only)) return 'kidneys';
       if (ui.only === 'organ_lungs' || ref.byKey.get(ui.only)?.lungStudy) return 'lungs';
       if (ui.only)
         return (
@@ -814,6 +882,18 @@
       const id = location.hash.slice(1);
       if (id === 'skin-section') return showSkin();
       if (id === 'skin-split' || id === 'skin-inside') return showSkin(null, false, id.slice(5));
+      const abdomen = {
+        'liver-segments': ['liver', 'segments'],
+        'liver-vessels': ['liver', 'vessels'],
+        'liver-ducts': ['liver', 'ducts'],
+        'kidney-section': ['kidneys', 'section'],
+        'renal-vessels': ['kidneys', 'vessels'],
+        'system-urinary': ['kidneys', 'urinary'],
+      };
+      if (Object.hasOwn(abdomen, id)) {
+        const [key, mode] = abdomen[id];
+        return open(key) && ctx.abdomen.change(mode, false);
+      }
       if (id === 'brain-section' || id === 'brain-arteries' || id === 'brain-circle') {
         return open('brain') && ctx.changeBrain(id === 'brain-section' ? 'midline' : id.slice(6), false);
       }
@@ -854,6 +934,9 @@
     layersAt,
     HEART_GROUPS,
     GROUPS,
+    arteryScope,
+    abdominalStudy,
+    validStudy,
     ABOUT,
     GUIDE,
     nodeOf,

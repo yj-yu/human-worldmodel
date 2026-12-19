@@ -7,7 +7,7 @@
   const { REF_INDEX, REF_DATA, MOTION_PARTS, MOTION_DATA, LUNG_INDEX, LUNG_DATA } = studio.AtlasData;
   // Distances in the cut plane, not on screen. Keep a tile per structure
   // so neighboring bones never imprint their edges onto one another.
-  function sectionField(vertices, axis, contours) {
+  function sectionField(vertices, axis, contours, range = 0.004) {
     const X = (axis + 1) % 3,
       Y = (axis + 2) % 3;
     const tiles = contours
@@ -27,11 +27,10 @@
         return { segments, start, end, x0, y0, x1, y1 };
       })
       .sort((a, b) => b.y1 - b.y0 - (a.y1 - a.y0));
-    // A compact R8 atlas. Store the nearest 4 mm of the cross-section.
+    // A compact R8 atlas. Store the nearest 4 mm by default.
     // Cap its dimensions even on a longitudinal section of both legs.
-    const max = 1024,
-      range = 0.004;
-    let step = 0.00032,
+    const max = 1024;
+    let step = Math.max(0.00032, range / 26),
       width,
       height;
     for (let attempt = 0; attempt < 32; attempt++) {
@@ -209,23 +208,24 @@
       count = 0,
       field = null,
       coords = null;
-    return (batch, part, plane, pump, shift) => {
+    return (batch, members, plane, pump, shift) => {
       const d = plane.findIndex((c) => c !== 0);
       const axis = [0.026, 1.303, 0.044][d];
       const radius = 1 - [0.047, 0.021, 0.046][d] * pump;
       const position = axis + (-plane[3] / plane[d] - axis - shift[d]) / radius;
-      const key = [d, position, part?.id].join('|');
+      const key = [d, position, members?.map((member) => member.id).join(',')].join('|');
       if (cache !== key) {
         const organ = organs[batch.group];
         const neural = organ >= organs.brain && organ <= organs.ventricles;
-        const contours = batch.kind === 2 || batch.group === 'heart' || neural ? [] : null;
-        const vertices = sectionTriangles(batch.geometry, part ? [part] : batch.parts, d, position, contours);
+        const kidney = organ === organs.kidney;
+        const contours = batch.kind === 2 || batch.group === 'heart' || neural || kidney ? [] : null;
+        const vertices = sectionTriangles(batch.geometry, members || batch.parts, d, position, contours);
         count = vertices.length / 4;
         if (count) {
           gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
           gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.DYNAMIC_DRAW);
           if (contours) {
-            const tile = sectionField(vertices, d, contours);
+            const tile = sectionField(vertices, d, contours, kidney ? 0.015 : 0.004);
             if (!field) {
               field = sectionTexture(gl);
               coords = gl.createBuffer();
@@ -596,7 +596,10 @@
         camera.fovY,
         part?.id,
         ...plane,
-        ...opaque.map(({ batch, shift }) => batch.group + shift.join(',')),
+        ...opaque.map(
+          ({ batch, shift, members }) =>
+            batch.group + shift.join(',') + ':' + (members?.map((p) => p.id).join(',') || ''),
+        ),
       ].join('/');
       stats.enabled = true;
       if (signature === key) return stats;
@@ -625,13 +628,15 @@
       gl.useProgram(depthProgram);
       gl.uniformMatrix4fv(matrixLoc, false, projection);
       gl.uniform4fv(clip, plane);
-      for (const { batch, shift } of opaque) {
+      for (const { batch, shift, members } of opaque) {
         gl.uniform3fv(translation, shift);
-        const count = part ? part.m : batch.triangles;
         gl.bindVertexArray(batch.mesh.vao);
-        gl.drawElements(gl.TRIANGLES, 3 * count, gl.UNSIGNED_INT, part ? part.start * 4 : 0);
-        stats.triangles += count;
-        stats.calls++;
+        for (const piece of members || [null]) {
+          const count = piece ? piece.m : batch.triangles;
+          gl.drawElements(gl.TRIANGLES, 3 * count, gl.UNSIGNED_INT, piece ? piece.start * 4 : 0);
+          stats.triangles += count;
+          stats.calls++;
+        }
       }
       gl.bindVertexArray(null);
       gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -740,7 +745,7 @@
       ids,
       overlay,
       screen = new Float32Array();
-    let matrix, view, plane, clipAxis, partId, overId, faces, calls, caps, arterialView;
+    let matrix, view, plane, clipAxis, partId, overId, faces, calls, caps, arterialView, abdominalView;
     // Screen x/y, reciprocal eye depth, shading, rim, signed depth on the cut.
     const stride = 6;
     function allocate(w, h) {
@@ -856,13 +861,17 @@
     function surface(batch, alpha, subset, ghost, tint, shift = stationary) {
       const { positions, indices, normals, uvs } = batch.geometry;
       const exterior = batch.kind === 1;
-      const guide = arterialView === 1 && batch.kind === 6;
+      const guide = (arterialView === 1 && batch.kind === 6) || (abdominalView > 1 && alpha < 0.13);
       const rgb = tint || (guide ? [86, 184, 214] : exterior ? [50, 137, 161] : batch.color.map((c) => c * 255));
       const translucent = alpha < 0.998;
       const paint = {
         rgb,
         alpha,
-        usePalette: !tint && (batch.kind === 2 || (arterialView === 2 && batch.group === 'cerebral arteries')),
+        usePalette:
+          !tint &&
+          (batch.kind === 2 ||
+            (abdominalView === 1 && batch.group === 'liver') ||
+            (arterialView === 2 && batch.group === 'cerebral arteries')),
         shell: exterior,
         ghost,
         target: translucent ? layer : image.data,
@@ -958,7 +967,7 @@
           : moving
             ? reduced
             : groups;
-      const { segments, part, batches } = visibleBatches(visible, opt, false);
+      const { part, batches } = visibleBatches(visible, opt, false);
       const w = Math.max(1, canvas.clientWidth),
         h = Math.max(1, canvas.clientHeight);
       const density = Math.min(moving ? 0.8 : 1.6, Math.sqrt((moving ? 130000 : 850000) / (w * h)));
@@ -969,6 +978,7 @@
       overId = opt.hover?.id || 0;
       plane = opt.plane;
       arterialView = opt.arterialView;
+      abdominalView = opt.abdominalView;
       clipAxis = plane?.findIndex((x) => x !== 0);
       faces = calls = caps = 0;
       surroundings(opt, part, camera);
@@ -979,14 +989,13 @@
         : opt.where
           ? [241, 134, 100]
           : null;
-      const chosen = segments || (part ? [part] : null);
       // Resolve opaque tissue, partially visible organs and the technical
       // outer shell separately. The shell never steals a pick from an organ.
       for (let pass = 0; pass < 3; pass++) {
         let painted = false;
-        for (const { batch, alpha, shift } of batches) {
+        for (const { batch, alpha, shift, members } of batches) {
           if ((batch.kind === 1 ? 2 : alpha < 0.998 ? 1 : 0) !== pass) continue;
-          surface(batch, alpha, chosen, false, tint, shift);
+          surface(batch, alpha, members, false, tint, shift);
           painted = true;
         }
         if (painted && pass) composite(pass === 2);
@@ -1179,7 +1188,53 @@
   // FMA50454 in the BodyParts3D 4.0 part-of table. The five records
   // describe the highlighted segments, not every visible feeding vessel.
   const circleParts = new Set(['FJ1655', 'FJ1713', 'FJ1713M', 'FJ1723', 'FJ1723M']);
+  // Same FMA, same hue. The two meshes for segment VIII retain their IDs.
+  const segmentTones = Object.freeze({
+    FMA13365: [223, 171, 93],
+    FMA15739: [240, 142, 76],
+    FMA15741: [139, 172, 106],
+    FMA15742: [211, 98, 93],
+    FMA15743: [98, 171, 198],
+    FMA15744: [188, 128, 187],
+    FMA15745: [99, 131, 202],
+    FMA15746: [69, 182, 164],
+    FMA15747: [219, 151, 93],
+  });
+  // The 4.0 release assigns distinct IDs to geometries that overlap.
+  // Show all ten pieces in an inspection layout, retaining their scale
+  // and orientation. Translation never modifies the assembled model.
+  const segmentLayout = [
+    ['FJ2816', -1, 1, 'I'],
+    ['FJ2818', 0, 1, 'II'],
+    ['FJ2819', 1, 1, 'III'],
+    ['FJ2820', -1.5, 0, 'IV'],
+    ['FJ2821', -0.5, 0, 'V'],
+    ['FJ2822', 0.5, 0, 'VI'],
+    ['FJ2409', 1.5, 0, 'VII'],
+    ['FJ2823', -1, -1, 'VIII'],
+    ['FJ2824', 0, -1, 'VIII'],
+    ['FJ1858', 1, -1, 'IX'],
+  ];
+  function layoutLiver(groups, reduced) {
+    const full = groups.get('liver').parts,
+      moving = reduced.get('liver').parts;
+    for (const [id, col, row, number] of segmentLayout) {
+      const source = full.find((p) => p.key === id);
+      const dest = [-0.011 + col * 0.123, 1.184 + row * 0.127, 0.033];
+      const delta = source.bounds.center.map((value, i) => dest[i] - value);
+      for (const part of [source, moving.find((p) => p.key === id)]) {
+        if (!part) continue;
+        part.offset = delta;
+        part.segmentNumber = number;
+        part.segmentOrder = segmentLayout.findIndex(([key]) => key === id);
+        part.segmentTint = 'rgb(' + segmentTones[part.fma].join(',') + ')';
+        const bounds = [...part.bounds.min, ...part.bounds.max];
+        part.splitBounds = MathLib.computeBounds(bounds.map((v, i) => v + delta[i % 3]));
+      }
+    }
+  }
   function partFinish(part) {
+    if (part.group === 'liver' && segmentTones[part.fma]) return [...segmentTones[part.fma], 7];
     if (circleParts.has(part.key)) return [255, 182, 66, 6];
     const { group, name } = part;
     if (group === 'discs') return [159, 192, 201, 3];
@@ -1314,6 +1369,12 @@
     'skin-receptor': 24,
     'skin-ending': 25,
     'cerebral arteries': 26,
+    'hepatic arteries': 27,
+    portal: 28,
+    'hepatic veins': 29,
+    'renal arteries': 30,
+    'renal veins': 31,
+    urinary: 32,
   });
 
   // Use the same clipping convention and vertex program in all three
@@ -1367,7 +1428,7 @@
     centroid in float ao;
     uniform vec3 eye,tint,up,right;
     uniform highp usampler2D materialCodes;
-    uniform int kind,route,selected,hovered,arterialView;
+    uniform int kind,route,selected,hovered,arterialView,abdominalView;
     uniform float opacity,emphasis;
     ${circleLight}
     void main(){
@@ -1391,8 +1452,11 @@
       if(arterialView==2&&organ==${organs['cerebral arteries']}){
         uvec4 entry=texelFetch(materialCodes,ivec2(id&255,id>>8),0);
         if(entry.a==6u)base=vec3(1.35,.774,.229);
-      }else if(arterialView==1&&kind==6){
+      }else if((arterialView==1&&kind==6)||
+          (abdominalView>=2&&abdominalView<=4&&(organ==${organs.liver}||organ==${organs.kidney}))){
         frag=vec4(.35,.76,.87,opacity*(.462+rim));return;
+      }else if(abdominalView==1&&organ==${organs.liver}){
+        base=vec3(texelFetch(materialCodes,ivec2(id&255,id>>8),0).rgb)/255.;
       }else if(kind==2){
         uvec4 entry=texelFetch(materialCodes,ivec2(id&255,id>>8),0);
         if(entry.a>0u)base=vec3(entry.rgb)/255.;
@@ -1438,6 +1502,11 @@
     'ocular attachments': ['nervous', '#ead9c5', -1],
     muscle: ['muscles', '#be5142', 3],
     'cerebral arteries': ['vasculature', '#db4736', 4],
+    'renal arteries': ['vasculature', '#df4331', 4],
+    'renal veins': ['vasculature', '#468dd9', 4],
+    'hepatic arteries': ['vasculature', '#e74d32', 4],
+    'hepatic veins': ['vasculature', '#558fdb', 4],
+    portal: ['vasculature', '#45afa9', 4],
     arteries: ['vasculature', '#e44334', 4],
     veins: ['vasculature', '#478ec8', 4],
     aortic: ['vasculature', '#b33128', 4],
@@ -1572,7 +1641,7 @@
     uniform vec3 eye, tint, up, right, shift;
     uniform vec4 plane;
     const int kind=${kind};
-    uniform int organ, selected, hovered, route, arterialView;
+    uniform int organ, selected, hovered, route, arterialView, abdominalView;
     uniform bool cutting, exposed;
     uniform float opacity, emphasis;
     out vec4 frag;
@@ -1665,7 +1734,8 @@
       float alpha=opacity;
       // The cortex in the arterial view is an unpickable orientation
       // guide. Use little opacity at the center to preserve fine branches.
-      if(arterialView==1&&kind==6){
+      bool husk=abdominalView>=2&&abdominalView<=4&&kind==5&&(organ==${organs.liver}||organ==${organs.kidney});
+      if((arterialView==1&&kind==6)||husk){
         float facing=max(0.,dot(N,normalize(-right+.83*up+.44*V)));
         vec3 shell=mix(vec3(.126,.426,.545),vec3(.64,.929,1.),rim);
         frag=vec4(shell*(.766+.233*ao),opacity*(.355+1.42*rim+.314*facing));
@@ -1690,6 +1760,7 @@
 
       vec3 color=tint;
       bool neural=kind==6&&organ>=${organs.brain}&&organ<=${organs.ventricles};
+      bool abdominal=kind==5&&((organ>=${organs.liver}&&organ<=${organs.bile})||organ==${organs.urinary});
       int finish=0;
       if(kind==2){
         uvec4 surface=texelFetch(materialCodes,ivec2(id&255,id>>8),0);
@@ -2021,6 +2092,107 @@
         color+=vec3(.078,.117,.147)*rim;
         N=organicNormal(N,p*1.02,.072);
         gloss=.157+.037*tissue;spec=.017;wrap=.494;
+      } else if(abdominal){
+        vec3 p=local*1000.-vec3(0.,1136.,0.);
+        float cloud=noise3(p*.044);
+        vec3 warp=p+2.05*(vec3(cloud,noise3(p*.073),noise3(p*.083))-.5);
+        float bed=noise3(warp*.15);
+        float mottling=noise3(warp*.341+.43*cloud);
+        float grit=noise3(warp*1.454);
+        float fine=noise3(warp*3.514);
+        float grain=.781+.103*cloud+.115*bed+.131*mottling+.073*grit+.036*fine;
+        float wet=smoothstep(.342,.777,.44*bed+.56*mottling);
+        gloss=.126+.093*grit+.057*(1.-wet);
+        spec=.019;wrap=.331;
+        if(organ==${organs.liver}){
+          // Light on the capsule spans segment boundaries. A separate
+          // palette encodes the source's hepatovenous regions on demand.
+          float pool=noise3(warp*.062+.272*bed);
+          float tiny=noise3(warp*.788+pool*.406);
+          float w=length(fwidth(p));
+          float resolve=1.-smoothstep(.67,1.73,w);
+          vec2 cells=lobules(warp*vec3(.62,.647,.535)+.23*bed);
+          float septa=(1.-smoothstep(.017,.09,cells.y-cells.x))*resolve;
+          float core=(1.-smoothstep(.035,.139,cells.x))*resolve;
+          vec3 red=mix(vec3(.399,.115,.127),vec3(.791,.328,.299),.37*cloud+.44*pool+.167*tiny);
+          color=red*grain-vec3(.099,.068,.044)*core;
+          color+=vec3(.126,.087,.052)*septa*(cutting?.85:.377);
+          color+=vec3(.071,.041,.036)*(tiny-.5);
+          color=mix(color,vec3(.774,.405,.339),.096*rim);
+          if(abdominalView==1){
+            vec3 segment=vec3(texelFetch(materialCodes,ivec2(id&255,id>>8),0).rgb)/255.;
+            color=mix(color,segment*(.86+.12*grain+.058*tiny-.091*core),.945);
+          }
+          if(cutting)color*=vec3(1.154,1.064,1.019)*(.852+.273*tiny);
+          N=organicNormal(N,p*.243,.114);
+          N=organicNormal(N,warp*.927,.082);
+          N=organicNormal(N,warp*2.15,.048);
+          gloss=.132+.065*mottling;
+          spec=.0164;
+        }else if(organ==${organs.kidney}){
+          bool left=p.x>0.;
+          vec3 d=p-(left?vec3(61.6,-20.4,-10.1):vec3(-59.,-38.9,-1.7));
+          d.x=left?d.x+.081*d.y:-d.x;
+          d.z+=.152*d.y;
+          float speckle=noise3(warp*vec3(1.21,.371,.843)+bed*.56);
+          vec3 red=mix(vec3(.493,.112,.113),vec3(.851,.317,.234),.56*bed+.278*cloud+.176*speckle);
+          float capillary=1.-smoothstep(.009,.077,abs(noise3(warp*.265+.55*mottling)-.48));
+          color=red*grain+vec3(.039,.021,.016)*(speckle-.53);
+          color-=vec3(.045,.036,.029)*capillary*(.28+.51*cloud);
+          color+=vec3(.116,.086,.071)*rim;
+          N=organicNormal(N,p*.212,.111);
+          N=organicNormal(N,warp*.808,.082);
+          N=organicNormal(N,warp*2.34,.043);
+          if(cutting){
+            // The cortex follows the actual kidney/plane intersection.
+            // The radial grain and taper only illustrate tissue contrast.
+            float depth=15.*texture(sectionEdges,weave.xy).r;
+            vec2 crossSection=vec2(d.x+11.5,d.y*.59)+vec2(1.23*(mottling-.5),.869*(cloud-.5));
+            float angle=atan(crossSection.y,crossSection.x+.001);
+            float radius=length(crossSection);
+            float col=angle*7.+.43*sin(angle*3.)+.061*d.z+.65*bed+.172*speckle;
+            float spread=.364+.534*smoothstep(6.,24.,radius);
+            float ray=abs(sin(col));
+            float segment=1.-smoothstep(spread-.137,spread+.114,ray);
+            float medulla=smoothstep(3.36,7.43,depth+.76*bed+.46*speckle);
+            float center=length(vec3((d.x+9.)*1.063,d.y*.431,d.z*.91));
+            float sinus=(1.-smoothstep(6.64,11.45,center+2.33*bed+2.17*speckle+1.66*segment-1.5))*smoothstep(.48,3.46,depth);
+            vec3 striae=vec3(angle*38.,d.z*1.04,radius*.148);
+            float striation=noise3(striae+.68*mottling);
+            vec3 cortex=mix(vec3(.617,.198,.137),vec3(1.046,.53,.352),.38*mottling+.32*grit+.151*fine+.142*speckle);
+            vec3 fan=mix(vec3(.452,.09,.097),vec3(.904,.484,.369),.13*grit+.594*striation+.203*bed);
+            color=mix(cortex,fan,segment*medulla);
+            color=mix(color,vec3(.952,.693,.455)*(.776+.304*speckle+.091*grit),sinus);
+            color*=grain*(.91+.17*smoothstep(.21,1.34,depth));
+          }
+        }else if(organ==${organs.bile}){
+          float band=noise3(warp*vec3(.762,.168,.589)+mottling*.47);
+          color=mix(vec3(.234,.388,.196),vec3(.766,.863,.341),.19+.31*band+.344*bed);
+          color*=grain;
+          if(abdominalView==3)color+=vec3(.106,.082,.028);
+          N=organicNormal(N,p*vec3(.872,.221,.627),.155);
+          N=organicNormal(N,p*1.9,.094);
+        }else if(organ==${organs.spleen}){
+          float lines=noise3(warp*vec3(.443,.16,1.182)+mottling);
+          vec3 red=mix(vec3(.348,.098,.175),vec3(.785,.387,.424),.53*cloud+.321*bed+.174*lines);
+          color=red*grain+vec3(.14,.102,.091)*rim;
+          N=organicNormal(N,p*.355,.132);
+          N=organicNormal(N,p*1.48,.112);
+          if(cutting){
+            float spot=smoothstep(.654,.851,.644*grit+.356*mottling);
+            color=mix(color,vec3(.976,.669,.501),.68*spot);
+          }
+        }else{
+          float bundles=noise3(warp*vec3(.81,.105,.969)+.35*bed);
+          float line=noise3(warp*vec3(2.1,.331,.876)+.42*mottling);
+          color=mix(vec3(.716,.404,.247),vec3(1.079,.844,.577),.325+.36*bundles+.185*line)*grain;
+          N=organicNormal(N,warp*vec3(.844,.181,.766),.138);
+          N=organicNormal(N,warp*1.28,.104);
+        }
+        if(cutting){
+          N=organicNormal(normalize(normal),warp*.846,.128);
+          gloss=.398;spec=.009;
+        }
       } else if(neural){
         vec3 p=local*1000.-vec3(0.,1626.,-12.);
         float tissue=noise3(p*.093);
@@ -2165,7 +2337,7 @@
         gloss=.088+.094*m2+.080*(1.-wet);
         spec=.018*wet;
       }
-      if(cutting&&!neural&&!(kind==5&&organ==${organs.heart})) {
+      if(cutting&&!neural&&!abdominal&&!(kind==5&&organ==${organs.heart})) {
         vec3 grain=local*(kind>=7?44200.:1880.);
         float tissue=.65*noise3(grain)+.35*noise3(grain*.22);
         if(kind>=7)color*=.97+.18*tissue;
@@ -2218,6 +2390,7 @@
         +vec3(.6,.77,1.)*.28*max(nf,0.)+vec3(.35,.80,1.)*.48*max(nb,0.);
       float diffuseAO=pow(.24+.76*clamp(ao,0.,1.),1.45);
       if(exposed && kind>=7)diffuseAO=mix(diffuseAO,1.,.51);
+      if(abdominalView==1&&organ==${organs.liver})diffuseAO=mix(diffuseAO,1.,.773);
       vec3 indirect=base*(.071+.048*N.y+.062*ndv);
       vec3 linear=(base*lights+indirect)*diffuseAO;
       if(kind==0||kind==3||kind==4||kind==5||kind==6||kind==7||kind>9){
@@ -2253,7 +2426,7 @@
       if(lumen)linear=linear*.237+base*vec3(.116,.092,.088);
       float contour=kind==4?.00083:kind>=7?.000004:.0001;
       float edge=cutting?0.:1.-smoothstep(0.,max(contour,fwidth(planeDist)*1.6),planeDist);
-      linear=mix(linear,kind==4?vec3(.98,.7,.55):vec3(.9,.55,.28),edge*(neural?.243:1.));
+      linear=mix(linear,kind==4?vec3(.98,.7,.55):vec3(.9,.55,.28),edge*(neural||abdominal?.243:1.));
       vec3 mapped=linear/(.98+.59*linear);
       frag=vec4(pow(mapped,vec3(.454545)),alpha);
     }
@@ -2473,6 +2646,7 @@
   function referenceRenderer(renderer) {
     const { groups, parts } = decodeAtlas();
     const reduced = decodeAtlas(true).groups;
+    layoutLiver(groups, reduced);
     const gl = renderer.gl;
     const byKey = new Map(parts.map((part) => [part.key, part]));
     const lungs = pulmonaryStudy();
@@ -2523,7 +2697,10 @@
       for (const entry of visible.values()) {
         // The small communicating branches must not vanish during a turn.
         const g = entry.group;
-        const batch = opt.arterialView && g === 'cerebral arteries' ? groups.get(g) : entry;
+        const branches =
+          (opt.arterialView && g === 'cerebral arteries') ||
+          (opt.abdominalView && (entry.kind === 4 || g === 'urinary' || g === 'bile'));
+        const batch = branches ? groups.get(g) : entry;
         if (part && g !== part.group) continue;
         if (g === 'chamber' && opt.selected?.group !== 'chamber' && !segments) continue;
         let alpha = part ? 1 : opt.layers[batch.layer] || 0;
@@ -2531,9 +2708,16 @@
         if (opt.onlyHeart && !cardiac.includes(g)) continue;
         if (alpha <= 0.006 || (tap && alpha < 0.13)) continue;
         if (g === 'skin' || g === 'hair') alpha = Math.min(alpha, 0.99);
+        if (g === 'liver' && opt.abdominalView === 1 && !part) {
+          const spread = opt.spread ?? 1;
+          for (const p of batch.parts) {
+            batches.push({ batch, alpha, shift: p.offset.map((v) => v * spread), members: [p] });
+          }
+          continue;
+        }
         const offset = opt.spread && batch.parts[0]?.offset;
         const shift = offset ? offset.map((n) => n * opt.spread) : stationary;
-        batches.push({ batch, alpha, shift });
+        batches.push({ batch, alpha, shift, members: segments || (part ? [part] : null) });
       }
       return { segments, part, batches };
     }
@@ -2753,6 +2937,7 @@
         gl.uniform4fv(uni.plane, opt.plane || [0, 0, 0, 1]);
         gl.uniform1i(uni.route, opt.flow ? (opt.flow.oxygenated ? 1 : -1) : 0);
         gl.uniform1i(uni.arterialView, opt.arterialView || 0);
+        gl.uniform1i(uni.abdominalView, opt.abdominalView || 0);
         gl.uniform1i(uni.selected, opt.selected?.id || 0);
         gl.uniform1i(uni.hovered, opt.hover?.id || 0);
         gl.uniform1f(uni.beat, opt.beat || 0);
@@ -2764,7 +2949,7 @@
       calls += light.calls;
       triangles += light.triangles;
       batches.sort((a, b) => (a.batch.group === 'skin' ? 1 : b.batch.group === 'skin' ? -1 : b.alpha - a.alpha));
-      for (const { batch, alpha, shift } of batches) {
+      for (const { batch, alpha, shift, members } of batches) {
         if (tap && batch.kind === 1 && batches.some((b) => b.batch.kind !== 1)) continue;
         const uni = bind(shared || detail(batch.kind));
         gl.uniform3fv(uni.shift, shift);
@@ -2782,23 +2967,24 @@
         gl.uniform1f(uni.opacity, alpha);
         gl.uniform1f(uni.emphasis, opt.where ? 1 : 0);
         gl.bindVertexArray(batch.mesh.vao);
-        if (segments) {
-          // A valve consists of multiple leaflets. Keep the original picking
-          // IDs and surface boundaries when highlighting them together.
-          for (const member of segments) {
+        if (members) {
+          // Draw just the chosen index ranges, preserving anatomical IDs
+          // in both the color and the picking passes.
+          for (const member of members) {
             gl.drawElements(gl.TRIANGLES, member.m * 3, gl.UNSIGNED_INT, member.start * 4);
             calls++;
             triangles += member.m;
           }
         } else {
-          const count = part ? part.m : batch.triangles;
-          gl.drawElements(gl.TRIANGLES, count * 3, gl.UNSIGNED_INT, part ? part.start * 4 : 0);
+          const count = batch.triangles;
+          gl.drawElements(gl.TRIANGLES, count * 3, gl.UNSIGNED_INT, 0);
           calls++;
           triangles += count;
         }
         if (
           opt.plane &&
           !(opt.arterialView && batch.kind === 6) &&
+          !(opt.abdominalView > 1 && alpha < 0.13) &&
           batch.kind !== 1 &&
           batch.kind !== 4 &&
           batch.kind !== 8
@@ -2812,7 +2998,7 @@
             gl.enable(gl.POLYGON_OFFSET_FILL);
             gl.polygonOffset(1, 6);
           }
-          const n = batch.section(batch, part, opt.plane, pump, shift);
+          const n = batch.section(batch, members, opt.plane, pump, shift);
           if (batch.layer === 'tissue') gl.disable(gl.POLYGON_OFFSET_FILL);
           gl.uniform1i(uni.cutting, 0);
           if (n) {
@@ -2915,5 +3101,6 @@
     sectionField,
     coronaryField,
     vesselField,
+    layoutLiver,
   });
 })(typeof window !== 'undefined' ? window : globalThis);

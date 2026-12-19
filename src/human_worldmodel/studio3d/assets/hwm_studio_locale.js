@@ -13,6 +13,27 @@
     'Muscle activity and joint loads': '근육 활성도와 관절 부하 모형',
     'Modeled flow and organ signals': '혈류와 장기별 지표를 반영한 모형',
     'Neural activity and pathways': '신경 활동과 신호 전달 경로 모형',
+    'Liver views': '간 관찰 방식',
+    'Kidney views': '신장 관찰 방식',
+    Exterior: '겉면',
+    Segments: '분절',
+    Vessels: '혈관',
+    Ducts: '담도',
+    'Urinary tract': '비뇨계',
+    'Kidney section': '신장 단면',
+    'Illustrative tissue pattern': '교육용 조직 무늬',
+    'Liver segments': '간 분절',
+    'Hepatic vessels': '간 혈관',
+    'Biliary tree': '담도와 담낭',
+    'Renal vessels': '신장 혈관',
+    'Separate pieces · same scale': '같은 축척으로 분리한 모형',
+    'Reference anatomy': '참조 해부도',
+    'Show the bile ducts': '담도와 담낭 보기',
+    'Show liver segments': '간 분절 펼쳐 보기',
+    'Show renal vessels': '신장 혈관 보기',
+    'Show hepatic vessels': '간 혈관 보기',
+    'Explore the urinary tract': '비뇨계 살펴보기',
+    'Segment list': '분절 목록',
     'Arterial landmarks': '주요 동맥',
     'Brain views': '뇌 관찰 방식',
     Cortex: '겉면',
@@ -482,6 +503,17 @@
       '신장동맥이 양쪽 신장에 혈액을 공급합니다. 후면에서 복부 장기 뒤쪽에 있는 신장의 위치를 살펴보세요.',
     vasculature_aorta_vc:
       '대동맥은 좌심실에서 온몸으로 혈액을 보냅니다. 대정맥은 온몸을 돈 혈액을 우심방으로 돌려보냅니다.',
+    liver_segments:
+      '원자료에서 일부 형상이 겹쳐 10개 메쉬를 같은 축척으로 펼쳤습니다. 8분절 두 조각은 같은 개념 ID를 공유합니다. 원래 위치는 겉면에서 확인하세요.',
+    hepatic_vessels:
+      '간동맥(빨강)과 간문맥(청록)이 간으로 들어옵니다. 간에서 나온 혈액은 간정맥(파랑)을 통과합니다. 반투명한 간 안쪽에서 혈관의 경로를 따라가 보세요.',
+    biliary_tree: '간 안쪽의 가는 담관들이 모여 총간관으로 이어집니다. 담낭은 담낭관을 통해 담도와 연결됩니다.',
+    renal_vessels:
+      '신장동맥이 양쪽 신장의 안쪽 오목한 부분으로 들어갑니다. 빨간색 동맥의 가지와 파란색 신장정맥을 비교해 보세요.',
+    urinary_tract:
+      '양쪽 신장에서 내려오는 두 요관은 방광으로 이어집니다. 방광에 모인 소변은 요도를 통해 몸 밖으로 나갑니다.',
+    kidney_section:
+      '양쪽 신장의 절단면을 비교해 보세요. 안쪽의 짙은 빗살무늬는 수질을 설명하기 위한 그림입니다. 개수와 간격은 임의로 정했습니다.',
     cerebral_arteries:
       '뇌바닥으로 이어지는 내경동맥과 추골동맥을 따라가 보세요. 반투명한 대뇌와 소뇌는 혈관의 위치를 파악하는 데 도움이 됩니다.',
     cerebral_circle:
@@ -526,6 +558,11 @@
     'arm bones': '팔뼈',
     arteries: '동맥',
     bile: '담낭과 담관',
+    'renal arteries': '신장동맥',
+    'renal veins': '신장정맥',
+    'hepatic arteries': '간동맥',
+    'hepatic veins': '간정맥',
+    portal: '간문맥',
     'cerebral arteries': '뇌동맥',
     bone: '뼈와 연골',
     brain: '뇌',

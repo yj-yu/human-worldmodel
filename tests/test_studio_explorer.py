@@ -634,6 +634,43 @@ def test_cerebral_arteries_and_circle_of_willis(studio):
     assert page.get_attribute("[data-brain-mode=surface]", "aria-pressed") == "true"
 
 
+def test_separated_liver_segments_and_renal_views(studio):
+    page, _ = studio
+    open_studio(page, "#liver-segments")
+    page.wait_for_function("document.querySelectorAll('.callout:not([hidden])').length === 10")
+    assert page.evaluate("view.getAbdominalMode()") == "segments"
+    pairs = page.evaluate("""() => {
+        const box = document.querySelector('canvas').getBoundingClientRect();
+        return [...document.querySelectorAll('.callout:not([hidden])')].map(b =>
+            [b.dataset.key, view.pick(box.x + Number(b.dataset.x), box.y + Number(b.dataset.y))]);
+    }""")
+    assert len(pairs) == 10 and all(label == hit for label, hit in pairs)
+    for key in ("FJ2823", "FJ2824"):
+        page.click(f".callout[data-key={key}]")
+        assert page.evaluate("view.getSelection()") == key
+        assert page.locator("[data-abdominal-part]").count() == 10
+    code = page.evaluate("view.getViewCode()")
+    assert "/liver_segments/" in code
+    assert not page.evaluate("s=>view.openViewCode(s)", code.replace("/liver/", "/heart/"))
+    page.click("#cut")
+    assert rendered_frame(page)["cutTriangles"] > 0
+    page.click("#liver-mode [data-abdomen=vessels]")
+    assert page.evaluate("view.getSlice()") is None
+    page.wait_for_selector(".callout[data-key=FJ2416]:visible")
+    assert page.evaluate("s=>view.openViewCode(s)", code)
+    assert page.evaluate("view.getViewCode()") == code
+    page.click("#liver-mode [data-abdomen=ducts]")
+    page.wait_for_selector(".callout[data-key=FJ2817]:visible")
+    page.evaluate("location.hash='kidney-section'")
+    page.wait_for_function("view.getAbdominalMode()==='section'")
+    assert rendered_frame(page)["cutTriangles"] > 0
+    page.click("#kidney-mode [data-abdomen=vessels]")
+    page.wait_for_selector(".callout[data-key=FJ2046]:visible")
+    page.click("#kidney-mode [data-abdomen=urinary]")
+    page.wait_for_selector(".callout[data-key=FJ3144]:visible")
+    assert page.evaluate("view.getIsolated()") == "urinary_tract"
+
+
 def test_switching_to_simulation_preserves_the_atlas_view(studio):
     page, _ = studio
     open_studio(page, "#heart-section")

@@ -764,18 +764,18 @@ FJ1842	FMA72667	Right supramarginal gyrus	brain	brain	오른쪽 모서리위이�
 FJ1843	FMA83966	Tentorium cerebelli	brain	meninges	소뇌천막
 FJ1844	FMA50542	Basilar artery	arteries	cerebral arteries	뇌기저동맥
 FJ1846	FMA50737	Celiac artery	arteries	arteries	복강동맥
-FJ1853	FMA50735	Hepatic portal vein	veins	veins	간문맥
+FJ1853	FMA50735	Hepatic portal vein	veins	portal	간문맥
 FJ1858	FMA15747	Hepatovenous segment IX	liver	liver	간 9분절
-FJ1867	FMA15793	Tributary of middle hepatic vein	veins	veins	중간정맥 유입지
-FJ1874	FMA71710	Left lobe branch of left hepatic artery	arteries	arteries	왼쪽 간동맥 왼엽가지
+FJ1867	FMA15793	Tributary of middle hepatic vein	veins	hepatic veins	중간정맥 유입지
+FJ1874	FMA71710	Left lobe branch of left hepatic artery	arteries	hepatic arteries	왼쪽 간동맥 왼엽가지
 FJ1883	FMA71889	Caudate lobe tributary of left hepatic biliary tree	bile	bile	왼쪽 간내담관 꼬리엽가지
-FJ1893	FMA15415	Left portal vein	veins	veins	왼쪽 문맥
+FJ1893	FMA15415	Left portal vein	veins	portal	왼쪽 문맥
 FJ1895	FMA7198	Pancreas	digestive	digestive	췌장
 FJ1896	FMA10419	Pancreatic duct	digestive	digestive	췌관
-FJ1913	FMA15414	Right portal vein	veins	veins	오른쪽 문맥
-FJ1914	FMA82706	Caudate lobe branch of right portal vein	veins	veins	오른쪽 문맥 꼬리엽가지
-FJ1916	FMA70447	Caudate lobe branch of right hepatic artery	arteries	arteries	오른쪽 간동맥 꼬리엽가지
-FJ1924	FMA71708	Right lobe branch of right hepatic artery	arteries	arteries	오른쪽 간동맥 오른엽가지
+FJ1913	FMA15414	Right portal vein	veins	portal	오른쪽 문맥
+FJ1914	FMA82706	Caudate lobe branch of right portal vein	veins	portal	오른쪽 문맥 꼬리엽가지
+FJ1916	FMA70447	Caudate lobe branch of right hepatic artery	arteries	hepatic arteries	오른쪽 간동맥 꼬리엽가지
+FJ1924	FMA71708	Right lobe branch of right hepatic artery	arteries	hepatic arteries	오른쪽 간동맥 오른엽가지
 FJ1928	FMA14749	Superior mesenteric artery	arteries	arteries	상장간막동맥
 FJ1931	FMA87217	Descending thoracic aorta	arteries	arteries	하행 흉부 대동맥
 FJ1932	FMA3789	Abdominal aorta	arteries	arteries	복부 대동맥
@@ -813,17 +813,17 @@ FJ2011	FMA14749	Superior mesenteric artery	arteries	arteries	상장간막동맥
 FJ2013	FMA50737	Celiac artery	arteries	arteries	복강동맥
 FJ2025	FMA14824	Marginal colic artery	arteries	arteries	결장모서리동맥
 FJ2034	FMA14819	Ileal branch of inferior branch of ileocolic artery	arteries	arteries	회결장동맥 아래가지의 회장가지
-FJ2038	FMA14752	Right renal artery	arteries	arteries	오른쪽 신장동맥
+FJ2038	FMA14752	Right renal artery	arteries	renal arteries	오른쪽 신장동맥
 FJ2041	FMA8620	Right anterior segmental artery	arteries	arteries	오른쪽 앞분절동맥
-FJ2042	FMA86340	Superior segmental branch of right renal artery	arteries	arteries	오른쪽 신장동맥 위분절가지
-FJ2043	FMA86346	Inferior segmental branch of right renal artery	arteries	arteries	오른쪽 신장동맥 아래분절가지
+FJ2042	FMA86340	Superior segmental branch of right renal artery	arteries	renal arteries	오른쪽 신장동맥 위분절가지
+FJ2043	FMA86346	Inferior segmental branch of right renal artery	arteries	renal arteries	오른쪽 신장동맥 아래분절가지
 FJ2044	FMA8620	Right anterior segmental artery	arteries	arteries	오른쪽 앞분절동맥
-FJ2045	FMA86348	Posterior segmental branch of right renal artery	arteries	arteries	오른쪽 신장동맥 뒤분절가지
-FJ2046	FMA14753	Left renal artery	arteries	arteries	왼쪽 신장동맥
-FJ2049	FMA86347	Inferior segmental branch of left renal artery	arteries	arteries	왼쪽 신장동맥 아래분절가지
-FJ2052	FMA86341	Superior segmental branch of left renal artery	arteries	arteries	왼쪽 신장동맥 위분절가지
-FJ2053	FMA86349	Posterior segmental branch of left renal artery	arteries	arteries	왼쪽 신장동맥 뒤분절가지
-FJ2054	FMA86349	Posterior segmental branch of left renal artery	arteries	arteries	왼쪽 신장동맥 뒤분절가지
+FJ2045	FMA86348	Posterior segmental branch of right renal artery	arteries	renal arteries	오른쪽 신장동맥 뒤분절가지
+FJ2046	FMA14753	Left renal artery	arteries	renal arteries	왼쪽 신장동맥
+FJ2049	FMA86347	Inferior segmental branch of left renal artery	arteries	renal arteries	왼쪽 신장동맥 아래분절가지
+FJ2052	FMA86341	Superior segmental branch of left renal artery	arteries	renal arteries	왼쪽 신장동맥 위분절가지
+FJ2053	FMA86349	Posterior segmental branch of left renal artery	arteries	renal arteries	왼쪽 신장동맥 뒤분절가지
+FJ2054	FMA86349	Posterior segmental branch of left renal artery	arteries	renal arteries	왼쪽 신장동맥 뒤분절가지
 FJ2055	FMA43916	Right dorsalis pedis artery	arteries	arteries	오른쪽 족배동맥
 FJ2056	FMA21354	Deep dorsal vein of penis	veins	veins	깊은음경등정맥
 FJ2057	FMA21422	Descending branch of right lateral circumflex femoral artery	arteries	arteries	오른쪽 외측대퇴회선동맥 내림가지
@@ -1111,14 +1111,14 @@ FJ2371	FMA22905	Right arteria princeps pollicis	arteries	arteries	오른쪽 엄�
 FJ2372	FMA22905	Right arteria princeps pollicis	arteries	arteries	오른쪽 엄지주동맥
 FJ2373	FMA22707	Right superior ulnar collateral artery	arteries	arteries	오른쪽 위척골곁동맥
 FJ2374	FMA22708	Left superior ulnar collateral artery	arteries	arteries	왼쪽 위척골곁동맥
-FJ2386	FMA70447	Caudate lobe branch of right hepatic artery	arteries	arteries	오른쪽 간동맥 꼬리엽가지
-FJ2394	FMA71708	Right lobe branch of right hepatic artery	arteries	arteries	오른쪽 간동맥 오른엽가지
-FJ2404	FMA15415	Left portal vein	veins	veins	왼쪽 문맥
-FJ2405	FMA15414	Right portal vein	veins	veins	오른쪽 문맥
+FJ2386	FMA70447	Caudate lobe branch of right hepatic artery	arteries	hepatic arteries	오른쪽 간동맥 꼬리엽가지
+FJ2394	FMA71708	Right lobe branch of right hepatic artery	arteries	hepatic arteries	오른쪽 간동맥 오른엽가지
+FJ2404	FMA15415	Left portal vein	veins	portal	왼쪽 문맥
+FJ2405	FMA15414	Right portal vein	veins	portal	오른쪽 문맥
 FJ2409	FMA15745	Hepatovenous segment VII	liver	liver	간 7분절
-FJ2414	FMA14340	Middle hepatic vein	veins	veins	중간정맥
-FJ2415	FMA14339	Left hepatic vein	veins	veins	왼쪽 간정맥
-FJ2416	FMA14338	Right hepatic vein	veins	veins	오른쪽 간정맥
+FJ2414	FMA14340	Middle hepatic vein	veins	hepatic veins	중간정맥
+FJ2415	FMA14339	Left hepatic vein	veins	hepatic veins	왼쪽 간정맥
+FJ2416	FMA14338	Right hepatic vein	veins	hepatic veins	오른쪽 간정맥
 FJ2417	FMA7247	Left anterior cusp of pulmonary valve	valves	valves	폐동맥판 왼앞판막첨
 FJ2418	FMA7265	Anterolateral head of lateral papillary muscle of left ventricle	heart	heart	좌심실 가쪽유두근 앞가쪽갈래
 FJ2419	FMA7260	Anterior papillary muscle of right ventricle	heart	heart	우심실 앞유두근
@@ -1714,61 +1714,61 @@ FJ3069	FMA8663	Right posterior segmental vein	veins	veins	오른쪽 뒤분절정
 FJ3070	FMA8663	Right posterior segmental vein	veins	veins	오른쪽 뒤분절정맥
 FJ3071	FMA71867	Anterior superior tributary of right hepatic biliary tree	bile	bile	오른쪽 간내담관 앞위가지
 FJ3072	FMA71868	Anterior inferior tributary of right hepatic biliary tree	bile	bile	오른쪽 간내담관 앞아래가지
-FJ3073	FMA15420	Anterior superior segmental branch of right portal vein	veins	veins	오른쪽 문맥 앞위분절가지
-FJ3074	FMA15421	Anterior inferior segmental branch of right portal vein	veins	veins	오른쪽 문맥 앞아래분절가지
-FJ3075	FMA70443	Anterior inferior segmental hepatic artery	arteries	arteries	간동맥 앞아래분절가지
-FJ3076	FMA70442	Anterior superior segmental hepatic artery	arteries	arteries	간동맥 앞위분절가지
-FJ3077	FMA70455	Caudate lobe branch of left hepatic artery	arteries	arteries	왼쪽 간동맥 꼬리엽가지
-FJ3078	FMA14771	Common hepatic artery	arteries	arteries	총간동맥
+FJ3073	FMA15420	Anterior superior segmental branch of right portal vein	veins	portal	오른쪽 문맥 앞위분절가지
+FJ3074	FMA15421	Anterior inferior segmental branch of right portal vein	veins	portal	오른쪽 문맥 앞아래분절가지
+FJ3075	FMA70443	Anterior inferior segmental hepatic artery	arteries	hepatic arteries	간동맥 앞아래분절가지
+FJ3076	FMA70442	Anterior superior segmental hepatic artery	arteries	hepatic arteries	간동맥 앞위분절가지
+FJ3077	FMA70455	Caudate lobe branch of left hepatic artery	arteries	hepatic arteries	왼쪽 간동맥 꼬리엽가지
+FJ3078	FMA14771	Common hepatic artery	arteries	hepatic arteries	총간동맥
 FJ3079	FMA14668	Common hepatic duct	bile	bile	총간관
 FJ3080	FMA14539	Cystic duct	digestive	bile	담낭관
-FJ3081	FMA14772	Hepatic artery proper	arteries	arteries	고유간동맥
-FJ3082	FMA71904	Pre-hepatic portal vein	veins	veins	간전문맥
-FJ3083	FMA15800	Anterior inferior segmental tributary of middle hepatic vein	veins	veins	중간정맥 앞아래분절 유입지
-FJ3084	FMA15801	Medial inferior segmental tributary of middle hepatic vein	veins	veins	중간정맥 안쪽아래분절 유입지
-FJ3085	FMA15801	Medial inferior segmental tributary of middle hepatic vein	veins	veins	중간정맥 안쪽아래분절 유입지
-FJ3086	FMA15800	Anterior inferior segmental tributary of middle hepatic vein	veins	veins	중간정맥 앞아래분절 유입지
+FJ3081	FMA14772	Hepatic artery proper	arteries	hepatic arteries	고유간동맥
+FJ3082	FMA71904	Pre-hepatic portal vein	veins	portal	간전문맥
+FJ3083	FMA15800	Anterior inferior segmental tributary of middle hepatic vein	veins	hepatic veins	중간정맥 앞아래분절 유입지
+FJ3084	FMA15801	Medial inferior segmental tributary of middle hepatic vein	veins	hepatic veins	중간정맥 안쪽아래분절 유입지
+FJ3085	FMA15801	Medial inferior segmental tributary of middle hepatic vein	veins	hepatic veins	중간정맥 안쪽아래분절 유입지
+FJ3086	FMA15800	Anterior inferior segmental tributary of middle hepatic vein	veins	hepatic veins	중간정맥 앞아래분절 유입지
 FJ3088	FMA71887	Lateral superior tributary of left hepatic biliary tree	bile	bile	왼쪽 간내담관 가쪽위가지
 FJ3089	FMA71888	Lateral inferior tributary of left hepatic biliary tree	bile	bile	왼쪽 간내담관 가쪽아래가지
 FJ3090	FMA71887	Lateral superior tributary of left hepatic biliary tree	bile	bile	왼쪽 간내담관 가쪽위가지
-FJ3091	FMA70452	Lateral superior segmental hepatic artery	arteries	arteries	간동맥 가쪽위분절가지
-FJ3092	FMA70453	Lateral inferior segmental hepatic artery	arteries	arteries	간동맥 가쪽아래분절가지
-FJ3093	FMA70452	Lateral superior segmental hepatic artery	arteries	arteries	간동맥 가쪽위분절가지
+FJ3091	FMA70452	Lateral superior segmental hepatic artery	arteries	hepatic arteries	간동맥 가쪽위분절가지
+FJ3092	FMA70453	Lateral inferior segmental hepatic artery	arteries	hepatic arteries	간동맥 가쪽아래분절가지
+FJ3093	FMA70452	Lateral superior segmental hepatic artery	arteries	hepatic arteries	간동맥 가쪽위분절가지
 FJ3094	FMA76903	Left duct of caudate lobe of liver	bile	bile	왼쪽 간 꼬리엽관
-FJ3095	FMA70457	Trunk of left hepatic artery	arteries	arteries	왼쪽 간동맥 줄기
+FJ3095	FMA70457	Trunk of left hepatic artery	arteries	hepatic arteries	왼쪽 간동맥 줄기
 FJ3096	FMA14670	Left hepatic duct	bile	bile	왼쪽 간관
-FJ3097	FMA15804	Lateral inferior segmental tributary of left hepatic vein	veins	veins	왼쪽 간정맥 가쪽아래분절 유입지
-FJ3098	FMA15803	Lateral superior segmental tributary of left hepatic vein	veins	veins	왼쪽 간정맥 가쪽위분절 유입지
-FJ3099	FMA15804	Lateral inferior segmental tributary of left hepatic vein	veins	veins	왼쪽 간정맥 가쪽아래분절 유입지
-FJ3100	FMA15804	Lateral inferior segmental tributary of left hepatic vein	veins	veins	왼쪽 간정맥 가쪽아래분절 유입지
-FJ3101	FMA15802	Medial superior segmental tributary of left hepatic vein	veins	veins	왼쪽 간정맥 안쪽위분절 유입지
-FJ3102	FMA82697	Trunk of left portal vein	veins	veins	왼쪽 문맥 줄기
+FJ3097	FMA15804	Lateral inferior segmental tributary of left hepatic vein	veins	hepatic veins	왼쪽 간정맥 가쪽아래분절 유입지
+FJ3098	FMA15803	Lateral superior segmental tributary of left hepatic vein	veins	hepatic veins	왼쪽 간정맥 가쪽위분절 유입지
+FJ3099	FMA15804	Lateral inferior segmental tributary of left hepatic vein	veins	hepatic veins	왼쪽 간정맥 가쪽아래분절 유입지
+FJ3100	FMA15804	Lateral inferior segmental tributary of left hepatic vein	veins	hepatic veins	왼쪽 간정맥 가쪽아래분절 유입지
+FJ3101	FMA15802	Medial superior segmental tributary of left hepatic vein	veins	hepatic veins	왼쪽 간정맥 안쪽위분절 유입지
+FJ3102	FMA82697	Trunk of left portal vein	veins	portal	왼쪽 문맥 줄기
 FJ3103	FMA71886	Medial inferior tributary of left hepatic biliary tree	bile	bile	왼쪽 간내담관 안쪽아래가지
 FJ3104	FMA71885	Medial superior tributary of left hepatic biliary tree	bile	bile	왼쪽 간내담관 안쪽위가지
 FJ3105	FMA71885	Medial superior tributary of left hepatic biliary tree	bile	bile	왼쪽 간내담관 안쪽위가지
-FJ3106	FMA70450	Medial inferior segmental hepatic artery	arteries	arteries	간동맥 안쪽아래분절가지
-FJ3107	FMA70449	Medial superior segmental hepatic artery	arteries	arteries	간동맥 안쪽위분절가지
+FJ3106	FMA70450	Medial inferior segmental hepatic artery	arteries	hepatic arteries	간동맥 안쪽아래분절가지
+FJ3107	FMA70449	Medial superior segmental hepatic artery	arteries	hepatic arteries	간동맥 안쪽위분절가지
 FJ3108	FMA71870	Posterior inferior tributary of right hepatic biliary tree	bile	bile	오른쪽 간내담관 뒤아래가지
 FJ3109	FMA71869	Posterior superior tributary of right hepatic biliary tree	bile	bile	오른쪽 간내담관 뒤위가지
 FJ3110	FMA71869	Posterior superior tributary of right hepatic biliary tree	bile	bile	오른쪽 간내담관 뒤위가지
-FJ3111	FMA15424	Posterior inferior segmental branch of right portal vein	veins	veins	오른쪽 문맥 뒤아래분절가지
-FJ3112	FMA15423	Posterior superior segmental branch of right portal vein	veins	veins	오른쪽 문맥 뒤위분절가지
-FJ3113	FMA15423	Posterior superior segmental branch of right portal vein	veins	veins	오른쪽 문맥 뒤위분절가지
-FJ3114	FMA70446	Posterior inferior segmental hepatic artery	arteries	arteries	간동맥 뒤아래분절가지
-FJ3115	FMA70445	Posterior superior segmental hepatic artery	arteries	arteries	간동맥 뒤위분절가지
-FJ3116	FMA70445	Posterior superior segmental hepatic artery	arteries	arteries	간동맥 뒤위분절가지
-FJ3117	FMA70456	Trunk of right hepatic artery	arteries	arteries	오른쪽 간동맥 줄기
-FJ3118	FMA15797	Posterior inferior segmental tributary of right hepatic vein	veins	veins	오른쪽 간정맥 뒤아래분절 유입지
-FJ3119	FMA15796	Posterior superior segmental tributary of right hepatic vein	veins	veins	오른쪽 간정맥 뒤위분절 유입지
-FJ3120	FMA15797	Posterior inferior segmental tributary of right hepatic vein	veins	veins	오른쪽 간정맥 뒤아래분절 유입지
-FJ3121	FMA15798	Anterior superior segmental tributary of right hepatic vein	veins	veins	오른쪽 간정맥 앞위분절 유입지
-FJ3122	FMA82695	Trunk of right portal vein	veins	veins	오른쪽 문맥 줄기
+FJ3111	FMA15424	Posterior inferior segmental branch of right portal vein	veins	portal	오른쪽 문맥 뒤아래분절가지
+FJ3112	FMA15423	Posterior superior segmental branch of right portal vein	veins	portal	오른쪽 문맥 뒤위분절가지
+FJ3113	FMA15423	Posterior superior segmental branch of right portal vein	veins	portal	오른쪽 문맥 뒤위분절가지
+FJ3114	FMA70446	Posterior inferior segmental hepatic artery	arteries	hepatic arteries	간동맥 뒤아래분절가지
+FJ3115	FMA70445	Posterior superior segmental hepatic artery	arteries	hepatic arteries	간동맥 뒤위분절가지
+FJ3116	FMA70445	Posterior superior segmental hepatic artery	arteries	hepatic arteries	간동맥 뒤위분절가지
+FJ3117	FMA70456	Trunk of right hepatic artery	arteries	hepatic arteries	오른쪽 간동맥 줄기
+FJ3118	FMA15797	Posterior inferior segmental tributary of right hepatic vein	veins	hepatic veins	오른쪽 간정맥 뒤아래분절 유입지
+FJ3119	FMA15796	Posterior superior segmental tributary of right hepatic vein	veins	hepatic veins	오른쪽 간정맥 뒤위분절 유입지
+FJ3120	FMA15797	Posterior inferior segmental tributary of right hepatic vein	veins	hepatic veins	오른쪽 간정맥 뒤아래분절 유입지
+FJ3121	FMA15798	Anterior superior segmental tributary of right hepatic vein	veins	hepatic veins	오른쪽 간정맥 앞위분절 유입지
+FJ3122	FMA82695	Trunk of right portal vein	veins	portal	오른쪽 문맥 줄기
 FJ3123	FMA14669	Right hepatic duct	bile	bile	오른쪽 간관
-FJ3124	FMA15425	Caudate lobe branch of left portal vein	veins	veins	왼쪽 문맥 꼬리엽가지
-FJ3125	FMA15432	Lateral inferior segmental branch of left portal vein	veins	veins	왼쪽 문맥 가쪽아래분절가지
-FJ3126	FMA15431	Lateral superior segmental branch of left portal vein	veins	veins	왼쪽 문맥 가쪽위분절가지
-FJ3127	FMA15428	Medial superior segmental branch of left portal vein	veins	veins	왼쪽 문맥 안쪽위분절가지
-FJ3128	FMA15429	Medial inferior segmental branch of left portal vein	veins	veins	왼쪽 문맥 안쪽아래분절가지
+FJ3124	FMA15425	Caudate lobe branch of left portal vein	veins	portal	왼쪽 문맥 꼬리엽가지
+FJ3125	FMA15432	Lateral inferior segmental branch of left portal vein	veins	portal	왼쪽 문맥 가쪽아래분절가지
+FJ3126	FMA15431	Lateral superior segmental branch of left portal vein	veins	portal	왼쪽 문맥 가쪽위분절가지
+FJ3127	FMA15428	Medial superior segmental branch of left portal vein	veins	portal	왼쪽 문맥 안쪽위분절가지
+FJ3128	FMA15429	Medial inferior segmental branch of left portal vein	veins	portal	왼쪽 문맥 안쪽아래분절가지
 FJ3129	FMA15630	Left adrenal gland	endocrine	endocrine	왼쪽 부신
 FJ3130	FMA15629	Right adrenal gland	endocrine	endocrine	오른쪽 부신
 FJ3131	FMA13295	Diaphragm	muscle	muscle	횡격막
@@ -2077,12 +2077,12 @@ FJ3449	FMA68068	Inferior phrenic vein	veins	veins	하횡격막정맥
 FJ3450	FMA68068	Inferior phrenic vein	veins	veins	하횡격막정맥
 FJ3451	FMA68068	Inferior phrenic vein	veins	veins	하횡격막정맥
 FJ3452	FMA68068	Inferior phrenic vein	veins	veins	하횡격막정맥
-FJ3458	FMA70487	Anterior division of left renal artery	arteries	arteries	왼쪽 신장동맥 앞갈래
-FJ3459	FMA70487	Anterior division of left renal artery	arteries	arteries	왼쪽 신장동맥 앞갈래
-FJ3460	FMA70487	Anterior division of left renal artery	arteries	arteries	왼쪽 신장동맥 앞갈래
-FJ3461	FMA70487	Anterior division of left renal artery	arteries	arteries	왼쪽 신장동맥 앞갈래
-FJ3462	FMA70487	Anterior division of left renal artery	arteries	arteries	왼쪽 신장동맥 앞갈래
-FJ3463	FMA70487	Anterior division of left renal artery	arteries	arteries	왼쪽 신장동맥 앞갈래
+FJ3458	FMA70487	Anterior division of left renal artery	arteries	renal arteries	왼쪽 신장동맥 앞갈래
+FJ3459	FMA70487	Anterior division of left renal artery	arteries	renal arteries	왼쪽 신장동맥 앞갈래
+FJ3460	FMA70487	Anterior division of left renal artery	arteries	renal arteries	왼쪽 신장동맥 앞갈래
+FJ3461	FMA70487	Anterior division of left renal artery	arteries	renal arteries	왼쪽 신장동맥 앞갈래
+FJ3462	FMA70487	Anterior division of left renal artery	arteries	renal arteries	왼쪽 신장동맥 앞갈래
+FJ3463	FMA70487	Anterior division of left renal artery	arteries	renal arteries	왼쪽 신장동맥 앞갈래
 FJ3464	FMA14766	Left common iliac artery	arteries	arteries	왼쪽 총장골동맥
 FJ3465	FMA21388	Left common iliac vein	veins	veins	왼쪽 총장골정맥
 FJ3466	FMA18807	Left external iliac artery	arteries	arteries	왼쪽 외장골동맥
@@ -2092,15 +2092,15 @@ FJ3469	FMA18888	Left internal iliac vein	veins	veins	왼쪽 내장골정맥
 FJ3470	FMA18888	Left internal iliac vein	veins	veins	왼쪽 내장골정맥
 FJ3471	FMA18888	Left internal iliac vein	veins	veins	왼쪽 내장골정맥
 FJ3472	FMA14756	Left middle suprarenal artery	arteries	arteries	왼쪽 중부신동맥
-FJ3473	FMA70490	Posterior division of left renal artery	arteries	arteries	왼쪽 신장동맥 뒤갈래
-FJ3474	FMA70490	Posterior division of left renal artery	arteries	arteries	왼쪽 신장동맥 뒤갈래
-FJ3475	FMA70490	Posterior division of left renal artery	arteries	arteries	왼쪽 신장동맥 뒤갈래
-FJ3476	FMA66364	Trunk of left renal artery	arteries	arteries	왼쪽 신장동맥 줄기
-FJ3477	FMA14336	Left renal vein	veins	veins	왼쪽 신장정맥
-FJ3478	FMA14336	Left renal vein	veins	veins	왼쪽 신장정맥
+FJ3473	FMA70490	Posterior division of left renal artery	arteries	renal arteries	왼쪽 신장동맥 뒤갈래
+FJ3474	FMA70490	Posterior division of left renal artery	arteries	renal arteries	왼쪽 신장동맥 뒤갈래
+FJ3475	FMA70490	Posterior division of left renal artery	arteries	renal arteries	왼쪽 신장동맥 뒤갈래
+FJ3476	FMA66364	Trunk of left renal artery	arteries	renal arteries	왼쪽 신장동맥 줄기
+FJ3477	FMA14336	Left renal vein	veins	renal veins	왼쪽 신장정맥
+FJ3478	FMA14336	Left renal vein	veins	renal veins	왼쪽 신장정맥
 FJ3479	FMA4694	Left subclavian artery	aortic	aortic	왼쪽 쇄골하동맥
 FJ3480	FMA14349	Left suprarenal vein	veins	veins	왼쪽 부신정맥
-FJ3481	FMA70493	Ureteric segment of left renal artery	arteries	arteries	왼쪽 신장동맥 요관분절
+FJ3481	FMA70493	Ureteric segment of left renal artery	arteries	renal arteries	왼쪽 신장동맥 요관분절
 FJ3482	FMA4761	Left brachiocephalic vein	veins	veins	왼쪽 팔머리정맥
 FJ3483	FMA4058	Left common carotid artery	aortic	aortic	왼쪽 총경동맥
 FJ3484	FMA18886	Left external iliac vein	veins	veins	왼쪽 외장골정맥
@@ -2146,12 +2146,12 @@ FJ3545	FMA15398	Pancreaticoduodenal vein	veins	veins	췌십이지장정맥
 FJ3546	FMA70480	Posterior inferior pancreaticoduodenal artery	arteries	arteries	후하췌십이지장동맥
 FJ3553	FMA14817	Posterior cecal artery	arteries	arteries	뒤맹장동맥
 FJ3557	FMA14784	Posterior superior pancreaticoduodenal artery	arteries	arteries	후상췌십이지장동맥
-FJ3558	FMA70486	Anterior division of right renal artery	arteries	arteries	오른쪽 신장동맥 앞갈래
-FJ3559	FMA70486	Anterior division of right renal artery	arteries	arteries	오른쪽 신장동맥 앞갈래
-FJ3560	FMA70486	Anterior division of right renal artery	arteries	arteries	오른쪽 신장동맥 앞갈래
-FJ3561	FMA70486	Anterior division of right renal artery	arteries	arteries	오른쪽 신장동맥 앞갈래
-FJ3562	FMA70486	Anterior division of right renal artery	arteries	arteries	오른쪽 신장동맥 앞갈래
-FJ3563	FMA70486	Anterior division of right renal artery	arteries	arteries	오른쪽 신장동맥 앞갈래
+FJ3558	FMA70486	Anterior division of right renal artery	arteries	renal arteries	오른쪽 신장동맥 앞갈래
+FJ3559	FMA70486	Anterior division of right renal artery	arteries	renal arteries	오른쪽 신장동맥 앞갈래
+FJ3560	FMA70486	Anterior division of right renal artery	arteries	renal arteries	오른쪽 신장동맥 앞갈래
+FJ3561	FMA70486	Anterior division of right renal artery	arteries	renal arteries	오른쪽 신장동맥 앞갈래
+FJ3562	FMA70486	Anterior division of right renal artery	arteries	renal arteries	오른쪽 신장동맥 앞갈래
+FJ3563	FMA70486	Anterior division of right renal artery	arteries	renal arteries	오른쪽 신장동맥 앞갈래
 FJ3564	FMA3941	Right common carotid artery	arteries	arteries	오른쪽 총경동맥
 FJ3565	FMA14765	Right common iliac artery	arteries	arteries	오른쪽 총장골동맥
 FJ3566	FMA21387	Right common iliac vein	veins	veins	오른쪽 총장골정맥
@@ -2161,16 +2161,16 @@ FJ3569	FMA18809	Right internal iliac artery	arteries	arteries	오른쪽 내장�
 FJ3570	FMA18887	Right internal iliac vein	veins	veins	오른쪽 내장골정맥
 FJ3571	FMA18887	Right internal iliac vein	veins	veins	오른쪽 내장골정맥
 FJ3572	FMA18887	Right internal iliac vein	veins	veins	오른쪽 내장골정맥
-FJ3573	FMA70489	Posterior division of right renal artery	arteries	arteries	오른쪽 신장동맥 뒤갈래
-FJ3574	FMA70489	Posterior division of right renal artery	arteries	arteries	오른쪽 신장동맥 뒤갈래
-FJ3575	FMA70489	Posterior division of right renal artery	arteries	arteries	오른쪽 신장동맥 뒤갈래
-FJ3576	FMA66363	Trunk of right renal artery	arteries	arteries	오른쪽 신장동맥 줄기
-FJ3577	FMA14335	Right renal vein	veins	veins	오른쪽 신장정맥
-FJ3578	FMA14335	Right renal vein	veins	veins	오른쪽 신장정맥
+FJ3573	FMA70489	Posterior division of right renal artery	arteries	renal arteries	오른쪽 신장동맥 뒤갈래
+FJ3574	FMA70489	Posterior division of right renal artery	arteries	renal arteries	오른쪽 신장동맥 뒤갈래
+FJ3575	FMA70489	Posterior division of right renal artery	arteries	renal arteries	오른쪽 신장동맥 뒤갈래
+FJ3576	FMA66363	Trunk of right renal artery	arteries	renal arteries	오른쪽 신장동맥 줄기
+FJ3577	FMA14335	Right renal vein	veins	renal veins	오른쪽 신장정맥
+FJ3578	FMA14335	Right renal vein	veins	renal veins	오른쪽 신장정맥
 FJ3579	FMA3953	Right subclavian artery	arteries	arteries	오른쪽 쇄골하동맥
 FJ3580	FMA14343	Right suprarenal vein	veins	veins	오른쪽 부신정맥
-FJ3581	FMA70492	Ureteric segment of right renal artery	arteries	arteries	오른쪽 신장동맥 요관분절
-FJ3582	FMA70492	Ureteric segment of right renal artery	arteries	arteries	오른쪽 신장동맥 요관분절
+FJ3581	FMA70492	Ureteric segment of right renal artery	arteries	renal arteries	오른쪽 신장동맥 요관분절
+FJ3582	FMA70492	Ureteric segment of right renal artery	arteries	renal arteries	오른쪽 신장동맥 요관분절
 FJ3583	FMA4751	Right brachiocephalic vein	veins	veins	오른쪽 팔머리정맥
 FJ3584	FMA69265	Right inferior suprarenal artery	arteries	arteries	오른쪽 하부신동맥
 FJ3585	FMA4754	Right internal jugular vein	veins	veins	오른쪽 내경정맥

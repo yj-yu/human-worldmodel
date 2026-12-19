@@ -169,16 +169,21 @@ def muscle_surface(points, faces):
     return points
 
 
+ABDOMINAL_VESSELS = frozenset(
+    ("hepatic arteries", "hepatic veins", "portal", "renal arteries", "renal veins")
+)
+
+
 def simplify(v, f, part: Part):
     g = part.surface
     # Retain the cortical folds, valve leaflets, fine coronary and cerebral
     # branches, bronchial trees and shared boundaries of liver segments.
-    if g in (
+    if part.region in ABDOMINAL_VESSELS or g in (
         "lung", "bronchi", "brain", "heart", "liver", "valves", "chamber",
         "coronary", "cardiac vein", "bile",
     ) or part.region in ("spleen", "bile", "cerebral arteries"):
         return v, f
-    if g in ("aortic", "pulmonary", "caval", "pulmonary vein", "kidney"):
+    if g in ("aortic", "pulmonary", "caval", "pulmonary vein", "kidney", "urinary"):
         return refine(v, f)
     ratios = {
         "skin": 0.33,
@@ -266,7 +271,9 @@ def motion_mesh(mesh: Mesh) -> Mesh | None:
         "pulmonary vein": 0.085,
         "caval": 0.16,
     }.get(g, 0.08)
-    if mesh.part.region == "cerebral arteries":
+    if g == "urinary":
+        ratio = 0.05
+    if mesh.part.region in ABDOMINAL_VESSELS or mesh.part.region == "cerebral arteries":
         ratio = 0.032
     count = max(14, int(ratio * m))
     if (

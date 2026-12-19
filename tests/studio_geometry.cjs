@@ -67,6 +67,30 @@ assert.equal(ref.groups.get('pectorals').triangles, 20992);
 assert.equal(ref.groups.get('heart').triangles, 66784);
 assert.equal(ref.groups.get('valves').triangles, 34778);
 assert.equal(ref.groups.get('liver').triangles, 137338);
+// Every separated segment must have the same translation during a drag.
+// Only use the inspection coordinates in the exploded view.
+AtlasRenderer.layoutLiver(ref.groups, reduced.groups);
+const segments = ref.groups.get('liver').parts;
+assert.equal(segments.length, 10);
+for (const entry of segments) {
+  const other = reduced.parts.find((p) => p.key === entry.key);
+  assert.deepEqual(entry.offset, other.offset);
+  assert.equal(AtlasRenderer.partFinish(entry)[3], 7);
+  assert.ok(entry.splitBounds.center.every(Number.isFinite));
+  for (const piece of segments) {
+    if (piece === entry) continue;
+    assert.ok(entry.splitBounds.max.some((v, i) =>
+      v < piece.splitBounds.min[i] || entry.splitBounds.min[i] > piece.splitBounds.max[i]));
+    if (entry.fma === piece.fma) assert.equal(entry.segmentTint, piece.segmentTint);
+  }
+}
+for (const [key, count] of Object.entries({
+  'hepatic arteries': 20, 'hepatic veins': 17, portal: 19, 'renal arteries': 32, 'renal veins': 4,
+})) {
+  assert.equal(ref.groups.get(key).parts.length, count);
+  assert.ok(AnatomyBook.GROUPS.vasculature_aorta_vc.includes(key));
+  assert.equal(refGroups[key][0], 'vasculature');
+}
 const arterial = ref.groups.get('cerebral arteries');
 assert.equal(arterial.parts.length, 149);
 assert.equal(arterial.triangles, 177838);

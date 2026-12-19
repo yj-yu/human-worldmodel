@@ -13,6 +13,8 @@
     layersAt,
     HEART_GROUPS,
     GROUPS,
+    arteryScope,
+    abdominalStudy,
     ABOUT,
     GUIDE,
     nodeOf,
@@ -210,6 +212,219 @@
     return { active, whole, separated, view, draw, sync, bind, change };
   }
 
+  function abdominalExplorer(ctx) {
+    const {
+      $,
+      all,
+      ui,
+      ref,
+      catalog,
+      camera,
+      state,
+      shell,
+      canUseMesh,
+      press,
+      saveView,
+      setSheet,
+      selectComponent,
+      fit,
+      refresh,
+      tap,
+    } = ctx;
+    let flight = null;
+    function organ() {
+      if (!canUseMesh() || state.activeScale !== 3) return null;
+      if (
+        state.subFocus === 'liver' &&
+        (!ui.only || ui.only === 'organ_liver' || abdominalStudy(ui.only)?.type <= 3)
+      )
+        return 'liver';
+      if (!state.subFocus && (ui.only === 'organ_kidneys' || abdominalStudy(ui.only)?.type >= 4)) return 'kidneys';
+      return null;
+    }
+    function mode() {
+      const which = organ();
+      if (!which) return null;
+      if (which === 'kidneys' && ui.only === 'organ_kidneys' && ui.cut) return 'section';
+      return abdominalStudy(ui.only)?.mode || 'surface';
+    }
+    function view(key, w) {
+      switch (key) {
+        case 'liver_segments':
+          return {
+            target: [-0.011, 1.184, 0.033],
+            radius: 0.654 / Math.min(1, w * 0.775),
+            yaw: -0.102,
+            pitch: 0.113,
+            fovDeg: 37,
+          };
+        case 'hepatic_vessels':
+          return {
+            target: [-0.011, 1.184, 0.033],
+            radius: 0.374 / Math.min(1, w * 0.825),
+            yaw: -0.15,
+            pitch: 0.28,
+            fovDeg: 37,
+          };
+        case 'biliary_tree':
+          return {
+            target: [-0.011, 1.184, 0.044],
+            radius: 0.364 / Math.min(1, w * 0.855),
+            yaw: -0.513,
+            pitch: -0.36,
+            fovDeg: 37,
+          };
+        case 'renal_vessels':
+          return {
+            target: [-0.006, 1.108, -0.005],
+            radius: 0.293 / Math.min(1, w * 0.818),
+            yaw: -0.248,
+            pitch: 0.108,
+            fovDeg: 36,
+          };
+        case 'urinary_tract':
+          return {
+            target: [0, 0.978, 0.009],
+            radius: 0.757 / Math.min(1, w * 1.77),
+            yaw: 0.18,
+            pitch: -0.07,
+            fovDeg: 36,
+          };
+        case 'organ_kidneys':
+          return {
+            target: [0, 1.107, -0.004],
+            radius: 0.272 / Math.min(1, w * 0.8),
+            yaw: ui.cut ? 0 : Math.PI,
+            pitch: ui.cut ? 0 : 0.08,
+            fovDeg: 38,
+          };
+        case 'organ_liver':
+          return {
+            target: [-0.011, 1.184, 0.033],
+            radius: 0.393 / Math.min(1, w * 0.912),
+            yaw: -0.23,
+            pitch: 0.08,
+            fovDeg: 37,
+          };
+      }
+    }
+    function change(next, record = true) {
+      const which = organ();
+      if (!which) return false;
+      const liver = which === 'liver';
+      const choices = liver
+        ? { surface: null, segments: 'liver_segments', vessels: 'hepatic_vessels', ducts: 'biliary_tree' }
+        : {
+            surface: 'organ_kidneys',
+            section: 'organ_kidneys',
+            vessels: 'renal_vessels',
+            urinary: 'urinary_tract',
+          };
+      if (!Object.hasOwn(choices, next)) return false;
+      if (record) saveView();
+      const start = spread();
+      const only = choices[next],
+        component = 'organ_' + which;
+      Object.assign(ui, {
+        only,
+        focus: only,
+        cut: next === 'section',
+        hover: null,
+        part: null,
+        flip: false,
+        axis: 2,
+        depth: 0.5,
+        where: null,
+        free: false,
+        restoredBasis: 0,
+        hideRight: false,
+        rotate: false,
+      });
+      press($('rotate'), false);
+      $('slice-depth').value = '50';
+      setSheet(null);
+      selectComponent(component);
+      refresh();
+      if (only) fit(only);
+      else ctx.framePreset(ctx.activeCamera());
+      // The individual liver meshes keep the full-body coordinate system.
+      // Only the camera flight into the segment plate moves them apart.
+      flight = camera._fly && next === 'segments' ? { start, camera: camera._fly } : null;
+      return true;
+    }
+    function spread() {
+      if (ui.only !== 'liver_segments') return 0;
+      if (!camera._fly || flight?.camera !== camera._fly) return 1;
+      return MathLib.lerp(flight.start, 1, MathLib.Easing.cubicInOut(camera._fly.elapsed / camera._fly.duration));
+    }
+    function bind() {
+      for (const b of all('[data-abdomen]')) b.onclick = () => change(b.dataset.abdomen);
+    }
+    function sync() {
+      const which = organ(),
+        active = mode();
+      shell.classList.toggle('abdomen-study', !!which);
+      shell.classList.toggle('segment-plate', ui.only === 'liver_segments');
+      $('liver-mode').hidden = which !== 'liver';
+      $('kidney-mode').hidden = which !== 'kidneys';
+      if (!which) return;
+      for (const b of all('[data-abdomen]')) press(b, b.dataset.abdomen === active);
+      if (!ui.cut && abdominalStudy(ui.only)) $('stage-note').textContent = t(abdominalStudy(ui.only).name);
+    }
+    function inspect(section, make) {
+      const study = abdominalStudy(ui.only);
+      const liver = organ() === 'liver';
+      const actions = liver
+        ? [
+            ['segments', 'Show liver segments'],
+            ['vessels', 'Show hepatic vessels'],
+            ['ducts', 'Show the bile ducts'],
+          ]
+        : [
+            ['section', 'Kidney section'],
+            ['vessels', 'Show renal vessels'],
+            ['urinary', 'Explore the urinary tract'],
+          ];
+      const current = mode();
+      if (!ui.part) {
+        const next = actions.findIndex(([key]) => key === current) + 1;
+        const [target, title] =
+          current === 'surface'
+            ? actions[0]
+            : next && next < actions.length
+              ? actions[next]
+              : ['surface', 'View exterior'];
+        const link = make('button', title, 'open-related');
+        link.insertAdjacentHTML('beforeend', icon('arrow'));
+        link.onclick = () => change(target);
+        section.append(link);
+      }
+      if (!study) return;
+      const plate = study.type === 1;
+      const keys = plate
+        ? [...ref.groups.get('liver').parts].sort((a, b) => a.segmentOrder - b.segmentOrder).map((p) => p.key)
+        : study.keys;
+      const pieces = make('details', '', 'nearby path-pieces abdominal-pieces');
+      pieces.open = true;
+      pieces.append(make('summary', t(plate ? 'Segment list' : 'Related structures') + ' · ' + keys.length));
+      for (const key of keys) {
+        const item = catalog.book.get(key);
+        const row = make('button', language.primary(item));
+        row.dataset.abdominalPart = key;
+        row.style.setProperty('--swatch', plate ? item.part.segmentTint : refGroups[item.part.group][1]);
+        row.append(make('small', key));
+        press(row, ui.part?.key === key);
+        row.onclick = () => {
+          setSheet(null);
+          tap(key);
+        };
+        pieces.append(row);
+      }
+      section.append(pieces);
+    }
+    return { organ, mode, view, change, spread, bind, sync, inspect };
+  }
+
   function createExplorer(ctx) {
     const {
       state,
@@ -387,6 +602,7 @@
       if (ui.flow) return circulation.view(w);
       if (lung.whole()) return lung.view(w);
       if (brainMode()) return brainView(ui.only, w);
+      if (abdomen.organ()) return abdomen.view(ui.only || 'organ_liver', w);
       if (skinSeparated())
         return {
           target: [0, 0.00002, -0.00038],
@@ -593,7 +809,12 @@
       if (ref && key === 'organ_lungs') return lung.separated() ? ref.lungs.splitBounds : ref.lungs.bounds;
       if (ref?.byKey.has(key)) {
         const part = ref.byKey.get(key);
-        if ((part.lungStudy && lung.separated()) || (part.skinStudy && skinSeparated())) return part.splitBounds;
+        if (
+          (part.lungStudy && lung.separated()) ||
+          (part.skinStudy && skinSeparated()) ||
+          (part.segmentNumber && ui.only === 'liver_segments')
+        )
+          return part.splitBounds;
         if (ui.study && !ui.only && !ui.inside && !ui.cut && part.detailBounds) return part.detailBounds;
         return part.bounds;
       }
@@ -603,7 +824,8 @@
         for (const name of list)
           for (const p of ref.groups.get(name)?.parts || []) {
             if (key === 'cerebral_circle' && !ref.inCircle(p.key)) continue;
-            vertices.push(...p.bounds.min, ...p.bounds.max);
+            const box = key === 'liver_segments' ? p.splitBounds : p.bounds;
+            vertices.push(...box.min, ...box.max);
           }
         return MathLib.computeBounds(vertices);
       }
@@ -652,17 +874,9 @@
           if (key === 'organ_lungs') view = lung.view(vf());
           if (key === 'organ_heart')
             view = { target: [0.01, 1.342, 0.019], radius: 0.381 / Math.min(1, vf() * 1.13), fovDeg: 36 };
-          if (key === 'organ_liver')
-            view = { target: [-0.011, 1.184, 0.033], radius: 0.422 / Math.min(1, vf() * 0.96), fovDeg: 37 };
+          if (key === 'organ_liver' || key === 'organ_kidneys' || abdominalStudy(key))
+            view = abdomen.view(key, vf());
           if (key === 'brain_cortex' || arteryScope(key)) view = brainView(key, vf());
-          if (key === 'organ_kidneys')
-            view = {
-              target: [0, 1.119, -0.01],
-              radius: 0.405 / Math.min(1, vf() * 0.86),
-              yaw: Math.PI,
-              pitch: 0.08,
-              fovDeg: 38,
-            };
           ui.focus = key;
           ui.free = false;
           fly(view, now);
@@ -746,7 +960,6 @@
       $('slice-value').textContent = Math.round(ui.depth * 100) + '%';
       refreshFrame();
     }
-    const arteryScope = (key) => key === 'cerebral_arteries' || key === 'cerebral_circle';
     function brainMode() {
       if (!canUseMesh() || state.activeScale !== 4) return null;
       if (ui.only === 'brain_cortex')
@@ -908,6 +1121,9 @@
         else if (scope) {
           for (const g of ref.groups.keys()) mask[g] = scope.includes(g) ? 1 : 0;
         }
+        const abdominalView = abdominalStudy(ui.only)?.type || 0;
+        if (abdominalView === 2 || abdominalView === 3) mask.liver = 0.109;
+        if (abdominalView === 4) mask.kidney = 0.113;
         const arterialView = ui.only === 'cerebral_circle' ? 2 : ui.only === 'cerebral_arteries' ? 1 : 0;
         if (arterialView === 1) Object.assign(mask, { brain: 0.09, brainstem: 0.108, cerebellum: 0.11 });
         const hr = Number(state.payload?.scale_views?.L3_organs_fem?.heart_rate_bpm);
@@ -917,6 +1133,8 @@
         const motion = inMotion() && (!renderer.webgl2 || state.isSoftwareRenderer || !state.subFocus);
         ref.render(camera, {
           arterialView,
+          abdominalView,
+          spread: abdomen.spread(),
           flow: circulation.current(),
           where: ui.where,
           layers: L,
@@ -1147,7 +1365,7 @@
         switchLocation('part');
         return;
       }
-      const key = arteryScope(ui.only) && !ui.part ? ui.only : selectedKey();
+      const key = (arteryScope(ui.only) || abdominalStudy(ui.only)) && !ui.part ? ui.only : selectedKey();
       if (!key) return;
       if (ui.study && !ui.part) {
         framePreset(activeCamera());
@@ -1175,7 +1393,7 @@
         switchLocation('part');
         return;
       }
-      const key = arteryScope(ui.only) && !ui.part ? ui.only : selectedKey();
+      const key = (arteryScope(ui.only) || abdominalStudy(ui.only)) && !ui.part ? ui.only : selectedKey();
       if (!cell.component(key) && (!key || !canUseMesh() || (ui.study && !ui.part) || (!ui.part && !GROUPS[key])))
         return;
       if (ui.only === key) {
@@ -1284,49 +1502,44 @@
         : GUIDE[info.key] || GUIDE[mapped] || (p ? nearby(p) : []);
       const arterial = !p && arteryScope(ui.only);
       const circle = ui.only === 'cerebral_circle';
-      const desc = arterial
-        ? language.about(ui.only, ABOUT[ui.only])
-        : step
-          ? circulation.explain(step)
-          : language.about(
-              ui.study && !p ? 'skin' : info.key,
-              ui.study
-                ? p?.about ||
-                    'Explore the three tissue layers and the structures embedded in them. Select a gland, nerve or follicle to see its role.'
-                : ABOUT[info.key],
-            );
-      const heading = arterial
-        ? t(circle ? 'Circle of Willis' : 'Cerebral arteries')
-        : step
-          ? circulation.name(step)
-          : ui.study && !p
-            ? t('Skin & hair')
-            : language.primary(info);
-      const sub = arterial
-        ? language.ko
-          ? circle
-            ? 'Circle of Willis'
-            : 'Cerebral arteries'
-          : circle
-            ? '윌리스동맥고리'
-            : '뇌동맥'
-        : step
-          ? language.ko
-            ? step.en
-            : step.ko
-          : ui.study && !p
-            ? language.ko
-              ? 'Skin & hair'
-              : '피부와 모발'
-            : language.secondary(info);
-      const tag =
-        brainMode() && !p
-          ? t(circle ? 'Highlighted segments · FMA50454' : 'Illustrative shading · no flow data')
-          : step
-            ? t('Guide only · no flow measurements')
-            : p && !ui.study
-              ? [language.region(p.lungStudy ? 'Lung study' : p.group), p.fma, p.key].filter(Boolean).join(' · ')
-              : '';
+      const organStudy = abdominalStudy(ui.only);
+      const alt = !p && organStudy;
+      const renalCut = !p && abdomen.organ() === 'kidneys' && abdomen.mode() === 'section';
+      let heading = language.primary(info),
+        sub = language.secondary(info);
+      let tag = '',
+        desc = language.about(info.key, ABOUT[info.key]);
+      function bilingual(name, ko) {
+        heading = language.ko ? ko : name;
+        sub = language.ko ? name : ko;
+      }
+      if (step) {
+        bilingual(step.en, step.ko);
+        desc = circulation.explain(step);
+        tag = t('Guide only · no flow measurements');
+      } else if (ui.study) {
+        if (!p) bilingual('Skin & hair', '피부와 모발');
+        const guide =
+          'Explore the three tissue layers and the structures embedded in them. Select a gland, nerve or follicle to see its role.';
+        desc = language.about(p ? info.key : 'skin', p?.about || guide);
+      } else if (p) {
+        tag = [language.region(p.lungStudy ? 'Lung study' : p.group), p.fma, p.key].filter(Boolean).join(' · ');
+      } else if (alt) {
+        bilingual(alt.name, alt.ko);
+        tag = t(alt.type === 1 ? 'Separate pieces · same scale' : 'Reference anatomy');
+        desc = language.about(ui.only, ABOUT[ui.only]);
+      } else if (renalCut) {
+        bilingual('Kidney section', '신장 단면');
+        tag = t('Illustrative tissue pattern');
+        desc = language.about('kidney_section', ABOUT.kidney_section);
+      } else if (brainMode()) {
+        if (arterial) {
+          if (circle) bilingual('Circle of Willis', '윌리스동맥고리');
+          else bilingual('Cerebral arteries', '뇌동맥');
+          desc = language.about(ui.only, ABOUT[ui.only]);
+        }
+        tag = t(circle ? 'Highlighted segments · FMA50454' : 'Illustrative shading · no flow data');
+      }
       const make = (el, text, cls) => {
         const n = document.createElement(el);
         n.textContent = el === 'button' || el === 'summary' ? t(text) : text;
@@ -1365,7 +1578,7 @@
         b.lastElementChild.innerHTML = icon(hidden ? 'eyeOff' : 'eye');
         press(b.lastElementChild, !hidden);
       }
-      const anatomyOnly = ui.study || arteryScope(ui.only);
+      const anatomyOnly = ui.study || arteryScope(ui.only) || !!organStudy;
       for (const el of all('[data-read]')) el.closest('nav').hidden = anatomyOnly;
       if (anatomyOnly) {
         $('hwm-inspector-panel').hidden = true;
@@ -1425,6 +1638,8 @@
         link.insertAdjacentHTML('beforeend', icon('arrow'));
         link.onclick = () => switchLocation('body');
         section.append(link);
+      } else if (abdomen.organ() && !p) {
+        abdomen.inspect(section, make);
       } else if (mapped === 'organ_heart' && !p && canUseMesh()) {
         const link = make(
           'button',
@@ -1480,6 +1695,7 @@
         link.onclick = () => visit('organ_lungs');
         section.append(link);
       }
+      if (organStudy && p) abdomen.inspect(section, make);
       if (arteryScope(ui.only)) {
         const pieces = make('details', '', 'nearby path-pieces cerebral-pieces');
         pieces.open = true;
@@ -1505,11 +1721,13 @@
         }
         section.append(pieces);
       }
-      const targets = [...(p && mapped ? [mapped] : []), ...(arterial ? [] : related)]
-        .filter((k) => !step?.keys.includes(k))
-        .filter(
-          (k) => k !== info.key && catalog.book.has(k) && !(mapped === 'dermal_shell' && k === 'organ_heart'),
-        );
+      const targets = organStudy
+        ? []
+        : [...(p && mapped ? [mapped] : []), ...(arterial ? [] : related)]
+            .filter((k) => !step?.keys.includes(k))
+            .filter(
+              (k) => k !== info.key && catalog.book.has(k) && !(mapped === 'dermal_shell' && k === 'organ_heart'),
+            );
       if (targets.length) {
         const links = make('details', '', 'nearby');
         links.append(make('summary', 'Related structures'));
@@ -1538,7 +1756,7 @@
       panel.classList.toggle('unlinked', !!p && !mapped);
       const isolated = canUseMesh() && (p || (!ui.study && GROUPS[info.key]));
       $('isolate').disabled = !isolated && !cell.component(info.key);
-      press($('isolate'), (ui.only === info.key || arterial) && !ui.where);
+      press($('isolate'), (ui.only === info.key || arterial || !!alt) && !ui.where);
       $('restore').hidden = ui.history.length === 0;
       $('reopen').hidden = !ui.hideRight;
       shell.classList.toggle('hide-right', ui.hideRight);
@@ -1571,6 +1789,7 @@
       all('.scale-btn').forEach((b) => press(b, Number(b.dataset.scale) === state.activeScale));
       cell.sync();
       lung.sync();
+      abdomen.sync();
       if (brainMode() && !ui.cut)
         $('stage-note').textContent = t(
           circle ? 'Circle of Willis' : arterial || arteryScope(ui.only) ? 'Cerebral arteries' : 'Cortex',
@@ -1636,6 +1855,8 @@
     };
     const lung = lungExplorer(controls);
     controls.lung = lung;
+    const abdomen = abdominalExplorer(controls);
+    controls.abdomen = abdomen;
     const cell = studioCell(controls);
     controls.cell = cell;
     const { closeSearch, bind, pause } = studioControls(controls);
@@ -1689,6 +1910,7 @@
       bind();
       circulation.bind();
       lung.bind();
+      abdomen.bind();
       for (const b of all('[data-brain-mode]')) b.onclick = () => changeBrain(b.dataset.brainMode);
       codes.bind();
       bookNav.mount();
@@ -1744,6 +1966,8 @@
       openViewCode: codes.open,
       getFlowStep: () => ui.flow,
       showFlowStep: circulation.show,
+      getAbdominalMode: abdomen.mode,
+      setAbdominalMode: abdomen.change,
       getBrainMode: brainMode,
       setBrainMode: changeBrain,
       getLungPartCount: () => ref?.lungs.parts.length || 0,
