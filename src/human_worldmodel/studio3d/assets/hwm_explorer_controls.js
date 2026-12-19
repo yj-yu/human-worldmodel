@@ -12,6 +12,7 @@
     HEART_GROUPS,
     GROUPS,
     vesselStudy,
+    gutStudy,
     skullStudy,
     toothCode,
     eyeStudy,
@@ -125,6 +126,7 @@
         const item =
           catalog.book.get(preset.part) ||
           vesselStudy(preset.only) ||
+          gutStudy(preset.only) ||
           skullStudy(preset.only) ||
           eyeStudy(preset.only) ||
           catalog.concepts.get(preset.only) ||
@@ -254,7 +256,8 @@
         ui.part = null;
         return;
       }
-      if (!catalog.concepts.has(ui.only) && !skullStudy(ui.only) && !eyeStudy(ui.only)) return;
+      if (!catalog.concepts.has(ui.only) && !gutStudy(ui.only) && !skullStudy(ui.only) && !eyeStudy(ui.only))
+        return;
       ui.only = null;
       ui.part = null;
       ui.focus = null;
@@ -1527,6 +1530,12 @@
       let list = ui.only && !GROUPS[ui.only] ? [] : [...(refs[preset] || [])];
       const airway = airwayStudy(ui.only);
       const cranial = skullStudy(ui.only);
+      const gut = gutStudy(ui.only);
+      if (gut)
+        list = gut.labels.map((key, i) => {
+          const x = ref.byKey.get(key).bounds.center[0];
+          return [key, key, Math.abs(x) < 0.006 ? (i % 2 ? 1 : -1) : Math.sign(x)];
+        });
       if (ctx.skull.mode() === 'base') list = refs.cranialBase.slice();
       if (cranial?.dental && !cranial.offset)
         list = ref.groups
@@ -1708,6 +1717,55 @@
       }
       return elements.get(item.key);
     }
+    // Keep the complete anatomical names in the tooltips and inspector.
+    // Vessels which share a stem still need a distinct side or branch.
+    const digestiveNames = {
+      FJ1252: 'Upper gingiva',
+      FJ1253: 'Lower gingiva',
+      FJ2629: 'Pancreas',
+      FJ2630: 'Pancreatic ducts',
+      FJ2765: 'L. sublingual gl.',
+      FJ2766: 'L. submand. gl.',
+      FJ2767: 'R. sublingual gl.',
+      FJ2768: 'R. submand. gl.',
+      FJ2819: 'Liver III',
+      FJ2822: 'Liver VI',
+      FJ3079: 'Common hepatic d.',
+      FJ3396: 'Bowel mesentery',
+      FJ3398: 'Transv. mesocolon',
+      FJ3401: 'Ant. inf. PDA',
+      FJ3409: 'Ant. sup. PDA',
+      FJ3557: 'Post. sup. PDA',
+      FJ3419: 'Caudal panc. a.',
+      FJ3433: 'Great panc. a.',
+      FJ3545: 'PD vein',
+      FJ3646: 'PD vein',
+      FJ3442: 'IMA',
+      FJ3443: 'IMV',
+      FJ3644: 'SMA trunk',
+      FJ3647: 'SMV',
+      FJ3501: 'L. gastroepipl. a.',
+      FJ3502: 'L. gastroepipl. v.',
+      FJ3596: 'R. gastroepipl. a.',
+      FJ3597: 'R. gastroepipl. v.',
+    };
+    function digestiveLabel(item, full, width) {
+      if (language.ko) return full;
+      const name = item.label;
+      if (name.length * 6.8 + 14 < width) return name;
+      return (
+        digestiveNames[item.key] ||
+        name
+          .replace('Proximal part of ', 'Prox. ')
+          .replace('Middle part of ', 'Mid-')
+          .replace('Distal part of ', 'Distal ')
+          .replace('Right ', 'R. ')
+          .replace('Left ', 'L. ')
+          .replace('Superior ', 'Sup. ')
+          .replace(' artery', ' a.')
+          .replace(' vein', ' v.')
+      );
+    }
     function arrangeLabels() {
       layer.hidden = !state.showCallouts || ctx.renderer.contextLost || (!ctx.renderer.webgl2 && !canUseMesh());
       if (layer.hidden) return;
@@ -1732,7 +1790,7 @@
       const toothLabels = cranial?.dental;
       const arch = toothLabels && !cranial.offset;
       const optical = eyeView && ui.only === 'eye_optics' && !ui.cut;
-      const groupLabels = catalog.concepts.has(ui.only) || !!eyeStudy(ui.only);
+      const groupLabels = catalog.concepts.has(ui.only) || !!gutStudy(ui.only) || !!eyeStudy(ui.only);
       const vertical =
         !ui.free &&
         (optical ||
@@ -1948,7 +2006,7 @@
                   .split(' ')
                   .map((word) => word[0].toUpperCase())
                   .join(''));
-          const fdi = toothLabels && toothCode(item.key);
+          const fdi = (toothLabels || gutStudy(ui.only)) && toothCode(item.key);
           const display = fdi
             ? arch
               ? String(fdi)
@@ -1964,14 +2022,19 @@
                   : ui.flow
                     ? ctx.circulation.name(ctx.circulation.current())
                     : language.hint(catalog.book.get(item.key), compact);
-          el.firstElementChild.textContent = display;
+          const available = vertical ? textWidth : Math.min(width, avail - 16);
+          el.firstElementChild.textContent =
+            !fdi && gutStudy(ui.only) ? digestiveLabel(item, display, available) : display;
           el.setAttribute(
             'aria-label',
             language.ko ? language.primary(itemEntry) + ' 살펴보기' : 'Inspect ' + item.label,
           );
           el.classList.toggle('tooth-number', !!fdi && arch);
-          el.title = vascular || cranial ? language.primary(itemEntry) : language.hint(itemEntry, item.label);
-          const mw = vertical ? textWidth : Math.min(width, avail - 16);
+          el.title =
+            vascular || cranial || gutStudy(ui.only)
+              ? language.primary(itemEntry)
+              : language.hint(itemEntry, item.label);
+          const mw = available;
           el.hidden = mw < 28;
           if (el.hidden) return;
           el.classList.toggle('active', item.active);
@@ -2120,6 +2183,7 @@
         !state.subFocus &&
         (view.only === 'organ_lungs' || !!ref.byKey.get(view.only)?.lungStudy);
       const concept = state.activeScale === 1 && !ui.study ? catalog.study(view.only) : null;
+      const gut = gutStudy(view.only);
       const skull = skullStudy(view.only);
       const tree = vesselStudy(view.only);
       const eye = eyeStudy(view.only);
@@ -2127,6 +2191,8 @@
         validStudy(k, state.activeScale, state.subFocus) &&
         (!vesselStudy(k) || k === view.only) &&
         (!tree || k === tree.key || (ref.byKey.has(k) && tree.include(ref.byKey.get(k)))) &&
+        (!gutStudy(k) || k === view.only) &&
+        (!gut || k === gut.key || (ref.byKey.has(k) && gut.include(ref.byKey.get(k)))) &&
         (!skullStudy(k) || k === view.only) &&
         (!skull || k === skull.key || (ref.byKey.has(k) && skull.include(ref.byKey.get(k)))) &&
         (!eyeStudy(k) || k === view.only) &&
@@ -2137,6 +2203,7 @@
         allowed(k) &&
         (catalog.book.has(k) ||
           vesselStudy(k) ||
+          gutStudy(k) ||
           skullStudy(k) ||
           arteryScope(k) ||
           eyeStudy(k) ||
@@ -2563,6 +2630,7 @@
           : s.subFocus || 'L' + s.scale;
       const component =
         !vesselStudy(s.only) &&
+        !gutStudy(s.only) &&
         !skullStudy(s.only) &&
         !eyeStudy(s.only) &&
         !catalog.concepts.has(s.only) &&
@@ -2645,8 +2713,8 @@
         return null;
       if ((part !== '-' && !isPart(part)) || !valid(only) || !valid(focus)) return null;
       if (!validStudy(only, scale, subFocus) || !validStudy(focus, scale, subFocus)) return null;
-      const filtered = vesselStudy(only) || skullStudy(only);
-      if ((vesselStudy(focus) || skullStudy(focus)) && focus !== only) return null;
+      const filtered = vesselStudy(only) || gutStudy(only) || skullStudy(only);
+      if ((vesselStudy(focus) || gutStudy(focus) || skullStudy(focus)) && focus !== only) return null;
       if (
         filtered &&
         (component !== '-' ||

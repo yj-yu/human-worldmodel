@@ -69,11 +69,7 @@ VIEWS = {
         "view": {"target": [0, 1.35, 0.012], "radius": 0.508, "yaw": -0.21, "pitch": 0.13},
         "layers": {},
     },
-    "digestion": {
-        "view": {"target": [0, 1.065, 0.034], "radius": 0.52, "yaw": -0.18, "pitch": 0.16},
-        "layers": {},
-        "mask": {"digestive": 1, "liver": 1},
-    },
+    "digestion": {"gut": "tract", "layers": {}},
     "valve": {
         "view": {"target": [0.028, 1.298, 0.04], "radius": 0.225, "yaw": 0.03, "pitch": 0.04},
         "plane": [0, 0, -1, 0.036],
@@ -81,6 +77,9 @@ VIEWS = {
         "layers": {"organs": 1, "vasculature": 1},
     },
 }
+
+for mode in ("oral", "upper", "stomach", "small", "colon", "mesentery", "pancreas", "abdomen"):
+    VIEWS["gut-" + mode] = {"gut": mode, "layers": {}}
 
 for region in ("chest", "abdomen", "forearm", "hand", "knee", "foot"):
     VIEWS["vessels-" + region] = {
@@ -123,6 +122,14 @@ def chapter_images(assets, data):
             const images = {};
             for(const [key,options] of Object.entries(views)) {
                 if(options.region)options.view=AnatomyBook.vascularView(options.region);
+                if(options.gut){
+                    const study=AnatomyBook.gutStudy("gut_"+options.gut);
+                    options.view=AnatomyBook.gutView(study.key);
+                    options.include=study.include;
+                    options.mask=Object.fromEntries(study.groups.map(name=>[name,1]));
+                    if(options.gut==="oral")options.plane=[-1,0,0,-.0028];
+                    if(options.gut==="stomach")options.plane=[0,0,-1,.064];
+                }
                 if(key==="skull"){
                     options.view=AnatomyBook.skullView("skull_surface");
                     options.include=AnatomyBook.skullStudy("skull_surface").include;

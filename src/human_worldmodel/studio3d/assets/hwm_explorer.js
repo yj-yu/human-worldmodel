@@ -14,6 +14,9 @@
     HEART_GROUPS,
     GROUPS,
     vesselStudy,
+    gutModes,
+    gutStudy,
+    gutView,
     skullStudy,
     skullView,
     toothCode,
@@ -634,6 +637,219 @@
     }
     return { mode, change, layout, view, bounds, list, sync, bind };
   }
+  function digestiveExplorer(ctx) {
+    const {
+      ui,
+      ref,
+      shell,
+      scene,
+      state,
+      camera,
+      $,
+      all,
+      press,
+      catalog,
+      setSheet,
+      saveView,
+      refresh,
+      fit,
+      canUseMesh,
+    } = ctx;
+    const navigation = [
+      [
+        ['tract', 'Tract', '소화관'],
+        ['abdomen', 'Abdomen', '복부'],
+        ['upper', 'Upper GI', '상부'],
+      ],
+      [
+        ['oral', 'Mouth', '구강'],
+        ['mouth', 'Gums', '잇몸'],
+        ['tongue', 'Tongue', '혀'],
+      ],
+      [
+        ['stomach', 'Stomach', '위'],
+        ['section', 'Section', '단면'],
+        ['gastric', 'Vessels', '혈관'],
+      ],
+      [
+        ['small', 'Small bowel', '소장'],
+        ['jejunum', 'Jejunum', '공장'],
+        ['ileum', 'Ileum', '회장'],
+      ],
+      [
+        ['colon', 'Colon', '대장'],
+        ['bands', 'Bands', '결장띠'],
+      ],
+      [
+        ['mesentery', 'Mesentery', '장간막'],
+        ['mesenteric', 'Vessels', '혈관'],
+      ],
+      [
+        ['pancreas', 'Pancreas', '췌장'],
+        ['ducts', 'Ducts', '췌관'],
+        ['pancreatic', 'Vessels', '혈관'],
+      ],
+    ];
+    const categories = navigation.flatMap((group) => group.map(([mode]) => [mode, group]));
+    const family = new Map(categories);
+    const title = (name) =>
+      name === 'section' ? (language.ko ? '위 단면' : 'Stomach section') : language.primary(gutModes[name]);
+    function mode() {
+      const study = gutStudy(ui.only);
+      if (!study || !canUseMesh()) return null;
+      return study.mode === 'stomach' && ui.cut ? 'section' : study.mode;
+    }
+    function change(name, selected = null) {
+      if (!ref || scene.customMeshes.size || !family.has(name)) return false;
+      const stomach = name === 'section',
+        oral = name === 'oral';
+      const next = gutModes[stomach ? 'stomach' : name];
+      const requested = selected && ref.byKey.get(selected);
+      if (selected && (!requested || !next.include(requested))) return false;
+      const before = mode();
+      const match = before !== name && family.get(before) === family.get(name);
+      const keep = match && ui.part && next.include(ui.part);
+      const compare =
+        match &&
+        ['tract', 'abdomen', 'stomach', 'section', 'pancreas', 'ducts', 'pancreatic'].includes(name) &&
+        !['upper', 'gastric'].includes(before) &&
+        !camera._fly &&
+        (!ui.focus || ui.focus === ui.only);
+      saveView();
+      ctx.closeSearch();
+      setSheet(null);
+      if (!before || state.activeScale !== 3 || state.subFocus) ctx.setScale(3, true);
+      Object.assign(ui, {
+        only: next.key,
+        focus: next.key,
+        part: requested || (keep ? ui.part : null),
+        hover: null,
+        where: null,
+        free: false,
+        hideRight: false,
+        cut: stomach || oral,
+        depth: stomach ? 0.64 : oral ? 0.48 : 0.5,
+        axis: oral ? 0 : 2,
+        flip: false,
+        rotate: false,
+        restoredBasis: 0,
+      });
+      press($('rotate'), false);
+      $('slice-depth').value = String(Math.round(ui.depth * 100));
+      $('mobile-selection').hidden = true;
+      if (!compare) fit(next.key);
+      refresh();
+      return true;
+    }
+    function gallery(holder, make) {
+      const current = mode();
+      const nav = make('div', '', 'vascular-regions gut-regions');
+      const views = ['oral', 'upper', 'stomach', 'small', 'colon', 'mesentery', 'pancreas', 'tract', 'abdomen'];
+      for (const name of views) {
+        const label =
+          name === 'upper'
+            ? language.ko
+              ? '상부 소화관'
+              : 'Upper GI'
+            : name === 'pancreas'
+              ? t('Pancreas')
+              : name === 'tract'
+                ? t('Tract')
+                : name === 'abdomen'
+                  ? t('Abdomen')
+                  : name === 'small'
+                    ? t('Small bowel')
+                    : name === 'colon'
+                      ? t('Colon')
+                      : name === 'mesentery'
+                        ? t('Mesentery')
+                        : title(name);
+        const button = make('button', '');
+        button.dataset.gutView = name;
+        button.title = title(name);
+        const exact = views.includes(current) ? name === current : family.get(current) === family.get(name);
+        if (exact) button.setAttribute('aria-current', 'true');
+        const image = new Image(54, 54);
+        image.alt = '';
+        image.decoding = 'async';
+        image.src = chapterImages['gut-' + name] || chapterImages.digestion;
+        button.append(image, make('span', label));
+        button.onclick = () => change(name);
+        nav.append(button);
+      }
+      holder.append(make('h3', t('Digestive anatomy'), 'region-heading'), nav);
+    }
+    function list(holder, make) {
+      const study = gutStudy(ui.only);
+      if (!study) return;
+      gallery(holder, make);
+      const group = make('details', '', 'nearby path-pieces gut-list');
+      const items = ref.parts.filter(study.include);
+      group.append(make('summary', t('Structures') + ' · ' + items.length));
+      group.open = !ui.part && items.length <= 10;
+      for (const p of items) {
+        const row = make('button', language.primary(catalog.book.get(p.key)));
+        row.dataset.gutPart = p.key;
+        row.append(make('small', toothCode(p.key) ? 'FDI ' + toothCode(p.key) : p.key));
+        press(row, p === ui.part);
+        row.onclick = () => {
+          setSheet(null);
+          if (ui.focus !== ui.only) fit(ui.only);
+          ctx.tap(p.key);
+        };
+        group.append(row);
+      }
+      holder.append(group);
+    }
+    function openFrom(p, holder, make) {
+      const target = !p
+        ? 'mouth'
+        : ['mouth', 'tongue', 'oral', 'stomach', 'upper', 'colon', 'small', 'pancreas', 'ducts', 'mesentery'].find(
+            (k) => gutModes[k].include(p),
+          );
+      const link = make('button', target === 'mouth' ? 'Teeth & gums' : 'Explore digestion', 'open-related');
+      link.insertAdjacentHTML('beforeend', icon('arrow'));
+      link.onclick = () => change(target || 'tract', target && p ? p.key : null);
+      holder.append(link);
+    }
+    let locale = null;
+    function sync() {
+      const current = mode();
+      shell.classList.toggle('gut-study', !!current);
+      $('gut-mode').hidden = !current;
+      if (!current) return;
+      const picker = $('gut-select');
+      if (locale !== language.ko) {
+        locale = language.ko;
+        picker.replaceChildren();
+        for (const entries of navigation) {
+          const row = document.createElement('optgroup');
+          row.label = title(entries[0][0]);
+          for (const [key] of entries) row.append(new Option(title(key), key));
+          picker.append(row);
+        }
+      }
+      picker.value = current;
+      const tabs = family.get(current);
+      all('#gut-mode button').forEach((button, i) => {
+        button.hidden = i >= tabs.length;
+        if (button.hidden) return;
+        const [key, en, ko] = tabs[i];
+        button.dataset.gut = key;
+        button.textContent = language.ko ? ko : en;
+        button.title = title(key);
+        press(button, current === key);
+      });
+      $('reference-type').textContent = t('BodyParts3D 4.0 · Digestion');
+      $('stage-note').textContent = ui.cut ? t('Section') : title(current);
+    }
+    function bind() {
+      $('gut-select').onchange = (e) => change(e.target.value);
+      for (const b of all('#gut-mode button')) b.onclick = () => change(b.dataset.gut);
+    }
+    return { mode, change, sync, bind, list, openFrom };
+  }
+
   function eyeExplorer(ctx) {
     const {
       ui,
@@ -1411,6 +1627,7 @@
       ui.part
         ? catalog.book.get(ui.part.key)
         : vesselStudy(ui.only) ||
+          gutStudy(ui.only) ||
           skullStudy(ui.only) ||
           eyeStudy(ui.only) ||
           catalog.concepts.get(ui.only) ||
@@ -1490,6 +1707,7 @@
       const w = vf();
       if (ui.flow) return circulation.view(w);
       if (lung.whole()) return lung.view(w);
+      if (gutStudy(ui.only)) return gutView(ui.only, w);
       if (skullStudy(ui.only)) return skull.view(ui.only, w);
       if (eyeStudy(ui.only)) return eye.view(ui.only, w);
       if (brainMode()) return brainView(ui.only, w);
@@ -1718,6 +1936,7 @@
         const vertices = [];
         for (const name of list)
           for (const p of ref.groups.get(name)?.parts || []) {
+            if (gutStudy(key) && !gutStudy(key).include(p) && !gutStudy(key).guide?.(p)) continue;
             if (skullStudy(key) && !skullStudy(key).include(p)) continue;
             if (eyeStudy(key) && !eyeStudy(key).include(p)) continue;
             if (airwayStudy(key) && !airwayStudy(key).include(p)) continue;
@@ -1779,6 +1998,7 @@
           if (vesselStudy(key) || key === 'dermal_shell' || key === 'vasculature_aorta_vc' || key === 'FJ2810')
             view = baseView(Scenes5.CAMERA_PRESETS.L1);
           if (key === 'organ_lungs') view = lung.view(vf());
+          if (gutStudy(key)) view = gutView(key, vf());
           if (skullStudy(key)) view = skull.view(key, vf());
           if (eyeStudy(key)) view = eye.view(key, vf());
           if (airwayStudy(key)) view = lung.airwayView(key, vf());
@@ -2051,19 +2271,29 @@
         const phase = ((frame.time * clamp(Number.isFinite(hr) ? hr : 60, 25, 220)) / 60) % 1;
         const beat = phase > 0.4 ? 0 : Math.pow(Math.sin((phase * Math.PI) / 0.4), 2);
         const airway = airwayStudy(ui.only);
+        const digestive = gutStudy(ui.only);
         const cranium = skullStudy(ui.only);
         const optics = eyeStudy(ui.only);
-        ui.beat = ui.where || ui.flow || tree || optics || airway || concept || !renderer.webgl2 ? 0 : beat;
+        ui.beat =
+          ui.where || ui.flow || tree || digestive || optics || airway || concept || !renderer.webgl2 ? 0 : beat;
         const motion = inMotion() && (!renderer.webgl2 || state.isSoftwareRenderer || !state.subFocus);
         ref.render(camera, {
           arterialView,
           abdominalView,
-          include: concept?.include || cranium?.include || optics?.include || airway?.include,
+          guide: digestive?.guide,
+          include:
+            concept?.include || digestive?.include || cranium?.include || optics?.include || airway?.include,
           ...skull.layout(),
           eyeSpread: eye.spread(),
           uncoveredEye: concept && !concept.hasIris,
           trace: concept && ui.part,
-          keepDetail: !!cranium || !!optics || !!airway || concept?.triangles <= 235000 || !!(concept && ui.part),
+          keepDetail:
+            !!digestive ||
+            !!cranium ||
+            !!optics ||
+            !!airway ||
+            concept?.triangles <= 235000 ||
+            !!(concept && ui.part),
           spread: abdomen.spread(),
           flow: circulation.current(),
           where: ui.where,
@@ -2495,9 +2725,10 @@
       const optics = eyeStudy(ui.only);
       const cranium = skullStudy(ui.only);
       const tree = vesselStudy(ui.only);
+      const digestive = gutStudy(ui.only);
       const overview = vessels.overview() && !tree;
       const regionGuide = (overview || (tree && !p)) && vessels.guide();
-      const alt = !p && (organStudy || airway || optics || tree || cranium);
+      const alt = !p && (organStudy || airway || optics || tree || cranium || digestive);
       const renalCut = !p && abdomen.organ() === 'kidneys' && abdomen.mode() === 'section';
       let heading = language.primary(info),
         sub = language.secondary(info);
@@ -2530,6 +2761,16 @@
       } else if (concept) {
         tag = 'BodyParts3D 4.0 · ' + concept.key;
         desc = conceptDescription(concept);
+      } else if (digestive) {
+        if (gut.mode() === 'section') bilingual('Stomach section', '위 단면');
+        tag = t(
+          digestive.guide
+            ? 'Translucent outline for orientation'
+            : ui.cut
+              ? 'Illustrative section'
+              : 'Reference anatomy',
+        );
+        if (gut.mode() === 'section') desc = language.about('gut_section', ABOUT.gut_section);
       } else if (cranium) {
         const base = skull.mode() === 'base';
         if (base) bilingual('Cranial base', '두개저');
@@ -2616,6 +2857,7 @@
       const anatomyOnly =
         ui.study ||
         !!tree ||
+        !!digestive ||
         !!cranium ||
         arteryScope(ui.only) ||
         !!organStudy ||
@@ -2745,6 +2987,10 @@
       }
       if (organStudy && p) abdomen.inspect(section, make);
       if (airway) lung.airwayList(section, make);
+      if (digestive) gut.list(section, make);
+      else if (canUseMesh() && (p?.group === 'digestive' || toothCode(p?.key) || cranium?.dental)) {
+        gut.openFrom(p, section, make);
+      }
       if (cranium) skull.list(section, make);
       else if (
         canUseMesh() &&
@@ -2863,6 +3109,7 @@
       cell.sync();
       lung.sync();
       abdomen.sync();
+      gut.sync();
       skull.sync();
       eye.sync();
       vessels.sync();
@@ -2933,6 +3180,8 @@
     };
     const vessels = vesselExplorer(controls);
     controls.vessels = vessels;
+    const gut = digestiveExplorer(controls);
+    controls.gut = gut;
     const skull = skullExplorer(controls);
     controls.skull = skull;
     const eye = eyeExplorer(controls);
@@ -2996,6 +3245,7 @@
     function init() {
       bind();
       circulation.bind();
+      gut.bind();
       skull.bind();
       eye.bind();
       vessels.bind();
@@ -3058,6 +3308,8 @@
       showFlowStep: circulation.show,
       getAbdominalMode: abdomen.mode,
       setAbdominalMode: abdomen.change,
+      getDigestiveMode: gut.mode,
+      setDigestiveMode: gut.change,
       getSkullMode: skull.mode,
       setSkullMode: skull.change,
       getEyeMode: eye.mode,

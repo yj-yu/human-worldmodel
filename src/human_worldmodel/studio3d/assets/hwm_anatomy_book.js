@@ -433,6 +433,7 @@
   const arteryScope = (key) => key === 'cerebral_arteries' || key === 'cerebral_circle';
   const abdominalStudy = (key) => (Object.hasOwn(ABDOMEN, key) ? ABDOMEN[key] : null);
   function validStudy(key, scale, sub) {
+    if (gutStudy(key)) return scale === 3 && !sub;
     if (skullStudy(key)) return scale === 2 && !sub;
     if (vesselStudy(key)) return scale === 1 && !sub;
     if (eyeStudy(key)) return scale === 4 && !sub;
@@ -448,6 +449,43 @@
       for (const group of groups) regionParent.set(group, key);
   }
   const ABOUT = {
+    gut_tract:
+      'Follow the stomach into the small intestine. The colon frames its loops. Switch to Abdomen to see how the liver covers part of the stomach.',
+    gut_abdomen:
+      'Turn the model to locate the stomach behind the left lobe of the liver. Switch to Tract to keep this angle and see the bowel more clearly.',
+    gut_upper:
+      'Turn to the side to follow the esophagus into the stomach and the curve of the duodenum at its outlet. The atlas divides the tract into separate closed surfaces.',
+    gut_oral:
+      'Move the sagittal cut across the incisors to compare the tongue, palate and tooth roots. The shading on cut surfaces is illustrative.',
+    gut_mouth:
+      'Rotate the jaws to compare the gum line with the exposed crowns of the 28 permanent teeth. Select a tooth for its FDI number.',
+    gut_tongue:
+      'Look under the tongue for the paired sublingual and submandibular glands. The texture on the upper surface illustrates papillae.',
+    gut_stomach:
+      'Trace the shorter inner curve and the longer outer curve. Open Section to see the lining, or Vessels to trace the branches along both curves.',
+    gut_section:
+      'Slide the cut to expose the far wall. Thickness and mucosal folds illustrate the interior of the solid source model.',
+    gut_gastric:
+      'Compare the gastric vessels at the lesser curvature with the gastroepiploic vessels at the greater curvature. The faint stomach outline is a guide.',
+    gut_small:
+      'The duodenum, jejunum and ileum form the small intestine. The source splits the jejunum into 23 pieces and the ileum into 31. Their seams mark mesh boundaries.',
+    gut_jejunum:
+      'The jejunum follows the duodenum. Select any of its 23 pieces to see the proximal, middle or distal region assigned in the atlas.',
+    gut_ileum:
+      'The ileum approaches the large intestine at the ileocecal junction. Each of the 31 source pieces has its own ID.',
+    gut_colon:
+      'Follow the ascending, transverse and descending colon. Switch to Bands to see the three longitudinal strips of muscle on the colon.',
+    gut_bands: 'Rotate the colon to compare the three taeniae. Each band follows a different path on the surface.',
+    gut_mesentery:
+      'The mesentery supports the intestinal loops and carries their vessels. Identify the transverse mesocolon, small bowel mesentery and mesoappendix.',
+    gut_mesenteric:
+      'Trace the superior and inferior mesenteric vessels against the outline of the mesenteries. The source shows selected branches.',
+    gut_pancreas:
+      'The duodenum curves around the head of the pancreas. Compare the ducts and vessels from this angle.',
+    gut_ducts:
+      'Follow the turquoise pancreatic duct tree toward the duodenum. The green structures are the common hepatic duct and cystic duct.',
+    gut_pancreatic:
+      'The splenic vessels follow the body of the pancreas. Rotate to find the vessels around the pancreatic head and duodenum.',
     skeleton_cranium:
       'The skull protects the brain and gives the face its shape. Rotate to trace the jaw and the bones around the eye sockets.',
     skeleton_ribcage:
@@ -968,6 +1006,210 @@
     if (base) return pose([-0.00065, 1.598, -0.006], 0.387, 0, 1.42, 0.91);
     return pose([-0.00065, 1.599, 0.004], 0.428, -0.52, 0.123, 0.92);
   }
+  // The release divides the folded bowel into individual closed pieces.
+  // Use the six FMA memberships, never their OBJ order, for regional views.
+  const jejunum = new Set(['FMA16981', 'FMA16982', 'FMA16983']);
+  const ileum = new Set(['FMA14964', 'FMA14965', 'FMA14966']);
+  const loops = (p) => jejunum.has(p.fma) || ileum.has(p.fma);
+  const colonKeys = [2565, 2566, 2567, 2571, 2572, 2599];
+  const bands = [2568, 2569, 2570];
+  const jaws = [3269, 3273, 3375, 3379, 3289];
+  const glands = [2765, 2766, 2767, 2768];
+  const upper = [2563, 2564, 2573];
+  const gastricBranches = [3499, 3500, 3501, 3502, 3594, 3595, 3596, 3597];
+  const splanchnic = [3421, 3078, 3432, 3544, 3641, 3082];
+  const pancreaticBranches = [3401, 3409, 3419, 3430, 3433, 3444, 3446, 3545, 3546, 3557, 3646, 3655];
+  const mesentericBranches = [
+    3399, 3400, 3410, 3414, 3415, 3428, 3429, 3437, 3438, 3439, 3440, 3442, 3443, 3494, 3495, 3542, 3543, 3590,
+    3591, 3638, 3639, 3644, 3647, 3656, 3657,
+  ];
+  const gutModes = {};
+  const gutViews = new Map();
+  function addGutView(mode, name, ko, frame, ids, labels, options = {}) {
+    const key = 'gut_' + mode;
+    const members = new Set(ids.map((n) => 'FJ' + n));
+    const context = new Set((options.guide || []).map((n) => 'FJ' + n));
+    const include = (p) => members.has(p.key) || !!options.extra?.(p);
+    const groups = ['digestive', ...(options.groups || [])];
+    const study = {
+      key,
+      mode,
+      name,
+      caption: name,
+      ko,
+      frame,
+      include,
+      groups,
+      labels: labels.map((n) => 'FJ' + n),
+      guide: context.size ? (p) => context.has(p.key) : null,
+    };
+    gutViews.set(key, study);
+    gutModes[mode] = study;
+    GROUPS[key] = groups;
+  }
+  // Camera targets and distances are authored in millimetres. The last
+  // number is the width-to-height ratio at which horizontal fitting starts.
+  addGutView(
+    'tract',
+    'Digestive tract',
+    '소화관',
+    [0, 1043, 24, 733, -0.192, 0.115, 0.74],
+    [...upper, ...colonKeys, ...bands, 2629],
+    [2564, 2566, 2567, 2572, 2565, 2571, 2573, 2563, 2606, 2599],
+    { extra: loops },
+  );
+  addGutView(
+    'abdomen',
+    'Abdominal organs',
+    '복부 장기',
+    [0, 1053, 24, 756, -0.192, 0.115, 0.784],
+    [...upper, ...colonKeys, ...bands, 2629, 2817],
+    [2564, 2817, 2566, 2567, 2572, 2819, 2822, 2561, 2573],
+    { extra: (p) => loops(p) || p.group === 'liver' || p.group === 'spleen', groups: ['liver', 'bile', 'spleen'] },
+  );
+  addGutView(
+    'mouth',
+    'Teeth & gums',
+    '치아와 잇몸',
+    [-1, 1544, 59, 184, 0.498, 0.084, 1.075],
+    [1252, 1253, 2761, ...jaws],
+    [1252, 1253, 1281, 1266, 1259, 1271, 1275, 1254],
+    { extra: (p) => !!toothCode(p.key), groups: ['skull'] },
+  );
+  addGutView(
+    'tongue',
+    'Tongue & salivary glands',
+    '혀와 침샘',
+    [0, 1523, 51, 126, 0.425, 1.074, 0.95],
+    [2761, ...glands],
+    [2761, 2765, 2767, 2766, 2768],
+  );
+  addGutView(
+    'oral',
+    'Oral cavity',
+    '구강',
+    [0, 1548, 54, 202, 1.39, 0.054, 0.967],
+    [1252, 1253, 2761, 2814, ...glands, ...jaws],
+    [2814, 2761, 3289, 3375, 1252, 1253, 2767, 2765],
+    { extra: (p) => !!toothCode(p.key), groups: ['skull'] },
+  );
+  addGutView('stomach', 'Stomach', '위', [32, 1173, 51, 268, -0.225, 0.149, 1.06], [2564], [2564]);
+  addGutView(
+    'upper',
+    'Esophagus to duodenum',
+    '식도에서 십이지장까지',
+    [19, 1264, 27, 741, -0.226, 0.097, 0.6],
+    upper,
+    [2563, 2564, 2573],
+  );
+  addGutView(
+    'gastric',
+    'Gastric vessels',
+    '위 혈관',
+    [35, 1170, 45, 279, -0.289, 0.235, 1.08],
+    [...gastricBranches, ...splanchnic],
+    [3499, 3596, 3501, 3500, 3595, 3502, 3594, 3597, 3421, 3544, 3641],
+    { groups: ['arteries', 'veins', 'hepatic arteries', 'portal'], guide: [2564] },
+  );
+  addGutView(
+    'small',
+    'Small intestine',
+    '소장',
+    [7, 1023, 54, 499, -0.206, 0.102, 0.84],
+    [2573, 2599],
+    [2573, 2599, 2606, 2627, 2611, 2576, 2590, 2594, 2628],
+    { extra: loops },
+  );
+  addGutView(
+    'jejunum',
+    'Jejunum',
+    '공장',
+    [10, 1043, 60, 271, -0.116, 0.288, 1.34],
+    [],
+    [2606, 2627, 2628, 2611, 2616, 2620],
+    { extra: (p) => jejunum.has(p.fma) },
+  );
+  addGutView(
+    'ileum',
+    'Ileum',
+    '회장',
+    [10, 959, 55, 321, 0.186, 0.15, 1.09],
+    [],
+    [2574, 2585, 2578, 2584, 2594, 2598],
+    { extra: (p) => ileum.has(p.fma) },
+  );
+  addGutView(
+    'colon',
+    'Large intestine',
+    '대장',
+    [1, 995, 25, 568, 0.285, 0.078, 0.82],
+    [...colonKeys, ...bands],
+    [2566, 2567, 2572, 2571, 2565, 2599, 2568, 2569, 2570],
+  );
+  addGutView(
+    'bands',
+    'Taeniae coli',
+    '결장띠',
+    [3, 1030, 42, 439, -0.313, 0.232, 1.02],
+    bands,
+    [2568, 2570, 2569],
+    { guide: [2566, 2567, 2572] },
+  );
+  addGutView(
+    'mesentery',
+    'Mesenteries',
+    '장간막',
+    [1, 1021, 40, 453, 0.267, 0.23, 0.91],
+    [3396, 3397, 3398, 2565],
+    [3396, 3397, 3398, 2565],
+  );
+  addGutView(
+    'mesenteric',
+    'Mesenteric vessels',
+    '장간막 혈관',
+    [1, 1023, 15, 478, -0.13, 0.132, 0.84],
+    mesentericBranches,
+    [3644, 3647, 3442, 3443, 3437, 3438, 3494, 3590, 3410, 3543, 3656],
+    { groups: ['arteries', 'veins'], guide: [3396, 3397, 3398] },
+  );
+  addGutView(
+    'pancreas',
+    'Pancreas & duodenum',
+    '췌장과 십이지장',
+    [1, 1118, 37, 243, -0.233, 0.363, 1.19],
+    [2629, 2573],
+    [2629, 2573],
+  );
+  addGutView(
+    'ducts',
+    'Pancreatic ducts',
+    '췌관',
+    [4, 1125, 34, 228, -0.096, 0.187, 1.222],
+    [2630, 3079, 3080],
+    [2630, 3079, 3080],
+    { groups: ['bile'], guide: [2629, 2573] },
+  );
+  addGutView(
+    'pancreatic',
+    'Pancreatic vessels',
+    '췌장 혈관',
+    [1, 1126, 32, 244, -0.169, 0.281, 1.172],
+    [...splanchnic, ...pancreaticBranches],
+    [3544, 3641, 3419, 3401, 3409, 3433, 3545, 3557, 3646],
+    { groups: ['arteries', 'veins', 'hepatic arteries', 'portal'], guide: [2629, 2573] },
+  );
+  const gutStudy = (key) => gutViews.get(key) || null;
+  function gutView(key, aspect = 1) {
+    const [x, y, z, r, yaw, pitch, fit] = gutStudy(key).frame;
+    return {
+      target: [x * 0.001, y * 0.001, z * 0.001],
+      radius: (r * 0.001) / Math.min(1, aspect / fit),
+      yaw,
+      pitch,
+      fovDeg: 36,
+    };
+  }
+
   // BodyParts3D 4.0 left eye. Keep the selected element, the iris aperture
   // and the visible cut at the same scale across views.
   const globeKeys = [1282, 1285, 1286, 1287, 1289, 1297, 1305, 1316, 1317, 1320, 1331];
@@ -1298,6 +1540,7 @@
       if (abdominalStudy(ui.only)) return 'kidneys';
       if (ui.only === 'organ_lungs' || ref.byKey.get(ui.only)?.lungStudy) return 'lungs';
       if (airwayStudy(ui.only)) return 'respiratory';
+      if (gutStudy(ui.only)) return 'digestion';
       if (skullStudy(ui.only)) return 'skull';
       if (eyeStudy(ui.only)) return 'eye';
       if (ui.only)
@@ -1346,6 +1589,7 @@
         showToast('Open the reference atlas to explore the illustrated views.');
         return false;
       }
+      if (id === 'digestion') return ctx.gut.change('tract');
       if (id === 'skin') return showSkin();
       if (id === 'skull') return ctx.skull.change('surface');
       if (id === 'eye') return ctx.eye.change('globe');
@@ -1360,7 +1604,7 @@
       if (id === 'heart' || id === 'liver' || id === 'brain' || id === 'kidneys' || id === 'lungs') {
         return visit(id === 'brain' ? 'brain_cortex' : 'organ_' + id);
       }
-      if (!['vascular', 'skeleton', 'muscles', 'digestion', 'respiratory'].includes(id)) return false;
+      if (!['vascular', 'skeleton', 'muscles', 'respiratory'].includes(id)) return false;
       saveView();
       closeSearch();
       setSheet(null);
@@ -1373,11 +1617,10 @@
         selectComponent(id === 'skeleton' ? 'skeleton_spine' : 'muscle_pectorals');
         syncLayerSlidersUI();
       } else {
-        const air = id === 'respiratory';
         setScale(3, true);
-        ui.only = air ? 'airways' : 'tract_digestive';
-        ui.part = air ? null : ref.byKey.get('FJ2564');
-        if (air) selectComponent('organ_lungs');
+        ui.only = 'airways';
+        ui.part = null;
+        selectComponent('organ_lungs');
         framePreset(activeCamera());
       }
       refresh();
@@ -1394,6 +1637,27 @@
       if (id === 'skin-section') return showSkin();
       if (id === 'skin-split' || id === 'skin-inside') return showSkin(null, false, id.slice(5));
       if (id === 'lungs-section') return open('lungs') && ctx.lung.change('section', true, false);
+      const digestive = {
+        'oral-cavity': 'oral',
+        'teeth-gums': 'mouth',
+        tongue: 'tongue',
+        'abdominal-organs': 'abdomen',
+        'upper-digestive': 'upper',
+        stomach: 'stomach',
+        'stomach-section': 'section',
+        'gastric-vessels': 'gastric',
+        'small-bowel': 'small',
+        jejunum: 'jejunum',
+        ileum: 'ileum',
+        colon: 'colon',
+        taeniae: 'bands',
+        mesentery: 'mesentery',
+        'mesenteric-vessels': 'mesenteric',
+        pancreas: 'pancreas',
+        'pancreas-ducts': 'ducts',
+        'pancreas-vessels': 'pancreatic',
+      };
+      if (Object.hasOwn(digestive, id)) return ctx.gut.change(digestive[id]);
       const skullRoutes = {
         'skull-base': 'base',
         'skull-split': 'split',
@@ -1465,6 +1729,9 @@
     HEART_GROUPS,
     GROUPS,
     vesselStudy,
+    gutModes,
+    gutStudy,
+    gutView,
     skullStudy,
     skullView,
     toothCode,

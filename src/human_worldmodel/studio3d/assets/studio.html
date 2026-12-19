@@ -129,6 +129,18 @@
           <button data-vessel="arteries" aria-pressed="false">Arterial</button>
           <button data-vessel="veins" aria-pressed="false">Venous</button>
         </div>
+        <div id="gut-mode" role="group" aria-label="Digestive views" hidden>
+          <label class="gut-picker">
+            <span>Views</span>
+            <svg width="11" height="8" viewBox="0 0 12 8" aria-hidden="true">
+              <path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+            <select id="gut-select" aria-label="All digestive views"></select>
+          </label>
+          <button type="button" aria-pressed="false"></button>
+          <button type="button" aria-pressed="false"></button>
+          <button type="button" aria-pressed="false"></button>
+        </div>
         <div id="skull-mode" role="group" aria-label="Skull views" hidden>
           <button data-skull="surface" aria-pressed="true">Skull</button>
           <button data-skull="base" aria-pressed="false">Base</button>

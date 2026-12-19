@@ -113,6 +113,35 @@ for (const p of digestive.parts) {
     assert.ok(y*w !== z*s || z*u !== x*w || x*s !== y*u, p.key + ' collapsed during packing');
   }
 }
+// Count the pickable parts separately from their anatomical context. In
+// particular, the atlas also contains overlapping pancreas representations.
+const bowelSizes = {
+  tract:[67,0,223748], abdomen:[79,0,364812], upper:[3,0,45648],
+  stomach:[1,0,28960], gastric:[14,1,18544], small:[56,0,64232],
+  jejunum:[23,0,24104], ileum:[31,0,31536], colon:[9,0,105372],
+  bands:[3,3,44500], mesentery:[4,0,42914], mesenteric:[25,3,17680],
+  pancreas:[2,0,24528], ducts:[3,2,6074], pancreatic:[18,2,14622],
+  oral:[41,0,283644], mouth:[36,0,247324], tongue:[5,0,23264],
+};
+assert.deepEqual(Object.keys(AnatomyBook.gutModes).sort(), Object.keys(bowelSizes).sort());
+for (const [mode, counts] of Object.entries(bowelSizes)) {
+  const key = 'gut_' + mode;
+  const view = AnatomyBook.gutStudy(key);
+  assert.equal(AnatomyBook.gutModes[mode], view);
+  const solid = ref.parts.filter(view.include);
+  const guides = ref.parts.filter(p => view.guide?.(p));
+  assert.deepEqual([solid.length, guides.length, solid.reduce((t,p) => t+p.m, 0)], counts, mode);
+  assert.ok(guides.every(p => !view.include(p)));
+  assert.ok(view.labels.every(k => solid.some(p => p.key === k)));
+  assert.ok([...solid, ...guides].every(p => view.groups.includes(p.group) && !['FJ1895','FJ1896'].includes(p.key)));
+  assert.ok(AnatomyBook.validStudy(key, 3, null) && !AnatomyBook.validStudy(key, 3, 'heart'));
+  assert.ok(!AnatomyBook.validStudy(key, 2, null));
+  assert.ok(AnatomyBook.gutView(key, .42).radius > AnatomyBook.gutView(key, 1.6).radius);
+}
+assert.equal(AnatomyBook.gutStudy('constructor'), null);
+for (const name of ['oral','upper','stomach','small','colon','mesentery','pancreas','abdomen']) {
+  assert.match(AtlasData.chapterImages['gut-' + name], /^data:image\/webp;base64,/);
+}
 const stomach = digestive.parts.find(p => p.key === 'FJ2564');
 assert.equal(stomach.m, 28960);
 for (let axis = 0; axis < 3; axis++) {

@@ -240,6 +240,65 @@ def test_stomach_exposes_pickable_interior_across_slices(studio):
     assert not page.evaluate("view.getSlice()")
 
 
+def test_digestive_landmarks_exclude_guides_and_restore_the_same_cut(studio):
+    page, _ = studio
+    open_studio(page, "#pancreas-ducts")
+    page.evaluate("app.setAnimationPaused(true)")
+    assert page.evaluate("view.getDigestiveMode()") == "ducts"
+    assert page.locator("[data-gut-part]").count() == 3
+    assert page.is_hidden("#hwm-l3-subfocus")
+    camera = page.evaluate("view.getCamera()")
+    code = page.evaluate("view.getViewCode()")
+    assert "/-/-/gut_ducts/" in code
+    # The pancreas and duodenum are just landmarks while inspecting ducts.
+    for key in ("FJ2629", "FJ2573"):
+        invalid = code.replace("/-/-/gut_ducts/", f"/-/{key}/gut_ducts/")
+        assert not page.evaluate("s => view.openViewCode(s)", invalid)
+        assert not page.evaluate("id => view.setDigestiveMode('ducts', id)", key)
+    assert page.evaluate("view.getViewCode()") == code
+    page.click("[data-gut=pancreas]")
+    assert page.evaluate("view.getCamera()") == camera
+    assert page.locator("[data-gut-part=FJ2629]").count() == 1
+    page.click("[data-gut-view=stomach]")
+    page.click("[data-gut=section]")
+    assert rendered_frame(page)["cutTriangles"] > 0
+    section = page.evaluate("view.getViewCode()")
+    page.click("[data-gut=gastric]")
+    assert not page.evaluate("view.getSlice()")
+    assert page.locator("[data-gut-part]").count() == 14
+    page.select_option("#gut-select", "small")
+    assert page.locator("[data-gut-part]").count() == 56
+    page.click("[data-gut=jejunum]")
+    assert page.locator("[data-gut-part]").count() == 23
+    page.click("[data-gut=ileum]")
+    assert page.locator("[data-gut-part]").count() == 31
+    assert page.evaluate("s => view.openViewCode(s)", section)
+    assert page.evaluate("view.getDigestiveMode()") == "section"
+    assert page.evaluate("view.getViewCode()") == section
+
+
+def test_oral_section_and_digestive_labels_on_narrow_screen(studio):
+    page, _ = studio
+    page.set_viewport_size({"width": 320, "height": 670})
+    open_studio(page, "#oral-cavity")
+    assert page.evaluate("view.getSlice()")[0] == -1
+    assert rendered_frame(page)["cutTriangles"] > 0
+    assert page.locator("#gut-select option").count() == 19
+    page.select_option("#gut-select", "pancreatic")
+    page.wait_for_function("""() => {
+        const labels = [...document.querySelectorAll('.callout:not([hidden])')];
+        return labels.length >= 2 && labels.every(el => el.title);
+    }""")
+    assert page.evaluate("""() => {
+        const rect = document.querySelector('canvas').getBoundingClientRect();
+        return [...document.querySelectorAll('.callout:not([hidden])')].every(el => {
+            const text = el.firstElementChild;
+            return text.scrollWidth <= text.clientWidth + 1 &&
+                view.pick(rect.x + +el.dataset.x, rect.y + +el.dataset.y) === el.dataset.key;
+        });
+    }""")
+
+
 def test_selection_and_context_recovery(studio):
     page, _ = studio
     open_studio(page, "#heart-section")
