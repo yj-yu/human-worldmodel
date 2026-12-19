@@ -3419,12 +3419,68 @@
       }
       syncSection();
     }
+    // Share the exact group mask between the draw pass and the hosted
+    // loader. Faint anatomical guides also need their source triangles.
+    function bodyLayers(L = renderer.webgl2 ? scene.layerOpacities : scene.targetLayerOpacities) {
+      // The separately modeled hair cap intersects the translucent
+      // scalp. Reserve hair meshes for their named study and selection.
+      const mask = {};
+      if (ui.part?.group !== 'hair') mask.hair = 0;
+      for (const k of HEART_GROUPS) mask[k] = Math.max(L.organs, L.vasculature);
+      if (state.activeScale === 4) {
+        mask.meninges = L.nervous * 0.19;
+        mask.sensory = L.nervous * 0.12;
+        mask.eyeball = mask.cornea = mask.aqueous = mask['ocular attachments'] = mask.sensory;
+        mask.hair = 0;
+      }
+      if (state.activeScale === 2 && L.muscles > 0.98 && L.skeleton < 0.1) mask.skull = 0.46;
+      const only = ref.byKey.get(ui.only);
+      const concept = catalog.study(ui.only);
+      const scope = ui.only
+        ? concept?.groups || GROUPS[ui.only]
+        : state.subFocus
+          ? GROUPS['organ_' + state.subFocus]
+          : null;
+      if (only) mask[only.group] = 1;
+      else if (scope) {
+        for (const g of ref.groups.keys()) mask[g] = scope.includes(g) ? 1 : 0;
+      }
+      const tree = vesselStudy(ui.only);
+      if (tree) mask.skin = L.skin;
+      const abdominalView = abdominalStudy(ui.only)?.type || 0;
+      if (abdominalView === 2 || abdominalView === 3) mask.liver = 0.109;
+      if (abdominalView === 4) mask.kidney = 0.113;
+      const arterialView = ui.only === 'cerebral_circle' ? 2 : ui.only === 'cerebral_arteries' ? 1 : 0;
+      if (arterialView === 1) Object.assign(mask, { brain: 0.09, brainstem: 0.108, cerebellum: 0.11 });
+      return { mask, L, only, scope, concept, tree, abdominalView, arterialView };
+    }
     // Navigation uses the always-resident bounds. Picking, drawing and
-    // vertex-based camera fits must wait for the active specimen alone.
+    // vertex-based camera fits must wait for the active anatomy only.
     function pendingMesh() {
       if (!ref || !canUseMesh() || ui.study) return null;
-      const stream = lung.active() ? ref.lungStream : renal.active() ? ref.renalStream : ref.bodyStream;
-      return stream && !stream.bytes ? stream : null;
+      if (lung.active()) return ref.lungStream?.pending();
+      if (renal.active()) return ref.renalStream?.pending();
+      const stream = ref.bodyStream;
+      if (!stream || stream.complete) return null;
+      const { mask, only, scope, L } = bodyLayers();
+      if (ui.flow)
+        return stream.pending([
+          ...HEART_GROUPS,
+          ...circulation.current().keys.map((key) => ref.byKey.get(key).group),
+        ]);
+      if (only && !ui.where) return stream.pending([only.group]);
+      // For a layer fade reserve both the visible and destination sets.
+      // Locating a part also draws the skeleton and its neighbouring layer.
+      const target = !scope && L !== scene.targetLayerOpacities ? bodyLayers(scene.targetLayerOpacities) : null;
+      const visible = [];
+      for (const [group, batch] of ref.groups) {
+        const layer = batch.layer;
+        if (only && ui.where) {
+          if (group === 'skin' || layer === 'skeleton' || layer === refGroups[only.group][0]) visible.push(group);
+        } else if ((mask[group] ?? L[layer]) > 0 || (target && (target.mask[group] ?? target.L[layer]) > 0))
+          visible.push(group);
+      }
+      return visible.length ? stream.pending(visible) : null;
     }
     function meshReady() {
       resetVisibility();
@@ -3520,37 +3576,7 @@
           quality: state.isSoftwareRenderer ? 0.72 : 1.18,
         });
       } else {
-        // The separately modeled hair cap intersects the translucent
-        // scalp. Reserve hair meshes for their named study and selection.
-        const mask = {};
-        if (ui.part?.group !== 'hair') mask.hair = 0;
-        const L = renderer.webgl2 ? scene.layerOpacities : scene.targetLayerOpacities;
-        for (const k of HEART_GROUPS) mask[k] = Math.max(L.organs, L.vasculature);
-        if (state.activeScale === 4) {
-          mask.meninges = L.nervous * 0.19;
-          mask.sensory = L.nervous * 0.12;
-          mask.eyeball = mask.cornea = mask.aqueous = mask['ocular attachments'] = mask.sensory;
-          mask.hair = 0;
-        }
-        if (state.activeScale === 2 && L.muscles > 0.98 && L.skeleton < 0.1) mask.skull = 0.46;
-        const only = ref.byKey.get(ui.only);
-        const concept = catalog.study(ui.only);
-        const scope = ui.only
-          ? concept?.groups || GROUPS[ui.only]
-          : state.subFocus
-            ? GROUPS['organ_' + state.subFocus]
-            : null;
-        if (only) mask[only.group] = 1;
-        else if (scope) {
-          for (const g of ref.groups.keys()) mask[g] = scope.includes(g) ? 1 : 0;
-        }
-        const tree = vesselStudy(ui.only);
-        if (tree) mask.skin = L.skin;
-        const abdominalView = abdominalStudy(ui.only)?.type || 0;
-        if (abdominalView === 2 || abdominalView === 3) mask.liver = 0.109;
-        if (abdominalView === 4) mask.kidney = 0.113;
-        const arterialView = ui.only === 'cerebral_circle' ? 2 : ui.only === 'cerebral_arteries' ? 1 : 0;
-        if (arterialView === 1) Object.assign(mask, { brain: 0.09, brainstem: 0.108, cerebellum: 0.11 });
+        const { mask, L, only, concept, tree, abdominalView, arterialView } = bodyLayers();
         const hr = Number(state.payload?.scale_views?.L3_organs_fem?.heart_rate_bpm);
         const phase = ((frame.time * clamp(Number.isFinite(hr) ? hr : 60, 25, 220)) / 60) % 1;
         const beat = phase > 0.4 ? 0 : Math.pow(Math.sin((phase * Math.PI) / 0.4), 2);

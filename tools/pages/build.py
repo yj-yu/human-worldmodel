@@ -32,6 +32,59 @@ def publish(assets: Path, name: str, data: bytes) -> tuple[str, str, int, bool]:
     return name, stem, len(data), packed
 
 
+# Each 4.0 group occupies a contiguous run in the original byte stream.
+# Group small, commonly co-visible batches to avoid a request per surface.
+# Group membership only affects transfer size. The renderer decides which
+# resources a view needs from its real mask, including faint guide surfaces.
+REGIONS = {
+    "heart": {"heart", "valves", "cardiac vein", "chamber", "coronary", "aortic", "caval",
+              "pulmonary", "pulmonary vein"},
+    "brain": {"brain", "brainstem", "deep brain", "cerebellum", "ventricles", "white matter",
+              "meninges", "nerves", "sensory"},
+    "cerebral": {"cerebral arteries"},
+    "eye": {"eyeball", "ocular attachments", "aqueous", "cornea"},
+    "abdomen": {"liver", "bile", "spleen", "hepatic arteries", "hepatic veins", "portal",
+                "kidney", "renal arteries", "renal veins", "urinary", "reproductive", "endocrine"},
+    "gut": {"digestive"},
+    "airways": {"airway", "bronchi", "pulmonary arteries", "pulmonary veins"},
+    "spine": {"spine", "discs"},
+    "bones": {"pelvis", "thorax", "arm bones", "leg bones", "bone", "tendon"},
+    "skull": {"skull"},
+    "vessels": {"arteries", "veins"},
+    "muscle": {"muscle", "erector spinae", "calf", "deltoids", "upper arm",
+               "pectorals", "quadriceps", "gluteals", "hamstrings"},
+}
+
+
+def geometry_pages(assets: Path, key: str, data: bytes, source: bytes) -> list[dict]:
+    if key != "body":
+        return [dict(file=publish(assets, f"hwm_{key}.mesh", data))]
+    index = json.loads(source.split(b"const REF_INDEX=", 1)[1].split(b";\n", 1)[0])
+    offsets = {}
+    offset = 0
+    for row in index:
+        group, size = row[3], row[8]
+        start, end = offsets.get(group, (offset, offset))
+        if end != offset or size < 0:
+            raise ValueError("Expected contiguous atlas groups")
+        offset += size
+        offsets[group] = (start, offset)
+    if offset != len(data):
+        raise ValueError("Incomplete geometry index")
+    assignment = {name: region for region, groups in REGIONS.items() for name in groups}
+    if len(assignment) != sum(map(len, REGIONS.values())) or not assignment.keys() <= offsets.keys():
+        raise ValueError("Invalid atlas region membership")
+    regions = {}
+    for group, (start, end) in offsets.items():
+        region = assignment.get(group, "body")
+        regions.setdefault(region, []).append((group, start, end))
+    pages = []
+    for region, ranges in regions.items():
+        blocks = b"".join(data[start:end] for _, start, end in ranges)
+        pages.append(dict(file=publish(assets, f"hwm_{region}.mesh", blocks), ranges=ranges))
+    return pages
+
+
 def build(output: Path, revision: str) -> None:
     if not re.fullmatch(r"[a-f0-9]{7,40}|local", revision):
         raise ValueError("Expected a commit ID")
@@ -81,8 +134,8 @@ def build(output: Path, revision: str) -> None:
             lead = f"const {field}=".encode("ascii")
             prefix, encoded = data.split(lead + b'"')
             value, suffix = encoded.split(b'";', 1)
-            file = publish(assets, f"hwm_{key}.mesh", base64.b64decode(value, validate=True))
-            meshes.append(dict(script=script, field=field, key=key, file=file))
+            pages = geometry_pages(assets, key, base64.b64decode(value, validate=True), prefix)
+            meshes.append(dict(script=script, field=field, key=key, pages=pages))
             data = prefix + lead + f"studio.{key}Stream;".encode("ascii") + suffix
         manifest.append(publish(assets, name, data))
     if len(meshes) != len(GEOMETRY):

@@ -6186,7 +6186,7 @@
     const skip = binary ? 0 : offset % 3;
     if (!binary && bytes !== null)
       encoded = encoded.slice(Math.floor(offset / 3) * 4, Math.ceil((offset + bytes) / 3) * 4);
-    const source = binary ? encoded.bytes.subarray(offset, offset + bytes) : decodeBytes(encoded);
+    const source = binary ? encoded.read(offset, bytes) : decodeBytes(encoded);
     let cursor = skip;
     const stop = bytes === null ? source.length : skip + bytes;
     if (stop > source.length) throw Error('Truncated atlas batch');

@@ -16,31 +16,31 @@
   const studio = window.HWMStudio = window.HWMStudio || {};
   const scripts = new Map();
 
-  // A hint, not a route parser. Studio can request a different stream if
-  // the user follows a link during startup or opens a saved camera.
-  function prioritize(hash) {
-    if (!hash || /^#(?:system-integumentary$|skin(?:-|$)|atlas\/1\/skin)/.test(hash)) return null;
-    if (/^#(?:organ_lungs$|lungs?(?:-|$)|atlas\/1\/lungs-)/.test(hash)) return 'lung';
-    if (/^#(?:atlas\/1\/L3\/[^/]+\/[^/]+\/)?(?:kidney-(?!section)|renal-[lr]-)/.test(hash)) return 'renal';
-    return 'body';
-  }
-  const priority = prioritize(location.hash);
-  const covers = { body: 'vascular', lung: 'lungs-tree', renal: 'kidney-interior' };
-  // Keep the skin preview for the default link. Reuse the gallery's own
-  // thumbnail for direct links, without downloading extra cover images.
+  // The Studio draws from the same index on every platform. Until it
+  // reports its first visible groups, only the scripts are necessary.
+  const pages = meshes.flatMap(mesh => mesh.pages);
+  const primarySize = files.reduce((sum, file) => sum + file[2], 0);
+  const geometrySize = pages.reduce((sum, page) => sum + page.file[2], 0);
+  const titles = {
+    heart: '심장', brain: '뇌', eye: '눈', lung: '폐', renal: '신장',
+    spine: '척추', airways: '기도', cerebral: '뇌동맥',
+    bones: '골격', skull: '두개골', muscle: '근육', vessels: '혈관', gut: '소화관', abdomen: '복부',
+  };
+  const covers = {
+    heart: 'heart', brain: 'brain', eye: 'eye', lung: 'lungs-tree', renal: 'kidney-interior',
+    spine: 'spine', airways: 'respiratory', cerebral: 'brain-arteries',
+    bones: 'skeleton', skull: 'skull', muscle: 'muscles', vessels: 'vascular', gut: 'digestion', abdomen: 'liver',
+  };
   const preview = opening.querySelector('img');
   const symbol = opening.querySelector('svg');
   function showPreview(key) {
-    const url = key && studio.AtlasData?.chapterImages?.[key];
-    preview.hidden = !!key && !url;
-    symbol.toggleAttribute('hidden', !preview.hidden);
+    const image = studio.AtlasData?.chapterImages?.[key];
+    const url = typeof image === 'string' && image.startsWith('data:image/webp;base64,') && image;
+    preview.hidden = !url;
+    symbol.toggleAttribute('hidden', !!url);
     if (url) preview.src = url;
   }
-  if (priority) showPreview(priority);
-  const first = meshes.find(mesh => mesh.key === priority);
-  const later = meshes.filter(mesh => mesh !== first);
-  const initialSize = files.reduce((sum, file) => sum + file[2], first?.file[2] || 0);
-  const remainingSize = later.reduce((sum, mesh) => sum + mesh.file[2], 0);
+  if (location.hash && !/^#(?:system-integumentary$|skin|atlas\/1\/skin)/.test(location.hash)) showPreview(null);
   let received = 0;
   let pending = null;
   let save = false;
@@ -55,12 +55,12 @@
   }
   function progress(delta) {
     received += delta;
-    if (!background) return display(percent(received, initialSize));
-    const value = percent(received, remainingSize);
+    if (!background) return display(percent(received, primarySize));
+    const value = percent(received, geometrySize);
     track.firstElementChild.style.width = value + '%';
     track.setAttribute('aria-valuenow', value);
     if (save) display(value);
-    else if (pending) display(percent(pending.received, pending.file[2]));
+    else if (pending) display(percent(pending.pages.reduce((n, page) => n + page.received, 0), pending.size));
   }
 
   async function source([name, stem, size, packed], report = progress) {
@@ -119,7 +119,9 @@
   }
 
   function showRetry() {
-    message.textContent = '3D 모형을 불러오지 못했습니다.';
+    const english = document.documentElement.lang === 'en';
+    message.textContent = english ? 'Could not load the 3D model.' : '3D 모형을 불러오지 못했습니다.';
+    retry.textContent = english ? 'Try again' : '다시 시도';
     byId('demo-pct').hidden = true;
     if (retry.hidden) {
       retry.hidden = false;
@@ -135,7 +137,6 @@
       event.preventDefault();
       event.stopImmediatePropagation();
       save = true;
-      for (const mesh of later) load(mesh);
       update();
       return;
     }
@@ -153,23 +154,103 @@
     }
   }
 
+  function prepareMesh(mesh) {
+    const byGroup = new Map(), ranges = [];
+    let bytes;
+    for (const page of mesh.pages) {
+      page.received = 0;
+      page.region = page.file[0].slice(4, -5);
+      for (const [group, start, end] of page.ranges || []) {
+        byGroup.set(group, page);
+        ranges.push({ start, end, page });
+      }
+      page.store = data => {
+        if (!page.ranges) bytes = data;
+        else {
+          // Restore the original offsets even when pages arrive out of order.
+          bytes ||= new Uint8Array(mesh.stream.byteLength);
+          let offset = 0;
+          for (const [, start, end] of page.ranges) {
+            bytes.set(data.subarray(offset, offset + end - start), start);
+            offset += end - start;
+          }
+          if (offset !== data.length) throw Error('Invalid atlas page');
+        }
+        page.done = true;
+        mesh.stream.complete = mesh.pages.every(p => p.done);
+      };
+    }
+    mesh.stub = 'const ' + mesh.field + '=studio.' + mesh.key + 'Stream;';
+    mesh.stream = {
+      byteLength: mesh.pages.reduce((n, page) => n + page.file[2], 0),
+      complete: false,
+      get bytes() { return this.complete ? bytes : null; },
+      read(offset, size) {
+        if (!this.complete && !ranges.some(r => r.page.done && offset >= r.start && offset + size <= r.end)) {
+          throw Error('Atlas group is not ready');
+        }
+        return bytes.subarray(offset, offset + size);
+      },
+      pending(groups) {
+        if (this.complete) return null;
+        const needed = groups?.length ? [...new Set(groups.map(group => byGroup.get(group)))] : mesh.pages;
+        if (needed.includes(undefined)) throw Error('Unknown atlas group');
+        if (needed.every(page => page.done)) return null;
+        if (pending && needed.length === pending.pages.length && needed.every(page => pending.pages.includes(page))) {
+          return pending;
+        }
+        return {
+          pages: needed,
+          size: needed.reduce((n, page) => n + page.file[2], 0),
+          wait(redraw) {
+            this.redraw = redraw;
+            pending = this;
+            update();
+          },
+          dismiss() {
+            if (pending !== this) return;
+            pending = null;
+            update();
+          },
+        };
+      },
+    };
+    studio[mesh.key + 'Stream'] = mesh.stream;
+  }
+
+  // Prioritize all pages of the current scene. On an ordinary connection
+  // fill spare slots in the background, smallest pages first. Data Saver
+  // users get only explicit requests, including a full offline export.
   function update() {
     if (!background) return;
-    const complete = later.every(mesh => mesh.stream.bytes);
-    const waiting = save ? !complete : pending && !pending.stream.bytes;
-    root.inert = !!waiting;
+    const requested = save ? pages : pending?.pages || [];
+    const waiting = requested.some(p => !p.done);
+    const complete = pages.every(p => p.done);
+    const idle = p => !p.done && !p.loading && !p.failed;
+    if (waiting) {
+      for (const page of requested.filter(idle)) load(page);
+    } else if (!navigator.connection?.saveData) {
+      const slots = Math.max(0, 3 - pages.filter(p => p.loading).length);
+      for (const page of pages.filter(idle).slice(0, slots)) load(page);
+    }
+    root.inert = waiting;
     opening.hidden = !waiting;
-    track.hidden = later.some(mesh => mesh.failed) || !later.some(mesh => mesh.loading);
+    track.hidden = !pages.some(p => p.loading);
     if (waiting) {
       resume.hidden = false;
-      resume.textContent = save ? '저장 취소' : '피부 보기';
-      showPreview(save ? 'skin' : covers[pending.key]);
-      const failed = save ? later.some(mesh => mesh.failed) : pending.failed;
-      if (failed) return showRetry();
+      const english = document.documentElement.lang === 'en';
+      resume.textContent = english ? (save ? 'Cancel export' : 'Open skin') : (save ? '저장 취소' : '피부 보기');
+      const region = requested.length === 1 ? requested[0].region : 'body';
+      const view = window.__HWM_STUDIO_API__?.explorer;
+      const key = region === 'lung' ? 'lungs-' + view.getLungMode() : view.getIsolated();
+      const cover = studio.AtlasData.chapterImages[key] ? key : covers[region] || 'vascular';
+      showPreview(save && view.isSkinStudy() ? 'skin' : cover);
+      if (requested.some(p => p.failed)) return showRetry();
       retry.hidden = true;
       byId('demo-pct').hidden = false;
-      message.textContent = save ? '오프라인 저장에 필요한 데이터 준비 중'
-        : {body:'전신', lung:'폐', renal:'신장'}[pending.key] + ' 3D 데이터 불러오는 중';
+      message.textContent = english
+        ? (save ? 'Preparing offline export' : 'Loading 3D anatomy')
+        : (save ? '오프라인 저장에 필요한 데이터 준비 중' : (titles[region] || '인체') + ' 3D 데이터 불러오는 중');
       progress(0);
       return;
     }
@@ -185,28 +266,31 @@
     if (save) exporter.click();
   }
 
-  async function load(mesh) {
-    if (mesh.loading || mesh.failed || mesh.stream.bytes) return;
-    mesh.loading = true;
+  async function load(page) {
+    page.loading = true;
     try {
-      mesh.stream.bytes = await source(mesh.file, delta => {
-        mesh.received += delta;
+      page.store(await source(page.file, delta => {
+        page.received += delta;
         progress(delta);
-      });
+      }));
     } catch (error) {
       console.warn(error);
-      mesh.failed = true;
-      progress(-mesh.received);
-      mesh.received = 0;
+      page.failed = true;
+      progress(-page.received);
+      page.received = 0;
     }
-    mesh.loading = false;
+    page.loading = false;
     update();
   }
 
-  // Parse the packaged modules and show the matching illustration while
-  // a large first specimen is still downloading. Only boot starts drawing.
-  async function prepareStudio() {
+  try {
+    for (const mesh of meshes) prepareMesh(mesh);
+    pages.sort((a, b) => a.file[2] - b.file[2]);
     const sources = await Promise.all(files.map(async file => decoder.decode(await source(file))));
+    message.textContent = '조명과 단면 준비 중';
+    await frame();
+    window.__HWM_STUDIO_CONFIG__.publicDemo = true;
+    window.__HWM_STUDIO_CONFIG__.studioView = { language: 'ko', scale: 1, study: !location.hash };
     for (let i = 0; i < sources.length; i++) {
       const name = files[i][0];
       const script = document.createElement('script');
@@ -214,52 +298,8 @@
       script.textContent = sources[i];
       if (meshes.some(mesh => mesh.script === name)) scripts.set(name, script);
       sources[i] = null;
-      if (name === 'hwm_studio_app.js') return script;
       document.body.appendChild(script);
-      if (name === 'hwm_atlas_artwork.js' && priority) {
-        const key = location.hash.slice(1);
-        showPreview(studio.AtlasData?.chapterImages?.[key] ? key : covers[priority]);
-      }
     }
-    throw Error('Missing Studio app');
-  }
-
-  try {
-    for (const mesh of meshes) {
-      mesh.received = 0;
-      mesh.stub = 'const ' + mesh.field + '=studio.' + mesh.key + 'Stream;';
-      mesh.stream = {
-        byteLength: mesh.file[2],
-        bytes: null,
-        dismiss() {
-          if (pending === mesh) {
-            pending = null;
-            update();
-          }
-        },
-        wait(redraw) {
-          if (pending === mesh) return;
-          pending = mesh;
-          mesh.redraw = redraw;
-          if (background) {
-            load(mesh);
-            update();
-          }
-        },
-      };
-      studio[mesh.key + 'Stream'] = mesh.stream;
-    }
-    const [boot, geometry] = await Promise.all([
-      prepareStudio(),
-      first ? source(first.file) : null,
-    ]);
-    message.textContent = '조명과 단면 준비 중';
-    if (first) first.stream.bytes = geometry;
-    await frame();
-    await frame();
-    window.__HWM_STUDIO_CONFIG__.publicDemo = true;
-    window.__HWM_STUDIO_CONFIG__.studioView = { language: 'ko', scale: 1, study: !location.hash };
-    document.body.appendChild(boot);
     if (document.readyState === 'loading') {
       await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
     }
@@ -285,20 +325,12 @@
       }
     };
     retry.onclick = () => {
-      for (const mesh of later) {
-        if (!mesh.failed || (mesh !== pending && !save)) continue;
-        mesh.failed = false;
-        load(mesh);
-      }
+      for (const page of save ? pages : pending.pages) page.failed = false;
       update();
     };
     background = true;
     received = 0;
     progress(0);
-    if (pending) load(pending);
-    if (!navigator.connection?.saveData) {
-      for (const mesh of later) load(mesh);
-    }
     update();
   } catch (error) {
     console.error(error);

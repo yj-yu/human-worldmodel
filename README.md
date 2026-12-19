@@ -2,7 +2,7 @@
 
 **[3D 인체 아틀라스 열기](https://yj-yu.github.io/human-worldmodel/)** · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
-공개 데모는 교육용 합성 데이터로 작동합니다. 모형을 드래그해 돌리고, 휠이나 두 손가락으로 확대하세요. 기본 화면은 압축 전송 시 약 3.4 MB로 조작을 시작할 수 있습니다. 전신과 폐, 신장 모형을 모두 받으면 약 36 MB입니다. **내보내기**를 누르면 전체 모형을 담은 오프라인용 HTML을 저장합니다.
+공개 데모는 교육용 합성 데이터로 작동합니다. 모형을 드래그해 돌리고, 휠이나 두 손가락으로 확대하세요. 압축 전송 기준으로 기본 화면은 약 3.4 MB, 심장 네 방 단면은 약 4.9 MB, 대뇌피질은 약 6.7 MB를 받으면 조작할 수 있습니다. 전체 모형은 약 36 MB입니다. **내보내기**를 누르면 전체 모형을 담은 오프라인용 HTML을 저장합니다.
 
 공개 데모에서 **상세 정보 → 링크 아이콘 → 링크 복사**를 선택하면 지금 보는 장면의 주소를 복사합니다. 선택한 참조 구조와 각도, 확대 정도, 단면 설정이 포함됩니다. 개인 측정값과 파일 경로는 포함되지 않습니다. **보기 코드**를 선택하면 오프라인 Studio 검색창에 붙여넣을 수 있는 코드만 복사합니다.
 
@@ -38,7 +38,7 @@ python tools/pages/build.py "$preview/site"
 python -m http.server --bind 127.0.0.1 --directory "$preview/site" 8080
 ```
 
-브라우저에서 `http://127.0.0.1:8080/`을 엽니다. 피부와 폐, 신장 내부는 전신 메시가 도착하기 전에 조작할 수 있습니다. 브라우저가 데이터 절약 모드를 알리면 다른 모형은 해당 보기를 열거나 내보낼 때 받습니다. 원본 모형과 내보낸 HTML은 같은 3D 데이터를 사용합니다.
+브라우저에서 `http://127.0.0.1:8080/`을 엽니다. 등록된 각 구조의 좌표와 이름을 먼저 읽고 현재 시점에 필요한 메시부터 받습니다. 나머지 파일은 작은 것부터 백그라운드에서 받습니다. 브라우저가 데이터 절약 모드를 알리면 다른 모형은 해당 보기를 열거나 내보낼 때 받습니다. 원본 모형과 내보낸 HTML은 같은 3D 데이터를 사용합니다.
 
 공개 사이트를 갱신하려면 검증한 커밋을 `main`에 올리고 [Pages 배포 워크플로](https://github.com/yj-yu/human-worldmodel/actions/workflows/pages.yml)에서 **Run workflow**를 실행합니다. GitHub CLI에서는 `gh workflow run pages.yml --ref main`으로 실행합니다. 공개 페이지의 `<html data-revision>` 값으로 배포한 커밋을 확인할 수 있습니다.
 

@@ -45,15 +45,15 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     files = embedded("const files")
     meshes = embedded("const meshes")
     assert [name for name, *_ in files] == list(STUDIO_JS_ASSETS)
-    assert [(m["key"], m["field"], m["file"][0]) for m in meshes] == [
-        ("body", "REF_DATA", "hwm_body.mesh"),
-        ("lung", "LUNG_DATA", "hwm_lung.mesh"),
-        ("renal", "RENAL_DATA", "hwm_renal.mesh"),
+    assert [(m["key"], m["field"]) for m in meshes] == [
+        ("body", "REF_DATA"), ("lung", "LUNG_DATA"), ("renal", "RENAL_DATA"),
     ]
+    pages = [page["file"] for mesh in meshes for page in mesh["pages"]]
+    assert len({p[0] for p in pages}) == len(pages)
     assert set(demo.iterdir()) == {demo / "index.html", demo / "assets"}
     expected = set()
     resources = {}
-    for name, stem, size, packed in [*files, *(m["file"] for m in meshes)]:
+    for name, stem, size, packed in [*files, *pages]:
         raw = demo / "assets" / (stem + Path(name).suffix)
         expected.add(raw)
         data = raw.read_bytes()
@@ -72,7 +72,20 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         name = m["script"]
         stub = "const {field}=studio.{key}Stream;".format(**m).encode()
         assert resources[name].count(stub) == 1
-        encoded = base64.b64encode(resources[m["file"][0]])
+        blocks = {}
+        for page in m["pages"]:
+            data = resources[page["file"][0]]
+            pos = 0
+            for _, start, end in page.get("ranges", [(None, 0, len(data))]):
+                assert 0 <= start < end and start not in blocks
+                blocks[start] = data[pos:pos + end - start]
+                pos += end - start
+            assert pos == len(data)
+        raw = bytearray()
+        for start in sorted(blocks):
+            assert start == len(raw)
+            raw.extend(blocks[start])
+        encoded = base64.b64encode(raw)
         original = b'const ' + m["field"].encode() + b'="' + encoded + b'";'
         resources[name] = resources[name].replace(stub, original)
     for name in STUDIO_JS_ASSETS:
@@ -83,7 +96,10 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
 def staged_page(demo):
     """Gate individual streams and record every request made by the hosted UI."""
     playwright = pytest.importorskip("playwright.sync_api")
-    hold = {key: Event() for key in ("body", "lung", "renal")}
+    hold = {p.stem.split("-", 1)[0][4:]: Event() for p in (demo / "assets").glob("*.mesh")}
+    for key, release in hold.items():
+        if key not in {"body", "lung", "renal"}:
+            release.set()
     started = {key: Event() for key in hold}
 
     class Handler(SimpleHTTPRequestHandler):
@@ -130,9 +146,11 @@ def staged_page(demo):
 
 def test_skin_is_interactive_before_any_geometry_and_export_waits_for_all(staged_page):
     page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
     page.goto(base, wait_until="domcontentloaded")
     page.wait_for_selector(".callout:visible")
-    assert all(event.wait(10) for event in started.values())
+    assert any(event.is_set() for event in started.values())
     assert page.evaluate("window.__HWM_STUDIO_API__.explorer.isSkinStudy()")
     assert page.is_hidden("#opening")
     assert "공개 데모" in page.inner_text("#hwm-mode-chip")
@@ -156,10 +174,12 @@ def test_skin_is_interactive_before_any_geometry_and_export_waits_for_all(staged
 
 def test_renal_view_switches_to_lungs_while_body_download_is_stalled(staged_page):
     page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
     hold["renal"].set()
     page.goto(base + "#kidney-interior", wait_until="domcontentloaded")
     page.wait_for_selector(".callout[data-key=renal-l-cortex]:visible")
-    assert started["lung"].wait(10) and started["body"].wait(10)
+    assert started["renal"].is_set()
     page.evaluate("window.view=__HWM_STUDIO_API__.explorer")
     renal = page.evaluate("view.getViewCode()")
     assert "/kidney-interior/" in renal
@@ -173,7 +193,8 @@ def test_renal_view_switches_to_lungs_while_body_download_is_stalled(staged_page
     assert page.evaluate("s => view.openViewCode(s)", renal)
     page.wait_for_selector(".callout[data-key=renal-l-cortex]:visible")
     assert not page.evaluate("document.getElementById('hwm-studio-root').inert")
-    hold["body"].set()
+    for release in hold.values():
+        release.set()
     page.wait_for_selector("[data-demo]", state="detached")
     assert page.evaluate("view.getViewCode()") == renal
 
@@ -236,3 +257,28 @@ def test_public_link_opens_the_same_section_without_query_or_subject(staged_page
     assert page.evaluate("s=>view.openViewCode(s)", link)
     assert not page.evaluate("s=>view.openViewCode(s)", base + "other/" + code)
     assert not started["body"].is_set() and not started["lung"].is_set()
+
+
+def test_heart_and_brain_links_skip_unrelated_meshes_and_reuse_verified_ranges(staged_page):
+    page, base, hold, started = staged_page
+    page.add_init_script("Object.defineProperty(navigator,'connection',{value:{saveData:true}})")
+    page.goto(base + "#heart-four-chamber", wait_until="domcontentloaded")
+    page.wait_for_selector(".callout:visible")
+    page.evaluate("window.view=__HWM_STUDIO_API__.explorer")
+    original = page.evaluate("view.getViewCode()")
+    assert "/heart-four-chamber/" in original
+    assert {key for key, event in started.items() if event.is_set()} == {"heart"}
+
+    hold["brain"].clear()
+    page.evaluate("location.hash='brain-arbor'")
+    page.wait_for_selector("#opening:visible")
+    assert started["brain"].wait(10)
+    hold["brain"].set()
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector(".callout:visible")
+    assert page.evaluate("view.getBrainMode()") == "brain-arbor"
+    assert {key for key, event in started.items() if event.is_set()} == {"heart", "brain"}
+    page.context.set_offline(True)
+    assert page.evaluate("s=>view.openViewCode(s)", original)
+    page.wait_for_selector(".callout:visible")
+    assert page.evaluate("view.getViewCode()") == original
