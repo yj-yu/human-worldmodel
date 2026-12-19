@@ -8,7 +8,7 @@ VIEWS = {
     "vascular": {
         "view": {"target": [0, 1.33, 0], "radius": 0.77, "yaw": -0.37, "pitch": 0.12},
         "layers": {"skin": 0.82, "vasculature": 1},
-        "mask": {"heart": 1, "coronary": 1},
+        "mask": {"heart": 1, "coronary": 1, "hair": 0},
     },
     "skin": {
         "view": {"target": [0, 0.00017, -0.00035], "radius": 0.00815, "yaw": 0.38, "pitch": 0.28},

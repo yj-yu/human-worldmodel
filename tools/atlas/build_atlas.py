@@ -55,6 +55,10 @@ def pack(vertices, light, faces):
         if back < 256:
             escape.append(back)
             return 14
+        # The outer skin has over 65,535 vertices. Only the distance
+        # from the newest vertex is packed into 16 bits.
+        if back > 65535:
+            raise ValueError(f"Vertex reuse distance {back} exceeds the 16-bit limit")
         escape.extend(struct.pack("<H", back))
         return 15
 
@@ -109,7 +113,7 @@ def encode(meshes: list[Mesh], moving: bool, names: tuple[str, str] | None = Non
             continue
         n, m = len(variant.points), len(variant.faces)
         manifest.append([n, m] if moving else [part.id, part.name, part.fma, part.region, n, m, part.ko])
-        if not (0 <= variant.faces.min() <= variant.faces.max() < n < 65536):
+        if not (0 <= variant.faces.min() <= variant.faces.max() < n):
             raise ValueError(f"Bad indices in {part.id}")
         vertices, indices = pack(variant.points.tolist(), variant.light.tolist(), variant.faces.tolist())
         stream.extend(vertices)

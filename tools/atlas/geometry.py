@@ -212,22 +212,18 @@ def simplify(v, f, part: Part):
     g = part.surface
     # Retain the cortical folds, valve leaflets, fine coronary and cerebral
     # branches, bronchial trees and shared boundaries of liver segments.
-    if part.region in PULMONARY_BRANCHES or eye_mesh(part):
-        return v, f
-    if part.id in LARYNX or part.region in ABDOMINAL_VESSELS or g in (
+    if eye_mesh(part) or part.id in LARYNX or g in (
+        "skin", "arteries", "veins",
         "lung", "bronchi", "airway", "brain", "heart", "liver", "valves", "chamber",
         "coronary", "cardiac vein", "bile",
-    ) or part.region in ("spleen", "bile", "cerebral arteries"):
+    ) or part.region in ("spleen", "bile"):
         return v, f
     if g in ("aortic", "pulmonary", "caval", "pulmonary vein", "kidney", "urinary"):
         return refine(v, f)
     ratios = {
-        "skin": 0.33,
         "bone": 0.44,
         "muscle": 0.12,
         "digestive": 0.42,
-        "arteries": 0.20,
-        "veins": 0.16,
     }
     target = max(44, int(len(f) * ratios.get(g, 0.13)))
     if g == "muscle":
@@ -269,12 +265,8 @@ def display_mesh(part: Part, blob: bytes) -> Mesh:
     if part.surface == "muscle" and np.ptp(vs, axis=0).max() >= 70:
         vs = muscle_surface(vs, fs)
     quantized = np.round((vs + ORIGIN) * 32)
-    if not (
-        np.isfinite(quantized).all()
-        and 0 <= quantized.min() <= quantized.max() <= 65535
-        and len(vs) < 65535
-    ):
-        raise ValueError(f"Coordinates or indices out of range for {part.id}")
+    if not (np.isfinite(quantized).all() and 0 <= quantized.min() <= quantized.max() <= 65535):
+        raise ValueError(f"Coordinates out of range for {part.id}")
     # Quantizing tiny laryngeal folds before decimation creates coincident
     # positions that prevent edge collapses. Keep their source coordinates
     # until the drag mesh has also been simplified.
@@ -291,7 +283,7 @@ def motion_mesh(mesh: Mesh) -> Mesh | None:
 
     maxsize = np.ptp(p, axis=0).max()
     ratio = {
-        "skin": 0.16,
+        "skin": 0.052,
         "bone": 0.054,
         "muscle": 0.032,
         "heart": 0.119,
@@ -304,8 +296,8 @@ def motion_mesh(mesh: Mesh) -> Mesh | None:
         "brain": 0.022,
         "sensory": 0.022,
         "kidney": 0.16,
-        "arteries": 0.086,
-        "veins": 0.077,
+        "arteries": 0.011,
+        "veins": 0.009,
         "coronary": 0.086,
         "cardiac vein": 0.066,
         "aortic": 0.12,

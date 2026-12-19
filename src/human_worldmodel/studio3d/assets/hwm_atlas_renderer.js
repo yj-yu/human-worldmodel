@@ -629,15 +629,17 @@
       gl.useProgram(depthProgram);
       gl.uniformMatrix4fv(matrixLoc, false, projection);
       gl.uniform4fv(clip, plane);
-      for (const { batch, shift, members } of opaque) {
+      const inside = clipTest(projection, null, size, size);
+      for (const { batch, shift, members: items } of opaque) {
+        const members = shift === stationary ? onScreen(batch, items, inside) : items;
+        if (members?.length === 0) continue;
         gl.uniform3fv(translation, shift);
         gl.bindVertexArray(batch.mesh.vao);
-        for (const piece of members || [null]) {
-          const count = piece ? piece.m : batch.triangles;
-          gl.drawElements(gl.TRIANGLES, 3 * count, gl.UNSIGNED_INT, piece ? piece.start * 4 : 0);
+        eachRange(batch, members, (start, count) => {
+          gl.drawElements(gl.TRIANGLES, 3 * count, gl.UNSIGNED_INT, start * 4);
           stats.triangles += count;
           stats.calls++;
-        }
+        });
       }
       gl.bindVertexArray(null);
       gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -658,7 +660,64 @@
       if (enabled) gl.uniformMatrix4fv(uniforms.toLight, false, projection);
       gl.activeTexture(gl.TEXTURE0);
     }
-    return { update, bind };
+    // Depth to the outer body is independent of the key light. Use the
+    // same perspective matrix as the color pass, including a trimmed print.
+    let surfaceDepth = null,
+      surfaceTarget = null,
+      surfacePose = '',
+      surfaceValid = false;
+    function envelope(view, batch, width, height) {
+      if (!surfaceTarget) {
+        surfaceDepth = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, surfaceDepth);
+        gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, size, size);
+        for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+          gl.texParameteri(gl.TEXTURE_2D, axis, gl.CLAMP_TO_EDGE);
+        for (const mode of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+          gl.texParameteri(gl.TEXTURE_2D, mode, gl.NEAREST);
+        gl.bindTexture(gl.TEXTURE_2D, null);
+        surfaceTarget = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, surfaceTarget);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, surfaceDepth, 0);
+        gl.drawBuffers([gl.NONE]);
+        gl.readBuffer(gl.NONE);
+        surfaceValid = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      }
+      if (!surfaceValid) return false;
+      const signature = view.join('/');
+      if (surfacePose === signature) return false;
+      surfacePose = signature;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, surfaceTarget);
+      gl.viewport(0, 0, size, size);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(depthProgram);
+      gl.uniformMatrix4fv(matrixLoc, false, view);
+      gl.uniform4f(clip, 0, 0, 0, 1);
+      gl.uniform3f(translation, 0, 0, 0);
+      gl.bindVertexArray(batch.mesh.vao);
+      gl.drawElements(gl.TRIANGLES, batch.triangles * 3, gl.UNSIGNED_INT, 0);
+      gl.bindVertexArray(null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, width, height);
+      return true;
+    }
+    function bindEnvelope(uni, active, camera, width, height) {
+      if (!uni.anteriorWall) return;
+      if (!surfaceValid || !active) {
+        gl.uniform1i(uni.anteriorWall, 4);
+        gl.uniform1f(uni.outerLayer, 0);
+        return;
+      }
+      gl.activeTexture(gl.TEXTURE7);
+      gl.bindTexture(gl.TEXTURE_2D, surfaceDepth);
+      gl.uniform1i(uni.anteriorWall, 7);
+      const p = camera.getProjMatrix(width / height);
+      gl.uniform4f(uni.wallProjection, 1 / width, 1 / height, p[10] - 1, p[14]);
+      gl.uniform1f(uni.outerLayer, active);
+      gl.activeTexture(gl.TEXTURE0);
+    }
+    return { update, bind, envelope, bindEnvelope };
   }
   // Resolve the exact transformed component, including separated mitochondria.
   // Leaders and signaling edges are annotations and never occlude a pick.
@@ -973,11 +1032,16 @@
       };
       paint.eye = eyeDetail && batch.kind === 13 && !ghost ? positions : null;
       const selected = subset || batch.parts;
-      const first = subset ? Math.min(...subset.map((p) => p.vertex)) : 0;
-      const end = subset ? Math.max(...subset.map((p) => p.vertex + p.n)) : positions.length / 3;
-      transform(positions, normals, uvs, first, end, false, batch.kind, shift);
-      if (!subset) draw(0, batch.triangles);
-      else for (const p of subset) draw(p.start, p.m);
+      if (subset) {
+        if (screen.length < stride * batch.count) screen = new Float32Array(stride * batch.count);
+        for (const p of subset) {
+          transform(positions, normals, uvs, p.vertex, p.vertex + p.n, false, batch.kind, shift);
+          draw(p.start, p.m);
+        }
+      } else {
+        transform(positions, normals, uvs, 0, positions.length / 3, false, batch.kind, shift);
+        draw(0, batch.triangles);
+      }
       function draw(start, count) {
         calls++;
         faces += count;
@@ -1100,10 +1164,13 @@
           : null;
       // Resolve opaque tissue, partially visible organs and the technical
       // outer shell separately. The shell never steals a pick from an organ.
+      const inside = clipTest(matrix, null, width, height);
       for (let pass = 0; pass < 3; pass++) {
         let painted = false;
-        for (const { batch, alpha, shift, members } of batches) {
+        for (const { batch, alpha, shift, members: items } of batches) {
           if ((batch.kind === 1 ? 2 : alpha < 0.998 ? 1 : 0) !== pass) continue;
+          const members = shift === stationary ? onScreen(batch, items, inside) : items;
+          if (members?.length === 0) continue;
           surface(batch, alpha, members, !!opt.trace && alpha < 0.13, tint, shift);
           painted = true;
         }
@@ -1316,7 +1383,13 @@
     };
   }
 
-  function tissueCoordinates(batch, frames) {
+  function tissueCoordinates(batch, frames, source = batch) {
+    // The first upload may be the drag mesh. Anchor fiber directions
+    // to the full geometry regardless of which view is opened first.
+    if (source !== batch)
+      for (const p of source.parts) {
+        if (!frames.has(p.key)) frames.set(p.key, tissueFrame(p, source.geometry.positions));
+      }
     const { positions } = batch.geometry;
     const field = new Float32Array(batch.count * 4);
     for (const part of batch.parts) {
@@ -1858,8 +1931,8 @@
     'lung-bronchi': 17,
   });
 
-  // Use the same clipping convention and vertex program in all three
-  // passes. The small ID shader never samples lighting or tissue textures.
+  // All section-capable passes use identical clipping and vertex positions.
+  // The small ID shader never samples lighting or tissue textures.
   const clipFragment = `
       // The two source meshes close the aorta at their junction. Hide
       // the lids only in the joined section. Isolated parts remain closed.
@@ -1881,6 +1954,36 @@
       return mix(light,light*vec3(.132,.254,.35)+vec3(.002,.004,.009),focus);
     }
   `;
+  // A translucent educational shell. The two soft sources and the dark
+  // reflected horizon turn with the camera so the silhouette is legible on
+  // both sides of the body. Keep the central field open over the vessels.
+  const shellSurface = `
+    vec4 shellColor(vec3 N,vec3 V,float nv){
+      float grazing=1.-nv;
+      float edge=grazing*grazing;
+      float fresnel=edge*edge*grazing;
+      vec3 front=normalize(cross(right,up));
+      float x=dot(N,right),y=dot(N,up);
+      float key=clamp(-.63*x+.61*y+.46*nv,0.,1.);
+      float fill=clamp(.74*x+.26*y+.28*nv,0.,1.);
+      float upper=clamp(.43+.53*y-.12*x,0.,1.);
+      vec3 R=reflect(-V,N);
+      float top=max(0.,dot(R,normalize(.86*up-.42*right+.213*front)));
+      float panel=pow(top,8.);
+      float line=dot(R,normalize(.72*right+.25*up+.65*front));
+      float sweep=pow(max(0.,line),6.);
+      float arc=clamp(dot(N,normalize(.35*right+.82*up-.5*front)),0.,1.);
+      float diffuse=.42+.58*ao;
+      vec3 base=mix(vec3(.036,.113,.186),vec3(.065,.261,.413),upper);
+      base+=vec3(.102,.232,.243)*key*key+vec3(.107,.158,.28)*fill;
+      base+=vec3(.245,.492,.515)*edge+vec3(.418,.511,.526)*fresnel;
+      base+=vec3(.22,.41,.434)*panel+vec3(.132,.227,.251)*sweep;
+      base+=vec3(.239,.496,.371)*arc*arc;
+      float density=.094+.068*fill+.14*key*key+.694*edge+.187*fresnel;
+      density+=.081*panel+.04*sweep+.095*arc;
+      return vec4(base*diffuse,opacity*min(.979,density));
+    }
+  `;
   const interactionHeader = `#version 300 es
     precision highp float;
     precision highp int;
@@ -1890,6 +1993,80 @@
     uniform int organ;
     uniform bool cutting;
     out vec4 frag;
+  `;
+  const depthTreatment = `
+    uniform highp sampler2D anteriorWall;
+    uniform vec4 wallProjection;
+    uniform float outerLayer;
+
+    vec3 underSkin(vec3 linear,float nl,float rim) {
+      // Eye-space separation between this vessel and the first visible
+      // skin intersection. A shallow branch catches the cool fill light.
+        float z=texture(anteriorWall,gl_FragCoord.xy*wallProjection.xy).r;
+        float wall=wallProjection.w/(2.*z+wallProjection.z);
+        float depth=max(0.,1./gl_FragCoord.w-wall);
+        float close=1.-smoothstep(.023,.179,depth);
+        float red=smoothstep(.32,.68,tint.r);
+        vec3 glow=mix(vec3(.043,.289,.712),vec3(.83,.094,.042),red);
+        if(organ==${organs.portal})glow=vec3(.038,.601,.498);
+        float ambient=.12+.68*close;
+        vec3 contour=glow*(.14+.31*max(0.,nl)+.32*rim)*ambient;
+        vec3 vein=linear*(.38+1.03*close)+contour;
+      return mix(linear,vein,outerLayer);
+    }
+  `;
+  // At whole-body scale the finest vessel fibers and pores are
+  // smaller than a pixel. Integrate diffuse, edge and specular light at
+  // the vertices and interpolate them on the original, unsimplified mesh.
+  const vesselVertex = `
+    uniform vec3 up,right,eye,tint;
+    uniform int selected,hovered;
+    centroid out vec4 radiance;
+    centroid out float incidence;
+  `;
+  const vesselLight = `
+      vec3 V=normalize(eye-pos);
+      vec3 N=n;
+      float facing=abs(dot(N,V));
+      float rim=(1.-facing)*(1.-facing);
+      vec3 front=cross(right,up);
+      vec3 key=.72*up+.51*front-.53*right;
+      float nl=dot(key,N);
+      float diffuse=max(0.,.78*nl+.22);
+      float rightLight=max(0.,dot(.18*up+.455*front+.79*right,N));
+      float back=max(0.,dot(.32*up-.65*front+.65*right,N));
+      vec3 lights=vec3(1.49,1.331,1.188)*diffuse*sqrt(diffuse)+
+        vec3(.167,.216,.274)*rightLight+vec3(.17,.38,.49)*back+.14;
+      float lobe=max(0.,dot(normalize(V+key),N));
+      lobe*=lobe;lobe*=lobe;lobe*=lobe;lobe*=lobe;lobe*=lobe;
+      vec3 lit=tint*tint*(lights+.12*rim)*(.21+.79*ao);
+      lit+=vec3(.191,.168,.15)*lobe*ao+vec3(.048,.079,.11)*back*rim;
+      if(id==selected||id==hovered)lit+=vec3(.115,.83,.69)*(.066+.55*rim);
+      radiance=vec4(lit,rim);
+      incidence=nl;
+  `;
+  const VESSEL_FS =
+    interactionHeader +
+    `
+    centroid in vec4 radiance;
+    centroid in float incidence;
+    uniform vec3 tint;
+    uniform float opacity;
+    uniform bool shaded;
+    uniform mat4 toLight;
+    uniform highp sampler2DShadow shadows;
+    ${depthTreatment}
+    void main(){
+      vec3 lit=radiance.rgb;
+      if(shaded){
+        vec3 q=(toLight*vec4(local,1.)).xyz*.5+.5;
+        q.z-=(1.14-max(0.,incidence))/float(textureSize(shadows,0).x);
+        if(max(abs(q.x-.5),abs(q.y-.5))<.498)lit*=.38+.62*texture(shadows,q);
+      }
+      if(!gl_FrontFacing)lit*=.32;
+      else if(outerLayer>0.)lit=underSkin(lit,incidence,radiance.a);
+      frag=vec4(sqrt(max(vec3(0.),lit/(.93+.62*lit))),opacity);
+    }
   `;
   const PICK_FS =
     interactionHeader +
@@ -1913,6 +2090,7 @@
     uniform bool assembledEye;
     uniform float opacity,emphasis;
     ${circleLight}
+    ${shellSurface}
     void main(){
       ${clipFragment}
       vec3 V=normalize(eye-pos);
@@ -1921,9 +2099,7 @@
       float nv=clamp(dot(N,V),0.,1.);
       float rim=(1.-nv)*(1.-nv);
       if(kind==1){
-        float diffuse=max(dot(N,vec3(-.57,.667,.48)),0.);
-        vec3 light=vec3(.055,.20,.26)+vec3(.3,.61,.64)*rim+vec3(.13,.25,.28)*diffuse;
-        frag=vec4(light*(.74+.26*ao),opacity*(.14+.78*rim+.082*diffuse));
+        frag=shellColor(N,V,nv);
         return;
       }
       vec3 front=cross(right,up);
@@ -2088,7 +2264,7 @@
     gl.generateMipmap(gl.TEXTURE_3D);
     return tex;
   }
-  const REF_VS = `#version 300 es
+  const refVertex = (distant) => `#version 300 es
     precision highp float;
     invariant gl_Position;
     layout(location=0) in vec3 p;
@@ -2106,6 +2282,7 @@
     centroid out vec3 normal;
     flat out int id;
     centroid out float ao;
+    ${distant ? vesselVertex : ''}
     void main(){
       id=int(attrs.x+0.5);
       vec3 center=vec3(0.026,1.303,0.044);
@@ -2117,6 +2294,7 @@
       normal=cutting?-plane.xyz:n;
       ao=cutting?1.:attrs.y;
       gl_Position=camera*vec4(pos,1.);
+      ${distant ? vesselLight : ''}
     }
   `;
   // A constant lets the driver remove branches for unrelated tissues.
@@ -2214,6 +2392,8 @@
       return normalize(n-tilt/det);
     }
     ${circleLight}
+    ${shellSurface}
+    ${depthTreatment}
     float specular(vec3 n,vec3 v,vec3 l,float spread){
       vec3 h=normalize(v+l);
       float nh=max(0.,dot(n,h));
@@ -2242,13 +2422,7 @@
         return;
       }
       if(kind==1) {
-        // Technical silhouette. Never present the generic reference as the subject's skin.
-        float contour=pow(1.-ndv,1.65);
-        float diffuse=max(dot(N,normalize(vec3(-.6,.7,.5))),0.);
-        vec3 light=vec3(.055,.20,.26)+vec3(.3,.61,.64)*contour+vec3(.13,.25,.28)*diffuse;
-        light*=.74+.26*ao;
-        alpha=opacity*(.14+.78*contour+.082*diffuse);
-        frag=vec4(light,alpha);
+        frag=shellColor(N,V,ndv);
         return;
       }
       vec3 front=normalize(cross(right,up));
@@ -2998,6 +3172,9 @@
         float relief=clamp(length(color)/max(.01,length(tint)),.45,1.33);
         linear=highlight*(diffuse*relief*(.4+.6*diffuseAO)+.37*rim)+vec3(.024*reflection)+.23*rim;
       }
+      if(kind==4&&outerLayer>0.&&route==0&&gl_FrontFacing){
+        linear=underSkin(linear,nl,rim);
+      }
       if(hovered==id)linear+=vec3(.10,.80,.63)*(.065+.35*rim);
       if(route==0 && (activePart || emphasis>0.)) linear+=vec3(.11,.73,.64)*(.03+.49*rim)*(activePart?1.:emphasis);
       if(emphasis>0.)linear+=vec3(.085,.036,.011)+.24*base;
@@ -3243,6 +3420,70 @@
     }
     return { positions: p, indices, normals, uvs };
   }
+  // Reject a box only if its furthest point lies outside one of the
+  // homogeneous clip planes. A tap uses a small rectangle around the
+  // exact sample. The visibility map and print paths supply their own
+  // projection, including any crop, insets and partially sampled edge.
+  function clipTest(view, tap, width, height) {
+    const single = tap && !tap.map;
+    const x = single ? Math.floor(tap.x * width) : 0;
+    const y = single ? Math.floor(tap.y * height) : 0;
+    const left = single ? (2 * (x - 2)) / width - 1 : -1;
+    const right = single ? (2 * (x + 3)) / width - 1 : 1;
+    const bottom = single ? 1 - (2 * (y + 3)) / height : -1;
+    const top = single ? 1 - (2 * (y - 2)) / height : 1;
+    function plane(axis, side, offset) {
+      return [0, 4, 8, 12].map((i) => side * view[i + axis] + offset * view[i + 3]);
+    }
+    const planes = [
+      plane(0, 1, -left),
+      plane(0, -1, right),
+      plane(1, 1, -bottom),
+      plane(1, -1, top),
+      plane(2, 1, 1),
+      plane(2, -1, 1),
+    ];
+    return ({ bounds: { min, max } }) => {
+      for (const p of planes) {
+        const d =
+          p[0] * (p[0] < 0 ? min[0] : max[0]) +
+          p[1] * (p[1] < 0 ? min[1] : max[1]) +
+          p[2] * (p[2] < 0 ? min[2] : max[2]) +
+          p[3];
+        if (d < -0.00001) return false;
+      }
+      return true;
+    };
+  }
+  // Keep moving, exploded and individually selected objects on their
+  // original paths. The large static batches dominate vessel close-ups.
+  function onScreen(batch, members, test) {
+    if (
+      members ||
+      batch.parts.length < 2 ||
+      !(batch.kind === 4 || batch.kind === 3 || batch.kind === 2 || batch.kind === 6)
+    )
+      return members;
+    const visible = batch.parts.filter(test);
+    return visible.length === batch.parts.length ? null : visible;
+  }
+  function eachRange(batch, members, draw) {
+    if (!members) {
+      draw(0, batch.triangles);
+      return;
+    }
+    let start = 0,
+      count = 0;
+    for (const part of members) {
+      if (count && part.start !== start + count * 3) {
+        draw(start, count);
+        count = 0;
+      }
+      if (!count) start = part.start;
+      count += part.m;
+    }
+    if (count) draw(start, count);
+  }
   function referenceRenderer(renderer) {
     const { groups, parts } = decodeAtlas();
     const reduced = decodeAtlas(true).groups;
@@ -3401,8 +3642,8 @@
     }
     function prepare() {
       if (!gl) return;
-      function pass(source, label) {
-        const program = renderer._linkProgram(REF_VS, source, label);
+      function pass(source, label, distant = false) {
+        const program = renderer._linkProgram(refVertex(distant), source, label);
         if (!program) throw Error(renderer.shaderErrors.join('\n'));
         const uni = {};
         const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
@@ -3414,9 +3655,11 @@
       }
       const families = new Map();
       eyeField = null;
-      detail = (kind) => {
-        if (!families.has(kind)) families.set(kind, pass(detailFragment(kind), 'Anatomy material ' + kind));
-        return families.get(kind);
+      detail = (kind, distant) => {
+        const key = distant ? 'distant vessels' : kind;
+        if (!families.has(key))
+          families.set(key, pass(distant ? VESSEL_FS : detailFragment(kind), 'Anatomy material ' + key, distant));
+        return families.get(key);
       };
       interactive = pass(MOTION_FS, 'Anatomy in motion');
       selection = pass(PICK_FS, 'Anatomy selection');
@@ -3431,24 +3674,35 @@
         ...lungs.groups.values(),
         ...microGroups.values(),
       ]) {
-        const surface =
-          batch.group === 'aortic'
-            ? aorticSurface(batch)
-            : batch.group === 'liver'
-              ? liverSurface(batch)
-              : batch.geometry;
-        const fibers =
-          batch.group === 'lung-trachea' || batch.group === 'airway'
-            ? airwayRelief(batch)
-            : batch.kind === 3 || batch.kind === -1
-              ? tissueCoordinates(batch, frames)
-              : batch.group === 'heart'
-                ? coronaryField(batch, groups)
-                : batch.group === 'brain' && batch === groups.get('brain')
-                  ? vesselField(batch, groups, ['cerebral arteries'], 0.00245)
-                  : null;
-        batch.mesh = renderer.uploadMesh(fibers ? { ...surface, fibers } : surface);
-        batch.section = createCutSurface(gl);
+        // Upload and decorate only a batch that is about to be drawn.
+        // Slots are reinstalled on each WebGL context restoration.
+        let mesh = null,
+          section = null;
+        Object.defineProperty(batch, 'mesh', {
+          configurable: true,
+          get() {
+            if (mesh) return mesh;
+            const surface =
+              batch.group === 'aortic'
+                ? aorticSurface(batch)
+                : batch.group === 'liver'
+                  ? liverSurface(batch)
+                  : batch.geometry;
+            const fibers =
+              batch.group === 'lung-trachea' || batch.group === 'airway'
+                ? airwayRelief(batch)
+                : batch.kind === 3 || batch.kind === -1
+                  ? tissueCoordinates(batch, frames, groups.get(batch.group))
+                  : batch.group === 'heart'
+                    ? coronaryField(batch, groups)
+                    : batch.group === 'brain' && batch === groups.get('brain')
+                      ? vesselField(batch, groups, ['cerebral arteries'], 0.00245)
+                      : null;
+            mesh = renderer.uploadMesh(fibers ? { ...surface, fibers } : surface);
+            return mesh;
+          },
+        });
+        batch.section = (...args) => (section ??= createCutSurface(gl))(...args);
       }
       // A single non-MSAA framebuffer serves exact one-pixel taps and
       // a cached, low-resolution visibility map for label placement.
@@ -3600,6 +3854,17 @@
         !tap && !segments && !moving && !opt.motion && !opt.unlit
           ? lightPass.update(camera, w, h, batches, part, opt.plane || undefined)
           : { enabled: false, calls: 0, triangles: 0 };
+      const exterior =
+        !tap &&
+        !opt.motion &&
+        !opt.unlit &&
+        !opt.plane &&
+        batches.some((x) => x.batch.kind === 4) &&
+        batches.find((x) => x.batch.group === 'skin' && x.alpha > 0.34);
+      if (exterior && lightPass.envelope(view, exterior.batch, w, h)) {
+        ++calls;
+        triangles += exterior.batch.triangles;
+      }
       let current;
       function bind(pass) {
         if (current === pass) return pass.uni;
@@ -3638,14 +3903,40 @@
         gl.uniform1i(uni.exposed, opt.study && (opt.inside || opt.only || opt.plane || opt.spread) ? 1 : 0);
         gl.uniform1i(uni.cutting, 0);
         lightPass.bind(uni, light.enabled);
+        lightPass.bindEnvelope(uni, exterior?.alpha || 0, camera, w, h);
         return uni;
       }
       calls += light.calls;
       triangles += light.triangles;
       batches.sort((a, b) => (a.batch.group === 'skin' ? 1 : b.batch.group === 'skin' ? -1 : b.alpha - a.alpha));
-      for (const { batch, alpha, shift, members } of batches) {
+      const inside = clipTest(view, tap, w, h);
+      const pixelSize = (2 * camera.radius) / (h * Math.hypot(view[1], view[5], view[9]));
+      const broadView =
+        pixelSize > 0.00044 && !opt.plane && !opt.flow && !opt.arterialView && !opt.printSize && !opt.where;
+      for (const { batch, alpha, shift, members: items } of batches) {
+        const members =
+          cardiac.includes(batch.group) || shift !== stationary ? items : onScreen(batch, items, inside);
+        if (members?.length === 0) continue;
         if (tap && batch.kind === 1 && batches.some((b) => b.batch.kind !== 1)) continue;
-        const uni = bind(shared || detail(batch.kind));
+        // The skin has an inner wall. Shade only its nearest sample.
+        // Blending both walls in index order leaves triangular overlaps
+        // on the cheeks, shoulders and behind fingers seen edge-on.
+        const shell = !tap && batch.kind === 1;
+        if (shell) {
+          const pre = bind(selection);
+          gl.uniform3fv(pre.shift, shift);
+          gl.uniform1i(pre.organ, 0);
+          gl.uniform1f(pre.pump, 0);
+          if (opt.plane) gl.disable(gl.CULL_FACE);
+          else gl.enable(gl.CULL_FACE);
+          gl.cullFace(gl.BACK);
+          gl.colorMask(false, false, false, false);
+          gl.bindVertexArray(batch.mesh.vao);
+          drawMembers();
+          gl.colorMask(true, true, true, true);
+          gl.depthFunc(gl.EQUAL);
+        }
+        const uni = bind(shared || detail(batch.kind, batch.kind === 4 && broadView));
         gl.uniform3fv(uni.shift, shift);
         if (!tap && alpha < 0.998) {
           gl.enable(gl.BLEND);
@@ -3661,20 +3952,15 @@
         gl.uniform1f(uni.opacity, alpha);
         gl.uniform1f(uni.emphasis, opt.where ? 1 : 0);
         gl.bindVertexArray(batch.mesh.vao);
-        if (members) {
-          // Draw just the chosen index ranges, preserving anatomical IDs
-          // in both the color and the picking passes.
-          for (const member of members) {
-            gl.drawElements(gl.TRIANGLES, member.m * 3, gl.UNSIGNED_INT, member.start * 4);
+        function drawMembers() {
+          eachRange(batch, members, (start, count) => {
+            gl.drawElements(gl.TRIANGLES, count * 3, gl.UNSIGNED_INT, start * 4);
             calls++;
-            triangles += member.m;
-          }
-        } else {
-          const count = batch.triangles;
-          gl.drawElements(gl.TRIANGLES, count * 3, gl.UNSIGNED_INT, 0);
-          calls++;
-          triangles += count;
+            triangles += count;
+          });
         }
+        drawMembers();
+        if (shell) gl.depthFunc(gl.LESS);
         if (
           opt.plane &&
           !(opt.trace && alpha < 0.13) &&
@@ -3802,5 +4088,6 @@
     airwayRelief,
     ocularVessels,
     layoutOptics,
+    clipTest,
   });
 })(typeof window !== 'undefined' ? window : globalThis);

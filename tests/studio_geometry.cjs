@@ -77,9 +77,22 @@ assert.equal(REF_INDEX.length, 2234);
 assert.equal(MOTION_PARTS.length, REF_INDEX.length);
 const triangleCount = (atlas) => atlas.parts.reduce((n, p) => n + p.m, 0);
 assert.ok(triangleCount(reduced) < triangleCount(ref) * 0.25);
-assert.ok(triangleCount(ref) > 2_400_000);
+assert.ok(triangleCount(ref) >= 4_526_262);
 assert.ok(triangleCount(reduced) < 150_000);
 assert.equal(ref.groups.get('pectorals').triangles, 20992);
+// The 16-bit escape in the stream encodes a distance, not a vertex ID.
+// The original skin has vertices on both sides of the 65,535 boundary.
+const outerSkin = ref.groups.get('skin');
+assert.equal(outerSkin.parts[0].key, 'FJ2810');
+assert.equal(outerSkin.count, 101_691);
+assert.equal(outerSkin.triangles, 203_382);
+assert.ok(outerSkin.geometry.indices instanceof Uint32Array);
+assert.ok(outerSkin.geometry.indices.includes(101_690));
+for (const [name, count, triangles] of [['arteries', 281, 677_520], ['veins', 255, 840_362]]) {
+  const batch = ref.groups.get(name);
+  assert.equal(batch.parts.length, count);
+  assert.equal(batch.triangles, triangles);
+}
 
 assert.equal(ref.groups.get('heart').triangles, 66784);
 assert.equal(ref.groups.get('valves').triangles, 34778);
@@ -485,6 +498,27 @@ for (const [top, bottom] of [
   cam.setFrameInsets(top, bottom, rect.height);
   const ray = cam.pickRay(rect.left + rect.width / 2, rect.top + (rect.height + top - bottom) / 2, rect);
   assert.ok(Math.hypot(ray.direction[0], ray.direction[1]) < 1e-5 && ray.direction[2] < -0.999);
+}
+
+// Cull only boxes that cannot cover the sample. Exercise the camera
+// inset, off-axis perspective, tap coordinates and a box across a plane.
+{
+  const camera = new math.OrbitCamera({target: [0, 0.86, 0.01], radius: 2.64, yaw: 0.19, pitch: -0.05});
+  const w = 711, h = 697;
+  camera.setFrameInsets(111, 54, h);
+  const m = camera.getViewProjMatrix(w / h);
+  const full = AtlasRenderer.clipTest(m, null, w, h);
+  const tapped = AtlasRenderer.clipTest(m, { x: 0.5, y: 0.5 }, w, h);
+  assert.ok(full(outerSkin.parts[0]) && tapped(outerSkin.parts[0]));
+  assert.ok(!tapped(ref.parts.find(p => p.key === 'FJ1317')));
+  assert.ok(!full({bounds:{min: [5, 0, 0], max: [6, 2, 1]}}));
+  assert.ok(full({bounds:{min: [0, 0, 0], max: [6, 2, 1]}}));
+  for (const p of ref.parts) {
+    const [x,y,z] = math.Vec3.transformMat4(p.bounds.center, m);
+    if (Math.max(Math.abs(x), Math.abs(y), Math.abs(z)) > 1) continue;
+    assert.ok(full(p), p.key);
+    assert.ok(AtlasRenderer.clipTest(m, {x: (1+x)/2, y: (1-y)/2}, w, h)(p), p.key);
+  }
 }
 
 // A vertical view still has a stable screen up direction. Panning along it

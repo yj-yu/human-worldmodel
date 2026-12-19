@@ -1623,7 +1623,10 @@
           quality: state.isSoftwareRenderer ? 0.72 : 1.18,
         });
       } else {
+        // The separately modeled hair cap intersects the translucent
+        // scalp. Reserve hair meshes for their named study and selection.
         const mask = {};
+        if (ui.part?.group !== 'hair') mask.hair = 0;
         const L = renderer.webgl2 ? scene.layerOpacities : scene.targetLayerOpacities;
         for (const k of HEART_GROUPS) mask[k] = Math.max(L.organs, L.vasculature);
         if (state.activeScale === 4) {
