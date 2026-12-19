@@ -131,6 +131,8 @@ human-worldmodel/
 
 Python 3.11+ 환경에서 추가 의무 의존성 없이(`stdlib + pyyaml`) 전체 5-Pillar 워크플로우를 바로 실행할 수 있습니다.
 
+대시보드와 3D Studio의 브라우저 테스트는 개발용 의존성에 포함된 Playwright를 사용합니다. 전체 테스트를 실행할 때는 `google-chrome` 또는 `chromium`과 `node`도 PATH에 있어야 합니다.
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
