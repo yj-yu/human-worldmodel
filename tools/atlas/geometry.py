@@ -354,8 +354,24 @@ def skeletal_surface(part: Part, v, f):
     return v, f
 
 
+# The 3.0 lung meshes have independent boundaries. Keep all source
+# vertices fixed. Bound shared midpoint offsets in mm, with a second
+# subdivision on the broader pleura where some edges exceed 50 mm.
+LUNG_TREES = {
+    "lung-trachea": 0.094,
+    "lung-bronchi": 0.117,
+    "lung-artery": 0.116,
+    "lung-vein": 0.096,
+}
+
+
 def simplify(v, f, part: Part):
     g = part.surface
+    if g == "lung":
+        if part.id in LUNG_TREES:
+            return split_edges(v, f, max_offset=LUNG_TREES[part.id])
+        v, f = split_edges(v, f, max_offset=0.3)
+        return split_edges(v, f, max_offset=0.1)
     if part.region in CARDIAC_EDGES:
         return split_edges(v, f, max_offset=CARDIAC_EDGES[part.region])
     if g == "brain":
@@ -378,7 +394,7 @@ def simplify(v, f, part: Part):
     # and shared boundaries of liver segments.
     if dense_tissue(part) or eye_mesh(part) or part.id in LARYNX or g in (
         "skin", "arteries", "veins",
-        "lung", "bronchi", "airway", "liver", "bile",
+        "bronchi", "airway", "liver", "bile",
     ) or part.region in ("spleen", "bile"):
         return v, f
     if g in ("aortic", "pulmonary", "caval", "pulmonary vein", "kidney", "urinary"):
@@ -428,7 +444,7 @@ def display_mesh(part: Part, blob: bytes) -> Mesh:
         units = 10000
     if part.id in ORAL_PARTS:
         units = 40000  # two splits, retaining fractional edge midpoints
-    adaptive = dense_tissue(part) or part.region in CARDIAC_EDGES or part.surface == "brain"
+    adaptive = dense_tissue(part) or part.region in CARDIAC_EDGES or part.surface in ("brain", "lung")
     raw = adaptive or part.region in SKELETAL or part.region == "digestive"
     if raw:
         # Validate each subtriangle against its original face, including
@@ -585,11 +601,13 @@ LUNG_PARTS = (
     ("lung-left-lower", "FMA7371", "Left lower lobe", "왼쪽 폐 하엽"),
     ("lung-trachea", "FMA7394", "Trachea", "기관"),
     ("lung-bronchi", "FMA7409", "Bronchial tree", "기관지 나무"),
+    ("lung-artery", "FMA66326", "Pulmonary artery tree", "폐동맥 가지"),
+    ("lung-vein", "FMA66643", "Pulmonary vein tree", "폐정맥 가지"),
 )
 
 
 def lung_meshes(directory: Path) -> list[Mesh]:
-    """Read the five lobes, trachea and bronchi from the same release."""
+    """Read the lobes, airways and pulmonary vessels in one 3.0 coordinate frame."""
     path = directory / LUNG_ARCHIVE
     with path.open("rb") as f:
         if file_digest(f, "sha256").hexdigest() != LUNG_SHA256:

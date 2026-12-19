@@ -216,7 +216,7 @@ def const(name, value):
 def encode(meshes: list[Mesh], moving: bool, names: tuple[str, str] | None = None):
     manifest = []
     stream = bytearray()
-    indexed = not moving and names is None
+    indexed = not moving
     parents = {
         m.part.id[:-1] for m in meshes if indexed and m.part.id.endswith("M") and dense_tissue(m.part)
     }

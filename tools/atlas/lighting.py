@@ -6,7 +6,7 @@ from collections import defaultdict
 
 import numpy as np
 from embreex import mesh_construction, rtcore_scene
-from geometry import ORIGIN, Mesh
+from geometry import LUNG_TREES, ORIGIN, Mesh
 
 
 def bake(meshes: list[Mesh]):
@@ -24,6 +24,10 @@ def bake(meshes: list[Mesh]):
             "pulmonary vein",
         ):
             group = "cardiac"
+        # The surrounding lobes are transparent or absent when tracing the
+        # bronchovascular tree. Bake those branches together, clear of the lobes.
+        if group == "lung" and mesh.part.id in LUNG_TREES:
+            group = "bronchovascular"
         if group in ("brain", "nerves"):
             group = "brain"
         if group in ("arteries", "veins"):
@@ -67,10 +71,11 @@ def occlusion(group, items):
         "liver": 18,
         "kidney": 10,
         "vessels": 5,
+        "bronchovascular": 6,
         "digestive": 22,
     }.get(group, 8.0)
     samples = 80 if group in ("cardiac", "brain", "liver", "kidney", "digestive") else 36
-    if group == "bone":
+    if group in ("bone", "lung", "bronchovascular"):
         samples = 64
     rng = np.random.default_rng(78150)
     i = np.arange(samples) + 0.5

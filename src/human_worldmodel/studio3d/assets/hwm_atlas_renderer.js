@@ -2210,7 +2210,9 @@
     function render(camera, opt) {
       const moving = !!opt.motion && !opt.plane && !opt.only && !opt.flow;
       const visible = opt.lung
-        ? lungs.groups
+        ? moving
+          ? lungs.motion
+          : lungs.groups
         : opt.study
           ? moving
             ? tissueInMotion()
@@ -2316,7 +2318,39 @@
     return { render, pick, visibility, pickCell: () => null };
   }
 
-  // BodyParts3D 3.0 is a different reconstruction. Keep the seven meshes
+  // Each lobe or tree occupies one draw batch. Restore the three
+  // original corners from the first three child faces at each level.
+  // This shares all source coordinates, normals and IDs with the still
+  // model without embedding another vertex stream for motion.
+  function lungMotion(batch, part, n, m) {
+    const coarse = { group: part.group, count: n, triangles: m, parts: [{ ...part, n, m }] };
+    Object.defineProperty(coarse, 'geometry', {
+      configurable: true,
+      get() {
+        let { indices, positions, normals, uvs } = batch.geometry;
+        for (let count = part.m; count > m; count /= 4) {
+          const step = (3 * count) / 4;
+          const parent = new Uint32Array(step);
+          for (let i = 0; i < step; i += 3) {
+            parent[i] = indices[i];
+            parent[i + 1] = indices[step + i + 1];
+            parent[i + 2] = indices[2 * step + i + 2];
+          }
+          indices = parent;
+        }
+        const data = {
+          indices,
+          positions: positions.subarray(0, 3 * n),
+          normals: normals.subarray(0, 3 * n),
+          uvs: uvs.subarray(0, 2 * n),
+        };
+        Object.defineProperty(coarse, 'geometry', { value: data });
+        return data;
+      },
+    });
+    return coarse;
+  }
+  // BodyParts3D 3.0 is a different reconstruction. Keep the nine meshes
   // together, apart from the 4.0 whole-body batches and their locator pass.
   const stationary = [0, 0, 0];
   function pulmonaryStudy() {
@@ -2331,10 +2365,13 @@
       'lung-left-lower': [0.132, -0.121, 0],
     };
     const full = [],
-      apart = [];
+      apart = [],
+      motion = new Map();
     for (const p of parts) {
       p.lungStudy = true;
-      p.geometry = groups.get(p.group).geometry;
+      const batch = groups.get(p.group);
+      Object.defineProperty(p, 'geometry', { get: () => batch.geometry });
+      p.pulmonaryVessel = p.key === 'lung-artery' || p.key === 'lung-vein';
       p.offset = offsets[p.key] || stationary;
       p.isLobe = !!offsets[p.key];
       const vertices = [...p.bounds.min, ...p.bounds.max];
@@ -2342,8 +2379,16 @@
       p.splitBounds = MathLib.computeBounds(moved);
       full.push(...vertices);
       apart.push(...moved);
+      const row = LUNG_INDEX[p.id - 1 - REF_INDEX.length];
+      motion.set(p.group, lungMotion(batch, p, row[10], row[11]));
     }
-    return { groups, parts, bounds: MathLib.computeBounds(full), splitBounds: MathLib.computeBounds(apart) };
+    return {
+      groups,
+      motion,
+      parts,
+      bounds: MathLib.computeBounds(full),
+      splitBounds: MathLib.computeBounds(apart),
+    };
   }
 
   // Weight highlights by actual cartilage relief. Signed turning along
@@ -3635,6 +3680,8 @@
     urinary: 32,
     'lung-trachea': 18,
     'lung-bronchi': 17,
+    'lung-artery': 33,
+    'lung-vein': 34,
   });
 
   // One finish per tissue, regardless of the number of FJ elements in
@@ -4191,6 +4238,8 @@
     'lung-left-lower': ['organs', '#b95c6b', 0],
     'lung-trachea': ['organs', '#f7d4bb', 0],
     'lung-bronchi': ['organs', '#f4bd98', 0],
+    'lung-artery': ['vasculature', '#4095e6', 0],
+    'lung-vein': ['vasculature', '#ef5045', 0],
     skin: ['skin', '#8fcdc8', 1],
     bone: ['skeleton', '#ecd6ad', 2],
     tendon: ['skeleton', '#e4cfb3', -1],
@@ -4564,6 +4613,33 @@
             gloss=.285;
           }
           N=microNormal(N,rise);
+        }else if(organ==${organs['lung-artery']}||organ==${organs['lung-vein']}){
+          // The two pulmonary casts share the airway coordinate frame.
+          // Oxygenation colours are schematic. A wall on the cut follows
+          // the actual vessel boundary, in local millimetres.
+          bool arterial=organ==${organs['lung-artery']};
+          float bed=.355*wash+.419*tinting+.226*weave1;
+          float seam=abs(noise3(q*.691+.74*wash)-.49);
+          float silk=1.-smoothstep(.018,.122,seam);
+          color*=.78+.329*bed+.113*granules+.078*fine;
+          color+=vec3(.062,.042,.033)*silk*(1.-smoothstep(.23,.64,pixel));
+          color+=rim*vec3(.047,.072,.132);
+          N=microNormal(N,.000027*weave1+.000005*fine+.000031*silk);
+          gloss=.145+.081*granules;
+          spec=.024;
+          wrap=.374;
+          if(cutting){
+            float depth=4.*texture(sectionEdges,weave.xy).r;
+            float dist=depth/(arterial?.62:.39);
+            float rim=1.-smoothstep(.069,.39,dist);
+            float lumen=smoothstep(.741,1.128,dist);
+            float shade=.394+.461*(1.-smoothstep(.451,2.71,dist));
+            vec3 lumenTint=tint*shade+vec3(.037,.011,.032);
+            vec3 wall=mix(tint*1.19,vec3(1.,.825,.729),.19+.43*rim+.156*bed);
+            color=mix(wall,lumenTint,lumen)*(.805+.281*granules+.119*weave1);
+            spec=.008*(1.-lumen);
+            gloss=.267;
+          }
         }else{
           // Cartilage and flexible, vascular connective tissue.
           float arc=weave.y*smoothstep(.159,.836,weave.x);
@@ -5622,7 +5698,7 @@
   }
   function geometryReader(encoded, offset = 0, bytes = null) {
     // Decode just this batch, including the partial base64 triples at its
-    // ends. The compact motion and lung streams still use a single reader.
+    // ends. The compact whole-body motion stream uses a single reader.
     const skip = offset % 3;
     if (bytes !== null) encoded = encoded.slice(Math.floor(offset / 3) * 4, Math.ceil((offset + bytes) / 3) * 4);
     const source = decodeBytes(encoded);
@@ -6140,7 +6216,13 @@
       'pulmonary',
       'pulmonary vein',
     ];
-    const surfaces = [...groups.values(), ...reduced.values(), ...lungs.groups.values(), ...microGroups.values()];
+    const surfaces = [
+      ...groups.values(),
+      ...reduced.values(),
+      ...lungs.groups.values(),
+      ...lungs.motion.values(),
+      ...microGroups.values(),
+    ];
     for (const batch of surfaces) {
       const [layer, hex, kind] = refGroups[batch.group];
       batch.color = hex.match(/[a-f0-9]{2}/gi).map((c) => parseInt(c, 16) / 255);
@@ -6489,7 +6571,9 @@
       const shared = tap ? selection : opt.motion ? interactive : null;
       const moving = !opt.only && !opt.flow && !tap && opt.motion && !(opt.study && opt.plane);
       const visible = opt.lung
-        ? lungs.groups
+        ? moving && !opt.plane
+          ? lungs.motion
+          : lungs.groups
         : opt.study
           ? moving
             ? tissueInMotion()

@@ -1368,11 +1368,13 @@ def test_isolated_lungs_have_independent_ids_and_views(studio, software):
     page.wait_for_selector(".callout[data-key=lung-right-upper]:visible")
     page.evaluate("window.app=__HWM_STUDIO_API__; window.view=app.explorer; app.setAnimationPaused(true)")
     assert page.evaluate("app.isWebGL2Ready()") != software
-    assert page.evaluate("view.getPartCount()===2234 && view.getLungPartCount()===7")
+    assert page.evaluate("view.getPartCount()===2234 && view.getLungPartCount()===9")
     assert page.evaluate("view.getIsolated() === 'organ_lungs'")
     assert page.evaluate("view.search('폐')[0] === 'organ_lungs'")
     assert page.evaluate("view.search('우중엽')[0] === 'lung-right-middle'")
     assert page.evaluate("view.search('FMA7371')[0] === 'lung-left-lower'")
+    assert page.evaluate("view.search('FMA66326')[0] === 'lung-artery'")
+    assert page.evaluate("view.search('폐정맥 가지')[0] === 'lung-vein'")
     page.click("[data-lung-mode=inside]")
     page.wait_for_selector(".callout[data-key=lung-bronchi]:visible")
     # The bronchial tree can already have a label on the previous surface view.

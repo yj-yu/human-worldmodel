@@ -334,6 +334,8 @@
       'lung-left-lower',
       'lung-trachea',
       'lung-bronchi',
+      'lung-artery',
+      'lung-vein',
     ],
     organ_liver: ['liver', 'bile'],
     organ_kidneys: ['kidney'],
@@ -615,6 +617,10 @@
       'The indentation on its inner front edge makes room for the heart. The projection below this cardiac notch is the lingula.',
     'lung-left-lower':
       'The oblique fissure separates the two left lobes. The lower lobe rests on the diaphragm and occupies much of the back of the lung.',
+    'lung-artery':
+      'Blue branches carry blood from the right ventricle to the lungs. Follow the pulmonary arterial tree beside the bronchi. Smaller branches and capillaries are outside the scope of this surface model.',
+    'lung-vein':
+      'The four red vessel groups drain blood toward the left atrium. They are separate in the source and share a single selection in this study.',
     'lung-trachea':
       'The trachea carries air from the larynx and divides into two main bronchi. The ridge at the fork is the carina.',
     'lung-bronchi':

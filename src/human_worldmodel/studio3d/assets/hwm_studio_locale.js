@@ -196,15 +196,15 @@
     Lobes: '폐엽',
     'Airway view': '기관지 투시',
     Separate: '펼쳐 보기',
-    'Lobes and airways': '폐엽과 기도',
+    'Lobes, airways and vessels': '폐엽·기도·혈관',
     'Exploded diagram': '분리도',
     'BodyParts3D 3.0 · Lungs': 'BodyParts3D 3.0 · 폐',
     'BodyParts3D 3.0 · separate lung atlas': 'BodyParts3D 3.0 · 독립된 폐 모형',
     'Explore lung lobes': '폐엽 살펴보기',
     'See all lung lobes': '폐 전체 보기',
     'Inspect airway branches': '기도 가지 살펴보기',
-    'The separate lung atlas uses seven BodyParts3D 3.0 meshes. The exploded view moves the lobes for illustration.':
-      '폐 모형은 BodyParts3D 3.0의 메쉬 7개를 별도로 사용했습니다. 펼쳐 보기는 각 폐엽의 모양을 비교하기 위해 위치를 옮긴 분리도입니다.',
+    'The separate lung atlas uses nine BodyParts3D 3.0 meshes. The exploded view moves the lobes for illustration.':
+      '폐 모형은 BodyParts3D 3.0의 메시 9개를 별도로 사용했습니다. 펼쳐 보기는 각 폐엽의 모양을 비교하기 위해 위치를 옮긴 분리도입니다.',
     'Heart views': '심장 보기',
     'Heart exterior': '심장 겉면',
     Oblique: '사선면',
@@ -696,6 +696,10 @@
       '앞쪽 안쪽 가장자리가 심장이 놓일 자리를 따라 오목하게 들어갑니다. 이 심장패임 아래로 혀처럼 뻗은 부분을 혀구역이라 합니다.',
     'lung-left-lower':
       '빗틈새가 왼쪽 폐를 두 엽으로 나눕니다. 하엽은 가로막에 닿아 있고 폐 뒷면의 넓은 부분을 차지합니다.',
+    'lung-artery':
+      '파란색은 우심실에서 폐로 향하는 혈액의 경로입니다. 기관지 옆을 따라가는 폐동맥 가지를 살펴보세요. 모세혈관과 미세한 가지는 생략되어 있습니다.',
+    'lung-vein':
+      '빨간색은 산소를 받은 혈액이 좌심방으로 돌아가는 경로입니다. 원자료의 네 혈관 무리는 따로 떨어져 있고 이 화면에서는 함께 선택됩니다.',
     'lung-trachea':
       '후두에서 이어지는 기관은 두 주기관지로 갈라집니다. 갈림길 안쪽에 솟은 능선을 기관용골이라 합니다.',
     'lung-bronchi':

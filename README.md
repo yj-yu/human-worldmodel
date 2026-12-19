@@ -44,7 +44,7 @@ $$s_{t+1} = f_{\theta}(s_t, a_t, u_t) + \epsilon_t$$
 
 참조 화면에서 `P`를 누르거나 구조 정보 창의 카메라 버튼으로 PNG를 저장한다. 긴 변은 1,920 또는 3,840픽셀로 정할 수 있다. 배경 투명도와 화면에 보이는 이름, 여백 줄이기도 선택할 수 있다.
 
-전신에는 BodyParts3D 4.0 참조 형상 2,234개를 사용한다. 별도 폐 모형은 같은 자료의 3.0 버전에서 가져온 일곱 구조로 만들었다. 두 모형의 형상은 개인 측정값과 독립적이다. 피부 확대 단면과 세포는 교육용 모형이다. [화면 조작과 데이터 해석](docs/08-3d-multiscale-studio-spec.md) · [원자료 이용 조건과 에셋 재현 방법](tools/atlas/README.md)
+전신에는 BodyParts3D 4.0 참조 형상 2,234개를 사용한다. 별도 폐 모형은 같은 자료의 3.0 버전에서 가져온 폐엽 다섯 개, 기관, 기관지, 폐동맥, 폐정맥으로 만들었다. 두 모형의 형상은 개인 측정값과 독립적이다. 피부 확대 단면과 세포는 교육용 모형이다. [화면 조작과 데이터 해석](docs/08-3d-multiscale-studio-spec.md) · [원자료 이용 조건과 에셋 재현 방법](tools/atlas/README.md)
 
 BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
 

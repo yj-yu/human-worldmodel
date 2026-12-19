@@ -1902,7 +1902,8 @@
     function draw(motion) {
       const only = ref.byKey.get(ui.only);
       const mask = {};
-      for (const p of ref.lungs.parts) mask[p.group] = !only && ui.lungMode === 'inside' && p.isLobe ? 0.105 : 1;
+      for (const p of ref.lungs.parts)
+        mask[p.group] = p.pulmonaryVessel && !only ? 0 : !only && ui.lungMode === 'inside' && p.isLobe ? 0.105 : 1;
       ref.render(camera, {
         lung: true,
         spread: distance(),
@@ -2057,6 +2058,10 @@
         b.style.setProperty('--tint', refGroups[part.group][1]);
         b.onclick = () => {
           if (!active()) return;
+          if (part.pulmonaryVessel) {
+            ctx.visit(part.key);
+            return;
+          }
           if (!whole() || (part.isLobe && ui.lungMode === 'inside')) change('surface');
           ctx.tap(part.key);
           setSheet(null);
@@ -2088,7 +2093,7 @@
       }
       $('geometry-note').textContent = t('BodyParts3D 3.0 · separate lung atlas');
       $('anatomy-layers').hidden = true;
-      $('layer-title').textContent = t('Lobes and airways');
+      $('layer-title').textContent = t('Lobes, airways and vessels');
       $('reference-type').textContent = t('BodyParts3D 3.0 · Lungs');
       $('stage-note').textContent = t(
         separated() ? 'Exploded diagram' : ui.cut ? 'Section' : !whole() ? 'Isolated' : '',
@@ -3386,9 +3391,10 @@
           return false;
         }
         const layer = refGroups[part.group][0];
-        const scale = HEART_GROUPS.includes(part.group)
-          ? 3
-          : { skeleton: 2, muscles: 2, skin: 1, vasculature: 1, organs: 3, nervous: 4 }[layer] || 1;
+        const scale =
+          part.lungStudy || HEART_GROUPS.includes(part.group)
+            ? 3
+            : { skeleton: 2, muscles: 2, skin: 1, vasculature: 1, organs: 3, nervous: 4 }[layer] || 1;
         if (!canUseMesh() || state.activeScale !== scale || state.subFocus) setScale(scale, true);
         ui.part = part;
         ui.where = null;
@@ -3630,6 +3636,7 @@
       saveView();
       ui.only = key;
       ui.cut = false;
+      if (ui.part?.lungStudy) ui.lungMode = 'surface';
       fit(key);
       setSheet(null);
       refresh();

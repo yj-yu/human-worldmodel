@@ -646,8 +646,33 @@ for(let c=0;c<3;++c)assert.ok(retinalField.filter((v,i)=>i%4===c && v>65).length
 // register its meshes in the whole-body or motion render batches.
 ref.lungs = AtlasRenderer.pulmonaryStudy();
 const lungs = ref.lungs.parts;
-assert.equal(lungs.length, 7);
-assert.equal(triangleCount(ref.lungs), 92680);
+assert.equal(lungs.length, 9);
+assert.equal(triangleCount(ref.lungs), 1012880);
+assert.equal(triangleCount({parts:[...ref.lungs.motion.values()].flatMap(b=>b.parts)}), 130580);
+assert.deepEqual(lungs.filter(p=>p.pulmonaryVessel).map(p=>p.fma), ['FMA66326', 'FMA66643']);
+const pulmonaryFaces = [6078,4694,13118,8130,8860,5548,46252,23390,14510];
+for(const [i,part] of lungs.entries()){
+  const batch = ref.lungs.groups.get(part.group);
+  assert.ok(Object.getOwnPropertyDescriptor(batch, 'geometry').get);
+  const coarse = ref.lungs.motion.get(part.group);
+  const base = coarse.parts[0];
+  assert.equal(coarse.triangles, pulmonaryFaces[i]);
+  assert.equal(base.m*(part.isLobe ? 16 : 4), part.m);
+  assert.equal(base.id, part.id);
+  checkGeometry(base,coarse.geometry);
+  assert.equal(coarse.geometry.positions.buffer,part.geometry.positions.buffer);
+  assert.equal(coarse.geometry.normals.buffer,part.geometry.normals.buffer);
+  // Recover each original corner from the corresponding child at every
+  // level. No midpoint can become an endpoint in the motion mesh.
+  const faces = part.geometry.indices;
+  for(let j=0;j<base.m;j++){
+    for(let corner=0;corner<3;corner++){
+      let k=j;
+      for(let count=base.m;count<part.m;count*=4)k+=corner*count;
+      assert.equal(coarse.geometry.indices[3*j+corner],faces[3*k+corner]);
+    }
+  }
+}
 assert.equal(lungs.filter(p=>p.isLobe).length, 5);
 assert.deepEqual(lungs.map(p=>p.key), AnatomyBook.GROUPS.organ_lungs);
 for (const [i,p] of lungs.entries()) {
@@ -661,7 +686,19 @@ for (const [i,p] of lungs.entries()) {
   checkGeometry(p,p.geometry);
   for(let axis=0;axis<3;axis++){
     assert.ok(Math.abs(p.splitBounds.center[axis]-p.bounds.center[axis]-p.offset[axis])<1e-6);
-    const cap=sectionTriangles(p.geometry,[p],axis,p.bounds.center[axis]);
+    const cut=p.bounds.center[axis];
+    if(p.key==='lung-vein'&&axis===0){
+      // The paired venous trees stop at the atrial ostia. Preserve the
+      // midline gap and intersect actual branches on both sides.
+      assert.equal(sectionTriangles(p.geometry,[p],axis,cut).length,0);
+      for(const mm of [-52,52]){
+        const cross=sectionTriangles(p.geometry,[p],axis,mm/1000);
+        assert.ok(cross.length>0 && cross.length%12===0);
+        for(let j=3;j<cross.length;j+=4)assert.equal(cross[j],p.id);
+      }
+      continue;
+    }
+    const cap=sectionTriangles(p.geometry,[p],axis,cut);
     assert.ok(cap.length>0&&cap.length%12===0,p.key+' section axis '+axis);
     for(let j=3;j<cap.length;j+=4)assert.equal(cap[j],p.id);
   }
