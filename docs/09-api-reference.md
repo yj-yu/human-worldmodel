@@ -2,7 +2,7 @@
 
 본 문서는 `human-worldmodel` v0.1.0의 전체 **15개 CLI 서브커맨드(`hwm`)**, **10개 Python 패키지 공개 API**, **로컬 3D Studio REST API**, 그리고 **`StudioStatePayload` v1.0.0 및 JSON Schema 계약**에 대한 공식 레퍼런스입니다.
 
-> **관련 문서:** [01. 아키텍처](01-architecture.md) · [07. 플러그인 SDK 가이드](07-plugin-sdk-guide.md) · [08. 3D 멀티스케일 스튜디오 명세](08-3d-multiscale-studio-spec.md) · [10. 기여자·연구자 가이드](10-contributor-researcher-guide.md) · [11. 생물학적 월드모델 코어](11-biological-world-model-blueprint.md) · [ATTRIBUTION.md](../ATTRIBUTION.md)
+> **관련 문서:** [01. 아키텍처](01-architecture.md) · [07. 플러그인 SDK 가이드](07-plugin-sdk-guide.md) · [08. 3D 멀티스케일 스튜디오 명세](08-3d-multiscale-studio-spec.md) · [10. 기여자·연구자 가이드](10-contributor-researcher-guide.md) · [11. 생물학적 월드모델 코어](11-biological-world-model-blueprint.md) · [12. 동료심사 의학 근거 매트릭스](12-medical-evidence-and-literature-matrix.md) · [ATTRIBUTION.md](../ATTRIBUTION.md)
 
 ---
 
@@ -32,7 +32,7 @@
 | 14 | `hwm atlas` | `status` | `--dir` (`data/atlas/bodyparts3d`), `--json` | 로컬 BodyParts3D 4.0 참조 해부학 아틀라스 캐시 상태 및 출처 요약 조회 |
 | 14b | `hwm atlas` | `verify` | `--dir` (`data/atlas/bodyparts3d`), `--json` | 매니페스트 스키마, 바이너리 청크 4바이트 정렬, 유한 좌표·인덱스, SHA-256 및 Zero-PHI 무결성 검증 |
 | 14c | `hwm atlas` | `fetch` | `--dir`, `--source-url`, `--force`, `--json` | CC BY 4.0 BodyParts3D 4.0 패킹 바이너리 아틀라스 다운로드 및 로컬 캐시(원자적 쓰기 + SHA-256) |
-| 15 | `hwm bio` | `inspect` \| `crosstalk` \| `circadian` \| `pkpd` \| `aging` | `--store`, `--days`, `--age`, `--wake-hour`, `--last-meal-hour`, `--jetlag`, `--compound`, `--pgx`, `--years`, `--json` | 내부 생물학적 월드모델 코어(16-경로 장기 상호작용·24시간 생체시계·내분비·PGx PK/PD·6대 노화 표지 및 10년 예측) 실행 |
+| 15 | `hwm bio` | `inspect` \| `crosstalk` \| `circadian` \| `pkpd` \| `aging` \| `clinical` \| `evidence` | `--store`, `--days`, `--age`, `--sex`, `--cystatin-c`, `--wake-hour`, `--last-meal-hour`, `--jetlag`, `--compound`, `--pgx`, `--years`, `--domain`, `--json` | 내부 생물학적 월드모델 코어(16-경로 장기 상호작용·24시간 생체시계·내분비·CPIC 2022 PGx PK/PD·Cell 2023 12대 노화 표지·CKD-EPI 2021/EASL MASLD/KSSO/AWGS/AHA CKM 임상 지표 및 문헌 레지스트리) |
 
 ---
 

@@ -1148,6 +1148,58 @@ def cmd_bio_aging(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_bio_clinical(args: argparse.Namespace) -> int:
+    from human_worldmodel.biology.clinical_indices import ClinicalBiomarkerEngine
+
+    engine = ClinicalBiomarkerEngine()
+    snap = engine.evaluate(
+        age_years=float(args.age),
+        sex=str(args.sex),
+        height_cm=float(args.height_cm),
+        body_mass_kg=float(args.mass_kg),
+        waist_cm=float(args.waist_cm),
+        fasting_glucose_mg_dl=float(args.glucose),
+        fasting_insulin_uu_ml=float(args.insulin),
+        hba1c_pct=float(args.hba1c),
+        systolic_bp_mmhg=float(args.sbp),
+        diastolic_bp_mmhg=float(args.dbp),
+        liver_pdff_pct=float(args.pdff),
+        serum_creatinine_mg_dl=float(args.creatinine),
+        serum_cystatin_c_mg_l=args.cystatin_c,
+        ast_u_l=float(args.ast),
+        alt_u_l=float(args.alt),
+        platelets_10e9_l=float(args.platelets),
+        asmi_kg_m2=float(args.asmi),
+        handgrip_kg=float(args.handgrip),
+        gait_speed_m_s=float(args.gait_speed),
+    )
+    if args.json:
+        print(json.dumps(snap.to_dict(), indent=2, ensure_ascii=False))
+        return 0
+    print(f"=== Peer-Reviewed Clinical & Korean/SNUH Indices (age={args.age:.1f}, sex={args.sex}) ===")
+    print(f"Renal (CKD-EPI 2021) : eGFR={snap.renal.egfr_ml_min_173m2:.1f} mL/min/1.73m^2 ({snap.renal.equation_used}, KDIGO {snap.renal.kdigo_g_stage})")
+    print(f"Hepatic (EASL 2024)  : MRI-PDFF={snap.hepatic_masld.liver_pdff_pct:.1f}% ({snap.hepatic_masld.steatosis_grade}) | FIB-4={snap.hepatic_masld.fib4_score:.2f} ({snap.hepatic_masld.fib4_risk_tier})")
+    print(f"Metabolic (HOMA)     : HOMA-IR={snap.metabolic_homa.homa_ir:.2f} ({snap.metabolic_homa.insulin_resistance_tier}) | HOMA-%B={snap.metabolic_homa.homa_beta_pct:.1f}%")
+    print(f"KSSO / AWGS 2019     : BMI={snap.korean_body_sarcopenia.bmi_kg_m2:.1f} ({snap.korean_body_sarcopenia.ksso_bmi_category}) | AbdObesity={snap.korean_body_sarcopenia.ksso_abdominal_obesity} | Sarcopenia={snap.korean_body_sarcopenia.awgs_sarcopenia_status}")
+    print(f"AHA CKM Stage        : {snap.aha_ckm.stage_label}")
+    print(f"Notice               : {snap.safety_notice}")
+    return 0
+
+
+def cmd_bio_evidence(args: argparse.Namespace) -> int:
+    from human_worldmodel.biology.evidence import list_medical_references
+
+    refs = list_medical_references(domain=args.domain)
+    if args.json:
+        print(json.dumps([r.to_dict() for r in refs], indent=2, ensure_ascii=False))
+        return 0
+    print(f"=== Curated Medical Literature Registry ({len(refs)} primary references) ===")
+    for r in refs:
+        print(f"  [{r.ref_id}] {r.authors} ({r.year}) — {r.journal} | {r.identifier}")
+    return 0
+
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="hwm",
@@ -1527,12 +1579,43 @@ def build_parser() -> argparse.ArgumentParser:
     p_bio_pkpd.add_argument("--json", action="store_true", help="Output PK/PD trajectory as JSON")
     p_bio_pkpd.set_defaults(func=cmd_bio_pkpd)
 
-    p_bio_aging = bio_sub.add_parser("aging", help="Evaluate 6 Hallmarks of Aging and project multi-year bio-age")
+    p_bio_aging = bio_sub.add_parser("aging", help="Evaluate 12 Cell 2023 Hallmarks of Aging and project multi-year bio-age")
     p_bio_aging.add_argument("--age", type=float, default=35.0, help="Chronological age (years)")
     p_bio_aging.add_argument("--years", type=int, default=10, help="Projection horizon in years (1-30)")
     p_bio_aging.add_argument("--store", type=str, default=None, help="Optional TwinStore directory")
     p_bio_aging.add_argument("--json", action="store_true", help="Output aging projection as JSON")
     p_bio_aging.set_defaults(func=cmd_bio_aging)
+
+    p_bio_clin = bio_sub.add_parser(
+        "clinical",
+        help="Compute peer-reviewed CKD-EPI 2021, EASL 2024 MASLD/FIB-4, HOMA-IR, KSSO, AWGS 2019, and AHA CKM indices",
+    )
+    p_bio_clin.add_argument("--age", type=float, default=35.0, help="Chronological age (years)")
+    p_bio_clin.add_argument("--sex", type=str, default="male", help="Biological sex (male|female)")
+    p_bio_clin.add_argument("--height-cm", type=float, default=175.0, help="Height in cm")
+    p_bio_clin.add_argument("--mass-kg", type=float, default=72.0, help="Body mass in kg")
+    p_bio_clin.add_argument("--waist-cm", type=float, default=81.0, help="Waist circumference in cm")
+    p_bio_clin.add_argument("--glucose", type=float, default=90.0, help="Fasting plasma glucose (mg/dL)")
+    p_bio_clin.add_argument("--insulin", type=float, default=6.5, help="Fasting serum insulin (uU/mL)")
+    p_bio_clin.add_argument("--hba1c", type=float, default=5.2, help="HbA1c (%)")
+    p_bio_clin.add_argument("--sbp", type=float, default=116.0, help="Systolic BP (mmHg)")
+    p_bio_clin.add_argument("--dbp", type=float, default=74.0, help="Diastolic BP (mmHg)")
+    p_bio_clin.add_argument("--pdff", type=float, default=4.5, help="Liver MRI-PDFF (%)")
+    p_bio_clin.add_argument("--creatinine", type=float, default=0.88, help="Serum creatinine (mg/dL)")
+    p_bio_clin.add_argument("--cystatin-c", type=float, default=None, help="Optional serum cystatin C (mg/L)")
+    p_bio_clin.add_argument("--ast", type=float, default=22.0, help="AST (U/L)")
+    p_bio_clin.add_argument("--alt", type=float, default=24.0, help="ALT (U/L)")
+    p_bio_clin.add_argument("--platelets", type=float, default=250.0, help="Platelet count (10^9/L)")
+    p_bio_clin.add_argument("--asmi", type=float, default=7.9, help="Appendicular skeletal muscle index (kg/m^2)")
+    p_bio_clin.add_argument("--handgrip", type=float, default=41.0, help="Handgrip strength (kg)")
+    p_bio_clin.add_argument("--gait-speed", type=float, default=1.35, help="6m gait speed (m/s)")
+    p_bio_clin.add_argument("--json", action="store_true", help="Output clinical indices as JSON")
+    p_bio_clin.set_defaults(func=cmd_bio_clinical)
+
+    p_bio_ev = bio_sub.add_parser("evidence", help="List curated peer-reviewed medical papers and guidelines")
+    p_bio_ev.add_argument("--domain", type=str, default=None, help="Optional domain filter (e.g. renal, aging, statin)")
+    p_bio_ev.add_argument("--json", action="store_true", help="Output citations as JSON")
+    p_bio_ev.set_defaults(func=cmd_bio_evidence)
 
     return parser
 

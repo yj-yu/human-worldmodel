@@ -124,11 +124,27 @@ CURATED_COMPOUNDS: dict[str, CompoundSpec] = {
         base_half_life_hr=14.0,
         hepatic_fraction=0.98,
         renal_fraction=0.02,
-        primary_pgx_gene="CYP3A4",
+        primary_pgx_gene="SLCO1B1",
         ec50_mg_l=0.015,
         hill_n=1.1,
         emax_label="hmg_coa_reductase_inhibition",
         default_dose_mg=20.0,
+    ),
+    "rosuvastatin": CompoundSpec(
+        compound_id="rosuvastatin",
+        name="Rosuvastatin (Research Model)",
+        category="lipid_research",
+        bioavailability=0.20,
+        ka_per_hr=0.65,
+        vd_l_per_kg=1.9,
+        base_half_life_hr=19.0,
+        hepatic_fraction=0.72,
+        renal_fraction=0.28,
+        primary_pgx_gene="SLCO1B1",
+        ec50_mg_l=0.010,
+        hill_n=1.15,
+        emax_label="hmg_coa_reductase_inhibition",
+        default_dose_mg=10.0,
     ),
 }
 
@@ -163,6 +179,8 @@ class PKPDSimulationResult:
     bedtime_residual_effect: float
     emax_label: str
     trajectory: tuple[PKPDTimepoint, ...]
+    clinical_caution_flags: tuple[str, ...] = ()
+    citation_ref_id: str = "cpic_2022_statins"
     safety_notice: str = PKPD_RESEARCH_NOTICE
 
     def to_dict(self) -> dict[str, Any]:
@@ -178,6 +196,8 @@ class PKPDSimulationResult:
             "auc_24h_mg_hr_l": round(self.auc_24h_mg_hr_l, 4),
             "bedtime_residual_effect": round(self.bedtime_residual_effect, 4),
             "emax_label": self.emax_label,
+            "clinical_caution_flags": list(self.clinical_caution_flags),
+            "citation_ref_id": self.citation_ref_id,
             "safety_notice": self.safety_notice,
             "trajectory": [pt.to_dict() for pt in self.trajectory],
         }
@@ -213,8 +233,16 @@ class PharmacokineticsEngine:
             raise ValueError("dose_mg must be non-negative.")
 
         pgx_map = {k.upper(): v.lower() for k, v in (pgx_phenotypes or {}).items()}
-        phenotype = pgx_map.get(spec.primary_pgx_gene.upper(), "normal")
-        pgx_mult = PGX_PHENOTYPE_MULTIPLIERS.get(phenotype, 1.0)
+        gene_used = spec.primary_pgx_gene.upper()
+        phenotype = pgx_map.get(gene_used, "normal")
+        # CPIC 2022: rosuvastatin also modulated by ABCG2; atorvastatin backward-compat CYP3A4 fallback
+        secondary_mult = 1.0
+        if compound_id == "rosuvastatin" and "ABCG2" in pgx_map:
+            secondary_mult = PGX_PHENOTYPE_MULTIPLIERS.get(pgx_map["ABCG2"], 1.0)
+        elif compound_id == "atorvastatin" and gene_used not in pgx_map and "CYP3A4" in pgx_map:
+            gene_used = "CYP3A4"
+            phenotype = pgx_map["CYP3A4"]
+        pgx_mult = PGX_PHENOTYPE_MULTIPLIERS.get(phenotype, 1.0) * (0.5 + 0.5 * secondary_mult)
 
         hepatic_health = _clamp(1.0 - max(0.0, liver_fat_pdff_pct - 6.0) * 0.015, 0.55, 1.05)
         renal_health = _clamp(egfr_ml_min_173m2 / 100.0, 0.25, 1.25)
@@ -235,6 +263,7 @@ class PharmacokineticsEngine:
         tmax = 0.0
         auc = 0.0
         bedtime_eff = 0.0
+        prev_conc = 0.0
 
         steps_per_hr = 2
         dt = 1.0 / steps_per_hr
@@ -263,7 +292,8 @@ class PharmacokineticsEngine:
                 cmax = conc
                 tmax = t
             if idx > 0:
-                auc += 0.5 * (points[-1].plasma_conc_mg_l + conc) * dt
+                auc += 0.5 * (prev_conc + conc) * dt
+            prev_conc = conc
 
             clock_hr = (dose_hour + t) % 24.0
             if abs(clock_hr - (bedtime_hour % 24.0)) <= dt * 0.51 and t > 0:
@@ -272,11 +302,25 @@ class PharmacokineticsEngine:
             if idx % steps_per_hr == 0:
                 points.append(PKPDTimepoint(hour=t, plasma_conc_mg_l=conc, pd_effect_fraction=pd_eff))
 
+        caution_flags: list[str] = []
+        if compound_id in {"atorvastatin", "rosuvastatin"} and phenotype in {"poor", "intermediate"}:
+            caution_flags.append(
+                f"CPIC 2022 research note: {gene_used} {phenotype} function elevates statin systemic exposure & SAMS risk."
+            )
+        if compound_id == "metformin" and egfr_ml_min_173m2 < 30.0:
+            caution_flags.append(
+                "KDIGO/FDA research note: eGFR < 30 mL/min/1.73m^2 markedly elevates renal metformin accumulation risk."
+            )
+        if compound_id == "caffeine" and bedtime_eff >= 0.25:
+            caution_flags.append(
+                "Circadian/sleep research note: residual bedtime adenosine A2A blockade >=25% may delay sleep onset."
+            )
+
         return PKPDSimulationResult(
             compound_id=spec.compound_id,
             dose_mg=actual_dose,
             dose_hour=dose_hour,
-            pgx_gene=spec.primary_pgx_gene,
+            pgx_gene=gene_used,
             pgx_phenotype=phenotype,
             effective_half_life_hr=eff_half_life,
             cmax_mg_l=cmax,
@@ -285,4 +329,5 @@ class PharmacokineticsEngine:
             bedtime_residual_effect=bedtime_eff,
             emax_label=spec.emax_label,
             trajectory=tuple(points),
+            clinical_caution_flags=tuple(caution_flags),
         )

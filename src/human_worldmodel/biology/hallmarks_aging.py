@@ -12,7 +12,7 @@ def _clamp(value: float, lo: float, hi: float) -> float:
 
 @dataclass(frozen=True)
 class HallmarksAgingState:
-    """Explicit state vector across 6 tractable cellular Hallmarks of Aging & immunity."""
+    """Explicit state vector across all 12 López-Otín et al. (Cell 2023) Hallmarks of Aging & immunity."""
 
     mitochondrial_bioenergetics: float  # 0..1 (higher = healthier NAD+/ATP efficiency)
     autophagy_mitophagy_flux: float  # 0..1 (higher = stronger cellular renewal)
@@ -22,8 +22,13 @@ class HallmarksAgingState:
     inflammaging_index: float  # 0..1 (lower = healthier)
     acute_il6_response: float  # 0..1 innate immune spike
     resolving_il10_tone: float  # 0..1 anti-inflammatory resolution
-    biological_aging_pace: float  # 0.65..1.45x chronological speed
+    biological_aging_pace: float  # 0.65..1.45x chronological speed (DunedinPACE scale)
+    hallmarks_12: tuple[tuple[str, float], ...] = ()  # 12 canonical Cell 2023 hallmarks (0..1 integrity/health)
+    citation_ref_ids: tuple[str, ...] = ("lopez_otin_2023_hallmarks", "belsky_2022_dunedinpace")
     fidelity_label: str = "Abstract / Surrogate"
+
+    def hallmarks_12_dict(self) -> dict[str, float]:
+        return {k: round(v, 4) for k, v in self.hallmarks_12}
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -36,6 +41,8 @@ class HallmarksAgingState:
             "acute_il6_response": round(self.acute_il6_response, 4),
             "resolving_il10_tone": round(self.resolving_il10_tone, 4),
             "biological_aging_pace": round(self.biological_aging_pace, 3),
+            "hallmarks_12": self.hallmarks_12_dict(),
+            "citation_ref_ids": list(self.citation_ref_ids),
             "fidelity_label": self.fidelity_label,
         }
 
@@ -61,7 +68,7 @@ class AgingProjectionPoint:
 
 
 class HallmarksAgingEngine:
-    """Computes cellular Hallmarks of Aging, immune resolution, and 10-year aging trajectories."""
+    """Computes all 12 Cell 2023 Hallmarks of Aging, immune resolution, and 10-year trajectories."""
 
     def evaluate(
         self,
@@ -75,13 +82,15 @@ class HallmarksAgingEngine:
         epigenetic_age_accel_yr: float = 0.0,
         immune_challenge_load: float = 0.0,
         chronological_age: float = 35.0,
+        gut_microbiome_diversity: float = 0.72,
     ) -> HallmarksAgingState:
-        """Evaluate 6 cellular Hallmarks of Aging and acute/chronic immune tone."""
+        """Evaluate all 12 López-Otín et al. (Cell 2023) Hallmarks of Aging and immune tone."""
         vo2_norm = _clamp((vo2max_ml_kg_min - 22.0) / 40.0, 0.0, 1.0)
         glycemic_stress = _clamp((fasting_glucose_mg_dl - 88.0) / 45.0, 0.0, 1.0)
         sleep_norm = _clamp(sleep_hours / 8.0, 0.4, 1.1)
         ex_norm = _clamp(exercise_minutes / 60.0, 0.0, 1.0)
         age_baseline = _clamp((chronological_age - 20.0) / 70.0, 0.0, 1.0)
+        microbiome_norm = _clamp(gut_microbiome_diversity, 0.10, 0.99)
 
         mito_bio = _clamp(0.45 + 0.38 * vo2_norm + 0.14 * ex_norm - 0.22 * glycemic_stress - 0.18 * systemic_inflammation, 0.15, 0.99)
         autophagy = _clamp(0.35 + 0.30 * ex_norm + 0.22 * sleep_norm * circadian_alignment - 0.25 * glycemic_stress, 0.10, 0.98)
@@ -89,6 +98,29 @@ class HallmarksAgingEngine:
         proteostasis = _clamp(0.88 - 0.25 * age_baseline - 0.20 * (1.0 - sleep_norm) - 0.18 * systemic_inflammation + 0.15 * autophagy, 0.20, 0.98)
         epi_stability = _clamp(0.82 - 0.025 * epigenetic_age_accel_yr - 0.18 * sasp + 0.10 * mito_bio, 0.20, 0.98)
         inflammaging = _clamp(0.55 * systemic_inflammation + 0.45 * sasp, 0.03, 0.98)
+
+        # Full 12 canonical López-Otín et al. (Cell 2023) Hallmarks (0..1 health/integrity index)
+        genomic_integrity = _clamp(0.88 - 0.28 * age_baseline - 0.22 * inflammaging + 0.10 * sleep_norm, 0.20, 0.98)
+        telomere_integrity = _clamp(0.90 - 0.40 * age_baseline - 0.18 * inflammaging + 0.10 * vo2_norm, 0.18, 0.98)
+        nutrient_sensing_integrity = _clamp(0.84 - 0.38 * glycemic_stress + 0.14 * ex_norm + 0.08 * circadian_alignment, 0.18, 0.98)
+        stem_cell_reserve = _clamp(0.88 - 0.36 * age_baseline - 0.20 * sasp + 0.12 * sleep_norm, 0.18, 0.98)
+        intercellular_comm = _clamp(0.84 - 0.30 * inflammaging + 0.14 * circadian_alignment + 0.08 * ex_norm, 0.18, 0.98)
+        microbiome_eubiosis = _clamp(0.65 * microbiome_norm + 0.20 * circadian_alignment + 0.15 * (1.0 - inflammaging), 0.15, 0.98)
+
+        hallmarks_12 = (
+            ("genomic_instability_integrity", genomic_integrity),
+            ("telomere_attrition_integrity", telomere_integrity),
+            ("epigenetic_alterations_integrity", epi_stability),
+            ("loss_of_proteostasis_integrity", proteostasis),
+            ("deregulated_nutrient_sensing_integrity", nutrient_sensing_integrity),
+            ("mitochondrial_dysfunction_integrity", mito_bio),
+            ("cellular_senescence_integrity", _clamp(1.0 - sasp, 0.05, 0.98)),
+            ("disabled_macroautophagy_integrity", autophagy),
+            ("stem_cell_exhaustion_integrity", stem_cell_reserve),
+            ("altered_intercellular_communication_integrity", intercellular_comm),
+            ("chronic_inflammation_integrity", _clamp(1.0 - inflammaging, 0.05, 0.98)),
+            ("dysbiosis_integrity", microbiome_eubiosis),
+        )
 
         acute_il6 = _clamp(0.08 + 0.82 * _clamp(immune_challenge_load, 0.0, 1.0) + 0.12 * ex_norm, 0.02, 1.0)
         resolving_il10 = _clamp(0.45 + 0.30 * sleep_norm + 0.20 * ex_norm - 0.30 * inflammaging, 0.10, 0.98)
@@ -114,6 +146,7 @@ class HallmarksAgingEngine:
             acute_il6_response=acute_il6,
             resolving_il10_tone=resolving_il10,
             biological_aging_pace=pace,
+            hallmarks_12=hallmarks_12,
         )
 
     def project_multi_year(
