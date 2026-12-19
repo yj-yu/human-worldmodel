@@ -1121,6 +1121,7 @@ void main() {
         activeScale: this.activeScale,
         loadedMeshes: this.loadedMeshes.slice(),
         triangleCount: this.stats.triangleCount,
+        cutTriangles: this.stats.cutTriangles || 0,
         particleCount: this.stats.particleCount,
         viewport: this.stats.viewport.slice(),
         frameCount: this.stats.frameCount,

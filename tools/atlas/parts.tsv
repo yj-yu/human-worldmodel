@@ -31,15 +31,15 @@ FJ1280	FMA55680	Right upper lateral secondary incisor tooth	bone	skull	오른쪽
 FJ1281	FMA55798	Right upper secondary canine tooth	bone	skull	오른쪽 위턱 송곳니 · 영구치
 FJ1282	FMA58082	Anterior chamber of left eyeball	sensory	sensory	왼쪽 안구 전방
 FJ1283	FMA52677	Left anterior ethmoidal nerve	nerves	nerves	왼쪽 앞벌집신경
-FJ1284	FMA49145	Check ligament of left lateral rectus	tendon	tendon	왼쪽 외직근 억제인대
+FJ1284	FMA49145	Check ligament of left lateral rectus	tendon	ocular attachments	왼쪽 외직근 억제인대
 FJ1285	FMA58300	Left choroid	sensory	sensory	왼쪽 맥락막
 FJ1286	FMA58300	Left choroid	sensory	sensory	왼쪽 맥락막
 FJ1287	FMA58484	Left corona ciliaris	sensory	sensory	왼쪽 섬모체관
 FJ1288	FMA53550	Left ciliary ganglion	nerves	nerves	왼쪽 섬모체신경절
 FJ1289	FMA58240	Left cornea	sensory	sensory	왼쪽 각막
 FJ1290	FMA52640	Left frontal nerve	nerves	nerves	왼쪽 이마신경
-FJ1291	FMA49073	Left common tendinous ring	tendon	tendon	왼쪽 온힘줄고리
-FJ1292	FMA49148	Check ligament of left medial rectus	tendon	tendon	왼쪽 내직근 억제인대
+FJ1291	FMA49073	Left common tendinous ring	tendon	ocular attachments	왼쪽 온힘줄고리
+FJ1292	FMA49148	Check ligament of left medial rectus	tendon	ocular attachments	왼쪽 내직근 억제인대
 FJ1293	FMA52577	Inferior branch of left oculomotor nerve	nerves	nerves	왼쪽 눈돌림신경 아래가지
 FJ1294	FMA49051	Left inferior oblique	muscle	muscle	왼쪽 하사근
 FJ1295	FMA49047	Left inferior rectus	muscle	muscle	왼쪽 하직근
@@ -64,7 +64,7 @@ FJ1316	FMA58608	Optic part of left retina	nerves	nerves	왼쪽 망막 시각부
 FJ1317	FMA58272	Left sclera	sensory	sensory	왼쪽 공막
 FJ1318	FMA82735	Left long ciliary nerve	nerves	nerves	왼쪽 긴섬모체신경
 FJ1319	FMA7041	Short ciliary nerve	nerves	nerves	짧은섬모체신경
-FJ1320	FMA58840	Suspensory ligament of left lens	tendon	tendon	왼쪽 수정체걸이인대
+FJ1320	FMA58840	Suspensory ligament of left lens	tendon	ocular attachments	왼쪽 수정체걸이인대
 FJ1321	FMA52575	Superior branch of left oculomotor nerve	nerves	nerves	왼쪽 눈돌림신경 위가지
 FJ1322	FMA49053	Left superior oblique	muscle	muscle	왼쪽 상사근
 FJ1323	FMA49045	Left superior rectus	muscle	muscle	왼쪽 상직근
@@ -77,16 +77,16 @@ FJ1330	FMA50882	Left trochlear nerve	nerves	nerves	왼쪽 도르래신경
 FJ1331	FMA58829	Left vitreous body	sensory	sensory	왼쪽 유리체
 FJ1332	FMA58081	Anterior chamber of right eyeball	sensory	sensory	오른쪽 안구 전방
 FJ1333	FMA52676	Right anterior ethmoidal nerve	nerves	nerves	오른쪽 앞벌집신경
-FJ1334	FMA49144	Check ligament of right lateral rectus	tendon	tendon	오른쪽 외직근 억제인대
-FJ1335	FMA49147	Check ligament of right medial rectus	tendon	tendon	오른쪽 내직근 억제인대
+FJ1334	FMA49144	Check ligament of right lateral rectus	tendon	ocular attachments	오른쪽 외직근 억제인대
+FJ1335	FMA49147	Check ligament of right medial rectus	tendon	ocular attachments	오른쪽 내직근 억제인대
 FJ1336	FMA58299	Right choroid	sensory	sensory	오른쪽 맥락막
 FJ1337	FMA58299	Right choroid	sensory	sensory	오른쪽 맥락막
 FJ1338	FMA58483	Right corona ciliaris	sensory	sensory	오른쪽 섬모체관
 FJ1339	FMA53549	Right ciliary ganglion	nerves	nerves	오른쪽 섬모체신경절
 FJ1340	FMA58239	Right cornea	sensory	sensory	오른쪽 각막
 FJ1341	FMA52639	Right frontal nerve	nerves	nerves	오른쪽 이마신경
-FJ1342	FMA49072	Right common tendinous ring	tendon	tendon	오른쪽 온힘줄고리
-FJ1343	FMA54159	Tendon of right levator palpebrae superioris	tendon	tendon	오른쪽 위눈꺼풀올림근 힘줄
+FJ1342	FMA49072	Right common tendinous ring	tendon	ocular attachments	오른쪽 온힘줄고리
+FJ1343	FMA54159	Tendon of right levator palpebrae superioris	tendon	ocular attachments	오른쪽 위눈꺼풀올림근 힘줄
 FJ1344	FMA52576	Inferior branch of right oculomotor nerve	nerves	nerves	오른쪽 눈돌림신경 아래가지
 FJ1345	FMA49050	Right inferior oblique	muscle	muscle	오른쪽 하사근
 FJ1346	FMA49046	Right inferior rectus	muscle	muscle	오른쪽 하직근
@@ -111,7 +111,7 @@ FJ1367	FMA58607	Optic part of right retina	nerves	nerves	오른쪽 망막 시각
 FJ1368	FMA58271	Right sclera	sensory	sensory	오른쪽 공막
 FJ1369	FMA82734	Right long ciliary nerve	nerves	nerves	오른쪽 긴섬모체신경
 FJ1370	FMA7041	Short ciliary nerve	nerves	nerves	짧은섬모체신경
-FJ1371	FMA58839	Suspensory ligament of right lens	tendon	tendon	오른쪽 수정체걸이인대
+FJ1371	FMA58839	Suspensory ligament of right lens	tendon	ocular attachments	오른쪽 수정체걸이인대
 FJ1372	FMA52574	Superior branch of right oculomotor nerve	nerves	nerves	오른쪽 눈돌림신경 위가지
 FJ1373	FMA49052	Right superior oblique	muscle	muscle	오른쪽 상사근
 FJ1374	FMA49044	Right superior rectus	muscle	muscle	오른쪽 상직근

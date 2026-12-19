@@ -142,6 +142,21 @@ def test_inside_skin_keeps_only_visible_targets_pickable(studio):
     page.wait_for_selector(".callout[data-key=skin-epidermis]:visible")
 
 
+def test_bone_section_keeps_materials_and_selection(studio):
+    page, _ = studio
+    open_studio(page, "#system-skeletal")
+    page.evaluate("view.visit('FJ3365')")
+    page.wait_for_function("view.getIsolated()==='FJ3365' && !view.getMotion()")
+    page.click("#cut")
+    for depth in ("46", "54", "46"):
+        page.fill("#slice-depth", depth)
+        page.wait_for_function("!view.getMotion() && app.getDiagnostics().cutTriangles > 0")
+        assert page.evaluate("view.getSelection()") == "FJ3365"
+        assert page.evaluate("document.querySelector('canvas').getContext('webgl2').getError()") == 0
+    page.click("#close-cut")
+    assert page.evaluate("!view.getSlice()")
+
+
 def test_selection_and_context_recovery(studio):
     page, _ = studio
     open_studio(page, "#heart-section")

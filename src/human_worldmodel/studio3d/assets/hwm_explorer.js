@@ -820,6 +820,7 @@
         if (state.activeScale === 4) {
           mask.meninges = L.nervous * 0.19;
           mask.sensory = L.nervous * 0.12;
+          mask['ocular attachments'] = mask.sensory;
           mask.hair = 0;
         }
         if (state.activeScale === 2 && L.muscles > 0.98 && L.skeleton < 0.1) mask.skull = 0.46;

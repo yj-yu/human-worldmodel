@@ -89,6 +89,18 @@ for (const atlas of [ref, reduced]) {
   assert.equal(typeof frames.get('FJ1464'), 'function');
   if (original) assert.equal(frames.get('FJ1464'), original);
 }
+// Teeth and cartilage share draw batches with bones. A section must
+// preserve the assignment even if a motion mesh is missing a small part.
+const finishCode = p => AtlasRenderer.partFinish(p)?.[3] || 0;
+const fullFinish = new Map(ref.parts.map(p => [p.key, finishCode(p)]));
+assert.equal(fullFinish.get('FJ1254'), 1);
+assert.equal(fullFinish.get('FJ3245'), 2);
+assert.equal(fullFinish.get('FJ3215'), 3);
+assert.equal(fullFinish.get('FJ3365'), 0);
+for (const p of reduced.parts) assert.equal(finishCode(p), fullFinish.get(p.key), p.key);
+assert.equal(ref.groups.get('ocular attachments').parts.length, 9);
+assert.equal(refGroups[ref.parts.find(p => p.key === 'FJ1320').group][0], 'nervous');
+
 // The isolated study is drawn from a different reconstruction. Never
 // register its meshes in the whole-body or motion render batches.
 ref.lungs = AtlasRenderer.pulmonaryStudy();
@@ -238,6 +250,36 @@ for (let axis = 0; axis < 3; ++axis) {
   }
 }
 assert.equal(sectionTriangles(shell, [{ ...part, key: 'FJ3553' }], 0, 0).length, 0);
+
+// Generate two independent tiles including a hole. No atlas UV crosses
+// the outer boundary. Textured and plain sections use identical triangles.
+const smallShell = { ...shell, positions: shell.positions.map(n => n * 0.01) };
+const bounds = math.computeBounds(smallShell.positions);
+const pair = [71, 72].map(id => ({ ...part, bounds, id }));
+for (let axis = 0; axis < 3; ++axis) {
+  const outlines = [];
+  const triangles = sectionTriangles(smallShell, pair, axis, 0, outlines);
+  assert.deepEqual(triangles, sectionTriangles(smallShell, pair, axis, 0));
+  assert.equal(outlines.length, 2);
+  const { width, height, pixels, coords } = AtlasRenderer.sectionField(triangles, axis, outlines);
+  assert.ok(width % 4 === 0 && width <= 1024 && height <= 1024);
+  assert.equal(pixels.length, width * height);
+  assert.equal(coords.length, triangles.length / 2);
+  assert.ok(coords.every(n => n > 0 && n < 1));
+  assert.notEqual(coords[0], coords[outlines[1].start / 2]);
+  for (const { start, end } of outlines) {
+    // Some edges of a cut triangle are interior diagonals. Only the real
+    // polygon and hole edges should have zero distance.
+    const samples = [];
+    for (let i = start; i < end; i += 4) {
+      const u = Math.floor(coords[i / 2] * width);
+      const v = Math.floor(coords[i / 2 + 1] * height);
+      samples.push(pixels[u + v * width]);
+    }
+    assert.ok(Math.min(...samples) <= 2);
+  }
+  assert.ok(pixels.some(pixel => pixel > 120));
+}
 
 // Pick rays must still hit the target when toolbars shift the projection.
 const cam = new math.OrbitCamera({ target: [0, 0, 0], radius: 2, yaw: 0, pitch: 0 });

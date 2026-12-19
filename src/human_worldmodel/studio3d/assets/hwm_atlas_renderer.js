@@ -5,9 +5,115 @@
   const MathLib = studio.Math;
   const { buildSkinModel } = studio.Skin;
   const { REF_INDEX, REF_DATA, MOTION_PARTS, MOTION_DATA, LUNG_INDEX, LUNG_DATA } = studio.AtlasData;
+  // Distances in the cut plane, not on screen. Keep a tile per structure
+  // so neighboring bones never imprint their edges onto one another.
+  function sectionField(vertices, axis, contours) {
+    const X = (axis + 1) % 3,
+      Y = (axis + 2) % 3;
+    const tiles = contours
+      .map(({ segments, start, end }) => {
+        let x0 = Infinity,
+          y0 = Infinity,
+          x1 = -Infinity,
+          y1 = -Infinity;
+        for (let i = start; i < end; i += 4) {
+          const a = vertices[i + X],
+            b = vertices[i + Y];
+          x0 = Math.min(x0, a);
+          y0 = Math.min(y0, b);
+          x1 = Math.max(x1, a);
+          y1 = Math.max(y1, b);
+        }
+        return { segments, start, end, x0, y0, x1, y1 };
+      })
+      .sort((a, b) => b.y1 - b.y0 - (a.y1 - a.y0));
+    // A compact R8 atlas. Store the nearest 4 mm of the cross-section.
+    // Cap its dimensions even on a longitudinal section of both legs.
+    const max = 1024,
+      range = 0.004;
+    let step = 0.00032,
+      width,
+      height;
+    for (let attempt = 0; attempt < 32; attempt++) {
+      let x = 0,
+        y = 0,
+        row = 0;
+      width = 0;
+      for (const t of tiles) {
+        t.w = 4 + Math.ceil((t.x1 - t.x0) / step);
+        t.h = 4 + Math.ceil((t.y1 - t.y0) / step);
+        if (x + t.w > max) {
+          x = 0;
+          y += row;
+          row = 0;
+        }
+        t.u = x + 1.5;
+        t.v = y + 1.5;
+        x += t.w;
+        row = Math.max(row, t.h);
+        width = Math.max(width, x);
+      }
+      height = y + row;
+      if (width <= max && height <= max) break;
+      step *= 1.5;
+    }
+    if (width > max || height > max) throw Error('Unable to pack section contours');
+    width = (width + 3) & ~3;
+    const pixels = new Uint8Array(width * height).fill(255);
+    const coords = new Float32Array(vertices.length / 2);
+    const radius = range / step;
+    for (const t of tiles) {
+      const px = (x) => t.u + (x - t.x0) / step;
+      const py = (y) => t.v + (y - t.y0) / step;
+      for (let i = t.start; i < t.end; i += 4) {
+        coords[i / 2] = px(vertices[i + X]) / width;
+        coords[i / 2 + 1] = py(vertices[i + Y]) / height;
+      }
+      // Restrict each segment to a narrow strip of its own tile.
+      for (const [a, b] of t.segments) {
+        const x0 = px(a[0]) - 0.5,
+          y0 = py(a[1]) - 0.5;
+        const x1 = px(b[0]) - 0.5,
+          y1 = py(b[1]) - 0.5;
+        const left = Math.max(t.u - 1.5, Math.floor(Math.min(x0, x1) - radius));
+        const top = Math.max(t.v - 1.5, Math.floor(Math.min(y0, y1) - radius));
+        const right = Math.min(t.u - 1.5 + t.w, Math.ceil(Math.max(x0, x1) + radius));
+        const bottom = Math.min(t.v - 1.5 + t.h, Math.ceil(Math.max(y0, y1) + radius));
+        const dx = x1 - x0,
+          dy = y1 - y0;
+        const r2 = 1 / Math.max(1e-12, dx * dx + dy * dy);
+        for (let y = top; y < bottom; y++) {
+          const fy = y - y0;
+          for (let x = left; x < right; x++) {
+            const fx = x - x0;
+            const along = Math.min(1, Math.max(0, (fx * dx + fy * dy) * r2));
+            const u = fx - along * dx,
+              v = fy - along * dy;
+            const k = y * width + x;
+            pixels[k] = Math.min(pixels[k], Math.round((Math.sqrt(u * u + v * v) * 255) / radius));
+          }
+        }
+      }
+    }
+    return { width, height, pixels, coords };
+  }
+
+  function sectionTexture(gl) {
+    const field = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, field);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([255]));
+    for (const key of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+      gl.texParameteri(gl.TEXTURE_2D, key, gl.LINEAR);
+    for (const dim of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+      gl.texParameteri(gl.TEXTURE_2D, dim, gl.CLAMP_TO_EDGE);
+    gl.activeTexture(gl.TEXTURE0);
+    return field;
+  }
+
   // Match the plane to the moving surface in model space, before the vertex
   // shader contracts the heart. Fill pairs of crossings, keeping lumens open.
-  function sectionTriangles(mesh, parts, axis, depth) {
+  function sectionTriangles(mesh, parts, axis, depth, contours = null) {
     const { positions: v, indices: indices } = mesh;
     const X = (axis + 1) % 3,
       Y = (axis + 2) % 3;
@@ -30,7 +136,8 @@
     for (const part of bodies) {
       if (part.key === 'FJ3553') continue; // The source vessel has an open end.
       if (part.bounds.max[axis] <= depth || part.bounds.min[axis] >= depth) continue;
-      const events = [];
+      const events = [],
+        segments = contours ? [] : null;
       const start = triangles.length;
       const end = part.start + part.m * 3;
       for (let i = part.start; i < end; i += 3) {
@@ -43,6 +150,7 @@
         if (ba === bb && ba === bc) continue;
         const p = ba !== bb ? crossing(a, b) : crossing(c, a);
         const q = bb !== bc ? crossing(b, c) : crossing(c, a);
+        if (segments) segments.push([p, q]);
         if (p[1] === q[1]) continue;
         const slope = (q[0] - p[0]) / (q[1] - p[1]);
         const edge = { at: (y) => p[0] + (y - p[1]) * slope };
@@ -82,6 +190,7 @@
           }
         }
       }
+      if (contours && triangles.length > start) contours.push({ segments, start, end: triangles.length });
     }
     return new Float32Array(triangles);
   }
@@ -97,7 +206,9 @@
     gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 16, 12);
     gl.bindVertexArray(null);
     let cache = '',
-      count = 0;
+      count = 0,
+      field = null,
+      coords = null;
     return (batch, part, plane, pump, shift) => {
       const d = plane.findIndex((c) => c !== 0);
       const axis = [0.026, 1.303, 0.044][d];
@@ -105,15 +216,48 @@
       const position = axis + (-plane[3] / plane[d] - axis - shift[d]) / radius;
       const key = [d, position, part?.id].join('|');
       if (cache !== key) {
-        const vertices = sectionTriangles(batch.geometry, part ? [part] : batch.parts, d, position);
+        const contours = batch.kind === 2 ? [] : null;
+        const vertices = sectionTriangles(batch.geometry, part ? [part] : batch.parts, d, position, contours);
         count = vertices.length / 4;
         if (count) {
           gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
           gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.DYNAMIC_DRAW);
+          if (contours) {
+            const tile = sectionField(vertices, d, contours);
+            if (!field) {
+              field = sectionTexture(gl);
+              coords = gl.createBuffer();
+              gl.bindVertexArray(vao);
+              gl.bindBuffer(gl.ARRAY_BUFFER, coords);
+              gl.enableVertexAttribArray(4);
+              gl.vertexAttribPointer(4, 2, gl.FLOAT, false, 8, 0);
+            }
+            gl.bindBuffer(gl.ARRAY_BUFFER, coords);
+            gl.bufferData(gl.ARRAY_BUFFER, tile.coords, gl.DYNAMIC_DRAW);
+            gl.activeTexture(gl.TEXTURE3);
+            gl.bindTexture(gl.TEXTURE_2D, field);
+            gl.texImage2D(
+              gl.TEXTURE_2D,
+              0,
+              gl.R8,
+              tile.width,
+              tile.height,
+              0,
+              gl.RED,
+              gl.UNSIGNED_BYTE,
+              tile.pixels,
+            );
+            gl.activeTexture(gl.TEXTURE0);
+          }
         }
         cache = key;
       }
       if (count) {
+        if (field) {
+          gl.activeTexture(gl.TEXTURE3);
+          gl.bindTexture(gl.TEXTURE_2D, field);
+          gl.activeTexture(gl.TEXTURE0);
+        }
         gl.bindVertexArray(vao);
         gl.drawArrays(gl.TRIANGLES, 0, count);
       }
@@ -562,6 +706,7 @@
     } = source;
     const canvas = renderer.canvas,
       ctx = renderer.ctx2d;
+    const finishes = [null, ...allParts.map(partFinish)];
     let width = 0,
       height = 0,
       image,
@@ -653,7 +798,8 @@
         dy = (cx - bx) / area,
         ex = (cy - ay) / area,
         ey = (ax - cx) / area;
-      const { rgb, alpha, ghost, shell, target, map } = paint;
+      const { alpha, ghost, shell, target, map } = paint;
+      const rgb = (paint.usePalette && finishes[id]) || paint.rgb;
       const highlight = !ghost && (overId === id ? 0.17 : partId === id ? 0.075 : 0);
       for (let y = bottom; y <= top; y++) {
         let u = (left + 0.5 - cx) * dx + (y + 0.5 - cy) * dy,
@@ -685,6 +831,7 @@
       const paint = {
         rgb,
         alpha,
+        usePalette: !tint && batch.kind === 2,
         shell: exterior,
         ghost,
         target: translucent ? layer : image.data,
@@ -995,6 +1142,35 @@
     return field;
   }
 
+  // RGB and a finish index per anatomical ID. One lookup handles both the
+  // regular mesh and its cut face. The picking IDs and draw batches stay intact.
+  function partFinish(part) {
+    const { group, name } = part;
+    if (group === 'discs') return [159, 192, 201, 3];
+    if (group === 'lung-trachea' || group === 'lung-bronchi') return [245, 211, 171, 4];
+    if (group === 'meninges') return [224, 219, 198, 5];
+    if (group === 'skull' && / tooth$/i.test(name)) return [255, 246, 220, 1];
+    if (/cartilage/i.test(name) && refGroups[group]?.[2] === 2) return [181, 208, 211, 2];
+    return null;
+  }
+
+  function materialPalette(gl, parts) {
+    const rows = Math.ceil((parts.length + 1) / 256);
+    const pixels = new Uint8Array(rows * 256 * 4);
+    for (const part of parts) {
+      const rgba = partFinish(part);
+      if (rgba) pixels.set(rgba, part.id * 4);
+    }
+    const palette = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, palette);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8UI, 256, rows, 0, gl.RGBA_INTEGER, gl.UNSIGNED_BYTE, pixels);
+    for (const mode of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+      gl.texParameteri(gl.TEXTURE_2D, mode, gl.NEAREST);
+    gl.activeTexture(gl.TEXTURE0);
+    return palette;
+  }
+
   // BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
   // The study uses simplified, re-oriented and quantized meshes from release 4.0.
   const refGroups = {
@@ -1008,6 +1184,7 @@
     skin: ['skin', '#8fcdc8', 1],
     bone: ['skeleton', '#ecd6ad', 2],
     tendon: ['skeleton', '#e4cfb3', -1],
+    'ocular attachments': ['nervous', '#ead9c5', -1],
     muscle: ['muscles', '#be5142', 3],
     arteries: ['vasculature', '#e44334', 4],
     veins: ['vasculature', '#478ec8', 4],
@@ -1112,6 +1289,8 @@
     in vec3 pos, normal, local;
     in vec4 weave;
     uniform highp sampler3D noiseField;
+    uniform highp usampler2D materialCodes;
+    uniform highp sampler2D sectionEdges;
     uniform highp sampler2DShadow shadows;
     uniform mat4 toLight;
     uniform bool shaded;
@@ -1204,6 +1383,12 @@
       float wrap=kind==2 ? .12:.28;
 
       vec3 color=tint;
+      int finish=0;
+      if(kind==2){
+        uvec4 surface=texelFetch(materialCodes,ivec2(id&255,id>>8),0);
+        finish=int(surface.a);
+        if(finish>0)color=vec3(surface.rgb)/255.;
+      }
       float gloss=.25;
       float spec=.008;
       if(kind==0){
@@ -1219,10 +1404,48 @@
         gloss=.156+.08*mottling;
         spec=.016;
       } else if(kind==2){
-        float m=noise3(local*280.);
-        color*=.85+.24*m;
-        N=microNormal(N,.00016*m);
-        gloss=.42;
+        // Compact bone, enamel, cartilage and the intervertebral disks
+        // retain separate finishes even when they share a draw batch.
+        vec3 p=local*1000.;
+        float cloud=noise3(p*.038);
+        vec3 grainP=p+vec3(cloud,.63*cloud,noise3(p*.12))*.82;
+        float marble=noise3(grainP*.184);
+        float flakes=noise3(grainP*.682+.3*cloud);
+        float chip=noise3(p*1.53);
+        float fleck=noise3(p*3.78);
+        float pores=smoothstep(.63,.89,.67*chip+.33*fleck);
+        float luster=noise3(p*vec3(.7,.13,.88)+.28*marble);
+        float rough=.00024*cloud+.000068*marble+.000041*flakes+.000018*chip+.000011*fleck;
+        if(finish==1){
+          // Glossy tooth surface with faint longitudinal variation.
+          color*=vec3(.995,.972,.939)+vec3(.025,.043,.081)*luster;
+          color+=vec3(-.05,.015,.065)*rim;
+          rough=.000013*luster+.000004*fleck;
+          gloss=.13+.042*flakes;
+          spec=.028;
+          wrap=.32;
+        }else if(finish>1){
+          float band=noise3(grainP*vec3(.14,1.38,.105)+.33*flakes);
+          float layer=finish==3?band:marble;
+          color*=.839+.145*layer+.09*flakes+.067*cloud+.038*chip;
+          color+=vec3(.042,.052,.075)*rim+vec3(.047,.023,-.01)*(flakes-.4);
+          rough=.000035*layer+.000018*flakes+.000005*chip;
+          gloss=.174+.060*marble;
+          spec=.018;
+          wrap=.36;
+        }else{
+          float stains=smoothstep(.51,.85,.40*cloud+.36*marble+.24*flakes);
+          float line=abs(noise3(grainP*.34+vec3(.48*cloud,.55*marble,.3*chip))-.50);
+          float tracery=1.-smoothstep(.015,.087,line);
+          color=mix(color,vec3(.98,.92,.821),.276);
+          color*=.787+.136*cloud+.121*marble+.101*flakes+.048*chip+.042*fleck;
+          color-=vec3(.103,.147,.158)*stains+vec3(.19,.208,.19)*pores;
+          color+=vec3(.049,.038,.026)*tracery;
+          rough+=.000009*tracery-.000059*pores;
+          gloss=.275+.126*flakes;
+          spec=.012;
+        }
+        N=microNormal(N,rough);
       } else if(kind==3||kind==-1){
         bool connective=kind==-1;
         // The longitudinal coordinate is in millimetres, with compressed
@@ -1344,9 +1567,42 @@
         float tissue=.65*noise3(grain)+.35*noise3(grain*.22);
         if(kind>=7)color*=.97+.18*tissue;
         else color=mix(color,color*vec3(1.75,1.46,1.33),.25+tissue*.65);
-        if(kind==2) color=mix(vec3(.53,.27,.19),color,smoothstep(.20,.68,tissue));
+        if(kind==2){
+          // The boundaries come from the actual triangle intersections.
+          // Thickness and trabecular texture are illustrative.
+          float inner=4.*texture(sectionEdges,weave.xy).r;
+          vec3 mm=local*1000.;
+          float broad=noise3(mm*.108);
+          float mottling=noise3(mm*.32+.48*broad);
+          vec3 p=mm*vec3(.64,.51,.69);
+          p+=.94*vec3(mottling,noise3(p*.41),noise3(p*.34+.27*mottling));
+          float plate=noise3(p*1.25);
+          float filament=noise3(p*2.76+.5*plate);
+          float gaps=abs(.67*plate+.23*filament+.1*tissue-.5);
+          float branches=.55*filament+.27*plate+.18*tissue;
+          float strands=1.-smoothstep(.018,.094,abs(branches-.479));
+          float core=1.-smoothstep(.012,.106,gaps);
+          float strut=mix(.76*core,max(core,.83*strands),smoothstep(.19,.7,mottling));
+          float pores=smoothstep(.13,.41,gaps);
+          float margin=.5+.73*broad+.37*mottling+.12*plate;
+          float interior=smoothstep(margin-.15,margin+.16,inner);
+          float veil=.49*tissue+.26*mottling+.25*broad;
+          vec3 marrow=mix(vec3(.39,.125,.069),vec3(1.06,.764,.493),veil);
+          marrow+=vec3(.126,.149,.115)*(filament-.48);
+          marrow*=1.-.41*pores;
+          vec3 sponge=mix(marrow,vec3(1.09,.893,.695),strut*(.44+.36*veil));
+          vec3 cortex=vec3(1.13,.966,.757)*(.82+.36*tissue);
+          cortex*=1.-.106*smoothstep(.09,.45,abs(inner-margin+.4));
+          if(finish==0){
+            sponge*=.81+.19*smoothstep(.0,1.3,inner-margin);
+            color=mix(cortex,sponge,interior);
+            tissue=mix(.48*tissue,.77*strut+.23*tissue,interior);
+          }else if(finish==3){
+            color=mix(color*.83,vec3(.94,.956,.932),smoothstep(.42,3.85,inner)*.54);
+          }
+        }
         if(kind==5) color=mix(color,vec3(.96,.76,.50),.18*tissue);
-        N=microNormal(normalize(normal),(kind>=7?.000003:.000048)*tissue);
+        N=microNormal(normalize(normal),(kind>=7?.000003:kind==2?.000129:.000048)*tissue);
         gloss=.54;
         spec=.006;
       }
@@ -1672,7 +1928,7 @@
       }
       return { segments, part, batches };
     }
-    let program, uni, target, noise, contextPass, lightPass, cellPick, locate;
+    let program, uni, target, noise, palette, edgeMap, contextPass, lightPass, cellPick, locate;
     const sampleLimit = 960;
     let previous = null,
       smallTissue = null;
@@ -1701,6 +1957,8 @@
       program = renderer._linkProgram(REF_VS, REF_FS, 'Anatomy');
       if (!program) throw Error(renderer.shaderErrors.join('\n'));
       noise = textureNoise(gl);
+      palette = materialPalette(gl, allParts);
+      edgeMap = sectionTexture(gl);
       uni = {};
       for (const k of [
         'camera',
@@ -1723,6 +1981,8 @@
         'moving',
         'shift',
         'noiseField',
+        'materialCodes',
+        'sectionEdges',
         'shadows',
         'shaded',
         'toLight',
@@ -1835,6 +2095,13 @@
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_3D, noise);
       gl.uniform1i(uni.noiseField, 0);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, palette);
+      gl.uniform1i(uni.materialCodes, 2);
+      gl.activeTexture(gl.TEXTURE3);
+      gl.bindTexture(gl.TEXTURE_2D, edgeMap);
+      gl.uniform1i(uni.sectionEdges, 3);
+      gl.activeTexture(gl.TEXTURE0);
       const view = camera.getViewProjMatrix(w / h).slice();
       if (stride > 1) {
         // A partial last row or column must not stretch the sampling grid.
@@ -2009,5 +2276,7 @@
     decodeAtlas,
     pulmonaryStudy,
     tissueCoordinates,
+    partFinish,
+    sectionField,
   });
 })(typeof window !== 'undefined' ? window : globalThis);
