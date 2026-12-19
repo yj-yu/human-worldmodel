@@ -4,8 +4,16 @@
 
   const MathLib = studio.Math;
   const { buildSkinModel } = studio.Skin;
-  const { REF_INDEX, REF_DATA, MOTION_PARTS, MOTION_DATA, LUNG_INDEX, LUNG_DATA, CARDIAC_LIGHTING } =
-    studio.AtlasData;
+  const {
+    REF_INDEX,
+    REF_DATA,
+    MOTION_PARTS,
+    MOTION_DATA,
+    LUNG_INDEX,
+    LUNG_DATA,
+    CARDIAC_LIGHTING,
+    CORTICAL_LIGHTING,
+  } = studio.AtlasData;
   // Distances in the cut plane, not on screen. Keep a tile per structure
   // so neighboring bones never imprint their edges onto one another.
   function sectionField(vertices, axis, contours, range = 0.004) {
@@ -2491,6 +2499,139 @@
     return texture;
   }
 
+  // Project the two lateral surfaces separately in a Lambert equal-area
+  // map, with one texture channel per side. Only real near-artery samples
+  // can start a tree. The fine branches are illustrative, not pickable.
+  function corticalRoots(batch, weights) {
+    const { positions: v } = batch.geometry;
+    const candidates = [[], []];
+    for (let i = 0; i < batch.count; i++) {
+      const strength = weights[i * 4];
+      if (strength < 0.306) continue;
+      const x = (v[i * 3] * 1000 + 0.68) / 66;
+      const y = (v[i * 3 + 1] * 1000 - 1644) / 61;
+      const z = (v[i * 3 + 2] * 1000 + 9) / 86;
+      const r = Math.hypot(x, y, z);
+      if (r < 0.696 || Math.abs(x) < 0.115 * r) continue;
+      const s = (66 * Math.sqrt(2 / (1 + Math.abs(x) / r))) / r;
+      candidates[Number(x < 0)].push([z * s, y * s, strength]);
+    }
+    return candidates.map((points) => {
+      const centers = [];
+      points.sort((a, b) => b[2] - a[2]);
+      for (const [x, y, weight] of points) {
+        if (centers.some((c) => (c[0] - x) ** 2 + (c[1] - y) ** 2 < 201)) continue;
+        centers.push([x, y, weight]);
+      }
+      return centers;
+    });
+  }
+  function corticalVessels(batch, n = 2048) {
+    const roots = corticalRoots(batch, corticalWeights(batch));
+    const data = new Uint8Array(n * n * 2);
+    const density = n / 204;
+    let seed = 17093;
+    const unit = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
+      return (seed >>> 0) / 4294967296;
+    };
+    const signed = () => 2 * unit() - 1;
+    // Rasterize short tapered strokes. Their length is measured on the
+    // chart in mm, independent of texture resolution or viewing distance.
+    function stroke(x, y, dx, dy, r, opacity, side) {
+      const a = x * density + 0.5 * n - 0.5,
+        b = y * density + 0.5 * n - 0.5;
+      dx *= density;
+      dy *= density;
+      const radius = r * density,
+        reach = radius + 0.61;
+      const low = Math.ceil(Math.min(a, a + dx) - reach);
+      const high = Math.floor(Math.max(a, a + dx) + reach);
+      const top = Math.ceil(Math.min(b, b + dy) - reach);
+      const bottom = Math.floor(Math.max(b, b + dy) + reach);
+      const inv = 1 / (dx * dx + dy * dy);
+      for (let j = top; j <= bottom; j++) {
+        for (let i = low; i <= high; i++) {
+          const t = Math.max(0, Math.min(1, ((i - a) * dx + (j - b) * dy) * inv));
+          const d2 = (i - a - dx * t) ** 2 + (j - b - dy * t) ** 2;
+          if (d2 >= reach * reach) continue;
+          const cover = Math.min(1, 1.49 * radius, reach - Math.sqrt(d2));
+          const k = (n * j + i) * 2 + side;
+          data[k] = Math.max(data[k], Math.round(cover * opacity * 255));
+        }
+      }
+    }
+    function branch(side, x, y, heading, length, radius, brightness, level) {
+      const phase = unit() * 2 * Math.PI,
+        bend = signed() * 1.07;
+      let angle = heading,
+        wave = 0;
+      let fork = length * (0.17 + 0.11 * unit()),
+        parity = unit() < 0.5 ? 1 : -1;
+      const step = 0.229;
+      for (let d = 0; d < length; d += step) {
+        if (x * x + y * y > 92 * 92) break;
+        const t = d / length;
+        const r = radius * (1 - 0.74 * t);
+        const beat = Math.sin(phase + 1.92 * d);
+        wave = 0.722 * wave + 0.079 * signed();
+        const a = angle + wave + 0.112 * beat + 0.042 * Math.sin(6.75 * d + phase);
+        const dx = step * Math.cos(a),
+          dy = step * Math.sin(a);
+        stroke(x, y, dx, dy, r * (1 + 0.079 * beat), brightness * Math.min(1, (1 - t) * 4.8), side);
+        x += dx;
+        y += dy;
+        angle += step * (bend / length + 0.47 * signed() + 0.118 * Math.sin(0.57 * d + phase));
+        if (d >= fork && level > 0) {
+          const offset = parity * (0.39 + 0.77 * unit());
+          branch(
+            side,
+            x,
+            y,
+            a + offset,
+            length * (0.224 + 0.259 * unit()),
+            r * 0.68,
+            brightness * 0.91,
+            level - 1,
+          );
+          fork += length * (0.15 + 0.17 * unit());
+          angle -= offset * 0.12;
+          parity = -parity;
+        }
+      }
+    }
+    for (let side = 0; side < 2; side++)
+      for (const [x, y, w] of roots[side]) {
+        const base = Math.atan2(y, x) + 0.69 * signed();
+        const scale = 0.669 + w * 0.295;
+        for (let k = 0; k < 3; k++) {
+          const angle = base + 2.094 * k + 0.65 * signed();
+          branch(
+            side,
+            x,
+            y,
+            angle,
+            (14 + 12 * unit()) * scale,
+            (0.102 + 0.083 * unit()) * scale,
+            0.81 + 0.19 * unit(),
+            w > 0.59 ? 3 : 2,
+          );
+        }
+      }
+    return data;
+  }
+  function pialTexture(gl, batch) {
+    const texture = gl.createTexture();
+    const size = 2048;
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, size, size, 0, gl.RG, gl.UNSIGNED_BYTE, corticalVessels(batch, size));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+      gl.texParameteri(gl.TEXTURE_2D, side, gl.CLAMP_TO_EDGE);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    return texture;
+  }
   // Surface codes are shared with the motion and software renderers.
   // Coordinates are mm in the unshifted 4.0 frame. The iris, cornea
   // and lens are separate surfaces, with a real opening at the pupil.
@@ -3096,6 +3237,21 @@
       }
     }
     if (cursor !== bytes.length) throw Error('Cardiac field size mismatch');
+    return out;
+  }
+
+  function corticalWeights(batch) {
+    const bytes = decodeBytes(CORTICAL_LIGHTING);
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const out = new Float32Array(batch.count * 4);
+    let cursor = Math.ceil(batch.count / 8);
+    for (let i = 0; i < batch.count; i++) {
+      if (bytes[i >> 3] & (1 << (i & 7))) {
+        out[i * 4] = view.getFloat32(cursor, true);
+        cursor += 4;
+      }
+    }
+    if (cursor !== bytes.length) throw Error('Cortical field size mismatch');
     return out;
   }
 
@@ -3888,7 +4044,7 @@
     flat in vec3 tissueAxis;
     uniform highp sampler3D noiseField;
     uniform highp usampler2D materialCodes;
-    uniform highp sampler2D sectionEdges,skinDepth,ocularField,serosa;
+    uniform highp sampler2D sectionEdges,skinDepth,ocularField,serosa,pialField;
     uniform vec4 skinUV;
     uniform highp sampler2DShadow shadows;
     uniform highp sampler2D lightDepth;
@@ -3990,7 +4146,7 @@
       vec3 u=cross(y,n),v=cross(n,x);
       float det=dot(x,u);
       vec3 tilt=u*dFdx(bump)+v*dFdy(bump);
-      if(kind>=7&&kind<=12){
+      if(kind>=6&&kind<=12){
         if(abs(det)<1.e-19)return n;
         vec3 grad=tilt/det;
         return normalize(n-grad/(1.+length(grad)*1.72));
@@ -4788,56 +4944,94 @@
         float glow=.792+.163*tissue+.12*m+.079*cell+.048*grain;
         wrap=.413;spec=.018;gloss=.167+.066*cell+.045*wet;
         if(organ==${organs.brain}){
-          // More vascular tint in the depths of the sulci. The denser
-          // blush on the surface follows actual neighboring arteries.
+          // Drive the stronger blush with the closest atlas artery. The
+          // finer pial network is an illustrative surface detail in mm.
           float sulcus=1.-smoothstep(.39,.934,ao);
-          float vessels=cutting?0.:smoothstep(.12,.88,weave.x);
+          float vessels=cutting?0.:smoothstep(.058,.86,weave.x);
           float lobe=noise3(p*.064+cell*.08);
-          vec3 cortex=mix(vec3(.821,.415,.375),vec3(1.,.765,.649),.267+.72*lobe);
-          color=mix(cortex,vec3(.798,.334,.296),sulcus*.36);
-          color=mix(color,vec3(.685,.176,.146),vessels*.60);
+          vec3 cortex=mix(vec3(.809,.405,.371),vec3(1.,.78,.671),.255+.715*lobe);
+          color=mix(cortex,vec3(.747,.293,.271),sulcus*.408);
+          vec3 q=(p+vec3(.68,-18.,-3.))/vec3(66.,61.,86.);
+          float radial=max(length(q),.001);
+          vec3 hemi=q/radial;
+          float coverage=smoothstep(.659,.929,radial)*smoothstep(.03,.212,abs(hemi.x));
+          coverage*=smoothstep(.087,.484,dot(hemi,N))*mix(.76,1.,ao);
+          vec2 uv=.5+hemi.zy*((66./204.)*sqrt(2./(1.+abs(hemi.x))));
+          vec2 branching=texture(pialField,uv).rg;
+          float trace=coverage*(hemi.x<0.?branching.g:branching.r);
+          float red=clamp(.645*trace+.458*vessels,0.,.845);
+          color=mix(color,vec3(.565,.086,.103),red);
           float line=noise3(warp*vec3(1.382,.229,.857)+vec3(.37*m,cell,.83*tissue));
-          color+=vec3(.105,.079,.069)*smoothstep(.372,.798,line);
+          color+=vec3(.103,.076,.067)*smoothstep(.372,.798,line);
           color*=glow;
           if(cutting){
-            float inner=smoothstep(.19,2.89,depth);
-            color=mix(vec3(.64,.316,.294),vec3(.946,.643,.540),inner)*glow;
-            color*=.91+.128*line;
-          }
-          N=organicNormal(N,warp*.229,.086);
-          N=organicNormal(N,p*.784,.137);
-          N=organicNormal(N,p*2.17,.058);
-        }else if(organ==${organs.cerebellum}){
-          // Thin, arcing folia follow the outer lobes. Modulate their
-          // spacing and taper the relief into the central vermis.
-          vec3 d=p-vec3(-.68,-34.,-37.7);
-          float side=abs(d.x);
-          float arch=smoothstep(0.,26.,side);
-          float low=noise3(d*vec3(.044,.064,.039));
-          float fold=d.y-.147*d.z+1.81*arch+3.96*(low-.5)
-                    +1.23*(tissue-.5)+.32*(m-.5);
-          float reach=length(vec2(d.z-.066*side, (side-21.)*.5));
-          float phase=fold*2.22+32.*atan(fold,11.+reach)+d.z*.33+2.87*tissue;
-          float width=fwidth(phase);
-          float resolved=1.-smoothstep(1.07,3.95,width);
-          float folia=pow(.5+.5*cos(phase),4.03)*resolved;
-          float major=pow(.5+.5*cos(phase*.214+.97*low),4.6);
-          float crease=folia*(.766+.202*arch)+.48*major;
-          color=mix(vec3(.941,.656,.515),vec3(.572,.218,.197),
-                    .277*(1.-arch)+.593*crease);
-          color*=glow*(.928+.128*low);
-          N=organicNormal(N,warp*vec3(.65,1.79,1.04),.168);
-          if(cutting){
-            // Vary the cortical rim using the actual distance to the
-            // tissue boundary. The source does not resolve individual tracts.
-            float threads=noise3(vec3(d.x*.24,d.y*.787-d.z*.214,d.z*.253)+tissue);
-            float pale=smoothstep(.57,1.78,depth+.612*(tissue-.5)+.41*(threads-.5));
-            vec3 core=mix(vec3(.708,.302,.257),vec3(1.048,.839,.642),pale);
-            color=core*glow*(.84+.186*threads+.1*m);
+            // Cortical bands are measured inwards from the actual cut.
+            float layer=depth+.24*(grain-.5)+.57*(m-.5);
+            float inner=smoothstep(.15,2.87,layer);
+            float band=1.-smoothstep(.04,.29,abs(layer-1.33-.35*tissue));
+            float outer=1.-smoothstep(.08,.413,depth);
+            color=mix(vec3(.635,.299,.285),vec3(.968,.653,.541),inner)*glow;
+            color+=vec3(.083,.067,.058)*band+vec3(.08,.076,.062)*outer;
+            color*=.89+.158*line;
           }else{
-            N=microNormal(N,-.000112*crease-.000157*major+.000057*m);
+            N=microNormal(N,.000042*trace+.000089*vessels+.000029*m);
+            N=organicNormal(N,warp*.229,.086);
+            N=organicNormal(N,p*.784,.137);
+            N=organicNormal(N,p*2.17,.058);
           }
-          spec=.014;gloss=.244;
+        }else if(organ==${organs.cerebellum}){
+          // Folia wrap in the sagittal direction around the two sides
+          // of the cerebellum. Follow the arch from the vermis toward the
+          // hemispheres instead of projecting stripes through the volume.
+          vec3 d=p-vec3(-.68,-33.,-37.7);
+          float side=abs(d.x);
+          float arch=smoothstep(2.,25.,side);
+          float edge=smoothstep(31.,53.,side);
+          float low=noise3(d*vec3(.045,.066,.071));
+          float base=d.y+7.8*arch-1.5*edge-1.2;
+          float stretch=1.+.33*arch;
+          vec2 curve=vec2(-d.z-1.3*arch,(base-.083*d.z)*stretch);
+          float radius=max(.01,length(curve));
+          float phi=atan(curve.y,curve.x)+.009*side-.014*max(0.,side-26.)
+            +.174*(low-.5)+.047*(tissue-.5)+.0077*(m-.5);
+          // Integral angular frequencies meet at the seam. The width of
+          // the projected arc determines which folds a pixel can resolve.
+          float major=11.*phi+2.73*low+.169*side-.053*radius;
+          float lobe=sin(major);
+          float phase=79.*phi+1.94*lobe+2.14*tissue+.063*radius+.045*side;
+          float detail=2.*phase+3.74*low+3.18*m;
+          vec2 tangent=vec2(-curve.y,curve.x)/radius;
+          float sampleArc=length(vec2(dot(tangent,dFdx(curve)),dot(tangent,dFdy(curve))));
+          float width=(82.+19.*cos(major))*sampleArc/radius;
+          float arc=smoothstep(3.4,13.,radius);
+          float folds=arc*(1.-smoothstep(.94,2.98,width));
+          float fine=arc*(1.-smoothstep(.61,1.68,width));
+          float folia=pow(.5+.5*cos(phase),3.39)*folds;
+          float secondary=pow(.5+.5*cos(detail),3.75)*fine;
+          float crease=pow(.5+.5*cos(major),7.38)*arc;
+          float furrow=.557*folia+.187*secondary+.427*crease+.096*(1.-folds);
+          color=mix(vec3(.973,.69,.579),vec3(.55,.164,.164),
+                    .093*(1.-arch)+.87*furrow+.114*low);
+          color*=glow*(.902+.171*low+.036*tissue);
+          if(cutting){
+            // The branching silhouette comes from the mesh. The pale core
+            // and bands distinguish the tissues without implying tractography.
+            float threads=noise3(vec3(d.x*.24,d.y*.787-d.z*.214,d.z*.253)+tissue);
+            float soft=depth+.65*(tissue-.5)+.34*(threads-.5)+.16*(grain-.5);
+            float pale=smoothstep(.56,1.62,soft);
+            float limen=1.-smoothstep(.035,.321,abs(soft-.648));
+            vec3 core=mix(vec3(.69,.31,.28),vec3(1.055,.883,.71),pale);
+            core-=vec3(.098,.09,.08)*limen;
+            color=core*glow*(.841+.18*threads+.102*m);
+          }else{
+            // An analytic slope avoids differentiating a screen derivative.
+            vec3 dir=vec3(0.,stretch*tangent.y,-tangent.x-.083*stretch*tangent.y);
+            float slope=(.083+1.07*folia)*sin(phase)*folds+.256*secondary*sin(detail)
+                       +.887*crease*lobe;
+            N=normalize(N-(dir-dot(dir,N)*N)*slope);
+            N=organicNormal(N,d*vec3(.65,1.83,1.11),.149);
+          }
+          spec=.014;gloss=.258;
         }else if(organ==${organs.brainstem}){
           float height=p.y+.275*p.z;
           float bundle=noise3(vec3(p.x*1.254,height*.106,(p.z-.17*height)*1.35)+tissue*.83);
@@ -5160,7 +5354,16 @@
           if (known !== undefined) return known;
           const at = next++;
           shared.set(key, at);
-          for (let d = 0; d < 3; d++) xyz[3 * at + d] = ((xyz[3 * a + d] + xyz[3 * b + d]) >> 1) + delta();
+          // Match pack_edge in tools/atlas/build_atlas.py. The common
+          // corrections are three base-six digits biased by two.
+          const code = source[cursor++];
+          const small = code < 216;
+          const dx = small ? Math.floor(code / 36) - 2 : code === 255 ? delta() : code - 235;
+          const dy = small ? (Math.floor(code / 6) % 6) - 2 : delta();
+          const dz = small ? (code % 6) - 2 : delta();
+          xyz[3 * at] = ((xyz[3 * a] + xyz[3 * b]) >> 1) + dx;
+          xyz[3 * at + 1] = ((xyz[3 * a + 1] + xyz[3 * b + 1]) >> 1) + dy;
+          xyz[3 * at + 2] = ((xyz[3 * a + 2] + xyz[3 * b + 2]) >> 1) + dz;
           uv[2 * at] = part.id;
           uv[2 * at + 1] = source[cursor++] / 255;
           return at;
@@ -5714,6 +5917,7 @@
       palette,
       skinField,
       eyeField,
+      pia,
       liningField,
       edgeMap,
       contextPass,
@@ -5759,6 +5963,7 @@
       }
       const families = new Map();
       eyeField = null;
+      pia = null;
       detail = (kind, distant) => {
         const key = distant ? 'distant vessels' : kind;
         if (!families.has(key))
@@ -5808,7 +6013,7 @@
                             ? wallWeights(batch)
                             : coronaryField(batch, groups)
                           : batch.group === 'brain' && batch === groups.get('brain')
-                            ? vesselField(batch, groups, ['cerebral arteries'], 0.00245)
+                            ? corticalWeights(batch)
                             : null;
             mesh = renderer.uploadMesh(fibers ? { ...surface, fibers } : surface);
             return mesh;
@@ -6054,6 +6259,16 @@
             gl.activeTexture(gl.TEXTURE0);
           }
           gl.uniform1i(uni.serosa, coat ? 8 : 3);
+        }
+        if (uni.pialField) {
+          const visible = batches.some((b) => b.batch.group === 'brain' && b.alpha >= 0.13);
+          if (visible) {
+            gl.activeTexture(gl.TEXTURE9);
+            if (!pia) pia = pialTexture(gl, groups.get('brain'));
+            gl.bindTexture(gl.TEXTURE_2D, pia);
+            gl.activeTexture(gl.TEXTURE0);
+          }
+          gl.uniform1i(uni.pialField, visible ? 9 : 3);
         }
         if (uni.ocularField) {
           gl.activeTexture(gl.TEXTURE6);
@@ -6330,6 +6545,9 @@
     coronaryField,
     cardiacField,
     wallWeights,
+    corticalWeights,
+    corticalRoots,
+    corticalVessels,
     valveCoordinates,
     vesselField,
     layoutLiver,

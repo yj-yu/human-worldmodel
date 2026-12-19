@@ -242,6 +242,13 @@ CARDIAC_EDGES = {
 }
 
 
+# Large cortical gyri and hemispheric white matter have edges over a
+# centimetre long in the source. Keep each sample and refine the edges.
+# The densely sampled brainstem, tentorium and thin commissures retain
+# their original connectivity. Every neural surface gets a packing check.
+CEREBRAL_EDGES = {"brain": 0.173, "deep brain": 0.109, "ventricles": 0.091, "cerebellum": 0.174}
+
+
 def ventricular_seam(v, f):
     """Match the subdivisions on two sides of a 0.2033 mm seam in FJ2428."""
     # Five collinear points run from A to E. The two walls use A-C-D-E
@@ -351,6 +358,9 @@ def simplify(v, f, part: Part):
     g = part.surface
     if part.region in CARDIAC_EDGES:
         return split_edges(v, f, max_offset=CARDIAC_EDGES[part.region])
+    if g == "brain":
+        limit = 0.122 if part.id in ("FJ1758", "FJ1806") else CEREBRAL_EDGES.get(part.region)
+        return split_edges(v, f, max_offset=limit) if limit is not None else (v, f)
     if part.region in SKELETAL:
         return skeletal_surface(part, v, f)
     if part.region == "digestive":
@@ -368,7 +378,7 @@ def simplify(v, f, part: Part):
     # and shared boundaries of liver segments.
     if dense_tissue(part) or eye_mesh(part) or part.id in LARYNX or g in (
         "skin", "arteries", "veins",
-        "lung", "bronchi", "airway", "brain", "liver", "bile",
+        "lung", "bronchi", "airway", "liver", "bile",
     ) or part.region in ("spleen", "bile"):
         return v, f
     if g in ("aortic", "pulmonary", "caval", "pulmonary vein", "kidney", "urinary"):
@@ -418,8 +428,8 @@ def display_mesh(part: Part, blob: bytes) -> Mesh:
         units = 10000
     if part.id in ORAL_PARTS:
         units = 40000  # two splits, retaining fractional edge midpoints
-    cardiac = part.region in CARDIAC_EDGES
-    raw = dense_tissue(part) or cardiac or part.region in SKELETAL or part.region == "digestive"
+    adaptive = dense_tissue(part) or part.region in CARDIAC_EDGES or part.surface == "brain"
+    raw = adaptive or part.region in SKELETAL or part.region == "digestive"
     if raw:
         # Validate each subtriangle against its original face, including
         # integer packing and the WebGL Float32 conversion to metres.
@@ -428,7 +438,7 @@ def display_mesh(part: Part, blob: bytes) -> Mesh:
         # If a very narrow source triangle needs finer coordinates, raise
         # precision for its mesh alone. The motion approximation is independent.
         grids = (32, 10000) if units == 32 else (units,)
-        if dense_tissue(part) or cardiac:
+        if adaptive:
             grids = (32, 64, 128, 256, 512, 1024, 2048, 4096, 10000)
         for precision in grids:
             quantized = np.round((vs + ORIGIN) * precision)

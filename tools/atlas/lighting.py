@@ -135,6 +135,31 @@ def bake_heart(assets, atlas):
     return subprocess.check_output(["node"], cwd=assets, input=(atlas + program).encode("utf-8"))
 
 
+def bake_cortex(assets, atlas):
+    """Preserve the cortical artery weights in final vertex order."""
+    program = """
+    require('./hwm_math.js');
+    require('./hwm_skin_model.js');
+    require('./hwm_atlas_renderer.js');
+    const renderer = globalThis.HWMStudio.AtlasRenderer;
+    const {groups} = renderer.decodeAtlas();
+    const surface = groups.get('brain');
+    const field = renderer.vesselField(surface,groups,['cerebral arteries'],.00245);
+    // Most vertices are outside the reach of an artery. Store a presence
+    // bit followed by the exact values at the remaining vertices.
+    let cursor = Math.ceil(surface.count/8);
+    const bytes = Buffer.alloc(cursor+surface.count*4);
+    for(let i=0;i<surface.count;i++){
+      const value=field[i*4];
+      if(!value)continue;
+      bytes[i>>3]|=1<<(i&7);
+      cursor=bytes.writeFloatLE(value,cursor);
+    }
+    process.stdout.write(bytes.subarray(0,cursor));
+    """
+    return subprocess.check_output(["node"], cwd=assets, input=(atlas + program).encode("utf-8"))
+
+
 def bake_skin(assets):
     """Run the same procedural model as the UI, with the baked lighting disabled."""
     program = """

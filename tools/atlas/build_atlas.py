@@ -15,7 +15,7 @@ import numpy as np
 
 from artwork import chapter_images
 from geometry import ORIGIN, Mesh, dense_tissue, display_mesh, lung_meshes, motion_mesh, read_parts
-from lighting import bake, bake_heart, bake_skin
+from lighting import bake, bake_cortex, bake_heart, bake_skin
 
 ASSETS = Path(__file__).resolve().parents[2] / "src/human_worldmodel/studio3d/assets"
 HEADER = """// BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
@@ -26,7 +26,7 @@ HEADER = """// BodyParts3D, © The Database Center for Life Science licensed und
   'use strict';
   const studio=root.HWMStudio=root.HWMStudio||{};
 """
-FOOTER = """  studio.AtlasData=Object.freeze({REF_INDEX,REF_DATA,MOTION_PARTS,MOTION_DATA,LUNG_INDEX,LUNG_DATA,FMA_INDEX,SKIN_LIGHTING,CARDIAC_LIGHTING,chapterImages});
+FOOTER = """  studio.AtlasData=Object.freeze({REF_INDEX,REF_DATA,MOTION_PARTS,MOTION_DATA,LUNG_INDEX,LUNG_DATA,FMA_INDEX,SKIN_LIGHTING,CARDIAC_LIGHTING,CORTICAL_LIGHTING,chapterImages});
 })(typeof window!=='undefined'?window:globalThis);
 """
 
@@ -104,6 +104,23 @@ def pack(vertices, light, faces, oriented=None, traversal=None):
     return out, data
 
 
+def pack_edge(out, x, y, z):
+    """Encode signed offsets from the floor of the integer midpoint."""
+    # Six frequent values per axis fit in the first 216 byte values.
+    if -2 <= x <= 3 and -2 <= y <= 3 and -2 <= z <= 3:
+        out.append((x + 2) * 36 + (y + 2) * 6 + (z + 2))
+        return
+    # Keep x in the escape byte when possible. Only the last code needs
+    # a separate variable-length x. Preserve the other axes exactly.
+    if -19 <= x <= 19:
+        out.append(x + 235)
+    else:
+        out.append(255)
+        zigzag(out, x)
+    zigzag(out, y)
+    zigzag(out, z)
+
+
 def pack_refinement(mesh, entry):
     """Predict each shared midpoint from its two packed endpoints, exactly."""
     # A source face is replaced by four faces per split. Rebuild connectivity
@@ -127,8 +144,7 @@ def pack_refinement(mesh, entry):
         residuals = points[n:last] - (points[p] + points[q]) // 2
         order = np.argsort(first)
         for row, light in zip(residuals[order].tolist(), mesh.light[n:last][order].tolist(), strict=True):
-            for component in row:
-                zigzag(data, component)
+            pack_edge(data, *row)
             data.append(light)
         x, y, z = faces.T
         u, w, t = inv.ravel().reshape(-1, 3).T + n
@@ -281,8 +297,10 @@ def build(directory: Path) -> str:
     script += "\n" + const("FMA_INDEX", concept_index(directory, [m.part.id for m in meshes]))
     script += "\n  " + const("SKIN_LIGHTING", bake_skin(ASSETS))
     print("Baking cardiac wall shading", flush=True)
-    geometry = script + "const CARDIAC_LIGHTING='',chapterImages={};\n" + FOOTER
+    geometry = script + "const CARDIAC_LIGHTING='',CORTICAL_LIGHTING='',chapterImages={};\n" + FOOTER
     script += "\n  " + const("CARDIAC_LIGHTING", bake_heart(ASSETS, geometry))
+    print("Baking cortical artery shading", flush=True)
+    script += "\n  " + const("CORTICAL_LIGHTING", bake_cortex(ASSETS, geometry))
     print("Rendering chapter thumbnails", flush=True)
     images = chapter_images(ASSETS, script + "const chapterImages={};\n" + FOOTER)
     return script + "\n  " + const("chapterImages", images) + "\n" + FOOTER

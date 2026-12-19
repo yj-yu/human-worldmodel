@@ -89,7 +89,7 @@ assert.equal(REF_INDEX.length, 2234);
 assert.equal(MOTION_PARTS.length, REF_INDEX.length);
 const triangleCount = (atlas) => atlas.parts.reduce((n, p) => n + p.m, 0);
 assert.ok(triangleCount(reduced) < triangleCount(ref) * 0.25);
-assert.ok(triangleCount(ref) >= 8_359_616);
+assert.ok(triangleCount(ref) >= 9_340_190);
 assert.ok(triangleCount(reduced) < 150_000);
 assert.equal(ref.groups.get('pectorals').triangles, 20992);
 // The 16-bit escape in the stream encodes a distance, not a vertex ID.
@@ -107,12 +107,15 @@ for (const [name, count, triangles] of [['arteries', 281, 677_520], ['veins', 25
 }
 
 // The thin mesenteries and oral structures have their own precision.
-// Bones, discs and cardiac structures must survive position quantization.
+// Bones, discs, the heart and brain must survive position quantization.
 for (const [group, count, triangles] of [
   ['arm bones',64,340662], ['leg bones',64,323944], ['pelvis',2,75296],
   ['spine',25,297282], ['discs',23,54134], ['thorax',41,194110],
   ['heart',8,267136], ['valves',11,139112], ['chamber',4,27792],
   ['coronary',54,109392], ['cardiac vein',7,17544],
+  ['brain',63,543952], ['white matter',10,285720], ['deep brain',16,170944],
+  ['brainstem',8,56392], ['cerebellum',2,190800], ['ventricles',6,193520],
+  ['meninges',1,21924],
 ]) {
   const batch = ref.groups.get(group);
   assert.equal(batch.parts.length, count);
@@ -244,6 +247,9 @@ for (const key of Object.keys(AnatomyBook.vascularRegions)) {
   const pose = AnatomyBook.vascularView(key, .57);
   assert.ok(pose.target.every(Number.isFinite) && pose.radius > 0);
 }
+for (const key of ['FJ1780', 'FJ1828', 'FJ1758', 'FJ1806']) {
+  assert.ok(REF_INDEX.find(row => row[0] === key)[7] >= 1024, key);
+}
 const arterial = ref.groups.get('cerebral arteries');
 assert.equal(arterial.parts.length, 149);
 assert.equal(arterial.triangles, 177838);
@@ -255,6 +261,33 @@ for (const atlas of [ref, reduced]) {
   assert.ok(field.every((v) => v >= 0 && v <= 1));
   assert.ok(field.some((v) => v > 0.6));
   assert.ok(field.every((v, i) => i % 4 === 0 || v === 0));
+  if (atlas === ref) {
+    assert.deepEqual(AtlasRenderer.corticalWeights(brain), field);
+    const roots = AtlasRenderer.corticalRoots(brain, field);
+    assert.equal(roots.length, 2);
+    for (const side of roots) {
+      assert.ok(side.length >= 35);
+      side.forEach(([x, y, strength], i) => {
+        assert.ok(x*x + y*y < 94*94 && strength >= 0.306 && strength <= 1);
+        for (const [a,b] of side.slice(0, i)) assert.ok((a-x)**2+(b-y)**2 >= 201);
+      });
+    }
+    // Each hemisphere has its own texture channel, with a clear margin
+    // for bilinear sampling around the outside of its equal-area chart.
+    const vessels = AtlasRenderer.corticalVessels(brain, 512);
+    assert.equal(vessels.length, 512*512*2);
+    const ink = [0, 0];
+    let different = 0;
+    for (let i = 0; i < 512*512; i++) {
+      const a=vessels[i*2], b=vessels[i*2+1];
+      if (a || b) assert.ok((i%512-255.5)**2+((i>>9)-255.5)**2 < 240**2);
+      ink[0]+=a;
+      ink[1]+=b;
+      if (a!==b) different++;
+    }
+    assert.ok(different > 15_000);
+    assert.ok(ink.every(v => v > 350_000 && v < 3_000_000));
+  }
 }
 
 // Valve frames follow each leaflet on the stationary and motion meshes.
