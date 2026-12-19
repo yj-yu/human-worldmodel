@@ -1,3 +1,6 @@
+// HRA, 3D Reference Organ for Kidney, Male, Left and Right v1.3, K. Browne & H. Schlehlein, 2024.
+// DOI 10.48539/HBM759.JKKF.434 and 10.48539/HBM364.QTSC.334
+// Derived from NLM Visible Human Male. Adapted under CC BY 4.0 (creativecommons.org/licenses/by/4.0/).
 // BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
 // BodyParts3D, Copyright© The Database Center for Life Science, licensed under CC BY 4.0 (lung study, 3.0).
 // Modified and packed by tools/atlas/build_atlas.py. See tools/atlas/README.md for changes and sources.

@@ -11,6 +11,8 @@
     MOTION_DATA,
     LUNG_INDEX,
     LUNG_DATA,
+    RENAL_INDEX,
+    RENAL_DATA,
     CARDIAC_LIGHTING,
     CORTICAL_LIGHTING,
   } = studio.AtlasData;
@@ -141,7 +143,11 @@
       point[Y] = y;
       triangles.push(point[0], point[1], point[2], id);
     }
-    const bodies = parts.some((p) => p.sections) ? parts.flatMap((p) => p.sections || [p]) : parts;
+    const bodies = parts[0]?.renalStudy
+      ? renalSections(parts)
+      : parts.some((p) => p.sections)
+        ? parts.flatMap((p) => p.sections || [p])
+        : parts;
     for (const part of bodies) {
       if (part.key === 'FJ3553') continue; // The source vessel has an open end.
       if (!mesh.projected && (part.bounds.max[axis] <= depth || part.bounds.min[axis] >= depth)) continue;
@@ -255,7 +261,21 @@
   // Root, bone and gingiva overlap in the source. Rank only the cut
   // faces so coplanar fragments cannot alternate as the camera turns.
   const cutRank = (finish) =>
-    finish === 1 ? -1 : finish === 32 ? 1 : finish >= 40 && finish <= 43 ? finish - 39 : 0;
+    finish >= 70 && finish <= 75
+      ? finish === 70
+        ? 0
+        : finish === 71
+          ? 3
+          : finish <= 73
+            ? 2
+            : 1
+      : finish === 1
+        ? -1
+        : finish === 32
+          ? 1
+          : finish >= 40 && finish <= 43
+            ? finish - 39
+            : 0;
   // Preserve each swept wall on the plane, even where the two
   // sheaths meet. Both belong to one selectable follicle.
   function wallLabels(geometry, vertices, contours) {
@@ -294,10 +314,12 @@
         const neural = organ >= organs.brain && organ <= organs.ventricles;
         const kidney = organ === organs.kidney;
         const disc = batch.group === 'discs';
+        const renal = batch.kind === 14;
         const fibrous = batch.kind === 3 || batch.kind === -1;
         const shaft = batch.group === 'skin-shaft';
         const sheath = batch.group === 'skin-follicle';
         const contours =
+          renal ||
           fibrous ||
           shaft ||
           sheath ||
@@ -324,21 +346,36 @@
                     angled ? cut.planar : vertices,
                     d,
                     contours,
-                    shaft ? 0.000065 : kidney ? 0.015 : organ === organs.digestive ? gutRange : 0.004,
+                    shaft
+                      ? 0.000065
+                      : kidney
+                        ? 0.015
+                        : renal
+                          ? 0.009
+                          : organ === organs.digestive
+                            ? gutRange
+                            : 0.004,
                   );
-            const ranked = batch.group === 'skull' || batch.group === 'digestive' || batch.group === 'heart';
+            const ranked =
+              renal || batch.group === 'skull' || batch.group === 'digestive' || batch.group === 'heart';
             let uv = disc ? discCoordinates(batch, vertices) : tile?.coords;
             if (sheath) {
               uv = wallLabels(batch.geometry, vertices, contours);
-            } else if (fibrous) {
+            } else if (fibrous || renal) {
               // Locations 4 and 1 carry the edge map and the local fiber
               // direction. Cap normals themselves come from the plane.
               const axes = new Map(
-                batch.parts.map((p) => [p.id, { axis: frames.get(p.key).axis, tendon: tendonRanges.get(p.key) }]),
+                batch.parts.map((p) => [
+                  p.id,
+                  renal
+                    ? { axis: p.tip || stationary, rank: cutRank(partFinish(p)[3]) }
+                    : { axis: frames.get(p.key).axis, tendon: tendonRanges.get(p.key) },
+                ]),
               );
               uv = new Float32Array(count * 7);
               for (let j = 0; j < count; j++) {
-                const { axis, tendon } = axes.get(vertices[j * 4 + 3]);
+                const { axis, tendon, rank } = axes.get(vertices[j * 4 + 3]);
+                uv[7 * j + 2] = rank || 0;
                 uv[7 * j] = tile.coords[2 * j];
                 uv[7 * j + 1] = tile.coords[2 * j + 1];
                 uv[7 * j + 3] = tendon?.(vertices[4 * j + 1]) || 0;
@@ -360,13 +397,13 @@
               gl.enableVertexAttribArray(4);
               gl.vertexAttribPointer(
                 4,
-                disc || fibrous || sheath ? 4 : ranked ? 3 : 2,
+                disc || fibrous || renal || sheath ? 4 : ranked ? 3 : 2,
                 gl.FLOAT,
                 false,
-                fibrous ? 28 : 0,
+                fibrous || renal ? 28 : 0,
                 0,
               );
-              if (fibrous) {
+              if (fibrous || renal) {
                 gl.enableVertexAttribArray(1);
                 gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 16);
               }
@@ -1319,6 +1356,8 @@
       slices = [];
     const neural = neuralMaterial(noise);
     const pulmonary = pulmonaryMaterial(noise, cells);
+    const kidneys = renalSoftware(noise, cells),
+      renalParts = [];
     const sample = { red: 0, green: 0, blue: 0, light: 0, shine: 0 };
     function load(batch) {
       if (meshes.has(batch)) return meshes.get(batch);
@@ -1349,6 +1388,7 @@
       meshes.set(batch, data);
       for (const part of batch.parts) {
         sources[part.id] = data;
+        if (part.renalStudy) renalParts[part.id] = part;
         if (batch.group === 'chamber') casts[part.id] = chamberColors[part.key];
       }
       return data;
@@ -1420,7 +1460,12 @@
             shine = 53 * max(0, min(1, half)) ** 52 + 24 * max(0, min(1, side)) ** 86;
             shine *= min(1, light * 1.21);
           }
-          if (data.lung) {
+          if (renalParts[ids[offset]]) {
+            sample.light = light;
+            sample.shine = shine;
+            kidneys(sample, renalParts[ids[offset]], pixel, X + 28, Y + 1298, Z + 40, slice, i, a, b, c);
+            ({ red, green, blue, light, shine } = sample);
+          } else if (data.lung) {
             sample.light = light;
             sample.shine = shine;
             pulmonary.shade(
@@ -1841,6 +1886,72 @@
     return { shade };
   }
 
+  // The software renderer traces toward each HRA papilla in the same
+  // unshifted millimetres as the GPU. No screen-space stripe textures.
+  function renalSoftware(noise, cells) {
+    const { lerp, smoothstep } = MathLib;
+    return (sample, part, pixel, x, y, z, slice, i, a, b, c) => {
+      const { role, tip } = part;
+      const depth = slice ? contourDepth(slice.edges, i / 2, a, b, c, 9) : 9;
+      const edge = 1 - smoothstep(0, 0.42 + 0.27 * pixel, depth);
+      const wash = noise(0.072 * x, 0.072 * y, 0.072 * z);
+      const patch = noise(0.313 * x + 0.57 * wash, 0.313 * y + 0.57 * wash, 0.313 * z + 0.57 * wash);
+      const grain = noise(x * 1.621 + 0.44 * patch, y * 1.621 + 0.44 * patch, z * 1.621 + 0.44 * patch);
+      const fine = noise(x * 5.14, y * 5.14, z * 5.14);
+      let red, green, blue;
+      if (slice) {
+        sample.shine = 0;
+        sample.light = 1;
+      }
+      if (role === 'pyramid' || role === 'papilla') {
+        const dx = x - 1000 * tip[0],
+          dy = y - 1000 * tip[1],
+          dz = z - 1000 * tip[2];
+        const radius = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        const w = (7 + 0.067 * radius) / Math.max(0.74, radius) + 0.025;
+        const u = dx * w + 0.075 * wash,
+          v = dy * w + 0.075 * noise(0.17 * x, 0.17 * y, 0.17 * z),
+          t = dz * w + 0.075 * patch;
+        const cones = noise(1.79 * u, 1.79 * v, 1.79 * t);
+        const fibers = noise(3.62 * u + 0.22 * cones, 3.62 * v + 0.22 * cones, 3.62 * t + 0.22 * cones);
+        const silk = noise(9.68 * u + 0.32 * fibers, 9.68 * v + 0.32 * fibers, 9.68 * t + 0.32 * fibers);
+        const tone = 0.41 * cones + 0.28 * fibers + 0.21 * silk + 0.1 * fine;
+        const line = smoothstep(0.2, 0.8, tone);
+        const tipFade = role === 'papilla' ? 1 : 0.69 * (1 - smoothstep(2.4, 8.64, radius));
+        const core = 0.767 + 0.233 * smoothstep(0.073, 1.3, depth);
+        red = lerp(114 + 124 * line, 237 + 24 * fine, tipFade) * core + 19 * edge;
+        green = lerp(35 + 94 * line, 158 + 57 * grain, tipFade) * core + 13 * edge;
+        blue = lerp(38 + 49 * line, 89 + 51 * grain, tipFade) * core + 8 * edge;
+        sample.shine *= 0.57;
+      } else if (role === 'capsule' || (role === 'cortex' && !slice)) {
+        const lace = cells(x * 0.221 + 1.38 * wash, y * 0.221 + 0.67 * patch, z * 0.221 + 1.44 * wash).margin;
+        const veil = (1 - smoothstep(0.02, 0.117 + 0.08 * pixel, lace)) * smoothstep(0.43, 0.72, patch);
+        const band = noise(x * 0.73 + 0.67 * wash, y * 0.132 + 0.48 * patch, z * 0.69);
+        const tone = 0.41 * wash + 0.33 * patch + 0.174 * band + 0.086 * grain;
+        const layer = slice ? 0.68 : role === 'capsule' ? 0.117 : 0.26;
+        red = lerp(115 + 119 * tone, 249, layer) + 23 * veil;
+        green = lerp(26 + 79 * tone, 155, layer) + 19 * veil;
+        blue = lerp(21 + 58 * tone, 104, layer) + 15 * veil;
+        sample.light *= 0.847 + 0.121 * band + 0.117 * grain + 0.061 * fine;
+      } else {
+        const dots = cells(x * 1.73 + 0.33 * patch, y * 1.51 + 0.33 * patch, z * 1.61 + 0.33 * patch).radial;
+        const close = 1 - smoothstep(0.059, 0.32, pixel);
+        const pit = (1 - smoothstep(0.044, 0.195 + 0.71 * pixel, dots)) * (0.21 + 0.79 * close);
+        const roll = smoothstep(0.25, 7.74, depth + 0.65 * patch);
+        const tone = 0.24 * wash + 0.31 * patch + 0.31 * grain + 0.14 * fine;
+        const tint = (0.576 + 0.83 * tone) * (0.833 + 0.167 * smoothstep(0.17, 0.97, depth)) * (1 - 0.41 * pit);
+        const pale = role === 'cortex' ? 0.115 : role === 'column' ? 0.559 : 0.923;
+        red = lerp(164 + 66 * roll, 259, pale) * tint + 25 * edge;
+        green = lerp(45 + 39 * roll, 142 + 68 * roll, pale) * tint + 19 * edge;
+        blue = lerp(31 + 24 * roll, 94 + 34 * roll, pale) * tint + 9 * edge;
+        sample.shine *= 0.63;
+      }
+      sample.red = red;
+      sample.green = green;
+      sample.blue = blue;
+    };
+  }
+
   // When WebGL2 is unavailable, project the *same* indexed anatomy into
   // a Canvas2D image on demand. The depth and ID buffers stay in bottom-left
   // coordinates so a label, a click, and the visible surface agree.
@@ -1849,6 +1960,7 @@
       groups,
       reduced,
       lungs,
+      renal,
       microGroups,
       tissueInMotion,
       visibleBatches,
@@ -2195,7 +2307,7 @@
       const exterior = batch.kind === 1;
       const lobe = batch.parts[0].isLobe;
       const guide =
-        ((batch.group === 'digestive' || batch.group === 'heart') && alpha < 0.13) ||
+        ((batch.group === 'digestive' || batch.group === 'heart' || batch.kind === 14) && alpha < 0.13) ||
         (lobe && alpha < 0.13) ||
         ((arterialView === 1 || (neuralColors && alpha < 0.13)) && batch.kind === 6) ||
         (abdominalView > 1 && alpha < 0.13);
@@ -2215,6 +2327,7 @@
           ((neuralColors && batch.kind === 6) ||
             batch.group === 'digestive' ||
             batch.kind === 13 ||
+            batch.kind === 14 ||
             (batch.kind === 0 && !lobe) ||
             batch.kind === 2 ||
             (abdominalView === 1 && batch.group === 'liver') ||
@@ -2268,7 +2381,9 @@
         const muscle = batch.kind === 3 || batch.kind === -1;
         const hair = paint.skin && (batch.group === 'skin-shaft' || batch.group === 'skin-follicle');
         const wall =
-          paint.deferred && organDetail && (batch.group === 'heart' || batch.kind === 6 || batch.kind === 0);
+          paint.deferred &&
+          organDetail &&
+          (batch.group === 'heart' || batch.kind === 6 || batch.kind === 14 || batch.kind === 0);
         const outlines = batch.group === 'digestive' || muscle || hair || wall ? [] : null;
         const projected = angled && obliqueSection(batch.geometry, selected, plane, 0, shift, outlines);
         const cut = angled
@@ -2279,7 +2394,12 @@
         if (paint.skin) skin.section(batch.parts[0], cut, clipAxis, outlines);
         else if (paint.deferred && organDetail) {
           const field = wall
-            ? sectionField(angled ? projected.planar : cut, angled ? 2 : clipAxis, outlines)
+            ? sectionField(
+                angled ? projected.planar : cut,
+                angled ? 2 : clipAxis,
+                outlines,
+                batch.kind === 14 ? 0.009 : 0.004,
+              )
             : null;
           organsView.section(selected, cut, field);
         } else if (outlines) paint.section = sectionField(cut, clipAxis, outlines, muscle ? 0.004 : gutRange);
@@ -2354,17 +2474,19 @@
     }
     function render(camera, opt) {
       const moving = !!opt.motion && !opt.plane && !opt.only && !opt.flow;
-      const visible = opt.lung
-        ? moving
-          ? lungs.motion
-          : lungs.groups
-        : opt.study
+      const visible = opt.renal
+        ? renal.groups
+        : opt.lung
           ? moving
-            ? tissueInMotion()
-            : microGroups
-          : moving && !opt.keepDetail
-            ? reduced
-            : groups;
+            ? lungs.motion
+            : lungs.groups
+          : opt.study
+            ? moving
+              ? tissueInMotion()
+              : microGroups
+            : moving && !opt.keepDetail
+              ? reduced
+              : groups;
       const { part, batches } = visibleBatches(visible, opt, false);
       const w = Math.max(1, canvas.clientWidth),
         h = Math.max(1, canvas.clientHeight);
@@ -2376,7 +2498,8 @@
         !opt.where &&
         !opt.trace &&
         batches.length > 0 &&
-        (opt.lung ||
+        (opt.renal ||
+          opt.lung ||
           (camera.radius < 0.62 &&
             (batches.every((b) => cardiac.includes(b.batch.group)) ||
               batches.every(
@@ -2599,6 +2722,159 @@
     }
     return field;
   }
+  // 3D Reference Organ for Kidney, Male, Left and Right v1.3 (HRA).
+  // K. Browne & H. Schlehlein, 2024. CC BY 4.0. The native frame
+  // is separate from both BodyParts3D reconstructions.
+  const renalFinishes = {
+    capsule: [171, 63, 50, 70],
+    cortex: [205, 103, 72, 71],
+    column: [227, 145, 97, 72],
+    hilum: [246, 200, 142, 73],
+    pyramid: [174, 67, 65, 74],
+    papilla: [255, 210, 146, 75],
+  };
+  function renalAtlas(firstId) {
+    const { groups, parts } = decodeGeometry(RENAL_INDEX, RENAL_DATA, firstId);
+    const full = [];
+    for (const p of parts) {
+      const [, side, role, letter] = p.key.split('-');
+      p.renalStudy = true;
+      p.side = side;
+      p.role = role;
+      p.letter = letter;
+      const batch = groups.get(p.group);
+      Object.defineProperty(p, 'geometry', { get: () => batch.geometry });
+      full.push(...p.bounds.min, ...p.bounds.max);
+    }
+    for (const { parts: items } of groups.values()) {
+      for (let i = 0; i < items.length; i++) {
+        const root = items[i];
+        if (root.role !== 'pyramid' && root.role !== 'column') continue;
+        const tip = items[++i];
+        if (
+          !tip ||
+          tip.side !== root.side ||
+          root.letter !== tip.letter ||
+          tip.start !== root.start + 3 * root.m ||
+          tip.role !== (root.role === 'pyramid' ? 'papilla' : 'hilum')
+        )
+          throw Error('Invalid renal seam at ' + root.key);
+        root.peer = tip.key;
+        tip.peer = root.key;
+        root.tip = tip.tip = tip.bounds.center;
+        root.solid = {
+          id: root.id,
+          key: root.key,
+          start: root.start,
+          m: root.m + tip.m,
+          bounds: MathLib.computeBounds([
+            ...root.bounds.min,
+            ...root.bounds.max,
+            ...tip.bounds.min,
+            ...tip.bounds.max,
+          ]),
+        };
+      }
+    }
+    return { groups, parts, bounds: MathLib.computeBounds(full) };
+  }
+  // The HRA pyramid and its matching papilla are two adjoining patches,
+  // as are the column and hilum. Cap only a complete shared volume.
+  // When a single patch is isolated its original rim stays open.
+  function renalSections(parts) {
+    const visible = new Set(parts.map((p) => p.key));
+    return parts.flatMap((p) => (!p.peer ? [p] : p.solid && visible.has(p.peer) ? [p.solid] : []));
+  }
+
+  function renalOrigins(batch) {
+    const values = new Float32Array(batch.count * 4);
+    for (const p of batch.parts) {
+      for (let i = p.vertex; i < p.vertex + p.n; i++) values.set(p.tip, 4 * i);
+    }
+    return values;
+  }
+
+  // The papilla of each individual HRA pyramid provides its own pole.
+  // All grain, radial streaks and wet highlights are illustrative.
+  const renalMaterial = `
+    vec3 p=local*1000.;
+    float px=max(length(dFdx(p)),length(dFdy(p)));
+    float closeUp=1.-smoothstep(.059,.32,px);
+    float wash=noise3(.072*p);
+    float patchTone=noise3(.313*p+.57*wash);
+    float sand=noise3(p*1.621+.44*patchTone);
+    float pores=noise3(p*5.14);
+    float depth=cutting?9.*texture(sectionEdges,weave.xy).r:9.;
+    float edge=1.-smoothstep(0.,.42+.27*px,depth);
+    if(finish==74||finish==75){
+      vec3 origin=cutting?tissueAxis:weave.xyz;
+      vec3 fromTip=p-origin*1000.;
+      float radius=length(fromTip);
+      vec3 ray=fromTip/max(.74,radius);
+      // Arc-length coordinates keep the streaks anchored during orbit.
+      vec3 q=ray*(7.+.067*radius)+.025*fromTip;
+      q+=.075*vec3(wash,noise3(.17*p),noise3(.19*p+11.));
+      float cones=noise3(q*1.79);
+      float bundle=noise3(3.62*q+.22*cones);
+      float fine=noise3(q*9.68+.325*bundle);
+      float filament=noise3(21.*q+.166*cones+.36*fine);
+      float thread=smoothstep(.67,.922,filament+.177*fine);
+      float line=.41*cones+.278*bundle+.191*fine+.121*filament;
+      vec3 heart=mix(vec3(.471,.115,.145),vec3(.911,.474,.354),smoothstep(.226,.787,line));
+      heart+=vec3(.106,.095,.071)*thread;
+      float peak=1.-smoothstep(2.4,8.64,radius);
+      if(finish==75){
+        float duct=1.-smoothstep(.083,.208,abs(noise3(2.97*p+.197*patchTone)-.79));
+        color=mix(vec3(.926,.621,.381),vec3(1.,.867,.646),.19+.54*sand+.28*pores);
+        color*=1.-.23*duct*closeUp;
+      }else{
+        color=mix(heart,vec3(.98,.693,.407),peak*.668);
+        color*=.666+.239*bundle+.199*fine+.079*pores+.142*filament;
+        if(!cutting)color=mix(color,vec3(.625,.243,.175),.16);
+        color*=.737+.263*smoothstep(.08,1.4,depth);
+        color=mix(color,vec3(1.,.607,.329),.22*edge);
+      }
+      N=microNormal(N,.000092*cones+.000044*bundle+.000018*fine+.000005*filament+.000006*pores+.000041*edge);
+      spec=cutting?.006:.011;
+      gloss=.213+.069*line;
+    }else if(finish==70||finish==71&&!cutting){
+      float membrane=noise3(p*.167+.65*patchTone);
+      vec3 q=p+2.87*vec3(wash,noise3(p*.078+3.),noise3(p*.087+7.));
+      float bands=noise3(q*vec3(.73,.132,.691));
+      float thin=noise3(q*vec3(1.96,.319,1.46)+.41*bands);
+      vec2 cells=lobules(.221*q);
+      float lace=(1.-smoothstep(.017,.117+.083*px,cells.y-cells.x))*smoothstep(.44,.76,patchTone);
+      color=mix(vec3(.495,.129,.126),vec3(.921,.396,.267),.41*wash+.38*membrane+.21*bands);
+      color*=.829+.154*patchTone+.127*thin+.092*sand+.034*pores;
+      color+=vec3(.111,.097,.087)*lace;
+      if(finish==70){
+        color=mix(color,vec3(.98,.675,.421),cutting?.73:.085+.076*thin);
+      }else color*=vec3(1.16,1.23,1.116);
+      N=microNormal(N,.000172*wash+.000080*membrane+.000049*bands+.000023*thin+.000007*pores);
+      gloss=finish==70?.136+.061*sand:.234;
+      spec=finish==70?.017:.009;
+    }else{
+      // Fine granular cortex and the intervening cortical columns.
+      vec2 cells=lobules(p*vec3(1.73,1.51,1.61)+.33*patchTone);
+      float dots=(1.-smoothstep(.044,.195+.71*px,cells.x))*(.21+.79*closeUp);
+      float pale=finish==71?.086:finish==72?.592:.967;
+      float grain=.24*wash+.31*patchTone+.31*sand+.14*pores;
+      vec3 base=mix(vec3(.747,.236,.155),vec3(1.,.776,.507),pale);
+      float roll=smoothstep(.25,7.74,depth+.65*patchTone);
+      if(finish==71)base*=mix(vec3(.83,.67,.744),vec3(1.183,1.39,1.318),roll);
+      if(finish==72)base*=mix(vec3(.92,.76,.77),vec3(1.09,1.18,1.16),roll);
+      float lattice=noise3(p*.714+.259*noise3(p*1.09));
+      base+=vec3(.112,.083,.052)*smoothstep(.498,.876,lattice);
+      color=base*(.557+.838*grain);
+      color=mix(color,vec3(.514,.142,.097),.58*dots);
+      color+=vec3(.125,.098,.042)*edge;
+      color*=.833+.167*smoothstep(.17,.97,depth);
+      N=microNormal(N,.000129*wash+.000065*patchTone+.000023*sand+.000012*pores-.000027*dots+.000044*edge+.000010*lattice);
+      gloss=.168+.136*sand;
+      spec=cutting?.006:.012;
+    }
+  `;
+
   // BodyParts3D merges many distal tendons into the muscle surface. Use
   // soft material transitions in model space, with no new anatomical IDs.
   // Values are illustrative heights above the sole of this reconstruction.
@@ -3428,6 +3704,7 @@
     }
   }
   function partFinish(part) {
+    if (part.renalStudy) return renalFinishes[part.role];
     if (part.group === 'heart') {
       // Ventricular wall, the two atria and the papillary muscles may
       // overlap at their insertions. Their cut surfaces have a fixed order.
@@ -4345,10 +4622,10 @@
       if(arterialView==2&&organ==${organs['cerebral arteries']}){
         uvec4 entry=texelFetch(materialCodes,ivec2(id&255,id>>8),0);
         if(entry.a==6u)base=vec3(1.35,.774,.229);
-      }else if((kind==0&&organ==0&&opacity<.13)||(kind==5&&(organ==${organs.digestive}||organ==${organs.heart})&&opacity<.13)||((arterialView==1||neuralColors&&opacity<.13)&&kind==6)||
+      }else if(((kind==14||kind==0&&organ==0)&&opacity<.13)||(kind==5&&(organ==${organs.digestive}||organ==${organs.heart})&&opacity<.13)||((arterialView==1||neuralColors&&opacity<.13)&&kind==6)||
           (abdominalView>=2&&abdominalView<=4&&(organ==${organs.liver}||organ==${organs.kidney}))){
         frag=vec4(.35,.76,.87,opacity*(.462+rim));return;
-      }else if(neuralColors&&kind==6){
+      }else if(kind==14||neuralColors&&kind==6){
         uvec4 entry=texelFetch(materialCodes,ivec2(id&255,id>>8),0);
         if(entry.a>=50u)base=vec3(entry.rgb)/255.;
       }else if(abdominalView==1&&organ==${organs.liver}){
@@ -4404,6 +4681,10 @@
   // BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
   // The study uses simplified, re-oriented and quantized meshes from release 4.0.
   const refGroups = {
+    'renal-capsule': ['organs', '#ab3f32', 14],
+    'renal-cortex': ['organs', '#cd6748', 14],
+    'renal-columns': ['organs', '#e39161', 14],
+    'renal-medulla': ['organs', '#ae4341', 14],
     'lung-right-upper': ['organs', '#d97e7a', 0],
     'lung-left-upper': ['organs', '#db817b', 0],
     'lung-right-middle': ['organs', '#e78b73', 0],
@@ -4620,7 +4901,7 @@
         light+=texture(shadows,vec3(q.xy+offset,q.z));
       }
       float visible=mix(light/9.,1.,smoothstep(.42,.5,bound));
-      float depth=kind>=7?.000177:kind==4?.00171:.00286;
+      float depth=kind>=7&&kind<=13?.000177:kind==4?.00171:.00286;
       return vec2(visible,(1.-visible)*exp(-separation/depth));
     }
     float noise3(vec3 p){
@@ -4700,7 +4981,7 @@
       // The cortex in the arterial view is an unpickable orientation
       // guide. Use little opacity at the center to preserve fine branches.
       bool husk=abdominalView>=2&&abdominalView<=4&&kind==5&&(organ==${organs.liver}||organ==${organs.kidney});
-      if((kind==0&&organ==0&&opacity<.13)||(kind==5&&(organ==${organs.digestive}||organ==${organs.heart})&&opacity<.13)||((arterialView==1||neuralColors&&opacity<.13)&&kind==6)||husk){
+      if(((kind==14||kind==0&&organ==0)&&opacity<.13)||(kind==5&&(organ==${organs.digestive}||organ==${organs.heart})&&opacity<.13)||((arterialView==1||neuralColors&&opacity<.13)&&kind==6)||husk){
         float facing=max(0.,dot(N,normalize(-right+.83*up+.44*V)));
         vec3 shell=mix(vec3(.126,.426,.545),vec3(.64,.929,1.),rim);
         frag=vec4(shell*(.766+.233*ao),opacity*(.355+1.42*rim+.314*facing));
@@ -4722,14 +5003,16 @@
       bool digestive=kind==5&&organ==${organs.digestive};
       bool abdominal=kind==5&&((organ>=${organs.liver}&&organ<=${organs.bile})||organ==${organs.urinary});
       int finish=0;
-      if(kind==2||kind==13||digestive||kind==5&&(organ==${organs.heart}||organ==${organs.valves})){
+      if(kind==2||kind==13||kind==14||digestive||kind==5&&(organ==${organs.heart}||organ==${organs.valves})){
         uvec4 surface=texelFetch(materialCodes,ivec2(id&255,id>>8),0);
         finish=int(surface.a);
         if(finish>0)color=vec3(surface.rgb)/255.;
       }
       float gloss=.25;
       float spec=.008;
-      if(kind==13){
+      if(kind==14){
+        ${kind === 14 ? renalMaterial : ''}
+      }else if(kind==13){
         ${kind === 13 ? ocularMaterial : ''}
       }else if(kind==0){
         // Work in unshifted millimetres so the pattern follows a lobe
@@ -5713,7 +5996,7 @@
         gloss=.088+.094*m2+.080*(1.-wet);
         spec=.018*wet;
       }
-      if(cutting&&kind!=0&&kind!=13&&kind!=3&&kind!=-1&&!neural&&!abdominal&&!digestive&&!(kind==5&&(organ==${organs.heart}||organ==${organs.valves}))) {
+      if(cutting&&kind!=0&&kind!=14&&kind!=13&&kind!=3&&kind!=-1&&!neural&&!abdominal&&!digestive&&!(kind==5&&(organ==${organs.heart}||organ==${organs.valves}))) {
         vec3 grain=local*(kind>=7?44200.:1880.);
         float tissue=.65*noise3(grain)+.35*noise3(grain*.22);
         if(kind>=7)color*=.97+.18*tissue;
@@ -5874,12 +6157,12 @@
       if(kind==4)linear=ringIllumination(linear);
       bool lumen=kind==4 && !gl_FrontFacing;
       if(lumen)linear=linear*.237+base*vec3(.116,.092,.088);
-      float contour=kind==4?.00083:kind>=7?.000004:.0001;
+      float contour=kind==4?.00083:kind>=7&&kind<=13?.000004:.0001;
       float edge=cutting?0.:1.-smoothstep(0.,max(contour,fwidth(planeDist)*1.6),planeDist);
       // Wall caps already include their own distance-to-edge texture.
       // A second silhouette on the receding wall breaks up at AV seams.
       if(kind==5&&(organ==${organs.heart}||organ==${organs.valves}))edge=0.;
-      linear=mix(linear,kind==4?vec3(.98,.7,.55):vec3(.9,.55,.28),edge*(kind==0||neural||abdominal||digestive?.243:kind>=7&&kind<=12?.205:1.));
+      linear=mix(linear,kind==4?vec3(.98,.7,.55):vec3(.9,.55,.28),edge*(kind==0||kind==14||neural||abdominal||digestive?.243:kind>=7&&kind<=12?.205:1.));
       vec3 mapped=linear/(.98+.59*linear);
       frag=vec4(pow(mapped,vec3(.454545)),alpha);
     }
@@ -6395,7 +6678,9 @@
     for (const p of lungs.parts) byKey.set(p.key, p);
     const skinId = parts.length + lungs.parts.length + 1;
     const tissue = buildSkinModel(skinId);
-    const allParts = parts.concat(lungs.parts, [...tissue.values()]);
+    const renal = renalAtlas(skinId + tissue.size);
+    for (const p of renal.parts) byKey.set(p.key, p);
+    const allParts = parts.concat(lungs.parts, [...tissue.values()], renal.parts);
     const microGroups = new Map();
     for (const p of tissue.values()) {
       byKey.set(p.key, p);
@@ -6426,6 +6711,7 @@
       ...reduced.values(),
       ...lungs.groups.values(),
       ...lungs.motion.values(),
+      ...renal.groups.values(),
       ...microGroups.values(),
     ];
     for (const batch of surfaces) {
@@ -6473,7 +6759,7 @@
         const shift = offset ? offset.map((n) => n * opt.spread) : stationary;
         let members = segments || (part ? [part] : null);
         if (opt.include) {
-          if (opt.guide && !tap && (g === 'digestive' || g === 'heart' || batch.kind === 6)) {
+          if (opt.guide && !tap && (g === 'digestive' || g === 'heart' || batch.kind === 6 || batch.kind === 14)) {
             // Translucent organ outlines give the named branches context.
             // The solid draw, shadow pass and hit map use the same subset.
             const context = batch.parts.filter(opt.guide);
@@ -6620,27 +6906,29 @@
                   ? liverSurface(batch)
                   : batch.geometry;
             const fibers =
-              batch.group === 'skull'
-                ? enamelCoordinates(batch)
-                : batch.group === 'discs'
-                  ? discCoordinates(batch)
-                  : batch.group === 'lung-trachea' || batch.group === 'lung-bronchi' || batch.group === 'airway'
-                    ? airwayRelief(batch)
-                    : batch.kind === 3 || batch.kind === -1
-                      ? tissueCoordinates(
-                          batch,
-                          frames,
-                          batch === reduced.get(batch.group) ? groups.get(batch.group) : batch,
-                        )
-                      : batch.group === 'valves'
-                        ? valveCoordinates(batch)
-                        : batch.group === 'heart'
-                          ? batch === groups.get('heart')
-                            ? wallWeights(batch)
-                            : coronaryField(batch, groups)
-                          : batch.group === 'brain' && batch === groups.get('brain')
-                            ? corticalWeights(batch)
-                            : null;
+              batch.group === 'renal-medulla'
+                ? renalOrigins(batch)
+                : batch.group === 'skull'
+                  ? enamelCoordinates(batch)
+                  : batch.group === 'discs'
+                    ? discCoordinates(batch)
+                    : batch.group === 'lung-trachea' || batch.group === 'lung-bronchi' || batch.group === 'airway'
+                      ? airwayRelief(batch)
+                      : batch.kind === 3 || batch.kind === -1
+                        ? tissueCoordinates(
+                            batch,
+                            frames,
+                            batch === reduced.get(batch.group) ? groups.get(batch.group) : batch,
+                          )
+                        : batch.group === 'valves'
+                          ? valveCoordinates(batch)
+                          : batch.group === 'heart'
+                            ? batch === groups.get('heart')
+                              ? wallWeights(batch)
+                              : coronaryField(batch, groups)
+                            : batch.group === 'brain' && batch === groups.get('brain')
+                              ? corticalWeights(batch)
+                              : null;
             mesh = renderer.uploadMesh(fibers ? { ...surface, fibers } : surface);
             return mesh;
           },
@@ -6708,6 +6996,7 @@
         groups,
         reduced,
         lungs,
+        renal,
         microGroups,
         tissueInMotion,
         visibleBatches,
@@ -6721,6 +7010,7 @@
         byKey,
         groups,
         lungs,
+        renal,
         inCircle: (key) => circleParts.has(key),
         ...cpu,
         ...withImageOutput(cpu.render),
@@ -6798,17 +7088,19 @@
       if (!detail || renderer.contextLost) return;
       const shared = tap ? selection : opt.motion ? interactive : null;
       const moving = !opt.only && !opt.flow && !tap && opt.motion && !(opt.study && opt.plane);
-      const visible = opt.lung
-        ? moving && !opt.plane
-          ? lungs.motion
-          : lungs.groups
-        : opt.study
-          ? moving
-            ? tissueInMotion()
-            : microGroups
-          : moving && !opt.keepDetail
-            ? reduced
-            : groups;
+      const visible = opt.renal
+        ? renal.groups
+        : opt.lung
+          ? moving && !opt.plane
+            ? lungs.motion
+            : lungs.groups
+          : opt.study
+            ? moving
+              ? tissueInMotion()
+              : microGroups
+            : moving && !opt.keepDetail
+              ? reduced
+              : groups;
       if (!tap) renderer.motionQuality = opt.motion ? opt.quality || 1 : 0;
       const [w, h] = opt.printSize || renderer._syncCanvasSize();
       if (opt.printSize) {
@@ -6872,13 +7164,13 @@
         !opt.context &&
         !opt.flow &&
         !opt.where &&
-        (opt.study || opt.lung || batches.every((b) => cardiac.includes(b.batch.group)))
+        (opt.study || opt.renal || opt.lung || batches.every((b) => cardiac.includes(b.batch.group)))
           ? nearSectionScale(view, camera, opt.plane)
           : 0;
       // Without fragment discards the depth test can reject covered tissue
       // before the noise volume and the area-light samples are evaluated.
       // Keep software clipping for a view from the far side of the plane.
-      const early = (opt.study || opt.lung) && (!opt.plane || nearSection > 0);
+      const early = (opt.study || opt.renal || opt.lung) && (!opt.plane || nearSection > 0);
       const reverse = slab && [-opt.plane[0], -opt.plane[1], -opt.plane[2], slab - opt.plane[3]];
       const light =
         !tap && !segments && !moving && !opt.motion && !opt.unlit
@@ -7212,6 +7504,7 @@
       byKey,
       groups,
       lungs,
+      renal,
       inCircle: (key) => circleParts.has(key),
       ...withImageOutput(render),
       prepare,
@@ -7229,6 +7522,7 @@
     obliqueSection,
     decodeAtlas,
     pulmonaryStudy,
+    renalAtlas,
     tissueCoordinates,
     partFinish,
     toothGuide,

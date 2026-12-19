@@ -1,4 +1,4 @@
-"""Rebuild the self-contained atlas from local, checksummed BodyParts3D 4.0 and 3.0 files."""
+"""Rebuild the self-contained atlas from local, checksummed BodyParts3D and HRA files."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ import numpy as np
 from artwork import chapter_images
 from geometry import ORIGIN, Mesh, dense_tissue, display_mesh, lung_meshes, motion_mesh, read_parts
 from lighting import bake, bake_cortex, bake_heart, bake_skin
+from renal import renal_meshes
 
 ASSETS = Path(__file__).resolve().parents[2] / "src/human_worldmodel/studio3d/assets"
 HEADER = """// BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
@@ -30,13 +31,20 @@ BODY_FILE = "hwm_atlas_data.js"
 DETAIL_FILE = "hwm_atlas_details.js"
 ARTWORK_FILE = "hwm_atlas_artwork.js"
 BODY_FIELDS = "REF_INDEX,REF_DATA,MOTION_PARTS,MOTION_DATA,FMA_INDEX"
-DETAIL_FIELDS = "LUNG_INDEX,LUNG_DATA,SKIN_LIGHTING,CARDIAC_LIGHTING,CORTICAL_LIGHTING"
+DETAIL_FIELDS = "LUNG_INDEX,LUNG_DATA,RENAL_INDEX,RENAL_DATA,SKIN_LIGHTING,CARDIAC_LIGHTING,CORTICAL_LIGHTING"
 
 
 def module(source: str, fields: str) -> str:
     """Combine independent, immutable payloads before starting the renderer."""
+    credit = ""
+    if fields != BODY_FIELDS:
+        credit = (
+            "// HRA, 3D Reference Organ for Kidney, Male, Left and Right v1.3, K. Browne & H. Schlehlein, 2024.\n"
+            "// DOI 10.48539/HBM759.JKKF.434 and 10.48539/HBM364.QTSC.334\n"
+            "// Derived from NLM Visible Human Male. Adapted under CC BY 4.0 (creativecommons.org/licenses/by/4.0/).\n"
+        )
     return (
-        HEADER + source + "\n  studio.AtlasData=Object.freeze({...studio.AtlasData," + fields
+        credit + HEADER + source + "\n  studio.AtlasData=Object.freeze({...studio.AtlasData," + fields
         + "});\n})(typeof window!=='undefined'?window:globalThis);\n"
     )
 
@@ -305,6 +313,9 @@ def build_assets(directory: Path) -> dict[str, str]:
     lungs = lung_meshes(directory)
     bake(lungs)
     details = encode(lungs, False, ("LUNG_INDEX", "LUNG_DATA"))
+    kidneys = renal_meshes(directory)
+    bake(kidneys)
+    details += "\n" + encode(kidneys, False, ("RENAL_INDEX", "RENAL_DATA"))
     details += "\n  " + const("SKIN_LIGHTING", bake_skin(ASSETS))
     geometry = body + module(details + "const CARDIAC_LIGHTING='',CORTICAL_LIGHTING='';\n", DETAIL_FIELDS)
     print("Baking cardiac wall shading", flush=True)
@@ -345,7 +356,7 @@ def publish(directory: Path, files: dict[str, str]) -> None:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "directory", nargs="?", type=Path, help="Directory with both OBJ archives and 4.0 ISA and part-of tables"
+        "directory", nargs="?", type=Path, help="Directory with BodyParts3D archives, 4.0 tables and renal GLBs"
     )
     parser.add_argument("--artwork-only", action="store_true", help="Render previews from the installed geometry")
     output = parser.add_mutually_exclusive_group()

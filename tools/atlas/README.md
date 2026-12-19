@@ -24,12 +24,22 @@ BodyParts3D, Copyright© The Database Center for Life Science, licensed under CC
 
 폐혈관은 기관지와 함께 보거나 폐동맥과 폐정맥을 나눠 본다. 양쪽 폐(FMA7309, FMA7310)와 폐혈관계(FMA45621)의 소속을 합치고 위치와 명칭을 검토해 FJ2881–3070을 표시한다. 일부 혀구역동맥 가지는 왼쪽 폐에만 속한다. 소속 표에 포함된 FJ2041, FJ2044는 실제 좌표가 오른쪽 신장 부근에 있어 이 전용 화면에서는 제외한다. 원본의 분류 정보는 그대로 남겨 둔다. 190개 요소는 폐 모세혈관까지 연결된 모형이 아니다.
 
+### 신장 내부 모형
+
+[Human Reference Atlas](https://humanatlas.io/3d-reference-library)의 양쪽 신장은 별도 좌표계의 독립 자료다. 전신 모형의 신장·혈관·요로와 겹쳐 표시하지 않는다. 참조 해부학을 학습하기 위한 시각화다. 색, 단면 명암과 조직 결은 교육용으로 표현했다. 원본의 개별 피라미드와 유두에 붙은 알파벳은 이 표본에서 구조를 구별하는 용도다.
+
+Kristen Browne and Heidi Schlehlein (2024). *3D Reference Organ for Kidney, Male, [Left v1.3](https://doi.org/10.48539/HBM759.JKKF.434) and [Right v1.3](https://doi.org/10.48539/HBM364.QTSC.334)*. HuBMAP CCF 3D Reference Object Library. Based on the National Library of Medicine's Visible Human Male. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+- 좌우의 피막, 겉질, 신장기둥, 신장문과 피라미드·유두 19쌍을 UBERON 개념 6개와 선택 ID 46개로 구분한다. 신장기둥과 신장문, 피라미드와 유두의 접합선은 좌표가 일치한다. 단면은 두 표면이 동시에 보일 때만 한 덩어리로 계산한다. 절단면의 선택 ID는 각각 신장기둥과 피라미드에 속한다. 단독으로 분리한 열린 표면에는 임의의 뚜껑을 붙이지 않는다.
+- `renal.py`는 좌우 겉질과 왼쪽 피막에서 중복 면을 제거하고 원본 꼭짓점으로 경계를 보완한다. 왼쪽 피막의 작은 구멍 3개와 왼쪽 겉질의 구멍 2개에는 면적이 가장 작은 삼각분할을 적용한다. 오른쪽 겉질은 방향이 맞지 않는 모서리 주변 두 면을 다시 연결한다. 위치와 방향에 따른 차이를 보존하며 각 부피가 닫혀 있고 모든 모서리 방향이 맞는지 확인한다.
+- 실제 접합부를 공유한 상태에서 변마다 한 번씩 중간점을 보간한다. 최대 변위는 0.105 mm다. 기존과 같은 정점 양자화 및 조명 압축을 적용해 671,424개 삼각형을 저장한다. 원본 삼각형을 기준으로 부호를 검사한다. 이 보간으로 원자료의 해부학적 해상도가 높아지는 것은 아니다.
+
 ## 로컬에서 다시 만들기
 
-배포한 Studio와 일반 테스트는 저장소의 `hwm_atlas_data.js`(전신과 FMA 색인), `hwm_atlas_details.js`(폐와 세부 조명), `hwm_atlas_artwork.js`(탐색 이미지)를 바로 사용한다. 단독 HTML을 내보내면 세 파일이 모두 내장된다. 아래 과정은 **에셋을 다시 만들 때만** 필요하다. Python 3.12, Node.js 24, Chromium 156과 Linux x86-64에서 확인했다. 대용량 원본 파일과 빌드 환경은 저장소 밖에 둔다.
+배포한 Studio와 일반 테스트는 저장소의 `hwm_atlas_data.js`(전신과 FMA 색인), `hwm_atlas_details.js`(폐, 신장 내부와 세부 조명), `hwm_atlas_artwork.js`(탐색 이미지)를 바로 사용한다. 단독 HTML을 내보내면 세 파일이 모두 내장된다. 아래 과정은 **에셋을 다시 만들 때만** 필요하다. Python 3.12, Node.js 24, Chromium 156과 Linux x86-64에서 확인했다. 대용량 원본 파일과 빌드 환경은 저장소 밖에 둔다.
 
-1. [4.0 OBJ 압축 파일](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_BP3D_4.0_obj_99.zip)과 [ISA 소속 표](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_element_parts.txt), [part-of 소속 표](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_element_parts.txt), [3.0 OBJ 압축 파일](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/BodyParts3D_3.0_obj_99.zip)을 한 디렉터리에 저장한다. 파일 이름과 압축 형식을 유지한다. `geometry.py`에서 네 입력의 SHA-256을 대조한다.
-2. 저장소 루트에서 아래처럼 별도 빌드 환경을 만든다. 예시의 `$HOME/bp3d4`는 위 네 파일을 둔 경로다. 시스템에 Chromium이 없으면 이 환경에서 `python -m playwright install chromium`을 한 번 실행한다.
+1. [4.0 OBJ 압축 파일](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_BP3D_4.0_obj_99.zip)과 [ISA 소속 표](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_element_parts.txt), [part-of 소속 표](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_element_parts.txt), [3.0 OBJ 압축 파일](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/BodyParts3D_3.0_obj_99.zip)을 한 디렉터리에 저장한다. 파일 이름과 압축 형식을 유지한다. `geometry.py`에서 네 입력의 SHA-256을 대조한다. 같은 경로 안에 `renal` 폴더를 만들고 [왼쪽 신장 GLB](https://cdn.humanatlas.io/digital-objects/ref-organ/kidney-male-left/v1.3/assets/3d-vh-m-kidney-l.glb)를 `renal/kidney-male-left.glb`로, [오른쪽 신장 GLB](https://cdn.humanatlas.io/digital-objects/ref-organ/kidney-male-right/v1.3/assets/3d-vh-m-kidney-r.glb)를 `renal/kidney-male-right.glb`로 저장한다. `renal.py`가 두 GLB의 SHA-256을 확인한다.
+2. 저장소 루트에서 아래처럼 별도 빌드 환경을 만든다. 예시의 `$HOME/bp3d4`는 네 파일과 `renal` 폴더를 둔 경로다. 시스템에 Chromium이 없으면 이 환경에서 `python -m playwright install chromium`을 한 번 실행한다.
 
 ```bash
 python3.12 -m venv "$HOME/.venvs/hwm-atlas"
@@ -41,7 +51,7 @@ node tests/studio_geometry.cjs
 
 3. 앱 개발 환경에서 `python -m pytest -q tests/test_studio_explorer.py`를 실행해 단면, 클릭, 복구, 단독 HTML을 확인한다. Playwright나 Chromium이 없으면 브라우저 검사는 건너뛴다.
 
-빌더는 네 입력을 로컬에서 읽는다. 브라우저에서도 네트워크 요청을 차단한 상태로 미리보기를 그린다. 기본 출력 폴더는 `src/human_worldmodel/studio3d/assets`다. 결과를 비교하려면 `--output-dir /tmp/hwm-atlas`를 붙인다. 기존의 `--output /tmp/hwm_atlas_data.js` 옵션은 세 모듈을 합친 스크립트 한 개를 만든다.
+빌더는 입력 파일 6개를 로컬에서 읽는다. 브라우저에서도 네트워크 요청을 차단한 상태로 미리보기를 그린다. 기본 출력 폴더는 `src/human_worldmodel/studio3d/assets`다. 결과를 비교하려면 `--output-dir /tmp/hwm-atlas`를 붙인다. 기존의 `--output /tmp/hwm_atlas_data.js` 옵션은 세 모듈을 합친 스크립트 한 개를 만든다.
 
 시점이나 재질만 바꿨다면 `python tools/atlas/build_atlas.py --artwork-only`로 설치된 형상을 읽어 탐색 이미지만 갱신한다. 모든 렌더링과 임시 파일 기록을 마친 뒤 각 파일을 교체한다. 프리뷰의 WebP 바이트는 Chromium 버전과 그래픽 구현에 따라 달라질 수 있다.
 

@@ -802,6 +802,57 @@ for (const [name,groups] of Object.entries(AnatomyBook.GROUPS)) {
 const skinId=REF_INDEX.length + lungs.length + 1;
 ref.tissue = Skin.buildSkinModel(skinId);
 assert.equal(ref.tissue.size, 12);
+
+// These two HRA reference kidneys share neither spatial frame nor IDs
+// with the whole body, the lung study or the twelve skin components.
+const renalStart = skinId + ref.tissue.size;
+ref.renal = AtlasRenderer.renalAtlas(renalStart);
+assert.equal(ref.renal.parts.length, 46);
+assert.equal(triangleCount(ref.renal), 671424);
+assert.equal(new Set(ref.renal.parts.map(p => p.key)).size, 46);
+const renalByKey = new Map(ref.renal.parts.map(p => [p.key, p]));
+for (const [side, count] of [['l', 9], ['r', 10]]) {
+  const sideParts = ref.renal.parts.filter(p => p.side === side);
+  assert.equal(sideParts.length, 4 + count * 2);
+  assert.equal(sideParts.filter(p => p.role === 'pyramid').length, count);
+  assert.equal(sideParts.filter(p => p.role === 'papilla').length, count);
+  assert.equal(new Set(sideParts.map(p => p.fma)).size, 6);
+  for (const part of sideParts) {
+    const batch = ref.renal.groups.get(part.group);
+    const mesh = batch.geometry;
+    assert.equal(part.id, renalStart + ref.renal.parts.indexOf(part));
+    assert.equal(part.geometry, mesh);
+    assert.equal(part.bounds.center[0] > 0, side === 'l');
+    assert.match(part.fma, /^UBERON:\d{7}$/);
+    assert.ok(part.ko && part.name && AtlasRenderer.partFinish(part)[3] >= 70);
+    checkGeometry(part, mesh);
+    const xyz = mesh.positions.subarray(3 * part.vertex, 3 * (part.vertex + part.n));
+    assert.deepEqual(math.computeBounds(xyz), part.bounds);
+    if (part.peer) {
+      const mate = renalByKey.get(part.peer);
+      assert.equal(mate.peer, part.key);
+      assert.equal(mate.side, part.side);
+      assert.equal(mate.letter, part.letter);
+      assert.equal(mate.group, part.group);
+      assert.equal(sectionTriangles(mesh, [part], 0, part.bounds.center[0]).length, 0);
+      if (!part.solid) continue;
+      assert.equal(part.solid.m, part.m + mate.m);
+      assert.deepEqual(part.tip, mate.bounds.center);
+    }
+    const solid = part.solid || part;
+    const members = part.peer ? [part, renalByKey.get(part.peer)] : [part];
+    for (let axis = 0; axis < 3; axis++) {
+      const depth = solid.bounds.center[axis];
+      const cap = sectionTriangles(mesh, members, axis, depth);
+      assert.ok(cap.length > 0 && cap.length % 12 === 0, part.key + ' axis ' + axis);
+      for (let j = 0; j < cap.length; j += 4) {
+        assert.equal(cap[j + 3], part.id);
+        assert.ok(Math.abs(cap[j + axis] - depth) < 1e-6);
+      }
+    }
+  }
+}
+
 for (const part of ref.tissue.values()) {
   assert.ok(part.skinStudy && part.id >= skinId);
   checkGeometry(part, part.geometry);
