@@ -4,7 +4,8 @@
 
   const MathLib = studio.Math;
   const { buildSkinModel } = studio.Skin;
-  const { REF_INDEX, REF_DATA, MOTION_PARTS, MOTION_DATA, LUNG_INDEX, LUNG_DATA } = studio.AtlasData;
+  const { REF_INDEX, REF_DATA, MOTION_PARTS, MOTION_DATA, LUNG_INDEX, LUNG_DATA, CARDIAC_LIGHTING } =
+    studio.AtlasData;
   // Distances in the cut plane, not on screen. Keep a tile per structure
   // so neighboring bones never imprint their edges onto one another.
   function sectionField(vertices, axis, contours, range = 0.004) {
@@ -135,7 +136,7 @@
     const bodies = parts.some((p) => p.sections) ? parts.flatMap((p) => p.sections || [p]) : parts;
     for (const part of bodies) {
       if (part.key === 'FJ3553') continue; // The source vessel has an open end.
-      if (part.bounds.max[axis] <= depth || part.bounds.min[axis] >= depth) continue;
+      if (!mesh.projected && (part.bounds.max[axis] <= depth || part.bounds.min[axis] >= depth)) continue;
       const events = [],
         segments = contours ? [] : null;
       const start = triangles.length;
@@ -196,9 +197,57 @@
     return new Float32Array(triangles);
   }
 
+  const isOblique = (plane) =>
+    plane[0] !== 0 ? plane[1] !== 0 || plane[2] !== 0 : plane[1] !== 0 && plane[2] !== 0;
+  // Project the displayed heart (including its systolic scale) into an
+  // orthonormal frame. Triangulation and the edge field use distances
+  // along the actual plane. The vertex shader expects the unscaled mesh.
+  function obliqueSection(mesh, parts, plane, pump, shift, contours = null) {
+    const [nx, ny, nz, w] = plane;
+    const length = Math.hypot(nx, ny, nz),
+      horizontal = Math.hypot(nx, nz);
+    const x = nx / length,
+      y = ny / length,
+      z = nz / length;
+    const ax = nz / horizontal,
+      az = -nx / horizontal;
+    const bx = y * az,
+      by = horizontal / length,
+      bz = -y * ax;
+    const sx = 1 - 0.047 * pump,
+      sy = 1 - 0.021 * pump,
+      sz = 1 - 0.046 * pump;
+    const ox = 0.026,
+      oy = 1.303,
+      oz = 0.044;
+    const depth = -w / length - x * (ox + shift[0]) - y * (oy + shift[1]) - z * (oz + shift[2]);
+    const { positions, indices } = mesh;
+    const local = new Float64Array(positions.length);
+    for (let i = 0; i < positions.length; i += 3) {
+      const a = (positions[i] - ox) * sx,
+        b = (positions[i + 1] - oy) * sy,
+        c = (positions[i + 2] - oz) * sz;
+      local[i] = ax * a + az * c;
+      local[i + 1] = bx * a + by * b + bz * c;
+      local[i + 2] = x * a + y * b + z * c;
+    }
+    const planar = sectionTriangles({ positions: local, indices, projected: true }, parts, 2, depth, contours);
+    const vertices = new Float32Array(planar.length);
+    for (let i = 0; i < planar.length; i += 4) {
+      const u = planar[i],
+        v = planar[i + 1];
+      vertices[i] = ox + (u * ax + v * bx + depth * x) / sx;
+      vertices[i + 1] = oy + (v * by + depth * y) / sy;
+      vertices[i + 2] = oz + (u * az + v * bz + depth * z) / sz;
+      vertices[i + 3] = planar[i + 3];
+    }
+    return { planar, vertices };
+  }
+
   // Root, bone and gingiva overlap in the source. Rank only the cut
   // faces so coplanar fragments cannot alternate as the camera turns.
-  const cutRank = (finish) => (finish === 1 ? -1 : finish === 32 ? 1 : 0);
+  const cutRank = (finish) =>
+    finish === 1 ? -1 : finish === 32 ? 1 : finish >= 40 && finish <= 43 ? finish - 39 : 0;
   // Preserve each swept wall on the plane, even where the two
   // sheaths meet. Both belong to one selectable follicle.
   function wallLabels(geometry, vertices, contours) {
@@ -225,11 +274,13 @@
       field = null,
       coords = null;
     return (batch, members, plane, pump, shift) => {
-      const d = plane.findIndex((c) => c !== 0);
+      const angled = isOblique(plane);
+      const d = angled ? 2 : plane.findIndex((c) => c !== 0);
       const axis = [0.026, 1.303, 0.044][d];
       const radius = 1 - [0.047, 0.021, 0.046][d] * pump;
-      const position = axis + (-plane[3] / plane[d] - axis - shift[d]) / radius;
-      const key = [d, position, members?.map((member) => member.id).join(',')].join('|');
+      const position = angled ? null : axis + (-plane[3] / plane[d] - axis - shift[d]) / radius;
+      const pose = angled ? [...plane, pump, ...shift] : [d, position];
+      const key = [...pose, members?.map((member) => member.id).join(',')].join('|');
       if (cache !== key) {
         const organ = organs[batch.group];
         const neural = organ >= organs.brain && organ <= organs.ventricles;
@@ -250,7 +301,9 @@
           organ === organs.digestive
             ? []
             : null;
-        const vertices = sectionTriangles(batch.geometry, members || batch.parts, d, position, contours);
+        const parts = members || batch.parts;
+        const cut = angled && obliqueSection(batch.geometry, parts, plane, pump, shift, contours);
+        const vertices = angled ? cut.vertices : sectionTriangles(batch.geometry, parts, d, position, contours);
         count = vertices.length / 4;
         if (count) {
           gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -260,12 +313,12 @@
               disc || sheath
                 ? null
                 : sectionField(
-                    vertices,
+                    angled ? cut.planar : vertices,
                     d,
                     contours,
                     shaft ? 0.000065 : kidney ? 0.015 : organ === organs.digestive ? gutRange : 0.004,
                   );
-            const ranked = batch.group === 'skull' || batch.group === 'digestive';
+            const ranked = batch.group === 'skull' || batch.group === 'digestive' || batch.group === 'heart';
             let uv = disc ? discCoordinates(batch, vertices) : tile?.coords;
             if (sheath) {
               uv = wallLabels(batch.geometry, vertices, contours);
@@ -1283,8 +1336,7 @@
         screen[k] = (0.5 + 0.5 * (m[0] * x + m[4] * y + m[8] * z + m[12]) * inv) * width;
         screen[k + 1] = (0.5 + 0.5 * (m[1] * x + m[5] * y + m[9] * z + m[13]) * inv) * height;
         screen[k + 2] = cap && ((kind >= 10 && kind <= 12) || recess) ? inv * 0.99999 : inv;
-        screen[k + 5] =
-          !cap && plane ? ((v[j + clipAxis] + shift[clipAxis]) * plane[clipAxis] + plane[3]) * inv : 1;
+        screen[k + 5] = !cap && plane ? (x * plane[0] + y * plane[1] + z * plane[2] + plane[3]) * inv : 1;
         if (cap) {
           screen[k + 2] *= 1 - 0.00002 * cutRank(finishes[v[j + 3]]?.[3]);
           screen[k + 3] = 1.12;
@@ -1604,14 +1656,17 @@
       if (!plane || ghost || guide || [1, 4].includes(batch.kind)) return;
       paint.cap = true;
       paint.eye = null;
-      const distance = -plane[3] / plane[clipAxis] - shift[clipAxis];
+      const angled = isOblique(plane);
+      const distance = angled ? 0 : -plane[3] / plane[clipAxis] - shift[clipAxis];
       cap(distance);
       if (slab) cap(distance + slab * plane[clipAxis]);
       function cap(position) {
         const muscle = batch.kind === 3 || batch.kind === -1;
         const hair = paint.skin && (batch.group === 'skin-shaft' || batch.group === 'skin-follicle');
         const outlines = batch.group === 'digestive' || muscle || hair ? [] : null;
-        const cut = sectionTriangles(batch.geometry, selected, clipAxis, position, outlines);
+        const cut = angled
+          ? obliqueSection(batch.geometry, selected, plane, 0, shift).vertices
+          : sectionTriangles(batch.geometry, selected, clipAxis, position, outlines);
         if (!cut.length) return;
         if (batch.group === 'discs') paint.disc = discCoordinates(batch, cut);
         if (paint.skin) skin.section(batch.parts[0], cut, clipAxis, outlines);
@@ -2494,6 +2549,13 @@
     }
   }
   function partFinish(part) {
+    if (part.group === 'heart') {
+      // Ventricular wall, the two atria and the papillary muscles may
+      // overlap at their insertions. Their cut surfaces have a fixed order.
+      const code = part.key === 'FJ2428' ? 40 : part.key === 'FJ2438' ? 41 : part.key === 'FJ2439' ? 42 : 43;
+      return [169, 62, 55, code];
+    }
+    if (part.group === 'valves') return [255, 227, 181, 44 + valveFrame(part)];
     if (part.group === 'digestive') return gutPalette.get(part.key) || gutPalette.get(part.fma);
     if (part.group === 'liver' && segmentTones[part.fma]) return [...segmentTones[part.fma], 7];
     if (eyeFinish.has(part.key)) return eyeFinish.get(part.key);
@@ -2699,6 +2761,70 @@
       .34*pool+.136*filament+.214*glint+.063*frost,nucleus);
   `;
 
+  // Origins in atlas mm. Fit the two AV frames at the atrial attachment
+  // and the outlet frames to all three cusps. Direct AV height into the
+  // ventricle and semilunar height toward the vessel.
+  const valveFrames = [
+    [
+      [24.03, 1300.78, 8.0],
+      [0.667, -0.338, 0.664],
+      ['FJ2420', 'FJ2432'],
+    ],
+    [
+      [-7.07, 1300.98, 35.69],
+      [0.805, -0.273, 0.527],
+      ['FJ2421', 'FJ2433', 'FJ2436'],
+    ],
+    [
+      [21.32, 1322.7, 30.3],
+      [-0.461, 0.887, 0.031],
+      ['FJ2426', 'FJ2431', 'FJ2435'],
+    ],
+    [
+      [26.46, 1331.92, 53.73],
+      [0.303, 0.953, 0.013],
+      ['FJ2417', 'FJ2427', 'FJ2434'],
+    ],
+  ];
+  function valveFrame(part) {
+    return valveFrames.findIndex(([, , keys]) => keys.includes(part.key));
+  }
+  // A separate orientation for each leaflet. Keep the radial and chordal
+  // pattern attached to the original mesh while the whole heart contracts.
+  function valveCoordinates(batch) {
+    const { positions: p } = batch.geometry;
+    const coords = new Float32Array(batch.count * 4);
+    for (const part of batch.parts) {
+      const [origin, axis] = valveFrames[valveFrame(part)];
+      const h = Math.hypot(...axis);
+      const [x, y, z] = axis.map((a) => a / h);
+      let a = 0,
+        b = 0,
+        c = 0;
+      const end = part.vertex + part.n;
+      for (let k = part.vertex; k < end; k++) {
+        a += p[3 * k] * 1000 - origin[0];
+        b += p[3 * k + 1] * 1000 - origin[1];
+        c += p[3 * k + 2] * 1000 - origin[2];
+      }
+      const lateral = [y * c - z * b, z * a - x * c, x * b - y * a];
+      const span = Math.hypot(...lateral);
+      const [u, v, w] = lateral.map((q) => q / span);
+      for (let k = part.vertex; k < end; k++) {
+        a = p[3 * k] * 1000 - origin[0];
+        b = p[3 * k + 1] * 1000 - origin[1];
+        c = p[3 * k + 2] * 1000 - origin[2];
+        const across = a * u + b * v + c * w;
+        const radial = a * (v * z - w * y) + b * (w * x - u * z) + c * (u * y - v * x);
+        coords[4 * k] = across;
+        coords[4 * k + 1] = radial;
+        coords[4 * k + 2] = a * x + b * y + c * z;
+        coords[4 * k + 3] = Math.hypot(across, radial);
+      }
+    }
+    return coords;
+  }
+
   // Repeatable accent map on the heart wall. Only use nearby points on the
   // atlas coronary vessels, never projected screen coordinates. This is a
   // shading cue, not a segmentation or measurement of epicardial fat.
@@ -2707,23 +2833,68 @@
       ['FJ2428', 'FJ2438', 'FJ2439'].includes(part.key),
     );
   }
+  // A nearby chamber faces the inner wall. Check both normal directions
+  // so the texture cannot pass straight through an atrium to the outside.
+  // The source cavities are independent meshes and may not touch the wall.
+  function cardiacField(batch, groups) {
+    const out = coronaryField(batch, groups);
+    const cavities = vesselField(
+      batch,
+      groups,
+      ['chamber'],
+      0.0048,
+      (p) => p.key === 'FJ2428' || p.key === 'FJ2438' || p.key === 'FJ2439',
+      true,
+    );
+    for (let i = 0; i < out.length; i += 4) {
+      const lining = MathLib.smoothstep(0.083, 0.586, cavities[i]);
+      out[i] *= 1 - lining;
+      out[i + 1] = lining;
+    }
+    return out;
+  }
+  // Reuse the offline field on the stationary mesh. Two weights in
+  // each nibble, followed by just the nonconstant Float32 values.
+  function wallWeights(batch) {
+    const bytes = decodeBytes(CARDIAC_LIGHTING);
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const out = new Float32Array(4 * batch.count);
+    let cursor = Math.ceil(batch.count / 2);
+    for (let i = 0; i < batch.count; i++) {
+      const codes = bytes[i >> 1] >> (4 * (i & 1));
+      for (let c = 0; c < 2; c++) {
+        const tag = (codes >> (2 * c)) & 3;
+        if (tag === 3) throw Error('Invalid cardiac field');
+        if (tag === 2) {
+          out[i * 4 + c] = view.getFloat32(cursor, true);
+          cursor += 4;
+        } else out[i * 4 + c] = tag;
+      }
+    }
+    if (cursor !== bytes.length) throw Error('Cardiac field size mismatch');
+    return out;
+  }
+
   // The cortical blush uses only proximity to nearby atlas arteries on
   // the outward side of the surface. It does not encode blood flow.
-  function vesselField(batch, groups, names, radius, accept) {
+  function vesselField(batch, groups, names, radius, accept, facing = false) {
     const cell = (x) => Math.floor(x / radius);
     const hash = (x, y, z) => x + 1024 * y + 1048576 * z;
     const grid = new Map();
     for (const name of names) {
-      const p = groups.get(name).geometry.positions;
+      const { positions: p, normals: q } = groups.get(name).geometry;
       for (let i = 0; i < p.length; i += 3) {
         const key = hash(cell(p[i]), cell(p[i + 1]), cell(p[i + 2]));
         if (!grid.has(key)) grid.set(key, []);
-        grid.get(key).push(p[i], p[i + 1], p[i + 2]);
+        const list = grid.get(key);
+        list.push(p[i], p[i + 1], p[i + 2]);
+        if (facing) list.push(q[i], q[i + 1], q[i + 2]);
       }
     }
     const { positions: v, normals: n } = batch.geometry;
     const out = new Float32Array(batch.count * 4);
-    const radius2 = radius * radius;
+    const radius2 = radius * radius,
+      stride = facing ? 6 : 3;
     for (const part of batch.parts) {
       if (accept && !accept(part)) continue;
       for (let k = part.vertex; k < part.vertex + part.n; k++) {
@@ -2735,12 +2906,14 @@
             for (let x = -1; x <= 1; x++) {
               const list = grid.get(base + hash(x, y, z));
               if (!list) continue;
-              for (let j = 0; j < list.length; j += 3) {
+              for (let j = 0; j < list.length; j += stride) {
                 const dx = list[j] - v[a],
                   dy = list[j + 1] - v[a + 1],
                   dz = list[j + 2] - v[a + 2];
                 const r2 = dx * dx + dy * dy + dz * dz;
                 if (r2 >= best || dx * n[a] + dy * n[a + 1] + dz * n[a + 2] < -0.00055) continue;
+                if (facing && n[a] * list[j + 3] + n[a + 1] * list[j + 4] + n[a + 2] * list[j + 5] > -0.28)
+                  continue;
                 best = r2;
               }
             }
@@ -3101,7 +3274,7 @@
         if(atJoint&&abs(face.y)>.70*length(face))discard;
       }
       float planeDist=dot(vec4(pos,1.),plane);
-      if(!cutting&&(planeDist<0.||(slab>0.&&planeDist>slab)))discard;
+      if(!cutting&&nearSection==0.&&(planeDist<0.||(slab>0.&&planeDist>slab)))discard;
   `;
   // In the basal close-up the light follows the vessel group in model
   // space. Zoom, rotation and clipping cannot move it across a branch.
@@ -3149,7 +3322,7 @@
     in vec3 pos,local;
     flat in int id;
     uniform vec4 plane;
-    uniform float slab;
+    uniform float slab,nearSection;
     uniform int organ;
     uniform bool cutting;
     out vec4 frag;
@@ -3231,7 +3404,7 @@
   const PICK_FS =
     interactionHeader +
     `
-    in vec4 weave;
+    centroid in vec4 weave;
     uniform highp usampler2D materialCodes;
     uniform highp sampler2D sectionEdges;
     void main(){
@@ -3246,7 +3419,7 @@
     interactionHeader +
     `
     centroid in vec3 normal;
-    in vec4 weave;
+    centroid in vec4 weave;
     centroid in float ao;
     uniform vec3 eye,tint,up,right;
     uniform highp usampler2D materialCodes;
@@ -3442,11 +3615,14 @@
     layout(location=1) in vec3 n;
     layout(location=2) in vec2 attrs;
     layout(location=4) in vec4 fibers;
-    out vec4 weave;
+    // Thin cap triangles can cover a sample but miss the pixel center.
+    // Never extrapolate an adjacent structure's edge map in that case.
+    centroid out vec4 weave;
     flat out vec3 tissueAxis;
     uniform mat4 camera;
     uniform float beat;
     uniform float pump;
+    uniform float nearSection;
     uniform vec3 shift;
     uniform bool cutting;
     uniform vec4 plane;
@@ -3467,7 +3643,13 @@
       normal=cutting?-plane.xyz:n;
       ao=cutting?1.:attrs.y;
       gl_Position=camera*vec4(pos,1.);
-      if(cutting)gl_Position.z+=fibers.z*.000002*gl_Position.w;
+      if(nearSection>0.){
+        // Clip each sample against the actual section rather than discarding
+        // a whole pixel at its center. Leave room for the cap ordering.
+        float dz=cutting?(1.+fibers.z)*.00075*gl_Position.w:
+          dot(vec4(pos,1.),plane)*nearSection;
+        gl_Position.z=dz-gl_Position.w;
+      }else if(cutting)gl_Position.z+=fibers.z*.000002*gl_Position.w;
       ${distant ? vesselLight : ''}
     }
   `;
@@ -3478,7 +3660,7 @@
     precision highp int;
     in vec3 pos, local;
     centroid in vec3 normal;
-    in vec4 weave;
+    centroid in vec4 weave;
     flat in vec3 tissueAxis;
     uniform highp sampler3D noiseField;
     uniform highp usampler2D materialCodes;
@@ -3493,7 +3675,7 @@
     centroid in float ao;
     uniform vec3 eye, tint, up, right, shift;
     uniform vec4 plane;
-    uniform float slab;
+    uniform float slab,nearSection;
     const int kind=${kind};
     uniform int organ, selected, hovered, route, arterialView, abdominalView;
     uniform bool cutting, exposed, assembledEye;
@@ -3638,7 +3820,7 @@
       bool digestive=kind==5&&organ==${organs.digestive};
       bool abdominal=kind==5&&((organ>=${organs.liver}&&organ<=${organs.bile})||organ==${organs.urinary});
       int finish=0;
-      if(kind==2||kind==13||digestive){
+      if(kind==2||kind==13||digestive||kind==5&&(organ==${organs.heart}||organ==${organs.valves})){
         uvec4 surface=texelFetch(materialCodes,ivec2(id&255,id>>8),0);
         finish=int(surface.a);
         if(finish>0)color=vec3(surface.rgb)/255.;
@@ -4138,45 +4320,136 @@
         red*=.762+.18*bundle+.16*weaveLine+.13*fine;
         red+=vec3(.068,.055,.039)*(weaveLine-.41);
         red=mix(red,vec3(.95,.695,.486),.155*threads+.273*fascia);
+        float pixel=max(length(dFdx(p)),length(dFdy(p)));
+        float detail=1.-smoothstep(.147,.39,pixel);
+        float close=1.-smoothstep(.046,.198,pixel);
+        // Opposing fiber directions cross in a section of the myocardium.
+        // This is a material on the reference wall, not tractography.
+        vec3 cords=t*vec3(5.2,5.74,3.4)+vec3(1.057*beds,.83*film,.4*glaze);
+        float filament=noise3(cords*2.04+.71*fine);
+        float fibril=noise3(cords*vec3(4.14,4.79,2.31)+.73*weaveLine);
+        float veil=smoothstep(.55,.82,filament*.51+weaveLine*.31+bundle*.18);
         if(cutting){
-          float distanceMM=texture(sectionEdges,weave.xy).r*4.;
-          float fringe=(1.-smoothstep(.075,.64,distanceMM));
-          float strands=noise3(t*vec3(1.67,1.37,2.9)+.47*beds);
-          float density=.24*film+.19*beds+.20*bundle+.23*strands+.14*fine;
-          color=mix(vec3(.44,.102,.116),vec3(1.1,.525,.38),density);
-          color+=vec3(.18,.135,.104)*smoothstep(.55,.85,.68*strands+.32*fine);
-          color=mix(color,vec3(1.026,.763,.574),fringe*.71);
-          N=organicNormal(N,p*1.87,.14);
-          gloss=.34;spec=.008;
+          float edge=4.*texture(sectionEdges,weave.xy).r;
+          float border=1.-smoothstep(.046,max(.63,pixel*1.13),edge);
+          float oblique=dot(normalize(normal),axis);
+          vec3 cut=vec3(dot(p,u)+.73*h,dot(p,v)-.31*h,h-.55*radial.x)*vec3(.53,.72,.47);
+          cut+=vec3(.83*beds,.53*bundle,.34*film);
+          float strand=noise3(cut+.214*stipple);
+          float speck=noise3(p*4.72+.71*film);
+          float septum=(1.-smoothstep(.01,.083,abs(.68*strand+.32*weaveLine-.521)))*smoothstep(.32,.768,film);
+          float flesh=.19*film+.22*beds+.25*bundle+.25*strand+.09*fine;
+          float grain=mix(filament,.51*filament+.49*speck,oblique*oblique);
+          color=mix(vec3(.385,.079,.102),vec3(1.13,.541,.386),flesh);
+          color*=1.+.151*(grain-.471)+.104*close*(fibril-.51);
+          color+=vec3(.259,.176,.137)*(.54*veil+.43*septum*detail);
+          float wet=1.-smoothstep(.16,1.9,edge);
+          color*=1.-.143*wet;
+          color=mix(color,vec3(.949,.638,.476),border*(finish==43?.137:.379));
+          color+=vec3(.128,.078,.055)*detail*(.54*strand+.46*filament-.42);
+          N=organicNormal(N,p*1.32,.078);
+          N=organicNormal(N,p*3.49+.56*strand,.096*detail+.071*close);
+          gloss=.324-.093*wet;spec=.008+.004*wet;
         }else{
+          float lining=smoothstep(.068,.86,weave.y);
           float nearby=weave.x;
           float gland=.37*film+.35*beds+.28*stipple;
-          float layer=smoothstep(.372,.855,nearby*.88+.9*(gland-.394)+.21*fascia);
-          layer*=.71+.31*smoothstep(.32,.66,film);
+          float layer=smoothstep(.316,.919,nearby*.92+.861*(gland-.39)+.25*fascia);
+          layer*=smoothstep(.015,.29,nearby)*(.77+.23*smoothstep(.31,.65,film));
           float cell=noise3(p*.91+.54*beds);
-          float septa=smoothstep(.09,.32,abs(cell-.56));
-          vec3 adipose=mix(vec3(.694,.32,.174),vec3(1.21,1.059,.785),cell*.69+.31*gland);
-          adipose+=vec3(.098,.079,.051)*smoothstep(.68,.89,stipple);
-          adipose+=vec3(.05,.068,.075)*(septa-.34);
+          float septa=0.,roundness=0.;
+          if(layer>.003){
+            vec2 field=lobules(p*.702+.245*film+.192*stipple);
+            septa=1.-smoothstep(.014,.149,field.y-field.x);
+            roundness=1.-field.x;
+          }
+          vec3 adipose=mix(vec3(.819,.426,.226),vec3(1.169,.992,.736),.62*cell+.38*gland);
+          adipose+=vec3(.095,.083,.058)*smoothstep(.672,.907,stipple);
+          adipose*=.847+.271*roundness;
+          adipose=mix(adipose,vec3(1.,.822,.624),.36*septa*detail);
+          red*=1.+.24*detail*(filament-.5)+.17*close*(fibril-.5);
+          red+=vec3(.072,.043,.038)*veil;
           color=mix(red,adipose,layer);
-          // A smooth film over the fine bundles. Soften the local normal
-          // transitions without blurring the vertex picking boundaries.
-          N=organicNormal(N,p*.272,.152);
-          N=organicNormal(N,p*.963,.097+layer*.233);
-          N=organicNormal(N,p*2.46,.054);
-          gloss=.146+.072*beds+.036*layer;
-          spec=.019+.007*film;
-          wrap=.39;
+          // Irregular relief near the apex. Restrict this shading cue to
+          // interior surfaces identified by the separate cavity meshes.
+          vec3 inner=vec3(dot(p,u),dot(p,v),h);
+          vec3 track=inner*vec3(.192,.218,.047)+.48*(microWarp-.5);
+          vec4 cable=texture(noiseField,(track+.42*film)*(1./64.));
+          vec4 branch=texture(noiseField,(track*vec3(1.68,1.41,2.71)+.77*beds)*(1./64.));
+          float fold=.752*cable.r+.248*branch.r-.48;
+          float ridge=1.-smoothstep(.035,.214,abs(fold));
+          float net=1.-smoothstep(.011,.108,abs(branch.r-.46));
+          float inWall=lining*(finish==40?1.-smoothstep(8.,39.,h):.1);
+          float ridges=(.706*ridge+.36*net)*inWall*(.48+.57*beds);
+          vec3 liningColor=mix(red,vec3(.748,.39,.294)*(.713+.51*film),.53);
+          liningColor=mix(liningColor,vec3(.387,.102,.099),.39*inWall);
+          color=mix(color,liningColor,.87*lining);
+          color+=vec3(.178,.096,.073)*ridges;
+          if(finish==43){
+            float pennate=noise3(track*vec3(4.34,4.87,2.46)+.71*film);
+            color=mix(red,vec3(.771,.314,.218)*(.61+.683*pennate),.46);
+          }
+          N=organicNormal(N,p*.272,.082);
+          N=organicNormal(N,p*.963,.077+layer*.193);
+          // Rotate the filtered gradients into the actual tissue frame.
+          // Avoid screen-space derivatives in the moist highlights.
+          vec3 delta=cable.gba-vec3(128./255.);
+          vec3 extra=branch.gba-vec3(128./255.);
+          delta=(delta+.41*extra)*clamp(11.*fold,-1.,1.)*ridge*(1.-ridge)
+            +extra*clamp(15.*(branch.r-.46),-1.,1.)*net*(1.-net)*.57;
+          vec3 relief=delta.x*u+delta.y*v+.27*delta.z*axis;
+          N=normalize(N+(relief-dot(relief,N)*N)*inWall*3.91);
+          N=organicNormal(N,p*2.38+.53*weaveLine,.072*detail+.046*close);
+          gloss=.163+.064*beds+.08*layer+.031*lining;
+          spec=.015+.004*film+.004*lining;
+          wrap=.393;
         }
       } else if(kind==5&&organ==${organs.valves}){
+        // Leaflets have curved cross fibres. Their pale longitudinal
+        // strands continue toward the papillary muscles only on AV valves.
         vec3 p=local*1000.;
-        float tissue=noise3(p*.21);
-        float lines=noise3(p*vec3(1.47,.186,1.85)+.65*tissue);
-        float thread=noise3(p*vec3(3.85,.486,3.1)+.56*lines);
-        color=mix(vec3(.77,.546,.396),vec3(1.10,1.037,.885),.41*tissue+.34*lines+.25*thread);
-        color+=vec3(.078,.117,.147)*rim;
-        N=organicNormal(N,p*1.02,.072);
-        gloss=.157+.037*tissue;spec=.017;wrap=.494;
+        float film=noise3(p*.278);
+        float veil=noise3(p*.597+.42*film);
+        vec3 q=weave.xyz;
+        float pixel=max(length(dFdx(p)),length(dFdy(p)));
+        float detail=1.-smoothstep(.063,.204,pixel);
+        float fineScale=1.-smoothstep(.022,.089,pixel);
+        if(cutting){
+          float grain=noise3(p*3.73+.38*veil);
+          color=mix(vec3(.87,.637,.46),vec3(1.04,.951,.788),.61*grain+.39*film);
+          N=organicNormal(N,p*3.62,.12);
+          gloss=.396;spec=.008;
+        }else{
+          bool atrioventricular=finish<=45;
+          float cord=atrioventricular?smoothstep(5.,13.,q.z):0.;
+          float base=atrioventricular?1.-smoothstep(-1.,3.,q.z):
+            smoothstep(9.,14.6,weave.w)*(1.-smoothstep(2.,7.,q.z));
+          float arc=q.y+q.x*q.x*(atrioventricular?.026:.043);
+          float margin=q.z+(atrioventricular?-.19:.064)*arc;
+          vec3 crosswise=vec3(q.x*.176,arc*2.2,margin*3.1);
+          vec3 strands=vec3(q.x*.917,q.y-.127*q.z,q.z*.076);
+          strands*=vec3(3.9,3.66,3.45);
+          float folds=noise3(crosswise*.548+.481*film+.28*veil);
+          float fibers=noise3(crosswise*2.34+.49*folds+.542*film);
+          float bundles=noise3(strands*.64+.617*film);
+          float thread=noise3(strands*2.74+.67*bundles+.356*veil);
+          float knot=noise3(p*5.7+.87*veil);
+          float bloom=atrioventricular?1.-smoothstep(5.,10.,q.z):smoothstep(3.,7.,q.z);
+          float tone=mix(.18*film+.21*veil+.34*folds+.27*fibers,
+            .25*veil+.46*bundles+.19*thread+.10*knot,cord);
+          vec3 collagen=mix(vec3(.647,.367,.277),vec3(1.18,1.084,.969),tone);
+          collagen=mix(collagen,vec3(.785,.372,.239),base*(.17+.19*film));
+          collagen+=vec3(.037,.077,.084)*bloom;
+          collagen+=vec3(.081,.085,.085)*cord;
+          float line=mix(noise3(crosswise*4.683+.85*film+.48*knot),noise3(strands*4.6+.62*veil+.424*knot),cord);
+          color=collagen*(.938+.163*knot+.181*fineScale*(line-.5));
+          color+=vec3(.083,.111,.141)*(rim+.432*detail*smoothstep(.558,.83,tone));
+          N=organicNormal(N,p*1.26+.348*film,.085);
+          N=organicNormal(N,p*3.76+.267*veil,.078*detail);
+          gloss=.166+.061*veil-.035*cord;
+          spec=.019+.006*film;
+          wrap=.54;
+        }
       } else if(digestive){
         ${kind === 5 ? digestiveMaterial : ''}
       } else if(abdominal){
@@ -4424,7 +4697,7 @@
         gloss=.088+.094*m2+.080*(1.-wet);
         spec=.018*wet;
       }
-      if(cutting&&kind!=0&&kind!=13&&kind!=3&&kind!=-1&&!neural&&!abdominal&&!digestive&&!(kind==5&&organ==${organs.heart})) {
+      if(cutting&&kind!=0&&kind!=13&&kind!=3&&kind!=-1&&!neural&&!abdominal&&!digestive&&!(kind==5&&(organ==${organs.heart}||organ==${organs.valves}))) {
         vec3 grain=local*(kind>=7?44200.:1880.);
         float tissue=.65*noise3(grain)+.35*noise3(grain*.22);
         if(kind>=7)color*=.97+.18*tissue;
@@ -4507,6 +4780,22 @@
       linear+=vec3(.83,.92,1.)*spec*.55*specular(N,V,fill,gloss*1.28)*ao;
       linear+=vec3(.52,.78,1.)*(spec*2.35*specular(N,V,back,.24)+rim*.094)*smoothstep(-.3,.6,nb)*ao;
       linear+=vec3(1.,.40,.15)*rim*max(nl,0.)*.08;
+      // A broad warm window and cool strip reflected in the thin film
+      // covering the endocardium and leaflets. Keep cut faces matte.
+      if(!cutting&&kind==5&&(organ==${organs.heart}||organ==${organs.valves})){
+        vec3 R=reflect(-V,N);
+        vec3 pane=vec3(dot(R,right),dot(R,up),dot(R,front));
+        float windowLight=exp(-pow(4.8*abs(pane.x+.547),4.)-pow(3.2*abs(pane.y-.247),4.));
+        float strip=exp(-pow(11.3*abs(pane.x-.543),2.)-pow(2.12*abs(pane.y+.073),4.));
+        float film=organ==${organs.valves}?.136:.062+.043*weave.y;
+        float fresnel=.57+.86*rim;
+        linear+=(vec3(1.,.878,.73)*windowLight+vec3(.744,.88,1.)*strip)*
+          film*fresnel*diffuseAO*smoothstep(-.32,.71,pane.z);
+        if(organ==${organs.valves}){
+          // Warm light from the muscle behind the thinner curtain.
+          linear+=vec3(.055,.029,.016)*(.27+.73*max(-nl,0.))*diffuseAO;
+        }
+      }
       if(!cutting && kind==2 && finish==1){
         vec3 R=reflect(-V,N);
         float crown=1.-smoothstep(.88,1.07,weave.x);
@@ -4561,6 +4850,9 @@
       if(lumen)linear=linear*.237+base*vec3(.116,.092,.088);
       float contour=kind==4?.00083:kind>=7?.000004:.0001;
       float edge=cutting?0.:1.-smoothstep(0.,max(contour,fwidth(planeDist)*1.6),planeDist);
+      // Wall caps already include their own distance-to-edge texture.
+      // A second silhouette on the receding wall breaks up at AV seams.
+      if(kind==5&&(organ==${organs.heart}||organ==${organs.valves}))edge=0.;
       linear=mix(linear,kind==4?vec3(.98,.7,.55):vec3(.9,.55,.28),edge*(kind==0||neural||abdominal||digestive?.243:kind>=7&&kind<=12?.205:1.));
       vec3 mapped=linear/(.98+.59*linear);
       frag=vec4(pow(mapped,vec3(.454545)),alpha);
@@ -4569,18 +4861,19 @@
 
   // The geometry is stored inline. All integer positions, baked light values
   // and oriented faces survive packing. No fetch or asynchronous decoder.
+  function decodeBytes(encoded) {
+    if (Uint8Array.fromBase64) return Uint8Array.fromBase64(encoded);
+    const raw = atob(encoded);
+    const source = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) source[i] = raw.charCodeAt(i);
+    return source;
+  }
   function geometryReader(encoded, offset = 0, bytes = null) {
     // Decode just this batch, including the partial base64 triples at its
     // ends. The compact motion and lung streams still use a single reader.
     const skip = offset % 3;
     if (bytes !== null) encoded = encoded.slice(Math.floor(offset / 3) * 4, Math.ceil((offset + bytes) / 3) * 4);
-    let source;
-    if (Uint8Array.fromBase64) source = Uint8Array.fromBase64(encoded);
-    else {
-      const raw = atob(encoded);
-      source = new Uint8Array(raw.length);
-      for (let i = 0; i < raw.length; i++) source[i] = raw.charCodeAt(i);
-    }
+    const source = decodeBytes(encoded);
     let cursor = skip;
     const stop = bytes === null ? source.length : skip + bytes;
     if (stop > source.length) throw Error('Truncated atlas batch');
@@ -4948,6 +5241,27 @@
     }
     return { positions: p, indices, normals, uvs };
   }
+  // The displayed or exported view may be off-center. For any point on
+  // a visible ray, distance to a plane in front of the eye divided by w
+  // increases with depth. Its upper bound is the longest corner ray.
+  function nearSectionScale(view, camera, plane) {
+    function extent(row) {
+      const a = view[row],
+        b = view[row + 4],
+        c = view[row + 8];
+      const offset = a * view[3] + b * view[7] + c * view[11];
+      const scale = Math.hypot(a - offset * view[3], b - offset * view[7], c - offset * view[11]);
+      return (1 + Math.abs(offset)) / scale;
+    }
+    const reach = Math.hypot(1, extent(0), extent(1));
+    const [a, b, c, d] = plane,
+      [x, y, z] = camera.getEyePosition();
+    const limit = reach * Math.hypot(a, b, c);
+    // If a corner of the usual near rectangle crosses this plane, keep
+    // the original projection and do the clipping in the fragment shader.
+    return a * x + b * y + c * z + d < -camera.near * limit ? 1.5 / limit : 0;
+  }
+
   // Reject a box only if its furthest point lies outside one of the
   // homogeneous clip planes. A tap uses a small rectangle around the
   // exact sample. The visibility map and print paths supply their own
@@ -5258,11 +5572,15 @@
                           frames,
                           batch === reduced.get(batch.group) ? groups.get(batch.group) : batch,
                         )
-                      : batch.group === 'heart'
-                        ? coronaryField(batch, groups)
-                        : batch.group === 'brain' && batch === groups.get('brain')
-                          ? vesselField(batch, groups, ['cerebral arteries'], 0.00245)
-                          : null;
+                      : batch.group === 'valves'
+                        ? valveCoordinates(batch)
+                        : batch.group === 'heart'
+                          ? batch === groups.get('heart')
+                            ? wallWeights(batch)
+                            : coronaryField(batch, groups)
+                          : batch.group === 'brain' && batch === groups.get('brain')
+                            ? vesselField(batch, groups, ['cerebral arteries'], 0.00245)
+                            : null;
             mesh = renderer.uploadMesh(fibers ? { ...surface, fibers } : surface);
             return mesh;
           },
@@ -5464,6 +5782,15 @@
         cutTriangles = 0;
       const { segments, part, batches } = visibleBatches(visible, opt, tap);
       const slab = (opt.plane && opt.slab) || 0;
+      const nearSection =
+        opt.plane &&
+        !slab &&
+        !opt.context &&
+        !opt.flow &&
+        !opt.where &&
+        batches.every((b) => cardiac.includes(b.batch.group))
+          ? nearSectionScale(view, camera, opt.plane)
+          : 0;
       const reverse = slab && [-opt.plane[0], -opt.plane[1], -opt.plane[2], slab - opt.plane[3]];
       const light =
         !tap && !segments && !moving && !opt.motion && !opt.unlit
@@ -5519,6 +5846,7 @@
         gl.uniform3f(uni.right, Math.cos(camera.azimuth), 0, -Math.sin(camera.azimuth));
         gl.uniform4fv(uni.plane, opt.plane || [0, 0, 0, 1]);
         gl.uniform1f(uni.slab, slab);
+        gl.uniform1f(uni.nearSection, nearSection);
         gl.uniform1i(uni.route, opt.flow ? (opt.flow.oxygenated ? 1 : -1) : 0);
         gl.uniform1i(uni.arterialView, opt.arterialView || 0);
         gl.uniform1i(uni.abdominalView, opt.abdominalView || 0);
@@ -5609,7 +5937,12 @@
             triangles += count;
           });
         }
+        // Every cap lies on the nearest visible surface. Reserve the
+        // first depth codes for those coplanar layers so a cut wall
+        // cannot show through another chamber's section.
+        if (nearSection) gl.depthRange(0.003, 1);
         drawMembers();
+        if (nearSection) gl.depthRange(0, 1);
         if (shell) gl.depthFunc(gl.LESS);
         if (
           opt.plane &&
@@ -5756,6 +6089,7 @@
     refGroups,
     referenceRenderer,
     sectionTriangles,
+    obliqueSection,
     decodeAtlas,
     pulmonaryStudy,
     tissueCoordinates,
@@ -5765,11 +6099,15 @@
     discCoordinates,
     sectionField,
     coronaryField,
+    cardiacField,
+    wallWeights,
+    valveCoordinates,
     vesselField,
     layoutLiver,
     airwayRelief,
     ocularVessels,
     layoutOptics,
+    nearSectionScale,
     clipTest,
   });
 })(typeof window !== 'undefined' ? window : globalThis);

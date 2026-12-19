@@ -234,6 +234,32 @@ def dense_tissue(part: Part) -> bool:
     )
 
 
+# Maximum offset of the edge midpoint in mm. The curved patch is visual
+# interpolation between source samples, not additional measured geometry.
+CARDIAC_EDGES = {
+    "heart": 0.179, "valves": 0.077, "chamber": 0.151,
+    "coronary": 0.079, "cardiac vein": 0.066,
+}
+
+
+def ventricular_seam(v, f):
+    """Match the subdivisions on two sides of a 0.2033 mm seam in FJ2428."""
+    # Five collinear points run from A to E. The two walls use A-C-D-E
+    # and A-B-E. Three zero-area triangles join those chains. Split A-C
+    # at B and B-E at C and D so all edges meet without moving a point.
+    a, b, c, d, e, u, w = 13470, 13471, 13499, 13545, 13554, 13462, 13544
+    vertices = v[[a, b, c, d, e]]
+    patches = [26687, 26701, 26723, 26724, 26725]
+    if (
+        not np.all(np.diff(vertices[:, 0]) > 0)
+        or np.any(np.ptp(vertices[:, 1:], axis=0))
+        or not np.array_equal(f[patches], [[a, u, c], [c, d, a], [a, e, b], [a, d, e], [e, w, b]])
+    ):
+        raise ValueError("Unexpected ventricular wall topology")
+    f[patches] = [(a, u, b), (b, u, c), (c, w, b), (d, w, c), (e, w, d)]
+    return f
+
+
 def raphe_faces(v, f):
     """Keep the surface closed after welding the three collapsed faces of FJ2749."""
     # One vertex lies exactly on its opposite edge. Split the adjacent
@@ -323,6 +349,8 @@ def skeletal_surface(part: Part, v, f):
 
 def simplify(v, f, part: Part):
     g = part.surface
+    if part.region in CARDIAC_EDGES:
+        return split_edges(v, f, max_offset=CARDIAC_EDGES[part.region])
     if part.region in SKELETAL:
         return skeletal_surface(part, v, f)
     if part.region == "digestive":
@@ -336,12 +364,11 @@ def simplify(v, f, part: Part):
         if part.name.endswith(" tooth"):
             return split_edges(v, f, max_offset=0.1)
         return v, f
-    # Retain the cortical folds, valve leaflets, fine coronary and cerebral
-    # branches, bronchial trees and shared boundaries of liver segments.
+    # Retain the cortical folds, fine cerebral branches, bronchial trees
+    # and shared boundaries of liver segments.
     if dense_tissue(part) or eye_mesh(part) or part.id in LARYNX or g in (
         "skin", "arteries", "veins",
-        "lung", "bronchi", "airway", "brain", "heart", "liver", "valves", "chamber",
-        "coronary", "cardiac vein", "bile",
+        "lung", "bronchi", "airway", "brain", "liver", "bile",
     ) or part.region in ("spleen", "bile"):
         return v, f
     if g in ("aortic", "pulmonary", "caval", "pulmonary vein", "kidney", "urinary"):
@@ -366,6 +393,8 @@ def display_mesh(part: Part, blob: bytes) -> Mesh:
     verts, faces = parse_obj(blob)
     if part.id == "FJ2749":
         faces = raphe_faces(verts, faces)
+    if part.id == "FJ2428":
+        faces = ventricular_seam(verts, faces)
     if part.id in STRAY_LEFT_FACES:
         verts, faces = trim_left_fragments(part.id, verts, faces)
     if part.id in KNOWN_SPECKS:
@@ -389,7 +418,8 @@ def display_mesh(part: Part, blob: bytes) -> Mesh:
         units = 10000
     if part.id in ORAL_PARTS:
         units = 40000  # two splits, retaining fractional edge midpoints
-    raw = dense_tissue(part) or part.region in SKELETAL or part.region == "digestive"
+    cardiac = part.region in CARDIAC_EDGES
+    raw = dense_tissue(part) or cardiac or part.region in SKELETAL or part.region == "digestive"
     if raw:
         # Validate each subtriangle against its original face, including
         # integer packing and the WebGL Float32 conversion to metres.
@@ -398,7 +428,7 @@ def display_mesh(part: Part, blob: bytes) -> Mesh:
         # If a very narrow source triangle needs finer coordinates, raise
         # precision for its mesh alone. The motion approximation is independent.
         grids = (32, 10000) if units == 32 else (units,)
-        if dense_tissue(part):
+        if dense_tissue(part) or cardiac:
             grids = (32, 64, 128, 256, 512, 1024, 2048, 4096, 10000)
         for precision in grids:
             quantized = np.round((vs + ORIGIN) * precision)

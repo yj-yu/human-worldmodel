@@ -108,6 +108,33 @@ def occlusion(group, items):
         start += len(p)
 
 
+def bake_heart(assets, atlas):
+    """Precompute the two wall shading weights in the final browser vertex order."""
+    program = """
+    require('./hwm_math.js');
+    require('./hwm_skin_model.js');
+    require('./hwm_atlas_renderer.js');
+    const renderer = globalThis.HWMStudio.AtlasRenderer;
+    const {groups} = renderer.decodeAtlas();
+    const heart = groups.get('heart');
+    const field = renderer.cardiacField(heart,groups);
+    // Two bits per weight. Zero and one are common. Only intermediate
+    // values need a payload, preserved at the renderer's Float32 precision.
+    let cursor = Math.ceil(heart.count/2);
+    const bytes = Buffer.alloc(cursor+heart.count*8);
+    for(let i=0;i<heart.count;i++){
+      for(let channel=0;channel<2;channel++){
+        const v=field[4*i+channel];
+        const tag=v===0?0:v===1?1:2;
+        bytes[i>>1]|=tag<<(4*(i&1)+2*channel);
+        if(tag===2)cursor=bytes.writeFloatLE(v,cursor);
+      }
+    }
+    process.stdout.write(bytes.subarray(0,cursor));
+    """
+    return subprocess.check_output(["node"], cwd=assets, input=(atlas + program).encode("utf-8"))
+
+
 def bake_skin(assets):
     """Run the same procedural model as the UI, with the baked lighting disabled."""
     program = """

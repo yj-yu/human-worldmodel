@@ -89,7 +89,7 @@ assert.equal(REF_INDEX.length, 2234);
 assert.equal(MOTION_PARTS.length, REF_INDEX.length);
 const triangleCount = (atlas) => atlas.parts.reduce((n, p) => n + p.m, 0);
 assert.ok(triangleCount(reduced) < triangleCount(ref) * 0.25);
-assert.ok(triangleCount(ref) >= 7_938_884);
+assert.ok(triangleCount(ref) >= 8_359_616);
 assert.ok(triangleCount(reduced) < 150_000);
 assert.equal(ref.groups.get('pectorals').triangles, 20992);
 // The 16-bit escape in the stream encodes a distance, not a vertex ID.
@@ -107,10 +107,12 @@ for (const [name, count, triangles] of [['arteries', 281, 677_520], ['veins', 25
 }
 
 // The thin mesenteries and oral structures have their own precision.
-// All six musculoskeletal groups retain the vertices of the source.
+// Bones, discs and cardiac structures must survive position quantization.
 for (const [group, count, triangles] of [
   ['arm bones',64,340662], ['leg bones',64,323944], ['pelvis',2,75296],
   ['spine',25,297282], ['discs',23,54134], ['thorax',41,194110],
+  ['heart',8,267136], ['valves',11,139112], ['chamber',4,27792],
+  ['coronary',54,109392], ['cardiac vein',7,17544],
 ]) {
   const batch = ref.groups.get(group);
   assert.equal(batch.parts.length, count);
@@ -196,8 +198,7 @@ for (let axis = 0; axis < 3; axis++) {
   assert.ok(tile.coords.every(x => x >= 0 && x <= 1));
   assert.ok(tile.pixels.some(x => x < 30) && tile.pixels.some(x => x > 190 && x < 255));
 }
-assert.equal(ref.groups.get('heart').triangles, 66784);
-assert.equal(ref.groups.get('valves').triangles, 34778);
+
 assert.equal(ref.groups.get('liver').triangles, 137338);
 // Every separated segment must have the same translation during a drag.
 // Only use the inspection coordinates in the exploded view.
@@ -232,7 +233,7 @@ for (const part of ref.parts) {
 assert.ok(trees[0].include(ref.parts.find(p => p.key === 'FJ2966')));
 assert.ok(trees[1].include(ref.parts.find(p => p.key === 'FJ2925')));
 assert.ok(trees[1].include(ref.parts.find(p => p.key === 'FJ2404')));
-for (const [i,count,faces] of [[0, 639, 1_007_248], [1, 395, 955_504]]) {
+for (const [i,count,faces] of [[0, 639, 1_089_292], [1, 395, 968_662]]) {
   const parts = ref.parts.filter(trees[i].include);
   assert.equal(parts.length, count);
   assert.equal(parts.reduce((acc,p) => acc + p.m, 0), faces);
@@ -256,11 +257,41 @@ for (const atlas of [ref, reduced]) {
   assert.ok(field.every((v, i) => i % 4 === 0 || v === 0));
 }
 
+// Valve frames follow each leaflet on the stationary and motion meshes.
+// The local frame is an orthogonal transform, including the radial length.
+for (const atlas of [ref, reduced]) {
+  const batch = atlas.groups.get('valves');
+  const weights = AtlasRenderer.valveCoordinates(batch);
+  assert.equal(weights.length, batch.count * 4);
+  assert.ok(weights.every(Number.isFinite));
+  const codes = new Map();
+  for (const p of batch.parts) {
+    const code = AtlasRenderer.partFinish(p)[3];
+    codes.set(code, (codes.get(code)||0)+1);
+    for(let i=p.vertex;i<p.vertex+p.n;i++) {
+      assert.ok(Math.abs(weights[i*4+3]-Math.hypot(weights[i*4],weights[i*4+1])) < .00001);
+    }
+  }
+  if (atlas === ref) assert.deepEqual([...codes].sort(), [[44,2],[45,3],[46,3],[47,3]]);
+}
+
 // The coronary shading mask belongs to the wall only. Papillary muscle
 // must not inherit a hint from a nearby vessel in a different chamber.
 for (const atlas of [ref, reduced]) {
   const heart = atlas.groups.get('heart');
   const field = AtlasRenderer.coronaryField(heart, ref.groups);
+  const wall = AtlasRenderer.cardiacField(heart, ref.groups);
+  if (atlas === ref) {
+    const stored = AtlasRenderer.wallWeights(heart);
+    assert.equal(stored.length, wall.length);
+    assert.ok(stored.every((x,i) => x === wall[i]));
+  }
+  assert.ok(wall.every(v => v >= 0 && v <= 1));
+  assert.ok(wall.some((v, i) => i % 4 === 1 && v > .9));
+  assert.ok(wall.some((v, i) => i % 4 === 0 && v > .5));
+  for (let i = 0; i < wall.length; i += 4) {
+    assert.ok(Math.abs(wall[i] - field[i]*(1-wall[i+1])) < 1e-6);
+  }
   assert.equal(field.length, heart.count * 4);
   assert.ok(field.every(v => v >= 0 && v <= 1));
   for (const p of heart.parts) {
@@ -920,6 +951,37 @@ for (let axis = 0; axis < 3; ++axis) {
 }
 assert.equal(sectionTriangles(shell, [{ ...part, key: 'FJ3553' }], 0, 0).length, 0);
 
+// A tilted slice through a hollow wall must stay on the displayed plane
+// during contraction. The x intercept stays inside both sets of x faces,
+// giving a known projected area even when the three scale factors differ.
+for (const pump of [0, 0.55, 1]) {
+  const center = [.026, 1.303, .044], shift = [.001, -.003, .006];
+  const scale = [.047, .021, .046].map(k => 1 - k * pump);
+  const wall = { ...shell, positions: Float64Array.from(shell.positions, (v,i) => center[i%3] + v*.01) };
+  for (const normal of [[1,.52,.31], [-1,-.52,-.31], [2,1,0]]) {
+    const offset = -normal.reduce((n,k,i) => n + k*(center[i]+shift[i]), 0);
+    const outlines = [];
+    const { planar, vertices } = AtlasRenderer.obliqueSection(wall, [part], [...normal,offset], pump, shift, outlines);
+    assert.equal(outlines.length, 1);
+    assert.equal(planar.length, vertices.length);
+    let area = 0;
+    for (let i=0; i<vertices.length; i+=4) {
+      const world = center.map((c,k) => c + (vertices[i+k]-c)*scale[k] + shift[k]);
+      const distance = normal.reduce((n,v,k) => n + v*world[k], offset);
+      assert.ok(Math.abs(distance)<2e-7);
+      assert.equal(vertices[i+3], part.id);
+      if (i%12===0) {
+        const delta = (n,k) => planar[i+4*n+k] - planar[i+k];
+        area += .5*Math.abs(delta(1,0)*delta(2,1)-delta(1,1)*delta(2,0));
+      }
+    }
+    const expected = .0003*scale[1]*scale[2]*Math.hypot(...normal)/Math.abs(normal[0]);
+    assert.ok(Math.abs(area-expected) < 1e-9);
+    const tile = AtlasRenderer.sectionField(planar, 2, outlines);
+    assert.ok(tile.coords.every(n => n > 0 && n < 1));
+  }
+}
+
 // Generate two independent tiles including a hole. No atlas UV crosses
 // the outer boundary. Textured and plain sections use identical triangles.
 const smallShell = { ...shell, positions: shell.positions.map(n => n * 0.01) };
@@ -961,6 +1023,29 @@ for (const [top, bottom] of [
   cam.setFrameInsets(top, bottom, rect.height);
   const ray = cam.pickRay(rect.left + rect.width / 2, rect.top + (rect.height + top - bottom) / 2, rect);
   assert.ok(Math.hypot(ray.direction[0], ray.direction[1]) < 1e-5 && ray.direction[2] < -0.999);
+}
+
+// Hardware sectioning is valid only when the whole near rectangle is on
+// the discarded side. Crops and toolbar insets change the corner rays.
+for (const aspect of [.42, 1, 2.33]) {
+  const camera = new math.OrbitCamera({ target:[0,0,0], radius:1, yaw:0, pitch:0 });
+  camera.setFrameInsets(91, 38, 750);
+  camera.near = .01;
+  for (const crop of [false, true]) {
+    const m = camera.getViewProjMatrix(aspect);
+    if (crop) for (let i=0; i<16; i+=4) {
+      m[i] = m[i]*1.7 + m[i+3]*.63;
+      m[i+1] = m[i+1]*1.4 - m[i+3]*.28;
+    }
+    const front = AtlasRenderer.nearSectionScale(m, camera, [.4,.23,-1,0]);
+    assert.ok(front > 0);
+    assert.equal(AtlasRenderer.nearSectionScale(m, camera, [0,0,-1,.998]), 0);
+    assert.equal(AtlasRenderer.nearSectionScale(m, camera, [0,0,1,0]), 0);
+    for (const u of [-1,1]) for (const v of [-1,1]) {
+      const x=(u+m[8])/m[0], y=(v+m[9])/m[5];
+      assert.ok(front*(x*.4+y*.23+1) <= 1.501);
+    }
+  }
 }
 
 // Cull only boxes that cannot cover the sample. Exercise the camera

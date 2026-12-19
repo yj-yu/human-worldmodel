@@ -15,7 +15,7 @@ import numpy as np
 
 from artwork import chapter_images
 from geometry import ORIGIN, Mesh, dense_tissue, display_mesh, lung_meshes, motion_mesh, read_parts
-from lighting import bake, bake_skin
+from lighting import bake, bake_heart, bake_skin
 
 ASSETS = Path(__file__).resolve().parents[2] / "src/human_worldmodel/studio3d/assets"
 HEADER = """// BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
@@ -26,7 +26,7 @@ HEADER = """// BodyParts3D, © The Database Center for Life Science licensed und
   'use strict';
   const studio=root.HWMStudio=root.HWMStudio||{};
 """
-FOOTER = """  studio.AtlasData=Object.freeze({REF_INDEX,REF_DATA,MOTION_PARTS,MOTION_DATA,LUNG_INDEX,LUNG_DATA,FMA_INDEX,SKIN_LIGHTING,chapterImages});
+FOOTER = """  studio.AtlasData=Object.freeze({REF_INDEX,REF_DATA,MOTION_PARTS,MOTION_DATA,LUNG_INDEX,LUNG_DATA,FMA_INDEX,SKIN_LIGHTING,CARDIAC_LIGHTING,chapterImages});
 })(typeof window!=='undefined'?window:globalThis);
 """
 
@@ -280,6 +280,9 @@ def build(directory: Path) -> str:
     # after sorting and use only the 4.0 manifest for the concept table.
     script += "\n" + const("FMA_INDEX", concept_index(directory, [m.part.id for m in meshes]))
     script += "\n  " + const("SKIN_LIGHTING", bake_skin(ASSETS))
+    print("Baking cardiac wall shading", flush=True)
+    geometry = script + "const CARDIAC_LIGHTING='',chapterImages={};\n" + FOOTER
+    script += "\n  " + const("CARDIAC_LIGHTING", bake_heart(ASSETS, geometry))
     print("Rendering chapter thumbnails", flush=True)
     images = chapter_images(ASSETS, script + "const chapterImages={};\n" + FOOTER)
     return script + "\n  " + const("chapterImages", images) + "\n" + FOOTER
