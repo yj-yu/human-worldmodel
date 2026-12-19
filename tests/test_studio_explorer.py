@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import shutil
 import subprocess
+from threading import Thread
 
 import pytest
 
@@ -55,27 +57,53 @@ def chromium():
 
 @pytest.fixture
 def studio(chromium, studio_html):
-    # Route only the synthetic document in memory. No server or network is needed.
+    # Sending the standalone atlas as a Playwright protocol message copies
+    # tens of MB through both drivers on every navigation. Stream the same
+    # synthetic document over loopback and keep all subrequests blocked.
     page = chromium.new_page(viewport={"width": 1180, "height": 780}, reduced_motion="reduce")
     page.set_default_timeout(20_000)
     errors = []
     documents = {STUDIO_URL: studio_html}
     page.on("pageerror", lambda e: errors.append(str(e)))
 
-    def serve(route):
-        url = route.request.url.split("#")[0]
-        if url in documents and route.request.method == "GET":
-            route.fulfill(body=documents[url], content_type="text/html; charset=utf-8")
-        else:
-            errors.append(f"unexpected network request to {url[:100]}")
-            route.abort()
+    class Document(BaseHTTPRequestHandler):
+        def log_message(self, *_args):
+            pass
 
-    page.route("**/*", serve)
-    try:
-        yield page, documents
-    finally:
-        page.close()
-        assert not errors
+        def do_GET(self):
+            if self.path != "/studio.html":
+                self.send_error(404)
+                return
+            body = documents[STUDIO_URL].encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Document) as server:
+        endpoint = f"http://127.0.0.1:{server.server_port}/studio.html"
+
+        def serve(route):
+            request = route.request
+            url = request.url.split("#")[0]
+            if url == STUDIO_URL and request.method == "GET" and request.is_navigation_request():
+                route.continue_(url=endpoint)
+            else:
+                errors.append(f"unexpected network request to {url[:100]}")
+                route.abort()
+
+        page.route("**/*", serve)
+        thread = Thread(target=server.serve_forever, args=(0.05,), daemon=True)
+        thread.start()
+        try:
+            yield page, documents
+        finally:
+            server.shutdown()
+            thread.join()
+            page.close()
+            assert not errors
 
 
 def open_studio(page, suffix=""):
