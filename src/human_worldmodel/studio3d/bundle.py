@@ -1,0 +1,332 @@
+"""Zero-CDN standalone HTML bundler and importlib.resources asset loader for 3D Studio."""
+
+from __future__ import annotations
+
+import html
+import importlib.resources
+import json
+import os
+from pathlib import Path
+import re
+from typing import Any
+
+from human_worldmodel.studio3d.payload import dumps_strict_json
+
+ASSET_PACKAGE = "human_worldmodel.studio3d"
+ASSET_SUBDIR = "assets"
+STUDIO_HTML_ASSET = "studio.html"
+STUDIO_CSS_ASSET = "studio.css"
+STUDIO_JS_ASSETS: tuple[str, ...] = (
+    "hwm_math.js",
+    "hwm_gl_pbr.js",
+    "hwm_mesh_loaders.js",
+    "hwm_anatomy_geom.js",
+    "hwm_scenes_5scale.js",
+    "hwm_studio_app.js",
+)
+STUDIO_ASSET_FILES: frozenset[str] = frozenset({STUDIO_CSS_ASSET, *STUDIO_JS_ASSETS})
+
+_TEMPLATE_PLACEHOLDERS: tuple[str, ...] = (
+    "<!-- HWM_STUDIO_TITLE -->",
+    "<!-- HWM_STUDIO_CSS -->",
+    "<!-- HWM_STUDIO_BOOTSTRAP -->",
+    "<!-- HWM_STUDIO_SCRIPTS -->",
+)
+
+_EXTERNAL_HTML_TAG_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("external_script_src", re.compile(r"<script\b[^>]*\bsrc\s*=\s*['\"]?\s*(?:https?:|//)", re.I)),
+    ("external_link_href", re.compile(r"<link\b[^>]*\bhref\s*=\s*['\"]?\s*(?:https?:|//)", re.I)),
+    (
+        "external_media_src",
+        re.compile(r"<(?:img|iframe|audio|video|source)\b[^>]*\bsrc\s*=\s*['\"]?\s*(?:https?:|//)", re.I),
+    ),
+    (
+        "external_srcset",
+        re.compile(r"<(?:img|source)\b[^>]*\bsrcset\s*=\s*['\"]?[^'\">]*(?:https?:|//)", re.I),
+    ),
+)
+
+_EXTERNAL_CSS_URL_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("external_css_url", re.compile(r"url\(\s*['\"]?\s*(?:https?:|//)", re.I)),
+    ("external_css_import", re.compile(r"@import\s+(?:url\(\s*)?['\"]?\s*(?:https?:|//)", re.I)),
+)
+
+_EXTERNAL_JS_URL_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("external_js_fetch", re.compile(r"\bfetch\s*\(\s*['\"`]\s*(?:https?:|//)", re.I)),
+    ("external_js_import", re.compile(r"\bimport\s*\(\s*['\"`]\s*(?:https?:|//)", re.I)),
+    ("external_js_xhr_open", re.compile(r"\.open\s*\(\s*['\"`][A-Z]+['\"`]\s*,\s*['\"`]\s*(?:https?:|//)", re.I)),
+    ("external_js_src_assign", re.compile(r"\bsrc\s*=\s*['\"`]\s*(?:https?:|//)", re.I)),
+    ("external_http_url", re.compile(r"https?://", re.I)),
+    ("external_ws_url", re.compile(r"\bwss?://", re.I)),
+)
+
+_EXTERNAL_URL_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    *_EXTERNAL_HTML_TAG_PATTERNS,
+    *_EXTERNAL_CSS_URL_PATTERNS,
+    *_EXTERNAL_JS_URL_PATTERNS,
+)
+
+_BOOTSTRAP_OPEN_TAG_RE = re.compile(
+    r"""<script\b[^>]*\bdata-hwm-bootstrap\s*=\s*(?:["']?1["']?)[^>]*>""",
+    re.I,
+)
+_BOOTSTRAP_SCRIPT_RE = re.compile(
+    r"""(<script\b[^>]*\bdata-hwm-bootstrap\s*=\s*(?:["']?1["']?)[^>]*>)(.*?)(</script\s*>)""",
+    re.I | re.S,
+)
+_BOOTSTRAP_ASSIGN_RE = re.compile(
+    r"^window\.(?:__HWM_STUDIO_CONFIG__|__HWM_INITIAL_STATE__)\s*=\s*(.+);\s*$"
+)
+_API_BASE_ALLOWED_RE = re.compile(r"^/[A-Za-z0-9._~/-]*$")
+_FORBIDDEN_API_BASE_SCHEMES: tuple[str, ...] = (
+    "http://",
+    "https://",
+    "//",
+    "javascript:",
+    "data:",
+    "vbscript:",
+    "file:",
+)
+
+
+def _reject_non_finite(token: str) -> Any:
+    raise ValueError(f"Non-finite JSON constant not permitted in bootstrap: {token}")
+
+
+def _validate_api_base(api_base: Any) -> str:
+    """Strictly validate api_base to allow only empty string or clean relative path prefixes."""
+    if not isinstance(api_base, str):
+        raise ValueError(f"api_base must be a string, got {type(api_base).__name__}")
+    if any(ch in api_base for ch in ("<", ">", '"', "'", "\r", "\n", "\x00", "\\")) or any(
+        ord(ch) < 32 for ch in api_base
+    ):
+        raise ValueError(f"Forbidden characters in api_base: {api_base!r}")
+    low = api_base.strip().lower()
+    if any(low.startswith(prefix) for prefix in _FORBIDDEN_API_BASE_SCHEMES) or ":" in api_base:
+        raise ValueError(f"External or scheme-prefixed api_base is forbidden: {api_base!r}")
+    if api_base == "":
+        return ""
+    if not _API_BASE_ALLOWED_RE.fullmatch(api_base):
+        raise ValueError(
+            f"api_base must be empty or a clean relative path starting with '/', got {api_base!r}"
+        )
+    if "//" in api_base or ".." in api_base.split("/"):
+        raise ValueError(f"Forbidden path segment in api_base: {api_base!r}")
+    return api_base.rstrip("/")
+
+
+def _validate_asset_filename(filename: str, *, allow_html: bool) -> str:
+    if not isinstance(filename, str) or not filename:
+        raise ValueError("Asset filename must be a non-empty string.")
+    if any(bad in filename for bad in ("/", "\\", "..", "\x00")):
+        raise ValueError(f"Forbidden path characters in studio asset filename: {filename!r}")
+    allowed = STUDIO_ASSET_FILES | ({STUDIO_HTML_ASSET} if allow_html else set())
+    if filename not in allowed:
+        raise ValueError(f"Unknown studio asset filename: {filename!r}")
+    return filename
+
+
+def read_studio_asset(filename: str) -> str:
+    """Read a packaged studio3d text asset via importlib.resources using a strict allowlist."""
+    safe_name = _validate_asset_filename(filename, allow_html=True)
+    return (importlib.resources.files(ASSET_PACKAGE) / ASSET_SUBDIR / safe_name).read_text(encoding="utf-8")
+
+
+def read_studio_asset_bytes(filename: str) -> bytes:
+    """Read a packaged static CSS/JS asset as raw bytes (strict allowlist for HTTP serving)."""
+    safe_name = _validate_asset_filename(filename, allow_html=False)
+    return (importlib.resources.files(ASSET_PACKAGE) / ASSET_SUBDIR / safe_name).read_bytes()
+
+
+def get_studio_inline_assets() -> dict[str, Any]:
+    """Return inlined CSS and ordered JS assets for reuse by Pillar 4 hybrid/3d dashboards."""
+    return {
+        "css": read_studio_asset(STUDIO_CSS_ASSET),
+        "scripts": [(name, read_studio_asset(name)) for name in STUDIO_JS_ASSETS],
+    }
+
+
+def serialize_embedded_json(payload: Any) -> str:
+    """Serialize to strict RFC 8259 JSON safe for direct embedding inside HTML <script> blocks."""
+    raw = dumps_strict_json(payload)
+    escaped = (
+        raw.replace("</", "<\\/")
+        .replace("<!--", "\\u003c!--")
+        .replace("-->", "--\\u003e")
+        .replace("\u0085", "\\u0085")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+    escaped = re.sub(r"<(?!\\/)", r"\\u003c", escaped)
+    escaped = re.sub(r"(?<!<\\/script)>", r"\\u003e", escaped)
+    return escaped
+
+
+def _strip_bootstrap_json_assignments(html_text: str, violations: list[str]) -> str:
+    """Verify bootstrap script integrity and strip ONLY verified pure-JSON state assignments before URL scans."""
+    open_count = len(_BOOTSTRAP_OPEN_TAG_RE.findall(html_text))
+    matched_count = 0
+
+    def _repl(match: re.Match[str]) -> str:
+        nonlocal matched_count
+        matched_count += 1
+        open_tag, body, close_tag = match.group(1), match.group(2), match.group(3)
+        if re.search(r"\bsrc\s*=", open_tag, re.I):
+            violations.append("Bootstrap script tag must not contain src attribute.")
+        if re.search(r"</script", body, re.I):
+            violations.append("Unescaped </script detected inside bootstrap block.")
+        if re.search(r"<script\b", body, re.I):
+            violations.append("Embedded <script tag detected inside bootstrap block.")
+
+        kept_lines: list[str] = []
+        non_empty_lines = 0
+        for line in body.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+            stripped_line = line.strip()
+            if not stripped_line:
+                continue
+            non_empty_lines += 1
+            m_assign = _BOOTSTRAP_ASSIGN_RE.match(stripped_line)
+            if m_assign:
+                rhs = m_assign.group(1)
+                if not re.search(r"</script|<script\b", rhs, re.I):
+                    try:
+                        json.loads(rhs, parse_constant=_reject_non_finite)
+                        continue  # Verified pure-JSON data literal; safe to strip before URL scans
+                    except ValueError:
+                        pass
+            violations.append(
+                "Detected forbidden non-JSON statement inside bootstrap script block: bootstrap_non_json_statement"
+            )
+            kept_lines.append(line)
+
+        if non_empty_lines == 0:
+            violations.append("Empty bootstrap script block detected: bootstrap_non_json_statement")
+
+        return f"{open_tag}\n" + "\n".join(kept_lines) + f"\n{close_tag}"
+
+    stripped_html = _BOOTSTRAP_SCRIPT_RE.sub(_repl, html_text)
+    if open_count != matched_count:
+        violations.append("Unclosed or malformed bootstrap script block detected: bootstrap_non_json_statement")
+    return stripped_html
+
+
+def verify_zero_cdn_html(html_text: str) -> list[str]:
+    """Verify rendered HTML contains zero external CDN/URL references and zero leftover placeholders."""
+    violations: list[str] = []
+    for label, pattern in _EXTERNAL_HTML_TAG_PATTERNS:
+        if pattern.search(html_text):
+            violations.append(f"Detected forbidden external resource pattern: {label}")
+
+    html_for_scan = _strip_bootstrap_json_assignments(html_text, violations)
+    for label, pattern in (*_EXTERNAL_CSS_URL_PATTERNS, *_EXTERNAL_JS_URL_PATTERNS):
+        if pattern.search(html_for_scan):
+            violations.append(f"Detected forbidden external resource pattern: {label}")
+
+    for marker in _TEMPLATE_PLACEHOLDERS:
+        if marker in html_text:
+            violations.append(f"Unreplaced template placeholder remaining: {marker}")
+    return violations
+
+
+def _sanitize_inline_js(js_text: str) -> str:
+    """Prevent accidental </script termination inside inline script blocks."""
+    return re.sub(r"</script", "<\\/script", js_text, flags=re.I)
+
+
+def build_studio_html(
+    payload: dict[str, Any],
+    *,
+    standalone: bool = True,
+    api_base: str = "",
+    title: str = "human-worldmodel — 5-Scale 3D Multiscale Studio",
+) -> str:
+    """Assemble live or standalone zero-CDN HTML from studio.html and packaged assets."""
+    safe_api_base = _validate_api_base(api_base)
+    template = read_studio_asset(STUDIO_HTML_ASSET)
+    safe_title = html.escape(str(title), quote=True)
+
+    config_json = serialize_embedded_json(
+        {
+            "standalone": bool(standalone),
+            "apiBase": safe_api_base,
+        }
+    )
+    payload_json = serialize_embedded_json(payload)
+    bootstrap_block = (
+        '<script data-hwm-bootstrap="1">\n'
+        f"window.__HWM_STUDIO_CONFIG__ = {config_json};\n"
+        f"window.__HWM_INITIAL_STATE__ = {payload_json};\n"
+        "</script>"
+    )
+
+    if standalone:
+        css_text = read_studio_asset(STUDIO_CSS_ASSET).replace("</style", "<\\/style")
+        css_block = f"<style>\n{css_text}\n</style>"
+        scripts_parts = [
+            f'<script data-hwm-asset="{name}">\n{_sanitize_inline_js(read_studio_asset(name))}\n</script>'
+            for name in STUDIO_JS_ASSETS
+        ]
+        scripts_block = "\n".join(scripts_parts)
+    else:
+        escaped_prefix = html.escape(safe_api_base, quote=True)
+        css_block = f'<link rel="stylesheet" href="{escaped_prefix}/assets/{STUDIO_CSS_ASSET}">'
+        scripts_block = "\n".join(
+            f'<script src="{escaped_prefix}/assets/{name}"></script>' for name in STUDIO_JS_ASSETS
+        )
+
+    rendered = (
+        template.replace("<!-- HWM_STUDIO_TITLE -->", safe_title)
+        .replace("<!-- HWM_STUDIO_CSS -->", css_block)
+        .replace("<!-- HWM_STUDIO_BOOTSTRAP -->", bootstrap_block)
+        .replace("<!-- HWM_STUDIO_SCRIPTS -->", scripts_block)
+    )
+
+    violations = verify_zero_cdn_html(rendered)
+    if violations:
+        raise RuntimeError(f"Zero-CDN verification failed: {violations}")
+    return rendered
+
+
+def write_studio_html(
+    payload: dict[str, Any],
+    out_path: Path | str,
+    *,
+    standalone: bool = True,
+    api_base: str = "",
+    title: str = "human-worldmodel — 5-Scale 3D Multiscale Studio",
+) -> Path:
+    """Write rendered zero-CDN 3D Studio HTML cleanly to ``out_path``."""
+    raw = str(out_path)
+    if not raw.strip() or "\x00" in raw:
+        raise ValueError(f"Invalid output HTML path: {out_path!r}")
+    dest = Path(out_path)
+    if dest.exists() and dest.is_dir():
+        raise ValueError(f"Output HTML path is an existing directory: {dest}")
+
+    html_text = build_studio_html(payload, standalone=standalone, api_base=api_base, title=title)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = dest.with_name(f".{dest.name}.tmp.{os.getpid()}")
+    try:
+        tmp_path.write_text(html_text, encoding="utf-8")
+        tmp_path.replace(dest)
+    finally:
+        if tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
+    return dest
+
+
+__all__ = [
+    "ASSET_PACKAGE",
+    "ASSET_SUBDIR",
+    "STUDIO_ASSET_FILES",
+    "STUDIO_CSS_ASSET",
+    "STUDIO_HTML_ASSET",
+    "STUDIO_JS_ASSETS",
+    "build_studio_html",
+    "get_studio_inline_assets",
+    "read_studio_asset",
+    "read_studio_asset_bytes",
+    "serialize_embedded_json",
+    "verify_zero_cdn_html",
+    "write_studio_html",
+]

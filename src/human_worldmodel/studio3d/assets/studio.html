@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title><!-- HWM_STUDIO_TITLE --></title>
+  <!-- HWM_STUDIO_CSS -->
+</head>
+<body>
+  <div id="hwm-studio-root">
+    <!-- Full-Bleed Photorealistic WebGL2 Canvas -->
+    <canvas id="hwm-gl-canvas" aria-label="5-Scale 3D Human World Model Viewport"></canvas>
+
+    <!-- Floating 3D Projected Callout Layer -->
+    <div id="hwm-callout-layer" aria-hidden="true"></div>
+
+    <!-- Top Navigation & Honesty Bar -->
+    <header id="hwm-topbar" class="hwm-glass">
+      <div class="topbar-brand">
+        <span class="brand-dot"></span>
+        <div>
+          <div class="brand-title">human-worldmodel <span class="brand-accent">3D Studio</span></div>
+          <div class="brand-sub" id="hwm-subject-meta">SUBJ-LOCAL000001 · subject_ras_v1 · SNUH</div>
+        </div>
+      </div>
+
+      <nav class="scale-switcher" aria-label="5-Scale Multiscale Switcher">
+        <button class="scale-btn active" data-scale="1" type="button"><span>L1</span> Surface</button>
+        <button class="scale-btn" data-scale="2" type="button"><span>L2</span> MSK</button>
+        <button class="scale-btn" data-scale="3" type="button"><span>L3</span> Organs &amp; FEM</button>
+        <button class="scale-btn" data-scale="4" type="button"><span>L4</span> Neural</button>
+        <button class="scale-btn" data-scale="5" type="button"><span>L5</span> Cellular</button>
+      </nav>
+
+      <div class="topbar-status">
+        <div id="hwm-fidelity-legend" class="fidelity-legend" title="Honest Abstraction Contract">
+          <span class="badge badge-abstract">L0 Abstract / Surrogate</span>
+          <span class="badge badge-calibrated">L1–L5 Subject-Calibrated</span>
+        </div>
+        <span id="hwm-safety-badge" class="pill pill-safety">Research Only · Non-Diagnostic · ALARA</span>
+        <span id="hwm-drift-pill" class="pill pill-warn-drift hidden">RECALIBRATION_REQUIRED</span>
+        <span id="hwm-ood-pill" class="pill pill-warn-ood hidden">OOD EXTRAPOLATION</span>
+        <button id="btn-open-assimilate" class="btn btn-primary" type="button">+ Assimilate</button>
+        <button id="btn-export-html" class="btn btn-ghost" type="button">Export HTML</button>
+      </div>
+    </header>
+
+    <!-- L3 Sub-Focus Floating Bar (Visible in Scale L3) -->
+    <div id="hwm-l3-subfocus" class="hwm-glass subfocus-bar hidden" role="group" aria-label="L3 Organ and FEM Sub-Focus">
+      <span class="subfocus-label">L3 Sub-Focus:</span>
+      <button class="chip-btn active" data-subfocus="" type="button">Overview</button>
+      <button class="chip-btn" data-subfocus="heart" type="button">Heart &amp; Aorta CFD</button>
+      <button class="chip-btn" data-subfocus="liver" type="button">Liver PDFF &amp; Kidneys</button>
+      <button class="chip-btn" data-subfocus="l4_l5_fem" type="button">L4-L5 Disc FEM</button>
+      <button class="chip-btn" data-subfocus="knee_fem" type="button">Knee Cartilage FEM</button>
+    </div>
+
+    <!-- Left Dock: Layers, What-If Controls, Pareto Optimizer, Drop-In Mesh Loader -->
+    <aside id="hwm-left-dock" class="hwm-glass dock dock-left">
+      <div class="dock-header">
+        <span>Multiscale Controls</span>
+        <span id="hwm-mode-chip" class="chip-mini">Live Studio</span>
+      </div>
+
+      <section class="panel-section">
+        <div class="section-title">
+          <span>Anatomical Layers</span>
+          <div class="mini-actions">
+            <button class="mini-btn" data-layer-preset="clinical" type="button">Clinical</button>
+            <button class="mini-btn" data-layer-preset="xray" type="button">X-Ray</button>
+            <button class="mini-btn" data-layer-preset="organs" type="button">Organs</button>
+          </div>
+        </div>
+        <div class="slider-grid">
+          <label class="slider-row"><span>Skin</span><input id="layer-skin" type="range" min="0" max="100" value="62"><output id="val-layer-skin">62%</output></label>
+          <label class="slider-row"><span>Skeleton</span><input id="layer-skeleton" type="range" min="0" max="100" value="45"><output id="val-layer-skeleton">45%</output></label>
+          <label class="slider-row"><span>Muscles</span><input id="layer-muscles" type="range" min="0" max="100" value="55"><output id="val-layer-muscles">55%</output></label>
+          <label class="slider-row"><span>Organs</span><input id="layer-organs" type="range" min="0" max="100" value="40"><output id="val-layer-organs">40%</output></label>
+          <label class="slider-row"><span>Vasculature</span><input id="layer-vasculature" type="range" min="0" max="100" value="35"><output id="val-layer-vasculature">35%</output></label>
+          <label class="slider-row"><span>Nervous</span><input id="layer-nervous" type="range" min="0" max="100" value="25"><output id="val-layer-nervous">25%</output></label>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-title">
+          <span>What-If Intervention</span>
+          <button id="btn-run-simulate" class="mini-btn accent" type="button">Simulate</button>
+        </div>
+        <div class="slider-grid">
+          <label class="slider-row"><span>Exercise (min)</span><input id="sim-exercise-minutes" type="range" min="0" max="180" step="5" value="45"><output id="val-sim-exercise-minutes">45</output></label>
+          <label class="slider-row"><span>Intensity</span><input id="sim-exercise-intensity" type="range" min="0" max="1.2" step="0.05" value="0.65"><output id="val-sim-exercise-intensity">0.65</output></label>
+          <label class="slider-row"><span>Resist. (BW)</span><input id="sim-resistance-load" type="range" min="0" max="2.5" step="0.05" value="0.50"><output id="val-sim-resistance-load">0.50</output></label>
+          <label class="slider-row"><span>Sleep (hr)</span><input id="sim-sleep-hours" type="range" min="4.0" max="10.5" step="0.2" value="7.8"><output id="val-sim-sleep-hours">7.8</output></label>
+          <label class="slider-row"><span>Carbs (g)</span><input id="sim-carbs" type="range" min="50" max="450" step="10" value="210"><output id="val-sim-carbs">210</output></label>
+          <label class="slider-row"><span>Protein (g)</span><input id="sim-protein" type="range" min="40" max="260" step="5" value="125"><output id="val-sim-protein">125</output></label>
+          <label class="slider-row"><span>Stress</span><input id="sim-stress" type="range" min="0" max="1.0" step="0.05" value="0.25"><output id="val-sim-stress">0.25</output></label>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-title">
+          <span>Pareto Counterfactual Optimizer</span>
+          <button id="btn-run-optimize" class="mini-btn" type="button">Optimize</button>
+        </div>
+        <div id="hwm-pareto-list" class="pareto-list">
+          <div class="muted-note">Click Optimize to compute safety-constrained Pareto protocols (Resilience vs Aging Pace).</div>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-title">
+          <span>Drop-In 3D MRI Mesh (Zero-PHI)</span>
+        </div>
+        <select id="mesh-slot-select" class="hwm-select" aria-label="Target Anatomical Mesh Slot">
+          <option value="dermal_shell">L1 · Dermal Surface Shell</option>
+          <option value="skeleton_spine">L2 · Spine (C1–L5)</option>
+          <option value="skeleton_pelvis">L2 · Pelvis &amp; Sacrum</option>
+          <option value="skeleton_femur_knee">L2 · Femur &amp; Knee</option>
+          <option value="muscles_lower_limb">L2 · Lower-Limb Muscles</option>
+          <option value="muscles_trunk">L2 · Trunk Muscles</option>
+          <option value="organ_heart" selected>L3 · Heart (4-Chamber)</option>
+          <option value="organ_lungs">L3 · Bilateral Lungs</option>
+          <option value="organ_liver">L3 · Liver (PDFF)</option>
+          <option value="organ_kidneys">L3 · Kidneys</option>
+          <option value="fem_l4_l5_disc">L3 · L4-L5 Disc FEM</option>
+          <option value="fem_knee_cartilage">L3 · Knee Cartilage FEM</option>
+          <option value="brain_cortex">L4 · Cerebral Cortex</option>
+          <option value="dti_tracts">L4 · DTI White-Matter Tracts</option>
+          <option value="custom_micro_mesh">L5 · Cellular Micro-Mesh</option>
+        </select>
+        <div id="mesh-dropzone" class="dropzone" tabindex="0">
+          <div>Drop <code>.stl</code>, <code>.obj</code>, or <code>.glb</code> here</div>
+          <div class="dropzone-sub">Parsed 100% in browser memory · Never uploaded</div>
+          <input id="mesh-file-input" type="file" accept=".stl,.obj,.glb" hidden>
+        </div>
+        <div id="mesh-error-banner" class="error-banner hidden" role="alert"></div>
+        <div id="hwm-loaded-slots" class="loaded-slots"></div>
+      </section>
+    </aside>
+
+    <!-- Right Dock: Object Inspector, 24h Waveforms, L5 Pathway Legend, Fidelity Ladder -->
+    <aside id="hwm-right-dock" class="hwm-glass dock dock-right">
+      <div class="dock-header">
+        <span>Anatomical Inspector</span>
+        <span id="hwm-renderer-pill" class="chip-mini">WebGL2</span>
+      </div>
+
+      <section id="hwm-inspector-panel" class="panel-section">
+        <div class="inspector-empty">Click any 3D organ, bone, muscle, or cellular pathway node to inspect live telemetry &amp; honest fidelity status.</div>
+      </section>
+
+      <section id="hwm-l5-pathway-legend" class="panel-section hidden">
+        <div class="section-title">
+          <span>L5 Abstract Signaling Pathways</span>
+          <span class="badge badge-abstract">Abstract / Surrogate</span>
+        </div>
+        <div id="hwm-pathway-rows" class="pathway-rows"></div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-title"><span>24h Intra-Day Waveforms</span></div>
+        <div class="sparkline-card">
+          <div class="spark-head"><span>Glucose (mg/dL · TIR 70–180)</span><span id="spark-val-glucose" class="mono">--</span></div>
+          <svg id="sparkline-glucose" viewBox="0 0 260 56" class="spark-svg" aria-label="24-hour Glucose Waveform"></svg>
+        </div>
+        <div class="sparkline-card">
+          <div class="spark-head"><span>HR (bpm) &amp; SBP (mmHg)</span><span id="spark-val-cardio" class="mono">--</span></div>
+          <svg id="sparkline-cardio" viewBox="0 0 260 56" class="spark-svg" aria-label="24-hour Cardiovascular Waveform"></svg>
+        </div>
+        <div class="sparkline-card">
+          <div class="spark-head"><span>Mitochondrial ATP Flux</span><span id="spark-val-atp" class="mono">--</span></div>
+          <svg id="sparkline-atp" viewBox="0 0 260 56" class="spark-svg" aria-label="24-hour ATP Flux Waveform"></svg>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-title"><span>10-System Fidelity Ladder</span></div>
+        <div id="hwm-system-ladder" class="system-ladder"></div>
+      </section>
+    </aside>
+
+    <!-- Bottom Scale Bar & Camera Diagnostics -->
+    <footer id="hwm-bottom-bar" class="hwm-glass bottom-bar">
+      <div class="scale-bar-wrap">
+        <span class="scale-bar-line"></span>
+        <span id="hwm-scale-bar-text" class="mono">1.0 m</span>
+        <span id="hwm-active-scale-label" class="muted-inline">L1 Full-Body Surface</span>
+      </div>
+      <div class="bottom-metrics mono" id="hwm-kpi-strip">
+        Resilience: -- · Aging: -- · Knee JRF: -- · L4-L5: -- · HR: --
+      </div>
+      <div class="camera-actions">
+        <button id="btn-reset-cam" class="mini-btn" type="button">Reset View</button>
+        <button id="btn-toggle-callouts" class="mini-btn" type="button">Labels: On</button>
+      </div>
+    </footer>
+
+    <!-- Live Clinical Assimilation Modal -->
+    <div id="hwm-assimilate-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="assimilate-modal-title">
+      <div class="hwm-glass modal-card">
+        <div class="modal-header">
+          <h2 id="assimilate-modal-title">Live Clinical &amp; Wearable Assimilation</h2>
+          <button id="btn-close-assimilate" class="mini-btn" type="button">Close</button>
+        </div>
+        <p class="modal-desc">
+          Assimilate de-identified measurements via Kalman/Bayesian update to upgrade fidelity tiers and tighten 90% CI uncertainty bounds. Strictly ALARA non-ionizing modalities.
+        </p>
+        <div class="template-row">
+          <button class="mini-btn" data-assimilate-tpl="mri_pdff" type="button">SNUH 3T MRI + Dixon PDFF</button>
+          <button class="mini-btn" data-assimilate-tpl="cgm_hrv" type="button">CGM + Wearable HRV</button>
+          <button class="mini-btn" data-assimilate-tpl="blood_crp" type="button">Blood Labs + hs-CRP</button>
+        </div>
+        <textarea id="assimilate-json" class="code-input" rows="8" spellcheck="false"></textarea>
+        <div id="assimilate-feedback" class="feedback-note hidden"></div>
+        <div class="modal-footer">
+          <button id="btn-submit-assimilate" class="btn btn-primary" type="button">Assimilate &amp; Upgrade Twin</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="hwm-toast" class="toast hidden" role="status"></div>
+  </div>
+
+  <!-- HWM_STUDIO_BOOTSTRAP -->
+  <!-- HWM_STUDIO_SCRIPTS -->
+</body>
+</html>
