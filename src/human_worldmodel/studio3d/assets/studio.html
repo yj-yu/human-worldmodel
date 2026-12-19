@@ -11,7 +11,15 @@
   <body>
     <div id="hwm-studio-root">
       <header id="hwm-topbar">
-        <div class="identity">
+        <button
+          class="identity"
+          id="open-atlas"
+          type="button"
+          title="Browse 3D atlas (G)"
+          aria-label="Browse 3D atlas"
+          aria-haspopup="dialog"
+          aria-controls="atlas-dialog"
+        >
           <svg
             viewBox="0 0 32 32"
             width="35"
@@ -25,8 +33,8 @@
             <ellipse cx="16" cy="16" rx="6.5" ry="14.4" transform="rotate(-37 16 16)" />
             <circle cx="16" cy="16" r="2" fill="currentColor" />
           </svg>
-          <div>Human <strong>Worldmodel</strong><small>ANATOMY STUDIO</small></div>
-        </div>
+          <span>Human <strong>Worldmodel</strong><small data-icon="grid">3D ATLAS</small></span>
+        </button>
         <nav class="scale-switcher" aria-label="Anatomical scale">
           <button class="scale-btn active" data-scale="1"><span>L1</span> <b>Overview</b></button>
           <button class="scale-btn" data-scale="2"><span>L2</span> <b>Movement</b></button>
@@ -424,6 +432,16 @@
             </div>
           </div>
           <div id="index" class="tab-content" hidden>
+            <button
+              id="all-views"
+              type="button"
+              data-icon="grid"
+              aria-haspopup="dialog"
+              aria-controls="atlas-dialog"
+              hidden
+            >
+              <span>Browse 3D atlas</span><b></b>
+            </button>
             <nav id="chapters" aria-label="Illustrated anatomy"></nav>
             <details id="catalogue">
               <summary>All structures</summary>
@@ -706,6 +724,30 @@
           <div id="image-result" role="status"></div>
         </div>
       </dialog>
+      <dialog id="atlas-dialog" aria-labelledby="atlas-heading">
+        <div class="atlas-head">
+          <h2 id="atlas-heading">3D atlas</h2>
+          <output id="atlas-total" aria-live="polite" aria-atomic="true"></output>
+          <label class="atlas-filter" data-icon="search">
+            <input
+              id="atlas-query"
+              aria-label="Find a view"
+              placeholder="Search in English or Korean"
+              type="search"
+              enterkeyhint="go"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </label>
+          <button type="button" id="close-atlas" aria-label="Close" data-icon="close"></button>
+        </div>
+        <div id="atlas-groups" role="group" aria-label="Body systems"></div>
+        <div id="atlas-grid"></div>
+        <div id="atlas-empty" hidden>
+          <p>No matching views</p>
+          <button type="button" id="reset-atlas">Show all views</button>
+        </div>
+      </dialog>
       <dialog id="view-dialog" aria-labelledby="view-heading" aria-describedby="view-explain">
         <div class="row">
           <h2 id="view-heading">View code</h2>
@@ -738,6 +780,8 @@
           <dd>Scroll, pinch or use + and −</dd>
           <dt>Inspect</dt>
           <dd>Tap a structure or label</dd>
+          <dt>Browse 3D atlas</dt>
+          <dd>G</dd>
           <dt>Find a structure</dt>
           <dd>/</dd>
           <dt>Change scale</dt>

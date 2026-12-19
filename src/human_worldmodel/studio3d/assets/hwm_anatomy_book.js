@@ -5,6 +5,7 @@
   const { chapterImages, FMA_INDEX, REF_INDEX } = studio.AtlasData;
   const { t, language } = studio.Language;
   const lineIcons = {
+    grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
     search: 'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0Zm-1.7 4.6L21 21',
     layers: 'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
     skin: 'M3 6q3-3 6-1t6 0q3-2 6 0v13q-3-2-6 0t-6 0q-3-2-6 1zM3 10q3-3 6-1t6 0q3-2 6 0M7 14v.2M11 13v.2M16 13.5v.2',
@@ -3521,6 +3522,7 @@
       catalog,
     } = ctx;
     const buttons = new Map();
+    const gallery = illustratedAtlas(ctx, navigate);
     function current() {
       if (!ref || ui.functional || scene.customMeshes.size) return '';
       if (ui.study) return 'skin';
@@ -3574,6 +3576,7 @@
         b.disabled = !!scene.customMeshes.size;
       }
       $('chapters').hidden = !ref || !!scene.customMeshes.size;
+      gallery.sync();
       if (key !== lastChapter) {
         reveal();
         lastChapter = key;
@@ -3624,8 +3627,12 @@
       return true;
     }
     function route() {
+      if (location.hash === '#atlas') return gallery.show();
+      gallery.dismiss();
       if (location.hash.startsWith('#atlas/')) return ctx.codes.open(location.hash);
-      const id = location.hash.slice(1);
+      return navigate(location.hash.slice(1));
+    }
+    function navigate(id) {
       if (id === 'arteries' || id === 'veins') return open('vascular') && ctx.vessels.change(id);
       if (id.endsWith('-vessels') && Object.hasOwn(vascularRegions, id.slice(0, -8))) {
         if (!open('vascular')) return false;
@@ -3719,10 +3726,295 @@
         holder.append(btn);
         buttons.set(id, btn);
       }
+      gallery.bind();
       window.addEventListener('hashchange', route);
       sync();
     }
     return { mount, sync, route, open, reveal };
+  }
+
+  // Resolve the bundled illustrations to the same routes used by incoming
+  // links. The three brain shortcuts, spinal map and stomach have their
+  // own camera or section distinct from the chapter overview.
+  const atlasSections = {
+    all: ['All', '전체'],
+    skin: ['Skin', '피부'],
+    movement: ['Bones & muscles', '골격·근육'],
+    heart: ['Heart', '심장'],
+    vessels: ['Vessels', '혈관'],
+    brain: ['Brain & eye', '뇌·눈'],
+    lungs: ['Lungs & airways', '폐·기도'],
+    gut: ['Digestion', '소화계'],
+    kidney: ['Kidneys', '신장'],
+  };
+  const digestivePlates = {
+    oral: 'oral-cavity',
+    upper: 'upper-digestive',
+    stomach: 'stomach-section',
+    small: 'small-bowel',
+    colon: 'colon',
+    mesentery: 'mesentery',
+    pancreas: 'pancreas',
+    abdomen: 'abdominal-organs',
+  };
+  function atlasPlate(image) {
+    const [prefix, part] = image.split('-');
+    const group =
+      {
+        skeleton: 'movement',
+        spine: 'movement',
+        skull: 'movement',
+        muscles: 'movement',
+        valve: 'heart',
+        vascular: 'vessels',
+        eye: 'brain',
+        respiratory: 'lungs',
+        digestion: 'gut',
+        liver: 'gut',
+        kidneys: 'kidney',
+      }[prefix] || prefix;
+    let route = image,
+      study =
+        skinDetail(image) || renalStudy(image) || lungRoute(image) || cardiacStudy(image) || brainStudy(image);
+    if (prefix === 'muscles' && part) {
+      route = 'right-' + part;
+      study = muscleAreas[part];
+    } else if (prefix === 'vessels') {
+      route = part + '-vessels';
+      const [en, ko] = vascularRegions[part];
+      study = { name: en + ' vessels', ko: ko + ' 혈관' };
+    } else if (prefix === 'gut') {
+      route = digestivePlates[part];
+      study = part === 'stomach' ? { name: 'Stomach in section', ko: '위 단면' } : gutModes[part];
+    } else if (image === 'spine') {
+      route = 'l4-l5';
+      study = { name: 'L4–L5 disc', ko: '제4·5요추와 추간판' };
+    } else if (image === 'brain-section') {
+      study = { name: 'Midsagittal section', ko: '뇌 정중단면' };
+    } else if (!study) {
+      const chapter = chapters.find(([key]) => key === (image === 'spine-map' ? 'spine' : image));
+      const name =
+        chapter?.[1] || { 'brain-arteries': 'Cerebral arteries', 'brain-circle': 'Circle of Willis' }[image];
+      if (!name) return null;
+      if (chapter) route = chapter[2];
+      study = { name, ko: language.koreanLabel(name) };
+    }
+    if (!route || !study || !atlasSections[group]) return null;
+    // Combined tabs (e.g. Brain & eye) are broader than a free-text query.
+    const subjects = {
+      eye: 'Eye 눈 안구',
+      brain: 'Brain 뇌',
+      muscles: 'Muscles 근육',
+      skeleton: 'Bones 골격 뼈',
+      skull: 'Bones 골격 뼈 두개골',
+      spine: 'Bones 골격 뼈 척추',
+      kidney: 'Kidney 신장 콩팥',
+      kidneys: 'Kidneys 신장 콩팥',
+      respiratory: 'Airways 기도',
+    };
+    const terms = [
+      image,
+      route,
+      study.name,
+      study.ko,
+      study.caption,
+      study.short,
+      study.thumb,
+      study.small,
+      subjects[prefix] || atlasSections[group].join(' '),
+    ];
+    return {
+      image,
+      route,
+      group,
+      en: study.name,
+      ko: study.ko,
+      terms: terms.filter(Boolean).map(atlasText).join(' '),
+    };
+  }
+  function atlasText(text) {
+    return text
+      .normalize('NFKC')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, '');
+  }
+  function illustratedAtlas(ctx, navigate) {
+    const { $, scene, ref, closeSearch, setSheet } = ctx;
+    const dialog = $('atlas-dialog'),
+      groups = $('atlas-groups'),
+      grid = $('atlas-grid'),
+      query = $('atlas-query');
+    const launch = $('open-atlas'),
+      index = $('all-views');
+    const enabled = () => !!ref && !scene.customMeshes.size;
+    const featured = [
+      'heart-four-chamber',
+      'brain-lobes',
+      'lungs-tree',
+      'kidney-interior',
+      'skin-root',
+      'eye',
+      'brain-arbor',
+      'gut-stomach',
+      'kidney-layers',
+      'muscles-forearm',
+      'spine',
+      'heart-valves',
+    ];
+    const plates = [...new Set([...featured, ...Object.keys(chapterImages)])]
+      .filter((key) => Object.hasOwn(chapterImages, key))
+      .map(atlasPlate)
+      .filter(Boolean);
+    let section = 'all',
+      lastLanguage = null;
+    const label = (key) => atlasSections[key][language.ko ? 1 : 0];
+    function dismiss() {
+      if (dialog.open) dialog.close();
+    }
+    function select(route) {
+      if (!enabled()) return;
+      dismiss();
+      closeSearch();
+      setSheet(null);
+      navigate(route);
+      ctx.canvas.focus({ preventScroll: true });
+      if (window.__HWM_STUDIO_CONFIG__?.publicDemo && /^https?:$/.test(location.protocol)) {
+        history.replaceState(history.state, '', '#' + route);
+      }
+    }
+    function filter() {
+      const words = query.value.split(/\s+/).map(atlasText).filter(Boolean);
+      let count = 0;
+      for (const item of plates) {
+        const show =
+          (section === 'all' || section === item.group) && words.every((word) => item.terms.includes(word));
+        item.tile.hidden = !show;
+        if (show) count++;
+      }
+      for (const btn of groups.children) {
+        const on = btn.dataset.group === section;
+        btn.setAttribute('aria-pressed', String(on));
+        btn.tabIndex = on ? 0 : -1;
+      }
+      $('atlas-total').textContent = language.ko ? count + '개 장면' : count + (count === 1 ? ' view' : ' views');
+      $('atlas-empty').hidden = !!count;
+      grid.hidden = !count;
+      grid.scrollTop = 0;
+    }
+    function changeSection(btn) {
+      section = btn.dataset.group;
+      filter();
+      btn.focus({ preventScroll: true });
+      btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+    function build() {
+      groups.replaceChildren();
+      for (const key of Object.keys(atlasSections)) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.group = key;
+        btn.textContent = label(key);
+        btn.onclick = () => changeSection(btn);
+        groups.append(btn);
+      }
+      const content = document.createDocumentFragment();
+      for (const plate of plates) {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.dataset.plate = plate.route;
+        const image = new Image(184, 184);
+        image.alt = '';
+        image.draggable = false;
+        image.decoding = 'async';
+        image.src = chapterImages[plate.image];
+        const text = document.createElement('span');
+        text.textContent = language.ko ? plate.ko : plate.en;
+        const category = document.createElement('small');
+        category.textContent = label(plate.group);
+        tile.append(image, category, text);
+        tile.onclick = () => select(plate.route);
+        plate.tile = tile;
+        content.append(tile);
+      }
+      grid.replaceChildren(content);
+      lastLanguage = language.ko;
+      filter();
+    }
+    function show() {
+      if (!enabled()) return false;
+      if (dialog.open) return true;
+      closeSearch();
+      if (lastLanguage !== language.ko) build();
+      // Avoid covering the grid with a software keyboard on small touchscreens.
+      const useSearch = matchMedia('(pointer:fine) and (min-width: 760px)').matches;
+      query.autofocus = useSearch;
+      $('close-atlas').autofocus = !useSearch;
+      dialog.showModal();
+      if (useSearch) query.select();
+      groups.querySelector('[aria-pressed=true]').scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      return true;
+    }
+    function bind() {
+      launch.onclick = index.onclick = show;
+      index.querySelector('b').textContent = plates.length;
+      $('close-atlas').onclick = dismiss;
+      $('reset-atlas').onclick = () => {
+        query.value = '';
+        changeSection(groups.firstElementChild);
+      };
+      query.oninput = filter;
+      query.onkeydown = (e) => {
+        if (e.isComposing) return;
+        const first = grid.querySelector('button:not([hidden])');
+        if (e.key === 'Enter' && first) {
+          e.preventDefault();
+          first.click();
+        } else if (e.key === 'ArrowDown' && first) {
+          e.preventDefault();
+          first.focus();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          dismiss();
+        }
+      };
+      grid.onkeydown = (e) => {
+        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+        const tiles = [...grid.querySelectorAll('button:not([hidden])')],
+          at = tiles.indexOf(e.target);
+        if (at < 0) return;
+        const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+        e.preventDefault();
+        const next = {
+          ArrowLeft: at - 1,
+          ArrowRight: at + 1,
+          ArrowUp: at - cols,
+          ArrowDown: at + cols,
+          Home: 0,
+          End: tiles.length - 1,
+        };
+        if (next[e.key] < 0 && e.key === 'ArrowUp') query.focus();
+        else tiles[next[e.key]]?.focus();
+      };
+      groups.onkeydown = (e) => {
+        const buttons = [...groups.children],
+          n = buttons.length,
+          at = buttons.indexOf(e.target);
+        const next = { ArrowLeft: (at + n - 1) % n, ArrowRight: (at + 1) % n, Home: 0, End: n - 1 };
+        if (!Object.hasOwn(next, e.key)) return;
+        e.preventDefault();
+        changeSection(buttons[next[e.key]]);
+      };
+      dialog.onclick = (e) => {
+        if (e.target !== dialog) return;
+        const r = dialog.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dismiss();
+      };
+    }
+    function sync() {
+      index.hidden = launch.disabled = !enabled();
+      if (launch.disabled) dismiss();
+    }
+    return { bind, show, dismiss, sync };
   }
 
   studio.AnatomyBook = Object.freeze({

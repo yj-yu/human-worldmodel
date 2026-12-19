@@ -1,8 +1,10 @@
 # Human World Model (`human-worldmodel`)
 
-**[3D 인체 아틀라스 열기](https://yj-yu.github.io/human-worldmodel/)** · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
+**[3D 인체 아틀라스 열기](https://yj-yu.github.io/human-worldmodel/)** · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
 공개 데모는 교육용 합성 데이터로 작동합니다. 모형을 드래그해 돌리고, 휠이나 두 손가락으로 확대하세요. 압축 전송 기준으로 기본 화면은 약 3.4 MB, 심장 네 방 단면은 약 4.9 MB, 대뇌피질은 약 6.7 MB를 받으면 조작할 수 있습니다. 전체 모형은 약 36 MB입니다. **내보내기**를 누르면 전체 모형을 담은 오프라인용 HTML을 저장합니다.
+
+왼쪽 위의 **3D 그림 목차**를 누르거나 `G` 키를 누르면 118개 장면을 한곳에서 볼 수 있습니다. 계통별로 좁히거나 한글·영어로 검색한 뒤 그림을 누르면 해당 3D 장면이 열립니다. 검색창에서 `Enter`를 누르면 첫 장면이 열리고, `Esc`를 누르면 목차를 닫습니다.
 
 공개 데모에서 **상세 정보 → 링크 아이콘 → 링크 복사**를 선택하면 지금 보는 장면의 주소를 복사합니다. 선택한 참조 구조와 각도, 확대 정도, 단면 설정이 포함됩니다. 개인 측정값과 파일 경로는 포함되지 않습니다. **보기 코드**를 선택하면 오프라인 Studio 검색창에 붙여넣을 수 있는 코드만 복사합니다.
 

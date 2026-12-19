@@ -726,7 +726,8 @@
           e.altKey ||
           modal.open ||
           $('image-dialog').open ||
-          $('view-dialog').open
+          $('view-dialog').open ||
+          $('atlas-dialog').open
         )
           return;
         if (!$('hwm-assimilate-modal').classList.contains('hidden')) {
@@ -753,6 +754,7 @@
         if (e.ctrlKey || e.metaKey || typing || (k === ' ' && e.target.closest('button,summary'))) return;
         const lookup = {
           '?': 'btn-help',
+          g: 'open-atlas',
           p: 'save-image',
           0: 'btn-reset-cam',
           l: 'btn-toggle-callouts',

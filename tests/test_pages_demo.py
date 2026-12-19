@@ -199,6 +199,28 @@ def test_renal_view_switches_to_lungs_while_body_download_is_stalled(staged_page
     assert page.evaluate("view.getViewCode()") == renal
 
 
+def test_public_gallery_loads_only_the_chosen_geometry_on_data_saver(staged_page):
+    page, base, hold, started = staged_page
+    page.add_init_script("Object.defineProperty(navigator,'connection',{value:{saveData:true}})")
+    hold["renal"].clear()
+    page.goto(base + "#atlas", wait_until="domcontentloaded")
+    page.wait_for_selector("#atlas-dialog:visible")
+    assert page.is_hidden("#opening")
+    assert not any(event.is_set() for event in started.values())
+    page.click("[data-plate=kidney-layers]")
+    assert started["renal"].wait(10)
+    assert page.url == base + "#kidney-layers"
+    assert page.is_hidden("#atlas-dialog")
+    assert page.is_visible("#opening")
+    hold["renal"].set()
+    page.wait_for_selector(".callout[data-key=renal-l-capsule]:visible")
+    page.click("#open-atlas")
+    page.click("[data-plate=skin-root]")
+    assert page.url == base + "#skin-root"
+    assert page.evaluate("window.__HWM_STUDIO_API__.explorer.getSkinView()") == "skin-root"
+    assert {key for key, event in started.items() if event.is_set()} == {"renal"}
+
+
 def test_data_saver_requests_only_the_selected_specimen(staged_page):
     page, base, hold, started = staged_page
     page.add_init_script("Object.defineProperty(navigator,'connection',{value:{saveData:true}})")

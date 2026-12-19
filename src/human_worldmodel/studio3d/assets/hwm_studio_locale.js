@@ -5,6 +5,14 @@
   // Korean display terms supplement the dataset’s English names. Keep
   // concepts, element identifiers and measurement units unchanged.
   const interfaceKo = {
+    '3D ATLAS': '3D 그림 목차',
+    '3D atlas': '3D 그림 목차',
+    'Browse 3D atlas': '3D 그림 목차 열기',
+    'Find a view': '장면 검색',
+    'Search in English or Korean': '한글 또는 영어로 검색',
+    'Body systems': '계통별 보기',
+    'No matching views': '검색 결과가 없습니다',
+    'Show all views': '전체 장면 보기',
     'Digestive views': '소화계 보기',
     'All digestive views': '소화계 전체 보기 목록',
     Views: '목록',
@@ -896,7 +904,8 @@
   };
   function createLanguage() {
     let ko = false;
-    const t = (en) => (ko && Object.hasOwn(interfaceKo, en) ? interfaceKo[en] : en);
+    const koreanLabel = (en) => (Object.hasOwn(interfaceKo, en) ? interfaceKo[en] : en);
+    const t = (en) => (ko ? koreanLabel(en) : en);
     const nameKo = (entry) => namesKo[entry.key] || entry.ko || '';
     const primary = (entry) => (ko && nameKo(entry) ? nameKo(entry) : entry.caption);
     const secondary = (entry) => (ko && nameKo(entry) ? entry.caption : nameKo(entry));
@@ -956,6 +965,7 @@
       set,
       bind,
       t,
+      koreanLabel,
       primary,
       secondary,
       subtitle,

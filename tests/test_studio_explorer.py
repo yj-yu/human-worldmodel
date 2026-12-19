@@ -135,6 +135,59 @@ def rendered_frame(page):
     return diag
 
 
+def test_illustrated_atlas_filters_across_languages_and_opens_a_live_view(studio):
+    page, _ = studio
+    open_studio(page, "#atlas")
+    dialog = page.locator("#atlas-dialog")
+    assert dialog.is_visible()
+    page.wait_for_function("""() => [...document.querySelectorAll('[data-plate] img')]
+        .every(img => img.complete && img.naturalWidth)""")
+    assert page.evaluate("""() => {
+        const rows = [...document.querySelectorAll('[data-plate]')];
+        return rows.length === 118 && new Set(rows.map(b => b.dataset.plate)).size === rows.length &&
+            rows.every(b => b.clientHeight > 100 && b.scrollHeight <= b.clientHeight + 1 &&
+                b.querySelector('span').textContent);
+    }""")
+    original = page.evaluate("view.getViewCode()")
+    page.fill("#atlas-query", "눈")
+    assert page.locator("[data-plate]:visible").count() == 1
+    assert page.is_visible("[data-plate=eye]")
+    page.fill("#atlas-query", "모근 가로")
+    page.press("#atlas-query", "Escape")
+    assert not dialog.is_visible()
+    assert page.evaluate("view.getViewCode()") == original
+
+    page.click("#language")
+    page.keyboard.press("g")
+    assert dialog.is_visible()
+    assert page.locator("#atlas-heading").inner_text() == "3D 그림 목차"
+    page.fill("#atlas-query", "kidney pyramid")
+    assert page.is_visible("[data-plate=kidney-pyramids]")
+    page.click("[data-group=skin]")
+    assert page.is_visible("#atlas-empty")
+    page.click("#reset-atlas")
+    page.press("[data-group=all]", "End")
+    assert page.locator("[data-group=kidney]").get_attribute("aria-pressed") == "true"
+    assert page.locator("[data-plate]:visible").count() == 16
+    page.press("#atlas-query", "ArrowDown")
+    assert page.evaluate("document.activeElement.dataset.plate") == "kidney-interior"
+    page.keyboard.press("ArrowRight")
+    assert page.evaluate("document.activeElement.dataset.plate") == "kidney-layers"
+    page.keyboard.press("Home")
+    page.keyboard.press("Enter")
+    assert not dialog.is_visible()
+    assert page.evaluate("view.getRenalMode()") == "kidney-interior"
+    assert rendered_frame(page)["cutTriangles"] > 0
+
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.click("#open-atlas")
+    assert page.locator("#atlas-grid").evaluate("el => el.scrollWidth <= el.clientWidth")
+    page.click("[data-group=all]")
+    page.fill("#atlas-query", "hair root")
+    page.press("#atlas-query", "Enter")
+    assert page.evaluate("view.getSkinView()") == "skin-root"
+
+
 def test_skin_search_section_and_navigation(studio):
     page, _ = studio
     open_studio(page, "#system-integumentary")
@@ -1059,6 +1112,7 @@ def test_without_drawing_context_retains_inspector_and_search(studio):
     page.goto(STUDIO_URL)
     page.wait_for_selector("#render-status")
     assert page.is_hidden("#hwm-callout-layer")
+    assert page.is_disabled("#open-atlas") and page.is_hidden("#all-views")
     assert page.is_hidden(".toolbar")
     page.keyboard.press("/")
     page.fill("#find", "heart")
