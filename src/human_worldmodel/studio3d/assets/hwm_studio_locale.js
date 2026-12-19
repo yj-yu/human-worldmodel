@@ -294,6 +294,8 @@
     'Abstract / Surrogate': '추상·대리 모형',
     'Reference geometry only. No subject measurements are linked to this part.':
       '참조용 형상입니다. 이 구조에 연결된 개인 측정값은 없습니다.',
+    'Close-ups': '확대 보기',
+    'Skin close-ups': '피부 확대 보기',
     'Skin display': '피부 표시 방식',
     'Skin layers': '피부 단면',
     'Inside skin': '내부 투시',

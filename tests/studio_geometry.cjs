@@ -651,6 +651,26 @@ for (const part of ref.tissue.values()) {
   checkGeometry(part, part.geometry);
 }
 const mobileSkin = Skin.buildSkinModel(skinId, true);
+// Frustum culling uses the contiguous solid ranges. A swapped winding
+// would make an outer wall disappear as soon as back faces are culled.
+function checkSkinRanges(part) {
+  const { positions: v, indices } = part.geometry;
+  let end = 0;
+  for (const solid of part.sections) {
+    assert.equal(solid.id, part.id);
+    assert.equal(solid.start, end);
+    end += 3 * solid.m;
+    let volume = 0;
+    for (let i = solid.start; i < end; i += 3) {
+      const a = 3*indices[i], b = 3*indices[i+1], c = 3*indices[i+2];
+      volume += v[a] * (v[b+1]*v[c+2]-v[b+2]*v[c+1])
+              + v[a+1] * (v[b+2]*v[c]-v[b]*v[c+2])
+              + v[a+2] * (v[b]*v[c+1]-v[b+1]*v[c]);
+    }
+    assert.ok(volume > 0, part.key);
+  }
+  assert.equal(end, indices.length, part.key);
+}
 let simpleTriangles = 0;
 let skinTriangles = 0;
 for (const [key, part] of ref.tissue) {
@@ -667,10 +687,8 @@ for (const [key, part] of ref.tissue) {
   }
   simpleTriangles += small.m;
   skinTriangles += part.m;
-  for (const solid of part.sections) {
-    assert.equal(solid.id, part.id);
-    assert.ok(solid.start >= 0 && solid.start + 3 * solid.m <= part.geometry.indices.length, key);
-  }
+  checkSkinRanges(part);
+  checkSkinRanges(small);
 }
 assert.equal(skinTriangles, 759116);
 assert.equal(simpleTriangles, 102412);
@@ -767,6 +785,33 @@ for (let axis = 0; axis < 3; axis++) {
   for (let i = 3; i < cut.length; i += 4) assert.equal(cut[i], fat.id);
 }
 const catalog = AnatomyBook.makeCatalog({ nodes: [] }, ref);
+// A close-up keeps all twelve teaching structures in their shared frame.
+// Its focus ID is never a mesh ID. The local slider spans its camera target.
+const { skinDetails, skinDetail, skinView } = AnatomyBook;
+assert.equal(skinDetails.size, 12);
+assert.equal(skinDetail('skin-receptor'), undefined);
+for (const [key, detail] of skinDetails) {
+  assert.equal(skinDetail(key), detail);
+  assert.ok(!ref.tissue.has(key) && !catalog.book.has(key));
+  assert.match(AtlasData.chapterImages[key], /^data:image\/webp;base64,/);
+  assert.ok(catalog.search(detail.name).some(item => item.key === key), detail.name);
+  assert.ok(catalog.search(detail.ko).some(item => item.key === key), detail.ko);
+  const portrait = skinView(key, .5);
+  assert.equal(portrait.radius, 2 * skinView(key).radius);
+  assert.deepEqual(portrait.target, detail.pose.target);
+  assert.ok(detail.labels.length >= 2);
+  for (const [label, id, side, anchor] of detail.labels) {
+    assert.ok(ref.tissue.has(id) && label === id && Math.abs(side) === 1);
+    assert.ok(anchor.length === 3 && anchor.every(Number.isFinite));
+  }
+  for (const axis of [0, 1, 2]) {
+    const { min, max } = detail.bounds;
+    assert.ok(min[axis] < max[axis]);
+    assert.ok(Math.abs((min[axis] + max[axis]) / 2 - portrait.target[axis]) < 1e-12);
+  }
+}
+assert.equal(skinDetail('skin-root').axis, 1);
+assert.equal(skinDetail('skin-coil-section').axis, 2);
 assert.equal(catalog.concepts.size, 3432);
 assert.equal(catalog.search('FMA:22559')[0].key,'FJ1437M');
 assert.equal(catalog.search('FMA7371')[0].key,'lung-left-lower');

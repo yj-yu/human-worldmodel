@@ -3206,7 +3206,7 @@ dialog h2 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-bottom: 12px;
 }
-.vascular-regions :is([data-region], [data-gut-view]) {
+.vascular-regions button {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -3231,8 +3231,8 @@ dialog h2 {
   box-shadow: inset 0 0 0 1px var(--accent);
   color: var(--accent);
 }
-.vascular-regions :is([data-region], [data-gut-view]):hover,
-.vascular-regions :is([data-region], [data-gut-view]):focus-visible {
+.vascular-regions button:hover,
+.vascular-regions button:focus-visible {
   background: #19363c;
   border-color: var(--accent);
 }
@@ -3558,6 +3558,103 @@ dialog h2 {
   }
   #muscle-mode #muscle-side {
     min-width: 25px;
+  }
+}
+
+.skin-detail .callout span {
+  background: #091923ed;
+  z-index: 1;
+}
+.skin-detail .callout i {
+  background: #d9f2f4bb;
+  box-shadow: 0 0 1px 1px #02131c4d;
+}
+.skin-detail .callout:is(.active, :hover) i {
+  background: var(--accent);
+}
+#skin-mode .gut-picker {
+  min-width: 0;
+  min-height: 31px;
+}
+#skin-mode .gut-picker span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#skin-mode .gut-picker svg {
+  flex: none;
+}
+#skin-mode button {
+  padding-inline: 10px;
+}
+.skin-regions button span {
+  line-height: 1.14;
+  max-width: 100%;
+  text-wrap: balance;
+}
+.skin-regions img {
+  border-radius: 6px;
+}
+@media (min-width: 1301px) {
+  .skin-detail .stage {
+    --upper: 68px;
+  }
+  #skin-mode {
+    max-width: calc(100% - 385px);
+    left: calc(50% + 28px);
+  }
+}
+@media (max-width: 1410px) {
+  #skin-mode button {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 520px), (max-height: 450px) {
+  #skin-mode {
+    gap: 1px;
+  }
+  #skin-mode button {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+  .skin-detail .callout span {
+    font-size: 11px;
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 520px) and (orientation: portrait) {
+  #skin-mode {
+    max-width: calc(100% - 10px);
+  }
+}
+@media (max-width: 360px) {
+  #skin-mode button {
+    padding-inline: 4px;
+  }
+  #skin-mode .gut-picker {
+    font-size: 11px;
+  }
+}
+
+/* Keep the camera controls legible where the section fills the viewport. */
+.skin-detail :is(#angle, .view-actions, .stage-info) {
+  color: #cfdee4;
+  background: #091520e8;
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px #d2ecff24;
+}
+.skin-detail .stage-info {
+  padding: 3px 7px;
+}
+.skin-detail #angle:hover {
+  background: #16343d;
+}
+.skin-detail .view-actions button:not([aria-pressed='true']) {
+  color: #ccdee6;
+}
+@media (max-width: 520px), (max-height: 450px) {
+  .skin-detail .stage-info {
+    display: none;
   }
 }
 

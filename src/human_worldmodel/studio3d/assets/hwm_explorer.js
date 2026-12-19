@@ -25,6 +25,9 @@
     muscleView,
     muscleBounds,
     muscleThickness,
+    skinDetails,
+    skinDetail,
+    skinView,
     spinalColumn,
     spineAreas,
     spineStudy,
@@ -1172,6 +1175,62 @@
     }
     return { mode, whole, change, view, thickness, caption, describe, list, bind, sync };
   }
+  function skinExplorer(ctx) {
+    const { $, ui, press, all, showSkin, shell } = ctx;
+    const name = (v) => (language.ko ? v.ko : v.name);
+    const caption = (v) => (language.ko ? v.short : v.caption);
+    const current = () => (ui.study && !ui.only && !ui.splitSkin ? skinDetail(ui.focus) : null);
+    function gallery(holder, make) {
+      const detail = current();
+      const nav = make('div', '', 'vascular-regions skin-regions');
+      for (const view of skinDetails.values()) {
+        const button = make('button', '');
+        button.dataset.skinView = view.key;
+        button.title = name(view);
+        button.setAttribute('aria-label', name(view));
+        if (view === detail) button.setAttribute('aria-current', 'true');
+        const src = chapterImages[view.key];
+        if (src) {
+          const image = new Image(67, 67);
+          image.alt = '';
+          image.decoding = 'async';
+          image.src = src;
+          button.append(image);
+        }
+        // These shorthands label the close-up, not a new anatomical part.
+        const label = document.createElement('span');
+        label.textContent = caption(view);
+        button.append(label);
+        button.onclick = () => showSkin(view.key);
+        nav.append(button);
+      }
+      holder.append(make('h3', t('Skin close-ups'), 'region-heading'), nav);
+    }
+    function sync() {
+      const detail = current();
+      const active = ui.study && !ui.only;
+      shell.classList.toggle('skin-volume', active);
+      shell.classList.toggle('skin-detail', !!detail);
+      $('skin-mode').hidden = !active;
+      if (!active) return;
+      const select = $('skin-select');
+      const label = $('skin-mode').querySelector('span');
+      if (select.lang !== document.documentElement.lang || !select.options.length) {
+        select.lang = document.documentElement.lang;
+        select.replaceChildren(new Option(t('Skin & hair'), 'all'));
+        for (const view of skinDetails.values()) select.append(new Option(name(view), view.key));
+      }
+      select.value = detail?.key || 'all';
+      label.textContent = detail ? caption(detail) : t('Close-ups');
+      for (const b of all('[data-skin-mode]'))
+        press(b, b.dataset.skinMode === (ui.inside ? 'inside' : ui.splitSkin ? 'split' : 'solid'));
+      if (detail) $('stage-note').textContent = caption(detail) + (ui.cut ? ' · ' + t('Section') : '');
+    }
+    function bind() {
+      $('skin-select').onchange = (e) => (e.target.value === 'all' ? showSkin() : showSkin(e.target.value));
+    }
+    return { sync, bind, current, gallery };
+  }
   function digestiveExplorer(ctx) {
     const {
       ui,
@@ -2247,6 +2306,7 @@
       if (eyeStudy(ui.only)) return eye.view(ui.only, w);
       if (brainMode()) return brainView(ui.only, w);
       if (abdomen.organ()) return abdomen.view(ui.only || 'organ_liver', w);
+      if (ui.study && skinDetail(ui.focus)) return skinView(ui.focus, w);
       if (skinSeparated())
         return {
           target: [0, 0.00002, -0.00038],
@@ -2509,6 +2569,12 @@
     }
     function fit(key, now) {
       if (canUseMesh()) {
+        if (ui.study && skinDetail(key)) {
+          ui.focus = key;
+          ui.free = false;
+          fly(skinView(key, vf()), now);
+          return;
+        }
         const bounds = selectedBounds(key);
         if (bounds) {
           let view = frameBounds(bounds);
@@ -2583,6 +2649,7 @@
         ui.focus ||
         { heart: 'organ_heart', liver: 'organ_liver' }[state.subFocus] ||
         (state.activeScale === 4 ? 'brain_cortex' : state.activeScale === 3 ? 'torso' : 'dermal_shell');
+      if (ui.study && skinDetail(key)) return skinDetail(key).bounds;
       if (muscleStudy(ui.only)) return muscleBounds(ui.only);
       if (vesselStudy(ui.only)) return selectedBounds('dermal_shell');
       if (ui.only === 'tract_digestive' && !ui.focus)
@@ -2976,6 +3043,7 @@
       }
     }
     function visit(key, auto = true) {
+      if (skinDetail(key)) return showSkin(key);
       const region = muscleStudy(key);
       if (region) return muscles.change(region.area, region.mode, region.left);
       const column = spineStudy(key);
@@ -3073,23 +3141,36 @@
       saveView();
       closeSearch();
       setSheet(null);
+      const detail = skinDetail(key);
+      const cut = detail?.axis != null;
+      const jump = !ui.study || ui.splitSkin || ui.cut || cut || !!ui.only;
       if (!ui.study) setScale(1, true);
       Object.assign(ui, {
         study: true,
         inside: mode === 'inside',
-        splitSkin: mode === 'split',
+        splitSkin: !detail && mode === 'split',
         part: ref.tissue.get(key) || null,
         only: null,
         where: null,
-        cut: false,
-        focus: null,
+        cut,
+        focus: detail?.key || null,
+        axis: detail?.axis ?? 2,
+        depth: 0.5,
+        flip: false,
+        rotate: false,
+        hover: null,
+        cutOrigin: null,
+        restoredBasis: 0,
         free: false,
         hideRight: false,
         hiddenTissues: new Set(),
       });
+      $('slice-depth').value = '50';
+      $('mobile-selection').hidden = true;
+      press($('rotate'), false);
       camera.minRadius = 0.00014;
-      // Whole body and cellular teaching models use different coordinate frames.
-      framePreset(activeCamera(), true);
+      // Change coordinate frames and active cut planes atomically.
+      framePreset(activeCamera(), jump || zoom);
       if (zoom && ui.part) fit(key);
       switchTab('layers');
       selectComponent('dermal_shell');
@@ -3102,10 +3183,18 @@
       if (!ui.study || ui.only || (ui.inside === inside && ui.splitSkin === split)) return;
       const refit = ui.splitSkin !== split,
         start = skinSpread();
+      const closeUp = skin.current();
       saveView();
       Object.assign(ui, { inside, splitSkin: split, hover: null });
       $('mobile-selection').hidden = true;
       if (refit) {
+        if (closeUp) {
+          ui.cut = false;
+          ui.depth = 0.5;
+          ui.flip = false;
+          ui.axis = 2;
+          $('slice-depth').value = '50';
+        }
         ui.focus = null;
         ui.free = false;
         framePreset(activeCamera());
@@ -3181,7 +3270,9 @@
           : selectedKey();
       if (!key) return;
       if (ui.study && !ui.part) {
+        ui.free = false;
         framePreset(activeCamera());
+        setSheet(null);
         return;
       }
       if (key === 'organ_lungs' && !lung.active()) {
@@ -3325,6 +3416,7 @@
         ui.flow,
         ui.where,
         ui.study,
+        skin.current()?.key,
         ui.functional,
       ].join('/');
       if (labelScope !== scope) {
@@ -3360,6 +3452,7 @@
       const regionGuide = (overview || (tree && !p)) && vessels.guide();
       const alt = !p && (organStudy || airway || optics || tree || cranium || column || region || digestive);
       const renalCut = !p && abdomen.organ() === 'kidneys' && abdomen.mode() === 'section';
+      const detail = skin.current();
       let heading = language.primary(info),
         sub = language.secondary(info);
       let tag = '',
@@ -3377,6 +3470,10 @@
         const guide =
           'Explore the three tissue layers and the structures embedded in them. Select a gland, nerve or follicle to see its role.';
         desc = language.about(p ? info.key : 'skin', p?.about || guide);
+        if (detail && !p) {
+          bilingual(detail.name, detail.ko);
+          desc = language.ko ? detail.guide : detail.notes;
+        }
       } else if (p) {
         if (p.group === 'discs') {
           const text = language.ko
@@ -3492,10 +3589,6 @@
       $('anatomy-layers').hidden = ui.study;
       $('layer-title').textContent = t(ui.study ? 'Skin structures' : 'Anatomical layers');
       shell.classList.toggle('skin-study', ui.study);
-      shell.classList.toggle('skin-volume', ui.study && !ui.only);
-      $('skin-mode').hidden = !ui.study || !!ui.only;
-      for (const b of all('[data-skin-mode]'))
-        press(b, b.dataset.skinMode === (ui.inside ? 'inside' : ui.splitSkin ? 'split' : 'solid'));
       for (const b of all('[data-tissue]')) {
         const key = b.dataset.tissue;
         const hidden = ui.hiddenTissues.has(key) || (!!ui.only && key !== ui.only);
@@ -3528,10 +3621,14 @@
       const section = $('related');
       section.replaceChildren();
       if (ui.study) {
-        const link = make('button', p ? 'See all skin structures' : 'Return to whole body', 'open-related');
+        const link = make(
+          'button',
+          p || detail ? 'See all skin structures' : 'Return to whole body',
+          'open-related',
+        );
         link.insertAdjacentHTML('beforeend', icon('arrow'));
         link.onclick = () => {
-          if (p) showSkin();
+          if (p || detail) showSkin();
           else {
             ui.history.length = 0;
             setScale(1);
@@ -3539,6 +3636,7 @@
           }
         };
         section.append(link);
+        skin.gallery(section, make);
       } else if (step) {
         if (step.keys.length === 1) {
           const link = make('button', 'Inspect highlighted part', 'open-related');
@@ -3768,6 +3866,7 @@
       skull.sync();
       spine.sync();
       muscles.sync();
+      skin.sync();
       eye.sync();
       vessels.sync();
       if (brainMode() && !ui.cut)
@@ -3844,6 +3943,7 @@
     controls.bones = bones;
     const spine = spinalExplorer(controls);
     controls.spine = spine;
+    const skin = skinExplorer(controls);
     const muscles = muscleExplorer(controls);
     controls.muscles = muscles;
     const skull = skullExplorer(controls);
@@ -3913,6 +4013,7 @@
       skull.bind();
       spine.bind();
       muscles.bind();
+      skin.bind();
       eye.bind();
       vessels.bind();
       lung.bind();
@@ -3999,6 +4100,7 @@
       search: (q) => catalog.search(q).map((e) => e.key),
       visit,
       showSkin,
+      getSkinView: () => skin.current()?.key || null,
       isSkinStudy: () => ui.study,
       isInsideSkin: () => ui.study && !ui.only && ui.inside,
       isSkinSeparated: skinSeparated,

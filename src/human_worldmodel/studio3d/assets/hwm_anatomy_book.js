@@ -191,6 +191,19 @@
       parents = new Map(),
       searchable = entries.slice();
     if (ref)
+      for (const detail of skinDetails.values()) {
+        const { key, name, ko, short, caption } = detail;
+        const fields = [key, name, ko, short, caption];
+        searchable.push({
+          key,
+          caption: name,
+          ko,
+          scope: 'Skin close-ups',
+          names: fields.map(canonical),
+          words: fields.join(' ').toLowerCase(),
+        });
+      }
+    if (ref)
       for (const [key, title, offsets] of FMA_INDEX) {
         const single = offsets.length === 1 ? ref.parts[offsets[0]] : null;
         const direct = single?.fma === key;
@@ -1739,6 +1752,229 @@
     return area && muscleStudy(muscleKey(area, left, 'surface'));
   }
 
+  // These camera targets and label anchors refer to the illustrated tissue
+  // block, in micrometers. They never refer to the whole-body skin surface.
+  const skinDetails = new Map();
+  function registerSkinView(id, en, ko, caption, short, notes, guide, view, span, points, axis = null) {
+    const [x, y, z, distance, yaw, pitch] = view;
+    const meters = (v) => v / 1e6;
+    const target = [x, y, z].map(meters);
+    const key = 'skin-' + id;
+    const pose = { target, radius: meters(distance), yaw, pitch, fovDeg: 35 };
+    const bounds = {
+      min: target.map((v, i) => v - meters(span[i])),
+      max: target.map((v, i) => v + meters(span[i])),
+    };
+    const labels = points.map(([part, side, ...position]) => [
+      'skin-' + part,
+      'skin-' + part,
+      side,
+      position.map(meters),
+    ]);
+    skinDetails.set(key, { key, name: en, ko, caption, short, notes, guide, pose, bounds, labels, axis });
+  }
+  registerSkinView(
+    'barrier',
+    'Epidermal layers',
+    '표피의 세포층',
+    'Barrier',
+    '표피층',
+    'Follow the wavy lower edge of the epidermis. Cells flatten as they approach the outer barrier. The capillary loops stay below the epidermis.',
+    '표피 아래쪽의 굴곡을 따라 기저층이 이어집니다. 표면에 가까울수록 세포가 납작해지고, 모세혈관 고리는 표피 아래에 머무릅니다.',
+    [1519, 1156, 390, 869, 0.012, 0.066],
+    [247, 167, 116],
+    [
+      ['epidermis', -1, 1410, 1182, 400],
+      ['ending', 1, 1581, 1180, 410],
+      ['arteriole', -1, 1390, 1075, 411],
+    ],
+  );
+  registerSkinView(
+    'capillaries',
+    'Dermal papillae',
+    '진피유두와 모세혈관',
+    'Capillaries',
+    '진피유두',
+    'Red and blue trace the two sides of each capillary loop. Fine yellow sensory fibers extend up through the dermis.',
+    '진피유두를 따라 올라갔다 내려오는 모세혈관 고리의 양쪽을 빨강과 파랑으로 구분했습니다. 노란 가닥은 감각 신경입니다.',
+    [1510, 855, 375, 2160, -0.08, 0.1],
+    [616, 459, 200],
+    [
+      ['arteriole', -1, 1210, 952, 408],
+      ['venule', 1, 1751, 651, 425],
+      ['ending', 1, 1598, 993, 408],
+      ['dermis', -1, 1327, 443, 375],
+    ],
+  );
+  registerSkinView(
+    'sebum',
+    'Sebaceous gland & arrector pili',
+    '피지샘과 입모근',
+    'Oil gland',
+    '피지샘',
+    'The lobules beside the follicle release sebum into it. The red band is the small muscle that pulls the hair upright when it contracts.',
+    '모낭 옆에 모여 있는 피지샘 소엽은 모낭으로 피지를 내보냅니다. 비스듬한 붉은 띠는 수축하면 털을 세우는 입모근입니다.',
+    [-933, 738, 378, 2400, 0.33, 0.125],
+    [500, 466, 290],
+    [
+      ['sebaceous', 1, -781, 787, 568],
+      ['pili', -1, -1350, 693, 470],
+      ['follicle', -1, -921, 336, 492],
+      ['shaft', 1, -1123, 1096, 453],
+    ],
+  );
+  registerSkinView(
+    'root',
+    'Hair root in section',
+    '모근 가로 단면',
+    'Hair root',
+    '모근 단면',
+    'The shaft sits inside two root sheaths. The cut illustrates a medulla, a surrounding cortex and a thin outer cuticle. Some hairs lack a medulla.',
+    '안팎 두 겹의 모근초가 모발을 감쌉니다. 모발 단면에는 중심의 수질과 이를 둘러싼 피질, 가장 바깥의 얇은 큐티클을 표시했습니다. 수질이 없는 모발도 있습니다.',
+    [-914, 419, 455, 773, 0.099, 1.205],
+    [148, 174, 122],
+    [
+      ['follicle', -1, -1022, 419, 440],
+      ['shaft', 1, -890, 419, 454],
+    ],
+    1,
+  );
+  registerSkinView(
+    'bulb',
+    'Hair bulb & dermal papilla',
+    '모구와 모유두',
+    'Hair bulb',
+    '모유두',
+    'At the base of the follicle, small vessels enter the dermal papilla. The surrounding matrix produces cells that form the hair.',
+    '모낭 아래쪽의 모구 안으로 모유두가 돌출되어 있습니다. 작은 혈관이 모유두에 분포하고 주변의 모모세포가 모발을 만듭니다.',
+    [-634, -899, 489, 1012, -0.09, 0.03],
+    [225, 246, 132],
+    [
+      ['follicle', -1, -780, -856, 524],
+      ['arteriole', 1, -584, -931, 550],
+      ['venule', -1, -673, -980, 559],
+      ['shaft', 1, -625, -757, 516],
+    ],
+  );
+  registerSkinView(
+    'cuticle',
+    'Hair cuticle',
+    '모발의 큐티클',
+    'Cuticle',
+    '큐티클',
+    'The outermost layer of the shaft is made of overlapping cells. The raised edges illustrate their shingle-like arrangement.',
+    '모발의 가장 바깥층은 납작한 세포가 기와처럼 겹친 구조입니다. 겹치는 방향이 보이도록 세포 가장자리의 높이 차를 강조했습니다.',
+    [-1326, 1622, 408, 897, -0.21, 0.041],
+    [118, 230, 97],
+    [
+      ['shaft', -1, -1340, 1677, 447],
+      ['epidermis', 1, -1177, 1298, 214],
+    ],
+  );
+  registerSkinView(
+    'duct',
+    'Eccrine sweat duct',
+    '에크린 땀샘의 도관',
+    'Sweat duct',
+    '땀샘 도관',
+    'Trace the pale duct from the coiled gland up to the pore. The last stretch spirals through the epidermis.',
+    '아래쪽에 감겨 있는 분비부에서 피부 표면의 땀구멍까지 밝은 도관을 따라가 보세요. 표피에 이르면 나선 모양으로 휘어집니다.',
+    [767, 480, 424, 3515, 0.146, 0.154],
+    [448, 809, 268],
+    [
+      ['sweat', -1, 502, 1034, 440],
+      ['epidermis', 1, 1047, 1176, 365],
+      ['arteriole', 1, 1221, 22, 424],
+      ['dermis', -1, 508, 211, 370],
+    ],
+  );
+  registerSkinView(
+    'coil',
+    'Secretory coil',
+    '땀샘의 분비부',
+    'Sweat coil',
+    '분비부',
+    'The secretory part of an eccrine gland is a single tightly coiled tube. Rotate the model to follow it into the paler duct.',
+    '에크린 땀샘의 분비부는 하나의 관이 여러 번 감긴 구조입니다. 모형을 돌리며 색이 연한 도관으로 이어지는 지점을 찾아보세요.',
+    [952, -43, 603, 1380, -0.16, 0.15],
+    [257, 258, 157],
+    [
+      ['sweat', 1, 1112, 106, 615],
+      ['arteriole', -1, 719, -289, 445],
+      ['venule', 1, 1156, -372, 438],
+    ],
+  );
+  registerSkinView(
+    'coil-section',
+    'Sweat gland in section',
+    '땀샘의 관벽과 내강',
+    'Coil section',
+    '땀샘 단면',
+    'The openings are cross sections of one winding tube. Move the cutting plane to see how neighboring profiles merge and separate.',
+    '하나의 관이 절단면을 여러 번 지나서 구멍이 여럿 보입니다. 단면 깊이를 바꾸며 이웃한 고리가 이어졌다 나뉘는 모습을 살펴보세요.',
+    [961, -48, 579, 1310, 0.021, 0.079],
+    [264, 245, 155],
+    [
+      ['sweat', -1, 779, 82, 579],
+      ['arteriole', 1, 1152, -266, 430],
+    ],
+    2,
+  );
+  registerSkinView(
+    'vessels',
+    'Deep dermal vessels',
+    '진피 깊은 곳의 혈관',
+    'Vessels',
+    '혈관벽',
+    'Compare the two exposed vessel ends. The arteriole has a thicker muscular wall than the nearby venule. The colors indicate the type of vessel.',
+    '노출된 두 혈관의 끝을 비교해 보세요. 빨간 세동맥의 근육층은 이웃한 파란 세정맥보다 두껍습니다. 색은 혈관의 종류를 구분합니다.',
+    [2406, -416, 442, 991, 1.18, 0.129],
+    [338, 153, 130],
+    [
+      ['arteriole', -1, 2439, -324, 459],
+      ['venule', 1, 2439, -467, 471],
+    ],
+  );
+  registerSkinView(
+    'pressure',
+    'Lamellar corpuscle',
+    '파치니소체의 겹막',
+    'Pressure',
+    '파치니소체',
+    'The yellow sensory fiber enters a capsule of concentric layers. This receptor responds to vibration and rapid changes in pressure.',
+    '여러 겹의 막이 노란 감각 신경의 끝을 감쌉니다. 이 층판소체는 진동과 빠르게 변하는 압력에 반응합니다.',
+    [1875, -879, 478, 1718, 0.22, 0.04],
+    [270, 331, 154],
+    [
+      ['receptor', 1, 1980, -823, 531],
+      ['ending', -1, 1614, -906, 573],
+      ['subcutis', 1, 2158, -1045, 417],
+    ],
+  );
+  registerSkinView(
+    'lobules',
+    'Subcutaneous fat',
+    '피하조직의 지방 소엽',
+    'Fat lobules',
+    '지방 소엽',
+    'Below the dermis, small groups of fat cells form lobules. Connective tissue separates them and provides routes for nerves and blood vessels.',
+    '진피 아래에 모여 있는 지방세포가 소엽을 이룹니다. 소엽 사이를 나누는 결합 조직을 따라 신경과 혈관이 지나갑니다.',
+    [46, -926, 386, 2026, 0.11, 0.232],
+    [597, 456, 273],
+    [
+      ['subcutis', 1, 423, -966, 414],
+      ['ending', -1, -172, -589, 499],
+      ['venule', 1, 318, -444, 458],
+    ],
+  );
+
+  function skinDetail(key) {
+    return skinDetails.get(key);
+  }
+  function skinView(key, w = 1) {
+    const { pose } = skinDetail(key);
+    return { ...pose, target: pose.target.slice(), radius: pose.radius / Math.max(0.1, Math.min(1, w)) };
+  }
   // The release divides the folded bowel into individual closed pieces.
   // Use the six FMA memberships, never their OBJ order, for regional views.
   const jejunum = new Set(['FMA16981', 'FMA16982', 'FMA16983']);
@@ -2373,6 +2609,7 @@
       }
       const region = muscleRoute(id);
       if (region) return ctx.muscles.change(region.area, region.mode, region.left);
+      if (skinDetail(id)) return showSkin(id);
       if (id === 'skin-section') return showSkin();
       if (id === 'skin-split' || id === 'skin-inside') return showSkin(null, false, id.slice(5));
       if (id === 'lungs-section') return open('lungs') && ctx.lung.change('section', true, false);
@@ -2482,6 +2719,9 @@
     muscleView,
     muscleBounds,
     muscleThickness,
+    skinDetails,
+    skinDetail,
+    skinView,
     spinalColumn,
     spineAreas,
     spineStudy,

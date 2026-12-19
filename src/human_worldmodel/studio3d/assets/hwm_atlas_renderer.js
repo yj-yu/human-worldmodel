@@ -5107,6 +5107,16 @@
           cardiac.includes(batch.group) || shift !== stationary ? items : onScreen(batch, items, inside);
         if (members?.length === 0) continue;
         if (tap && batch.kind === 1 && batches.some((b) => b.batch.kind !== 1)) continue;
+        // Several hundred closed solids share these twelve IDs. Cull only
+        // the surface draws. Section caches and light maps keep the complete
+        // source, including off-screen occluders and the full edge field.
+        const solids = opt.study && shift === stationary && batch.parts[0].sections;
+        const ranges = solids && solids.length ? solids.filter(inside) : members;
+        if (ranges && ranges.length === 0) continue;
+        if (opt.study && !opt.plane) {
+          gl.enable(gl.CULL_FACE);
+          gl.cullFace(gl.BACK);
+        }
         // The skin has an inner wall. Shade only its nearest sample.
         // Blending both walls in index order leaves triangular overlaps
         // on the cheeks, shoulders and behind fingers seen edge-on.
@@ -5125,7 +5135,11 @@
           gl.colorMask(true, true, true, true);
           gl.depthFunc(gl.EQUAL);
         }
-        const uni = bind(shared || detail(batch.kind, batch.kind === 4 && broadView));
+        // In the transparent teaching view these unpickable sheets and
+        // lobules are only a silhouette guide. Retain their full mesh and
+        // baked occlusion without evaluating the cell field behind the ducts.
+        const ghost = opt.study && alpha < 0.13;
+        const uni = bind(shared || (ghost ? interactive : detail(batch.kind, batch.kind === 4 && broadView)));
         gl.uniform3fv(uni.shift, shift);
         if (!tap && alpha < 0.998) {
           gl.enable(gl.BLEND);
@@ -5142,7 +5156,7 @@
         gl.uniform1f(uni.emphasis, opt.where ? 1 : 0);
         gl.bindVertexArray(batch.mesh.vao);
         function drawMembers() {
-          eachRange(batch, members, (start, count) => {
+          eachRange(batch, ranges, (start, count) => {
             gl.drawElements(gl.TRIANGLES, count * 3, gl.UNSIGNED_INT, start * 4);
             calls++;
             triangles += count;

@@ -16,6 +16,7 @@
     skullStudy,
     partStudy,
     muscleStudy,
+    skinDetail,
     spineStudy,
     spinePart,
     toothCode,
@@ -135,6 +136,7 @@
       if (preset) {
         const item =
           catalog.book.get(preset.part) ||
+          skinDetail(preset.focus) ||
           partStudy(preset.only) ||
           eyeStudy(preset.only) ||
           catalog.concepts.get(preset.only) ||
@@ -391,6 +393,13 @@
           return;
         }
         if (ui.study) {
+          if (skinDetail(ui.focus)) {
+            ui.cut = false;
+            ui.depth = 0.5;
+            ui.flip = false;
+            ui.axis = 2;
+            $('slice-depth').value = '50';
+          }
           ui.hiddenTissues.clear();
           ui.inside = false;
           ui.splitSkin = false;
@@ -1633,6 +1642,8 @@
           ['skin-ending', -1, [-0.00116, -0.00072, 0.00048]],
           ['skin-receptor', 1, [0.00188, -0.0008, 0.00054]],
         ].map(([key, side, xyz]) => [key, key, side, xyz]);
+      const detail = ui.study && skinDetail(ui.focus);
+      if (detail) list = detail.labels.slice();
       const choice = selectedKey();
       if (ui.part && !list.some(([key]) => key === choice)) list.unshift([choice, choice, 1]);
       const vp = camera.getViewProjMatrix(w / h);
@@ -1676,7 +1687,7 @@
         const anchor =
           region && ui.cut
             ? part.bounds.center.slice()
-            : goal && eyeStudy(ui.only) && ui.cut
+            : goal && (detail || (eyeStudy(ui.only) && ui.cut))
               ? goal
               : anchorFor(part, goal);
         if (region && ui.cut) {
@@ -1805,6 +1816,32 @@
           .replace(' vein', ' v.')
       );
     }
+    // The mesh IDs stay stable through each close-up. Use the local name
+    // when a label points specifically at a coil, a root or a capillary.
+    function skinLabel(item, term, width) {
+      const view = ui.focus;
+      const key = item.key;
+      if (key === 'skin-shaft' && (view === 'skin-root' || view === 'skin-bulb'))
+        return language.ko ? '모근' : 'Hair root';
+      if (key === 'skin-arteriole' && ['skin-barrier', 'skin-capillaries', 'skin-bulb'].includes(view))
+        return language.ko ? '모세혈관' : 'Capillary';
+      if (key === 'skin-sweat') {
+        if (view === 'skin-duct') return language.ko ? '땀샘 도관' : 'Sweat duct';
+        if (view === 'skin-coil' || view === 'skin-coil-section')
+          return language.ko ? '분비부' : width < 90 ? 'Coil' : 'Secretory coil';
+      }
+      if (width >= 117) return term;
+      const names = language.ko
+        ? { 'skin-arteriole': '세동맥', 'skin-venule': '세정맥' }
+        : {
+            'skin-arteriole': 'Arteriole',
+            'skin-venule': 'Venule',
+            'skin-receptor': 'Receptor',
+            'skin-sebaceous': 'Oil gland',
+            'skin-ending': 'Nerve',
+          };
+      return names[key] || term;
+    }
     function regionalName(entry, width) {
       const full = language.primary(entry);
       if (language.ko && /[가-힣]/.test(full)) return full.replace(/^(왼쪽|오른쪽|좌측|우측) /, '');
@@ -1870,18 +1907,20 @@
       const toothLabels = cranial?.dental;
       const arch = toothLabels && !cranial.offset;
       const optical = eyeView && ui.only === 'eye_optics' && !ui.cut;
-      const groupLabels = !!region || catalog.concepts.has(ui.only) || !!gutStudy(ui.only) || !!eyeStudy(ui.only);
+      const closeUp = !!skinDetail(ui.focus);
+      const groupLabels =
+        !!region || closeUp || catalog.concepts.has(ui.only) || !!gutStudy(ui.only) || !!eyeStudy(ui.only);
       const vertical =
         !ui.free &&
         (optical ||
-          (region && ui.cut && ctx.frameArea.clientHeight >= 0.81 * w) ||
+          ((region || closeUp) && ui.cut && ctx.frameArea.clientHeight >= 0.81 * w) ||
           (groupLabels && ctx.frameArea.clientHeight > w * (eyeView ? 0.88 : 1.07)) ||
           (airwayLabels && ctx.frameArea.clientHeight > w * 1.17) ||
           (abdominalLabels && ctx.frameArea.clientHeight > w * 0.94) ||
           (((ui.study && !ui.only && !ui.cut && !ui.focus) || lobeLabels) &&
             ctx.frameArea.clientHeight > w * 1.08));
       const middle = ctx.frameArea.offsetTop + ctx.frameArea.clientHeight * 0.5;
-      const menu = (region || ctx.muscles.whole()) && $('muscle-mode');
+      const menu = ui.study && !ui.only ? $('skin-mode') : (region || ctx.muscles.whole()) && $('muscle-mode');
       const top = Math.max(
         55,
         ctx.frameArea.offsetTop + (lobeLabels ? 26 : 18),
@@ -2128,18 +2167,20 @@
                       ? ctx.circulation.name(ctx.circulation.current())
                       : language.hint(catalog.book.get(item.key), compact);
           const available = vertical ? textWidth : Math.min(width, avail - 16);
-          el.firstElementChild.textContent = region
-            ? regionalName(itemEntry, available)
-            : !fdi && gutStudy(ui.only)
-              ? digestiveLabel(item, display, available)
-              : display;
+          el.firstElementChild.textContent = closeUp
+            ? skinLabel(item, display, available)
+            : region
+              ? regionalName(itemEntry, available)
+              : !fdi && gutStudy(ui.only)
+                ? digestiveLabel(item, display, available)
+                : display;
           el.setAttribute(
             'aria-label',
             language.ko ? language.primary(itemEntry) + ' 살펴보기' : 'Inspect ' + item.label,
           );
           el.classList.toggle('tooth-number', !!fdi && arch);
           el.title =
-            region || column || vascular || cranial || gutStudy(ui.only)
+            region || closeUp || column || vascular || cranial || gutStudy(ui.only)
               ? language.primary(itemEntry)
               : language.hint(itemEntry, item.label);
           const mw = available;
@@ -2327,7 +2368,8 @@
         (accepted(view.only) && ref.byKey.has(view.only))
       )
         ui.only = view.only;
-      if (accepted(view.focus)) ui.focus = view.focus;
+      if (accepted(view.focus) || (ui.study && !view.splitSkin && !ui.only && skinDetail(view.focus)))
+        ui.focus = view.focus;
       if (
         !ui.study &&
         !lung &&
@@ -2810,7 +2852,8 @@
           (only !== 'organ_lungs' && (part !== only || lungMode !== 'surface')))
       )
         return null;
-      if ((part !== '-' && !isPart(part)) || !valid(only) || !valid(focus)) return null;
+      const closeUp = scope === 'skin' && only === '-' && skinDetail(focus);
+      if ((part !== '-' && !isPart(part)) || !valid(only) || (!valid(focus) && !closeUp)) return null;
       if (!validStudy(only, scale, subFocus) || !validStudy(focus, scale, subFocus)) return null;
       const filtered = partStudy(only);
       if (partStudy(focus) && focus !== only) return null;

@@ -197,6 +197,42 @@ def test_inside_skin_keeps_only_visible_targets_pickable(studio):
     page.wait_for_selector(".callout[data-key=skin-epidermis]:visible")
 
 
+def test_skin_closeups_keep_local_cuts_and_visible_landmarks(studio):
+    page, _ = studio
+    open_studio(page, "#skin-root")
+    assert page.evaluate("view.getSkinView()") == "skin-root"
+    assert page.locator("[data-skin-view]").count() == 12
+    assert page.evaluate("view.getSlice()") == pytest.approx([0, -1, 0, 0.000419])
+    assert rendered_frame(page)["cutTriangles"] > 0
+    page.wait_for_selector(".callout[data-key=skin-shaft]:visible")
+    page.click("[data-skin-view=skin-bulb]")
+    assert page.evaluate("view.getSkinView()") == "skin-bulb"
+    assert not page.evaluate("view.getSlice()")
+    assert page.evaluate("view.search('모유두')[0]") == "skin-bulb"
+    page.select_option("#skin-select", "skin-coil-section")
+    assert page.evaluate("view.getSlice()") == pytest.approx([0, 0, -1, 0.000579])
+    page.fill("#slice-depth", "63")
+    page.wait_for_selector(".callout[data-key=skin-sweat]:visible")
+    assert rendered_frame(page)["cutTriangles"] > 0
+    assert page.evaluate("""() => {
+        const r = document.querySelector('canvas').getBoundingClientRect();
+        const tips = [...document.querySelectorAll('.callout:not([hidden])')];
+        return tips.length > 0 && tips.every(({dataset: d}) =>
+            view.pick(r.left + Number(d.x), r.top + Number(d.y)) === d.key);
+    }""")
+    code = page.evaluate("view.getViewCode()")
+    assert "/skin-coil-section/" in code
+    for wrong in ("skin-split", "L1"):
+        assert not page.evaluate("s => view.openViewCode(s)", code.replace("/skin/", f"/{wrong}/"))
+    page.click("[data-skin-mode=split]")
+    assert not page.evaluate("view.getSkinView() || view.getSlice()")
+    assert page.evaluate("s => view.openViewCode(s)", code)
+    assert page.input_value("#skin-select") == "skin-coil-section"
+    assert page.evaluate("view.getSlice()") == pytest.approx([0, 0, -1, 0.0006193])
+    page.select_option("#skin-select", "all")
+    assert not page.evaluate("view.getSkinView() || view.getSlice()")
+
+
 def test_separated_skin_layers_keep_labels_and_snapshot(studio, tmp_path):
     page, documents = studio
     page.set_viewport_size({"width": 390, "height": 844})

@@ -96,6 +96,13 @@ for area in (
     VIEWS["muscles-" + area] = {"area": area, "layers": {}}
 
 
+for detail in (
+    "barrier", "capillaries", "sebum", "root", "bulb", "cuticle",
+    "duct", "coil", "coil-section", "vessels", "pressure", "lobules",
+):
+    VIEWS["skin-" + detail] = {"study": True, "layers": VIEWS["skin"]["layers"]}
+
+
 # Render the tall navigator last so prior square crops remain unchanged.
 VIEWS["spine"] = {"layers": {}, "mask": {"spine": 1, "discs": 1}}
 VIEWS["spine-map"] = {"layers": {}, "mask": {"spine": 1, "discs": 1}}
@@ -133,6 +140,14 @@ def chapter_images(assets, data):
             camera.minRadius = .0001;
             const images = {};
             for(const [key,options] of Object.entries(views)) {
+                if(options.study&&key!=="skin"){
+                    const {axis,pose}=AnatomyBook.skinDetail(key);
+                    options.view=AnatomyBook.skinView(key);
+                    if(axis!==null){
+                        options.plane=[0,0,0,pose.target[axis]];
+                        options.plane[axis]=-1;
+                    }
+                }
                 if(options.region)options.view=AnatomyBook.vascularView(options.region);
                 if(options.area){
                     const key=AnatomyBook.muscleKey(options.area,false,"surface");
