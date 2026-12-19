@@ -5897,9 +5897,13 @@
   function geometryReader(encoded, offset = 0, bytes = null) {
     // Decode just this batch, including the partial base64 triples at its
     // ends. The compact whole-body motion stream uses a single reader.
-    const skip = offset % 3;
-    if (bytes !== null) encoded = encoded.slice(Math.floor(offset / 3) * 4, Math.ceil((offset + bytes) / 3) * 4);
-    const source = decodeBytes(encoded);
+    // A hosted studio may fetch the mesh bytes separately. The local
+    // and exported documents keep the identical base64 geometry inline.
+    const binary = typeof encoded !== 'string';
+    const skip = binary ? 0 : offset % 3;
+    if (!binary && bytes !== null)
+      encoded = encoded.slice(Math.floor(offset / 3) * 4, Math.ceil((offset + bytes) / 3) * 4);
+    const source = binary ? encoded.bytes.subarray(offset, offset + bytes) : decodeBytes(encoded);
     let cursor = skip;
     const stop = bytes === null ? source.length : skip + bytes;
     if (stop > source.length) throw Error('Truncated atlas batch');
@@ -6167,7 +6171,10 @@
       if (paged && ['muscle', 'arm bones', 'leg bones', 'arteries', 'veins'].includes(batch.group))
         partition(batch, start);
     }
-    const size = (encoded.length / 4) * 3 - (encoded.endsWith('==') ? 2 : encoded.endsWith('=') ? 1 : 0);
+    const size =
+      typeof encoded !== 'string'
+        ? encoded.byteLength
+        : (encoded.length / 4) * 3 - (encoded.endsWith('==') ? 2 : encoded.endsWith('=') ? 1 : 0);
     if (indexed ? offset !== size : !stream.complete()) throw Error('Reference mesh size mismatch.');
     return { groups, parts };
   }
@@ -6686,7 +6693,9 @@
           if (!renderer.contextLost) draw(camera, last);
         }
       }
+      const bodyStream = typeof REF_DATA === 'string' ? null : REF_DATA;
       return {
+        bodyStream,
         render(camera, opt) {
           draw(camera, opt);
           last = opt;

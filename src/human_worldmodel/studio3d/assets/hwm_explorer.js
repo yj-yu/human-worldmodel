@@ -2523,7 +2523,7 @@
       return !!(camera._fly || ui.rotate || ui.motion);
     }
     function needsAnimation() {
-      if (document.hidden || renderer.contextLost || !renderer.webgl2) return false;
+      if (document.hidden || renderer.contextLost || !renderer.webgl2 || bodyPending()) return false;
       if (camera._fly || ui.rotate) return true;
       // Drag events and the settle timer already request their own frames.
       // Repeating an unchanged preview backs up the software GPU queue.
@@ -2588,7 +2588,7 @@
       if (gutStudy(ui.only)) return gutView(ui.only, w);
       if (skullStudy(ui.only)) return skull.view(ui.only, w);
       if (muscleStudy(ui.only)) return muscles.view(ui.only, w);
-      if (spineStudy(ui.only)) return spine.view(ui.only, w);
+      if (spineStudy(ui.only) && !bodyPending()) return spine.view(ui.only, w);
       if (eyeStudy(ui.only)) return eye.view(ui.only, w);
       if (brainMode()) return brainView(ui.only, w);
       if (abdomen.organ()) return abdomen.view(ui.only || 'organ_liver', w);
@@ -2890,7 +2890,7 @@
             }
             return;
           }
-          if (catalog.concepts.has(key)) {
+          if (catalog.concepts.has(key) && !bodyPending()) {
             view = conceptFrame(ref, catalog.study(key), vf());
           }
           if (vesselStudy(key) || key === 'dermal_shell' || key === 'vasculature_aorta_vc' || key === 'FJ2810')
@@ -2899,7 +2899,7 @@
           if (cardiacStudy(key)) view = heartView(key, vf(), ui.axis === 3 && ui.flip);
           if (gutStudy(key)) view = gutView(key, vf());
           if (skullStudy(key)) view = skull.view(key, vf());
-          if (spineStudy(key)) view = spine.view(key, vf());
+          if (spineStudy(key) && !bodyPending()) view = spine.view(key, vf());
           if (muscleStudy(key)) view = muscles.view(key, vf());
           if (eyeStudy(key)) view = eye.view(key, vf());
           if (airwayStudy(key)) view = lung.airwayView(key, vf());
@@ -3191,9 +3191,24 @@
       }
       syncSection();
     }
+    // Skin and the independent lung reconstruction have their own data.
+    // Leave them interactive while the hosted atlas receives the body.
+    function bodyPending() {
+      return !!ref?.bodyStream && !ref.bodyStream.bytes && canUseMesh() && !ui.study && !lung.active();
+    }
+    function bodyReady() {
+      resetVisibility();
+      // These two fits use vertices, in addition to the packed bounds.
+      if (!ui.free && (catalog.concepts.has(ui.focus) || spineStudy(ui.focus))) fit(ui.focus, true);
+      refreshFrame();
+    }
     let lastScale = 0;
     function draw(items, particles, frame) {
       if (renderer.contextLost) return;
+      if (bodyPending()) {
+        ref.bodyStream.wait(bodyReady);
+        return;
+      }
       controls.fitLayout?.();
       // A synchronous render already includes any pending HUD or camera edits.
       // Do not enqueue the same expensive image twice on paused displays.
@@ -3707,6 +3722,7 @@
       refresh();
     }
     function pick(x, y) {
+      if (bodyPending()) return;
       const rect = canvas.getBoundingClientRect();
       if (ref && state.activeScale === 5)
         return ref.pickCell(camera, (x - rect.left) / rect.width, (y - rect.top) / rect.height, cell.items());
@@ -4358,6 +4374,7 @@
       showToast,
       setAnimationPaused,
       canUseMesh,
+      bodyPending,
       selectedKey,
       entry,
       syncLayerSlidersUI,

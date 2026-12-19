@@ -2,7 +2,7 @@
 
 **[3D 인체 아틀라스 열기](https://yj-yu.github.io/human-worldmodel/)** · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree)
 
-공개 데모는 교육용 합성 데이터로 작동합니다. 모형을 드래그해 돌리고, 휠이나 두 손가락으로 확대하세요. 처음 열 때 약 37 MB를 내려받습니다. 로딩이 끝나면 **내보내기**로 오프라인용 HTML을 저장할 수 있습니다.
+공개 데모는 교육용 합성 데이터로 작동합니다. 모형을 드래그해 돌리고, 휠이나 두 손가락으로 확대하세요. 기본 화면은 압축 전송 시 약 5.5 MB로 조작을 시작할 수 있습니다. 전신 데이터까지 받으면 약 35 MB입니다. **내보내기**를 누르면 전체 모형을 담은 오프라인용 HTML을 저장합니다.
 
 > **10-Year Personal Full-Body Digital Twin & Multiscale World Model Platform**  
 > 서울대병원(SNUH) 임상 데이터 협력을 기반으로, 한 사람의 전신(뼈·근육·장기·혈관·신경계·세포/유전체)을 단계적으로 디지털 트윈화하고, 개입(운동·식단·수면·치료·노화)에 따른 생체 상태 전이를 예측·시각화하는 **Local-First Zero-PHI 멀티스케일 월드모델** 플랫폼입니다.
@@ -23,6 +23,24 @@ $$s_{t+1} = f_{\theta}(s_t, a_t, u_t) + \epsilon_t$$
 ---
 
 ## 3D 해부학 탐색
+
+<details>
+<summary>공개 데모를 로컬에서 검사하고 GitHub Pages에 배포하기</summary>
+
+개발 의존성을 설치한 저장소 루트에서 실행합니다. `tools/pages/build.py`는 개인 저장소 경로를 받지 않으며 출력 디렉터리를 새로 만듭니다.
+
+```sh
+python -m pytest -q tests/test_pages_demo.py
+preview=$(mktemp -d)
+python tools/pages/build.py "$preview/site"
+python -m http.server --bind 127.0.0.1 --directory "$preview/site" 8080
+```
+
+브라우저에서 `http://127.0.0.1:8080/`을 엽니다. 피부와 폐는 전신 메시가 도착하기 전에 조작할 수 있습니다. 원본 모형과 내보낸 HTML은 같은 3D 데이터를 사용합니다.
+
+공개 사이트를 갱신하려면 검증한 커밋을 `main`에 올리고 [Pages 배포 워크플로](https://github.com/yj-yu/human-worldmodel/actions/workflows/pages.yml)에서 **Run workflow**를 실행합니다. GitHub CLI에서는 `gh workflow run pages.yml --ref main`으로 실행합니다. 공개 페이지의 `<html data-revision>` 값으로 배포한 커밋을 확인할 수 있습니다.
+
+</details>
 
 `hwm studio --host 127.0.0.1 --port 8765 --no-browser`로 실행한다. 브라우저에서 [피부와 모발](http://127.0.0.1:8765/#system-integumentary), [피부 세 층 펼쳐 보기](http://127.0.0.1:8765/#skin-split), [모유두 확대](http://127.0.0.1:8765/#skin-bulb), [땀샘 단면](http://127.0.0.1:8765/#skin-coil-section), [심장 내부](http://127.0.0.1:8765/#heart-section), [혈액 순환 안내](http://127.0.0.1:8765/#heart-flow), [뇌 정중단면](http://127.0.0.1:8765/#brain-section), [뇌동맥](http://127.0.0.1:8765/#brain-arteries), [윌리스동맥고리](http://127.0.0.1:8765/#brain-circle), [폐엽과 기관지](http://127.0.0.1:8765/#lungs)를 바로 열 수 있다. `/`로 한국어·영문 이름이나 ID를 검색하고 `C`로 단면을 조절한다. [왼쪽 가자미근](http://127.0.0.1:8765/#FJ1437M)을 열고 **전신 → 주변 구조 → 단독**을 누르면 종아리에서의 위치와 근육 모양을 차례로 볼 수 있다. 구조 정보 창의 링크 아이콘에서 **보기 코드**를 복사하면 개인 지표를 내보내지 않고 다른 Studio 검색창에서 같은 시점을 열 수 있다. WebGL2를 쓸 수 없는 환경에서도 Canvas2D로 참조 해부도를 회전하고 확대할 수 있다.
 

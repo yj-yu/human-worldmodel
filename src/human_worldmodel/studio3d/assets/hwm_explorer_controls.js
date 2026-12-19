@@ -897,7 +897,8 @@
       lastKey = null;
     }
     function visibility(w, h) {
-      if (camera._fly || ui.rotate || ui.motion || (!state.showCallouts && !pointer)) return null;
+      if (camera._fly || ui.rotate || ui.motion || ctx.bodyPending() || (!state.showCallouts && !pointer))
+        return null;
       const key = [
         w,
         h,
@@ -936,6 +937,7 @@
           !ui.rotate &&
           !ui.motion &&
           !ctx.renderer.contextLost &&
+          !ctx.bodyPending() &&
           canUseMesh() &&
           (state.showCallouts || pointer);
         function ready(map) {
@@ -2031,7 +2033,11 @@
         .replace('Posterior ', 'Post. ');
     }
     function arrangeLabels() {
-      layer.hidden = !state.showCallouts || ctx.renderer.contextLost || (!ctx.renderer.webgl2 && !canUseMesh());
+      layer.hidden =
+        !state.showCallouts ||
+        ctx.renderer.contextLost ||
+        ctx.bodyPending() ||
+        (!ctx.renderer.webgl2 && !canUseMesh());
       if (layer.hidden) return;
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
