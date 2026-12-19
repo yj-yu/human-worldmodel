@@ -125,14 +125,48 @@ def refine(v, f):
     return v, f
 
 
-def simplify(v, f, g):
+def muscle_surface(points, faces):
+    """Soften sharp corners with a bounded filter that limits shrinkage."""
+    a, b = faces[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2).T
+    count = np.maximum(1, np.bincount(a, minlength=len(points)))[:, None]
+    p = points.astype(np.float64, copy=True)
+    for r in (0.47, -0.36, 0.47, -0.36, 0.42, -0.28):
+        total = np.stack([np.bincount(a, p[b, j], minlength=len(p)) for j in range(3)], axis=1)
+        p += r * (total / count - p)
+    # Keep the displayed surface within 1.5 mm of the decimated mesh. Small
+    # muscles get a tighter proportional limit. No new attachment sites.
+    limit = min(1.5, 0.008 * np.ptp(points, axis=0).max())
+    d = p - points
+    length = np.linalg.norm(d, axis=1, keepdims=True)
+    d *= np.minimum(1.0, limit / np.maximum(1.0e-9, length))
+
+    # Narrow facets can turn over or collapse even after a small displacement.
+    # Check the coordinates as they will be stored, including quantization.
+    def normals(v):
+        a, b, c = np.round(v * 32)[faces].transpose(1, 0, 2)
+        return np.cross(b - a, c - a)
+
+    original = normals(points)
+    minimum = 0.1 * np.sum(original * original, axis=1)
+    for step in range(16):
+        candidate = points + d
+        invalid = np.sum(original * normals(candidate), axis=1) < minimum
+        if not np.any(invalid):
+            return candidate
+        # Adjacent facets share the adjusted points. Recheck their orientation.
+        d[np.unique(faces[invalid])] *= 0.5 if step < 6 else 0.0
+    return points
+
+
+def simplify(v, f, part: Part):
+    g = part.surface
     if g == "lung":
         return v, f  # Preserve fissures and the branching of the bronchial tree.
     if g in ("aortic", "pulmonary", "caval", "pulmonary vein", "kidney"):
         return refine(v, f)
     ratios = {
         "skin": 0.33,
-        "bone": 0.24,
+        "bone": 0.44,
         "muscle": 0.12,
         "brain": 0.39,
         "heart": 0.92,
@@ -148,6 +182,13 @@ def simplify(v, f, g):
         "chamber": 0.65,
     }
     target = max(44, int(len(f) * ratios.get(g, 0.13)))
+    if g == "muscle":
+        if part.region in (
+            "pectorals", "deltoids", "upper arm", "gluteals", "quadriceps", "hamstrings", "calf"
+        ):
+            target = len(f)
+        elif np.ptp(v, axis=0).max() >= 90:
+            target = max(target, min(len(f), 1600))
     if len(f) <= target:
         return v, f
     q, i = qem.simplify(v, f, target_count=target, agg=6)
@@ -165,7 +206,7 @@ ORIGIN = np.array([512, 100, 512])
 
 def display_mesh(part: Part, blob: bytes) -> Mesh:
     verts, faces = parse_obj(blob)
-    vs, fs = simplify(verts, faces, part.surface)
+    vs, fs = simplify(verts, faces, part)
     if part.id in ("FJ3411", "FJ3413"):
         # Reduce the gap where the two simplified great vessel rims meet.
         side = 1 if part.id == "FJ3411" else -1
@@ -175,6 +216,8 @@ def display_mesh(part: Part, blob: bytes) -> Mesh:
         vs, fs = verts, faces
     if boundary_edges(fs) != (12 if part.id == "FJ3553" else 0):
         raise ValueError(f"Unexpected boundary in {part.id}")
+    if part.surface == "muscle" and np.ptp(vs, axis=0).max() >= 70:
+        vs = muscle_surface(vs, fs)
     quantized = np.round((vs + ORIGIN) * 32)
     if not (
         np.isfinite(quantized).all()
@@ -195,8 +238,8 @@ def motion_mesh(mesh: Mesh) -> Mesh | None:
     maxsize = np.ptp(p, axis=0).max()
     ratio = {
         "skin": 0.16,
-        "bone": 0.084,
-        "muscle": 0.048,
+        "bone": 0.054,
+        "muscle": 0.032,
         "heart": 0.132,
         "valves": 0.10,
         "chamber": 0.18,
@@ -231,6 +274,7 @@ def motion_mesh(mesh: Mesh) -> Mesh | None:
     v = v.clip(p.min(0), p.max(0))
     a = cKDTree(p).query(v)[1]
     return Mesh(mesh.part, np.round(v * 32).astype("<u2"), i, mesh.light[a])
+
 
 # Keep this seven-part organ study in its own coordinate frame. The ISA
 # release 4 mesh set supplies bronchial branches but not lobar surfaces.

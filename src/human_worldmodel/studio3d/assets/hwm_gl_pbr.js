@@ -747,6 +747,7 @@ void main() {
       bindBuf(0, positions, 3);
       bindBuf(1, normals, 3);
       bindBuf(2, uvs, 2);
+      if (geometry.fibers) bindBuf(4, geometry.fibers, 4);
       if (hasStress) {
         bindBuf(3, stress, 1);
       } else {

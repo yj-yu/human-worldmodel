@@ -862,6 +862,139 @@
     return { groups, parts, bounds: MathLib.computeBounds(full), splitBounds: MathLib.computeBounds(apart) };
   }
 
+  // Surface shading for the reference meshes, not a measurement of muscle
+  // architecture. Long bundles follow a principal axis. Broad fan-shaped
+  // muscles need a longitudinal guide because their widest axis can run
+  // across the fibres. Use the same frame for full and moving geometry.
+  function tissueFrame(part, positions) {
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const unit = (v) => {
+      const n = Math.hypot(...v) || 1;
+      return v.map((x) => x / n);
+    };
+    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const start = 3 * part.vertex,
+      end = start + 3 * part.n;
+    const origin = part.bounds.center,
+      side = origin[0] < 0 ? -1 : 1;
+    const name = part.name.toLowerCase();
+    function longitudinal() {
+      if (part.group === 'pectorals') {
+        if (name.includes('clavicular')) return [side, -0.41, -0.3];
+        if (name.includes('abdominal')) return [side, 0.62, -0.52];
+        return [side, 0.29, -0.48];
+      }
+      if (part.group === 'deltoids')
+        return [side * 0.13, -1, name.includes('spinal') ? 0.55 : name.includes('clavicular') ? -0.31 : 0];
+      if (name.includes('latissimus')) return [side, 0.94, 0.16];
+      if (name.includes('trapezius')) return [side, 0.07, 0.19];
+      if (name.includes('gluteus maximus')) return [side, -0.92, 0.09];
+      if (name.includes('external oblique')) return [side, 0.93, -0.28];
+      if (name.includes('internal oblique')) return [side, -1, -0.23];
+      if (name.includes('transversus abdominis')) return [side, 0.06, -0.37];
+      if (name.includes('intercostal')) return [side, name.includes('external') ? 0.84 : -0.9, -0.9];
+      let xx = 0,
+        xy = 0,
+        xz = 0,
+        yy = 0,
+        yz = 0,
+        zz = 0;
+      for (let i = start; i < end; i += 3) {
+        const x = positions[i] - origin[0],
+          y = positions[i + 1] - origin[1],
+          z = positions[i + 2] - origin[2];
+        xx += x * x;
+        xy += x * y;
+        xz += x * z;
+        yy += y * y;
+        yz += y * z;
+        zz += z * z;
+      }
+      let v = xx >= yy && xx >= zz ? [side, 0, 0] : yy >= zz ? [0, 1, 0] : [0, 0, 1];
+      for (let step = 0; step < 12; step++) {
+        const [x, y, z] = v;
+        v = unit([xx * x + xy * y + xz * z, xy * x + yy * y + yz * z, xz * x + yz * y + zz * z]);
+      }
+      return dot(v, v) > 0.5 ? v : [0, 1, 0];
+    }
+    const axis = unit(longitudinal());
+    const across = unit(cross(axis, Math.abs(axis[2]) < 0.86 ? [0, 0, 1] : [0, 1, 0]));
+    const normal = cross(axis, across);
+    const project = (v, i, u) =>
+      1000 * ((v[i] - origin[0]) * u[0] + (v[i + 1] - origin[1]) * u[1] + (v[i + 2] - origin[2]) * u[2]);
+    let low = Infinity,
+      high = -Infinity;
+    for (let i = start; i < end; i += 3) {
+      const s = project(positions, i, axis);
+      low = Math.min(low, s);
+      high = Math.max(high, s);
+    }
+    // Collect the local centre and width in a small longitudinal profile.
+    // Smooth neighbouring samples to keep broad streaks continuous.
+    const length = Math.max(0.01, high - low),
+      steps = 12;
+    const bins = Array.from({ length: steps + 1 }, () => [0, 0, 0, 0]);
+    const clamp01 = (x) => Math.min(1, Math.max(0, x));
+    for (let i = start; i < end; i += 3) {
+      const k = clamp01((project(positions, i, axis) - low) / length) * steps;
+      const t = project(positions, i, across),
+        u = project(positions, i, normal);
+      const bin = bins[Math.round(k)];
+      bin[0]++;
+      bin[1] += t;
+      bin[2] += u;
+      bin[3] += t * t + u * u;
+    }
+    const profile = bins.map((_, k) => {
+      let n = 0,
+        x = 0,
+        y = 0,
+        r = 0;
+      for (let j = 0; j <= steps; j++) {
+        const [count, t, u, d] = bins[j],
+          w = Math.exp(-0.29 * (j - k) ** 2);
+        n += w * count;
+        x += w * t;
+        y += w * u;
+        r += w * d;
+      }
+      x /= n;
+      y /= n;
+      return [x, y, Math.sqrt(Math.max(0.01, r / n - x * x - y * y))];
+    });
+    const width = Math.max(...profile.map((row) => row[2]));
+    return (v, index, result) => {
+      const i = 3 * index,
+        out = 4 * index,
+        s = project(v, i, axis);
+      const u = clamp01((s - low) / length);
+      const j = Math.min(steps - 1, Math.floor(steps * u)),
+        f = steps * u - j;
+      const a = profile[j],
+        b = profile[j + 1];
+      const lateral = project(v, i, across) - MathLib.lerp(a[0], b[0], f);
+      const depth = project(v, i, normal) - MathLib.lerp(a[1], b[1], f);
+      const ratio = MathLib.lerp(a[2], b[2], f) / width;
+      const pull = 1 / (0.43 + 0.57 * ratio);
+      result[out] = s;
+      result[out + 1] = lateral * pull;
+      result[out + 2] = depth * pull;
+      result[out + 3] =
+        (1 - MathLib.smoothstep(0.21, 0.74, ratio)) * (1 - MathLib.smoothstep(0.03, 0.29, Math.min(u, 1 - u)));
+    };
+  }
+
+  function tissueCoordinates(batch, frames) {
+    const { positions } = batch.geometry;
+    const field = new Float32Array(batch.count * 4);
+    for (const part of batch.parts) {
+      if (!frames.has(part.key)) frames.set(part.key, tissueFrame(part, positions));
+      const map = frames.get(part.key);
+      for (let i = part.vertex; i < part.vertex + part.n; i++) map(positions, i, field);
+    }
+    return field;
+  }
+
   // BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
   // The study uses simplified, re-oriented and quantized meshes from release 4.0.
   const refGroups = {
@@ -874,7 +1007,7 @@
     'lung-bronchi': ['organs', '#ffdea9', 2],
     skin: ['skin', '#8fcdc8', 1],
     bone: ['skeleton', '#ecd6ad', 2],
-    tendon: ['skeleton', '#aa9c85', 2],
+    tendon: ['skeleton', '#e4cfb3', -1],
     muscle: ['muscles', '#be5142', 3],
     arteries: ['vasculature', '#e44334', 4],
     veins: ['vasculature', '#478ec8', 4],
@@ -949,6 +1082,8 @@
     layout(location=0) in vec3 p;
     layout(location=1) in vec3 n;
     layout(location=2) in vec2 attrs;
+    layout(location=4) in vec4 fibers;
+    out vec4 weave;
     uniform mat4 camera;
     uniform float beat;
     uniform float pump;
@@ -965,6 +1100,7 @@
       // Use a shared origin for the cardiac wall, valves and coronary vessels.
       pos=p+shift-d*vec3(.047,.021,.046)*beat*pump;
       local=p;
+      weave=fibers;
       normal=cutting?-plane.xyz:n;
       ao=cutting?1.:attrs.y;
       gl_Position=camera*vec4(pos,1.);
@@ -974,6 +1110,7 @@
     precision highp float;
     precision highp int;
     in vec3 pos, normal, local;
+    in vec4 weave;
     uniform highp sampler3D noiseField;
     uniform highp sampler2DShadow shadows;
     uniform mat4 toLight;
@@ -1086,13 +1223,51 @@
         color*=.85+.24*m;
         N=microNormal(N,.00016*m);
         gloss=.42;
-      } else if(kind==3){
-        float fibers=.5+.5*sin(1850.*local.x+1650.*local.z+200.*local.y+4.*noise3(55.*local));
-        float alias=1.-smoothstep(.0007,.0025,fwidth(pos.x)+fwidth(pos.y));
-        color*=.88+.15*noise3(80.*pos)+.15*fibers*alias;
-        N=microNormal(N,.000035*fibers*alias+.00023*noise3(165.*local));
-        gloss=.32;
-        spec=.011;
+      } else if(kind==3||kind==-1){
+        bool connective=kind==-1;
+        // The longitudinal coordinate is in millimetres, with compressed
+        // cross-coordinates near the narrow ends of the muscle belly.
+        vec3 q=weave.xyz;
+        float weight=weave.w;
+        vec3 seed=fract(float(id)*vec3(.78531,.3193,.11709))*58.;
+        if(cutting){q=local*1000.;weight=0.;}
+        vec3 t=q*vec3(.019,.29,.29)+seed;
+        float bundle=noise3(t*.58);
+        vec3 warp=vec3(bundle,noise3(t*.29+.5),noise3(t*.25-.6));
+        t+=(warp-.5)*.76;
+        float coarse=noise3(t);
+        float thread=noise3(t*vec3(1.54,2.8,2.8));
+        float strand=noise3(t*vec3(5.1,8.9,8.9));
+        float speckle=noise3(local*2370.);
+        float line=smoothstep(.6,.86,coarse*.72+thread*.28);
+        float lace=smoothstep(.61,.81,thread*.65+strand*.35);
+        float grain=.31*bundle+.37*coarse+.22*thread+.10*strand;
+        float film=connective?1.:smoothstep(.38,1.12,weight*.94+.38*bundle+.28*line);
+        float cavity=1.-smoothstep(.08,.46,grain);
+        vec3 flesh=tint*mix(vec3(.67,.42,.57),vec3(1.32,1.35,1.15),grain);
+        flesh+=vec3(.054,.013,.005)*(seed.x/58.-.5);
+        flesh*=.84+.19*thread+.13*strand+.08*speckle;
+        flesh*=1.-cavity*.23;
+        vec3 fascia=vec3(.93,.825,.705)*(.69+.24*grain+.23*thread+.14*strand);
+        color=mix(flesh,fascia,film*.88);
+        color=mix(color,vec3(.992,.835,.70),(.15+.14*film)*line+.11*lace);
+        if(cutting){
+          float stipple=noise3(local*830.);
+          color=mix(tint*.81,tint*1.12,stipple);
+        }else{
+          float height=.00055*bundle+.00034*coarse+.00014*thread+.000054*strand+.000018*speckle;
+          N=microNormal(N,height*(1.-.33*film));
+          // Directional sheen breaks up along the fibre bundles.
+          vec3 a=dFdx(pos),b=dFdy(pos);
+          vec3 along=normalize(cross(b,N)*dFdx(q.x)+cross(N,a)*dFdy(q.x)+vec3(1.e-16));
+          vec3 halfDir=normalize(key+V);
+          float bend=dot(along,halfDir);
+          float satin=exp(-bend*bend*30.)*max(0.,dot(key,N));
+          float shiftTint=.09*satin*(.53+thread+.41*film);
+          color+=vec3(.9,.69,.5)*shiftTint;
+        }
+        gloss=mix(.29,.18,film)+.047*(thread-.5);
+        spec=.012+.009*film+.007*line;
       } else if(kind>=7 && moving) {
         gloss=.35;
         spec=.008;
@@ -1185,7 +1360,7 @@
       if(exposed && kind>=7)diffuseAO=mix(diffuseAO,1.,.51);
       vec3 indirect=base*(.071+.048*N.y+.062*ndv);
       vec3 linear=(base*lights+indirect)*diffuseAO;
-      if(kind==0||kind==4||kind==5||kind==7||kind>9){
+      if(kind==0||kind==3||kind==4||kind==5||kind==7||kind>9){
         float scatter=(1.-smoothstep(-.4,.75,nl))*smoothstep(-.95,.0,nl)*diffuseAO;
         linear+=base*vec3(.19,.047,.024)*scatter;
       }
@@ -1553,18 +1728,23 @@
         'toLight',
       ])
         uni[k] = gl.getUniformLocation(program, k);
+      const frames = new Map();
       for (const batch of [
         ...groups.values(),
         ...reduced.values(),
         ...lungs.groups.values(),
         ...microGroups.values(),
       ]) {
-        batch.mesh = renderer.uploadMesh(
+        const surface =
           batch.group === 'aortic'
             ? aorticSurface(batch)
             : batch.group === 'liver'
               ? liverSurface(batch)
-              : batch.geometry,
+              : batch.geometry;
+        batch.mesh = renderer.uploadMesh(
+          batch.kind === 3 || batch.kind === -1
+            ? { ...surface, fibers: tissueCoordinates(batch, frames) }
+            : surface,
         );
         batch.section = createCutSurface(gl);
       }
@@ -1828,5 +2008,6 @@
     sectionTriangles,
     decodeAtlas,
     pulmonaryStudy,
+    tissueCoordinates,
   });
 })(typeof window !== 'undefined' ? window : globalThis);

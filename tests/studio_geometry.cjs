@@ -60,7 +60,35 @@ assert.equal(REF_INDEX.length, 2234);
 assert.equal(MOTION_PARTS.length, REF_INDEX.length);
 const triangleCount = (atlas) => atlas.parts.reduce((n, p) => n + p.m, 0);
 assert.ok(triangleCount(reduced) < triangleCount(ref) * 0.25);
-assert.ok(triangleCount(ref) > 1_000_000);
+assert.ok(triangleCount(ref) > 1_900_000);
+assert.ok(triangleCount(reduced) < 150_000);
+assert.equal(ref.groups.get('pectorals').triangles, 20992);
+
+// The full and interactive meshes use one local frame per muscle or ligament.
+// A change of detail level must not restart the pattern in a new direction.
+const frames = new Map();
+for (const atlas of [ref, reduced]) {
+  const original = frames.get('FJ1464');
+  for (const [group, batch] of atlas.groups) {
+    if (![3, -1].includes(refGroups[group][2])) continue;
+    const field = AtlasRenderer.tissueCoordinates(batch, frames);
+    assert.equal(field.length, batch.count * 4);
+    assert.ok(field.every(Number.isFinite), group);
+    for (const p of batch.parts) {
+      const start = p.vertex * 4;
+      let low = Infinity, high = -Infinity;
+      for (let i = start; i < start + p.n * 4; i += 4) {
+        low = Math.min(low, field[i]);
+        high = Math.max(high, field[i]);
+        assert.ok(field[i + 3] >= 0 && field[i + 3] <= 1, p.key);
+      }
+      assert.ok(high > low, p.key);
+    }
+  }
+  assert.equal(frames.size, 469);
+  assert.equal(typeof frames.get('FJ1464'), 'function');
+  if (original) assert.equal(frames.get('FJ1464'), original);
+}
 // The isolated study is drawn from a different reconstruction. Never
 // register its meshes in the whole-body or motion render batches.
 ref.lungs = AtlasRenderer.pulmonaryStudy();
