@@ -4335,7 +4335,7 @@
   `;
   // A constant lets the driver remove branches for unrelated tissues.
   // Programs are shared by every mesh in a family, compiled on first use.
-  const detailFragment = (kind) => `#version 300 es
+  const detailFragment = (kind, early) => `#version 300 es
     precision highp float;
     precision highp int;
     in vec3 pos, local;
@@ -4465,7 +4465,7 @@
       return a/(d*d+0.00001)*max(dot(n,l),0.);
     }
     void main(){
-      ${clipFragment}
+      ${early ? 'float planeDist=dot(vec4(pos,1.),plane);' : clipFragment}
       bool activePart=selected==id;
       vec3 V=normalize(eye-pos);
       vec3 N=normalize(normal);
@@ -6020,7 +6020,8 @@
     const limit = reach * Math.hypot(a, b, c);
     // If a corner of the usual near rectangle crosses this plane, keep
     // the original projection and do the clipping in the fragment shader.
-    return a * x + b * y + c * z + d < -camera.near * limit ? 1.5 / limit : 0;
+    // Match the near-distance floor in Mat4.perspective at macro scale.
+    return a * x + b * y + c * z + d < -Math.max(camera.near, 0.0001) * limit ? 1.5 / limit : 0;
   }
 
   // Reject a box only if its furthest point lies outside one of the
@@ -6298,10 +6299,13 @@
       const families = new Map();
       eyeField = null;
       pia = null;
-      detail = (kind, distant) => {
-        const key = distant ? 'distant vessels' : kind;
+      detail = (kind, distant, early) => {
+        const key = distant ? 'distant vessels' : early ? 'opaque tissue ' + kind : kind;
         if (!families.has(key))
-          families.set(key, pass(distant ? VESSEL_FS : detailFragment(kind), 'Anatomy material ' + key, distant));
+          families.set(
+            key,
+            pass(distant ? VESSEL_FS : detailFragment(kind, early), 'Anatomy material ' + key, distant),
+          );
         return families.get(key);
       };
       interactive = pass(MOTION_FS, 'Anatomy in motion');
@@ -6556,9 +6560,13 @@
         !opt.context &&
         !opt.flow &&
         !opt.where &&
-        batches.every((b) => cardiac.includes(b.batch.group))
+        (opt.study || batches.every((b) => cardiac.includes(b.batch.group)))
           ? nearSectionScale(view, camera, opt.plane)
           : 0;
+      // Without fragment discards the depth test can reject covered skin
+      // before the noise volume and the area-light samples are evaluated.
+      // Keep software clipping for a view from the far side of the plane.
+      const early = opt.study && (!opt.plane || nearSection > 0);
       const reverse = slab && [-opt.plane[0], -opt.plane[1], -opt.plane[2], slab - opt.plane[3]];
       const light =
         !tap && !segments && !moving && !opt.motion && !opt.unlit
@@ -6700,7 +6708,9 @@
         // lobules are only a silhouette guide. Retain their full mesh and
         // baked occlusion without evaluating the cell field behind the ducts.
         const ghost = opt.study && alpha < 0.13;
-        const uni = bind(shared || (ghost ? interactive : detail(batch.kind, batch.kind === 4 && broadView)));
+        const uni = bind(
+          shared || (ghost ? interactive : detail(batch.kind, batch.kind === 4 && broadView, early)),
+        );
         gl.uniform3fv(uni.shift, shift);
         if (!tap && alpha < 0.998) {
           gl.enable(gl.BLEND);

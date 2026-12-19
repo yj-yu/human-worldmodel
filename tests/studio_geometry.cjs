@@ -1188,6 +1188,21 @@ for (const aspect of [.42, 1, 2.33]) {
   }
 }
 
+// The projection has a 0.1 mm minimum even when a close-up requests
+// a smaller near distance. A cut through that gap must keep the usual
+// near plane. Facing the cut from its other side also uses the shader.
+{
+  const camera = new math.OrbitCamera({target:[0,0,0],radius:.00079,yaw:0,pitch:0});
+  camera.minRadius = .00014;
+  camera.radius = .00079;
+  camera.near = .000018;
+  const view = camera.getViewProjMatrix(1.24);
+  const eyeZ = camera.getEyePosition()[2];
+  assert.ok(AtlasRenderer.nearSectionScale(view,camera,[0,0,-1,eyeZ-.00037]) > 0);
+  assert.equal(AtlasRenderer.nearSectionScale(view,camera,[0,0,-1,eyeZ-.000065]),0);
+  assert.equal(AtlasRenderer.nearSectionScale(view,camera,[0,0,1,-eyeZ+.00037]),0);
+}
+
 // Cull only boxes that cannot cover the sample. Exercise the camera
 // inset, off-axis perspective, tap coordinates and a box across a plane.
 {

@@ -211,9 +211,13 @@ def test_skin_closeups_keep_local_cuts_and_visible_landmarks(studio):
     assert page.evaluate("view.search('모유두')[0]") == "skin-bulb"
     page.select_option("#skin-select", "skin-coil-section")
     assert page.evaluate("view.getSlice()") == pytest.approx([0, 0, -1, 0.000579])
+    before = page.evaluate("app.getDiagnostics().frameCount")
     page.fill("#slice-depth", "63")
-    page.wait_for_selector(".callout[data-key=skin-sweat]:visible")
+    # Wait for the new cut to reach the drawing buffer before measuring the
+    # separate, asynchronous ID pass. Software GL can queue the previous pose.
+    page.wait_for_function("n => app.getDiagnostics().frameCount > n", arg=before)
     assert rendered_frame(page)["cutTriangles"] > 0
+    page.wait_for_selector(".callout[data-key=skin-sweat]:visible")
     assert page.evaluate("""() => {
         const r = document.querySelector('canvas').getBoundingClientRect();
         const tips = [...document.querySelectorAll('.callout:not([hidden])')];
