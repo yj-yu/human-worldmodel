@@ -698,7 +698,21 @@
       const d = ui.axis;
       const p = [0, 0, 0, 0];
       p[d] = ui.flip ? 1 : -1;
-      p[3] = -p[d] * (min[d] + (max[d] - min[d]) * ui.depth);
+      let distance = min[d] + (max[d] - min[d]) * ui.depth;
+      // The aortic arch extends almost a full heart height above the wall.
+      // Center the transverse slider on the wall and still allow travel
+      // through the entire arch. Isolated vessels keep their own range.
+      if (d === 1 && state.subFocus === 'heart' && !ui.only && !ui.focus) {
+        const parts = ref.groups.get('heart').parts;
+        const bottom = Math.min(...parts.map((part) => part.bounds.min[1]));
+        const top = Math.max(...parts.map((part) => part.bounds.max[1]));
+        const center = 0.5 * (bottom + top);
+        distance =
+          ui.depth < 0.5
+            ? MathLib.lerp(min[d], center, 2 * ui.depth)
+            : MathLib.lerp(center, max[d], 2 * ui.depth - 1);
+      }
+      p[3] = -p[d] * distance;
       return p;
     }
     function syncSection() {

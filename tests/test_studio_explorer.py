@@ -86,6 +86,24 @@ def open_studio(page, suffix=""):
     assert page.evaluate("view.getPartCount()") == 2234
 
 
+def rendered_frame(page):
+    """Read the settled frame so a queued draw cannot pass as a visible result."""
+    page.wait_for_function("!view.getMotion()")
+    diag = page.evaluate("""async () => {
+        await new Promise(requestAnimationFrame);
+        const gl = document.querySelector('canvas').getContext('webgl2');
+        const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+        const pixels = new Uint8Array(w * h * 4);
+        gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        let painted = 0;
+        for (let i = 3; i < pixels.length; i += 4) if (pixels[i]) painted++;
+        return {...app.getDiagnostics(), painted, error: gl.getError()};
+    }""")
+    assert diag["painted"] > 0 and diag["error"] == 0
+    assert diag["drawCalls"] and diag["triangleCount"] and not diag["shaderErrors"]
+    return diag
+
+
 def test_skin_search_section_and_navigation(studio):
     page, _ = studio
     open_studio(page, "#system-integumentary")
@@ -99,14 +117,23 @@ def test_skin_search_section_and_navigation(studio):
     page.fill("#find", "심장")
     page.keyboard.press("Enter")
     assert page.evaluate("view.getSelection()") == "organ_heart"
+    assert rendered_frame(page)["activeScale"] == 3
     page.click("#cut")
+    assert rendered_frame(page)["cutTriangles"] > 0
     page.fill("#slice-depth", "56")
+    assert rendered_frame(page)["cutTriangles"] > 0
+    areas = set()
     for axis in (0, 1, 2):
         page.click(f"button[data-axis='{axis}']")
         assert page.evaluate("view.getSlice()")[axis] in (-1, 1)
+        frame = rendered_frame(page)
+        assert frame["cutTriangles"] > 0
+        areas.add(frame["painted"])
+    assert len(areas) == 3
     previous = page.evaluate("view.getSlice()")
     page.click("#flip")
     assert page.evaluate("view.getSlice()") == [-x for x in previous]
+    assert rendered_frame(page)["cutTriangles"] > 0
     page.click("#language")
     assert page.locator("h1").inner_text() == "Heart"
     assert page.input_value("#slice-depth") == "56"
@@ -185,25 +212,8 @@ def test_mobile_and_five_scales(studio):
     page, _ = studio
     open_studio(page)
     for scale in range(1, 6):
-        # Verify the framebuffer before moving to the next scale. Counting
-        # submitted triangles alone can leave five full frames queued on a
-        # software GPU and miss a blank or invalid frame.
-        diag = page.evaluate(
-            """(s) => {
-              app.setScale(s, true);
-              app.renderFrameNow(.5);
-              const gl = document.querySelector('canvas').getContext('webgl2');
-              const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
-              const pixels = new Uint8Array(w * h * 4);
-              gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-              let painted = 0;
-              for (let i = 3; i < pixels.length; i += 4) if (pixels[i]) painted++;
-              return {...app.getDiagnostics(), painted, error: gl.getError()};
-            }""", scale
-        )
-        assert diag["activeScale"] == scale
-        assert diag["painted"] > 0 and diag["error"] == 0
-        assert diag["drawCalls"] and diag["triangleCount"] and not diag["shaderErrors"]
+        page.evaluate("s => {app.setScale(s, true); app.renderFrameNow(.5)}", scale)
+        assert rendered_frame(page)["activeScale"] == scale
     page.set_viewport_size({"width": 390, "height": 844})
     page.click("button[data-scale='1']")
     page.wait_for_selector(".callout:visible")

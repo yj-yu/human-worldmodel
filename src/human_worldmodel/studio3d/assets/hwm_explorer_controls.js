@@ -470,6 +470,7 @@
         syncSection();
       });
       on('cut', () => {
+        moving();
         changeCut(!ui.cut);
         refresh();
       });
@@ -485,12 +486,14 @@
       all('[data-axis]').forEach(
         (b) =>
           (b.onclick = () => {
+            moving();
             ui.axis = Number(b.dataset.axis);
             syncSection();
             ctx.faceCut();
           }),
       );
       on('flip', () => {
+        moving();
         ui.flip = !ui.flip;
         syncSection();
         ctx.faceCut();
