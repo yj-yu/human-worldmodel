@@ -60,9 +60,26 @@ assert.equal(REF_INDEX.length, 2234);
 assert.equal(MOTION_PARTS.length, REF_INDEX.length);
 const triangleCount = (atlas) => atlas.parts.reduce((n, p) => n + p.m, 0);
 assert.ok(triangleCount(reduced) < triangleCount(ref) * 0.25);
-assert.ok(triangleCount(ref) > 1_900_000);
+assert.ok(triangleCount(ref) > 2_400_000);
 assert.ok(triangleCount(reduced) < 150_000);
 assert.equal(ref.groups.get('pectorals').triangles, 20992);
+
+assert.equal(ref.groups.get('heart').triangles, 66784);
+assert.equal(ref.groups.get('valves').triangles, 34778);
+assert.equal(ref.groups.get('liver').triangles, 137338);
+// The coronary shading mask belongs to the wall only. Papillary muscle
+// must not inherit a hint from a nearby vessel in a different chamber.
+for (const atlas of [ref, reduced]) {
+  const heart = atlas.groups.get('heart');
+  const field = AtlasRenderer.coronaryField(heart, ref.groups);
+  assert.equal(field.length, heart.count * 4);
+  assert.ok(field.every(v => v >= 0 && v <= 1));
+  for (const p of heart.parts) {
+    const values = field.subarray(4 * p.vertex, 4 * (p.vertex + p.n));
+    if (p.key === 'FJ2428') assert.ok(values.some(v => v > 0.6));
+    if (p.name.includes('papillary')) assert.ok(values.every(v => v === 0));
+  }
+}
 
 // The full and interactive meshes use one local frame per muscle or ligament.
 // A change of detail level must not restart the pattern in a new direction.

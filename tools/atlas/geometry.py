@@ -160,26 +160,23 @@ def muscle_surface(points, faces):
 
 def simplify(v, f, part: Part):
     g = part.surface
-    if g == "lung":
-        return v, f  # Preserve fissures and the branching of the bronchial tree.
+    # Retain the original cortical folds, valve leaflets, fine coronary
+    # branches, bronchial trees and shared boundaries of liver segments.
+    if g in (
+        "lung", "bronchi", "brain", "heart", "liver", "valves", "chamber",
+        "coronary", "cardiac vein", "bile",
+    ) or part.region in ("spleen", "bile"):
+        return v, f
     if g in ("aortic", "pulmonary", "caval", "pulmonary vein", "kidney"):
         return refine(v, f)
     ratios = {
         "skin": 0.33,
         "bone": 0.44,
         "muscle": 0.12,
-        "brain": 0.39,
-        "heart": 0.92,
         "digestive": 0.42,
-        "bronchi": 0.27,
         "airway": 0.33,
-        "liver": 0.53,
         "arteries": 0.20,
         "veins": 0.16,
-        "cardiac vein": 0.46,
-        "coronary": 0.72,
-        "valves": 0.4,
-        "chamber": 0.65,
     }
     target = max(44, int(len(f) * ratios.get(g, 0.13)))
     if g == "muscle":
@@ -240,17 +237,19 @@ def motion_mesh(mesh: Mesh) -> Mesh | None:
         "skin": 0.16,
         "bone": 0.054,
         "muscle": 0.032,
-        "heart": 0.132,
-        "valves": 0.10,
-        "chamber": 0.18,
-        "liver": 0.085,
-        "brain": 0.053,
+        "heart": 0.119,
+        "bronchi": 0.034,
+        "bile": 0.03,
+        "valves": 0.05,
+        "chamber": 0.14,
+        "liver": 0.048,
+        "brain": 0.022,
         "sensory": 0.022,
         "kidney": 0.16,
         "arteries": 0.086,
         "veins": 0.077,
-        "coronary": 0.10,
-        "cardiac vein": 0.09,
+        "coronary": 0.086,
+        "cardiac vein": 0.066,
         "aortic": 0.12,
         "pulmonary": 0.055,
         "pulmonary vein": 0.085,

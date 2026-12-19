@@ -545,6 +545,8 @@ def test_isolated_lungs_have_independent_ids_and_views(studio, software):
     assert page.evaluate("view.search('FMA7371')[0] === 'lung-left-lower'")
     page.click("[data-lung-mode=inside]")
     page.wait_for_selector(".callout[data-key=lung-bronchi]:visible")
+    # The bronchial tree can already have a label on the previous surface view.
+    page.wait_for_function("document.querySelectorAll('.callout:not([hidden])').length===2")
     assert page.locator(".callout:visible").count() == 2
     page.click("[data-lung-mode=split]")
     page.wait_for_selector(".callout[data-key=lung-right-middle]:visible")

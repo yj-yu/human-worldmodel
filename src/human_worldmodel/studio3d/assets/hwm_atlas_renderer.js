@@ -216,7 +216,7 @@
       const position = axis + (-plane[3] / plane[d] - axis - shift[d]) / radius;
       const key = [d, position, part?.id].join('|');
       if (cache !== key) {
-        const contours = batch.kind === 2 ? [] : null;
+        const contours = batch.kind === 2 || batch.group === 'heart' ? [] : null;
         const vertices = sectionTriangles(batch.geometry, part ? [part] : batch.parts, d, position, contours);
         count = vertices.length / 4;
         if (count) {
@@ -536,15 +536,23 @@
       layout(location=0) in vec3 position;
       uniform mat4 light;
       uniform vec3 shift;
-      void main(){ gl_Position=light*vec4(position+shift,1.); }`,
+      uniform vec4 plane;
+      out float distanceToPlane;
+      void main(){
+        vec4 point=vec4(position+shift,1.);
+        distanceToPlane=dot(point,plane);
+        gl_Position=light*point;
+      }`,
       `#version 300 es
-      precision mediump float;
-      void main(){}`,
+      precision highp float;
+      in float distanceToPlane;
+      void main(){if(distanceToPlane<0.)discard;}`,
       'Anatomical contact shadows',
     );
     if (!depthProgram) throw Error('Unable to prepare the atlas light pass.');
     const matrixLoc = gl.getUniformLocation(depthProgram, 'light');
     const translation = gl.getUniformLocation(depthProgram, 'shift');
+    const clip = gl.getUniformLocation(depthProgram, 'plane');
     const size = 1024;
     const map = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, map);
@@ -556,6 +564,12 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
     gl.bindTexture(gl.TEXTURE_2D, null);
+    // Read the same depth both raw (distance to the occluder) and as
+    // hardware-filtered comparisons. Only one copy of the map is stored.
+    const nearest = gl.createSampler();
+    for (const mode of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+      gl.samplerParameteri(nearest, mode, gl.NEAREST);
+    gl.samplerParameteri(nearest, gl.TEXTURE_COMPARE_MODE, gl.NONE);
     const fbo = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, map, 0);
@@ -565,8 +579,9 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
     let key = null,
-      projection = null;
-    function update(camera, w, h, batches, part) {
+      projection = null,
+      depthSpan = 0;
+    function update(camera, w, h, batches, part, plane = [0, 0, 0, 1]) {
       const stats = { calls: 0, triangles: 0, enabled: false };
       if (!complete || camera.radius > 1.25) return stats;
       const opaque = batches.filter(({ batch, alpha }) => batch.kind !== 1 && alpha >= 0.998);
@@ -578,6 +593,7 @@
         camera.radius,
         camera.fovY,
         part?.id,
+        ...plane,
         ...opaque.map(({ batch, shift }) => batch.group + shift.join(',')),
       ].join('/');
       stats.enabled = true;
@@ -585,6 +601,7 @@
       key = signature;
       const { Mat4 } = MathLib;
       const span = 1.34 * camera.radius * Math.tan(camera.fovY * 0.5);
+      depthSpan = 4 * span;
       const yaw = camera.azimuth;
       const s = Math.sin(yaw),
         c = Math.cos(yaw);
@@ -605,6 +622,7 @@
       gl.polygonOffset(1.15, 1.5);
       gl.useProgram(depthProgram);
       gl.uniformMatrix4fv(matrixLoc, false, projection);
+      gl.uniform4fv(clip, plane);
       for (const { batch, shift } of opaque) {
         gl.uniform3fv(translation, shift);
         const count = part ? part.m : batch.triangles;
@@ -623,6 +641,11 @@
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, map);
       gl.uniform1i(uniforms.shadows, 1);
+      gl.activeTexture(gl.TEXTURE4);
+      gl.bindTexture(gl.TEXTURE_2D, map);
+      gl.bindSampler(4, nearest);
+      gl.uniform1i(uniforms.lightDepth, 4);
+      gl.uniform1f(uniforms.depthSpan, depthSpan);
       gl.uniform1i(uniforms.shaded, enabled ? 1 : 0);
       if (enabled) gl.uniformMatrix4fv(uniforms.toLight, false, projection);
       gl.activeTexture(gl.TEXTURE0);
@@ -1171,6 +1194,73 @@
     return palette;
   }
 
+  // Repeatable accent map on the heart wall. Only use nearby points on the
+  // atlas coronary vessels, never projected screen coordinates. This is a
+  // shading cue, not a segmentation or measurement of epicardial fat.
+  function coronaryField(batch, groups) {
+    const radius = 0.006;
+    const cell = (x) => Math.floor(x / radius);
+    const hash = (x, y, z) => x + 512 * y + 262144 * z;
+    const grid = new Map();
+    for (const name of ['coronary', 'cardiac vein']) {
+      const p = groups.get(name).geometry.positions;
+      for (let i = 0; i < p.length; i += 3) {
+        const key = hash(cell(p[i]), cell(p[i + 1]), cell(p[i + 2]));
+        if (!grid.has(key)) grid.set(key, []);
+        grid.get(key).push(p[i], p[i + 1], p[i + 2]);
+      }
+    }
+    const { positions: v, normals: n } = batch.geometry;
+    const out = new Float32Array(batch.count * 4);
+    const radius2 = radius * radius;
+    for (const part of batch.parts) {
+      if (!['FJ2428', 'FJ2438', 'FJ2439'].includes(part.key)) continue;
+      for (let k = part.vertex; k < part.vertex + part.n; k++) {
+        const a = k * 3,
+          base = hash(cell(v[a]), cell(v[a + 1]), cell(v[a + 2]));
+        let best = radius2;
+        for (let z = -1; z <= 1; z++)
+          for (let y = -1; y <= 1; y++)
+            for (let x = -1; x <= 1; x++) {
+              const list = grid.get(base + hash(x, y, z));
+              if (!list) continue;
+              for (let j = 0; j < list.length; j += 3) {
+                const dx = list[j] - v[a],
+                  dy = list[j + 1] - v[a + 1],
+                  dz = list[j + 2] - v[a + 2];
+                const r2 = dx * dx + dy * dy + dz * dz;
+                if (r2 >= best || dx * n[a] + dy * n[a + 1] + dz * n[a + 2] < -0.00055) continue;
+                best = r2;
+              }
+            }
+        out[k * 4] = 1 - Math.sqrt(best) / radius;
+      }
+    }
+    return out;
+  }
+
+  const organs = Object.freeze({
+    heart: 1,
+    valves: 2,
+    chamber: 3,
+    brain: 4,
+    cerebellum: 5,
+    'white matter': 6,
+    'deep brain': 7,
+    brainstem: 8,
+    ventricles: 9,
+    liver: 10,
+    kidney: 11,
+    spleen: 12,
+    bile: 13,
+    digestive: 14,
+    coronary: 15,
+    'cardiac vein': 16,
+    bronchi: 17,
+    airway: 18,
+    aortic: 19,
+  });
+
   // BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
   // The study uses simplified, re-oriented and quantized meshes from release 4.0.
   const refGroups = {
@@ -1246,9 +1336,22 @@
       seed ^= seed << 5;
       pixels[i] = (seed >>> 16) & 255;
     }
+    // Pre-filter the three central differences in the same mip pyramid.
+    // Sampling the gradient removes the 2x2 derivative blocks in wet highlights.
+    const field = new Uint8Array(4 * pixels.length);
+    const at = (x, y, z) => pixels[(x & 63) + ((y & 63) << 6) + ((z & 63) << 12)];
+    for (let i = 0; i < pixels.length; i++) {
+      const x = i & 63,
+        y = (i >> 6) & 63,
+        z = i >> 12;
+      field[4 * i] = pixels[i];
+      field[4 * i + 1] = 128 + ((at(x + 1, y, z) - at(x - 1, y, z)) >> 1);
+      field[4 * i + 2] = 128 + ((at(x, y + 1, z) - at(x, y - 1, z)) >> 1);
+      field[4 * i + 3] = 128 + ((at(x, y, z + 1) - at(x, y, z - 1)) >> 1);
+    }
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_3D, tex);
-    gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, width, width, width, 0, gl.RED, gl.UNSIGNED_BYTE, pixels);
+    gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, width, width, width, 0, gl.RGBA, gl.UNSIGNED_BYTE, field);
     gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.generateMipmap(gl.TEXTURE_3D);
@@ -1292,33 +1395,44 @@
     uniform highp usampler2D materialCodes;
     uniform highp sampler2D sectionEdges;
     uniform highp sampler2DShadow shadows;
+    uniform highp sampler2D lightDepth;
+    uniform float depthSpan;
     uniform mat4 toLight;
     uniform bool shaded;
     flat in int id;
     in float ao;
     uniform vec3 eye, tint, up, right, shift;
     uniform vec4 plane;
-    uniform int kind, pick, selected, hovered, route;
+    uniform int kind, organ, pick, selected, hovered, route;
     uniform bool cutting, exposed, moving;
     uniform float opacity, emphasis;
     out vec4 frag;
-    float visibility(float ndl){
-      if(!shaded)return 1.;
+    vec2 visibility(float ndl){
+      if(!shaded)return vec2(1.,0.);
       vec3 q=(toLight*vec4(local+shift,1.)).xyz*.5+.5;
       float bound=max(max(abs(q.x-.5),abs(q.y-.5)),abs(q.z-.5));
-      if(bound>=.5)return 1.;
+      if(bound>=.5)return vec2(1.,0.);
       float stepSize=1./float(textureSize(shadows,0).x);
-      q.z-=stepSize*(.14+.72*(1.-max(ndl,0.)));
+      q.z-=stepSize*(.24+.94*(1.-max(ndl,0.)));
+      float dz=max(0.,q.z-texture(lightDepth,q.xy).r);
+      float separation=dz*depthSpan;
+      float penumbra=.66+1.39*smoothstep(.001,.071,dz);
       float light=0.;
       for(int i=0;i<9;i++){
         float a=float(i)*2.399963;
-        vec2 offset=vec2(cos(a),sin(a))*sqrt(float(i))*stepSize*1.05;
+        vec2 offset=vec2(cos(a),sin(a))*sqrt(float(i))*stepSize*penumbra;
         light+=texture(shadows,vec3(q.xy+offset,q.z));
       }
-      return mix(light/9.,1.,smoothstep(.42,.5,bound));
+      float visible=mix(light/9.,1.,smoothstep(.42,.5,bound));
+      float depth=kind>=7?.000177:kind==4?.00171:.00286;
+      return vec2(visible,(1.-visible)*exp(-separation/depth));
     }
     float noise3(vec3 p){
       return texture(noiseField,p*(1./64.)).r;
+    }
+    vec3 organicNormal(vec3 n,vec3 p,float amplitude){
+      vec3 g=texture(noiseField,p*(1./64.)).gba-vec3(128./255.);
+      return normalize(n-amplitude*(g-dot(n,g)*n));
     }
     // Distances to the closest two fat lobules. Evaluating in physical
     // coordinates keeps the septa aligned when the section plane is moved.
@@ -1352,6 +1466,14 @@
       return a/(d*d+0.00001)*max(dot(n,l),0.);
     }
     void main(){
+      // The ascending aorta and arch have separate flat closures in
+      // the source. Hide the two internal lids only on a joined section,
+      // with the same rule in the ID pass. Single-part views stay intact.
+      if(organ==${organs.aortic}&&any(notEqual(plane.xyz,vec3(0.)))){
+        vec3 face=cross(dFdx(local),dFdy(local));
+        bool atJoint=abs(local.y-1.3600112)<.0011&&local.z>.015;
+        if(atJoint&&abs(face.y)>.70*length(face))discard;
+      }
       float planeDist=dot(vec4(pos,1.),plane);
       if(!cutting && planeDist<0.) discard;
       if(pick!=0){
@@ -1531,17 +1653,96 @@
             color+=vec3(.11,.09,.06)*(strands-.44);
           }
         }
+      } else if(kind==5&&organ==${organs.heart}){
+        // Helical surface coordinates around a long axis through the
+        // ventricular mass. The model-space pattern moves with the wall.
+        vec3 p=local*1000.-vec3(28.,1298.,40.);
+        vec3 axis=normalize(vec3(-.49,.84,-.32));
+        vec3 u=normalize(cross(axis,vec3(0.,0.,1.)));
+        vec3 v=cross(axis,u);
+        float h=dot(p,axis);
+        float turn=h*(.031+.00013*h)+.22;
+        vec2 radial=vec2(dot(p,u),dot(p,v));
+        radial=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*radial;
+        float film=noise3(p*.079);
+        float beds=noise3(p*.19+film);
+        vec3 t=vec3(radial*vec2(.28,.215),h*.028)+.64*film;
+        vec3 microWarp=vec3(noise3(p*.088),noise3(p*.057),noise3(p*.17));
+        t+=(microWarp-.5)*.81;
+        float bundle=noise3(t);
+        float weaveLine=noise3(t*vec3(3.81,3.17,2.08)+beds*.53);
+        float fine=noise3(t*vec3(8.13,8.72,4.16)+bundle*.60);
+        float threads=smoothstep(.578,.832,.57*weaveLine+.43*fine);
+        float stipple=noise3(p*2.46);
+        float glaze=.36*film+.28*beds+.21*bundle+.15*stipple;
+        float fascia=smoothstep(.57,.873,.55*bundle+.28*weaveLine+.17*film);
+        vec3 red=tint*mix(vec3(.628,.405,.551),vec3(1.41,1.53,1.38),glaze);
+        red*=.762+.18*bundle+.16*weaveLine+.13*fine;
+        red+=vec3(.068,.055,.039)*(weaveLine-.41);
+        red=mix(red,vec3(.95,.695,.486),.155*threads+.273*fascia);
+        if(cutting){
+          float distanceMM=texture(sectionEdges,weave.xy).r*4.;
+          float fringe=(1.-smoothstep(.075,.64,distanceMM));
+          float strands=noise3(t*vec3(1.67,1.37,2.9)+.47*beds);
+          float density=.24*film+.19*beds+.20*bundle+.23*strands+.14*fine;
+          color=mix(vec3(.44,.102,.116),vec3(1.1,.525,.38),density);
+          color+=vec3(.18,.135,.104)*smoothstep(.55,.85,.68*strands+.32*fine);
+          color=mix(color,vec3(1.026,.763,.574),fringe*.71);
+          N=organicNormal(N,p*1.87,.14);
+          gloss=.34;spec=.008;
+        }else{
+          float nearby=weave.x;
+          float gland=.37*film+.35*beds+.28*stipple;
+          float layer=smoothstep(.372,.855,nearby*.88+.9*(gland-.394)+.21*fascia);
+          layer*=.71+.31*smoothstep(.32,.66,film);
+          float cell=noise3(p*.91+.54*beds);
+          float septa=smoothstep(.09,.32,abs(cell-.56));
+          vec3 adipose=mix(vec3(.694,.32,.174),vec3(1.21,1.059,.785),cell*.69+.31*gland);
+          adipose+=vec3(.098,.079,.051)*smoothstep(.68,.89,stipple);
+          adipose+=vec3(.05,.068,.075)*(septa-.34);
+          color=mix(red,adipose,layer);
+          // A smooth film over the fine bundles. Soften the local normal
+          // transitions without blurring the vertex picking boundaries.
+          N=organicNormal(N,p*.272,.152);
+          N=organicNormal(N,p*.963,.097+layer*.233);
+          N=organicNormal(N,p*2.46,.054);
+          gloss=.146+.072*beds+.036*layer;
+          spec=.019+.007*film;
+          wrap=.39;
+        }
+      } else if(kind==5&&organ==${organs.valves}){
+        vec3 p=local*1000.;
+        float tissue=noise3(p*.21);
+        float lines=noise3(p*vec3(1.47,.186,1.85)+.65*tissue);
+        float thread=noise3(p*vec3(3.85,.486,3.1)+.56*lines);
+        color=mix(vec3(.77,.546,.396),vec3(1.10,1.037,.885),.41*tissue+.34*lines+.25*thread);
+        color+=vec3(.078,.117,.147)*rim;
+        N=organicNormal(N,p*1.02,.072);
+        gloss=.157+.037*tissue;spec=.017;wrap=.494;
       } else if(kind==4) {
         // Broad color variation under a fine, slightly reflective outer coat.
         float marbling=noise3(local*163.);
-        float fibers=noise3(local*vec3(890.,285.,930.)+marbling*2.);
+        float fibers=noise3(local*vec3(820.,194.,870.)+marbling*1.57);
         float pores=noise3(2260.*local);
         float strands=abs(noise3(local*535.+vec3(fibers,marbling,pores))-.51);
         color*=.71+.28*marbling+.14*fibers+.10*pores;
         color+=vec3(.074,.058,.041)*smoothstep(.18,.40,strands);
-        N=microNormal(N,.00019*marbling+.00007*fibers+.000022*pores+.000033*strands);
-        gloss=.121+.088*fibers;
-        spec=.018;
+        vec3 warp=local*1000.;
+        float bloom=noise3(warp*.092+strands*.16);
+        color*=.834+.201*bloom+.131*pores;
+        bool coronary=organ==${organs.coronary}||organ==${organs['cardiac vein']};
+        if(coronary){
+          color+=vec3(.033,.012,.009)*smoothstep(.33,.78,fibers);
+          color*=1.-.16*smoothstep(.58,.861,bloom);
+        }else{
+          float mesh=noise3(warp*vec3(.21,1.49,.38)+.47*bloom);
+          color+=vec3(.097,.064,.035)*smoothstep(.62,.894,.54*fibers+.46*mesh);
+        }
+        N=organicNormal(N,warp*.284,.111);
+        N=organicNormal(N,warp*.824,.072);
+        N=organicNormal(N,warp*2.26,.036);
+        gloss=.139+.061*fibers;
+        spec=coronary?.023:.016;
       } else {
         // Two scales of vascular mottling. Keep high-frequency detail in local space.
         vec3 c=local*vec3(1.15,.9,1.1);
@@ -1562,7 +1763,7 @@
         gloss=.088+.094*m2+.080*(1.-wet);
         spec=.018*wet;
       }
-      if(cutting) {
+      if(cutting&&!(kind==5&&organ==${organs.heart})) {
         vec3 grain=local*(kind>=7?44200.:1880.);
         float tissue=.65*noise3(grain)+.35*noise3(grain*.22);
         if(kind>=7)color*=.97+.18*tissue;
@@ -1607,8 +1808,9 @@
         spec=.006;
       }
       float nl=dot(N,key),nf=dot(N,fill),nb=dot(N,back);
-      float vis=visibility(nl);
-      float keyDiffuse=pow(max(0.,(nl+wrap)/(1.+wrap)),1.45)*mix(.31,1.,vis);
+      vec2 illumination=visibility(nl);
+      float vis=illumination.x;
+      float keyDiffuse=pow(max(0.,(nl+wrap)/(1.+wrap)),1.45)*mix(.17,1.,vis);
       vec3 base=pow(max(vec3(.007),color),vec3(2.2));
       vec3 lights=vec3(1.,.89,.81)*1.50*keyDiffuse
         +vec3(.6,.77,1.)*.28*max(nf,0.)+vec3(.35,.80,1.)*.48*max(nb,0.);
@@ -1616,9 +1818,11 @@
       if(exposed && kind>=7)diffuseAO=mix(diffuseAO,1.,.51);
       vec3 indirect=base*(.071+.048*N.y+.062*ndv);
       vec3 linear=(base*lights+indirect)*diffuseAO;
-      if(kind==0||kind==3||kind==4||kind==5||kind==7||kind>9){
+      if(kind==0||kind==3||kind==4||kind==5||kind==6||kind==7||kind>9){
         float scatter=(1.-smoothstep(-.4,.75,nl))*smoothstep(-.95,.0,nl)*diffuseAO;
-        linear+=base*vec3(.19,.047,.024)*scatter;
+        vec3 transmittance=kind==6?vec3(.166,.075,.046):vec3(.193,.051,.028);
+        linear+=base*transmittance*(scatter+1.2*illumination.y*diffuseAO);
+        linear+=vec3(.033,.006,.003)*illumination.y*diffuseAO;
       }
       linear+=vec3(1.,.88,.76)*spec*specular(N,V,key,gloss)*ao*vis;
       linear+=vec3(1.,.96,.9)*spec*.52*specular(N,V,normalize(.1*up+.9*front-.27*right),gloss*.67)*ao;
@@ -1643,8 +1847,8 @@
       if(route==0 && (activePart || emphasis>0.)) linear+=vec3(.11,.73,.64)*(.03+.49*rim)*(activePart?1.:emphasis);
       if(emphasis>0.)linear+=vec3(.085,.036,.011)+.24*base;
       bool lumen=kind==4 && !gl_FrontFacing;
-      if(lumen) linear*=.18;
-      float contour=kind==4?.00048:kind>=7?.000004:.0001;
+      if(lumen)linear=linear*.237+base*vec3(.116,.092,.088);
+      float contour=kind==4?.00083:kind>=7?.000004:.0001;
       float edge=cutting?0.:1.-smoothstep(0.,max(contour,fwidth(planeDist)*1.6),planeDist);
       linear=mix(linear,kind==4?vec3(.98,.7,.55):vec3(.9,.55,.28),edge);
       vec3 mapped=linear/(.98+.59*linear);
@@ -1968,6 +2172,7 @@
         'tint',
         'plane',
         'kind',
+        'organ',
         'route',
         'selected',
         'hovered',
@@ -1984,6 +2189,8 @@
         'materialCodes',
         'sectionEdges',
         'shadows',
+        'lightDepth',
+        'depthSpan',
         'shaded',
         'toLight',
       ])
@@ -2001,11 +2208,13 @@
             : batch.group === 'liver'
               ? liverSurface(batch)
               : batch.geometry;
-        batch.mesh = renderer.uploadMesh(
+        const fibers =
           batch.kind === 3 || batch.kind === -1
-            ? { ...surface, fibers: tissueCoordinates(batch, frames) }
-            : surface,
-        );
+            ? tissueCoordinates(batch, frames)
+            : batch.group === 'heart'
+              ? coronaryField(batch, groups)
+              : null;
+        batch.mesh = renderer.uploadMesh(fibers ? { ...surface, fibers } : surface);
         batch.section = createCutSurface(gl);
       }
       // A single non-MSAA framebuffer serves exact one-pixel taps and
@@ -2130,8 +2339,8 @@
         cutTriangles = 0;
       const { segments, part, batches } = visibleBatches(visible, opt, tap);
       const light =
-        !tap && !segments && !moving && !opt.motion && !opt.plane && !opt.unlit
-          ? lightPass.update(camera, w, h, batches, part)
+        !tap && !segments && !moving && !opt.motion && !opt.unlit
+          ? lightPass.update(camera, w, h, batches, part, opt.plane || undefined)
           : { enabled: false, calls: 0, triangles: 0 };
       if (light.calls) gl.useProgram(program);
       lightPass.bind(uni, light.enabled);
@@ -2151,6 +2360,7 @@
         gl.uniform1f(uni.pump, cardiac.includes(batch.group) ? 1 : 0);
         gl.uniform3fv(uni.tint, batch.color);
         gl.uniform1i(uni.kind, batch.kind);
+        gl.uniform1i(uni.organ, part && batch.group === 'aortic' ? 0 : organs[batch.group] || 0);
         gl.uniform1f(uni.opacity, alpha);
         gl.uniform1f(uni.emphasis, opt.where ? 1 : 0);
         gl.bindVertexArray(batch.mesh.vao);
@@ -2278,5 +2488,6 @@
     tissueCoordinates,
     partFinish,
     sectionField,
+    coronaryField,
   });
 })(typeof window !== 'undefined' ? window : globalThis);
