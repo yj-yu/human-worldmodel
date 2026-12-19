@@ -2074,6 +2074,7 @@
     }
     function resetScope() {
       Object.assign(ui, {
+        cutOrigin: null,
         structure: false,
         restoredBasis: 0,
         hover: null,
@@ -2102,14 +2103,17 @@
       press($('rotate'), false);
       syncSection();
     }
-    function saveView() {
-      const value = {
+    function cameraPose() {
+      return {
         target: [...camera.target],
         radius: camera.radius,
         yaw: camera.azimuth,
         pitch: camera.elevation,
-        fovDeg: (camera.fovY * 180) / Math.PI,
+        fovY: camera.fovY,
       };
+    }
+    function saveView() {
+      const value = cameraPose();
       const snap = {
         scale: state.activeScale,
         sub: state.subFocus,
@@ -2131,6 +2135,7 @@
         'where',
         'focus',
         'cut',
+        'cutOrigin',
         'axis',
         'flip',
         'depth',
@@ -2260,6 +2265,7 @@
           if (spineStudy(key)) view = spine.view(key, vf());
           if (eyeStudy(key)) view = eye.view(key, vf());
           if (airwayStudy(key)) view = lung.airwayView(key, vf());
+          if (ui.cut && isolatedSection()?.key === key) view = sectionView(isolatedSection());
           if (key === 'organ_heart')
             view = { target: [0.01, 1.342, 0.019], radius: 0.381 / Math.min(1, vf() * 1.13), fovDeg: 36 };
           if (key === 'organ_liver' || key === 'organ_kidneys' || abdominalStudy(key))
@@ -2412,12 +2418,53 @@
       fit(key);
       return true;
     }
+    function isolatedSection() {
+      const p = ui.only && ref?.byKey.get(ui.only);
+      if (!p || ui.where || ui.study) return null;
+      const kind = refGroups[p.group]?.[2];
+      return kind === 3 ||
+        kind === -1 ||
+        p.group === 'arm bones' ||
+        p.group === 'leg bones' ||
+        p.group === 'nerves'
+        ? p
+        : null;
+    }
+    function sectionView(part) {
+      const side = ui.flip ? -1 : 1;
+      const yaw = ui.axis === 0 ? (side * Math.PI) / 2 : ui.axis === 2 && ui.flip ? Math.PI : 0;
+      const pose = { yaw, pitch: ui.axis === 1 ? (side * Math.PI) / 2 : 0 };
+      if (!part) return pose;
+      // A long thigh or tendon can project to just a few pixels end-on.
+      // Fit the projection, with the target on the actual plane. Keep the
+      // same scale as depth changes so tapering is visible during a sweep.
+      const size = part.bounds.size.slice(),
+        center = part.bounds.center.slice();
+      size[ui.axis] = 0;
+      const slice = plane();
+      center[ui.axis] = -slice[3] / slice[ui.axis];
+      return { ...frameBounds({ size, center }, pose), ...pose };
+    }
     function faceCut() {
       ui.rotate = false;
       press($('rotate'), false);
-      const side = ui.flip ? -1 : 1;
-      const yaw = ui.axis === 0 ? (side * Math.PI) / 2 : ui.axis === 2 && ui.flip ? Math.PI : 0;
-      fly({ yaw, pitch: ui.axis === 1 ? (side * Math.PI) / 2 : 0 });
+      const part = isolatedSection();
+      if (part) ui.free = false;
+      fly(sectionView(part));
+    }
+    function moveCut(depth) {
+      const old = ui.depth;
+      ui.depth = depth;
+      const part = isolatedSection();
+      if (!part) return;
+      if (!ui.free) fly(sectionView(part), true);
+      else {
+        // If the user zoomed into the section, advance along the same
+        // normal without resetting the chosen zoom, pan or orientation.
+        const target = [...camera.target];
+        target[ui.axis] += (depth - old) * part.bounds.size[ui.axis];
+        fly({ target }, true);
+      }
     }
     function changeCut(value) {
       if (!canUseMesh()) return;
@@ -2430,12 +2477,28 @@
         ui.where = null;
         fit(ui.part.key, true);
       }
+      const part = isolatedSection();
+      if (value && !ui.cut) {
+        ui.cutOrigin = part ? { key: part.key, pose: cameraPose(), free: ui.free } : null;
+      }
       ui.cut = value;
       if (ui.cut && ui.axis === 2 && state.subFocus === 'heart') {
         ui.depth = 0.6;
         $('slice-depth').value = '60';
       }
       if (value) faceCut();
+      else if (part) {
+        // Restored share links can begin on a section without a prior pose.
+        if (ui.cutOrigin?.key === part.key) {
+          ui.free = ui.cutOrigin.free;
+          fly(ui.cutOrigin.pose);
+        } else {
+          ui.free = false;
+          const pose = { yaw: 0, pitch: 0 };
+          fly({ ...frameBounds(part.bounds, pose), ...pose });
+        }
+        ui.cutOrigin = null;
+      }
       syncSection();
     }
     function draw(items, particles, frame) {
@@ -3445,6 +3508,7 @@
       setSubFocus,
       changeCut,
       faceCut,
+      moveCut,
       changeBrain,
       showToast,
       setAnimationPaused,

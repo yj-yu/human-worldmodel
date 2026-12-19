@@ -310,6 +310,31 @@ for (const key of ['FJ1588', 'FJ1595', 'FJ1599', 'FJ2549', 'FJ2550', 'FJ2551']) 
   assert.ok(ref.parts.find(p => p.key === key).bounds.max[0] < 0, key + ' must stay on the anatomical right');
 }
 
+// The draw buffers can be opened independently, in any order. Compare each
+// attribute and every corner with the unsplit reference group, including
+// mixed-precision pairs and part IDs used in selection and section caps.
+const paged = decodeAtlas(false, true);
+for (const group of ['muscle','arm bones','leg bones','arteries','veins']) {
+  const original = ref.groups.get(group).geometry;
+  const batch = paged.groups.get(group);
+  assert.ok(batch.pages.length > 1);
+  assert.deepEqual(batch.pages.flatMap(page => page.parts.map(p => p.key)), batch.parts.map(p => p.key));
+  for (const page of [...batch.pages].reverse()) {
+    const first = ref.parts[page.parts[0].id - 1];
+    const mesh = page.geometry;
+    for (const [key, stride] of [['positions',3],['normals',3],['uvs',2]]) {
+      const start = first.vertex * stride;
+      const expected = original[key].subarray(start, start + page.count * stride);
+      assert.ok(mesh[key].length === expected.length && mesh[key].every((v,i) => v === expected[i]), group + ' ' + key);
+    }
+    assert.equal(mesh.indices.length, page.triangles * 3);
+    for (let i = 0; i < mesh.indices.length; ++i) {
+      assert.equal(mesh.indices[i] + first.vertex, original.indices[first.start + i]);
+    }
+  }
+  assert.equal(typeof Object.getOwnPropertyDescriptor(batch, 'geometry').get, 'function');
+}
+
 // The full and interactive meshes use one local frame per muscle or ligament.
 // A change of detail level must not restart the pattern in a new direction.
 const frames = new Map();

@@ -558,7 +558,7 @@
         refresh();
       });
       $('slice-depth').oninput = (e) => {
-        ui.depth = Number(e.target.value) / 100;
+        ctx.moveCut(Number(e.target.value) / 100);
         moving();
         syncSection();
       };

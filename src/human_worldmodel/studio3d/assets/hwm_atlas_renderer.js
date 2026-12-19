@@ -541,33 +541,34 @@
           gl.enable(gl.BLEND);
         }
         gl.uniform1i(layer, pass);
-        for (const batch of geometry.values()) {
-          if (pass === 0 && batch.layer !== 'skeleton') continue;
-          if (
-            pass === 1 &&
-            (layerName === 'skeleton' ||
-              layerName === 'skin' ||
-              batch.layer !== layerName ||
-              batch.group === 'chamber' ||
-              batch.group === 'meninges')
-          )
-            continue;
-          if (pass === 2 && batch.group !== 'skin') continue;
-          gl.bindVertexArray(batch.mesh.vao);
-          function draw(start, length) {
-            if (!length) return;
-            gl.drawElements(gl.TRIANGLES, length, gl.UNSIGNED_INT, 4 * start);
-            stats.triangles += length / 3;
-            stats.calls++;
+        for (const group of geometry.values())
+          for (const batch of group.pages || [group]) {
+            if (pass === 0 && batch.layer !== 'skeleton') continue;
+            if (
+              pass === 1 &&
+              (layerName === 'skeleton' ||
+                layerName === 'skin' ||
+                batch.layer !== layerName ||
+                batch.group === 'chamber' ||
+                batch.group === 'meninges')
+            )
+              continue;
+            if (pass === 2 && batch.group !== 'skin') continue;
+            gl.bindVertexArray(batch.mesh.vao);
+            function draw(start, length) {
+              if (!length) return;
+              gl.drawElements(gl.TRIANGLES, length, gl.UNSIGNED_INT, 4 * start);
+              stats.triangles += length / 3;
+              stats.calls++;
+            }
+            const except = batch.group === selected.group && batch.parts.find((p) => p.key === selected.key);
+            if (!except) draw(0, batch.triangles * 3);
+            else {
+              draw(0, except.start);
+              const tail = except.start + except.m * 3;
+              draw(tail, batch.triangles * 3 - tail);
+            }
           }
-          const except = batch.group === selected.group && batch.parts.find((p) => p.key === selected.key);
-          if (!except) draw(0, batch.triangles * 3);
-          else {
-            draw(0, except.start);
-            const tail = except.start + except.m * 3;
-            draw(tail, batch.triangles * 3 - tail);
-          }
-        }
       }
       gl.bindVertexArray(null);
       gl.disable(gl.CULL_FACE);
@@ -1267,8 +1268,9 @@
       else allocate(Math.max(1, Math.round(w * density)), Math.max(1, Math.round(h * density)));
       view = camera.getViewMatrix();
       matrix = camera.getViewProjMatrix(w / h);
-      partId = opt.selected?.id || 0;
-      overId = opt.hover?.id || 0;
+      const solo = opt.only && !opt.where;
+      partId = solo ? 0 : opt.selected?.id || 0;
+      overId = solo ? 0 : opt.hover?.id || 0;
       plane = opt.plane;
       arterialView = opt.arterialView;
       eyeDetail = !moving && camera.radius < 0.25;
@@ -1556,9 +1558,10 @@
     // The first upload may be the drag mesh. Anchor fiber directions
     // to the full geometry regardless of which view is opened first.
     if (source !== batch)
-      for (const p of source.parts) {
-        if (!frames.has(p.key)) frames.set(p.key, tissueFrame(p, source.geometry.positions));
-      }
+      for (const page of source.pages || [source])
+        for (const p of page.parts) {
+          if (!frames.has(p.key)) frames.set(p.key, tissueFrame(p, page.geometry.positions));
+        }
     const { positions } = batch.geometry;
     const field = new Float32Array(batch.count * 4);
     for (const part of batch.parts) {
@@ -4080,10 +4083,10 @@
     }
     return { unpack, counterpart, complete: () => cursor === stop };
   }
-  function decodeAtlas(moving = false) {
-    return decodeGeometry(REF_INDEX, moving ? MOTION_DATA : REF_DATA, 1, moving ? MOTION_PARTS : null);
+  function decodeAtlas(moving = false, paged = false) {
+    return decodeGeometry(REF_INDEX, moving ? MOTION_DATA : REF_DATA, 1, moving ? MOTION_PARTS : null, paged);
   }
-  function decodeGeometry(manifest, encoded, firstId, variants = null) {
+  function decodeGeometry(manifest, encoded, firstId, variants = null, paged = false) {
     const indexed = !variants && manifest[0]?.[8] !== undefined;
     const stream = indexed ? null : geometryReader(encoded);
     const groups = new Map(),
@@ -4123,7 +4126,15 @@
         if (variants) reader.unpack(part, xyz, uv, indices);
         else if (row[12] !== undefined) {
           const parent = row[12];
-          reader.counterpart(part, parts[parent], row[7], manifest[parent][7], xyz, uv, indices);
+          reader.counterpart(
+            part,
+            batch.parts[parent + firstId - batch.parts[0].id],
+            row[7],
+            manifest[parent][7],
+            xyz,
+            uv,
+            indices,
+          );
         } else reader.unpack(part, xyz, uv, indices, row[10], row[11]);
       }
       for (const part of batch.parts) {
@@ -4140,6 +4151,43 @@
       }
       if (indexed && !reader.complete()) throw Error('Reference mesh size mismatch in ' + batch.group);
       return { positions: v, uvs: uv, indices, normals: MathLib.computeSmoothNormals(v, indices) };
+    }
+    function lazy(batch, start, bytes) {
+      Object.defineProperty(batch, 'geometry', {
+        configurable: true,
+        enumerable: true,
+        get() {
+          const data = loadBatch(batch, geometryReader(encoded, start, bytes));
+          Object.defineProperty(batch, 'geometry', { value: data, enumerable: true });
+          return data;
+        },
+      });
+    }
+    // Keep one logical group for search, framing and bookmarks. Give the
+    // renderer smaller contiguous runs so opening a single muscle does not
+    // decode and upload the rest of the body. Never split a predicted pair.
+    function partition(batch, start) {
+      const pages = [];
+      let page,
+        bytes = 0;
+      for (const p of batch.parts) {
+        const row = manifest[p.id - firstId];
+        if (!page || (row[12] === undefined && page.triangles + p.m > 48000)) {
+          if (page) lazy(page, start, bytes);
+          start += bytes;
+          bytes = 0;
+          page = { group: batch.group, count: 0, triangles: 0, parts: [] };
+          pages.push(page);
+        }
+        if (row[12] !== undefined && row[12] + firstId < page.parts[0].id)
+          throw Error('Split atlas pair ' + p.key);
+        page.parts.push({ ...p, vertex: page.count, start: 3 * page.triangles });
+        page.count += p.n;
+        page.triangles += p.m;
+        bytes += row[8];
+      }
+      lazy(page, start, bytes);
+      batch.pages = pages;
     }
     // Expose every name and bound immediately. Camera presets, FMA search
     // and frustum rejection do not need to allocate the high-resolution mesh.
@@ -4158,16 +4206,9 @@
         p.bounds = MathLib.computeBounds(box.slice(0, 6).map((x) => Math.fround(x / divisor)));
         p.bounds.radius = Math.sqrt(box[6]);
       }
-      const bytes = offset - start;
-      Object.defineProperty(batch, 'geometry', {
-        configurable: true,
-        enumerable: true,
-        get() {
-          const data = loadBatch(batch, geometryReader(encoded, start, bytes));
-          Object.defineProperty(batch, 'geometry', { value: data, enumerable: true });
-          return data;
-        },
-      });
+      lazy(batch, start, offset - start);
+      if (paged && ['muscle', 'arm bones', 'leg bones', 'arteries', 'veins'].includes(batch.group))
+        partition(batch, start);
     }
     const size = (encoded.length / 4) * 3 - (encoded.endsWith('==') ? 2 : encoded.endsWith('=') ? 1 : 0);
     if (indexed ? offset !== size : !stream.complete()) throw Error('Reference mesh size mismatch.');
@@ -4316,12 +4357,7 @@
   // Keep moving, exploded and individually selected objects on their
   // original paths. The large static batches dominate vessel close-ups.
   function onScreen(batch, members, test) {
-    if (
-      members ||
-      batch.parts.length < 2 ||
-      !(batch.kind === 4 || batch.kind === 3 || batch.kind === 2 || batch.kind === 6)
-    )
-      return members;
+    if (members || !(batch.kind === 4 || batch.kind === 3 || batch.kind === 2 || batch.kind === 6)) return members;
     const visible = batch.parts.filter(test);
     return visible.length === batch.parts.length ? null : visible;
   }
@@ -4342,8 +4378,27 @@
     }
     if (count) draw(start, count);
   }
+  // Pages have local index ranges and the original picking IDs. The same
+  // list drives light, color, selection, export and the Canvas2D fallback.
+  function drawPages(batches) {
+    const draws = [];
+    for (const command of batches) {
+      const { batch, members } = command;
+      if (!batch.pages) {
+        draws.push(command);
+        continue;
+      }
+      const ids = members && new Set(members.map((p) => p.id));
+      for (const page of batch.pages) {
+        const subset = ids ? page.parts.filter((p) => ids.has(p.id)) : null;
+        if (subset?.length === 0) continue;
+        draws.push({ ...command, batch: page, members: subset });
+      }
+    }
+    return draws;
+  }
   function referenceRenderer(renderer) {
-    const { groups, parts } = decodeAtlas();
+    const { groups, parts } = decodeAtlas(false, true);
     const reduced = decodeAtlas(true).groups;
     layoutLiver(groups, reduced);
     layoutOptics(groups);
@@ -4380,16 +4435,13 @@
       'pulmonary',
       'pulmonary vein',
     ];
-    for (const batch of [
-      ...groups.values(),
-      ...reduced.values(),
-      ...lungs.groups.values(),
-      ...microGroups.values(),
-    ]) {
+    const surfaces = [...groups.values(), ...reduced.values(), ...lungs.groups.values(), ...microGroups.values()];
+    for (const batch of surfaces) {
       const [layer, hex, kind] = refGroups[batch.group];
       batch.color = hex.match(/[a-f0-9]{2}/gi).map((c) => parseInt(c, 16) / 255);
       batch.kind = kind;
       batch.layer = layer;
+      if (batch.pages) for (const page of batch.pages) Object.assign(page, { color: batch.color, layer, kind });
     }
     function assembledEye(opt) {
       return !opt.only && !opt.trace && !opt.plane && opt.eyeSpread == null && !opt.uncoveredEye;
@@ -4480,7 +4532,7 @@
         }
         batches.push({ batch, alpha, shift, members });
       }
-      return { segments, part, batches };
+      return { segments, part, batches: drawPages(batches) };
     }
     let detail,
       interactive,
@@ -4549,12 +4601,7 @@
       skinField = skinBoundaries(gl, tissue.get('skin-epidermis'));
       edgeMap = sectionTexture(gl);
       const frames = new Map();
-      for (const batch of [
-        ...groups.values(),
-        ...reduced.values(),
-        ...lungs.groups.values(),
-        ...microGroups.values(),
-      ]) {
+      for (const batch of surfaces.flatMap((b) => b.pages || b)) {
         // Upload and decorate only a batch that is about to be drawn.
         // Slots are reinstalled on each WebGL context restoration.
         let mesh = null,
@@ -4577,7 +4624,11 @@
                   : batch.group === 'lung-trachea' || batch.group === 'airway'
                     ? airwayRelief(batch)
                     : batch.kind === 3 || batch.kind === -1
-                      ? tissueCoordinates(batch, frames, groups.get(batch.group))
+                      ? tissueCoordinates(
+                          batch,
+                          frames,
+                          batch === reduced.get(batch.group) ? groups.get(batch.group) : batch,
+                        )
                       : batch.group === 'heart'
                         ? coronaryField(batch, groups)
                         : batch.group === 'brain' && batch === groups.get('brain')
@@ -4791,8 +4842,11 @@
         gl.uniform1i(uni.route, opt.flow ? (opt.flow.oxygenated ? 1 : -1) : 0);
         gl.uniform1i(uni.arterialView, opt.arterialView || 0);
         gl.uniform1i(uni.abdominalView, opt.abdominalView || 0);
-        gl.uniform1i(uni.selected, opt.selected?.id || 0);
-        gl.uniform1i(uni.hovered, opt.hover?.id || 0);
+        // A single exposed surface needs no selection tint. This keeps
+        // oblique tissue below a section from taking on the UI accent.
+        const solo = opt.only && !opt.where;
+        gl.uniform1i(uni.selected, solo ? 0 : opt.selected?.id || 0);
+        gl.uniform1i(uni.hovered, solo ? 0 : opt.hover?.id || 0);
         gl.uniform1f(uni.beat, opt.beat || 0);
         gl.uniform1i(uni.assembledEye, assembledEye(opt) ? 1 : 0);
         gl.uniform1i(

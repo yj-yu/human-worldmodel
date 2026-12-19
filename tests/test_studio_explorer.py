@@ -316,6 +316,35 @@ def test_muscle_section_tracks_the_left_mesh_and_illustrative_bundles(studio):
     assert "connective tissue patterns" not in page.inner_text("#anatomy-heading")
 
 
+def test_end_on_cut_fits_the_muscle_and_tracks_depth_at_the_same_scale(studio):
+    page, _ = studio
+    page.set_viewport_size({"width": 390, "height": 844})
+    open_studio(page, "#FJ1442")
+    before = page.evaluate("view.getCamera()")
+    page.click("#cut")
+    page.click("[data-axis='1']")
+    assert rendered_frame(page)["cutTriangles"] > 0
+    middle = page.evaluate("view.getCamera()")
+    assert middle["radius"] < before["radius"] * 0.4
+    assert middle["target"][1] == pytest.approx(page.evaluate("view.getSlice()[3]"))
+    page.fill("#slice-depth", "63")
+    assert rendered_frame(page)["cutTriangles"] > 0
+    upper = page.evaluate("view.getCamera()")
+    assert upper["radius"] == pytest.approx(middle["radius"])
+    assert upper["target"][1] > middle["target"][1] + 0.05
+    page.click("#flip")
+    assert page.evaluate("view.getCamera().pitch") < 0
+    assert page.evaluate("view.getCamera().radius") == pytest.approx(middle["radius"])
+    page.keyboard.press("=")
+    zoom = page.evaluate("view.getCamera().radius")
+    assert zoom < middle["radius"]
+    page.fill("#slice-depth", "42")
+    assert rendered_frame(page)["cutTriangles"] > 0
+    assert page.evaluate("view.getCamera().radius") == pytest.approx(zoom)
+    page.click("#close-cut")
+    assert page.evaluate("view.getCamera()") == before
+
+
 def test_stomach_exposes_pickable_interior_across_slices(studio):
     page, _ = studio
     open_studio(page, "#system-digestive")
