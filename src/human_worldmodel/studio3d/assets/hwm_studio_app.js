@@ -194,6 +194,9 @@
     const isStandalone = Boolean(cfg.standalone);
     const apiBase = String(cfg.apiBase || '').replace(/\/$/, '');
 
+    const { createExplorer } = root.HWMStudio.Explorer;
+    const { t,language } = root.HWMStudio.Language;
+    const { OVERVIEW, shortName } = root.HWMStudio.AnatomyBook;
     const renderer = new PBR.PBRRenderer(canvas);
     const camera = new MathLib.OrbitCamera(Scenes5.CAMERA_PRESETS.L1);
     const scene = new Scenes5.SceneGraph5Scale(renderer);
@@ -208,8 +211,6 @@
       paceTimer: null,
       animationPaused: false,
       isSoftwareRenderer: /swiftshader|llvmpipe|software|mesa/i.test(String(renderer.rendererName || '')),
-      lastCalloutSig: '',
-      calloutButtons: new Map(),
       lastTs: 0,
       simTime: 0,
     };
@@ -219,17 +220,79 @@
     let toastTimeout = null;
     function showToast(msg) {
       if (!toastEl) return;
-      toastEl.textContent = msg;
+      toastEl.textContent = t(msg);
       toastEl.classList.remove('hidden');
       if (toastTimeout) clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => toastEl.classList.add('hidden'), 3200);
     }
 
+    // Preserve the loaded state independently of what-if and local observation previews.
+    const loadedPayload=state.payload;
+    let baseline=loadedPayload,previewMode='',requestCycle=0;
+    function previewStatus(mode){
+      previewMode=mode;
+      for(const status of document.querySelectorAll('.simulation-status')){
+        status.hidden=!mode;
+        status.querySelector('span').textContent=t(mode);
+      }
+      const message=$('waveforms-note');
+      if(message)message.hidden=!mode||mode==='Model simulation';
+    }
+    function resetScenario(){
+      requestCycle++;
+      if(state.simTimer)clearTimeout(state.simTimer);
+      state.payload=baseline;
+      previewStatus('');
+      syncSlidersFromPayload();
+      refreshAllHUD();
+    }
+    function metricChange(metric,value){
+      if(!previewMode)return '';
+      const before=baseline?.world_state?.scales?.[metric.scale]?.[metric.key];
+      if(!Number.isFinite(value)||!Number.isFinite(before))return '';
+      const diff=value-before,dp=Math.abs(value)<10?2:1;
+      if(Math.abs(diff)<.5*10**(-dp))return '';
+      const unit=metric.unit==='%'?'pp':metric.unit==='0-1'?'':metric.unit;
+      const text=(diff>0?'+':'−')+Math.abs(diff).toFixed(dp)+(unit?' '+unit:'')+(language.ko?' 기준값 대비':' vs baseline');
+      return '<div class="metric-change">'+escapeHtml(text)+'</div>';
+    }
+    function previewObservation(data){
+      const m=data?.metrics;
+      if(!m||typeof m!=='object'||Array.isArray(m)||!state.payload)return 0;
+      const preview=JSON.parse(JSON.stringify(state.payload));
+      const view=preview.scale_views?.L3_organs_fem;
+      const readings=preview.world_state?.scales?.physiology;
+      if(!view||!readings)return 0;
+      let updates=0;
+      for(const [key,target] of [['liver_fat_pdff_pct','liver_fat_pdff_pct'],
+        ['fasting_glucose_mg_dl','fasting_glucose_mg_dl'],['resting_hr_bpm','heart_rate_bpm']]){
+        if(Number.isFinite(m[key])){
+          view[target]=m[key];
+          readings[key]=m[key];
+          updates++;
+        }
+      }
+      if(updates){
+        requestCycle++;
+        if(state.simTimer)clearTimeout(state.simTimer);
+        state.payload=preview;
+        previewStatus('Local observation preview');
+        refreshAllHUD();
+      }
+      return updates;
+    }
+    document.querySelectorAll('[data-restore-baseline]').forEach(b=>b.addEventListener('click',resetScenario));
+    if(isStandalone){
+      $('btn-submit-assimilate').textContent='Preview measurements';
+      $('btn-export-html').title='Export the original dataset and current view. Local previews and imported files stay in this session.';
+      $('hwm-assimilate-modal').querySelector('.modal-desc').textContent='This standalone preview can show resting heart rate, fasting glucose and liver fat. Launch Live Studio to assimilate de-identified measurements into the local store.';
+    }
+
     function updateModeBadges() {
       const modeChip = $('hwm-mode-chip');
-      if (modeChip) modeChip.textContent = isStandalone ? 'Standalone · Local Preview' : 'Live Studio';
+      if (modeChip) modeChip.textContent = t(isStandalone ? 'Standalone · Local Preview' : 'Live Studio');
       const rendPill = $('hwm-renderer-pill');
-      if (rendPill) rendPill.textContent = renderer.webgl2 ? 'WebGL2 PBR' : 'Canvas2D Fallback';
+      if (rendPill) rendPill.textContent = renderer.webgl2 ? 'WebGL2 PBR' : renderer.ctx2d ? t('Software 3D') : t('WebGL2 unavailable');
     }
 
     function syncSlidersFromPayload() {
@@ -270,7 +333,7 @@
       const isCal = node.calibration_status === 'Subject-Calibrated';
       const tierBadgeClass = isMri ? 'badge-mri-mesh' : (isCal ? 'badge-calibrated' : 'badge-abstract');
       const statusBadgeClass = isCal ? 'badge-calibrated' : 'badge-abstract';
-      const tierLabel = isMri ? node.badge_override : `Fidelity ${node.fidelity_tier}`;
+      const tierLabel = isMri ? node.badge_override : `${t('Fidelity')} ${node.fidelity_tier}`;
 
       const ws = (state.payload && state.payload.world_state) || {};
       const scales = ws.scales || {};
@@ -284,14 +347,16 @@
         const valStr = (typeof val === 'number' && Number.isFinite(val))
           ? `${val.toFixed(Math.abs(val) < 10 ? 2 : 1)} ${m.unit}`
           : '--';
+        const difference=metricChange(m,val);
         const ciStr = bounds
           && typeof bounds.ci90_low === 'number' && Number.isFinite(bounds.ci90_low)
           && typeof bounds.ci90_high === 'number' && Number.isFinite(bounds.ci90_high)
-          ? `90% CI [${bounds.ci90_low.toFixed(2)}, ${bounds.ci90_high.toFixed(2)}]`
+          ? `${difference&&previewMode!=='Model simulation'?'Baseline ':''}90% CI [${bounds.ci90_low.toFixed(2)}, ${bounds.ci90_high.toFixed(2)}]`
           : '';
         metricsHtml += `
           <div class="metric-row">
-            <div class="metric-row-top"><span>${escapeHtml(m.label)}</span><strong class="mono">${escapeHtml(valStr)}</strong></div>
+            <div class="metric-row-top"><span>${escapeHtml(t(m.label))}</span><strong class="mono">${escapeHtml(valStr)}</strong></div>
+            ${difference}
             ${ciStr ? `<div class="metric-ci">${escapeHtml(ciStr)}</div>` : ''}
           </div>
         `;
@@ -302,17 +367,17 @@
         : '';
 
       panel.innerHTML = `
-        <div class="inspector-title">${escapeHtml(node.label_en)}</div>
+        <div class="inspector-title">${escapeHtml(shortName(node))}</div>
         <div class="inspector-ko">${escapeHtml(node.label_ko)}</div>
         <div class="inspector-badges">
           <span class="badge ${tierBadgeClass}">${escapeHtml(tierLabel)}</span>
-          <span class="badge ${statusBadgeClass}">${escapeHtml(node.calibration_status)}</span>
+          <span class="badge ${statusBadgeClass}">${escapeHtml(t(node.calibration_status))}</span>
         </div>
-        <div class="inspector-meta">System: ${escapeHtml(node.body_system_id)} · Plugin: ${escapeHtml(node.plugin_id)}</div>
-        ${node.custom_mesh_name ? `<div class="inspector-meta">Loaded Mesh: ${escapeHtml(node.custom_mesh_name)}</div>` : ''}
+        <details class="more-details"><summary>${t('Source & calibration')}</summary><div class="inspector-meta">${t('System')} · ${escapeHtml(node.body_system_id)}<br>${t('Plugin')} · ${escapeHtml(node.plugin_id)}</div>
+        ${node.custom_mesh_name ? `<div class="inspector-meta">${t('Local mesh')} · ${escapeHtml(node.custom_mesh_name)}</div>` : ''}
+        <div class="upgrade-box"><strong>${t('ALARA guidance')}</strong> ${escapeHtml(node.upgrade_hint)}</div>
+        ${slotShortcut}</details>
         <div class="metric-list">${metricsHtml}</div>
-        <div class="upgrade-box"><strong>ALARA Upgrade Path:</strong> ${escapeHtml(node.upgrade_hint)}</div>
-        ${slotShortcut}
       `;
 
       const slotBtn = $('btn-inspector-slot');
@@ -449,10 +514,10 @@
       el.querySelectorAll('[data-revert-slot]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const sid = btn.getAttribute('data-revert-slot');
-          scene.revertSlotMesh(sid, state.payload);
+          const reverted=scene.revertSlotMesh(sid, state.payload);
           renderLoadedSlots();
-          renderInspector();
-          showToast(`Reverted ${sid} to procedural anatomy.`);
+          explorer.changeMesh(reverted,false);
+          showToast(`Reverted ${sid} to the model.`);
         });
       });
     }
@@ -493,69 +558,30 @@
         renderParetoList(state.payload.pareto_frontier);
       }
       renderLoadedSlots();
+      explorer.refresh();
     }
 
     function updateCalloutsDOM() {
-      const layer = $('hwm-callout-layer');
-      if (!layer) return;
-      if (!state.showCallouts) {
-        if (state.lastCalloutSig !== '') {
-          layer.innerHTML = '';
-          state.lastCalloutSig = '';
-          state.calloutButtons.clear();
-        }
-        return;
-      }
-      const rect = canvas.getBoundingClientRect();
-      const w = rect.width || canvas.clientWidth || 960;
-      const h = rect.height || canvas.clientHeight || 640;
-      const callouts = scene.getProjectedCallouts(camera, w, h);
-      const sig = callouts
-        .map((c) => `${c.component_id}|${c.label}|${c.fidelity_tier}|${c.calibration_status}|${c.selected ? 1 : 0}`)
-        .join(';');
-
-      if (sig !== state.lastCalloutSig) {
-        state.lastCalloutSig = sig;
-        state.calloutButtons.clear();
-        layer.innerHTML = callouts.map((c) => {
-          const isCal = c.calibration_status === 'Subject-Calibrated';
-          const dotColor = isCal ? '#34D399' : '#FCD34D';
-          return `<button class="callout-pill ${c.selected ? 'selected' : ''}" data-callout-id="${escapeHtml(c.component_id)}" style="left:${c.screenX.toFixed(1)}px;top:${c.screenY.toFixed(1)}px;" type="button"><span style="color:${dotColor}">●</span> ${escapeHtml(c.label)} <span class="mono" style="opacity:0.75">[${escapeHtml(c.fidelity_tier)}]</span></button>`;
-        }).join('');
-
-        layer.querySelectorAll('[data-callout-id]').forEach((btn) => {
-          const cid = btn.getAttribute('data-callout-id');
-          state.calloutButtons.set(cid, btn);
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            selectComponent(cid);
-          });
-        });
-      } else {
-        for (let i = 0; i < callouts.length; i++) {
-          const c = callouts[i];
-          const btn = state.calloutButtons.get(c.component_id);
-          if (btn) {
-            btn.style.left = `${c.screenX.toFixed(1)}px`;
-            btn.style.top = `${c.screenY.toFixed(1)}px`;
-          }
-        }
-      }
+      explorer.arrangeLabels();
     }
 
     function selectComponent(componentId) {
       if (!scene.nodeById.has(componentId)) return;
       scene.selectedComponentId = componentId;
       renderInspector();
+      explorer.refresh();
     }
 
     function setScale(level, immediate) {
+      explorer.resetScope();
+
       const s = MathLib.clamp(level | 0, 1, 5);
       state.activeScale = s;
       state.subFocus = null;
       const preset = Scenes5.CAMERA_PRESETS['L' + s];
-      camera.flyTo(preset, immediate ? 0.0 : 0.72);
-      scene.setScale(s, null, Boolean(immediate));
+      explorer.framePreset(preset, immediate);
+      scene.setScale(s, null, Boolean(immediate || state.animationPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+      explorer.defaults(immediate);
       syncLayerSlidersUI();
 
       document.querySelectorAll('.scale-btn').forEach((btn) => {
@@ -578,12 +604,15 @@
     }
 
     function setSubFocus(subFocusId, immediate) {
+      explorer.resetScope();
+
       const key = subFocusId ? `L3_${subFocusId}` : 'L3';
       const preset = Scenes5.CAMERA_PRESETS[key] || Scenes5.CAMERA_PRESETS.L3;
       state.activeScale = 3;
       state.subFocus = subFocusId || null;
-      camera.flyTo(preset, immediate ? 0.0 : 0.68);
-      scene.setScale(3, state.subFocus, Boolean(immediate));
+      explorer.framePreset(preset, immediate);
+      scene.setScale(3, state.subFocus, Boolean(immediate || state.animationPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+      explorer.defaults(immediate);
       syncLayerSlidersUI();
 
       document.querySelectorAll('.scale-btn').forEach((btn) => {
@@ -618,9 +647,13 @@
     }
 
     async function runWhatIfSimulation() {
+      const cycle=++requestCycle;
+      if(state.simTimer)clearTimeout(state.simTimer);
       const iv = readInterventionFromSliders();
       if (isStandalone) {
-        state.payload = applyLocalWhatIfPreview(state.payload, iv);
+        if(cycle!==requestCycle)return state.payload;
+        state.payload = applyLocalWhatIfPreview(baseline, iv);
+        previewStatus('Local what-if preview');
         refreshAllHUD();
         return state.payload;
       }
@@ -632,13 +665,17 @@
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+        if(cycle!==requestCycle)return state.payload;
         if (data && data.payload) {
           state.payload = data.payload;
+          previewStatus('Model simulation');
           refreshAllHUD();
         }
         return state.payload;
-      } catch (err) {
-        state.payload = applyLocalWhatIfPreview(state.payload, iv);
+      } catch {
+        if(cycle!==requestCycle)return state.payload;
+        state.payload = applyLocalWhatIfPreview(baseline, iv);
+        previewStatus('Local what-if preview');
         refreshAllHUD();
         showToast('Offline preview applied (server unreachable).');
         return state.payload;
@@ -679,8 +716,8 @@
         const parsed = MeshLoaders.loadMeshFile(filename, arrayBuffer, null);
         const node = scene.replaceSlotMesh(slotId, parsed, filename);
         renderLoadedSlots();
-        selectComponent(node.component_id);
-        showToast(`Loaded ${filename} into ${slotId} (L2 Subject MRI 3D Mesh · in-memory Zero-PHI).`);
+        explorer.changeMesh(node,true);
+
         return { ok: true, componentId: node.component_id, triangleCount: parsed.triangleCount, format: parsed.format };
       } catch (err) {
         if (errEl) {
@@ -696,7 +733,7 @@
       state.simTime = t;
       camera.update(0.016);
       const { drawItems, particleSystems } = scene.update(0.016, t, state.payload);
-      renderer.renderFrame(camera, drawItems, particleSystems, {
+      explorer.draw(drawItems, particleSystems, {
         time: t,
         floorY: 0.0,
         activeScale: state.activeScale,
@@ -718,19 +755,8 @@
       btn.addEventListener('click', () => setSubFocus(btn.getAttribute('data-subfocus'), false));
     });
 
-    ['skin', 'skeleton', 'muscles', 'organs', 'vasculature', 'nervous'].forEach((layer) => {
-      const inp = $('layer-' + layer);
-      if (inp) {
-        inp.addEventListener('input', () => {
-          const pct = Number(inp.value);
-          scene.setLayerOpacity(layer, pct / 100.0);
-          const out = $('val-layer-' + layer);
-          if (out) out.textContent = `${pct}%`;
-        });
-      }
-    });
-
     const layerPresets = {
+      cardio: OVERVIEW,
       clinical: { skin: 0.58, skeleton: 0.45, muscles: 0.55, organs: 0.45, vasculature: 0.40, nervous: 0.25 },
       xray:     { skin: 0.14, skeleton: 1.00, muscles: 0.10, organs: 0.28, vasculature: 0.55, nervous: 0.45 },
       organs:   { skin: 0.05, skeleton: 0.22, muscles: 0.04, organs: 1.00, vasculature: 1.00, nervous: 0.18 },
@@ -805,26 +831,11 @@
           return;
         }
         if (isStandalone) {
-          // Session preview update in standalone mode
-          if (
-            bodyObj && typeof bodyObj === 'object'
-            && bodyObj.metrics && typeof bodyObj.metrics === 'object'
-            && state.payload && state.payload.scale_views && state.payload.scale_views.L3_organs_fem
-          ) {
-            const m = bodyObj.metrics;
-            if (typeof m.liver_fat_pdff_pct === 'number' && Number.isFinite(m.liver_fat_pdff_pct)) {
-              state.payload.scale_views.L3_organs_fem.liver_fat_pdff_pct = m.liver_fat_pdff_pct;
-            }
-            if (typeof m.fasting_glucose_mg_dl === 'number' && Number.isFinite(m.fasting_glucose_mg_dl)) {
-              state.payload.scale_views.L3_organs_fem.fasting_glucose_mg_dl = m.fasting_glucose_mg_dl;
-            }
-            if (typeof m.resting_hr_bpm === 'number' && Number.isFinite(m.resting_hr_bpm)) {
-              state.payload.scale_views.L3_organs_fem.heart_rate_bpm = m.resting_hr_bpm;
-            }
-            refreshAllHUD();
-          }
-          if (assimFeedback) {
-            assimFeedback.textContent = 'Applied in-memory session preview (launch `hwm studio` for persistent Kalman TwinStore assimilation).';
+          const applied=previewObservation(bodyObj);
+          if(assimFeedback){
+            assimFeedback.textContent=applied
+              ? 'Previewed '+applied+' supported measurements for this session. Calibration is unchanged.'
+              : 'No supported numeric values. Try resting heart rate, fasting glucose or liver fat.';
             assimFeedback.classList.remove('hidden');
           }
           return;
@@ -838,7 +849,10 @@
           const data = await res.json();
           if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
           if (data.payload) {
-            state.payload = data.payload;
+            requestCycle++;
+            if(state.simTimer)clearTimeout(state.simTimer);
+            baseline=state.payload=data.payload;
+            previewStatus('');
             refreshAllHUD();
           }
           const obsN = data.report ? data.report.observations_ingested : 0;
@@ -864,7 +878,7 @@
           window.location.href = `${apiBase}/api/export/html`;
           return;
         }
-        const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+        const blob = new Blob([explorer.snapshotHtml()], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -903,75 +917,24 @@
       });
     }
 
-    // Camera controls & ray-picking on canvas
-    let dragging = false;
-    let panMode = false;
-    let downX = 0, downY = 0, lastX = 0, lastY = 0;
 
-    canvas.addEventListener('pointerdown', (e) => {
-      dragging = true;
-      panMode = e.button === 2 || e.shiftKey;
-      downX = lastX = e.clientX;
-      downY = lastY = e.clientY;
+    const explorer = createExplorer({
+      state, loadedPayload, scene, camera, canvas, renderer, setScale, setSubFocus, selectComponent, setAnimationPaused, animate,
+      syncLayerSlidersUI, refreshAllHUD, renderFrameNow, showToast, isStandalone, updateModeBadges, updatePreviewLabels:()=>previewStatus(previewMode),
     });
-    window.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      const dx = e.clientX - lastX;
-      const dy = e.clientY - lastY;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      if (panMode) {
-        camera.pan(dx, dy);
-      } else {
-        camera.orbit(-dx * 0.0085, dy * 0.0075);
-      }
-    });
-    window.addEventListener('pointerup', (e) => {
-      if (!dragging) return;
-      dragging = false;
-      const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
-      if (dist < 5 && e.target === canvas) {
-        const rect = canvas.getBoundingClientRect();
-        const ray = camera.pickRay(e.clientX, e.clientY, rect);
-        const hit = scene.pickNode(ray.origin, ray.direction);
-        if (hit && hit.node) {
-          selectComponent(hit.node.component_id);
-        }
-      }
-    });
-    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-    canvas.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      camera.zoom(e.deltaY > 0 ? 1.10 : 0.91);
-    }, { passive: false });
-
-    const resetBtn = $('btn-reset-cam');
-    if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        if (state.activeScale === 3 && state.subFocus) setSubFocus(state.subFocus, false);
-        else setScale(state.activeScale, false);
-      });
-    }
-    const calloutBtn = $('btn-toggle-callouts');
-    if (calloutBtn) {
-      calloutBtn.addEventListener('click', () => {
-        state.showCallouts = !state.showCallouts;
-        calloutBtn.textContent = `Labels: ${state.showCallouts ? 'On' : 'Off'}`;
-        updateCalloutsDOM();
-      });
-    }
 
     // Boot HUD & start render loop
     updateModeBadges();
     syncSlidersFromPayload();
     setScale(1, true);
     refreshAllHUD();
-    renderFrameNow(0.5);
+    renderFrameNow(explorer.init());
 
     function scheduleNextFrame(renderMs) {
       if (state.animationPaused || typeof requestAnimationFrame !== 'function') return;
-      if (state.isSoftwareRenderer || renderMs > 45) {
-        const delay = Math.max(180, Math.min(500, Math.round(Math.max(renderMs, 75) * 2.5)));
+      if (!explorer.needsAnimation())return;
+      if (!explorer.inMotion() && (state.isSoftwareRenderer || renderMs > 45)) {
+        const delay = Math.max(55, Math.min(300, Math.round(Math.max(renderMs, 22) * 1.1)));
         if (state.paceTimer !== null) clearTimeout(state.paceTimer);
         state.paceTimer = setTimeout(() => {
           state.paceTimer = null;
@@ -987,19 +950,19 @@
     function animate(ts) {
       state.rafId = null;
       if (state.animationPaused) return;
-      const dt = state.lastTs ? Math.min((ts - state.lastTs) * 0.001, 0.1) : 0.016;
+      const dt = state.lastTs ? Math.min((ts - state.lastTs) * 0.001, 0.35) : 0.016;
       state.lastTs = ts;
       state.simTime += dt;
       const t0 = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
       camera.update(dt);
       const { drawItems, particleSystems } = scene.update(dt, state.simTime, state.payload);
-      renderer.renderFrame(camera, drawItems, particleSystems, {
+      explorer.draw(drawItems, particleSystems, {
         time: state.simTime,
         floorY: 0.0,
         activeScale: state.activeScale,
         loadedMeshes: Array.from(scene.customMeshes.keys()),
       });
-      if (renderer.stats.frameCount % 3 === 0) {
+      if (renderer.stats.frameCount % 3 === 0 || camera._fly || state.isSoftwareRenderer || !explorer.needsAnimation()) {
         updateCalloutsDOM();
       }
       const t1 = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
@@ -1027,7 +990,7 @@
     }
 
     const studioAPI = {
-      isWebGL2Ready: () => Boolean(renderer && renderer.gl && !renderer.isFallback && renderer.shaderErrors.length === 0),
+      isWebGL2Ready: () => Boolean(renderer && renderer.gl && !renderer.contextLost && !renderer.isFallback && renderer.shaderErrors.length === 0),
       getActiveScale: () => state.activeScale,
       getSubFocus: () => state.subFocus,
       setScale,
@@ -1035,6 +998,7 @@
       setLayerOpacity: (layer, value) => {
         scene.setLayerOpacity(layer, value);
         syncLayerSlidersUI();
+        explorer.refresh();
       },
       selectComponent,
       getSelectedComponent: () => {
@@ -1063,9 +1027,15 @@
       }),
       getDiagnostics: () => renderer.getDiagnostics(),
       loadMeshArrayBuffer,
-      revertSlotMesh: (slotId) => scene.revertSlotMesh(slotId, state.payload),
+      revertSlotMesh: slotId => {
+        const node=scene.revertSlotMesh(slotId, state.payload);
+        renderLoadedSlots();
+        explorer.changeMesh(node,false);
+        return node;
+      },
       renderFrameNow,
-      setAnimationPaused,
+      setAnimationPaused: explorer.pause,
+      explorer: explorer.api,
     };
 
     if (typeof window !== 'undefined') {

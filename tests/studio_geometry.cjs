@@ -1,0 +1,241 @@
+// Run with Node via test_studio_explorer.py. No DOM or GPU required.
+'use strict';
+
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const dir = path.resolve(__dirname, '../src/human_worldmodel/studio3d/assets');
+
+for (const file of ['math', 'atlas_data', 'studio_locale', 'skin_model', 'atlas_renderer', 'anatomy_book']) {
+  require(path.join(dir, 'hwm_' + file + '.js'));
+}
+const { AtlasData, AtlasRenderer, Skin, AnatomyBook, Math: math } = globalThis.HWMStudio;
+const { decodeAtlas, refGroups, sectionTriangles } = AtlasRenderer;
+const { REF_INDEX, MOTION_PARTS } = AtlasData;
+
+function checkGeometry(part, mesh) {
+  const { start, vertex, n, m, id, key } = part;
+  assert.ok(n >= 3 && m > 0, key);
+  assert.ok(part.bounds.center.every(Number.isFinite), key);
+  assert.ok(
+    part.bounds.size.every((x) => x >= 0 && Number.isFinite(x)),
+    key,
+  );
+  for (let i = start; i < start + m * 3; ++i) {
+    const v = mesh.indices[i];
+    assert.ok(v >= vertex && v < vertex + n, key + ' references a vertex from another part');
+  }
+  for (let v = vertex; v < vertex + n; ++v) {
+    assert.equal(mesh.uvs[v * 2], id, key + ' picking ID');
+    const light = mesh.uvs[v * 2 + 1];
+    assert.ok(0 <= light && light <= 1, key);
+  }
+}
+
+function checkAtlas(moving) {
+  const atlas = decodeAtlas(moving);
+  const keys = new Set();
+  for (const [group, batch] of atlas.groups) {
+    assert.ok(Object.hasOwn(refGroups, group), group);
+    const mesh = batch.geometry;
+    assert.equal(mesh.positions.length, 3 * batch.count);
+    assert.equal(mesh.normals.length, mesh.positions.length);
+    assert.equal(mesh.indices.length, 3 * batch.triangles);
+    assert.ok(mesh.positions.every(Number.isFinite));
+    assert.ok(mesh.normals.every(Number.isFinite));
+    for (const part of batch.parts) {
+      const [key, name, fma, scope] = REF_INDEX[part.id - 1];
+      assert.deepEqual([part.key, part.name, part.fma, part.group], [key, name, fma, scope]);
+      assert.ok(name && !keys.has(key), key);
+      keys.add(key);
+      checkGeometry(part, mesh);
+    }
+  }
+  assert.equal(keys.size, moving ? MOTION_PARTS.filter(([, f]) => f > 0).length : 2234);
+  return atlas;
+}
+
+const ref = checkAtlas(false);
+const reduced = checkAtlas(true);
+assert.equal(REF_INDEX.length, 2234);
+assert.equal(MOTION_PARTS.length, REF_INDEX.length);
+const triangleCount = (atlas) => atlas.parts.reduce((n, p) => n + p.m, 0);
+assert.ok(triangleCount(reduced) < triangleCount(ref) * 0.25);
+assert.ok(triangleCount(ref) > 1_000_000);
+// The isolated study is drawn from a different reconstruction. Never
+// register its meshes in the whole-body or motion render batches.
+ref.lungs = AtlasRenderer.pulmonaryStudy();
+const lungs = ref.lungs.parts;
+assert.equal(lungs.length, 7);
+assert.equal(triangleCount(ref.lungs), 92680);
+assert.equal(lungs.filter(p=>p.isLobe).length, 5);
+assert.deepEqual(lungs.map(p=>p.key), AnatomyBook.GROUPS.organ_lungs);
+for (const [i,p] of lungs.entries()) {
+  assert.equal(p.id, ref.parts.length + i + 1);
+  assert.ok(p.lungStudy && p.key === p.group);
+  assert.ok(!ref.groups.has(p.group) && !reduced.groups.has(p.group));
+  assert.ok(Object.hasOwn(refGroups,p.group));
+  assert.equal(AnatomyBook.nodeOf(p),'organ_lungs');
+  assert.equal(p.isLobe,Math.hypot(...p.offset)>0);
+  if(p.isLobe)assert.equal(p.bounds.center[0]<0,p.key.includes('right'));
+  checkGeometry(p,p.geometry);
+  for(let axis=0;axis<3;axis++){
+    assert.ok(Math.abs(p.splitBounds.center[axis]-p.bounds.center[axis]-p.offset[axis])<1e-6);
+    const cap=sectionTriangles(p.geometry,[p],axis,p.bounds.center[axis]);
+    assert.ok(cap.length>0&&cap.length%12===0,p.key+' section axis '+axis);
+    for(let j=3;j<cap.length;j+=4)assert.equal(cap[j],p.id);
+  }
+}
+for (const [name,groups] of Object.entries(AnatomyBook.GROUPS)) {
+  const source=name==='organ_lungs'?ref.lungs.groups:ref.groups;
+  for (const group of groups) assert.ok(source.has(group), group);
+}
+
+const skinId=REF_INDEX.length + lungs.length + 1;
+ref.tissue = Skin.buildSkinModel(skinId);
+assert.equal(ref.tissue.size, 12);
+for (const part of ref.tissue.values()) {
+  assert.ok(part.skinStudy && part.id >= skinId);
+  checkGeometry(part, part.geometry);
+}
+const mobileSkin = Skin.buildSkinModel(skinId, true);
+let simpleTriangles = 0;
+let skinTriangles = 0;
+for (const [key, part] of ref.tissue) {
+  const small = mobileSkin.get(key);
+  assert.equal(part.id, small.id);
+  checkGeometry(small, small.geometry);
+  simpleTriangles += small.m;
+  skinTriangles += part.m;
+  for (const solid of part.sections) {
+    assert.equal(solid.id, part.id);
+    assert.ok(solid.start >= 0 && solid.start + 3 * solid.m <= part.geometry.indices.length, key);
+  }
+}
+assert.ok(simpleTriangles < skinTriangles / 3);
+assert.ok(ref.tissue.get('skin-follicle').bounds.min[2] < -0.001);
+assert.ok(ref.tissue.get('skin-follicle').detailBounds.min[2] > 0);
+const fat = ref.tissue.get('skin-subcutis');
+assert.ok(fat.sections.length > 100);
+for (let axis = 0; axis < 3; axis++) {
+  const cut = sectionTriangles(fat.geometry, [fat], axis, fat.bounds.center[axis]);
+  assert.ok(cut.length && cut.length % 12 === 0);
+  assert.ok(cut.every(Number.isFinite));
+  for (let i = 3; i < cut.length; i += 4) assert.equal(cut[i], fat.id);
+}
+const catalog = AnatomyBook.makeCatalog({ nodes: [] }, ref);
+for (const [query, key] of [
+  ['FJ2420', 'FJ2420'],
+  ['Mitral valve', 'FJ2420'],
+  ['승모판', 'FJ2420'],
+  ['왼쪽가자미근', 'FJ1437M'],
+  ['FMA:22559', 'FJ1437M'],
+  ['fj 1437m', 'FJ1437M'],
+  ['왼쪽 콩팥', 'FJ3145'],
+  ['오른쪽넙다리뼈', 'FJ3365'],
+  ['담낭관', 'FJ3080'],
+  ['left 내경동맥','FJ1682M'],
+  ['모낭', 'skin-follicle'],
+  ['땀샘', 'skin-sweat'],
+  ['우중엽','lung-right-middle'],
+  ['FMA7371','lung-left-lower'],
+  ['Left upper lobe','lung-left-upper'],
+  ['LefT KidNeY', 'FJ3145'],
+]) {
+  assert.ok(
+    catalog.search(query).some((hit) => hit.key === key),
+    query,
+  );
+}
+assert.equal(catalog.book.get('FJ2420').part.name, 'Anterior leaflet of mitral valve');
+assert.equal(catalog.book.get('FJ3145').part.group, 'kidney');
+assert.equal(catalog.book.get('FJ1858').part.group, 'liver');
+assert.equal(catalog.book.get('FJ1742').part.group, 'white matter');
+for (const {ko,key,part} of catalog.entries) {
+  assert.ok(ko && /[가-힣]/.test(ko),key);
+  if (!part.skinStudy) assert.ok(part.name && part.fma && part.key===key);
+}
+assert.equal(catalog.book.get('FJ3080').scope,'bile');
+assert.ok(catalog.search('간').every(entry=>!entry.ko.includes('늑간근')));
+assert.ok(catalog.search('심실').every(entry=>entry.scope!=='ventricles'));
+assert.equal(catalog.search('위')[0].key,'FJ2564');
+assert.ok(catalog.search('위').every(item=>item.scope!=='muscle'));
+assert.equal(catalog.search('간')[0].scope,'liver');
+assert.equal(AnatomyBook.nodeOf(catalog.book.get('FJ2420').part), 'organ_heart');
+assert.equal(AnatomyBook.nodeOf(catalog.book.get('skin-sweat').part), null);
+
+// Multi-part stops use a single atlas batch. Each leaflet keeps its own ID.
+assert.equal(AnatomyBook.heartPath.length, 12);
+for (const [i, step] of AnatomyBook.heartPath.entries()) {
+  const structures = step.keys.map((id) => catalog.book.get(id).part);
+  assert.equal(new Set(structures.map((p) => p.group)).size, 1, step.en);
+  assert.ok(structures.every((p) => AnatomyBook.nodeOf(p) === 'organ_heart'));
+  assert.equal(new Set(structures.map((p) => p.id)).size, step.keys.length);
+  assert.equal(step.oxygenated, i >= 6);
+  assert.ok(step.ko && step.en && step.detail && step.explanation);
+}
+assert.deepEqual(AnatomyBook.heartPath[2].keys, ['FJ2421', 'FJ2433', 'FJ2436']);
+assert.deepEqual(AnatomyBook.heartPath[8].keys, ['FJ2420', 'FJ2432']);
+
+// A hollow cube cut through the middle has a hole in its cap.
+// Test area as well as vertex location and picking ID, on all three axes.
+const box = [-1, -1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, 1, 1, -1, 1, 1, 1, 1, -1, 1, 1];
+const faces = [
+  0, 1, 2, 0, 2, 3, 5, 4, 7, 5, 7, 6, 0, 4, 5, 0, 5, 1, 1, 5, 6, 1, 6, 2, 2, 6, 7, 2, 7, 3, 3, 7, 4, 3, 4, 0,
+];
+const shell = {
+  positions: new Float32Array([...box, ...box.map((x) => x * 0.5)]),
+  indices: new Uint32Array([...faces, ...faces.map((i) => i + 8)]),
+};
+const part = { key: 'hollow', id: 71, start: 0, m: 24, bounds: math.computeBounds(shell.positions) };
+for (let axis = 0; axis < 3; ++axis) {
+  for (const [depth, expected] of [
+    [0, 3],
+    [0.25, 3],
+    [-0.75, 4],
+    [1.25, 0],
+  ]) {
+    const cap = sectionTriangles(shell, [part], axis, depth);
+    let area = 0;
+    const x = (axis + 1) % 3,
+      y = (axis + 2) % 3;
+    for (let i = 0; i < cap.length; i += 12) {
+      for (const j of [i, i + 4, i + 8]) {
+        assert.equal(cap[j + axis], depth);
+        assert.equal(cap[j + 3], part.id);
+      }
+      const diff = (n, k) => cap[i + 4 * n + k] - cap[i + k];
+      area += Math.abs(diff(1, x) * diff(2, y) - diff(1, y) * diff(2, x)) * 0.5;
+    }
+    assert.ok(Math.abs(area - expected) < 1e-6, [axis, depth, area, expected].join('/'));
+  }
+}
+assert.equal(sectionTriangles(shell, [{ ...part, key: 'FJ3553' }], 0, 0).length, 0);
+
+// Pick rays must still hit the target when toolbars shift the projection.
+const cam = new math.OrbitCamera({ target: [0, 0, 0], radius: 2, yaw: 0, pitch: 0 });
+const rect = { left: 37, top: 11, width: 720, height: 580 };
+for (const [top, bottom] of [
+  [0, 0],
+  [30, 155],
+  [130, 48],
+]) {
+  cam.setFrameInsets(top, bottom, rect.height);
+  const ray = cam.pickRay(rect.left + rect.width / 2, rect.top + (rect.height + top - bottom) / 2, rect);
+  assert.ok(Math.hypot(ray.direction[0], ray.direction[1]) < 1e-5 && ray.direction[2] < -0.999);
+}
+
+// A vertical view still has a stable screen up direction. Panning along it
+// moves the look-at point within the section, without changing its depth.
+for(const pitch of [Math.PI/2,-Math.PI/2,0.7,-0.6]){
+  const camera = new math.OrbitCamera({target:[0,0,0],radius:1.5,yaw:.65,pitch});
+  const eye = camera.getEyePosition();
+  const up = camera.getUpDirection();
+  const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  assert.ok(Math.abs(dot(eye,up)) < 1e-6);
+  assert.ok(camera.getViewProjMatrix(1.2).every(Number.isFinite));
+  camera.pan(0,12);
+  assert.ok(Math.abs(dot(eye,camera.target)) < 1e-6);
+  assert.ok(dot(up,camera.target) > 0);
+  const hit = camera.pickRay(300,250,{left:0,top:0,width:600,height:500});
+  assert.ok(dot(eye,hit.direction)<-1.499);
+}

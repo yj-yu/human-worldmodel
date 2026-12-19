@@ -1,0 +1,1623 @@
+(function (root) {
+  'use strict';
+  const studio = (root.HWMStudio = root.HWMStudio || {});
+
+  const MathLib = studio.Math;
+  const { refGroups } = studio.AtlasRenderer;
+  const { language, t } = studio.Language;
+  const { icon, shortName, STUDIO_LAYERS, HEART_GROUPS, GROUPS } = studio.AnatomyBook;
+  function studioControls(ctx) {
+    const {
+      $,
+      all,
+      on,
+      press,
+      ui,
+      ref,
+      catalog,
+      shell,
+      small,
+      reduce,
+      scene,
+      state,
+      camera,
+      canvas,
+      refresh,
+      syncSection,
+      syncLayers,
+      refreshFrame,
+      setSheet,
+      switchTab,
+      readings,
+      choose,
+      tap,
+      visit,
+      pick,
+      fit,
+      fly,
+      restoreView,
+      framePreset,
+      activeCamera,
+      focus,
+      isolate,
+      defaults,
+      setScale,
+      changeCut,
+      setAnimationPaused,
+      canUseMesh,
+      syncLayerSlidersUI,
+    } = ctx;
+    const query = $('find'),
+      list = $('matches'),
+      modal = $('help-dialog');
+    let cursor = -1,
+      results = [],
+      rowCount = 0;
+    function closeSearch() {
+      cursor = -1;
+      list.hidden = true;
+      query.setAttribute('aria-expanded', 'false');
+      query.removeAttribute('aria-activedescendant');
+    }
+    function highlight(index) {
+      const options = [...list.querySelectorAll('[role=option]')];
+      if (!options.length) return;
+      if (cursor >= 0 && options[cursor]) options[cursor].setAttribute('aria-selected', 'false');
+      cursor = (index + options.length) % options.length;
+      options[cursor].setAttribute('aria-selected', 'true');
+      query.setAttribute('aria-activedescendant', options[cursor].id);
+      options[cursor].scrollIntoView({ block: 'nearest' });
+    }
+    function resultButton(item, id) {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'catalog-row';
+      el.dataset.key = item.key;
+      const caption = document.createElement('span');
+      caption.textContent = language.primary(item);
+      const note = document.createElement('small');
+      note.textContent = item.code ? t('Open this view') : language.subtitle(item);
+      el.append(caption, note);
+      el.insertAdjacentHTML('beforeend', icon('arrow'));
+      if (id !== undefined) {
+        el.id = 'hit-' + id;
+        el.setAttribute('role', 'option');
+        el.setAttribute('aria-selected', 'false');
+        el.tabIndex = -1;
+      }
+      el.addEventListener('click', () => {
+        if (item.code ? ctx.codes.open(item.code) : visit(item.key)) {
+          query.value = '';
+          query.blur();
+        }
+      });
+      return el;
+    }
+    function appendResults() {
+      const limit = Math.min(rowCount + 32, results.length);
+      const frag = document.createDocumentFragment();
+      while (rowCount < limit) {
+        frag.append(resultButton(results[rowCount], rowCount));
+        rowCount++;
+      }
+      list.append(frag);
+    }
+    function search() {
+      const code = query.value.trim();
+      const preset = ctx.codes.read(code);
+      if (preset) {
+        const item = catalog.book.get(preset.part || preset.component || 'dermal_shell');
+        results = [{ ...item, code }];
+      } else results = catalog.search(query.value);
+      rowCount = 0;
+      cursor = -1;
+      const status = document.createElement('div');
+      status.className = 'results-note';
+      status.textContent = !query.value
+        ? t('Suggested structures')
+        : results.length === 0
+          ? t('No matching structures')
+          : results.length.toLocaleString('en') + (language.ko ? '개 결과' : ' matches');
+      list.replaceChildren(status);
+      query.setAttribute('aria-expanded', 'true');
+      list.hidden = false;
+      list.scrollTop = 0;
+      appendResults();
+      highlight(0);
+    }
+    function openSearch() {
+      if (small.matches) setSheet('index');
+      clearPanels(false);
+      query.focus();
+      query.select();
+      search();
+    }
+    function setupSearch() {
+      query.addEventListener('input', (e) => {
+        if (!e.isComposing) search();
+      });
+      query.addEventListener('compositionend', search);
+      query.addEventListener('focus', search);
+      query.addEventListener('keydown', (e) => {
+        if (e.isComposing) return;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (list.hidden) search();
+          else {
+            if (cursor === rowCount - 1 && rowCount < results.length && e.key === 'ArrowDown') appendResults();
+            highlight(cursor + (e.key === 'ArrowDown' ? 1 : -1));
+          }
+        } else if (e.key === 'Enter' && !list.hidden && cursor >= 0) {
+          e.preventDefault();
+          $('hit-' + cursor)?.click();
+        } else if (e.key === 'Escape') {
+          e.stopPropagation();
+          e.preventDefault();
+          closeSearch();
+          query.blur();
+        } else if (e.key === 'Tab') closeSearch();
+      });
+      list.addEventListener('scroll', () => {
+        if (list.scrollHeight - list.scrollTop < list.clientHeight + 75 && rowCount < results.length)
+          appendResults();
+      });
+      document.addEventListener('pointerdown', (e) => {
+        if (!e.target.closest('.search,#matches')) closeSearch();
+        if (!e.target.closest('.stage-title')) $('view-menu').hidden = true;
+      });
+      const index = $('structure-list');
+      $('catalogue').open = !ref;
+      index.replaceChildren();
+      const count = document.createElement('div');
+      count.className = 'results-note';
+      count.textContent = ref
+        ? ref.parts.length.toLocaleString('en') + ' reference meshes · Search by name or ID'
+        : 'Explore model components';
+      index.append(count);
+      const clusters = new Map();
+      for (const e of catalog.entries) {
+        const id = e.part
+          ? e.scope
+          : { L1: 'Overview', L2: 'Movement', L3: 'Organs & FEM', L4: 'Neural', L5: 'Cellular' }[e.scope];
+        if (!clusters.has(id)) clusters.set(id, []);
+        clusters.get(id).push(e);
+      }
+      for (const [title, items] of clusters) {
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        const span = document.createElement('span');
+        span.textContent = items.length;
+        const name = document.createElement('b');
+        name.dataset.region = title;
+        name.textContent = language.region(title);
+        summary.append(name, span);
+        details.append(summary);
+        details.addEventListener('toggle', () => {
+          if (!details.open || details.children.length > 1) return;
+          const frag = document.createDocumentFragment();
+          for (const row of items) frag.append(resultButton(row));
+          details.append(frag);
+        });
+        index.append(details);
+      }
+    }
+    function leaveSolo() {
+      if (state.activeScale === 5 || (state.subFocus && !ui.functional)) {
+        const targets = { ...scene.targetLayerOpacities };
+        if (state.activeScale === 5) setScale(1, true);
+        else {
+          setScale(state.activeScale, true);
+          for (const [k, v] of Object.entries(targets)) scene.setLayerOpacity(k, v);
+        }
+      }
+      ui.only = null;
+      ui.where = null;
+    }
+    function bindLayers() {
+      const el = $('layer-rows');
+      el.replaceChildren();
+      for (const [k, name, color] of STUDIO_LAYERS) {
+        const row = document.createElement('div');
+        row.className = 'layer';
+        row.style.setProperty('--layer', color);
+        row.innerHTML =
+          '<button class="layer-icon" data-solo="' +
+          k +
+          '" title="Only ' +
+          name +
+          '" aria-label="Only ' +
+          name +
+          '">' +
+          icon(k) +
+          '</button>' +
+          '<label for="layer-' +
+          k +
+          '">' +
+          name +
+          '</label><output id="val-layer-' +
+          k +
+          '"></output>' +
+          '<input type="range" id="layer-' +
+          k +
+          '" min="0" max="100" step="1">' +
+          '<button id="eye-' +
+          k +
+          '" aria-label="Toggle ' +
+          name +
+          '" title="Toggle ' +
+          name +
+          '"></button>';
+        el.append(row);
+        const input = $('layer-' + k);
+        let last = 1;
+        function change(v) {
+          leaveSolo();
+          scene.setLayerOpacity(k, v);
+          if (v > 0) last = v;
+          syncLayerSlidersUI();
+          refresh();
+        }
+        on('eye-' + k, () => change(scene.targetLayerOpacities[k] > 0.005 ? 0 : last));
+        input.oninput = () => change(+input.value / 100);
+        row.querySelector('[data-solo]').onclick = () => {
+          leaveSolo();
+          for (const [l] of STUDIO_LAYERS) scene.setLayerOpacity(l, l === k ? 1 : 0);
+          const next = {
+            skin: 'dermal_shell',
+            skeleton: 'skeleton_spine',
+            muscles: 'muscle_quadriceps',
+            organs: 'organ_heart',
+            vasculature: 'vasculature_aorta_vc',
+            nervous: 'brain_cortex',
+          };
+          choose(next[k]);
+          syncLayerSlidersUI();
+          refresh();
+        };
+      }
+      const tissueRows = $('tissue-rows');
+      tissueRows.replaceChildren();
+      if (ref)
+        for (const p of ref.tissue.values()) {
+          const row = document.createElement('div');
+          row.dataset.tissue = p.key;
+          row.style.setProperty('--tint', p.color);
+          const detail = document.createElement('button'),
+            eye = document.createElement('button');
+          detail.textContent = p.name;
+          eye.setAttribute('aria-label', 'Toggle ' + p.name);
+          row.append(detail, eye);
+          tissueRows.append(row);
+          detail.onclick = () => {
+            ui.only = null;
+            ui.hiddenTissues.delete(p.key);
+            tap(p.key);
+            setSheet(null);
+          };
+          eye.onclick = () => {
+            ui.only = null;
+            if (ui.hiddenTissues.has(p.key)) ui.hiddenTissues.delete(p.key);
+            else ui.hiddenTissues.add(p.key);
+            refresh();
+          };
+        }
+      on('reset-layers', () => {
+        if (ctx.lung.active()) {
+          ctx.lung.change('surface', true);
+          return;
+        }
+        if (state.activeScale === 5) {
+          ctx.cell.setMode(false);
+          return;
+        }
+        if (ui.study) {
+          ui.hiddenTissues.clear();
+          ui.inside = false;
+          ui.only = null;
+          ui.part = null;
+          ui.focus = null;
+          ui.free = false;
+          framePreset(activeCamera());
+          refresh();
+          return;
+        }
+        ui.only = null;
+        ui.where = null;
+        scene.setScale(state.activeScale, state.subFocus, true);
+        defaults(true);
+        syncLayerSlidersUI();
+        refresh();
+      });
+      all('[data-layer-preset]').forEach((btn) => {
+        btn.addEventListener('click', leaveSolo, true);
+        btn.addEventListener('click', () => {
+          syncLayers();
+          refresh();
+        });
+      });
+      all('[data-panel]').forEach((b) => (b.onclick = () => switchTab(b.dataset.panel)));
+      all('[data-read]').forEach((b) => (b.onclick = () => readings(b.dataset.read)));
+      all('button[data-sheet]').forEach(
+        (b) =>
+          (b.onclick = (event) => {
+            const id = b.dataset.sheet;
+            if (id === ui.sheet) setSheet(null);
+            else {
+              setSheet(id);
+              if (event.detail === 0) {
+                const focusTarget = {
+                  index: 'find',
+                  inspect: 'close-inspect',
+                  layers: 'reset-layers',
+                  simulate: 'btn-run-simulate',
+                };
+                $(focusTarget[id])?.focus({ preventScroll: true });
+              }
+            }
+          }),
+      );
+      all('.scale-btn,[data-subfocus]').forEach((b) =>
+        b.addEventListener('click', () => {
+          ui.history.splice(0);
+          closeSearch();
+          setSheet(null);
+          readings('metrics');
+          refresh();
+        }),
+      );
+      on('shade', () => setSheet(null));
+      on('close-inspect', () => {
+        if (small.matches) setSheet(null);
+        else {
+          ui.hideRight = true;
+          refresh();
+        }
+      });
+      on('reopen', () => {
+        ui.hideRight = false;
+        refresh();
+      });
+      small.addEventListener('change', () => {
+        setSheet(null);
+        clearPanels(false);
+      });
+      on('tap-label', () => setSheet('inspect'));
+      on('tap-dismiss', () => {
+        $('mobile-selection').hidden = true;
+      });
+      on('tap-focus', focus);
+      on('tap-isolate', isolate);
+      on('focus', focus);
+      on('isolate', isolate);
+      on('restore', restoreView);
+    }
+    function clearPanels(value) {
+      shell.classList.toggle('clear', value);
+      press($('clear-view'), value);
+      if (value) setSheet(null);
+      refreshFrame();
+    }
+    function pause(value) {
+      const settling = !!(camera._fly || ui.rotate || ui.motion);
+      if (value) {
+        // A paused mid-flight camera must settle at full detail.
+        if (camera._fly) camera.update(camera._fly.duration);
+        if (ui.rotate) rotate(false);
+      }
+      setAnimationPaused(!!value);
+      press($('freeze'), value);
+      $('freeze').innerHTML = icon(value ? 'play' : 'pause');
+      const hint = t(value ? 'Resume simulation motion' : 'Pause simulation motion');
+      $('freeze').setAttribute('aria-label', hint);
+      $('freeze').title = hint + ' (Space)';
+      if (!value || settling) refreshFrame();
+    }
+    function rotate(value) {
+      ui.rotate = value;
+      if (value && state.animationPaused) pause(false);
+      press($('rotate'), ui.rotate);
+      refreshFrame();
+    }
+    function reset() {
+      ui.free = false;
+      rotate(false);
+      if (ui.focus) fit(ui.focus);
+      else framePreset(activeCamera());
+    }
+    let settle = 0;
+    function moving() {
+      ui.motion = true;
+      clearTimeout(settle);
+      settle = setTimeout(() => {
+        ui.motion = false;
+        refreshFrame();
+      }, 150);
+    }
+    function zoom(factor) {
+      moving();
+      camera.zoom(factor);
+      ui.free = true;
+      refreshFrame();
+    }
+    function bindView() {
+      on('angle', () => {
+        $('view-menu').hidden = !$('view-menu').hidden;
+      });
+      all('[data-view]').forEach(
+        (btn) =>
+          (btn.onclick = () => {
+            rotate(false);
+            fly({
+              yaw: ((Number(btn.dataset.view) || 0) * Math.PI) / 180,
+              pitch: (+(btn.dataset.pitch || 0) * Math.PI) / 180,
+            });
+            $('view-menu').hidden = true;
+          }),
+      );
+      on('btn-toggle-callouts', () => {
+        state.showCallouts = !state.showCallouts;
+        press($('btn-toggle-callouts'), state.showCallouts);
+        refreshFrame();
+      });
+      on('clear-view', () => clearPanels(!shell.classList.contains('clear')));
+      on('rotate', () => rotate(!ui.rotate));
+      on('btn-reset-cam', reset);
+      on('zoom-in', () => zoom(0.81));
+      on('zoom-out', () => zoom(1.23));
+      on('freeze', () => pause(!state.animationPaused));
+      on('ctx', () => {
+        ui.context = !ui.context;
+        syncSection();
+      });
+      on('cut', () => {
+        changeCut(!ui.cut);
+        refresh();
+      });
+      on('close-cut', () => {
+        changeCut(false);
+        refresh();
+      });
+      $('slice-depth').oninput = (e) => {
+        ui.depth = Number(e.target.value) / 100;
+        moving();
+        syncSection();
+      };
+      all('[data-axis]').forEach(
+        (b) =>
+          (b.onclick = () => {
+            ui.axis = Number(b.dataset.axis);
+            syncSection();
+            ctx.faceCut();
+          }),
+      );
+      on('flip', () => {
+        ui.flip = !ui.flip;
+        syncSection();
+        ctx.faceCut();
+      });
+      on('btn-help', () => modal.showModal());
+      modal.querySelector('button').onclick = () => modal.close();
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.close();
+      });
+      let lastAspect = 0;
+      new ResizeObserver(() => {
+        const aspect = canvas.clientWidth / Math.max(1, ctx.frameArea.clientHeight);
+        if (!ui.free) ui.restoredBasis = 0;
+        if (!camera._fly && ui.free && ui.restoredBasis && canUseMesh()) {
+          const current = frameBasis(ctx);
+          if (Math.abs(ui.restoredBasis - current) > 0.000001) camera.zoom(ui.restoredBasis / current);
+          ui.restoredBasis = current;
+        }
+        if (!camera._fly && !ui.free && Math.abs(aspect - lastAspect) > 0.001) {
+          const yaw = camera.azimuth,
+            pitch = camera.elevation;
+          if (ui.focus) fit(ui.focus, true);
+          else framePreset(activeCamera(), true);
+          camera.orbit(yaw - camera.azimuth, pitch - camera.elevation);
+        }
+        lastAspect = aspect;
+        refreshFrame();
+      }).observe(ctx.frameArea);
+    }
+    function bindGestures() {
+      const pointers = new Map();
+      function pinch() {
+        const [a, b] = pointers.values();
+        return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, r: Math.max(2, Math.hypot(a.x - b.x, a.y - b.y)) };
+      }
+      function pan(dx, dy) {
+        const k = (2 * Math.tan(camera.fovY / 2)) / (Math.max(1, ctx.frameArea.clientHeight) * 0.0022);
+        camera.pan(k * dx, k * dy);
+      }
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+      canvas.addEventListener('pointerdown', (e) => {
+        const x = e.clientX,
+          y = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+        pointers.set(e.pointerId, { x, y, x0: x, y0: y, drag: false, pan: e.button !== 0 || e.shiftKey });
+        if (pointers.size > 1) for (const p of pointers.values()) p.drag = true;
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        const p = pointers.get(e.pointerId);
+        if (!p) return;
+        const x = e.clientX,
+          y = e.clientY;
+        if (!p.drag && Math.hypot(x - p.x0, y - p.y0) < 4) return;
+        p.drag = true;
+        ui.free = true;
+        moving();
+        if (ui.rotate) rotate(false);
+        if (pointers.size === 2) {
+          const before = pinch();
+          p.x = x;
+          p.y = y;
+          const after = pinch();
+          zoom(before.r / after.r);
+          pan(after.x - before.x, after.y - before.y);
+        } else if (pointers.size === 1) {
+          if (e.shiftKey || p.pan) pan(x - p.x, y - p.y);
+          else camera.orbit((p.x - x) * 0.008, (y - p.y) * 0.007);
+          p.x = x;
+          p.y = y;
+        }
+        refreshFrame();
+      });
+      canvas.addEventListener('pointerup', (e) => {
+        const p = pointers.get(e.pointerId);
+        pointers.delete(e.pointerId);
+        if (!p || p.drag || p.pan) return;
+        const key = pick(e.clientX, e.clientY);
+        if (!key) {
+          $('mobile-selection').hidden = true;
+          return;
+        }
+        const last = ui.lastPick;
+        if (last && last.key === key && e.timeStamp - last.t < 450) {
+          ui.lastPick = null;
+          if (canUseMesh() || state.activeScale === 5) isolate();
+          else focus();
+        } else {
+          ui.lastPick = { key, t: e.timeStamp };
+          tap(key);
+        }
+      });
+      for (const type of ['pointercancel', 'lostpointercapture'])
+        canvas.addEventListener(type, (e) => pointers.delete(e.pointerId));
+      canvas.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          const speed = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? canvas.clientHeight : 1;
+          zoom(Math.exp(MathLib.clamp(e.deltaY * speed * (e.ctrlKey ? 0.009 : 0.0014), -0.65, 0.65)));
+        },
+        { passive: false },
+      );
+    }
+    function bindKeys() {
+      window.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || e.isComposing || e.altKey || modal.open || $('view-dialog').open) return;
+        if (!$('hwm-assimilate-modal').classList.contains('hidden')) {
+          if (e.key === 'Escape') $('btn-close-assimilate').click();
+          return;
+        }
+        const k = e.key.toLowerCase();
+        const typing = e.target.closest('input,textarea,select,[contenteditable=true]');
+        if (((e.ctrlKey || e.metaKey) && k === 'k') || (!typing && k === '/')) {
+          e.preventDefault();
+          openSearch();
+          return;
+        }
+        if (k === 'escape') {
+          if (!$('view-menu').hidden) $('view-menu').hidden = true;
+          else if (ui.sheet) setSheet(null);
+          else if (ui.cut) {
+            changeCut(false);
+            refresh();
+          } else if (shell.classList.contains('clear')) clearPanels(false);
+          else if (ui.history.length) restoreView();
+          return;
+        }
+        if (e.ctrlKey || e.metaKey || typing || (k === ' ' && e.target.closest('button,summary'))) return;
+        const lookup = {
+          '?': 'btn-help',
+          0: 'btn-reset-cam',
+          l: 'btn-toggle-callouts',
+          i: 'isolate',
+          c: 'cut',
+          r: 'rotate',
+          v: 'clear-view',
+          f: 'focus',
+          ' ': 'freeze',
+          '+': 'zoom-in',
+          '=': 'zoom-in',
+          '-': 'zoom-out',
+        };
+        if (k in lookup && k !== '?' && shell.classList.contains('without-graphics')) return;
+        if (k in lookup) {
+          e.preventDefault();
+          if (!e.repeat || '+=-'.includes(k)) $(lookup[k]).click();
+        } else if (/^[1-5]$/.test(k)) {
+          e.preventDefault();
+          document.querySelector('[data-scale="' + k + '"]').click();
+        } else if (k === 'backspace') {
+          e.preventDefault();
+          if (ui.history.length) restoreView();
+        } else if (k.startsWith('arrow') && e.target === canvas) {
+          e.preventDefault();
+          ui.free = true;
+          rotate(false);
+          moving();
+          camera.orbit(
+            k === 'arrowleft' ? -0.095 : k === 'arrowright' ? 0.095 : 0,
+            k === 'arrowup' ? 0.095 : k === 'arrowdown' ? -0.095 : 0,
+          );
+          refreshFrame();
+        }
+      });
+    }
+    function bind() {
+      all('[data-icon]').forEach((el) => {
+        if (!el.querySelector('.icon')) el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon));
+      });
+      setupSearch();
+      bindLayers();
+      bindView();
+      bindGestures();
+      bindKeys();
+      setSheet(null);
+      switchTab('index');
+      readings('metrics');
+      if (reduce.matches) pause(true);
+    }
+    return { bind, closeSearch, pause };
+  }
+  function studioLabels(ctx) {
+    const { $, state, scene, ui, ref, canvas, camera, canUseMesh, catalog, tap, selectedKey } = ctx;
+    let snapshot = null,
+      lastKey = null,
+      queued = null;
+    function resetVisibility() {
+      clearPreview();
+      if (queued !== null) clearTimeout(queued);
+      snapshot = null;
+      lastKey = null;
+      queued = null;
+    }
+    function visibility(w, h) {
+      if (camera._fly || ui.rotate || ui.motion || (!state.showCallouts && !pointer)) return null;
+      const key = [
+        w,
+        h,
+        camera.frameFraction,
+        camera.frameOffset,
+        ...camera.target,
+        camera.azimuth,
+        camera.elevation,
+        camera.fovY,
+        camera.radius,
+        ui.cut,
+        ui.flip,
+        ui.depth,
+        ui.axis,
+        ui.only,
+        ui.focus,
+        ui.where,
+        ui.flow,
+        ui.study,
+        ui.inside,
+        ui.lungMode,
+        ...ui.hiddenTissues,
+        state.activeScale,
+        state.subFocus,
+        ...Object.values(scene.targetLayerOpacities),
+      ].join('/');
+      if (key !== lastKey) {
+        lastKey = key;
+        snapshot = null;
+        if (queued !== null) clearTimeout(queued);
+        queued = setTimeout(() => {
+          queued = null;
+          if (
+            key !== lastKey ||
+            camera._fly ||
+            ui.rotate ||
+            ui.motion ||
+            !canUseMesh() ||
+            (!state.showCallouts && !pointer)
+          )
+            return;
+          snapshot = ref.visibility(camera);
+          arrangeLabels();
+          previewPointer();
+        }, 130);
+      }
+      return snapshot;
+    }
+    // A cached ID image maps hover positions without tracing a new ray or
+    // blocking the GPU on every mousemove. Clicks still use a full-size pass.
+    const tip = $('cursor-label');
+    let pointer = null;
+    function clearPreview() {
+      pointer = null;
+      tip.hidden = true;
+      delete canvas.dataset.over;
+      if (ui.hover) {
+        ui.hover = null;
+        ctx.refreshFrame();
+      }
+    }
+    function previewPointer() {
+      if (!pointer || !snapshot || ui.motion || camera._fly || ui.rotate || !canUseMesh()) return;
+      const box = canvas.getBoundingClientRect();
+      const { x, y } = pointer;
+      const part = snapshot.at(x / box.width, y / box.height);
+      if (!part) {
+        clearPreview();
+        return;
+      }
+      if (ui.hover !== part) {
+        const info = catalog.book.get(part.key);
+        tip.firstElementChild.textContent = language.primary(info);
+        tip.lastElementChild.textContent = language.secondary(info) || info.scope;
+        tip.dataset.key = part.key;
+        ui.hover = part;
+        tip.hidden = false;
+        canvas.dataset.over = 'true';
+        ctx.refreshFrame();
+      }
+      const left = Math.max(8, Math.min(x + 16, box.width - tip.offsetWidth - 8));
+      const top = y + tip.offsetHeight + 22 > box.height ? y - tip.offsetHeight - 14 : y + 22;
+      tip.style.transform =
+        'translate(' + Math.round(left) + 'px,' + Math.round(Math.max(0, top) + canvas.offsetTop) + 'px)';
+    }
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || e.buttons !== 0 || !canUseMesh() || ui.motion || camera._fly || ui.rotate)
+        return;
+      const rect = canvas.getBoundingClientRect();
+      pointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      if (visibility(rect.width, rect.height)) previewPointer();
+    });
+    canvas.addEventListener('pointerleave', clearPreview);
+    canvas.addEventListener('pointerdown', clearPreview);
+    canvas.addEventListener('wheel', clearPreview, { passive: true });
+    window.addEventListener('blur', clearPreview);
+    window.addEventListener('keydown', clearPreview);
+    window.addEventListener('resize', clearPreview);
+
+    const layer = $('hwm-callout-layer');
+    const elements = new Map();
+    const anchors = new Map();
+    const title = {
+      FJ1788: 'Middle frontal gyrus',
+      FJ1787: 'Middle frontal gyrus',
+      FJ1789: 'Middle temporal gyrus',
+      FJ1790: 'Middle temporal gyrus',
+      FJ1791: 'Occipital lobe',
+      FJ1792: 'Occipital lobe',
+      FJ1797: 'Postcentral gyrus',
+      FJ1798: 'Postcentral gyrus',
+      FJ1801: 'Precentral gyrus',
+      FJ1800: 'Precentral gyrus',
+      FJ1836: 'Sup. parietal lobule',
+      FJ1835: 'Sup. parietal lobule',
+      FJ1814: 'Lateral ventricle',
+      FJ1767: 'Lateral ventricle',
+      FJ1782: 'Thalamus',
+      FJ1827: 'Thalamus',
+      FJ1739: 'Cingulate gyrus',
+      FJ1740: 'Cingulate gyrus',
+      FJ1806: 'White matter',
+      'skin-subcutis': 'Subcutis',
+      'skin-receptor': 'Lamellar corpuscle',
+      'skin-sweat': 'Sweat gland',
+      FJ3411: 'Aortic arch',
+      FJ2428: 'Ventricular wall',
+      FJ2420: 'Mitral leaflet',
+      FJ2421: 'Tricuspid leaflet',
+      FJ2438: 'Left atrium',
+      FJ2439: 'Right atrium',
+      FJ2723: 'Right coronary',
+      FJ2631: 'LAD',
+      FJ2074: 'Femoral artery',
+      FJ2271: 'Brachial artery',
+      FJ3564: 'Carotid artery',
+      FJ1464: 'Pectoralis major',
+      FJ1467M: 'Deltoid',
+      FJ1478M: 'Biceps',
+      FJ1394M: 'Gastrocnemius',
+      FJ2450: 'Left main bronchus',
+      FJ2539: 'Right main bronchus',
+      FJ2566: 'Ascending colon',
+      FJ2567: 'Descending colon',
+      FJ2573: 'Duodenum',
+      FJ3176: 'Atlas',
+      FJ3168: 'L5 vertebra',
+      FJ3289: 'Mandible',
+      FJ3200: 'Frontal bone',
+      FJ3259: 'Femur',
+      FJ3262: 'Humerus',
+      FJ3275: 'Patella',
+      FJ1433: 'Rectus femoris',
+      FJ3165: 'L4 vertebra',
+      FJ2541: 'Trachea',
+      FJ1932: 'Abdominal aorta',
+      FJ3645: 'Superior vena cava',
+      FJ1742: 'Corpus callosum',
+      FJ1758: 'White matter',
+      FJ2816: 'Caudate lobe',
+      FJ2822: 'Segment VI',
+      FJ2820: 'Segment IV',
+      FJ2818: 'Segment II',
+      FJ3145: 'Left kidney',
+      FJ3147: 'Right kidney',
+    };
+    const landmarks = (...pairs) => pairs.map(([id, side]) => ['FJ' + id, 'FJ' + id, side]);
+    const cortex = landmarks(
+      [1788, 1],
+      [1790, 1],
+      [1792, -1],
+      [1801, 1],
+      [1836, -1],
+      [1830, -1],
+      [1787, -1],
+      [1789, -1],
+      [1791, 1],
+      [1800, -1],
+      [1835, 1],
+      [1781, 1],
+    );
+    const midline = landmarks(
+      [1742, 1],
+      [1730, 1],
+      [1775, -1],
+      [1822, -1],
+      [1831, -1],
+      [1769, -1],
+      [1814, 1],
+      [1767, 1],
+      [1782, -1],
+      [1827, -1],
+      [1739, 1],
+      [1740, 1],
+      [1758, 1],
+      [1806, 1],
+      [1830, 1],
+      [1781, 1],
+    );
+    const refs = {
+      1: [
+        ['dermal_shell', 'FJ2810', -1, [-0.237, 1.08, 0.015]],
+        ['organ_heart', 'FJ2428', 1],
+        ['FJ3564', 'FJ3564', -1],
+        ['FJ2074', 'FJ2074', 1],
+        ['FJ3200', 'FJ3200', 1],
+        ['FJ3259', 'FJ3259', 1],
+        ['FJ1433', 'FJ1433', -1],
+        ['organ_liver', 'FJ2822', -1],
+        ['brain_cortex', 'FJ1758', 1],
+      ],
+      2: [
+        ['skeleton_spine', 'FJ3165', -1],
+        ['FJ3275', 'FJ3275', 1],
+        ['FJ3200', 'FJ3200', -1],
+        ['FJ3262', 'FJ3262', 1],
+        ['FJ1433', 'FJ1433', -1],
+        ['FJ1464', 'FJ1464', -1],
+        ['FJ1467M', 'FJ1467M', 1],
+        ['FJ1478M', 'FJ1478M', 1],
+        ['FJ1394M', 'FJ1394M', 1],
+      ],
+      3: [
+        ['organ_heart', 'FJ2428', 1],
+        ['organ_liver', 'FJ2822', -1],
+        ['FJ2541', 'FJ2541', -1],
+        ['FJ3145', 'FJ3145', 1],
+        ['FJ3147', 'FJ3147', -1],
+        ['FJ1932', 'FJ1932', 1],
+      ],
+      4: cortex,
+      brainSection: midline,
+      skeleton_spine: [
+        ['FJ3176', 'FJ3176', 1],
+        ['FJ3165', 'FJ3165', -1],
+        ['FJ3168', 'FJ3168', 1],
+      ],
+      skeleton_cranium: [
+        ['FJ3200', 'FJ3200', 1],
+        ['FJ3289', 'FJ3289', -1],
+      ],
+      kidneys: [
+        ['FJ3145', 'FJ3145', 1],
+        ['FJ3147', 'FJ3147', -1],
+      ],
+      lungs: [
+        ['lung-right-upper', -1],
+        ['lung-left-upper', 1],
+        ['lung-right-lower', -1],
+        ['lung-left-lower', 1],
+        ['lung-right-middle', -1],
+        ['lung-trachea', 1],
+        ['lung-bronchi', -1],
+      ].map(([key, side]) => [key, key, side]),
+      airways: [
+        ['FJ2541', 'FJ2541', 1],
+        ['FJ2450', 'FJ2450', 1],
+        ['FJ2539', 'FJ2539', -1],
+      ],
+      tract_digestive: [
+        ['FJ2564', 'FJ2564', 1],
+        ['FJ2566', 'FJ2566', -1],
+        ['FJ2567', 'FJ2567', 1],
+        ['FJ2573', 'FJ2573', -1],
+        ['FJ1895', 'FJ1895', -1],
+        ['FJ2822', 'FJ2822', -1],
+      ],
+      heart: [
+        ['FJ3411', 'FJ3411', 1],
+        ['FJ3645', 'FJ3645', -1],
+        ['FJ2439', 'FJ2439', -1],
+        ['FJ2631', 'FJ2631', 1],
+        ['FJ2428', 'FJ2428', 1],
+        ['FJ2723', 'FJ2723', -1],
+      ],
+      inside: [
+        ['FJ2420', 'FJ2420', 1],
+        ['FJ2421', 'FJ2421', -1],
+        ['FJ2438', 'FJ2438', 1],
+        ['FJ2428', 'FJ2428', -1],
+      ],
+      liver: [
+        ['FJ2816', 'FJ2816', 1],
+        ['FJ2822', 'FJ2822', -1],
+        ['FJ2820', 'FJ2820', -1],
+        ['FJ2818', 'FJ2818', 1],
+      ],
+    };
+    function anchorFor(p, goal) {
+      const cacheKey = (goal ? goal.join('/') : 'center') + ':' + p.id;
+      if (anchors.has(cacheKey)) return anchors.get(cacheKey);
+      const pos = (p.geometry || ref.groups.get(p.group).geometry).positions;
+      let d = Infinity,
+        index = p.vertex * 3;
+      const [x, y, z] = goal || p.bounds.center;
+      for (let t = index; t < (p.vertex + p.n) * 3; t += 3) {
+        const sq = (pos[t] - x) ** 2 + (pos[t + 1] - y) ** 2 + (pos[t + 2] - z) ** 2;
+        if (sq < d) {
+          d = sq;
+          index = t;
+        }
+      }
+      const v = pos.slice(index, index + 3);
+      anchors.set(cacheKey, v);
+      return v;
+    }
+    function options(w, h) {
+      if (!canUseMesh()) {
+        return scene
+          .getProjectedCallouts(camera, w, h)
+          .filter((row) => {
+            const key = row.component_id;
+            if (state.activeScale !== 5) return true;
+            return ctx.cell.visible(key) && (ui.structure || key.startsWith('pathway_') || key === selectedKey());
+          })
+          .map((row) => {
+            const n = scene.nodeById.get(row.component_id);
+            return {
+              key: row.component_id,
+              x: row.screenX,
+              y: row.screenY,
+              label: shortName(n),
+              active: row.selected,
+            };
+          });
+      }
+      let preset = ui.only?.startsWith('organ_')
+        ? ui.only.slice(6)
+        : refs[ui.only]
+          ? ui.only
+          : state.subFocus || state.activeScale;
+      if (ui.cut && preset === 'heart') preset = 'inside';
+      if (preset === 4 && ui.cut) preset = 'brainSection';
+      let list = ui.only && !GROUPS[ui.only] ? [] : [...(refs[preset] || [])];
+      if (ui.flow) list = [];
+      if (ui.study)
+        list = [
+          ['skin-epidermis', -1, [-0.00166, 0.00118, 0.0004]],
+          ['skin-follicle', -1, [-0.00092, 0, 0.000515]],
+          ['skin-sweat', 1, [0.00098, 0, 0.00057]],
+          ['skin-dermis', 1, [0.00123, 0.0007, 0.00043]],
+          ['skin-subcutis', -1, [-0.00106, -0.0011, 0.00048]],
+          ['skin-receptor', 1, [0.00188, -0.0008, 0.00054]],
+        ].map(([key, side, xyz]) => [key, key, side, xyz]);
+      if (ui.study && ui.inside && !ui.only)
+        list = [
+          ['skin-follicle', -1, [-0.0009, 0.00014, 0.00053]],
+          ['skin-sebaceous', -1, [-0.00079, 0.00077, 0.00054]],
+          ['skin-sweat', 1, [0.00098, -0.0001, 0.00057]],
+          ['skin-arteriole', 1, [0.00165, -0.00027, 0.00043]],
+          ['skin-ending', -1, [-0.00116, -0.00072, 0.00048]],
+          ['skin-receptor', 1, [0.00188, -0.0008, 0.00054]],
+        ].map(([key, side, xyz]) => [key, key, side, xyz]);
+      const choice = selectedKey();
+      if (ui.part && !list.some(([key]) => key === choice)) list.unshift([choice, choice, 1]);
+      const vp = camera.getViewProjMatrix(w / h);
+      const seen = visibility(canvas.getBoundingClientRect().width, canvas.getBoundingClientRect().height);
+      // Do not expose a projected center on the far side of a section. Wait
+      // for this camera’s visible-ID pass before offering any atlas targets.
+      if (!seen) return [];
+      const items = [];
+      for (const [key, id, side, goal] of list) {
+        const part = ref.byKey.get(id);
+        if (!part || !catalog.book.has(key) || (ui.study && ui.hiddenTissues.has(key))) continue;
+        if (ui.only && !GROUPS[ui.only]?.includes(part.group) && ui.only !== part.key) continue;
+        const alpha = scene.targetLayerOpacities[refGroups[part.group][0]];
+        if (
+          !ui.study &&
+          !ui.only &&
+          !state.subFocus &&
+          alpha < 0.05 &&
+          !(HEART_GROUPS.includes(part.group) && scene.targetLayerOpacities.vasculature > 0.05)
+        )
+          continue;
+        const anchor = anchorFor(part, goal);
+        const [x, y, z] =
+          part.lungStudy && ctx.lung.separated() ? anchor.map((v, i) => v + part.offset[i]) : anchor;
+        const dot = (i) => vp[i] * x + vp[i + 4] * y + vp[i + 8] * z + vp[i + 12];
+        const W = dot(3);
+        if (W <= camera.near) continue;
+        let px = ((dot(0) / W) * 0.5 + 0.5) * w,
+          py = (0.5 - (dot(1) / W) * 0.5) * h;
+        if (part.group !== 'skin') {
+          const at = seen.nearest(part.id, px / w, py / h);
+          // A small vessel can be narrower than a screen pixel in the
+          // full-body locator. Keep the projected reference marker in view.
+          if (at) {
+            px = at[0] * w;
+            py = at[1] * h;
+          } else if (!ui.where || id !== choice) continue;
+          if (HEART_GROUPS.includes(part.group)) {
+            const delta = (ui.beat || 0) - seen.beat;
+            const dd = [(0.026 - x) * 0.047 * delta, (1.303 - y) * 0.021 * delta, (0.044 - z) * 0.046 * delta];
+            const move = (i) => dd[0] * vp[i] + dd[1] * vp[i + 4] + dd[2] * vp[i + 8];
+            px += w * 0.5 * ((dot(0) + move(0)) / (W + move(3)) - dot(0) / W);
+            py -= h * 0.5 * ((dot(1) + move(1)) / (W + move(3)) - dot(1) / W);
+          }
+        }
+        if (px < 10 || px > w - 10 || py < 10 || py > h - 10) continue;
+        items.push({
+          key,
+          x: px,
+          y: py,
+          side,
+          label: title[key] || catalog.book.get(key).caption,
+          active: key === choice,
+          area: seen.area(part.id),
+        });
+      }
+      // Bilateral landmarks can share a short name. Prefer the larger visible
+      // surface, with an explicit selection taking precedence over area.
+      const unique = new Map();
+      for (const item of items) {
+        const other = unique.get(item.label);
+        if (!other || item.active || (!other.active && item.area > other.area)) unique.set(item.label, item);
+      }
+      return [...unique.values()];
+    }
+    function label(item) {
+      if (!elements.has(item.key)) {
+        const el = document.createElement('button');
+        el.className = 'callout';
+        el.dataset.key = item.key;
+        el.setAttribute('aria-label', 'Inspect ' + item.label);
+        el.title = item.label;
+        el.innerHTML = '<span></span><i></i>';
+        el.firstElementChild.textContent = item.label;
+        el.onclick = () => {
+          tap(item.key);
+        };
+        layer.append(el);
+        elements.set(item.key, el);
+      }
+      return elements.get(item.key);
+    }
+    function arrangeLabels() {
+      layer.hidden = !state.showCallouts || ctx.renderer.contextLost || (!ctx.renderer.webgl2 && !canUseMesh());
+      if (layer.hidden) return;
+      const w = canvas.clientWidth,
+        h = canvas.clientHeight;
+      if (!w || !h) return;
+      const tight = w < 510 || ctx.frameArea.clientHeight < 430;
+      // In portrait, reserve the space above and below this wide teaching
+      // model for labels instead of covering its two cut faces.
+      const lobeLabels = ctx.lung.whole() && !ui.cut && ui.lungMode !== 'inside' && ui.focus === 'organ_lungs';
+      const portraitDiagram =
+        lobeLabels && ctx.lung.separated() && !ui.free && ctx.frameArea.clientHeight > w * 1.08;
+      const vertical =
+        ((ui.study && !ui.only && !ui.cut && !ui.focus) || lobeLabels) &&
+        !ui.free &&
+        ctx.frameArea.clientHeight > w * 1.08;
+      const middle = ctx.frameArea.offsetTop + ctx.frameArea.clientHeight * 0.5;
+      const top = Math.max(55, ctx.frameArea.offsetTop + (lobeLabels ? 26 : 18));
+      const bottom = ctx.frameArea.offsetTop + ctx.frameArea.clientHeight - 25;
+      const cap =
+        bottom - top < 5
+          ? 0
+          : Math.min(portraitDiagram ? 4 : tight || vertical ? 2 : 4, Math.floor((bottom - top) / 38) + 1);
+      const valid = new Set();
+      const rows = options(w, h).sort((a, b) => Number(b.active) - Number(a.active));
+      const sides = [[], []];
+      for (const item of rows) {
+        const dir =
+          Math.abs(item.x - w * 0.5) > w * 0.1
+            ? Math.sign(item.x - w * 0.5)
+            : item.side || Math.sign(item.x - w * 0.5) || 1;
+        const half = sides[dir === 1 ? 1 : 0];
+        if (half.length >= cap || valid.has(item.key)) continue;
+        if (!vertical && (dir === 1 ? w - item.x : item.x) < Math.min(96, w * 0.225)) continue;
+        if (item.y < top - 33 || item.y > bottom + 12) continue;
+        half.push(item);
+        valid.add(item.key);
+      }
+      for (const [key, el] of elements) {
+        if (!valid.has(key)) el.hidden = true;
+      }
+      sides.forEach((half, i) => {
+        const sign = i ? 1 : -1;
+        half.sort((a, b) => a.y - b.y);
+        let prev = top - 39;
+        half.forEach((item, j) => {
+          // The five lobe silhouettes leave two clear spaces in the middle
+          // column for the airways, even on narrow portrait screens.
+          const centerColumn = portraitDiagram && ['lung-trachea', 'lung-bronchi'].includes(item.key);
+          const above = half.length === 1 ? item.y < middle : j === 0;
+          const reach = lobeLabels ? 0.51 : 0.426;
+          const goal = vertical ? middle + w * (above ? -reach : reach) : item.y;
+          const row = portraitDiagram
+            ? ({ 'lung-trachea': -0.35, 'lung-bronchi': 0.274, 'lung-right-middle': -0.135 }[item.key] ??
+              (item.key.endsWith('upper') ? -0.493 : 0.495))
+            : 0;
+          const t = portraitDiagram
+            ? clampPos(middle + w * row, top, bottom)
+            : clampPos(goal, prev + 39, bottom - (half.length - j - 1) * 39);
+          prev = t;
+          const el = label(item);
+          const width = Math.min(
+            lobeLabels && !vertical ? 119 : 137,
+            w * (portraitDiagram ? 0.314 : vertical ? 0.338 : tight ? 0.237 : 0.2),
+          );
+          const lead = Math.min(w * (lobeLabels ? 0.486 : 0.415), w * 0.5 - 11);
+          const distance = centerColumn ? 0 : portraitDiagram ? 0.312 : 0.245;
+          const x = vertical
+            ? w * 0.5 + sign * (w * distance + width * 0.5)
+            : i
+              ? Math.min(w - 8, Math.max(w * 0.5 + lead, item.x + width + 19))
+              : Math.max(8, Math.min(w * 0.5 - lead, item.x - width - 19));
+          const avail = Math.abs(item.x - x);
+          const compact =
+            (tight &&
+              {
+                FJ3564: 'Carotid',
+                FJ2074: 'Femoral',
+                FJ1433: 'Rectus',
+                FJ3200: 'Forehead',
+                FJ3165: 'L4',
+                FJ2420: 'Mitral',
+                FJ2421: 'Tricuspid',
+                FJ2428: 'Ventricle',
+                FJ1932: 'Aorta',
+                FJ3147: 'R. kidney',
+                FJ3145: 'L. kidney',
+              }[item.key]) ||
+            item.label;
+          const itemEntry = catalog.book.get(item.key);
+          const shortLobe =
+            itemEntry.part?.isLobe && (vertical ? width : Math.min(width, avail - 16)) < (language.ko ? 86 : 116);
+          const lobeHint =
+            shortLobe &&
+            (language.ko
+              ? (item.key.includes('right') ? '우' : '좌') + itemEntry.ko.slice(-2)
+              : item.label
+                  .split(' ')
+                  .map((word) => word[0].toUpperCase())
+                  .join(''));
+          const display =
+            centerColumn && item.key === 'lung-bronchi'
+              ? language.ko
+                ? '기관지'
+                : 'Bronchi'
+              : shortLobe
+                ? lobeHint
+                : ui.flow
+                  ? ctx.circulation.name(ctx.circulation.current())
+                  : language.hint(catalog.book.get(item.key), compact);
+          el.firstElementChild.textContent = display;
+          el.setAttribute(
+            'aria-label',
+            language.ko ? language.primary(itemEntry) + ' 살펴보기' : 'Inspect ' + item.label,
+          );
+          el.title = language.hint(catalog.book.get(item.key), item.label);
+          const mw = vertical ? width : Math.min(width, avail - 16);
+          el.hidden = mw < 28;
+          if (el.hidden) return;
+          el.classList.toggle('active', item.active);
+          el.classList.toggle('to-right', !!i);
+          el.style.left = Math.round(x) + 'px';
+          el.style.top = Math.round(t) + 'px';
+          el.style.width = mw + 'px';
+          const offset = vertical ? mw * 0.5 : mw;
+          el.classList.toggle('above-below', vertical);
+          const dx = item.x - (x - sign * offset),
+            dy = item.y - t;
+          el.dataset.x = item.x.toFixed(2);
+          el.dataset.y = item.y.toFixed(2);
+          const line = el.lastElementChild;
+          line.style.left = vertical ? (i ? mw - offset : offset) + 'px' : '';
+          line.style.width = Math.hypot(dx, dy) + 'px';
+          line.style.transform = 'rotate(' + Math.atan2(dy, dx) + 'rad)';
+        });
+      });
+    }
+    function clampPos(v, a, b) {
+      return Math.max(a, Math.min(b, v));
+    }
+    return { arrangeLabels, resetVisibility };
+  }
+  // Save the clean template and a small, typed view description. Live controls,
+  // labels, locally loaded mesh buffers and file names never enter a snapshot.
+  function writeStudioSnapshot(rootTemplate, payload, view) {
+    const escaped = (value) =>
+      JSON.stringify(value).replace(
+        /[<>&\u0085\u2028\u2029]/g,
+        (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'),
+      );
+    const doc = document.documentElement.cloneNode(true);
+    doc.querySelector('#hwm-studio-root').replaceWith(rootTemplate.cloneNode(true));
+    const data = doc.querySelector('script[data-hwm-bootstrap]');
+    const config = { standalone: true, apiBase: '', studioView: view };
+    data.textContent =
+      '\nwindow.__HWM_STUDIO_CONFIG__ = ' +
+      escaped(config) +
+      ';\n' +
+      'window.__HWM_INITIAL_STATE__ = ' +
+      escaped(payload) +
+      ';\n';
+    return '<!DOCTYPE html>\n' + doc.outerHTML;
+  }
+  // Compare the usable frame, excluding study tools and the lower toolbar.
+  // Wide plates use more horizontal room than the tall whole-body view.
+  function frameBasis({ ui, state, canvas, frameArea }) {
+    const aspect = canvas.clientWidth / Math.max(1, frameArea.clientHeight);
+    const whole = ui.where === 'body' || (!ui.study && !ui.only && !ui.focus && state.activeScale <= 2);
+    const limit = ui.study && !ui.only && !ui.focus ? 1.22 : whole ? 0.47 : 1;
+    return MathLib.clamp(aspect, 0.1, limit);
+  }
+  function readStudioView(ctx) {
+    const { ui, state, camera, scene } = ctx;
+    if (scene.customMeshes.size) return null;
+    return {
+      language: language.ko ? 'ko' : 'en',
+      scale: state.activeScale,
+      subFocus: state.subFocus,
+      component: scene.selectedComponentId,
+      structure: ui.structure,
+      context: ui.context,
+      study: ui.study,
+      inside: ui.inside,
+      lungMode: ctx.lung.whole() ? ui.lungMode : null,
+      part: ui.part?.key || null,
+      only: ui.only,
+      focus: ui.focus,
+      where: ui.where,
+      flow: ui.flow,
+      cut: ui.cut,
+      axis: ui.axis,
+      depth: ui.depth,
+      flip: ui.flip,
+      functional: ui.functional,
+      labels: state.showCallouts,
+      hiddenTissues: [...ui.hiddenTissues],
+      layers: { ...scene.targetLayerOpacities },
+      paused: state.animationPaused,
+      time: state.simTime,
+      camera: {
+        target: [...camera.target],
+        radius: camera.radius,
+        yaw: camera.azimuth,
+        pitch: camera.elevation,
+        fovY: camera.fovY,
+        basis: frameBasis(ctx),
+      },
+    };
+  }
+  function applyStudioView(ctx, view) {
+    if (!view || !Number.isInteger(view.scale) || view.scale < 1 || view.scale > 5) return false;
+    const {
+      $,
+      ui,
+      ref,
+      state,
+      scene,
+      camera,
+      setScale,
+      setSubFocus,
+      selectComponent,
+      syncLayerSlidersUI,
+      press,
+      showSkin,
+      saveView,
+      canUseMesh,
+      catalog,
+      refresh,
+    } = ctx;
+    if (view.study && ref) showSkin();
+    else {
+      saveView();
+      if (view.scale === 3 && ['heart', 'liver', 'l4_l5_fem', 'knee_fem'].includes(view.subFocus))
+        setSubFocus(view.subFocus, true);
+      else setScale(view.scale, true);
+    }
+    if (scene.nodeById.has(view.component)) selectComponent(view.component);
+    if (view.functional) ui.functional = true;
+    if (view.layers)
+      for (const [layer] of STUDIO_LAYERS) {
+        const v = view.layers[layer];
+        if (Number.isFinite(v)) scene.setLayerOpacity(layer, v);
+      }
+    if (state.activeScale === 5) {
+      ui.structure = !!view.structure;
+      if (ctx.cell.component(view.only)) ui.only = view.only;
+      if (ctx.cell.component(view.focus)) ui.focus = view.focus;
+    }
+    if (canUseMesh()) {
+      const lung =
+        state.activeScale === 3 &&
+        !state.subFocus &&
+        (view.only === 'organ_lungs' || !!ref.byKey.get(view.only)?.lungStudy);
+      const accepted = (k) =>
+        catalog.book.has(k) &&
+        !!ref.byKey.get(k)?.skinStudy === ui.study &&
+        (k === 'organ_lungs' || !!ref.byKey.get(k)?.lungStudy) === lung;
+      if (lung && view.only === 'organ_lungs' && ['surface', 'inside', 'split'].includes(view.lungMode))
+        ui.lungMode = view.lungMode;
+      if (accepted(view.part)) ui.part = ref.byKey.get(view.part) || null;
+      if (
+        (!ui.study && (view.only === 'organ_lungs') === lung && Object.hasOwn(GROUPS, view.only)) ||
+        (accepted(view.only) && ref.byKey.has(view.only))
+      )
+        ui.only = view.only;
+      if (accepted(view.focus)) ui.focus = view.focus;
+      if (
+        !ui.study &&
+        !lung &&
+        ui.part &&
+        ui.only === ui.part.key &&
+        !view.cut &&
+        ['near', 'body'].includes(view.where)
+      )
+        ui.where = view.where;
+      ui.inside = ui.study && view.inside === true;
+      if (ui.study && Array.isArray(view.hiddenTissues)) {
+        for (const key of view.hiddenTissues) if (ref.tissue.has(key)) ui.hiddenTissues.add(key);
+      }
+      ui.context = view.context !== false;
+      ui.axis = [0, 1, 2].includes(view.axis) ? view.axis : 2;
+      ui.depth = Number.isFinite(view.depth) ? MathLib.clamp(view.depth, 0, 1) : 0.5;
+      ui.flip = view.flip === true;
+      ui.cut = view.cut === true;
+      ctx.circulation.restore(view.flow);
+      $('slice-depth').value = String(Math.round(ui.depth * 100));
+    }
+    state.showCallouts = view.labels !== false;
+    press($('btn-toggle-callouts'), state.showCallouts);
+    syncLayerSlidersUI();
+    refresh();
+    const c = view.camera;
+    if (
+      c &&
+      Array.isArray(c.target) &&
+      c.target.length === 3 &&
+      c.target.every((v) => Number.isFinite(v) && Math.abs(v) < 20) &&
+      [c.radius, c.yaw, c.pitch, c.fovY].every(Number.isFinite) &&
+      c.fovY > 0.1 &&
+      c.fovY < 2
+    ) {
+      const basis = frameBasis(ctx);
+      const adjust =
+        canUseMesh() &&
+        Number.isFinite(c.basis) &&
+        c.basis >= 0.1 &&
+        c.basis <= 1.22 &&
+        Math.abs(c.basis - basis) > 0.000001;
+      camera.flyTo(
+        {
+          target: c.target,
+          radius: adjust ? (c.radius * c.basis) / basis : c.radius,
+          yaw: c.yaw,
+          pitch: c.pitch,
+          fovY: c.fovY,
+        },
+        0,
+      );
+      ui.restoredBasis = basis;
+      ui.free = true;
+    }
+    return true;
+  }
+  // A fragment is a reference-camera preset, never a dashboard snapshot.
+  // Enumerate public IDs and numeric display controls explicitly. Do not
+  // serialize the subject, simulation state, file paths, URL or imported meshes.
+  function atlasViewCodes(ctx) {
+    const { $, scene, catalog, ref, canUseMesh, setSheet, closeSearch, ui } = ctx;
+    const dialog = $('view-dialog'),
+      field = $('view-code');
+    const prefix = '#atlas/1/';
+    function create() {
+      if (!canUseMesh()) return null;
+      const s = readStudioView(ctx);
+      const c = s.camera;
+      const scope = ctx.lung.active()
+        ? 'lungs-' + (s.lungMode || 'surface')
+        : s.study
+          ? 'skin'
+          : s.subFocus || 'L' + s.scale;
+      const component = catalog.book.has(s.component) ? s.component : '-';
+      const layers = STUDIO_LAYERS.map(([k]) => Math.round(100 * s.layers[k]));
+      const bits = [s.context, s.inside, s.labels].map(Number).join('');
+      const cut = s.cut ? [s.axis, Math.round(100 * s.depth), Number(s.flip)].join(',') : '-';
+      const view = [...c.target, c.radius, c.yaw % (2 * Math.PI), c.pitch, c.fovY, c.basis].map((v) =>
+        Number(v.toPrecision(8)),
+      );
+      const code =
+        prefix +
+        [
+          scope,
+          component,
+          s.part || '-',
+          s.only || '-',
+          s.where || '-',
+          s.focus || '-',
+          s.flow || 0,
+          cut,
+          s.hiddenTissues.join(',') || '-',
+          layers.join(','),
+          bits,
+          view.join(','),
+        ].join('/');
+      return read(code) ? code : null;
+    }
+    function numbers(value, count, lo, hi) {
+      const list = value.split(',');
+      if (list.length !== count || list.some((x) => !x || !Number.isFinite(+x) || +x < lo || +x > hi)) return null;
+      return list.map(Number);
+    }
+    function read(value) {
+      if (
+        !ref ||
+        scene.customMeshes.size ||
+        typeof value !== 'string' ||
+        value.length > 512 ||
+        !value.startsWith(prefix)
+      )
+        return null;
+      const fields = value.slice(prefix.length).split('/');
+      if (fields.length !== 12 || fields.some((x) => !/^[a-zA-Z0-9,_.+-]+$/.test(x))) return null;
+      const [scope, component, part, only, where, focus, step, slice, hidden, opacity, bits, pose] = fields;
+      if (!/^(skin|heart|liver|lungs-(surface|inside|split)|L[1-4])$/.test(scope)) return null;
+      const study = scope === 'skin',
+        subFocus = scope === 'heart' || scope === 'liver' ? scope : null;
+      const lung = scope.startsWith('lungs-');
+      const lungMode = lung ? scope.slice(6) : null;
+      const scale = study ? 1 : subFocus || lung ? 3 : Number(scope[1]);
+      if (component !== '-' && (!scene.nodeById.has(component) || !catalog.book.has(component))) return null;
+      const isPart = (id) =>
+        ref.byKey.has(id) && !!ref.byKey.get(id).skinStudy === study && !!ref.byKey.get(id).lungStudy === lung;
+      const valid = (id) =>
+        id === '-' || isPart(id) || (!study && (id === 'organ_lungs') === lung && Object.hasOwn(GROUPS, id));
+      if (
+        lung &&
+        (component !== 'organ_lungs' ||
+          where !== '-' ||
+          only === '-' ||
+          (only !== 'organ_lungs' && (part !== only || lungMode !== 'surface')))
+      )
+        return null;
+      if ((part !== '-' && !isPart(part)) || !valid(only) || !valid(focus)) return null;
+      if (
+        where !== '-' &&
+        (!['near', 'body'].includes(where) || study || part === '-' || part !== only || slice !== '-')
+      )
+        return null;
+      if (!/^(0|[1-9]|1[0-2])$/.test(step) || !/^[01]{3}$/.test(bits)) return null;
+      if (step !== '0' && (scope !== 'heart' || part === '-' || only !== '-' || slice !== '-')) return null;
+      const cut = slice === '-' ? null : numbers(slice, 3, 0, 100);
+      if (slice !== '-' && (!cut || ![0, 1, 2].includes(cut[0]) || ![0, 1].includes(cut[2]))) return null;
+      const hiddenTissues = hidden === '-' ? [] : hidden.split(',');
+      if (hiddenTissues.length && (!study || hiddenTissues.some((key) => !ref.tissue.has(key)))) return null;
+      const layers = numbers(opacity, STUDIO_LAYERS.length, 0, 100),
+        c = numbers(pose, 8, -19, 19);
+      if (
+        !layers ||
+        !c ||
+        c[3] < (study ? 0.00014 : 0.003) ||
+        Math.abs(c[5]) > Math.PI / 2 ||
+        c[6] <= 0.1 ||
+        c[6] >= 2 ||
+        c[7] < 0.1 ||
+        c[7] > 1.22
+      )
+        return null;
+      return {
+        scale,
+        study,
+        lungMode,
+        subFocus,
+        component: component === '-' ? null : component,
+        part: part === '-' ? null : part,
+        only: only === '-' ? null : only,
+        focus: focus === '-' ? null : focus,
+        where: where === '-' ? null : where,
+        flow: Number(step),
+        context: bits[0] === '1',
+        inside: study && bits[1] === '1',
+        labels: bits[2] === '1',
+        hiddenTissues,
+        layers: Object.fromEntries(STUDIO_LAYERS.map(([id], i) => [id, layers[i] / 100])),
+        cut: !!cut,
+        axis: cut?.[0],
+        depth: cut ? cut[1] / 100 : 0.5,
+        flip: cut?.[2] === 1,
+        camera: { target: c.slice(0, 3), radius: c[3], yaw: c[4], pitch: c[5], fovY: c[6], basis: c[7] },
+      };
+    }
+    function open(code) {
+      const view = read(code);
+      if (!view) return false;
+      closeSearch();
+      setSheet(null);
+      ui.hideRight = false;
+      return applyStudioView(ctx, view);
+    }
+    function bind() {
+      $('show-code').onclick = () => {
+        const code = create();
+        if (!code) {
+          ctx.showToast(t('Choose a reference view first.'));
+          return;
+        }
+        field.value = code;
+        $('view-result').textContent = '';
+        $('view-subject').textContent = $('anatomy-heading').querySelector('h1').textContent;
+        dialog.showModal();
+        field.select();
+      };
+      $('dismiss-view').onclick = () => dialog.close();
+      dialog.addEventListener('close', () => {
+        field.value = '';
+      });
+      field.onclick = () => field.select();
+      $('copy-code').onclick = async () => {
+        const code = field.value;
+        try {
+          await navigator.clipboard.writeText(code);
+          if (dialog.open && field.value === code) $('view-result').textContent = t('View code copied.');
+        } catch {
+          if (!dialog.open || field.value !== code) return;
+          field.focus();
+          field.select();
+          $('view-result').textContent = t('Copy the selected code with your device’s copy command.');
+        }
+      };
+    }
+    return { bind, read, open, create };
+  }
+
+  studio.ExplorerControls = Object.freeze({
+    studioControls,
+    studioLabels,
+    writeStudioSnapshot,
+    applyStudioView,
+    readStudioView,
+    atlasViewCodes,
+  });
+})(typeof window !== 'undefined' ? window : globalThis);

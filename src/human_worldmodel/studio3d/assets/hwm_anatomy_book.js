@@ -1,0 +1,854 @@
+(function (root) {
+  'use strict';
+  const studio = (root.HWMStudio = root.HWMStudio || {});
+  const { chapterImages } = studio.AtlasData;
+  const { t, language } = studio.Language;
+  const lineIcons = {
+    search: 'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0Zm-1.7 4.6L21 21',
+    layers: 'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
+    skin: 'M3 6q3-3 6-1t6 0q3-2 6 0v13q-3-2-6 0t-6 0q-3-2-6 1zM3 10q3-3 6-1t6 0q3-2 6 0M7 14v.2M11 13v.2M16 13.5v.2',
+    skeleton: 'M4.7 14.1 14 4.8C13 1 19 1 19 5c4 0 4 6 0 5l-9.4 9.4c1 3.6-5 3.8-5-.1-4 0-3.8-5.8.1-5.2Z',
+    muscles: 'M4 20l1-4C7 7 11 7 15 6l4-3 2 2-3 4c-1 4-1 8-10 10l-3 2zM8 16q2-5 7-7M10 16q4-2 6-6',
+    organs: 'M11 5Q5 2 5 9c-5 6 3 11 9 12s7-6 5-10q-2-4-5-4l2-4h-4l-1 2Zm-6 7q8-7 11 3M8 10l2-4m5 5 4-3',
+    vasculature: 'M9 22V12Q9 8 4 7V4q5 0 7 3V2h3v8q3-3 6-3v3q-6 1-7 6v6M4 16l5 2m9-3-5 4',
+    nervous:
+      'M12 5C9 1 6 4 6 6 2 6 2 11 4 12c-3 3-1 6 2 6 0 4 6 4 6 0V5c3-4 6-1 6 1 4 0 4 5 2 6 3 3 1 6-2 6 0 4-6 4-6 0M6 6l2 2M4 12q4-1 4 3m10-9-2 3m4 3q-4-1-4 3',
+    cellular: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Zm-7-1a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM8 16l2 1m6-4 1-2',
+    eye: 'M2 12Q12-3 22 12 12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+    eyeOff: 'M3 3l18 18M2 12q1-2 4-5m4-2q6-2 12 7l-3 4m-4 2q-6 3-13-6',
+    cut: 'M3 6l9-4 9 4v11l-9 5-9-5zM3 6l9 5 9-5M12 11v11M7.5 4l9 5v10.5',
+    plus: 'M5 12h14M12 5v14',
+    minus: 'M5 12h14',
+    close: 'M6 6l12 12M6 18 18 6',
+    down: 'M6 9l6 6 6-6',
+    arrow: 'M9 6l6 6-6 6',
+    cube: 'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10',
+    reset: 'M4 10a8 8 0 1 1 1 7M4 4v6h6',
+    undo: 'M8 4l-5 5 5 5M4 9h10a5 5 0 0 1 0 10H9',
+    tag: 'M3 12V3h9l10 10-9 9zM9 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+    link: 'M9 15l6-6m-5-3 2.2-2.2a5.7 5.7 0 0 1 8 8L18 14M6 10l-2.2 2.2a5.7 5.7 0 0 0 8 8L14 18',
+    expand: 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+    rotate: 'M8 9c-9 2-7 8 4 8S25 11 16 9M8 6l3 3-3 3M12 3v2m0 8v8',
+    inspect: 'M4 4h16v16H4zM14 4v16m3-12v1m0 3v1',
+    pulse: 'M2 12h5l4-9 3 18 3-9h5',
+    help: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9 9q0-2 3-2c3 0 4 3 1 5l-1 1v1m0 3v.1',
+    download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+    flip: 'M3 8h18l-4-4M21 16H3l4 4',
+    focus: 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+    isolate: 'M4 8l8-4 8 4-8 4zM4 12l8 4 8-4M4 17l8 4 8-4',
+    pause: 'M8 5v14m8-14v14',
+    play: 'M7 4l12 8-12 8z',
+  };
+  function icon(id) {
+    return '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="' + lineIcons[id] + '"/></svg>';
+  }
+  function shortName(node) {
+    const brief = {
+      cell_reticulum: 'Rough ER',
+      cell_golgi: 'Golgi apparatus',
+      pathway_mtor: 'mTORC1',
+      pathway_ampk: 'AMPK',
+      pathway_nfkb: 'NF-κB',
+      pathway_nrf2: 'NRF2',
+      pathway_glut4: 'GLUT4',
+      pathway_insulin_receptor: 'Insulin receptor',
+      dermal_shell: 'Skin',
+      skeleton_spine: 'Spine',
+      skeleton_cranium: 'Skull',
+      skeleton_ribcage: 'Rib cage',
+      skeleton_upper_limbs: 'Arm bones',
+      skeleton_femur_knee: 'Leg bones',
+      organ_lungs: 'Lungs',
+      organ_kidneys: 'Kidneys',
+      vasculature_aorta_vc: 'Aorta & vena cava',
+      brain_cortex: 'Brain',
+      spinal_peripheral_nerves: 'Spinal cord & nerves',
+      fem_l4_l5_disc: 'L4–L5 disc',
+      fem_knee_cartilage: 'Knee cartilage',
+      cell_plasma_membrane: 'Cell membrane',
+      cell_nucleus_chromatin: 'Nucleus',
+      cell_mitochondria: 'Mitochondria',
+      dti_tracts: 'White matter',
+    };
+    return brief[node.component_id] || node.label_en.split(' (')[0].split(' [')[0];
+  }
+  // The original component identifiers are the only source of subject-specific readings.
+  const OVERVIEW = { skin: 0.9, skeleton: 0, muscles: 0, organs: 0, vasculature: 1, nervous: 0 };
+  const STUDIO_LAYERS = [
+    ['skin', 'Surface', '#77d5ce'],
+    ['skeleton', 'Skeleton', '#e6ceaa'],
+    ['muscles', 'Muscles', '#e78167'],
+    ['organs', 'Organs', '#df9397'],
+    ['vasculature', 'Circulation', '#78aeee'],
+    ['nervous', 'Neural', '#efbe65'],
+  ];
+  const layersAt = {
+    1: OVERVIEW,
+    2: { skin: 0.22, skeleton: 1, muscles: 0.38, organs: 0, vasculature: 0, nervous: 0 },
+    3: { skin: 0.2, skeleton: 0, muscles: 0, organs: 1, vasculature: 0.78, nervous: 0 },
+    4: { skin: 0.38, skeleton: 0, muscles: 0, organs: 0, vasculature: 0.34, nervous: 1 },
+  };
+  const HEART_GROUPS = [
+    'heart',
+    'valves',
+    'coronary',
+    'cardiac vein',
+    'chamber',
+    'aortic',
+    'caval',
+    'pulmonary',
+    'pulmonary vein',
+  ];
+  const GROUPS = {
+    skeleton_cranium: ['skull'],
+    skeleton_spine: ['spine', 'discs'],
+    skeleton_pelvis: ['pelvis'],
+    skeleton_ribcage: ['thorax'],
+    skeleton_upper_limbs: ['arm bones'],
+    skeleton_femur_knee: ['leg bones'],
+    muscle_pectorals: ['pectorals'],
+    muscle_deltoids: ['deltoids'],
+    muscle_biceps_triceps: ['upper arm'],
+    muscle_erector_spinae: ['erector spinae'],
+    muscle_glutes: ['gluteals'],
+    muscle_hamstrings: ['hamstrings'],
+    muscle_quadriceps: ['quadriceps'],
+    muscle_gastrocnemius: ['calf'],
+    dermal_shell: ['skin'],
+    airways: ['bronchi', 'airway'],
+    tract_digestive: ['digestive', 'liver', 'bile', 'spleen'],
+    organ_heart: HEART_GROUPS,
+    organ_lungs: [
+      'lung-right-upper',
+      'lung-right-middle',
+      'lung-right-lower',
+      'lung-left-upper',
+      'lung-left-lower',
+      'lung-trachea',
+      'lung-bronchi',
+    ],
+    organ_liver: ['liver', 'bile'],
+    organ_kidneys: ['kidney'],
+    vasculature_aorta_vc: ['arteries', 'veins', 'caval', 'aortic'],
+    brain_cortex: ['brain', 'white matter', 'deep brain', 'brainstem', 'cerebellum', 'ventricles'],
+  };
+  const regionParent = new Map();
+  for (const [key, groups] of Object.entries(GROUPS)) {
+    if (key.startsWith('skeleton_') || key.startsWith('muscle_'))
+      for (const group of groups) regionParent.set(group, key);
+  }
+  const ABOUT = {
+    skeleton_cranium:
+      'The skull protects the brain and gives the face its shape. Rotate to trace the jaw and the bones around the eye sockets.',
+    skeleton_ribcage:
+      'The rib cage surrounds the heart and lungs. Costal cartilage connects the upper ribs to the sternum.',
+    skeleton_pelvis:
+      'The two hip bones transfer load from the spine to the legs. Each hip socket meets the head of a femur.',
+    skeleton_femur_knee:
+      'The femur joins the pelvis to the knee. The tibia bears most of the load between the knee and ankle.',
+    skeleton_upper_limbs:
+      'The humerus runs from shoulder to elbow. The radius and ulna carry movement through the forearm to the hand.',
+    muscle_deltoids:
+      'The three parts of the deltoid meet on the upper arm. Together they help lift the arm away from the body.',
+    muscle_quadriceps:
+      'Four muscles at the front of the thigh straighten the knee. The rectus femoris also helps flex the hip.',
+    muscle_gastrocnemius: 'The gastrocnemius crosses the knee and ankle. It helps raise the heel during walking.',
+    muscle_hamstrings: 'The muscles behind the thigh bend the knee. Most of them also help extend the hip.',
+    muscle_glutes: 'The gluteal muscles move the hip and help keep the pelvis level as you walk.',
+    muscle_erector_spinae: 'These paired muscles run alongside the spine and help extend and stabilize the back.',
+    muscle_biceps_triceps:
+      'The biceps flexes the elbow and turns the forearm palm up. The triceps straightens the elbow.',
+    dermal_shell:
+      'The skin forms a protective barrier. The translucent outer surface lets you trace vessels from the heart to the limbs.',
+    skeleton_spine:
+      'The vertebral column supports the trunk and surrounds the spinal canal. Switch to the L4–L5 view to explore the modeled load.',
+    muscle_pectorals:
+      'The pectoralis major moves the upper arm toward the trunk and turns it inward. Rotate to see where it lies relative to the deltoid.',
+    FJ1742:
+      'The corpus callosum is a broad bundle of fibers linking the two cerebral hemispheres. In a midline section it curves above the ventricles.',
+    FJ1781: 'The cerebellum helps coordinate movement and balance. Its folded surface lies behind the brainstem.',
+    FJ1830: 'The cerebellum helps coordinate movement and balance. Its folded surface lies behind the brainstem.',
+    FJ2541:
+      'The trachea divides into the left and right main bronchi. This view follows their branches through the chest.',
+    FJ2564:
+      'The stomach mixes food with digestive secretions. Rotate to find the pancreas behind it and the duodenum at its outlet.',
+    organ_lungs:
+      'The right lung has three lobes and the left has two. Look through the lobes to trace the airways, or separate them to compare their shapes.',
+    'lung-right-upper':
+      'The right upper lobe reaches the apex of the lung. The horizontal fissure separates it from the middle lobe.',
+    'lung-right-middle':
+      'Only the right lung has a middle lobe. It lies between the horizontal and oblique fissures, toward the front of the chest.',
+    'lung-right-lower':
+      'The right lower lobe sits behind the other two lobes and rests on the diaphragm. Rotate to see its broad posterior surface.',
+    'lung-left-upper':
+      'The indentation on its inner front edge makes room for the heart. The projection below this cardiac notch is the lingula.',
+    'lung-left-lower':
+      'The oblique fissure separates the two left lobes. The lower lobe rests on the diaphragm and occupies much of the back of the lung.',
+    'lung-trachea':
+      'The trachea carries air from the larynx and divides into two main bronchi. The ridge at the fork is the carina.',
+    'lung-bronchi':
+      'The two main bronchi branch into lobar and segmental bronchi. This reconstruction shows the larger branches. The gas-exchanging air sacs are microscopic.',
+    organ_heart:
+      'Four chambers drive blood through the lungs and the rest of the body. Open a section to see the valves inside.',
+    organ_liver:
+      'The liver processes nutrients and produces bile. Its segments sit just below the diaphragm, mostly on the right.',
+    organ_kidneys:
+      'Blood enters each kidney through a renal artery. Rotate to a posterior view to see their position behind the abdominal organs.',
+    vasculature_aorta_vc:
+      'The aorta carries blood away from the left ventricle. The venae cavae return blood from the body to the right atrium.',
+    brain_cortex:
+      'The cerebral hemispheres sit above the brainstem and cerebellum. Explore the corpus callosum that connects them.',
+    cell_reticulum:
+      'Flattened membranes studded with ribosomes surround part of the nucleus. The rough ER helps make and fold proteins.',
+    cell_golgi:
+      'Stacks of flattened sacs modify and sort cellular cargo. Small vesicles transport it between compartments.',
+    cell_mitochondria:
+      'Folds in the inner membrane are called cristae. They increase the area available for making ATP.',
+    cell_plasma_membrane:
+      'Two layers of lipids form a flexible barrier. The enlarged beads show the hydrophilic heads at the edge of this cutaway.',
+    cell_nucleus_chromatin:
+      'The nucleus encloses DNA and its associated proteins. The cutaway illustrates the envelope, chromatin and nucleolus.',
+    pathway_ampk:
+      'AMPK coordinates the cellular response to energy availability. This network represents modeled activity.',
+    pathway_insulin_receptor:
+      'Insulin binding to its receptor starts a signaling cascade. The symbol marks a modeled pathway in this view.',
+    pathway_glut4:
+      'GLUT4 is a transporter that helps glucose enter muscle and fat cells. The node shows a simplified uptake pathway.',
+    pathway_nfkb:
+      'NF-κB regulates gene expression in immune and stress responses. The node represents the modeled inflammatory pathway.',
+    pathway_nrf2:
+      'NRF2 controls genes involved in defenses against oxidative stress. The symbol shows a modeled activity level.',
+    pathway_mtor:
+      'mTOR integrates signals about nutrients and energy. This schematic places signaling pathways within a model cell.',
+    fem_knee_cartilage: 'This model estimates how joint loading changes stress and deformation in knee cartilage.',
+    fem_l4_l5_disc:
+      'A model of the disc between the fourth and fifth lumbar vertebrae shows the effect of loading.',
+  };
+  const GUIDE = {
+    dermal_shell: ['organ_heart', 'vasculature_aorta_vc', 'FJ2813'],
+    FJ2541: ['FJ2450', 'FJ2539', 'FJ2443'],
+    FJ2564: ['FJ2563', 'FJ2573', 'FJ1895', 'organ_liver'],
+    muscle_pectorals: ['FJ1464', 'FJ1467M', 'FJ1478M'],
+    organ_lungs: [
+      'lung-right-upper',
+      'lung-right-middle',
+      'lung-right-lower',
+      'lung-left-upper',
+      'lung-left-lower',
+      'lung-bronchi',
+      'lung-trachea',
+    ],
+    organ_heart: ['FJ2428', 'FJ2420', 'FJ2723'],
+    organ_liver: ['FJ2816', 'FJ2822', 'FJ2817'],
+    organ_kidneys: ['FJ3145', 'FJ3147', 'FJ2038'],
+    skeleton_spine: ['FJ3176', 'FJ3165', 'fem_l4_l5_disc'],
+    vasculature_aorta_vc: ['FJ3413', 'FJ1932', 'FJ3645'],
+    brain_cortex: ['FJ1742', 'FJ1758', 'FJ1830', 'FJ1807'],
+    FJ1742: ['FJ1758', 'FJ1806', 'FJ1739'],
+    FJ1781: ['FJ1775', 'FJ1769', 'FJ1742'],
+    FJ1830: ['FJ1822', 'FJ1831', 'FJ1742'],
+    cell_nucleus_chromatin: ['cell_reticulum', 'cell_golgi', 'cell_mitochondria'],
+    cell_reticulum: ['cell_golgi', 'cell_nucleus_chromatin'],
+    cell_golgi: ['cell_reticulum', 'cell_plasma_membrane'],
+    cell_mitochondria: ['pathway_ampk', 'cell_nucleus_chromatin'],
+    pathway_mtor: ['pathway_ampk', 'cell_mitochondria', 'cell_nucleus_chromatin'],
+  };
+  const terms = [
+    ['심장|심근', 'heart|cardiac|aortic valve|mitral valve|tricuspid valve|pulmonary valve|coronary|atrium'],
+    ['심방', 'atrium|atrial'],
+    ['심실', 'ventric'],
+    ['판막', 'valve'],
+    ['승모판', 'mitral valve'],
+    ['삼첨판', 'tricuspid valve'],
+    ['동맥', 'artery|arteries|arterial'],
+    ['대동맥', 'aorta|aortic'],
+    ['정맥', 'vein|venous|venae'],
+    ['관상', 'coronary'],
+    ['혈관', 'artery|vein'],
+    ['피부', 'skin'],
+    ['신장|콩팥', 'kidney|\\brenal'],
+    ['간|간장', 'liver|hepatic'],
+    ['폐|허파', 'lung|pulmonary|bronch'],
+    ['위장', 'stomach'],
+    ['장', 'intestine|bowel|colon'],
+    ['췌장|이자', 'pancreas'],
+    ['비장|지라', 'spleen'],
+    ['담낭|쓸개', 'gallbladder'],
+    ['측뇌실', 'lateral ventricle'],
+    ['뇌실', 'ventricle'],
+    ['대뇌피질', 'gyrus|cerebral cortex'],
+    ['뇌간|뇌줄기', 'brainstem|medulla oblongata|midbrain|pons'],
+    ['교뇌|뇌교|다리뇌', 'pons'],
+    ['해마', 'hippocampus'],
+    ['이마엽|전두엽', 'frontal gyrus'],
+    ['측두엽|관자엽', 'temporal gyrus'],
+    ['좌측|왼쪽|좌', 'left'],
+    ['우측|오른쪽|우', 'right'],
+    ['뇌', 'brain|cerebr|cerebell'],
+    ['대뇌', 'cerebr'],
+    ['소뇌', 'cerebell'],
+    ['신경', 'nerve'],
+    ['척추', 'spine|vertebra'],
+    ['뼈|골격', 'bone|skeleton'],
+    ['두개골', 'cranium|skull'],
+    ['대퇴골|넙다리뼈', 'femur'],
+    ['늑골|갈비뼈', 'rib'],
+    ['무릎', 'knee|patella'],
+    ['근육', 'muscle'],
+    ['목', 'cervical'],
+    ['허리|요추', 'lumbar'],
+    ['눈', 'eye|retina|optic'],
+    ['세포', 'cell'],
+    ['미토콘드리아', 'mitochondri'],
+  ].map(([ko, en]) => [ko.split('|'), new RegExp(en, 'i')]);
+  function nodeOf(part) {
+    if (!part) return null;
+    if (part.lungStudy) return 'organ_lungs';
+    if (regionParent.has(part.group)) return regionParent.get(part.group);
+    if (GROUPS.brain_cortex.includes(part.group)) return 'brain_cortex';
+    if (HEART_GROUPS.includes(part.group)) return 'organ_heart';
+    return (
+      {
+        skin: 'dermal_shell',
+        kidney: 'organ_kidneys',
+        liver: 'organ_liver',
+        bile: 'organ_liver',
+        bronchi: 'organ_lungs',
+        airway: 'organ_lungs',
+      }[part.group] ||
+      (/vertebra/i.test(part.name)
+        ? 'skeleton_spine'
+        : /aorta|vena cava/i.test(part.name)
+          ? 'vasculature_aorta_vc'
+          : null)
+    );
+  }
+  // Keep literal identity lookups stable across language changes. A query
+  // such as "간" (liver) should not match the middle of 늑간근 (intercostal).
+  function canonical(text) {
+    return String(text ?? '')
+      .normalize('NFKC')
+      .toLowerCase()
+      .trim()
+      .replace(/[\s_.:/·–—-]+/g, '');
+  }
+  const synonyms = [
+    ['왼편', '왼쪽'],
+    ['오른편', '오른쪽'],
+    ['좌측', '왼쪽'],
+    ['우측', '오른쪽'],
+    ['콩팥', '신장'],
+    ['허파', '폐'],
+    ['머리뼈', '두개골'],
+    ['넙다리뼈', '대퇴골'],
+    ['어깨뼈', '견갑골'],
+    ['위팔뼈', '상완골'],
+    ['갈비뼈', '늑골'],
+    ['목뼈', '경추'],
+    ['등뼈', '흉추'],
+    ['허리뼈', '요추'],
+    ['목빗근', '흉쇄유돌근'],
+    ['넓은등근', '광배근'],
+    ['등세모근', '승모근'],
+    ['큰가슴근', '대흉근'],
+    ['작은가슴근', '소흉근'],
+    ['뒤꿈치힘줄', '아킬레스건'],
+    ['종아리뼈', '비골'],
+    ['정강뼈', '경골'],
+    ['장딴지근', '비복근'],
+    ['어깨세모근', '삼각근'],
+    ['넙다리곧은근', '대퇴직근'],
+    ['큰볼기근', '대둔근'],
+    ['두힘살근', '이복근'],
+    ['위팔두갈래근', '상완이두근'],
+    ['위팔세갈래근', '상완삼두근'],
+    ['빗장뼈', '쇄골'],
+    ['무릎뼈', '슬개골'],
+    ['자뼈', '척골'],
+    ['노뼈', '요골'],
+    ['가로막', '횡격막'],
+    ['심장판막', '판막'],
+    ['좌전하행지', '좌관상동맥전실간지'],
+    ['아킬레스힘줄', '아킬레스건'],
+  ];
+  const organQuery = new Map([
+    ['간', /hepat|liver|portal vein|bile/],
+    ['위', /\b(?:stomach|gastric)\b/],
+    ['장', /intestin|ileum|jejunum|colon|bowel|rectum|duodenum/],
+    ['폐', /lung|pulmonary|bronch/],
+    ['목', /cervical|neck/],
+    ['눈', /eye|retina|optic|orbit|ciliar|lacrimal|iris|cornea/],
+    ['뇌', /brain|cerebr|cerebell|nervous|ventricles|meninges|white matter/],
+    ['심실', /^(?!.*(?:brain|ventricles|cerebr|lateral ventricle|third ventricle|fourth ventricle)).*ventric/],
+  ]);
+  function findEntries(entries, query) {
+    const text = query.normalize('NFKC').trim().toLowerCase();
+    if (!text) return entries.slice(0, 10);
+    const q = canonical(text);
+    if (!q) return [];
+    const topic = organQuery.get(q);
+    const variants = /[가-힣]/.test(q)
+      ? synonyms.filter(([from]) => q.includes(from)).map(([from, to]) => q.replace(from, to))
+      : [];
+    const tokens = text
+      .split(/\s+/)
+      .map((t) => [t, terms.filter(([keys]) => keys.includes(t)).map(([, pattern]) => pattern)]);
+    function score(row) {
+      if (row.names.includes(q)) return 0;
+      if (topic) {
+        if (!topic.test(row.words)) return -1;
+        if (
+          (q === '간' && row.scope === 'liver') ||
+          (q === '뇌' && row.scope === 'brain') ||
+          (q === '폐' && row.scope === 'bronchi')
+        )
+          return 1;
+        return 3;
+      }
+      if (row.names.some((name) => name.startsWith(q))) return 1;
+      if (row.words.includes(text) || row.names.some((name) => name.includes(q))) return 2;
+      if (variants.some((v) => row.names.some((name) => name.includes(v)))) return 3;
+      if (tokens.every(([t, rs]) => row.words.includes(t) || rs.some((r) => r.test(row.words)))) return 4;
+      return -1;
+    }
+    return entries
+      .map((e) => [e, score(e)])
+      .filter(([, s]) => s >= 0)
+      .sort(
+        ([a, i], [b, j]) => i - j || Number(!!a.part) - Number(!!b.part) || a.caption.length - b.caption.length,
+      )
+      .map(([e]) => e);
+  }
+
+  function makeCatalog(scene, ref) {
+    const entries = [],
+      book = new Map();
+    function register(key, name, ko, scope, part) {
+      const caption = part ? name : shortName(scene.nodeById.get(key));
+      const fields = [key, name, ko, caption, part?.fma, language.korean({ key, ko })].filter(Boolean);
+      if (key === 'organ_lungs') fields.push('lung', 'lungs', '허파', '폐엽');
+      if (part?.lungStudy && part.isLobe) {
+        const side = key.includes('right') ? '우' : '좌',
+          lobe = ko.slice(-2);
+        fields.push(side + lobe, side + '폐' + lobe, ko.replace('쪽 ', ' '), name.replace(' lobe', ' lung lobe'));
+      }
+      const words = [...fields, scope, language.region(scope, true)].join(' ').toLowerCase();
+      const names = [...new Set(fields.map(canonical))];
+      const entry = { key, caption, ko, scope, part, words, names };
+      entries.push(entry);
+      book.set(key, entry);
+    }
+    for (const n of scene.nodes) {
+      if (
+        !n.label_en ||
+        n.component_id === 'studio_floor' ||
+        n.component_id === 'pathway_edges' ||
+        n.component_id.startsWith('vec_')
+      )
+        continue;
+      register(n.component_id, n.label_en, n.label_ko, 'L' + n.scale_level);
+    }
+    if (ref) {
+      for (const p of ref.tissue.values()) register(p.key, p.name, p.ko, 'Skin section', p);
+    }
+    for (const p of ref?.parts || []) register(p.key, p.name, p.ko, p.group, p);
+    for (const p of ref?.lungs?.parts || []) register(p.key, p.name, p.ko, 'Lung study', p);
+    return { book, entries, search: (query) => findEntries(entries, query) };
+  }
+  // One representative route through the upper body return and the heart.
+  // Every stop highlights original surface or cavity IDs, never inferred flow,
+  // chamber pressures or oxygen saturations. The learner sets the pace.
+  const heartPath = [
+    [
+      [3645],
+      'Superior vena cava',
+      '상대정맥',
+      'Blood from the upper body enters the right atrium through this large vein.',
+      '상반신에서 돌아온 혈액이 상대정맥을 통해 우심방으로 들어갑니다.',
+      -0.26,
+      0.075,
+    ],
+    [
+      [2424],
+      'Right atrium',
+      '우심방',
+      'The right atrium receives blood from the body. The highlight shows the space inside the chamber.',
+      '온몸에서 돌아온 혈액이 우심방에 모입니다. 색으로 표시한 곳은 심방 안의 공간입니다.',
+      -0.65,
+      0.03,
+    ],
+    [
+      [2421, 2433, 2436],
+      'Tricuspid valve',
+      '삼첨판',
+      'As the right ventricle fills, blood passes between three leaflets. They close when it contracts.',
+      '우심실이 이완하면 세 판막엽 사이로 혈액이 들어갑니다. 우심실이 수축할 때 삼첨판이 닫힙니다.',
+      -1.78,
+      0.24,
+    ],
+    [
+      [2423],
+      'Right ventricle',
+      '우심실',
+      'The right ventricle contracts to pump blood toward the lungs.',
+      '우심실이 수축하면서 혈액을 폐 쪽으로 밀어냅니다.',
+      -0.21,
+      -0.1,
+    ],
+    [
+      [2417, 2427, 2434],
+      'Pulmonary valve',
+      '폐동맥판',
+      'Blood leaves the right ventricle through the pulmonary valve. The valve then prevents backflow.',
+      '혈액이 폐동맥판을 지나 우심실에서 나갑니다. 이후 판막이 닫혀 역류를 막습니다.',
+      1.03,
+      1.23,
+    ],
+    [
+      [2966, 2924, 3019],
+      'Pulmonary arteries',
+      '폐동맥',
+      'The pulmonary trunk divides into left and right arteries. Blood travels to the lungs, where it takes up oxygen.',
+      '폐동맥줄기가 좌우로 나뉩니다. 양쪽 폐로 간 혈액은 폐포 주변의 모세혈관에서 산소를 받습니다.',
+      0.31,
+      0.24,
+    ],
+    [
+      [2925, 2933, 2944, 2950, 2955, 3020, 3040],
+      'Pulmonary veins',
+      '폐정맥',
+      'After gas exchange in the lungs, oxygen-rich blood returns through the pulmonary veins at the back of the heart.',
+      '폐에서 산소를 받은 혈액이 심장 뒤쪽의 폐정맥을 통해 좌심방으로 돌아옵니다.',
+      2.9,
+      0.17,
+    ],
+    [
+      [2425],
+      'Left atrium',
+      '좌심방',
+      'Blood collects in the left atrium before flowing into the left ventricle.',
+      '폐정맥에서 돌아온 혈액이 좌심방에 모인 뒤 좌심실로 흘러갑니다.',
+      2.61,
+      0.35,
+    ],
+    [
+      [2420, 2432],
+      'Mitral valve',
+      '승모판',
+      'Two leaflets let blood enter the left ventricle. They meet to prevent backflow into the atrium.',
+      '두 판막엽 사이로 혈액이 좌심실에 들어갑니다. 판막엽이 맞닿으면 좌심방으로의 역류를 막습니다.',
+      -2.29,
+      0.28,
+    ],
+    [
+      [2422],
+      'Left ventricle',
+      '좌심실',
+      'The muscular left ventricle contracts and sends blood toward the aorta. The highlight marks its cavity.',
+      '두꺼운 근육벽을 가진 좌심실이 수축해 혈액을 대동맥 쪽으로 보냅니다. 색으로 표시한 곳은 심실 안의 공간입니다.',
+      2.27,
+      -0.15,
+    ],
+    [
+      [2426, 2431, 2435],
+      'Aortic valve',
+      '대동맥판',
+      'The aortic valve opens as the left ventricle ejects blood. It closes as the ventricle relaxes.',
+      '좌심실에서 혈액이 나올 때 대동맥판이 열립니다. 좌심실이 이완하면 판막이 닫힙니다.',
+      -1.26,
+      0.99,
+    ],
+    [
+      [3413, 3411],
+      'Aorta',
+      '대동맥',
+      'Blood enters the ascending aorta and arch. The systemic arteries distribute it around the body.',
+      '혈액이 상행대동맥과 대동맥궁으로 들어갑니다. 여기에서 갈라지는 동맥을 따라 온몸에 공급됩니다.',
+      0.24,
+      0.16,
+    ],
+  ].map(([keys, en, ko, detail, explanation, yaw, pitch], i) => ({
+    keys: keys.map((k) => 'FJ' + k),
+    en,
+    ko,
+    detail,
+    explanation,
+    yaw,
+    pitch,
+    oxygenated: i >= 6,
+  }));
+  function createCirculation(ctx) {
+    const {
+      $,
+      ui,
+      scene,
+      ref,
+      shell,
+      state,
+      saveView,
+      setSubFocus,
+      setSheet,
+      refresh,
+      selectComponent,
+      framePreset,
+      activeCamera,
+    } = ctx;
+    const bar = $('heart-guide'),
+      menu = $('path-list'),
+      progress = $('path-progress');
+    const current = () => heartPath[ui.flow - 1];
+    const name = (step) => (language.ko ? step.ko : step.en);
+    const explain = (step) => (language.ko ? step.explanation : step.detail);
+    const applicable = () => !!ref && !scene.customMeshes.size;
+    function show(index) {
+      if (!applicable() || !Number.isInteger(index) || index < 1 || index > heartPath.length) return false;
+      if (!current()) {
+        saveView();
+        setSubFocus('heart', true);
+      }
+      ctx.closeSearch();
+      setSheet(null);
+      $('mobile-selection').hidden = true;
+      ui.flow = index;
+      ui.part = ref.byKey.get(current().keys[0]);
+      ui.only = null;
+      ui.focus = null;
+      ui.where = null;
+      ui.hover = null;
+      ui.cut = false;
+      ui.free = false;
+      ui.hideRight = false;
+      ui.rotate = false;
+      ctx.press($('rotate'), false);
+      selectComponent('organ_heart');
+      refresh();
+      framePreset(activeCamera());
+      return true;
+    }
+    function view(aspect) {
+      const { keys, yaw, pitch } = current();
+      const bounds = keys.map((key) => ref.byKey.get(key).bounds);
+      const isValve = ref.byKey.get(keys[0]).group === 'valves';
+      const center = [0.014, 1.329, 0.022];
+      const target = center.map((origin, k) => {
+        const a = Math.min(...bounds.map((b) => b.min[k]));
+        const b = Math.max(...bounds.map((b) => b.max[k]));
+        return origin + ((a + b) * 0.5 - origin) * (isValve ? 0.99 : 0.61);
+      });
+      // Frame the individual cusps in close-up. Wider views show where
+      // vessels enter and leave the heart.
+      const distance = [0.287, 0.26, 0.146, 0.263, 0.115, 0.347, 0.334, 0.24, 0.145, 0.25, 0.105, 0.3][
+        ui.flow - 1
+      ];
+      return { yaw, pitch, target, radius: distance / Math.min(1, aspect * 1.1), fovDeg: 38 };
+    }
+    function sync() {
+      const step = current();
+      bar.hidden = !step;
+      shell.classList.toggle('flow-guide', !!step);
+      if (!step) return;
+      const phase = t(step.oxygenated ? 'Higher oxygen' : 'Lower oxygen');
+      const description = explain(step);
+      $('path-phase').textContent = phase;
+      $('path-number').textContent = ui.flow + ' / ' + heartPath.length;
+      $('path-text').textContent = description;
+      $('path-back').disabled = ui.flow === 1;
+      $('path-forward').disabled = ui.flow === heartPath.length;
+      bar.classList.toggle('oxygenated', step.oxygenated);
+      for (const [i, record] of heartPath.entries()) {
+        const option = menu.options[i];
+        option.textContent = name(record);
+        const mark = progress.children[i];
+        mark.classList.toggle('done', i + 1 <= ui.flow);
+        mark.classList.toggle('current', i + 1 === ui.flow);
+      }
+      menu.value = String(ui.flow);
+      $('path-status').textContent =
+        ui.flow + ' / ' + heartPath.length + ' · ' + name(step) + ' · ' + phase + '. ' + description;
+    }
+    function bind() {
+      for (const [i, record] of heartPath.entries()) {
+        const option = document.createElement('option');
+        option.value = String(i + 1);
+        option.textContent = name(record);
+        menu.append(option);
+        const mark = document.createElement('i');
+        if (record.oxygenated) mark.className = 'oxygenated';
+        progress.append(mark);
+      }
+      menu.onchange = () => show(Number(menu.value));
+      $('path-back').onclick = () => show(ui.flow - 1);
+      $('path-forward').onclick = () => show(ui.flow + 1);
+      $('path-close').onclick = () => ctx.restoreView();
+    }
+    function restore(index) {
+      if (!applicable() || state.subFocus !== 'heart' || ui.study || ui.cut || ui.only || ui.functional) return;
+      if (!Number.isInteger(index) || !heartPath[index - 1] || heartPath[index - 1].keys[0] !== ui.part?.key)
+        return;
+      ui.flow = index;
+    }
+    return { show, view, bind, sync, current, restore, name, explain };
+  }
+  // Thumbnails come from the same bundled geometry as their interactive views.
+  const chapters = [
+    ['vascular', 'Whole body', 'system-cardiovascular'],
+    ['skin', 'Skin & hair', 'system-integumentary'],
+    ['skeleton', 'Skeleton', 'system-skeletal'],
+    ['muscles', 'Muscles', 'system-muscular'],
+    ['heart', 'Heart', 'heart'],
+    ['valve', 'Inside the heart', 'heart-section'],
+    ['heart-flow', 'Blood flow guide', 'heart-flow'],
+    ['brain', 'Brain', 'brain'],
+    ['lungs', 'Lungs', 'lungs'],
+    ['respiratory', 'Airways', 'system-respiratory'],
+    ['digestion', 'Digestion', 'system-digestive'],
+    ['liver', 'Liver', 'liver'],
+    ['kidneys', 'Kidneys', 'kidneys'],
+  ];
+  function studioChapters(ctx) {
+    const {
+      $,
+      state,
+      scene,
+      ui,
+      ref,
+      visit,
+      showSkin,
+      setScale,
+      setSheet,
+      saveView,
+      selectComponent,
+      activeCamera,
+      framePreset,
+      changeCut,
+      refresh,
+      syncLayerSlidersUI,
+      closeSearch,
+      showToast,
+      catalog,
+    } = ctx;
+    const buttons = new Map();
+    function current() {
+      if (!ref || ui.functional || scene.customMeshes.size) return '';
+      if (ui.study) return 'skin';
+      if (ui.flow) return 'heart-flow';
+      if (state.subFocus === 'heart') return ui.cut ? 'valve' : 'heart';
+      if (state.subFocus === 'liver') return 'liver';
+      if (ui.only === 'organ_lungs' || ref.byKey.get(ui.only)?.lungStudy) return 'lungs';
+      if (ui.only)
+        return (
+          {
+            tract_digestive: 'digestion',
+            airways: 'respiratory',
+            organ_kidneys: 'kidneys',
+            brain_cortex: 'brain',
+          }[ui.only] || ''
+        );
+      const layers = scene.targetLayerOpacities;
+      if (state.activeScale === 1 && layers.vasculature > 0.7 && !layers.organs) return 'vascular';
+      if (state.activeScale === 2) {
+        if (layers.muscles === 1 && layers.skeleton < 0.4) return 'muscles';
+        if (layers.skeleton === 1 && !layers.muscles) return 'skeleton';
+      }
+      return '';
+    }
+    function sync() {
+      const key = current();
+      for (const [id, b] of buttons) {
+        if (id === key) b.setAttribute('aria-current', 'true');
+        else b.removeAttribute('aria-current');
+        b.disabled = !!scene.customMeshes.size;
+      }
+      $('chapters').hidden = !ref || !!scene.customMeshes.size;
+    }
+    function open(id) {
+      if (!ref || scene.customMeshes.size) {
+        showToast('Open the reference atlas to explore the illustrated views.');
+        return false;
+      }
+      if (id === 'skin') return showSkin();
+      if (id === 'heart-flow') return ctx.circulation.show(1);
+      if (id === 'valve') {
+        if (!visit('organ_heart')) return false;
+        framePreset(activeCamera(), true);
+        changeCut(true);
+        refresh();
+        return true;
+      }
+      if (id === 'heart' || id === 'liver' || id === 'brain' || id === 'kidneys' || id === 'lungs') {
+        return visit(id === 'brain' ? 'brain_cortex' : 'organ_' + id);
+      }
+      if (!['vascular', 'skeleton', 'muscles', 'digestion', 'respiratory'].includes(id)) return false;
+      saveView();
+      closeSearch();
+      setSheet(null);
+      ui.hideRight = false;
+      if (id === 'vascular') {
+        setScale(1);
+      } else if (id === 'skeleton' || id === 'muscles') {
+        setScale(2);
+        for (const [k] of STUDIO_LAYERS) scene.setLayerOpacity(k, k === id ? 1 : 0);
+        selectComponent(id === 'skeleton' ? 'skeleton_spine' : 'muscle_pectorals');
+        syncLayerSlidersUI();
+      } else {
+        const air = id === 'respiratory';
+        setScale(3, true);
+        ui.only = air ? 'airways' : 'tract_digestive';
+        ui.part = ref.byKey.get(air ? 'FJ2541' : 'FJ2564');
+        if (air) selectComponent('organ_lungs');
+        framePreset(activeCamera());
+      }
+      refresh();
+      return true;
+    }
+    function route() {
+      if (location.hash.startsWith('#atlas/')) return ctx.codes.open(location.hash);
+      const id = location.hash.slice(1);
+      if (id === 'skin-section') return showSkin();
+      if (id === 'brain-section') return open('brain') && ctx.openMidline();
+      const chapter = chapters.find((row) => row[2] === id);
+      if (chapter) return open(chapter[0]);
+      if (catalog.book.has(id)) return visit(id);
+      return false;
+    }
+    function mount() {
+      const holder = $('chapters');
+      for (const [id, name] of chapters) {
+        if (!ref) break;
+        const btn = document.createElement('button');
+        btn.dataset.chapter = id;
+        const image = new Image(48, 48);
+        image.alt = '';
+        image.decoding = 'async';
+        image.src = chapterImages[id];
+        const caption = document.createElement('span');
+        caption.textContent = t(name);
+        btn.append(image, caption);
+        btn.insertAdjacentHTML('beforeend', icon('arrow'));
+        btn.onclick = () => open(id);
+        holder.append(btn);
+        buttons.set(id, btn);
+      }
+      window.addEventListener('hashchange', route);
+      sync();
+    }
+    return { mount, sync, route, open };
+  }
+
+  studio.AnatomyBook = Object.freeze({
+    icon,
+    shortName,
+    OVERVIEW,
+    STUDIO_LAYERS,
+    layersAt,
+    HEART_GROUPS,
+    GROUPS,
+    ABOUT,
+    GUIDE,
+    nodeOf,
+    makeCatalog,
+    studioChapters,
+    createCirculation,
+    heartPath,
+  });
+})(typeof window !== 'undefined' ? window : globalThis);

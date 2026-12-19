@@ -1066,22 +1066,18 @@
       { scale: [L / (2.0 * R), 0.88, 0.92] }
     );
 
-    // Folded serpentine cristae ribbons weaving inside matrix
-    const cristaePts = [];
-    const folds = 9;
-    for (let i = 0; i <= folds; i++) {
-      const t = i / folds;
-      const x = (t - 0.5) * L * 0.72;
-      const y = (i % 2 === 0 ? 1.0 : -1.0) * R * 0.46;
-      const z = Math.sin(t * PI) * R * 0.12;
-      cristaePts.push([x, y, z]);
+    const folds = [outer];
+    for(let i=1;i<=8;i++){
+      const t=i/9;
+      const x=(t-.5)*L*.86;
+      const halfHeight=R*.59*Math.sqrt(1-(x/(L/2))**2);
+      const sign=i%2?1:-1;
+      const ridge=createDeformedSphere(1,10,14,(a,b,c)=>({
+        rScale:0,offset:[a*.0022+.0017*Math.sin(5*b+i),halfHeight*(b+.30*sign),c*halfHeight*.83]
+      }),()=>.93);
+      folds.push(transformGeometry(ridge,{translate:[x,0,0]}));
     }
-    const cristae = createTubeAlongBezier(cristaePts, R * 0.13, 36, 8, {
-      ellipseAspect: 0.65,
-      stress: 0.92,
-    });
-
-    return mergeGeometries([outer, cristae]);
+    return mergeGeometries(folds);
   }
 
   function createTransmembraneChannel(type) {
@@ -1107,17 +1103,17 @@
   function createPhospholipidBilayer(radius, thickness) {
     const R = radius || 0.34;
     const thick = thickness || 0.020;
-    const dome = createCutawayShell(R, 30, 44, [-0.55, 1.55], thick);
+    const dome = createCutawayShell(R, 60, 80, [-0.55, 1.55], thick);
     const parts = [dome];
 
     // Sculpted hydrophilic head-group beads along both cutaway cross-section lips
     const azEdges = [-0.55, 1.55];
-    const beadBase = createDeformedSphere(0.0068, 6, 8, null, () => 0.85);
+    const beadBase = createDeformedSphere(0.0055, 7, 10, null, () => 0.85);
     for (let e = 0; e < azEdges.length; e++) {
       const phi = azEdges[e];
       const sp = Math.sin(phi), cp = Math.cos(phi);
-      for (let k = 1; k < 17; k++) {
-        const theta = 0.14 + (k / 17) * (PI - 0.28);
+      for (let k = 1; k < 66; k++) {
+        const theta = 0.14 + (k / 66) * (PI - 0.28);
         const st = Math.sin(theta), ct = Math.cos(theta);
         parts.push(transformGeometry(beadBase, {
           translate: [st * sp * R, ct * R, st * cp * R],

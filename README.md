@@ -18,6 +18,14 @@ $$s_{t+1} = f_{\theta}(s_t, a_t, u_t) + \epsilon_t$$
 
 ---
 
+## 3D 해부학 탐색
+
+`hwm studio --host 127.0.0.1 --port 8765 --no-browser`로 실행한다. 브라우저에서 [피부와 모발](http://127.0.0.1:8765/#system-integumentary), [심장 내부](http://127.0.0.1:8765/#heart-section), [혈액 순환 안내](http://127.0.0.1:8765/#heart-flow), [뇌 정중단면](http://127.0.0.1:8765/#brain-section), [폐엽과 기관지](http://127.0.0.1:8765/#lungs)를 바로 열 수 있다. `/`로 한국어·영문 이름이나 ID를 검색하고 `C`로 단면을 조절한다. [왼쪽 가자미근](http://127.0.0.1:8765/#FJ1437M)을 열고 **전신 → 주변 구조 → 단독**을 누르면 종아리에서의 위치와 근육 모양을 차례로 볼 수 있다. 구조 정보 창의 링크 아이콘에서 **보기 코드**를 복사하면 개인 지표를 내보내지 않고 다른 Studio 검색창에서 같은 시점을 열 수 있다. WebGL2를 쓸 수 없는 환경에서도 Canvas2D로 참조 해부도를 회전하고 확대할 수 있다.
+
+전신에는 BodyParts3D 4.0 참조 형상 2,234개를 사용한다. 별도 폐 모형은 같은 자료의 3.0 버전에서 가져온 일곱 구조로 만들었다. 두 모형의 형상은 개인 측정값과 독립적이다. 피부 확대 단면과 세포는 교육용 모형이다. [화면 조작과 데이터 해석](docs/08-3d-multiscale-studio-spec.md) · [원자료 이용 조건과 에셋 재현 방법](tools/atlas/README.md)
+
+BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
+
 ## 2. 5-Pillar 통합 플랫폼 아키텍처 (5-Pillar Architecture)
 
 37조 개 세포를 바닥부터(Bottom-Up) 단일 물리 엔진으로 계산하는 대신, **검증 가능한 거시 스케일에서 시작해 조직(FEM)·신경·세포(AI Virtual Cell)를 표준 `BoundaryCondition` 버스로 결합**하고, 아직 비침습 측정이 어려운 영역은 **정직한 추상 계층(`Abstract / Surrogate`)**으로 명시하며 10년간 점진적으로 고도화합니다.
@@ -109,7 +117,7 @@ human-worldmodel/
 │   ├── coupling/                     # 4-계층 Multi-Rate Orchestrator, Joseph Kalman/DriftDetector, 순수 Python Numerics
 │   ├── plugins/                      # 9대 메커니즘 BioPlugin, Entry-Point Registry, Plugin SDK (scaffold/validate)
 │   ├── evolution/                    # 7대 진화 슬롯, Champion-Challenger Arena, Pareto Optimizer, Virtual N-of-1 Trial
-│   ├── studio3d/                     # Pillar 5: StudioStatePayload, Zero-CDN Bundler, Loopback Server + 8 WebGL2 에셋
+│   ├── studio3d/                     # Pillar 5: StudioStatePayload, Zero-CDN Bundler, Loopback Server + 오프라인 WebGL2 아틀라스
 │   ├── dashboard/                    # Pillar 4: Live Twin Dashboard Generator (2d/3d/hybrid) + 3 Zero-CDN 에셋
 │   ├── engines/                      # 하위 호환 ScaleEngine 레거시 계약
 │   └── cli.py                        # 13개 통합 `hwm` CLI 서브커맨드

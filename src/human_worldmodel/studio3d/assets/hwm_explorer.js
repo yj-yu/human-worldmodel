@@ -1,0 +1,1633 @@
+(function (root) {
+  'use strict';
+  const studio = (root.HWMStudio = root.HWMStudio || {});
+
+  const MathLib = studio.Math,
+    Scenes5 = studio.Scenes5Scale;
+  const { referenceRenderer, refGroups } = studio.AtlasRenderer;
+  const { language, t } = studio.Language;
+  const { chapterImages } = studio.AtlasData;
+  const {
+    icon,
+    STUDIO_LAYERS,
+    layersAt,
+    HEART_GROUPS,
+    GROUPS,
+    ABOUT,
+    GUIDE,
+    nodeOf,
+    makeCatalog,
+    studioChapters,
+    createCirculation,
+  } = studio.AnatomyBook;
+  const { studioControls, studioLabels, writeStudioSnapshot, applyStudioView, readStudioView, atlasViewCodes } =
+    studio.ExplorerControls;
+  function studioCell(ctx) {
+    const { $, all, press, ui, state, scene, catalog, choose, setSheet, refreshFrame, framePreset, activeCamera } =
+      ctx;
+    let lastItems = [];
+    const enabled = () => state.activeScale === 5;
+    const component = (key) => enabled() && scene.nodeById.get(key)?.scale_level === 5;
+    const visible = (key) =>
+      component(key) && (!ui.only || ui.only === key) && (!ui.structure || key.startsWith('cell_'));
+    function setMode(structure) {
+      ui.structure = structure;
+      ui.only = null;
+      ui.focus = null;
+      ui.free = false;
+      framePreset(activeCamera());
+      choose(structure ? 'cell_nucleus_chromatin' : 'pathway_mtor');
+      setSheet(null);
+      refreshFrame();
+    }
+    function draw(items, particles, render) {
+      lastItems = items.filter((item) => visible(item.componentId));
+      render(lastItems, ui.only || ui.structure ? [] : particles);
+    }
+    function sync() {
+      $('cell-mode').hidden = !enabled();
+      $('cell-rows').hidden = !enabled();
+      if (!enabled()) return;
+      $('anatomy-layers').hidden = true;
+      $('layer-title').textContent = t(ui.structure ? 'Organelles' : 'Cellular signals');
+      $('hwm-l5-pathway-legend').hidden = ui.structure || ui.read !== 'metrics';
+      for (const b of all('[data-cell]')) press(b, (b.dataset.cell === 'structure') === ui.structure);
+      for (const b of all('[data-cell-node]')) {
+        const key = b.dataset.cellNode;
+        b.hidden = ui.structure && key.startsWith('pathway_');
+        press(b, key === scene.selectedComponentId);
+      }
+    }
+    function bind() {
+      for (const b of all('[data-cell]')) b.onclick = () => setMode(b.dataset.cell === 'structure');
+      const holder = $('cell-rows');
+      for (const { key, caption } of catalog.entries) {
+        const n = scene.nodeById.get(key);
+        if (n?.scale_level !== 5) continue;
+        const btn = document.createElement('button');
+        btn.dataset.cellNode = key;
+        btn.textContent = caption;
+        btn.style.setProperty('--tint', 'rgb(' + n.base_color.map((c) => Math.round(c * 255)).join(',') + ')');
+        btn.onclick = () => {
+          if (ui.only || ui.focus) {
+            ui.only = ui.focus = null;
+            framePreset(activeCamera());
+          }
+          choose(key);
+          setSheet(null);
+        };
+        holder.append(btn);
+      }
+    }
+    return { draw, sync, bind, visible, component, setMode, items: () => lastItems };
+  }
+  function lungExplorer(ctx) {
+    const {
+      $,
+      all,
+      ui,
+      ref,
+      camera,
+      state,
+      press,
+      shell,
+      canUseMesh,
+      selectComponent,
+      saveView,
+      setSheet,
+      refresh,
+      plane,
+      framePreset,
+      activeCamera,
+      catalog,
+    } = ctx;
+    const modes = ['surface', 'inside', 'split'];
+    const active = () => canUseMesh() && (ui.only === 'organ_lungs' || !!ref.byKey.get(ui.only)?.lungStudy);
+    const whole = () => active() && ui.only === 'organ_lungs';
+    const separated = () => whole() && ui.lungMode === 'split';
+    let transition = null;
+    function distance() {
+      const end = Number(separated());
+      const flight = camera._fly;
+      if (!flight || transition?.flight !== flight) return end;
+      return MathLib.lerp(transition.start, end, MathLib.Easing.cubicInOut(flight.elapsed / flight.duration));
+    }
+    function draw(motion) {
+      const only = ref.byKey.get(ui.only);
+      const mask = {};
+      for (const p of ref.lungs.parts) mask[p.group] = !only && ui.lungMode === 'inside' && p.isLobe ? 0.105 : 1;
+      ref.render(camera, {
+        lung: true,
+        spread: distance(),
+        layers: { organs: 1 },
+        mask,
+        only,
+        selected: ui.part,
+        hover: ui.hover,
+        plane: plane(),
+        level: 3,
+        motion,
+        quality: state.isSoftwareRenderer ? 0.72 : 1.18,
+      });
+      if (!camera._fly) transition = null;
+    }
+    function change(mode, reset = false) {
+      if (!active() || !modes.includes(mode)) return false;
+      const refit = reset || !whole() || (mode === 'split') !== separated();
+      if (!refit && mode === ui.lungMode) return true;
+      const start = distance();
+      saveView();
+      Object.assign(ui, { lungMode: mode, only: 'organ_lungs', where: null, hover: null, part: null });
+      $('mobile-selection').hidden = true;
+      if (reset) {
+        ui.cut = false;
+        ui.focus = null;
+        ui.free = false;
+      }
+      selectComponent('organ_lungs');
+      setSheet(null);
+      refresh();
+      if (refit) {
+        ui.focus = 'organ_lungs';
+        ui.free = false;
+        framePreset(activeCamera());
+        if (camera._fly) transition = { flight: camera._fly, start };
+      }
+      return true;
+    }
+    function bind() {
+      for (const b of all('[data-lung-mode]')) b.onclick = () => change(b.dataset.lungMode);
+      if (!ref) return;
+      for (const part of ref.lungs.parts) {
+        const b = document.createElement('button');
+        b.dataset.lungPart = part.key;
+        b.style.setProperty('--tint', refGroups[part.group][1]);
+        b.onclick = () => {
+          if (!active()) return;
+          if (!whole() || (part.isLobe && ui.lungMode === 'inside')) change('surface');
+          ctx.tap(part.key);
+          setSheet(null);
+        };
+        $('lung-rows').append(b);
+      }
+    }
+    function sync() {
+      const visible = active();
+      shell.classList.toggle('lung-study', visible);
+      $('lung-mode').hidden = !visible;
+      $('lung-rows').hidden = !visible;
+      if (!visible) return;
+      for (const b of all('[data-lung-mode]')) press(b, whole() && b.dataset.lungMode === ui.lungMode);
+      for (const b of all('[data-lung-part]')) {
+        b.textContent = language.primary(catalog.book.get(b.dataset.lungPart));
+        press(b, ui.part?.key === b.dataset.lungPart);
+      }
+      $('geometry-note').textContent = t('BodyParts3D 3.0 · separate lung atlas');
+      $('anatomy-layers').hidden = true;
+      $('layer-title').textContent = t('Lobes and airways');
+      $('reference-type').textContent = t('BodyParts3D 3.0 · Lungs');
+      $('stage-note').textContent = t(
+        separated() ? 'Exploded diagram' : ui.cut ? 'Section' : !whole() ? 'Isolated' : '',
+      );
+    }
+    function view(w) {
+      return separated()
+        ? {
+            target: [0, 1.314, 0.012],
+            radius: 1.012 / Math.min(1, w * 0.94),
+            yaw: -0.047,
+            pitch: 0.105,
+            fovDeg: 37,
+          }
+        : {
+            target: [0, 1.344, 0.013],
+            radius: 0.566 / Math.min(1, w * 1.056),
+            yaw: -0.146,
+            pitch: 0.072,
+            fovDeg: 37,
+          };
+    }
+    return { active, whole, separated, view, draw, sync, bind, change };
+  }
+
+  function createExplorer(ctx) {
+    const {
+      state,
+      scene,
+      camera,
+      canvas,
+      renderer,
+      setScale,
+      setSubFocus,
+      selectComponent,
+      setAnimationPaused,
+      animate,
+      syncLayerSlidersUI,
+      renderFrameNow,
+      showToast,
+    } = ctx;
+    const $ = (id) => document.getElementById(id);
+    const all = (s) => [...document.querySelectorAll(s)];
+    const on = (id, fn) => $(id).addEventListener('click', fn);
+    const press = (el, active) => el.setAttribute('aria-pressed', String(!!active));
+    const shell = $('hwm-studio-root');
+    const rootTemplate = ctx.isStandalone ? shell.cloneNode(true) : null;
+    language.bind(shell);
+    const small = window.matchMedia('(max-width: 980px), (max-height: 560px) and (orientation: landscape)');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const ref = renderer.webgl2 || renderer.ctx2d?.putImageData ? referenceRenderer(renderer) : null;
+    const catalog = makeCatalog(scene, ref);
+    const beforeRestore = renderer.onContextRestored;
+    // Keep the dashboard usable when the GPU is unavailable.
+    function renderStatus() {
+      const lost = renderer.contextLost,
+        offline = lost || (!renderer.webgl2 && !canUseMesh());
+      $('show-code').hidden = lost || !canUseMesh();
+      shell.classList.toggle('software-view', !renderer.webgl2 && !offline);
+      $('rotate').disabled = $('freeze').disabled = !renderer.webgl2;
+      const status = $('render-status');
+      status.hidden = !offline;
+      shell.classList.toggle('without-graphics', offline);
+      shell.classList.toggle('lost-context', lost);
+      canvas.tabIndex = offline ? -1 : 0;
+      if (!offline) return;
+      const image = status.querySelector('img');
+      const art =
+        !lost &&
+        chapterImages[state.subFocus || [null, 'vascular', 'muscles', 'heart', 'brain'][state.activeScale]];
+      if (art && image.getAttribute('src') !== art) image.src = art;
+      image.hidden = !art;
+      status.querySelector('strong').textContent = t(lost ? '3D view interrupted' : 'WebGL2 unavailable');
+      status.querySelector('p').textContent = t(
+        lost
+          ? 'Your view will return when the graphics context recovers.'
+          : ref
+            ? 'This model needs WebGL2. You can still view the reference anatomy and explore readings.'
+            : 'You can still search components and explore the readings. Use a browser with WebGL2 for 3D.',
+      );
+    }
+    canvas.addEventListener('webglcontextlost', () => {
+      resetVisibility();
+      renderStatus();
+    });
+    renderer.onContextRestored = () => {
+      ref?.prepare();
+      renderStatus();
+      beforeRestore();
+      state.lastTs = 0;
+      refreshFrame();
+    };
+    const ui = {
+      structure: false,
+      hover: null,
+      part: null,
+      study: false,
+      inside: false,
+      lungMode: 'surface',
+      flow: 0,
+      hiddenTissues: new Set(),
+      only: null,
+      where: null,
+      cut: false,
+      axis: 2,
+      flip: false,
+      depth: 0.5,
+      rotate: false,
+      focus: null,
+      context: true,
+      history: [],
+      panel: 'index',
+      read: 'metrics',
+      sheet: null,
+      free: false,
+      hideRight: false,
+      functional: false,
+      initialized: false,
+      queued: false,
+      angle: 0,
+      lastTime: 0,
+      finishedFlight: false,
+      lastPick: null,
+      custom: false,
+    };
+    const entry = () => catalog.book.get(ui.part?.key || scene.selectedComponentId);
+    const selectedKey = () => entry()?.key || '';
+    const canUseMesh = () =>
+      !!ref &&
+      !scene.customMeshes.size &&
+      state.activeScale !== 5 &&
+      !state.subFocus?.endsWith('_fem') &&
+      !ui.functional;
+    const activeCamera = () =>
+      Scenes5.CAMERA_PRESETS['L' + state.activeScale + (state.subFocus ? '_' + state.subFocus : '')] ||
+      Scenes5.CAMERA_PRESETS.L1;
+    const frameArea = shell.querySelector('.blueprint');
+    const vf = () => Math.max(0.05, canvas.clientWidth / Math.max(1, frameArea.clientHeight));
+    const clamp = MathLib.clamp;
+    function inMotion() {
+      return !!(camera._fly || ui.rotate || ui.motion);
+    }
+    function needsAnimation() {
+      if (document.hidden || renderer.contextLost || !renderer.webgl2) return false;
+      if (inMotion()) return true;
+      if (state.activeScale === 5 && (ui.structure || ui.only)) return false;
+      if (!canUseMesh()) return true;
+      if (ui.study || ui.where || ui.flow) return false;
+      if (
+        Object.entries(scene.targetLayerOpacities).some(
+          ([k, v]) => Math.abs(v - (scene.layerOpacities[k] || 0)) > 0.003,
+        )
+      )
+        return true;
+      const isolated = ui.only || state.subFocus;
+      if (isolated)
+        return (
+          isolated === 'heart' ||
+          isolated === 'organ_heart' ||
+          HEART_GROUPS.includes(ref.byKey.get(isolated)?.group)
+        );
+      if (state.isSoftwareRenderer && camera.radius > 0.98) return false;
+      if (Math.abs(camera.target[1] - 1.31) > camera.radius * 0.4 + 0.145) return false;
+      return scene.layerOpacities.organs > 0.12 || scene.layerOpacities.vasculature > 0.12;
+    }
+    function refreshFrame() {
+      if (!ui.initialized || ui.queued || renderer.contextLost) return;
+      if (state.animationPaused) {
+        ui.queued = true;
+        requestAnimationFrame(() => {
+          ui.queued = false;
+          if (!renderer.contextLost) renderFrameNow();
+        });
+      } else if (state.rafId === null) {
+        if (state.paceTimer !== null) {
+          clearTimeout(state.paceTimer);
+          state.paceTimer = null;
+        }
+        state.rafId = requestAnimationFrame(animate);
+      }
+    }
+    function fly(view, now) {
+      const duration =
+        now || reduce.matches || state.animationPaused || !renderer.webgl2
+          ? 0
+          : state.isSoftwareRenderer
+            ? 0.32
+            : 0.62;
+      if (duration > 0) state.lastTs = 0;
+      camera.flyTo(view, duration);
+      refreshFrame();
+    }
+    function wholeBodyView() {
+      return { target: [0, 0.86, 0.01], yaw: 0, pitch: 0, radius: 2.64 / Math.min(1, vf() * 2.16), fovDeg: 40 };
+    }
+    function baseView(v) {
+      if (!canUseMesh())
+        return { ...v, radius: (state.activeScale === 5 ? 1.28 : v.radius) / Math.min(1, vf() * 1.08) };
+      const w = vf();
+      if (ui.flow) return circulation.view(w);
+      if (lung.whole()) return lung.view(w);
+      if (ui.study)
+        return {
+          target: [0, 0.00023, -0.00038],
+          radius: 0.00855 / Math.min(1, w / (w < 0.94 ? 1.205 : 1.39)),
+          yaw: 0.37,
+          pitch: 0.28,
+          fovDeg: 33,
+        };
+      const model = wholeBodyView();
+      if (state.subFocus === 'heart')
+        return {
+          target: [0.01, 1.342, 0.019],
+          yaw: 0.26,
+          pitch: 0.045,
+          radius: 0.381 / Math.min(1, w * 1.13),
+          fovDeg: 36,
+        };
+      if (state.subFocus === 'liver')
+        return {
+          target: [-0.011, 1.184, 0.033],
+          yaw: -0.23,
+          pitch: 0.08,
+          radius: 0.422 / Math.min(1, w * 0.96),
+          fovDeg: 37,
+        };
+      if (ui.only === 'airways')
+        return {
+          target: [0, 1.335, 0.01],
+          radius: 0.522 / Math.min(1, w * 0.98),
+          yaw: -0.21,
+          pitch: 0.06,
+          fovDeg: 37,
+        };
+      if (ui.only === 'tract_digestive')
+        return {
+          target: [0, 1.04, 0.02],
+          radius: 0.813 / Math.min(1, w * 1.23),
+          yaw: -0.1,
+          pitch: 0.12,
+          fovDeg: 39,
+        };
+      if (state.activeScale === 3)
+        return { target: [0, 1.23, 0.018], yaw: 0, pitch: 0, radius: 0.93 / Math.min(1, w * 1.45), fovDeg: 38 };
+      if (state.activeScale === 4)
+        return {
+          target: [0, 1.6, 0.004],
+          yaw: -0.89,
+          pitch: 0.2,
+          radius: 0.433 / Math.min(1, w * 1.1),
+          fovDeg: 38,
+        };
+      return model;
+    }
+    function framePreset(preset, immediate) {
+      camera.minRadius = ui.study ? 0.00014 : canUseMesh() ? 0.003 : 0.08;
+      fly(baseView(preset), immediate);
+    }
+    function defaults(immediate) {
+      if (!canUseMesh()) return;
+      const target = state.subFocus
+        ? { skin: 0, skeleton: 0, muscles: 0, organs: 1, vasculature: 0, nervous: 0 }
+        : layersAt[state.activeScale];
+      if (!target) return;
+      scene.targetLayerOpacities = { ...target };
+      if (immediate || state.isSoftwareRenderer || reduce.matches || state.animationPaused)
+        scene.layerOpacities = { ...target };
+    }
+    // The procedural simulation and the atlas use different coordinate
+    // systems. Switch their camera and visibility defaults together.
+    function canSwitchGeometry() {
+      return (
+        !!ref &&
+        !scene.customMeshes.size &&
+        !ui.study &&
+        state.activeScale < 5 &&
+        !state.subFocus?.endsWith('_fem')
+      );
+    }
+    function changeGeometry(functional) {
+      if (!canSwitchGeometry() || functional === ui.functional) return;
+      const previous = ui.history.at(-1);
+      if (
+        !functional &&
+        previous &&
+        !previous.functional &&
+        !previous.study &&
+        previous.scale === state.activeScale &&
+        previous.sub === state.subFocus
+      ) {
+        restoreView();
+        switchTab('layers');
+      } else {
+        saveView();
+        resetScope();
+        ui.functional = functional;
+        scene.setScale(state.activeScale, state.subFocus, true);
+        defaults(true);
+        framePreset(activeCamera(), true);
+        syncLayerSlidersUI();
+        refresh();
+      }
+      setSheet(null);
+    }
+    function resetScope() {
+      Object.assign(ui, {
+        structure: false,
+        restoredBasis: 0,
+        hover: null,
+        part: null,
+        study: false,
+        inside: false,
+        lungMode: 'surface',
+        flow: 0,
+        hiddenTissues: new Set(),
+        only: null,
+        where: null,
+        focus: null,
+        cut: false,
+        depth: 0.5,
+        axis: 2,
+        flip: false,
+        rotate: false,
+        free: false,
+        functional: false,
+      });
+      $('slice-depth').value = '50';
+      $('slice-value').value = '50%';
+      $('view-menu').hidden = true;
+      $('mobile-selection').hidden = true;
+      press($('rotate'), false);
+      syncSection();
+    }
+    function saveView() {
+      const value = {
+        target: [...camera.target],
+        radius: camera.radius,
+        yaw: camera.azimuth,
+        pitch: camera.elevation,
+        fovDeg: (camera.fovY * 180) / Math.PI,
+      };
+      const snap = {
+        scale: state.activeScale,
+        sub: state.subFocus,
+        component: scene.selectedComponentId,
+        layers: { ...scene.targetLayerOpacities },
+        value,
+      };
+      for (const k of [
+        'panel',
+        'context',
+        'structure',
+        'part',
+        'study',
+        'inside',
+        'lungMode',
+        'flow',
+        'only',
+        'where',
+        'focus',
+        'cut',
+        'axis',
+        'flip',
+        'depth',
+        'functional',
+        'free',
+        'restoredBasis',
+      ])
+        snap[k] = ui[k];
+      snap.hiddenTissues = new Set(ui.hiddenTissues);
+      ui.history.push(snap);
+      if (ui.history.length > 25) ui.history.shift();
+    }
+    function restoreView() {
+      const back = ui.history.pop();
+      if (!back) {
+        setScale(state.activeScale, true);
+        return;
+      }
+      const { scale, sub, component, layers, value, ...saved } = back;
+      if (sub) setSubFocus(sub, true);
+      else setScale(scale, true);
+      Object.assign(ui, saved);
+      switchTab(ui.panel);
+      camera.minRadius = ui.study ? 0.00014 : canUseMesh() ? 0.003 : 0.08;
+      for (const [k, v] of Object.entries(layers)) scene.setLayerOpacity(k, v);
+      syncLayerSlidersUI();
+      selectComponent(component);
+      $('slice-depth').value = String(Math.round(ui.depth * 100));
+      syncSection();
+      fly(value);
+      refresh();
+    }
+    function selectedBounds(key) {
+      if (ref && key === 'organ_lungs') return lung.separated() ? ref.lungs.splitBounds : ref.lungs.bounds;
+      if (ref?.byKey.has(key)) {
+        const part = ref.byKey.get(key);
+        if (part.lungStudy && lung.separated()) return part.splitBounds;
+        if (ui.study && !ui.only && !ui.inside && !ui.cut && part.detailBounds) return part.detailBounds;
+        return part.bounds;
+      }
+      const list = GROUPS[key];
+      if (list && ref) {
+        const vertices = [];
+        for (const name of list)
+          for (const p of ref.groups.get(name)?.parts || []) vertices.push(...p.bounds.min, ...p.bounds.max);
+        return MathLib.computeBounds(vertices);
+      }
+      return null;
+    }
+    // Fit the oriented bounds within both sides of the perspective frustum.
+    function frameBounds(bounds, orientation) {
+      const { center, size } = bounds;
+      const matrix = (orientation ? new MathLib.OrbitCamera(orientation) : camera).getViewMatrix();
+      const half = [0, 1, 2].map((axis) =>
+        size.reduce((sum, length, i) => sum + Math.abs(matrix[axis + 4 * i]) * length * 0.5, 0),
+      );
+      const span = Math.max(half[1], half[0] / vf());
+      const radius = half[2] + (span * 1.25) / Math.tan(Math.PI / 9);
+      return { target: center, radius: Math.max(ui.study ? 0.00017 : 0.0035, radius), fovDeg: 40 };
+    }
+    function fit(key, now) {
+      if (canUseMesh()) {
+        const bounds = selectedBounds(key);
+        if (bounds) {
+          let view = frameBounds(bounds);
+          if (ui.where && ui.part?.key === key) {
+            ui.focus = key;
+            ui.free = false;
+            if (ui.where === 'body') fly(wholeBodyView(), now);
+            else {
+              const { group, name } = ui.part;
+              const back =
+                ['kidney', 'spine', 'erector spinae', 'calf', 'hamstrings', 'gluteals'].includes(group) ||
+                /soleus|sural nerve/i.test(name);
+              const brain = ['white matter', 'deep brain', 'ventricles', 'brainstem', 'cerebellum'].includes(
+                group,
+              );
+              const pose = { pitch: brain ? 0.12 : 0.05, yaw: brain ? Math.PI / 2 : back ? Math.PI - 0.18 : 0.2 };
+              const local = frameBounds(bounds, pose);
+              const radius = Math.max(
+                0.265 / Math.min(1, vf()),
+                Math.min(wholeBodyView().radius, local.radius * 1.98),
+              );
+              fly({ ...local, ...pose, radius }, now);
+            }
+            return;
+          }
+          if (key === 'dermal_shell' || key === 'vasculature_aorta_vc' || key === 'FJ2810')
+            view = baseView(Scenes5.CAMERA_PRESETS.L1);
+          if (key === 'organ_lungs') view = lung.view(vf());
+          if (key === 'organ_heart')
+            view = { target: [0.01, 1.342, 0.019], radius: 0.381 / Math.min(1, vf() * 1.13), fovDeg: 36 };
+          if (key === 'organ_liver')
+            view = { target: [-0.011, 1.184, 0.033], radius: 0.422 / Math.min(1, vf() * 0.96), fovDeg: 37 };
+          if (key === 'brain_cortex')
+            view = {
+              target: [0, 1.624, 0],
+              radius: 0.37 / Math.min(1, vf() * 1.1),
+              yaw: -1.05,
+              pitch: 0.22,
+              fovDeg: 38,
+            };
+          if (key === 'organ_kidneys')
+            view = {
+              target: [0, 1.119, -0.01],
+              radius: 0.405 / Math.min(1, vf() * 0.86),
+              yaw: Math.PI,
+              pitch: 0.08,
+              fovDeg: 38,
+            };
+          ui.focus = key;
+          ui.free = false;
+          fly(view, now);
+          return;
+        }
+      }
+      const n = scene.nodeById.get(key);
+      if (cell.component(key) && n.geometry?.bounds) {
+        const view = frameBounds(n.geometry.bounds);
+        if (n.pathway_id) {
+          view.target = n.calloutAnchor;
+          view.radius = 0.19 / Math.min(1, vf());
+        }
+        ui.focus = key;
+        ui.free = false;
+        fly(view, now);
+        return;
+      }
+      if (n?.calloutAnchor) {
+        const [x, y, z] = n.calloutAnchor;
+        const target = [x, y * (n.scale_level === 5 ? 1 : scene.lastHeightScale || 1), z];
+        ui.focus = key;
+        fly({ target, radius: Math.max(0.12, activeCamera().radius * 0.66) }, now);
+      }
+    }
+    function originBounds() {
+      const key =
+        ui.only ||
+        ui.focus ||
+        { heart: 'organ_heart', liver: 'organ_liver' }[state.subFocus] ||
+        (state.activeScale === 4 ? 'brain_cortex' : state.activeScale === 3 ? 'torso' : 'dermal_shell');
+      if (ui.only === 'tract_digestive' && !ui.focus)
+        return { min: [-0.18, 0.816, -0.08], max: [0.18, 1.28, 0.15] };
+      if (ui.study && !ui.only && !ui.focus)
+        return { min: [-0.00244, -0.00147, -0.00138], max: [0.00244, 0.0013, 0.0007] };
+      return selectedBounds(key) || { min: [-0.27, 0.94, -0.14], max: [0.27, 1.49, 0.16] };
+    }
+    function plane() {
+      if (!ui.cut) return null;
+      const { min, max } = originBounds();
+      const d = ui.axis;
+      const p = [0, 0, 0, 0];
+      p[d] = ui.flip ? 1 : -1;
+      p[3] = -p[d] * (min[d] + (max[d] - min[d]) * ui.depth);
+      return p;
+    }
+    function syncSection() {
+      const available = canUseMesh();
+      if (!available) ui.cut = false;
+      $('cut').disabled = !available;
+      $('ctx').hidden =
+        !available || !!ui.flow || !['heart', 'liver'].includes(state.subFocus) || !!ui.only || ui.cut;
+      press($('ctx'), ui.context);
+      press($('cut'), ui.cut);
+      $('section-tools').hidden = !ui.cut;
+      all('[data-axis]').forEach((b) => press(b, Number(b.dataset.axis) === ui.axis));
+      press($('flip'), ui.flip);
+      $('slice-value').textContent = Math.round(ui.depth * 100) + '%';
+      refreshFrame();
+    }
+    function openMidline() {
+      if (!canUseMesh() || state.activeScale !== 4) return false;
+      ui.only = 'brain_cortex';
+      ui.focus = 'brain_cortex';
+      ui.free = false;
+      ui.part = null;
+      ui.axis = 0;
+      ui.flip = false;
+      ui.depth = 0.5;
+      ui.cut = true;
+      $('slice-depth').value = '50';
+      const view = {
+        target: [0, 1.626, -0.01],
+        radius: 0.35 / Math.min(1, vf() * 0.98),
+        yaw: Math.PI / 2,
+        pitch: 0,
+        fovDeg: 38,
+      };
+      fly(view);
+      selectComponent('brain_cortex');
+      syncSection();
+      return true;
+    }
+    function faceCut() {
+      ui.rotate = false;
+      press($('rotate'), false);
+      const side = ui.flip ? -1 : 1;
+      const yaw = ui.axis === 0 ? (side * Math.PI) / 2 : ui.axis === 2 && ui.flip ? Math.PI : 0;
+      fly({ yaw, pitch: ui.axis === 1 ? (side * Math.PI) / 2 : 0 });
+    }
+    function changeCut(value) {
+      if (!canUseMesh()) return;
+      if (value && ui.flow) {
+        saveView();
+        setSubFocus('heart', true);
+      }
+      if (value && ui.where) {
+        saveView();
+        ui.where = null;
+        fit(ui.part.key, true);
+      }
+      ui.cut = value;
+      if (ui.cut && ui.axis === 2 && state.subFocus === 'heart') {
+        ui.depth = 0.6;
+        $('slice-depth').value = '60';
+      }
+      if (value) faceCut();
+      syncSection();
+    }
+    function draw(items, particles, frame) {
+      if (renderer.contextLost) return;
+      if (ui.rotate && !camera._fly && !state.animationPaused) {
+        camera.orbit(Math.max(0, Math.min(0.25, frame.time - ui.lastTime)) * 0.28, 0);
+      }
+      ui.lastTime = frame.time;
+      camera.near = Math.min(0.02, Math.max(0.000015, camera.radius * 0.025));
+      if (!canvas.clientWidth || !canvas.clientHeight) return;
+      const top = frameArea.offsetTop;
+      camera.setFrameInsets(top, canvas.clientHeight - top - frameArea.clientHeight, canvas.clientHeight);
+      const active = canUseMesh();
+      if (ui.custom !== !!scene.customMeshes.size) {
+        ui.custom = !!scene.customMeshes.size;
+        if (ui.custom) {
+          ui.study = false;
+          ui.only = null;
+          ui.where = null;
+          ui.part = null;
+          ui.focus = null;
+          ui.cut = false;
+        }
+        refresh();
+      }
+      if (state.activeScale === 5)
+        cell.draw(items, particles, (visible, motion) => renderer.renderFrame(camera, visible, motion, frame));
+      else if (!active) renderer.renderFrame(camera, items, particles, frame);
+      else if (lung.active()) lung.draw(inMotion());
+      else if (ui.study) {
+        const mask = {};
+        for (const [k, p] of ref.tissue) {
+          const hidden = ui.hiddenTissues.has(k) && k !== ui.only;
+          const ghost = ui.inside && !ui.only && p.layer === 'tissue';
+          mask[k] = hidden ? 0 : ghost ? 0.105 : 1;
+        }
+        ref.render(camera, {
+          study: true,
+          inside: ui.inside,
+          layers: {},
+          mask,
+          only: ref.tissue.get(ui.only),
+          selected: ui.part,
+          hover: ui.hover,
+          beat: 0,
+          plane: plane(),
+          level: 1,
+          motion: inMotion(),
+          quality: state.isSoftwareRenderer ? 0.72 : 1.18,
+        });
+      } else {
+        const mask = {};
+        const L = renderer.webgl2 ? scene.layerOpacities : scene.targetLayerOpacities;
+        for (const k of HEART_GROUPS) mask[k] = Math.max(L.organs, L.vasculature);
+        if (state.activeScale === 4) {
+          mask.meninges = L.nervous * 0.19;
+          mask.sensory = L.nervous * 0.12;
+          mask.hair = 0;
+        }
+        if (state.activeScale === 2 && L.muscles > 0.98 && L.skeleton < 0.1) mask.skull = 0.46;
+        const only = ref.byKey.get(ui.only);
+        const scope = ui.only ? GROUPS[ui.only] : state.subFocus ? GROUPS['organ_' + state.subFocus] : null;
+        if (only) mask[only.group] = 1;
+        else if (scope) {
+          for (const g of ref.groups.keys()) mask[g] = scope.includes(g) ? 1 : 0;
+        }
+        const hr = Number(state.payload?.scale_views?.L3_organs_fem?.heart_rate_bpm);
+        const phase = ((frame.time * clamp(Number.isFinite(hr) ? hr : 60, 25, 220)) / 60) % 1;
+        const beat = phase > 0.4 ? 0 : Math.pow(Math.sin((phase * Math.PI) / 0.4), 2);
+        ui.beat = ui.where || ui.flow || !renderer.webgl2 ? 0 : beat;
+        const motion = inMotion() && (!renderer.webgl2 || state.isSoftwareRenderer || !state.subFocus);
+        ref.render(camera, {
+          flow: circulation.current(),
+          where: ui.where,
+          layers: L,
+          mask,
+          only,
+          selected: ui.part,
+          hover: ui.hover,
+          beat: ui.beat,
+          plane: plane(),
+          level: state.activeScale,
+          context: ui.context && !ui.flow && !ui.only && !ui.cut && state.subFocus,
+          motion,
+          unlit: inMotion(),
+          quality: state.isSoftwareRenderer ? 0.72 : Math.min(1.25, window.devicePixelRatio || 1),
+        });
+      }
+      const deg = Math.round(((((camera.azimuth * 180) / Math.PI) % 360) + 360) % 360);
+      const pole = Math.abs(camera.elevation) > 1.51;
+      const name = t(
+        pole
+          ? camera.elevation > 0
+            ? 'Superior'
+            : 'Inferior'
+          : Math.abs(camera.elevation) > 0.18
+            ? 'Oblique'
+            : deg < 2 || deg > 358
+              ? 'Anterior'
+              : Math.abs(deg - 180) < 2
+                ? 'Posterior'
+                : Math.abs(deg - 90) < 2
+                  ? 'Left lateral'
+                  : Math.abs(deg - 270) < 2
+                    ? 'Right lateral'
+                    : 'Oblique',
+      );
+      if ($('angle').querySelector('span').textContent !== name)
+        $('angle').querySelector('span').textContent = name;
+      const meter = $('hwm-scale-bar-text');
+      meter.parentElement.hidden = ui.study || lung.separated();
+      if (active && !ui.study) {
+        const span = (2 * camera.radius * Math.tan(camera.fovY / 2)) / Math.max(1, frameArea.clientHeight);
+        const meters = span * Math.min(75, canvas.clientWidth * 0.13);
+        const k = Math.pow(10, Math.floor(Math.log10(meters)));
+        const units = (meters / k >= 5 ? 5 : meters / k >= 2 ? 2 : 1) * k;
+        const mm = units < 0.01,
+          cm = units >= 0.01 && units < 1;
+        meter.textContent =
+          Number((units * (mm ? 1000 : cm ? 100 : 1)).toPrecision(2)) + (mm ? ' mm' : cm ? ' cm' : ' m');
+        meter.parentElement.style.setProperty('--size', units / span + 'px');
+        meter.parentElement.title = 'Approximate length on the reference model at the orbit center';
+      } else {
+        meter.parentElement.style.removeProperty('--size');
+        meter.textContent = activeCamera().scaleBar;
+        meter.parentElement.title = 'Illustrative model scale';
+      }
+    }
+    function visit(key, auto = true) {
+      const item = catalog.book.get(key);
+      if (!item) return false;
+      const { part } = item;
+      saveView();
+      closeSearch();
+      setSheet(null);
+      if (part?.skinStudy) {
+        ui.history.pop();
+        return showSkin(part.key, auto);
+      }
+      if (ui.study) setScale(1, true);
+      if (part) {
+        if (scene.customMeshes.size) {
+          ui.history.pop();
+          showToast('Revert the custom mesh to explore reference parts.');
+          return false;
+        }
+        const layer = refGroups[part.group][0];
+        const scale = HEART_GROUPS.includes(part.group)
+          ? 3
+          : { skeleton: 2, muscles: 2, skin: 1, vasculature: 1, organs: 3, nervous: 4 }[layer] || 1;
+        if (!canUseMesh() || state.activeScale !== scale || state.subFocus) setScale(scale, true);
+        ui.part = part;
+        ui.where = null;
+        ui.only = auto ? part.key : part.lungStudy ? 'organ_lungs' : null;
+        ui.lungMode = 'surface';
+        ui.cut = false;
+        ui.hover = null;
+        const parent = nodeOf(part);
+        if (parent) selectComponent(parent);
+        if (auto) fit(part.key);
+        else if (part.lungStudy) fit('organ_lungs');
+      } else {
+        const node = scene.nodeById.get(key);
+        if (!node) {
+          ui.history.pop();
+          return false;
+        }
+        const sub = {
+          organ_heart: 'heart',
+          organ_liver: 'liver',
+          fem_l4_l5_disc: 'l4_l5_fem',
+          fem_knee_cartilage: 'knee_fem',
+        }[key];
+        if (sub) setSubFocus(sub);
+        else {
+          setScale(node.scale_level || 1);
+          if (cell.component(key)) ui.structure = key.startsWith('cell_');
+          if ((auto || key === 'organ_lungs') && canUseMesh() && GROUPS[key] && key !== 'dermal_shell') {
+            ui.only = key;
+            fit(key);
+          } else if (auto && canUseMesh() && !GROUPS[key]) {
+            ui.functional = true;
+            scene.setScale(state.activeScale, state.subFocus, true);
+            syncLayerSlidersUI();
+            framePreset(activeCamera());
+            fit(key);
+          }
+          selectComponent(key);
+        }
+      }
+      ui.hideRight = false;
+      refresh();
+      return true;
+    }
+    function showSkin(key = null, zoom = false) {
+      if (!ref || scene.customMeshes.size) {
+        showToast('Open the reference atlas to explore the skin model.');
+        return false;
+      }
+      saveView();
+      closeSearch();
+      setSheet(null);
+      if (!ui.study) setScale(1, true);
+      Object.assign(ui, {
+        study: true,
+        inside: false,
+        part: ref.tissue.get(key) || null,
+        only: null,
+        where: null,
+        cut: false,
+        focus: null,
+        free: false,
+        hideRight: false,
+        hiddenTissues: new Set(),
+      });
+      camera.minRadius = 0.00014;
+      // Whole body and cellular teaching models use different coordinate frames.
+      framePreset(activeCamera(), true);
+      if (zoom && ui.part) fit(key);
+      switchTab('layers');
+      selectComponent('dermal_shell');
+      refresh();
+      return true;
+    }
+    function showInside(value) {
+      if (!ui.study || ui.only || ui.inside === value) return;
+      saveView();
+      ui.inside = value;
+      ui.hover = null;
+      $('mobile-selection').hidden = true;
+      refresh();
+    }
+    function choose(key) {
+      const item = catalog.book.get(key);
+      if (!item) return;
+      ui.part = item.part || null;
+      const id = ui.part ? nodeOf(ui.part) : key;
+      if (id) selectComponent(id);
+      ui.hideRight = false;
+      refresh();
+    }
+    function tap(key) {
+      if (ui.flow) {
+        visit(key);
+        return;
+      }
+      choose(key);
+      readings('metrics');
+      if (small.matches) {
+        $('tap-label').firstElementChild.textContent = entry() ? language.primary(entry()) : t('Selection');
+        $('tap-isolate').hidden = $('isolate').disabled;
+        $('mobile-selection').hidden = false;
+      }
+    }
+    function canLocate(part) {
+      return !!part && canUseMesh() && !part.lungStudy && !ui.study && !ui.flow && part.group !== 'skin';
+    }
+    function switchLocation(mode) {
+      if (!canLocate(ui.part) || !['part', 'near', 'body'].includes(mode)) return false;
+      const key = ui.part.key,
+        where = mode === 'part' ? null : mode;
+      if (ui.only === key && ui.where === where && !ui.cut) return true;
+      saveView();
+      ui.where = where;
+      ui.only = key;
+      ui.cut = false;
+      ui.rotate = false;
+      press($('rotate'), false);
+      ui.free = false;
+      setSheet(null);
+      $('mobile-selection').hidden = true;
+      refresh();
+      fit(key);
+      return true;
+    }
+    function focus() {
+      if (ui.flow) {
+        visit(ui.part.key);
+        return;
+      }
+      if (ui.where) {
+        switchLocation('part');
+        return;
+      }
+      const key = selectedKey();
+      if (!key) return;
+      if (ui.study && !ui.part) {
+        framePreset(activeCamera());
+        return;
+      }
+      if (key === 'organ_lungs' && !lung.active()) {
+        visit(key);
+        return;
+      }
+      if (!ui.part && !GROUPS[key] && canUseMesh()) {
+        visit(key);
+        return;
+      }
+      saveView();
+      fit(key);
+      setSheet(null);
+      refresh();
+    }
+    function isolate() {
+      if (ui.flow) {
+        visit(ui.part.key);
+        return;
+      }
+      if (ui.where) {
+        switchLocation('part');
+        return;
+      }
+      const key = selectedKey();
+      if (!cell.component(key) && (!key || !canUseMesh() || (ui.study && !ui.part) || (!ui.part && !GROUPS[key])))
+        return;
+      if (ui.only === key) {
+        restoreView();
+        return;
+      }
+      saveView();
+      ui.only = key;
+      ui.cut = false;
+      fit(key);
+      setSheet(null);
+      refresh();
+    }
+    function pick(x, y) {
+      const rect = canvas.getBoundingClientRect();
+      if (ref && state.activeScale === 5)
+        return ref.pickCell(camera, (x - rect.left) / rect.width, (y - rect.top) / rect.height, cell.items());
+      if (!canUseMesh()) {
+        const ray = camera.pickRay(x, y, rect);
+        const hit = scene.pickNode(ray.origin, ray.direction);
+        return hit?.node?.component_id;
+      }
+      const part = ref.pick(camera, (x - rect.left) / rect.width, (y - rect.top) / rect.height);
+      return part?.key;
+    }
+    function setSheet(id) {
+      const previous = ui.sheet;
+      ui.sheet = id;
+      $('mobile-selection').hidden = true;
+      shell.dataset.sheet = id || '';
+      $('shade').hidden = !small.matches || !id;
+      const obscured = small.matches && !!id;
+      $('hwm-topbar').inert = obscured;
+      shell.querySelector('.stage').inert = obscured;
+      for (const b of all('button[data-sheet]')) {
+        press(b, b.dataset.sheet === id);
+        b.setAttribute('aria-expanded', String(b.dataset.sheet === id));
+        b.setAttribute('aria-controls', b.dataset.sheet === 'inspect' ? 'hwm-right-dock' : 'hwm-left-dock');
+        if (!id && small.matches && b.dataset.sheet === previous) b.focus({ preventScroll: true });
+      }
+      if (id === 'index' || id === 'layers' || id === 'simulate') switchTab(id);
+    }
+    function switchTab(panel) {
+      ui.panel = panel;
+      all('.tab-content').forEach((p) => (p.hidden = p.id !== panel));
+      all('[data-panel]').forEach((b) => press(b, b.dataset.panel === panel));
+    }
+    function readings(key) {
+      ui.read = key;
+      $('hwm-inspector-panel').hidden = key !== 'metrics';
+      $('hwm-l5-pathway-legend').hidden = key !== 'metrics' || ui.structure;
+      $('sparkline-glucose').closest('.panel-section').hidden = key !== 'waves';
+      $('hwm-system-ladder').closest('.panel-section').hidden = key !== 'fidelity';
+      all('[data-read]').forEach((b) => press(b, b.dataset.read === key));
+    }
+    function syncLayers() {
+      for (const [k] of STUDIO_LAYERS) {
+        const v = scene.targetLayerOpacities[k] || 0;
+        const eye = $('eye-' + k);
+        if (!eye) continue;
+        eye.innerHTML = icon(v > 0.005 ? 'eye' : 'eyeOff');
+        press(eye, v > 0.005);
+        $('layer-' + k).style.setProperty('--value', v * 100 + '%');
+        eye.closest('.layer').classList.toggle('muted', v <= 0.005);
+      }
+    }
+    // Nearby candidates come from the same atlas region. Prefer structures
+    // on this side of the body and avoid repeating lateral variants.
+    function nearby(part) {
+      const origin = part.bounds.center;
+      const family = (p) => p.name.replace(/\b(left|right)\s+/gi, '').toLowerCase();
+      const seen = new Set([family(part)]),
+        keys = [];
+      const rank = (p) => {
+        const c = p.bounds.center;
+        const opposite = c[0] * origin[0] < 0 && Math.abs(c[0] - origin[0]) > 0.025;
+        return Math.hypot(c[0] - origin[0], c[1] - origin[1], c[2] - origin[2]) + (opposite ? 0.2 : 0);
+      };
+      const candidates = ref.groups
+        .get(part.group)
+        .parts.map((p) => [p, rank(p)])
+        .sort((a, b) => a[1] - b[1]);
+      for (const [p] of candidates) {
+        const name = family(p);
+        if (seen.has(name)) continue;
+        seen.add(name);
+        keys.push(p.key);
+        if (keys.length === 3) break;
+      }
+      return keys;
+    }
+    function refresh() {
+      const info = entry();
+      if (!info) return;
+      const p = info.part;
+      const step = circulation.current();
+      circulation.sync();
+      const mapped = p ? nodeOf(p) : info.key;
+      const locator = canLocate(p) && ui.only === p.key;
+      if (!locator || ui.cut) ui.where = null;
+      shell.classList.toggle('model-locator', locator);
+      $('location-tools').hidden = !locator;
+      for (const b of all('[data-location]')) press(b, b.dataset.location === (ui.where || 'part'));
+      const related = ui.study
+        ? ['skin-epidermis', 'skin-follicle', 'skin-sweat', 'skin-receptor']
+        : GUIDE[info.key] || GUIDE[mapped] || (p ? nearby(p) : []);
+      const desc = step
+        ? circulation.explain(step)
+        : language.about(
+            ui.study && !p ? 'skin' : info.key,
+            ui.study
+              ? p?.about ||
+                  'Explore the three tissue layers and the structures embedded in them. Select a gland, nerve or follicle to see its role.'
+              : ABOUT[info.key],
+          );
+      const heading = step ? circulation.name(step) : ui.study && !p ? t('Skin & hair') : language.primary(info);
+      const sub = step
+        ? language.ko
+          ? step.en
+          : step.ko
+        : ui.study && !p
+          ? language.ko
+            ? 'Skin & hair'
+            : '피부와 모발'
+          : language.secondary(info);
+      const tag = step
+        ? t('Guide only · no flow measurements')
+        : p && !ui.study
+          ? [language.region(p.lungStudy ? 'Lung study' : p.group), p.fma, p.key].filter(Boolean).join(' · ')
+          : '';
+      const make = (el, text, cls) => {
+        const n = document.createElement(el);
+        n.textContent = el === 'button' || el === 'summary' ? t(text) : text;
+        if (cls) n.className = cls;
+        return n;
+      };
+      const header = $('anatomy-heading');
+      header.replaceChildren(make('h1', heading));
+      $('tissue-tag').hidden = !ui.study;
+      $('tissue-rows').hidden = !ui.study;
+      $('geometry-choices').hidden = !canSwitchGeometry();
+      for (const button of all('[data-geometry]'))
+        press(button, (button.dataset.geometry === 'model') === ui.functional);
+      const signals = [
+        '',
+        'Body shape and movement',
+        'Muscle activity and joint loads',
+        'Modeled flow and organ signals',
+        'Neural activity and pathways',
+      ];
+      $('geometry-note').textContent = ui.functional
+        ? t(signals[state.activeScale])
+        : t('Reference anatomy · independent of personal measurements');
+      $('anatomy-layers').hidden = ui.study;
+      $('layer-title').textContent = t(ui.study ? 'Skin structures' : 'Anatomical layers');
+      shell.classList.toggle('skin-study', ui.study);
+      shell.classList.toggle('skin-volume', ui.study && !ui.only);
+      $('skin-mode').hidden = !ui.study || !!ui.only;
+      for (const b of all('[data-skin-mode]')) press(b, (b.dataset.skinMode === 'inside') === ui.inside);
+      for (const b of all('[data-tissue]')) {
+        const key = b.dataset.tissue;
+        const hidden = ui.hiddenTissues.has(key) || (!!ui.only && key !== ui.only);
+        b.classList.toggle('muted', hidden);
+        b.classList.toggle('current', key === info.key);
+        b.lastElementChild.innerHTML = icon(hidden ? 'eyeOff' : 'eye');
+        press(b.lastElementChild, !hidden);
+      }
+      for (const el of all('[data-read]')) el.closest('nav').hidden = ui.study;
+      if (ui.study) {
+        $('hwm-inspector-panel').hidden = true;
+        $('sparkline-glucose').closest('.panel-section').hidden = true;
+        $('hwm-system-ladder').closest('.panel-section').hidden = true;
+      } else readings(ui.read);
+      if (sub && sub !== heading) header.append(make('span', sub, 'ko'));
+      if (tag) header.append(make('span', tag, 'part-code'));
+      if (desc) header.append(make('p', desc));
+      const section = $('related');
+      section.replaceChildren();
+      if (ui.study) {
+        const link = make('button', p ? 'See all skin structures' : 'Return to whole body', 'open-related');
+        link.insertAdjacentHTML('beforeend', icon('arrow'));
+        link.onclick = () => {
+          if (p) showSkin();
+          else {
+            ui.history.length = 0;
+            setScale(1);
+            setSheet(null);
+          }
+        };
+        section.append(link);
+      } else if (step) {
+        if (step.keys.length === 1) {
+          const link = make('button', 'Inspect highlighted part', 'open-related');
+          link.insertAdjacentHTML('beforeend', icon('arrow'));
+          link.onclick = () => visit(p.key);
+          section.append(link);
+        } else {
+          const pieces = make('details', '', 'nearby path-pieces');
+          pieces.open = step.keys.length <= 3;
+          pieces.append(make('summary', t('Highlighted structures') + ' · ' + step.keys.length));
+          for (const key of step.keys) {
+            const row = make('button', language.primary(catalog.book.get(key)));
+            row.dataset.flowPart = key;
+            row.append(make('small', key));
+            row.onclick = () => visit(key);
+            pieces.append(row);
+          }
+          section.append(pieces);
+        }
+      } else if (lung.active()) {
+        const link = make(
+          'button',
+          lung.whole() ? 'Inspect airway branches' : 'See all lung lobes',
+          'open-related',
+        );
+        link.insertAdjacentHTML('beforeend', icon('arrow'));
+        link.onclick = () => {
+          if (lung.whole()) bookNav.open('respiratory');
+          else lung.change('surface');
+        };
+        section.append(link);
+      } else if (canLocate(p) && !locator) {
+        const link = make('button', 'Locate in body', 'open-related');
+        link.insertAdjacentHTML('beforeend', icon('arrow'));
+        link.onclick = () => switchLocation('body');
+        section.append(link);
+      } else if (mapped === 'organ_heart' && !p && canUseMesh()) {
+        const link = make(
+          'button',
+          state.subFocus === 'heart' ? (ui.cut ? 'View exterior' : 'See inside the heart') : 'Explore the heart',
+          'open-related',
+        );
+        link.insertAdjacentHTML('beforeend', icon('arrow'));
+        link.onclick = () => {
+          if (state.subFocus === 'heart') {
+            changeCut(!ui.cut);
+            refresh();
+            setSheet(null);
+          } else visit('organ_heart');
+        };
+        section.append(link);
+        if (state.subFocus === 'heart') {
+          const path = make('button', 'Trace blood flow', 'open-study');
+          path.id = 'trace-blood';
+          path.insertAdjacentHTML('beforeend', icon('arrow'));
+          path.onclick = () => circulation.show(1);
+          section.append(path);
+        }
+      } else if (mapped === 'brain_cortex' && !p && canUseMesh() && state.activeScale === 4) {
+        const link = make('button', ui.cut ? 'Show the surface' : 'Explore the midline', 'open-related');
+        link.insertAdjacentHTML('beforeend', icon('arrow'));
+        link.onclick = () => {
+          saveView();
+          if (ui.cut) {
+            ui.cut = false;
+            fit('brain_cortex');
+            refresh();
+          } else openMidline();
+          setSheet(null);
+        };
+        section.append(link);
+      } else if (mapped === 'dermal_shell' && canUseMesh()) {
+        const study = make('button', 'Explore skin & hair', 'open-study');
+        study.insertAdjacentHTML('beforeend', icon('arrow'));
+        study.onclick = () => showSkin();
+        section.append(study);
+        const link = make('button', 'Explore the heart', 'open-related');
+        link.insertAdjacentHTML('beforeend', icon('arrow'));
+        link.onclick = () => visit('organ_heart');
+        section.append(link);
+      }
+      if (mapped === 'organ_lungs' && canUseMesh() && !lung.active()) {
+        const link = make('button', 'Explore lung lobes', 'open-study');
+        link.insertAdjacentHTML('beforeend', icon('arrow'));
+        link.onclick = () => visit('organ_lungs');
+        section.append(link);
+      }
+      const targets = [...(p && mapped ? [mapped] : []), ...related]
+        .filter((k) => !step?.keys.includes(k))
+        .filter(
+          (k) => k !== info.key && catalog.book.has(k) && !(mapped === 'dermal_shell' && k === 'organ_heart'),
+        );
+      if (targets.length) {
+        const links = make('details', '', 'nearby');
+        links.append(make('summary', 'Related structures'));
+        targets.slice(0, lung.active() ? 7 : 4).forEach((k) => {
+          const row = make('button', language.primary(catalog.book.get(k)));
+          row.onclick = () => visit(k);
+          links.append(row);
+        });
+        section.append(links);
+      }
+      const panel = $('hwm-inspector-panel');
+      let note = $('part-note');
+      if (!note) {
+        note = make('p', '', 'part-note');
+        note.id = 'part-note';
+        panel.prepend(note);
+      }
+      note.hidden = !p;
+      note.textContent = !p
+        ? ''
+        : mapped
+          ? language.ko
+            ? language.primary(catalog.book.get(mapped)) + ' 전체에 대한 지표입니다.'
+            : 'Readings for ' + catalog.book.get(mapped)?.caption.toLowerCase() + ' · whole component'
+          : t('Reference geometry only. No subject measurements are linked to this part.');
+      panel.classList.toggle('unlinked', !!p && !mapped);
+      const isolated = canUseMesh() && (p || (!ui.study && GROUPS[info.key]));
+      $('isolate').disabled = !isolated && !cell.component(info.key);
+      press($('isolate'), ui.only === info.key && !ui.where);
+      $('restore').hidden = ui.history.length === 0;
+      $('reopen').hidden = !ui.hideRight;
+      shell.classList.toggle('hide-right', ui.hideRight);
+      shell.classList.toggle('model-cell', state.activeScale === 5);
+      const modelTitle = ui.study
+        ? 'Teaching model'
+        : canUseMesh()
+          ? 'BodyParts3D · Reference'
+          : scene.customMeshes.size
+            ? 'Custom mesh · Model'
+            : 'Illustrative model';
+      $('reference-type').textContent = t(modelTitle);
+      $('stage-note').textContent = t(
+        step
+          ? 'Illustrated route'
+          : ui.where
+            ? 'Location'
+            : ui.cut
+              ? 'Section'
+              : ui.only
+                ? 'Isolated'
+                : state.activeScale === 5
+                  ? ui.structure
+                    ? 'Organelles'
+                    : 'Cellular pathways'
+                  : '',
+      );
+      all('.scale-btn').forEach((b) => press(b, Number(b.dataset.scale) === state.activeScale));
+      cell.sync();
+      lung.sync();
+      bookNav.sync();
+      renderStatus();
+      syncSection();
+      syncLayers();
+      refreshFrame();
+    }
+    const controls = {
+      $,
+      all,
+      on,
+      press,
+      frameArea,
+      ui,
+      ref,
+      catalog,
+      shell,
+      small,
+      reduce,
+      scene,
+      state,
+      camera,
+      canvas,
+      refresh,
+      syncSection,
+      syncLayers,
+      refreshFrame,
+      setSheet,
+      switchTab,
+      readings,
+      choose,
+      tap,
+      visit,
+      pick,
+      fit,
+      fly,
+      restoreView,
+      framePreset,
+      activeCamera,
+      focus,
+      isolate,
+      defaults,
+      setScale,
+      setSubFocus,
+      changeCut,
+      faceCut,
+      openMidline,
+      showToast,
+      setAnimationPaused,
+      canUseMesh,
+      selectedKey,
+      entry,
+      syncLayerSlidersUI,
+      draw,
+      plane,
+      showSkin,
+      selectComponent,
+      saveView,
+      renderer,
+    };
+    const lung = lungExplorer(controls);
+    controls.lung = lung;
+    const cell = studioCell(controls);
+    controls.cell = cell;
+    const { closeSearch, bind, pause } = studioControls(controls);
+    const { arrangeLabels, resetVisibility } = studioLabels(controls);
+    const circulation = createCirculation({ ...controls, closeSearch });
+    controls.circulation = circulation;
+    const codes = atlasViewCodes({ ...controls, closeSearch });
+    controls.codes = codes;
+    const bookNav = studioChapters({ ...controls, closeSearch });
+    function localize(code) {
+      language.set(code);
+      closeSearch();
+      for (const row of all('[data-tissue]')) {
+        const item = catalog.book.get(row.dataset.tissue);
+        const name = language.primary(item);
+        row.firstElementChild.textContent = name;
+        row.lastElementChild.setAttribute('aria-label', language.ko ? name + ' 표시 전환' : 'Toggle ' + name);
+      }
+      for (const row of all('[data-cell-node]'))
+        row.textContent = language.primary(catalog.book.get(row.dataset.cellNode));
+      for (const row of all('.catalog-row')) {
+        const item = catalog.book.get(row.dataset.key);
+        row.firstElementChild.textContent = language.primary(item);
+        row.querySelector('small').textContent = language.subtitle(item);
+      }
+      for (const node of all('[data-region]')) node.textContent = language.region(node.dataset.region);
+      for (const [key, name] of STUDIO_LAYERS) {
+        const row = $('layer-' + key).closest('.layer');
+        row.querySelector('label').textContent = t(name);
+        const solo = row.querySelector('[data-solo]');
+        solo.title = language.ko ? t(name) + '만 보기' : 'Only ' + name;
+        solo.setAttribute('aria-label', solo.title);
+        const eye = $('eye-' + key);
+        eye.title = language.ko ? t(name) + ' 표시 전환' : 'Toggle ' + name;
+        eye.setAttribute('aria-label', eye.title);
+      }
+      const count = $('structure-list').querySelector('.results-note');
+      if (ref)
+        count.textContent = language.ko
+          ? '참조 메쉬 ' + ref.parts.length.toLocaleString('ko') + '개 · 이름이나 ID로 검색'
+          : ref.parts.length.toLocaleString('en') + ' reference meshes · Search by name or ID';
+      else count.textContent = t('Explore model components');
+      ctx.updateModeBadges();
+      ctx.updatePreviewLabels();
+      ctx.refreshAllHUD();
+      refresh();
+      if (!$('mobile-selection').hidden) $('tap-label').firstElementChild.textContent = language.primary(entry());
+      refreshFrame();
+    }
+    function init() {
+      bind();
+      circulation.bind();
+      lung.bind();
+      codes.bind();
+      bookNav.mount();
+      for (const b of all('[data-skin-mode]')) b.onclick = () => showInside(b.dataset.skinMode === 'inside');
+      for (const b of all('[data-location]')) b.onclick = () => switchLocation(b.dataset.location);
+      for (const button of all('[data-geometry]'))
+        button.onclick = () => changeGeometry(button.dataset.geometry === 'model');
+      cell.bind();
+      language.bind($('chapters'));
+      on('language', () => localize(language.ko ? 'en' : 'ko'));
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          state.lastTs = 0;
+          refreshFrame();
+        }
+      });
+      syncLayerSlidersUI();
+      ui.initialized = true;
+      const saved = ctx.isStandalone ? window.__HWM_STUDIO_CONFIG__?.studioView : null;
+      localize(saved?.language || (navigator.language.startsWith('ko') ? 'ko' : 'en'));
+      const restored = applyStudioView(controls, saved);
+      if (!renderer.webgl2 || reduce.matches || saved?.paused) pause(true);
+      refresh();
+      bookNav.route();
+      return restored && Number.isFinite(saved.time) ? saved.time : 0.5;
+    }
+    function changeMesh(node, loaded) {
+      ui.history.splice(0);
+      if (!node) return;
+      const sub = {
+        organ_heart: 'heart',
+        organ_liver: 'liver',
+        fem_l4_l5_disc: 'l4_l5_fem',
+        fem_knee_cartilage: 'knee_fem',
+      }[node.component_id];
+      if (sub) setSubFocus(sub, true);
+      else setScale(node.scale_level, true);
+      if (loaded && Object.hasOwn(scene.targetLayerOpacities, node.layer_group)) {
+        scene.setLayerOpacity(node.layer_group, 1);
+        syncLayerSlidersUI();
+      }
+      if (!ui.custom && loaded) showToast('Loaded a local mesh for this session. Exports omit local files.');
+      ui.hideRight = false;
+      selectComponent(node.component_id);
+      refreshFrame();
+    }
+    function snapshotHtml() {
+      if (!rootTemplate) return null;
+      return writeStudioSnapshot(rootTemplate, ctx.loadedPayload, readStudioView(controls));
+    }
+    const api = {
+      getViewCode: codes.create,
+      openViewCode: codes.open,
+      getFlowStep: () => ui.flow,
+      showFlowStep: circulation.show,
+      getLungPartCount: () => ref?.lungs.parts.length || 0,
+      getLungMode: () => (lung.whole() ? ui.lungMode : null),
+      setLungMode: lung.change,
+      getSelection: () => selectedKey(),
+      getPartCount: () => ref?.parts.length || 0,
+      search: (q) => catalog.search(q).map((e) => e.key),
+      visit,
+      showSkin,
+      isSkinStudy: () => ui.study,
+      isInsideSkin: () => ui.study && !ui.only && ui.inside,
+      getCamera: () => ({
+        target: [...camera.target],
+        radius: camera.radius,
+        yaw: camera.azimuth,
+        pitch: camera.elevation,
+      }),
+      getSlice: () => plane(),
+      getLayers: () => ({ ...scene.targetLayerOpacities }),
+      pick,
+      getIsolated: () => ui.only,
+      getLocation: () => ui.where,
+      locate: switchLocation,
+      isReference: canUseMesh,
+      back: restoreView,
+      openChapter: bookNav.open,
+      getMotion: () => !!renderer.stats.moving,
+    };
+    return {
+      pause,
+      arrangeLabels,
+      resetScope,
+      framePreset,
+      refresh,
+      draw,
+      init,
+      api,
+      defaults,
+      needsAnimation,
+      inMotion,
+      snapshotHtml,
+      changeMesh,
+    };
+  }
+
+  studio.Explorer = Object.freeze({ createExplorer });
+})(typeof window !== 'undefined' ? window : globalThis);

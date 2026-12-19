@@ -1,0 +1,562 @@
+"""Regression tests for reference geometry, offline navigation and the GPU lifecycle."""
+
+from __future__ import annotations
+
+from pathlib import Path
+import shutil
+import subprocess
+
+import pytest
+
+from human_worldmodel.studio3d import (
+    build_studio_html,
+    build_studio_payload,
+    verify_zero_cdn_html,
+)
+
+STUDIO_URL = "http://127.0.0.1/studio.html"
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node is required to check packed geometry")
+def test_packed_geometry_and_cut_surfaces():
+    subprocess.run(["node", str(Path(__file__).with_name("studio_geometry.cjs"))], check=True, timeout=60)
+
+
+@pytest.fixture(scope="module")
+def studio_html():
+    payload = build_studio_payload(None, mode="standalone_export", days=3)
+    return build_studio_html(payload, standalone=True)
+
+
+def test_atlas_credit_and_local_assets(studio_html):
+    assert not verify_zero_cdn_html(studio_html)
+    assert studio_html.count('data-hwm-asset="hwm_atlas_data.js"') == 1
+    assert "BodyParts3D, © The Database Center for Life Science" in studio_html
+    assert "CC Attribution 4.0 International" in studio_html
+    assert "creativecommons.org/licenses/by/4.0" in studio_html
+
+
+@pytest.fixture(scope="module")
+def chromium():
+    playwright = pytest.importorskip("playwright.sync_api")
+    with playwright.sync_playwright() as p:
+        executable = shutil.which("chromium") or shutil.which("google-chrome") or p.chromium.executable_path
+        if not Path(executable).is_file():
+            pytest.skip("Install Chromium to run WebGL integration tests")
+        browser = p.chromium.launch(
+            executable_path=executable,
+            args=["--enable-webgl", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+        )
+        try:
+            yield browser
+        finally:
+            browser.close()
+
+
+@pytest.fixture
+def studio(chromium, studio_html):
+    # Route only the synthetic document in memory. No server or network is needed.
+    page = chromium.new_page(viewport={"width": 1180, "height": 780}, reduced_motion="reduce")
+    page.set_default_timeout(20_000)
+    errors = []
+    documents = {STUDIO_URL: studio_html}
+    page.on("pageerror", lambda e: errors.append(str(e)))
+
+    def serve(route):
+        url = route.request.url.split("#")[0]
+        if url in documents and route.request.method == "GET":
+            route.fulfill(body=documents[url], content_type="text/html; charset=utf-8")
+        else:
+            errors.append(f"unexpected network request to {url[:100]}")
+            route.abort()
+
+    page.route("**/*", serve)
+    try:
+        yield page, documents
+    finally:
+        page.close()
+        assert not errors
+
+
+def open_studio(page, suffix=""):
+    page.goto(STUDIO_URL + suffix)
+    page.wait_for_function("window.__HWM_STUDIO_API__?.getDiagnostics().frameCount > 0")
+    page.evaluate("window.app=window.__HWM_STUDIO_API__;window.view=app.explorer")
+    assert page.evaluate("app.isWebGL2Ready()")
+    assert page.evaluate("view.getPartCount()") == 2234
+
+
+def test_skin_search_section_and_navigation(studio):
+    page, _ = studio
+    open_studio(page, "#system-integumentary")
+    assert page.evaluate("view.isSkinStudy()")
+    page.click("#language")
+    assert page.locator("h1").inner_text() == "피부와 모발"
+    assert page.is_hidden("#hwm-inspector-panel")
+    page.click("[data-tissue=skin-follicle] button:first-child")
+    assert page.locator("h1").inner_text() == "모낭"
+    page.keyboard.press("Control+k")
+    page.fill("#find", "심장")
+    page.keyboard.press("Enter")
+    assert page.evaluate("view.getSelection()") == "organ_heart"
+    page.click("#cut")
+    page.fill("#slice-depth", "56")
+    for axis in (0, 1, 2):
+        page.click(f"button[data-axis='{axis}']")
+        assert page.evaluate("view.getSlice()")[axis] in (-1, 1)
+    previous = page.evaluate("view.getSlice()")
+    page.click("#flip")
+    assert page.evaluate("view.getSlice()") == [-x for x in previous]
+    page.click("#language")
+    assert page.locator("h1").inner_text() == "Heart"
+    assert page.input_value("#slice-depth") == "56"
+    page.keyboard.press("Backspace")
+    assert page.evaluate("view.isSkinStudy() && view.getSelection()==='skin-follicle'")
+    assert page.evaluate("view.getSlice()") is None
+
+
+def test_inside_skin_keeps_only_visible_targets_pickable(studio):
+    page, _ = studio
+    page.set_viewport_size({"width": 390, "height": 844})
+    open_studio(page, "#system-integumentary")
+    page.click("[data-skin-mode=inside]")
+    assert page.evaluate("view.isInsideSkin()")
+    page.wait_for_selector(".callout[data-key=skin-sebaceous]:visible")
+    labels = page.evaluate("""() => {
+        const rect = document.querySelector('canvas').getBoundingClientRect();
+        return Array.from(document.querySelectorAll('.callout:not([hidden])'), label => {
+            const key = view.pick(rect.left + Number(label.dataset.x), rect.top + Number(label.dataset.y));
+            return [label.dataset.key, key];
+        });
+    }""")
+    assert len(labels) >= 3
+    assert all(key == hit for key, hit in labels)
+    assert not {"skin-epidermis", "skin-dermis", "skin-subcutis"}.intersection(k for k, _ in labels)
+    page.click("#cut")
+    page.fill("#slice-depth", "20")
+    assert page.evaluate("view.getSlice()[2]") == -1
+    page.click("#flip")
+    assert page.evaluate("view.getSlice()[2]") == 1
+    page.click("#restore")
+    assert page.evaluate("view.isSkinStudy() && !view.isInsideSkin() && !view.getSlice()")
+    page.wait_for_selector(".callout[data-key=skin-epidermis]:visible")
+
+
+def test_selection_and_context_recovery(studio):
+    page, _ = studio
+    open_studio(page, "#heart-section")
+    page.fill("#slice-depth", "54")
+    page.wait_for_function("!view.getMotion() && document.querySelector('.callout:not([hidden])')")
+    before = page.evaluate("[view.getSelection(),view.getSlice(),view.getCamera()]")
+    page.evaluate("""() => {
+        window.gl = document.querySelector('canvas').getContext('webgl2');
+        window.loss = gl.getExtension('WEBGL_lose_context');
+        loss.loseContext();
+    }""")
+    page.wait_for_function("app.getDiagnostics().contextLost")
+    assert not page.evaluate("app.isWebGL2Ready()")
+    assert page.is_visible("#render-status")
+    page.evaluate("loss.restoreContext()")
+    page.wait_for_function("app.isWebGL2Ready() && !app.getDiagnostics().contextLost")
+    assert page.evaluate("[view.getSelection(),view.getSlice(),view.getCamera()]") == before
+    assert page.is_hidden("#render-status")
+    assert page.evaluate("gl.getError()") == 0
+    page.click("[data-chapter=skin]")
+    page.click(".callout[data-key=skin-sweat]")
+    assert page.evaluate("view.getSelection()") == "skin-sweat"
+
+
+def test_mobile_and_five_scales(studio):
+    page, _ = studio
+    open_studio(page)
+    for scale in range(1, 6):
+        diag = page.evaluate(
+            "(s)=>{app.setScale(s,true);app.renderFrameNow(.5);return app.getDiagnostics()}", scale
+        )
+        assert diag["activeScale"] == scale
+        assert diag["drawCalls"] and diag["triangleCount"] and not diag["shaderErrors"]
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.click("button[data-scale='1']")
+    page.wait_for_selector(".callout:visible")
+    assert page.evaluate("""() => {
+      const el = document.getElementById('hwm-topbar');
+      const canvas = document.querySelector('canvas');
+      if (el.scrollWidth > el.clientWidth || canvas.clientHeight < innerHeight*.6) return false;
+      const labels = [...document.querySelectorAll('.callout:not([hidden])')].map(b=>b.getBoundingClientRect());
+      return labels.length > 1 && labels.every((a,i) => labels.slice(i+1).every(b =>
+        b.left>=a.right || b.right<=a.left || b.bottom<=a.top || b.top>=a.bottom));
+    }""")
+    page.keyboard.press("/")
+    page.fill("#find", "FJ2420")
+    page.keyboard.press("Enter")
+    assert page.evaluate("view.getIsolated()") == "FJ2420"
+
+
+def test_local_mesh_is_excluded_from_standalone_snapshot(studio, tmp_path):
+    page, _ = studio
+    open_studio(page)
+    page.click("[data-panel=simulate]")
+    local_name = "synthetic_sample_42.obj"
+    body = b"# sample_42_local\nv 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\nf 1 3 2\nf 1 2 4\nf 1 4 3\nf 2 3 4\n"
+    page.set_input_files(
+        "#mesh-file-input", {"name": local_name, "mimeType": "model/obj", "buffer": body}
+    )
+    page.wait_for_selector("[data-revert-slot]")
+    assert page.evaluate("app.getSelectedComponent().custom_mesh_name") == local_name
+    assert page.is_hidden("#show-code")
+    assert page.evaluate("view.getViewCode()") is None
+    with page.expect_download() as download:
+        page.click("#btn-export-html")
+    file = tmp_path / "studio.html"
+    download.value.save_as(file)
+    snapshot = file.read_text(encoding="utf-8")
+    assert local_name not in snapshot and "sample_42_local" not in snapshot
+    assert not verify_zero_cdn_html(snapshot)
+    page.click("[data-revert-slot]")
+    assert not page.evaluate("app.getSelectedComponent().custom_mesh_name")
+
+
+def test_snapshot_restores_cut_without_live_requests(studio, tmp_path):
+    page, documents = studio
+    open_studio(page, "#heart-section")
+    page.fill("#slice-depth", "55")
+    page.click("#zoom-in")
+    page.wait_for_function("!view.getMotion()")
+    before = page.evaluate("[view.getSelection(),view.getSlice(),view.getCamera()]")
+    with page.expect_download() as download:
+        page.click("#btn-export-html")
+    destination = tmp_path / "study.html"
+    download.value.save_as(destination)
+    documents[STUDIO_URL] = destination.read_text(encoding="utf-8")
+    open_studio(page)
+    assert page.evaluate("[view.getSelection(),view.getSlice(),view.getCamera()]") == before
+    assert page.input_value("#slice-depth") == "55"
+
+
+def test_locate_a_structure_and_restore_bilingual_view(studio, tmp_path):
+    page, documents = studio
+    open_studio(page, "#system-integumentary")
+    page.click("#language")
+    page.keyboard.press("/")
+    page.fill("#find", "왼쪽가자미근")
+    page.keyboard.press("Enter")
+    assert page.evaluate("app.getActiveScale()") == 2
+    assert page.evaluate("view.getIsolated()") == "FJ1437M"
+    assert page.locator("h1").inner_text() == "왼쪽 가자미근"
+    page.click("[data-location=body]")
+    page.wait_for_selector(".callout.active[data-key=FJ1437M]:visible")
+    body = page.evaluate("view.getCamera()")
+    page.click("[data-location=near]")
+    assert page.evaluate("view.getCamera().radius") < body["radius"]
+    assert page.evaluate("view.getSelection()") == "FJ1437M"
+    page.click("#restore")
+    assert page.evaluate("view.getLocation()") == "body"
+    assert page.evaluate("view.getCamera()") == body
+
+    with page.expect_download() as download:
+        page.click("#btn-export-html")
+    destination = tmp_path / "locator.html"
+    download.value.save_as(destination)
+    documents[STUDIO_URL] = destination.read_text(encoding="utf-8")
+    open_studio(page)
+    assert page.locator("html").get_attribute("lang") == "ko"
+    assert page.evaluate("[view.getSelection(), view.getLocation(), view.getCamera()]") == [
+        "FJ1437M", "body", body,
+    ]
+    page.click("#cut")
+    assert page.evaluate("view.getSlice() && view.getLocation()===null")
+    page.click("#restore")
+    assert page.evaluate("view.getLocation()==='body' && !view.getSlice()")
+    assert not page.evaluate("view.locate('unsupported')")
+    page.click("[data-location=part]")
+    assert page.evaluate("view.getLocation()") is None
+    assert page.evaluate("view.getIsolated()") == "FJ1437M"
+
+
+def test_small_part_location_and_navigation(studio):
+    page, _ = studio
+    page.set_viewport_size({"width": 390, "height": 844})
+    open_studio(page, "#FJ2420")
+    assert page.evaluate("app.getActiveScale()") == 3
+    page.click("[data-location=body]")
+    page.wait_for_selector(".callout.active[data-key=FJ2420]:visible")
+    assert page.evaluate("view.visit('FJ1742') && view.locate('near')")
+    assert page.evaluate("app.getActiveScale()") == 4
+    assert page.evaluate("view.getCamera().yaw") == pytest.approx(1.5707963)
+    page.wait_for_selector(".callout.active[data-key=FJ1742]:visible")
+    page.evaluate("view.showSkin()")
+    assert page.is_hidden("#location-tools")
+    assert not page.evaluate("view.locate('body')")
+    assert page.evaluate("view.isSkinStudy() && !view.getLocation()")
+
+
+def test_heart_flow_preserves_individual_leaflets_and_history(studio, tmp_path):
+    page, documents = studio
+    open_studio(page, "#heart-flow")
+    assert page.evaluate("app.getSubFocus()") == "heart"
+    assert page.evaluate("view.getFlowStep()") == 1
+    assert page.locator("#path-back").is_disabled()
+    ids = [3645, 2424, 2421, 2423, 2417, 2966, 2925, 2425, 2420, 2422, 2426, 3413]
+    for index, part in enumerate(ids, start=1):
+        if index > 1:
+            page.click("#path-forward")
+        page.wait_for_selector(f".callout.active[data-key=FJ{part}]:visible")
+        assert page.evaluate("view.getFlowStep()") == index
+        assert page.locator("#path-list").input_value() == str(index)
+        assert page.evaluate("view.getSelection()") == f"FJ{part}"
+    assert page.locator("#path-forward").is_disabled()
+    assert not page.evaluate("view.showFlowStep(0) || view.showFlowStep(13)")
+    page.select_option("#path-list", "3")
+    assert page.locator("[data-flow-part]").count() == 3
+    page.click("[data-flow-part=FJ2433]")
+    assert page.evaluate("!view.getFlowStep() && view.getIsolated()==='FJ2433'")
+    page.click("#restore")
+    assert page.evaluate("view.getFlowStep()") == 3
+    page.click("#language")
+    assert page.locator("#path-list option:checked").inner_text() == "삼첨판"
+    with page.expect_download() as download:
+        page.click("#btn-export-html")
+    destination = tmp_path / "guide.html"
+    download.value.save_as(destination)
+    documents[STUDIO_URL] = destination.read_text(encoding="utf-8")
+    open_studio(page)
+    assert page.evaluate("view.getFlowStep()") == 3
+    assert page.locator("h1").inner_text() == "삼첨판"
+    page.click("#path-back")
+    assert page.evaluate("view.getFlowStep()") == 2
+    page.click("#path-close")
+    assert page.is_hidden("#heart-guide")
+
+
+def test_reference_view_code_round_trip_by_search_and_fragment(studio):
+    page, _ = studio
+    # A browser-local clipboard stand-in, isolated from the actual device.
+    page.add_init_script("""Object.defineProperty(navigator,'clipboard',{value:{
+        writeText:async value=>{window.testClipboard=value}
+    }});""")
+    open_studio(page, "#heart-section")
+    page.fill("#slice-depth", "55")
+    page.wait_for_function("view.getSlice()?.[2] === -1 && !view.getMotion()")
+    page.click("#show-code")
+    assert page.locator("#view-dialog").is_visible()
+    token = page.input_value("#view-code")
+    assert token.startswith("#atlas/1/heart/organ_heart/")
+    assert "://" not in token and "file:" not in token
+    assert "2,55," in token and len(token) < 512
+    page.click("#copy-code")
+    assert page.evaluate("window.testClipboard") == token
+    page.keyboard.press("Escape")
+    assert page.is_hidden("#view-dialog")
+    page.click("[data-panel=index]")
+    page.click("[data-chapter=skin]")
+    page.click("[data-skin-mode=inside]")
+    page.click("[data-tissue=skin-arteriole] button:last-child")
+    skin = page.evaluate("view.getViewCode()")
+    assert "/skin-arteriole/" in skin
+    page.keyboard.press("/")
+    page.fill("#find", token)
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#section-tools")
+    assert page.input_value("#slice-depth") == "55"
+    assert page.evaluate("view.getViewCode()") == token
+    page.click("#restore")
+    assert page.evaluate("view.getViewCode()") == skin
+    # Ignore unknown versions, unrecognized anatomy, invalid poses and
+    # non-reference data. None of these should change the open view.
+    invalid = [
+        token.replace("#atlas/1/", "#atlas/9/"),
+        token.replace("organ_heart", "unknown"),
+        token.replace("/2,55,", "/2,120,"),
+        token.rsplit(",", 1)[0] + ",NaN",
+        token + "/custom.obj",
+    ]
+    for code in invalid:
+        assert not page.evaluate("s=>view.openViewCode(s)", code)
+    assert page.evaluate("view.getViewCode()") == skin
+    before = page.evaluate("view.getCamera()")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(STUDIO_URL + skin)
+    page.wait_for_selector(".callout[data-key=skin-sebaceous]:visible")
+    assert page.evaluate("view.isInsideSkin()")
+    assert page.evaluate("view.getCamera().radius") > before["radius"]
+    assert page.evaluate("view.getCamera().target") == pytest.approx(before["target"])
+    assert page.evaluate("document.documentElement.scrollWidth") == 390
+
+
+
+def test_software_atlas_uses_same_parts_and_click_targets(studio):
+    page, _ = studio
+    page.add_init_script("""const get = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function(kind, ...opts) {
+          return kind === 'webgl2' ? null : get.call(this, kind, ...opts);
+        };""")
+    page.goto(STUDIO_URL + "#system-integumentary")
+    page.wait_for_selector(".callout[data-key=skin-follicle]:visible")
+    page.evaluate("window.app=window.__HWM_STUDIO_API__;window.view=app.explorer")
+    assert not page.evaluate("app.isWebGL2Ready()")
+    assert page.evaluate("view.isSkinStudy() && view.getPartCount()===2234")
+    assert page.is_hidden("#render-status")
+    assert page.is_visible(".toolbar")
+    assert page.is_hidden("#rotate")
+    assert page.is_hidden("#freeze")
+    assert page.evaluate("app.getDiagnostics().triangleCount") > 100_000
+    # The illustration is projected from the 3D mesh. Moving the camera must
+    # change the visible surface and the ID buffer at the same time.
+    sample = """() => {
+      const c = document.querySelector('canvas'), g = c.getContext('2d');
+      const pixels = g.getImageData(0,0,c.width,c.height).data;
+      let sum = 0;
+      for(let i=3;i<pixels.length;i+=68) sum += pixels[i];
+      return sum;
+    }"""
+    first = page.evaluate(sample)
+    assert first > 0
+    camera = page.evaluate("view.getCamera()")
+    frames = page.evaluate("app.getDiagnostics().frameCount")
+    page.locator("#hwm-gl-canvas").focus()
+    page.keyboard.press("ArrowLeft")
+    page.wait_for_function("n => app.getDiagnostics().frameCount > n && !view.getMotion()", arg=frames)
+    page.wait_for_function("view.getCamera().yaw !== " + str(camera["yaw"]))
+    page.wait_for_selector(".callout[data-key=skin-sweat]:visible")
+    assert page.evaluate(sample) != first
+    page.click("[data-skin-mode=inside]")
+    page.wait_for_selector(".callout[data-key=skin-sebaceous]:visible")
+    assert page.evaluate("view.isInsideSkin()")
+    page.evaluate("location.hash='brain-section'")
+    page.wait_for_selector(".callout[data-key=FJ1742]:visible")
+    assert page.evaluate("view.getSlice()[0]") == -1
+    hits = page.evaluate("""() => {
+        const box = document.querySelector('canvas').getBoundingClientRect();
+        return [...document.querySelectorAll('.callout:not([hidden])')].map(b =>
+            [b.dataset.key, view.pick(box.left+Number(b.dataset.x),box.top+Number(b.dataset.y))]);
+    }""")
+    assert len(hits) >= 3 and all(label == hit for label, hit in hits)
+    assert page.evaluate("view.showFlowStep(9)")
+    page.wait_for_selector(".callout[data-key=FJ2420]:visible")
+    assert page.evaluate("view.getSelection()") == "FJ2420"
+    page.keyboard.press("/")
+    page.fill("#find", "왼쪽가자미근")
+    page.keyboard.press("Enter")
+    page.wait_for_selector(".callout[data-key=FJ1437M]:visible")
+    page.click("[data-location=body]")
+    assert page.evaluate("view.getLocation()") == "body"
+    page.evaluate("app.setScale(5)")
+    page.wait_for_selector("#render-status")
+    assert page.is_hidden(".toolbar")
+    page.wait_for_function("app.getDiagnostics().triangleCount === 0")
+    page.keyboard.press("/")
+    page.fill("#find", "heart")
+    page.keyboard.press("Enter")
+    page.wait_for_selector(".callout[data-key=FJ2428]:visible")
+    assert page.is_hidden("#render-status")
+    assert page.evaluate("view.getSelection()") == "organ_heart"
+    # The intermediate 2D diagnostic view may have resized the canvas.
+    assert page.evaluate("""() => {
+        const c=document.querySelector('canvas');
+        const d=app.getDiagnostics().viewport;
+        return c.width===d[0] && c.height===d[1];
+    }""")
+
+
+def test_without_drawing_context_retains_inspector_and_search(studio):
+    page, _ = studio
+    page.add_init_script("""const get = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function(kind, opts) {
+          return this.id === 'hwm-gl-canvas' ? null : get.call(this, kind, opts);
+        };""")
+    page.goto(STUDIO_URL)
+    page.wait_for_selector("#render-status")
+    assert page.is_hidden("#hwm-callout-layer")
+    assert page.is_hidden(".toolbar")
+    page.keyboard.press("/")
+    page.fill("#find", "heart")
+    page.keyboard.press("Enter")
+    assert page.locator("h1").inner_text() == "Heart"
+    assert page.is_visible("#hwm-inspector-panel")
+
+
+def test_midline_labels_match_the_visible_cut(studio):
+    page, _ = studio
+    open_studio(page, "#brain-section")
+    page.wait_for_function("view.getSlice()?.[0] === -1")
+    page.evaluate("app.setAnimationPaused(true)")
+    page.wait_for_selector(".callout[data-key=FJ1742]:visible")
+    pairs = page.evaluate("""() => {
+        const rect = document.querySelector('canvas').getBoundingClientRect();
+        return [...document.querySelectorAll('.callout:not([hidden])')].map(b =>
+            [b.dataset.key, view.pick(rect.x + Number(b.dataset.x), rect.y + Number(b.dataset.y))]);
+    }""")
+    assert len(pairs) >= 3
+    assert all(expected == actual for expected, actual in pairs), pairs
+    page.click("#restore")
+    assert page.evaluate("view.getSlice()") is None
+
+
+def test_switching_to_simulation_preserves_the_atlas_view(studio):
+    page, _ = studio
+    open_studio(page, "#heart-section")
+    page.fill("#slice-depth", "63")
+    page.click("[data-panel=layers]")
+    state = "[view.getLayers(),view.getSelection(),view.getSlice(),view.getCamera()]"
+    before = page.evaluate(state)
+    page.click("[data-geometry=model]")
+    assert page.is_disabled("#cut")
+    assert not page.evaluate("view.isReference()")
+    diag = page.evaluate("() => {app.renderFrameNow(.5);return app.getDiagnostics()}")
+    assert diag["triangleCount"] and diag["particleCount"] and not diag["shaderErrors"]
+    page.click("[data-geometry=atlas]")
+    assert page.evaluate("view.isReference()")
+    assert page.evaluate(state) == before
+    assert page.evaluate("document.querySelector('canvas').getContext('webgl2').getError()") == 0
+
+
+@pytest.mark.parametrize("software", [False, True], ids=["webgl2", "canvas2d"])
+def test_isolated_lungs_have_independent_ids_and_views(studio, software):
+    page, _ = studio
+    if software:
+        page.add_init_script("""const get=HTMLCanvasElement.prototype.getContext;
+          HTMLCanvasElement.prototype.getContext=function(type,...args){
+            return type==='webgl2'?null:get.call(this,type,...args);
+          };""")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(STUDIO_URL + "#lungs")
+    page.wait_for_selector(".callout[data-key=lung-right-upper]:visible")
+    page.evaluate("window.app=__HWM_STUDIO_API__; window.view=app.explorer; app.setAnimationPaused(true)")
+    assert page.evaluate("app.isWebGL2Ready()") != software
+    assert page.evaluate("view.getPartCount()===2234 && view.getLungPartCount()===7")
+    assert page.evaluate("view.getIsolated() === 'organ_lungs'")
+    assert page.evaluate("view.search('폐')[0] === 'organ_lungs'")
+    assert page.evaluate("view.search('우중엽')[0] === 'lung-right-middle'")
+    assert page.evaluate("view.search('FMA7371')[0] === 'lung-left-lower'")
+    page.click("[data-lung-mode=inside]")
+    page.wait_for_selector(".callout[data-key=lung-bronchi]:visible")
+    assert page.locator(".callout:visible").count() == 2
+    page.click("[data-lung-mode=split]")
+    page.wait_for_selector(".callout[data-key=lung-right-middle]:visible")
+    # IDs in an exploded view must follow the displaced lobes, even on CPU.
+    pairs = page.evaluate("""() => {
+        const rect=document.querySelector('canvas').getBoundingClientRect();
+        return [...document.querySelectorAll('.callout:not([hidden])')].map(b =>
+          [b.dataset.key,view.pick(rect.x+Number(b.dataset.x),rect.y+Number(b.dataset.y))]);
+    }""")
+    assert len(pairs) == 7
+    assert all(expected == actual for expected, actual in pairs), pairs
+    page.click(".callout[data-key=lung-right-middle]")
+    assert page.evaluate("view.getSelection()") == "lung-right-middle"
+    assert not page.evaluate("view.locate('body')")
+    page.click("#tap-isolate")
+    assert page.evaluate("view.getIsolated()") == "lung-right-middle"
+    page.click("#restore")
+    assert page.evaluate("view.getLungMode()") == "split"
+    page.click("#cut")
+    page.wait_for_function("view.getSlice()?.[2] === -1")
+    code = page.evaluate("view.getViewCode()")
+    assert code.startswith("#atlas/1/lungs-split/")
+    assert not page.evaluate("c => view.openViewCode(c)", code.replace("lungs-split", "L3"))
+    assert page.evaluate("view.openChapter('respiratory')")
+    assert page.evaluate("view.getIsolated()==='airways' && view.getLungMode()===null")
+    assert page.evaluate("c => view.openViewCode(c)", code)
+    assert page.evaluate("view.getSelection() === 'lung-right-middle' && view.getLungMode() === 'split'")
+    assert page.evaluate("view.getViewCode()") == code
+    assert page.evaluate("view.getSlice()[2]") == -1
+    assert page.evaluate("document.documentElement.scrollWidth") == 390

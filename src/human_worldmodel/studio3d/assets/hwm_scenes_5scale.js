@@ -46,8 +46,8 @@
   const L5_MITO_POSITIONS = Object.freeze([
     { pos: [-0.16, -0.06,  0.05], rot: [0.25,  0.40,  0.30] },
     { pos: [ 0.17, -0.08,  0.03], rot: [-0.20, -0.55, -0.25] },
-    { pos: [-0.11, -0.15, -0.07], rot: [0.35,  0.80, -0.15] },
-    { pos: [ 0.14,  0.04, -0.10], rot: [-0.15,  0.30,  0.40] },
+    { pos: [-0.151, -0.172, 0.012], rot: [0.35,  0.80, -0.15] },
+    { pos: [ 0.16,  0.15, -0.085], rot: [-0.15,  0.30,  0.40] },
   ]);
 
   function evalCubicSpline(pts, t) {
@@ -405,7 +405,7 @@
 
   function buildCellNucleusChromatinGeometry() {
     const envelope = Geom.transformGeometry(
-      Geom.createCutawayShell(0.112, 20, 28, [-0.55, 1.55], 0.010),
+      Geom.createCutawayShell(0.112, 36, 48, [-0.55, 1.55], 0.010),
       { translate: [0.0, 0.065, -0.068] }
     );
     const helix1 = Geom.transformGeometry(
@@ -416,17 +416,65 @@
       Geom.createDoubleHelix(3.0, 0.020, 0.118, 16),
       { translate: [0.024, 0.060, -0.062], rotateXYZ: [-0.42, 1.1, -0.35] }
     );
-    return Geom.mergeGeometries([envelope, helix1, helix2]);
+    const nucleolus=Geom.transformGeometry(
+      Geom.createDeformedSphere(.034,22,30,(x,y,z)=>1+.07*Math.sin(7*x+5*y+z),()=>.8),
+      {translate:[.032,.049,-.117]}
+    );
+    for(const part of [helix1,helix2])part.stress.fill(.95);
+    return Geom.mergeGeometries([envelope, helix1, helix2, nucleolus]);
+  }
+
+  // Curved stacks of flattened cisternae. Geometry stays in the same
+  // illustrative coordinates as the nucleus and the metabolic pathways.
+  function buildCisternae(rough) {
+    const sheets=[];
+    const count=rough?5:6;
+    const bead=Geom.createDeformedSphere(rough?.0033:.008,6,8,null,()=>.86);
+    for(let layer=0;layer<count;layer++){
+      const t=(layer-(count-1)/2)/(count/2);
+      const pos=rough?[-.156-.0165*layer,.06,-.065]:[.028+.01*t,-.212+.015*layer,-.006];
+      const tilt=rough?1.42:-.16;
+      const length=(rough?.145:.092)*(1-.18*t*t);
+      const depth=rough?.103:.046;
+      const bend=(x,z)=>.028*x*x+.006*Math.sin(7.*x+layer*.32+z*4.)+.003*Math.cos(z*9.);
+      const skin=Geom.createDeformedSphere(1.,22,40,(x,y,z)=>({
+        rScale:0,
+        offset:[x*length,y*.006+bend(x,z),z*depth]
+      }),()=>.17);
+      const membrane=[skin];
+      if(rough){
+        for(let i=0;i<54;i++){
+          const r=.94*Math.sqrt((i+.5)/54);
+          const theta=2.39996*i+.3*layer;
+          const x=r*Math.cos(theta),z=r*Math.sin(theta);
+          membrane.push(Geom.transformGeometry(bead,{
+            translate:[x*length,bend(x,z)+.006*Math.sqrt(1.-r*r)+.0018,z*depth],
+          }));
+        }
+      }else {
+        for(const sign of [-1,1]){
+          const v=.5+.5*Math.sin(17.43*layer+2.55*sign);
+          membrane.push(Geom.transformGeometry(bead,{
+            translate:[sign*(length+.01+v*.028),.02+v*.014,depth*(v*2-1)],
+            scale:[.5+v*.6,.5+v*.6,.5+v*.6],
+          }));
+        }
+      }
+      sheets.push(Geom.transformGeometry(Geom.mergeGeometries(membrane),{
+        translate:pos,rotateXYZ:[.08,.21,tilt],
+      }));
+    }
+    return Geom.mergeGeometries(sheets);
   }
 
   function buildPathwayNodeGeometry() {
-    const core = Geom.createDeformedSphere(0.024, 14, 18, null, () => 0.85);
+    const core = Geom.createDeformedSphere(0.0185, 18, 22, null, () => 0.85);
     const ringPts = [];
     for (let i = 0; i <= 24; i++) {
       const a = (i / 24) * Math.PI * 2.0;
-      ringPts.push([Math.cos(a) * 0.036, Math.sin(a) * 0.036 * 0.4, Math.sin(a) * 0.036]);
+      ringPts.push([Math.cos(a) * 0.029, Math.sin(a) * 0.029 * 0.44, Math.sin(a) * 0.029]);
     }
-    const ring = Geom.createTubeAlongBezier(ringPts, 0.0028, 24, 6, { capEnds: false, stress: 1.0 });
+    const ring = Geom.createTubeAlongBezier(ringPts, 0.0012, 32, 6, { capEnds: false, stress: 1.0 });
     return Geom.mergeGeometries([core, ring]);
   }
 
@@ -1047,7 +1095,7 @@
         mesh_slot: 'custom_micro_mesh',
         material_mode: M.CELL_MEMBRANE_GLASS,
         base_color: [0.18, 0.72, 0.86],
-        roughness: 0.14, clearcoat: 0.92, base_opacity: 0.44,
+        roughness: 0.14, clearcoat: 0.92, base_opacity: 0.74,
         double_sided: true,
         is_inherently_abstract: true,
         abstract_subdomains: ['intracellular_molecular_dynamics', 'single_cell_spatial_proteomics'],
@@ -1058,14 +1106,28 @@
         ],
       }, Geom.createPhospholipidBilayer(0.34, 0.020));
 
+      for (const [id,en,ko,rough,base] of [
+        ['cell_reticulum','Rough endoplasmic reticulum','거친면 소포체',true,[.047,.165,.27]],
+        ['cell_golgi','Golgi apparatus','골지체',false,[.59,.153,.080]],
+      ]) {
+        this._registerNode({
+          component_id:id,label_en:en,label_ko:ko,
+          scale_level:5,visible_scales:[5],layer_group:'cellular',
+          body_system_id:'cellular_genomic',plugin_id:'bio.genomics_virtual_cell',
+          material_mode:M.CELL_ORGANELLE,base_color:base,double_sided:true,
+          is_inherently_abstract:true,abstract_subdomains:['intracellular_molecular_dynamics'],
+          upgrade_hint:'Illustrative structure. No subject measurements are linked to this organelle.',
+        },buildCisternae(rough));
+      }
+
       this._registerNode({
         component_id: 'cell_mitochondria',
         label_en: 'Mitochondria & Cristae (ATP / ROS Flux)',
         label_ko: '미토콘드리아 · 크리스타 (ATP/ROS 대사)',
         scale_level: 5, visible_scales: [5], layer_group: 'cellular',
         body_system_id: 'cellular_genomic', plugin_id: 'bio.genomics_virtual_cell',
-        material_mode: M.ORGAN_PARENCHYMA,
-        base_color: [0.85, 0.52, 0.18],
+        material_mode: M.CELL_ORGANELLE,
+        base_color: [0.77, 0.23, 0.061],
         emissive_color: [0.98, 0.78, 0.12],
         emissive_intensity: 0.42,
         roughness: 0.24, double_sided: true,
@@ -1085,7 +1147,7 @@
         label_ko: '세포핵 및 DNA 후성유전 크로마틴',
         scale_level: 5, visible_scales: [5], layer_group: 'cellular',
         body_system_id: 'cellular_genomic', plugin_id: 'bio.genomics_virtual_cell',
-        material_mode: M.CELL_MEMBRANE_GLASS,
+        material_mode: M.CELL_NUCLEUS,
         base_color: [0.38, 0.65, 0.98],
         emissive_color: [0.22, 0.68, 0.96],
         emissive_intensity: 0.36,
@@ -1114,11 +1176,11 @@
           scale_level: 5, visible_scales: [5], layer_group: 'cellular',
           body_system_id: 'cellular_genomic', plugin_id: 'bio.genomics_virtual_cell',
           pathway_id: ps.id,
-          material_mode: M.CELL_MEMBRANE_GLASS,
+          material_mode: M.PATHWAY_NODE,
           base_color: ps.color,
           emissive_color: ps.color,
           emissive_intensity: 0.72,
-          roughness: 0.15, base_opacity: 0.95,
+          roughness: 0.15, base_opacity: 1.0,
           is_inherently_abstract: true,
           abstract_subdomains: ['intracellular_molecular_dynamics'],
           localPosition: ps.pos.slice(),
@@ -1155,7 +1217,7 @@
         ];
         const pts = [p0, mid, p1];
         this.curves.pathwayEdges.push({ pts, effect: ed.effect, color: ed.color });
-        edgeParts.push(Geom.createTubeAlongBezier(pts, 0.0036, 16, 6, { stress: ed.effect === 'activate' ? 0.9 : 0.35 }));
+        edgeParts.push(Geom.createTubeAlongBezier(pts, 0.00105, 26, 7, { stress: ed.effect === 'activate' ? 0.9 : 0.35 }));
       }
       this._registerNode({
         component_id: 'pathway_edges',
@@ -1163,10 +1225,10 @@
         label_ko: '세포 신호전달 방향성 경로 (7개)',
         scale_level: 5, visible_scales: [5], layer_group: 'cellular',
         body_system_id: 'cellular_genomic', plugin_id: 'bio.genomics_virtual_cell',
-        material_mode: M.NEURAL_CONNECTOME,
+        material_mode: M.PATHWAY_LINK,
         base_color: [0.22, 0.78, 0.92],
         emissive_color: [0.22, 0.78, 0.92],
-        emissive_intensity: 0.45,
+        emissive_intensity: 0.45, base_opacity:.95,
         metallic: 0.85, roughness: 0.22,
         pickable: false,
       }, Geom.mergeGeometries(edgeParts));
@@ -1438,8 +1500,8 @@
           atpSys.activeCount = 0;
         } else {
           const fluxes = l5.fluxes || {};
-          const atpRate = fluxes.atp_synthesis_rate || 0.65;
-          const glut4Rate = fluxes.glut4_glucose_uptake || 0.62;
+          const atpRate = fluxes.atp_synthesis_rate ?? 0.65;
+          const glut4Rate = fluxes.glut4_glucose_uptake ?? 0.62;
           const count = 340;
           atpSys.activeCount = count;
 
@@ -1458,7 +1520,7 @@
               atpSys.colorData[i * 4 + 1] = 0.80;
               atpSys.colorData[i * 4 + 2] = 0.10;
               atpSys.colorData[i * 4 + 3] = (1.0 - prog) * (0.45 + 0.55 * atpRate);
-              atpSys.paramData[i * 4]     = 0.0055 * (0.7 + 0.5 * atpRate);
+              atpSys.paramData[i * 4]     = 0.0017 * (0.7 + 0.5 * atpRate);
               atpSys.paramData[i * 4 + 1] = i * 0.4;
               atpSys.paramData[i * 4 + 2] = 0.22;
               atpSys.paramData[i * 4 + 3] = 1.2;
@@ -1476,7 +1538,7 @@
               atpSys.colorData[i * 4 + 1] = 0.85;
               atpSys.colorData[i * 4 + 2] = 0.96;
               atpSys.colorData[i * 4 + 3] = Math.sin(prog * Math.PI) * (0.45 + 0.55 * glut4Rate);
-              atpSys.paramData[i * 4]     = 0.0052;
+              atpSys.paramData[i * 4]     = 0.0015;
               atpSys.paramData[i * 4 + 1] = k * 0.6;
               atpSys.paramData[i * 4 + 2] = 0.18;
               atpSys.paramData[i * 4 + 3] = 1.0;
@@ -1494,7 +1556,7 @@
           rosSys.activeCount = 0;
         } else {
           const fluxes = l5.fluxes || {};
-          const rosRate = fluxes.ros_oxidative_flux || 0.22;
+          const rosRate = fluxes.ros_oxidative_flux ?? 0.22;
           const count = 180;
           rosSys.activeCount = count;
           const edges = this.curves.pathwayEdges || [];
@@ -1512,14 +1574,14 @@
               rosSys.colorData[i * 4 + 1] = 0.24;
               rosSys.colorData[i * 4 + 2] = 0.36;
               rosSys.colorData[i * 4 + 3] = 0.30 + 0.70 * rosRate;
-              rosSys.paramData[i * 4]     = 0.0046 * (0.7 + 0.8 * rosRate);
+              rosSys.paramData[i * 4]     = 0.0016 * (0.7 + 0.8 * rosRate);
               rosSys.paramData[i * 4 + 1] = i * 0.9;
               rosSys.paramData[i * 4 + 2] = 0.35;
               rosSys.paramData[i * 4 + 3] = 1.3;
             } else {
               const k = i - 90;
               const ed = edges[k % edges.length];
-              const u = ((k * 0.27) + timeSec * 0.55) % 1.0;
+              const u = (1.0-(k%edges.length)*.013-(k/edges.length|0)*.006 + timeSec * 0.55) % 1.0;
               const pt = evalCubicSpline(ed.pts, u);
               rosSys.posData[i * 3]     = pt[0];
               rosSys.posData[i * 3 + 1] = pt[1];
@@ -1527,8 +1589,8 @@
               rosSys.colorData[i * 4]     = ed.color[0];
               rosSys.colorData[i * 4 + 1] = ed.color[1];
               rosSys.colorData[i * 4 + 2] = ed.color[2];
-              rosSys.colorData[i * 4 + 3] = 0.92;
-              rosSys.paramData[i * 4]     = 0.0054;
+              rosSys.colorData[i * 4 + 3] = 0.60;
+              rosSys.paramData[i * 4]     = 0.00165;
               rosSys.paramData[i * 4 + 1] = k * 0.5;
               rosSys.paramData[i * 4 + 2] = 0.25;
               rosSys.paramData[i * 4 + 3] = 1.2;
@@ -1847,7 +1909,7 @@
       const vp = camera.getViewProjMatrix(aspect);
       const hScale = this.lastHeightScale || 1.0;
       const targetIds = this.activeScale === 5
-        ? ['pathway_insulin_receptor', 'pathway_glut4', 'pathway_ampk', 'pathway_mtor', 'pathway_nfkb', 'pathway_nrf2', 'cell_mitochondria', 'cell_nucleus_chromatin']
+        ? ['pathway_insulin_receptor', 'pathway_glut4', 'pathway_ampk', 'pathway_mtor', 'pathway_nfkb', 'pathway_nrf2', 'cell_mitochondria', 'cell_nucleus_chromatin', 'cell_golgi', 'cell_reticulum', 'cell_plasma_membrane']
         : this.activeScale === 4
           ? ['brain_cortex', 'dti_tracts', 'spinal_peripheral_nerves']
           : this.activeScale === 3
