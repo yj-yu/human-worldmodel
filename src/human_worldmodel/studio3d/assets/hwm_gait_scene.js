@@ -1,5 +1,5 @@
 /* Project overlays with the same camera as the anatomy. Only the
- * walkway offers force plates and markers on a common clock. */
+ * walkway and running views combine force and marker timing. */
 (function (root) {
   'use strict';
   const S = root.HWMStudio,
@@ -263,11 +263,56 @@
       nameplate(c, projection, project(R.landmark(s.channel, pose)), s.caption, accent, -26);
     }
   }
+  // The arrow starts at the supporting sole, not a measured centre of
+  // pressure. Both channels use one scale, in units of body weight.
+  function runningGuides(canvas, st, projection, pose) {
+    const { width, height, project } = projection;
+    const c = size(canvas, width, height);
+    const { phase, group, side } = st;
+    const f = group.model.force(phase);
+    if (st.trace) {
+      const points = R.compile(group);
+      const trace = [];
+      for (let k = 0; k < 100; k++) {
+        const m = points[(k + Math.floor(phase)) % 100].markers[side];
+        trace.push(project(m.ankle));
+      }
+      c.setLineDash([3, 5]);
+      path(c, trace, hues[side] + '8c', 1.1);
+      c.setLineDash([]);
+      for (let k = 1; k <= 15; k++)
+        path(c, [trace[83 + k], trace[84 + k]], hues[side] + Math.round(35 + 11 * k).toString(16), 0.8 + k / 9);
+      if (st.baseline && st.baseline !== group) {
+        const base = R.frame(st.baseline, phase).markers[side];
+        c.setLineDash([4, 4]);
+        path(c, [base.hip, base.knee, base.ankle, base.ball].map(project), '#e4edffa3', 1.4);
+        c.setLineDash([]);
+      }
+      joints(c, projection, pose.markers[side], hues[side], st.joint);
+    }
+    if (st.vector && f.side && f.vertical > 0.01) {
+      const id = f.side === 'R' ? 0 : 1;
+      const pt = pose.markers[id].contact;
+      const a = project([pt[0], 0, pt[2]]);
+      const b = project([pt[0], 0.25 * f.vertical, pt[2] + 0.25 * f.forward]);
+      const theta = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      c.lineCap = 'round';
+      path(c, [a, b], '#08121eb0', 6);
+      path(c, [a, b], hues[id], 2.8);
+      circle(c, a, 4, '#0b1624', hues[id], 2);
+      if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 16) {
+        const end = (d) => [b[0] - 11 * Math.cos(theta + d), b[1] - 11 * Math.sin(theta + d)];
+        path(c, [end(0.45), b, end(-0.45)], hues[id], 2.8);
+      }
+    }
+  }
   function create(node, st, change, select, signal) {
-    const stage = node.querySelector('#gt-model');
-    const floor = node.querySelector('#gt-belt'),
-      guide = node.querySelector('#gt-guide');
-    const body = B.create(stage, { rig: R, motionPixels: 157000, pixels: 803000 });
+    const running = !!st.group.running;
+    const id = running ? '#rn-' : '#gt-';
+    const stage = node.querySelector(id + 'model'),
+      floor = node.querySelector(id + 'belt'),
+      guide = node.querySelector(id + 'guide');
+    const body = B.create(stage, { rig: running ? S.ReachRig : R, motionPixels: 157000, pixels: 864000 });
     stage.dataset.renderer = body.info().backend;
     function initial() {
       return {
@@ -284,15 +329,17 @@
     let view = initial(),
       projection;
     function draw(moving) {
-      const pose = R.frame(st.group, st.phase);
-      pose.activity = st.mode === 0;
+      const base = R.frame(st.group, st.phase);
+      const pose = running ? S.ReachRig.walk(base) : base;
+      pose.activity = !running && st.mode === 0;
       const levels = presets[st.mode].slice();
       const layers = [0, 1, 1, 2, 0];
       levels[layers[st.mode]] *= st.opacity;
       projection = body.draw(view, { pose, levels, reveal: false }, moving);
       if (!projection) return;
       treadmill(floor, projection, pose, st.group, st.phase);
-      guides(guide, st, projection, pose);
+      if (running) runningGuides(guide, st, projection, pose);
+      else guides(guide, st, projection, pose);
     }
     function zoom(n, px = stage.clientWidth * 0.5, py = stage.clientHeight * 0.5) {
       const z = clip(view.zoom * n, 0.66, 4.4);
@@ -361,9 +408,25 @@
       if (!pointers.delete(e.pointerId)) return;
       if (!pointers.size && down && !down.moved && !down.pan) {
         const r = stage.getBoundingClientRect();
-        const part = body.pick(e.clientX - r.left, e.clientY - r.top);
-        const index = (st.group.emg.sites || R.parts).indexOf(part?.key);
-        if (index >= 0) select(index);
+        if (running && projection) {
+          const markers = R.frame(st.group, st.phase).markers;
+          let closest = 36,
+            hit;
+          for (const [i, m] of markers.entries())
+            for (const [j, key] of ['hip', 'knee', 'ankle'].entries()) {
+              const [x, y] = projection.project(m[key]),
+                d = Math.hypot(x + r.left - e.clientX, y + r.top - e.clientY);
+              if (d < closest) {
+                hit = [j, i];
+                closest = d;
+              }
+            }
+          if (hit) select(...hit);
+        } else {
+          const part = body.pick(e.clientX - r.left, e.clientY - r.top);
+          const index = (st.group.emg.sites || R.parts).indexOf(part?.key);
+          if (index >= 0) select(index);
+        }
       }
       down = null;
     });

@@ -2011,7 +2011,7 @@ def test_lab_selector_shares_body_time_and_keeps_studies_separate(staged_page):
     page.set_viewport_size({"width": 1360, "height": 800})
     page.keyboard.press("k")
     page.wait_for_selector("#w-labs-time")
-    assert page.locator(".wl-card").count() == 11
+    assert page.locator(".wl-card").count() == 12
     assert page.locator("[data-lab-value]").count() == 6
     assert page.inner_text("#w-labs-now") == "08:45"
     assert "+" in page.inner_text("[data-lab-delta=tidal]")
@@ -2039,6 +2039,7 @@ def test_lab_selector_shares_body_time_and_keeps_studies_separate(staged_page):
         ("pathway-lab", "#pf-model"),
         ("reach-lab", "#ar-model"),
         ("gait-lab", "#gt-model"),
+        ("run-lab", "#rn-model"),
         ("arch-lab", "#w-arch-canvas"),
         ("trial-lab", "#w-lab-canvas"),
         ("regions", "#w-rg-canvas"),
@@ -2050,7 +2051,7 @@ def test_lab_selector_shares_body_time_and_keeps_studies_separate(staged_page):
         assert page.input_value("#w-labs-time") == "45"
     page.locator('#w-labs [data-w="evidence"]').click()
     assert page.locator(".wl-study-index button").count() >= 10
-    assert page.locator(".wl-study button").count() == 11
+    assert page.locator(".wl-study button").count() == 12
     click("study-tab-sbp")
     assert page.get_attribute("[data-w=study-tab-sbp]", "aria-pressed") == "true"
     page.keyboard.press("Escape")
@@ -3509,3 +3510,145 @@ def test_directed_wind_preview_compares_exposures_and_restores_history(staged_pa
     assert page.evaluate("""() => [".w-left","#w-environment",".w-mobile-tabs"].every(
         s=>document.querySelector(s).clientWidth===document.querySelector(s).scrollWidth
     )""")
+
+
+@pytest.mark.parametrize("motion", ["reduce", "no-preference"])
+def test_pages_running_forecast_and_intervention(staged_page, motion):
+    page, base, hold, _ = staged_page
+    page.emulate_media(reduced_motion=motion)
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    import csv
+
+    def diag():
+        return page.evaluate("window.__HWM_STUDIO_API__.world.diagnostics()")
+
+    def hit(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    def q(key, i=None):
+        index = f'[data-i="{i}"]' if i is not None else ""
+        return page.locator(f'[data-rn="{key}"]{index}')
+
+    def download(k):
+        with page.expect_download() as d:
+            hit(k)
+        return d.value.path().read_bytes()
+
+    def upload(raw):
+        page.set_input_files(
+            "#rn-file", {"name": "prefix.csv", "mimeType": "text/csv", "buffer": raw}
+        )
+
+    page.set_viewport_size({"width": 1440, "height": 900})
+    minute = diag()["minute"]
+    page.keyboard.press("q")
+    page.wait_for_selector("#rn-model canvas:visible")
+    page.wait_for_selector("#rn-apply:enabled")
+    assert page.input_value("#rn-speed") == "12.6"
+    assert page.inner_text("#rn-stat0") == "172.1"
+    assert q("joint", 1).get_attribute("aria-pressed") == "true"
+    assert q("layer", 0).evaluate(
+        "e=>getComputedStyle(e).backgroundColor != 'rgba(0, 0, 0, 0)'"
+    )
+    assert page.locator("#rn-contact").get_attribute("data-side") == "R"
+    page.fill("#rn-phase", "43")
+    page.wait_for_function(
+        "document.querySelector('#rn-load').innerText.startsWith('0.00')"
+    )
+    page.fill("#rn-phase", "64")
+    page.wait_for_selector('#rn-contact[data-side="L"]')
+    q("flip").click()
+    assert q("flip").get_attribute("data-side") == "L"
+    q("flip").click()
+    q("tab", 1).click()
+    assert not page.locator("#rn-diff").is_visible()
+    q("fit").click()
+    assert not page.locator("#rn-diff").is_visible()
+    template = download("run-template")
+    assert template.startswith(b"phase_pct,hip_deg,knee_deg,ankle_deg\r\n")
+    assert len(template.splitlines()) == 7
+    page.fill("#rn-in-1-2", "48")
+    q("fit").click()
+    assert "4.6°" in page.inner_text("#rn-diff")
+    updated = download("run-template")
+    assert updated != template
+    upload(updated + b"80,24,19,-4\r\n")
+    page.wait_for_function(
+        "document.querySelector('#rn-status').innerText.includes('16 KiB')"
+    )
+    assert page.input_value("#rn-in-1-2") == "48"
+    q("clear").click()
+    assert page.locator("#rn-diff").is_hidden()
+    upload(updated)
+    page.wait_for_selector("#rn-diff:visible")
+    rows = list(csv.DictReader(download("run-export").decode().splitlines()))
+    assert len(rows) == 100
+    assert float(rows[10]["observed_knee_deg"]) == 48
+    assert all(not r["observed_knee_deg"] for r in rows[26:])
+    assert (
+        abs(
+            float(rows[64]["estimate_knee_deg"])
+            - float(rows[64]["speed_knee_deg"])
+            - 4.6
+        )
+        < 0.06
+    )
+    assert rows[43]["contact_side"] == "flight"
+    assert float(rows[43]["vertical_bw"]) == 0
+    assert float(rows[64]["vertical_bw"]) > 2.3
+    assert diag()["minute"] == minute
+    q("tab", 0).click()
+    page.fill("#rn-speed", "13.3")
+    page.fill("#rn-duration", "0")
+    assert page.locator("#rn-apply").is_disabled()
+    page.fill("#rn-duration", "8")
+    page.wait_for_selector("#rn-apply:enabled")
+    assert diag()["minute"] == minute and not diag()["paired"]
+    reduced = page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")
+    hit("run-apply")
+    page.wait_for_selector("#rn-model", state="detached")
+    assert diag()["minute"] == minute + 8 and diag()["paired"]
+    if reduced:
+        assert diag()["stride"] is None
+        page.keyboard.press("w")
+    page.wait_for_function(
+        "window.__HWM_STUDIO_API__.world.diagnostics().stride?.current?.running"
+    )
+    stride = diag()["stride"]
+    assert stride["current"]["speed"] == 13.3
+    assert stride["reference"]["speed"] == 5.5
+    page.fill("#w-stride-position", "67")
+    hit("stride-study")
+    page.wait_for_selector("#rn-model canvas:visible")
+    assert page.input_value("#rn-speed") == "13.3"
+    assert page.input_value("#rn-phase") == "67"
+    assert page.locator("#rn-diff").is_hidden()
+    page.keyboard.press("Escape")
+    page.keyboard.press("Escape")
+    hit("undo")
+    assert diag()["minute"] == minute
+    hit("tab-entry")
+    page.fill(
+        "#w-prompt",
+        "10분 걷고 맞바람 6m/s에서 시속 12.6km로 15분 달리기 왼쪽 발목 각도",
+    )
+    hit("apply")
+    page.wait_for_selector("#rn-model canvas:visible")
+    assert diag()["minute"] == 11
+    assert q("joint", 2).get_attribute("aria-pressed") == "true"
+    assert q("flip").get_attribute("data-side") == "L"
+    assert "6 m/s" in page.inner_text("#rn-source")
+    page.set_viewport_size({"width": 320, "height": 640})
+    for i in (0, 1, 2):
+        q("tab", i).click()
+        assert page.evaluate("""() => [...document.querySelectorAll(
+           '.w-dialog-body,#rn-lab,.rn-left,.rn-right,.rn-scroll,.rn-head,.rn-dock,.rn-bottom'
+        )].every(e=>e.scrollWidth<=e.clientWidth+1)""")
+    page.keyboard.press("Escape")
+    assert not diag()["shaderErrors"]

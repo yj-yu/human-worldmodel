@@ -19,6 +19,7 @@ KEYS = (
     "pathway-lab",
     "reach-lab",
     "gait-lab",
+    "run-lab",
     "arch-lab",
     "trial-lab",
     "regions",

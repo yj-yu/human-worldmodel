@@ -58,6 +58,13 @@
     renderer.draw(h.camera(1.07, -0.31, side, side, 1.06), h.state(0));
   } else if (key === 'reach-lab') {
     renderer = S.ReachScene.thumbnail(host, side);
+  } else if (key === 'run-lab') {
+    renderer = B.create(host, { rig: S.ReachRig });
+    const pose = S.ReachRig.walk(S.WorldStride.makePose({ group: S.RunRig.group(16.2) }, 36));
+    renderer.draw(
+      { ...B.initialView(), yaw: -1.17, pitch: -0.06, zoom: 1.085, y: 0.015 },
+      { pose, levels: [0.11, 1, 0.6, 0, 0.3, 0, 0, 0], reveal: false },
+    );
   } else if (key === 'gait-lab') {
     renderer = B.create(host, { rig: S.GaitRig });
     renderer.draw(

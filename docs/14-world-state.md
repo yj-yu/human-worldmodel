@@ -80,6 +80,14 @@ Use **3D labs** (`K`) to scrub the shared body clock. Stroke volume, tidal volum
 
 The thumbnails use the same local meshes and shading code as the experiments. They are static reference renders, laid out separately from the active values. To update all ten, run `python tools/pages/render_labs.py --chromium /usr/bin/chromium` with Playwright and WebGL 2. The authoring script builds a synthetic, network-isolated page. No website, model download or personal record is needed.
 
+### Running through a change of pace
+
+Press **Q** to open **Running** or try “10 min walk then run at 12.6 km/h for 15 min in a 6 m/s headwind, left ankle angle”. With a duration, the scenario updates first. A view request like “running motion at 14 km/h” leaves the schedule intact. For a level run, press **W** to animate the body and **Run lab** to transfer the phase. At a minute boundary the pose represents the preceding interval.
+
+Use the ankle trace, contact force, angle chart and layers together. **Observations** accepts six triples of sagittal angles from 0 to 25% of a mean stride. The same-side clock shifts by half a cycle on the left. A template contains the speed prior or the most recent inputs. Unedited values are defaults. Closing the panel discards those entries. **Forecast CSV** exports 100 bins at the selected speed. The estimated angles use a [conditional fit](../tools/evidence/RUNNING.md). The force shape, surface markers and angle targets have separate fits. Body proportions, foot contact and procedural arm swing affect the displayed pose.
+
+Choose a duration and **Compare bodies** to change only the selected activity interval. B resumes any interrupted exercise with time left. A and B keep the original weather, including changes partway through. The comparison uses the specified activity, speed and duration. No local joint angle or contact force enters the metabolic equations. See the [walkthrough](21-running.md) for input conventions and limits.
+
 ### One walking stride
 
 In **Body state**, select the end of a minute spent walking on level
@@ -97,7 +105,7 @@ Press **W** to pause or resume. The speed beside the slider identifies
 the study group. Select it or press **G** to inspect that same phase
 in the lab. The loop illustrates a group pattern retimed to the model.
 It cannot infer an individual's stride length, gait impairment, joint
-load or local muscle activity. Uphill walking, running and cycling
+load or local muscle activity. Running uses a separate motion model. Uphill walking and cycling
 do not use these templates. Closing the control or leaving eligible
 minutes ends the loop without adding steps to the timeline.
 

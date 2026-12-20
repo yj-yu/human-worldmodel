@@ -255,7 +255,7 @@
         ${big ? measurementStepper(key) : ''}
         ${big && st.points.length ? `<div class="w-residuals">${residuals(true)}</div><p>${t('MAE는 측정값과의 평균 절대오차, 편향은 모의값에서 측정값을 뺀 평균입니다.', 'MAE is the mean absolute error against readings. Bias is the mean of model minus reading.')}</p>` : ''}
         <p>${text}</p>
-        ${big && ['steps', 'stepRate'].includes(key) ? `<p>${t('민감도 계산에서 키와 속도를 고정해 음영의 폭이 0입니다. 실제 걸음 수의 오차는 공개 데이터의 연령별 비교를 참고하세요.', 'Sensitivity holds speed and height fixed, so the band has zero width. See age groups under Public data for measured errors.')}</p>` : big ? `<p>${t('음영과 위 범위는 24가지 매개변수 변화에서 얻은 최솟값과 최댓값입니다. 개인의 예측 구간이 아닙니다.', 'Band and range show extrema from 24 parameter perturbations. They have no predictive coverage.')}</p>` : '<div id="w-effect-list"></div>'}
+        ${big && ['steps', 'stepRate'].includes(key) ? `<p>${t('민감도 계산에서 키와 속도를 고정해 음영의 폭이 0입니다. 걷기 오차는 공개 데이터의 연령별 비교에서, 달리기 오차는 달리기 연구 결과에서 확인하세요.', 'Sensitivity holds speed and height fixed, so the band has zero width. For errors see age groups in Public data for walking, or Study in the running lab.')}</p>` : big ? `<p>${t('음영과 위 범위는 24가지 매개변수 변화에서 얻은 최솟값과 최댓값입니다. 개인의 예측 구간이 아닙니다.', 'Band and range show extrema from 24 parameter perturbations. They have no predictive coverage.')}</p>` : '<div id="w-effect-list"></div>'}
         ${a.warningsForRuns() ? `<p class="w-notice">${a.warningsForRuns()}</p>` : ''}
         ${st.referencePerson ? `<p class="w-ab">A → B · ${V.profileChanges(st)}</p>` : ''}`,
         btn(
@@ -757,6 +757,12 @@
         show('reach-lab', t('손목 경로 예측', 'Wrist forecast'), S.ReachLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-reach-dialog');
         studyViewer = S.ReachLab.create(dialog, l, a.stageInfo().reach);
+      } else if (k === 'run-lab') {
+        show(k, t('달리기 · 관절과 힘', 'Running · Angles and forces'), S.RunLab.markup(l), '', true);
+        dialog.classList.add('w-region-dialog', 'w-run-dialog');
+        const pair = a.stageInfo().stride;
+        const sample = pair?.current?.running ? pair.current : pair?.reference?.running ? pair.reference : null;
+        studyViewer = S.RunLab.create(dialog, l, st, data || sample || {});
       } else if (k === 'gait-lab') {
         show(k, t('보행 · 한 주기', 'Gait · One stride'), S.GaitLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-gait-dialog');
@@ -944,6 +950,16 @@
       } else if (active === 'reach-lab' && (k === 'arm-example' || k === 'arm-export')) {
         const { blob, name } = studyViewer.records(k === 'arm-example');
         save(blob, name);
+      } else if (active === 'run-lab' && (k === 'run-template' || k === 'run-export')) {
+        const { blob, name } = studyViewer.records(k === 'run-template');
+        save(blob, name);
+      } else if (active === 'run-lab' && k === 'run-apply') {
+        const trial = studyViewer.trial();
+        if (trial) {
+          close();
+          a.applyFuture({ ...trial, animateRun: true });
+          $('surface').focus({ preventScroll: true });
+        }
       } else if (active === 'gait-lab' && k === 'gait-replay') {
         const plan = studyViewer.replay();
         close();

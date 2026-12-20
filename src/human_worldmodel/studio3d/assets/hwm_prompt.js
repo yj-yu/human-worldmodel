@@ -114,12 +114,12 @@
     ],
     [
       'meal',
-      /포도당\s*(?:음료|용액|물)|탄수화물\s*(?:음료|용액)|\b(?:glucose|carb(?:ohydrate)?)\s+(?:drink|solution)\b|탄수화물|탄수(?:를|[\s0-9])|식사|식후|밥|공기밥|아침\s*(?:밥|먹|을\s*먹)|점심(?!\s*\d+\s*시)|저녁\s*(?:밥|먹|을\s*먹)|바나나|식빵|라면|김밥|샌드위치|고구마|\b(?:carb(?:ohydrate)?s?|rice|meal|breakfast|lunch|dinner|banana|sandwich|toast)\b/g,
+      /포도당\s*(?:음료|용액|물)|탄수화물\s*(?:음료|용액)|\b(?:glucose|carb(?:ohydrate)?)\s+(?:drink|solution)\b|탄수화물|탄수(?:를|[\s0-9])|간식|\bsnacks?\b|식사|식후|밥|공기밥|아침\s*(?:밥|먹|을\s*먹)|점심(?!\s*\d+\s*시)|저녁\s*(?:밥|먹|을\s*먹)|바나나|식빵|라면|김밥|샌드위치|고구마|\b(?:carb(?:ohydrate)?s?|rice|meal|breakfast|lunch|dinner|banana|sandwich|toast)\b/g,
     ],
     ['walk', /걷기|걷는|걷|걸어|걸었|걸은|걸으|도보|산책|속보|워킹|\b(?:walk(?:ed|ing|s)?|stroll(?:ed|ing)?)\b/g],
     [
       'run',
-      /달리|달려|달린|달렸|러닝|런닝|조깅|뛰(?:기|면|는|고|어|었|었어|었을|자|다|다가|자마자|어서|면서)|뛴|뛰$|\b(?:run(?:ning|s)?|ran|jog(?:ged|ging)?)\b/g,
+      /달리|달려|달린|달렸|(?:러닝|런닝)(?!\s*머신)|조깅|뛰(?:기|면|는|고|어|었|었어|었을|자|다|다가|자마자|어서|면서)|뛴|뛰$|\b(?:run(?:ning|s)?|ran|jog(?:ged|ging)?)\b/g,
     ],
     [
       'cycle',
@@ -167,6 +167,16 @@
   }
   const gaitView =
     /걸음걸이|보행로(?:에서|의)?\s*(?:걷|보행|걸음)|(?:걷기?|보행|걸을\s*때)\s*(?:중\s*)?(?:제동|추진)(?:력|하는|할)|\b(?:grf|walking (?:braking|propulsion))\b|보행\s*(?:주기|동작|자세|실험실|3d)|3d\s*(?:보행|걷기?)|걷(?:는|기)\s*(?:모습|동작|자세|애니메이션|3d)|근전도|지면\s*반력|(?:발목|고관절|무릎)\s*(?:각도|굽힘)|\b(?:gait(?: cycle| lab)?|walking (?:cycle|motion|animation)|walk(?:ing)? in 3d|3d walk(?:ing)?|emg|ground reaction forces?|(?:knee|ankle|hip) (?:angles?|flexion))\b/;
+  const runAction = new RegExp(actions.find(([kind]) => kind === 'run')[1].source);
+  function runningOptions(text, speed, wind) {
+    return {
+      speed,
+      wind,
+      joint: /고관절|\bhip\b/.test(text) ? 0 : /발목|\bankle\b/.test(text) ? 2 : 1,
+      side: /왼(?:쪽|발|다리)|좌측|\bleft\b/.test(text) ? 1 : 0,
+      tab: /관절각\s*(?:입력|파일)|\b(?:csv|observations?)\b/.test(text) ? 1 : 0,
+    };
+  }
   function gaitOptions(text, speed) {
     const angle = /관절각|무릎|발목|고관절|angles?|\b(?:knee|ankle|hip) (?:angles?|flexion)\b/.test(text);
     const side = /왼(?:쪽|발|다리)|좌측|\bleft\b/.test(text) ? 1 : 0;
@@ -811,6 +821,7 @@
         !/바나나|식빵|샌드위치|고구마|라면|김밥|밥|rice|banana|toast|sandwich/.test(word)
       )
         throw new RangeError('carbs');
+      if (f.g == null && /^(?:간식|snacks?)$/.test(word)) throw new RangeError('carbs');
       let portion = 60;
       if (/바나나|banana/.test(word)) portion = 25;
       else if (/식빵|toast/.test(word)) portion = 15;
@@ -1127,7 +1138,20 @@
       /먹|마시|한\s*(?:입|모금)|식사|음료|간식|커피|물(?:\s|을|한|잔|\d)|\b(?:eat(?:s|ing)?|drink(?:s|ing)?|bite|sip|meal|coffee|water)\b/.test(
         text,
       );
-    if (reach && !gaitView.test(text)) text = text.replace(/3d/g, ' ');
+    const runningView =
+      runAction.test(text) &&
+      (gaitView.test(text) ||
+        /관절|무릎|고관절|발목|착지|달리기?\s*(?:동작|모션|자세|움직임|실험실|모습|주기)|뛰는\s*(?:모습|자세|동작)|\b(?:knee|ankle|hip|run(?:ning)? (?:motion|pose|animation|lab|mechanics|cycle|forces?)|jogging (?:motion|animation))\b/.test(
+          text,
+        ) ||
+        (/3d/.test(text) &&
+          !pathway &&
+          !beatView.test(text) &&
+          !lungView.test(text) &&
+          !renalView.test(text) &&
+          !gastricView.test(text) &&
+          !sleepView.test(text)));
+    if (reach && !runningView && !gaitView.test(text)) text = text.replace(/3d/g, ' ');
     const ventricle = beatView.test(text);
     const pulmonary = lungView.test(text);
     text = text.replace(/연동\s*운동/g, '위 수축');
@@ -1135,6 +1159,7 @@
     const sleep = sleepView.test(text);
     const renal = renalView.test(text) || renalStudy.test(text);
     const gait =
+      runningView ||
       gaitView.test(text) ||
       (/3d/.test(text) &&
         !ventricle &&
@@ -1151,7 +1176,16 @@
     )
       return fail('unsupported');
     if (gait) {
-      if (!gaitOptions(text)) return fail('gaitChannels');
+      if (runningView) {
+        // Running data include only sagittal angles and two force axes.
+        if (
+          /근전도|보행로|좌우|내외측|가쪽|외전|내전|회전|\b(?:emg|frontal|lateral|abduction|adduction|rotation|overground|walkway)\b/.test(
+            text,
+          )
+        )
+          return fail('runChannels');
+        text = text.replace(/\brunning cycle\b/g, 'running');
+      } else if (!gaitOptions(text)) return fail('gaitChannels');
       if (
         /앉|누워|누운|서\s*있|기립|상체|팔꿈치|어깨|허리|보행기|계단|허들|스쿼트|\b(?:sitting|seated|supine|standing|stairs?|squats?|elbow|shoulder|back|arms?|walker)\b/.test(
           text,
@@ -1249,12 +1283,14 @@
       if (
         gait &&
         tokens.length <= 1 &&
-        tokens.every((a) => a.kind === 'walk') &&
+        tokens.every((a) => a.kind === (runningView ? 'run' : 'walk')) &&
         values.length <= 1 &&
         values.every((q) => q.type === 'speed')
       ) {
         const speed = values[0]?.value;
-        if (speed != null && (speed < 1.6 || speed > 6.5)) return fail('levelWalk');
+        if (runningView) {
+          if (speed != null && (speed < 9 || speed > 16.2)) return fail('runChannels');
+        } else if (speed != null && (speed < 1.6 || speed > 6.5)) return fail('levelWalk');
         const rest = values.length ? text.slice(0, values[0].i) + text.slice(values[0].j) : text;
         if (/\d/.test(rest)) return fail('quantity');
         return {
@@ -1262,10 +1298,10 @@
           start,
           events: [],
           assumptions: [],
-          focus: 'steps',
-          view: 'gait-lab',
+          focus: runningView ? 'stepRate' : 'steps',
+          view: runningView ? 'run-lab' : 'gait-lab',
           keep: true,
-          panel: gaitOptions(text, speed),
+          panel: runningView ? runningOptions(text, speed) : gaitOptions(text, speed),
         };
       }
       if (
@@ -1418,6 +1454,14 @@
         plan.panel = pathway.panel;
         plan.focus =
           events.at(-1).kind === 'void' ? 'voided' : pathway.panel.key === 'bladder' ? 'bladder' : 'glucose';
+      } else if (runningView) {
+        const bout = events.findLast((e) => e.kind === 'run');
+        if (!bout || bout.grade) return fail('runChannels');
+        const wind = D.windAt({ n: 1440, events }, bout.at)?.u ?? 0;
+        plan.focus = 'stepRate';
+        plan.inspect = bout.at + 1;
+        plan.view = 'run-lab';
+        plan.panel = runningOptions(text, bout.amount, wind);
       } else if (gait) {
         const walk = events
           .slice()

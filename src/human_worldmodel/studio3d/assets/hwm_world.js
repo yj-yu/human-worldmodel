@@ -117,6 +117,10 @@
         '음식 무게와 탄수화물 양은 다릅니다. 탄수화물 양을 g 단위로 입력하세요.',
         'Specify grams of carbohydrate. Food weight alone is insufficient.',
       ),
+      runChannels: t(
+        '평지 달리기의 관절각과 수직·전후 지면 반력을 볼 수 있습니다. 속도 범위는 9~16.2km/h입니다.',
+        'Explore joint angles and vertical or fore–aft ground forces for level running at 9–16.2 km/h.',
+      ),
       gaitChannels: t(
         '요청한 조건과 측정 위치가 함께 기록된 자료가 없습니다. 보행로의 근전도는 오른쪽만, 트레드밀의 지면반력은 수직 방향만 지원합니다.',
         'This combination was not recorded. Walkway EMG is right-side only. Treadmill force is vertical only.',
@@ -373,6 +377,7 @@
       ${['breaths', 'ventilation', 'tidal', 'oxygen'].includes(k) ? btn('lung-lab', t('폐의 호흡 운동을 3D로 보기 (B)', '3D lung movement (B)'), icon('lungs', 16) + '<span>' + t('폐와 호흡', 'Lung movement') + '</span><b>' + t('3D 확대', '3D view') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
       ${['hr', 'stroke', 'flow', 'o2Pulse'].includes(k) ? btn('lv-lab', t('좌심실의 박동을 3D로 보기 (H)', '3D ventricular beat (H)'), icon('pulse', 16) + '<span>' + t('좌심실 박동', 'Ventricular beat') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['steps', 'stepRate'].includes(k) ? btn('gait-lab', t('보행 주기와 근전도 (G)', 'Gait cycle and EMG (G)'), icon('walk', 16) + '<span>' + t('3D 보행 주기', '3D gait cycle') + '</span><b>' + t('근전도 · 관절각', 'EMG · angles') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
+      ${['steps', 'stepRate'].includes(k) ? btn('run-lab', t('달리기 관절과 힘 (Q)', 'Running mechanics (Q)'), icon('run', 16) + '<span>' + t('달리기 예측', 'Running') + '</span><b>' + t('관절 · 반력', 'Angles · forces') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['steps', 'stepRate'].includes(k) ? btn('evidence', t('평지 걷기 실측과 오차', 'Level walking data and errors'), '<span>' + t('걸음 수 실측과 오차', 'Step data & errors') + '</span><b>CADENCE</b>' + icon('more', 14), 'w-bp-note') : ''}
       ${k === 'sbp' ? btn('evidence', pressureNote, '<span>' + pressureNote + '</span><b>MAE 13.2 mmHg</b>' + icon('more', 14), 'w-bp-note') : ''}
       ${['evap', 'ceiling', 'sweat', 'sweatRate'].includes(k) ? (big ? '<div data-thermal="full"></div>' : btn('heat-chart', t('열 균형 보기', 'Show heat balance'), '<div data-thermal="summary"></div>', 'w-thermal')) : ''}`;
@@ -1217,7 +1222,12 @@
         const j = st.events.findLastIndex((e) => S.WorldReach.shapeOf(e));
         if (j >= 0) return command('reach-event-' + j);
       }
-      if (plan.view === 'gait-lab' || plan.view === 'water-lab' || plan.view === 'pathway-lab')
+      if (
+        plan.view === 'run-lab' ||
+        plan.view === 'gait-lab' ||
+        plan.view === 'water-lab' ||
+        plan.view === 'pathway-lab'
+      )
         return panels.open(plan.view, plan.panel);
       if (plan.view === 'sleep-lab') return panels.open(plan.view, 'scenario');
       if (['lv-lab', 'lung-lab', 'gastric-lab'].includes(plan.view)) return panels.open(plan.view);
@@ -1274,6 +1284,7 @@
             'gastric-lab',
             'sleep-lab',
             'gait-lab',
+            'run-lab',
             'reach-lab',
             'sensor-lab',
             'water-lab',
@@ -1676,7 +1687,7 @@
       tab(compact.matches ? 'results' : 'entry');
       toast(t('같은 일정 · A 기본 발한 → B 열수지 발한', 'Same schedule · A standard → B heat-based sweat'));
     }
-    function applyFuture({ preview, tick, key, source, climate = false }) {
+    function applyFuture({ preview, tick, key, source, climate = false, animateRun = false }) {
       remember();
       Object.assign(st, {
         referencePerson: null,
@@ -1698,6 +1709,8 @@
       if (!st.pair) stage.command('pair');
       if (D.windAt(preview.after, tick)?.u || D.windAt(preview.before, tick)?.u) windView();
       compute();
+      if (animateRun && !st.stride && !st.section && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+        command('stride');
       if (compact.matches && !climate) tab('results');
       toast(
         st.l.at(st.start, preview.at) +
@@ -2036,7 +2049,7 @@
       // Keep keyboard control after dragging the phase scrubber. Arrow
       // keys still belong to the native range input.
       if (e.target.id === 'w-stride-position' || e.target.id === 'w-reach-position') {
-        if (!['u', 'w', 'g', 'c', 's', 'l', 'escape'].includes(e.key.toLowerCase())) return;
+        if (!['u', 'w', 'g', 'q', 'c', 's', 'l', 'escape'].includes(e.key.toLowerCase())) return;
       } else if (e.target.closest?.('input,textarea,select,[contenteditable=true]')) return;
       if (e.key === 'Escape') {
         if (st.lens) {

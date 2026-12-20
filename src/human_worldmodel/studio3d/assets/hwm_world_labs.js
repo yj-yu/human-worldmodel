@@ -79,6 +79,15 @@
       color: '#6ee5d4',
     },
     {
+      id: 'run-lab',
+      shortcut: 'Q',
+      title: ['달리기 예측', 'Running'],
+      name: ['달리기', 'Run'],
+      detail: ['관절각과 지면 반력', 'Angles and forces'],
+      study: ['달리기 · 27명', '27 runners'],
+      color: '#ffa66f',
+    },
+    {
       id: 'arch-lab',
       shortcut: 'A',
       title: ['대동맥궁', 'Aortic arch'],
@@ -93,7 +102,7 @@
       title: ['심폐와 근육', 'Exercise response'],
       name: ['운동 실험', 'Exercise'],
       detail: ['근육 산소포화도', 'Muscle oxygenation'],
-      study: ['자전거 · 50 / 100 W', 'Cycling · 50 / 100 W'],
+      study: ['자전거 · 50/100 W', 'Cycling · 50/100 W'],
       color: '#c4b3ff',
     },
     {

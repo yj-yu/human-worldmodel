@@ -1494,6 +1494,62 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
 
 {
   const prompt = globalThis.HWMStudio.ScenarioPrompt.parse;
+  for (const q of [
+    '3D 달리기',
+    '달리기 · 관절',
+    '러닝머신에서 달리기 지면 반력',
+    'running motion at 14 km/h',
+    'running cycle',
+  ]) {
+    const plan = prompt(q);
+    assert.equal(plan.view, 'run-lab', q);
+    assert.equal(plan.keep, true);
+    assert.deepEqual(plan.events, []);
+  }
+  assert.equal(prompt('러닝머신에서 걷기 지면 반력').keep, true);
+  assert.equal(prompt('러닝 머신에서 15분 걷기').events.length, 1);
+  assert.equal(prompt('달리기 무릎 관절각 입력').panel.tab, 1);
+  const left = prompt('left ankle angle, running at 13 km/h');
+  assert.equal(left.panel.speed, 13);
+  assert.equal(left.panel.joint, 2);
+  assert.equal(left.panel.side, 1);
+  const run = prompt('10분 걷고 맞바람 6m/s에서 시속 12.6km로 15분 달리기 왼쪽 발목 각도');
+  assert.deepEqual(
+    run.events.map((e) => e.kind),
+    ['walk', 'wind', 'run'],
+  );
+  assert.equal(run.inspect, 11);
+  assert.equal(run.panel.joint, 2);
+  assert.equal(run.panel.wind, 6);
+  eq(run.panel.speed, 12.6);
+  const meal = prompt('간식으로 초코파이 한 개 먹고 1시간 뒤 시속 14km로 12분 달리기 왼쪽 고관절 각도');
+  assert.deepEqual(
+    meal.events.map((e) => e.kind),
+    ['meal', 'run'],
+  );
+  assert.equal(meal.inspect, 66);
+  assert.equal(meal.panel.joint, 0);
+  assert.equal(meal.panel.side, 1);
+  assert.equal(meal.panel.wind, 0);
+  assert.equal(meal.keep, undefined);
+  assert.equal(prompt('시속 12km로 15분 달리기').view, undefined);
+  for (const q of [
+    '달리기 근전도',
+    '3D 달리기 재활',
+    'running knee injury',
+    'running lateral ground reaction forces',
+    '달리기 지면 반력 경사 3%',
+    '3D 달리기 22km/h',
+    'running knee angle 37',
+    '간식 먹고 1시간 뒤 달리기',
+    'eat a snack then run 20 min',
+  ]) {
+    assert.equal(prompt(q).ok, false, q);
+  }
+}
+
+{
+  const prompt = globalThis.HWMStudio.ScenarioPrompt.parse;
   for (const q of ['걸음걸이 보여줘', '보행 주기', '3D 걷기', 'show walking in 3D', 'gait cycle', 'walking EMG']) {
     const plan = prompt(q);
     assert.equal(plan.view, 'gait-lab', q);
