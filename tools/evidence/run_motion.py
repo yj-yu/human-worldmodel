@@ -212,6 +212,31 @@ def sync(values, force):
     return np.mean([np.median(row, axis=0) for row in cycles], axis=0), n, candidates
 
 
+def contact_shapes(force, forward):
+    """Phase-normalize each support interval, suppress the 20 N edge
+    offset and residual horizontal bias, then scale both axes together.
+    The renderer restores the mean over a step using its contact duration.
+    """
+    beginnings = strikes(force)
+    ends = np.flatnonzero(np.diff((force > 20).astype(np.int8)) == -1) + 1
+    result = []
+    for a in beginnings:
+        b = ends[np.searchsorted(ends, a)]
+        samples = np.arange(a, b + 1)
+        at = np.linspace(a, b, 101)
+        pair = np.stack([np.interp(at, samples, y[samples]) for y in (force, forward)])
+        pair -= np.linspace(pair[:, 0], pair[:, -1], 101).T
+        pair[0] = np.maximum(0, pair[0])
+        scale = pair[0].mean()
+        if not np.isfinite(pair).all() or scale <= 0:
+            raise ValueError("Invalid support force")
+        pair[1] -= pair[0] * (pair[1].sum() / pair[0].sum())
+        result.append(pair / (pair[0].sum() / 100))
+    if len(result) < 20:
+        raise ValueError("Insufficient complete contacts")
+    return np.mean(result, axis=0), len(result)
+
+
 def fit(directory, download=False, exports=None):
     import ezc3d
     from scipy.signal import butter, sosfiltfilt
@@ -226,6 +251,8 @@ def fit(directory, download=False, exports=None):
         return ezc3d.c3d(str(directory / name), extract_forceplat_data=live)
 
     records = []
+    forces = []
+    contacts = 0
     counts = []
     lengths = []
     speeds = []
@@ -240,8 +267,20 @@ def fit(directory, download=False, exports=None):
             name = f"{code}runT{int(speed * 10)}.c3d"
             trial = read(name, True)
             try:
-                raw = vertical([p["force"][1] for p in trial["data"]["platform"]])
-                belt = sosfiltfilt(butter(4, 10, fs=300, output="sos"), raw)
+                platforms = trial["data"]["platform"]
+                channels = [p["force"][1] for p in platforms]
+                raw = vertical(channels)
+                forward = next(
+                    p["force"][0]
+                    for p, y in zip(platforms, channels, strict=True)
+                    if y is raw
+                )
+                belt, fx = sosfiltfilt(
+                    butter(4, 10, fs=300, output="sos"), np.stack([raw, forward])
+                )
+                shape, num = contact_shapes(belt, fx)
+                forces.append(shape)
+                contacts += num
                 export = f"RBDS{person:03}runT{int(speed * 10)}forces.txt"
                 signal = D.force(D.fetch(exports, export, txt, download))
                 agreement.append(np.corrcoef(belt, signal)[0, 1])
@@ -278,6 +317,9 @@ def fit(directory, download=False, exports=None):
         "center_m_s": M.CENTER,
         "order": ORDER,
         "motion": M.project(params),
+        "contacts": contacts,
+        "support_axes": ("vertical", "forward"),
+        "support": M.linear(speeds, np.asarray(forces)),
     }
 
 

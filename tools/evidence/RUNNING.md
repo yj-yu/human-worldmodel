@@ -81,6 +81,12 @@ For the display we separately fitted 150 Hz markers from the same 27 development
 
 We use the audited 20 N contact rule above. The lower heel and fifth metatarsal average 50 ms after a strike identifies the stance side. We require two alternating steps of 0.22–0.55 s, returning to that side with marker coverage. This yielded **6,754 overlapping strides** across both sides (34–55 per side and trial). Adjacent strides share a step. The unit of study remains the participant. Positions are filtered at 10 Hz, detrended for belt drift at the pelvis and mirrored into right-foot coordinates. We combine within-side medians, weight sides and trials equally and fit speed plus eight harmonics. The symmetric pelvic motion, vertical excursion and shoe roll support the animation. We retain the separate angle target and scores from the processed files for evaluating predictions.
 
+## Contact force for the display
+
+A separate fit uses all **6,916 complete contacts** in the same 81 development runs. We find the 20 N bounding samples of each contact, discard intervals shorter than 100 ms, subtract a linear edge offset and resample the vertical and forward channels to 101 samples. We remove net forward impulse for steady level running and normalize both axes together by the vertical area. The speed regression uses one mean shape per trial. These shape estimates are post hoc. The angle and timing comparisons above do not test them.
+
+The offline client scales the profile by the predicted duty fraction. Over one step the mean vertical force is one body weight and mean forward force is zero by construction. Both forces vanish during flight. Piecewise-linear acceleration integrates to a periodic idealized trajectory. The displacement and velocity integration constants are set for a repeating step with zero net drift. A wind change can alter duration. The normalized force shape still assumes steady balance and omits a net aerodynamic impulse. Neither individual foot strike type nor impact transients above the 10 Hz filter cutoff are resolved. Do not infer local joint load, contact pressure or injury risk.
+
 ## Reproduce
 
 Run from the repository root with Python 3.12. Use a separate environment and keep the public data outside the repository. Each optional download verifies the exact published bytes before saving the file. Omit `--download` for local replay.
@@ -92,6 +98,7 @@ python tools/evidence/run_model.py "$study" --download --check
 python tools/evidence/run_model.py "$study" --download --extension --check
 python tools/evidence/run_audit.py "$study" --download --check
 python tools/evidence/run_motion.py "$study" --download --check
+python tools/evidence/run_assets.py --check
 python tools/evidence/run_figure.py --check
 python -m pytest tests/test_running_study.py
 ```

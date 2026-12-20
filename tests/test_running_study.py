@@ -215,3 +215,19 @@ def test_native_marker_fit_keeps_holdout_out_and_mirrors_one_stride():
         signal[i : i + 58] = 800
         signal[i + 63 : i + 66] = 32
     np.testing.assert_array_equal(motion.strikes(signal), [12, 118, 226])
+
+
+def test_support_normalization_and_packaged_models():
+    from tools.evidence import run_assets
+    from tools.evidence import run_motion as motion
+
+    assert run_assets.build() == run_assets.OUT.read_text()
+    p = json.loads(motion.OUTPUT.read_text())
+    assert p["contacts"] == 6916
+    for v in data.SPEEDS:
+        force = M.predict(np.array(p["support"]), v)
+        assert force.shape == (2, 101)
+        assert np.min(force[0]) >= 0
+        assert np.allclose(force[:, [0, -1]], 0)
+        np.testing.assert_allclose(force.sum(axis=1), [100.0, 0.0], atol=1e-6)
+        assert force[1, 25] < 0 < force[1, 75]
