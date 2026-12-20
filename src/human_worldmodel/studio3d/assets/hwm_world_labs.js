@@ -43,6 +43,15 @@
       color: '#a5baff',
     },
     {
+      id: 'water-lab',
+      shortcut: 'R',
+      title: ['신장과 방광', 'Kidneys and bladder'],
+      name: ['요로', 'Urinary tract'],
+      detail: ['수분 변화와 단면', 'Water and sections'],
+      metric: 'retained',
+      color: '#80dcea',
+    },
+    {
       id: 'gait-lab',
       shortcut: 'G',
       title: ['보행 주기', 'Gait cycle'],

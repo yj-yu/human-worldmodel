@@ -12,6 +12,7 @@ for (const mod of [
   'water_data',
   'dynamics',
   'urinary',
+  'water_studies',
 ])
   require(path.join(__dirname, '../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js'));
 const { Urinary: U, Dynamics: D, WaterData: W } = globalThis.HWMStudio;
@@ -145,4 +146,32 @@ for (const trial of W.trials) {
     near(U.collected(check, t - zero, trial.start - zero, 1).total, trial.estimated[i], 0.00501),
   );
   if (trial.lookup) assert.ok(trial.lookup[0] < trial.score[0]);
+}
+const lab = globalThis.HWMStudio.WaterStudies;
+const csv = lab.records().trim().split('\r\n');
+assert.equal(csv.length, 1 + W.trials.reduce((s, g) => s + g.times.length, 0));
+for (const row of csv) assert.equal(row.split(',').length, 13);
+assert.equal(W.trials.length, 7);
+for (const trial of W.trials) {
+  for (const alt of trial.alternative ? [false, true] : [false]) {
+    const r = lab.replay(trial, alt);
+    const { score } = alt ? trial.alternative : trial;
+    const errors = r.predicted.map((p, i) => p - trial.observed[i]);
+    const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length;
+    near(mean(errors.map(Math.abs)), score[0], 0.0051);
+    near(mean(errors), score[1], 0.0051);
+    if (r.transferred) {
+      const copy = r.transferred.map((x, i) => x - trial.observed[i]);
+      near(mean(copy.map(Math.abs)), trial.lookup[0], 0.0051);
+    }
+    near(r.at(0).total, 0);
+    near(r.at(r.start).total, 0);
+    let sum = 0;
+    for (const [i, m] of r.samples.entries()) {
+      near(r.intervals[i], r.at(m).total);
+      sum += r.at(m).total;
+      near(sum, r.predicted[i]);
+      if (i < r.samples.length - 1) assert.ok(r.at(m + 1).total <= 15 + 1e-9);
+    }
+  }
 }

@@ -1589,3 +1589,50 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
     e('walk', 0, { amount: 5 }),
   ]);
 }
+
+// Ask for anatomy without manufacturing another drink or replacing a timeline.
+{
+  for (const raw of [
+    '물 500mL를 20분 동안 나눠 마시고 1시간 후 방광 상태',
+    'drink 500 ml water over 20 min and show my bladder 1 hour later',
+  ]) {
+    const result = parse(raw);
+    assert.equal(result.view, 'water-lab');
+    assert.equal(result.inspect, 80);
+    assert.equal(result.focus, 'retained');
+    assert.equal(result.panel.mode, 2);
+    assert.equal(result.panel.tab, 0);
+    assert.deepEqual(result.events, [e('water', 0, { amount: 500, duration: 20 })]);
+  }
+  for (const [q, mode, tab] of [
+    ['신장 혈관', 1, 0],
+    ['요로 전체', 0, 0],
+    ['show my kidneys', 1, 0],
+    ['3D 방광', 2, 1],
+    ['방광 140mL 측면', 3, 1],
+    ['sagittal bladder', 3, 1],
+    ['요관 분출', 2, 1],
+    ['water studies', 2, 2],
+    ['물 섭취 연구', 2, 2],
+  ]) {
+    const plan = parse(q);
+    assert.equal(plan.keep, true, q);
+    assert.equal(plan.view, 'water-lab');
+    assert.deepEqual(plan.events, []);
+    assert.equal(plan.panel.mode, mode);
+    assert.equal(plan.panel.tab, tab);
+  }
+  assert.equal(parse('방광 140mL 측면').panel.ml, 140);
+  assert.equal(parse('요관 분출').panel.jet, true);
+  for (const txt of [
+    'kidney stones',
+    '방광염',
+    '신장 170 cm',
+    'bladder 800 ml',
+    '물 300ml 마시고 신장 기능',
+    'dialysis and drink 400ml water',
+    '방광 300ml와 물 500ml',
+  ]) {
+    assert.equal(parse(txt).ok, false, txt);
+  }
+}

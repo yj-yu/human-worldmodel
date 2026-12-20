@@ -132,6 +132,26 @@
     /(?:3d\s*폐|폐\s*3d|폐엽|폐(?:가|의|를|는)?\s*(?:어떻게\s*)?(?:움직|팽창|호흡|부풀|늘어|변하|변해|확대|보여|속\s*보여|어떻게\s*돼)|숨\s*쉬는\s*(?:폐|모습)|기관지(?:를|가)?\s*(?:3d|보여|구조)|\b(?:3d lungs?|lungs? in 3d|show (?:me )?(?:(?:the|my) )?lungs?|lung (?:motion|expansion|lobes?)|breathing lungs?|how (?:my |the )?lungs? (?:expand|work|move))\b)/;
   const sleepView =
     /뇌파|수면\s*(?:단계|실험실|3d)|뇌\s*3d|3d\s*(?:뇌|수면)|\b(?:eeg|brain\s*waves?|sleep (?:stages?|lab)|brain in 3d|3d (?:brain|sleep))\b/;
+  const renalStudy =
+    /(?:물|수분|소변|배뇨)\s*(?:섭취\s*)?(?:연구|논문|실험실|실측)|\b(?:water|hydration|urine) (?:study|studies|lab|trials?)\b/;
+  const renalView =
+    /방광|콩팥|신장(?:을|의|과|이)?\s*(?:혈관|동맥|정맥|모형|단면|투시|3d|보여|구조)|(?:3d|왼쪽|오른쪽)\s*신장|^신장[?.! ]*$|요관|요로(?:계|의|를|가|\s*(?:단면|전체|구조|보여|3d|실험실|$))|수분\s*실험실|\b(?:kidneys?|renal (?:pelvis|arter(?:y|ies)|veins?|vessels?|lab|anatomy)|bladder|urinary tract|ureters?|ureteric jets?)\b/;
+  function renalOptions(text, keep) {
+    if (renalStudy.test(text)) return { mode: 2, tab: 2 };
+    const jet = /요관\s*(?:분출|제트)|\bureter(?:ic|al)? jet/.test(text);
+    const mode = jet
+      ? 2
+      : /시상|측면|옆면|앞벽|벽\s*두께|sagittal|wall thickness/.test(text)
+        ? 3
+        : /요로|urinary tract|(?:신장|콩팥).{0,10}방광|kidneys?.{0,12}bladder/.test(text)
+          ? 0
+          : /방광|bladder/.test(text)
+            ? 2
+            : /요관|ureters?/.test(text)
+              ? 0
+              : 1;
+    return { mode, tab: keep && mode >= 2 ? 1 : 0, jet };
+  }
   const gaitView =
     /걸음걸이|보행로(?:에서|의)?\s*(?:걷|보행|걸음)|(?:걷기?|보행|걸을\s*때)\s*(?:중\s*)?(?:제동|추진)(?:력|하는|할)|\b(?:grf|walking (?:braking|propulsion))\b|보행\s*(?:주기|동작|자세|실험실|3d)|3d\s*(?:보행|걷기?)|걷(?:는|기)\s*(?:모습|동작|자세|애니메이션|3d)|근전도|지면\s*반력|(?:발목|고관절|무릎)\s*(?:각도|굽힘)|\b(?:gait(?: cycle| lab)?|walking (?:cycle|motion|animation)|walk(?:ing)? in 3d|3d walk(?:ing)?|emg|ground reaction forces?|(?:knee|ankle|hip) (?:angles?|flexion))\b/;
   function gaitOptions(text, speed) {
@@ -208,6 +228,7 @@
     ],
     ['ventilation', /(?:분당\s*)?(?:환기량|호흡량)|\b(?:minute ventilation|ventilation)\b/],
     ['breaths', /호흡|숨|breath/],
+    ['retained', renalView],
     ['diuresis', /소변|배뇨|이뇨|\b(?:urine|diuresis)\b/],
     ['retained', /수분\s*(?:순변화|잔량)|남은\s*(?:물|수분)|net water|retained water/],
     ['water', /수분|탈수|hydration|fluid balance/],
@@ -708,6 +729,9 @@
     let text = normalize(input);
     if (
       stopped.test(text) ||
+      /신부전|신장\s*(?:질환|기능|결석|손상|암)|방광(?:염|암)|요로\s*(?:결석|감염)|요실금|혈뇨|배뇨통|투석|이뇨제|신장병|요폐|사구체\s*여과|\b(?:kidney (?:disease|stones?|failure|injury|function)|bladder (?:pain|cancer|infection)|uti|ckd|dialysis|diuretics?|renal (?:failure|disease)|urinary (?:retention|infection|tract infection)|blood in (?:the )?urine|egfr|gfr)\b/.test(
+        text,
+      ) ||
       /불면증?|수면\s*(?:장애|무호흡)|뇌전증|발작|뇌졸중|\b(?:insomnia|sleep (?:apn[oe]+a|disorder)|epilepsy|seizures?|stroke symptoms)\b/.test(
         text,
       ) ||
@@ -746,6 +770,7 @@
     text = text.replace(/연동\s*운동/g, '위 수축');
     const gastric = gastricView.test(text);
     const sleep = sleepView.test(text);
+    const renal = renalView.test(text) || renalStudy.test(text);
     const gait =
       gaitView.test(text) ||
       (/3d/.test(text) &&
@@ -753,6 +778,7 @@
         !gastric &&
         !pulmonary &&
         !sleep &&
+        !renal &&
         /\bwalk(?:s|ing)?\b|걷|보행|걸어/.test(text));
     if (
       gait &&
@@ -774,7 +800,8 @@
         .replace(/\bgait cycle\b/g, 'gait')
         .replace(/\bwalking cycle\b/g, 'walking');
     }
-    if ([ventricle, pulmonary, gastric, sleep, gait].filter(Boolean).length > 1) return fail('alternative');
+    if ([ventricle, pulmonary, gastric, sleep, gait, renal].filter(Boolean).length > 1) return fail('alternative');
+    if (renal) text = text.replace(/3d/g, ' ');
     if (sleep) text = text.replace(/수면\s*(?:단계|실험실)|\bsleep (?:stages?|lab)\b|3d/g, ' ');
     if (ventricle || pulmonary || gastric)
       text = text.replace(/3d/g, gastric ? ' gastric emptying ' : pulmonary ? ' lung motion ' : ' ');
@@ -802,6 +829,44 @@
       const tokens = mentions(text, values);
       let start = options.start ?? 480;
       const after = options.after ?? 0;
+      if (renal && !/운동|workout|exercise/.test(text)) {
+        const study = renalStudy.test(text);
+        if (
+          study &&
+          (!tokens.every((a) => a.kind === 'water') || values.length || /\d/.test(text) || /마시|drink/.test(text))
+        )
+          return fail('alternative');
+        if (
+          study ||
+          (!tokens.length && !/\d/.test(text)) ||
+          (!tokens.length && /방광|bladder/.test(text) && values.length === 1 && values[0].type === 'ml')
+        ) {
+          const panel = renalOptions(text, true);
+          if (values.length) {
+            const q = values[0];
+            const rest = text.slice(0, q.i) + text.slice(q.j);
+            if (
+              /\d|마시|drink|섭취/.test(rest) ||
+              !Number.isInteger(q.value) ||
+              q.value < 40 ||
+              q.value > 550 ||
+              panel.mode < 2
+            )
+              return fail('quantity');
+            panel.ml = q.value;
+          }
+          return {
+            ok: true,
+            start,
+            events: [],
+            assumptions: [],
+            focus: 'retained',
+            view: 'water-lab',
+            panel,
+            keep: true,
+          };
+        }
+      }
       if (
         gait &&
         tokens.length <= 1 &&
@@ -934,6 +999,10 @@
         plan.focus = 'steps';
         plan.view = 'gait-lab';
         plan.panel = gaitOptions(text, walk.amount);
+      } else if (renal) {
+        plan.view = 'water-lab';
+        plan.panel = renalOptions(text, false);
+        plan.focus = 'retained';
       } else if (sleep) {
         plan.view = 'sleep-lab';
         plan.focus = 'pressure';

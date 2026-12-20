@@ -1995,8 +1995,8 @@ def test_lab_selector_shares_body_time_and_keeps_studies_separate(staged_page):
     page.set_viewport_size({"width": 1360, "height": 800})
     page.keyboard.press("k")
     page.wait_for_selector("#w-labs-time")
-    assert page.locator(".wl-card").count() == 8
-    assert page.locator("[data-lab-value]").count() == 4
+    assert page.locator(".wl-card").count() == 9
+    assert page.locator("[data-lab-value]").count() == 5
     assert page.inner_text("#w-labs-now") == "08:45"
     assert "+" in page.inner_text("[data-lab-delta=tidal]")
     page.press("#w-labs-time", "Home")
@@ -2019,6 +2019,7 @@ def test_lab_selector_shares_body_time_and_keeps_studies_separate(staged_page):
         ("lv-lab", "#lv-canvas"),
         ("lung-lab", "#lung-canvas"),
         ("sleep-lab", "#sl-stage"),
+        ("water-lab", "#wr-model"),
         ("gait-lab", "#gt-model"),
         ("arch-lab", "#w-arch-canvas"),
         ("trial-lab", "#w-lab-canvas"),
@@ -2031,7 +2032,7 @@ def test_lab_selector_shares_body_time_and_keeps_studies_separate(staged_page):
         assert page.input_value("#w-labs-time") == "45"
     page.locator('#w-labs [data-w="evidence"]').click()
     assert page.locator(".wl-study-index button").count() >= 10
-    assert page.locator(".wl-study button").count() == 8
+    assert page.locator(".wl-study button").count() == 9
     click("study-tab-sbp")
     assert page.get_attribute("[data-w=study-tab-sbp]", "aria-pressed") == "true"
     page.keyboard.press("Escape")
@@ -2589,3 +2590,126 @@ def test_plain_water_input_numerical_edit_snapshot_and_mass_csv(staged_page):
         click("scenario-save")
     data = json.loads(plan.value.path().read_bytes())
     assert data["events"] == [{"kind": "water", "amount": 500, "at": 0, "duration": 30}]
+
+
+def test_water_lab_separates_collection_shape_and_observations_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def click(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    def choose(k):
+        page.locator(f'[data-wr="{k}"]:visible').first.click()
+
+    def seek(to):
+        page.fill("#wr-time", str(to))
+
+    page.fill("#w-prompt", "물 500mL를 20분 동안 마시고 1시간 후 방광 상태")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#wr-model canvas:visible")
+    assert page.get_attribute("#w-water", "data-mode") == "2"
+    assert page.input_value("#wr-time") == "80"
+    assert page.inner_text("#wr-net") == "+308 mL"
+    assert page.inner_text("#wr-total") == "262"
+    assert "NaN" not in page.inner_html("#wr-chart")
+    assert "M44." in page.inner_html("#wr-chart")
+    choose("void")
+    assert page.inner_text("#wr-total") == "0"
+    assert "40 mL" in page.inner_text("#wr-clamp")
+    seek(30)
+    assert page.is_visible("#wr-pending")
+    seek(80)
+    assert page.inner_text("#wr-total") == "0"
+    seek(140)
+    assert page.input_value("#wr-empty") == "80"
+    unchanged = page.inner_text("#wr-net")
+    assert "7,644" in page.inner_text("#wr-survey")
+    page.select_option("#wr-age", value="5")
+    choose("median")
+    assert page.input_value("#wr-rate") == "0.622"
+    assert page.inner_text("#wr-net") == unchanged
+    choose("mode1")
+    page.select_option("#wr-part", value="6")
+    assert "FJ2038" in page.inner_text("#wr-id")
+    click("water-atlas")
+    assert "현재 실험" in page.inner_text("#wr-atlas-note")
+    assert page.input_value("#wr-time") == "140"
+    choose("vessels")
+    assert not page.locator('#wr-part option[value="6"]').count()
+    choose("tab1")
+    choose("ml338")
+    assert "106.8 mm" in page.inner_text("#wr-diameter")
+    assert "2.19 mm" in page.inner_text("#wr-wall")
+    choose("band1")
+    assert page.input_value("#wr-ml") == "140"
+    assert "+0.95" in page.inner_text('[data-wr="band1"]')
+    choose("doppler")
+    page.wait_for_function(
+        "document.querySelector('#wr-jet span').textContent.slice(0,4) !== '0.00'"
+    )
+    choose("jet")
+    choose("tab2")
+    seek(0)
+    assert "수집 전" in page.inner_text("#wr-meter")
+    assert "NaN" not in page.inner_html("#wr-plot")
+    choose("point0")
+    assert page.inner_text("#wr-total") == "180"
+    choose("point1")
+    assert page.inner_text("#wr-total") == "500"
+    assert "680 mL" in page.inner_text("#wr-meter")
+    page.select_option("#wr-protocol", value="2")
+    assert "295.0 mL" in page.inner_text("#wr-trials")
+    choose("alternate")
+    assert "118.4 mL" in page.inner_text("#wr-trials .wr-quartiles")
+    page.select_option("#wr-protocol", value="4")
+    choose("point3")
+    assert "1201 mL" in page.inner_text("#wr-meter")
+    with page.expect_download() as report:
+        click("water-export")
+    with report.value.path().open(encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) == 28
+    assert rows[0]["trial_id"] == "Berry"
+    assert rows[-1]["trial_id"] == "repeat2"
+    assert rows[5]["berry_reference_ml"] == "255"
+    assert rows[10]["other_start_min"] == "-15"
+    page.set_viewport_size({"width": 320, "height": 568})
+    assert page.evaluate("""() => [...document.querySelectorAll('.w-dialog-body,#w-water,.wr-scroll,#wr-trials')]
+        .every(e => e.scrollWidth <= e.clientWidth + 1)""")
+    page.keyboard.press("Escape")
+    assert page.input_value("#w-position") == "80"
+    click("tab-entry")
+    page.fill("#w-prompt", "방광 140mL 측면")
+    page.press("#w-prompt", "Enter")
+    assert page.input_value("#wr-ml") == "140"
+    choose("tab0")
+    assert page.input_value("#wr-time") == "80"
+    seek(110)
+    click("water-time")
+    assert page.input_value("#w-position") == "110"
+    assert page.evaluate("__HWM_STUDIO_API__.world.diagnostics().metric") == "retained"
+    page.keyboard.press("r")
+    choose("source2")
+    page.fill("#wr-duration", "123")
+    page.fill("#wr-dose", "460")
+    seek(145)
+    click("water-apply")
+    assert page.input_value("#w-position") == "145"
+    assert page.get_attribute("#w-position", "max") == "420"
+    click("export")
+    with page.expect_download() as file:
+        click("scenario-save")
+    saved = json.loads(file.value.path().read_bytes())
+    assert saved["events"] == [
+        {"kind": "water", "amount": 460, "at": 0, "duration": 123}
+    ]
+    page.keyboard.press("Escape")
+    click("tab-entry")
+    click("undo")
+    assert page.input_value("#w-position") == "110"

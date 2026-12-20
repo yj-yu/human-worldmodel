@@ -277,6 +277,7 @@
         ${btn('peak', t('가장 높은 시점', 'Peak value'), t('최고', 'Peak') + ' <b>' + value(k, current.data[k][peak]) + '</b> ' + l.at(base.start, peak), 'w-peak')}
       </div>
       </div>
+      ${['water', 'retained', 'diuresis', 'sweat'].includes(k) ? btn('water-lab', t('신장과 방광 (R)', 'Kidneys and bladder (R)'), icon('water', 16) + '<span>' + t('신장과 방광', 'Urinary tract') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${k === 'pressure' ? btn('sleep-lab', t('수면과 뇌파 (N)', 'Sleep and EEG (N)'), icon('sleep', 16) + '<span>' + t('수면과 뇌파', 'Sleep and EEG') + '</span><b>' + t('두피 전극', 'Scalp EEG') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['gut', 'glucose', 'insulin'].includes(k) ? btn('gastric-lab', t('위장 운동과 소화 과정 (D)', 'Digestion and gastric motion (D)'), icon('stomach', 16) + '<span>' + t('위와 소화', 'Digestion') + '</span><b>' + t('3D 절개', '3D cutaway') + '</b>' + icon('more', 14), 'w-lv-open w-gastric-link') : ''}
       ${k === 'glucose' ? btn('meal-walk', t('식후 걷기 실험에서 혈당 차이와 오차 보기', 'Compare walking trials and errors'), icon('meal', 16) + '<span>' + t('식후 걷기', 'After breakfast') + '</span><b>' + t('6가지 식사', '6 comparisons') + '</b>' + icon('right', 14), 'w-lv-open w-meal-link') : ''}
@@ -866,6 +867,7 @@
       sweatChoice = null,
       mealTrial = null,
       gastricStart = null,
+      waterSpan = null,
     }) {
       const drinking = events[0].kind === 'coffee';
       const cycling = events[0].kind === 'ergometer';
@@ -882,8 +884,8 @@
           : sweatChoice
             ? D.personOf({ ...st.person, thermalSweat: true })
             : st.person,
-        shortRun: trialMinute != null ? trialMinute === 5 : !meal && !chamber && !drinking,
-        horizon: gastricStart == null ? 0 : Math.ceil(trialMinute / 60) * 60,
+        shortRun: trialMinute != null ? waterSpan == null && trialMinute === 5 : !meal && !chamber && !drinking,
+        horizon: waterSpan ?? (gastricStart == null ? 0 : Math.ceil(trialMinute / 60) * 60),
         example: null,
         editing: -1,
         assumed: [],
@@ -928,6 +930,13 @@
           t(
             '기준 식사와 음료를 같은 신체 설정으로 비교합니다. 실행 취소로 복원하세요.',
             'Comparing meal and drink with your profile. Undo restores your scenario.',
+          ),
+        );
+      if (waterSpan != null)
+        toast(
+          t(
+            '물만 마신 일정과 휴식을 비교합니다. 실행 취소로 돌아갈 수 있습니다.',
+            'Comparing plain water with rest. Undo restores your schedule.',
           ),
         );
       if (mealTrial)
@@ -986,7 +995,7 @@
       else if (plan.inspect != null) setTime(plan.inspect);
       query(host, '.w-left').scrollTop = 0;
       if (compact.matches) tab('results');
-      if (plan.view === 'gait-lab') return panels.open(plan.view, plan.panel);
+      if (plan.view === 'gait-lab' || plan.view === 'water-lab') return panels.open(plan.view, plan.panel);
       if (plan.view === 'sleep-lab') return panels.open(plan.view, 'scenario');
       if (['lv-lab', 'lung-lab', 'gastric-lab'].includes(plan.view)) return panels.open(plan.view);
       const amount = st.events.length;
@@ -1018,7 +1027,10 @@
         const plan = useDemo ? S.ScenarioPrompt.parse(text, options) : await pack.analyze(text, options);
         if (!st.active || token !== revision || (!useDemo && text !== $('prompt').value)) return;
         if (!plan.ok) return message(errorText(plan.error, st.l));
-        if (plan.keep && ['lv-lab', 'lung-lab', 'gastric-lab', 'sleep-lab', 'gait-lab'].includes(plan.view)) {
+        if (
+          plan.keep &&
+          ['lv-lab', 'lung-lab', 'gastric-lab', 'sleep-lab', 'gait-lab', 'water-lab'].includes(plan.view)
+        ) {
           $('prompt').value = '';
           return panels.open(plan.view, plan.panel);
         }

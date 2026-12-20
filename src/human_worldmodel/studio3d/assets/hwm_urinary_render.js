@@ -35,6 +35,12 @@
     }
     return { type: 7, light, xyz, faces, normals, part: { id } };
   }
+  const normalsByGeometry = new WeakMap();
+  function normals(row) {
+    if (!normalsByGeometry.has(row.xyz))
+      normalsByGeometry.set(row.xyz, S.Math.computeSmoothNormals(row.xyz, row.faces));
+    return normalsByGeometry.get(row.xyz);
+  }
   function tissue(row, s) {
     if (row.type !== 2) return row;
     const xyz = row.xyz.slice();
@@ -73,7 +79,7 @@
     for (const r of visible) {
       const { xyz, part, type, light, faces, rest = xyz } = r;
       if (transparent && type === 1) cutAt = Math.min(cutAt, head);
-      const normal = r.normals || S.Math.computeSmoothNormals(xyz, faces);
+      const normal = r.normals || normals(r);
       const sign = type === 6 ? -1 : 1;
       for (let i = 0, j = 12 * next; i < xyz.length; i += 3, j += 12) {
         for (let k = 0; k < 3; k++) {
@@ -242,7 +248,7 @@
      gloss=.1;
    }else{
      vec3 q=(world-origin)*2./axes;
-     float u=atan(q.x,q.z),h=q.y;
+     float u=atan(q.x,tissue==6 ? -q.z : q.z),h=q.y;
      float f1=wave(11.*u+1.3*h+fold*3.6+ground*2.8);
      float f2=wave(33.*h-6.*u+f1+2.*fleck+3.*ground);
      float detail=wave(p.y*3.2+p.x*.47+fleck*.65+3.7*fold);
@@ -414,6 +420,8 @@
       node,
       mesh,
       software,
+      emulated = false,
+      painted = '',
       destroyed = false,
       signature = '';
     function attach(force = false) {
@@ -442,6 +450,9 @@
         );
       } else engine = fallback(node);
       software = !gl;
+      painted = '';
+      const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+      emulated = ext && /swiftshader|llvmpipe|software/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
       host.dataset.backend = software ? 'cpu' : 'gl';
     }
     attach();
@@ -449,12 +460,23 @@
       const r = host.getBoundingClientRect();
       if (destroyed || !r.width || !r.height) return;
       const s = U.shape(row, o.ml);
-      const key = [o.mode, s.shown, o.vessels, o.reveal].join('/');
+      // The renal crop ends superior to the displaced ureters.
+      const key = [o.mode, o.mode === 1 ? 0 : s.shown, o.vessels, o.reveal].join('/');
       if (signature !== key) {
         mesh = build(row, s, o);
         signature = key;
       }
-      const pixels = moving ? (software ? 238000 : 440000) : software ? 525000 : 1750000;
+      const pixels = moving
+        ? software
+          ? 184000
+          : emulated
+            ? 140000
+            : 475000
+        : software
+          ? 525000
+          : emulated
+            ? 870000
+            : 1750000;
       const ratio = Math.min(
         moving ? 1.1 : software ? 1.4 : Math.max(2, window.devicePixelRatio || 1),
         Math.sqrt(pixels / r.width / r.height),
@@ -472,7 +494,11 @@
       // Pan in the camera plane, keeping picking, cuts and calipers registered.
       if (view.x || view.y)
         center = center.map((c, i) => c - cam.m[3 * i] * (view.x || 0) + cam.m[3 * i + 1] * (view.y || 0));
-      engine.draw(mesh, cam, center, o.selected);
+      const next = [signature, w, h, o.selected, view.yaw, view.pitch, view.x, view.y, view.zoom].join('/');
+      if (painted !== next) {
+        engine.draw(mesh, cam, center, o.selected);
+        painted = next;
+      }
       function project(x, y, z) {
         const [u, v, d] = cam.project(x - center[0], y - center[1], z - center[2]);
         return [(r.width * u) / w, (r.height * v) / h, d];

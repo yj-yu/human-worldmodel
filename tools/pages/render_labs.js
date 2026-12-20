@@ -44,6 +44,12 @@
       355,
       false,
     );
+  } else if (key === 'water-lab') {
+    renderer = S.UrinaryRenderer.create(host, noop);
+    renderer.draw(
+      { mode: 1, ml: 160, vessels: true, reveal: false, selected: 0 },
+      { yaw: 0.2, pitch: 0.05, zoom: 1.025 },
+    );
   } else if (key === 'sleep-lab') {
     const h = S.SleepHead;
     renderer = B.create(host, { studyLayers: h.geometry().layers });

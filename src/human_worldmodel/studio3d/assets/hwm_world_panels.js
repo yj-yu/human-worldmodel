@@ -726,6 +726,11 @@
         show(k, t('피부 지도 · 공개 측정', 'Skin map · Public study'), S.SurfaceMap.markup(l), '', true);
         dialog.classList.add('w-region-dialog');
         studyViewer = S.SurfaceMap.create(dialog, l);
+      } else if (k === 'water-lab' || k === 'water-studies') {
+        const study = k === 'water-studies' || active === 'evidence';
+        show('water-lab', t('신장과 방광', 'Kidneys and bladder'), S.WaterLab.markup(l), '', true);
+        dialog.classList.add('w-region-dialog', 'w-water-dialog');
+        studyViewer = S.WaterLab.create(dialog, l, st, study ? { tab: 2 } : data);
       } else if (k === 'gait-lab') {
         show(k, t('보행 · 한 주기', 'Gait · One stride'), S.GaitLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-gait-dialog');
@@ -902,7 +907,29 @@
         const plan = studyViewer.replay();
         close();
         a.replay(plan);
-      } else if (active === 'gait-lab' && k === 'gait-export') {
+      } else if (active === 'water-lab' && k === 'water-time') {
+        const minute = studyViewer.minute();
+        close();
+        a.metric('retained');
+        a.setTime(minute);
+        $('surface').focus({ preventScroll: true });
+      } else if (active === 'water-lab' && k === 'water-apply') {
+        const plan = studyViewer.trial();
+        if (plan) {
+          close();
+          a.replay(plan);
+        }
+      } else if (active === 'water-lab' && k === 'water-atlas') {
+        const pending = studyViewer;
+        pending.openAtlas().then((ready) => {
+          if (!ready || studyViewer !== pending) return;
+          close();
+          location.hash = 'kidney-pyramids';
+        });
+      } else if (
+        (active === 'gait-lab' && k === 'gait-export') ||
+        (active === 'water-lab' && k === 'water-export')
+      ) {
         const { blob, name } = studyViewer.records();
         save(blob, name);
       } else if (active === 'sleep-lab' && k === 'sleep-apply') {

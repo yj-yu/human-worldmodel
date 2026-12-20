@@ -41,7 +41,7 @@ Swap interchanges A and B. **Keep A/B** retains A while editing B again. **Apply
 
 ### Switching experiments
 
-Use **3D labs** (`K`) to scrub the shared body clock. Stroke volume, tidal volume, residual gut carbohydrate and sleep pressure update with the current run. The difference below each estimate uses the same event or profile comparison as the body. The three organ views use the selected minute, as does the Scenario tab for sleep. In the bottom row the gait, arch, cycling and skin experiments retain their study clocks and groups. Select the grid icon in a lab to reopen this selector. The shortcuts H, B, D, N, G, A, T and M also work from the selector.
+Use **3D labs** (`K`) to scrub the shared body clock. Stroke volume, tidal volume, residual gut carbohydrate, sleep pressure and net water change update with the current run. The difference below each estimate uses the same event or profile comparison as the body. The heart, lungs, stomach and urinary tract use the selected minute, as does the Scenario tab for sleep. In the bottom row the gait, arch, cycling and skin experiments retain their study clocks and groups. Select the grid icon in a lab to reopen this selector. The shortcuts H, B, D, N, R, G, A, T and M also work from the selector.
 
 The thumbnails use the same local meshes and shading code as the experiments. They are static reference renders, laid out separately from the active values. To update all eight, run `python tools/pages/render_labs.py --chromium /usr/bin/chromium` with Playwright and WebGL 2. The authoring script builds a synthetic, network-isolated page. No website, model download or personal record is needed.
 
@@ -278,6 +278,46 @@ heart rate calculation. No background volume taken from NHANES is
 added to a user scenario. The extra outputs are included in summaries,
 sensitivity bands and CSV comparisons. They cannot establish total
 hydration, a safe drinking rate or the need for treatment.
+
+### Kidneys and bladder
+
+Press `R` or enter “drink 500 mL water over 20 minutes and show my
+bladder 1 hour later”. The lab starts at the selected minute. Drag to
+rotate, Shift-drag to pan, pinch or scroll to zoom, and press 0 to
+reset the camera. In the vascular view a transparent surface allows
+selection of renal artery branches and the collecting space. The
+separate [kidney specimen](https://yj-yu.github.io/human-worldmodel/#kidney-pyramids)
+uses a different donor and scale.
+
+- **Water balance** shows a scenario, the comparison run or a fresh
+  plain-water example. The collection equals a background rate times
+  minutes since emptying, plus the change in extra urine over that
+  interval. The background defaults to 1 mL/min. It can be set from the
+  weighted median of a US NHANES group or edited directly. Only **Use
+  example** replaces the main schedule. **Set body time** just seeks the
+  existing schedule and selects net change. Undo restores a replaced run.
+- **Volume** opens a geometric experiment. Try “sagittal bladder 140 mL”.
+  Fill changes the BodyParts3D bladder envelope and the attached ureters.
+  The cavity uses the volume of the closed triangle mesh. Only the 3D
+  display is limited to 40–550 mL. This range has no clinical meaning.
+  The longest chord is measured through the midsagittal section of the
+  lumen, with local thickness taken at its anterior endpoint. Measurements
+  of the same mesh use the same model-space coordinates at all zoom
+  levels. The jet animation follows one reported mean duration. Its
+  position, colour and appearance are illustrative.
+- **Studies** has an independent clock relative to the first test drink.
+  The orange dots are cumulative group means, the cyan curve is calculated
+  from the protocol and the purple dots, when present, reuse measurements
+  from the fitting group. Click a row to see that collection. For the
+  interval view only, the bladder empties immediately after each
+  collection. The CSV includes 28 cumulative observations, model and
+  reference values, alternate starting times where available and DOIs.
+  Repeating the arithmetic with another starting time can reverse the
+  apparent ranking between groups.
+
+See the [data, studies, measurement methods and limitations](../tools/evidence/WATER.md).
+This simulation cannot infer renal function, electrolyte concentrations,
+bladder pressure, urgency or individual void timing.
 
 ### Heat exchange and cooling
 

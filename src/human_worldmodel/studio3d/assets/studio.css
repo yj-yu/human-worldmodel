@@ -15972,3 +15972,892 @@ html[lang='ko'] .inspect-actions button {
     display: none;
   }
 }
+/* Water balance and urinary anatomy */
+@media (min-width: 891px) {
+  .wl-clock + .wl-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 9px;
+  }
+  #hwm-world .wl-clock + .wl-grid .wl-card {
+    padding: 14px 11px;
+  }
+  .wl-clock + .wl-grid .wl-visual {
+    height: 57%;
+    width: 46%;
+    right: 1%;
+  }
+  .wl-clock + .wl-grid .wl-signal {
+    line-height: 1.3;
+  }
+}
+@media (min-width: 681px) and (max-width: 890px) {
+  .wl-clock + .wl-grid .wl-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .wl-clock + .wl-grid .wl-card:last-child:nth-child(odd) .wl-visual {
+    width: 42%;
+  }
+}
+#w-dialog.w-water-dialog::backdrop {
+  backdrop-filter: none;
+  background: #030b15db;
+}
+#w-water {
+  --ice: #7af0e2;
+  --amber: #ffca8d;
+  --quiet: #a5bdd0;
+  --rule: #283f51;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(370px, 36vw, 443px);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'nav read' 'stage read' 'player read';
+  flex: 1;
+  min-height: 0;
+  background: #0d1c2b;
+  font-size: 13px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+#hwm-world #w-water [hidden] {
+  display: none !important;
+}
+#hwm-world #w-water [data-wr] {
+  font-size: 12.5px;
+  color: #bcd3e5;
+  line-height: 1.3;
+  padding: 6px 9px;
+  min-height: 32px;
+  gap: 5px;
+  border-radius: 6px;
+}
+#hwm-world #w-water [data-wr][aria-pressed='true'] {
+  color: #a0f8eb;
+  background: #1c4648;
+}
+#hwm-world #w-water [data-wr]:not(:disabled):hover {
+  background: #22495a;
+  color: #ecffff;
+}
+#hwm-world #w-water select,
+#hwm-world #w-water input[type='number'] {
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 7px;
+  padding: 6px 8px;
+  font: inherit;
+  line-height: 1.4;
+  color: #e1f3ff;
+  background: #0a1926;
+  border: 1px solid #324c60;
+}
+#hwm-world #w-water input[type='number'] {
+  appearance: textfield;
+  text-align: center;
+  font-size: 13px;
+  padding: 5px 4px;
+  width: 59px;
+}
+#hwm-world #w-water input[type='number']::-webkit-inner-spin-button,
+#hwm-world #w-water input[type='number']::-webkit-outer-spin-button {
+  appearance: none;
+}
+#hwm-world #w-water input[type='number']:invalid {
+  border-color: var(--amber);
+}
+#hwm-world #w-water input[type='range'] {
+  display: block;
+  width: 100%;
+  height: 23px;
+  min-width: 0;
+  accent-color: var(--ice);
+  padding: 0;
+  margin: 0;
+  cursor: ew-resize;
+}
+.wr-nav,
+.wr-group,
+.wr-player,
+.wr-controls,
+#wr-recognize,
+#wr-size,
+.wr-tools,
+#wr-jet,
+#wr-end,
+.wr-factors,
+.wr-study-title,
+.wr-reading,
+.wr-keys,
+.wr-presets,
+#wr-account,
+.wr-adjust span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.wr-nav {
+  grid-area: nav;
+  padding: 12px 15px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--rule);
+  background: #0b1a28;
+}
+.wr-group,
+.wr-tools,
+#wr-jet {
+  border: 1px solid #2b4556;
+  border-radius: 9px;
+  padding: 2px;
+  gap: 2px;
+  background: #091725d9;
+}
+.wr-group > button {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+#wr-view {
+  font-size: 12px;
+  color: var(--quiet);
+  margin-left: auto;
+}
+#wr-layers:not([hidden]) + #wr-view {
+  display: none;
+}
+.wr-stage {
+  position: relative;
+  grid-area: stage;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 49% 48%, #19394c 0%, #102839 38%, #081421 86%);
+}
+.wr-stage:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(#aecceb0b 1px, transparent 1px), linear-gradient(90deg, #aecceb0b 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 48% 52%, transparent 28%, #000 90%);
+}
+#wr-model,
+#wr-pins {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+#wr-model {
+  cursor: grab;
+  outline-offset: -3px;
+}
+#wr-model:active {
+  cursor: grabbing;
+}
+#wr-model > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#wr-pins,
+.wr-float {
+  pointer-events: none;
+}
+.wr-float {
+  position: absolute;
+  left: 18px;
+  top: 16px;
+  line-height: 1.6;
+  font-size: 12px;
+  color: var(--quiet);
+  text-shadow: 0 1px 5px #001426;
+}
+.wr-float div {
+  font-size: 14px;
+  color: #e5f6ff;
+  line-height: 1.25;
+  margin-block: 2px;
+}
+.wr-float b {
+  font-weight: 550;
+  font-size: 31px;
+  letter-spacing: -0.025em;
+}
+.wr-float small {
+  font-size: 11px;
+  color: var(--ice);
+}
+.wr-float .wr-limit {
+  color: var(--amber);
+}
+.wr-tools {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  flex-direction: row;
+  gap: 1px;
+}
+#hwm-world #w-water .wr-tools button {
+  width: 33px;
+  height: 33px;
+  padding: 0;
+}
+#wr-jet {
+  position: absolute;
+  bottom: 12px;
+  right: 13px;
+  gap: 6px;
+  padding-right: 11px;
+  font-size: 11.5px;
+  color: var(--quiet);
+}
+#hwm-world #w-water [data-wr='jet'] {
+  color: #85dcfc;
+}
+.wr-player {
+  grid-area: player;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  border-top: 1px solid var(--rule);
+  padding: 10px 16px 13px;
+}
+#wr-recognize,
+#wr-size {
+  justify-content: space-between;
+  color: var(--quiet);
+  font-size: 12px;
+  min-height: 33px;
+}
+#wr-part {
+  flex: 1;
+  max-width: 48% !important;
+  text-overflow: ellipsis;
+}
+#wr-size {
+  justify-content: flex-start;
+  gap: 24px;
+}
+#wr-size b {
+  font-size: 15px;
+  font-weight: 580;
+  margin-left: 5px;
+  color: var(--ice);
+}
+#wr-size span + span b {
+  color: var(--amber);
+}
+#hwm-world #w-water [data-w='water-atlas'] {
+  padding: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.wr-controls {
+  gap: 3px;
+  margin: 1px 0 5px;
+}
+#hwm-world #w-water .wr-controls button {
+  width: 35px;
+  height: 35px;
+  padding: 0;
+  border-radius: 50%;
+}
+#hwm-world #w-water [data-wr='play'] {
+  color: #042831;
+  background: var(--ice);
+}
+#wr-time-label {
+  margin-left: 12px;
+}
+#wr-meter {
+  margin-left: auto;
+  color: #a3bfcd;
+  font-size: 12px;
+}
+.wr-presets {
+  justify-content: center;
+  gap: 7px;
+  margin-top: 5px;
+}
+#hwm-world #w-water .wr-presets button,
+#hwm-world #w-water [data-wr='try'],
+#hwm-world #w-water .wr-study-title button,
+#hwm-world #w-water [data-wr='median'],
+#hwm-world #w-water [data-wr='alternate'] {
+  border: 1px solid #335267;
+  color: #9aeadc;
+}
+#wr-manual {
+  display: grid;
+  gap: 5px;
+}
+.wr-read {
+  grid-area: read;
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  flex-direction: column;
+  background: #0f1e2e;
+  border-left: 1px solid var(--rule);
+}
+.wr-read > .wr-group {
+  margin: 12px 17px;
+}
+#hwm-world #w-water .wr-read > .wr-group button {
+  font-size: 13px;
+}
+.wr-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 20px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #345165 transparent;
+}
+.wr-scroll > section {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+#hwm-world #w-water .wr-scroll p {
+  font-size: 12.5px;
+  line-height: 1.68;
+  color: var(--quiet);
+  margin: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#hwm-world #w-water .wr-scroll strong {
+  color: #def4ff;
+  font-weight: 570;
+}
+#hwm-world #w-water p.wr-warn {
+  color: var(--amber);
+  border-left: 2px solid #db9e68;
+  padding-left: 10px;
+}
+.wr-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+}
+.wr-study-title,
+.wr-factors {
+  justify-content: space-between;
+}
+.wr-study-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #e5f5ff;
+  line-height: 1.3;
+}
+.wr-study-title b,
+.wr-factors {
+  font-size: 12px;
+  font-weight: 450;
+  color: var(--quiet);
+}
+.wr-study-title select {
+  font-size: 12px !important;
+}
+.wr-scroll details {
+  border-top: 1px solid var(--rule);
+  padding-top: 10px;
+}
+.wr-scroll summary {
+  user-select: none;
+  cursor: pointer;
+  font-size: 13px;
+  color: #b2e3eb;
+}
+#hwm-world #w-water .wr-scroll details p {
+  margin-top: 7px;
+}
+.wr-adjust {
+  display: grid;
+  grid-template-columns: auto minmax(45px, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  color: #b5cbdc;
+  font-size: 12px;
+}
+.wr-adjust span:last-child {
+  gap: 5px;
+  white-space: nowrap;
+}
+#wr-example {
+  display: grid;
+  gap: 7px;
+}
+#wr-account {
+  font-size: 12px;
+  justify-content: space-between;
+  gap: 4px;
+  color: var(--quiet);
+  flex-wrap: wrap;
+}
+#wr-account b {
+  font-weight: 530;
+  color: #d0e1ee;
+}
+#wr-account strong {
+  color: var(--ice) !important;
+}
+.wr-reading {
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--quiet);
+}
+.wr-reading div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.wr-reading strong {
+  font-weight: 550;
+  line-height: 1.24;
+  font-size: 20px;
+  letter-spacing: -0.014em;
+}
+.wr-reading div:first-child strong {
+  font-size: 27px;
+  color: var(--ice) !important;
+}
+#wr-plot,
+#wr-chart {
+  cursor: crosshair;
+  min-width: 0;
+}
+#wr-plot svg,
+#wr-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-size: 12px;
+  fill: var(--quiet);
+}
+.wr-keys {
+  font-size: 12px;
+  color: var(--quiet);
+  gap: 13px;
+  margin-top: -7px;
+}
+.wr-keys i {
+  margin-left: auto;
+  font-style: normal;
+}
+.wr-keys span:before {
+  display: inline-block;
+  content: '';
+  width: 14px;
+  height: 2px;
+  background: var(--ice);
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.wr-keys span + span:before {
+  background: var(--amber);
+}
+#wr-plot + .wr-keys span + span:before {
+  width: 7px;
+  height: 7px;
+  border-radius: 6px;
+}
+.wr-keys span + span + span:before {
+  background: #b6abff;
+}
+.wr-formula,
+.wr-quartiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  text-align: center;
+  gap: 4px;
+  padding: 11px 3px;
+  background: #142c3d;
+  border-radius: 10px;
+  color: var(--quiet);
+  font-size: 12px;
+}
+.wr-formula div {
+  position: relative;
+}
+.wr-formula strong,
+.wr-quartiles b {
+  display: block;
+  color: #ebf8ff;
+  font-size: 15px;
+  font-weight: 550;
+  padding-top: 3px;
+}
+.wr-formula div + div:before {
+  position: absolute;
+  top: 50%;
+  left: -6px;
+  transform: translateY(-50%);
+  content: '−';
+  font-size: 18px;
+}
+#wr-protocol {
+  width: 100%;
+}
+#hwm-world #w-water .wr-samples > * {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  text-align: right;
+  gap: 5px;
+  padding: 5px 8px;
+}
+.wr-samples > div {
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 3px;
+  font-size: 12px;
+  color: var(--quiet);
+}
+.wr-samples > button span:nth-child(2) {
+  color: var(--amber);
+}
+.wr-samples > button span:nth-child(3) {
+  color: var(--ice);
+}
+#wr-ct > button span:nth-child(2) {
+  color: inherit;
+}
+#wr-ct > button span:nth-child(3) {
+  color: var(--amber);
+}
+.wr-samples span:first-child {
+  text-align: left;
+}
+.wr-samples > button span:last-child {
+  font-weight: 580;
+}
+#wr-end {
+  border-top: 1px solid var(--rule);
+  background: #112234;
+  padding: 11px 16px 12px;
+  justify-content: space-between;
+  color: var(--quiet);
+  font-size: 12px;
+}
+#wr-end button {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 12.5px;
+  padding: 8px 10px;
+  gap: 5px;
+}
+#wr-end span {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1075px) {
+  .wr-nav {
+    padding: 9px 11px;
+    gap: 6px;
+  }
+  #hwm-world #w-water [data-wr] {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  .wr-read > .wr-group {
+    margin: 10px 13px;
+  }
+  .wr-scroll {
+    padding-inline: 14px;
+  }
+  .wr-player {
+    padding: 9px 12px;
+  }
+  #wr-id {
+    font-size: 11px;
+  }
+  #wr-time-label {
+    margin-left: 3px;
+  }
+  #wr-view {
+    font-size: 11.5px;
+  }
+}
+@media (max-width: 860px), (max-height: 604px) {
+  #hwm-world #w-dialog.w-water-dialog {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: none;
+  }
+  .w-water-dialog .w-dialog-head {
+    padding-block: 6px;
+  }
+  #hwm-world .w-water-dialog .w-dialog-body {
+    overflow: auto;
+  }
+  #w-water {
+    flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'nav' 'stage' 'player' 'read';
+    grid-template-rows: auto clamp(268px, 39dvh, 460px) auto auto;
+    min-height: max-content;
+  }
+  .wr-read {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .wr-scroll {
+    overflow: visible;
+    padding: 0 17px 12px;
+  }
+  .wr-read > .wr-group {
+    margin-inline: 15px;
+  }
+  .wr-nav {
+    padding: 7px 10px;
+  }
+  #wr-plot,
+  #wr-chart {
+    width: min(100%, 460px);
+    justify-self: center;
+  }
+  #wr-end {
+    padding-inline: 14px;
+  }
+  .wr-float {
+    top: 10px;
+    left: 11px;
+    font-size: 11px;
+  }
+  .wr-float b {
+    font-size: 24px;
+  }
+  .wr-tools {
+    top: 9px;
+    right: 10px;
+  }
+  #hwm-world #w-water .wr-tools button {
+    width: 30px;
+    min-height: 30px;
+    height: 30px;
+  }
+  #wr-recognize {
+    gap: 7px;
+  }
+  #wr-part {
+    font-size: 12px !important;
+  }
+  #wr-size {
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .wr-player {
+    padding: 7px 11px;
+    gap: 4px;
+  }
+  #wr-time-label,
+  #wr-meter {
+    font-size: 12px;
+  }
+  #wr-view {
+    display: none;
+  }
+}
+@media (max-width: 595px) {
+  .wr-nav > .wr-group {
+    width: 100%;
+  }
+
+  .wr-nav {
+    position: relative;
+  }
+  .wr-nav:has(#wr-layers:not([hidden])) {
+    padding-bottom: 0;
+  }
+  .wr-nav #wr-layers {
+    margin-left: auto;
+    width: auto;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+  #hwm-world #w-water #wr-layers button {
+    min-height: 27px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+  }
+  #wr-id {
+    font-size: 10.5px;
+    line-height: 1.3;
+  }
+  #wr-jet {
+    bottom: 7px;
+    right: 8px;
+  }
+  .wr-float {
+    line-height: 1.3;
+    max-width: 107px;
+  }
+  #w-water[data-mode='1'] .wr-float {
+    top: 9px;
+    line-height: 1.18;
+  }
+  #w-water[data-mode='1'] .wr-float b {
+    font-size: 19px;
+  }
+  .wr-keys {
+    font-size: 11.5px;
+    gap: 10px;
+  }
+  #hwm-world #w-water .wr-nav .wr-group button {
+    padding-inline: 5px;
+  }
+  #hwm-world #w-water .wr-controls button {
+    width: 32px;
+    min-height: 32px;
+    height: 32px;
+  }
+  .wr-controls {
+    margin-bottom: 1px;
+  }
+  #wr-meter {
+    font-size: 11px;
+  }
+  .wr-player .wr-adjust {
+    gap: 7px;
+  }
+  .wr-quartiles b,
+  .wr-formula strong {
+    font-size: 14px;
+  }
+}
+@media (max-width: 385px) {
+  #hwm-world #w-water .wr-group button {
+    padding-inline: 4px;
+    font-size: 11.5px;
+  }
+  #hwm-world #w-water .wr-nav .wr-group button {
+    font-size: 10.75px;
+    padding-inline: 4px;
+  }
+  .wr-adjust {
+    gap: 6px;
+  }
+  #wr-time-label,
+  #wr-meter,
+  .wr-keys {
+    font-size: 10.5px;
+  }
+  #wr-size {
+    font-size: 11px;
+  }
+  #wr-size b {
+    font-size: 13px;
+    margin-left: 2px;
+  }
+  .wr-nav {
+    padding-inline: 6px;
+  }
+  .wr-scroll {
+    padding-inline: 10px;
+  }
+  .wr-read > .wr-group {
+    margin-inline: 9px;
+  }
+  .wr-presets {
+    gap: 3px;
+  }
+  .wr-float b {
+    font-size: 21px;
+  }
+  #wr-part {
+    width: 38%;
+    padding-inline: 4px !important;
+  }
+  .wr-controls {
+    gap: 1px;
+  }
+  #wr-id {
+    font-size: 10px;
+  }
+  #hwm-world #w-water [data-w='water-atlas'] {
+    font-size: 11px;
+  }
+  #wr-end {
+    padding: 10px;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .wr-samples > div {
+    font-size: 11px;
+  }
+}
+@media (min-width: 681px) and (max-height: 604px) {
+  #w-water {
+    grid-template-columns: minmax(0, 1fr) clamp(314px, 42vw, 374px);
+    grid-template-rows: auto minmax(240px, 1fr) auto;
+    grid-template-areas: 'nav read' 'stage read' 'player read';
+    min-height: max(530px, 100dvh - 48px);
+    height: max(530px, 100dvh - 48px);
+  }
+  .wr-scroll {
+    overflow: auto;
+  }
+  .wr-read {
+    border-left: 1px solid var(--rule);
+  }
+  .wr-nav {
+    gap: 5px;
+  }
+  #wr-view {
+    display: none;
+  }
+}
+#wr-pending {
+  color: #ffca8d;
+  font-size: 12px;
+}
+@media (max-width: 365px) {
+  #wr-model,
+  #wr-pins {
+    top: 21px;
+    height: calc(100% - 21px);
+  }
+  .wr-tools {
+    top: 6px;
+    right: 7px;
+  }
+  #w-water[data-mode='2'] .wr-float,
+  #w-water[data-mode='3'] .wr-float {
+    max-width: 158px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1px 7px;
+    top: 7px;
+  }
+  #w-water[data-mode='2'] .wr-float small,
+  #w-water[data-mode='3'] .wr-float small {
+    flex-basis: 100%;
+  }
+}
+#wr-atlas-note {
+  font-size: 12px;
+  color: #ffc98d;
+}
+@media (min-width: 891px) {
+  .wl-clock + .wl-grid .wl-value {
+    font-size: 11.5px;
+  }
+  .wl-clock + .wl-grid .wl-value b {
+    font-size: 22px;
+  }
+  .wl-clock + .wl-grid .wl-card[data-w='lv-lab'] .wl-visual {
+    width: 39%;
+    right: -1%;
+  }
+}

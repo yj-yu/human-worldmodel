@@ -154,13 +154,20 @@
       const color = o.selected === id ? mint : '#d0e4ec';
       const half = g.measureText(text).width * 0.5 + 8;
       const x2 = right ? w - half - 15 : half + 15;
-      const y2 = y + (id === 44 ? -8 : right ? 10 : -10);
+      const y2 = Math.max(right ? 69 : h < 380 ? 94 : 119, y + (id === 44 ? -8 : right ? 10 : -10));
+      if (
+        items.some(
+          ({ rect: [l, top, width] }) =>
+            x2 + half > l - 6 && x2 - half < l + width + 6 && Math.abs(y2 - top - 10) < 26,
+        )
+      )
+        continue;
       if (Math.abs(x - x2) < half + 8 || y2 < 12 || y2 > h - 15 || (!right && y2 > h - 46)) continue;
       line(
         g,
         [
           [x, y],
-          [x + (right ? 12 : -12), y2],
+          [x + (right ? 1 : -1) * Math.min(28, Math.max(12, Math.abs(y2 - y))), y2],
           [x2, y2],
         ],
         'rgba(171,220,243,.63)',
