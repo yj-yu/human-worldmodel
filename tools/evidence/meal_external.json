@@ -1,0 +1,328 @@
+{
+  "credit": "Cho, Kim, Bent and Dunn. BIG IDEAs Lab Glycemic Variability and Wearable Device Data 1.1.3, PhysioNet. ODC-By 1.0.",
+  "protocol": "0c03fe4e5d95151b1168087b941a67479579f7ee",
+  "model_sha256": "da676855a4d766f4e4dbbb3d2373b927a43e7fcdbcd8cbeb8009d4f51335486f",
+  "manifest_sha256": "d2cd60ae6dd68e2848b06e9e50dc1f17699881121de5a7d6bd35f69210cfc3eb",
+  "counts": {
+    "baseline": 1,
+    "composition": 38,
+    "coverage": 21,
+    "endpoints": 3,
+    "files": 16,
+    "food_rows": 1364,
+    "included": 150,
+    "invalid_time": 1,
+    "neighbour": 479,
+    "nonstandard": 1,
+    "onsets": 692
+  },
+  "people": 14,
+  "meals": 150,
+  "reference": "fixed",
+  "scores": {
+    "hold": {
+      "mae": 22.2258,
+      "bias": -16.8983,
+      "by_time": [
+        7.2984,
+        17.6697,
+        33.096,
+        30.8391
+      ],
+      "equal_meals": 20.43,
+      "difference": 4.6606,
+      "interval": [
+        2.0697,
+        7.1719
+      ]
+    },
+    "mean": {
+      "mae": 19.4912,
+      "bias": -0.4519,
+      "by_time": [
+        7.9884,
+        17.6746,
+        24.5499,
+        27.752
+      ],
+      "equal_meals": 17.795,
+      "difference": 1.926,
+      "interval": [
+        0.5254,
+        3.5237
+      ]
+    },
+    "fixed": {
+      "mae": 17.5652,
+      "bias": -3.332,
+      "by_time": [
+        7.515,
+        16.0798,
+        20.7752,
+        25.8909
+      ],
+      "equal_meals": 16.1425,
+      "difference": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "ridge": {
+      "mae": 18.5516,
+      "bias": 1.5353,
+      "by_time": [
+        8.0681,
+        17.9453,
+        22.2815,
+        25.9115
+      ],
+      "equal_meals": 16.8735,
+      "difference": 0.9863,
+      "interval": [
+        0.1115,
+        1.8814
+      ]
+    },
+    "kinetic": {
+      "mae": 18.0495,
+      "bias": 0.5472,
+      "by_time": [
+        7.7567,
+        17.4184,
+        21.4947,
+        25.5283
+      ],
+      "equal_meals": 16.6495,
+      "difference": 0.4843,
+      "interval": [
+        -0.4114,
+        1.3104
+      ]
+    }
+  },
+  "in_box": 1,
+  "within": {
+    "people": 8,
+    "meals": 13,
+    "reference": "fixed",
+    "scores": {
+      "hold": {
+        "mae": 13.7917,
+        "bias": -6.0938,
+        "by_time": [
+          3.6042,
+          9.2917,
+          18.1667,
+          24.1042
+        ],
+        "equal_meals": 14.9231,
+        "difference": -1.1411,
+        "interval": [
+          -4.9767,
+          2.7517
+        ]
+      },
+      "mean": {
+        "mae": 17.456,
+        "bias": 10.3527,
+        "by_time": [
+          6.2466,
+          16.9768,
+          24.1737,
+          22.4267
+        ],
+        "equal_meals": 15.2881,
+        "difference": 2.5232,
+        "interval": [
+          0.9922,
+          3.9268
+        ]
+      },
+      "fixed": {
+        "mae": 14.9328,
+        "bias": 6.4627,
+        "by_time": [
+          4.8004,
+          13.4153,
+          19.2747,
+          22.2406
+        ],
+        "equal_meals": 13.7378,
+        "difference": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "ridge": {
+        "mae": 17.7687,
+        "bias": 10.7082,
+        "by_time": [
+          6.446,
+          17.7847,
+          24.6758,
+          22.1682
+        ],
+        "equal_meals": 15.3508,
+        "difference": 2.8359,
+        "interval": [
+          0.967,
+          4.7375
+        ]
+      },
+      "kinetic": {
+        "mae": 16.7409,
+        "bias": 9.7864,
+        "by_time": [
+          5.4564,
+          15.7995,
+          23.2852,
+          22.4226
+        ],
+        "equal_meals": 14.7402,
+        "difference": 1.8082,
+        "interval": [
+          0.6725,
+          2.8005
+        ]
+      }
+    }
+  },
+  "outside": {
+    "people": 14,
+    "meals": 137,
+    "reference": "fixed",
+    "scores": {
+      "hold": {
+        "mae": 22.7957,
+        "bias": -17.4216,
+        "by_time": [
+          7.5789,
+          18.2197,
+          34.2432,
+          31.1409
+        ],
+        "equal_meals": 20.9526,
+        "difference": 4.9079,
+        "interval": [
+          2.1834,
+          7.5069
+        ]
+      },
+      "mean": {
+        "mae": 19.7453,
+        "bias": -0.9752,
+        "by_time": [
+          8.1208,
+          17.9025,
+          24.8039,
+          28.1542
+        ],
+        "equal_meals": 18.0328,
+        "difference": 1.8575,
+        "interval": [
+          0.3574,
+          3.5266
+        ]
+      },
+      "fixed": {
+        "mae": 17.8878,
+        "bias": -3.8083,
+        "by_time": [
+          7.7176,
+          16.4465,
+          21.1664,
+          26.2206
+        ],
+        "equal_meals": 16.3706,
+        "difference": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "ridge": {
+        "mae": 18.7302,
+        "bias": 1.0883,
+        "by_time": [
+          8.2042,
+          18.1604,
+          22.3358,
+          26.2205
+        ],
+        "equal_meals": 17.0179,
+        "difference": 0.8424,
+        "interval": [
+          -0.0118,
+          1.7182
+        ]
+      },
+      "kinetic": {
+        "mae": 18.3034,
+        "bias": 0.1003,
+        "by_time": [
+          7.9396,
+          17.7463,
+          21.6745,
+          25.8533
+        ],
+        "equal_meals": 16.8306,
+        "difference": 0.4156,
+        "interval": [
+          -0.4769,
+          1.2383
+        ]
+      }
+    }
+  },
+  "after_30": {
+    "people": 14,
+    "meals": 150,
+    "reference": "kinetic",
+    "scores": {
+      "kinetic": {
+        "mae": 23.5115,
+        "bias": -3.2789,
+        "by_time": [
+          21.4947,
+          25.5283
+        ],
+        "equal_meals": 20.9739,
+        "difference": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "latest": {
+        "mae": 24.6754,
+        "bias": -14.1287,
+        "by_time": [
+          23.3982,
+          25.9526
+        ],
+        "equal_meals": 21.39,
+        "difference": 1.164,
+        "interval": [
+          -3.6082,
+          6.0726
+        ]
+      },
+      "decay": {
+        "mae": 21.5459,
+        "bias": -5.118,
+        "by_time": [
+          17.7074,
+          25.3844
+        ],
+        "equal_meals": 19.3061,
+        "difference": -1.9656,
+        "interval": [
+          -2.9736,
+          -0.9548
+        ]
+      }
+    }
+  }
+}
