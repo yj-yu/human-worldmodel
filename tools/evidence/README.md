@@ -2,13 +2,15 @@
 
 [Find a source](../../docs/15-source-index.md) or check the [bibliography audit](SOURCES.md) for record coverage and correction notices.
 
-These optional research checks use public source archives outside the checkout. They produce aggregate statistics. No row-level records, identifiers, images, biosignals, genotype data or learned weights are distributed. Neither the release nor CI needs access to the studies.
+These optional research checks use public source archives outside the checkout. They produce aggregate statistics. No row-level records, identifiers, raw participant images, biosignals or genotype data are distributed with these checks. The studies below document the fitted coefficients and aggregate profiles used in the studio. Neither the release nor CI needs access to the studies.
 
 The study comparisons are **descriptive engineering checks**. There was no registered protocol, external clinical validation, individual parameter recovery or measured diagnostic performance. Do not interpret these errors as prediction intervals. Measured profiles, study populations and modeled states are different things.
 
 [Level walking](WALKING.md) covers observed cadence, indirect calorimetry, age transfer, independent force plate timings and data access.
 
 [Within-stride walking](GAIT.md) covers contact timing, joint angles, surface EMG, force and the reference anatomy. [Overground walking](OVERGROUND.md) tests the same cadence and contact corrections on a separate level walkway and derives two measured pace profiles with right-sided EMG and three-axis ground reaction forces.
+
+[Wind tunnel transfer](WIND.md) compares signed workload effects from Milan with headwind and tailwind oxygen uptake in Loughborough. The [environment controls](../../docs/20-wind.md) preserve the person and the previous history.
 
 [Sleep studies](SLEEP.md) covers Sleep Cassette EEG analysis, the frozen split, stage summaries, oral glucose tolerance trials after restricted sleep and separate reproduction steps.
 

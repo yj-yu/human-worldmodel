@@ -60,6 +60,9 @@
         ...roles[r.role],
         ...kinds[r.kind],
         aliases[r.topic],
+        r.topic === 'walk' && /air (?:drag|speed|resistance)/i.test(r.title)
+          ? '풍동 바람 맞바람 뒷바람 풍속 wind tunnel headwind tailwind'
+          : '',
         ['pmid:29676998', 'pmid:30596641', 'pmid:30802240'].includes(r.id)
           ? 'PhenoAge phenotypic age 노화 표현형 나이 검진 지표'
           : '',

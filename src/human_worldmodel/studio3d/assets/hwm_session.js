@@ -287,6 +287,83 @@
     }
     return { first, differences };
   }
+  // Override only [at, end). Keep both sides of an interrupted
+  // exposure, including later changes. An explicit zero is still air,
+  // while an omitted wind leaves all directional events intact.
+  function expose(run, at, { duration, wind, temperature, humidity, history = run.events.map(blank) } = {}) {
+    const end = at + duration;
+    check(
+      minute(at) && at <= run.n && minute(end) && Number.isInteger(duration) && duration >= 1 && duration <= 480,
+      'time',
+    );
+    check(
+      Array.isArray(history) && history.length === run.events.length && history.every(Array.isArray),
+      'assumptions',
+    );
+    check(wind !== undefined || temperature !== undefined || humidity !== undefined, 'environment');
+    const cut = new Set(),
+      changes = [];
+    if (wind !== undefined) {
+      const field = D.makeEvent('wind', at, { duration, amount: wind });
+      D.check([field]);
+      const covered = run.events
+        .filter((e) => e.kind === 'wind' && e.amount === wind)
+        .reduce((span, e) => span + Math.max(0, Math.min(e.at + e.duration, end) - Math.max(e.at, at)), 0);
+      if (covered < duration) {
+        cut.add('wind');
+        changes.push(field);
+      }
+    }
+    if (temperature !== undefined || humidity !== undefined) {
+      // Preserve independent schedules for temperature, humidity and
+      // air speed (the fallback when there is no directional input).
+      const env = run.events.filter((e) => e.kind === 'heat');
+      const stages = [];
+      let changed = false;
+      for (let i = at; i < end; i++) {
+        const prior = env.find((e) => ongoing(e, i));
+        const amount = prior?.amount ?? 22,
+          rh = prior?.humidity ?? D.climate.humidity.value;
+        const item = D.makeEvent('heat', i, {
+          duration: 1,
+          amount: temperature === undefined ? amount : temperature,
+          humidity: humidity === undefined ? rh : humidity,
+          air: prior?.air,
+        });
+        if (item.amount !== amount || item.humidity !== rh) changed = true;
+        const prev = stages.at(-1);
+        if (prev && item.amount === prev.amount && item.humidity === prev.humidity && item.air === prev.air)
+          prev.duration++;
+        else stages.push(item);
+      }
+      if (changed) {
+        changes.push(...stages);
+        cut.add('heat');
+      }
+    }
+    check(changes.length, 'unchanged');
+    const retained = [],
+      removed = [],
+      assumptions = [];
+    run.events.forEach((event, i) => {
+      const last = event.at + event.duration;
+      const keep = (e) => {
+        retained.push(e);
+        assumptions.push(copy(history[i]));
+      };
+      if (!cut.has(event.kind) || last <= at || event.at >= end) return keep(event);
+      removed.push(event);
+      if (event.at < at) keep({ ...event, duration: at - event.at });
+      if (last > end) keep({ ...event, at: end, duration: last - end });
+    });
+    const events = validateList(retained.concat(changes));
+    assumptions.push(...changes.map(blank));
+    const n = Math.max(run.n, D.span(events, run.events));
+    const before = n === run.n ? run : D.plan(run.person, run.events, n, run.start);
+    const after = D.plan(run.person, events, n, run.start);
+    return { at, end, before, after, assumptions, retained, removed, changes, ...compare(before, after, at) };
+  }
+
   function intervene(
     run,
     at,
@@ -398,6 +475,7 @@
   S.WorldSession = Object.freeze({
     reset,
     intervene,
+    expose,
     compare,
     movements,
     relative,

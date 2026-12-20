@@ -135,3 +135,81 @@ for (const q of [
   '초속 6m 맞바람에 30분 걷기 초속 4m',
 ])
   assert.equal(P.parse(q).ok, false, q);
+
+// Editing ambient conditions keeps independent weather and action streams.
+// A tailwind already in the forecast must resume, even between two later
+// actions. The full history, including an unfinished meal, remains causal.
+const weather = [
+  wind(4, 6, 18),
+  wind(24, -3, 16),
+  walk,
+  event('heat', 1, { amount: 32, humidity: 45, air: 0.5, duration: 19 }),
+  event('heat', 22, { amount: 30, humidity: 80, air: 0.8, duration: 20 }),
+  event('meal', 1, { duration: 19 }),
+  event('void', 21),
+  event('water', 18, { duration: 14 }),
+];
+const sky = D.plan(testPerson, weather, 80);
+const history = weather.map((_, i) => ['old' + i]);
+const field = W.expose(sky, 11, { duration: 19, wind: -5, temperature: 38, history });
+assert.equal(field.end, 30);
+assert.equal(field.before.n, field.after.n);
+assert.equal(field.first, 11);
+assert.equal(field.before.data.hr[11], field.after.data.hr[11]);
+assert.equal(field.before.data.oxygen[11], field.after.data.oxygen[11]);
+for (const m of Array.from({ length: 60 }, (_, i) => i)) {
+  const a = D.thermalAt(sky, m),
+    b = D.thermalAt(field.after, m);
+  if (m < 11 || m >= 30) assert.deepEqual(b, a);
+  else {
+    assert.equal(b.wind.u, -5);
+    assert.equal(b.temperature, 38);
+    assert.equal(b.humidity, a.humidity);
+  }
+}
+for (const key of Object.keys(D.metrics)) {
+  assert.deepEqual(sky.data[key].slice(0, 11), field.after.data[key].slice(0, 11));
+}
+assert.deepEqual(
+  field.after.events.filter((e) => !['wind', 'heat'].includes(e.kind)),
+  weather.filter((e) => !['wind', 'heat'].includes(e.kind)),
+);
+assert.deepEqual(field.assumptions.slice(0, 2), history.slice(0, 2));
+assert.equal(field.assumptions.length, field.after.events.length);
+assert.deepEqual(history[0], ['old0']);
+assert.deepEqual(sky.events, weather);
+const tempOnly = W.expose(sky, 10, { duration: 26, humidity: 27 });
+for (let m = 10; m < 36; m++) {
+  const a = D.thermalAt(sky, m),
+    b = D.thermalAt(tempOnly.after, m);
+  assert.equal(a.air, b.air);
+  assert.equal(a.temperature, b.temperature);
+  assert.equal(b.humidity, 27);
+  assert.deepEqual(b.wind, a.wind);
+}
+const still = W.expose(sky, 0, { wind: 0, duration: 60 });
+assert.equal(D.windAt(still.after, 58).u, 0);
+assert.equal(D.windAt(still.after, 60), null);
+assert.throws(() => W.expose(sky, 12, { wind: 6, duration: 10 }), /unchanged/);
+assert.throws(() => W.expose(sky, 12, { temperature: 32, duration: 2 }), /unchanged/);
+assert.throws(() => W.expose(sky, 12, { duration: 2 }), /environment/);
+assert.throws(() => W.expose(sky, 10, { wind: 15, duration: 1 }), /wind/);
+assert.throws(() => W.expose(sky, 10, { temperature: 18, duration: 1 }), /heat/);
+assert.throws(() => W.expose(sky, 10, { humidity: 101, duration: 1 }), /humidity/);
+assert.throws(() => W.expose(sky, 10, { wind: 0, duration: 481 }), /time/);
+assert.throws(() => W.expose(sky, 81, { wind: 1, duration: 3 }), /time/);
+assert.throws(() => W.expose(sky, 65, { wind: 2, duration: 32, history: [] }), /assumptions/);
+const late = D.plan({}, [], 1440);
+assert.equal(W.expose(late, 1439, { duration: 1, wind: 5 }).end, 1440);
+assert.throws(() => W.expose(late, 1439, { duration: 2, wind: 5 }), /time/);
+const full = D.plan(
+  {},
+  Array.from({ length: 16 }, (_, i) => wind(i * 10, 2, 10)),
+);
+assert.throws(() => W.expose(full, 3, { wind: 4, duration: 1 }), /count/);
+assert.throws(() => W.expose(full, 8, { wind: 2, duration: 5 }), /unchanged/);
+for (const q of ['바람 실험', '풍동', '환경 설정 열어줘', 'Wind tunnel', 'climate controls']) {
+  const p = P.parse(q);
+  assert.equal(p.view, 'environment');
+  assert.equal(p.keep, true);
+}

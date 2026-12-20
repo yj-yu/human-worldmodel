@@ -3406,3 +3406,106 @@ def test_sensor_forecast_keeps_future_measurements_out_of_the_chart_and_export(s
     page.locator('[data-w="sensor-lab"]:visible').first.click()
     assert "전신 모의값" in page.inner_text("#os-source")
     page.keyboard.press("Escape")
+
+
+def test_directed_wind_preview_compares_exposures_and_restores_history(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def air():
+        return page.evaluate("window.__HWM_STUDIO_API__.world.diagnostics().airflow")
+
+    def hit(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    clock = page.inner_text("#w-now")
+    initial = page.inner_text("#w-safety")
+    page.keyboard.press("v")
+    page.wait_for_selector("#we-apply:visible")
+    assert air() is None
+    assert not page.locator("#we-apply").is_disabled()
+    page.fill("#we-duration", "0")
+    assert page.locator("#we-apply").is_disabled()
+    page.fill("#we-duration", "12")
+    page.check("#we-temp")
+    page.check("#we-rh")
+    page.fill("#we-humidity", "82")
+    page.fill("#we-temperature", "30")
+    page.click('[data-we-dir="-1"]')
+    page.fill("#we-speed", "4")
+    page.select_option("#we-key", "oxygen")
+    preview = page.inner_text("#we-readout")
+    assert "−" in preview
+    assert page.inner_text("#w-now") == clock
+    assert air() is None
+    page.click("#we-apply")
+    page.wait_for_selector("#we-next:visible")
+    assert air()["fields"] == [0, -4]
+    assert air()["paused"]
+    assert air()["lines"][0] == 0 and air()["lines"][1] > 10
+    assert preview == page.inner_text("#we-readout")
+    assert "30 °C" in page.inner_text("#we-current") and "82%" in page.inner_text(
+        "#we-current"
+    )
+    assert page.locator("canvas.w-airflow:visible").count() == 2
+    assert page.evaluate("""() => [...document.querySelectorAll('canvas.w-airflow')].every(c => {
+        const rgba=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+        for(let i=3;i<rgba.length;i+=4) if(rgba[i])return true;
+        return false;
+    })""")
+    changed = page.inner_text("#w-now")
+    assert changed != clock
+    page.click("#w-air-play")
+    page.wait_for_function(
+        "window.__HWM_STUDIO_API__.world.diagnostics().airflow.time > 0"
+    )
+    page.click("#w-air-play")
+    assert air()["paused"]
+    assert page.inner_text("#w-now") == changed
+    page.click("#we-next")
+    page.click('[data-we-dir="1"]')
+    page.fill("#we-duration", "4")
+    page.fill("#we-speed", "6")
+    page.click("#we-apply")
+    assert air()["fields"] == [-4, 6]
+    page.click("#we-undo")
+    assert air()["fields"] == [0, -4]
+    page.click("#we-undo")
+    assert air() is None and page.locator("#w-air-play").is_hidden()
+    assert page.inner_text("#w-now") == clock
+    assert page.inner_text("#w-safety") == initial
+    page.click("#we-source summary")
+    page.click("#we-papers")
+    page.wait_for_selector("#w-source-query")
+    assert "Luciano" in page.inner_text("#w-sources")
+    assert "Yamashita" in page.inner_text("#w-sources")
+    page.keyboard.press("Escape")
+    hit("tab-entry")
+    page.fill("#w-prompt", "맞바람 6m/s에서 시속 5.4km로 20분 걷기")
+    hit("apply")
+    page.wait_for_selector("#w-air-play")
+    assert air()["fields"] == [6]
+    page.keyboard.press("w")
+    page.wait_for_selector("#w-stride-position:visible")
+    assert air()["fields"] == [6]
+    hit("stride-stop")
+    hit("tab-entry")
+    page.fill("#w-prompt", "풍동")
+    hit("apply")
+    page.wait_for_selector("#we-apply:visible")
+    assert air()["fields"] == [6]
+    page.uncheck("#we-flow")
+    page.uncheck("#we-rh")
+    page.check("#we-temp")
+    page.fill("#we-temperature", "33")
+    page.click("#we-apply")
+    assert air()["fields"] == [6, 6]
+    assert "33 °C" in page.inner_text("#we-current")
+    assert page.evaluate("""() => [".w-left","#w-environment",".w-mobile-tabs"].every(
+        s=>document.querySelector(s).clientWidth===document.querySelector(s).scrollWidth
+    )""")

@@ -10,6 +10,12 @@ Choose **Branch here** (`Y`) or start a prompt with “from now” or “지금�
 
 The preview plots A (previous schedule) and B (edited schedule) on common axes. Use the scrubber, pick a different metric or jump to its largest absolute gap. Only **Compare bodies** replaces the current comparison. Undo restores it. The [session guide](18-interventions.md) includes a runnable example, timing semantics and tests of all 27 channels. The optional CGM update is a research API for sensor forecasts only. It is separate from the comparison UI.
 
+## Short weather changes
+
+Use **Climate** (`V`) to change wind, temperature or humidity only for the selected interval. Try “run at 9 km/h for 20 minutes in a 6 m/s headwind”. A positive signed flow comes from the front, a negative flow from behind. Keep the fields you want to inherit unchecked. The shaded preview compares the original and edited trajectory before you activate the 3D comparison. The airflow control in the 3D view pauses the illustrative tracers independently of the clock and the gait.
+
+The [paired experiment](20-wind.md) explains `WorldSession.expose`, the timing of the intervention and [external results](../tools/evidence/WIND.md). Signed axial speed (−12.5 to 12.5 m/s) enters the walking and running workload. It supersedes the thermal event’s air speed only during its interval. Heat exchange uses its magnitude clipped to 0.1–4 m/s. An explicit zero selects 0.1 m/s for heat exchange and zero extra work. Without a wind event, pre-existing schedules retain their prior thermal and activity equations. Directional transfer has only been assessed for the headwind–tailwind oxygen contrast at steady speeds.
+
 ## Following a claim to its sources
 
 Choose **Public data → Source finder** or type “문헌 검색 수면 혈당”,

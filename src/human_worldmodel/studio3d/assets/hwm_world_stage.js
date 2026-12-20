@@ -166,6 +166,7 @@
     const el = $('surface');
     const dialog = $('dialog');
     const stride = S.WorldStride.create(host, st);
+    const airflow = S.Airflow.create(host, st);
     const rig = S.ReachRig,
       reach = S.WorldReach.create(host, st);
     let walkPose = null,
@@ -536,6 +537,7 @@
         },
         quick,
       );
+      airflow.update(projection, walkPose, referencePose);
       renderLens(effects, quick || draggingLens);
       drawSection();
       position();
@@ -573,6 +575,7 @@
       frameId = requestAnimationFrame(tick);
     }
     function startMotion() {
+      airflow.resume();
       if (animating() && !st.suspended && !dialog.open && !frameId && st.active && !document.hidden && !disposed) {
         last = 0;
         frameId = requestAnimationFrame(tick);
@@ -1092,6 +1095,7 @@
         ...body.info(),
         paired: st.pair,
         stride: stride.info(),
+        airflow: airflow.info(),
         reach: reach.info(),
         section: st.section
           ? { axis: st.section.axis, mm: st.section.at, flip: st.section.flip, plane: sectionPlane(st.section) }
@@ -1101,6 +1105,7 @@
       dispose() {
         reach.stop();
         disposed = true;
+        airflow.dispose();
         resize.disconnect();
         cancelAnimationFrame(frameId);
         clearTimeout(finishTimer);

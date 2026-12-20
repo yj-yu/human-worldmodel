@@ -597,6 +597,7 @@
     const t = (ko, en) => st.l.t(ko, en);
     let stage,
       panels,
+      environment,
       toastTimer = 0,
       playTimer = 0,
       revision = 0,
@@ -689,7 +690,8 @@
       host.dataset.tall = String(st.tall);
       for (const n of host.querySelectorAll('.w-tab'))
         n.setAttribute('aria-pressed', String(n.dataset.w === 'tab-' + st.tab));
-      $('entry').hidden = st.tab === 'layers';
+      $('entry').hidden = st.tab === 'layers' || st.tab === 'environment';
+      $('environment').hidden = st.tab !== 'environment';
       $('layers').hidden = st.tab !== 'layers';
       const fold = action('fold');
       fold.setAttribute('aria-expanded', String(st.tall));
@@ -699,6 +701,10 @@
       st.expanded = false;
       st.tab = name;
       layout();
+      if (name === 'environment') {
+        play(false);
+        environment?.update(true);
+      }
       if (name === 'layers') {
         $('layers').innerHTML = Stage.layers(st);
         stage?.drawSection();
@@ -753,6 +759,7 @@
       }
     }
     function values() {
+      if (st.tab === 'environment') environment?.update();
       const { minute: m, result, events } = st;
       const { current, base } = result;
       const sample = $('specimen');
@@ -891,7 +898,8 @@
     }
     function safety() {
       const prototype = config.payload?.subject?.has_store;
-      const changed = Object.keys(st.person).some((k) => st.person[k] !== st.defaults.person[k]);
+      // Undo and scenario imports reconstruct nested profiles by value.
+      const changed = JSON.stringify(D.personOf(st.person)) !== JSON.stringify(D.personOf(st.defaults.person));
       const kind = changed
         ? t('직접 설정', 'Edited profile')
         : prototype
@@ -1137,6 +1145,26 @@
         ),
       );
     }
+    function windView() {
+      const defaults = S.Body.initialView();
+      // Keep a deliberate camera selection. A first head-on shot hides
+      // the direction of travel along the anatomical z axis.
+      if (!st.section && !st.reach && !st.lens && Object.keys(defaults).every((k) => st.view[k] === defaults[k]))
+        st.view.yaw = -1.09;
+    }
+    function windMoment() {
+      const fields = st.events.filter((e) => e.kind === 'wind' && e.amount);
+      const bouts = st.events.filter((e) => ['run', 'walk'].includes(e.kind));
+      for (const field of fields) {
+        for (const bout of bouts) {
+          const from = Math.max(field.at, bout.at),
+            until = Math.min(field.at + field.duration, bout.at + bout.duration);
+          if (from < until) return Math.floor((from + until) / 2);
+        }
+      }
+      const first = fields[0];
+      return first ? first.at + Math.floor(first.duration / 2) : null;
+    }
     function applyPlan(plan, example = null) {
       remember();
       message('');
@@ -1155,10 +1183,13 @@
       $('prompt').value = '';
       $('append').checked = false;
       st.tall = false;
+      const breeze = windMoment();
+      if (breeze != null) windView();
       compute(true);
       if (!st.events.length) st.minute = 0;
       if (example === 0) setTime(45);
       else if (plan.inspect != null) setTime(plan.inspect);
+      else if (breeze != null) setTime(breeze);
       query(host, '.w-left').scrollTop = 0;
       if (compact.matches) tab('results');
       if (plan.view === 'sensor-lab') return panels.open(plan.view, plan.panel);
@@ -1207,6 +1238,10 @@
         const plan = useDemo ? S.ScenarioPrompt.parse(text, options) : await pack.analyze(text, options);
         if (!st.active || token !== revision || (!useDemo && text !== $('prompt').value)) return;
         if (!plan.ok) return message(errorText(plan.error, st.l));
+        if (plan.keep && plan.view === 'environment') {
+          $('prompt').value = '';
+          return tab('environment');
+        }
         if (plan.keep && plan.view === 'reach') {
           $('prompt').value = '';
           return command('reach');
@@ -1620,7 +1655,7 @@
       tab(compact.matches ? 'results' : 'entry');
       toast(t('같은 일정 · A 기본 발한 → B 열수지 발한', 'Same schedule · A standard → B heat-based sweat'));
     }
-    function applyFuture({ preview, tick, key, source }) {
+    function applyFuture({ preview, tick, key, source, climate = false }) {
       remember();
       Object.assign(st, {
         referencePerson: null,
@@ -1640,8 +1675,9 @@
       });
       if (source && $('prompt').value === source) $('prompt').value = '';
       if (!st.pair) stage.command('pair');
+      if (D.windAt(preview.after, tick)?.u || D.windAt(preview.before, tick)?.u) windView();
       compute();
-      if (compact.matches) tab('results');
+      if (compact.matches && !climate) tab('results');
       toast(
         st.l.at(st.start, preview.at) +
           ' · ' +
@@ -2003,6 +2039,11 @@
         if (!e.repeat) command(lab);
         return;
       }
+      if (e.key.toLowerCase() === 'v') {
+        e.preventDefault();
+        if (!e.repeat) command('tab-environment');
+        return;
+      }
       if (e.key.toLowerCase() === 'o') {
         e.preventDefault();
         if (!e.repeat) command('sensor-lab');
@@ -2094,6 +2135,13 @@
       });
       panels.packChange(pack.info());
       stage = Stage.stage(host, st, { toast, values, metric, layer, command });
+      environment = S.Environment.create(host, st, {
+        play,
+        errorText,
+        applyFuture,
+        undo,
+        papers: () => panels.open('evidence', { topic: 'sources', query: t('풍동', 'wind tunnel') }),
+      });
       compute();
     }
     function route() {

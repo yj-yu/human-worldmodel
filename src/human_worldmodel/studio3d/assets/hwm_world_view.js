@@ -475,6 +475,7 @@
     const tab = (key, label, symbol) => btn('tab-' + key, label, icon(symbol, 17) + label, 'w-tab');
     const inputTab = tab('entry', t('상황', 'Scenario'), 'sliders');
     const layersTab = tab('layers', t('레이어', 'Layers'), 'group');
+    const environmentTab = tab('environment', t('환경', 'Climate'), 'wind');
     const resultsTab = tab('results', t('상태', 'Vitals'), 'pulse');
     const link = (action, symbol, label) =>
       btn(action, label, icon(symbol, 17) + `<span>${label}</span>`, 'w-nav-button');
@@ -500,7 +501,7 @@
       </header>
       <div class="w-work">
         <aside class="w-left w-panel" aria-label="${t('상황 및 레이어', 'Scenario and layers')}">
-          <nav class="w-side-tabs">${inputTab}${layersTab}</nav>
+          <nav class="w-side-tabs">${inputTab}${environmentTab}${layersTab}</nav>
           <section id="w-entry">
             <div class="w-prompt-block">
               <div class="w-ask"><label for="w-prompt">${prompt}</label>
@@ -525,6 +526,7 @@
             <div id="w-reference"></div>
           </section>
           <section id="w-layers" hidden></section>
+          <section id="w-environment" hidden></section>
         </aside>
         <main class="w-stage" aria-label="${t('전신 3D 보기', '3D body view')}">
           <div class="w-field" aria-hidden="true"></div>
@@ -600,7 +602,7 @@
         <div class="w-track" id="w-track"></div>
         <div class="w-jump">${btn('fork', t('여기서 비교 · Y', 'Branch here · Y'), icon('fork', 17) + '<span>' + t('여기서 비교', 'Branch here') + '</span>', 'wf-open', 'aria-keyshortcuts="Y" aria-haspopup="dialog"')}${tool('previous', t('10분 전', 'Back 10 min'), 'back')}${tool('next', t('10분 후', 'Forward 10 min'), 'forward')}${tool('time', t('시작 시각 설정', 'Start time'), 'clock')}</div>
       </section>
-      <nav class="w-mobile-tabs" aria-label="${t('작업 도구', 'Controls')}">${inputTab}${layersTab}${resultsTab}${tool('fold', t('패널 크기 전환', 'Resize panel'), 'up')}</nav>
+      <nav class="w-mobile-tabs" aria-label="${t('작업 도구', 'Controls')}">${inputTab}${environmentTab}${layersTab}${resultsTab}${tool('fold', t('패널 크기 전환', 'Resize panel'), 'up')}</nav>
       <footer class="w-foot">
         <span id="w-safety"></span>
         <span>BodyParts3D · © The Database Center for Life Science · CC BY 4.0</span>
@@ -701,6 +703,15 @@
        <circle cx="${x(impact)}" cy="${y(delta)}" r="3.4" fill="currentColor"/>
     </svg>`;
   }
+  const renalLabels = {
+    filtration: ['분당 여과량', 'Filtration rate'],
+    threshold: ['포도당 역치', 'Threshold'],
+    trace: ['미량 배설률', 'Trace fraction'],
+    background: ['기본 소변 생성', 'Basal urine flow'],
+    delay: ['요관 이동 시간', 'Transit delay'],
+    initial: ['초기 소변량', 'Initial volume'],
+    concentration: ['초기 요당', 'Initial glucose'],
+  };
   function profileChanges(st, from = st.referencePerson, to = st.person) {
     const { t, name } = st.l;
     const labels = {
@@ -717,6 +728,19 @@
         const precision = Math.abs(from[k] - to[k]) < 0.01 ? 4 : 2;
         return `${labels[k] || name(k)} ${+from[k].toFixed(precision)} → ${+to[k].toFixed(precision)} ${spec.unit}`;
       });
+    if (Boolean(from.renal) !== Boolean(to.renal)) {
+      const mode = (p) => (p.renal ? t('연동', 'coupled') : t('이전 방식', 'legacy'));
+      different.push(t('요당 배설 ', 'Urinary loss ') + mode(from) + ' → ' + mode(to));
+    }
+    if (from.renal || to.renal) {
+      const baseline = D.kidney(from.renal),
+        current = D.kidney(to.renal);
+      const amount = (n, k) => (n === undefined ? t('자동', 'auto') : n + ' ' + D.renalLimits[k].unit);
+      for (const [k, label] of Object.entries(renalLabels)) {
+        if (baseline[k] !== current[k])
+          different.push(t(...label) + ' ' + amount(baseline[k], k) + ' → ' + amount(current[k], k));
+      }
+    }
     if (!!from.walkGlucose !== !!to.walkGlucose) {
       const label = (p) => (p.walkGlucose ? t('초반 반응', 'early response') : t('기본', 'standard'));
       different.push(t('식후 걷기 ', 'Meal walk ') + label(from) + ' → ' + label(to));
@@ -993,6 +1017,7 @@
     difference,
     pairedValues,
     profileChanges,
+    renalLabels,
     heatReadout,
     unit,
     graph,

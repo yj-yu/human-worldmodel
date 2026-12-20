@@ -241,15 +241,7 @@
  <p>${t('요로는 초기 방광과 요관에 있던 양에 새로 생성된 양을 더하고, 현재 남은 양과 배출량을 뺍니다.', 'For each urinary balance, initial stores and new formation equal what remains in both ureters and bladder plus all voided output.')}</p>
  ${!ledger.renal.coupled ? warning(t('이전 형식으로 저장된 상태입니다. 요당을 혈당 계산과 연동하려면 신장 설정을 적용하세요.', 'Legacy profile. Apply the kidney settings to couple urinary loss to glucose.')) : ''}`;
   }
-  const settings = {
-    filtration: ['분당 여과량', 'Filtration rate'],
-    threshold: ['포도당 역치', 'Threshold'],
-    trace: ['미량 배설률', 'Trace fraction'],
-    background: ['기본 소변 생성', 'Basal urine flow'],
-    delay: ['요관 이동 시간', 'Transit delay'],
-    initial: ['초기 소변량', 'Initial volume'],
-    concentration: ['초기 요당', 'Initial glucose'],
-  };
+  const settings = V.renalLabels;
   function renalFields(t, params) {
     return `<div class="pf-heading"><h3>${t('신장과 초기 상태', 'Kidney & initial state')}</h3>${button('restore', t('기본값', 'Defaults'))}</div>
  <p>${t('같은 일정에서 수치만 바꿔 보세요. 아래 미리보기는 전신에 적용하기 전까지 여기에만 남습니다.', 'Change the values on the same schedule. This preview stays here until applied.')}</p>

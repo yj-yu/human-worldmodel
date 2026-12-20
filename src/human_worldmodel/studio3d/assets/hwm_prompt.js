@@ -1008,6 +1008,19 @@
     if (input.length > MAX_LENGTH) return fail('long');
     // A library lookup is a local navigation command. Its text never becomes an event.
     const line = input.normalize('NFKC').trim();
+    if (
+      /^(?:바람\s*실험|풍동|환경\s*(?:바꾸기|변경|설정|탭|실험)|wind\s*tunnel|wind experiment|climate controls?)(?:\s*(?:열어\s*줘|열기|보여\s*줘))?[.?! ]*$/iu.test(
+        line,
+      )
+    )
+      return {
+        ok: true,
+        start: options.start ?? 480,
+        events: [],
+        assumptions: [],
+        view: 'environment',
+        keep: true,
+      };
     const lookup = line.match(
       /^(?:(?:문헌|논문)\s*(?:찾기|검색|목록)|참고\s*문헌|연구\s*출처|(?:find|search|show)(?:\s+me)?\s+(?:sources|papers|references)(?:\s+(?:for|on|about))?|source finder|references)(?:[\s:]+(.+?))?$/iu,
     );
