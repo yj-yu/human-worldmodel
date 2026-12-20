@@ -691,7 +691,9 @@ def test_studio3d_payload_and_html_strip_host_paths_from_provenance(tmp_path: Pa
     """C2 GAP-01: Studio3D payload and rendered HTML strip POSIX/Windows/UNC/file:// host paths from provenance."""
     raw_paths = [
         "ingest:/Users/dr_kim/snuh_cases/hong_gildong/blood_2026.csv",
-        r"C:\Users\Alice\Documents\private_mri\liver.nii.gz",
+        # A common first name also occurs in the public author index.
+        # Use a unique path component for whole-document checks.
+        r"C:\Users\Alice_ProvenanceFixture42\Documents\private_mri\liver.nii.gz",
         "file:///home/case_jane/labs.json",
         r"\\fileserver\clinical_share\ward7\panel.csv",
     ]
@@ -712,13 +714,16 @@ def test_studio3d_payload_and_html_strip_host_paths_from_provenance(tmp_path: Pa
 
     sp = build_studio_payload(store_dir, days=3)
     html_out = build_studio_html(sp, standalone=True)
-    for forbidden_tok in ("dr_kim", "hong_gildong", "Alice", "case_jane", "fileserver", "ward7", "C:\\Users"):
-        assert forbidden_tok not in json.dumps(sp["world_state"]["provenance"])
-        assert forbidden_tok not in html_out
-
-    # Also verify caller-supplied WorldState directly
     sp_direct = build_studio_payload(None, state=ws, days=3)
-    assert "dr_kim" not in json.dumps(sp_direct["world_state"]["provenance"])
+    for payload in (sp, sp_direct):
+        assert payload["world_state"]["provenance"] == [
+            "ingest:blood_2026.csv", "liver.nii.gz", "labs.json", "panel.csv",
+        ]
+    for forbidden_tok in (
+        "dr_kim", "hong_gildong", "snuh_cases", "Alice_ProvenanceFixture42",
+        "private_mri", "case_jane", "fileserver", "clinical_share", "ward7", "C:\\Users",
+    ):
+        assert forbidden_tok not in html_out
 
 
 def test_studio_assimilate_rejects_nul_bytes_in_csv_and_json_without_disk_mutation(tmp_path: Path) -> None:
