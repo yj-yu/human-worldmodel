@@ -60,40 +60,45 @@
     'gu',
   );
   function normalize(input) {
-    return input
-      .normalize('NFKC')
-      .toLowerCase()
-      .replace(/\b(?:no wind|without wind|windless)\b/g, 'still air')
-      .replace(/바람(?:이)?\s*없(?:이|는)/g, '무풍')
-      .replace(/(?<![\d.])1\s*회\s*(?:심)?박출량/g, '일회박출량')
-      .replace(/\bo2\s*pulse\b/g, 'oxygen pulse')
-      .replace(/(\d),(\d{3})(?!\d)/g, '$1$2')
-      .replace(
-        /(?<![\d.가-힣])(\d+(?:\.\d+)?)?\s*(천|만)\s*(?=걸음|보(?:$|[^\p{L}]|를|는|씩|걷|걸))/gu,
-        (_, n, unit) => ' ' + Math.round(Number(n ?? 1) * (unit === '천' ? 1000 : 10000)) + ' ',
-      )
-      .replace(
-        /(?<![\d.])(\d+(?:\.\d+)?)\s*k\s*(?=steps?\b)/g,
-        (_, n) => String(Math.round(Number(n) * 1000)) + ' ',
-      )
-      .replace(/(\d)[‐‑–-](?=min|hour|km)/g, '$1 ')
-      .replace(/반\s*시간|half an hour/g, '30분')
-      .replace(
-        /반\s*(?=공기|그릇|개|상자|박스|줄|잔|컵|장)|\bhalf (?:a |an )?(?=box|cup|glass|slice|banana|apple|egg|orange)/g,
-        '0.5 ',
-      )
-      .replace(/방광(?:을)?\s*(?:절반|반)(?:만)?\s*비(?:우|워)/g, '배뇨 50%')
-      .replace(/방광(?:을)?\s*(?:(\d+(?:\.\d+)?\s*%)\s*(?:만\s*)?)?비(?:우|워)/g, '배뇨 $1')
-      .replace(numeral, (word, key, pos, str) =>
-        /[a-z]/.test(key) && /[a-z]/.test(str[pos - 1] || '') ? word : numberWords[key] + ' ',
-      )
-      .replace(/(\d+)\s*시간\s*반/g, '$1시간 30분')
-      .replace(/(\d+)\s*시\s*반/g, '$1시 30분')
-      .replace(/(?<![\d.])1\s*회\s*(?:호흡량|환기량)/g, '일회호흡량')
-      .replace(/한숨도\s*(?:못|안)\s*(?:잤|자)|밤(?:을\s*)?새(?:웠|고|면|서)|밤샘/g, '수면 0시간')
-      .replace(/(\d+)\s*시\s*경(?!간)/g, '$1시')
-      .replace(/\s+/g, ' ')
-      .trim();
+    return (
+      input
+        .normalize('NFKC')
+        .toLowerCase()
+        .replace(/\b(?:no wind|without wind|windless)\b/g, 'still air')
+        .replace(/바람(?:이)?\s*없(?:이|는)/g, '무풍')
+        .replace(/(?<![\d.])1\s*회\s*(?:심)?박출량/g, '일회박출량')
+        .replace(/\bo2\s*pulse\b/g, 'oxygen pulse')
+        .replace(/(\d),(\d{3})(?!\d)/g, '$1$2')
+        .replace(
+          /(?<![\d.가-힣])(\d+(?:\.\d+)?)?\s*(천|만)\s*(?=걸음|보(?:$|[^\p{L}]|를|는|씩|걷|걸))/gu,
+          (_, n, unit) => ' ' + Math.round(Number(n ?? 1) * (unit === '천' ? 1000 : 10000)) + ' ',
+        )
+        .replace(
+          /(?<![\d.])(\d+(?:\.\d+)?)\s*k\s*(?=steps?\b)/g,
+          (_, n) => String(Math.round(Number(n) * 1000)) + ' ',
+        )
+        .replace(/(\d)[‐‑–-](?=min|hour|km)/g, '$1 ')
+        .replace(/반\s*시간|half an hour/g, '30분')
+        .replace(
+          /반\s*(?=공기|그릇|개|상자|박스|줄|잔|컵|장)|\bhalf (?:a |an )?(?=box|cup|glass|slice|banana|apple|egg|orange)/g,
+          '0.5 ',
+        )
+        .replace(/방광(?:을)?\s*(?:절반|반)(?:만)?\s*비(?:우|워)/g, '배뇨 50%')
+        .replace(/방광(?:을)?\s*(?:(\d+(?:\.\d+)?\s*%)\s*(?:만\s*)?)?비(?:우|워)/g, '배뇨 $1')
+        .replace(numeral, (word, key, pos, str) =>
+          /[a-z]/.test(key) && /[a-z]/.test(str[pos - 1] || '') ? word : numberWords[key] + ' ',
+        )
+        .replace(/(\d+)\s*시간\s*반/g, '$1시간 30분')
+        .replace(/(\d+)\s*시\s*반/g, '$1시 30분')
+        .replace(/(?<![\d.])1\s*회\s*(?:호흡량|환기량)/g, '일회호흡량')
+        .replace(/한숨도\s*(?:못|안)\s*(?:잤|자)|밤(?:을\s*)?새(?:웠|고|면|서)|밤샘/g, '수면 0시간')
+        // An explicit time followed by the bare noun is common in terse
+        // schedules. Do not reinterpret "소변량" or the rest verb "쉬다".
+        .replace(/(\d+(?:\.\d+)?\s*(?:분|시간)\s*(?:후|뒤)(?:에)?\s*)소변(?=\s*(?:[?!.,]|$))/g, '$1배뇨')
+        .replace(/(\d+)\s*시\s*경(?!간)/g, '$1시')
+        .replace(/\s+/g, ' ')
+        .trim()
+    );
   }
 
   const voidWords =
@@ -1014,6 +1019,18 @@
     return { ...p, view: 'sensor-lab', focus: 'glucose', panel: { baseline, points, explicit: !!cleaned } };
   }
 
+  // A suffix may include a new schedule. Preview it in the joint forecast
+  // editor, where the actual actions re-enter the ordinary bounded parser.
+  function rolloutRequest(input) {
+    if (typeof input !== 'string' || input.length > MAX_LENGTH) return null;
+    const raw = input.normalize('NFKC').trim();
+    if (/^(?:공동\s*|센서\s*)?학습\s*(?:모델|모형)(?:을|를)?\s*(?:열어\s*줘|보여\s*줘|열기)?[.?! ]*$/u.test(raw))
+      return '';
+    const suffix =
+      /(?:^|[\s,，.?!])(?:(?:향후\s*)?(?:2\s*시간\s*)?(?:혈당\s*(?:과|및|·|,|\/)?\s*심박(?:수)?|심박(?:수)?\s*(?:과|와|및|·|,|\/)?\s*혈당)\s*(?:동시\s*)?예측|2\s*시간\s*(?:센서\s*)?예측|(?:two|2)[ -]?hour (?:sensor )?forecast|joint (?:sensor )?forecast|(?:forecast|predict) (?:my )?glucose and (?:heart rate|pulse)|glucose and (?:heart rate|pulse) forecast)(?:을|를)?\s*(?:열어\s*줘|보여\s*줘|해\s*줘|해봐|열기)?[.?! ]*$/iu;
+    const m = suffix.exec(raw);
+    return m ? raw.slice(0, m.index).replace(/[\s,，.?!]+$/u, '') : null;
+  }
   function parse(input, options = {}) {
     if (typeof input !== 'string' || !input.trim()) return fail('empty');
     if (input.length > MAX_LENGTH) return fail('long');
@@ -1092,6 +1109,18 @@
       )
     )
       return fail('unsupported');
+    const changes = rolloutRequest(line);
+    if (changes !== null)
+      return {
+        ok: true,
+        start: options.start ?? 480,
+        events: [],
+        assumptions: [],
+        view: 'rollout-lab',
+        panel: { text: changes },
+        focus: 'glucose',
+        keep: true,
+      };
     const sensor = sensorRequest(line, options);
     if (sensor) return sensor;
     // A beating heart is not a running event. Normalize only explicit
@@ -1504,5 +1533,5 @@
       throw error;
     }
   }
-  H.ScenarioPrompt = Object.freeze({ parse, MAX_LENGTH });
+  H.ScenarioPrompt = Object.freeze({ parse, MAX_LENGTH, rolloutRequest });
 })(globalThis);

@@ -137,3 +137,71 @@ check.throws(() => L.parse(raw + '0,100,80'), /rows/);
 check.throws(() => L.parse(' '.repeat(8500)), /rows/);
 check.throws(() => L.parse(raw.replace('107.5', '<html>')), /bounds/);
 check.throws(() => world.forecastSensors(data.slice(1)), /rows/);
+
+const parse = globalThis.HWMStudio.ScenarioPrompt.parse;
+for (const phrase of [
+  '혈당과 심박 예측',
+  '센서 학습 모델',
+  '혈당 심박수 동시 예측 보여줘',
+  '심박과 혈당 예측',
+  '2시간 예측',
+  'joint sensor forecast',
+  'two-hour forecast',
+  'glucose and pulse forecast',
+]) {
+  const v = parse(phrase);
+  check.equal(v.view, 'rollout-lab', phrase);
+  check.equal(v.keep, true);
+  check.equal(v.panel.text, '');
+  check.deepEqual(v.events, []);
+}
+check.equal(parse('혈당 학습 모델').view, 'pathway-lab');
+check.equal(parse('식후 혈당 예측').view, 'sensor-lab');
+check.equal(parse('저혈당 치료 혈당과 심박 예측').ok, false);
+check.deepEqual(parse('가만히 쉬기').events, []);
+check.deepEqual(parse('물 350mL 마시고 한 시간 뒤 소변량').events, [e('water', 0, { amount: 350 })]);
+const foodPlan = parse('초코파이 한 상자 먹고 한 시간 뒤 소변 혈당과 심박 예측');
+check.equal(foodPlan.keep, true);
+const foodEvents = parse(foodPlan.panel.text, { after: 45 }).events;
+check.deepEqual(
+  foodEvents.map(({ kind, at }) => [kind, at]),
+  [
+    ['meal', 45],
+    ['void', 125],
+  ],
+);
+check.equal(foodEvents[0].amount, 300);
+const change = W.intervene(run, 45, { events: foodEvents, mode: 'replace' });
+check.equal(change.after.samples[0].at, 125);
+const capped = L.compare(run, 45, { changed: change.after });
+check.equal(capped.right.clipped.length, 2);
+check.ok(capped.right.ignored.includes('void'));
+
+// Reproduce the two worked examples in docs/22 using the Pages profile.
+// Neither a held history nor a sensor CSV enters the renal calculation.
+const profile = { glucose: 88.9, hr: 57.31, mass: 71.92, height: 175, flow: 3.7, renal: D.kidney() };
+const initial = W.reset({
+  person: profile,
+  start: 480,
+  at: 45,
+  events: [e('meal', 0), e('walk', 30, { amount: 5.5, duration: 30 })],
+});
+const newPlan = initial.branch(45, { replace: true });
+foodEvents.forEach((event, i) => newPlan.apply('event-' + i, event));
+const first = D.plan(profile, parse(foodPlan.panel.text).events).samples[0];
+const second = newPlan.forecast(125).urinary.sample;
+check.deepEqual(
+  [first, second].map((s) => [
+    s.at,
+    +s.ml.toFixed(1),
+    +s.mg.toFixed(2),
+    +s.mgDl.toFixed(2),
+    +s.weightVolumePct.toFixed(5),
+  ]),
+  [
+    [80, 164, 8.43, 5.14, 0.00514],
+    [125, 200, 9.97, 4.98, 0.00498],
+  ],
+);
+newPlan.forecastSensors(data);
+check.deepEqual(newPlan.forecast(125).urinary.sample, second);

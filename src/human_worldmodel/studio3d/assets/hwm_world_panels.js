@@ -738,6 +738,17 @@
         );
         dialog.classList.add('wf-dialog');
         studyViewer = S.Future.create(dialog, st, a, data);
+      } else if (k === 'rollout-lab') {
+        arg = null;
+        show(
+          k,
+          t('2시간 예측 · 혈당과 심박', 'Two-hour forecast · Glucose and pulse'),
+          S.RolloutLab.markup(l),
+          '',
+          true,
+        );
+        dialog.classList.add('w-region-dialog', 'w-roll-dialog');
+        studyViewer = S.RolloutLab.create(dialog, st, a, data || {});
       } else if (k === 'sensor-lab') {
         const meal = active === 'pathway-lab' ? dialog.querySelector('#pf-meal')?.value : null;
         arg = null;
@@ -921,7 +932,28 @@
 
     function command(k) {
       if (k === 'dismiss') close();
-      else if (active === 'fork' && k === 'future-apply') {
+      else if (active === 'fork' && k === 'future-model') {
+        const pair = studyViewer.result();
+        if (pair) open('rollout-lab', pair);
+      } else if (active === 'rollout-lab' && k.startsWith('roll-sample-')) {
+        const patch = studyViewer.result();
+        const tick = Number(k.slice('roll-sample-'.length));
+        if (patch && patch.preview.after.samples.some((s) => s.at === tick)) {
+          close();
+          a.applyFuture({ ...patch, key: 'voided', tick, animateRun: false });
+          open('pathway-lab', { key: 'bladder' });
+        }
+      } else if (active === 'rollout-lab' && k === 'roll-apply') {
+        const patch = studyViewer.result();
+        if (patch) {
+          close();
+          a.applyFuture(patch);
+          $('surface').focus({ preventScroll: true });
+        }
+      } else if (active === 'rollout-lab' && ['roll-template', 'roll-export', 'roll-weight'].includes(k)) {
+        const file = studyViewer.records(k);
+        if (file) save(file.blob, file.name);
+      } else if (active === 'fork' && k === 'future-apply') {
         const patch = studyViewer.result();
         if (patch) {
           close();

@@ -6,6 +6,8 @@ These optional research checks use public source archives outside the checkout. 
 
 The study comparisons are **descriptive engineering checks**. There was no registered protocol, external clinical validation, individual parameter recovery or measured diagnostic performance. Do not interpret these errors as prediction intervals. Measured profiles, study populations and modeled states are different things.
 
+[Two-hour pulse and glucose forecasts](ROLLOUT.md) cover participant-grouped training, the fixed-weight meal transfer, activity-dependent interval coverage and an independent high-step check. [The offline forecast](../../docs/22-sensor-rollout.md) shares one observed history between two plans. Rebuild its weights and tables with `python tools/evidence/rollout_assets.py`.
+
 [Level walking](WALKING.md) covers observed cadence, indirect calorimetry, age transfer, independent force plate timings and data access.
 
 [Within-stride walking](GAIT.md) covers contact timing, joint angles, surface EMG, force and the reference anatomy. [Overground walking](OVERGROUND.md) tests the same cadence and contact corrections on a separate level walkway and derives two measured pace profiles with right-sided EMG and three-axis ground reaction forces.

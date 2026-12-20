@@ -600,7 +600,7 @@
           ${btn('speed', t('재생 속도', 'Playback speed'), '1×', 'w-speed')}
         </div>
         <div class="w-track" id="w-track"></div>
-        <div class="w-jump">${btn('fork', t('여기서 비교 · Y', 'Branch here · Y'), icon('fork', 17) + '<span>' + t('여기서 비교', 'Branch here') + '</span>', 'wf-open', 'aria-keyshortcuts="Y" aria-haspopup="dialog"')}${tool('previous', t('10분 전', 'Back 10 min'), 'back')}${tool('next', t('10분 후', 'Forward 10 min'), 'forward')}${tool('time', t('시작 시각 설정', 'Start time'), 'clock')}</div>
+        <div class="w-jump">${btn('rollout-lab', t('2시간 예측 · 혈당과 심박 (P)', 'Two-hour glucose and pulse forecast (P)'), icon('chart', 17) + '<span>' + t('2시간 예측', '2 h forecast') + '</span>', 'wf-open w-roll-open', 'aria-keyshortcuts="P" aria-haspopup="dialog"')}${btn('fork', t('여기서 비교 · Y', 'Branch here · Y'), icon('fork', 17) + '<span>' + t('여기서 비교', 'Branch here') + '</span>', 'wf-open', 'aria-keyshortcuts="Y" aria-haspopup="dialog"')}${tool('previous', t('10분 전', 'Back 10 min'), 'back')}${tool('next', t('10분 후', 'Forward 10 min'), 'forward')}${tool('time', t('시작 시각 설정', 'Start time'), 'clock')}</div>
       </section>
       <nav class="w-mobile-tabs" aria-label="${t('작업 도구', 'Controls')}">${inputTab}${environmentTab}${layersTab}${resultsTab}${tool('fold', t('패널 크기 전환', 'Resize panel'), 'up')}</nav>
       <footer class="w-foot">

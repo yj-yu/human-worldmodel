@@ -3652,3 +3652,188 @@ def test_pages_running_forecast_and_intervention(staged_page, motion):
         )].every(e=>e.scrollWidth<=e.clientWidth+1)""")
     page.keyboard.press("Escape")
     assert not diag()["shaderErrors"]
+
+
+def test_paired_forecast_masks_local_observations_and_action_timing(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    import csv
+    import json
+    from tools.evidence import rollout_assets
+
+    def hit(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    def download(k):
+        with page.expect_download() as click:
+            hit(k)
+        return click.value.path().read_bytes()
+
+    def upload(data):
+        page.set_input_files(
+            "#pp-upload", {"name": "test.csv", "mimeType": "text/csv", "buffer": data}
+        )
+
+    def forecast():
+        return list(csv.DictReader(download("roll-export").decode().splitlines()))
+
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.keyboard.press("p")
+    page.wait_for_selector("#pp-plot-1 svg")
+    assert page.inner_text("#pp-origin") == "08:45"
+    assert page.inner_text("#pp-clock") == "09:45"
+    assert "75분" in page.inner_text("#pp-note")
+    assert page.is_disabled('[data-w="roll-apply"]')
+    initial = forecast()
+    assert len(initial) == 24
+    assert initial[0]["history_source"] == "simulated"
+    assert initial[-1]["b_mode"] == "H"
+    assert initial[0]["a_pulse_bpm"] != initial[0]["b_pulse_bpm"]
+    page.locator('[data-pp-at="30"]').click()
+    assert page.input_value("#pp-minute") == "30"
+    page.fill("#pp-minute", "95")
+    assert page.inner_text("#pp-clock") == "10:20"
+    page.locator("#pp-plot-0").click(position={"x": 5, "y": 10})
+    assert page.input_value("#pp-minute") == "5"
+    for mode in ["A", "T", "M", "H"]:
+        page.select_option("#pp-policy", mode)
+        out = forecast()
+        assert out[0]["b_mode"] == mode
+        for i, item in enumerate(out):
+            assert item["a_glucose_mg_dl"] == initial[i]["a_glucose_mg_dl"]
+            assert item["a_pulse_bpm"] == initial[i]["a_pulse_bpm"]
+    page.click('[data-pp-view="study"]')
+    assert "58.5%" in page.inner_text("#pp-evidence")
+    assert "26.9%" in page.inner_text("#pp-evidence")
+    page.click('[data-pp-study="120"]')
+    assert "84.5%" in page.inner_text("#pp-evidence")
+    page.click("#pp-history")
+    template = download("roll-template")
+    assert len(template.splitlines()) == 25
+    assert template.startswith(b"offset_min,glucose_mg_dl,pulse_bpm\r\n-120,,")
+    records = template.replace(b",,", b",110.5,83").replace(
+        b"-100,110.5,83", b"-100,,83"
+    )
+    upload(records)
+    page.wait_for_selector("#pp-reset:enabled")
+    assert "CSV" in page.inner_text("#pp-history")
+    external = forecast()
+    assert external[0]["history_source"] == "file"
+    assert external[0]["a_pulse_bpm"] != initial[0]["a_pulse_bpm"]
+    assert external[0]["a_glucose_mg_dl"] != initial[0]["a_glucose_mg_dl"]
+    upload(records + b"0,256,88\r\n")
+    page.wait_for_function(
+        "document.querySelector('#pp-message').innerText.includes('이전 기록')"
+    )
+    assert forecast() == external
+    page.click('[data-pp-view="study"]')
+    assert json.loads(download("roll-weight")) == rollout_assets.model()
+    page.click('[data-pp-view="file"]')
+    page.click("#pp-reset")
+    assert forecast() == initial
+    upload(records)
+    page.wait_for_selector("#pp-reset:enabled")
+    page.keyboard.press("Escape")
+    page.keyboard.press("p")
+    page.wait_for_selector("#pp-history")
+    assert "모의" in page.inner_text("#pp-history")
+    assert forecast() == initial
+    page.click("#pp-empty")
+    page.wait_for_selector('[data-w="roll-apply"]:enabled')
+    empty = forecast()
+    assert empty[0]["b_mode"] == "changed"
+    assert empty[0]["b_pulse_bpm"] != initial[0]["b_pulse_bpm"]
+    page.fill("#pp-input", "탄수화물 45g 먹고 30분 뒤 20분 걷기")
+    assert page.is_disabled('[data-w="roll-apply"]')
+    assert page.is_disabled('[data-w="roll-export"]')
+    page.press("#pp-input", "Enter")
+    page.wait_for_selector('[data-w="roll-apply"]:enabled')
+    assert "09:15" in page.inner_text("#pp-changes")
+    assert "45 g" in page.inner_text("#pp-changes")
+    assert "GRU" in page.inner_text("#pp-body")
+    meal = forecast()
+    page.click("#pp-numbers summary")
+    page.select_option("#pp-kind", "run")
+    page.fill("#pp-delay", "77")
+    page.fill("#pp-duration", "16")
+    page.check("#pp-stack")
+    page.click("#pp-numeric")
+    page.wait_for_selector('[data-w="roll-apply"]:enabled')
+    both = forecast()
+    assert meal[:15] == both[:15]
+    assert meal[15]["b_pulse_bpm"] != both[15]["b_pulse_bpm"]
+    page.fill("#pp-minute", "90")
+    hit("roll-apply")
+    page.wait_for_function("__HWM_STUDIO_API__.world.diagnostics().minute===135")
+    assert page.evaluate("__HWM_STUDIO_API__.world.diagnostics().paired")
+    hit("undo")
+    assert page.evaluate("__HWM_STUDIO_API__.world.diagnostics().minute===45")
+
+
+def test_paired_forecast_from_intervention_and_timed_urine_sample(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def hit(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    def width_ok():
+        assert page.evaluate("""() => [...document.querySelectorAll(
+          '#pp-lab,#pp-lab *,.w-dialog-body'
+        )].every(e=>!e.clientWidth||e.scrollWidth<=e.clientWidth+2)""")
+
+    assert page.locator(".w-jump [data-w=rollout-lab]").is_visible()
+    page.fill("#w-prompt", "지금부터 걷기를 멈추고 달리기 15분 혈당과 심박 예측")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector('[data-w="roll-apply"]:enabled')
+    assert page.locator("#pp-changes .pp-event").count() == 2
+    assert "걷기 중단" in page.inner_text("#pp-changes")
+    assert "달리기" in page.inner_text("#pp-changes")
+    page.select_option("#pp-mode", "add")
+    page.fill("#pp-input", "달리기 20분")
+    page.click("#pp-preview")
+    assert page.is_visible("#pp-issue")
+    assert page.is_disabled('[data-w="roll-apply"]')
+    page.keyboard.press("Escape")
+    hit("fork")
+    page.fill("#wf-input", "탄수화물 53g")
+    page.click("#wf-check")
+    page.wait_for_selector('[data-w="future-model"]:enabled')
+    hit("future-model")
+    page.wait_for_selector("#pp-plot-0 svg")
+    assert "53 g" in page.inner_text("#pp-changes")
+    page.keyboard.press("Escape")
+    page.fill("#w-prompt", "초코파이 한 상자 먹고 한 시간 뒤 소변 혈당과 심박 예측")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#pp-samples button:enabled")
+    assert "300 → 150 g" in page.inner_text("#pp-warning")
+    assert "84 → 60 g" in page.inner_text("#pp-warning")
+    assert "10:05" in page.inner_text("#pp-changes")
+    assert "+80분" in page.inner_text("#pp-samples")
+    assert "% w/v" in page.inner_text("#pp-samples")
+    assert page.evaluate("__HWM_STUDIO_API__.world.diagnostics().minute===45")
+    for width in [390, 320, 768, 1024, 1366]:
+        page.set_viewport_size({"width": width, "height": 780})
+        for sub in ["study", "file", "edit"]:
+            page.locator(f'[data-pp-view="{sub}"]').click()
+            width_ok()
+    page.set_viewport_size({"width": 390, "height": 844})
+    sample = page.inner_text("#pp-samples")
+    page.click("#pp-samples button")
+    page.wait_for_selector("#pf-specimen")
+    assert page.input_value("#pf-minute") == "125"
+    assert page.inner_text("#pf-concentration").split()[0] in sample
+    assert page.evaluate("__HWM_STUDIO_API__.world.diagnostics().paired")
+    page.keyboard.press("Escape")
+    assert page.evaluate("__HWM_STUDIO_API__.world.diagnostics().minute===125")

@@ -51,6 +51,7 @@
        <div class="wf-row wf-label wf-bottom"><b>${t('같은 시각의 신체 상태', 'Body at this time')}</b><span id="wf-count"></span></div>
        <div id="wf-table"></div>
        <div id="wf-note"></div>
+       ${V.btn('future-model', t('같은 일정으로 혈당과 심박 예측', 'Forecast glucose and pulse for this pair'), icon('chart', 15) + t('학습 모델로 2시간 예측', 'Two-hour model forecast'), 'w-roll-open', 'disabled')}
      </div>
     </div>`;
   }
@@ -111,6 +112,7 @@
     const source = st.result.current;
     const limit = source.n;
     const apply = dialog.querySelector('[data-w="future-apply"]');
+    const forecast = dialog.querySelector('[data-w="future-model"]');
     const stamp = (m) => l.at(st.start, m);
     const abort = new AbortController();
     const on = (el, type, fn) => el.addEventListener(type, fn, { signal: abort.signal });
@@ -319,7 +321,7 @@
       version++;
       busy = false;
       preview = null;
-      apply.disabled = true;
+      apply.disabled = forecast.disabled = true;
       $('check').disabled = false;
       $('check').removeAttribute('aria-busy');
       issue();
@@ -401,7 +403,7 @@
         tick = d.begin === null ? (trial.first ?? at) : d.when;
         changeList(plan.suggested, plan.assumptions);
         render();
-        apply.disabled = false;
+        apply.disabled = forecast.disabled = false;
         if (dialog.clientWidth < 700) $('output').scrollIntoView({ block: 'nearest' });
       } catch (e) {
         if (token !== version) return;
