@@ -245,7 +245,7 @@ def origins(start, signals, counts):
     return steps
 
 
-def recording(person, g, h, meals, activities, counts, movement=True):
+def recording(person, g, h, meals, activities, counts, movement=True, *, on_session=None):
     counts["sessions"] += 1
     if not g or not h:
         counts["empty"] += 1
@@ -262,6 +262,10 @@ def recording(person, g, h, meals, activities, counts, movement=True):
     counts["glucose_bins"] += len(g)
     counts["pulse_bins_in_span"] += int(np.isfinite(signals[:, 1]).sum())
     exo = logs(start, length, meals, activities, counts, movement)
+    if on_session is not None:
+        # Give chronological evaluation the full signal grid before complete-
+        # endpoint selection. The training windows below stay unchanged.
+        on_session(person, start, signals.copy())
     steps = origins(start, signals, counts)
     if not len(steps):
         counts["empty"] += 1
@@ -290,7 +294,7 @@ def join(items, counts):
     return data, dict(sorted(counts.items()))
 
 
-def brno(directory, download=False):
+def brno(directory, download=False, *, on_session=None):
     root = Path(directory).resolve() / "but-cgm"
     name = "SHA256SUMS.txt"
     manifest = source.verified(
@@ -342,7 +346,9 @@ def brno(directory, download=False):
             )
             for rel, raw in zip(daily, pool.map(get, daily), strict=True):
                 h.update(brno_pulse(rel, raw, counts))
-            items.append(recording(keys.index(f[:3]), g, h, meals, acts, counts))
+            items.append(
+                recording(keys.index(f[:3]), g, h, meals, acts, counts, on_session=on_session)
+            )
     return join(items, counts)
 
 
@@ -365,7 +371,7 @@ def wrist(raw, counts):
     return summarize(stamps, rates, counts)
 
 
-def external(directory, download=False):
+def external(directory, download=False, *, on_session=None):
     root = Path(directory).resolve()
     if root.is_relative_to(Path(__file__).resolve().parents[2]):
         raise ValueError("use a private folder outside this checkout")
@@ -409,5 +415,7 @@ def external(directory, download=False):
         )
         h = wrist(table("HR"), counts)
         meals = (tuple(r[k] for k in cols) for r in rows)
-        items.append(recording(i, g, h, meals, (), counts, movement=False))
+        items.append(
+            recording(i, g, h, meals, (), counts, movement=False, on_session=on_session)
+        )
     return join(items, counts)

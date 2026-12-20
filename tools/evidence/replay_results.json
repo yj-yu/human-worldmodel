@@ -1,0 +1,1936 @@
+{
+  "axis": [
+    "glucose",
+    "pulse"
+  ],
+  "brno": {
+    "delayed": {
+      "by_horizon": {
+        "120": {
+          "glucose": {
+            "all": {
+              "mae": {
+                "fixed": 12.69639,
+                "hold": 16.274147,
+                "linear": 12.282175,
+                "offset": 12.549583
+              },
+              "people": 56,
+              "scored": 18715
+            },
+            "early": {
+              "mae": {
+                "fixed": 14.275291,
+                "hold": 18.194601,
+                "linear": 14.259417,
+                "offset": 14.30283
+              },
+              "people": 56,
+              "scored": 3003
+            },
+            "later": {
+              "mae": {
+                "fixed": 12.386596,
+                "hold": 15.90965,
+                "linear": 11.893725,
+                "offset": 12.210416
+              },
+              "people": 56,
+              "scored": 15712
+            }
+          },
+          "pulse": {
+            "all": {
+              "mae": {
+                "fixed": 10.950046,
+                "hold": 14.045926,
+                "linear": 10.877798,
+                "offset": 10.986761
+              },
+              "people": 56,
+              "scored": 18515
+            },
+            "early": {
+              "mae": {
+                "fixed": 11.095061,
+                "hold": 14.629419,
+                "linear": 11.179586,
+                "offset": 11.13859
+              },
+              "people": 56,
+              "scored": 3007
+            },
+            "later": {
+              "mae": {
+                "fixed": 10.888648,
+                "hold": 13.889193,
+                "linear": 10.776135,
+                "offset": 10.915487
+              },
+              "people": 56,
+              "scored": 15508
+            }
+          }
+        },
+        "30": {
+          "glucose": {
+            "all": {
+              "mae": {
+                "fixed": 10.643234,
+                "hold": 12.616594,
+                "linear": 10.496549,
+                "offset": 10.605317
+              },
+              "people": 56,
+              "scored": 18887
+            },
+            "early": {
+              "mae": {
+                "fixed": 12.018539,
+                "hold": 14.383279,
+                "linear": 11.998132,
+                "offset": 12.038261
+              },
+              "people": 56,
+              "scored": 2880
+            },
+            "later": {
+              "mae": {
+                "fixed": 10.39026,
+                "hold": 12.273309,
+                "linear": 10.230184,
+                "offset": 10.35094
+              },
+              "people": 56,
+              "scored": 16007
+            }
+          },
+          "pulse": {
+            "all": {
+              "mae": {
+                "fixed": 8.239293,
+                "hold": 8.905701,
+                "linear": 8.292625,
+                "offset": 8.303886
+              },
+              "people": 56,
+              "scored": 18909
+            },
+            "early": {
+              "mae": {
+                "fixed": 8.650306,
+                "hold": 9.638327,
+                "linear": 8.707026,
+                "offset": 8.694007
+              },
+              "people": 56,
+              "scored": 2880
+            },
+            "later": {
+              "mae": {
+                "fixed": 8.134516,
+                "hold": 8.735882,
+                "linear": 8.180918,
+                "offset": 8.200318
+              },
+              "people": 56,
+              "scored": 16029
+            }
+          }
+        },
+        "60": {
+          "glucose": {
+            "all": {
+              "mae": {
+                "fixed": 11.772067,
+                "hold": 14.538339,
+                "linear": 11.58284,
+                "offset": 11.700169
+              },
+              "people": 56,
+              "scored": 18818
+            },
+            "early": {
+              "mae": {
+                "fixed": 13.169062,
+                "hold": 16.222119,
+                "linear": 13.188047,
+                "offset": 13.185437
+              },
+              "people": 56,
+              "scored": 2916
+            },
+            "later": {
+              "mae": {
+                "fixed": 11.519386,
+                "hold": 14.248325,
+                "linear": 11.290644,
+                "offset": 11.437103
+              },
+              "people": 56,
+              "scored": 15902
+            }
+          },
+          "pulse": {
+            "all": {
+              "mae": {
+                "fixed": 9.713385,
+                "hold": 11.216629,
+                "linear": 9.751497,
+                "offset": 9.766698
+              },
+              "people": 56,
+              "scored": 18749
+            },
+            "early": {
+              "mae": {
+                "fixed": 10.219701,
+                "hold": 12.165616,
+                "linear": 10.284981,
+                "offset": 10.243889
+              },
+              "people": 56,
+              "scored": 2919
+            },
+            "later": {
+              "mae": {
+                "fixed": 9.588276,
+                "hold": 10.999831,
+                "linear": 9.614104,
+                "offset": 9.641986
+              },
+              "people": 56,
+              "scored": 15830
+            }
+          }
+        }
+      },
+      "counts": {
+        "candidates": 28708,
+        "issued": 19182,
+        "no_last_pair": 8919,
+        "people": 56,
+        "sessions": 60,
+        "short_history": 607,
+        "updates": [
+          452231,
+          450332
+        ]
+      },
+      "eligible_people": 56,
+      "excluded_people": 0,
+      "methods": {
+        "fixed": {
+          "by_horizon": [
+            [
+              10.643234,
+              8.239293
+            ],
+            [
+              11.772067,
+              9.713385
+            ],
+            [
+              12.69639,
+              10.950046
+            ]
+          ],
+          "joint": 0.613739,
+          "mae": [
+            11.703897,
+            9.634241
+          ]
+        },
+        "hold": {
+          "by_horizon": [
+            [
+              12.616594,
+              8.905701
+            ],
+            [
+              14.538339,
+              11.216629
+            ],
+            [
+              16.274147,
+              14.045926
+            ]
+          ],
+          "joint": 0.741556,
+          "mae": [
+            14.47636,
+            11.389419
+          ]
+        },
+        "linear": {
+          "by_horizon": [
+            [
+              10.496549,
+              8.292625
+            ],
+            [
+              11.58284,
+              9.751497
+            ],
+            [
+              12.282175,
+              10.877798
+            ]
+          ],
+          "joint": 0.607701,
+          "mae": [
+            11.453855,
+            9.64064
+          ]
+        },
+        "offset": {
+          "by_horizon": [
+            [
+              10.605317,
+              8.303886
+            ],
+            [
+              11.700169,
+              9.766698
+            ],
+            [
+              12.549583,
+              10.986761
+            ]
+          ],
+          "joint": 0.613318,
+          "mae": [
+            11.618356,
+            9.685782
+          ]
+        }
+      },
+      "paired": {
+        "linear-fixed": {
+          "glucose": {
+            "delta": -0.250043,
+            "improved": 41,
+            "interval": [
+              -0.350933,
+              -0.153693
+            ],
+            "tied": 0
+          },
+          "horizon_mae_delta": [
+            [
+              -0.146685,
+              0.053332
+            ],
+            [
+              -0.189228,
+              0.038112
+            ],
+            [
+              -0.414215,
+              -0.072248
+            ]
+          ],
+          "joint": {
+            "delta": -0.006038,
+            "improved": 35,
+            "interval": [
+              -0.010958,
+              -0.001592
+            ],
+            "tied": 0
+          },
+          "pulse": {
+            "delta": 0.006399,
+            "improved": 19,
+            "interval": [
+              -0.116984,
+              0.112324
+            ],
+            "tied": 0
+          }
+        },
+        "linear-hold": {
+          "glucose": {
+            "delta": -3.022506,
+            "improved": 56,
+            "interval": [
+              -3.240418,
+              -2.810983
+            ],
+            "tied": 0
+          },
+          "horizon_mae_delta": [
+            [
+              -2.120046,
+              -0.613076
+            ],
+            [
+              -2.9555,
+              -1.465133
+            ],
+            [
+              -3.991972,
+              -3.168128
+            ]
+          ],
+          "joint": {
+            "delta": -0.133855,
+            "improved": 56,
+            "interval": [
+              -0.141717,
+              -0.126027
+            ],
+            "tied": 0
+          },
+          "pulse": {
+            "delta": -1.748779,
+            "improved": 55,
+            "interval": [
+              -1.911977,
+              -1.589012
+            ],
+            "tied": 0
+          }
+        },
+        "linear-offset": {
+          "glucose": {
+            "delta": -0.164502,
+            "improved": 40,
+            "interval": [
+              -0.241001,
+              -0.093781
+            ],
+            "tied": 0
+          },
+          "horizon_mae_delta": [
+            [
+              -0.108768,
+              -0.011262
+            ],
+            [
+              -0.117329,
+              -0.015201
+            ],
+            [
+              -0.267408,
+              -0.108964
+            ]
+          ],
+          "joint": {
+            "delta": -0.005617,
+            "improved": 35,
+            "interval": [
+              -0.009321,
+              -0.002383
+            ],
+            "tied": 0
+          },
+          "pulse": {
+            "delta": -0.045142,
+            "improved": 26,
+            "interval": [
+              -0.132454,
+              0.025467
+            ],
+            "tied": 0
+          }
+        },
+        "offset-fixed": {
+          "glucose": {
+            "delta": -0.085541,
+            "improved": 30,
+            "interval": [
+              -0.17384,
+              -0.0061
+            ],
+            "tied": 0
+          },
+          "horizon_mae_delta": [
+            [
+              -0.037917,
+              0.064593
+            ],
+            [
+              -0.071899,
+              0.053313
+            ],
+            [
+              -0.146807,
+              0.036716
+            ]
+          ],
+          "joint": {
+            "delta": -0.00042,
+            "improved": 24,
+            "interval": [
+              -0.003637,
+              0.002534
+            ],
+            "tied": 0
+          },
+          "pulse": {
+            "delta": 0.051541,
+            "improved": 12,
+            "interval": [
+              -0.01615,
+              0.112019
+            ],
+            "tied": 0
+          }
+        }
+      }
+    },
+    "immediate": {
+      "by_horizon": {
+        "120": {
+          "glucose": {
+            "all": {
+              "mae": {
+                "fixed": 12.656359,
+                "hold": 16.312753,
+                "linear": 12.231617,
+                "offset": 12.515226
+              },
+              "people": 56,
+              "scored": 23504
+            },
+            "early": {
+              "mae": {
+                "fixed": 14.081791,
+                "hold": 17.83407,
+                "linear": 14.209322,
+                "offset": 14.155044
+              },
+              "people": 56,
+              "scored": 3055
+            },
+            "later": {
+              "mae": {
+                "fixed": 12.441335,
+                "hold": 16.095249,
+                "linear": 11.935336,
+                "offset": 12.274405
+              },
+              "people": 56,
+              "scored": 20449
+            }
+          },
+          "pulse": {
+            "all": {
+              "mae": {
+                "fixed": 10.985353,
+                "hold": 14.037518,
+                "linear": 10.91367,
+                "offset": 11.014783
+              },
+              "people": 56,
+              "scored": 23269
+            },
+            "early": {
+              "mae": {
+                "fixed": 11.181814,
+                "hold": 14.675898,
+                "linear": 11.324935,
+                "offset": 11.210684
+              },
+              "people": 56,
+              "scored": 3060
+            },
+            "later": {
+              "mae": {
+                "fixed": 10.9382,
+                "hold": 13.925802,
+                "linear": 10.823984,
+                "offset": 10.956583
+              },
+              "people": 56,
+              "scored": 20209
+            }
+          }
+        },
+        "30": {
+          "glucose": {
+            "all": {
+              "mae": {
+                "fixed": 10.63296,
+                "hold": 12.639445,
+                "linear": 10.477506,
+                "offset": 10.60866
+              },
+              "people": 56,
+              "scored": 23724
+            },
+            "early": {
+              "mae": {
+                "fixed": 11.917698,
+                "hold": 14.408974,
+                "linear": 11.957089,
+                "offset": 11.972754
+              },
+              "people": 56,
+              "scored": 2880
+            },
+            "later": {
+              "mae": {
+                "fixed": 10.461401,
+                "hold": 12.384427,
+                "linear": 10.282723,
+                "offset": 10.429893
+              },
+              "people": 56,
+              "scored": 20844
+            }
+          },
+          "pulse": {
+            "all": {
+              "mae": {
+                "fixed": 8.221971,
+                "hold": 8.877359,
+                "linear": 8.270971,
+                "offset": 8.273329
+              },
+              "people": 56,
+              "scored": 23744
+            },
+            "early": {
+              "mae": {
+                "fixed": 8.536816,
+                "hold": 9.490752,
+                "linear": 8.615611,
+                "offset": 8.568673
+              },
+              "people": 56,
+              "scored": 2880
+            },
+            "later": {
+              "mae": {
+                "fixed": 8.156136,
+                "hold": 8.767489,
+                "linear": 8.196639,
+                "offset": 8.207505
+              },
+              "people": 56,
+              "scored": 20864
+            }
+          }
+        },
+        "60": {
+          "glucose": {
+            "all": {
+              "mae": {
+                "fixed": 11.68635,
+                "hold": 14.492402,
+                "linear": 11.477825,
+                "offset": 11.605335
+              },
+              "people": 56,
+              "scored": 23629
+            },
+            "early": {
+              "mae": {
+                "fixed": 12.960432,
+                "hold": 15.968143,
+                "linear": 13.084159,
+                "offset": 13.012478
+              },
+              "people": 56,
+              "scored": 2939
+            },
+            "later": {
+              "mae": {
+                "fixed": 11.512931,
+                "hold": 14.296373,
+                "linear": 11.263329,
+                "offset": 11.418259
+              },
+              "people": 56,
+              "scored": 20690
+            }
+          },
+          "pulse": {
+            "all": {
+              "mae": {
+                "fixed": 9.691807,
+                "hold": 11.170997,
+                "linear": 9.736933,
+                "offset": 9.741442
+              },
+              "people": 56,
+              "scored": 23567
+            },
+            "early": {
+              "mae": {
+                "fixed": 10.061914,
+                "hold": 11.884915,
+                "linear": 10.189084,
+                "offset": 10.081619
+              },
+              "people": 56,
+              "scored": 2940
+            },
+            "later": {
+              "mae": {
+                "fixed": 9.618956,
+                "hold": 11.052734,
+                "linear": 9.646206,
+                "offset": 9.666792
+              },
+              "people": 56,
+              "scored": 20627
+            }
+          }
+        }
+      },
+      "counts": {
+        "candidates": 28708,
+        "issued": 24083,
+        "no_last_pair": 3976,
+        "people": 56,
+        "sessions": 60,
+        "short_history": 649,
+        "updates": [
+          567751,
+          565724
+        ]
+      },
+      "eligible_people": 56,
+      "excluded_people": 0,
+      "methods": {
+        "fixed": {
+          "by_horizon": [
+            [
+              10.63296,
+              8.221971
+            ],
+            [
+              11.68635,
+              9.691807
+            ],
+            [
+              12.656359,
+              10.985353
+            ]
+          ],
+          "joint": 0.612565,
+          "mae": [
+            11.658556,
+            9.633044
+          ]
+        },
+        "hold": {
+          "by_horizon": [
+            [
+              12.639445,
+              8.877359
+            ],
+            [
+              14.492402,
+              11.170997
+            ],
+            [
+              16.312753,
+              14.037518
+            ]
+          ],
+          "joint": 0.74077,
+          "mae": [
+            14.481533,
+            11.361958
+          ]
+        },
+        "linear": {
+          "by_horizon": [
+            [
+              10.477506,
+              8.270971
+            ],
+            [
+              11.477825,
+              9.736933
+            ],
+            [
+              12.231617,
+              10.91367
+            ]
+          ],
+          "joint": 0.606242,
+          "mae": [
+            11.39565,
+            9.640525
+          ]
+        },
+        "offset": {
+          "by_horizon": [
+            [
+              10.60866,
+              8.273329
+            ],
+            [
+              11.605335,
+              9.741442
+            ],
+            [
+              12.515226,
+              11.014783
+            ]
+          ],
+          "joint": 0.611961,
+          "mae": [
+            11.576407,
+            9.676518
+          ]
+        }
+      },
+      "paired": {
+        "linear-fixed": {
+          "glucose": {
+            "delta": -0.262907,
+            "improved": 44,
+            "interval": [
+              -0.361728,
+              -0.167678
+            ],
+            "tied": 0
+          },
+          "horizon_mae_delta": [
+            [
+              -0.155454,
+              0.049001
+            ],
+            [
+              -0.208524,
+              0.045126
+            ],
+            [
+              -0.424742,
+              -0.071683
+            ]
+          ],
+          "joint": {
+            "delta": -0.006323,
+            "improved": 34,
+            "interval": [
+              -0.011343,
+              -0.001693
+            ],
+            "tied": 0
+          },
+          "pulse": {
+            "delta": 0.007481,
+            "improved": 23,
+            "interval": [
+              -0.118159,
+              0.116501
+            ],
+            "tied": 0
+          }
+        },
+        "linear-hold": {
+          "glucose": {
+            "delta": -3.085884,
+            "improved": 56,
+            "interval": [
+              -3.301222,
+              -2.875198
+            ],
+            "tied": 0
+          },
+          "horizon_mae_delta": [
+            [
+              -2.161939,
+              -0.606387
+            ],
+            [
+              -3.014576,
+              -1.434064
+            ],
+            [
+              -4.081135,
+              -3.123848
+            ]
+          ],
+          "joint": {
+            "delta": -0.134528,
+            "improved": 56,
+            "interval": [
+              -0.142521,
+              -0.126658
+            ],
+            "tied": 0
+          },
+          "pulse": {
+            "delta": -1.721433,
+            "improved": 55,
+            "interval": [
+              -1.874016,
+              -1.569865
+            ],
+            "tied": 0
+          }
+        },
+        "linear-offset": {
+          "glucose": {
+            "delta": -0.180757,
+            "improved": 40,
+            "interval": [
+              -0.260094,
+              -0.108633
+            ],
+            "tied": 0
+          },
+          "horizon_mae_delta": [
+            [
+              -0.131154,
+              -0.002358
+            ],
+            [
+              -0.127509,
+              -0.004509
+            ],
+            [
+              -0.283609,
+              -0.101113
+            ]
+          ],
+          "joint": {
+            "delta": -0.005719,
+            "improved": 36,
+            "interval": [
+              -0.009468,
+              -0.002455
+            ],
+            "tied": 0
+          },
+          "pulse": {
+            "delta": -0.035993,
+            "improved": 25,
+            "interval": [
+              -0.122015,
+              0.033697
+            ],
+            "tied": 0
+          }
+        },
+        "offset-fixed": {
+          "glucose": {
+            "delta": -0.08215,
+            "improved": 29,
+            "interval": [
+              -0.167156,
+              -0.005194
+            ],
+            "tied": 0
+          },
+          "horizon_mae_delta": [
+            [
+              -0.024301,
+              0.051358
+            ],
+            [
+              -0.081015,
+              0.049635
+            ],
+            [
+              -0.141133,
+              0.02943
+            ]
+          ],
+          "joint": {
+            "delta": -0.000605,
+            "improved": 23,
+            "interval": [
+              -0.003943,
+              0.002471
+            ],
+            "tied": 0
+          },
+          "pulse": {
+            "delta": 0.043474,
+            "improved": 14,
+            "interval": [
+              -0.03077,
+              0.109084
+            ],
+            "tied": 0
+          }
+        }
+      }
+    },
+    "weights": [
+      "4ba8b98e83438f0dad7fbf33877b000542dda4c7a50be279c4e7c6df472b225e",
+      "e57dcaea041442e698d4144e9be42a6a038d11cbe75d7e760c6b779167686367",
+      "556c8540b8a5b46568a4c07bab4c1bb9d9389c35f93fc0d40d275fe9572e4d14",
+      "130723e1fc24f109629bb242889fc927e73bf99509483b34b57965da8292e8b4",
+      "46293851327c7db653745576521abbc9e181239d9583b63a6a2f07e695fa2b4b",
+      "f9d4a7a968a8b839701559532140da210139f28892aa99f70e3bec08bce4fdaa",
+      "973cf40a0fa84306f6aa4dbf8993800aabadb79ac23fd797c513e272b453c0c2"
+    ]
+  },
+  "credit": [
+    "Sensor replay of \u0160aclov\u00e1 et al., BUT CGM v1.0.0, PhysioNet, doi:10.13026/hv8f-3w60 (CC BY 4.0).",
+    "Sensor replay of Cho, Kim, Bent and Dunn, BIG IDEAs Lab v1.1.3, PhysioNet, doi:10.13026/aw6y-fc44 (ODC-By 1.0)."
+  ],
+  "duke": {
+    "delayed": {
+      "by_horizon": {
+        "120": {
+          "glucose": {
+            "all": {
+              "mae": {
+                "fixed": 14.865095,
+                "hold": 17.602099,
+                "linear": 13.92667,
+                "offset": 14.690371
+              },
+              "people": 15,
+              "scored": 3316
+            },
+            "early": {
+              "mae": {
+                "fixed": 14.099405,
+                "hold": 17.044815,
+                "linear": 14.239126,
+                "offset": 14.216647
+              },
+              "people": 15,
+              "scored": 751
+            },
+            "later": {
+              "mae": {
+                "fixed": 15.217343,
+                "hold": 17.871291,
+                "linear": 13.690888,
+                "offset": 14.964574
+              },
+              "people": 15,
+              "scored": 2565
+            }
+          },
+          "pulse": {
+            "all": {
+              "mae": {
+                "fixed": 9.081569,
+                "hold": 11.199088,
+                "linear": 8.647674,
+                "offset": 8.939397
+              },
+              "people": 15,
+              "scored": 3161
+            },
+            "early": {
+              "mae": {
+                "fixed": 8.633516,
+                "hold": 10.482851,
+                "linear": 8.299203,
+                "offset": 8.502261
+              },
+              "people": 15,
+              "scored": 751
+            },
+            "later": {
+              "mae": {
+                "fixed": 8.560656,
+                "hold": 11.135277,
+                "linear": 8.422535,
+                "offset": 8.640967
+              },
+              "people": 15,
+              "scored": 2410
+            }
+          }
+        },
+        "30": {
+          "glucose": {
+            "all": {
+              "mae": {
+                "fixed": 10.674558,
+                "hold": 10.263236,
+                "linear": 9.7809,
+                "offset": 10.578027
+              },
+              "people": 15,
+              "scored": 3363
+            },
+            "early": {
+              "mae": {
+                "fixed": 10.936741,
+                "hold": 11.090278,
+                "linear": 10.62187,
+                "offset": 10.902987
+              },
+              "people": 15,
+              "scored": 720
+            },
+            "later": {
+              "mae": {
+                "fixed": 10.468691,
+                "hold": 9.91812,
+                "linear": 9.442239,
+                "offset": 10.378353
+              },
+              "people": 15,
+              "scored": 2643
+            }
+          },
+          "pulse": {
+            "all": {
+              "mae": {
+                "fixed": 7.514758,
+                "hold": 8.911143,
+                "linear": 7.494778,
+                "offset": 7.546968
+              },
+              "people": 15,
+              "scored": 3293
+            },
+            "early": {
+              "mae": {
+                "fixed": 7.24611,
+                "hold": 8.872778,
+                "linear": 7.23907,
+                "offset": 7.270668
+              },
+              "people": 15,
+              "scored": 720
+            },
+            "later": {
+              "mae": {
+                "fixed": 7.401016,
+                "hold": 8.738759,
+                "linear": 7.487966,
+                "offset": 7.511948
+              },
+              "people": 15,
+              "scored": 2573
+            }
+          }
+        },
+        "60": {
+          "glucose": {
+            "all": {
+              "mae": {
+                "fixed": 13.270142,
+                "hold": 14.395863,
+                "linear": 12.476454,
+                "offset": 13.084949
+              },
+              "people": 15,
+              "scored": 3347
+            },
+            "early": {
+              "mae": {
+                "fixed": 12.990293,
+                "hold": 15.047562,
+                "linear": 12.886306,
+                "offset": 12.942762
+              },
+              "people": 15,
+              "scored": 733
+            },
+            "later": {
+              "mae": {
+                "fixed": 13.245148,
+                "hold": 14.076065,
+                "linear": 12.264947,
+                "offset": 13.023941
+              },
+              "people": 15,
+              "scored": 2614
+            }
+          },
+          "pulse": {
+            "all": {
+              "mae": {
+                "fixed": 8.135982,
+                "hold": 9.945257,
+                "linear": 8.005108,
+                "offset": 8.117807
+              },
+              "people": 15,
+              "scored": 3241
+            },
+            "early": {
+              "mae": {
+                "fixed": 8.006441,
+                "hold": 9.648406,
+                "linear": 7.885236,
+                "offset": 7.957025
+              },
+              "people": 15,
+              "scored": 733
+            },
+            "later": {
+              "mae": {
+                "fixed": 7.86377,
+                "hold": 9.785992,
+                "linear": 7.978968,
+                "offset": 7.994798
+              },
+              "people": 15,
+              "scored": 2508
+            }
+          }
+        }
+      },
+      "counts": {
+        "candidates": 5910,
+        "issued": 3388,
+        "no_last_pair": 2284,
+        "people": 15,
+        "sessions": 15,
+        "short_history": 238,
+        "updates": [
+          80254,
+          77806
+        ]
+      },
+      "eligible_people": 15,
+      "excluded_people": 0,
+      "methods": {
+        "fixed": {
+          "by_horizon": [
+            [
+              10.674558,
+              7.514758
+            ],
+            [
+              13.270142,
+              8.135982
+            ],
+            [
+              14.865095,
+              9.081569
+            ]
+          ],
+          "joint": 0.598218,
+          "mae": [
+            12.936598,
+            8.244103
+          ]
+        },
+        "hold": {
+          "by_horizon": [
+            [
+              10.263236,
+              8.911143
+            ],
+            [
+              14.395863,
+              9.945257
+            ],
+            [
+              17.602099,
+              11.199088
+            ]
+          ],
+          "joint": 0.686127,
+          "mae": [
+            14.087066,
+            10.018496
+          ]
+        },
+        "linear": {
+          "by_horizon": [
+            [
+              9.7809,
+              7.494778
+            ],
+            [
+              12.476454,
+              8.005108
+            ],
+            [
+              13.92667,
+              8.647674
+            ]
+          ],
+          "joint": 0.56984,
+          "mae": [
+            12.061341,
+            8.049187
+          ]
+        },
+        "offset": {
+          "by_horizon": [
+            [
+              10.578027,
+              7.546968
+            ],
+            [
+              13.084949,
+              8.117807
+            ],
+            [
+              14.690371,
+              8.939397
+            ]
+          ],
+          "joint": 0.592991,
+          "mae": [
+            12.784449,
+            8.20139
+          ]
+        }
+      },
+      "paired": {
+        "linear-fixed": {
+          "glucose": {
+            "delta": -0.875257,
+            "improved": 14,
+            "interval": [
+              -1.187368,
+              -0.572163
+            ],
+            "tied": 0
+          },
+          "horizon_mae_delta": [
+            [
+              -0.893658,
+              -0.019979
+            ],
+            [
+              -0.793688,
+              -0.130873
+            ],
+            [
+              -0.938425,
+              -0.433896
+            ]
+          ],
+          "joint": {
+            "delta": -0.028379,
+            "improved": 14,
+            "interval": [
+              -0.036702,
+              -0.020108
+            ],
+            "tied": 0
+          },
+          "pulse": {
+            "delta": -0.194916,
+            "improved": 11,
+            "interval": [
+              -0.431983,
+              -0.038808
+            ],
+            "tied": 0
+          }
+        },
+        "linear-hold": {
+          "glucose": {
+            "delta": -2.025725,
+            "improved": 15,
+            "interval": [
+              -2.454449,
+              -1.597602
+            ],
+            "tied": 0
+          },
+          "horizon_mae_delta": [
+            [
+              -0.482336,
+              -1.416364
+            ],
+            [
+              -1.919409,
+              -1.940149
+            ],
+            [
+              -3.67543,
+              -2.551414
+            ]
+          ],
+          "joint": {
+            "delta": -0.116287,
+            "improved": 15,
+            "interval": [
+              -0.130388,
+              -0.101261
+            ],
+            "tied": 0
+          },
+          "pulse": {
+            "delta": -1.969309,
+            "improved": 15,
+            "interval": [
+              -2.331334,
+              -1.580937
+            ],
+            "tied": 0
+          }
+        },
+        "linear-offset": {
+          "glucose": {
+            "delta": -0.723108,
+            "improved": 15,
+            "interval": [
+              -0.965192,
+              -0.485852
+            ],
+            "tied": 0
+          },
+          "horizon_mae_delta": [
+            [
+              -0.797127,
+              -0.052189
+            ],
+            [
+              -0.608495,
+              -0.112698
+            ],
+            [
+              -0.763701,
+              -0.291723
+            ]
+          ],
+          "joint": {
+            "delta": -0.023151,
+            "improved": 15,
+            "interval": [
+              -0.02997,
+              -0.016368
+            ],
+            "tied": 0
+          },
+          "pulse": {
+            "delta": -0.152204,
+            "improved": 12,
+            "interval": [
+              -0.277134,
+              -0.057957
+            ],
+            "tied": 0
+          }
+        },
+        "offset-fixed": {
+          "glucose": {
+            "delta": -0.152149,
+            "improved": 10,
+            "interval": [
+              -0.350797,
+              0.018418
+            ],
+            "tied": 0
+          },
+          "horizon_mae_delta": [
+            [
+              -0.096531,
+              0.03221
+            ],
+            [
+              -0.185193,
+              -0.018175
+            ],
+            [
+              -0.174723,
+              -0.142172
+            ]
+          ],
+          "joint": {
+            "delta": -0.005227,
+            "improved": 9,
+            "interval": [
+              -0.010968,
+              -0.000157
+            ],
+            "tied": 0
+          },
+          "pulse": {
+            "delta": -0.042712,
+            "improved": 6,
+            "interval": [
+              -0.164023,
+              0.042359
+            ],
+            "tied": 0
+          }
+        }
+      }
+    },
+    "immediate": {
+      "by_horizon": {
+        "120": {
+          "glucose": {
+            "all": {
+              "mae": {
+                "fixed": 15.024387,
+                "hold": 17.653823,
+                "linear": 14.022491,
+                "offset": 14.835042
+              },
+              "people": 15,
+              "scored": 4165
+            },
+            "early": {
+              "mae": {
+                "fixed": 14.511008,
+                "hold": 17.576575,
+                "linear": 14.663756,
+                "offset": 14.650425
+              },
+              "people": 15,
+              "scored": 764
+            },
+            "later": {
+              "mae": {
+                "fixed": 15.172499,
+                "hold": 17.436496,
+                "linear": 13.906208,
+                "offset": 14.919001
+              },
+              "people": 15,
+              "scored": 3401
+            }
+          },
+          "pulse": {
+            "all": {
+              "mae": {
+                "fixed": 9.052602,
+                "hold": 11.153531,
+                "linear": 8.616025,
+                "offset": 8.941684
+              },
+              "people": 15,
+              "scored": 3973
+            },
+            "early": {
+              "mae": {
+                "fixed": 9.237764,
+                "hold": 10.861699,
+                "linear": 8.742598,
+                "offset": 9.019574
+              },
+              "people": 15,
+              "scored": 759
+            },
+            "later": {
+              "mae": {
+                "fixed": 8.467781,
+                "hold": 11.044181,
+                "linear": 8.450561,
+                "offset": 8.592487
+              },
+              "people": 15,
+              "scored": 3214
+            }
+          }
+        },
+        "30": {
+          "glucose": {
+            "all": {
+              "mae": {
+                "fixed": 10.721825,
+                "hold": 10.336038,
+                "linear": 9.814006,
+                "offset": 10.594391
+              },
+              "people": 15,
+              "scored": 4226
+            },
+            "early": {
+              "mae": {
+                "fixed": 11.054613,
+                "hold": 11.172222,
+                "linear": 10.688286,
+                "offset": 11.000848
+              },
+              "people": 15,
+              "scored": 720
+            },
+            "later": {
+              "mae": {
+                "fixed": 10.51017,
+                "hold": 9.98679,
+                "linear": 9.498794,
+                "offset": 10.36307
+              },
+              "people": 15,
+              "scored": 3506
+            }
+          },
+          "pulse": {
+            "all": {
+              "mae": {
+                "fixed": 7.521476,
+                "hold": 8.915578,
+                "linear": 7.451543,
+                "offset": 7.552719
+              },
+              "people": 15,
+              "scored": 4140
+            },
+            "early": {
+              "mae": {
+                "fixed": 7.725633,
+                "hold": 9.341229,
+                "linear": 7.66055,
+                "offset": 7.73657
+              },
+              "people": 15,
+              "scored": 720
+            },
+            "later": {
+              "mae": {
+                "fixed": 7.391515,
+                "hold": 8.787479,
+                "linear": 7.394312,
+                "offset": 7.450424
+              },
+              "people": 15,
+              "scored": 3420
+            }
+          }
+        },
+        "60": {
+          "glucose": {
+            "all": {
+              "mae": {
+                "fixed": 13.301161,
+                "hold": 14.318698,
+                "linear": 12.429307,
+                "offset": 13.081279
+              },
+              "people": 15,
+              "scored": 4202
+            },
+            "early": {
+              "mae": {
+                "fixed": 13.28006,
+                "hold": 15.118367,
+                "linear": 13.164175,
+                "offset": 13.296725
+              },
+              "people": 15,
+              "scored": 735
+            },
+            "later": {
+              "mae": {
+                "fixed": 13.141938,
+                "hold": 13.939196,
+                "linear": 12.128842,
+                "offset": 12.874237
+              },
+              "people": 15,
+              "scored": 3467
+            }
+          },
+          "pulse": {
+            "all": {
+              "mae": {
+                "fixed": 8.114961,
+                "hold": 9.892928,
+                "linear": 7.973894,
+                "offset": 8.09816
+              },
+              "people": 15,
+              "scored": 4066
+            },
+            "early": {
+              "mae": {
+                "fixed": 8.147285,
+                "hold": 9.91168,
+                "linear": 7.949305,
+                "offset": 8.057836
+              },
+              "people": 15,
+              "scored": 735
+            },
+            "later": {
+              "mae": {
+                "fixed": 7.853317,
+                "hold": 9.666427,
+                "linear": 7.875345,
+                "offset": 7.914643
+              },
+              "people": 15,
+              "scored": 3331
+            }
+          }
+        }
+      },
+      "counts": {
+        "candidates": 5910,
+        "issued": 4256,
+        "no_last_pair": 1373,
+        "people": 15,
+        "sessions": 15,
+        "short_history": 281,
+        "updates": [
+          100828,
+          97756
+        ]
+      },
+      "eligible_people": 15,
+      "excluded_people": 0,
+      "methods": {
+        "fixed": {
+          "by_horizon": [
+            [
+              10.721825,
+              7.521476
+            ],
+            [
+              13.301161,
+              8.114961
+            ],
+            [
+              15.024387,
+              9.052602
+            ]
+          ],
+          "joint": 0.599717,
+          "mae": [
+            13.015791,
+            8.22968
+          ]
+        },
+        "hold": {
+          "by_horizon": [
+            [
+              10.336038,
+              8.915578
+            ],
+            [
+              14.318698,
+              9.892928
+            ],
+            [
+              17.653823,
+              11.153531
+            ]
+          ],
+          "joint": 0.685483,
+          "mae": [
+            14.102853,
+            9.987346
+          ]
+        },
+        "linear": {
+          "by_horizon": [
+            [
+              9.814006,
+              7.451543
+            ],
+            [
+              12.429307,
+              7.973894
+            ],
+            [
+              14.022491,
+              8.616025
+            ]
+          ],
+          "joint": 0.569342,
+          "mae": [
+            12.088601,
+            8.013821
+          ]
+        },
+        "offset": {
+          "by_horizon": [
+            [
+              10.594391,
+              7.552719
+            ],
+            [
+              13.081279,
+              8.09816
+            ],
+            [
+              14.835042,
+              8.941684
+            ]
+          ],
+          "joint": 0.594173,
+          "mae": [
+            12.836904,
+            8.197521
+          ]
+        }
+      },
+      "paired": {
+        "linear-fixed": {
+          "glucose": {
+            "delta": -0.92719,
+            "improved": 14,
+            "interval": [
+              -1.270692,
+              -0.6049
+            ],
+            "tied": 0
+          },
+          "horizon_mae_delta": [
+            [
+              -0.907819,
+              -0.069933
+            ],
+            [
+              -0.871854,
+              -0.141067
+            ],
+            [
+              -1.001896,
+              -0.436577
+            ]
+          ],
+          "joint": {
+            "delta": -0.030375,
+            "improved": 14,
+            "interval": [
+              -0.038949,
+              -0.021906
+            ],
+            "tied": 0
+          },
+          "pulse": {
+            "delta": -0.215859,
+            "improved": 11,
+            "interval": [
+              -0.475543,
+              -0.0468
+            ],
+            "tied": 0
+          }
+        },
+        "linear-hold": {
+          "glucose": {
+            "delta": -2.014252,
+            "improved": 15,
+            "interval": [
+              -2.412196,
+              -1.619762
+            ],
+            "tied": 0
+          },
+          "horizon_mae_delta": [
+            [
+              -0.522032,
+              -1.464035
+            ],
+            [
+              -1.889391,
+              -1.919034
+            ],
+            [
+              -3.631333,
+              -2.537506
+            ]
+          ],
+          "joint": {
+            "delta": -0.11614,
+            "improved": 15,
+            "interval": [
+              -0.131628,
+              -0.099654
+            ],
+            "tied": 0
+          },
+          "pulse": {
+            "delta": -1.973525,
+            "improved": 15,
+            "interval": [
+              -2.3785,
+              -1.541175
+            ],
+            "tied": 0
+          }
+        },
+        "linear-offset": {
+          "glucose": {
+            "delta": -0.748302,
+            "improved": 15,
+            "interval": [
+              -0.992616,
+              -0.509027
+            ],
+            "tied": 0
+          },
+          "horizon_mae_delta": [
+            [
+              -0.780385,
+              -0.101176
+            ],
+            [
+              -0.651971,
+              -0.124266
+            ],
+            [
+              -0.812551,
+              -0.325659
+            ]
+          ],
+          "joint": {
+            "delta": -0.024831,
+            "improved": 15,
+            "interval": [
+              -0.031357,
+              -0.018199
+            ],
+            "tied": 0
+          },
+          "pulse": {
+            "delta": -0.1837,
+            "improved": 12,
+            "interval": [
+              -0.315046,
+              -0.081409
+            ],
+            "tied": 0
+          }
+        },
+        "offset-fixed": {
+          "glucose": {
+            "delta": -0.178887,
+            "improved": 10,
+            "interval": [
+              -0.415114,
+              0.0223
+            ],
+            "tied": 0
+          },
+          "horizon_mae_delta": [
+            [
+              -0.127434,
+              0.031243
+            ],
+            [
+              -0.219883,
+              -0.016801
+            ],
+            [
+              -0.189345,
+              -0.110918
+            ]
+          ],
+          "joint": {
+            "delta": -0.005544,
+            "improved": 9,
+            "interval": [
+              -0.011995,
+              9.9e-05
+            ],
+            "tied": 0
+          },
+          "pulse": {
+            "delta": -0.032159,
+            "improved": 6,
+            "interval": [
+              -0.173762,
+              0.063222
+            ],
+            "tied": 0
+          }
+        }
+      }
+    },
+    "weights": [
+      "e0168d7c928e8c64b10d7a0d537e78d8d6e829871a762359ebc8296be73e30af"
+    ]
+  },
+  "minutes": [
+    30,
+    60,
+    120
+  ],
+  "protocol": "bf323f4da147b4d57f466148f99b5f946befff37"
+}
