@@ -170,3 +170,48 @@ def test_signal_anomalies_remain_visible_in_the_frozen_extension():
     ]
     assert original > 8
     assert report["native_errors"]["contact_first.speed.cadence_spm"] < 6.4
+
+
+def test_marker_clusters_follow_rotations_and_mask_missing_points():
+    from tools.evidence import run_motion as motion
+
+    t = np.array([[0, 0, 0], [0, 90, 0], [0, 0, 60], [100, 10, 0]], float)
+    rotate = np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1]])
+    shift = [30, 500, -200]
+    frames = np.repeat((t @ rotate + shift)[None], 3, axis=0)
+    frames[1, 0] = np.nan
+    frames[2, :2] = np.nan
+    markers = np.array([[10, 20, 5], [5, 50, 100]])
+    estimated = motion.rigid(t, frames, markers)
+    for idx in (0, 1):
+        np.testing.assert_allclose(
+            estimated[:, idx], markers @ rotate + shift, atol=1e-10
+        )
+    assert np.isnan(estimated[:, 2]).all()
+
+
+def test_native_marker_fit_keeps_holdout_out_and_mirrors_one_stride():
+    from tools.evidence import run_motion as motion
+
+    codes = {
+        name.split("run")[0].split("static")[0]
+        for name in data.sources(motion.MANIFEST)
+    }
+    assert len(codes) == 27
+    assert {int(k.removeprefix("RBDS")) for k in codes} == set(data.DEVELOPMENT)
+    p = json.loads(motion.OUTPUT.read_text())
+    assert p["order"] == list(motion.ORDER)
+    assert p["people"] == 27 and p["trials"] == 81
+    assert p["candidates"] >= p["usable_cycles"] == 6754
+    assert p["filtered_force_correlation_range"][0] > 0.9999
+    for speed in data.SPEEDS:
+        y = M.predict(np.array(p["motion"]), speed) @ M.BASIS
+        for i, sign in enumerate([1, 1, -1, -1, -1, 1]):
+            np.testing.assert_allclose(y[i, :50], sign * y[i, 50:], atol=1e-7)
+        assert 65 < np.ptp(y[1]) < 120
+        assert np.isfinite(y).all()
+    signal = np.zeros(310)
+    for i in [12, 118, 226]:
+        signal[i : i + 58] = 800
+        signal[i + 63 : i + 66] = 32
+    np.testing.assert_array_equal(motion.strikes(signal), [12, 118, 226])

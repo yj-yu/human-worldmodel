@@ -73,6 +73,14 @@ The native-signal calculation changes the direction of the pooled estimate. The 
 
 The angle targets come from separate processed files. We did not reconstruct the original joint angles from raw markers. As a sensitivity analysis, excluding the three people with duplicate force files leaves eight people at the middle speed. On this subset the partial-cycle error fell from 5.96 to 4.37 degrees, compared with 4.83 for the offset correction. Full-cycle speed effects cannot be evaluated on a single central speed.
 
+## Positioning the anatomy
+
+For the display we separately fitted 150 Hz markers from the same 27 development runners. No pilot or extension record contributed. We retrieved 27 static files and 81 running C3Ds using [versioned hashes](run_markers.txt). All 81 native and text vertical force series agreed closely after identical 10 Hz filtering (minimum correlation 0.99999). This check covers the development files only. The extension export issue above still applies.
+
+[run_motion.py](run_motion.py) aligns static pelvis, shank and shoe clusters by least squares under a proper rotation. A cluster needs at least three visible, non-collinear markers. This lets us transfer approximate knee and ankle midpoints, hip proxies and shoe landmarks through gaps in individual markers. Each hip proxy uses the height and fore–aft position of the standing trochanter marker and the transverse position of the corresponding knee center. These are display landmarks. They do not implement the original joint coordinate system.
+
+We use the audited 20 N contact rule above. The lower heel and fifth metatarsal average 50 ms after a strike identifies the stance side. We require two alternating steps of 0.22–0.55 s, returning to that side with marker coverage. This yielded **6,754 overlapping strides** across both sides (34–55 per side and trial). Adjacent strides share a step. The unit of study remains the participant. Positions are filtered at 10 Hz, detrended for belt drift at the pelvis and mirrored into right-foot coordinates. We combine within-side medians, weight sides and trials equally and fit speed plus eight harmonics. The symmetric pelvic motion, vertical excursion and shoe roll support the animation. We retain the separate angle target and scores from the processed files for evaluating predictions.
+
 ## Reproduce
 
 Run from the repository root with Python 3.12. Use a separate environment and keep the public data outside the repository. Each optional download verifies the exact published bytes before saving the file. Omit `--download` for local replay.
@@ -83,6 +91,7 @@ study="$(mktemp -d)"
 python tools/evidence/run_model.py "$study" --download --check
 python tools/evidence/run_model.py "$study" --download --extension --check
 python tools/evidence/run_audit.py "$study" --download --check
+python tools/evidence/run_motion.py "$study" --download --check
 python tools/evidence/run_figure.py --check
 python -m pytest tests/test_running_study.py
 ```

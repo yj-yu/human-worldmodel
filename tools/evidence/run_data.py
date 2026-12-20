@@ -43,7 +43,7 @@ def fetch(directory, name, files, download=False):
             raise ValueError("Choose an external directory for the study files")
         url = f"https://ndownloader.figshare.com/files/{remote}"
         with urllib.request.urlopen(url, timeout=60) as stream:
-            data = stream.read(2 << 20)
+            data = stream.read((16 if name.endswith(".c3d") else 2) << 20)
     else:
         data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != digest:
