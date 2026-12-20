@@ -18,7 +18,9 @@
     spine = [0, 1.105, -0.032],
     neck = [0, 1.488, -0.033];
   const parts = ['FJ1439', 'FJ1442', 'FJ1433', 'FJ1397', 'FJ1436', 'FJ1394'].flatMap((k) => [k, k + 'M']);
-  const channels = () => parts.map((k) => S.Body.anatomy().ranges.get(k));
+  // The walkway recorded only the right leg, including four extra sites.
+  const sites = parts.concat(['FJ1437', 'FJ1443', 'FJ1418', 'FJ1419']);
+  const channels = (keys = parts) => keys.map((k) => S.Body.anatomy().ranges.get(k));
   const sidePoint = (key, side) => {
     const [x, y, z] = lengths[key];
     return [side * x, y, z];
@@ -87,7 +89,7 @@
   }
   function channelInfo() {
     const byId = new Int8Array(4096).fill(-1);
-    channels().forEach((part, i) => {
+    channels(sites).forEach((part, i) => {
       byId[part.id] = i;
     });
     return byId;
@@ -247,9 +249,9 @@
     const w = bind(layer),
       v = layer.vertices;
     if (anchors[index] == null) {
-      const info = channels()[index],
+      const info = channels(sites)[index],
         { center, size } = info.bounds;
-      const side = index % 2 ? 1 : -1;
+      const side = index < parts.length && index % 2 ? 1 : -1;
       const [lateral, vertical, anterior] = [
         [0.2, 0.65, 1],
         [1, 0.5, 0.45],
@@ -257,7 +259,11 @@
         [-0.27, 0.45, -1],
         [-0.23, 0.52, -1],
         [0.37, 0.47, -1],
-      ][index >> 1];
+        [0.7, 0.45, -0.6],
+        [-0.9, 0.35, 0.7],
+        [0.25, 0.6, -1],
+        [1, 0.6, -0.2],
+      ][index < parts.length ? index >> 1 : index - parts.length / 2];
       const target = add(center, [
         side * lateral * size[0] * 0.51,
         (vertical - 0.5) * size[1],
@@ -291,21 +297,39 @@
     const layer = S.Body.anatomy().layers[0],
       v = layer.vertices,
       w = bind(layer);
-    // Retain the lowest skin vertex at each millimetre along the foot.
-    // Pitch and toe rotations share the same anatomical transverse axis.
+    // With a fixed blend weight, pitch changes height by a linear
+    // functional of depth and height. Keep its lower convex hull. This
+    // retains extreme toe vertices even at steep heel rise without
+    // scanning the entire foot at each candidate rotation.
     const angle = side * 0.4363,
       si = Math.sin(angle),
       co = Math.cos(angle);
-    const bottom = new Map();
+    const buckets = new Map();
     for (let i = 0, j = 0; i < v.length; i += 12, j += 8) {
       const x = v[i],
         y = v[i + 1],
         z = v[i + 2];
       if (x * side <= 0 || y > 0.047) continue;
-      const k = Math.round(1000 * (z * co + x * si));
-      if (!bottom.has(k) || bottom.get(k).p[1] > y) bottom.set(k, { p: [x, y, z], toe: w[j + 6] / 255 });
+      const key = w[j + 6];
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push({ p: [x, y, z], toe: key / 255, depth: z * co + x * si });
     }
-    const out = [...bottom.values()];
+    const out = [];
+    for (const items of buckets.values()) {
+      items.sort((a, b) => a.depth - b.depth || a.p[1] - b.p[1]);
+      const hull = [];
+      for (const item of items) {
+        if (hull.length && hull[hull.length - 1].depth === item.depth) continue;
+        while (hull.length >= 2) {
+          const a = hull[hull.length - 2],
+            b = hull[hull.length - 1];
+          if ((b.depth - a.depth) * (item.p[1] - b.p[1]) > (b.p[1] - a.p[1]) * (item.depth - b.depth)) break;
+          hull.pop();
+        }
+        hull.push(item);
+      }
+      out.push(...hull);
+    }
     feet.set(side, out);
     return out;
   }
@@ -431,8 +455,8 @@
     for (const leg of legs) {
       const { hip, knee, ankle, ball, upper, lower, side: s, ankleRot, toeRot } = leg;
       const h = add(leg.h, displacement),
-        p = [...leg.goal];
-      if (leg.swing) {
+        p = [...(leg.guide || leg.goal)];
+      if (leg.swing && !leg.guide) {
         const target = norm(sub(leg.p, leg.h)),
           dx = p[0] - h[0],
           dz = p[2] - h[2];
@@ -474,7 +498,7 @@
         stance: !leg.swing,
       });
     }
-    return { bones, markers };
+    return { bones, markers, feet: legs.map((l) => l.contact) };
   }
   // In double support the two desired knee bends constrain both the
   // height and the forward position of the pelvis. Fit these two shifts
@@ -489,8 +513,9 @@
   function balance(f) {
     const [a, b] = f.legs;
     if (a.swing || b.swing) return null;
-    let lo = -0.04,
-      hi = 0.04;
+    const limit = f.a.Rrise == null ? 0.04 : 0.12;
+    let lo = -limit,
+      hi = limit;
     const firstIsAhead = a.goal[2] > b.goal[2];
     for (let i = 0; i < 15; i++) {
       const t = (lo + hi) / 2;
@@ -499,9 +524,138 @@
     }
     return (lo + hi) / 2;
   }
-  function settle(track) {
-    const values = track.map(balance),
-      n = values.length;
+  // Fit heel rise to the reference sole. The optical trial includes
+  // malleoli, heel and metatarsal heads. The distal toe angle is unknown.
+  // Build a monotone height-to-rotation table on this particular mesh,
+  // with flat toes early and progressive roll onto the tip late in stance.
+  const arcs = new Map();
+  function soleArc(s) {
+    if (arcs.has(s)) return arcs.get(s);
+    const table = [],
+      tag = sideName(s);
+    const leg = { ankle: sidePoint('ankle', s), ball: sidePoint('ball', s) };
+    for (let degrees = 0; degrees <= 80; degrees += 2) {
+      const pitch = -degrees;
+      const tip = pitch * smooth(37, 90, degrees);
+      foot(leg, { [tag + 'foot']: pitch, [tag + 'toe']: tip }, s);
+      if (!table.length || table[table.length - 1].height < leg.floor)
+        table.push({ pitch, tip, height: leg.floor });
+    }
+    arcs.set(s, table);
+    return table;
+  }
+  function rollToHeight(table, rise) {
+    const height = table[0].height + rise;
+    let i = 1;
+    while (i < table.length - 1 && table[i].height < height) i++;
+    const a = table[i - 1],
+      b = table[i],
+      r = clip((height - a.height) / (b.height - a.height), 0, 1);
+    return [a.pitch + (b.pitch - a.pitch) * r, a.tip + (b.tip - a.tip) * r];
+  }
+
+  // Visual fit constants for the standing scan (see OVERGROUND.md).
+  // The 0.74 m effective length scales both travel and ankle excursion.
+  // The trochanter markers sit lateral to the hip joint. Copying their
+  // coronal angle change to the narrower sockets crosses the two feet.
+  const displayLength = 0.74;
+  function adaptMarkers(pose) {
+    for (const s of signs) {
+      const tag = sideName(s),
+        arc = soleArc(s);
+      for (const key of ['spread', 'lower']) pose[tag + key] = pose[tag + key].map((x) => 0.55 * x);
+      for (const key of ['thigh', 'shank']) pose[tag + key] = pose[tag + key].map((x) => x - 3);
+      const targets = pose[tag + 'foot'].map((pitch, i) => {
+        const tip = pose[tag + 'toe'][i];
+        if (pitch >= 0) return [pitch, tip];
+        const [heel, toe] = rollToHeight(arc, displayLength * pose[tag + 'rise'][i]);
+        const r = smooth(0, 8, -pitch) * (1 - smooth(0.25, 0.88, tip / pitch));
+        return [pitch + r * (heel - pitch), tip + r * (toe - tip)];
+      });
+      pose[tag + 'foot'] = smoothSamples(smoothSamples(targets.map((p) => p[0])));
+      pose[tag + 'toe'] = smoothSamples(smoothSamples(targets.map((p) => p[1])));
+    }
+  }
+
+  // The optical records have a measured pelvis trajectory. Estimate
+  // one shared horizontal offset, then allow a smooth local correction
+  // around each transfer of weight. Preserve the initial contact pose.
+  function markerOffsets(values) {
+    const center = (values[0] + values[50]) * 0.5;
+    let z = values.map((v, i) => (v == null ? center : center + (v - center) * (1 - smooth(8, 14, i % 50))));
+    for (let pass = 0; pass < 4; pass++) z = smoothSamples(z);
+    for (const i of [0, 50]) {
+      const slope = ((values[i + 1] - values[i]) * 2) / 3;
+      const offset = values[i] - z[i];
+      for (let d = -9; d <= 9; d++) {
+        const j = loop(i + d);
+        z[j] += offset * (1 - smooth(0, 10, Math.abs(d)));
+        z[j] += (values[i] + slope * d - z[j]) * (1 - smooth(0, 5, Math.abs(d)));
+      }
+    }
+    return z;
+  }
+  // A small length error is most visible near extension. During double
+  // support weight the two height estimates by inverse squared projected
+  // triangle area, then smoothly release the trailing knee.
+  function markerHeight(a, b, z, i) {
+    if (a.swing) return drop(b, z);
+    if (b.swing) return drop(a, z);
+    const weight = (l) => {
+      const [x, y] = [sub(l.h, l.k), sub(l.k, l.p)];
+      return 1 / (0.0001 + (x[1] * y[2] - x[2] * y[1]) ** 2);
+    };
+    const u = drop(a, z),
+      v = drop(b, z),
+      wa = weight(a),
+      wb = weight(b);
+    const mean = (u * wa + v * wb) / (wa + wb);
+    return mean + ((i < 50 ? u : v) - mean) * smooth(4, 10, i % 50);
+  }
+  // Smooth the free ankle without moving any grounded frame. Near full
+  // extension allow a small forward correction so that filtering does
+  // not introduce a spurious knee bend. Match velocity across toe-off
+  // with a short cubic Hermite segment above the ground.
+  function guideSwing(track, frames, side) {
+    const seq = track.map((f) => f.legs[side]);
+    let points = frames.map((f) => f.markers[side].ankle);
+    for (let pass = 0; pass < 5; pass++) {
+      const filtered = [0, 1, 2].map((axis) => smoothSamples(points.map((p) => p[axis])));
+      points = points.map((p, i) => {
+        const leg = seq[i];
+        if (!leg.swing) return p;
+        const { hip } = frames[i].markers[side];
+        const x = filtered[0][i],
+          y = Math.max(leg.goal[1], filtered[1][i]),
+          z = filtered[2][i];
+        const target = norm(sub(leg.p, leg.h));
+        const [dx, dy, dz] = sub([x, y, z], hip);
+        const depth = Math.sqrt(Math.max(0, target * target - dx * dx - dy * dy));
+        const err = Math.sign(dz) * depth - dz;
+        const r = smooth(0.74, 0.81, target) * smooth(0.11, 0.25, Math.abs(dz));
+        return [x, y, z + clip(err, -0.005, 0.005) * r];
+      });
+    }
+    const off = seq.findIndex((l, i) => l.swing && !seq[loop(i - 1)].swing);
+    const n = 6;
+    const a = points[loop(off - 1)],
+      da = sub(a, points[loop(off - 2)]);
+    const b = points[loop(off - 1 + n)],
+      db = sub(points[loop(off + n)], b);
+    for (let k = 1; k < n; k++) {
+      const i = loop(off - 1 + k),
+        t = k / n;
+      const p = add(mix(a, b, smooth(0, 1, t)), add(mul(da, k * (1 - t) ** 2), mul(db, (k - n) * t * t)));
+      p[1] = Math.max(p[1], seq[i].goal[1]);
+      points[i] = p;
+    }
+    seq.forEach((leg, i) => {
+      if (leg.swing) leg.guide = points[i];
+    });
+  }
+
+  function beltOffsets(values) {
+    const n = values.length;
     let z = values.map((v, i) => {
       if (v != null) return v;
       let after = 1,
@@ -518,11 +672,17 @@
       );
     });
     z = smoothSamples(z);
-    z = z.map((v, i) => values[i] ?? v);
-    const shifts = track.map(
-      ({ legs: [a, b] }, i) => (drop(a, z[i]) * a.weight + drop(b, z[i]) * b.weight) / (a.weight + b.weight),
+    return z.map((v, i) => values[i] ?? v);
+  }
+  function settle(track, walkway) {
+    const values = track.map(balance);
+    const z = walkway ? markerOffsets(values) : beltOffsets(values);
+    const shifts = track.map(({ legs: [a, b] }, i) =>
+      walkway
+        ? markerHeight(a, b, z[i], i)
+        : (drop(a, z[i]) * a.weight + drop(b, z[i]) * b.weight) / (a.weight + b.weight),
     );
-    return track.map((f, i) => {
+    const offsets = track.map((f, i) => {
       const limit = Math.min(
         ...f.legs.map((l) => {
           if (l.swing) return Infinity;
@@ -531,22 +691,60 @@
           return l.floor + Math.sqrt((l.upper + l.lower - 0.0002) ** 2 - dx * dx - dz * dz) - l.h[1];
         }),
       );
-      return joints(f, Math.min(shifts[i], limit), z[i]);
+      return Math.min(shifts[i], limit);
     });
+    const render = () => track.map((f, i) => joints(f, offsets[i], z[i]));
+    if (walkway) {
+      const initial = render();
+      for (const side of [0, 1]) guideSwing(track, initial, side);
+    }
+    return render();
   }
   const motions = new WeakMap();
   function compile(group) {
     if (motions.has(group)) return motions.get(group);
     const pose = Object.fromEntries(Object.entries(group.motion.pose).map(([k, v]) => [k, smoothSamples(v)]));
+    const walkway = !!group.motion.markerLength;
+    if (walkway) adaptMarkers(pose);
     const track = Array.from({ length: 100 }, (_, i) =>
       rawFrame(Object.fromEntries(Object.entries(pose).map(([k, v]) => [k, v[i]]))),
     );
     const strideSeconds = 120 / group.motion.cadence;
+    const scale = walkway ? (1000 * displayLength) / group.motion.markerLength : 1;
     for (let side = 0; side < 2; side++)
-      rollFoot(track, side, group.motion.stance, (strideSeconds * group.speed) / 360);
-    const frames = settle(track);
+      rollFoot(
+        track,
+        side,
+        side ? (group.motion.leftStance ?? group.motion.stance) : group.motion.stance,
+        (strideSeconds * group.speed * scale) / 360,
+      );
+    const frames = settle(track, walkway);
     motions.set(group, frames);
     return frames;
+  }
+  // Interpolating rigid poses can cut a curved toe path slightly
+  // below the floor. Lift the complete skeleton at subframes, preserving
+  // bone lengths. Use both endpoints' real supporting skin vertices.
+  function clearGround(bones, markers, a, b) {
+    let lift = 0;
+    for (const side of [0, 1]) {
+      const j = 8 * (first(signs[side]) + 2);
+      const anklePose = bones.subarray(j, j + 8),
+        toePose = bones.subarray(j + 8, j + 16);
+      for (const sample of [a.feet[side], b.feet[side]]) {
+        const y = solePoint({ anklePose, toePose }, sample)[1];
+        lift = Math.max(lift, -y);
+      }
+    }
+    if (lift <= 0) return;
+    const t = 0.5 * lift;
+    for (let j = 0; j < bones.length; j += 8) {
+      bones[j + 4] += t * bones[j + 2];
+      bones[j + 5] += t * bones[j + 3];
+      bones[j + 6] -= t * bones[j];
+      bones[j + 7] -= t * bones[j + 1];
+    }
+    for (const m of markers) for (const key of ['hip', 'knee', 'ankle', 'ball', 'contact']) m[key][1] += lift;
   }
   function frame(group, percent) {
     const frames = compile(group),
@@ -557,15 +755,21 @@
       t = q - i;
     const bones = new Float32Array(jointCount * 8);
     for (let j = 0; j < jointCount; j++) bones.set(blend(a.bones[j], b.bones[j], t), 8 * j);
+    const stance = (j) =>
+      j === 0
+        ? q < group.motion.stance
+        : loop(q - (group.motion.leftOn ?? 50)) < (group.motion.leftStance ?? group.motion.stance);
     const markers = a.markers.map((p, j) =>
       Object.fromEntries(
-        Object.entries(p).map(([k, v]) => [
-          k,
-          k === 'stance' ? loop(q + j * 50) < group.motion.stance : mix(v, b.markers[j][k], t),
-        ]),
+        Object.entries(p).map(([k, v]) => [k, k === 'stance' ? stance(j) : mix(v, b.markers[j][k], t)]),
       ),
     );
-    const signal = new Float32Array(group.emg.amplitude.center.map((v) => at(v, q) * 0.01));
+    if (t) clearGround(bones, markers, a, b);
+    const signal = new Float32Array(sites.length).fill(-1);
+    const names = group.emg.sites || parts;
+    group.emg.amplitude.center.forEach((v, i) => {
+      signal[sites.indexOf(names[i])] = at(v, q) * 0.01;
+    });
     return { bones, markers, signal };
   }
 
@@ -573,7 +777,7 @@
     layout(location=4) in vec4 aJoints;
     layout(location=5) in vec3 aWeights;
     uniform vec4 uBones[34];
-    uniform float uEmg[12];
+    uniform float uEmg[16];
     uniform bool uActivity;
     vec3 qturn(vec4 q, vec3 p) {
       return p+2.*cross(q.xyz,cross(q.xyz,p)+q.w*p);
@@ -588,7 +792,7 @@
       normal=qturn(q,normal);
       if(kind==2.&&uActivity) {
         int index=int(aJoints.w)-1;
-        if(index>=0) {
+        if(index>=0 && uEmg[index]>=0.) {
           float m=clamp(uEmg[index],0.,1.);
           vec3 color=mix(vec3(.105,.243,.365),vec3(.09,.86,.80),smoothstep(.05,.6,m));
           tint=mix(color,vec3(1.,.7,.23),smoothstep(.56,.95,m));
@@ -697,7 +901,7 @@
       out[i + 9] =
         pose.activity === false || v[i + 10] >> 12 !== 2
           ? code
-          : ch
+          : ch && pose.signal[ch - 1] >= 0
             ? colors[ch - 1]
             : rgb(
                 0.78 * neutral[0] + (0.22 * (code >> 16)) / 255,
@@ -709,6 +913,7 @@
   }
   S.GaitRig = Object.freeze({
     parts,
+    sites,
     channels,
     landmark,
     bind,

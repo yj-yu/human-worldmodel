@@ -198,3 +198,37 @@ near the animated supporting foot. Its anchor is illustrative, without a
 centre-of-pressure estimate. The three panels share the event convention
 but pool different participants. They cannot support individual inverse
 dynamics or a clinical gait assessment.
+
+### Animation fit
+
+The 3D figure uses one scan with fixed segment lengths and must balance
+a smooth pelvis, knee motion and contact of the skin with the ground.
+The optical rig uses a 0.74 m effective scale for travel per cycle and
+ankle rise. It maps measured coronal changes at the outer trochanters
+to the narrower hip sockets with a 0.55 multiplier and rotates thigh and
+shank together by −3°. These display settings were chosen on the two
+groups above. They do not change reported speed, step timing, the step
+model, plotted signals or the CSV. Do not measure stride length or
+absolute joint orientation from the illustration.
+
+The renderer constructs a heel-to-toe arc from the sole's lower convex
+hull at each blend weight. Heel rise guides pitch and inferred toe
+extension. The solver tracks the stance contact, favours the more
+extended knee when both feet are down and joins swing with a velocity
+constraint at toe-off. Left contact rounds to phase 50 on the 100-frame
+grid in both conditions. Phase indicators retain fractional timing.
+The stride loops in place with fixed segment lengths, plus a subframe
+clearance correction applied to the whole body.
+
+| In-sample rendering check | C4 | C5 |
+| --- | ---: | ---: |
+| Knee angle MAE across two sides vs input mean, degrees | 0.69 | 0.80 |
+| Largest knee mismatch, degrees | 3.17 | 5.13 |
+| Thigh pitch RMSE vs input median, degrees | 5.23 | 5.09 |
+| Centred pelvis fore-aft trajectory RMSE, mm | 1.94 | 4.02 |
+| Centred pelvis vertical trajectory RMSE, mm | 2.42 | 3.49 |
+
+Run `node tests/world_gait.cjs` for regression checks on the geometry,
+phase and signals, including the full-resolution skin at 400 instants
+per condition. Agreement with input curves checks retargeting only.
+EMG colour marks a muscle region. It does not locate an electrode precisely.

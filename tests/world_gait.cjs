@@ -15,6 +15,8 @@ for (const file of [
   'gait_rig',
   'gait_data',
   'gait_timing',
+  'walkway',
+  'walkway_motion',
 ]) {
   require(path.join(assets, 'hwm_' + file + '.js'));
 }
@@ -64,11 +66,71 @@ for (const l of [...layers, ...Body.anatomy(true).layers]) {
   }
 }
 
-for (const g of G.speeds) {
+const { Walkway: W, WalkwayMotion: O } = globalThis.HWMStudio;
+assert.deepEqual(O.forceScreen, { incomplete: 251, accepted: 127, excluded: 41, markers: 18, static: 15 });
+assert.deepEqual(
+  O.speeds.map((g) => [g.motion.n, g.motion.strides, g.emg.n, g.belt.n, g.belt.strides]),
+  [
+    [46, 215, 46, 31, 82],
+    [40, 163, 40, 22, 45],
+  ],
+);
+assert.equal(W.checks.natural.right.n, 50);
+assert.equal(new Set(R.sites).size, 16);
+assert.deepEqual(
+  R.channels(O.speeds[0].emg.sites).map((p) => p.key),
+  O.speeds[0].emg.sites,
+);
+for (const g of O.speeds) {
+  const f = R.frame(g, 35.25),
+    signal = f.signal;
+  assert.equal(signal.length, 16);
+  for (const [i, key] of R.sites.entries()) {
+    const j = g.emg.sites.indexOf(key);
+    if (j < 0) assert.equal(signal[i], -1);
+    else {
+      assert.ok(ranges.get(key).bounds.center[0] < 0);
+      eq(signal[i], R.at(g.emg.amplitude.center[j], 35.25) / 100);
+    }
+  }
+  assert.equal(R.frame(g, g.motion.leftOn - 0.1).markers[1].stance, false);
+  assert.equal(R.frame(g, g.motion.leftOn + 0.1).markers[1].stance, true);
+  assert.equal(R.frame(g, g.motion.stance + 0.1).markers[0].stance, false);
+  const { force, anterior, lateral } = g.belt;
+  const load = sum(force.center.flat()) / 100;
+  assert.ok(95 < load && load < 105);
+  assert.ok(Math.abs(sum(anterior.center.flat())) / 100 < 1);
+  for (const s of [0, 1]) {
+    const i = 50 * s;
+    assert.ok(anterior.center[s][i + 10] < -5);
+    assert.ok(anterior.center[s][i + 47] > 5);
+    assert.ok((s ? -1 : 1) * sum(lateral.center[s]) > 0);
+  }
+  const frames = R.compile(g);
+  for (const [axis, key] of [
+    [1, 'vertical'],
+    [2, 'advance'],
+  ]) {
+    const hip = frames.map((f) => 500 * (f.markers[0].hip[axis] + f.markers[1].hip[axis]));
+    const center = sum(hip) / hip.length;
+    const rmse = Math.sqrt(sum(hip.map((u, i) => (u - center - g.motion.pose[key][i]) ** 2)) / hip.length);
+    assert.ok(rmse < 5);
+    for (const [i, v] of hip.entries()) assert.ok(Math.abs(v - hip[(i + 1) % 100]) < 4);
+  }
+}
+
+for (const g of [...G.speeds, ...O.speeds]) {
+  const overground = !!g.condition;
   for (const [band, n] of [
     [g.motion.angles, 6],
-    [g.emg.amplitude, 12],
+    [g.emg.amplitude, overground ? 8 : 12],
     [g.belt.force, 2],
+    ...(overground
+      ? [
+          [g.belt.anterior, 2],
+          [g.belt.lateral, 2],
+        ]
+      : []),
   ]) {
     assert.equal(band.center.length, n);
     for (const [i, line] of band.center.entries()) {
@@ -96,19 +158,22 @@ for (const g of G.speeds) {
       const angle = (Math.acos(dot(upper, lower) / len(upper) / len(lower)) * 180) / Math.PI;
       return Math.abs(angle - angles[i]);
     });
-    assert.ok(sum(differences) / differences.length < 0.7);
-    assert.ok(Math.max(...differences) < 3);
+    assert.ok(sum(differences) / differences.length < (overground ? 0.95 : 0.7));
+    assert.ok(Math.max(...differences) < (overground ? 5.5 : 3));
   }
   // Include times between keyframes. Inspect actual skin vertices,
   // independently of the contact proxy used by the pose solver.
   for (let p = 0; p < 100; p += 0.25) {
     const f = R.frame(g, p);
     const skin = R.deform(layers[0], f).vertices;
-    const min = [Infinity, Infinity];
+    const min = [Infinity, Infinity],
+      inner = [Infinity, Infinity];
     for (let k = 0; k < skin.length; k += 12) {
       const side = snapshot[k] < 0 ? 0 : 1;
+      if (overground && snapshot[k + 1] < 0.08) inner[side] = Math.min(inner[side], (side ? 1 : -1) * skin[k]);
       min[side] = Math.min(min[side], skin[k + 1]);
     }
+    if (overground) assert.ok(sum(inner) > 0.01);
     for (const [side, m] of f.markers.entries()) {
       assert.ok(min[side] > -0.00015);
       if (m.stance) assert.ok(min[side] < 0.0015);
@@ -120,33 +185,35 @@ for (const g of G.speeds) {
 
 // Compare anchor transforms with the scalar renderer, check intact
 // long bones, and guard against a skin triangle bridging opposite limbs.
-for (const p of [0, 14.25, 32, 44, 50, 64, 84, 94]) {
-  const f = R.frame(G.speeds[2], p);
-  const muscle = R.deform(layers[1], f).vertices;
-  for (const [i, part] of channels.entries()) {
-    const anchor = R.landmark(i, f);
-    let nearest = Infinity;
-    for (let j = part.layerVertex; j < part.layerVertex + part.n; j++)
-      nearest = Math.min(nearest, len(sub(at(muscle, j), anchor)));
-    assert.ok(nearest < 1e-6);
-    eq(f.signal[i], R.at(G.speeds[2].emg.amplitude.center[i], p) / 100);
-  }
-  const bones = R.deform(layers[2], f).vertices;
-  for (const part of ranges.values()) {
-    if (part.layer !== 2 || !/ (humerus|femur|tibia|fibula)$/i.test(part.name)) continue;
-    const i = part.layerVertex;
-    for (let j = i + 1; j < i + part.n; j += 41) eq(distance(bones, i, j), distance(layers[2].vertices, i, j));
-  }
-  for (const l of [layers[0], layers[1], layers[7]]) {
-    const moved = R.deform(l, f).vertices,
-      tri = l.indices;
-    for (let j = 0; j < tri.length; j++) {
-      const a = tri[j],
-        b = tri[j % 3 === 2 ? j - 2 : j + 1];
-      const orig = distance(l.vertices, a, b),
-        now = distance(moved, a, b);
-      assert.ok(now <= 2 * orig + 0.004);
+for (const group of [G.speeds[2], O.speeds[1]])
+  for (const p of [0, 14.25, 32, 44, 50, 64, 84, 94]) {
+    const f = R.frame(group, p);
+    const muscle = R.deform(layers[1], f).vertices;
+    for (const [i, part] of R.channels(R.sites).entries()) {
+      const anchor = R.landmark(i, f);
+      let nearest = Infinity;
+      for (let j = part.layerVertex; j < part.layerVertex + part.n; j++)
+        nearest = Math.min(nearest, len(sub(at(muscle, j), anchor)));
+      assert.ok(nearest < 1e-6);
+      const index = (group.emg.sites || R.parts).indexOf(part.key);
+      eq(f.signal[i], index < 0 ? -1 : R.at(group.emg.amplitude.center[index], p) / 100);
+    }
+    const bones = R.deform(layers[2], f).vertices;
+    for (const part of ranges.values()) {
+      if (part.layer !== 2 || !/ (humerus|femur|tibia|fibula)$/i.test(part.name)) continue;
+      const i = part.layerVertex;
+      for (let j = i + 1; j < i + part.n; j += 41) eq(distance(bones, i, j), distance(layers[2].vertices, i, j));
+    }
+    for (const l of [layers[0], layers[1], layers[7]]) {
+      const moved = R.deform(l, f).vertices,
+        tri = l.indices;
+      for (let j = 0; j < tri.length; j++) {
+        const a = tri[j],
+          b = tri[j % 3 === 2 ? j - 2 : j + 1];
+        const orig = distance(l.vertices, a, b),
+          now = distance(moved, a, b);
+        assert.ok(now <= 2 * orig + 0.004);
+      }
     }
   }
-}
 assert.deepEqual(layers[0].vertices, snapshot);
