@@ -21,6 +21,10 @@ else:
 
 PROTOCOL = "673be4deb9ac45dc32d3261f8022cf775f0a2dba"
 DYNAMICS = "bb4774ff2b2ab1e6a519310b9088b0e02555d95b1482f39dcec6196c7478723f"
+# Keep the original protocol hash in the training report. The airflow
+# addition is separately pinned after bitwise agreement on every trajectory
+# in the development and four external evaluations (sensor_replay.py).
+WIND_REPLAY = "a9a145689fa14a03adcc393947be051604dff888b08429fb9dcda293a543b0be"
 FILE = meal.HERE / "sensor_fit.json"
 MINUTE = timedelta(minutes=1)
 
@@ -91,7 +95,7 @@ def isolated(person, events, observed, counts, horizons=model.HORIZONS):
 
 def inputs(cases):
     """These are population curves under the logged inputs. No labels enter Node."""
-    if sha256(meal.DYNAMICS.read_bytes()).hexdigest() != DYNAMICS:
+    if sha256(meal.DYNAMICS.read_bytes()).hexdigest() not in (DYNAMICS, WIND_REPLAY):
         raise ValueError("Reproduction requires the glucose dynamics at 673be4d")
     grid = [meal.REFERENCE, tuple(duke.frozen()["kinetic"])]
     return meal.feature_grid([c.food for c in cases], grid)[1]

@@ -166,21 +166,24 @@
       const active = lanes();
       const climate = D.thermalAt(source, at);
       const { intake, voiding } = W.movements(source.events, at);
-      const current = active.map((e) => eventName(e.kind));
+      const current = active.map((e) =>
+        e.kind === 'wind' ? st.l.eventLine(e).split(' · ')[0] : eventName(e.kind),
+      );
       if (intake) current.push(eventName(intake.kind));
       if (voiding) current.push(eventName('void'));
       const more = pending().filter((e) => e.at > at).length;
       $('clock').textContent = stamp(at);
       $('at').setAttribute('aria-valuetext', stamp(at));
-      $('now').innerHTML = `<span>${climate.temperature} °C · ${climate.humidity}% RH · ${climate.air} m/s</span>
+      $('now').innerHTML =
+        `<span>${climate.temperature} °C · ${climate.humidity}% RH · ${climate.wind ? t('냉각 ', 'Cooling ') : ''}${climate.air} m/s</span>
        <span>${current.length ? current.join(' · ') : t('휴식', 'Rest')}${more ? ' · ' + t('이후 ', 'later ') + more + t('건', '') : ''}</span>`;
       for (const el of dialog.querySelectorAll('[data-mode]'))
         el.setAttribute('aria-pressed', String(el.dataset.mode === mode));
       const explanation = {
         add: t('현재 일정에 행동이나 환경을 더합니다.', 'Keep the schedule and add new events.'),
         replace: t(
-          '진행 중인 운동·열·스트레스와 이후 일정을 지웁니다. 시작한 섭취는 유지합니다.',
-          'End activity, heat and stress. Discard future events. Finish intake already in progress.',
+          '진행 중인 운동·기온·바람·스트레스와 이후 일정을 지웁니다. 시작한 섭취는 유지합니다.',
+          'End activity, heat, wind and stress. Discard future events. Finish intake already in progress.',
         ),
         stop: t(
           '선택한 활동만 여기서 끝냅니다. 이후 일정은 유지합니다.',

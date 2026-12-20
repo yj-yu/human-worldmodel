@@ -63,6 +63,8 @@
     return input
       .normalize('NFKC')
       .toLowerCase()
+      .replace(/\b(?:no wind|without wind|windless)\b/g, 'still air')
+      .replace(/바람(?:이)?\s*없(?:이|는)/g, '무풍')
       .replace(/(?<![\d.])1\s*회\s*(?:심)?박출량/g, '일회박출량')
       .replace(/\bo2\s*pulse\b/g, 'oxygen pulse')
       .replace(/(\d),(\d{3})(?!\d)/g, '$1$2')
@@ -270,6 +272,35 @@
     const h = ap ? (hr % 12) + (/오후|저녁|밤|pm|점심/.test(ap) && !(hr === 12 && ap === '밤') ? 12 : 0) : hr;
     return h * 60 + min;
   }
+  const exposure = (kind) => kind === 'heat' || kind === 'wind';
+  function directedFlow(text, values) {
+    if (/옆\s*바람|측풍|횡풍|\bcross[- ]?winds?\b/.test(text)) throw new RangeError('windSpeed');
+    const conditions = /(?:맞|앞|뒷|뒤)\s*바람|역풍|순풍|무풍|\b(?:head[- ]?winds?|tail[- ]?winds?|still air)\b/g;
+    for (const m of text.matchAll(conditions)) {
+      const i = m.index,
+        j = i + m[0].length;
+      if (/무풍|still/.test(m[0])) {
+        values.push({ type: 'wind', value: 0, i, j });
+        continue;
+      }
+      // One adjacent air-speed quantity, in either language and order.
+      const candidates = values.filter(
+        (q) =>
+          q.type === 'air' &&
+          ((q.j <= i && /^\s*(?:의\s*)?$/.test(text.slice(q.j, i))) ||
+            (q.i >= j && /^\s*(?:이|은|는|의|으로|강도|풍속|of|at|speed)?\s*[:=]?\s*$/.test(text.slice(j, q.i)))),
+      );
+      if (candidates.length !== 1) throw new RangeError('windSpeed');
+      const q = candidates[0];
+      q.i = Math.min(i, q.i);
+      q.j = Math.max(j, q.j);
+      q.type = 'wind';
+      if (/뒷|뒤|순풍|tail/.test(m[0]) && q.value) q.value = -q.value;
+    }
+    if (values.some((q) => q.type === 'wind') && values.some((q) => q.type === 'air'))
+      throw new RangeError('windSpeed');
+    return values.sort((a, b) => a.i - b.i);
+  }
   function quantities(text) {
     const values = [];
     function claim(re, type, read) {
@@ -403,7 +434,7 @@
       else if (/당류|sugar/.test(key)) q.type = 'sugars';
       else if (/수분|moisture/.test(key)) q.type = 'moisture';
     }
-    return values;
+    return directedFlow(text, values);
   }
 
   // Resolve noun phrases before binding time, intensity and named nutrients.
@@ -508,6 +539,8 @@
       }
     }
     for (const q of values) {
+      if (q.type === 'wind')
+        candidates.push({ i: q.i, j: q.j, kind: 'wind', word: '', fields: { wind: q.value } });
       if (q.type === 'temp') candidates.push({ i: q.i, j: q.j, kind: 'heat', word: '', fields: {} });
     }
     // A bare step target also describes a level walk, unless the user
@@ -535,6 +568,7 @@
       if (
         prev &&
         prev.kind === a.kind &&
+        a.kind !== 'wind' &&
         !cut.test(text.slice(prev.j, a.i)) &&
         (['meal', 'sleep', 'coffee', 'stress', 'heat', 'lift'].includes(a.kind) || a.i - prev.j < 4)
       ) {
@@ -566,7 +600,7 @@
     if (!q) return null;
     const before = text.slice(0, q.i),
       tail = text.slice(q.j);
-    const exercise = D.events[last.kind].exercise || last.kind === 'heat' || last.kind === 'stress';
+    const exercise = D.events[last.kind].exercise || exposure(last.kind) || last.kind === 'stress';
     if (
       exercise &&
       q.type === 'minutes' &&
@@ -615,10 +649,10 @@
       temp: ['heat'],
       humidity: ['heat'],
       air: ['heat'],
-      minutes: ['walk', 'run', 'cycle', 'lift', 'stress', 'sleep', 'heat'],
+      minutes: ['walk', 'run', 'cycle', 'lift', 'stress', 'sleep', 'heat', 'wind'],
     };
     for (const q of values) {
-      if (q.type === 'label') continue;
+      if (q.type === 'label' || q.type === 'wind') continue;
       if (
         q.type === 'minutes' &&
         (/^\s*(?:쉬고|쉬었다|휴식|rest)/.test(text.slice(q.j)) ||
@@ -664,7 +698,7 @@
           prior &&
           (D.events[prior.kind].duration || prior.kind === 'sleep') &&
           prior.fields.minutes == null &&
-          /^\s*(?:(?:기|운동|운동을|를|을)\s*)?$/.test(text.slice(prior.j, q.i))
+          /^\s*(?:(?:기|다|다가|운동|운동을|를|을)\s*)?$/.test(text.slice(prior.j, q.i))
         ) {
           q.type = 'minutes';
         }
@@ -681,12 +715,25 @@
           // A determinate clock or delay normally introduces the next action.
           cost += behind ? 50 : 0;
           if (!behind && q.type === 'delay') cost -= 100;
-          if (a.kind === 'heat' && !behind && /^\s*(?:뒤|후)?\s*$/.test(gap)) cost -= 1;
+          if (exposure(a.kind) && !behind && /^\s*(?:뒤|후)?\s*$/.test(gap)) cost -= 1;
         } else {
           if (Object.hasOwn(a.fields, q.type)) cost += 35;
-          if (behind && q.type === 'minutes' && /^\s*for\s*$/.test(gap)) cost -= 24;
           if (
-            a.kind === 'heat' &&
+            behind &&
+            q.type === 'minutes' &&
+            (/^\s*for\s*$/.test(gap) || (D.events[a.kind].exercise && /\bfor\s*$/.test(gap) && !cut.test(gap)))
+          )
+            cost -= 24;
+          if (
+            a.kind === 'wind' &&
+            q.type === 'minutes' &&
+            !behind &&
+            !cut.test(gap) &&
+            tokens.some((b) => D.events[b.kind].exercise && b.j <= q.i && !cut.test(text.slice(b.j, q.i)))
+          )
+            cost += 24;
+          if (
+            exposure(a.kind) &&
             q.type === 'minutes' &&
             tokens.some((b) => D.events[b.kind].exercise && b.i >= q.j && b.i - q.j < 12)
           )
@@ -792,6 +839,7 @@
         assumptions.push('portion');
       }
     } else if (kind === 'heat') amount = f.temp;
+    else if (kind === 'wind') amount = f.wind;
     else if (kind === 'stress')
       amount = f.effort ?? (/극심|매우|심한|강한|심하게|severe|very/.test(context) ? 8 : undefined);
     if (amount == null) assumptions.push('amount');
@@ -1276,12 +1324,24 @@
           } else at += f.delay;
         } else if (
           prev &&
-          (concurrent.test(bridge) || (token.kind === 'heat' && D.events[prev.kind].exercise && !cut.test(bridge)))
+          (concurrent.test(bridge) ||
+            (exposure(token.kind) &&
+              D.events[prev.kind].exercise &&
+              !(
+                token.kind === 'wind' &&
+                (/^\s*(?:고|다가|한\s*뒤)/.test(bridge) || /(?:고|다가)$/.test(prev.word))
+              ) &&
+              (!cut.test(bridge) || (token.kind === 'wind' && !cut.test(bridge.replace(/[,;+]|\band\b/g, ''))))))
         )
           at = result[i - 1].event.at;
         if (token.kind === 'sleep') {
           if (i > 0 && !/어제|지난밤|전날|last night/.test(text)) return fail('sleepCount');
           at = 0;
+        }
+        if (token.kind === 'wind' && prev?.kind === 'wind' && f.clock == null && f.delay == null) {
+          if (!cut.test(bridge)) return fail('quantity');
+          const last = result[i - 1].event;
+          at = last.at + last.duration;
         }
         const local =
           (bridge.split(/[,;+!?]|고 |뒤 |후 |and |then /).at(-1) || '') +
@@ -1295,14 +1355,14 @@
         result.push(item);
         if (token.kind !== 'sleep')
           cursor =
-            token.kind === 'heat' && prev && D.events[prev.kind].exercise && at === result[i - 1].event.at
+            exposure(token.kind) && result.some((r) => r.event.at === at && D.events[r.event.kind].exercise)
               ? cursor
-              : at + (token.kind === 'heat' ? 0 : item.event.duration || 0);
+              : at + (exposure(token.kind) ? 0 : item.event.duration || 0);
       }
-      // When heat describes an activity, inherit its elapsed time unless the
+      // When exposure describes an activity, inherit its elapsed time unless the
       // sentence supplied a separate exposure duration. Keep the default flag.
       for (const { event, assumptions } of result) {
-        if (event.kind !== 'heat' || !assumptions.includes('duration')) continue;
+        if (!exposure(event.kind) || !assumptions.includes('duration')) continue;
         const bout = result.find((r) => r.event.at === event.at && D.events[r.event.kind].exercise);
         if (bout) event.duration = bout.event.duration;
       }
@@ -1311,19 +1371,23 @@
         focusWords.find(([, re]) => re.test(text))?.[0] ??
         (values.some((q) => q.type === 'steps')
           ? 'steps'
-          : events.some((e) => e.kind === 'heat' && (e.humidity != null || e.air != null))
-            ? 'ceiling'
-            : events.some((e) => e.kind === 'meal')
-              ? 'glucose'
-              : events.some((e) => e.kind === 'ergometer')
-                ? 'oxygen'
-                : events.some((e) => D.events[e.kind].exercise || e.kind === 'stress')
-                  ? 'hr'
-                  : events.some((e) => e.kind === 'coffee')
-                    ? 'caffeine'
-                    : events.some((e) => e.kind === 'water' || e.kind === 'heat')
-                      ? 'water'
-                      : 'pressure');
+          : events.some((e) => e.kind === 'wind')
+            ? events.some((e) => e.kind === 'run' || e.kind === 'walk')
+              ? 'oxygen'
+              : 'ceiling'
+            : events.some((e) => e.kind === 'heat' && (e.humidity != null || e.air != null))
+              ? 'ceiling'
+              : events.some((e) => e.kind === 'meal')
+                ? 'glucose'
+                : events.some((e) => e.kind === 'ergometer')
+                  ? 'oxygen'
+                  : events.some((e) => D.events[e.kind].exercise || e.kind === 'stress')
+                    ? 'hr'
+                    : events.some((e) => e.kind === 'coffee')
+                      ? 'caffeine'
+                      : events.some((e) => e.kind === 'water' || e.kind === 'heat')
+                        ? 'water'
+                        : 'pressure');
       if (
         /(?:이완기|최저\s*혈압|diastolic|\bdbp\b)/.test(text) ||
         (focus === 'sbp' && !events.some((e) => e.kind === 'walk'))

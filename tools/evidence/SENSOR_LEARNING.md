@@ -88,6 +88,8 @@ python tools/evidence/sensor_audit.py "$work/evaluation"
 python tools/evidence/sensor_figure.py --check
 ```
 
+The historical solver digest stays pinned at [673be4d](https://github.com/yj-yu/human-worldmodel/commit/673be4d). The wind-enabled solver also has an explicit digest. To compare the two in a checkout containing that commit, run `python tools/evidence/sensor_replay.py "$work/hall.tsv" "$work/duke" "$work/evaluation"`. Both trajectories for each input matched bit for bit across all 121 minutes in development (270 meals), Brno (652 and 657 under the two alignments), and Loughborough (21 and 20). These are overlapping evaluations, not five independent cohorts. The check does not admit future code automatically.
+
 Omit `--download` when verified local files are available. Omitting `--check` rebuilds a given aggregate artifact. An altered weight file will fail the frozen external scorer. To try another architecture use a distinct output file, report both studies as known benchmarks and reserve another cohort for confirmation.
 
 * [Filter and fitting](sensor_model.py), [sampling and errors](sensor_study.py), [training](sensor_train.py), [release validation](sensor_sources.py) and [external evaluation](sensor_external.py).

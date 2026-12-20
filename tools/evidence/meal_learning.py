@@ -66,14 +66,14 @@ def save(path, data, check):
     path.write_text(content, encoding="utf-8")
 
 
-def feature_grid(foods, grid):
+def feature_grid(foods, grid, *, dynamics=DYNAMICS):
     """Compute one set of curves per distinct nutrient vector."""
     values, index = np.unique(
         np.asarray(foods, dtype=float), axis=0, return_inverse=True
     )
     args = json.dumps({"foods": values.tolist(), "grid": grid}, allow_nan=False)
     cmd = subprocess.run(
-        ["node", "-e", NODE, str(DYNAMICS)],
+        ["node", "-e", NODE, str(dynamics)],
         input=args,
         text=True,
         capture_output=True,

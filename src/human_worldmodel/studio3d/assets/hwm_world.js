@@ -56,6 +56,10 @@
       return l.eventName(code) + ' · ' + spec.min + '–' + spec.max + ' ' + l.eUnit(code);
     }
     const errors = {
+      windSpeed: t(
+        '맞바람·뒷바람은 몸 기준 0~12.5 m/s로 입력하세요. 예시 · 초속 6m 맞바람',
+        'Give a headwind or tailwind relative to the body, from 0 to 12.5 m/s. Try “6 m/s headwind”.',
+      ),
       sensor: t(
         '식사는 한 번만 입력하세요. 예시 · 식전 95, 15분 115, 30분 130 센서 예측 (mg/dL)',
         'Use one meal and readings in mg/dL. Try “CGM forecast baseline 95, 15 min 115, 30 min 130”.',
@@ -138,7 +142,7 @@
       count: t('한 상황에 조건을 16개까지 넣을 수 있습니다.', 'Up to 16 events per scenario.'),
       duration: t(
         '활동 시간은 1–180분, 기온·스트레스는 1–480분입니다.',
-        'Use 1–180 minutes for activity or 1–480 for heat and stress.',
+        'Use 1–180 minutes for activity or 1–480 for climate, wind and stress.',
       ),
       levelCost: t(
         '평지 산소식은 경사가 0%일 때만 쓸 수 있습니다. 먼저 평지 산소식을 해제하세요.',
@@ -183,6 +187,18 @@
   function flags(l, keys) {
     const { t } = l;
     const messages = {
+      windLimit: t(
+        '냉각에 쓰는 풍속만 0.1~4 m/s로 제한합니다. 운동 부담은 입력한 상대 풍속으로 계산합니다.',
+        'Air speed for cooling is limited to 0.1–4 m/s. Workload uses the entered relative flow.',
+      ),
+      windTransfer: t(
+        '바람에 따른 운동 부담 변화는 평지 걷기 5.4 km/h, 달리기 14.4 km/h에서 학습했습니다. 다른 속도와 경사에서는 추정입니다.',
+        'Wind effects were fitted at level walking 5.4 km/h and running 14.4 km/h. Other speeds and grades require assumptions.',
+      ),
+      windRange: t(
+        '방향별 산소 섭취량 차이는 외부 시험의 4·6 m/s에서 오차가 줄었고 2 m/s에서는 줄지 않았습니다.',
+        'Error in the oxygen contrast fell at 4 and 6 m/s in the external study. It did not fall at 2 m/s.',
+      ),
       evaporation: t(
         '일부 구간에서 필요한 냉각량이 이론상 증발 한도를 넘습니다. 심부 체온과 운동 안전성은 판단할 수 없습니다.',
         'Cooling demand exceeds the theoretical evaporation limit during part of this run. Core temperature and safety are unknown.',
@@ -491,15 +507,17 @@
     const { t, eventName, eUnit } = l;
     const spec = D.events[e.kind];
     const amountLabel =
-      e.kind === 'ergometer'
-        ? t('기계 출력', 'Mechanical power')
-        : spec.exercise
-          ? e.kind === 'lift'
-            ? t('강도', 'Effort')
-            : t('속도', 'Speed')
-          : e.kind === 'void'
-            ? t('비울 비율', 'Fraction emptied')
-            : eventName(e.kind);
+      e.kind === 'wind'
+        ? t('맞바람 + / 뒷바람 −', 'Head + / Tail −')
+        : e.kind === 'ergometer'
+          ? t('기계 출력', 'Mechanical power')
+          : spec.exercise
+            ? e.kind === 'lift'
+              ? t('강도', 'Effort')
+              : t('속도', 'Speed')
+            : e.kind === 'void'
+              ? t('비울 비율', 'Fraction emptied')
+              : eventName(e.kind);
     return `<div class="w-fields">
       ${e.kind === 'sleep' ? '' : `<label class="w-row">${t('시작 시각', 'Start time')} <span id="w-next-day">${start + e.at >= 1440 ? t('다음 날', 'Next day') : ''}</span><input type="time" id="w-event-clock" value="${clock(start + e.at)}" required></label>`}
       ${e.kind === 'meal' && !e.drinkRate ? recipe(e, l) : ''}
@@ -509,6 +527,7 @@
       ${e.drinkRate ? rangeInput('duration', t('마시는 시간', 'Drinking time'), { min: 1, max: 120, step: 1 }, e.duration, t('분', 'min')) : e.kind === 'meal' ? rangeInput('duration', t('먹는 시간', 'Eating time'), { min: 0, max: 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분은 기본 식사 곡선을 사용합니다. 시간을 정하면 그동안 나누어 먹습니다.', 'Use 0 for the default meal curve. A specified time spreads intake evenly.')}</small>` : ['coffee', 'water'].includes(e.kind) ? rangeInput('duration', t('마시는 시간', 'Drinking time'), { min: 0, max: e.kind === 'water' ? D.maxDuration('water') : 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분이면 한 번에, 나머지는 일정한 속도로 마십니다.', 'Zero models one dose. Otherwise the drink is consumed evenly.')}</small>` : e.duration ? rangeInput('duration', t('지속 시간', 'Duration'), { min: 1, max: D.maxDuration(e.kind) }, e.duration, t('분', 'min')) : ''}
       ${e.kind === 'walk' ? `<div id="w-walk-fields">${walking(e, person, t)}</div>` : ''}
       ${e.kind === 'ergometer' ? pedaling(e, t) : ''}
+      ${e.kind === 'wind' ? `<small>${t('몸에 닿는 바람입니다. 양수는 맞바람, 음수는 뒷바람입니다. 걷거나 달릴 때 운동 부담이 달라집니다. 이 시간의 냉각에는 기온 설정의 풍속 대신 이 크기를 0.1~4 m/s로 제한해 씁니다.', 'Enter airflow at the body. Positive means headwind and negative means tailwind. It changes the cost of walking and running. While active, its magnitude overrides air speed for cooling, bounded to 0.1–4 m/s.')}</small>` : ''}
       ${e.kind === 'heat' ? rangeInput('humidity', t('상대습도', 'Relative humidity'), D.climate.humidity, e.humidity ?? D.climate.humidity.value) + rangeInput('air', t('풍속', 'Air speed'), D.climate.air, e.air ?? D.climate.air.value) + `<small>${person.thermalSweat ? t('습도와 풍속을 증발 냉각과 발한량에 반영합니다.', 'Humidity and air speed affect both cooling and sweat.') : t('습도와 풍속은 증발 냉각에 반영합니다. 발한량에도 반영하려면 기준 설정에서 열수지 발한을 켜세요.', 'Humidity and air speed affect cooling. Enable heat-based sweat in Profile to include both in sweat loss.')}</small>` : ''}
       ${e.kind === 'meal' ? mealForm(e, l) : ''}
       <p class="w-invalid" role="status" hidden></p>
@@ -1409,7 +1428,7 @@
               : topics[next.kind];
       st.metric = metric;
       const elapsed = st.minute - old.at;
-      const heat = next.kind === 'heat';
+      const heat = next.kind === 'heat' || next.kind === 'wind';
       const eating = next.kind === 'meal';
       const seen = heat
         ? elapsed >= 0 && elapsed < next.duration

@@ -13,7 +13,7 @@
   };
   const minute = (n) => Number.isInteger(n) && n >= 0 && n <= 1440;
   const lane = (e) =>
-    D.events[e.kind].exercise ? 'exercise' : ['heat', 'stress'].includes(e.kind) ? e.kind : null;
+    D.events[e.kind].exercise ? 'exercise' : ['heat', 'stress', 'wind'].includes(e.kind) ? e.kind : null;
   const ongoing = (e, t) => e.at <= t && t < e.at + (e.duration || 1);
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   function validate(action, event = D.check([action])[0]) {
@@ -73,7 +73,12 @@
       minute: t,
       clock: (run.start + t) % 1440,
       values,
-      environment: { temperature: climate.temperature, humidity: climate.humidity, air: climate.air },
+      environment: {
+        temperature: climate.temperature,
+        humidity: climate.humidity,
+        air: climate.air,
+        ...(climate.wind ? { wind: climate.wind } : {}),
+      },
       tract: {
         stomach: mass.stomach[t],
         intestine: mass.intestine[t],
@@ -180,7 +185,7 @@
       check(
         typeof replace === 'boolean' &&
           Array.isArray(stop) &&
-          stop.every((k) => ['exercise', 'heat', 'stress'].includes(k)),
+          stop.every((k) => ['exercise', 'heat', 'stress', 'wind'].includes(k)),
         'branch',
       );
       const items = [];
@@ -348,6 +353,7 @@
       ['exercise', 'ergometer', '(?:에르고미터|실내\\s*자전거)', '(?:ergometer|indoor cycling)'],
       ['exercise', 'lift', '(?:근력\\s*운동|웨이트)', '(?:strength training|lifting)'],
       ['heat', 'heat', '(?:더위|열\\s*노출|기온|환경)', '(?:heat exposure|heat|climate)'],
+      ['wind', 'wind', '(?:바람|풍속|맞바람|뒷바람|역풍|순풍)', '(?:airflow|headwind|tailwind|wind)'],
       ['stress', 'stress', '스트레스', 'stress'],
     ];
     const verb = '(?:중단|종료|멈추(?:기|고)?|멈춰|그만|끝)(?:\\s*(?:해\\s*줘|해|하자|하고|할래|둬|줘|두고))?';

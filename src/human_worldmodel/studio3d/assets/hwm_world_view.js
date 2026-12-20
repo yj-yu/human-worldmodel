@@ -69,6 +69,7 @@
     coffee: 'M4 8h13v5q0 6-6.5 6T4 13zM17 9h1a3 3 0 0 1 0 6h-1M5 22h12M8 2v3m5-3v3',
     sleep: 'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',
     stress: 'M4 13a8 8 0 1 1 16 0M12 13l4-6M6 18h12',
+    wind: 'M3 8h10a3 3 0 1 0-3-3 M2 12h17a2.8 2.8 0 1 0-2.8-2.8 M4 16h10a3 3 0 1 1-3 3',
     heat: 'M13 14a4 4 0 1 1-4 0V5a2 2 0 0 1 4 0zM11 10v7M17 6h3m-3 4h2m-2 4h3',
     rotate: 'M7 8 3 11l4 4M3 11c7-5 18-3 18 1 0 3-5 5-10 4M12 4v16',
     hand: 'M8 11V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v7c0 8-10 8-13 4l-5-7q0-3 3-1l3 3z',
@@ -129,6 +130,7 @@
     sleep: pair('전날 수면', 'Prior sleep'),
     stress: pair('스트레스', 'Stress'),
     heat: pair('기온', 'Temperature'),
+    wind: pair('상대 풍속', 'Relative wind'),
     age: pair('나이', 'Age'),
     mass: pair('체중', 'Body mass'),
     height: pair('키', 'Height'),
@@ -388,6 +390,7 @@
     void: 'voided',
     sleep: 'pressure',
     heat: 'evap',
+    wind: 'oxygen',
     stress: 'hr',
   };
   const mini = (n) => String(n).padStart(2, '0');
@@ -420,7 +423,15 @@
     const at = (start, n) => clock(start + n) + (start + n >= 1440 ? ' +1' : '');
     const eventLine = (e) =>
       (e.items ? root.HWMStudio.Foods.describe(e.items, t) + ' · ' + t('탄수화물 ', 'carbs ') : '') +
-      (e.kind === 'walk' ? Number(e.amount.toFixed(3)) : e.amount) +
+      (e.kind === 'wind'
+        ? (e.amount > 0
+            ? t('맞바람 ', 'Headwind ')
+            : e.amount < 0
+              ? t('뒷바람 ', 'Tailwind ')
+              : t('무풍 ', 'Still ')) + Math.abs(e.amount)
+        : e.kind === 'walk'
+          ? Number(e.amount.toFixed(3))
+          : e.amount) +
       ' ' +
       eUnit(e.kind) +
       (e.earlier ? ' · ' + t('최근 ' + (e.earlier.length + 1) + '일', e.earlier.length + 1 + ' nights') : '') +
@@ -802,7 +813,7 @@
     const bar = (v, cls, label) =>
       `<div class="w-cool-bar ${cls}"><span>${label}</span><i><i style="width:${(v / scale) * 100}%"></i></i><b>${Math.round(v)} W</b></div>`;
     const pair = (r, label) => `<div class="w-heat-side">
-      <div class="w-thermal-top"><b>${label}</b><span>${r.temperature}°C · ${r.humidity}% RH · ${r.air} m/s</span></div>
+      <div class="w-thermal-top"><b>${label}</b><span>${r.temperature}°C · ${r.humidity}% RH · ${r.wind ? t('냉각 ', 'Cooling ') : ''}${r.air} m/s</span></div>
       ${bar(r.required, 'w-demand', t('필요량', 'Needed'))}
       ${bar(r.capacity, 'w-limit', t('이론 한도', 'Limit'))}
       ${r.required > r.capacity ? `<b class="w-heat-warning">${t('한도 초과', 'Above limit')} · ${+(r.required - r.capacity).toFixed(1)} W</b>` : ''}

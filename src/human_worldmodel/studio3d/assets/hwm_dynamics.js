@@ -120,6 +120,7 @@
     sleep: range(0, 12, 8, 'h', 0.1),
     stress: { ...range(1, 10, 6, '/10'), duration: 30 },
     heat: { ...range(20, 42, 32, '°C', 0.1), duration: 60 },
+    wind: { ...range(-12.5, 12.5, 6, 'm/s', 0.1), duration: 30 },
     void: range(1, 100, 100, '%'),
   };
   const metrics = {
@@ -153,7 +154,8 @@
   };
   const metricNames = Object.keys(metrics);
   const maxEvents = 16;
-  const maxDuration = (kind) => (kind === 'heat' || kind === 'stress' ? 480 : kind === 'water' ? 240 : 180);
+  const maxDuration = (kind) =>
+    kind === 'heat' || kind === 'stress' || kind === 'wind' ? 480 : kind === 'water' ? 240 : 180;
   function fromPayload(payload) {
     const p = payload?.world_state?.scales?.physiology;
     const fields = {
@@ -353,10 +355,88 @@
     if (!minutes || minutes > maxDuration('walk')) throw new RangeError('stepGoal');
     return minutes;
   }
+  // Fitted changes per (m/s)^2 for air approaching from [front, back].
+  // Luciano et al. (2026), 10.6084/m9.figshare.30627491.v2, CC BY 4.0.
+  // Locked fit in tools/evidence/wind_fit.json. External measurements do
+  // not enter the coefficients. No belt speed is added to an imposed flow.
+  const windFit = {
+    run: {
+      cost: [0.004843476496, -0.012211197168],
+      drag: [0.003405231408, -0.003665611258],
+      duty: [0.000070767238, -0.00007299912],
+      stride: [0.000329917481, -0.000186367634],
+    },
+    walk: {
+      cost: [0.004967564028, -0.00971950078],
+      drag: [0.003960368837, -0.003824186456],
+      duty: [0.000055965148, 0.000006244503],
+      stride: [-0.000033011311, 0.000192260334],
+    },
+  };
+  function windEffect(kind, speed, u) {
+    if (!Object.hasOwn(windFit, kind) || !within(speed, events[kind]) || !within(u, events.wind))
+      throw new RangeError('wind');
+    const v = speed / 3.6;
+    const change = (key) => (u === 0 ? 0 : windFit[kind][key][u > 0 ? 0 : 1] * u * u);
+    const cost = change('cost');
+    const drag = change('drag');
+    return {
+      cost,
+      drag, // J/kg/m, signed N/kg
+      oxygen: (cost * v * 60) / 20.5, // mL/kg/min
+      work: drag * v, // external W/kg, negative for a following wind
+      stride: change('stride'),
+      duty: change('duty'), // Hz and fraction
+      atFitSpeed: Math.abs(v - (kind === 'walk' ? 1.5 : 4)) < 1e-9,
+    };
+  }
+  function windAt(run, minute) {
+    if (!Number.isInteger(minute) || minute < 0 || minute > run.n) throw new RangeError('time');
+    const active = (e) => e.at <= minute && minute < e.at + e.duration;
+    const field = run.events.find((e) => e.kind === 'wind' && active(e));
+    if (!field) return null;
+    const u = field.amount;
+    const bout = run.events.find((e) => Object.hasOwn(windFit, e.kind) && active(e));
+    const effect = bout ? windEffect(bout.kind, bout.amount, u) : null;
+    const air = clip(Math.abs(u), climate.air.min, climate.air.max);
+    return {
+      u,
+      air,
+      limited: air !== Math.abs(u),
+      gait: bout?.kind ?? null,
+      speed: bout?.amount ?? null,
+      grade: bout?.grade ?? 0,
+      effect,
+    };
+  }
+
+  // Split only the internal workload at wind boundaries. Keep the user's
+  // action intact in the schedule. No future exposure changes an earlier
+  // target, an elapsed time, a step count or an unfinished meal.
+  function flowStages(list) {
+    const periods = list.filter((e) => e.kind === 'wind' && e.amount !== 0);
+    const movements = list.filter((e) => events[e.kind].exercise);
+    if (!periods.length) return movements;
+    const cuts = periods.flatMap((e) => [e.at, e.at + e.duration]);
+    return movements.flatMap((e) => {
+      if (!Object.hasOwn(windFit, e.kind)) return [e];
+      const end = e.at + e.duration;
+      const stops = [e.at, ...new Set(cuts.filter((t) => t > e.at && t < end)), end].sort((a, b) => a - b);
+      return stops.slice(1).map((to, i) => {
+        const at = stops[i];
+        const field = periods.find((p) => p.at <= at && at < p.at + p.duration);
+        const stage = { ...e, at, duration: to - at };
+        if (field) stage.aero = windEffect(e.kind, e.amount, field.amount);
+        return stage;
+      });
+    });
+  }
   function exerciseDemand(e, person) {
-    return e.levelCost && e.kind === 'walk' && !e.grade
-      ? levelWalk(e.amount, person.height).oxygen
-      : demand(e, person.mass);
+    const base =
+      e.levelCost && e.kind === 'walk' && !e.grade
+        ? levelWalk(e.amount, person.height).oxygen
+        : demand(e, person.mass);
+    return base + (e.aero?.oxygen ?? 0);
   }
 
   // ACSM metabolic equations. The grade supplied by the UI is in percent.
@@ -643,10 +723,10 @@
   function pressureTrace(rest, list, n, cost) {
     const pressure = new Float64Array(n + 1);
     const drive = new Float64Array(n);
-    for (const e of list) {
+    for (const e of flowStages(list)) {
       if (e.kind !== 'walk') continue;
       if (e.at + e.duration > n) throw new RangeError('time');
-      const net = clip((demand(e) / 3.5 - 1) * cost, 0, 10.24);
+      const net = clip(((demand(e) + (e.aero?.oxygen ?? 0)) / 3.5 - 1) * cost, 0, 10.24);
       const target = 5.25 + 7.75 * net - 0.12 * (rest - 115);
       drive.fill(target, e.at, e.at + e.duration);
     }
@@ -716,12 +796,12 @@
   // Partitional calorimetry, Cramer & Jay (2019), doi:10.1152/japplphysiol.00191.2018,
   // eqs. 2, 6–9, 11–19 and 21. Sea level, no solar load, light athletic
   // clothing, fixed 34 °C mean skin temperature. All heat transfers in watts.
-  function heatBalance({ area, metabolic, work = 0, temperature, humidity, air, seated = true }) {
+  function heatBalance({ area, metabolic, work = 0, dragWork = 0, temperature, humidity, air, seated = true }) {
     if (
-      ![area, metabolic, work, temperature, humidity, air].every(Number.isFinite) ||
+      ![area, metabolic, work, dragWork, temperature, humidity, air].every(Number.isFinite) ||
       area <= 0 ||
       work < 0 ||
-      metabolic < work ||
+      metabolic < work + dragWork ||
       temperature < 0 ||
       temperature > 50 ||
       !within(humidity, climate.humidity) ||
@@ -739,7 +819,7 @@
       metabolic *
       (0.001516 * (28.56 + 0.641 * pressure - 0.885 * temperature) +
         0.00127 * (59.34 + 0.53 * temperature - 11.63 * pressure));
-    const generated = metabolic - work;
+    const generated = metabolic - (work + dragWork);
     const required = positive(generated - dry - respiratory);
     const capacity = positive((area * (vapor(skin) - pressure)) / (0.01 + 1 / (16.5 * hc * factor)));
     // No positive vapour gradient or insufficient evaporative capacity:
@@ -753,7 +833,7 @@
       air,
       area,
       metabolic,
-      work,
+      work: work + dragWork,
       generated,
       dry,
       respiratory,
@@ -786,7 +866,10 @@
     const matches = (e) => e.at <= minute && minute < e.at + e.duration;
     const env = run.events.find((e) => e.kind === 'heat' && matches(e));
     const bout = run.events.find((e) => events[e.kind].exercise && matches(e));
-    const oxygen = bout ? 3.5 + (exerciseDemand(bout, run.person) - 3.5) * cost : 3.5;
+    const wind = windAt(run, minute);
+    const oxygen = bout
+      ? 3.5 + (exerciseDemand(bout, run.person) + (wind?.effect?.oxygen ?? 0) - 3.5) * cost
+      : 3.5;
     const achieved = Math.min(oxygen, 3.5 + 0.95 * (fitness - 3.5));
     const metabolic = (achieved * mass * 20.5) / 60;
     // Reduce external work proportionally when activity demand is capped.
@@ -801,12 +884,14 @@
         area: 0.007184 * height ** 0.725 * mass ** 0.425,
         metabolic,
         work,
+        dragWork: (wind?.effect?.work ?? 0) * mass * fraction,
         temperature: env?.amount ?? 22,
         humidity: env?.humidity ?? climate.humidity.value,
-        air: env?.air ?? climate.air.value,
+        air: wind?.air ?? env?.air ?? climate.air.value,
         seated: !bout || ['cycle', 'ergometer'].includes(bout.kind),
       }),
       capped: achieved < oxygen,
+      ...(wind ? { wind } : {}),
     };
   }
 
@@ -930,29 +1015,27 @@
     const loss = positive(8 - hours);
     const capacity = fitness - 3.5;
     const hrMax = 208 - 0.7 * age + (v.maxHr ?? 0);
-    const bouts = list
-      .filter((e) => events[e.kind].exercise)
-      .map((e) => {
-        const required = (exerciseDemand(e, person) - 3.5) * (v.cost ?? 1);
-        if (required > 0.95 * capacity) flags.add('capacity');
-        const reserve = Math.min(0.95, required / capacity);
-        if (reserve > 0.8 && e.duration > 60) flags.add('sustained');
-        const bout = { ...e, reserve, intensity: (reserve * capacity + 3.5) / fitness };
-        return { ...bout, pulseTarget: pulseTarget(person, bout, hrMax, v.cost ?? 1, walkAdjustment) };
-      });
+    const bouts = flowStages(list).map((e) => {
+      const required = (exerciseDemand(e, person) - 3.5) * (v.cost ?? 1);
+      if (required > 0.95 * capacity) flags.add('capacity');
+      const reserve = Math.min(0.95, required / capacity);
+      if (reserve > 0.8 && e.duration > 60) flags.add('sustained');
+      const bout = { ...e, reserve, intensity: (reserve * capacity + 3.5) / fitness };
+      return { ...bout, pulseTarget: pulseTarget(person, bout, hrMax, v.cost ?? 1, walkAdjustment) };
+    });
     // Fluxes describe the environment and steady work imposed during
     // [minute,minute+1). They change only at exposure or workload boundaries.
     // Steps and cadence refer only to level walking. Accumulate fractional
     // expectations at full precision and round only in the display.
     for (const walk of bouts) {
       if (walk.kind !== 'walk' || walk.grade) continue;
-      const spm = levelWalk(walk.amount, person.height).cadence;
+      const spm = levelWalk(walk.amount, person.height).cadence + 120 * (walk.aero?.stride ?? 0);
       data.stepRate.fill(spm, walk.at + 1, walk.at + walk.duration + 1);
       if (!walk.levelCost && (walk.amount < 3 || walk.amount > 6)) flags.add('walkRange');
     }
     for (let t = 1; t <= n; t++) data.steps[t] = data.steps[t - 1] + data.stepRate[t];
     const boundaries = new Set([0, n + 1]);
-    for (const e of [...hot, ...bouts]) {
+    for (const e of [...hot, ...by('wind'), ...bouts]) {
       boundaries.add(e.at);
       boundaries.add(e.at + e.duration);
     }
@@ -961,6 +1044,12 @@
     for (let i = 0; i < changes.length - 1; i++) {
       const t = changes[i];
       const heat = thermalAt({ person, events: list, n }, t, v.cost);
+      if (heat.wind) {
+        const w = heat.wind;
+        if (w.limited) flags.add('windLimit');
+        if (w.effect && w.u !== 0 && (!w.effect.atFitSpeed || w.grade)) flags.add('windTransfer');
+        if (w.effect && w.u !== 0 && (Math.abs(w.u) < 4 || Math.abs(w.u) > 6)) flags.add('windRange');
+      }
       data.evap.fill(heat.required, t, changes[i + 1]);
       data.ceiling.fill(heat.capacity, t, changes[i + 1]);
       if (sweatTargets) {
@@ -1492,6 +1581,8 @@
     renalLimits,
     filtrationAt,
     climate,
+    windEffect,
+    windAt,
     thermalAt,
     sleepStart,
     sleepStep,
