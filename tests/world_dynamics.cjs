@@ -2111,3 +2111,56 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
   }
   assert.throws(() => D.metabolism(r, { si: 1.25 }), /probe/);
 }
+
+// The pathway uses exactly the same body calculation on the main clock.
+// A study replay must never become a second source of physiological state.
+{
+  require('../src/human_worldmodel/studio3d/assets/hwm_meal_model.js');
+  require('../src/human_worldmodel/studio3d/assets/hwm_pathway.js');
+  const P = globalThis.HWMStudio.Pathway;
+  const meal = e('meal', 10, { duration: 20, amount: 300, fat: 84, protein: 24 });
+  const inputs = [
+    meal,
+    e('void', 0),
+    e('void', 90, { amount: 60 }),
+    e('void', 180),
+    e('water', 10, { amount: 550 }),
+    e('walk', 55, { amount: 4, duration: 35 }),
+  ];
+  for (const renal of [
+    D.kidney(),
+    D.kidney({ initial: 0, delay: 0, trace: 0, threshold: 140 }),
+    D.kidney({ initial: 600, concentration: 300, delay: 15, background: 2.4, filtration: 160 }),
+  ]) {
+    const run = D.plan({ renal }, inputs, 720),
+      fixed = P.ledger(run);
+    const fitted = P.ledger(run, true);
+    assert.deepEqual(run.data, fixed.data);
+    assert.notEqual(fixed.series.glucose[70], fitted.series.glucose[70]);
+    for (const l of [fixed, fitted]) {
+      assert.ok(Object.values(l.error).every((v) => v < 1e-8));
+      for (const time of [0, 90, 180]) {
+        const { percent, volume, mass, sample } = P.portion(l, time);
+        assert.equal(percent, sample.weightVolumePct);
+        eq(volume, sample.ml + sample.remaining);
+        eq(mass, sample.mg + sample.residual);
+        if (time === 0 && !renal.initial) assert.equal(percent, null);
+      }
+      assert.equal(P.portion(l, 91).sample, undefined);
+      assert.ok(P.portion(l, 91).volume > P.portion(l, 90).residual);
+      eq(l.series.volume[180], 0);
+      assert.ok(l.total.voided[180] > 0);
+      assert.throws(() => P.portion(l, 901), /time/);
+    }
+  }
+  const under = P.study(meal);
+  assert.ok(under.outside[0]);
+  assert.throws(() => P.study(e('walk')), /meal/);
+  for (const minute of [0, 25, 30.01, 31, NaN])
+    assert.throws(() => P.update(under, { minute, change: 10 }), /update/);
+  const adjusted = P.update(under, { minute: 30, change: 13 });
+  eq(adjusted[30], 13);
+  assert.equal(adjusted[29], null);
+  eq(adjusted[75] - under.kinetic[75], (13 - under.kinetic[30]) / Math.E);
+  assert.deepEqual(P.study(meal), under);
+}

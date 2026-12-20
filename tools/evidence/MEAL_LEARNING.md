@@ -165,3 +165,34 @@ need common splits, endpoints and information cutoffs before comparison.
 A more discriminating research question is whether an improvement in
 sensor predictions carries over to independently measured internal
 fluxes under a change in action.
+
+## Reproduce the browser model
+
+Run `python tools/evidence/meal_browser.py --check` to verify
+[the bundle](../../src/human_worldmodel/studio3d/assets/hwm_meal_model.js)
+against both artifacts. Omitting the flag rebuilds it. The export checks
+the digest of the fitted file against the externally scored digest.
+It contains public aggregate results, weights, study inputs, credit
+and the coordinate-wise nutrient limits of the three training recipes.
+No individual rows or participant identifiers enter the viewer.
+
+The [pathway module](../../src/human_worldmodel/studio3d/assets/hwm_pathway.js)
+separates two clocks.
+
+* `ledger(run)` uses all actions and the actual simulated profile. At every
+  minute it checks the tract inventory, integrated glucose and insulin
+  terms, and water and glucose entering and leaving the urinary tract.
+  `ledger(run, true)` is an optional sensitivity calculation with the
+  two fitted multipliers on the same schedule. This use outside the
+  frozen study conditions is exploratory.
+* `study(meal)` uses **only** the selected carbohydrate, fat, protein
+  and fibre values and restores the standardized training inputs.
+  It returns the A and C curves plus the four B forecasts. A coordinate
+  inside the bounds need not match any of the three recipes.
+  `update` accepts an explicitly supplied change from pre-meal sensor
+  glucose in (25,30] min. It produces no forecast before this observation.
+  It never reads a comparison CSV or overwrites the simulated organs.
+
+Run `python -m pytest tests/test_study_methods.py -k browser_meal` to
+cross-check browser and Python forecasts on the three training vectors
+and three further compositions with a fractional observation time.

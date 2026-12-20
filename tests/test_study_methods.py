@@ -1324,3 +1324,57 @@ def test_external_meals_keep_raw_exposure_timing_and_causal_sensor_windows():
         )
         assert not list(m.eligible(candidates, readings, Counter()))
     assert m.frozen()["kinetic"] == [1.4, 0.6]
+
+
+def test_browser_meal_models_match_the_locked_python_evaluator():
+    import json
+    import subprocess
+
+    np = pytest.importorskip("numpy")
+    if not shutil.which("node"):
+        pytest.skip("Node is needed for the browser solver")
+    from tools.evidence import meal_browser as browser
+    from tools.evidence import meal_external as test
+
+    assert browser.render() == browser.JS.read_text(encoding="utf-8")
+    model = test.model
+    weights = test.frozen()
+    grid = [model.REFERENCE, tuple(weights["kinetic"])]
+    foods = [
+        *model.transfer.RECIPES.values(),
+        (87.4, 14, 22, 9),
+        (2, 0, 0, 0),
+        (300, 84, 24, 0),
+    ]
+    x, curves = model.feature_grid(foods, grid)
+    y, pred = model.predict(weights, x, curves, grid)
+    updates = test.update(pred, np.full(len(foods), 28.25), np.full(len(foods), 14.5))
+    script = """
+for (const name of ['dynamics','meal_model','pathway'])require('./hwm_'+name+'.js');
+const {Pathway:P,Dynamics:D,MealModel:M}=globalThis.HWMStudio;
+const foods=JSON.parse(process.argv[1]);
+const table=foods.map(([amount,fat,protein,fiber])=>{
+const replay=P.study(D.makeEvent('meal',40,{amount,fat,protein,fiber,duration:20,gi:0.9}));
+const {fixed,kinetic,ridge,outside}=replay;
+const u=P.update(replay,{minute:28.25,change:14.5});
+return {fixed:M.times.map(t=>fixed[t]),ridge,kinetic:M.times.map(t=>kinetic[t]),outside,
+decay:[u[60],u[120]],before:u[28]};
+});
+console.log(JSON.stringify(table));
+"""
+    output = subprocess.run(
+        ["node", "-e", script, json.dumps(foods)],
+        cwd=browser.JS.parent,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    table = json.loads(output.stdout)
+    for key in ("fixed", "ridge", "kinetic", "decay"):
+        expected = updates[key] if key == "decay" else y[key]
+        np.testing.assert_allclose(
+            [row[key] for row in table], expected, rtol=0, atol=1e-10
+        )
+    assert all(row["before"] is None for row in table)
+    assert not any(any(row["outside"]) for row in table[:3])
+    assert all(any(row["outside"]) for row in table[3:])
