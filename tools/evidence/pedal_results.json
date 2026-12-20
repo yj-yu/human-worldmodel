@@ -1,0 +1,362 @@
+{
+  "browser": {
+    "angleMAE": {
+      "ankleExcursion": 4.0226432,
+      "hipExcursion": 2.1100767,
+      "knee": 10.5119556
+    },
+    "credit": [
+      "J. Ebbecke (2026), OSF, doi:10.17605/osf.io/dkp4j, CC BY 4.0",
+      "R. Rico-Bini, J. Hunter, B. Collins, S. Tucker, M. Mally, M. Kingsley (2026), La Trobe, doi:10.26181/32978849.v1, CC BY 4.0"
+    ],
+    "linkage": [
+      0.7104459,
+      0.2110522,
+      -16.3442608,
+      -13.5300784,
+      15.7813027,
+      -1.8022654,
+      0.4664773,
+      0.1233726,
+      -0.3881115
+    ],
+    "mae": {
+      "mean": 8.3493282,
+      "power_cadence": 7.2468308,
+      "proposed": 7.0967468,
+      "torque": 7.1706126
+    },
+    "matched": {
+      "mean": 5.8161286,
+      "power_cadence": 4.9917062,
+      "proposed": 5.0415558,
+      "torque": 5.8032545,
+      "zero": 5.8161286
+    },
+    "nPaired": 54,
+    "offset": -18.3575868,
+    "proposed": [
+      [
+        -6.6813399,
+        -15.8525423,
+        -13.821626,
+        4.9157673,
+        -6.4252586,
+        0.0474211,
+        0.3558044,
+        0.4278902,
+        -0.7590427,
+        -0.3950807,
+        -0.2991221,
+        0.1538579,
+        -0.2804961
+      ],
+      [
+        -1.3594068,
+        -4.9900735,
+        -6.0894065,
+        -0.8051629,
+        -2.3278689,
+        0.6070163,
+        -0.5852906,
+        0.1736918,
+        -0.3299821,
+        -0.0576806,
+        -0.0261686,
+        -0.0541515,
+        -0.1785031
+      ],
+      [
+        0.7508281,
+        -1.6939738,
+        2.9926632,
+        2.7672026,
+        0.3144781,
+        -1.8595256,
+        1.6454166,
+        -1.0558667,
+        0.6670464,
+        -0.628562,
+        -0.0830277,
+        0.0177543,
+        0.0947187
+      ]
+    ],
+    "torque": [
+      [
+        -6.6187871,
+        -15.9936701,
+        -13.5723021,
+        5.1463077,
+        -6.3990589,
+        -0.1074992,
+        0.4928869,
+        0.3399241,
+        -0.7034699,
+        -0.4474472,
+        -0.3060393,
+        0.155337,
+        -0.272605
+      ],
+      [
+        -1.6385526,
+        -4.3602812,
+        -7.2020307,
+        -1.8339644,
+        -2.4447868,
+        1.2983581,
+        -1.1970301,
+        0.5662461,
+        -0.5779792,
+        0.1760087,
+        0.0046998,
+        -0.0607523,
+        -0.213718
+      ]
+    ]
+  },
+  "files": {
+    "knee.csv": "c2b0d3c36c0977bb12f220c47c9ddd6953d9c533cb4c094e5e1a9e696967a871",
+    "monark.zip": "17b10afaf3e026840db2d21ae91619baef0b6310f6c438a574ac068672421a66"
+  },
+  "moments": {
+    "matched": {
+      "delta": -0.7616986,
+      "improved": 39,
+      "mae": {
+        "mean": 5.8161286,
+        "power_cadence": 4.9917062,
+        "proposed": 5.0415558,
+        "torque": 5.8032545,
+        "zero": 5.8161286
+      },
+      "people": 54,
+      "proposed_minus": "torque",
+      "rows": 54
+    },
+    "peak": {
+      "delta": -0.1631886,
+      "improved": 44,
+      "mae": {
+        "mean": 10.7048719,
+        "power_cadence": 7.3500149,
+        "proposed": 7.1086561,
+        "torque": 7.2718448
+      },
+      "people": 56,
+      "proposed_minus": "torque",
+      "rows": 492
+    },
+    "primary": {
+      "delta": -0.0738658,
+      "improved": 43,
+      "limits": [
+        -0.1032023,
+        -0.0445944
+      ],
+      "mae": {
+        "mean": 8.3493282,
+        "power_cadence": 7.2468308,
+        "proposed": 7.0967468,
+        "torque": 7.1706126
+      },
+      "people": 56,
+      "proposed_minus": "torque",
+      "rows": 492
+    },
+    "reference": {
+      "delta": 3.143033,
+      "improved": 4,
+      "improved_with_reference": 51,
+      "mae": {
+        "copy": 5.6267506,
+        "corrected": 3.9888756,
+        "proposed": 7.1319085
+      },
+      "people": 55,
+      "proposed_minus": "corrected",
+      "rows": 433
+    },
+    "settings": {
+      "100rpm_157W": {
+        "delta": 0.0545933,
+        "improved": 16,
+        "mae": {
+          "mean": 8.7955087,
+          "power_cadence": 6.772358,
+          "proposed": 6.2131474,
+          "torque": 6.1585541
+        },
+        "people": 55,
+        "proposed_minus": "torque",
+        "rows": 55
+      },
+      "100rpm_210W": {
+        "delta": -0.0967921,
+        "improved": 30,
+        "mae": {
+          "mean": 7.9017029,
+          "power_cadence": 6.4552434,
+          "proposed": 6.4301613,
+          "torque": 6.5269534
+        },
+        "people": 55,
+        "proposed_minus": "torque",
+        "rows": 55
+      },
+      "100rpm_261W": {
+        "delta": -0.2925176,
+        "improved": 39,
+        "mae": {
+          "mean": 7.439015,
+          "power_cadence": 7.0802591,
+          "proposed": 6.9634314,
+          "torque": 7.255949
+        },
+        "people": 55,
+        "proposed_minus": "torque",
+        "rows": 55
+      },
+      "60rpm_157W": {
+        "delta": -0.1847428,
+        "improved": 33,
+        "mae": {
+          "mean": 6.5374372,
+          "power_cadence": 6.5759294,
+          "proposed": 6.4285067,
+          "torque": 6.6132495
+        },
+        "people": 55,
+        "proposed_minus": "torque",
+        "rows": 55
+      },
+      "60rpm_210W": {
+        "delta": -0.0728384,
+        "improved": 35,
+        "mae": {
+          "mean": 9.3096413,
+          "power_cadence": 7.9429366,
+          "proposed": 7.9640077,
+          "torque": 8.0368462
+        },
+        "people": 55,
+        "proposed_minus": "torque",
+        "rows": 55
+      },
+      "60rpm_261W": {
+        "delta": -0.0123878,
+        "improved": 27,
+        "mae": {
+          "mean": 12.4309366,
+          "power_cadence": 8.8857171,
+          "proposed": 8.7943174,
+          "torque": 8.8067052
+        },
+        "people": 54,
+        "proposed_minus": "torque",
+        "rows": 54
+      },
+      "80rpm_157W": {
+        "delta": -0.0642971,
+        "improved": 32,
+        "mae": {
+          "mean": 7.5256539,
+          "power_cadence": 6.1041461,
+          "proposed": 5.9682128,
+          "torque": 6.0325099
+        },
+        "people": 54,
+        "proposed_minus": "torque",
+        "rows": 54
+      },
+      "80rpm_210W": {
+        "delta": -0.0005922,
+        "improved": 26,
+        "mae": {
+          "mean": 7.1649824,
+          "power_cadence": 7.1828407,
+          "proposed": 7.0742057,
+          "torque": 7.0747979
+        },
+        "people": 55,
+        "proposed_minus": "torque",
+        "rows": 55
+      },
+      "80rpm_261W": {
+        "delta": -0.0341071,
+        "improved": 27,
+        "mae": {
+          "mean": 7.7597991,
+          "power_cadence": 7.9154293,
+          "proposed": 7.7287656,
+          "torque": 7.7628726
+        },
+        "people": 54,
+        "proposed_minus": "torque",
+        "rows": 54
+      }
+    }
+  },
+  "motion": {
+    "deployed_degree_ranges": {
+      "ankle": [
+        -1.4823814,
+        20.8919269
+      ],
+      "knee": [
+        29.1167921,
+        116.7823097
+      ],
+      "pitch": [
+        -37.3703532,
+        4.7263153
+      ],
+      "thigh": [
+        24.1996951,
+        73.2987986
+      ]
+    },
+    "display_offset_degrees": -18.3575868,
+    "mae_degrees": {
+      "constant": {
+        "ankleExcursion": 17.705447,
+        "hipExcursion": 3.5721329,
+        "knee": 9.3347943
+      },
+      "display_post_hoc": {
+        "ankleExcursion": 4.0226432,
+        "hipExcursion": 2.1100767,
+        "knee": 10.5119556
+      },
+      "free": {
+        "ankleExcursion": 2.2471145,
+        "hipExcursion": 1.5343888,
+        "knee": 6.9505477
+      },
+      "hinge": {
+        "ankleExcursion": 5.0388223,
+        "hipExcursion": 2.281045,
+        "knee": 11.0717486
+      },
+      "static": {
+        "ankleExcursion": 4.0985316,
+        "hipExcursion": 13.9597789,
+        "knee": 20.8592189
+      }
+    },
+    "minimum_reach_margin_mm": 25.9248665,
+    "original_linkage": [
+      0.7295867,
+      0.0638814,
+      -21.2603623,
+      -11.5283725,
+      16.4900174,
+      -2.1378309,
+      1.5542925,
+      0.1694915,
+      -0.6449765
+    ],
+    "people": 13
+  },
+  "protocol": "01bd50e0f4d0b9eefcfe1d31bfb6b5ad61da55ad"
+}
