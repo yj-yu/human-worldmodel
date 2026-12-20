@@ -359,7 +359,7 @@ def test_whole_body_before_optional_downloads_with_mobile_layers_and_atlas_retur
     assert info["active"] and info["parts"] > 2100 and info["frames"] > 0
     assert info["minute"] == 45 and info["model"] == "idle"
     assert page.locator("#w-pins button:visible").count() == 4
-    assert page.locator("#w-list .w-metric").count() == 20
+    assert page.locator("#w-list .w-metric").count() == 22
     page.click('[data-w=tab-layers]:visible')
     assert page.locator("[data-opacity]").count() == 8
     assert page.evaluate("""() => document.querySelector('#w-surface').getBoundingClientRect().bottom
@@ -632,8 +632,8 @@ def test_peak_report_and_single_event_counterfactual_work_offline(staged_page):
     assert page.locator(".w-brief-button time").count() == 2
     click("report")
     times = page.locator(".w-impact time").all_inner_texts()
-    assert len(times) == 17
-    for k in ("tidal", "ventilation"):
+    assert len(times) == 19
+    for k in ("tidal", "ventilation", "steps", "stepRate"):
         assert page.locator(f"[data-w=report-go-{k}]").count() == 1
     assert page.locator("[data-w=report-go-sbp]").count() == 1
     assert page.locator("[data-w=report-go-sweatRate]").count() == 1
@@ -665,7 +665,7 @@ def test_peak_report_and_single_event_counterfactual_work_offline(staged_page):
     click("tab-results")
     click("report")
     assert page.locator(".w-impact").count() == 0
-    assert "0/20" in page.inner_text(".w-report-title")
+    assert "0/22" in page.inner_text(".w-report-title")
     click("omit-0")
     click("tab-entry")
     assert "5.5" in page.inner_text("#w-reference")
@@ -2250,3 +2250,57 @@ def test_world_steps_and_level_cost(staged_page):
     assert "190 cm" in page.inner_text("#w-walk-fields")
     assert "105.5" not in page.inner_text("#w-walk-fields")
     assert page.input_value("#w-val-duration") == "24"
+
+
+def test_level_study_speed_and_replay_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def click(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    click("evidence")
+    click("study-tab-level")
+    assert "6.37 → 5.50" in page.inner_text("#w-studies")
+    click("study-level-older")
+    page.press("#w-level-tick", "End")
+    assert "n=17" in page.inner_text("#w-level-point")
+    assert "129.4 ± 8.3" in page.inner_text("#w-level-point")
+    click("study-level-oxygen")
+    assert "19.2 ± 2.4" in page.inner_text("#w-level-point")
+    click("study-level-response")
+    assert "7.57" in page.inner_text("#w-studies")
+    assert "6.23" in page.inner_text("#w-studies")
+    assert not page.locator('[data-w="study-apply"]').count()
+    click("study-level-cadence")
+    click("study-level-belt")
+    page.press("#w-level-tick", "Home")
+    assert "1.80 km/h" in page.inner_text("#w-level-point")
+    assert "6,905" in page.inner_text("#w-studies")
+    click("study-apply")
+    assert page.evaluate(diag + ".metric") == "steps"
+    assert page.evaluate(diag + ".minute") == 5
+    assert page.evaluate(diag + ".paired")
+    assert page.inner_text("#w-pair-after").isdigit()
+    assert "1.8 km/h" in page.inner_text("#w-events")
+    click("evidence")
+    assert page.get_attribute("[data-w=study-tab-level]", "aria-pressed") == "true"
+    click("study-level-oxygen")
+    page.press("#w-level-tick", "ArrowRight")
+    click("study-apply")
+    assert page.evaluate(diag + ".metric") == "oxygen"
+    assert page.evaluate(diag + ".minute") == 5
+    assert "4.828 km/h" in page.inner_text("#w-events")
+    assert "평지 산소식" in page.inner_text("#w-events")
+    assert page.inner_text("#w-pair-before") != page.inner_text("#w-pair-after")
+    click("tab-entry")
+    click("undo")
+    assert page.evaluate(diag + ".metric") == "steps"
+    assert "1.8 km/h" in page.inner_text("#w-events")

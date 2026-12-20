@@ -350,8 +350,8 @@
     return (r > 0 ? '+' : '') + value(key, v, digits);
   }
   // The side-by-side readout must add up at the precision shown. Keep
-  // tenths even for vitals displayed in whole units on the compact cards.
-  function pairedValues(key, before, after, digits = Math.max(1, D.metrics[key][1])) {
+  // tenths for vitals, and count accumulated steps in whole units.
+  function pairedValues(key, before, after, digits = key === 'steps' ? 0 : Math.max(1, D.metrics[key][1])) {
     const a = Number(before.toFixed(digits)),
       b = Number(after.toFixed(digits));
     return { before: value(key, a, digits), after: value(key, b, digits), delta: difference(key, b - a, digits) };
@@ -365,7 +365,7 @@
     const info = (key) => t(...notes[key]);
     const at = (start, n) => clock(start + n) + (start + n >= 1440 ? ' +1' : '');
     const eventLine = (e) =>
-      e.amount +
+      (e.kind === 'walk' ? Number(e.amount.toFixed(3)) : e.amount) +
       ' ' +
       eUnit(e.kind) +
       (e.earlier ? ' · ' + t('최근 ' + (e.earlier.length + 1) + '일', e.earlier.length + 1 + ' nights') : '') +

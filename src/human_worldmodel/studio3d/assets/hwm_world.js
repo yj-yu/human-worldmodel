@@ -233,17 +233,19 @@
       st.events[0].rpm;
     const ref = st.referencePerson
       ? t('설정 A', 'Profile A')
-      : powerOnly
-        ? t('출력만', 'Power only')
-        : bike
-          ? st.pinned[0].amount + ' W'
-          : stopped
-            ? t('8분 후 정지', 'Stop at 8 min')
-            : level
-              ? t('평지 걷기', 'Level walk')
-              : st.pinned
-                ? t('고정한 기준', 'Pinned')
-                : t('휴식 기준', 'At rest');
+      : level && st.pinned.length === 1 && st.events[0]?.levelCost && !st.pinned[0].levelCost
+        ? 'ACSM'
+        : powerOnly
+          ? t('출력만', 'Power only')
+          : bike
+            ? st.pinned[0].amount + ' W'
+            : stopped
+              ? t('8분 후 정지', 'Stop at 8 min')
+              : level
+                ? t('평지 걷기', 'Level walk')
+                : st.pinned
+                  ? t('고정한 기준', 'Pinned')
+                  : t('휴식 기준', 'At rest');
     const measured = points.some((p) => Object.hasOwn(p, k) && p.minute <= current.n);
     const hasWalk = [base, current].some((run) => run.events.some((e) => e.kind === 'walk'));
     const pressureNote = hasWalk
@@ -271,6 +273,7 @@
       ${k === 'glucose' ? btn('meal-walk', t('식후 걷기 실험에서 혈당 차이와 오차 보기', 'Compare walking trials and errors'), icon('meal', 16) + '<span>' + t('식후 걷기', 'After breakfast') + '</span><b>' + t('6가지 식사', '6 comparisons') + '</b>' + icon('right', 14), 'w-lv-open w-meal-link') : ''}
       ${['breaths', 'ventilation', 'tidal', 'oxygen'].includes(k) ? btn('lung-lab', t('폐의 호흡 운동을 3D로 보기 (B)', '3D lung movement (B)'), icon('lungs', 16) + '<span>' + t('폐와 호흡', 'Lung movement') + '</span><b>' + t('3D 확대', '3D view') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
       ${['hr', 'stroke', 'flow', 'o2Pulse'].includes(k) ? btn('lv-lab', t('좌심실의 박동을 3D로 보기 (H)', '3D ventricular beat (H)'), icon('pulse', 16) + '<span>' + t('좌심실 박동', 'Ventricular beat') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
+      ${['steps', 'stepRate'].includes(k) ? btn('evidence', t('평지 걷기 실측과 오차', 'Level walking data and errors'), '<span>' + t('걸음 수 실측과 오차', 'Step data & errors') + '</span><b>CADENCE</b>' + icon('more', 14), 'w-bp-note') : ''}
       ${k === 'sbp' ? btn('evidence', pressureNote, '<span>' + pressureNote + '</span><b>MAE 13.2 mmHg</b>' + icon('more', 14), 'w-bp-note') : ''}
       ${['evap', 'ceiling', 'sweat', 'sweatRate'].includes(k) ? (big ? '<div data-thermal="full"></div>' : btn('heat-chart', t('열 균형 보기', 'Show heat balance'), '<div data-thermal="summary"></div>', 'w-thermal')) : ''}`;
   }
@@ -742,7 +745,9 @@
       $('scenario-heading').textContent = st.shortRun
         ? st.events[0]?.kind === 'ergometer'
           ? t('출력 재현', 'Power replay')
-          : t('단계별 걷기', 'Staged walk')
+          : st.events.length === 1 && st.events[0]?.kind === 'walk' && !st.events[0].grade
+            ? t('평지 걷기', 'Level walking')
+            : t('단계별 걷기', 'Staged walk')
         : st.example !== null
           ? t('예시 · ', 'Example · ') + st.l.examples[st.example][0]
           : t('입력 조건', 'Events') + ' · ' + st.events.length;
@@ -1516,7 +1521,7 @@
       if (b && !b.disabled) command(b.dataset.w, b);
       const plot = e.target.closest('#w-studies .w-study-chart');
       const range = plot?.nextElementSibling;
-      if (range?.matches('#w-meal-tick, #w-pw-tick')) {
+      if (range?.matches('#w-meal-tick, #w-pw-tick, #w-level-tick')) {
         const { left, width } = plot.getBoundingClientRect();
         if (width > 0) {
           range.valueAsNumber = Math.round(((e.clientX - left) * Number(range.max)) / width);

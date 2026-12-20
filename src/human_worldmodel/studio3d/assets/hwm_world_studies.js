@@ -40,6 +40,7 @@
       pulse: t('심박수', 'Pulse'),
       sbp: t('걷기 혈압', 'Walking BP'),
       trial: t('경사 재현', 'Replay'),
+      level: t('평지 걷기', 'Level walk'),
       gas: t('호흡·산소', 'Breathing'),
       air: t('호흡량', 'Air volume'),
       meal: t('식후 혈당', 'Glucose'),
@@ -68,6 +69,7 @@
                 : ['breaths', 'oxygen'].includes(metric)
                   ? 'gas'
                   : 'pulse';
+    if (['stepRate', 'steps'].includes(metric)) view = 'level';
     if (showWalk) view = 'meal';
     const cohorts = { ...meal, ...external };
     const breakfasts = {
@@ -475,6 +477,7 @@
    ${anchored ? t('2분 값은 모형 입력에 썼습니다.', 'The 2-minute reading is an input.') : ''}</p>
    <p>${t('현재 기준 설정에 표의 속도와 경사만 적용합니다. 기존 조건과 비교 기준은 실행 취소로 복원할 수 있습니다.', 'Only speeds and grades transfer to your own profile. Undo restores the previous schedule and comparison.')}</p>`;
     }
+    const levelStudy = S.LevelStudy.create({ l, chip, label, stats, table, chart, metric });
     const walkStudy = S.MealWalk.create({ t, chip, table, stats, chart, key, mins });
     function meals() {
       const methodSwitch = `<div class="w-study-switch">${chip('cg', t('개발 자료', 'Development'), !showWalk && !Object.hasOwn(external, food))}${chip('external', t('별도 연구', 'Separate study'), !showWalk && Object.hasOwn(external, food))}${chip('postmeal', t('식후 걷기', 'After walking'), showWalk)}</div>`;
@@ -871,6 +874,7 @@
         <small>Teekachunhatean et al. 2013 · 10.1155/2013/147238 · CC BY 3.0 · ${t('그림 2와 표 1 재분석', 'adapted Figure 2 and Table 1')}</small>`;
     }
     function footer() {
+      if (view === 'level') return levelStudy.footer();
       if (view === 'air') {
         const launch = volumeSet === 'seoul';
         const title = t('내 설정으로 10분 재현', 'Replay 10 min with my profile');
@@ -962,10 +966,11 @@
          .join('')}</div>
        <span class="wl-topic-head">${t('3D 실험실', '3D labs')}</span>
        ${S.WorldLabs.links(t, 'study')}</nav>
-  <section class="w-study" aria-label="${choices[view]}">${view === 'air' ? airData() : view === 'sbp' ? pressureData() : view === 'coffee' ? coffeeData() : view === 'heat' ? chamberData() : view === 'bike' ? cyclingData() : view === 'pulse' ? pulse() : view === 'meal' ? meals() : view === 'trial' ? trial() : paired(view === 'gas')}</section>`;
+  <section class="w-study" aria-label="${choices[view]}">${view === 'level' ? levelStudy.html() : view === 'air' ? airData() : view === 'sbp' ? pressureData() : view === 'coffee' ? coffeeData() : view === 'heat' ? chamberData() : view === 'bike' ? cyclingData() : view === 'pulse' ? pulse() : view === 'meal' ? meals() : view === 'trial' ? trial() : paired(view === 'gas')}</section>`;
     }
     function command(k, dialog) {
       if (k.startsWith('study-tab-')) view = k.slice(10);
+      else if (k.startsWith('study-level-')) levelStudy.action(k);
       else if (k.startsWith('study-loc-')) {
         volumeSet = k.slice(10);
         if (airMetric === 'breaths' && volumeSet !== 'seoul') airMetric = 'ventilation';
@@ -997,6 +1002,7 @@
       if (k.startsWith('study-tab-')) dialog.querySelector('.w-dialog-body').scrollTop = 0;
     }
     function input(el, dialog) {
+      if (el.id === 'w-level-tick') return levelStudy.input(el, dialog);
       if (el.id === 'w-pw-tick') return walkStudy.input(el, dialog);
       if (el.id !== 'w-meal-tick') return;
       point = el.valueAsNumber;
@@ -1015,6 +1021,7 @@
       dialog.querySelector('#w-meal-compare').innerHTML = mealPoint();
     }
     function replay() {
+      if (view === 'level') return levelStudy.replay();
       if (view === 'meal' && showWalk) return walkStudy.replay();
       if (view === 'air') {
         const events = S.BreathData.seoul.map(({ speed }, i) =>
