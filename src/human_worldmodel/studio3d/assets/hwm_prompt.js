@@ -174,13 +174,13 @@
     );
     claim(/(\d+(?:\.\d+)?)\s*(?:°\s*c?|도(?!로\s*걷)|celsius|degrees?(?:\s*c)?)\s*/g, 'temp', n);
     claim(
-      /(\d+(?:\.\d+)?)\s*(mg|밀리그램|g(?![a-z])|그램|그람|ml|밀리리터|미리|cc|리터|lit(?:er|re)s?|l(?![a-z]))/g,
+      /(\d+(?:\.\d+)?)\s*(mg|밀리그램|grams?\b|g(?![a-z])|그램|그람|ml|밀리리터|미리|cc|리터|lit(?:er|re)s?|l(?![a-z]))/g,
       'dose',
       (m) => {
         const u = m[2];
         return /^(mg|밀리그램)$/.test(u)
           ? ['mg', n(m)]
-          : /^(g|그램|그람)$/.test(u)
+          : /^(grams?|g|그램|그람)$/.test(u)
             ? ['g', n(m)]
             : ['ml', n(m) * (/^(리터|lit(?:er|re)s?|l)$/.test(u) ? 1000 : 1)];
       },
@@ -214,7 +214,32 @@
           q.type = 'delay';
       }
     }
-    return values.sort((a, b) => a.i - b.i);
+    values.sort((a, b) => a.i - b.i);
+    // Match each nutrient label at most once. This also handles unpunctuated
+    // lists in either order, e.g. '60g carbs 15g fat' or '탄수 60g 지방 15g'.
+    const nutrients = Array.from(
+      text.matchAll(
+        /탄수(?:화물)?|단백질|지방|식이\s*섬유|\b(?:carb(?:ohydrate)?s?|protein|fat|(?:dietary\s+)?fib(?:er|re))\b/g,
+      ),
+    );
+    const taken = new Set();
+    for (const q of values) {
+      if (q.type !== 'g') continue;
+      const label = nutrients.find((m) => {
+        if (taken.has(m)) return false;
+        const end = m.index + m[0].length;
+        return end <= q.i
+          ? /^\s*[:=]?\s*$/.test(text.slice(end, q.i))
+          : m.index >= q.j && /^\s*(?:of\s+)?$/.test(text.slice(q.j, m.index));
+      });
+      if (!label) continue;
+      taken.add(label);
+      const key = label[0];
+      if (/단백|protein/.test(key)) q.type = 'protein';
+      else if (/지방|fat/.test(key)) q.type = 'fat';
+      else if (/섬유|fib/.test(key)) q.type = 'fiber';
+    }
+    return values;
   }
 
   function mentions(text, values) {
@@ -263,6 +288,9 @@
     const accepts = {
       g: ['meal'],
       gi: ['meal'],
+      protein: ['meal'],
+      fat: ['meal'],
+      fiber: ['meal'],
       plates: ['meal'],
       cups: ['coffee', 'water'],
       ml: ['water'],
@@ -364,6 +392,13 @@
       }
       if (duration == null && f.km != null) duration = Math.round((60 * f.km) / amount);
     } else if (kind === 'meal') {
+      if (
+        f.g == null &&
+        f.plates == null &&
+        Object.keys(D.ingredients).some((k) => f[k] != null) &&
+        !/바나나|식빵|샌드위치|고구마|라면|김밥|밥|rice|banana|toast|sandwich/.test(word)
+      )
+        throw new RangeError('carbs');
       let portion = 60;
       if (/바나나|banana/.test(word)) portion = 25;
       else if (/식빵|toast/.test(word)) portion = 15;
@@ -392,7 +427,15 @@
       amount = f.effort ?? (/극심|매우|심한|강한|심하게|severe|very/.test(context) ? 8 : undefined);
     if (amount == null) assumptions.push('amount');
     if (spec.duration && duration == null) assumptions.push('duration');
-    const event = D.makeEvent(kind, at, { amount, duration, gi: f.gi, grade: f.grade });
+    const event = D.makeEvent(kind, at, {
+      amount,
+      duration,
+      gi: f.gi,
+      grade: f.grade,
+      protein: f.protein,
+      fat: f.fat,
+      fiber: f.fiber,
+    });
     return { event, assumptions };
   }
 

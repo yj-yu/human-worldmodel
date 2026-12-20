@@ -45,3 +45,39 @@ def test_gas_exchange_anchor_uses_only_resting_pulse() -> None:
     assert low["breaths"] == high["breaths"]
     assert low["oxygen"] == high["oxygen"]
     assert low["oxygen"] == pytest.approx(6.65, abs=0.03)
+
+
+def test_standard_meal_timestamps_preserve_pairs(tmp_path: Path) -> None:
+    from datetime import datetime, timedelta
+
+    study = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/evidence/transfer.py"))
+    window = study["window"]
+    now = datetime(2023, 1, 3, 7, 30)
+    readings = [(now + timedelta(minutes=t), 90 + t) for t in range(0, 181, 5)]
+    # Origin 30, baseline median at 20, then readings at 45...150.
+    expected = list(range(25, 131, 15))
+    assert window(readings[::-1]) == expected
+    assert window(readings[1:]) is None
+    assert window(readings[:9] + readings[10:]) is None
+    assert window(readings + [(readings[9][0], "NA")]) == expected
+    assert window(readings + [(readings[9][0], 145)])[0] == 30
+    bad = tmp_path / "unverified.tsv"
+    bad.write_text("not the pinned public archive", encoding="utf-8")
+    with pytest.raises(ValueError):
+        list(study["windows"](bad))
+
+
+def test_external_comparison_equal_weight_per_participant() -> None:
+    pytest.importorskip("numpy")
+    study = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/evidence/transfer.py"))
+    first = [("A", "example", [10.0] * 8)]
+    others = [(str(i), "example", [0.0] * 8) for i in range(4)]
+    simulations = {"example": [[1.0] * 8, [2.0] * 8]}
+    one = study["summarize"](first + others, simulations)
+    more = study["summarize"](first * 5 + others, simulations)
+    assert one["meals"] == 5 and more["meals"] == 9
+    assert one["mae_mg_dl"] == more["mae_mg_dl"] == 2.6
+    assert one["difference_mg_dl"] == more["difference_mg_dl"] == 0.6
+    assert one["paired_interval"] == more["paired_interval"]
+    with pytest.raises(ValueError):
+        study["summarize"](others, simulations)

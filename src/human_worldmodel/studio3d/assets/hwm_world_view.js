@@ -77,11 +77,14 @@
     water: pair('섭취−추가 땀', 'Intake − sweat'),
     energy: pair('활동 에너지', 'Active energy'),
     insulin: pair('인슐린', 'Insulin'),
-    gut: pair('장 내 탄수화물', 'Gut carbohydrate'),
+    gut: pair('위·장 탄수화물', 'Gut carbohydrate'),
     caffeine: pair('카페인 농도', 'Caffeine level'),
     pressure: pair('수면 압력', 'Sleep pressure'),
     sweat: pair('추가 발한량', 'Extra sweat'),
     meal: pair('탄수화물', 'Carbohydrate'),
+    protein: pair('단백질', 'Protein'),
+    fat: pair('지방', 'Fat'),
+    fiber: pair('식이섬유', 'Fiber'),
     walk: pair('걷기', 'Walking'),
     run: pair('달리기', 'Running'),
     cycle: pair('자전거', 'Cycling'),
@@ -127,8 +130,8 @@
       'Approximate blood volume pumped per minute. Regional flow is unknown.',
     ),
     oxygen: pair(
-      '평지의 속도와 대사당량에서 추정한 전신 산소 소비입니다. 산소포화도와 구분하세요.',
-      'Whole-body oxygen use estimated from level speed or metabolic equivalents. It does not measure oxygen saturation.',
+      '속도·경사 또는 대사당량에서 추정한 전신 산소 소비입니다. 산소포화도와 구분하세요.',
+      'Whole-body oxygen use estimated from speed and grade or metabolic equivalents. It does not measure oxygen saturation.',
     ),
     water: pair(
       '기록한 물의 흡수량에서 추가 땀을 뺀 값입니다. 소변·음식·기본 손실을 제외하므로 탈수 정도를 뜻하지 않습니다.',
@@ -143,8 +146,8 @@
       'Estimated plasma insulin from model glucose. Never use for dosing.',
     ),
     gut: pair(
-      '위에서 장으로 넘어와 아직 흡수되지 않은 탄수화물의 양입니다.',
-      'Carbohydrate that has entered the gut from the stomach but has yet to be absorbed.',
+      '위와 장에 남은 흡수 가능 탄수화물의 양입니다. 입력한 식이섬유는 제외합니다.',
+      'Available carbohydrate remaining in the stomach and intestine. Declared fiber is excluded.',
     ),
     caffeine: pair(
       '반감기 5시간을 가정한 혈장 농도입니다. 대사 차이와 상호작용은 계산하지 않습니다.',
@@ -256,7 +259,14 @@
       eUnit(e.kind) +
       (e.grade ? ' · ↗ ' + e.grade + '%' : '') +
       (e.duration ? ' · ' + e.duration + t('분', ' min') : '') +
-      (e.kind === 'meal' ? ' · GI ' + Math.round(e.gi * 100) : '');
+      (e.kind === 'meal'
+        ? ' · GI ' +
+          Math.round(e.gi * 100) +
+          Object.keys(D.ingredients)
+            .filter((k) => e[k])
+            .map((k) => ' · ' + name(k) + ' ' + e[k] + ' g')
+            .join('')
+        : '');
     const examples = [
       [
         t('식후 산책', 'Post-meal walk'),

@@ -509,11 +509,39 @@ def test_public_study_charts_replay_and_undo_are_offline(staged_page):
     click("study-tab-meal")
     chart_positions([i / 7 for i in range(8)])
     assert "21.79" in page.inner_text("#w-meal-compare")
+    assert "25.77" in page.inner_text("#w-meal-compare")
     page.fill("#w-meal-tick", "7")
     assert page.locator('[data-study-tick="7"] > b').count() == 1
     assert "19.00" in page.inner_text("#w-meal-compare")
     click("study-breakfast")
     assert "12.07" in page.inner_text("#w-meal-compare")
+    click("study-external")
+    assert "120끼" in page.inner_text("#w-studies") and "18.71" in page.inner_text("#w-studies")
+    assert not page.locator("[data-w=study-apply]").count()
+    click("study-CF")
+    chart_positions([i / 7 for i in range(8)])
+    page.fill("#w-meal-tick", "2")
+    assert page.locator('[data-study-tick="2"] > s').count() == 1
+    assert "42.61" in page.inner_text("#w-meal-compare")
+    click("study-PB")
+    click("study-apply")
+    assert "식이섬유 12 g" in page.text_content("#w-events")
+    assert "식이섬유" not in page.text_content("#w-reference")
+    assert page.input_value("#w-position") == "45"
+    assert page.locator(".w-sample").count() == 0
+    click("tab-entry")
+    click("edit-0")
+    assert "39 g" in page.inner_text(".w-ingredients output")
+    page.fill("#w-val-fiber", "5")
+    assert "46 g" in page.inner_text(".w-ingredients output")
+    page.fill("#w-val-fat", "17")
+    assert "지방 17 g" in page.text_content("#w-events")
+    click("edit-0")
+    for _ in range(3):
+        click("undo")
+    assert page.text_content("#w-events") == original
+    assert page.input_value("#w-prompt") == "private draft"
+    click("evidence")
     for key in ["gas", "activity"]:
         click("study-tab-" + key)
         assert page.locator(".w-study-bars > div").count() == 3

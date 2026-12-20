@@ -94,6 +94,11 @@
         '걷기나 달리기 경사를 0–15%로 입력하세요. 예를 들어 경사 5%입니다.',
         'Use 0–15% grade for walking or running. For example, 5% incline.',
       ),
+      composition: t(
+        '단백질 0–120g, 지방 0–90g, 식이섬유 0–50g 범위로 입력하세요.',
+        'Use 0–120 g protein, 0–90 g fat and 0–50 g fiber.',
+      ),
+      fiber: t('식이섬유는 총 탄수화물보다 적게 입력하세요.', 'Fiber must be less than total carbohydrate.'),
       gi: t('혈당지수는 35–100 사이로 설정하세요.', 'Set glycemic index between 35 and 100.'),
       long: t('한 번에 480자까지 입력할 수 있습니다.', 'Use up to 480 characters.'),
     };
@@ -188,6 +193,25 @@
     const attr = `min="${spec.min}" max="${spec.max}" value="${v}" aria-label="${label} (${units})"`;
     return `<div class="w-field-pair"><label for="w-val-${id}">${label}</label><div><input type="number" id="w-val-${id}" data-value="${id}" step="${step}" ${attr} required><span>${units}</span></div><input type="range" data-value="${id}" step="${spec.step || 1}" ${attr}></div>`;
   }
+  function available(e, t) {
+    return (
+      t('흡수 가능 탄수화물', 'Available carbohydrate') +
+      ' ' +
+      Number(D.mealKinetics(e).available.toFixed(2)) +
+      ' g'
+    );
+  }
+  function ingredients(e, l) {
+    const { t, name } = l;
+    const keys = Object.keys(D.ingredients);
+    return `<details class="w-ingredients" ${keys.some((k) => e[k]) ? 'open' : ''}>
+       <summary>${t('식사 구성 · 선택', 'Meal composition · optional')}</summary>
+       <p>${t('총 탄수화물에 포함된 식이섬유를 입력합니다. 미입력 성분은 계산에서 제외합니다.', 'Enter fiber included in total carbohydrate. Unreported nutrients have no effect.')}</p>
+       ${keys.map((k) => rangeInput(k, name(k), D.ingredients[k], e[k] ?? 0)).join('')}
+       <output>${available(e, t)}</output>
+       <p>${t('성분에 따라 흡수 속도를 달리하는 가설입니다. 공개 데이터에서 식사별로 오차가 줄거나 늘었습니다.', 'Composition changes absorption timing under a working assumption. Errors improved for some meals and worsened for others.')}</p>
+     </details>`;
+  }
   function eventFields(e, l, start) {
     const { t, eventName, eUnit } = l;
     const spec = D.events[e.kind];
@@ -201,7 +225,7 @@
       ${rangeInput('amount', amountLabel, spec, Number(e.amount.toFixed(3)), eUnit(e.kind))}
       ${'grade' in e ? rangeInput('grade', t('오르막 경사', 'Uphill grade'), D.grade, Number(e.grade.toFixed(2))) : ''}
       ${e.duration ? rangeInput('duration', t('지속 시간', 'Duration'), { min: 1, max: D.maxDuration(e.kind) }, e.duration, t('분', 'min')) : ''}
-      ${e.kind === 'meal' ? rangeInput('gi', t('혈당지수', 'Glycemic index'), { min: 35, max: 100 }, Math.round(e.gi * 100), 'GI') : ''}
+      ${e.kind === 'meal' ? rangeInput('gi', t('혈당지수', 'Glycemic index'), { min: 35, max: 100 }, Math.round(e.gi * 100), 'GI') + ingredients(e, l) : ''}
       <p class="w-invalid" role="status" hidden></p>
     </div>`;
   }
@@ -482,17 +506,18 @@
     // A public trial supplies workload only. Keep the profile, private points
     // and prompt untouched, and preserve the previous pair for Undo.
     function replay({ events, pinned }) {
+      const meal = events[0].kind === 'meal';
       remember();
       message('');
       Object.assign(st, {
         events,
         pinned,
-        shortRun: true,
+        shortRun: !meal,
         example: null,
         editing: -1,
         assumed: [],
-        minute: 8,
-        metric: 'hr',
+        minute: meal ? 45 : 8,
+        metric: meal ? 'glucose' : 'hr',
         focus: -1,
         part: null,
         tall: false,
@@ -635,6 +660,7 @@
       query(entry, 'time').textContent = next.kind === 'sleep' ? t('전날', 'Prior') : st.l.at(st.start, next.at);
       if ($('next-day')) $('next-day').textContent = st.start + next.at >= 1440 ? t('다음 날', 'Next day') : '';
       query(entry, '.w-event-text').textContent = st.l.eventLine(next);
+      if (next.kind === 'meal') query(entry, '.w-ingredients output').textContent = available(next, t);
       clearTimeout(updateTimer);
       updateTimer = setTimeout(() => compute(false, true), 70);
     }

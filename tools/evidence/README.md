@@ -64,6 +64,28 @@ We fixed this protocol and solver before scoring the separate meal responses. De
 - Simulate three study meals at 08:00 using the same assumed fasting glucose 90 mg/dL, mass 72 kg and GI 65. No participant features, sensor values or time shifts enter the solver. Compare carbohydrate alone with the fixed optional composition equation. Grams of (total carbohydrate, fat, protein, fiber) are (54, 2.5, 11, 3.3) for cereal with milk and raisins, (51, 20, 18, 12) for bread and peanut butter and (48, 18, 9, 6) for an energy bar.
 - Primary comparison is the difference in mean absolute error between the two methods over all eligible meals. Average equally over time, then meals per participant, then participants. A negative difference favors the optional modifier. Describe sampling variability by resampling participants with paired errors 10,000 times using NumPy's default generator and seed 5143, then take the 2.5th and 97.5th percentiles. Also report signed mean error, absolute error by meal type and the zero-change baseline. No filtering by post-meal response, risk category or participant attributes.
 
+### Observed results
+
+On the same CGMacros breakfast and lunch records, entering composition gave MAE 16.50 and 19.99 mg/dL and bias +1.15 and −0.35 mg/dL. At +45 minutes after lunch the mean simulated change went from +40.42 to +25.77 versus +21.79 observed. The modifier was selected on these data.
+
+We then applied the locked protocol in commit `e1b0698` to the independent study. These are paired, participant-weighted results in mg/dL. The last column is the empirical bootstrap interval for the difference in absolute errors. Differences are computed before rounding.
+
+| Standard meal | People | Meals | Flat MAE | Carbs only MAE | Composition MAE | Carbs only bias | Composition bias | MAE change (95% interval) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| All | 29 | 120 | 23.42 | 18.97 | 18.71 | −2.08 | −4.78 | −0.26 (−0.86 to +0.35) |
+| Cereal, milk and raisins | 27 | 42 | 31.16 | 23.35 | 23.45 | −8.83 | −10.20 | +0.11 (−0.29 to +0.50) |
+| Bread and peanut butter | 26 | 41 | 18.28 | 15.62 | 14.65 | +1.67 | −2.70 | −0.97 (−2.18 to +0.32) |
+| Energy bar | 25 | 37 | 19.61 | 15.69 | 16.05 | +2.21 | −0.16 | +0.36 (−0.29 to +1.01) |
+
+The interval includes zero. The optional modifier increased overall underestimation. At +45 minutes the observed mean rise for cereal was 42.61 mg/dL, versus 33.51 with carbohydrate alone and 28.38 with composition. A different GI, sensor timing, nutrient matrix, actual body mass and baseline metabolic status can all affect agreement. These comparisons cannot identify a preferred personal model. No external participants informed subsequent refitting.
+
+```sh
+curl --fail --location --output "$work/hall-s6.tsv" https://ndownloader.figshare.com/files/12486680
+"$work/env/bin/python" tools/evidence/transfer.py "$work/hall-s6.tsv"
+```
+
+The [author table](https://ndownloader.figshare.com/files/12486662) was checked directly. Only meal composition and resulting group aggregates are included. Credit to Hall H et al., *Glucotypes reveal new patterns of glucose dysregulation*, PLOS Biology, 2018, DOI 10.1371/journal.pbio.2005143. Computed summaries and diagrams are adaptations of S5 Table and S6 Data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The original authors have not reviewed the model.
+
 ## Exercise pulse
 
 Reiss A, Stricker D. [PAMAP2 Physical Activity Monitoring](https://doi.org/10.24432/C5NW2H), UCI Machine Learning Repository. [Archive](https://archive.ics.uci.edu/static/public/231/pamap2+physical+activity+monitoring.zip). See [Introducing a New Benchmarked Dataset for Activity Monitoring](https://doi.org/10.1109/ISWC.2012.13) and *Creating and Benchmarking a New Dataset for Physical Activity Monitoring*, 5th Workshop on Affect and Behaviour Related Assistance (ABRA), 2012. Use the study's scientific-use and attribution terms.
@@ -154,11 +176,11 @@ These studies suggest a larger early walking response than the oxygen-reserve te
 
 ## Interactive aggregate views
 
-The **Public data** panel reads [hwm_studies.js](../../src/human_worldmodel/studio3d/assets/hwm_studies.js). Recompute all four comparisons and check the embedded values with the verified inputs described above.
+The **Public data** panel reads [hwm_studies.js](../../src/human_worldmodel/studio3d/assets/hwm_studies.js). Recompute all five comparisons and check the embedded values with the verified inputs described above.
 
 ```sh
 "$work/env/bin/python" tools/evidence/studies.py --cvx "$work" --agh "$work/agh" \
-    --pamap "$work/pamap.zip" --cgmacros "$work/CGMacros_dateshifted365.zip" --check
+    --pamap "$work/pamap.zip" --cgmacros "$work/CGMacros_dateshifted365.zip" --hall "$work/hall-s6.tsv" --check
 ```
 
 Omit `--check` only to regenerate the summaries after a reviewed model or dataset change. Calculations run locally and the resulting asset contains only group-level statistics. The UI loads no source archives.
@@ -166,4 +188,5 @@ Omit `--check` only to regenerate the summaries after a reviewed model or datase
 - The paired NHANES comparison averages each participant's absolute errors at 5 and 8 minutes and compares this mean before and after warm-up adjustment. Among 1,266 people, 763 (60.3%) had lower error and 503 (39.7%) had higher error. This does not identify which method would be better for a new person.
 - For replay, group held-out records by **all three** stage speeds and grades together, keeping groups with at least 60 participants. Of 1,266 people, 928 fall into six such groups. Plot the median and interquartile range of the measured pulse at rest and at the three stage endpoints. The curve uses a synthetic joint profile built from separate group medians for age, resting pulse and predicted fitness. Speeds are rounded to 0.01 km/h for interactive replay. These curves are illustrative. Individual errors above use the full-precision assigned speeds and each person's own inputs.
 - Transferring a workload to 3D sets a three-event schedule and a matched flat comparison. It uses the viewer's current profile and preserves existing private entries. The public study medians do not become personal measurements. The initial view shows eight minutes of walking plus ten of recovery. Select the full time range to examine slower changes.
+- Replaying an external recipe uses only total carbohydrate, fat, protein and fiber. The current profile and start time remain in effect. The comparator uses the same total carbohydrate and GI with the optional fields omitted. No individual records enter the viewer.
 - Meal charts show means of within-participant changes, with sensor readings plotted only at the evaluated times. The error calculation uses the underlying paired observations. Computing the difference between the displayed group means would hide cancellation of individual errors.

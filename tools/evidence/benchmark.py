@@ -105,7 +105,7 @@ def pamap(source: Path) -> dict:
 
 
 def meal_cases(source, meal_type):
-    keep = {"Timestamp", "Meal Type", "Carbs", "Amount Consumed", "Dexcom GL"}
+    keep = {"Timestamp", "Meal Type", "Carbs", "Amount Consumed", "Dexcom GL", "Protein", "Fat", "Fiber"}
     with verified(source, MACROS) as archive:
         with archive.open("CGMacros/bio.csv") as handle:
             bio = pd.read_csv(handle, encoding="latin-1", usecols=[
@@ -145,13 +145,21 @@ def meal_cases(source, meal_type):
                     person=dict(mass=kg, glucose=basal), event=dict(kind="meal", amount=float(meal.Carbs)),
                     key="glucose", start=int(meal.t.hour)*60 + int(meal.t.minute), times=POINTS,
                 )
-                yield participant, case, change
+                nutrients = {}
+                for column in ("Fat", "Protein", "Fiber"):
+                    value = meal[column]
+                    if np.isfinite(value):
+                        nutrients[column.lower()] = float(value)
+                yield participant, case, change, nutrients
 
 
 def meals(source: Path, meal_type: str) -> dict:
-    ids, cases, obs = zip(*meal_cases(source, meal_type), strict=True)
+    ids, cases, obs, details = zip(*meal_cases(source, meal_type), strict=True)
     observed = np.array(obs)
     predicted = np.array(simulate(list(cases)))
+    mixed = np.array(simulate([
+        dict(case, event=dict(case["event"], **details[i])) for i, case in enumerate(cases)
+    ]))
     if len(set(ids)) < 5:
         raise ValueError("Study sample too small for this comparison")
 
@@ -163,6 +171,9 @@ def meals(source: Path, meal_type: str) -> dict:
         participants=len(set(ids)), meals=len(ids), minutes=POINTS,
         observed_delta_mg_dl=[summary(col) for col in observed.T],
         predicted_delta_mg_dl=[summary(col) for col in predicted.T],
+        mixed_delta_mg_dl=[summary(col) for col in mixed.T],
+        mixed_mae_mg_dl=summary(np.abs(mixed-observed)),
+        mixed_bias_mg_dl=summary(mixed-observed),
         mae_mg_dl=summary(np.abs(predicted-observed)), flat_mae_mg_dl=summary(np.abs(observed)),
         bias_mg_dl=summary(predicted-observed),
     )

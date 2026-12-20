@@ -7926,3 +7926,70 @@ html[lang='ko'] .inspect-actions button {
     font-size: 11px;
   }
 }
+
+.w-ingredients {
+  border-top: 1px solid #2d4152;
+  padding-top: 7px;
+  margin-top: 2px;
+}
+.w-ingredients summary {
+  font-weight: 600;
+  cursor: pointer;
+  color: #85ddd2;
+  padding: 4px 0;
+}
+.w-ingredients .w-field-pair {
+  margin: 7px 0;
+}
+.w-ingredients output {
+  display: block;
+  margin-top: 8px;
+  color: #b2e7da;
+}
+#hwm-world .w-ingredients p {
+  font-size: 12px;
+  margin: 6px 0;
+  line-height: 1.5;
+}
+.w-event-text {
+  white-space: normal;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.w-study-key span:nth-child(3)::before {
+  background: none;
+  border-top: 3px dashed #c4a5ff;
+  height: 0;
+}
+.w-study-chart s {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid #101d2a;
+  background: #c4a5ff;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+#w-meal-compare .w-study-stats {
+  grid-template-columns: .8fr repeat(3,minmax(0,1fr));
+}
+#w-meal-compare .w-study-stats div:last-child b {
+  color: #c4a5ff;
+}
+.w-meal-recipe {
+  background: #162a38;
+  border-left: 3px solid #ab90db;
+  border-radius: 8px;
+  padding: 12px 15px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+@media(max-width: 398px) {
+  #w-meal-compare .w-study-stats b {
+    font-size: 14px;
+  }
+  #w-meal-compare .w-study-stats small {
+    font-size: 10px;
+    letter-spacing: -.03em;
+  }
+}

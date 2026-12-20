@@ -1,12 +1,12 @@
 /* Public data lab. Only group summaries, no access to user records.
- * The separate replay action returns workload settings only. */
+ * Replay transfers only workload settings or a standardized recipe. */
 (function (root) {
   'use strict';
   const S = root.HWMStudio;
   const D = S.Dynamics,
     V = S.WorldView,
     { btn, icon } = V,
-    { treadmill: cvx, meal, gas, exercise } = S.Studies;
+    { treadmill: cvx, meal, external, gas, exercise } = S.Studies;
   const digits = (n) => n.toFixed(2).replace('-', '−');
   const signed = (n) => (n > 0 ? '+' : '') + digits(n);
   const pct = (n, d) => Number(((100 * n) / d).toFixed(1)) + '%';
@@ -30,6 +30,15 @@
       : ['breaths', 'oxygen'].includes(metric)
         ? 'gas'
         : 'pulse';
+    const cohorts = { ...meal, ...external };
+    const breakfasts = {
+      all: t('전체', 'All'),
+      CF: t('시리얼', 'Cereal'),
+      PB: t('빵·땅콩버터', 'Bread + PB'),
+      Bar: t('에너지바', 'Bar'),
+    };
+    const plain = t('탄수만', 'Carbs only'),
+      composed = t('구성 반영', 'With mix');
     let food = 'lunch',
       point = 2,
       anchored = false;
@@ -88,15 +97,18 @@
 
     // Draw an equally spaced time series. The study's point estimates remain
     // discrete, with whiskers only where empirical quartiles are available.
-    function chart(series, observations, ticks, lo, hi, highlight, hint) {
+    function chart(series, observations, ticks, lo, hi, highlight, hint, alternative) {
       const end = series.length - 1;
       const y = (v) => (100 * (hi - v)) / (hi - lo);
-      const path = series.map((v, i) => ((i * 500) / end).toFixed(3) + ',' + y(v).toFixed(3)).join(' ');
+      const curve = (values) =>
+        values.map((v, i) => ((i * 500) / end).toFixed(3) + ',' + y(v).toFixed(3)).join(' ');
+      const path = curve(series);
       return `<div class="w-study-chart" role="img" aria-label="${hint}">
    <svg preserveAspectRatio="none" viewBox="0 0 500 100" aria-hidden="true">
    <path d="M0 0H500 M0 50H500 M0 100H500" stroke="#335062" stroke-dasharray="3 4" vector-effect="non-scaling-stroke" />
    <polygon points="0,100 ${path} 500,100" fill="#65e6cb" opacity=".07"/>
    <polyline points="${path}" fill="none" stroke="#70e6cc" stroke-width="2.3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+   ${alternative ? `<polyline points="${curve(alternative)}" fill="none" stroke="#c4a5ff" stroke-dasharray="6 3" stroke-width="2.3" vector-effect="non-scaling-stroke" stroke-linejoin="round" />` : ''}
    </svg>
    ${[hi, (hi + lo) / 2, lo].map((v) => `<span style="top:${y(v)}%">${v}</span>`).join('')}
    ${ticks.map(([m, tag]) => `<small style="left:${pct(m, end)}">${tag}</small>`).join('')}
@@ -104,6 +116,7 @@
      .map(
        ([m, val, min, max]) => `<div data-study-tick="${m}" style="left:${pct(m, end)}">
     ${m === highlight ? `<em></em><b style="top:${y(series[m])}%"></b>` : ''}
+    ${m === highlight && alternative ? `<s style="top:${y(alternative[m])}%"></s>` : ''}
     ${min === undefined ? '' : `<i style="top:${y(max)}%;height:${y(min) - y(max)}%"></i>`}
     <u title="${val}" style="top:${y(val)}%"></u>
    </div>`,
@@ -147,34 +160,72 @@
    <p>${t('현재 기준 설정에 표의 속도와 경사만 적용합니다. 기존 조건과 비교 기준은 실행 취소로 복원할 수 있습니다.', 'Only speeds and grades transfer to your own profile. Undo restores the previous schedule and comparison.')}</p>`;
     }
     function meals() {
-      const m = meal[food],
-        real = m.observed_delta_mg_dl,
-        model = m.predicted_delta_mg_dl;
+      const m = cohorts[food],
+        separate = Object.hasOwn(external, food);
       const desc = t('식사 후 경과 시간', 'Minutes after meal');
-      return `${label(t('식후 혈당 변화량', 'Post-meal glucose change'), 'CGMacros · ' + people(m.participants) + ' · ' + m.meals + t('끼', ' meals'))}
-   <div class="w-study-side"><div class="w-study-switch">${chip('lunch', t('점심', 'Lunch'), food === 'lunch')}${chip('breakfast', t('아침', 'Breakfast'), food === 'breakfast')}</div>
-   ${key(t('센서', 'Sensor'), t('모의', 'Simulated'))}</div>
-   ${chart(
-     model,
-     real.map((v, i) => [i, v]),
-     m.minutes.map((n, i) => [i, n]).filter(([i]) => [0, 2, 4, 6, 7].includes(i)),
-     -5,
-     45,
-     point,
-     t('식후 경과 분에 따른 참여자 평균 변화량. 단위 mg/dL.', 'Mean change in mg/dL by minute after meal.'),
-   )}
-   <input type="range" id="w-meal-tick" min="0" max="7" value="${point}" aria-label="${desc}" aria-valuetext="${mins(m.minutes[point])}">
-   <div id="w-meal-compare" aria-live="polite">${mealPoint()}</div>
-   <p>${t('사람별로 먼저 평균을 내어 비교했습니다. 아침 자료로 조정한 뒤 같은 사람들의 점심을 따로 평가했습니다. 식사 지방·단백질과 센서 지연은 반영하지 않았습니다.', 'Curves weight participants equally. Breakfast informed the model. Lunch was assessed later in the same participants. Fat, protein and sensor lag are omitted.')}</p>
-   ${table([t('단위', 'Unit'), 'MAE', t('무변화 MAE', 'Flat MAE'), t('편향', 'Bias')], [['mg/dL', digits(m.mae_mg_dl), digits(m.flat_mae_mg_dl), signed(m.bias_mg_dl)]])}
-   <p>${lower} ${t('무변화는 혈당이 그대로일 때의 오차입니다.', 'Flat assumes no change.')}</p>`;
+      const recipe = m.recipe;
+      const recipeNames = {
+        CF: t('시리얼·우유·건포도', 'Cereal, milk and raisins'),
+        PB: t('빵·땅콩버터', 'Bread and peanut butter'),
+        Bar: t('에너지바', 'Energy bar'),
+      };
+      const origin = separate ? 'Hall et al.' : 'CGMacros';
+      const filters = separate ? breakfasts : { lunch: t('점심', 'Lunch'), breakfast: t('아침', 'Breakfast') };
+      return `${label(t('식후 혈당 변화량', 'Post-meal glucose change'), origin + ' · ' + people(m.participants) + ' · ' + m.meals + t('끼', ' meals'))}
+      <div class="w-study-switch">${chip('cg', t('개발 자료', 'Development'), !separate)}${chip('external', t('별도 연구', 'Separate study'), separate)}</div>
+      <div class="w-study-side"><div class="w-study-switch">${Object.entries(filters)
+        .map(([id, n]) => chip(id, n, id === food))
+        .join('')}</div>
+      <div class="w-study-key"><span>${t('센서', 'Sensor')}</span><span>${plain}</span><span>${composed}</span></div></div>
+      ${chart(
+        m.predicted_delta_mg_dl,
+        m.observed_delta_mg_dl.map((v, i) => [i, v]),
+        m.minutes.map((n, i) => [i, n]).filter(([i]) => [0, 2, 4, 6, 7].includes(i)),
+        -5,
+        45,
+        point,
+        t('식후 경과 분에 따른 참여자 평균 변화량. 단위 mg/dL.', 'Mean change in mg/dL by minute after meal.'),
+        m.mixed_delta_mg_dl,
+      )}
+      <input type="range" id="w-meal-tick" min="0" max="7" value="${point}" aria-label="${desc}" aria-valuetext="${mins(m.minutes[point])}">
+      <div id="w-meal-compare" aria-live="polite">${mealPoint()}</div>
+      ${
+        recipe
+          ? `<div class="w-meal-recipe"><b>${recipeNames[food]}</b> · GI 65<br>${
+              l.name('meal') +
+              ' ' +
+              recipe.amount +
+              ' g · ' +
+              Object.keys(D.ingredients)
+                .map((k) => l.name(k) + ' ' + recipe[k] + ' g')
+                .join(' · ')
+            }<p>${t('3D 비교는 현재 프로필과 시작 시각에 이 식사를 넣고, 같은 탄수화물만 입력한 경우를 기준으로 설정합니다.', 'Replay uses your current profile and start time, with the same carbohydrate alone as reference.')}</p></div>`
+          : ''
+      }
+      ${table(
+        ['mg/dL', 'MAE', t('편향', 'Bias')],
+        [
+          [plain, digits(m.mae_mg_dl), signed(m.bias_mg_dl)],
+          [composed, digits(m.mixed_mae_mg_dl), signed(m.mixed_bias_mg_dl)],
+          [t('무변화', 'Flat'), digits(m.flat_mae_mg_dl), '—'],
+        ],
+      )}
+      ${
+        separate
+          ? `<p><strong>${t('MAE 차이', 'MAE difference')} ${signed(m.difference_mg_dl)} mg/dL</strong> · ${t('참여자 재표집 95% 구간', '95% participant bootstrap interval')} ${signed(m.paired_interval[0])} – ${signed(m.paired_interval[1])}</p>
+      <p>${t('별도 연구 120끼를 비교했습니다. 오차 차이의 구간에 0이 포함되며 음식에 따라 결과가 달랐습니다. 모든 사람의 가정은 72 kg, 시작 혈당 90 mg/dL, 오전 8시, GI 65로 같습니다.', 'In 120 meals from another study, the interval included zero. Results varied by food. Assumptions for everyone were 72 kg, 90 mg/dL, 08:00 and GI 65.')}</p>
+      <small>Hall et al. · PLOS Biology (2018) · 10.1371/journal.pbio.2005143 · S5 Table, S6 Data · CC BY 4.0</small>`
+          : `<p>${t('같은 사람들의 아침과 점심으로 성분 효과를 조정했습니다. 다른 참여자의 결과는 별도 연구 탭에서 확인하세요.', 'Composition parameters used breakfast and lunch in the same people. See Separate study for a different cohort.')}</p>`
+      }
+      <p>${lower} ${t('참여자마다 같은 가중치를 줬습니다. 센서 지연은 보정하지 않았습니다.', 'Participants receive equal weight. No adjustment for sensor lag.')}</p>`;
     }
     function mealPoint() {
-      const m = meal[food];
+      const m = cohorts[food];
       return stats([
-        [t('식사 후', 'After meal'), mins(m.minutes[point])],
-        [t('실측', 'Observed') + ' · mg/dL', signed(m.observed_delta_mg_dl[point])],
-        [t('모의', 'Simulated') + ' · mg/dL', signed(m.predicted_delta_mg_dl[point])],
+        ['mg/dL', mins(m.minutes[point])],
+        [t('실측', 'Observed'), signed(m.observed_delta_mg_dl[point])],
+        [plain, signed(m.predicted_delta_mg_dl[point])],
+        [composed, signed(m.mixed_delta_mg_dl[point])],
       ]);
     }
 
@@ -214,6 +265,16 @@
    ${isGas ? '<p class="w-study-source">Molina Arias et al. (2026) · AGH · DOI 10.58032/AGH/D5WLM0 · CC BY 4.0</p>' : '<p class="w-study-source">Reiss &amp; Stricker · PAMAP2 · UCI · DOI 10.24432/C5NW2H</p>'}`;
     }
     function footer() {
+      const cook = view === 'meal' && cohorts[food].recipe;
+      if (cook)
+        return (
+          btn(
+            'study-apply',
+            t('성분 유무를 3D로 비교', 'Compare with and without composition in 3D'),
+            icon('cube') + t('식사로 3D 비교', 'Replay meal'),
+            'w-primary w-replay',
+          ) + btn('dismiss', t('닫기', 'Close'), '', 'w-inline')
+        );
       return (
         (view === 'trial'
           ? btn(
@@ -235,7 +296,9 @@
       if (k.startsWith('study-tab-')) view = k.slice(10);
       else if (k.startsWith('study-protocol-')) index = +k.slice(15);
       else if (k === 'study-anchor') anchored = !anchored;
-      else if (k === 'study-lunch' || k === 'study-breakfast') food = k.slice(6);
+      else if (k === 'study-cg') food = 'lunch';
+      else if (k === 'study-external') food = 'all';
+      else if (k.startsWith('study-') && Object.hasOwn(cohorts, k.slice(6))) food = k.slice(6);
       else return;
       const block = dialog.querySelector('#w-studies');
       block.innerHTML = html();
@@ -246,18 +309,30 @@
     function input(el, dialog) {
       if (el.id !== 'w-meal-tick') return;
       point = el.valueAsNumber;
-      el.setAttribute('aria-valuetext', mins(meal[food].minutes[point]));
+      el.setAttribute('aria-valuetext', mins(cohorts[food].minutes[point]));
       const marker = dialog.querySelector('.w-study-chart');
       const next = marker.querySelector('[data-study-tick="' + point + '"]');
       if (next) {
         const line = marker.querySelector('em'),
           dot = marker.querySelector('b');
-        next.append(line, dot);
-        dot.style.top = (100 * (45 - meal[food].predicted_delta_mg_dl[point])) / 50 + '%';
+        const mixed = marker.querySelector('s');
+        next.append(line, dot, mixed);
+        const m = cohorts[food];
+        dot.style.top = (100 * (45 - m.predicted_delta_mg_dl[point])) / 50 + '%';
+        mixed.style.top = (100 * (45 - m.mixed_delta_mg_dl[point])) / 50 + '%';
       }
       dialog.querySelector('#w-meal-compare').innerHTML = mealPoint();
     }
-    return { html, footer, command, input, replay: () => workload(cvx.protocols[index]) };
+    function replay() {
+      const recipe = cohorts[food].recipe;
+      if (view === 'meal' && recipe)
+        return {
+          events: [D.makeEvent('meal', 0, recipe)],
+          pinned: [D.makeEvent('meal', 0, { amount: recipe.amount })],
+        };
+      return workload(cvx.protocols[index]);
+    }
+    return { html, footer, command, input, replay };
   }
   S.WorldStudies = Object.freeze({ create, workload });
 })(globalThis);

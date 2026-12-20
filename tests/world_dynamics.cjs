@@ -237,6 +237,24 @@ function matches(prompt, expected, focus, start = 480) {
   assert.equal(result.assumptions.length, expected.length);
   assert.ok(!JSON.stringify(result).includes(prompt), 'No raw prompt in plan');
 }
+const composition = e('meal', 0, { amount: 60, fat: 15, protein: 20, fiber: 5 });
+matches(
+  '탄수화물 60g 단백질 20g 지방 15g 식이섬유 5g 먹고 30분 후 20분 산책',
+  [composition, e('walk', 30, { amount: 3.6, duration: 20 })],
+  'glucose',
+);
+matches('60 g carbs, 20 grams of protein, 15 g fat, 5 g fiber', [composition], 'glucose');
+matches('60g carbs 20g protein 15g fat 5g fibre', [composition], 'glucose');
+matches('식이섬유 5그램 지방 15g 단백질 20g 탄수화물 60g', [composition], 'glucose');
+for (const input of [
+  '탄수화물 50g 식이섬유 50g',
+  '30g protein',
+  'meal with 10g of fat',
+  '50g carbs, 1g fat, 5g fat',
+  '탄수 30g 단백질 140그램',
+]) {
+  assert.equal(parse(input).ok, false, input);
+}
 matches(
   '어제 4시간밖에 못 잤어. 아침 8시에 밥 한 공기 먹고 30분 뒤 20분 산책할 때 혈당은?',
   [e('sleep', 0, { amount: 4 }), e('meal'), e('walk', 30, { amount: 3.6, duration: 20 })],
