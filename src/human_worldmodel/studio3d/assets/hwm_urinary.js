@@ -205,6 +205,41 @@
     return pairs;
   }
 
+  // A stylised right jet starts on the posterior lumen. The insertion
+  // is an illustration, not a segmented orifice. Cast in the unscaled
+  // template so that the origin remains on the wall at any volume.
+  const jetOrigins = new WeakMap();
+  function jetOrigin(row, s) {
+    if (!jetOrigins.has(row)) {
+      const { faces, xyz, center, min, max } = row;
+      const x = center[0] - 0.146 * (max[0] - min[0]);
+      const y = center[1] - 0.18 * (max[1] - min[1]);
+      let z = Infinity;
+      for (let i = 0; i < faces.length; i += 3) {
+        const a = 3 * faces[i],
+          b = 3 * faces[i + 1],
+          c = 3 * faces[i + 2];
+        const dx = x - xyz[a],
+          dy = y - xyz[a + 1];
+        const bx = xyz[b] - xyz[a],
+          by = xyz[b + 1] - xyz[a + 1];
+        const cx = xyz[c] - xyz[a],
+          cy = xyz[c + 1] - xyz[a + 1];
+        const det = bx * cy - by * cx;
+        if (Math.abs(det) < 1e-10) continue;
+        const v = (dx * cy - dy * cx) / det,
+          w = (dy * bx - dx * by) / det;
+        if (v < 0 || w < 0 || v + w > 1) continue;
+        z = Math.min(z, (1 - v - w) * xyz[a + 2] + v * xyz[b + 2] + w * xyz[c + 2]);
+      }
+      jetOrigins.set(
+        row,
+        [x, y, z].map((p, i) => p - center[i]),
+      );
+    }
+    return jetOrigins.get(row).map((p, i) => s.center[i] + p * s.scale[i] * s.inner);
+  }
+
   function calipers(row, state) {
     const pairs = contour(row, 0).map((edge) =>
       edge.map((p) => p.map((v, i) => state.center[i] + v * state.scale[i])),
@@ -278,5 +313,6 @@
     high,
     contour,
     calipers,
+    jetOrigin,
   });
 })(globalThis);

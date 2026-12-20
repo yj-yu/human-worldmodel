@@ -96,6 +96,10 @@ for (let passes = 1; passes <= 3; passes++) {
     const outer = U.measure(shell, f);
     const inner = U.measure(cavity, f);
     const line = U.calipers(row, state);
+    const jet = U.jetOrigin(row, state);
+    assert.ok(jet[0] < state.center[0] && jet[1] < state.center[1]);
+    near(winding([jet[0], jet[1], jet[2] + 0.01], cavity, f), 1);
+    near(winding([jet[0], jet[1], jet[2] - 0.01], cavity, f), 0);
     near(inner.volume, Math.min(550, Math.max(40, ml)));
     near(outer.volume - inner.volume, 44.6);
     assert.ok(line.length > prior);
