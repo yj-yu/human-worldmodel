@@ -99,3 +99,6 @@ def test_population_bands_are_aggregates() -> None:
             values = row[metric]["quartiles"]
             assert len(values) == 3 and sorted(values) == values
             assert row[metric]["n"] >= 50
+
+def test_reference_body_integrity_and_software_projection() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_body.cjs"))], check=True, timeout=45)

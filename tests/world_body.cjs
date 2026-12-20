@@ -1,0 +1,131 @@
+// Integrity and offline rendering tests for the state overview. Run via pytest.
+'use strict';
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const assets = path.resolve(__dirname, '../src/human_worldmodel/studio3d/assets');
+for (const file of ['math', 'atlas_data', 'atlas_details', 'skin_model', 'atlas_renderer', 'world_data', 'body']) {
+  require(path.join(assets, 'hwm_' + file + '.js'));
+}
+const { Body: B, AtlasRenderer: R } = globalThis.HWMStudio;
+const d = B.anatomy(),
+  atlas = R.decodeAtlas();
+assert.equal(d.parts.length, 2146);
+assert.equal(d.ranges.size, 2146);
+assert.equal(d.layers.length, 8);
+assert.equal(
+  d.layers.reduce((s, b) => s + b.triangles, 0),
+  664952,
+);
+for (const p of d.parts) {
+  const target = atlas.parts[p.id - 1];
+  if (!target) {
+    assert.match(p.group, /^lung-(left|right)-(upper|middle|lower)$/);
+    assert.equal(p.layer, 5);
+    assert.ok(p.bounds.min[1] > 1.15 && p.bounds.max[1] < 1.5);
+    continue;
+  }
+  assert.deepEqual([p.key, p.fma, p.ko], [target.key, target.fma, target.ko]);
+  assert.equal(d.ranges.get(p.key), p);
+  assert.equal(d.byId[p.id], p);
+  const shift = Math.hypot(...target.bounds.center.map((x, k) => x - p.bounds.center[k]));
+  assert.ok(shift < 0.002, p.key + ' bounding centre drift');
+}
+assert.ok(!d.ranges.has('FJ1895') && !d.ranges.has('FJ1896'));
+assert.ok(d.ranges.has('FJ2629') && d.ranges.has('FJ2630'));
+for (const [index, layer] of d.layers.entries()) {
+  const { vertices: v, indices: f } = layer;
+  assert.ok(v.every(Number.isFinite));
+  assert.equal(v.length, layer.count * 12);
+  assert.equal(f.length, layer.triangles * 3);
+  const touched = new Uint8Array(layer.count);
+  for (let k = 0; k < f.length; k += 3) {
+    const a = f[k] * 12,
+      b = f[k + 1] * 12,
+      c = f[k + 2] * 12;
+    const id = v[a + 10] & 4095;
+    assert.equal(d.byId[id].layer, index);
+    assert.equal(v[b + 10] & 4095, id);
+    assert.equal(v[c + 10] & 4095, id);
+    assert.ok(v[a + 11] >= 0 && v[a + 11] <= 1);
+    const x = v[b] - v[a],
+      y = v[b + 1] - v[a + 1],
+      z = v[b + 2] - v[a + 2];
+    const i = v[c] - v[a],
+      j = v[c + 1] - v[a + 1],
+      l = v[c + 2] - v[a + 2];
+    assert.ok(
+      Math.hypot(y * l - z * j, z * i - x * l, x * j - y * i) > 1e-13,
+      'Degenerate face in ' + d.byId[id].key,
+    );
+    touched[f[k]] = touched[f[k + 1]] = touched[f[k + 2]] = 1;
+  }
+  assert.ok(touched.every(Boolean));
+}
+for (const [index, layer] of B.anatomy(true).layers.entries()) {
+  for (const i of layer.indices) assert.equal(d.byId[layer.vertices[12 * i + 10] & 4095].layer, index);
+}
+for (const fn of [B.wave, B.expiration]) {
+  for (let i = 0; i <= 100; i++) {
+    const a = fn(i / 100),
+      b = fn(i / 100 + 1);
+    assert.ok(a >= 0 && a <= 1 && Math.abs(a - b) < 1e-10);
+  }
+}
+assert.equal(B.wave(0), 0);
+assert.equal(B.wave(0.31), 1);
+assert.equal(B.expiration(0), 1);
+assert.equal(B.expiration(0.41), 0);
+
+// Exercise the real software rasterizer, including camera transforms,
+// picking through an overlying organ, comparison colors and recovery.
+let pixels;
+const ctx = {
+  createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+  putImageData: (image) => {
+    pixels = image.data.slice();
+  },
+};
+function makeCanvas() {
+  return {
+    style: {},
+    setAttribute() {},
+    remove() {},
+    getContext: (type) => (type === '2d' ? ctx : null),
+    cloneNode: makeCanvas,
+  };
+}
+const host = {
+  clientWidth: 370,
+  clientHeight: 720,
+  ownerDocument: { createElement: makeCanvas },
+  appendChild() {},
+};
+const body = B.create(host);
+const view = B.initialView();
+let f = body.draw(view);
+const original = pixels;
+const at = [0.026, 1.315, 0.054];
+assert.equal(body.pick(...f.project(at)).layer, 6);
+assert.equal(body.pick(0, 0), null);
+assert.equal(body.pick(-1, 100), null);
+assert.equal(body.pick(...f.project([0.033, 1.669, 0.06])).layer, 3);
+assert.equal(body.info().backend, 'Canvas 2D');
+const settings = { levels: [0, 0, 0, 0, 0, 0, 1, 0], reveal: false };
+body.draw(view, settings);
+const rest = pixels;
+body.draw(view, { ...settings, beat: 0.31 });
+assert.notDeepEqual(pixels, rest);
+body.draw(view, { ...settings, delta: true, effects: [0, 0, 0, 0, 0, 0, 0.9, 0] });
+assert.notDeepEqual(pixels, rest);
+body.draw(view, { levels: Array(8).fill(0) });
+assert.ok(!pixels.some(Boolean));
+assert.equal(body.pick(...f.project(at)), null);
+for (const yaw of [-0.7, 0.25, 1.5, 3.14]) {
+  const v = { ...view, zoom: 2.2, y: -0.43, pitch: 0.14, yaw };
+  body.draw(v, settings, true);
+  f = body.draw(v, settings);
+  assert.equal(body.pick(...f.project(at)).layer, 6);
+}
+body.draw(view);
+assert.deepEqual(pixels, original);
+body.dispose();

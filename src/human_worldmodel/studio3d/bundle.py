@@ -28,6 +28,8 @@ STUDIO_JS_ASSETS: tuple[str, ...] = (
     "hwm_studio_locale.js",
     "hwm_skin_model.js",
     "hwm_atlas_renderer.js",
+    "hwm_world_data.js",
+    "hwm_body.js",
     "hwm_anatomy_book.js",
     "hwm_explorer_controls.js",
     "hwm_explorer.js",

@@ -1,0 +1,1149 @@
+/* Whole-body, layered reference anatomy for the state viewer.
+ * The projection is orthographic. Tissue surfaces, picking and callouts share
+ * one transform. Motion is illustrative, with rates supplied by Dynamics.
+ */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio;
+  const keys = ['skin', 'muscles', 'skeleton', 'nervous', 'organs', 'lungs', 'heart', 'blood'];
+  const metrics = ['sweat', 'oxygen', 'energy', 'pressure', 'glucose', 'breaths', 'hr', 'flow'];
+  const colors = ['#7ad7fa', '#f68e7a', '#ead8b6', '#f8c360', '#ec9565', '#79dcd9', '#ff6376', '#759eff'];
+  const presets = {
+    state: [0.55, 0.99, 0.97, 0.95, 1, 0.92, 1, 0.91],
+    surface: [0.96, 0.41, 0.11, 0, 0, 0, 0, 0],
+    deep: [0.2, 0.02, 0.18, 1, 1, 0.82, 1, 0.56],
+    circulation: [0.2, 0.05, 0.18, 0.09, 0.1, 0.12, 1, 1],
+    skeleton: [0.16, 0, 1, 0, 0, 0, 0, 0],
+    muscle: [0.08, 1, 0.78, 0.12, 0.18, 0.22, 0.25, 0.25],
+  };
+  const center = 0.86;
+  const clip = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+  function layerId(group) {
+    if (group.startsWith('lung-') || ['bronchi', 'airway'].includes(group)) return 5;
+    if (['coronary', 'cardiac vein', 'heart'].includes(group)) return 6;
+    const family = S.AtlasRenderer.refGroups[group]?.[0];
+    return family === 'vasculature' ? 7 : keys.indexOf(family);
+  }
+  // Palette and surface type. The same data also feed the software path.
+  function finish(group, name, idx) {
+    const mat = S.AtlasRenderer.refGroups[group];
+    let color = mat?.[1] || '#edbc95',
+      type = 0;
+    switch (idx) {
+      case 0:
+        color = '#5a9fac';
+        type = 1;
+        break;
+      case 1:
+        color = ['pectorals', 'quadriceps', 'deltoids'].includes(group) ? '#c95248' : '#b84d42';
+        type = 2;
+        break;
+      case 2:
+        color =
+          group === 'tendon'
+            ? '#c7b8a7'
+            : group === 'discs'
+              ? '#91b3b8'
+              : name.includes('cartilage')
+                ? '#bad4d4'
+                : '#efe0c4';
+        type = 3;
+        break;
+      case 3:
+        color = group === 'eyeball' ? '#92bfc6' : group === 'nerves' ? '#ffe18b' : '#ed9f78';
+        type = 4;
+        break;
+      case 4:
+        type = 5;
+        if (group === 'liver') color = '#862d36';
+        if (group === 'digestive') {
+          color = /colon|rectum|caecum|cecum/.test(name)
+            ? '#ab5c4e'
+            : /stomach|gastric/.test(name)
+              ? '#e58875'
+              : /pancrea/.test(name)
+                ? '#e8af65'
+                : '#d88c6f';
+        }
+        if (group === 'kidney') color = '#c8493e';
+        break;
+      case 5:
+        color = group.startsWith('lung-')
+          ? group.endsWith('lower')
+            ? '#a55161'
+            : group.endsWith('middle')
+              ? '#c4676b'
+              : '#d6756d'
+          : '#f6c9a2';
+        type = group.startsWith('lung-') ? 6 : 3;
+        break;
+      case 6:
+        color = group === 'heart' ? '#b82432' : group === 'coronary' ? '#ff825b' : '#6b8cd7';
+        type = 7;
+        break;
+      case 7:
+        color =
+          /veins?|caval|pulmonary arteries|^pulmonary$/.test(group) && !group.startsWith('pulmonary ve')
+            ? '#307aca'
+            : group === 'portal'
+              ? '#49c4bc'
+              : '#f04036';
+        type = 8;
+        break;
+    }
+    return { rgb: [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) / 255), type };
+  }
+  // Estimate each muscle's long axis from its own vertices for anisotropic
+  // highlights. These are procedural fibres, not measured fascicle paths.
+  function fiberAxis(part, p) {
+    let a = 0,
+      b = 0,
+      c = 0,
+      d = 0,
+      e = 0,
+      f = 0;
+    const [cx, cy, cz] = part.bounds.center;
+    for (let i = part.vertex * 3; i < (part.vertex + part.n) * 3; i += 3) {
+      const x = p[i] - cx,
+        y = p[i + 1] - cy,
+        z = p[i + 2] - cz;
+      a += x * x;
+      b += x * y;
+      c += x * z;
+      d += y * y;
+      e += y * z;
+      f += z * z;
+    }
+    let x = 0.13,
+      y = 1,
+      z = 0.27;
+    for (let k = 0; k < 9; k++) {
+      const nx = x * a + y * b + z * c,
+        ny = x * b + y * d + z * e,
+        nz = x * c + y * e + z * f;
+      const scale = 1 / (Math.hypot(nx, ny, nz) || 1);
+      x = nx * scale;
+      y = ny * scale;
+      z = nz * scale;
+    }
+    return [x, y, z];
+  }
+  let source, quick;
+  function anatomy(coarse = false) {
+    if (coarse ? quick : source) return coarse ? quick : source;
+    const master = coarse ? anatomy() : null;
+    const { groups, parts } = coarse ? S.AtlasRenderer.decodeAtlas(true) : S.AtlasRenderer.decodeWorld();
+    const layers = keys.map(() => ({ batches: [], count: 0, triangles: 0 }));
+    const byId = [],
+      ranges = new Map();
+    for (const batch of groups.values()) {
+      const idx = layerId(batch.group);
+      if (idx < 0) throw Error('Missing surface group: ' + batch.group);
+      if (master && (idx === 5 || !batch.parts.some((p) => master.byId[p.id]))) continue;
+      const layer = layers[idx];
+      layer.batches.push(batch);
+      layer.count += batch.count;
+      layer.triangles += batch.triangles;
+      for (const part of batch.parts) {
+        part.layer = idx;
+        byId[part.id] = part;
+        ranges.set(part.key, part);
+        part.finish = finish(batch.group, part.name.toLowerCase(), idx);
+      }
+    }
+    for (const layer of layers) {
+      const vertices = new Float32Array(layer.count * 12);
+      const indices = new Uint32Array(layer.triangles * 3);
+      let first = 0,
+        head = 0;
+      for (const batch of layer.batches) {
+        const { positions, normals, uvs, indices: faces } = batch.geometry;
+        for (const part of batch.parts) {
+          const { rgb, type } = part.finish;
+          const axis = type === 2 ? fiberAxis(part, positions) : [0, 1, 0];
+          const rgb8 = rgb.map((x) => Math.round(255 * x));
+          const packed = rgb8[0] * 65536 + rgb8[1] * 256 + rgb8[2];
+          for (let i = part.vertex; i < part.vertex + part.n; i++) {
+            const j = (first + i) * 12;
+            for (let k = 0; k < 3; k++) {
+              vertices[j + k] = positions[i * 3 + k];
+              vertices[j + 3 + k] = normals[i * 3 + k];
+              vertices[j + 6 + k] = axis[k];
+            }
+            vertices[j + 9] = packed;
+            vertices[j + 10] = part.id + type * 4096;
+            vertices[j + 11] = uvs[i * 2 + 1];
+          }
+        }
+        for (const part of batch.parts) {
+          if (master && !master.byId[part.id]) continue;
+          for (let i = part.start; i < part.start + 3 * part.m; i++) indices[head++] = first + faces[i];
+        }
+        first += batch.count;
+      }
+      layer.batches = null;
+      layer.vertices = vertices;
+      layer.indices = indices.subarray(0, head);
+    }
+    if (master) {
+      layers[5] = master.layers[5];
+      quick = { layers };
+      return quick;
+    }
+    source = { layers, parts, byId, ranges };
+    return source;
+  }
+
+  function initialView() {
+    return { yaw: 0.115, pitch: 0, zoom: 1, x: 0, y: 0 };
+  }
+  function frame(view, width, height) {
+    const { yaw, pitch, x, y, zoom } = view;
+    const c = Math.cos(yaw),
+      s = Math.sin(yaw),
+      cp = Math.cos(pitch),
+      sp = Math.sin(pitch);
+    const m = [c, s * sp, s * cp, 0, cp, -sp, -s, c * sp, c * cp];
+    const scale = Math.min(width / 0.795, height / 1.825) * zoom;
+    const sx = (2 * scale) / width,
+      sy = (2 * scale) / height;
+    function project(p) {
+      const a = p[0],
+        b = p[1] - center,
+        d = p[2];
+      return [
+        width / 2 + (a * m[0] + d * m[6] + x) * scale,
+        height / 2 - (a * m[1] + b * m[4] + d * m[7] + y) * scale,
+        a * m[2] + b * m[5] + d * m[8],
+      ];
+    }
+    return { m, scale, sx, sy, project, x, y, width, height };
+  }
+  function wave(cycle) {
+    // Ventricular shortening and slower filling over the cardiac cycle.
+    const t = cycle - Math.floor(cycle);
+    return t < 0.31
+      ? 0.5 - 0.5 * Math.cos((Math.PI * t) / 0.31)
+      : 0.5 + 0.5 * Math.cos(Math.PI * Math.min(1, (t - 0.31) / 0.57));
+  }
+  function expiration(cycle) {
+    const t = cycle - Math.floor(cycle);
+    return t < 0.41
+      ? 0.5 + 0.5 * Math.cos((Math.PI * t) / 0.41)
+      : 0.5 - 0.5 * Math.cos((Math.PI * (t - 0.41)) / 0.59);
+  }
+
+  const vs =
+    '#version 300 es\n' +
+    String.raw`
+    precision highp float;
+    layout(location=0) in vec3 aPos;
+    layout(location=1) in vec3 aNorm;
+    layout(location=2) in vec3 aFiber;
+    layout(location=3) in vec3 aInfo;
+    uniform mat3 uRot;
+    uniform vec4 uFrame;  // pan X,Y and clip-per-metre
+    uniform vec2 uMotion;
+    out vec3 local;
+    out vec3 normal;
+    out vec3 fibre;
+    out vec3 base;
+    out float light;
+    out float viewDepth;
+    flat out float part;
+    flat out float kind;
+    void main(){
+      part=mod(aInfo.y,4096.);
+      kind=floor(aInfo.y/4096.);
+      float code=aInfo.x;
+      base=vec3(floor(code/65536.),floor(mod(code,65536.)/256.),mod(code,256.))/255.;
+      light=aInfo.z;
+      vec3 p=aPos;
+      vec3 n=aNorm;
+      if(kind==7.){
+        vec3 d=p-vec3(.012,1.338,.025);
+        float apex=smoothstep(.0,.092,-d.y);
+        float pump=uMotion.x;
+        float twist=pump*(.18*apex-.045);
+        mat2 rot=mat2(cos(twist),sin(twist),-sin(twist),cos(twist));
+        d.xz=rot*d.xz*(1.-pump*(.044+.06*apex));
+        d.y*=1.-.107*pump;
+        p=d+vec3(.012,1.338,.025);
+        n.xz=rot*n.xz;
+      } else if(kind==6.){
+        // Identical to chest_at() in tools/atlas/build_world.py.
+        float t=uMotion.y;
+        p.x*=1.-.025*t;
+        p.y+=.042*t*max(1.44-p.y,0.);
+        p.z-=.038*t*(p.z+.030);
+      }
+      fibre=uRot*aFiber;
+      normal=uRot*n;
+      local=aPos;
+      vec3 q=uRot*(p-vec3(0.,.86,0.));
+      viewDepth=q.z;
+      gl_Position=vec4((q.xy+uFrame.xy)*uFrame.zw,-q.z,1.);
+    }
+`;
+  const fs =
+    '#version 300 es\n' +
+    String.raw`
+    precision highp float;
+    in vec3 local;
+    in vec3 normal;
+    in vec3 fibre;
+    in vec3 base;
+    in float light;
+    in float viewDepth;
+    flat in float part;
+    flat in float kind;
+    layout(location=0) out vec4 albedo;
+    layout(location=1) out vec4 metadata;
+
+    float hash(vec3 p){
+      p=fract(p*vec3(.1031,.11369,.13787));
+      p+=dot(p,p.yxz+19.19);
+      return fract((p.x+p.y)*p.z);
+    }
+    float rough(vec3 p){
+      vec3 cell=floor(p),d=fract(p);
+      d=d*d*(3.-2.*d);
+      return mix(mix(mix(hash(cell), hash(cell+vec3(1,0,0)), d.x),
+                     mix(hash(cell+vec3(0,1,0)),hash(cell+vec3(1,1,0)),d.x),d.y),
+                 mix(mix(hash(cell+vec3(0,0,1)),hash(cell+vec3(1,0,1)),d.x),
+                     mix(hash(cell+vec3(0,1,1)),hash(cell+vec3(1,1,1)),d.x),d.y),d.z);
+    }
+    void main(){
+      vec3 N=normalize(normal+vec3(0.,0.,.00001));
+      if(N.z<0.)N=-N;
+      vec3 K=normalize(vec3(-.73,.76,.53));
+      vec3 R=normalize(vec3(.72,.13,-.35));
+      vec3 V=vec3(0,0,1);
+      vec3 H=normalize(K+V);
+      float edge=pow(max(0.,1.-N.z),2.0);
+      float ao=clamp(light,0.,1.);
+      float flank=max(0.,dot(N,R));
+      float shine=clamp(dot(N,H),0.,1.);
+      vec3 color=base;
+      float textureValue=rough(local*89.);
+      float micro=rough(local*430.+1.9);
+      float grain=(textureValue-.5)*.12+(micro-.5)*.115;
+      float spec=.18;
+      float power=39.;
+      float scatter=.10;
+      float glint=0.;
+      if(kind==1.){
+        color=mix(vec3(.105,.30,.39),vec3(.49,.85,.96),edge);
+        spec=.19;power=48.;grain*=.38;
+      }else if(kind==2.){
+        // Evaluate stripes across the local strand direction using the
+        // projected surface gradient. Dampen frequencies below a pixel.
+        vec3 tang=normalize(cross(fibre,N)+vec3(1e-6));
+        float du=dot(dFdx(local),dFdx(local))+dot(dFdy(local),dFdy(local));
+        float a=dot(local,vec3(.78,.12,.61));
+        float b=dot(local,vec3(-.13,.985,.08));
+        float v=mix(b,a,abs(fibre.y));
+        float stripe=v*4100.+7.*textureValue+3.*rough(local*166.);
+        float fade=1.-smoothstep(.000001,.000011,du);
+        grain+=sin(stripe)*.098*fade+.035*sin(.38*stripe);
+        glint=pow(max(0.,1.-abs(dot(tang,H))),7.)*.13*shine;
+        scatter=.18;
+      }else if(kind==3.){
+        grain*=.66; spec=.135;power=24.;
+      }else if(kind==4.){
+        grain+=.06*rough(local*243.);
+        color*=vec3(.98,.975,.97);
+        spec=.23;
+      }else if(kind==5.){
+        color=mix(color,color*vec3(.87,.62,.68),textureValue*.41);
+        spec=.32;power=58.;scatter=.20;
+      }else if(kind==6.){
+        float lobe=rough(local*224.+textureValue);
+        color=mix(color,vec3(.45,.18,.24),.37*smoothstep(.45,.80,lobe));
+        grain+=(lobe-.5)*.21;spec=.24;power=47.;scatter=.21;
+      }else if(kind==7.){
+        color+=vec3(.094,.036,.012)*micro;
+        grain+=(.17*rough(local*172.)-.085)+.04*sin(1600.*(local.y-local.x*.41)+9.*textureValue);
+        spec=.32;power=56.;scatter=.28;
+      }else if(kind==8.){
+        spec=.34;power=22.;grain*=.43;
+      }
+      float diffuse=clamp(dot(K,N)*.74+.29,0.,1.);
+      vec3 keyLight=vec3(1.04,.967,.885)*diffuse*.92;
+      vec3 bounce=vec3(.13,.23,.35)*max(0.,dot(N,normalize(vec3(.20,-.63,.84))));
+      vec3 ambient=vec3(.185,.199,.22);
+      vec3 transmitted=color*vec3(1.,.34,.21)*(1.-diffuse)*scatter;
+      vec3 lit=color*(keyLight+bounce+ambient+grain)+transmitted;
+      lit*=mix(.19,1.,pow(ao,1.36));
+      lit+=ao*vec3(1.,.89,.83)*(pow(shine,power)*spec+glint);
+      lit+=pow(flank,2.)*mix(vec3(.10,.37,.53),vec3(.55,.78,.90),edge)*(.22+.50*ao);
+      lit+=pow(max(0.,dot(N,normalize(vec3(-.91,-.37,-.13)))),4.)*vec3(.10,.27,.30);
+      lit+=vec3(.037,.11,.16)*edge;
+      if(kind==1.)lit+=vec3(.10,.36,.38)*edge;
+      if(kind==8.)lit=mix(lit,color, .22);
+      if(kind==7.)lit+=vec3(.06,.004,.01);
+      float z=floor(clamp(.5+.50*viewDepth,.00393,1.)*65535.);
+      albedo=vec4(max(lit,vec3(.018,.025,.032)),floor(z/256.)/255.);
+      metadata=vec4(mod(part,256.)/255.,floor(part/256.)/255.,edge,mod(z,256.)/255.);
+    }
+`;
+  const quad =
+    '#version 300 es\n' +
+    String.raw`
+    void main(){
+      vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+      gl_Position=vec4(p*2.-1.,0.,1.);
+    }
+`;
+  const compose =
+    '#version 300 es\n' +
+    String.raw`
+    precision highp float;
+    precision highp sampler2DArray;
+    uniform sampler2DArray uColor;
+    uniform sampler2DArray uTags;
+    uniform vec4 uFrame;
+    uniform vec2 uSize;
+    uniform mat3 uRot;
+    uniform float uLevels[8];
+    uniform float uEffects[8];
+    uniform float uCut;
+    uniform bool uReveal;
+    uniform bool uDelta;
+    uniform vec3 uPulse;
+    uniform ivec2 uPick;
+    uniform int uFocus;
+    uniform int uPart;
+    out vec4 result;
+
+    float skinAt(ivec2 p){
+      if(p.x<0||p.y<0||p.x>=int(uSize.x)||p.y>=int(uSize.y))return 0.;
+      return step(.001,texelFetch(uColor,ivec3(p,0),0).a);
+    }
+    void main(){
+      bool pick=uPick.x>=0;
+      ivec2 p=pick ? uPick : ivec2(gl_FragCoord.xy);
+      vec2 xy=((vec2(p)+.5)/uSize*2.-1.)/uFrame.zw-uFrame.xy;
+      float y=xy.y+.86;
+      float x=xy.x;
+      vec4 tex[8];
+      vec4 tag[8];
+      float opacity[8];
+      float depth[8];
+      float anyLayer=0.;
+      for(int i=0;i<8;i++){
+        tex[i]=texelFetch(uColor,ivec3(p,i),0);
+        opacity[i]=tex[i].a>0.?uLevels[i]:0.;
+        tag[i]=texelFetch(uTags,ivec3(p,i),0);
+        depth[i]=tex[i].a*(256./257.)+tag[i].a/257.-.000001*float(i);
+        anyLayer+=opacity[i];
+      }
+      if(anyLayer==0.){
+        result=vec4(0.);
+        return;
+      }
+      vec3 body=transpose(uRot)*vec3(xy,tex[0].a>0.?depth[0]*2.-1.:0.);
+      y=body.y+.86;
+      float silhouette=tag[0].b;
+      if(tex[0].a>0.){
+        float contour=1.-min(min(skinAt(p+ivec2(0,1)),skinAt(p-ivec2(0,1))),
+          min(skinAt(p+ivec2(1,0)),skinAt(p-ivec2(1,0))));
+        silhouette=max(silhouette,contour*.94);
+      }
+      float side=smoothstep(uCut-.009,uCut+.009,x);
+      float visceral=max(max(opacity[5],opacity[6]),opacity[4])>0.?1.:0.;
+      float openTorso=1.-smoothstep(.72,1.07,length(vec2(x/.164,(y-1.142)/.346)));
+      float cranial=smoothstep(1.596,1.650,y);
+      float face=smoothstep(1.445,1.538,y)*(1.-smoothstep(1.598,1.649,y));
+      float taper=(1.-smoothstep(.022,.068,abs(body.x)))*(1.-smoothstep(.045,.095,abs(y-.739)));
+      silhouette*=1.-.85*taper;
+      if(uReveal){
+        float cavity=max(openTorso,visceral*smoothstep(.84,1.,y)*(1.-smoothstep(1.42,1.49,y))*.91);
+        float neck=smoothstep(1.365,1.465,y)*(1.-smoothstep(1.51,1.56,y));
+        float pelvis=smoothstep(.661,.795,y)*(1.-smoothstep(.805,.88,y))*(1.-smoothstep(.048,.11,abs(x)));
+        opacity[0]=min(1.,opacity[0]*clamp(.46+1.38*face+.14*neck+.48*pelvis+.1*(1.-side)+silhouette*.68-.22*cavity,.11,1.83));
+        opacity[3]*=1.-.92*face;
+        opacity[4]*=1.-.93*face;
+        opacity[1]*=max(.76*pelvis,mix(.34,.96,side)*(1.-.908*cavity)*(1.-.84*cranial));
+        opacity[1]=min(uLevels[1],opacity[1]*(1.+neck*.46));
+        opacity[2]*=mix(.98,.75,side)*(1.-.70*cavity)*(1.-.83*cranial);
+        opacity[7]*=mix(1.,.54,side)*(1.-.34*cavity);
+        if(opacity[7]>0.)opacity[1]*=mix(.24,.73,side);
+        if(opacity[6]>0.){
+          opacity[2]*=.21;
+          opacity[5]*=.20;
+          opacity[7]*=.47;
+        }
+        if(opacity[3]>0.&&y>1.575)opacity[2]*=.55;
+        if(y<.86)opacity[4]*=smoothstep(.76,.86,y);
+      }
+      // A subtle forward bias keeps vessels legible at subpixel thickness.
+      depth[7]+=.0004;
+      float weight=0.;
+      int foremost=-1;
+      vec3 lit=vec3(0.);
+      float coverage=0.;
+      for(int i=0;i<8;i++){
+        float w=opacity[i];
+        if(w<.001) continue;
+        for(int j=0;j<8;j++)if(depth[j]>depth[i])w*=1.-opacity[j];
+        vec3 c=tex[i].rgb;
+        float signal=uEffects[i];
+        if(i==7){
+          float timing=fract(uPulse.x-abs(y-1.31)*.63);
+          float wave=exp(-58.*timing*timing);
+          c+=(c.r>c.b?vec3(.38,.125,.047):vec3(.03,.11,.23))*wave;
+        }
+        if(i==6)c+=vec3(.19,.025,.036)*uPulse.y;
+        if(i==5)c+=vec3(.015,.055,.063)*(1.-uPulse.z);
+        if(i==0)c=c*(1.-.78*taper)+vec3(.111,.304,.366)*silhouette;
+        if(uReveal){
+          // Avoid harsh highlights at the open seams around the eyes.
+          if(i!=0)c=mix(c,vec3(.085,.18,.24),face*min(1.,uLevels[0]*1.5));
+          if(i==7&&y>1.56)c=mix(c,vec3(.79,.32,.25),.24);
+        }
+        float luminance=dot(c,vec3(.27,.6,.13));
+        vec3 effect=signal>0.?vec3(1.,.32,.12):vec3(.05,.75,1.);
+        if(uDelta){
+          vec3 neutral=luminance*vec3(.48,.71,.83)+vec3(.016,.048,.063);
+          c=mix(neutral,effect*(.29+.98*luminance),sqrt(abs(signal))*.90);
+        }else{
+          c+=effect*.13*abs(signal);
+        }
+        if(uFocus>=0){
+          if(i==uFocus)c=c*1.14+vec3(.028,.052,.062);
+          else c=mix(c,luminance*vec3(.46,.68,.78),.32);
+        }
+        if(uPart>0){
+          vec2 code=tag[i].xy;
+          if(int(round(code.x*255.))+int(round(code.y*255.))*256==uPart)c=mix(c,vec3(.95,.79,.38),.32)+.1;
+        }
+        if(w>weight){weight=w;foremost=i;}
+        lit+=c*w;
+        coverage+=w;
+      }
+      if(pick){
+        result=foremost<0?vec4(0.):vec4(tag[foremost].xy,float(foremost)/255.,1.);
+        return;
+      }
+      float alpha=clamp(coverage,0.,1.);
+      lit/=max(.001,alpha);
+      lit+=vec3(.015,.082,.105)*silhouette*uLevels[0];
+      lit=clamp((lit-.205)*1.065+.201,vec3(.013,.021,.03),vec3(1.));
+      result=vec4(lit,alpha);
+    }
+`;
+
+  function material(gl, vertex, fragment) {
+    const program = gl.createProgram();
+    for (const [type, code] of [
+      [gl.VERTEX_SHADER, vertex],
+      [gl.FRAGMENT_SHADER, fragment],
+    ]) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, code);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+      gl.attachShader(program, shader);
+      gl.deleteShader(shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+    const result = { program };
+    for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) {
+      const { name } = gl.getActiveUniform(program, i);
+      result[name.replace('[0]', '')] = gl.getUniformLocation(program, name);
+    }
+    return result;
+  }
+  // Cache the nearest lit surface, depth and element ID *per system*, so a
+  // change in opacity or simulation minute does not resubmit every triangle.
+  function graphics(gl, layers) {
+    const mesh = material(gl, vs, fs);
+    const mix = material(gl, quad, compose);
+    const buffers = [];
+    const vaos = layers.map(({ vertices, indices }) => {
+      const vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      for (const [target, data] of [
+        [gl.ARRAY_BUFFER, vertices],
+        [gl.ELEMENT_ARRAY_BUFFER, indices],
+      ]) {
+        const b = gl.createBuffer();
+        buffers.push(b);
+        gl.bindBuffer(target, b);
+        gl.bufferData(target, data, gl.STATIC_DRAW);
+      }
+      for (let i = 0; i < 4; i++) {
+        gl.enableVertexAttribArray(i);
+        gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 48, 12 * i);
+      }
+      gl.bindVertexArray(null);
+      return vao;
+    });
+    gl.disable(gl.DITHER);
+    gl.clearColor(0, 0, 0, 0);
+    const target = gl.createFramebuffer(),
+      cursor = gl.createFramebuffer();
+    const single = gl.createTexture(),
+      depth = gl.createRenderbuffer();
+    const pixel = new Uint8Array(4);
+    gl.bindTexture(gl.TEXTURE_2D, single);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 1, 1);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, cursor);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, single, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    let textures = [],
+      w = 0,
+      h = 0,
+      last = '',
+      pulse = -1,
+      air = -1;
+    function resize(width, height) {
+      if (w === width && h === height) return;
+      w = gl.canvas.width = width;
+      h = gl.canvas.height = height;
+      for (const t of textures) gl.deleteTexture(t);
+      textures = [0, 1].map((i) => {
+        const texture = gl.createTexture();
+        const tex = gl.TEXTURE_2D_ARRAY;
+        gl.activeTexture(gl.TEXTURE0 + i);
+        gl.bindTexture(tex, texture);
+        gl.texStorage3D(tex, 1, gl.RGBA8, w, h, 8);
+        gl.texParameteri(tex, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(tex, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(tex, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(tex, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        return texture;
+      });
+      gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
+      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
+      last = '';
+    }
+    function composite(x = -1, y = -1) {
+      const pick = x >= 0;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, pick ? cursor : null);
+      gl.viewport(0, 0, pick ? 1 : w, pick ? 1 : h);
+      gl.uniform2i(mix.uPick, x, y);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (pick) {
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        return pixel[0] + 256 * pixel[1];
+      }
+      return 0;
+    }
+    function draw(f, s) {
+      resize(f.width, f.height);
+      const transform = [f.x, f.y, f.sx, f.sy];
+      const key = f.m.concat(transform).join('/');
+      const all = key !== last;
+      if (all || s.pump !== pulse || s.air !== air) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+        gl.viewport(0, 0, w, h);
+        gl.enable(gl.DEPTH_TEST);
+        gl.useProgram(mesh.program);
+        gl.uniformMatrix3fv(mesh.uRot, false, f.m);
+        gl.uniform4fv(mesh.uFrame, transform);
+        gl.uniform2f(mesh.uMotion, s.pump, s.air);
+        for (let i = 0; i < 8; i++) {
+          if (!all && !(i === 6 && s.pump !== pulse) && !(i === 5 && s.air !== air)) continue;
+          for (let j = 0; j < 2; j++)
+            gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + j, textures[j], 0, i);
+          if (!last && i === 0 && gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+            throw Error('Insufficient graphics memory');
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          gl.bindVertexArray(vaos[i]);
+          gl.drawElements(gl.TRIANGLES, layers[i].indices.length, gl.UNSIGNED_INT, 0);
+        }
+        last = key;
+        pulse = s.pump;
+        air = s.air;
+        gl.bindVertexArray(null);
+        gl.disable(gl.DEPTH_TEST);
+      }
+      gl.useProgram(mix.program);
+      gl.uniform1i(mix.uColor, 0);
+      gl.uniform1i(mix.uTags, 1);
+      gl.uniform4fv(mix.uFrame, transform);
+      gl.uniform2f(mix.uSize, w, h);
+      gl.uniformMatrix3fv(mix.uRot, false, f.m);
+      gl.uniform1fv(mix.uLevels, s.levels);
+      gl.uniform1fv(mix.uEffects, s.effects);
+      gl.uniform1f(mix.uCut, s.cut);
+      gl.uniform1i(mix.uReveal, +s.reveal);
+      gl.uniform1i(mix.uDelta, +s.delta);
+      gl.uniform1i(mix.uFocus, s.focus);
+      gl.uniform1i(mix.uPart, s.part);
+      gl.uniform3f(mix.uPulse, s.beat, pulse, air);
+      composite();
+    }
+    function dispose() {
+      for (const v of vaos) gl.deleteVertexArray(v);
+      for (const b of buffers) gl.deleteBuffer(b);
+      for (const t of [...textures, single]) gl.deleteTexture(t);
+      for (const fb of [target, cursor]) gl.deleteFramebuffer(fb);
+      gl.deleteRenderbuffer(depth);
+      for (const m of [mesh, mix]) gl.deleteProgram(m.program);
+    }
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const software = ext && /swiftshader|llvmpipe|software/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
+    return { draw, dispose, pick: (x, y) => composite(x, h - 1 - y), software };
+  }
+
+  // A small Gouraud rasterizer keeps real mesh selection, layers and the
+  // orthographic camera available when WebGL 2 is blocked. It works on the
+  // same geometry and uses a separate depth buffer for each tissue.
+  function projectVertices(layer, out, f, pump, air) {
+    const v = layer.vertices,
+      m = f.m;
+    for (let i = 0, j = 0; i < v.length; i += 12, j += 7) {
+      let x = v[i],
+        y = v[i + 1],
+        z = v[i + 2],
+        a = v[i + 3],
+        b = v[i + 4],
+        c = v[i + 5];
+      const kind = v[i + 10] >> 12;
+      if (kind === 6) {
+        x *= 1 - 0.025 * air;
+        y += 0.042 * air * Math.max(1.44 - y, 0);
+        z -= 0.038 * air * (z + 0.03);
+      } else if (kind === 7 && pump) {
+        const r = clip((1.338 - y) / 0.092, 0, 1),
+          apex = r * r * (3 - 2 * r);
+        const angle = pump * (apex * 0.18 - 0.045),
+          co = Math.cos(angle),
+          si = Math.sin(angle);
+        const size = 1 - pump * (0.044 + 0.06 * apex),
+          d = x - 0.012,
+          e = z - 0.025;
+        x = 0.012 + size * (d * co - e * si);
+        z = 0.025 + size * (e * co + d * si);
+        y = 1.338 + (y - 1.338) * (1 - 0.107 * pump);
+        const previous = a;
+        a = previous * co - c * si;
+        c = previous * si + c * co;
+      }
+      y -= center;
+      out[j] = f.width * 0.5 + f.scale * (m[0] * x + m[6] * z + f.x) - 0.5;
+      out[j + 1] = f.height * 0.5 - f.scale * (m[1] * x + m[4] * y + m[7] * z + f.y) - 0.5;
+      out[j + 2] = m[2] * x + m[5] * y + m[8] * z;
+      const nz = m[2] * a + m[5] * b + m[8] * c;
+      const sign = nz < 0 ? -1 : 1;
+      const nx = (m[0] * a + m[6] * c) * sign,
+        ny = (m[1] * a + m[4] * b + m[7] * c) * sign;
+      const front = Math.abs(nz);
+      const edge = (1 - front) * (1 - front),
+        ao = v[i + 11];
+      const key = clip(0.3 + 0.7 * (-nx * 0.61 + ny * 0.64 + front * 0.45), 0, 1);
+      const back = Math.max(0, nx * 0.2 - ny * 0.6 + front * 0.73);
+      const gain = (0.24 + 0.76 * ao) * (0.19 + key * 0.92);
+      const half = Math.max(0, -nx * 0.357 + ny * 0.377 + front * 0.855);
+      const flank = Math.max(0, nx * 0.86 + ny * 0.16 - front * 0.37);
+      const highlight = 65 * half ** 32 * ao;
+      const rim = edge * 30 + flank * flank * 72;
+      const rgb = v[i + 9] | 0;
+      let red = (rgb >> 16) * (gain + 0.12 * back + 0.13 * (1 - key)) + highlight + 0.34 * rim;
+      let green = ((rgb >> 8) & 255) * (gain * 0.95 + 0.2 * back) + highlight * 0.92 + 0.84 * rim;
+      let blue = (rgb & 255) * (gain * 0.91 + 0.28 * back) + highlight * 0.82 + rim;
+      if (kind === 1) {
+        red = 31 * gain + edge * 61 + highlight;
+        green = 84 * gain + edge * 160 + rim;
+        blue = 109 * gain + edge * 175 + rim;
+      }
+      out[j + 3] = red;
+      out[j + 4] = green;
+      out[j + 5] = blue;
+      out[j + 6] = edge;
+    }
+  }
+
+  function rasterize(layer, p, w, h, { depth, ids, rgba }) {
+    ids.fill(0);
+    const faces = layer.indices,
+      v = layer.vertices;
+    for (let k = 0; k < faces.length; k += 3) {
+      const a = faces[k] * 7,
+        b = faces[k + 1] * 7,
+        c = faces[k + 2] * 7;
+      const x = p[a],
+        y = p[a + 1],
+        z = p[a + 2],
+        x1 = p[b],
+        x2 = p[c],
+        y1 = p[b + 1],
+        y2 = p[c + 1];
+      const left = Math.max(0, Math.ceil(Math.min(x, x1, x2))),
+        right = Math.min(w - 1, Math.floor(Math.max(x, x1, x2)));
+      if (left > right) continue;
+      const top = Math.max(0, Math.ceil(Math.min(y, y1, y2))),
+        bottom = Math.min(h - 1, Math.floor(Math.max(y, y1, y2)));
+      if (top > bottom) continue;
+      const dx = x1 - x,
+        dy = y1 - y,
+        sx = x2 - x,
+        sy = y2 - y;
+      const det = dx * sy - sx * dy;
+      if (Math.abs(det) < 0.000001) continue;
+      const dv = sy / det,
+        dw = -dy / det;
+      for (let j = top; j <= bottom; j++) {
+        let f = (left - x) * dv - ((j - y) * sx) / det,
+          g = (left - x) * dw + ((j - y) * dx) / det;
+        for (let u = left, t = j * w + left; u <= right; u++, t++, f += dv, g += dw) {
+          const e = 1 - f - g;
+          if (f < 0 || g < 0 || e < 0) continue;
+          const d = e * z + f * p[b + 2] + g * p[c + 2];
+          if (ids[t] && d <= depth[t]) continue;
+          depth[t] = d;
+          ids[t] = v[faces[k] * 12 + 10] & 4095;
+          const q = t * 4;
+          for (let l = 0; l < 4; l++) {
+            const value = e * p[a + 3 + l] + f * p[b + 3 + l] + g * p[c + 3 + l];
+            rgba[q + l] = l === 3 ? 255 * value : value;
+          }
+        }
+      }
+    }
+  }
+  function smooth(lo, hi, x) {
+    const v = clip((x - lo) / (hi - lo), 0, 1);
+    return v * v * (3 - 2 * v);
+  }
+
+  function compositeImage(f, s, buffers, image, selection) {
+    const { width: w, height: h, m } = f,
+      order = new Uint8Array(8),
+      opacity = new Float32Array(8);
+    const skin = buffers[0],
+      data = image.data;
+    data.fill(0);
+    selection.fill(0);
+    for (let t = 0; t < selection.length; t++) {
+      let count = 0;
+      for (let i = 0; i < 8; i++) {
+        if (!buffers[i].ids[t] || !s.levels[i]) {
+          opacity[i] = 0;
+          continue;
+        }
+        opacity[i] = s.levels[i];
+        let j = count++;
+        while (j > 0 && buffers[order[j - 1]].depth[t] < buffers[i].depth[t]) {
+          order[j] = order[j - 1];
+          j--;
+        }
+        order[j] = i;
+      }
+      if (!count) continue;
+      const q = t * 4,
+        x = ((t % w) + 0.5 - w * 0.5) / f.scale - f.x,
+        y =
+          center +
+          ((h * 0.5 - 0.5 - Math.floor(t / w)) / f.scale - f.y) * m[4] +
+          (skin.ids[t] ? skin.depth[t] * m[5] : 0);
+      let edge = skin.ids[t] ? skin.rgba[q + 3] / 255 : 0;
+      if (skin.ids[t] && (!skin.ids[t - 1] || !skin.ids[t + 1] || !skin.ids[t - w] || !skin.ids[t + w]))
+        edge = 0.94;
+      const taper =
+        (1 - smooth(0.022, 0.068, Math.abs(m[0] * x + (skin.ids[t] ? skin.depth[t] * m[2] : 0)))) *
+        (1 - smooth(0.045, 0.095, Math.abs(y - 0.739)));
+      edge *= 1 - 0.85 * taper;
+      if (s.reveal) {
+        const side = smooth(s.cut - 0.009, s.cut + 0.009, x);
+        const face = smooth(1.445, 1.538, y) * (1 - smooth(1.598, 1.649, y));
+        const skull = smooth(1.596, 1.65, y);
+        const neck = smooth(1.365, 1.465, y) * (1 - smooth(1.51, 1.56, y));
+        const pelvis =
+          smooth(0.661, 0.795, y) * (1 - smooth(0.805, 0.88, y)) * (1 - smooth(0.048, 0.11, Math.abs(x)));
+        const cavity = Math.max(
+          1 - smooth(0.72, 1.07, Math.sqrt((x / 0.164) ** 2 + ((y - 1.142) / 0.346) ** 2)),
+          opacity[4] || opacity[5] || opacity[6] ? smooth(0.84, 1, y) * (1 - smooth(1.42, 1.49, y)) * 0.91 : 0,
+        );
+        opacity[0] = Math.min(
+          1,
+          opacity[0] *
+            (0.46 + 1.38 * face + 0.14 * neck + 0.48 * pelvis + 0.1 * (1 - side) + edge * 0.68 - 0.22 * cavity),
+        );
+        opacity[3] *= 1 - 0.92 * face;
+        opacity[4] *= (1 - 0.93 * face) * smooth(0.76, 0.86, y);
+        opacity[1] *= Math.min(
+          1,
+          Math.max(0.76 * pelvis, (0.34 + 0.62 * side) * (1 - 0.908 * cavity) * (1 - 0.84 * skull)) *
+            (1 + neck * 0.46),
+        );
+        opacity[2] *= (0.98 - 0.23 * side) * (1 - 0.7 * cavity) * (1 - 0.83 * skull);
+        opacity[7] *= (1 - 0.46 * side) * (1 - 0.34 * cavity);
+        if (opacity[7]) opacity[1] *= 0.24 + 0.49 * side;
+        if (opacity[6]) {
+          opacity[2] *= 0.21;
+          opacity[5] *= 0.2;
+          opacity[7] *= 0.47;
+        }
+        if (opacity[3] && y > 1.575) opacity[2] *= 0.55;
+      }
+      let a = 0,
+        red = 0,
+        green = 0,
+        blue = 0,
+        best = 0;
+      for (let j = 0; j < count; j++) {
+        const i = order[j],
+          buffer = buffers[i],
+          v = buffer.rgba,
+          weight = (1 - a) * opacity[i];
+        if (weight < 0.001) continue;
+        if (weight > best) {
+          selection[t] = buffer.ids[t];
+          best = weight;
+        }
+        let r = v[q],
+          g = v[q + 1],
+          b = v[q + 2];
+        if (!i) {
+          const k = 1 - 0.78 * taper;
+          r = r * k + edge * 28;
+          g = g * k + edge * 77;
+          b = b * k + edge * 94;
+        }
+        if (i === 6) r += s.pump * 48;
+        if (i === 5) {
+          g += 14 * (1 - s.air);
+          b += 16 * (1 - s.air);
+        }
+        const lum = r * 0.27 + g * 0.6 + b * 0.13,
+          signal = s.effects[i];
+        const er = signal > 0 ? 1 : 0.05,
+          eg = signal > 0 ? 0.32 : 0.75,
+          eb = signal > 0 ? 0.12 : 1;
+        if (s.delta) {
+          const k = 0.9 * Math.sqrt(Math.abs(signal)),
+            strength = k * (74 + 0.98 * lum);
+          r = (0.48 * lum + 4) * (1 - k) + er * strength;
+          g = (0.71 * lum + 12) * (1 - k) + eg * strength;
+          b = (0.83 * lum + 16) * (1 - k) + eb * strength;
+        } else {
+          const strength = 33 * Math.abs(signal);
+          r += strength * er;
+          g += strength * eg;
+          b += strength * eb;
+        }
+        if (s.focus === i) {
+          r = r * 1.14 + 7;
+          g = g * 1.14 + 13;
+          b = b * 1.14 + 16;
+        } else if (s.focus >= 0) {
+          r = r * 0.68 + 0.15 * lum;
+          g = g * 0.68 + 0.22 * lum;
+          b = b * 0.68 + 0.25 * lum;
+        }
+        if (s.part === buffer.ids[t]) {
+          r = r * 0.68 + 103;
+          g = g * 0.68 + 90;
+          b = b * 0.68 + 56;
+        }
+        red += weight * r;
+        green += weight * g;
+        blue += weight * b;
+        a += weight;
+      }
+      if (!a) continue;
+      data[q] = (red * 1.065) / a - 4;
+      data[q + 1] = (green * 1.065) / a - 4;
+      data[q + 2] = (blue * 1.065) / a - 4;
+      data[q + 3] = 255 * a;
+    }
+  }
+  function softwareRenderer(canvas, layers) {
+    const ctx = canvas.getContext('2d');
+    const scratch = new Float32Array(Math.max(...layers.map((l) => l.count)) * 7);
+    let buffers,
+      selection,
+      image,
+      stamp = '',
+      pump = -1,
+      air = -1;
+    function draw(f, s) {
+      const w = f.width,
+        h = f.height,
+        n = w * h;
+      if (!image || w !== canvas.width || h !== canvas.height) {
+        canvas.width = w;
+        canvas.height = h;
+        buffers = layers.map(() => ({
+          depth: new Float32Array(n),
+          ids: new Uint16Array(n),
+          rgba: new Uint8ClampedArray(n * 4),
+        }));
+        selection = new Uint16Array(n);
+        image = ctx.createImageData(w, h);
+        stamp = '';
+      }
+      const key = f.m.concat(f.x, f.y, f.scale).join('/');
+      for (let i = 0; i < 8; i++) {
+        if (stamp === key && !(i === 6 && pump !== s.pump) && !(i === 5 && air !== s.air)) continue;
+        projectVertices(layers[i], scratch, f, s.pump, s.air);
+        rasterize(layers[i], scratch, w, h, buffers[i]);
+      }
+      stamp = key;
+      pump = s.pump;
+      air = s.air;
+      compositeImage(f, s, buffers, image, selection);
+      ctx.putImageData(image, 0, 0);
+    }
+    return {
+      draw,
+      software: true,
+      pick: (x, y) => selection[y * canvas.width + x],
+      dispose() {
+        buffers = null;
+        selection = null;
+        image = null;
+      },
+    };
+  }
+  function create(host, options = {}) {
+    const { layers, byId, parts, ranges } = anatomy();
+    let canvas,
+      engine,
+      backend,
+      w = 0,
+      h = 0,
+      projection,
+      request,
+      frames = 0;
+    let small, preview, active;
+    function mount(fallback) {
+      engine?.dispose();
+      preview?.dispose();
+      small?.remove();
+      preview = small = active = null;
+      canvas?.remove();
+      canvas = host.ownerDocument.createElement('canvas');
+      canvas.setAttribute('aria-hidden', 'true');
+      canvas.style.cssText = 'display:block;width:100%;height:100%';
+      const gl = fallback
+        ? null
+        : canvas.getContext('webgl2', {
+            antialias: false,
+            premultipliedAlpha: false,
+            preserveDrawingBuffer: true,
+            alpha: true,
+            powerPreference: 'low-power',
+          });
+      if (gl) {
+        try {
+          engine = graphics(gl, layers);
+        } catch (err) {
+          console.warn('3D', err);
+          gl.getExtension('WEBGL_lose_context')?.loseContext();
+          return mount(true);
+        }
+        backend = engine.software ? 'WebGL 2 · software' : 'WebGL 2';
+        canvas.addEventListener('webglcontextlost', (event) => {
+          event.preventDefault();
+          if (event.target !== canvas || !request) return;
+          mount(true);
+          draw(...request);
+          options.fallback?.();
+        });
+      } else {
+        backend = 'Canvas 2D';
+        engine = softwareRenderer(canvas, layers);
+      }
+      host.appendChild(canvas);
+    }
+    function draw(view = initialView(), snapshot = {}, moving = false) {
+      const width = host.clientWidth,
+        height = host.clientHeight;
+      if (!width || !height) return;
+      request = [{ ...view }, { ...snapshot }, moving];
+      // Avoid queueing expensive software WebGL frames while dragging on
+      // machines without an accelerated context. Release restores all IDs.
+      const coarse = moving && engine.software;
+      if (coarse && !preview) {
+        small = canvas.cloneNode(false);
+        preview = softwareRenderer(small, anatomy(true).layers);
+        host.appendChild(small);
+      }
+      active = coarse ? preview : engine;
+      if (small) small.style.display = coarse ? 'block' : 'none';
+      canvas.style.display = coarse ? 'none' : 'block';
+      const limit = coarse
+        ? 140000
+        : options.pixels || (backend === 'Canvas 2D' ? 430000 : engine.software ? 810000 : 1230000);
+      const ratio = Math.min(
+        coarse ? 1 : Math.max(1.85, root.devicePixelRatio || 1),
+        Math.sqrt(limit / width / height),
+        3500 / width,
+        3500 / height,
+      );
+      w = Math.max(1, Math.round(width * ratio));
+      h = Math.max(1, Math.round(height * ratio));
+      projection = frame(view, width, height);
+      const s = {
+        levels: presets.state,
+        effects: [0, 0, 0, 0, 0, 0, 0, 0],
+        cut: 0,
+        reveal: true,
+        delta: false,
+        focus: -1,
+        part: 0,
+        beat: 0,
+        breath: 0.38,
+        ...snapshot,
+      };
+      s.pump = wave(s.beat);
+      s.air = expiration(s.breath);
+      try {
+        active.draw(frame(view, w, h), s);
+      } catch (err) {
+        if (backend === 'Canvas 2D') throw err;
+        console.warn('3D', err);
+        mount(true);
+        options.fallback?.();
+        return draw(view, snapshot, moving);
+      }
+      frames++;
+      return projection;
+    }
+    function pick(x, y) {
+      if (!projection || x < 0 || y < 0 || x >= projection.width || y >= projection.height) return null;
+      return (
+        byId[active.pick(Math.floor((w * x) / projection.width), Math.floor((h * y) / projection.height))] || null
+      );
+    }
+    function dispose() {
+      request = null;
+      projection = null;
+      engine.dispose();
+      preview?.dispose();
+      small?.remove();
+      canvas.remove();
+    }
+    mount(options.software);
+    return {
+      draw,
+      pick,
+      dispose,
+      find: (key) => ranges.get(key),
+      info: () => ({ backend, frames, w, h, parts: parts.length, software: Boolean(engine.software) }),
+    };
+  }
+  S.Body = Object.freeze({
+    create,
+    anatomy,
+    frame,
+    wave,
+    expiration,
+    initialView,
+    presets,
+    keys,
+    colors,
+    metrics,
+  });
+})(typeof window !== 'undefined' ? window : globalThis);

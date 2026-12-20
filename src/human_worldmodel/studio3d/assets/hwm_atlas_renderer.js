@@ -6738,6 +6738,14 @@
   function decodeAtlas(moving = false, paged = false) {
     return decodeGeometry(REF_INDEX, moving ? MOTION_DATA : REF_DATA, 1, moving ? MOTION_PARTS : null, paged);
   }
+  // The overview LOD retains the same element IDs. It also has a fitted
+  // breathing envelope, separate from the original dedicated lung study.
+  function decodeWorld() {
+    const { sizes, packed } = studio.WorldData;
+    const manifest = REF_INDEX.concat(LUNG_INDEX.slice(0, 5));
+    if (sizes.length !== manifest.length) throw Error('State mesh index mismatch');
+    return decodeGeometry(manifest, packed, 1, sizes);
+  }
   function decodeGeometry(manifest, encoded, firstId, variants = null, paged = false) {
     const indexed = !variants && manifest[0]?.[8] !== undefined;
     const stream = indexed ? null : geometryReader(encoded);
@@ -7950,6 +7958,7 @@
     sectionTriangles,
     obliqueSection,
     decodeAtlas,
+    decodeWorld,
     pulmonaryStudy,
     renalAtlas,
     tissueCoordinates,
