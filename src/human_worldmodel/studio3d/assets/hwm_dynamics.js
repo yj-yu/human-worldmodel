@@ -413,6 +413,15 @@
   // has its own tract, with a causal, mass-normalised eating pulse.
   const pulse = Array.from({ length: 46 }, (_, t) => Math.exp(-0.5 * ((t + 0.5 - 8) / 6) ** 2));
   const integral = pulse.reduce((a, b) => a + b);
+  // Quantity entering per minute at the left edge of interval t. Solid
+  // meals have a smooth default feed, water and coffee a single bolus.
+  function intakeRate(e, t, amount = e.amount) {
+    const age = t - e.at;
+    if (age < 0) return 0;
+    if (e.duration) return age < e.duration ? amount / e.duration : 0;
+    if (e.kind !== 'meal') return age === 0 ? amount : 0;
+    return age < pulse.length ? (amount * pulse[age]) / integral : 0;
+  }
   function glucoseTrace(
     person,
     meals,
@@ -484,13 +493,7 @@
           }
           const mix = mixtures[idx];
           factor = mix.factor;
-          feed = e.duration
-            ? age < e.duration
-              ? (mix.available * 1000) / e.duration
-              : 0
-            : age < pulse.length
-              ? (pulse[age] * mix.available * 1000) / integral
-              : 0;
+          feed = intakeRate(e, interval, mix.available * 1000);
           gi = e.gi;
         }
         // Two paths for mixed meals. A rapid share enters the liquid pool
@@ -887,14 +890,7 @@
       let consumed = 0,
         moved = 0;
       for (let t = e.at; t < n; t++) {
-        const age = t - e.at;
-        const rate = e.duration
-          ? age < e.duration
-            ? e.moisture / e.duration
-            : 0
-          : age < pulse.length
-            ? (e.moisture * pulse[age]) / integral
-            : 0;
+        const rate = intakeRate(e, t, e.moisture);
         moved = approach(moved, consumed, tau) + rate * linear;
         consumed += rate;
         intake[t + 1] += consumed;
@@ -1490,6 +1486,7 @@
     grade,
     rpm,
     ingredients,
+    intakeRate,
     mealDetails,
     kidney,
     renalLimits,

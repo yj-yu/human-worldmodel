@@ -71,6 +71,10 @@ def test_scenarios() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_dynamics.cjs"))], check=True, timeout=30)
 
 
+def test_world_session() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_session.cjs"))], check=True, timeout=30)
+
+
 def test_reference_scope() -> None:
     from human_worldmodel.biology.evidence import MEDICAL_EVIDENCE_REGISTRY as registry
 

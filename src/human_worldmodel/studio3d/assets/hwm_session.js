@@ -1,0 +1,361 @@
+/* Intraday, event-sourced state. Interventions begin at a minute boundary.
+ * Changes in integrated signals appear at the next boundary. Evaporation
+ * demand and voids may change at the intervention minute itself. Replay
+ * reconstructs unfinished meals, residual activity and urine in transit.
+ * No network, DOM, wall time, random content or shared mutable state. */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio,
+    D = S.Dynamics;
+  const copy = (v) => structuredClone(v);
+  const check = (condition, error) => {
+    if (!condition) throw new RangeError(error);
+  };
+  const minute = (n) => Number.isInteger(n) && n >= 0 && n <= 1440;
+  const lane = (e) =>
+    D.events[e.kind].exercise ? 'exercise' : ['heat', 'stress'].includes(e.kind) ? e.kind : null;
+  const ongoing = (e, t) => e.at <= t && t < e.at + (e.duration || 1);
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  function validate(action, event = D.check([action])[0]) {
+    check(action && typeof action === 'object' && !Array.isArray(action), 'kind');
+    check(
+      Object.keys(action).every(
+        (k) =>
+          Object.hasOwn(event, k) ||
+          (k === 'duration' && action.duration === 0) ||
+          (k === 'levelCost' && action.levelCost === false),
+      ),
+      'event',
+    );
+    return event;
+  }
+  function validateList(events) {
+    const canonical = D.check(events);
+    return canonical.map((e, i) => validate(events[i], e));
+  }
+  // A sensor offset is observational state. This is the prespecified decay
+  // kernel on the current schedule, a use outside the isolated-meal study.
+  // A future sample must have no influence on an earlier forecast.
+  function sensor(glucose, samples, t, knownAt = t) {
+    check(minute(t) && minute(knownAt) && t < glucose.length, 'time');
+    const obs = samples.findLast((s) => s.minute <= Math.min(knownAt, t));
+    const offset = obs ? (obs.value - glucose[obs.minute]) * Math.exp(-(t - obs.minute) / 45) : 0;
+    return { value: glucose[t] + offset, offset, observedAt: obs?.minute ?? null };
+  }
+  function movements(events, t) {
+    const now = events.filter((e) => ongoing(e, t) && e.kind !== 'sleep');
+    const motion = now.find((e) => D.events[e.kind].exercise);
+    // Prefer the most recent intake when hands would be doing two
+    // things. Near-zero tails of a default feed need no eating gesture.
+    const intakes = events.filter(
+      (e) => ['meal', 'water', 'coffee'].includes(e.kind) && D.intakeRate(e, t, 1) >= 1e-4,
+    );
+    const hand = intakes.sort((l, r) => r.at - l.at)[0];
+    function activity(e) {
+      if (!e) return null;
+      const result = { ...copy(e), elapsed: t - e.at };
+      // A later stop changes the schedule but cannot be known to the
+      // earlier motion controller. Ingestion duration sets the feed rate.
+      if (D.events[e.kind].exercise) delete result.duration;
+      else result.rate = D.intakeRate(e, t);
+      return result;
+    }
+    return { movement: activity(motion), intake: activity(hand), voiding: now.some((e) => e.kind === 'void') };
+  }
+  function read(model, t, knownAt) {
+    const { run, audit, observations } = model;
+    check(minute(t) && t <= run.n, 'time');
+    const values = Object.fromEntries(Object.keys(D.metrics).map((k) => [k, run.data[k][t]]));
+    const { mass, renal } = audit;
+    const climate = D.thermalAt(run, t);
+    const active = movements(run.events, t);
+    return {
+      minute: t,
+      clock: (run.start + t) % 1440,
+      values,
+      environment: { temperature: climate.temperature, humidity: climate.humidity, air: climate.air },
+      tract: {
+        stomach: mass.stomach[t],
+        intestine: mass.intestine[t],
+        absorbed: mass.absorbed[t],
+        systemic: mass.systemic[t],
+      },
+      urinary: {
+        inTransit: renal.transitVolume[t],
+        transitGlucose: renal.transitMass[t],
+        bladderGlucose: renal.mass[t],
+        sample: copy(renal.samples.find((s) => s.at === t) ?? null),
+      },
+      sensor: sensor(run.data.glucose, observations, t, knownAt),
+      ...active,
+    };
+  }
+  const blank = () => [];
+  function reset({ person = {}, events = [], start = 480, n, at = 0, assumptions = events.map(blank) } = {}) {
+    const profile = D.personOf(person);
+    const planned = validateList(events);
+    check(
+      Array.isArray(assumptions) && assumptions.length === planned.length && assumptions.every(Array.isArray),
+      'assumptions',
+    );
+    const end = n ?? D.span(planned);
+    check(minute(at) && at <= end, 'time');
+    check(
+      minute(end) &&
+        end > 0 &&
+        planned.every((e) => e.at + (e.duration || 1) <= end) &&
+        minute(start) &&
+        start < 1440,
+      'time',
+    );
+    const items = planned.map((event, i) => ({ id: 'base-' + i, event, guesses: copy(assumptions[i]) }));
+    return open(profile, start, end, at, items, [], []);
+  }
+  function open(person, start, until, head, log, observations, receipts) {
+    let cache = null;
+    function simulation() {
+      if (cache) return cache;
+      const run = D.plan(
+        person,
+        log.map((r) => r.event),
+        until,
+        start,
+      );
+      cache = { run, audit: D.metabolism(run), observations };
+      return cache;
+    }
+    function inspect(t = head) {
+      check(t <= head, 'future');
+      return read(simulation(), t, head);
+    }
+    function advance(t) {
+      check(minute(t) && t >= head && t <= until, 'time');
+      head = t;
+      return inspect();
+    }
+    function observe(sample) {
+      check(
+        sample?.method === 'CGM' &&
+          sample.unit === 'mg/dL' &&
+          Number.isFinite(sample.value) &&
+          sample.value >= 20 &&
+          sample.value <= 600,
+        'sensor',
+      );
+      check(sample.minute === head, 'time');
+      const entry = { minute: head, method: sample.method, unit: sample.unit, value: sample.value };
+      const seen = observations.at(-1);
+      if (seen?.minute === head) {
+        check(same(entry, seen), 'duplicate');
+        return false;
+      }
+      observations.push(entry);
+      return true;
+    }
+    // Stable idempotency keys let a controller retry a message safely.
+    // Identical actions with *different* keys remain distinct interventions.
+    function apply(id, action, guesses = []) {
+      check(typeof id === 'string' && /^[a-z0-9][a-z0-9._-]{0,63}$/i.test(id) && !id.startsWith('base-'), 'id');
+      const known = receipts.find((r) => r.id === id);
+      const payload = { ...action };
+      if (payload.at === undefined) payload.at = known?.event.at ?? head;
+      const event = validate(payload);
+      if (known) {
+        check(same(known.event, event), 'duplicate');
+        return false;
+      }
+      check(event.at >= head && event.kind !== 'sleep', 'past');
+      check(Array.isArray(guesses), 'assumptions');
+      const item = { id, event, guesses: copy(guesses) };
+      // Validate the whole log before publishing the change.
+      D.check([...log.map((x) => x.event), event]);
+      until = Math.max(until, D.span([event]));
+      log.push(item);
+      receipts.push(item);
+      cache = null;
+      return true;
+    }
+    function branch(at = head, { replace = false, stop = [] } = {}) {
+      check(minute(at) && at <= head, 'time');
+      check(
+        typeof replace === 'boolean' &&
+          Array.isArray(stop) &&
+          stop.every((k) => ['exercise', 'heat', 'stress'].includes(k)),
+        'branch',
+      );
+      const items = [];
+      for (const item of log) {
+        const e = item.event;
+        if (replace && e.at >= at && e.kind !== 'sleep') continue;
+        const channel = lane(e);
+        if (channel && (replace || stop.includes(channel)) && ongoing(e, at)) {
+          if (e.at < at)
+            items.push({
+              ...item,
+              event: { ...e, duration: at - e.at },
+              guesses: item.guesses.filter((k) => k !== 'duration'),
+            });
+          continue;
+        }
+        items.push(item);
+      }
+      // Inputs and receipts are immutable. Arrays, sensor history, clock
+      // and solution cache are private to each fork.
+      return open(
+        person,
+        start,
+        until,
+        at,
+        items,
+        observations.filter((s) => s.minute <= at),
+        receipts.filter((r) => items.some((row) => row.id === r.id)),
+      );
+    }
+    function schedule() {
+      return {
+        person: copy(person),
+        start,
+        n: until,
+        at: head,
+        events: copy(log.map((x) => x.event)),
+        assumptions: copy(log.map((x) => x.guesses)),
+      };
+    }
+    return Object.freeze({
+      advance,
+      observe,
+      apply,
+      branch,
+      view: inspect,
+      forecast: (t) => read(simulation(), t, head),
+      schedule,
+    });
+  }
+
+  // The intervention is at the LEFT edge of minute t. Test every metric
+  // before that boundary. At t itself only a void, environment or workload
+  // can change instantaneous outputs. A past night is part of the profile.
+  function compare(before, after, t) {
+    check(
+      minute(t) &&
+        before.n === after.n &&
+        t <= before.n &&
+        before.start === after.start &&
+        same(before.person, after.person),
+      'branch',
+    );
+    const differences = {};
+    let first = null;
+    for (const k of Object.keys(D.metrics)) {
+      const a = before.data[k],
+        b = after.data[k];
+      let max = 0,
+        when = t,
+        begin = null,
+        low = Infinity,
+        high = -Infinity;
+      for (let i = 0; i < a.length; i++) {
+        const delta = b[i] - a[i];
+        check(Number.isFinite(delta), 'number');
+        if (i < t) {
+          check(delta === 0, 'history');
+          continue;
+        }
+        if (begin === null && Math.abs(delta) > 1e-10) {
+          begin = i;
+          first = first === null ? i : Math.min(i, first);
+        }
+        if (Math.abs(delta) > Math.abs(max)) {
+          max = delta;
+          when = i;
+        }
+        low = Math.min(low, delta);
+        high = Math.max(high, delta);
+      }
+      differences[k] = { max, when, begin, low, high };
+    }
+    return { first, differences };
+  }
+  function intervene(
+    run,
+    at,
+    {
+      events = [],
+      assumptions = events.map(blank),
+      mode = 'add',
+      stop = [],
+      history = run.events.map(blank),
+    } = {},
+  ) {
+    check(['add', 'replace', 'stop'].includes(mode) && minute(at) && at <= run.n && at < 1440, 'branch');
+    check(assumptions.length === events.length, 'assumptions');
+    check(
+      events.every((e) => e.at >= at && e.kind !== 'sleep'),
+      'past',
+    );
+    const original = reset({ ...run, at, assumptions: history });
+    const branch = original.branch(at, { replace: mode === 'replace', stop: mode === 'stop' ? stop : [] });
+    const retained = branch.schedule();
+    if (mode === 'stop') check(!same(retained.events, run.events), 'inactive');
+    const changes = validateList(events);
+    changes.forEach((event, i) => branch.apply('input-' + i, event, assumptions[i]));
+    const schedule = branch.schedule();
+    check(!same(schedule.events, run.events), 'unchanged');
+    const n = Math.max(run.n, schedule.n, D.span(schedule.events, run.events));
+    const before = n === run.n ? run : D.plan(run.person, run.events, n, run.start);
+    const after = D.plan(run.person, schedule.events, n, run.start);
+    const { differences, first } = compare(before, after, at);
+    const removed = run.events.filter((e) => !retained.events.some((o) => same(o, e)));
+    return {
+      at,
+      before,
+      after,
+      first,
+      differences,
+      assumptions: schedule.assumptions,
+      removed,
+      changes,
+      retained: retained.events,
+    };
+  }
+  // Compact prompts can address a live clock without rewriting the action
+  // parser. The same function handles optional E5-generated candidates.
+  // Navigation, history changes and absolute times before the fork are
+  // rejected by the editor. It never reinterprets a failed input as rest.
+  function relative(text) {
+    const s = text.trim();
+    const lead =
+      /^(?:지금(?:부터|에서|은|이후)|이제부터|여기(?:서|부터)|이\s*시점(?:에서|부터)|현재\s*시점(?:에서|부터)|from (?:here|now|this point)(?![a-z])|starting now(?![a-z])|at this point(?![a-z]))[,， ]*/i;
+    return { explicit: lead.test(s), text: s.replace(lead, '').trim() };
+  }
+  function stopRequest(input) {
+    const word = input
+      .trim()
+      .toLowerCase()
+      .replace(/[?!.]+$/, '')
+      .trim();
+    const verbs = '(?:중단|종료|멈추(?:기|고)?|멈춰|그만|끝)(?:\\s*(?:해|하자|하고|할래|둬|줘))?';
+    const channels = [
+      ['exercise', '(?:(?:모든|진행 중인)\\s*)?(?:운동|활동)', '(?:exercise|activity|workout)'],
+      ['heat', '(?:더위|열\\s*노출|기온|환경)', '(?:heat|heat exposure|climate)'],
+      ['stress', '스트레스', 'stress'],
+    ];
+    for (const [key, ko, en] of channels) {
+      const pattern = new RegExp(
+        '^(?:' + ko + '(?:을|를|만)?\\s*' + verbs + '|(?:stop|end) (?:the )?' + en + ')$',
+      );
+      if (pattern.test(word)) return key;
+    }
+    return null;
+  }
+  S.WorldSession = Object.freeze({
+    reset,
+    intervene,
+    compare,
+    movements,
+    relative,
+    stopRequest,
+    lane,
+    ongoing,
+  });
+})(globalThis);
