@@ -404,3 +404,30 @@ def test_meal_walking_contrasts_keep_the_pre_walk_offset(
     (tmp_path / "oa8912639.xml").write_text("<wrong/>")
     with pytest.raises(ValueError):
         study["extract"](tmp_path)
+
+
+def test_postmeal_transfer_takes_differences_after_scoring_each_visit(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+) -> None:
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    study = runpy.run_path(str(tools / "walk_transfer.py"))
+    assert study["differences"]([102, 98, 105]) == [-4, 3]
+    lag = study["lag"]
+    assert lag([90] * 121) == [90] * 121
+    assert lag([90] + [100] * 120)[10] == pytest.approx(96.32120559)
+    control = [90] * 121
+    a, b = [100] * 121, [80] * 121
+    # Peaks occur at different times. Include both endpoints, counting
+    # their contributions to the area with half the interior weight.
+    control[0], a[10], b[120] = 103, 113, 93
+    traces = [control, a, b]
+    stat = study["endpoints"](traces, 10)
+    assert stat == {"mean": [10, -10], "peak": [10, -10], "area": [1265, -1200]}
+    assert study["endpoints"](traces, 5, filtered=True)["mean"][0] < 10
+    for curve in ([], b[:-1], b + [1], b[:-1] + [nan]):
+        with pytest.raises(ValueError):
+            study["endpoints"]([control, a, curve], 10)
+    (tmp_path / "oa12216464.xml").write_text("<wrong/>")
+    with pytest.raises(ValueError):
+        study["fingertip"](tmp_path)

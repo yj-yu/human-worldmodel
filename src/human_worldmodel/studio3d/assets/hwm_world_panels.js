@@ -310,6 +310,8 @@
           Math.round((60 * Math.log(ka / ke)) / (ka - ke)) +
           t('분 뒤입니다.', ' min.')
         : '';
+      if ($('walk-glucose').checked) editPerson.walkGlucose = true;
+      else delete editPerson.walkGlucose;
       if ($('thermal-on').checked) editPerson.thermalSweat = true;
       else delete editPerson.thermalSweat;
       const on = $('anchor-on').checked;
@@ -344,6 +346,7 @@
         valid &&
         (st.referencePerson ||
           editPerson.thermalSweat !== base.thermalSweat ||
+          editPerson.walkGlucose !== base.walkGlucose ||
           Object.keys(D.profile).some((k) => editPerson[k] !== base[k]) ||
           JSON.stringify(editPerson.walkReading) !== JSON.stringify(base.walkReading) ||
           JSON.stringify(editPerson.cycleReading) !== JSON.stringify(base.cycleReading));
@@ -416,6 +419,11 @@
         <label><input type="checkbox" id="w-thermal-on" ${person.thermalSweat ? 'checked' : ''}>${t('열수지 발한 · 습도와 풍속 반영', 'Heat-based sweat · include humidity and air speed')}</label>
         <p>${t('기본 계산은 운동 강도와 기온을 사용합니다. 이 옵션은 증발 냉각 필요량과 한도를 이용해 발한율이 약 10분의 시정수로 변하게 합니다. 운동을 멈춘 뒤에도 잠시 발한이 이어집니다.', 'The default uses activity and temperature. This option estimates secretion from cooling demand and capacity. The response has a 10 min time constant and continues into recovery.')}</p>
         <small>${t('실험적 추정입니다. 체온, 탈수나 필요한 음수량을 판단할 수 없습니다.', 'Experimental estimate. Cannot assess body temperature, dehydration or drinking needs.')}</small>
+      </section>
+      <section class="w-offset">
+        <label><input type="checkbox" id="w-walk-glucose" ${person.walkGlucose ? 'checked' : ''}>${t('식후 걷기 · 초반 반응 실험', 'Post-meal walk · early response')}</label>
+        <p>${t('식후 걷기 초반에 혈당이 더 빨리 떨어졌다가 회복할 수 있습니다. 모형을 만든 여섯 식사 조건에서 걷기와 휴식의 차이를 더 가깝게 재현했습니다.', 'Allows a steeper fall early in a post-meal walk, followed by recovery. Fitted to walking vs sitting on six breakfasts.')}</p>
+        <small>${t('다른 두 연구에서는 결과가 엇갈렸습니다. 공개 데이터 → 식후 혈당 → 식후 걷기에서 오차를 보세요.', 'Results were mixed in two other studies. See Public data → Glucose → After walking.')}</small>
       </section>
       ${referenceFields(person.walkReading)}${cycleFields(person.cycleReading)}`,
         btn('profile-reset', t('초기값', 'Reset'), '', 'w-inline') +
@@ -732,14 +740,15 @@
       else if (k === 'profile') profile();
       else if (k === 'measure') measure();
       else if (k === 'model') model();
-      else if (k === 'evidence') {
+      else if (k === 'evidence' || k === 'meal-walk') {
         studies = S.WorldStudies.create(
           l,
           st.metric,
           st.events.some((e) => e.kind === 'ergometer'),
+          k === 'meal-walk',
         );
         show(
-          k,
+          'evidence',
           t('공개 데이터와 모형의 한계', 'Public data and model limits'),
           evidence(st, a.stageInfo(), studies),
           studies.footer(),
@@ -799,6 +808,8 @@
       } else if (active === 'graph' && k.startsWith('reading-')) {
         const tick = Number(dialog.querySelector('[data-w="' + k + '"]').dataset.tick);
         if (Number.isFinite(tick)) a.setTime(tick);
+      } else if ((active === 'graph' || active === 'effects') && k === 'meal-walk') {
+        open(k);
       } else if (active === 'graph' && k === 'compare-sweat') {
         close();
         a.compareSweat();

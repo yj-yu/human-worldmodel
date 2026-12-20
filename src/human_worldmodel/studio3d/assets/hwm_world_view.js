@@ -618,6 +618,10 @@
         const precision = Math.abs(from[k] - to[k]) < 0.01 ? 4 : 2;
         return `${labels[k] || name(k)} ${+from[k].toFixed(precision)} → ${+to[k].toFixed(precision)} ${spec.unit}`;
       });
+    if (!!from.walkGlucose !== !!to.walkGlucose) {
+      const label = (p) => (p.walkGlucose ? t('초반 반응', 'early response') : t('기본', 'standard'));
+      different.push(t('식후 걷기 ', 'Meal walk ') + label(from) + ' → ' + label(to));
+    }
     if (!!from.thermalSweat !== !!to.thermalSweat) {
       const label = (p) => (p.thermalSweat ? t('열수지', 'heat balance') : t('기본', 'standard'));
       different.push(t('발한량 ', 'Sweat ') + label(from) + ' → ' + label(to));

@@ -370,6 +370,7 @@
       ml: ['water'],
       mg: ['coffee'],
       sip: ['coffee'],
+      eating: ['meal'],
       speed: ['walk', 'run', 'cycle'],
       watts: ['cycle'],
       rpm: ['cycle'],
@@ -395,8 +396,13 @@
         }
         continue;
       }
-      // A bare duration can belong to a later activity. Only explicit
-      // sipping syntax may assign it to the beverage.
+      // Bare intervals can belong to a later activity. Bind only explicit
+      // eating / drinking windows and leave "after" and "later" intact.
+      const preceding = tokens.findLast((a) => a.j <= q.i);
+      const consumption =
+        /^\s*(?:에\s*걸쳐|동안\s*(?:천천히\s*)?(?:먹|섭취|식사))/.test(text.slice(q.j)) ||
+        /(?:먹는\s*시간|식사\s*시간|meal duration|\bover)\s*$/.test(text.slice(0, q.i));
+      if (q.type === 'minutes' && preceding?.kind === 'meal' && consumption) q.type = 'eating';
       if (
         q.type === 'minutes' &&
         tokens.some((a) => a.kind === 'coffee') &&
@@ -506,6 +512,7 @@
       amount = f.g ?? (f.plates ?? 1) * portion;
       if (f.g == null) assumptions.push('portion');
       if (f.gi == null) assumptions.push('gi');
+      duration = f.eating;
     } else if (kind === 'sleep') {
       if (f.minutes == null) throw new RangeError('sleepHours');
       amount = f.minutes / 60;

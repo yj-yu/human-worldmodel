@@ -34,7 +34,7 @@
       };
     return { events, pinned: events.map((e) => ({ ...e, grade: 0 })) };
   }
-  function create(l, metric, cycling = false) {
+  function create(l, metric, cycling = false, showWalk = false) {
     const { t } = l;
     const choices = {
       pulse: t('심박수', 'Pulse'),
@@ -68,6 +68,7 @@
                 : ['breaths', 'oxygen'].includes(metric)
                   ? 'gas'
                   : 'pulse';
+    if (showWalk) view = 'meal';
     const cohorts = { ...meal, ...external };
     const breakfasts = {
       all: t('전체', 'All'),
@@ -474,7 +475,15 @@
    ${anchored ? t('2분 값은 모형 입력에 썼습니다.', 'The 2-minute reading is an input.') : ''}</p>
    <p>${t('현재 기준 설정에 표의 속도와 경사만 적용합니다. 기존 조건과 비교 기준은 실행 취소로 복원할 수 있습니다.', 'Only speeds and grades transfer to your own profile. Undo restores the previous schedule and comparison.')}</p>`;
     }
+    const walkStudy = S.MealWalk.create({ t, chip, table, stats, chart, key, mins });
     function meals() {
+      const methodSwitch = `<div class="w-study-switch">${chip('cg', t('개발 자료', 'Development'), !showWalk && !Object.hasOwn(external, food))}${chip('external', t('별도 연구', 'Separate study'), !showWalk && Object.hasOwn(external, food))}${chip('postmeal', t('식후 걷기', 'After walking'), showWalk)}</div>`;
+      if (showWalk)
+        return (
+          label(t('아침 식사 후 30분 걷기', 'A 30-minute walk after breakfast'), 'Bellini et al. · 09:00') +
+          methodSwitch +
+          walkStudy.study()
+        );
       const m = cohorts[food],
         separate = Object.hasOwn(external, food);
       const desc = t('식사 후 경과 시간', 'Minutes after meal');
@@ -487,7 +496,7 @@
       const origin = separate ? 'Hall et al.' : 'CGMacros';
       const filters = separate ? breakfasts : { lunch: t('점심', 'Lunch'), breakfast: t('아침', 'Breakfast') };
       return `${label(t('식후 혈당 변화량', 'Post-meal glucose change'), origin + ' · ' + people(m.participants) + ' · ' + m.meals + t('끼', ' meals'))}
-      <div class="w-study-switch">${chip('cg', t('개발 자료', 'Development'), !separate)}${chip('external', t('별도 연구', 'Separate study'), separate)}</div>
+      ${methodSwitch}
       <div class="w-study-side"><div class="w-study-switch">${Object.entries(filters)
         .map(([id, n]) => chip(id, n, id === food))
         .join('')}</div>
@@ -913,6 +922,15 @@
           ) + btn('dismiss', t('닫기', 'Close'), '', 'w-inline')
         );
       }
+      if (view === 'meal' && showWalk)
+        return (
+          btn(
+            'study-apply',
+            t('같은 식사로 앉기와 걷기 비교', 'Same meal, compare sitting vs walking'),
+            icon('pair') + t('전신에서 비교', 'Compare on body'),
+            'w-primary w-replay',
+          ) + btn('dismiss', t('닫기', 'Close'), '', 'w-inline')
+        );
       const cook = view === 'meal' && cohorts[food].recipe;
       if (cook)
         return (
@@ -964,9 +982,12 @@
       else if (k.startsWith('study-cycle-')) measure = k.slice(12);
       else if (k === 'study-anchor') anchored = !anchored;
       else if (k === 'study-cooldown' || k === 'study-incline') cooldown = k === 'study-cooldown';
-      else if (k === 'study-cg') food = 'lunch';
-      else if (k === 'study-external') food = 'all';
-      else if (k.startsWith('study-') && Object.hasOwn(cohorts, k.slice(6))) food = k.slice(6);
+      else if (k === 'study-postmeal') showWalk = true;
+      else if (k.startsWith('study-pw-')) walkStudy.action(k);
+      else if (k === 'study-cg' || k === 'study-external') {
+        showWalk = false;
+        food = k === 'study-cg' ? 'lunch' : 'all';
+      } else if (k.startsWith('study-') && Object.hasOwn(cohorts, k.slice(6))) food = k.slice(6);
       else return;
       const block = dialog.querySelector('#w-studies');
       block.innerHTML = html();
@@ -975,6 +996,7 @@
       if (k.startsWith('study-tab-')) dialog.querySelector('.w-dialog-body').scrollTop = 0;
     }
     function input(el, dialog) {
+      if (el.id === 'w-pw-tick') return walkStudy.input(el, dialog);
       if (el.id !== 'w-meal-tick') return;
       point = el.valueAsNumber;
       el.setAttribute('aria-valuetext', mins(cohorts[food].minutes[point]));
@@ -992,6 +1014,7 @@
       dialog.querySelector('#w-meal-compare').innerHTML = mealPoint();
     }
     function replay() {
+      if (view === 'meal' && showWalk) return walkStudy.replay();
       if (view === 'air') {
         const events = S.BreathData.seoul.map(({ speed }, i) =>
           D.makeEvent(i === 0 ? 'walk' : 'run', 2 * i, { amount: speed, duration: 2 }),

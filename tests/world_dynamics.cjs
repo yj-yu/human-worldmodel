@@ -945,3 +945,50 @@ require('../src/human_worldmodel/studio3d/assets/hwm_world_view.js');
       assert.ok(trace.gut.every((g) => Number.isFinite(g) && g >= 0 && g <= grams + 1e-6));
     }
 }
+
+// A duration attached to intake changes both the dose curve and the start
+// of a later activity. An exercise duration must never migrate to the meal.
+for (const prompt of [
+  '탄수화물 75g을 10분 동안 먹고 5분 뒤 시속 5.7km로 30분 걷기',
+  'eat 75g carbs over 10 min then 5 min later walk for 30 min',
+]) {
+  const parsed = parse(prompt);
+  assert.equal(parsed.ok, true, prompt);
+  assert.deepEqual(
+    parsed.events.map((x) => [x.kind, x.at, x.duration]),
+    [
+      ['meal', 0, 10],
+      ['walk', 15, 30],
+    ],
+  );
+  assert.equal(parsed.events[0].amount, 75);
+}
+assert.equal(parse('탄수화물 60g을 10분 동안 먹고 2시간 후 혈당').inspect, 130);
+assert.equal(parse('탄수화물 75g을 121분 동안 먹고 5분 뒤 걷기').error, 'eating');
+assert.equal(parse('탄수화물 50g 먹고 10분 동안 걷기').events[0].duration, undefined);
+
+require('../src/human_worldmodel/studio3d/assets/hwm_postmeal_data.js');
+require('../src/human_worldmodel/studio3d/assets/hwm_meal_walk.js');
+{
+  const { MealWalk, PostmealData } = globalThis.HWMStudio;
+  assert.equal(PostmealData.cases.length, 6);
+  for (const [index, row] of PostmealData.cases.entries()) {
+    for (const mode of ['model', 'timed', 'quick']) {
+      const { events, pinned, mealTrial, signal, trialMinute } = MealWalk.schedule(index, mode, 4);
+      assert.equal(trialMinute, 60);
+      assert.equal(signal, 'glucose');
+      assert.equal(mealTrial.early, mode === 'quick');
+      assert.deepEqual([events[0]], pinned);
+      assert.notEqual(events[0], pinned[0]);
+      const readings = [pinned, events].map((items) => {
+        const { data } = D.plan({ ...row.person, walkGlucose: mealTrial.early }, items, 120, 540);
+        return Array.from({ length: 9 }, (_, i) => data.glucose[i * 15]);
+      });
+      for (const line of ['delta', 'walk', 'sit']) {
+        const drawn = MealWalk.byArm(row[mode], line);
+        assert.equal(drawn.length, 9);
+        MealWalk.byArm(readings, line).forEach((v, i) => eq(v, drawn[i], 0.00101));
+      }
+    }
+  }
+}

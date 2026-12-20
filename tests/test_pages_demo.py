@@ -1721,3 +1721,64 @@ def test_breathing_base_is_identical_and_refinement_is_nonblocking(staged_page):
         });
     }""")
     assert {key for key, flag in started.items() if flag.is_set()} == {"lung"}
+
+
+def test_timed_meals_compare_study_walks_and_restore_profile_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    page.set_viewport_size({"width": 1360, "height": 820})
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+
+    def click(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+
+    page.fill("#w-prompt", "탄수화물 75g을 10분 동안 먹고 5분 뒤 시속 5.7km로 30분 걷기")
+    page.press("#w-prompt", "Enter")
+    before = page.inner_text("#w-events")
+    assert page.evaluate(diag + ".metric") == "glucose"
+    click("edit-0")
+    assert page.input_value("#w-val-duration") == "10"
+    click("edit-0")
+    click("meal-walk")
+    panel = page.locator(".w-meal-walk")
+    assert "−32.8" in page.inner_text("#w-pw-observed")
+    click("study-pw-mode-quick")
+    assert "−27.8" in page.inner_text("#w-pw-observed")
+    for i in range(6):
+        click(f"study-pw-food-{i}")
+        assert panel.locator("[data-study-tick]").count() == 9
+    click("study-pw-food-2")
+    click("study-pw-line-walk")
+    panel.locator(".w-study-chart").click()
+    assert page.input_value("#w-pw-tick") == "4"
+    assert "60분" in page.inner_text("#w-pw-observed")
+    panel.locator("details summary").last.click()
+    assert "5.84" in panel.inner_text() and "3.93" in panel.inner_text()
+    click("study-apply")
+    assert page.evaluate(diag + ".paired") and page.evaluate(diag + ".minute") == 60
+    assert page.evaluate(diag + ".metric") == "glucose"
+    assert "5.7" in page.inner_text("#w-events")
+    click("profile")
+    assert page.is_checked("#w-walk-glucose")
+    page.keyboard.press("Escape")
+    click("undo")
+    assert page.inner_text("#w-events") == before
+    click("profile")
+    assert not page.is_checked("#w-walk-glucose")
+    page.locator("#w-walk-glucose").check()
+    click("profile-compare")
+    click("graph")
+    page.locator("#w-dialog [data-w=meal-walk]").click()
+    page.set_viewport_size({"width": 360, "height": 740})
+    page.fill("#w-pw-tick", "0")
+    assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+    click("study-apply")
+    assert page.evaluate(diag + ".minute") == 0

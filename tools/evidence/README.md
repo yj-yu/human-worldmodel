@@ -728,3 +728,35 @@ Freeze the exploratory term before testing these two independent publications. T
 - [Hashimoto et al. 2025](https://doi.org/10.1038/s41598-025-07312-y). 12 young adults, 75 g glucose consumed in one minute after seated rest. Use mean mass 59.6 kg, age 20, height 167.6 cm, GI 1, assume test start 08:20. Simulate 3.8 km/h at minute 1 for 10 minutes or minute 31 for 30 minutes vs sitting. Compare differences of 0–120 min mean fingertip glucose using samples every 10 minutes. Secondary outcomes are change in peak and in total trapezoidal AUC if reported numerically. The maximum of a group-mean trace may differ from the mean of individual peaks. Use only summary facts stated in the text.
 - [Solomon et al. 2020](https://doi.org/10.1007/s00424-019-02300-4). Walking group, 16 adults, age 24 and mass 66 kg. Use 08:00, 71 g carbohydrate, GI 0.65, 13 g fat, 24 g protein over 10 minutes. Assume the 30-minute treadmill bouts at 3.5 mph begin at minutes 10 and 40. Compare with the control arm in Fig. 3. Use differences in 2-hour mean sensor glucose. Secondary check with a single causal exponential sensor filter of 10 min, initialized at fasting, as a sensitivity analysis. If exact start times are unclear also test starts at 0 and 30 minutes.
 - For both use other profile defaults and level walking. Compare the early term on and off under identical specified meal timing. Also report original untimed intake. The primary comparison is mean absolute error of the two mean-glucose contrasts within each publication, vs prediction of zero, with individual residuals retained. No refitting.
+
+#### Walking transfer results
+
+The rule and the comparisons above were committed in `bc74f6b` before scoring. [walk_transfer.py](walk_transfer.py) runs the production solver once for each condition and method. It evaluates each visit first, then subtracts the seated outcome from each walking outcome. Each row of the following table is a difference in two-hour mean glucose in mg/dL.
+
+| Study and start | Published contrast | Standard | Timed | Timed + early | Residual with early |
+|---|---:|---:|---:|---:|---:|
+| Hashimoto, 1 min | −7.90 | −0.48 | −0.58 | −1.18 | +6.72 |
+| Hashimoto, 31 min | −6.90 | −1.18 | −0.91 | −1.94 | +4.96 |
+| Solomon, immediately after meal | ≈ −8.52 | −1.40 | −1.51 | −2.96 | +5.56 |
+| Solomon, 30 min after meal | ≈ −0.44 | −1.35 | −1.24 | −2.74 | −2.30 |
+
+| Mean absolute error across two contrasts | Zero effect | Standard | Timed | Timed + early |
+|---|---:|---:|---:|---:|
+| Fingertip, mean (mg/dL) | 7.40 | 6.57 | 6.65 | 5.84 |
+| Fingertip, peak (mg/dL) | 11.85 | 9.05 | 10.73 | 10.08 |
+| Fingertip, total AUC (mg·min/dL) | 935.50 | 827.55 | 838.58 | 732.21 |
+| Sensor, mean (mg/dL) | 4.48 | 4.01 | 3.90 | 3.93 |
+| Sensor, 10 min filter | 4.48 | 4.02 | 3.90 | 3.97 |
+| Sensor, starts at 0 and 30 min | 4.48 | 4.26 | 4.18 | 4.83 |
+
+For Hashimoto we use the numerical findings in the Results section of [PMC12216464](https://pmc.ncbi.nlm.nih.gov/articles/PMC12216464/). The article is CC BY-NC-ND 4.0. Only arithmetic differences and model checks are included here. We do not redistribute the article, tables, images or participant data. The simulated endpoints include both 0 and 120 min. Endpoints receive half weight only for integration. Both changes in mean glucose are substantially underestimated.
+
+For Solomon [Fig. 3b](https://pmc.ncbi.nlm.nih.gov/articles/PMC7035221/#Fig3) (CC BY 4.0), we estimate the difference between bar C or D and A from the top border centers in the embedded 1775 × 1359 image. B was a pre-meal walk and is excluded. The ticks at 7.5 and 4 mmol/L span 285 pixels. One pixel is about 0.22 mg/dL. The simulation uses 5-minute samples. The difference in MAE of 0.03 mg/dL between the two timed methods falls below the graph resolution. The early term reduces error for the immediate walk and increases it for the delayed walk. These four contrasts do not establish individual accuracy or an optimal time to exercise. The early term remains off by default.
+
+Use the same temporary directory and `pypdf==6.21.4`, `Pillow==12.3.0` and Node as above. Only the reproducible differences, residuals and errors enter the interface.
+
+```sh
+curl -fsSL https://pmc-oa-opendata.s3.amazonaws.com/PMC12216464.1/PMC12216464.1.xml -o "$work/oa12216464.xml"
+curl -fsSL https://pmc-oa-opendata.s3.amazonaws.com/PMC7035221.1/PMC7035221.1.pdf -o "$work/oa7035221.pdf"
+python tools/evidence/walk_transfer.py "$work" --check
+```

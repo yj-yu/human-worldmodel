@@ -87,6 +87,7 @@
         '기온과 함께 풍속을 0.1–4 m/s로 입력하세요.',
         'Include a temperature and air speed from 0.1 to 4 m/s.',
       ),
+      eating: t('식사 시간은 0–120분 사이 정수로 입력하세요.', 'Enter a whole eating time of 0–120 min.'),
       sip: t('마시는 시간은 0–120분 사이의 정수로 입력하세요.', 'Enter a whole drinking time of 0–120 min.'),
       rpm: t('실내 자전거 회전수는 50–110 rpm입니다.', 'Use 50–110 rpm on the cycle ergometer.'),
       wattsRequired: t(
@@ -243,6 +244,7 @@
         ${btn('peak', t('가장 높은 시점', 'Peak value'), t('최고', 'Peak') + ' <b>' + value(k, current.data[k][peak]) + '</b> ' + l.at(base.start, peak), 'w-peak')}
       </div>
       </div>
+      ${k === 'glucose' ? btn('meal-walk', t('식후 걷기 실험에서 혈당 차이와 오차 보기', 'Compare walking trials and errors'), icon('meal', 16) + '<span>' + t('식후 걷기', 'After breakfast') + '</span><b>' + t('6가지 식사', '6 comparisons') + '</b>' + icon('right', 14), 'w-lv-open w-meal-link') : ''}
       ${['breaths', 'ventilation', 'tidal', 'oxygen'].includes(k) ? btn('lung-lab', t('폐의 호흡 운동을 3D로 보기 (B)', '3D lung movement (B)'), icon('lungs', 16) + '<span>' + t('폐와 호흡', 'Lung movement') + '</span><b>' + t('3D 확대', '3D view') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
       ${['hr', 'stroke', 'flow', 'o2Pulse'].includes(k) ? btn('lv-lab', t('좌심실의 박동을 3D로 보기 (H)', '3D ventricular beat (H)'), icon('pulse', 16) + '<span>' + t('좌심실 박동', 'Ventricular beat') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${k === 'sbp' ? btn('evidence', pressureNote, '<span>' + pressureNote + '</span><b>MAE 13.2 mmHg</b>' + icon('more', 14), 'w-bp-note') : ''}
@@ -327,7 +329,7 @@
       ${e.kind === 'sleep' ? '' : `<label class="w-row">${t('시작 시각', 'Start time')} <span id="w-next-day">${start + e.at >= 1440 ? t('다음 날', 'Next day') : ''}</span><input type="time" id="w-event-clock" value="${clock(start + e.at)}" required></label>`}
       ${rangeInput('amount', amountLabel, spec, Number(e.amount.toFixed(3)), eUnit(e.kind))}
       ${'grade' in e ? rangeInput('grade', t('오르막 경사', 'Uphill grade'), D.grade, Number(e.grade.toFixed(2))) : ''}
-      ${e.kind === 'coffee' ? rangeInput('duration', t('마시는 시간', 'Drinking time'), { min: 0, max: 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분이면 한 번에, 나머지는 일정한 속도로 마십니다.', 'Zero models one dose. Otherwise the drink is consumed evenly.')}</small>` : e.duration ? rangeInput('duration', t('지속 시간', 'Duration'), { min: 1, max: D.maxDuration(e.kind) }, e.duration, t('분', 'min')) : ''}
+      ${e.kind === 'meal' ? rangeInput('duration', t('먹는 시간', 'Eating time'), { min: 0, max: 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분은 기본 식사 곡선을 사용합니다. 시간을 정하면 그동안 나누어 먹습니다.', 'Use 0 for the default meal curve. A specified time spreads intake evenly.')}</small>` : e.kind === 'coffee' ? rangeInput('duration', t('마시는 시간', 'Drinking time'), { min: 0, max: 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분이면 한 번에, 나머지는 일정한 속도로 마십니다.', 'Zero models one dose. Otherwise the drink is consumed evenly.')}</small>` : e.duration ? rangeInput('duration', t('지속 시간', 'Duration'), { min: 1, max: D.maxDuration(e.kind) }, e.duration, t('분', 'min')) : ''}
       ${e.kind === 'ergometer' ? pedaling(e, t) : ''}
       ${e.kind === 'heat' ? rangeInput('humidity', t('상대습도', 'Relative humidity'), D.climate.humidity, e.humidity ?? D.climate.humidity.value) + rangeInput('air', t('풍속', 'Air speed'), D.climate.air, e.air ?? D.climate.air.value) + `<small>${person.thermalSweat ? t('습도와 풍속을 증발 냉각과 발한량에 반영합니다.', 'Humidity and air speed affect both cooling and sweat.') : t('습도와 풍속은 증발 냉각에 반영합니다. 발한량에도 반영하려면 기준 설정에서 열수지 발한을 켜세요.', 'Humidity and air speed affect cooling. Enable heat-based sweat in Profile to include both in sweat loss.')}</small>` : ''}
       ${e.kind === 'meal' ? rangeInput('gi', t('혈당지수', 'Glycemic index'), { min: 35, max: 100 }, Math.round(e.gi * 100), 'GI') + ingredients(e, l) : ''}
@@ -677,6 +679,7 @@
         ' · ' +
         st.person.mass +
         ' kg · ' +
+        (st.person.walkGlucose ? t('식후 걷기 실험 · ', 'Meal walk experiment · ') : '') +
         (st.person.thermalSweat ? t('열수지 발한 · ', 'Heat-based sweat · ') : '') +
         (st.person.cycleReading ? t('호흡 보정 · ', 'Breaths adjusted · ') : '') +
         (st.person.walkReading ? t('보행 보정 · ', 'Walk adjusted · ') : '') +
@@ -796,6 +799,7 @@
       chamber = false,
       trialMinute = null,
       sweatChoice = null,
+      mealTrial = null,
     }) {
       const drinking = events[0].kind === 'coffee';
       const cycling = events[0].kind === 'ergometer';
@@ -806,7 +810,12 @@
         events,
         pinned,
         referencePerson: sweatChoice === 'compare' ? D.personOf({ ...st.person, thermalSweat: false }) : null,
-        person: sweatChoice ? D.personOf({ ...st.person, thermalSweat: true }) : st.person,
+        start: mealTrial ? 540 : st.start,
+        person: mealTrial
+          ? D.personOf({ ...st.person, walkGlucose: mealTrial.early })
+          : sweatChoice
+            ? D.personOf({ ...st.person, thermalSweat: true })
+            : st.person,
         shortRun: trialMinute != null ? trialMinute === 5 : !meal && !chamber && !drinking,
         horizon: 0,
         example: null,
@@ -841,6 +850,13 @@
       if ((signal === 'sbp' || chamber || drinking || trialMinute != null) && !st.pair) stage.command('pair');
       compute();
       tab(compact.matches ? 'results' : 'entry');
+      if (mealTrial)
+        toast(
+          t(
+            '09:00 · 같은 아침 식사에 걷기를 추가했습니다. 실행 취소로 복원하세요.',
+            '09:00 · Same breakfast, plus walking. Undo restores your settings.',
+          ),
+        );
     }
     function applyPlan(plan, example = null) {
       remember();
@@ -948,6 +964,7 @@
         if (input.checked) next.rpm = D.rpm.value;
         else delete next.rpm;
       } else if (key === 'at') next.at = (Math.round(numeric / 60000) - st.start + 1440) % 1440;
+      else if (key === 'duration' && numeric === 0 && ['coffee', 'meal'].includes(next.kind)) delete next.duration;
       else next[key] = key === 'gi' ? numeric / 100 : numeric;
       const updated = st.events.slice();
       updated[index] = next;
@@ -986,17 +1003,21 @@
       st.metric = metric;
       const elapsed = st.minute - old.at;
       const heat = next.kind === 'heat';
+      const eating = next.kind === 'meal';
       const seen = heat
         ? elapsed >= 0 && elapsed < next.duration
-        : elapsed > 0 && elapsed <= (old.duration || 135);
-      const focusAt = next.duration
-        ? Math.min(next.duration - Number(heat), Math.max(1, Math.round(next.duration * 0.65)))
-        : next.kind === 'meal' || next.kind === 'coffee'
-          ? 60
-          : next.kind === 'sleep'
-            ? 0
-            : 35;
-      if (!seen || key === 'at' || (key === 'duration' && elapsed > next.duration)) st.minute = next.at + focusAt;
+        : elapsed > 0 && elapsed <= (eating ? 135 : old.duration || 135);
+      const focusAt = eating
+        ? Math.max(30, Math.min(90, Math.ceil((next.duration || 10) * 0.5) + 30))
+        : next.duration
+          ? Math.min(next.duration - Number(heat), Math.max(1, Math.round(next.duration * 0.65)))
+          : next.kind === 'meal' || next.kind === 'coffee'
+            ? 60
+            : next.kind === 'sleep'
+              ? 0
+              : 35;
+      if (!seen || key === 'at' || (!eating && key === 'duration' && elapsed > next.duration))
+        st.minute = next.at + focusAt;
       query(entry, 'time').textContent = next.kind === 'sleep' ? t('전날', 'Prior') : st.l.at(st.start, next.at);
       if ($('next-day')) $('next-day').textContent = st.start + next.at >= 1440 ? t('다음 날', 'Next day') : '';
       query(entry, '.w-event-text').textContent = st.l.eventLine(next);
@@ -1259,6 +1280,16 @@
     host.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-w]');
       if (b && !b.disabled) command(b.dataset.w, b);
+      const plot = e.target.closest('#w-studies .w-study-chart');
+      const range = plot?.nextElementSibling;
+      if (range?.matches('#w-meal-tick, #w-pw-tick')) {
+        const { left, width } = plot.getBoundingClientRect();
+        if (width > 0) {
+          range.valueAsNumber = Math.round(((e.clientX - left) * Number(range.max)) / width);
+          panels.input(range);
+          range.focus({ preventScroll: true });
+        }
+      }
       if (e.target === $('dialog')) {
         const rect = e.target.getBoundingClientRect();
         if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom)
