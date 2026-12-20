@@ -22,6 +22,16 @@ CANDIDATES = (
     "13635468",
     "6230906",
 )
+# Second search, reported independently of the original screen.
+FOLLOW_UP = (
+    "7861545",
+    "12766608",
+    "10544487",
+    "10331991",
+    "5735907",
+    "7900338",
+    "13189338",
+)
 
 
 def ef_shift(change: float) -> float:
@@ -31,11 +41,12 @@ def ef_shift(change: float) -> float:
     return 0.16 * min(47.0, max(0.0, change))
 
 
-def compare(rows, *, extended=False):
+def compare(rows, *, extended=False, follow_up=False):
     """Equal weight per paper, then equal weight per eligible stage within it."""
+    studies = FOLLOW_UP if follow_up else CANDIDATES
     errors = defaultdict(list)
     for pmc, label, hr0, ef0, hr1, ef1 in rows:
-        if pmc not in CANDIDATES or not all(isfinite(v) for v in (hr0, ef0, hr1, ef1)):
+        if pmc not in studies or not all(isfinite(v) for v in (hr0, ef0, hr1, ef1)):
             raise ValueError("Study or value outside protocol")
         delta = hr1 - hr0
         if delta < 0 or (delta > 47) != extended:
