@@ -4,6 +4,8 @@ These optional research checks use public source archives outside the checkout. 
 
 The study comparisons are **descriptive engineering checks**. There was no registered protocol, external clinical validation, individual parameter recovery or measured diagnostic performance. Do not interpret these errors as prediction intervals. Measured profiles, study populations and modeled states are different things.
 
+[Level walking](WALKING.md) covers observed cadence, indirect calorimetry, age transfer, independent force plate timings and data access.
+
 [Sleep studies](SLEEP.md) covers Sleep Cassette EEG analysis, the frozen split, stage summaries, oral glucose tolerance trials after restricted sleep and separate reproduction steps.
 
 ## Reproduce in a temporary workspace

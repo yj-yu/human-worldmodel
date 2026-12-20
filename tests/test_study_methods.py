@@ -623,3 +623,62 @@ def test_sleep_glucose_uses_reported_auc_and_repeated_control_changes(
         "maeZero": 2.5,
         "maeModel": 2.5,
     }
+
+
+def test_level_walking_pairs_average_within_people_first(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    pd = pytest.importorskip("pandas")
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    m = runpy.run_path(str(tools / "cadence.py"))
+    # One person with three easy bouts and another with one large error.
+    df = pd.DataFrame(
+        {
+            "ID": [1, 1, 1, 2],
+            "y": [90] * 4,
+            "a": [89, 91, 90, 110],
+            "b": [85, 85, 82, 89],
+        }
+    )
+    result = m["score"](df, "y", "a", "b")
+    assert result["mae"] == 10.33
+    assert result["reference"] == 3.5
+    assert result["improved"] == 1
+    assert result["bias"] == 10.0
+    assert result["ci"] == [-5.33, 19.0]
+
+
+def test_gait_force_stride_detection_and_file_screening(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("scipy")
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    m = runpy.run_path(str(tools / "cadence.py"))
+    signal = m["belt_signal"]
+    t = np.arange(60_000)
+    weight = 700.0
+    # Each stride is 1200 ms, stance 60%, with opposite foot offset.
+    contact = np.stack([((t + offset) % 1200) < 720 for offset in [0, 600]], axis=1)
+    force = contact * weight / np.sum(contact, axis=1)[:, None]
+    out = signal(force, weight)
+    for k in (0, 1):
+        cycles = m["belt_strides"](out[:, k])
+        assert len(cycles) >= 40
+        assert np.allclose(cycles[:, 2] - cycles[:, 0], 1200, atol=1)
+        assert np.allclose(cycles[:, 1] - cycles[:, 0], 720, atol=36)
+    assert signal(force * 2, weight) == "mean"
+    assert (
+        signal(np.column_stack([force.sum(axis=1), np.zeros(len(t))]), weight)
+        == "balance"
+    )
+    assert signal(force[:7000], weight) == "short"
+    assert (
+        signal(force * np.where(t % 2 == 0, 1.5, 0.5)[:, None], weight) == "variability"
+    )
+    force[0, 1] = np.nan
+    assert signal(force, weight) == "missing"
+    assert m["belt_strides"](np.zeros(3000)).shape == (0, 3)
+    assert len(m["belt_strides"]((t % 1200 < 300).astype(float))) == 0

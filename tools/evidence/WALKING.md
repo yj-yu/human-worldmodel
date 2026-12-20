@@ -75,3 +75,84 @@ manually while EMG and inertial measurements used a trigger.
 Only cohort summaries and estimates are intended for Studio. All source
 records remain outside the distributable files. The four source data sets
 use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## Locked results
+
+The development choices and coefficients above were frozen at `74676b5`.
+Rows are checks of the formulas, not simulated 5-minute transitions. The
+cadence comparison is speed only vs speed plus height. Oxygen compares
+unmodified ACSM demand vs the level empirical curve. All intervals below
+are for **paired changes in absolute error**, not predictions.
+
+| Sample | People / bouts | Reference MAE | Model MAE | Bias | Δ MAE [95%] | Improved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Steps/min, 21–40 fit | 76 / 507 | 5.55 | 4.49 | −0.21 | −1.06 [−1.58, −0.56] | 50 |
+| Steps/min, 41–60 | 79 / 512 | 6.37 | 5.50 | −0.94 | −0.88 [−1.39, −0.38] | 49 |
+| Steps/min, 61–80 | 74 / 414 | 8.19 | 7.62 | −3.33 | −0.57 [−1.05, −0.09] | 47 |
+| Steps/min, 61–85 | 89 / 463 | 9.61 | 8.89 | −5.29 | −0.72 [−1.20, −0.27] | 57 |
+| Steps/min, separate right belt | 57 / 167 | 8.67 | 6.94 | −6.19 | −1.73 [−2.41, −1.03] | 39 |
+| Oxygen, 21–40 fit | 76 / 507 | 2.93 | 1.18 | 0.00 | −1.75 [−2.05, −1.43] | 66 |
+| Oxygen, 41–60 | 79 / 512 | 2.47 | 1.02 | +0.28 | −1.45 [−1.70, −1.18] | 67 |
+| Oxygen, 61–80 | 74 / 414 | 2.07 | 1.25 | +0.40 | −0.81 [−1.12, −0.49] | 52 |
+| Oxygen, 61–85 | 89 / 463 | 2.11 | 1.28 | +0.28 | −0.83 [−1.12, −0.55] | 63 |
+
+Oxygen units are mL/kg/min. The last two age bands overlap. Among 80 and
+98 participants in the older source files, 79 and 89 respectively had
+eligible bouts. The subset aged 61–80 retained 74. We omit speed-specific
+cells with fewer than 10 people. We observed increasing error with age and
+underestimation of cadence when moving to the independent study.
+
+Of 173 files, 3 had no headers and 3 failed the mean force screen.
+The labels `1:Fz` and `2:Fz` indicate left and right respectively per
+the online PhysioNet description. The local text file's column count
+does not match the 22-field CSV header. `cadence.py` uses named columns.
+Divide by body mass × 9.80665, use a fourth-order Butterworth filter in
+both directions and detect upward threshold crossings at 1000 Hz.
+There were 6,905 accepted right strides and 6,911 left strides. The left
+belt gives 6.94 steps/min MAE and bias −6.20. Right-belt mean cadence vs
+predictions at 1.8, 2.7 and 3.6 km/h was 81.06 vs 73.16, 95.77 vs 89.93
+and 107.28 vs 102.73 steps/min. The belt comparison checks timing only.
+It does not verify spatial accuracy, an EMG amplitude or a particular
+individual's gait.
+
+## Reproduction
+
+Use Python with pandas, xlrd, NumPy and SciPy, plus Node. Obtain the
+unaltered additional files from the NLM open access repository and
+download only the listed PhysioNet files. Keep all individual records
+out of the repository. Set `tools` to the absolute path of this folder
+before changing into a local analysis directory.
+
+```sh
+tools="$(pwd)/tools/evidence"
+work="$(mktemp -d)"
+cd "$work" || exit
+base=https://pmc-oa-opendata.s3.amazonaws.com
+curl -fLO "$base/PMC6337834.1/12966_2019_769_MOESM2_ESM.xls"
+curl -fLO "$base/PMC7654058.1/12966_2020_1045_MOESM1_ESM.csv"
+curl -fLO "$base/PMC8461976.1/12966_2021_1199_MOESM1_ESM.csv"
+python "$tools/walk_sources.py" gait --force-plates
+python "$tools/cadence.py" . --check
+```
+
+The script checks source hashes, refits the young sample, calls the
+production solver with speed and height only and checks the generated
+summary byte for byte. Omit `--check` to regenerate it.
+
+## Additional transfer checks
+
+After the results above we specified two more checks. Neither will
+update the coefficients. The AGH data have been used in the project
+before. Use the 14 participants' free-breathing walks, absolute
+mass-normalized oxygen uptake over the final 120 seconds, and compare
+against both demands at each participant's preferred walking speed.
+For Melbourne, [Baček et al. 2024](https://doi.org/10.1038/s41597-024-03444-4),
+compare the step rate rules with Table 1 preferred walking and Table 3
+preferred cadence without an orthosis at 0.8 and 1.1 m/s (0.4 m/s falls
+outside this speed range). Use only unconstrained preferred-speed
+calorimetry at session starts and ends if available in the
+[raw CSV release](https://doi.org/10.26188/24296032.v1). Score mean
+oxygen uptake in the last two minutes of a six-minute test. Keep separate
+start and end results for sensitivity. As in the AGH analysis, use
+time-weighted averages, omit gaps above 20 seconds and require at least
+90 seconds of coverage. Average errors within person, then across people.
