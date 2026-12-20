@@ -168,7 +168,10 @@
         const { positions, normals, uvs, indices: faces } = batch.geometry;
         for (const part of batch.parts) {
           const { rgb, type } = part.finish;
-          const axis = type === 2 ? fiberAxis(part, positions) : [0, 1, 0];
+          // For vessels the first channel is an arterial flag. It follows
+          // the vascular tree, including the deoxygenated pulmonary artery.
+          const arterial = type === 8 && /arteries|^aortic$|^pulmonary$/.test(part.group);
+          const axis = type === 2 ? fiberAxis(part, positions) : [Number(arterial), 1, 0];
           const rgb8 = rgb.map((x) => Math.round(255 * x));
           const packed = rgb8[0] * 65536 + rgb8[1] * 256 + rgb8[2];
           for (let i = part.vertex; i < part.vertex + part.n; i++) {
@@ -429,7 +432,15 @@
           spec=.29;power=55.;grain*=.32;
         }
       }else if(kind==8.){
-        spec=.34;power=22.;grain*=.43;
+        // Soft red subsurface tint under a narrow, broken surface highlight.
+        // The texture is procedural and fades before a fibre is sub-pixel.
+        float pores=rough(1710.*local+micro*.65);
+        float grainLine=rough(local*vec3(556.,1215.,540.)+textureValue*2.);
+        grain=.057*(textureValue-.5)+fine*.084*(micro-.5)+.116*(grainLine-.5)*closeUp;
+        relief=closeUp*(.000108*(pores-.5)+.000083*(grainLine-.5));
+        spec=.29;power=47.;scatter=.24;
+        glint=.165*pow(shine,12.)*(1.-.5*micro);
+        color*=vec3(.98,.9,.88)+vec3(.05,.11,.135)*micro;
       }
       // Surface gradient of a height field in metres. Only the lighting
       // normal changes. The positions, selection IDs and depths stay exact.
@@ -493,7 +504,7 @@
       lit=mix(lit,mix(vec3(.64,.98,.96),base,.32),rim*.88);
       float z=floor(clamp(.5+.50*viewDepth,.00393,1.)*65535.);
       albedo=vec4(max(lit,vec3(.018,.025,.032)),floor(z/256.)/255.);
-      metadata=vec4(mod(part,256.)/255.,floor(part/256.)/255.,kind==1.?edge:((kind==9.||kind==10.)?1.:0.),mod(z,256.)/255.);
+      metadata=vec4(mod(part,256.)/255.,floor(part/256.)/255.,kind==8.?fibre.x:kind==1.?edge:((kind==9.||kind==10.)?1.:0.),mod(z,256.)/255.);
     }
 `;
   const quad =
@@ -524,6 +535,7 @@
     uniform int uFocus;
     uniform int uPart;
     uniform int uSite;
+    uniform vec4 uArch;
     uniform vec4 uProbe;
     uniform vec3 uDye;
     out vec4 result;
@@ -608,9 +620,31 @@
         for(int j=0;j<8;j++)if(depth[j]>depth[i])w*=1.-opacity[j];
         vec3 c=tex[i].rgb;
         float signal=uEffects[i];
-        if(i==7){
-          // Centre the pulse after ejection, wrapping the tails across beats.
-          float timing=fract(uPulse.x+.32-abs(y-1.31)*.63)-.5;
+        if(i==7&&uArch.x>0.){
+          // Study view. Code 0 is an off-path branch. Signal bands follow
+          // geodesic distance along the reconstructed vessel centre line.
+          float code=tag[i].b*255.;
+          float t=(code-32.)/191.;
+          float l=dot(c,vec3(.27,.60,.13));
+          if(code<.5)c*=.95;
+          else {
+            float d=abs(t-uArch.y);
+            float lead=1.-smoothstep(.008,.025,d);
+            float glow=exp(-93.*d*d);
+            c+=vec3(.54,.30,.12)*glow;
+            c=mix(c,vec3(1.,.97,.77)*(.92+.36*l),lead);
+            // Local brightness reflects signed flow only at the two sites.
+            float k=abs(t)<abs(t-1.)?0.:1.;
+            vec3 dye=mix(vec3(.17,.98,.85),vec3(1.,.66,.26),k);
+            float amp=mix(uArch.z,uArch.w,k);
+            float width=abs(t-k);
+            float rim=1.-smoothstep(.008,.017,width);
+            c+=dye*amp*.69*exp(-176.*width*width);
+            c=mix(c,dye*(.87+.65*l),rim);
+          }
+        }else if(i==7&&tag[i].b>.5){
+          // Synchronous arterial cue only. Velocity needs a measured path.
+          float timing=fract(uPulse.x+.32)-.5;
           float wave=exp(-78.*timing*timing);
           c+=(c.r>c.b?vec3(.38,.125,.047):vec3(.03,.11,.23))*wave;
         }
@@ -927,6 +961,7 @@
         gl.uniform1i(mix.uFocus, s.focus);
         gl.uniform1i(mix.uPart, s.part);
         gl.uniform1i(mix.uSite, s.spot?.target || 0);
+        gl.uniform4fv(mix.uArch, s.arch || [0, 0, 0, 0]);
         if (s.spot) {
           gl.uniform4f(mix.uProbe, ...s.spot.position, s.spot.radius);
           gl.uniform3fv(mix.uDye, s.spot.color);
@@ -1043,7 +1078,7 @@
       out[j + 3] = red;
       out[j + 4] = green;
       out[j + 5] = blue;
-      out[j + 6] = kind === 1 ? edge : kind === 9 || kind === 10 ? 1 : 0;
+      out[j + 6] = kind === 8 ? v[i + 6] : kind === 1 ? edge : kind === 9 || kind === 10 ? 1 : 0;
     }
   }
 
@@ -1218,8 +1253,29 @@
           g = g * k + edge * 77;
           b = b * k + edge * 94;
         }
-        if (i === 7) {
-          const phase = s.beat + 0.32 - Math.abs(y - 1.31) * 0.63;
+        if (i === 7 && s.arch) {
+          const code = v[q + 3],
+            l = 0.27 * r + 0.6 * g + 0.13 * b;
+          if (!code) {
+            r *= 0.95;
+            g *= 0.95;
+            b *= 0.95;
+          } else {
+            const t = (code - 32) / 191,
+              d = Math.abs(t - s.arch[1]);
+            const lit = smooth(0.008, 0.025, d);
+            const glow = Math.exp(-93 * d * d);
+            const lead = (235 + 0.36 * l) * (1 - lit);
+            const k = t < 0.5 ? 0 : 1,
+              width = Math.abs(t - k);
+            const u = smooth(0.008, 0.017, width);
+            const ring = (222 + 0.65 * l) * (1 - u) + u * s.arch[k + 2] * 176 * Math.exp(-176 * width * width);
+            r = (lit * (r + 138 * glow) + lead) * u + (k ? 1 : 0.17) * ring;
+            g = (lit * (g + 77 * glow) + 0.97 * lead) * u + (k ? 0.66 : 0.98) * ring;
+            b = (lit * (b + 31 * glow) + 0.77 * lead) * u + (k ? 0.26 : 0.85) * ring;
+          }
+        } else if (i === 7 && v[q + 3] > 127) {
+          const phase = s.beat + 0.32;
           const timing = phase - Math.floor(phase) - 0.5;
           const wave = Math.exp(-78 * timing * timing);
           const artery = r > b;
@@ -1351,7 +1407,7 @@
     // Regional studies need only the exterior. Their pixel IDs refer to
     // published sampling regions, separate from the atlas part namespace.
     const overlay = options.skinOverlay;
-    const layers = overlay ? allLayers.slice(0, 1) : allLayers;
+    const layers = overlay ? allLayers.slice(0, 1) : options.studyLayers || allLayers;
     const triangleCount = layers.reduce((n, layer) => n + layer.triangles, 0),
       shaderErrors = [];
     let lost = false;
@@ -1417,14 +1473,14 @@
       const coarse = moving && engine.software;
       if (coarse && !preview) {
         small = canvas.cloneNode(false);
-        preview = softwareRenderer(small, overlay ? layers : anatomy(true).layers, overlay);
+        preview = softwareRenderer(small, overlay || options.studyLayers ? layers : anatomy(true).layers, overlay);
         host.appendChild(small);
       }
       active = coarse ? preview : engine;
       if (small) small.style.display = coarse ? 'block' : 'none';
       canvas.style.display = coarse ? 'none' : 'block';
       const limit = coarse
-        ? 140000
+        ? options.motionPixels || 140000
         : options.pixels || (backend === 'Canvas 2D' ? 430000 : engine.software ? 810000 : 1230000);
       const ratio = Math.min(
         coarse ? 1 : Math.max(1.85, root.devicePixelRatio || 1),

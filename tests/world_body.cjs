@@ -9,7 +9,7 @@ for (const file of ['math', 'atlas_data', 'atlas_details', 'skin_model', 'atlas_
 require(path.join(assets, 'hwm_sections.js'));
 require(path.join(assets, 'hwm_studies.js'));
 require(path.join(assets, 'hwm_surface_map.js'));
-for (const file of ['dynamics', 'world_view', 'trial_map']) {
+for (const file of ['dynamics', 'world_view', 'trial_map', 'arch_mesh', 'arch_data', 'arch']) {
   require(path.join(assets, 'hwm_' + file + '.js'));
 }
 const { TrialMap: trials } = globalThis.HWMStudio;
@@ -384,4 +384,92 @@ for (const [axis, at] of [
       segments,
     );
   }
+}
+
+// Reconstruction for illustration is separate from the raw reference path.
+{
+  const { Arch } = globalThis.HWMStudio;
+  const mesh = Arch.geometry();
+  assert.equal(mesh.blood.triangles, 24000);
+  assert.equal(mesh.blood.indices.length, 72000);
+  assert.ok(mesh.blood.indices.every((id) => id < mesh.blood.count));
+  assert.ok(mesh.blood.vertices.every(Number.isFinite));
+  assert.ok(Math.abs(mesh.length - 118.088) < 0.002);
+  assert.equal(mesh.points.length, 117);
+  assert.ok(mesh.radii.every((r) => r > 10.9 && r < 12.4));
+  assert.ok(mesh.s.every((v, i, a) => !i || v > a[i - 1]));
+  assert.equal(mesh.route(0)[1], 1.346);
+  assert.equal(mesh.route(1)[1], 1.346);
+  assert.ok(mesh.route(0.5)[1] > 1.383);
+  for (const [key, artery] of [
+    ['FJ3411', true],
+    ['FJ3413', true],
+    ['FJ3427', true],
+  ]) {
+    const part = d.ranges.get(key);
+    assert.equal(d.layers[7].vertices[12 * part.layerVertex + 6], Number(artery));
+  }
+  for (const p of d.parts.filter((p) => p.layer === 7)) {
+    if (/vein|caval|portal/.test(p.group)) assert.equal(d.layers[7].vertices[12 * p.layerVertex + 6], 0);
+    if (p.group.startsWith('pulmonary') && !p.group.includes('vein'))
+      assert.equal(d.layers[7].vertices[12 * p.layerVertex + 6], 1);
+  }
+  assert.deepEqual(Arch.millimetres, [119, 22]);
+  assert.deepEqual(
+    Arch.groups.map((g) => g.n),
+    [44, 27],
+  );
+  assert.deepEqual(
+    Arch.groups.map((g) => g.speeds.map(([v]) => Math.round(Arch.transit(119, v) * 10))),
+    [
+      [290, 270, 216],
+      [153, 147, 102],
+    ],
+  );
+  assert.deepEqual(
+    Arch.example.map((x) => x.times),
+    [
+      [22.5, 19, 10.1],
+      [20.2, 10, 9.1],
+    ],
+  );
+  const { ascending, descending } = Arch.example[0];
+  assert.equal(ascending.length, 59);
+  assert.equal(descending.length, 59);
+  assert.equal(Arch.atFlow(ascending, 160), 378);
+  assert.equal(Arch.atFlow(descending, 180), 242);
+  assert.ok(ascending.some((x) => x < 0));
+  assert.equal(Arch.atFlow(ascending, 170), 0.5 * (ascending[7] + ascending[8]));
+  assert.ok(Math.abs(Arch.volume(ascending) - 72.26) < 0.001);
+  assert.ok(Math.abs(Arch.volume(descending) - 33.53) < 0.001);
+
+  const instrument = B.create(
+    { ...host, clientWidth: 634, clientHeight: 316 },
+    { studyLayers: mesh.layers, software: true },
+  );
+  const angle = Arch.camera(1.35, 0.08, 317, 316);
+  const study = {
+    levels: [0, 0, 0, 0, 0, 0, 0, 1],
+    reveal: false,
+    arch: [1, 0.25, 0.1, 0.2],
+    reference: { arch: [1, 0.56, 0.1, 0.2] },
+  };
+  for (const moving of [false, true]) {
+    const field = instrument.draw(angle, study, moving);
+    assert.notDeepEqual(left, pixels);
+    for (const [t, id] of [
+      [0, 'FJ3413'],
+      [0.5, 'FJ3411'],
+      [1, 'FJ3427'],
+    ]) {
+      const [x, y] = field.project(mesh.route(t));
+      assert.equal(instrument.pick(x, y).key, id);
+      assert.equal(instrument.pick(x + field.width, y).key, id);
+    }
+  }
+  instrument.draw(angle, { ...study, reference: null, arch: [2, -2, 0, 0] });
+  const noFlow = pixels;
+  instrument.draw(angle, { ...study, reference: null, arch: [2, -2, 1, 0.66] });
+  assert.notDeepEqual(noFlow, pixels);
+  instrument.dispose();
 }

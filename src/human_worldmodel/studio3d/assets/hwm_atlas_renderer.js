@@ -6746,6 +6746,13 @@
     if (sizes.length !== manifest.length) throw Error('State mesh index mismatch');
     return decodeGeometry(manifest, packed, 1, sizes);
   }
+  // A single connected display shell, so normals cross the OBJs' trim
+  // planes. The study assigns face ranges back to their original part IDs.
+  function decodeArch() {
+    const {size, packed} = studio.ArchMesh;
+    const manifest = [['arch', 'Aorta', '', 'aortic', ...size.slice(0, 2), '', size[2]]];
+    return decodeGeometry(manifest, packed, 1).groups.get('aortic').geometry;
+  }
   function decodeGeometry(manifest, encoded, firstId, variants = null, paged = false) {
     const indexed = !variants && manifest[0]?.[8] !== undefined;
     const stream = indexed ? null : geometryReader(encoded);
@@ -7959,6 +7966,7 @@
     obliqueSection,
     decodeAtlas,
     decodeWorld,
+    decodeArch,
     pulmonaryStudy,
     renalAtlas,
     tissueCoordinates,

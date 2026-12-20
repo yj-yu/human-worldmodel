@@ -255,3 +255,38 @@ def test_evaporation_rate_limits_and_secretion_lag() -> None:
     for key in ("lagged", "linear"):
         assert sum(parts[key][:2]) == pytest.approx(together[key][0])
     assert sum(parts["lagged"]) == pytest.approx(rates(200, 400, 2)[0], rel=1e-6)
+
+
+transit = runpy.run_path(
+    str(Path(__file__).resolve().parents[1] / "tools/evidence/transit.py")
+)
+
+
+def test_mri_means_distinct_from_trace_and_unverified_inputs(tmp_path: Path) -> None:
+    table = """<article><table-wrap><tr><td>Aortic length (cm)</td>
+        <td>10 ± 1</td><td>11.9 ± 2.2</td></tr></table-wrap>
+        <table-wrap><tr><th>Method</th></tr>
+        <tr><th>&lt;50 years old (n=44)</th><td>3 ± 1</td><td>4 ± 2</td><td>6 ± 3</td></tr>
+        <tr><th>≥50 years old (n=27)</th><td>7 ± 2</td><td>8 ± 3</td><td>9 ± 4</td></tr>
+        </table-wrap></article>"""
+    result = transit["population"](table.encode())
+    assert result["millimetres"] == [119, 22]
+    assert result["groups"][1] == {"n": 27, "speeds": [[7, 2], [8, 3], [9, 4]]}
+    with pytest.raises(ValueError, match="age groups"):
+        transit["population"](table.replace("n=44", "n=46").encode())
+    material = tmp_path / "wrong.xml"
+    material.write_text(table)
+    with pytest.raises(ValueError, match="PMC4518708"):
+        transit["build"](material, material)
+
+
+def test_mri_digital_trace_sign_and_missing_points() -> None:
+    np = pytest.importorskip("numpy")
+    image = np.zeros((480, 800, 3), dtype=np.uint8)
+    image[167:169, 124:766, 2] = 255
+    image[401:403, 124:766, 0] = 255
+    assert transit["trace"](image, 0, True, 27) == [250] * 59
+    assert transit["trace"](image, 0, False, 27) == [-25] * 59
+    image[:, 150:170] = 0
+    with pytest.raises(ValueError, match="bridge"):
+        transit["trace"](image, 0, True, 27)

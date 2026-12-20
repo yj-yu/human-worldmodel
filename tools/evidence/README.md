@@ -430,3 +430,21 @@ Omit `--check` only to regenerate the summaries after a reviewed model or datase
 - Transferring a workload to 3D sets a three-event schedule and a matched flat comparison. It uses the viewer's current profile and preserves existing private entries. The public study medians do not become personal measurements. The initial view shows eight minutes of walking plus ten of recovery. Select the full time range to examine slower changes.
 - Replaying an external recipe uses only total carbohydrate, fat, protein and fiber. The current profile and start time remain in effect. The comparator uses the same total carbohydrate and GI with the optional fields omitted. No individual records enter the viewer.
 - Meal charts show means of within-participant changes, with sensor readings plotted only at the evaluated times. The error calculation uses the underlying paired observations. Computing the difference between the displayed group means would hide cancellation of individual errors.
+
+### Aortic pulse transit and flow on phase-contrast MRI
+
+[Bargiotas et al. 2015](https://doi.org/10.1186/s12968-015-0164-7) ([PMC4518708](https://pmc.ncbi.nlm.nih.gov/articles/PMC4518708/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The comparison adapts Tables 1–2 and Figure 4, keeping three distinct quantities separate.
+
+* **Study statistics**. 71 volunteers without overt cardiovascular disease (29 female). The pooled aortic path length was 119 ± 22 mm. For those under 50 (n = 44) and 50 or older (n = 27), respectively, mean ± SD pulse wave velocities were 4.1 ± 1.5 and 7.8 ± 2.2 m/s for the wavelet method WU, 4.4 ± 1.2 and 8.1 ± 2.7 m/s for time method TU, and 5.5 ± 3.1 and 11.7 ± 6.2 m/s for Fourier method F. WU and TU use the systolic upslope. F uses the whole cycle.
+* **Illustration**. For a chosen common length in mm, divide by the group mean speed in m/s to obtain a travel time in ms. This ratio is an illustrative calculation. The paper gives no paired individual lengths or mean individual transit time in those tables. The moving light marks propagation of a pulse disturbance, independent of bulk blood transport. See [the dedicated mesh](../atlas/README.md) for how the optional model distance was derived.
+* **One published example**. The original traces in Figure 4a are from one 59-year-old. In Figure 4b the authors averaged blocks of three consecutive samples. Their printed WU, TU and F transit times were 22.5, 19.0, 10.1 ms and 20.2, 10.0, 9.1 ms respectively. These estimates cannot be recovered by subtracting flow peak times. The individual's arch length is unknown.
+
+For each panel we locate the median colored stroke height per image column in the embedded JPEG and interpolate the common interior at 20 ms intervals (20–1180 ms, 59 points, rounded to the nearest mL/s). The displayed sampling grid does not describe the original acquisition rate. Retain signed flow. A trapezoidal integral of the approximated curve describes only the plotted window at that site. Flow to branches and local storage affect distal flow. This is insufficient for determining a clinical stroke volume, regurgitation, blood pressure or individual stiffness. Varying the color difference threshold from 27 to 21, 24, 30 or 33 moved the tabulated points by at most 3 mL/s. This sensitivity check leaves figure calibration, rasterization, the original measurement and interpolation uncertainties unquantified.
+
+To reproduce, download [the PDF](https://pmc-oa-opendata.s3.amazonaws.com/PMC4518708.1/PMC4518708.1.pdf) and [the XML](https://pmc-oa-opendata.s3.amazonaws.com/PMC4518708.1/PMC4518708.1.xml) from PMC Open Access. The loader verifies both SHA-256 hashes. Use Python with NumPy, Pillow 12.3.0 and pypdf 6.21.4.
+
+```sh
+python tools/evidence/transit.py PMC4518708.1.pdf PMC4518708.1.xml --check
+```
+
+Omit `--check` to regenerate the small derived series. The PDF and images are excluded from the distribution.
