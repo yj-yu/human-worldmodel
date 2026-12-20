@@ -587,3 +587,39 @@ def test_sleep_cassette_score_uses_paired_losses_and_protects_small_cells(monkey
     assert values["nights"] == 11
     assert values["stage"][0] == [0, 0, 0, 50, 50]
     assert values["bands"][0][0][0] == 100
+
+
+def test_sleep_glucose_uses_reported_auc_and_repeated_control_changes(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    study = runpy.run_path(str(tools / "sleep_glucose.py"))
+    times = study["TIMES"]
+    trapz = study["trapz"]
+    assert trapz(times, times) == 7200
+    with pytest.raises(ValueError):
+        trapz(times, [0, 15, 30, 30, 120])
+    with pytest.raises(ValueError):
+        trapz([1, float("nan")], [0, 120])
+    cells = ["B2", "600.3", "10", "580,620"] + ["5", ".2", "4.6,5.4"] * 5
+    val = study["estimates"](cells, "B2", 1.1)
+    assert val["auc"] == 600.3 and val["curve"] == [5.0] * 5
+    with pytest.raises(ValueError):
+        study["estimates"](cells, "M25", 1)
+    with pytest.raises(ValueError):
+        study["estimates"](["B2", "610", *cells[2:]], "B2", 1)
+    with pytest.raises(ValueError):
+        study["estimates"]([*cells[:-1], "5.1,5.4"], "B2", 1)
+    arms = [
+        {"g": [{"auc": v} for v in a]}
+        for a in [[10, 15, 18], [25, 32, 32], [50, 54, 64]]
+    ]
+    model = [{"g": {"auc": v}} for v in (9, 10)]
+    result = study["contrasts"](arms, model, "g")
+    assert result == {
+        "adjusted": [2, -1, -1, 6],
+        "model": 1,
+        "maeZero": 2.5,
+        "maeModel": 2.5,
+    }

@@ -184,3 +184,94 @@ coronal alignment. It cannot guide electrode application. For placement
 procedures and variability see [Fabregat-Sanjuan et al. (2023)](https://doi.org/10.1002/brb3.3187),
 [Scrivener and Reader (2022)](https://doi.org/10.1002/brb3.2476) and
 [Yen et al. (2025)](https://doi.org/10.1117/1.NPh.12.4.045005).
+
+## Oral glucose tolerance after short sleep
+
+These are **two separate checks** on the existing glucose model at
+`4268c31`. Neither study supplies the EEG traces above. No participant
+linkage, tuning or pooling was done. Both studies assigned time in bed
+(TIB). We use the scheduled opportunity as an approximation to sleep
+duration for these comparisons only. Measured total sleep time differs
+from TIB. Both simulations use an oral load of 75 g glucose over an assumed
+five minutes, liquid limit 2.5 kcal/min. We divide mg/dL by 18.0182 for
+mmol/L and use the numerical equivalence of µU/mL and mIU/L. We integrate
+total area including baseline on the study's actual sampling grid by the
+trapezoidal rule. Reported units for areas vary across the papers. Here
+we use concentration × minutes throughout.
+
+### A single short night
+
+[Hsu et al.](https://doi.org/10.1007/s00421-025-05909-9) compared sleep
+conditions in a crossover in 11 healthy, active young men. We check only
+the seated conditions following 8 and 3 hours of sleep opportunity.
+Table 1 supplies age 26, 71 kg, 176 cm, fasting glucose 4.9 mmol/L and
+fitness 48 mL/kg/min. Sampling minutes were 0, 15, 30, 45, 60, 90 and 120
+from the drink at about 08:30. We use the numerical finding reported in
+the Results text. No figure, table or trace is reproduced. The reported
+glucose total areas were 924 and 1,012 mmol·min/L (pairwise p = .018).
+The model gives 764.90 and 780.10, underestimating the absolute levels and
+the change (+15.20 vs +88). Insulin total area did not differ significantly
+among the three conditions (p = .472). The exercise arm is outside this
+check.
+
+### Repeated sleep schedules
+
+[Cheung et al.](https://doi.org/10.1093/sleep/zsaf339), Supplementary
+Tables S1–S3 and Table 1, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+We transcribed the group estimates by parsing the DOCX, added simulations
+and computed changes. These are adjusted group means with standard errors,
+not individual measurements. Keep the published AUC estimates and their
+95% confidence intervals separate from the rounded time point means.
+The largest absolute discrepancies when integrating those means are
+under 1.1 for glucose and under 30 for insulin.
+
+In Singapore 48 adults were assigned to 8 hours every night (n = 15),
+6 hours every night (n = 18), or 8, 4, 8, 4, 6 hours (n = 15) within
+each five-night block. The visits follow two 8 h nights (B2), the first
+block (M15) and two 8 h recovery nights plus the second block (M25).
+The glucose drink was scheduled shortly after habitual waking. We assume
+09:00 throughout. Samples at 0, 15, 30, 60, 120 min. One fixed synthetic
+profile across arms isolates the model's sleep response (age 23, 170 cm,
+60.7 kg corresponding to BMI 21, fasting glucose 90 mg/dL). Height and
+fasting glucose are assumptions. A second analysis uses each group's
+mean age, BMI at the same assumed height and observed B2 fasting glucose.
+
+Change at M15 or M25 minus change in controls from B2, calculated from
+the published means, in order of stable M15, stable M25, variable M15,
+variable M25. The model only uses the final night for glucose and insulin,
+so it gives the same contrast in all four cells.
+
+| Measure | Observed contrasts | Model | MAE if zero | MAE with model |
+| --- | --- | ---: | ---: | ---: |
+| Glucose (mmol·min/L) | +6.14, +6.48, +45.27, +18.55 | +8.23 | 19.11 | 12.80 |
+| Insulin (mIU·min/L) | −1406.24, −1472.07, −1595.97, −1856.95 | +138.97 | 1582.81 | 1721.78 |
+
+Group-specific profiles give +8.02 and +8.16 for glucose, +135.97 and
++141.72 for insulin. Insulin areas actually **rose** from B2 in all groups.
+Controls rose by more. The negative contrasts describe that difference.
+The control change may also reflect time spent in the study or other
+factors. The paper's group-by-day interactions for AUC were **not
+significant** (glucose p = .87, insulin p = .68). Four correlated contrasts
+of means with one shared control cannot establish an effect of irregularity
+or person-level accuracy. We do not infer confidence intervals for paired
+changes from the reported intervals for group means.
+
+### Reproduce the oral glucose checks
+
+Download from the NLM PMC Open Access collection. Read the license for
+each source. The Hsu paper is CC BY-NC-ND 4.0. Only study facts are used.
+
+```sh
+base=https://pmc-oa-opendata.s3.amazonaws.com
+for id in 12948875 13089489
+do
+  curl -fL "$base/PMC$id.1/PMC$id.1.xml" -o "oa$id.xml"
+done
+curl -fLO "$base/PMC13089489.1/supplementary_tables_25oct2025_zsaf339.docx"
+python tools/evidence/sleep_glucose.py . --check
+```
+
+The script checks all three input hashes and compares with the stored
+summary byte for byte. Omit `--check` to regenerate. Requires Python and
+Node.js. The existing insulin sensitivity multiplier (3.5% per hour below
+8 h) and HR adjustment (0.7 bpm/h) remain illustrative assumptions.
