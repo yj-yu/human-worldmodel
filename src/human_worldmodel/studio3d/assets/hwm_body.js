@@ -38,7 +38,7 @@
         type = 1;
         break;
       case 1:
-        color = ['pectorals', 'quadriceps', 'deltoids'].includes(group) ? '#c95248' : '#b84d42';
+        color = ['pectorals', 'quadriceps', 'deltoids'].includes(group) ? '#bd4942' : '#a43e3b';
         type = 2;
         break;
       case 2:
@@ -86,7 +86,7 @@
         type = group.startsWith('lung-') ? 6 : 3;
         break;
       case 6:
-        color = group === 'heart' ? '#b82432' : group === 'coronary' ? '#ff825b' : '#6b8cd7';
+        color = group === 'heart' ? '#a33239' : group === 'coronary' ? '#f59067' : '#6b8cd7';
         type = 7;
         break;
       case 7:
@@ -301,7 +301,7 @@
         p.y+=.042*t*max(1.44-p.y,0.);
         p.z-=.038*t*(p.z+.030);
       }
-      fibre=uRot*aFiber;
+      fibre=aFiber;
       normal=uRot*n;
       local=aPos;
       vec3 q=uRot*(p-vec3(0.,.86,0.));
@@ -350,9 +350,14 @@
       float flank=max(0.,dot(N,R));
       float shine=clamp(dot(N,H),0.,1.);
       vec3 color=base;
+      vec3 dx=uRot*dFdx(local), dy=uRot*dFdy(local);
+      float footprint=max(length(dx),length(dy));
+      float closeUp=1.-smoothstep(.00027,.0010,footprint);
+      float fine=1.-smoothstep(.00065,.0027,footprint);
       float textureValue=rough(local*89.);
-      float micro=rough(local*430.+1.9);
-      float grain=(textureValue-.5)*.12+(micro-.5)*.115;
+      float micro=mix(.5,rough(local*430.+1.9),fine);
+      float grain=(textureValue-.5)*.106+(micro-.5)*.085;
+      float relief=0.;
       float spec=.18;
       float power=39.;
       float scatter=.10;
@@ -361,38 +366,70 @@
         color=mix(vec3(.105,.30,.39),vec3(.49,.85,.96),edge);
         spec=.19;power=48.;grain*=.38;
       }else if(kind==2.){
-        // Evaluate stripes across the local strand direction using the
-        // projected surface gradient. Dampen frequencies below a pixel.
-        vec3 tang=normalize(cross(fibre,N)+vec3(1e-6));
-        float du=dot(dFdx(local),dFdx(local))+dot(dFdy(local),dFdy(local));
-        float a=dot(local,vec3(.78,.12,.61));
-        float b=dot(local,vec3(-.13,.985,.08));
-        float v=mix(b,a,abs(fibre.y));
-        float stripe=v*4100.+7.*textureValue+3.*rough(local*166.);
-        float fade=1.-smoothstep(.000001,.000011,du);
-        grain+=sin(stripe)*.098*fade+.035*sin(.38*stripe);
-        glint=pow(max(0.,1.-abs(dot(tang,H))),7.)*.13*shine;
-        scatter=.18;
+        // All three spatial scales stay on a fixed, per-muscle basis
+        // during orbit. These are appearance cues, not tractography.
+        vec3 axis=normalize(fibre+vec3(1e-7));
+        vec3 across=normalize(cross(axis,abs(axis.z)<.9?vec3(0,0,1):vec3(0,1,0)));
+        vec3 uvw=vec3(dot(local,across),dot(local,cross(axis,across)),dot(local,axis));
+        vec3 seed=vec3(.0031,.0052,.0073)*part;
+        float bundle=rough(uvw*vec3(152.,152.,15.)+seed);
+        vec2 warp=vec2(bundle,textureValue)*.82;
+        float strands=rough(uvw*vec3(615.,615.,28.)+vec3(warp,0.)+seed);
+        float threads=rough(uvw*vec3(1850.,1850.,53.)+vec3(2.*warp,0.)+seed);
+        float strand=(strands-.5)*fine,thread=(threads-.5)*closeUp;
+        float glisten=smoothstep(.68,.91,strands)*fine;
+        grain=.23*(bundle-.5)+.32*strand+.37*thread;
+        color=mix(color,vec3(.96,.73,.59),.22*glisten+.1*smoothstep(.6,.94,bundle));
+        relief=.00040*(bundle-.5)+.00028*strand+.000095*thread;
+        vec3 inView=uRot*axis;
+        vec3 tang=normalize(inView-N*dot(inView,N)+vec3(1e-6));
+        float aligned=dot(tang,H);
+        glint=pow(max(0.,1.-aligned*aligned),18.)*(.036+.10*glisten)*shine*shine;
+        scatter=.17;spec=.14;power=47.;
       }else if(kind==3.||kind==10.){
-        grain*=.66; spec=.135;power=24.;
+        grain*=.55;spec=.125;power=29.;
+        relief=(micro-.5)*.00013;
       }else if(kind==4.){
         grain+=.06*rough(local*243.);
         color*=vec3(.98,.975,.97);
         spec=.23;
       }else if(kind==5.){
-        color=mix(color,color*vec3(.87,.62,.68),textureValue*.41);
-        spec=.32;power=58.;scatter=.20;
+        float film=rough(local*205.+textureValue*2.);
+        grain*=.65;
+        color=mix(color,color*vec3(.87,.62,.68),textureValue*.34);
+        relief=.00014*(film-.5)*fine+.00008*(micro-.5);
+        spec=.34;power=86.;scatter=.18;
       }else if(kind==6.){
         float lobe=rough(local*224.+textureValue);
         color=mix(color,vec3(.45,.18,.24),.37*smoothstep(.45,.80,lobe));
-        grain+=(lobe-.5)*.21;spec=.24;power=47.;scatter=.21;
+        float pore=(rough(local*1150.+lobe*1.23)-.5)*closeUp;
+        grain+=(lobe-.5)*.18+.35*pore;
+        relief=.00028*(lobe-.5)*fine+.00012*pore;
+        spec=.25;power=65.;scatter=.21;
       }else if(kind==7.){
-        color+=vec3(.094,.036,.012)*micro;
-        grain+=(.17*rough(local*172.)-.085)+.04*sin(1600.*(local.y-local.x*.41)+9.*textureValue);
-        spec=.32;power=56.;scatter=.28;
+        if(base.g<.32){
+          vec3 wall=local*vec3(1.,1.9,1.);
+          wall.y+=local.x*.62+.005*textureValue;
+          float tissue=rough(wall*129.);
+          float weave=(rough(wall*vec3(352.,510.,363.)+tissue)-.5)*closeUp;
+          color=mix(color,vec3(.94,.56,.31),.26*smoothstep(.54,.88,tissue));
+          grain+=.10*(tissue-.5)+.16*weave;
+          relief=.00029*(tissue-.5)*fine+.00010*weave;
+          spec=.39;power=92.;scatter=.205;
+        }else{
+          spec=.29;power=55.;grain*=.32;
+        }
       }else if(kind==8.){
         spec=.34;power=22.;grain*=.43;
       }
+      // Surface gradient of a height field in metres. Only the lighting
+      // normal changes. The positions, selection IDs and depths stay exact.
+      vec3 u=cross(dy,N), v=cross(N,dx);
+      float det=dot(dx,u);
+      vec3 grad=(dFdx(relief)*u+dFdy(relief)*v)*sign(det)/max(1e-12,abs(det));
+      N=normalize(N-grad/max(1.,length(grad)*3.8));
+      shine=clamp(dot(N,H),0.,1.);
+      flank=max(0.,dot(N,R));
       float diffuse=clamp(dot(K,N)*.74+.29,0.,1.);
       vec3 keyLight=vec3(1.04,.967,.885)*diffuse*.92;
       vec3 bounce=vec3(.13,.23,.35)*max(0.,dot(N,normalize(vec3(.20,-.63,.84))));
@@ -438,7 +475,7 @@
         lit=lit*(lid*.88+.12)+reflected*.37+vec3(.72,.91,.94)*gleam;
       }
       if(kind==8.)lit=mix(lit,color, .22);
-      if(kind==7.)lit+=vec3(.06,.004,.01);
+      if(kind==7.)lit+=vec3(.021,.002,.003);
       float z=floor(clamp(.5+.50*viewDepth,.00393,1.)*65535.);
       albedo=vec4(max(lit,vec3(.018,.025,.032)),floor(z/256.)/255.);
       metadata=vec4(mod(part,256.)/255.,floor(part/256.)/255.,kind==1.?edge:((kind==9.||kind==10.)?1.:0.),mod(z,256.)/255.);
@@ -559,7 +596,7 @@
           float wave=exp(-78.*timing*timing);
           c+=(c.r>c.b?vec3(.38,.125,.047):vec3(.03,.11,.23))*wave;
         }
-        if(i==6)c+=vec3(.19,.025,.036)*uPulse.y;
+        if(i==6)c+=vec3(.12,.026,.018)*uPulse.y;
         if(i==5)c+=vec3(.015,.055,.063)*(1.-uPulse.z);
         if(i==0)c=c*(1.-.78*taper)+vec3(.111,.304,.366)*silhouette;
         if(uReveal){
@@ -1118,7 +1155,7 @@
           g += (artery ? 32 : 28) * wave;
           b += (artery ? 12 : 59) * wave;
         }
-        if (i === 6) r += s.pump * 48;
+        if (i === 6) r += s.pump * 31;
         if (i === 5) {
           g += 14 * (1 - s.air);
           b += 16 * (1 - s.air);
