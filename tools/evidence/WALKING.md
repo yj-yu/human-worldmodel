@@ -156,3 +156,64 @@ oxygen uptake in the last two minutes of a six-minute test. Keep separate
 start and end results for sensitivity. As in the AGH analysis, use
 time-weighted averages, omit gaps above 20 seconds and require at least
 90 seconds of coverage. Average errors within person, then across people.
+
+### Observations and limits
+
+For [Molina Arias et al. v1](https://doi.org/10.58032/AGH/D5WLM0) we reused
+the free-breathing trials from [the earlier walking analysis](README.md).
+For [Baček et al.](https://doi.org/10.1038/s41597-024-03444-4) we parsed
+Tables 1 and 3 and the PNOE indirect calorimeter CSVs. Only aggregate
+comparisons are included, derived from these [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+sources. The inputs, primary comparisons and interpretation of units match
+the analysis fixed at `ec4f7d9`.
+
+| Outcome | People / trials | Reference MAE | Model MAE | Bias | Δ MAE [95%] | Improved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| AGH absolute oxygen | 14 / 14 | 1.89 | 0.67 | −0.31 | −1.22 [−1.52, −0.87] | 13 |
+| Melbourne preferred pace, steps/min | 21 / 21 | 6.28 | 4.68 | +0.58 | −1.59 [−2.79, −0.38] | 16 |
+| Melbourne 0.8 & 1.1 m/s, steps/min | 21 / 42 | 7.14 | 5.33 | +0.74 | −1.81 [−2.91, −0.69] | 17 |
+| Melbourne absolute oxygen | 21 / 73 | 4.66 | 3.29 | −2.81 | −1.37 [−1.65, −1.00] | 20 |
+| Session start | 21 / 38 | 4.44 | 3.10 | −2.54 | −1.33 [−1.68, −0.83] | 20 |
+| Session end | 19 / 35 | 4.79 | 3.40 | −2.96 | −1.38 [−1.66, −1.07] | 16 |
+| Recording span 330–420 s | 19 / 51 | 4.81 | 3.51 | −2.82 | −1.30 [−1.70, −0.71] | 17 |
+
+The PNOE files use the names PrefStart and PrefEnd in sessions 2 and 3.
+Of 75 available files one had non-increasing times and one lacked
+coverage. We use the recorded end, which may differ from the belt stop.
+We divided gross measured oxygen in mL/min by Table 1 mass and assigned
+the preferred speed in that table. The paper's main constrained-bout
+calculation of net metabolic cost in W/kg is a different quantity. Some
+records extend beyond six minutes. We added the 330–420 s sensitivity
+check after inspecting spans. These results highlight a large residual
+underestimate even when MAE is reduced. Conditions, participants, device
+and protocols differ. Pooling them would conceal this variability.
+
+Use the existing AGH input folder with `participants.csv` and spirometry
+files. `--fetch` retrieves only the final 192 KiB of each Figshare v1 ZIP,
+including its central directory and the preferred-speed CSVs. The script
+verifies the combined SHA-256 of those byte ranges and each read entry's
+CRC. It never extracts files from the ZIPs. Afterward omit `--fetch`.
+
+```sh
+curl -fL "$base/PMC11189391.1/PMC11189391.1.xml" -o oa11189391.xml
+python "$tools/level_checks.py" . /path/to/agh --fetch --check
+```
+
+### Follow-up on downstream effects
+
+Better oxygen estimates need not improve the pulse estimate. We will
+compare the existing walking pulse calculation to the same calculation
+with the new level demand substituted, without refitting. Use five-minute
+bouts in [ages 21–60](https://doi.org/10.1186/s12966-021-01096-w) and
+[ages 61–85](https://doi.org/10.1186/s12966-023-01543-w), restricted to
+ages 21–80, 1–4 mph, measured resting pulse in the supported range of
+40–105 bpm, and valid observations. These are overlapping CADENCE
+cohorts with a different outcome. Both provide Polar chest-strap means
+for 2:45–4:45. Use age and the source's minimum seated pulse, with a
+fixed fitness of 44 mL/kg/min. Model each bout separately from rest,
+interpolating linearly between minute samples and averaging the same
+window. This omits residual effects of the two-minute standing breaks
+and earlier bouts. Keep the established grade-based pressure calculation
+independent. For AGH rerun the earlier end-window comparison with each
+demand, checking changes in oxygen, pulse, breathing frequency, minute
+ventilation and depth. No selection of sessions by error.
