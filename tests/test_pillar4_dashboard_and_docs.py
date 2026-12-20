@@ -767,6 +767,8 @@ print(json.dumps({{
 
     assert res["before_tab"] == {"mode": "hybrid", "tab": "2d", "mounted": False}
     diag = res["diag_initial"]
+    assert diag["workspace"] == "world"
+    assert diag["frameCount"] >= 1
     assert diag["webgl2"] is True
     assert diag["contextLost"] is False
     assert diag["shaderErrors"] == []

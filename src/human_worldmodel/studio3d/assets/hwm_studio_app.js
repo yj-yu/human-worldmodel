@@ -1000,12 +1000,31 @@
       }
     }
 
+    // A hybrid dashboard may mount either workspace inside srcdoc. Report
+    // the live canvas instead of the suspended five-scale renderer.
+    function diagnostics() {
+      if (!world?.active()) return renderer.getDiagnostics();
+      const d = world.diagnostics();
+      return {
+        renderer: d.backend, webgl2: d.backend.startsWith('WebGL 2') && !d.contextLost, contextLost: d.contextLost,
+        shaderErrors: d.shaderErrors, drawCalls: d.drawCalls, activeScale: 1, loadedMeshes: [],
+        triangleCount: d.triangleCount, cutTriangles: 0, particleCount: 0,
+        viewport: [d.w, d.h], frameCount: d.frames, workspace: 'world',
+      };
+    }
+
     const studioAPI = {
-      isWebGL2Ready: () => Boolean(renderer && renderer.gl && !renderer.contextLost && !renderer.isFallback && renderer.shaderErrors.length === 0),
-      getActiveScale: () => state.activeScale,
+      isWebGL2Ready: () => world?.active() ? diagnostics().webgl2 : Boolean(renderer && renderer.gl && !renderer.contextLost && !renderer.isFallback && renderer.shaderErrors.length === 0),
+      getActiveScale: () => world?.active() ? 1 : state.activeScale,
       getSubFocus: () => state.subFocus,
-      setScale,
-      setSubFocus,
+      setScale(...args) {
+        world?.overview();
+        return setScale(...args);
+      },
+      setSubFocus(...args) {
+        world?.overview();
+        return setSubFocus(...args);
+      },
       setLayerOpacity: (layer, value) => {
         scene.setLayerOpacity(layer, value);
         syncLayerSlidersUI();
@@ -1036,7 +1055,7 @@
         drawCalls: renderer.stats.drawCalls,
         particleCount: renderer.stats.particleCount,
       }),
-      getDiagnostics: () => renderer.getDiagnostics(),
+      getDiagnostics: diagnostics,
       loadMeshArrayBuffer,
       revertSlotMesh: slotId => {
         const node=scene.revertSlotMesh(slotId, state.payload);
@@ -1044,8 +1063,8 @@
         explorer.changeMesh(node,false);
         return node;
       },
-      renderFrameNow,
-      setAnimationPaused: explorer.pause,
+      renderFrameNow: (t) => world?.active() ? world.render() : renderFrameNow(t),
+      setAnimationPaused: (value) => world?.active() ? world.pause(value) : explorer.pause(value),
       explorer: explorer.api,
       world,
     };
@@ -1053,7 +1072,7 @@
     if (typeof window !== 'undefined') {
       window.__HWM_STUDIO_API__ = studioAPI;
       window.HWMStudio = window.HWMStudio || {};
-      window.HWMStudio.getDiagnostics = () => renderer.getDiagnostics();
+      window.HWMStudio.getDiagnostics = diagnostics;
     }
     return studioAPI;
   }

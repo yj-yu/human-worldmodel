@@ -252,7 +252,7 @@
     }
     function tick(now) {
       frameId = 0;
-      if (!st.active || document.hidden || disposed || !st.motion || coarse) return;
+      if (!st.active || st.suspended || document.hidden || disposed || !st.motion || coarse) return;
       const delta = last ? Math.min((now - last) / 1000, 0.35) : 0;
       last = now;
       const { data } = st.result.current;
@@ -265,7 +265,7 @@
       frameId = requestAnimationFrame(tick);
     }
     function startMotion() {
-      if (st.motion && !frameId && st.active && !document.hidden && !disposed) {
+      if (st.motion && !st.suspended && !frameId && st.active && !document.hidden && !disposed) {
         last = 0;
         frameId = requestAnimationFrame(tick);
       }
@@ -532,7 +532,13 @@
       return true;
     }
     const resize = new ResizeObserver(() => {
-      if (st.active && !disposed) render();
+      // The initial observation normally follows an already sized sync().
+      if (
+        st.active &&
+        !disposed &&
+        (projection?.width !== el.clientWidth || projection?.height !== el.clientHeight)
+      )
+        render();
     });
     resize.observe(el);
     return {

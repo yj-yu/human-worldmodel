@@ -638,6 +638,7 @@
       return 0;
     }
     function draw(f, s) {
+      let draws = 1; // composite, plus each tissue redrawn below
       resize(f.width, f.height);
       const transform = [f.x, f.y, f.sx, f.sy];
       const key = f.m.concat(transform).join('/');
@@ -659,6 +660,7 @@
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           gl.bindVertexArray(vaos[i]);
           gl.drawElements(gl.TRIANGLES, layers[i].indices.length, gl.UNSIGNED_INT, 0);
+          draws++;
         }
         last = key;
         pulse = s.pump;
@@ -681,6 +683,7 @@
       gl.uniform1i(mix.uPart, s.part);
       gl.uniform3f(mix.uPulse, s.beat, pulse, air);
       composite();
+      return draws;
     }
     function dispose() {
       for (const v of vaos) gl.deleteVertexArray(v);
@@ -692,7 +695,13 @@
     }
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
     const software = ext && /swiftshader|llvmpipe|software/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
-    return { draw, dispose, pick: (x, y) => composite(x, h - 1 - y), software };
+    return {
+      draw,
+      dispose,
+      pick: (x, y) => composite(x, h - 1 - y),
+      software,
+      contextLost: () => gl.isContextLost(),
+    };
   }
 
   // A small Gouraud rasterizer keeps real mesh selection, layers and the
@@ -1008,6 +1017,9 @@
   }
   function create(host, options = {}) {
     const { layers, byId, parts, ranges } = anatomy();
+    const triangleCount = layers.reduce((n, layer) => n + layer.triangles, 0),
+      shaderErrors = [];
+    let lost = false;
     let canvas,
       engine,
       backend,
@@ -1015,6 +1027,7 @@
       h = 0,
       projection,
       request,
+      drawCalls = 0,
       frames = 0;
     let small, preview, active;
     function mount(fallback) {
@@ -1039,6 +1052,7 @@
         try {
           engine = graphics(gl, layers);
         } catch (err) {
+          shaderErrors.push(String(err.message || err));
           console.warn('3D', err);
           gl.getExtension('WEBGL_lose_context')?.loseContext();
           return mount(true);
@@ -1047,6 +1061,7 @@
         canvas.addEventListener('webglcontextlost', (event) => {
           event.preventDefault();
           if (event.target !== canvas || !request) return;
+          lost = true;
           mount(true);
           draw(...request);
           options.fallback?.();
@@ -1100,7 +1115,7 @@
       s.pump = wave(s.beat);
       s.air = expiration(s.breath);
       try {
-        active.draw(frame(view, w, h), s);
+        drawCalls = active.draw(frame(view, w, h), s) ?? 1;
       } catch (err) {
         if (backend === 'Canvas 2D') throw err;
         console.warn('3D', err);
@@ -1131,7 +1146,18 @@
       pick,
       dispose,
       find: (key) => ranges.get(key),
-      info: () => ({ backend, frames, w, h, parts: parts.length, software: Boolean(engine.software) }),
+      info: () => ({
+        backend,
+        frames,
+        w,
+        h,
+        drawCalls,
+        triangleCount,
+        contextLost: lost || Boolean(engine.contextLost?.()),
+        shaderErrors: [...shaderErrors],
+        parts: parts.length,
+        software: Boolean(engine.software),
+      }),
     };
   }
   S.Body = Object.freeze({

@@ -910,6 +910,20 @@
     route();
     return {
       active: () => st.active,
+      render: () => stage?.render(),
+      pause(value) {
+        if (!st.active) return;
+        st.suspended = !!value;
+        if (value) {
+          play(false);
+          speech?.abort();
+        } else stage.startMotion();
+      },
+      overview() {
+        if (!st.active) return;
+        location.hash = 'overview';
+        route();
+      },
       diagnostics: () =>
         stage
           ? { ...stage.info(), active: st.active, minute: st.minute, metric: st.metric, model: pack.info().state }
