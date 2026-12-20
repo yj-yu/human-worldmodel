@@ -61,6 +61,8 @@
 
 [식후 학습과 외부 시험 결과](tools/evidence/MEAL_LEARNING.md)를 공개했습니다. 29명의 120끼로 학습한 두 방법은 별도 14명의 150끼에서 고정식의 평균 절대오차를 줄이지 못했습니다. 식후 센서값을 추가로 반영한 효과는 주로 60분에 나타났습니다.
 
+[두 번째 연구](docs/19-sensor-forecast.md)에서는 43명의 270끼로 식후 반응을 학습했습니다. 다른 기관의 58명, 652끼에 시험했을 때 영양 성분을 더 알려주면 두 시점의 평균 절대오차가 0.78 mg/dL 늘었습니다. 기존 생리식에 최근 관측을 반영하는 방법이 이 자료에서 가장 오차가 작았습니다.
+
 **개인별 예측력은 검증되지 않았습니다.** 민감도 범위는 정해진 매개변수 조합에 따른 차이입니다. 진단·치료나 운동 안전성 판단에 사용할 수 없습니다. [공개 데이터 비교 방법과 오차](tools/evidence/README.md)를 확인하세요.
 
 상단의 **3D 아틀라스**를 누르면 118개 장면을 한곳에서 볼 수 있습니다. 아틀라스 안에서는 `G`로 장면 목차를 엽니다. 계통별로 좁히거나 한글·영어로 검색한 뒤 그림을 누르면 해당 3D 장면이 열립니다. 검색창에서 `Enter`를 누르면 첫 장면이 열리고, `Esc`를 누르면 목차를 닫습니다.
@@ -208,7 +210,7 @@ flowchart TB
 - [ADR-007: 분리형 생물학적 월드모델 코어 및 Zero-PHI 텔레메트리 계약](docs/adr/ADR-007-biological-world-model-core.md)
 - [11. 내부 생물학적 월드모델 코어 설계](docs/11-biological-world-model-blueprint.md) · [12. 동료심사 의학 근거 및 문헌 매트릭스](docs/12-medical-evidence-and-literature-matrix.md) · [13. 학술 시뮬레이션 코어 & ASME V&V 40](docs/13-academic-simulation-and-vv40-protocol.md) · [ATTRIBUTION.md](ATTRIBUTION.md)
 - [14. 전신 상태 시뮬레이션의 계산식과 한계](docs/14-world-state.md) · [공개 데이터 검증 및 재현 방법](tools/evidence/README.md)
-- [15. 문헌과 정정 기록](docs/15-source-index.md) · [16. 사람마다 다른 반응을 학습하는 방법](docs/16-learning-roadmap.md) · [17. 행동·환경·생리를 연결하는 월드 모델](docs/17-action-world-model.md) · [18. 한 시점에서 두 미래 계산하기](docs/18-interventions.md)
+- [15. 문헌과 정정 기록](docs/15-source-index.md) · [16. 사람마다 다른 반응을 학습하는 방법](docs/16-learning-roadmap.md) · [17. 행동·환경·생리를 연결하는 월드 모델](docs/17-action-world-model.md) · [18. 한 시점에서 두 미래 계산하기](docs/18-interventions.md) · [19. 식후 센서 학습과 검증](docs/19-sensor-forecast.md)
 
 ---
 

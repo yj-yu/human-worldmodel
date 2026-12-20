@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="842" viewBox="0 0 1220 842" role="img" aria-labelledby="title description">
+<title id="title">The nutrient term changed forecast error differently across cohorts</title>
+<desc id="description">Adding composition reduced internal error but increased external error. In Brno, absolute error decreased below 40 grams of carbohydrate and increased above 80 grams. The logged groups overlap in participants.</desc>
+<rect width="1220" height="842" fill="#f4f7fa" rx="14"/>
+<g font-family="DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<text x="35" y="38" text-anchor="start" fill="#00766c" font-size="14" font-weight="700">MEAL FORECASTS     /     LOCKED TRANSFER TEST</text>
+<text x="1185" y="38" text-anchor="end" fill="#52697b" font-size="13" font-weight="700">01     SENSOR GLUCOSE     •     mg/dL</text>
+<text x="35" y="80" text-anchor="start" fill="#173148" font-size="30" font-weight="700">Does meal composition improve the forecast?</text>
+<text x="35" y="111" text-anchor="start" fill="#52697b" font-size="16" font-weight="400">Models see the same sensor readings through minute 30. Error is measured at 60 and 120 minutes from meal onset.</text>
+<rect x="30" y="137" width="1160" height="392" rx="12" fill="#ffffff"/>
+<text x="53" y="174" text-anchor="start" fill="#173148" font-size="19" font-weight="700">A    Change in mean absolute error</text>
+<text x="1163" y="174" text-anchor="end" fill="#52697b" font-size="15" font-weight="400">With nutrients − without nutrients     ·     95% paired interval</text>
+<path d="M 53 195 L 1164 195" stroke="#d9e3e9" stroke-width="1" stroke-linecap="round"/>
+<text x="54" y="224" text-anchor="start" fill="#52697b" font-size="14" font-weight="700">Comparison</text>
+<text x="383" y="224" text-anchor="start" fill="#00766c" font-size="14" font-weight="700">Reduced error</text>
+<text x="903" y="224" text-anchor="end" fill="#ad4228" font-size="14" font-weight="700">Increased error</text>
+<text x="1163" y="224" text-anchor="end" fill="#52697b" font-size="14" font-weight="700">Δ MAE  [95% interval]</text>
+<rect x="44" y="274" width="1132" height="37" rx="5" fill="#eef4fa"/>
+<path d="M 383 238 L 383 476" stroke="#d9e3e9" stroke-width="1" stroke-linecap="round"/>
+<text x="383" y="504" text-anchor="middle" fill="#52697b" font-size="14" font-weight="400">−4</text>
+<path d="M 479 238 L 479 476" stroke="#d9e3e9" stroke-width="1" stroke-linecap="round"/>
+<text x="479" y="504" text-anchor="middle" fill="#52697b" font-size="14" font-weight="400">−2</text>
+<path d="M 575 238 L 575 476" stroke="#52697b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="575" y="504" text-anchor="middle" fill="#52697b" font-size="14" font-weight="400">0</text>
+<path d="M 671 238 L 671 476" stroke="#d9e3e9" stroke-width="1" stroke-linecap="round"/>
+<text x="671" y="504" text-anchor="middle" fill="#52697b" font-size="14" font-weight="400">2</text>
+<path d="M 767 238 L 767 476" stroke="#d9e3e9" stroke-width="1" stroke-linecap="round"/>
+<text x="767" y="504" text-anchor="middle" fill="#52697b" font-size="14" font-weight="400">4</text>
+<path d="M 863 238 L 863 476" stroke="#d9e3e9" stroke-width="1" stroke-linecap="round"/>
+<text x="863" y="504" text-anchor="middle" fill="#52697b" font-size="14" font-weight="400">6</text>
+<text x="54" y="259" text-anchor="start" fill="#173148" font-size="15" font-weight="400">Development</text>
+<text x="348" y="259" text-anchor="end" fill="#52697b" font-size="13" font-weight="400">43 people</text>
+<path d="M 512.08 254 L 564.56 254" stroke="#00766c" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M 512.08 249 L 512.08 259" stroke="#00766c" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M 564.56 249 L 564.56 259" stroke="#00766c" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="541.15" cy="254" r="6" fill="#00766c" stroke="white" stroke-width="1.3"/>
+<text x="1163" y="259" text-anchor="end" fill="#00766c" font-size="15" font-weight="400">−0.71   [−1.31, −0.22]</text>
+<text x="54" y="297" text-anchor="start" fill="#173148" font-size="15" font-weight="700">Brno · primary</text>
+<text x="348" y="297" text-anchor="end" fill="#52697b" font-size="13" font-weight="400">58 people</text>
+<path d="M 578.44 292 L 648.89 292" stroke="#ad4228" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M 578.44 287 L 578.44 297" stroke="#ad4228" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M 648.89 287 L 648.89 297" stroke="#ad4228" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="612.53" cy="292" r="7" fill="#ad4228" stroke="white" stroke-width="1.3"/>
+<text x="1163" y="297" text-anchor="end" fill="#ad4228" font-size="15" font-weight="700">+0.78   [+0.07, +1.54]</text>
+<path d="M 53 325 L 351 325" stroke="#d9e3e9" stroke-width="1" stroke-linecap="round"/>
+<text x="54" y="352" text-anchor="start" fill="#52697b" font-size="14" font-weight="700">Brno  /  Carbohydrate per meal</text>
+<text x="54" y="385" text-anchor="start" fill="#173148" font-size="15" font-weight="400">Below 40 g</text>
+<text x="348" y="385" text-anchor="end" fill="#52697b" font-size="13" font-weight="400">246 meals</text>
+<path d="M 419.36 380 L 487.93 380" stroke="#00766c" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M 419.36 375 L 419.36 385" stroke="#00766c" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M 487.93 375 L 487.93 385" stroke="#00766c" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="453.77" cy="380" r="6" fill="#00766c" stroke="white" stroke-width="1.3"/>
+<text x="1163" y="385" text-anchor="end" fill="#00766c" font-size="15" font-weight="400">−2.53   [−3.24, −1.81]</text>
+<text x="54" y="424" text-anchor="start" fill="#173148" font-size="15" font-weight="400">40 to 80 g</text>
+<text x="348" y="424" text-anchor="end" fill="#52697b" font-size="13" font-weight="400">239 meals</text>
+<path d="M 615.7 419 L 653.77 419" stroke="#ad4228" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M 615.7 414 L 615.7 424" stroke="#ad4228" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M 653.77 414 L 653.77 424" stroke="#ad4228" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="634.8" cy="419" r="6" fill="#ad4228" stroke="white" stroke-width="1.3"/>
+<text x="1163" y="424" text-anchor="end" fill="#ad4228" font-size="15" font-weight="400">+1.25   [+0.85, +1.64]</text>
+<text x="54" y="463" text-anchor="start" fill="#173148" font-size="15" font-weight="400">Over 80 g</text>
+<text x="348" y="463" text-anchor="end" fill="#52697b" font-size="13" font-weight="400">167 meals</text>
+<path d="M 736.66 458 L 866.0 458" stroke="#ad4228" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M 736.66 453 L 736.66 463" stroke="#ad4228" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M 866.0 453 L 866.0 463" stroke="#ad4228" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="803.13" cy="458" r="6" fill="#ad4228" stroke="white" stroke-width="1.3"/>
+<text x="1163" y="463" text-anchor="end" fill="#ad4228" font-size="15" font-weight="400">+4.75   [+3.37, +6.06]</text>
+<text x="54" y="504" text-anchor="start" fill="#52697b" font-size="13" font-weight="400">Person-weighted  •  Both times</text>
+<rect x="30" y="544" width="1160" height="207" rx="12" fill="#ffffff"/>
+<text x="54" y="580" text-anchor="start" fill="#173148" font-size="19" font-weight="700">B    Brno  /  Absolute error at each horizon</text>
+<circle cx="880" cy="574" r="6" fill="#325589" stroke="white" stroke-width="1.3"/>
+<text x="894" y="579" text-anchor="start" fill="#52697b" font-size="14" font-weight="400">60 minutes</text>
+<circle cx="1025" cy="574" r="6" fill="#00766c" stroke="white" stroke-width="1.3"/>
+<text x="1039" y="579" text-anchor="start" fill="#52697b" font-size="14" font-weight="400">120 minutes</text>
+<path d="M 380 603 L 380 721" stroke="#d9e3e9" stroke-width="1" stroke-linecap="round"/>
+<text x="380" y="740" text-anchor="middle" fill="#52697b" font-size="13" font-weight="400">0</text>
+<path d="M 480 603 L 480 721" stroke="#d9e3e9" stroke-width="1" stroke-linecap="round"/>
+<text x="480" y="740" text-anchor="middle" fill="#52697b" font-size="13" font-weight="400">5</text>
+<path d="M 580 603 L 580 721" stroke="#d9e3e9" stroke-width="1" stroke-linecap="round"/>
+<text x="580" y="740" text-anchor="middle" fill="#52697b" font-size="13" font-weight="400">10</text>
+<path d="M 680 603 L 680 721" stroke="#d9e3e9" stroke-width="1" stroke-linecap="round"/>
+<text x="680" y="740" text-anchor="middle" fill="#52697b" font-size="13" font-weight="400">15</text>
+<path d="M 780 603 L 780 721" stroke="#d9e3e9" stroke-width="1" stroke-linecap="round"/>
+<text x="780" y="740" text-anchor="middle" fill="#52697b" font-size="13" font-weight="400">20</text>
+<path d="M 880 603 L 880 721" stroke="#d9e3e9" stroke-width="1" stroke-linecap="round"/>
+<text x="880" y="740" text-anchor="middle" fill="#52697b" font-size="13" font-weight="400">25</text>
+<path d="M 980 603 L 980 721" stroke="#d9e3e9" stroke-width="1" stroke-linecap="round"/>
+<text x="980" y="740" text-anchor="middle" fill="#52697b" font-size="13" font-weight="400">30</text>
+<text x="54" y="621" text-anchor="start" fill="#173148" font-size="15" font-weight="400">Physical model + last residual</text>
+<path d="M 805.47 616 L 667.1 616" stroke="#adc0cd" stroke-width="2" stroke-linecap="round"/>
+<circle cx="805.47" cy="616" r="5" fill="#325589" stroke="white" stroke-width="1.3"/>
+<circle cx="667.1" cy="616" r="5" fill="#00766c" stroke="white" stroke-width="1.3"/>
+<text x="1081" y="621" text-anchor="end" fill="#325589" font-size="15" font-weight="700">21.27</text>
+<text x="1160" y="621" text-anchor="end" fill="#00766c" font-size="15" font-weight="700">14.35</text>
+<text x="54" y="651" text-anchor="start" fill="#173148" font-size="15" font-weight="400">Hold latest reading</text>
+<path d="M 787.19 646 L 794.92 646" stroke="#adc0cd" stroke-width="2" stroke-linecap="round"/>
+<circle cx="787.19" cy="646" r="5" fill="#325589" stroke="white" stroke-width="1.3"/>
+<circle cx="794.92" cy="646" r="5" fill="#00766c" stroke="white" stroke-width="1.3"/>
+<text x="1081" y="651" text-anchor="end" fill="#325589" font-size="15" font-weight="700">20.36</text>
+<text x="1160" y="651" text-anchor="end" fill="#00766c" font-size="15" font-weight="700">20.75</text>
+<text x="54" y="681" text-anchor="start" fill="#173148" font-size="15" font-weight="400">Learned without nutrients</text>
+<path d="M 875.15 676 L 716.94 676" stroke="#adc0cd" stroke-width="2" stroke-linecap="round"/>
+<circle cx="875.15" cy="676" r="5" fill="#325589" stroke="white" stroke-width="1.3"/>
+<circle cx="716.94" cy="676" r="5" fill="#00766c" stroke="white" stroke-width="1.3"/>
+<text x="1081" y="681" text-anchor="end" fill="#325589" font-size="15" font-weight="700">24.76</text>
+<text x="1160" y="681" text-anchor="end" fill="#00766c" font-size="15" font-weight="700">16.85</text>
+<text x="54" y="711" text-anchor="start" fill="#173148" font-size="15" font-weight="400">Learned with nutrients</text>
+<path d="M 911.05 706 L 712.32 706" stroke="#adc0cd" stroke-width="2" stroke-linecap="round"/>
+<circle cx="911.05" cy="706" r="5" fill="#325589" stroke="white" stroke-width="1.3"/>
+<circle cx="712.32" cy="706" r="5" fill="#00766c" stroke="white" stroke-width="1.3"/>
+<text x="1081" y="711" text-anchor="end" fill="#325589" font-size="15" font-weight="700">26.55</text>
+<text x="1160" y="711" text-anchor="end" fill="#00766c" font-size="15" font-weight="700">16.62</text>
+<text x="34" y="780" text-anchor="start" fill="#52697b" font-size="14" font-weight="400">Development uses whole-person cross-validation. Brno participants can contribute to several carbohydrate groups.</text>
+<text x="34" y="802" text-anchor="start" fill="#52697b" font-size="14" font-weight="400">Intervals resample people, holding fits fixed. Subgroup results are descriptive. Protocol 673be4d  /  Weights 3586cbd.</text>
+<text x="34" y="824" text-anchor="start" fill="#52697b" font-size="13" font-weight="400">Sources    Hall et al. • PLOS Biology    /    Cho et al. • BIG IDEAs Lab 1.1.3    /    Šaclová et al. • BUT CGM 1.0.0</text>
+</g></svg>
