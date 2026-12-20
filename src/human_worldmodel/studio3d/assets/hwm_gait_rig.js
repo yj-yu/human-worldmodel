@@ -297,7 +297,7 @@
   // Attach annotations to the same joint weights as the nearest
   // surface vertex. Keep the actual target (often inside the organ).
   const closest = new WeakMap();
-  function anchor(part, pose) {
+  function anchor(part, pose, binding = bind) {
     const target = part.bounds.center;
     if (!pose) return target;
     const layer = S.Body.anatomy().layers[part.layer];
@@ -313,7 +313,7 @@
         }
       }
     }
-    return attach(closest.get(part), bind(layer), pose, target);
+    return attach(closest.get(part), binding(layer), pose, target);
   }
   // The reveal mask is evaluated after depth compositing. Transform
   // the head and torso back to bind space for eyelids and the chest.
@@ -817,16 +817,18 @@
     return { bones, markers, signal, coordinates: coordinates(bones) };
   }
 
-  const vertex = String.raw`
+  const shader = (count, declarations = '', prepare = '') => String.raw`
     layout(location=4) in vec4 aJoints;
     layout(location=5) in vec3 aWeights;
-    uniform vec4 uBones[34];
+    uniform vec4 uBones[${count * 2}];
     uniform float uEmg[16];
     uniform bool uActivity;
+    ${declarations}
     vec3 qturn(vec4 q, vec3 p) {
       return p+2.*cross(q.xyz,cross(q.xyz,p)+q.w*p);
     }
     void articulate(inout vec3 p,inout vec3 normal,inout vec3 tint,float kind) {
+      ${prepare}
       ivec3 j=ivec3(aJoints.xyz)*2;
       vec4 q=aWeights.x*uBones[j.x]+aWeights.y*uBones[j.y]+aWeights.z*uBones[j.z];
       vec4 d=aWeights.x*uBones[j.x+1]+aWeights.y*uBones[j.y+1]+aWeights.z*uBones[j.z+1];
@@ -844,11 +846,11 @@
       }
     }
   `;
-  function attributes(gl, layer, buffers) {
+  function attributes(gl, layer, buffers, weights = bind(layer)) {
     const vbo = gl.createBuffer();
     buffers.push(vbo);
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-    gl.bufferData(gl.ARRAY_BUFFER, bind(layer), gl.STATIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, weights, gl.STATIC_DRAW);
     gl.enableVertexAttribArray(4);
     gl.vertexAttribPointer(4, 4, gl.UNSIGNED_BYTE, false, 8, 0);
     gl.enableVertexAttribArray(5);
@@ -871,15 +873,14 @@
   // never the underlying reference coordinates. Recompute each transform
   // when the joint/weight tuple changes.
   const skinned = new WeakMap();
-  function deform(layer, pose, pump = 0, air = 0) {
+  function deform(layer, pose, pump = 0, air = 0, weights = bind(layer)) {
     const local = new Float64Array(5);
     const breathe = !!(air || pump);
-    const weights = bind(layer),
-      v = layer.vertices;
-    let target = skinned.get(layer);
+    const v = layer.vertices;
+    let target = skinned.get(weights);
     if (!target) {
       target = { ...layer, vertices: v.slice(), tuples: new Uint32Array(weights.buffer) };
-      skinned.set(layer, target);
+      skinned.set(weights, target);
     }
     const { vertices: out, tuples } = target,
       bones = pose.bones;
@@ -986,7 +987,40 @@
     turn,
     lengths,
     tint,
-    vertex,
+    vertex: shader(jointCount),
+    shader,
+    // Common bind-space primitives for the seated upper-limb rig.
+    skeleton: Object.freeze({
+      sidePoint,
+      spine,
+      pelvis,
+      neck,
+      jointCount,
+      first,
+      kneecap,
+      coordinates,
+      transform,
+      turn,
+      qx,
+      qy,
+      qz,
+      qmul,
+      qnorm,
+      orient,
+      add,
+      sub,
+      mul,
+      dot,
+      norm,
+      unit,
+      mix,
+      clip,
+      smooth,
+      cross,
+      swing,
+      point,
+      blend,
+    }),
     attributes,
     uniforms,
     deform,

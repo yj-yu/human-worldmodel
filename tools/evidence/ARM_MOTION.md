@@ -54,6 +54,14 @@ const predictions = samples.map((markers, index) => {
 })
 ```
 
+## How the reference scan moves
+
+`hwm_reach_rig.js` integrates the full-data drive at the selected phase. Its wrist path sets progress between the two outward extrema and the maximum elevation. Projecting onto each chord preserves displacement perpendicular to the chord, with tapering at the endpoints. The shoulder marker offsets and a lateral elbow hint orient the torso and the arm. The rest pose, seat, table, mouth, grip and timing of the simulated sip are geometric constraints. An analytic two-segment inverse kinematics solve preserves humerus and forearm lengths. The finger pivots follow the reference phalanges. The grip parameters were fitted to the scan surface with penalties for penetrating the table or object, missing the object and separating adjacent fingers unnaturally. The four fingers flex independently. Apple and generic solid food use the **same** learned mimed-bite drive with different grips. No separate training data were available for the snack.
+
+The renderer uses 38 dual-quaternion transforms, including props and two corrections for seated hip flexion. It applies the same pose to all eight tissue layers. The upper surface inside a tilted cup stays level in world coordinates, with a simple bound from the height of the low rim. There is no fluid dynamics, chewing, swallowing or contact-force model. Drink level and bite graphics never enter glucose or urine calculations. Those use event quantities and simulation minutes. A demonstration of a single reach takes seconds and can be played, paused or scrubbed independently.
+
+Run `node tests/world_reach.cjs` to check the joints, table, free surface, contacts and gait compatibility. The test samples both resolutions for valid weights, 401 poses per object for joint and trajectory checks and 101 poses per object for surface checks. For those contact tests, the cup and snack are approximated by cylinders, the handle by a half torus and the apple by a sphere. A 2.5 mm tolerance on these shapes is an engineering regression limit. It gives no estimate of error relative to a real person's hand. Small intersections, especially between samples or at the skin folds of bent joints, remain possible. The motion study does not validate any of the rendered anatomy or physiology.
+
 ## Next test
 
 Freeze this result. On a separate release, give identical history to a linear autoregressive model, a neural state-space model and this filtered system. Compare action-specific speed only with path only, both and neither. Include novel objects, variable starting distances and camera setups. Collect or locate genuine mid-reach goal changes, hand and object markers and a contact signal before attempting claims about interruptions. Assess forecast error, latency and coverage separately from loss of contact, joint limits and interpenetration in rendering. The present experiment is internal, retrospective and exploratory.

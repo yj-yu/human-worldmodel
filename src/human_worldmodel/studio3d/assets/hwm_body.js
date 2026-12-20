@@ -474,6 +474,16 @@
         spec=.29;power=47.;scatter=.24;
         glint=.165*pow(shine,12.)*(1.-.5*micro);
         color*=vec3(.98,.9,.88)+vec3(.05,.11,.135)*micro;
+      }else if(kind==11.){
+        // Fired ceramic and the metal edge of the table.
+        spec=.52;power=102.;grain=.018*(micro-.5);scatter=.01;
+        glint=.125*pow(shine,12.)*(.54+.46*micro);
+      }else if(kind==12.){
+        // A finely mottled fruit or baked surface.
+        float fleck=rough(local*844.);
+        relief=.000125*(fleck-.5)*fine;
+        grain=.092*(textureValue-.5)+.076*(fleck-.5);
+        spec=.22;power=41.;scatter=.2;
       }
       // Surface gradient of a height field in metres. Only the lighting
       // normal changes. The positions, selection IDs and depths stay exact.
@@ -648,7 +658,10 @@
         depth[i]=tex[i].a*(256./257.)+tag[i].a/257.-.000001*float(i);
         anyLayer+=opacity[i];
       }
-      if(anyLayer==0.){
+      // Element 4095 denotes a separate scene object. It shares
+      // skin depth for occlusion but has its own opaque material.
+      bool prop=tag[0].x>.999 && abs(tag[0].y*255.-15.)<.1;
+      if(anyLayer==0.&&!prop){
         result=vec4(0.);
         return;
       }
@@ -703,7 +716,8 @@
       }
       // A subtle forward bias keeps vessels legible at subpixel thickness.
       depth[7]+=.0004;
-      bool cover=uOuterSkin&&!eye;
+      if(prop)opacity[0]=1.;
+      bool cover=uOuterSkin&&!eye&&!prop;
       float weight=0.;
       int foremost=-1;
       vec3 lit=vec3(0.);
@@ -780,6 +794,7 @@
             c=mix(c,vec3(.88,.98,1.),.92*band);
           }
         }
+        if(i==0&&prop)c=tex[0].rgb;
         if(w>weight){weight=w;foremost=i;}
         lit+=c*w;
         coverage+=w;
@@ -895,7 +910,7 @@
     const compositeTarget = gl.createFramebuffer();
     let shaded;
     const buffers = [];
-    const vaos = layers.map(({ vertices, indices }) => {
+    function upload({ vertices, indices }) {
       const vao = gl.createVertexArray();
       gl.bindVertexArray(vao);
       for (const [target, data] of [
@@ -913,7 +928,18 @@
       }
       gl.bindVertexArray(null);
       return vao;
-    });
+    }
+    const vaos = layers.map(upload);
+    const props = new Map();
+    function propBuffer(layer) {
+      if (!props.has(layer)) {
+        const vao = upload(layer);
+        gl.bindVertexArray(vao);
+        rig.attributes(gl, layer, buffers);
+        props.set(layer, vao);
+      }
+      return props.get(layer);
+    }
     gl.disable(gl.DITHER);
     gl.clearColor(0, 0, 0, 0);
     const target = gl.createFramebuffer(),
@@ -1056,10 +1082,17 @@
           if (!last && i === 0 && gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
             throw Error('Insufficient graphics memory');
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-          if (!(mask & (1 << i))) continue;
-          gl.bindVertexArray(vaos[i]);
-          gl.drawElements(gl.TRIANGLES, layers[i].indices.length, gl.UNSIGNED_INT, 0);
-          draws++;
+          if (mask & (1 << i)) {
+            gl.bindVertexArray(vaos[i]);
+            gl.drawElements(gl.TRIANGLES, layers[i].indices.length, gl.UNSIGNED_INT, 0);
+            draws++;
+          }
+          if (i === 0 && animated && s.pose.props) {
+            const layer = s.pose.props;
+            gl.bindVertexArray(propBuffer(layer));
+            gl.drawElements(gl.TRIANGLES, layer.indices.length, gl.UNSIGNED_INT, 0);
+            draws++;
+          }
         }
         last = key;
         pulse = s.pump;
@@ -1099,6 +1132,7 @@
     }
     function dispose() {
       for (const v of vaos) gl.deleteVertexArray(v);
+      for (const vao of props.values()) gl.deleteVertexArray(vao);
       for (const b of buffers) gl.deleteBuffer(b);
       for (const t of [...textures, single, shaded]) if (t) gl.deleteTexture(t);
       for (const fb of [target, cursor, compositeTarget]) gl.deleteFramebuffer(fb);
@@ -1208,8 +1242,8 @@
     }
   }
 
-  function rasterize(layer, p, w, h, { depth, ids, rgba }) {
-    ids.fill(0);
+  function rasterize(layer, p, w, h, { depth, ids, rgba }, clear = true) {
+    if (clear) ids.fill(0);
     const faces = layer.indices,
       v = layer.vertices;
     for (let k = 0; k < faces.length; k += 3) {
@@ -1289,9 +1323,10 @@
     for (let t = 0; t < selection.length; t++) {
       let count = 0;
       const eye = buffers[3].ids[t] && buffers[3].rgba[t * 4 + 3] > 127;
-      const first = firstSkin && !eye && skin.ids[t] ? 1 : 0;
+      const prop = skin.ids[t] === 4095;
+      const first = firstSkin && !eye && !prop && skin.ids[t] ? 1 : 0;
       for (let i = 0; i < 8; i++) {
-        if (!buffers[i].ids[t] || !s.levels[i]) {
+        if (!buffers[i].ids[t] || (!s.levels[i] && !(i === 0 && prop))) {
           opacity[i] = 0;
           continue;
         }
@@ -1365,6 +1400,7 @@
         }
         if (opacity[3] && y > 1.575) opacity[2] *= 0.55;
       }
+      if (prop) opacity[0] = 1;
       let a = 0,
         red = 0,
         green = 0,
@@ -1472,6 +1508,11 @@
           g = (g * (1 - opacity) + color[1] * tint) * (1 - band) + 250 * band;
           b = (b * (1 - opacity) + color[2] * tint) * (1 - band) + 255 * band;
         }
+        if (prop && i === 0) {
+          r = v[q];
+          g = v[q + 1];
+          b = v[q + 2];
+        }
         red += weight * r;
         green += weight * g;
         blue += weight * b;
@@ -1486,7 +1527,7 @@
   }
   function softwareRenderer(canvas, layers, overlay, rig) {
     const ctx = canvas.getContext('2d');
-    const scratch = new Float32Array(Math.max(...layers.map((l) => l.count)) * 8);
+    let scratch = new Float32Array(Math.max(...layers.map((l) => l.count)) * 8);
     let buffers,
       selection,
       image,
@@ -1515,12 +1556,18 @@
       for (let i = 0; i < layers.length; i++) {
         if (!animated && stamp === key && !(i === 6 && pump !== s.pump) && !(i === 5 && air !== s.air)) continue;
         if (!(mask & (1 << i))) {
-          if (stamp !== key) buffers[i].ids.fill(0);
+          if (stamp !== key || (i === 0 && animated)) buffers[i].ids.fill(0);
           continue;
         }
         const layer = animated ? rig.deform(layers[i], s.pose, s.pump, s.air) : layers[i];
         projectVertices(layer, scratch, f, animated ? 0 : s.pump, animated ? 0 : s.air, s.plane);
         rasterize(layers[i], scratch, w, h, buffers[i]);
+      }
+      if (animated && s.pose.props) {
+        const item = rig.deform(s.pose.props, s.pose);
+        if (scratch.length < item.count * 8) scratch = new Float32Array(item.count * 8);
+        projectVertices(item, scratch, f, 0, 0, s.plane);
+        rasterize(item, scratch, w, h, buffers[0], false);
       }
       stamp = key;
       pump = s.pump;
