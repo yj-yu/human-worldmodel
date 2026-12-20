@@ -9,6 +9,10 @@ for (const file of ['math', 'atlas_data', 'atlas_details', 'skin_model', 'atlas_
 require(path.join(assets, 'hwm_sections.js'));
 require(path.join(assets, 'hwm_studies.js'));
 require(path.join(assets, 'hwm_surface_map.js'));
+for (const file of ['dynamics', 'world_view', 'trial_map']) {
+  require(path.join(assets, 'hwm_' + file + '.js'));
+}
+const { TrialMap: trials } = globalThis.HWMStudio;
 const { Body: B, AtlasRenderer: R, Sections } = globalThis.HWMStudio;
 const d = B.anatomy(),
   atlas = R.decodeAtlas();
@@ -191,6 +195,45 @@ for (let i = 0; i < left.length; i += 4) {
 }
 assert.ok(distinct > 10);
 body.draw(view, { ...pair, beat: 0 });
+assert.deepEqual(left, pixels);
+// Patient-independent measurements. A colored optical site must not leak
+// into adjacent muscle geometries or alter which mesh is picked.
+const [easy, hard] = trials.condition(-1, 'muscle');
+assert.equal(easy.predicted, undefined);
+assert.equal(hard.value, -29.181);
+assert.equal(trials.replay(-1, 'muscle').signal, 'oxygen');
+assert.deepEqual(
+  trials.replay(0, 'hr').events.map((e) => e.amount),
+  [34.1, 90, 145.6],
+);
+assert.equal(trials.replay(1, 'flow').pinned[0].humidity, 47.2);
+const site = [-0.14575, 0.6021875, 0.033125];
+const thigh = d.ranges.get('FJ1442');
+const probe = (v) => ({ position: site, target: thigh.id, radius: 0.026, color: trials.dye(v) });
+const yaw = -1.08;
+const legView = {
+  ...view,
+  yaw,
+  zoom: 3,
+  x: -site[0] * Math.cos(yaw) + site[2] * Math.sin(yaw),
+  y: 0.86 - site[1],
+};
+const muscles = { levels: [0.06, 1, 0.21, 0.02, 0, 0, 0, 0.1], focus: 1, reveal: false };
+f = body.draw(legView, { ...muscles, spot: probe(hard.value), reference: { spot: probe(easy.value) } });
+const [ax, ay] = f.project(site);
+assert.equal(body.pick(ax, ay), thigh);
+assert.equal(body.pick(ax + f.width, ay), thigh);
+distinct = 0;
+for (let i = 0; i < left.length; i += 4) {
+  if (left[i] === pixels[i] && left[i + 1] === pixels[i + 1]) continue;
+  const x = ((((i / 4) % offset) + 0.5) * f.width) / offset;
+  const y = ((Math.floor(i / 4 / offset) + 0.5) * f.height) / body.info().h;
+  assert.equal(body.pick(x, y), thigh);
+  assert.ok(Math.hypot(x - ax, y - ay) < f.scale * 0.027);
+  distinct++;
+}
+assert.ok(distinct > 60);
+body.draw(legView, { ...muscles, reference: { spot: { ...probe(easy.value), target: 0 } } });
 assert.deepEqual(left, pixels);
 // A plane is expressed in model metres and applies to every ID, including
 // animated parts in the other viewport. Flipping the normal swaps sides.

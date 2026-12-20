@@ -523,6 +523,9 @@
     uniform ivec2 uPick;
     uniform int uFocus;
     uniform int uPart;
+    uniform int uSite;
+    uniform vec4 uProbe;
+    uniform vec3 uDye;
     out vec4 result;
 
     float skinAt(ivec2 p){
@@ -631,9 +634,20 @@
           if(i==uFocus)c=c*1.14+vec3(.028,.052,.062);
           else c=mix(c,luminance*vec3(.46,.68,.78),.32);
         }
-        if(uPart>0){
+        if(uPart>0||uSite>0){
           vec2 code=tag[i].xy;
-          if(int(round(code.x*255.))+int(round(code.y*255.))*256==uPart)c=mix(c,vec3(.95,.79,.38),.32)+.1;
+          int id=int(round(code.x*255.))+int(round(code.y*255.))*256;
+          if(id==uPart&&uPart>0)c=mix(c,vec3(.95,.79,.38),.32)+.1;
+          if(id==uSite&&uSite>0){
+            // A local observation, registered to the chosen anatomical
+            // surface. Leave the rest of the muscle at its native color.
+            vec3 loc=transpose(uRot)*vec3(xy,depth[i]*2.-1.)+vec3(0.,.86,0.);
+            float d=distance(loc,uProbe.xyz)/uProbe.w;
+            float band=1.-smoothstep(.027,.074,abs(d-1.));
+            vec3 tint=uDye*(.69+.59*luminance);
+            c=mix(c,tint,.92*(1.-smoothstep(.84,.99,d)));
+            c=mix(c,vec3(.88,.98,1.),.92*band);
+          }
         }
         if(w>weight){weight=w;foremost=i;}
         lit+=c*w;
@@ -912,6 +926,11 @@
         gl.uniform1i(mix.uDelta, +s.delta);
         gl.uniform1i(mix.uFocus, s.focus);
         gl.uniform1i(mix.uPart, s.part);
+        gl.uniform1i(mix.uSite, s.spot?.target || 0);
+        if (s.spot) {
+          gl.uniform4f(mix.uProbe, ...s.spot.position, s.spot.radius);
+          gl.uniform3fv(mix.uDye, s.spot.color);
+        }
         gl.uniform3f(mix.uPulse, s.beat, pulse, air);
       }
       if (show) composite(-1, -1, slot * w);
@@ -1243,6 +1262,23 @@
           r = r * 0.68 + 103;
           g = g * 0.68 + 90;
           b = b * 0.68 + 56;
+        }
+        if (s.spot && s.spot.target === buffer.ids[t]) {
+          const { position: pos, radius, color } = s.spot;
+          const yy = (h * 0.5 - 0.5 - Math.floor(t / w)) / f.scale - f.y;
+          const zz = buffer.depth[t];
+          const d =
+            Math.hypot(
+              m[0] * x + m[1] * yy + m[2] * zz - pos[0],
+              center + m[4] * yy + m[5] * zz - pos[1],
+              m[6] * x + m[7] * yy + m[8] * zz - pos[2],
+            ) / radius;
+          const band = 0.92 * (1 - smooth(0.027, 0.074, Math.abs(d - 1)));
+          const opacity = 0.92 * (1 - smooth(0.84, 0.99, d));
+          const tint = opacity * (176 + 0.59 * lum);
+          r = (r * (1 - opacity) + color[0] * tint) * (1 - band) + 224 * band;
+          g = (g * (1 - opacity) + color[1] * tint) * (1 - band) + 250 * band;
+          b = (b * (1 - opacity) + color[2] * tint) * (1 - band) + 255 * band;
         }
         red += weight * r;
         green += weight * g;

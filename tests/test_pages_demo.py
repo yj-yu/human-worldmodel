@@ -1196,3 +1196,57 @@ def test_prior_cycling_breaths_exclude_the_input_workload(staged_page):
     click("profile-save")
     click("profile")
     assert not page.is_checked("#w-cycle-on")
+
+
+def test_exercise_lab_shows_observations_and_replays_only_exposures(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    page.keyboard.press("t")
+    lab = page.locator("#w-exercise")
+    lab.wait_for()
+    assert "−29.2" in page.inner_text(".w-lab-numbers")
+    assert "−16.1" in page.inner_text(".w-lab-change")
+    assert page.locator(".w-lab-spread em").count() == 0
+    box = page.locator("#w-lab-canvas").bounding_box()
+    assert box
+    for fraction in (0.25, 0.75):
+        page.mouse.click(box["x"] + box["width"] * fraction, box["y"] + box["height"] / 2)
+        assert "FJ1442" in page.inner_text(".w-lab-legend")
+    page.click('[data-lab-key="breaths"]')
+    assert "15/20" in page.inner_text(".w-lab-notes")
+    assert "25.4" in page.inner_text(".w-lab-legend")
+    assert page.locator(".w-lab-spread em").count() == 2
+    assert lab.evaluate("(n) => n.scrollWidth <= n.clientWidth")
+    page.click('[data-lab-key="muscle"]')
+    page.click('[data-w="lab-replay"]')
+    lab.wait_for(state="detached")
+    assert page.evaluate(diag + ".paired")
+    assert page.evaluate(diag + ".minute") == 5
+    assert page.evaluate(diag + ".metric") == "oxygen"
+    page.set_viewport_size({"width": 1320, "height": 850})
+    assert "100 W" in page.inner_text("#w-events")
+    page.click('[data-w="evidence"]:visible')
+    page.click('#w-dialog [data-w="trial-lab"]')
+    page.click('[data-lab-group="0"]')
+    assert "141.0" in page.inner_text(".w-lab-numbers")
+    assert "16.4" in page.inner_text(".w-lab-notes")
+    page.click('[data-lab-group="1"]')
+    page.click('[data-lab-key="flow"]')
+    assert "17.30" in page.inner_text(".w-lab-numbers")
+    page.click('[data-w="lab-replay"]')
+    assert page.evaluate(diag + ".paired")
+    assert page.evaluate(diag + ".minute") == 32
+    assert page.evaluate(diag + ".metric") == "flow"
+    events = page.inner_text("#w-events")
+    assert all(k in events for k in ("90 W", "123.6 W", "34.1 °C", "48.1% RH"))
+    page.click('[data-w="undo"]:visible')
+    assert page.evaluate(diag + ".minute") == 5
+    assert "100 W" in page.inner_text("#w-events")

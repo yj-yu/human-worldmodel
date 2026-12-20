@@ -176,19 +176,25 @@
       st.pinned.every((e, i) =>
         ['kind', 'at', 'grade', 'amount', 'duration'].every((k) => e[k] === st.events[i][k]),
       );
+    const bike = st.shortRun && st.pinned?.length === 1 && st.pinned[0].kind === 'ergometer' && !st.pinned[0].rpm;
     const powerOnly =
-      st.shortRun && st.pinned?.length === 1 && st.pinned[0].kind === 'ergometer' && !st.pinned[0].rpm;
+      bike &&
+      st.events[0]?.kind === 'ergometer' &&
+      st.events[0].amount === st.pinned[0].amount &&
+      st.events[0].rpm;
     const ref = st.referencePerson
       ? t('설정 A', 'Profile A')
       : powerOnly
         ? t('출력만', 'Power only')
-        : stopped
-          ? t('8분 후 정지', 'Stop at 8 min')
-          : level
-            ? t('평지 걷기', 'Level walk')
-            : st.pinned
-              ? t('고정한 기준', 'Pinned')
-              : t('휴식 기준', 'At rest');
+        : bike
+          ? st.pinned[0].amount + ' W'
+          : stopped
+            ? t('8분 후 정지', 'Stop at 8 min')
+            : level
+              ? t('평지 걷기', 'Level walk')
+              : st.pinned
+                ? t('고정한 기준', 'Pinned')
+                : t('휴식 기준', 'At rest');
     const measured = points.some((p) => Object.hasOwn(p, k) && p.minute <= current.n);
     return `<div class="w-mainmetric" style="--tone:${palette[k]}">
       <div class="w-row">
@@ -686,7 +692,7 @@
     }
     // A public trial supplies workload only. Keep the profile, private points
     // and prompt untouched, and preserve the previous pair for Undo.
-    function replay({ events, pinned, cooldown = false, signal, chamber = false }) {
+    function replay({ events, pinned, cooldown = false, signal, chamber = false, trialMinute = null }) {
       const drinking = events[0].kind === 'coffee';
       const cycling = events[0].kind === 'ergometer';
       const meal = events[0].kind === 'meal';
@@ -696,31 +702,33 @@
         events,
         pinned,
         referencePerson: null,
-        shortRun: !meal && !chamber && !drinking,
+        shortRun: trialMinute != null ? trialMinute === 5 : !meal && !chamber && !drinking,
         horizon: 0,
         example: null,
         editing: -1,
         assumed: [],
-        minute: drinking
-          ? 20
-          : chamber
-            ? signal === 'sweat'
-              ? 120
-              : 105
-            : cycling
-              ? 6
-              : meal
-                ? 45
-                : cooldown
-                  ? 10
-                  : 8,
-        metric: drinking || cycling || chamber ? signal : meal ? 'glucose' : 'hr',
+        minute:
+          trialMinute ??
+          (drinking
+            ? 20
+            : chamber
+              ? signal === 'sweat'
+                ? 120
+                : 105
+              : cycling
+                ? 6
+                : meal
+                  ? 45
+                  : cooldown
+                    ? 10
+                    : 8),
+        metric: trialMinute != null || drinking || cycling || chamber ? signal : meal ? 'glucose' : 'hr',
         focus: -1,
         part: null,
         tall: false,
         expanded: false,
       });
-      if ((chamber || drinking) && !st.pair) stage.command('pair');
+      if ((chamber || drinking || trialMinute != null) && !st.pair) stage.command('pair');
       compute();
       tab(compact.matches ? 'results' : 'entry');
     }
@@ -1183,6 +1191,11 @@
         else if (st.pair) command('pair');
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        if (!e.repeat) command('trial-lab');
+        return;
+      }
       if (e.key.toLowerCase() === 'm') {
         e.preventDefault();
         if (!e.repeat) command('regions');

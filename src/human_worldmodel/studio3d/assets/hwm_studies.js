@@ -2696,6 +2696,7 @@ globalThis.HWMStudio.Studies = Object.freeze({
   },
   "upright": {
     "n": 20,
+    "breathingRest": 15.625,
     "stages": [
       {
         "power": 50,

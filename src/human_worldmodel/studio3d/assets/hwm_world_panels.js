@@ -84,7 +84,7 @@
     const observedKeys = Object.keys(D.readingLimits);
     const presentKeys = (points) => observedKeys.filter((key) => points.some((p) => Object.hasOwn(p, key)));
     let studies,
-      surfaceMap = null,
+      studyViewer = null,
       active = '',
       arg = null,
       editPerson = null,
@@ -103,8 +103,8 @@
         .join('');
     function show(k, title, html, bottom = '', wide = false) {
       a.play(false);
-      surfaceMap?.dispose();
-      surfaceMap = null;
+      studyViewer?.dispose();
+      studyViewer = null;
       active = k;
       if (!dialog.open) priorFocus = document.activeElement;
       dialog.className = wide ? 'w-wide' : '';
@@ -123,8 +123,8 @@
       }
     }
     function close() {
-      surfaceMap?.dispose();
-      surfaceMap = null;
+      studyViewer?.dispose();
+      studyViewer = null;
       if (dialog.open) dialog.close();
       a.resumeMotion();
       active = '';
@@ -656,7 +656,17 @@
       else if (k === 'regions') {
         show(k, t('피부 지도 · 공개 측정', 'Skin map · Public study'), S.SurfaceMap.markup(l), '', true);
         dialog.classList.add('w-region-dialog');
-        surfaceMap = S.SurfaceMap.create(dialog, l);
+        studyViewer = S.SurfaceMap.create(dialog, l);
+      } else if (k === 'trial-lab') {
+        show(
+          k,
+          t('운동 실험 · 심폐와 근육', 'Exercise lab · Heart, lungs & muscle'),
+          S.TrialMap.markup(l),
+          '',
+          true,
+        );
+        dialog.classList.add('w-region-dialog', 'w-lab-dialog');
+        studyViewer = S.TrialMap.create(dialog, l, st.metric);
       } else if (k === 'report')
         show(
           k,
@@ -762,6 +772,10 @@
       } else if (active === 'graph' && k.startsWith('reading-')) {
         const tick = Number(dialog.querySelector('[data-w="' + k + '"]').dataset.tick);
         if (Number.isFinite(tick)) a.setTime(tick);
+      } else if (active === 'trial-lab' && k === 'lab-replay') {
+        const workload = studyViewer.replay();
+        close();
+        a.replay(workload);
       } else if (active === 'evidence' && k === 'study-apply') {
         const workload = studies.replay();
         close();

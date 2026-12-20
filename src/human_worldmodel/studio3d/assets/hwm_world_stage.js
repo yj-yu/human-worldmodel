@@ -136,6 +136,7 @@
       <div class="w-presets">${Object.keys(B.presets).map(preset).join('')}</div>
       ${sectionControls(st)}
       ${btn('regions', t('공개 발한율·피부 온도 지도 (M)', 'Study maps of sweat rate & skin temperature (M)'), icon('heat', 18) + '<b>' + t('피부 지도', 'Skin map') + '</b><span>' + t('발한율 · 온도', 'Sweat · Temperature') + '</span>' + icon('more', 16), 'w-region-link')}
+      ${btn('trial-lab', t('심폐·근육 운동 실험 (T)', 'Heart, lungs & muscle studies (T)'), icon('pulse', 18) + '<b>' + t('운동 실험', 'Exercise lab') + '</b><span>' + t('심폐 · 근육', 'Heart · Muscle') + '</span>' + icon('more', 16), 'w-region-link w-lab-link')}
       <div class="w-row w-head"><h2>${t('레이어 불투명도', 'Layer opacity')}</h2>${st.section ? '' : btn('blend', t('부위별 투시', 'Anatomical reveal'), '', 'w-chip', `aria-pressed="${st.reveal}"`)}</div>
       ${st.reveal && !st.section ? `<label class="w-cut">${t('골격', 'Bone')}<input id="w-cut" type="range" min="-380" max="380" step="5" value="${Math.round(st.cut * 1000)}" aria-label="${t('투시 경계 이동', 'Move reveal boundary')}">${t('근육', 'Muscle')}</label>` : ''}
       <div class="w-tissues">${order

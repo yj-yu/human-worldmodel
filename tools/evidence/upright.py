@@ -113,7 +113,11 @@ def evaluate(path: Path) -> dict:
                 )
             values[key] = summary
         stages.append({"power": power, "values": values})
-    return {"n": len(rows), "stages": stages}
+    return {
+        "n": len(rows),
+        "breathingRest": round(fmean(row[COLUMNS["breaths"][0]] for row in rows), 4),
+        "stages": stages,
+    }
 
 
 if __name__ == "__main__":
