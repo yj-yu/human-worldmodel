@@ -228,6 +228,12 @@
       branch,
       view: inspect,
       forecast: (t) => read(simulation(), t, head),
+      // Optional study clock for this event. No additional values can
+      // enter the world or a sibling branch through this read-only view.
+      forecastMeal: (index, baseline) => {
+        check(Number.isInteger(index) && index >= 0 && index < log.length, 'meal');
+        return S.MealSensor.fromSession(log[index].event, observations, head, baseline);
+      },
       schedule,
     });
   }

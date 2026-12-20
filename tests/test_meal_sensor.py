@@ -215,3 +215,60 @@ def test_venous_outcomes_have_no_influence_on_sensor_predictions():
     )
     c, _, _, _ = sources.loughborough(generate(0.01), 0)
     assert c[0].signal[:, 0].tolist() == [5, 10, 15, 20, 25, 30]
+
+
+@pytest.mark.skipif(
+    not shutil.which("node"), reason="Node is needed for the sensor lab"
+)
+def test_browser_uses_the_external_fit_for_both_modes_and_sensor_bands():
+    import json
+    import subprocess
+
+    from tools.evidence import sensor_browser
+
+    assert sensor_browser.render() == sensor_browser.ASSET.read_text(encoding="utf-8")
+    entries = [
+        replace(c, food=(28.1 + i * 17, 11.4, 12.8, 4.1)) for i, c in enumerate(cases())
+    ]
+    fit, q = evaluate.frozen()
+    curves = study.inputs(entries)
+    batch = [
+        {
+            "nutrients": list(c.food),
+            "readings": [{"minute": m, "glucose": v + 150} for m, v in c.prefix(30)],
+            "baseline": 150,
+        }
+        for c in entries
+    ]
+    script = """
+    for(const name of ['dynamics','meal_model','pathway','sensor_weights','meal_sensor'])
+      require('./src/human_worldmodel/studio3d/assets/hwm_'+name+'.js');
+    const {Dynamics,MealSensor}=HWMStudio;
+    const tests=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
+    console.log(JSON.stringify(tests.map(({nutrients,readings,baseline})=>{
+        const [amount,fat,protein,fiber]=nutrients;
+        const meal=Dynamics.makeEvent('meal',0,{amount,fat,protein,fiber});
+        const f=MealSensor.project(meal,baseline,readings,30);
+        return f.targets();
+    })));
+    """
+    node = subprocess.run(
+        ["node", "-e", script],
+        cwd=study.meal.HERE.parents[1],
+        input=json.dumps(batch, allow_nan=False),
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    estimates = json.loads(node.stdout)
+
+    for points, episode, phys in zip(estimates, entries, curves, strict=True):
+        out, scale = model.predict(fit, phys, episode.prefix(30))
+        for j, row in enumerate(points):
+            assert not row["outside"]
+            for method in ["fixed_update", "timing", "action"]:
+                assert row[method] == pytest.approx(out[method][j], abs=1e-10)
+            for name in model.MODES:
+                assert row["band"][name] == pytest.approx(
+                    q[name][j] * scale[j], abs=1e-10
+                )

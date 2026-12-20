@@ -65,3 +65,30 @@ A와 B는 45분 직전까지 같은 기록에서 출발한다. B는 걷기를 �
 관측은 `sensor`에만 반영한다. 혈장·인슐린·여과·소변 양을 한 점으로 덮어쓰지 않는다. 관측 이전에 만든 분기는 이후 센서 값을 알 수 없다. 새 분기에서는 해당 시점까지의 관측만 복사한다. 같은 분에 다른 값을 보내면 오류다.
 
 [식후 관측 연구](19-sensor-forecast.md)에서 같은 시각까지의 기록을 여러 예측기에 제공하고 두 기관에서 비교했다. 여기서 사용한 45분 감쇠 규칙을 기준으로 삼되 전신 일정 전체의 정확성으로 확대 해석하지 않는다. 센서 잔차만 줄었는지, 물질수지와 독립적인 내부 관측의 오차도 줄었는지 따로 보고한다. [학습과 논문 계획](17-action-world-model.md)을 따른다.
+
+### 한 식사에 관측을 추가해서 예측하기
+
+`forecastMeal(일정의 인덱스, 선택적 기준값)`은 [두 번째 연구](19-sensor-forecast.md)의 세 방법을 동시에 계산한다. 식사 시작 전 15분 안에 두 번 이상 잰 값이 있으면 중앙값을 사용한다. 없으면 시작 시점 값이나 직접 지정한 기준값이 필요하다. 세션의 다른 사건과 몸의 개인 설정은 이 연구용 계산에서 제외한다.
+
+```js
+const { WorldSession: Session, Dynamics } = globalThis.HWMStudio
+const meal = Dynamics.makeEvent('meal', 20, { amount: 70, fat: 14, protein: 10, fiber: 4 })
+const state = Session.reset({ events: [meal] })
+function cgm(session, minute, value) {
+  session.advance(minute)
+  session.observe({ minute, value, method: 'CGM', unit: 'mg/dL' })
+}
+cgm(state, 5, 87)
+cgm(state, 15, 93)
+cgm(state, 25, 98)
+const twin = state.branch()
+cgm(state, 50, 120)
+cgm(twin, 50, 138)
+const a = state.forecastMeal(0)
+const b = twin.forecastMeal(0)
+console.table([a.targets[0], b.targets[0]])
+```
+
+위의 값은 임의의 입력이다. 두 상태는 식전 기준 90 mg/dL, 식사 후 5분의 관측을 공유하고 그 후에 갈라졌다. 두 결과의 `targets`는 식후 60분과 120분의 **식전 대비 변화량**을 돌려준다. `fixed_update`는 기준 생리식에 최근 관측을 반영한 결과, `timing`과 `action`은 학습 모델에서 성분을 각각 가리고 제공한 결과다. `band`의 숫자는 해당 방법의 실험적 구간 **반폭**이다. 관측이 너무 적거나 학습 범위를 벗어나면 비어 있다.
+
+세션을 더 진행해도 최대 식후 30분까지의 관측만 사용한다. 나중에 결과를 다시 요청하는 경우도 같은 시점에서 예측한 값을 돌려준다. 센서 기록을 바꿔도 `forecast(t)`의 `values`, `tract`, `urinary`는 바뀌지 않는다.
