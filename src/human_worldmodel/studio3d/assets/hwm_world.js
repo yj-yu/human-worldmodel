@@ -1237,6 +1237,11 @@
         else if (st.pair) command('pair');
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        if (!e.repeat) command('arch-lab');
+        return;
+      }
       if (e.key.toLowerCase() === 't') {
         e.preventDefault();
         if (!e.repeat) command('trial-lab');

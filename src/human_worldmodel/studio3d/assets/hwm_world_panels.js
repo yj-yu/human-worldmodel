@@ -667,6 +667,10 @@
         show(k, t('피부 지도 · 공개 측정', 'Skin map · Public study'), S.SurfaceMap.markup(l), '', true);
         dialog.classList.add('w-region-dialog');
         studyViewer = S.SurfaceMap.create(dialog, l);
+      } else if (k === 'arch-lab') {
+        show(k, t('대동맥궁 · 맥파와 유량', 'Aortic arch · Pulse and flow'), S.ArchLab.markup(l), '', true);
+        dialog.classList.add('w-region-dialog', 'w-arch-dialog');
+        studyViewer = S.ArchLab.create(dialog, l);
       } else if (k === 'trial-lab') {
         show(
           k,

@@ -1308,3 +1308,53 @@ def test_heat_based_sweat_and_walking_study_are_reversible(staged_page):
     assert "4.8%" in page.inner_text("#w-events")
     click("undo")
     assert page.evaluate(diag + ".minute") == 120
+
+
+def test_aorta_comparison_and_single_subject_mri_remain_separate_and_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+    before = page.evaluate(diag)
+    page.keyboard.press("a")
+    page.wait_for_selector("#w-arch-canvas canvas:visible")
+
+    def control(k):
+        page.click(f'#w-arch [data-arch="{k}"]')
+
+    assert page.locator("#w-arch").evaluate("(n) => n.scrollWidth <= n.clientWidth")
+    assert "118.1" in page.inner_text(".ar-summary")
+    assert "13.7" in page.inner_text(".ar-summary")
+    assert page.locator(".ar-flow").is_hidden()
+    site = page.locator(".ar-trace circle").nth(2).bounding_box()
+    page.mouse.click(site["x"] + site["width"] / 2, site["y"] + site["height"] / 2)
+    assert "FJ3413" in page.inner_text(".ar-part")
+    control("method2")
+    control("mean")
+    assert "21.6 ms" in page.inner_text(".ar-arrivals")
+    control("arrive1")
+    assert "10.2 ms" in page.inner_text(".ar-timeline")
+    control("flow")
+    assert page.locator(".ar-groups").is_hidden()
+    assert "378" in page.inner_text(".ar-values")
+    assert "22.5 ms" in page.inner_text(".ar-reported")
+    control("peak1")
+    assert page.input_value("#w-arch-ms") == "180"
+    assert "242" in page.inner_text(".ar-values")
+    control("averaged")
+    control("peak0")
+    assert "348" in page.inner_text(".ar-values")
+    assert "20.2 ms" in page.inner_text(".ar-reported")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#w-arch", state="detached")
+    after = page.evaluate(diag)
+    assert all(before[k] == after[k] for k in ["minute", "metric", "paired"])
+    page.set_viewport_size({"width": 1320, "height": 850})
+    page.click('[data-w="evidence"]:visible')
+    page.click('#w-dialog [data-w="arch-lab"]')
+    assert "28.8 ms" in page.inner_text(".ar-arrivals")
