@@ -365,7 +365,7 @@
           </div>
           <div id="w-pair-head" hidden>
             <div><small id="w-pair-ref"></small><span><b id="w-pair-before"></b> <em></em></span></div>
-            <div><small>${t('현재 조건', 'Scenario')}</small><span><b id="w-pair-after"></b> <em></em></span></div>
+            <div><small id="w-pair-current">${t('현재 조건', 'Scenario')}</small><span><b id="w-pair-after"></b> <em></em></span></div>
             <button type="button" class="w-pair-choose" data-w="pair-choose" title="${t('비교할 지표 선택', 'Choose a comparison metric')}">
               <span><span id="w-pair-name"></span>${icon('down', 12)}</span><strong id="w-pair-change"></strong>
             </button>
@@ -521,12 +521,42 @@
        <circle cx="${x(impact)}" cy="${y(delta)}" r="3.4" fill="currentColor"/>
     </svg>`;
   }
+  function profileChanges(st, from = st.referencePerson, to = st.person) {
+    const { t, name } = st.l;
+    const labels = {
+      hr: t('안정 심박수', 'Resting HR'),
+      glucose: t('공복 혈당', 'Fasting glucose'),
+      breaths: t('안정 호흡수', 'Resting breathing rate'),
+      fitness: 'VO₂max',
+    };
+    const different = Object.keys(D.profile)
+      .filter((k) => from[k] !== to[k])
+      .map((k) => {
+        const spec = D.profile[k];
+        const precision = Math.abs(from[k] - to[k]) < 0.01 ? 4 : 2;
+        return `${labels[k] || name(k)} ${+from[k].toFixed(precision)} → ${+to[k].toFixed(precision)} ${spec.unit}`;
+      });
+    if (from.walkReading || to.walkReading) {
+      const before = D.walkingOffset(from),
+        after = D.walkingOffset(to);
+      if (before !== after || JSON.stringify(from.walkReading) !== JSON.stringify(to.walkReading)) {
+        different.push(
+          t('보행 보정', 'Walk adjustment') + ' ' + before.toFixed(1) + ' → ' + after.toFixed(1) + ' bpm',
+        );
+      }
+    }
+    return different.join(' · ') || t('두 설정이 같습니다.', 'Identical profile inputs.');
+  }
   function report(st) {
     const { t, name, at, eventName } = st.l,
       { current, base, effects } = st.result;
     const rows = impacts(st);
     const period = at(st.start, 0) + ' – ' + at(st.start, current.n);
-    const ref = st.pinned?.length ? t('고정한 기준', 'Pinned reference') : t('휴식 기준', 'Resting reference');
+    const ref = st.referencePerson
+      ? t('같은 일정 · A → B', 'Matched events · A → B')
+      : st.pinned?.length
+        ? t('고정한 기준', 'Pinned reference')
+        : t('휴식 기준', 'Resting reference');
     const list = rows
       .map((k) => {
         const { impact, delta } = effects[k];
@@ -558,6 +588,7 @@
       )
       .join('');
     return `<div class="w-report-title"><b>${period}</b><span>${ref} · ${rows.length}/${metrics.length}</span></div>
+      ${st.referencePerson ? `<p class="w-ab">${profileChanges(st)}</p>` : ''}
       <p>${t('각 지표가 기준과 가장 크게 달라진 시각입니다. 행을 누르면 해당 시각의 3D 변화량을 봅니다.', 'Each row shows when a metric differs most from the reference. Select it to see that moment in 3D.')}</p>
       ${
         rows.length
@@ -661,6 +692,7 @@
     value,
     difference,
     pairedValues,
+    profileChanges,
     unit,
     graph,
     spark,

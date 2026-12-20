@@ -8484,3 +8484,29 @@ html[lang='ko'] .inspect-actions button {
     padding-inline: 2px;
   }
 }
+
+#hwm-world .w-ab {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+  color: #8fe1d7;
+  overflow-wrap: anywhere;
+}
+#hwm-world #w-profile-changes {
+  border-left: 2px solid var(--w-accent);
+  padding-left: 12px;
+}
+#hwm-world [data-w="profile-compare"]:enabled {
+  color: var(--w-accent);
+  border-color: #49867d;
+}
+@media (max-width: 420px) {
+  #hwm-world .w-dialog-end:has([data-w="profile-compare"]) {
+    gap: 5px;
+    padding-inline: 8px;
+  }
+  #hwm-world .w-dialog-end:has([data-w="profile-compare"]) button {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+}

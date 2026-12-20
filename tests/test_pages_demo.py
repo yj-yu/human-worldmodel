@@ -857,3 +857,57 @@ def test_profile_reference_bins_are_optional_and_age_matched(staged_page):
     page.keyboard.press("Escape")
     page.click("[data-w=profile]")
     assert page.input_value("#w-val-fitness") == original
+
+
+def test_compare_profiles_matches_new_events_swaps_inputs_and_restores_history(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base + "#world", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def click(action):
+        page.locator(f'[data-w="{action}"]:visible').first.click()
+
+    def values():
+        return [float(page.inner_text("#w-pair-" + side)) for side in ("before", "after")]
+
+    click("pin")
+    click("profile")
+    assert page.is_disabled("[data-w=profile-compare]")
+    page.fill("#w-val-fitness", "25")
+    assert "VO₂max" in page.inner_text("#w-profile-changes")
+    click("profile-compare")
+    assert page.inner_text("#w-pair-ref") == "설정 A"
+    assert page.get_attribute('[data-w=pair]', "aria-pressed") == "true"
+    assert page.get_attribute('[data-w=difference]', "aria-pressed") == "true"
+    assert values()[1] > values()[0]
+    click("report")
+    assert "VO₂max" in page.inner_text("#w-dialog .w-ab")
+    page.keyboard.press("Escape")
+    page.fill("#w-prompt", "실내 자전거 150W로 20분")
+    page.press("#w-prompt", "Enter")
+    assert "설정 B" in page.inner_text("#w-flags")
+    assert "설정 A" not in page.inner_text("#w-flags")
+    # A power prompt selects oxygen uptake. Both curves show exercise,
+    # with a 95% oxygen-reserve cap on profile B only.
+    assert "산소" in page.inner_text("#w-pair-name")
+    assert values() == pytest.approx([29.5, 23.9], abs=0.2)
+    before = values()
+    click("swap")
+    assert values() == before[::-1]
+    assert "설정 A" in page.inner_text("#w-flags")
+    click("unpin")
+    assert not page.is_visible("#w-pair-head")
+    click("undo")
+    assert values() == before[::-1]
+    click("undo")
+    assert values() == before
+    click("undo")
+    assert "VO₂max" in page.inner_text("#w-reference")
+    click("undo")
+    assert not page.is_visible("#w-pair-head")
+    assert page.is_visible("[data-w=unpin]")
+    assert "VO₂max" not in page.inner_text("#w-reference")

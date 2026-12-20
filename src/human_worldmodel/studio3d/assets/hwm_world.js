@@ -12,7 +12,14 @@
   const clip = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
   const endOf = (events) => Math.max(0, ...events.map((e) => e.at + (e.duration || 0)));
   const demo = () => [D.makeEvent('meal'), D.makeEvent('walk', 30, { amount: 5.5 })];
-  const zero = () => ({ events: [], pinned: null, assumed: [], example: null, shortRun: false });
+  const zero = () => ({
+    events: [],
+    pinned: null,
+    referencePerson: null,
+    assumed: [],
+    example: null,
+    shortRun: false,
+  });
   const clone = (x) => JSON.parse(JSON.stringify(x));
   function initial(payload) {
     const defaults = D.fromPayload(payload);
@@ -157,15 +164,17 @@
       );
     const powerOnly =
       st.shortRun && st.pinned?.length === 1 && st.pinned[0].kind === 'ergometer' && !st.pinned[0].rpm;
-    const ref = powerOnly
-      ? t('출력만', 'Power only')
-      : stopped
-        ? t('8분 후 정지', 'Stop at 8 min')
-        : level
-          ? t('평지 걷기', 'Level walk')
-          : st.pinned
-            ? t('고정한 기준', 'Pinned')
-            : t('휴식 기준', 'At rest');
+    const ref = st.referencePerson
+      ? t('설정 A', 'Profile A')
+      : powerOnly
+        ? t('출력만', 'Power only')
+        : stopped
+          ? t('8분 후 정지', 'Stop at 8 min')
+          : level
+            ? t('평지 걷기', 'Level walk')
+            : st.pinned
+              ? t('고정한 기준', 'Pinned')
+              : t('휴식 기준', 'At rest');
     const measured = points.some((p) => Object.hasOwn(p, k) && p.minute <= current.n);
     return `<div class="w-mainmetric" style="--tone:${palette[k]}">
       <div class="w-row">
@@ -294,6 +303,10 @@
   }
   function reference(st) {
     const { t } = st.l;
+    if (st.referencePerson)
+      return `<div class="w-row"><b>${t('두 설정 · 같은 일정', 'Profiles · same schedule')}</b>${btn('profile', t('설정 B 수정', 'Edit B'), '', 'w-text-button')}</div>
+    <p class="w-ab">A → B · ${V.profileChanges(st)}</p>
+    <div class="w-row">${btn('swap', t('설정 맞바꾸기', 'Swap profiles'), icon('swap', 15) + t('맞바꾸기', 'Swap'), 'w-inline')}${btn('unpin', t('비교 종료', 'End comparison'), '', 'w-inline')}</div>`;
     const pinned = st.pinned;
     const summary = pinned?.map((e) => st.l.eventName(e.kind) + ' ' + st.l.eventLine(e)).join(' · ');
     return `<div class="w-row"><b>${t('비교 기준', 'Compare with')}</b>${btn('pin', pinned ? t('기준 교체', 'Replace') : t('현재 조건 고정', 'Pin current'), icon('pin', 15) + (pinned ? t('기준 교체', 'Replace') : t('현재 조건 고정', 'Pin current')), 'w-text-button')}</div>
@@ -346,9 +359,39 @@
     }
     function remember(group = '') {
       if (!group || lastEdit !== group) {
-        const { events, assumed, example, pinned, start, person, minute, metric, shortRun, delta, focus } = st;
+        const {
+          events,
+          assumed,
+          example,
+          pinned,
+          referencePerson,
+          start,
+          person,
+          minute,
+          metric,
+          shortRun,
+          delta,
+          focus,
+          pair,
+          deltaBeforePair,
+        } = st;
         st.history.push(
-          clone({ events, assumed, example, pinned, start, person, minute, metric, shortRun, delta, focus }),
+          clone({
+            events,
+            assumed,
+            example,
+            pinned,
+            referencePerson,
+            start,
+            person,
+            minute,
+            metric,
+            shortRun,
+            delta,
+            focus,
+            pair,
+            deltaBeforePair: deltaBeforePair ?? delta,
+          }),
         );
         if (st.history.length > 24) st.history.shift();
       }
@@ -357,7 +400,9 @@
     function undo() {
       if (!st.history.length) return;
       lastEdit = '';
-      Object.assign(st, st.history.pop());
+      const restore = st.history.pop();
+      if (restore.pair) st.lens = null;
+      Object.assign(st, restore);
       st.part = null;
       st.editing = -1;
       message('');
@@ -393,7 +438,12 @@
       if (st.pair) {
         const k = st.metric,
           { before, after, delta: d } = V.pairedValues(k, base.data[k][m], current.data[k][m]);
-        $('pair-ref').textContent = st.pinned?.length ? t('고정한 기준', 'Pinned') : t('휴식 기준', 'Rest');
+        $('pair-current').textContent = st.referencePerson ? t('설정 B', 'Profile B') : t('현재 조건', 'Scenario');
+        $('pair-ref').textContent = st.referencePerson
+          ? t('설정 A', 'Profile A')
+          : st.pinned?.length
+            ? t('고정한 기준', 'Pinned')
+            : t('휴식 기준', 'Rest');
         $('pair-name').textContent = st.l.name(k);
         $('pair-head').style.setProperty('--tone', palette[k]);
         $('pair-before').textContent = before;
@@ -472,7 +522,7 @@
     function results() {
       $('feature').innerHTML = graphFeature(st);
       $('list').innerHTML = listMarkup(st);
-      const warnings = flags(st.l, st.result.current.flags);
+      const warnings = warningsForRuns();
       $('flags').hidden = !warnings;
       $('flags').textContent = warnings;
     }
@@ -534,6 +584,18 @@
       action('add').disabled = st.events.length >= D.maxEvents;
       action('clear').disabled = !st.events.length;
     }
+    function warningsForRuns() {
+      const { current, base } = st.result;
+      const a = flags(st.l, base.flags),
+        b = flags(st.l, current.flags);
+      if (a === b || (!st.referencePerson && !st.pinned)) return b;
+      return [
+        a && (st.referencePerson ? t('설정 A', 'Profile A') : t('기준', 'Reference')) + ' · ' + a,
+        b && (st.referencePerson ? t('설정 B', 'Profile B') : t('현재 조건', 'Scenario')) + ' · ' + b,
+      ]
+        .filter(Boolean)
+        .join(' ');
+    }
     function compute(automatic = false, edit = false) {
       clearTimeout(updateTimer);
       updateTimer = 0;
@@ -546,7 +608,14 @@
         st.shortRun = false;
       play(false);
       revision++;
-      const result = D.compare(st.person, st.events, st.pinned || [], st.start, st.shortRun ? 18 : undefined);
+      const result = D.compare(
+        st.person,
+        st.events,
+        st.referencePerson ? st.events : st.pinned || [],
+        st.start,
+        st.shortRun ? 18 : undefined,
+        st.referencePerson ?? st.person,
+      );
       st.result = result;
       if (st.pair) {
         // Start a new comparison with matched cardiac and respiratory phases.
@@ -578,6 +647,7 @@
       Object.assign(st, {
         events,
         pinned,
+        referencePerson: null,
         shortRun: !meal,
         example: null,
         editing: -1,
@@ -768,6 +838,7 @@
         part: null,
         focus: -1,
         pinned: st.pinned,
+        referencePerson: st.referencePerson,
       });
       $('prompt').value = '';
       $('append').checked = false;
@@ -780,6 +851,7 @@
       panels.close();
       remember();
       message('');
+      st.referencePerson = null;
       st.pinned = clone(st.events.filter((_, i) => i !== index));
       st.editing = -1;
       st.metric = topics[event.kind];
@@ -793,8 +865,33 @@
       query(host, '.w-right').scrollTop = 0;
       toast(st.l.eventName(event.kind) + t('만 뺀 일정과 비교합니다.', ' excluded from the reference.'));
     }
+    function changeProfile(person, paired) {
+      remember();
+      if (paired) {
+        st.referencePerson ??= clone(st.person);
+        st.pinned = null;
+        if (!st.pair) stage.command('pair');
+        st.tall = st.expanded = false;
+      } else {
+        if (st.referencePerson && st.pair) stage.command('pair');
+        st.referencePerson = null;
+      }
+      st.person = person;
+      compute();
+      if (paired) {
+        tab(compact.matches ? 'results' : 'entry');
+        toast(t('같은 일정으로 설정 A와 B를 비교합니다.', 'Comparing profiles A and B with the same events.'));
+      }
+    }
     function referenceChange(k) {
       remember();
+      if (st.referencePerson && k === 'swap') {
+        [st.referencePerson, st.person] = [st.person, st.referencePerson];
+        compute();
+        return;
+      }
+      if (k === 'unpin' && st.referencePerson && st.pair) stage.command('pair');
+      st.referencePerson = null;
       if (k === 'unpin') st.pinned = null;
       else if (k === 'pin') st.pinned = clone(st.events);
       else {
@@ -1044,12 +1141,13 @@
         values,
         add,
         applyPlan,
+        changeProfile,
+        warningsForRuns,
         replay,
         metric,
         setTime,
         play,
         graphFeature,
-        flags,
         errorText,
         rangeInput,
         eventFields,

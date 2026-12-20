@@ -454,7 +454,7 @@
 
   // An optional prior 2-minute observation, supplied separately from the
   // CSV being compared. Never consult future observations or a scenario's
-  // own output. Use the same offset for both runs and all parameter probes.
+  // own output. Use one offset per profile, fixed across parameter probes.
   function walkingOffset(person) {
     if (!person.walkReading) return 0;
     const { speed, slope, pulse } = person.walkReading;
@@ -517,10 +517,12 @@
     }
     return bands;
   }
-  function compare(person, list, reference = [], start = 480, length) {
+  function compare(person, list, reference = [], start = 480, length, referencePerson = person) {
     const n = length ?? span(list, reference);
     const current = plan(person, list, n, start);
-    const base = plan(person, reference, n, start);
+    // Each run derives its own reserve, work rate per kg and optional walking
+    // adjustment. The sensitivity envelope still describes the current run.
+    const base = plan(referencePerson, reference, n, start);
     const bands = envelope(current);
     const effects = {};
     for (const id of metricNames) {

@@ -230,7 +230,8 @@
         ${big && st.points.length ? `<div class="w-residuals">${residuals(true)}</div><p>${t('MAE는 측정값과의 평균 절대오차, 편향은 모의값에서 측정값을 뺀 평균입니다.', 'MAE is the mean absolute error against readings. Bias is the mean of model minus reading.')}</p>` : ''}
         <p>${text}</p>
         ${big ? `<p>${t('음영과 위 범위는 24가지 매개변수 변화에서 얻은 최솟값과 최댓값입니다. 개인의 예측 구간이 아닙니다.', 'Band and range show extrema from 24 parameter perturbations. They have no predictive coverage.')}</p>` : '<div id="w-effect-list"></div>'}
-        ${run.flags.length ? `<p class="w-notice">${a.flags(l, run.flags)}</p>` : ''}`,
+        ${a.warningsForRuns() ? `<p class="w-notice">${a.warningsForRuns()}</p>` : ''}
+        ${st.referencePerson ? `<p class="w-ab">A → B · ${V.profileChanges(st)}</p>` : ''}`,
         btn(
           big ? 'effects' : 'graph',
           big ? t('조건별 영향', 'Event contributions') : t('시간별 변화', 'Time course'),
@@ -273,8 +274,19 @@
         reading[n.dataset.wAnchor] = n.valueAsNumber;
       }
       $('adjust').textContent = '';
-      if (!on || dialog.querySelector('input:invalid')) return;
-      editPerson.walkReading = reading;
+      const valid = !dialog.querySelector('input:invalid');
+      if (on && valid) editPerson.walkReading = reading;
+      const base = st.referencePerson ?? st.person;
+      const different =
+        valid &&
+        (st.referencePerson ||
+          Object.keys(D.profile).some((k) => editPerson[k] !== base[k]) ||
+          JSON.stringify(editPerson.walkReading) !== JSON.stringify(base.walkReading));
+      const ab = $('profile-changes');
+      ab.hidden = !different;
+      ab.textContent = different ? 'A → B · ' + V.profileChanges(st, base, editPerson) : '';
+      dialog.querySelector('[data-w="profile-compare"]').disabled = !different;
+      if (!on || !valid) return;
       const offset = D.walkingOffset(editPerson);
       $('adjust').textContent =
         t('보행 중 보정량 ', 'Walking adjustment ') + (offset > 0 ? '+' : '') + offset.toFixed(1) + ' bpm';
@@ -296,9 +308,9 @@
       show(
         'profile',
         t('기준 설정', 'Baseline settings'),
-        `<p>${t('두 시나리오에 같은 값을 적용합니다. 입력 범위는 모형의 지원 범위입니다.', 'Both scenarios share this profile. Input limits describe the model scope.')} ${note}</p>
+        `<p>${st.referencePerson ? t('설정 B를 수정 중입니다. 비교를 계속하면 설정 A를 유지합니다. 적용을 누르면 B만 사용합니다.', 'Editing B. Keep comparing to retain A, or apply B alone.') : t('적용하면 두 일정에 같은 값을 씁니다. 설정 비교를 누르면 기존 값 A와 수정한 값 B를 같은 일정으로 비교합니다.', 'Apply uses one profile for both schedules. Compare profiles runs the current schedule with the original (A) and edited (B) settings.')} ${note}</p>
       <div class="w-profile">
-        <div class="w-fields">${fields}</div>
+        <div class="w-fields">${fields}<p id="w-profile-changes" class="w-ab"></p></div>
         <section class="w-survey">
           <div class="w-switch">
             ${btn('survey-korea', t('한국 · 체력', 'Korea · Fitness'), '', '', 'aria-pressed="true"')}
@@ -321,8 +333,14 @@
           </div>
         </section>
       </div>${referenceFields(person.walkReading)}`,
-        btn('profile-reset', t('처음 값으로', 'Restore defaults'), '', 'w-inline') +
-          ok('profile-save', t('적용', 'Apply')),
+        btn('profile-reset', t('초기값', 'Reset'), '', 'w-inline') +
+          btn(
+            'profile-compare',
+            st.referencePerson ? t('비교 유지', 'Keep A/B') : t('설정 비교', 'Compare profiles'),
+            '',
+            'w-inline',
+          ) +
+          ok('profile-save', st.referencePerson ? t('B만 적용', 'Apply B') : t('적용', 'Apply')),
         true,
       );
       survey();
@@ -701,7 +719,7 @@
           input($('val-fitness'));
         }
       } else if (k === 'profile-reset') profile(st.defaults.person);
-      else if (k === 'profile-save') {
+      else if (k === 'profile-save' || k === 'profile-compare') {
         const bad = dialog.querySelector('input:invalid');
         if (bad) {
           bad.reportValidity();
@@ -710,10 +728,8 @@
         try {
           updateAnchor();
           const person = D.personOf(editPerson);
-          a.remember();
-          st.person = person;
           close();
-          a.compute();
+          a.changeProfile(person, k === 'profile-compare');
         } catch {
           error(t('입력 범위를 확인하세요.', 'Check the input range.'));
         }

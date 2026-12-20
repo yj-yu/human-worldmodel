@@ -46,6 +46,18 @@ const user = { ...p, walkReading: { speed: 4.5, slope: 2, pulse: baseline2 + 10 
 const adjusted = D.compare(user, [uphill], [flat]);
 eq(adjusted.current.walkAdjustment, 7);
 eq(adjusted.base.walkAdjustment, 7);
+// Match the schedule while keeping resting state and calibration independent.
+const profiles = D.compare(user, [flat], [flat], 420, 60, p);
+assert.deepEqual(profiles.base, D.plan(p, [flat], 60, 420));
+assert.deepEqual(profiles.current, D.plan(user, [flat], 60, 420));
+eq(profiles.base.walkAdjustment, 0);
+eq(profiles.current.walkAdjustment, 7);
+assert.ok(profiles.effects.hr.delta > 6);
+eq(profiles.effects.oxygen.delta, 0);
+const heavier = D.compare({ ...p, mass: 80 }, [erg], [erg], 480, 60, { ...p, mass: 60 });
+assert.ok(heavier.effects.oxygen.delta < 0);
+assert.ok(heavier.effects.energy.delta > 0);
+assert.throws(() => D.compare(p, [], [], 480, 60, { mass: 0 }), /mass/);
 // The same walking offset applies to every leave-one-event-out run.
 // Removing a drink cannot make the correction disappear during the walk.
 const hydrated = D.plan(user, [flat, e('water', 5)]);
