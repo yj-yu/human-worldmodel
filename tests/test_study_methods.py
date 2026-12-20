@@ -822,3 +822,78 @@ def test_heading_and_wrapped_peak_sensitivity(monkeypatch: pytest.MonkeyPatch):
     a[1, 0] = 1
     a[76, 1] = 1
     np.testing.assert_array_equal(m["peak_shift"](a, np.roll(a, -3, axis=0)), [3, 3])
+
+
+def test_overground_contact_clock_and_speed(monkeypatch: pytest.MonkeyPatch):
+    np = pytest.importorskip("numpy")
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    m = runpy.run_path(str(tools / "overground.py"))
+    t = np.arange(175) / 100
+    row = {
+        "CONTEXTS": {"value": ["Right"] * 4 + ["Left"]},
+        "LABELS": {
+            "value": [
+                "Foot Strike2",
+                "Foot Strike1",
+                "Foot Off",
+                "Foot Off",
+                "Foot Off",
+            ]
+        },
+        "TIMES": {"value": np.array([[0] * 5, [1.45, 0.45, 0.04, 1.05, 0.71]])},
+    }
+    stride = m["events"](row, "Right")
+    assert stride == (0.45, 1.05, 1.45)
+    assert m["events"](row, "Left") is None
+    row["TIMES"]["value"][1, 2] = 0.99
+    assert m["events"](row, "Right") is None
+    mid = np.column_stack([-1300 * t, 0 * t, 870 + 6 * np.sin(t * 5)])
+    assert m["velocity"](mid, stride) == pytest.approx(4.68)
+    assert m["velocity"](-mid, stride) == pytest.approx(4.68)
+    assert np.isnan(m["velocity"](mid[:141], stride))
+    assert m["extremum"](-((t - 0.47) ** 2), 0.45, 1) == pytest.approx(0.47)
+    assert m["extremum"]((t - 1.08) ** 2, 1.05, 1, minimum=True) == pytest.approx(1.08)
+    assert m["extremum"](t, 0.45, 1) is None
+    assert m["extremum"](-(t**2), 0.05, 1) is None
+    force = np.zeros((2, 2200))
+    force[1, 660:1530] = 5
+    assert m["force_edge"](force, 0.45, off=False) == pytest.approx(0.44)
+    assert m["force_edge"](force, 1.049, off=True) == pytest.approx(1.02)
+    assert m["force_edge"](force, 1.052, off=True) is None
+    force[0, 690:1600] = 100
+    assert m["force_edge"](force, 0.45, off=False) is None
+
+
+def test_overground_timing_uses_interior_contact_and_frozen_offsets(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    np = pytest.importorskip("numpy")
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    m = runpy.run_path(str(tools / "overground.py"))
+    t = np.arange(151) / 100
+    q = {
+        "origin": np.column_stack([t * 1400, t * 0, t * 0 + 900]),
+        "force": np.zeros((2, 2300)),
+        "height": 169.0,
+        "direction": 1,
+        "right": (0.05, 0.65, 1.05),
+        "left": None,
+    }
+    q["force"][0, 75:975] = 560
+    q["force"][1, 1575:2000] = 600
+    q["xyz"] = {
+        name: q["origin"] + np.column_stack([d, t * 0, t * 0])
+        for name, d in [
+            ("R_FAL", -1000 * (t - 1.02) ** 2),
+            ("R_FM1", 500 * (t - 0.64) ** 2),
+            ("R_FM5", 400 * (t - 0.64) ** 2),
+        ]
+    }
+    r = m["measure"](q)
+    assert r["onLabel"] == pytest.approx(-30)
+    assert r["offPlate"] == pytest.approx(-10)
+    assert r["onPlateAdj"] == pytest.approx(-3.5306)
+    assert r["offLabelAdj"] == pytest.approx(-46.6071)
+    assert r["cadence"] == 120

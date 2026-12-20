@@ -53,3 +53,57 @@ metres and example magnitudes support metres. Body mass uses kg.
    equally. Use 10,000 paired participant resamples of MAE differences with
    seed 20261220. Show negative, mixed and null results. There is no test
    of disease detection, mobility impairment or individual prognosis.
+
+## Results with fixed models
+
+The release contains 1,143 walking files (241, 228, 222, 231 and 221
+in C1–5). All passed the basic clock and pelvis checks. The speed bounds
+exclude 41 fast trials from the primary cadence check. Error is predicted
+minus observed. The two numbers in each comparison are the baseline and
+the candidate MAEs, averaged first within person.
+
+| Cadence, steps/min | People | Passes | Speed only | With height | Signed error with height |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| C4 and C5, natural | 50 | 411 | 6.30 | 5.25 | −3.99 |
+| C4, comfortable | 50 | 231 | 5.12 | 3.99 | −2.69 |
+| C5, fast | 45 | 180 | 8.25 | 7.41 | −5.98 |
+| C1–3, paced | 50 | 449 | 6.33 | 5.46 | +2.52 |
+| C2, paced | 50 | 225 | 7.85 | 6.88 | +6.66 |
+| C3, paced | 50 | 222 | 4.86 | 4.04 | −1.72 |
+
+The primary mean change in MAE was −1.05 steps/min (95% interval
+−1.77 to −0.33), with 34 of 50 improving. The fixed ratio comparator
+had MAE 13.25. With left-cycle speed the two MAEs were 6.29 and
+5.28 (50 people, 414 passes). All C1 recordings fall below the planned
+pace limit except two. We omit any score based on fewer than five people.
+The tendency to underestimate at fast speeds remains.
+
+| C4 and C5 timing, ms | People | Passes | Raw MAE | Adjusted MAE | Adjusted bias | 95% interval on MAE change |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Initial contact, annotations | 50 | 452 | 32.31 | 10.25 | −4.93 | −23.60 to −20.33 |
+| Toe-off, annotations | 50 | 452 | 12.26 | 48.02 | −48.02 | +34.54 to +36.93 |
+| Initial contact, plate subset | 49 | 263 | 35.77 | 13.20 | −8.62 | −24.69 to −20.04 |
+| Toe-off, plate subset | 49 | 302 | 12.68 | 27.52 | −26.48 | +9.73 to +19.52 |
+
+The transfer helped at initial contact but moved toe-off too early.
+The plate check omitted 189 initial contacts and 150 toe-offs under
+the 30 ms matching rule. It checks only the subset in close agreement
+with the annotations. The two parts of the comparison have different
+sample compositions and may be sensitive to marker placement, threshold,
+terrain and clipping. In C1–3, initial-contact MAE against annotations
+went from 71.32 to 29.21 ms and toe-off MAE rose from 35.88 to 106.74 ms
+(691 and 688 evaluable passes). We keep the recorded overground event
+times for display and leave both treadmill equations unchanged.
+
+### Reproduction
+
+In a separate working directory install the dependencies from
+[WALKING.md](WALKING.md) and `ezc3d==1.7.3` (CPython 3.12).
+Set `tools` to the absolute path of this repository's `tools/evidence`.
+The script checks the digest and reads one recording at a time.
+
+```sh
+mkdir -p overground
+curl -fL https://ndownloader.figshare.com/files/22295019 -o overground/sch-v8.zip
+python "$tools/overground.py" overground --check
+```

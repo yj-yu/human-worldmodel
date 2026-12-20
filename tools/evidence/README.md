@@ -6,7 +6,7 @@ The study comparisons are **descriptive engineering checks**. There was no regis
 
 [Level walking](WALKING.md) covers observed cadence, indirect calorimetry, age transfer, independent force plate timings and data access.
 
-[Within-stride walking](GAIT.md) covers contact timing, joint angles, surface EMG, force and the reference anatomy.
+[Within-stride walking](GAIT.md) covers contact timing, joint angles, surface EMG, force and the reference anatomy. [Overground walking](OVERGROUND.md) tests the same cadence and contact corrections on a separate level walkway.
 
 [Sleep studies](SLEEP.md) covers Sleep Cassette EEG analysis, the frozen split, stage summaries, oral glucose tolerance trials after restricted sleep and separate reproduction steps.
 
