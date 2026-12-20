@@ -148,6 +148,7 @@ flowchart TB
 - [ADR-006: 정직한 L0–L5 정밀도 계층 및 추상 대리모델 공개 계약](docs/adr/ADR-006-honest-l0-l5-fidelity-and-abstract-surrogate-contract.md)
 - [ADR-007: 분리형 생물학적 월드모델 코어 및 Zero-PHI 텔레메트리 계약](docs/adr/ADR-007-biological-world-model-core.md)
 - [11. 내부 생물학적 월드모델 코어 설계](docs/11-biological-world-model-blueprint.md) · [12. 동료심사 의학 근거 및 문헌 매트릭스](docs/12-medical-evidence-and-literature-matrix.md) · [13. 학술 시뮬레이션 코어 & ASME V&V 40](docs/13-academic-simulation-and-vv40-protocol.md) · [ATTRIBUTION.md](ATTRIBUTION.md)
+- [14. 전신 상태 시뮬레이션의 계산식과 한계](docs/14-world-state.md) · [공개 데이터 검증 및 재현 방법](tools/evidence/README.md)
 
 ---
 
