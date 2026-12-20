@@ -243,6 +243,7 @@
         ${btn('peak', t('가장 높은 시점', 'Peak value'), t('최고', 'Peak') + ' <b>' + value(k, current.data[k][peak]) + '</b> ' + l.at(base.start, peak), 'w-peak')}
       </div>
       </div>
+      ${['breaths', 'ventilation', 'tidal', 'oxygen'].includes(k) ? btn('lung-lab', t('폐의 호흡 운동을 3D로 보기 (B)', '3D lung movement (B)'), icon('lungs', 16) + '<span>' + t('폐와 호흡', 'Lung movement') + '</span><b>' + t('3D 확대', '3D view') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
       ${['hr', 'stroke', 'flow', 'o2Pulse'].includes(k) ? btn('lv-lab', t('좌심실의 박동을 3D로 보기 (H)', '3D ventricular beat (H)'), icon('pulse', 16) + '<span>' + t('좌심실 박동', 'Ventricular beat') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${k === 'sbp' ? btn('evidence', pressureNote, '<span>' + pressureNote + '</span><b>MAE 13.2 mmHg</b>' + icon('more', 14), 'w-bp-note') : ''}
       ${['evap', 'ceiling', 'sweat', 'sweatRate'].includes(k) ? (big ? '<div data-thermal="full"></div>' : btn('heat-chart', t('열 균형 보기', 'Show heat balance'), '<div data-thermal="summary"></div>', 'w-thermal')) : ''}`;
@@ -865,7 +866,7 @@
       else if (plan.inspect != null) setTime(plan.inspect);
       query(host, '.w-left').scrollTop = 0;
       if (compact.matches) tab('results');
-      if (plan.view === 'lv-lab') return panels.open('lv-lab');
+      if (['lv-lab', 'lung-lab'].includes(plan.view)) return panels.open(plan.view);
       const amount = st.events.length;
       toast(
         t(
@@ -888,9 +889,9 @@
         const plan = useDemo ? S.ScenarioPrompt.parse(text, options) : await pack.analyze(text, options);
         if (!st.active || token !== revision || (!useDemo && text !== $('prompt').value)) return;
         if (!plan.ok) return message(errorText(plan.error, st.l));
-        if (plan.keep && plan.view === 'lv-lab') {
+        if (plan.keep && ['lv-lab', 'lung-lab'].includes(plan.view)) {
           $('prompt').value = '';
-          return panels.open('lv-lab');
+          return panels.open(plan.view);
         }
         if (append) {
           if (!plan.events.length || plan.start !== st.start)
@@ -1336,6 +1337,11 @@
         else if (st.pair) command('pair');
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        if (!e.repeat) command('lung-lab');
+        return;
+      }
       if (e.key.toLowerCase() === 'h') {
         e.preventDefault();
         if (!e.repeat) command('lv-lab');

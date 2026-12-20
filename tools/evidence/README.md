@@ -638,3 +638,27 @@ python tools/evidence/breath_volume.py --mri "$work/oa12953252.xml" \
   --toronto "$work/EPH-110-391-s001.xlsx" --knoxville "$work/cosmed.xlsx" \
   --agh "$work/agh" --check
 ```
+
+### Regional MR spirometry
+
+[Barrau, Duwat, Fetita et al., *Functional patterns of healthy human respiratory dynamics by 3D MR spirometry*](https://doi.org/10.1007/s00330-025-11838-0), *European Radiology*, online 2025, 2026 issue. Adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [open text](https://pmc.ncbi.nlm.nih.gov/articles/PMC12953252/) describes 30 volunteers recruited and 25 analyzed, ages 20–75 years, two free-breathing acquisitions per posture. Repeated acquisitions do not increase the participant count. Use the XML command above and `node tests/world_body.cjs` to check the summaries and geometry.
+
+| Quantity | Supine | Prone |
+| --- | ---: | ---: |
+| Functional residual capacity by MRI, L | 1.85 ± 0.61 | 2.02 ± 0.64 |
+| Tidal volume, mL | 397 ± 106 | 455 ± 145 |
+| Spontaneous peak expiratory flow, mL/s | 418 ± 148 | 414 ± 167 |
+| Greater tidal signal in the dependent region | Posterior +37% | Anterior +15% |
+| Interquartile range of that variation | 29% | 18% |
+
+The first three rows are means ± SD from Table 2. The regional contrasts are medians from Table 3, measured across equal-volume regions. Table 5 gives **supine** mean tidal increments of 61, 25, 125, 88 and 95 mL for the right upper, middle, lower and left upper and lower lobes. Their sum is 394 mL. The display scales them proportionally to 397 mL. It gives no lobar measurement for prone.
+
+**Model.** BodyParts3D 3.0 supplies the geometry. Spirometry measures air. We treat the increase in volume enclosed by these surfaces as a proxy for inspired volume and leave resting tissue geometry intact. Its 3.26 L envelope cannot be read as functional residual capacity. For each half-cycle the volume follows a half cosine between zero and the selected depth. The default inspiratory fraction is 0.41. The curve and the 14/min timing in the MRI example are illustrative. Published peak flow is shown separately. Values above 3 L retain their numerical readout with a warning and a capped surface.
+
+The model uses one spatial deformation for all nine meshes, including the fissures. For a volume increment D and total resting envelope V, the transverse area factor is A = 1 + 0.42 D/V. Both transverse axes scale by √A. Axial displacement is −D F/(A V) mm. The field F blends left and right axial gradients across the midline with an additional smooth oblique term on the right. Signed volume is linear in vertex heights at a fixed transverse projection. This gives five linear equations for five coefficients in supine. Scenario and treadmill modes allocate the change proportionally to resting lobe volumes. They make no posture-specific regional prediction. Color is the local volume ratio from the spatial derivative minus one, relative to end expiration. Both panels share a scale fixed across the cycle.
+
+**Regional check.** A coronal plane at z = −7.785 mm bisects the resting reference within 0.02 percentage points at both resolutions. Integrate over clipped triangle areas projected on x,z using the y component of the volume integral. The plane follows the material. Compare the fractional volume increases in the two regions.
+
+- Supine gives a posterior excess of **40.1%** after fitting the five lobar totals. The reported median is 37%. This is a consistency check on aggregates from the same study.
+- For prone, constrain only the total volume and the anterior/posterior ratio of 1.15. The displayed **15.0%** is a calibration target. Combining group means and a group median is an illustrative construction.
+- The tests independently integrate signed volumes by scalar triple products at five inflation levels for five lobes, three modes and both mesh resolutions. A numerical tolerance below 0.000001 mL checks the geometry. It says nothing about uncertainty in a real individual's tidal volume, disease, gas transport or regional mechanics. Neither texture nor local expansion colors are voxel measurements.

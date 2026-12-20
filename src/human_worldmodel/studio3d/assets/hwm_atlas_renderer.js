@@ -3030,7 +3030,15 @@
   // BodyParts3D 3.0 is a different reconstruction. Keep the nine meshes
   // together, apart from the 4.0 whole-body batches and their locator pass.
   const stationary = [0, 0, 0];
-  function pulmonaryStudy() {
+  function pulmonaryStudy(allowBase = false) {
+    // Pages ships the original parent triangles first. Standalone and
+    // atlas views keep the full stream and the pre-existing lazy decoder.
+    if (allowBase && LUNG_DATA.primary && !LUNG_DATA.complete) {
+      const variants = LUNG_INDEX.map(row => [row[10], row[11], row[7]]);
+      const reader = { read: () => LUNG_DATA.primary };
+      const { groups, parts } = decodeGeometry(LUNG_INDEX, reader, REF_INDEX.length + 1, variants);
+      return { groups, parts, motion: groups, refine: () => LUNG_DATA.refine() };
+    }
     const { groups, parts } = decodeGeometry(LUNG_INDEX, LUNG_DATA, REF_INDEX.length + 1);
     // Translation only. Separating the lobes is an exploded illustration,
     // never a respiratory cycle or a measured physical displacement.

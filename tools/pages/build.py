@@ -7,11 +7,15 @@ import base64
 import gzip
 import hashlib
 import json
-from pathlib import Path
 import re
+from pathlib import Path
 from urllib.parse import quote
 
-from human_worldmodel.studio3d import STUDIO_JS_ASSETS, build_studio_html, build_studio_payload
+from human_worldmodel.studio3d import (
+    STUDIO_JS_ASSETS,
+    build_studio_html,
+    build_studio_payload,
+)
 from human_worldmodel.studio3d.bundle import serialize_embedded_json
 
 HERE = Path(__file__).resolve().parent
@@ -57,9 +61,53 @@ REGIONS = {
 }
 
 
+def lung_pages(assets: Path, data: bytes, source: bytes) -> list[dict]:
+    """Split the packed 3.0 study at its existing subdivision boundaries.
+
+    Only the starting surfaces travel with the simulator. Offsets reassemble
+    the original stream byte-for-byte for the atlas and standalone export.
+    """
+    index = json.loads(source.split(b"const LUNG_INDEX=", 1)[1].split(b";\n", 1)[0])
+    base, extra = [], []
+    start = 0
+    for row in index:
+        end = start + row[8]
+        pos = start
+        # Match the variable-width coordinate and triangle codes in
+        # build_atlas.pack. Skip the light byte following each vertex.
+        for _ in range(row[10]):
+            for _ in range(3):
+                while data[pos] & 128:
+                    pos += 1
+                pos += 1
+            pos += 1
+        for _ in range(row[11]):
+            code = data[pos]
+            pos += 1
+            if code >= 240:
+                pair = data[pos]
+                pos += 1 + max(0, (pair & 15) - 13) + max(0, (pair >> 4) - 13)
+            pos += max(0, (code & 15) - 13)
+        if not start < pos < end:
+            raise ValueError("Missing lung subdivision data")
+        base.append((row[3], start, pos))
+        extra.append((row[3], pos, end))
+        start = end
+    if start != len(data):
+        raise ValueError("Incomplete lung index")
+
+    def page(name, ranges):
+        payload = b"".join(data[a:b] for _, a, b in ranges)
+        return {"file": publish(assets, name, payload), "ranges": ranges}
+
+    return [{**page("hwm_breath.lod", base), "primary": True}, page("hwm_lung.mesh", extra)]
+
+
 def geometry_pages(assets: Path, key: str, data: bytes, source: bytes) -> list[dict]:
+    if key == "lung":
+        return lung_pages(assets, data, source)
     if key != "body":
-        return [dict(file=publish(assets, f"hwm_{key}.mesh", data))]
+        return [{"file": publish(assets, f"hwm_{key}.mesh", data)}]
     index = json.loads(source.split(b"const REF_INDEX=", 1)[1].split(b";\n", 1)[0])
     offsets = {}
     offset = 0
@@ -82,7 +130,7 @@ def geometry_pages(assets: Path, key: str, data: bytes, source: bytes) -> list[d
     pages = []
     for region, ranges in regions.items():
         blocks = b"".join(data[start:end] for _, start, end in ranges)
-        pages.append(dict(file=publish(assets, f"hwm_{region}.mesh", blocks), ranges=ranges))
+        pages.append({"file": publish(assets, f"hwm_{region}.mesh", blocks), "ranges": ranges})
     return pages
 
 
@@ -177,7 +225,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
             prefix, encoded = data.split(lead + b'"')
             value, suffix = encoded.split(b'";', 1)
             pages = geometry_pages(assets, key, base64.b64decode(value, validate=True), prefix)
-            meshes.append(dict(script=script, field=field, key=key, pages=pages))
+            meshes.append({"script": script, "field": field, "key": key, "pages": pages})
             data = prefix + lead + f"studio.{key}Stream;".encode("ascii") + suffix
         manifest.append(publish(assets, name, data))
     if len(meshes) != len(GEOMETRY):

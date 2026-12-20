@@ -16,10 +16,11 @@
   const studio = window.HWMStudio = window.HWMStudio || {};
   const scripts = new Map();
 
-  // The Studio draws from the same index on every platform. Until it
-  // reports its first visible groups, only the scripts are necessary.
+  // Load each script and the small base surface needed for breathing.
+  // Detailed subdivisions and the rest of the atlas remain on demand.
   const pages = meshes.flatMap(mesh => mesh.pages);
-  const primarySize = files.reduce((sum, file) => sum + file[2], 0);
+  const primary = pages.filter(page => page.primary);
+  const primarySize = files.concat(primary.map(p => p.file)).reduce((sum, file) => sum + file[2], 0);
   const geometrySize = pages.reduce((sum, page) => sum + page.file[2], 0);
   const titles = {
     heart: '심장', brain: '뇌', eye: '눈', lung: '폐', renal: '신장',
@@ -168,6 +169,7 @@
         ranges.push({ start, end, page });
       }
       page.store = data => {
+        if (page.primary) mesh.stream.primary = data;
         if (!page.ranges) bytes = data;
         else {
           // Restore the original offsets even when pages arrive out of order.
@@ -188,6 +190,12 @@
       byteLength: mesh.pages.reduce((n, page) => n + page.file[2], 0),
       complete: false,
       get bytes() { return this.complete ? bytes : null; },
+      // A local study can refine its own surface without blocking the
+      // entire page or replacing the active atlas or export request.
+      async refine() {
+        await Promise.all(mesh.pages.filter(p => !p.done).map(load));
+        return this.complete;
+      },
       read(offset, size) {
         if (!this.complete && !ranges.some(r => r.page.done && offset >= r.start && offset + size <= r.end)) {
           throw Error('Atlas group is not ready');
@@ -196,7 +204,7 @@
       },
       pending(groups) {
         if (this.complete) return null;
-        const needed = groups?.length ? [...new Set(groups.map(group => byGroup.get(group)))] : mesh.pages;
+        const needed = groups?.length ? [...new Set(groups.map(group => byGroup.get(group)))] : mesh.pages.filter(p => !p.done);
         if (needed.includes(undefined)) throw Error('Unknown atlas group');
         if (needed.every(page => page.done)) return null;
         if (pending && needed.length === pending.pages.length && needed.every(page => pending.pages.includes(page))) {
@@ -269,7 +277,13 @@
     if (save) exporter.click();
   }
 
-  async function load(page) {
+  function load(page) {
+    if (!page.loading) page.task = transfer(page);
+    return page.task;
+  }
+
+  async function transfer(page) {
+    page.failed = false;
     page.loading = true;
     try {
       page.store(await source(page.file, delta => {
@@ -289,7 +303,14 @@
   try {
     for (const mesh of meshes) prepareMesh(mesh);
     pages.sort((a, b) => a.file[2] - b.file[2]);
-    const sources = await Promise.all(files.map(async file => decoder.decode(await source(file))));
+    const [sources] = await Promise.all([
+      Promise.all(files.map(async file => decoder.decode(await source(file)))),
+      Promise.all(primary.map(async page => {
+        const data = await source(page.file);
+        page.received = data.length;
+        page.store(data);
+      })),
+    ]);
     message.textContent = isWorld ? '전신 레이어와 지표 준비 중' : '조명과 단면 준비 중';
     await frame();
     window.__HWM_STUDIO_CONFIG__.publicDemo = true;
@@ -334,7 +355,7 @@
     };
     background = true;
     window.addEventListener('hashchange', update);
-    received = 0;
+    received = primary.reduce((sum, page) => sum + page.received, 0);
     progress(0);
     update();
   } catch (error) {

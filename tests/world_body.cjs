@@ -14,6 +14,8 @@ for (const file of [
   'lv',
   'lv_exercise',
   'lv_trials',
+  'breath_data',
+  'lung_model',
   'body',
 ]) {
   require(path.join(assets, 'hwm_' + file + '.js'));
@@ -556,4 +558,98 @@ for (const [axis, at] of [
   instrument.draw(angle, { ...study, reference: null, arch: [2, -2, 1, 0.66] });
   assert.notDeepEqual(noFlow, pixels);
   instrument.dispose();
+}
+
+// Integrate the actual deformed surfaces using the scalar triple product.
+// This does not depend on the signed y weights used by the calibration.
+{
+  const L = globalThis.HWMStudio.Lung;
+  const original = R.pulmonaryStudy();
+  assert.throws(() => L.breath(0, 430), RangeError);
+  assert.throws(() => L.breath(14, NaN), RangeError);
+  assert.throws(() => L.breath(14, 500, 1), RangeError);
+  for (const [rate, depth, duty] of [
+    [8, 200, 0.25],
+    [14, 397, 0.41],
+    [55, 3000, 0.6],
+  ]) {
+    const breath = L.breath(rate, depth, duty);
+    assert.equal(breath.ventilation, (depth * rate) / 1000);
+    assert.equal(L.sample(breath, 1).volume, 0);
+    assert.equal(L.sample(breath, duty).volume, depth);
+    const n = 4000;
+    let gain = 0,
+      loss = 0;
+    for (let i = 0; i < n; i++) {
+      const { volume, flow } = L.sample(breath, (i + 0.5) / n);
+      assert.ok(volume >= 0 && volume <= depth);
+      gain += (Math.max(0, flow) * breath.seconds) / n;
+      loss += (Math.min(0, flow) * breath.seconds) / n;
+    }
+    assert.ok(Math.abs(gain - depth) < 0.003 && Math.abs(loss + depth) < 0.003);
+  }
+  for (const reduced of [false, true]) {
+    const model = L.model(reduced, original);
+    assert.deepEqual(
+      model.meshes.map((m) => m.fma),
+      ['FMA7333', 'FMA7383', 'FMA7337', 'FMA7370', 'FMA7371', 'FMA7394', 'FMA7409', 'FMA66326', 'FMA66643'],
+    );
+    for (const [mode, limit] of [
+      ['free', 3000],
+      ['supine', 397],
+      ['prone', 455],
+    ]) {
+      const cal = model.setup(mode);
+      assert.ok(cal.base > 3250 && cal.base < 3270);
+      assert.ok(Math.abs(cal.posteriorBase / cal.base - 0.5) < 0.0002);
+      assert.equal(L.frame(cal, 5000).delta, 3000);
+      assert.equal(L.frame(cal, -1).delta, 0);
+      if (mode === 'supine') {
+        for (const [j, x] of [61, 25, 125, 88, 95].entries()) assert.ok(Math.abs(cal.shares[j] - x / 394) < 1e-7);
+        assert.ok(Math.abs(cal.posteriorRatio - 1.401) < 0.001);
+      } else if (mode === 'prone') {
+        assert.ok(Math.abs(1 / cal.posteriorRatio - 1.15) < 1e-8);
+      } else assert.ok(Math.abs(cal.posteriorRatio - 1) < 1e-8);
+      let minJ = 1e9,
+        maxJ = 0,
+        maxErr = 0;
+      for (const p of model.meshes.slice(0, 5)) {
+        const { positions: v, indices: f } = p.batch.geometry;
+        const w = new Float64Array((4 * v.length) / 3),
+          t = new Float64Array(v.length),
+          tmp = new Float64Array(3);
+        for (let j = 0; j < v.length; j += 3)
+          L.field(cal.a, v[j] * 1000, v[j + 1] * 1000, v[j + 2] * 1000, w, (4 * j) / 3);
+        for (const ratio of [0, 0.25, 0.5, 0.75, 1]) {
+          const frame = L.frame(cal, ratio * limit);
+          for (let j = 0; j < v.length; j += 3) {
+            const k = (4 * j) / 3;
+            L.point(v[j] * 1000, v[j + 1] * 1000, v[j + 2] * 1000, w, k, frame, tmp);
+            t[j] = tmp[0];
+            t[j + 1] = tmp[1] - 1320;
+            t[j + 2] = tmp[2];
+            const J = frame.radius ** 2 * (1 + frame.shift * w[k + 2]);
+            minJ = Math.min(minJ, J);
+            maxJ = Math.max(maxJ, J);
+          }
+          let vol = 0;
+          for (let i = 0; i < f.length; i += 3) {
+            const a = 3 * f[i],
+              b = 3 * f[i + 1],
+              c = 3 * f[i + 2];
+            for (let j = 0; j < 3; j++) {
+              const k = (j + 1) % 3,
+                r = (j + 2) % 3;
+              vol += t[a + j] * (t[b + k] * t[c + r] - t[b + r] * t[c + k]);
+            }
+          }
+          maxErr = Math.max(
+            maxErr,
+            Math.abs(vol / 6000 - model.lobes[p.id].base - ratio * limit * cal.shares[p.id]),
+          );
+        }
+      }
+      assert.ok(minJ >= 0.9999 && maxJ < 2 && maxErr < 1e-6, [reduced, mode, minJ, maxJ, maxErr].join('/'));
+    }
+  }
 }

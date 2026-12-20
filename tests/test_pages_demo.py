@@ -1611,3 +1611,113 @@ def test_respiratory_volumes_profile_and_workload_replay(staged_page):
     assert page.locator("#w-dialog .w-residual").count() == 2
     click("reading-graph-tidal")
     assert "520" in page.inner_text("#w-reading-value") or "1400" in page.inner_text("#w-reading-value")
+
+
+def test_lung_deformation_controls_and_mri_are_local(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def key(k):
+        page.locator(f'[data-lung="{k}"]').click()
+
+    def values():
+        return page.locator("#lung-values b").all_inner_texts()
+
+    page.fill("#w-prompt", "실내 자전거 100W로 5분 타고 3분 뒤 폐 움직임")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#lung-canvas canvas:visible")
+    assert page.evaluate(diag + ".minute") == 8
+    key("peak")
+    original = values()[-1]
+    key("manual")
+    page.fill("#lung-depth", "1800")
+    page.fill("#lung-rate", "27")
+    key("peak")
+    assert values() == [original, "1800"]
+    assert "48.6" in page.inner_text("#lung-measures")
+    key("stretch")
+    assert page.inner_text("#lung-ceiling") == "60%+"
+    key("start")
+    assert values() == ["0", "0"]
+    page.fill("#lung-phase", "410")
+    assert values() == [original, "1800"]
+    key("mri")
+    assert values() == ["455", "397"]
+    assert "40.1%" in page.inner_text(".lung-gravity")
+    assert "37%" in page.inner_text(".lung-gravity")
+    assert "125 ± 41" in page.inner_text("#lung-parts")
+    key("front")
+    assert values() == ["397", "455"]
+    assert "15.0%" in page.inner_text(".lung-gravity")
+    key("lobes")
+    key("split")
+    assert page.locator("[data-lung=airway]").is_disabled()
+    key("lobe-2")
+    assert "7337" in page.inner_text("#lung-part")
+    page.fill("#lung-opacity", "0")
+    page.wait_for_selector('[data-lung=split][aria-pressed=false]')
+    assert page.locator("[data-lung=airway]").is_enabled()
+    key("tissue")
+    key("run")
+    key("speed-4")
+    assert values() == ["1937", "1600"]
+    assert "77.1" in page.inner_text("#lung-run-values")
+    page.set_viewport_size({"width": 320, "height": 568})
+    key("mri")
+    assert page.locator("#w-lung").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    assert page.locator(".lung-panel").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    key("now")
+    page.fill("#lung-minute", "7")
+    page.locator('[data-w="lung-time"]').click()
+    assert page.evaluate(diag + ".minute") == 7
+    assert page.evaluate(diag + ".metric") == "tidal"
+    page.keyboard.press("b")
+    page.wait_for_selector("#lung-canvas canvas:visible")
+    assert page.input_value("#lung-minute") == "7"
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#w-lung", state="hidden")
+
+
+def test_breathing_base_is_identical_and_refinement_is_nonblocking(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.add_init_script(
+        "Object.defineProperty(navigator,'connection',{value:{saveData:true}})"
+    )
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.keyboard.press("b")
+    page.wait_for_selector("#lung-canvas canvas:visible")
+    assert not any(event.is_set() for event in started.values())
+    page.evaluate("""() => {
+        const {AtlasRenderer} = window.HWMStudio;
+        window.lobes = AtlasRenderer.pulmonaryStudy(true);
+        window.refining = Promise.all([lobes.refine(),lobes.refine()]);
+    }""")
+    page.click("[data-lung=mri]")
+    assert started["lung"].wait(10)
+    assert page.is_hidden("#opening")
+    assert page.inner_text(".lung-gravity").endswith("40.1%")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#w-lung", state="hidden")
+    hold["lung"].set()
+    assert page.evaluate("refining") == [True, True]
+    assert page.evaluate("""() => {
+        const full = HWMStudio.AtlasRenderer.pulmonaryStudy(true);
+        return !full.refine && full.parts.length === 9 && full.parts.every(p => {
+            const a=full.motion.get(p.group).geometry;
+            const b=lobes.motion.get(p.group).geometry;
+            return ['positions','indices','uvs'].every(key =>
+                a[key].length === b[key].length && a[key].every((v,i) => v===b[key][i]));
+        });
+    }""")
+    assert {key for key, flag in started.items() if flag.is_set()} == {"lung"}

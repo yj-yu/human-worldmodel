@@ -116,14 +116,17 @@
   const timing = /후에?|뒤에?|있다가|지나서|later|after(?:wards)?\b|from now/;
   const concurrent = /동안에|하면서|동시에|도중|중에|while|during|together|같이/;
   const stopped =
-    /인슐린\s*(?:맞|투|주|용|처|\d)|약물|약\s*(?:복용|먹|투여|처방)|복용|처방|약효|주사|투약|진단|치료|아프|통증|실신|흉통|가슴이\s*(?:두근|뛰)|호흡\s*곤란|심장병|당뇨|혈압약|수술|임신|질환|맥주|소주|음주|(?<![가-힣])술|에너지\s*(?:드링크|음료)|낮잠|수영|등산|계단|감기|약을\s*먹|담배|흡연|마약|코카인|\b(?:dose|medication|medicine|drugs?|alcohol|beer|wine|nicotine|smok\w*|diabet\w*|pregnan\w*|diagnos\w*|chest pain|nap|swim\w*|energy drink|hiking|faint\w*)\b/;
+    /인슐린\s*(?:맞|투|주|용|처|\d)|약물|약\s*(?:복용|먹|투여|처방)|복용|처방|약효|주사|투약|진단|치료|아프|아파|통증|실신|흉통|가슴이\s*(?:두근|뛰)|호흡\s*곤란|심장병|당뇨|혈압약|수술|임신|질환|맥주|소주|음주|(?<![가-힣])술|에너지\s*(?:드링크|음료)|낮잠|수영|등산|계단|감기|약을\s*먹|담배|흡연|마약|코카인|\b(?:dose|medication|medicine|drugs?|alcohol|beer|wine|nicotine|smok\w*|diabet\w*|pregnan\w*|diagnos\w*|pain\w*|hurts?|aching|nap|swim\w*|energy drink|hiking|faint\w*)\b/;
   const negative =
     /(?<!동)안\s*(?:먹|마|하|걷|뛰|달리|잔|자)|(?:먹|마시|걷|뛰|하|달리|자)지\s*(?:않|말)|(?<!정신)없(?:이|는)|빼고|제외|건너뛰|말고|대신|안\s*했|못\s*(?:먹|마|하|걷|뛰|달리)|\b(?:without|don't|skip(?:ped)?|never|except|instead|didn't|not|no)\b/;
   const alternatives = /[~≈～]|또는|아니면|혹은|비교|(?:\d+)\s*[-–]\s*(?:\d+)|\b(?:or|vs|versus|compare)\b/;
+  const lungView =
+    /(?:3d\s*폐|폐\s*3d|폐엽|폐(?:가|의|를|는)?\s*(?:어떻게\s*)?(?:움직|팽창|호흡|부풀|늘어|변하|변해|확대|보여|속\s*보여|어떻게\s*돼)|숨\s*쉬는\s*(?:폐|모습)|기관지(?:를|가)?\s*(?:3d|보여|구조)|\b(?:3d lungs?|lungs? in 3d|show (?:me )?(?:(?:the|my) )?lungs?|lung (?:motion|expansion|lobes?)|breathing lungs?|how (?:my |the )?lungs? (?:expand|work|move))\b)/;
   const beatView =
     /좌\s*심실|심장(?:의)?\s*(?:한\s*번의\s*)?(?:단면|박동|움직임)|(?:3d\s*심장|심장\s*3d)|\b(?:left ventricle|left ventricular (?:section|motion|volume)|beating heart|heart(?:\s*beat| in 3d| section)|3d heart|how (?:my |the )?heart beats)\b/;
   const focusWords = [
     ['stroke', beatView],
+    ['tidal', lungView],
     ['glucose', /혈당|포도당|\b(?:glucose|blood sugar)\b/],
     ['sbp', /수축기\s*(?:혈?압)?|최고\s*혈압|혈압|\b(?:sbp|bp|blood pressure|systolic pressure)\b/],
     ['stroke', /(?:1|일)\s*회\s*(?:심)?박출량|\bstroke volume\b/],
@@ -541,6 +544,9 @@
     let text = normalize(input);
     if (
       stopped.test(text) ||
+      /폐\s*(?:질환|렴|암|색전|기종|결핵)|천식|기침|쌕쌕|숨(?:이|을)?\s*(?:(?:너무|계속)\s*)?(?:찬|차|참(?:이|$)|막|가쁘|가빠|쉬기(?:가)?\s*(?:힘|어려))|호흡\s*(?:정지|부전)|\b(?:asthma|copd|dyspnea|pneumonia|breathless|wheez\w*|cough\w*|short(?:ness)? of breath|out of breath|trouble breathing|lung (?:disease|cancer))\b/.test(
+        text,
+      ) ||
       /심부전|부정맥|두근거|심근경색|심장마비|(?:심장|맥박|심박)(?:이|은|가|수)?\s*(?:갑자기|너무|빠르|빨리|천천히|불규칙|세게|멎|안\s*뛰|뛰어|뛴다)|박출[률율]|\b(?:arrhythmia|cardiac arrest|palpitations?|heart (?:attack|failure|disease)|ejection fraction|lvef|irregular heartbeat|heart (?:is )?(?:racing|pounding)|heart beats (?:fast|slow))\b/.test(
         text,
       ) ||
@@ -551,7 +557,9 @@
     // descriptions of this motion. Symptom language was checked above.
     text = text.replace(/심장(?:이|은)?\s*(?:어떻게\s*)?뛰는\s*(?:모습|지|걸|것|거|장면|과정)?/g, '심장 박동');
     const ventricle = beatView.test(text);
-    if (ventricle) text = text.replace(/3d/g, ' ');
+    const pulmonary = lungView.test(text);
+    if (ventricle && pulmonary) return fail('alternative');
+    if (ventricle || pulmonary) text = text.replace(/3d/g, pulmonary ? ' lung motion ' : ' ');
     if (negative.test(text)) return fail('negative');
     if (alternatives.test(text)) return fail('alternative');
     if (/[-−]\s*\d|[<>]|[\d.]+\s*(?:kcal|lbs?|kg|키로그램|칼로리|마일|mph|°\s*f|걸음|보\b)/.test(text))
@@ -570,6 +578,8 @@
       const after = options.after ?? 0;
       if (!tokens.length) {
         if (/운동|workout|exercise/.test(text)) return fail('movement');
+        if (pulmonary && !ventricle && !values.length && !/\d/.test(text))
+          return { ok: true, start, events: [], assumptions: [], focus: 'tidal', view: 'lung-lab', keep: true };
         if (ventricle && !values.length && !/\d/.test(text))
           return { ok: true, start, events: [], assumptions: [], focus: 'stroke', view: 'lv-lab', keep: true };
         if (/^(?:가만히\s*)?(?:휴식|쉬기|쉬면|쉬었어|공복|rest|resting)[?.! ]*$/.test(text))
@@ -649,6 +659,10 @@
         return fail('walkingBP');
       const plan = { ok: true, events, start, focus, assumptions: result.map((x) => x.assumptions) };
       if (ventricle) plan.view = 'lv-lab';
+      else if (pulmonary) {
+        if (!['tidal', 'ventilation', 'breaths'].includes(focus)) plan.focus = 'tidal';
+        plan.view = 'lung-lab';
+      }
       if (target) {
         const last = events.at(-1);
         plan.inspect = last.at + (last.duration || 0) + target.extra;

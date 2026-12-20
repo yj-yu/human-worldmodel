@@ -419,6 +419,43 @@ for (const text of ['심장이 어떻게 뛰는지 보여줘', '좌심실 3D', '
   assert.equal(result.keep, true);
   assert.deepEqual(result.events, []);
 }
+for (const text of [
+  '폐가 어떻게 움직이는지 보여줘',
+  '폐 3D',
+  '3D 폐',
+  '숨 쉬는 모습',
+  '기관지를 보여줘',
+  '내 폐 속 보여줘',
+  'show my lungs',
+  'show me breathing lungs',
+]) {
+  const result = parse(text);
+  assert.equal(result.view, 'lung-lab', text);
+  assert.equal(result.keep, true);
+  assert.deepEqual(result.events, []);
+}
+for (const [text, minute] of [
+  ['실내 자전거 100W로 5분 타고 3분 뒤 폐 움직임', 8],
+  ['walk 12 min and show lungs in 3D 3 min later', 15],
+]) {
+  const result = parse(text);
+  assert.equal(result.inspect, minute);
+  assert.equal(result.view, 'lung-lab');
+  assert.equal(result.events[0].at, 0);
+  assert.equal(result.focus, 'tidal');
+}
+for (const text of [
+  '폐가 아파요 폐 움직임 보여줘',
+  '기침 나는데 폐를 보여줘',
+  '숨이 차 폐 움직임',
+  '천식이 있는데 10분 걷고 폐 3d',
+  'lung pain show lungs',
+  'short of breath after cycling 15 min',
+  'show lungs with COPD',
+  '폐렴인데 폐 움직임',
+])
+  assert.equal(parse(text).error, 'unsupported', text);
+assert.equal(parse('show my lungs and beating heart').error, 'alternative');
 const linked = parse('실내 자전거 100W로 10분 타고 5분 후 좌심실 단면');
 assert.equal(linked.view, 'lv-lab');
 assert.equal(linked.inspect, 15);

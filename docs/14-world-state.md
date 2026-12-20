@@ -32,6 +32,15 @@ Swap interchanges A and B. **Keep A/B** retains A while editing B again. **Apply
 
 **Lens controls.** Press L or select the lens icon. Choose one of the eight tissues. Use the target button to center on a representative landmark. Drag within the rim or use the arrow keys to move it, drag outside to orbit and tap to select a structure. The magnification button cycles from 1× to 4×. The adjacent controls adjust the diameter. An independent orthographic camera follows the same pose and simulated state. At the viewport edge it keeps the full rim visible while sampling the intended ray. Sparse tissues retain faint anatomical landmarks. Color coding continues to use the whole-body signal for each layer. Press Escape to close the lens.
 
+### One breath
+
+Press **B**, choose **Layers → Lung movement** or select the lung button under a respiratory plot. “Show my lungs” keeps the active scenario and minute. “Walk 12 min and show lungs in 3D 3 min later” opens minute 15. The clock below the lungs covers seconds within a single breath. Move the minute slider to update the scenario without leaving this window. **View on body** jumps to this minute and selects tidal volume.
+
+- Choose tissue, color by lobe or map calculated expansion. Drag or use arrow keys to rotate. Select a lobe on the model or in the list. Turn down the tissue opacity to see the trachea, bronchi, pulmonary arteries (blue) and veins (red). **Spread** moves lobes apart and hides the branches.
+- **Custom** compares a chosen volume, rate and inspiratory fraction with the scenario. Both panels show the same fraction of their cycle. The right cycle sets the clock. A change in inspiratory fraction moves the peaks relative to one another. Only this window changes.
+- **Lung MRI** shows published means for supine and prone breathing, oriented in the same anatomical frame for comparison. The display assumes 14 breaths/min. **Treadmill** uses measured group-mean depth and rate at five speeds alongside the model. These views combine [study summaries](../tools/evidence/README.md#regional-mr-spirometry) with reference surfaces. They cannot reproduce a participant’s scan.
+- On Pages the base surfaces render offline once the app has opened. With WebGL, opening this lab downloads about 1.3 MB of extra subdivisions once per page when online, or on **HD** with data saving enabled. Pause and release the controls to see the fine detail. The 2D canvas backend uses the base surfaces. Standalone exports include the full anatomy.
+
 ### Left ventricle
 
 Press **H** outside text fields, select **Ventricular beat** below heart rate, stroke volume or cardiac output, or open **Layers → Ventricle**. “심장이 어떻게 뛰는지 보여줘” inspects the existing minute without scheduling a run. “실내 자전거 100W로 10분 타고 5분 후 좌심실 단면” opens the chamber at minute 15. The scenario clock pauses while the beat is open.

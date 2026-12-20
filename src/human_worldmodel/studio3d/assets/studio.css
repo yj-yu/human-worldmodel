@@ -11406,3 +11406,812 @@ html[lang='ko'] .inspect-actions button {
     font-size: 11px;
   }
 }
+
+
+
+/* Lung study, shared by desktop and touch layouts */
+#hwm-world .w-lung-open {
+  color: #7ce4dc;
+  background: #153138;
+}
+#hwm-world .w-lung-link {
+  color: #7ce4dc;
+  border-color: #23535b;
+}
+#hwm-world .w-lung-open:hover,
+#hwm-world .w-lung-link:hover {
+  background: #1b4349;
+}
+#hwm-world #w-dialog.w-lung-dialog {
+  width: min(1170px, 97vw);
+  height: min(94dvh, 912px);
+}
+#hwm-world .w-lung-dialog .w-dialog-body {
+  display: flex;
+  overflow: hidden;
+  min-height: 0;
+  padding: 0;
+}
+#w-lung {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) clamp(302px, 31vw, 354px);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'tabs tabs' 'visual panel' 'time panel';
+  color: #d7e8f3;
+  min-height: 0;
+  overflow: hidden;
+  background: #0b1824;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.lung-scroll {
+  display: contents;
+}
+.lung-switch,
+.lung-tools,
+.lung-transport,
+.lung-layers,
+.lung-jump,
+#w-lung .lung-group,
+.lung-foot,
+#w-lung h3,
+.lung-layers label,
+.lung-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#w-lung button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 6px 11px;
+  font-size: 12px;
+  background: #152a3c;
+  border: 1px solid transparent;
+  color: #b2cadd;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+#w-lung button:hover {
+  color: #e4ffff;
+  background: #22405b;
+}
+#w-lung button[aria-pressed='true'] {
+  background: #1c4548;
+  color: #88f9e8;
+  border-color: #2d605e;
+}
+#w-lung button:disabled {
+  opacity: 0.44;
+  pointer-events: none;
+}
+#w-lung .lung-group {
+  gap: 2px;
+  background: #0a1724;
+  padding: 2px;
+  border: 1px solid #294356;
+  border-radius: 9px;
+}
+#w-lung .lung-group button {
+  flex: 1;
+  background: transparent;
+  border-radius: 6px;
+}
+#w-lung .lung-group button[aria-pressed='true'] {
+  background: #293e50;
+  color: #f0f6fb;
+  border-color: #30495e;
+}
+#w-lung input[type='range'] {
+  min-width: 0;
+  width: 100%;
+  height: 24px;
+  cursor: pointer;
+  margin: 0;
+  accent-color: #6fe7d0;
+}
+.lung-switch {
+  grid-area: tabs;
+  padding: 9px 16px;
+  background: #0f202f;
+  border-bottom: 1px solid #263e51;
+}
+.lung-switch .lung-group {
+  min-width: min(460px, 58%);
+}
+.lung-visual {
+  grid-area: visual;
+  background: radial-gradient(ellipse at 50% 43%, #1b3849 0%, #0a1926 77%);
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  isolation: isolate;
+  min-height: 0;
+  min-width: 0;
+}
+.lung-visual:before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  content: '';
+  background-image:
+    linear-gradient(90deg, #85a5db14 1px, transparent 1px), linear-gradient(#85a5db14 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: linear-gradient(transparent, black 24%, black 78%, transparent);
+}
+.lung-tools {
+  padding: 12px 14px 0;
+  z-index: 1;
+}
+#w-lung .lung-tools button {
+  min-height: 28px;
+}
+#w-lung .lung-tools .lung-group:last-child button {
+  width: 32px;
+  padding: 2px;
+  font-size: 18px;
+}
+.lung-stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+#lung-canvas,
+#lung-canvas canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  touch-action: none;
+  cursor: grab;
+}
+#lung-canvas canvas {
+  pointer-events: none;
+}
+#lung-canvas:active {
+  cursor: grabbing;
+}
+#lung-tags,
+#lung-values {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+#lung-tags {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+#lung-values > div,
+#lung-tags > b {
+  flex: 1;
+  text-align: center;
+}
+#lung-tags > b {
+  text-align: left;
+  font-size: 12px;
+  color: #c1d8e7;
+  padding-left: 20px;
+  text-shadow: 1px 2px 3px #071526;
+}
+#lung-values {
+  padding: 0 0 6px;
+  color: #adcbdb;
+  font-size: 12px;
+}
+#lung-values > div + div {
+  border-left: 1px solid #315162;
+}
+#lung-values b {
+  font-size: 24px;
+  margin-left: 9px;
+  color: #7ef2d4;
+  letter-spacing: -0.03em;
+}
+#lung-values small {
+  font-size: 13px;
+}
+#lung-tags > b:not(:last-child),
+#lung-values > div:not(:last-child) b {
+  color: #82cbff;
+}
+.lung-ruler,
+#lung-key {
+  position: absolute;
+  bottom: 9px;
+  pointer-events: none;
+  font-size: 10px;
+  color: #a8c7db;
+  text-shadow: 0 1px 4px #061521;
+}
+.lung-ruler {
+  left: 20px;
+  text-align: center;
+}
+.lung-ruler i {
+  display: block;
+  border: 1px solid #8cb0bf;
+  border-top: 0;
+  height: 5px;
+  margin-bottom: 4px;
+}
+#lung-key {
+  right: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 3px;
+  width: 96px;
+}
+#lung-key i {
+  grid-column: span 3;
+  background: linear-gradient(90deg, #1a304c, #20c7c9, #ffc956);
+  border-radius: 2px;
+  height: 5px;
+  border: 1px solid #90d0ef52;
+}
+#lung-key span:nth-child(3) {
+  text-align: center;
+}
+#lung-key span:last-child {
+  text-align: right;
+}
+.lung-layers {
+  color: #b1c8d9;
+  padding: 7px 18px 10px;
+  justify-content: flex-start;
+  gap: 5px;
+  font-size: 12px;
+}
+.lung-layers i,
+#lung-parts i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dot);
+  flex: none;
+}
+#w-lung .lung-layers button {
+  min-height: 29px;
+  padding-inline: 9px;
+}
+.lung-layers label {
+  flex: 1;
+  max-width: 260px;
+  margin-left: auto;
+  white-space: nowrap;
+  padding-left: 8px;
+}
+.lung-layers output {
+  min-width: 36px;
+}
+.lung-timing {
+  grid-area: time;
+  min-width: 0;
+  padding: 12px 20px 13px;
+  border-top: 1px solid #253e50;
+}
+#lung-time {
+  margin-right: auto;
+  font-size: 12px;
+  color: #abc3d8;
+}
+#w-lung [data-lung='play'] {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  padding: 0;
+  background: #81e8cf;
+  color: #03282f;
+}
+#w-lung [data-lung='speed'] {
+  width: 45px;
+  padding-inline: 2px;
+}
+.lung-chart {
+  margin: 30px 0 5px;
+  position: relative;
+  height: clamp(50px, 8dvh, 82px);
+}
+#lung-curves,
+#lung-curves svg,
+#w-lung #lung-phase {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#lung-curves span {
+  position: absolute;
+  transform: translateX(-50%);
+  bottom: calc(100% + 3px);
+  font-size: 11px;
+  color: #91b1c8;
+}
+#lung-head {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #e6fffd;
+  box-shadow: 0 0 7px #76e3ea81;
+}
+#lung-head:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -3px;
+  border: 4px solid transparent;
+  border-top-color: #d8fffa;
+}
+#w-lung #lung-phase {
+  opacity: 0;
+  cursor: ew-resize;
+}
+.lung-chart:focus-within {
+  outline: 1px solid #75ecda;
+}
+.lung-foot {
+  color: #91aabf;
+  font-size: 11px;
+}
+.lung-panel {
+  grid-area: panel;
+  background: #10202e;
+  border-left: 1px solid #223d50;
+  overflow-y: auto;
+  min-height: 0;
+  min-width: 0;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  padding: 17px;
+}
+#w-lung h3 {
+  font-size: 14px;
+  margin: 0 0 11px;
+  font-weight: 650;
+  color: #e9f4fd;
+}
+#w-lung h3 output {
+  font-size: 12px;
+  color: #80eadd;
+  font-weight: 500;
+}
+.lung-jump {
+  gap: 6px;
+  margin-top: 7px;
+}
+#w-lung .lung-jump button {
+  flex: 1;
+  padding-inline: 5px;
+}
+.lung-row {
+  white-space: nowrap;
+  gap: 10px;
+  color: #c4dbe9;
+  min-height: 36px;
+}
+.lung-row output {
+  color: #81edd7;
+  font-weight: 600;
+  min-width: 62px;
+  text-align: right;
+}
+#w-lung small,
+#w-lung p,
+#lung-part {
+  font-size: 12px;
+  font-weight: 400;
+  color: #a4bed0;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+#w-lung p {
+  margin: 8px 0 10px;
+}
+#w-lung table {
+  border-collapse: collapse;
+  text-align: right;
+  width: 100%;
+  margin: 12px 0;
+  color: #b8cfde;
+  font-size: 12px;
+}
+#w-lung th,
+#w-lung td {
+  padding: 8px 4px;
+  border-bottom: 1px solid #263b4b;
+}
+#w-lung th {
+  background: #182d3c;
+  color: #adbfcb;
+  font-weight: 500;
+}
+#w-lung :is(th, td):first-child {
+  text-align: left;
+}
+#w-lung td:last-child {
+  color: #8beed9;
+}
+#w-lung #lung-return button {
+  width: 100%;
+  background: #193f46;
+  color: #7df2df;
+  gap: 8px;
+}
+#lung-warning {
+  color: #ffd698;
+  font-size: 12px;
+  padding-bottom: 10px;
+}
+.lung-parts {
+  border-top: 1px solid #31485a;
+  padding-top: 12px;
+  margin: 15px 0;
+}
+#w-lung .lung-parts h3 {
+  margin-bottom: 0;
+}
+#w-lung .lung-parts h3 button {
+  padding-block: 2px;
+  min-height: 25px;
+}
+#lung-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#lung-parts > small {
+  margin-bottom: 4px;
+}
+#w-lung #lung-parts button {
+  justify-content: flex-start;
+  gap: 9px;
+  width: 100%;
+  padding-block: 5px;
+}
+#w-lung #lung-parts button small {
+  margin-left: auto;
+}
+#lung-part {
+  margin-top: 8px;
+  text-align: center;
+}
+.lung-about {
+  border-top: 1px solid #2b4051;
+  margin-top: 13px;
+  padding-top: 13px;
+}
+.lung-about summary {
+  color: #8fe1da;
+  cursor: pointer;
+}
+#lung-study-note small,
+.lung-about small {
+  font-size: 11px;
+  color: #91b6c8;
+}
+
+@media (max-width: 960px), (max-height: 730px) {
+  #w-lung .lung-group button {
+    padding-inline: 7px;
+  }
+  .lung-panel {
+    padding: 14px 11px;
+  }
+  .lung-tools {
+    padding: 8px 10px 0;
+  }
+  .lung-timing {
+    padding: 9px 13px;
+  }
+  .lung-chart {
+    height: 48px;
+    margin-top: 22px;
+  }
+  .lung-layers {
+    padding: 2px 9px 8px;
+  }
+  #w-lung .lung-layers button {
+    padding-inline: 7px;
+  }
+  #lung-tags {
+    top: 6px;
+  }
+  #lung-tags > b {
+    padding-left: 10px;
+  }
+  #lung-values b {
+    font-size: 21px;
+  }
+  #lung-values small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 790px), (max-height: 565px) {
+  #hwm-world #w-dialog.w-lung-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 100dvh;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  #w-lung {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto clamp(226px, 43dvh, 460px) minmax(0, 1fr);
+    grid-template-areas: 'tabs' 'visual' 'scroll';
+  }
+  .lung-scroll {
+    display: block;
+    grid-area: scroll;
+    overflow: auto;
+    min-height: 0;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .lung-panel {
+    overflow: visible;
+    border-top: 1px solid #284253;
+    border-left: none;
+    padding: 15px 14px 30px;
+  }
+  .lung-switch {
+    padding: 6px 9px;
+  }
+  #w-lung .lung-switch button {
+    padding-inline: 8px;
+  }
+  #w-lung .lung-switch .lung-group {
+    min-width: 0;
+    flex: 1;
+  }
+  #w-lung [data-lung='pair'] span {
+    display: none;
+  }
+  .lung-ruler {
+    left: 10px;
+  }
+  #lung-key {
+    right: 10px;
+    width: 76px;
+  }
+  #lung-values b {
+    font-size: 20px;
+  }
+  #lung-values {
+    padding-bottom: 3px;
+  }
+  .lung-layers {
+    max-width: 540px;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .lung-foot {
+    font-size: 10px;
+  }
+  .lung-timing {
+    padding-inline: 15px;
+  }
+}
+@media (max-width: 445px) {
+  #w-lung button {
+    font-size: 11px;
+    padding: 4px 7px;
+    min-height: 29px;
+  }
+  #w-lung .lung-switch button {
+    padding-inline: 4px;
+  }
+  #lung-time {
+    font-size: 11px;
+  }
+  .lung-transport,
+  .lung-switch,
+  .lung-layers {
+    gap: 4px;
+  }
+  .lung-layers label {
+    gap: 4px;
+    padding-left: 2px;
+    font-size: 11px;
+  }
+  #w-lung .lung-layers button {
+    padding-inline: 6px;
+    min-height: 26px;
+  }
+  #lung-tags > b {
+    font-size: 11px;
+  }
+  #lung-values small {
+    font-size: 11px;
+  }
+  #lung-values b {
+    font-size: 18px;
+    margin-left: 3px;
+  }
+  #w-lung [data-lung='speed'] {
+    width: 37px;
+  }
+  #lung-key {
+    bottom: 1px;
+  }
+  #lung-key span,
+  .lung-ruler {
+    font-size: 9px;
+  }
+  .lung-ruler {
+    bottom: 2px;
+  }
+  #w-lung .lung-tools .lung-group:last-child button {
+    width: 26px;
+  }
+  .lung-tools {
+    padding: 6px 8px 0;
+  }
+}
+@media (max-width: 368px) {
+  #w-lung button {
+    font-size: 10px;
+  }
+  #w-lung .lung-switch button {
+    padding-inline: 1.8px;
+  }
+  #w-lung [data-lung='pair'] {
+    width: 30px;
+  }
+  .lung-switch,
+  .lung-layers {
+    padding-inline: 5px;
+  }
+  #w-lung .lung-layers button {
+    gap: 3px;
+    padding-inline: 4px;
+  }
+  .lung-layers output {
+    min-width: 27px;
+  }
+  [data-two='true'] .lung-ruler {
+    display: none;
+  }
+  [data-two='true'] #lung-tags b {
+    font-size: 10px;
+    padding-left: 5px;
+  }
+  .lung-timing {
+    padding-inline: 8px;
+  }
+  #w-lung [data-lung='play'] {
+    width: 27px;
+    height: 27px;
+    min-height: 27px;
+  }
+  #lung-time {
+    font-size: 10px;
+  }
+}
+@media (max-height: 565px) and (min-width: 600px) {
+  #w-lung {
+    grid-template-columns: 57% 43%;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: 'tabs tabs' 'visual scroll';
+  }
+  .lung-timing {
+    padding: 9px 8px;
+  }
+  #w-lung .lung-timing button {
+    font-size: 10px;
+    min-height: 28px;
+    padding: 2px 5px;
+  }
+  #lung-time {
+    font-size: 10px;
+  }
+  .lung-transport {
+    gap: 3px;
+  }
+}
+@media (max-height: 485px) and (max-width: 599px) {
+  #w-lung {
+    grid-template-rows: auto 200px auto;
+    display: block;
+    overflow: auto;
+  }
+  .lung-visual {
+    height: 230px;
+  }
+  .lung-scroll {
+    overflow: visible;
+  }
+}
+
+#w-lung [data-lung][aria-pressed] {
+  transition: none;
+}
+#lung-key {
+  padding: 4px 6px;
+  background: #071523a8;
+  border-radius: 5px;
+  column-gap: 0;
+}
+#lung-key small {
+  grid-column: span 3;
+  text-align: right;
+  color: #cfdfeb;
+  font-size: 10px;
+}
+#lung-key span:nth-child(3) {
+  text-align: left;
+}
+#lung-mid {
+  text-align: center;
+}
+.lung-gravity {
+  font-size: 12px;
+  color: #bed3df;
+  display: grid;
+  gap: 4px;
+  border-left: 2px solid #578fb0;
+  padding-left: 9px;
+}
+.lung-gravity b {
+  color: #81e8cf;
+  font-variant-numeric: tabular-nums;
+}
+.lung-gravity strong {
+  font-weight: 600;
+  color: #e3f3ff;
+  padding-bottom: 2px;
+}
+@media (max-width: 450px) {
+  #w-lung th,
+  #w-lung td {
+    font-size: 11px;
+    padding-inline: 2px;
+  }
+  #lung-key {
+    width: 80px;
+  }
+}
+
+#w-lung [data-lung='hd'] {
+  font-size: 11px;
+  color: #8ae5d6;
+  border: 1px solid #335f60;
+  padding-inline: 6px;
+  margin-left: auto;
+}
+#lung-status {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  background: #102030eb;
+  border: 1px solid #32505e;
+  border-radius: 6px;
+  padding: 4px 8px;
+  text-align: center;
+  color: #cfecf6;
+  pointer-events: none;
+  width: max-content;
+  max-width: 90%;
+}
+@media (max-width: 390px) {
+  #w-lung .lung-tools {
+    gap: 3px;
+  }
+  #w-lung [data-lung='hd'] {
+    padding-inline: 3px;
+  }
+}
