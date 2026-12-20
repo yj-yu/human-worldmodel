@@ -39,6 +39,8 @@
     eight: 8,
     nine: 9,
     ten: 10,
+    eleven: 11,
+    twelve: 12,
     fifteen: 15,
     twenty: 20,
     thirty: 30,
@@ -46,7 +48,7 @@
     sixty: 60,
   };
   const units =
-    '시간|분|잔|컵|공기|접시|개|인분|시(?!간|속)|킬로|리터|hours?|hrs?|minutes?|mins?|cups?|glasses?|bowls?';
+    '시간|분|잔|컵|공기|접시|개|인분|그릇|장|봉지|줄|상자|박스|시(?!간|속)|킬로|리터|hours?|hrs?|minutes?|mins?|cups?|glass(?:es)?|bowls?|box(?:es)?|packs?|pieces?|slices?|rolls?|bananas?|oranges?|apples?|eggs?|choco[ -]?pie';
   const numeral = new RegExp(
     '(' +
       Object.keys(numberWords)
@@ -74,6 +76,12 @@
       )
       .replace(/(\d)[‐‑–-](?=min|hour|km)/g, '$1 ')
       .replace(/반\s*시간|half an hour/g, '30분')
+      .replace(
+        /반\s*(?=공기|그릇|개|상자|박스|줄|잔|컵|장)|\bhalf (?:a |an )?(?=box|cup|glass|slice|banana|apple|egg|orange)/g,
+        '0.5 ',
+      )
+      .replace(/방광(?:을)?\s*(?:절반|반)(?:만)?\s*비(?:우|워)/g, '배뇨 50%')
+      .replace(/방광(?:을)?\s*(?:(\d+(?:\.\d+)?\s*%)\s*(?:만\s*)?)?비(?:우|워)/g, '배뇨 $1')
       .replace(numeral, (word, key, pos, str) =>
         /[a-z]/.test(key) && /[a-z]/.test(str[pos - 1] || '') ? word : numberWords[key] + ' ',
       )
@@ -86,7 +94,10 @@
       .trim();
   }
 
+  const voidWords =
+    /쉬(?:를\s*|(?=하|할|했|한|해))(?:(?:하|할|한|해|했)|(?:누|눌|보|볼))?|소변(?:을|이)?\s*(?:보(?:기|고|면|는|다|자)?|봐|봤|볼|눈|누|눌|눴|배출|가리)|배뇨(?!\s*(?:연구|논문|실측|실험실|량))|\b(?:void(?:ed|ing)?|pee(?:d|ing)?|urinat(?:e|ed|ing))\b/g;
   const actions = [
+    ['void', voidWords],
     [
       'sleep',
       /숙면|수면(?:을|시간)?|잠(?:을|이)?\s*(?:못\s*)?(?:잤|자|잔|잔다)|잤|잔다|(?:시간|분|밖에|만|정도|쯤|딱)\s*(?:못\s*)?(?:자고|자면|자서|잔|자기|잔다)|\b(?:slept|sleep(?:ing)?|last night)\b/g,
@@ -229,7 +240,7 @@
     ['ventilation', /(?:분당\s*)?(?:환기량|호흡량)|\b(?:minute ventilation|ventilation)\b/],
     ['breaths', /호흡|숨|breath/],
     ['retained', renalView],
-    ['diuresis', /소변|배뇨|이뇨|\b(?:urine|diuresis)\b/],
+    ['diuresis', /요당|당분\s*비율|소변|배뇨|이뇨|쉬를|\b(?:urine|diuresis)\b/],
     ['retained', /수분\s*(?:순변화|잔량)|남은\s*(?:물|수분)|net water|retained water/],
     ['water', /수분|탈수|hydration|fluid balance/],
     ['sweatRate', /발한(?:율|률|\s*속도)|땀(?:이)?\s*(?:나는\s*)?속도|시간당\s*땀|sweat(?:ing)?\s*rate/],
@@ -325,8 +336,19 @@
             : ['ml', n(m) * (/^(리터|lit(?:er|re)s?|l)$/.test(u) ? 1000 : 1)];
       },
     );
+    claim(/(\d+(?:\.\d+)?)\s*(?:상자|박스|box(?:es)?\b|packs?\b)/g, 'boxes', n);
     claim(
-      /(\d+(?:\.\d+)?)\s*(잔|컵|공기|접시|개|인분|장|봉지|줄|cups?|bowls?|glasses?|servings?|slices?)/g,
+      /(\d+(?:\.\d+)?)\s*(?=(?:choco[ -]?pies?|bananas?|apples?|oranges?|eggs?|boiled\s+eggs?)\b)/g,
+      'pieces',
+      n,
+    );
+    claim(
+      /(\d+(?:\.\d+)?)\s*%\s*(?=배뇨|비우|비워|만\s*비|void|pee)|(?:배뇨|방광|void|pee)\s*(?:의\s*)?(\d+(?:\.\d+)?)\s*%/g,
+      'fraction',
+      (m) => Number(m[1] || m[2]),
+    );
+    claim(
+      /(\d+(?:\.\d+)?)\s*(잔|컵|공기|접시|개|인분|그릇|장|봉지|줄|cups?|bowls?|glass(?:es)?|servings?|slices?|pieces?|rolls?)/g,
       'servings',
       (m) => [m[2], n(m)],
     );
@@ -341,7 +363,7 @@
       if (q.type === 'dose') [q.type, q.value] = q.value;
       if (q.type === 'servings') {
         const [unit, count] = q.value;
-        q.type = /잔|컵|cups?|glasses?/.test(unit) ? 'cups' : 'plates';
+        q.type = /잔|컵|cups?|glass(?:es)?/.test(unit) ? 'cups' : 'plates';
         q.value = count;
       }
       if (q.type === 'minutes') {
@@ -359,7 +381,7 @@
     // lists in either order, e.g. '60g carbs 15g fat' or '탄수 60g 지방 15g'.
     const nutrients = Array.from(
       text.matchAll(
-        /탄수(?:화물)?|단백질|지방|식이\s*섬유|\b(?:carb(?:ohydrate)?s?|protein|fat|(?:dietary\s+)?fib(?:er|re))\b/g,
+        /탄수(?:화물)?|단백질|지방|식이\s*섬유|당류|식품\s*수분|\b(?:carb(?:ohydrate)?s?|protein|fat|sugars?|moisture|(?:dietary\s+)?fib(?:er|re))\b/g,
       ),
     );
     const taken = new Set();
@@ -378,12 +400,87 @@
       if (/단백|protein/.test(key)) q.type = 'protein';
       else if (/지방|fat/.test(key)) q.type = 'fat';
       else if (/섬유|fib/.test(key)) q.type = 'fiber';
+      else if (/당류|sugar/.test(key)) q.type = 'sugars';
+      else if (/수분|moisture/.test(key)) q.type = 'moisture';
     }
     return values;
   }
 
+  // Resolve noun phrases before binding time, intensity and named nutrients.
+  // A product id selects just the facts. The same mixture can be supplied
+  // numerically. Reject ambiguous measures rather than silently choosing one.
+  const aliases = [
+    ['pie', /(?:오리온\s*)?초코\s*파이(?:\s*정(?=\s|$))?|\b(?:orion\s+)?choco[ -]?pies?\b/g],
+    ['rice', /쌀밥|흰\s*밥|백미밥|\b(?:cooked\s+)?(?:white\s+)?rice\b/g],
+    ['gimbap', /김밥|\b[kg]im(?:bap|pap)\b/g],
+    ['bibimbap', /비빔밥|\bbibimbap\b/g],
+    ['ramyeon', /라면|\b(?:ramyeon|ramen|ramyun)\b/g],
+    ['potato', /(?:찐\s*)?고구마|\b(?:steamed\s+)?sweet\s+potato(?:es)?\b/g],
+    ['bread', /(?:우유\s*)?식빵|\b(?:milk\s+bread|sliced\s+bread|toast)\b/g],
+    ['banana', /바나나|\bbananas?\b/g],
+    ['apple', /사과|\bapples?\b/g],
+    ['juice', /오렌지\s*[쥬주]스|\borange\s+juice\b/g],
+    ['orange', /오렌지|\boranges?\b/g],
+    ['egg', /(?:삶은\s*)?(?:달걀|계란)|\b(?:boiled\s+)?eggs?\b/g],
+    ['milk', /우유|\bmilk\b/g],
+    ['cola', /(?:코카\s*)?콜라|\bcola\b/g],
+  ];
+  const matchFood = (text) =>
+    aliases
+      .flatMap(([id, re]) =>
+        [...text.matchAll(re)].map((m) => ({ id, i: m.index, j: m.index + m[0].length, word: m[0] })),
+      )
+      .sort((a, b) => a.i - b.i || b.j - a.j);
+  function ingredientsIn(text, values) {
+    if (!H.Foods) return [];
+    const food = [];
+    for (const hit of matchFood(text)) {
+      if (hit.i < (food.at(-1)?.j ?? 0)) continue;
+      food.push(hit);
+    }
+    if (!food.length) return [];
+    if (
+      /무가당|저지방|무지방|제로\s*(?:콜라|음료)|콜라\s*제로|저칼로리|라면\s*(?:사리|면만)|(?:참치|치즈)\s*김밥|(?:딸기|초코|바나나)\s*우유|사과\s*주스|현미\s*쌀밥|\b(?:brown\s+rice|(?:diet|zero)\s+cola|cola\s+zero|(?:low[- ]fat|skim|chocolate|soy|oat|almond)\s+milk|apple\s+juice|fried\s+eggs?)\b/.test(
+        text,
+      )
+    )
+      throw new RangeError('food');
+    for (const q of values) {
+      if (!['g', 'ml', 'cups', 'plates', 'boxes', 'pieces'].includes(q.type)) continue;
+      const choices = [];
+      for (const foodWord of food) {
+        const ahead = q.j <= foodWord.i;
+        const gap = ahead ? text.slice(q.j, foodWord.i) : text.slice(foodWord.j, q.i);
+        if (ahead ? !/^\s*(?:of\s+)?$/.test(gap) : !/^\s*(?:(?:를|을|은|는|=|:)\s*)?$/.test(gap)) continue;
+        const liquid = H.Foods.record(foodWord.id).unit[1] === 'glass';
+        if ((q.type === 'cups' || q.type === 'ml') && !liquid) continue;
+        const cost = gap.trim() ? 1 : 0;
+        const english = /[a-z]/.test(foodWord.word);
+        choices.push({ foodWord, cost: cost + (ahead === english ? 0 : 2) });
+      }
+      choices.sort((a, b) => a.cost - b.cost);
+      const item = choices[0]?.foodWord;
+      if (!item) continue;
+      if (item.value) throw new RangeError('quantity');
+      const unit = q.type === 'g' ? 'grams' : q.type === 'ml' ? 'ml' : q.type === 'boxes' ? 'box' : 'portion';
+      item.value = H.Foods.entry(item.id, q.value, unit);
+      item.assumed = unit !== 'grams' && unit !== 'box';
+      item.i = Math.min(q.i, item.i);
+      item.j = Math.max(q.j, item.j);
+      q.type = 'label';
+    }
+    return food.map((x) => ({
+      i: x.i,
+      j: x.j,
+      kind: 'meal',
+      word: x.word,
+      fields: {},
+      items: [x.value ?? H.Foods.entry(x.id)],
+      assumed: x.assumed ?? true,
+    }));
+  }
   function mentions(text, values) {
-    const candidates = [];
+    const candidates = ingredientsIn(text, values);
     for (const [kind, pattern] of actions) {
       for (const m of text.matchAll(pattern)) {
         const i = m.index,
@@ -424,11 +521,28 @@
       const prev = result.at(-1);
       if (prev && a.i < prev.j) continue;
       if (
+        prev?.items &&
+        a.items &&
+        /^\s*(?:(?:과|와|랑|이랑|하고|에|과\s*함께|와\s*함께|and|plus|with|,|\+)\s*)?$/.test(
+          text.slice(prev.j, a.i),
+        )
+      ) {
+        prev.items.push(...a.items);
+        prev.assumed ||= a.assumed;
+        prev.j = a.j;
+        continue;
+      }
+      if (
         prev &&
         prev.kind === a.kind &&
         !cut.test(text.slice(prev.j, a.i)) &&
         (['meal', 'sleep', 'coffee', 'stress', 'heat', 'lift'].includes(a.kind) || a.i - prev.j < 4)
       ) {
+        if (prev.items && a.items) throw new RangeError('quantity');
+        if (a.items) {
+          prev.items = a.items;
+          prev.assumed = a.assumed;
+        }
         prev.word += ' ' + a.word;
         prev.j = a.j;
       } else result.push(a);
@@ -470,7 +584,7 @@
       return { extra: 0 };
     }
     values.splice(values.indexOf(q), 1);
-    return { extra: q.value };
+    return { extra: q.value, origin: q.origin };
   }
   function bind(text, tokens, values) {
     const accepts = {
@@ -479,6 +593,11 @@
       protein: ['meal'],
       fat: ['meal'],
       fiber: ['meal'],
+      sugars: ['meal'],
+      moisture: ['meal'],
+      fraction: ['void'],
+      boxes: [],
+      pieces: [],
       plates: ['meal'],
       cups: ['coffee', 'water'],
       ml: ['water'],
@@ -499,6 +618,7 @@
       minutes: ['walk', 'run', 'cycle', 'lift', 'stress', 'sleep', 'heat'],
     };
     for (const q of values) {
+      if (q.type === 'label') continue;
       if (
         q.type === 'minutes' &&
         (/^\s*(?:쉬고|쉬었다|휴식|rest)/.test(text.slice(q.j)) ||
@@ -518,6 +638,11 @@
         /^\s*(?:에\s*걸쳐|동안\s*(?:천천히\s*)?(?:먹|섭취|식사|마[시신셔실]))/.test(text.slice(q.j)) ||
         /(?:먹는\s*시간|식사\s*시간|meal duration|\bover)\s*$/.test(text.slice(0, q.i));
       if (q.type === 'minutes' && preceding?.kind === 'meal' && consumption) q.type = 'eating';
+      if (
+        q.type === 'minutes' &&
+        tokens.some((a) => a.items && a.i >= q.j && /^\s*(?:동안|에\s*걸쳐)\s*$/.test(text.slice(q.j, a.i)))
+      )
+        q.type = 'eating';
       if (q.type === 'minutes') {
         const next = tokens.find((a) => a.i >= q.j);
         const before = text.slice(0, q.i),
@@ -548,7 +673,7 @@
       const options = [];
       for (const a of tokens) {
         if (q.drink && q.drink !== a) continue;
-        if (time ? a.kind === 'sleep' : !accepts[q.type].includes(a.kind)) continue;
+        if (time ? a.kind === 'sleep' : !accepts[q.type]?.includes(a.kind)) continue;
         const behind = a.j <= q.i;
         const gap = behind ? text.slice(a.j, q.i) : text.slice(q.j, a.i);
         let cost = gap.length + (cut.test(gap) ? 100 : 0);
@@ -580,6 +705,7 @@
       if (!token) throw new RangeError('quantity');
       if (Object.hasOwn(token.fields, q.type)) throw new RangeError('quantity');
       token.fields[q.type] = q.value;
+      if (q.origin) token.origin = q.origin;
     }
   }
 
@@ -621,11 +747,20 @@
         duration = D.walkMinutes(f.steps, amount, height);
       }
       if (duration == null && f.km != null) duration = Math.round((60 * f.km) / amount);
+    } else if (kind === 'void') {
+      amount = f.fraction;
+    } else if (kind === 'meal' && a.items) {
+      if (['g', 'plates', 'protein', 'fat', 'fiber', 'moisture', 'sugars'].some((k) => f[k] != null))
+        throw new RangeError('recipe');
+      if (a.assumed) assumptions.push('portion');
+      if (f.eating == null) assumptions.push('duration');
+      if (f.gi == null) assumptions.push('gi');
+      return { event: D.makeEvent(kind, at, H.Foods.meal(a.items, f.eating, f.gi)), assumptions };
     } else if (kind === 'meal') {
       if (
         f.g == null &&
         f.plates == null &&
-        Object.keys(D.ingredients).some((k) => f[k] != null) &&
+        [...Object.keys(D.ingredients), 'sugars', 'moisture'].some((k) => f[k] != null) &&
         !/바나나|식빵|샌드위치|고구마|라면|김밥|밥|rice|banana|toast|sandwich/.test(word)
       )
         throw new RangeError('carbs');
@@ -673,6 +808,8 @@
       protein: f.protein,
       fat: f.fat,
       fiber: f.fiber,
+      sugars: f.sugars,
+      moisture: f.moisture,
     });
     return { event, assumptions };
   }
@@ -868,6 +1005,21 @@
       if (values.some((q) => q.type === 'humidity' || q.type === 'air') && !values.some((q) => q.type === 'temp'))
         return fail(values.some((q) => q.type === 'humidity') ? 'humidity' : 'air');
       const tokens = mentions(text, values);
+      const anchors = [
+        ...text.matchAll(
+          /첫\s*입(?:을\s*먹고|부터|에서)?|(?:먹기|식사)\s*시작(?:한\s*(?:지|후)|부터|에서)?|\b(?:from (?:the )?first bite|from (?:the )?start of (?:the )?meal|after (?:the )?first bite)\b/g,
+        ),
+      ];
+      for (const a of anchors) {
+        const meal = tokens.findLast((m) => m.kind === 'meal' && m.i < a.index);
+        if (!meal) return fail('time');
+        const q =
+          values.find((v) => v.i >= a.index && ['minutes', 'delay'].includes(v.type)) ??
+          values.findLast((v) => v.j <= a.index && v.type === 'delay' && v.i >= meal.j);
+        if (!q || q.origin) return fail('time');
+        q.type = 'delay';
+        q.origin = meal;
+      }
       let start = options.start ?? 480;
       const after = options.after ?? 0;
       if (renal && !/운동|workout|exercise/.test(text)) {
@@ -971,8 +1123,13 @@
         let at = cursor;
         if (f.clock != null && f.delay != null) return fail('time');
         if (f.clock != null) at = (f.clock - start + 1440) % 1440;
-        else if (f.delay != null) at += f.delay;
-        else if (
+        else if (f.delay != null) {
+          if (token.origin) {
+            const prior = result[tokens.indexOf(token.origin)];
+            if (!prior) return fail('time');
+            at = prior.event.at + f.delay;
+          } else at += f.delay;
+        } else if (
           prev &&
           (concurrent.test(bridge) || (token.kind === 'heat' && D.events[prev.kind].exercise && !cut.test(bridge)))
         )
@@ -1055,9 +1212,16 @@
         if (!['tidal', 'ventilation', 'breaths'].includes(focus)) plan.focus = 'tidal';
         plan.view = 'lung-lab';
       }
+      if (events.at(-1).kind === 'void') {
+        plan.inspect = events.at(-1).at;
+        if (!focusWords.some(([, pattern]) => pattern.test(text)) || plan.focus === 'diuresis')
+          plan.focus = 'voided';
+      }
       if (target) {
         const last = events.at(-1);
-        plan.inspect = last.at + (last.duration || 0) + target.extra;
+        plan.inspect =
+          (target.origin ? events[tokens.indexOf(target.origin)].at : last.at + (last.duration || 0)) +
+          target.extra;
         if (plan.inspect > 1440) return fail('time');
       }
       return plan;

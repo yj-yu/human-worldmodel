@@ -95,6 +95,9 @@
     oxygen: pair('산소 섭취량', 'Oxygen uptake'),
     water: pair('흡수−추가 땀', 'Absorbed − sweat'),
     diuresis: pair('추가 소변량', 'Extra urine'),
+    bladder: pair('방광에 남은 양', 'Bladder volume'),
+    voided: pair('누적 배뇨량', 'Total voided'),
+    glucoseLoss: pair('요당 생성량', 'Glucose loss'),
     retained: pair('수분 순변화', 'Net water change'),
     energy: pair('활동 에너지', 'Active energy'),
     insulin: pair('인슐린', 'Insulin'),
@@ -114,6 +117,8 @@
     protein: pair('단백질', 'Protein'),
     fat: pair('지방', 'Fat'),
     fiber: pair('식이섬유', 'Fiber'),
+    sugars: pair('당류', 'Sugars'),
+    moisture: pair('식품 수분', 'Food water'),
     walk: pair('걷기', 'Walking'),
     run: pair('달리기', 'Running'),
     cycle: pair('자전거', 'Cycling'),
@@ -184,17 +189,29 @@
       '속도·경사 또는 대사당량에서 추정한 전신 산소 소비입니다. 산소포화도와 구분하세요.',
       'Whole-body oxygen use estimated from speed and grade or metabolic equivalents. It does not measure oxygen saturation.',
     ),
+    bladder: pair(
+      '시작 시 방광량과 지연 도착한 소변에서 배뇨량을 뺀 값입니다. 지정한 배뇨 직후의 양입니다. 배뇨 시점이나 방광 용량은 예측하지 않습니다.',
+      'Initial volume plus delayed arrivals minus voids. At a void this is the volume left afterward. Timing and capacity are not predicted.',
+    ),
+    voided: pair(
+      '시작 이후 사용자가 지정한 각 배뇨량의 합입니다. 방광에 처음 있던 소변이 섞여 있습니다.',
+      'Cumulative volume of the scheduled voids, which may include pre-existing urine.',
+    ),
+    glucoseLoss: pair(
+      '시작 후 콩팥에서 재흡수되지 않은 포도당의 누적 질량입니다. 방광에 도착하기 전 시간과 초기 소변에 따라 실제 배출량과 다릅니다.',
+      'Cumulative glucose mass escaping renal reabsorption. Delay and pre-existing urine can make the mass in a void different.',
+    ),
     diuresis: pair(
       '마신 물의 흡수량이 추가 발한과 이전 배출을 넘을 때 모의한 추가 소변 생성량입니다. 평상시 소변과 화장실에 간 시각은 포함하지 않습니다. 휴식 중 집단 연구에 맞춘 실험값입니다.',
       'Modelled extra urine when water absorbed exceeds extra sweat and prior release. This experimental estimate from seated groups excludes baseline production and timing of voids.',
     ),
     retained: pair(
-      '마신 물 중 흡수된 양에서 추가 땀과 실험적으로 추정한 추가 소변량을 뺀 값입니다. 음식·기본 손실은 제외합니다. 체수분량이나 수분 섭취 권장량으로 사용할 수 없습니다.',
-      'Absorbed plain water minus extra sweat and modelled extra urine. Excludes food and basal losses. This experimental change cannot quantify total body water or drinking needs.',
+      '기록된 물과 식품 수분의 흡수량에서 추가 땀과 모의 추가 소변량을 뺀 값입니다. 평소 손실은 제외합니다. 체수분량이나 수분 섭취 권장량으로 사용할 수 없습니다.',
+      'Water absorbed from drinks and recorded food moisture minus extra sweat and modelled extra urine. Excludes basal losses. This experimental change cannot quantify total body water or drinking needs.',
     ),
     water: pair(
-      '기록한 물의 흡수량에서 추가 땀을 뺀 값입니다. 소변·음식·기본 손실을 제외하므로 탈수 정도를 뜻하지 않습니다.',
-      'Water absorbed from logged drinks minus extra sweat. Excludes urine, food and basal losses. It cannot indicate dehydration.',
+      '기록한 물과 식품 수분의 흡수량에서 추가 땀을 뺀 값입니다. 소변·기본 손실을 제외하므로 탈수 정도를 뜻하지 않습니다.',
+      'Water absorbed from drinks and recorded food moisture minus extra sweat. Excludes urine and basal losses. It cannot indicate dehydration.',
     ),
     energy: pair(
       '휴식 시 소비를 제외한 누적 활동 에너지입니다. 산소 1 L당 4.9 kcal를 가정합니다.',
@@ -258,6 +275,9 @@
     water: '#73c9ec',
     diuresis: '#f6c369',
     retained: '#71dce3',
+    bladder: '#83c7ed',
+    voided: '#69d7cb',
+    glucoseLoss: '#eeae6a',
     sweat: '#70b3df',
     steps: '#83e1c0',
     stepRate: '#8ecdf6',
@@ -285,6 +305,9 @@
     'water',
     'retained',
     'diuresis',
+    'bladder',
+    'voided',
+    'glucoseLoss',
     'insulin',
     'caffeine',
     'pressure',
@@ -308,6 +331,9 @@
     energy: 280,
     water: 430,
     diuresis: 350,
+    bladder: 350,
+    voided: 350,
+    glucoseLoss: 60,
     retained: 430,
     insulin: 22,
     caffeine: 2,
@@ -334,6 +360,9 @@
     energy: 1,
     water: 0,
     diuresis: 4,
+    bladder: 4,
+    voided: 4,
+    glucoseLoss: 4,
     retained: 0,
     insulin: 4,
     caffeine: 7,
@@ -355,7 +384,7 @@
     lift: 'hr',
     water: 'water',
     coffee: 'caffeine',
-    void: 'diuresis',
+    void: 'voided',
     sleep: 'pressure',
     heat: 'evap',
     stress: 'hr',
@@ -389,6 +418,7 @@
     const info = (key) => t(...notes[key]);
     const at = (start, n) => clock(start + n) + (start + n >= 1440 ? ' +1' : '');
     const eventLine = (e) =>
+      (e.items ? root.HWMStudio.Foods.describe(e.items, t) + ' · ' + t('탄수화물 ', 'carbs ') : '') +
       (e.kind === 'walk' ? Number(e.amount.toFixed(3)) : e.amount) +
       ' ' +
       eUnit(e.kind) +
@@ -404,7 +434,7 @@
       (e.kind === 'meal'
         ? ' · GI ' +
           Math.round(e.gi * 100) +
-          Object.keys(D.ingredients)
+          [...Object.keys(D.ingredients), ...Object.keys(D.mealDetails)]
             .filter((k) => e[k])
             .map((k) => ' · ' + name(k) + ' ' + e[k] + ' g')
             .join('')
@@ -877,7 +907,7 @@
       height = large ? 205 : 115;
     const x = (i) => (i / n) * width,
       y = (v) => height - ((v - lo) / (hi - lo)) * height;
-    const step = key === 'stepRate' ? 'ending' : key === 'evap' || key === 'ceiling';
+    const step = key === 'stepRate' ? 'ending' : ['evap', 'ceiling', 'voided', 'bladder'].includes(key);
     const path = series(values, x, y, false, step),
       ref = series(before, x, y, false, step);
     const area = series(band.high, x, y, false, step) + ' ' + series(band.low, x, y, true, step);

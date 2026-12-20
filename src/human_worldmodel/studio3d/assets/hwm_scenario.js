@@ -22,7 +22,7 @@
       return (
         Array.isArray(input) &&
         input.length === canonical.length &&
-        canonical.every((value, i) => input[i] === value)
+        canonical.every((value, i) => same(input[i], value))
       );
     if (!record(canonical)) return input === canonical;
     return (
@@ -118,7 +118,9 @@
       plan.person = D.personOf(st.person);
       if (st.referencePerson) plan.referencePerson = D.personOf(st.referencePerson);
     }
-    const output = JSON.stringify(plan, null, 2) + '\n';
+    const pretty = JSON.stringify(plan, null, 2) + '\n';
+    // A full pair may contain 32 meals with multiple ingredients.
+    const output = pretty.length > maxBytes ? JSON.stringify(plan) + '\n' : pretty;
     parse(output);
     return output;
   }

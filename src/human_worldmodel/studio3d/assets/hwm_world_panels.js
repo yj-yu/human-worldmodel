@@ -18,7 +18,7 @@
     const head = ['minute', 'time', 'day'];
     // Preserve earlier column positions even when related metrics are
     // grouped together in the on-screen list.
-    const added = ['diuresis', 'retained'];
+    const added = ['diuresis', 'retained', 'bladder', 'voided', 'glucoseLoss'];
     const columns = metrics.filter((k) => !added.includes(k)).concat(added);
     for (const k of columns) {
       const suffix = '_' + k + '_' + unit(k).replaceAll('/', '_per_').replace('µ', 'u');

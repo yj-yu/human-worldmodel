@@ -1195,3 +1195,32 @@ def test_meal_specific_appearance_and_systemic_glucose_are_distinct(monkeypatch)
     assert all(values[0] == pytest.approx(0) for values in masses["profiles"].values())
     assert masses["model"]["total"] < 60
     assert masses["model"]["rate"][0] == 0
+
+
+def test_food_entries_check_identity_unit_and_missing_composition():
+    food = runpy.run_path(
+        str(Path(__file__).resolve().parents[1] / "tools/evidence/food_facts.py")
+    )
+    parse = food["values"]
+    head = "<div>Test food (주)오리온 총 내용량 468g 영양성분 함량 기준량 100g</div>"
+    body = "".join(
+        f"<i>영양성분</i>{label}<i>100g당 함량</i>{i}{unit}&nbsp;"
+        for (label, unit), i in zip(
+            food["FIELDS"].values(), [180, 40, 10, 4, 5, 3, 47, 20], strict=True
+        )
+    )
+    data = parse(head + body, "Test food", "R1")
+    assert data["sugars"] == 10 and data["fiber"] == 3 and data["sodium"] == 20
+    partial = body.replace("식이섬유", "other").replace("수분", "other")
+    assert parse(head + partial, "Test food", "P1")["fiber"] is None
+    for bad in [
+        head + partial,
+        head + body.replace("20㎎", "20g"),
+        head + body.replace("10g", "39g"),
+        head + body + body,
+        head.replace("100g", "20g") + body,
+    ]:
+        with pytest.raises(ValueError):
+            parse(bad, "Test food", "R1")
+    with pytest.raises(ValueError):
+        parse(head + body, "Other food", "R1")

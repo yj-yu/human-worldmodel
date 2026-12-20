@@ -85,6 +85,11 @@
     fat: range(0, 90, 0, 'g', 0.5),
     fiber: range(0, 50, 0, 'g', 0.5),
   };
+  const mealDetails = {
+    sugars: range(0, 360, 0, 'g', 0.1),
+    moisture: range(0, 1500, 0, 'g', 0.1),
+  };
+  const composition = { ...ingredients, ...mealDetails };
   // Energy delivery limit for an explicitly specified carbohydrate solution.
   // The midpoint is a scenario setting, not an individual measurement.
   const drinkRate = range(1, 4, 2.5, 'kcal/min', 0.1);
@@ -104,7 +109,7 @@
     active: range(2, 100, 20, '/min', 0.1),
   };
   const events = {
-    meal: range(1, 360, 60, 'g'),
+    meal: range(0.1, 360, 60, 'g', 0.1),
     walk: { ...range(1.6, 6.5, 4.8, 'km/h', 0.1), duration: 30, exercise: true },
     run: { ...range(6, 20, 9, 'km/h', 0.1), duration: 30, exercise: true },
     cycle: { ...range(8, 38, 18, 'km/h', 0.1), duration: 40, exercise: true },
@@ -142,6 +147,9 @@
     steps: ['steps', 0],
     diuresis: ['mL', 0],
     retained: ['mL', 0],
+    bladder: ['mL', 0],
+    voided: ['mL', 0],
+    glucoseLoss: ['mg', 1],
   };
   const metricNames = Object.keys(metrics);
   const maxEvents = 16;
@@ -241,17 +249,21 @@
         !within(changes.drinkRate, drinkRate) ||
         changes.duration === 0 ||
         (changes.gi !== undefined && changes.gi !== 1) ||
-        Object.keys(ingredients).some((k) => changes[k] !== undefined)
+        Object.keys(composition).some((k) => changes[k] !== undefined)
       )
         throw new RangeError('drink');
       e.drinkRate = changes.drinkRate;
       e.duration ??= 5;
     }
     if (kind === 'meal') e.gi = changes.gi === undefined ? (e.drinkRate ? 1 : 0.65) : changes.gi;
-    for (const key of Object.keys(ingredients)) {
+    for (const key of Object.keys(composition)) {
       if (changes[key] === undefined) continue;
       if (kind !== 'meal') throw new RangeError('composition');
       e[key] = changes[key];
+    }
+    if (changes.items !== undefined) {
+      if (kind !== 'meal' || !studio.Foods) throw new RangeError('food');
+      e.items = studio.Foods.check(e, changes.items);
     }
     return e;
   }
@@ -267,10 +279,11 @@
       if (kind === 'walk' && e.amount < 2 && e.grade > 0) throw new RangeError('slowGrade');
       if (kind === 'meal' && !(Number.isFinite(e.gi) && e.gi >= 0.35 && e.gi <= 1)) throw new RangeError('gi');
       if (kind === 'meal') {
-        for (const [key, limits] of Object.entries(ingredients)) {
+        for (const [key, limits] of Object.entries(composition)) {
           if (key in e && !within(e[key], limits)) throw new RangeError('composition');
         }
         if (e.fiber >= amount) throw new RangeError('fiber');
+        if ((e.sugars ?? 0) + (e.fiber ?? 0) > amount + 1e-9) throw new RangeError('sugars');
       }
       if (spec.duration && !(Number.isInteger(duration) && duration >= 1 && duration <= maxDuration(kind)))
         throw new RangeError('duration');
@@ -529,6 +542,11 @@
       // Evaluate signed changes at the very same four RK stages as G and I.
       // Index m ends the interval (m-1,m]. No differentiation of rounded
       // endpoints, and no attribution to an organ-specific tracer flux.
+      if (renal) {
+        const w = weight / 6;
+        renal.filtered[interval + 1] += w * g * rate;
+        renal.excreted[interval + 1] += w * excreted;
+      }
       if (audit) {
         const m = interval + 1,
           w = weight / 6;
@@ -538,10 +556,6 @@
         audit.exercise[m] -= w * exercise * g;
         audit.walking[m] -= w * walking;
         audit.excess[m] -= w * excess;
-        if (renal) {
-          renal.filtered[m] += w * g * rate;
-          renal.excreted[m] += w * excreted;
-        }
         audit.buffer[m] += w * guard;
         audit.stress[m] += w * stress;
         audit.release[m] += w * release;
@@ -862,6 +876,30 @@
       intake[t + 1] = initial + rate;
       absorbed[t + 1] = approach(absorbed[t], initial, 18) + rate * fromRate;
     }
+    // Include explicitly reported moisture once. This is an exploratory
+    // estimate, with a slower time constant for mixed food. No conversion
+    // from kcal, product identity or the total mass of a food to water.
+    for (const e of events) {
+      if (e.kind !== 'meal' || !e.moisture) continue;
+      const tau = 18 * mealKinetics(e).factor,
+        linear = 1 + tau * Math.expm1(-1 / tau);
+      let consumed = 0,
+        moved = 0;
+      for (let t = e.at; t < n; t++) {
+        const age = t - e.at;
+        const rate = e.duration
+          ? age < e.duration
+            ? e.moisture / e.duration
+            : 0
+          : age < pulse.length
+            ? (e.moisture * pulse[age]) / integral
+            : 0;
+        moved = approach(moved, consumed, tau) + rate * linear;
+        consumed += rate;
+        intake[t + 1] += consumed;
+        absorbed[t + 1] += moved;
+      }
+    }
     return { intake, absorbed };
   }
 
@@ -952,7 +990,8 @@
       warmth = 0,
       sweating = 0,
       secretion = 0;
-    const plain = drinking(drinks, n);
+    const waterInput = drinking(list, n);
+    if (meals.some((e) => e.moisture)) flags.add('foodWater');
     let pulse = hr + loss * 0.7,
       extra = 0;
     const priorPressure = sleepSeries(nights).at(-1).wake;
@@ -968,7 +1007,7 @@
           e.duration,
         );
       const activation = concentration ** 1.4 / (concentration ** 1.4 + 2.5 ** 1.4);
-      const absorbed = plain.absorbed[t];
+      const absorbed = waterInput.absorbed[t];
       const shortfall = positive(sweating - absorbed) / (mass * 10);
       const o2 = uptake * capacity;
       data.hr[t] = pulse;
@@ -1002,7 +1041,7 @@
       data.water[t] = absorbed - sweating;
       if (t) {
         data.diuresis[t] = urineStep(data.water[t - 1], data.water[t], data.diuresis[t - 1], v.clearance);
-        if (plain.intake[t] - plain.intake[Math.max(0, t - 30)] > 1000.000001) flags.add('waterRate');
+        if (waterInput.intake[t] - waterInput.intake[Math.max(0, t - 30)] > 1000.000001) flags.add('waterRate');
       }
       data.retained[t] = data.water[t] - data.diuresis[t];
       data.sweat[t] = sweating;
@@ -1064,6 +1103,7 @@
       reactivity[t] = 0.32 * stimulus * (v.reactivity ?? 1);
     }
     const si = (v.si ?? 1) * (1 - loss * 0.035);
+    const flux = { filtered: new Float64Array(n + 1), excreted: new Float64Array(n + 1) };
     const sugars = glucoseTrace(
       person,
       meals,
@@ -1077,11 +1117,29 @@
       walkTarget,
       audit?.rows,
       audit?.terms,
-      audit?.renal,
+      flux,
     );
+    const renal = bladder(person, list, n, data, flux);
+    if (audit) audit.renal = renal;
+    data.bladder = renal.volume;
+    for (let t = 0; t <= n; t++) {
+      data.voided[t] = (t ? data.voided[t - 1] : 0) + renal.voided[t];
+      data.glucoseLoss[t] = (t ? data.glucoseLoss[t - 1] : 0) + renal.excreted[t];
+    }
+    if (renal.beforeVolume.some((v) => v > 600)) flags.add('bladderRange');
     if (sugars.glucose.some((g) => g < 70 || g > 200)) flags.add('glucose');
     Object.assign(data, sugars);
-    return { data, flags: Array.from(flags), n, start, person, events: list, walkAdjustment, cycleAdjustment };
+    return {
+      data,
+      samples: renal.samples,
+      flags: Array.from(flags),
+      n,
+      start,
+      person,
+      events: list,
+      walkAdjustment,
+      cycleAdjustment,
+    };
   }
 
   // An optional prior 2-minute observation, supplied separately from the
@@ -1225,13 +1283,9 @@
     );
     const series = (keys) => Object.fromEntries(keys.map((k) => [k, new Float64Array(n + 1)]));
     const terms = series([...glucoseTerms, ...insulinTerms]);
-    const flux = series(['filtered', 'excreted']);
-    const { data } = simulate(subject, list, n, start, {}, walkingOffset(subject), cycleOffset(subject), {
-      rows,
-      terms,
-      renal: flux,
-    });
-    const renal = bladder(subject, list, n, data, flux);
+    const audit = { rows, terms };
+    simulate(subject, list, n, start, {}, walkingOffset(subject), cycleOffset(subject), audit);
+    const { renal } = audit;
     const totals = ['consumed', 'stomach', 'intestine', 'absorbed'];
     const mass = series([...totals, 'systemic', 'systemicRate']);
     for (const row of rows) {
@@ -1412,6 +1466,7 @@
     grade,
     rpm,
     ingredients,
+    mealDetails,
     kidney,
     renalLimits,
     filtrationAt,

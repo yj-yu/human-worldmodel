@@ -79,7 +79,7 @@
      ]
        .map(([a, k]) => `<div>${a}<strong id="wr-${k}"></strong></div>`)
        .join('')}</div>
-     <p>${t('물의 흡수량에서 추가 땀과 추가 소변을 뺀 모의값입니다. 음식과 평소 손실은 제외합니다.', 'Net change is plain water absorbed less extra sweat and urine. Excludes food and usual losses.')}</p>
+     <p>${t('기록한 물과 식품 수분의 흡수량에서 추가 땀과 추가 소변을 뺀 모의값입니다. 평소 손실은 제외합니다.', 'Net change includes drinks and logged food moisture, less extra sweat and urine. Usual losses are excluded.')}</p>
      <div class="wr-section">
        <div class="wr-study-title"><span>${t('방광에 모인 양', 'Collected volume')}</span>${btn('void', t('지금 비우기', 'Empty now'))}</div>
        ${adjust('rate', t('배경값', 'Base'), 'mL/min', 0, 4, 0.001)}
@@ -254,7 +254,7 @@
       water = D.drinking(run.events, run.n);
       show($('example'), source === 2);
       show($('fast'), run.flags.includes('waterRate'));
-      show($('nodrink'), !run.events.some((e) => e.kind === 'water'));
+      show($('nodrink'), !run.events.some((e) => e.kind === 'water' || e.moisture));
       setValue('dose', dose);
       setValue('duration', duration);
       select('source', source, 3);

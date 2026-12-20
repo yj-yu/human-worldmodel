@@ -246,6 +246,16 @@ The interactive pathway deliberately differs in the following ways.
 3. Sleep shortfall reduces the insulin sensitivity coefficient by 3.5% per hour below the eight-hour reference. A stress response adds at most 0.32 mg/dL per minute to the nominal input. Both terms are exploratory couplings.
 4. Values outside the model's working range are marked. Neither excursions nor their timing are calibrated to an individual's glucose response.
 
+#### Ingredients and water in food
+
+The [nutrition table and portion rules](../tools/evidence/FOODS.md)
+supply numeric meal parameters. The solver uses the same equations for
+hand-entered compositions. Sugar is within total carbohydrate. Source
+energy and sodium are labels only. Reported moisture enters at the same
+times as the meal, with a first-order water uptake time of 18 minutes
+multiplied by the mixed-meal delay factor. This extrapolates beyond the
+plain-water studies. Water readings below include this extra, explicit input.
+
 #### Liquid carbohydrates and mass conservation
 
 The optional carbohydrate drink takes 1–120 minutes. It uses GI 100 and routes all carbohydrate through the rapid compartment. It excludes fat, fiber and protein. At the nominal sensitivity setting the unconstrained stomach outflow of drink j is uⱼ = 0.078 × liquid grams per minute. For the chosen energy limit Rⱼ (1–4 kcal/min, default 2.5), outflow is uⱼ divided by max(1, Σ 4 uᵢ / Rᵢ). This shares one capacity among drinks. Mixed meals retain their own kinetics. Water volume, concentration, gastric hormones and disease effects are outside this model.
@@ -297,10 +307,26 @@ The signed result can be negative. Release stops at zero surplus.
 The 113 min clearance estimate comes from one group of 12 seated adults.
 The [water study checks](../tools/evidence/WATER.md) include large
 errors in other groups. These experimental values do not change the
-heart rate calculation. No background volume taken from NHANES is
-added to a user scenario. The extra outputs are included in summaries,
+heart rate calculation. The separately modelled background below does
+not change extra urine or net water change. The extra outputs are included in summaries,
 sensitivity bands and CSV comparisons. They cannot establish total
 hydration, a safe drinking rate or the need for treatment.
+
+### Timed urine samples
+
+The [renal glucose balance](../tools/evidence/RENAL_GLUCOSE.md) tracks
+urine in transit, existing bladder contents and the fraction emptied at
+each scheduled void. The three new time series are `bladder` (mL left
+after any void at t), `voided` (cumulative mL since the start including any
+retained initial urine voided since then) and `glucoseLoss` (cumulative mg
+excreted by the kidneys since the start, before transit). They follow the
+previous columns in CSV downloads. The sample card instead shows glucose
+mass and concentration in a particular void. Its clock identifies which
+sample is shown. Bladder capacity and the timing of voids are unspecified.
+The scenario defaults to an experimental glucose balance. Archived
+research comparisons without renal settings preserve prior glucose
+dynamics and compute the urinary output separately. The model overestimated
+median excretion in a high-glucose clamp by about twofold.
 
 ### Kidneys and bladder
 

@@ -154,6 +154,22 @@
         '단백질 0–120g, 지방 0–90g, 식이섬유 0–50g 범위로 입력하세요.',
         'Use 0–120 g protein, 0–90 g fat and 0–50 g fiber.',
       ),
+      food: t(
+        '등록된 식품과 다른 제품입니다. 영양성분을 직접 입력하세요.',
+        'This food or variant is not listed. Enter its nutrient amounts.',
+      ),
+      foodUnit: t(
+        '먹는 부분의 중량을 1–2,000 g으로 입력하세요. 상자는 포장 수량이 있는 식품에만 적용됩니다.',
+        'Use an edible weight of 1–2,000 g. Boxes need a known pack size.',
+      ),
+      recipe: t(
+        '식품 중량과 영양성분 직접 입력은 따로 사용하세요.',
+        'Enter food weight or a full nutrient profile separately.',
+      ),
+      sugars: t(
+        '당류와 식이섬유의 합은 총 탄수화물 이하여야 합니다.',
+        'Sugar plus fiber cannot exceed total carbohydrate.',
+      ),
       fiber: t('식이섬유는 총 탄수화물보다 적게 입력하세요.', 'Fiber must be less than total carbohydrate.'),
       gi: t('혈당지수는 35–100 사이로 설정하세요.', 'Set glycemic index between 35 and 100.'),
       long: t('한 번에 480자까지 입력할 수 있습니다.', 'Use up to 480 characters.'),
@@ -183,6 +199,14 @@
       glucose: t(
         '혈당이 모형을 검토한 구간을 벗어납니다. 고혈당 실험에서 포도당 배설량은 관측 중앙값의 약 2배로 계산됐습니다.',
         'Glucose exceeds the model’s scope. At high glucose the estimated excretion rate was about twice a clamp study median.',
+      ),
+      bladderRange: t(
+        '방광의 모의 체적이 600 mL를 넘습니다. 배뇨 시점은 자동으로 정해지지 않습니다.',
+        'Modeled contents exceed 600 mL. Voids must be specified.',
+      ),
+      foodWater: t(
+        '표시된 식품 수분을 더했습니다. 음식 속 물의 흡수 속도는 가정입니다.',
+        'Includes reported food moisture. Its absorption speed is assumed.',
       ),
       mealRange: t(
         '한 끼 탄수화물이 160 g을 넘습니다. 혈당과 요당은 실험 범위 밖의 가상 계산입니다.',
@@ -229,6 +253,30 @@
       ${btn('zoomtime-next', t('다음 구간으로 이동', 'Move to next window'), icon('right', 14))}
     </div>`;
   }
+  function specimen(st) {
+    const { t, at } = st.l;
+    const list = st.result.current.samples;
+    if (!list.length) return '';
+    const prior = list.findLast((s) => s.at <= st.minute);
+    const sample = prior || list[0],
+      { mgDl, weightVolumePct } = sample;
+    const fmt = (v) => (v === null ? '—' : Number(v.toPrecision(3)));
+    const field = (key, v, u) => `<div><small>${key}</small><b>${fmt(v)}</b> ${u}</div>`;
+    const tag = prior
+      ? sample.at === st.minute
+        ? t('현재 배뇨', 'Current void')
+        : t('직전 배뇨', 'Last void')
+      : t('다음 배뇨', 'Next void');
+    return `<button type="button" data-w="sample-time-${sample.at}" class="w-specimen-row">
+      <span>${icon('void', 15)}${tag} · ${at(st.start, sample.at)}<strong>${t('모의 검체', 'Simulated')}</strong></span>
+      <div class="w-specimen-grid">${field(t('배출량', 'Voided'), sample.ml, 'mL')}
+        ${field(t('남은 양', 'Remaining'), sample.remaining, 'mL')}
+        ${field(t('포도당', 'Glucose'), sample.mg, 'mg')}
+        ${field(t('요당 농도', 'Concentration'), mgDl, 'mg/dL')}</div>
+      <span>${t('배뇨 전', 'Before')} ${fmt(sample.ml + sample.remaining)} mL<strong>${weightVolumePct === null ? t('검체 없음', 'No sample') : fmt(weightVolumePct) + '% w/v'}</strong></span>
+    </button>`;
+  }
+
   function graphFeature(st, big = false) {
     const { l, result, metric: k, points } = st,
       { t, name } = l;
@@ -269,7 +317,13 @@
     const pressureNote = hasWalk
       ? t('걷기만 반영 · 검증 오차와 범위', 'Walk only · Errors and scope')
       : t('걷기가 없어 안정값만 표시합니다.', 'No walk. Showing rest only.');
-    return `<div class="w-mainmetric" style="--tone:${palette[k]}">
+    const showSample =
+      !big &&
+      current.samples.length &&
+      ['voided', 'bladder', 'glucoseLoss', 'glucose', 'diuresis', 'water', 'retained', 'gut', 'insulin'].includes(
+        k,
+      );
+    return `${showSample ? '<div id="w-specimen"></div>' : ''}<div class="w-mainmetric" style="--tone:${palette[k]}">
       <div class="w-row">
         ${big ? '<strong style="color:var(--tone)">' + name(k) + '</strong>' : '<button type="button" class="w-chosen" data-w="metric-menu">' + name(k) + icon('down', 14) + '</button>'}
         ${big ? '' : tool('graph', t('그래프 확대', 'Expand chart'), 'focus')}
@@ -317,11 +371,13 @@
     const labels = {
       gi: 'GI',
       amount:
-        kind === 'ergometer'
-          ? t('출력', 'power')
-          : D.events[kind]?.exercise && kind !== 'lift'
-            ? t('속도', 'speed')
-            : t('강도', 'intensity'),
+        kind === 'void'
+          ? t('비울 비율', 'fraction emptied')
+          : kind === 'ergometer'
+            ? t('출력', 'power')
+            : D.events[kind]?.exercise && kind !== 'lift'
+              ? t('속도', 'speed')
+              : t('강도', 'intensity'),
       portion: t('섭취량', 'amount'),
       duration: t('시간', 'duration'),
     };
@@ -342,13 +398,53 @@
       ' g'
     );
   }
+  function recipe(e, l) {
+    const { t, name } = l,
+      F = S.Foods;
+    const food = F.record(e.items?.at(-1)?.id ?? F.labels[0]);
+    const summary = e.items ? F.total(e.items) : null;
+    const rows = (e.items || [])
+      .map(({ id, grams }, idx) => {
+        const row = F.record(id);
+        return `<div class="w-food-item"><div><b>${t(...row.name)}</b>
+        <small>${grams} g · ${row.code}</small></div>
+        ${tool('food-minus-' + idx, t('식품 빼기', 'Remove food') + ' · ' + t(...row.name), 'close')}</div>`;
+      })
+      .join('');
+    const source = t('식품의약품안전처 식품영양성분 DB · 국립식량과학원', 'MFDS Food Nutrients DB · NICS');
+    return `<details class="w-food" ${summary ? 'open' : ''}>
+      <summary>${t('식품으로 입력', 'Choose foods')}<span>${summary ? summary.weight + ' g' : F.labels.length + t('종', ' foods')}</span></summary>
+      ${rows}
+      ${
+        summary
+          ? `<p class="w-food-total">${t('성분표 환산', 'Label estimate')} · ${summary.kcal.toLocaleString('en-US')} kcal · ${t('나트륨', 'Na')} ${summary.sodium} mg
+      ${summary.missing.length ? ' <br>' + t('미기재 항목 제외', 'Missing values omitted') + ' · ' + summary.missing.map(name).join(', ') : ''}</p>`
+          : ''
+      }
+      <div class="w-food-pick">
+        <select aria-label="${t('식품 선택', 'Food')}" id="w-food-select">${F.labels.map((id) => `<option value="${id}" ${F.record(id) === food ? 'selected' : ''}>${t(...F.record(id).name)}</option>`).join('')}</select>
+        <label><input type="number" id="w-food-mass" min="1" max="2000" step="0.01" value="${food.grams}" aria-label="${t('먹는 중량', 'Edible weight')} (g)"> g</label>
+      </div>
+      <div class="w-food-presets">${foodPresets(food, t)}</div>
+      <div class="w-food-actions">${btn('food-use', t('선택한 식품으로 교체', 'Replace meal'), t('이 식품으로 교체', 'Replace meal'))}
+      ${summary && e.items.length < F.limit ? btn('food-more', t('같은 식사에 식품 추가', 'Add to this meal'), '+ ' + t('함께 먹기', 'Add')) : ''}</div>
+      <p>${source}. ${t('간식은 제조사 12개입 기준입니다. 한 개·한 그릇의 중량과 섭취 시간은 바꿀 수 있습니다. 영양성분을 직접 바꾸면 식품명은 해제됩니다.', 'Pack size follows the 12-piece Orion label. Portion weight and duration are editable. Editing individual nutrients detaches the label.')}</p>
+    </details>`;
+  }
+  function foodPresets(food, t) {
+    const single = t(...food.unit);
+    const one = t('1' + single, '1 ' + single) + ' · ' + food.grams + ' g';
+    const pack = food.box ? t('한 상자', 'Box') + ' · ' + food.grams * food.box + ' g' : '';
+    return btn('food-single', one, one) + (pack ? btn('food-box', pack, pack) : '');
+  }
+
   function ingredients(e, l) {
     const { t, name } = l;
-    const keys = Object.keys(D.ingredients);
+    const keys = [...Object.keys(D.ingredients), ...Object.keys(D.mealDetails)];
     return `<details class="w-ingredients" ${keys.some((k) => e[k]) ? 'open' : ''}>
        <summary>${t('식사 구성 · 선택', 'Meal composition · optional')}</summary>
-       <p>${t('총 탄수화물에 포함된 식이섬유를 입력합니다. 미입력 성분은 계산에서 제외합니다.', 'Enter fiber included in total carbohydrate. Unreported nutrients have no effect.')}</p>
-       ${keys.map((k) => rangeInput(k, name(k), D.ingredients[k], e[k] ?? 0)).join('')}
+       <p>${t('당류와 식이섬유는 총 탄수화물에 포함됩니다. 당류를 더하거나 별도로 흡수시키지 않습니다. 미입력 성분은 계산에서 제외합니다.', 'Sugar and fiber are within total carbohydrate. Sugar is counted once with no separate uptake. Missing values have no effect.')}</p>
+       ${keys.map((k) => rangeInput(k, name(k), D.ingredients[k] ?? D.mealDetails[k], e[k] ?? 0)).join('')}
        <output>${available(e, t)}</output>
        <p>${t('성분에 따라 흡수 속도를 달리하는 가설입니다. 공개 데이터에서 식사별로 오차가 줄거나 늘었습니다.', 'Composition changes absorption timing under a working assumption. Errors improved for some meals and worsened for others.')}</p>
      </details>`;
@@ -358,7 +454,7 @@
     const active = !!e.drinkRate;
     return `<div class="w-cadence">
       <label><input type="checkbox" id="w-as-liquid" ${active ? 'checked' : ''}> ${t('탄수화물 음료 · 실험', 'Carb drink · experimental')}</label>
-      <p>${active ? t('포도당 기준 GI 100입니다. 배출 상한은 위에서 장으로 이동하는 탄수화물의 열량입니다. 실제 배출 속도와 다를 수 있습니다.', 'GI 100. This limit is the energy passing from stomach to intestine. The actual rate can differ.') : t('선택하면 GI 100으로 바꾸고 지방·단백질·식이섬유를 제외합니다. 실행 취소로 복원할 수 있습니다.', 'Selecting this sets GI to 100 and removes fat, protein and fiber. Undo restores them.')}</p>
+      <p>${active ? t('포도당 기준 GI 100입니다. 배출 상한은 위에서 장으로 이동하는 탄수화물의 열량입니다. 실제 배출 속도와 다를 수 있습니다.', 'GI 100. This limit is the energy passing from stomach to intestine. The actual rate can differ.') : t('선택하면 GI 100으로 바꾸고 식품 정보와 기타 성분을 제외합니다. 실행 취소로 복원할 수 있습니다.', 'Selecting this sets GI to 100 and removes foods and other nutrients. Undo restores them.')}</p>
       ${active ? rangeInput('drinkRate', t('위 배출 상한', 'Gastric limit'), D.drinkRate, e.drinkRate) : rangeInput('gi', t('혈당지수', 'Glycemic index'), { min: 35, max: 100 }, Math.round(e.gi * 100), 'GI') + ingredients(e, l)}
       </div>`;
   }
@@ -400,6 +496,7 @@
             : eventName(e.kind);
     return `<div class="w-fields">
       ${e.kind === 'sleep' ? '' : `<label class="w-row">${t('시작 시각', 'Start time')} <span id="w-next-day">${start + e.at >= 1440 ? t('다음 날', 'Next day') : ''}</span><input type="time" id="w-event-clock" value="${clock(start + e.at)}" required></label>`}
+      ${e.kind === 'meal' && !e.drinkRate ? recipe(e, l) : ''}
       ${rangeInput('amount', amountLabel, spec, Number(e.amount.toFixed(3)), eUnit(e.kind))}
       ${e.kind === 'sleep' ? btn('sleep-log', t('지난 수면 기록', 'Past nights'), icon('sleep', 14) + t('여러 날 수면 편집', 'Edit more nights') + icon('more', 14), 'w-log-edit') : ''}
       ${'grade' in e ? rangeInput('grade', t('오르막 경사', 'Uphill grade'), D.grade, Number(e.grade.toFixed(2))) : ''}
@@ -441,7 +538,7 @@
           <button type="button" data-w="edit-${i}" class="w-event-edit" aria-expanded="${editing === i}">
             <span><strong>${title}</strong> <time>${e.kind === 'sleep' ? t('전날', 'Prior') : at(start, e.at)}</time></span>
             <span class="w-event-text">${eventLine(e)}</span>
-            ${e.kind === 'void' ? `<small class="w-assumed w-sample">${sampleText(st, i)}</small>` : ''}
+            ${e.kind === 'void' ? `<small class="w-assumed w-void-sample">${sampleText(st, i)}</small>` : ''}
             ${defaults ? `<small class="w-assumed">${defaults}</small>` : ''}
             ${icon(editing === i ? 'up' : 'edit', 14)}
           </button>${tool('delete-' + i, title + ' ' + t('삭제', 'remove'), 'close')}
@@ -633,6 +730,15 @@
     function values() {
       const { minute: m, result, events } = st;
       const { current, base } = result;
+      const sample = $('specimen');
+      if (sample) {
+        const position = current.samples.filter((s) => s.at <= m).length;
+        const mark = position + '-' + (current.samples[position - 1]?.at === m);
+        if (sample.dataset.mark !== mark) {
+          sample.dataset.mark = mark;
+          sample.innerHTML = specimen(st);
+        }
+      }
       // The pair header and selected metric card share the displayed
       // precision and subtraction. Integrals and plots use the raw values.
       const paired = st.pair
@@ -846,9 +952,9 @@
         st.referencePerson ?? st.person,
       );
       st.result = result;
-      st.collection = st.events.some((e) => e.kind === 'void') ? D.metabolism(result.current).renal : null;
+      st.collection = result.current.samples.length ? result.current : null;
       if (edit)
-        for (const label of host.querySelectorAll('.w-sample'))
+        for (const label of host.querySelectorAll('.w-void-sample'))
           label.textContent = sampleText(st, Number(label.closest('[data-item]').dataset.item));
       if (!['all', '30', '120'].includes(st.plotMode)) st.plotMode = 'auto';
       if (st.pair) {
@@ -1102,7 +1208,65 @@
       values();
       if (!close) query(host, '[data-item="' + index + '"]').scrollIntoView({ block: 'nearest' });
     }
+    function foodSelect(k) {
+      const i = st.editing;
+      const old = st.events[i];
+      if (old?.kind !== 'meal' || old.drinkRate) return;
+      const F = S.Foods;
+      const pick = $('food-select'),
+        input = $('food-mass');
+      const food = F.record(pick.value);
+      if (k === 'food-box' || k === 'food-single') {
+        input.value = food.grams * (k === 'food-box' ? food.box : 1);
+        return;
+      }
+      const entry = pick.closest('.w-event');
+      const invalid = query(entry, '.w-invalid');
+      let next,
+        reset = false;
+      try {
+        let items = old.items?.slice() ?? [];
+        if (k.startsWith('food-minus-')) {
+          items.splice(Number(k.slice(11)), 1);
+          reset = !items.length;
+        } else {
+          const add = F.entry(pick.value, input.valueAsNumber, 'grams');
+          items = k === 'food-more' ? [...items, add] : [add];
+        }
+        // Preserve a manually chosen intake window and GI. The default
+        // window may be recomputed as the mass of the meal changes.
+        const guessed = st.assumed[i] || [];
+        const duration = guessed.includes('duration') ? undefined : old.duration;
+        next = reset ? D.makeEvent('meal', old.at) : D.makeEvent('meal', old.at, F.meal(items, duration, old.gi));
+        D.check(st.events.map((e, j) => (i === j ? next : e)));
+      } catch (err) {
+        invalid.hidden = false;
+        invalid.textContent = errorText(err.message, st.l);
+        return;
+      }
+      remember();
+      st.example = null;
+      st.events[i] = next;
+      st.assumed[i] = reset
+        ? ['gi', 'portion']
+        : [
+            ...(st.assumed[i] || []).filter((k) => k === 'gi' || k === 'duration'),
+            ...(!old.duration && !st.assumed[i]?.includes('duration') ? ['duration'] : []),
+          ];
+      st.metric = 'glucose';
+      st.minute = next.at + (next.duration || 0) + 30;
+      compute();
+      $('food-select')?.focus({ preventScroll: true });
+    }
     function onEdit(input) {
+      if (input.closest('.w-food')) {
+        if (input.id === 'w-food-select') {
+          const food = S.Foods.record(input.value);
+          $('food-mass').value = food.grams;
+          query(input.closest('.w-food'), '.w-food-presets').innerHTML = foodPresets(food, t);
+        }
+        return;
+      }
       const entry = input.closest('.w-event');
       if (!entry) return;
       const index = Number(entry.dataset.item);
@@ -1161,6 +1325,7 @@
       )
         delete next.duration;
       else next[key] = key === 'gi' ? numeric / 100 : numeric;
+      if (next.items && S.Foods.fields.includes(key) && next[key] !== old[key]) delete next.items;
       const updated = st.events.slice();
       updated[index] = next;
       try {
@@ -1183,10 +1348,11 @@
       remember(togglingCadence || changingCost ? '' : index + key);
       st.example = null;
       st.events = updated;
+      if (old.items && !next.items) query(entry, '.w-food').outerHTML = recipe(next, st.l);
       if (st.assumed[index]) {
         const field = key === 'amount' && ['water', 'meal', 'coffee'].includes(old.kind) ? 'portion' : key;
         st.assumed[index] = st.assumed[index].filter((k) => k !== field);
-        const note = query(entry, '.w-assumed');
+        const note = query(entry, '.w-assumed:not(.w-void-sample)');
         if (note) note.textContent = assumption(st.assumed[index], old.kind, st.l);
       }
       const editingSweat =
@@ -1500,6 +1666,8 @@
     }
     function command(k, node) {
       if (updateTimer) compute(false, true);
+      if (k.startsWith('sample-time-')) return setTime(Number(k.slice(12)));
+      if (k.startsWith('food-')) return foodSelect(k);
       if (k === 'stride') play(false);
       if (k === 'stride-study' || (k === 'gait-lab' && st.stride)) {
         const stride = stage.info().stride;

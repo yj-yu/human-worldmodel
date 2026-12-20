@@ -388,7 +388,8 @@
         [4, 'FJ2564', 0, 0.094],
         [1, 'FJ1433M', 1, 0.044],
       ];
-      if (st.metric === 'diuresis') pts[2] = [4, 'FJ3147', 0, 0.065];
+      if (['bladder', 'voided'].includes(st.metric)) pts[2] = [4, 'FJ3149', 0, 0.05];
+      if (st.metric === 'diuresis' || st.metric === 'glucoseLoss') pts[2] = [4, 'FJ3147', 0, 0.065];
       if (st.metric === 'pressure') pts[0] = [3, 'FJ1833', 0, 0.041];
       if (st.metric === 'sbp') pts[3] = [7, 'FJ2219', 1, -0.095];
       else if (metricLayer[st.metric] === 7) pts[3] = [7, 'FJ3427', 1, -0.1];

@@ -372,7 +372,7 @@ def test_whole_body_before_optional_downloads_with_mobile_layers_and_atlas_retur
     assert info["active"] and info["parts"] > 2100 and info["frames"] > 0
     assert info["minute"] == 45 and info["model"] == "idle"
     assert page.locator("#w-pins button:visible").count() == 4
-    assert page.locator("#w-list .w-metric").count() == 24
+    assert page.locator("#w-list .w-metric").count() == 27
     page.click('[data-w=tab-layers]:visible')
     assert page.locator("[data-opacity]").count() == 8
     assert page.evaluate("""() => document.querySelector('#w-surface').getBoundingClientRect().bottom
@@ -645,7 +645,10 @@ def test_peak_report_and_single_event_counterfactual_work_offline(staged_page):
     assert page.locator(".w-brief-button time").count() == 2
     click("report")
     times = page.locator(".w-impact time").all_inner_texts()
-    assert len(times) == 20
+    assert len(times) == 21
+    assert page.locator("[data-w=report-go-glucoseLoss]").count() == 1
+    for k in ("bladder", "voided"):
+        assert not page.locator(f"[data-w=report-go-{k}]").count()
     # Walking changes the net water balance via sweat. With no drinking,
     # there is no positive surplus to trigger extra urine production.
     assert not page.locator("[data-w=report-go-diuresis]").count()
@@ -681,7 +684,7 @@ def test_peak_report_and_single_event_counterfactual_work_offline(staged_page):
     click("tab-results")
     click("report")
     assert page.locator(".w-impact").count() == 0
-    assert "0/24" in page.inner_text(".w-report-title")
+    assert "0/27" in page.inner_text(".w-report-title")
     click("omit-0")
     click("tab-entry")
     assert "5.5" in page.inner_text("#w-reference")
@@ -1861,7 +1864,7 @@ def test_offline_scenario_files_round_trip_profiles_and_preserve_csv(staged_page
     page.check("#w-csv-delta")
     extended = download("csv-download")
     rows = list(csv.DictReader(io.StringIO(extended.decode("utf-8-sig"))))
-    assert len(rows[0]) == 123
+    assert len(rows[0]) == 3 + 5 * 27
     assert "delta_glucose_mg_per_dL" not in original.decode("utf-8-sig")
     for i in [0, 20, 30, 45, 120, 180]:
         row = rows[i]
@@ -2589,9 +2592,14 @@ def test_plain_water_input_numerical_edit_snapshot_and_mass_csv(staged_page):
     with page.expect_download() as report:
         click("csv-download")
     rows = list(csv.DictReader(io.StringIO(report.value.path().read_text(encoding="utf-8-sig"))))
-    assert len(rows[0]) == 99
-    assert list(rows[0])[-8] == "model_diuresis_mL"
-    assert list(rows[0])[-4] == "model_retained_mL"
+    assert len(rows[0]) == 3 + 4 * 27
+    assert list(rows[0])[91] == "model_diuresis_mL"
+    assert list(rows[0])[95] == "model_retained_mL"
+    assert list(rows[0])[99] == "model_bladder_mL"
+    assert list(rows[0])[103] == "model_voided_mL"
+    assert list(rows[0])[107] == "model_glucoseLoss_mg"
+    assert float(rows[60]["model_bladder_mL"]) > 100
+    assert float(rows[60]["model_voided_mL"]) == 0
     assert float(rows[60]["model_retained_mL"]) > 0
     assert float(rows[180]["model_diuresis_mL"]) > float(rows[60]["model_diuresis_mL"])
     for row in rows:
@@ -2936,3 +2944,61 @@ def test_bootstrap_rejects_corrupt_bytes_and_keeps_other_packs_on_retry(staged_p
     page.fill("#w-prompt", "문헌 검색 수면")
     page.press("#w-prompt", "Enter")
     page.wait_for_selector("#w-sources")
+
+
+def test_nutrient_sums_and_timed_collection_on_a_phone_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def click(key):
+        page.locator(f'[data-w="{key}"]:visible').first.click()
+
+    def enter(prompt):
+        page.fill("#w-prompt", prompt)
+        page.press("#w-prompt", "Enter")
+        page.wait_for_selector("#w-specimen", state="attached")
+
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+    enter("초코파이 한상자 먹고 한시간뒤에 쉬를 할때 상태에 따라 당분 비율까지")
+    page.wait_for_selector(".w-specimen-row:visible")
+    assert page.evaluate(diag + ".minute") == 80
+    assert page.evaluate(diag + ".metric") == "voided"
+    sample = page.inner_text("#w-specimen")
+    assert "164" in sample and "% w/v" in sample and "mg/dL" in sample
+    assert "160 g" in page.inner_text("#w-flags")
+    assert page.locator(".w-specimen-row").evaluate("e=>e.scrollWidth<=e.offsetWidth+1")
+    page.fill("#w-track input", "70")
+    assert "다음 배뇨" in page.inner_text("#w-specimen")
+    click("sample-time-80")
+    assert page.evaluate(diag + ".minute") == 80
+    click("tab-entry")
+    assert "당류 168 g" in page.inner_text("#w-events")
+    assert page.locator(".w-void-sample").evaluate("e=>e.offsetWidth>85 && e.scrollHeight<=e.offsetHeight+1")
+    click("edit-0")
+    assert "P103-103020500-0053" in page.inner_text(".w-food")
+    assert "미기재" in page.inner_text(".w-food")
+    page.select_option("#w-food-select", "apple")
+    assert page.input_value("#w-food-mass") == "180"
+    click("food-more")
+    assert page.locator(".w-food-item").count() == 2
+    assert "325.1" in page.input_value("#w-val-amount")
+    assert page.locator(".w-food").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    click("food-minus-1")
+    assert page.input_value("#w-val-amount") == "300"
+    page.fill("#w-val-amount", "210")
+    assert page.locator(".w-food-item").count() == 0
+    page.wait_for_function(
+        "s=>document.querySelector('#w-specimen')?.innerText.includes('mg/dL') && "
+        "document.querySelector('#w-specimen').innerText!==s", arg=sample
+    )
+    click("edit-0")
+    click("edit-1")
+    page.fill("#w-val-amount", "50")
+    page.wait_for_function("document.querySelector('.w-void-sample').innerText.includes('82 mL')")
+    click("tab-results")
+    assert "82" in page.inner_text("#w-specimen")

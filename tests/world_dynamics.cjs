@@ -1,5 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
+require('../src/human_worldmodel/studio3d/assets/hwm_food_data.js');
+require('../src/human_worldmodel/studio3d/assets/hwm_foods.js');
 require('../src/human_worldmodel/studio3d/assets/hwm_dynamics.js');
 const D = globalThis.HWMStudio.Dynamics;
 const p = D.personOf();
@@ -948,8 +950,11 @@ require('../src/human_worldmodel/studio3d/assets/hwm_world_view.js');
   assert.deepEqual(early.glucose.slice(0, 16), regular.glucose.slice(0, 16));
   assert.ok(early.glucose[30] < regular.glucose[30] - 10);
   assert.ok(early.glucose[75] > regular.glucose[75]);
+  // Trace renal excretion changes with circulating glucose.
+  assert.deepEqual(early.glucoseLoss.slice(0, 16), regular.glucoseLoss.slice(0, 16));
+  assert.ok(early.glucoseLoss[30] < regular.glucoseLoss[30]);
   for (const key of Object.keys(early))
-    if (!['glucose', 'insulin'].includes(key)) assert.deepEqual(early[key], regular[key]);
+    if (!['glucose', 'insulin', 'glucoseLoss'].includes(key)) assert.deepEqual(early[key], regular[key]);
   const split = plan([timed, { ...walk, duration: 5 }, { ...walk, at: 20, duration: 25 }]);
   assert.deepEqual(early.glucose, split.glucose);
   const faster = plan([{ ...standard, duration: 1 }]);
@@ -1876,7 +1881,19 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
   eq(z.residual, 0);
   eq(b.volume[129], b.incoming[129]);
   const noVoid = D.plan({ renal }, events.slice(0, 2));
-  assert.deepEqual(noVoid.data, run.data);
+  for (const key of Object.keys(D.metrics)) {
+    if (!['bladder', 'voided'].includes(key)) assert.deepEqual(noVoid.data[key], run.data[key]);
+    else assert.deepEqual(noVoid.data[key].slice(0, 80), run.data[key].slice(0, 80));
+  }
+  assert.deepEqual(run.data.bladder, b.volume);
+  assert.deepEqual(run.samples, b.samples);
+  eq(run.data.voided[80], a.ml);
+  eq(run.data.voided[128], a.ml + z.ml);
+  eq(
+    run.data.glucoseLoss[128],
+    b.excreted.slice(0, 129).reduce((s, q) => s + q, 0),
+  );
+  eq(noVoid.data.voided.at(-1), 0);
   assert.deepEqual(D.metabolism(noVoid).renal.beforeMass.slice(0, 81), b.beforeMass.slice(0, 81));
   const empty = D.metabolism(D.plan({ renal: { initial: 0, delay: 0 } }, [e('void', 0), e('void', 1)])).renal;
   assert.equal(empty.samples[0].mgDl, null);
@@ -1917,4 +1934,146 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
     [{ ...lunch, amount: 400 }],
   ])
     assert.throws(() => D.check(invalid), RangeError);
+}
+
+// Nouns supply label facts, never an action-specific response curve.
+{
+  const { Foods: F, ScenarioFile: File } = globalThis.HWMStudio;
+  assert.equal(F.labels.length, 14);
+  const one = F.entry('pie'),
+    pack = F.entry('pie', 1, 'box');
+  assert.deepEqual(pack, F.entry('pie', 12));
+  assert.deepEqual(pack, F.entry('pie', 468, 'grams'));
+  assert.equal(one.grams, 39);
+  assert.deepEqual(F.total([pack]).missing, ['fiber', 'moisture']);
+  const recipe = F.meal([pack]);
+  assert.deepEqual(recipe, {
+    amount: 300,
+    sugars: 168,
+    protein: 24,
+    fat: 84,
+    duration: 20,
+    gi: 0.65,
+    items: [pack],
+  });
+  const meal = e('meal', 0, recipe),
+    voidAt = e('void', 80);
+  for (const raw of [
+    '초코파이 한상자 먹고 한시간뒤에 쉬를 할때 상태에 따라 당분 비율까지 맞추고 내부 시뮬까지 되면 재밌겠다',
+    '초코파이 12개를 20분 동안 먹고 1시간 후에 소변 볼 때 요당 농도',
+    '20분 동안 오리온 초코파이 468g을 먹고 1시간 후 배뇨',
+    'eat a box of choco pies then pee an hour later',
+    'eat twelve choco pies over 20 minutes and void 60 min later',
+  ]) {
+    const out = parse(raw);
+    assert.ok(out.ok, raw);
+    assert.deepEqual(out.events, [meal, voidAt], raw);
+    assert.equal(out.inspect, 80);
+    assert.equal(out.focus, 'voided');
+  }
+  const shortcut = parse('초코파이 한 박스를 먹기 시작한 지 60분 후에 소변을 봐');
+  assert.equal(shortcut.inspect, 60);
+  assert.deepEqual(shortcut.events, [meal, e('void', 60)]);
+  assert.equal(parse('초코파이 20분 동안 먹고 첫 입부터 1시간 뒤 혈당').inspect, 60);
+  assert.deepEqual(parse('소변을 보고 40분 후 50% 배뇨').events, [e('void'), e('void', 40, { amount: 50 })]);
+  assert.deepEqual(parse('한 시간 후에 방광 50%만 비워줘').events, [e('void', 60, { amount: 50 })]);
+  const custom = parse('탄수화물 300g 당류 168g 단백질 24g 지방 84g 20분 동안 먹고 한 시간 뒤에 배뇨');
+  assert.deepEqual(custom.events, [
+    e('meal', 0, { amount: 300, sugars: 168, protein: 24, fat: 84, duration: 20 }),
+    voidAt,
+  ]);
+  const person = { renal: { threshold: 171, initial: 30, concentration: 9 } };
+  const answered = D.plan(person, [meal, voidAt]);
+  const numeric = D.plan(person, custom.events);
+  assert.deepEqual(answered.data, numeric.data);
+  assert.deepEqual(answered.samples, numeric.samples);
+  // A sugar label is a subset of total carbohydrate, with no second dose.
+  assert.deepEqual(D.plan(person, [{ ...custom.events[0], sugars: 0 }, voidAt]).data, numeric.data);
+  const combined = parse('쌀밥 200g과 계란 두 개를 15분 동안 먹고 물 250ml, 20분 뒤 걷기 30분, 10분 뒤 배뇨');
+  const items = [F.entry('rice', 200, 'grams'), F.entry('egg', 2)];
+  assert.deepEqual(combined.events, [
+    e('meal', 0, F.meal(items, 15)),
+    e('water', 15, { amount: 250 }),
+    e('walk', 35),
+    e('void', 75),
+  ]);
+  assert.deepEqual(
+    parse('eat 100 g apple, 2 eggs and a glass of milk over 15 minutes, then void 50% after 1 hour').events,
+    [
+      e('meal', 0, F.meal([F.entry('apple', 100, 'grams'), F.entry('egg', 2), F.entry('milk')], 15)),
+      e('void', 75, { amount: 50 }),
+    ],
+  );
+  assert.deepEqual(parse('사과 반개').events[0].items, [F.entry('apple', 0.5)]);
+  assert.deepEqual(parse('김밥 한 줄과 라면 한 그릇').events[0].items, [F.entry('gimbap'), F.entry('ramyeon')]);
+  const wet = e('meal', 10, F.meal([F.entry('milk')]));
+  const dry = e('meal', 10, { ...wet, items: undefined, moisture: 0 });
+  assert.ok(wet.sugars < wet.amount);
+  const wetData = D.plan(person, [wet, e('void', 90)]).data;
+  const dryData = D.plan(person, [dry, e('void', 90)]).data;
+  assert.deepEqual(wetData.water.slice(0, 11), dryData.water.slice(0, 11));
+  assert.ok(wetData.voided[90] > dryData.voided[90]);
+  assert.deepEqual(wetData.glucose, dryData.glucose);
+  for (const id of F.labels) {
+    const food = e('meal', 10, F.meal([F.entry(id)]));
+    const simple = { ...food };
+    delete simple.items;
+    const r = D.plan(person, [food]);
+    assert.deepEqual(r.data, D.plan(person, [simple]).data);
+    const { intake, absorbed } = D.drinking([food], r.n);
+    eq(intake.at(-1), food.moisture || 0);
+    for (let t = 0; t <= r.n; t++) {
+      assert.ok(absorbed[t] >= 0 && absorbed[t] <= intake[t] + 1e-10);
+      eq(r.data.water[t], absorbed[t]);
+    }
+  }
+  for (const bad of [
+    '제로 콜라 한 잔',
+    '콜라 1박스',
+    '바나나 한 상자',
+    '초코파이 2상자',
+    '사과 30g 단백질 30g',
+    '탄수화물 30g 당류 26g 식이섬유 5g',
+    '탄수화물 20g 당류 21g',
+    '당뇨인데 초코파이 3개 먹고 약을 먹는다',
+    '요로 감염, 배뇨통',
+    '배뇨 0%',
+  ]) {
+    assert.equal(parse(bad).ok, false, bad);
+  }
+  assert.deepEqual(parse('가만히 쉬기').events, []);
+  assert.ok(!parse('물 300mL 마시고 20분 쉬고 걷기').events.some((q) => q.kind === 'void'));
+  const state = {
+    ...combined,
+    metric: 'voided',
+    minute: 75,
+    shortRun: false,
+    horizon: 0,
+    assumed: combined.assumptions,
+    person: D.personOf(person),
+    pair: false,
+    delta: false,
+    pinned: null,
+  };
+  const output = File.serialize(state, true);
+  const plan = File.parse(output);
+  assert.deepEqual(plan.person.renal, D.kidney(person.renal));
+  assert.deepEqual(plan.events, state.events);
+  const bad = JSON.parse(output);
+  bad.events[0].items[0].id = '<img>';
+  assert.throws(() => File.parse(JSON.stringify(bad)), RangeError);
+  assert.throws(() => File.parse(output.replace('"id": "rice"', '"id": "milk"')), RangeError);
+  assert.throws(() => File.parse(output.replace('"id": "rice"', '"id": "rice", "url": "bad"')), RangeError);
+  const full = Array.from({ length: D.maxEvents }, (_, i) =>
+    e(
+      'meal',
+      i,
+      F.meal(
+        Array.from({ length: F.limit }, () => F.entry('banana', 5, 'grams')),
+        1,
+      ),
+    ),
+  );
+  const fullState = { ...state, events: full, pinned: full, assumed: [] };
+  assert.deepEqual(File.parse(File.serialize(fullState, true)).events, full);
 }
