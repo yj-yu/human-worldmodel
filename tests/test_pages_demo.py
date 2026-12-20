@@ -589,3 +589,23 @@ def test_public_study_charts_replay_and_undo_are_offline(staged_page):
     assert page.text_content("#w-events") == original
     assert page.input_value("#w-prompt") == "private draft"
     assert page.input_value("#w-position") == "45"
+    click("evidence")
+    click("study-tab-trial")
+    click("study-cooldown")
+    assert "1,177" in page.inner_text("#w-studies")
+    for index in range(6):
+        click(f"study-protocol-{index}")
+        chart_positions([0, 50 / 120, 110 / 120])
+        assert page.locator(".w-study-chart i").count() == 3
+    click("study-apply")
+    assert page.locator(".w-event").count() == 4
+    assert "8분 후 정지" in page.inner_text("#w-feature")
+    assert "3.22" in page.text_content("#w-events")
+    assert "3.22" not in page.text_content("#w-reference")
+    assert page.input_value("#w-position") == "10"
+    assert page.get_attribute("#w-position", "max") == "18"
+    assert "12.5%" in page.text_content("#w-reference")
+    click("tab-entry")
+    click("undo")
+    assert page.text_content("#w-events") == original
+    assert page.input_value("#w-prompt") == "private draft"

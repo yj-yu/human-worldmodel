@@ -10,10 +10,16 @@
   const digits = (n) => n.toFixed(2).replace('-', '−');
   const signed = (n) => (n > 0 ? '+' : '') + digits(n);
   const pct = (n, d) => Number(((100 * n) / d).toFixed(1)) + '%';
-  function workload(g) {
+  function workload(g, cooldown = false) {
     const events = g.speed.map((amount, i) =>
       D.makeEvent('walk', [0, 2, 5][i], { amount, duration: i === 0 ? 2 : 3, grade: g.grade[i] }),
     );
+    if (cooldown)
+      return {
+        events: events.concat(D.makeEvent('walk', 8, { amount: 3.22, duration: 2 })),
+        pinned: events.map((e) => ({ ...e })),
+        cooldown: true,
+      };
     return { events, pinned: events.map((e) => ({ ...e, grade: 0 })) };
   }
   function create(l, metric) {
@@ -41,7 +47,8 @@
       composed = t('구성 반영', 'With mix');
     let food = 'lunch',
       point = 2,
-      anchored = false;
+      anchored = false,
+      cooldown = false;
     let index = cvx.protocols.reduce((at, g, i) => (g.n > cvx.protocols[at].n ? i : at), 0);
     const chip = (id, label, on) => btn('study-' + id, label, '', 'w-chip', `aria-pressed="${on}"`);
     const label = (name, note) => `<div class="w-study-name"><h3>${name}</h3><small>${note}</small></div>`;
@@ -124,18 +131,75 @@
      .join('')}
   </div>`;
     }
+    const protocolPicker = () => `<div class="w-study-side">
+       <div class="w-study-switch">${chip('incline', t('경사 걷기', 'Incline'), !cooldown)}${chip('cooldown', t('운동 후 회복', 'Recovery'), cooldown)}</div>
+       ${chip('anchor', t('2분 심박 반영', 'Use 2-min pulse'), anchored)}
+    </div>
+    <div class="w-study-switch"><b>${t('최종 경사', 'Final grade')}</b>${cvx.protocols.map((g, i) => chip('protocol-' + i, g.grade[2] + '%', index === i)).join('')}</div>`;
+    function recovery(g, subject) {
+      const score = cvx.recovery;
+      const times = [0, ...score.seconds.map((s) => s / 60)];
+      const points = g.recovery.quartiles.map(([lo, val, hi], i) => [times[i], val, lo, hi]);
+      const work = workload(g, true);
+      const simulate = (schedule) => Array.from(D.plan(subject, schedule, 10).data.hr.slice(8));
+      const active = simulate(work.events),
+        stopped = simulate(work.pinned);
+      const sample = (a, i) => (i ? ((a[i - 1] + 5 * a[i]) / 6).toFixed(1) : a[0].toFixed(1));
+      const resume = t('회복 보행', 'Walking'),
+        stop = t('정지 가정', 'If stopped');
+      return `${label(t('오르막 운동 후 심박수', 'Pulse after the climb'), 'NHANES 2003–04 · ' + people(g.recovery.n))}
+      ${protocolPicker()}
+      <p>${t('8분간 경사 걷기 후 평지에서 3.22 km/h로 2분 더 걸었습니다. 보라색 점선은 종료 직후 멈췄을 때의 가정입니다.', 'After 8 minutes of staged walking, participants walked another 2 minutes at 3.22 km/h on level ground. The purple dashed line models an immediate stop.')}</p>
+      <div class="w-study-key"><span>${t('실측 중앙값', 'Median')}</span><span>${resume}</span><span>${stop}</span></div>
+      ${chart(
+        active,
+        points,
+        [
+          [0, t('종료', 'End')],
+          [1, '60 s'],
+          [2, '120 s'],
+        ],
+        60,
+        180,
+        undefined,
+        t('운동 후 심박수. 단위 bpm.', 'Recovery pulse, bpm.'),
+        stopped,
+      )}
+      ${table(
+        ['bpm', t('실측', 'Obs.'), resume, stop],
+        points.map((row, i) => [
+          i ? score.seconds[i - 1] + ' s' : t('종료', 'End'),
+          row[1],
+          sample(active, i),
+          sample(stopped, i),
+        ]),
+      )}
+      <p>${t('점은 2분간 회복 보행을 마친 참여자의 중앙값입니다. 선은 해당 경사 그룹의 대표 조건으로 계산한 예시입니다. 매분 50초에 기록한 심박수와 비교하려고 1분 간격의 모의값을 보간했습니다.', 'Dots represent participants with two complete recovery minutes. Lines use a synthetic profile from the full workload group. Simulations are interpolated to each 50-second capture.')}</p>
+      ${label(t('회복기 오차', 'Recovery error'), '2003–04 · ' + people(score.n))}
+      ${table(
+        ['MAE · bpm', '50 s', '110 s', t('전체', 'Both')],
+        [
+          [stop, score.stop],
+          [resume, score.moving],
+          [t('2분 값 반영', 'Adjusted'), score.adjusted],
+        ].map(([label, v]) => [label, ...v.stage_mae.map(digits), digits(v.mae)]),
+      )}
+      <p>${t('이 오차는 모든 경사 그룹을 합쳐 같은 보행 측정값에 대해 계산했습니다. 정지 후의 실측 자료는 없습니다. 첫 2분 심박을 반영하면 110초 오차는 줄었으나 50초 오차는 소폭 늘었습니다.', 'Errors pool all workloads against the same walking data. There were no observations after an immediate stop. Warm-up adjustment improved the 110-second error and slightly increased the 50-second error.')}</p>
+      <small>${t('3D 비교는 현재 프로필로 걷기와 정지를 재현합니다.', '3D replay compares both schedules with your current profile.')} CDC/NCHS · Cardiovascular Fitness Procedures Manual 3.9.10, App. J</small>`;
+    }
     function trial() {
       const g = cvx.protocols[index],
         q = g.quartiles;
       const subject = { age: g.age, fitness: g.fitness, hr: q[0][1] };
       if (anchored) subject.walkReading = { speed: g.speed[0], slope: g.grade[0], pulse: q[1][1] };
+      if (cooldown) return recovery(g, subject);
       const y = Array.from(D.plan(subject, workload(g).events, 8).data.hr);
       const times = [0, 2, 5, 8],
         obs = q.map(([min, v, max], i) => [times[i], v, min, max]);
       return `${label(t('같은 경사에서 걸은 사람들', 'Matched treadmill workloads'), 'NHANES 2003–04 · ' + people(g.n))}
-   <div class="w-study-switch"><b>${t('최종 경사', 'Final grade')}</b>${cvx.protocols.map((g, i) => chip('protocol-' + i, g.grade[2] + '%', index === i)).join('')}</div>
+   ${protocolPicker()}
    <p>${t('이 집단의 나이·맥박·추정 체력 중앙값을 합친 가상 사례입니다. 세로선은 관측값의 가운데 50%입니다.', 'A synthetic case using group medians for age, pulse and estimated fitness. Whiskers cover the middle 50% of observations.')}</p>
-   <div class="w-study-side">${key(t('실측 중앙값', 'Observed median'), t('모의 심박수', 'Simulated pulse'))}${chip('anchor', t('2분 심박 반영', 'Use 2-min pulse'), anchored)}</div>
+   <div class="w-study-side">${key(t('실측 중앙값', 'Observed median'), t('모의 심박수', 'Simulated pulse'))}</div>
    ${chart(
      y,
      obs,
@@ -279,8 +343,11 @@
         (view === 'trial'
           ? btn(
               'study-apply',
-              t('이 경사와 평지를 3D로 비교', 'Compare with level walking in 3D'),
-              icon('cube') + t('평지와 3D 비교', 'Compare in 3D'),
+              cooldown
+                ? t('운동 후 걷기와 정지를 3D로 비교', 'Compare walking and stopping in 3D')
+                : t('이 경사와 평지를 3D로 비교', 'Compare with level walking in 3D'),
+              icon('cube') +
+                (cooldown ? t('회복 3D 비교', 'Replay recovery') : t('평지와 3D 비교', 'Compare in 3D')),
               'w-primary w-replay',
             )
           : '') + btn('dismiss', t('닫기', 'Close'), '', view === 'trial' ? 'w-inline' : 'w-primary')
@@ -296,6 +363,7 @@
       if (k.startsWith('study-tab-')) view = k.slice(10);
       else if (k.startsWith('study-protocol-')) index = +k.slice(15);
       else if (k === 'study-anchor') anchored = !anchored;
+      else if (k === 'study-cooldown' || k === 'study-incline') cooldown = k === 'study-cooldown';
       else if (k === 'study-cg') food = 'lunch';
       else if (k === 'study-external') food = 'all';
       else if (k.startsWith('study-') && Object.hasOwn(cohorts, k.slice(6))) food = k.slice(6);
@@ -330,7 +398,7 @@
           events: [D.makeEvent('meal', 0, recipe)],
           pinned: [D.makeEvent('meal', 0, { amount: recipe.amount })],
         };
-      return workload(cvx.protocols[index]);
+      return workload(cvx.protocols[index], cooldown);
     }
     return { html, footer, command, input, replay };
   }

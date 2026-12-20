@@ -138,11 +138,21 @@
     const { base, current, effects } = result,
       peak = effects[k].max;
     const level = st.shortRun && st.pinned?.length && st.pinned.every((e) => e.kind === 'walk' && !e.grade);
-    const ref = level
-      ? t('평지 걷기', 'Level walk')
-      : st.pinned
-        ? t('고정한 기준', 'Pinned')
-        : t('휴식 기준', 'At rest');
+    const stopped =
+      st.shortRun &&
+      st.pinned?.length === 3 &&
+      st.events.length === 4 &&
+      st.events[3].at === 8 &&
+      st.pinned.every((e, i) =>
+        ['kind', 'at', 'grade', 'amount', 'duration'].every((k) => e[k] === st.events[i][k]),
+      );
+    const ref = stopped
+      ? t('8분 후 정지', 'Stop at 8 min')
+      : level
+        ? t('평지 걷기', 'Level walk')
+        : st.pinned
+          ? t('고정한 기준', 'Pinned')
+          : t('휴식 기준', 'At rest');
     const measured = points.some((p) => Object.hasOwn(p, k) && p.minute <= current.n);
     return `<div class="w-mainmetric" style="--tone:${palette[k]}">
       <div class="w-row">
@@ -482,7 +492,7 @@
       updateTimer = 0;
       if (
         st.shortRun &&
-        [...st.events, ...(st.pinned || [])].some((e) => e.kind !== 'walk' || e.at + e.duration > 8)
+        [...st.events, ...(st.pinned || [])].some((e) => e.kind !== 'walk' || e.at + e.duration > 10)
       )
         st.shortRun = false;
       play(false);
@@ -505,7 +515,7 @@
     }
     // A public trial supplies workload only. Keep the profile, private points
     // and prompt untouched, and preserve the previous pair for Undo.
-    function replay({ events, pinned }) {
+    function replay({ events, pinned, cooldown = false }) {
       const meal = events[0].kind === 'meal';
       remember();
       message('');
@@ -516,7 +526,7 @@
         example: null,
         editing: -1,
         assumed: [],
-        minute: meal ? 45 : 8,
+        minute: meal ? 45 : cooldown ? 10 : 8,
         metric: meal ? 'glucose' : 'hr',
         focus: -1,
         part: null,

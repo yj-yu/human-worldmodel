@@ -150,12 +150,119 @@ globalThis.HWMStudio.Studies = Object.freeze({
       "rmse": 14.47,
       "p90": 24.35
     },
+    "recovery": {
+      "n": 1177,
+      "speed": 3.218688,
+      "seconds": [
+        50,
+        110
+      ],
+      "unchanged": {
+        "mae": 21.17,
+        "stage_mae": [
+          11.98,
+          30.36
+        ],
+        "bias": [
+          11.62,
+          30.27
+        ]
+      },
+      "observed": [
+        134.0,
+        116.0
+      ],
+      "observed_drop": [
+        11.62,
+        30.27
+      ],
+      "stop": {
+        "mae": 15.82,
+        "stage_mae": [
+          16.06,
+          15.59
+        ],
+        "bias": [
+          -13.52,
+          -13.53
+        ],
+        "median": [
+          121.65,
+          102.49
+        ],
+        "minute_mae": 18.47,
+        "predicted_drop": [
+          22.72,
+          41.38
+        ]
+      },
+      "moving": {
+        "mae": 11.89,
+        "stage_mae": [
+          12.54,
+          11.24
+        ],
+        "bias": [
+          -5.52,
+          1.05
+        ],
+        "median": [
+          129.68,
+          117.01
+        ],
+        "minute_mae": 12.37,
+        "predicted_drop": [
+          14.72,
+          26.81
+        ]
+      },
+      "adjusted": {
+        "mae": 11.17,
+        "stage_mae": [
+          12.58,
+          9.76
+        ],
+        "bias": [
+          -8.08,
+          -1.52
+        ],
+        "median": [
+          126.25,
+          113.57
+        ],
+        "minute_mae": 12.13,
+        "predicted_drop": [
+          14.72,
+          26.81
+        ]
+      }
+    },
     "improved": 763,
     "worse": 503,
     "development": 2423,
     "protocols": [
       {
         "n": 104,
+        "recovery": {
+          "n": 94,
+          "quartiles": [
+            [
+              120.0,
+              129.5,
+              137.0
+            ],
+            [
+              111.5,
+              121.5,
+              128.75
+            ],
+            [
+              102.25,
+              111.0,
+              119.75
+            ]
+          ]
+        },
         "speed": [
           3.22,
           3.7,
@@ -193,6 +300,26 @@ globalThis.HWMStudio.Studies = Object.freeze({
       },
       {
         "n": 189,
+        "recovery": {
+          "n": 175,
+          "quartiles": [
+            [
+              132.0,
+              141.0,
+              147.5
+            ],
+            [
+              121.0,
+              130.0,
+              138.0
+            ],
+            [
+              105.0,
+              116.0,
+              123.0
+            ]
+          ]
+        },
         "speed": [
           3.54,
           4.35,
@@ -230,6 +357,26 @@ globalThis.HWMStudio.Studies = Object.freeze({
       },
       {
         "n": 160,
+        "recovery": {
+          "n": 150,
+          "quartiles": [
+            [
+              141.0,
+              149.0,
+              162.0
+            ],
+            [
+              128.0,
+              137.5,
+              149.75
+            ],
+            [
+              109.0,
+              118.0,
+              129.0
+            ]
+          ]
+        },
         "speed": [
           4.83,
           5.95,
@@ -267,6 +414,26 @@ globalThis.HWMStudio.Studies = Object.freeze({
       },
       {
         "n": 213,
+        "recovery": {
+          "n": 199,
+          "quartiles": [
+            [
+              134.0,
+              145.0,
+              157.0
+            ],
+            [
+              121.0,
+              133.0,
+              146.0
+            ],
+            [
+              103.0,
+              115.0,
+              127.0
+            ]
+          ]
+        },
         "speed": [
           4.35,
           4.99,
@@ -304,6 +471,26 @@ globalThis.HWMStudio.Studies = Object.freeze({
       },
       {
         "n": 170,
+        "recovery": {
+          "n": 158,
+          "quartiles": [
+            [
+              147.0,
+              154.5,
+              163.0
+            ],
+            [
+              131.0,
+              140.0,
+              150.0
+            ],
+            [
+              109.0,
+              119.0,
+              128.0
+            ]
+          ]
+        },
         "speed": [
           4.99,
           5.95,
@@ -341,6 +528,26 @@ globalThis.HWMStudio.Studies = Object.freeze({
       },
       {
         "n": 92,
+        "recovery": {
+          "n": 85,
+          "quartiles": [
+            [
+              149.0,
+              162.0,
+              169.0
+            ],
+            [
+              135.0,
+              147.0,
+              157.0
+            ],
+            [
+              108.0,
+              122.0,
+              132.0
+            ]
+          ]
+        },
         "speed": [
           5.15,
           5.95,

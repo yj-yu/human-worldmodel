@@ -145,6 +145,21 @@ The first evaluation used the solver locked at `933b86e`. There were 1,266 compl
 
 The adjusted model's MAE at minute 5 fell from 9.28 to 6.09 bpm and at minute 8 from 10.99 to 9.96 bpm. The respective biases shifted from +2.56 and −2.40 bpm to −0.01 and −4.98 bpm. In particular, the mean underestimation in the last stage **increased**. Using the first two minutes of the same test has no demonstrated advantage for another day.
 
+### Active recovery
+
+The [CDC/NCHS Cardiovascular Fitness Procedures Manual](https://wwwn.cdc.gov/nchs/data/nhanes/public/2003/manuals/cv_99-04.pdf), Appendix J, assigns **2.0 mph on the level** after the normal second stage. Section 3.9.10 schedules heart rate capture at 50 seconds in recovery minutes one and two. The exercise-stage captures precede the nominal endpoints by several seconds. The plotted last exercise reading uses the nominal endpoint. We do not analyze a third minute, which was conditional on the preceding pulse.
+
+Require two full recovery minutes and recorded heart rates for both, in addition to all preceding criteria. Use 3.218688 km/h at zero grade for two minutes after the three walking stages. Interpolate modeled heart rates at +50 and +110 seconds between adjacent whole minutes. The stop comparison omits the fourth walk but is scored against these **same active recovery** measurements. It cannot determine accuracy for people who stopped, or any clinical benefit of a cooldown. Previous recovery kinetics are unchanged. This source does not establish a personalized recovery time or a diagnostic threshold.
+
+| Cohort | n | No change from final recorded exercise pulse | Assume stop | Walk | Walk with warm-up pulse |
+|---|---:|---:|---:|---:|---:|
+| 1999–02 | 2,224 | 20.55 | 14.99 | 11.68 | 10.64 |
+| 2003–04 | 1,177 | 21.17 | 15.82 | 11.89 | 11.17 |
+
+All entries after n are pooled MAE in bpm. For 2003–04, the observed drops from the final stage averaged 11.62 and 30.27 bpm. Corresponding simulated declines were 14.72 and 26.81 bpm. With the walking schedule, absolute pulse MAE was 12.54 and 11.24 bpm respectively, with signed errors −5.52 and +1.05. Supplying the two-minute warm-up reading changed the MAEs to 12.58 and 9.76. As a timing sensitivity check, scoring unadjusted active predictions at +60 and +120 s against the same measurements gave pooled MAE 12.37 bpm. These are comparisons of completed tests, without survey weights. The pulse calibration and evaluation cycles were already used for exercise-stage analysis.
+
+In the interactive view the age, aerobic fitness and resting pulse inputs come from the common workload group's full sample. The observed recovery panel uses that group's subset with complete recovery measurements. The group curves and their optional warm-up on/off switch do not change the all-group errors. Replay rounds the fourth walking speed to 3.22 km/h and uses the viewer's profile. Both trajectories continue through simulated minute 18.
+
 ## Walking gas exchange and breathing frequency
 
 Ludwin Molina Arias, Patryk Ciężarek, Magdalena Smoleń, Anna Broniec-Wójcik and Joanna Zyznawska (2026). [Treadmill walking at prescribed strides per breath, kinematics, respiration, and gas exchange](https://doi.org/10.58032/AGH/D5WLM0), AGH University of Krakow, RODBUK v1, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We derived the following aggregate change and error summaries. We checked the data description and the measurements. The data release itself does not establish peer review of an associated study.

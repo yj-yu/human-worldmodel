@@ -541,7 +541,7 @@
   }
 
   // Observed points stay separate from model outputs. Each row has an
-  // elapsed minute and one or both readings in bpm and mg/dL respectively.
+  // elapsed minute and any subset of the four supported measurement types.
   // Input bounds catch accidental units. They are not reference intervals.
   const readingLimits = Object.freeze({
     hr: range(20, 260),

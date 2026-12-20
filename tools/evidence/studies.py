@@ -28,6 +28,8 @@ def pulse(directory: Path) -> dict:
     centers = np.median(original, axis=0)
     shifts = np.median(original[:, 1:] - original[:, :1], axis=0)
     summary = tm.score(cohort, centers, shifts)
+    completed = tm.cohort(directory, "_C", recovery=True)
+    summary["recovery"] = tm.recovery_score(completed)
 
     # Paired comparison by participant, with the two-minute reading excluded
     # from *both* scores. A lower overall MAE does not imply a gain for all.
@@ -50,8 +52,13 @@ def pulse(directory: Path) -> dict:
             continue
         speeds, grades = settings[:3], settings[3:]
         quartiles = group[["BPXPLS", *tm.HR]].quantile([0.25, 0.5, 0.75]).to_numpy().T
+        matched = completed.groupby(tm.SPEED + tm.GRADE).get_group(settings)
+        if len(matched) < 30:
+            raise ValueError("Too few observations for recovery")
+        pulse = matched[[tm.HR[-1], *tm.RECOVERY_HR]].quantile([0.25, 0.5, 0.75]).to_numpy().T
         groups.append({
             "n": len(group),
+            "recovery": dict(n=len(matched), quartiles=pulse.round(2).tolist()),
             "speed": np.round(speeds, 2).tolist(),
             "grade": list(grades),
             "age": round(float(group.RIDAGEYR.median()), 1),
