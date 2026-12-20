@@ -134,3 +134,39 @@ def test_frozen_counts_and_trial_integrity(tmp_path):
     (tmp_path / f).write_bytes(b"invalid")
     with pytest.raises(ValueError, match="Figshare"):
         data.fetch(tmp_path, f, files)
+
+
+def test_native_force_audit_never_counts_a_sentinel_or_mixed_belts():
+    from tools.evidence import run_audit as audit
+
+    load = np.linspace(0, 1300, 150)
+    data = np.vstack([load, np.full_like(load, 123456.0), np.linspace(-11, 8, 150)])
+    np.testing.assert_array_equal(audit.vertical(data), load)
+    with pytest.raises(ValueError, match="loaded treadmill"):
+        audit.vertical(data[1:])
+    with pytest.raises(ValueError, match="loaded treadmill"):
+        audit.vertical(np.vstack([data, 1.25 * load]))
+
+
+def test_signal_anomalies_remain_visible_in_the_frozen_extension():
+    from tools.evidence import run_audit as audit
+
+    dev = data.sources(data.HERE / "run_dev.txt")
+    extra = data.sources(data.HERE / "run_extra.txt")
+    assert not audit.duplicates(dev)
+    groups = audit.duplicates(extra)
+    assert len(groups) == 3 and all(len(g) == 3 for g in groups)
+    report = json.loads(audit.REPORT.read_text())
+    assert report["sha256_duplicate_groups"] == groups
+    assert report["unique_native_vertical_signals"] == 17
+    assert report["comparisons"]["2.5"]["rms_difference_N_range"][1] < 0.003
+    assert report["comparisons"]["4.5"]["rms_difference_N_range"][0] > 900
+    assert report["excluding_all_affected_people"]["n_people"] == 8
+    extension = json.loads(M.EVAL.read_text())
+    assert extension["audit"]["people"] == 11
+    assert extension["extension"]["speed_m_s"]["4.5"]["n_people"] == 3
+    original = extension["extension"]["pooled"]["mae"][
+        "contact_first.speed.cadence_spm"
+    ]
+    assert original > 8
+    assert report["native_errors"]["contact_first.speed.cadence_spm"] < 6.4

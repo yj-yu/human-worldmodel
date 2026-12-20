@@ -10,6 +10,8 @@ The study comparisons are **descriptive engineering checks**. There was no regis
 
 [Within-stride walking](GAIT.md) covers contact timing, joint angles, surface EMG, force and the reference anatomy. [Overground walking](OVERGROUND.md) tests the same cadence and contact corrections on a separate level walkway and derives two measured pace profiles with right-sided EMG and three-axis ground reaction forces.
 
+[Running biomechanics](RUNNING.md) evaluates a speed-conditioned model at withheld speeds and compares partial-cycle reconstruction against simpler corrections. It includes an audit of repeated force exports in the extension.
+
 [Wind tunnel transfer](WIND.md) compares signed workload effects from Milan with headwind and tailwind oxygen uptake in Loughborough. The [environment controls](../../docs/20-wind.md) preserve the person and the previous history.
 
 [Sleep studies](SLEEP.md) covers Sleep Cassette EEG analysis, the frozen split, stage summaries, oral glucose tolerance trials after restricted sleep and separate reproduction steps.

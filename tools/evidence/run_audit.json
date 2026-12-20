@@ -1,0 +1,248 @@
+{
+  "sha256_duplicate_groups": [
+    [
+      "RBDS029runT25forces.txt",
+      "RBDS029runT35forces.txt",
+      "RBDS029runT45forces.txt"
+    ],
+    [
+      "RBDS030runT25forces.txt",
+      "RBDS030runT35forces.txt",
+      "RBDS030runT45forces.txt"
+    ],
+    [
+      "RBDS032runT25forces.txt",
+      "RBDS032runT35forces.txt",
+      "RBDS032runT45forces.txt"
+    ]
+  ],
+  "unique_native_vertical_signals": 17,
+  "comparisons": {
+    "2.5": {
+      "trials": 3,
+      "correlation_range": [
+        1.0,
+        1.0
+      ],
+      "rms_difference_N_range": [
+        0.002871267,
+        0.002901247
+      ],
+      "peak_mae_spm": 0
+    },
+    "3.5": {
+      "trials": 3,
+      "correlation_range": [
+        -0.073639607,
+        -0.012199407
+      ],
+      "rms_difference_N_range": [
+        911.788217971,
+        1009.496606787
+      ],
+      "peak_mae_spm": 0.72089545
+    },
+    "4.5": {
+      "trials": 3,
+      "correlation_range": [
+        -0.022569159,
+        0.015746953
+      ],
+      "rms_difference_N_range": [
+        925.899254089,
+        1040.056455974
+      ],
+      "peak_mae_spm": 0
+    },
+    "other": {
+      "trials": 8,
+      "correlation_range": [
+        1.0,
+        1.0
+      ],
+      "rms_difference_N_range": [
+        0.002856805,
+        0.002905661
+      ],
+      "peak_mae_spm": 0.938924204
+    }
+  },
+  "native_timing": {
+    "2.5": {
+      "n": 3,
+      "timing": {
+        "n": 3,
+        "cadence_spm": 159.911272434,
+        "duty_fraction": 0.416313773,
+        "peak_n": 3,
+        "peak_cadence_spm": 158.901171424,
+        "peak_mae_spm": 1.01010101
+      },
+      "sensitivity": {
+        "n": 3,
+        "cadence_spm": 159.121114314,
+        "duty_fraction": 0.398433643,
+        "peak_n": 3,
+        "peak_cadence_spm": 158.901171424,
+        "peak_mae_spm": 0.679607335
+      },
+      "contact_first": {
+        "n": 3,
+        "cadence_spm": 158.901171424,
+        "duty_fraction": 0.414041046,
+        "peak_n": 3,
+        "peak_cadence_spm": 158.901171424,
+        "peak_mae_spm": 0
+      }
+    },
+    "3.5": {
+      "n": 11,
+      "timing": {
+        "n": 11,
+        "cadence_spm": 179.80191871,
+        "duty_fraction": 0.388917317,
+        "peak_n": 11,
+        "peak_cadence_spm": 170.770373446,
+        "peak_mae_spm": 9.326185936
+      },
+      "sensitivity": {
+        "n": 11,
+        "cadence_spm": 171.259669539,
+        "duty_fraction": 0.355565613,
+        "peak_n": 11,
+        "peak_cadence_spm": 170.770373446,
+        "peak_mae_spm": 0.644291464
+      },
+      "contact_first": {
+        "n": 11,
+        "cadence_spm": 171.082205706,
+        "duty_fraction": 0.371065647,
+        "peak_n": 11,
+        "peak_cadence_spm": 170.770373446,
+        "peak_mae_spm": 0.879461817
+      }
+    },
+    "4.5": {
+      "n": 3,
+      "timing": {
+        "n": 3,
+        "cadence_spm": 231.795633548,
+        "duty_fraction": 0.43635397,
+        "peak_n": 3,
+        "peak_cadence_spm": 177.356200769,
+        "peak_mae_spm": 54.439432779
+      },
+      "sensitivity": {
+        "n": 3,
+        "cadence_spm": 206.465517241,
+        "duty_fraction": 0.380280172,
+        "peak_n": 3,
+        "peak_cadence_spm": 177.356200769,
+        "peak_mae_spm": 29.109316472
+      },
+      "contact_first": {
+        "n": 3,
+        "cadence_spm": 177.356200769,
+        "duty_fraction": 0.333997056,
+        "peak_n": 3,
+        "peak_cadence_spm": 177.356200769,
+        "peak_mae_spm": 0
+      }
+    }
+  },
+  "native_errors": {
+    "contact_first.mean.cadence_spm": 7.013604049,
+    "contact_first.mean.duty_fraction": 0.024712126,
+    "contact_first.speed.cadence_spm": 6.339609024,
+    "contact_first.speed.duty_fraction": 0.022153474
+  },
+  "native_by_speed": {
+    "2.5": {
+      "contact_first.mean.cadence_spm": 13.173157079,
+      "contact_first.mean.duty_fraction": 0.05572227,
+      "contact_first.speed.cadence_spm": 3.91847519,
+      "contact_first.speed.duty_fraction": 0.038454589
+    },
+    "3.5": {
+      "contact_first.mean.cadence_spm": 6.482613079,
+      "contact_first.mean.duty_fraction": 0.024325471,
+      "contact_first.speed.cadence_spm": 6.482613079,
+      "contact_first.speed.duty_fraction": 0.024325471
+    },
+    "4.5": {
+      "contact_first.mean.cadence_spm": 6.790544099,
+      "contact_first.mean.duty_fraction": 0.02432172,
+      "contact_first.speed.cadence_spm": 8.63128071,
+      "contact_first.speed.duty_fraction": 0.013444227
+    }
+  },
+  "excluding_all_affected_people": {
+    "n_people": 8,
+    "trials": 8,
+    "mae": {
+      "degrees.phase.all": 5.60798723,
+      "degrees.phase.hip": 4.212554629,
+      "degrees.phase.knee": 6.146793417,
+      "degrees.phase.ankle": 6.464613644,
+      "degrees.speed.all": 5.60798723,
+      "degrees.speed.hip": 4.212554629,
+      "degrees.speed.knee": 6.146793417,
+      "degrees.speed.ankle": 6.464613644,
+      "tail.speed.all": 5.956766333,
+      "tail.speed.hip": 3.846400835,
+      "tail.speed.knee": 7.005279606,
+      "tail.speed.ankle": 7.018618557,
+      "tail.hold.all": 26.519631763,
+      "tail.hold.hip": 20.87291682,
+      "tail.hold.knee": 33.241747869,
+      "tail.hold.ankle": 25.444230599,
+      "tail.offset.all": 4.833097189,
+      "tail.offset.hip": 3.963086124,
+      "tail.offset.knee": 6.785902832,
+      "tail.offset.ankle": 3.750302611,
+      "tail.conditional.all": 4.365631852,
+      "tail.conditional.hip": 3.240681345,
+      "tail.conditional.knee": 5.747024615,
+      "tail.conditional.ankle": 4.109189597,
+      "timing.mean.cadence_spm": 11.740450732,
+      "timing.mean.duty_fraction": 0.014463053,
+      "timing.speed.cadence_spm": 11.740450732,
+      "timing.speed.duty_fraction": 0.014463053,
+      "sensitivity.mean.cadence_spm": 6.031288041,
+      "sensitivity.mean.duty_fraction": 0.017164196,
+      "sensitivity.speed.cadence_spm": 6.031288041,
+      "sensitivity.speed.duty_fraction": 0.017164196,
+      "contact_first.mean.cadence_spm": 6.265567889,
+      "contact_first.mean.duty_fraction": 0.019236751,
+      "contact_first.speed.cadence_spm": 6.265567889,
+      "contact_first.speed.duty_fraction": 0.019236751
+    },
+    "speed_minus_phase": {
+      "people": 8,
+      "improved": 0,
+      "difference": 0,
+      "interval": [
+        0,
+        0
+      ]
+    },
+    "conditional_minus_speed": {
+      "people": 8,
+      "improved": 7,
+      "difference": -1.59113448,
+      "interval": [
+        -2.286891461,
+        -0.84398645
+      ]
+    },
+    "conditional_minus_offset": {
+      "people": 8,
+      "improved": 4,
+      "difference": -0.467465337,
+      "interval": [
+        -1.844695608,
+        0.804480425
+      ]
+    }
+  }
+}
