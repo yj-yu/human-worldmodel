@@ -134,3 +134,89 @@ curl -fL https://ndownloader.figshare.com/files/68194516 -o WBDSascii.zip
 curl -fL https://ndownloader.figshare.com/files/68504641 -o WBDSinfo.csv
 python "$tools/gait_timing.py" . --check
 ```
+
+## Reference movement, EMG and belt profiles
+
+[Katmah et al., PhysioNet v1.0.0](https://physionet.org/content/multimodal-gait-dataset/1.0.0/),
+[DOI 10.13026/r0ea-7161](https://doi.org/10.13026/r0ea-7161),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The study
+enrolled 59 healthy adults. The processed profiles represent recordings at
+0.5, 0.75 and 1.0 m/s on a level treadmill. Data exploration informed these
+quality screens and the choice to check timing against a second dataset.
+
+| Speed | Motion people / strides | EMG people / strides | Force people / strides | Motion / force cadence | Adjusted / force stance |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1.8 km/h | 56 / 2,000 | 52 / 1,837 | 57 / 2,012 | 80.97 / 81.06 | 65.92 / 66.17% |
+| 2.7 km/h | 55 / 2,310 | 53 / 2,226 | 55 / 2,300 | 95.61 / 95.77 | 63.11 / 63.47% |
+| 3.6 km/h | 54 / 2,548 | 50 / 2,357 | 55 / 2,593 | 107.13 / 107.28 | 60.94 / 61.63% |
+
+Records overlap across speed groups. Each measurement is summarized per
+person first. Phase runs from 0 to 99% and wraps at 100%. Linear
+interpolation evaluates the native traces at each phase. This sampling
+grid adds no temporal resolution. Initial contact is on the right.
+
+- **Motion**. Xsens MVN Awinda at 60 Hz. Three tables per trial provide
+  segment positions, quaternions (scalar first) and ZXY joint angles.
+  Use global vertical and the mean right-to-left hip direction to get a
+  fixed horizontal heading. Discard if the hips deviate by >30° from the
+  mean heading or the mean anterior projection of the ankle-to-forefoot
+  vector is ≤5 cm. This rejects 5 of 170 files. Apply the timing landmarks
+  above excluding the first and last 3 seconds. Require ≥12 cycles.
+  The adjusted cycle grid advances by 2.64694% from each ankle maximum,
+  with each right stride retaining its own duration.
+- **Joint signals**. We report means and interquartile ranges over
+  participants' stride-averaged hip and knee flexion and ankle dorsiflexion
+  in degrees. The anatomical renderer uses a separate set of segment
+  inclinations, pelvis and shoulder rotation, trunk lean and foot pitch.
+  For these display trajectories we take the median of each person's
+  stride mean. A third-order 0.3 Hz high-pass with zero phase removes
+  drift in the motion of the hip midpoint. Durations and mean stance
+  fractions are aggregated separately.
+- **Muscle signals**. Of 169 surface EMG files, 164 have a matching
+  inertial trial before quality screening. Use the 12 mean absolute
+  voltage channels at the supplied timestamps (62.31 ms spacing).
+  Exclude zero padding. Require the first positive row within 150 ms of
+  start, no internal gap >70 ms and last valid time within 600 ms of the
+  inertial trial duration. Four fail timing after the movement screen.
+  The acquisition uses a shared trigger. Residual latency and the MAV
+  window reference are unknown.
+- For each channel separately divide by the 95th percentile during that
+  trial, excluding 3 s from each end. Report the median of each person's
+  median stride profile and between-person quartiles, in % of that
+  channel's reference. We also retain the group median in µV, computed
+  separately. This scaling cannot compare contractile force between
+  muscles, speeds or people. Tissue depth, noise and crosstalk affect
+  surface measurements. [Akl et al.](https://doi.org/10.3390/s21030677)
+  describe variability in co-activation at different speeds.
+- **Timing sensitivity**. Shift each EMG timestamp by half a sample in
+  either direction (31.15 ms) and recompute the group profile. The
+  absolute circular displacement of the maximum is ≤5 percentage points
+  except for the left tibialis anterior at 1.8 km/h. Two regions compete
+  for its maximum and a small shift moves it by 29 points. This check
+  illustrates how ambiguous the timing of a single maximum can be.
+- **Belts**. As in [cadence](WALKING.md), use the two vertical force
+  channels at 1 kHz, oriented right first in the output. Force has a
+  separate right threshold crossing as phase zero. Body weight percentage
+  uses reported mass. Small negative values after filtering remain in
+  the signal. The data describe external forces, with no joint loading
+  or muscle force inferred. We retain both sides on the right stride
+  clock. The left side has no assumed 50% shift.
+
+For recordings with **both** motion and force (55 adults, 159 matched
+trials) the MAE between cadence estimates was 0.064 steps/min. Applying
+the optical timing correction to kinematic stance duration reduced
+trial-mean MAE from 5.93 to 1.04 pp, with bias −0.38 pp and 54 of 55
+people improving. The bootstrap 95% interval for the MAE difference was
+[−5.28, −4.46] pp. Average over each person's speeds before taking the
+group mean. This is an exploratory transfer check. The manual start
+prevents verifying individual contact instants or comparing EMG latency
+to force development in this dataset.
+
+Use a separate temporary folder with at least 6 GB for the source files.
+`walk_sources.py` verifies the PhysioNet manifest. Processing streams the
+inertial archive, checks the exact field order and exports only aggregates.
+
+```sh
+python "$tools/walk_sources.py" gait --motion --force-plates
+python "$tools/gait_cycle.py" gait --check
+```

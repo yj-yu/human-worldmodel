@@ -767,3 +767,58 @@ def test_gait_offsets_fit_only_the_training_participants(
                 }
             )
     assert fit(pd.DataFrame(rows)) == [-0.03, 0.06]
+
+
+def test_phase_bounds_and_emg_scale_invariance(monkeypatch: pytest.MonkeyPatch):
+    np = pytest.importorskip("numpy")
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    m = runpy.run_path(str(tools / "gait_cycle.py"))
+    wave = np.stack([np.arange(500), 2 * np.arange(500)], axis=1)
+    cycles = np.array([[50, 114, 150], [150, 214, 250]])
+    x = m["phase"](wave, cycles)
+    assert x.shape == (2, 100, 2)
+    np.testing.assert_allclose(x[1, :, 1], 2 * np.arange(150, 250))
+    with pytest.raises(ValueError, match="outside"):
+        m["phase"](wave, cycles + 300)
+    with pytest.raises(ValueError, match="times"):
+        m["phase"](wave, cycles, np.zeros(500))
+    emg = m["activity"]
+    tick = np.arange(1, 970) * m["PERIOD"]
+    raw = np.ones((len(tick), 13)) * 1e-5
+    raw[:, 0] = tick
+    raw[:, 1] *= 1 + 0.6 * np.sin(2 * np.pi * tick)
+    raw[-4:, 1:] = 0
+    cycles = np.array([[300 + 60 * i, 340 + 60 * i, 360 + 60 * i] for i in range(31)])
+    r = emg(raw, 3600, cycles)
+    assert r["score"].shape == (100, 12)
+    np.testing.assert_allclose(r["unit"][:, 1:], 10)
+    np.testing.assert_allclose(r["score"][:, 1:], 1)
+    raw[:, 1] *= 4
+    s = emg(raw, 3600, cycles)
+    np.testing.assert_allclose(s["unit"][:, 0], 4 * r["unit"][:, 0])
+    np.testing.assert_allclose(s["score"], r["score"])
+    assert emg(None, 3600, cycles) == "missing"
+    assert emg(raw, 3900, cycles) == "clock"
+    raw[180:183, 1:] = 0
+    assert emg(raw, 3600, cycles) == "clock"
+
+
+def test_heading_and_wrapped_peak_sensitivity(monkeypatch: pytest.MonkeyPatch):
+    np = pytest.importorskip("numpy")
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    m = runpy.run_path(str(tools / "gait_cycle.py"))
+    pos = np.zeros((100, 23, 3))
+    pos[:, 15, 1] = 0.1
+    pos[:, 19, 1] = -0.1
+    pos[:, 18, 0] = -0.15
+    front, side = m["axes"](pos)
+    np.testing.assert_allclose(front, [-1, 0, 0])
+    np.testing.assert_allclose(side, [0, -1, 0])
+    pos[:, 18, 0] = 0.15
+    assert m["axes"](pos) is None
+    a = np.zeros((100, 2))
+    a[1, 0] = 1
+    a[76, 1] = 1
+    np.testing.assert_array_equal(m["peak_shift"](a, np.roll(a, -3, axis=0)), [3, 3])
