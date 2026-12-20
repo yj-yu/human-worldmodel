@@ -33,14 +33,17 @@
   };
   const preview = opening.querySelector('img');
   const symbol = opening.querySelector('svg');
+  const bodyPreview = preview.src;
+  const isWorld = !location.hash || location.hash === '#world';
   function showPreview(key) {
-    const image = studio.AtlasData?.chapterImages?.[key];
+    const image = key === 'world' ? bodyPreview : studio.AtlasData?.chapterImages?.[key];
     const url = typeof image === 'string' && image.startsWith('data:image/webp;base64,') && image;
     preview.hidden = !url;
     symbol.toggleAttribute('hidden', !!url);
     if (url) preview.src = url;
   }
-  if (location.hash && !/^#(?:system-integumentary$|skin|atlas\/1\/skin)/.test(location.hash)) showPreview(null);
+  if (/^#(?:system-integumentary$|skin|atlas\/1\/skin)/.test(location.hash)) preview.src = preview.dataset.skin;
+  else if (!isWorld) showPreview(null);
   let received = 0;
   let pending = null;
   let save = false;
@@ -244,7 +247,7 @@
       const view = window.__HWM_STUDIO_API__?.explorer;
       const key = region === 'lung' ? 'lungs-' + view.getLungMode() : view.getIsolated();
       const cover = studio.AtlasData.chapterImages[key] ? key : covers[region] || 'vascular';
-      showPreview(save && view.isSkinStudy() ? 'skin' : cover);
+      showPreview(root.hasAttribute('data-world') ? 'world' : save && view.isSkinStudy() ? 'skin' : cover);
       if (requested.some(p => p.failed)) return showRetry();
       retry.hidden = true;
       byId('demo-pct').hidden = false;
@@ -287,7 +290,7 @@
     for (const mesh of meshes) prepareMesh(mesh);
     pages.sort((a, b) => a.file[2] - b.file[2]);
     const sources = await Promise.all(files.map(async file => decoder.decode(await source(file))));
-    message.textContent = '조명과 단면 준비 중';
+    message.textContent = isWorld ? '전신 레이어와 지표 준비 중' : '조명과 단면 준비 중';
     await frame();
     window.__HWM_STUDIO_CONFIG__.publicDemo = true;
     window.__HWM_STUDIO_CONFIG__.languagePack = /*@LANGUAGE@*/ false;

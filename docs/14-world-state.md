@@ -4,6 +4,16 @@ The studio computes paired trajectories for one simulated adult. Both runs share
 
 This model explores hypotheses. It has no clinical or individual predictive validation. Do not use it for diagnosis, triage, treatment, food or medication dosing, exercise clearance or decisions about a real person's safety. It does not simulate medications, illness, pregnancy, children or specific chronic disorders. A simulated high or low value is not a laboratory result.
 
+## Working with the simulator
+
+Open the [whole-body workspace](https://yj-yu.github.io/human-worldmodel/#world) for a synthetic walking example. Use `/` to write a Korean or English scenario, then press Enter. For example, try “60g carbs, 30 min later walk at 5.5 km/h for 30 min”. Edit each event to check times, amounts and inferred defaults. The [optional multilingual model](../tools/pages/LANGUAGE.md) only proposes event labels. Its suggestions require confirmation. Dictation requires locally available browser speech recognition for the active language.
+
+Pin a scenario, change a single event and drag the time cursor to compare. Choose a metric to see the trajectory, sensitivity band and change at that minute. The expanded chart allows switching to individual contributions. In Layers, isolate a group, combine opacities, or move the reveal boundary. A color on a layer shows the direction and scaled magnitude of a related whole-body variable. The shading does not represent local tissue concentration, anatomical injury or blood supply. The heart and lungs animate at simulated rates while the timeline controls the scenario clock independently. [Mesh provenance and simplification](../tools/atlas/README.md) document the reference geometry.
+
+Drag the body to rotate. Hold Shift with arrow keys to pan, use + and − to zoom and 0 to fit. Select a structure to see its name or open the detailed 3D atlas. The gallery is also available with G. The hash `#overview` opens the five-scale Studio directly. Use the body button to return.
+
+Edits last for this tab session. Public HTML downloads contain the initial synthetic payload and reference anatomy. Private Studio exports may include the original local payload and must be handled accordingly. Both exclude scenario text, comparisons, local reading files and optional model weights. A separately downloaded simulation CSV reflects edited parameters and can be sensitive.
+
 ## What the numbers mean
 
 - Public data describe a synthetic adult. The solver reads resting heart rate, fasting glucose, peak oxygen uptake, resting cardiac output and mass from the studio world state where available. Age and breathing rate have separate defaults. Unsupported or missing values fall back to the declared defaults. Reference bounds are software input limits.

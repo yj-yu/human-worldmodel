@@ -1,10 +1,17 @@
 # Human World Model (`human-worldmodel`)
 
-**[3D 인체 아틀라스 열기](https://yj-yu.github.io/human-worldmodel/)** · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
+**[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
-공개 데모는 교육용 합성 데이터로 작동합니다. 모형을 드래그해 돌리고, 휠이나 두 손가락으로 확대하세요. 압축 전송 기준으로 기본 화면은 약 3.4 MB, 심장 네 방 단면은 약 4.9 MB, 대뇌피질은 약 6.7 MB를 받으면 조작할 수 있습니다. 전체 모형은 약 36 MB입니다. **내보내기**를 누르면 전체 모형을 담은 오프라인용 HTML을 저장합니다.
+첫 화면에는 가상 성인이 식사 후 걷는 예시가 열립니다. **“탄수화물 70g 먹고 30분 후 시속 5km로 25분 걷기”**를 입력해 보세요. 조건을 눌러 양·시각·속도를 바꾸거나, **현재 조건 고정**을 누르고 걷기를 지워 두 상황을 비교하세요.
 
-왼쪽 위의 **3D 그림 목차**를 누르거나 `G` 키를 누르면 118개 장면을 한곳에서 볼 수 있습니다. 계통별로 좁히거나 한글·영어로 검색한 뒤 그림을 누르면 해당 3D 장면이 열립니다. 검색창에서 `Enter`를 누르면 첫 장면이 열리고, `Esc`를 누르면 목차를 닫습니다.
+- **레이어**에서 피부·근육·골격·신경·호흡기·심장·혈관·내부 장기 8개 그룹을 조합합니다. 드래그로 돌리고 휠이나 두 손가락으로 확대하세요. **변화량** 색상은 레이어에 연결된 전신 지표의 변화 방향을 나타냅니다. 위치별 측정값은 제공하지 않습니다.
+- 시간 막대를 움직이거나 재생해 12개 지표를 탐색하세요. **측정값 비교**에서 `minute,hr,glucose` CSV를 열면 동일 시점의 모의값과 비교할 수 있습니다. **기준 설정**에서는 미국 NHANES 2021–23의 연령대별 통계를 참고할 수 있습니다.
+- 한국어·영어 기본 해석기는 내장되어 있습니다. **언어 모델**에서 [다국어 E5](tools/pages/LANGUAGE.md)를 선택해 이 기기에 받을 수 있습니다. 모호한 표현은 제안으로 표시하고 확인 후 적용합니다. 생리 수치는 [별도의 계산식](docs/14-world-state.md)으로 산출합니다.
+- GitHub Pages에서는 가상 성인과 참조 해부 모형을 사용합니다. 시나리오와 비교용 측정값은 브라우저 안에서 처리됩니다. 압축 전송 기준 첫 화면은 약 7 MB, 전체 해부 데이터 포함 약 40 MB이며 선택형 언어 모델은 별도로 147.8 MB입니다. **내보내기**에서 모의 결과 CSV 또는 오프라인 HTML을 저장하세요.
+
+**개인별 예측력은 검증되지 않았습니다.** 민감도 범위는 정해진 매개변수 조합에 따른 차이입니다. 진단·치료나 운동 안전성 판단에 사용할 수 없습니다. [공개 데이터 비교 방법과 오차](tools/evidence/README.md)를 확인하세요.
+
+상단의 **3D 아틀라스**를 누르거나 `G` 키를 누르면 118개 장면을 한곳에서 볼 수 있습니다. 계통별로 좁히거나 한글·영어로 검색한 뒤 그림을 누르면 해당 3D 장면이 열립니다. 검색창에서 `Enter`를 누르면 첫 장면이 열리고, `Esc`를 누르면 목차를 닫습니다.
 
 공개 데모에서 **상세 정보 → 링크 아이콘 → 링크 복사**를 선택하면 지금 보는 장면의 주소를 복사합니다. 선택한 참조 구조와 각도, 확대 정도, 단면 설정이 포함됩니다. 개인 측정값과 파일 경로는 포함되지 않습니다. **보기 코드**를 선택하면 오프라인 Studio 검색창에 붙여넣을 수 있는 코드만 복사합니다.
 

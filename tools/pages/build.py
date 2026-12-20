@@ -89,8 +89,8 @@ def geometry_pages(assets: Path, key: str, data: bytes, source: bytes) -> list[d
 # Social readers fetch the raw document without running Studio. Keep the
 # canonical URL and the reviewed render out of the offline snapshot.
 SITE = "https://yj-yu.github.io/human-worldmodel/"
-TITLE = "Human Worldmodel · 3D 인체 아틀라스"
-DESCRIPTION = "피부와 모발, 심장, 뇌, 폐와 신장까지. 교육용 3D 모형을 돌리고 단면을 살펴보세요."
+TITLE = "Human Worldmodel · 3D 전신 시뮬레이터"
+DESCRIPTION = "식사와 운동, 수면을 문장으로 입력하고 8개 해부 레이어와 12개 지표에서 시간에 따른 변화를 비교하세요. 가상 성인 기반 시뮬레이션입니다."
 MARK = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
     '<rect width="32" height="32" rx="7" fill="#0a141c"/>'
@@ -111,7 +111,7 @@ def link_preview(assets: Path) -> str:
         '<meta property="og:image:type" content="image/jpeg" data-demo />\n'
         '<meta property="og:image:width" content="1200" data-demo />\n'
         '<meta property="og:image:height" content="630" data-demo />\n'
-        '<meta property="og:image:alt" content="모낭과 땀샘, 혈관이 보이는 3D 피부 단면" data-demo />\n'
+        '<meta property="og:image:alt" content="3D 인체와 식후 산책 예시의 심박수 및 혈당 변화" data-demo />\n'
         f'<meta property="og:description" content="{DESCRIPTION}" data-demo />\n'
         f'<meta property="og:url" content="{SITE}" data-demo />\n'
         '<meta property="og:type" content="website" data-demo />\n'
@@ -184,7 +184,9 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
         raise ValueError("Missing reference geometry")
     if not cover or not cover.startswith("data:image/webp;base64,"):
         raise ValueError("Missing atlas preview")
-    cover_html = (HERE / "cover.html").read_text(encoding="utf-8").replace("@PREVIEW@", cover)
+    whole = "data:image/webp;base64," + base64.b64encode((HERE / "whole.webp").read_bytes()).decode("ascii")
+    cover_html = ((HERE / "cover.html").read_text(encoding="utf-8")
+                  .replace("@PREVIEW@", whole).replace("@SKIN@", cover))
     loader = (HERE / "load.js").read_text(encoding="utf-8").replace("/*@SCRIPTS@*/ []", serialize_embedded_json(manifest))
     loader = loader.replace("/*@MESHES@*/ []", serialize_embedded_json(meshes))
     if with_language or pack:
