@@ -133,13 +133,45 @@
   const sleepView =
     /뇌파|수면\s*(?:단계|실험실|3d)|뇌\s*3d|3d\s*(?:뇌|수면)|\b(?:eeg|brain\s*waves?|sleep (?:stages?|lab)|brain in 3d|3d (?:brain|sleep))\b/;
   const gaitView =
-    /걸음걸이|보행\s*(?:주기|동작|자세|실험실|3d)|3d\s*(?:보행|걷기?)|걷(?:는|기)\s*(?:모습|동작|자세|애니메이션|3d)|근전도|지면\s*반력|(?:발목|고관절|무릎)\s*(?:각도|굽힘)|\b(?:gait(?: cycle| lab)?|walking (?:cycle|motion|animation)|walk(?:ing)? in 3d|3d walk(?:ing)?|emg|ground reaction forces?|(?:knee|ankle|hip) (?:angles?|flexion))\b/;
+    /걸음걸이|보행로(?:에서|의)?\s*(?:걷|보행|걸음)|(?:걷기?|보행|걸을\s*때)\s*(?:중\s*)?(?:제동|추진)(?:력|하는|할)|\b(?:grf|walking (?:braking|propulsion))\b|보행\s*(?:주기|동작|자세|실험실|3d)|3d\s*(?:보행|걷기?)|걷(?:는|기)\s*(?:모습|동작|자세|애니메이션|3d)|근전도|지면\s*반력|(?:발목|고관절|무릎)\s*(?:각도|굽힘)|\b(?:gait(?: cycle| lab)?|walking (?:cycle|motion|animation)|walk(?:ing)? in 3d|3d walk(?:ing)?|emg|ground reaction forces?|(?:knee|ankle|hip) (?:angles?|flexion))\b/;
   function gaitOptions(text, speed) {
     const angle = /관절각|무릎|발목|고관절|angles?|\b(?:knee|ankle|hip) (?:angles?|flexion)\b/.test(text);
+    const side = /왼(?:쪽|발|다리)|좌측|\bleft\b/.test(text) ? 1 : 0;
+    const axis =
+      /제동|추진|앞뒤|전후(?:방)?\s*(?:힘|지면)|\b(?:braking|propulsion|fore[- ]?aft|anteroposterior)\b/.test(text)
+        ? 1
+        : /좌우|안팎|내외측|\b(?:medio[- ]?lateral|lateral force|lateral ground)\b/.test(text)
+          ? 2
+          : 0;
+    const tab = /지면\s*반력|ground reaction|\bgrf\b/.test(text) || axis ? 2 : angle ? 1 : 0;
+    const site = /가자미근|넙치근|\bsoleus\b/.test(text)
+      ? 'FJ1437'
+      : /내측광근|안쪽넓은근|vastus medialis/.test(text)
+        ? 'FJ1443'
+        : /대둔근|큰볼기근|gluteus maximus/.test(text)
+          ? 'FJ1418'
+          : /중둔근|중간볼기근|gluteus medius/.test(text)
+            ? 'FJ1419'
+            : null;
+    const treadmill = /트레드밀|러닝머신|런닝머신|\btreadmill\b/.test(text);
+    const overground = /보행로|평지\s*통로|\boverground\b|\bwalkway\b/.test(text);
+    const fast = /빠르|빠른|빨리|\b(?:fast|brisk)\b/.test(text);
+    const normal = /보통\s*걸음|편한\s*속도|편하게|\bcomfortable\b/.test(text);
+    const needsWalkway = !!(axis || site || overground);
+    const needsBelt =
+      treadmill ||
+      (tab === 0 && (side === 1 || /외측광근|가쪽넓은근|vastus lateralis|외측두|lateral gastro/.test(text)));
+    if (needsWalkway && needsBelt) return null;
+    const pace = needsBelt || speed != null ? null : fast ? 'C5' : normal ? 'C4' : null;
+    const source = needsBelt ? 'belt' : needsWalkway || pace ? 'walkway' : null;
     return {
       speed,
-      tab: /지면\s*반력|ground reaction/.test(text) ? 2 : angle ? 1 : 0,
-      side: /왼(?:쪽|발|다리)|좌측|\bleft\b/.test(text) ? 1 : 0,
+      tab,
+      axis,
+      side,
+      source,
+      site,
+      pace,
       joint: /발목|ankle/.test(text) ? 2 : /고관절|\bhip\b/.test(text) ? 0 : 1,
       muscle: /전경골|앞정강|tibialis/.test(text)
         ? 0
@@ -719,6 +751,7 @@
     )
       return fail('unsupported');
     if (gait) {
+      if (!gaitOptions(text)) return fail('gaitChannels');
       if (
         /앉|누워|누운|서\s*있|기립|상체|팔꿈치|어깨|허리|보행기|계단|허들|스쿼트|\b(?:sitting|seated|supine|standing|stairs?|squats?|elbow|shoulder|back|arms?|walker)\b/.test(
           text,

@@ -47,8 +47,8 @@
       shortcut: 'G',
       title: ['보행 주기', 'Gait cycle'],
       name: ['보행', 'Gait'],
-      detail: ['관절각과 근전도', 'Joint angles and EMG'],
-      study: ['걷기 · 세 속도', 'Walking · 3 speeds'],
+      detail: ['근전도와 지면반력', 'EMG and ground forces'],
+      study: ['걷기 · 다섯 속도', 'Walking · 5 speeds'],
       color: '#6ee5d4',
     },
     {

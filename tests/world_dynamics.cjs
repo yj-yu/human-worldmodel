@@ -1494,3 +1494,35 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
     assert.equal(prompt(q).ok, false, q);
   }
 }
+
+{
+  const parse = globalThis.HWMStudio.ScenarioPrompt.parse;
+  for (const [q, key] of [
+    ['빠른 걸음의 오른쪽 중둔근 근전도', 'FJ1419'],
+    ['show me soleus EMG', 'FJ1437'],
+    ['오른쪽 대둔근 근전도', 'FJ1418'],
+    ['right vastus medialis EMG', 'FJ1443'],
+  ]) {
+    const p = parse(q);
+    assert.equal(p.panel.site, key, q);
+    assert.equal(p.keep, true);
+    assert.equal(p.panel.tab, 0);
+    assert.equal(p.panel.source, 'walkway');
+  }
+  assert.equal(parse('보행로에서 편한 속도로 걸을 때 가자미근 근전도').panel.pace, 'C4');
+  const fast = parse('빠르게 걸을 때 지면반력 제동과 추진').panel;
+  assert.equal(fast.pace, 'C5');
+  assert.equal(fast.axis, 1);
+  assert.equal(fast.tab, 2);
+  assert.equal(parse('walking propulsion').panel.axis, 1);
+  assert.equal(parse('show mediolateral GRF on a walkway').panel.axis, 2);
+  assert.equal(parse('left lateral gastrocnemius EMG').panel.source, 'belt');
+  for (const q of [
+    '왼쪽 가자미근 근전도',
+    'treadmill propulsion GRF',
+    'left gluteus medius EMG',
+    '보행로 왼쪽 근전도',
+  ]) {
+    assert.equal(parse(q).error, 'gaitChannels', q);
+  }
+}

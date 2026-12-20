@@ -701,6 +701,11 @@
     return render();
   }
   const motions = new WeakMap();
+  function displayStride(group) {
+    const { cadence, markerLength } = group.motion;
+    const scale = markerLength ? (1000 * displayLength) / markerLength : 1;
+    return ((120 / cadence) * group.speed * scale) / 3.6;
+  }
   function compile(group) {
     if (motions.has(group)) return motions.get(group);
     const pose = Object.fromEntries(Object.entries(group.motion.pose).map(([k, v]) => [k, smoothSamples(v)]));
@@ -709,15 +714,9 @@
     const track = Array.from({ length: 100 }, (_, i) =>
       rawFrame(Object.fromEntries(Object.entries(pose).map(([k, v]) => [k, v[i]]))),
     );
-    const strideSeconds = 120 / group.motion.cadence;
-    const scale = walkway ? (1000 * displayLength) / group.motion.markerLength : 1;
+    const travel = displayStride(group) / 100;
     for (let side = 0; side < 2; side++)
-      rollFoot(
-        track,
-        side,
-        side ? (group.motion.leftStance ?? group.motion.stance) : group.motion.stance,
-        (strideSeconds * group.speed * scale) / 360,
-      );
+      rollFoot(track, side, side ? (group.motion.leftStance ?? group.motion.stance) : group.motion.stance, travel);
     const frames = settle(track, walkway);
     motions.set(group, frames);
     return frames;
@@ -919,6 +918,7 @@
     bind,
     frame,
     compile,
+    displayStride,
     at,
     loop,
     point,

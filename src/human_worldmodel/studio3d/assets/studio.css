@@ -15659,3 +15659,153 @@ html[lang='ko'] .inspect-actions button {
 .gt-playing :is(.gt-clock, .gt-views, .gt-player, .gt-tools, .gt-opacity, .gt-read) {
   will-change: transform;
 }
+/* Walkway and belt profiles */
+#hwm-world #w-gait [hidden] {
+  display: none !important;
+}
+.gt-cohort {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.gt-cohort small {
+  font-size: 12px;
+  color: #abc0d1;
+}
+.gt-cohort + .gt-cohort {
+  margin-left: 8px;
+}
+.gt-walkway .gt-independent {
+  display: none;
+}
+#gt-unilateral {
+  font-size: 11.5px;
+  border-radius: 5px;
+  color: #a9eae1;
+  background: #14363d;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+#gt-axes {
+  width: 100%;
+  margin: 5px 0;
+}
+#hwm-world #w-gait #gt-axes button {
+  flex: 1;
+  min-height: 27px;
+  font-size: 12px;
+}
+.gt-signed .gt-bar {
+  position: relative;
+}
+.gt-signed .gt-bar:after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  height: 9px;
+  width: 1px;
+  background: #91b0c3;
+}
+#gt-details .gt-source {
+  color: var(--quiet);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.gt-extrema {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+#hwm-world #w-gait .gt-extrema button {
+  background: #173748;
+  color: #c0e8ff;
+  font-size: 12px;
+}
+.gt-single #gt-key {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+@media (max-width: 1100px) {
+  .gt-cohort {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .gt-cohort small {
+    font-size: 10.5px;
+    padding-left: 4px;
+  }
+  .gt-cohort + .gt-cohort {
+    margin-left: 0;
+  }
+  .gt-speeds {
+    align-items: flex-end;
+  }
+  .gt-speeds > span {
+    margin-bottom: 8px;
+    font-size: 11px;
+  }
+  #gt-cadence span {
+    display: none;
+  }
+}
+@media (max-width: 835px) {
+  #hwm-world #w-gait [data-gt^='speed'] {
+    min-width: 41px;
+    padding: 4px 6px;
+    min-height: 26px;
+    font-size: 12px;
+  }
+  .gt-speeds {
+    gap: 5px;
+  }
+  #gt-cadence {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+}
+@media (min-width: 691px) and (max-width: 766px) {
+  .gt-top {
+    gap: 7px;
+    padding: 6px 10px;
+  }
+  #hwm-world #w-gait .gt-layers button {
+    padding: 5px 6px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 690px) {
+  .gt-top {
+    padding-block: 5px;
+  }
+  #gt-cadence {
+    display: grid;
+    align-self: end;
+    margin-bottom: 2px;
+  }
+  .gt-cohort small {
+    line-height: 1.15;
+  }
+  #gt-unilateral {
+    font-size: 11px;
+  }
+}
+@media (max-width: 355px) {
+  .gt-top {
+    padding-inline: 8px;
+  }
+  #hwm-world #w-gait [data-gt^='speed'] {
+    min-width: 34px;
+    padding-inline: 4px;
+  }
+  .gt-speeds {
+    gap: 3px;
+  }
+  .gt-cohort small {
+    font-size: 10px;
+  }
+  .gt-single #gt-key {
+    gap: 6px;
+  }
+}

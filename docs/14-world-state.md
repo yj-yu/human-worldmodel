@@ -48,15 +48,15 @@ The thumbnails use the same local meshes and shading code as the experiments. Th
 ### One walking stride
 
 Press **G**, choose **Gait cycle**, or type “show the left knee angle
-at 1.8 km/h”. A viewing request keeps the current schedule. Include
-a duration in a walking prompt to apply it to the simulation first.
-The lab uses three measured belt speeds (1.8, 2.7 and 3.6 km/h).
-For other inputs the closest measured speed opens with a notice.
-**Walk 5 min** replaces the current plan with a walk at the selected
-speed and compares it with rest. **Undo** restores the plan. The
-simulation uses the current profile. Changing height changes its
-estimated cadence. The study curves and the geometry keep their own
-reference scales.
+at 1.8 km/h”. A viewing request keeps the current schedule. Include a
+duration in a walking prompt to apply it to the simulation first.
+The lab uses three measured belt speeds (1.8, 2.7 and 3.6 km/h) and
+two groups that walked at their own pace on a 10 m walkway (mean 4.16
+and 5.60 km/h). Other input speeds open the closest compatible group
+with a notice. **Walk 5 min** replaces the plan with a level walk at
+the speed indicated in the footer, rounded to 0.1 km/h. **Undo**
+restores the plan. Changing height changes the profile's estimated
+cadence. The study curves and geometry keep their own reference scales.
 
 The loop runs from one right foot contact to the next. Play, scrub
 the plot, advance one percentage point or step through the range with
@@ -66,16 +66,25 @@ the positions of the displayed joints. Drag to orbit, pinch or scroll
 to zoom, shift-drag to pan, and press 0 over the stage to reset the
 camera. On software rendering systems, pausing restores full detail.
 
-The graph compares sides with an interquartile band for the selected
-side. Each participant contributes one profile per speed. The EMG
-surface colour is relative to each recording's own 95th percentile
-mean absolute voltage. It does not quantify muscle force. Angles and
-vertical ground reaction forces are means. The treadmill belts had
-their own time origin. Comparing phase percentages cannot resolve
-delays between forces and motion or electrical signals. The CSV contains
-2,000 group summaries per speed across 12 EMG, six joint and two force
-channels, with separate phase origins, units, sample counts and credit.
-See [recordings, timing checks and 3D assumptions](../tools/evidence/GAIT.md).
+Each participant contributes one profile per speed. The shaded band
+covers the middle 50% of participants. The EMG colour uses each
+channel's own 95th percentile mean absolute voltage. A reading above
+100% is possible. It does not quantify muscle force. Every group CSV
+has 2,000 data rows with units, sample counts and credit.
+
+- **Treadmill** compares sides across 12 EMG, six joint and two
+  vertical force curves. The belts started separately. Comparing
+  phase percentages cannot resolve delays between force, motion and
+  electrical signals. See [recordings and timing tests](../tools/evidence/GAIT.md).
+- **Walkway** uses the original event clock. Try “fast gait with
+  fore-aft ground reaction force”. Select an axis and jump to a minimum
+  or maximum. Arrows show the combined force components for each foot.
+  Their origins approximate ground contact. Only passes with two
+  complete contacts on different plates contribute. The six joint
+  angles use marker projections relative to standing. The eight EMG
+  channels are right-sided. The dashed EMG curve compares the other
+  pace. Try “soleus EMG” or “gluteus medius EMG”. See
+  [source, signal processing and limits](../tools/evidence/OVERGROUND.md).
 
 ### Sleep and EEG
 

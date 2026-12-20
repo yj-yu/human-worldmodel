@@ -106,6 +106,10 @@
         '음식 무게와 탄수화물 양은 다릅니다. 탄수화물 양을 g 단위로 입력하세요.',
         'Specify grams of carbohydrate. Food weight alone is insufficient.',
       ),
+      gaitChannels: t(
+        '요청한 조건과 측정 위치가 함께 기록된 자료가 없습니다. 보행로의 근전도는 오른쪽만, 트레드밀의 지면반력은 수직 방향만 지원합니다.',
+        'This combination was not recorded. Walkway EMG is right-side only. Treadmill force is vertical only.',
+      ),
       movement: t(
         '걷기, 달리기, 자전거, 근력 운동 중 하나를 지정하세요.',
         'Specify walking, running, cycling or resistance exercise.',

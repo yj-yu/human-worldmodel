@@ -2389,8 +2389,88 @@ def test_gait_cycle_modal_profiles_csv_and_replay_offline(staged_page):
     page.press("#w-prompt", "Enter")
     page.wait_for_selector("#gt-model canvas:visible")
     assert "4km" in page.inner_text("#gt-mismatch")
-    assert "3.6km" in page.inner_text("#gt-mismatch")
+    assert "4.16km" in page.inner_text("#gt-mismatch")
     assert "무릎" in page.inner_text("#gt-title")
     page.keyboard.press("Escape")
     assert page.evaluate(diag + ".metric") == "steps"
     assert "4 km/h" in page.inner_text("#w-events")
+
+
+def test_gait_walkway_uses_only_observed_channels_and_keeps_scenario_until_replay(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def send(text):
+        page.fill("#w-prompt", text)
+        page.press("#w-prompt", "Enter")
+        page.wait_for_selector("#gt-model canvas:visible")
+
+    def click(key):
+        page.locator(f'[data-gt="{key}"]').click()
+
+    def pressed(key):
+        return page.get_attribute(f'[data-gt="{key}"]', "aria-pressed") == "true"
+
+    original = page.inner_text("#w-events")
+    send("빠른 걸음의 오른쪽 중둔근 근전도")
+    assert pressed("speed4") and pressed("trace7")
+    assert page.inner_text("#gt-title") == "중둔근"
+    assert page.is_visible("#gt-unilateral") and not page.is_visible(".gt-sides")
+    assert "40명" in page.inner_text("#gt-count")
+    assert "4.16" in page.inner_text("#gt-key")
+    assert "5.60" in page.inner_text("#gt-key")
+    click("peak")
+    page.wait_for_function("document.querySelector('#gt-phase').value === '4'")
+    click("speed3")
+    assert pressed("trace7")
+    assert "46명" in page.inner_text("#gt-count")
+    click("trace1")
+    assert "가자미근" in page.inner_text("#gt-title")
+    click("tab1")
+    click("limb1")
+    assert "100회" in page.inner_text("#gt-details")
+    click("tab2")
+    assert pressed("limb1") and not page.is_visible(".gt-independent")
+    assert "31명" in page.inner_text("#gt-count")
+    click("axis2")
+    assert "좌우" in page.inner_text("#gt-title")
+    click("valley")
+    page.wait_for_function("document.querySelector('#gt-number').textContent === '−5.2'")
+    click("tab0")
+    assert not page.is_visible(".gt-sides") and pressed("limb0")
+    click("tab3")
+    proof = page.inner_text("#gt-proof")
+    for label in ["35.77 → 13.20", "12.68 → 27.52", "6.30 → 5.25", "7734767.v8"]:
+        assert label in proof
+    with page.expect_download() as ref:
+        page.locator("#gt-proof [data-w=gait-export]").click()
+    out = ref.value
+    assert out.suggested_filename == "gait-4.158-kmh.csv"
+    rows = list(csv.DictReader(io.StringIO(out.path().read_text(encoding="utf-8"))))
+    assert len(rows) == 2000
+    assert {r["phase_origin"] for r in rows} == {"annotated_right_contact"}
+    volts = [r for r in rows if r["median_mav_uV"]]
+    assert len(volts) == 800 and all(r["side"] == "R" and r["participants"] == "46" for r in volts)
+    forces = [r for r in rows if r["series"].endswith("_grf")]
+    assert len(forces) == 600 and all(r["participants"] == "31" for r in forces)
+    assert {r["side"] for r in forces} == {"L", "R"}
+    assert min(float(r["centre"]) for r in forces) == -14.83
+    assert all("7734767.v8" in r["source"] for r in rows)
+    page.keyboard.press("Escape")
+    assert page.inner_text("#w-events") == original
+    send("빠르게 걸을 때 지면반력 제동과 추진")
+    assert pressed("speed4") and pressed("tab2") and pressed("axis1")
+    click("crest")
+    page.wait_for_function("document.querySelector('#gt-number').textContent === '23.2'")
+    click("speed2")
+    assert not page.is_visible("#gt-axes")
+    assert page.is_visible(".gt-independent")
+    assert "수직" in page.inner_text("#gt-title")
+    click("speed3")
+    page.locator("[data-w=gait-replay]").click()
+    assert "4.2 km/h" in page.inner_text("#w-events")

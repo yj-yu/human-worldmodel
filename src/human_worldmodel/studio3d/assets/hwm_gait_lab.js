@@ -1,5 +1,5 @@
-/* Population waveforms. One IMU stride and one separately normalised
- * force stride. Only the explicit replay replaces a scenario. */
+/* Group profiles. Treadmill belt force is phase-aligned separately.
+ * Walkway markers, EMG and plates use the supplied event clock. */
 (function (root) {
   'use strict';
   const S = root.HWMStudio,
@@ -7,7 +7,25 @@
     R = S.GaitRig,
     F = S.GaitScene,
     D = S.Dynamics;
-  const speeds = S.GaitData.speeds;
+  const walkway = S.WalkwayMotion.speeds;
+  const speeds = S.GaitData.speeds.concat(walkway);
+  const pace = (t, g) =>
+    g.condition === 'C5'
+      ? t('빠르게', 'Fast')
+      : g.condition
+        ? t('보통', 'Comfortable')
+        : t('트레드밀', 'Treadmill');
+  const speedLabel = (g) => (g.condition ? g.speed.toFixed(2) : String(g.speed));
+  const components = ['force', 'anterior', 'lateral'];
+  const directions = (t) => [t('수직', 'Vertical'), t('앞뒤', 'Fore–aft'), t('좌우', 'Lateral')];
+  const muscleRow = (s, i) => (s.group.condition ? i : 2 * i + s.side);
+  const meanSpeed = (t, g) =>
+    g.condition
+      ? t(
+          `보행로 · ${pace(t, g)} · 평균 ${speedLabel(g)} km/h`,
+          `Walkway · ${pace(t, g)} · mean ${speedLabel(g)} km/h`,
+        )
+      : t(`트레드밀 · ${g.speed} km/h`, `Treadmill · ${g.speed} km/h`);
   const clip = (x, l, h) => Math.max(l, Math.min(h, x));
   const f = (x, n = 1) =>
     Number(x)
@@ -19,14 +37,26 @@
   const tool = (id, symbol, title) => button(id, V.icon(symbol, 16), title);
   const group = (key, labels) => labels.map((name, i) => button(key + i, name)).join('');
   const sideNames = (t) => [t('오른쪽', 'Right'), t('왼쪽', 'Left')];
-  const muscles = (t) => [
-    t('전경골근', 'Tibialis anterior'),
-    t('외측광근', 'Vastus lateralis'),
-    t('대퇴직근', 'Rectus femoris'),
-    t('비복근 내측두', 'Medial gastrocnemius'),
-    t('반건양근', 'Semitendinosus'),
-    t('비복근 외측두', 'Lateral gastrocnemius'),
-  ];
+  const muscles = (t, g) =>
+    g.condition
+      ? [
+          t('전경골근', 'Tibialis anterior'),
+          t('가자미근', 'Soleus'),
+          t('비복근 내측두', 'Medial gastrocnemius'),
+          t('내측광근', 'Vastus medialis'),
+          t('대퇴직근', 'Rectus femoris'),
+          t('반건양근', 'Semitendinosus'),
+          t('대둔근', 'Gluteus maximus'),
+          t('중둔근', 'Gluteus medius'),
+        ]
+      : [
+          t('전경골근', 'Tibialis anterior'),
+          t('외측광근', 'Vastus lateralis'),
+          t('대퇴직근', 'Rectus femoris'),
+          t('비복근 내측두', 'Medial gastrocnemius'),
+          t('반건양근', 'Semitendinosus'),
+          t('비복근 외측두', 'Lateral gastrocnemius'),
+        ];
   const joints = (t) => [
     t('고관절 굽힘', 'Hip flexion'),
     t('무릎 굽힘', 'Knee flexion'),
@@ -57,10 +87,14 @@
   function markup({ t }) {
     return `<section id="w-gait">
     <div class="gt-top">
-      <div class="gt-speeds"><div class="gt-switch">${group(
-        'speed',
-        speeds.map((a) => a.speed),
-      )}</div><span>km/h</span></div>
+      <div class="gt-speeds">
+       <div class="gt-cohort"><small>${t('트레드밀', 'Treadmill')}</small>
+        <div class="gt-switch">${S.GaitData.speeds.map((g, i) => button('speed' + i, speedLabel(g), meanSpeed(t, g))).join('')}</div>
+       </div>
+       <div class="gt-cohort"><small>${t('보행로 평균', 'Walkway mean')}</small>
+        <div class="gt-switch">${walkway.map((g, i) => button('speed' + (i + 3), speedLabel(g), meanSpeed(t, g))).join('')}</div>
+       </div><span>km/h</span>
+      </div>
       <div id="gt-cadence"></div>
       <div class="gt-switch gt-layers">${group('mode', mods(t))}</div>
     </div>
@@ -98,8 +132,10 @@
       <div class="gt-scroll">
         <div id="gt-mismatch" hidden></div>
         <div id="gt-data">
+         <div id="gt-axes" class="gt-switch" hidden>${group('axis', directions(t))}</div>
          <div class="gt-title">
           <div><div class="gt-kicker" id="gt-count"></div><h3 id="gt-title"></h3></div>
+          <span id="gt-unilateral" hidden>${t('오른쪽만 측정', 'Right only')}</span>
           <div class="gt-switch gt-sides">${group('limb', sideNames(t))}</div>
          </div>
          <div class="gt-values">
@@ -125,9 +161,9 @@
   const track = (s, g = s.group, side = s.side) => {
     const { emg, motion, belt } = g;
     const spec = [
-      [emg, emg.amplitude, 2 * s.muscle + side],
+      [emg, emg.amplitude, g.condition ? s.muscle : 2 * s.muscle + side],
       [motion, motion.angles, 3 * side + s.joint],
-      [belt, belt.force, side],
+      [belt, belt[components[s.axis]], side],
     ][s.tab];
     if (!spec) return null;
     const [data, band, index] = spec;
@@ -147,10 +183,16 @@
   const X = (n) => start + (n * (end - start)) / 100;
   function chart(node, s, t) {
     const { low, high, v } = s.series;
-    const other = track(s, s.group, 1 - s.side).v;
+    const other = s.comparePace
+      ? track(
+          s,
+          walkway.find((g) => g !== s.group),
+          0,
+        ).v
+      : track(s, s.group, 1 - s.side).v;
     const min = Math.min(0, ...low, ...v, ...other),
       max = Math.max(...high, ...v, ...other);
-    const step = [5, 10, 15, 20, 25, 30, 40, 50].find((n) => (max - min) / n <= 4.9) || 60;
+    const step = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 50].find((n) => (max - min) / n <= 4.9) || 60;
     const hi = Math.ceil(max / step) * step,
       lo = min >= 0 ? 0 : min > -step / 4 ? -step / 4 : Math.floor(min / step) * step;
     const y = (n) => bottom - ((bottom - top) * (n - lo)) / (hi - lo);
@@ -159,7 +201,7 @@
       alt = F.hues[1 - s.side];
     const tick = (x, y, text, align) =>
       `<text x="${x}" y="${y}" font-size="11" fill="#9eb6c8" text-anchor="${align}">${text}</text>`;
-    const timing = s.tab === 2 ? s.group.belt : s.group.motion;
+    const timing = s.tab === 2 && !s.group.condition ? s.group.belt : s.group.motion;
     let marks = `<rect x="${start}" y="${top}" width="${X(timing.stance) - start}" height="${bottom - top}" fill="#304858" opacity=".2"/>`;
     for (let m = hi; m >= lo; m -= step) {
       marks += axis(start, y(m), end, y(m), m ? '#233848' : '#435867') + tick(start - 6, y(m) + 3, f(m, 0), 'end');
@@ -216,13 +258,13 @@
         )
         .join('')}</div>`;
     }
-    const labels = s.tab === 0 ? muscles(t) : joints(t);
+    const labels = s.tab === 0 ? muscles(t, s.group) : joints(t);
     const base = s.tab === 0 ? s.group.emg.amplitude : s.group.motion.angles;
     return labels
       .map((name, i) => {
-        const v = base.center[s.tab === 0 ? 2 * i + s.side : i + 3 * s.side];
+        const v = base.center[s.tab === 0 ? muscleRow(s, i) : i + 3 * s.side];
         const lo = Math.min(0, ...v),
-          hi = s.tab === 0 ? 100 : Math.max(...v);
+          hi = Math.max(s.tab === 0 ? 100 : 1, ...v);
         const active = (s.tab === 0 ? s.muscle : s.joint) === i;
         return button(
           'trace' + i,
@@ -238,18 +280,21 @@
     if (s.tab === 2)
       return (p) => {
         for (const [i, btn] of buttons.entries()) {
-          const n = R.at(s.group.belt.force.center[i], p);
+          const n = R.at(s.group.belt[components[s.axis]].center[i], p);
           btn.querySelector('strong').textContent = f(n) + '%';
-          btn.querySelector('i').style.width = clip((n * 100) / 120, 0, 100) + '%';
+          const bar = btn.querySelector('i');
+          const extent = clip((100 * n) / [120, 60, 16][s.axis], s.axis ? -50 : 0, s.axis ? 50 : 100);
+          bar.style.width = Math.abs(extent) + '%';
+          bar.style.marginLeft = (s.axis ? 50 + Math.min(0, extent) : 0) + '%';
         }
       };
     const base = s.tab === 0 ? s.group.emg.amplitude : s.group.motion.angles;
     const render = buttons.map((b, i) => {
       const label = b.querySelector('b'),
         marker = b.querySelector('circle');
-      const v = base.center[s.tab === 0 ? 2 * i + s.side : i + 3 * s.side];
+      const v = base.center[s.tab === 0 ? muscleRow(s, i) : i + 3 * s.side];
       const lo = Math.min(0, ...v),
-        hi = s.tab === 0 ? 100 : Math.max(...v);
+        hi = Math.max(s.tab === 0 ? 100 : 1, ...v);
       return (p) => {
         const n = R.at(v, p);
         label.textContent = f(n, 0) + (s.tab === 0 ? '%' : '°');
@@ -262,7 +307,42 @@
   }
 
   const line = (a, b) => `<div class="gt-pair"><span>${a}</span><b>${b}</b></div>`;
+  function walkwayNote(s, t) {
+    const g = s.group;
+    const study = `<p class="gt-source">Schreiber &amp; Moissenet (2019) · Figshare v8 · CC BY 4.0<br>10.6084/m9.figshare.7734767.v8</p>`;
+    if (s.tab === 0) {
+      const peak = g.emg.peak[s.index],
+        delta = g.emg.sensitivity[s.index];
+      return `<div class="gt-scale"><span>0</span><i></i><span>100%</span><span>${t('회색은 신호 없음', 'Grey · unmeasured')}</span></div>
+        <p>${t('오른쪽 근육 8곳에서만 측정했습니다. 실선과 점선은 서로 다른 속도에서 같은 근육의 신호가 커지는 시점을 보여 줍니다. 두 집단의 참여자는 일부 겹칩니다.', 'Eight right-side channels. Solid and dashed curves compare the timing of the same muscle at two paces. Participant groups overlap.')}</p>
+        ${line(t('평균 절대 전압의 중앙값', 'Median mean absolute voltage'), '<span id="gt-mav"></span> µV')}
+        ${line(t('분석 구간을 바꾼 최대점 이동', 'Peak shift across window lengths'), delta + '%p')}
+        <p>${t('1,500 Hz 근전도의 절대값을 50 ms 동안 평균했습니다. 주기마다 각 근육의 95백분위수가 100%입니다. 근력 비교에는 쓸 수 없습니다.', 'Mean absolute voltage over 50 ms from 1,500 Hz EMG. Each muscle uses its own stride’s 95th percentile as 100%. Amplitudes cannot establish strength.')}</p>
+        ${delta > 5 ? `<p class="gt-warning">${t('약 25 ms 또는 100 ms로 구간을 바꾸면 봉우리 위치가 달라집니다. 정확한 최대 시점을 단정하기 어렵습니다.', 'The peak shifts with windows of about 25 or 100 ms. Its exact timing is uncertain.')}</p>` : ''}
+        ${button('peak', V.icon('targets', 14) + t(`봉우리로 이동 · ${peak}%`, `Go to peak · ${peak}%`))}${study}`;
+    }
+    if (s.tab === 1)
+      return `${line(t('주기 중 평균각 범위', 'Range of the mean angle'), `${f(Math.min(...s.series.v))}° – ${f(Math.max(...s.series.v))}°`)}
+      <p>${t('초당 100회 측정한 표지를 옆면에 투영하고 각 참가자가 서 있을 때의 각도를 뺐습니다. 음수는 폄 또는 발바닥 쪽 굽힘입니다.', 'Sagittal marker angles at 100 Hz relative to each person standing. Negative values indicate extension or ankle plantar flexion.')}</p>
+      <p>${t('점선은 기준 몸의 발목 궤적입니다. 3D 자세는 다리 길이와 바닥 접촉에 맞춰 조정했고 발가락 각도는 추정했습니다. 그래프는 조정 전 관측값입니다.', 'The dotted path follows the rendered ankle. The pose fits leg length and ground contact and estimates toe bend. The graph uses the original marker profiles.')}</p>${study}`;
+    const v = s.series.v;
+    const signs = [
+      t('위쪽을 양수로 표시합니다.', 'Upward is positive.'),
+      t('제동은 음수, 추진은 양수입니다.', 'Braking is negative and propulsion is positive.'),
+      t(
+        '걷는 사람의 왼쪽이 양수, 오른쪽이 음수입니다.',
+        "Positive points to the walker's left. Negative points right.",
+      ),
+    ];
+    return `<p>${signs[s.axis]} ${t('화살표는 세 방향 힘의 합입니다. 시작점은 발의 접촉 위치를 이용한 근사치입니다.', 'Arrows show the three-axis resultant. Their origins approximate foot contact.')}</p>
+      ${line(t('한 주기 중 최솟값 · 최댓값', 'Minimum and maximum'), `${f(Math.min(...v))} · ${f(Math.max(...v))}%`)}
+      <div class="gt-extrema">${s.axis ? button('valley', V.icon('targets', 14) + t('최솟값', 'Minimum')) : ''}${button('crest', V.icon('targets', 14) + t('최댓값', 'Maximum'))}</div>
+      <p>${t('양발이 서로 다른 힘판에 닿은 주기만 포함했습니다. 1,500 Hz로 측정한 힘을 체중으로 나누고 오른발 착지를 기준으로 정렬했습니다. 동작, 근전도와 표본 수가 다릅니다.', 'Only strides on two distinct plates. Forces sampled at 1,500 Hz were divided by body weight and aligned to right contact. Motion and EMG use a larger sample.')}</p>
+      <p>${t('집단 평균으로 개인의 관절 하중이나 압력중심을 구할 수 없습니다.', 'Group averages cannot identify joint loads or a personal centre of pressure.')}</p>${study}`;
+  }
+
   function signalNote(s, t) {
+    if (s.group.condition) return walkwayNote(s, t);
     const g = s.group;
     if (s.tab === 0) {
       const shift = g.emg.sensitivity[s.channel];
@@ -286,7 +366,34 @@
      ${line(t('오른발 지지기', 'Right stance'), f(belt.stance, 2) + '%')}
      <p>${t('1,000 Hz로 측정한 수직력을 참가자 체중으로 나눈 값입니다. 작은 음수는 필터의 영향입니다. 이 값으로 관절 하중이나 근력을 추정할 수 없습니다.', 'Vertical force sampled at 1,000 Hz and divided by body weight. Filtering can produce small negatives. The data cannot establish joint loading or muscle force.')}</p>`;
   }
+  function walkwayChecks(s, t) {
+    const { motion, belt, emg } = s.group;
+    const { right: r, timing: m } = S.Walkway.checks.natural;
+    const err = (d, u) => `${f(d.reference, 2)} → ${f(d.mae, 2)} ${u}`;
+    const size = (d) => t(`${d.n}명 · ${d.strides}주기`, `${d.n} people · ${d.strides} strides`);
+    return `<h3>${t('트레드밀 보정을 보행로에 적용하면', 'Does the treadmill correction transfer?')}</h3>
+      <p>${t('평지 10m를 자신의 속도로 걸은 성인 50명의 자료입니다. 다른 연구에서 정한 보행 시점 보정을 힘판과 대조했습니다.', '50 adults chose their pace on a level 10 m walkway. We checked a timing correction from another study against the force plates.')}</p>
+      <h4>${t('평균 절대오차 · 보정 전 → 후', 'Mean absolute error · before → after')}</h4>
+      <div class="gt-check">
+      ${line(t(`착지 · ${m.onPlate.count}회`, `Contact · ${m.onPlate.count} passes`), err(m.onPlate, 'ms'))}
+      ${line(t(`발 떼기 · ${m.offPlate.count}회`, `Toe-off · ${m.offPlate.count} passes`), err(m.offPlate, 'ms'))}
+      </div>
+      <p class="gt-warning">${t('발을 떼는 시점의 오차가 커졌습니다. 보행로에서는 원자료의 착지와 발 떼기 시점을 유지했습니다.', 'Toe-off error increased. The walkway view keeps the event times supplied by the study.')}</p>
+      <p>${t('연구팀 표시와 힘판 시점이 30 ms 이내인 기록을 비교했습니다. 연속 지지와 양발이 모두 확인되는 조건을 더해 3D 힘 화살표를 그렸습니다.', 'The plate check requires event agreement within 30 ms. Arrows additionally require continuous loading and separate plates for both feet.')}</p>
+      <h4>${t('분당 걸음 수 · 속도만 사용 → 키 반영', 'Steps/min · speed only → with height')}</h4>
+      ${line(t(`${r.n}명 · ${r.count}주기`, `${r.n} adults · ${r.count} strides`), err(r, t('걸음/분', 'steps/min')))}
+      ${line(t('키 반영 후 편향', 'Bias with height'), f(r.bias, 2) + ' ' + t('걸음/분', 'steps/min'))}
+      <p>${t('다른 연구에서 만든 평지식을 검증했습니다. 평균 오차는 줄었지만 실제보다 걸음 수가 적게 나오는 경향이 남았습니다.', 'The equation was developed on different participants. Error fell on average. It still tended to undercount steps.')}</p>
+      <h4>${meanSpeed(t, s.group)}</h4>
+      ${line(t('동작', 'Motion'), size(motion))}${line(t('오른쪽 근전도', 'Right EMG'), size(emg))}${line(t('양발 지면반력', 'Paired force'), size(belt))}
+      ${line(t('왼발 착지 · 오른발 주기 기준', 'Left contact · right stride'), f(motion.leftOn, 2) + '%')}
+      <p>${t('사람마다 먼저 평균이나 중앙값을 구했습니다. 이 자료로 개인의 보행 이상을 판정할 수 없습니다. 기준 인체의 보폭은 발과 바닥이 맞닿도록 조정했습니다.', 'Each person contributes one mean or median. These records cannot assess individual gait. Step length is adjusted for foot contact on the reference body.')}</p>
+      <h4>${t('원자료와 재분석', 'Data and methods')}</h4>
+      <p>Schreiber &amp; Moissenet (2019) · Scientific Data<br>10.1038/s41597-019-0124-4<br>Figshare 10.6084/m9.figshare.7734767.v8<br>CC BY 4.0 · tools/evidence/OVERGROUND.md</p>`;
+  }
+
   function checks(s, t) {
+    if (s.group.condition) return walkwayChecks(s, t);
     const check = S.GaitTiming,
       match = S.GaitData.comparison,
       { motion, emg, belt } = s.group;
@@ -348,14 +455,25 @@
         'derivation',
       ],
     ];
-    const names = [
-      'tibialis_anterior',
-      'vastus_lateralis',
-      'rectus_femoris',
-      'gastrocnemius_medial',
-      'semitendinosus',
-      'gastrocnemius_lateral',
-    ];
+    const names = g.condition
+      ? [
+          'tibialis_anterior',
+          'soleus',
+          'gastrocnemius_medial',
+          'vastus_medialis',
+          'rectus_femoris',
+          'semitendinosus',
+          'gluteus_maximus',
+          'gluteus_medius',
+        ]
+      : [
+          'tibialis_anterior',
+          'vastus_lateralis',
+          'rectus_femoris',
+          'gastrocnemius_medial',
+          'semitendinosus',
+          'gastrocnemius_lateral',
+        ];
     const angle = ['hip_flexion', 'knee_flexion', 'ankle_dorsiflexion'];
     function add(set, band, j, label, side, unit) {
       const emg = set === g.emg;
@@ -363,7 +481,7 @@
         rows.push([
           g.speed,
           p,
-          set === g.belt ? 'belt_contact' : 'adjusted_imu_contact',
+          g.condition ? 'annotated_right_contact' : set === g.belt ? 'belt_contact' : 'adjusted_imu_contact',
           side ? 'L' : 'R',
           label,
           unit,
@@ -374,16 +492,24 @@
           emg ? set.mav[j][p] : '',
           set.n,
           set.strides,
-          'Katmah et al 2026 DOI 10.13026/r0ea-7161',
+          g.condition
+            ? 'Schreiber & Moissenet 2019 DOI 10.6084/m9.figshare.7734767.v8'
+            : 'Katmah et al 2026 DOI 10.13026/r0ea-7161',
           'CC BY 4.0',
-          'Human World Model gait_cycle.py',
+          g.condition ? 'Human World Model walkway_motion.py ' + g.condition : 'Human World Model gait_cycle.py',
         ]);
       }
     }
     for (const side of [0, 1]) {
-      names.forEach((name, i) => add(g.emg, g.emg.amplitude, 2 * i + side, name, side, 'pct_channel_p95'));
+      if (!g.condition)
+        names.forEach((name, i) => add(g.emg, g.emg.amplitude, 2 * i + side, name, side, 'pct_channel_p95'));
+      else if (!side) names.forEach((name, i) => add(g.emg, g.emg.amplitude, i, name, 0, 'pct_channel_p95'));
       angle.forEach((name, i) => add(g.motion, g.motion.angles, 3 * side + i, name, side, 'degree'));
       add(g.belt, g.belt.force, side, 'vertical_grf', side, 'pct_body_weight');
+      if (g.condition) {
+        add(g.belt, g.belt.anterior, side, 'forward_positive_grf', side, 'pct_body_weight');
+        add(g.belt, g.belt.lateral, side, 'leftward_positive_grf', side, 'pct_body_weight');
+      }
     }
     return new Blob([rows.map((r) => r.join(',')).join('\r\n'), '\r\n'], { type: 'text/csv;charset=utf-8' });
   }
@@ -409,24 +535,49 @@
       body.events.find(
         (e) => e.kind === 'walk' && !e.grade && body.minute >= e.at && body.minute <= e.at + e.duration,
       ) || body.events.find((e) => e.kind === 'walk' && !e.grade);
-    const chosen = arg?.speed ?? walk?.amount;
-    // Never present an interpolated or extrapolated reference as a recording.
+    const firstTab = arg?.tab ?? 0;
+    const chosen = arg?.speed ?? (arg?.pace ? null : walk?.amount);
+    // Never interpolate recordings or synthesize an unobserved side.
+    const candidates = speeds.filter((g) => {
+      if (arg?.source === 'belt' && g.condition) return false;
+      if (arg?.source === 'walkway' && !g.condition) return false;
+      if (arg?.pace && arg.pace !== g.condition) return false;
+      return !(g.condition && firstTab === 0 && arg?.side === 1);
+    });
     const initial =
       chosen == null
-        ? speeds[2]
-        : speeds.reduce((a, b) => (Math.abs(a.speed - chosen) <= Math.abs(b.speed - chosen) ? a : b));
-    const firstTab = arg?.tab ?? 0;
+        ? candidates.includes(speeds[2])
+          ? speeds[2]
+          : candidates[0]
+        : candidates.reduce((a, b) => (Math.abs(a.speed - chosen) <= Math.abs(b.speed - chosen) ? a : b));
+    const muscleIndex = (g, key) => {
+      if (g.condition) {
+        const found = g.emg.sites.indexOf(key);
+        return found < 0 ? 3 : found;
+      }
+      const found = R.parts.indexOf(key);
+      return found < 0 ? 1 : found >> 1;
+    };
+    const initialKey = arg?.site || R.parts[2 * (arg?.muscle ?? 1)];
+    const targetSpeed = (g) => Math.round(g.speed * 10) / 10;
     const s = {
       group: initial,
       phase: 3,
       mode: [0, 3, 4][firstTab],
       guide: true,
       side: arg?.side ?? 0,
-      muscle: arg?.muscle ?? 1,
+      muscle: muscleIndex(initial, initialKey),
       joint: arg?.joint ?? 1,
+      axis: arg?.axis ?? 0,
       tab: firstTab,
+      get index() {
+        return muscleRow(this, this.muscle);
+      },
       get channel() {
-        return this.muscle * 2 + this.side;
+        return this.group.condition ? R.sites.indexOf(this.group.emg.sites[this.muscle]) : this.index;
+      },
+      get comparePace() {
+        return this.tab === 0 && !!this.group.condition;
       },
       opacity: 1,
       rate: 1,
@@ -445,9 +596,9 @@
       s,
       request,
       (index) => {
-        const side = index % 2,
-          muscle = index >> 1;
-        Object.assign(s, { side, muscle, tab: 0 });
+        const side = s.group.condition ? 0 : index % 2;
+        const muscle = s.group.condition ? index : index >> 1;
+        Object.assign(s, { side, muscle, tab: 0, guide: true, mode: 0, opacity: 1 });
         panel();
       },
       signal,
@@ -469,7 +620,7 @@
       live.input.value = p;
       const stance = s.group.motion.stance;
       const right = current < stance,
-        left = R.loop(current + 50) < stance;
+        left = R.loop(current - (s.group.motion.leftOn ?? 50)) < (s.group.motion.leftStance ?? stance);
       for (const [n, support] of [
         [live.right, right],
         [live.left, left],
@@ -481,7 +632,7 @@
           b = R.at(s.series.high, p);
         live.number.textContent = f(R.at(s.series.v, p));
         live.range.textContent = `${f(a)} – ${f(b)}`;
-        if (readVoltage) readVoltage.textContent = f(R.at(s.group.emg.mav[s.channel], p), 2);
+        if (readVoltage) readVoltage.textContent = f(R.at(s.group.emg.mav[s.index], p), 2);
         moveRows(p);
         moveCursor(p);
       }
@@ -539,20 +690,36 @@
         mu = tab === 0,
         grf = tab === 2;
       const { motion } = g;
+      const og = !!g.condition;
+      if (s.comparePace) s.side = 0;
+      el.classList.toggle('gt-walkway', og);
+      el.classList.toggle('gt-single', s.comparePace);
+      el.classList.toggle('gt-signed', grf && !!s.axis);
+      $('axes').hidden = !(grf && og);
+      $('unilateral').hidden = !s.comparePace;
+      el.querySelector('.gt-sides').hidden = s.comparePace;
       const mismatch = $('mismatch');
-      mismatch.hidden = chosen == null || Math.abs(chosen - g.speed) < 0.001;
+      mismatch.hidden = chosen == null || Math.abs(chosen - g.speed) < (og ? 0.005 : 0.001);
       if (!mismatch.hidden)
-        mismatch.textContent = t(
-          `입력은 시속 ${chosen}km입니다. 이 실험실은 시속 ${g.speed}km에서 측정한 집단 자료를 보여줍니다.`,
-          `Input speed is ${chosen} km/h. The lab shows group data recorded at ${g.speed} km/h.`,
-        );
-      pressed('speed', speeds.indexOf(g), 3);
+        mismatch.textContent = og
+          ? t(
+              `입력은 시속 ${chosen}km입니다. ${g.condition === 'C5' ? '빠르게' : '편한 속도로'} 걸은 집단의 평균 시속은 ${speedLabel(g)}km입니다.`,
+              `Input ${chosen} km/h · walkers chose their own pace, averaging ${speedLabel(g)} km/h.`,
+            )
+          : t(
+              `입력은 시속 ${chosen}km입니다. 이 실험실은 시속 ${g.speed}km에서 측정한 집단 자료를 보여줍니다.`,
+              `Input speed is ${chosen} km/h. The lab shows group data recorded at ${g.speed} km/h.`,
+            );
+      pressed('speed', speeds.indexOf(g), speeds.length);
+      pressed('axis', s.axis, 3);
       pressed('limb', s.side, 2);
       pressed('tab', tab, 4);
       pressed('rate', s.rate, 3);
       $('cadence').innerHTML =
         `<b>${f(motion.cadence)}</b> ${t('걸음/분', 'steps/min')}<span> · ${f(duration(), 2)} ${t('초/주기', 's/stride')}</span>`;
-      $('mode').textContent = t('오른발 기준', 'Right stride');
+      $('mode').textContent = og
+        ? t(`${pace(t, g)} · 오른발 기준`, `${g.condition === 'C5' ? 'Fast' : 'Natural'} · R stride`)
+        : t('트레드밀 · 오른발 기준', 'Treadmill · R stride');
       live.right.textContent = t('오른발 지지', 'R stance');
       live.left.textContent = t('왼발 지지', 'L stance');
       const pct = f(motion.stance);
@@ -561,9 +728,9 @@
       el.style.setProperty('--other', F.hues[1 - s.side]);
       $('phases').innerHTML =
         `<span>${t('오른발 지지', 'Right stance')} ${pct}%</span><span>${t('스윙', 'Swing')} ${f(100 - Number(pct))}%</span>`;
-      const { cadence } = D.levelWalk(g.speed, body.person.height);
+      const { cadence } = D.levelWalk(targetSpeed(g), body.person.height);
       $('again').innerHTML =
-        `<b>${t('내 조건', 'My profile')} · ${f(cadence)} ${t('걸음/분', 'steps/min')}</b><small>${t(`일정을 ${g.speed} km/h 걷기로 교체`, `Replace plan with a ${g.speed} km/h walk`)}</small>`;
+        `<b>${t('내 조건', 'My profile')} · ${f(cadence)} ${t('걸음/분', 'steps/min')}</b><small>${t(`일정을 ${targetSpeed(g)} km/h 걷기로 교체`, `Replace plan with a ${targetSpeed(g)} km/h walk`)}</small>`;
       $('proof').hidden = tab !== 3;
       $('data').hidden = tab === 3;
       if (tab === 3) {
@@ -571,9 +738,13 @@
       } else {
         s.series = track(s);
         s.caption = mu
-          ? muscles(t)[s.muscle]
+          ? muscles(t, g)[s.muscle]
           : grf
-            ? t('수직 지면반력', 'Vertical ground force')
+            ? [
+                t('수직 지면반력', 'Vertical ground force'),
+                t('제동과 추진', 'Braking & propulsion'),
+                t('좌우 지면반력', 'Lateral ground force'),
+              ][s.axis]
             : joints(t)[s.joint];
         const n = s.series.n,
           strides = s.series.strides.toLocaleString('en-US');
@@ -581,9 +752,14 @@
         $('title').textContent = s.caption;
         $('unit').textContent = mu ? t('% · 채널 기준', '% of P95') : grf ? t('% · 체중', '% of weight') : '°';
         $('data').classList.toggle('gt-force', grf);
-        $('key').innerHTML =
-          `<span>${mu ? t('중앙값', 'Median') : t('평균', 'Mean')} · ${sideNames(t)[s.side]}</span>
-        <span>${sideNames(t)[1 - s.side]}</span><span>25–75%</span>`;
+        const primary = s.comparePace
+          ? t(`오른쪽 · ${speedLabel(g)} km/h`, `Right · ${speedLabel(g)} km/h`)
+          : sideNames(t)[s.side];
+        const secondary = s.comparePace
+          ? speedLabel(walkway.find((x) => x !== g)) + ' km/h'
+          : sideNames(t)[1 - s.side];
+        $('key').innerHTML = `<span>${mu ? t('중앙값', 'Median') : t('평균', 'Mean')} · ${primary}</span>
+            <span>${secondary}</span><span>25–75%</span>`;
         $('choices').innerHTML = selectors(s, t);
         $('details').innerHTML = signalNote(s, t) + exportLink(t);
         readVoltage = $('mav');
@@ -607,13 +783,31 @@
         case 'next':
           return seek(s.phase > 99 ? s.phase - 99 : s.phase + 1);
         case 'peak':
-          return seek(s.group.emg.peak[s.channel]);
+          return seek(s.group.emg.peak[s.index]);
+        case 'crest':
+        case 'valley': {
+          const q = s.series.v;
+          return seek(q.indexOf(k === 'crest' ? Math.max(...q) : Math.min(...q)));
+        }
+        case 'axis':
+          s.axis = id;
+          s.guide = true;
+          scene.adjust('vector');
+          break;
         case 'rate':
           s.rate = id;
           return pressed('rate', s.rate, 3);
-        case 'speed':
+        case 'speed': {
+          const key = s.group.condition ? s.group.emg.sites[s.muscle] : R.parts[2 * s.muscle];
+          const prev = s.group;
           s.group = speeds[id];
+          s.muscle = muscleIndex(s.group, key);
+          if (!s.group.condition) s.axis = 0;
+          if (s.comparePace) s.side = 0;
+          if (s.tab === 0 && !!s.group.condition !== !!prev.condition) scene.adjust('face');
+          if (s.tab === 2 && s.group.condition) scene.adjust('vector');
           break;
+        }
         case 'guide':
           s.guide = !s.guide;
           return material();
@@ -641,6 +835,7 @@
           if (id === 0) {
             s.mode = 0;
             s.opacity = 1;
+            if (s.comparePace) s.side = 0;
             scene.adjust('face');
           }
           if (id === 1) {
@@ -651,6 +846,7 @@
           if (id === 2) {
             s.mode = 4;
             s.opacity = 1;
+            if (s.group.condition) scene.adjust('vector');
           }
           if (id === 3) playback(false);
           el.querySelector('.gt-scroll').scrollTop = 0;
@@ -691,6 +887,7 @@
         if (!e.repeat) playback(!s.play);
       }
     });
+    if (firstTab === 2 && initial.condition) scene.adjust('vector');
     if (firstTab === 1) scene.adjust('side');
     const resize = new ResizeObserver(() => request(true));
     resize.observe($('model'));
@@ -699,7 +896,7 @@
     return {
       records: () => ({ blob: records(s.group), name: `gait-${s.group.speed}-kmh.csv` }),
       replay: () => ({
-        events: [D.makeEvent('walk', 0, { amount: s.group.speed, duration: 5, grade: 0 })],
+        events: [D.makeEvent('walk', 0, { amount: targetSpeed(s.group), duration: 5, grade: 0 })],
         pinned: null,
         signal: 'steps',
         trialMinute: 5,

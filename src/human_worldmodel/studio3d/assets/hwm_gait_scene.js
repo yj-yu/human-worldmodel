@@ -1,5 +1,5 @@
-/* Projection-space guides for the treadmill. The skin, soft tissue,
- * bones and electrodes share one camera. Force has a separate clock. */
+/* Project overlays with the same camera as the anatomy. Only the
+ * walkway offers force plates and markers on a common clock. */
 (function (root) {
   'use strict';
   const S = root.HWMStudio,
@@ -64,10 +64,11 @@
     const c = size(canvas, width, height);
     const pt = (x, z) => project([x, 0, z]);
     const span = Math.max(1.1, width / scale);
-    const shift = R.loop(phase) * 0.01 * (120 / group.motion.cadence) * (group.speed / 3.6);
+    const stride = R.displayStride(group);
+    const shift = R.loop(phase) * 0.01 * stride;
     // Space the belt marks by an integer fraction of the stride so the
     // trailing and leading edges match at the loop boundary.
-    const pitch = ((120 / group.motion.cadence) * (group.speed / 3.6)) / 8;
+    const pitch = stride / 8;
     const ends = (x) => [pt(x, -span), pt(x, span)];
     const fade = c.createLinearGradient(0, 0, width, 0);
     for (const [p, a] of [
@@ -156,10 +157,96 @@
     circle(ctx, anchor, 6.5, '#06192589', accent, 1.2);
     circle(ctx, anchor, 2.4, '#fff');
   }
+  // At one body weight the vector is 0.43 m in display coordinates.
+  // Its base travels from heel to forefoot. The source contains no
+  // pressure-map anchor for this subject-independent reference scan.
+  function vectors(c, projection, s, pose) {
+    const { project } = projection;
+    const { belt, motion } = s.group;
+    for (const side of [1 - s.side, s.side]) {
+      const force = [belt.lateral, belt.force, belt.anterior].map((a) => R.at(a.center[side], s.phase));
+      if (force[1] < 1) continue;
+      const m = pose.markers[side];
+      const t = clip(
+        R.loop(s.phase - (side ? motion.leftOn : 0), 100) / (side ? motion.leftStance : motion.stance),
+        0,
+        1,
+      );
+      const u = t * t * (3 - 2 * t);
+      const at = [
+        m.ankle[0] * (1 - u) + m.ball[0] * u,
+        0,
+        (m.ankle[2] - 0.035) * (1 - u) + (m.ball[2] + 0.02) * u,
+      ];
+      const tip = at.map((x, i) => x + force[i] * 0.0043);
+      const a = project(at),
+        b = project(tip);
+      const dx = b[0] - a[0],
+        dy = b[1] - a[1],
+        len = Math.hypot(dx, dy);
+      if (len < 3) continue;
+      const color = hues[side],
+        selected = side === s.side;
+      c.save();
+      c.lineJoin = 'round';
+      c.lineCap = 'round';
+      c.globalAlpha = selected ? 1 : 0.78;
+      if (selected) {
+        const ground = project([tip[0], 0, tip[2]]);
+        const upright = project([at[0], tip[1], at[2]]);
+        path(c, [a, b, upright], color + '25', 1, true);
+        c.setLineDash([2, 4]);
+        path(c, [a, upright, b], color + 'b4', 1.15);
+        c.setLineDash([]);
+        if (s.axis) {
+          const i = s.axis === 1 ? 2 : 0;
+          const comp = project(at.map((x, j) => (j === i ? tip[j] : x)));
+          path(c, [a, comp], '#e9fcff', 2);
+          circle(c, comp, 2, '#e9fcff');
+          path(c, [comp, ground], color + '80', 1.2);
+        }
+      }
+      c.translate(a[0], a[1]);
+      c.rotate(Math.atan2(dy, dx));
+      const h = Math.min(len * 0.45, selected ? 13 : 10);
+      const w = selected ? 3.45 : 2.5;
+      const arr = [
+        [len, 0],
+        [len - h, h * 0.44],
+        [len - h * 0.78, 0],
+        [len - h, -h * 0.44],
+        [len, 0],
+      ];
+      path(
+        c,
+        [
+          [0, 0],
+          [len - h * 0.6, 0],
+        ],
+        '#001120bd',
+        w + 3,
+      );
+      path(c, arr, '#001120cd', 2.5);
+      path(
+        c,
+        [
+          [0, 0],
+          [len - h * 0.6, 0],
+        ],
+        color,
+        w,
+      );
+      path(c, arr, color, 1, true);
+      circle(c, [0, 0], 4.5, '#0a1928', color, 1.75);
+      c.restore();
+    }
+  }
+
   function guides(canvas, s, projection, pose) {
     const { project, width, height } = projection;
     const c = size(canvas, width, height);
     if (!s.guide) return;
+    if (s.tab === 2 && s.group.condition) vectors(c, projection, s, pose);
     const m = pose.markers[s.side],
       accent = hues[s.side];
     if (s.tab === 1 || s.mode === 3) {
@@ -183,7 +270,16 @@
     const body = B.create(stage, { rig: R, motionPixels: 157000, pixels: 803000 });
     stage.dataset.renderer = body.info().backend;
     function initial() {
-      return { yaw: rigAngle(st.side, st.tab === 0 && st.muscle >= 3), pitch: -0.11, zoom: 0.94, x: 0, y: 0.009 };
+      return {
+        yaw: rigAngle(
+          st.side,
+          st.tab === 0 && (st.group.condition ? [1, 2, 5, 6, 7].includes(st.muscle) : st.muscle >= 3),
+        ),
+        pitch: -0.11,
+        zoom: 0.94,
+        x: 0,
+        y: 0.009,
+      };
     }
     let view = initial(),
       projection;
@@ -222,6 +318,7 @@
       if (k === 'front') view.yaw = 0;
       if (k === 'back') view.yaw = Math.PI;
       if (k === 'face') view.yaw = initial().yaw;
+      if (k === 'vector') view.yaw = (st.side ? 1 : -1) * (st.axis === 2 ? 0.26 : 1.31);
       change(true);
     }
     const on = (event, listener, options = {}) => stage.addEventListener(event, listener, { signal, ...options });
@@ -265,7 +362,7 @@
       if (!pointers.size && down && !down.moved && !down.pan) {
         const r = stage.getBoundingClientRect();
         const part = body.pick(e.clientX - r.left, e.clientY - r.top);
-        const index = R.parts.indexOf(part?.key);
+        const index = (st.group.emg.sites || R.parts).indexOf(part?.key);
         if (index >= 0) select(index);
       }
       down = null;
