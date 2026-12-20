@@ -99,6 +99,7 @@
     heat: pair('기온', 'Temperature'),
     age: pair('나이', 'Age'),
     mass: pair('체중', 'Body mass'),
+    height: pair('키', 'Height'),
     fitness: pair('최대 산소 섭취량', 'Peak oxygen uptake'),
     skin: pair('피부', 'Skin'),
     muscles: pair('근육', 'Muscles'),

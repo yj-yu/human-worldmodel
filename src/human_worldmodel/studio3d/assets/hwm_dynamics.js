@@ -14,6 +14,7 @@
   const profile = {
     age: range(18, 80, 35, 'yr'),
     mass: range(40, 160, 72, 'kg', 0.1),
+    height: range(130, 220, 170, 'cm', 0.1),
     hr: range(40, 105, 60, 'bpm', 0.1),
     glucose: range(70, 125, 90, 'mg/dL', 0.1),
     fitness: range(18, 85, 44, 'mL/kg/min', 0.1),
@@ -27,6 +28,10 @@
   };
   const grade = range(0, 15, 0, '%', 0.5);
   const rpm = range(50, 110, 75, 'rpm');
+  const climate = {
+    humidity: range(0, 100, 50, '%', 1),
+    air: range(0.1, 4, 1, 'm/s', 0.1),
+  };
   const walkReading = {
     speed: range(2.7, 5.8, 4.5, 'km/h', 0.1),
     slope: range(0, 5, 0, '%', 0.5),
@@ -66,6 +71,7 @@
     const p = payload?.world_state?.scales?.physiology;
     const fields = {
       mass: payload?.subject?.body_mass_kg,
+      height: payload?.subject?.height_cm,
       hr: p?.resting_hr_bpm,
       glucose: p?.fasting_glucose_mg_dl,
       fitness: p?.vo2max_ml_kg_min,
@@ -106,6 +112,11 @@
     if (spec.duration) e.duration = changes.duration === undefined ? spec.duration : changes.duration;
     if (kind === 'walk' || kind === 'run') e.grade = changes.grade === undefined ? 0 : changes.grade;
     else if (changes.grade !== undefined) throw new RangeError('grade');
+    for (const key of Object.keys(climate)) {
+      if (changes[key] === undefined) continue;
+      if (kind !== 'heat' || !within(changes[key], climate[key])) throw new RangeError(key);
+      e[key] = changes[key];
+    }
     if (changes.rpm !== undefined) {
       if (kind !== 'ergometer' || !within(changes.rpm, rpm)) throw new RangeError('rpm');
       e.rpm = changes.rpm;
@@ -352,6 +363,90 @@
     const cycling = bout.kind === 'cycle' || bout.kind === 'ergometer';
     const posture = (walk ? 10 : cycling ? 6 : 12) * (1 - fraction);
     return Math.max(hr, hr + (maximum - hr) * fraction + posture + (walk ? adjustment : 0));
+  }
+
+  // Partitional calorimetry, Cramer & Jay (2019), doi:10.1152/japplphysiol.00191.2018,
+  // eqs. 2, 6–9, 11–19 and 21. Sea level, no solar load, light athletic
+  // clothing, fixed 34 °C mean skin temperature. All heat transfers in watts.
+  function heatBalance({ area, metabolic, work = 0, temperature, humidity, air, seated = true }) {
+    if (
+      ![area, metabolic, work, temperature, humidity, air].every(Number.isFinite) ||
+      area <= 0 ||
+      work < 0 ||
+      metabolic < work ||
+      temperature < 0 ||
+      temperature > 50 ||
+      !within(humidity, climate.humidity) ||
+      !within(air, climate.air)
+    )
+      throw new RangeError('heat');
+    const vapor = (T) => 0.6116441 * 10 ** ((7.5911386 * T) / (T + 240.7263));
+    const skin = 34,
+      pressure = (vapor(temperature) * humidity) / 100;
+    const hc = air <= 0.2 ? 3.1 : 8.3 * air ** 0.6;
+    const hr = 4 * 0.95 * 5.67e-8 * (seated ? 0.7 : 0.73) * (273.2 + (skin + temperature) / 2) ** 3;
+    const factor = 1 + 2 * 0.03;
+    const dry = (area * (skin - temperature)) / (0.03 + 1 / ((hc + hr) * factor));
+    const respiratory =
+      metabolic *
+      (0.001516 * (28.56 + 0.641 * pressure - 0.885 * temperature) +
+        0.00127 * (59.34 + 0.53 * temperature - 11.63 * pressure));
+    const generated = metabolic - work;
+    const required = positive(generated - dry - respiratory);
+    const capacity = positive((area * (vapor(skin) - pressure)) / (0.01 + 1 / (16.5 * hc * factor)));
+    // No positive vapour gradient or insufficient evaporative capacity:
+    // never extrapolate the sweat-efficiency equation to wetter skin.
+    const wetness = capacity > 0 ? required / capacity : null;
+    const efficiency = required === 0 ? 1 : wetness === null || wetness > 1 ? null : 1 - wetness ** 2 / 2;
+    const evaporation = (required * 3600) / 2426;
+    return {
+      temperature,
+      humidity,
+      air,
+      area,
+      metabolic,
+      work,
+      generated,
+      dry,
+      respiratory,
+      required,
+      capacity,
+      wetness,
+      efficiency,
+      evaporation,
+      secretion: efficiency == null ? null : evaporation / efficiency,
+    };
+  }
+  // A steady workload at the cursor, independent of the cumulative fluid
+  // trace. It never consumes a future measurement or infers core temperature.
+  function thermalAt(run, minute) {
+    if (!Number.isInteger(minute) || minute < 0 || minute > run.n) throw new RangeError('time');
+    const { mass, height, fitness } = run.person;
+    const matches = (e) => e.at <= minute && minute < e.at + e.duration;
+    const env = run.events.find((e) => e.kind === 'heat' && matches(e));
+    const bout = run.events.find((e) => events[e.kind].exercise && matches(e));
+    const oxygen = bout ? demand(bout, mass) : 3.5;
+    const achieved = Math.min(oxygen, 3.5 + 0.95 * (fitness - 3.5));
+    const metabolic = (achieved * mass * 20.5) / 60;
+    // Reduce external work proportionally when activity demand is capped.
+    const fraction = oxygen > 3.5 ? (achieved - 3.5) / (oxygen - 3.5) : 1;
+    let work = 0;
+    if (bout?.kind === 'ergometer') work = bout.amount * fraction;
+    if (bout?.kind === 'walk' || bout?.kind === 'run')
+      work = 9.81 * mass * (bout.amount / 3.6) * (bout.grade / 100) * fraction;
+    if (bout?.kind === 'cycle') work = (0.2 * (achieved - 3.5) * mass * 20.5) / 60;
+    return {
+      ...heatBalance({
+        area: 0.007184 * height ** 0.725 * mass ** 0.425,
+        metabolic,
+        work,
+        temperature: env?.amount ?? 22,
+        humidity: env?.humidity ?? climate.humidity.value,
+        air: env?.air ?? climate.air.value,
+        seated: !bout || ['cycle', 'ergometer'].includes(bout.kind),
+      }),
+      capped: achieved < oxygen,
+    };
   }
 
   function simulate(person, list, n, start, v = {}, walkAdjustment = 0) {
@@ -630,6 +725,9 @@
     grade,
     rpm,
     ingredients,
+    climate,
+    thermalAt,
+    heatBalance,
     mealKinetics,
     walkReading,
     walkingOffset,

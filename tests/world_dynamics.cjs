@@ -15,6 +15,38 @@ assert.equal(person.mass, 68.5);
 assert.equal(person.glucose, p.glucose);
 assert.deepEqual(used, ['mass', 'hr']);
 assert.deepEqual(excluded, ['glucose']);
+// Cramer & Jay (2019), worked example preceding eq. 21. Compare to
+// the rounded paper rather than testing only the implementation's output.
+const chamber = { metabolic: 580, work: 90, temperature: 32, humidity: 30, air: 1, area: 1.94 };
+const steady = D.heatBalance(chamber);
+eq(steady.generated, 490);
+eq(steady.required, 405, 4);
+eq(steady.capacity, 445, 4);
+eq(steady.wetness, 0.91, 0.01);
+eq(steady.secretion, 1030, 12);
+const damp = D.heatBalance({ ...chamber, humidity: 70 });
+assert.ok(damp.required > steady.required && damp.capacity < steady.capacity);
+assert.equal(damp.secretion, null);
+assert.ok(D.heatBalance({ ...chamber, air: 2 }).capacity > steady.capacity);
+const vapor = D.heatBalance({ ...chamber, humidity: 100, temperature: 40 });
+eq(vapor.capacity, 0);
+assert.equal(vapor.wetness, null);
+assert.equal(vapor.secretion, null);
+assert.throws(() => D.heatBalance({ ...chamber, air: NaN }), /heat/);
+assert.throws(() => e('heat', 0, { humidity: 101 }), /humidity/);
+assert.throws(() => e('heat', 0, { air: 0 }), /air/);
+assert.throws(() => e('water', 0, { humidity: 50 }), /humidity/);
+const climate = e('heat', 30, { humidity: 70, air: 0.5, duration: 20 });
+const watts = e('ergometer', 30, { amount: 120, duration: 30 });
+const climateRun = D.plan({ ...p, height: 177 }, [climate, watts]);
+eq(D.thermalAt(climateRun, 29).required, 0);
+eq(D.thermalAt(climateRun, 30).work, 120);
+eq(D.thermalAt(climateRun, 49).humidity, 70);
+eq(D.thermalAt(climateRun, 50).temperature, 22);
+eq(D.thermalAt(climateRun, 50).work, 120);
+eq(D.thermalAt(climateRun, 60).work, 0);
+assert.throws(() => D.thermalAt(climateRun, 3.5), /time/);
+assert.ok(D.thermalAt(D.plan({ fitness: 18 }, [watts]), 30).capped);
 // ACSM uses speed in m/min and the fractional rather than percent grade.
 eq(D.demand(e('walk', 0, { amount: 6, grade: 5 })), 22.5);
 eq(D.demand(e('run', 0, { amount: 9, grade: 4 })), 38.9);
