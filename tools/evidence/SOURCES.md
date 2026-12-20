@@ -16,8 +16,8 @@ and the general deposit can have different IDs. They are not independent
 cohorts. Names in prose, URLs with no persistent ID, text embedded in
 images and programmatically assembled identifiers can require manual review.
 
-The current snapshot has 221 records. There are 168 articles, 9 correction
-notices, 4 supplements, 31 datasets, 5 anatomical models, 2 preprints,
+The current snapshot has 223 records. There are 169 articles, 9 correction
+notices, 4 supplements, 31 datasets, 5 anatomical models, 3 preprints,
 one software release and one engineering standard. Survey files use the first collection year
 in the year field. The title identifies the covered period. DataCite
 years refer to the cited release, which can be much later than its article.
@@ -31,10 +31,10 @@ years refer to the cited release, which can be much later than its article.
   line was reviewed. Some entries are contextual or were excluded from
   a comparison. Authors and journals are taken from the publication
   record. A notice can have no named author.
-- We used [Crossref](https://api.crossref.org/) for five additional
+- We used [Crossref](https://api.crossref.org/) for six additional
   articles and four supplemental objects. The latter use the parent
   publication's year, title and authors with the original supplement
-  label. [DataCite](https://api.datacite.org/) identified 29 dataset,
+  label. [DataCite](https://api.datacite.org/) identified 30 dataset,
   software, model and preprint records.
 - For the remaining 11 items we checked CDC/NCHS codebooks and the
   public-use mortality guide, two DBCLS releases and ASME V&V 40-2018.

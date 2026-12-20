@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 221건 · 논문 168건 · 데이터셋 31건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 4건 · 정정문 9건 · 표준 1건 · 사전 공개 2건
+전체 223건 · 논문 169건 · 데이터셋 31건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 4건 · 정정문 9건 · 표준 1건 · 사전 공개 3건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -345,7 +345,9 @@
 | 2024 · 정정문 | [TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods.](https://doi.org/10.1136/bmj.q902) · BMJ · [PMID 38636956](https://pubmed.ncbi.nlm.nih.gov/38636956/) · [PMC11025451](https://pmc.ncbi.nlm.nih.gov/articles/PMC11025451/) · `10.1136/bmj.q902` · [원 논문](https://doi.org/10.1136/bmj-2023-078378) | 저자 소속을 수정했습니다. 본문과 PDF에 반영되었습니다. |
 | 2021 · 계산 근거 | Gibbs · [Adaptive Conformal Inference Under Distribution Shift](https://doi.org/10.48550/arxiv.2106.00170) · arXiv · `10.48550/arxiv.2106.00170` | 분포가 바뀔 때 예측 구간을 조정하는 방법입니다. 전신 차트 음영은 다른 방식입니다. |
 | 2020 · 배경 | Foygel Barber · [The limits of distribution-free conditional predictive inference](https://doi.org/10.1093/imaiai/iaaa017) · Information and Inference: A Journal of the IMA · `10.1093/imaiai/iaaa017` | 모든 사람이나 상황에서 동일한 조건부 포함률을 보장하기 어려운 이유를 설명합니다. |
+| 2019 · 계산 근거 | Romano · [Conformalized Quantile Regression](https://doi.org/10.48550/arxiv.1905.03222) · arXiv · `10.48550/arxiv.1905.03222` | 하한과 상한 중 더 벗어난 거리를 이용한 분위수 구간 보정입니다. 반복 자료에 맞춰 가중치를 변경해 보장 조건이 다릅니다. |
 | 2018 · 배경 | American Society of Mechanical Engineers · [Assessing Credibility of Computational Modeling through Verification and Validation · Application to Medical Devices](https://www.asme.org/codes-standards/find-codes-standards/assessing-credibility-of-computational-modeling-through-verification-and-validation-application-to-medical-devices) · ASME | 모형 검증 체계의 배경 자료입니다. 규격 인증을 받은 것은 아닙니다. |
 | 2010 · 계산 근거 | Saltelli · [Variance based sensitivity analysis of model output. Design and estimator for the total sensitivity index](https://doi.org/10.1016/j.cpc.2009.09.018) · Computer Physics Communications · `10.1016/j.cpc.2009.09.018` | 입력 변화에 따른 출력 분산의 민감도 분해를 다룹니다. |
 | 2007 · 계산 근거 | Gneiting · [Strictly Proper Scoring Rules, Prediction, and Estimation](https://doi.org/10.1198/016214506000001437) · Journal of the American Statistical Association · `10.1198/016214506000001437` | 확률 예측의 오차를 평가하는 적정 점수 규칙을 참고합니다. |
 | 2000 · 배경 | Goldberger · [PhysioBank, PhysioToolkit, and PhysioNet: components of a new research resource for complex physiologic signals.](https://doi.org/10.1161/01.cir.101.23.e215) · Circulation · [PMID 10851218](https://pubmed.ncbi.nlm.nih.gov/10851218/) · `10.1161/01.cir.101.23.e215` | PhysioNet의 신호와 연구자료 보관 방식을 소개합니다. 데이터별 버전은 별도 항목입니다. |
+| 1978 · 계산 근거 | Koenker · [Regression Quantiles](https://doi.org/10.2307/1913643) · Econometrica · `10.2307/1913643` | 조건부 분위수를 추정하기 위한 회귀의 기초입니다. 세 분위수로 심박 분포를 요약합니다. |
