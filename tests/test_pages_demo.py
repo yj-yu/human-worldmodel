@@ -707,3 +707,51 @@ def test_ergometer_power_and_optional_cadence_across_languages(staged_page):
     enter("stationary bike at 150 W for 15 minutes")
     assert "150 W" in page.text_content("#w-events")
     assert "rpm" not in page.text_content(".w-event-text")
+
+
+def test_cycling_studies_use_measured_groups_and_separate_six_minute_replays(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1240, "height": 790})
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def click(action):
+        page.locator(f'[data-w="{action}"]:visible').first.click()
+
+    original = page.text_content("#w-events")
+    click("evidence")
+    click("study-tab-bike")
+    assert "0.102" in page.inner_text("#w-studies")
+    assert "0.069–0.138" in page.inner_text("#w-studies")
+    click("study-cycle-minute6")
+    assert "0.103" in page.inner_text("#w-studies")
+    click("study-cycle-breaths")
+    click("study-power-200")
+    assert "21.75" in page.inner_text("#w-studies")
+    assert page.locator('[data-study-tick="3"] b').count() == 1
+    click("study-apply")
+    assert page.input_value("#w-position") == "6"
+    assert page.get_attribute("#w-position", "max") == "18"
+    assert "200 W" in page.inner_text("#w-events")
+    assert page.evaluate("__HWM_STUDIO_API__.world.diagnostics().metric") == "breaths"
+    assert not page.locator("[data-w=unpin]").count()
+    click("evidence")
+    click("study-stockholm")
+    assert "0.177" in page.inner_text("#w-studies") and "0.026" in page.inner_text("#w-studies")
+    assert not page.locator("[data-w=study-power-200]").count()
+    click("study-power-100")
+    page.set_viewport_size({"width": 320, "height": 667})
+    assert page.locator(".w-dialog-body").evaluate("n=>n.scrollWidth<=n.clientWidth+1")
+    click("study-apply")
+    assert page.evaluate("__HWM_STUDIO_API__.world.diagnostics().metric") == "oxygen"
+    click("tab-entry")
+    assert "100 W · 50 rpm" in page.inner_text("#w-events")
+    assert "100 W" in page.inner_text("#w-reference") and "rpm" not in page.inner_text("#w-reference")
+    click("undo")
+    assert "200 W" in page.inner_text("#w-events")
+    click("undo")
+    assert page.text_content("#w-events") == original

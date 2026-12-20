@@ -155,13 +155,17 @@
       st.pinned.every((e, i) =>
         ['kind', 'at', 'grade', 'amount', 'duration'].every((k) => e[k] === st.events[i][k]),
       );
-    const ref = stopped
-      ? t('8분 후 정지', 'Stop at 8 min')
-      : level
-        ? t('평지 걷기', 'Level walk')
-        : st.pinned
-          ? t('고정한 기준', 'Pinned')
-          : t('휴식 기준', 'At rest');
+    const powerOnly =
+      st.shortRun && st.pinned?.length === 1 && st.pinned[0].kind === 'ergometer' && !st.pinned[0].rpm;
+    const ref = powerOnly
+      ? t('출력만', 'Power only')
+      : stopped
+        ? t('8분 후 정지', 'Stop at 8 min')
+        : level
+          ? t('평지 걷기', 'Level walk')
+          : st.pinned
+            ? t('고정한 기준', 'Pinned')
+            : t('휴식 기준', 'At rest');
     const measured = points.some((p) => Object.hasOwn(p, k) && p.minute <= current.n);
     return `<div class="w-mainmetric" style="--tone:${palette[k]}">
       <div class="w-row">
@@ -499,7 +503,9 @@
     }
     function heading() {
       $('scenario-heading').textContent = st.shortRun
-        ? t('단계별 걷기', 'Staged walk')
+        ? st.events[0]?.kind === 'ergometer'
+          ? t('출력 재현', 'Power replay')
+          : t('단계별 걷기', 'Staged walk')
         : st.example !== null
           ? t('예시 · ', 'Example · ') + st.l.examples[st.example][0]
           : t('입력 조건', 'Events') + ' · ' + st.events.length;
@@ -521,7 +527,9 @@
       updateTimer = 0;
       if (
         st.shortRun &&
-        [...st.events, ...(st.pinned || [])].some((e) => e.kind !== 'walk' || e.at + e.duration > 10)
+        [...st.events, ...(st.pinned || [])].some(
+          (e) => !['walk', 'ergometer'].includes(e.kind) || e.at + e.duration > 10,
+        )
       )
         st.shortRun = false;
       play(false);
@@ -545,7 +553,8 @@
     }
     // A public trial supplies workload only. Keep the profile, private points
     // and prompt untouched, and preserve the previous pair for Undo.
-    function replay({ events, pinned, cooldown = false }) {
+    function replay({ events, pinned, cooldown = false, signal }) {
+      const cycling = events[0].kind === 'ergometer';
       const meal = events[0].kind === 'meal';
       remember();
       message('');
@@ -556,8 +565,8 @@
         example: null,
         editing: -1,
         assumed: [],
-        minute: meal ? 45 : cooldown ? 10 : 8,
-        metric: meal ? 'glucose' : 'hr',
+        minute: cycling ? 6 : meal ? 45 : cooldown ? 10 : 8,
+        metric: cycling ? signal : meal ? 'glucose' : 'hr',
         focus: -1,
         part: null,
         tall: false,

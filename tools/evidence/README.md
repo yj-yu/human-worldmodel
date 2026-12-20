@@ -200,13 +200,44 @@ Freeze the power model at `8bc69c5`. The code implements equations 1 and 4 in [F
 - The primary comparison is between uncapped steady demand from the production function and observed Douglas bag oxygen uptake in L/min. Multiply relative model values by kg/1000. Summarize absolute error and signed model minus observation for each power and pooled over the 54 observed stages. Include a paired participant bootstrap interval for the pooled mean absolute error, resampling people with their complete sets of observed stages, 10,000 draws, NumPy generator seed 4600374, percentile limits 2.5 and 97.5.
 - Secondary checks use the production trajectory at minute six of an isolated stage, default fitness 44 mL/kg/min and the usual 95% reserve cap. Report counts hitting the cap. Compare the change in breaths/min from rest against the K5 breath-by-breath mode relative to the same person's resting measurement. Do not fit a participant's baseline or model parameters from those outcomes. The simulated timing approximates steady state. It omits order, device switching, rests and carryover. No saturation, disease or safety inference follows from these results.
 
+### Cycling results and replication
+
+The [comparison plan](https://github.com/yj-yu/human-worldmodel/commit/359ef59) was pushed before calculating the Knoxville errors. The application shows the results by mechanical workload in **Public data → Cycling**. To reproduce the two original sources from the NLM PubMed Central Open Access collection, keep the archives outside the repository.
+
+```sh
+"$work/env/bin/python" -m pip install 'openpyxl>=3.1,<4'
+curl --fail --location --output "$work/cosmed.xlsx" 'https://pmc-oa-opendata.s3.amazonaws.com/PMC6913985.1/pone.0226290.s001.xlsx'
+curl --fail --location --output "$work/stockholm.xml" 'https://pmc-oa-opendata.s3.amazonaws.com/PMC6655643.1/PMC6655643.1.xml'
+"$work/env/bin/python" tools/evidence/ergometry.py "$work/cosmed.xlsx" "$work/stockholm.xml"
+```
+
+[The analysis](ergometry.py) verifies both source files by SHA-256, calls the same JavaScript solver as the viewer and reports derived aggregates. The published four Douglas bag means round to 1.16, 1.65, 2.19 and 2.77 L/min, matching Table 2. The stage-level absolute errors below compare paired observations. Differences between group means can be much smaller.
+
+| Power | Stages | Measured O₂, L/min | Steady estimate | MAE, L/min | Minute 6 MAE, L/min | Measured Δ breaths/min | Modeled Δ breaths/min | Breathing MAE |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 50 W | 14 | 1.158 | 1.115 | 0.108 | 0.108 | 5.14 | 5.19 | 2.39 |
+| 100 W | 14 | 1.650 | 1.641 | 0.087 | 0.087 | 8.81 | 9.80 | 3.35 |
+| 150 W | 13 | 2.193 | 2.162 | 0.091 | 0.091 | 12.53 | 15.52 | 4.63 |
+| 200 W | 13 | 2.766 | 2.702 | 0.121 | 0.127 | 16.95 | 21.75 | 7.58 |
+
+- The primary oxygen MAE was **0.102 L/min** across 54 stages with a participant bootstrap 95% interval of 0.069–0.138. Signed bias was −0.036 L/min. This interval concerns the pooled error in this study. It gives no personal prediction range.
+- Minute six MAE was 0.103 L/min and bias −0.038 L/min. The model reached its reserve cap once. Respiratory change MAE was 4.43 breaths/min and bias +2.14. At 200 W the mean rise was overestimated by 4.80 breaths/min. Fitness and cadence were unavailable. Neither the subset able to reach each power nor this trained sample represents a general population.
+- The Knoxville 3D replay uses six minutes of the selected power against rest. It retains the viewer's current settings and displays relative oxygen uptake in mL/kg/min. The study reports L/min. To convert a relative value to absolute uptake, multiply by mass in kg and divide by 1,000.
+
+**Separate group comparison.** [Schantz, Salier Eriksson & Rosdahl 2019, Tables 1 and 3](https://doi.org/10.1371/journal.pone.0219741), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We extracted only the two fixed workloads per group from the open article. The 10 women (mean 66 kg) rode at 50 and 100 W, and the 9 men (mean 85 kg) at 100 and 150 W. All used 50 rpm. The third workload varied by participant and was excluded. We averaged test and retest means directly. The difference printed for the 50 W group does not agree with subtracting the published means. The calculation uses 0.82 and 0.84 L/min.
+
+Across these four group-by-workload means with equal weight, the absolute difference averaged 0.177 L/min using power alone and 0.026 L/min with cadence. The estimate in L/min at fixed power and rpm is linear in mass before capping, so the reported group mass is sufficient up to reporting precision. This is a retrospective comparison of rounded group means. It cannot estimate individual error, prove improvement at higher cadence or establish fitness. The 3D replay recreates one fixed stage using the current profile, with and without the 50 rpm term.
+
+[Li et al. 2026, Table 2](https://doi.org/10.1186/s13102-026-02046-4) offers a separate caution. In 19 untrained women, two portable gas systems gave different results at the same loads. At 40 W, the published ACSM and K5 means (15.06 and 20.00 mL/kg/min) imply −4.94 while the table lists −6.95. We did not use that row for calibration or scoring. This study uses a slightly different watts conversion.
+
 ## Interactive aggregate views
 
-The **Public data** panel reads [hwm_studies.js](../../src/human_worldmodel/studio3d/assets/hwm_studies.js). Recompute all five comparisons and check the embedded values with the verified inputs described above.
+The **Public data** panel reads [hwm_studies.js](../../src/human_worldmodel/studio3d/assets/hwm_studies.js). Recompute all comparisons and check the embedded values with the verified inputs described above.
 
 ```sh
 "$work/env/bin/python" tools/evidence/studies.py --cvx "$work" --agh "$work/agh" \
-    --pamap "$work/pamap.zip" --cgmacros "$work/CGMacros_dateshifted365.zip" --hall "$work/hall-s6.tsv" --check
+    --pamap "$work/pamap.zip" --cgmacros "$work/CGMacros_dateshifted365.zip" --hall "$work/hall-s6.tsv" \
+    --knoxville "$work/cosmed.xlsx" --stockholm "$work/stockholm.xml" --check
 ```
 
 Omit `--check` only to regenerate the summaries after a reviewed model or dataset change. Calculations run locally and the resulting asset contains only group-level statistics. The UI loads no source archives.

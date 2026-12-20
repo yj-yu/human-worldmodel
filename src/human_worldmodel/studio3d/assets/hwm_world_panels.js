@@ -40,6 +40,9 @@
     <p>${t('음영은 24가지 매개변수 변경과 기본 실행의 최솟값–최댓값입니다. 통계적 신뢰구간이나 개인의 정상 범위로 해석할 수 없습니다. 나이는 18–80세 범위이며, 임신·질환·약물의 효과는 적용하지 않습니다.', 'Shading spans the nominal trajectory and 24 parameter perturbations. It has no confidence level or clinical interpretation. Ages 18–80 only. Pregnancy, illness and medication effects are outside scope.')}</p>
     <details><summary>${t('논문과 공개 데이터 출처', 'Papers and public data')}</summary>
       <ul class="w-citations">
+        <li>Formenti et al. 2015 · DOI 10.14814/phy2.12500 · ${t('자전거 출력·회전수', 'Cycling power and cadence')}</li>
+        <li>Crouter et al. 2019 · DOI 10.1371/journal.pone.0226290 · CC BY 4.0 · ${t('S1 재분석', 'S1 reanalysis')}</li>
+        <li>Schantz et al. 2019 · DOI 10.1371/journal.pone.0219741 · CC BY 4.0 · ${t('표 1·3 재계산', 'adapted Tables 1 & 3')}</li>
         <li>CGMacros · PhysioNet · DOI 10.13026/3z8q-x658 · DOI 10.1038/s41597-025-05851-7 · CC BY-NC-SA 4.0</li>
         <li>Molina Arias, Ciężarek, Smoleń, Broniec-Wójcik & Zyznawska · AGH (2026) · DOI 10.58032/AGH/D5WLM0 · CC BY 4.0</li>
         <li>Philip et al. · DOI 10.1136/bmjresp-2021-000959 · Chiba et al. · DOI 10.7759/cureus.93367 · Engeroff et al. · DOI 10.1186/s12995-024-00428-3</li>
@@ -526,7 +529,11 @@
       else if (k === 'measure') measure();
       else if (k === 'model') model();
       else if (k === 'evidence') {
-        studies = S.WorldStudies.create(l, st.metric);
+        studies = S.WorldStudies.create(
+          l,
+          st.metric,
+          st.events.some((e) => e.kind === 'ergometer'),
+        );
         show(
           k,
           t('공개 데이터와 모형의 한계', 'Public data and model limits'),

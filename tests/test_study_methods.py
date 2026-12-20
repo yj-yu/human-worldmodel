@@ -81,3 +81,40 @@ def test_external_comparison_equal_weight_per_participant() -> None:
     assert one["paired_interval"] == more["paired_interval"]
     with pytest.raises(ValueError):
         study["summarize"](others, simulations)
+
+
+ergometry = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/evidence/ergometry.py"))
+
+
+def test_ergometer_inputs_are_pinned_and_paired(tmp_path: Path) -> None:
+    wrong = tmp_path / "wrong.xml"
+    wrong.write_text("<table />", encoding="utf-8")
+    with pytest.raises(ValueError, match="version"):
+        ergometry["stockholm"](wrong)
+    compare = ergometry["comparison"]
+    with pytest.raises(ValueError):
+        compare([1, 2], [1])
+    assert compare([0.5, 2], [1, 1]) == {
+        "observed": 1.25, "model": 1.0, "bias": -0.25, "mae": 0.75
+    }
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node required for the real solver")
+def test_cycling_demand_and_reserve_are_distinct() -> None:
+    result = ergometry["predict"]([
+        {"age": 32, "kg": 72, "watts": 100},
+        {"age": 32, "kg": 72, "watts": 100, "rpm": 50},
+        {"age": 32, "kg": 46, "watts": 200},
+    ])
+    assert result[0]["demand"] == pytest.approx(1.584)
+    assert result[1]["demand"] == pytest.approx(1.4004)
+    assert result[0]["respiratory_change"] > result[1]["respiratory_change"] > 0
+    assert [entry["capped"] for entry in result] == [False, False, True]
+    assert result[2]["demand"] > result[2]["minute6"]
+
+
+def test_cycling_bootstrap_resamples_people_with_all_stages() -> None:
+    pytest.importorskip("numpy")
+    # If the two stages were sampled independently, the limits would be 1 and 3.
+    assert ergometry["interval"]([(1, -1), (1, 3)]) == [2, 2]
+    assert ergometry["interval"]([(1, -1), (1, 3), (2, 8)]) == [2, 8]

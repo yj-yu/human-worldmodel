@@ -6,7 +6,7 @@
   const D = S.Dynamics,
     V = S.WorldView,
     { btn, icon } = V,
-    { treadmill: cvx, meal, external, gas, exercise } = S.Studies;
+    { treadmill: cvx, meal, external, gas, exercise, ergometer } = S.Studies;
   const digits = (n) => n.toFixed(2).replace('-', '−');
   const signed = (n) => (n > 0 ? '+' : '') + digits(n);
   const pct = (n, d) => Number(((100 * n) / d).toFixed(1)) + '%';
@@ -22,7 +22,7 @@
       };
     return { events, pinned: events.map((e) => ({ ...e, grade: 0 })) };
   }
-  function create(l, metric) {
+  function create(l, metric, cycling = false) {
     const { t } = l;
     const choices = {
       pulse: t('심박수', 'Pulse'),
@@ -30,12 +30,18 @@
       gas: t('호흡·산소', 'Breathing'),
       meal: t('식후 혈당', 'Glucose'),
       activity: t('운동별', 'Activity'),
+      bike: t('자전거', 'Cycling'),
     };
-    let view = ['glucose', 'insulin', 'gut'].includes(metric)
-      ? 'meal'
-      : ['breaths', 'oxygen'].includes(metric)
-        ? 'gas'
-        : 'pulse';
+    let cadence = false,
+      power = 100,
+      measure = 'demand';
+    let view = cycling
+      ? 'bike'
+      : ['glucose', 'insulin', 'gut'].includes(metric)
+        ? 'meal'
+        : ['breaths', 'oxygen'].includes(metric)
+          ? 'gas'
+          : 'pulse';
     const cohorts = { ...meal, ...external };
     const breakfasts = {
       all: t('전체', 'All'),
@@ -293,6 +299,119 @@
       ]);
     }
 
+    function cyclingData() {
+      const groups = `<div class="w-study-switch">
+        ${chip('knoxville', t('녹스빌 · 개인별 측정', 'Knoxville · individual'), !cadence)}
+        ${chip('stockholm', t('스톡홀름 · 집단 평균', 'Stockholm · groups'), cadence)}
+        </div>`;
+      const powers = `<div class="w-study-switch"><b>${t('3D에 적용할 출력', 'Power for 3D')}</b>
+        ${[50, 100, 150, 200]
+          .filter((w) => !cadence || w <= 150)
+          .map((w) => chip('power-' + w, w + ' W', power === w))
+          .join('')}</div>`;
+      if (cadence) {
+        const s = ergometer.stockholm;
+        const plain = t('출력만', 'Power only'),
+          rpm = t('회전수 반영', 'With cadence');
+        return (
+          groups +
+          label(
+            t('50 rpm으로 페달을 밟을 때', 'Cycling at 50 rpm'),
+            t('통근자 19명 · L/min', '19 commuters · L/min'),
+          ) +
+          `<p>${t('고정 출력 두 단계씩, 두 집단의 산소 섭취량을 비교합니다. 실측은 검사와 재검사의 평균입니다. 각 집단의 평균 체중을 적용했습니다.', 'Oxygen uptake at two fixed workloads per group. Observations average both visits. Estimates use the reported group mass.')}</p>
+          ${table(
+            [t('체중 · 인원', 'Mass · n'), t('출력', 'Power'), t('실측', 'Observed'), plain, '50 rpm'],
+            s.stages.map((row) => [
+              row.kg + ' kg · ' + row.n,
+              row.watts + ' W',
+              ((row.test + row.retest) / 2).toFixed(3),
+              row.power.toFixed(3),
+              row.cadence.toFixed(3),
+            ]),
+          )}
+          ${label(t('네 집단·부하 조합의 평균 절대 차이', 'Mean absolute difference across four group means'), 'L/min')}
+          ${stats([
+            [t('고정 출력', 'Fixed power'), '50–150 W'],
+            [plain, s.power.mae.toFixed(3)],
+            [rpm, s.cadence.mae.toFixed(3)],
+          ])}
+          <small>${t('참가자별 오차를 알 수 없습니다. 다른 회전수나 체력에서도 개선된다는 근거는 아닙니다.', 'These averages cannot establish individual error or improvement at other cadences or fitness levels.')}</small>
+          ${powers}
+          <p>${t('현재 프로필로 6분간 같은 출력을 유지합니다. 회전수 50 rpm을 넣은 경우와 회전수를 모르는 경우를 비교합니다.', 'Replay six minutes at equal power on the current profile. Compare the 50 rpm estimate with the power-only estimate.')}</p>
+          <small>Schantz et al. 2019 · 10.1371/journal.pone.0219741 · CC BY 4.0 · ${t('표 1·3 재계산', 'adapted Tables 1 & 3')}</small>`
+        );
+      }
+      const k = ergometer.knoxville;
+      const rf = measure === 'breaths';
+      const units = rf ? '/min' : 'L/min';
+      const results = {
+        demand: t('산소 요구량', 'O₂ demand'),
+        minute6: t('6분 산소 섭취량', '6-min O₂ uptake'),
+        breaths: t('호흡수 변화', 'Δ breathing rate'),
+      };
+      const rows = k.stages,
+        selected = rows.findIndex((row) => row.watts === power),
+        signal = k[measure];
+      const observed = t('실측', 'Observed'),
+        modeled = t('모의', 'Model');
+      const fmt = (x) => x.toFixed(rf ? 2 : 3).replace('-', '−');
+      const summary =
+        measure === 'demand'
+          ? t(
+              '운동 중 직접 모은 날숨으로 측정한 산소 섭취량과 출력·체중으로 계산한 정상 상태의 산소 요구량을 비교합니다.',
+              'Compare measured Douglas bag oxygen uptake with steady demand from power and body mass.',
+            )
+          : measure === 'minute6'
+            ? t(
+                '6분째 추정값입니다. 기본 최대 산소 섭취량 44 mL/kg/min을 가정했습니다. 운동 구간 1개에서 상한을 적용했습니다.',
+                'Six-minute estimates assume a fitness of 44 mL/kg/min. The oxygen reserve cap applied in one stage.',
+              )
+            : t(
+                '휴식 대비 분당 호흡수 변화입니다. K5 장비 실측과 6분째 모의 변화를 비교합니다. 200 W에서는 호흡수 증가를 크게 추정했습니다.',
+                'Change from rest in breaths/min. The six-minute simulation overestimates the mean rise measured by the K5 at 200 W.',
+              );
+      return (
+        groups +
+        label(
+          t('출력별 운동 반응', 'Response to mechanical power'),
+          people(k.people) + ' · ' + k.n + t('개 운동 구간', ' stages'),
+        ) +
+        `<div class="w-study-switch">${Object.entries(results)
+          .map(([id, title]) => chip('cycle-' + id, title, measure === id))
+          .join('')}</div>
+       <p>${summary}</p>
+       <div class="w-study-side">${key(observed + ' ' + t('평균', 'mean'), modeled + ' ' + t('평균', 'mean'))} <small>${units}</small></div>
+       ${chart(
+         rows.map((row) => row[measure].model),
+         rows.map((row, i) => [i, row[measure].observed]),
+         rows.map((row, i) => [i, row.watts + ' W']),
+         0,
+         rf ? 24 : 3,
+         selected,
+         results[measure] + ' · ' + units,
+       )}
+       ${table(
+         [t('출력', 'Power'), 'n', observed, modeled, 'MAE'],
+         rows.map((row) => [
+           row.watts + ' W',
+           row.n,
+           fmt(row[measure].observed),
+           fmt(row[measure].model),
+           fmt(row[measure].mae),
+         ]),
+       )}
+       ${stats([
+         [t('전체 MAE', 'Overall MAE'), fmt(signal.mae)],
+         [t('편향', 'Bias'), fmt(signal.bias)],
+         [t('단위', 'Unit'), units],
+       ])}
+       <small>${lower} ${measure === 'demand' ? t('참가자 단위 부트스트랩으로 구한 전체 MAE의 95% 구간', 'Participant bootstrap 95% interval for pooled MAE') + ' ' + k.interval.map(fmt).join('–') + ' L/min.' : ''}</small>
+       ${powers}
+       <p>${t('현재 프로필에서 6분간 선택한 출력으로 운동한 경우를 휴식과 비교합니다. 3D 화면의 산소 섭취량 단위는 체중당 mL/kg/min입니다.', 'Replay six minutes at this power versus rest using your current profile. 3D shows oxygen uptake per kg in mL/kg/min.')}</p>
+       <small>${t('훈련한 성인 15명 중 남성 14명입니다. 운동 구간은 서로 독립적이지 않으며 회전수는 제공되지 않았습니다.', '14 of 15 trained adults were male. Repeated stages are dependent. Cadence was unavailable.')} Crouter et al. 2019 · 10.1371/journal.pone.0226290 · CC BY 4.0 · ${t('S1 재분석', 'S1 reanalysis')}</small>`
+      );
+    }
     function paired(isGas) {
       const rows = isGas
         ? ['breaths', 'oxygen', 'hr'].map((k) => [l.name(k), gas[k], V.unit(k)])
@@ -329,6 +448,20 @@
    ${isGas ? '<p class="w-study-source">Molina Arias et al. (2026) · AGH · DOI 10.58032/AGH/D5WLM0 · CC BY 4.0</p>' : '<p class="w-study-source">Reiss &amp; Stricker · PAMAP2 · UCI · DOI 10.24432/C5NW2H</p>'}`;
     }
     function footer() {
+      if (view === 'bike') {
+        const title =
+          power +
+          ' W · ' +
+          (cadence ? t('회전수 3D 비교', 'Compare cadence') : t('휴식과 3D 비교', 'Compare with rest'));
+        return (
+          btn(
+            'study-apply',
+            title,
+            icon('cube') + (l.ko ? title : power + ' W · ' + (cadence ? '50 rpm' : 'vs rest')),
+            'w-primary w-replay',
+          ) + btn('dismiss', t('닫기', 'Close'), '', 'w-inline')
+        );
+      }
       const cook = view === 'meal' && cohorts[food].recipe;
       if (cook)
         return (
@@ -357,11 +490,16 @@
       return `<div class="w-study-tabs">${Object.entries(choices)
         .map(([k, v]) => chip('tab-' + k, v, view === k))
         .join('')}</div>
-  <section class="w-study" aria-label="${choices[view]}">${view === 'pulse' ? pulse() : view === 'meal' ? meals() : view === 'trial' ? trial() : paired(view === 'gas')}</section>`;
+  <section class="w-study" aria-label="${choices[view]}">${view === 'bike' ? cyclingData() : view === 'pulse' ? pulse() : view === 'meal' ? meals() : view === 'trial' ? trial() : paired(view === 'gas')}</section>`;
     }
     function command(k, dialog) {
       if (k.startsWith('study-tab-')) view = k.slice(10);
       else if (k.startsWith('study-protocol-')) index = +k.slice(15);
+      else if (k === 'study-knoxville' || k === 'study-stockholm') {
+        cadence = k === 'study-stockholm';
+        if (cadence && power > 150) power = 150;
+      } else if (k.startsWith('study-power-')) power = Number(k.slice(12));
+      else if (k.startsWith('study-cycle-')) measure = k.slice(12);
       else if (k === 'study-anchor') anchored = !anchored;
       else if (k === 'study-cooldown' || k === 'study-incline') cooldown = k === 'study-cooldown';
       else if (k === 'study-cg') food = 'lunch';
@@ -392,6 +530,14 @@
       dialog.querySelector('#w-meal-compare').innerHTML = mealPoint();
     }
     function replay() {
+      if (view === 'bike') {
+        const base = D.makeEvent('ergometer', 0, { amount: power, duration: 6 });
+        return {
+          events: [cadence ? { ...base, rpm: 50 } : base],
+          pinned: cadence ? [base] : null,
+          signal: !cadence && measure === 'breaths' ? 'breaths' : 'oxygen',
+        };
+      }
       const recipe = cohorts[food].recipe;
       if (view === 'meal' && recipe)
         return {
