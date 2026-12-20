@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from math import isnan, nan
-from pathlib import Path
 import runpy
 import shutil
+from math import isnan, nan
+from pathlib import Path
 
 import pytest
 
@@ -118,3 +118,16 @@ def test_cycling_bootstrap_resamples_people_with_all_stages() -> None:
     # If the two stages were sampled independently, the limits would be 1 and 3.
     assert ergometry["interval"]([(1, -1), (1, 3)]) == [2, 2]
     assert ergometry["interval"]([(1, -1), (1, 3), (2, 8)]) == [2, 8]
+
+
+def test_fitness_extraction_validates_source_and_rows(tmp_path: Path) -> None:
+    module = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/evidence/fitness.py"))
+    path = tmp_path / "other.xml"
+    path.write_bytes(b"<article/>")
+    with pytest.raises(ValueError, match="PMC6947150"):
+        module["healthy_groups"](path)
+    value = module["value"]
+    assert value("42.0 ± 5.0", "170") == {"mean": 42, "sd": 5, "n": 170}
+    for cell in ("42.3", "12 ± 0", "nan ± 4", "35 ± inf"):
+        with pytest.raises(ValueError):
+            value(cell, "16")

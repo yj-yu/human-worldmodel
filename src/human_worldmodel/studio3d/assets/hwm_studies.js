@@ -3,6 +3,7 @@
 // Hall et al., 10.1371/journal.pbio.2005143, S5 Table & S6 Data (CC BY 4.0),
 // Crouter et al., 10.1371/journal.pone.0226290 and Schantz et al.,
 // 10.1371/journal.pone.0219741 (CC BY 4.0, adapted tables and analyses).
+// Jang et al., 10.3390/jcm8122191 (CC BY 4.0, adapted Table 2).
 // PhysioNet CGMacros. See tools/evidence/README.md for credits and methods.
 globalThis.HWMStudio.Studies = Object.freeze({
   "treadmill": {
@@ -613,6 +614,92 @@ globalThis.HWMStudio.Studies = Object.freeze({
       "flat_mae": 22.75
     }
   },
+  "fitness": [
+    {
+      "low": 19,
+      "high": 29,
+      "men": {
+        "mean": 42.3,
+        "sd": 6.3,
+        "n": 209
+      },
+      "women": {
+        "mean": 34.3,
+        "sd": 4.3,
+        "n": 110
+      }
+    },
+    {
+      "low": 30,
+      "high": 39,
+      "men": {
+        "mean": 42.0,
+        "sd": 5.0,
+        "n": 170
+      },
+      "women": {
+        "mean": 32.2,
+        "sd": 4.5,
+        "n": 211
+      }
+    },
+    {
+      "low": 40,
+      "high": 49,
+      "men": {
+        "mean": 41.4,
+        "sd": 5.6,
+        "n": 238
+      },
+      "women": {
+        "mean": 30.8,
+        "sd": 4.6,
+        "n": 284
+      }
+    },
+    {
+      "low": 50,
+      "high": 59,
+      "men": {
+        "mean": 38.0,
+        "sd": 5.7,
+        "n": 274
+      },
+      "women": {
+        "mean": 28.3,
+        "sd": 4.6,
+        "n": 367
+      }
+    },
+    {
+      "low": 60,
+      "high": 69,
+      "men": {
+        "mean": 32.4,
+        "sd": 6.2,
+        "n": 134
+      },
+      "women": {
+        "mean": 26.0,
+        "sd": 5.7,
+        "n": 336
+      }
+    },
+    {
+      "low": 70,
+      "high": 79,
+      "men": {
+        "mean": 27.2,
+        "sd": 5.6,
+        "n": 83
+      },
+      "women": {
+        "mean": 23.9,
+        "sd": 4.4,
+        "n": 195
+      }
+    }
+  ],
   "exercise": {
     "walk": {
       "participants": 8,

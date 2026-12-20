@@ -821,3 +821,39 @@ def test_linked_body_cameras_match_on_identical_schedules_and_switch_to_lens(sta
     page.keyboard.press("Escape")
     assert not page.evaluate(diag + ".paired")
     assert page.locator("#w-pair-head").is_hidden()
+
+
+def test_profile_reference_bins_are_optional_and_age_matched(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_viewport_size({"width": 320, "height": 670})
+    page.goto(base + "#world", wait_until="domcontentloaded")
+    page.click("[data-w=profile]")
+    original = page.input_value("#w-val-fitness")
+    for age in ("18", "80", "", "39.2"):
+        page.fill("#w-val-age", age)
+        assert not page.locator("#w-fitness-options button").count()
+    for age, label, mean, count in (
+        (19, "19–29", "42.3", "209"),
+        (29, "19–29", "34.3", "110"),
+        (30, "30–39", "42.0", "170"),
+        (70, "70–79", "23.9", "195"),
+        (79, "70–79", "27.2", "83"),
+    ):
+        page.fill("#w-val-age", str(age))
+        assert label in page.inner_text("#w-fitness-band")
+        assert mean in page.inner_text("#w-fitness-options")
+        assert "n = " + count in page.inner_text("#w-fitness-options")
+        assert page.input_value("#w-val-fitness") == original
+    page.click("[data-w=fitness-women]")
+    assert page.input_value("#w-val-fitness") == "23.9"
+    assert page.input_value('input[type=range][data-value=fitness]') == "23.9"
+    page.click("[data-w=survey-us]")
+    assert "70+" in page.inner_text("#w-age-band")
+    assert page.locator("#w-stats .w-distribution:visible").count() == 3
+    page.click("[data-w=survey-korea]")
+    assert page.locator(".w-dialog-body").evaluate("n => n.scrollWidth <= n.clientWidth + 1")
+    page.keyboard.press("Escape")
+    page.click("[data-w=profile]")
+    assert page.input_value("#w-val-fitness") == original

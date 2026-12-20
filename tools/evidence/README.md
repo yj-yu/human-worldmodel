@@ -230,6 +230,18 @@ Across these four group-by-workload means with equal weight, the absolute differ
 
 [Li et al. 2026, Table 2](https://doi.org/10.1186/s13102-026-02046-4) offers a separate caution. In 19 untrained women, two portable gas systems gave different results at the same loads. At 40 W, the published ACSM and K5 means (15.06 and 20.00 mL/kg/min) imply −4.94 while the table lists −6.95. We did not use that row for calibration or scoring. This study uses a slightly different watts conversion.
 
+## Aerobic capacity reference in Korea
+
+[Jang et al. 2019, *Reference Values for Cardiorespiratory Fitness in Healthy Koreans*, Table 2](https://doi.org/10.3390/jcm8122191), © 2019 the authors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The **Baseline → Korea** chart adapts the means, standard deviations and counts by age and sex. Reproduce from [PMC6947150](https://pmc.ncbi.nlm.nih.gov/articles/PMC6947150/) using the pinned XML hash in [fitness.py](fitness.py).
+
+```sh
+curl --fail --location --output "$work/korea.xml" 'https://pmc-oa-opendata.s3.amazonaws.com/PMC6947150.1/PMC6947150.1.xml'
+```
+
+- In 2014–15 KISS FitS, 2,646 healthy adults had VO₂max estimated indirectly using a Bruce treadmill protocol. Use the six explicit bins between 19 and 79 (1,108 men and 1,503 women). The published final row is labeled “>80” (11 men and 24 women). Omit that row and do not match ages 18 or 80 to a neighboring group. Exclude the separate cardiac cohort.
+- The figure is cross-sectional. Lines link group means and do not follow individuals over time. SD describes sample spread. No national survey weighting, individual fitness classification, direct gas measurement or validation of a simulation result is implied.
+- Both study strata are shown without guessing the user's sex. Only an explicit choice copies a group mean into the draft VO₂max field, in mL/kg/min. A new age changes the highlighted group without overwriting the field. Age, weight, pulse and all other scenario inputs stay independent.
+
 ## Interactive aggregate views
 
 The **Public data** panel reads [hwm_studies.js](../../src/human_worldmodel/studio3d/assets/hwm_studies.js). Recompute all comparisons and check the embedded values with the verified inputs described above.
@@ -237,7 +249,7 @@ The **Public data** panel reads [hwm_studies.js](../../src/human_worldmodel/stud
 ```sh
 "$work/env/bin/python" tools/evidence/studies.py --cvx "$work" --agh "$work/agh" \
     --pamap "$work/pamap.zip" --cgmacros "$work/CGMacros_dateshifted365.zip" --hall "$work/hall-s6.tsv" \
-    --knoxville "$work/cosmed.xlsx" --stockholm "$work/stockholm.xml" --check
+    --knoxville "$work/cosmed.xlsx" --stockholm "$work/stockholm.xml" --korea "$work/korea.xml" --check
 ```
 
 Omit `--check` only to regenerate the summaries after a reviewed model or dataset change. Calculations run locally and the resulting asset contains only group-level statistics. The UI loads no source archives.

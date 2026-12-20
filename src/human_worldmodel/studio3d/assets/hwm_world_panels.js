@@ -40,6 +40,7 @@
     <p>${t('음영은 24가지 매개변수 변경과 기본 실행의 최솟값–최댓값입니다. 통계적 신뢰구간이나 개인의 정상 범위로 해석할 수 없습니다. 나이는 18–80세 범위이며, 임신·질환·약물의 효과는 적용하지 않습니다.', 'Shading spans the nominal trajectory and 24 parameter perturbations. It has no confidence level or clinical interpretation. Ages 18–80 only. Pregnancy, illness and medication effects are outside scope.')}</p>
     <details><summary>${t('논문과 공개 데이터 출처', 'Papers and public data')}</summary>
       <ul class="w-citations">
+        <li>Jang et al. 2019 · DOI 10.3390/jcm8122191 · CC BY 4.0 · ${t('한국 성인 체력 표 2 재구성', 'adapted KISS FitS Table 2')}</li>
         <li>Formenti et al. 2015 · DOI 10.14814/phy2.12500 · ${t('자전거 출력·회전수', 'Cycling power and cadence')}</li>
         <li>Crouter et al. 2019 · DOI 10.1371/journal.pone.0226290 · CC BY 4.0 · ${t('S1 재분석', 'S1 reanalysis')}</li>
         <li>Schantz et al. 2019 · DOI 10.1371/journal.pone.0219741 · CC BY 4.0 · ${t('표 1·3 재계산', 'adapted Tables 1 & 3')}</li>
@@ -299,10 +300,25 @@
       <div class="w-profile">
         <div class="w-fields">${fields}</div>
         <section class="w-survey">
+          <div class="w-switch">
+            ${btn('survey-korea', t('한국 · 체력', 'Korea · Fitness'), '', '', 'aria-pressed="true"')}
+            ${btn('survey-us', t('미국 · 건강', 'US · Health'), '', '', 'aria-pressed="false"')}
+          </div>
+          <div id="w-korea">
+            <h3>${t('최대 산소 섭취량', 'VO₂max')} <small>mL/kg/min</small></h3>
+            <p id="w-fitness-band"></p>
+            <div id="w-fitness-chart"></div>
+            <div id="w-fitness-options"></div>
+            <p id="w-fitness-value" role="status"></p>
+            <p>${t('건강한 한국 성인의 연령별 평균 ± 표준편차입니다. 러닝머신 검사로 간접 추정했으며 개인의 정상 범위를 뜻하지 않습니다.', 'Mean ± SD in healthy Korean adults, estimated indirectly on a treadmill. These cross-sectional groups do not define individual norms.')}</p>
+            <p class="w-study-credit">Jang et al. 2019 · 10.3390/jcm8122191</p>
+          </div>
+          <div id="w-us" hidden>
           <h3>${t('미국 성인 공개 통계', 'US adult reference')}</h3><p id="w-age-band"></p>
           <div id="w-stats"></div>
           <p>${t('각 선은 25·50·75백분위입니다. 점은 입력값이며, n은 지표별 표본 수입니다. 조사 시점의 맥박은 안정 심박수와 환경이 다를 수 있습니다.', 'Lines show the 25th, 50th and 75th percentiles. The dot is your input. n is sample size. Survey pulse conditions can differ from resting measurements.')}</p>
           <p>${t('미국 조사 가중치 적용 · 한국인 정상 범위나 진단 기준으로 사용할 수 없습니다.', 'US survey weights applied. These distributions are unsuitable as diagnostic thresholds or Korean norms.')}</p>
+          </div>
         </section>
       </div>${referenceFields(person.walkReading)}`,
         btn('profile-reset', t('처음 값으로', 'Restore defaults'), '', 'w-inline') +
@@ -312,7 +328,66 @@
       survey();
       updateAnchor();
     }
+    function fitnessIndex() {
+      const age = $('val-age').valueAsNumber;
+      return S.Studies.fitness.findIndex((g) => g.low <= age && age <= g.high && Number.isInteger(age));
+    }
+    function fitnessChart(index) {
+      const rows = S.Studies.fitness;
+      const x = (i) => 31 + 43 * i,
+        y = (v) => 94 - (v - 20) * 3.2;
+      const grid = [20, 30, 40]
+        .map((v) => `<path d="M18 ${y(v)}H263" stroke="#284154"/><text x="0" y="${y(v) + 3}">${v}</text>`)
+        .join('');
+      const axis = rows
+        .map(
+          (g, i) =>
+            `<text text-anchor="middle" x="${x(i)}" y="112" fill="${i === index ? '#fff' : '#95acbe'}">${g.low}–${g.high}</text>`,
+        )
+        .join('');
+      const series = ['men', 'women']
+        .map((k) => {
+          const coords = rows.map((g, i) => [x(i), y(g[k].mean)]);
+          const points = coords
+            .map(
+              ([a, b], i) =>
+                `<circle cx="${a}" cy="${b}" r="${i === index ? 4 : 2.7}" stroke="${i === index ? 'white' : '#0a1622'}"/>`,
+            )
+            .join('');
+          return `<g class="w-fit-${k}"><polyline points="${coords.join(' ')}" fill="none" stroke="currentColor" stroke-width="2" ${k === 'women' ? 'stroke-dasharray="5 3"' : ''}/>${points}</g>`;
+        })
+        .join('');
+      const shade =
+        index < 0 ? '' : `<rect x="${x(index) - 16}" y="5" width="32" height="95" fill="#1c3843" rx="5"/>`;
+      return `<svg viewBox="0 0 270 119" aria-hidden="true" width="100%" fill="#95acbe" font-size="10">${shade}${grid}${axis}${series}</svg>`;
+    }
+    function fitnessReference() {
+      const index = fitnessIndex();
+      const g = S.Studies.fitness[index],
+        area = $('fitness-options');
+      if (area.dataset.index !== String(index)) {
+        area.dataset.index = index;
+        $('fitness-band').textContent =
+          'KISS FitS 2014–15 · ' +
+          (g ? g.low + '–' + g.high + t('세', ' yr') : t('19–79세 자료만 제공', 'Ages 19–79 only'));
+        $('fitness-chart').innerHTML = fitnessChart(index);
+        area.innerHTML = ['men', 'women']
+          .map((k) => {
+            const label = k === 'men' ? t('남성', 'Men') : t('여성', 'Women');
+            const row = g?.[k];
+            const title = t('시나리오에 평균값 입력', 'Use mean in scenario');
+            return `<div class="w-row"><span class="w-fit-${k}">${label} <small>${row ? 'n = ' + row.n : ''}</small></span>
+           ${row ? `<b>${row.mean.toFixed(1)} ± ${row.sd.toFixed(1)}</b>${btn('fitness-' + k, label + ' · ' + title + ' ' + row.mean, t('입력', 'Use'), 'w-inline')}` : ''}</div>`;
+          })
+          .join('');
+      }
+      const estimate = $('val-fitness');
+      $('fitness-value').textContent = estimate.validity.valid
+        ? t('입력값 ', 'Scenario ') + estimate.value + ' mL/kg/min'
+        : '';
+    }
     function survey() {
+      fitnessReference();
       const data = S.population(editPerson.age);
       const last = data.age === 18 ? 29 : data.age === 70 ? '' : data.age + 9;
       const age = last ? data.age + '–' + last : data.age + '+';
@@ -613,6 +688,18 @@
         if (mode === 'metric-menu') close();
         a.metric(key);
         if (mode === 'effects' || mode === 'graph') graph(mode);
+      } else if (active === 'profile' && (k === 'survey-us' || k === 'survey-korea')) {
+        const us = k === 'survey-us';
+        $('us').hidden = !us;
+        $('korea').hidden = us;
+        for (const b of dialog.querySelectorAll('.w-survey button[data-w^="survey-"]'))
+          b.setAttribute('aria-pressed', String(b.dataset.w === k));
+      } else if (active === 'profile' && (k === 'fitness-men' || k === 'fitness-women')) {
+        const group = S.Studies.fitness[fitnessIndex()];
+        if (group) {
+          $('val-fitness').value = group[k.slice(8)].mean.toFixed(1);
+          input($('val-fitness'));
+        }
       } else if (k === 'profile-reset') profile(st.defaults.person);
       else if (k === 'profile-save') {
         const bad = dialog.querySelector('input:invalid');
@@ -688,6 +775,7 @@
         survey();
       }
       if (active === 'profile') {
+        if (el.dataset.value && !el.validity.valid) fitnessReference();
         updateAnchor();
         if (el === $('anchor-on') && el.checked) $('anchor').scrollIntoView({ block: 'nearest' });
       }

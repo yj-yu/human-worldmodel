@@ -10,12 +10,12 @@ import argparse
 import json
 from pathlib import Path
 
-import numpy as np
-import pandas as pd
-
 import benchmark
 import ergometry
+import fitness
 import gas_exchange
+import numpy as np
+import pandas as pd
 import transfer
 import treadmill as tm
 
@@ -59,7 +59,7 @@ def pulse(directory: Path) -> dict:
         pulse = matched[[tm.HR[-1], *tm.RECOVERY_HR]].quantile([0.25, 0.5, 0.75]).to_numpy().T
         groups.append({
             "n": len(group),
-            "recovery": dict(n=len(matched), quartiles=pulse.round(2).tolist()),
+            "recovery": {"n": len(matched), "quartiles": pulse.round(2).tolist()},
             "speed": np.round(speeds, 2).tolist(),
             "grade": list(grades),
             "age": round(float(group.RIDAGEYR.median()), 1),
@@ -74,6 +74,7 @@ def build(args: argparse.Namespace) -> str:
     sections = {
         "treadmill": pulse(args.cvx),
         "gas": gas_exchange.evaluate(args.agh),
+        "fitness": fitness.healthy_groups(args.korea),
         "exercise": benchmark.pamap(args.pamap),
         "ergometer": ergometry.evaluate(args.knoxville, args.stockholm),
         "external": transfer.evaluate(args.hall),
@@ -88,6 +89,7 @@ def build(args: argparse.Namespace) -> str:
         "// Hall et al., 10.1371/journal.pbio.2005143, S5 Table & S6 Data (CC BY 4.0),\n"
         "// Crouter et al., 10.1371/journal.pone.0226290 and Schantz et al.,\n"
         "// 10.1371/journal.pone.0219741 (CC BY 4.0, adapted tables and analyses).\n"
+        "// Jang et al., 10.3390/jcm8122191 (CC BY 4.0, adapted Table 2).\n"
         "// PhysioNet CGMacros. See tools/evidence/README.md for credits and methods.\n"
         "globalThis.HWMStudio.Studies = Object.freeze("
         + json.dumps(sections, allow_nan=False, indent=2)
@@ -97,7 +99,7 @@ def build(args: argparse.Namespace) -> str:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for option in ("cvx", "agh", "pamap", "cgmacros", "hall", "knoxville", "stockholm"):
+    for option in ("cvx", "agh", "pamap", "cgmacros", "hall", "knoxville", "stockholm", "korea"):
         parser.add_argument("--" + option, type=Path, required=True)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()

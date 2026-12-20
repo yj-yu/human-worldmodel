@@ -8440,3 +8440,47 @@ html[lang='ko'] .inspect-actions button {
 #w-pair-change[data-sign="down"] {
   color: #78d9ff;
 }
+
+.w-survey .w-switch {
+  margin-bottom: 15px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+#w-fitness-chart svg {
+  display: block;
+  margin: 5px 0 10px;
+}
+.w-fit-men {
+  color: #86c8ff;
+  fill: currentColor;
+}
+.w-fit-women {
+  color: #efc583;
+  fill: currentColor;
+}
+#w-fitness-options .w-row {
+  border-top: 1px solid #233a4a;
+  padding-block: 6px;
+  font-size: 13px;
+  gap: 4px;
+}
+#w-fitness-options small,
+#w-korea h3 small,
+#w-korea .w-study-credit {
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--w-faint);
+}
+#w-fitness-options small {
+  display: block;
+}
+#hwm-world #w-fitness-value {
+  margin-bottom: 12px;
+  color: var(--w-accent);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 380px) {
+  #hwm-world .w-survey .w-switch button {
+    padding-inline: 2px;
+  }
+}
