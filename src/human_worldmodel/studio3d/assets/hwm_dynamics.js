@@ -211,11 +211,14 @@
           feed = age < pulse.length ? (pulse[age] * e.amount * 1000) / integral : 0;
           gi = e.gi;
         }
-        const grind = 0.055 * s[j],
-          empty = 0.036 * (0.7 + 0.6 * gi) * absorption * s[j + 1],
-          uptake = 0.048 * s[j + 2];
-        delta[j] = feed - grind;
-        delta[j + 1] = grind - empty;
+        // Two paths for mixed meals. A rapid share enters the liquid pool
+        // immediately. Both routes conserve the declared carbohydrate mass.
+        const rapid = reference ? 0 : (0.2 * gi) / 0.65;
+        const grind = (reference ? 0.055 : 0.01) * s[j],
+          empty = (reference ? 0.036 : 0.06) * (0.7 + 0.6 * gi) * absorption * s[j + 1],
+          uptake = (reference ? 0.048 : 0.06) * s[j + 2];
+        delta[j] = (1 - rapid) * feed - grind;
+        delta[j + 1] = rapid * feed + grind - empty;
         delta[j + 2] = empty - uptake;
         flux += uptake;
       }
@@ -227,10 +230,13 @@
       // model does not implement a glucagon axis during prolonged fasting.
       const buffer = reference ? 1 : clip((g - basal + 12) / 22, 0, 1);
       const hepatic = reference ? 0 : 0.055 * positive(basal - g - 4) + reactivity[interval];
+      // Empirical feedback in the mixed-meal approximation. Taper excess
+      // insulin-mediated disposal as plasma glucose approaches baseline.
+      const feedback = reference ? 1 : 1.5 * clip((g - basal) / 25, 0, 1);
       delta[0] =
-        -0.018 * (g - basal) -
-        (x * circ + 0.018 * load[interval] * buffer) * g +
-        (0.9 * flux) / vg -
+        -(reference ? 0.018 : 0.03) * (g - basal) -
+        (feedback * x * circ + 0.018 * load[interval] * buffer) * g +
+        ((reference ? 0.9 : 0.8) * flux) / vg -
         0.0011 * positive(g - 180) +
         hepatic;
       delta[1] = -0.025 * x + 0.025 * 0.00058 * sensitivity * positive(i - 6.5);
@@ -350,8 +356,11 @@
           Math.min(3, shortfall) * 4 * target +
           activation * 5 +
           loss * 0.7);
-      const aim = Math.min(hrMax, hr + (hrMax - hr) * target + drive);
-      pulse = approach(pulse, aim, (aim > pulse ? 1.05 : 2.1) * (v.kinetics ?? 1));
+      // Approximate the change from seated baseline to upright movement.
+      // This offset vanishes near maximal effort to preserve heart-rate reserve.
+      const upright = !effort ? 0 : (effort.kind === 'cycle' ? 6 : 12) * (1 - target);
+      const aim = Math.min(hrMax, hr + (hrMax - hr) * target + upright + drive);
+      pulse = approach(pulse, aim, (aim > pulse ? 0.65 : 2.1) * (v.kinetics ?? 1));
       const prev = uptake;
       uptake = approach(prev, target, (target > prev ? 0.75 : 1.2) * (v.kinetics ?? 1));
       extra += (((prev + uptake) * 0.5 * capacity * mass) / 1000) * 4.9;

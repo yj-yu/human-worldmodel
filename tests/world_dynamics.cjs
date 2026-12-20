@@ -42,7 +42,9 @@ const workout = D.plan(p, [run]).data;
 assert.ok(fed.glucose.slice(0, 21).every((g) => g === p.glucose));
 assert.ok(fed.gut[20] === 0 && fed.gut[21] > 0);
 assert.ok(fed.glucose[72] > fed.glucose[45] && fed.glucose[72] > fed.glucose[120]);
-assert.ok(fed.insulin[90] > 6.5 && fed.insulin[340] < 7);
+assert.ok(
+  fed.insulin[90] > 6.5 && fed.insulin[340] < fed.insulin[90] && D.plan(p, [meal], 900).data.insulin[900] < 7,
+);
 assert.ok(Math.max(...fed.glucose) > Math.max(...both.current.data.glucose));
 assert.ok(both.current.data.glucose[75] < fed.glucose[75]);
 assert.deepEqual(both.current.data.glucose.slice(0, 51), fed.glucose.slice(0, 51));

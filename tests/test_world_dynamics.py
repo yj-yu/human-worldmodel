@@ -69,3 +69,33 @@ def test_caffeine_matches_reference_clearance() -> None:
 
 def test_scenarios() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_dynamics.cjs"))], check=True, timeout=30)
+
+
+def test_reference_scope() -> None:
+    from human_worldmodel.biology.evidence import MEDICAL_EVIDENCE_REGISTRY as registry
+
+    engine = PharmacokineticsEngine()
+    assert engine.simulate_dose("caffeine").citation_ref_id == "grzegorzewski_2021_caffeine"
+    assert engine.simulate_dose("atorvastatin").citation_ref_id == "cpic_2022_statins"
+    assert engine.simulate_dose("vitamin_d3").citation_ref_id is None
+    assert registry["asme_vv40_2018"].identifier == "ASME V&V 40-2018"
+    assert registry["guyton_cardiorenal_2024"].authors == "Kim GH"
+    assert registry["ndumele_2023_ckm"].identifier == "doi:10.1161/CIR.0000000000001184"
+
+
+def test_population_bands_are_aggregates() -> None:
+    result = node_json(
+        "require('./hwm_population.js');"
+        "const bands=Array.from({length:63},(_,i)=>HWMStudio.population(18+i));"
+        "console.log(JSON.stringify({bands}))"
+    )
+    bands = {row["age"]: row for row in result["bands"]}
+    assert list(bands) == [18, 30, 40, 50, 60, 70]
+    assert bands[30]["glucose"] == {"n": 457, "quartiles": [92, 97, 102]}
+    for row in bands.values():
+        assert set(row) == {"age", "glucose", "hr", "mass"}
+        for metric in ("glucose", "hr", "mass"):
+            assert set(row[metric]) == {"n", "quartiles"}
+            values = row[metric]["quartiles"]
+            assert len(values) == 3 and sorted(values) == values
+            assert row[metric]["n"] >= 50

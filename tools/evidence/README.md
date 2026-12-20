@@ -1,0 +1,67 @@
+# Public-data checks for the studio
+
+These optional research checks use public source archives outside the checkout. They produce aggregate statistics. No row-level records, identifiers, images, biosignals, genotype data or learned weights are distributed. Neither the release nor CI needs access to the studies.
+
+The study comparisons are **descriptive engineering checks**. There was no registered protocol, external clinical validation, individual parameter recovery or measured diagnostic performance. Do not interpret these errors as prediction intervals. Measured profiles, study populations and modeled states are different things.
+
+## Reproduce in a temporary workspace
+
+Use Python 3.11+, Node 20+ and an isolated environment with pandas and NumPy. The reported run used pandas 3.1.2 and NumPy 2.5.5. Review each study's use conditions first. The scripts check fixed SHA-256 digests and stop on changed inputs.
+
+```sh
+work=$(mktemp -d)
+python -m venv "$work/env"
+"$work/env/bin/python" -m pip install 'pandas>=2.2,<4' 'numpy>=1.26,<3'
+for name in DEMO_L BPXO_L BMX_L GLU_L
+do
+    curl --fail --location --output "$work/$name.xpt" "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/$name.xpt"
+done
+"$work/env/bin/python" tools/evidence/population.py "$work" --check
+```
+
+To reproduce the research comparisons, obtain the original PAMAP2 ZIP (the outer UCI archive) and the CGMacros 1.0.0 archive using the links below and keep them outside the repository.
+
+```sh
+"$work/env/bin/python" tools/evidence/benchmark.py --pamap "$work/pamap.zip" --cgmacros "$work/CGMacros_dateshifted365.zip"
+```
+
+## Population reference
+
+US CDC/NCHS, NHANES August 2021–August 2023 public-use files. [Demographics](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/DEMO_L.htm), [oscillometric blood pressure and pulse](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/BPXO_L.htm), [body measures](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/BMX_L.htm), [fasting plasma glucose](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/GLU_L.htm).
+
+Adults aged 18–29, 30–39, 40–49, 50–59, 60–69 and ≥70 are grouped without selecting for health status. For each measure the reported sample size counts nonmissing observations with a positive analysis weight. Seated pulse is the mean of at least two available oscillometric readings out of three. Pulse and mass use the MEC exam weight WTMEC2YR. Fasting plasma glucose uses WTSAF2YR, excluding zero weights including ineligible fasting durations. Quartiles are the inverse weighted empirical CDF, rounded to one decimal. No missing-value imputation, complex-survey confidence intervals or group significance tests. Nonresponse, instrument context and sample design limit generalizability. These summaries describe US adults and do not establish thresholds for another population. Do not compare a post-exercise or post-meal value directly with these resting or fasting distributions.
+
+For Korean population context, Park et al., [Diabetes Fact Sheets in Korea 2024](https://doi.org/10.4093/dmj.2024.0818) and [corrected Table 1](https://doi.org/10.4093/dmj.2024.0818.c1) estimate 15.5% diabetes prevalence for adults ≥30 in KNHANES 2021–2022. This prevalence combines disease history and laboratory criteria. It is not used as any individual's risk or as a fasting glucose distribution.
+
+## Post-meal glucose
+
+Gutierrez-Osuna R, Kerr D, Mortazavi B, Das A. [CGMacros 1.0.0](https://doi.org/10.13026/3z8q-x658), PhysioNet, 2025. [Files, references and CC BY-NC-SA 4.0 terms](https://physionet.org/content/cgmacros/1.0.0/). See also Das et al., [Scientific Data 2025](https://doi.org/10.1038/s41597-025-05851-7) and Goldberger et al., [PhysioNet](https://doi.org/10.1161/01.CIR.101.23.e215). The source data remain subject to their original licenses. Use this comparison for noncommercial research. No source data are bundled here.
+
+Selection and calculation
+
+- From the 45 participants, use the recorded A1c number below 5.7 according to the article's percentage convention, fasting lab glucose 70–99 mg/dL and mass within the model's 40–160 kg range. The data dictionary's A1c unit label conflicts with the article and scale of the numeric column. No diagnoses are assigned.
+- Require an explicitly recorded 100% consumed meal with 1–160 g carbohydrate. Omit missing values and entries marked 1, which could reflect either proportions or percentages. Require at least three hours since the recording began and no other meal or snack annotation in [−180,+120] minutes. Require unique, complete one-minute Dexcom values from −15 through +120. The released data already use interpolation. Different minutes are not independent sensor samples.
+- Use recorded mass, laboratory fasting glucose, meal time of day and carbohydrate grams. Assume GI 0.65 and no other events. Compare changes from model minute zero with changes from the median of the pre-meal −15 through −5 minute sensor observations. No future sensor samples are used for initial conditions. Compute errors every 15 minutes from +15 to +120. Within each participant average over times and meals, then weight participants equally. The flat comparator assumes no change. Signed bias is model minus observed change.
+- Breakfast shakes informed the two-path absorption approximation. Restaurant lunches were examined only after choosing those parameters. The lunch comparison reuses participants, and therefore does not establish transfer to new individuals. Continuous interstitial glucose has sensor lag, processing and noise. The model represents plasma glucose. Meal fat, protein, fiber, prior food, exercise, baseline drift and sensor lag are potential sources of systematic error.
+
+| Comparison | Participants | Meals | MAE, mg/dL | Flat MAE | Signed bias |
+|---|---:|---:|---:|---:|---:|
+| Early model, breakfast | 8 | 72 | 28.60 | 21.15 | +16.06 |
+| Revised model, breakfast | 8 | 72 | 16.77 | 21.15 | +2.58 |
+| Revised model, lunch | 8 | 58 | 22.26 | 23.62 | +3.79 |
+
+At +45 min after lunch the model estimated a mean rise of 40.42 mg/dL compared with 21.79 observed. At +120 min it estimated 12.84 versus 19.00. These results show limited predictive value for mixed meals. The initial model is archived at commit `585e002`.
+
+## Exercise pulse
+
+Reiss A, Stricker D. [PAMAP2 Physical Activity Monitoring](https://doi.org/10.24432/C5NW2H), UCI Machine Learning Repository. [Archive](https://archive.ics.uci.edu/static/public/231/pamap2+physical+activity+monitoring.zip). See [Introducing a New Benchmarked Dataset for Activity Monitoring](https://doi.org/10.1109/ISWC.2012.13) and *Creating and Benchmarking a New Dataset for Physical Activity Monitoring*, 5th Workshop on Affect and Behaviour Related Assistance (ABRA), 2012. Use the study's scientific-use and attribution terms.
+
+The source cohort had nine participants, eight male and one female, mean age 27.22 years. For each protocol activity lasting at least 90 s, average the last 60 seconds of heart rate with equal weight per observed second and require ≥45 seconds. Use the same participant's seated activity as resting anchor if within the simulator range. Simulate each activity separately from that resting state at the cohort mean age, with default fitness 44 mL/kg/min. Compare change from seated baseline with the average of minutes two and three. Each eligible participant receives equal weight. The flat comparator predicts zero change. Walking 5 km/h, running 8 km/h and cycling 15 km/h approximate the protocol descriptions. Actual speeds, individual aerobic fitness and carry-over between tasks are unknown.
+
+| Activity | Participants | Observed Δ, bpm | Model Δ, bpm | MAE, bpm | Flat MAE | Bias |
+|---|---:|---:|---:|---:|---:|---:|
+| Walk | 8 | 33.90 | 31.14 | 7.91 | 33.90 | −2.75 |
+| Run | 5 | 88.81 | 72.61 | 18.93 | 88.81 | −16.20 |
+| Cycle | 7 | 48.23 | 31.84 | 16.39 | 48.23 | −16.39 |
+
+These observations informed the exercise onset and posture terms. This is an in-sample check with residual underestimation, especially for running and cycling. In the earlier model the corresponding MAEs were 14.65, 25.50 and 22.84 bpm. There was no exercise validation of glucose, breathing, flow, energy or sweat.

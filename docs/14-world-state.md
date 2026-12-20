@@ -22,21 +22,39 @@ The [Python source](../src/human_worldmodel/simulation/physiology_ode.py) is a r
 
 The interactive pathway deliberately differs in the following ways.
 
-1. A separate tract retains each meal's glycemic index during emptying. A normalised distribution of 46 one-minute bins starting at the meal time conserves input carbohydrate mass and prevents an effect before entry. Food names are approximations to grams of available carbohydrate. Fat, protein and gastric slowing by mixed meals are omitted.
-2. Insulin secretion above baseline starts at fasting glucose to give a stationary resting state. An empirical buffer attenuates exercise uptake below baseline and adds restorative flux more than 4 mg/dL below baseline. There is no mechanistic glucagon or hepatic glycogen model.
+1. A separate tract retains each meal's glycemic index during emptying. A normalised distribution of 46 one-minute bins starting at the meal time conserves input carbohydrate mass and prevents an effect before entry. Food names approximate grams of carbohydrate. Fat, protein and fiber are omitted. Mixed-meal kinetics use a rapid fraction 0.20 × GI / 0.65 entering the liquid compartment, with the balance undergoing slow transfer from the solid pool. Transfer rates are 0.01, 0.06 × (0.7 + 0.6 × GI) and 0.06 per minute. Net systemic availability is 0.8.
+2. Insulin secretion above baseline starts at fasting glucose to give a stationary resting state. Interactive glucose effectiveness is 0.03 per minute. Remote disposal is multiplied by 1.5 × clamp((G − basal) / 25, 0, 1) to attenuate it near baseline. An empirical buffer attenuates exercise uptake below baseline and adds restorative flux more than 4 mg/dL below baseline. There is no mechanistic glucagon or hepatic glycogen model.
 3. Sleep shortfall reduces the insulin sensitivity coefficient by 3.5% per hour below the eight-hour reference. A stress response adds at most 0.32 mg/dL per minute to the nominal input. Both terms are exploratory couplings.
 4. Values outside the model's working range are marked. Neither excursions nor their timing are calibrated to an individual's glucose response.
 
 ### Circulation, respiration and work
 
 - For level walking and running, gross oxygen cost in mL/kg/min is 3.5 plus speed in m/min times 0.1 or 0.2 respectively, following the ACSM metabolic equations. Very slow running and fast walking extrapolate those equations. Cycling interpolates approximate speed-to-MET anchors. Resistance exercise uses a session-average MET. Slope, load, wind, technique and anaerobic work are omitted.
-- The normalized oxygen reserve is capped at 95% and a flag identifies greater demand. Heart rate uses the same fraction of heart-rate reserve and the population relation 208 − 0.7 × age from Tanaka et al., *Age-predicted maximal heart rate revisited*, JACC (2001). It cannot establish a person's maximum. Heart rate and oxygen uptake approach targets exponentially, with slower recovery. Activity energy integrates excess oxygen use at 4.9 kcal per litre, excluding resting expenditure.
+- The normalized oxygen reserve is capped at 95% and a flag identifies greater demand. Heart rate uses the same fraction of heart-rate reserve and the population relation 208 − 0.7 × age from Tanaka et al., *Age-predicted maximal heart rate revisited*, JACC (2001). It cannot establish a person's maximum. Heart rate and oxygen uptake approach targets exponentially, with slower recovery. Heart rate uses 0.65 and 2.1 minute rise and recovery time constants. The motion offset is 12 bpm for upright movement and 6 for cycling, scaled by remaining fractional reserve. Activity energy integrates excess oxygen use at 4.9 kcal per litre, excluding resting expenditure.
 - Cardiac output starts at the reference value and rises about 5 L/min per L/min of additional oxygen uptake. Breathing frequency follows a quadratic reserve relation. Mental stress, heat, caffeine and previous sleep add heuristic autonomic responses. These surrogates do not solve pulmonary gas exchange, arterial pressure or beat-to-beat hemodynamics. Exercise shifts multiple outputs through common input demand.
 - Sweat follows the exercise approximation in [respiratory_renal.py](../src/human_worldmodel/plugins/respiratory_renal.py) plus a temperature term with lag. The displayed water change is recorded water absorbed with an 18-minute time constant minus extra sweat. It excludes unlogged fluid, basal losses, urine, water in food and coffee, humidity, electrolytes and acclimation. It is **not** total hydration status.
 - Caffeine uses linear superposition of the oral Bateman function in [pkpd.py](../src/human_worldmodel/biology/pkpd.py) with reference clearance, absorption rate 2.2/h, bioavailability 0.99, volume 0.65 L/kg and half-life five hours. No genotype, organ impairment or drug interactions are inferred.
 - Sleep pressure uses an illustrative exponential homeostatic process S, with time constants 4.2 hours asleep and 18.2 hours awake. The previous night starts at a fixed relative drive of 0.71. The schedule assumes wakefulness throughout. This is an abstract drive, independent of caffeine, not a fatigue, sleep quality or performance measurement.
 
 The sensitivity calculation varies insulin sensitivity (±27%), gastric emptying (±22%), estimated maximal heart rate (±10 bpm), movement cost (±12%), heart-rate and uptake time constants (±25%), sympathetic response (±35%), caffeine half-life (3–7 h) and sweating (±35%). Intervals are design choices, not empirically estimated distributions.
+
+## Source review and limits
+
+The interactive absorption, feedback, posture and heart rate onset assumptions were informed by descriptive public-data comparisons. [Reproduction protocol and results](../tools/evidence/README.md) include the remaining errors and a zero-change benchmark. In particular, the model overpredicts early mixed-meal responses and underpredicts running and cycling pulse in the small study samples.
+
+| Question | Source checked | Limited inference used here |
+|---|---|---|
+| Is glucose handling affected by clock time? | [Morris et al. 2015](https://doi.org/10.1073/pnas.1418955112) | Direction of the diurnal effect. The 22% amplitude comes from the project. |
+| Does sleep restriction affect insulin sensitivity? | [Rao et al. 2015](https://doi.org/10.1210/jc.2014-3911) | Multi-night experimental restriction. No validation of a linear single-night correction. |
+| Does walking after meals matter? | [DiPietro et al. 2013](https://doi.org/10.2337/dc13-0084) | Small study of older adults. The exercise tail is a model assumption. |
+| Can a sensor be equated with plasma? | [Basu et al. 2013](https://doi.org/10.2337/db13-1132) | Interstitial and blood glucose can differ in timing. |
+| How is pulse related to work? | [Tanaka et al. 2001](https://pubmed.ncbi.nlm.nih.gov/11153730/), [Swain et al. 1998](https://pubmed.ncbi.nlm.nih.gov/9502363/) | Population maximum and oxygen reserve are approximate. |
+| How accurate is activity cost? | [2024 Adult Compendium](https://doi.org/10.1016/j.jshs.2023.10.010), [walking equation accuracy](https://pubmed.ncbi.nlm.nih.gov/32150498/) | Approximate metabolic equivalents. Actual energy expenditure varies. |
+| Can cardiac output scale linearly? | [High-intensity exercise comparison](https://pubmed.ncbi.nlm.nih.gov/21791015/) | Linear scaling is limited at high intensity. |
+| Can sweat loss or stimulant response be individualized? | [Baker 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5371639/), [Grzegorzewski et al. 2021](https://doi.org/10.3389/fphar.2021.752826) | Large intra- and interindividual variability. |
+| Does sleep pressure equal alertness? | [Borbély 2022](https://doi.org/10.1111/jsr.13598) | Process S alone omits circadian drive and behavior. |
+
+The review checked bibliographic records, abstracts and available open texts. It was targeted to the model and not a systematic literature review. No reference establishes patient-specific accuracy.
 
 ## Verification
 
