@@ -16,12 +16,23 @@ const { TrialMap: trials } = globalThis.HWMStudio;
 const { Body: B, AtlasRenderer: R, Sections } = globalThis.HWMStudio;
 const d = B.anatomy(),
   atlas = R.decodeAtlas();
-assert.equal(d.parts.length, 2147);
-assert.equal(d.ranges.size, 2147);
+assert.equal(d.parts.length, 2145);
+assert.equal(d.ranges.size, 2145);
 assert.equal(d.layers.length, 8);
+assert.equal(d.ranges.has('FJ1931'), false);
+assert.equal(d.ranges.has('FJ1932'), false);
+for (const [key, count] of [
+  ['FJ3413', 396],
+  ['FJ3411', 670],
+  ['FJ3427', 4562],
+]) {
+  const vessel = d.ranges.get(key);
+  assert.equal(vessel.layer, 7);
+  assert.equal(vessel.m, count);
+}
 assert.equal(
   d.layers.reduce((s, b) => s + b.triangles, 0),
-  751594,
+  756334,
 );
 for (const p of d.parts) {
   const target = atlas.parts[p.id - 1];

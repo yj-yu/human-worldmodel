@@ -148,6 +148,10 @@ def simplify(part, v, f, target):
 
 
 def detail(part: Part, size: int) -> int:
+    # Preserve cross-sections and the two joints of the ascending aorta,
+    # arch and full descending segment for the transit-time view.
+    if part.id in ("FJ3413", "FJ3411", "FJ3427"):
+        return size
     # Preserve thin arterial branches and bony contours at full-body scale.
     # Hidden/internal details still use their full sources in the atlas.
     ratio = {
@@ -402,8 +406,12 @@ def build(directory, check_only=False):
         return
     meshes = []
     for part, blob in read_parts(directory):
-        # Keep one version of the pancreas and pancreatic duct, as in the gut study.
-        if (part.region in SKIP and part.id != "FJ2811") or part.id in ("FJ1895", "FJ1896"):
+        # Keep one version of the pancreas and pancreatic duct. The complete
+        # descending aorta (FJ3427) already spans thorax and abdomen. The
+        # separately modeled segments overlap it with different contours.
+        if (part.region in SKIP and part.id != "FJ2811") or part.id in (
+            "FJ1895", "FJ1896", "FJ1931", "FJ1932",
+        ):
             continue
         v, f = reference(part, blob)
         meshes.append(simplify(part, v, f, detail(part, len(f))))
