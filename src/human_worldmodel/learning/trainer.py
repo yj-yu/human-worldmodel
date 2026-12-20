@@ -10,23 +10,25 @@ Combines:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import datetime, timezone
 import json
 import math
+from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from human_worldmodel.core.state import Intervention, WorldState
 from human_worldmodel.learning.conformal import AdaptiveConformalCalibrator
 from human_worldmodel.learning.dataset import (
-    LongitudinalDataset,
+    ACTION_DEFAULTS,
     PREDICTION_TARGET_METRICS,
     TARGET_METRIC_NAMES,
     TARGET_METRIC_SPEC,
+    LongitudinalDataset,
     StateTransition,
     apply_target_vector,
     extract_target_vector,
+    observed_value,
 )
 from human_worldmodel.learning.residual_model import (
     BayesianRidgeRLSResidualModel,
@@ -36,8 +38,8 @@ from human_worldmodel.learning.residual_model import (
 from human_worldmodel.plugins.registry import BioPluginRegistry
 
 WORLD_MODEL_LEARN_NOTICE = (
-    "Non-diagnostic learned physiological forecast for research digital twin exploration only; "
-    "calibrated conformal intervals represent statistical uncertainty, not clinical guarantees."
+    "Research only. Nominal intervals can under-cover with few observations or changing conditions. "
+    "Keep models fitted to individual data private."
 )
 
 
@@ -83,8 +85,9 @@ class TrainingReport:
     train_count: int
     calibration_count: int
     test_count: int
-    mean_mae_improvement_pct: float
-    mean_empirical_coverage_90: float
+    mean_mae_improvement_pct: float | None
+    mean_empirical_coverage_90: float | None
+    observation_counts: dict[str, dict[str, int]]
     metrics: dict[str, MetricEvalSummary]
     fit_diagnostics: dict[str, Any]
     trained_at: str
@@ -98,8 +101,13 @@ class TrainingReport:
             "train_count": self.train_count,
             "calibration_count": self.calibration_count,
             "test_count": self.test_count,
-            "mean_mae_improvement_pct": round(self.mean_mae_improvement_pct, 2),
-            "mean_empirical_coverage_90": round(self.mean_empirical_coverage_90, 4),
+            "mean_mae_improvement_pct": round(self.mean_mae_improvement_pct, 2)
+            if self.mean_mae_improvement_pct is not None
+            else None,
+            "mean_empirical_coverage_90": round(self.mean_empirical_coverage_90, 4)
+            if self.mean_empirical_coverage_90 is not None
+            else None,
+            "observation_counts": self.observation_counts,
             "metrics": {k: v.to_dict() for k, v in self.metrics.items()},
             "fit_diagnostics": self.fit_diagnostics,
             "trained_at": self.trained_at,
@@ -184,6 +192,8 @@ class HybridWorldModelPredictor:
         details: dict[str, PredictedMetricDetail] = {}
         hybrid_vals: dict[str, float] = {}
         for name, _, _, lo, hi in PREDICTION_TARGET_METRICS:
+            if name not in self.conformal.states or name not in res_pred:
+                continue
             p_val = phys_metrics[name]
             r_val = res_pred.get(name, 0.0)
             h_val = _clamp(p_val + r_val, lo, hi)
@@ -266,26 +276,27 @@ class HybridWorldModelPredictor:
         _, phys_next = self._physics_step(prev_state, iv)
         res_pred, std_pred, _ = self.learner.predict_residuals(prev_metrics, iv)
 
-        pred_next = {m: phys_next[m] + res_pred.get(m, 0.0) for m in TARGET_METRIC_NAMES}
-        obs_residuals = {
-            m: float(observed_next_metrics[m]) - phys_next[m]
-            for m in TARGET_METRIC_NAMES
-            if m in observed_next_metrics
+        observed = {
+            m: observed_value(m, observed_next_metrics[m])
+            for m in self.conformal.states
+            if observed_next_metrics.get(m) is not None
         }
-        covered = self.conformal.update_online(observed_next_metrics, pred_next, std_pred)
+        pred_next = {m: _clamp(phys_next[m] + res_pred[m], *TARGET_METRIC_SPEC[m][-2:]) for m in observed}
+        obs_residuals = {m: value - phys_next[m] for m, value in observed.items()}
+        covered = self.conformal.update_online(observed, pred_next, std_pred)
         self.learner.online_update(prev_metrics, iv, obs_residuals)
         return {
             "online_updates": self.learner.online_updates,
             "covered_90": covered,
-            "mean_covered_90": round(sum(1.0 for v in covered.values() if v) / max(1, len(covered)), 4),
+            "mean_covered_90": round(sum(covered.values()) / len(covered), 4) if covered else None,
         }
 
     def to_checkpoint_dict(self) -> dict[str, Any]:
-        """Serialize Zero-PHI model weights, scalers, and conformal quantiles to JSON-safe dict."""
+        """Export parameters, scalers and calibration scores. Keep personal fits local."""
         return {
             "schema_version": "1.0.0",
             "subject_pseudonym": self.subject_pseudonym,
-            "saved_at": datetime.now(timezone.utc).isoformat(),
+            "saved_at": datetime.now(UTC).isoformat(),
             "backend": self.learner.backend_name,
             "learner": self.learner.to_dict(),
             "conformal": self.conformal.to_dict(),
@@ -308,7 +319,7 @@ class HybridWorldModelPredictor:
         path: str | Path,
         *,
         registry: BioPluginRegistry | None = None,
-    ) -> "HybridWorldModelPredictor":
+    ) -> HybridWorldModelPredictor:
         raw = json.loads(Path(path).read_text(encoding="utf-8"))
         backend = str(raw.get("backend", "bayesian_rls"))
         if backend == "mlp_ensemble":
@@ -340,7 +351,7 @@ class WorldModelTrainer:
         subject_pseudonym: str,
     ) -> list[dict[str, float]]:
         out: list[dict[str, float]] = []
-        base_ts = datetime.now(timezone.utc)
+        base_ts = datetime.now(UTC)
         for tr in transitions:
             seed = apply_target_vector(
                 WorldState(subject_pseudonym=subject_pseudonym, timestamp=base_ts),
@@ -361,38 +372,81 @@ class WorldModelTrainer:
         target_alpha: float = 0.10,
     ) -> tuple[HybridWorldModelPredictor, TrainingReport]:
         """Train on chronological train split, calibrate conformal CI on cal split, evaluate on test."""
+        if not 0 < target_alpha < 1:
+            raise ValueError("Invalid interval miscoverage target")
+        if backend == "mlp_ensemble" and (epochs < 1 or not math.isfinite(lr) or lr <= 0):
+            raise ValueError("Positive training epochs and learning rate are required")
         split = dataset.split_chronological()
 
-        phys_train = self._compute_physics_predictions(split.train, dataset.subject_pseudonym)
+        counts = {
+            metric: {
+                label: sum(metric in tr.next_observed for tr in group)
+                for label, group in (
+                    ("train", split.train),
+                    ("calibration", split.calibration),
+                    ("test", split.test),
+                )
+            }
+            for metric in TARGET_METRIC_NAMES
+        }
+        # No test outcomes determine which heads can be trained or calibrated.
+        trained = tuple(m for m in TARGET_METRIC_NAMES if counts[m]["train"])
+        metrics = tuple(m for m in trained if counts[m]["calibration"])
+        if not metrics:
+            raise ValueError("No measured metric in both training and calibration periods")
+        train = tuple(tr for tr in split.train if tr.next_observed)
+        phys_train = self._compute_physics_predictions(train, dataset.subject_pseudonym)
         phys_cal = self._compute_physics_predictions(split.calibration, dataset.subject_pseudonym)
         phys_test = self._compute_physics_predictions(split.test, dataset.subject_pseudonym)
 
         # 1. Fit trainable residual learner on chronological training split
-        train_feats = [raw_state_action_features(tr.state_metrics, tr.intervention) for tr in split.train]
+        train_feats = [raw_state_action_features(tr.state_metrics, tr.intervention) for tr in train]
         train_residuals = {
-            m: [tr.next_observed[m] - p[m] for tr, p in zip(split.train, phys_train)]
-            for m in TARGET_METRIC_NAMES
+            m: [
+                tr.next_observed[m] - p[m] if m in tr.next_observed else None
+                for tr, p in zip(train, phys_train)
+            ]
+            for m in trained
         }
 
         if backend == "mlp_ensemble":
             learner: BayesianRidgeRLSResidualModel | EnsembleMLPResidualModel = EnsembleMLPResidualModel(
-                metrics=TARGET_METRIC_NAMES,
+                metrics=trained,
                 seed=seed,
             )
             fit_diag = learner.fit(train_feats, train_residuals, epochs=epochs, lr=lr)
         elif backend == "bayesian_rls":
-            learner = BayesianRidgeRLSResidualModel(metrics=TARGET_METRIC_NAMES)
+            learner = BayesianRidgeRLSResidualModel(metrics=trained)
             fit_diag = learner.fit(train_feats, train_residuals)
         else:
             raise ValueError(f"Unknown backend '{backend}'. Choose 'bayesian_rls' or 'mlp_ensemble'.")
 
+        # With too few calibration observations the desired finite-sample
+        # order statistic is unavailable. Flag the empirical maximum fallback.
+        limits = {
+            "limited_calibration": [
+                m
+                for m in metrics
+                if math.ceil((min(200, counts[m]["calibration"]) + 1) * (1 - target_alpha))
+                > min(200, counts[m]["calibration"])
+            ],
+            "assumed_action_days": {
+                key: sum(key in tr.metadata.get("assumed_actions", ()) for tr in dataset.transitions)
+                for key in ACTION_DEFAULTS
+            },
+            "skipped_calendar_steps": dataset.skipped_calendar_steps,
+        }
+        fit_diag.update(limits)
+
         # 2. Split Conformal Calibration on held-out calibration split
-        conformal = AdaptiveConformalCalibrator(TARGET_METRIC_NAMES, target_alpha=target_alpha)
-        cal_abs_err: dict[str, list[float]] = {m: [] for m in TARGET_METRIC_NAMES}
-        cal_scales: dict[str, list[float]] = {m: [] for m in TARGET_METRIC_NAMES}
+        conformal = AdaptiveConformalCalibrator(metrics, target_alpha=target_alpha)
+        cal_abs_err: dict[str, list[float]] = {m: [] for m in metrics}
+        cal_scales: dict[str, list[float]] = {m: [] for m in metrics}
         for tr, p in zip(split.calibration, phys_cal):
             r_hat, std_hat, _ = learner.predict_residuals(tr.state_metrics, tr.intervention)
-            for m in TARGET_METRIC_NAMES:
+            for m in metrics:
+                if m not in tr.next_observed:
+                    continue
                 _, _, lo, hi = TARGET_METRIC_SPEC[m]
                 pred = _clamp(p[m] + r_hat[m], lo, hi)
                 cal_abs_err[m].append(abs(tr.next_observed[m] - pred))
@@ -404,12 +458,11 @@ class WorldModelTrainer:
         imp_list: list[float] = []
         cov_list: list[float] = []
 
-        test_preds = [
-            learner.predict_residuals(tr.state_metrics, tr.intervention) for tr in split.test
-        ]
-        n_test = max(1, len(split.test))
-
-        for m in TARGET_METRIC_NAMES:
+        test_preds = [learner.predict_residuals(tr.state_metrics, tr.intervention) for tr in split.test]
+        for m in metrics:
+            n_test = counts[m]["test"]
+            if not n_test:
+                continue
             _, _, lo, hi = TARGET_METRIC_SPEC[m]
             base_abs = 0.0
             hyb_abs = 0.0
@@ -418,6 +471,8 @@ class WorldModelTrainer:
             hits = 0
             width_sum = 0.0
             for tr, p, (r_hat, std_hat, _) in zip(split.test, phys_test, test_preds):
+                if m not in tr.next_observed:
+                    continue
                 obs = tr.next_observed[m]
                 b_pred = p[m]
                 h_pred = _clamp(p[m] + r_hat[m], lo, hi)
@@ -456,7 +511,7 @@ class WorldModelTrainer:
                 top_drivers=tuple(learner.top_drivers(m, top_k=3)),
             )
 
-        trained_at = datetime.now(timezone.utc).isoformat()
+        trained_at = datetime.now(UTC).isoformat()
         report = TrainingReport(
             subject_pseudonym=dataset.subject_pseudonym,
             backend=backend,
@@ -464,8 +519,9 @@ class WorldModelTrainer:
             train_count=len(split.train),
             calibration_count=len(split.calibration),
             test_count=len(split.test),
-            mean_mae_improvement_pct=sum(imp_list) / max(1, len(imp_list)),
-            mean_empirical_coverage_90=sum(cov_list) / max(1, len(cov_list)),
+            mean_mae_improvement_pct=sum(imp_list) / len(imp_list) if imp_list else None,
+            mean_empirical_coverage_90=sum(cov_list) / len(cov_list) if cov_list else None,
+            observation_counts=counts,
             metrics=metric_evals,
             fit_diagnostics=fit_diag,
             trained_at=trained_at,
@@ -476,12 +532,17 @@ class WorldModelTrainer:
             registry=self.registry,
             subject_pseudonym=dataset.subject_pseudonym,
             training_summary={
+                **limits,
                 "backend": backend,
                 "phenotype_label": dataset.phenotype_label,
                 "train_count": len(split.train),
                 "test_count": len(split.test),
-                "mean_mae_improvement_pct": round(report.mean_mae_improvement_pct, 2),
-                "mean_empirical_coverage_90": round(report.mean_empirical_coverage_90, 4),
+                "observation_counts": counts,
+                "calibrated_metrics": list(metrics),
+                "mean_mae_improvement_pct": round(report.mean_mae_improvement_pct, 2) if imp_list else None,
+                "mean_empirical_coverage_90": round(report.mean_empirical_coverage_90, 4)
+                if cov_list
+                else None,
             },
         )
         return predictor, report

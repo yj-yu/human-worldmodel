@@ -8,14 +8,14 @@ Provides two Zero-Dependency, deterministic, physiologically bounded learners:
      AdamW + gradient clipping, producing epistemic uncertainty directly from ensemble spread.
 
 Both learners predict bounded residual corrections r_theta(s_t, a_t) added onto the
-mechanistic physics core f_phys(s_t, a_t), guaranteeing physiological plausibility even OOD.
+mechanistic physics core f_phys(s_t, a_t). Bounds limit magnitude, not extrapolation error.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import math
 import random
+from dataclasses import dataclass
 from typing import Any
 
 from human_worldmodel.core.state import Intervention
@@ -101,7 +101,7 @@ class FeatureStandardizer:
     stds: list[float]
 
     @classmethod
-    def fit(cls, rows: list[list[float]]) -> "FeatureStandardizer":
+    def fit(cls, rows: list[list[float]]) -> FeatureStandardizer:
         if not rows:
             d = len(FEATURE_NAMES)
             return cls([0.0] * d, [1.0] * d)
@@ -130,7 +130,7 @@ class FeatureStandardizer:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "FeatureStandardizer":
+    def from_dict(cls, data: dict[str, Any]) -> FeatureStandardizer:
         return cls(
             means=[float(x) for x in data["means"]],
             stds=[float(x) for x in data["stds"]],
@@ -185,6 +185,9 @@ class BayesianRidgeRLSResidualModel:
         self.p_cov: list[list[float]] = [
             [(1.0 / self.ridge_lambda) if i == j else 0.0 for j in range(d)] for i in range(d)
         ]
+        # Distinct observation masks have distinct information matrices.
+        # Equal matrices may share storage, updates always replace a matrix.
+        self._covariance = {m: self.p_cov for m in self.metrics}
         self.noise_var: dict[str, float] = {m: 1.0 for m in self.metrics}
         self.training_samples: int = 0
         self.online_updates: int = 0
@@ -192,7 +195,7 @@ class BayesianRidgeRLSResidualModel:
     def fit(
         self,
         raw_features: list[list[float]],
-        residuals_by_metric: dict[str, list[float]],
+        residuals_by_metric: dict[str, list[float | None]],
     ) -> dict[str, Any]:
         """Exact closed-form Bayesian Ridge fit across all physiological target metrics."""
         if not raw_features:
@@ -202,39 +205,41 @@ class BayesianRidgeRLSResidualModel:
         n = len(xs)
         d = len(xs[0])
 
-        # Compute X^T X + lambda * I (do not penalize bias heavily)
-        xtx = [[0.0] * d for _ in range(d)]
-        for x in xs:
-            for i in range(d):
-                xi = x[i]
-                row_i = xtx[i]
-                for j in range(d):
-                    row_i[j] += xi * x[j]
-        xtx[0][0] += 0.05
-        for i in range(1, d):
-            xtx[i][i] += self.ridge_lambda
-
-        self.p_cov = _invert_spd_matrix(xtx)
         train_mse: dict[str, float] = {}
-
+        covariances: dict[tuple[int, ...], list[list[float]]] = {}
         for m in self.metrics:
             ys = residuals_by_metric[m]
-            xty = [0.0] * d
-            for x, y in zip(xs, ys):
-                for i in range(d):
-                    xty[i] += x[i] * y
-            w = [sum(self.p_cov[i][j] * xty[j] for j in range(d)) for i in range(d)]
+            if len(ys) != n:
+                raise ValueError("Mismatched target count")
+            indices = tuple(i for i, y in enumerate(ys) if y is not None)
+            if not indices:
+                raise ValueError(f"No observed residuals for {m}")
+            if indices not in covariances:
+                # A row without a target contributes to neither X'X nor X'y.
+                gram = [[0.0] * d for _ in range(d)]
+                for k in indices:
+                    x = xs[k]
+                    for i, row in enumerate(gram):
+                        for j in range(d):
+                            row[j] += x[i] * x[j]
+                gram[0][0] += 0.05
+                for i in range(1, d):
+                    gram[i][i] += self.ridge_lambda
+                covariances[indices] = _invert_spd_matrix(gram)
+            cov = self._covariance[m] = covariances[indices]
+            pairs = [(x, y) for x, y in zip(xs, ys) if y is not None]
+            xty = [sum(x[i] * y for x, y in pairs) for i in range(d)]
+            w = [sum(row[j] * xty[j] for j in range(d)) for row in cov]
             self.weights[m] = w
-
-            # Empirical residual variance (aleatoric floor)
             sse = 0.0
-            for x, y in zip(xs, ys):
+            for x, y in pairs:
                 pred = sum(w[i] * x[i] for i in range(d))
                 sse += (y - pred) ** 2
-            dof = max(1.0, n - min(d * 0.4, n - 1.0))
+            count = len(pairs)
+            dof = max(1.0, count - min(d * 0.4, count - 1.0))
             self.noise_var[m] = max(1e-4, sse / dof)
-            train_mse[m] = sse / max(1, n)
-
+            train_mse[m] = sse / count
+        self.p_cov = self._covariance[self.metrics[0]]
         self.training_samples = n
         return {"samples": n, "train_mse": train_mse}
 
@@ -243,22 +248,24 @@ class BayesianRidgeRLSResidualModel:
         state_metrics: dict[str, float],
         iv: Intervention,
     ) -> tuple[dict[str, float], dict[str, float], float]:
-        """Return (bounded_residuals, predictive_std_by_metric, epistemic_leverage)."""
+        """Return bounded residuals, predictive scales and worst-case leverage."""
         x = self.standardizer.transform(raw_state_action_features(state_metrics, iv))
         d = len(x)
-        # Posterior leverage x^T P x measures epistemic OOD distance
-        px = [sum(self.p_cov[i][j] * x[j] for j in range(d)) for i in range(d)]
-        leverage = max(0.0, sum(x[i] * px[i] for i in range(d)))
-
+        leverage: dict[int, float] = {}
         res_out: dict[str, float] = {}
         std_out: dict[str, float] = {}
         for m in self.metrics:
+            cov = self._covariance[m]
+            key = id(cov)
+            if key not in leverage:
+                px = [sum(row[j] * x[j] for j in range(d)) for row in cov]
+                leverage[key] = max(0.0, sum(x[i] * px[i] for i in range(d)))
             w = self.weights[m]
             raw_r = sum(w[i] * x[i] for i in range(d))
             res_out[m] = _soft_cap(raw_r, RESIDUAL_SOFT_CAPS.get(m, 25.0))
-            pred_var = self.noise_var[m] * (1.0 + leverage)
+            pred_var = self.noise_var[m] * (1.0 + leverage[key])
             std_out[m] = math.sqrt(max(1e-6, pred_var))
-        return res_out, std_out, leverage
+        return res_out, std_out, max(leverage.values(), default=0.0)
 
     def online_update(
         self,
@@ -266,40 +273,34 @@ class BayesianRidgeRLSResidualModel:
         iv: Intervention,
         observed_residuals: dict[str, float],
     ) -> None:
-        """Single-step exact Sherman-Morrison Recursive Least Squares (RLS) continual update."""
+        """Apply Sherman-Morrison updates only to observed outputs."""
         x = self.standardizer.transform(raw_state_action_features(state_metrics, iv))
         d = len(x)
         lam = self.forgetting_factor
-        px = [sum(self.p_cov[i][j] * x[j] for j in range(d)) for i in range(d)]
-        denom = lam + sum(x[i] * px[i] for i in range(d))
-        gain = [px[i] / denom for i in range(d)]
-
+        updated = False
         for m in self.metrics:
             if m not in observed_residuals:
                 continue
+            updated = True
+            cov = self._covariance[m]
+            px = [sum(row[j] * x[j] for j in range(d)) for row in cov]
+            denom = lam + sum(x[i] * px[i] for i in range(d))
+            gain = [p / denom for p in px]
             w = self.weights[m]
             pred = sum(w[i] * x[i] for i in range(d))
             err = float(observed_residuals[m]) - pred
             for i in range(d):
                 w[i] += gain[i] * err
-            # Exponential moving average of aleatoric variance
             self.noise_var[m] = max(1e-4, 0.94 * self.noise_var[m] + 0.06 * (err * err))
-
-        # Update P = (P - gain * x^T P) / lam (kept symmetric)
-        inv_lam = 1.0 / lam
-        new_p = [[0.0] * d for _ in range(d)]
-        for i in range(d):
-            gi = gain[i]
-            for j in range(d):
-                new_p[i][j] = (self.p_cov[i][j] - gi * px[j]) * inv_lam
-        # Symmetrize to avoid drift
-        for i in range(d):
-            for j in range(i + 1, d):
-                avg = 0.5 * (new_p[i][j] + new_p[j][i])
-                new_p[i][j] = avg
-                new_p[j][i] = avg
-        self.p_cov = new_p
-        self.online_updates += 1
+            new_p = [[0.0] * d for _ in range(d)]
+            for i in range(d):
+                for j in range(i + 1):
+                    entry = (cov[i][j] + cov[j][i]) * 0.5 - px[i] * px[j] / denom
+                    new_p[i][j] = new_p[j][i] = entry / lam
+            self._covariance[m] = new_p
+        if updated:
+            self.p_cov = self._covariance[self.metrics[0]]
+            self.online_updates += 1
 
     def top_drivers(self, metric: str, top_k: int = 4) -> list[dict[str, Any]]:
         """Return top standardized feature attributions learned for a target metric."""
@@ -320,13 +321,18 @@ class BayesianRidgeRLSResidualModel:
             "standardizer": self.standardizer.to_dict(),
             "weights": {m: [round(v, 6) for v in w] for m, w in self.weights.items()},
             "p_cov": [[round(v, 7) for v in row] for row in self.p_cov],
+            "metric_covariances": {
+                k: [[round(v, 7) for v in row] for row in cov]
+                for k, cov in self._covariance.items()
+                if cov != self.p_cov
+            },
             "noise_var": {m: round(v, 6) for m, v in self.noise_var.items()},
             "training_samples": self.training_samples,
             "online_updates": self.online_updates,
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "BayesianRidgeRLSResidualModel":
+    def from_dict(cls, data: dict[str, Any]) -> BayesianRidgeRLSResidualModel:
         model = cls(
             metrics=tuple(data["metrics"]),
             ridge_lambda=float(data.get("ridge_lambda", 3.0)),
@@ -335,6 +341,9 @@ class BayesianRidgeRLSResidualModel:
         model.standardizer = FeatureStandardizer.from_dict(data["standardizer"])
         model.weights = {m: [float(v) for v in w] for m, w in data["weights"].items()}
         model.p_cov = [[float(v) for v in row] for row in data["p_cov"]]
+        model._covariance = {m: model.p_cov for m in model.metrics}
+        for m, cov in data.get("metric_covariances", {}).items():
+            model._covariance[m] = [[float(v) for v in row] for row in cov]
         model.noise_var = {m: float(v) for m, v in data["noise_var"].items()}
         model.training_samples = int(data.get("training_samples", 0))
         model.online_updates = int(data.get("online_updates", 0))
@@ -361,22 +370,21 @@ class _TinyMLP:
             math.tanh(sum(self.w1[j][i] * x[i] for i in range(self.d_in)) + self.b1[j])
             for j in range(self.d_hidden)
         ]
-        y = [
-            sum(self.w2[k][j] * h[j] for j in range(self.d_hidden)) + self.b2[k]
-            for k in range(self.d_out)
-        ]
+        y = [sum(self.w2[k][j] * h[j] for j in range(self.d_hidden)) + self.b2[k] for k in range(self.d_out)]
         return h, y
 
     def fit_adamw(
         self,
         xs: list[list[float]],
-        ys_norm: list[list[float]],
+        ys_norm: list[list[float | None]],
         *,
         epochs: int = 75,
         lr: float = 0.025,
         weight_decay: float = 0.015,
     ) -> list[float]:
-        n = float(len(xs))
+        counts = [sum(row[k] is not None for row in ys_norm) for k in range(self.d_out)]
+        if not sum(counts):
+            raise ValueError("No observations for network update")
         beta1, beta2, eps = 0.9, 0.999, 1e-8
         mw1 = [[0.0] * self.d_in for _ in range(self.d_hidden)]
         vw1 = [[0.0] * self.d_in for _ in range(self.d_hidden)]
@@ -397,10 +405,13 @@ class _TinyMLP:
                 h, y_pred = self.forward(x)
                 dy = [0.0] * self.d_out
                 for k in range(self.d_out):
-                    err = y_pred[k] - y_true[k]
+                    target = y_true[k]
+                    if target is None:
+                        continue
+                    err = y_pred[k] - target
                     total_loss += err * err
                     # Smooth Huber-like clipping for robustness to lab outliers
-                    dy[k] = max(-2.5, min(2.5, 2.0 * err / n))
+                    dy[k] = max(-2.5, min(2.5, 2.0 * err / counts[k]))
                     gb2[k] += dy[k]
                     for j in range(self.d_hidden):
                         gw2[k][j] += dy[k] * h[j]
@@ -411,11 +422,13 @@ class _TinyMLP:
                     for i in range(self.d_in):
                         gw1[j][i] += dh * x[i]
 
-            loss_curve.append(total_loss / (n * self.d_out))
+            loss_curve.append(total_loss / sum(counts))
             bc1 = 1.0 - beta1**ep
             bc2 = 1.0 - beta2**ep
 
             for k in range(self.d_out):
+                if not counts[k]:
+                    continue
                 mb2[k] = beta1 * mb2[k] + (1.0 - beta1) * gb2[k]
                 vb2[k] = beta2 * vb2[k] + (1.0 - beta2) * gb2[k] * gb2[k]
                 self.b2[k] -= lr * (mb2[k] / bc1) / (math.sqrt(vb2[k] / bc2) + eps)
@@ -423,7 +436,9 @@ class _TinyMLP:
                     g = gw2[k][j]
                     mw2[k][j] = beta1 * mw2[k][j] + (1.0 - beta1) * g
                     vw2[k][j] = beta2 * vw2[k][j] + (1.0 - beta2) * g * g
-                    self.w2[k][j] -= lr * ((mw2[k][j] / bc1) / (math.sqrt(vw2[k][j] / bc2) + eps) + weight_decay * self.w2[k][j])
+                    self.w2[k][j] -= lr * (
+                        (mw2[k][j] / bc1) / (math.sqrt(vw2[k][j] / bc2) + eps) + weight_decay * self.w2[k][j]
+                    )
 
             for j in range(self.d_hidden):
                 mb1[j] = beta1 * mb1[j] + (1.0 - beta1) * gb1[j]
@@ -433,7 +448,9 @@ class _TinyMLP:
                     g = gw1[j][i]
                     mw1[j][i] = beta1 * mw1[j][i] + (1.0 - beta1) * g
                     vw1[j][i] = beta2 * vw1[j][i] + (1.0 - beta2) * g * g
-                    self.w1[j][i] -= lr * ((mw1[j][i] / bc1) / (math.sqrt(vw1[j][i] / bc2) + eps) + weight_decay * self.w1[j][i])
+                    self.w1[j][i] -= lr * (
+                        (mw1[j][i] / bc1) / (math.sqrt(vw1[j][i] / bc2) + eps) + weight_decay * self.w1[j][i]
+                    )
 
         return loss_curve
 
@@ -449,7 +466,7 @@ class _TinyMLP:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "_TinyMLP":
+    def from_dict(cls, data: dict[str, Any]) -> _TinyMLP:
         net = cls(int(data["d_in"]), int(data["d_hidden"]), int(data["d_out"]), seed=0)
         net.w1 = [[float(v) for v in row] for row in data["w1"]]
         net.b1 = [float(v) for v in data["b1"]]
@@ -486,7 +503,7 @@ class EnsembleMLPResidualModel:
     def fit(
         self,
         raw_features: list[list[float]],
-        residuals_by_metric: dict[str, list[float]],
+        residuals_by_metric: dict[str, list[float | None]],
         *,
         epochs: int = 75,
         lr: float = 0.025,
@@ -498,12 +515,17 @@ class EnsembleMLPResidualModel:
         d_out = len(self.metrics)
 
         for m in self.metrics:
-            ys = residuals_by_metric[m]
-            rms = math.sqrt(sum(v * v for v in ys) / max(1, len(ys)))
+            ys = [y for y in residuals_by_metric[m] if y is not None]
+            if not ys or len(residuals_by_metric[m]) != n:
+                raise ValueError(f"Missing or misaligned targets for {m}")
+            rms = math.sqrt(sum(v * v for v in ys) / len(ys))
             self.y_scales[m] = max(0.05, rms)
 
         ys_norm = [
-            [residuals_by_metric[m][idx] / self.y_scales[m] for m in self.metrics]
+            [
+                None if (y := residuals_by_metric[m][idx]) is None else y / self.y_scales[m]
+                for m in self.metrics
+            ]
             for idx in range(n)
         ]
 
@@ -514,17 +536,19 @@ class EnsembleMLPResidualModel:
             curves.append(net.fit_adamw(xs, ys_norm, epochs=epochs, lr=lr))
             self.members.append(net)
 
-        self.loss_history = [
-            sum(c[ep] for c in curves) / self.n_members for ep in range(len(curves[0]))
-        ]
+        self.loss_history = [sum(c[ep] for c in curves) / self.n_members for ep in range(len(curves[0]))]
         # Estimate aleatoric variance per metric
         for m_idx, m in enumerate(self.metrics):
             sse = 0.0
-            for i, x in enumerate(xs):
+            observed = 0
+            for x, target in zip(xs, residuals_by_metric[m]):
+                if target is None:
+                    continue
+                observed += 1
                 pred_m = sum(net.forward(x)[1][m_idx] for net in self.members) / self.n_members
-                err = residuals_by_metric[m][i] - pred_m * self.y_scales[m]
+                err = target - pred_m * self.y_scales[m]
                 sse += err * err
-            self.noise_var[m] = max(1e-4, sse / max(1, n))
+            self.noise_var[m] = max(1e-4, sse / observed)
 
         self.training_samples = n
         return {
@@ -566,7 +590,12 @@ class EnsembleMLPResidualModel:
     ) -> None:
         """One gradient-descent adaptation step across all ensemble members."""
         x = self.standardizer.transform(raw_state_action_features(state_metrics, iv))
-        y_norm = [observed_residuals.get(m, 0.0) / self.y_scales[m] for m in self.metrics]
+        if not observed_residuals.keys() & set(self.metrics):
+            return
+        y_norm = [
+            observed_residuals[m] / self.y_scales[m] if m in observed_residuals else None
+            for m in self.metrics
+        ]
         for net in self.members:
             net.fit_adamw([x], [y_norm], epochs=2, lr=lr, weight_decay=0.005)
         self.online_updates += 1
@@ -606,7 +635,7 @@ class EnsembleMLPResidualModel:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "EnsembleMLPResidualModel":
+    def from_dict(cls, data: dict[str, Any]) -> EnsembleMLPResidualModel:
         model = cls(
             metrics=tuple(data["metrics"]),
             hidden_dim=int(data.get("hidden_dim", 16)),

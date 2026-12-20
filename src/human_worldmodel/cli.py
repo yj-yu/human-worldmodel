@@ -1210,11 +1210,12 @@ def cmd_bio_train(args: argparse.Namespace) -> int:
     if args.store:
         from human_worldmodel.twin.store import TwinStore
 
-        store = TwinStore.load(args.store)
         try:
-            dataset = build_dataset_from_twin_store(store)
-        finally:
-            store.close()
+            with TwinStore(args.store) as store:
+                dataset = build_dataset_from_twin_store(store)
+        except (OSError, sqlite3.Error, ValueError) as exc:
+            print(f"Unable to read observations: {exc}", file=sys.stderr)
+            return 2
     else:
         dataset = generate_synthetic_subject_episodes(
             trainer.orchestrator,
@@ -1223,12 +1224,16 @@ def cmd_bio_train(args: argparse.Namespace) -> int:
             seed=int(args.seed),
         )
 
-    predictor, report = trainer.train(
-        dataset,
-        backend=str(args.backend),
-        epochs=int(args.epochs),
-        seed=int(args.seed),
-    )
+    try:
+        predictor, report = trainer.train(
+            dataset,
+            backend=str(args.backend),
+            epochs=int(args.epochs),
+            seed=int(args.seed),
+        )
+    except ValueError as exc:
+        print(f"Training unavailable: {exc}", file=sys.stderr)
+        return 2
     saved_path: str | None = None
     if args.out:
         saved_path = str(predictor.save(args.out))
@@ -1246,12 +1251,19 @@ def cmd_bio_train(args: argparse.Namespace) -> int:
     print(
         f"Chronological Split : train={report.train_count} | cal={report.calibration_count} | test={report.test_count}"
     )
-    print(
-        f"Held-out MAE Gain   : {report.mean_mae_improvement_pct:+.1f}% vs. population physics baseline"
-    )
-    print(f"Conformal 90% Cov.  : {report.mean_empirical_coverage_90 * 100:.1f}% empirical coverage on unseen future days")
-    for name in ("fasting_glucose_mg_dl", "postprandial_peak_glucose_mg_dl", "systolic_bp_mmhg", "hrv_rmssd_ms", "resting_hr_bpm"):
-        m = report.metrics[name]
+    if args.store:
+        print("TwinStore measurements only. Daily actions use assumed defaults.")
+    if limited := report.fit_diagnostics.get("limited_calibration"):
+        print("Limited calibration (empirical maximum only): " + ", ".join(limited))
+    if report.mean_mae_improvement_pct is not None:
+        print(f"Held-out MAE Gain   : {report.mean_mae_improvement_pct:+.1f}% vs. population physics baseline")
+    if report.mean_empirical_coverage_90 is None:
+        print("No observed test targets for calibrated metrics.")
+    else:
+        print(f"Conformal 90% Cov.  : {report.mean_empirical_coverage_90 * 100:.1f}% on observed future days")
+    for name, m in report.metrics.items():
+        counts = report.observation_counts[name]
+        print(f"  Observations (train/cal/test): {counts['train']}/{counts['calibration']}/{counts['test']}")
         print(
             f"  {name:<33} base MAE={m.baseline_mae:5.2f} -> learned MAE={m.hybrid_mae:5.2f} ({m.mae_improvement_pct:+5.1f}%) | cov90={m.empirical_coverage_90*100:4.0f}%"
         )
@@ -1302,6 +1314,7 @@ def cmd_bio_predict(args: argparse.Namespace) -> int:
                 {
                     "backend": predictor.learner.backend_name,
                     "training_summary": predictor.training_summary,
+                    "initial_state": "model_defaults",
                     "steps": [s.to_dict() for s in steps],
                 },
                 indent=2,
@@ -1312,8 +1325,10 @@ def cmd_bio_predict(args: argparse.Namespace) -> int:
     last = steps[-1]
     print(f"=== Learned Hybrid World Model {len(steps)}-Day Forecast ({predictor.learner.backend_name}) ===")
     print(f"Epistemic OOD Score : {last.epistemic_ood_score:.3f} (warning={last.ood_warning})")
-    for name in ("fasting_glucose_mg_dl", "postprandial_peak_glucose_mg_dl", "systolic_bp_mmhg", "hrv_rmssd_ms", "resting_hr_bpm"):
-        d = last.predictions[name]
+    print("Forecast starts from the model default state.")
+    if limited := predictor.training_summary.get("limited_calibration"):
+        print("Limited calibration (empirical maximum only): " + ", ".join(limited))
+    for name, d in last.predictions.items():
         print(
             f"  Day {last.day} {name:<32}: {d.hybrid_mean:6.2f} [90% CI {d.ci90_low:6.2f}..{d.ci90_high:6.2f}] (phys={d.physics_mean:.2f}, res={d.learned_residual:+.2f})"
         )
@@ -1886,7 +1901,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_bio_train.add_argument("--days", type=int, default=90, help="Longitudinal training episode length in days")
     p_bio_train.add_argument("--epochs", type=int, default=70, help="Training epochs for mlp_ensemble backend")
     p_bio_train.add_argument("--seed", type=int, default=42, help="Deterministic random seed")
-    p_bio_train.add_argument("--out", type=str, default=None, help="Optional Zero-PHI JSON checkpoint output path")
+    p_bio_train.add_argument("--out", type=str, default=None, help="Local JSON checkpoint path. Keep models fitted to personal records private.")
     p_bio_train.add_argument("--json", action="store_true", help="Output full training & VVUQ evaluation report as JSON")
     p_bio_train.set_defaults(func=cmd_bio_train)
 
@@ -1894,7 +1909,7 @@ def build_parser() -> argparse.ArgumentParser:
         "predict",
         help="Run multi-day probabilistic rollout using a trained Hybrid World Model checkpoint",
     )
-    p_bio_pred.add_argument("--checkpoint", type=str, default=None, help="Path to trained Zero-PHI checkpoint JSON")
+    p_bio_pred.add_argument("--checkpoint", type=str, default=None, help="Path to a local model checkpoint JSON")
     p_bio_pred.add_argument("--backend", choices=("bayesian_rls", "mlp_ensemble"), default="bayesian_rls")
     p_bio_pred.add_argument(
         "--phenotype",
