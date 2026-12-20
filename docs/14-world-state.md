@@ -41,9 +41,47 @@ Swap interchanges A and B. **Keep A/B** retains A while editing B again. **Apply
 
 ### Switching experiments
 
-Use **3D labs** (`K`) to scrub the shared body clock. Stroke volume, tidal volume and residual gut carbohydrate update with the current run. The difference below each estimate uses the same event or profile comparison as the body. The first row opens the selected minute. In the bottom row the arch, cycling and skin experiments retain their study clocks and groups. Select the grid icon in a lab to reopen this selector. The shortcuts H, B, D, A, T and M also work from the selector.
+Use **3D labs** (`K`) to scrub the shared body clock. Stroke volume, tidal volume, residual gut carbohydrate and sleep pressure update with the current run. The difference below each estimate uses the same event or profile comparison as the body. The three organ views use the selected minute, as does the Scenario tab for sleep. In the bottom row the arch, cycling and skin experiments retain their study clocks and groups. Select the grid icon in a lab to reopen this selector. The shortcuts H, B, D, N, A, T and M also work from the selector.
 
-The thumbnails use the same local meshes and shading code as the experiments. They are static reference renders, laid out separately from the active values. To update all six, run `python tools/pages/render_labs.py --chromium /usr/bin/chromium` with Playwright and WebGL 2. The authoring script builds a synthetic, network-isolated page. No website, model download or personal record is needed.
+The thumbnails use the same local meshes and shading code as the experiments. They are static reference renders, laid out separately from the active values. To update all seven, run `python tools/pages/render_labs.py --chromium /usr/bin/chromium` with Playwright and WebGL 2. The authoring script builds a synthetic, network-isolated page. No website, model download or personal record is needed.
+
+### Sleep and EEG
+
+Press **N** with focus on the body, choose **Sleep and EEG** in **3D labs**,
+or type **show sleep stages**. The two time axes are independent.
+
+- **Night EEG** uses 108 fully scored home recordings from 68 participants in
+  [Sleep-EDF Expanded](https://physionet.org/content/sleep-edfx/1.0.0/).
+  Switch between Fpz–Cz and Pz–Oz by touching a contact or the pair's name.
+  Drag to rotate, pinch or use +/− to zoom and press 0 to reset. Switch
+  between brain, scalp and skull. Ten-minute windows start at the first
+  stage 2 epoch after lights off. Select a time and frequency in the
+  plot, or focus it and use the arrow keys. The top strip is the group
+  mean share of time by stage. The lower image shows band power in dB
+  relative to 1 µV², including wake. The readout above the head shows
+  0.75–4.5 Hz power for the selected pair in µV². Ring size follows its
+  logarithm, bounded for visibility. Neither a pair of electrodes nor
+  this display localizes cortical sources.
+- **Model check** uses only non-REM power from a held-out group of 32 people,
+  50 nights. The first two-hour bin is 100%. Scored stages drive the
+  same exponential process as in the body. A common observation floor
+  of 0.30479484, fixed on 36 different participants, reduced mean
+  absolute error from 22.76 to 17.60 percentage points on Fpz–Cz and
+  from 27.77 to 21.03 on Pz–Oz. Average bias is still negative on both
+  leads. The comparison requires observed stages and a same-night
+  measurement. It does not establish prospective personal accuracy.
+- **Scenario** links to the body time. The outer ring and dashed line
+  represent the current schedule. The inner ring and solid line use the
+  entered prior sleep duration. Preview 0–12 hours and scrub time before
+  applying. **Apply and compare** pins the original schedule, replacing
+  any previous comparison. **Undo** restores it. Typing **I slept 5h, show
+  sleep stages** opens this tab. Scenario edits never change the EEG data.
+  The pressure index omits circadian phase. Pulse and insulin sensitivity
+  responses are illustrative and are not validated by the EEG comparison.
+
+See [data, exclusions, electrode placement and the scoring protocol](../tools/evidence/SLEEP.md).
+Derived from Sleep-EDF Expanded v1.0.0, PhysioNet, DOI 10.13026/C2X676
+(ODC-By 1.0). Original study by Kemp et al. (2000).
 
 ### Digestion and gastric motion
 

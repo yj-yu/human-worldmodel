@@ -1222,3 +1222,25 @@ for (const question of [
 ]) {
   assert.equal(parse(question).ok, false, question);
 }
+
+for (const q of ['뇌파를 보여줘', '수면 단계', '3D 뇌', 'show sleep EEG', 'sleep stages']) {
+  const result = parse(q);
+  assert.equal(result.view, 'sleep-lab', q);
+  assert.equal(result.keep, true);
+  assert.deepEqual(result.events, []);
+}
+for (const q of ['어제 4시간 자고 3D 뇌파', 'I slept 4h, show sleep stages']) {
+  const result = parse(q);
+  assert.equal(result.view, 'sleep-lab', q);
+  assert.equal(result.focus, 'pressure');
+  assert.deepEqual(result.events, [e('sleep', 0, { amount: 4 })]);
+}
+for (const q of [
+  '수면 무호흡 뇌파',
+  'epilepsy EEG',
+  'sleep apnea EEG',
+  '수면 단계와 위 3D',
+  'sleep 20h and show EEG',
+]) {
+  assert.equal(parse(q).ok, false, q);
+}

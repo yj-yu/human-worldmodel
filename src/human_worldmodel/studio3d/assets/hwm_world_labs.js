@@ -34,6 +34,15 @@
       color: '#ffbe7e',
     },
     {
+      id: 'sleep-lab',
+      shortcut: 'N',
+      title: ['수면과 뇌파', 'Sleep and EEG'],
+      name: ['수면', 'Sleep'],
+      detail: ['수면 압력과 뇌파', 'Pressure and scalp EEG'],
+      metric: 'pressure',
+      color: '#a5baff',
+    },
+    {
       id: 'arch-lab',
       shortcut: 'A',
       title: ['대동맥궁', 'Aortic arch'],

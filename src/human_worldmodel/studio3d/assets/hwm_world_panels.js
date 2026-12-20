@@ -721,6 +721,10 @@
         show(k, t('피부 지도 · 공개 측정', 'Skin map · Public study'), S.SurfaceMap.markup(l), '', true);
         dialog.classList.add('w-region-dialog');
         studyViewer = S.SurfaceMap.create(dialog, l);
+      } else if (k === 'sleep-lab') {
+        show(k, t('수면과 뇌파', 'Sleep and EEG'), S.SleepLab.markup(l), '', true);
+        dialog.classList.add('w-region-dialog', 'w-sleep-dialog');
+        studyViewer = S.SleepLab.create(dialog, l, st, data === 'scenario');
       } else if (k === 'gastric-lab') {
         show(k, t('위와 소화', 'Stomach and digestion'), S.GastricLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-gastric-dialog');
@@ -882,6 +886,12 @@
       } else if (active === 'graph' && k === 'compare-sweat') {
         close();
         a.compareSweat();
+      } else if (active === 'sleep-lab' && k === 'sleep-apply') {
+        const plan = studyViewer.plan();
+        if (plan) {
+          close();
+          a.compareSleep(plan);
+        }
       } else if (active === 'gastric-lab' && k === 'gas-time') {
         const minute = studyViewer.minute();
         close();

@@ -55,7 +55,10 @@ for (const id of [2554, 2555, 2556, 2557, 2558]) {
 const smallBowel = Array.from({ length: 55 }, (_, i) => d.ranges.get('FJ' + (2574 + i)));
 assert.equal(smallBowel.filter((p) => /ileum|jejunum/i.test(p.name)).length, 54);
 assert.equal(d.ranges.get('FJ2599').name, 'Ileocecal junction');
-assert.equal(smallBowel.reduce((n, p) => n + p.m, 0), 4 * 14198);
+assert.equal(
+  smallBowel.reduce((n, p) => n + p.m, 0),
+  4 * 14198,
+);
 for (const p of smallBowel) {
   assert.equal(p.layer, 4);
   assert.equal(p.m % 4, 0);
@@ -754,5 +757,44 @@ for (const [axis, at] of [
       null,
     );
     assert.ok(V.topology(state, 'outer', 3, true).indices.length > V.topology(state, 'outer', 3).indices.length);
+  }
+}
+
+require(path.join(assets, 'hwm_sleep_data.js'));
+require(path.join(assets, 'hwm_sleep_head.js'));
+const { SleepHead: head, SleepData: sleep } = globalThis.HWMStudio;
+const scalp = head.geometry();
+assert.ok(scalp.path.total > 0.35 && scalp.path.total < 0.354);
+assert.deepEqual(head.names, ['Fpz', 'Cz', 'Pz', 'Oz']);
+for (const [i, site] of scalp.sites.entries()) {
+  assert.ok(Math.abs(Math.hypot(...site.normal) - 1) < 1e-10);
+  assert.deepEqual(site.point, scalp.path.at([0.1, 0.5, 0.7, 0.9][i]));
+  if (i) assert.ok(site.point[2] < scalp.sites[i - 1].point[2]);
+  const { project } = B.frame(head.camera(1.14, -0.29, 360, 320), 360, 320);
+  const [x, y] = project(site.top);
+  assert.ok(x > 0 && y > 0 && x < 360 && y < 320);
+}
+for (let k = 0; k <= 2; k++) {
+  assert.ok(head.state(0, k).levels[6] > head.state(0, k).levels[5]);
+  assert.ok(head.state(1, k).levels[6] < head.state(1, k).levels[5]);
+}
+for (const i of [5, 6]) {
+  const layer = scalp.layers[i];
+  assert.equal(layer.triangles * 3, layer.indices.length);
+  assert.ok(layer.indices.every((x) => x < layer.count));
+  assert.ok(layer.vertices.every(Number.isFinite));
+}
+assert.deepEqual(
+  sleep.evaluation.map((q) => q.mae[2]),
+  [17.6, 21.03],
+);
+assert.equal(sleep.fit.totalPeople + sleep.evaluation[0].totalPeople, 78);
+for (const cohort of sleep.cohorts) {
+  assert.equal(cohort.stage.length, 36);
+  assert.ok(cohort.stage.every((s) => s.length === 5 && Math.abs(100 - s.reduce((a, b) => a + b)) < 0.03));
+  for (const i of [0, 1]) {
+    assert.equal(cohort.slow[i].length, 36);
+    assert.ok(cohort.count[i].every((v) => v >= 10 && v <= cohort.people));
+    assert.ok(cohort.bands[i].every((row) => row.length === 19 && row.every(Number.isFinite)));
   }
 }

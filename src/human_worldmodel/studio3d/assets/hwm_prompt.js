@@ -122,6 +122,8 @@
   const alternatives = /[~≈～]|또는|아니면|혹은|비교|(?:\d+)\s*[-–]\s*(?:\d+)|\b(?:or|vs|versus|compare)\b/;
   const lungView =
     /(?:3d\s*폐|폐\s*3d|폐엽|폐(?:가|의|를|는)?\s*(?:어떻게\s*)?(?:움직|팽창|호흡|부풀|늘어|변하|변해|확대|보여|속\s*보여|어떻게\s*돼)|숨\s*쉬는\s*(?:폐|모습)|기관지(?:를|가)?\s*(?:3d|보여|구조)|\b(?:3d lungs?|lungs? in 3d|show (?:me )?(?:(?:the|my) )?lungs?|lung (?:motion|expansion|lobes?)|breathing lungs?|how (?:my |the )?lungs? (?:expand|work|move))\b)/;
+  const sleepView =
+    /뇌파|수면\s*(?:단계|실험실|3d)|뇌\s*3d|3d\s*(?:뇌|수면)|\b(?:eeg|brain\s*waves?|sleep (?:stages?|lab)|brain in 3d|3d (?:brain|sleep))\b/;
   const gastricView =
     /(?:3d\s*(?:위장?|소화)|위장?\s*3d|(?<![가-힣])위(?:가|의|를|는|장|에서)?\s*(?:어떻게\s*)?(?:소화|움직|팽창|수축|배출|단면|속\s*보여|보여)|소화\s*(?:과정|모습|3d)|연동\s*운동|\b(?:stomach in 3d|3d stomach|stomach (?:contraction|motion|section)|gastric (?:emptying|motility)|show (?:me )?(?:(?:the|my) )?(?:stomach|digestion)|digestion in 3d)\b)/;
   const solution =
@@ -567,6 +569,9 @@
     let text = normalize(input);
     if (
       stopped.test(text) ||
+      /불면증?|수면\s*(?:장애|무호흡)|뇌전증|발작|뇌졸중|\b(?:insomnia|sleep (?:apn[oe]+a|disorder)|epilepsy|seizures?|stroke symptoms)\b/.test(
+        text,
+      ) ||
       /위(?:장염|염|암|통|궤양|경련|마비)|속\s*쓰[리림려]|복통|구토|메스꺼|소화\s*불량|역류성|\b(?:gastritis|gastroparesis|indigestion|ulcers?|heartburn|nausea|vomit\w*|reflux|stomach(?:ache| (?:cancer|pain|ache)))\b/.test(
         text,
       ) ||
@@ -586,7 +591,9 @@
     const pulmonary = lungView.test(text);
     text = text.replace(/연동\s*운동/g, '위 수축');
     const gastric = gastricView.test(text);
-    if ([ventricle, pulmonary, gastric].filter(Boolean).length > 1) return fail('alternative');
+    const sleep = sleepView.test(text);
+    if ([ventricle, pulmonary, gastric, sleep].filter(Boolean).length > 1) return fail('alternative');
+    if (sleep) text = text.replace(/수면\s*(?:단계|실험실)|\bsleep (?:stages?|lab)\b|3d/g, ' ');
     if (ventricle || pulmonary || gastric)
       text = text.replace(/3d/g, gastric ? ' gastric emptying ' : pulmonary ? ' lung motion ' : ' ');
     if (negative.test(text)) return fail('negative');
@@ -605,6 +612,14 @@
       const tokens = mentions(text, values);
       let start = options.start ?? 480;
       const after = options.after ?? 0;
+      if (
+        sleep &&
+        !values.length &&
+        !/\d/.test(text) &&
+        tokens.every((a) => a.kind === 'sleep') &&
+        !/운동|workout|exercise/.test(text)
+      )
+        return { ok: true, start, events: [], assumptions: [], focus: 'pressure', view: 'sleep-lab', keep: true };
       if (!tokens.length) {
         if (/운동|workout|exercise/.test(text)) return fail('movement');
         if (gastric && !values.length && !/\d/.test(text))
@@ -689,7 +704,10 @@
       )
         return fail('walkingBP');
       const plan = { ok: true, events, start, focus, assumptions: result.map((x) => x.assumptions) };
-      if (gastric) {
+      if (sleep) {
+        plan.view = 'sleep-lab';
+        plan.focus = 'pressure';
+      } else if (gastric) {
         plan.view = 'gastric-lab';
         plan.focus = 'gut';
       } else if (ventricle) plan.view = 'lv-lab';

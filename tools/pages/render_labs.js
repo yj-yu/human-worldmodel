@@ -44,6 +44,10 @@
       355,
       false,
     );
+  } else if (key === 'sleep-lab') {
+    const h = S.SleepHead;
+    renderer = B.create(host, { studyLayers: h.geometry().layers });
+    renderer.draw(h.camera(1.07, -0.31, side, side, 1.06), h.state(0));
   } else if (key === 'arch-lab') {
     const a = S.Arch;
     renderer = B.create(host, { studyLayers: a.geometry().layers });

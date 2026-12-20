@@ -165,3 +165,22 @@ python tools/evidence/sleep.py /path/to/sleep-edfx --check
 `--evaluate` reads the odd partition. `--check` reads both partitions,
 checks the fit and verifies the generated `hwm_sleep_data.js` byte for byte.
 Use `--write` to regenerate. Neither option downloads the source files.
+
+## Illustrative head and contacts
+
+The Studio intersects the BodyParts3D reference skin (FJ2810) with a
+near-midline plane 1 mm to the right of the model origin. A radial fan
+tracks the outer scalp from an estimated nasion to an estimated inion.
+In the model's (x, y, z) coordinates in mm, the fan starts at (−1, 1598, −8).
+The anterior and posterior directions in the yz plane are (13, 101) and
+(8, −102), chosen from the skin, nasal bone, frontal bone and occipital
+contours. The resulting 352 mm arc gives approximate guides at 10% (Fpz),
+50% (Cz), 70% (Pz) and 90% (Oz). The contacts follow the head as it rotates.
+A dashed outline indicates a site facing away. Lines connect channel pairs
+and do not indicate a current path or the location of a brain source.
+
+This approximation omits individual anatomy, tragus measurements and
+coronal alignment. It cannot guide electrode application. For placement
+procedures and variability see [Fabregat-Sanjuan et al. (2023)](https://doi.org/10.1002/brb3.3187),
+[Scrivener and Reader (2022)](https://doi.org/10.1002/brb3.2476) and
+[Yen et al. (2025)](https://doi.org/10.1117/1.NPh.12.4.045005).

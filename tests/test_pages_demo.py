@@ -1992,8 +1992,8 @@ def test_lab_selector_shares_body_time_and_keeps_studies_separate(staged_page):
     page.set_viewport_size({"width": 1360, "height": 800})
     page.keyboard.press("k")
     page.wait_for_selector("#w-labs-time")
-    assert page.locator(".wl-card").count() == 6
-    assert page.locator("[data-lab-value]").count() == 3
+    assert page.locator(".wl-card").count() == 7
+    assert page.locator("[data-lab-value]").count() == 4
     assert page.inner_text("#w-labs-now") == "08:45"
     assert "+" in page.inner_text("[data-lab-delta=tidal]")
     page.press("#w-labs-time", "Home")
@@ -2015,6 +2015,7 @@ def test_lab_selector_shares_body_time_and_keeps_studies_separate(staged_page):
     for k, canvas in [
         ("lv-lab", "#lv-canvas"),
         ("lung-lab", "#lung-canvas"),
+        ("sleep-lab", "#sl-stage"),
         ("arch-lab", "#w-arch-canvas"),
         ("trial-lab", "#w-lab-canvas"),
         ("regions", "#w-rg-canvas"),
@@ -2026,8 +2027,83 @@ def test_lab_selector_shares_body_time_and_keeps_studies_separate(staged_page):
         assert page.input_value("#w-labs-time") == "45"
     page.locator('#w-labs [data-w="evidence"]').click()
     assert page.locator(".wl-study-index button").count() >= 10
-    assert page.locator(".wl-study button").count() == 6
+    assert page.locator(".wl-study button").count() == 7
     click("study-tab-sbp")
     assert page.get_attribute("[data-w=study-tab-sbp]", "aria-pressed") == "true"
     page.keyboard.press("Escape")
     assert page.evaluate("__HWM_STUDIO_API__.world.diagnostics().minute") == 45
+
+
+def test_sleep_replay_keeps_aggregate_clock_separate_and_previews_before_applying(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def step(key):
+        page.locator(f'[data-sl="{key}"]:visible').first.click()
+
+    def click(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    page.set_viewport_size({"width": 1300, "height": 800})
+    page.fill("#w-prompt", "밤사이 뇌파 보여줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#sl-stage canvas:visible")
+    assert page.inner_text("#sl-now") == "0:20–0:30"
+    assert page.inner_text("#sl-uv0") == "246.0 µV²"
+    assert page.evaluate(diag + ".minute") == 45
+    assert "Fpz" in page.text_content("#sl-guide")
+    step("lead1")
+    step("age2")
+    page.fill("#sl-time", "32")
+    page.press("#sl-strip", "ArrowUp")
+    assert "5.5 dB" in page.inner_text("#sl-read")
+    assert page.inner_text("#sl-uv1") == "30.3 µV²"
+    assert "Pz" in page.text_content("#sl-guide")
+    step("mode2")
+    page.press("#sl-stage", "ArrowRight")
+    page.press("#sl-stage", "0")
+    step("tab1")
+    page.press("#sl-strip", "End")
+    assert "21.03" in page.inner_text("#sl-side")
+    assert "70.8%" in page.inner_text("#sl-key")
+    assert page.evaluate(diag + ".minute") == 45
+    step("tab2")
+    assert page.input_value("#sl-time") == "45"
+    assert page.is_disabled("[data-w=sleep-apply]")
+    page.fill("#sl-hours", "13")
+    assert page.is_disabled("[data-w=sleep-apply]")
+    page.fill("#sl-hours", "4.3")
+    page.fill("#sl-time", "35")
+    assert float(page.inner_text("#sl-diff-pressure")) == pytest.approx(14.5)
+    assert page.inner_text("#sl-clock") == "08:35"
+    assert "Pz" not in page.text_content("#sl-guide")
+    page.set_viewport_size({"width": 320, "height": 568})
+    assert page.evaluate("""() => [...document.querySelectorAll('#w-sleep,.w-dialog-body,#sl-plot,#sl-side')]
+        .every(e=>e.scrollWidth<=e.clientWidth+1)""")
+    click("sleep-apply")
+    assert page.evaluate(diag + ".metric") == "pressure"
+    assert page.evaluate(diag + ".minute") == 35
+    assert page.evaluate(diag + ".paired")
+    page.set_viewport_size({"width": 1300, "height": 800})
+    click("undo")
+    assert page.evaluate(diag + ".minute") == 45
+    page.fill("#w-prompt", "어제 5시간 자고 수면 단계")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#sl-hours")
+    assert page.input_value("#sl-hours") == "5"
+    assert page.get_attribute("[data-sl=tab2]", "aria-pressed") == "true"
+    page.keyboard.press("Escape")
+    # Closing restores focus to the prompt. Typing "n" there must remain text.
+    page.press("#w-prompt", "n")
+    assert page.input_value("#w-prompt") == "n"
+    page.press("#w-surface", "n")
+    page.wait_for_selector("#sl-stage canvas:visible")
+    assert page.get_attribute("[data-sl=tab0]", "aria-pressed") == "true"
+    page.keyboard.press("Escape")

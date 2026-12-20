@@ -248,6 +248,7 @@
         ${btn('peak', t('가장 높은 시점', 'Peak value'), t('최고', 'Peak') + ' <b>' + value(k, current.data[k][peak]) + '</b> ' + l.at(base.start, peak), 'w-peak')}
       </div>
       </div>
+      ${k === 'pressure' ? btn('sleep-lab', t('수면과 뇌파 (N)', 'Sleep and EEG (N)'), icon('sleep', 16) + '<span>' + t('수면과 뇌파', 'Sleep and EEG') + '</span><b>' + t('두피 전극', 'Scalp EEG') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['gut', 'glucose', 'insulin'].includes(k) ? btn('gastric-lab', t('위장 운동과 소화 과정 (D)', 'Digestion and gastric motion (D)'), icon('stomach', 16) + '<span>' + t('위와 소화', 'Digestion') + '</span><b>' + t('3D 절개', '3D cutaway') + '</b>' + icon('more', 14), 'w-lv-open w-gastric-link') : ''}
       ${k === 'glucose' ? btn('meal-walk', t('식후 걷기 실험에서 혈당 차이와 오차 보기', 'Compare walking trials and errors'), icon('meal', 16) + '<span>' + t('식후 걷기', 'After breakfast') + '</span><b>' + t('6가지 식사', '6 comparisons') + '</b>' + icon('right', 14), 'w-lv-open w-meal-link') : ''}
       ${['breaths', 'ventilation', 'tidal', 'oxygen'].includes(k) ? btn('lung-lab', t('폐의 호흡 운동을 3D로 보기 (B)', '3D lung movement (B)'), icon('lungs', 16) + '<span>' + t('폐와 호흡', 'Lung movement') + '</span><b>' + t('3D 확대', '3D view') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
@@ -935,6 +936,7 @@
       else if (plan.inspect != null) setTime(plan.inspect);
       query(host, '.w-left').scrollTop = 0;
       if (compact.matches) tab('results');
+      if (plan.view === 'sleep-lab') return panels.open(plan.view, 'scenario');
       if (['lv-lab', 'lung-lab', 'gastric-lab'].includes(plan.view)) return panels.open(plan.view);
       const amount = st.events.length;
       toast(
@@ -958,7 +960,7 @@
         const plan = useDemo ? S.ScenarioPrompt.parse(text, options) : await pack.analyze(text, options);
         if (!st.active || token !== revision || (!useDemo && text !== $('prompt').value)) return;
         if (!plan.ok) return message(errorText(plan.error, st.l));
-        if (plan.keep && ['lv-lab', 'lung-lab', 'gastric-lab'].includes(plan.view)) {
+        if (plan.keep && ['lv-lab', 'lung-lab', 'gastric-lab', 'sleep-lab'].includes(plan.view)) {
           $('prompt').value = '';
           return panels.open(plan.view);
         }
@@ -1165,6 +1167,34 @@
       tab(compact.matches ? 'results' : 'entry');
       query(host, '.w-right').scrollTop = 0;
       toast(st.l.eventName(event.kind) + t('만 뺀 일정과 비교합니다.', ' excluded from the reference.'));
+    }
+    function compareSleep({ events, minute }) {
+      remember();
+      message('');
+      st.referencePerson = null;
+      st.pinned = clone(st.events);
+      Object.assign(st, {
+        events,
+        minute,
+        editing: -1,
+        example: null,
+        metric: 'pressure',
+        part: null,
+        focus: -1,
+        assumed: [],
+        tall: false,
+        expanded: false,
+      });
+      if (!st.pair) stage.command('pair');
+      compute();
+      tab(compact.matches ? 'results' : 'entry');
+      query(host, '.w-right').scrollTop = 0;
+      toast(
+        t(
+          '수면 시간만 변경했습니다. 실행 취소로 복원하세요.',
+          'Only sleep duration changed. Use Undo to restore.',
+        ),
+      );
     }
     function compareSweat() {
       remember();
@@ -1516,6 +1546,7 @@
         applyPlan,
         changeProfile,
         compareSweat,
+        compareSleep,
         warningsForRuns,
         replay,
         metric,
