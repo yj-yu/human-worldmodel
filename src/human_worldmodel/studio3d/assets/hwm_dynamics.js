@@ -343,6 +343,7 @@
       reactivity = new Float64Array(n);
     const active = (seq, t) => seq.find((e) => t >= e.at && t < e.at + e.duration);
     let uptake = 0,
+      walkingBreaths = 0,
       stimulus = 0,
       warmth = 0,
       sweating = 0,
@@ -358,7 +359,7 @@
       const shortfall = positive(sweating - absorbed) / (mass * 10);
       const o2 = uptake * capacity;
       data.hr[t] = pulse;
-      data.breaths[t] = breaths + uptake * (17 + 13 * uptake) + stimulus * 4 + 1.8 * warmth;
+      data.breaths[t] = breaths + walkingBreaths + uptake * (17 + 13 * uptake) + stimulus * 4 + 1.8 * warmth;
       data.oxygen[t] = 3.5 + o2;
       data.flow[t] = flow + (5 * o2 * mass) / 1000 + 0.9 * stimulus + 0.7 * warmth + 0.18 * activation;
       data.energy[t] = extra;
@@ -370,6 +371,10 @@
       if (t === n) break;
       const effort = active(bouts, t);
       const target = effort?.reserve ?? 0;
+      // Small walking studies show a faster rise than oxygen reserve
+      // predicts. This empirical increment and its lag are uncertain.
+      const walking = effort?.kind === 'walk' ? Math.min(1, effort.amount / 4) : 0;
+      walkingBreaths = approach(walkingBreaths, (v.walkBreaths ?? 4) * walking, walking ? 0.5 : 1.2);
       stimulus = approach(stimulus, (active(tension, t)?.amount || 0) / 10, active(tension, t) ? 2 : 12);
       const temp = active(hot, t)?.amount ?? 22;
       warmth = approach(warmth, (temp - 22) / 15, temp > 22 ? 12 : 18);
@@ -444,6 +449,7 @@
       reactivity: sample(13, 0.35),
       halfLife: sample(17, 2, 5),
       sweat: sample(19, 0.35),
+      walkBreaths: sample(23, 4, 4),
     };
   }
   function envelope(run) {
@@ -496,7 +502,7 @@
   function contributions(run) {
     return run.events.map((event, i) => {
       const rest = run.events.filter((_, j) => j !== i);
-      const { data } = simulate(run.person, rest, run.n, run.start);
+      const { data } = simulate(run.person, rest, run.n, run.start, {}, run.walkAdjustment);
       for (const key of metricNames) {
         const values = data[key];
         for (let t = 0; t <= run.n; t++) values[t] = run.data[key][t] - values[t];

@@ -64,7 +64,7 @@ The source cohort had nine participants, eight male and one female, mean age 27.
 | Run | 5 | 88.81 | 72.61 | 18.93 | 88.81 | −16.20 |
 | Cycle | 7 | 48.23 | 31.84 | 16.39 | 48.23 | −16.39 |
 
-The treadmill adjustment below worsened this small walking comparison, from MAE 7.91 to 9.04 bpm. Running and cycling are unchanged. These observations informed the exercise onset and posture terms. This is an in-sample check with residual underestimation, especially for running and cycling. In the earlier model the corresponding MAEs were 14.65, 25.50 and 22.84 bpm. There was no exercise validation of glucose, breathing, flow, energy or sweat.
+The treadmill adjustment below worsened this small walking comparison, from MAE 7.91 to 9.04 bpm. Running and cycling are unchanged. These observations informed the exercise onset and posture terms. This is an in-sample check with residual underestimation, especially for running and cycling. In the earlier model the corresponding MAEs were 14.65, 25.50 and 22.84 bpm. This dataset did not assess the simulated glucose, breathing, flow, energy or sweat.
 
 
 ## Treadmill pulse
@@ -93,3 +93,49 @@ done
 3. Develop using 1999–2002 only (2,423 complete adults). On this sample, introducing grade alone into the previous heart rate equations gave MAE 13.78 bpm. We explored different levels of shrinkage toward a reference fitness and motion offsets. The selected walking parameters give MAE 9.81 bpm. The 70% adjustment uses a rounded common slope informed by regression of the two later residuals on the warm-up residual. Capping its magnitude at 20 bpm is a design choice. There was no preregistration.
 4. Hold 2003–04 out of model tuning. The primary measure is mean absolute error of the heart rate in bpm, weighting each complete participant and each included time equally. Compare the unadjusted trajectory with a fixed fitness of 44, ignoring all slopes, the examined pulse held constant and the development medians (105, 119, 142 bpm). For the optional adjustment use the recorded two-minute heart rate only. Compare **minute 5 and minute 8 only** with the corresponding unadjusted predictions and a simple reference adding the development median increases (+14 and +38 bpm) to each participant's warm-up pulse. Report the 90th percentile of absolute error to give a sense of larger misses.
 5. This sample is selected for exercise eligibility and test completion. Errors are unweighted within these records, not US survey estimates. Numerical performance for older adults, independent walks, other protocols or clinical populations is unknown. Reusing the same test's warm-up may give a more favorable result than using a previous day's record.
+
+The first evaluation used the solver locked at `933b86e`. There were 1,266 complete records in 2003–04. The mean observed pulse at 2, 5 and 8 minutes was 105.98, 121.65 and 146.38 bpm, respectively. The 90th percentile pools absolute errors across the included observations. All table values are in bpm.
+
+| Minutes scored | Input or comparator | MAE | 90th percentile |
+|---|---|---:|---:|
+| 2, 5, 8 | Seated pulse held constant | 52.74 | 85.00 |
+| 2, 5, 8 | Protocol simulated flat | 21.95 | 40.39 |
+| 2, 5, 8 | Development stage medians | 11.18 | 24.00 |
+| 2, 5, 8 | Grade with default fitness | 10.73 | 22.66 |
+| 2, 5, 8 | Grade with pretest fitness proxy | 9.75 | 20.06 |
+| 5, 8 | Warm-up pulse plus development median changes | 10.66 | 23.00 |
+| 5, 8 | Grade with default fitness | 11.38 | 24.35 |
+| 5, 8 | Grade with pretest fitness proxy | 10.14 | 20.92 |
+| 5, 8 | Warm-up adjustment with default fitness | 8.65 | 19.37 |
+| 5, 8 | Warm-up adjustment with pretest fitness proxy | 8.03 | 17.44 |
+
+The adjusted model's MAE at minute 5 fell from 9.28 to 6.09 bpm and at minute 8 from 10.99 to 9.96 bpm. The respective biases shifted from +2.56 and −2.40 bpm to −0.01 and −4.98 bpm. In particular, the mean underestimation in the last stage **increased**. Using the first two minutes of the same test has no demonstrated advantage for another day.
+
+## Walking gas exchange and breathing frequency
+
+Ludwin Molina Arias, Patryk Ciężarek, Magdalena Smoleń, Anna Broniec-Wójcik and Joanna Zyznawska (2026). [Treadmill walking at prescribed strides per breath, kinematics, respiration, and gas exchange](https://doi.org/10.58032/AGH/D5WLM0), AGH University of Krakow, RODBUK v1, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We derived the following aggregate change and error summaries. We checked the data description and the measurements. The data release itself does not establish peer review of an associated study.
+
+Obtain the original `participants.csv` and the 28 `S??_resting_spirometry.csv` and `S??_free_breathing_spirometry.csv` files. Keep them together in a separate directory without changing line endings. The gas-exchange script needs only Python and Node.
+
+```sh
+python tools/evidence/gas_exchange.py "$work/agh"
+```
+
+- Select rest and unpaced walking by file protocol for 14 adults. Exclude all six guided breathing protocols. Integrate the final 120 seconds of each breath-by-breath MetaSoft record by trapezoids on the recorded time axis. Interpolate only the left edge of the window. Skip intervals with missing endpoints or gaps over 20 seconds. Require at least 90 seconds covered per signal in **both** files. Score the change from measured rest with equal weight for each valid pair.
+- Use body mass and the listed preferred walking speed (2.8–4.4 km/h). Assume this was the trial speed, assume a level treadmill, age 35 years and fitness 44 mL/kg/min. The protocol metadata do not establish all these inputs. Use measured resting pulse within the software range for pulse, with no walking adjustment. Missing pulse is excluded independently. It does not affect modeled oxygen uptake or respiratory rate. Integrate model minutes 4–6 and subtract the modeled resting value. There is no fitted breathing or oxygen baseline.
+- The first pass at `264fcf9` showed low respiratory estimates. We reviewed three additional papers with relevant aggregate data. The revisions below followed that review. This is a **development comparison**, not an unseen test. Changes in group means cannot establish individual agreement.
+
+| Signal | n | Observed mean Δ | Simulated mean Δ | MAE | Flat MAE | Bias |
+|---|---:|---:|---:|---:|---:|---:|
+| Oxygen uptake (mL/kg/min) | 14 | 7.53 | 6.37 | 1.18 | 7.53 | −1.16 |
+| Breaths/min, initial | 14 | 6.65 | 3.00 | 4.15 | 6.70 | −3.65 |
+| Breaths/min, revised | 14 | 6.65 | 6.78 | 3.44 | 6.70 | +0.13 |
+| Pulse (bpm) | 13 | 22.75 | 25.04 | 4.72 | 22.75 | +2.29 |
+
+### Additional checks against published aggregate results
+
+- [Philip et al. 2021, Table 2](https://doi.org/10.1136/bmjresp-2021-000959). In eight adults the median respiratory rate was 15 at the first rest and 23, 23 and 24 during 2, 4 and 6 km/h walks. These are differences of medians within a sequence that included singing. They are not medians of individual changes.
+- [Chiba et al. 2025, Table 2](https://doi.org/10.7759/cureus.93367). For ten healthy young men in the neutral condition, standing and walking at 4 km/h gave means of 15.6 and 25.7 breaths/min. Each constant-speed stage lasted two minutes. The estimate for the last minute of an isolated two-minute level walk at 4 km/h is an increase of 6.27 breaths/min with default fitness.
+- [Engeroff et al. 2024, Tables 2–3](https://doi.org/10.1186/s12995-024-00428-3). In 16 adults the no-mask means rose from 16 at rest to 29 breaths/min during a 612 m, six-minute hallway walk. The model's last-minute increase at 6.12 km/h on level ground is 9.10. Laboratory protocols, participant selection and averaging windows differ.
+
+These studies suggest a larger early walking response than the oxygen-reserve term alone. The additional four breaths/min at 4 km/h is a conservative empirical choice, not a fitted pooled estimate. Underestimation remains plausible, particularly at higher walking speeds. No recalibration of running or cycling respiration was inferred from these data.

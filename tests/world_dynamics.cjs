@@ -31,10 +31,27 @@ const user = { ...p, walkReading: { speed: 4.5, slope: 2, pulse: baseline2 + 10 
 const adjusted = D.compare(user, [uphill], [flat]);
 eq(adjusted.current.walkAdjustment, 7);
 eq(adjusted.base.walkAdjustment, 7);
+// The same walking offset applies to every leave-one-event-out run.
+// Removing a drink cannot make the correction disappear during the walk.
+const hydrated = D.plan(user, [flat, e('water', 5)]);
+const withoutWater = D.plan(user, [flat], hydrated.n);
+const waterEffect = D.contributions(hydrated).find((row) => row.event.kind === 'water');
+for (let t = 0; t <= hydrated.n; t++) {
+  eq(waterEffect.data.hr[t], hydrated.data.hr[t] - withoutWater.data.hr[t]);
+}
 eq(adjusted.current.data.hr[33] - climb.current.data.hr[33], 7);
 assert.deepEqual(adjusted.current.data.hr.slice(0, 11), climb.current.data.hr.slice(0, 11));
 for (const k of Object.keys(D.metrics))
   if (k !== 'hr') assert.deepEqual(adjusted.current.data[k], climb.current.data[k]);
+// The transient walking term is anchored to gait and decays after stopping.
+const shortBreaths = D.plan(p, [e('walk', 2, { amount: 4, duration: 6 })], 40).data.breaths;
+eq(shortBreaths[2], p.breaths);
+assert.ok(shortBreaths[4] > p.breaths + 6 && shortBreaths[8] < p.breaths + 8);
+assert.ok(shortBreaths[9] > p.breaths && shortBreaths[9] < shortBreaths[8]);
+assert.ok(shortBreaths[40] - p.breaths < 1e-6);
+const nonWalking = D.plan(p, [e('lift', 2, { amount: 3, duration: 6 })], 8).data;
+const fraction = (nonWalking.oxygen[8] - 3.5) / (p.fitness - 3.5);
+eq(nonWalking.breaths[8], p.breaths + fraction * (17 + 13 * fraction));
 eq(D.walkingOffset({ ...p, walkReading: { speed: 4, slope: 1, pulse: 199 } }), 20);
 eq(D.walkingOffset({ ...p, walkReading: { speed: 4, slope: 1, pulse: 40 } }), -20);
 assert.deepEqual(D.plan(user, [e('run')]).data.hr, D.plan(p, [e('run')]).data.hr);
