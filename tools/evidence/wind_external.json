@@ -1,0 +1,469 @@
+{
+  "credit": "Yamashita, Ly, Smallcombe and Havenith (2024). Changes, predictions and aggregate comparisons.",
+  "doi": "10.17028/rd.lboro.25895398.v1",
+  "gaits": {
+    "run": {
+      "paired": {
+        "contrasts": 27,
+        "directed": {
+          "bias": -0.242737470384,
+          "mae": 1.21401119662,
+          "mean": 2.51059586295
+        },
+        "directed-ignored": {
+          "improved": 8,
+          "mae_difference": -1.774136951528
+        },
+        "directed-symmetric": {
+          "improved": 5,
+          "mae_difference": -0.004447546175
+        },
+        "ignored": {
+          "bias": -2.753333333333,
+          "mae": 2.988148148148,
+          "mean": 0.0
+        },
+        "interval": {
+          "draws": 10000,
+          "fixed": [
+            -2.350119813186,
+            -1.10587643282
+          ],
+          "seed": 1729,
+          "two_sample": [
+            -2.359389269184,
+            -1.105436663598
+          ]
+        },
+        "observed": 2.753333333333,
+        "people": 9,
+        "symmetric": {
+          "bias": -0.29025497855,
+          "mae": 1.218458742795,
+          "mean": 2.463078354783
+        }
+      },
+      "screening": {
+        "finite": 103,
+        "matched_speeds": 35,
+        "people": 14,
+        "rows": 112
+      },
+      "sensitivity": {
+        "19.6": {
+          "contrasts": 27,
+          "directed": {
+            "bias": -0.127455007289,
+            "mae": 1.204484499866,
+            "mean": 2.625878326044
+          },
+          "directed-ignored": {
+            "improved": 8,
+            "mae_difference": -1.783663648282
+          },
+          "directed-symmetric": {
+            "improved": 5,
+            "mae_difference": -0.004107055221
+          },
+          "ignored": {
+            "bias": -2.753333333333,
+            "mae": 2.988148148148,
+            "mean": 0.0
+          },
+          "observed": 2.753333333333,
+          "people": 9,
+          "symmetric": {
+            "bias": -0.177154441851,
+            "mae": 1.208591555087,
+            "mean": 2.576178891483
+          }
+        },
+        "21.1": {
+          "contrasts": 27,
+          "directed": {
+            "bias": -0.314128821937,
+            "mae": 1.221697397052,
+            "mean": 2.439204511397
+          },
+          "directed-ignored": {
+            "improved": 8,
+            "mae_difference": -1.766450751096
+          },
+          "directed-symmetric": {
+            "improved": 5,
+            "mae_difference": -0.009299949594
+          },
+          "ignored": {
+            "bias": -2.753333333333,
+            "mae": 2.988148148148,
+            "mean": 0.0
+          },
+          "observed": 2.753333333333,
+          "people": 9,
+          "symmetric": {
+            "bias": -0.36029512134,
+            "mae": 1.230997346646,
+            "mean": 2.393038211993
+          }
+        },
+        "unadjusted": {
+          "contrasts": 27,
+          "directed": {
+            "bias": -1.370515248161,
+            "mae": 1.971367856462,
+            "mean": 2.51059586295
+          },
+          "directed-ignored": {
+            "improved": 9,
+            "mae_difference": -2.04011362502
+          },
+          "directed-symmetric": {
+            "improved": 6,
+            "mae_difference": -0.016279046366
+          },
+          "ignored": {
+            "bias": -3.881111111111,
+            "mae": 4.011481481481,
+            "mean": 0.0
+          },
+          "observed": 3.881111111111,
+          "people": 9,
+          "symmetric": {
+            "bias": -1.418032756328,
+            "mae": 1.987646902828,
+            "mean": 2.463078354783
+          }
+        }
+      },
+      "sides": {
+        "back": {
+          "contrasts": 35,
+          "directed": {
+            "bias": -0.106164529914,
+            "mae": 0.872238039598,
+            "mean": -2.018856837606
+          },
+          "directed-ignored": {
+            "improved": 11,
+            "mae_difference": -1.187633755274
+          },
+          "directed-symmetric": {
+            "improved": 7,
+            "mae_difference": -0.082001812964
+          },
+          "ignored": {
+            "bias": 1.912692307692,
+            "mae": 2.059871794872,
+            "mean": 0.0
+          },
+          "observed": -1.912692307692,
+          "people": 13,
+          "symmetric": {
+            "bias": 0.529565125742,
+            "mae": 0.954239852562,
+            "mean": -1.38312718195
+          }
+        },
+        "front": {
+          "contrasts": 38,
+          "directed": {
+            "bias": -0.428144014088,
+            "mae": 1.075184358831,
+            "mean": 0.796070271627
+          },
+          "directed-ignored": {
+            "improved": 13,
+            "mae_difference": -0.473521990375
+          },
+          "directed-symmetric": {
+            "improved": 5,
+            "mae_difference": 0.072368664715
+          },
+          "ignored": {
+            "bias": -1.224214285714,
+            "mae": 1.548706349206,
+            "mean": 0.0
+          },
+          "observed": 1.224214285714,
+          "people": 14,
+          "symmetric": {
+            "bias": 0.150805813091,
+            "mae": 1.002815694116,
+            "mean": 1.375020098806
+          }
+        }
+      },
+      "speeds": {
+        "2": {
+          "contrasts": 9,
+          "directed": {
+            "bias": -0.236459616669,
+            "mae": 1.403109425308,
+            "mean": 0.537984827775
+          },
+          "directed-ignored": {
+            "improved": 4,
+            "mae_difference": 0.013109425308
+          },
+          "directed-symmetric": {
+            "improved": 4,
+            "mae_difference": 0.001131369242
+          },
+          "ignored": {
+            "bias": -0.774444444444,
+            "mae": 1.39,
+            "mean": 0.0
+          },
+          "observed": 0.774444444444,
+          "people": 9,
+          "symmetric": {
+            "bias": -0.246641939848,
+            "mae": 1.401978056066,
+            "mean": 0.527802504596
+          }
+        },
+        "4": {
+          "contrasts": 13,
+          "directed": {
+            "bias": -0.248493774846,
+            "mae": 0.825720143221,
+            "mean": 2.155352379
+          },
+          "directed-ignored": {
+            "improved": 12,
+            "mae_difference": -1.639664472164
+          },
+          "directed-symmetric": {
+            "improved": 7,
+            "mae_difference": -0.004860669523
+          },
+          "ignored": {
+            "bias": -2.403846153846,
+            "mae": 2.465384615385,
+            "mean": 0.0
+          },
+          "observed": 2.403846153846,
+          "people": 13,
+          "symmetric": {
+            "bias": -0.289287665963,
+            "mae": 0.830580812744,
+            "mean": 2.114558487884
+          }
+        },
+        "6": {
+          "contrasts": 13,
+          "directed": {
+            "bias": -0.323534070327,
+            "mae": 1.151227355315,
+            "mean": 4.84954285275
+          },
+          "directed-ignored": {
+            "improved": 13,
+            "mae_difference": -4.021849567762
+          },
+          "directed-symmetric": {
+            "improved": 7,
+            "mae_difference": -0.007297027085
+          },
+          "ignored": {
+            "bias": -5.173076923077,
+            "mae": 5.173076923077,
+            "mean": 0.0
+          },
+          "observed": 5.173076923077,
+          "people": 13,
+          "symmetric": {
+            "bias": -0.415320325339,
+            "mae": 1.1585243824,
+            "mean": 4.757756597738
+          }
+        }
+      }
+    },
+    "walk": {
+      "paired": {
+        "contrasts": 24,
+        "directed": {
+          "bias": -0.412728127971,
+          "mae": 0.892798092194,
+          "mean": 1.220605205362
+        },
+        "directed-ignored": {
+          "improved": 9,
+          "mae_difference": -1.033868574473
+        },
+        "directed-symmetric": {
+          "improved": 7,
+          "mae_difference": -0.01231376354
+        },
+        "ignored": {
+          "bias": -1.633333333333,
+          "mae": 1.926666666667,
+          "mean": 0.0
+        },
+        "observed": 1.633333333333,
+        "people": 9,
+        "symmetric": {
+          "bias": -0.431821379303,
+          "mae": 0.905111855734,
+          "mean": 1.201511954031
+        }
+      },
+      "screening": {
+        "finite": 72,
+        "matched_speeds": 24,
+        "people": 10,
+        "rows": 74
+      },
+      "sides": {
+        "back": {
+          "contrasts": 26,
+          "directed": {
+            "bias": 0.236394548287,
+            "mae": 0.380769158681,
+            "mean": -0.769716562824
+          },
+          "directed-ignored": {
+            "improved": 9,
+            "mae_difference": -0.704601211689
+          },
+          "directed-symmetric": {
+            "improved": 9,
+            "mae_difference": -0.166045124035
+          },
+          "ignored": {
+            "bias": 1.006111111111,
+            "mae": 1.08537037037,
+            "mean": 0.0
+          },
+          "observed": -1.006111111111,
+          "people": 9,
+          "symmetric": {
+            "bias": 0.433651611274,
+            "mae": 0.546814282716,
+            "mean": -0.572459499837
+          }
+        },
+        "front": {
+          "contrasts": 27,
+          "directed": {
+            "bias": -0.072081445932,
+            "mae": 0.556068309086,
+            "mean": 0.409251887402
+          },
+          "directed-ignored": {
+            "improved": 8,
+            "mae_difference": -0.22659835758
+          },
+          "directed-symmetric": {
+            "improved": 4,
+            "mae_difference": 0.052104907788
+          },
+          "ignored": {
+            "bias": -0.481333333333,
+            "mae": 0.782666666667,
+            "mean": 0.0
+          },
+          "observed": 0.481333333333,
+          "people": 10,
+          "symmetric": {
+            "bias": 0.114198678664,
+            "mae": 0.503963401299,
+            "mean": 0.595532011998
+          }
+        }
+      },
+      "speeds": {
+        "2": {
+          "contrasts": 7,
+          "directed": {
+            "bias": 0.505956919062,
+            "mae": 0.886295758513,
+            "mean": 0.238814061919
+          },
+          "directed-ignored": {
+            "improved": 1,
+            "mae_difference": 0.144867187085
+          },
+          "directed-symmetric": {
+            "improved": 1,
+            "mae_difference": 0.002668311521
+          },
+          "ignored": {
+            "bias": 0.267142857143,
+            "mae": 0.741428571429,
+            "mean": 0.0
+          },
+          "observed": -0.267142857143,
+          "people": 7,
+          "symmetric": {
+            "bias": 0.502221282931,
+            "mae": 0.883627446992,
+            "mean": 0.235078425789
+          }
+        },
+        "4": {
+          "contrasts": 8,
+          "directed": {
+            "bias": -0.683493752325,
+            "mae": 0.683493752325,
+            "mean": 0.955256247675
+          },
+          "directed-ignored": {
+            "improved": 8,
+            "mae_difference": -0.955256247675
+          },
+          "directed-symmetric": {
+            "improved": 8,
+            "mae_difference": -0.01494254452
+          },
+          "ignored": {
+            "bias": -1.63875,
+            "mae": 1.63875,
+            "mean": 0.0
+          },
+          "observed": 1.63875,
+          "people": 8,
+          "symmetric": {
+            "bias": -0.698436296846,
+            "mae": 0.698436296846,
+            "mean": 0.940313703154
+          }
+        },
+        "6": {
+          "contrasts": 9,
+          "directed": {
+            "bias": -0.780673442732,
+            "mae": 1.015929690407,
+            "mean": 2.149326557268
+          },
+          "directed-ignored": {
+            "improved": 9,
+            "mae_difference": -1.914070309593
+          },
+          "directed-symmetric": {
+            "improved": 7,
+            "mae_difference": -0.01867818065
+          },
+          "ignored": {
+            "bias": -2.93,
+            "mae": 2.93,
+            "mean": 0.0
+          },
+          "observed": 2.93,
+          "people": 9,
+          "symmetric": {
+            "bias": -0.814294167902,
+            "mae": 1.034607871057,
+            "mean": 2.115705832098
+          }
+        }
+      }
+    }
+  },
+  "license": "CC BY-SA 4.0",
+  "paper": "10.1152/japplphysiol.00159.2024",
+  "source_sha256": "10dcf0649b3bf6f9f12be95ad998a4001f347b9ecca0f59c18448454e5968bb8",
+  "trained_model": "ea948595c5d67e0c404d9389c0de361e470060a354e81b9dc0318447488d3e7b",
+  "unit": "mL/kg/min"
+}
