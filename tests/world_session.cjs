@@ -141,6 +141,20 @@ const last = W.intervene(D.plan(person, [], 1440), 1439, { events: [e('water', 1
 check.equal(last.after.n, 1440);
 check.ok(last.differences.water.begin === 1440);
 check.throws(() => W.intervene(last.after, 1440, { events: [e('water', 1440)] }), /branch/);
+for (const input of [
+  '걷기를 멈추고 물을 250mL 마셔',
+  '운동 그만하고 물을 250mL',
+  'From now, stop walking and drink 250 mL of water',
+]) {
+  const { channel, text } = W.instructions(input, events, 20);
+  check.equal(channel, 'exercise');
+  check.deepEqual(Q.parse(text, { start: 480, after: 20 }).events, [e('water', 20, { amount: 250 })]);
+}
+check.throws(() => W.instructions('달리기 중단', events, 20), /inactive/);
+check.throws(() => W.instructions('Stop walking', events, 80), /inactive/);
+check.throws(() => W.instructions('식사 중단', events, 20), /interruption/);
+check.throws(() => W.instructions('10분 뒤 걷기 중단', events, 20), /interruption/);
+check.equal(W.instructions('열 노출만 중단', events, 20).channel, 'heat');
 check.deepEqual(run.events, events);
 // Round-trip through the ordinary paired schedule, with and without a
 // personal profile. No observations, user prompts or predicted output.

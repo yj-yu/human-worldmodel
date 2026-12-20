@@ -727,6 +727,17 @@
         show(k, t('피부 지도 · 공개 측정', 'Skin map · Public study'), S.SurfaceMap.markup(l), '', true);
         dialog.classList.add('w-region-dialog');
         studyViewer = S.SurfaceMap.create(dialog, l);
+      } else if (k === 'fork') {
+        const apply = t('두 몸으로 비교', 'Compare bodies');
+        show(
+          k,
+          t('여기서 비교', 'Branch here'),
+          S.Future.markup(l),
+          `<div id="wf-status" role="status"></div>${btn('future-apply', apply, icon('fork', 17) + apply, 'w-primary', 'disabled')}`,
+          true,
+        );
+        dialog.classList.add('wf-dialog');
+        studyViewer = S.Future.create(dialog, st, a, data);
       } else if (k === 'pathway-lab') {
         show(k, t('포도당의 이동', 'Glucose pathways'), S.PathwayLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-pathway-dialog');
@@ -894,7 +905,13 @@
 
     function command(k) {
       if (k === 'dismiss') close();
-      else if (active === 'graph' && k.startsWith('reading-graph-')) {
+      else if (active === 'fork' && k === 'future-apply') {
+        const patch = studyViewer.result();
+        if (patch) {
+          close();
+          a.applyFuture(patch);
+        }
+      } else if (active === 'graph' && k.startsWith('reading-graph-')) {
         const key = k.slice('reading-graph-'.length);
         a.metric(key);
         const p = nearestPoint(D.readings(st.result.current, st.points, key), st.minute);

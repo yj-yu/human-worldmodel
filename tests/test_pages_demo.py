@@ -3100,3 +3100,87 @@ def test_pathway_lab_updates_only_on_apply_and_separates_study_clocks(staged_pag
     assert "추적자" in page.inner_text("#pf-sheet")
     page.keyboard.press("Escape")
     assert not page.locator("#pf-model").count()
+
+
+def test_intervene_without_rewriting_history_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+    apply = '[data-w="future-apply"]'
+    prompt = "지금부터 걷기를 멈추고 물을 250mL 마셔"
+    page.fill("#w-prompt", prompt)
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector(apply + ":enabled")
+    assert page.input_value("#wf-minute") == "45"
+    assert page.get_attribute('[data-lane="exercise"]', "aria-pressed") == "true"
+    assert "250 mL" in page.inner_text("#wf-events")
+    assert "27" in page.inner_text("#wf-status")
+    assert not page.evaluate(diag + ".paired")
+    page.keyboard.press("Escape")
+    assert page.input_value("#w-prompt") == prompt
+    assert page.evaluate(diag + ".minute") == 45
+    assert page.locator(".w-event").count() == 2
+
+    page.click('[data-w="fork"]')
+    page.fill("#wf-input", "걷기 20분")
+    page.click("#wf-check")
+    assert page.is_visible("#wf-issue") and page.is_disabled(apply)
+    page.click('[data-mode="stop"]')
+    page.click('[data-lane="exercise"]')
+    page.click("#wf-check")
+    assert page.is_disabled(apply)
+    page.click('[data-lane="exercise"]')
+    page.fill("#wf-input", "물 250mL")
+    page.check("#wf-outside")
+    page.fill("#wf-temp", "34.5")
+    page.fill("#wf-air", "0.7")
+    page.fill("#wf-rh", "77")
+    page.fill("#wf-span", "30")
+    page.click("#wf-check")
+    page.wait_for_selector(apply + ":enabled")
+    assert "77% RH" in page.inner_text("#wf-events")
+    page.fill("#wf-rh", "75")
+    assert page.is_disabled(apply)
+    page.click("#wf-check")
+    page.wait_for_selector(apply + ":enabled")
+    page.select_option("#wf-key", "hr")
+    page.click('[data-jump="5"]')
+    assert page.input_value("#wf-tick") == "50"
+    assert page.locator("#wf-cards b").nth(0).inner_text() != page.locator("#wf-cards b").nth(1).inner_text()
+    assert page.locator("#wf-plot svg circle").count() == 2
+    assert page.locator("#wf-table button").count() == 4
+    assert page.evaluate(
+        """()=>[...document.querySelectorAll('.wf-layout,.wf-edit,.wf-output,.wf-cards>div,.w-dialog-body,.wf-dialog .w-dialog-end')].every(e=>e.scrollWidth<=e.clientWidth+1)"""
+    )
+    page.click(apply)
+    assert page.evaluate(diag + ".paired")
+    assert page.evaluate(diag + ".minute") == 50
+    assert page.evaluate(diag + ".metric") == "hr"
+    assert page.locator(".w-event").count() == 4
+    page.click('[data-w="tab-entry"]:visible')
+    page.click('[data-w="undo"]')
+    assert page.evaluate(diag + ".minute") == 45
+    assert not page.evaluate(diag + ".paired")
+    assert page.locator(".w-event").count() == 2
+
+    page.locator("#w-surface").focus()
+    page.keyboard.press("y")
+    page.fill("#wf-minute", "35")
+    page.click('[data-mode="replace"]')
+    page.fill("#wf-input", "한 시간 뒤에 방광 80% 비우기")
+    page.click("#wf-check")
+    page.wait_for_selector(apply + ":enabled")
+    assert "09:35" in page.inner_text("#wf-events")
+    page.click('[data-jump="60"]')
+    page.click(apply)
+    assert page.evaluate(diag + ".minute") == 95
+    page.locator("#w-surface").focus()
+    page.keyboard.press("f")
+    assert page.input_value("#pf-minute") == "95"
+    assert float(page.inner_text("#pf-volume")) > 0

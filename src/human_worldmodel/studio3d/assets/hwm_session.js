@@ -328,25 +328,60 @@
       /^(?:지금(?:부터|에서|은|이후)|이제부터|여기(?:서|부터)|이\s*시점(?:에서|부터)|현재\s*시점(?:에서|부터)|from (?:here|now|this point)(?![a-z])|starting now(?![a-z])|at this point(?![a-z]))[,， ]*/i;
     return { explicit: lead.test(s), text: s.replace(lead, '').trim() };
   }
-  function stopRequest(input) {
-    const word = input
-      .trim()
-      .toLowerCase()
-      .replace(/[?!.]+$/, '')
+  // Recognize an explicit stop before interpreting the rest as new
+  // actions. A stop for a named sport must match that exact sport.
+  function directive(input) {
+    const s = relative(input)
+      .text.replace(/[?!.]+$/, '')
       .trim();
-    const verbs = '(?:중단|종료|멈추(?:기|고)?|멈춰|그만|끝)(?:\\s*(?:해|하자|하고|할래|둬|줘))?';
-    const channels = [
-      ['exercise', '(?:(?:모든|진행 중인)\\s*)?(?:운동|활동)', '(?:exercise|activity|workout)'],
-      ['heat', '(?:더위|열\\s*노출|기온|환경)', '(?:heat|heat exposure|climate)'],
-      ['stress', '스트레스', 'stress'],
+    const targets = [
+      ['exercise', null, '(?:운동|활동)', '(?:exercise|activity|workout)'],
+      ['exercise', 'walk', '(?:걷기|보행|산책|걷는\\s*(?:것|걸))', '(?:walk(?:ing)?|stroll)'],
+      ['exercise', 'run', '(?:러닝|조깅|달리기|뛰는\\s*(?:것|걸))', '(?:run(?:ning)?|jog(?:ging)?)'],
+      ['exercise', 'cycle', '(?:사이클|자전거(?:\\s*타기)?)', '(?:cycling|biking)'],
+      ['exercise', 'ergometer', '(?:에르고미터|실내\\s*자전거)', '(?:ergometer|indoor cycling)'],
+      ['exercise', 'lift', '(?:근력\\s*운동|웨이트)', '(?:strength training|lifting)'],
+      ['heat', 'heat', '(?:더위|열\\s*노출|기온|환경)', '(?:heat exposure|heat|climate)'],
+      ['stress', 'stress', '스트레스', 'stress'],
     ];
-    for (const [key, ko, en] of channels) {
+    const verb = '(?:중단|종료|멈추(?:기|고)?|멈춰|그만|끝)(?:\\s*(?:해\\s*줘|해|하자|하고|할래|둬|줘|두고))?';
+    for (const [channel, kind, ko, en] of targets) {
       const pattern = new RegExp(
-        '^(?:' + ko + '(?:을|를|만)?\\s*' + verbs + '|(?:stop|end) (?:the )?' + en + ')$',
+        '^(?:(?:(?:모든|진행 중인)\\s*)?' +
+          ko +
+          '(?:을|를|만|는|은)?\\s*' +
+          verb +
+          '|(?:stop|end) (?:the |my )?' +
+          en +
+          '\\b)(?=$|[\\s,+，.])',
+        'i',
       );
-      if (pattern.test(word)) return key;
+      const m = pattern.exec(s);
+      if (!m) continue;
+      const tail = s
+        .slice(m[0].length)
+        .replace(/^[\s,+，.]+/, '')
+        .replace(/^(?:그리고|(?:and(?: then)?|then)\b)\s*/i, '')
+        .trim();
+      return { channel, kind, text: tail };
     }
-    return null;
+    return { channel: null, kind: null, text: s };
+  }
+  function stopRequest(input) {
+    return directive(input).channel;
+  }
+  function instructions(input, events, at) {
+    const result = directive(input);
+    if (result.channel)
+      check(
+        events.some(
+          (e) => ongoing(e, at) && lane(e) === result.channel && (!result.kind || result.kind === e.kind),
+        ),
+        'inactive',
+      );
+    // Never reinterpret an unsupported interruption as a new bout.
+    check(!/(?:중단|종료|멈추|멈춰|그만|\b(?:stop|end)(?:ping|ing)?\b)/i.test(result.text), 'interruption');
+    return result;
   }
   S.WorldSession = Object.freeze({
     reset,
@@ -355,6 +390,7 @@
     movements,
     relative,
     stopRequest,
+    instructions,
     lane,
     ongoing,
   });

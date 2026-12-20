@@ -4,6 +4,12 @@ The studio computes paired trajectories for simulated adults. Both runs share th
 
 This model explores hypotheses. It has no clinical or individual predictive validation. Do not use it for diagnosis, triage, treatment, food or medication dosing, exercise clearance or decisions about a real person's safety. It does not simulate medications, illness, pregnancy, children or specific chronic disorders. A simulated high or low value is not a laboratory result.
 
+## Branch at the playhead
+
+Choose **Branch here** (`Y`) or start a prompt with “from now” or “지금부터”. Time offsets run from the selected minute. A draft may add events, end specific current exposures or exercise, or replace the remaining plan while preserving meals and drinks already in progress. For example, try “From now stop walking and drink 250 mL of water” during a walk. Check the times, interpreted amounts and optional model suggestions before applying.
+
+The preview plots A (previous schedule) and B (edited schedule) on common axes. Use the scrubber, pick a different metric or jump to its largest absolute gap. Only **Compare bodies** replaces the current comparison. Undo restores it. The [session guide](18-interventions.md) includes a runnable example, timing semantics and tests of all 27 channels. The optional CGM update is a research API for sensor forecasts only. It is separate from the comparison UI.
+
 ## Following a claim to its sources
 
 Choose **Public data → Source finder** or type “문헌 검색 수면 혈당”,

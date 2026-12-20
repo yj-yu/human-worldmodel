@@ -1157,6 +1157,14 @@
       const useDemo = example !== null;
       const text = useDemo ? st.l.examples[example][1] : $('prompt').value;
       const append = !useDemo && $('append').checked;
+      if (!useDemo) {
+        const request = S.WorldSession.relative(text);
+        if (request.explicit || S.WorldSession.stopRequest(text)) {
+          if (updateTimer) compute(false, true);
+          message('');
+          return panels.open('fork', { text: request.text, source: text });
+        }
+      }
       const token = revision;
       busy = true;
       message('');
@@ -1573,6 +1581,37 @@
       tab(compact.matches ? 'results' : 'entry');
       toast(t('같은 일정 · A 기본 발한 → B 열수지 발한', 'Same schedule · A standard → B heat-based sweat'));
     }
+    function applyFuture({ preview, tick, key, source }) {
+      remember();
+      Object.assign(st, {
+        referencePerson: null,
+        pinned: clone(preview.before.events),
+        events: clone(preview.after.events),
+        assumed: clone(preview.assumptions),
+        shortRun: false,
+        horizon: Math.ceil(preview.after.n / 60) * 60,
+        example: null,
+        minute: tick,
+        metric: key,
+        focus: metricLayer[key],
+        editing: -1,
+        part: null,
+        tall: false,
+        expanded: false,
+      });
+      if (source && $('prompt').value === source) $('prompt').value = '';
+      if (!st.pair) stage.command('pair');
+      compute();
+      if (compact.matches) tab('results');
+      toast(
+        st.l.at(st.start, preview.at) +
+          ' · ' +
+          t(
+            'A 이전 일정 · B 바꾼 일정. 실행 취소로 되돌릴 수 있습니다.',
+            'A original · B edited. Use Undo to restore.',
+          ),
+      );
+    }
     function applyPathway(patch, compare) {
       if (patch.dirty) {
         remember();
@@ -1909,6 +1948,11 @@
         if (!e.repeat) command(lab);
         return;
       }
+      if (e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        if (!e.repeat) command('fork');
+        return;
+      }
       if (e.key.toLowerCase() === 'w') {
         e.preventDefault();
         if (!e.repeat) command('stride');
@@ -1965,6 +2009,8 @@
         applyPlan,
         changeProfile,
         applyPathway,
+        applyFuture,
+        assumption,
         compareLevel,
         compareSweat,
         compareSleep,

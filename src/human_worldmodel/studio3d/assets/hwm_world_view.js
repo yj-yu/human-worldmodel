@@ -7,6 +7,7 @@
   const S = root.HWMStudio;
   const D = S.Dynamics;
   const paths = {
+    fork: 'M7 20v-9q0-4 4-4h8m-4-4 4 4-4 4M7 12V3M3 7l4-4 4 4',
     search: 'M20 20l-5.5-5.5m2.5-5A7.5 7.5 0 1 1 2 9.5a7.5 7.5 0 1 1 15 0',
     copy: 'M8 8h12v13H8zM4 16H3V3h12v1',
     alert: 'M12 3 2 20h20L12 3zM12 9v5m0 3v.2',
@@ -585,7 +586,7 @@
           ${btn('speed', t('재생 속도', 'Playback speed'), '1×', 'w-speed')}
         </div>
         <div class="w-track" id="w-track"></div>
-        <div class="w-jump">${tool('previous', t('10분 전', 'Back 10 min'), 'back')}${tool('next', t('10분 후', 'Forward 10 min'), 'forward')}${tool('time', t('시작 시각 설정', 'Start time'), 'clock')}</div>
+        <div class="w-jump">${btn('fork', t('여기서 비교 · Y', 'Branch here · Y'), icon('fork', 17) + '<span>' + t('여기서 비교', 'Branch here') + '</span>', 'wf-open', 'aria-keyshortcuts="Y" aria-haspopup="dialog"')}${tool('previous', t('10분 전', 'Back 10 min'), 'back')}${tool('next', t('10분 후', 'Forward 10 min'), 'forward')}${tool('time', t('시작 시각 설정', 'Start time'), 'clock')}</div>
       </section>
       <nav class="w-mobile-tabs" aria-label="${t('작업 도구', 'Controls')}">${inputTab}${layersTab}${resultsTab}${tool('fold', t('패널 크기 전환', 'Resize panel'), 'up')}</nav>
       <footer class="w-foot">
