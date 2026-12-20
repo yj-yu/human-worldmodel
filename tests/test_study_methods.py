@@ -704,3 +704,66 @@ def test_walking_pulse_keeps_only_stable_consecutive_codes(
     assert m["coherent"](df) == {1}
     df.loc[0, "Age_years"] = 67
     assert m["coherent"](df) == set()
+
+
+def test_gait_timing_landmarks_pairing_and_gap_tolerance(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    np = pytest.importorskip("numpy")
+    pd = pytest.importorskip("pandas")
+    pytest.importorskip("scipy")
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    methods = runpy.run_path(str(tools / "gait_timing.py"))
+    for hz in (60, 150):
+        t = np.arange(hz * 30) / hz
+        trace = 0.22 * np.stack(
+            [np.cos(2 * np.pi * t / 1.2), -np.cos(2 * np.pi * (t / 1.2 - 0.65))], axis=1
+        )
+        c = methods["landmarks"](trace, hz) / hz
+        assert len(c) > 20
+        np.testing.assert_allclose(c[:, 2] - c[:, 0], 1.2, atol=1 / hz)
+        np.testing.assert_allclose(c[:, 1] - c[:, 0], 0.78, atol=1 / hz)
+        assert methods["pairs"](c, c + 0.04) == list(enumerate(range(len(c))))
+        assert not methods["pairs"](c, c + 0.4)
+        assert len(methods["pairs"](c, c[1:])) == len(c) - 1
+    assert methods["landmarks"](np.zeros((500, 2)), 60).shape == (0, 3)
+    frame = pd.DataFrame({"marker": np.arange(1.0, 30.0)})
+    gap = frame.copy()
+    gap.iloc[1:16, 0] = np.nan
+    assert methods["short_gaps"](gap).equals(frame)
+    gap.iloc[16, 0] = 0
+    assert methods["short_gaps"](gap) is None
+    gap = frame.copy()
+    gap.iloc[0, 0] = 0
+    assert methods["short_gaps"](gap) is None
+
+
+def test_gait_offsets_fit_only_the_training_participants(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    pd = pytest.importorskip("pandas")
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    fit = runpy.run_path(str(tools / "gait_timing.py"))["fit"]
+    rows = []
+    for uid, split, n, d in [
+        (1, "fit", 7, 0.01),
+        (3, "fit", 2, 0.03),
+        (5, "fit", 1, 0.05),
+        (2, "young", 15, 0.3),
+        (40, "older", 30, 0.5),
+    ]:
+        for i in range(n):
+            rows.append(
+                {
+                    "ID": uid,
+                    "split": split,
+                    "a": i,
+                    "b": i + 0.7,
+                    "c": i + 1,
+                    "start": i + d,
+                    "end": i + 0.7 - 2 * d,
+                }
+            )
+    assert fit(pd.DataFrame(rows)) == [-0.03, 0.06]

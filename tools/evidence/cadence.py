@@ -241,15 +241,18 @@ def report(data):
     return summary
 
 
-def belt_signal(force, mass_force):
+def belt_signal(force, mass_force, *, hz=1000, trim=3):
     """Trim and filter in newtons. No timestamp in the files is used."""
     import numpy as np
     from scipy.signal import butter, sosfiltfilt
 
     if not np.isfinite(force).all() or not math.isfinite(mass_force) or mass_force <= 0:
         return "missing"
-    measured = force[3000:-3000]
-    if len(measured) < 10000:
+    if hz <= 40 or trim < 1:
+        raise ValueError("Invalid sampling rate or trim")
+    padding = trim * hz
+    measured = force[padding:-padding]
+    if len(measured) < 10 * hz:
         return "short"
     total = measured.sum(axis=1)
     if not 0.80 <= total.mean() / mass_force <= 1.20:
@@ -258,11 +261,11 @@ def belt_signal(force, mass_force):
         return "variability"
     if not 0.35 <= measured[:, 0].mean() / total.mean() <= 0.65:
         return "balance"
-    low_pass = butter(4, 20, btype="lowpass", fs=1000, output="sos")
+    low_pass = butter(4, 20, btype="lowpass", fs=hz, output="sos")
     return sosfiltfilt(low_pass, measured, axis=0) / mass_force
 
 
-def belt_strides(f):
+def belt_strides(f, *, hz=1000):
     import numpy as np
 
     state = f >= 0.05
@@ -275,7 +278,12 @@ def belt_strides(f):
     # Each consecutive pair of onsets brackets one contact offset.
     leave = ends[np.searchsorted(ends, a, side="right")]
     stance = (leave - a) / (b - a)
-    use = ((b - a) >= 750) & ((b - a) <= 2800) & (stance >= 0.45) & (stance <= 0.85)
+    use = (
+        ((b - a) >= 0.75 * hz)
+        & ((b - a) <= 2.8 * hz)
+        & (stance >= 0.45)
+        & (stance <= 0.85)
+    )
     return np.stack((a[use], leave[use], b[use]), axis=1)
 
 
