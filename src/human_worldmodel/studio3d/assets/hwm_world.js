@@ -862,6 +862,10 @@
       if (!st.active || e.defaultPrevented || e.isComposing || $('dialog').open) return;
       if (e.target.closest?.('input,textarea,select,[contenteditable=true]')) return;
       if (e.key === 'Escape') {
+        if (st.lens) {
+          command('lens-close');
+          return;
+        }
         if (st.expanded) command('expand');
         else if (st.tall) {
           st.tall = false;
@@ -870,6 +874,11 @@
         else if (st.view.zoom !== 1) command('home');
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.toLowerCase() === 'l') {
+        e.preventDefault();
+        if (!e.repeat) command(st.lens ? 'lens-close' : 'lens');
+        return;
+      }
       if (e.key === '/' || e.key.toLowerCase() === 'g') {
         e.preventDefault();
         if (e.key === '/') {

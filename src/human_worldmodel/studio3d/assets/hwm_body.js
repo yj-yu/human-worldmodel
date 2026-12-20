@@ -227,6 +227,22 @@
     }
     return { m, scale, sx, sy, project, x, y, width, height };
   }
+  // Rebuild a camera at a CSS point. Its centre ray is the original ray
+  // through that point, even after pan, orbit or a portrait resize.
+  function detailView(view, width, height, x, y, size, power) {
+    const s = frame(view, width, height).scale;
+    return {
+      ...view,
+      x: view.x - (x - width / 2) / s,
+      y: view.y + (y - height / 2) / s,
+      zoom: (s * power) / frame({ ...view, zoom: 1 }, size, size).scale,
+    };
+  }
+  // A change between hidden and visible needs a new depth buffer. A change
+  // in opacity alone can reuse the cached geometry. Keep skin as a landmark.
+  function visibleLayers(levels) {
+    return levels.reduce((mask, v, i) => (v ? mask | (1 << i) : mask), 1);
+  }
   function wave(cycle) {
     // Ventricular shortening and slower filling over the cardiac cycle.
     const t = cycle - Math.floor(cycle);
@@ -784,7 +800,8 @@
       let draws = 2; // composite and edge resolve, plus any tissues redrawn below
       resize(f.width, f.height);
       const transform = [f.x, f.y, f.sx, f.sy];
-      const key = f.m.concat(transform).join('/');
+      const mask = visibleLayers(s.levels);
+      const key = f.m.concat(transform, mask).join('/');
       const all = key !== last;
       if (all) crop = screenBounds(f);
       if (all || s.pump !== pulse || s.air !== air) {
@@ -802,6 +819,7 @@
           if (!last && i === 0 && gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
             throw Error('Insufficient graphics memory');
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          if (!(mask & (1 << i))) continue;
           gl.bindVertexArray(vaos[i]);
           gl.drawElements(gl.TRIANGLES, layers[i].indices.length, gl.UNSIGNED_INT, 0);
           draws++;
@@ -1145,9 +1163,14 @@
         image = ctx.createImageData(w, h);
         stamp = '';
       }
-      const key = f.m.concat(f.x, f.y, f.scale).join('/');
+      const mask = visibleLayers(s.levels);
+      const key = f.m.concat(f.x, f.y, f.scale, mask).join('/');
       for (let i = 0; i < 8; i++) {
         if (stamp === key && !(i === 6 && pump !== s.pump) && !(i === 5 && air !== s.air)) continue;
+        if (!(mask & (1 << i))) {
+          if (stamp !== key) buffers[i].ids.fill(0);
+          continue;
+        }
         projectVertices(layers[i], scratch, f, s.pump, s.air);
         rasterize(layers[i], scratch, w, h, buffers[i]);
       }
@@ -1317,6 +1340,7 @@
     create,
     anatomy,
     frame,
+    detailView,
     wave,
     expiration,
     initialView,

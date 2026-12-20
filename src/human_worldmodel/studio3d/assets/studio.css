@@ -7786,3 +7786,143 @@ html[lang='ko'] .inspect-actions button {
     margin-left: auto;
   }
 }
+
+/* A second projection is clipped here. The original surface owns pointer
+   capture so the gesture can continue across either side of the rim. */
+.w-stage {
+  container-type: inline-size;
+}
+#w-lens {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 45%, #18394a, #091928 76%);
+  box-shadow: 0 0 0 1.5px var(--tone), 0 0 0 5px #091624ca, 0 9px 28px #020b18aa;
+  pointer-events: none;
+}
+#w-loupe, #w-lens > i, #w-lens canvas {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+#w-lens > i {
+  box-shadow: inset 0 0 15px #030b1899;
+}
+#w-lens::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 6px));
+  background: repeating-conic-gradient(from -.36deg, var(--tone) 0deg .72deg, transparent .72deg 15deg);
+  opacity: .68;
+  z-index: 1;
+}
+#w-lens::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 13px);
+  bottom: -3px;
+  width: 26px;
+  height: 5px;
+  border: 1px solid #0b2532;
+  border-radius: 4px;
+  background: var(--tone);
+  z-index: 1;
+}
+.w-stage-bottom {
+  z-index: 2;
+}
+#hwm-world .w-camera .w-open-lens {
+  width: auto;
+  padding: 0 8px;
+  gap: 4px;
+  color: #93e9de;
+  font-size: 12px;
+  font-weight: 550;
+}
+#hwm-world .w-inspect {
+  margin-left: auto;
+  height: 28px;
+  width: 28px;
+}
+#hwm-world .w-inspect:hover {
+  color: var(--w-accent);
+}
+#w-lens-tools label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--w-accent);
+  background: #152f3b;
+  border-radius: 7px;
+  min-width: 65px;
+}
+#w-lens-tools label svg {
+  position: absolute;
+  left: 7px;
+  pointer-events: none;
+}
+#w-lens-tools label svg:last-child {
+  left: auto;
+  right: 5px;
+}
+#hwm-world #w-lens-layer {
+  appearance: none;
+  background: transparent;
+  color: #e5ffff;
+  border: 0;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 12px;
+  min-width: 0;
+  max-width: 100%;
+  height: 32px;
+  padding: 0 23px 0 29px;
+  cursor: pointer;
+}
+#w-lens-layer option {
+  color: #e5ffff;
+  background: #102334;
+}
+#hwm-world [data-w="lens-power"] {
+  color: #8debd6;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+@container (max-width: 427px) {
+  #hwm-world .w-camera .w-icon {
+    width: clamp(26px, 8.8cqw, 35px);
+    padding: 0;
+  }
+  .w-camera .w-open-lens span {
+    display: none;
+  }
+  #w-lens-tools label svg:first-child {
+    display: none;
+  }
+  #hwm-world #w-lens-layer {
+    padding-left: 8px;
+  }
+}
+@container (max-width: 349px) {
+  .w-camera i {
+    display: none;
+  }
+  #hwm-world .w-camera {
+    gap: 1px;
+    padding: 2px;
+  }
+  #hwm-world .w-camera .w-icon {
+    width: clamp(23px, 9.15cqw, 30px);
+  }
+  #hwm-world .w-camera .w-icon svg {
+    width: 16px;
+  }
+  #hwm-world #w-lens-layer {
+    font-size: 11px;
+  }
+}

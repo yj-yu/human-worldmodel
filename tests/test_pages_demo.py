@@ -382,6 +382,53 @@ def test_whole_body_before_optional_downloads_with_mobile_layers_and_atlas_retur
     assert page.url == base + "#world"
 
 
+def test_lens_reprojects_selects_and_restores_without_loading_atlas(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    diag = "__HWM_STUDIO_API__.world.diagnostics().lens"
+    assert page.evaluate(diag) is None
+    page.click("[data-w=lens]")
+    assert page.evaluate(diag)["index"] == 2
+    assert not page.locator("#w-pins button:visible").count()
+    page.select_option("#w-lens-layer", value="6")
+    page.click("[data-w=lens-aim]")
+    page.click("[data-w=lens-power]")
+    assert page.evaluate(diag)["power"] == 3
+    box = page.locator("#w-lens").bounding_box()
+    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    # The lens is drawn over the normal scene, but this ID comes from the
+    # magnified camera, even at a point where a different tissue is visible.
+    page.mouse.click(x, y)
+    assert "FJ2428" in page.inner_text("#w-part")
+    page.click("[data-w=deselect]")
+    page.select_option("#w-lens-layer", value="2")
+    page.mouse.click(x, y)
+    assert "뼈와 힘줄" in page.inner_text("#w-part")
+    before = page.evaluate(diag)
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + 20, y + 65, steps=2)
+    page.mouse.up()
+    assert page.evaluate(diag)["y"] > before["y"]
+    page.focus("#w-surface")
+    page.keyboard.press("ArrowLeft")
+    page.keyboard.press("Escape")
+    assert page.evaluate(diag) is None
+    assert page.locator("#w-pins button:visible").count() == 4
+    page.keyboard.press("l")
+    page.select_option("#w-lens-layer", value="3")
+    page.click("[data-w=lens-aim]")
+    page.click("[data-w=lens-more]")
+    box = page.locator("#w-lens").bounding_box()
+    stage = page.locator(".w-stage").bounding_box()
+    assert box["y"] > stage["y"]
+    assert box["y"] + box["height"] < stage["y"] + stage["height"]
+    assert not any(event.is_set() for event in started.values())
+
+
 def test_whole_body_comparisons_editing_and_private_inputs_excluded_from_snapshot(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

@@ -31,6 +31,7 @@
     show: 'M2 12q10-15 20 0-10 15-20 0ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
     hide: 'M3 3l18 18M7 7q-3 1-5 5 6 9 14 6m4-4 2-2Q17 4 11 5',
     focus: 'M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5',
+    lens: 'M3 10a7.5 7.5 0 1 0 15 0 7.5 7.5 0 1 0-15 0M16 15.5l6 6M6.5 11c1-3.5 3-5 6.5-5',
     chart: 'M3 3v17h18M6 15l4-6 4 3 6-8',
     data: 'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0m0 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0',
     info: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 11v5m0-9v.7',
@@ -276,7 +277,7 @@
     return { ko, t, name, eventName, eUnit, at, info, eventLine, examples };
   }
   function markup(l) {
-    const { ko, t, examples } = l;
+    const { ko, t, name, examples } = l;
     const tab = (key, label, symbol) => btn('tab-' + key, label, icon(symbol, 17) + label, 'w-tab');
     const inputTab = tab('entry', t('상황', 'Scenario'), 'sliders');
     const layersTab = tab('layers', t('레이어', 'Layers'), 'group');
@@ -342,19 +343,33 @@
             <svg id="w-leaders" aria-hidden="true"></svg>
             <div id="w-pins"></div>
             <div id="w-axis" aria-hidden="true"></div>
+            <div id="w-lens" hidden aria-hidden="true"><div id="w-loupe"></div><i></i></div>
           </div>
           <div class="w-stage-bottom">
             <div class="w-guide"></div>
-            <div class="w-camera">
+            <div class="w-camera" id="w-camera">
               ${tool('home', t('전신으로 돌아가기 (0)', 'Fit body (0)'), 'focus')}
               ${tool('zoom-in', t('확대 (+)', 'Zoom in (+)'), 'add')}
               ${tool('zoom-out', t('축소 (−)', 'Zoom out (−)'), 'remove')}
               <i></i>
               ${tool('pan', t('드래그로 위치 이동', 'Drag to pan'), 'hand')}
               ${tool('turn', t('90° 회전', 'Turn 90°'), 'rotate')}
+              ${btn('lens', t('투시 렌즈 (L)', 'Layer lens (L)'), icon('lens') + '<span>' + t('렌즈', 'Lens') + '</span>', 'w-icon w-open-lens')}
               ${tool('labels', t('수치 표시', 'Show values'), 'tag')}
               ${tool('motion', t('심장과 호흡 동작', 'Heartbeat and breathing'), 'pulse')}
               ${tool('expand', t('화면 확장', 'Expand view'), 'arrow')}
+            </div>
+            <div class="w-camera" id="w-lens-tools" hidden role="group" aria-label="${t('투시 렌즈', 'Layer lens')}">
+              <label>${icon('lens', 16)}<select id="w-lens-layer" aria-label="${t('렌즈로 볼 구조', 'Lens layer')}">
+                ${S.Body.keys.map((key, i) => `<option value="${i}">${name(key)}</option>`).join('')}
+              </select>${icon('down', 13)}</label>
+              ${tool('lens-aim', t('대표 부위로 렌즈 이동', 'Aim at a landmark'), 'targets')}
+              <i></i>
+              ${tool('lens-less', t('렌즈 크기 줄이기', 'Smaller lens'), 'remove')}
+              ${tool('lens-more', t('렌즈 크기 키우기', 'Larger lens'), 'add')}
+              ${btn('lens-power', t('렌즈 배율 변경', 'Change magnification'), '2×', 'w-icon')}
+              <i></i>
+              ${tool('lens-close', t('렌즈 닫기 (Esc)', 'Close lens (Esc)'), 'close')}
             </div>
           </div>
           <div id="w-part" hidden></div>

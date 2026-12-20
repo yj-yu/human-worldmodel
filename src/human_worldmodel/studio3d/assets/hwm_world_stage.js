@@ -6,6 +6,19 @@
   const { icon, btn, tool, metricLayer, scales, palette, unit } = S.WorldView;
   const clip = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const order = [0, 1, 2, 3, 5, 6, 7, 4];
+  // The main camera and the magnifier look at the same world. Sparse
+  // tissues retain a faint landmark so gaps still have spatial context.
+  const lensLayers = [
+    B.presets.surface,
+    [0.07, 1, 0.17, 0, 0, 0, 0, 0],
+    [0.1, 0, 1, 0, 0, 0, 0, 0],
+    [0.08, 0, 0.1, 1, 0, 0, 0, 0],
+    [0.07, 0, 0.08, 0, 1, 0, 0, 0.11],
+    [0.07, 0, 0.08, 0, 0, 1, 0.16, 0.09],
+    [0.06, 0, 0.04, 0, 0, 0.17, 1, 0.3],
+    [0.07, 0, 0.07, 0, 0, 0, 0.45, 1],
+  ];
+  const landmarks = ['FJ2811', 'FJ1433M', 'FJ2428', 'FJ1833', 'FJ2564', 'lung-right-upper', 'FJ2428', 'FJ2428'];
   function initial() {
     return {
       view: B.initialView(),
@@ -17,6 +30,7 @@
       focus: -1,
       delta: false,
       pan: false,
+      lens: null,
       labels: true,
       solo: null,
       motion: null,
@@ -58,6 +72,7 @@
           return `<div class="w-tissue" data-tissue-row="${i}" style="--tone:${B.colors[i]}">
           <div class="w-row">
             ${btn('toggle-' + i, label, icon(pct ? 'show' : 'hide', 17) + label, 'w-layer-label', `aria-pressed="${!!pct}"`)}
+            ${tool('inspect-' + i, label + ' · ' + t('렌즈로 보기', 'Open in lens'), 'lens', 'w-inspect')}
             ${btn('solo-' + i, st.solo?.index === i ? restore : solo, st.solo?.index === i ? t('복원', 'Restore') : t('단독', 'Solo'), 'w-only', `aria-pressed="${st.solo?.index === i}"`)}
           </div>
           <div class="w-row">
@@ -110,7 +125,115 @@
       'heart',
       'system-cardiovascular',
     ];
+    let loupe,
+      ring,
+      draggingLens = false,
+      lensFrame = 0;
+    const rect = $('lens');
+    function lensStatus() {
+      const l = st.lens;
+      rect.hidden = $('lens-tools').hidden = !l;
+      $('camera').hidden = !!l;
+      $('surface').setAttribute(
+        'aria-label',
+        l
+          ? t(
+              '렌즈 안을 드래그하거나 방향키로 이동합니다. 바깥에서 회전합니다. Esc로 닫습니다.',
+              'Drag inside or use arrow keys to move the lens. Drag outside to orbit. Escape closes it.',
+            )
+          : t(
+              '3D 전신. 드래그 또는 방향키로 회전, 더블클릭으로 확대, 0으로 초기화',
+              '3D body. Drag or use arrows to rotate, double-click to zoom, press 0 to reset',
+            ),
+      );
+      if (!l) return;
+      if (!loupe) {
+        loupe = B.create($('loupe'), { pixels: 255000, software: body.info().backend === 'Canvas 2D' });
+      }
+      $('lens-layer').value = l.index;
+      button('lens-power').textContent = l.power + '×';
+      setLabel('lens-power', t('배율 변경 · 현재 ', 'Change magnification · currently ') + l.power + '×');
+      button('lens-less').disabled = l.size <= 2;
+      button('lens-more').disabled = l.size >= 6;
+      rect.style.setProperty('--tone', B.colors[l.index]);
+    }
+    function lensAt(x, y) {
+      if (!st.lens || !projection) return;
+      const { width: w, height: h } = projection;
+      st.lens.x = clip(x / w, 0, 1);
+      st.lens.y = clip(y / h, 0, 1);
+    }
+    function aimLens(p = body.find(landmarks[st.lens.index]), force = false) {
+      if (!projection || !p) return;
+      const { width: w, height: h } = projection;
+      const [x, y] = projection.project(p.bounds.center);
+      if (x >= 0 && x <= w && y >= 0 && y <= h) lensAt(x, y);
+      else if (force) {
+        st.view = B.initialView();
+        fitted = null;
+        lensAt(...B.frame(st.view, w, h).project(p.bounds.center));
+      } else lensAt(w / 2, h / 2);
+    }
+    function openLens(index, fixed) {
+      const p = st.part;
+      st.lens = { x: 0.5, y: 0.5, index, size: st.lens?.size ?? 3, power: st.lens?.power ?? 2 };
+      aimLens(fixed ? undefined : (p ?? undefined), fixed);
+      st.part = null;
+      st.focus = -1;
+      lensStatus();
+      el.focus({ preventScroll: true });
+    }
+    function renderLens(effects, quick) {
+      const l = st.lens;
+      if (!l || !projection || !loupe) return;
+      const { width: w, height: h } = projection;
+      const d = Math.round(
+        Math.min(Math.min(w, h) * 0.79, Math.max(100, Math.min(w, h) * (0.1 * l.size + 0.04)), l.size * 86),
+      );
+      // When the centre ray approaches the scalp or the toes, keep the
+      // complete rim on screen while the ray continues to the pointer.
+      const safeMargin = Math.min(6, (Math.min(w, h) - d) * 0.5);
+      const pad = d / 2 + safeMargin;
+      const x = clip(w * l.x, pad, w - pad),
+        y = clip(h * l.y, pad, h - pad);
+      if (ring?.d !== d) rect.style.width = rect.style.height = d + 'px';
+      if (ring?.x !== x || ring?.y !== y)
+        rect.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
+      ring = { x, y, d };
+      loupe.draw(
+        B.detailView(st.view, w, h, w * l.x, h * l.y, d, l.power),
+        {
+          levels: lensLayers[l.index],
+          effects,
+          delta: st.delta,
+          focus: st.part?.layer ?? -1,
+          part: st.part?.id || 0,
+          reveal: false,
+          beat: st.beat,
+          breath: st.breath,
+        },
+        quick,
+      );
+    }
+    function inLens(x, y) {
+      return st.lens && ring && Math.hypot(x - ring.x, y - ring.y) <= ring.d / 2;
+    }
+    function shiftLens(dx, dy) {
+      if (!st.lens || !projection) return;
+      lensAt(st.lens.x * projection.width + dx, st.lens.y * projection.height + dy);
+      if (!lensFrame)
+        lensFrame = requestAnimationFrame(() => {
+          lensFrame = 0;
+          if (st.active && !disposed) renderLens(signals(), true);
+        });
+    }
+    function finishLens() {
+      cancelAnimationFrame(lensFrame);
+      lensFrame = 0;
+      renderLens(signals(), false);
+    }
     function status() {
+      lensStatus();
       $('preset-name').textContent = name(st.preset === 'skeleton' ? 'bone' : st.preset);
       set('difference', st.delta);
       set('natural', !st.delta);
@@ -122,9 +245,14 @@
       el.dataset.pan = String(st.pan);
       host.querySelector('.w-guide').innerHTML = st.delta
         ? `<span class="w-cool">${t('감소', 'Less')}</span><i></i><span class="w-warm">${t('증가', 'More')}</span> · ${t('기준 대비 · 지표별 척도', 'vs reference · per metric')}`
-        : st.pan
-          ? t('드래그로 이동 · 휠이나 두 손가락으로 확대', 'Drag to pan · Scroll or pinch to zoom')
-          : t('드래그로 회전 · 두 번 눌러 확대', 'Drag to rotate · Double-tap to zoom');
+        : st.lens
+          ? t(
+              '렌즈 안을 드래그해 이동 · 바깥에서 회전 · 눌러서 구조 선택',
+              'Drag inside to move · Drag outside to orbit · Tap to identify',
+            )
+          : st.pan
+            ? t('드래그로 이동 · 휠이나 두 손가락으로 확대', 'Drag to pan · Scroll or pinch to zoom')
+            : t('드래그로 회전 · 두 번 눌러 확대', 'Drag to rotate · Double-tap to zoom');
       selected();
     }
     function selected() {
@@ -181,7 +309,7 @@
     function position() {
       if (!projection) return;
       const { width: w, height: h, project } = projection;
-      const invisible = !st.labels || coarse || st.view.zoom > 1.57 || h < 247 || w < 273;
+      const invisible = !!st.lens || !st.labels || coarse || st.view.zoom > 1.57 || h < 247 || w < 273;
       $('leaders').hidden = invisible;
       $('pins').hidden = invisible;
       // hidden is not reflected for SVG in some browsers.
@@ -227,12 +355,15 @@
       }
     }
 
-    function render() {
-      if (!st.active || disposed || !el.clientWidth || !el.clientHeight) return;
+    function signals() {
       const { current, base } = st.result;
-      const effects = signalKeys(st).map((k) =>
+      return signalKeys(st).map((k) =>
         k ? clip((current.data[k][st.minute] - base.data[k][st.minute]) / scales[k], -1, 1) : 0,
       );
+    }
+    function render() {
+      if (!st.active || disposed || !el.clientWidth || !el.clientHeight) return;
+      const effects = signals();
       projection = body.draw(
         st.view,
         {
@@ -248,6 +379,7 @@
         },
         coarse,
       );
+      renderLens(effects, coarse || draggingLens);
       position();
     }
     function tick(now) {
@@ -286,6 +418,7 @@
     function reset() {
       fitted = null;
       st.view = B.initialView();
+      st.lens = null;
       st.pan = false;
       st.part = null;
       st.focus = -1;
@@ -302,7 +435,7 @@
     }
     function centerPart(p) {
       if (!p || !projection) return;
-      if (p.layer === 0) return reset();
+      if (p.group === 'skin') return reset();
       const v = st.view;
       const point = B.frame({ ...v, x: 0, y: 0 }, el.clientWidth, el.clientHeight);
       const [x, y] = point.project(p.bounds.center);
@@ -314,6 +447,7 @@
         13,
       );
       fitted = p;
+      if (st.lens) Object.assign(st.lens, { x: 0.5, y: 0.5, power: 1 });
       move(true);
     }
     const point = (e) => {
@@ -323,7 +457,7 @@
     const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     function pick(x, y) {
       if (coarse) move(true);
-      const p = body.pick(x, y);
+      const p = inLens(x, y) ? loupe.pick(x - ring.x + ring.d / 2, y - ring.y + ring.d / 2) : body.pick(x, y);
       st.part = p;
       st.focus = p?.layer ?? -1;
       if (p) {
@@ -358,6 +492,8 @@
       start = point(e);
       pointers.set(e.pointerId, start);
       dragged = pointers.size > 1;
+      if (dragged && draggingLens) finishLens();
+      draggingLens = !dragged && e.button === 0 && !e.shiftKey && !!inLens(...start);
       el.classList.add('w-held');
     });
     el.addEventListener('pointermove', (e) => {
@@ -368,6 +504,11 @@
       dragged = true;
       const dx = pos[0] - prev[0],
         dy = pos[1] - prev[1];
+      if (draggingLens && st.lens && pointers.size === 1) {
+        pointers.set(e.pointerId, pos);
+        shiftLens(dx, dy);
+        return;
+      }
       if (pointers.size === 2) {
         const other = Array.from(pointers.values()).find((p) => p !== prev);
         if (!other) return;
@@ -382,6 +523,8 @@
     function release(e) {
       if (!pointers.delete(e.pointerId) || pointers.size) return;
       el.classList.remove('w-held');
+      if (draggingLens && dragged) finishLens();
+      draggingLens = false;
       if (dragged || e.type !== 'pointerup') {
         lastTap = null;
         if (coarse) move(true);
@@ -390,7 +533,7 @@
       const pos = point(e);
       if (lastTap && performance.now() - lastTap.at < 420 && distance(lastTap.pos, pos) < 22) {
         if (st.view.zoom > 1.9) reset();
-        else if (st.part && st.part.layer !== 0) centerPart(st.part);
+        else if (st.part && st.part.group !== 'skin') centerPart(st.part);
         else {
           zoom(2.6, ...pos);
           move(true);
@@ -422,13 +565,22 @@
       else if (k.startsWith('Arrow')) {
         const dx = Number(k === 'ArrowRight') - Number(k === 'ArrowLeft');
         const dy = Number(k === 'ArrowDown') - Number(k === 'ArrowUp');
+        if (st.lens && !e.shiftKey) {
+          e.preventDefault();
+          shiftLens(dx * 14, dy * 14);
+          return;
+        }
         if (e.shiftKey || st.pan) pan(dx * 25, dy * 25);
         else turn(-0.15 * dx, -0.12 * dy);
       } else return;
       e.preventDefault();
       move();
     });
+    el.addEventListener('keyup', (e) => {
+      if (st.lens && e.key.startsWith('Arrow')) finishLens();
+    });
     function preset(k) {
+      st.lens = null;
       st.levels = B.presets[k].slice();
       st.reveal = k === 'state';
       st.cut = 0;
@@ -450,7 +602,14 @@
       st.focus = -1;
     }
     function slider(input) {
-      if (input.id === 'w-cut') st.cut = Number(input.value) / 1000;
+      if (input.id === 'w-lens-layer' && st.lens) {
+        lastTap = null;
+        st.lens.index = Number(input.value);
+        st.part = null;
+        st.focus = -1;
+        lensStatus();
+        selected();
+      } else if (input.id === 'w-cut') st.cut = Number(input.value) / 1000;
       else if (input.hasAttribute('data-opacity')) {
         const i = Number(input.dataset.opacity);
         const row = input.closest('[data-tissue-row]');
@@ -471,14 +630,28 @@
       return true;
     }
     function command(k) {
-      if (k === 'home') reset();
+      if (k.startsWith('lens') || k.startsWith('inspect-')) lastTap = null;
+      if (k === 'lens' || k.startsWith('inspect-')) {
+        const fixed = k.startsWith('inspect-');
+        openLens(fixed ? Number(k.slice(8)) : (st.part?.layer ?? 2), fixed);
+      } else if (st.lens && k === 'lens-close') {
+        st.lens = null;
+        st.part = null;
+        st.focus = -1;
+        $('camera').hidden = false;
+        button('lens').focus({ preventScroll: true });
+      } else if (st.lens && k === 'lens-aim') aimLens(undefined, true);
+      else if (st.lens && k === 'lens-power') st.lens.power = (st.lens.power % 4) + 1;
+      else if (st.lens && (k === 'lens-less' || k === 'lens-more')) {
+        st.lens.size = clip(st.lens.size + (k === 'lens-less' ? -1 : 1), 2, 6);
+      } else if (k === 'home') reset();
       else if (k === 'zoom-in' || k === 'zoom-out') {
         zoom(k === 'zoom-in' ? 1.37 : 1 / 1.37);
         move(true);
       } else if (k === 'center-part') centerPart(st.part);
       else if (k === 'detail' && st.part) {
         const p = st.part;
-        location.hash = p.key.startsWith('lung-') ? 'lungs' : p.layer === 0 ? scenes[0] : p.key;
+        location.hash = p.key.startsWith('lung-') ? 'lungs' : p.group === 'skin' ? scenes[0] : p.key;
       } else if (k === 'deselect') {
         st.part = null;
         st.focus = -1;
@@ -496,6 +669,7 @@
         custom();
         st.levels[i] = st.levels[i] ? 0 : 1;
       } else if (k.startsWith('solo-')) {
+        st.lens = null;
         const i = Number(k.slice(5));
         const before = st.solo || {
           levels: st.levels.slice(),
@@ -548,12 +722,14 @@
       render,
       startMotion,
       makePins,
-      info: body.info,
+      info: () => ({ ...body.info(), lens: st.lens && loupe ? { ...loupe.info(), ...st.lens } : null }),
       dispose() {
         disposed = true;
         resize.disconnect();
         cancelAnimationFrame(frameId);
         clearTimeout(finishTimer);
+        cancelAnimationFrame(lensFrame);
+        loupe?.dispose();
         body.dispose();
       },
     };

@@ -82,6 +82,30 @@ assert.equal(B.wave(0.31), 1);
 assert.equal(B.expiration(0), 1);
 assert.equal(B.expiration(0.41), 0);
 
+// Each magnification is a fresh projection of the point under the lens.
+// The ray and zoom scale must agree at arbitrary orientations and sizes.
+for (const [width, height, x, y, size, power] of [
+  [741, 627, 273, 135, 276, 2],
+  [365, 403, 128, 15, 120, 3],
+  [330, 200, 171, 182, 123, 1],
+  [1200, 880, 655, 854, 386, 4],
+]) {
+  const view = { yaw: 1.17, pitch: -0.42, zoom: 2.18, x: -0.137, y: 0.205 };
+  const camera = B.detailView(view, width, height, x, y, size, power);
+  const ref = B.frame(view, width, height);
+  const lens = B.frame(camera, size, size);
+  for (const p of [
+    [0.028, 1.298, 0.04],
+    [-0.031, 1.596, 0.071],
+    [0.054, 0.463, 0.011],
+  ]) {
+    const a = ref.project(p),
+      b = lens.project(p);
+    assert.ok(Math.abs((a[0] - x) * power + size / 2 - b[0]) < 1e-8);
+    assert.ok(Math.abs((a[1] - y) * power + size / 2 - b[1]) < 1e-8);
+    assert.equal(a[2], b[2]);
+  }
+}
 // Exercise the real software rasterizer, including camera transforms,
 // picking through an overlying organ, comparison colors and recovery.
 let pixels;
