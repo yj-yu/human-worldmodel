@@ -273,6 +273,12 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
     if "data-hwm-asset=" in html or "window.__HWM_INITIAL_STATE__" not in html:
         raise ValueError("Unexpected Studio template")
     (output / "index.html").write_text(html, encoding="utf-8")
+    # Publish only the reviewed path. The article contains aggregate tables and
+    # inline vector plots and is never fetched by the synthetic Studio.
+    paper = HERE.parents[1] / "docs" / "research" / "pulse.html"
+    report = output / "research" / "pulse.html"
+    report.parent.mkdir()
+    report.write_bytes(paper.read_bytes())
     print(f"Built {revision} with {len(modules)} Studio modules in {len(manifest)} files")
 
 

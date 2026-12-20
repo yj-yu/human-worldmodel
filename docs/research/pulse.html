@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>When pulse forecasts miss high-step periods · Research draft</title>
+<style>
+:root{
+  --ink:#192e3b;--dim:#44596a;--ink2:#304653;--fine:#c9d6d8;
+  --teal:#086e72;--warm:#ad4423;--mist:#eaf4f2;
+  --serif:'Bitstream Charter',Charter,Georgia,'Times New Roman',serif;
+  --sans:Arial,'Liberation Sans',sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f3f3;color:var(--ink);font:18px/1.51 var(--serif);text-rendering:optimizeLegibility}
+a{color:var(--teal);text-decoration-color:#78adab;text-underline-offset:.15em;overflow-wrap:anywhere}
+a:hover,a:focus{color:var(--warm)}
+:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+:target{scroll-margin-block:20px}
+main,nav{width:min(100%, 920px);margin:auto}
+nav{display:flex;gap:0 1.3rem;flex-wrap:wrap;align-items:center;padding:25px 0;font:600 14px/2 var(--sans)}
+nav a:first-child{margin-right:auto}
+section{background:white;padding:60px 9%;margin-bottom:18px;border-radius:4px;box-shadow:0 1px 6px #20364a10}
+header,footer{font:600 .68em/1.4 var(--sans);letter-spacing:.09em;text-transform:uppercase;display:flex;
+  justify-content:space-between;gap:12px;color:var(--dim);align-items:center}
+header{border-bottom:1px solid var(--fine);padding-bottom:.85em;margin-bottom:2em}
+header span:first-child{color:var(--teal);display:inline-flex;align-items:center;gap:.6em}
+header span:first-child:before{content:'';display:inline-block;width:1em;height:1em;border:.25em solid;border-radius:100%;box-sizing:border-box}
+header span+span{text-align:right}
+footer{border-top:1px solid var(--fine);margin-top:2.3em;padding-top:.8em}
+footer a{text-decoration:none}
+h1,h2,h3,h4,figure,p,ol,dl,dt,dd{margin:0}
+h1,h2{font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:2.68em;line-height:1.055;margin:.35em 0 .24em}
+h2{font-size:2em;line-height:1.09;margin:.19em 0 .6em}
+h3{font:700 1.04em/1.15 var(--sans);margin-top:1.27em;letter-spacing:-.015em}
+p{margin-top:.6em}
+strong{font-weight:700}
+.kicker{font:700 .72em/1.3 var(--sans);letter-spacing:.095em;text-transform:uppercase;color:var(--teal)}
+.lead{text-wrap:pretty;font-size:1.12em;line-height:1.37;margin:.4em 0 1em;color:var(--dim)}
+.meta{font:.79em/1.47 var(--sans);margin-top:.9em;color:var(--dim)}
+aside{background:var(--mist);padding:.85em 1em;margin-top:1.2em;border-left:3px solid var(--teal);font-size:.97em}
+aside strong{color:var(--teal)}
+sup{line-height:0}
+sup a{text-decoration:none;font:600 .76em var(--sans)}
+figure,.tab{margin:1.2em 0 .9em}
+figcaption,.note,caption{font:.823em/1.4 var(--sans);color:var(--dim)}
+figcaption,.note{margin-top:.52em}
+figcaption strong,caption strong{color:var(--teal)}
+svg{width:100%;display:block;font-family:var(--sans);font-size:13px;font-variant-numeric:tabular-nums;fill:var(--ink)}
+svg .mark{stroke:#586c7c;stroke-width:1.4;stroke-dasharray:3 4}
+svg .tie{stroke:#91a7ab;stroke-width:2}
+svg .grid{stroke:#d9e1e1}
+svg .bar,svg .slope{stroke:var(--teal);stroke-width:2.3}
+svg .slope{stroke:var(--warm)}
+svg .cross{fill:#fff;stroke:var(--ink);stroke-width:1.7}
+svg .teal,svg .accent{fill:var(--teal)}
+svg .rust,svg .warm{fill:var(--warm)}
+svg .accent,svg .warm,svg .head{font-weight:bold}
+svg .tick{font-size:12px;fill:var(--dim)}
+.plot,.tablewrap{overflow-x:auto;padding:2px 0}
+.plot{border-block:1px solid var(--fine);padding:10px 0}
+table{border-collapse:collapse;font:.8em/1.27 var(--sans);color:var(--ink);width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+caption{text-align:left;font-size:1.045em;margin-bottom:.56em;white-space:normal}
+th,td{text-align:right;padding:.58em .36em}
+th[scope=row],th:first-child{text-align:left}
+thead{color:var(--dim);border-block:1.5px solid var(--ink2);background:#f1f6f6}
+tbody tr{border-bottom:1px solid #d6dfe0}
+tbody tr:last-child{border-bottom:1.5px solid var(--ink2)}
+#accuracy tr:nth-child(2),#errors tr:nth-child(4),#direct tr:nth-child(3),#switches tr:nth-child(2){background:var(--mist)}
+.formula{font-size:1.065em;text-align:center;line-height:1.48;margin:.85em auto;font-variant-numeric:tabular-nums}
+.formula span{white-space:nowrap;display:inline-block}
+.formula i{font-family:Georgia,'Times New Roman',serif}
+sub{line-height:0}
+.steps{font:.88em/1.38 var(--sans);list-style:none;padding:0;margin-top:.5em}
+.steps li{padding:.6em 0 .62em;border-bottom:1px solid var(--fine)}
+.steps b,.steps a{color:var(--teal);white-space:nowrap}
+.refs{padding-left:1.8em;font:.85em/1.33 var(--sans)}
+.refs li{padding-left:.4em;margin-bottom:.68em;break-inside:avoid}
+.refs li::marker{font-weight:700;color:var(--teal)}
+.refs li:target{background:var(--mist)}
+.refs a{font-size:.97em}
+@media screen and (max-width:990px){nav{padding:12px 4%}section{padding:44px 6.3%}}
+@media screen and (max-width:740px){
+ body{font-size:17px}section{padding:29px 5.1%;margin-bottom:10px}
+ h1{font-size:2.03em}h2{font-size:1.72em}header,footer{font-size:.61em;letter-spacing:.056em}
+ .formula span{display:block;margin:.25em auto}
+ #methods .formula{font-size:1em}
+ .formula .sep{display:none}
+ .lead{font-size:1.04em}
+ .plot svg{min-width:599px}
+ .tablewrap:after,.plot:after{display:block;content:'Scroll across for the full figure';position:sticky;left:0;width:fit-content;font:12px var(--sans);color:var(--dim);padding:.65em 0 0}
+ .tablewrap:after{content:'Scroll across for the full table'}
+ nav{font-size:13px;gap:.2em 1.06em}nav a:first-child{width:100%}
+}
+@page{size:A4;margin:0}
+@media print{
+ body{background:#fff;font:11.35pt/1.335 var(--serif);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ nav{display:none}main{margin:0;width:100%}
+ section{margin:0;break-before:page;box-shadow:none;border-radius:0;
+   min-height:296.4mm;position:relative;padding:14mm 19mm 22mm}
+ section:first-child{break-before:auto}
+ header{margin-bottom:1.65em}
+ footer{position:absolute;bottom:12mm;left:19mm;right:19mm}
+ footer a{color:var(--dim)}
+ a{text-decoration:none}
+ .tablewrap,.plot{overflow:visible}
+ .plot{padding:7px 0}
+ table{font-size:9.1pt}
+ th,td{padding-block:.43em}
+ #intervals .tab{margin:.75em 0}
+ #intervals .note{margin-top:.45em}
+ #intervals th,#intervals td{padding-block:.37em}
+ h1{font-size:2.61em}
+ h3{margin-top:1.1em}
+ .tab,figure{margin:1em 0 .8em}
+ .refs{font-size:9.65pt}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Sections">
+<a href="https://yj-yu.github.io/human-worldmodel/#world">← Human Worldmodel</a>
+<a href="#abstract">Abstract</a><a href="#design">Design</a><a href="#intervals">Results</a>
+<a href="#plans">Plans</a><a href="#discussion">Discussion</a><a href="#reproduce">Code</a>
+<a href="#references">References</a>
+</nav>
+<main>
+
+<section id="abstract">
+<header><span>Human Worldmodel</span><span>Draft &nbsp; · &nbsp; Page 01</span></header>
+<div class="kicker">Wearable sensors &nbsp; / &nbsp; Retrospective analysis</div>
+<h1>When pulse forecasts miss high-step periods</h1>
+<p class="lead">A retrospective test of one-hour prediction intervals during movement</p>
+<p class="meta">Working manuscript · Pending author review · No peer review</p>
+<h3>Abstract</h3>
+<p><strong>Objective.</strong> We tested whether a nominal 90% interval for wearable heart rate covered the recorded rate as often at high step counts as it did overall.</p>
+<p><strong>Design.</strong> A recurrent forecast trained in Brno used only past pulse and clock at transfer. A model trained in Spain adjusted interval width using that forecast and two hours of history. We compared interval scores in Italy and coverage in a separate Fitbit survey. Each evaluation group was excluded from its local calibration. High steps meant at least 300 recorded steps in the last five minutes of the forecast hour.</p>
+<p><strong>Results.</strong> In 22 Italian participants the mean interval score fell by 2.32 beats per minute (bpm) relative to a common width. Uncertainty increased when recalibration was accounted for. Only two participants contributed five or more high-step endpoints. In the survey, nine export IDs met that criterion. Coverage was 91.2% overall and 24.9% at high steps, a paired difference of −66.3 percentage points (fixed-fit 95% bootstrap limits −75.1 to −55.9). A separate exploratory model trained on pulse and steps gave 88.8% and 45.2%.</p>
+<p><strong>Interpretation.</strong> Average coverage concealed frequent misses during movement. A hypothetical advance cue sometimes reduced the mean score, but false positives could erase the gain. The data contain no measurements of intention, and the survey IDs may not map to distinct individuals.</p>
+<figure>
+<div class="plot" role="region" aria-label="Coverage chart" tabindex="0">
+<svg viewBox="0 0 640 216" role="img" aria-label="Six interval rules at one hour. All have close to 90 percent coverage overall. Only the rule using the actual future step label exceeded 46 percent at high steps.">
+<!-- begin coverage -->
+<text x="6.00" y="16.00" text-anchor="start" class="head">Interval rule</text>
+<text x="541.00" y="16.00" text-anchor="end" class="accent">All</text>
+<text x="631.00" y="16.00" text-anchor="end" class="warm">High steps</text>
+<path class="grid" d="M154.00 29.00 L154.00 211.00"/>
+<text x="154.00" y="16.00" text-anchor="middle" class="tick">0</text>
+<path class="grid" d="M234.75 29.00 L234.75 211.00"/>
+<text x="234.75" y="16.00" text-anchor="middle" class="tick">25</text>
+<path class="grid" d="M315.50 29.00 L315.50 211.00"/>
+<text x="315.50" y="16.00" text-anchor="middle" class="tick">50</text>
+<path class="grid" d="M396.25 29.00 L396.25 211.00"/>
+<text x="396.25" y="16.00" text-anchor="middle" class="tick">75</text>
+<path class="mark" d="M444.70 29.00 L444.70 211.00"/>
+<text x="444.70" y="16.00" text-anchor="middle" class="head">90</text>
+<path class="grid" d="M477.00 29.00 L477.00 211.00"/>
+<text x="477.00" y="16.00" text-anchor="middle" class="tick">100</text>
+<text x="6.00" y="47.00" text-anchor="start" class="label">Common width</text>
+<path class="tie" d="M223.84 43.00 L444.49 43.00"/>
+<circle cx="444.49" cy="43.00" r="4.5" class="teal"/>
+<path d="M223.84 38.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="541.00" y="47.00" text-anchor="end" class="accent">89.9%</text>
+<text x="631.00" y="47.00" text-anchor="end" class="warm">21.6%</text>
+<text x="6.00" y="78.00" text-anchor="start" class="label">Pulse strata</text>
+<path class="tie" d="M232.11 74.00 L450.79 74.00"/>
+<circle cx="450.79" cy="74.00" r="4.5" class="teal"/>
+<path d="M232.11 69.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="541.00" y="78.00" text-anchor="end" class="accent">91.9%</text>
+<text x="631.00" y="78.00" text-anchor="end" class="warm">24.2%</text>
+<text x="6.00" y="109.00" text-anchor="start" class="label">Recent steps</text>
+<path class="tie" d="M221.22 105.00 L444.89 105.00"/>
+<circle cx="444.89" cy="105.00" r="4.5" class="teal"/>
+<path d="M221.22 100.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="541.00" y="109.00" text-anchor="end" class="accent">90.1%</text>
+<text x="631.00" y="109.00" text-anchor="end" class="warm">20.8%</text>
+<text x="6.00" y="140.00" text-anchor="start" class="head">Learned scale</text>
+<path class="tie" d="M234.37 136.00 L448.57 136.00"/>
+<circle cx="448.57" cy="136.00" r="4.5" class="teal"/>
+<path d="M234.37 131.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="541.00" y="140.00" text-anchor="end" class="accent">91.2%</text>
+<text x="631.00" y="140.00" text-anchor="end" class="warm">24.9%</text>
+<text x="6.00" y="171.00" text-anchor="start" class="label">Last reading</text>
+<path class="tie" d="M300.16 167.00 L439.66 167.00"/>
+<circle cx="439.66" cy="167.00" r="4.5" class="teal"/>
+<path d="M300.16 162.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="541.00" y="171.00" text-anchor="end" class="accent">88.4%</text>
+<text x="631.00" y="171.00" text-anchor="end" class="warm">45.3%</text>
+<text x="6.00" y="202.00" text-anchor="start" class="label">Future label¹</text>
+<path class="tie" d="M433.35 198.00 L445.87 198.00"/>
+<circle cx="445.87" cy="198.00" r="4.5" class="teal"/>
+<path d="M433.35 193.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="541.00" y="202.00" text-anchor="end" class="accent">90.4%</text>
+<text x="631.00" y="202.00" text-anchor="end" class="warm">86.5%</text>
+<!-- end coverage -->
+</svg>
+</div>
+<figcaption><strong>Figure 1.</strong> April–May survey. Circles give coverage at all 7,350 times and diamonds at 258 high-step times within the same nine IDs. Each ID has equal weight. Dashed line at 90%. ¹The future label is unavailable in advance. See <a href="#intervals">Table 3</a> for widths.</figcaption>
+</figure>
+<footer><a href="#abstract">Pulse forecasts during movement</a><span>20 December 2026</span></footer>
+</section>
+
+<section id="question">
+<header><span>Human Worldmodel</span><span>Draft &nbsp; · &nbsp; Page 02</span></header>
+<div class="kicker">01 &nbsp; / &nbsp; Background</div>
+<h2>What does 90% coverage leave open?</h2>
+<p>A person can spend most of the day sitting and a few minutes walking quickly. An interval that covers nine readings in ten across the day can still miss every reading during those few minutes. That distinction matters when evaluating a simulator in which a user can change an activity plan.</p>
+<p>Consider an illustrative population in which high-step periods occupy 3% of observations. If every such reading lies outside the interval, about 92.8% coverage elsewhere is enough to bring the overall figure to 90%. That calculation uses one weighting scheme throughout. Our empirical comparisons additionally give each eligible person or record ID equal weight within each condition.</p>
+<h3>Related work</h3>
+<p>Staffini and colleagues compared autoregressive and recurrent forecasts on heart-rate series from 12 people.<sup><a href="#ref1">[1]</a></sup> Work on core temperature has used intervals stratified by predicted level,<sup><a href="#ref2">[2]</a></sup> and research on glucose forecasting has examined quantile-based uncertainty across horizons.<sup><a href="#ref3">[3]</a></sup> These studies motivate testing more than the accuracy of a single predicted value.</p>
+<p>Limits on distribution-free conditional inference distinguish marginal coverage from coverage in subgroups.<sup><a href="#ref4">[4]</a></sup> Here the subgroup is defined by an event recorded <em>after</em> the forecast. Such an event can select a particularly difficult target even if marginal calibration is adequate. A watch may also measure heart rate differently during different activities. One validation study found activity-dependent errors for a Fitbit Charge 4.<sup><a href="#ref5">[5]</a></sup> Its estimates cannot be applied as corrections to the sensors used here.</p>
+<h3>Study sequence</h3>
+<p>We began by asking whether recorded schedules improve a joint glucose and pulse forecast. A later breakdown of the Brno results suggested large errors during logged activity. We then evaluated a pulse forecast with activity hidden in Spain and used those results to develop a model of interval width.</p>
+<ol class="steps">
+<li><b>Test 1 · Italy.</b> Does a width informed by recent history lower mean interval score compared with a common width, keeping the pulse forecast fixed?</li>
+<li><b>Test 2 · Fitbit survey.</b> After finding few qualifying high-step periods in Italy, we specified a separate test of high-step coverage in longer records.</li>
+<li><b>Exploratory analysis.</b> Would the gap persist after training directly on watch signals? Under which assumptions could an advance movement cue change the average score?</li>
+</ol>
+<p class="note">The first two follow-up questions were each recorded before examining the corresponding test outcomes. There was no formal registration. <a href="#reproduce">The research record</a> gives the sequence of plans and analyses.</p>
+<footer><a href="#abstract">Pulse forecasts during movement</a><span>20 December 2026</span></footer>
+</section>
+
+<section id="design">
+<header><span>Human Worldmodel</span><span>Draft &nbsp; · &nbsp; Page 03</span></header>
+<div class="kicker">02 &nbsp; / &nbsp; Data and design</div>
+<h2>Which measurements entered the tests?</h2>
+<p>We analyzed public time series in their recorded local time. An origin is the time of forecast. The model sees the preceding two hours in 24 five-minute bins. At each horizon of 30, 60 or 120 minutes, the target is median pulse in the five minutes ending at that horizon. All bins include the left endpoint only. We retained rates from 35 through 220 bpm.</p>
+<h3>Four sources, different roles</h3>
+<p><strong>Brno, Czechia.</strong> The BUT CGM release describes 60 adults aged 20–46 years.<sup><a href="#ref6">[6]</a></sup> The training study used 60 sessions from 56 people with all required logs, glucose and beat files. We calculated pulse from consecutive ECG beat positions at the <em>later</em> beat to avoid using the next interval. Of 28,468 candidate origins, 3,907 lacked a complete final history bin, a further 647 lacked 18 of 24 bins per channel and 1,908 lacked a target pair. This left 22,006 origins.</p>
+<p><strong>Spain.</strong> HUPA-UCM includes 25 people with type 1 diabetes (52% female, mean age 39.2 years).<sup><a href="#ref7">[7]</a></sup><sup><a href="#ref8">[8]</a></sup> We used the raw Fitbit Ionic exports. The first test in this source preceded development of the scale and quantile models.</p>
+<p><strong>Italy.</strong> MMASH contains approximately one day per person for 22 young men (mean age 27.3 years).<sup><a href="#ref9">[9]</a></sup><sup><a href="#ref10">[10]</a></sup> We paired Polar H7 interbeat intervals with ActiGraph wrist steps. Two pairs had irregular day fields. We advanced the date for a backward clock jump greater than 12 hours. Both streams crossed midnight once. To allow for interval timing and rounding, we advanced the reported beat time by three seconds.</p>
+<p><strong>Survey.</strong> We used the April 12–May 12, 2016 Fitbit export and checked the earlier period cropped before April 12.<sup><a href="#ref11">[11]</a></sup> Documentation describes 30 consenting users. We found 33 and 34 step IDs and 14 pulse IDs per period, with 13 pulse IDs in common before filtering. We treat IDs as groups within each period and never combine the periods.</p>
+<div class="tab">
+<div class="tablewrap" tabindex="0" role="region" aria-label="Eligibility table">
+<table>
+<caption><strong>Table 1.</strong> Follow-up origins and sequential exclusions</caption>
+<thead><tr><th scope="col">Source</th><th scope="col">Groups</th><th scope="col">Candidate</th><th scope="col">History</th><th scope="col">Target pulse</th><th scope="col">Target steps</th><th scope="col">Retained</th></tr></thead>
+<tbody><!-- begin flow -->
+<tr><th scope="row">Spain</th><td>25</td><td>52,837</td><td>8,481</td><td>2,895</td><td>0</td><td>41,461</td></tr>
+<tr><th scope="row">Italy</th><td>22</td><td>5,280</td><td>277</td><td>421</td><td>416</td><td>4,166</td></tr>
+<tr><th scope="row">Apr–May</th><td>13</td><td>17,962</td><td>7,758</td><td>1,208</td><td>4</td><td>8,992</td></tr>
+<tr><th scope="row">Earlier</th><td>13</td><td>6,193</td><td>1,971</td><td>484</td><td>1</td><td>3,737</td></tr>
+<!-- end flow --></tbody>
+</table>
+</div>
+<p class="note">Groups with eligible origins are counted after exclusions. One pulse ID had no eligible times in each survey period. Missing future data affect the evaluation sample. They do not enter the history features.</p>
+</div>
+<footer><a href="#abstract">Pulse forecasts during movement</a><span>20 December 2026</span></footer>
+</section>
+
+<section id="methods">
+<header><span>Human Worldmodel</span><span>Draft &nbsp; · &nbsp; Page 04</span></header>
+<div class="kicker">03 &nbsp; / &nbsp; Methods</div>
+<h2>Predicting a level and an interval</h2>
+<p><strong>Eligibility.</strong> In the three follow-up sources, pulse had to be present in the last history bin and at least 18 of 24 bins, with pulse and steps at all three targets. Spain and the survey used half-hour origins, at least 20 distinct valid seconds per pulse bin and five valid step minutes. Italy used five-minute origins, at least 90 valid interbeat intervals and 210 distinct wrist seconds per bin. No Italian wrist bin contained all 300 seconds. We counted recorded steps without extrapolation.</p>
+<h3>Keeping the point predictor fixed</h3>
+<p>A one-layer gated recurrent unit (GRU) with 32 hidden units was trained on paired glucose and pulse in Brno. At each five-minute step it received time of day, log inputs and availability, the last observed levels, presence indicators and time since observation. A linear readout predicted increments from the last readings. The model advanced two hours without ingesting any new outcome. Training used smooth L1 loss on standardized observed targets and random masking of future log entries. We averaged forecasts from two training seeds.</p>
+<p>At transfer we masked the glucose channel and the entire action log. The only variable inputs for pulse were local time and pulse history, including missingness. This deliberately tested the forecast outside its training conditions. A separate model of error size also received past steps.</p>
+<h3>Calibrating the width</h3>
+<p>We fitted ridge regression in Spain to log(1 + absolute error in bpm), with equal participant weights and penalty 0.01 on squared slopes. Sixteen inputs summarized pulse, time of day, forecast, recent movement and missingness. We built separate models at 30, 60 and 120 minutes. Exponentiating and clipping to [1, 60] gave a relative scale <i>s</i>. We multiplied it by the weighted empirical 90th percentile of absolute error divided by scale in separate calibration groups.</p>
+<div class="formula"><span><i>r</i> = <i>s</i> × Q<sub>0.90</sub>(|<i>y</i> − ŷ| / <i>s</i>)</span> <span class="sep">&nbsp; &nbsp;</span> <span>[<i>L</i>, <i>U</i>] = [ŷ − <i>r</i>, ŷ + <i>r</i>]</span></div>
+<p>Setting the scale to one gave a common radius. Alternatives grouped errors by predicted pulse (&lt;65, 65 to &lt;85, ≥85 bpm) or the last 15 minutes of steps (any high bin, complete without high, incomplete). A retrospective rule grouped by actual future steps. Strata with fewer than 30 times or four calibration groups reverted to pooling. We also calibrated a separate last-reading predictor.</p>
+<h3>Evaluation groups</h3>
+<p>Five rotating folds in Spain used 15 participants for fitting, five for calibration and five for evaluation. The full Spanish fit was frozen for transfer. In Italy and the survey, each target group was excluded from calibration on the other local groups. Each calibration group carried equal weight, divided equally over its relevant times. We used the first quantile reaching the requested weight.</p>
+<footer><a href="#abstract">Pulse forecasts during movement</a><span>20 December 2026</span></footer>
+</section>
+
+<section id="intervals">
+<header><span>Human Worldmodel</span><span>Draft &nbsp; · &nbsp; Page 05</span></header>
+<div class="kicker">04 &nbsp; / &nbsp; External tests</div>
+<h2>Average scores and active periods</h2>
+<p>The interval score adds full width and 20 times the distance of an uncovered observation from the closer limit.<sup><a href="#ref12">[12]</a></sup> Lower is better. Endpoints on a limit count as covered. We averaged each metric within group and then across groups. Mean absolute error (MAE), widths and scores use bpm.</p>
+<div class="tab">
+<div class="tablewrap" tabindex="0" role="region" aria-label="Table of all-group performance">
+<table id="accuracy">
+<caption><strong>Table 2.</strong> One-hour averages for all groups, common width / learned scale</caption>
+<thead><tr><th scope="col">Source</th><th scope="col">MAE</th><th scope="col">Coverage %</th><th scope="col">Full width</th><th scope="col">Score</th><th scope="col">Change [95% limits]</th></tr></thead>
+<tbody><!-- begin comparison -->
+<tr><th scope="row">Spain</th><td>8.39</td><td>89.5 / 89.9</td><td>36.69 / 35.62</td><td>55.12 / 53.74</td><td>−1.37 [−2.15, −0.59]</td></tr>
+<tr><th scope="row">Italy</th><td>7.63</td><td>89.8 / 89.8</td><td>33.05 / 32.16</td><td>56.17 / 53.85</td><td>−2.32 [−4.82, −0.21]</td></tr>
+<tr><th scope="row">Apr–May</th><td>8.79</td><td>89.9 / 89.9</td><td>35.71 / 34.20</td><td>62.42 / 61.16</td><td>−1.26 [−2.24, −0.25]</td></tr>
+<tr><th scope="row">Earlier</th><td>9.10</td><td>89.8 / 89.9</td><td>37.58 / 37.46</td><td>62.75 / 62.18</td><td>−0.57 [−1.85, 0.76]</td></tr>
+<!-- end comparison --></tbody>
+</table>
+</div>
+<p class="note">Changes use unrounded paired scores. Brackets throughout show percentiles 2.5 and 97.5 from 10,000 paired group bootstrap samples, keeping forecasts and calibration fixed. Spain is development data. Italy was the specified test of mean score. The survey periods share IDs.</p>
+</div>
+<h3>Italy had too few high-step endpoints</h3>
+<p>Scores fell for 15 of 22 participants. Of 18 high-step endpoints, 16 came from two people with at least five each. We required at least five such people to report coverage, so the high-step comparison was inconclusive. With the alternative threshold of 200 recorded steps, six participants contributed 56 such endpoints. Coverage was 85.5% overall and 32.2% in that small subset.</p>
+<h3>A larger gap appeared in the survey</h3>
+<p>We retained the 300-step definition. Among nine qualifying April–May IDs, the learned interval covered 91.2% overall and 24.9% at high steps. Within each ID we subtracted overall coverage, including high steps, from high-step coverage. The mean gap was −66.32 percentage points [−75.12, −55.85]. All nine gaps were negative.</p>
+<div class="tab">
+<div class="tablewrap" role="region" aria-label="Errors and widths for matched survey IDs" tabindex="0">
+<table id="errors">
+<caption><strong>Table 3.</strong> Same nine IDs as Figure 1, one hour, bpm</caption>
+<thead><tr><th scope="col">Rule</th><th scope="col">MAE<br>all</th><th scope="col">MAE<br>high</th><th scope="col">Width<br>all</th><th scope="col">Width<br>high</th><th scope="col">Score<br>all</th><th scope="col">Score<br>high</th></tr></thead>
+<tbody><!-- begin methods -->
+<tr><th scope="row">Common width</th><td>9.04</td><td>34.09</td><td>35.72</td><td>35.72</td><td>65.57</td><td>389.38</td></tr>
+<tr><th scope="row">Pulse strata</th><td>9.04</td><td>34.09</td><td>41.95</td><td>39.92</td><td>68.06</td><td>361.20</td></tr>
+<tr><th scope="row">Recent steps</th><td>9.04</td><td>34.09</td><td>35.59</td><td>35.65</td><td>65.48</td><td>389.97</td></tr>
+<tr><th scope="row">Learned scale</th><td>9.04</td><td>34.09</td><td>35.08</td><td>37.09</td><td>63.71</td><td>383.96</td></tr>
+<tr><th scope="row">Last reading</th><td>10.94</td><td>33.81</td><td>47.00</td><td>47.00</td><td>89.43</td><td>338.13</td></tr>
+<tr><th scope="row">Future label¹</th><td>9.04</td><td>34.09</td><td>36.12</td><td>121.37</td><td>55.86</td><td>167.96</td></tr>
+<!-- end methods --></tbody>
+</table>
+</div>
+<p class="note">Only the last-reading baseline changed the point prediction. ¹Future steps informed width only.</p>
+</div>
+<footer><a href="#abstract">Pulse forecasts during movement</a><span>20 December 2026</span></footer>
+</section>
+
+<section id="sensitivity">
+<header><span>Human Worldmodel</span><span>Draft &nbsp; · &nbsp; Page 06</span></header>
+<div class="kicker">05 &nbsp; / &nbsp; Sensitivity analyses</div>
+<h2>What changed when we recalibrated?</h2>
+<p>The Italian score change was −2.32 bpm. Leaving one participant out of evaluation and calibration at a time gave changes from −2.74 to −1.37 bpm. The jackknife standard error was 1.24 bpm. A normal approximation (−2.32 ± 1.96 × 1.24) spans zero, unlike the fixed-fit bootstrap. There is appreciable uncertainty about the average gain.</p>
+<p>Removing the three-second timing allowance gave −2.27 bpm. Restricting to half-hour origins left 675 times and gave −1.80 [−4.11, 0.24]. The 30-minute and 120-minute changes were −2.88 [−5.45, −0.76] and −0.59 [−3.17, 1.62]. A lower average score at one hour does not establish a consistent advantage.</p>
+<figure>
+<div class="plot" role="region" aria-label="Sensitivity chart" tabindex="0">
+<svg role="img" viewBox="0 0 640 240" aria-label="All eight comparisons show lower coverage for high steps than overall. The 60-minute main gap was minus 66.3 percentage points. Bootstrap limits exclude zero in these fixed-fit analyses.">
+<!-- begin sensitivity -->
+<text x="6.00" y="14.00" text-anchor="start" class="head">Comparison</text>
+<path class="grid" d="M160.00 26.00 L160.00 235.00"/>
+<text x="160.00" y="14.00" text-anchor="middle" class="tick">−90</text>
+<path class="grid" d="M210.70 26.00 L210.70 235.00"/>
+<text x="210.70" y="14.00" text-anchor="middle" class="tick">−75</text>
+<path class="grid" d="M261.40 26.00 L261.40 235.00"/>
+<text x="261.40" y="14.00" text-anchor="middle" class="tick">−60</text>
+<path class="grid" d="M312.10 26.00 L312.10 235.00"/>
+<text x="312.10" y="14.00" text-anchor="middle" class="tick">−45</text>
+<path class="grid" d="M362.80 26.00 L362.80 235.00"/>
+<text x="362.80" y="14.00" text-anchor="middle" class="tick">−30</text>
+<path class="grid" d="M413.50 26.00 L413.50 235.00"/>
+<text x="413.50" y="14.00" text-anchor="middle" class="tick">−15</text>
+<path class="mark" d="M464.20 26.00 L464.20 235.00"/>
+<text x="464.20" y="14.00" text-anchor="middle" class="tick">0</text>
+<text x="633.00" y="14.00" text-anchor="end" class="head">Gap in pp [95% limits]</text>
+<text x="6.00" y="42.00" text-anchor="start" class="head">60 min, 300 steps</text>
+<path class="bar" d="M210.28 38.00 L275.42 38.00"/>
+<circle cx="240.05" cy="38.00" r="4.5" class="teal"/>
+<text x="633.00" y="42.00" text-anchor="end" class="label">−66.3 [−75.1, −55.9]</text>
+<text x="6.00" y="68.00" text-anchor="start" class="label">30 min</text>
+<path class="bar" d="M237.38 64.00 L293.93 64.00"/>
+<circle cx="265.36" cy="64.00" r="4.5" class="teal"/>
+<text x="633.00" y="68.00" text-anchor="end" class="label">−58.8 [−67.1, −50.4]</text>
+<text x="6.00" y="94.00" text-anchor="start" class="label">120 min</text>
+<path class="bar" d="M201.91 90.00 L294.01 90.00"/>
+<circle cx="243.14" cy="90.00" r="4.5" class="teal"/>
+<text x="633.00" y="94.00" text-anchor="end" class="label">−65.4 [−77.6, −50.4]</text>
+<text x="6.00" y="120.00" text-anchor="start" class="label">200 steps</text>
+<path class="bar" d="M287.26 116.00 L344.78 116.00"/>
+<circle cx="315.91" cy="116.00" r="4.5" class="teal"/>
+<text x="633.00" y="120.00" text-anchor="end" class="label">−43.9 [−52.3, −35.3]</text>
+<text x="6.00" y="146.00" text-anchor="start" class="label">400 steps</text>
+<path class="bar" d="M188.36 142.00 L264.30 142.00"/>
+<circle cx="222.85" cy="142.00" r="4.5" class="teal"/>
+<text x="633.00" y="146.00" text-anchor="end" class="label">−71.4 [−81.6, −59.1]</text>
+<text x="6.00" y="172.00" text-anchor="start" class="label">Italian calibration</text>
+<path class="bar" d="M205.24 168.00 L274.84 168.00"/>
+<circle cx="237.51" cy="168.00" r="4.5" class="teal"/>
+<text x="633.00" y="172.00" text-anchor="end" class="label">−67.1 [−76.6, −56.0]</text>
+<text x="6.00" y="198.00" text-anchor="start" class="label">Earlier period</text>
+<path class="bar" d="M193.83 194.00 L240.31 194.00"/>
+<circle cx="218.65" cy="194.00" r="4.5" class="teal"/>
+<text x="633.00" y="198.00" text-anchor="end" class="label">−72.6 [−80.0, −66.2]</text>
+<text x="6.00" y="224.00" text-anchor="start" class="head">Direct quantiles</text>
+<path class="slope" d="M272.79 220.00 L368.21 220.00"/>
+<path d="M316.83 215.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="633.00" y="224.00" text-anchor="end" class="label">−43.6 [−56.6, −28.4]</text>
+<!-- end sensitivity -->
+</svg>
+</div>
+<figcaption><strong>Figure 2.</strong> Survey coverage in percentage points (pp), high steps minus overall. Each row changes one condition from the top row. Italian calibration uses no local adjustment. Earlier-period IDs overlap the main study. The diamond is an exploratory model trained after seeing these results. Group eligibility is reassessed for each comparison. Lines show fixed-fit bootstrap limits.</figcaption>
+</figure>
+<h3>Different calibrations, similar survey gaps</h3>
+<p>Omitting each of all 13 survey IDs in turn and recalibrating gave gaps from −69.2 to −63.5 points (jackknife standard error 4.86). Holding calibration constants fixed from Italy gave 90.8% coverage overall and 23.8% at high steps in the same nine IDs.</p>
+<p>Among 233 high-step endpoints with no high bin in the fully observed 15 minutes <em>before</em> the forecast, coverage was 23.4%. Only three IDs qualified for the complementary recent-high comparison. We cannot identify the onset of activity during the forecast hour.</p>
+<p>Relative to common width, learned scale raised high-step coverage by 3.26 points [0.05, 6.69]. Four IDs improved, two worsened and three tied. These results share IDs or windows. We made no adjustment for multiple comparisons.</p>
+<footer><a href="#abstract">Pulse forecasts during movement</a><span>20 December 2026</span></footer>
+</section>
+
+<section id="quantile">
+<header><span>Human Worldmodel</span><span>Draft &nbsp; · &nbsp; Page 07</span></header>
+<div class="kicker">06 &nbsp; / &nbsp; Exploratory models</div>
+<h2>Does the gap persist with a watch alone?</h2>
+<p>The first predictor learned from paired glucose and pulse but received no glucose during transfer. Symmetric limits also precluded a longer upper tail. After seeing the previous outcomes, we specified and trained a new family of forecasts on the same watch records in Spain. This analysis reuses evaluation data.</p>
+<h3>Direct and conditional quantiles</h3>
+<p>A GRU read 24 bins of pulse, observation indicators and local clock. A second version added recorded step rate and its availability. A linear layer produced a high-step probability and three sets of 5th, 50th and 95th pulse percentiles per horizon. Each median was a residual from the last reading, with separate positive distances to each limit.</p>
+<p>The direct set learned from all observations. The low and high sets learned only from times with the corresponding step label. We averaged direct and label-selected quantile losses,<sup><a href="#ref13">[13]</a></sup> then added 0.1 times the binary classification loss. Each version used 32 units and two fixed seeds. We kept the Spanish group splits and trained on all 25 participants for transfer.</p>
+<p>For provisional limits <i>L</i> and <i>U</i>, the signed calibration error was max(<i>L</i> − <i>y</i>, <i>y</i> − <i>U</i>).<sup><a href="#ref14">[14]</a></sup> We subtracted its group-weighted 90th percentile from the lower limit and added it to the upper, retaining the median inside. We used local calibration groups as before. Our weights, dependent observations and empirical quantile convention do not provide a finite-sample coverage guarantee.</p>
+<div class="tab">
+<div class="tablewrap" tabindex="0" role="region" aria-label="History-only quantile results">
+<table id="direct">
+<caption><strong>Table 4.</strong> Direct forecasts with past steps at one hour, matched groups only</caption>
+<thead><tr><th scope="col">Source</th><th scope="col">Groups</th><th scope="col">High<br>times</th><th scope="col">All %</th><th scope="col">High %</th><th scope="col">Gap in pp [95% limits]</th><th scope="col">High width<br>bpm</th></tr></thead>
+<tbody><!-- begin quantiles -->
+<tr><th scope="row">Spain</th><td>23</td><td>1,182</td><td>89.5</td><td>52.4</td><td>−37.08 [−43.16, −30.96]</td><td>39.50</td></tr>
+<tr><th scope="row">Italy</th><td>2</td><td>16</td><td>—</td><td>—</td><td>Withheld</td><td>—</td></tr>
+<tr><th scope="row">Apr–May</th><td>9</td><td>258</td><td>88.8</td><td>45.2</td><td>−43.60 [−56.63, −28.40]</td><td>39.90</td></tr>
+<tr><th scope="row">Earlier</th><td>6</td><td>99</td><td>88.7</td><td>38.0</td><td>−50.60 [−62.38, −39.82]</td><td>40.84</td></tr>
+<!-- end quantiles --></tbody>
+</table>
+</div>
+<p class="note">Italy had fewer than five qualifying participants. The direct calibration adjustment replaced the conditional adjustment for its high branch at all 4,166 one-hour origins.</p>
+</div>
+<p>In April–May, eight of nine IDs had lower coverage during high steps. Every high-step miss in this matched sample lay above the upper limit. Before adjustment, coverage was 86.9% overall and 41.8% at high steps. With no step history, adjusted coverage was 88.7% and 47.2%.</p>
+<p>Adding past steps lowered the average score across all 13 IDs by 0.86 bpm [0.17, 1.53]. With step history the Brier score, the mean squared error of the predicted probability of high steps, was 0.02949 versus 0.02960 for a constant frequency estimated in Spain. The classifier did little better than this simple benchmark.</p>
+<footer><a href="#abstract">Pulse forecasts during movement</a><span>20 December 2026</span></footer>
+</section>
+
+<section id="plans">
+<header><span>Human Worldmodel</span><span>Draft &nbsp; · &nbsp; Page 08</span></header>
+<div class="kicker">07 &nbsp; / &nbsp; Sensitivity to hypothetical plans</div>
+<h2>What if a planned walk never happens?</h2>
+<p>The records contain no advance plans. We asked what would happen under an assumed switch. A positive cue selects the high-step quantiles. Silence keeps the direct prediction. We adjusted the high branch on high-step calibration times using the same minimum of four groups and 30 times. With less support we reused the direct adjustment.</p>
+<p>Let <i>Y</i> indicate a high-step endpoint. Assume a cue occurs with probability <i>s</i> given <i>Y</i> = 1 and <i>f</i> otherwise, independently of errors within each condition, with the same rates for all IDs. Let <i>D</i> be the high-branch score minus the direct score for the same reading. Averages weight all eligible groups equally, including groups with few high-step times.</p>
+<div class="formula"><span><i>A</i> = mean(<i>YD</i>)</span> <span class="sep">&nbsp; · &nbsp;</span> <span><i>B</i> = mean((1 − <i>Y</i>)<i>D</i>)</span> <span class="sep">&nbsp; · &nbsp;</span> <span>Δ(<i>s</i>, <i>f</i>) = <i>sA</i> + <i>fB</i></span></div>
+<div class="tab">
+<div class="tablewrap" role="region" aria-label="Cue coefficients at one hour" tabindex="0">
+<table id="switches">
+<caption><strong>Table 5.</strong> Score coefficients and equal-score rates at 80% sensitivity, one hour</caption>
+<thead><tr><th scope="col">Source</th><th scope="col">Groups</th><th scope="col">High %</th><th scope="col">A, bpm</th><th scope="col">B, bpm</th><th scope="col">Equal at <i>f</i> %</th><th scope="col">Omit one, %</th></tr></thead>
+<tbody><!-- begin cues -->
+<tr><th scope="row">Spain</th><td>25</td><td>2.37</td><td>−2.29</td><td>213.14</td><td>0.86</td><td>0.74–0.91</td></tr>
+<tr><th scope="row">Apr–May</th><td>13</td><td>3.05</td><td>−5.15</td><td>59.82</td><td>6.89</td><td>3.81–7.82</td></tr>
+<tr><th scope="row">Earlier</th><td>13</td><td>2.56</td><td>−5.94</td><td>74.13</td><td>6.42</td><td>3.71–7.16</td></tr>
+<!-- end cues --></tbody>
+</table>
+</div>
+<p class="note">The last column gives the range of false-positive rates that bring Δ to zero after dropping one group at a time from the mean. Calibration stays fixed. Italy had insufficient support.</p>
+</div>
+<figure>
+<div class="plot" role="region" aria-label="Expected change in score" tabindex="0">
+<svg viewBox="0 0 640 262" role="img" aria-label="At 80 percent sensitivity, a 5 percent false-positive rate raised expected score by 8.82 bpm in Spain and lowered it by 1.13 bpm in the April–May survey. The latter bootstrap range crosses zero.">
+<!-- begin tradeoff -->
+<text x="0.00" y="15.00" text-anchor="start" class="head">Change in mean interval score (bpm)</text>
+<text x="491.00" y="15.00" text-anchor="start" class="head">At 5% false positives</text>
+<text x="34.00" y="219.00" text-anchor="end" class="tick">−5</text>
+<path class="grid" d="M48.00 215.00 L473.00 215.00"/>
+<text x="34.00" y="184.00" text-anchor="end" class="tick">0</text>
+<path class="mark" d="M48.00 180.00 L473.00 180.00"/>
+<text x="34.00" y="149.00" text-anchor="end" class="tick">5</text>
+<path class="grid" d="M48.00 145.00 L473.00 145.00"/>
+<text x="34.00" y="114.00" text-anchor="end" class="tick">10</text>
+<path class="grid" d="M48.00 110.00 L473.00 110.00"/>
+<text x="34.00" y="79.00" text-anchor="end" class="tick">15</text>
+<path class="grid" d="M48.00 75.00 L473.00 75.00"/>
+<text x="34.00" y="44.00" text-anchor="end" class="tick">20</text>
+<path class="grid" d="M48.00 40.00 L473.00 40.00"/>
+<text x="48.00" y="237.00" text-anchor="middle" class="tick">0%</text>
+<text x="133.00" y="237.00" text-anchor="middle" class="tick">2%</text>
+<text x="218.00" y="237.00" text-anchor="middle" class="tick">4%</text>
+<text x="303.00" y="237.00" text-anchor="middle" class="tick">6%</text>
+<text x="388.00" y="237.00" text-anchor="middle" class="tick">8%</text>
+<text x="473.00" y="237.00" text-anchor="middle" class="tick">10%</text>
+<path class="slope" d="M48.00 192.83 L473.00 43.63"/>
+<circle cx="84.55" cy="180.00" r="4" class="cross"/>
+<path class="slope" d="M260.50 131.16 L260.50 105.63"/>
+<path class="slope" d="M256.50 131.16 L264.50 131.16"/>
+<path class="slope" d="M256.50 105.63 L264.50 105.63"/>
+<path d="M260.50 113.23 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="491.00" y="62.00" text-anchor="start" class="warm">Spain</text>
+<text x="491.00" y="81.00" text-anchor="start" class="label">8.82 [6.98, 10.62]</text>
+<text x="491.00" y="100.00" text-anchor="start" class="tick">Equal at 0.86%</text>
+<path class="bar" d="M48.00 208.85 L473.00 166.97"/>
+<circle cx="340.79" cy="180.00" r="4" class="cross"/>
+<path class="bar" d="M260.50 217.76 L260.50 167.02"/>
+<path class="bar" d="M256.50 217.76 L264.50 217.76"/>
+<path class="bar" d="M256.50 167.02 L264.50 167.02"/>
+<circle cx="260.50" cy="187.91" r="4.5" class="teal"/>
+<text x="491.00" y="163.00" text-anchor="start" class="accent">Apr–May</text>
+<text x="491.00" y="182.00" text-anchor="start" class="label">−1.13 [−5.39, 1.85]</text>
+<text x="491.00" y="201.00" text-anchor="start" class="tick">Equal at 6.89%</text>
+<text x="263.00" y="256.00" text-anchor="middle" class="head">False-positive rate among low-step endpoints</text>
+<!-- end tradeoff -->
+</svg>
+</div>
+<figcaption><strong>Figure 3.</strong> Lower scores favor the switch. Open circles show equal score. Vertical bars give fixed-fit bootstrap limits at <i>f</i> = 5%. The April–May estimate spans zero.</figcaption>
+</figure>
+<p>At <i>s</i> = 80% and <i>f</i> = 5% in April–May, only 33.5% of cues would coincide with high steps. The expected high-step coverage among matched IDs was 82.1%. It stays fixed when only <i>f</i> changes. Raising <i>f</i> to 10% increased the mean score difference to +1.86 bpm.</p>
+<footer><a href="#abstract">Pulse forecasts during movement</a><span>20 December 2026</span></footer>
+</section>
+
+<section id="discussion">
+<header><span>Human Worldmodel</span><span>Draft &nbsp; · &nbsp; Page 09</span></header>
+<div class="kicker">08 &nbsp; / &nbsp; Discussion</div>
+<h2>What information would help?</h2>
+<p>Our results illustrate why a simulation that accepts an activity plan needs separate checks on the forecast and on what actually happens. A learned scale can improve the average interval score while the interval still misses most high-step measurements. The deficit recurred when glucose was absent from both training and inference and when upper and lower limits were fitted separately. These changes also altered the model, data and loss. They cannot identify why one method performed better.</p>
+<h3>What the earlier studies contribute</h3>
+<p>In seven-fold evaluation by person in Brno, providing recorded future logs reduced mean pulse MAE over three horizons from 9.49 to 8.14 bpm. At one hour the pooled interval covered 89.9% overall in 56 people and 58.5% during logged activity in 54. Activity-specific calibration increased the latter to 87.9% while increasing full width from 37.7 to 71.3 bpm. The denominators differ and the analysis followed the original schedule comparison.</p>
+<p>In Spain, before training the scale model, the frozen pulse predictor with a common radius calibrated on all other participants gave 89.7% overall and 26.9% at high steps. All 23 eligible participants had lower coverage. Later development folds used fewer calibration participants, so their results can differ.</p>
+<h3>Knowing the endpoint changes the task</h3>
+<p>In the exploratory survey test, letting the true future label choose between the high and low conditional quantiles lowered high-step MAE from 34.66 to 15.87 bpm. High-step coverage reached 91.3%, with width growing from 39.90 to 80.49 bpm. Actual intent might correlate with errors even within a step category. The calculated equal-score rates depend on the forecast, prevalence and calibration sample.</p>
+<h3>Limits and a prospective test</h3>
+<p>Recorded pulse can change through exertion or device error. The watch estimates pulse and steps with proprietary processing, and steps miss some activities such as cycling. Time stamps may lag the body. Conditioning on complete future readings can exclude interrupted wear. Overlapping windows, small groups and shared calibration limit precision. Survey IDs may represent sessions. Age, sex and device differences could alter transfer.</p>
+<aside><strong>Next test.</strong> Time-stamp intentions before prediction. Retain cancellation, delay and silence. Compare fixed history-only and plan-aware forecasts on new participants, recording an independent pulse reference when available. Include all scheduled origins in the follow-up log. Test effects of changing behavior separately with a suitable randomized design.</aside>
+<footer><a href="#abstract">Pulse forecasts during movement</a><span>20 December 2026</span></footer>
+</section>
+
+<section id="reproduce">
+<header><span>Human Worldmodel</span><span>Draft &nbsp; · &nbsp; Page 10</span></header>
+<div class="kicker">09 &nbsp; / &nbsp; Reproducibility and governance</div>
+<h2>Research record</h2>
+<p>All comparisons are retrospective. These project records give their order and make earlier results available for review. A second implementation within the project recomputed the main one-hour comparisons. External reproduction remains unverified.</p>
+<ol class="steps">
+<li><a href="https://github.com/yj-yu/human-worldmodel/commit/6846fea">6846fea</a> · Brno plan,
+<a href="https://github.com/yj-yu/human-worldmodel/commit/0d1e76a">0d1e76a</a> · full-data fit,
+<a href="https://github.com/yj-yu/human-worldmodel/commit/c6fc96c">c6fc96c</a> · activity follow-up plan.</li>
+<li><a href="https://github.com/yj-yu/human-worldmodel/commit/cdabce5">cdabce5</a> · Spanish test plan,
+<a href="https://github.com/yj-yu/human-worldmodel/commit/a5216cd">a5216cd</a> · frozen pulse test.</li>
+<li><a href="https://github.com/yj-yu/human-worldmodel/commit/4f3ee20">4f3ee20</a> · scale plan,
+<a href="https://github.com/yj-yu/human-worldmodel/commit/1f4f24a">1f4f24a</a> · Spanish fit,
+<a href="https://github.com/yj-yu/human-worldmodel/commit/6f22e81">6f22e81</a> · Italian results and survey plan.</li>
+<li><a href="https://github.com/yj-yu/human-worldmodel/commit/620e097">620e097</a> · survey results,
+<a href="https://github.com/yj-yu/human-worldmodel/commit/4fd2aa4">4fd2aa4</a> · recalculation.</li>
+<li><a href="https://github.com/yj-yu/human-worldmodel/commit/f961921">f961921</a> · exploratory quantile and cue plan,
+<a href="https://github.com/yj-yu/human-worldmodel/commit/2620629">2620629</a> · fits,
+<a href="https://github.com/yj-yu/human-worldmodel/commit/91e8583">91e8583</a> · results.</li>
+</ol>
+<h3>Code and data</h3>
+<p>Reproduction instructions cover the <a href="https://github.com/yj-yu/human-worldmodel/blob/91e8583/tools/evidence/ROLLOUT.md">original forecast</a>,
+<a href="https://github.com/yj-yu/human-worldmodel/blob/91e8583/tools/evidence/ACTIVITY.md">transferred intervals</a> and
+<a href="https://github.com/yj-yu/human-worldmodel/blob/91e8583/tools/evidence/CUE.md">watch-only models</a>. Training used PyTorch 2.12.1 on CPU, 16 epochs, seeds 1701 and 2903, AdamW (learning rate 0.003, decay 0.001), gradient clipping at norm 1 and uniform sampling over people. Bootstrap seed was 20261220. The repository contains aggregate results. Obtain records from the cited providers under their terms.</p>
+<p class="note">We aligned and aggregated timestamps, derived forecasts and evaluated errors. BUT CGM v1.0.0 by Šaclová et al., HUPA-UCM v1 deposited by Alvarado and the 2016 survey by Furberg, Brinton, Keating and Ortiz carry <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We used <a href="https://www.kaggle.com/datasets/arashnic/fitbit/versions/2">Möbius’s survey mirror v2</a> because the original service was unavailable. Identity to the Zenodo archive is unverified.</p>
+<p class="note">Contains information from <a href="https://doi.org/10.13026/cerq-fc86">MMASH</a> by Rossi et al. made available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL)</a>. The <a href="https://github.com/yj-yu/human-worldmodel/tree/91e8583/tools/evidence">full transformation algorithms</a> reproduce derived Italian data under those terms (section 4.6b).</p>
+<h3>Research ethics and review status</h3>
+<p class="note">The original studies report informed consent and approval in Brno (Centre of Sports Activities, EK:1/2025), Madrid (Hospital Universitario Príncipe de Asturias, EC/11/2018) and Pisa (0077455/2018). Survey documentation describes consent. These statements concern the original collections. The responsible institution must assess requirements for this secondary analysis.</p>
+<p class="note">OpenAI Codex generated code, ran the analysis and drafted this report. Human verification of the methods, source terms and reporting against TRIPOD+AI<sup><a href="#ref15">[15]</a></sup> remains pending, as do authorship, contributions, funding and competing-interest declarations. This analysis does not establish fitness for clinical decisions.</p>
+<footer><a href="#abstract">Pulse forecasts during movement</a><span>20 December 2026</span></footer>
+</section>
+
+<section id="references">
+<header><span>Human Worldmodel</span><span>Draft &nbsp; · &nbsp; Page 11</span></header>
+<div class="kicker">10 &nbsp; / &nbsp; Sources</div>
+<h2>References</h2>
+<ol class="refs">
+<!-- begin references -->
+<li id="ref1">Staffini A, Svensson T, Chung U et al. Heart Rate Modeling and Prediction Using Autoregressive Models and Deep Learning. <i>Sensors (Basel)</i> (2021). <a href="https://doi.org/10.3390/s22010034">10.3390/s22010034</a></li>
+<li id="ref2">Strickland J, Ghisoni M, Marshall H et al. Degrees of uncertainty: conformal deep learning for non-invasive core body temperature prediction in extreme environments. <i>Commun Eng</i> (2025). <a href="https://doi.org/10.1038/s44172-025-00548-6">10.1038/s44172-025-00548-6</a></li>
+<li id="ref3">Rodriguez-Almeida AJ, Betancort C, Wägner AM et al. Incorporating Uncertainty Estimation and Interpretability in Personalized Glucose Prediction Using the Temporal Fusion Transformer. <i>Sensors (Basel)</i> (2025). <a href="https://doi.org/10.3390/s25154647">10.3390/s25154647</a></li>
+<li id="ref4">Foygel Barber R, Candès EJ, Ramdas A et al. The limits of distribution-free conditional predictive inference. <i>Information and Inference: A Journal of the IMA</i> (2020). <a href="https://doi.org/10.1093/imaiai/iaaa017">10.1093/imaiai/iaaa017</a></li>
+<li id="ref5">Ceugniez M, Devanne H, Hermand E. Reliability and Accuracy of the Fitbit Charge 4 Photoplethysmography Heart Rate Sensor in Ecological Conditions: Validation Study. <i>JMIR Mhealth Uhealth</i> (2025). <a href="https://doi.org/10.2196/54871">10.2196/54871</a></li>
+<li id="ref6">Šaclová L, Nemcova A, Goldschmidt T et al. Brno University of Technology Continuous Glycaemia, ECG, Activity and Food Intake Database (BUT CGM). <i>PhysioNet</i> (2026). <a href="https://doi.org/10.13026/hv8f-3w60">10.13026/hv8f-3w60</a></li>
+<li id="ref7">Hidalgo JI, Alvarado J, Botella M et al. HUPA-UCM diabetes dataset. <i>Data Brief</i> (2024). <a href="https://doi.org/10.1016/j.dib.2024.110559">10.1016/j.dib.2024.110559</a></li>
+<li id="ref8">Alvarado J. HUPA-UCM Diabetes Dataset. <i>Mendeley Data</i> (2024). <a href="https://doi.org/10.17632/3hbcscwz44.1">10.17632/3hbcscwz44.1</a></li>
+<li id="ref9">Rossi A, Da Pozzo E, Menicagli D et al. A Public Dataset of 24-h Multi-Levels Psycho-Physiological Responses in Young Healthy Adults. <i>Data</i> (2020). <a href="https://doi.org/10.3390/data5040091">10.3390/data5040091</a></li>
+<li id="ref10">Rossi A, Da Pozzo E, Menicagli D et al. Multilevel Monitoring of Activity and Sleep in Healthy people. <i>PhysioNet</i> (2020). <a href="https://doi.org/10.13026/cerq-fc86">10.13026/cerq-fc86</a></li>
+<li id="ref11">Furberg R, Brinton J, Keating M et al. Crowd-Sourced Fitbit Datasets 03.12.2016-05.12.2016. <i>Zenodo</i> (2016). <a href="https://doi.org/10.5281/zenodo.53894">10.5281/zenodo.53894</a></li>
+<li id="ref12">Gneiting T, Raftery AE. Strictly Proper Scoring Rules, Prediction, and Estimation. <i>Journal of the American Statistical Association</i> (2007). <a href="https://doi.org/10.1198/016214506000001437">10.1198/016214506000001437</a></li>
+<li id="ref13">Koenker R, Bassett G. Regression Quantiles. <i>Econometrica</i> (1978). <a href="https://doi.org/10.2307/1913643">10.2307/1913643</a></li>
+<li id="ref14">Romano Y, Patterson E, Candès EJ. Conformalized Quantile Regression. <i>arXiv</i> (2019). <a href="https://doi.org/10.48550/arxiv.1905.03222">10.48550/arxiv.1905.03222</a></li>
+<li id="ref15">Collins GS, Moons KGM, Dhiman P et al. TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods. <i>BMJ</i> (2024). <a href="https://doi.org/10.1136/bmj-2023-078378">10.1136/bmj-2023-078378</a> · Affiliation correction <a href="https://doi.org/10.1136/bmj.q902">10.1136/bmj.q902</a></li>
+<!-- end references -->
+</ol>
+<p class="note">The <a href="https://github.com/yj-yu/human-worldmodel/blob/91e8583/docs/15-source-index.md">project source index</a> records article identifiers and correction notices. References cover selected prior work and the source datasets.</p>
+<footer><a href="#abstract">Pulse forecasts during movement</a><span>20 December 2026</span></footer>
+</section>
+</main>
+</body>
+</html>
