@@ -308,3 +308,28 @@ def test_treadmill_pressure_resamples_people_without_splitting_stages(monkeypatc
         calc["compare"](obs, obs[:, 1:], obs - 8)
     if shutil.which("node"):
         assert calc["framingham"]() == [8.75, 2.94]
+
+
+@pytest.mark.parametrize("rows", [24, 32])
+def test_registered_ventricle_surfaces_are_congruent_and_measure_known_volumes(rows) -> None:
+    np = pytest.importorskip("numpy")
+    source = Path(__file__).resolve().parents[1] / "tools/evidence/ventricle.py"
+    lv = runpy.run_path(str(source))
+    indices, cells = lv["grid"](rows), lv["triangles"](rows)
+    assert indices.shape == (2, 48 * rows + 1)
+    assert len(np.unique(indices)) == indices.size
+    assert cells.shape == (48 * (2 * rows - 1), 3)
+    assert cells.max() == indices.shape[1] - 1
+    # 48-sided cone, base at y=0, apex at y=-60. Compare against the
+    # analytic polygon area times h/3 rather than another tetrahedron sum.
+    a = 2 * np.pi * np.arange(48) / 48
+    t = np.arange(1, rows + 1)[:, None] / rows
+    surface = np.stack((25 * t * np.cos(a), 60 * (t - 1) + a * 0, 25 * t * np.sin(a)), axis=2)
+    points = np.vstack(([0, -60, 0], surface.reshape(-1, 3)))
+    expected = 24 * 25**2 * np.sin(2 * np.pi / 48) * 20 / 1000
+    assert abs(lv["volume"](points, cells)) == pytest.approx(expected)
+    surfaces = np.stack((points, points * 1.1))
+    aligned = lv["register"](surfaces[:, :, [2, 0, 1]] + [27, -4, 120])
+    assert np.allclose(surfaces, aligned)
+    assert abs(lv["volume"](aligned[1], cells)) == pytest.approx(expected * 1.1**3)
+    assert lv["mean_sd"]("− 5.93 ± 3.82") == [-5.93, 3.82]

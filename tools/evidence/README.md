@@ -487,3 +487,38 @@ The walking response cannot model pressure changes caused by other activities. W
 **Other evidence.** In a secondary group-level check, [Spartano et al. 2016](https://doi.org/10.1161/JAHA.115.002821) report stage-2 means in the Framingham Offspring Study (1,231 participants, same cohort at both visits). We applied the locked model to published mean resting pressures. At the midpoint of the second 3-minute Bruce stage (1.7 mph / 10% followed by 2.5 mph / 12%), the simulated pressure exceeded the published means by 8.75 and 2.94 mmHg. We omitted the unspecified lead-in warm-up, using the exponential solution at 4.5 min of programmed stages. The second visit was about 20 years later at mean age 58, outside the age range used for development. This checks two means with protocol differences. It yields no estimate of individual accuracy.
 
 The abstracts of [Gifford et al.](https://pubmed.ncbi.nlm.nih.gov/42841592/) and [Marôco](https://pubmed.ncbi.nlm.nih.gov/39988582/) address population and subgroup differences in submaximal exercise BP. The Gifford study also uses NHANES. We have no independent replication from those papers. [Petek et al.](https://pubmed.ncbi.nlm.nih.gov/34819243/) report different workload slopes in athletes. No universal physiological constant, treatment target or training recommendation follows from the 10 mmHg/net MET comparator or our fitted coefficient.
+
+## Left ventricular geometry and cyclic volume
+
+The reference geometry and the time course come from **different sources**. No participant is matched across them. Each derivative below uses [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+- [Cho Kim, Lamata, Puyol-Antón, King & Lewandowski (2021), v3](https://doi.org/10.6084/m9.figshare.14933463.v3) shared reconstructed left ventricle surfaces, label tables and sector correspondences derived from short-axis cardiac MRI. [The associated methods paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC9810537/) describes their truncation near the base. This analysis takes the coordinates in mm and uses one static shape per file. The shape alone cannot establish heart rate or systolic function.
+- [Yan et al. (2021), Fig. 3 and Table 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC7993470/) supply a separate volume-time illustration and control summary statistics. The build reads 39 points at 20–780 ms on the upper black curve from the original PDF. These are **approximate graphical readings**, not raw frames. The paper does not identify this trace as a mean. The curve ranges from about 43 to 127 mL. The 52 controls had mean LVEF 70.8 ± 4.9% and heart rate 69.2 ± 11.3 bpm. Only the table's peak longitudinal shortening magnitude (15.13%) informs deformation.
+- [Hofrichter et al. (2021), Table 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC8302535/) report 2D speckle tracking echo in young controls (n = 20) and athletes. The animation uses the magnitudes of the two control means, 6.32° at the base and 5.93° near the apex. Table 2 and the narrative use opposite signs. We use the directions in their acquisition criteria, clockwise at the base and counterclockwise at the apex as viewed from the apex. The publication did not measure these angles in either mesh cohort or the CMR example.
+
+### Processing the two mesh sets
+
+The build excludes the union of files flagged in each cohort's `anomaly.txt` and `apex_manual.txt`. This transparent file-based choice yields different counts from the paper's exclusions. The heart failure group is outside this synthetic adult view. The build verifies the VTK cell order in every used file and checks the two labelled surfaces and rims against the shared topology. The YHC epicardial label selection lacks cell 454 (zero-based). The original cell remains in the VTK file. Its vertices match the paired endocardial patch plus 25, as do all other epicardial triangles. The closed rim for calculating cavity volume is a fan to the inner rim centroid.
+
+| Cohort, age in original dataset | Used / supplied | Mean ± SD of individual cavity volumes, mL | P10 / median / P90, mL | Cavity in registered mean mesh, mL |
+|---|---:|---:|---:|---:|
+| UKBB, 61.4 ± 7.5 y | 4,111 / 4,113 | 126.67 ± 29.61 | 91.86 / 123.27 / 165.66 | 125.22 |
+| YHC, 26.4 ± 2.1 y | 221 / 225 | 126.25 ± 29.03 | 91.93 / 119.89 / 165.80 | 124.61 |
+
+Cavity volume is a signed tetrahedron sum with the winding corrected per dataset. Rigid alignment uses the endocardial pole, rim centroid and first sector. Each included shape has equal weight, with no size normalization. Volumes of the registered mean and means of volumes differ because volume is nonlinear in the coordinates. The browser receives two mean surfaces quantized to 0.01 mm and summary statistics. Quantization changes each mean cavity volume by under 0.01 mL. These geometrical checks do not address segmentation error. The samples, acquisition and reconstruction differ, so differences between the two templates cannot be attributed to aging.
+
+### Reproduce
+
+Use Python 3.11+ with NumPy, Pillow and pypdf. The mesh archive is about 320 MB. Run in a temporary directory outside your checkout, with `repo` pointing to the checkout. The generator verifies all five SHA-256 digests and checks the table and diagram layout before extraction.
+
+```sh
+for id in 28852464 28852527
+do
+    curl --fail --location "https://ndownloader.figshare.com/files/$id" -o "$id.zip"
+done
+for filename in PMC7993470.1.xml PMC7993470.1.pdf PMC8302535.1.xml
+do
+    curl --fail --location "https://pmc-oa-opendata.s3.amazonaws.com/${filename%.*}/$filename" -o "$filename"
+done
+python "$repo/tools/evidence/ventricle.py" . --check
+```
