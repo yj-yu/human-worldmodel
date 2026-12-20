@@ -1244,3 +1244,118 @@ for (const q of [
 ]) {
   assert.equal(parse(q).ok, false, q);
 }
+
+{
+  const { ScenarioFile: F } = globalThis.HWMStudio;
+  const regular = Array(5).fill(6),
+    variable = [8, 4, 8, 4, 6];
+  const prior = e('sleep', 0, { earlier: variable.slice(0, -1), amount: 6 });
+  const nights = D.sleepSeries(variable);
+  eq(nights[0].wake, afterNight);
+  for (let i = 1; i < nights.length; i++) {
+    eq(nights[i].bed, D.sleepStep(nights[i - 1].wake, 24 - variable[i], false));
+    eq(nights[i].wake, D.sleepStep(nights[i].bed, variable[i], true));
+  }
+  const apple = e('meal', 0, { amount: 75, drinkRate: 2.5 });
+  const priorTrace = D.plan(p, [prior, apple]),
+    stableTrace = D.plan(p, [e('sleep', 0, { earlier: regular.slice(0, -1), amount: 6 }), apple]);
+  eq(priorTrace.data.pressure[0], nights.at(-1).wake * 100);
+  assert.notEqual(priorTrace.data.pressure[0], stableTrace.data.pressure[0]);
+  for (const key of ['hr', 'insulin', 'glucose']) assert.deepEqual(priorTrace.data[key], stableTrace.data[key]);
+  const copy = D.check([prior])[0];
+  copy.earlier[0] = 1;
+  assert.equal(prior.earlier[0], 8);
+  const a = {
+    events: [prior, apple],
+    metric: 'glucose',
+    start: 540,
+    minute: 99,
+    horizon: 0,
+    shortRun: false,
+    assumed: [],
+    pinned: [e('sleep', 0, { earlier: [8], amount: 8 }), apple],
+    person: p,
+    pair: true,
+    delta: true,
+  };
+  const data = F.parse(F.serialize(a));
+  assert.deepEqual(data.events, a.events);
+  assert.deepEqual(data.reference, a.pinned);
+  for (const earlier of [null, [], [true], [13], [-1], ['7'], {}, new Array(1), Array(14).fill(7)]) {
+    assert.throws(() => e('sleep', 0, { earlier }), /sleepLog/);
+    assert.throws(() => F.parse(JSON.stringify({ ...data, events: [{ ...prior, earlier }, apple] })));
+  }
+  assert.throws(() => e('coffee', 0, { earlier: [8] }));
+  assert.throws(() => D.sleepSeries(Array(15).fill(8)), /sleepLog/);
+  assert.throws(() => D.sleepSeries([]), /sleepLog/);
+  assert.equal(D.sleepSeries(Array(14).fill(8)).length, 14);
+  const long = parse('5일간 6시간씩 자고 포도당 음료 75g을 5분 동안 마시고 30분 후 혈당');
+  assert.deepEqual(long.events, [e('sleep', 0, { amount: 6, earlier: [6, 6, 6, 6] }), apple]);
+  assert.equal(long.inspect, 35);
+  for (const text of [
+    '일주일 동안 매일 5시간씩 자고 10분 걷기',
+    'for the past 7 nights, I slept 5 hours and walked 10 minutes',
+    'slept 5 hours a night for 7 nights, 10min walk',
+  ]) {
+    const plan = parse(text);
+    assert.deepEqual(plan.events[0], e('sleep', 0, { amount: 5, earlier: Array(6).fill(5) }), text);
+    assert.equal(plan.events[1].duration, 10, text);
+  }
+  for (const text of ['수면 기록 8/4/8/4/6시간', 'sleep log 8,4,8,4,6h'])
+    assert.deepEqual(parse(text).events, [prior]);
+  for (const text of [
+    '15일간 7시간씩 자고 걷기',
+    '수면 기록 8/14/6시간',
+    '수면 기록 6/5/7시간, 수면 6시간',
+    '수면 기록 6/5/7시간, 약 복용',
+    'sleep log 4/7/5h and skip sleep',
+    'slept 5h for 0 nights',
+    '5일간 5시간 70분씩 잤어',
+  ])
+    assert.equal(parse(text).ok, false, text);
+  for (const text of ['수면과 혈당 연구', 'sleep and glucose']) assert.equal(parse(text).panel, 'study');
+}
+
+require('../src/human_worldmodel/studio3d/assets/hwm_sleep_glucose_data.js');
+require('../src/human_worldmodel/studio3d/assets/hwm_sleep_glucose.js');
+{
+  const { SleepGlucose: G, SleepGlucoseData: R } = globalThis.HWMStudio;
+  assert.equal(G.replay({ group: 0 }), null);
+  assert.deepEqual(
+    R.groups.map((g) => g.n),
+    [15, 18, 15],
+  );
+  assert.equal(R.p.glucose, 0.87);
+  assert.equal(R.p.insulin, 0.68);
+  assert.ok(R.contrasts.insulin.maeModel > R.contrasts.insulin.maeZero);
+  for (const signal of [0, 1])
+    for (const cycle of [0, 1])
+      for (const group of [1, 2]) {
+        const trial = G.replay({ signal, cycle, group, reading: 4 });
+        assert.equal(trial.minute, 120);
+        assert.equal(trial.metric, signal ? 'insulin' : 'glucose');
+        assert.deepEqual(trial.events[1], trial.pinned[1]);
+        assert.equal(trial.events[0].earlier.length, cycle ? 13 : 6);
+        assert.equal(trial.events[0].amount, 6);
+        assert.equal(trial.pinned[0].amount, 8);
+        assert.ok(trial.pinned[0].earlier.every((h) => h === 8));
+        for (const [k, schedule] of [trial.pinned, trial.events].entries()) {
+          const plan = D.plan(R.person, schedule, 120, 540);
+          const obs = R.times.map((t) => plan.data[trial.metric][t] / (signal ? 1 : 18.0182));
+          const result = R.models[k][trial.metric];
+          assert.deepEqual(
+            obs.map((v) => Number(v.toFixed(3))),
+            result.curve,
+          );
+          assert.equal(
+            Number(
+              obs
+                .slice(1)
+                .reduce((acc, v, i) => acc + ((v + obs[i]) * (R.times[i + 1] - R.times[i])) / 2, 0)
+                .toFixed(2),
+            ),
+            result.auc,
+          );
+        }
+      }
+}

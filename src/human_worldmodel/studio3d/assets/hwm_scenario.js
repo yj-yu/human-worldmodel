@@ -18,6 +18,12 @@
   // Compare with bounded, normalized solver output. Reject ignored fields,
   // implicit type conversions, extra nested objects and omitted quantities.
   function same(input, canonical) {
+    if (Array.isArray(canonical))
+      return (
+        Array.isArray(input) &&
+        input.length === canonical.length &&
+        canonical.every((value, i) => input[i] === value)
+      );
     if (!record(canonical)) return input === canonical;
     return (
       record(input) &&

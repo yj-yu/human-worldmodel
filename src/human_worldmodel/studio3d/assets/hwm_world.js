@@ -111,6 +111,10 @@
         'Specify walking, running, cycling or resistance exercise.',
       ),
       sleepHours: t('전날 수면 시간을 지정하세요.', 'Specify hours slept the previous night.'),
+      sleepLog: t(
+        '수면 기록은 1~14일, 매일 0~12시간까지 지정할 수 있습니다.',
+        'Use 1–14 nights and 0–12 hours per night.',
+      ),
       sleepCount: t('전날 수면은 한 번만 지정할 수 있습니다.', 'Enter prior sleep once.'),
       overlap: t(
         '운동끼리 또는 같은 종류의 활동끼리는 시간을 겹칠 수 없습니다.',
@@ -343,6 +347,7 @@
     return `<div class="w-fields">
       ${e.kind === 'sleep' ? '' : `<label class="w-row">${t('시작 시각', 'Start time')} <span id="w-next-day">${start + e.at >= 1440 ? t('다음 날', 'Next day') : ''}</span><input type="time" id="w-event-clock" value="${clock(start + e.at)}" required></label>`}
       ${rangeInput('amount', amountLabel, spec, Number(e.amount.toFixed(3)), eUnit(e.kind))}
+      ${e.kind === 'sleep' ? btn('sleep-log', t('지난 수면 기록', 'Past nights'), icon('sleep', 14) + t('여러 날 수면 편집', 'Edit more nights') + icon('more', 14), 'w-log-edit') : ''}
       ${'grade' in e ? rangeInput('grade', t('오르막 경사', 'Uphill grade'), D.grade, Number(e.grade.toFixed(2))) : ''}
       ${e.drinkRate ? rangeInput('duration', t('마시는 시간', 'Drinking time'), { min: 1, max: 120, step: 1 }, e.duration, t('분', 'min')) : e.kind === 'meal' ? rangeInput('duration', t('먹는 시간', 'Eating time'), { min: 0, max: 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분은 기본 식사 곡선을 사용합니다. 시간을 정하면 그동안 나누어 먹습니다.', 'Use 0 for the default meal curve. A specified time spreads intake evenly.')}</small>` : e.kind === 'coffee' ? rangeInput('duration', t('마시는 시간', 'Drinking time'), { min: 0, max: 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분이면 한 번에, 나머지는 일정한 속도로 마십니다.', 'Zero models one dose. Otherwise the drink is consumed evenly.')}</small>` : e.duration ? rangeInput('duration', t('지속 시간', 'Duration'), { min: 1, max: D.maxDuration(e.kind) }, e.duration, t('분', 'min')) : ''}
       ${e.kind === 'ergometer' ? pedaling(e, t) : ''}
@@ -962,7 +967,7 @@
         if (!plan.ok) return message(errorText(plan.error, st.l));
         if (plan.keep && ['lv-lab', 'lung-lab', 'gastric-lab', 'sleep-lab'].includes(plan.view)) {
           $('prompt').value = '';
-          return panels.open(plan.view);
+          return panels.open(plan.view, plan.panel);
         }
         if (append) {
           if (!plan.events.length || plan.start !== st.start)
@@ -1168,17 +1173,18 @@
       query(host, '.w-right').scrollTop = 0;
       toast(st.l.eventName(event.kind) + t('만 뺀 일정과 비교합니다.', ' excluded from the reference.'));
     }
-    function compareSleep({ events, minute }) {
+    function compareSleep({ events, minute, pinned = null, metric = 'pressure' }) {
       remember();
       message('');
       st.referencePerson = null;
-      st.pinned = clone(st.events);
+      st.pinned = pinned ?? clone(st.events);
+      if (pinned) Object.assign(st, { start: 540, horizon: 0, shortRun: false });
       Object.assign(st, {
         events,
         minute,
         editing: -1,
         example: null,
-        metric: 'pressure',
+        metric,
         part: null,
         focus: -1,
         assumed: [],
@@ -1189,6 +1195,13 @@
       compute();
       tab(compact.matches ? 'results' : 'entry');
       query(host, '.w-right').scrollTop = 0;
+      if (pinned)
+        return toast(
+          t(
+            '오전 9시 포도당 음료와 두 수면 일정을 비교합니다. 실행 취소로 복원하세요.',
+            'Comparing two sleep schedules with the same 09:00 glucose drink. Undo to restore.',
+          ),
+        );
       toast(
         t(
           '수면 시간만 변경했습니다. 실행 취소로 복원하세요.',
@@ -1316,6 +1329,7 @@
       if (panels?.command(k, node)) return;
       if (k.startsWith('zoomtime-')) chartAction(k.slice(9));
       else if (k.startsWith('omit-')) omit(Number(k.slice(5)));
+      else if (k === 'sleep-log') panels.open('sleep-lab', 'history');
       else if (k === 'pair-choose') panels.open('metric-menu');
       else if (k.startsWith('report-go-')) {
         const key = k.slice(10);

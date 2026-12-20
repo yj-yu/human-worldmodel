@@ -151,6 +151,18 @@
       if (kind !== 'heat' || !within(changes[key], climate[key])) throw new RangeError(key);
       e[key] = changes[key];
     }
+    if (changes.earlier !== undefined) {
+      if (
+        kind !== 'sleep' ||
+        !Array.isArray(changes.earlier) ||
+        changes.earlier.length < 1 ||
+        changes.earlier.length >= maxNights
+      )
+        throw new RangeError('sleepLog');
+      // Materialize even sparse arrays so missing nights can't be skipped.
+      e.earlier = [...changes.earlier];
+      if (!e.earlier.every((h) => within(h, events.sleep))) throw new RangeError('sleepLog');
+    }
     if (changes.rpm !== undefined) {
       if (kind !== 'ergometer' || !within(changes.rpm, rpm)) throw new RangeError('rpm');
       e.rpm = changes.rpm;
@@ -658,7 +670,8 @@
 
   // Process S on [0, 1]. Relative homeostatic drive only. Sleep stages,
   // circadian timing and EEG amplitudes are not inferred from this state.
-  const sleepStart = 0.71;
+  const sleepStart = 0.71,
+    maxNights = 14;
   function sleepStep(value, hours, asleep) {
     if (
       !Number.isFinite(value) ||
@@ -671,6 +684,20 @@
       throw new RangeError('sleepStep');
     if (hours === 0) return value;
     return asleep ? value * Math.exp(-hours / 4.2) : 1 - (1 - value) * Math.exp(-hours / 18.2);
+  }
+
+  // Oldest night first. With fixed wake times, today's sleep length
+  // determines the awake interval since yesterday's wake (24 - h).
+  // No engine for accumulating multi-night cardiometabolic effects.
+  function sleepSeries(nights) {
+    if (!Array.isArray(nights) || !nights.length || nights.length > maxNights) throw new RangeError('sleepLog');
+    let wake;
+    return [...nights].map((hours, i) => {
+      if (!within(hours, events.sleep)) throw new RangeError('sleepLog');
+      const bed = i ? sleepStep(wake, 24 - hours, false) : sleepStart;
+      wake = sleepStep(bed, hours, true);
+      return { hours, bed, wake };
+    });
   }
 
   function simulate(person, list, n, start, v = {}, walkAdjustment = 0, cycleAdjustment = 0) {
@@ -686,7 +713,9 @@
       coffee = by('coffee'),
       hot = by('heat'),
       tension = by('stress');
-    const hours = by('sleep')[0]?.amount ?? 8;
+    const prior = by('sleep')[0];
+    const hours = prior?.amount ?? 8;
+    const nights = [...(prior?.earlier ?? []), hours];
     const loss = positive(8 - hours);
     const capacity = fitness - 3.5;
     const hrMax = 208 - 0.7 * age + (v.maxHr ?? 0);
@@ -721,7 +750,7 @@
       }
       if (heat.required > heat.capacity) flags.add('evaporation');
     }
-    if (hours < 3 || hours > 10) flags.add('sleep');
+    if (nights.some((h) => h < 3 || h > 10)) flags.add('sleep');
     if (list.some((e) => e.at + (e.duration || 0) + 120 > n)) flags.add('tail');
     if (coffee.reduce((m, e) => m + e.amount, 0) > 400 || drinks.reduce((m, e) => m + e.amount, 0) > 4000)
       flags.add('intake');
@@ -741,7 +770,7 @@
       absorbed = 0;
     let pulse = hr + loss * 0.7,
       extra = 0;
-    const priorPressure = sleepStep(sleepStart, hours, true);
+    const priorPressure = sleepSeries(nights).at(-1).wake;
     for (let t = 0; t <= n; t++) {
       let concentration = 0;
       for (const e of coffee)
@@ -1051,6 +1080,8 @@
     thermalAt,
     sleepStart,
     sleepStep,
+    sleepSeries,
+    maxNights,
     heatBalance,
     sweatTarget,
     sweatLimit,

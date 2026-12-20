@@ -2107,3 +2107,87 @@ def test_sleep_replay_keeps_aggregate_clock_separate_and_previews_before_applyin
     page.wait_for_selector("#sl-stage canvas:visible")
     assert page.get_attribute("[data-sl=tab0]", "aria-pressed") == "true"
     page.keyboard.press("Escape")
+
+
+def test_sleep_history_and_glucose_replay(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def step(k):
+        page.locator(f'[data-sl="{k}"]:visible').first.click()
+
+    def pick(k):
+        page.locator(f'[data-sg="{k}"]:visible').first.click()
+
+    def click(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    def prompt(text):
+        page.fill("#w-prompt", text)
+        page.press("#w-prompt", "Enter")
+
+    page.set_viewport_size({"width": 1280, "height": 800})
+    prompt("수면과 혈당 연구")
+    page.wait_for_selector("#sg-chart:visible")
+    assert page.inner_text("#sg-change") == "+71.02"
+    assert page.inner_text("#sg-contrast") == "+45.27"
+    pick("cycle1")
+    pick("signal1")
+    assert "1856.95" in page.inner_text("#sg-contrast")
+    assert page.locator(".sg-pillars div").count() == 14
+    pick("group0")
+    assert page.is_disabled("[data-w=sleep-apply]")
+    pick("group1")
+    assert "1472.07" in page.inner_text("#sg-contrast")
+    pick("group2")
+    pick("signal0")
+    pick("reading4")
+    assert page.evaluate(diag + ".minute") == 45
+    page.set_viewport_size({"width": 320, "height": 568})
+    assert page.evaluate("""() => [...document.querySelectorAll('#w-sleep,.w-dialog-body,#sl-side,#sl-study,.sg-samples')]
+        .every(e=>e.scrollWidth<=e.clientWidth+1)""")
+    click("sleep-apply")
+    assert page.evaluate(diag + ".metric") == "glucose"
+    assert page.evaluate(diag + ".minute") == 120
+    assert page.evaluate(diag + ".paired")
+    page.set_viewport_size({"width": 1290, "height": 800})
+    click("edit-0")
+    click("sleep-log")
+    assert page.input_value("#sl-hours") == "6"
+    assert page.locator("#sl-nights button").count() == 14
+    assert page.is_disabled("[data-sl=older]")
+    step("night12")
+    assert page.input_value("#sl-hours") == "4"
+    page.fill("#sl-hours", "9")
+    assert page.inner_text("#sl-diff-glucose").strip("0.−-+") == ""
+    assert page.inner_text("#sl-diff-pressure").strip("0.−-+") != ""
+    step("hours3")
+    assert page.is_disabled("[data-w=sleep-apply]")
+    step("log2")
+    step("older")
+    step("night2")
+    page.fill("#sl-hours", "3.5")
+    assert page.locator("#sl-nights button").count() == 6
+    assert (
+        page.evaluate("document.querySelector('#sl-nights').children[2].innerText")
+        == "3.5"
+    )
+    click("sleep-apply")
+    assert page.evaluate(diag + ".metric") == "pressure"
+    click("undo")
+    assert page.evaluate(diag + ".minute") == 120
+    click("undo")
+    assert page.evaluate(diag + ".minute") == 45
+    prompt("수면 기록 8/4/8/4/6시간, 뇌파 보여줘")
+    page.wait_for_selector("#sl-hours")
+    assert page.locator("#sl-nights button").count() == 5
+    step("tab0")
+    page.wait_for_selector("#sl-stage canvas:visible")
+    page.keyboard.press("Escape")

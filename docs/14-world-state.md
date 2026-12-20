@@ -78,6 +78,26 @@ or type **show sleep stages**. The two time axes are independent.
   sleep stages** opens this tab. Scenario edits never change the EEG data.
   The pressure index omits circadian phase. Pulse and insulin sensitivity
   responses are illustrative and are not validated by the EEG comparison.
+- **Scenario** also accepts up to 14 nights. Click a bar to change that
+  night. Plus adds one earlier night of 8 hours and minus removes the oldest.
+  **Reset** restores the open scenario. The five-night shortcuts load 6 h
+  each night or 8, 4, 8, 4, 6 h. Type **I slept 6 hours a night for 5 nights,
+  then drank 120 mg caffeine** or **sleep log 8/4/8/4/6h, 15 min walk**.
+  Scenario files store the earlier durations in order in `sleep.earlier`
+  when specified. The most recent night remains `sleep.amount`. Only the
+  sleep pressure process carries across nights.
+- **Glucose**, also opened with **sleep and glucose**, compares the simulator
+  with glucose and insulin concentrations in 48 participants randomized to
+  three sleep schedules. Select either five-night block, switch groups and
+  pick a blood sample. Error bars are standard errors, confidence intervals
+  refer to the published total areas. The study found no significant
+  group-by-day interaction for either area. In a separate study in 11 men the
+  model substantially underestimated the glucose area change (+15 vs +88
+  mmol·min/L). The two checks use different designs. **Compare with 8 h in 3D**
+  transfers only the selected protocol and sample time, keeping your body
+  profile. Both bodies receive the same glucose drink at 09:00. The control
+  sleeps 8 h each night. The model treats time in bed as hours asleep.
+  **Undo** restores the prior event schedule and reference.
 
 See [data, exclusions, electrode placement and the scoring protocol](../tools/evidence/SLEEP.md).
 Derived from Sleep-EDF Expanded v1.0.0, PhysioNet, DOI 10.13026/C2X676
@@ -172,7 +192,7 @@ The early walking option increases modeled glucose disposal near the onset of wa
 - With default settings, sweat follows the exercise approximation in [respiratory_renal.py](../src/human_worldmodel/plugins/respiratory_renal.py) plus a temperature term with lag. The displayed water change is recorded water absorbed with an 18-minute time constant minus extra sweat. It excludes unlogged fluid, basal losses, urine, water in food and coffee, electrolytes and acclimation. It cannot measure total hydration.
 - Caffeine uses linear superposition of the oral Bateman function in [pkpd.py](../src/human_worldmodel/biology/pkpd.py) with default absorption rate 2.2/h, bioavailability 0.99, volume 0.65 L/kg and half-life five hours. The profile allows varying absorption from 1.5 to 10/h and half-life from 3 to 8 h. These are scenario parameters. The 6/h shortcut is based on the [Chiang Mai group curve](../tools/evidence/README.md#oral-coffee-and-time-to-peak). No genotype, organ impairment, drug interactions or tolerance are inferred.
 - A coffee event defaults to a bolus. A duration of 1–120 min distributes the same amount uniformly. For a drink lasting *d* hours, replace each exp(−kt) term in the Bateman formula with exp(−k × max(0, t−d)) × (1 − exp(−k × min(t, d))) / (kd). The response during consumption includes only the fraction consumed. All overlapping concentration tails add. The bolus peak is at ln(ka/ke)/(ka−ke) hours with ke = ln(2)/half-life. The prompt `100 mg coffee over 20 min, then walk 30 min` starts the walk at minute 20. The automatic window extends to 12 hours after the last coffee starts, within the 24-hour limit.
-- Sleep pressure uses an illustrative exponential homeostatic process S, with time constants 4.2 hours asleep and 18.2 hours awake. The previous night starts at a fixed relative drive of 0.71. The schedule assumes wakefulness throughout. This is an abstract drive, independent of caffeine, not a fatigue, sleep quality or performance measurement.
+- Sleep pressure uses an illustrative exponential homeostatic process S, with time constants 4.2 hours asleep and 18.2 hours awake. The first recorded bedtime starts at a fixed relative drive of 0.71. The wake interval before each subsequent night is 24 h minus that night's duration, giving a constant wake time. The simulated day after the final night assumes wakefulness throughout. This is an abstract drive, independent of caffeine, not a fatigue, sleep quality or performance measurement.
 
 The sensitivity calculation varies insulin sensitivity (±27%), gastric emptying (±22%), estimated maximal heart rate (±10 bpm), movement cost (±12%), heart-rate and uptake time constants (±25%), sympathetic response (±35%), cardiac output slope (±1.5 within 3.3–7 L/L), caffeine half-life (±2 h around the selected value), sweating (±35%) and the walking increment to breathing frequency (±4 breaths/min). Intervals are design choices, not empirically estimated distributions.
 

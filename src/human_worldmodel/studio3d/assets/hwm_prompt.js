@@ -563,6 +563,52 @@
     return { event, assumptions };
   }
 
+  // Recognize bounded sequences before quantity binding, and hand the
+  // final night back to the ordinary grammar as a single duration. All
+  // numeric input outside this clause is still checked by the parser.
+  function nightsClause(text) {
+    let count = 0,
+      earlier,
+      last;
+    const build = (values) => {
+      if (++count > 1) throw new RangeError('sleepCount');
+      D.sleepSeries(values);
+      last = values.at(-1);
+      if (values.length > 1) earlier = values.slice(0, -1);
+      return ' 수면 ' + values.at(-1) + '시간, ';
+    };
+    const repeat = (n, h) => {
+      const days = Number(n);
+      if (!Number.isInteger(days) || days < 1 || days > D.maxNights) throw new RangeError('sleepLog');
+      return build(Array(days).fill(Number(h)));
+    };
+    text = text.replace(
+      /(?:수면\s*기록|\bsleep\s*log)\s*[:=]?\s*(\d+(?:\.\d+)?(?:\s*[,/]\s*\d+(?:\.\d+)?)+)\s*(?:시간|h(?:ours?)?\b)/g,
+      (_, series) => build(series.split(/[,/]/).map(Number)),
+    );
+    text = text.replace(/(?<![가-힣])(?:일주일|한\s*주)(?:간|\s*동안)?(?=\s*(?:매일|하루|\d))/g, '7일간 ');
+    text = text.replace(
+      /(?<![\d.])(?:매일\s*)?(\d+(?:\.\d+)?)\s*시간씩\s*(\d+)\s*(?:일(?:간|\s*동안|\s*연속)?|밤|박)\s*(?:잠을\s*)?(?:잤|잔다|자고|자면|자서|잔|수면)/g,
+      (_, hours, days) => repeat(days, hours),
+    );
+    text = text.replace(
+      /(?<![\d.])(?:지난\s*|최근\s*)?(\d+)\s*(?:일(?:간|\s*동안|\s*연속)|밤(?:\s*동안)?|박(?:\s*동안)?)\s*(?:매일\s*밤|매일|매번|하루(?:에)?)?\s*(?:수면\s*)?(\d+(?:\.\d+)?)\s*시간\s*(?:(\d+)\s*분\s*)?(?:씩\s*)?(?:잠을\s*)?(?:잤|잔다|자고|자면|자서|잔|수면)/g,
+      (_, days, hours, minutes = '0') => {
+        if (+minutes >= 60 || (+minutes > 0 && hours.includes('.'))) throw new RangeError('sleepLog');
+        return repeat(days, +hours + +minutes / 60);
+      },
+    );
+    text = text.replace(
+      /\b(?:sleep|slept|sleeping)\s+(?:for\s+)?(\d+(?:\.\d+)?)\s*(?:h|hrs?|hours?)\s+(?:(?:a night|per night|each night|nightly)\s+)?for\s+(?:the (?:last|past) )?(\d+)\s+(?:nights?|days?)\b/g,
+      (_, hours, days) => repeat(days, hours),
+    );
+    text = text.replace(
+      /\b(?:for\s+)?(?:the (?:past|last) )?(\d+)\s+nights?,?\s+(?:i\s+)?(?:slept|sleep|sleeping)\s+(?:for\s+)?(\d+(?:\.\d+)?)\s*(?:h|hrs?|hours?)\b/g,
+      (_, days, hours) => repeat(days, hours),
+    );
+    return { text, earlier, last };
+  }
+
   function parse(input, options = {}) {
     if (typeof input !== 'string' || !input.trim()) return fail('empty');
     if (input.length > MAX_LENGTH) return fail('long');
@@ -587,6 +633,21 @@
     // A beating heart is not a running event. Normalize only explicit
     // descriptions of this motion. Symptom language was checked above.
     text = text.replace(/심장(?:이|은)?\s*(?:어떻게\s*)?뛰는\s*(?:모습|지|걸|것|거|장면|과정)?/g, '심장 박동');
+    if (
+      /^(?:수면(?:\s*부족)?(?:과|이|에 따른|과 관련된)?\s*(?:혈당|인슐린)(?:\s*(?:반응|변화|연구|실험|자료))?(?:을|를)?(?:\s*보여\s*줘)?|(?:show (?:me )?)?sleep (?:and |restriction and )?(?:blood sugar|glucose|insulin|ogtt)(?: study| experiment)?)[?.! ]*$/.test(
+        text,
+      )
+    )
+      return {
+        ok: true,
+        start: options.start ?? 480,
+        events: [],
+        assumptions: [],
+        focus: 'glucose',
+        view: 'sleep-lab',
+        panel: 'study',
+        keep: true,
+      };
     const ventricle = beatView.test(text);
     const pulmonary = lungView.test(text);
     text = text.replace(/연동\s*운동/g, '위 수축');
@@ -601,6 +662,8 @@
     if (/[-−]\s*\d|[<>]|[\d.]+\s*(?:kcal|lbs?|kg|키로그램|칼로리|마일|mph|°\s*f|걸음|보\b)/.test(text))
       return fail('quantity');
     try {
+      const sequence = nightsClause(text);
+      text = sequence.text;
       const values = quantities(text);
       if (
         /내리막|downhill/.test(text) ||
@@ -668,6 +731,10 @@
           text.slice(token.i, token.j) +
           (text.slice(token.j, next?.i).split(/[,;+!?]|고 |뒤 |후 |and |then /)[0] || '');
         const item = build(token, at, local);
+        if (token.kind === 'sleep' && sequence.last !== undefined) {
+          if (Math.abs(item.event.amount - sequence.last) > 1e-6) return fail('sleepLog');
+          if (sequence.earlier) item.event.earlier = sequence.earlier;
+        }
         result.push(item);
         if (token.kind !== 'sleep')
           cursor =

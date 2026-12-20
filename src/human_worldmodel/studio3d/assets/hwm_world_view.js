@@ -350,6 +350,7 @@
       e.amount +
       ' ' +
       eUnit(e.kind) +
+      (e.earlier ? ' · ' + t('최근 ' + (e.earlier.length + 1) + '일', e.earlier.length + 1 + ' nights') : '') +
       (e.rpm ? ' · ' + e.rpm + ' rpm' : '') +
       (e.kind === 'heat'
         ? ' · ' + (e.humidity ?? D.climate.humidity.value) + '% RH · ' + (e.air ?? D.climate.air.value) + ' m/s'

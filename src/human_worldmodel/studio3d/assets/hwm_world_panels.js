@@ -724,7 +724,7 @@
       } else if (k === 'sleep-lab') {
         show(k, t('수면과 뇌파', 'Sleep and EEG'), S.SleepLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-sleep-dialog');
-        studyViewer = S.SleepLab.create(dialog, l, st, data === 'scenario');
+        studyViewer = S.SleepLab.create(dialog, l, st, data);
       } else if (k === 'gastric-lab') {
         show(k, t('위와 소화', 'Stomach and digestion'), S.GastricLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-gastric-dialog');

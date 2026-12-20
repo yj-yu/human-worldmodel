@@ -5,6 +5,7 @@
   const S = root.HWMStudio,
     H = S.SleepHead,
     Q = S.SleepData,
+    Study = S.SleepGlucose,
     D = S.Dynamics,
     V = S.WorldView;
   const stageColors = ['#92b3bf', '#81b3ff', '#588aec', '#5654b7', '#e9a1cc'];
@@ -28,8 +29,8 @@
   function markup({ t }) {
     return `<section id="w-sleep">
     <div class="sl-menu">
-     <div class="sl-cluster">${group('tab', [t('공개 뇌파', 'Night EEG'), t('오차 검증', 'Model check'), t('내 조건', 'Scenario')])}</div>
-     <div class="sl-cluster sl-leads">${leads()}</div>
+     <div class="sl-cluster">${group('tab', [t('공개 뇌파', 'Night EEG'), t('오차 검증', 'Model check'), t('내 조건', 'Scenario'), t('혈당 실험', 'Glucose')])}</div>
+     <div class="sl-cluster sl-leads">${leads()}</div><div class="sl-cluster" id="sl-signals"></div>
     </div>
     <div class="sl-view">
      <div id="sl-stage" role="img" tabindex="0" aria-label="${t('회전하는 3D 머리와 전극. 화살표 키로 회전하고 더하기와 빼기로 확대·축소합니다. 0으로 시점을 복원합니다.', 'Head and EEG guides in 3D. Arrow keys rotate, plus and minus zoom. Press 0 to reset.')}"></div>
@@ -50,6 +51,7 @@
       <canvas id="sl-strip" role="img"></canvas>
       <div id="sl-read"></div>
     </div>
+    <section id="sl-study" aria-label="${t('수면 일정 및 채혈 결과', 'Sleep protocol and blood samples')}" tabindex="0"></section>
     <aside id="sl-side" tabindex="0" aria-label="${t('수면과 뇌파 수치', 'Sleep and EEG values')}"></aside>
     </section>`;
   }
@@ -101,27 +103,71 @@
         <p>${t('평균 절대오차 변화', 'MAE change')} ${q.change[1]} ${t('%p', 'pp')} · ${t('개인 단위 재표집 5,000회', '5,000 participant resamples')} · 95% [${q.interval[1].join(', ')}].</p>
       </details>`;
   }
+  function displayHours(value) {
+    return String(Number(value.toFixed(2)));
+  }
+  function nightLabel(age, t) {
+    return age === 1 ? t('전날 수면', 'Previous night') : t(age + '일 전', age + ' nights ago');
+  }
+  function diary(st, t) {
+    const n = st.nights.length;
+    return `<div class="sl-diary">
+    <div><strong id="sl-total"></strong><span>${action('older', '+', t('가장 앞에 하루 추가', 'Add an earlier night'))}${action('trim', '−', t('가장 오래된 날 삭제', 'Remove oldest night'))}</span></div>
+    <div id="sl-nights" style="--sl-days:${Math.min(7, n)}">${st.nights.map((_, i) => action('night' + i, '', nightLabel(n - i, t))).join('')}</div>
+    <div class="sl-tracks"><span>${t('과거 → 전날', 'Oldest → latest')}</span><span id="sl-wake"></span></div>
+    <div class="sl-presets">${group('log', [t('전날만', 'One night'), '5 × 6 h', t('변동 5일', 'Variable × 5')])}</div>
+    </div>`;
+  }
+  function updateDiary(st, $, find, t) {
+    const n = st.nights.length,
+      total = st.nights.reduce((a, b) => a + b, 0);
+    const series = D.sleepSeries(st.nights);
+    $('total').textContent = t(
+      n + '일 · 평균 ' + (total / n).toFixed(1) + '시간',
+      n + (n === 1 ? ' night' : ' nights') + ' · ' + (total / n).toFixed(1) + ' h mean',
+    );
+    $('wake').textContent = t('기상 시 압력 ', 'At wake ') + (100 * series.at(-1).wake).toFixed(1) + '%';
+    find('older').disabled = n >= D.maxNights;
+    find('trim').disabled = n === 1;
+    for (const [i, entry] of series.entries()) {
+      const btn = find('night' + i);
+      const label =
+        nightLabel(n - i, t) +
+        ' · ' +
+        displayHours(entry.hours) +
+        ' h · ' +
+        t('기상 시 압력 ', 'Wake pressure ') +
+        (100 * entry.wake).toFixed(1) +
+        '%';
+      btn.setAttribute('aria-pressed', String(i === st.day));
+      btn.title = label;
+      btn.setAttribute('aria-label', label);
+      btn.innerHTML = `<span style="--sl-fill:${(entry.hours / 12) * 100}%"></span>${displayHours(entry.hours)}`;
+    }
+  }
+
   function scenario(st, l) {
     const { t, name } = l;
     const full = st.other.length >= D.maxEvents;
     return `<div class="sl-flag">${t('전신 시나리오 · 모의값', 'BODY SCENARIO · SIMULATION')}</div>
-    <h3>${t('전날 얼마나 잤나요?', 'Hours of sleep last night')}</h3>
-    <p>${t('하루의 시작을 기상 시각으로 봅니다. 수면 시간을 바꿔도 다른 일정은 그대로입니다.', 'The scenario starts at waking. Changing prior sleep keeps all other events in place.')}</p>
-    <div class="sl-divider"><label for="sl-hours">${t('전날 수면', 'Previous night')}</label><span><input type="number" id="sl-hours" value="${st.hours}" min="0" max="12" step=".1" inputmode="decimal"> ${t('시간', 'h')}</span></div>
+    <h3>${t('수면 시간 바꾸기', 'Change sleep duration')}</h3>
+    <p>${t('최대 14일의 기록을 바꿔 마지막 기상 후의 상태를 봅니다. 매일 일어나는 시각은 같습니다.', 'Set up to 14 nights with a fixed wake time. Explore the day after the last night.')}</p>
+    ${diary(st, t)}
+    <div class="sl-divider"><label for="sl-hours">${nightLabel(st.nights.length - st.day, t)}</label><span><input type="number" id="sl-hours" value="${displayHours(st.nights[st.day])}" min="0" max="12" step=".1" inputmode="decimal"> ${t('시간', 'h')}</span></div>
     <input type="range" id="sl-duration" value="${st.hours}" min="0" max="12" step=".1" aria-label="${t('수면 시간', 'Hours of sleep')}">
     <div class="sl-scale"><span>0 h</span><span>6 h</span><span>12 h</span></div>
     <div class="sl-age">${group(
       'hours',
       [4, 6, 8, st.before].map((n, i) => (i === 3 ? t('현재', 'Reset') : n + ' h')),
     )}</div>
-    <table class="sl-table"><thead><tr><th id="sl-clock"></th><th>${st.before} h</th><th id="sl-picked"></th><th>Δ</th></tr></thead>
+    <table class="sl-table"><thead><tr><th id="sl-clock"></th><th>${t('현재', 'Current')}</th><th id="sl-picked"></th><th>Δ</th></tr></thead>
      <tbody>${['pressure', 'hr', 'glucose', 'insulin'].map((k) => `<tr><th>${name(k)} <small>${V.unit(k)}</small></th><td id="sl-orig-${k}"></td><td id="sl-after-${k}"></td><td id="sl-diff-${k}"></td></tr>`).join('')}</tbody></table>
      <p class="sl-warning" id="sl-warning" role="status"></p>
      <button class="sl-apply" data-w="sleep-apply" type="button">${V.icon('pair', 16)}${t('전신에 적용하고 비교', 'Apply and compare')}</button>
      <p>${full ? t('현재 일정에 새 조건을 추가할 공간이 없습니다.', 'No room for a new event.') : t('기존 일정을 비교 기준으로 고정합니다. 실행 취소로 되돌릴 수 있습니다.', 'Pins the current scenario as the reference. Use Undo to restore it.')}</p>
-     <div class="sl-call">${t('수면 압력은 상대적인 모형 값입니다. 서파 전력이나 졸음의 확률이 아닙니다. 심박수와 인슐린 민감도 변화량에는 가정이 들어갑니다.', 'Sleep pressure is a relative index. It does not measure EEG power or the probability of drowsiness. Pulse and insulin sensitivity effects are assumptions.')}</div>
+     <div class="sl-call">${t('여러 날의 기록은 수면 압력에 반영됩니다. 심박수와 인슐린 민감도는 마지막 밤에만 연동한 가정입니다. 압력은 서파 전력이나 졸음의 확률이 아닙니다.', 'Earlier nights affect sleep pressure only. Pulse and insulin sensitivity are assumptions based on the last night. Pressure does not measure EEG power or drowsiness probability.')}</div>
      <details><summary>${t('계산 범위', 'Model scope')}</summary>
-     <p>${t('수면 시작 시 71%, 수면 중 4.2시간의 시정수로 0에 접근하고 깨어 있을 때 18.2시간의 시정수로 100%에 접근합니다. 낮잠·생체시계·야간 각성은 적용하지 않습니다.', 'Pressure starts at 71% at bedtime. It falls toward 0 with a 4.2 h time constant during sleep and rises toward 100% over a time constant of 18.2 h awake. No naps, circadian phase or night awakenings.')}</p>
+     <p>${t('첫날 잠들 때 71%, 수면 중 4.2시간의 시정수로 0에 접근하고 깨어 있을 때 18.2시간의 시정수로 100%에 접근합니다. 낮잠·생체시계·야간 각성은 적용하지 않습니다.', 'Pressure starts at 71% at the first bedtime. It falls toward 0 with a 4.2 h time constant during sleep and rises toward 100% over a time constant of 18.2 h awake. No naps, circadian phase or night awakenings.')}</p>
      <p>${t('8시간에서 한 시간 부족할 때마다 안정 심박수에 0.7 bpm을 더하고 인슐린 민감도를 3.5%씩 낮춥니다. 개인 보정식으로 검증되지 않았습니다.', 'Per hour below 8 h the model adds 0.7 bpm to resting heart rate and reduces insulin sensitivity by 3.5%. These are unvalidated scenario rules.')}</p></details>`;
   }
   const stops = [
@@ -260,10 +306,13 @@
     const startLabel = stage.getAttribute('aria-label');
     const geo = H.geometry(),
       bd = S.Body.create(stage, { studyLayers: geo.layers, motionPixels: 175000 });
-    const base = body.events.find((e) => e.kind === 'sleep')?.amount ?? 8;
+    const prior = body.events.find((e) => e.kind === 'sleep'),
+      base = prior?.amount ?? 8;
+    const nights = [...(prior?.earlier ?? []), base];
     const st = {
       age: 0,
-      tab: scenarioTab ? 2 : 0,
+      tab: scenarioTab === 'study' ? 3 : scenarioTab ? 2 : 0,
+      trial: { signal: 0, group: 2, cycle: 0, reading: 3 },
       slot: 2,
       bin: 1,
       mode: 0,
@@ -272,6 +321,9 @@
       minute: body.minute,
       other: body.events.filter((e) => e.kind !== 'sleep'),
       before: base,
+      base: nights,
+      nights: nights.slice(),
+      day: nights.length - 1,
       hours: base,
       run: body.result.current,
       events: null,
@@ -361,12 +413,19 @@
         if (m)
           node.setAttribute(
             'aria-pressed',
-            String(m[1] === 'hours' ? [4, 6, 8, st.before][+m[2]] === st.hours : st[m[1]] === +m[2]),
+            String(
+              m[1] === 'hours'
+                ? +m[2] === 3
+                  ? st.nights.length === st.base.length && st.nights.every((h, i) => h === st.base[i])
+                  : [4, 6, 8][+m[2]] === st.nights[st.day]
+                : st[m[1]] === +m[2],
+            ),
           );
       }
       host.style.setProperty('--sl-hue', st.tab === 2 ? tints[1] : H.colors[st.lead]);
     }
     function update() {
+      if (st.tab === 3) return;
       const { tab, slot, bin, minute, lead, age } = st;
       const q = Q.cohorts[age],
         result = Q.evaluation[lead];
@@ -431,14 +490,14 @@
         label = l.name('pressure');
         unit = '%';
         text = st.run.data.pressure[minute].toFixed(1);
-        key = `<span style="color:${tints[0]}">${st.before} h · ${body.result.current.data.pressure[minute].toFixed(1)}%</span><span style="color:${tints[1]}">${st.hours} h · ${text}%</span>`;
+        key = `<span style="color:${tints[0]}">${t('현재', 'Current')} · ${body.result.current.data.pressure[minute].toFixed(1)}%</span><span style="color:${tints[1]}">${t('변경', 'Edited')} · ${text}%</span>`;
         read = t(
           '기상 후 수면 압력 · 바깥 고리와 점선은 현재 조건',
           'Sleep pressure · outer ring and dashed line are current',
         );
         strip.setAttribute('aria-label', read);
         $('clock').textContent = timeLabel;
-        $('picked').textContent = st.hours + ' h';
+        $('picked').textContent = t('변경', 'Edited');
         for (const k of ['pressure', 'hr', 'glucose', 'insulin']) {
           const pair = V.pairedValues(k, body.result.current.data[k][minute], st.run.data[k][minute]);
           $('orig-' + k).textContent = pair.before;
@@ -458,28 +517,43 @@
     }
     function preview(hours, input = false) {
       const invalid =
-        !Number.isFinite(hours) || hours < 0 || hours > 12 || Math.abs(hours * 10 - Math.round(hours * 10)) > 1e-6;
+        !Number.isFinite(hours) ||
+        hours < 0 ||
+        hours > 12 ||
+        (input && Math.abs(hours * 10 - Math.round(hours * 10)) > 1e-6);
       const full = st.other.length >= D.maxEvents;
+      if (!invalid) st.nights[st.day] = hours;
+      const changed = st.nights.length !== st.base.length || st.nights.some((h, i) => st.base[i] !== h);
       $('warning').textContent = invalid
         ? t('0~12시간, 0.1시간 단위로 입력하세요.', 'Use 0–12 hours in steps of 0.1.')
-        : hours < 3 || hours > 10
+        : st.nights.some((h) => h < 3 || h > 10)
           ? t('극단적인 수면 시간은 불확실성이 큽니다.', 'Short or long nights have higher uncertainty.')
           : '';
       $('hours').setAttribute('aria-invalid', String(invalid));
-      side.querySelector('.sl-apply').disabled = full || invalid || st.before === hours;
+      side.querySelector('.sl-apply').disabled = full || invalid || !changed;
       if (invalid) return;
-      st.hours = hours;
-      if (!input) $('hours').value = hours;
+      st.hours = st.nights.at(-1);
+      if (!input) $('hours').value = displayHours(hours);
       $('duration').value = hours;
       if (!full) {
-        st.events = D.check([D.makeEvent('sleep', 0, { amount: hours }), ...st.other]);
+        const changes = { amount: st.hours };
+        if (st.nights.length > 1) changes.earlier = st.nights.slice(0, -1);
+        st.events = D.check([D.makeEvent('sleep', 0, changes), ...st.other]);
         st.run = D.plan(body.person, st.events, body.result.current.n, body.start);
       } else {
         $('duration').disabled = $('hours').disabled = true;
         side.querySelectorAll('[data-sl^="hours"]').forEach((el) => (el.disabled = true));
       }
+      updateDiary(st, $, find, t);
       selection();
       update();
+    }
+    function revise(nights, day = nights.length - 1, focus) {
+      st.nights = nights;
+      st.day = day;
+      const offset = side.scrollTop;
+      panel(focus || 'night' + day);
+      side.scrollTop = offset;
     }
     function play(on) {
       clearInterval(timer);
@@ -499,9 +573,28 @@
         }, [710, 1800, 150][st.tab]);
       }
     }
+    function refreshStudy(focus) {
+      const section = $('study');
+      const prev = side.scrollTop;
+      const opened = [...side.querySelectorAll('details')].map((d) => d.open);
+      $('signals').innerHTML = Study.selectSignal(st.trial, l);
+      section.innerHTML = Study.chart(st.trial, l);
+      side.innerHTML = Study.side(st.trial, l);
+      if (focus) {
+        host.querySelector('[data-sg="' + focus + '"]')?.focus({ preventScroll: true });
+        side.querySelectorAll('details').forEach((d, i) => (d.open = !!opened[i]));
+        side.scrollTop = prev;
+      } else section.scrollTop = side.scrollTop = 0;
+    }
     function panel(focus) {
       play(false);
       host.dataset.page = String(st.tab);
+      if (st.tab === 3) {
+        selection();
+        host.style.setProperty('--sl-hue', tints[1]);
+        refreshStudy();
+        return;
+      }
       if (st.tab === 2)
         stage.setAttribute(
           'aria-label',
@@ -512,7 +605,7 @@
         );
       else stage.setAttribute('aria-label', startLabel);
       side.innerHTML = st.tab === 0 ? observation(st, l) : st.tab === 1 ? evaluation(st, l) : scenario(st, l);
-      if (st.tab === 2) preview(st.hours);
+      if (st.tab === 2) preview(st.nights[st.day]);
       else {
         selection();
         update();
@@ -544,6 +637,24 @@
       requestScene();
     }
     on(host, 'click', (e) => {
+      if (st.tab === 3) {
+        const hit = e.target.closest('[data-sg]')?.dataset.sg;
+        if (hit) {
+          st.trial[hit.slice(0, -1)] = Number(hit.at(-1));
+          refreshStudy(hit);
+          return;
+        }
+        const svg = e.target.closest('#sg-chart');
+        if (svg) {
+          const dim = svg.getBoundingClientRect(),
+            min = ((((e.clientX - dim.left) * 576) / dim.width - 41) / 515) * 120;
+          const times = S.SleepGlucoseData.times;
+          const index = times.reduce((i, v, j) => (Math.abs(v - min) < Math.abs(times[i] - min) ? j : i), 0);
+          st.trial.reading = index;
+          refreshStudy('reading' + index);
+          return;
+        }
+      }
       const el = e.target.closest('[data-sl]');
       if (!el) return;
       const key = el.dataset.sl,
@@ -563,7 +674,15 @@
         selection();
         requestScene(true);
       }
-      if (key.startsWith('hours')) preview([4, 6, 8, st.before][i]);
+      if (key.startsWith('hours')) {
+        if (i === 3) revise(st.base.slice(), undefined, key);
+        else preview([4, 6, 8][i]);
+      }
+      if (key.startsWith('night')) revise(st.nights, Number(key.slice(5)));
+      if (key === 'older' && st.nights.length < D.maxNights) revise([8, ...st.nights], 0);
+      if (key === 'trim' && st.nights.length > 1) revise(st.nights.slice(1), Math.max(0, st.day - 1));
+      if (key.startsWith('log'))
+        revise(i === 0 ? [st.hours] : S.SleepGlucoseData.groups[i].nights.slice(), undefined, key);
       if (key === 'out' || key === 'in') zoom(key === 'out' ? 0.83 : 1 / 0.83);
       if (key === 'reset') {
         view = initial();
@@ -676,6 +795,7 @@
       e.preventDefault();
     });
     const resize = new ResizeObserver(() => {
+      if (st.tab === 3) return;
       requestScene(true);
       plotBox = plot(strip, st, l, body);
     });
@@ -685,9 +805,11 @@
     requestScene(true);
     return {
       plan: () =>
-        st.tab === 2 && st.events && !side.querySelector('.sl-apply').disabled
-          ? { events: st.events, minute: st.minute }
-          : null,
+        st.tab === 3
+          ? Study.replay(st.trial)
+          : st.tab === 2 && st.events && !side.querySelector('.sl-apply').disabled
+            ? { events: st.events, minute: st.minute }
+            : null,
       dispose() {
         disposed = true;
         abort.abort();

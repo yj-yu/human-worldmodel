@@ -14378,3 +14378,423 @@ html[lang='ko'] .inspect-actions button {
     padding: 4.5px 3px;
   }
 }
+/* Sleep history and glucose challenge */
+#hwm-world .w-log-edit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #2f4d63;
+  color: #bad9e6;
+  padding: 8px;
+  border-radius: 8px;
+  background: #112437;
+}
+#hwm-world .w-log-edit:hover {
+  background: #224058;
+}
+.sl-diary {
+  margin: 11px 0 8px;
+  padding: 10px 11px 11px;
+  border-radius: 12px;
+  background: #0b1b2b;
+  border: 1px solid #273f55;
+}
+.sl-diary > div:first-child,
+.sl-tracks,
+.sg-caption,
+.sg-heading,
+.sg-sample,
+.sg-chart-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.sl-diary > div:first-child strong {
+  font-size: 13px;
+  color: #dceff8;
+  font-weight: 600;
+}
+.sl-diary > div:first-child span,
+.sl-presets {
+  display: flex;
+  gap: 4px;
+}
+#hwm-world .sl-diary .sl-button {
+  border-color: #314962;
+  font-size: 11px;
+  min-height: 27px;
+  min-width: 0;
+  padding: 3px;
+  flex: 1;
+}
+#hwm-world .sl-diary > div:first-child .sl-button {
+  width: 29px;
+  font-size: 15px;
+  padding-block: 0;
+}
+#hwm-world .sl-diary .sl-button:disabled {
+  opacity: 0.42;
+}
+#sl-nights {
+  margin: 6px 0;
+  display: grid;
+  grid-template-columns: repeat(var(--sl-days), minmax(0, 1fr));
+  gap: 4px;
+}
+#hwm-world #sl-nights .sl-button {
+  height: 55px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  border-color: transparent;
+  background: #162c3f;
+  color: #c0d4e5;
+  font-size: 11px;
+  border-radius: 6px;
+  padding: 4px 0;
+}
+#hwm-world #sl-nights .sl-button[aria-pressed='true'] {
+  color: #83efe1;
+  border-color: #548f93;
+  background: #133742;
+}
+#hwm-world #sl-nights .sl-button:hover {
+  background: #244762;
+  color: #fff;
+}
+#sl-nights .sl-button span {
+  display: block;
+  width: 45%;
+  max-width: 36px;
+  height: 26px;
+  position: relative;
+}
+#sl-nights .sl-button span::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  height: max(1px, var(--sl-fill));
+  background: currentColor;
+  border-radius: 3px 3px 0 0;
+}
+.sl-tracks,
+.sg-caption {
+  color: #a3bfd1;
+  font-size: 11px;
+  margin: 6px 0 9px;
+}
+.sl-tracks span:last-child {
+  color: #8de8d9;
+}
+.sl-diary + .sl-divider {
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 6px;
+}
+#w-sleep:not([data-page='3']) #sl-signals,
+#w-sleep:not([data-page='3']) #sl-study,
+#w-sleep[data-page='3'] :is(.sl-leads, .sl-view, #sl-plot) {
+  display: none;
+}
+#sl-study {
+  grid-row: 2/4;
+  grid-column: 1;
+  padding: clamp(14px, 1.5vw, 26px);
+  background: radial-gradient(ellipse at 78% 10%, #16314780, transparent 70%);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#hwm-world #sl-study h3 {
+  font-size: clamp(17px, 1.45vw, 22px);
+  font-weight: 620;
+  line-height: 1.4;
+  margin: 5px 0;
+}
+.sg-heading small {
+  font-size: 11px;
+  color: #79ebd7;
+  letter-spacing: 0.025em;
+}
+.sg-heading .sl-cluster {
+  flex-shrink: 0;
+}
+#hwm-world #sl-study .sl-button {
+  font-size: 12px;
+  padding: 5px 9px;
+}
+.sg-groups {
+  margin: 12px 0 13px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr;
+}
+.sg-pillars {
+  height: 44px;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+.sg-pillars div {
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  flex: 1;
+  height: calc(var(--hours) * 12.5%);
+  border-radius: 4px 4px 0 0;
+  color: #8af2d9;
+  background: #164149;
+  border-top: 2px solid #58c3b4;
+}
+.sg-pillars i {
+  font-style: normal;
+}
+.sg-pillars .sg-rest,
+.sg-pillars .sg-base {
+  background: #1d314c;
+  color: #bdd2fa;
+  border-color: #7e9fcc;
+}
+.sg-caption {
+  padding-bottom: 13px;
+  border-bottom: 1px solid #2c4054;
+}
+.sg-chart-title {
+  gap: 14px;
+  margin: 16px 0 9px;
+}
+.sg-chart-title strong {
+  font-weight: 600;
+  font-size: 14px;
+  margin-right: auto;
+}
+.sg-chart-title span {
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.sg-chart-title span::before {
+  content: '';
+  width: 13px;
+  border-top: 2px dashed;
+}
+.sg-chart-title span:nth-of-type(2)::before {
+  border-style: solid;
+  border-width: 1px;
+}
+#sg-chart {
+  display: block;
+  width: 100%;
+  max-width: 680px;
+  height: auto;
+  margin: 0 auto;
+  fill: #bed2df;
+  cursor: crosshair;
+  font-size: 13px;
+}
+.sg-sample {
+  margin-top: 8px;
+  color: #96b4c8;
+  font-size: 12px;
+}
+.sg-sample .sl-cluster {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  flex: 1;
+  max-width: 350px;
+}
+.sg-samples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 12px 0 7px;
+  gap: 8px;
+}
+.sg-samples > div {
+  display: grid;
+  gap: 3px;
+  border-radius: 9px;
+  background: #112637;
+  padding: 10px 13px;
+}
+.sg-samples span {
+  color: var(--sample);
+  font-size: 12px;
+}
+.sg-samples strong {
+  font-size: 19px;
+  font-weight: 580;
+  color: #eaf6ff;
+}
+.sg-samples small {
+  font-size: 11px;
+  color: #abc4d6;
+}
+#hwm-world #sl-study p {
+  color: #a3bdd1;
+  margin: 9px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+}
+#hwm-world #sl-side .sg-table th,
+#hwm-world #sl-side .sg-table td {
+  padding-inline: 4px;
+  font-size: 12px;
+}
+#hwm-world #sl-side .sg-table th:first-child {
+  width: 36%;
+}
+@media (min-width: 981px) and (min-height: 585px) {
+  #sg-chart {
+    max-width: clamp(446px, calc((100dvh - 605px) * 2.35), 600px);
+  }
+  #sl-study {
+    padding-block: 16px;
+  }
+  .sg-groups {
+    margin-block: 8px;
+  }
+  .sg-caption {
+    padding-bottom: 9px;
+  }
+  .sg-chart-title {
+    margin-block: 11px 6px;
+  }
+}
+@media (max-width: 980px) {
+  #hwm-world #sl-study .sl-button {
+    padding-inline: 5px;
+  }
+  .sg-chart-title {
+    gap: 8px;
+  }
+  .sg-chart-title strong {
+    font-size: 13px;
+  }
+  #sg-chart {
+    font-size: 16px;
+  }
+}
+@media (max-width: 773px), (max-height: 585px) {
+  #w-sleep[data-page='3'] {
+    grid-template-areas: 'tools' 'challenge' 'sidebar';
+    grid-template-rows: auto auto auto;
+  }
+  #sl-study {
+    grid-area: challenge;
+    overflow: visible;
+  }
+  #hwm-world #sl-study,
+  #hwm-world #w-sleep[data-page='3'] #sl-side {
+    padding: 15px 16px;
+  }
+  #w-sleep[data-page='3'] #sl-side {
+    padding-bottom: 36px;
+  }
+  .sl-diary {
+    margin-top: 0;
+  }
+}
+@media (max-width: 528px) {
+  #hwm-world .sl-menu .sl-button {
+    font-size: 11.5px;
+    letter-spacing: -0.02em;
+  }
+  #hwm-world #sl-study .sl-button {
+    min-height: 28px;
+    min-width: 0;
+    font-size: 11px;
+    padding: 3px 2px;
+  }
+  .sg-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .sg-heading .sl-cluster {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #hwm-world #sl-study h3 {
+    font-size: 18px;
+    margin-bottom: 0;
+  }
+  .sg-groups {
+    margin: 5px 0 10px;
+  }
+  .sg-sample,
+  .sg-caption {
+    font-size: 10.5px;
+  }
+  .sg-pillars {
+    height: 37px;
+    gap: 3px;
+  }
+  .sg-pillars div {
+    font-size: 10px;
+  }
+  .sg-chart-title {
+    gap: 7px;
+    flex-wrap: wrap;
+    margin: 11px 0 4px;
+  }
+  .sg-chart-title strong {
+    font-size: 12px;
+  }
+  .sg-chart-title span {
+    font-size: 10px;
+    gap: 3px;
+  }
+  .sg-chart-title span::before {
+    width: 10px;
+  }
+  .sg-samples {
+    gap: 5px;
+  }
+  .sg-samples > div {
+    padding: 8px 6px;
+  }
+  .sg-samples strong {
+    font-size: 16px;
+  }
+  .sg-samples small {
+    font-size: 10px;
+  }
+  #sg-chart {
+    font-size: 19px;
+  }
+}
+@media (max-width: 380px) {
+  #hwm-world .sl-menu .sl-button {
+    font-size: 10px;
+    padding: 2px 0;
+  }
+  #hwm-world #sl-study {
+    padding-inline: 10px;
+  }
+  #hwm-world #sl-study .sl-button {
+    font-size: 10px;
+  }
+  .sg-chart-title strong {
+    width: 100%;
+  }
+  .sg-chart-title {
+    gap: 5px 12px;
+  }
+  .sg-caption {
+    font-size: 10px;
+  }
+  .sg-samples small {
+    font-size: 9px;
+  }
+  #hwm-world #sl-side .sg-table th,
+  #hwm-world #sl-side .sg-table td {
+    font-size: 11px;
+    padding-inline: 2px;
+  }
+  #hwm-world #sl-nights .sl-button {
+    font-size: 10px;
+  }
+}
