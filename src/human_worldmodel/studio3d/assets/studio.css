@@ -8672,3 +8672,52 @@ html[lang='ko'] .inspect-actions button {
   color: #c1d2df;
   background: rgb(6 18 29 / 80%);
 }
+
+.w-map {
+  margin: 10px 0 3px;
+}
+.w-map strong {
+  font-size: 12px;
+}
+.w-map .w-row > div {
+  display: flex;
+  gap: 2px;
+}
+#hwm-world .w-map button {
+  padding: 6px;
+  color: #b4d5dd;
+  min-width: 30px;
+  min-height: 29px;
+}
+#w-cross {
+  display: block;
+  width: 100%;
+  height: clamp(164px, 22vh, 248px);
+  background:
+    linear-gradient(#84d9ff0b 1px, transparent 1px) center / 18px 18px,
+    linear-gradient(90deg, #84d9ff0b 1px, transparent 1px) center / 18px 18px,
+    #061724;
+  box-shadow: inset 0 0 0 1px #264252;
+  border-radius: 9px;
+  cursor: crosshair;
+  user-select: none;
+  touch-action: none;
+}
+#w-cross:active {
+  cursor: grabbing;
+}
+#hwm-world #w-cross-part {
+  width: 100%;
+  display: block;
+  text-overflow: ellipsis;
+  margin: 6px 0 2px;
+  font-size: 12px;
+  min-height: 32px;
+  padding: 4px 7px;
+}
+.w-map small {
+  display: block;
+  font-size: 11px;
+  color: #a5b9c9;
+  line-height: 1.5;
+}

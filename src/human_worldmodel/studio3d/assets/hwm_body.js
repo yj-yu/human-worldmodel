@@ -185,6 +185,11 @@
         }
         for (const part of batch.parts) {
           if (master && !master.byId[part.id]) continue;
+          // The section map traverses each full-resolution part separately.
+          if (!master) {
+            part.layerVertex = first + part.vertex;
+            part.layerStart = head;
+          }
           for (let i = part.start; i < part.start + 3 * part.m; i++) indices[head++] = first + faces[i];
         }
         first += batch.count;
@@ -936,7 +941,36 @@
   // A small Gouraud rasterizer keeps real mesh selection, layers and the
   // orthographic camera available when WebGL 2 is blocked. It works on the
   // same geometry and uses a separate depth buffer for each tissue.
+  // The software renderer and section contours share the same model-space
+  // pose. The final two outputs rotate the surface normal about the y axis.
+  function pose(x, y, z, kind, pump, air, out) {
+    let co = 1,
+      si = 0;
+    if (kind === 6) {
+      x *= 1 - 0.025 * air;
+      y += 0.042 * air * Math.max(1.44 - y, 0);
+      z -= 0.038 * air * (z + 0.03);
+    } else if (kind === 7 && pump) {
+      const r = clip((1.338 - y) / 0.092, 0, 1),
+        apex = r * r * (3 - 2 * r);
+      const angle = pump * (apex * 0.18 - 0.045);
+      co = Math.cos(angle);
+      si = Math.sin(angle);
+      const size = 1 - pump * (0.044 + 0.06 * apex),
+        d = x - 0.012,
+        e = z - 0.025;
+      x = 0.012 + size * (d * co - e * si);
+      z = 0.025 + size * (e * co + d * si);
+      y = 1.338 + (y - 1.338) * (1 - 0.107 * pump);
+    }
+    out[0] = x;
+    out[1] = y;
+    out[2] = z;
+    out[3] = co;
+    out[4] = si;
+  }
   function projectVertices(layer, out, f, pump, air, plane) {
+    const tmp = new Float64Array(5);
     const v = layer.vertices,
       m = f.m;
     for (let i = 0, j = 0; i < v.length; i += 12, j += 8) {
@@ -947,25 +981,14 @@
         b = v[i + 4],
         c = v[i + 5];
       const kind = v[i + 10] >> 12;
-      if (kind === 6) {
-        x *= 1 - 0.025 * air;
-        y += 0.042 * air * Math.max(1.44 - y, 0);
-        z -= 0.038 * air * (z + 0.03);
-      } else if (kind === 7 && pump) {
-        const r = clip((1.338 - y) / 0.092, 0, 1),
-          apex = r * r * (3 - 2 * r);
-        const angle = pump * (apex * 0.18 - 0.045),
-          co = Math.cos(angle),
-          si = Math.sin(angle);
-        const size = 1 - pump * (0.044 + 0.06 * apex),
-          d = x - 0.012,
-          e = z - 0.025;
-        x = 0.012 + size * (d * co - e * si);
-        z = 0.025 + size * (e * co + d * si);
-        y = 1.338 + (y - 1.338) * (1 - 0.107 * pump);
+      if (kind === 6 || kind === 7) {
+        pose(x, y, z, kind, pump, air, tmp);
+        x = tmp[0];
+        y = tmp[1];
+        z = tmp[2];
         const previous = a;
-        a = previous * co - c * si;
-        c = previous * si + c * co;
+        a = previous * tmp[3] - c * tmp[4];
+        c = previous * tmp[4] + c * tmp[3];
       }
       out[j + 7] = plane[0] * x + plane[1] * y + plane[2] * z + plane[3];
       y -= center;
@@ -1447,6 +1470,7 @@
     detailView,
     wave,
     expiration,
+    pose,
     initialView,
     presets,
     keys,

@@ -981,6 +981,19 @@ def test_sections_follow_camera_and_both_bodies_offline(staged_page):
     assert page.evaluate(diag + ".section") is None
     page.keyboard.press("s")
     assert plane() == [0, -1, 0, 1.298]
+    assert page.locator("#w-cross-part option").count() > 150
+    page.select_option("#w-cross-part", "960")
+    assert "FJ2428" in page.inner_text("#w-part")
+    assert page.locator("#w-cross-part").input_value() == "960"
+    page.click("[data-map=in]")
+    page.press("#w-cross", "ArrowUp")
+    page.click("[data-map=fit]")
+    click("deselect")
+    assert page.locator("#w-cross-part").input_value() == ""
+    click("toggle-6")
+    assert not page.locator('#w-cross-part option[value="960"]').count()
+    click("toggle-6")
+    assert page.locator('#w-cross-part option[value="960"]').count()
     assert not page.locator("#w-pins button:visible").count()
     click("section-to-1108")
     page.press("#w-section-depth", "ArrowLeft")

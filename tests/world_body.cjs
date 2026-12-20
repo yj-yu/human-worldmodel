@@ -6,7 +6,8 @@ const assets = path.resolve(__dirname, '../src/human_worldmodel/studio3d/assets'
 for (const file of ['math', 'atlas_data', 'atlas_details', 'skin_model', 'atlas_renderer', 'world_data', 'body']) {
   require(path.join(assets, 'hwm_' + file + '.js'));
 }
-const { Body: B, AtlasRenderer: R } = globalThis.HWMStudio;
+require(path.join(assets, 'hwm_sections.js'));
+const { Body: B, AtlasRenderer: R, Sections } = globalThis.HWMStudio;
 const d = B.anatomy(),
   atlas = R.decodeAtlas();
 assert.equal(d.parts.length, 2147);
@@ -213,3 +214,72 @@ body.draw(view);
 assert.equal(body.info().columns, 1);
 assert.deepEqual(pixels, original);
 body.dispose();
+
+// The contour plane is in reference coordinates. Validate closed loops
+// against a cube, open cuts against one triangle and nested hole picking.
+const cube = {
+  count: 8,
+  indices: [
+    0, 1, 2, 1, 3, 2, 4, 5, 6, 5, 7, 6, 0, 4, 5, 0, 5, 1, 2, 6, 7, 2, 7, 3, 0, 2, 4, 2, 4, 6, 1, 3, 5, 3, 5, 7,
+  ],
+};
+const positions = Array.from({ length: 8 }, (_, i) => [i & 1, (i >> 1) & 1, (i >> 2) & 1]).flat();
+const box = { layerStart: 0, m: 12, id: 91 };
+for (let axis = 0; axis < 3; axis++) {
+  const s = Sections.contours(cube, box, axis, 0.27, positions);
+  assert.equal(s.curves.length, 1);
+  assert.equal(s.segments, 8);
+  assert.equal(s.curves[0].closed, true);
+  const { xy } = s.curves[0];
+  for (let i = 0; i < xy.length; i += 2) {
+    assert.ok([0, 1].includes(xy[i]) || [0, 1].includes(xy[i + 1]));
+  }
+  assert.equal(Sections.pickShape([s], 0.5, 0.5, 0.01), box);
+  assert.equal(Sections.pickShape([s], 1.005, 0.5, 0.01), box);
+  assert.equal(Sections.pickShape([s], 1.05, 0.5, 0.01), null);
+  s.curves.push({ xy: xy.map((value) => value * 0.5 + 0.25), closed: true });
+  assert.equal(Sections.pickShape([s], 0.5, 0.5, 0.01), null);
+  assert.equal(Sections.pickShape([s], 0.9, 0.5, 0.01), box);
+}
+const triangle = Sections.contours(cube, { layerStart: 0, m: 1 }, 0, 0.5, positions);
+assert.equal(triangle.curves.length, 1);
+assert.equal(triangle.curves[0].closed, false);
+assert.equal(Sections.pickShape([triangle], 0.3, 0.05, 0.01), null);
+assert.equal(Sections.contours(cube, box, 1, 2, positions), null);
+
+const slice = Sections.slicer(d);
+const chest = { axis: 1, at: 1298 };
+const chestA = slice(chest, B.presets.state, 0, 0);
+const chestB = slice(chest, B.presets.state, 0.31, 0.41);
+const shape = (set, key) => set.find((s) => s.part.key === key);
+assert.ok(chestA.length > 150);
+assert.ok(chestA.every((s) => s.curves.every((c) => c.xy.every(Number.isFinite))));
+for (const p of chestA.filter((s) => ![5, 6].includes(s.part.layer))) {
+  assert.equal(shape(chestB, p.part.key), p);
+}
+const wall = shape(chestA, 'FJ2428');
+assert.ok(wall.curves.some((c) => c.closed));
+assert.notDeepEqual(wall.curves, shape(chestB, 'FJ2428').curves);
+const lung = chestA.find((s) => s.part.finish.type === 6);
+assert.notDeepEqual(lung.curves, shape(chestB, lung.part.key).curves);
+assert.equal(Sections.pickShape([wall], ...wall.curves[0].xy.slice(0, 2), 1e-5).key, 'FJ2428');
+const cardiac = slice(chest, settings.levels);
+assert.ok(cardiac.length && cardiac.every((s) => s.part.layer === 6));
+assert.deepEqual(slice(chest, Array(8).fill(0)), []);
+for (const [axis, at] of [
+  [0, 0],
+  [2, -54],
+  [1, 1618],
+  [1, 882],
+]) {
+  const shapes = slice({ axis, at }, B.presets.state, 0.24, 0.52);
+  assert.ok(shapes.length > 50);
+  assert.equal(shapes.length, new Set(shapes.map((s) => s.part.id)).size);
+  for (const { curves, part, segments } of shapes) {
+    assert.equal(d.byId[part.id], part);
+    assert.equal(
+      curves.reduce((n, c) => n + c.xy.length / 2 - 1, 0),
+      segments,
+    );
+  }
+}

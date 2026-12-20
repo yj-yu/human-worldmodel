@@ -116,7 +116,7 @@
       <div class="w-row">${btn('section-flip', t('반대편 보기', 'Flip side'), icon('rotate', 15) + t('반대편', 'Flip side'), 'w-text-button', `aria-pressed="${s.flip}"`)}
       ${btn('section-fit', t('단면에 맞춰 보기', 'Frame section'), icon('focus', 15) + t('정렬', 'Align'), 'w-text-button')}</div>
       <p>${t('기준 모형의 좌표입니다. 개인의 신체 치수나 의료 영상은 제공하지 않습니다.', 'Reference mesh coordinates only. No individual measurements or medical imaging.')}</p>
-    </div>`
+    </div>${S.Sections.markup(t)}`
     );
   }
   function layers(st) {
@@ -167,6 +167,15 @@
     });
     if (st.motion == null)
       st.motion = !body.info().software && !root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cross = null;
+    function drawSection() {
+      if (!st.section) {
+        cross = null;
+        return;
+      }
+      if (!cross) cross = S.Sections.create(host, st, choosePart);
+      cross.render();
+    }
     const pointers = new Map();
     let projection,
       frameId = 0,
@@ -475,6 +484,7 @@
         coarse,
       );
       renderLens(effects, coarse || draggingLens);
+      drawSection();
       position();
     }
     function tick(now) {
@@ -628,6 +638,9 @@
     function pick(x, y) {
       if (coarse) move(true);
       const p = inLens(x, y) ? loupe.pick(x - ring.x + ring.d / 2, y - ring.y + ring.d / 2) : body.pick(x, y);
+      return choosePart(p);
+    }
+    function choosePart(p) {
       st.part = p;
       st.focus = p?.layer ?? -1;
       if (p) {
@@ -924,6 +937,7 @@
       sync,
       command,
       slider,
+      drawSection,
       render,
       startMotion,
       makePins,

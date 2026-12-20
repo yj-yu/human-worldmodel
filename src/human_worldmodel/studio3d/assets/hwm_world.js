@@ -442,6 +442,7 @@
       layout();
       if (name === 'layers') {
         $('layers').innerHTML = Stage.layers(st);
+        stage?.drawSection();
         values();
       }
       query(host, name === 'results' ? '.w-right' : '.w-left').scrollTop = 0;
@@ -1105,6 +1106,7 @@
       if (el.type === 'file') panels.file(el);
       if (el.matches('[data-opacity]')) {
         $('layers').innerHTML = Stage.layers(st);
+        stage.drawSection();
         values();
       }
     });
