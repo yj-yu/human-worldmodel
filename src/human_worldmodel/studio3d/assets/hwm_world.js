@@ -67,6 +67,15 @@
         '수치와 단위를 확인하세요. 예를 들어 속도는 km/h, 물은 mL로 적습니다.',
         'Check each amount and unit. Use km/h for speed and mL for water.',
       ),
+      rpm: t('실내 자전거 회전수는 50–110 rpm입니다.', 'Use 50–110 rpm on the cycle ergometer.'),
+      wattsRequired: t(
+        '페달 회전수와 함께 출력도 입력하세요. 예를 들어 실내 자전거 100W 80rpm입니다.',
+        'Include measured power with cadence, for example 100 W at 80 rpm on an exercise bike.',
+      ),
+      cycleUnits: t(
+        '실내 자전거는 출력(W)만, 속도로 타는 자전거는 km/h만 입력하세요.',
+        'Use watts for an ergometer or km/h for cycling. Use one measure per event.',
+      ),
       carbs: t(
         '음식 무게와 탄수화물 양은 다릅니다. 탄수화물 양을 g 단위로 입력하세요.',
         'Specify grams of carbohydrate. Food weight alone is insufficient.',
@@ -190,7 +199,12 @@
     const { t } = l;
     const labels = {
       gi: 'GI',
-      amount: D.events[kind]?.exercise && kind !== 'lift' ? t('속도', 'speed') : t('강도', 'intensity'),
+      amount:
+        kind === 'ergometer'
+          ? t('출력', 'power')
+          : D.events[kind]?.exercise && kind !== 'lift'
+            ? t('속도', 'speed')
+            : t('강도', 'intensity'),
       portion: t('섭취량', 'amount'),
       duration: t('시간', 'duration'),
     };
@@ -222,19 +236,31 @@
        <p>${t('성분에 따라 흡수 속도를 달리하는 가설입니다. 공개 데이터에서 식사별로 오차가 줄거나 늘었습니다.', 'Composition changes absorption timing under a working assumption. Errors improved for some meals and worsened for others.')}</p>
      </details>`;
   }
+  function pedaling(e, t) {
+    const flag = e.rpm !== undefined;
+    return `<div class="w-cadence">
+       <label><input type="checkbox" id="w-use-rpm" ${flag ? 'checked' : ''}>${t('페달 회전수 반영', 'Include cadence')}</label>
+       ${flag ? rangeInput('rpm', t('회전수', 'Cadence'), D.rpm, e.rpm) : ''}
+       <p>${flag ? t('출력·체중·회전수에 따른 산소 요구량입니다. 소규모 실험에 근거한 추정입니다.', 'Uses power, body mass and cadence to estimate oxygen demand. Evidence comes from a small study.') : t('ACSM 식은 출력과 체중으로 산소 요구량을 추정합니다.', 'The ACSM equation estimates oxygen demand from power and body mass.')}</p>
+      </div>`;
+  }
   function eventFields(e, l, start) {
     const { t, eventName, eUnit } = l;
     const spec = D.events[e.kind];
-    const amountLabel = spec.exercise
-      ? e.kind === 'lift'
-        ? t('강도', 'Effort')
-        : t('속도', 'Speed')
-      : eventName(e.kind);
+    const amountLabel =
+      e.kind === 'ergometer'
+        ? t('기계 출력', 'Mechanical power')
+        : spec.exercise
+          ? e.kind === 'lift'
+            ? t('강도', 'Effort')
+            : t('속도', 'Speed')
+          : eventName(e.kind);
     return `<div class="w-fields">
       ${e.kind === 'sleep' ? '' : `<label class="w-row">${t('시작 시각', 'Start time')} <span id="w-next-day">${start + e.at >= 1440 ? t('다음 날', 'Next day') : ''}</span><input type="time" id="w-event-clock" value="${clock(start + e.at)}" required></label>`}
       ${rangeInput('amount', amountLabel, spec, Number(e.amount.toFixed(3)), eUnit(e.kind))}
       ${'grade' in e ? rangeInput('grade', t('오르막 경사', 'Uphill grade'), D.grade, Number(e.grade.toFixed(2))) : ''}
       ${e.duration ? rangeInput('duration', t('지속 시간', 'Duration'), { min: 1, max: D.maxDuration(e.kind) }, e.duration, t('분', 'min')) : ''}
+      ${e.kind === 'ergometer' ? pedaling(e, t) : ''}
       ${e.kind === 'meal' ? rangeInput('gi', t('혈당지수', 'Glycemic index'), { min: 35, max: 100 }, Math.round(e.gi * 100), 'GI') + ingredients(e, l) : ''}
       <p class="w-invalid" role="status" hidden></p>
     </div>`;
@@ -625,16 +651,20 @@
       const index = Number(entry.dataset.item);
       const old = st.events[index];
       const next = { ...old };
-      const key = input.dataset.value || 'at';
+      const togglingCadence = input.id === 'w-use-rpm';
+      const key = togglingCadence ? 'rpm' : input.dataset.value || 'at';
       const error = query(entry, '.w-invalid');
       const report = (text) => {
         error.hidden = !text;
         error.textContent = text;
       };
-      if (!input.value || !Number.isFinite(input.valueAsNumber))
+      if (!togglingCadence && (!input.value || !Number.isFinite(input.valueAsNumber)))
         return report(t('숫자나 시각을 입력하세요.', 'Enter a number or time.'));
       const numeric = input.valueAsNumber;
-      if (key === 'at') next.at = (Math.round(numeric / 60000) - st.start + 1440) % 1440;
+      if (togglingCadence) {
+        if (input.checked) next.rpm = D.rpm.value;
+        else delete next.rpm;
+      } else if (key === 'at') next.at = (Math.round(numeric / 60000) - st.start + 1440) % 1440;
       else next[key] = key === 'gi' ? numeric / 100 : numeric;
       const updated = st.events.slice();
       updated[index] = next;
@@ -645,12 +675,15 @@
         return;
       }
       report('');
-      if (key !== 'at') {
+      if (togglingCadence) {
+        query(entry, '.w-cadence').outerHTML = pedaling(next, t);
+        $('use-rpm').focus({ preventScroll: true });
+      } else if (key !== 'at') {
         for (const n of entry.querySelectorAll('[data-value="' + key + '"]'))
           if (n !== input) n.value = input.value;
       }
       if (old[key] === next[key]) return;
-      remember(index + key);
+      remember(togglingCadence ? '' : index + key);
       st.example = null;
       st.events = updated;
       if (st.assumed[index]) {

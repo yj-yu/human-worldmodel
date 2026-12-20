@@ -51,6 +51,7 @@
     run: 'M15 4a1.7 1.7 0 1 0 3.4 0A1.7 1.7 0 1 0 15 4M3 11l4-4 6 1-4 6-3 2H2m7-2 6 2-1 6M13 8l4 4 5-2',
     cycle:
       'M1 16a4 4 0 1 0 8 0 4 4 0 1 0-8 0m14 0a4 4 0 1 0 8 0 4 4 0 1 0-8 0M5 16l4-8 5 8H5l4-8h7m3 8L15 5h-4M6 6h4',
+    ergometer: 'M1 21h22M5 21l4-10 5 10M4 8h6m-3 0 2 3h7l3-7h-5M13 16a4 4 0 1 0 8 0 4 4 0 1 0-8 0m4 0-5 2',
     lift: 'M2 9v6m3-9v12m14-12v12m3-9v6M5 12h14',
     water: 'M12 2Q5 11 5 15a7 7 0 0 0 14 0q0-4-7-13z',
     coffee: 'M4 8h13v5q0 6-6.5 6T4 13zM17 9h1a3 3 0 0 1 0 6h-1M5 22h12M8 2v3m5-3v3',
@@ -89,6 +90,7 @@
     walk: pair('걷기', 'Walking'),
     run: pair('달리기', 'Running'),
     cycle: pair('자전거', 'Cycling'),
+    ergometer: pair('실내 자전거', 'Cycle ergometer'),
     lift: pair('근력 운동', 'Resistance'),
     coffee: pair('카페인', 'Caffeine'),
     sleep: pair('전날 수면', 'Prior sleep'),
@@ -225,6 +227,7 @@
     run: 'hr',
     walk: 'hr',
     cycle: 'hr',
+    ergometer: 'oxygen',
     lift: 'hr',
     water: 'water',
     coffee: 'caffeine',
@@ -258,6 +261,7 @@
       e.amount +
       ' ' +
       eUnit(e.kind) +
+      (e.rpm ? ' · ' + e.rpm + ' rpm' : '') +
       (e.grade ? ' · ↗ ' + e.grade + '%' : '') +
       (e.duration ? ' · ' + e.duration + t('분', ' min') : '') +
       (e.kind === 'meal'

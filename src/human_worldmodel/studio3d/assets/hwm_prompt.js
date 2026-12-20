@@ -97,7 +97,10 @@
       'run',
       /달리|달려|달린|달렸|러닝|런닝|조깅|뛰(?:기|면|는|고|어|었|었어|었을|자|다|다가|자마자|어서|면서)|뛴|뛰$|\b(?:run(?:ning|s)?|ran|jog(?:ged|ging)?)\b/g,
     ],
-    ['cycle', /자전거|사이클|라이딩|싸이클|바이크|\b(?:bik(?:e|ing)|cycl(?:e|ing)|bicycle)\b/g],
+    [
+      'cycle',
+      /자전거|사이클|라이딩|싸이클|바이크|에르고미터|에르고메터|\b(?:bik(?:e|ing)|cycl(?:e|ing)|bicycle|ergometer)\b/g,
+    ],
     [
       'lift',
       /근력|웨이트|스쿼트|헬스|근육\s*운동|저항\s*운동|\b(?:lift(?:ing)?|strength|weights?|resistance training)\b/g,
@@ -160,6 +163,10 @@
       /시속\s*(\d+(?:\.\d+)?)\s*(?:km|킬로(?:미터)?)?|(\d+(?:\.\d+)?)\s*(?:km\s*\/\s*h(?:r)?|kph|kmh|킬로미터\s*매시)/g,
       'speed',
       (m) => Number(m[1] || m[2]),
+    );
+    claim(/(\d+(?:\.\d+)?)\s*(?:와트|watts?\b|w(?![a-z]))/g, 'watts', n);
+    claim(/(\d+(?:\.\d+)?)\s*(?:rpm(?![a-z])|알피엠|회전\s*\/\s*분)|분당\s*(\d+(?:\.\d+)?)\s*회전/g, 'rpm', (m) =>
+      Number(m[1] || m[2]),
     );
     claim(
       /(?:경사(?:도)?|오르막|incline|grade|slope)\s*(?:of\s*)?(\d+(?:\.\d+)?)\s*%|(\d+(?:\.\d+)?)\s*%\s*(?:경사(?:도)?|오르막|incline|grade|slope|uphill)/g,
@@ -296,6 +303,8 @@
       ml: ['water'],
       mg: ['coffee'],
       speed: ['walk', 'run', 'cycle'],
+      watts: ['cycle'],
+      rpm: ['cycle'],
       grade: ['walk', 'run'],
       km: ['walk', 'run', 'cycle'],
       effort: ['stress'],
@@ -366,7 +375,14 @@
   }
 
   function build(a, at, context) {
-    const { kind, fields: f, word } = a,
+    const { fields: f, word } = a;
+    const stationary =
+      /실내|스피닝|stationary|exercise bike|indoor/.test(context) && f.speed == null && f.km == null;
+    const power =
+      a.kind === 'cycle' && (f.watts != null || stationary || /에르고미터|에르고메터|ergometer/.test(word));
+    if (f.rpm != null && f.watts == null) throw new RangeError('wattsRequired');
+    if (power && (f.speed != null || f.km != null)) throw new RangeError('cycleUnits');
+    const kind = power ? 'ergometer' : a.kind,
       spec = D.events[kind];
     const assumptions = [];
     let duration = f.minutes,
@@ -376,7 +392,7 @@
     );
     const easy = /느리|천천히|가볍|가벼|살살|저강도|산책|조깅|easy|slow|stroll|jog|light/.test(context);
     if (spec.exercise) {
-      amount = f.speed ?? f.met;
+      amount = f.watts ?? f.speed ?? f.met;
       if (f.km != null) {
         if (kind === 'lift' || f.km <= 0) throw new RangeError('quantity');
         if (duration != null) {
@@ -387,7 +403,7 @@
       }
       if (amount == null) {
         assumptions.push('amount');
-        const speeds = { walk: [3.6, 6], run: [7.5, 12], cycle: [14, 25], lift: [3.5, 7] };
+        const speeds = { walk: [3.6, 6], run: [7.5, 12], cycle: [14, 25], ergometer: [60, 150], lift: [3.5, 7] };
         amount = hard ? speeds[kind][1] : easy ? speeds[kind][0] : spec.value;
       }
       if (duration == null && f.km != null) duration = Math.round((60 * f.km) / amount);
@@ -432,6 +448,7 @@
       duration,
       gi: f.gi,
       grade: f.grade,
+      rpm: f.rpm,
       protein: f.protein,
       fat: f.fat,
       fiber: f.fiber,
@@ -518,13 +535,15 @@
         focusWords.find(([, re]) => re.test(text))?.[0] ??
         (events.some((e) => e.kind === 'meal')
           ? 'glucose'
-          : events.some((e) => D.events[e.kind].exercise || e.kind === 'stress')
-            ? 'hr'
-            : events.some((e) => e.kind === 'coffee')
-              ? 'caffeine'
-              : events.some((e) => e.kind === 'water' || e.kind === 'heat')
-                ? 'water'
-                : 'pressure');
+          : events.some((e) => e.kind === 'ergometer')
+            ? 'oxygen'
+            : events.some((e) => D.events[e.kind].exercise || e.kind === 'stress')
+              ? 'hr'
+              : events.some((e) => e.kind === 'coffee')
+                ? 'caffeine'
+                : events.some((e) => e.kind === 'water' || e.kind === 'heat')
+                  ? 'water'
+                  : 'pressure');
       return { ok: true, events, start, focus, assumptions: result.map((x) => x.assumptions) };
     } catch (error) {
       if (error instanceof RangeError) return fail(error.message);

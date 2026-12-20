@@ -26,6 +26,7 @@
     fiber: range(0, 50, 0, 'g', 0.5),
   };
   const grade = range(0, 15, 0, '%', 0.5);
+  const rpm = range(50, 110, 75, 'rpm');
   const walkReading = {
     speed: range(2.7, 5.8, 4.5, 'km/h', 0.1),
     slope: range(0, 5, 0, '%', 0.5),
@@ -36,6 +37,7 @@
     walk: { ...range(2, 6.5, 4.8, 'km/h', 0.1), duration: 30, exercise: true },
     run: { ...range(6, 20, 9, 'km/h', 0.1), duration: 30, exercise: true },
     cycle: { ...range(8, 38, 18, 'km/h', 0.1), duration: 40, exercise: true },
+    ergometer: { ...range(50, 200, 100, 'W'), duration: 20, exercise: true },
     lift: { ...range(3, 8, 5, 'MET', 0.1), duration: 30, exercise: true },
     water: range(10, 1500, 300, 'mL'),
     coffee: range(1, 300, 100, 'mg'),
@@ -104,6 +106,10 @@
     if (spec.duration) e.duration = changes.duration === undefined ? spec.duration : changes.duration;
     if (kind === 'walk' || kind === 'run') e.grade = changes.grade === undefined ? 0 : changes.grade;
     else if (changes.grade !== undefined) throw new RangeError('grade');
+    if (changes.rpm !== undefined) {
+      if (kind !== 'ergometer' || !within(changes.rpm, rpm)) throw new RangeError('rpm');
+      e.rpm = changes.rpm;
+    }
     if (kind === 'meal') e.gi = changes.gi === undefined ? 0.65 : changes.gi;
     for (const key of Object.keys(ingredients)) {
       if (changes[key] === undefined) continue;
@@ -163,7 +169,15 @@
 
   // ACSM metabolic equations. The grade supplied by the UI is in percent.
   // The vertical component uses the ratio of rise to horizontal distance.
-  function demand({ kind, amount, grade = 0 }) {
+  function demand({ kind, amount, grade = 0, rpm: cadence }, mass) {
+    // Formenti et al. 2015, equations 1 (ACSM) and 4 (MWPR).
+    // Power in W, body mass in kg and crank cadence in revolutions/min.
+    if (kind === 'ergometer') {
+      if (!within(mass, profile.mass)) throw new RangeError('mass');
+      if (cadence !== undefined && !within(cadence, rpm)) throw new RangeError('rpm');
+      const pedaling = cadence === undefined ? 3.5 : 0.0000076 * cadence ** 3;
+      return 3.5 + (10.8 * amount) / mass + pedaling;
+    }
     const speed = (amount * 1000) / 60;
     if (kind === 'walk') return 3.5 + (0.1 + (1.8 * grade) / 100) * speed;
     if (kind === 'run') return 3.5 + (0.2 + (0.9 * grade) / 100) * speed;
@@ -335,7 +349,8 @@
     const fraction = walk
       ? Math.min(0.95, ((demand(bout) - 3.5) * cost) / (0.6 * fitness + 0.4 * 48 - 3.5))
       : bout.reserve;
-    const posture = (walk ? 10 : bout.kind === 'cycle' ? 6 : 12) * (1 - fraction);
+    const cycling = bout.kind === 'cycle' || bout.kind === 'ergometer';
+    const posture = (walk ? 10 : cycling ? 6 : 12) * (1 - fraction);
     return Math.max(hr, hr + (maximum - hr) * fraction + posture + (walk ? adjustment : 0));
   }
 
@@ -357,7 +372,7 @@
     const bouts = list
       .filter((e) => events[e.kind].exercise)
       .map((e) => {
-        const required = (demand(e) - 3.5) * (v.cost ?? 1);
+        const required = (demand(e, mass) - 3.5) * (v.cost ?? 1);
         if (required > 0.95 * capacity) flags.add('capacity');
         const reserve = Math.min(0.95, required / capacity);
         if (reserve > 0.8 && e.duration > 60) flags.add('sustained');
@@ -611,6 +626,7 @@
     maxEvents,
     maxDuration,
     grade,
+    rpm,
     ingredients,
     mealKinetics,
     walkReading,

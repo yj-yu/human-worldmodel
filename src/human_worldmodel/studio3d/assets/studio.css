@@ -8244,3 +8244,20 @@ html[lang='ko'] .inspect-actions button {
     display: none;
   }
 }
+
+.w-cadence {
+  border-top: 1px solid var(--w-edge);
+  padding-top: 12px;
+}
+.w-cadence label:has(input) {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.w-cadence .w-field-pair {
+  margin-top: 12px;
+}
+#hwm-world .w-cadence p {
+  font-size: 12px;
+  margin-top: 7px;
+}

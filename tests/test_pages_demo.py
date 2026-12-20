@@ -660,3 +660,50 @@ def test_peak_report_and_single_event_counterfactual_work_offline(staged_page):
     assert "60 g" not in page.inner_text("#w-reference")
     click("undo")
     assert "60 g" in page.inner_text("#w-reference")
+
+
+def test_ergometer_power_and_optional_cadence_across_languages(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def click(action):
+        page.locator(f'[data-w="{action}"]:visible').first.click()
+
+    def enter(prompt):
+        page.fill("#w-prompt", prompt)
+        page.press("#w-prompt", "Enter")
+
+    enter("실내 자전거 100W 90rpm으로 20분")
+    assert "90 rpm" in page.text_content("#w-events")
+    assert page.evaluate("__HWM_STUDIO_API__.world.diagnostics().metric") == "oxygen"
+    click("tab-entry")
+    click("pin")
+    click("edit-0")
+    page.fill("#w-val-rpm", "50")
+    page.press("#w-val-rpm", "Enter")
+    assert "50 rpm" in page.text_content("#w-events")
+    assert "90 rpm" in page.text_content("#w-reference")
+    page.wait_for_selector("#w-brief .w-brief-button")
+    assert "−4.6" in page.inner_text("#w-brief")
+    click("edit-0")
+    page.uncheck("#w-use-rpm")
+    assert "rpm" not in page.text_content(".w-event-text")
+    assert not page.locator("#w-val-rpm").count()
+    page.check("#w-use-rpm")
+    assert page.input_value("#w-val-rpm") == "75"
+    page.fill("#w-val-amount", "120")
+    page.press("#w-val-amount", "Enter")
+    assert "120 W" in page.inner_text("#w-events")
+    click("locale")
+    enter("cycle 100 watts at 20 km/h")
+    assert "one measure" in page.inner_text("#w-message")
+    assert "120 W" in page.inner_text("#w-events")
+    enter("stationary bike at 150 W for 15 minutes")
+    assert "150 W" in page.text_content("#w-events")
+    assert "rpm" not in page.text_content(".w-event-text")

@@ -18,6 +18,21 @@ assert.deepEqual(excluded, ['glucose']);
 // ACSM uses speed in m/min and the fractional rather than percent grade.
 eq(D.demand(e('walk', 0, { amount: 6, grade: 5 })), 22.5);
 eq(D.demand(e('run', 0, { amount: 9, grade: 4 })), 38.9);
+// Formenti et al. equations 1 and 4 use mechanical watts and cadence in rpm.
+const erg = e('ergometer', 0, { amount: 100 });
+eq(D.demand(erg, 72), 22);
+eq(D.demand({ ...erg, rpm: 50 }, 72), 19.45);
+eq(D.demand({ ...erg, rpm: 100 }, 72), 26.1);
+eq(D.demand({ ...erg, rpm: 50 }, 90), 16.45);
+eq(D.plan({ mass: 72 }, [erg]).data.oxygen[20], 22, 1e-4);
+const pedals = D.compare({ mass: 72 }, [{ ...erg, rpm: 100 }], [{ ...erg, rpm: 50 }]);
+eq(pedals.effects.oxygen.delta, 6.65, 1e-4);
+assert.ok(pedals.effects.hr.delta > 0 && pedals.effects.energy.delta > 0 && pedals.effects.breaths.delta > 0);
+assert.ok(D.plan({ mass: 45, fitness: 22 }, [{ ...erg, amount: 200 }]).flags.includes('capacity'));
+assert.throws(() => D.demand(erg), /mass/);
+for (const rpm of [0, 49, 111, NaN, null, '70']) assert.throws(() => D.check([{ ...erg, rpm }]), /rpm/);
+assert.throws(() => D.check([{ ...erg, kind: 'cycle', amount: 18, rpm: 60 }]), /rpm/);
+assert.throws(() => D.check([erg, e('walk', 10)]), /overlap/);
 const flat = e('walk', 10, { amount: 5 });
 const uphill = { ...flat, grade: 7.5 };
 const climb = D.compare(p, [uphill], [flat]);
@@ -356,6 +371,25 @@ matches(
   [e('run'), e('water', 30, { amount: 500 })],
   'hr',
 );
+matches('실내 자전거 100W로 20분', [erg], 'oxygen');
+matches('실내 자전거 100W 90rpm으로 20분', [{ ...erg, rpm: 90 }], 'oxygen');
+matches(
+  '자전거 125와트 분당 85회전 15분 타고 물 500mL',
+  [e('ergometer', 0, { amount: 125, duration: 15, rpm: 85 }), e('water', 15, { amount: 500 })],
+  'oxygen',
+);
+matches(
+  'ride a bike at 150 watts at 100 rpm for 15 min',
+  [e('ergometer', 0, { amount: 150, rpm: 100, duration: 15 })],
+  'oxygen',
+);
+matches('cycle ergometer 80 W for 20 minutes', [{ ...erg, amount: 80 }], 'oxygen');
+matches('30 min stationary bike', [{ ...erg, duration: 30 }], 'oxygen');
+matches(
+  'cycle 120W 10 min, then cycle 160W 8 min',
+  [e('ergometer', 0, { amount: 120, duration: 10 }), e('ergometer', 10, { amount: 160, duration: 8 })],
+  'oxygen',
+);
 matches('run 5 km at 10 km/h', [e('run', 0, { amount: 10 })], 'hr');
 matches('After eating 60g carbs, go for a 30-minute walk.', [e('meal'), e('walk')], 'glucose');
 matches('가만히 쉬기', [], 'hr');
@@ -384,6 +418,13 @@ for (const prompt of [
   '경사 16% 걷기',
   '경사 5도에서 걷기',
   'cycle 20 minutes at 6% grade',
+  'cycling 120W 25 km/h',
+  '25분 100와트로 걷기',
+  '자전거 80rpm 20분',
+  '실내 자전거 120 W 120 rpm',
+  'bike 40W 10 minutes',
+  '100W cycling 5 km in 15 minutes',
+  'cycle 350W 20 min',
   'walk for 200 minutes',
   'run at 25:00',
   'walk or run',
