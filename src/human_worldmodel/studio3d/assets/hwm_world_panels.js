@@ -487,6 +487,15 @@
     function open(k, data) {
       arg = data;
       if (k === 'graph' || k === 'effects') graph(k);
+      else if (k === 'report')
+        show(
+          k,
+          t('변화 요약', 'Change summary'),
+          V.report(st),
+          btn('effects', t('조건별 영향 분석', 'Event contributions'), '', 'w-inline') +
+            ok('dismiss', t('완료', 'Done')),
+          true,
+        );
       else if (k === 'add') {
         const items = Object.keys(D.events)
           .map((type) => btn('add-' + type, l.eventName(type), icon(type) + l.eventName(type), 'w-kind'))

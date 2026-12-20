@@ -337,6 +337,7 @@
             ${btn('full-time', t('18분 구간 · 전체 시간 보기', '18 min · Show full time range'), '', 'w-text-button', 'hidden')}
             <div id="w-events"></div>
             <div class="w-row w-manage">${btn('clear', t('모두 비우기', 'Clear all'), '', 'w-text-button')}${btn('example-0', t('처음 예시', 'Load example'), icon('reset', 14) + t('처음 예시', 'Example'), 'w-text-button')}</div>
+            <div id="w-brief"></div>
             <div id="w-reference"></div>
           </section>
           <section id="w-layers" hidden></section>
@@ -386,8 +387,9 @@
           <div id="w-part" hidden></div>
         </main>
         <aside class="w-right w-panel" aria-label="${t('시뮬레이션 결과', 'Simulation results')}">
-          <div class="w-row w-head"><h2>${t('신체 상태', 'Body state')}</h2>
-          ${btn('measure', t('측정값 비교', 'Compare readings'), icon('chart', 16) + t('측정값 비교', 'Compare readings'), 'w-text-button')}</div>
+          <div class="w-row w-head w-vitals-heading"><h2>${t('신체 상태', 'Body state')}</h2>
+          ${btn('report', t('변화 요약', 'Change summary'), icon('pulse', 16) + t('요약', 'Summary'), 'w-text-button')}
+          ${btn('measure', t('측정값 비교', 'Compare readings'), icon('chart', 16) + t('측정값 비교', 'Readings'), 'w-text-button')}</div>
           <article id="w-feature"></article>
           <div id="w-flags" hidden></div>
           <div id="w-list"></div>
@@ -450,6 +452,107 @@
         pts.push(+((k / run.n) * 62).toFixed(2) + ',' + (22 - ((vals[k] - low) / (high - low)) * 20).toFixed(2));
     }
     return `<svg class="w-spark" aria-hidden="true" viewBox="0 0 62 24"><polyline fill="none" points="${pts.join(' ')}" stroke-width="1.65" stroke="currentColor" stroke-linejoin="round"/></svg>`;
+  }
+  // Order changes by time, never by comparing unrelated units. Only
+  // include differences that survive the displayed metric's precision.
+  function impacts(st) {
+    const { effects } = st.result;
+    return metrics
+      .filter((k) => Number(effects[k].delta.toFixed(D.metrics[k][1])) !== 0)
+      .sort((a, b) => effects[a].impact - effects[b].impact);
+  }
+  function deltaUnit(k) {
+    return k === 'pressure' ? 'pp' : unit(k);
+  }
+  function brief(st) {
+    const { t, name, at } = st.l,
+      { effects } = st.result;
+    const rows = impacts(st);
+    if (!rows.length) return '';
+    const primary = new Set([...st.events, ...(st.pinned || [])].map((e) => topics[e.kind]));
+    const list = [...rows.filter((k) => primary.has(k)), ...rows.filter((k) => !primary.has(k))].slice(0, 2);
+    list.sort((a, b) => effects[a].impact - effects[b].impact);
+    return btn(
+      'report',
+      t('모든 변화 요약', 'View change summary'),
+      `<b>${t('시간별 최대 차이', 'Largest changes')} ${icon('right', 15)}</b>` +
+        list
+          .map(
+            (k) =>
+              `<span><time>${at(st.start, effects[k].impact)}</time>${name(k)}<strong style="color:${palette[k]}">${difference(k, effects[k].delta)} ${deltaUnit(k)}</strong></span>`,
+          )
+          .join(''),
+      'w-brief-button',
+    );
+  }
+  function deltaCurve(result, k) {
+    const { current, base, effects } = result,
+      { impact, delta } = effects[k];
+    const points = current.data[k].map((v, i) => v - base.data[k][i]);
+    const x = (t) => 2 + (196 * t) / current.n,
+      y = (v) => 19 - (14 * v) / Math.abs(delta);
+    const line = series(points, x, y);
+    return `<svg class="w-delta-curve" viewBox="0 0 200 38" aria-hidden="true" preserveAspectRatio="none">
+       <path d="M0 19h200" stroke="#84a2ba" opacity=".45" stroke-dasharray="3 4"/>
+       <polygon points="2,19 ${line} 198,19" fill="currentColor" opacity=".14"/>
+       <polyline fill="none" points="${line}" stroke="currentColor" stroke-width="1.8" vector-effect="non-scaling-stroke"/>
+       <path d="M${x(impact)} 1v36" stroke="currentColor" opacity=".45"/>
+       <circle cx="${x(impact)}" cy="${y(delta)}" r="3.4" fill="currentColor"/>
+    </svg>`;
+  }
+  function report(st) {
+    const { t, name, at, eventName } = st.l,
+      { current, base, effects } = st.result;
+    const rows = impacts(st);
+    const period = at(st.start, 0) + ' – ' + at(st.start, current.n);
+    const ref = st.pinned?.length ? t('고정한 기준', 'Pinned reference') : t('휴식 기준', 'Resting reference');
+    const list = rows
+      .map((k) => {
+        const { impact, delta } = effects[k];
+        const stamp = at(st.start, impact),
+          change = difference(k, delta) + ' ' + deltaUnit(k);
+        const label = stamp + ' · ' + name(k) + ' · ' + change;
+        return btn(
+          'report-go-' + k,
+          label,
+          `<time>${stamp}</time><span class="w-impact-name">${name(k)}<small>${name(S.Body.keys[metricLayer[k]])}</small></span>
+        ${deltaCurve(st.result, k)}
+        <span class="w-impact-value"><b>${change}</b><small>${value(k, base.data[k][impact])} → ${value(k, current.data[k][impact])}</small></span>${icon('right', 15)}`,
+          'w-impact',
+          `style="--tone:${palette[k]}"`,
+        );
+      })
+      .join('');
+    const matches = metrics.filter((k) => !rows.includes(k)).map(name);
+    const eventAt = (e) => (e.kind === 'sleep' ? t('전날', 'Prior') : at(st.start, e.at));
+    const omit = st.events
+      .map((e, i) =>
+        btn(
+          'omit-' + i,
+          eventName(e.kind) + ' · ' + eventAt(e) + ' · ' + t('제외하고 비교', 'Compare without'),
+          icon(e.kind, 19) +
+            `<span>${eventName(e.kind)} · ${eventAt(e)}<small>${st.l.eventLine(e)}</small></span><b>${t('제외 비교', 'Without')}</b>`,
+          'w-without',
+        ),
+      )
+      .join('');
+    return `<div class="w-report-title"><b>${period}</b><span>${ref} · ${rows.length}/${metrics.length}</span></div>
+      <p>${t('각 지표가 기준과 가장 크게 달라진 시각입니다. 행을 누르면 해당 시각의 3D 변화량을 봅니다.', 'Each row shows when a metric differs most from the reference. Select it to see that moment in 3D.')}</p>
+      ${
+        rows.length
+          ? `<div class="w-report-compare"><small>${t('시각 · 지표', 'Time · signal')}</small><small>${t('기준 → 모의', 'Reference → scenario')}</small></div>
+      <div class="w-impact-list">${list}</div>`
+          : ''
+      }
+      ${matches.length ? `<p>${t('표시 정밀도에서 동일한 지표', 'Equal at display precision')} · ${matches.join(', ')}</p>` : ''}
+      ${rows.length ? `<small class="w-impact-note">${t('가로는 시간, 점선은 차이 0입니다. 각 행의 세로축은 개별 척도입니다. 색은 지표를 구별하며 위험도를 의미하지 않습니다.', 'All rows share a time axis. The dashed line is zero difference. Vertical scales are independent. Color distinguishes signals and does not indicate risk.')}</small>` : ''}
+      ${
+        omit
+          ? `<section class="w-what-if"><h3>${t('한 조건이 없다면', 'What if you omit one event?')}</h3>
+        <p>${t('현재 조건은 유지합니다. 선택한 항목만 뺀 일정을 새 비교 기준으로 사용합니다. 실행 취소로 되돌릴 수 있습니다.', 'Keep the current schedule. Replace the reference with the same schedule minus one event. Undo restores the previous comparison.')}</p>
+        <div>${omit}</div></section>`
+          : ''
+      }`;
   }
   function graph(l, pair, key, points, large = false) {
     const { t, name } = l;
@@ -539,6 +642,8 @@
     unit,
     graph,
     spark,
+    brief,
+    report,
     timeline,
     updateCursors,
     markup,

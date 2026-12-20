@@ -258,7 +258,7 @@
             ${icon(editing === i ? 'up' : 'edit', 14)}
           </button>${tool('delete-' + i, title + ' ' + t('삭제', 'remove'), 'close')}
         </div>
-        ${editing === i ? eventFields(e, l, start) : ''}</div>`;
+        ${editing === i ? eventFields(e, l, start) + btn('omit-' + i, t('이 조건만 빼고 비교', 'Compare without this event'), icon('sliders', 15) + t('이 조건만 빼고 비교', 'Compare without this event'), 'w-text-button w-omit-event') : ''}</div>`;
       })
       .join('');
   }
@@ -316,8 +316,10 @@
     }
     function remember(group = '') {
       if (!group || lastEdit !== group) {
-        const { events, assumed, example, pinned, start, person, minute, metric, shortRun } = st;
-        st.history.push(clone({ events, assumed, example, pinned, start, person, minute, metric, shortRun }));
+        const { events, assumed, example, pinned, start, person, minute, metric, shortRun, delta, focus } = st;
+        st.history.push(
+          clone({ events, assumed, example, pinned, start, person, minute, metric, shortRun, delta, focus }),
+        );
         if (st.history.length > 24) st.history.shift();
       }
       lastEdit = group;
@@ -326,6 +328,7 @@
       if (!st.history.length) return;
       lastEdit = '';
       Object.assign(st, st.history.pop());
+      st.part = null;
       st.editing = -1;
       message('');
       compute();
@@ -505,6 +508,7 @@
       heading();
       safety();
       if (!edit) $('events').innerHTML = eventRows(st);
+      $('brief').innerHTML = V.brief(st);
       $('reference').innerHTML = reference(st);
       $('track').innerHTML = V.timeline(st.l, result);
       if (!edit || st.tab === 'layers') $('layers').innerHTML = Stage.layers(st);
@@ -711,6 +715,25 @@
       message('');
       compute();
     }
+    function omit(index) {
+      const event = st.events[index];
+      if (!event) return;
+      panels.close();
+      remember();
+      message('');
+      st.pinned = clone(st.events.filter((_, i) => i !== index));
+      st.editing = -1;
+      st.metric = topics[event.kind];
+      st.focus = metricLayer[st.metric];
+      st.part = null;
+      st.delta = true;
+      st.tall = false;
+      st.expanded = false;
+      compute(true);
+      tab(compact.matches ? 'results' : 'entry');
+      query(host, '.w-right').scrollTop = 0;
+      toast(st.l.eventName(event.kind) + t('만 뺀 일정과 비교합니다.', ' excluded from the reference.'));
+    }
     function referenceChange(k) {
       remember();
       if (k === 'unpin') st.pinned = null;
@@ -789,7 +812,17 @@
     function command(k, node) {
       if (updateTimer) compute(false, true);
       if (panels?.command(k, node)) return;
-      if (k === 'atlas') location.hash = 'atlas';
+      if (k.startsWith('omit-')) omit(Number(k.slice(5)));
+      else if (k.startsWith('report-go-')) {
+        const key = k.slice(10);
+        if (!metrics.includes(key)) return;
+        panels.close();
+        st.delta = true;
+        st.tall = st.expanded = false;
+        metric(key);
+        setTime(st.result.effects[key].impact);
+        layout();
+      } else if (k === 'atlas') location.hash = 'atlas';
       else if (k === 'locale') {
         const prompt = $('prompt').value,
           append = $('append').checked;

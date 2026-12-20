@@ -336,8 +336,8 @@
         const left = pin.offsetLeft;
         const y = clip(
           Math.max(lastY[side] + H + 6, targetY + Number(pin.dataset.offset) * h),
-          H / 2 + (h < 310 ? 32 : 42),
-          h - H / 2 - 2,
+          H / 2 + 50,
+          h - H / 2 - (st.delta ? 24 : 2),
         );
         const hide = targetY < 0 || targetY > h || targetX < 0 || targetX > w || y < lastY[side] + H + 4;
         pin.style.visibility = hide ? 'hidden' : 'visible';

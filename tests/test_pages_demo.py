@@ -609,3 +609,54 @@ def test_public_study_charts_replay_and_undo_are_offline(staged_page):
     click("undo")
     assert page.text_content("#w-events") == original
     assert page.input_value("#w-prompt") == "private draft"
+
+
+def test_peak_report_and_single_event_counterfactual_work_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1350, "height": 820})
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def click(action):
+        page.locator(f'[data-w="{action}"]:visible').first.click()
+
+    initial = page.inner_text("#w-events")
+    assert page.locator(".w-brief-button time").count() == 2
+    click("report")
+    times = page.locator(".w-impact time").all_inner_texts()
+    assert len(times) == 10
+    assert times == sorted(times)
+    assert page.locator(".w-delta-curve").count() == len(times)
+    assert "NaN" not in page.inner_html(".w-impact-list")
+    target = page.inner_text("[data-w=report-go-glucose] time")
+    page.set_viewport_size({"width": 320, "height": 667})
+    assert page.locator(".w-dialog-body").evaluate("n=>n.scrollWidth<=n.clientWidth+1")
+    click("report-go-glucose")
+    assert page.inner_text("#w-now") == target
+    assert page.evaluate("__HWM_STUDIO_API__.world.diagnostics().metric") == "glucose"
+    assert page.get_attribute("[data-w=difference]", "aria-pressed") == "true"
+    click("report")
+    click("omit-1")
+    click("tab-entry")
+    assert "5.5" not in page.inner_text("#w-reference")
+    assert "60 g" in page.inner_text("#w-reference")
+    assert initial == page.inner_text("#w-events")
+    click("undo")
+    assert page.inner_text("#w-now") == target
+    assert page.locator("[data-w=unpin]").count() == 0
+    click("pin")
+    assert page.locator(".w-brief-button").count() == 0
+    click("tab-results")
+    click("report")
+    assert page.locator(".w-impact").count() == 0
+    assert "0/12" in page.inner_text(".w-report-title")
+    click("omit-0")
+    click("tab-entry")
+    assert "5.5" in page.inner_text("#w-reference")
+    assert "60 g" not in page.inner_text("#w-reference")
+    click("undo")
+    assert "60 g" in page.inner_text("#w-reference")
