@@ -85,6 +85,8 @@ The HUPA-UCM source contains both interpolated tables and raw watch exports. We 
 
 The watch results derive from J. Ignacio Hidalgo, Jorge Alvarado, Marta Botella, Aranzazu Aramendi, J. Manuel Velasco and Oscar Garnica, [HUPA-UCM Diabetes Dataset v1](https://doi.org/10.17632/3hbcscwz44.1), Mendeley Data (2024), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original time series, treatment data and participant estimates are not redistributed. We aggregated the raw watch exports by clock time, evaluated the already frozen predictions and used only prior raw historic glucose in the indicated sensitivity check.
 
+[Can an interval adapt to activity before the future is known?](ACTIVITY.md) We tested a learned history-based scale in two additional datasets. See the paired results and source terms there.
+
 ## Reproduce the calculations
 
 Use Python 3.12 and a private workspace **outside** the repository. Read the respective data and license terms before downloading. The Brno and Duke commands verify the pinned manifests and selected file hashes. The HUPA-UCM commands hash canonical member names and contents because ZIP metadata may change. Only the model trained on Brno enters the shared checkpoint.

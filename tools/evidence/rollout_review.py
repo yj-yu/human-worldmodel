@@ -20,7 +20,7 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 
 
-def aggregate(z, members):
+def aggregate(z, members, *, with_steps=False):
     days = {}
     for path in members:
         key = path.rsplit("_", 1)[1][:-4]
@@ -76,15 +76,21 @@ def aggregate(z, members):
     )
     origin = frame.index[valid]
     time = (origin.hour * 60 + origin.minute).to_numpy()
-    return (
+    sample = (
         hist,
         time,
         pulse.shift(-12)[valid].to_numpy(),
         frame.steps.shift(-11)[valid].to_numpy(),
     )
+    if with_steps:
+        past = np.stack(
+            [frame.steps.shift(j)[valid].to_numpy() for j in range(24, 0, -1)], axis=1
+        )
+        return *sample, past
+    return sample
 
 
-def load(path):
+def load(path, *, with_steps=False):
     with ZipFile(path) as z:
         source = defaultdict(list)
         sums = []
@@ -100,7 +106,7 @@ def load(path):
         digest = sha256("".join(sums).encode()).hexdigest()
         if digest != "45713b9d9a1cedcfb2b81ab5520b08bc06d8cee0d6c03f161ca235c0687598bf":
             raise ValueError("unexpected content")
-        return [aggregate(z, v) for v in source.values()]
+        return [aggregate(z, v, with_steps=with_steps) for v in source.values()]
 
 
 def recurrent(params, hist, clock):
