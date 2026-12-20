@@ -290,6 +290,7 @@
     message.textContent = '조명과 단면 준비 중';
     await frame();
     window.__HWM_STUDIO_CONFIG__.publicDemo = true;
+    window.__HWM_STUDIO_CONFIG__.languagePack = /*@LANGUAGE@*/ false;
     window.__HWM_STUDIO_CONFIG__.studioView = { language: 'ko', scale: 1, study: !location.hash || location.hash === '#atlas' };
     for (let i = 0; i < sources.length; i++) {
       const name = files[i][0];

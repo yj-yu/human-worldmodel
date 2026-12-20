@@ -120,7 +120,7 @@ def link_preview(assets: Path) -> str:
     )
 
 
-def build(output: Path, revision: str) -> None:
+def build(output: Path, revision: str, with_language: bool = False, pack: Path | None = None) -> None:
     if not re.fullmatch(r"[a-f0-9]{7,40}|local", revision):
         raise ValueError("Expected a commit ID")
     # The destination is the entire Pages artifact. Never reuse a populated
@@ -128,6 +128,10 @@ def build(output: Path, revision: str) -> None:
     output.mkdir(exist_ok=False, parents=True)
     assets = output / "assets"
     assets.mkdir()
+    if with_language or pack:
+        import runpy
+
+        runpy.run_path(str(HERE / "language.py"))["publish"](assets, pack)
     payload = build_studio_payload(None, mode="standalone_export", days=3)
     subject = payload["subject"]
     if subject["has_store"] or subject["observations_count"]:
@@ -142,7 +146,7 @@ def build(output: Path, revision: str) -> None:
         f'<meta name="description" content="{DESCRIPTION}" />\n'
         '<meta name="theme-color" content="#0a141c" />\n'
         '<meta name="referrer" content="no-referrer" />\n'
-        '<meta http-equiv="Content-Security-Policy" content="connect-src \'self\'; '
+        '<meta http-equiv="Content-Security-Policy" content="connect-src \'self\' blob:; '
         'base-uri \'none\'; object-src \'none\'; form-action \'none\'" />',
     )
     html = html.replace('href="data:,"', f'href="data:image/svg+xml,{quote(MARK)}"', 1)
@@ -183,6 +187,8 @@ def build(output: Path, revision: str) -> None:
     cover_html = (HERE / "cover.html").read_text(encoding="utf-8").replace("@PREVIEW@", cover)
     loader = (HERE / "load.js").read_text(encoding="utf-8").replace("/*@SCRIPTS@*/ []", serialize_embedded_json(manifest))
     loader = loader.replace("/*@MESHES@*/ []", serialize_embedded_json(meshes))
+    if with_language or pack:
+        loader = loader.replace("/*@LANGUAGE@*/ false", "true")
     html = html[:start] + '<script data-demo>\n' + loader + '\n</script>' + html[cursor:]
     html = html.replace("<body>", "<body>\n" + cover_html, 1)
     if "data-hwm-asset=" in html or "window.__HWM_INITIAL_STATE__" not in html:
@@ -195,5 +201,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="New directory to publish")
     parser.add_argument("--revision", default="local")
+    parser.add_argument("--with-language", action="store_true", help="Build the optional local model download")
+    parser.add_argument("--pack", type=Path, help="Use a preverified local copy of the pinned language pack")
     args = parser.parse_args()
-    build(args.output, args.revision)
+    build(args.output, args.revision, args.with_language, args.pack)

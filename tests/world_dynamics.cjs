@@ -261,3 +261,40 @@ for (const prompt of [
   '달리기 20분, 걷기 3시간 반',
 ])
   assert.equal(parse(prompt).ok, false, prompt);
+
+require('../src/human_worldmodel/studio3d/assets/hwm_language.js');
+async function testLanguageBoundary() {
+  const { create, suggest, verified } = globalThis.HWMStudio.LanguagePack;
+  const off = create();
+  assert.equal(off.info().enabled, false);
+  assert.deepEqual(await off.analyze('반 시간 걷기'), parse('반 시간 걷기'));
+  await assert.rejects(verified(new Blob(['wrong bundle'])), /integrity/);
+  await assert.rejects(off.install('download'), /unavailable/);
+  assert.equal(off.info().saved, false);
+  let calls = 0;
+  const guess = async (phrase) => {
+    calls++;
+    return phrase.includes('라떼') ? 'coffee' : 'cycle';
+  };
+  for (const phrase of [
+    '인슐린 맞고 라떼 한 잔',
+    '커피 말고 라떼나 홍차',
+    '<script>water</script>',
+    'sleep',
+    '  ',
+    'x'.repeat(500),
+  ]) {
+    assert.equal((await suggest(phrase, {}, guess)).ok, false);
+  }
+  assert.equal(calls, 0);
+  const proposed = await suggest('라떼 2잔 마시고 페달을 30분 밟았어', {}, guess);
+  assert.equal(proposed.suggested, 2);
+  assert.deepEqual(proposed.events, [e('coffee', 0, { amount: 200 }), e('cycle', 0, { duration: 30 })]);
+  assert.equal((await suggest('라떼 12잔', {}, guess)).ok, false);
+  assert.equal((await suggest('카페에 있었어', {}, async () => '<img>')).ok, false);
+  assert.equal((await suggest('모르는 문장', {}, async () => null)).ok, false);
+}
+testLanguageBoundary().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

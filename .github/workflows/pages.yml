@@ -23,7 +23,7 @@ jobs:
       - run: python -m pip install .
       - run: hwm audit-repo
       - name: Build the standalone demo with synthetic data
-        run: python tools/pages/build.py "$RUNNER_TEMP/site" --revision "$GITHUB_SHA"
+        run: python tools/pages/build.py "$RUNNER_TEMP/site" --revision "$GITHUB_SHA" --with-language
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ${{ runner.temp }}/site

@@ -46,7 +46,7 @@
     sixty: 60,
   };
   const units =
-    '시간|분|잔|컵|공기|개|인분|시(?!간|속)|킬로|리터|hours?|hrs?|minutes?|mins?|cups?|glasses?|bowls?';
+    '시간|분|잔|컵|공기|접시|개|인분|시(?!간|속)|킬로|리터|hours?|hrs?|minutes?|mins?|cups?|glasses?|bowls?';
   const numeral = new RegExp(
     '(' +
       Object.keys(numberWords)
@@ -112,7 +112,7 @@
   const stopped =
     /인슐린\s*(?:맞|투|주|용|처|\d)|약물|약\s*(?:복용|먹|투여|처방)|복용|처방|약효|주사|투약|진단|치료|아프|통증|실신|흉통|가슴이\s*(?:두근|뛰)|호흡\s*곤란|심장병|당뇨|혈압약|수술|임신|질환|맥주|소주|음주|(?<![가-힣])술|에너지\s*(?:드링크|음료)|낮잠|수영|등산|계단|감기|약을\s*먹|담배|흡연|마약|코카인|\b(?:dose|medication|medicine|drugs?|alcohol|beer|wine|nicotine|smok\w*|diabet\w*|pregnan\w*|diagnos\w*|chest pain|nap|swim\w*|energy drink|hiking|faint\w*)\b/;
   const negative =
-    /(?<!동)안\s*(?:먹|마|하|걷|뛰|달리|잔|자)|(?:먹|마시|걷|뛰|하|달리|자)지\s*(?:않|말)|없(?:이|는)|빼고|제외|건너뛰|말고|대신|안\s*했|못\s*(?:먹|마|하|걷|뛰|달리)|\b(?:without|don't|skip(?:ped)?|never|except|instead|didn't|not|no)\b/;
+    /(?<!동)안\s*(?:먹|마|하|걷|뛰|달리|잔|자)|(?:먹|마시|걷|뛰|하|달리|자)지\s*(?:않|말)|(?<!정신)없(?:이|는)|빼고|제외|건너뛰|말고|대신|안\s*했|못\s*(?:먹|마|하|걷|뛰|달리)|\b(?:without|don't|skip(?:ped)?|never|except|instead|didn't|not|no)\b/;
   const alternatives = /[~≈～]|또는|아니면|혹은|비교|(?:\d+)\s*[-–]\s*(?:\d+)|\b(?:or|vs|versus|compare)\b/;
   const focusWords = [
     ['glucose', /혈당|포도당|\b(?:glucose|blood sugar)\b/],
@@ -181,7 +181,7 @@
       },
     );
     claim(
-      /(\d+(?:\.\d+)?)\s*(잔|컵|공기|개|인분|장|봉지|줄|cups?|bowls?|glasses?|servings?|slices?)/g,
+      /(\d+(?:\.\d+)?)\s*(잔|컵|공기|접시|개|인분|장|봉지|줄|cups?|bowls?|glasses?|servings?|slices?)/g,
       'servings',
       (m) => [m[2], n(m)],
     );
