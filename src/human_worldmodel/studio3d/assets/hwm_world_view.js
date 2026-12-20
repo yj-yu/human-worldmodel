@@ -48,6 +48,7 @@
     back: 'M11 5v14L2 12zM21 5v14l-10-7z',
     forward: 'M3 5v14l10-7ZM13 5v14l9-7z',
     microphone: 'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0m-7 7v4',
+    labs: 'M4 3h5q1 0 1 1v5q0 1-1 1H4q-1 0-1-1V4q0-1 1-1Zm11 0h5q1 0 1 1v5q0 1-1 1h-5q-1 0-1-1V4q0-1 1-1ZM4 14h5q1 0 1 1v5q0 1-1 1H4q-1 0-1-1v-5q0-1 1-1Zm13.5 0v7m-3.5-3.5h7',
     stomach:
       'M9 2v5c0 2 1 3 3 3 1-4 3-5 5-5 3.7 0 5 3.3 5 6.4 0 5.3-3.7 10.2-9 10.2-4.3 0-5.4-4.7-8.2-4-1 .3-1.3 1.4-1.3 3H1.8c0-3.3.7-6.2 3.7-6.2 2.1 0 3.6 1.5 4.7-.1.7-1 0-2.3-1.4-3.3C7.8 10 6.5 9 6.5 6V2',
     meal: 'M4 3v5a3 3 0 0 0 6 0V3M7 3v18m12 0V3q-5 2-5 10h5',
@@ -397,10 +398,11 @@
       <header class="w-bar">
         <div class="w-brand">
         <svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><ellipse cx="16" cy="16" rx="6.5" ry="14.4" transform="rotate(37 16 16)"/><ellipse cx="16" cy="16" rx="6.5" ry="14.4" transform="rotate(-37 16 16)"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>
-        <span>Human <b>Worldmodel</b></span>
+        <span><span>Human </span><b>Worldmodel</b></span>
         </div>
         <nav class="w-modes" aria-label="${t('화면 전환', 'Workspace')}">
           <span>${icon('pulse')}${t('신체 상태', 'Body state')}</span>
+          ${btn('labs', t('3D 실험실 열기 (K)', 'Open 3D labs (K)'), icon('labs', 17) + '<span>' + t('3D 실험실', '3D labs') + '</span>', 'w-nav-button', 'aria-keyshortcuts="K"')}
           ${link('atlas', 'cube', t('3D 아틀라스', '3D atlas'))}
         </nav>
         <div class="w-actions">

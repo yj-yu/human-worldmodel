@@ -114,11 +114,15 @@
       active = k;
       if (!dialog.open) priorFocus = document.activeElement;
       dialog.className = wide ? 'w-wide' : '';
-      dialog.innerHTML = `<div class="w-dialog-head"><h2 id="w-title">${title}</h2>${tool('dismiss', t('닫기', 'Close'), 'close')}</div>
+      const labs = S.WorldLabs.lab(k)
+        ? tool('lab-list', t('3D 실험실 목록', 'All 3D labs'), 'labs', 'w-lab-home')
+        : '';
+      dialog.innerHTML = `<div class="w-dialog-head">${labs}<h2 id="w-title">${title}</h2>${tool('dismiss', t('닫기', 'Close'), 'close')}</div>
         <div class="w-dialog-body">${html}</div>
         <div class="w-form-error" role="alert" hidden></div>
         ${bottom ? `<div class="w-dialog-end">${bottom}</div>` : ''}`;
       if (!dialog.open) dialog.showModal();
+      else dialog.querySelector('.w-dialog-head button')?.focus({ preventScroll: true });
       dialog.scrollTop = 0;
     }
     function error(text) {
@@ -194,6 +198,7 @@
     }
     function refresh() {
       if (!active) return;
+      if (active === 'labs') return S.WorldLabs.refresh(dialog, st);
       if (active === 'graph' || active === 'effects') {
         const k = st.metric,
           tick = st.minute,
@@ -705,7 +710,13 @@
     }
     function open(k, data) {
       arg = data;
-      if (k === 'graph' || k === 'effects') graph(k);
+      if (k === 'labs' || k === 'lab-list') {
+        const from = active;
+        show('labs', t('3D 실험실', '3D labs'), S.WorldLabs.hub(st), '', true);
+        dialog.classList.add('wl-dialog');
+        refresh();
+        if (S.WorldLabs.lab(from)) dialog.querySelector('[data-w="' + from + '"]')?.focus();
+      } else if (k === 'graph' || k === 'effects') graph(k);
       else if (k === 'regions') {
         show(k, t('피부 지도 · 공개 측정', 'Skin map · Public study'), S.SurfaceMap.markup(l), '', true);
         dialog.classList.add('w-region-dialog');
@@ -788,6 +799,7 @@
           studies.footer(),
           true,
         );
+        dialog.classList.add('w-studies-dialog');
       } else if (k === 'scenario-preview') {
         show(
           k,
@@ -1016,6 +1028,7 @@
       return true;
     }
     function input(el) {
+      if (active === 'labs' && el.id === 'w-labs-time') a.setTime(el.valueAsNumber);
       if (active === 'evidence') studies.input(el, dialog);
       if (active === 'profile' && el.dataset.value && el.validity.valid) {
         const key = el.dataset.value;

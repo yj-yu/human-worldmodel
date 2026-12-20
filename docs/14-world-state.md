@@ -39,6 +39,12 @@ Swap interchanges A and B. **Keep A/B** retains A while editing B again. **Apply
 
 **Lens controls.** Press L or select the lens icon. Choose one of the eight tissues. Use the target button to center on a representative landmark. Drag within the rim or use the arrow keys to move it, drag outside to orbit and tap to select a structure. The magnification button cycles from 1× to 4×. The adjacent controls adjust the diameter. An independent orthographic camera follows the same pose and simulated state. At the viewport edge it keeps the full rim visible while sampling the intended ray. Sparse tissues retain faint anatomical landmarks. Color coding continues to use the whole-body signal for each layer. Press Escape to close the lens.
 
+### Switching experiments
+
+Use **3D labs** (`K`) to scrub the shared body clock. Stroke volume, tidal volume and residual gut carbohydrate update with the current run. The difference below each estimate uses the same event or profile comparison as the body. The first row opens the selected minute. In the bottom row the arch, cycling and skin experiments retain their study clocks and groups. Select the grid icon in a lab to reopen this selector. The shortcuts H, B, D, A, T and M also work from the selector.
+
+The thumbnails use the same local meshes and shading code as the experiments. They are static reference renders, laid out separately from the active values. To update all six, run `python tools/pages/render_labs.py --chromium /usr/bin/chromium` with Playwright and WebGL 2. The authoring script builds a synthetic, network-isolated page. No website, model download or personal record is needed.
+
 ### Digestion and gastric motion
 
 Press `D` or choose **Layers → Digestion**. “50 g glucose drink over 5 min, 30 min later show digestion” opens minute 35. “Show my stomach in 3D” keeps the current schedule. Switch between meals and drag the time slider. The stacked bands and grams describe one meal. The glucose and insulin readouts include all events. Select a point on the stomach or duodenum for the residual fraction of available carbohydrate. The duodenum represents the entire intestinal compartment here. **Jump to this minute** uses the same clock on the paired body. Replaying a study changes the schedule and retains the user's simulated profile. Undo restores the previous experiment.

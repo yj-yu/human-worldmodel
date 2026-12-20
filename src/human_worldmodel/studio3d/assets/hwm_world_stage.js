@@ -135,12 +135,8 @@
     return `<div class="w-row w-head"><h2>${t('보는 방식', 'View presets')}</h2>${btn('preset-state', t('처음으로', 'Reset'), icon('reset', 14) + t('초기화', 'Reset'), 'w-text-button')}</div>
       <div class="w-presets">${Object.keys(B.presets).map(preset).join('')}</div>
       ${sectionControls(st)}
-      ${btn('regions', t('공개 발한율·피부 온도 지도 (M)', 'Study maps of sweat rate & skin temperature (M)'), icon('heat', 18) + '<b>' + t('피부 지도', 'Skin map') + '</b><span>' + t('발한율 · 온도', 'Sweat · Temperature') + '</span>' + icon('more', 16), 'w-region-link')}
-      ${btn('trial-lab', t('심폐·근육 운동 실험 (T)', 'Heart, lungs & muscle studies (T)'), icon('pulse', 18) + '<b>' + t('운동 실험', 'Exercise lab') + '</b><span>' + t('심폐 · 근육', 'Heart · Muscle') + '</span>' + icon('more', 16), 'w-region-link w-lab-link')}
-      ${btn('gastric-lab', t('위 절개와 소화 과정 (D)', 'Gastric cutaway and digestion (D)'), icon('stomach', 18) + '<b>' + t('소화', 'Digestion') + '</b><span>' + t('위 운동 · MRI', 'Motion · MRI') + '</span>' + icon('more', 16), 'w-region-link w-gastric-link')}
-      ${btn('lung-lab', t('폐와 기관지의 호흡 운동 (B)', 'Lung expansion and bronchi (B)'), icon('lungs', 18) + '<b>' + t('폐', 'Lungs') + '</b><span>' + t('호흡 · MRI', 'Breath · MRI') + '</span>' + icon('more', 16), 'w-region-link w-lung-link')}
-      ${btn('lv-lab', t('좌심실 단면과 박동 (H)', 'Left ventricular section and beat (H)'), icon('pulse', 18) + '<b>' + t('좌심실', 'Ventricle') + '</b><span>' + t('박동 · MRI', 'Beat · MRI') + '</span>' + icon('more', 16), 'w-region-link w-lv-link')}
-      ${btn('arch-lab', t('대동맥궁의 맥파와 유량 (A)', 'Aortic arch pulse and flow (A)'), icon('chart', 18) + '<b>' + t('대동맥궁', 'Aortic arch') + '</b><span>' + t('맥파 · MRI', 'Pulse · MRI') + '</span>' + icon('more', 16), 'w-region-link w-arch-link')}
+      <div class="w-row w-head"><h2>${t('3D 실험실', '3D labs')}</h2>${btn('labs', t('실험실 한눈에 보기', 'Explore labs'), icon('labs', 14) + t('전체 보기', 'View all'), 'w-text-button')}</div>
+      ${S.WorldLabs.links(t, 'layers')}
       <div class="w-row w-head"><h2>${t('레이어 불투명도', 'Layer opacity')}</h2>${st.section ? '' : btn('blend', t('부위별 투시', 'Anatomical reveal'), '', 'w-chip', `aria-pressed="${st.reveal}"`)}</div>
       ${st.reveal && !st.section ? `<label class="w-cut">${t('골격', 'Bone')}<input id="w-cut" type="range" min="-380" max="380" step="5" value="${Math.round(st.cut * 1000)}" aria-label="${t('투시 경계 이동', 'Move reveal boundary')}">${t('근육', 'Muscle')}</label>` : ''}
       <div class="w-tissues">${order

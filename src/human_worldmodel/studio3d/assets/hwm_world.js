@@ -1406,6 +1406,14 @@
     });
     host.addEventListener('keydown', (e) => {
       if (e.isComposing || e.defaultPrevented) return;
+      if ($('dialog').open && $('labs') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const lab = S.WorldLabs.shortcut(e.key);
+        if (lab) {
+          e.preventDefault();
+          if (!e.repeat) command(lab);
+          return;
+        }
+      }
       if (e.target.closest('.w-fields input') && e.key === 'Enter') {
         e.preventDefault();
         if (
@@ -1451,34 +1459,10 @@
         else if (st.pair) command('pair');
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key.toLowerCase() === 'd') {
+      const lab = e.key.toLowerCase() === 'k' ? 'labs' : S.WorldLabs.shortcut(e.key);
+      if (lab) {
         e.preventDefault();
-        if (!e.repeat) command('gastric-lab');
-        return;
-      }
-      if (e.key.toLowerCase() === 'b') {
-        e.preventDefault();
-        if (!e.repeat) command('lung-lab');
-        return;
-      }
-      if (e.key.toLowerCase() === 'h') {
-        e.preventDefault();
-        if (!e.repeat) command('lv-lab');
-        return;
-      }
-      if (e.key.toLowerCase() === 'a') {
-        e.preventDefault();
-        if (!e.repeat) command('arch-lab');
-        return;
-      }
-      if (e.key.toLowerCase() === 't') {
-        e.preventDefault();
-        if (!e.repeat) command('trial-lab');
-        return;
-      }
-      if (e.key.toLowerCase() === 'm') {
-        e.preventDefault();
-        if (!e.repeat) command('regions');
+        if (!e.repeat) command(lab);
         return;
       }
       if (e.key.toLowerCase() === 's') {

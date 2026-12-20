@@ -1,0 +1,154 @@
+/* Use the active clock only for experiments driven by this scenario.
+ * Group observations keep their own time axis and units. The preview
+ * images are local reference renders from tools/pages/render_labs.py. */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio,
+    V = S.WorldView;
+  const items = [
+    {
+      id: 'lv-lab',
+      shortcut: 'H',
+      title: ['좌심실', 'Left ventricle'],
+      name: ['좌심실', 'Ventricle'],
+      detail: ['박동과 단면', 'Beat and section'],
+      metric: 'stroke',
+      color: '#ff9d96',
+    },
+    {
+      id: 'lung-lab',
+      shortcut: 'B',
+      title: ['폐와 기관지', 'Lungs and bronchi'],
+      name: ['폐', 'Lungs'],
+      detail: ['폐엽별 팽창', 'Volume by lobe'],
+      metric: 'tidal',
+      color: '#78e5d8',
+    },
+    {
+      id: 'gastric-lab',
+      shortcut: 'D',
+      title: ['위와 소화', 'Stomach and digestion'],
+      name: ['소화', 'Digestion'],
+      detail: ['위 수축과 흡수', 'Contractions and uptake'],
+      metric: 'gut',
+      color: '#ffbe7e',
+    },
+    {
+      id: 'arch-lab',
+      shortcut: 'A',
+      title: ['대동맥궁', 'Aortic arch'],
+      name: ['대동맥궁', 'Aortic arch'],
+      detail: ['맥파와 혈류', 'Pulse and flow'],
+      study: ['MRI · 성인 71명', 'MRI · 71 adults'],
+      color: '#ff8985',
+    },
+    {
+      id: 'trial-lab',
+      shortcut: 'T',
+      title: ['심폐와 근육', 'Exercise response'],
+      name: ['운동 실험', 'Exercise'],
+      detail: ['근육 산소포화도', 'Muscle oxygenation'],
+      study: ['자전거 · 50 / 100 W', 'Cycling · 50 / 100 W'],
+      color: '#c4b3ff',
+    },
+    {
+      id: 'regions',
+      shortcut: 'M',
+      title: ['피부 지도', 'Skin map'],
+      name: ['피부 지도', 'Skin map'],
+      detail: ['발한율과 온도', 'Sweat and temperature'],
+      study: ['발한 · 28개 부위', 'Sweat · 28 sites'],
+      color: '#8ce4c6',
+    },
+  ];
+  const lab = (id) => items.some((entry) => entry.id === id);
+  const image = ({ id }) => `<img alt="" draggable="false" src="${S.LabArt[id]}" />`;
+  function links(t, at) {
+    return `<div class="w-lab-links wl-${at}">${items
+      .map((item) => {
+        const text = t(...item.name);
+        return V.btn(
+          item.id,
+          t(...item.title) + ' · ' + t(...item.detail) + ' (' + item.shortcut + ')',
+          image(item) + '<span>' + text + '</span>',
+          'wl-link',
+          `aria-keyshortcuts="${item.shortcut}"`,
+        );
+      })
+      .join('')}</div>`;
+  }
+  function card(item, st) {
+    const { t, name } = st.l;
+    const title = t(...item.title),
+      detail = t(...item.detail);
+    const m = item.metric;
+    const body = m
+      ? `<span class="wl-signal">${name(m)}</span>
+    <span class="wl-value"><b data-lab-value="${m}"></b> ${V.unit(m)}</span>
+    <span class="wl-delta" data-lab-delta="${m}"></span>`
+      : `<span class="wl-source">${t(...item.study)}</span>`;
+    return `<button data-w="${item.id}" type="button" class="wl-card" aria-keyshortcuts="${item.shortcut}" style="--tint:${item.color}">
+     <span class="wl-visual">${image(item)}</span>
+     <span class="wl-title">${title}${V.icon('more', 15)}</span>
+     <span class="wl-detail">${detail}</span>${body}
+     <kbd aria-hidden="true">${item.shortcut}</kbd>
+   </button>`;
+  }
+  function hub(st) {
+    const { t, at } = st.l;
+    const { current } = st.result;
+    const reference = st.referencePerson
+      ? t('설정 A 대비', 'vs profile A')
+      : st.pinned
+        ? t('고정 기준 대비', 'vs pinned')
+        : t('휴식 기준 대비', 'vs rest');
+    const grid = (live) =>
+      `<div class="wl-grid">${items
+        .filter((v) => !!v.metric === live)
+        .map((v) => card(v, st))
+        .join('')}</div>`;
+    const switchLabel = t('전신 시각 이동', 'Set body time');
+    return `<section id="w-labs">
+     <div class="wl-line"><h3>${t('지금의 몸', 'Current simulation')}</h3><span>${reference}</span></div>
+     <div class="wl-clock">
+       <label for="w-labs-time">${V.icon('clock', 17)}<output id="w-labs-now"></output></label>
+       <span>${at(st.start, 0)}</span>
+       <input type="range" id="w-labs-time" min="0" max="${current.n}" value="${st.minute}" step="1" aria-label="${switchLabel}" />
+       <span>${at(st.start, current.n)}</span>
+     </div>
+     ${grid(true)}
+     <div class="wl-line"><h3>${t('공개 측정으로 탐색', 'Explore public measurements')}</h3><span>${t('연구별 조건', 'Study conditions')}</span></div>
+     ${grid(false)}
+     <div class="wl-end"><span>${t('전신 시각에 맞춰 모의값이 바뀝니다. 그림은 기준 모형입니다.', 'The simulated values follow the body clock. Images show the reference models.')}</span>
+     ${V.btn('evidence', t('공개 데이터와 모형의 한계', 'Public data and model limits'), V.icon('data', 15) + t('실측과 비교', 'Study results') + V.icon('more', 13), 'w-inline')}</div>
+   </section>`;
+  }
+  function refresh(dialog, st) {
+    const {
+      minute: m,
+      result: { current, base },
+      l: { at, t },
+    } = st;
+    const time = at(st.start, m);
+    const slider = dialog.querySelector('#w-labs-time');
+    slider.value = m;
+    slider.setAttribute('aria-valuetext', time + ' · +' + m + t('분', ' min'));
+    dialog.querySelector('#w-labs-now').textContent = time;
+    for (const item of items) {
+      const k = item.metric;
+      if (!k) continue;
+      const { after, delta } = V.pairedValues(k, base.data[k][m], current.data[k][m], S.Dynamics.metrics[k][1]);
+      dialog.querySelector('[data-lab-value="' + k + '"]').textContent = after;
+      const label = dialog.querySelector('[data-lab-delta="' + k + '"]');
+      label.textContent = delta;
+      label.dataset.sign = delta.startsWith('−') ? 'down' : delta.startsWith('+') ? 'up' : 'flat';
+    }
+  }
+  S.WorldLabs = Object.freeze({
+    lab,
+    links,
+    hub,
+    refresh,
+    shortcut: (key) => items.find((x) => x.shortcut === key.toUpperCase())?.id,
+  });
+})(globalThis);

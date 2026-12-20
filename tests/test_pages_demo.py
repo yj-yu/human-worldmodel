@@ -1975,3 +1975,59 @@ def test_digestive_lab_clock_motion_volume_and_drink_replay_offline(staged_page)
     assert page.evaluate(diag + ".paired")
     assert page.evaluate(diag + ".metric") == "gut"
     assert page.inner_text("#w-now") == "10:30"
+
+
+def test_lab_selector_shares_body_time_and_keeps_studies_separate(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def click(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    page.set_viewport_size({"width": 1360, "height": 800})
+    page.keyboard.press("k")
+    page.wait_for_selector("#w-labs-time")
+    assert page.locator(".wl-card").count() == 6
+    assert page.locator("[data-lab-value]").count() == 3
+    assert page.inner_text("#w-labs-now") == "08:45"
+    assert "+" in page.inner_text("[data-lab-delta=tidal]")
+    page.press("#w-labs-time", "Home")
+    assert page.inner_text("#w-labs-now") == page.inner_text("#w-now") == "08:00"
+    assert page.inner_text("[data-lab-value=tidal]") == "500"
+    assert page.inner_text("[data-lab-value=gut]") == "0.0"
+    page.fill("#w-labs-time", "45")
+    assert page.inner_text("[data-lab-value=gut]") == "47.3"
+    assert page.locator(".wl-card img").evaluate_all(
+        "(images) => images.every(el => el.complete && el.naturalWidth > 90 && el.src.startsWith('data:image/webp'))"
+    )
+    page.keyboard.press("d")
+    assert page.input_value("#gm-minute") == "45"
+    click("lab-list")
+    assert page.evaluate("document.activeElement.dataset.w") == "gastric-lab"
+    page.set_viewport_size({"width": 320, "height": 568})
+    assert page.evaluate("""() => [...document.querySelectorAll('.w-dialog-body,#w-labs,.wl-card,.w-bar')]
+        .every(e => e.scrollWidth <= e.clientWidth + 1)""")
+    for k, canvas in [
+        ("lv-lab", "#lv-canvas"),
+        ("lung-lab", "#lung-canvas"),
+        ("arch-lab", "#w-arch-canvas"),
+        ("trial-lab", "#w-lab-canvas"),
+        ("regions", "#w-rg-canvas"),
+    ]:
+        page.locator(f'#w-labs [data-w="{k}"]').click()
+        page.wait_for_selector(canvas + " canvas:visible")
+        click("lab-list")
+        assert not page.locator(canvas).count()
+        assert page.input_value("#w-labs-time") == "45"
+    page.locator('#w-labs [data-w="evidence"]').click()
+    assert page.locator(".wl-study-index button").count() >= 10
+    assert page.locator(".wl-study button").count() == 6
+    click("study-tab-sbp")
+    assert page.get_attribute("[data-w=study-tab-sbp]", "aria-pressed") == "true"
+    page.keyboard.press("Escape")
+    assert page.evaluate("__HWM_STUDIO_API__.world.diagnostics().minute") == 45
