@@ -828,6 +828,8 @@ The two 75 g glucose comparisons worsen. A 50 g **oral** comparison from Hammond
 
 The drink model is restricted to an explicitly selected liquid. The default mixed-meal simulation is unchanged. The results give no basis for choosing a drink or a fasting interval before a procedure.
 
+[Glucose appearance and the Bath tracer trial](GLUCOSE_FLUX.md) separately compare the simulated delivery rate and plasma concentration changes.
+
 ### Gastric volume and motion on MRI
 
 [gastric.py](gastric.py) reads two unrelated studies. The gastric content includes water and secretions. Neither the grams in our digestion model nor the volume of the reference anatomy identifies that volume in a person.

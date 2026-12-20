@@ -1738,3 +1738,64 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
     assert.deepEqual(plan.events, []);
   }
 }
+
+// Audit each signed RK4 component, causal timing and dose conservation.
+// Include a sugar solution, mixed meals, exercise, walking sensitivity,
+// stress, recovery and the high/low concentration buffers.
+{
+  const list = [
+    e('sleep', 0, { amount: 5 }),
+    e('meal', 10, { amount: 80, gi: 0.75, protein: 19, fat: 17, fiber: 8, duration: 15 }),
+    e('meal', 60, { amount: 75, drinkRate: 2.5 }),
+    e('walk', 30, { amount: 5.5, duration: 30 }),
+    e('stress', 60, { amount: 8, duration: 25 }),
+    e('run', 120, { amount: 10, duration: 40 }),
+    e('meal', 225, { amount: 40 }),
+  ];
+  const activity = new Set();
+  for (const [person, schedule] of [
+    [p, []],
+    [{ ...p, walkGlucose: true }, list],
+    [
+      { ...p, glucose: 121, mass: 42 },
+      [
+        e('meal', 0, { amount: 155, drinkRate: 4 }),
+        e('stress', 0, { amount: 9 }),
+        e('walk', 160, { duration: 120 }),
+      ],
+    ],
+  ]) {
+    const run = D.plan(person, schedule, 1440, 1439);
+    const saved = structuredClone(run);
+    const { rows, terms, mass, distribution } = D.metabolism(run);
+    assert.deepEqual(run, saved);
+    assert.deepEqual(rows, D.digestion(schedule, 1440));
+    eq(distribution, person.mass * 1.88);
+    for (let m = 0; m <= run.n; m++) {
+      const last = Math.max(0, m - 1);
+      for (const [key, cols] of [
+        ['glucose', D.glucoseTerms],
+        ['insulin', D.insulinTerms],
+      ]) {
+        const change = cols.reduce((s, k) => s + terms[k][m], 0);
+        eq(change, run.data[key][m] - run.data[key][last], 1e-11);
+        for (const k of cols) if (Math.abs(terms[k][m]) > 1e-7) activity.add(k);
+      }
+      for (const k of ['appearance', 'release', 'stress', 'buffer']) assert.ok(terms[k][m] >= 0);
+      for (const k of ['exercise', 'walking', 'insulinAction', 'excess', 'decay']) assert.ok(terms[k][m] <= 0);
+      eq(mass.stomach[m] + mass.intestine[m], run.data.gut[m]);
+      eq(mass.consumed[m], run.data.gut[m] + mass.absorbed[m]);
+      eq(mass.absorbed[m] * 0.8, mass.systemic[m]);
+      eq(mass.intestine[m] * 0.06 * 0.8, mass.systemicRate[m]);
+      eq((terms.appearance[m] * distribution) / 1000, mass.systemic[m] - mass.systemic[last], 1e-11);
+    }
+  }
+  assert.deepEqual(activity, new Set([...D.glucoseTerms, ...D.insulinTerms]));
+  const short = D.plan(p, [list[0], list[1], list[3]], 60, 1439);
+  const longer = D.plan(p, list, 360, 1439);
+  const t0 = D.metabolism(short),
+    t1 = D.metabolism(longer);
+  for (const k of ['mass', 'terms'])
+    for (const [name, series] of Object.entries(t0[k])) assert.deepEqual(series, t1[k][name].slice(0, 61));
+  assert.throws(() => D.metabolism({ ...short, n: 5 }), /time/);
+}

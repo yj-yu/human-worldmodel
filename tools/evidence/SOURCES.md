@@ -16,16 +16,16 @@ and the general deposit can have different IDs. They are not independent
 cohorts. Names in prose, URLs with no persistent ID, text embedded in
 images and programmatically assembled identifiers can require manual review.
 
-The first snapshot has 176 records. There are 137 articles, 8 correction
-notices, 4 supplements, 19 datasets, 5 anatomical models, 2 preprints and
+The current snapshot has 178 records. There are 138 articles, 8 correction
+notices, 4 supplements, 20 datasets, 5 anatomical models, 2 preprints and
 one engineering standard. Survey files use the first collection year
 in the year field. The title identifies the covered period. DataCite
 years refer to the cited release, which can be much later than its article.
 
-- [Europe PMC](https://europepmc.org/RestfulWebService) supplied 142
+- [Europe PMC](https://europepmc.org/RestfulWebService) supplied 143
   MED records including the eight notices. We checked the titles, years,
-  PubMed IDs, PMC IDs and DOI associations. The feed contained 135
-  abstracts. We retrieved structured full text for 108 records and
+  PubMed IDs, PMC IDs and DOI associations. The feed contained 136
+  abstracts. We retrieved structured full text for 109 records (including the Bath study on PMC) and
   inspected relevant protocols, sections, tables, figures and supplements
   for the calculations. Availability of a text is not a claim that every
   line was reviewed. Some entries are contextual or were excluded from
@@ -34,7 +34,7 @@ years refer to the cited release, which can be much later than its article.
 - We used [Crossref](https://api.crossref.org/) for three additional
   articles and four supplemental objects. The latter use the parent
   publication's year, title and authors with the original supplement
-  label. [DataCite](https://api.datacite.org/) identified 16 dataset,
+  label. [DataCite](https://api.datacite.org/) identified 17 dataset,
   model and preprint records.
 - For the remaining 11 items we checked CDC/NCHS codebooks and the
   public-use mortality guide, two DBCLS releases and ASME V&V 40-2018.

@@ -332,6 +332,11 @@
     return { available: amount - fiber, factor };
   }
 
+  // In the scenario model this fraction of intestinal uptake reaches the
+  // modelled glucose pool. The rest is unassigned, not a liver observation.
+  const systemicFraction = 0.8,
+    uptakeRate = 0.06,
+    spacePerKg = 1.88;
   // The shared glucose solver uses state [G, X, I, (solid, liquid, gut)*].
   // In reference mode the combined tract, Gaussian feed and time-dependent GI
   // reproduce simulation/physiology_ode.py. For interactive scenarios each meal
@@ -350,6 +355,7 @@
     reference = false,
     walkTarget = null,
     compartments = null,
+    audit = null,
   ) {
     const drinks = meals.flatMap((e, i) => (e.drinkRate ? [{ j: 4 + i * 3, limit: 250 * e.drinkRate }] : []));
     if (reference && drinks.length) throw new RangeError('drink');
@@ -365,11 +371,11 @@
       insulin = new Float64Array(n + 1),
       gut = new Float64Array(n + 1);
     const basal = person.glucose,
-      vg = 1.88 * person.mass;
+      vg = spacePerKg * person.mass;
     y[0] = basal;
     y[2] = 6.5;
     let interval = 0;
-    function rhs(t, s, delta) {
+    function rhs(t, s, delta, weight) {
       let flux = 0;
       // All explicitly liquid loads enter the fast pool. Their unconstrained
       // 0.078/min outflows compete for one normalized delivery capacity.
@@ -419,7 +425,7 @@
           empty = liquid
             ? drinkK * s[j + 1]
             : (reference ? 0.036 : 0.06 / factor) * (0.7 + 0.6 * gi) * absorption * s[j + 1],
-          uptake = (reference ? 0.048 : 0.06) * s[j + 2];
+          uptake = (reference ? 0.048 : uptakeRate) * s[j + 2];
         delta[j] = (1 - rapid) * feed - grind;
         delta[j + 1] = rapid * feed + grind - empty;
         delta[j + 2] = empty - uptake;
@@ -432,24 +438,46 @@
       // Buffer the exercise sink below fasting in scenario mode. The source
       // model does not implement a glucagon axis during prolonged fasting.
       const buffer = reference ? 1 : clip((g - basal + 12) / 22, 0, 1);
-      const hepatic = reference ? 0 : 0.055 * positive(basal - g - 4) + reactivity[interval];
+      const guard = reference ? 0 : 0.055 * positive(basal - g - 4);
+      const stress = reference ? 0 : reactivity[interval];
       // Empirical feedback in the mixed-meal approximation. Taper excess
       // insulin-mediated disposal as plasma glucose approaches baseline.
       const feedback = reference ? 1 : 1.5 * clip((g - basal) / 25, 0, 1);
-      delta[0] =
-        -(reference ? 0.018 : 0.03) * (g - basal) -
-        (feedback * x * circ + 0.018 * load[interval] * buffer) * g +
-        ((reference ? 0.9 : 0.8) * flux) / vg -
-        0.0011 * positive(g - 180) +
-        hepatic;
+      const baseline = -(reference ? 0.018 : 0.03) * (g - basal),
+        mediated = feedback * x * circ,
+        exercise = 0.018 * load[interval] * buffer,
+        appearance = ((reference ? 0.9 : systemicFraction) * flux) / vg,
+        excess = 0.0011 * positive(g - 180);
+      delta[0] = baseline - (mediated + exercise) * g + appearance - excess + (guard + stress);
       // Optional exploratory walking response. Only the excess over the
       // existing exercise term is eligible. Taper to zero near fasting.
+      let walking = 0;
       if (walkTarget && walkTarget[interval] > 0) {
-        const already = 0.018 * load[interval] * buffer * g;
-        delta[0] -= clip((g - basal) / 4, 0, 1) * positive(walkTarget[interval] - already);
+        const already = exercise * g;
+        walking = clip((g - basal) / 4, 0, 1) * positive(walkTarget[interval] - already);
+        delta[0] -= walking;
       }
       delta[1] = -0.025 * x + 0.025 * 0.00058 * sensitivity * positive(i - 6.5);
-      delta[2] = 0.14 * positive(g - basal + (reference ? 4 : 0)) - 0.12 * (i - 6.5);
+      const release = 0.14 * positive(g - basal + (reference ? 4 : 0)),
+        decay = 0.12 * (i - 6.5);
+      delta[2] = release - decay;
+      // Evaluate signed changes at the very same four RK stages as G and I.
+      // Index m ends the interval (m-1,m]. No differentiation of rounded
+      // endpoints, and no attribution to an organ-specific tracer flux.
+      if (audit) {
+        const m = interval + 1,
+          w = weight / 6;
+        audit.appearance[m] += w * appearance;
+        audit.baseline[m] += w * baseline;
+        audit.insulinAction[m] -= w * mediated * g;
+        audit.exercise[m] -= w * exercise * g;
+        audit.walking[m] -= w * walking;
+        audit.excess[m] -= w * excess;
+        audit.buffer[m] += w * guard;
+        audit.stress[m] += w * stress;
+        audit.release[m] += w * release;
+        audit.decay[m] -= w * decay;
+      }
     }
     function step(slope, factor) {
       for (let j = 0; j < y.length; j++) tmp[j] = y[j] + factor * slope[j];
@@ -482,13 +510,13 @@
       }
       if (t === n) break;
       interval = t;
-      rhs(t, y, a);
+      rhs(t, y, a, 1);
       step(a, 0.5);
-      rhs(t + 0.5, tmp, b);
+      rhs(t + 0.5, tmp, b, 2);
       step(b, 0.5);
-      rhs(t + 0.5, tmp, c);
+      rhs(t + 0.5, tmp, c, 2);
       step(c, 1);
-      rhs(t + 1, tmp, d);
+      rhs(t + 1, tmp, d, 1);
       for (let j = 0; j < y.length; j++) y[j] += (a[j] + 2 * b[j] + 2 * c[j] + d[j]) / 6;
     }
     return { glucose, insulin, gut };
@@ -558,8 +586,15 @@
   function digestion(list, n = span(list)) {
     if (!Number.isInteger(n) || n < 1 || n > 1440) throw new RangeError('time');
     const meals = check(list).filter((e) => e.kind === 'meal');
+    const rows = tractRows(meals, n);
     const blank = () => new Float64Array(n + 1);
-    const rows = meals.map((e) => ({
+    if (rows.length) glucoseTrace(personOf(), meals, n, 480, blank(), blank(), 1, 1, false, null, rows);
+    return rows;
+  }
+
+  function tractRows(meals, n) {
+    const blank = () => new Float64Array(n + 1);
+    return meals.map((e) => ({
       event: e,
       available: mealKinetics(e).available,
       consumed: blank(),
@@ -569,8 +604,6 @@
       intestine: blank(),
       absorbed: blank(),
     }));
-    if (rows.length) glucoseTrace(personOf(), meals, n, 480, blank(), blank(), 1, 1, false, null, rows);
-    return rows;
   }
 
   // Explicit reference pathway for numerical cross-checks only.
@@ -774,7 +807,7 @@
     return previous + Math.min(clearanceLimit, positive(end - previous), surplus * -Math.expm1(-1 / tau));
   }
 
-  function simulate(person, list, n, start, v = {}, walkAdjustment = 0, cycleAdjustment = 0) {
+  function simulate(person, list, n, start, v = {}, walkAdjustment = 0, cycleAdjustment = 0, audit = null) {
     const { mass, hr, fitness, age, flow, breaths } = person;
     const gain = clip(person.flowGain + (v.gainOffset ?? 0), profile.flowGain.min, profile.flowGain.max);
     const data = {};
@@ -961,7 +994,20 @@
       reactivity[t] = 0.32 * stimulus * (v.reactivity ?? 1);
     }
     const si = (v.si ?? 1) * (1 - loss * 0.035);
-    const sugars = glucoseTrace(person, meals, n, start, load, reactivity, si, v.absorption, false, walkTarget);
+    const sugars = glucoseTrace(
+      person,
+      meals,
+      n,
+      start,
+      load,
+      reactivity,
+      si,
+      v.absorption,
+      false,
+      walkTarget,
+      audit?.rows,
+      audit?.terms,
+    );
     if (sugars.glucose.some((g) => g < 70 || g > 200)) flags.add('glucose');
     Object.assign(data, sugars);
     return { data, flags: Array.from(flags), n, start, person, events: list, walkAdjustment, cycleAdjustment };
@@ -986,13 +1032,53 @@
     return clip(0.5 * (active - rest - (breaths[5] - breaths[0])), -6, 6);
   }
 
-  function plan(person, list, n = span(list), start = 480) {
+  function planInputs(person, list, n, start) {
     if (!Number.isInteger(n) || n < 1 || n > 1440 || !Number.isInteger(start) || start < 0 || start >= 1440)
       throw new RangeError('time');
     const checked = check(list);
     if (checked.some((e) => e.at + (e.duration || 1) > n)) throw new RangeError('time');
-    const subject = personOf(person);
+    return [personOf(person), checked];
+  }
+
+  function plan(person, list, n = span(list), start = 480) {
+    const [subject, checked] = planInputs(person, list, n, start);
     return simulate(subject, checked, n, start, {}, walkingOffset(subject), cycleOffset(subject));
+  }
+
+  // Re-run only the central schedule on demand. This avoids allocating
+  // meal and stage histories for the sensitivity ensemble. Tract masses are
+  // grams, systemicRate is the instantaneous exogenous appearance in g/min.
+  // Each term is a change over the previous minute, in mg/dL or µU/mL.
+  const glucoseTerms = Object.freeze([
+    'appearance',
+    'baseline',
+    'insulinAction',
+    'exercise',
+    'walking',
+    'excess',
+    'buffer',
+    'stress',
+  ]);
+  const insulinTerms = Object.freeze(['release', 'decay']);
+  function metabolism({ person, events, n, start }) {
+    const [subject, list] = planInputs(person, events, n, start);
+    const rows = tractRows(
+      list.filter((e) => e.kind === 'meal'),
+      n,
+    );
+    const series = (keys) => Object.fromEntries(keys.map((k) => [k, new Float64Array(n + 1)]));
+    const terms = series([...glucoseTerms, ...insulinTerms]);
+    simulate(subject, list, n, start, {}, walkingOffset(subject), cycleOffset(subject), { rows, terms });
+    const totals = ['consumed', 'stomach', 'intestine', 'absorbed'];
+    const mass = series([...totals, 'systemic', 'systemicRate']);
+    for (const row of rows) {
+      for (const key of totals) for (let t = 0; t <= n; t++) mass[key][t] += row[key][t];
+    }
+    for (let t = 0; t <= n; t++) {
+      mass.systemic[t] = systemicFraction * mass.absorbed[t];
+      mass.systemicRate[t] = systemicFraction * uptakeRate * mass.intestine[t];
+    }
+    return { rows, terms, mass, distribution: spacePerKg * subject.mass };
   }
 
   // Fixed low-discrepancy samples of model parameters, not a fitted population
@@ -1179,6 +1265,10 @@
     mealKinetics,
     drinkRate,
     digestion,
+    metabolism,
+    glucoseTerms,
+    insulinTerms,
+    systemicFraction,
     walkGlucoseTarget,
     walkReading,
     walkingOffset,
