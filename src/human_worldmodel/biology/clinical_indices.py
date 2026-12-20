@@ -1,6 +1,6 @@
 """Peer-reviewed clinical physiology equations & Asian/Korean (SNUH) reference indices.
 
-Implements exact published clinical formulas with strict Zero-PHI safety and explicit
+Implements clinical formulas and research adaptations with explicit
 non-diagnostic research notices:
   1. CKD-EPI 2021 race-free eGFRcr & combined eGFRcr-cys (Inker et al., NEJM 2021) + KDIGO G-stage
   2. EASL-EASD-EASO 2024 MASLD MRI-PDFF steatosis grading & FIB-4 liver fibrosis index
@@ -146,7 +146,7 @@ class AHACKMStageAssessment:
 
 @dataclass(frozen=True)
 class PhenoAgeAssessment:
-    """Exact Levine et al. (Aging 2018) 9-blood-biomarker phenotypic biological age."""
+    """Nine-biomarker clinical Phenotypic Age with project input bounds."""
 
     chronological_age: float
     phenoage_years: float
@@ -490,9 +490,15 @@ def compute_phenoage_levine_2018(
     alp_u_l: float = 68.0,
     wbc_10e9_l: float = 5.8,
 ) -> PhenoAgeAssessment:
-    """Compute exact Levine et al. (Aging 2018) 9-biomarker clinical PhenoAge in overflow-safe log-space.
+    """Compute clinical Phenotypic Age in log space for research comparisons.
 
-    Unit conversions follow original Levine 2018 / NHANES specification:
+    Levine (2018) Supplement 1 supplies the constants and conversion
+    to years. The ALP coefficient follows the Liu (2019) correction,
+    which prints 0.00188 where Levine Table S1 prints 0.0019.
+    The project bounds inputs and uses score minus chronological age
+    for the gap. See tools/evidence/PHENOAGE.md.
+
+    Input units and local safeguards
       - albumin: g/L (auto-scales if supplied in g/dL <= 10)
       - creatinine: umol/L = mg/dL * 88.4017
       - glucose: mmol/L = mg/dL / 18.0182
@@ -510,6 +516,7 @@ def compute_phenoage_levine_2018(
     alp = max(20.0, min(500.0, float(alp_u_l)))
     wbc = max(1.5, min(30.0, float(wbc_10e9_l)))
 
+    alp_coefficient = 0.00188
     xb = (
         -19.9067
         - 0.0336 * alb
@@ -519,7 +526,7 @@ def compute_phenoage_levine_2018(
         - 0.0120 * lymph
         + 0.0268 * mcv
         + 0.3306 * rdw
-        + 0.00188 * alp
+        + alp_coefficient * alp
         + 0.0554 * wbc
         + 0.0804 * age
     )
@@ -531,7 +538,7 @@ def compute_phenoage_levine_2018(
     phenoage = 141.50225 + (math.log(0.00553) + xb + math.log(gompertz_factor)) / 0.090165
     accel = phenoage - age
 
-    # Deviation from healthy adult reference center weighted by Levine hazard slope
+    # Deviations from illustrative project centres, in predictor units.
     deltas = [
         ("albumin_g_l", -0.0336 * (alb - 44.0)),
         ("creatinine_umol_l", 0.0095 * (cr_umol - 75.0)),
@@ -540,7 +547,7 @@ def compute_phenoage_levine_2018(
         ("lymphocyte_pct", -0.0120 * (lymph - 32.0)),
         ("mcv_fl", 0.0268 * (mcv - 89.0)),
         ("rdw_pct", 0.3306 * (rdw - 12.5)),
-        ("alp_u_l", 0.00188 * (alp - 68.0)),
+        ("alp_u_l", alp_coefficient * (alp - 68.0)),
         ("wbc_10e9_l", 0.0554 * (wbc - 5.8)),
     ]
     deltas.sort(key=lambda item: abs(item[1]), reverse=True)

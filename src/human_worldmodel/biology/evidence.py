@@ -238,8 +238,9 @@ MEDICAL_EVIDENCE_REGISTRY: dict[str, MedicalReference] = {
         identifier="doi:10.18632/aging.101414",
         domain="cellular_aging",
         key_parameters=(
-            "Exact 9-biomarker Gompertz mortality-calibrated biological age (albumin, creatinine, "
-            "glucose, ln(CRP), lymphocyte%, MCV, RDW, ALP, WBC + age; gamma=0.0076927)."
+            "Clinical Phenotypic Age with bounded inputs (albumin, creatinine, "
+            "glucose, ln(CRP), lymphocyte%, MCV, RDW, ALP, WBC and age). ALP uses "
+            "0.00188 from the Liu correction. The years conversion follows Levine Supplement 1."
         ),
         url="https://pubmed.ncbi.nlm.nih.gov/29676998/",
     ),
