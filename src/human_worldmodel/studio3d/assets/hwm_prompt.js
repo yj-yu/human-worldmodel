@@ -61,6 +61,8 @@
     return input
       .normalize('NFKC')
       .toLowerCase()
+      .replace(/(?<![\d.])1\s*회\s*(?:심)?박출량/g, '일회박출량')
+      .replace(/\bo2\s*pulse\b/g, 'oxygen pulse')
       .replace(/(\d),(\d{3})(?!\d)/g, '$1$2')
       .replace(/(\d)[‐‑–-](?=min|hour|km)/g, '$1 ')
       .replace(/반\s*시간|half an hour/g, '30분')
@@ -92,7 +94,7 @@
       'meal',
       /탄수화물|탄수(?:를|[\s0-9])|식사|식후|밥|공기밥|아침\s*(?:밥|먹|을\s*먹)|점심(?!\s*\d+\s*시)|저녁\s*(?:밥|먹|을\s*먹)|바나나|식빵|라면|김밥|샌드위치|고구마|\b(?:carb(?:ohydrate)?s?|rice|meal|breakfast|lunch|dinner|banana|sandwich|toast)\b/g,
     ],
-    ['walk', /걷|걸어|걸었|걸으|걷기|도보|산책|속보|걷는|워킹|\b(?:walk(?:ed|ing|s)?|stroll(?:ed|ing)?)\b/g],
+    ['walk', /걷기|걷는|걷|걸어|걸었|걸은|걸으|도보|산책|속보|워킹|\b(?:walk(?:ed|ing|s)?|stroll(?:ed|ing)?)\b/g],
     [
       'run',
       /달리|달려|달린|달렸|러닝|런닝|조깅|뛰(?:기|면|는|고|어|었|었어|었을|자|다|다가|자마자|어서|면서)|뛴|뛰$|\b(?:run(?:ning|s)?|ran|jog(?:ged|ging)?)\b/g,
@@ -119,6 +121,8 @@
   const alternatives = /[~≈～]|또는|아니면|혹은|비교|(?:\d+)\s*[-–]\s*(?:\d+)|\b(?:or|vs|versus|compare)\b/;
   const focusWords = [
     ['glucose', /혈당|포도당|\b(?:glucose|blood sugar)\b/],
+    ['stroke', /(?:1|일)\s*회\s*(?:심)?박출량|\bstroke volume\b/],
+    ['o2Pulse', /산소\s*맥|산소\s*펄스|\b(?:oxygen|o2)\s*pulse\b/],
     ['hr', /심박(?!출량)|맥박|심장|heart rate|pulse|bpm/],
     ['breaths', /호흡|숨|breath/],
     ['water', /수분|탈수|hydration|fluid balance/],
@@ -302,6 +306,43 @@
       } else result.push(a);
     }
     return result;
+  }
+  // A time that introduces another event is a delay. At the end of a
+  // question about a metric it can instead specify when to read the trace.
+  function readout(text, tokens, values) {
+    const last = tokens.at(-1);
+    if (!last || last.kind === 'sleep' || !focusWords.some(([, pattern]) => pattern.test(text))) return null;
+    const asksMetric = (s) => focusWords.some(([, pattern]) => pattern.test(s));
+    const first = values.find((v) => v.type === 'delay');
+    const leading =
+      first &&
+      first.j <= last.i &&
+      tokens.length === 1 &&
+      asksMetric(text.slice(0, first.i)) &&
+      /^\s*after\b/.test(text.slice(first.j));
+    const q = leading ? first : values.findLast((v) => v.type === 'delay' || v.type === 'minutes');
+    if (!q) return null;
+    const before = text.slice(0, q.i),
+      tail = text.slice(q.j);
+    const exercise = D.events[last.kind].exercise || last.kind === 'heat' || last.kind === 'stress';
+    if (
+      exercise &&
+      q.type === 'minutes' &&
+      ((/\bafter\s*$/.test(before) && /^\s*of\b/.test(tail)) ||
+        (/^\s*(?:이?후|뒤)/.test(text.slice(last.j)) && q.j <= last.i))
+    )
+      return { extra: 0 };
+    const postMeal = last.word.includes('식후') && q.i >= last.j && q.type === 'minutes';
+    if (!leading && !(q.i >= last.j && (q.type === 'delay' || postMeal))) return null;
+    if (values.some((v) => v !== q && v.type === 'delay' && v.i > last.j)) throw new RangeError('time');
+    if (!Number.isInteger(q.value) || q.value < 0 || q.value > 1440) throw new RangeError('time');
+    const earlier = values.some((v) => v !== q && v.type === 'minutes' && v.i >= (tokens.at(-2)?.j ?? 0));
+    if (exercise && !earlier && !leading) {
+      q.type = 'minutes';
+      return { extra: 0 };
+    }
+    values.splice(values.indexOf(q), 1);
+    return { extra: q.value };
   }
   function bind(text, tokens, values) {
     const accepts = {
@@ -516,6 +557,7 @@
       const uncovered = text.split('');
       for (const q of values) for (let i = q.i; i < q.j; i++) uncovered[i] = ' ';
       if (/\d/.test(uncovered.join('').replace(/vo2/g, ''))) return fail('quantity');
+      const target = readout(text, tokens, values);
       bind(text, tokens, values);
       const first = tokens.find((a) => a.kind !== 'sleep');
       if (after === 0 && first?.fields.clock != null && first.fields.clock < start) start = first.fields.clock;
@@ -575,7 +617,13 @@
                   : events.some((e) => e.kind === 'water' || e.kind === 'heat')
                     ? 'water'
                     : 'pressure');
-      return { ok: true, events, start, focus, assumptions: result.map((x) => x.assumptions) };
+      const plan = { ok: true, events, start, focus, assumptions: result.map((x) => x.assumptions) };
+      if (target) {
+        const last = events.at(-1);
+        plan.inspect = last.at + (last.duration || 0) + target.extra;
+        if (plan.inspect > 1440) return fail('time');
+      }
+      return plan;
     } catch (error) {
       if (error instanceof RangeError) return fail(error.message);
       throw error;

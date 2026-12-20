@@ -101,7 +101,10 @@ for (let t = 0; t <= hydrated.n; t++) {
 eq(adjusted.current.data.hr[33] - climb.current.data.hr[33], 7);
 assert.deepEqual(adjusted.current.data.hr.slice(0, 11), climb.current.data.hr.slice(0, 11));
 for (const k of Object.keys(D.metrics))
-  if (k !== 'hr') assert.deepEqual(adjusted.current.data[k], climb.current.data[k]);
+  if (!['hr', 'stroke', 'o2Pulse'].includes(k)) assert.deepEqual(adjusted.current.data[k], climb.current.data[k]);
+for (const k of ['stroke', 'o2Pulse']) {
+  assert.ok(adjusted.current.data[k][33] < climb.current.data[k][33]);
+}
 // The transient walking term is anchored to gait and decays after stopping.
 const shortBreaths = D.plan(p, [e('walk', 2, { amount: 4, duration: 6 })], 40).data.breaths;
 eq(shortBreaths[2], p.breaths);
@@ -201,6 +204,23 @@ assert.ok(D.plan(p, [e('heat'), { ...run, at: 15 }]).data.hr[40] > workout.hr[85
 assert.ok(workout.energy[60] === 0 && workout.energy[120] > workout.energy[90]);
 eq(workout.oxygen[85], 33.5);
 eq(workout.flow[85], p.flow + (5 * 30 * p.mass) / 1000);
+const fastFlow = D.plan({ ...p, flowGain: 6 }, [run]).data;
+assert.deepEqual(fastFlow.hr, workout.hr);
+assert.deepEqual(fastFlow.oxygen, workout.oxygen);
+assert.deepEqual(fastFlow.o2Pulse, workout.o2Pulse);
+eq(fastFlow.flow[85] - workout.flow[85], (30 * p.mass) / 1000);
+assert.ok(fastFlow.stroke[85] > workout.stroke[85]);
+for (const trace of [fastFlow, workout, rest.data]) {
+  trace.hr.forEach((pulse, t) => {
+    eq(pulse * trace.stroke[t], trace.flow[t] * 1000);
+    eq(pulse * trace.o2Pulse[t], trace.oxygen[t] * p.mass);
+  });
+}
+for (const flowGain of [3.29, 7.1, NaN, Infinity]) assert.throws(() => D.personOf({ flowGain }), /flowGain/);
+assert.deepEqual(D.parseMeasurements('minute,o2Pulse,flow,stroke\n10,7.2,6.5,88.5'), [
+  { minute: 10, o2Pulse: 7.2, flow: 6.5, stroke: 88.5 },
+]);
+assert.throws(() => D.parseMeasurements('minute,o2pulse,O2Pulse\n10,5,7'), /header/);
 eq(workout.sweat.at(-1), 500 * (0.4 + (0.9 * 33.5) / p.fitness));
 eq(workout.sweat.at(-1), -workout.water.at(-1));
 const w = D.plan(p, [e('water', 5)]).data.water;
@@ -479,6 +499,28 @@ matches(
   'hr',
 );
 matches('실내 자전거 100W로 20분', [erg], 'oxygen');
+matches('실내 자전거 100W로 20분, 1회 박출량', [erg], 'stroke');
+matches('100W cycling for 20 minutes, oxygen pulse', [erg], 'o2Pulse');
+for (const [text, minute] of [
+  ['실내 자전거 100W 10분 후 산소맥', 10],
+  ['실내 자전거 100W로 20분 타고 5분 뒤 1회 박출량', 25],
+  ['20분 걸은 뒤 5분 후 심박수', 25],
+  ['탄수화물 60g 먹고 45분 후 혈당', 45],
+  ['식후 2시간 혈당', 120],
+  ['커피 100mg을 마시고 14시간 뒤 카페인 농도', 840],
+  ['glucose 70 minutes after a 60g carb meal', 70],
+  ['heart rate after 20 minutes of running', 20],
+  ['oxygen pulse 10 minutes after cycling at 100 W for 30 minutes', 40],
+]) {
+  const result = parse(text);
+  assert.ok(result.ok, text);
+  assert.equal(result.events[0].at, 0, text);
+  assert.equal(result.inspect, minute, text);
+}
+assert.equal(parse('탄수화물 60g 섭취 25시간 후 혈당').ok, false);
+assert.equal(parse('탄수화물 60g 섭취 20분 뒤 1시간 후 혈당').ok, false);
+assert.equal(parse('실내 자전거 100W 10분 후 산소맥').events[0].duration, 10);
+assert.equal(parse('식후 2시간 혈당', { after: 20 }).inspect, 140);
 matches('실내 자전거 100W 90rpm으로 20분', [{ ...erg, rpm: 90 }], 'oxygen');
 matches(
   '자전거 125와트 분당 85회전 15분 타고 물 500mL',

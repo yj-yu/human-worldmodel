@@ -355,7 +355,7 @@ def test_whole_body_before_optional_downloads_with_mobile_layers_and_atlas_retur
     assert info["active"] and info["parts"] > 2100 and info["frames"] > 0
     assert info["minute"] == 45 and info["model"] == "idle"
     assert page.locator("#w-pins button:visible").count() == 4
-    assert page.locator("#w-list .w-metric").count() == 14
+    assert page.locator("#w-list .w-metric").count() == 16
     page.click('[data-w=tab-layers]:visible')
     assert page.locator("[data-opacity]").count() == 8
     assert page.evaluate("""() => document.querySelector('#w-surface').getBoundingClientRect().bottom
@@ -628,7 +628,9 @@ def test_peak_report_and_single_event_counterfactual_work_offline(staged_page):
     assert page.locator(".w-brief-button time").count() == 2
     click("report")
     times = page.locator(".w-impact time").all_inner_texts()
-    assert len(times) == 11
+    assert len(times) == 13
+    assert page.locator("[data-w=report-go-o2Pulse]").count() == 1
+    assert page.locator("[data-w=report-go-stroke]").count() == 1
     assert page.locator("[data-w=report-go-evap]").count() == 1
     assert not page.locator("[data-w=report-go-ceiling]").count()
     assert times == sorted(times)
@@ -655,7 +657,7 @@ def test_peak_report_and_single_event_counterfactual_work_offline(staged_page):
     click("tab-results")
     click("report")
     assert page.locator(".w-impact").count() == 0
-    assert "0/14" in page.inner_text(".w-report-title")
+    assert "0/16" in page.inner_text(".w-report-title")
     click("omit-0")
     click("tab-entry")
     assert "5.5" in page.inner_text("#w-reference")
@@ -1119,3 +1121,42 @@ def test_public_skin_maps_link_bodies_without_changing_profile_or_time(staged_pa
     assert page.input_value("#w-rg-site") == "8"
     page.click('[data-w="dismiss"]:visible')
     assert page.locator("#w-rg-canvas").count() == 0
+
+
+def test_time_questions_and_per_beat_measurements(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def ask(text, minute, key):
+        if not page.is_visible("#w-prompt"):
+            page.click('[data-w="tab-entry"]:visible')
+        page.fill("#w-prompt", text)
+        page.press("#w-prompt", "Enter")
+        assert page.input_value("#w-position") == str(minute)
+        assert page.evaluate("__HWM_STUDIO_API__.world.diagnostics().metric") == key
+
+    ask("커피 100mg을 마시고 14시간 뒤 카페인 농도", 840, "caffeine")
+    ask("식후 2시간 혈당", 120, "glucose")
+    ask("실내 자전거 100W로 20분 타고 5분 뒤 1회 박출량", 25, "stroke")
+    ask("실내 자전거 100W 10분 후 산소맥", 10, "o2Pulse")
+    page.set_viewport_size({"width": 1400, "height": 900})
+    page.click('[data-w="tab-entry"]:visible')
+    assert "08:00" in page.inner_text("#w-events")
+    page.click("[data-w=profile]")
+    page.fill("#w-val-flowGain", "6")
+    assert "6.0" in page.inner_text("#w-flow-info")
+    page.click("[data-w=profile-compare]")
+    assert page.inner_text("#w-feature [data-change=o2Pulse]") in {"0", "0.0", "±0"}
+    page.click("#w-list [data-w=metric-stroke]")
+    assert page.inner_text("#w-feature [data-change=stroke]").startswith("+")
+    page.click("[data-w=measure]")
+    page.fill("#w-observed", "minute,flow,stroke,o2Pulse\n0,4.8,80,4.2\n10,11.5,98,14.3")
+    page.click("[data-w=csv-save]")
+    assert page.locator("#w-dialog .w-residual").count() == 3
+    page.click("[data-w=reading-graph-o2Pulse]")
+    assert "14.3" in page.inner_text("#w-reading-value")

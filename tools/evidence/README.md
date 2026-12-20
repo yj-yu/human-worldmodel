@@ -316,6 +316,55 @@ curl --fail --location --output "$work/infrared.docx" "$source_url/421_2020_4503
 - Supplement 3 describes skin temperature in °C. We plot means with SD for 16 sites at baseline, before and after the rest pads, then before and after the walking pads. For example, before the walking pads, upper back means were 33.7 and 33.6 °C. Regions of interest were drawn on the right side only. Figure 7 specifies ten per age group. Do not infer a core temperature.
 - The two halves of each reference body share the same statistics. The anatomical boundaries are approximations, not per-pixel observations. The display uses neutral shading outside the mapped areas. A difference is a subtraction of summaries, not an individual paired change, a causal age effect or a significance test. Comparing pre- with post-pad temperature may also reflect covering and uncovering the skin.
 
+## Submaximal cycling and circulatory response
+
+These comparisons use the same production simulator as the studio. [circulation.py](circulation.py) and [upright.py](upright.py) check source digests. Install `openpyxl` in the temporary environment for the workbook.
+
+```sh
+curl --fail --location --output "$work/ljubljana.xml" 'https://pmc-oa-opendata.s3.amazonaws.com/PMC7023889.1/PMC7023889.1.xml'
+curl --fail --location --output "$work/toronto.xlsx" 'https://pmc-oa-opendata.s3.amazonaws.com/PMC11868019.1/EPH-110-391-s001.xlsx'
+"$work/env/bin/python" tools/evidence/circulation.py "$work/ljubljana.xml"
+"$work/env/bin/python" tools/evidence/upright.py "$work/toronto.xlsx"
+```
+
+### Ljubljana
+
+[Sotiridis et al. (2020)](https://doi.org/10.14814/phy2.14355), © the authors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted Tables 1 and 3 for the two groups of ten healthy young men before training. Use normal inspired air only. Mean age, height, mass, VO₂peak as a proxy for aerobic capacity, and 40% of mean peak power determine the two simulated profiles. No measured resting HR or cardiac output was used. Defaults are 60 bpm and 4.8 L/min. The same participants returned on different days.
+
+- After 2 min of rest and a 2 min warm-up at 90 W, the study maintained 145.6 or 123.6 W on average for 30 min. Cadence was self-selected within 60–90 rpm. Use the power-only equation in both environments. Laboratory elevation was 300 m. We assume 0.3 m/s within the reported range below 0.5 m/s.
+- Use mean room settings (23.2 °C at 47.2% RH and 34.1 °C at 48.1% RH). Average the model at minutes 30 through 34. The paper explicitly uses the last 5 minutes for hemodynamic variables. VO₂ is a steady-stage comparison. Heart rate came from ECG and stroke volume and cardiac output from thoracic electrical impedance. Exclude the subsequent incremental exercise to exhaustion and any total sweat loss that includes it.
+- Compare absolute differences from the four published means. Using mean covariates in a nonlinear model does not reconstruct an average of individual predictions.
+
+| Group and ambient temperature | HR, bpm | Cardiac output, L/min | Stroke volume, mL | VO₂, L/min |
+|---|---:|---:|---:|---:|
+| 145.6 W, 23.2 °C | 141 / 124.9 | 15.4 / 14.01 | 110 / 112.2 | 2.299 / 2.091 |
+| 145.6 W, 34.1 °C | 154 / 131.3 | 17.2 / 14.48 | 112 / 110.3 | 2.279 / 2.091 |
+| 123.6 W, 23.2 °C | 136 / 129.8 | 14.8 / 13.01 | 107 / 100.2 | 1.875 / 1.930 |
+| 123.6 W, 34.1 °C | 157 / 136.5 | 17.3 / 13.49 | 107 / 98.8 | 1.953 / 1.930 |
+| Mean absolute deviation | 16.38 | 2.427 | 4.71 | 0.119 |
+
+Entries above the final row give study / model. Model HR and cardiac output rise less with heat than reported in both groups. The smaller discrepancy in stroke volume can result from cancellation of errors in numerator and denominator.
+
+### Toronto
+
+[Bentley et al. (2025)](https://doi.org/10.1113/EP092256), [Supporting Information](https://pmc.ncbi.nlm.nih.gov/articles/PMC11868019/), © the authors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Reanalysis of 20 recreationally active adults (10 women). Use the upright 50 and 100 W trials, 5 min each. Section 2.11 specifies **change from seated baseline**. The dataset alternates upright and 40° semi-upright exercise with brief transitions. We model each upright bout independently from rest. Cadence was 60–80 rpm. We use the power-only equation and actual age, height and weight. Fitness (44 mL/kg/min), resting HR and flow remain defaults. Compare the simulated minute 5 change with the study endpoint, generally averaged over 30 s in the last minute.
+
+The HR column labelled Seated Baseline averages **43.2 bpm**, different from **78 bpm** in Table 2. Its adjacent cells also conflict with the upright condition averages. We exclude the complete HR block and make no attempt to assign new labels. Across both intensities the upright means in the other blocks agree with the reported marginal means within rounding of the source cells. The source VO₂ changes average 1.155 L/min versus 1.154 in the paper.
+
+| Change from seated rest | 50 W study / model | MAE | 100 W study / model | MAE |
+|---|---:|---:|---:|---:|
+| Whole-body oxygen, L/min | 0.924 / 0.793 | 0.166 | 1.386 / 1.332 | 0.137 |
+| Breathing frequency, breaths/min | 9.73 / 5.69 | 5.28 | 15.40 / 10.76 | 6.00 |
+| Cardiac output, L/min | 4.84 / 3.96 | 1.92 | 7.97 / 6.66 | 2.62 |
+| Stroke volume, mL/beat | 12.25 / 7.03 | 18.14 | 14.80 / 12.19 | 19.32 |
+| Right vastus lateralis SmO₂, percentage points | −13.11 / — | — | −29.18 / — | — |
+
+MAE compares changes within each of the 20 participants. ModelFlow finger photoplethysmography estimates changes in stroke volume and cardiac output. SmO₂ is continuous-wave near-infrared spectroscopy over the **right** vastus lateralis, about 14 cm above the patella. The studio has no local tissue saturation equation. The two exercise stages share participants, so their errors are not independent.
+
+### Prior breathing reading protocol
+
+Before comparing paired residuals we saw the unadjusted stage summaries and the errors above. We will test a fixed adjustment for a separate 50 W reading. At higher power add half the difference between the recorded and modeled increase at minute 5 at 50 W, capped at ±6 breaths/min, lagged with a 0.75 min time constant. Do not transfer the adjustment to other activities. Do not use an outcome at the evaluated power. Use minutes 5 and 6 as endpoints for Toronto and Knoxville respectively, with Knoxville's measured response at its 6 min protocol serving as a near-steady proxy. Use the primary 100 W endpoint for participants with both workloads. Also report 150 and 200 W separately where available. Compare MAE, bias, fraction with lower absolute error and paired participant bootstrap differences. These are exploratory reuse checks, with no new independent cohort.
+
 ## Interactive aggregate views
 
 The **Public data** panel reads [hwm_studies.js](../../src/human_worldmodel/studio3d/assets/hwm_studies.js). Recompute all comparisons and check the embedded values with the verified inputs described above.

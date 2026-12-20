@@ -273,6 +273,13 @@
       </section>`;
     }
     function updateAnchor() {
+      const validCirculation = ['hr', 'flow', 'flowGain'].every((k) => $('val-' + k).validity.valid);
+      $('flow-info').textContent = validCirculation
+        ? t('안정 시 1회 박출량 ', 'Resting stroke volume ') +
+          ((1000 * editPerson.flow) / editPerson.hr).toFixed(1) +
+          ' mL · ΔQ/ΔVO₂ ' +
+          editPerson.flowGain.toFixed(1)
+        : '';
       const validPK = ['caffeineHalf', 'caffeineRate'].every((k) => $('val-' + k).validity.valid);
       const ka = editPerson.caffeineRate,
         ke = Math.LN2 / editPerson.caffeineHalf;
@@ -311,6 +318,7 @@
       editPerson = { ...person };
       const labels = {
         hr: t('안정 심박수', 'Resting heart rate'),
+        flow: t('안정 심박출량', 'Resting cardiac output'),
         glucose: t('공복 혈당', 'Fasting glucose'),
         breaths: t('안정 호흡수', 'Resting breaths'),
       };
@@ -327,6 +335,9 @@
         `<p>${st.referencePerson ? t('설정 B를 수정 중입니다. 비교를 계속하면 설정 A를 유지합니다. 적용을 누르면 B만 사용합니다.', 'Editing B. Keep comparing to retain A, or apply B alone.') : t('적용하면 두 일정에 같은 값을 씁니다. 설정 비교를 누르면 기존 값 A와 수정한 값 B를 같은 일정으로 비교합니다.', 'Apply uses one profile for both schedules. Compare profiles runs the current schedule with the original (A) and edited (B) settings.')} ${note}</p>
       <div class="w-profile">
         <div class="w-fields">${fields}
+        <div class="w-coffee-reference">
+        <strong id="w-flow-info"></strong>
+        <small>${t('운동 중 산소 섭취가 1 L/min 늘 때 심박출량이 얼마나 증가하는지 설정합니다. 3.3–7은 한 자전거 연구의 관찰 범위입니다. 개인별 정상 범위는 알 수 없습니다.', 'Set the increase in cardiac output per extra L/min of oxygen uptake during exercise. The observed slopes of 3.3–7 in one cycling study are population examples, not individual reference limits.')} Bentley et al. (2018) · 10.14814/phy2.13570</small></div>
         <div class="w-coffee-reference">
         <strong id="w-coffee-peak"></strong>
         <div class="w-row">
@@ -805,8 +816,8 @@
         } catch {
           error(
             t(
-              '중복과 범위를 확인하세요. minute 0–1440, hr 20–260, glucose 20–600, breaths 2–100, oxygen 1–130, caffeine 0–100.',
-              'Check duplicates and ranges. Use minute 0–1440, hr 20–260, glucose 20–600, breaths 2–100, oxygen 1–130, caffeine 0–100.',
+              '중복과 범위를 확인하세요. minute 0–1440, hr 20–260, glucose 20–600, breaths 2–100, oxygen 1–130, caffeine 0–100, flow 1–50, stroke 10–300, o2Pulse 0.1–65.',
+              'Check duplicates and ranges. Use minute 0–1440, hr 20–260, glucose 20–600, breaths 2–100, oxygen 1–130, caffeine 0–100, flow 1–50, stroke 10–300, o2Pulse 0.1–65.',
             ),
           );
         }
@@ -847,8 +858,8 @@
           if (el.isConnected)
             error(
               t(
-                '식별자를 제외하고 minute 다음에 hr, glucose, breaths, oxygen 중 하나 이상을 넣으세요.',
-                'Use minute, then at least one of hr, glucose, breaths, oxygen. Omit identifiers.',
+                '식별자를 제외하고 minute 다음에 표시된 지표 중 하나 이상을 넣으세요.',
+                'Use minute, then at least one of the listed metrics. Omit identifiers.',
               ),
             );
         }

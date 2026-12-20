@@ -19,6 +19,9 @@
     glucose: range(70, 125, 90, 'mg/dL', 0.1),
     fitness: range(18, 85, 44, 'mL/kg/min', 0.1),
     flow: range(3, 8, 4.8, 'L/min', 0.1),
+    // Bentley et al. 2018, 40–160 W, observed slopes of cardiac output
+    // vs oxygen uptake. A sensitivity control, not an individualized fit.
+    flowGain: range(3.3, 7, 5, 'L/L O₂', 0.1),
     breaths: range(10, 22, 14, '/min'),
     caffeineHalf: range(3, 8, 5, 'h', 0.1),
     caffeineRate: range(1.5, 10, 2.2, '/h', 0.1),
@@ -57,6 +60,8 @@
     glucose: ['mg/dL', 0],
     breaths: ['/min', 1],
     flow: ['L/min', 1],
+    stroke: ['mL/beat', 1],
+    o2Pulse: ['mL/beat', 1],
     oxygen: ['mL/kg/min', 1],
     water: ['mL', 0],
     energy: ['kcal', 0],
@@ -473,6 +478,7 @@
 
   function simulate(person, list, n, start, v = {}, walkAdjustment = 0) {
     const { mass, hr, fitness, age, flow, breaths } = person;
+    const gain = clip(person.flowGain + (v.gainOffset ?? 0), profile.flowGain.min, profile.flowGain.max);
     const data = {};
     for (const key of metricNames) data[key] = new Float64Array(n + 1);
     const flags = new Set();
@@ -545,7 +551,11 @@
       data.hr[t] = pulse;
       data.breaths[t] = breaths + walkingBreaths + uptake * (17 + 13 * uptake) + stimulus * 4 + 1.8 * warmth;
       data.oxygen[t] = 3.5 + o2;
-      data.flow[t] = flow + (5 * o2 * mass) / 1000 + 0.9 * stimulus + 0.7 * warmth + 0.18 * activation;
+      data.flow[t] = flow + (gain * o2 * mass) / 1000 + 0.9 * stimulus + 0.7 * warmth + 0.18 * activation;
+      // Two derived volumes per heartbeat. Neither ratio is an independent
+      // physiological observation. The second includes peripheral extraction.
+      data.stroke[t] = (1000 * data.flow[t]) / pulse;
+      data.o2Pulse[t] = (data.oxygen[t] * mass) / pulse;
       data.energy[t] = extra;
       data.caffeine[t] = concentration;
       data.water[t] = absorbed - sweating;
@@ -634,6 +644,7 @@
       halfOffset: sample(17, 2, 0),
       sweat: sample(19, 0.35),
       walkBreaths: sample(23, 4, 4),
+      gainOffset: sample(29, 1.5, 0),
     };
   }
   function envelope(run) {
@@ -698,7 +709,7 @@
   }
 
   // Observed points stay separate from model outputs. Each row has an
-  // elapsed minute and any subset of the four supported measurement types.
+  // elapsed minute and any subset of the supported measurement types.
   // Input bounds catch accidental units. They are not reference intervals.
   const readingLimits = Object.freeze({
     hr: range(20, 260),
@@ -706,6 +717,9 @@
     breaths: range(2, 100),
     oxygen: range(1, 130),
     caffeine: range(0, 100),
+    flow: range(1, 50),
+    stroke: range(10, 300),
+    o2Pulse: range(0.1, 65),
   });
   function parseMeasurements(raw) {
     if (typeof raw !== 'string' || raw.length > 100000) throw new RangeError('rows');
@@ -715,7 +729,8 @@
       .split(/\r?\n/);
     if (!raw.trim()) return [];
     const cells = (line) => line.split(/[,;\t]/).map((v) => v.trim());
-    const keys = cells(lines[0].toLowerCase());
+    const columns = new Map(Object.keys(readingLimits).map((k) => [k.toLowerCase(), k]));
+    const keys = cells(lines[0].toLowerCase()).map((k) => columns.get(k) ?? k);
     if (
       keys[0] !== 'minute' ||
       keys.length < 2 ||

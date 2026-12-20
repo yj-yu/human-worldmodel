@@ -182,3 +182,35 @@ def test_sweat_pad_statistics_and_infrared_summary_are_distinct(tmp_path: Path) 
     p.write_bytes(b"wrong revision")
     with pytest.raises(ValueError, match="supplement"):
         r["evaluate"](p, p)
+
+
+def test_circulation_tables_validate_stages_units_and_sources(tmp_path: Path) -> None:
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    lab = runpy.run_path(str(tools / "circulation.py"))
+    arm = runpy.run_path(str(tools / "upright.py"))
+    assert lab["measurements"]("2,299 (297)", 1000) == [2.299, 0.297]
+    assert lab["measurements"]("136 (10)‡†") == [136, 10]
+    with pytest.raises(ValueError):
+        lab["measurements"]("98 (90–100)")
+    p = tmp_path / "different"
+    p.write_bytes(b"different release")
+    for func in (lab["cohorts"], arm["read"]):
+        with pytest.raises(ValueError, match="Expected"):
+            func(p)
+    assert "hr" not in arm["COLUMNS"]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node is needed for simulation")
+def test_cycle_summaries_use_different_windows_and_quantities() -> None:
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    lab = runpy.run_path(str(tools / "circulation.py"))
+    arm = runpy.run_path(str(tools / "upright.py"))
+    person = {"age": 26, "height": 170, "mass": 72}
+    low, high = arm["predict"]([person])[0]
+    assert 0 < low["oxygen"] < high["oxygen"] < 2
+    assert high["flow"] == pytest.approx(5 * high["oxygen"])
+    cool, hot = lab["predict"]([{"person": person, "power": 100, **room} for room in lab["ROOMS"]])
+    assert cool["oxygen"] == pytest.approx(hot["oxygen"])
+    assert cool["oxygen"] > high["oxygen"] + 0.25
+    assert hot["hr"] > cool["hr"]
+    assert hot["flow"] > cool["flow"]

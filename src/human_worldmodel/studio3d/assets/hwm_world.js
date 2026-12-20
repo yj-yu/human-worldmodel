@@ -19,6 +19,7 @@
     assumed: [],
     example: null,
     shortRun: false,
+    horizon: 0,
   });
   const clone = (x) => JSON.parse(JSON.stringify(x));
   function initial(payload) {
@@ -385,6 +386,7 @@
           minute,
           metric,
           shortRun,
+          horizon,
           delta,
           focus,
           pair,
@@ -402,6 +404,7 @@
             minute,
             metric,
             shortRun,
+            horizon,
             delta,
             focus,
             pair,
@@ -641,7 +644,7 @@
         st.events,
         st.referencePerson ? st.events : st.pinned || [],
         st.start,
-        st.shortRun ? 18 : undefined,
+        st.shortRun ? 18 : st.horizon ? Math.max(st.horizon, D.span(st.events, st.pinned || [])) : undefined,
         st.referencePerson ?? st.person,
       );
       st.result = result;
@@ -693,6 +696,7 @@
         pinned,
         referencePerson: null,
         shortRun: !meal && !chamber && !drinking,
+        horizon: 0,
         example: null,
         editing: -1,
         assumed: [],
@@ -725,6 +729,7 @@
       st.editing = -1;
       Object.assign(st, {
         events: plan.events,
+        horizon: plan.inspect == null ? 0 : Math.ceil(plan.inspect / 60) * 60,
         shortRun: false,
         assumed: plan.assumptions,
         start: plan.start,
@@ -739,6 +744,7 @@
       compute(true);
       if (!st.events.length) st.minute = 0;
       if (example === 0) setTime(45);
+      else if (plan.inspect != null) setTime(plan.inspect);
       query(host, '.w-left').scrollTop = 0;
       if (compact.matches) tab('results');
       const amount = st.events.length;
