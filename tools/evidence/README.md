@@ -39,6 +39,10 @@ Adults aged 18–29, 30–39, 40–49, 50–59, 60–69 and ≥70 are grouped wi
 
 For Korean population context, Park et al., [Diabetes Fact Sheets in Korea 2024](https://doi.org/10.4093/dmj.2024.0818) and [corrected Table 1](https://doi.org/10.4093/dmj.2024.0818.c1) estimate 15.5% diabetes prevalence for adults ≥30 in KNHANES 2021–2022. This prevalence combines disease history and laboratory criteria. It is not used as any individual's risk or as a fasting glucose distribution.
 
+### Plain-water response
+
+[Water after a drink](WATER.md) describes the 2017–March 2020 spot collections, tracer time scale and a single-parameter test of extra urine production at rest.
+
 ## Post-meal glucose
 
 Gutierrez-Osuna R, Kerr D, Mortazavi B, Das A. [CGMacros 1.0.0](https://doi.org/10.13026/3z8q-x658), PhysioNet, 2025. [Files, references and CC BY-NC-SA 4.0 terms](https://physionet.org/content/cgmacros/1.0.0/). See also Das et al., [Scientific Data 2025](https://doi.org/10.1038/s41597-025-05851-7) and Goldberger et al., [PhysioNet](https://doi.org/10.1161/01.CIR.101.23.e215). The source data remain subject to their original licenses. Use this comparison for noncommercial research. No source data are bundled here.

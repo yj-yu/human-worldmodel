@@ -989,3 +989,37 @@ def test_walkway_plate_coordinate_frames_and_adjacent_contact(walkway_methods):
     raw["TYPE"]["value"][0] = 3
     with pytest.raises(ValueError, match="type"):
         m["plate_axes"](c)
+
+
+def test_timed_urine_pools_all_collections_and_uses_survey_weights():
+    m = runpy.run_path(
+        str(Path(__file__).resolve().parents[1] / "tools/evidence/hydration.py")
+    )
+    rate = m["volume_rate"]
+    assert rate([100, 45, 0], [125, 20, nan]) == pytest.approx(1)
+    assert rate([0, 230, 100], [120, 60, 40]) == pytest.approx(1.5)
+    assert isnan(rate([0, 230, 100], [nan, 60, 40]))
+    assert isnan(rate([0, nan, 0], [20, nan, nan]))
+    assert isnan(rate([7], [0]))
+    with pytest.raises(ValueError):
+        rate([50], [])
+    assert m["summary"]([(100, 0), (1, 2), (nan, 5), (3, 1), (2, 2)]) == {
+        "n": 3,
+        "mean": 1.8,
+        "quartiles": [1, 2, 2],
+    }
+
+
+def test_fit_water_clearance_to_one_group_and_subtract_pre_collection():
+    m = runpy.run_path(
+        str(Path(__file__).resolve().parents[1] / "tools/evidence/hydration.py")
+    )
+    trial = m["berry"]()
+    assert m["fit"](trial) == 113
+    estimate = m["simulate"](trial, 113)
+    assert estimate == pytest.approx([219.7, 720.4, 1080.1, 1317.7, 1482.2], abs=0.06)
+    assert m["simulate"](trial, 113, cap=0) == [45, 105, 165, 225, 285]
+    assert m["simulate"](trial, 113, background=0)[-1] < 1500
+    assert m["fit"](trial, 0.46) < 113 < m["fit"](trial, 1.265)
+    with pytest.raises(ValueError):
+        m["simulate"](trial, 0)
