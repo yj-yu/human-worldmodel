@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 
 import benchmark
+import circulation
 import coffee
 import ergometry
 import fitness
@@ -21,6 +22,8 @@ import pandas as pd
 import regions
 import transfer
 import treadmill as tm
+import upright
+import ventilation
 
 OUTPUT = tm.DYNAMICS.with_name("hwm_studies.js")
 
@@ -81,6 +84,9 @@ def build(args: argparse.Namespace) -> str:
         "heat": heat.evaluate(args.peel),
         "coffee": coffee.evaluate(args.coffee),
         "regions": regions.evaluate(args.pads, args.infrared),
+        "circulation": circulation.evaluate(args.ljubljana),
+        "upright": upright.evaluate(args.toronto),
+        "respiration": ventilation.evaluate(args.toronto, args.knoxville),
         "exercise": benchmark.pamap(args.pamap),
         "ergometer": ergometry.evaluate(args.knoxville, args.stockholm),
         "external": transfer.evaluate(args.hall),
@@ -99,6 +105,8 @@ def build(args: argparse.Namespace) -> str:
         "// Peel et al., 10.1371/journal.pone.0278652 (CC BY 4.0, S1 Data, reanalysis).\n"
         "// Teekachunhatean et al., 10.1155/2013/147238 (CC BY 3.0, Figure 2, Table 1).\n"
         "// Coull et al., 10.1007/s00421-020-04503-5 (CC BY 4.0, supplements 2 & 3).\n"
+        "// Sotiridis et al., 10.14814/phy2.14355 (CC BY 4.0, Tables 1 & 3).\n"
+        "// Bentley et al., 10.1113/EP092256 (CC BY 4.0, supporting workbook reanalysis).\n"
         "// PhysioNet CGMacros. See tools/evidence/README.md for credits and methods.\n"
         "globalThis.HWMStudio.Studies = Object.freeze("
         + json.dumps(sections, allow_nan=False, indent=2)
@@ -111,6 +119,7 @@ if __name__ == "__main__":
     for option in (
         "cvx", "agh", "pamap", "cgmacros", "hall", "knoxville",
         "stockholm", "korea", "peel", "coffee", "pads", "infrared",
+        "ljubljana", "toronto",
     ):
         parser.add_argument("--" + option, type=Path, required=True)
     parser.add_argument("--check", action="store_true")

@@ -7,6 +7,8 @@
 // Peel et al., 10.1371/journal.pone.0278652 (CC BY 4.0, S1 Data, reanalysis).
 // Teekachunhatean et al., 10.1155/2013/147238 (CC BY 3.0, Figure 2, Table 1).
 // Coull et al., 10.1007/s00421-020-04503-5 (CC BY 4.0, supplements 2 & 3).
+// Sotiridis et al., 10.14814/phy2.14355 (CC BY 4.0, Tables 1 & 3).
+// Bentley et al., 10.1113/EP092256 (CC BY 4.0, supporting workbook reanalysis).
 // PhysioNet CGMacros. See tools/evidence/README.md for credits and methods.
 globalThis.HWMStudio.Studies = Object.freeze({
   "treadmill": {
@@ -2542,6 +2544,323 @@ globalThis.HWMStudio.Studies = Object.freeze({
             35.7,
             1.8
           ]
+        ]
+      }
+    ]
+  },
+  "circulation": {
+    "rooms": [
+      {
+        "temperature": 23.2,
+        "humidity": 47.2,
+        "air": 0.3
+      },
+      {
+        "temperature": 34.1,
+        "humidity": 48.1,
+        "air": 0.3
+      }
+    ],
+    "groups": [
+      {
+        "person": {
+          "age": 23.0,
+          "mass": 74.0,
+          "height": 180.0,
+          "fitness": 58.0
+        },
+        "power": 145.6,
+        "n": 10,
+        "observed": [
+          {
+            "hr": [
+              141.0,
+              9.0
+            ],
+            "flow": [
+              15.4,
+              3.3
+            ],
+            "stroke": [
+              110.0,
+              25.0
+            ],
+            "oxygen": [
+              2.299,
+              0.297
+            ]
+          },
+          {
+            "hr": [
+              154.0,
+              14.0
+            ],
+            "flow": [
+              17.2,
+              2.4
+            ],
+            "stroke": [
+              112.0,
+              14.0
+            ],
+            "oxygen": [
+              2.279,
+              0.222
+            ]
+          }
+        ],
+        "predicted": [
+          {
+            "hr": 124.8589,
+            "flow": 14.0095,
+            "stroke": 112.2025,
+            "oxygen": 2.0905
+          },
+          {
+            "hr": 131.3062,
+            "flow": 14.4826,
+            "stroke": 110.2962,
+            "oxygen": 2.0905
+          }
+        ]
+      },
+      {
+        "person": {
+          "age": 25.0,
+          "mass": 85.0,
+          "height": 179.0,
+          "fitness": 42.0
+        },
+        "power": 123.6,
+        "n": 10,
+        "observed": [
+          {
+            "hr": [
+              136.0,
+              10.0
+            ],
+            "flow": [
+              14.8,
+              1.9
+            ],
+            "stroke": [
+              107.0,
+              15.0
+            ],
+            "oxygen": [
+              1.875,
+              0.244
+            ]
+          },
+          {
+            "hr": [
+              157.0,
+              11.0
+            ],
+            "flow": [
+              17.3,
+              3.0
+            ],
+            "stroke": [
+              107.0,
+              26.0
+            ],
+            "oxygen": [
+              1.953,
+              0.278
+            ]
+          }
+        ],
+        "predicted": [
+          {
+            "hr": 129.8249,
+            "flow": 13.014,
+            "stroke": 100.2426,
+            "oxygen": 1.9299
+          },
+          {
+            "hr": 136.4829,
+            "flow": 13.4871,
+            "stroke": 98.8187,
+            "oxygen": 1.9299
+          }
+        ]
+      }
+    ],
+    "mae": {
+      "hr": 16.3818,
+      "flow": 2.4267,
+      "stroke": 4.7112,
+      "oxygen": 0.1187
+    }
+  },
+  "upright": {
+    "n": 20,
+    "stages": [
+      {
+        "power": 50,
+        "values": {
+          "oxygen": {
+            "mean": 0.924,
+            "sd": 0.201,
+            "predicted": 0.7928,
+            "mae": 0.1661,
+            "bias": -0.1312
+          },
+          "breaths": {
+            "mean": 9.725,
+            "sd": 5.4131,
+            "predicted": 5.6851,
+            "mae": 5.279,
+            "bias": -4.0399
+          },
+          "muscle": {
+            "mean": -13.1075,
+            "sd": 13.7479
+          },
+          "flow": {
+            "mean": 4.84,
+            "sd": 2.2754,
+            "predicted": 3.964,
+            "mae": 1.9162,
+            "bias": -0.876
+          },
+          "stroke": {
+            "mean": 12.25,
+            "sd": 21.0435,
+            "predicted": 7.0343,
+            "mae": 18.1377,
+            "bias": -5.2157
+          }
+        }
+      },
+      {
+        "power": 100,
+        "values": {
+          "oxygen": {
+            "mean": 1.386,
+            "sd": 0.1813,
+            "predicted": 1.3321,
+            "mae": 0.1373,
+            "bias": -0.0539
+          },
+          "breaths": {
+            "mean": 15.4,
+            "sd": 7.5264,
+            "predicted": 10.7635,
+            "mae": 6.0015,
+            "bias": -4.6365
+          },
+          "muscle": {
+            "mean": -29.181,
+            "sd": 21.6304
+          },
+          "flow": {
+            "mean": 7.965,
+            "sd": 3.2655,
+            "predicted": 6.6605,
+            "mae": 2.6197,
+            "bias": -1.3045
+          },
+          "stroke": {
+            "mean": 14.8,
+            "sd": 20.6107,
+            "predicted": 12.191,
+            "mae": 19.3154,
+            "bias": -2.609
+          }
+        }
+      }
+    ]
+  },
+  "respiration": {
+    "toronto": {
+      "power": 100,
+      "n": 20,
+      "baseline": {
+        "observed": 15.4,
+        "model": 10.7635,
+        "bias": -4.6365,
+        "mae": 6.0015
+      },
+      "adjusted": {
+        "observed": 15.4,
+        "model": 12.7809,
+        "bias": -2.6191,
+        "mae": 3.9372
+      },
+      "improved": 15,
+      "difference": -2.0643,
+      "interval": [
+        -3.1111,
+        -1.0131
+      ]
+    },
+    "knoxville": [
+      {
+        "power": 100,
+        "n": 13,
+        "baseline": {
+          "observed": 8.7155,
+          "model": 9.7123,
+          "bias": 0.9968,
+          "mae": 3.54
+        },
+        "adjusted": {
+          "observed": 8.7155,
+          "model": 9.7264,
+          "bias": 1.0109,
+          "mae": 2.9325
+        },
+        "improved": 9,
+        "difference": -0.6074,
+        "interval": [
+          -1.2773,
+          0.0848
+        ]
+      },
+      {
+        "power": 150,
+        "n": 12,
+        "baseline": {
+          "observed": 12.6476,
+          "model": 15.3998,
+          "bias": 2.7522,
+          "mae": 4.5255
+        },
+        "adjusted": {
+          "observed": 12.6476,
+          "model": 15.3303,
+          "bias": 2.6827,
+          "mae": 4.2662
+        },
+        "improved": 7,
+        "difference": -0.2593,
+        "interval": [
+          -1.0128,
+          0.502
+        ]
+      },
+      {
+        "power": 200,
+        "n": 12,
+        "baseline": {
+          "observed": 17.2239,
+          "model": 21.5562,
+          "bias": 4.3323,
+          "mae": 7.342
+        },
+        "adjusted": {
+          "observed": 17.2239,
+          "model": 21.4866,
+          "bias": 4.2627,
+          "mae": 6.9093
+        },
+        "improved": 8,
+        "difference": -0.4327,
+        "interval": [
+          -1.1698,
+          0.3392
         ]
       }
     ]

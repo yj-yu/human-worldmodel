@@ -6694,7 +6694,7 @@ html[lang='ko'] .inspect-actions button {
   color: var(--w-faint);
   font-size: 12px;
 }
-#w-adjust {
+#w-adjust, #w-cycle-adjust {
   color: var(--w-accent);
   font-weight: 550;
 }

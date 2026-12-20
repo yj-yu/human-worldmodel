@@ -214,3 +214,23 @@ def test_cycle_summaries_use_different_windows_and_quantities() -> None:
     assert cool["oxygen"] > high["oxygen"] + 0.25
     assert hot["hr"] > cool["hr"]
     assert hot["flow"] > cool["flow"]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node is needed for simulation")
+def test_prior_breathing_only_uses_50_w_rise(monkeypatch: pytest.MonkeyPatch) -> None:
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    check = runpy.run_path(str(tools / "ventilation.py"))
+    case = {"mass": 70, "age": 30, "power": 100, "duration": 5}
+    ref, raised = check["predict"]([
+        {**case, "rest": 14, "active": 18},
+        {**case, "rest": 14, "active": 26},
+    ])
+    assert ref["baseline"] == raised["baseline"]
+    assert raised["adjusted"] - ref["adjusted"] == pytest.approx(3.995, abs=0.001)
+    with pytest.raises(ValueError, match="Independent"):
+        check["score"]([], 50, 5)
+    pytest.importorskip("numpy")
+    assert check["paired"]([4.0, -2.0], [2.0, 0.0]) == {
+        "difference": -2.0, "interval": [-2.0, -2.0], "improved": 2,
+    }

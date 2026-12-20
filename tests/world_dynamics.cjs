@@ -204,6 +204,32 @@ assert.ok(D.plan(p, [e('heat'), { ...run, at: 15 }]).data.hr[40] > workout.hr[85
 assert.ok(workout.energy[60] === 0 && workout.energy[120] > workout.energy[90]);
 eq(workout.oxygen[85], 33.5);
 eq(workout.flow[85], p.flow + (5 * 30 * p.mass) / 1000);
+// A separate response measured at 50 W can adjust future ergometer
+// breathing. It is independent of CSV graph overlays and walking HR.
+const atWatts = (amount) => e('ergometer', 0, { amount, duration: 5 });
+const prior50 = D.plan(p, [atWatts(50)], 5).data.breaths[5];
+const cyclist = D.personOf({ ...p, cycleReading: { rest: p.breaths, active: prior50 + 8 } });
+eq(D.cycleOffset(cyclist), 4);
+eq(D.cycleOffset(D.personOf({ cycleReading: { rest: 8, active: 90 } })), 6);
+eq(D.cycleOffset(D.personOf({ cycleReading: { rest: 28, active: 5 } })), -6);
+for (const invalid of [{ rest: 3 }, { rest: 4, active: Infinity }, { rest: 2, active: 102 }]) {
+  assert.throws(() => D.plan({ cycleReading: invalid }, [atWatts(100)]), /cycleReading/);
+}
+for (const amount of [50, 75, 100, 200]) {
+  const effort = atWatts(amount);
+  const response = D.compare(cyclist, [effort], [effort], 480, 20, p);
+  const correction = 4 * Math.min(1, (amount - 50) / 50) * (1 - Math.exp(-5 / 0.75));
+  eq(response.current.data.breaths[5] - response.base.data.breaths[5], correction);
+  eq(response.current.data.breaths[0], p.breaths);
+  for (const k of Object.keys(D.metrics)) {
+    if (k !== 'breaths') assert.deepEqual(response.current.data[k], response.base.data[k]);
+  }
+}
+for (const effort of [walk, run, e('cycle', 0), e('heat', 0), e('stress', 0)]) {
+  assert.deepEqual(D.plan(cyclist, [effort]).data, D.plan(p, [effort]).data);
+}
+const pairedBike = D.plan(cyclist, [atWatts(100), e('water', 1)]);
+assert.ok(D.contributions(pairedBike)[1].data.breaths.every((v) => v === 0));
 const fastFlow = D.plan({ ...p, flowGain: 6 }, [run]).data;
 assert.deepEqual(fastFlow.hr, workout.hr);
 assert.deepEqual(fastFlow.oxygen, workout.oxygen);

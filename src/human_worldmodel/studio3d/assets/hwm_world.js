@@ -588,6 +588,7 @@
         ' · ' +
         st.person.mass +
         ' kg · ' +
+        (st.person.cycleReading ? t('호흡 보정 · ', 'Breaths adjusted · ') : '') +
         (st.person.walkReading ? t('보행 보정 · ', 'Walk adjusted · ') : '') +
         t(
           '모의 추정값이며 진단·치료에 사용할 수 없습니다.',

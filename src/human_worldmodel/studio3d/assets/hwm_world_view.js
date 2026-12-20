@@ -589,6 +589,14 @@
         );
       }
     }
+    if (from.cycleReading || to.cycleReading) {
+      const before = D.cycleOffset(from),
+        after = D.cycleOffset(to);
+      if (before !== after || JSON.stringify(from.cycleReading) !== JSON.stringify(to.cycleReading))
+        different.push(
+          t('자전거 호흡 보정', 'Cycling breaths') + ' ' + before.toFixed(1) + ' → ' + after.toFixed(1) + ' /min',
+        );
+    }
     return different.join(' · ') || t('두 설정이 같습니다.', 'Identical profile inputs.');
   }
   function report(st) {

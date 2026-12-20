@@ -272,6 +272,24 @@
         </div>
       </section>`;
     }
+    function cycleFields(reading) {
+      const labels = {
+        rest: t('운동 전 앉은 자세', 'Seated rest'),
+        active: t('50 W 5분 시점', 'After 5 min at 50 W'),
+      };
+      return `<section class="w-offset"><label><input type="checkbox" id="w-cycle-on" ${reading ? 'checked' : ''}>${t('이전 실내 자전거 기록으로 호흡수 보정', 'Adjust cycling breaths from a prior 50 W record')}</label>
+       <div id="w-cycle-anchor" hidden>
+         <p>${t('이전에 일정한 50 W에서 페달을 밟았을 때의 호흡수와 같은 날의 안정 호흡수가 있으면 입력하세요. 별도 운동은 필요 없습니다.', 'Use existing breathing rates from one 50 W ergometer session. No new exercise needed.')}</p>
+         <div class="w-anchor-grid">${Object.entries(D.cycleReading)
+           .map(
+             ([k, r]) =>
+               `<label>${labels[k]}<span><input type="number" id="w-cycle-${k}" min="${r.min}" max="${r.max}" step="any" value="${reading?.[k] ?? ''}" placeholder="${r.min}–${r.max}" autocomplete="off" required disabled>${r.unit}</span></label>`,
+           )
+           .join('')}</div>
+         <output id="w-cycle-adjust" role="status"></output>
+         <p>${t('50 W에서 예측한 호흡수 증가분과 기록의 차이를 절반만 반영합니다. 50~100 W에서 점차 적용하며 100~200 W에서 최대 ±6회/분입니다. 100 W 검산은 토론토 20명과 녹스빌 13명으로 제한됩니다.', 'Adds half the observed minus predicted rise at 50 W, gradually from 50 to 100 W. Limit ±6/min from 100–200 W. The 100 W check covers 20 people in Toronto and 13 in Knoxville.')}</p>
+       </div></section>`;
+    }
     function updateAnchor() {
       const validCirculation = ['hr', 'flow', 'flowGain'].every((k) => $('val-' + k).validity.valid);
       $('flow-info').textContent = validCirculation
@@ -297,14 +315,31 @@
         reading[n.dataset.wAnchor] = n.valueAsNumber;
       }
       $('adjust').textContent = '';
+      const cycling = $('cycle-on').checked;
+      $('cycle-anchor').hidden = !cycling;
+      delete editPerson.cycleReading;
+      const breaths = {};
+      for (const k of Object.keys(D.cycleReading)) {
+        const n = $('cycle-' + k);
+        n.disabled = !cycling;
+        breaths[k] = n.valueAsNumber;
+      }
+      $('cycle-adjust').textContent = '';
       const valid = !dialog.querySelector('input:invalid');
       if (on && valid) editPerson.walkReading = reading;
+      if (cycling && valid) {
+        editPerson.cycleReading = breaths;
+        const offset = D.cycleOffset(editPerson);
+        $('cycle-adjust').textContent =
+          t('100 W 이상 보정량 ', 'Adjustment ≥100 W ') + (offset > 0 ? '+' : '') + offset.toFixed(1) + ' /min';
+      }
       const base = st.referencePerson ?? st.person;
       const different =
         valid &&
         (st.referencePerson ||
           Object.keys(D.profile).some((k) => editPerson[k] !== base[k]) ||
-          JSON.stringify(editPerson.walkReading) !== JSON.stringify(base.walkReading));
+          JSON.stringify(editPerson.walkReading) !== JSON.stringify(base.walkReading) ||
+          JSON.stringify(editPerson.cycleReading) !== JSON.stringify(base.cycleReading));
       const ab = $('profile-changes');
       ab.hidden = !different;
       ab.textContent = different ? 'A → B · ' + V.profileChanges(st, base, editPerson) : '';
@@ -367,7 +402,7 @@
           <p>${t('미국 조사 가중치 적용 · 한국인 정상 범위나 진단 기준으로 사용할 수 없습니다.', 'US survey weights applied. These distributions are unsuitable as diagnostic thresholds or Korean norms.')}</p>
           </div>
         </section>
-      </div>${referenceFields(person.walkReading)}`,
+      </div>${referenceFields(person.walkReading)}${cycleFields(person.cycleReading)}`,
         btn('profile-reset', t('초기값', 'Reset'), '', 'w-inline') +
           btn(
             'profile-compare',
@@ -836,6 +871,7 @@
       if (active === 'profile') {
         if (el.dataset.value && !el.validity.valid) fitnessReference();
         updateAnchor();
+        if (el === $('cycle-on') && el.checked) $('cycle-anchor').scrollIntoView({ block: 'nearest' });
         if (el === $('anchor-on') && el.checked) $('anchor').scrollIntoView({ block: 'nearest' });
       }
       if (active === 'measure') error('');

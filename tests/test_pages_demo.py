@@ -1160,3 +1160,39 @@ def test_time_questions_and_per_beat_measurements(staged_page):
     assert page.locator("#w-dialog .w-residual").count() == 3
     page.click("[data-w=reading-graph-o2Pulse]")
     assert "14.3" in page.inner_text("#w-reading-value")
+
+
+def test_prior_cycling_breaths_exclude_the_input_workload(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def click(key):
+        page.locator(f'[data-w="{key}"]:visible').first.click()
+
+    page.fill("#w-prompt", "실내 자전거 100W 5분 후 호흡수")
+    page.press("#w-prompt", "Enter")
+    click("profile")
+    page.check("#w-cycle-on")
+    assert page.is_disabled("[data-w=profile-compare]")
+    page.fill("#w-cycle-rest", "12")
+    page.fill("#w-cycle-active", "26")
+    assert "+" in page.inner_text("#w-cycle-adjust")
+    click("profile-compare")
+    assert page.inner_text("#w-pair-name") == "호흡수"
+    assert page.inner_text("#w-pair-change").startswith("+")
+    click("tab-entry")
+    assert "호흡 보정" in page.inner_text("#w-reference")
+    page.fill("#w-prompt", "실내 자전거 50W 5분 후 호흡수")
+    page.press("#w-prompt", "Enter")
+    assert page.inner_text("#w-pair-change") in {"0", "0.0", "±0"}
+    click("profile")
+    assert page.input_value("#w-cycle-active") == "26"
+    page.uncheck("#w-cycle-on")
+    click("profile-save")
+    click("profile")
+    assert not page.is_checked("#w-cycle-on")

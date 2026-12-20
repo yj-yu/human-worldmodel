@@ -363,7 +363,22 @@ MAE compares changes within each of the 20 participants. ModelFlow finger photop
 
 ### Prior breathing reading protocol
 
-Before comparing paired residuals we saw the unadjusted stage summaries and the errors above. We will test a fixed adjustment for a separate 50 W reading. At higher power add half the difference between the recorded and modeled increase at minute 5 at 50 W, capped at ±6 breaths/min, lagged with a 0.75 min time constant. Do not transfer the adjustment to other activities. Do not use an outcome at the evaluated power. Use minutes 5 and 6 as endpoints for Toronto and Knoxville respectively, with Knoxville's measured response at its 6 min protocol serving as a near-steady proxy. Use the primary 100 W endpoint for participants with both workloads. Also report 150 and 200 W separately where available. Compare MAE, bias, fraction with lower absolute error and paired participant bootstrap differences. These are exploratory reuse checks, with no new independent cohort.
+[Protocol before paired scoring](https://github.com/yj-yu/human-worldmodel/blob/1f7d60f/tools/evidence/README.md#prior-breathing-reading-protocol). Before comparing paired residuals we saw the unadjusted stage summaries and the errors above. We tested a fixed adjustment for a separate 50 W reading. At higher power add half the difference between the recorded and modeled increase at minute 5 at 50 W, capped at ±6 breaths/min, lagged with a 0.75 min time constant. Do not transfer the adjustment to other activities. Do not use an outcome at the evaluated power. Use minutes 5 and 6 as endpoints for Toronto and Knoxville respectively, with Knoxville's measured response at its 6 min protocol serving as a near-steady proxy. Use the primary 100 W endpoint for participants with both workloads. Also report 150 and 200 W separately where available. Compare MAE, bias, fraction with lower absolute error and paired participant bootstrap differences. These are exploratory reuse checks, with no new independent cohort.
+
+Run the paired check against the production code with the two downloaded workbooks.
+
+```sh
+"$work/env/bin/python" tools/evidence/ventilation.py "$work/toronto.xlsx" "$work/cosmed.xlsx"
+```
+
+| Target | Paired n | MAE, before → after | Bias, before → after | MAE difference, 95% interval | Improved |
+|---|---:|---:|---:|---:|---:|
+| Toronto 100 W | 20 | 6.00 → 3.94 | −4.64 → −2.62 | −2.06 [−3.11, −1.01] | 15/20 |
+| Knoxville 100 W | 13 | 3.54 → 2.93 | +1.00 → +1.01 | −0.61 [−1.28, +0.08] | 9/13 |
+| Knoxville 150 W | 12 | 4.53 → 4.27 | +2.75 → +2.68 | −0.26 [−1.01, +0.50] | 7/12 |
+| Knoxville 200 W | 12 | 7.34 → 6.91 | +4.33 → +4.26 | −0.43 [−1.17, +0.34] | 8/12 |
+
+Units are breaths/min. Use model minus study for bias and adjusted minus unadjusted for the paired change in absolute errors. Bootstrap 10,000 draws with replacement over *people*, retaining both errors, seed 90478. Participants missing a 50 W or target stage contribute to neither estimate in that row. The Knoxville intervals include zero. The benefit in Toronto might partly reflect errors shared through the seated baseline in the two recorded changes. Neither cohort establishes transfer across visits, outside these intensities or in a new user. The UI leaves this option off by default.
 
 ## Interactive aggregate views
 
@@ -374,7 +389,8 @@ The **Public data** panel reads [hwm_studies.js](../../src/human_worldmodel/stud
     --pamap "$work/pamap.zip" --cgmacros "$work/CGMacros_dateshifted365.zip" --hall "$work/hall-s6.tsv" \
     --knoxville "$work/cosmed.xlsx" --stockholm "$work/stockholm.xml" --korea "$work/korea.xml" \
     --peel "$work/sweat.xlsx" --coffee "$work/coffee.pdf" \
-    --pads "$work/pads.docx" --infrared "$work/infrared.docx" --check
+    --pads "$work/pads.docx" --infrared "$work/infrared.docx" \
+    --ljubljana "$work/ljubljana.xml" --toronto "$work/toronto.xlsx" --check
 ```
 
 Omit `--check` only to regenerate the summaries after a reviewed model or dataset change. Calculations run locally and the resulting asset contains only group-level statistics. The UI loads no source archives.

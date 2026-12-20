@@ -42,6 +42,10 @@
     slope: range(0, 5, 0, '%', 0.5),
     pulse: range(40, 210, 100, 'bpm'),
   };
+  const cycleReading = {
+    rest: range(2, 100, 14, '/min', 0.1),
+    active: range(2, 100, 20, '/min', 0.1),
+  };
   const events = {
     meal: range(1, 160, 60, 'g'),
     walk: { ...range(2, 6.5, 4.8, 'km/h', 0.1), duration: 30, exercise: true },
@@ -104,12 +108,13 @@
       if (!within(value, spec)) throw new RangeError(key);
       person[key] = value;
     }
-    if (input.walkReading != null) {
-      person.walkReading = {};
-      for (const [key, limits] of Object.entries(walkReading)) {
-        const value = input.walkReading[key];
-        if (!within(value, limits)) throw new RangeError('walkReading');
-        person.walkReading[key] = value;
+    for (const [kind, spec] of Object.entries({ walkReading, cycleReading })) {
+      if (input[kind] == null) continue;
+      person[kind] = {};
+      for (const [key, limits] of Object.entries(spec)) {
+        const value = input[kind][key];
+        if (!within(value, limits)) throw new RangeError(kind);
+        person[kind][key] = value;
       }
     }
     return person;
@@ -476,7 +481,7 @@
     };
   }
 
-  function simulate(person, list, n, start, v = {}, walkAdjustment = 0) {
+  function simulate(person, list, n, start, v = {}, walkAdjustment = 0, cycleAdjustment = 0) {
     const { mass, hr, fitness, age, flow, breaths } = person;
     const gain = clip(person.flowGain + (v.gainOffset ?? 0), profile.flowGain.min, profile.flowGain.max);
     const data = {};
@@ -526,6 +531,7 @@
     const active = (seq, t) => seq.find((e) => t >= e.at && t < e.at + e.duration);
     let uptake = 0,
       walkingBreaths = 0,
+      cycleBreaths = 0,
       stimulus = 0,
       warmth = 0,
       sweating = 0,
@@ -549,7 +555,12 @@
       const shortfall = positive(sweating - absorbed) / (mass * 10);
       const o2 = uptake * capacity;
       data.hr[t] = pulse;
-      data.breaths[t] = breaths + walkingBreaths + uptake * (17 + 13 * uptake) + stimulus * 4 + 1.8 * warmth;
+      data.breaths[t] =
+        breaths +
+        walkingBreaths +
+        Math.max(0, cycleBreaths + uptake * (17 + 13 * uptake)) +
+        stimulus * 4 +
+        1.8 * warmth;
       data.oxygen[t] = 3.5 + o2;
       data.flow[t] = flow + (gain * o2 * mass) / 1000 + 0.9 * stimulus + 0.7 * warmth + 0.18 * activation;
       // Two derived volumes per heartbeat. Neither ratio is an independent
@@ -569,6 +580,12 @@
       // predicts. This empirical increment and its lag are uncertain.
       const walking = effort?.kind === 'walk' ? Math.min(1, effort.amount / 4) : 0;
       walkingBreaths = approach(walkingBreaths, (v.walkBreaths ?? 4) * walking, walking ? 0.5 : 1.2);
+      // A separate low-power calibration bout must not fit its own data.
+      // Taper smoothly between 50 and 100 W, keep other modes independent.
+      if (effort?.kind === 'ergometer' && effort.amount > 50) {
+        const factor = clip((effort.amount - 50) / 50, 0, 1);
+        cycleBreaths = approach(cycleBreaths, cycleAdjustment * factor, 0.75);
+      } else cycleBreaths = effort ? 0 : approach(cycleBreaths, 0, 1.2);
       stimulus = approach(stimulus, (active(tension, t)?.amount || 0) / 10, active(tension, t) ? 2 : 12);
       const temp = active(hot, t)?.amount ?? 22;
       warmth = approach(warmth, positive(temp - 22) / 15, temp > 22 ? 12 : 18);
@@ -599,7 +616,7 @@
     const sugars = glucoseTrace(person, meals, n, start, load, reactivity, si, v.absorption);
     if (sugars.glucose.some((g) => g < 70 || g > 200)) flags.add('glucose');
     Object.assign(data, sugars);
-    return { data, flags: Array.from(flags), n, start, person, events: list, walkAdjustment };
+    return { data, flags: Array.from(flags), n, start, person, events: list, walkAdjustment, cycleAdjustment };
   }
 
   // An optional prior 2-minute observation, supplied separately from the
@@ -613,13 +630,21 @@
     return clip(0.7 * (pulse - expected), -20, 20);
   }
 
+  function cycleOffset(person) {
+    if (!person.cycleReading) return 0;
+    const { rest, active } = person.cycleReading;
+    const test = makeEvent('ergometer', 0, { amount: 50, duration: 5 });
+    const { breaths } = simulate(person, [test], 5, 480).data;
+    return clip(0.5 * (active - rest - (breaths[5] - breaths[0])), -6, 6);
+  }
+
   function plan(person, list, n = span(list), start = 480) {
     if (!Number.isInteger(n) || n < 1 || n > 1440 || !Number.isInteger(start) || start < 0 || start >= 1440)
       throw new RangeError('time');
     const checked = check(list);
     if (checked.some((e) => e.at + (e.duration || 1) > n)) throw new RangeError('time');
     const subject = personOf(person);
-    return simulate(subject, checked, n, start, {}, walkingOffset(subject));
+    return simulate(subject, checked, n, start, {}, walkingOffset(subject), cycleOffset(subject));
   }
 
   // Fixed low-discrepancy samples of model parameters, not a fitted population
@@ -656,7 +681,7 @@
     }
     const samples = 24;
     for (let i = 1; i <= samples; i++) {
-      const { data } = simulate(person, events, n, start, variation(i), run.walkAdjustment);
+      const { data } = simulate(person, events, n, start, variation(i), run.walkAdjustment, run.cycleAdjustment);
       for (const id of metricNames) {
         const values = data[id],
           { low, high } = bands[id];
@@ -699,7 +724,7 @@
   function contributions(run) {
     return run.events.map((event, i) => {
       const rest = run.events.filter((_, j) => j !== i);
-      const { data } = simulate(run.person, rest, run.n, run.start, {}, run.walkAdjustment);
+      const { data } = simulate(run.person, rest, run.n, run.start, {}, run.walkAdjustment, run.cycleAdjustment);
       for (const key of metricNames) {
         const values = data[key];
         for (let t = 0; t <= run.n; t++) values[t] = run.data[key][t] - values[t];
@@ -792,6 +817,8 @@
     mealKinetics,
     walkReading,
     walkingOffset,
+    cycleReading,
+    cycleOffset,
     fromPayload,
     personOf,
     makeEvent,
