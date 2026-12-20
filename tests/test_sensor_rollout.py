@@ -184,3 +184,50 @@ def test_release_masks_for_calibration_are_horizon_local():
     )
     assert stats["coverage"] == pytest.approx(2 / 3)
     assert stats["interval_score"] == pytest.approx((2 + 4 + 8 + 20) / 3)
+
+
+def test_watch_ties_are_not_extra_minutes_or_rates():
+    from tools.evidence import rollout_hupa as trial
+
+    counts = Counter()
+    rows = [f"00:0{i}:00,{60 + i}" for i in range(5)]
+
+    def steps(lines):
+        return trial.watch(
+            ("dateTime,value\n" + "\n".join(lines)).encode(), 24, True, counts
+        )
+
+    assert steps(rows) == {24: 310}
+    assert steps(rows[:-1]) == {}
+    assert steps([*rows, rows[-1]]) == {}
+    beats = (
+        "Time,Heart Rate\n" + "\n".join([f"00:00:{i:02d},80" for i in range(20)])
+    ).encode()
+    assert trial.watch(beats, 0, False, counts) == {0: 80}
+    text = (
+        "study\nID;Hora;Tipo de registro;Histórico glucosa (mg/dL);manual\n"
+        "test;27/3/19 16:22;0;101;115\n"
+        "test;2019/03/27 16:23;0;;135"
+    )
+    assert [v for _, v in trial.historical(text.encode(), counts)] == [101]
+
+
+def test_each_person_has_no_weight_in_own_calibration():
+    from tools.evidence import rollout_hupa as trial
+
+    ids = np.repeat(np.arange(8), 20)
+    high = np.arange(len(ids)) % 2 == 0
+    errors = np.arange(len(ids)) % 27 + 1
+    pooled, local, fallback = trial.radii(ids, errors, high)
+    errors[ids == 2] += 4000
+    new_pooled, new_local, _ = trial.radii(ids, errors, high)
+    np.testing.assert_array_equal(new_pooled[ids == 2], pooled[ids == 2])
+    np.testing.assert_array_equal(new_local[ids == 2], local[ids == 2])
+    assert not fallback.any()
+    w = examples()
+    s = np.zeros(w.readings.shape[:2])
+    report = trial.estimate([], w.people, w.logs, w.readings, s, "hold")
+    expected = score.person_mean(
+        w.people, np.abs(w.targets[:, :, 1] - w.readings[:, 23:24, 1])
+    ).mean(0)
+    np.testing.assert_allclose(report["mae"], expected)

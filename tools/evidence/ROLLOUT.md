@@ -62,3 +62,47 @@ We changed the calibration radii using held-out calibration people. The point pr
 The weighted joint change was −0.01390 [−0.02106, −0.00655], 13/15 improving. Glucose changed by −0.58 [−0.84, −0.31] mg/dL and pulse by +0.02 [−0.07, +0.11] bpm. Nutrient inputs added a further −0.32 [−0.50, −0.14] mg/dL versus timing alone. Here the scheduled meal delay **lowered** glucose error by 0.10 [0.04, 0.17] mg/dL. Both the location of the meal in time and losing events at the far edge of the window can influence this comparison. It does not measure a physiological delay. This is a different task from [the isolated-meal transfer study](SENSOR_LEARNING.md), including overlapping meals and changing activity. Both sources have appeared in other analyses in this repository.
 
 These aggregate transfer comparisons use Cho, Kim, Bent and Dunn, [BIG IDEAs Lab Glycemic Variability and Wearable Device Data v1.1.3](https://doi.org/10.13026/aw6y-fc44), PhysioNet, under the [Open Data Commons Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/). We aligned local times, aggregated numeric EGV and pulse values, and scored the fixed predictions. No BIG IDEAs records entered the fit.
+
+## High step counts in an independent watch dataset
+
+[Commit specifying the test](https://github.com/yj-yu/human-worldmodel/blob/cdabce5/tools/evidence/HUPA_PROTOCOL.md) · [Results](rollout_hupa.json) · [Primary code](rollout_hupa.py) · [Second implementation](rollout_review.py)
+
+The HUPA-UCM source contains both interpolated tables and raw watch exports. We used the latter and identified 41,461 eligible times across 25 people. For the main 60-minute comparison, 23 people had at least five high-step endpoints. These people contributed 40,858 times, of which 1,182 ended with at least 300 steps in five minutes. The two sides of each comparison use the same people and equal participant weights.
+
+**The pulse-only estimate missed the active windows disproportionately.** Marginal 90% coverage was 89.74%. During high-step periods it was 26.93%, a difference of −62.81 percentage points (fixed-fit, participant-resampled 95% interval −69.31 to −56.32). Coverage fell for all 23 people. This comparison uses the clock and pulse history only, a deliberate missing-modality stress test of the frozen model. Each radius was calibrated using other people from this cohort. These are not unmodified Brno intervals.
+
+| At 60 min | People | MAE overall / high (bpm) | Coverage overall / high | High minus overall (points) |
+|---|---:|---:|---:|---:|
+| Pulse history | 23 | 8.44 / 27.30 | 89.7% / 26.9% | −62.8 |
+| Hold last pulse | 23 | 9.14 / 23.66 | 90.1% / 53.0% | −37.2 |
+| Also include sparse historic CGM | 21 | 8.36 / 28.04 | 89.7% / 30.8% | −58.9 |
+| Reveal realized high-step labels as walking | 23 | 7.95 / 11.12 | 90.0% / 78.8% | −11.2 |
+
+* The simpler last-reading forecast had lower MAE in the high-step subset, despite worse overall accuracy. Changing the threshold to 200 or 400 steps per five minutes gave gaps of −46.55 and −65.71 points, with 25 and 12 people respectively.
+* Revealing realized activity is an oracle sensitivity analysis. Giving the pulse-only forecast a separate calibration radius chosen by the **actual target step count** raised high-step coverage to 89.8% and increased mean total width from 36.8 to 89.6 bpm. The point forecast stayed unchanged. That label is generally unknown in advance.
+* The [Spanish study](https://doi.org/10.1016/j.dib.2024.110559) uses a different device, population and activity definition from BUT CGM. Step counts can miss exercise such as cycling. Watch HR and steps are separate exports from one device with proprietary processing. The study tests an error pattern under domain shift. It cannot justify treatment or exercise decisions.
+* A second implementation rebuilt watch bins, used a shifted calendar with an explicit midnight endpoint, computed GRU gates in double precision and used weighted inverted-CDF quantiles. It checked the 41,461 eligible times and the primary sample sizes, paired direction, MAEs, widths and coverage. Its first calendar ended one bin too early for ten sessions. Including the right endpoint resolved that discrepancy without changing the original analysis.
+
+The watch results derive from J. Ignacio Hidalgo, Jorge Alvarado, Marta Botella, Aranzazu Aramendi, J. Manuel Velasco and Oscar Garnica, [HUPA-UCM Diabetes Dataset v1](https://doi.org/10.17632/3hbcscwz44.1), Mendeley Data (2024), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original time series, treatment data and participant estimates are not redistributed. We aggregated the raw watch exports by clock time, evaluated the already frozen predictions and used only prior raw historic glucose in the indicated sensitivity check.
+
+## Reproduce the calculations
+
+Use Python 3.12 and a private workspace **outside** the repository. Read the respective data and license terms before downloading. The Brno and Duke commands verify the pinned manifests and selected file hashes. The HUPA-UCM commands hash canonical member names and contents because ZIP metadata may change. Only the model trained on Brno enters the shared checkpoint.
+
+```sh
+python -m pip install numpy==2.5.5 pandas==3.1.2 pytest
+python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.12.1+cpu
+umask 077
+work="$(mktemp -d)"
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+python tools/evidence/rollout_train.py "$work/brno" "$work/folds" --jobs 3 --download --check
+python tools/evidence/rollout_score.py "$work/brno" --folds "$work/folds" --check
+python tools/evidence/rollout_audit.py "$work/brno" "$work/folds" --check
+python tools/evidence/rollout_score.py "$work/duke" --external --download --check
+curl -fsSL 'https://data.mendeley.com/public-api/zip/3hbcscwz44/download/1' -o "$work/hupa.zip"
+python tools/evidence/rollout_hupa.py "$work/hupa.zip" --check
+python tools/evidence/rollout_review.py "$work/hupa.zip"
+python -m pytest tests/test_sensor_rollout.py
+```
+
+Omit `--download` when replaying local files. The full experiment used Python 3.12.14 on CPU, three concurrent one-thread fits, 16 epochs per seed and two seeds per fold. Two executions took 162 and 157 seconds for loading and fitting after download. The eight JSON fit files matched byte for byte, and both executions reproduced the group and calibration summaries. Different numerical libraries or CPU architectures can affect strict byte comparisons. Scratch fold weights are for local evaluation. No source rows are required to inspect the public summaries.
