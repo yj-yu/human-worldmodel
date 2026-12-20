@@ -9,3 +9,23 @@ The full fit derives from Lucie Saclova, Andrea Nemcova, Tobias Goldschmidt, Mar
 We reconstructed pulse from successive QRS positions, summarized sensor channels in five-minute bins, encoded past observations and logs with availability indicators, and trained two GRUs and direct ridge regressors. Only aggregated parameters, training metadata and training losses are in the full fit. The linear models stored alongside the GRUs omit the movement and sleep channels for the transfer comparison. The recurrent weights were trained with random masks including complete schedules. No transfer cohort entered this fit.
 
 The frozen file SHA256 is `e0168d7c928e8c64b10d7a0d537e78d8d6e829871a762359ebc8296be73e30af`. The model is experimental. It has no individual clinical or causal interpretation.
+
+## Held-out people
+
+[Grouped results](rollout_scores.json) · [Exploratory follow-up plan](ROLLOUT_FOLLOWUP.md)
+
+The 56 people supplied 22,006 eligible origins from 60 sessions. From the same recorded history, the schedule-conditioned GRU had smaller participant-weighted error than the GRU with its future event channels masked. The prespecified normalized score fell from 0.60124 to 0.54436. The difference was −0.05688 (95% participant bootstrap interval −0.06604 to −0.04817) with 54 of 56 improving. The ridge model also gained about 0.058 from the schedule.
+
+| Mean absolute error, three horizons | Glucose (mg/dL) | Pulse (bpm) |
+|---|---:|---:|
+| Last reading | 14.36 | 11.23 |
+| Ridge, unknown schedule | 11.87 | 10.16 |
+| Ridge, full schedule | 11.43 | 8.75 |
+| GRU, unknown schedule | 11.40 | 9.49 |
+| GRU, activity and sleep only | 11.35 | 8.17 |
+| GRU, meals only | 10.94 | 9.37 |
+| GRU, all timings but no doses | 11.09 | 8.12 |
+| GRU, full schedule | 10.93 | 8.14 |
+| GRU, future meals delayed 15 min | 11.01 | 8.17 |
+
+The input is the **realized** schedule revealed one bin at a time. Neither unanticipated plans nor free-living counterfactuals were validated. All intervals keep the overlapping training fits fixed and sample people, not forecast times. These are estimates for the source cohort under its measurement coverage.
