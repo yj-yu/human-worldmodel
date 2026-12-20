@@ -102,3 +102,63 @@ below before comparing simulator predictions to those observations.
    significant difference between breakfast plus exercise and either
    alternative at 0.05. Any new interval is descriptive and unadjusted.
    No inference from a glucose solution to solid foods is warranted.
+
+## Results with the fixed solver at 31bb516
+
+![Two observables on three matched visits. Tracer appearance peaks at 60 minutes in each group mean. The fixed model peaks at 100 minutes and underestimates the early plasma rise.](bath_appearance.svg)
+
+The group means of **drink-derived plasma appearance peak at 60 minutes**,
+40 minutes earlier than the model on this grid. The model initially rises
+too fast, then plateaus and misses the decline. Plasma glucose rises more
+slowly in the simulation than in the observed means.
+
+| Prior condition | Peak group mean rate (g/min) | Rate MAE (g/min) | Archived total (g) | Trapezoid (g) | MAE vs archived total (g) | Δ glucose MAE (mg/dL) | Flat Δ MAE (mg/dL) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Breakfast, rest | 0.543 | 0.161 | 41.99 | 44.22 | 14.73 | 37.47 | 51.07 |
+| Fasted, exercise | 0.534 | 0.166 | 41.25 | 43.39 | 14.35 | 31.60 | 53.92 |
+| Breakfast, exercise | 0.634 | 0.164 | 48.69 | 51.32 | 12.75 | 42.51 | 62.82 |
+
+The fixed drink has peak rate 0.499 g/min and cumulative appearance 51.05 g
+at 120 minutes in all three arms. A seemingly close mean cumulative value
+can conceal large errors per participant and in timing. Relative to the
+archived totals, breakfast plus exercise exceeded breakfast plus rest
+by 6.70 g [2.08, 12.45] and fasted exercise by 7.44 g [2.96, 13.08].
+These are exploratory paired percentile intervals. The paper reports
+adjusted p values of 0.11 and 0.06 respectively. The methods answer
+different statistical questions. The data cannot establish an individual
+exercise response.
+
+| Comparator | Rate MAE (g/min) | Fixed drink minus comparator MAE, paired 95% interval (g/min) |
+|---|---:|---:|
+| Fixed drink at 2.5 kcal/min, 5 min | 0.16363 | reference |
+| Same-dose mixed meal | 0.21359 | −0.04996 [−0.09289, −0.00679] |
+| No appearance | 0.39700 | −0.23337 [−0.31017, −0.15219] |
+| Constant 0.5 g/min | 0.20739 | −0.04376 [−0.05287, −0.03458] |
+| Drink at 1 kcal/min | 0.22707 | −0.06344 [−0.13599, +0.01293] |
+| Drink at 4 kcal/min | 0.21737 | −0.05374 [−0.08621, −0.01995] |
+| Drink over 1 min | 0.16367 | −0.00004 [−0.00008, 0.00000] |
+| Drink over 10 min | 0.16336 | +0.00027 [+0.00002, +0.00049] |
+
+This comparison motivated a specific question for a future study. Does
+learning the time course of appearance reduce independent tracer error
+without degrading plasma concentration predictions? A single public cohort
+used in this analysis cannot establish that. The current model still
+uses the original assumptions.
+
+## Reproduction
+
+Use Python 3.12 with NumPy 2.x and openpyxl 3.x, and Node.js 24. Run at
+the repository root. The guide describes the archived data. The script
+uses the archived values at each shared visit time, requires
+all 36 visits and does not impute any outcome.
+
+```sh
+work=$(mktemp -d)
+base=https://researchdata.bath.ac.uk/608
+curl -fL "$base/1/AJP_Final%20Data.xlsx" -o "$work/bath.xlsx"
+curl -fL "$base/2/README_FILE_FOR_ARCHIVE.docx" -o "$work/readme.docx"
+python tools/evidence/glucose_flux.py "$work" --check
+```
+
+Omit `--check` to regenerate the [aggregate asset](../../src/human_worldmodel/studio3d/assets/hwm_flux_data.js)
+and [figure](bath_appearance.svg).

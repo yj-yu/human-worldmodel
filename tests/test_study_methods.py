@@ -1151,3 +1151,47 @@ def test_walking_learning_split_paired_interval_and_no_tuning_on_calibration(
     report = study["assess"](err, np.array([20, 25, 30, 35, 40, 45]), 9)
     assert report["rules"]["improvement"]
     assert not report["rules"]["bias"] and not report["advanceToReplication"]
+
+
+def test_drink_appearance_window_and_integrals_use_paired_visits(monkeypatch):
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("openpyxl")
+    directory = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(directory))
+    study = runpy.run_path(str(directory / "glucose_flux.py"))
+    col = study["col"]
+    rows = []
+    for visit in range(3):
+        row = [None] * (col("HV") + 1)
+        row[col("HV")] = 35 + visit
+        row[col("S") : col("S") + 13] = [4 + visit + i * 0.1 for i in range(13)]
+        row[col("FQ") : col("FQ") + 13] = [0] + [0.5] * 12
+        rows.append(row)
+    obs = study["observations"](rows)
+    np.testing.assert_allclose(obs["total"], [35, 36, 37])
+    np.testing.assert_allclose(obs["trapezoid"], 57.5)
+    np.testing.assert_allclose(obs["glucose"][:, 1], 1.80182)
+    rate = study["error_each"](obs["rate"], [99] + [0.5] * 12)
+    np.testing.assert_allclose(rate, 0)
+    np.testing.assert_allclose(study["interval"](rate), 0)
+    with pytest.raises(ValueError):
+        study["interval"](np.ones((12, 3)))
+    rows[1][col("S") + 2] = None
+    with pytest.raises(ValueError):
+        study["observations"](rows)
+
+
+@pytest.mark.skipif(
+    shutil.which("node") is None, reason="Node runs the production equations"
+)
+def test_meal_specific_appearance_and_systemic_glucose_are_distinct(monkeypatch):
+    pytest.importorskip("numpy")
+    pytest.importorskip("openpyxl")
+    directory = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(directory))
+    g = runpy.run_path(str(directory / "glucose_flux.py"))
+    masses = g["simulate"]({"power": 125, "fitness": 50, "mass": 70, "glucose": 90})
+    assert len({tuple(values) for values in masses["profiles"].values()}) == 3
+    assert all(values[0] == pytest.approx(0) for values in masses["profiles"].values())
+    assert masses["model"]["total"] < 60
+    assert masses["model"]["rate"][0] == 0
