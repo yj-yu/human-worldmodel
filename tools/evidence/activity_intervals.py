@@ -156,7 +156,7 @@ def radii(ids, error, hold_error, pred, recent, features, high, coeff=None):
 
 
 def jackknife(ids, error, scales):
-    """Drop one person and recompute all remaining Italian calibrators."""
+    """Drop one person and recompute all remaining local calibrators."""
     estimates = []
     for omitted in np.unique(ids):
         take = ids != omitted
@@ -223,7 +223,28 @@ def matched(ids, metrics, mask, minimum):
     return out
 
 
-def report(ids, pred, target, hold, encoding, high, coeff=None, minimum=5, jack=False):
+def gain(ids, metrics, high, minimum=5):
+    """Additional paired high-step contrast for the longer watch test."""
+    keys, n = np.unique(ids[high], return_counts=True)
+    take = high & np.isin(ids, keys[n >= minimum])
+    if (n >= minimum).sum() < 5:
+        return None
+    hits = metrics["scale"][take, 1] - metrics["pooled"][take, 1]
+    return difference(score.person_mean(ids[take], hits) * 100)
+
+
+def report(
+    ids,
+    pred,
+    target,
+    hold,
+    encoding,
+    high,
+    coeff=None,
+    minimum=5,
+    jack=False,
+    paired=False,
+):
     features, recent, complete = encoding
     error, naive = np.abs(pred - target), np.abs(hold - target)
     if not np.isfinite(error + naive).all():
@@ -243,6 +264,8 @@ def report(ids, pred, target, hold, encoding, high, coeff=None, minimum=5, jack=
         "incomplete_recent_at_high": int((high & ~complete).sum()),
         "fallback_origins": {k: int(v.sum()) for k, v in fallback.items()},
     }
+    if paired:
+        result["high_gain_pp"] = gain(ids, metrics, high, minimum)
     if jack:
         if coeff is None:
             raise ValueError("jackknife needs an external scale")

@@ -183,3 +183,54 @@ def test_suppression_matches_people_and_counts_lost_events():
     assert "methods" not in small["high"] and "gap_pp" not in small
     jk = bands.jackknife(ids, mask.astype(float), np.ones(len(ids)))
     assert jk["se"] == 0 and jk["omissions"] == 7
+
+
+def test_survey_distinct_seconds_and_complete_minutes():
+    pytest.importorskip("pandas")
+    from tools.evidence import activity_fitbit as survey
+
+    # Two samples at t=0 still count once and cannot manufacture bin density.
+    t = np.r_[0, np.arange(19), 300 + np.arange(20), 340]
+    v = np.full(len(t), 90.0)
+    v[0] = 76
+    v[-1] = 340
+    assert survey.summarize(t, v, False, Counter()) == {1: 90}
+    t = np.r_[0, np.arange(0, 900, 60)]
+    v = np.full(len(t), 60.0)
+    v[-1] = -3.0
+    assert survey.summarize(t, v, True, Counter()) == {1: (300, 300)}
+    with pytest.raises(ValueError):
+        survey.summarize(t + 1, v, True, Counter())
+    assert survey.CUTOFF == 31 * 86400
+    assert survey.END == 62 * 86400
+
+
+def test_transfer_calibration_and_recalibrated_omissions():
+    from tools.evidence import activity_watch as survey
+
+    ids = np.repeat(np.arange(8), 10)
+    high = np.tile(np.arange(10), 8) >= 5
+    z = np.where(high, 3.0, 2.0)
+    err = np.where(high, 8.0, 1.0)
+    out = survey.external(ids, err, high, z, (4.0, 3.0))
+    assert out["overall"]["methods"]["pooled"]["width"] == 8
+    assert out["overall"]["methods"]["scale"]["coverage"] == 1
+    assert out["matched"]["gap_pp"]["pooled"]["delta"] == -50
+    assert out["high_gain_pp"]["delta"] == 100
+    jack = survey.jackknife_gap(ids, err, z, high)
+    assert jack["se"] == 0 and jack["mean"] == 0
+    assert survey.jackknife_gap(ids, err, z, high & (ids < 5)) is None
+    assert (
+        survey.external(ids, err, high & (ids < 4), z, (4.0, 3.0))["high_gain_pp"]
+        is None
+    )
+
+
+def test_half_hour_grid_starts_exactly_two_hours_after_first_if_aligned():
+    for offset in (0, 1, 4, 5, 6):
+        rates = {i: i + 60 for i in range(offset, offset + 54)}
+        steps = {i: (6, 300) for i in rates}
+        c = Counter()
+        y = italy.windows(rates, steps, 0, c, half_hour_only=True)
+        assert y[-1].all() and c["origins"] == (1 if offset % 6 else 2)
+        assert (y[2][:, 0, 1] % 6 == 0).all()

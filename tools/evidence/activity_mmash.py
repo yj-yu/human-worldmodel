@@ -82,7 +82,7 @@ def pulse(t, ibi, counts, shift):
     return data.summarize((t + shift) // 300, hr, counts)
 
 
-def windows(rates, steps, person, counts):
+def windows(rates, steps, person, counts, *, half_hour_only=False):
     start = min(rates)
     n = max(rates) + 1 - start
     signals = np.full((n, 2), np.nan, dtype=np.float32)
@@ -93,6 +93,8 @@ def windows(rates, steps, person, counts):
         if 0 <= i - start < n:
             stride[i - start] = v
     centers = np.arange(24, n - 24 + 1)
+    if half_hour_only:
+        centers = centers[(centers + start) % 6 == 0]
     grid = centers[:, None] + np.arange(-24, 24)
     past = signals[grid[:, :24], 1]
     targets = grid[:, np.array(data.ENDPOINTS) + 23]
