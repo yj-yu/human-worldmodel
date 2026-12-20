@@ -29,6 +29,9 @@
       part: null,
       focus: -1,
       delta: false,
+      pair: false,
+      referenceBeat: 0,
+      referenceBreath: 0.38,
       pan: false,
       lens: null,
       labels: true,
@@ -132,6 +135,8 @@
     const rect = $('lens');
     function lensStatus() {
       const l = st.lens;
+      host.dataset.pair = String(st.pair);
+      $('pair-head').hidden = !st.pair;
       rect.hidden = $('lens-tools').hidden = !l;
       $('camera').hidden = !!l;
       $('surface').setAttribute(
@@ -141,10 +146,15 @@
               '렌즈 안을 드래그하거나 방향키로 이동합니다. 바깥에서 회전합니다. Esc로 닫습니다.',
               'Drag inside or use arrow keys to move the lens. Drag outside to orbit. Escape closes it.',
             )
-          : t(
-              '3D 전신. 드래그 또는 방향키로 회전, 더블클릭으로 확대, 0으로 초기화',
-              '3D body. Drag or use arrows to rotate, double-click to zoom, press 0 to reset',
-            ),
+          : st.pair
+            ? t(
+                '왼쪽은 기준, 오른쪽은 현재 조건입니다. 드래그하면 두 몸이 함께 회전합니다. C로 비교를 닫습니다.',
+                'Reference on the left, scenario on the right. Drag to orbit both. Press C to exit comparison.',
+              )
+            : t(
+                '3D 전신. 드래그 또는 방향키로 회전, 더블클릭으로 확대, 0으로 초기화',
+                '3D body. Drag or use arrows to rotate, double-click to zoom, press 0 to reset',
+              ),
       );
       if (!l) return;
       if (!loupe) {
@@ -235,7 +245,9 @@
     function status() {
       lensStatus();
       $('preset-name').textContent = name(st.preset === 'skeleton' ? 'bone' : st.preset);
+      set('pair', st.pair);
       set('difference', st.delta);
+      button('labels').disabled = st.pair;
       set('natural', !st.delta);
       set('pan', st.pan);
       set('labels', st.labels);
@@ -309,7 +321,7 @@
     function position() {
       if (!projection) return;
       const { width: w, height: h, project } = projection;
-      const invisible = !!st.lens || !st.labels || coarse || st.view.zoom > 1.57 || h < 247 || w < 273;
+      const invisible = st.pair || !!st.lens || !st.labels || coarse || st.view.zoom > 1.57 || h < 247 || w < 273;
       $('leaders').hidden = invisible;
       $('pins').hidden = invisible;
       // hidden is not reflected for SVG in some browsers.
@@ -372,6 +384,9 @@
           delta: st.delta,
           focus: st.focus,
           part: st.part?.id || 0,
+          reference: st.pair
+            ? { beat: st.referenceBeat, breath: st.referenceBreath, effects: [0, 0, 0, 0, 0, 0, 0, 0] }
+            : null,
           cut: st.cut,
           reveal: st.reveal,
           beat: st.beat,
@@ -387,6 +402,11 @@
       if (!st.active || st.suspended || document.hidden || disposed || !st.motion || coarse) return;
       const delta = last ? Math.min((now - last) / 1000, 0.35) : 0;
       last = now;
+      if (st.pair) {
+        const { data } = st.result.base;
+        st.referenceBeat = (st.referenceBeat + (delta * data.hr[st.minute]) / 60) % 1;
+        st.referenceBreath = (st.referenceBreath + (delta * data.breaths[st.minute]) / 60) % 1;
+      }
       const { data } = st.result.current;
       st.beat = (st.beat + (delta * data.hr[st.minute]) / 60) % 1;
       st.breath = (st.breath + (delta * data.breaths[st.minute]) / 60) % 1;
@@ -424,11 +444,14 @@
       st.focus = -1;
       sync();
     }
-    function zoom(factor, x = el.clientWidth / 2, y = el.clientHeight / 2) {
+    const panelWidth = () => el.clientWidth / (st.pair ? 2 : 1);
+    function zoom(factor, x = panelWidth() / 2, y = el.clientHeight / 2) {
       if (!projection) return;
       const v = st.view,
         k = clip(v.zoom * factor, 0.65, 18) / v.zoom;
-      v.x += ((x - el.clientWidth / 2) / projection.scale) * (1 / k - 1);
+      const width = panelWidth();
+      if (st.pair && x >= width) x -= width;
+      v.x += ((x - width / 2) / projection.scale) * (1 / k - 1);
       v.y -= ((y - el.clientHeight / 2) / projection.scale) * (1 / k - 1);
       v.zoom *= k;
       fitted = null;
@@ -437,12 +460,12 @@
       if (!p || !projection) return;
       if (p.group === 'skin') return reset();
       const v = st.view;
-      const point = B.frame({ ...v, x: 0, y: 0 }, el.clientWidth, el.clientHeight);
+      const point = B.frame({ ...v, x: 0, y: 0 }, panelWidth(), el.clientHeight);
       const [x, y] = point.project(p.bounds.center);
-      v.x = (el.clientWidth / 2 - x) / point.scale;
+      v.x = (panelWidth() / 2 - x) / point.scale;
       v.y = (y - el.clientHeight / 2) / point.scale;
       v.zoom = clip(
-        (((0.55 * Math.min(el.clientWidth, el.clientHeight)) / point.scale) * v.zoom) / p.bounds.maxExtent,
+        (((0.55 * Math.min(panelWidth(), el.clientHeight)) / point.scale) * v.zoom) / p.bounds.maxExtent,
         1.35,
         13,
       );
@@ -473,9 +496,9 @@
       v.yaw = (v.yaw + dx) % (Math.PI * 2);
       v.pitch = clip(v.pitch + dy, -1.38, 1.38);
       if (fitted) {
-        const p = B.frame({ ...v, x: 0, y: 0 }, el.clientWidth, el.clientHeight);
+        const p = B.frame({ ...v, x: 0, y: 0 }, panelWidth(), el.clientHeight);
         const [x, y] = p.project(fitted.bounds.center);
-        v.x = (el.clientWidth / 2 - x) / p.scale;
+        v.x = (panelWidth() / 2 - x) / p.scale;
         v.y = (y - el.clientHeight / 2) / p.scale;
       }
     }
@@ -631,7 +654,23 @@
     }
     function command(k) {
       if (k.startsWith('lens') || k.startsWith('inspect-')) lastTap = null;
-      if (k === 'lens' || k.startsWith('inspect-')) {
+      if (k === 'pair') {
+        lastTap = null;
+        st.lens = null;
+        st.pair = !st.pair;
+        if (st.pair) {
+          st.referenceBeat = st.beat;
+          st.referenceBreath = st.breath;
+          st.deltaBeforePair = st.delta;
+          st.delta = true;
+        } else st.delta = st.deltaBeforePair ?? st.delta;
+      } else if (k === 'lens' || k.startsWith('inspect-')) {
+        if (st.pair) {
+          st.pair = false;
+          st.delta = st.deltaBeforePair ?? st.delta;
+          lensStatus();
+          projection = B.frame(st.view, el.clientWidth, el.clientHeight);
+        }
         const fixed = k.startsWith('inspect-');
         openLens(fixed ? Number(k.slice(8)) : (st.part?.layer ?? 2), fixed);
       } else if (st.lens && k === 'lens-close') {
@@ -657,8 +696,10 @@
         st.focus = -1;
         fitted = null;
       } else if (k === 'turn') turn(Math.PI * 0.5, 0);
-      else if (k === 'natural' || k === 'difference') st.delta = k === 'difference';
-      else if (k === 'blend') {
+      else if (k === 'natural' || k === 'difference') {
+        st.delta = k === 'difference';
+        if (st.pair) st.deltaBeforePair = st.delta;
+      } else if (k === 'blend') {
         custom();
         st.reveal = !st.reveal;
       } else if (k === 'labels' || k === 'pan' || k === 'motion') st[k] = !st[k];
@@ -707,11 +748,7 @@
     }
     const resize = new ResizeObserver(() => {
       // The initial observation normally follows an already sized sync().
-      if (
-        st.active &&
-        !disposed &&
-        (projection?.width !== el.clientWidth || projection?.height !== el.clientHeight)
-      )
+      if (st.active && !disposed && (projection?.width !== panelWidth() || projection?.height !== el.clientHeight))
         render();
     });
     resize.observe(el);
@@ -722,7 +759,11 @@
       render,
       startMotion,
       makePins,
-      info: () => ({ ...body.info(), lens: st.lens && loupe ? { ...loupe.info(), ...st.lens } : null }),
+      info: () => ({
+        ...body.info(),
+        paired: st.pair,
+        lens: st.lens && loupe ? { ...loupe.info(), ...st.lens } : null,
+      }),
       dispose() {
         disposed = true;
         resize.disconnect();

@@ -554,8 +554,9 @@
         vec3 c=tex[i].rgb;
         float signal=uEffects[i];
         if(i==7){
-          float timing=fract(uPulse.x-abs(y-1.31)*.63);
-          float wave=exp(-58.*timing*timing);
+          // Centre the pulse after ejection, wrapping the tails across beats.
+          float timing=fract(uPulse.x+.32-abs(y-1.31)*.63)-.5;
+          float wave=exp(-78.*timing*timing);
           c+=(c.r>c.b?vec3(.38,.125,.047):vec3(.03,.11,.23))*wave;
         }
         if(i==6)c+=vec3(.19,.025,.036)*uPulse.y;
@@ -608,13 +609,14 @@
     precision highp float;
     uniform sampler2D uImage;
     uniform vec2 uTexel;
+    uniform float uOrigin;
     out vec4 outputColor;
     float contrast(vec4 sampleColor){
       return dot(sampleColor,vec4(.25,.55,.20,.18));
     }
     vec4 straight(vec4 c){return vec4(c.rgb/max(.0001,c.a),c.a);}
     void main(){
-      vec2 uv=gl_FragCoord.xy*uTexel;
+      vec2 uv=(gl_FragCoord.xy-vec2(uOrigin,0.))*uTexel;
       vec4 center=texture(uImage,uv);
       float value=contrast(center);
       vec4 nw=texture(uImage,uv+uTexel*vec2(-.7,.7));
@@ -714,9 +716,15 @@
       last = '',
       pulse = -1,
       air = -1;
-    function resize(width, height) {
-      if (w === width && h === height) return;
-      w = gl.canvas.width = width;
+    // The two columns share the camera and all geometry attachments. Only
+    // moving tissues need to be rasterized again between their composites.
+    let shownFrame,
+      activeSlot = -1;
+    const shown = [];
+    function resize(width, height, columns) {
+      if (w === width && h === height && gl.canvas.width === width * columns) return;
+      w = width;
+      gl.canvas.width = w * columns;
       h = gl.canvas.height = height;
       for (const t of textures) gl.deleteTexture(t);
       textures = [0, 1].map((i) => {
@@ -768,15 +776,15 @@
         Math.max(0, Math.ceil(Math.min(h, cy + dy)) - y),
       ];
     }
-    function present() {
-      // Canvas pixels persist for export. Discard the old silhouette on pan.
-      gl.clear(gl.COLOR_BUFFER_BIT);
+    function present(offset = 0) {
+      // Clear the presentation buffer on the first column only.
+      if (offset === 0) gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.SCISSOR_TEST);
-      gl.scissor(...crop);
+      gl.scissor(crop[0] + offset, crop[1], crop[2], crop[3]);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.disable(gl.SCISSOR_TEST);
     }
-    function composite(x = -1, y = -1) {
+    function composite(x = -1, y = -1, offset = 0) {
       const pick = x >= 0;
       gl.useProgram(mix.program);
       gl.bindFramebuffer(gl.FRAMEBUFFER, pick ? cursor : compositeTarget);
@@ -793,12 +801,18 @@
       gl.useProgram(resolve.program);
       gl.uniform1i(resolve.uImage, 2);
       gl.uniform2f(resolve.uTexel, 1 / w, 1 / h);
-      present();
+      gl.uniform1f(resolve.uOrigin, offset);
+      gl.viewport(offset, 0, w, h);
+      present(offset);
       return 0;
     }
-    function draw(f, s) {
+    function draw(f, s, slot = 0, columns = 1, show = true) {
       let draws = 2; // composite and edge resolve, plus any tissues redrawn below
-      resize(f.width, f.height);
+      resize(f.width, f.height, columns);
+      shownFrame = f;
+      shown.length = columns;
+      shown[slot] = s;
+      activeSlot = slot;
       const transform = [f.x, f.y, f.sx, f.sy];
       const mask = visibleLayers(s.levels);
       const key = f.m.concat(transform, mask).join('/');
@@ -844,7 +858,7 @@
       gl.uniform1i(mix.uFocus, s.focus);
       gl.uniform1i(mix.uPart, s.part);
       gl.uniform3f(mix.uPulse, s.beat, pulse, air);
-      composite();
+      if (show) composite(-1, -1, slot * w);
       return draws;
     }
     function dispose() {
@@ -860,7 +874,12 @@
     return {
       draw,
       dispose,
-      pick: (x, y) => composite(x, h - 1 - y),
+      pick(x, y, slot) {
+        // Rebind the requested instant for identification without changing
+        // any displayed pixels. A beating heart need not occupy the same IDs.
+        if (slot !== activeSlot) draw(shownFrame, shown[slot], slot, shown.length, false);
+        return composite(x, h - 1 - y);
+      },
       software,
       contextLost: () => gl.isContextLost(),
     };
@@ -1090,6 +1109,15 @@
           g = g * k + edge * 77;
           b = b * k + edge * 94;
         }
+        if (i === 7) {
+          const phase = s.beat + 0.32 - Math.abs(y - 1.31) * 0.63;
+          const timing = phase - Math.floor(phase) - 0.5;
+          const wave = Math.exp(-78 * timing * timing);
+          const artery = r > b;
+          r += (artery ? 97 : 8) * wave;
+          g += (artery ? 32 : 28) * wave;
+          b += (artery ? 12 : 59) * wave;
+        }
         if (i === 6) r += s.pump * 48;
         if (i === 5) {
           g += 14 * (1 - s.air);
@@ -1147,19 +1175,19 @@
       stamp = '',
       pump = -1,
       air = -1;
-    function draw(f, s) {
+    function draw(f, s, slot = 0, columns = 1) {
       const w = f.width,
         h = f.height,
         n = w * h;
-      if (!image || w !== canvas.width || h !== canvas.height) {
-        canvas.width = w;
+      if (!image || w * columns !== canvas.width || w !== image.width || h !== canvas.height) {
+        canvas.width = w * columns;
         canvas.height = h;
         buffers = layers.map(() => ({
           depth: new Float32Array(n),
           ids: new Uint16Array(n),
           rgba: new Uint8ClampedArray(n * 4),
         }));
-        selection = new Uint16Array(n);
+        selection = Array.from({ length: columns }, () => new Uint16Array(n));
         image = ctx.createImageData(w, h);
         stamp = '';
       }
@@ -1177,13 +1205,13 @@
       stamp = key;
       pump = s.pump;
       air = s.air;
-      compositeImage(f, s, buffers, image, selection);
-      ctx.putImageData(image, 0, 0);
+      compositeImage(f, s, buffers, image, selection[slot]);
+      ctx.putImageData(image, slot * w, 0);
     }
     return {
       draw,
       software: true,
-      pick: (x, y) => selection[y * canvas.width + x],
+      pick: (x, y, slot) => selection[slot][y * image.width + x],
       dispose() {
         buffers = null;
         selection = null;
@@ -1273,9 +1301,10 @@
         3500 / width,
         3500 / height,
       );
-      w = Math.max(1, Math.round(width * ratio));
+      const columns = snapshot.reference ? 2 : 1;
+      w = Math.max(1, Math.round((width * ratio) / columns));
       h = Math.max(1, Math.round(height * ratio));
-      projection = frame(view, width, height);
+      projection = { ...frame(view, width / columns, height), columns };
       const s = {
         levels: presets.state,
         effects: [0, 0, 0, 0, 0, 0, 0, 0],
@@ -1291,7 +1320,15 @@
       s.pump = wave(s.beat);
       s.air = expiration(s.breath);
       try {
-        drawCalls = active.draw(frame(view, w, h), s) ?? 1;
+        const f = frame(view, w, h);
+        drawCalls = 0;
+        if (snapshot.reference) {
+          const other = { ...s, ...snapshot.reference };
+          other.pump = wave(other.beat);
+          other.air = expiration(other.breath);
+          drawCalls += active.draw(f, other, 0, columns) ?? 1;
+        }
+        drawCalls += active.draw(f, s, columns - 1, columns) ?? 1;
       } catch (err) {
         if (backend === 'Canvas 2D') throw err;
         console.warn('3D', err);
@@ -1303,10 +1340,11 @@
       return projection;
     }
     function pick(x, y) {
-      if (!projection || x < 0 || y < 0 || x >= projection.width || y >= projection.height) return null;
-      return (
-        byId[active.pick(Math.floor((w * x) / projection.width), Math.floor((h * y) / projection.height))] || null
-      );
+      if (!projection || x < 0 || y < 0 || x >= projection.width * projection.columns || y >= projection.height)
+        return null;
+      const col = Math.floor(x / projection.width);
+      const px = Math.floor((w * (x - col * projection.width)) / projection.width);
+      return byId[active.pick(px, Math.floor((h * y) / projection.height), col)] || null;
     }
     function dispose() {
       request = null;
@@ -1325,7 +1363,8 @@
       info: () => ({
         backend,
         frames,
-        w,
+        w: w * (projection?.columns ?? 1),
+        columns: projection?.columns ?? 1,
         h,
         drawCalls,
         triangleCount,

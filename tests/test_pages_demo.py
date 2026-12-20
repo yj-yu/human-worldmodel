@@ -755,3 +755,69 @@ def test_cycling_studies_use_measured_groups_and_separate_six_minute_replays(sta
     assert "200 W" in page.inner_text("#w-events")
     click("undo")
     assert page.text_content("#w-events") == original
+
+
+def test_linked_body_cameras_match_on_identical_schedules_and_switch_to_lens(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1280, "height": 820})
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def click(action):
+        page.locator(f'[data-w="{action}"]:visible').first.click()
+
+    def difference_count():
+        return page.locator("#w-surface canvas:visible").evaluate("""canvas=>{
+            const w = canvas.width, h = canvas.height;
+            const pixels=canvas.getContext("2d").getImageData(0,0,w,h).data;
+            let distinct=0, painted=0;
+            for(let y=0;y<h;y++)for(let x=0;x<w/2;x++){
+              const p=4*(x+w*y);
+              if(pixels[p+3]) painted++;
+              if(pixels[p]!==pixels[p+2*w]) distinct++;
+            }
+            return painted>2000 ? distinct : -1;
+        }""")
+
+    def reading(role):
+        return float(page.inner_text("#w-pair-" + role).replace("−", "-"))
+
+    page.keyboard.press("c")
+    assert page.evaluate(diag + ".columns") == 2
+    assert reading("after") - reading("before") == pytest.approx(reading("change"))
+    assert difference_count() > 5000
+    click("pin")
+    assert difference_count() == 0
+    assert reading("change") == 0
+    click("unpin")
+    click("pair-choose")
+    click("choose-glucose")
+    assert page.inner_text("#w-pair-name") == "혈당"
+    page.fill("#w-position", "41")
+    assert reading("after") - reading("before") == pytest.approx(reading("change"))
+    box = page.locator("#w-surface").bounding_box()
+    hits = []
+    for fraction in (0.25, 0.75):
+        page.mouse.click(box["x"] + fraction * box["width"], box["y"] + 0.44 * box["height"])
+        hits.append(page.inner_text("#w-part small"))
+        click("deselect")
+    assert hits[0] == hits[1] and "FMA" in hits[0]
+    page.set_viewport_size({"width": 320, "height": 667})
+    assert page.evaluate("""() => {
+        const frame = selector => document.querySelector(selector).getBoundingClientRect();
+        return frame(".w-switch").left >= frame(".w-preset").right &&
+               frame(".w-pair-choose").bottom <= frame("#w-frame").top;
+    }""")
+    page.keyboard.press("l")
+    assert page.evaluate(diag + ".columns") == 1
+    assert page.locator("#w-lens").is_visible()
+    click("pair")
+    assert page.locator("#w-lens").is_hidden()
+    page.keyboard.press("Escape")
+    assert not page.evaluate(diag + ".paired")
+    assert page.locator("#w-pair-head").is_hidden()

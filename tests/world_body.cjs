@@ -108,11 +108,13 @@ for (const [width, height, x, y, size, power] of [
 }
 // Exercise the real software rasterizer, including camera transforms,
 // picking through an overlying organ, comparison colors and recovery.
-let pixels;
+let pixels, left, offset;
 const ctx = {
-  createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
-  putImageData: (image) => {
+  createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
+  putImageData: (image, x) => {
+    offset = x;
     pixels = image.data.slice();
+    if (!x) left = pixels;
   },
 };
 function makeCanvas() {
@@ -163,6 +165,31 @@ for (const [x, key] of [
 ]) {
   assert.equal(body.pick(...f.project([x, 1.59585, 0.071]))?.key, key);
 }
+// Shared camera, independently resolved cardiac phases and picking buffers.
+const pair = { ...settings, beat: 0.31, reference: { beat: 0 } };
+f = body.draw(view, pair);
+assert.equal(f.width, host.clientWidth / 2);
+assert.equal(body.info().columns, 2);
+assert.equal(offset, body.info().w / 2);
+assert.notDeepEqual(left, pixels);
+const [cx, cy] = f.project(at);
+assert.equal(body.pick(cx, cy).layer, 6);
+assert.equal(body.pick(cx + f.width, cy).layer, 6);
+assert.equal(body.pick(f.width * 2, cy), null);
+assert.equal(body.pick(f.width, 0), null);
+let distinct = 0;
+for (let i = 0; i < left.length; i += 4) {
+  if (Boolean(left[i + 3]) === Boolean(pixels[i + 3])) continue;
+  const x = ((((i / 4) % offset) + 0.5) * f.width) / offset,
+    y = ((Math.floor(i / 4 / offset) + 0.5) * f.height) / body.info().h;
+  assert.equal(!!body.pick(x, y), !!left[i + 3]);
+  assert.equal(!!body.pick(f.width + x, y), !!pixels[i + 3]);
+  distinct++;
+}
+assert.ok(distinct > 10);
+body.draw(view, { ...pair, beat: 0 });
+assert.deepEqual(left, pixels);
 body.draw(view);
+assert.equal(body.info().columns, 1);
 assert.deepEqual(pixels, original);
 body.dispose();

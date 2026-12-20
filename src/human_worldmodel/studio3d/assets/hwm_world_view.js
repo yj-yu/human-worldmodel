@@ -27,6 +27,7 @@
     pin: 'm9 3 12 12M8 5l-2 5-3 2 9 9 2-3 5-2M9 15l-6 6',
     swap: 'M3 7h17m-4-4 4 4-4 4M21 17H4l4-4m-4 4 4 4',
     group: 'm3 7 9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4',
+    pair: 'M3 4h7v16H3zM14 4h7v16h-7z',
     sliders: 'M4 6h3m4 0h9M4 12h8m4 0h4M4 18h3m4 0h9M7 4h4v4H7zM12 10h4v4h-4zM7 16h4v4H7z',
     targets: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M1 12h5m12 0h5M12 1v5m0 12v5M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
     show: 'M2 12q10-15 20 0-10 15-20 0ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
@@ -240,14 +241,21 @@
     n = (n + 1440) % 1440;
     return mini(Math.floor(n / 60)) + ':' + mini(n % 60);
   }
-  function value(key, v) {
-    const digits = D.metrics[key][1];
+  function value(key, v, digits = D.metrics[key][1]) {
     const rounded = Number(v.toFixed(digits));
     return rounded.toFixed(digits).replace('-', '−');
   }
-  function difference(key, v) {
-    const r = Number(v.toFixed(D.metrics[key][1]));
-    return (r > 0 ? '+' : '') + value(key, v);
+  function difference(key, v, digits = D.metrics[key][1]) {
+    const r = Number(v.toFixed(digits));
+    return (r > 0 ? '+' : '') + value(key, v, digits);
+  }
+  // The side-by-side readout must add up at the precision shown. Keep
+  // tenths even for vitals displayed in whole units on the compact cards.
+  function pairedValues(key, before, after) {
+    const digits = Math.max(1, D.metrics[key][1]);
+    const a = Number(before.toFixed(digits)),
+      b = Number(after.toFixed(digits));
+    return { before: value(key, a, digits), after: value(key, b, digits), delta: difference(key, b - a, digits) };
   }
   const unit = (key) => D.metrics[key][0];
   function strings(ko) {
@@ -352,9 +360,18 @@
             ${btn('views', t('레이어 조합 선택', 'Choose layers'), icon('group', 16) + '<span id="w-preset-name"></span>' + icon('down', 13), 'w-preset')}
             <div class="w-switch">
               ${btn('natural', t('해부색', 'Anatomy'))}${btn('difference', t('변화량', 'Changes'))}
+              ${btn('pair', t('기준과 현재 조건 나란히 보기 (C)', 'Compare both bodies side by side (C)'), icon('pair', 16) + '<span>' + t('비교', 'Compare') + '</span>')}
             </div>
           </div>
+          <div id="w-pair-head" hidden>
+            <div><small id="w-pair-ref"></small><span><b id="w-pair-before"></b> <em></em></span></div>
+            <div><small>${t('현재 조건', 'Scenario')}</small><span><b id="w-pair-after"></b> <em></em></span></div>
+            <button type="button" class="w-pair-choose" data-w="pair-choose" title="${t('비교할 지표 선택', 'Choose a comparison metric')}">
+              <span><span id="w-pair-name"></span>${icon('down', 12)}</span><strong id="w-pair-change"></strong>
+            </button>
+          </div>
           <div class="w-frame" id="w-frame">
+            <div class="w-platforms" aria-hidden="true"><i></i><i></i></div>
             <div id="w-surface" role="application" tabindex="0" aria-label="${t('3D 전신. 드래그 또는 방향키로 회전, 더블클릭으로 확대, 0으로 초기화', '3D body. Drag or use arrows to rotate, double-click to zoom, press 0 to reset')}"></div>
             <svg id="w-leaders" aria-hidden="true"></svg>
             <div id="w-pins"></div>
@@ -643,6 +660,7 @@
     clock,
     value,
     difference,
+    pairedValues,
     unit,
     graph,
     spark,

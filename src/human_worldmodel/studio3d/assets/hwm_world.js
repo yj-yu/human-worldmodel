@@ -390,6 +390,18 @@
     function values() {
       const { minute: m, result, events } = st;
       const { current, base } = result;
+      if (st.pair) {
+        const k = st.metric,
+          { before, after, delta: d } = V.pairedValues(k, base.data[k][m], current.data[k][m]);
+        $('pair-ref').textContent = st.pinned?.length ? t('고정한 기준', 'Pinned') : t('휴식 기준', 'Rest');
+        $('pair-name').textContent = st.l.name(k);
+        $('pair-head').style.setProperty('--tone', palette[k]);
+        $('pair-before').textContent = before;
+        $('pair-after').textContent = after;
+        for (const u of $('pair-head').querySelectorAll('em')) u.textContent = unit(k);
+        $('pair-change').textContent = d + (k === 'pressure' ? ' pp' : '');
+        $('pair-change').dataset.sign = d[0] === '+' ? 'up' : d[0] === '−' ? 'down' : 'flat';
+      }
       for (const n of host.querySelectorAll('[data-w-read]')) {
         const k = n.dataset.wRead;
         n.textContent = value(k, current.data[k][m]);
@@ -536,6 +548,11 @@
       revision++;
       const result = D.compare(st.person, st.events, st.pinned || [], st.start, st.shortRun ? 18 : undefined);
       st.result = result;
+      if (st.pair) {
+        // Start a new comparison with matched cardiac and respiratory phases.
+        st.referenceBeat = st.beat;
+        st.referenceBreath = st.breath;
+      }
       st.contributions = null;
       if (automatic) st.minute = result.effects[st.metric].impact;
       st.minute = clip(st.minute, 0, result.current.n);
@@ -855,6 +872,7 @@
       if (updateTimer) compute(false, true);
       if (panels?.command(k, node)) return;
       if (k.startsWith('omit-')) omit(Number(k.slice(5)));
+      else if (k === 'pair-choose') panels.open('metric-menu');
       else if (k.startsWith('report-go-')) {
         const key = k.slice(10);
         if (!metrics.includes(key)) return;
@@ -983,8 +1001,14 @@
           layout();
         } else if (st.part) command('deselect');
         else if (st.view.zoom !== 1) command('home');
+        else if (st.pair) command('pair');
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.toLowerCase() === 'c') {
+        e.preventDefault();
+        if (!e.repeat) command('pair');
+        return;
+      }
       if (e.key.toLowerCase() === 'l') {
         e.preventDefault();
         if (!e.repeat) command(st.lens ? 'lens-close' : 'lens');
