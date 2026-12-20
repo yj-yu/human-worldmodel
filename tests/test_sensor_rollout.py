@@ -1,0 +1,161 @@
+"""Synthetic checks for forward-only timing, splits and exported recurrence."""
+
+from __future__ import annotations
+
+from collections import Counter
+
+import pytest
+
+np = pytest.importorskip("numpy")
+from tools.evidence import rollout_data as data
+from tools.evidence import rollout_model as model
+from tools.evidence import rollout_score as score
+from tools.evidence import rollout_train as train
+
+
+def examples():
+    n = 16
+    t = np.arange(48, dtype=float)
+    a = np.arange(n, dtype=float)[:, None]
+    readings = np.stack(
+        [99 + 12 * np.sin((t + a) * 0.2), 74 + 18 * np.sin((t + a * 0.25) * 0.41)],
+        axis=-1,
+    )
+    logs = np.zeros((n, 48, 16), dtype=np.float32)
+    logs[:, :, 12:] = 1
+    logs[:, 29, 2:6] = [1, 0.84, 0.4, 0.25]
+    logs[:, 34:40, 7] = 1
+    return data.Windows(np.array([0, 0, 0, *range(1, 14)]), logs, readings)
+
+
+def test_left_closed_bins_and_later_beat_only():
+    counts = Counter()
+    # A beat at exactly 5 min cannot alter the bin that has just ended.
+    q = np.arange(0, 301000, 1000)
+    q[-1] = 300100
+    v = data.causal_pulse(data.EPOCH, q, counts, np.r_[np.diff(q), 0])
+    assert v == {0: 60.0}
+    assert counts["rr_matches_next"] == 300
+    assert data.causal_pulse(data.EPOCH, np.arange(90) * 1000, Counter()) == {}
+    assert data.causal_pulse(data.EPOCH, np.arange(91) * 1000, Counter()) == {0: 60.0}
+    assert data.causal_pulse(data.EPOCH, np.arange(91) * 500, Counter()) == {0: 120.0}
+    # At midnight the prior file's terminal RR has no effect.
+    assert (
+        data.causal_pulse(data.EPOCH, np.array([0, 0, -1, 200000, 86400000]), Counter())
+        == {}
+    )
+    assert data.glucose(
+        [("2000-01-01 00:04:59", "5.0"), ("2000-01-01 00:05:00", "6")], counts
+    ) == {0: 5 * 18.0182, 1: 6 * 18.0182}
+
+
+def test_actions_use_elapsed_fraction_and_keep_missing_dose():
+    counts = Counter()
+    acts = list(
+        data.activity_rows(
+            "Activity Type;Date;Duration\nTrail Running;2000-01-01 00:03:30;00:05:00",
+            counts,
+        )
+    )
+    acts += list(
+        data.sleep_rows(
+            "Date;Sleep_Start;Sleep_End\n2000-01-01;23:01;00:01\n2000-01-02;;", counts
+        )
+    )
+    meals = [
+        ("2000-01-01 00:05:00", 20, 10, 10),
+        ("2000-01-01 00:08:00", 30, 10, 15),
+        ("2000-01-01 00:11:00", 30, None, 15),
+    ]
+    x = data.logs(0, 4, meals, acts, counts)
+    np.testing.assert_allclose(x[:, 7], [0.3, 0.7, 0, 0])
+    np.testing.assert_allclose(x[:, 11], [0.2, 0, 0, 0])
+    np.testing.assert_array_equal(x[:, 2], [0, 1, 1, 0])
+    np.testing.assert_array_equal(x[1, 3:6], 1)
+    np.testing.assert_array_equal(x[2, 3:6], 0)
+    np.testing.assert_array_equal(x[:, 13], [1, 1, 0, 1])
+    assert counts["missing_doses"] == counts["bad_night"] == 1
+    assert data.activity_kind("Indoor Cycling") == "cycle"
+    assert data.activity_kind("Strength Training") == "strength"
+    assert data.activity_kind("Walking") == "walk"
+    assert data.activity_kind("Climbing") == "other"
+
+
+def test_window_selection_and_repeated_sessions():
+    values = np.ones((48, 2))
+    assert list(data.origins(0, values, Counter())) == [24]
+    assert len(data.origins(1, values, Counter())) == 0
+    for rows, key in [
+        (23, "no_last_pair"),
+        (range(7), "short_history"),
+        (29, "incomplete_endpoints"),
+        (35, "incomplete_endpoints"),
+        (47, "incomplete_endpoints"),
+    ]:
+        toy = values.copy()
+        toy[rows, 0] = np.nan
+        counts = Counter()
+        assert len(data.origins(0, toy, counts)) == 0
+        assert counts[key] == 1
+    w = examples()
+    for k in range(7):
+        fit, cal, test = model.split(w.people, k)
+        assert (fit | cal | test).all()
+        assert not set(w.people[fit]).intersection(w.people[test])
+        assert not set(w.people[cal]).intersection(w.people[test])
+        assert not set(w.people[cal]).intersection(w.people[fit])
+    np.testing.assert_allclose(np.bincount(w.people, weights=w.weights()), 1 / 14)
+    assert score.quantile(np.array([0.89, 0.11]), np.array([[1.0], [8.0]]))[0] == 8
+
+
+def test_no_teacher_forcing_and_schedule_masks():
+    w = examples()
+    w.readings[:, 0, 1] = np.nan
+    w.readings[:, 14:16, 0] = np.nan
+    x = model.assemble(w)
+    w.future[:] = 600.0
+    np.testing.assert_array_equal(x, model.assemble(w))
+    np.testing.assert_array_equal(x[:, 0, 17], 0)
+    np.testing.assert_array_equal(x[:, 0, 21], 1)
+    np.testing.assert_array_equal(x[:, 15, 16], x[:, 13, 16])
+    np.testing.assert_allclose(x[:, 15, 20], 2 / 24)
+    np.testing.assert_array_equal(x[:, 24:, 18:20], 0)
+    np.testing.assert_array_equal(x[:, -1, 20:], 1)
+    for mode in model.MODES:
+        np.testing.assert_array_equal(model.policy(mode)[:24], 1)
+    np.testing.assert_array_equal((x * model.policy("H"))[:, 24:, 2:16], 0)
+    np.testing.assert_array_equal((x * model.policy("T"))[:, 29, 2], 1)
+    np.testing.assert_array_equal((x * model.policy("T"))[:, 29, 3:6], 0)
+    np.testing.assert_array_equal((x * model.policy("A"))[:, 29, 12:14], 0)
+    np.testing.assert_array_equal((x * model.policy("M"))[:, 34, 14:16], 0)
+    np.testing.assert_array_equal((x * model.policy("F", True))[:, :, 6:12], 0)
+    np.testing.assert_array_equal(model.delayed_meals(x)[:, 32, 2:6], x[:, 29, 2:6])
+    np.testing.assert_array_equal(model.delayed_meals(x)[:, :24], x[:, :24])
+
+
+def test_held_out_design_does_not_look_beyond_horizon():
+    w = examples()
+    x = model.assemble(w)
+    coef = model.linear_fit(w, x)
+    reference = model.linear_predict(coef, x)
+    x[:, 30:, 2:12] += 4.0
+    np.testing.assert_array_equal(model.linear_predict(coef, x)[:, 0], reference[:, 0])
+    x[:, 24:, 2:12] += 4.0
+    assert not np.allclose(model.design(x, 6), model.design(model.assemble(w), 6))
+
+
+def test_torch_agrees_with_portable_cell_and_same_seed():
+    pytest.importorskip("torch")
+    w = examples()
+    a, loss = model.fit(w, 12, epochs=2)
+    assert np.isfinite(loss).all()
+    b, _ = model.fit(w, 12, epochs=2)
+    assert train.dump(a) == train.dump(b)
+    x = model.assemble(w)
+    forecast = model.predict([a], x)
+    numpy = model.numpy_predict(a, x)
+    np.testing.assert_allclose(numpy, forecast, atol=1e-4)
+    x[:, 39:, 2:12] = 0.45
+    y = model.numpy_predict(a, x)
+    np.testing.assert_array_equal(y[:, :15], numpy[:, :15])
+    assert not np.allclose(y[:, 15:], numpy[:, 15:])
