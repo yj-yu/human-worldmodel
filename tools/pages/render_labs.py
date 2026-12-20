@@ -16,6 +16,7 @@ KEYS = (
     "gastric-lab",
     "sleep-lab",
     "water-lab",
+    "pathway-lab",
     "gait-lab",
     "arch-lab",
     "trial-lab",

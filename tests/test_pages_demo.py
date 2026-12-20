@@ -2011,8 +2011,8 @@ def test_lab_selector_shares_body_time_and_keeps_studies_separate(staged_page):
     page.set_viewport_size({"width": 1360, "height": 800})
     page.keyboard.press("k")
     page.wait_for_selector("#w-labs-time")
-    assert page.locator(".wl-card").count() == 9
-    assert page.locator("[data-lab-value]").count() == 5
+    assert page.locator(".wl-card").count() == 10
+    assert page.locator("[data-lab-value]").count() == 6
     assert page.inner_text("#w-labs-now") == "08:45"
     assert "+" in page.inner_text("[data-lab-delta=tidal]")
     page.press("#w-labs-time", "Home")
@@ -2036,6 +2036,7 @@ def test_lab_selector_shares_body_time_and_keeps_studies_separate(staged_page):
         ("lung-lab", "#lung-canvas"),
         ("sleep-lab", "#sl-stage"),
         ("water-lab", "#wr-model"),
+        ("pathway-lab", "#pf-model"),
         ("gait-lab", "#gt-model"),
         ("arch-lab", "#w-arch-canvas"),
         ("trial-lab", "#w-lab-canvas"),
@@ -2048,7 +2049,7 @@ def test_lab_selector_shares_body_time_and_keeps_studies_separate(staged_page):
         assert page.input_value("#w-labs-time") == "45"
     page.locator('#w-labs [data-w="evidence"]').click()
     assert page.locator(".wl-study-index button").count() >= 10
-    assert page.locator(".wl-study button").count() == 9
+    assert page.locator(".wl-study button").count() == 10
     click("study-tab-sbp")
     assert page.get_attribute("[data-w=study-tab-sbp]", "aria-pressed") == "true"
     page.keyboard.press("Escape")
@@ -3002,3 +3003,100 @@ def test_nutrient_sums_and_timed_collection_on_a_phone_offline(staged_page):
     page.wait_for_function("document.querySelector('.w-void-sample').innerText.includes('82 mL')")
     click("tab-results")
     assert "82" in page.inner_text("#w-specimen")
+
+
+def test_pathway_lab_updates_only_on_apply_and_separates_study_clocks(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def click(key):
+        page.locator(f'[data-pf="{key}"]:visible').first.click()
+
+    def prompt(text):
+        page.fill("#w-prompt", text)
+        page.press("#w-prompt", "Enter")
+        page.wait_for_selector("#pf-model canvas:visible")
+
+    def fits():
+        return page.evaluate(
+            """()=>[...document.querySelectorAll('.w-dialog-body,#w-pathway,#pf-results,.pf-field,.pf-point,#w-pathway button:not([hidden])')].every(e=>!e.clientWidth||e.scrollWidth<=e.clientWidth+1)"""
+        )
+
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+    prompt("초코파이 한 상자 먹고 1시간 뒤에 쉬를 할 때 내부 시뮬")
+    assert page.input_value("#pf-minute") == "80"
+    assert page.inner_text("#pf-volume") == "164.0"
+    specimen = page.inner_text("#pf-concentration")
+    assert float(specimen) > 0 and fits()
+    click("when1")
+    assert page.inner_text("#pf-volume") == "0.0"
+    assert page.inner_text("#pf-concentration") == specimen
+    click("mode3")
+    assert not page.is_visible('[data-pf-point="stomach"]')
+    click("tab1")
+    assert page.is_disabled("#pf-concentration")
+    assert float(page.input_value("#pf-concentration")) > 0
+    page.fill("#pf-delay", "0.5")
+    assert page.is_disabled('[data-w="pathway-time"]')
+    page.fill("#pf-delay", "10")
+    page.uncheck("#pf-auto")
+    page.fill("#pf-initial", "250")
+    page.fill("#pf-concentration", "50")
+    assert float(page.inner_text("#pf-preview-urine")) > 30
+    page.fill("#pf-threshold", "150")
+    assert fits()
+    click("tab2")
+    assert "150끼" in page.inner_text("#pf-sheet")
+    assert "학습 범위" in page.inner_text("#pf-support")
+    before = page.inner_text('[data-pf-point="bladder"]')
+    page.check("#pf-use-observation")
+    page.fill("#pf-sensor", "45")
+    assert "+45" in page.inner_text("#pf-sensor-value")
+    assert before == page.inner_text('[data-pf-point="bladder"]')
+    page.check("#pf-learn-body")
+    assert page.is_disabled('[data-w="pathway-time"]')
+    assert before != page.inner_text('[data-pf-point="bladder"]')
+    click("tab3")
+    page.select_option("#pf-arm", "BE")
+    assert "100" in page.inner_text("#pf-sheet")
+    assert before == page.inner_text('[data-pf-point="bladder"]')
+    click("tab0")
+    page.fill("#pf-minute", "103")
+    page.fill("#pf-fraction", "35")
+    click("void")
+    assert page.inner_text("#pf-volume") == "18.4"
+    click("when1")
+    assert page.inner_text("#pf-volume") == "12.0"
+    page.set_viewport_size({"width": 320, "height": 568})
+    click("tab1")
+    assert fits()
+    click("compare")
+    assert page.evaluate(diag + ".minute") == 103
+    assert page.evaluate(diag + ".paired")
+    assert page.locator(".w-void-sample").count() == 2
+    page.set_viewport_size({"width": 1360, "height": 800})
+    page.locator('[data-w="undo"]:visible').first.click()
+    assert page.evaluate(diag + ".minute") == 80
+    assert not page.evaluate(diag + ".paired")
+    assert page.locator(".w-void-sample").count() == 1
+    prompt("식후 혈당 학습 모델")
+    assert page.is_visible("#pf-meal")
+    page.keyboard.press("Escape")
+    assert page.locator(".w-void-sample").count() == 1
+    assert page.evaluate('document.activeElement.id') == "w-prompt"
+    page.focus("#w-surface")
+    page.keyboard.press("f")
+    page.wait_for_selector("#pf-model canvas:visible")
+    assert page.inner_text("#pf-concentration") == specimen
+    click("mode1")
+    page.click('[data-pf-point="intestine"]')
+    assert "소장" in page.inner_text("#pf-sheet")
+    click("flux")
+    assert "추적자" in page.inner_text("#pf-sheet")
+    page.keyboard.press("Escape")
+    assert not page.locator("#pf-model").count()

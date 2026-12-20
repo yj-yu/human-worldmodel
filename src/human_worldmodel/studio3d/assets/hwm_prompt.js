@@ -860,6 +860,38 @@
     return { text, earlier, last };
   }
 
+  // A requested view is independent of the action stream. Remove the view
+  // phrase before scanning tokens so "meal model" does not invent a meal.
+  function pathwayView(text) {
+    const views = [
+      [
+        2,
+        /(?:식후\s*)?(?:포도당|혈당|식사)\s*(?:센서\s*)?(?:학습|예측)\s*(?:모델|모형|실험|성능|비교)|(?:식후\s*)?혈당\s*학습|\b(?:meal|glucose) (?:model|learning|forecast|prediction)(?: comparison| study)?\b/,
+      ],
+      [
+        3,
+        /(?:표지\s*포도당|포도당\s*(?:음료\s*)?추적자|포도당\s*(?:혈중\s*)?유입\s*실험)(?:\s*(?:실험|연구))?|\b(?:glucose tracer|tracer experiment|glucose appearance study)\b/,
+      ],
+      [1, /(?:신장|콩팥|요당)\s*(?:초기\s*)?설정|\b(?:kidney|urine glucose|renal) settings\b/],
+      [
+        0,
+        /요당(?:의)?\s*(?:농도|시뮬(?:레이션)?|실험실|경로|변화)|소변\s*속\s*(?:포도당|당분)|\b(?:urinary glucose|glucose in (?:the )?urine|urine glucose)(?: lab| concentration)?\b/,
+        'bladder',
+      ],
+      [
+        0,
+        /(?:포도당|혈당)(?:이|의)?\s*(?:이동(?:하는)?\s*)?(?:경로|흐름|이동|3d|실험실)|3d(?:로)?\s*(?:포도당|혈당)\s*(?:변화|이동)?|(?:몸속|내부)\s*시뮬(?:레이션)?|\b(?:glucose pathways?|glucose transport|trace glucose|glucose flow|3d glucose)\b/,
+      ],
+    ];
+    for (const [tab, pattern, key] of views)
+      if (pattern.test(text))
+        return {
+          cleaned: text.replace(pattern, ' ').replace(/3d/g, ' '),
+          panel: key ? { tab, key } : { tab },
+        };
+    return null;
+  }
+
   function parse(input, options = {}) {
     if (typeof input !== 'string' || !input.trim()) return fail('empty');
     if (input.length > MAX_LENGTH) return fail('long');
@@ -943,6 +975,8 @@
         panel: 'study',
         keep: true,
       };
+    const pathway = pathwayView(text);
+    if (pathway) text = pathway.cleaned;
     const ventricle = beatView.test(text);
     const pulmonary = lungView.test(text);
     text = text.replace(/연동\s*운동/g, '위 수축');
@@ -978,7 +1012,8 @@
         .replace(/\bgait cycle\b/g, 'gait')
         .replace(/\bwalking cycle\b/g, 'walking');
     }
-    if ([ventricle, pulmonary, gastric, sleep, gait, renal].filter(Boolean).length > 1) return fail('alternative');
+    if ([ventricle, pulmonary, gastric, sleep, gait, renal, pathway].filter(Boolean).length > 1)
+      return fail('alternative');
     if (renal) text = text.replace(/3d/g, ' ');
     if (sleep) text = text.replace(/수면\s*(?:단계|실험실)|\bsleep (?:stages?|lab)\b|3d/g, ' ');
     if (ventricle || pulmonary || gastric)
@@ -1091,6 +1126,17 @@
       )
         return { ok: true, start, events: [], assumptions: [], focus: 'pressure', view: 'sleep-lab', keep: true };
       if (!tokens.length) {
+        if (pathway && !values.length && !/\d|운동|workout|exercise/.test(text))
+          return {
+            ok: true,
+            start,
+            events: [],
+            assumptions: [],
+            focus: 'glucose',
+            view: 'pathway-lab',
+            panel: pathway.panel,
+            keep: true,
+          };
         if (/운동|workout|exercise/.test(text)) return fail('movement');
         if (gastric && !values.length && !/\d/.test(text))
           return { ok: true, start, events: [], assumptions: [], focus: 'gut', view: 'gastric-lab', keep: true };
@@ -1188,7 +1234,12 @@
         return fail('stepGoal');
       const plan = { ok: true, events, start, focus, assumptions: result.map((x) => x.assumptions) };
       if (values.some((q) => q.type === 'steps')) plan.roundedSteps = true;
-      if (gait) {
+      if (pathway) {
+        plan.view = 'pathway-lab';
+        plan.panel = pathway.panel;
+        plan.focus =
+          events.at(-1).kind === 'void' ? 'voided' : pathway.panel.key === 'bladder' ? 'bladder' : 'glucose';
+      } else if (gait) {
         const walk = events
           .slice()
           .reverse()

@@ -64,9 +64,9 @@ Swap interchanges A and B. **Keep A/B** retains A while editing B again. **Apply
 
 ### Switching experiments
 
-Use **3D labs** (`K`) to scrub the shared body clock. Stroke volume, tidal volume, residual gut carbohydrate, sleep pressure and net water change update with the current run. The difference below each estimate uses the same event or profile comparison as the body. The heart, lungs, stomach and urinary tract use the selected minute, as does the Scenario tab for sleep. In the bottom row the gait, arch, cycling and skin experiments retain their study clocks and groups. Select the grid icon in a lab to reopen this selector. The shortcuts H, B, D, N, R, G, A, T and M also work from the selector.
+Use **3D labs** (`K`) to scrub the shared body clock. Stroke volume, tidal volume, residual gut carbohydrate, sleep pressure, net water change and glucose update with the current run. The difference below each estimate uses the same event or profile comparison as the body. The heart, lungs, stomach, glucose pathways and urinary tract use the selected minute, as does the Scenario tab for sleep. In the bottom row the gait, arch, cycling and skin experiments retain their study clocks and groups. Select the grid icon in a lab to reopen this selector. The shortcuts H, B, D, N, R, F, G, A, T and M also work from the selector.
 
-The thumbnails use the same local meshes and shading code as the experiments. They are static reference renders, laid out separately from the active values. To update all eight, run `python tools/pages/render_labs.py --chromium /usr/bin/chromium` with Playwright and WebGL 2. The authoring script builds a synthetic, network-isolated page. No website, model download or personal record is needed.
+The thumbnails use the same local meshes and shading code as the experiments. They are static reference renders, laid out separately from the active values. To update all ten, run `python tools/pages/render_labs.py --chromium /usr/bin/chromium` with Playwright and WebGL 2. The authoring script builds a synthetic, network-isolated page. No website, model download or personal record is needed.
 
 ### One walking stride
 
@@ -327,6 +327,55 @@ The scenario defaults to an experimental glucose balance. Archived
 research comparisons without renal settings preserve prior glucose
 dynamics and compute the urinary output separately. The model overestimated
 median excretion in a high-glucose clamp by about twofold.
+
+### Glucose pathways
+
+Press **F** on the 3D stage, choose **Glucose pathways** in the lab
+selector or add “포도당 경로” or “glucose pathways” to an action prompt.
+“초코파이 한 상자 먹고 1시간 뒤에 쉬를 할 때 내부 시뮬” opens the
+sample at +80 min under the editable 20-minute eating assumption.
+A view request without an action preserves the existing schedule.
+
+- **Fluxes** uses the current person and every event. The eight callouts
+  have different units. Select one to inspect the series and compare it
+  against the same minute of the reference body. The change plot uses
+  blue for decreases and orange for increases on separate scales for
+  each signal. Markers at the portal vessels, pancreas and heart identify
+  the associated pathway. They do not estimate concentration at those
+  precise locations. Animated dots follow vessel or duct sections to
+  illustrate direction. Dot speed has no quantitative interpretation.
+- Stomach and intestinal quantities are carbohydrate grams. The model
+  assigns 80% of the absorbed mass to systemic appearance. It makes no
+  prediction of how much of the remainder is in the liver. Minute
+  increments in glucose and insulin come from the four integration
+  stages, with signs preserved. A mass check can reveal an accounting
+  error. It cannot validate an unmeasured flux.
+- Move the clock, choose a percentage and press **Void here**. Playback
+  pauses briefly at each sample. Toggle the bladder before or after
+  emptying. The specimen concentration remains that of the pre-void
+  mixture. A zero-volume sample has no concentration. The geometry uses
+  the same volume-constrained bladder and distal ureters as the water
+  lab. Only the rendered shape is limited to 40–550 mL. Check the numeric
+  value when the limit is shown.
+- **Kidney** changes the [renal assumptions](../tools/evidence/RENAL_GLUCOSE.md).
+  Filtration uses absolute mL/min. Basal flow, glucose threshold, trace
+  fraction, delay, initial volume and initial concentration can be
+  varied separately. The preview compares the edited body against its
+  original schedule. Applying transfers these inputs including any
+  added voids. Comparing profiles uses the edited schedule on both sides
+  and keeps an existing A profile, if present. Undo restores the earlier
+  settings and clock. Closing the lab discards unapplied edits.
+- **Learning** replays a selected meal under the [fixed research
+  protocol](../tools/evidence/MEAL_LEARNING.md#reproduce-the-browser-model).
+  A synthetic sensor change at +30 min updates only the future sensor
+  forecast. A separate switch previews the fitted multipliers on the
+  current 3D body. Turn the switch off before applying settings. No
+  fitted parameter or synthetic observation is saved to the profile.
+- **Tracers** compares independent, group-level data from a [three-visit
+  crossover](../tools/evidence/GLUCOSE_FLUX.md) with a standardized
+  glucose-drink model. Its clock starts with the drink, independent of
+  body time. Earlier exercise and breakfast altered observed appearance.
+  The current drink equation misses this effect.
 
 ### Kidneys and bladder
 

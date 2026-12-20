@@ -301,6 +301,7 @@
   }
 
   S.Urinary = Object.freeze({
+    pivot: Object.freeze(pivot),
     measure,
     anatomy,
     template,

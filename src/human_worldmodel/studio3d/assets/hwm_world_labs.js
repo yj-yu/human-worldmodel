@@ -52,6 +52,15 @@
       color: '#80dcea',
     },
     {
+      id: 'pathway-lab',
+      shortcut: 'F',
+      title: ['포도당의 이동', 'Glucose pathways'],
+      name: ['포도당 경로', 'Glucose'],
+      detail: ['식사부터 요당까지', 'From meal to urine'],
+      metric: 'glucose',
+      color: '#ffd092',
+    },
+    {
       id: 'gait-lab',
       shortcut: 'G',
       title: ['보행 주기', 'Gait cycle'],

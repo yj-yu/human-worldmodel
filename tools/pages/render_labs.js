@@ -44,6 +44,8 @@
       355,
       false,
     );
+  } else if (key === 'pathway-lab') {
+    renderer = S.PathwayStage.thumbnail(host, side);
   } else if (key === 'water-lab') {
     renderer = S.UrinaryRenderer.create(host, noop);
     renderer.draw(

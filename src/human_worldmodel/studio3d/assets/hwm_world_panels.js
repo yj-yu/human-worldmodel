@@ -727,6 +727,10 @@
         show(k, t('피부 지도 · 공개 측정', 'Skin map · Public study'), S.SurfaceMap.markup(l), '', true);
         dialog.classList.add('w-region-dialog');
         studyViewer = S.SurfaceMap.create(dialog, l);
+      } else if (k === 'pathway-lab') {
+        show(k, t('포도당의 이동', 'Glucose pathways'), S.PathwayLab.markup(l), '', true);
+        dialog.classList.add('w-region-dialog', 'w-pathway-dialog');
+        studyViewer = S.PathwayLab.create(dialog, l, st, data);
       } else if (k === 'water-lab' || k === 'water-studies') {
         const study = k === 'water-studies' || active === 'evidence';
         show('water-lab', t('신장과 방광', 'Kidneys and bladder'), S.WaterLab.markup(l), '', true);
@@ -911,6 +915,12 @@
         const plan = studyViewer.replay();
         close();
         a.replay(plan);
+      } else if (active === 'pathway-lab' && k === 'pathway-time') {
+        const patch = studyViewer.result();
+        const compare = dialog.querySelector('[data-w="pathway-time"]').dataset.compare === 'true';
+        close();
+        a.applyPathway(patch, compare);
+        $('surface').focus({ preventScroll: true });
       } else if (active === 'water-lab' && k === 'water-time') {
         const minute = studyViewer.minute();
         close();

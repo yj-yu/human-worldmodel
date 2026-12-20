@@ -2164,3 +2164,79 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
   eq(adjusted[75] - under.kinetic[75], (13 - under.kinetic[30]) / Math.E);
   assert.deepEqual(P.study(meal), under);
 }
+
+{
+  const parsePath = globalThis.HWMStudio.ScenarioPrompt.parse;
+  for (const [text, tab] of [
+    ['포도당 경로', 0],
+    ['신장 설정', 1],
+    ['식후 혈당 학습 모델', 2],
+    ['meal model', 2],
+    ['포도당 추적자 실험', 3],
+  ]) {
+    const p = parsePath(text);
+    assert.ok(p.keep, text);
+    assert.equal(p.view, 'pathway-lab');
+    assert.equal(p.events.length, 0);
+    assert.equal(p.panel.tab, tab);
+  }
+  const command = '바나나 한개 먹고 20분 걷기';
+  assert.deepEqual(parsePath(command + ' 포도당 경로').events, parsePath(command).events);
+  assert.equal(parsePath('방광염에 걸리면 요당 농도').ok, false);
+  assert.equal(parsePath('포도당 음료 75g').events[0].amount, 75);
+}
+// Verify every study-layer triangle points into a copy of the matching
+// source structure and follows the same pose and labels as the water lab.
+{
+  for (const name of [
+    'math',
+    'atlas_data',
+    'atlas_details',
+    'skin_model',
+    'atlas_renderer',
+    'world_data',
+    'body',
+    'gastric',
+    'urinary_data',
+    'urinary',
+    'pathway_mesh',
+    'pathway_scene',
+  ]) {
+    require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
+  }
+  const { PathwayMesh: PM, Body, Urinary, PathwayStage: stage } = globalThis.HWMStudio;
+  const { studyLayers, bins, routes, bladder } = PM.build();
+  const atlas = Body.anatomy();
+  assert.equal(studyLayers.length, 8);
+  for (const [i, l] of studyLayers.entries()) {
+    assert.equal(l.indices.length, l.triangles * 3);
+    assert.equal(l.vertices.length, l.count * 12);
+    const ids = new Set(bins[i].map((p) => p.id));
+    assert.ok(ids.size && l.vertices.every(Number.isFinite));
+    for (let k = 0; k < l.indices.length; k += 3) {
+      const id = l.vertices[l.indices[k] * 12 + 10] % 4096;
+      assert.ok(ids.has(id));
+      assert.equal(l.vertices[l.indices[k + 1] * 12 + 10] % 4096, id);
+      assert.equal(l.vertices[l.indices[k + 2] * 12 + 10] % 4096, id);
+    }
+  }
+  for (const key of ['FJ3149', 'FJ2564', 'FJ3147', 'FJ2629', 'FJ2573', 'FJ3146', 'FJ3647', 'FJ3427']) {
+    assert.ok(stage.order.includes(PM.signal(atlas.ranges.get(key))));
+  }
+  for (const line of Object.values(routes)) assert.ok(line.length >= 4 && line.flat().every(Number.isFinite));
+  for (const volume of [0, 40, 175, 550, 882]) {
+    const state = PM.pose(volume);
+    const { vertices } = PM.rig.deform(studyLayers[6], state);
+    const span = studyLayers[6].spans.find((v) => v.code === 2);
+    const shell = Urinary.shell(bladder, state);
+    for (let i = span.start; i < span.end; i++)
+      for (let j = 0; j < 3; j++) eq(vertices[12 * i + j], shell[(i - span.start) * 3 + j] / 1000, 1e-6);
+    assert.equal(state.shown, Math.max(40, Math.min(550, volume)));
+  }
+  for (const mode of [0, 1, 2, 3]) {
+    const f = Body.frame(stage.camera(stage.origin(mode), 388, 331, mode), 388, 331);
+    const key = ['FJ2573', 'FJ2564', 'FJ2428', 'FJ3149'][mode];
+    const [x, y] = f.project(atlas.ranges.get(key).bounds.center);
+    assert.ok(x > 85 && x < 303 && y > 5 && y < 326);
+  }
+}

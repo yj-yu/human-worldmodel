@@ -340,6 +340,7 @@
         ${btn('peak', t('가장 높은 시점', 'Peak value'), t('최고', 'Peak') + ' <b>' + value(k, current.data[k][peak]) + '</b> ' + l.at(base.start, peak), 'w-peak')}
       </div>
       </div>
+      ${['glucose', 'insulin', 'gut', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('pathway-lab', t('포도당의 이동 (F)', 'Glucose pathways (F)'), icon('pulse', 16) + '<span>' + t('포도당 경로', 'Glucose pathways') + '</span><b>' + t('식사 → 요당', 'Meal → urine') + '</b>' + icon('more', 14), 'w-lv-open w-path-open') : ''}
       ${['water', 'retained', 'diuresis', 'sweat'].includes(k) ? btn('water-lab', t('신장과 방광 (R)', 'Kidneys and bladder (R)'), icon('water', 16) + '<span>' + t('신장과 방광', 'Urinary tract') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${k === 'pressure' ? btn('sleep-lab', t('수면과 뇌파 (N)', 'Sleep and EEG (N)'), icon('sleep', 16) + '<span>' + t('수면과 뇌파', 'Sleep and EEG') + '</span><b>' + t('두피 전극', 'Scalp EEG') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['gut', 'glucose', 'insulin'].includes(k) ? btn('gastric-lab', t('위장 운동과 소화 과정 (D)', 'Digestion and gastric motion (D)'), icon('stomach', 16) + '<span>' + t('위와 소화', 'Digestion') + '</span><b>' + t('3D 절개', '3D cutaway') + '</b>' + icon('more', 14), 'w-lv-open w-gastric-link') : ''}
@@ -1132,7 +1133,8 @@
       else if (plan.inspect != null) setTime(plan.inspect);
       query(host, '.w-left').scrollTop = 0;
       if (compact.matches) tab('results');
-      if (plan.view === 'gait-lab' || plan.view === 'water-lab') return panels.open(plan.view, plan.panel);
+      if (plan.view === 'gait-lab' || plan.view === 'water-lab' || plan.view === 'pathway-lab')
+        return panels.open(plan.view, plan.panel);
       if (plan.view === 'sleep-lab') return panels.open(plan.view, 'scenario');
       if (['lv-lab', 'lung-lab', 'gastric-lab'].includes(plan.view)) return panels.open(plan.view);
       const amount = st.events.length;
@@ -1166,9 +1168,16 @@
         if (!plan.ok) return message(errorText(plan.error, st.l));
         if (
           plan.keep &&
-          ['lv-lab', 'lung-lab', 'gastric-lab', 'sleep-lab', 'gait-lab', 'water-lab', 'evidence'].includes(
-            plan.view,
-          )
+          [
+            'lv-lab',
+            'lung-lab',
+            'gastric-lab',
+            'sleep-lab',
+            'gait-lab',
+            'water-lab',
+            'pathway-lab',
+            'evidence',
+          ].includes(plan.view)
         ) {
           $('prompt').value = '';
           return panels.open(plan.view, plan.panel);
@@ -1564,6 +1573,39 @@
       tab(compact.matches ? 'results' : 'entry');
       toast(t('같은 일정 · A 기본 발한 → B 열수지 발한', 'Same schedule · A standard → B heat-based sweat'));
     }
+    function applyPathway(patch, compare) {
+      if (patch.dirty) {
+        remember();
+        if (compare) {
+          st.referencePerson ??= clone(st.person);
+          st.pinned = null;
+          if (!st.pair) stage.command('pair');
+          st.tall = st.expanded = false;
+        }
+        st.person = patch.person;
+        st.events = patch.events;
+        st.assumed = st.events.map((_, i) => st.assumed[i] || []);
+        st.editing = -1;
+        st.example = null;
+        st.minute = patch.minute;
+        st.metric = patch.metric;
+        st.focus = metricLayer[st.metric];
+        st.part = null;
+        compute();
+        if (compact.matches) tab('results');
+        toast(
+          compare
+            ? t('같은 일정으로 신장 설정 A와 B를 비교합니다.', 'Comparing kidney profiles on the same schedule.')
+            : t(
+                '모의 상태에 반영했습니다. 실행 취소로 되돌릴 수 있습니다.',
+                'Simulation updated. Use Undo to revert.',
+              ),
+        );
+      } else {
+        metric(patch.metric);
+        setTime(patch.minute);
+      }
+    }
     function changeProfile(person, paired) {
       remember();
       if (paired) {
@@ -1922,6 +1964,7 @@
         restoreScenario,
         applyPlan,
         changeProfile,
+        applyPathway,
         compareLevel,
         compareSweat,
         compareSleep,
