@@ -554,3 +554,36 @@ def test_sleep_cassette_windows_and_equal_person_weight(monkeypatch: pytest.Monk
     night = np.array([[1.0, 1.0], [0.5, 0.25]])
     exact = np.array([[0.5, 0.25], [0.5, 0.25]])
     assert m["estimate"]({0: [night, night], 2: [exact]}) == 0.5
+
+
+def test_sleep_cassette_score_uses_paired_losses_and_protects_small_cells(monkeypatch: pytest.MonkeyPatch):
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("scipy")
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    m = runpy.run_path(str(tools / "sleep.py"))
+    high = np.array([[1.2, 1.2], [0.7, 0.7]])
+    low = np.array([[0.2, 0.2], [0.7, 0.7]])
+    fixed = np.full((2, 2), 0.7)
+    errors = m["scores"]({0: [high, low], 1: [fixed]})
+    assert errors["bias"][1] == 0.0
+    assert errors["mae"][1] == 25.0
+    assert errors["improved"][1] == 0
+
+    spectrum = np.full((2, 720, 20), 10.0)
+    spectrum[0, :11] = np.nan
+    spectrum[1, :10] = np.nan
+    seq = ("4" * 10 + "R" * 10) * 36
+    a = m["night_profile"](seq, spectrum)
+    b = m["night_profile"](seq, np.full_like(spectrum, 10.0))
+    assert np.isnan(a[1][0, 0, 0]) and a[1][1, 0, 0] == 10.0
+    tracks = {i: [b] for i in range(10)}
+    ages = dict.fromkeys(tracks, 65)
+    tracks[0] = [a]
+    with pytest.raises(ValueError, match="contributors"):
+        m["cohort"](tracks, ages, 25, 101)
+    tracks[0].append(b)
+    values = m["cohort"](tracks, ages, 25, 101)
+    assert values["nights"] == 11
+    assert values["stage"][0] == [0, 0, 0, 50, 50]
+    assert values["bands"][0][0][0] == 100

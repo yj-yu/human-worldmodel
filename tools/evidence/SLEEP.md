@@ -96,3 +96,72 @@ python tools/evidence/sleep.py /path/to/sleep-edfx --fit
 
 The fit reads outcomes only for even IDs. No raw EEG, individual stage
 labels or source workbook rows are redistributed.
+
+## Held-out result
+
+The protocol was committed in `8a74929` and the floor in `828ddd3`.
+No evaluation observations were used to fit it. On the odd IDs, 32 of 38
+participants and 50 of 75 nights remained for each lead. The other 25
+recordings lacked six contiguous hours of eligible stage scores. All
+remaining recordings met the non-REM and signal quality minima.
+
+| Derivation | Comparison | Hours 2–4 | Hours 4–6 | MAE | Bias |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Fpz–Cz | Non-REM EEG | 83.63 | 62.93 | | |
+| | Flat | 100 | 100 | 31.64 | +26.72 |
+| | Process S ratio | 64.89 | 44.07 | 22.76 | −18.80 |
+| | Floor applied | 75.59 | 61.12 | 17.60 | −4.92 |
+| Pz–Oz | Non-REM EEG | 87.75 | 70.76 | | |
+| | Flat | 100 | 100 | 30.80 | +20.74 |
+| | Process S ratio | 64.90 | 44.09 | 27.77 | −24.76 |
+| | Floor applied | 75.60 | 61.13 | 21.03 | −10.89 |
+
+Ratios give the percentage of the same night's first-window power. Errors
+are percentage points. Bias is prediction minus measurement. Curves are
+participant-level means, while absolute errors are computed within each
+night and window before aggregation.
+
+| Paired MAE change after adding the floor | vs flat, 95% interval | vs Process S, 95% interval | Improved vs Process S |
+| --- | --- | --- | ---: |
+| Fpz–Cz | −14.04 [−18.85, −8.85] | −5.17 [−8.06, −2.06] | 22/32 |
+| Pz–Oz | −9.78 [−15.60, −3.56] | −6.75 [−9.60, −3.68] | 23/32 |
+
+Rounding is independent for each column. The second derivation uses
+the same people and the same coefficient. The remaining underestimation
+is larger there. These are internal comparisons in one historical cohort
+conditional on known stages. The user-facing homeostatic scale is unchanged.
+
+## Descriptive stage and spectrum display
+
+The exploratory display uses **both partitions** and only requests
+complete stage scoring over six hours. It includes 68 people and 108 nights,
+including one recording with insufficient non-REM epochs in one window
+for the comparison above. Each ten-minute column starts relative to the first
+stage 2 epoch at or after lights off. The five stage shares within each
+column are wake, 1, 2, pooled 3 and 4, and REM. These use the original
+R&K labels. A column is a group distribution, not an individual's hypnogram.
+
+* For each channel, include at least 10 usable epochs of the 20 in each
+  ten-minute bin for a night. Average usable epochs of **all** stages,
+  including wake. Average eligible nights per person and then people.
+  The display reports the number of contributors in each bin. No cell is
+  released with fewer than 10 contributors.
+* Show the 0.75–4.5 Hz band in µV² and integrate the same Welch spectrum
+  into 19 adjacent 1 Hz bands [1, 2), …, [19, 20). Convert each band's
+  group mean to dB relative to 1 µV² after averaging. Store tenths of dB.
+  No time-domain signals or personal traces enter the application.
+* The age groups were chosen after inspecting the ages. The available ages
+  in the display are 25–33 (15 people, 23 nights), 50–69 (31, 47) and
+  70–101 (22, 38). Sampling gaps include the entire 34–49 range. The
+  recordings came from adults at home without sleep-related medication.
+  Cohort selection and exclusion of movement or unscored intervals limit
+  generalization. No age or sex correction is made.
+
+```sh
+python tools/evidence/sleep.py /path/to/sleep-edfx --evaluate
+python tools/evidence/sleep.py /path/to/sleep-edfx --check
+```
+
+`--evaluate` reads the odd partition. `--check` reads both partitions,
+checks the fit and verifies the generated `hwm_sleep_data.js` byte for byte.
+Use `--write` to regenerate. Neither option downloads the source files.

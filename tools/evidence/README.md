@@ -4,6 +4,8 @@ These optional research checks use public source archives outside the checkout. 
 
 The study comparisons are **descriptive engineering checks**. There was no registered protocol, external clinical validation, individual parameter recovery or measured diagnostic performance. Do not interpret these errors as prediction intervals. Measured profiles, study populations and modeled states are different things.
 
+[See the Sleep Cassette comparison](SLEEP.md) for the EEG analysis, frozen split, stage summaries and separate reproduction steps.
+
 ## Reproduce in a temporary workspace
 
 Use Python 3.11+, Node 20+ and an isolated environment with pandas and NumPy. The reported run used pandas 3.1.2 and NumPy 2.5.5. Review each study's use conditions first. The scripts check fixed SHA-256 digests and stop on changed inputs.

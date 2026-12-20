@@ -137,7 +137,7 @@ def epoch_index(header, lights):
     return delay // SECONDS
 
 
-def power(samples, bounds):
+def power(samples, bounds, summary=None):
     """Absolute 0.75–4.5 Hz power per artifact-screened epoch in µV²."""
     lo, hi, low, high = bounds
     if lo >= hi or low >= high:
@@ -156,6 +156,14 @@ def power(samples, bounds):
         scaling="density",
     )
     slow = spectrum[:, (freq >= 0.75) & (freq <= 4.5)].sum(axis=1) * (freq[1] - freq[0])
+    if summary is not None:
+        # One-Hz columns [1,2), ..., [19,20) using 0.25-Hz Welch bins.
+        # Pool in power space including all scored stages, even wake.
+        bands = (
+            spectrum[:, (freq >= 1) & (freq < 20)].reshape(len(samples), 19, 4).sum(2)
+            * 0.25
+        )
+        summary.append(np.where(clean[:, None], np.column_stack([slow, bands]), np.nan))
     return np.where(clean, slow, np.nan)
 
 
@@ -225,14 +233,17 @@ def window_stats(slow, stages, pressure):
     return raw[:, 1:] / raw[:, :1]
 
 
-def partition(directory, split):
+def partition(directory, split, tracks=None):
     plan = []
     for code, payload in eligible(directory, split):
         if payload is None:
             plan.append((code, None, None))
             continue
         stages, samples, bounds = payload
-        values = [power(samples[:, ch, :], bounds[ch]) for ch in range(2)]
+        traces = [] if tracks is not None else None
+        values = [power(samples[:, ch, :], bounds[ch], traces) for ch in range(2)]
+        if tracks is not None:
+            tracks[code].append(night_profile(stages, traces))
         plan.append((code, stages, values))
     inputs = [stages for _, stages, _ in plan if stages is not None]
     trajectory = iter(drives(inputs))
@@ -280,11 +291,143 @@ def estimate(people):
     return round(float(np.clip(numerator / denominator, 0, 1)), 8)
 
 
+def scores(people):
+    """Return signed and absolute error in percentage points of bin one."""
+    per_person = []
+    for nights in people.values():
+        y, s = np.moveaxis(np.asarray(nights), 1, 0)
+        calibrated = FLOOR + (1 - FLOOR) * s
+        rows = np.stack([y, np.ones_like(y), s, calibrated], axis=1)
+        # Average the errors (not just the predictions) over the person's
+        # eligible nights before drawing bootstrap resamples.
+        errors = rows[:, 1:] - y[:, None, :]
+        per_person.append(
+            (
+                rows.mean(0),
+                errors.mean((0, 2)),
+                np.abs(errors).mean((0, 2)),
+            )
+        )
+    means, bias, losses = [100 * np.array(col) for col in zip(*per_person, strict=True)]
+    rng = np.random.default_rng(314159)
+    ids = rng.integers(len(losses), size=(5000, len(losses)))
+    change = losses[:, 2:3] - losses[:, :2]
+    ci = np.percentile(change[ids].mean(axis=1), [2.5, 97.5], axis=0).T
+    return {
+        "curves": np.round(means.mean(0), 2).tolist(),
+        "bias": np.round(bias.mean(0), 2).tolist(),
+        "mae": np.round(losses.mean(0), 2).tolist(),
+        "change": np.round(change.mean(0), 2).tolist(),
+        "interval": np.round(ci, 2).tolist(),
+        "improved": (change < 0).sum(0).tolist(),
+    }
+
+
+def evaluate(directory):
+    counts, test = partition(directory, 1)
+    return [
+        summary | scores(results) for summary, results in zip(counts, test, strict=True)
+    ]
+
+
+def night_profile(stages, traces):
+    """One complete night in ten-minute steps, kept in memory only."""
+    if len(stages) != LIMIT or set(stages) - set("1234RW"):
+        raise ValueError("Incomplete night")
+    stage = np.array(
+        [[c in label for label in ("W", "1", "2", "34", "R")] for c in stages]
+    )
+    share = stage.reshape(36, 20, 5).mean(1)
+    spectra = np.array(traces).reshape(2, 36, 20, 20)
+    counts = np.isfinite(spectra[:, :, :, 0]).sum(2)
+    mean = np.nansum(spectra, axis=2) / np.maximum(counts[:, :, None], 1)
+    return share, np.where(counts[:, :, None] >= 10, mean, np.nan)
+
+
+def equal_people(nights):
+    """Average a repeated visit only where it has valid EEG data."""
+    share, spectrum = [np.asarray(rows) for rows in zip(*nights, strict=True)]
+    count = np.isfinite(spectrum).sum(0)
+    avg = np.nansum(spectrum, axis=0) / np.maximum(1, count)
+    return share.mean(0), np.where(count > 0, avg, np.nan)
+
+
+def cohort(tracks, ages, lo, hi):
+    ids = [code for code in tracks if lo <= ages[code] <= hi]
+    means = [equal_people(tracks[code]) for code in ids]
+    share, power = [np.asarray(rows) for rows in zip(*means, strict=True)]
+    count = np.isfinite(power[:, :, :, 0]).sum(0)
+    if count.min() < 10:
+        raise ValueError("Insufficient contributors to release a cell")
+    average = np.nanmean(power, axis=0)
+    if (average <= 0).any() or not np.isfinite(average).all():
+        raise ValueError("Invalid EEG power")
+    # Levels in tenths of dB re 1 µV². Only take log after averaging.
+    return {
+        "ages": [min(ages[i] for i in ids), max(ages[i] for i in ids)],
+        "people": len(ids),
+        "nights": sum(len(tracks[i]) for i in ids),
+        "stage": np.round(100 * share.mean(0), 2).tolist(),
+        "count": count.tolist(),
+        "slow": np.round(average[:, :, 0], 1).tolist(),
+        "bands": np.rint(100 * np.log10(average[:, :, 1:])).astype(int).tolist(),
+    }
+
+
+def report(directory):
+    tracks = defaultdict(list)
+    ages = {k: age for k, age, *_ in records(directory, index(directory))}
+    train_counts, train = partition(directory, 0, tracks)
+    if estimate(train[0]) != FLOOR:
+        raise ValueError("Sleep Cassette fit changed")
+    test_counts, test = partition(directory, 1, tracks)
+    summaries = [c | scores(p) for c, p in zip(test_counts, test, strict=True)]
+    age_ranges = [(25, 101), (25, 39), (40, 69), (70, 101)]
+    return {
+        "floor": FLOOR,
+        "fit": train_counts[0],
+        "evaluation": summaries,
+        "cohorts": [cohort(tracks, ages, *group) for group in age_ranges],
+    }
+
+
+def encode(result):
+    return (
+        "/* Aggregate derivatives of PhysioNet Sleep-EDF Expanded v1.0.0, "
+        "DOI 10.13026/C2X676 (ODC-By 1.0).\n"
+        " * Generated with tools/evidence/sleep.py. See tools/evidence/SLEEP.md. */\n"
+        "globalThis.HWMStudio.SleepData=Object.freeze("
+        + json.dumps(result, allow_nan=False, separators=(",", ":"))
+        + ");\n"
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    parser.add_argument("--fit", action="store_true", required=True)
+    actions = parser.add_mutually_exclusive_group(required=True)
+    actions.add_argument("--fit", action="store_true")
+    actions.add_argument("--evaluate", action="store_true")
+    actions.add_argument("--check", action="store_true")
+    actions.add_argument("--write", action="store_true")
     args = parser.parse_args()
+    if args.write or args.check:
+        result = report(args.directory)
+        js = encode(result)
+        target = DYNAMICS.with_name("hwm_sleep_data.js")
+        if args.check:
+            if target.read_text(encoding="utf-8") != js:
+                raise SystemExit("Sleep data differ, inspect the source and method")
+        else:
+            target.write_text(js, encoding="utf-8")
+        for group in result["cohorts"]:
+            print(
+                group["ages"], group["people"], group["nights"], np.min(group["count"])
+            )
+        return
+    if args.evaluate:
+        print(json.dumps(evaluate(args.directory), allow_nan=False))
+        return
     counts, train = partition(args.directory, 0)
     fitted = estimate(train[0])
     print(json.dumps({"even": counts, "floor": fitted}, indent=2))
