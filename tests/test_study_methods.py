@@ -1091,3 +1091,63 @@ def test_stratified_paired_intervals_have_design_degrees_of_freedom() -> None:
     assert result[1] == pytest.approx([1.0, 1.0, 1.0])
     with pytest.raises(ValueError):
         pheno["interval"](d, design.iloc[:3], np.array([2.0, 1.0]), calc)
+
+
+def test_walking_residual_design_uses_only_available_inputs(monkeypatch):
+    """Later pulse values and the last stage must not affect 5 min."""
+    np = pytest.importorskip("numpy")
+    pd = pytest.importorskip("pandas")
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    w = runpy.run_path(str(tools / "walk_learning.py"))
+    tm = w["tm"]
+    data = pd.DataFrame(
+        [[35, 62, 44, 96, 112, 127, 3.1, 4.2, 5.1, 1, 3, 6]],
+        columns=tm.PROFILE + tm.HR + tm.SPEED + tm.GRADE,
+    )
+    predicted = np.array([[91.0, 104.0, 125.0]])
+    design = w["design"](data, predicted)
+    np.testing.assert_allclose(design[0, 0], [35, 62, 44, 91, 5, 4.2, 3, 13])
+    data[tm.HR[1:]] = 207
+    data["CVDESVO2"] = 85
+    np.testing.assert_array_equal(design, w["design"](data, predicted))
+    data[tm.GRADE[2]] = 14
+    predicted[0, 2] = 202
+    np.testing.assert_array_equal(design[:, 0], w["design"](data, predicted)[:, 0])
+    data[tm.HR[0]] = np.nan
+    with pytest.raises(ValueError, match="Non-finite"):
+        w["design"](data, predicted)
+
+
+def test_walking_learning_split_paired_interval_and_no_tuning_on_calibration(
+    monkeypatch,
+):
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("pandas")
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    study = runpy.run_path(str(tools / "walk_learning.py"))
+    a, b = study["split"](2423)
+    assert len(a) == 1817 and len(b) == 606 and len(set(a) | set(b)) == 2423
+    # One standardized feature and a constant. True slope 11 shrinks to 10.
+    x = np.ones((4, 2, 2))
+    x[::2, :, 0] = -1
+    y = x[:, :, 0] * 11 + [2, -2]
+    fit = study["fit"](x, y)
+    np.testing.assert_allclose(fit["weights"], [[10, 0], [10, 0]])
+    np.testing.assert_allclose(study["correction"](fit, x)[:2], [[-8, -12], [12, 8]])
+    np.testing.assert_allclose(
+        study["correction"](fit, x * 4)[:2], [[-20, -20], [20, 20]]
+    )
+    # For 19 pairs use the 18th largest-in-pair residual in ascending order.
+    e = np.zeros((19, 2))
+    e[:, 1] = np.arange(-19, 0)
+    assert study["radius"](e) == 18
+    with pytest.raises(ValueError):
+        study["radius"](e[:8])
+    assert study["paired"](e, e) == [0, 0, 0]
+    # Improving mean absolute error cannot rescue excessive stage bias.
+    err = {"learned": np.full((6, 2), 3.0), "adjusted": np.full((6, 2), 8.0)}
+    report = study["assess"](err, np.array([20, 25, 30, 35, 40, 45]), 9)
+    assert report["rules"]["improvement"]
+    assert not report["rules"]["bias"] and not report["advanceToReplication"]

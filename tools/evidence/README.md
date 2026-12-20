@@ -121,6 +121,8 @@ The treadmill adjustment below worsened this small walking comparison, from MAE 
 
 ## Treadmill pulse
 
+The [frozen residual-learning protocol and results](../../docs/16-learning-roadmap.md#첫-공개-데이터-실험) reuse these nine files. Run `python tools/evidence/walk_learning.py "$work" --check` after the download below to reproduce the two stage-specific regressions, paired errors and simultaneous prediction band. These research coefficients do not modify the scenario equations.
+
 Use CDC/NCHS NHANES public-use cardiovascular fitness, blood pressure and demographics records for [1999–2000](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/1999/DataFiles/CVX.htm), [2001–02](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2001/DataFiles/CVX_B.htm) and [2003–04](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2003/DataFiles/CVX_C.htm). See also the [BPX pulse codebook](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2003/DataFiles/BPX_C.htm), [age codebook](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2003/DataFiles/DEMO_C.htm) and [nonexercise fitness prediction](https://doi.org/10.1249/00005768-199012000-00021).
 
 ```sh
