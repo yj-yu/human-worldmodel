@@ -606,7 +606,9 @@
     function html() {
       return `<div class="w-study-tabs">${Object.entries(choices)
         .map(([k, v]) => chip('tab-' + k, v, view === k))
-        .join('')}</div>
+        .join(
+          '',
+        )}${btn('regions', t('3D 피부 지도', '3D skin map'), icon('heat', 15) + t('피부 지도', 'Skin map'), 'w-chip')}</div>
   <section class="w-study" aria-label="${choices[view]}">${view === 'coffee' ? coffeeData() : view === 'heat' ? chamberData() : view === 'bike' ? cyclingData() : view === 'pulse' ? pulse() : view === 'meal' ? meals() : view === 'trial' ? trial() : paired(view === 'gas')}</section>`;
     }
     function command(k, dialog) {

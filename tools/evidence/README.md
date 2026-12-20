@@ -299,6 +299,23 @@ Observed peaks are means of individual maxima and their times. Predicted peaks u
 
 As a cross-check, [White et al. (2016), Table 1](https://doi.org/10.3109/15563650.2016.1146740) studied 160 mg at mean mass 74 kg (24 adults). For cold coffee drunk over 2 minutes, peak time averaged 62 min. Our model gives 81 and 40 min, respectively. For cold coffee over 20 minutes the study mean was 64 min versus 91 and 50 min. Both settings underestimate peak concentration for these conditions. The study did not establish an effect of drinking speed on peak time. [Sadek et al.'s beverage comparison](https://doi.org/10.1089/jcr.2017.0025) reports median peak time 37.5 min for a separate 50.65 mg beverage. Protocols, sampling and participants differ. These checks are descriptive. The interactive 1 vs 20 minute replay uses the same dose and current profile for both, with 20 minutes as a hypothetical contrast to the Chiang Mai protocol.
 
+## Regional sweat and infrared skin measurements
+
+[Coull et al. (2021)](https://doi.org/10.1007/s00421-020-04503-5), [full text and supplements](https://pmc.ncbi.nlm.nih.gov/articles/PMC7815578/), © the authors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We transcribed aggregate tables and adapted the approximate measurement areas to the reference mesh. The original photographs, thermal images and participant records are not in the app.
+
+```sh
+source_url='https://pmc-oa-opendata.s3.amazonaws.com/PMC7815578.1'
+curl --fail --location --output "$work/pads.docx" "$source_url/421_2020_4503_MOESM2_ESM.docx"
+curl --fail --location --output "$work/infrared.docx" "$source_url/421_2020_4503_MOESM3_ESM.docx"
+```
+
+[regions.py](regions.py) verifies both SHA-256 digests before parsing the Word tables. The order of the anatomical names fixes the mapping. Young and older groups alternate at every time point.
+
+- The study recruited 14 active, healthy White Western European men aged 18–30 and 14 aged 60–80. They rested seated for 30 min in a 32 °C chamber at 50% relative humidity, then walked for 30 min at 3.5 km/h with 1.5 m/s airflow. The incline varied individually to achieve **200 W/m² of metabolic heat production**.
+- Supplement 2, Tables A and B give absolute sweat rates in g/m²/h. We map medians and show the observed minimum and maximum for 28 sites. Pads sampled the last 5 min of each period. Upper and lower body measurements were made on separate visits. We use the published rates without recombining them into body totals. Walking medians at the medial posterior upper torso are 613.5 and 515.6. Table A repeats both age groups' entire sets of five statistics for posterior thigh and posterior lower leg, and again for lateral thigh and lateral lower leg. We keep these as published and flag them when a rest cell is displayed.
+- Supplement 3 describes skin temperature in °C. We plot means with SD for 16 sites at baseline, before and after the rest pads, then before and after the walking pads. For example, before the walking pads, upper back means were 33.7 and 33.6 °C. Regions of interest were drawn on the right side only. Figure 7 specifies ten per age group. Do not infer a core temperature.
+- The two halves of each reference body share the same statistics. The anatomical boundaries are approximations, not per-pixel observations. The display uses neutral shading outside the mapped areas. A difference is a subtraction of summaries, not an individual paired change, a causal age effect or a significance test. Comparing pre- with post-pad temperature may also reflect covering and uncovering the skin.
+
 ## Interactive aggregate views
 
 The **Public data** panel reads [hwm_studies.js](../../src/human_worldmodel/studio3d/assets/hwm_studies.js). Recompute all comparisons and check the embedded values with the verified inputs described above.
@@ -307,7 +324,8 @@ The **Public data** panel reads [hwm_studies.js](../../src/human_worldmodel/stud
 "$work/env/bin/python" tools/evidence/studies.py --cvx "$work" --agh "$work/agh" \
     --pamap "$work/pamap.zip" --cgmacros "$work/CGMacros_dateshifted365.zip" --hall "$work/hall-s6.tsv" \
     --knoxville "$work/cosmed.xlsx" --stockholm "$work/stockholm.xml" --korea "$work/korea.xml" \
-    --peel "$work/sweat.xlsx" --coffee "$work/coffee.pdf" --check
+    --peel "$work/sweat.xlsx" --coffee "$work/coffee.pdf" \
+    --pads "$work/pads.docx" --infrared "$work/infrared.docx" --check
 ```
 
 Omit `--check` only to regenerate the summaries after a reviewed model or dataset change. Calculations run locally and the resulting asset contains only group-level statistics. The UI loads no source archives.

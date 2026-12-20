@@ -3,15 +3,15 @@
 from __future__ import annotations
 
 import base64
-from functools import partial
 import gzip
 import hashlib
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
-from pathlib import Path
 import re
 import runpy
 import shutil
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from threading import Event, Thread
 
 import pytest
@@ -1070,3 +1070,52 @@ def test_coffee_times_profile_and_oral_study(staged_page):
     assert "흡수" in page.inner_text("#w-reference")
     assert "반감기" in page.inner_text("#w-reference")
     assert page.is_visible("#w-pair-head")
+
+
+def test_public_skin_maps_link_bodies_without_changing_profile_or_time(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def act(k):
+        page.click(f'#w-region [data-rg="{k}"]')
+
+    before = page.inner_text("#w-events")
+    page.keyboard.press("m")
+    page.wait_for_selector(".w-rg-marker:visible")
+    assert page.input_value("#w-rg-site") == "8"
+    assert "−97.9 g/m²/h" in page.inner_text(".w-rg-diff")
+    assert page.locator("[data-rg-site]").count() == 28
+    act("delta")
+    act("skin")
+    assert page.input_value("#w-rg-site") == "7"
+    assert page.locator("[data-rg-site]").count() == 16
+    act("periods")
+    assert "−1.3 °C" in page.inner_text(".w-rg-diff")
+    act("swap")
+    assert "+1.3 °C" in page.inner_text(".w-rg-diff")
+    page.select_option('[data-rg-phase="1"]', "3")
+    assert "0.0 °C" in page.inner_text(".w-rg-diff")
+    page.set_viewport_size({"width": 390, "height": 844})
+    act("sweat")
+    act("periods")
+    page.select_option("#w-rg-site", "15")
+    assert "중복" in page.inner_text(".w-rg-flag")
+    page.click('[data-rg-site="24"]')
+    assert page.locator(".w-rg-flag").count() == 0
+    assert page.input_value("#w-rg-site") == "24"
+    page.wait_for_selector(".w-rg-marker:visible")
+    assert page.locator("#w-region").evaluate("(n) => n.scrollWidth <= n.clientWidth")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#w-region", state="detached")
+    page.set_viewport_size({"width": 1320, "height": 850})
+    assert page.inner_text("#w-events") == before
+    page.click('[data-w="evidence"]:visible')
+    page.click('#w-dialog [data-w="regions"]')
+    assert page.input_value("#w-rg-site") == "8"
+    page.click('[data-w="dismiss"]:visible')
+    assert page.locator("#w-rg-canvas").count() == 0

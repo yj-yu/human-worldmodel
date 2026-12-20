@@ -135,6 +135,7 @@
     return `<div class="w-row w-head"><h2>${t('보는 방식', 'View presets')}</h2>${btn('preset-state', t('처음으로', 'Reset'), icon('reset', 14) + t('초기화', 'Reset'), 'w-text-button')}</div>
       <div class="w-presets">${Object.keys(B.presets).map(preset).join('')}</div>
       ${sectionControls(st)}
+      ${btn('regions', t('공개 발한율·피부 온도 지도 (M)', 'Study maps of sweat rate & skin temperature (M)'), icon('heat', 18) + '<b>' + t('피부 지도', 'Skin map') + '</b><span>' + t('발한율 · 온도', 'Sweat · Temperature') + '</span>' + icon('more', 16), 'w-region-link')}
       <div class="w-row w-head"><h2>${t('레이어 불투명도', 'Layer opacity')}</h2>${st.section ? '' : btn('blend', t('부위별 투시', 'Anatomical reveal'), '', 'w-chip', `aria-pressed="${st.reveal}"`)}</div>
       ${st.reveal && !st.section ? `<label class="w-cut">${t('골격', 'Bone')}<input id="w-cut" type="range" min="-380" max="380" step="5" value="${Math.round(st.cut * 1000)}" aria-label="${t('투시 경계 이동', 'Move reveal boundary')}">${t('근육', 'Muscle')}</label>` : ''}
       <div class="w-tissues">${order
@@ -156,12 +157,13 @@
         </div>`;
         })
         .join('')}</div>
-      <p class="w-note">${t('투시를 켜면 장기가 보이도록 부위별로 투명도를 조절합니다. 색은 레이어와 연결한 전신 수치입니다. 국소 측정값은 제공하지 않습니다.', 'Reveal adjusts opacity by region to show organs. Colors refer to linked whole-body metrics. Local measurements are unavailable.')}</p>`;
+      <p class="w-note">${t('투시를 켜면 장기가 보이도록 부위별로 투명도를 조절합니다. 색은 레이어와 연결한 전신 수치입니다. 별도 피부 지도에서 연구 집단의 국소 측정값을 볼 수 있습니다.', 'Reveal adjusts opacity by region to show organs. Colors refer to linked whole-body metrics. The separate skin map shows local measurements from study groups.')}</p>`;
   }
   function stage(host, st, actions) {
     const $ = (id) => host.querySelector('#w-' + id);
     const { t, name, ko } = st.l;
     const el = $('surface');
+    const dialog = $('dialog');
     const body = B.create(el, {
       fallback: () => actions.toast(t('기본 3D 보기로 전환했습니다.', 'Switched to software 3D.')),
     });
@@ -489,7 +491,7 @@
     }
     function tick(now) {
       frameId = 0;
-      if (!st.active || st.suspended || document.hidden || disposed || !st.motion || coarse) return;
+      if (!st.active || st.suspended || dialog.open || document.hidden || disposed || !st.motion || coarse) return;
       const delta = last ? Math.min((now - last) / 1000, 0.35) : 0;
       last = now;
       if (st.pair) {
@@ -507,7 +509,7 @@
       frameId = requestAnimationFrame(tick);
     }
     function startMotion() {
-      if (st.motion && !st.suspended && !frameId && st.active && !document.hidden && !disposed) {
+      if (st.motion && !st.suspended && !dialog.open && !frameId && st.active && !document.hidden && !disposed) {
         last = 0;
         frameId = requestAnimationFrame(tick);
       }

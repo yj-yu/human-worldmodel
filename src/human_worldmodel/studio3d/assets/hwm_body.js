@@ -722,9 +722,9 @@
   }
   // Cache the nearest lit surface, depth and element ID *per system*, so a
   // change in opacity or simulation minute does not resubmit every triangle.
-  function graphics(gl, layers) {
+  function graphics(gl, layers, overlay) {
     const mesh = material(gl, vs, fs);
-    const mix = material(gl, quad, compose);
+    const mix = material(gl, quad, overlay?.shader ?? compose);
     const resolve = material(gl, quad, antialias);
     const compositeTarget = gl.createFramebuffer();
     let shaded;
@@ -784,7 +784,7 @@
         const tex = gl.TEXTURE_2D_ARRAY;
         gl.activeTexture(gl.TEXTURE0 + i);
         gl.bindTexture(tex, texture);
-        gl.texStorage3D(tex, 1, gl.RGBA8, w, h, 8);
+        gl.texStorage3D(tex, 1, gl.RGBA8, w, h, layers.length);
         gl.texParameteri(tex, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
         gl.texParameteri(tex, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
         gl.texParameteri(tex, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -879,7 +879,7 @@
         gl.uniform4fv(mesh.uFrame, transform);
         gl.uniform2f(mesh.uMotion, s.pump, s.air);
         gl.uniform4fv(mesh.uPlane, s.plane);
-        for (let i = 0; i < 8; i++) {
+        for (let i = 0; i < layers.length; i++) {
           if (!all && !(i === 6 && s.pump !== pulse) && !(i === 5 && s.air !== air)) continue;
           for (let j = 0; j < 2; j++)
             gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + j, textures[j], 0, i);
@@ -903,14 +903,17 @@
       gl.uniform4fv(mix.uFrame, transform);
       gl.uniform2f(mix.uSize, w, h);
       gl.uniformMatrix3fv(mix.uRot, false, f.m);
-      gl.uniform1fv(mix.uLevels, s.levels);
-      gl.uniform1fv(mix.uEffects, s.effects);
-      gl.uniform1f(mix.uCut, s.cut);
-      gl.uniform1i(mix.uReveal, +s.reveal);
-      gl.uniform1i(mix.uDelta, +s.delta);
-      gl.uniform1i(mix.uFocus, s.focus);
-      gl.uniform1i(mix.uPart, s.part);
-      gl.uniform3f(mix.uPulse, s.beat, pulse, air);
+      if (overlay) overlay.uniforms(gl, mix, s);
+      else {
+        gl.uniform1fv(mix.uLevels, s.levels);
+        gl.uniform1fv(mix.uEffects, s.effects);
+        gl.uniform1f(mix.uCut, s.cut);
+        gl.uniform1i(mix.uReveal, +s.reveal);
+        gl.uniform1i(mix.uDelta, +s.delta);
+        gl.uniform1i(mix.uFocus, s.focus);
+        gl.uniform1i(mix.uPart, s.part);
+        gl.uniform3f(mix.uPulse, s.beat, pulse, air);
+      }
       if (show) composite(-1, -1, slot * w);
       return draws;
     }
@@ -1253,7 +1256,7 @@
       data[q + 3] = 255 * a;
     }
   }
-  function softwareRenderer(canvas, layers) {
+  function softwareRenderer(canvas, layers, overlay) {
     const ctx = canvas.getContext('2d');
     const scratch = new Float32Array(Math.max(...layers.map((l) => l.count)) * 8);
     let buffers,
@@ -1280,7 +1283,7 @@
       }
       const mask = visibleLayers(s.levels);
       const key = f.m.concat(f.x, f.y, f.scale, mask, s.plane).join('/');
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < layers.length; i++) {
         if (stamp === key && !(i === 6 && pump !== s.pump) && !(i === 5 && air !== s.air)) continue;
         if (!(mask & (1 << i))) {
           if (stamp !== key) buffers[i].ids.fill(0);
@@ -1292,7 +1295,8 @@
       stamp = key;
       pump = s.pump;
       air = s.air;
-      compositeImage(f, s, buffers, image, selection[slot]);
+      if (overlay) overlay.paint(f, s, buffers[0], image, selection[slot]);
+      else compositeImage(f, s, buffers, image, selection[slot]);
       ctx.putImageData(image, slot * w, 0);
     }
     return {
@@ -1307,7 +1311,11 @@
     };
   }
   function create(host, options = {}) {
-    const { layers, byId, parts, ranges } = anatomy();
+    const { layers: allLayers, byId, parts, ranges } = anatomy();
+    // Regional studies need only the exterior. Their pixel IDs refer to
+    // published sampling regions, separate from the atlas part namespace.
+    const overlay = options.skinOverlay;
+    const layers = overlay ? allLayers.slice(0, 1) : allLayers;
     const triangleCount = layers.reduce((n, layer) => n + layer.triangles, 0),
       shaderErrors = [];
     let lost = false;
@@ -1341,7 +1349,7 @@
           });
       if (gl) {
         try {
-          engine = graphics(gl, layers);
+          engine = graphics(gl, layers, overlay);
         } catch (err) {
           shaderErrors.push(String(err.message || err));
           console.warn('3D', err);
@@ -1359,7 +1367,7 @@
         });
       } else {
         backend = 'Canvas 2D';
-        engine = softwareRenderer(canvas, layers);
+        engine = softwareRenderer(canvas, layers, overlay);
       }
       host.appendChild(canvas);
     }
@@ -1373,7 +1381,7 @@
       const coarse = moving && engine.software;
       if (coarse && !preview) {
         small = canvas.cloneNode(false);
-        preview = softwareRenderer(small, anatomy(true).layers);
+        preview = softwareRenderer(small, overlay ? layers : anatomy(true).layers, overlay);
         host.appendChild(small);
       }
       active = coarse ? preview : engine;
@@ -1432,7 +1440,9 @@
         return null;
       const col = Math.floor(x / projection.width);
       const px = Math.floor((w * (x - col * projection.width)) / projection.width);
-      return byId[active.pick(px, Math.floor((h * y) / projection.height), col)] || null;
+      const id = active.pick(px, Math.floor((h * y) / projection.height), col);
+      if (overlay) return id ? { region: id - 2 } : null;
+      return byId[id] || null;
     }
     function dispose() {
       request = null;

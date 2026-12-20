@@ -18,6 +18,7 @@ import gas_exchange
 import heat
 import numpy as np
 import pandas as pd
+import regions
 import transfer
 import treadmill as tm
 
@@ -79,6 +80,7 @@ def build(args: argparse.Namespace) -> str:
         "fitness": fitness.healthy_groups(args.korea),
         "heat": heat.evaluate(args.peel),
         "coffee": coffee.evaluate(args.coffee),
+        "regions": regions.evaluate(args.pads, args.infrared),
         "exercise": benchmark.pamap(args.pamap),
         "ergometer": ergometry.evaluate(args.knoxville, args.stockholm),
         "external": transfer.evaluate(args.hall),
@@ -96,6 +98,7 @@ def build(args: argparse.Namespace) -> str:
         "// Jang et al., 10.3390/jcm8122191 (CC BY 4.0, adapted Table 2).\n"
         "// Peel et al., 10.1371/journal.pone.0278652 (CC BY 4.0, S1 Data, reanalysis).\n"
         "// Teekachunhatean et al., 10.1155/2013/147238 (CC BY 3.0, Figure 2, Table 1).\n"
+        "// Coull et al., 10.1007/s00421-020-04503-5 (CC BY 4.0, supplements 2 & 3).\n"
         "// PhysioNet CGMacros. See tools/evidence/README.md for credits and methods.\n"
         "globalThis.HWMStudio.Studies = Object.freeze("
         + json.dumps(sections, allow_nan=False, indent=2)
@@ -105,7 +108,10 @@ def build(args: argparse.Namespace) -> str:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for option in ("cvx", "agh", "pamap", "cgmacros", "hall", "knoxville", "stockholm", "korea", "peel", "coffee"):
+    for option in (
+        "cvx", "agh", "pamap", "cgmacros", "hall", "knoxville",
+        "stockholm", "korea", "peel", "coffee", "pads", "infrared",
+    ):
         parser.add_argument("--" + option, type=Path, required=True)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()

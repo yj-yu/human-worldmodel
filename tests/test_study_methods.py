@@ -166,3 +166,19 @@ def test_coffee_figure_uses_irregular_trapezoids_and_verifies_pdf(tmp_path: Path
         assert standard[0] == fast[0] == 0
         assert max(range(721), key=standard.__getitem__) == 81
         assert max(range(721), key=fast.__getitem__) == 39
+
+
+def test_sweat_pad_statistics_and_infrared_summary_are_distinct(tmp_path: Path) -> None:
+    r = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/evidence/regions.py"))
+    assert r["absolute"](["15", "83.5", "42", "51.3", "15.7"]) == [15, 83.5, 42, 51.3, 15.7]
+    assert r["skin"]("35.1 ± 0.5*#") == [35.1, 0.5]
+    for invalid in ("35.1", "35.1 ± 4 °C", "50.0 ± 0.3"):
+        with pytest.raises(ValueError):
+            r["skin"](invalid)
+    for invalid in ("0", "99", "nan"):
+        with pytest.raises(ValueError):
+            r["absolute"](["15", "83.5", invalid, "51.3", "15.7"])
+    p = tmp_path / "unverified.docx"
+    p.write_bytes(b"wrong revision")
+    with pytest.raises(ValueError, match="supplement"):
+        r["evaluate"](p, p)

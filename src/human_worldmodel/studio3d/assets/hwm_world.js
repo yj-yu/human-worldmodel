@@ -1176,6 +1176,11 @@
         else if (st.pair) command('pair');
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        if (!e.repeat) command('regions');
+        return;
+      }
       if (e.key.toLowerCase() === 's') {
         e.preventDefault();
         if (!e.repeat) {
@@ -1235,6 +1240,7 @@
         rangeInput,
         eventFields,
         stageInfo: () => stage.info(),
+        resumeMotion: () => stage?.startMotion(),
         exportHtml: config.exportHtml,
       });
       panels.packChange(pack.info());

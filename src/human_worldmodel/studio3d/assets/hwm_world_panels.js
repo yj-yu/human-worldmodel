@@ -84,6 +84,7 @@
     const observedKeys = Object.keys(D.readingLimits);
     const presentKeys = (points) => observedKeys.filter((key) => points.some((p) => Object.hasOwn(p, key)));
     let studies,
+      surfaceMap = null,
       active = '',
       arg = null,
       editPerson = null,
@@ -102,6 +103,8 @@
         .join('');
     function show(k, title, html, bottom = '', wide = false) {
       a.play(false);
+      surfaceMap?.dispose();
+      surfaceMap = null;
       active = k;
       if (!dialog.open) priorFocus = document.activeElement;
       dialog.className = wide ? 'w-wide' : '';
@@ -120,7 +123,10 @@
       }
     }
     function close() {
+      surfaceMap?.dispose();
+      surfaceMap = null;
       if (dialog.open) dialog.close();
+      a.resumeMotion();
       active = '';
       arg = null;
       editPerson = null;
@@ -601,7 +607,11 @@
     function open(k, data) {
       arg = data;
       if (k === 'graph' || k === 'effects') graph(k);
-      else if (k === 'report')
+      else if (k === 'regions') {
+        show(k, t('피부 지도 · 공개 측정', 'Skin map · Public study'), S.SurfaceMap.markup(l), '', true);
+        dialog.classList.add('w-region-dialog');
+        surfaceMap = S.SurfaceMap.create(dialog, l);
+      } else if (k === 'report')
         show(
           k,
           t('변화 요약', 'Change summary'),

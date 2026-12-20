@@ -7,6 +7,8 @@ for (const file of ['math', 'atlas_data', 'atlas_details', 'skin_model', 'atlas_
   require(path.join(assets, 'hwm_' + file + '.js'));
 }
 require(path.join(assets, 'hwm_sections.js'));
+require(path.join(assets, 'hwm_studies.js'));
+require(path.join(assets, 'hwm_surface_map.js'));
 const { Body: B, AtlasRenderer: R, Sections } = globalThis.HWMStudio;
 const d = B.anatomy(),
   atlas = R.decodeAtlas();
@@ -214,6 +216,52 @@ body.draw(view);
 assert.equal(body.info().columns, 1);
 assert.deepEqual(pixels, original);
 body.dispose();
+
+// A regional ID uses an independent namespace. Region zero, gray skin
+// and empty background must remain distinguishable after rendering.
+const { SurfaceMap: M, Studies } = globalThis.HWMStudio;
+const { sweat, skin } = Studies.regions;
+assert.equal(sweat.length, 28);
+assert.equal(skin.length, 16);
+assert.equal(M.value('sweat', 8, 0, 1), 613.5);
+assert.equal(M.value('sweat', 8, 1, 1), 515.6);
+assert.equal(M.value('skin', 7, 0, 3), 33.7);
+assert.deepEqual(sweat[15].values.slice(0, 2), sweat[19].values.slice(0, 2));
+assert.notDeepEqual(sweat[15].values[2], sweat[19].values[2]);
+for (const [temperature, count] of [
+  [false, 28],
+  [true, 16],
+]) {
+  const regions = new Set(),
+    v = d.layers[0].vertices;
+  for (let j = 0; j < v.length; j += 12) {
+    const id = M.regionAt(v[j], v[j + 1], v[j + 2], temperature);
+    assert.equal(M.regionAt(-v[j], v[j + 1], v[j + 2], temperature), id);
+    regions.add(id);
+  }
+  assert.deepEqual(
+    [...regions].sort((a, b) => a - b),
+    Array.from({ length: count + 1 }, (_, i) => i - 1),
+  );
+}
+const map = B.create(host, { skinOverlay: M.overlay, software: true });
+for (const mode of ['skin', 'sweat']) {
+  const phase = mode === 'skin' ? 3 : 1;
+  const cols = [0, 1].map((group) => ({ group, phase }));
+  const ref = M.tints(mode, 0, cols, true);
+  const plan = { ...M.tints(mode, 1, cols, true), reference: ref, levels: B.presets.surface };
+  const g = map.draw({ ...view, yaw: Math.PI }, plan);
+  assert.notDeepEqual(left, pixels);
+  const [u, v] = g.project([0, 1.28, -0.1]);
+  for (const x of [u, u + g.width]) {
+    assert.equal(map.pick(x, v).region, mode === 'skin' ? 7 : 8);
+    assert.equal(map.pick(x, g.project([0, 1.64, 0])[1]).region, -1);
+  }
+  assert.equal(map.pick(0, 0), null);
+  map.draw(view, { ...ref, reference: ref, levels: B.presets.surface });
+  assert.deepEqual(left, pixels);
+}
+map.dispose();
 
 // The contour plane is in reference coordinates. Validate closed loops
 // against a cube, open cuts against one triangle and nested hole picking.
