@@ -567,6 +567,7 @@
             </div>
           </div>
           ${S.WorldStride.markup({ t })}
+          ${S.WorldReach.markup({ t })}
           <div id="w-part" hidden></div>
         </main>
         <aside class="w-right w-panel" aria-label="${t('시뮬레이션 결과', 'Simulation results')}">

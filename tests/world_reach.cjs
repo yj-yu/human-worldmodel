@@ -20,6 +20,12 @@ for (const name of [
   'reach_props',
   'reach_bind',
   'reach_rig',
+  'food_data',
+  'foods',
+  'dynamics',
+  'session',
+  'prompt',
+  'world_reach',
 ]) {
   require(path.join(assets, 'hwm_' + name + '.js'));
 }
@@ -202,3 +208,59 @@ for (const [shape, spec] of Object.entries(P.vessel)) {
   if (mesh.liquid) assert.ok(final.level < initial.level);
 }
 assert.deepEqual(skin.vertices, snapshot);
+
+// One animation is a view into the selected intake. It must not create
+// another intake or authorize a dose from the gesture itself.
+const { WorldReach: U, ScenarioPrompt: Q, Dynamics: D } = globalThis.HWMStudio;
+for (const [text, shape, amount] of [
+  ['물 300ml 마시는 동작', 'glass', 300],
+  ['커피 한 잔 마시는 모습', 'cup', 100],
+  ['초코파이 두개 먹는 동작', 'food', 50],
+  ['사과 1개 먹는 모습', 'apple', 25.1],
+  ['show me drinking 250 ml water', 'glass', 250],
+  ['show eating an apple in 3D', 'apple', 25.1],
+  ['animate having coffee', 'cup', 100],
+]) {
+  const q = Q.parse(text);
+  assert.equal(q.ok, true, text);
+  assert.equal(q.view, 'reach');
+  assert.equal(q.events.length, 1);
+  near(q.events[0].amount, amount);
+  assert.equal(U.shapeOf(q.events[0]), shape);
+  assert.equal(U.active(q.events, 0).shape, shape);
+}
+for (const query of ['손목 경로 예측', '손목 모션 실험실', 'predict my wrist motion', 'wrist motion forecast']) {
+  const q = Q.parse(query);
+  assert.equal(q.view, 'reach-lab');
+  assert.ok(q.keep && !q.events.length);
+}
+const replay = Q.parse('먹는 동작 보여줘');
+assert.equal(replay.view, 'reach');
+assert.ok(replay.keep && !replay.events.length);
+const food = D.makeEvent('meal', 8, { duration: 20, amount: 55 });
+const water = D.makeEvent('water', 8, { amount: 350 });
+const cup = D.makeEvent('coffee', 10, { amount: 62 });
+const walk = D.makeEvent('walk', 30, { duration: 10, amount: 4 });
+const events = [walk, food, water, cup];
+const before = JSON.stringify(events);
+assert.equal(U.active(events, 7), null);
+assert.equal(U.active(events, 8, 2).shape, 'glass');
+assert.equal(U.active(events, 9, 2).shape, 'food');
+assert.equal(U.active(events, 10).shape, 'cup');
+assert.equal(U.active(events, 10, 1).shape, 'food');
+assert.equal(U.active(events, 27).task, 'apple');
+assert.equal(U.active(events, 28), null);
+const state = {
+  result: { current: { events }, base: { events: [D.makeEvent('water', 35, { amount: 144 })] } },
+  minute: 35,
+  pair: false,
+};
+assert.deepEqual(U.locate(state), { minute: 10 });
+assert.deepEqual(U.locate(state, 1), { minute: 8, index: 1 });
+assert.equal(U.locate(state, 0), null);
+assert.equal(U.locate(state, 4), null);
+assert.deepEqual(U.locate({ ...state, pair: true }), { minute: 35 });
+assert.deepEqual(U.locate({ ...state, minute: 1 }), { minute: 8 });
+assert.deepEqual(U.locate({ ...state, minute: 17 }), { minute: 17 });
+assert.equal(U.locate({ result: { current: { events: [walk] } }, minute: 35 }), null);
+assert.equal(JSON.stringify(events), before);

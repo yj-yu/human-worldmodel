@@ -166,7 +166,8 @@
     const el = $('surface');
     const dialog = $('dialog');
     const stride = S.WorldStride.create(host, st);
-    const rig = S.GaitRig;
+    const rig = S.ReachRig,
+      reach = S.WorldReach.create(host, st);
     let walkPose = null,
       referencePose = null;
     let selectedLeft = false;
@@ -426,7 +427,15 @@
       if (!projection) return;
       const { width: w, height: h, project } = projection;
       const invisible =
-        !!st.section || st.pair || !!st.lens || !st.labels || coarse || st.view.zoom > 1.57 || h < 247 || w < 273;
+        !!st.section ||
+        !!st.reach ||
+        st.pair ||
+        !!st.lens ||
+        !st.labels ||
+        coarse ||
+        st.view.zoom > 1.57 ||
+        h < 247 ||
+        w < 273;
       $('leaders').hidden = invisible;
       $('pins').hidden = invisible;
       // hidden is not reflected for SVG in some browsers.
@@ -488,11 +497,17 @@
       if (!st.active || disposed || !el.clientWidth || !el.clientHeight) return;
       const effects = signals();
       stride.update();
-      walkPose = stride.pose();
-      referencePose = st.pair ? stride.pose(true) : null;
-      if (fitted?.key && st.stride && !st.section)
+      const hadReach = !!st.reach;
+      reach.update();
+      if (hadReach && !st.reach) {
+        fitted = null;
+        stride.update();
+      }
+      walkPose = reach.pose() || rig.walk(stride.pose());
+      referencePose = st.pair ? reach.pose(true) || rig.walk(stride.pose(true)) : null;
+      if (fitted?.key && (st.stride || st.reach) && !st.section)
         framePoint(center(fitted, selectedLeft && st.pair ? referencePose : walkPose));
-      const quick = coarse || stride.moving();
+      const quick = coarse || stride.moving() || reach.moving();
       projection = body.draw(
         st.view,
         {
@@ -526,7 +541,7 @@
       position();
     }
     function animating() {
-      return st.motion || stride.moving();
+      return st.motion || stride.moving() || reach.moving();
     }
     function tick(now) {
       frameId = 0;
@@ -535,6 +550,8 @@
       const delta = last ? Math.min((now - last) / 1000, 0.35) : 0;
       last = now;
       stride.tick(delta);
+      const reaching = reach.moving();
+      reach.tick(delta);
       if (st.motion) {
         if (st.pair) {
           const { data } = st.result.base;
@@ -545,7 +562,11 @@
         st.beat = (st.beat + (delta * data.hr[st.minute]) / 60) % 1;
         st.breath = (st.breath + (delta * data.breaths[st.minute]) / 60) % 1;
       }
-      if (now - drawn > (body.info().software ? (stride.moving() ? 34 : 220) : st.stride ? 16 : 34)) {
+      if (
+        (reaching && !reach.moving()) ||
+        now - drawn >
+          (body.info().software ? (stride.moving() || reaching ? 34 : 220) : st.stride || st.reach ? 16 : 34)
+      ) {
         drawn = now;
         render();
       }
@@ -571,6 +592,7 @@
       if (end) startMotion();
     }
     function reset() {
+      reach.stop();
       closeSection();
       fitted = null;
       st.view = B.initialView();
@@ -590,6 +612,17 @@
       const [x, y] = point.project(target);
       v.x = (w / 2 - x) / point.scale;
       v.y = (y - h / 2) / point.scale;
+    }
+    function aimReach() {
+      const upper = st.reach.upper;
+      const w = panelWidth(),
+        h = el.clientHeight;
+      if (!w || !h) return;
+      const zoom =
+        Math.min(w / (upper ? 0.873 : 1.08), h / (upper ? 0.9 : 1.455)) / B.frame(B.initialView(), w, h).scale;
+      st.view = { ...B.initialView(), yaw: upper ? 1.12 : -0.8, pitch: upper ? -0.145 : -0.137, zoom };
+      framePoint(upper ? [0, 0.953, 0.058] : [0, 0.66, 0.085]);
+      fitted = null;
     }
     function aimSection(align) {
       const s = st.section;
@@ -682,8 +715,9 @@
     const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     function pick(x, y) {
       selectedLeft = st.pair && x < panelWidth();
-      if (stride.moving()) {
+      if (stride.moving() || reach.moving()) {
         stride.pause();
+        reach.pause();
         render();
       }
       if (coarse) move(true);
@@ -820,6 +854,10 @@
       st.part = null;
       st.solo = null;
       st.focus = -1;
+      if (st.reach) {
+        fitted = null;
+        return;
+      }
       if (['deep', 'circulation'].includes(k) && st.view.zoom < 1.1 && k === 'deep') {
         st.view = { ...B.initialView(), zoom: 1.89, y: -0.369 };
       } else if (fitted || k === 'state' || st.view.zoom > 1.65) {
@@ -834,6 +872,11 @@
       st.focus = -1;
     }
     function slider(input) {
+      if (input.id === 'w-reach-position') {
+        reach.seek(input.valueAsNumber);
+        move();
+        return true;
+      }
       if (input.id === 'w-stride-position') {
         stride.seek(input.valueAsNumber);
         move();
@@ -881,10 +924,33 @@
     }
     function command(k) {
       if (k.startsWith('lens') || k.startsWith('inspect-')) lastTap = null;
-      if (k === 'stride') {
+      if (k.startsWith('reach-begin-')) {
+        closeSection();
+        stride.stop();
+        const index = Number(k.slice('reach-begin-'.length));
+        if (!reach.begin(Number.isInteger(index) ? index : undefined)) return false;
+        aimReach();
+      } else if (k === 'reach-play') reach.toggle();
+      else if (k === 'reach-speed') reach.stepRate();
+      else if (k === 'reach-camera' && st.reach) {
+        st.reach.upper = !st.reach.upper;
+        aimReach();
+      } else if (k === 'reach-stop') {
+        reach.stop();
+        fitted = null;
+        el.focus({ preventScroll: true });
+      } else if (k === 'stride') {
         if (st.section) {
           actions.toast(t('단면을 닫고 보행을 재생하세요.', 'Close the section view to play the stride.'));
           return true;
+        }
+        if (
+          st.reach &&
+          (S.WorldStride.sample(st.result.current, st.minute) ||
+            (st.pair && S.WorldStride.sample(st.result.base, st.minute)))
+        ) {
+          reach.stop();
+          fitted = null;
         }
         if (!stride.change()) {
           actions.toast(t('평지 걷기가 진행 중인 시점을 선택하세요.', 'Choose a minute during a level walk.'));
@@ -900,6 +966,10 @@
         el.focus({ preventScroll: true });
       } else if (k.startsWith('section-')) {
         stride.pause();
+        if (st.reach) {
+          reach.stop();
+          fitted = null;
+        }
         sectionCommand(k);
       } else if (k === 'pair') {
         lastTap = null;
@@ -994,7 +1064,10 @@
           if (i === 5) st.view = { ...st.view, zoom: 3.1, y: -0.485 };
           actions.layer(i);
         }
-        if (st.section) {
+        if (st.reach) {
+          st.view = previousView;
+          fitted = null;
+        } else if (st.section) {
           st.view = previousView;
           aimSection(false);
         } else fitted = null;
@@ -1019,12 +1092,14 @@
         ...body.info(),
         paired: st.pair,
         stride: stride.info(),
+        reach: reach.info(),
         section: st.section
           ? { axis: st.section.axis, mm: st.section.at, flip: st.section.flip, plane: sectionPlane(st.section) }
           : null,
         lens: st.lens && loupe ? { ...loupe.info(), ...st.lens } : null,
       }),
       dispose() {
+        reach.stop();
         disposed = true;
         resize.disconnect();
         cancelAnimationFrame(frameId);

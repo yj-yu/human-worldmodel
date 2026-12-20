@@ -975,8 +975,33 @@
         panel: 'study',
         keep: true,
       };
+    if (
+      /^(?:(?:손목|손|팔)\s*(?:움직임|모션|동작|경로|위치)\s*(?:학습|예측|실험실)|(?:wrist|hand) (?:movement |motion |path )?(?:prediction|forecast|lab)|(?:forecast|predict) (?:my |the )?(?:wrist|hand) (?:movement|motion|path|position))(?:\s*(?:보여\s*줘|열어\s*줘))?[?.! ]*$/.test(
+        text,
+      )
+    )
+      return {
+        ok: true,
+        start: options.start ?? 480,
+        events: [],
+        assumptions: [],
+        view: 'reach-lab',
+        focus: 'glucose',
+        keep: true,
+      };
     const pathway = pathwayView(text);
     if (pathway) text = pathway.cleaned;
+    // Motion is an optional view of an intake. Quantities and times
+    // still go through the same parser used by the physiology engine.
+    const reach =
+      !pathway &&
+      /동작|모션|제스처|(?:먹|마시|집어들|드)는\s*(?:모습|장면)|\b(?:animat(?:e|ed|ion)|gesture|motion|show (?:me )?(?:eating|drinking))\b/.test(
+        text,
+      ) &&
+      /먹|마시|한\s*(?:입|모금)|식사|음료|간식|커피|물(?:\s|을|한|잔|\d)|\b(?:eat(?:s|ing)?|drink(?:s|ing)?|bite|sip|meal|coffee|water)\b/.test(
+        text,
+      );
+    if (reach && !gaitView.test(text)) text = text.replace(/3d/g, ' ');
     const ventricle = beatView.test(text);
     const pulmonary = lungView.test(text);
     text = text.replace(/연동\s*운동/g, '위 수축');
@@ -1126,6 +1151,15 @@
       )
         return { ok: true, start, events: [], assumptions: [], focus: 'pressure', view: 'sleep-lab', keep: true };
       if (!tokens.length) {
+        if (
+          reach &&
+          !text.replace(
+            /보여\s*줘|재생|다시|장면|모션|동작|모습|먹는|마시는|손|한\s*(?:모금|입)|섭취|show|the|gesture|eating|drinking|play|motion|animate|me|[을를?.!\s]/gu,
+            '',
+          ) &&
+          !values.length
+        )
+          return { ok: true, start, events: [], assumptions: [], focus: 'glucose', view: 'reach', keep: true };
         if (pathway && !values.length && !/\d|운동|workout|exercise/.test(text))
           return {
             ok: true,
@@ -1262,7 +1296,7 @@
       else if (pulmonary) {
         if (!['tidal', 'ventilation', 'breaths'].includes(focus)) plan.focus = 'tidal';
         plan.view = 'lung-lab';
-      }
+      } else if (reach && events.some((e) => ['meal', 'water', 'coffee'].includes(e.kind))) plan.view = 'reach';
       if (events.at(-1).kind === 'void') {
         plan.inspect = events.at(-1).at;
         if (!focusWords.some(([, pattern]) => pattern.test(text)) || plan.focus === 'diuresis')

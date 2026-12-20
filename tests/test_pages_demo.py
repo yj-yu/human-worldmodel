@@ -2011,7 +2011,7 @@ def test_lab_selector_shares_body_time_and_keeps_studies_separate(staged_page):
     page.set_viewport_size({"width": 1360, "height": 800})
     page.keyboard.press("k")
     page.wait_for_selector("#w-labs-time")
-    assert page.locator(".wl-card").count() == 10
+    assert page.locator(".wl-card").count() == 11
     assert page.locator("[data-lab-value]").count() == 6
     assert page.inner_text("#w-labs-now") == "08:45"
     assert "+" in page.inner_text("[data-lab-delta=tidal]")
@@ -2037,6 +2037,7 @@ def test_lab_selector_shares_body_time_and_keeps_studies_separate(staged_page):
         ("sleep-lab", "#sl-stage"),
         ("water-lab", "#wr-model"),
         ("pathway-lab", "#pf-model"),
+        ("reach-lab", "#ar-model"),
         ("gait-lab", "#gt-model"),
         ("arch-lab", "#w-arch-canvas"),
         ("trial-lab", "#w-lab-canvas"),
@@ -2049,7 +2050,7 @@ def test_lab_selector_shares_body_time_and_keeps_studies_separate(staged_page):
         assert page.input_value("#w-labs-time") == "45"
     page.locator('#w-labs [data-w="evidence"]').click()
     assert page.locator(".wl-study-index button").count() >= 10
-    assert page.locator(".wl-study button").count() == 10
+    assert page.locator(".wl-study button").count() == 11
     click("study-tab-sbp")
     assert page.get_attribute("[data-w=study-tab-sbp]", "aria-pressed") == "true"
     page.keyboard.press("Escape")
@@ -3184,3 +3185,112 @@ def test_intervene_without_rewriting_history_offline(staged_page):
     page.keyboard.press("f")
     assert page.input_value("#pf-minute") == "95"
     assert float(page.inner_text("#pf-volume")) > 0
+
+
+def test_reach_gesture_and_causal_wrist_experiment_use_independent_clocks(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 1360, "height": 820})
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def world(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    def arm(k):
+        page.locator(f'[data-arm="{k}"]:visible').first.click()
+
+    def download(k):
+        with page.expect_download() as d:
+            world(k)
+        return d.value.path().read_bytes()
+
+    page.fill("#w-prompt", "커피 한 잔 마시는 모습")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#w-reach-tools:visible")
+    assert page.evaluate(diag + ".reach.current.shape") == "cup"
+    assert page.evaluate(diag + ".minute") == 0
+    page.fill("#w-reach-position", "420")
+    gesture = page.evaluate(diag + ".reach")
+    assert gesture["current"]["stage"] == "sip"
+    assert not gesture["playing"] and gesture["current"]["elbow"] > 105
+    clock = page.inner_text("#w-now")
+    world("reach-camera")
+    assert not page.evaluate(diag + ".reach.upper")
+    world("reach-speed")
+    assert page.evaluate(diag + ".reach.rate") < 1
+    world("pair")
+    assert page.evaluate(diag + ".paired")
+    assert page.evaluate(diag + ".reach.reference") is None
+    assert page.inner_text("#w-now") == clock
+    world("reach-study")
+    page.wait_for_selector("#ar-model canvas:visible")
+    assert page.input_value("#ar-object") == "cup"
+    page.select_option("#ar-object", "glass")
+    page.fill("#ar-index", "15")
+    assert "다음 값 가림" in page.inner_text("#ar-graph")
+    arm("answer")
+    assert "도달" in page.inner_text("#ar-graph")
+    arm("axis-2")
+    assert "앞뒤" in page.inner_text("#ar-graph")
+    assert page.get_attribute('[data-arm="axis-2"]', "aria-pressed") == "true"
+    arm("hold")
+    assert page.get_attribute("#ar-index", "max") == "65"
+    arm("tab-1")
+    assert "13.90" in page.inner_text("#ar-validation")
+    arm("h-0")
+    arm("tab-2")
+    template = download("arm-example")
+    assert len(template.splitlines()) == 61 + 1
+
+    def select(data):
+        page.set_input_files(
+            "#ar-file", {"name": "x.csv", "mimeType": "text/csv", "buffer": data}
+        )
+
+    select(template.replace(b"t_s", b"invalid"))
+    page.wait_for_function(
+        "document.querySelector('#ar-file-message').textContent.includes('첫 줄')"
+    )
+    assert page.get_attribute("#ar-index", "max") == "65"
+    select(template)
+    page.wait_for_selector('[data-arm="clear"]:visible')
+    assert page.get_attribute("#ar-index", "max") == "60"
+    assert page.locator("#ar-pace").is_disabled()
+    assert page.locator('[data-arm="hold"]').is_disabled()
+    rows = list(csv.DictReader(io.StringIO(download("arm-export").decode())))
+    assert len(rows) == 294
+    assert all(
+        round(float(r["target_s"]) - float(r["origin_s"]), 2) == 0.2 for r in rows
+    )
+    assert all((r["eligible"] == "1") == (float(r["origin_s"]) >= 0.5) for r in rows)
+    assert {r["method"] for r in rows} == {
+        "action",
+        "pooled",
+        "clock",
+        "hold",
+        "velocity",
+    }
+    page.set_viewport_size({"width": 320, "height": 568})
+    assert page.evaluate("""() => [...document.querySelectorAll('#ar-lab, .ar-left, .ar-forms, .ar-scroll, #ar-records')]
+        .every(e => e.scrollWidth <= e.clientWidth + 1)""")
+    page.keyboard.press("Escape")
+    assert not page.locator("#ar-lab").count()
+    assert page.inner_text("#w-now") == clock
+    assert page.evaluate(diag + ".reach.current.shape") == "cup"
+    page.keyboard.press("j")
+    page.wait_for_selector("#ar-model canvas:visible")
+    assert page.locator("#ar-pace").is_enabled()
+    assert page.input_value("#ar-object") == "cup"
+    page.keyboard.press("Escape")
+    page.keyboard.press("Escape")
+    assert page.evaluate(diag + ".reach") is None
+    page.keyboard.press("u")
+    page.wait_for_selector("#w-reach-tools:visible")
+    assert page.evaluate(diag + ".reach.current.kind") == "coffee"

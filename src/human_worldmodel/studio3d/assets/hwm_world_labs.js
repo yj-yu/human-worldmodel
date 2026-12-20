@@ -61,6 +61,15 @@
       color: '#ffd092',
     },
     {
+      id: 'reach-lab',
+      shortcut: 'J',
+      title: ['손목 경로 예측', 'Wrist forecast'],
+      name: ['손동작', 'Reach'],
+      detail: ['동작과 다음 위치', 'Action and next position'],
+      study: ['팔 동작 · 160회', 'Motion · 160 trials'],
+      color: '#8eead3',
+    },
+    {
       id: 'gait-lab',
       shortcut: 'G',
       title: ['보행 주기', 'Gait cycle'],

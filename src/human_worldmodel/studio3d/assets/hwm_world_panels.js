@@ -747,6 +747,10 @@
         show('water-lab', t('신장과 방광', 'Kidneys and bladder'), S.WaterLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-water-dialog');
         studyViewer = S.WaterLab.create(dialog, l, st, study ? { tab: 2 } : data);
+      } else if (k === 'reach-lab' || k === 'reach-study') {
+        show('reach-lab', t('손목 경로 예측', 'Wrist forecast'), S.ReachLab.markup(l), '', true);
+        dialog.classList.add('w-region-dialog', 'w-reach-dialog');
+        studyViewer = S.ReachLab.create(dialog, l, a.stageInfo().reach);
       } else if (k === 'gait-lab') {
         show(k, t('보행 · 한 주기', 'Gait · One stride'), S.GaitLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-gait-dialog');
@@ -928,6 +932,9 @@
       } else if (active === 'graph' && k === 'compare-sweat') {
         close();
         a.compareSweat();
+      } else if (active === 'reach-lab' && (k === 'arm-example' || k === 'arm-export')) {
+        const { blob, name } = studyViewer.records(k === 'arm-example');
+        save(blob, name);
       } else if (active === 'gait-lab' && k === 'gait-replay') {
         const plan = studyViewer.replay();
         close();

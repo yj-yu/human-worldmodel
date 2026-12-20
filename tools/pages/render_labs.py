@@ -17,6 +17,7 @@ KEYS = (
     "sleep-lab",
     "water-lab",
     "pathway-lab",
+    "reach-lab",
     "gait-lab",
     "arch-lab",
     "trial-lab",

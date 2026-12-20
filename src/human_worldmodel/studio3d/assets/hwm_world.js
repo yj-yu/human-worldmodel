@@ -542,7 +542,7 @@
             ${e.kind === 'void' ? `<small class="w-assumed w-void-sample">${sampleText(st, i)}</small>` : ''}
             ${defaults ? `<small class="w-assumed">${defaults}</small>` : ''}
             ${icon(editing === i ? 'up' : 'edit', 14)}
-          </button>${tool('delete-' + i, title + ' ' + t('삭제', 'remove'), 'close')}
+          </button>${S.WorldReach.shapeOf(e) ? btn('reach-event-' + i, at(start, e.at) + ' · ' + S.WorldReach.motionName(S.WorldReach.shapeOf(e), t) + ' (U)', icon('play', 12) + '<span>3D</span>', 'w-event-reach') : ''}${tool('delete-' + i, title + ' ' + t('삭제', 'remove'), 'close')}
         </div>
         ${editing === i ? eventFields(e, st) + btn('omit-' + i, t('이 조건만 빼고 비교', 'Compare without this event'), icon('sliders', 15) + t('이 조건만 빼고 비교', 'Compare without this event'), 'w-text-button w-omit-event') : ''}</div>`;
       })
@@ -833,6 +833,10 @@
       st.playing = flag;
       action('speed').textContent = (st.shortRun ? 1 : 5) * st.speed + t('분/초', ' min/s');
       if (flag) {
+        if (st.reach) {
+          stage.command('reach-stop');
+          stage.sync();
+        }
         if (st.minute >= st.result.current.n) setTime(0, true);
         tickAt = performance.now();
         carry = 0;
@@ -1133,6 +1137,10 @@
       else if (plan.inspect != null) setTime(plan.inspect);
       query(host, '.w-left').scrollTop = 0;
       if (compact.matches) tab('results');
+      if (plan.view === 'reach') {
+        const j = st.events.findLastIndex((e) => S.WorldReach.shapeOf(e));
+        if (j >= 0) return command('reach-event-' + j);
+      }
       if (plan.view === 'gait-lab' || plan.view === 'water-lab' || plan.view === 'pathway-lab')
         return panels.open(plan.view, plan.panel);
       if (plan.view === 'sleep-lab') return panels.open(plan.view, 'scenario');
@@ -1174,6 +1182,10 @@
         const plan = useDemo ? S.ScenarioPrompt.parse(text, options) : await pack.analyze(text, options);
         if (!st.active || token !== revision || (!useDemo && text !== $('prompt').value)) return;
         if (!plan.ok) return message(errorText(plan.error, st.l));
+        if (plan.keep && plan.view === 'reach') {
+          $('prompt').value = '';
+          return command('reach');
+        }
         if (
           plan.keep &&
           [
@@ -1182,6 +1194,7 @@
             'gastric-lab',
             'sleep-lab',
             'gait-lab',
+            'reach-lab',
             'water-lab',
             'pathway-lab',
             'evidence',
@@ -1749,7 +1762,19 @@
       if (updateTimer) compute(false, true);
       if (k.startsWith('sample-time-')) return setTime(Number(k.slice(12)));
       if (k.startsWith('food-')) return foodSelect(k);
-      if (k === 'stride') play(false);
+      if (k === 'stride' || k === 'reach-play') play(false);
+      if (k === 'reach' || k.startsWith('reach-event-')) {
+        play(false);
+        if (st.reach && k === 'reach') k = 'reach-play';
+        else {
+          const index = k === 'reach' ? undefined : Number(k.slice('reach-event-'.length));
+          const target = S.WorldReach.locate(st, index);
+          if (!target) return toast(t('식사나 음료를 먼저 추가하세요.', 'Add a meal or drink first.'));
+          if (target.minute !== st.minute) setTime(target.minute);
+          st.tall = false;
+          k = 'reach-begin-' + (target.index ?? 'auto');
+        }
+      }
       if (k === 'stride-study' || (k === 'gait-lab' && st.stride)) {
         const stride = stage.info().stride;
         const view = stride?.current || stride?.reference;
@@ -1824,6 +1849,9 @@
         $('layers').innerHTML = Stage.layers(st);
         stage.sync();
         values();
+        if (k.startsWith('reach-begin-')) {
+          $('surface').focus({ preventScroll: true });
+        }
         if (k.startsWith('section-')) {
           if (compact.matches && /^section-[012]$/.test(k)) {
             const panel = query(host, '.w-left');
@@ -1869,7 +1897,7 @@
       else if (el.closest('.w-event')) onEdit(el);
       else if (el === $('prompt')) message('');
       else {
-        if (el.id === 'w-stride-position') play(false);
+        if (el.id === 'w-stride-position' || el.id === 'w-reach-position') play(false);
         stage.slider(el);
       }
     });
@@ -1923,8 +1951,8 @@
       }
       // Keep keyboard control after dragging the phase scrubber. Arrow
       // keys still belong to the native range input.
-      if (e.target.id === 'w-stride-position') {
-        if (!['w', 'g', 'c', 's', 'l', 'escape'].includes(e.key.toLowerCase())) return;
+      if (e.target.id === 'w-stride-position' || e.target.id === 'w-reach-position') {
+        if (!['u', 'w', 'g', 'c', 's', 'l', 'escape'].includes(e.key.toLowerCase())) return;
       } else if (e.target.closest?.('input,textarea,select,[contenteditable=true]')) return;
       if (e.key === 'Escape') {
         if (st.lens) {
@@ -1937,6 +1965,7 @@
           layout();
         } else if (st.part) command('deselect');
         else if (st.section) command('section-off');
+        else if (st.reach) command('reach-stop');
         else if (st.view.zoom !== 1) command('home');
         else if (st.stride) command('stride-stop');
         else if (st.pair) command('pair');
@@ -1951,6 +1980,11 @@
       if (e.key.toLowerCase() === 'y') {
         e.preventDefault();
         if (!e.repeat) command('fork');
+        return;
+      }
+      if (e.key.toLowerCase() === 'u') {
+        e.preventDefault();
+        if (!e.repeat) command('reach');
         return;
       }
       if (e.key.toLowerCase() === 'w') {

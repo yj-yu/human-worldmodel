@@ -1541,3 +1541,67 @@ console.log(JSON.stringify(table));
         np.testing.assert_allclose(row["end"], truth[-1], rtol=0, atol=1e-9)
         pred = a.Predictor(models[k]).predict(np.array(signals[k]))
         np.testing.assert_allclose(row["output"], pred, rtol=0, atol=1e-9)
+
+
+def test_arm_lab_replays_10hz_inputs_without_seeing_future_or_total_duration():
+    import json
+    import subprocess
+
+    np = pytest.importorskip("numpy")
+    if not shutil.which("node"):
+        pytest.skip("Node is needed for the browser solver")
+    from tools.evidence import arm_motion as a
+
+    models = _arm_parameters(a)
+    script = """
+const eq=require('node:assert/strict');
+for(const name of ['reach_weights','reach','reach_study'])require('./hwm_'+name+'.js');
+const L=HWMStudio.ReachStudy;
+const task='glass';
+const s=L.synthetic(task,1,12);
+const csv=L.writeCSV(s.samples);
+const samples=L.readCSV(csv);
+const before=L.predict(task,samples.slice(0,13));
+const full=L.evaluate(task,samples);
+eq.deepEqual(before,full.track.slice(0,13));
+eq.deepEqual(before,L.predict(task,L.readCSV(L.writeCSV(L.synthetic(task,1).samples))).slice(0,13));
+eq.deepEqual(full.samples[12],full.samples[17]);
+for(const text of [csv.replace('t_s','date'),csv.replace('0.1,','0.2,'),csv.replace('0.0,','0.0,=1+1,'),csv.replace('0.0,','0.0,NaN,'),csv+'\\n'.repeat(70000),L.writeCSV(samples.slice(0,15)),L.writeCSV([Array(6).fill(2000),...samples])])eq.throws(()=>L.readCSV(text));
+eq.throws(()=>L.synthetic(task,7));
+eq.throws(()=>L.synthetic(task,1,-1));
+eq.throws(()=>L.resultCSV(full,400));
+for(const h of L.horizons){
+ const rows=L.resultCSV(full,h).trim().split('\\n').slice(1).map(line=>line.split(','));
+ for(const key of L.methods){
+   const subset=rows.filter(r=>r[3]===key&&r[2]==='1');
+   const mean=subset.reduce((s,r)=>s+Number(r.at(-1)),0)/subset.length;
+   eq.ok(Math.abs(mean-full.stats[h].mean[key])<1e-6);
+   eq.equal(subset.length,full.stats[h].count);
+ }
+}
+console.log(JSON.stringify({samples,stats:full.stats}));
+"""
+    payload = json.loads(
+        subprocess.run(
+            ["node", "-e", script],
+            cwd=a.ASSET.parent,
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=15,
+        ).stdout
+    )
+    v = np.asarray(payload["samples"])
+    positions = np.zeros(((len(v) - 1) * a.STEP + 1, 6))
+    positions[:: a.STEP] = v
+    target = a.per_trial(
+        a.Trial(0, 12, positions),
+        a.Predictor(models["pooled"]),
+        a.Predictor(models["glass"]),
+    )
+    for ms, expected in zip(a.HORIZONS, target, strict=True):
+        row = payload["stats"][str(ms)]
+        assert row["count"] == expected[0]
+        np.testing.assert_allclose(
+            [row["mean"][k] for k in a.LABELS], expected[1:], rtol=0, atol=1e-9
+        )

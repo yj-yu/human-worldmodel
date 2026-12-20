@@ -100,7 +100,7 @@
       context();
       const item = current || reference;
       const on = !!(item && state && !st.section);
-      const hidden = !item || !!st.section || !!st.part || (!on && (st.lens || st.view.zoom > 1.75));
+      const hidden = !!st.reach || !item || !!st.section || !!st.part || (!on && (st.lens || st.view.zoom > 1.75));
       if (el.hidden !== !!hidden) el.hidden = !!hidden;
       // A picked part occupies the controller's slot. Reserve its space
       // so a hit test doesn't jump to a different position on release.

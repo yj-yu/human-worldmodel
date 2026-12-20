@@ -56,6 +56,8 @@
     const h = S.SleepHead;
     renderer = B.create(host, { studyLayers: h.geometry().layers });
     renderer.draw(h.camera(1.07, -0.31, side, side, 1.06), h.state(0));
+  } else if (key === 'reach-lab') {
+    renderer = S.ReachScene.thumbnail(host, side);
   } else if (key === 'gait-lab') {
     renderer = B.create(host, { rig: S.GaitRig });
     renderer.draw(
