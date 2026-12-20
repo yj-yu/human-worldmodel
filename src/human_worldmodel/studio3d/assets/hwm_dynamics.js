@@ -247,6 +247,19 @@
     return (factor * (integral(ke) - integral(ka))) / span;
   }
 
+  // CADENCE-Adults, hand-tallied steps and late-bout indirect calorimetry.
+  // Fitted once on ages 21-40 and level treadmill bouts only (WALKING.md).
+  // v is km/h. No prediction for running, an incline or stationary rest.
+  function levelWalk(v, height) {
+    if (!Number.isFinite(v) || v < 1.6 || v > 6.5 || !within(height, profile.height))
+      throw new RangeError('levelWalk');
+    const x = Math.log(v / 4);
+    return {
+      cadence: Math.exp(4.658634257 + 0.435702258 * x - 0.06027313 * x * x - 0.600792786 * Math.log(height / 170)),
+      oxygen: 8.057678718 + 0.089422669 * v * v + 0.035996247 * v * v * v,
+    };
+  }
+
   // ACSM metabolic equations. The grade supplied by the UI is in percent.
   // The vertical component uses the ratio of rise to horizontal distance.
   function demand({ kind, amount, grade = 0, rpm: cadence }, mass) {
@@ -1104,6 +1117,7 @@
     contributions,
     caffeine,
     demand,
+    levelWalk,
     walkingPressure,
     afterWarmup,
     parseMeasurements,

@@ -1359,3 +1359,18 @@ require('../src/human_worldmodel/studio3d/assets/hwm_sleep_glucose.js');
         }
       }
 }
+
+eq(D.levelWalk(4, 170).cadence, 105.49190889, 1e-7);
+eq(D.levelWalk(4, 170).oxygen, 11.79220123, 1e-7);
+for (const height of [130, 170, 220]) {
+  let last = D.levelWalk(1.6, height);
+  for (let i = 17; i <= 65; i++) {
+    const next = D.levelWalk(i / 10, height);
+    assert.ok(next.cadence > last.cadence && next.oxygen > last.oxygen);
+    last = next;
+  }
+}
+assert.ok(D.levelWalk(4, 150).cadence > D.levelWalk(4, 190).cadence);
+assert.equal(D.levelWalk(4, 150).oxygen, D.levelWalk(4, 190).oxygen);
+for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
+  assert.throws(() => D.levelWalk(...args), /levelWalk/);
