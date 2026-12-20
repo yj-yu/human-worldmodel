@@ -1,0 +1,263 @@
+/* Public data lab. Only group summaries, no access to user records.
+ * The separate replay action returns workload settings only. */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio;
+  const D = S.Dynamics,
+    V = S.WorldView,
+    { btn, icon } = V,
+    { treadmill: cvx, meal, gas, exercise } = S.Studies;
+  const digits = (n) => n.toFixed(2).replace('-', '−');
+  const signed = (n) => (n > 0 ? '+' : '') + digits(n);
+  const pct = (n, d) => Number(((100 * n) / d).toFixed(1)) + '%';
+  function workload(g) {
+    const events = g.speed.map((amount, i) =>
+      D.makeEvent('walk', [0, 2, 5][i], { amount, duration: i === 0 ? 2 : 3, grade: g.grade[i] }),
+    );
+    return { events, pinned: events.map((e) => ({ ...e, grade: 0 })) };
+  }
+  function create(l, metric) {
+    const { t } = l;
+    const choices = {
+      pulse: t('심박수', 'Pulse'),
+      trial: t('경사 재현', 'Replay'),
+      gas: t('호흡·산소', 'Breathing'),
+      meal: t('식후 혈당', 'Glucose'),
+      activity: t('운동별', 'Activity'),
+    };
+    let view = ['glucose', 'insulin', 'gut'].includes(metric)
+      ? 'meal'
+      : ['breaths', 'oxygen'].includes(metric)
+        ? 'gas'
+        : 'pulse';
+    let food = 'lunch',
+      point = 2,
+      anchored = false;
+    let index = cvx.protocols.reduce((at, g, i) => (g.n > cvx.protocols[at].n ? i : at), 0);
+    const chip = (id, label, on) => btn('study-' + id, label, '', 'w-chip', `aria-pressed="${on}"`);
+    const label = (name, note) => `<div class="w-study-name"><h3>${name}</h3><small>${note}</small></div>`;
+    function table(headers, rows) {
+      return `<table class="w-study-table"><thead><tr>${headers.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead>
+   <tbody>${rows.map((row) => `<tr>${row.map((v, i) => (i ? `<td>${v}</td>` : `<th scope="row">${v}</th>`)).join('')}</tr>`).join('')}</tbody></table>`;
+    }
+    const key = (a, b) => `<div class="w-study-key"><span>${a}</span><span>${b}</span></div>`;
+    const stats = (items) =>
+      `<div class="w-study-stats">${items.map(([label, val]) => `<div><small>${label}</small><b>${val}</b></div>`).join('')}</div>`;
+    const people = (n) => n.toLocaleString(l.ko ? 'ko-KR' : 'en-US') + t('명', ' people');
+    const mins = (n) => n + t('분', ' min');
+    const lower = t(
+      '평균 절대오차(MAE)는 작을수록 실측에 가깝습니다. 편향은 모의값에서 실측값을 뺀 평균입니다.',
+      'Lower mean absolute error (MAE) indicates closer agreement. Bias is the mean of simulation minus observation.',
+    );
+    function bars(groups, shared = false) {
+      const top = shared ? Math.max(...groups.flatMap((g) => g.slice(1, 3))) : 0;
+      return `<div class="w-study-bars">${groups
+        .map(([name, first, second, units]) => {
+          const limit = top || Math.max(first, second);
+          return `<div><strong>${name}<small>${units}</small></strong><div>${[first, second].map((v) => `<span><i style="width:${pct(v, limit)}"></i><b>${digits(v)}</b></span>`).join('')}</div></div>`;
+        })
+        .join('')}</div>`;
+    }
+    function pulse() {
+      const plain = cvx.profile_after_warm,
+        adapt = cvx.adjusted;
+      return `${label(t('경사 걷기 · 심박수 오차', 'Uphill walking · heart rate error'), 'NHANES 2003–04 · 18–49' + t('세', ' yr') + ' · ' + people(cvx.n))}
+   <p>${t('처음 2분의 심박 기록을 반영했을 때, 같은 검사의 5분과 8분 심박수를 얼마나 잘 맞히는지 비교했습니다.', 'We used the first two minutes to adjust the model, then compared pulse at minutes 5 and 8 in the same test.')}</p>
+   ${key(t('기본 모델', 'Base model'), t('2분 심박 반영', 'With 2-min pulse'))}
+   ${bars(
+     [
+       [t('평균 절대오차', 'Mean absolute error'), plain.mae, adapt.mae, 'bpm'],
+       [t('절대오차 90백분위', '90th percentile'), plain.p90, adapt.p90, 'bpm'],
+     ],
+     true,
+   )}
+   <div class="w-split-result"><div><span>${t('오차 감소', 'Lower error')} <b>${pct(cvx.improved, cvx.n)}</b> · ${people(cvx.improved)}</span><span>${t('오차 증가', 'Higher error')} <b>${pct(cvx.worse, cvx.n)}</b> · ${people(cvx.worse)}</span></div>
+   <i style="--share:${pct(cvx.improved, cvx.n)}"></i></div>
+   <p>${t('평균 오차는 줄었지만 8분 시점에는 실제보다 평균 4.98 bpm 낮게 추정했습니다. 이전에 따로 기록한 보행에서도 같은 효과가 날지는 알 수 없습니다.', 'Average error fell. At minute 8 the model still underestimated pulse by 4.98 bpm on average. A reading from a separate walk may work differently.')}</p>
+   ${btn('study-tab-trial', t('경사별 보행 재현', 'Replay walking protocols'), icon('pulse') + t('경사별 보행 재현', 'Replay walking protocols') + icon('right', 15), 'w-inline w-replay')}
+   <details><summary>${t('시점별 오차와 비교 기준', 'Stage errors and comparators')}</summary>
+   ${table(
+     [t('시점', 'Time'), 'MAE', t('보정 MAE', 'Adj. MAE'), t('보정 편향', 'Adj. bias')],
+     [5, 8].map((m, i) => [mins(m), digits(plain.by_stage[i]), digits(adapt.by_stage[i]), signed(adapt.bias[i])]),
+   )}
+   <p>${lower}</p>
+   <p>${t('비운동 체력 추정치와 실제 경사를 쓴 2·5·8분 MAE는 ', 'MAE at 2, 5 and 8 min with actual grade and pretest fitness was ')}${digits(cvx.profile.mae)} bpm.
+   ${t('경사를 0%로 두면 ', 'Assuming level walking gave ')}${digits(cvx.level.mae)} bpm.
+   ${t('1999–2002년 성인 2,423명으로 조정한 뒤 다른 조사 차수의 검사 완주자만 평가했습니다. 초기 반응이 다음 운동 강도에 영향을 줄 수 있습니다. 인구 통계용 가중치를 쓰지 않았습니다.', 'Developed on 2,423 adults in 1999–2002, evaluated on completers from a later cycle. Warm-up response can affect the next workload. The analysis is unweighted.')}</p></details>`;
+    }
+
+    // Draw an equally spaced time series. The study's point estimates remain
+    // discrete, with whiskers only where empirical quartiles are available.
+    function chart(series, observations, ticks, lo, hi, highlight, hint) {
+      const end = series.length - 1;
+      const y = (v) => (100 * (hi - v)) / (hi - lo);
+      const path = series.map((v, i) => ((i * 500) / end).toFixed(3) + ',' + y(v).toFixed(3)).join(' ');
+      return `<div class="w-study-chart" role="img" aria-label="${hint}">
+   <svg preserveAspectRatio="none" viewBox="0 0 500 100" aria-hidden="true">
+   <path d="M0 0H500 M0 50H500 M0 100H500" stroke="#335062" stroke-dasharray="3 4" vector-effect="non-scaling-stroke" />
+   <polygon points="0,100 ${path} 500,100" fill="#65e6cb" opacity=".07"/>
+   <polyline points="${path}" fill="none" stroke="#70e6cc" stroke-width="2.3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+   </svg>
+   ${[hi, (hi + lo) / 2, lo].map((v) => `<span style="top:${y(v)}%">${v}</span>`).join('')}
+   ${ticks.map(([m, tag]) => `<small style="left:${pct(m, end)}">${tag}</small>`).join('')}
+   ${observations
+     .map(
+       ([m, val, min, max]) => `<div data-study-tick="${m}" style="left:${pct(m, end)}">
+    ${m === highlight ? `<em></em><b style="top:${y(series[m])}%"></b>` : ''}
+    ${min === undefined ? '' : `<i style="top:${y(max)}%;height:${y(min) - y(max)}%"></i>`}
+    <u title="${val}" style="top:${y(val)}%"></u>
+   </div>`,
+     )
+     .join('')}
+  </div>`;
+    }
+    function trial() {
+      const g = cvx.protocols[index],
+        q = g.quartiles;
+      const subject = { age: g.age, fitness: g.fitness, hr: q[0][1] };
+      if (anchored) subject.walkReading = { speed: g.speed[0], slope: g.grade[0], pulse: q[1][1] };
+      const y = Array.from(D.plan(subject, workload(g).events, 8).data.hr);
+      const times = [0, 2, 5, 8],
+        obs = q.map(([min, v, max], i) => [times[i], v, min, max]);
+      return `${label(t('같은 경사에서 걸은 사람들', 'Matched treadmill workloads'), 'NHANES 2003–04 · ' + people(g.n))}
+   <div class="w-study-switch"><b>${t('최종 경사', 'Final grade')}</b>${cvx.protocols.map((g, i) => chip('protocol-' + i, g.grade[2] + '%', index === i)).join('')}</div>
+   <p>${t('이 집단의 나이·맥박·추정 체력 중앙값을 합친 가상 사례입니다. 세로선은 관측값의 가운데 50%입니다.', 'A synthetic case using group medians for age, pulse and estimated fitness. Whiskers cover the middle 50% of observations.')}</p>
+   <div class="w-study-side">${key(t('실측 중앙값', 'Observed median'), t('모의 심박수', 'Simulated pulse'))}${chip('anchor', t('2분 심박 반영', 'Use 2-min pulse'), anchored)}</div>
+   ${chart(
+     y,
+     obs,
+     times.map((m) => [m, mins(m)]),
+     40,
+     200,
+     undefined,
+     t('아래 표에 시점별 심박수가 있습니다.', 'Stage pulse values appear in the table below.'),
+   )}
+   ${table(
+     [t('종료', 'End'), 'km/h', t('경사', 'Grade'), t('실측', 'Obs.'), t('모의', 'Sim.')],
+     times.map((m, i) => [
+       m ? mins(m) : t('안정', 'Rest'),
+       m ? g.speed[i - 1] : '–',
+       m ? g.grade[i - 1] + '%' : '–',
+       q[i][1],
+       y[m].toFixed(1),
+     ]),
+   )}
+   <p>${t('심박수 단위는 bpm입니다. 같은 속도와 경사를 쓴 60명 이상 집단만 표시합니다.', 'Pulse in bpm. Includes groups of at least 60 with the same speeds and slopes.')}
+   ${anchored ? t('2분 값은 모형 입력에 썼습니다.', 'The 2-minute reading is an input.') : ''}</p>
+   <p>${t('현재 기준 설정에 표의 속도와 경사만 적용합니다. 기존 조건과 비교 기준은 실행 취소로 복원할 수 있습니다.', 'Only speeds and grades transfer to your own profile. Undo restores the previous schedule and comparison.')}</p>`;
+    }
+    function meals() {
+      const m = meal[food],
+        real = m.observed_delta_mg_dl,
+        model = m.predicted_delta_mg_dl;
+      const desc = t('식사 후 경과 시간', 'Minutes after meal');
+      return `${label(t('식후 혈당 변화량', 'Post-meal glucose change'), 'CGMacros · ' + people(m.participants) + ' · ' + m.meals + t('끼', ' meals'))}
+   <div class="w-study-side"><div class="w-study-switch">${chip('lunch', t('점심', 'Lunch'), food === 'lunch')}${chip('breakfast', t('아침', 'Breakfast'), food === 'breakfast')}</div>
+   ${key(t('센서', 'Sensor'), t('모의', 'Simulated'))}</div>
+   ${chart(
+     model,
+     real.map((v, i) => [i, v]),
+     m.minutes.map((n, i) => [i, n]).filter(([i]) => [0, 2, 4, 6, 7].includes(i)),
+     -5,
+     45,
+     point,
+     t('식후 경과 분에 따른 참여자 평균 변화량. 단위 mg/dL.', 'Mean change in mg/dL by minute after meal.'),
+   )}
+   <input type="range" id="w-meal-tick" min="0" max="7" value="${point}" aria-label="${desc}" aria-valuetext="${mins(m.minutes[point])}">
+   <div id="w-meal-compare" aria-live="polite">${mealPoint()}</div>
+   <p>${t('사람별로 먼저 평균을 내어 비교했습니다. 아침 자료로 조정한 뒤 같은 사람들의 점심을 따로 평가했습니다. 식사 지방·단백질과 센서 지연은 반영하지 않았습니다.', 'Curves weight participants equally. Breakfast informed the model. Lunch was assessed later in the same participants. Fat, protein and sensor lag are omitted.')}</p>
+   ${table([t('단위', 'Unit'), 'MAE', t('무변화 MAE', 'Flat MAE'), t('편향', 'Bias')], [['mg/dL', digits(m.mae_mg_dl), digits(m.flat_mae_mg_dl), signed(m.bias_mg_dl)]])}
+   <p>${lower} ${t('무변화는 혈당이 그대로일 때의 오차입니다.', 'Flat assumes no change.')}</p>`;
+    }
+    function mealPoint() {
+      const m = meal[food];
+      return stats([
+        [t('식사 후', 'After meal'), mins(m.minutes[point])],
+        [t('실측', 'Observed') + ' · mg/dL', signed(m.observed_delta_mg_dl[point])],
+        [t('모의', 'Simulated') + ' · mg/dL', signed(m.predicted_delta_mg_dl[point])],
+      ]);
+    }
+
+    function paired(isGas) {
+      const rows = isGas
+        ? ['breaths', 'oxygen', 'hr'].map((k) => [l.name(k), gas[k], V.unit(k)])
+        : ['walk', 'run', 'cycle'].map((k) => {
+            const a = exercise[k];
+            return [
+              l.eventName(k),
+              {
+                n: a.participants,
+                observed: a.observed_delta_bpm,
+                simulated: a.predicted_delta_bpm,
+                mae: a.mae_bpm,
+                bias: a.bias_bpm,
+              },
+              'bpm',
+            ];
+          });
+      const title = isGas
+        ? t('평소 호흡으로 걸을 때', 'Free-breathing walk')
+        : t('운동별 심박수 변화량', 'Heart rate by activity');
+      return `${label(title, isGas ? 'AGH · 2026 · 2.8–4.4 km/h' : 'PAMAP2 · UCI')}
+   <p>${isGas ? t('마지막 2분을 휴식과 비교했습니다. 선호 속도와 평지를 가정했고, 호흡수 모형을 조정할 때 이 자료를 참고했습니다.', 'Last two minutes compared with rest, assuming preferred speed and level walking. These data informed breathing model development.') : t('앉아 있을 때 대비 평균 변화입니다. 속도와 체력은 가정했습니다. 이 자료는 모형 개발에도 사용했습니다.', 'Mean change from seated rest, with assumed speeds and fitness. These data also informed development.')}</p>
+   ${key(t('실측 변화', 'Observed change'), t('모의 변화', 'Simulated change'))}
+   ${bars(
+     rows.map(([name, g, u]) => [name, g.observed, g.simulated, u]),
+     !isGas,
+   )}
+   <p>${isGas ? t('막대는 지표마다 단위와 축이 다릅니다. 호흡수의 평균 변화는 비슷했지만 개인별 절대오차는 평균 3.44회/분이었습니다.', 'Each pair has its own scale. Similar group means for breathing still left an average individual absolute error of 3.44 breaths/min.') : t('달리기와 자전거에서 특히 낮게 추정했습니다. 속도와 운동 전 회복 정도는 실제와 다를 수 있습니다.', 'The model especially underestimated running and cycling. Actual speed and recovery between activities were unknown.')}</p>
+   ${table(
+     [t('항목', 'Measure'), 'n', 'MAE', t('편향', 'Bias')],
+     rows.map(([name, g]) => [name, g.n, digits(g.mae), signed(g.bias)]),
+   )}
+   <p>${lower}</p>
+   ${isGas ? '<p class="w-study-source">Molina Arias et al. (2026) · AGH · DOI 10.58032/AGH/D5WLM0 · CC BY 4.0</p>' : '<p class="w-study-source">Reiss &amp; Stricker · PAMAP2 · UCI · DOI 10.24432/C5NW2H</p>'}`;
+    }
+    function footer() {
+      return (
+        (view === 'trial'
+          ? btn(
+              'study-apply',
+              t('이 경사와 평지를 3D로 비교', 'Compare with level walking in 3D'),
+              icon('cube') + t('평지와 3D 비교', 'Compare in 3D'),
+              'w-primary w-replay',
+            )
+          : '') + btn('dismiss', t('닫기', 'Close'), '', view === 'trial' ? 'w-inline' : 'w-primary')
+      );
+    }
+    function html() {
+      return `<div class="w-study-tabs">${Object.entries(choices)
+        .map(([k, v]) => chip('tab-' + k, v, view === k))
+        .join('')}</div>
+  <section class="w-study" aria-label="${choices[view]}">${view === 'pulse' ? pulse() : view === 'meal' ? meals() : view === 'trial' ? trial() : paired(view === 'gas')}</section>`;
+    }
+    function command(k, dialog) {
+      if (k.startsWith('study-tab-')) view = k.slice(10);
+      else if (k.startsWith('study-protocol-')) index = +k.slice(15);
+      else if (k === 'study-anchor') anchored = !anchored;
+      else if (k === 'study-lunch' || k === 'study-breakfast') food = k.slice(6);
+      else return;
+      const block = dialog.querySelector('#w-studies');
+      block.innerHTML = html();
+      dialog.querySelector('.w-dialog-end').innerHTML = footer();
+      block.querySelector('[data-w="' + k + '"]')?.focus({ preventScroll: true });
+      if (k.startsWith('study-tab-')) dialog.querySelector('.w-dialog-body').scrollTop = 0;
+    }
+    function input(el, dialog) {
+      if (el.id !== 'w-meal-tick') return;
+      point = el.valueAsNumber;
+      el.setAttribute('aria-valuetext', mins(meal[food].minutes[point]));
+      const marker = dialog.querySelector('.w-study-chart');
+      const next = marker.querySelector('[data-study-tick="' + point + '"]');
+      if (next) {
+        const line = marker.querySelector('em'),
+          dot = marker.querySelector('b');
+        next.append(line, dot);
+        dot.style.top = (100 * (45 - meal[food].predicted_delta_mg_dl[point])) / 50 + '%';
+      }
+      dialog.querySelector('#w-meal-compare').innerHTML = mealPoint();
+    }
+    return { html, footer, command, input, replay: () => workload(cvx.protocols[index]) };
+  }
+  S.WorldStudies = Object.freeze({ create, workload });
+})(globalThis);

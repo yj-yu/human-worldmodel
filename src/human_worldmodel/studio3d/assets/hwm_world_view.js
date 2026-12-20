@@ -297,7 +297,7 @@
         </nav>
         <div class="w-actions">
           ${link('profile', 'profile', t('기준 설정', 'Baseline'))}
-          ${link('evidence', 'data', t('근거와 한계', 'Evidence'))}
+          ${link('evidence', 'data', t('공개 데이터', 'Public data'))}
           ${link('export', 'cloud', t('내보내기', 'Export'))}
           ${btn('locale', t('English', '한국어'), ko ? 'EN' : '한', 'w-language')}
         </div>
@@ -322,6 +322,7 @@
               <div class="w-examples">${examples.map(([label, text, symbol], i) => btn('example-' + i, text, icon(symbol, 15) + label, 'w-chip')).join('')}</div>
             </div>
             <div class="w-row w-head"><h2 id="w-scenario-heading"></h2><div>${tool('undo', t('이전 상황으로', 'Undo last change'))}${btn('add', t('조건 추가', 'Add event'), icon('add', 15) + t('추가', 'Add'), 'w-add')}</div></div>
+            ${btn('full-time', t('18분 구간 · 전체 시간 보기', '18 min · Show full time range'), '', 'w-text-button', 'hidden')}
             <div id="w-events"></div>
             <div class="w-row w-manage">${btn('clear', t('모두 비우기', 'Clear all'), '', 'w-text-button')}${btn('example-0', t('처음 예시', 'Load example'), icon('reset', 14) + t('처음 예시', 'Example'), 'w-text-button')}</div>
             <div id="w-reference"></div>

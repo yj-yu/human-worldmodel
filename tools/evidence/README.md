@@ -139,3 +139,19 @@ python tools/evidence/gas_exchange.py "$work/agh"
 - [Engeroff et al. 2024, Tables 2–3](https://doi.org/10.1186/s12995-024-00428-3). In 16 adults the no-mask means rose from 16 at rest to 29 breaths/min during a 612 m, six-minute hallway walk. The model's last-minute increase at 6.12 km/h on level ground is 9.10. Laboratory protocols, participant selection and averaging windows differ.
 
 These studies suggest a larger early walking response than the oxygen-reserve term alone. The additional four breaths/min at 4 km/h is a conservative empirical choice, not a fitted pooled estimate. Underestimation remains plausible, particularly at higher walking speeds. No recalibration of running or cycling respiration was inferred from these data.
+
+## Interactive aggregate views
+
+The **Public data** panel reads [hwm_studies.js](../../src/human_worldmodel/studio3d/assets/hwm_studies.js). Recompute all four comparisons and check the embedded values with the verified inputs described above.
+
+```sh
+"$work/env/bin/python" tools/evidence/studies.py --cvx "$work" --agh "$work/agh" \
+    --pamap "$work/pamap.zip" --cgmacros "$work/CGMacros_dateshifted365.zip" --check
+```
+
+Omit `--check` only to regenerate the summaries after a reviewed model or dataset change. Calculations run locally and the resulting asset contains only group-level statistics. The UI loads no source archives.
+
+- The paired NHANES comparison averages each participant's absolute errors at 5 and 8 minutes and compares this mean before and after warm-up adjustment. Among 1,266 people, 763 (60.3%) had lower error and 503 (39.7%) had higher error. This does not identify which method would be better for a new person.
+- For replay, group held-out records by **all three** stage speeds and grades together, keeping groups with at least 60 participants. Of 1,266 people, 928 fall into six such groups. Plot the median and interquartile range of the measured pulse at rest and at the three stage endpoints. The curve uses a synthetic joint profile built from separate group medians for age, resting pulse and predicted fitness. Speeds are rounded to 0.01 km/h for interactive replay. These curves are illustrative. Individual errors above use the full-precision assigned speeds and each person's own inputs.
+- Transferring a workload to 3D sets a three-event schedule and a matched flat comparison. It uses the viewer's current profile and preserves existing private entries. The public study medians do not become personal measurements. The initial view shows eight minutes of walking plus ten of recovery. Select the full time range to examine slower changes.
+- Meal charts show means of within-participant changes, with sensor readings plotted only at the evaluated times. The error calculation uses the underlying paired observations. Computing the difference between the displayed group means would hide cancellation of individual errors.

@@ -431,3 +431,63 @@ def test_whole_body_comparisons_editing_and_private_inputs_excluded_from_snapsho
     assert '"languagePack":true' not in html
     assert "data-demo" not in html
     assert not verify_zero_cdn_html(html)
+
+
+def test_public_study_charts_replay_and_undo_are_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def click(action):
+        page.locator(f'[data-w="{action}"]:visible').first.click()
+
+    def chart_positions(expected):
+        coords = page.locator("[data-study-tick]").evaluate_all("""nodes => nodes.map(node=>{
+          const plot = node.parentElement.getBoundingClientRect();
+          const marker = node.querySelector('u').getBoundingClientRect();
+          return (marker.left + marker.width/2 - plot.left)/plot.width;
+        })""")
+        assert coords == pytest.approx(expected, abs=0.002)
+        assert page.locator(".w-dialog-body").evaluate("n=>n.scrollWidth<=n.clientWidth+1")
+
+    page.fill("#w-prompt", "private draft")
+    original = page.text_content("#w-events")
+    click("evidence")
+    assert "1,266" in page.inner_text("#w-studies")
+    assert "60.3%" in page.inner_text("#w-studies")
+    click("study-tab-meal")
+    chart_positions([i / 7 for i in range(8)])
+    assert "21.79" in page.inner_text("#w-meal-compare")
+    page.fill("#w-meal-tick", "7")
+    assert page.locator('[data-study-tick="7"] > b').count() == 1
+    assert "19.00" in page.inner_text("#w-meal-compare")
+    click("study-breakfast")
+    assert "12.07" in page.inner_text("#w-meal-compare")
+    for key in ["gas", "activity"]:
+        click("study-tab-" + key)
+        assert page.locator(".w-study-bars > div").count() == 3
+    click("study-tab-trial")
+    for index in range(6):
+        click(f"study-protocol-{index}")
+        chart_positions([0, 0.25, 0.625, 1])
+        assert page.locator(".w-study-chart i").count() == 4
+    before = page.text_content(".w-study-table")
+    click("study-anchor")
+    assert before != page.text_content(".w-study-table")
+    click("study-apply")
+    assert page.input_value("#w-position") == "8"
+    assert page.get_attribute("#w-position", "max") == "18"
+    assert "평지 걷기" in page.inner_text("#w-feature")
+    assert page.locator(".w-event").count() == 3
+    assert "12.5%" in page.text_content("#w-events")
+    assert "12.5%" not in page.text_content("#w-reference")
+    assert page.locator(".w-sample").count() == 0
+    click("tab-entry")
+    click("undo")
+    assert page.text_content("#w-events") == original
+    assert page.input_value("#w-prompt") == "private draft"
+    assert page.input_value("#w-position") == "45"

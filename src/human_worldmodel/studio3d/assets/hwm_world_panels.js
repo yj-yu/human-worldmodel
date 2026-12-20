@@ -30,31 +30,18 @@
     }
     return new Blob(['\uFEFF', lines.join('\r\n'), '\r\n'], { type: 'text/csv;charset=utf-8' });
   }
-  function evidence(st, info) {
+  function evidence(st, info, studies) {
     const { t } = st.l;
-    const rows = [
-      [t('아침', 'Breakfast'), '8 · 72', '16.77', '21.15', '+2.58'],
-      [t('점심', 'Lunch'), '8 · 58', '22.26', '23.62', '+3.79'],
-      [t('걷기', 'Walk'), '8', '9.04', '33.90', '−5.05'],
-      [t('달리기', 'Run'), '5', '18.93', '88.81', '−16.20'],
-      [t('자전거', 'Cycle'), '7', '16.39', '48.23', '−16.39'],
-    ];
-    const table = (label, data) => `<h3>${label}</h3><table><thead><tr>
-      <th>${t('조건', 'Event')}</th><th>${t('인원·끼니', 'n · meals')}</th><th>MAE</th><th>${t('무변화', 'Flat')}</th><th>${t('편향', 'Bias')}</th></tr></thead>
-      <tbody>${data.map((row) => '<tr>' + row.map((v) => '<td>' + v + '</td>').join('') + '</tr>').join('')}</tbody></table>`;
-    return `<p class="w-notice">${t('가상 시나리오를 비교하는 연구용 모형입니다. 개인의 실제 상태를 예측하거나 진단·치료·투약·운동 안전성을 판단할 수 없습니다.', 'Research model for comparing scenarios. Do not use for personal predictions, diagnosis, treatment, dosing or exercise clearance.')}</p>
-    <h3>${t('공개 자료에서 확인한 오차', 'Errors observed in public datasets')}</h3>
-    <p>${t('기준에서 얼마나 바뀌었는지 비교했습니다. MAE는 평균 절대오차입니다. 무변화 열은 아무 변화가 없다고 가정했을 때의 MAE입니다. 편향은 모의 변화량에서 실제 변화량을 뺀 평균입니다.', 'Each comparison uses change from baseline. MAE is mean absolute error. Flat is the MAE assuming no change. Bias is mean simulated minus observed change.')}</p>
-    ${table('CGMacros · ' + t('식후 혈당 변화', 'Glucose after meals') + ' (mg/dL)', rows.slice(0, 2))}
-    <p>${t('아침 자료를 참고해 계수를 조정한 뒤 같은 연구의 점심을 별도로 비교했습니다. 점심 45분 후 모의 상승은 40.4, 관측은 21.8 mg/dL였습니다. 연속혈당계의 지연, 지방과 단백질 등은 모형에 없습니다.', 'Breakfast informed the parameters. Lunch was checked later in the same cohort. At 45 minutes after lunch, the model predicted a 40.4 mg/dL rise versus 21.8 observed. Sensor lag, fat and protein are omitted.')}</p>
-    ${table('PAMAP2 · ' + t('운동 심박수 변화', 'Exercise heart rate') + ' (bpm)', rows.slice(2))}
-    <p>${t('앉은 상태와 비교했습니다. 속도와 운동 능력은 가정했고, 모형을 조정할 때 이 자료도 참고했습니다. 달리기와 자전거를 과소 추정했습니다. 다른 지표의 예측 정확도는 이 자료로 검증되지 않았습니다.', 'Compared with seated rest using assumed speeds and fitness. The same observations informed the model. It underestimated running and cycling. Other outcomes lack verification against this dataset.')}</p>
+    return `<div id="w-studies">${studies.html()}</div>
+    <p class="w-notice">${t('가상 조건을 비교하는 연구용 모형입니다. 개인의 실제 상태를 예측하거나 진단·치료·투약·운동 안전성을 판단할 수 없습니다.', 'Research model for comparing scenarios. Do not use for personal predictions, diagnosis, treatment, dosing or exercise clearance.')}</p>
     <h3>${t('계산 방식과 제한', 'Methods and limitations')}</h3>
     <p>${t('시작 시각부터 분 단위로 최대 24시간을 계산합니다. 혈당·인슐린은 축약한 흡수·피드백 모형을 사용하고 걷기·달리기는 속도와 경사로 산소 소비량을 추정합니다. 수면과 긴장, 열, 수분의 상호작용은 탐색적 가정입니다.', 'The model integrates up to 24 hours at one-minute intervals. Reduced glucose–insulin feedback and absorption dynamics are coupled to estimates of oxygen demand from walking and running speed and grade. Interactions of sleep, stress, heat and water are exploratory.')}</p>
     <p>${t('음영은 24가지 매개변수 변경과 기본 실행의 최솟값–최댓값입니다. 통계적 신뢰구간이나 개인의 정상 범위로 해석할 수 없습니다. 나이는 18–80세 범위이며, 임신·질환·약물의 효과는 적용하지 않습니다.', 'Shading spans the nominal trajectory and 24 parameter perturbations. It has no confidence level or clinical interpretation. Ages 18–80 only. Pregnancy, illness and medication effects are outside scope.')}</p>
     <details><summary>${t('논문과 공개 데이터 출처', 'Papers and public data')}</summary>
       <ul class="w-citations">
-        <li>CGMacros · PhysioNet · DOI 10.1038/s41597-025-05851-7</li>
+        <li>CGMacros · PhysioNet · DOI 10.13026/3z8q-x658 · DOI 10.1038/s41597-025-05851-7 · CC BY-NC-SA 4.0</li>
+        <li>Molina Arias, Ciężarek, Smoleń, Broniec-Wójcik & Zyznawska · AGH (2026) · DOI 10.58032/AGH/D5WLM0 · CC BY 4.0</li>
+        <li>Philip et al. · DOI 10.1136/bmjresp-2021-000959 · Chiba et al. · DOI 10.7759/cureus.93367 · Engeroff et al. · DOI 10.1186/s12995-024-00428-3</li>
         <li>Reiss & Stricker · PAMAP2 · UCI · DOI 10.24432/C5NW2H</li>
         <li>CDC/NCHS · NHANES 2021–2023 · DEMO_L, BMX_L, BPXO_L, GLU_L</li>
         <li>CDC/NCHS · NHANES 1999–2004 · CVX, BPX, DEMO</li>
@@ -87,7 +74,8 @@
     const $ = (id) => host.querySelector('#w-' + id);
     const dialog = $('dialog'),
       pack = a.pack;
-    let active = '',
+    let studies,
+      active = '',
       arg = null,
       editPerson = null,
       priorFocus = null;
@@ -466,15 +454,16 @@
       else if (k === 'profile') profile();
       else if (k === 'measure') measure();
       else if (k === 'model') model();
-      else if (k === 'evidence')
+      else if (k === 'evidence') {
+        studies = S.WorldStudies.create(l, st.metric);
         show(
           k,
-          t('모형의 근거와 한계', 'Evidence and limitations'),
-          evidence(st, a.stageInfo()),
-          ok('dismiss', t('닫기', 'Close')),
+          t('공개 데이터와 모형의 한계', 'Public data and model limits'),
+          evidence(st, a.stageInfo(), studies),
+          studies.footer(),
           true,
         );
-      else if (k === 'export') {
+      } else if (k === 'export') {
         show(
           k,
           t('내보내기', 'Export'),
@@ -519,6 +508,11 @@
 
     function command(k) {
       if (k === 'dismiss') close();
+      else if (active === 'evidence' && k === 'study-apply') {
+        const workload = studies.replay();
+        close();
+        a.replay(workload);
+      } else if (active === 'evidence' && k.startsWith('study-')) studies.command(k, dialog);
       else if (k.startsWith('add-')) a.add(k.slice(4));
       else if (k === 'graph' || k === 'effects' || k === 'model') open(k);
       else if (k.startsWith('model-')) modelAction(k.slice(6));
@@ -597,6 +591,7 @@
       return true;
     }
     function input(el) {
+      if (active === 'evidence') studies.input(el, dialog);
       if (active === 'profile' && el.dataset.value && el.validity.valid) {
         const key = el.dataset.value;
         editPerson[key] = el.valueAsNumber;

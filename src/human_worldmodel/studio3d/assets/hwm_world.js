@@ -12,7 +12,7 @@
   const clip = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
   const endOf = (events) => Math.max(0, ...events.map((e) => e.at + (e.duration || 0)));
   const demo = () => [D.makeEvent('meal'), D.makeEvent('walk', 30, { amount: 5.5 })];
-  const zero = () => ({ events: [], pinned: null, assumed: [], example: null });
+  const zero = () => ({ events: [], pinned: null, assumed: [], example: null, shortRun: false });
   const clone = (x) => JSON.parse(JSON.stringify(x));
   function initial(payload) {
     const defaults = D.fromPayload(payload);
@@ -113,7 +113,7 @@
         '수분 차이가 큽니다. 이 모형은 전체 수분 균형을 계산하지 않습니다.',
         'Large fluid difference. Total hydration is unknown.',
       ),
-      tail: t('24시간 구간 뒤의 회복은 포함되지 않습니다.', 'Recovery beyond the 24-hour window is omitted.'),
+      tail: t('표시된 시간 이후의 회복은 포함되지 않습니다.', 'Recovery beyond this time window is omitted.'),
       sustained: t(
         '지속적인 고강도 운동의 피로는 반영하지 않습니다.',
         'Fatigue from sustained high effort is omitted.',
@@ -132,11 +132,16 @@
       { t, name } = l;
     const { base, current, effects } = result,
       peak = effects[k].max;
-    const ref = st.pinned ? t('고정한 기준', 'Pinned') : t('휴식 기준', 'At rest');
+    const level = st.shortRun && st.pinned?.length && st.pinned.every((e) => e.kind === 'walk' && !e.grade);
+    const ref = level
+      ? t('평지 걷기', 'Level walk')
+      : st.pinned
+        ? t('고정한 기준', 'Pinned')
+        : t('휴식 기준', 'At rest');
     const measured = points.some((p) => Object.hasOwn(p, k) && p.minute <= current.n);
     return `<div class="w-mainmetric" style="--tone:${palette[k]}">
       <div class="w-row">
-        <button type="button" class="w-chosen" data-w="metric-menu">${name(k)} ${icon('down', 14)}</button>
+        ${big ? '<strong style="color:var(--tone)">' + name(k) + '</strong>' : '<button type="button" class="w-chosen" data-w="metric-menu">' + name(k) + icon('down', 14) + '</button>'}
         ${big ? '' : tool('graph', t('그래프 확대', 'Expand chart'), 'focus')}
       </div>
       <div class="w-row w-kpi">
@@ -277,8 +282,8 @@
     }
     function remember(group = '') {
       if (!group || lastEdit !== group) {
-        const { events, assumed, example, pinned, start, person, minute, metric } = st;
-        st.history.push(clone({ events, assumed, example, pinned, start, person, minute, metric }));
+        const { events, assumed, example, pinned, start, person, minute, metric, shortRun } = st;
+        st.history.push(clone({ events, assumed, example, pinned, start, person, minute, metric, shortRun }));
         if (st.history.length > 24) st.history.shift();
       }
       lastEdit = group;
@@ -359,7 +364,7 @@
     function tick() {
       if (!st.playing || !st.active || document.hidden) return play(false);
       const now = performance.now();
-      carry += Math.min(700, now - tickAt) * st.speed * 0.005;
+      carry += Math.min(700, now - tickAt) * st.speed * (st.shortRun ? 0.001 : 0.005);
       tickAt = now;
       if (carry >= 1) {
         const amount = Math.floor(carry);
@@ -377,7 +382,7 @@
       ctl.setAttribute('aria-label', label);
       if (flag !== st.playing || !ctl.children.length) ctl.innerHTML = icon(flag ? 'pause' : 'play');
       st.playing = flag;
-      action('speed').textContent = 5 * st.speed + t('분/초', 'm/s');
+      action('speed').textContent = (st.shortRun ? 1 : 5) * st.speed + t('분/초', ' min/s');
       if (flag) {
         if (st.minute >= st.result.current.n) setTime(0, true);
         tickAt = performance.now();
@@ -430,10 +435,20 @@
         );
     }
     function heading() {
-      $('scenario-heading').textContent =
-        st.example !== null
+      $('scenario-heading').textContent = st.shortRun
+        ? t('단계별 걷기', 'Staged walk')
+        : st.example !== null
           ? t('예시 · ', 'Example · ') + st.l.examples[st.example][0]
           : t('입력 조건', 'Events') + ' · ' + st.events.length;
+      action('full-time').hidden = !st.shortRun;
+      for (const [k, label] of [
+        ['previous', st.shortRun ? t('1분 전', 'Back 1 min') : t('10분 전', 'Back 10 min')],
+        ['next', st.shortRun ? t('1분 후', 'Forward 1 min') : t('10분 후', 'Forward 10 min')],
+      ]) {
+        const button = action(k);
+        button.title = label;
+        button.setAttribute('aria-label', label);
+      }
       action('undo').disabled = !st.history.length;
       action('add').disabled = st.events.length >= D.maxEvents;
       action('clear').disabled = !st.events.length;
@@ -441,9 +456,14 @@
     function compute(automatic = false, edit = false) {
       clearTimeout(updateTimer);
       updateTimer = 0;
+      if (
+        st.shortRun &&
+        [...st.events, ...(st.pinned || [])].some((e) => e.kind !== 'walk' || e.at + e.duration > 8)
+      )
+        st.shortRun = false;
       play(false);
       revision++;
-      const result = D.compare(st.person, st.events, st.pinned || [], st.start);
+      const result = D.compare(st.person, st.events, st.pinned || [], st.start, st.shortRun ? 18 : undefined);
       st.result = result;
       st.contributions = null;
       if (automatic) st.minute = result.effects[st.metric].impact;
@@ -456,9 +476,30 @@
       if (!edit || st.tab === 'layers') $('layers').innerHTML = Stage.layers(st);
       results();
       layout();
-      stage?.makePins();
-      values();
       stage?.sync();
+      values();
+    }
+    // A public trial supplies workload only. Keep the profile, private points
+    // and prompt untouched, and preserve the previous pair for Undo.
+    function replay({ events, pinned }) {
+      remember();
+      message('');
+      Object.assign(st, {
+        events,
+        pinned,
+        shortRun: true,
+        example: null,
+        editing: -1,
+        assumed: [],
+        minute: 8,
+        metric: 'hr',
+        focus: -1,
+        part: null,
+        tall: false,
+        expanded: false,
+      });
+      compute();
+      tab(compact.matches ? 'results' : 'entry');
     }
     function applyPlan(plan, example = null) {
       remember();
@@ -466,6 +507,7 @@
       st.editing = -1;
       Object.assign(st, {
         events: plan.events,
+        shortRun: false,
         assumed: plan.assumptions,
         start: plan.start,
         metric: plan.focus,
@@ -724,7 +766,11 @@
       else if (k === 'dictate') dictate();
       else if (k === 'clear') reset();
       else if (k === 'undo') undo();
-      else if (k === 'views') {
+      else if (k === 'full-time') {
+        remember();
+        st.shortRun = false;
+        compute();
+      } else if (k === 'views') {
         if (st.expanded) st.expanded = false;
         st.tall = false;
         tab(st.tab === 'layers' ? 'entry' : 'layers');
@@ -747,7 +793,8 @@
       } else if (['pin', 'unpin', 'swap'].includes(k)) referenceChange(k);
       else if (k.startsWith('metric-') && metrics.includes(k.slice(7))) metric(k.slice(7));
       else if (k.startsWith('event-time-')) setTime(st.events[+k.slice(11)].at);
-      else if (k === 'previous' || k === 'next') setTime(st.minute + (k === 'previous' ? -10 : 10));
+      else if (k === 'previous' || k === 'next')
+        setTime(st.minute + (k === 'previous' ? -1 : 1) * (st.shortRun ? 1 : 10));
       else if (k === 'speed') {
         st.speed = st.speed === 4 ? 1 : st.speed * 2;
         play(st.playing);
@@ -853,6 +900,7 @@
         values,
         add,
         applyPlan,
+        replay,
         metric,
         setTime,
         play,
