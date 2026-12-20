@@ -299,6 +299,7 @@
     );
     bones[P.still] = transform(identity, zero, zero);
     bones[P.held] = transform(k === 0 || k === 3 ? rotAtRest : rot, zero, prop);
+    for (let i = 42; i < Bind.joints; i++) bones[i] = bones[24];
     const packed = new Float32Array(bones.flat());
     const pose = {
       bones: packed,

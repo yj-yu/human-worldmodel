@@ -1861,7 +1861,8 @@
       if (k === 'stride-study' || (k === 'gait-lab' && st.stride)) {
         const stride = stage.info().stride;
         const view = stride?.current || stride?.reference;
-        if (view) return panels.open('gait-lab', { speed: view.speed, phase: view.phase });
+        if (view?.running && k === 'stride-study' && S.RunLab) return panels.open('run-lab', view);
+        if (view && !view.running) return panels.open('gait-lab', { speed: view.speed, phase: view.phase });
       }
       if (panels?.command(k, node)) return;
       if (k.startsWith('zoomtime-')) chartAction(k.slice(9));

@@ -893,15 +893,29 @@
     // Compile just the requested variant. Both use the same geometry,
     // ID attachments, camera, compositing and hit testing.
     let stationary, walking;
-    function programForPose(animated) {
+    let attachBase,
+      attachRun,
+      showingRun = false;
+    function programForPose(animated, running) {
       if (!animated) return (stationary ??= material(gl, vs(), fs));
       if (!walking) {
         walking = material(gl, vs(rig), fs);
         for (const [i, vao] of vaos.entries()) {
           gl.bindVertexArray(vao);
-          rig.attributes(gl, layers[i], buffers);
+          const attach = rig.attributes(gl, layers[i], buffers);
+          if (!i) attachBase = attach;
         }
         gl.bindVertexArray(null);
+      }
+      // Only the outer skin needs different weights for a run.
+      // The VAO is shared by the two panes, so restore it on a switch.
+      if (showingRun !== running && attachBase && rig.runAttributes) {
+        gl.bindVertexArray(vaos[0]);
+        if (!running) attachBase();
+        else if (attachRun) attachRun();
+        else attachRun = rig.runAttributes(gl, layers[0], buffers);
+        gl.bindVertexArray(null);
+        showingRun = running;
       }
       return walking;
     }
@@ -1068,7 +1082,7 @@
         gl.bindFramebuffer(gl.FRAMEBUFFER, target);
         gl.viewport(0, 0, w, h);
         gl.enable(gl.DEPTH_TEST);
-        const mesh = programForPose(animated);
+        const mesh = programForPose(animated, !!s.pose?.running);
         gl.useProgram(mesh.program);
         gl.uniformMatrix3fv(mesh.uRot, false, f.m);
         gl.uniform4fv(mesh.uFrame, transform);

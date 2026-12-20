@@ -127,3 +127,7 @@ def test_sensor_store_session_branches_and_hidden_outcomes() -> None:
 
 def test_directed_airflow_changes_future_cost_and_preserves_the_prefix() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_wind.cjs"))], check=True, timeout=30)
+
+
+def test_running_observations_forces_and_skin() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_running.cjs"))], check=True, timeout=60)

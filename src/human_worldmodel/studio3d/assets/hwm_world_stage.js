@@ -956,7 +956,9 @@
           fitted = null;
         }
         if (!stride.change()) {
-          actions.toast(t('평지 걷기가 진행 중인 시점을 선택하세요.', 'Choose a minute during a level walk.'));
+          actions.toast(
+            t('평지에서 걷거나 달리는 시점을 선택하세요.', 'Choose a minute during a level walk or run.'),
+          );
           return true;
         }
         if (st.part && stride.moving()) {

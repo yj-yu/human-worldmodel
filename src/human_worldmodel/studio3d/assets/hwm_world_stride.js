@@ -12,10 +12,14 @@
     // Data at t describe the preceding minute. Do not animate a slope
     // with a level-walking template or use a later event by accident.
     const walk = run.events.find(
-      (e) => e.kind === 'walk' && !e.grade && minute > e.at && minute <= e.at + e.duration,
+      (e) => ['walk', 'run'].includes(e.kind) && !e.grade && minute > e.at && minute <= e.at + e.duration,
     );
     if (!walk) return null;
     const speed = walk.amount;
+    if (walk.kind === 'run') {
+      const wind = S.Dynamics.windAt(run, minute - 1)?.u ?? 0;
+      return { group: S.RunRig.group(speed, wind), speed, cadence };
+    }
     const group = groups.reduce((a, b) => (Math.abs(a.speed - speed) <= Math.abs(b.speed - speed) ? a : b));
     return { group, cadence, speed };
   }
@@ -66,7 +70,7 @@
       if (!current && !reference) stop();
     }
     function stop() {
-      if (state?.adjusted && st.view.yaw === -0.68) st.view.yaw = S.Body.initialView().yaw;
+      if (state?.adjusted && st.view.yaw === state.angle) st.view.yaw = S.Body.initialView().yaw;
       state = st.stride = null;
     }
     function change() {
@@ -75,8 +79,9 @@
       if (state) state.playing = !state.playing;
       else {
         const adjusted = !st.part && !st.lens && st.view.zoom === 1 && st.view.yaw === S.Body.initialView().yaw;
-        if (adjusted) st.view.yaw = -0.68;
-        state = st.stride = { phase: 3, referencePhase: 3, playing: true, adjusted };
+        const angle = (current || reference).group.running ? -1.07 : -0.68;
+        if (adjusted) st.view.yaw = angle;
+        state = st.stride = { phase: 3, referencePhase: 3, playing: true, adjusted, angle };
       }
       return true;
     }
@@ -108,24 +113,40 @@
       if (hidden) return;
       const { group, cadence, speed } = item;
       const referenceOnly = !current;
-      const key = [on, moving(), cadence, speed, referenceOnly, st.pair, reference?.cadence].join('/');
+      const key = [on, moving(), group.running, cadence, speed, referenceOnly, st.pair, reference?.cadence].join(
+        '/',
+      );
       if (key !== stamp) {
         stamp = key;
         const ref = group.condition ? group.speed.toFixed(2) : String(group.speed);
         const left = referenceOnly ? t('기준 · ', 'Ref · ') : '';
-        const range = t(
-          `${left}입력 ${speed} km/h · 분당 ${cadence.toFixed(1)}걸음 · ${ref} km/h 집단의 자세`,
-          `${left}Input ${speed} km/h · ${cadence.toFixed(1)} steps/min · pose from ${ref} km/h group`,
-        );
-        const action = moving() ? t('걸음 멈추기', 'Pause stride') : t('걷기 재생', 'Play walk');
+        const range = group.running
+          ? t(
+              `${left}달리기 ${speed} km/h · 분당 ${cadence.toFixed(1)}걸음 · 다리는 ${ref} km/h 추정 · 상체는 합성 동작`,
+              `${left}Running ${speed} km/h · ${cadence.toFixed(1)} steps/min · leg estimate at ${ref} km/h · illustrative upper body`,
+            )
+          : t(
+              `${left}입력 ${speed} km/h · 분당 ${cadence.toFixed(1)}걸음 · ${ref} km/h 집단의 자세`,
+              `${left}Input ${speed} km/h · ${cadence.toFixed(1)} steps/min · pose from ${ref} km/h group`,
+            );
+        const action = moving()
+          ? t('걸음 멈추기', 'Pause stride')
+          : group.running
+            ? t('달리기 재생', 'Play run')
+            : t('걷기 재생', 'Play walk');
         button.title = button.ariaLabel = `${action} (W) · ${range}`;
         button.setAttribute('aria-pressed', String(moving()));
         button.innerHTML =
           icon(moving() ? 'pause' : 'play', 14) +
           (on ? `<span>${left}${Math.round(cadence)}${t('보/분', ' spm')}</span>` : `<span>${action}</span>`);
         panel.hidden = !on;
-        link.title = link.ariaLabel = t(`보행 주기와 근전도 (G) · ${range}`, `Gait and EMG (G) · ${range}`);
-        link.querySelector('span').textContent = t(`${ref} km/h 자세`, `${ref} km/h pose`);
+        link.hidden = !!group.running && !S.RunLab;
+        link.title = link.ariaLabel = group.running
+          ? t(`달리기 관절과 힘 (Q) · ${range}`, `Running mechanics (Q) · ${range}`)
+          : t(`보행 주기와 근전도 (G) · ${range}`, `Gait and EMG (G) · ${range}`);
+        link.querySelector('span').textContent = group.running
+          ? t('관절과 힘', 'Run lab')
+          : t(`${ref} km/h 자세`, `${ref} km/h pose`);
       }
       if (on) {
         const p = referenceOnly ? state.referencePhase : state.phase;
@@ -137,7 +158,22 @@
     }
     function info() {
       const short = (item, p) =>
-        item ? { speed: item.speed, source: item.group.speed, cadence: item.cadence, phase: p } : null;
+        item
+          ? {
+              speed: item.speed,
+              source: item.group.speed,
+              cadence: item.cadence,
+              phase: p,
+              ...(item.group.running
+                ? {
+                    running: true,
+                    wind: item.group.model.wind,
+                    duty: item.group.model.duty,
+                    force: item.group.model.force(p),
+                  }
+                : {}),
+            }
+          : null;
       if (!state || st.section) return null;
       return {
         playing: moving(),

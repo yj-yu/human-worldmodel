@@ -161,8 +161,76 @@
     }
     return labels.map((_, i) => marked[component(i)]);
   }
-  const bound = new WeakMap();
-  function bind(layer) {
+  // Bound changes in upper-arm influence per surface edge. During a
+  // run the humerus rotates over a much wider arc than during walking.
+  // The elbow and chest can nearly touch. Propagate weights through
+  // topology only, keeping disconnected surfaces separate.
+  function shoulderBlend(layer, w) {
+    const { vertices: v, indices: ids } = layer;
+    const values = new Float32Array(v.length / 12),
+      active = [];
+    for (let i = 0; i < values.length; i++) {
+      const y = v[i * 12 + 1],
+        k = i * 8;
+      if (y < 0.92 || y > 1.439) continue;
+      if (w[k + 1] === 7 || w[k + 1] === 13) values[i] = (w[k + 5] + w[k + 6]) / 255;
+      if (y > 1.005 && y < 1.419) active.push(i);
+    }
+    const fixed = values.slice();
+    const links = [];
+    for (let i = 0; i < ids.length; i++) {
+      const a = ids[i],
+        b = ids[i % 3 === 2 ? i - 2 : i + 1];
+      if (a > b) continue;
+      const j = 12 * a,
+        k = 12 * b,
+        y = v[j + 1];
+      if (y < 1.02 || y > 1.398) continue;
+      const d = Math.hypot(v[j] - v[k], v[j + 1] - v[k + 1], v[j + 2] - v[k + 2]);
+      const lever = Math.max(0.105, 1.455 - y);
+      links.push(a, b, (d + 0.0015) / lever);
+    }
+    for (let pass = 0; pass < 65; pass++) {
+      for (let j = 0; j < links.length; j += 3) {
+        const a = links[j],
+          b = links[j + 1],
+          limit = links[j + 2];
+        const change = values[a] - values[b];
+        const excess = 0.5 * (change - clip(change, -limit, limit));
+        values[a] -= excess;
+        values[b] += excess;
+      }
+    }
+    for (const i of active) {
+      const k = i * 8,
+        y = v[12 * i + 1],
+        x = v[12 * i],
+        joint = x < 0 ? 7 : 13;
+      const arm = Math.round(255 * (fixed[i] + (values[i] - fixed[i]) * smooth(1.035, 1.17, y)));
+      if (!arm && w[k + 1] !== joint) continue;
+      if (y < 1.269 && w[k + 1] !== joint) {
+        const core = Math.round((255 - arm) * (1 - smooth(0.953, 1.269, y)));
+        w[k] = 0;
+        w[k + 1] = 1;
+        w[k + 2] = joint;
+        w[k + 4] = core;
+        w[k + 5] = 255 - arm - core;
+        w[k + 6] = arm;
+      } else {
+        const fore = Math.round(arm * (1 - smooth(1.018, 1.196, y)));
+        w[k] = 1;
+        w[k + 1] = joint;
+        w[k + 2] = joint + 1;
+        w[k + 4] = 255 - arm;
+        w[k + 5] = arm - fore;
+        w[k + 6] = fore;
+      }
+    }
+  }
+  const standard = new WeakMap(),
+    sprint = new WeakMap();
+  function bind(layer, running = false) {
+    const bound = running ? sprint : standard;
     if (bound.has(layer)) return bound.get(layer);
     const { byId } = S.Body.anatomy(),
       v = layer.vertices;
@@ -221,7 +289,7 @@
           const t = smooth(1.157, 1.195, y);
           arm = t * arm + (1 - t) * arms[i / 12];
         }
-        const fore = 1 - smooth(1.072, 1.157, y);
+        const fore = 1 - (running && arms ? smooth(1.018, 1.196, y) : smooth(1.072, 1.157, y));
         if (arm > 0.0001) {
           a = y < 1.04 ? 0 : 1;
           b = part + 4;
@@ -246,13 +314,19 @@
         if (limbSide) r = 1 - smooth(0.77 - 0.042 * inner, 0.933 - 0.087 * inner, y);
         else {
           const seam = Math.max(0, 1 - X / 0.118);
-          r = 1 - smooth(0.752 - 0.11 * seam, 0.952 - 0.191 * seam, y);
+          r =
+            1 -
+            smooth(
+              0.752 - (running && arms ? 0.128 : 0.11) * seam,
+              0.952 - (running && arms ? 0.168 : 0.191) * seam,
+              y,
+            );
         }
       } else if (y > 0.162) {
         a = part;
         b = part + 1;
         const front = smooth(-0.023, 0.045, z);
-        const span = 0.035 + 0.031 * front;
+        const span = (running && arms ? 0.042 : 0.035) + 0.031 * front;
         r = 1 - smooth(0.45 - span, 0.45 + span, y);
       } else {
         a = part + 1;
@@ -272,7 +346,12 @@
       out[j + 5] = w1;
       out[j + 6] = w2;
     }
+    if (running && arms) shoulderBlend(layer, out);
     bound.set(layer, out);
+    if (!arms) {
+      sprint.set(layer, out);
+      standard.set(layer, out);
+    }
     return out;
   }
 
@@ -372,9 +451,10 @@
   }
 
   const feet = new Map();
-  function soleSamples(side) {
-    if (feet.has(side)) return feet.get(side);
-    const layer = S.Body.anatomy().layers[0],
+  function soleSamples(side, quick = false) {
+    const id = quick ? side * 2 : side;
+    if (feet.has(id)) return feet.get(id);
+    const layer = S.Body.anatomy(quick).layers[0],
       v = layer.vertices,
       w = bind(layer);
     // With a fixed blend weight, pitch changes height by a linear
@@ -410,7 +490,7 @@
       }
       out.push(...hull);
     }
-    feet.set(side, out);
+    feet.set(id, out);
     return out;
   }
   function solePoint(leg, sample) {
@@ -429,7 +509,10 @@
     leg.anklePose = transform(leg.ankleRot, ankle, [0, 0, 0]);
     leg.toePose = transform(leg.toeRot, ball, point(leg.anklePose, ball));
     leg.floor = -Infinity;
-    for (const sample of soleSamples(s)) {
+    // Fit the same support plane at both levels of detail. The
+    // simplified heel can extend slightly beyond the scanned hull.
+    const hull = angles.running ? soleSamples(s).concat(soleSamples(s, true)) : soleSamples(s);
+    for (const sample of hull) {
       const u = solePoint(leg, sample);
       if (-u[1] > leg.floor) {
         leg.floor = -u[1];
@@ -442,6 +525,10 @@
     return v.map((_, i) => [1, 4, 6, 4, 1].reduce((sum, k, j) => sum + k * v[loop(i - 2 + j, v.length)], 0) / 16);
   }
   const limbDirection = (pitch, lateral) => unit([Math.tan(lateral * deg), -1, Math.tan(pitch * deg)]);
+  // During the recovery phase the heel may rise above the knee.
+  // Preserve the pitch quadrant across a horizontal shank.
+  const runDirection = (pitch, lateral) =>
+    unit([Math.tan(lateral * deg), -Math.cos(pitch * deg), Math.sin(pitch * deg)]);
   function rawFrame(a) {
     const origin = add(pelvis, [a.lateral * 0.001, a.vertical * 0.001, a.advance * 0.001]);
     const base = transform(orient(a.pelvis, 0, -a.roll), pelvis, origin);
@@ -453,8 +540,9 @@
       const h = point(base, hip),
         upper = norm(sub(knee, hip)),
         lower = norm(sub(ankle, knee));
-      const d = limbDirection(a[tag + 'thigh'], a[tag + 'spread']);
-      const u = limbDirection(a[tag + 'shank'], a[tag + 'lower']);
+      const direction = a.running ? runDirection : limbDirection;
+      const d = direction(a[tag + 'thigh'], a[tag + 'spread']);
+      const u = direction(a[tag + 'shank'], a[tag + 'lower']);
       const k = add(h, mul(d, upper)),
         p = add(k, mul(u, lower));
       const leg = { hip, knee, ankle, ball, h, k, p, upper, lower, side };
@@ -512,11 +600,15 @@
     const phi = a[tag + 'arm'],
       theta = Math.max(phi + 2, a[tag + 'elbow']);
     const rotation = (tilt, rest) => qx(-tilt * deg + Math.atan2(rest[2], -rest[1]));
-    const armRot = rotation(phi, sub(elbow, shoulder));
+    const upperPitch = rotation(phi, sub(elbow, shoulder));
+    const armRot = a.running ? qmul(qz(s * 0.08), upperPitch) : upperPitch;
     const upper = transform(armRot, shoulder, h);
     bones[first(s) + 4] = upper;
+    const rest = sub(sidePoint('wrist', s), elbow);
+    const lowerPitch = rotation(theta, rest);
+    const twist = a.running ? [...mul(unit(rest), Math.sin(s * 0.28)), Math.cos(0.28)] : null;
     bones[first(s) + 5] = transform(
-      rotation(theta, sub(sidePoint('wrist', s), elbow)),
+      a.running ? qmul(qy(-s * (0.24 + 0.26 * smooth(-50, 12, phi))), qmul(lowerPitch, twist)) : lowerPitch,
       elbow,
       point(upper, elbow),
     );
@@ -557,7 +649,12 @@
         dir = unit(vector);
       const along = (len * len + upper * upper - lower * lower) / (2 * len);
       const arch = Math.sqrt(Math.max(0, upper * upper - along * along));
-      const front = [s * 0.1, 0, 1];
+      let front = [s * 0.1, 0, 1];
+      if (a.running) {
+        const sourceDir = unit(sub(leg.p, leg.h)),
+          upperAxis = sub(leg.k, leg.h);
+        front = sub(upperAxis, mul(sourceDir, dot(sourceDir, upperAxis)));
+      }
       const pole = unit(sub(front, mul(dir, dot(dir, front))));
       const k = add(h, add(mul(dir, along), mul(pole, arch)));
       const thigh = swing(sub(knee, hip), sub(k, h)),
@@ -782,12 +879,18 @@
   }
   const motions = new WeakMap();
   function displayStride(group) {
+    if (group.running) return group.motion.stride;
     const { cadence, markerLength } = group.motion;
     const scale = markerLength ? (1000 * displayLength) / markerLength : 1;
     return ((120 / cadence) * group.speed * scale) / 3.6;
   }
   function compile(group) {
     if (motions.has(group)) return motions.get(group);
+    if (group.running) {
+      const frames = S.RunRig.compile(group, { rawFrame, rollFoot, joints, drop, smoothSamples });
+      motions.set(group, frames);
+      return frames;
+    }
     const pose = Object.fromEntries(Object.entries(group.motion.pose).map(([k, v]) => [k, smoothSamples(v)]));
     const walkway = !!group.motion.markerLength;
     if (walkway) adaptMarkers(pose);
@@ -849,7 +952,7 @@
     group.emg.amplitude.center.forEach((v, i) => {
       signal[sites.indexOf(names[i])] = at(v, q) * 0.01;
     });
-    return { bones, markers, signal, coordinates: coordinates(bones) };
+    return { bones, markers, signal, coordinates: coordinates(bones), running: !!group.running };
   }
 
   const shader = (count, declarations = '', prepare = '') => String.raw`
@@ -886,10 +989,15 @@
     buffers.push(vbo);
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
     gl.bufferData(gl.ARRAY_BUFFER, weights, gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(4);
-    gl.vertexAttribPointer(4, 4, gl.UNSIGNED_BYTE, false, 8, 0);
-    gl.enableVertexAttribArray(5);
-    gl.vertexAttribPointer(5, 3, gl.UNSIGNED_BYTE, true, 8, 4);
+    const attach = () => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+      gl.enableVertexAttribArray(4);
+      gl.vertexAttribPointer(4, 4, gl.UNSIGNED_BYTE, false, 8, 0);
+      gl.enableVertexAttribArray(5);
+      gl.vertexAttribPointer(5, 3, gl.UNSIGNED_BYTE, true, 8, 4);
+    };
+    attach();
+    return attach;
   }
   function uniforms(gl, program, pose) {
     gl.uniform4fv(program.uBones, pose.bones);
@@ -908,7 +1016,7 @@
   // never the underlying reference coordinates. Recompute each transform
   // when the joint/weight tuple changes.
   const skinned = new WeakMap();
-  function deform(layer, pose, pump = 0, air = 0, weights = bind(layer)) {
+  function deform(layer, pose, pump = 0, air = 0, weights = bind(layer, pose.running)) {
     const local = new Float64Array(5);
     const breathe = !!(air || pump);
     const v = layer.vertices;
