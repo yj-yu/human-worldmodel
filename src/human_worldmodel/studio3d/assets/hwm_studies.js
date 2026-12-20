@@ -5,6 +5,7 @@
 // 10.1371/journal.pone.0219741 (CC BY 4.0, adapted tables and analyses).
 // Jang et al., 10.3390/jcm8122191 (CC BY 4.0, adapted Table 2).
 // Peel et al., 10.1371/journal.pone.0278652 (CC BY 4.0, S1 Data, reanalysis).
+// Teekachunhatean et al., 10.1155/2013/147238 (CC BY 3.0, Figure 2, Table 1).
 // PhysioNet CGMacros. See tools/evidence/README.md for credits and methods.
 globalThis.HWMStudio.Studies = Object.freeze({
   "treadmill": {
@@ -816,6 +817,82 @@ globalThis.HWMStudio.Studies = Object.freeze({
       "model": 1853.4261,
       "bias": 406.2039,
       "mae": 418.8872
+    }
+  },
+  "coffee": {
+    "n": 11,
+    "dose": 96.34,
+    "mass": 58.86,
+    "sip": 1,
+    "auc": 13.05,
+    "peak": 2.47,
+    "time": 26.4,
+    "minutes": [
+      0,
+      10,
+      20,
+      30,
+      40,
+      60,
+      90,
+      120,
+      240,
+      480,
+      720
+    ],
+    "observed": [
+      0.0,
+      1.1753,
+      2.118,
+      2.2602,
+      2.2597,
+      2.081,
+      1.8457,
+      1.7395,
+      1.2715,
+      0.7313,
+      0.4194
+    ],
+    "digitized": 13.0336,
+    "standard": {
+      "points": [
+        0,
+        0.7247,
+        1.2418,
+        1.5832,
+        1.8033,
+        2.0186,
+        2.0636,
+        1.9854,
+        1.5295,
+        0.8787,
+        0.5047
+      ],
+      "mae": 0.3477,
+      "bias": -0.1568,
+      "auc": 14.5095,
+      "peak": 2.07,
+      "time": 81
+    },
+    "fast": {
+      "points": [
+        0,
+        1.5092,
+        2.0762,
+        2.2501,
+        2.2801,
+        2.2175,
+        2.0748,
+        1.9362,
+        1.4674,
+        0.8428,
+        0.484
+      ],
+      "mae": 0.134,
+      "bias": 0.1237,
+      "auc": 14.6655,
+      "peak": 2.2804,
+      "time": 39
     }
   },
   "exercise": {

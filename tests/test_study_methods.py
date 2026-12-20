@@ -148,3 +148,21 @@ def test_chamber_retains_both_visits_and_excludes_incomplete_workloads() -> None
     assert module["visits"](tuple(row)) == []
     pytest.importorskip("numpy")
     assert module["interval"]([-5, -5, -5]) == [-5, -5]
+
+
+def test_coffee_figure_uses_irregular_trapezoids_and_verifies_pdf(tmp_path: Path) -> None:
+    module = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/evidence/coffee.py"))
+    hours = [m / 60 for m in module["MINUTES"]]
+    assert module["auc"](hours) == pytest.approx(72)
+    with pytest.raises(ValueError):
+        module["auc"]([0, 1])
+    invalid = tmp_path / "wrong.pdf"
+    invalid.write_bytes(b"not the expected article")
+    with pytest.raises(ValueError, match="PMC3603218"):
+        module["digitize"](invalid)
+    if shutil.which("node"):
+        standard, fast = module["simulate"](58.86, 96.34, 1)
+        assert len(standard) == len(fast) == 721
+        assert standard[0] == fast[0] == 0
+        assert max(range(721), key=standard.__getitem__) == 81
+        assert max(range(721), key=fast.__getitem__) == 39

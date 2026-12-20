@@ -8721,3 +8721,28 @@ html[lang='ko'] .inspect-actions button {
   color: #a5b9c9;
   line-height: 1.5;
 }
+
+.w-coffee-reference {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  background: #112735;
+  border: 1px solid #284355;
+  border-radius: 9px;
+}
+.w-coffee-reference strong {
+  font-size: 12px;
+  color: #b2ebdd;
+}
+.w-coffee-reference small {
+  font-size: 11px;
+  line-height: 1.48;
+  color: #a3bdcd;
+}
+.w-coffee-reference .w-row {
+  flex-wrap: wrap;
+}
+#w-studies .w-study-side > span {
+  font-size: 12px;
+  color: #b8ccdf;
+}

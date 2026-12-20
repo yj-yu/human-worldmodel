@@ -1027,3 +1027,46 @@ def test_sections_follow_camera_and_both_bodies_offline(staged_page):
     assert page.locator("#w-section-depth").count() == 0
     assert page.locator("#w-lens").is_hidden()
     assert page.evaluate(diag + ".minute") == 45
+
+
+def test_coffee_times_profile_and_oral_study(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def click(key):
+        page.locator(f'[data-w="{key}"]:visible').first.click()
+
+    page.fill("#w-prompt", "커피 120mg을 20분 동안 마시고 2시간 후 커피 80mg")
+    page.press("#w-prompt", "Enter")
+    assert "10:20" in page.inner_text("#w-events")
+    assert "20분" in page.inner_text("#w-events")
+    click("evidence")
+    assert page.locator('[data-w="study-tab-coffee"]').get_attribute("aria-pressed") == "true"
+    assert page.locator("#w-studies [data-study-tick]").count() == 7
+    click("study-coffee-day")
+    assert page.locator("#w-studies [data-study-tick]").count() == 10
+    assert "13.05" in page.inner_text("#w-studies")
+    click("study-apply")
+    assert page.inner_text("#w-pair-name") == "카페인 농도"
+    assert page.inner_text("#w-pair-change").startswith("−")
+    assert page.inner_text("#w-feature [data-change=caffeine]") == page.inner_text("#w-pair-change")
+    click("tab-entry")
+    assert "96.34" in page.inner_text("#w-events")
+    click("undo")
+    assert "10:20" in page.inner_text("#w-events")
+    click("profile")
+    # The profile shows the bolus peak. The paper used a one-minute drink.
+    assert "80" in page.inner_text("#w-coffee-peak")
+    click("coffee-quick")
+    assert "39" in page.inner_text("#w-coffee-peak")
+    page.fill("#w-val-caffeineHalf", "3.5")
+    click("profile-compare")
+    click("tab-entry")
+    assert "흡수" in page.inner_text("#w-reference")
+    assert "반감기" in page.inner_text("#w-reference")
+    assert page.is_visible("#w-pair-head")

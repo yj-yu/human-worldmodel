@@ -82,6 +82,7 @@
         '기온과 함께 풍속을 0.1–4 m/s로 입력하세요.',
         'Include a temperature and air speed from 0.1 to 4 m/s.',
       ),
+      sip: t('마시는 시간은 0–120분 사이의 정수로 입력하세요.', 'Enter a whole drinking time of 0–120 min.'),
       rpm: t('실내 자전거 회전수는 50–110 rpm입니다.', 'Use 50–110 rpm on the cycle ergometer.'),
       wattsRequired: t(
         '페달 회전수와 함께 출력도 입력하세요. 예를 들어 실내 자전거 100W 80rpm입니다.',
@@ -285,7 +286,7 @@
       ${e.kind === 'sleep' ? '' : `<label class="w-row">${t('시작 시각', 'Start time')} <span id="w-next-day">${start + e.at >= 1440 ? t('다음 날', 'Next day') : ''}</span><input type="time" id="w-event-clock" value="${clock(start + e.at)}" required></label>`}
       ${rangeInput('amount', amountLabel, spec, Number(e.amount.toFixed(3)), eUnit(e.kind))}
       ${'grade' in e ? rangeInput('grade', t('오르막 경사', 'Uphill grade'), D.grade, Number(e.grade.toFixed(2))) : ''}
-      ${e.duration ? rangeInput('duration', t('지속 시간', 'Duration'), { min: 1, max: D.maxDuration(e.kind) }, e.duration, t('분', 'min')) : ''}
+      ${e.kind === 'coffee' ? rangeInput('duration', t('마시는 시간', 'Drinking time'), { min: 0, max: 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분이면 한 번에, 나머지는 일정한 속도로 마십니다.', 'Zero models one dose. Otherwise the drink is consumed evenly.')}</small>` : e.duration ? rangeInput('duration', t('지속 시간', 'Duration'), { min: 1, max: D.maxDuration(e.kind) }, e.duration, t('분', 'min')) : ''}
       ${e.kind === 'ergometer' ? pedaling(e, t) : ''}
       ${e.kind === 'heat' ? rangeInput('humidity', t('상대습도', 'Relative humidity'), D.climate.humidity, e.humidity ?? D.climate.humidity.value) + rangeInput('air', t('풍속', 'Air speed'), D.climate.air, e.air ?? D.climate.air.value) + `<small>${t('습도와 풍속은 증발 냉각 계산에만 반영됩니다.', 'Humidity and air speed affect cooling estimates only.')}</small>` : ''}
       ${e.kind === 'meal' ? rangeInput('gi', t('혈당지수', 'Glycemic index'), { min: 35, max: 100 }, Math.round(e.gi * 100), 'GI') + ingredients(e, l) : ''}
@@ -450,9 +451,14 @@
     function values() {
       const { minute: m, result, events } = st;
       const { current, base } = result;
-      if (st.pair) {
+      // The pair header and selected metric card share the displayed
+      // precision and subtraction. Integrals and plots use the raw values.
+      const paired = st.pair
+        ? V.pairedValues(st.metric, base.data[st.metric][m], current.data[st.metric][m])
+        : null;
+      if (paired) {
         const k = st.metric,
-          { before, after, delta: d } = V.pairedValues(k, base.data[k][m], current.data[k][m]);
+          { before, after, delta: d } = paired;
         $('pair-current').textContent = st.referencePerson ? t('설정 B', 'Profile B') : t('현재 조건', 'Scenario');
         $('pair-ref').textContent = st.referencePerson
           ? t('설정 A', 'Profile A')
@@ -469,19 +475,19 @@
       }
       for (const n of host.querySelectorAll('[data-w-read]')) {
         const k = n.dataset.wRead;
-        n.textContent = value(k, current.data[k][m]);
+        n.textContent = paired && k === st.metric ? paired.after : value(k, current.data[k][m]);
       }
       for (const n of host.querySelectorAll('[data-change]')) {
         const k = n.dataset.change;
         const delta = current.data[k][m] - base.data[k][m];
-        const d = difference(k, delta);
+        const d = paired && k === st.metric ? paired.delta : difference(k, delta);
         n.textContent = d;
         n.dataset.sign = d[0] === '+' ? 'up' : d[0] === '−' ? 'down' : 'flat';
         n.title = t('기준 대비 ', 'Change from reference ') + d + ' ' + (k === 'pressure' ? 'pp' : unit(k));
       }
       for (const n of host.querySelectorAll('[data-base]')) {
         const k = n.dataset.base;
-        n.textContent = value(k, base.data[k][m]);
+        n.textContent = paired && k === st.metric ? paired.before : value(k, base.data[k][m]);
       }
       for (const n of host.querySelectorAll('.w-event[data-item]')) {
         const e = events[Number(n.dataset.item)];
@@ -677,6 +683,7 @@
     // A public trial supplies workload only. Keep the profile, private points
     // and prompt untouched, and preserve the previous pair for Undo.
     function replay({ events, pinned, cooldown = false, signal, chamber = false }) {
+      const drinking = events[0].kind === 'coffee';
       const cycling = events[0].kind === 'ergometer';
       const meal = events[0].kind === 'meal';
       remember();
@@ -685,18 +692,30 @@
         events,
         pinned,
         referencePerson: null,
-        shortRun: !meal && !chamber,
+        shortRun: !meal && !chamber && !drinking,
         example: null,
         editing: -1,
         assumed: [],
-        minute: chamber ? (signal === 'sweat' ? 120 : 105) : cycling ? 6 : meal ? 45 : cooldown ? 10 : 8,
-        metric: cycling || chamber ? signal : meal ? 'glucose' : 'hr',
+        minute: drinking
+          ? 20
+          : chamber
+            ? signal === 'sweat'
+              ? 120
+              : 105
+            : cycling
+              ? 6
+              : meal
+                ? 45
+                : cooldown
+                  ? 10
+                  : 8,
+        metric: drinking || cycling || chamber ? signal : meal ? 'glucose' : 'hr',
         focus: -1,
         part: null,
         tall: false,
         expanded: false,
       });
-      if (chamber && !st.pair) stage.command('pair');
+      if ((chamber || drinking) && !st.pair) stage.command('pair');
       compute();
       tab(compact.matches ? 'results' : 'entry');
     }

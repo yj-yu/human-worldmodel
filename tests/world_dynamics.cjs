@@ -210,6 +210,30 @@ eq(w.at(-1), 300, 1e-5);
 const java = D.plan(p, [e('coffee', 5), e('coffee', 60)]).data.caffeine;
 eq(java[5], 0);
 eq(java[60], D.caffeine(55, 100, p.mass));
+// A continuously consumed drink must equal an integral of equal microdoses.
+// Test early intake, the endpoint, after intake and the elimination tail.
+for (const minutes of [3, 19, 20, 21, 90, 720]) {
+  const count = 6000;
+  let quadrature = 0;
+  for (let i = 0; i < count; i++) {
+    quadrature += D.caffeine(minutes - ((i + 0.5) * 20) / count, 100 / count, 72, 4, 6);
+  }
+  eq(D.caffeine(minutes, 100, 72, 4, 6, 20), quadrature, 2e-8);
+}
+const drink = e('coffee', 0, { amount: 125, duration: 20 });
+const pk = D.plan({ caffeineHalf: 4, caffeineRate: 6 }, [drink]);
+assert.equal(pk.n, 720);
+eq(pk.data.caffeine[15], D.caffeine(15, 125, 72, 4, 6, 20));
+eq(pk.data.caffeine[0], 0);
+assert.ok(pk.data.caffeine[60] > pk.data.caffeine[480]);
+const laterCoffee = e('coffee', 900);
+eq(D.span([laterCoffee]), 1440);
+for (const duration of [-1, 0.2, 121, Infinity]) assert.throws(() => e('coffee', 0, { duration }), /sip/);
+assert.throws(() => D.plan({ caffeineHalf: 1 }, [drink]), /caffeineHalf/);
+assert.throws(() => D.plan({ caffeineRate: 11 }, [drink]), /caffeineRate/);
+assert.throws(() => D.plan(p, [{ ...drink, at: 1430 }]), /time/);
+assert.equal(D.parseMeasurements('minute,caffeine\n60,1.3')[0].caffeine, 1.3);
+eq(D.evaluate(pk, [{ minute: 15, caffeine: pk.data.caffeine[15] }], 'caffeine').mae, 0);
 eq(java[240], D.caffeine(235, 100, p.mass) + D.caffeine(180, 100, p.mass));
 assert.ok(java.at(-1) < java[135]);
 
@@ -315,33 +339,36 @@ function matches(prompt, expected, focus, start = 480) {
 }
 matches(
   '기온 35도 습도 75% 풍속 1.5m/s에서 실내 자전거 100W로 30분',
-  [e('heat', 0, {amount:35, duration:30, humidity:75, air:1.5}), e('ergometer',0,{amount:100,duration:30})],
+  [
+    e('heat', 0, { amount: 35, duration: 30, humidity: 75, air: 1.5 }),
+    e('ergometer', 0, { amount: 100, duration: 30 }),
+  ],
   'ceiling',
 );
 matches(
   'cycle at 100 watts for 20 minutes in 33°C, 60% RH with 1 m/s air speed',
-  [e('ergometer', 0, {amount:100}), e('heat', 0, {amount:33,duration:20,humidity:60,air:1})],
+  [e('ergometer', 0, { amount: 100 }), e('heat', 0, { amount: 33, duration: 20, humidity: 60, air: 1 })],
   'ceiling',
 );
 matches(
   '30분간 기온 30도 습도 90%에서 경사 5%로 시속 4km 걷기',
-  [e('heat',0,{amount:30,humidity:90,duration:30}), e('walk',0,{grade:5,amount:4})],
+  [e('heat', 0, { amount: 30, humidity: 90, duration: 30 }), e('walk', 0, { grade: 5, amount: 4 })],
   'ceiling',
 );
-for(const prompt of ['습도 95%로 30분 걷기','35°C 101% RH','32도 풍속 7m/s','35도 습도 40% 습도 50%']){
+for (const prompt of ['습도 95%로 30분 걷기', '35°C 101% RH', '32도 풍속 7m/s', '35도 습도 40% 습도 50%']) {
   assert.equal(parse(prompt).ok, false, prompt);
 }
-const chilly=D.plan(p,[e('heat',0,{amount:20})]);
-assert.ok(chilly.data.sweat.every(x=>x===0));
-for(let minute=0;minute<=climateRun.n;minute++){
-  const h=D.thermalAt(climateRun,minute);
-  eq(climateRun.data.evap[minute],h.required);
-  eq(climateRun.data.ceiling[minute],h.capacity);
+const chilly = D.plan(p, [e('heat', 0, { amount: 20 })]);
+assert.ok(chilly.data.sweat.every((x) => x === 0));
+for (let minute = 0; minute <= climateRun.n; minute++) {
+  const h = D.thermalAt(climateRun, minute);
+  eq(climateRun.data.evap[minute], h.required);
+  eq(climateRun.data.ceiling[minute], h.capacity);
 }
-const humid=D.compare(p,[{...climate,humidity:95},watts],[{...climate,humidity:15},watts]);
-assert.ok(humid.effects.ceiling.delta<0 && humid.effects.evap.delta>0);
+const humid = D.compare(p, [{ ...climate, humidity: 95 }, watts], [{ ...climate, humidity: 15 }, watts]);
+assert.ok(humid.effects.ceiling.delta < 0 && humid.effects.evap.delta > 0);
 assert.ok(humid.current.flags.includes('evaporation'));
-eq(humid.effects.sweat.delta,0);
+eq(humid.effects.sweat.delta, 0);
 const composition = e('meal', 0, { amount: 60, fat: 15, protein: 20, fiber: 5 });
 matches(
   '탄수화물 60g 단백질 20g 지방 15g 식이섬유 5g 먹고 30분 후 20분 산책',
@@ -422,6 +449,13 @@ matches(
 matches('걷기 20분 후 10분 달리면?', [e('walk', 0, { duration: 20 }), e('run', 20, { duration: 10 })], 'hr');
 matches('걷기 30분, 휴식 10분, 걷기 30분', [e('walk'), e('walk', 40)], 'hr');
 matches('아침을 먹고 산책하면 심박수는?', [e('meal'), e('walk', 0, { amount: 3.6 })], 'hr');
+matches(
+  '커피 120mg을 20분 동안 마시고 2시간 후 커피 80mg',
+  [e('coffee', 0, { amount: 120, duration: 20 }), e('coffee', 140, { amount: 80 })],
+  'caffeine',
+);
+matches('100 mg coffee over 20 min, then walk 30 min', [e('coffee', 0, { duration: 20 }), e('walk', 20)], 'hr');
+matches('커피 100mg을 20분에 걸쳐 마신 뒤 30분 걷기', [e('coffee', 0, { duration: 20 }), e('walk', 20)], 'hr');
 matches('수면 4시간, 커피 두 잔', [e('sleep', 0, { amount: 4 }), e('coffee', 0, { amount: 200 })], 'caffeine');
 matches(
   '고강도 근력 운동 25분을 하면 칼로리가 얼마나 소모될까?',

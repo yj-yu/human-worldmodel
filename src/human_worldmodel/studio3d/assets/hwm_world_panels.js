@@ -267,6 +267,14 @@
       </section>`;
     }
     function updateAnchor() {
+      const validPK = ['caffeineHalf', 'caffeineRate'].every((k) => $('val-' + k).validity.valid);
+      const ka = editPerson.caffeineRate,
+        ke = Math.LN2 / editPerson.caffeineHalf;
+      $('coffee-peak').textContent = validPK
+        ? t('한 번에 마실 때 예상 최고점은 약 ', 'Estimated peak after a single dose ≈ ') +
+          Math.round((60 * Math.log(ka / ke)) / (ka - ke)) +
+          t('분 뒤입니다.', ' min.')
+        : '';
       const on = $('anchor-on').checked;
       $('anchor').hidden = !on;
       delete editPerson.walkReading;
@@ -312,7 +320,15 @@
         t('기준 설정', 'Baseline settings'),
         `<p>${st.referencePerson ? t('설정 B를 수정 중입니다. 비교를 계속하면 설정 A를 유지합니다. 적용을 누르면 B만 사용합니다.', 'Editing B. Keep comparing to retain A, or apply B alone.') : t('적용하면 두 일정에 같은 값을 씁니다. 설정 비교를 누르면 기존 값 A와 수정한 값 B를 같은 일정으로 비교합니다.', 'Apply uses one profile for both schedules. Compare profiles runs the current schedule with the original (A) and edited (B) settings.')} ${note}</p>
       <div class="w-profile">
-        <div class="w-fields">${fields}<p id="w-profile-changes" class="w-ab"></p></div>
+        <div class="w-fields">${fields}
+        <div class="w-coffee-reference">
+        <strong id="w-coffee-peak"></strong>
+        <div class="w-row">
+        ${btn('coffee-normal', t('기본 흡수 2.2/h', 'Default 2.2/h'), '', 'w-chip')}
+        ${btn('coffee-quick', t('빠른 흡수 6/h', 'Faster 6/h'), '', 'w-chip')}</div>
+        <small>${t('흡수 속도는 혈중 농도가 오르는 속도에, 반감기는 이후 농도 감소에 영향을 줍니다. 빠른 흡수는 한 공복 연구를 토대로 한 가정입니다.', 'Absorption affects the initial rise, and half-life affects the decline. The faster setting is based on a single fasting study.')}</small>
+        </div>
+        <p id="w-profile-changes" class="w-ab"></p></div>
         <section class="w-survey">
           <div class="w-switch">
             ${btn('survey-korea', t('한국 · 체력', 'Korea · Fitness'), '', '', 'aria-pressed="true"')}
@@ -456,7 +472,7 @@
         t('측정값 비교', 'Compare readings'),
         `<p>${t('첫 열은 시작 후 경과한 분(minute)입니다. 다음 열은 아래 중 하나 이상을 고릅니다. 빈칸은 건너뜁니다. 식별 정보는 제외하세요.', 'Start with elapsed minutes (minute), then any of the columns below. Leave unmeasured cells blank. Omit identifiers.')}</p>
         <div class="w-reading-fields">${observedKeys.map((k) => `<span><b>${k}</b> ${name(k)} · ${unit(k)}</span>`).join('')}</div>
-        <p>${t('oxygen은 체중당 산소 섭취량입니다. 산소포화도(SpO₂) 값은 사용할 수 없습니다.', 'oxygen is oxygen uptake per kg. Do not enter oxygen saturation (SpO₂).')}</p>
+        <p>${t('oxygen은 체중당 산소 섭취량입니다. 산소포화도(SpO₂) 값은 사용할 수 없습니다. caffeine은 혈장 농도(mg/L)입니다.', 'oxygen is oxygen uptake per kg. Do not enter oxygen saturation (SpO₂). Use plasma levels in mg/L for caffeine.')}</p>
         <p>${t('분 단위로 같은 시점만 비교합니다. 측정값은 이 탭의 메모리에서만 쓰며 모형 추정이나 내보내기에 포함되지 않습니다.', 'Only exact minutes are compared. Readings stay in this tab and are excluded from simulation and exports.')}</p>
         <p>${clock(st.start)} · 0 – ${st.result.current.n} min</p>
         <textarea id="w-observed" rows="6" wrap="off" maxlength="100000" spellcheck="false" autocomplete="off" placeholder="${example}" aria-label="CSV"></textarea>
@@ -721,6 +737,9 @@
           $('val-fitness').value = group[k.slice(8)].mean.toFixed(1);
           input($('val-fitness'));
         }
+      } else if (active === 'profile' && (k === 'coffee-normal' || k === 'coffee-quick')) {
+        $('val-caffeineRate').value = k === 'coffee-quick' ? 6 : 2.2;
+        input($('val-caffeineRate'));
       } else if (k === 'profile-reset') profile(st.defaults.person);
       else if (k === 'profile-save' || k === 'profile-compare') {
         const bad = dialog.querySelector('input:invalid');
@@ -776,8 +795,8 @@
         } catch {
           error(
             t(
-              '중복과 범위를 확인하세요. minute 0–1440, hr 20–260, glucose 20–600, breaths 2–100, oxygen 1–130.',
-              'Check duplicates and ranges. Use minute 0–1440, hr 20–260, glucose 20–600, breaths 2–100, oxygen 1–130.',
+              '중복과 범위를 확인하세요. minute 0–1440, hr 20–260, glucose 20–600, breaths 2–100, oxygen 1–130, caffeine 0–100.',
+              'Check duplicates and ranges. Use minute 0–1440, hr 20–260, glucose 20–600, breaths 2–100, oxygen 1–130, caffeine 0–100.',
             ),
           );
         }

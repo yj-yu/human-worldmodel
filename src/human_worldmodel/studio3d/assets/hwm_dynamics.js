@@ -20,6 +20,8 @@
     fitness: range(18, 85, 44, 'mL/kg/min', 0.1),
     flow: range(3, 8, 4.8, 'L/min', 0.1),
     breaths: range(10, 22, 14, '/min'),
+    caffeineHalf: range(3, 8, 5, 'h', 0.1),
+    caffeineRate: range(1.5, 10, 2.2, '/h', 0.1),
   };
   const ingredients = {
     protein: range(0, 120, 0, 'g', 0.5),
@@ -112,6 +114,13 @@
     const spec = events[kind];
     const e = { kind, at, amount: changes.amount === undefined ? spec.value : changes.amount };
     if (spec.duration) e.duration = changes.duration === undefined ? spec.duration : changes.duration;
+    // An omitted drinking duration preserves a single bolus. A value of
+    // zero from the editor switches back to that representation.
+    if (kind === 'coffee' && changes.duration !== undefined && changes.duration !== 0) {
+      if (!Number.isInteger(changes.duration) || changes.duration < 1 || changes.duration > 120)
+        throw new RangeError('sip');
+      e.duration = changes.duration;
+    }
     if (kind === 'walk' || kind === 'run') e.grade = changes.grade === undefined ? 0 : changes.grade;
     else if (changes.grade !== undefined) throw new RangeError('grade');
     for (const key of Object.keys(climate)) {
@@ -167,17 +176,28 @@
     return out;
   }
   function span(...lists) {
-    const end = Math.max(0, ...lists.flat().map((e) => e.at + (e.duration || 0)));
-    return clip(Math.ceil((end + 180) / 60) * 60, 360, 1440);
+    const horizon = Math.max(
+      0,
+      ...lists.flat().map((e) => e.at + Math.max((e.duration || 0) + 180, e.kind === 'coffee' ? 720 : 0)),
+    );
+    return clip(Math.ceil(horizon / 60) * 60, 360, 1440);
   }
 
   // Bateman oral absorption in biology/pkpd.py, caffeine, reference clearance.
-  function caffeine(minutes, mg, kg, halfLife = 5) {
+  function caffeine(minutes, mg, kg, halfLife = 5, ka = 2.2, duration = 0) {
     if (minutes <= 0) return 0;
     const h = minutes / 60,
-      ka = 2.2,
       ke = Math.LN2 / halfLife;
-    return ((((0.99 * mg) / (0.65 * kg)) * ka) / (ka - ke)) * (Math.exp(-ke * h) - Math.exp(-ka * h));
+    const factor = (((0.99 * mg) / (0.65 * kg)) * ka) / (ka - ke);
+    if (!duration) return factor * (Math.exp(-ke * h) - Math.exp(-ka * h));
+    // Analytic average of the bolus response over a constant drinking
+    // rate. Never include sips that have not happened yet. The denominator
+    // is the scheduled duration even during an unfinished drink.
+    const span = duration / 60,
+      window = Math.min(h, span),
+      lo = h - window;
+    const integral = (k) => (Math.exp(-k * lo) * -Math.expm1(-k * window)) / k;
+    return (factor * (integral(ke) - integral(ka))) / span;
   }
 
   // ACSM metabolic equations. The grade supplied by the UI is in percent.
@@ -510,7 +530,15 @@
     const priorPressure = 0.71 * Math.exp(-hours / 4.2);
     for (let t = 0; t <= n; t++) {
       let concentration = 0;
-      for (const e of coffee) concentration += caffeine(t - e.at, e.amount, mass, v.halfLife);
+      for (const e of coffee)
+        concentration += caffeine(
+          t - e.at,
+          e.amount,
+          mass,
+          person.caffeineHalf + (v.halfOffset ?? 0),
+          person.caffeineRate,
+          e.duration,
+        );
       const activation = concentration ** 1.4 / (concentration ** 1.4 + 2.5 ** 1.4);
       const shortfall = positive(sweating - absorbed) / (mass * 10);
       const o2 = uptake * capacity;
@@ -603,7 +631,7 @@
       cost: sample(7, 0.12),
       kinetics: sample(11, 0.25),
       reactivity: sample(13, 0.35),
-      halfLife: sample(17, 2, 5),
+      halfOffset: sample(17, 2, 0),
       sweat: sample(19, 0.35),
       walkBreaths: sample(23, 4, 4),
     };
@@ -677,6 +705,7 @@
     glucose: range(20, 600),
     breaths: range(2, 100),
     oxygen: range(1, 130),
+    caffeine: range(0, 100),
   });
   function parseMeasurements(raw) {
     if (typeof raw !== 'string' || raw.length > 100000) throw new RangeError('rows');

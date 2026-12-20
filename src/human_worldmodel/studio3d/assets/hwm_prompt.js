@@ -314,6 +314,7 @@
       cups: ['coffee', 'water'],
       ml: ['water'],
       mg: ['coffee'],
+      sip: ['coffee'],
       speed: ['walk', 'run', 'cycle'],
       watts: ['cycle'],
       rpm: ['cycle'],
@@ -339,6 +340,15 @@
         }
         continue;
       }
+      // A bare duration can belong to a later activity. Only explicit
+      // sipping syntax may assign it to the beverage.
+      if (
+        q.type === 'minutes' &&
+        tokens.some((a) => a.kind === 'coffee') &&
+        (/^\s*(?:에\s*걸쳐|동안\s*(?:천천히\s*)?마[시신셔실])/.test(text.slice(q.j)) ||
+          (/\bover\s*$/.test(text.slice(0, q.i)) && tokens.findLast((a) => a.j <= q.i)?.kind === 'coffee'))
+      )
+        q.type = 'sip';
       if (q.type === 'delay') {
         const prior = tokens.findLast((a) => a.j <= q.i);
         if (
@@ -446,6 +456,7 @@
       amount = f.minutes / 60;
       duration = undefined;
     } else if (kind === 'coffee' || kind === 'water') {
+      if (kind === 'coffee') duration = f.sip;
       if (f.cups != null && (f.mg != null || f.ml != null)) throw new RangeError('quantity');
       amount = f.mg ?? f.ml;
       if (amount == null) {

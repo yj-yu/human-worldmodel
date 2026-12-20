@@ -6,7 +6,7 @@
   const D = S.Dynamics,
     V = S.WorldView,
     { btn, icon } = V,
-    { treadmill: cvx, meal, external, gas, exercise, ergometer, heat } = S.Studies;
+    { treadmill: cvx, meal, external, gas, exercise, ergometer, heat, coffee } = S.Studies;
   const digits = (n) => n.toFixed(2).replace('-', '−');
   const signed = (n) => (n > 0 ? '+' : '') + digits(n);
   const pct = (n, d) => Number(((100 * n) / d).toFixed(1)) + '%';
@@ -32,20 +32,25 @@
       activity: t('운동별', 'Activity'),
       bike: t('자전거', 'Cycling'),
       heat: t('더위', 'Heat'),
+      coffee: t('커피', 'Coffee'),
     };
     let cadence = false,
       power = 100,
       measure = 'demand';
-    let showSweat = false;
-    let view = ['evap', 'ceiling', 'sweat'].includes(metric)
-      ? 'heat'
-      : cycling
-        ? 'bike'
-        : ['glucose', 'insulin', 'gut'].includes(metric)
-          ? 'meal'
-          : ['breaths', 'oxygen'].includes(metric)
-            ? 'gas'
-            : 'pulse';
+    let showSweat = false,
+      longCoffee = false;
+    let view =
+      metric === 'caffeine'
+        ? 'coffee'
+        : ['evap', 'ceiling', 'sweat'].includes(metric)
+          ? 'heat'
+          : cycling
+            ? 'bike'
+            : ['glucose', 'insulin', 'gut'].includes(metric)
+              ? 'meal'
+              : ['breaths', 'oxygen'].includes(metric)
+                ? 'gas'
+                : 'pulse';
     const cohorts = { ...meal, ...external };
     const breakfasts = {
       all: t('전체', 'All'),
@@ -494,7 +499,67 @@
    <p>${lower}</p>
    ${isGas ? '<p class="w-study-source">Molina Arias et al. (2026) · AGH · DOI 10.58032/AGH/D5WLM0 · CC BY 4.0</p>' : '<p class="w-study-source">Reiss &amp; Stricker · PAMAP2 · UCI · DOI 10.24432/C5NW2H</p>'}`;
     }
+    function coffeeData() {
+      const { minutes, n, dose, mass, standard, fast, observed } = coffee;
+      const end = longCoffee ? 720 : 120;
+      const profile = (ka) =>
+        Array.from({ length: end + 1 }, (_, m) => D.caffeine(m, dose, mass, 5, ka, coffee.sip));
+      const obs = minutes.map((m, i) => [m, observed[i]]).filter(([m]) => m > 0 && m <= end);
+      const ticks = longCoffee ? [0, 180, 360, 540, 720] : [0, 30, 60, 90, 120];
+      const hr = t('시간', ' h');
+      const measured = t('채혈 평균', 'Mean plasma'),
+        regular = t('기본', 'Default'),
+        rapid = t('빠른 흡수', 'Faster');
+      return `${label(t('커피 한 잔 뒤의 혈장 카페인', 'Plasma caffeine after coffee'), 'Chiang Mai · ' + people(n) + ' · mg/L')}
+        <p>${t('공복 상태의 젊은 남성이 1분 안에 커피 180mL를 마셨습니다. 주황색 점은 논문에 실린 혈장 농도 평균이고, 두 선은 참가자들의 평균 체중을 적용한 모의값입니다.', 'Young men drank 180 mL of coffee within one minute after fasting. Compare the published group means with two curves at the mean weight.')}</p>
+        <div class="w-row w-study-side"><span>${mass} kg · ${dose} mg</span><div class="w-switch">${chip('coffee-early', '2' + hr, !longCoffee)}${chip('coffee-day', '12' + hr, longCoffee)}</div></div>
+        <div class="w-study-key"><span>${measured}</span><span>${regular} · 2.2/h</span><span>${rapid} · 6/h</span></div>
+        ${chart(
+          profile(2.2),
+          obs,
+          ticks.map((m) => [m, longCoffee ? m / 60 + hr : mins(m)]),
+          0,
+          3,
+          undefined,
+          t('카페인 농도, 단위 mg/L. 아래 표에 수치가 있습니다.', 'Caffeine in mg/L. See table for values.'),
+          profile(6),
+        )}
+        ${table(
+          [t('12시간 비교', 'Over 12 h'), t('논문', 'Study'), regular, rapid],
+          [
+            [t('평균 절대오차', 'MAE') + ' · mg/L', '—', digits(standard.mae), digits(fast.mae)],
+            [t('누적 노출', 'AUC') + ' · mg·h/L', digits(coffee.auc), digits(standard.auc), digits(fast.auc)],
+            [t('최고점 시각', 'Peak time') + ' · min', coffee.time, standard.time, fast.time],
+          ],
+        )}
+        <p>${t('이 자료를 보고 흡수 속도 상수 6/h를 골랐습니다. 10개 채혈 시점의 평균 절대오차는 줄었지만 누적 노출량의 오차는 늘었습니다. 개인별 오차나 다른 음료의 결과는 알 수 없습니다.', '6/h was selected on this curve. It reduced error at the ten sampling times but increased the overestimate of total exposure. Individual errors and other beverages remain uncertain.')}</p>
+        <details><summary>${t('시간별 농도와 계산 기준', 'Sample times and methods')}</summary>
+         ${table(
+           ['min', measured, regular, rapid],
+           minutes
+             .slice(1)
+             .map((m, i) => [
+               m,
+               digits(observed[i + 1]),
+               digits(standard.points[i + 1]),
+               digits(fast.points[i + 1]),
+             ]),
+         )}
+         <p>${t('반감기는 모두 5시간입니다. 누적 노출량은 채혈 시점 사이를 직선으로 이어 계산했습니다. 논문 표의 최고점 시각은 개인별 최고점 시각의 평균이라 집단 곡선의 최고점과 다를 수 있습니다.', 'Both half-lives are 5 h. AUC uses trapezoids at the study times. Mean individual peak time in the paper can differ from the peak time of the group curve.')}</p>
+        </details>
+        <p>${t('3D에서는 현재 설정과 같은 양을 유지하고, 마시는 시간만 1분과 20분으로 바꿉니다. 20분 쪽은 모의 조건입니다.', 'Replay uses your profile and the same dose over 1 or 20 minutes. The 20-minute drink is hypothetical.')}</p>
+        <small>Teekachunhatean et al. 2013 · 10.1155/2013/147238 · CC BY 3.0 · ${t('그림 2와 표 1 재분석', 'adapted Figure 2 and Table 1')}</small>`;
+    }
     function footer() {
+      if (view === 'coffee')
+        return (
+          btn(
+            'study-apply',
+            t('마시는 시간 3D 비교', 'Compare drinking times'),
+            icon('cube') + t('1분과 20분 비교', '1 vs 20 min'),
+            'w-primary w-replay',
+          ) + btn('dismiss', t('닫기', 'Close'), '', 'w-inline')
+        );
       if (view === 'heat')
         return (
           btn('study-apply', t('22°C와 3D 비교', 'Compare with 22°C'), '', 'w-primary w-replay') +
@@ -542,10 +607,11 @@
       return `<div class="w-study-tabs">${Object.entries(choices)
         .map(([k, v]) => chip('tab-' + k, v, view === k))
         .join('')}</div>
-  <section class="w-study" aria-label="${choices[view]}">${view === 'heat' ? chamberData() : view === 'bike' ? cyclingData() : view === 'pulse' ? pulse() : view === 'meal' ? meals() : view === 'trial' ? trial() : paired(view === 'gas')}</section>`;
+  <section class="w-study" aria-label="${choices[view]}">${view === 'coffee' ? coffeeData() : view === 'heat' ? chamberData() : view === 'bike' ? cyclingData() : view === 'pulse' ? pulse() : view === 'meal' ? meals() : view === 'trial' ? trial() : paired(view === 'gas')}</section>`;
     }
     function command(k, dialog) {
       if (k.startsWith('study-tab-')) view = k.slice(10);
+      else if (k === 'study-coffee-day' || k === 'study-coffee-early') longCoffee = k === 'study-coffee-day';
       else if (k === 'study-heat-loss' || k === 'study-heat-flux') showSweat = k === 'study-heat-loss';
       else if (k.startsWith('study-protocol-')) index = +k.slice(15);
       else if (k === 'study-knoxville' || k === 'study-stockholm') {
@@ -583,6 +649,10 @@
       dialog.querySelector('#w-meal-compare').innerHTML = mealPoint();
     }
     function replay() {
+      if (view === 'coffee') {
+        const drink = (duration) => D.makeEvent('coffee', 0, { amount: coffee.dose, duration });
+        return { events: [drink(20)], pinned: [drink(1)], signal: 'caffeine' };
+      }
       if (view === 'heat') {
         const events = [];
         heat.stages.forEach(({ power, temperature, humidity }, i) => {

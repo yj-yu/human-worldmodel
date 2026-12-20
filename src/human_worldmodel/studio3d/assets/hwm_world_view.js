@@ -82,6 +82,8 @@
     insulin: pair('인슐린', 'Insulin'),
     gut: pair('위·장 탄수화물', 'Gut carbohydrate'),
     caffeine: pair('카페인 농도', 'Caffeine level'),
+    caffeineHalf: pair('카페인 반감기', 'Caffeine half-life'),
+    caffeineRate: pair('카페인 흡수 속도 상수', 'Caffeine absorption rate'),
     pressure: pair('수면 압력', 'Sleep pressure'),
     sweat: pair('추가 발한량', 'Extra sweat'),
     evap: pair('증발 냉각 필요량', 'Cooling demand'),
@@ -157,8 +159,8 @@
       'Available carbohydrate remaining in the stomach and intestine. Declared fiber is excluded.',
     ),
     caffeine: pair(
-      '반감기 5시간을 가정한 혈장 농도입니다. 대사 차이와 상호작용은 계산하지 않습니다.',
-      'Estimated plasma level using a five-hour half-life. Interactions and individual metabolism are omitted.',
+      '가정한 반감기와 흡수 속도로 계산한 혈장 농도입니다. 상호작용과 개인의 실제 대사 속도는 알 수 없습니다.',
+      'Estimated plasma concentration for the chosen half-life and absorption rate. No interactions or individual metabolism inferred.',
     ),
     pressure: pair(
       '깨어 있는 동안 쌓이는 모의 수면 압력입니다. 집중력이나 피로도를 측정할 수 없습니다.',

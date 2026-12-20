@@ -275,6 +275,30 @@ The paired change in Ereq MAE was −27.23 W (95% participant bootstrap interval
 
 The interactive replay uses arithmetic mean temperature, RH and power for each stage, 1 m/s air speed and the current profile. The reference retains all activity and drinks at 22°C, 50% RH, 1 m/s. A trajectory computed for average inputs can differ from the published panel, which averages the individual simulations.
 
+## Oral coffee and time to peak
+
+[Teekachunhatean et al. (2013)](https://doi.org/10.1155/2013/147238), [Figure 2 and Table 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC3603218/) © 2013 Teekachunhatean et al., [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). We digitize only the oral coffee arm (CC, triangle markers). Eleven fasted young men drank 180 mL of coffee with milk and sugar within 1 min. The assay gave 96.34 mg caffeine on average. The mean body mass was 58.86 kg. This is an aggregate comparison. No participant-level concentration series are available.
+
+```sh
+"$work/env/bin/python" -m pip install 'pypdf==6.21.4'
+curl --fail --location --output "$work/coffee.pdf" 'https://pmc-oa-opendata.s3.amazonaws.com/PMC3603218.1/PMC3603218.1.pdf'
+"$work/env/bin/python" tools/evidence/coffee.py "$work/coffee.pdf"
+```
+
+[coffee.py](coffee.py) checks the PDF digest and axes, then uses the vector path endpoints for the ten post-dose samples at 10, 20, 30, 40, 60, 90, 120, 240, 480 and 720 min. The x coordinates must agree within half a minute. A linear trapezoid sum from baseline zero through 12 h is 13.034 mg·h/L, close to 13.05 in Table 1. The 1-minute drinking interval approximates the study's upper time bound. Caffeine half-life is set to 5 h in both runs. We tested several absorption rates on this **same curve** and chose 6/h as an illustrative faster setting. The default remains 2.2/h.
+
+| Quantity | Study | Default | Faster |
+|---|---:|---:|---:|
+| Mean absolute difference at 10 times, mg/L | — | 0.348 | 0.134 |
+| Signed difference, mg/L | — | −0.157 | +0.124 |
+| 0–12 h exposure on the same sampling grid, mg·h/L | 13.05 | 14.51 | 14.67 |
+| Peak concentration, mg/L | 2.47 | 2.07 | 2.28 |
+| Peak time, min | 26.4 | 81 | 39 |
+
+Observed peaks are means of individual maxima and their times. Predicted peaks use the maximum of the one-minute trace at the mean weight. These summaries need not coincide even for a correct group curve. The higher rate improves the early rise but worsens the already high estimate of total exposure. No individual MAE, confidence interval or clinical accuracy follows from this calculation.
+
+As a cross-check, [White et al. (2016), Table 1](https://doi.org/10.3109/15563650.2016.1146740) studied 160 mg at mean mass 74 kg (24 adults). For cold coffee drunk over 2 minutes, peak time averaged 62 min. Our model gives 81 and 40 min, respectively. For cold coffee over 20 minutes the study mean was 64 min versus 91 and 50 min. Both settings underestimate peak concentration for these conditions. The study did not establish an effect of drinking speed on peak time. [Sadek et al.'s beverage comparison](https://doi.org/10.1089/jcr.2017.0025) reports median peak time 37.5 min for a separate 50.65 mg beverage. Protocols, sampling and participants differ. These checks are descriptive. The interactive 1 vs 20 minute replay uses the same dose and current profile for both, with 20 minutes as a hypothetical contrast to the Chiang Mai protocol.
+
 ## Interactive aggregate views
 
 The **Public data** panel reads [hwm_studies.js](../../src/human_worldmodel/studio3d/assets/hwm_studies.js). Recompute all comparisons and check the embedded values with the verified inputs described above.
@@ -283,7 +307,7 @@ The **Public data** panel reads [hwm_studies.js](../../src/human_worldmodel/stud
 "$work/env/bin/python" tools/evidence/studies.py --cvx "$work" --agh "$work/agh" \
     --pamap "$work/pamap.zip" --cgmacros "$work/CGMacros_dateshifted365.zip" --hall "$work/hall-s6.tsv" \
     --knoxville "$work/cosmed.xlsx" --stockholm "$work/stockholm.xml" --korea "$work/korea.xml" \
-    --peel "$work/sweat.xlsx" --check
+    --peel "$work/sweat.xlsx" --coffee "$work/coffee.pdf" --check
 ```
 
 Omit `--check` only to regenerate the summaries after a reviewed model or dataset change. Calculations run locally and the resulting asset contains only group-level statistics. The UI loads no source archives.
