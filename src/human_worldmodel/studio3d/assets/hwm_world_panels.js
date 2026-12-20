@@ -952,7 +952,7 @@
         }
       } else if (
         active === 'rollout-lab' &&
-        ['roll-template', 'roll-export', 'roll-weight', 'roll-learn-template'].includes(k)
+        ['roll-template', 'roll-export', 'roll-weight', 'roll-learn-template', 'roll-plans'].includes(k)
       ) {
         const file = studyViewer.records(k);
         if (file) save(file.blob, file.name);

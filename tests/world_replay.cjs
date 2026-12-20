@@ -146,3 +146,16 @@ check.equal(compared.length, 25);
 check.ok(compared.slice(1).every((row) => row.includes(',local_linear,F,changed,')));
 check.ok(!compared[0].includes('available_min'));
 check.deepEqual(R.run(sensorData, 10), practice);
+
+check.deepEqual(
+  L.outsideChannels(
+    [
+      [40, 35],
+      [400, 220],
+    ],
+    undefined,
+  ),
+  [],
+);
+check.deepEqual(L.outsideChannels([[40, 34.99]]), [1]);
+check.deepEqual(L.outsideChannels([[39.99, 57]], [[110, 221]]), [0, 1]);

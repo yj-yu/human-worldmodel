@@ -513,6 +513,12 @@
         flags.push(
           t('한 끼 탄수화물 160 g 초과 · 전신 모형 검증 범위 밖', 'Meal over 160 g of carbs · body extrapolation'),
         );
+      const outside = L.outsideChannels(result.a, result.b);
+      if (outside.length)
+        flags.push(
+          t('관측 자료의 허용 범위 밖 예측 · ', 'Forecast beyond the sensor data limits · ') +
+            outside.map((i) => st.l.name(['glucose', 'hr'][i])).join(', '),
+        );
       if (result.outside)
         flags.push(
           t('모의 이력이 훈련 범위를 벗어납니다.', 'The simulated prefix is outside the training range.'),
@@ -730,6 +736,7 @@
         .finally(done);
     }
     function records(k) {
+      if (k === 'roll-plans') return replay.records();
       if (k === 'roll-learn-template')
         return {
           name: 'hwm-sensor-training.csv',

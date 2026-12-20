@@ -4076,3 +4076,168 @@ def test_paired_forecast_learns_only_from_arrived_observations(staged_page):
     assert page.is_hidden("#pr-use")
     page.keyboard.press("Escape")
     page.wait_for_selector("#pp-lab", state="detached")
+
+
+def test_paired_forecast_keeps_proposal_revisions_in_order(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.keyboard.press("p")
+    page.wait_for_selector("#pp-plot-1 svg")
+    page.click("[data-pp-view=train]")
+    page.wait_for_selector("#pr-plot svg")
+    page.click("[data-pn-mode=plans]")
+    assert page.input_value("#pr-cursor") == "0"
+    page.click('[data-pr-signal="1"]')
+    assert page.is_hidden("#pr-use") and page.is_hidden("#pr-open")
+    assert page.is_disabled("#pn-add")
+    assert "예고 없음" in page.inner_text("#pn-summary")
+
+    def say(text):
+        page.fill("#pn-input", text)
+        assert page.is_enabled("#pn-add")
+        return page.inner_text("#pn-preview")
+
+    def finish():
+        page.wait_for_selector('#pn-panel[aria-busy="false"]')
+
+    def save():
+        with page.expect_download() as d:
+            page.click('[data-w="roll-plans"]')
+        return d.value.path().read_text(encoding="utf-8")
+
+    def upload(content):
+        page.set_input_files(
+            "#pn-file",
+            {"name": "plans.csv", "mimeType": "text/csv", "buffer": content.encode()},
+        )
+        finish()
+
+    assert "10:45" in say("45분 뒤 20분 걷기")
+    page.click("#pn-add")
+    finish()
+    first = page.inner_text("#pr-values")
+    assert "걷기 20분" in page.inner_text("#pn-summary")
+    assert "0.0%" in page.inner_text("#pr-n")
+    assert page.locator("#pr-values b").count() == 3
+    assert (
+        page.locator("#pr-values b").nth(0).inner_text()
+        == page.locator("#pr-values b").nth(2).inner_text()
+    )
+    assert (
+        page.locator("#pr-values b").nth(0).inner_text()
+        != page.locator("#pr-values b").nth(1).inner_text()
+    )
+    page.click('[data-pr-min="30"]')
+    assert "미반영" in page.inner_text("#pr-n")
+    page.click('[data-pr-min="60"]')
+    assert page.inner_text("#pr-values") == first
+    page.click("#pn-next")
+    page.fill("#pn-input", "10분 뒤 30분 달리기")
+    assert page.is_disabled("#pn-add") and "겹" in page.inner_text("#pn-preview")
+    page.select_option("#pn-target", "1")
+    assert "11:10" in say("40분 뒤 15분 달리기")
+    page.click("#pn-add")
+    finish()
+    second = page.inner_text("#pr-values")
+    assert "달리기 15분" in page.inner_text("#pn-summary")
+    page.click("#pn-next")
+    page.select_option("#pn-target", "1")
+    page.click("#pn-cancel")
+    finish()
+    page.click("#pn-journal summary")
+    assert page.inner_text("#pn-total") == "3"
+    assert all(s in page.inner_text("#pn-releases") for s in ("취소", "걷기", "달리기"))
+    assert "예고 없음" in page.inner_text("#pn-summary")
+    page.click("#pn-data summary")
+    journal = save()
+    assert journal.splitlines()[1:] == [
+        "-1320,1,1,-1275,walk,20,,,",
+        "-1290,1,2,-1250,run,15,,,",
+        "-1260,1,3,,cancel,,,,",
+    ]
+    page.click("#pn-first")
+    assert page.inner_text("#pr-values") == first
+    assert "취소" not in page.inner_text("#pn-releases")
+    assert "달리기" not in page.inner_text("#pn-releases")
+    assert save().splitlines() == journal.splitlines()[:2]
+    page.click("#pn-next")
+    assert page.inner_text("#pr-values") == second
+    page.click("#pr-last")
+    page.check("#pr-only")
+    assert "2회" in page.inner_text("#pr-count")
+    assert page.locator("#pr-progress rect").count() == 6
+    page.click("#pn-clear")
+    finish()
+    assert page.inner_text("#pn-total") == "0"
+    assert len(save().splitlines()) == 1
+    upload(journal)
+    assert page.inner_text("#pn-total") == "3"
+    upload(journal.replace("walk", "=1+2"))
+    assert page.is_visible("#pn-message.pn-error")
+    assert save() == journal
+    page.click("#pn-first")
+    assert page.inner_text("#pr-values") == first
+    assert "상한" in say("초코파이 한 상자")
+    page.set_viewport_size({"width": 320, "height": 690})
+    page.click("#pn-summary")
+    assert page.locator("#pp-replay").evaluate(
+        "e => e.clientWidth >= e.scrollWidth - 1"
+    )
+    assert page.locator("#pn-panel").evaluate("e => e.clientWidth >= e.scrollWidth - 1")
+    page.click("[data-pn-mode=base]")
+    assert page.is_hidden("#pn-panel")
+    assert page.is_visible("#pr-open")
+    page.click("[data-pn-mode=plans]")
+    assert page.inner_text("#pr-values") == first
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#pp-lab", state="detached")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.keyboard.press("p")
+    page.wait_for_selector("#pp-plot-1 svg")
+    page.click("[data-pp-view=train]")
+    page.wait_for_selector("#pr-plot svg")
+    page.click("[data-pn-mode=plans]")
+    assert page.inner_text("#pn-total") == "0"
+    assert page.input_value("#pn-input") == ""
+    page.click("[data-pn-mode=base]")
+
+    def replace_record(sensors):
+        page.set_input_files(
+            "#pr-file",
+            {"name": "test.csv", "mimeType": "text/csv", "buffer": sensors.encode()},
+        )
+        page.wait_for_selector('#pp-replay[aria-busy="false"]')
+        page.click("[data-pn-mode=plans]")
+        assert page.inner_text("#pn-total") == "0"
+
+    with page.expect_download() as d:
+        page.click('[data-w="roll-learn-template"]')
+    sensors = d.value.path().read_text(encoding="utf-8")
+    replace_record(
+        sensors.replace(",,", ",110,70").replace(
+            "-2700,-2700,110,70", "-2700,-2700,110,120"
+        )
+    )
+    page.click('[data-pr-signal="1"]')
+
+    upload(journal.splitlines()[0] + "\n-2760,1,1,-2715,walk,80,,,\n")
+    page.fill("#pr-cursor", "2")
+    assert float(page.inner_text("#pr-n").split()[1].rstrip("%")) > 0
+    assert "1회" in page.inner_text("#pr-n")
+    assert "120.0" in page.inner_text("#pr-latest")
+    page.click("[data-pn-mode=base]")
+    replace_record(sensors.replace(",,", ",40,35"))
+    upload(journal.splitlines()[0] + "\n-2760,1,1,-2760,run,100,,,\n")
+    page.fill("#pr-cursor", "2")
+    assert page.is_visible("#pr-range") and "40–400" in page.inner_text("#pr-range")
+    page.click("#pn-first")
+    assert page.is_hidden("#pr-range")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#pp-lab", state="detached")

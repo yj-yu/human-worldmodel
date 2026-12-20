@@ -212,6 +212,10 @@
       }),
     );
   }
+  function outsideChannels(...paths) {
+    // Report extrapolation without clipping the predictions or their errors.
+    return [0, 1].filter((k) => paths.some((branch) => branch?.some((row) => !valid(row[k], k))));
+  }
   // This file excludes the input readings. Forecasts may still be sensitive.
   function csv(result) {
     const label = result.policy === 'F' ? 'changed' : result.policy;
@@ -230,5 +234,15 @@
       ].join('\r\n') + '\r\n'
     );
   }
-  S.WorldRollout = Object.freeze({ fromRun, actions, compare, compareLearned, practice, parse, template, csv });
+  S.WorldRollout = Object.freeze({
+    fromRun,
+    actions,
+    compare,
+    compareLearned,
+    practice,
+    outsideChannels,
+    parse,
+    template,
+    csv,
+  });
 })(globalThis.HWMStudio);

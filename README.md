@@ -69,6 +69,8 @@
 
 [활동 중 심박 예측 연구 초안](https://yj-yu.github.io/human-worldmodel/research/pulse.html) · [한국어 해설과 다음 학습 계획](docs/23-pulse-study.md). 2016년 Fitbit 조사의 같은 9개 ID에서 한 시간 뒤 심박 예측 구간은 전체 측정치의 91.2%, 마지막 5분에 300보 이상 기록된 시점의 24.9%를 포함했습니다. **P → 활동 오차 → 계획이 틀리면**에서 미리 말한 일정이 바뀔 때의 가정을 실험해 보세요.
 
+[계획 변경 실험](docs/25-plan-revisions.md) · **P → 학습 → 행동 예고**에서 `45분 뒤 20분 걷기`를 예고하고, 30분 뒤 계획을 미루거나 취소해 보세요. 센서만 쓴 예측, 예고를 그대로 반영한 예측, 이전 오차에서 반영 비율을 학습한 예측을 비교합니다.
+
 [기록이 도착할 때마다 학습하기](docs/24-sensor-replay.md) · **P → 학습**에서 현재 일정으로 만든 가상 하루를 재생하거나, 기기 안에서만 처리하는 CSV를 선택하세요. 앞선 오차를 학습한 모델과 고정 모델의 다음 예측을 비교합니다. [두 공개 자료의 비교](tools/evidence/REPLAY.md)에서는 혈당 오차가 줄었지만 브르노의 심박 개선은 불확실했습니다.
 
 [혈당·심박 공동 예측 연구](tools/evidence/ROLLOUT.md)에서는 브르노의 56명, 22,006개 시점에서 실제 발생한 일정을 공개하면 심박 평균 절대오차가 9.49에서 8.14 bpm으로 줄었습니다. 하지만 60분 심박의 명목 90% 예측 구간은 운동 중 관측의 58.5%만 포함했습니다. [자료와 가중치의 출처](tools/evidence/ROLLOUT.md#source-changes-and-reuse)와 상태별 오차를 함께 확인하세요.
@@ -220,7 +222,7 @@ flowchart TB
 - [ADR-007: 분리형 생물학적 월드모델 코어 및 Zero-PHI 텔레메트리 계약](docs/adr/ADR-007-biological-world-model-core.md)
 - [11. 내부 생물학적 월드모델 코어 설계](docs/11-biological-world-model-blueprint.md) · [12. 동료심사 의학 근거 및 문헌 매트릭스](docs/12-medical-evidence-and-literature-matrix.md) · [13. 학술 시뮬레이션 코어 & ASME V&V 40](docs/13-academic-simulation-and-vv40-protocol.md) · [ATTRIBUTION.md](ATTRIBUTION.md)
 - [14. 전신 상태 시뮬레이션의 계산식과 한계](docs/14-world-state.md) · [공개 데이터 검증 및 재현 방법](tools/evidence/README.md)
-- [15. 문헌과 정정 기록](docs/15-source-index.md) · [16. 사람마다 다른 반응을 학습하는 방법](docs/16-learning-roadmap.md) · [17. 행동·환경·생리를 연결하는 월드 모델](docs/17-action-world-model.md) · [18. 한 시점에서 두 미래 계산하기](docs/18-interventions.md) · [19. 식후 센서 학습과 검증](docs/19-sensor-forecast.md) · [20. 바람과 운동](docs/20-wind.md) · [21. 달리기 자세와 관측](docs/21-running.md) · [22. 두 시간의 혈당과 심박 예측](docs/22-sensor-rollout.md) · [23. 활동 중 심박 예측 연구](docs/23-pulse-study.md) · [24. 시간순 센서 학습](docs/24-sensor-replay.md)
+- [15. 문헌과 정정 기록](docs/15-source-index.md) · [16. 사람마다 다른 반응을 학습하는 방법](docs/16-learning-roadmap.md) · [17. 행동·환경·생리를 연결하는 월드 모델](docs/17-action-world-model.md) · [18. 한 시점에서 두 미래 계산하기](docs/18-interventions.md) · [19. 식후 센서 학습과 검증](docs/19-sensor-forecast.md) · [20. 바람과 운동](docs/20-wind.md) · [21. 달리기 자세와 관측](docs/21-running.md) · [22. 두 시간의 혈당과 심박 예측](docs/22-sensor-rollout.md) · [23. 활동 중 심박 예측 연구](docs/23-pulse-study.md) · [24. 시간순 센서 학습](docs/24-sensor-replay.md) · [25. 계획을 수정하거나 취소하는 실험](docs/25-plan-revisions.md)
 
 ---
 

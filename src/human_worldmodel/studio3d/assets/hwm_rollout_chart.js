@@ -17,8 +17,9 @@
     const hist = result.history.map((pair) => pair[i]);
     const values = (which) => [hist.at(-1), ...result[which].map((pair) => pair[i])];
     const a = values('a'),
-      b = values('b');
-    const all = [...hist, ...a, ...b].filter(Number.isFinite);
+      b = values('b'),
+      c = result.c ? values('c') : null;
+    const all = [...hist, ...a, ...b, ...(c || [])].filter(Number.isFinite);
     const lo = Math.min(...all),
       hi = Math.max(...all);
     const grid = [5, 10, 15, 20, 25, 40, 50, 75, 100, 150, 200, 300].find((g) => g * 3 >= (hi - lo) * 1.08) || 500;
@@ -43,7 +44,7 @@
       `<circle cx="${x(m)}" cy="${y(v)}" r="${r}" fill="${color}" stroke="#0b1b28" stroke-width="1.8"/>`;
     const point = (a, b) => V.pairedValues(keys[i], a, b, 1);
     const { before, after, delta } = point(a[pos], b[pos]);
-    const label = `${l.name(keys[i])}, +${minute} ${l.t('분', 'min')}, A ${before}, B ${after}, B−A ${delta} ${V.unit(keys[i])}`;
+    const label = `${l.name(keys[i])}, +${minute} ${l.t('분', 'min')}, A ${before}, B ${after}, B−A ${delta}${c ? ', C ' + c[pos].toFixed(1) : ''} ${V.unit(keys[i])}`;
     const xm = x(minute);
     const ghost =
       result.held > 0
@@ -69,10 +70,12 @@
         ${hist.map((v, j) => (Number.isFinite(v) ? dots(v, -115 + j * 5, G, 2.45) : '')).join('')}
         ${path(a, 0, A)}
         ${path(b, 0, B, 'stroke-dasharray="5 5"', 2.4)}
+        ${c ? path(c, 0, '#cab5ff', 'stroke-dasharray="1 5"', 2.7) : ''}
         <path d="M${xm} ${top - 4}V${bottom}" stroke="#ecf3ff" opacity=".82"/>
         ${dots(a[0], 0, '#e7f7ff')}
         ${dots(a[pos], minute, A, 5.5)}
         ${dots(b[pos], minute, B, Math.abs(y(b[pos]) - y(a[pos])) > 8 ? 5 : 3.15)}
+        ${c ? `<circle cx="${xm}" cy="${y(c[pos])}" r="7.2" fill="none" stroke="#cab5ff" stroke-width="2"/>` : ''}
       </g>
     </svg>`;
   }

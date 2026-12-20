@@ -23547,3 +23547,220 @@ html[lang='ko'] .inspect-actions button {
     line-height: 1.3;
   }
 }
+/* Action announcements live on the sensor replay clock. */
+#pp-lab .pa-plan {
+  color: #cfbbff;
+}
+#pp-train.pn-planning > :not(#pn-panel, #pn-help, #pr-filter, #pr-performance) {
+  display: none;
+}
+#pp-replay .pr-top {
+  flex-wrap: wrap;
+}
+#pp-replay .pr-time {
+  order: -1;
+}
+#pp-replay #pn-modes {
+  margin-left: auto;
+}
+#pp-replay :is(#pn-modes, .pr-top .pp-pills) button {
+  padding-inline: 10px;
+}
+#pp-lab #pn-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 12px;
+  text-align: left;
+  color: #ebdeff;
+  font-size: 12.5px;
+  background: #21283e;
+  border: 1px solid #4a486b;
+  border-radius: 8px;
+  white-space: normal;
+  min-width: 0;
+}
+#pp-lab #pn-summary::after {
+  content: '›';
+  font-size: 17px;
+  color: #dac7ff;
+  line-height: 1.1;
+}
+#pp-lab #pn-summary:hover {
+  background: #303955;
+}
+#pp-lab #pn-modes [data-pn-mode='plans'][aria-pressed='true'] {
+  background: #3b3559;
+  color: #ebdeff;
+}
+#pp-lab .pr-legend span:nth-child(4)::before {
+  border-color: #cab5ff;
+  border-bottom-style: dotted;
+}
+#pp-lab :is(#pn-panel, #pn-snapshot, #pn-releases) {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+#pp-lab :is(.pn-step, .pn-actions) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#pp-lab :is(.pn-step, .pn-actions) button {
+  flex: 1;
+  padding-inline: 5px;
+}
+#pp-lab .pn-compose {
+  gap: 8px;
+  padding: 11px 12px;
+}
+#pp-lab #pn-target {
+  width: 100%;
+}
+#pp-lab #pn-input {
+  min-height: 58px;
+}
+#pp-lab #pn-preview,
+#pp-lab #pn-message {
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-line;
+  color: #bed2e0;
+}
+#pp-lab #pn-message {
+  color: var(--pa);
+}
+#pp-lab :is(#pn-preview, #pn-message).pn-error {
+  color: #ffba95;
+}
+#pp-lab #pn-date {
+  color: #d7c5ff;
+}
+#pp-lab #pn-snapshot {
+  gap: 5px;
+  padding: 2px 2px 5px;
+}
+#pp-lab #pn-snapshot > div {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 12.5px;
+}
+#pp-lab #pn-snapshot small {
+  color: #d6c5ff;
+  white-space: nowrap;
+}
+#pp-lab #pn-releases {
+  max-height: 192px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+#pp-lab #pn-releases > div {
+  display: grid;
+  gap: 3px;
+  padding: 4px 0;
+  font-size: 12.5px;
+}
+#pp-lab #pn-data code {
+  display: block;
+  color: var(--pa);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  font-size: 12px;
+  background: #0a1e2b;
+  padding: 7px;
+  border-radius: 7px;
+}
+#pp-lab #pr-filter {
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #c8dce9;
+}
+#pp-lab #pr-only {
+  accent-color: var(--pa);
+}
+#pp-lab #pr-key {
+  gap: 4px 14px;
+}
+#pp-lab #pr-key span {
+  font-size: 12px;
+}
+#pp-lab .pr-heading {
+  flex-wrap: wrap;
+}
+@media (min-width: 911px) and (max-width: 1090px) {
+  #pp-replay .pr-time {
+    gap: 2px;
+    align-items: start;
+    flex-direction: column;
+  }
+  #pp-replay :is(#pn-modes, .pr-top .pp-pills) button {
+    padding-inline: 7px;
+  }
+  #pp-replay #pn-modes {
+    margin-left: 0;
+  }
+  #pp-replay .pr-top {
+    gap: 4px;
+  }
+}
+@media (max-width: 660px) {
+  #pp-replay .pr-time {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+  #pp-replay #pn-modes {
+    margin-left: 0;
+  }
+  #pp-replay :is(#pn-modes, .pr-top .pp-pills) button {
+    padding-inline: 8px;
+  }
+  #pp-lab #pr-key {
+    gap: 4px 9px;
+  }
+  #pp-lab #pr-key span {
+    font-size: 11.5px;
+  }
+  #pp-lab #pr-key span::before {
+    width: 12px;
+  }
+}
+@media (max-width: 390px) {
+  #pp-replay .pr-top {
+    gap: 5px;
+  }
+  #pp-replay :is(#pn-modes, .pr-top .pp-pills) button {
+    padding-inline: 5px;
+    font-size: 11.5px;
+  }
+  #pp-replay #pn-modes {
+    flex: 0;
+  }
+  #pp-lab #pr-key span {
+    gap: 4px;
+  }
+}
+@media (max-width: 359px) {
+  #pp-replay #pn-modes {
+    flex: 1;
+  }
+  #pp-replay .pr-top .pp-pills:last-child {
+    flex: 1;
+    min-width: 100%;
+  }
+  #pp-replay :is(#pn-modes, .pr-top .pp-pills) button {
+    flex: 1;
+    font-size: 12px;
+  }
+}
+#pp-lab #pr-range {
+  color: #ffcb96;
+  border-left: 2px solid var(--pb);
+  padding: 1px 0 1px 8px;
+}

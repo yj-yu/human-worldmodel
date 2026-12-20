@@ -172,3 +172,11 @@ def test_browser_proposals_without_network():
         check=True,
         timeout=45,
     )
+
+
+def test_plan_ledger_versions_and_atomic_changes():
+    subprocess.run(
+        ["node", str(Path(__file__).with_name("world_plan_ledger.cjs"))],
+        check=True,
+        timeout=45,
+    )

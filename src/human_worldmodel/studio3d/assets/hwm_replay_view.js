@@ -21,14 +21,15 @@
   function markup(t) {
     return `<div id="pp-replay" hidden>
     <div class="pa-head">
-     <div><small id="pr-caption"></small><h3>${t('도착한 기록으로 다시 예측', 'Learn as readings arrive')}</h3></div>
+     <div><small id="pr-caption"></small><h3 id="pr-headline">${t('도착한 기록으로 다시 예측', 'Learn as readings arrive')}</h3></div>
      <div class="pp-pills" role="group" aria-label="${t('센서', 'Sensor')}">
       <button type="button" data-pr-signal="0">${t('혈당', 'Glucose')}</button>
       <button type="button" data-pr-signal="1">${t('심박', 'Pulse')}</button>
      </div>
     </div>
     <div class="pp-box pr-transport">
-     <div class="pp-row">
+     <div class="pp-row pr-top">
+      ${S.PlanView.modes(t)}
       <div class="pr-time"><strong id="pr-time"></strong> <small id="pr-position"></small></div>
       <div class="pp-pills" role="group" aria-label="${t('예측 시점', 'Forecast horizon')}">
        ${periods.map((h) => `<button type="button" data-pr-min="${h}">${h}${t('분', ' min')}</button>`).join('')}
@@ -40,12 +41,14 @@
        ${fragment('last', t('끝으로', 'Latest'))}
      </div>
     </div>
+    <button type="button" id="pn-summary" hidden></button>
     <div id="pr-info" role="status" hidden></div>
     <div id="pr-content" hidden>
      <div id="pr-issued"><div class="pp-row pr-heading"><strong id="pr-forecast"></strong><small id="pr-n"></small></div>
      <div class="pa-big" id="pr-values"></div>
+     <small id="pr-range" hidden></small>
      <div id="pr-plot"></div>
-     <div class="pr-legend"><span>${t('도착한 기록', 'Received')}</span><span>A　${t('고정 모델', 'Frozen')}</span><span>B　${t('기록 학습', 'Adapted')}</span></div>
+     <div class="pr-legend" id="pr-key"></div>
      </div>
      <div class="pr-check">
       <div class="pp-row"><strong>${t('그때까지 채점한 예측', 'Resolved forecasts')}</strong><small id="pr-count"></small></div>
@@ -59,7 +62,7 @@
   }
   function controls(t, origin) {
     const name = t('빈 양식', 'Template');
-    return `<h3>${t('학습할 기록', 'Training history')}</h3>
+    return `${S.PlanView.controls(t)}<h3>${t('학습할 기록', 'Training history')}</h3>
    <div class="pp-box">
     <div class="pp-row"><strong id="pr-kind"></strong><small id="pr-duration"></small></div>
     <p id="pr-description"></p>
@@ -80,7 +83,9 @@
     <code>-60,-60,106,<br>-60,-40,,72</code>
     <small>${t('혈당', 'Glucose')} 40–400 mg/dL · ${t('심박', 'Pulse')} 35–220 bpm · UTF-8 ≤ 512 KiB</small>
    </details>
+   <label id="pr-filter" hidden><input type="checkbox" id="pr-only"> ${t('목표 시각까지 예고가 있었던 예측만 채점', 'Show scores only for forecasts with plans by the target')}</label>
    <div id="pr-performance"></div>
+   ${S.PlanView.help(t)}
    <div id="pr-connect" class="pp-box" hidden>
     <b>${t('최근 기록으로 두 미래 비교', 'Compare plans with this history')}</b>
     <p>${t('마지막 시점의 관측과 보정을 A와 B에 같이 씁니다. 이전 행동은 숨기고, 미래 일정은 비교 화면을 따릅니다. 행동별 효과를 새로 학습하지 않습니다.', 'Both paths use the last readings and the same correction. Past logs are hidden. Future plans come from Compare. The effect of an action is unchanged.')}</p>
@@ -95,16 +100,17 @@
    </details>`;
   }
 
-  function performancePlot(rows, now, el, t) {
+  function performancePlot(rows, now, el, t, methods) {
     const w = Math.max(250, el.clientWidth),
       h = Math.max(82, el.clientHeight);
     if (!rows.length) return '';
-    const part = rows.slice(w > 460 ? -36 : -18);
+    const triple = methods.length === 3;
+    const part = rows.slice(w > 460 ? (triple ? -28 : -36) : triple ? -14 : -18);
     const size = (w - 54) / part.length,
       bottom = h - 22;
     const left = (i) => 34 + size * i;
     const value = (r, key) => Math.abs(r[key] - r.observed);
-    const peak = Math.max(1, ...part.flatMap((r) => [value(r, 'fixed'), value(r, 'linear')]));
+    const peak = Math.max(1, ...part.flatMap((r) => methods.map((m) => value(r, m))));
     const interval = peak < 8 ? 1 : peak < 25 ? 5 : peak < 65 ? 10 : 20;
     const max = interval * Math.ceil(peak / interval);
     const y = (v) => bottom - ((bottom - 10) * v) / max;
@@ -113,17 +119,17 @@
     const tick = (i) => stamp(part[i].available, now);
     const bars = part
       .map((r, i) =>
-        ['fixed', 'linear']
+        methods
           .map((k, j) => {
             const a = left(i) + size * 0.5,
-              dx = Math.min(12, size * 0.4),
+              dx = Math.min(12, (size * 0.8) / methods.length),
               v = value(r, k);
-            return `<rect x="${j ? a + 0.4 : a - dx - 0.4}" width="${dx}" height="${bottom - y(v)}" y="${y(v)}" rx="${Math.min(1.5, dx * 0.22)}" fill="${j ? '#ffb17d' : '#67e6ce'}" opacity="${i === part.length - 1 ? 1 : 0.83}"/>`;
+            return `<rect x="${a + (j - methods.length / 2) * dx + 0.3}" width="${dx - 0.6}" height="${bottom - y(v)}" y="${y(v)}" rx="${Math.min(1.5, dx * 0.22)}" fill="${['#67e6ce', '#ffb17d', '#cab5ff'][j]}" opacity="${i === part.length - 1 ? 1 : 0.83}"/>`;
           })
           .join(''),
       )
       .join('');
-    return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" role="img" aria-label="${t('최근 고정 모델과 기록 학습의 절대 오차', 'Recent absolute error of frozen and adapted forecasts')}">
+    return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" role="img" aria-label="${t('예측별 최근 절대 오차', 'Recent absolute errors by method')}">
    ${grid(0)}${grid(max)}${max >= 2 && h >= 115 ? grid(max / 2) : ''}
    ${bars}<text x="30" y="${h - 4}">${tick(0)}</text>
    ${part.length > 1 ? `<text x="${w - 8}" y="${h - 4}" text-anchor="end">${tick(part.length - 1)}</text>` : ''}
@@ -140,6 +146,7 @@
     const zero = (source.start + at) % 1440;
     section.innerHTML = controls(t, V.clock(zero));
     let log = null,
+      onlyPlans = false,
       pos = 0,
       h = 60,
       k = 0,
@@ -148,6 +155,14 @@
       busy = false,
       playing = false,
       timer;
+    const plans = S.PlanView.create(el, l, on, signal, stamp, source.person.height, {
+      pause,
+      update,
+      seek(index) {
+        pos = Math.min(log.timeline.length - 1, Math.max(0, index));
+        update();
+      },
+    });
     const point = (title, value, cls) => `<div><span>${title}</span><b class="pa-${cls}">${value}</b></div>`;
     function message(text = '', bad = false) {
       $('message').hidden = !text;
@@ -161,7 +176,7 @@
       $('play').setAttribute('aria-pressed', 'false');
     }
     function toggle() {
-      if (!log || busy) return;
+      if (!log || busy || plans.busy) return;
       if (playing) {
         pause();
         return;
@@ -182,7 +197,10 @@
       }, 650);
     }
     function drawStats(rows, unit) {
-      const complete = rows
+      const planned = plans.active;
+      const methods = planned ? ['history', 'literal', 'weighted'] : ['fixed', 'linear'];
+      const report = planned && onlyPlans ? rows.filter((r) => r.affected) : rows;
+      const complete = report
         .filter((v) => v.observed !== null)
         .sort((a, b) => a.available - b.available || a.at - b.at);
       const n = complete.length;
@@ -197,37 +215,50 @@
         return `<span class="${color}">${label}</span><b class="${color}">${last ? print(last[method]) : '—'}</b><b class="${color}">${n ? mean.toFixed(2) : '—'}</b>`;
       };
       const out = $('performance');
+      $('filter').hidden = !planned;
+      $('only').checked = onlyPlans;
+      const metrics = planned
+        ? stat('A · ' + t('센서만', 'History'), 'history', 'pa-all') +
+          stat('B · ' + t('예고대로', 'Literal'), 'literal', 'pa-high') +
+          stat('C · ' + t('반영률 학습', 'Weighted'), 'weighted', 'pa-plan')
+        : stat(t('직전값 유지', 'Last reading'), 'hold') +
+          stat(t('평균 보정', 'Offset only'), 'offset') +
+          stat('A · ' + t('고정 모델', 'Frozen'), 'fixed', 'pa-all') +
+          stat('B · ' + t('기록 학습', 'Adapted'), 'linear', 'pa-high');
       out.innerHTML = `<div class="pp-row"><h3>${t('채점 결과', 'Performance')}</h3><small>${l.name(keys[k])} · ${unit}</small></div>
       <div class="pr-table">
        <small>${t('예측 방식', 'Forecast')}</small><small>${t('최근 채점한 값', 'Last scored')}</small><small>${t('평균 절대 오차', 'Mean abs. error')}</small>
-       ${stat(t('직전값 유지', 'Last reading'), 'hold')}
-       ${stat(t('평균 보정', 'Offset only'), 'offset')}
-       ${stat('A · ' + t('고정 모델', 'Frozen'), 'fixed', 'pa-all')}
-       ${stat('B · ' + t('기록 학습', 'Adapted'), 'linear', 'pa-high')}
+       ${metrics}
       </div>
-      <div class="pp-row"><span>${t('평균 오차 차이', 'Mean error change')} B−A</span><strong>${n ? diff(average('linear'), average('fixed')) + ' ' + unit : '—'}</strong></div>
-      <small>${t('예측', 'Issued')} ${rows.length} · ${t('마지막 값 누락', 'Final bin missing')} ${gaps} · ${t('이력 부족', 'Short history')} ${short}</small>`;
+      <div class="pp-row"><span>${t('평균 오차 차이', 'Mean error change')} ${planned ? 'C' : 'B'}−A</span><strong>${n ? diff(average(methods.at(-1)), average(methods[0])) + ' ' + unit : '—'}</strong></div>
+      <small>${t('예측', 'Issued')} ${rows.length}${planned ? ' · ' + t('예고 있음 ', 'With plans ') + rows.filter((v) => v.affected).length : ''} · ${t('마지막 값 누락', 'Final bin missing')} ${gaps} · ${t('이력 부족', 'Short history')} ${short}</small>`;
       set('count', n + t('회', ' results') + ' · ' + unit);
       $('progress').hidden = !n;
-      $('progress').innerHTML = performancePlot(complete, log.now, $('progress'), t);
+      $('progress').innerHTML = performancePlot(complete, log.now, $('progress'), t, methods);
       $('latest').innerHTML = last
-        ? `<span>${stamp(last.end, log.now)} ${local ? t('측정', 'measured') : t('모의', 'simulated')} <b>${print(last.observed)}</b></span> <span class="pa-all">A ${print(last.fixed)}</span> <span class="pa-high">B ${print(last.linear)}</span>
+        ? `<span>${stamp(last.end, log.now)} ${local ? t('측정', 'measured') : t('모의', 'simulated')} <b>${print(last.observed)}</b></span> <span class="pa-all">A ${print(last[methods[0]])}</span> <span class="pa-high">B ${print(last[methods[1]])}</span>${planned ? ` <span class="pa-plan">C ${print(last.weighted)}</span>` : ''}
         ${last.available !== last.end ? `<small>${t('도착', 'Received')} ${stamp(last.available, log.now)}</small>` : ''}`
         : t('현재 시각까지 정답이 도착한 예측이 없습니다.', 'No forecast has a known result at this time.');
       set(
         'foot',
-        t(
-          '각 쌍은 측정 한 건의 두 예측 오차입니다. 도착한 값으로만 학습합니다.',
-          'Each pair compares two errors for the same reading. Only received values update the fit.',
-        ),
+        planned
+          ? t(
+              'A는 기록 학습, B는 예고를 모두 반영한 예측입니다. C의 반영률은 계획을 지킬 확률이 아닙니다.',
+              'A uses adapted history. B uses the full proposal. C scales the shift without estimating compliance.',
+            )
+          : t(
+              '각 쌍은 측정 한 건의 두 예측 오차입니다. 도착한 값으로만 학습합니다.',
+              'Each pair compares two errors for the same reading. Only received values update the fit.',
+            ),
       );
     }
 
     function gate() {
+      plans.update(log, pos, busy);
       $('open').disabled = busy;
       $('practice').disabled = !local && !busy;
       for (const control of ['play', 'cursor', 'last'])
-        $(control).disabled = busy || !log || log.timeline.length < 2;
+        $(control).disabled = busy || plans.busy || !log || log.timeline.length < 2;
       $('connect').hidden = !local;
       const current = log?.timeline[pos];
       const latest = current?.at === 0 && current?.frame;
@@ -251,7 +282,7 @@
                     'Personal corrections under changed plans have not been validated.',
                   ),
       );
-      main.setAttribute('aria-busy', String(busy));
+      main.setAttribute('aria-busy', String(busy || plans.busy));
     }
     function update() {
       gate();
@@ -312,25 +343,59 @@
       $('content').hidden = false;
       $('issued').hidden = !f;
       if (!f) {
-        for (const id of ['plot', 'values', 'n', 'forecast']) set(id, '');
+        for (const id of ['plot', 'values', 'n', 'forecast', 'range']) set(id, '');
       } else {
         set('forecast', end + ' · ' + name + ' (' + unit + ')');
-        set('n', t('이전 학습 ', 'Prior updates ') + f.prior[j][k] + t('회', ''));
+        const show = plans.active,
+          branches = show ? plans.forecast(f) : null;
+        const a = show ? branches.history : f.fixed,
+          b = show ? branches.literal : f.linear,
+          c = branches?.weighted;
+        const outside = L.outsideChannels(a, b, c);
+        $('range').hidden = !outside.length;
+        set(
+          'range',
+          outside.length
+            ? t('관측 자료의 허용 범위 밖 예측 · ', 'Forecast beyond the sensor data limits · ') +
+                outside.map((i) => l.name(keys[i]) + ' ' + (i ? '35–220 bpm' : '40–400 mg/dL')).join(' / ')
+            : '',
+        );
+        const prior = branches?.prior?.[j][k] ?? 0;
+        const weight = branches?.weight?.[j][k] ?? 0;
+        set(
+          'n',
+          show
+            ? (branches.first >= 0 && branches.first <= j
+                ? t('반영률 ', 'Weight ') + (weight * 100).toFixed(1) + '%'
+                : t('예고 미반영', 'No action yet')) +
+                ' · ' +
+                prior +
+                t('회', ' updates')
+            : t('이전 학습 ', 'Prior updates ') + f.prior[j][k] + t('회', ''),
+        );
+        const nameA = show ? t('센서만', 'History') : t('고정 모델', 'Frozen');
+        const nameB = show ? t('예고대로', 'Literal') : t('기록 학습', 'Adapted');
+        const nameC = t('반영률 학습', 'Weighted');
         $('values').innerHTML =
-          point('A · ' + t('고정 모델', 'Frozen'), print(f.fixed[j][k]), 'all') +
-          point('B · ' + t('기록 학습', 'Adapted'), print(f.linear[j][k]), 'high') +
-          point(t('보정량', 'Correction') + ' B−A', diff(f.linear[j][k], f.fixed[j][k]), 'gap');
+          point('A · ' + nameA, print(a[j][k]), 'all') +
+          point('B · ' + nameB, print(b[j][k]), 'high') +
+          (show
+            ? point('C · ' + nameC, print(c[j][k]), 'plan')
+            : point(t('보정량', 'Correction') + ' B−A', diff(b[j][k], a[j][k]), 'gap'));
+        $('key').innerHTML = [t('기록', 'Received'), 'A ' + nameA, 'B ' + nameB, ...(show ? ['C ' + nameC] : [])]
+          .map((v) => `<span>${v}</span>`)
+          .join('');
         const plot = $('plot');
         plot.innerHTML = S.RolloutChart.plot(
           l,
-          { a: f.fixed, b: f.linear, history: f.history, held: 0, replay: true },
+          { a, b, c, history: f.history, held: 0, replay: true },
           k,
           h,
           plot.clientWidth,
           plot.clientHeight,
         );
       }
-      drawStats(R.evaluations(log, h, k, frame.at), unit);
+      drawStats(plans.active ? plans.evaluations(h, k) : R.evaluations(log, h, k, frame.at), unit);
     }
     async function load(file) {
       pause();
@@ -351,6 +416,8 @@
         });
         if (stop()) return;
         if (!next?.frames.length) throw new RangeError('coverage');
+        plans.reset();
+        onlyPlans = false;
         log = next;
         local = !!file;
         pos = next.timeline.length - 1;
@@ -391,12 +458,14 @@
     function reset() {
       token++;
       pause();
-      busy = local = false;
+      plans.reset();
+      busy = local = onlyPlans = false;
       log = null;
       pos = 0;
       apply(null);
       for (const id of [
         'plot',
+        'range',
         'values',
         'caption',
         'kind',
@@ -422,7 +491,7 @@
     }
     on(main, 'click', (event) => {
       const b = event.target.closest('button');
-      if (!b || b.disabled) return;
+      if (!b || b.disabled || b.hasAttribute('data-pn-mode') || b.id === 'pn-summary') return;
       if (b === $('play')) return toggle();
       if (b === $('last')) {
         pause();
@@ -430,6 +499,10 @@
       }
       if (b.dataset.prMin) h = +b.dataset.prMin;
       if (b.dataset.prSignal) k = +b.dataset.prSignal;
+      update();
+    });
+    on($('only'), 'change', () => {
+      onlyPlans = $('only').checked;
       update();
     });
     on($('cursor'), 'input', () => {
@@ -471,8 +544,10 @@
         reset();
         message();
       },
+      records: plans.records,
       dispose() {
         pause();
+        plans.reset();
         log = null;
         token++;
         resize.disconnect();
