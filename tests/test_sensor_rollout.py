@@ -159,3 +159,28 @@ def test_torch_agrees_with_portable_cell_and_same_seed():
     y = model.numpy_predict(a, x)
     np.testing.assert_array_equal(y[:, :15], numpy[:, :15])
     assert not np.allclose(y[:, 15:], numpy[:, 15:])
+
+
+def test_release_masks_for_calibration_are_horizon_local():
+    from tools.evidence import rollout_audit as audit
+
+    w = examples()
+    x = w.logs[:, 24:].copy()
+    x[0, 5, 11] = 1
+    a = audit.labels(x)
+    assert list(a[0, 0]) == [0, 2]  # meal and sleep
+    assert list(a[2, 1]) == [0, 0]  # same meal and activity in the endpoint bin
+    assert list(a[2, 2]) == [0, 1]  # activity earlier in the window
+    x[:, 6:, 2:12] = 0
+    np.testing.assert_array_equal(a[:, 0], audit.labels(x)[:, 0])
+    radius = np.arange(6).reshape((3, 2)) + 1
+    q, flag = audit.contextual(np.zeros_like(w.targets), w, a, radius)
+    assert audit.pick(flag, a).all()
+    np.testing.assert_array_equal(
+        audit.pick(q, a), np.broadcast_to(radius, w.targets.shape)
+    )
+    stats, _ = audit.characterize(
+        np.arange(3), np.array([0.0, 2.0, 5.0]), np.array([1.0, 2.0, 4.0])
+    )
+    assert stats["coverage"] == pytest.approx(2 / 3)
+    assert stats["interval_score"] == pytest.approx((2 + 4 + 8 + 20) / 3)

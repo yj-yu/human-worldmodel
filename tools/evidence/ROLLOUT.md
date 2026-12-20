@@ -29,3 +29,18 @@ The 56 people supplied 22,006 eligible origins from 60 sessions. From the same r
 | GRU, future meals delayed 15 min | 11.01 | 8.17 |
 
 The input is the **realized** schedule revealed one bin at a time. Neither unanticipated plans nor free-living counterfactuals were validated. All intervals keep the overlapping training fits fixed and sample people, not forecast times. These are estimates for the source cohort under its measurement coverage.
+
+## Exercise and hidden differences in interval coverage
+
+The [second analysis](ROLLOUT_FOLLOWUP.md) was planned after seeing the marginal and two-hour schedule results. Its [results](rollout_audit.json) are exploratory. The paired difference in schedule benefit between the two methods, (F−H) for GRU minus (F−H) for ridge, was +0.00112 [−0.00206, +0.00421]. This is inconclusive.
+
+| 60-minute forecast | People | Windows | Pooled coverage | Stratified coverage | Pooled total width | Stratified total width |
+|---|---:|---:|---:|---:|---:|---:|
+| Pulse during activity | 54 | 845 | 58.5% | 87.9% | 37.7 bpm | 71.3 bpm |
+| Pulse after activity | 56 | 836 | 75.7% | 88.9% | 37.7 bpm | 54.0 bpm |
+| Pulse during sleep without activity | 56 | 7,211 | 97.5% | 89.8% | 37.7 bpm | 15.2 bpm |
+| Pulse, all windows | 56 | 22,006 | 89.9% | 89.6% | 37.7 bpm | 33.5 bpm |
+| Glucose, meal by endpoint | 56 | 5,133 | 79.6% | 89.8% | 49.1 mg/dL | 67.6 mg/dL |
+| Glucose, all windows | 56 | 22,006 | 90.0% | 90.1% | 49.1 mg/dL | 47.8 mg/dL |
+
+We changed the calibration radii using held-out calibration people. The point predictions did not change. Differences in exercise, meal and sleep coverage offset each other. For 60-minute pulse, the stratified minus pooled mean interval score was −5.98 bpm [−7.04, −4.86]. Width is penalized alongside misses. At 120 minutes, coverage during activity remained **84.5%** even with a 75.1 bpm mean width. That level of uncertainty rules out a reliable individualized reading.
