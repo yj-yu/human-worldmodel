@@ -1,0 +1,2058 @@
+{
+  "120": {
+    "fallback_origins": {
+      "level": 0,
+      "oracle": 0,
+      "recent": 0
+    },
+    "incomplete_recent_at_high": 0,
+    "matched": {
+      "all": {
+        "methods": {
+          "hold": {
+            "coverage": 0.901547,
+            "mae": 11.06592,
+            "score": 72.710974,
+            "width": 52.041667
+          },
+          "level": {
+            "coverage": 0.892564,
+            "mae": 9.630474,
+            "score": 58.999061,
+            "width": 40.875961
+          },
+          "oracle": {
+            "coverage": 0.892574,
+            "mae": 9.630474,
+            "score": 56.613456,
+            "width": 40.262229
+          },
+          "pooled": {
+            "coverage": 0.895735,
+            "mae": 9.630474,
+            "score": 60.057759,
+            "width": 41.403336
+          },
+          "recent": {
+            "coverage": 0.894024,
+            "mae": 9.630474,
+            "score": 60.004978,
+            "width": 41.287437
+          },
+          "scale": {
+            "coverage": 0.892417,
+            "mae": 9.630474,
+            "score": 59.506989,
+            "width": 40.475007
+          }
+        },
+        "origins": 41172,
+        "people": 24,
+        "score_change": {
+          "hold": {
+            "delta": 12.653215,
+            "interval": [
+              10.161402,
+              15.183708
+            ],
+            "lower": 1,
+            "tied": 0
+          },
+          "level": {
+            "delta": -1.058698,
+            "interval": [
+              -2.141184,
+              0.045869
+            ],
+            "lower": 19,
+            "tied": 0
+          },
+          "oracle": {
+            "delta": -3.444303,
+            "interval": [
+              -4.673272,
+              -2.399862
+            ],
+            "lower": 23,
+            "tied": 0
+          },
+          "recent": {
+            "delta": -0.052781,
+            "interval": [
+              -0.275633,
+              0.177522
+            ],
+            "lower": 14,
+            "tied": 0
+          },
+          "scale": {
+            "delta": -0.55077,
+            "interval": [
+              -1.457497,
+              0.323588
+            ],
+            "lower": 14,
+            "tied": 0
+          }
+        }
+      },
+      "candidate_events": 1203,
+      "gap_pp": {
+        "hold": {
+          "delta": -30.512662,
+          "interval": [
+            -38.552301,
+            -22.64148
+          ],
+          "lower": 22,
+          "tied": 0
+        },
+        "level": {
+          "delta": -54.146614,
+          "interval": [
+            -60.987449,
+            -46.871183
+          ],
+          "lower": 24,
+          "tied": 0
+        },
+        "oracle": {
+          "delta": -0.331243,
+          "interval": [
+            -5.913177,
+            5.078575
+          ],
+          "lower": 11,
+          "tied": 0
+        },
+        "pooled": {
+          "delta": -59.985579,
+          "interval": [
+            -66.632287,
+            -53.262199
+          ],
+          "lower": 24,
+          "tied": 0
+        },
+        "recent": {
+          "delta": -59.139148,
+          "interval": [
+            -65.909101,
+            -52.380788
+          ],
+          "lower": 24,
+          "tied": 0
+        },
+        "scale": {
+          "delta": -53.807239,
+          "interval": [
+            -60.389728,
+            -47.416887
+          ],
+          "lower": 24,
+          "tied": 0
+        }
+      },
+      "high": {
+        "methods": {
+          "hold": {
+            "coverage": 0.59642,
+            "mae": 25.286501,
+            "score": 185.477676,
+            "width": 52.041667
+          },
+          "level": {
+            "coverage": 0.351098,
+            "mae": 28.489578,
+            "score": 223.651846,
+            "width": 45.003531
+          },
+          "oracle": {
+            "coverage": 0.889262,
+            "mae": 28.489578,
+            "score": 118.170604,
+            "width": 87.767105
+          },
+          "pooled": {
+            "coverage": 0.295879,
+            "mae": 28.489578,
+            "score": 242.653779,
+            "width": 41.403336
+          },
+          "recent": {
+            "coverage": 0.302633,
+            "mae": 28.489578,
+            "score": 241.020231,
+            "width": 41.66715
+          },
+          "scale": {
+            "coverage": 0.354345,
+            "mae": 28.489578,
+            "score": 231.375762,
+            "width": 44.860461
+          }
+        },
+        "origins": 1200,
+        "people": 24,
+        "score_change": {
+          "hold": {
+            "delta": -57.176103,
+            "interval": [
+              -83.780896,
+              -32.323841
+            ],
+            "lower": 17,
+            "tied": 0
+          },
+          "level": {
+            "delta": -19.001932,
+            "interval": [
+              -25.023722,
+              -12.067376
+            ],
+            "lower": 22,
+            "tied": 0
+          },
+          "oracle": {
+            "delta": -124.483175,
+            "interval": [
+              -151.801178,
+              -98.570942
+            ],
+            "lower": 24,
+            "tied": 0
+          },
+          "recent": {
+            "delta": -1.633548,
+            "interval": [
+              -5.180549,
+              0.90361
+            ],
+            "lower": 15,
+            "tied": 0
+          },
+          "scale": {
+            "delta": -11.278017,
+            "interval": [
+              -19.244733,
+              -3.066686
+            ],
+            "lower": 19,
+            "tied": 0
+          }
+        }
+      },
+      "minimum": 5,
+      "people_with_events": 25
+    },
+    "no_recent_high": {
+      "all": {
+        "methods": {
+          "hold": {
+            "coverage": 0.900663,
+            "mae": 11.068398,
+            "score": 73.048175,
+            "width": 52.130435
+          },
+          "level": {
+            "coverage": 0.891096,
+            "mae": 9.667917,
+            "score": 59.113395,
+            "width": 40.778438
+          },
+          "oracle": {
+            "coverage": 0.8913,
+            "mae": 9.667917,
+            "score": 56.616978,
+            "width": 40.169717
+          },
+          "pooled": {
+            "coverage": 0.894695,
+            "mae": 9.667917,
+            "score": 60.153584,
+            "width": 41.312457
+          },
+          "recent": {
+            "coverage": 0.89291,
+            "mae": 9.667917,
+            "score": 60.100228,
+            "width": 41.202076
+          },
+          "scale": {
+            "coverage": 0.890554,
+            "mae": 9.667917,
+            "score": 59.630508,
+            "width": 40.3226
+          }
+        },
+        "origins": 40724,
+        "people": 23,
+        "score_change": {
+          "hold": {
+            "delta": 12.894591,
+            "interval": [
+              10.35365,
+              15.528936
+            ],
+            "lower": 1,
+            "tied": 0
+          },
+          "level": {
+            "delta": -1.040189,
+            "interval": [
+              -2.164264,
+              0.105315
+            ],
+            "lower": 18,
+            "tied": 0
+          },
+          "oracle": {
+            "delta": -3.536606,
+            "interval": [
+              -4.815916,
+              -2.445468
+            ],
+            "lower": 22,
+            "tied": 0
+          },
+          "recent": {
+            "delta": -0.053356,
+            "interval": [
+              -0.285346,
+              0.188319
+            ],
+            "lower": 13,
+            "tied": 0
+          },
+          "scale": {
+            "delta": -0.523076,
+            "interval": [
+              -1.44484,
+              0.383384
+            ],
+            "lower": 13,
+            "tied": 0
+          }
+        }
+      },
+      "candidate_events": 999,
+      "gap_pp": {
+        "hold": {
+          "delta": -34.136611,
+          "interval": [
+            -42.274796,
+            -26.281532
+          ],
+          "lower": 22,
+          "tied": 0
+        },
+        "level": {
+          "delta": -54.967129,
+          "interval": [
+            -61.762632,
+            -47.54902
+          ],
+          "lower": 23,
+          "tied": 0
+        },
+        "oracle": {
+          "delta": -0.634527,
+          "interval": [
+            -6.653158,
+            5.000776
+          ],
+          "lower": 11,
+          "tied": 0
+        },
+        "pooled": {
+          "delta": -60.609762,
+          "interval": [
+            -67.671367,
+            -53.290552
+          ],
+          "lower": 23,
+          "tied": 0
+        },
+        "recent": {
+          "delta": -60.820122,
+          "interval": [
+            -67.841932,
+            -53.535206
+          ],
+          "lower": 23,
+          "tied": 0
+        },
+        "scale": {
+          "delta": -54.191004,
+          "interval": [
+            -60.643719,
+            -47.801047
+          ],
+          "lower": 23,
+          "tied": 0
+        }
+      },
+      "high": {
+        "methods": {
+          "hold": {
+            "coverage": 0.559297,
+            "mae": 27.122983,
+            "score": 199.450621,
+            "width": 52.130435
+          },
+          "level": {
+            "coverage": 0.341425,
+            "mae": 28.552367,
+            "score": 226.076386,
+            "width": 44.70282
+          },
+          "oracle": {
+            "coverage": 0.884955,
+            "mae": 28.552367,
+            "score": 120.590341,
+            "width": 87.851761
+          },
+          "pooled": {
+            "coverage": 0.288597,
+            "mae": 28.552367,
+            "score": 245.08109,
+            "width": 41.312457
+          },
+          "recent": {
+            "coverage": 0.284709,
+            "mae": 28.552367,
+            "score": 248.139088,
+            "width": 40.853156
+          },
+          "scale": {
+            "coverage": 0.348644,
+            "mae": 28.552367,
+            "score": 235.907375,
+            "width": 44.284092
+          }
+        },
+        "origins": 992,
+        "people": 23,
+        "score_change": {
+          "hold": {
+            "delta": -45.630468,
+            "interval": [
+              -69.09409,
+              -22.484163
+            ],
+            "lower": 16,
+            "tied": 0
+          },
+          "level": {
+            "delta": -19.004703,
+            "interval": [
+              -24.995241,
+              -12.476241
+            ],
+            "lower": 20,
+            "tied": 0
+          },
+          "oracle": {
+            "delta": -124.490748,
+            "interval": [
+              -152.045701,
+              -97.248779
+            ],
+            "lower": 23,
+            "tied": 0
+          },
+          "recent": {
+            "delta": 3.057999,
+            "interval": [
+              1.794226,
+              4.468499
+            ],
+            "lower": 5,
+            "tied": 0
+          },
+          "scale": {
+            "delta": -9.173714,
+            "interval": [
+              -17.023375,
+              -0.984968
+            ],
+            "lower": 17,
+            "tied": 0
+          }
+        }
+      },
+      "minimum": 5,
+      "people_with_events": 25
+    },
+    "overall": {
+      "methods": {
+        "hold": {
+          "coverage": 0.90327,
+          "mae": 11.018301,
+          "score": 72.370563,
+          "width": 52.2
+        },
+        "level": {
+          "coverage": 0.894232,
+          "mae": 9.624164,
+          "score": 58.838088,
+          "width": 41.117217
+        },
+        "oracle": {
+          "coverage": 0.89355,
+          "mae": 9.624164,
+          "score": 56.468319,
+          "width": 40.372701
+        },
+        "pooled": {
+          "coverage": 0.897137,
+          "mae": 9.624164,
+          "score": 59.888892,
+          "width": 41.622893
+        },
+        "recent": {
+          "coverage": 0.895357,
+          "mae": 9.624164,
+          "score": 59.840708,
+          "width": 41.497306
+        },
+        "scale": {
+          "coverage": 0.893952,
+          "mae": 9.624164,
+          "score": 59.416897,
+          "width": 40.784556
+        }
+      },
+      "origins": 41461,
+      "people": 25,
+      "score_change": {
+        "hold": {
+          "delta": 12.48167,
+          "interval": [
+            10.114462,
+            14.961579
+          ],
+          "lower": 1,
+          "tied": 0
+        },
+        "level": {
+          "delta": -1.050804,
+          "interval": [
+            -2.093446,
+            0.006295
+          ],
+          "lower": 20,
+          "tied": 0
+        },
+        "oracle": {
+          "delta": -3.420574,
+          "interval": [
+            -4.626717,
+            -2.413015
+          ],
+          "lower": 24,
+          "tied": 0
+        },
+        "recent": {
+          "delta": -0.048184,
+          "interval": [
+            -0.264205,
+            0.17494
+          ],
+          "lower": 14,
+          "tied": 0
+        },
+        "scale": {
+          "delta": -0.471995,
+          "interval": [
+            -1.35819,
+            0.384617
+          ],
+          "lower": 14,
+          "tied": 0
+        }
+      }
+    },
+    "recent_high": {
+      "all": {
+        "origins": 31611,
+        "people": 4
+      },
+      "candidate_events": 204,
+      "high": {
+        "origins": 185,
+        "people": 4
+      },
+      "minimum": 5,
+      "people_with_events": 16
+    }
+  },
+  "30": {
+    "fallback_origins": {
+      "level": 0,
+      "oracle": 0,
+      "recent": 0
+    },
+    "incomplete_recent_at_high": 0,
+    "matched": {
+      "all": {
+        "methods": {
+          "hold": {
+            "coverage": 0.905108,
+            "mae": 7.646256,
+            "score": 58.018161,
+            "width": 37.304348
+          },
+          "level": {
+            "coverage": 0.899172,
+            "mae": 7.313131,
+            "score": 48.030847,
+            "width": 31.669733
+          },
+          "oracle": {
+            "coverage": 0.898064,
+            "mae": 7.313131,
+            "score": 46.748636,
+            "width": 31.664375
+          },
+          "pooled": {
+            "coverage": 0.899715,
+            "mae": 7.313131,
+            "score": 50.001009,
+            "width": 32.453309
+          },
+          "recent": {
+            "coverage": 0.897419,
+            "mae": 7.313131,
+            "score": 49.692405,
+            "width": 31.878589
+          },
+          "scale": {
+            "coverage": 0.899076,
+            "mae": 7.313131,
+            "score": 47.517523,
+            "width": 30.033756
+          }
+        },
+        "origins": 40858,
+        "people": 23,
+        "score_change": {
+          "hold": {
+            "delta": 8.017152,
+            "interval": [
+              6.154219,
+              10.0671
+            ],
+            "lower": 0,
+            "tied": 0
+          },
+          "level": {
+            "delta": -1.970162,
+            "interval": [
+              -2.850344,
+              -1.114575
+            ],
+            "lower": 19,
+            "tied": 0
+          },
+          "oracle": {
+            "delta": -3.252373,
+            "interval": [
+              -4.503847,
+              -2.155237
+            ],
+            "lower": 23,
+            "tied": 0
+          },
+          "recent": {
+            "delta": -0.308604,
+            "interval": [
+              -0.543291,
+              -0.083555
+            ],
+            "lower": 16,
+            "tied": 0
+          },
+          "scale": {
+            "delta": -2.483487,
+            "interval": [
+              -3.160258,
+              -1.850291
+            ],
+            "lower": 22,
+            "tied": 0
+          }
+        }
+      },
+      "candidate_events": 1184,
+      "gap_pp": {
+        "hold": {
+          "delta": -37.662679,
+          "interval": [
+            -46.137653,
+            -29.648746
+          ],
+          "lower": 23,
+          "tied": 0
+        },
+        "level": {
+          "delta": -48.502847,
+          "interval": [
+            -55.548667,
+            -41.544811
+          ],
+          "lower": 23,
+          "tied": 0
+        },
+        "oracle": {
+          "delta": 1.312087,
+          "interval": [
+            -4.946562,
+            6.548406
+          ],
+          "lower": 7,
+          "tied": 0
+        },
+        "pooled": {
+          "delta": -58.842229,
+          "interval": [
+            -65.7293,
+            -52.01802
+          ],
+          "lower": 23,
+          "tied": 0
+        },
+        "recent": {
+          "delta": -57.041383,
+          "interval": [
+            -63.710427,
+            -50.390679
+          ],
+          "lower": 23,
+          "tied": 0
+        },
+        "scale": {
+          "delta": -50.87456,
+          "interval": [
+            -57.482629,
+            -44.060365
+          ],
+          "lower": 23,
+          "tied": 0
+        }
+      },
+      "high": {
+        "methods": {
+          "hold": {
+            "coverage": 0.528481,
+            "mae": 21.329401,
+            "score": 196.81216,
+            "width": 37.304348
+          },
+          "level": {
+            "coverage": 0.414144,
+            "mae": 24.701427,
+            "score": 218.671235,
+            "width": 37.869039
+          },
+          "oracle": {
+            "coverage": 0.911185,
+            "mae": 24.701427,
+            "score": 121.922353,
+            "width": 88.367801
+          },
+          "pooled": {
+            "coverage": 0.311292,
+            "mae": 24.701427,
+            "score": 243.045146,
+            "width": 32.453309
+          },
+          "recent": {
+            "coverage": 0.327005,
+            "mae": 24.701427,
+            "score": 241.65889,
+            "width": 33.604352
+          },
+          "scale": {
+            "coverage": 0.39033,
+            "mae": 24.701427,
+            "score": 229.950771,
+            "width": 36.957247
+          }
+        },
+        "origins": 1177,
+        "people": 23,
+        "score_change": {
+          "hold": {
+            "delta": -46.232986,
+            "interval": [
+              -63.809541,
+              -27.935755
+            ],
+            "lower": 19,
+            "tied": 0
+          },
+          "level": {
+            "delta": -24.373911,
+            "interval": [
+              -31.38554,
+              -17.875635
+            ],
+            "lower": 22,
+            "tied": 0
+          },
+          "oracle": {
+            "delta": -121.122793,
+            "interval": [
+              -156.211359,
+              -88.035468
+            ],
+            "lower": 23,
+            "tied": 0
+          },
+          "recent": {
+            "delta": -1.386256,
+            "interval": [
+              -4.578062,
+              1.510029
+            ],
+            "lower": 10,
+            "tied": 0
+          },
+          "scale": {
+            "delta": -13.094375,
+            "interval": [
+              -19.939919,
+              -6.523415
+            ],
+            "lower": 18,
+            "tied": 0
+          }
+        }
+      },
+      "minimum": 5,
+      "people_with_events": 25
+    },
+    "no_recent_high": {
+      "all": {
+        "methods": {
+          "hold": {
+            "coverage": 0.905108,
+            "mae": 7.646256,
+            "score": 58.018161,
+            "width": 37.304348
+          },
+          "level": {
+            "coverage": 0.899172,
+            "mae": 7.313131,
+            "score": 48.030847,
+            "width": 31.669733
+          },
+          "oracle": {
+            "coverage": 0.898064,
+            "mae": 7.313131,
+            "score": 46.748636,
+            "width": 31.664375
+          },
+          "pooled": {
+            "coverage": 0.899715,
+            "mae": 7.313131,
+            "score": 50.001009,
+            "width": 32.453309
+          },
+          "recent": {
+            "coverage": 0.897419,
+            "mae": 7.313131,
+            "score": 49.692405,
+            "width": 31.878589
+          },
+          "scale": {
+            "coverage": 0.899076,
+            "mae": 7.313131,
+            "score": 47.517523,
+            "width": 30.033756
+          }
+        },
+        "origins": 40858,
+        "people": 23,
+        "score_change": {
+          "hold": {
+            "delta": 8.017152,
+            "interval": [
+              6.154219,
+              10.0671
+            ],
+            "lower": 0,
+            "tied": 0
+          },
+          "level": {
+            "delta": -1.970162,
+            "interval": [
+              -2.850344,
+              -1.114575
+            ],
+            "lower": 19,
+            "tied": 0
+          },
+          "oracle": {
+            "delta": -3.252373,
+            "interval": [
+              -4.503847,
+              -2.155237
+            ],
+            "lower": 23,
+            "tied": 0
+          },
+          "recent": {
+            "delta": -0.308604,
+            "interval": [
+              -0.543291,
+              -0.083555
+            ],
+            "lower": 16,
+            "tied": 0
+          },
+          "scale": {
+            "delta": -2.483487,
+            "interval": [
+              -3.160258,
+              -1.850291
+            ],
+            "lower": 22,
+            "tied": 0
+          }
+        }
+      },
+      "candidate_events": 790,
+      "gap_pp": {
+        "hold": {
+          "delta": -43.989856,
+          "interval": [
+            -51.951217,
+            -35.852098
+          ],
+          "lower": 23,
+          "tied": 0
+        },
+        "level": {
+          "delta": -53.357159,
+          "interval": [
+            -60.719555,
+            -45.36854
+          ],
+          "lower": 23,
+          "tied": 0
+        },
+        "oracle": {
+          "delta": 0.824135,
+          "interval": [
+            -5.175189,
+            5.893282
+          ],
+          "lower": 8,
+          "tied": 0
+        },
+        "pooled": {
+          "delta": -62.926145,
+          "interval": [
+            -70.234492,
+            -55.345038
+          ],
+          "lower": 23,
+          "tied": 0
+        },
+        "recent": {
+          "delta": -64.849079,
+          "interval": [
+            -71.719302,
+            -57.578625
+          ],
+          "lower": 23,
+          "tied": 0
+        },
+        "scale": {
+          "delta": -56.692565,
+          "interval": [
+            -64.147878,
+            -48.518311
+          ],
+          "lower": 23,
+          "tied": 0
+        }
+      },
+      "high": {
+        "methods": {
+          "hold": {
+            "coverage": 0.46521,
+            "mae": 23.025925,
+            "score": 215.924005,
+            "width": 37.304348
+          },
+          "level": {
+            "coverage": 0.365601,
+            "mae": 25.96995,
+            "score": 235.724526,
+            "width": 37.431567
+          },
+          "oracle": {
+            "coverage": 0.906305,
+            "mae": 25.96995,
+            "score": 123.745591,
+            "width": 88.367801
+          },
+          "pooled": {
+            "coverage": 0.270453,
+            "mae": 25.96995,
+            "score": 260.69943,
+            "width": 32.453309
+          },
+          "recent": {
+            "coverage": 0.248928,
+            "mae": 25.96995,
+            "score": 268.306094,
+            "width": 31.285586
+          },
+          "scale": {
+            "coverage": 0.33215,
+            "mae": 25.96995,
+            "score": 252.080379,
+            "width": 35.362999
+          }
+        },
+        "origins": 783,
+        "people": 23,
+        "score_change": {
+          "hold": {
+            "delta": -44.775425,
+            "interval": [
+              -64.491881,
+              -25.036115
+            ],
+            "lower": 18,
+            "tied": 0
+          },
+          "level": {
+            "delta": -24.974904,
+            "interval": [
+              -33.225795,
+              -17.518258
+            ],
+            "lower": 21,
+            "tied": 0
+          },
+          "oracle": {
+            "delta": -136.953839,
+            "interval": [
+              -174.146315,
+              -100.160833
+            ],
+            "lower": 23,
+            "tied": 0
+          },
+          "recent": {
+            "delta": 7.606663,
+            "interval": [
+              6.399007,
+              8.877913
+            ],
+            "lower": 0,
+            "tied": 0
+          },
+          "scale": {
+            "delta": -8.619051,
+            "interval": [
+              -16.097563,
+              -1.226683
+            ],
+            "lower": 16,
+            "tied": 0
+          }
+        }
+      },
+      "minimum": 5,
+      "people_with_events": 25
+    },
+    "overall": {
+      "methods": {
+        "hold": {
+          "coverage": 0.904366,
+          "mae": 7.617691,
+          "score": 57.625592,
+          "width": 37.2
+        },
+        "level": {
+          "coverage": 0.901745,
+          "mae": 7.266691,
+          "score": 47.662665,
+          "width": 31.785473
+        },
+        "oracle": {
+          "coverage": 0.898001,
+          "mae": 7.266691,
+          "score": 46.491885,
+          "width": 31.535094
+        },
+        "pooled": {
+          "coverage": 0.900987,
+          "mae": 7.266691,
+          "score": 49.619258,
+          "width": 32.434371
+        },
+        "recent": {
+          "coverage": 0.898449,
+          "mae": 7.266691,
+          "score": 49.339695,
+          "width": 31.809723
+        },
+        "scale": {
+          "coverage": 0.900006,
+          "mae": 7.266691,
+          "score": 47.177035,
+          "width": 30.018107
+        }
+      },
+      "origins": 41461,
+      "people": 25,
+      "score_change": {
+        "hold": {
+          "delta": 8.006334,
+          "interval": [
+            6.307474,
+            9.878454
+          ],
+          "lower": 0,
+          "tied": 0
+        },
+        "level": {
+          "delta": -1.956593,
+          "interval": [
+            -2.825934,
+            -1.098208
+          ],
+          "lower": 20,
+          "tied": 0
+        },
+        "oracle": {
+          "delta": -3.127374,
+          "interval": [
+            -4.293251,
+            -2.119928
+          ],
+          "lower": 25,
+          "tied": 0
+        },
+        "recent": {
+          "delta": -0.279563,
+          "interval": [
+            -0.503391,
+            -0.066378
+          ],
+          "lower": 17,
+          "tied": 0
+        },
+        "scale": {
+          "delta": -2.442223,
+          "interval": [
+            -3.104606,
+            -1.809783
+          ],
+          "lower": 23,
+          "tied": 0
+        }
+      }
+    },
+    "recent_high": {
+      "all": {
+        "methods": {
+          "hold": {
+            "coverage": 0.898828,
+            "mae": 7.679606,
+            "score": 57.88999,
+            "width": 36.8
+          },
+          "level": {
+            "coverage": 0.903035,
+            "mae": 7.414158,
+            "score": 47.918671,
+            "width": 32.095881
+          },
+          "oracle": {
+            "coverage": 0.892297,
+            "mae": 7.414158,
+            "score": 46.105006,
+            "width": 31.657007
+          },
+          "pooled": {
+            "coverage": 0.89269,
+            "mae": 7.414158,
+            "score": 50.786911,
+            "width": 32.232939
+          },
+          "recent": {
+            "coverage": 0.890169,
+            "mae": 7.414158,
+            "score": 50.317791,
+            "width": 31.693629
+          },
+          "scale": {
+            "coverage": 0.89438,
+            "mae": 7.414158,
+            "score": 47.675719,
+            "width": 30.07576
+          }
+        },
+        "origins": 34648,
+        "people": 10,
+        "score_change": {
+          "hold": {
+            "delta": 7.103079,
+            "interval": [
+              3.791796,
+              11.248118
+            ],
+            "lower": 0,
+            "tied": 0
+          },
+          "level": {
+            "delta": -2.86824,
+            "interval": [
+              -4.236193,
+              -1.423688
+            ],
+            "lower": 9,
+            "tied": 0
+          },
+          "oracle": {
+            "delta": -4.681906,
+            "interval": [
+              -6.981761,
+              -2.612568
+            ],
+            "lower": 10,
+            "tied": 0
+          },
+          "recent": {
+            "delta": -0.469121,
+            "interval": [
+              -0.7626,
+              -0.162976
+            ],
+            "lower": 9,
+            "tied": 0
+          },
+          "scale": {
+            "delta": -3.111192,
+            "interval": [
+              -4.239317,
+              -2.031066
+            ],
+            "lower": 10,
+            "tied": 0
+          }
+        }
+      },
+      "candidate_events": 394,
+      "gap_pp": {
+        "hold": {
+          "delta": -18.278627,
+          "interval": [
+            -31.730455,
+            -6.494486
+          ],
+          "lower": 8,
+          "tied": 0
+        },
+        "level": {
+          "delta": -42.3752,
+          "interval": [
+            -57.480755,
+            -28.465193
+          ],
+          "lower": 10,
+          "tied": 0
+        },
+        "oracle": {
+          "delta": 0.604088,
+          "interval": [
+            -13.286587,
+            11.165315
+          ],
+          "lower": 3,
+          "tied": 0
+        },
+        "pooled": {
+          "delta": -49.939914,
+          "interval": [
+            -63.597141,
+            -36.203166
+          ],
+          "lower": 10,
+          "tied": 0
+        },
+        "recent": {
+          "delta": -39.280491,
+          "interval": [
+            -54.521331,
+            -25.744511
+          ],
+          "lower": 10,
+          "tied": 0
+        },
+        "scale": {
+          "delta": -38.111018,
+          "interval": [
+            -53.75911,
+            -24.287768
+          ],
+          "lower": 10,
+          "tied": 0
+        }
+      },
+      "high": {
+        "methods": {
+          "hold": {
+            "coverage": 0.716042,
+            "mae": 15.420719,
+            "score": 128.298367,
+            "width": 36.8
+          },
+          "level": {
+            "coverage": 0.479283,
+            "mae": 22.361705,
+            "score": 179.561801,
+            "width": 39.556982
+          },
+          "oracle": {
+            "coverage": 0.898338,
+            "mae": 22.361705,
+            "score": 101.163802,
+            "width": 86.348517
+          },
+          "pooled": {
+            "coverage": 0.39329,
+            "mae": 22.361705,
+            "score": 210.141739,
+            "width": 32.232939
+          },
+          "recent": {
+            "coverage": 0.497364,
+            "mae": 22.361705,
+            "score": 161.248097,
+            "width": 42.775309
+          },
+          "scale": {
+            "coverage": 0.51327,
+            "mae": 22.361705,
+            "score": 159.683258,
+            "width": 45.630556
+          }
+        },
+        "origins": 379,
+        "people": 10,
+        "score_change": {
+          "hold": {
+            "delta": -81.843373,
+            "interval": [
+              -129.027802,
+              -43.309013
+            ],
+            "lower": 10,
+            "tied": 0
+          },
+          "level": {
+            "delta": -30.579938,
+            "interval": [
+              -43.655949,
+              -19.060838
+            ],
+            "lower": 10,
+            "tied": 0
+          },
+          "oracle": {
+            "delta": -108.977938,
+            "interval": [
+              -186.788738,
+              -44.157237
+            ],
+            "lower": 8,
+            "tied": 0
+          },
+          "recent": {
+            "delta": -48.893643,
+            "interval": [
+              -71.087017,
+              -30.486662
+            ],
+            "lower": 10,
+            "tied": 0
+          },
+          "scale": {
+            "delta": -50.458482,
+            "interval": [
+              -75.78895,
+              -28.424614
+            ],
+            "lower": 10,
+            "tied": 0
+          }
+        }
+      },
+      "minimum": 5,
+      "people_with_events": 18
+    }
+  },
+  "60": {
+    "fallback_origins": {
+      "level": 0,
+      "oracle": 0,
+      "recent": 0
+    },
+    "incomplete_recent_at_high": 0,
+    "matched": {
+      "all": {
+        "methods": {
+          "hold": {
+            "coverage": 0.901077,
+            "mae": 9.13784,
+            "score": 65.23894,
+            "width": 44.0
+          },
+          "level": {
+            "coverage": 0.896494,
+            "mae": 8.442076,
+            "score": 53.725957,
+            "width": 36.221865
+          },
+          "oracle": {
+            "coverage": 0.896662,
+            "mae": 8.442076,
+            "score": 52.070598,
+            "width": 35.814486
+          },
+          "pooled": {
+            "coverage": 0.893505,
+            "mae": 8.442076,
+            "score": 55.573531,
+            "width": 36.649055
+          },
+          "recent": {
+            "coverage": 0.895812,
+            "mae": 8.442076,
+            "score": 55.482297,
+            "width": 36.621784
+          },
+          "scale": {
+            "coverage": 0.897642,
+            "mae": 8.442076,
+            "score": 54.170359,
+            "width": 35.548159
+          }
+        },
+        "origins": 40858,
+        "people": 23,
+        "score_change": {
+          "hold": {
+            "delta": 9.665409,
+            "interval": [
+              7.144843,
+              12.326595
+            ],
+            "lower": 2,
+            "tied": 0
+          },
+          "level": {
+            "delta": -1.847574,
+            "interval": [
+              -2.73618,
+              -0.973279
+            ],
+            "lower": 18,
+            "tied": 0
+          },
+          "oracle": {
+            "delta": -3.502934,
+            "interval": [
+              -4.8179,
+              -2.391576
+            ],
+            "lower": 23,
+            "tied": 0
+          },
+          "recent": {
+            "delta": -0.091235,
+            "interval": [
+              -0.257038,
+              0.056684
+            ],
+            "lower": 9,
+            "tied": 0
+          },
+          "scale": {
+            "delta": -1.403173,
+            "interval": [
+              -2.179296,
+              -0.632748
+            ],
+            "lower": 18,
+            "tied": 0
+          }
+        }
+      },
+      "candidate_events": 1189,
+      "gap_pp": {
+        "hold": {
+          "delta": -37.136802,
+          "interval": [
+            -43.262632,
+            -31.303657
+          ],
+          "lower": 23,
+          "tied": 0
+        },
+        "level": {
+          "delta": -53.769672,
+          "interval": [
+            -59.646978,
+            -47.711445
+          ],
+          "lower": 23,
+          "tied": 0
+        },
+        "oracle": {
+          "delta": -1.438999,
+          "interval": [
+            -8.093954,
+            4.536125
+          ],
+          "lower": 10,
+          "tied": 0
+        },
+        "pooled": {
+          "delta": -64.523015,
+          "interval": [
+            -70.658746,
+            -58.508044
+          ],
+          "lower": 23,
+          "tied": 0
+        },
+        "recent": {
+          "delta": -62.160872,
+          "interval": [
+            -68.586635,
+            -55.446036
+          ],
+          "lower": 23,
+          "tied": 0
+        },
+        "scale": {
+          "delta": -52.74653,
+          "interval": [
+            -59.227699,
+            -45.849537
+          ],
+          "lower": 23,
+          "tied": 0
+        }
+      },
+      "high": {
+        "methods": {
+          "hold": {
+            "coverage": 0.529709,
+            "mae": 23.664693,
+            "score": 192.785278,
+            "width": 44.0
+          },
+          "level": {
+            "coverage": 0.358798,
+            "mae": 27.302763,
+            "score": 234.655207,
+            "width": 40.528862
+          },
+          "oracle": {
+            "coverage": 0.882272,
+            "mae": 27.302763,
+            "score": 125.962204,
+            "width": 89.341533
+          },
+          "pooled": {
+            "coverage": 0.248275,
+            "mae": 27.302763,
+            "score": 253.921548,
+            "width": 36.649055
+          },
+          "recent": {
+            "coverage": 0.274203,
+            "mae": 27.302763,
+            "score": 253.962493,
+            "width": 37.045608
+          },
+          "scale": {
+            "coverage": 0.370177,
+            "mae": 27.302763,
+            "score": 238.038398,
+            "width": 41.140416
+          }
+        },
+        "origins": 1182,
+        "people": 23,
+        "score_change": {
+          "hold": {
+            "delta": -61.13627,
+            "interval": [
+              -78.0711,
+              -44.248803
+            ],
+            "lower": 21,
+            "tied": 0
+          },
+          "level": {
+            "delta": -19.266341,
+            "interval": [
+              -27.403788,
+              -10.352914
+            ],
+            "lower": 19,
+            "tied": 0
+          },
+          "oracle": {
+            "delta": -127.959344,
+            "interval": [
+              -156.387127,
+              -99.927839
+            ],
+            "lower": 23,
+            "tied": 0
+          },
+          "recent": {
+            "delta": 0.040944,
+            "interval": [
+              -2.372817,
+              2.353955
+            ],
+            "lower": 12,
+            "tied": 0
+          },
+          "scale": {
+            "delta": -15.883151,
+            "interval": [
+              -23.253346,
+              -8.164402
+            ],
+            "lower": 17,
+            "tied": 0
+          }
+        }
+      },
+      "minimum": 5,
+      "people_with_events": 25
+    },
+    "no_recent_high": {
+      "all": {
+        "methods": {
+          "hold": {
+            "coverage": 0.902363,
+            "mae": 9.065725,
+            "score": 64.495384,
+            "width": 44.0
+          },
+          "level": {
+            "coverage": 0.896447,
+            "mae": 8.45606,
+            "score": 53.309787,
+            "width": 36.265155
+          },
+          "oracle": {
+            "coverage": 0.896622,
+            "mae": 8.45606,
+            "score": 51.548401,
+            "width": 35.801209
+          },
+          "pooled": {
+            "coverage": 0.893643,
+            "mae": 8.45606,
+            "score": 55.168975,
+            "width": 36.654259
+          },
+          "recent": {
+            "coverage": 0.895895,
+            "mae": 8.45606,
+            "score": 55.064642,
+            "width": 36.623366
+          },
+          "scale": {
+            "coverage": 0.897968,
+            "mae": 8.45606,
+            "score": 53.720966,
+            "width": 35.552196
+          }
+        },
+        "origins": 40575,
+        "people": 22,
+        "score_change": {
+          "hold": {
+            "delta": 9.326409,
+            "interval": [
+              6.750152,
+              12.010686
+            ],
+            "lower": 2,
+            "tied": 0
+          },
+          "level": {
+            "delta": -1.859188,
+            "interval": [
+              -2.804976,
+              -0.943384
+            ],
+            "lower": 17,
+            "tied": 0
+          },
+          "oracle": {
+            "delta": -3.620574,
+            "interval": [
+              -4.952338,
+              -2.495594
+            ],
+            "lower": 22,
+            "tied": 0
+          },
+          "recent": {
+            "delta": -0.104333,
+            "interval": [
+              -0.278014,
+              0.045994
+            ],
+            "lower": 9,
+            "tied": 0
+          },
+          "scale": {
+            "delta": -1.448009,
+            "interval": [
+              -2.284703,
+              -0.641985
+            ],
+            "lower": 17,
+            "tied": 0
+          }
+        }
+      },
+      "candidate_events": 924,
+      "gap_pp": {
+        "hold": {
+          "delta": -41.346083,
+          "interval": [
+            -48.088817,
+            -34.72679
+          ],
+          "lower": 22,
+          "tied": 0
+        },
+        "level": {
+          "delta": -58.531458,
+          "interval": [
+            -64.436649,
+            -52.161457
+          ],
+          "lower": 22,
+          "tied": 0
+        },
+        "oracle": {
+          "delta": -2.817284,
+          "interval": [
+            -10.046948,
+            3.718109
+          ],
+          "lower": 10,
+          "tied": 0
+        },
+        "pooled": {
+          "delta": -67.845468,
+          "interval": [
+            -73.798622,
+            -61.80667
+          ],
+          "lower": 22,
+          "tied": 0
+        },
+        "recent": {
+          "delta": -68.166574,
+          "interval": [
+            -74.111294,
+            -62.11888
+          ],
+          "lower": 22,
+          "tied": 0
+        },
+        "scale": {
+          "delta": -57.838397,
+          "interval": [
+            -64.892176,
+            -50.228549
+          ],
+          "lower": 22,
+          "tied": 0
+        }
+      },
+      "high": {
+        "methods": {
+          "hold": {
+            "coverage": 0.488902,
+            "mae": 25.364972,
+            "score": 212.409999,
+            "width": 44.0
+          },
+          "level": {
+            "coverage": 0.311133,
+            "mae": 28.944876,
+            "score": 258.657802,
+            "width": 40.394939
+          },
+          "oracle": {
+            "coverage": 0.868449,
+            "mae": 28.944876,
+            "score": 132.101262,
+            "width": 89.430761
+          },
+          "pooled": {
+            "coverage": 0.215189,
+            "mae": 28.944876,
+            "score": 278.152952,
+            "width": 36.654259
+          },
+          "recent": {
+            "coverage": 0.214229,
+            "mae": 28.944876,
+            "score": 280.681917,
+            "width": 36.302391
+          },
+          "scale": {
+            "coverage": 0.319584,
+            "mae": 28.944876,
+            "score": 261.862693,
+            "width": 40.384139
+          }
+        },
+        "origins": 916,
+        "people": 22,
+        "score_change": {
+          "hold": {
+            "delta": -65.742953,
+            "interval": [
+              -83.873512,
+              -46.984883
+            ],
+            "lower": 20,
+            "tied": 0
+          },
+          "level": {
+            "delta": -19.495151,
+            "interval": [
+              -28.409488,
+              -9.812496
+            ],
+            "lower": 18,
+            "tied": 0
+          },
+          "oracle": {
+            "delta": -146.05169,
+            "interval": [
+              -179.86759,
+              -112.645626
+            ],
+            "lower": 22,
+            "tied": 0
+          },
+          "recent": {
+            "delta": 2.528965,
+            "interval": [
+              1.067491,
+              4.026563
+            ],
+            "lower": 5,
+            "tied": 0
+          },
+          "scale": {
+            "delta": -16.290259,
+            "interval": [
+              -23.888572,
+              -8.572155
+            ],
+            "lower": 18,
+            "tied": 0
+          }
+        }
+      },
+      "minimum": 5,
+      "people_with_events": 25
+    },
+    "overall": {
+      "methods": {
+        "hold": {
+          "coverage": 0.903093,
+          "mae": 9.031882,
+          "score": 64.690218,
+          "width": 44.0
+        },
+        "level": {
+          "coverage": 0.899165,
+          "mae": 8.388216,
+          "score": 53.281709,
+          "width": 36.414919
+        },
+        "oracle": {
+          "coverage": 0.898223,
+          "mae": 8.388216,
+          "score": 51.764915,
+          "width": 35.758668
+        },
+        "pooled": {
+          "coverage": 0.89518,
+          "mae": 8.388216,
+          "score": 55.115722,
+          "width": 36.685012
+        },
+        "recent": {
+          "coverage": 0.897303,
+          "mae": 8.388216,
+          "score": 54.994561,
+          "width": 36.61232
+        },
+        "scale": {
+          "coverage": 0.898837,
+          "mae": 8.388216,
+          "score": 53.740922,
+          "width": 35.617277
+        }
+      },
+      "origins": 41461,
+      "people": 25,
+      "score_change": {
+        "hold": {
+          "delta": 9.574496,
+          "interval": [
+            7.237998,
+            12.034863
+          ],
+          "lower": 2,
+          "tied": 0
+        },
+        "level": {
+          "delta": -1.834014,
+          "interval": [
+            -2.733966,
+            -0.94281
+          ],
+          "lower": 19,
+          "tied": 0
+        },
+        "oracle": {
+          "delta": -3.350807,
+          "interval": [
+            -4.601994,
+            -2.332389
+          ],
+          "lower": 25,
+          "tied": 0
+        },
+        "recent": {
+          "delta": -0.121161,
+          "interval": [
+            -0.28448,
+            0.026045
+          ],
+          "lower": 11,
+          "tied": 0
+        },
+        "scale": {
+          "delta": -1.3748,
+          "interval": [
+            -2.154284,
+            -0.594884
+          ],
+          "lower": 19,
+          "tied": 0
+        }
+      }
+    },
+    "recent_high": {
+      "all": {
+        "origins": 27642,
+        "people": 3
+      },
+      "candidate_events": 265,
+      "high": {
+        "origins": 240,
+        "people": 3
+      },
+      "minimum": 5,
+      "people_with_events": 17
+    }
+  },
+  "counts": {
+    "incomplete_past_rate": 8481,
+    "incomplete_pulse": 2895,
+    "incomplete_steps": 0,
+    "origins": 52837,
+    "past_cgm_rows": 248259,
+    "people": 25,
+    "rate_rows": 22059155,
+    "step_minutes": 1656000,
+    "windows": 41461
+  },
+  "credit": "Uses HUPA-UCM v1, Hidalgo et al., https://doi.org/10.17632/3hbcscwz44.1 (CC BY 4.0), aggregated with new forecasts.",
+  "protocol": "4f3ee20d67884ac02304d2eeb3f1074c5a66e1f2",
+  "reproduced_60": {
+    "all": {
+      "mae": 8.442076,
+      "oracle": {
+        "coverage": 0.898668,
+        "interval_score": 51.6275,
+        "width": 35.876102
+      },
+      "pooled": {
+        "coverage": 0.897432,
+        "interval_score": 55.171195,
+        "width": 36.79817
+      }
+    },
+    "fallback_origins": 0,
+    "high": {
+      "mae": 27.302763,
+      "oracle": {
+        "coverage": 0.898198,
+        "interval_score": 122.154499,
+        "width": 89.571524
+      },
+      "pooled": {
+        "coverage": 0.26935,
+        "interval_score": 252.462194,
+        "width": 36.79817
+      }
+    },
+    "high_origins": 1182,
+    "oracle_gap_pp": {
+      "delta": -0.047048,
+      "interval": [
+        -5.79725,
+        5.207997
+      ],
+      "lower": 9,
+      "tied": 0
+    },
+    "origins": 40858,
+    "people": 23,
+    "pooled_gap_pp": {
+      "delta": -62.808203,
+      "interval": [
+        -69.308573,
+        -56.321729
+      ],
+      "lower": 23,
+      "tied": 0
+    }
+  },
+  "scale_sha256": "44b344746109e7b3e40c1b1895902ce4c91759685c42d09de5f04bb0f2309036",
+  "snapshot": "45713b9d9a1cedcfb2b81ab5520b08bc06d8cee0d6c03f161ca235c0687598bf",
+  "weights": "e0168d7c928e8c64b10d7a0d537e78d8d6e829871a762359ebc8296be73e30af"
+}
