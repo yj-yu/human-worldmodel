@@ -49,6 +49,9 @@
         <li>CGMacros · PhysioNet · DOI 10.13026/3z8q-x658 · DOI 10.1038/s41597-025-05851-7 · CC BY-NC-SA 4.0</li>
         <li>Molina Arias, Ciężarek, Smoleń, Broniec-Wójcik & Zyznawska · AGH (2026) · DOI 10.58032/AGH/D5WLM0 · CC BY 4.0</li>
         <li>Philip et al. · DOI 10.1136/bmjresp-2021-000959 · Chiba et al. · DOI 10.7759/cureus.93367 · Engeroff et al. · DOI 10.1186/s12995-024-00428-3</li>
+        <li>Cho Kim et al. · DOI 10.6084/m9.figshare.14933463.v3 · CC BY 4.0 · ${t('좌심실 평균 형상', 'registered LV means')}</li>
+        <li>Yan et al. · DOI 10.1186/s12933-021-01262-1 · CC BY 4.0 · ${t('그림 3, 표 2 재구성', 'adapted Fig. 3 and Table 2')}</li>
+        <li>Hofrichter et al. · DOI 10.1007/s10554-021-02213-3 · CC BY 4.0 · ${t('표 2 회전각 크기', 'Table 2 rotation magnitudes')}</li>
         <li>Reiss & Stricker · PAMAP2 · UCI · DOI 10.24432/C5NW2H</li>
         <li>CDC/NCHS · NHANES 2021–2023 · DEMO_L, BMX_L, BPXO_L, GLU_L</li>
         <li>CDC/NCHS · NHANES 1999–2004 · CVX, BPX, DEMO</li>
@@ -668,6 +671,10 @@
         show(k, t('피부 지도 · 공개 측정', 'Skin map · Public study'), S.SurfaceMap.markup(l), '', true);
         dialog.classList.add('w-region-dialog');
         studyViewer = S.SurfaceMap.create(dialog, l);
+      } else if (k === 'lv-lab') {
+        show(k, t('좌심실 · 한 번의 박동', 'Left ventricle · One beat'), S.LVLab.markup(l), '', true);
+        dialog.classList.add('w-region-dialog', 'w-lv-dialog');
+        studyViewer = S.LVLab.create(dialog, l, st);
       } else if (k === 'arch-lab') {
         show(k, t('대동맥궁 · 맥파와 유량', 'Aortic arch · Pulse and flow'), S.ArchLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-arch-dialog');
@@ -790,6 +797,12 @@
       } else if (active === 'graph' && k === 'compare-sweat') {
         close();
         a.compareSweat();
+      } else if (active === 'lv-lab' && k === 'lv-time') {
+        const minute = studyViewer.minute();
+        close();
+        a.metric('stroke');
+        a.setTime(minute);
+        $('surface').focus({ preventScroll: true });
       } else if (active === 'trial-lab' && k === 'lab-replay') {
         const workload = studyViewer.replay();
         close();

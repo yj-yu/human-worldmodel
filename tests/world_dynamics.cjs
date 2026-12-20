@@ -406,6 +406,27 @@ for (const bad of [
 
 require('../src/human_worldmodel/studio3d/assets/hwm_prompt.js');
 const { parse } = globalThis.HWMStudio.ScenarioPrompt;
+for (const text of ['심장이 어떻게 뛰는지 보여줘', '좌심실 3D', 'show my beating heart', 'show left ventricle']) {
+  const result = parse(text);
+  assert.equal(result.view, 'lv-lab');
+  assert.equal(result.keep, true);
+  assert.deepEqual(result.events, []);
+}
+const linked = parse('실내 자전거 100W로 10분 타고 5분 후 좌심실 단면');
+assert.equal(linked.view, 'lv-lab');
+assert.equal(linked.inspect, 15);
+assert.equal(linked.events[0].at, 0);
+assert.equal(linked.focus, 'stroke');
+assert.equal(parse('walk 8 minutes then show left ventricle after 2 min').inspect, 10);
+assert.equal(parse('뛰면 심장이 어떻게 돼?').events[0].kind, 'run');
+for (const q of [
+  '커피 한 잔 마시고 심장이 빨리 뛰어',
+  '좌심실 박출률이 얼마야',
+  'heart failure after cycling',
+  'coffee and irregular heartbeat',
+]) {
+  assert.equal(parse(q).error, 'unsupported');
+}
 function matches(prompt, expected, focus, start = 480) {
   const result = parse(prompt);
   assert.ok(result.ok, prompt + ': ' + result.error);

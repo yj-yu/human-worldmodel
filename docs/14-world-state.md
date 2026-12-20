@@ -32,6 +32,19 @@ Swap interchanges A and B. **Keep A/B** retains A while editing B again. **Apply
 
 **Lens controls.** Press L or select the lens icon. Choose one of the eight tissues. Use the target button to center on a representative landmark. Drag within the rim or use the arrow keys to move it, drag outside to orbit and tap to select a structure. The magnification button cycles from 1× to 4×. The adjacent controls adjust the diameter. An independent orthographic camera follows the same pose and simulated state. At the viewport edge it keeps the full rim visible while sampling the intended ray. Sparse tissues retain faint anatomical landmarks. Color coding continues to use the whole-body signal for each layer. Press Escape to close the lens.
 
+### Left ventricle
+
+Press **H** outside text fields, select **Ventricular beat** below heart rate, stroke volume or cardiac output, or open **Layers → Ventricle**. “심장이 어떻게 뛰는지 보여줘” inspects the existing minute without scheduling a run. “실내 자전거 100W로 10분 타고 5분 후 좌심실 단면” opens the chamber at minute 15. The scenario clock pauses while the beat is open.
+
+Drag to orbit and pinch or use +/− to zoom. Switch between the cutaway, outer wall and a solid cast of the blood pool. The turquoise line and the short-axis inset use the same plane. Its position runs from the base towards the apex, relative to the current long-axis length. The area in cm² is the inner contour of the complete chamber even when the rendering hides a sector of wall. The scale bar is in the projection plane. Choose **Compare** to inspect corresponding phases of two beats at the same scenario minute. The two periods can differ. The current beat controls playback, with both curves normalized to one cycle.
+
+- **Scenario** reads heart rate and derived stroke volume at the selected minute. **View on body** moves the full-body cursor there and selects stroke volume. Closing the dialog discards local changes.
+- **Custom** adjusts rate and stroke volume in a separate sandbox. The assumed ejection fraction (EF) defaults to 66%, rounded from the digitized example. Changing it changes the inferred full and residual volumes for the same stroke volume. The reference side stays at 66%. The system cannot infer EF from the scenario.
+- **MRI trace** shows [Yan et al. Fig. 3](https://pmc.ncbi.nlm.nih.gov/articles/PMC7993470/). Dots mark approximate graphical readings. An 800 ms loop closes the trace at the sampled maximum, implying a nominal rate of 75 bpm. The example is distinct from the authors’ summary of 52 controls.
+- **Mean shape** selects between [registered UKBB and YHC surfaces](../tools/evidence/README.md#left-ventricular-geometry-and-cyclic-volume). The shape is resized to the target volume. It is not the person in the illustration or the viewer’s heart.
+
+The full-body exterior uses the same normalized time course as a visual cue. Only the isolated chamber enforces cavity volume and global wall-volume constraints. This kinematic illustration does not estimate wall stress, filling pressure or pathology.
+
 ## What the numbers mean
 
 - Public data describe a synthetic adult. The solver reads resting heart rate, fasting glucose, peak oxygen uptake, resting cardiac output and mass from the studio world state where available. Age and breathing rate have separate defaults. Unsupported or missing values fall back to the declared defaults. Reference bounds are software input limits.

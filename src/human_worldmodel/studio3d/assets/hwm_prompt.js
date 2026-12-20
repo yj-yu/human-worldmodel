@@ -119,7 +119,10 @@
   const negative =
     /(?<!동)안\s*(?:먹|마|하|걷|뛰|달리|잔|자)|(?:먹|마시|걷|뛰|하|달리|자)지\s*(?:않|말)|(?<!정신)없(?:이|는)|빼고|제외|건너뛰|말고|대신|안\s*했|못\s*(?:먹|마|하|걷|뛰|달리)|\b(?:without|don't|skip(?:ped)?|never|except|instead|didn't|not|no)\b/;
   const alternatives = /[~≈～]|또는|아니면|혹은|비교|(?:\d+)\s*[-–]\s*(?:\d+)|\b(?:or|vs|versus|compare)\b/;
+  const beatView =
+    /좌\s*심실|심장(?:의)?\s*(?:한\s*번의\s*)?(?:단면|박동|움직임)|(?:3d\s*심장|심장\s*3d)|\b(?:left ventricle|left ventricular (?:section|motion|volume)|beating heart|heart(?:\s*beat| in 3d| section)|3d heart|how (?:my |the )?heart beats)\b/;
   const focusWords = [
+    ['stroke', beatView],
     ['glucose', /혈당|포도당|\b(?:glucose|blood sugar)\b/],
     ['sbp', /수축기\s*(?:혈?압)?|최고\s*혈압|혈압|\b(?:sbp|bp|blood pressure|systolic pressure)\b/],
     ['stroke', /(?:1|일)\s*회\s*(?:심)?박출량|\bstroke volume\b/],
@@ -529,12 +532,20 @@
   function parse(input, options = {}) {
     if (typeof input !== 'string' || !input.trim()) return fail('empty');
     if (input.length > MAX_LENGTH) return fail('long');
-    const text = normalize(input);
+    let text = normalize(input);
     if (
       stopped.test(text) ||
+      /심부전|부정맥|두근거|심근경색|심장마비|(?:심장|맥박|심박)(?:이|은|가|수)?\s*(?:갑자기|너무|빠르|빨리|천천히|불규칙|세게|멎|안\s*뛰|뛰어|뛴다)|박출[률율]|\b(?:arrhythmia|cardiac arrest|palpitations?|heart (?:attack|failure|disease)|ejection fraction|lvef|irregular heartbeat|heart (?:is )?(?:racing|pounding)|heart beats (?:fast|slow))\b/.test(
+        text,
+      ) ||
       /고혈압|저혈압|혈압(?:이|은)?\s*(?:높|낮)|\b(?:(?:high|low) blood pressure|hyp(?:er|o)tension)\b/.test(text)
     )
       return fail('unsupported');
+    // A beating heart is not a running event. Normalize only explicit
+    // descriptions of this motion. Symptom language was checked above.
+    text = text.replace(/심장(?:이|은)?\s*(?:어떻게\s*)?뛰는\s*(?:모습|지|걸|것|거|장면|과정)?/g, '심장 박동');
+    const ventricle = beatView.test(text);
+    if (ventricle) text = text.replace(/3d/g, ' ');
     if (negative.test(text)) return fail('negative');
     if (alternatives.test(text)) return fail('alternative');
     if (/[-−]\s*\d|[<>]|[\d.]+\s*(?:kcal|lbs?|kg|키로그램|칼로리|마일|mph|°\s*f|걸음|보\b)/.test(text))
@@ -553,6 +564,8 @@
       const after = options.after ?? 0;
       if (!tokens.length) {
         if (/운동|workout|exercise/.test(text)) return fail('movement');
+        if (ventricle && !values.length && !/\d/.test(text))
+          return { ok: true, start, events: [], assumptions: [], focus: 'stroke', view: 'lv-lab', keep: true };
         if (/^(?:가만히\s*)?(?:휴식|쉬기|쉬면|쉬었어|공복|rest|resting)[?.! ]*$/.test(text))
           return { ok: true, start, events: [], assumptions: [], focus: 'hr' };
         return fail('unknown');
@@ -629,6 +642,7 @@
       )
         return fail('walkingBP');
       const plan = { ok: true, events, start, focus, assumptions: result.map((x) => x.assumptions) };
+      if (ventricle) plan.view = 'lv-lab';
       if (target) {
         const last = events.at(-1);
         plan.inspect = last.at + (last.duration || 0) + target.extra;

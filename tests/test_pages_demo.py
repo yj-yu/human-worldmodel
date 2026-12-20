@@ -1466,3 +1466,68 @@ def test_time_windows_preserve_measurement_coordinates_and_full_timeline(staged_
     page.keyboard.press("Escape")
     click("tab-results")
     assert page.locator(".w-right").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+
+
+def test_ventricular_beat_separates_cmr_manual_and_scenario(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def lv(k):
+        page.click(f'[data-lv="{k}"]')
+
+    def ask(text):
+        page.fill("#w-prompt", text)
+        page.press("#w-prompt", "Enter")
+        page.wait_for_selector("#w-lv:visible")
+
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+    before = page.evaluate(diag)
+    ask("심장이 어떻게 뛰는지 보여줘")
+    assert page.evaluate(diag + ".minute") == before["minute"]
+    assert page.evaluate(diag + ".metric") == before["metric"]
+    lv("pair")
+    assert page.locator(".lv-live strong").count() == 2
+    lv("cmr")
+    assert page.locator(".lv-live strong").count() == 1
+    assert page.locator(".lv-curves i").count() == 39
+    lv("min")
+    assert "43.2" in page.inner_text(".lv-live")
+    assert "260" in page.inner_text("#lv-clock")
+    lv("max")
+    assert "127.1" in page.inner_text(".lv-live")
+    lv("manual")
+    page.fill("#lv-hr", "124")
+    page.fill("#lv-stroke", "100")
+    page.fill("#lv-ef", "50")
+    assert "12.40" in page.inner_text(".lv-values")
+    assert "200.0" in page.inner_text(".lv-live")
+    lv("min")
+    assert "100.0" in page.inner_text(".lv-live")
+    page.set_viewport_size({"width": 320, "height": 568})
+    lv("pool")
+    lv("young")
+    assert "124.61" in page.inner_text("#lv-mesh")
+    page.fill("#lv-slice", "78")
+    assert "78%" in page.inner_text("#lv-depth")
+    assert page.locator("#lv-contours path").count() == 3
+    assert page.locator("#w-lv").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    assert page.locator("#lv-canvas").evaluate("e=>e.getBoundingClientRect().top>=0")
+    page.keyboard.press("Escape")
+    assert page.evaluate(diag + ".minute") == before["minute"]
+    page.set_viewport_size({"width": 1360, "height": 810})
+    ask("실내 자전거 100W로 10분 타고 5분 후 좌심실 단면")
+    assert page.input_value("#lv-minute") == "15"
+    assert page.evaluate(diag + ".metric") == "stroke"
+    assert page.input_value("#lv-ef") == "66"
+    page.fill("#lv-minute", "9")
+    page.click('[data-w="lv-time"]')
+    assert page.evaluate(diag + ".minute") == 9
+    assert page.evaluate("document.activeElement.id") == "w-surface"
+    page.keyboard.press("h")
+    lv("shell")
+    assert page.input_value("#lv-minute") == "9"

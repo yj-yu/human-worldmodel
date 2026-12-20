@@ -3,7 +3,17 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const assets = path.resolve(__dirname, '../src/human_worldmodel/studio3d/assets');
-for (const file of ['math', 'atlas_data', 'atlas_details', 'skin_model', 'atlas_renderer', 'world_data', 'body']) {
+for (const file of [
+  'math',
+  'atlas_data',
+  'atlas_details',
+  'skin_model',
+  'atlas_renderer',
+  'world_data',
+  'lv_data',
+  'lv',
+  'body',
+]) {
   require(path.join(assets, 'hwm_' + file + '.js'));
 }
 require(path.join(assets, 'hwm_sections.js'));
@@ -96,7 +106,54 @@ for (const fn of [B.wave, B.expiration]) {
   }
 }
 assert.equal(B.wave(0), 0);
-assert.equal(B.wave(0.31), 1);
+assert.equal(B.wave(0.325), 1);
+const { Ventricle: LV } = globalThis.HWMStudio;
+assert.equal(LV.sample.period, 800);
+assert.ok(Math.abs(LV.sample.output - 6.2925) < 1e-8);
+assert.equal(LV.trace.length, 41);
+assert.equal(LV.ml(LV.sample, LV.peak), 43.2);
+assert.equal(LV.ml(LV.sample, 0), 127.1);
+assert.equal(LV.cmr.ef[0], 70.8);
+assert.deepEqual(
+  LV.groups.map((x) => x.n),
+  [4111, 221],
+);
+assert.throws(() => LV.beat(78, 80, 0), RangeError);
+for (const [i, y] of LV.trace.entries()) {
+  assert.ok(Math.abs(LV.ml(LV.sample, i / 40) - y) < 1e-9);
+  for (let j = 0; i < 40 && j < 20; j++) {
+    const phase = (i + j / 20) / 40;
+    const now = LV.ml(LV.sample, phase);
+    assert.ok(now >= Math.min(y, LV.trace[i + 1]) - 1e-8 && now <= Math.max(y, LV.trace[i + 1]) + 1e-8);
+    assert.equal(B.wave(phase), LV.wave(phase));
+  }
+}
+for (const index of [0, 1]) {
+  const geometry = LV.model(index);
+  assert.ok(Math.abs(geometry.cavity - LV.groups[index].volume) < 0.001);
+  assert.throws(() => LV.section(geometry, 0.01), RangeError);
+  for (const beat of [LV.sample, LV.beat(58, 50, 0.45 * 100), LV.beat(149, 155, 80)]) {
+    for (let i = 0; i <= 40; i++) {
+      const phase = i / 40;
+      const v = LV.pose(geometry, phase, beat);
+      assert.ok(Math.abs(LV.tissue(geometry, v) - geometry.wall) < 1e-7);
+      assert.ok(Math.abs(LV.sideVolume(geometry, v) - LV.ml(beat, phase)) < 1e-7);
+      for (const fraction of [0.12, 0.5, 0.9]) {
+        const { inner, outer } = LV.section(geometry, fraction);
+        assert.ok(inner.area > 0 && outer.area > inner.area);
+        for (const contour of [outer, inner]) {
+          let x = 0,
+            z = 0;
+          for (let i = 0; i < contour.segments.length; i += 4) {
+            x += contour.segments[i] - contour.segments[i + 2];
+            z += contour.segments[i + 1] - contour.segments[i + 3];
+          }
+          assert.ok(Math.hypot(x, z) < 1e-7);
+        }
+      }
+    }
+  }
+}
 assert.equal(B.expiration(0), 1);
 assert.equal(B.expiration(0.41), 0);
 

@@ -252,7 +252,10 @@
     return levels.reduce((mask, v, i) => (v ? mask | (1 << i) : mask), 1);
   }
   function wave(cycle) {
-    // Ventricular shortening and slower filling over the cardiac cycle.
+    // Use the same normalized CMR trace as the chamber viewer. The whole-
+    // body exterior displacement remains illustrative. Standalone geometry
+    // tests and asset tools can load the body without the reference pack.
+    if (S.Ventricle) return S.Ventricle.wave(cycle);
     const t = cycle - Math.floor(cycle);
     return t < 0.31
       ? 0.5 - 0.5 * Math.cos((Math.PI * t) / 0.31)
@@ -1576,6 +1579,9 @@
     expiration,
     pose,
     initialView,
+    // Shared indexed rasterizer and WebGL program builder for small study meshes.
+    rasterize,
+    material,
     presets,
     keys,
     colors,

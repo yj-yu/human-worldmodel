@@ -522,3 +522,11 @@ do
 done
 python "$repo/tools/evidence/ventricle.py" . --check
 ```
+
+### Animation and numerical checks
+
+`hwm_lv.js` closes the 20–780 ms samples at 0 and 800 ms with the sampled maximum, 127.1 mL. The minimum sample is 43.2 mL at 260 ms. A periodic piecewise cubic Hermite interpolant uses harmonic means of adjacent slopes and a zero slope at changes in sign. The animation takes its normalized contraction fraction from the difference between maximum and current volume divided by the sampled excursion. This is a timing template. In scenario and custom views it uses the current beat period, with no adjustment to the relative lengths of systole and diastole during exercise.
+
+The target full volume is stroke volume divided by assumed EF as a fraction. Current volume is full volume minus contraction fraction times stroke volume. For each pose the basal region approaches the apex, and rings twist in opposite directions along the axis. A common transverse scale of the inner wall is obtained from the square root of target volume over deformed cavity volume. A second transverse scale is obtained by solving a quadratic for the outer wall, including the connecting annulus. This constrains total tissue volume without a claim of local incompressibility. The short-axis area uses signed, oriented triangle intersections. The graphical sector cut does not affect that sum.
+
+The Python tests use an analytic cone with a 48-sided base and a translated and rotated copy. The Node tests check source points, interpolation bounds, signed cavity volume, closed shell tissue volume, and endpoint closure of three moving cuts at 41 phases in both templates. Agreement verifies the geometry calculation only. A fixed EF, synchronized twist and the selected strain profile are visualization assumptions. No observed individual or exercise cine was used to validate ventricular mechanics.
