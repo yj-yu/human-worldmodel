@@ -16,25 +16,25 @@ and the general deposit can have different IDs. They are not independent
 cohorts. Names in prose, URLs with no persistent ID, text embedded in
 images and programmatically assembled identifiers can require manual review.
 
-The current snapshot has 188 records. There are 145 articles, 8 correction
-notices, 4 supplements, 22 datasets, 5 anatomical models, 2 preprints,
+The current snapshot has 220 records. There are 168 articles, 9 correction
+notices, 4 supplements, 30 datasets, 5 anatomical models, 2 preprints,
 one software release and one engineering standard. Survey files use the first collection year
 in the year field. The title identifies the covered period. DataCite
 years refer to the cited release, which can be much later than its article.
 
-- [Europe PMC](https://europepmc.org/RestfulWebService) supplied 150
-  MED records including the eight notices. We checked the titles, years,
-  PubMed IDs, PMC IDs and DOI associations. The feed contained 143
-  abstracts. We retrieved structured full text for 116 records (XML or PMC HTML, including the Bath study) and
+- [Europe PMC](https://europepmc.org/RestfulWebService) supplied 172
+  MED records including the nine notices. We checked the titles, years,
+  PubMed IDs, PMC IDs and DOI associations. The feed contained 163
+  abstracts. We retrieved full text for at least 128 records and
   inspected relevant protocols, sections, tables, figures and supplements
   for the calculations. Availability of a text is not a claim that every
   line was reviewed. Some entries are contextual or were excluded from
   a comparison. Authors and journals are taken from the publication
   record. A notice can have no named author.
-- We used [Crossref](https://api.crossref.org/) for three additional
+- We used [Crossref](https://api.crossref.org/) for five additional
   articles and four supplemental objects. The latter use the parent
   publication's year, title and authors with the original supplement
-  label. [DataCite](https://api.datacite.org/) identified 20 dataset,
+  label. [DataCite](https://api.datacite.org/) identified 28 dataset,
   software, model and preprint records.
 - For the remaining 11 items we checked CDC/NCHS codebooks and the
   public-use mortality guide, two DBCLS releases and ASME V&V 40-2018.
@@ -45,7 +45,7 @@ years refer to the cited release, which can be much later than its article.
 
 ## Corrections and limitations
 
-Europe PMC listed eight **Erratum in** links on seven publications.
+Europe PMC listed nine **Erratum in** links on eight publications.
 Each notice was checked against its reciprocal **Erratum for** link.
 There were no retraction or expression-of-concern indicators in the MED
 publication types or correction fields checked on that date. This scoped
@@ -58,6 +58,7 @@ check cannot detect every withdrawal, recent update or unindexed notice.
 | McAvoy | [2022](https://doi.org/10.1186/s12966-022-01295-z) | Revised intensity cut points in the abstract. [Walking comparisons](WALKING.md) use cadence and measured pulse. |
 | Park | [2025](https://doi.org/10.4093/dmj.2024.0818.c1) | Table 1 age groups for Korean diabetes prevalence. |
 | Östenson | [2025](https://doi.org/10.1371/journal.pone.0321568) | Pressure formulas and reference 18. [Exercise CMR](README.md#exercise-cmr-comparison-protocol) uses heart rate and ejection fraction from Table 2. |
+| Collins | [2024](https://doi.org/10.1136/bmj.q902) | Author affiliations. The article and PDF of the reporting guidance were updated. |
 | Ndumele | [2024](https://doi.org/10.1161/CIR.0000000000001241) | Link and bibliographic details only. Correction content unavailable. |
 | Khan | [2024](https://doi.org/10.1161/CIR.0000000000001230) and [2026](https://doi.org/10.1161/CIR.0000000000001491) | Links and bibliographic details only. Both notice texts unavailable. |
 
