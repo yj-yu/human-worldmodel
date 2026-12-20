@@ -2077,3 +2077,37 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
   const fullState = { ...state, events: full, pinned: full, assumed: [] };
   assert.deepEqual(File.parse(File.serialize(fullState, true)).events, full);
 }
+
+// Coefficients are probes of a second trajectory, never edits to the
+// source run. Only mixed-food delivery is affected by its multiplier.
+{
+  const recipe = e('meal', 0, { amount: 54, fat: 2.5, protein: 11, fiber: 3.3 });
+  const r = D.plan(p, [recipe], 120);
+  const fixed = D.metabolism(r);
+  assert.deepEqual(fixed.data, r.data);
+  assert.deepEqual(D.metabolism(r, { emptying: 1, sensitivity: 1 }), fixed);
+  const slow = D.metabolism(r, { emptying: 0.6 });
+  const fast = D.metabolism(r, { emptying: 1.4 });
+  assert.ok(slow.mass.stomach[60] > fast.mass.stomach[60]);
+  assert.ok(slow.mass.absorbed[60] < fast.mass.absorbed[60]);
+  const different = D.metabolism(r, { sensitivity: 0.6 });
+  assert.deepEqual(different.mass, fixed.mass);
+  assert.notDeepEqual(different.data.glucose, r.data.glucose);
+  for (const q of [slow, fast, different]) {
+    assert.deepEqual(q.mass.consumed, fixed.mass.consumed);
+    for (let j = 1; j <= 120; j++) {
+      eq(q.mass.stomach[j] + q.mass.intestine[j] + q.mass.absorbed[j], q.mass.consumed[j]);
+      eq(
+        q.data.glucose[j] - q.data.glucose[j - 1],
+        D.glucoseTerms.reduce((n, key) => n + q.terms[key][j], 0),
+      );
+    }
+  }
+  assert.deepEqual(D.metabolism(r), fixed);
+  const beverage = D.plan(p, [e('meal', 0, { amount: 75, duration: 10, drinkRate: 2.5 })], 120);
+  assert.deepEqual(D.metabolism(beverage, { emptying: 1.4, sensitivity: 0.6 }).mass, D.metabolism(beverage).mass);
+  for (const value of [0.59, 1.41, NaN, '1', Infinity, null]) {
+    for (const key of ['emptying', 'sensitivity']) assert.throws(() => D.metabolism(r, { [key]: value }), /probe/);
+  }
+  assert.throws(() => D.metabolism(r, { si: 1.25 }), /probe/);
+}

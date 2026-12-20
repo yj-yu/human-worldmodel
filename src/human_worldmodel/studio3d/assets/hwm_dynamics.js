@@ -427,6 +427,7 @@
     compartments = null,
     audit = null,
     renal = null,
+    mixedEmptying = 1,
   ) {
     const drinks = meals.flatMap((e, i) => (e.drinkRate ? [{ j: 4 + i * 3, limit: 250 * e.drinkRate }] : []));
     if (reference && drinks.length) throw new RangeError('drink');
@@ -499,7 +500,7 @@
         const grind = (reference ? 0.055 : 0.01) * s[j],
           empty = liquid
             ? drinkK * s[j + 1]
-            : (reference ? 0.036 : 0.06 / factor) * (0.7 + 0.6 * gi) * absorption * s[j + 1],
+            : (reference ? 0.036 : 0.06 / factor) * (0.7 + 0.6 * gi) * absorption * mixedEmptying * s[j + 1],
           uptake = (reference ? 0.048 : uptakeRate) * s[j + 2];
         delta[j] = (1 - rapid) * feed - grind;
         delta[j + 1] = rapid * feed + grind - empty;
@@ -1118,6 +1119,7 @@
       audit?.rows,
       audit?.terms,
       flux,
+      v.mixedEmptying,
     );
     const renal = bladder(person, list, n, data, flux);
     if (audit) audit.renal = renal;
@@ -1275,7 +1277,20 @@
     'stress',
   ]);
   const insulinTerms = Object.freeze(['release', 'decay']);
-  function metabolism({ person, events, n, start }) {
+  // Counterfactual coefficient probes leave the ordinary scenario, the
+  // pure-drink delivery limit and the mass entering the tract untouched.
+  // Fixed bounds and evaluation design in tools/evidence/MEAL_PROTOCOL.md.
+  function metabolism({ person, events, n, start }, probe = {}) {
+    if (
+      !probe ||
+      typeof probe !== 'object' ||
+      Array.isArray(probe) ||
+      Object.keys(probe).some((k) => !['emptying', 'sensitivity'].includes(k))
+    )
+      throw new RangeError('probe');
+    const { emptying = 1, sensitivity = 1 } = probe;
+    if (![emptying, sensitivity].every((x) => Number.isFinite(x) && x >= 0.6 && x <= 1.4))
+      throw new RangeError('probe');
     const [subject, list] = planInputs(person, events, n, start);
     const rows = tractRows(
       list.filter((e) => e.kind === 'meal'),
@@ -1284,7 +1299,16 @@
     const series = (keys) => Object.fromEntries(keys.map((k) => [k, new Float64Array(n + 1)]));
     const terms = series([...glucoseTerms, ...insulinTerms]);
     const audit = { rows, terms };
-    simulate(subject, list, n, start, {}, walkingOffset(subject), cycleOffset(subject), audit);
+    const { data } = simulate(
+      subject,
+      list,
+      n,
+      start,
+      { mixedEmptying: emptying, si: sensitivity },
+      walkingOffset(subject),
+      cycleOffset(subject),
+      audit,
+    );
     const { renal } = audit;
     const totals = ['consumed', 'stomach', 'intestine', 'absorbed'];
     const mass = series([...totals, 'systemic', 'systemicRate']);
@@ -1295,7 +1319,7 @@
       mass.systemic[t] = systemicFraction * mass.absorbed[t];
       mass.systemicRate[t] = systemicFraction * uptakeRate * mass.intestine[t];
     }
-    return { rows, terms, mass, renal, distribution: spacePerKg * subject.mass };
+    return { rows, terms, mass, renal, data, distribution: spacePerKg * subject.mass };
   }
 
   // Fixed low-discrepancy samples of model parameters, not a fitted population

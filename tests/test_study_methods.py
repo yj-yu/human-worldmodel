@@ -1224,3 +1224,34 @@ def test_food_entries_check_identity_unit_and_missing_composition():
             parse(bad, "Test food", "R1")
     with pytest.raises(ValueError):
         parse(head + body, "Other food", "R1")
+
+
+def test_frozen_meal_estimates_are_person_weighted_and_exclude_all_held_out_meals():
+    np = pytest.importorskip("numpy")
+    if not shutil.which("node"):
+        pytest.skip("Node is needed for the browser solver")
+    from tools.evidence import meal_learning as m
+
+    ids = np.array([1, 1, 1, 2, 3, 3, 4])
+    weights = m.person_weights(ids)
+    for i in set(ids):
+        assert np.sum(weights[ids == i]) == pytest.approx(0.25)
+    recipes = [
+        m.transfer.RECIPES[k] for k in ["PB", "CF", "Bar", "CF", "Bar", "PB", "Bar"]
+    ]
+    x, curves = m.feature_grid(recipes, m.GRID)
+    selected = m.GRID.index((1.3, 0.8))
+    targets = curves[:, selected, :][:, m.TIMES].copy()
+    params, loss = m.fit(ids, targets, x, curves)
+    assert params["kinetic"] == [1.3, 0.8] and loss.min() == 0
+    before = m.leave_people_out(ids, targets, x, curves)
+    targets[ids == 1] += 1000
+    after = m.leave_people_out(ids, targets, x, curves)
+    for name in m.NAMES:
+        assert np.array_equal(before[name][ids == 1], after[name][ids == 1])
+    assert np.max(np.abs(after["ridge"] - after["fixed"])) <= 20.0001
+    assert not np.array_equal(before["mean"][ids != 1], after["mean"][ids != 1])
+    errors = m.contrast(ids, targets, after)
+    assert errors["scores"]["fixed"]["interval"] == [0, 0]
+    assert errors["people"] == 4 and errors["meals"] == 7
+    assert errors == m.contrast(ids, targets, after)
