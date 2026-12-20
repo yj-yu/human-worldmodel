@@ -483,3 +483,74 @@ def test_gastric_half_time_and_graph_marker(
     assert test["cross"](Marker(), 19, 50, 95) == 84
     with pytest.raises(ValueError):
         test["cross"](Marker(), 19, 50, 72)
+
+
+def test_sleep_cassette_epoch_alignment_and_spectral_power(monkeypatch: pytest.MonkeyPatch):
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("scipy")
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    m = runpy.run_path(str(tools / "sleep.py"))
+    header = bytearray(b" " * 512)
+    header[176:184] = b"23.59.30"
+    header[184:197] = b"512     EDF+C"
+    header[252:256] = b"1   "
+    events = (
+        b"+0\x14\x14\0+0\x1530\x14Sleep stage W\x14\x00"
+        b"+30\x1560\x14Sleep stage 2\x14\x00+90\x1530\x14Movement time\x14\x00"
+    )
+    if len(events) % 2:
+        events += b"\x00"
+    header[472:480] = str(len(events) // 2).encode().ljust(8)
+    assert m["epoch_index"](header, 30) == 2
+    assert m["annotations"](bytes(header) + events) == "W22M"
+    with pytest.raises(ValueError):
+        m["annotations"](bytes(header) + events.replace(b"+90", b"+60"))
+
+    # One 60-second PSG record, two 30-second epochs per channel.
+    psg = bytearray(b" " * 2048)
+    psg[184:192] = b"2048    "
+    psg[236:256] = b"1       60      7   "
+    psg[256:288] = b"EEG Fpz-Cz      EEG Pz-Oz       "
+    for start, values in [
+        (96, ["uV", "uV"]), (104, [-200, -100]), (112, [200, 100]),
+        (120, [-2000, -1000]), (128, [2000, 1000]),
+        (216, [6000, 6000, 6000, 60, 60, 60, 60]),
+    ]:
+        pos = 256 + start * 7
+        for value in values:
+            psg[pos : pos + 8] = str(value).encode().ljust(8)
+            pos += 8
+    samples = np.zeros(18240, dtype="<i2")
+    wave = np.arange(3000) * (2 * np.pi / 100)
+    samples[:3000] = np.rint(200 * np.sin(2 * wave))
+    samples[3000:6000] = np.rint(200 * np.sin(10 * wave))
+    samples[6000:9000] = samples[:3000]
+    samples[6731] = 1000
+    records, bounds = m["eeg_records"](bytes(psg) + samples.tobytes())
+    assert records.shape == (2, 2, 3000)
+    assert m["power"](records[:, 0], bounds[0]) == pytest.approx([200, 0], abs=0.35)
+    assert np.isnan(m["power"](records[:, 1], bounds[1])).all()
+    with pytest.raises(ValueError):
+        m["eeg_records"](bytes(psg) + samples.tobytes()[:-1])
+
+
+def test_sleep_cassette_windows_and_equal_person_weight(monkeypatch: pytest.MonkeyPatch):
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("scipy")
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    m = runpy.run_path(str(tools / "sleep.py"))
+    seq = ("2" * 30 + "R" * 210) * 3
+    power = np.repeat([100.0, 80.0, 50.0], 240)
+    drive = np.repeat([0.8, 0.4, 0.2], 240)
+    power[30:240] = 2000
+    windows = m["window_stats"](power, seq, drive)
+    np.testing.assert_allclose(windows, [[0.8, 0.5], [0.5, 0.25]])
+    power[0] = np.nan
+    assert m["window_stats"](power, seq, drive) is None
+    with pytest.raises(ValueError):
+        m["window_stats"](power, seq[:-1] + "M", drive)
+    night = np.array([[1.0, 1.0], [0.5, 0.25]])
+    exact = np.array([[0.5, 0.25], [0.5, 0.25]])
+    assert m["estimate"]({0: [night, night], 2: [exact]}) == 0.5

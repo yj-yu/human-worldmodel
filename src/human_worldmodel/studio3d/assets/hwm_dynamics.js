@@ -656,6 +656,23 @@
     return { ventilation, tidal: (1000 * ventilation) / rate };
   }
 
+  // Process S on [0, 1]. Relative homeostatic drive only. Sleep stages,
+  // circadian timing and EEG amplitudes are not inferred from this state.
+  const sleepStart = 0.71;
+  function sleepStep(value, hours, asleep) {
+    if (
+      !Number.isFinite(value) ||
+      value < 0 ||
+      value > 1 ||
+      !Number.isFinite(hours) ||
+      hours < 0 ||
+      typeof asleep !== 'boolean'
+    )
+      throw new RangeError('sleepStep');
+    if (hours === 0) return value;
+    return asleep ? value * Math.exp(-hours / 4.2) : 1 - (1 - value) * Math.exp(-hours / 18.2);
+  }
+
   function simulate(person, list, n, start, v = {}, walkAdjustment = 0, cycleAdjustment = 0) {
     const { mass, hr, fitness, age, flow, breaths } = person;
     const gain = clip(person.flowGain + (v.gainOffset ?? 0), profile.flowGain.min, profile.flowGain.max);
@@ -724,7 +741,7 @@
       absorbed = 0;
     let pulse = hr + loss * 0.7,
       extra = 0;
-    const priorPressure = 0.71 * Math.exp(-hours / 4.2);
+    const priorPressure = sleepStep(sleepStart, hours, true);
     for (let t = 0; t <= n; t++) {
       let concentration = 0;
       for (const e of coffee)
@@ -771,7 +788,7 @@
       data.sweat[t] = sweating;
       // Mean rate over the minute just completed. No future sample.
       data.sweatRate[t] = t ? 60 * (sweating - data.sweat[t - 1]) : 0;
-      data.pressure[t] = 100 * (1 - (1 - priorPressure) * Math.exp(-t / (60 * 18.2)));
+      data.pressure[t] = 100 * sleepStep(priorPressure, t / 60, false);
       if (shortfall > 2) flags.add('fluid');
       if (t === n) break;
       const effort = active(bouts, t);
@@ -1032,6 +1049,8 @@
     ingredients,
     climate,
     thermalAt,
+    sleepStart,
+    sleepStep,
     heatBalance,
     sweatTarget,
     sweatLimit,

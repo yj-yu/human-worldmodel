@@ -71,3 +71,28 @@ choices. Uncertainty intervals do not include acquisition or model uncertainty.
 * [Deantoni et al. (2023)](https://doi.org/10.1016/j.neuroimage.2023.120045)
   report non-REM power in successive two-hour windows from the first N2
   epoch and a decay model with an offset. Their band is 0.7–4 Hz.
+
+## Frozen coefficient
+
+On even IDs, the first channel yielded **0.30479484**. There were 36
+eligible people and 57 nights of 40 people and 78 recordings in this
+partition. Twenty recordings had a score outside stages 1–4, REM and wake
+or insufficient time from first stage 2. One more did not meet the clean
+non-REM minimum. Both channels gave these counts. An epoch marked Movement
+time or ? makes the six-hour interval incomplete. A 60-second EDF record
+contains two 30-second epochs per channel.
+
+To reproduce the fit from the [published files](https://physionet.org/files/sleep-edfx/1.0.0/),
+place `SHA256SUMS.txt`, `SC-subjects.xls` and the `sleep-cassette/` subdirectory
+(306 EDF files) under an external directory. Allow about 8 GB of disk.
+The script verifies the SHA-256 of the version manifest and each input.
+Run in an isolated Python environment with Node.js on PATH. The reported
+run used NumPy 2.5.5, SciPy 1.18.1 and xlrd 2.0.2.
+
+```sh
+python -m pip install numpy==2.5.5 scipy==1.18.1 xlrd==2.0.2
+python tools/evidence/sleep.py /path/to/sleep-edfx --fit
+```
+
+The fit reads outcomes only for even IDs. No raw EEG, individual stage
+labels or source workbook rows are redistributed.

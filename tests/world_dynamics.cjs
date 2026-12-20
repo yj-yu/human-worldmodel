@@ -162,6 +162,26 @@ assert.throws(() => D.check([{ ...flat, grade: -1 }]), /grade/);
 assert.throws(() => D.check([{ ...flat, grade: 15.5 }]), /grade/);
 assert.throws(() => D.check([{ ...flat, kind: 'cycle', grade: 5 }]), /grade/);
 const rest = D.plan(p, [], 1440);
+eq(D.sleepStart, 0.71);
+eq(D.sleepStep(1, 4.2, true), Math.exp(-1));
+eq(D.sleepStep(0, 18.2, false), 1 - Math.exp(-1));
+const afterNight = D.sleepStep(D.sleepStart, 8, true);
+for (const t of [0, 1, 15, 180, 360]) {
+  eq(rest.data.pressure[t], 100 * D.sleepStep(afterNight, t / 60, false));
+}
+for (const asleep of [false, true]) {
+  eq(D.sleepStep(D.sleepStep(0.57, 2, asleep), 0.5, asleep), D.sleepStep(0.57, 2.5, asleep));
+  assert.equal(D.sleepStep(0.01, 0, asleep), 0.01);
+}
+for (const args of [
+  [-1, 1, true],
+  [1.1, 0, false],
+  [0, NaN, false],
+  [0.5, -1, true],
+  [0.6, 2, 1],
+]) {
+  assert.throws(() => D.sleepStep(...args), /sleepStep/);
+}
 for (const [key, value] of Object.entries({
   hr: p.hr,
   glucose: p.glucose,
