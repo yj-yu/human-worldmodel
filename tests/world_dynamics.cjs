@@ -1811,7 +1811,14 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
   assert.ok(source('수면 혈당').length >= 2);
   assert.equal(source('PREVENT').filter((r) => r.kind === 'correction' && !r.textChecked).length, 2);
   assert.equal(source('zzz-unindexed-999999').length, 0);
-  assert.equal(SourceLibrary.search({ role: 'correction' }).length, 8);
+  const corrections = SourceLibrary.search({ role: 'correction' }).map((i) => SourcesData.items[i]);
+  assert.deepEqual(
+    corrections.map((r) => r.id).sort(),
+    SourcesData.items.filter((r) => r.kind === 'correction').map((r) => r.id).sort(),
+  );
+  const tripod = corrections.find((r) => r.id === 'pmid:38636956');
+  assert.equal(tripod.related, 'pmid:38626948');
+  assert.equal(tripod.textChecked, true);
   const file = SourceLibrary.ris(SourcesData.items);
   assert.equal(file.match(/^ER  - /gm).length, SourcesData.items.length);
   assert.equal(file.match(/^TY  - /gm).length, SourcesData.items.length);
