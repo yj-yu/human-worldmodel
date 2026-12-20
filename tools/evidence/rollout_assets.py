@@ -56,6 +56,61 @@ def model():
     }
 
 
+def activity():
+    """Only release paired, aggregate statistics. Do not expose scale parameters."""
+    fit, test, survey = (
+        json.loads((HERE / f"activity_{name}.json").read_text())
+        for name in ("fit", "test", "watch")
+    )
+    if any(
+        x["weights"] != LOCK or x["scale_sha256"] != fit["scale_sha256"]
+        for x in (fit, test, survey)
+    ):
+        raise ValueError("activity analysis model mismatch")
+
+    def compact(result):
+        group = result["overall"]
+        m = result["matched"]
+        data = {
+            "groups": group["people"],
+            "total": group["origins"],
+            "n": m["high"]["people"],
+            "all": m["all"]["origins"],
+            "high": m["high"]["origins"],
+            "min": m["minimum"],
+            "candidates": m["candidate_events"],
+            "scores": [group["methods"][k]["score"] for k in ("pooled", "scale")],
+            "change": group["score_change"]["scale"]["interval"],
+        }
+        if data["n"] >= 5:
+            data["methods"] = {}
+            for key, gap in m["gap_pp"].items():
+                d = {k: m[k]["methods"][key] for k in ("all", "high")}
+                d["diff"] = gap["delta"]
+                d["ci"] = gap["interval"]
+                d["lower"] = gap["lower"]
+                data["methods"][key] = d
+        return data
+
+    def horizon(d):
+        return {minute: compact(d[minute]) for minute in ("30", "60", "120")}
+
+    return {
+        "survey": {
+            "300": horizon(survey["primary"]),
+            "200": {"60": compact(survey["primary"]["steps_200"])},
+            "400": {"60": compact(survey["primary"]["steps_400"])},
+        },
+        "early": {"300": horizon(survey["early"])},
+        "spain": {"300": horizon(fit)},
+        "italy": {
+            "300": horizon(test["primary"]),
+            "200": horizon(test["primary"]["steps_200"]),
+        },
+        "transfer": {"300": {"60": compact(survey["primary"]["external"])}},
+    }
+
+
 def evidence():
     scores, external, audit, watch = (
         load(n) for n in ("scores", "transfer", "audit", "hupa")
@@ -89,6 +144,7 @@ def evidence():
 
     return {
         "minutes": scores["minutes"],
+        "activity": activity(),
         "brno": study(scores),
         "duke": study(external),
         "coverage": {
@@ -112,6 +168,16 @@ def evidence():
             (
                 "Hidalgo et al., HUPA-UCM v1, "
                 "doi:10.17632/3hbcscwz44.1, CC BY 4.0. Aggregation and evaluation by HWM contributors."
+            ),
+            (
+                "Furberg, Brinton, Keating and Ortiz, Crowd-Sourced Fitbit Datasets (2016), "
+                "doi:10.5281/zenodo.53894 (CC BY 4.0), via Möbius, Kaggle arashnic/fitbit v2. "
+                "Pulse and step aggregation by HWM contributors."
+            ),
+            (
+                "Contains information from MMASH by Rossi et al., doi:10.13026/cerq-fc86, made available "
+                "under the Open Database License (ODbL) v1.0, opendatacommons.org/licenses/odbl/1-0/. "
+                "Algorithm and data terms in yj-yu/human-worldmodel, tools/evidence/ACTIVITY.md."
             ),
         ],
     }

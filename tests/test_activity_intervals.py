@@ -234,3 +234,21 @@ def test_half_hour_grid_starts_exactly_two_hours_after_first_if_aligned():
         y = italy.windows(rates, steps, 0, c, half_hour_only=True)
         assert y[-1].all() and c["origins"] == (1 if offset % 6 else 2)
         assert (y[2][:, 0, 1] % 6 == 0).all()
+
+
+def test_public_summaries_omit_sparse_estimates_and_all_group_rows():
+    from tools.evidence import rollout_assets
+
+    public = rollout_assets.activity()
+    watch = public["survey"]["300"]["60"]
+    assert (watch["groups"], watch["n"], watch["high"]) == (13, 9, 258)
+    assert watch["methods"]["scale"]["diff"] == pytest.approx(-66.315785)
+    assert "methods" not in public["italy"]["300"]["60"]
+    for cohort in public.values():
+        for threshold in cohort.values():
+            for result in threshold.values():
+                assert ("methods" in result) == (result["n"] >= 5)
+                for pair in result.get("methods", {}).values():
+                    assert set(pair) == {"all", "high", "diff", "ci", "lower"}
+                    assert set(pair["high"]) == {"mae", "coverage", "width", "score"}
+                    assert len(pair["ci"]) == 2

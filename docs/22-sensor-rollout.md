@@ -62,6 +62,17 @@ offset_min,glucose_mg_dl,pulse_bpm
 
 **가장 큰 약점은 활동 중의 불확실성이다.** 브르노 자료에서 60분 심박을 위한 명목 90% 구간은 전체 89.9%, 운동 중 58.5%를 포함했다. 운동 여부에 따라 보정하자 87.9%로 높아졌지만 평균 구간 폭은 37.7에서 71.3 bpm으로 커졌다. 스페인 HUPA-UCM 자료에서는 다른 사람의 오차로 보정한 뒤, 시각과 심박 이력만으로 같은 사람 23명을 비교했다. 전체 89.7%, 마지막 5분에 300보 이상 걸은 시점에서는 26.9%였다. 입력과 기기가 다르다. 어느 수치도 개인에게 보장되는 확률은 아니다.
 
+## 움직일 때의 오차 확인하기
+
+**P → 활동 오차**에는 공개 센서 기록으로 평가한 결과가 나온다. 현재 화면의 전신 상태나 올린 CSV를 쓰지 않는다. 예측 시점, 자료, 마지막 5분의 걸음 수 기준을 선택한다. 가로 막대는 실제 심박이 예측 구간 안에 들어온 비율이다. 세로 점선은 목표 90%다. 방법을 누르면 그때의 평균 절대 오차, 구간의 전체 폭과 구간 점수도 바뀐다.
+
+- **기본값**은 Fitbit 2016년 4~5월, 60분 뒤, 마지막 5분에 300보 이상이다. 조건에 맞는 시점이 다섯 개 이상인 기록 ID 9개를 골랐다. 이 ID들에서 전체 7,350개 시점과 걸음이 많은 258개 시점을 비교했다. ID마다 같은 가중치를 준 평균이다. 기록 ID와 사람이 일대일로 대응하는지는 확인할 수 없다.
+- **이력 기반**은 과거 두 시간의 심박·걸음 수 등으로 폭을 조절한다. 전체 포함률은 91.2%, 걸음이 많은 시점은 24.9%였다. 같은 ID에서 66.3%p 차이가 난다. **미래 걸음 수**를 실제 기록에서 읽어 와 폭을 정하면 후자의 포함률은 86.5%지만 구간의 평균 전체 폭은 121.4 bpm이다. 이렇게 실제 미래를 알아야 하는 방법은 사전 예측에 쓸 수 없다.
+- **다른 자료**로 바꿔 비교할 수 있다. 스페인에서 구간의 폭을 학습했다. 이탈리아 22명의 평균 구간 점수는 56.17에서 53.85로 낮아졌다. 300보 기준의 활동 비교에 충분한 참여자는 두 명뿐이어서 포함률을 표시하지 않는다. 200보 조건은 미리 지정한 별도의 추가 분석이다. Fitbit의 두 기간은 같은 ID가 많아 합산하지 않는다.
+- 이 실험의 심박 예측에는 **시각과 심박 이력**만 넣었다. 식사와 활동을 알고 계산하는 일정 비교 화면과 입력이 다르다. 전신 모형이나 개인의 신뢰구간으로 해석할 수 없다. 광학 센서가 운동 중 흔들리는 영향과 생리 변화는 분리하지 못했다.
+
+[분석 계획과 수치 재현](../tools/evidence/ACTIVITY.md) · [독립적인 계산 코드](../tools/evidence/activity_review.py). [Furberg 외 Fitbit 자료](https://doi.org/10.5281/zenodo.53894)는 [재배포본 v2](https://www.kaggle.com/datasets/arashnic/fitbit/versions/2)에서 심박과 걸음 수만 집계했다. 원출처는 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)이다. Rossi 외의 [MMASH](https://doi.org/10.13026/cerq-fc86)에서 얻은 정보는 [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/)에 따라 사용했으며 같은 조건으로 변환 절차를 공개한다. 스페인의 [HUPA-UCM](https://doi.org/10.17632/3hbcscwz44.1)은 Hidalgo 외, CC BY 4.0이다.
+
 ## 구현과 재현
 
 - [학습 코드](../tools/evidence/rollout_model.py), [센서 정렬](../tools/evidence/rollout_data.py), [결과 재현 명령](../tools/evidence/ROLLOUT.md#reproduce-the-calculations), [전체 적합 파일](../tools/evidence/rollout_fit.json)
@@ -108,4 +119,4 @@ node tests/world_rollout.cjs
 python -m pytest tests/test_sensor_rollout.py tests/test_pages_demo.py -k 'rollout or paired_forecast'
 ```
 
-학습 자료는 Šaclová 외, [BUT CGM v1.0.0](https://doi.org/10.13026/hv8f-3w60), PhysioNet, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)이다. 신호를 재정렬하고 집계해 모델을 학습했다. 외부 자료는 평가에만 사용했다. [출처와 변경 내역](../tools/evidence/ROLLOUT.md#source-changes-and-reuse)을 모델과 함께 보존한다.
+학습 자료는 Šaclová 외, [BUT CGM v1.0.0](https://doi.org/10.13026/hv8f-3w60), PhysioNet, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)이다. 신호를 재정렬하고 집계해 모델을 학습했다. 이 두 GRU의 가중치는 외부 자료로 다시 학습하지 않았다. 활동 오차 탭에서 폭을 학습한 모델은 별도로 평가했으며 예측 가중치에 포함하지 않는다. [출처와 변경 내역](../tools/evidence/ROLLOUT.md#source-changes-and-reuse)을 모델과 함께 보존한다.

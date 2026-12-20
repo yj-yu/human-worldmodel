@@ -58,9 +58,10 @@
       <div id="pp-warning" hidden></div>
       <div id="pp-note"></div>
     </div>
+    ${S.RolloutAudit.markup(t)}
     <aside class="pp-aside">
       <div class="pp-tabs" role="group" aria-label="${t('예측 도구', 'Forecast tools')}">
-        ${panel('edit', t('일정 비교', 'Compare'))}${panel('file', t('과거 기록', 'History'))}${panel('study', t('연구 결과', 'Study'))}
+        ${panel('edit', t('일정 비교', 'Compare'))}${panel('file', t('과거 기록', 'History'))}${panel('gap', t('활동 오차', 'Activity'))}${panel('study', t('연구 결과', 'Study'))}
       </div>
       <div class="pp-scroll">
         <section id="pp-edit">
@@ -121,6 +122,7 @@
           <small>${t('혈당', 'Glucose')} 40–400 mg/dL · ${t('심박', 'Pulse')} 35–220 bpm · UTF-8 ≤ 8 KiB</small>
           <p>${t('시간과 과거 식사·활동은 현재 세계의 일정을 따릅니다. 기록과 시각이 맞는지 확인하세요. 다른 화면의 측정값은 자동으로 합치지 않습니다.', 'Time, past meals and activity still follow the world schedule. Check alignment. Readings in other panels stay separate.')}</p>
         </section>
+        <section id="pp-gap" hidden></section>
         <section id="pp-study" hidden>
           <div class="pp-row"><h3>${t('예측 오차', 'Holdout error')}</h3><div class="pp-pills">${pills(t, 'study')}</div></div>
           <div id="pp-evidence"></div>
@@ -281,7 +283,18 @@
         item.setAttribute('aria-pressed', String(live));
         $(item.dataset.ppView).hidden = !live;
       }
+      const checking = k === 'gap';
+      const changed = $('forecast').hidden !== checking;
+      $('forecast').hidden = checking;
+      el.classList.toggle('pp-checking', checking);
+      $('audit').hidden = !checking;
+      el.querySelector('.pp-bottom').hidden = checking;
       el.querySelector('.pp-scroll').scrollTop = 0;
+      if (changed) {
+        $('audit').scrollTop = 0;
+        dialog.querySelector('.w-dialog-body').scrollTop = 0;
+        if (!checking) timeline();
+      }
     }
     function research(m) {
       $('evidence').innerHTML = evidence(t, m);
@@ -325,7 +338,7 @@
       $('preview').setAttribute('aria-busy', String(busy));
     }
     function timeline() {
-      if (!result || abort.signal.aborted) return;
+      if (!result || abort.signal.aborted || $('forecast').hidden) return;
       for (let i = 0; i < 2; i++) {
         const div = $('plot-' + i);
         $('value-' + i).innerHTML = C.readout(st.l, result, i, minute);
@@ -749,6 +762,7 @@
     }
     const resize = new ResizeObserver(timeline);
     for (const div of el.querySelectorAll('.pp-plot')) resize.observe(div);
+    S.RolloutAudit.create(el, t, on);
     setMode();
     fields();
     research(60);

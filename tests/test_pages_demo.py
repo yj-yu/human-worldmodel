@@ -3837,3 +3837,73 @@ def test_paired_forecast_from_intervention_and_timed_urine_sample(staged_page):
     assert page.evaluate("__HWM_STUDIO_API__.world.diagnostics().paired")
     page.keyboard.press("Escape")
     assert page.evaluate("__HWM_STUDIO_API__.world.diagnostics().minute===125")
+
+
+def test_paired_forecast_activity_audit_keeps_group_results_separate(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.keyboard.press("p")
+    page.wait_for_selector("#pp-plot-1 svg")
+    page.fill("#pp-minute", "95")
+    clock = page.inner_text("#pp-clock")
+    values = page.inner_text("#pp-value-1")
+
+    def view(k):
+        page.locator(f'[data-pp-view="{k}"]').click()
+
+    def choose(k, v):
+        page.locator(f'[data-pa-{k}="{v}"]').click()
+
+    def chart():
+        return page.inner_text("#pa-display")
+
+    view("gap")
+    start = chart()
+    assert all(v in start for v in ("91.2%", "24.9%", "−66.3%p"))
+    assert page.is_hidden("#pp-forecast")
+    assert page.is_hidden('[data-w="roll-apply"]')
+    assert "7,350" in page.inner_text("#pp-gap")
+    assert page.locator("[data-pa-method]").count() == 6
+    choose("method", "oracle")
+    assert "86.5%" in chart() and "121.4" in page.inner_text("#pp-gap")
+    choose("steps", 400)
+    choose("method", "scale")
+    assert "−71.4%p" in chart()
+    choose("minute", 30)
+    assert "−58.8%p" in chart()
+    assert page.is_disabled('[data-pa-steps="400"]')
+    assert page.get_attribute('[data-pa-steps="300"]', "aria-pressed") == "true"
+    page.select_option("#pa-site", "transfer")
+    assert page.is_disabled('[data-pa-minute="30"]')
+    assert page.locator("[data-pa-method]").count() == 2 and "23.8%" in chart()
+    page.select_option("#pa-site", "italy")
+    assert "표본 부족" in chart() and page.locator("[data-pa-method]").count() == 0
+    assert "56.17" in page.inner_text("#pp-gap")
+    choose("steps", 200)
+    assert "32.2%" in chart()
+    page.select_option("#pa-site", "spain")
+    assert "37.0%" in chart()
+    page.select_option("#pa-site", "early")
+    assert "18.2%" in chart()
+    page.set_viewport_size({"width": 320, "height": 690})
+    page.select_option("#pa-site", "survey")
+    assert chart() == start
+    assert page.locator("#pp-audit").evaluate("e=> e.clientWidth >= e.scrollWidth-1")
+    assert page.locator(".pa-scale span").last.evaluate("e=> e.clientHeight < 20")
+    view("edit")
+    page.wait_for_selector("#pp-plot-1 svg")
+    assert (
+        page.inner_text("#pp-clock") == clock and page.input_value("#pp-minute") == "95"
+    )
+    page.set_viewport_size({"width": 1440, "height": 900})
+    assert page.inner_text("#pp-value-1") == values
+    view("gap")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#pp-lab", state="detached")

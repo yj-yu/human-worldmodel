@@ -22755,3 +22755,347 @@ html[lang='ko'] .inspect-actions button {
     margin-right: 3px;
   }
 }
+/* Paired group coverage, separate from the personal forecast. */
+#pp-lab .pp-tabs button {
+  padding-inline: 4px;
+}
+#pp-audit {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: auto;
+  min-height: 0;
+  min-width: 0;
+  padding: 21px 24px;
+  background: radial-gradient(ellipse 90% 65% at 44% 30%, #113044 0%, #0b1c2b 72%, #091726 100%);
+}
+#pp-audit > * {
+  flex-shrink: 0;
+}
+#pp-lab .pa-head,
+#pp-lab .pa-options,
+#pp-lab .pa-metrics,
+#pa-source {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  justify-content: space-between;
+}
+#pp-lab .pa-head > div > small {
+  color: var(--pa);
+  font-weight: 600;
+}
+#pp-lab .pa-head h3 {
+  margin: 3px 0 0;
+  line-height: 1.32;
+  letter-spacing: -0.025em;
+  font-size: clamp(17px, 1.5vw, 21px);
+  color: #f4faff;
+}
+#pp-lab #pa-site {
+  max-width: 42%;
+  padding-right: 3px;
+  font-size: 13px;
+  border-color: #3b5971;
+}
+#pp-lab .pa-options > div {
+  display: flex;
+  gap: 5px;
+  flex-direction: column;
+}
+#pp-lab .pa-options .pp-pills button {
+  min-width: 48px;
+  flex: 1;
+}
+#pp-lab .pa-options button:disabled {
+  opacity: 0.35;
+}
+#pa-source {
+  justify-content: flex-start;
+  font-size: 12px;
+  color: var(--muted);
+}
+#pa-source b {
+  color: #adcdc8;
+  background: #193842;
+  border: 1px solid #2b545a;
+  border-radius: 6px;
+  padding: 3px 7px;
+}
+#pa-display {
+  background: linear-gradient(105deg, #173448, #12283c);
+  border: 1px solid #305168;
+  border-radius: 13px;
+  padding: 15px 18px;
+}
+#pa-display > .pp-row > span {
+  font-weight: 650;
+}
+#pa-display > small {
+  display: block;
+}
+#pp-lab .pa-big {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 14px 0 10px;
+}
+#pp-lab .pa-big > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+#pp-lab .pa-big > div + div {
+  border-left: 1px solid #395267;
+  padding-left: 15px;
+}
+#pp-lab .pa-big > div > span {
+  color: #c2d6e3;
+  font-size: 12px;
+}
+#pp-lab .pa-big b {
+  font-size: clamp(22px, 2.35vw, 34px);
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+#pp-lab .pa-all {
+  color: var(--pa);
+}
+#pp-lab .pa-high {
+  color: var(--pb);
+}
+#pp-lab .pa-gap {
+  color: #f8fcff;
+}
+#pp-lab .pa-sparse {
+  display: grid;
+  gap: 10px;
+}
+#pp-lab .pa-sparse h3 {
+  font-size: 20px;
+  color: #ffcf99;
+  margin: 0;
+}
+#pa-options {
+  display: grid;
+  gap: 4px;
+}
+#pa-options > small {
+  margin: 6px 0 0;
+}
+#pp-lab #pa-options :is(.pa-labels, button) {
+  display: grid;
+  align-items: center;
+  grid-template-columns: clamp(88px, 8.1vw, 111px) minmax(50px, 1fr) 54px 66px;
+  gap: 10px;
+  text-align: right;
+  padding: 8px 10px;
+  width: 100%;
+}
+#pp-lab #pa-options button {
+  min-height: 39px;
+  background: #122837;
+  border-color: transparent;
+  font-weight: 580;
+}
+#pp-lab #pa-options button:hover {
+  background: #193c4e;
+}
+#pp-lab #pa-options button[aria-pressed='true'] {
+  background: #1c3a4a;
+  border-color: #64cbbf;
+}
+#pp-lab #pa-options .pa-labels {
+  font-size: 12px;
+  color: var(--muted);
+  padding-block: 0 3px;
+  border: 1px solid transparent;
+}
+#pa-options :is(.pa-labels, button) > :first-child {
+  text-align: left;
+}
+#pa-options .pa-track {
+  display: grid;
+  position: relative;
+  gap: 3px;
+}
+#pa-options .pa-track i {
+  height: 6px;
+  border-radius: 0 3px 3px 0;
+  background: var(--pa);
+}
+#pa-options .pa-track i + i {
+  background: var(--pb);
+}
+#pa-options .pa-track:after {
+  content: '';
+  position: absolute;
+  left: 90%;
+  height: 25px;
+  top: -5px;
+  border-right: 1px dashed #a7bfd0b0;
+}
+#pa-options .pa-scale {
+  position: relative;
+  text-align: left;
+  font-size: 11px;
+}
+#pa-options .pa-scale span + span {
+  white-space: nowrap;
+  position: absolute;
+  left: 90%;
+  transform: translateX(-50%);
+}
+#pp-lab .pa-details,
+#pp-lab .pa-mean {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+#pp-lab .pa-details .pp-row {
+  color: var(--muted);
+  flex-wrap: wrap;
+  font-size: 12.5px;
+}
+#pp-lab .pa-details .pp-row b {
+  color: #edf7fd;
+  letter-spacing: -0.01em;
+}
+#pp-lab .pa-details h3 {
+  margin: 0;
+  font-size: 15px;
+}
+#pp-lab .pa-details .pp-box {
+  margin-block: 5px;
+}
+#pp-lab .pa-metrics {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  text-align: right;
+  font-size: 13px;
+  column-gap: 18px;
+  border-block: 1px solid #304b60;
+  padding: 9px 0;
+  margin: 3px 0;
+}
+#pp-lab .pa-metrics span {
+  color: var(--muted);
+  font-size: 12px;
+}
+#pp-lab .pa-metrics span:nth-child(3n + 1) {
+  text-align: left;
+}
+#pp-lab .pa-metrics b:nth-child(3n + 2) {
+  color: var(--pa);
+}
+#pp-lab .pa-metrics b:nth-child(3n) {
+  color: var(--pb);
+}
+#pp-lab .pa-mean {
+  border-block: 1px solid var(--edge);
+  padding: 12px 0;
+  gap: 7px;
+}
+@media (max-height: 795px), (max-width: 1080px) {
+  #pp-audit {
+    padding: 13px 15px;
+    gap: 10px;
+  }
+  #pa-display {
+    padding: 11px 12px;
+  }
+  #pp-lab .pa-big {
+    margin: 9px 0 7px;
+  }
+  #pp-lab #pa-options button {
+    min-height: 35px;
+    padding-block: 6px;
+  }
+  #pp-lab .pa-options .pp-pills button {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 910px) {
+  #pp-lab.pp-checking .pp-aside {
+    display: contents;
+  }
+  #pp-lab.pp-checking .pp-tabs {
+    order: -1;
+    margin: 0;
+    box-shadow: 0 1px 0 #2c4053;
+    background: #0b1927;
+    border: 0;
+    border-radius: 0;
+    padding: 7px var(--space);
+  }
+  #pp-audit {
+    overflow: visible;
+    padding-inline: var(--space);
+  }
+  #pp-gap {
+    border-top: 1px solid var(--edge);
+    padding-top: 15px;
+  }
+}
+@media (max-width: 535px) {
+  #pp-lab .pp-tabs button {
+    font-size: 12px;
+    padding: 5px 1px;
+  }
+  #pp-lab .pa-head {
+    flex-wrap: wrap;
+  }
+  #pp-lab #pa-site {
+    max-width: 100%;
+    font-size: 14px;
+  }
+  #pp-lab .pa-big b {
+    font-size: clamp(18px, 5.7vw, 26px);
+  }
+  #pp-lab .pa-big > div + div {
+    padding-left: 8px;
+  }
+  #pp-lab .pa-big {
+    grid-template-columns: 1fr 1fr 1.14fr;
+  }
+  #pp-lab .pa-options .pp-pills button {
+    min-width: 36px;
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  #pp-lab #pa-options :is(.pa-labels, button) {
+    grid-template-columns: 85px minmax(30px, 1fr) 43px 58px;
+    gap: 6px;
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  #pa-options .pa-track i {
+    height: 5px;
+  }
+  #pa-options .pa-track:after {
+    height: 21px;
+    top: -4px;
+  }
+}
+@media (max-width: 365px) {
+  #pp-lab .pa-options {
+    gap: 4px;
+  }
+  #pp-lab .pa-options .pp-pills button {
+    padding-inline: 2px;
+    min-width: 32px;
+    font-size: 11px;
+  }
+  #pp-lab .pp-tabs button {
+    font-size: 11.5px;
+  }
+  #pp-lab .pa-options small {
+    font-size: 11px;
+  }
+  #pp-lab #pa-options :is(.pa-labels, button) {
+    font-size: 11px;
+    grid-template-columns: 77px 1fr 38px 55px;
+    gap: 3px;
+  }
+}
