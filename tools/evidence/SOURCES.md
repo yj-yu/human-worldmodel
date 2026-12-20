@@ -1,0 +1,99 @@
+# Evidence and correction index
+
+The [Korean index](../../docs/15-source-index.md) and the bilingual
+viewer share a manually annotated [TSV snapshot](sources.tsv). No
+abstracts, personal measurements, affiliation details or licensed article
+figures are included. A bibliographic match establishes identity. It
+does not establish scientific validity or a treatment effect.
+
+## Scope on 2026-12-20
+
+This is a repository audit, not a systematic review of every paper on
+human physiology. We searched the tracked source, tests and documentation
+for literal DOI, PMID, PMCID and arXiv identifiers. We normalized case,
+punctuation, PubMed links and arXiv preprint aliases. A versioned dataset
+and the general deposit can have different IDs. They are not independent
+cohorts. Names in prose, URLs with no persistent ID, text embedded in
+images and programmatically assembled identifiers can require manual review.
+
+The first snapshot has 176 records. There are 137 articles, 8 correction
+notices, 4 supplements, 19 datasets, 5 anatomical models, 2 preprints and
+one engineering standard. Survey files use the first collection year
+in the year field. The title identifies the covered period. DataCite
+years refer to the cited release, which can be much later than its article.
+
+- [Europe PMC](https://europepmc.org/RestfulWebService) supplied 142
+  MED records including the eight notices. We checked the titles, years,
+  PubMed IDs, PMC IDs and DOI associations. The feed contained 135
+  abstracts. We retrieved structured full text for 108 records and
+  inspected relevant protocols, sections, tables, figures and supplements
+  for the calculations. Availability of a text is not a claim that every
+  line was reviewed. Some entries are contextual or were excluded from
+  a comparison. Authors and journals are taken from the publication
+  record. A notice can have no named author.
+- We used [Crossref](https://api.crossref.org/) for three additional
+  articles and four supplemental objects. The latter use the parent
+  publication's year, title and authors with the original supplement
+  label. [DataCite](https://api.datacite.org/) identified 16 dataset,
+  model and preprint records.
+- For the remaining 11 items we checked CDC/NCHS codebooks and the
+  public-use mortality guide, two DBCLS releases and ASME V&V 40-2018.
+  The public linkage guide supplies the identifier for Continuous NHANES.
+  Its DOI did not resolve on the audit date. We link directly to the
+  NCHS guide and check its bytes. It must not be replaced with the
+  separate NHANES III identifier.
+
+## Corrections and limitations
+
+Europe PMC listed eight **Erratum in** links on seven publications.
+Each notice was checked against its reciprocal **Erratum for** link.
+There were no retraction or expression-of-concern indicators in the MED
+publication types or correction fields checked on that date. This scoped
+check cannot detect every withdrawal, recent update or unindexed notice.
+
+| Article | Notice | What was checked |
+| --- | --- | --- |
+| Liu | [2019](https://doi.org/10.1371/journal.pmed.1002760) | Probability expression, glucose and RDW. [Coefficient comparison](PHENOAGE.md) covers the separate ALP and scale differences. |
+| Severinsen and Pedersen | [2021](https://doi.org/10.1210/endrev/bnaa024) | Arrows indicate inhibition of appetite by IL-6. This pathway is not simulated. |
+| McAvoy | [2022](https://doi.org/10.1186/s12966-022-01295-z) | Revised intensity cut points in the abstract. [Walking comparisons](WALKING.md) use cadence and measured pulse. |
+| Park | [2025](https://doi.org/10.4093/dmj.2024.0818.c1) | Table 1 age groups for Korean diabetes prevalence. |
+| Östenson | [2025](https://doi.org/10.1371/journal.pone.0321568) | Pressure formulas and reference 18. [Exercise CMR](README.md#exercise-cmr-comparison-protocol) uses heart rate and ejection fraction from Table 2. |
+| Ndumele | [2024](https://doi.org/10.1161/CIR.0000000000001241) | Link and bibliographic details only. Correction content unavailable. |
+| Khan | [2024](https://doi.org/10.1161/CIR.0000000000001230) and [2026](https://doi.org/10.1161/CIR.0000000000001491) | Links and bibliographic details only. Both notice texts unavailable. |
+
+Crossref's update metadata also matched the three Circulation notices.
+No conclusion about their exact changes was inferred. The PREVENT
+equations are not implemented here. The project uses its own simplified
+staging logic. A new correction defaults to a metadata-only notice.
+Only explicitly reviewed notice IDs enter `TEXT_CHECKED`.
+
+## Reproduce
+
+Run from a Git checkout using Python 3.11 or later, without extra packages.
+
+```sh
+python tools/evidence/source_index.py --check
+python tools/evidence/verify_sources.py
+```
+
+The first command is offline. It checks identifiers in tracked files
+against the annotated snapshot, validates links and aliases, and compares
+both generated artifacts byte for byte. The second is optional and makes
+live metadata requests to Europe PMC, Crossref, DataCite and the official
+providers. It checks titles and identifiers or page titles, relationships
+of supplements and corrections, and the NCHS linkage guide hash.
+A failure requires examination. A service outage can also cause one.
+The online check does not re-read the individual articles. It cannot
+decide whether new text changes any computation.
+
+To extend the index, add an annotated row to `sources.tsv`. Use the
+PubMed key for MED records, a lowercase DOI for other registered objects
+or an explicit code for a public provider. Separate authors with a pipe
+and put the family name before the comma when known. Supplements and
+notices require the parent record ID. Use the topic and role keys in
+`source_index.py`. Verify the associated IDs, access, methods and
+limitations before updating the notes. Keep summaries factual and
+separate an external test from fitting. Stage newly added source files
+before the coverage check. Rebuild with `python tools/evidence/source_index.py`
+and review the diff. Only the small public citation records enter the
+app. Neither build nor search fetches papers or uses the language model.

@@ -99,7 +99,7 @@
        <p>${belt() ? t('두 벨트의 지면반력을 사용한 별도 연구입니다. 57명의 오른발 보행 주기 6,905개에서 양발 걸음 수를 추정했습니다. 왼발 기준 오차도 같은 값으로 반올림됩니다.', 'In this separate treadmill study, both-foot cadence was inferred from 6,905 right strides in 57 adults. The left-side check yields the same rounded MAE.') : t('5분씩 걸으며 관찰자가 걸음을 세고 호흡 가스를 측정했습니다. 산소는 2분 45초에서 4분 45초까지의 평균입니다. 빠른 속도에서는 끝까지 걸은 사람만 남습니다.', 'Observers counted steps over five-minute walks. Oxygen was averaged from 2:45 to 4:45. Faster stages retain only those who completed them.')}</p>
        ${external()}
        <p>${t('3D에서는 선택한 속도로 5분 걷습니다. 내 설정을 유지하고 연구 참가자의 측정값은 옮기지 않습니다.', 'Replay a five-minute walk at the selected speed using your profile. Study readings stay here.')} ${walking() ? t('A 휴식 · B 걷기', 'A rest · B walk') : t('A ACSM · B 평지식', 'A ACSM · B level')}</p>
-       <small>${belt() ? 'Katmah et al. · 10.13026/r0ea-7161' : 'CADENCE-Adults · 10.1186/s12966-' + { young: '019-0769-6', middle: '020-01045-z', older: '021-01199-4' }[group]} · CC BY 4.0 · ${t('재분석', 'reanalysis')}</small>`;
+       <small>${belt() ? 'Katmah et al. · 10.13026/r0ea-7161' : 'CADENCE-Adults · ' + { young: '10.1186/s12966-019-0769-6', middle: '10.1186/s12966-020-01045-z', older: '10.1186/s12966-021-01199-4' }[group]} · CC BY 4.0 · ${t('재분석', 'reanalysis')}</small>`;
     }
     function downstream() {
       const { olderRows: r, age, agh } = response;

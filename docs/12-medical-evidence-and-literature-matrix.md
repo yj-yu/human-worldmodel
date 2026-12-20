@@ -23,6 +23,18 @@
 | `guyton_cardiorenal_2024` | Kim GH, *Life (Basel)* 14(1):119 | 2024 | `doi:10.3390/life14010119` | Review of pressure natriuresis. The project supplies its own multi-day equations (`cardiorenal.py`). |
 | `gibbs_candes_2021_aci` | Gibbs I, Candès EJ, *NeurIPS* 34 | 2021 | `arXiv:2106.00170` | Distribution-free Split & Online Adaptive Conformal Prediction (ACI) for Hybrid World Model uncertainty (`learning/conformal.py`). |
 
+### Correction notices
+
+See the [source audit](../tools/evidence/SOURCES.md) for the eight
+correction records and review scope. The 2021 correction to Severinsen
+and Pedersen concerns inhibition of appetite by IL-6. The model does
+not implement that pathway. Three Circulation notices for the CKM
+advisory and PREVENT could only be checked bibliographically. Their
+correction text remains unverified. Local staging is a project adaptation.
+The PREVENT equations are not implemented. See the separate
+[clinical Phenotypic Age equation audit](../tools/evidence/PHENOAGE.md)
+for the published coefficient variants and bounds.
+
 ## 2. Exact Implemented Clinical Equations
 
 ### Race-Free CKD-EPI 2021 Renal Filtration

@@ -60,7 +60,7 @@ choices. Uncertainty intervals do not include acquisition or model uncertainty.
 
 ## Basis
 
-* Kemp et al. (2000), [Analysis of a sleep-dependent neuronal feedback loop](https://ieeexplore.ieee.org/document/867928/).
+* Kemp et al. (2000), [Analysis of a sleep-dependent neuronal feedback loop](https://ieeexplore.ieee.org/document/867928/), [PMID 11008419](https://pubmed.ncbi.nlm.nih.gov/11008419/).
   [PhysioNet](https://physionet.org/content/sleep-edfx/1.0.0/) distributes
   the database under [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/).
 * [Borbély (2022)](https://doi.org/10.1111/jsr.13598) reviews the

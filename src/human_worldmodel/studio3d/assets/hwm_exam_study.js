@@ -161,7 +161,7 @@
       <span>Δ AUC <strong>${ci(v.auc, 4)}</strong></span><span>Δ Brier <strong>${ci(v.brier, 5)}</strong></span></div>
       <p>${t('혈액 지표를 더하면 순위를 구분하는 AUC가 높아지고 평균 제곱오차인 Brier가 낮아졌습니다. 하지만 평균 사망률은 관찰값보다 더 낮게 추정했습니다.', 'With blood markers, AUC rose and mean squared error (Brier) fell. The average estimate of mortality, however, fell further below the observed rate.')}</p>
       <p class="ex-note">${t('두 식 모두 개인의 위험을 평가할 수 없습니다. 2021–23년 검진자의 10년 결과는 비교하지 않았습니다.', 'Neither equation is suitable for individual risk assessment. The 2021–23 exams have no ten-year comparison here.')}</p>
-      <small>${t('미국 20–79세 · 표본 설계를 반영한 잭나이프 근사, 자유도 16. 공개 추적 기간에는 일부 변형이 있습니다.', 'US ages 20–79 · survey jackknife, 16 df. Some public follow-up times are perturbed.')} CDC/NCHS · 10.15620/cdc:117142</small></div>`;
+      <small>${t('미국 20–79세 · 표본 설계를 반영한 잭나이프 근사, 자유도 16. 공개 추적 기간에는 일부 변형이 있습니다.', 'US ages 20–79 · survey jackknife, 16 df. Some public follow-up times are perturbed.')} CDC/NCHS · ${t('2019 사망 연계자료', '2019 Linked Mortality Files')}</small></div>`;
     }
     function html() {
       const g = sample(),

@@ -78,7 +78,10 @@ not independent validation. Do not project mortality onto the newer cycle.
 - National Center for Health Statistics Division of Analysis and
   Epidemiology. Continuous NHANES Public-use Linked Mortality Files,
   2019. Hyattsville, Maryland. [Data and documentation](https://www.cdc.gov/nchs/data-linkage/mortality-public.htm).
-  [DOI 10.15620/cdc:117142](https://doi.org/10.15620/cdc:117142).
+  The [official file description](https://www.cdc.gov/nchs/data/datalinkage/public-use-linked-mortality-file-description.pdf)
+  lists DOI `10.15620/cdc:117142`. It did not resolve on 2026-12-20.
+  Use the NCHS [data files](https://ftp.cdc.gov/pub/Health_Statistics/NCHS/datalinkage/linked_mortality/)
+  and [data dictionary](https://www.cdc.gov/nchs/data/datalinkage/public-use-linked-mortality-files-data-dictionary.pdf).
 - Require linkage eligibility (`ELIGSTAT=1`), recorded vital status,
   and a known outcome at 120 months since examination. Use all-cause
   death by month 120 (`MORTSTAT=1` and `PERMTH_EXM≤120`). Repeat with

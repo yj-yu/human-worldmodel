@@ -1,0 +1,181 @@
+"""Optional metadata and correction recheck against public services.
+
+Requests use only publication IDs and the official URLs in the reviewed
+snapshot. This script never reads participant data and does not update
+the snapshot, add claims, or mark an erratum as checked.
+"""
+
+from __future__ import annotations
+
+import html
+import json
+import re
+import time
+import unicodedata
+from collections import Counter
+from hashlib import sha256
+from urllib.error import HTTPError
+from urllib.parse import quote, urlencode
+from urllib.request import Request, urlopen
+
+from source_index import UNRESOLVED, load, verify
+
+
+def fetch(url, *, binary=False):
+    request = Request(
+        url,
+        headers={
+            "User-Agent": "HumanWorldmodel-CitationCheck/1.0 (public reference metadata)"
+        },
+    )
+    for attempt in range(3):
+        if attempt:
+            time.sleep(2**attempt)
+        try:
+            with urlopen(request, timeout=35) as response:
+                body = response.read(12_000_000)
+            return body if binary else json.loads(body)
+        except (OSError, ValueError) as e:
+            if attempt == 2 or (isinstance(e, HTTPError) and e.code in (400, 403, 404)):
+                raise
+    raise RuntimeError("request failed")
+
+
+def title(s):
+    s = unicodedata.normalize("NFKC", html.unescape(s))
+    return re.sub(r"\W", "", re.sub("<[^>]+>", "", s)).casefold()
+
+
+def check_paper(row, result, notices):
+    same = (
+        result.get("source") == "MED"
+        and result.get("pmid") == row["id"][5:]
+        and title(row["title"]) == title(result["title"])
+        and row["year"] == result.get("pubYear")
+        and row["doi"] == result.get("doi", "").lower()
+        and row["pmc"] == result.get("pmcid", "")
+    )
+    if not same:
+        raise ValueError("publication metadata changed")
+    types = result.get("pubTypeList", {}).get("pubType", [])
+    if any("retract" in t.lower() or "concern" in t.lower() for t in types):
+        raise ValueError("check retraction or expression of concern")
+    if ("Published Erratum" in types) != (row["kind"] == "correction"):
+        raise ValueError("notice type changed")
+    links = result.get("commentCorrectionList", {}).get("commentCorrection", [])
+    for item in links:
+        if "retract" in item["type"].lower() or "concern" in item["type"].lower():
+            raise ValueError("new publication warning")
+    for typ, expected in [
+        ("Erratum in", notices),
+        ("Erratum for", {row["related"]} if row["kind"] == "correction" else set()),
+    ]:
+        linked = {"pmid:" + i["id"] for i in links if i["type"] == typ}
+        if linked != expected:
+            raise ValueError(typ + " changed " + str(linked))
+
+
+def check_other(row, by_id):
+    doi = row["doi"]
+    if row["origin"] == "Crossref":
+        record = fetch("https://api.crossref.org/works/" + quote(doi, safe="/"))[
+            "message"
+        ]
+        if doi != record["DOI"].lower():
+            raise ValueError("DOI mismatch")
+        if row["kind"] == "supplement":
+            parent = by_id[row["related"]]
+            components = record["relation"]["is-component-of"]
+            if parent["doi"] not in {v["id"].lower() for v in components}:
+                raise ValueError("parent changed")
+        elif title(record["title"][0]) != title(row["title"]):
+            raise ValueError("title changed")
+    elif row["origin"] == "DataCite":
+        record = fetch("https://api.datacite.org/dois/" + quote(doi, safe="/"))["data"][
+            "attributes"
+        ]
+        if (
+            record["doi"].lower() != doi
+            or title(record["titles"][0]["title"]) != title(row["title"])
+            or str(record["publicationYear"]) != row["year"]
+        ):
+            raise ValueError("dataset metadata changed")
+    elif row["site"]:
+        data = fetch("https://" + row["site"], binary=True)
+        if doi == UNRESOLVED:
+            expected = (
+                "2e9cae2ffd17b276d200f9388860e682f995a7210bb004bdba54f63f412e446c"
+            )
+            if sha256(data).hexdigest() != expected:
+                raise ValueError("NCHS linkage guide changed")
+        else:
+            target = (
+                row["site"].split("/")[-1].split(".")[0]
+                if row["origin"] == "NCHS"
+                else "BodyParts3D"
+                if row["origin"] == "DBCLS"
+                else "Assessing Credibility"
+            )
+            match = re.search(
+                r"<title[^>]*>(.*?)</title>", data.decode(errors="replace"), re.IGNORECASE | re.DOTALL
+            )
+            if not match or title(target) not in title(match[1]):
+                raise ValueError("unexpected page title")
+    else:
+        raise ValueError("no verifier")
+
+
+def main():
+    rows = load()
+    verify(rows)
+    by_id = {r["id"]: r for r in rows}
+    failures = []
+    checked = Counter()
+    papers = [r for r in rows if r["origin"] == "EPMC"]
+    for i in range(0, len(papers), 15):
+        batch = papers[i : i + 15]
+        query = (
+            "SRC:MED AND (" + " OR ".join("EXT_ID:" + r["id"][5:] for r in batch) + ")"
+        )
+        search = urlencode(
+            {"query": query, "format": "json", "pageSize": 30, "resultType": "core"}
+        )
+        try:
+            data = fetch(
+                "https://www.ebi.ac.uk/europepmc/webservices/rest/search?" + search
+            )
+            records = {r["pmid"]: r for r in data["resultList"]["result"]}
+        except (OSError, ValueError, KeyError) as exc:
+            failures.append((query, str(exc)))
+            continue
+        for row in batch:
+            try:
+                notices = {
+                    r["id"]
+                    for r in rows
+                    if r["kind"] == "correction" and r["related"] == row["id"]
+                }
+                check_paper(row, records[row["id"][5:]], notices)
+                checked["EPMC"] += 1
+            except (KeyError, ValueError) as exc:
+                failures.append((row["id"], str(exc)))
+        time.sleep(0.3)
+    print("Verified Europe PMC records", checked["EPMC"], flush=True)
+    for row in rows:
+        if row["origin"] == "EPMC":
+            continue
+        try:
+            check_other(row, by_id)
+            checked[row["origin"]] += 1
+        except (OSError, ValueError, KeyError, IndexError) as exc:
+            failures.append((row["id"], str(exc)))
+        time.sleep(0.3)
+    print("Metadata and official pages", dict(checked))
+    for k, err in failures:
+        print(k, err)
+    if failures or sum(checked.values()) != len(rows):
+        raise SystemExit("Manual attention required")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,5 +1,7 @@
 # Public-data checks for the studio
 
+[Find a source](../../docs/15-source-index.md) or check the [bibliography audit](SOURCES.md) for record coverage and correction notices.
+
 These optional research checks use public source archives outside the checkout. They produce aggregate statistics. No row-level records, identifiers, images, biosignals, genotype data or learned weights are distributed. Neither the release nor CI needs access to the studies.
 
 The study comparisons are **descriptive engineering checks**. There was no registered protocol, external clinical validation, individual parameter recovery or measured diagnostic performance. Do not interpret these errors as prediction intervals. Measured profiles, study populations and modeled states are different things.
@@ -562,6 +564,11 @@ Primary summary is the mean absolute error in EF percentage points across stages
 The first seven papers left **no during-cycling comparison in range**. [Edlund 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11687837/), [Edlund 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8979972/) and [Le 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5256575/) do not tabulate the required paired EF. [Virsinskaite](https://pmc.ncbi.nlm.nih.gov/articles/PMC13635468/) reports device comparisons and peak values, without a matching tabulated healthy baseline. [Jaijee 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6230906/) Table 3 (n = 34) provides a normoxic pair only above the development range. Its Table 4 uses an overlapping control group, so use Table 3 once. The reported sex counts do not sum to the stated enrolled n. Use the completer count from Table 3.
 
 Two informative near misses are reported separately to avoid losing a negative result. [Östenson 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10171617/) measured volumes in breath holds immediately **after stopping** each cycling bout, and [Röwer 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13503221/) used alternating leg lifts with a pulley. Keeping the latter’s group EF fixed is more accurate than the proposed HR rule. Neither goes in the cycling average.
+
+The [2025 correction](https://doi.org/10.1371/journal.pone.0321568)
+to Östenson 2023 changes pressure expressions and reference 18.
+The heart rate and ejection fraction pairs from Table 2 used in this
+sensitivity analysis are outside those changes.
 
 Given the empty primary set, a second search was specified before inspecting outcome tables for PMC7861545, PMC12766608, PMC10544487, PMC10331991, PMC5735907, PMC7900338 and PMC13189338. Their titles and CC BY 4.0 licences were checked. Keep exactly the same rule and ranges. Require images acquired during ongoing cycle work, exclude deliberate stops for image acquisition, include a healthy control arm if the criteria apply and use only published main tables. Report the two screens separately.
 
