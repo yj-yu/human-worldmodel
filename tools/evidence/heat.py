@@ -80,6 +80,7 @@ def predict(inputs: list[dict]) -> list[dict]:
         generated:stage.map(s=>s.generated),
         required:stage.map(s=>s.required),
         capacity:stage.map(s=>s.capacity),
+        balances:[D.thermalAt(run,0),...stage],
         sweat:moments.map(m=>run.data.sweat[m+30]-run.data.sweat[m])
       };
     });
@@ -109,8 +110,8 @@ def interval(paired: list[float]) -> list[float]:
     return np.quantile(means, [0.025, 0.975]).round(4).tolist()
 
 
-def evaluate(path: Path) -> dict:
-    from ergometry import comparison, verify
+def read(path: Path) -> list[tuple[dict, dict]]:
+    from ergometry import verify
     from openpyxl import load_workbook
 
     book = load_workbook(BytesIO(verify(path, PEEL)), data_only=True, read_only=True)
@@ -141,6 +142,13 @@ def evaluate(path: Path) -> dict:
     pairs = [pair for row in rows[:12] for pair in visits(row)]
     if len(pairs) != 18:
         raise ValueError("Recheck inclusion and paired visits")
+    return pairs
+
+
+def evaluate(path: Path) -> dict:
+    from ergometry import comparison
+
+    pairs = read(path)
     inputs, observed = zip(*pairs, strict=True)
     model = predict(list(inputs))
 

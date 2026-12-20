@@ -234,3 +234,24 @@ def test_prior_breathing_only_uses_50_w_rise(monkeypatch: pytest.MonkeyPatch) ->
     assert check["paired"]([4.0, -2.0], [2.0, 0.0]) == {
         "difference": -2.0, "interval": [-2.0, -2.0], "improved": 2,
     }
+
+
+def test_evaporation_rate_limits_and_secretion_lag() -> None:
+    model = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/evidence/cooling.py"))
+    rates, stages = model["rates"], model["stages"]
+    assert rates(0, 0, 1.8) == (0, 0)
+    assert rates(200, 400, 2) == pytest.approx((200 / 0.875 * 3600 / 2426, 251.4))
+    assert rates(200, 200, 2)[0] == pytest.approx(400 * 3600 / 2426)
+    cap = 2 * 400 * 3600 / 2426
+    assert rates(300, 0, 2)[0] == rates(300, 50, 2)[0] == cap
+    with pytest.raises(ValueError):
+        rates(200, 400, 0)
+    hot = {"area": 2, "required": 200, "capacity": 400}
+    cool = {"area": 2, "required": 0, "capacity": 400}
+    together = stages([hot], [60])
+    parts = stages([hot, hot, cool], [5, 55, 180])
+    assert 0 < parts["lagged"][-1] < parts["lagged"][1]
+    assert parts["linear"][-1] == 0
+    for key in ("lagged", "linear"):
+        assert sum(parts[key][:2]) == pytest.approx(together[key][0])
+    assert sum(parts["lagged"]) == pytest.approx(rates(200, 400, 2)[0], rel=1e-6)
