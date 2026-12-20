@@ -1374,3 +1374,83 @@ assert.ok(D.levelWalk(4, 150).cadence > D.levelWalk(4, 190).cadence);
 assert.equal(D.levelWalk(4, 150).oxygen, D.levelWalk(4, 190).oxygen);
 for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
   assert.throws(() => D.levelWalk(...args), /levelWalk/);
+
+// Level walks count the preceding minute. Exclude hills and running,
+// and accumulate without rounding at transitions or across rest periods.
+{
+  const stride = D.levelWalk(4, 170).cadence;
+  const flat = e('walk', 3, { amount: 4, duration: 12 });
+  const level = { ...flat, levelCost: true };
+  const schedule = [
+    flat,
+    e('walk', 15, { duration: 2, grade: 2 }),
+    e('run', 17, { duration: 3 }),
+    e('walk', 21, { amount: 4, duration: 5 }),
+  ];
+  const run = D.plan(p, schedule, 27);
+  for (let i = 0; i <= 27; i++) {
+    eq(run.data.stepRate[i], (i > 3 && i <= 15) || (i > 21 && i <= 26) ? stride : 0);
+    eq(run.data.steps[i], (Math.max(0, Math.min(12, i - 3)) + Math.max(0, Math.min(5, i - 21))) * stride);
+  }
+  const paired = D.compare(p, [level], [flat]);
+  for (const k of ['steps', 'stepRate', 'sbp']) assert.deepEqual(paired.current.data[k], paired.base.data[k]);
+  for (const k of ['oxygen', 'hr', 'breaths', 'flow', 'ventilation', 'evap', 'energy'])
+    assert.notEqual(paired.effects[k].delta, 0, k);
+  const shorter = D.compare({ height: 150 }, [level], [level], 480, 20, { height: 190 });
+  assert.ok(shorter.effects.steps.delta > 0);
+  assert.equal(D.plan(p, [e('walk', 0, { amount: 1.6 })]).flags.includes('walkRange'), true);
+  assert.equal(D.plan(p, [e('walk', 0, { amount: 1.6, levelCost: true })]).flags.includes('walkRange'), false);
+  assert.throws(() => D.check([{ ...level, grade: 1 }]), /levelCost/);
+  assert.throws(() => D.check([{ ...flat, grade: 1, amount: 1.9 }]), /slowGrade/);
+  assert.throws(() => D.check([{ ...flat, levelCost: 1 }]), /levelCost/);
+  assert.throws(() => e('run', 0, { levelCost: true }), /levelCost/);
+  assert.equal(D.walkMinutes(5000, 4, 180), 49);
+  for (const n of [0, 1, -3, 23.5, Infinity, 30000]) assert.throws(() => D.walkMinutes(n, 4, 180), /stepGoal/);
+  for (const q of ['시속 4km로 5000보 걷기', '시속 4km 5천 걸음 걸으면?', 'walk 5k steps at 4 km/h']) {
+    const plan = parse(q, { height: 180 });
+    assert.equal(plan.focus, 'steps');
+    assert.equal(plan.events[0].duration, 49);
+    assert.ok(plan.roundedSteps);
+  }
+  for (const q of ['만보', '만 보 걷기', 'walk 10,000 steps', '1만 보 걸으면?']) {
+    const plan = parse(q);
+    assert.equal(plan.focus, 'steps');
+    assert.equal(plan.events[0].duration, D.walkMinutes(10000, 4.8, 170));
+  }
+  for (const q of ['분당 몇 보', '분당 걸음 수', 'walking cadence', 'steps per minute'])
+    assert.equal(parse('산책 20분 ' + q).focus, 'stepRate', q);
+  assert.equal(parse('시속 5km로 30분 걸으면 몇 걸음?').focus, 'steps');
+  assert.equal(parse('5천 보 걷고 심박수').focus, 'hr');
+  for (const q of [
+    'walk 0 steps',
+    '시속 4km 경사 1%로 5천보 걷기',
+    '5000보 걷기 2km',
+    'run 5000 steps',
+    'walk 15 min 2000 steps',
+    '5분 걷기 분당 120걸음',
+    'walk 100 steps/min',
+    '100000보 걷기',
+    '만 보 달리기',
+    'walk 200.5 steps',
+  ])
+    assert.equal(parse(q).ok, false, q);
+  const F = globalThis.HWMStudio.ScenarioFile;
+  const plan = F.parse(
+    F.serialize({
+      events: [level],
+      metric: 'steps',
+      start: 480,
+      minute: 10,
+      shortRun: false,
+      horizon: 0,
+      assumed: [],
+      person: p,
+      pair: true,
+      delta: false,
+      pinned: [flat],
+    }),
+  );
+  assert.equal(plan.events[0].levelCost, true);
+  assert.equal(plan.reference[0].levelCost, undefined);
+  assert.equal(plan.metric, 'steps');
+}

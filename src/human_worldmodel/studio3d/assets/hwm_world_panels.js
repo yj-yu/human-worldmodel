@@ -245,6 +245,7 @@
         `<div class="w-metric-picker">${chooser()}</div>
         <div class="w-row w-graph-time"><h3 id="w-graph-clock"></h3>${big ? '<span id="w-interval"></span>' : ''}</div>
         ${a.graphFeature(st, true)}
+        ${big && ['oxygen', 'steps', 'stepRate', 'hr', 'ventilation', 'tidal', 'breaths', 'energy', 'flow'].includes(key) && st.events.some((e) => e.kind === 'walk' && !e.grade) ? btn('compare-level', t('평지 걷기의 두 산소식 비교', 'Compare oxygen equations on level walks'), icon('sliders', 15) + t('ACSM ↔ 평지 산소식', 'ACSM ↔ Level VO₂'), 'w-inline') : ''}
         ${big && ['sweat', 'sweatRate', 'evap', 'ceiling'].includes(key) ? btn('compare-sweat', t('같은 일정에서 두 발한 방식 비교', 'Compare both sweat methods with these events'), icon('sliders', 15) + t('기본 ↔ 열수지 발한 비교', 'Standard ↔ Heat-based sweat'), 'w-inline') : ''}
         ${big ? measurementStepper(key) : ''}
         ${big && st.points.length ? `<div class="w-residuals">${residuals(true)}</div><p>${t('MAE는 측정값과의 평균 절대오차, 편향은 모의값에서 측정값을 뺀 평균입니다.', 'MAE is the mean absolute error against readings. Bias is the mean of model minus reading.')}</p>` : ''}
@@ -883,6 +884,9 @@
         if (Number.isFinite(tick)) a.setTime(tick);
       } else if ((active === 'graph' || active === 'effects') && k === 'meal-walk') {
         open(k);
+      } else if (active === 'graph' && k === 'compare-level') {
+        close();
+        a.compareLevel(st.metric);
       } else if (active === 'graph' && k === 'compare-sweat') {
         close();
         a.compareSweat();

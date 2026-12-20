@@ -53,7 +53,7 @@
   };
   const events = {
     meal: range(1, 160, 60, 'g'),
-    walk: { ...range(2, 6.5, 4.8, 'km/h', 0.1), duration: 30, exercise: true },
+    walk: { ...range(1.6, 6.5, 4.8, 'km/h', 0.1), duration: 30, exercise: true },
     run: { ...range(6, 20, 9, 'km/h', 0.1), duration: 30, exercise: true },
     cycle: { ...range(8, 38, 18, 'km/h', 0.1), duration: 40, exercise: true },
     ergometer: { ...range(50, 200, 100, 'W'), duration: 20, exercise: true },
@@ -85,6 +85,8 @@
     sweatRate: ['mL/h', 0],
     evap: ['W', 0],
     ceiling: ['W', 0],
+    stepRate: ['steps/min', 1],
+    steps: ['steps', 0],
   };
   const metricNames = Object.keys(metrics);
   const maxEvents = 16;
@@ -163,6 +165,11 @@
       e.earlier = [...changes.earlier];
       if (!e.earlier.every((h) => within(h, events.sleep))) throw new RangeError('sleepLog');
     }
+    if (changes.levelCost !== undefined) {
+      if (kind !== 'walk' || typeof changes.levelCost !== 'boolean' || (changes.levelCost && e.grade))
+        throw new RangeError('levelCost');
+      if (changes.levelCost) e.levelCost = true;
+    }
     if (changes.rpm !== undefined) {
       if (kind !== 'ergometer' || !within(changes.rpm, rpm)) throw new RangeError('rpm');
       e.rpm = changes.rpm;
@@ -196,6 +203,7 @@
       const spec = events[kind];
       if (!within(amount, spec)) throw new RangeError(kind);
       if ('grade' in e && !within(e.grade, grade)) throw new RangeError('grade');
+      if (kind === 'walk' && e.amount < 2 && e.grade > 0) throw new RangeError('slowGrade');
       if (kind === 'meal' && !(Number.isFinite(e.gi) && e.gi >= 0.35 && e.gi <= 1)) throw new RangeError('gi');
       if (kind === 'meal') {
         for (const [key, limits] of Object.entries(ingredients)) {
@@ -258,6 +266,21 @@
       cadence: Math.exp(4.658634257 + 0.435702258 * x - 0.06027313 * x * x - 0.600792786 * Math.log(height / 170)),
       oxygen: 8.057678718 + 0.089422669 * v * v + 0.035996247 * v * v * v,
     };
+  }
+
+  // Express a flat walking target as a whole number of minutes, as for
+  // distances. The estimate is recomputed from actual speed, height and
+  // duration on every run. No goal value is treated as a measurement.
+  function walkMinutes(steps, speed, height) {
+    if (!Number.isInteger(steps) || steps < 1) throw new RangeError('stepGoal');
+    const minutes = Math.round(steps / levelWalk(speed, height).cadence);
+    if (!minutes || minutes > maxDuration('walk')) throw new RangeError('stepGoal');
+    return minutes;
+  }
+  function exerciseDemand(e, person) {
+    return e.levelCost && e.kind === 'walk' && !e.grade
+      ? levelWalk(e.amount, person.height).oxygen
+      : demand(e, person.mass);
   }
 
   // ACSM metabolic equations. The grade supplied by the UI is in percent.
@@ -557,7 +580,7 @@
     const { hr, fitness } = person;
     const walk = bout.kind === 'walk';
     const fraction = walk
-      ? Math.min(0.95, ((demand(bout) - 3.5) * cost) / (0.6 * fitness + 0.4 * 48 - 3.5))
+      ? Math.min(0.95, ((exerciseDemand(bout, person) - 3.5) * cost) / (0.6 * fitness + 0.4 * 48 - 3.5))
       : bout.reserve;
     const cycling = bout.kind === 'cycle' || bout.kind === 'ergometer';
     const posture = (walk ? 10 : cycling ? 6 : 12) * (1 - fraction);
@@ -637,7 +660,7 @@
     const matches = (e) => e.at <= minute && minute < e.at + e.duration;
     const env = run.events.find((e) => e.kind === 'heat' && matches(e));
     const bout = run.events.find((e) => events[e.kind].exercise && matches(e));
-    const oxygen = bout ? 3.5 + (demand(bout, mass) - 3.5) * cost : 3.5;
+    const oxygen = bout ? 3.5 + (exerciseDemand(bout, run.person) - 3.5) * cost : 3.5;
     const achieved = Math.min(oxygen, 3.5 + 0.95 * (fitness - 3.5));
     const metabolic = (achieved * mass * 20.5) / 60;
     // Reduce external work proportionally when activity demand is capped.
@@ -735,7 +758,7 @@
     const bouts = list
       .filter((e) => events[e.kind].exercise)
       .map((e) => {
-        const required = (demand(e, mass) - 3.5) * (v.cost ?? 1);
+        const required = (exerciseDemand(e, person) - 3.5) * (v.cost ?? 1);
         if (required > 0.95 * capacity) flags.add('capacity');
         const reserve = Math.min(0.95, required / capacity);
         if (reserve > 0.8 && e.duration > 60) flags.add('sustained');
@@ -744,6 +767,15 @@
       });
     // Fluxes describe the environment and steady work imposed during
     // [minute,minute+1). They change only at exposure or workload boundaries.
+    // Steps and cadence refer only to level walking. Accumulate fractional
+    // expectations at full precision and round only in the display.
+    for (const walk of bouts) {
+      if (walk.kind !== 'walk' || walk.grade) continue;
+      const spm = levelWalk(walk.amount, person.height).cadence;
+      data.stepRate.fill(spm, walk.at + 1, walk.at + walk.duration + 1);
+      if (!walk.levelCost && (walk.amount < 3 || walk.amount > 6)) flags.add('walkRange');
+    }
+    for (let t = 1; t <= n; t++) data.steps[t] = data.steps[t - 1] + data.stepRate[t];
     const boundaries = new Set([0, n + 1]);
     for (const e of [...hot, ...bouts]) {
       boundaries.add(e.at);
@@ -1118,6 +1150,8 @@
     caffeine,
     demand,
     levelWalk,
+    walkMinutes,
+    exerciseDemand,
     walkingPressure,
     afterWarmup,
     parseMeasurements,

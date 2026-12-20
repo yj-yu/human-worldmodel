@@ -217,3 +217,53 @@ and earlier bouts. Keep the established grade-based pressure calculation
 independent. For AGH rerun the earlier end-window comparison with each
 demand, checking changes in oxygen, pulse, breathing frequency, minute
 ventilation and depth. No selection of sessions by error.
+
+### Downstream results
+
+The [2023 file](https://pmc.ncbi.nlm.nih.gov/articles/PMC10688086/)
+requires particular care. Some repeated IDs span different ages, heights,
+weights or resting pulse readings. We checked all stages before looking
+at outcome errors. Only 60 of 97 codes are stable on those fields and
+cover consecutive speeds from 0.5 mph. We do not reconstruct identities.
+The main estimate for older adults uses the 49 qualifying groups in that
+subset. For sensitivity we also show all 395 eligible rows with equal
+weight per row. Those rows cannot support a participant bootstrap.
+This issue concerns the pulse file. We check the separate cadence files
+for within-ID age, height and weight consistency.
+
+| Outcome | People or stable codes / bouts | ACSM MAE | Level MAE | Level bias | MAE change with 95% bootstrap interval |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Pulse 21–40, bpm | 77 / 513 | 9.30 | 8.62 | +2.85 | −0.68 [−1.87, +0.51] |
+| Pulse 41–60, bpm | 77 / 499 | 9.83 | 7.95 | −0.10 | −1.88 [−2.89, −0.86] |
+| Pulse 61–80, bpm | 49 / 286 | 10.64 | 7.57 | −4.60 | −3.07 [−3.79, −2.33] |
+| Pulse 61–80, all rows | – / 395 | 10.27 | 7.20 | −4.14 | – |
+| AGH pulse change, bpm | 13 / 13 | 4.72 | 6.23 | +5.98 | +1.51 [−0.19, +3.09] |
+| AGH oxygen change, mL/kg/min | 14 / 14 | 1.18 | 0.73 | +0.42 | −0.45 [−0.94, +0.09] |
+| AGH breath rate change, /min | 14 / 14 | 3.44 | 3.67 | +0.97 | +0.23 [−0.21, +0.63] |
+| AGH ventilation change, L/min | 14 / 14 | 2.31 | 1.77 | +1.39 | −0.54 [−1.7, +0.67] |
+| AGH tidal volume change, mL | 14 / 14 | 158.62 | 126.57 | −32.05 | −32.05 [−71.57, +13.23] |
+
+The AGH comparison uses reported speed and mass, a fixed age of 35 and
+a baseline pulse from the resting segment where in range. The participant
+outside that range contributes to other outcomes only. Mean changes
+use the final two minutes of each six-minute walking trial. See
+[gas exchange](gas_exchange.py) and [tidal volume](breath_volume.py)
+for the actual acquisition windows. Absolute oxygen and change from rest
+answer different questions. All intervals are descriptive, with multiple
+endpoints. Reusing cohorts and small samples preclude broad conclusions.
+
+ACSM stays the default. Users can compare both equations with one
+schedule. The choice affects metabolic demand and dependent signals.
+Walking blood pressure retains its previously tested equation. Each
+equation uses the same cadence model, with zero steps recorded during
+other activities or graded walking. Height and speed are held constant in
+the sensitivity perturbations. The resulting zero-width band for step
+counts does not express their real uncertainty. A step target rounds
+to whole minutes once. The solver then counts the scheduled walk at
+the current profile's height, without constraining the total.
+
+```sh
+curl -fLO "$base/PMC7877025.1/12966_2021_1096_MOESM1_ESM.csv"
+curl -fLO "$base/PMC10688086.1/12966_2023_1543_MOESM2_ESM.xlsx"
+python "$tools/walk_response.py" . /path/to/agh --check
+```

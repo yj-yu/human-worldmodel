@@ -14798,3 +14798,10 @@ html[lang='ko'] .inspect-actions button {
     font-size: 10px;
   }
 }
+
+/* Level walking */
+#w-walk-fields .w-row strong { color: #83e1c0; }
+#w-walk-fields .w-row span { font-size: 12px; }
+.w-fit-steps { display: flex; gap: 8px; margin: 10px 0 14px; }
+#hwm-world .w-fit-steps input { width: 0; flex: 1; text-align: left; }
+#hwm-world [data-w="compare-level"] { margin-top: 8px; }

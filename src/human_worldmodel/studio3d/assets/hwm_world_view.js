@@ -97,6 +97,8 @@
     caffeineHalf: pair('카페인 반감기', 'Caffeine half-life'),
     caffeineRate: pair('카페인 흡수 속도 상수', 'Caffeine absorption rate'),
     pressure: pair('수면 압력', 'Sleep pressure'),
+    stepRate: pair('분당 걸음 수', 'Step rate'),
+    steps: pair('평지 걸음 수', 'Level steps'),
     sweatRate: pair('발한율', 'Sweat rate'),
     sweat: pair('추가 발한량', 'Extra sweat'),
     evap: pair('증발 냉각 필요량', 'Cooling demand'),
@@ -207,6 +209,14 @@
       '피부 34°C, 얇은 운동복과 전신이 젖은 조건에서의 이론상 최대 증발 냉각입니다. 이보다 낮은 강도도 안전을 보장하지 않습니다.',
       'Maximum evaporative cooling with 34°C skin, light sportswear and fully wet skin. This theoretical limit does not establish safety.',
     ),
+    stepRate: pair(
+      '직전 1분 동안 평지를 걸은 걸음 수입니다. 속도와 키로 양발을 합산해 추정합니다. 경사 걷기와 달리기는 집계하지 않습니다.',
+      'Estimated steps from both feet during the preceding minute of level walking. Uses speed and height. Excludes hills and running.',
+    ),
+    steps: pair(
+      '시작 후 평지에서 걸은 누적 걸음 수입니다. 속도와 키를 이용해 계산한 값을 반올림합니다. 실제 보폭이나 피로에 따라 달라질 수 있습니다.',
+      'Estimated steps on level walks since the start. Rounded after accumulating at full precision. Step length and fatigue vary between people.',
+    ),
     sweatRate: pair(
       '직전 1분의 추가 땀을 시간당 단위로 환산했습니다. 0분은 0으로 시작합니다. 한 시간 예측값이나 음수 권장량과 다릅니다.',
       'Extra sweat in the preceding minute, expressed per hour. Starts at zero. This is neither a one-hour forecast nor a drinking target.',
@@ -232,6 +242,8 @@
     insulin: '#dbc083',
     water: '#73c9ec',
     sweat: '#70b3df',
+    steps: '#83e1c0',
+    stepRate: '#8ecdf6',
     sweatRate: '#62dadd',
     evap: '#f6a773',
     ceiling: '#64cfdd',
@@ -251,6 +263,8 @@
     'o2Pulse',
     'sbp',
     'energy',
+    'steps',
+    'stepRate',
     'water',
     'insulin',
     'caffeine',
@@ -279,6 +293,8 @@
     gut: 15,
     pressure: 12,
     sweat: 400,
+    steps: 3000,
+    stepRate: 120,
     sweatRate: 800,
     evap: 350,
     ceiling: 350,
@@ -301,6 +317,8 @@
     gut: 4,
     pressure: 3,
     sweat: 0,
+    steps: 1,
+    stepRate: 1,
     sweatRate: 0,
     evap: 0,
     ceiling: 0,
@@ -355,6 +373,7 @@
       (e.kind === 'heat'
         ? ' · ' + (e.humidity ?? D.climate.humidity.value) + '% RH · ' + (e.air ?? D.climate.air.value) + ' m/s'
         : '') +
+      (e.levelCost ? ' · ' + t('평지 산소식', 'Level VO₂') : '') +
       (e.grade ? ' · ↗ ' + e.grade + '%' : '') +
       (e.duration ? ' · ' + e.duration + t('분', ' min') : '') +
       (e.drinkRate ? ' · ' + t('음료', 'Drink') + ' ' + e.drinkRate + ' kcal/min' : '') +
@@ -530,7 +549,12 @@
       const k = backward ? points.length - 1 - j : j;
       c = +y(points[k]).toFixed(2);
       if (j > 1 && a === b && b === c) segments.pop();
-      if (step && j > 0 && b !== c) segments.push(+x(backward ? k + 1 : k).toFixed(2) + ',' + (backward ? c : b));
+      if (step && j > 0 && b !== c) {
+        // Workload changes at the start of a minute. Cadence is the
+        // average of the minute that has just ended.
+        const previous = backward !== (step === 'ending');
+        segments.push(+x(previous ? k + (backward ? 1 : -1) : k).toFixed(2) + ',' + (previous ? c : b));
+      }
       segments.push(+x(k).toFixed(2) + ',' + c);
       a = b;
       b = c;
@@ -828,7 +852,7 @@
       height = large ? 205 : 115;
     const x = (i) => (i / n) * width,
       y = (v) => height - ((v - lo) / (hi - lo)) * height;
-    const step = key === 'evap' || key === 'ceiling';
+    const step = key === 'stepRate' ? 'ending' : key === 'evap' || key === 'ceiling';
     const path = series(values, x, y, false, step),
       ref = series(before, x, y, false, step);
     const area = series(band.high, x, y, false, step) + ' ' + series(band.low, x, y, true, step);

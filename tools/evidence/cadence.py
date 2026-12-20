@@ -95,6 +95,9 @@ def treadmill(directory, group):
     required = ["ID", "mph", "cadence", "height", "oxygen", "age"]
     if not df.age.between(low, high).all() or df.duplicated(["ID", "mph"]).any():
         raise ValueError("Check cohort and bout identities")
+    identity = df.groupby("ID")[["age", "height", "WeightKGAvg"]].nunique(dropna=False)
+    if df.ID.isna().any() or (identity != 1).any().any():
+        raise ValueError("Demographic fields vary within a walking code")
     df = df.loc[df.mph.between(1, 4), required].dropna().copy()
     if not (df[["height", "cadence", "oxygen"]] > 0).all().all():
         raise ValueError("Invalid outcome")

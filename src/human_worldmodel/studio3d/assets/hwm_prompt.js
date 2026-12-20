@@ -64,6 +64,14 @@
       .replace(/(?<![\d.])1\s*회\s*(?:심)?박출량/g, '일회박출량')
       .replace(/\bo2\s*pulse\b/g, 'oxygen pulse')
       .replace(/(\d),(\d{3})(?!\d)/g, '$1$2')
+      .replace(
+        /(?<![\d.가-힣])(\d+(?:\.\d+)?)?\s*(천|만)\s*(?=걸음|보(?:$|[^\p{L}]|를|는|씩|걷|걸))/gu,
+        (_, n, unit) => ' ' + Math.round(Number(n ?? 1) * (unit === '천' ? 1000 : 10000)) + ' ',
+      )
+      .replace(
+        /(?<![\d.])(\d+(?:\.\d+)?)\s*k\s*(?=steps?\b)/g,
+        (_, n) => String(Math.round(Number(n) * 1000)) + ' ',
+      )
       .replace(/(\d)[‐‑–-](?=min|hour|km)/g, '$1 ')
       .replace(/반\s*시간|half an hour/g, '30분')
       .replace(numeral, (word, key, pos, str) =>
@@ -157,6 +165,11 @@
     ['pressure', /졸림|졸려|피로|수면압|tired|sleep pressure/],
     ['caffeine', /카페인.*(?:남|농도)|caffeine level/],
     ['oxygen', /산소|oxygen|vo2/],
+    [
+      'stepRate',
+      /분당\s*(?:몇\s*)?(?:보|걸음)|보행\s*빈도|\b(?:step rate|walking cadence|steps (?:a|per) min(?:ute)?)\b/,
+    ],
+    ['steps', /걸음(?:\s*수)?|몇\s*보(?!여)|\bstep(?:s| count)\b/],
   ];
   function fail(error) {
     return { ok: false, error, events: [] };
@@ -181,6 +194,11 @@
       }
     }
     const n = (m) => Number(m[1]);
+    claim(
+      /(\d+(?:\.\d+)?)\s*(?:steps?\b|걸음(?!걸이)|보(?=$|[^\p{L}]|를|는|씩|걷|걸|까지|이상|만큼))/gu,
+      'steps',
+      n,
+    );
     claim(
       /(?:상대\s*습도|습도|(?:relative\s+)?humidity|rh)\s*(?:of\s*|[:=]\s*)?(\d+(?:\.\d+)?)\s*%|(\d+(?:\.\d+)?)\s*%\s*(?:상대\s*습도|습도|(?:relative\s+)?humidity|rh)/g,
       'humidity',
@@ -318,6 +336,11 @@
     for (const q of values) {
       if (q.type === 'temp') candidates.push({ i: q.i, j: q.j, kind: 'heat', word: '', fields: {} });
     }
+    // A bare step target also describes a level walk, unless the user
+    // supplied a different form of exercise.
+    const goal = values.find((q) => q.type === 'steps');
+    if (goal && !candidates.some((a) => D.events[a.kind].exercise))
+      candidates.push({ i: goal.i, j: goal.j, kind: 'walk', word: '', fields: {} });
     candidates.sort((a, b) => a.i - b.i || b.j - a.j);
     const result = [];
     for (const a of candidates) {
@@ -385,6 +408,7 @@
       mg: ['coffee'],
       sip: ['coffee'],
       eating: ['meal'],
+      steps: ['walk'],
       speed: ['walk', 'run', 'cycle'],
       watts: ['cycle'],
       rpm: ['cycle'],
@@ -473,7 +497,7 @@
     }
   }
 
-  function build(a, at, context) {
+  function build(a, at, context, height) {
     const { fields: f, word } = a;
     const stationary =
       /실내|스피닝|stationary|exercise bike|indoor/.test(context) && f.speed == null && f.km == null;
@@ -505,6 +529,10 @@
         assumptions.push('amount');
         const speeds = { walk: [3.6, 6], run: [7.5, 12], cycle: [14, 25], ergometer: [60, 150], lift: [3.5, 7] };
         amount = hard ? speeds[kind][1] : easy ? speeds[kind][0] : spec.value;
+      }
+      if (f.steps != null) {
+        if (f.minutes != null || f.km != null || f.grade) throw new RangeError('stepGoal');
+        duration = D.walkMinutes(f.steps, amount, height);
       }
       if (duration == null && f.km != null) duration = Math.round((60 * f.km) / amount);
     } else if (kind === 'meal') {
@@ -659,9 +687,15 @@
       text = text.replace(/3d/g, gastric ? ' gastric emptying ' : pulmonary ? ' lung motion ' : ' ');
     if (negative.test(text)) return fail('negative');
     if (alternatives.test(text)) return fail('alternative');
-    if (/[-−]\s*\d|[<>]|[\d.]+\s*(?:kcal|lbs?|kg|키로그램|칼로리|마일|mph|°\s*f|걸음|보\b)/.test(text))
+    if (/[-−]\s*\d|[<>]|[\d.]+\s*(?:kcal|lbs?|kg|키로그램|칼로리|마일|mph|°\s*f)/.test(text))
       return fail('quantity');
     try {
+      if (
+        /(?:분당\s*\d+(?:\.\d+)?\s*(?:걸음|보)|\d+(?:\.\d+)?\s*(?:걸음|보|steps?)\s*(?:\/\s*(?:분|min)|per min|a min))/.test(
+          text,
+        )
+      )
+        return fail('stepGoal');
       const sequence = nightsClause(text);
       text = sequence.text;
       const values = quantities(text);
@@ -730,7 +764,7 @@
           (bridge.split(/[,;+!?]|고 |뒤 |후 |and |then /).at(-1) || '') +
           text.slice(token.i, token.j) +
           (text.slice(token.j, next?.i).split(/[,;+!?]|고 |뒤 |후 |and |then /)[0] || '');
-        const item = build(token, at, local);
+        const item = build(token, at, local, options.height ?? D.profile.height.value);
         if (token.kind === 'sleep' && sequence.last !== undefined) {
           if (Math.abs(item.event.amount - sequence.last) > 1e-6) return fail('sleepLog');
           if (sequence.earlier) item.event.earlier = sequence.earlier;
@@ -752,25 +786,30 @@
       const events = D.check(result.map((x) => x.event));
       const focus =
         focusWords.find(([, re]) => re.test(text))?.[0] ??
-        (events.some((e) => e.kind === 'heat' && (e.humidity != null || e.air != null))
-          ? 'ceiling'
-          : events.some((e) => e.kind === 'meal')
-            ? 'glucose'
-            : events.some((e) => e.kind === 'ergometer')
-              ? 'oxygen'
-              : events.some((e) => D.events[e.kind].exercise || e.kind === 'stress')
-                ? 'hr'
-                : events.some((e) => e.kind === 'coffee')
-                  ? 'caffeine'
-                  : events.some((e) => e.kind === 'water' || e.kind === 'heat')
-                    ? 'water'
-                    : 'pressure');
+        (values.some((q) => q.type === 'steps')
+          ? 'steps'
+          : events.some((e) => e.kind === 'heat' && (e.humidity != null || e.air != null))
+            ? 'ceiling'
+            : events.some((e) => e.kind === 'meal')
+              ? 'glucose'
+              : events.some((e) => e.kind === 'ergometer')
+                ? 'oxygen'
+                : events.some((e) => D.events[e.kind].exercise || e.kind === 'stress')
+                  ? 'hr'
+                  : events.some((e) => e.kind === 'coffee')
+                    ? 'caffeine'
+                    : events.some((e) => e.kind === 'water' || e.kind === 'heat')
+                      ? 'water'
+                      : 'pressure');
       if (
         /(?:이완기|최저\s*혈압|diastolic|\bdbp\b)/.test(text) ||
         (focus === 'sbp' && !events.some((e) => e.kind === 'walk'))
       )
         return fail('walkingBP');
+      if (['steps', 'stepRate'].includes(focus) && !events.some((e) => e.kind === 'walk' && !e.grade))
+        return fail('stepGoal');
       const plan = { ok: true, events, start, focus, assumptions: result.map((x) => x.assumptions) };
+      if (values.some((q) => q.type === 'steps')) plan.roundedSteps = true;
       if (sleep) {
         plan.view = 'sleep-lab';
         plan.focus = 'pressure';

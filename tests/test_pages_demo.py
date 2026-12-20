@@ -1845,7 +1845,7 @@ def test_offline_scenario_files_round_trip_profiles_and_preserve_csv(staged_page
     page.check("#w-csv-delta")
     extended = download("csv-download")
     rows = list(csv.DictReader(io.StringIO(extended.decode("utf-8-sig"))))
-    assert len(rows[0]) == 103
+    assert len(rows[0]) == 113
     assert "delta_glucose_mg_per_dL" not in original.decode("utf-8-sig")
     for i in [0, 20, 30, 45, 120, 180]:
         row = rows[i]
@@ -2191,3 +2191,62 @@ def test_sleep_history_and_glucose_replay(staged_page):
     step("tab0")
     page.wait_for_selector("#sl-stage canvas:visible")
     page.keyboard.press("Escape")
+
+
+def test_world_steps_and_level_cost(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def click(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    click("profile")
+    page.fill("#w-val-height", "170")
+    click("profile-save")
+    page.fill("#w-prompt", "시속 4km로 5000보 걷기")
+    page.press("#w-prompt", "Enter")
+    assert page.evaluate(diag + ".metric") == "steps"
+    assert page.evaluate(diag + ".minute") == 47
+    click("tab-entry")
+    click("edit-0")
+    assert page.input_value("#w-val-duration") == "47"
+    assert "105.5" in page.inner_text("#w-walk-fields")
+    page.fill("#w-step-goal", "999999")
+    click("apply-steps")
+    assert page.locator(".w-event .w-invalid").is_visible()
+    page.fill("#w-step-goal", "2500")
+    click("apply-steps")
+    assert page.input_value("#w-val-duration") == "24"
+    assert page.evaluate(diag + ".minute") == 24
+    page.check("#w-use-level")
+    page.wait_for_function(diag + ".metric === 'oxygen'")
+    page.fill("#w-val-grade", "5")
+    assert page.locator(".w-event .w-invalid").is_visible()
+    page.fill("#w-val-grade", "0")
+    page.uncheck("#w-use-level")
+    page.fill("#w-val-grade", "4")
+    assert page.locator("#w-use-level").count() == 0
+    page.fill("#w-val-grade", "0")
+    click("compare-level")
+    assert page.evaluate(diag + ".paired")
+    assert page.evaluate(diag + ".metric") == "oxygen"
+    click("tab-entry")
+    assert page.is_checked("#w-use-level")
+    click("undo")
+    assert not page.evaluate(diag + ".paired")
+    assert "24분" in page.inner_text("#w-events")
+    click("profile")
+    page.fill("#w-val-height", "190")
+    click("profile-save")
+    click("tab-entry")
+    click("edit-0")
+    assert "190 cm" in page.inner_text("#w-walk-fields")
+    assert "105.5" not in page.inner_text("#w-walk-fields")
+    assert page.input_value("#w-val-duration") == "24"

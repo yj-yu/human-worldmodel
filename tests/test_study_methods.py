@@ -682,3 +682,25 @@ def test_gait_force_stride_detection_and_file_screening(
     assert signal(force, weight) == "missing"
     assert m["belt_strides"](np.zeros(3000)).shape == (0, 3)
     assert len(m["belt_strides"]((t % 1200 < 300).astype(float))) == 0
+
+
+def test_walking_pulse_keeps_only_stable_consecutive_codes(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    pd = pytest.importorskip("pandas")
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    m = runpy.run_path(str(tools / "walk_response.py"))
+    df = pd.DataFrame(
+        {
+            "ID": [1, 1, 2, 2, 3, 3],
+            "TreadmillSpeed_MPH": [0.5, 1, 0.5, 1, 0.5, 1.5],
+            "Age_years": [63] * 6,
+            "HeightCMAvg": [170] * 6,
+            "WeightKGAvg": [70] * 6,
+            "RestHR_bpm": [60, 60, 60, 61, 60, 60],
+        }
+    )
+    assert m["coherent"](df) == {1}
+    df.loc[0, "Age_years"] = 67
+    assert m["coherent"](df) == set()
