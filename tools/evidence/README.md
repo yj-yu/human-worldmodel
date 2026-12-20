@@ -189,6 +189,17 @@ python tools/evidence/gas_exchange.py "$work/agh"
 
 These studies suggest a larger early walking response than the oxygen-reserve term alone. The additional four breaths/min at 4 km/h is a conservative empirical choice, not a fitted pooled estimate. Underestimation remains plausible, particularly at higher walking speeds. No recalibration of running or cycling respiration was inferred from these data.
 
+## Cycle ergometry
+
+### Comparison plan for the Knoxville data
+
+Freeze the power model at `8bc69c5`. The code implements equations 1 and 4 in [Formenti et al.](https://doi.org/10.14814/phy2.12500). The following plan precedes calculation of errors on the Knoxville workbook. It is an engineering check using a published study. The article and workbook structure were inspected during selection.
+
+- Use [Crouter, LaMunion, Hibbing, Kaplan & Bassett 2019, Accuracy of the Cosmed K5 portable calorimeter](https://doi.org/10.1371/journal.pone.0226290), supporting workbook S1, CC BY 4.0. The study enrolled 15 trained cyclists in Knoxville, TN, 14 of them male. Each participant has a single resting row with age and mass. Join by participant within the file. Never expose the rows or identifiers in the app.
+- Include all available stages at 50, 100, 150 and 200 W. Expect 14, 14, 13 and 13 stages respectively. Exclude 250 W because it exceeds the control range. These are repeated observations from the same participants. No cadence is available. Use the power-only model with measured body mass. Do not infer cadence from gas readings.
+- The primary comparison is between uncapped steady demand from the production function and observed Douglas bag oxygen uptake in L/min. Multiply relative model values by kg/1000. Summarize absolute error and signed model minus observation for each power and pooled over the 54 observed stages. Include a paired participant bootstrap interval for the pooled mean absolute error, resampling people with their complete sets of observed stages, 10,000 draws, NumPy generator seed 4600374, percentile limits 2.5 and 97.5.
+- Secondary checks use the production trajectory at minute six of an isolated stage, default fitness 44 mL/kg/min and the usual 95% reserve cap. Report counts hitting the cap. Compare the change in breaths/min from rest against the K5 breath-by-breath mode relative to the same person's resting measurement. Do not fit a participant's baseline or model parameters from those outcomes. The simulated timing approximates steady state. It omits order, device switching, rests and carryover. No saturation, disease or safety inference follows from these results.
+
 ## Interactive aggregate views
 
 The **Public data** panel reads [hwm_studies.js](../../src/human_worldmodel/studio3d/assets/hwm_studies.js). Recompute all five comparisons and check the embedded values with the verified inputs described above.
