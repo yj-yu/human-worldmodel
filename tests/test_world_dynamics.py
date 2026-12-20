@@ -107,3 +107,7 @@ def test_reference_body_integrity_and_software_projection() -> None:
 
 def test_reference_gait_geometry_and_contact() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_gait.cjs"))], check=True, timeout=60)
+
+
+def test_urinary_closed_volumes_distal_attachments_and_collection() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_urinary.cjs"))], check=True, timeout=45)

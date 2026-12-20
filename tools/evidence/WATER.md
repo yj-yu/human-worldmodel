@@ -183,3 +183,60 @@ The numbers of decimal places in the table make code changes detectable.
 They do not describe the accuracy of a graph reading. Source licence
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We rounded,
 converted and tabulated values and generated our own predictions.
+
+## A collecting volume and an anatomical surface
+
+A urine collection starts from the chosen time of an assumed complete
+void. Its contents at t are the **change** in extra production since that
+time, plus an editable background rate (0–4 mL/min) times elapsed
+minutes. The interface starts at 1 mL/min for comparison with studies.
+Actual residual volume, earlier drinks, excretion during exercise, urge
+and the timing of the next void are unknown. The visual example is
+independent of the two main water balances.
+
+### Geometry checks
+
+* Use the [BodyParts3D bladder](../atlas/README.md), with its inferior pole
+  fixed near the urethra. Treat the ultrasound-estimated mean wall weight
+  of 44.6 g from [Kanyilmaz et al. 2013](https://pubmed.ncbi.nlm.nih.gov/23914210/)
+  as an illustrative constant 44.6 mL of tissue, assuming unit density.
+  Their 95 adults had mean functional volume 338.0 mL and wall thickness
+  2.0 ± 0.4 mm. A group mean is used to set the scale. No individual
+  bladder was tracked across this range of filling.
+* For display only clamp the lumen to 40–550 mL. The actual collection
+  remains visible outside this interval. These are mesh limits with no
+  clinical meaning. Let R be (display volume + 44.6) / template volume.
+  Stretch by R^0.27 laterally, R^0.46 superiorly and R^0.27 in depth.
+  The exponents are animation choices. Their sum is one. Scale the
+  resulting outer surface about its centre by the cube root of the
+  fraction occupied by fluid to obtain the inner surface. The affine
+  maps preserve connectivity. A true bladder can wrinkle and change
+  wall thickness asymmetrically. No wall stress or pressure is computed.
+* At 338 mL the lumen has sphericity 0.943 (area of equal-volume sphere
+  divided by mesh area). [Gonzalez-Pereira et al. 2026, Table 2](https://doi.org/10.3390/bioengineering13091007)
+  reported 0.959 ± 0.015 for five healthy participants **during voiding**.
+  This compares scales across different procedures. It does not establish
+  the shape at a given volume.
+* The sagittal readout intersects the triangles in an anatomical plane
+  through the model centre, uses the longest chord of the inner contour
+  and measures the shortest distance to the outer contour at its anterior
+  endpoint. The CT study [Feinberg et al. 2026, Table 1](https://doi.org/10.7759/cureus.116549)
+  used a perpendicular caliper. In the three diameter bands covered by
+  the mesh, mean anterior thickness was 3.23 mm (50 to <70 mm, n=40),
+  2.54 mm (70 to <90 mm, n=26) and 1.90 mm (≥90 mm, n=10). Examples at
+  60, 140 and 338 mL yield chord lengths 65.13, 83.34 and 106.77 mm
+  and local thickness 3.47, 3.49 and 2.19 mm. The 140 mL example
+  overshoots its band mean by 0.95 mm. The CT series included 111 female
+  patients aged 16 or over. Its measurements are cross-sectional.
+  The BodyParts3D surface has a different sex and reference frame.
+* One Doppler example uses the **duration** of a right-sided ureteric
+  jet (6.24 s) in the less full condition from [Leung et al. 2007, Table 6](https://doi.org/10.1007/s00247-007-0433-1).
+  Among 102 adult women the corresponding mean with a full bladder was
+  6.23 s (p=0.81). The illustration does not infer jet frequency, speed,
+  emitted volume, peristaltic propagation time or a waveform for the
+  participant.
+
+The Node checks in `tests/world_urinary.cjs` verify signed volumes on
+decoded triangles, matching reversed edges, cavity containment, and
+spatial contact at both ureters and the neck using solid angles. These
+are geometry and bookkeeping tests. They do not test clinical accuracy.

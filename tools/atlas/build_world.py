@@ -50,7 +50,7 @@ def reference(part, blob):
     return v, f
 
 
-def quantize(part, v, f):
+def quantize(part, v, f, *, minimum_units=16):
     """Respect face orientation after the browser's conversion to float32.
 
     Some source OBJs contain repeated indices and collinear stitches. Exclude
@@ -61,6 +61,8 @@ def quantize(part, v, f):
     ref = np.cross(b - a, c - a)
     valid = np.sum(ref * ref, axis=1) > 1.0e-14
     for units in (16, 32, 64, 128, 256, 512, 2048, 10000):
+        if units < minimum_units:
+            continue
         points = np.round((v + ORIGIN) * units).astype(np.uint32)
         shown = ((points - ORIGIN * units) / (1000 * units)).astype("f4").astype("f8")
         a, b, c = shown[f].transpose(1, 0, 2)

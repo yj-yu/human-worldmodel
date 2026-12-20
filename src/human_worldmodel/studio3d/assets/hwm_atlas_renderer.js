@@ -6761,6 +6761,14 @@
     const manifest = [['arch', 'Aorta', '', 'aortic', ...size.slice(0, 2), '', size[2]]];
     return decodeGeometry(manifest, packed, 1).groups.get('aortic').geometry;
   }
+  // Native-resolution urinary surfaces use the atlas concept map but
+  // load independently of the on-demand full-body artwork.
+  function decodeUrinary() {
+    const { summary, packed } = studio.UrinaryData;
+    const byId = new Map(REF_INDEX.map((row) => [row[0], row]));
+    const records = summary.map(([key]) => byId.get(key));
+    return decodeGeometry(records, packed, 1, summary.map((row) => row.slice(1)));
+  }
   function decodeGeometry(manifest, encoded, firstId, variants = null, paged = false) {
     const indexed = !variants && manifest[0]?.[8] !== undefined;
     const stream = indexed ? null : geometryReader(encoded);
@@ -7975,6 +7983,7 @@
     decodeAtlas,
     decodeWorld,
     decodeArch,
+    decodeUrinary,
     pulmonaryStudy,
     renalAtlas,
     tissueCoordinates,
