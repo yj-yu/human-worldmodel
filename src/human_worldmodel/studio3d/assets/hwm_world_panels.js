@@ -35,7 +35,7 @@
     const rows = [
       [t('아침', 'Breakfast'), '8 · 72', '16.77', '21.15', '+2.58'],
       [t('점심', 'Lunch'), '8 · 58', '22.26', '23.62', '+3.79'],
-      [t('걷기', 'Walk'), '8', '7.91', '33.90', '−2.75'],
+      [t('걷기', 'Walk'), '8', '9.04', '33.90', '−5.05'],
       [t('달리기', 'Run'), '5', '18.93', '88.81', '−16.20'],
       [t('자전거', 'Cycle'), '7', '16.39', '48.23', '−16.39'],
     ];
@@ -50,13 +50,15 @@
     ${table('PAMAP2 · ' + t('운동 심박수 변화', 'Exercise heart rate') + ' (bpm)', rows.slice(2))}
     <p>${t('앉은 상태와 비교했습니다. 속도와 운동 능력은 가정했고, 모형을 조정할 때 이 자료도 참고했습니다. 달리기와 자전거를 과소 추정했습니다. 다른 지표의 예측 정확도는 이 자료로 검증되지 않았습니다.', 'Compared with seated rest using assumed speeds and fitness. The same observations informed the model. It underestimated running and cycling. Other outcomes lack verification against this dataset.')}</p>
     <h3>${t('계산 방식과 제한', 'Methods and limitations')}</h3>
-    <p>${t('시작 시각부터 분 단위로 최대 24시간을 계산합니다. 혈당·인슐린은 축약한 흡수·피드백 모형을 사용하고 운동은 평지의 산소 소비량과 심박 예비량을 연결합니다. 수면과 긴장, 열, 수분의 상호작용은 탐색적 가정입니다.', 'The model integrates up to 24 hours at one-minute intervals. Reduced glucose–insulin feedback and absorption dynamics are coupled to approximate oxygen use and heart rate reserve during level activity. Interactions of sleep, stress, heat and water are exploratory.')}</p>
+    <p>${t('시작 시각부터 분 단위로 최대 24시간을 계산합니다. 혈당·인슐린은 축약한 흡수·피드백 모형을 사용하고 걷기·달리기는 속도와 경사로 산소 소비량을 추정합니다. 수면과 긴장, 열, 수분의 상호작용은 탐색적 가정입니다.', 'The model integrates up to 24 hours at one-minute intervals. Reduced glucose–insulin feedback and absorption dynamics are coupled to estimates of oxygen demand from walking and running speed and grade. Interactions of sleep, stress, heat and water are exploratory.')}</p>
     <p>${t('음영은 24가지 매개변수 변경과 기본 실행의 최솟값–최댓값입니다. 통계적 신뢰구간이나 개인의 정상 범위로 해석할 수 없습니다. 나이는 18–80세 범위이며, 임신·질환·약물의 효과는 적용하지 않습니다.', 'Shading spans the nominal trajectory and 24 parameter perturbations. It has no confidence level or clinical interpretation. Ages 18–80 only. Pregnancy, illness and medication effects are outside scope.')}</p>
     <details><summary>${t('논문과 공개 데이터 출처', 'Papers and public data')}</summary>
       <ul class="w-citations">
         <li>CGMacros · PhysioNet · DOI 10.1038/s41597-025-05851-7</li>
         <li>Reiss & Stricker · PAMAP2 · UCI · DOI 10.24432/C5NW2H</li>
         <li>CDC/NCHS · NHANES 2021–2023 · DEMO_L, BMX_L, BPXO_L, GLU_L</li>
+        <li>CDC/NCHS · NHANES 1999–2004 · CVX, BPX, DEMO</li>
+        <li>ACSM · DOI 10.2486/indhealth.2024-0015 · DOI 10.3390/sports11120235</li>
         <li>Dalla Man, Rizza & Cobelli (2007) · Meal Simulation Model of the Glucose-Insulin System · IEEE TBME</li>
         <li>Morris et al. (2015) · PNAS · DOI 10.1073/pnas.1418955112</li>
         <li>Rao et al. (2015) · JCEM · DOI 10.1210/jc.2014-3911</li>
@@ -194,6 +196,44 @@
       );
       a.values();
     }
+    function referenceFields(reading) {
+      const labels = {
+        speed: t('속도', 'Speed'),
+        slope: t('오르막 경사', 'Grade'),
+        pulse: t('2분 시점 심박수', 'HR at 2 min'),
+      };
+      return `<section class="w-offset">
+        <label><input type="checkbox" id="w-anchor-on" ${reading ? 'checked' : ''}>${t('이전 보행 기록으로 심박수 보정', 'Adjust walking HR using an earlier reading')}</label>
+        <div id="w-anchor" hidden>
+          <p>${t('기존 기록 중 일정한 속도로 걷기 시작하고 2분이 된 시점의 값을 사용합니다. 새로 운동할 필요가 없습니다.', 'Use a prior pulse reading two minutes after starting a walk at constant speed. No new exercise is needed.')}</p>
+          <div class="w-anchor-grid">${Object.entries(D.walkReading)
+            .map(
+              ([key, limits]) =>
+                `<label>${labels[key]}<span><input type="number" min="${limits.min}" max="${limits.max}" step="any" placeholder="${limits.min}–${limits.max}" value="${reading?.[key] ?? ''}" data-w-anchor="${key}" id="w-anchor-${key}" autocomplete="off" required disabled>${limits.unit}</span></label>`,
+            )
+            .join('')}
+          </div>
+          <output id="w-adjust" role="status"></output>
+          <p>${t('모의값과 기록 차이의 70%를 걷기 중 목표 심박수에 더합니다. 보정 한도는 ±20 bpm입니다. 18–49세의 경사 보행에서만 비교한 실험 기능입니다. 같은 기록을 정확도 평가에 재사용하지 마세요.', 'Adds 70% of the observed minus modeled pulse to the walking target, limited to ±20 bpm. Exploratory, tested only for treadmill walks at ages 18–49. Keep this reading separate from accuracy comparisons.')}</p>
+        </div>
+      </section>`;
+    }
+    function updateAnchor() {
+      const on = $('anchor-on').checked;
+      $('anchor').hidden = !on;
+      delete editPerson.walkReading;
+      const reading = {};
+      for (const n of dialog.querySelectorAll('[data-w-anchor]')) {
+        n.disabled = !on;
+        reading[n.dataset.wAnchor] = n.valueAsNumber;
+      }
+      $('adjust').textContent = '';
+      if (!on || dialog.querySelector('input:invalid')) return;
+      editPerson.walkReading = reading;
+      const offset = D.walkingOffset(editPerson);
+      $('adjust').textContent =
+        t('보행 중 보정량 ', 'Walking adjustment ') + (offset > 0 ? '+' : '') + offset.toFixed(1) + ' bpm';
+    }
     function profile(person = st.person) {
       editPerson = { ...person };
       const labels = {
@@ -220,12 +260,13 @@
           <p>${t('각 선은 25·50·75백분위입니다. 점은 입력값이며, n은 지표별 표본 수입니다. 조사 시점의 맥박은 안정 심박수와 환경이 다를 수 있습니다.', 'Lines show the 25th, 50th and 75th percentiles. The dot is your input. n is sample size. Survey pulse conditions can differ from resting measurements.')}</p>
           <p>${t('미국 조사 가중치 적용 · 한국인 정상 범위나 진단 기준으로 사용할 수 없습니다.', 'US survey weights applied. These distributions are unsuitable as diagnostic thresholds or Korean norms.')}</p>
         </section>
-      </div>`,
+      </div>${referenceFields(person.walkReading)}`,
         btn('profile-reset', t('처음 값으로', 'Restore defaults'), '', 'w-inline') +
           ok('profile-save', t('적용', 'Apply')),
         true,
       );
       survey();
+      updateAnchor();
     }
     function survey() {
       const data = S.population(editPerson.age);
@@ -499,6 +540,7 @@
           return true;
         }
         try {
+          updateAnchor();
           const person = D.personOf(editPerson);
           a.remember();
           st.person = person;
@@ -561,6 +603,10 @@
         for (const peer of dialog.querySelectorAll('[data-value="' + key + '"]'))
           if (peer !== el) peer.value = el.value;
         survey();
+      }
+      if (active === 'profile') {
+        updateAnchor();
+        if (el === $('anchor-on') && el.checked) $('anchor').scrollIntoView({ block: 'nearest' });
       }
       if (active === 'measure') error('');
     }

@@ -20,6 +20,12 @@
     flow: range(3, 8, 4.8, 'L/min', 0.1),
     breaths: range(10, 22, 14, '/min'),
   };
+  const grade = range(0, 15, 0, '%', 0.5);
+  const walkReading = {
+    speed: range(2.7, 5.8, 4.5, 'km/h', 0.1),
+    slope: range(0, 5, 0, '%', 0.5),
+    pulse: range(40, 210, 100, 'bpm'),
+  };
   const events = {
     meal: range(1, 160, 60, 'g'),
     walk: { ...range(2, 6.5, 4.8, 'km/h', 0.1), duration: 30, exercise: true },
@@ -76,6 +82,14 @@
       if (!within(value, spec)) throw new RangeError(key);
       person[key] = value;
     }
+    if (input.walkReading != null) {
+      person.walkReading = {};
+      for (const [key, limits] of Object.entries(walkReading)) {
+        const value = input.walkReading[key];
+        if (!within(value, limits)) throw new RangeError('walkReading');
+        person.walkReading[key] = value;
+      }
+    }
     return person;
   }
   function makeEvent(kind, at = 0, changes = {}) {
@@ -83,6 +97,8 @@
     const spec = events[kind];
     const e = { kind, at, amount: changes.amount === undefined ? spec.value : changes.amount };
     if (spec.duration) e.duration = changes.duration === undefined ? spec.duration : changes.duration;
+    if (kind === 'walk' || kind === 'run') e.grade = changes.grade === undefined ? 0 : changes.grade;
+    else if (changes.grade !== undefined) throw new RangeError('grade');
     if (kind === 'meal') e.gi = changes.gi === undefined ? 0.65 : changes.gi;
     return e;
   }
@@ -94,6 +110,7 @@
       const { kind, at, duration, amount } = e;
       const spec = events[kind];
       if (!within(amount, spec)) throw new RangeError(kind);
+      if ('grade' in e && !within(e.grade, grade)) throw new RangeError('grade');
       if (kind === 'meal' && !(Number.isFinite(e.gi) && e.gi >= 0.35 && e.gi <= 1)) throw new RangeError('gi');
       if (spec.duration && !(Number.isInteger(duration) && duration >= 1 && duration <= maxDuration(kind)))
         throw new RangeError('duration');
@@ -128,11 +145,12 @@
     return ((((0.99 * mg) / (0.65 * kg)) * ka) / (ka - ke)) * (Math.exp(-ke * h) - Math.exp(-ka * h));
   }
 
-  // Level ACSM walking and running relations, coarse road cycling MET anchors.
-  function demand({ kind, amount }) {
+  // ACSM metabolic equations. The grade supplied by the UI is in percent.
+  // The vertical component uses the ratio of rise to horizontal distance.
+  function demand({ kind, amount, grade = 0 }) {
     const speed = (amount * 1000) / 60;
-    if (kind === 'walk') return 3.5 + 0.1 * speed;
-    if (kind === 'run') return 3.5 + 0.2 * speed;
+    if (kind === 'walk') return 3.5 + (0.1 + (1.8 * grade) / 100) * speed;
+    if (kind === 'run') return 3.5 + (0.2 + (0.9 * grade) / 100) * speed;
     if (kind === 'lift') return 3.5 * amount;
     if (kind === 'cycle') {
       const anchors = [
@@ -279,7 +297,20 @@
     return glucoseTrace(personOf(person), check(meals), n, 0, load, null, 1, 1, true);
   }
 
-  function simulate(person, list, n, start, v = {}) {
+  // The public treadmill cohort used a predicted fitness value to assign
+  // workloads. Attenuate the dependence of *walking pulse* on that proxy.
+  // This is an empirical correction and leaves oxygen/energy unchanged.
+  function pulseTarget(person, bout, maximum, cost, adjustment) {
+    const { hr, fitness } = person;
+    const walk = bout.kind === 'walk';
+    const fraction = walk
+      ? Math.min(0.95, ((demand(bout) - 3.5) * cost) / (0.6 * fitness + 0.4 * 48 - 3.5))
+      : bout.reserve;
+    const posture = (walk ? 10 : bout.kind === 'cycle' ? 6 : 12) * (1 - fraction);
+    return Math.max(hr, hr + (maximum - hr) * fraction + posture + (walk ? adjustment : 0));
+  }
+
+  function simulate(person, list, n, start, v = {}, walkAdjustment = 0) {
     const { mass, hr, fitness, age, flow, breaths } = person;
     const data = {};
     for (const key of metricNames) data[key] = new Float64Array(n + 1);
@@ -301,7 +332,8 @@
         if (required > 0.95 * capacity) flags.add('capacity');
         const reserve = Math.min(0.95, required / capacity);
         if (reserve > 0.8 && e.duration > 60) flags.add('sustained');
-        return { ...e, reserve, intensity: (reserve * capacity + 3.5) / fitness };
+        const bout = { ...e, reserve, intensity: (reserve * capacity + 3.5) / fitness };
+        return { ...bout, pulseTarget: pulseTarget(person, bout, hrMax, v.cost ?? 1, walkAdjustment) };
       });
     if (hours < 3 || hours > 10) flags.add('sleep');
     if (list.some((e) => e.at + (e.duration || 0) + 120 > n)) flags.add('tail');
@@ -356,10 +388,7 @@
           Math.min(3, shortfall) * 4 * target +
           activation * 5 +
           loss * 0.7);
-      // Approximate the change from seated baseline to upright movement.
-      // This offset vanishes near maximal effort to preserve heart-rate reserve.
-      const upright = !effort ? 0 : (effort.kind === 'cycle' ? 6 : 12) * (1 - target);
-      const aim = Math.min(hrMax, hr + (hrMax - hr) * target + upright + drive);
+      const aim = Math.min(hrMax, (effort?.pulseTarget ?? hr) + drive);
       pulse = approach(pulse, aim, (aim > pulse ? 0.65 : 2.1) * (v.kinetics ?? 1));
       const prev = uptake;
       uptake = approach(prev, target, (target > prev ? 0.75 : 1.2) * (v.kinetics ?? 1));
@@ -371,7 +400,18 @@
     const sugars = glucoseTrace(person, meals, n, start, load, reactivity, si, v.absorption);
     if (sugars.glucose.some((g) => g < 70 || g > 200)) flags.add('glucose');
     Object.assign(data, sugars);
-    return { data, flags: Array.from(flags), n, start, person, events: list };
+    return { data, flags: Array.from(flags), n, start, person, events: list, walkAdjustment };
+  }
+
+  // An optional prior 2-minute observation, supplied separately from the
+  // CSV being compared. Never consult future observations or a scenario's
+  // own output. Use the same offset for both runs and all parameter probes.
+  function walkingOffset(person) {
+    if (!person.walkReading) return 0;
+    const { speed, slope, pulse } = person.walkReading;
+    const bout = makeEvent('walk', 0, { amount: speed, grade: slope, duration: 2 });
+    const expected = simulate(person, [bout], 2, 480).data.hr[2];
+    return clip(0.7 * (pulse - expected), -20, 20);
   }
 
   function plan(person, list, n = span(list), start = 480) {
@@ -379,7 +419,8 @@
       throw new RangeError('time');
     const checked = check(list);
     if (checked.some((e) => e.at + (e.duration || 1) > n)) throw new RangeError('time');
-    return simulate(personOf(person), checked, n, start);
+    const subject = personOf(person);
+    return simulate(subject, checked, n, start, {}, walkingOffset(subject));
   }
 
   // Fixed low-discrepancy samples of model parameters, not a fitted population
@@ -414,7 +455,7 @@
     }
     const samples = 24;
     for (let i = 1; i <= samples; i++) {
-      const { data } = simulate(person, events, n, start, variation(i));
+      const { data } = simulate(person, events, n, start, variation(i), run.walkAdjustment);
       for (const id of metricNames) {
         const values = data[id],
           { low, high } = bands[id];
@@ -524,6 +565,9 @@
     metrics,
     maxEvents,
     maxDuration,
+    grade,
+    walkReading,
+    walkingOffset,
     fromPayload,
     personOf,
     makeEvent,

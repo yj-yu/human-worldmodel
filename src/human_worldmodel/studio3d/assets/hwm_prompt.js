@@ -161,6 +161,11 @@
       'speed',
       (m) => Number(m[1] || m[2]),
     );
+    claim(
+      /(?:경사(?:도)?|오르막|incline|grade|slope)\s*(?:of\s*)?(\d+(?:\.\d+)?)\s*%|(\d+(?:\.\d+)?)\s*%\s*(?:경사(?:도)?|오르막|incline|grade|slope|uphill)/g,
+      'grade',
+      (m) => Number(m[1] || m[2]),
+    );
     claim(/(\d+(?:\.\d+)?)\s*(?:km|킬로(?:미터)?)(?!\s*\/|그램)/g, 'km', n);
     claim(
       /(\d+(?:\.\d+)?)\s*(시간|hours?\b|hrs?\b|h\b)(?:\s*(\d+)\s*(?:분|minutes?\b|mins?\b))?|(\d+(?:\.\d+)?)\s*(?:분(?!의|당)|minutes?\b|mins?\b)/g,
@@ -263,6 +268,7 @@
       ml: ['water'],
       mg: ['coffee'],
       speed: ['walk', 'run', 'cycle'],
+      grade: ['walk', 'run'],
       km: ['walk', 'run', 'cycle'],
       effort: ['stress'],
       met: ['lift'],
@@ -386,7 +392,7 @@
       amount = f.effort ?? (/극심|매우|심한|강한|심하게|severe|very/.test(context) ? 8 : undefined);
     if (amount == null) assumptions.push('amount');
     if (spec.duration && duration == null) assumptions.push('duration');
-    const event = D.makeEvent(kind, at, { amount, duration, gi: f.gi });
+    const event = D.makeEvent(kind, at, { amount, duration, gi: f.gi, grade: f.grade });
     return { event, assumptions };
   }
 
@@ -401,6 +407,11 @@
       return fail('quantity');
     try {
       const values = quantities(text);
+      if (
+        /내리막|downhill/.test(text) ||
+        (/(?:경사|오르막|incline|grade|slope|uphill)/.test(text) && !values.some((q) => q.type === 'grade'))
+      )
+        return fail('grade');
       const tokens = mentions(text, values);
       let start = options.start ?? 480;
       const after = options.after ?? 0;

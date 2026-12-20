@@ -90,6 +90,10 @@
         '활동 시간은 1–180분, 기온·스트레스는 1–480분입니다.',
         'Use 1–180 minutes for activity or 1–480 for heat and stress.',
       ),
+      grade: t(
+        '걷기나 달리기 경사를 0–15%로 입력하세요. 예를 들어 경사 5%입니다.',
+        'Use 0–15% grade for walking or running. For example, 5% incline.',
+      ),
       gi: t('혈당지수는 35–100 사이로 설정하세요.', 'Set glycemic index between 35 and 100.'),
       long: t('한 번에 480자까지 입력할 수 있습니다.', 'Use up to 480 characters.'),
     };
@@ -190,6 +194,7 @@
     return `<div class="w-fields">
       ${e.kind === 'sleep' ? '' : `<label class="w-row">${t('시작 시각', 'Start time')} <span id="w-next-day">${start + e.at >= 1440 ? t('다음 날', 'Next day') : ''}</span><input type="time" id="w-event-clock" value="${clock(start + e.at)}" required></label>`}
       ${rangeInput('amount', amountLabel, spec, Number(e.amount.toFixed(3)), eUnit(e.kind))}
+      ${'grade' in e ? rangeInput('grade', t('오르막 경사', 'Uphill grade'), D.grade, Number(e.grade.toFixed(2))) : ''}
       ${e.duration ? rangeInput('duration', t('지속 시간', 'Duration'), { min: 1, max: D.maxDuration(e.kind) }, e.duration, t('분', 'min')) : ''}
       ${e.kind === 'meal' ? rangeInput('gi', t('혈당지수', 'Glycemic index'), { min: 35, max: 100 }, Math.round(e.gi * 100), 'GI') : ''}
       <p class="w-invalid" role="status" hidden></p>
@@ -418,6 +423,7 @@
         ' · ' +
         st.person.mass +
         ' kg · ' +
+        (st.person.walkReading ? t('보행 보정 · ', 'Walk adjusted · ') : '') +
         t(
           '모의 추정값이며 진단·치료에 사용할 수 없습니다.',
           'Simulated estimates. Do not use for diagnosis or treatment.',

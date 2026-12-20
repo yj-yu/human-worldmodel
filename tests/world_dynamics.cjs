@@ -15,6 +15,41 @@ assert.equal(person.mass, 68.5);
 assert.equal(person.glucose, p.glucose);
 assert.deepEqual(used, ['mass', 'hr']);
 assert.deepEqual(excluded, ['glucose']);
+// ACSM uses speed in m/min and the fractional rather than percent grade.
+eq(D.demand(e('walk', 0, { amount: 6, grade: 5 })), 22.5);
+eq(D.demand(e('run', 0, { amount: 9, grade: 4 })), 38.9);
+const flat = e('walk', 10, { amount: 5 });
+const uphill = { ...flat, grade: 7.5 };
+const climb = D.compare(p, [uphill], [flat]);
+for (const k of ['oxygen', 'hr', 'breaths', 'energy', 'flow', 'sweat']) {
+  assert.deepEqual(climb.current.data[k].slice(0, 11), climb.base.data[k].slice(0, 11));
+  assert.ok(climb.current.data[k][33] > climb.base.data[k][33], k);
+}
+assert.ok(D.plan(p, [e('run', 0, { amount: 15, grade: 15 })]).flags.includes('capacity'));
+const baseline2 = D.plan(p, [e('walk', 0, { amount: 4.5, grade: 2, duration: 2 })], 2).data.hr[2];
+const user = { ...p, walkReading: { speed: 4.5, slope: 2, pulse: baseline2 + 10 } };
+const adjusted = D.compare(user, [uphill], [flat]);
+eq(adjusted.current.walkAdjustment, 7);
+eq(adjusted.base.walkAdjustment, 7);
+eq(adjusted.current.data.hr[33] - climb.current.data.hr[33], 7);
+assert.deepEqual(adjusted.current.data.hr.slice(0, 11), climb.current.data.hr.slice(0, 11));
+for (const k of Object.keys(D.metrics))
+  if (k !== 'hr') assert.deepEqual(adjusted.current.data[k], climb.current.data[k]);
+eq(D.walkingOffset({ ...p, walkReading: { speed: 4, slope: 1, pulse: 199 } }), 20);
+eq(D.walkingOffset({ ...p, walkReading: { speed: 4, slope: 1, pulse: 40 } }), -20);
+assert.deepEqual(D.plan(user, [e('run')]).data.hr, D.plan(p, [e('run')]).data.hr);
+for (const reading of [
+  { speed: 2, slope: 2, pulse: 100 },
+  { slope: 4, speed: 4 },
+  { speed: 3, slope: 6, pulse: 100 },
+  { speed: 4, slope: 1, pulse: NaN },
+]) {
+  assert.throws(() => D.plan({ walkReading: reading }, [flat]), /walkReading/);
+}
+assert.throws(() => D.check([{ ...flat, grade: NaN }]), /grade/);
+assert.throws(() => D.check([{ ...flat, grade: -1 }]), /grade/);
+assert.throws(() => D.check([{ ...flat, grade: 15.5 }]), /grade/);
+assert.throws(() => D.check([{ ...flat, kind: 'cycle', grade: 5 }]), /grade/);
 const rest = D.plan(p, [], 1440);
 for (const [key, value] of Object.entries({
   hr: p.hr,
@@ -204,6 +239,18 @@ matches(
   'hr',
 );
 matches('오전 9시부터 한시간 동안 심한 스트레스', [e('stress', 60, { amount: 8, duration: 60 })], 'hr');
+matches('경사 7.5%에서 시속 5km로 25분 걷기', [e('walk', 0, { amount: 5, grade: 7.5, duration: 25 })], 'hr');
+matches('시속 9km로 5% 오르막에서 10분 달리기', [e('run', 0, { amount: 9, grade: 5, duration: 10 })], 'hr');
+matches(
+  'walk at 4.5 km/h on a 3% grade for 20 min',
+  [e('walk', 0, { amount: 4.5, grade: 3, duration: 20 })],
+  'hr',
+);
+matches(
+  'run at 10 km/h with incline of 2% for 15 min',
+  [e('run', 0, { amount: 10, grade: 2, duration: 15 })],
+  'hr',
+);
 matches('걷기 20분 후 10분 달리면?', [e('walk', 0, { duration: 20 }), e('run', 20, { duration: 10 })], 'hr');
 matches('걷기 30분, 휴식 10분, 걷기 30분', [e('walk'), e('walk', 40)], 'hr');
 matches('아침을 먹고 산책하면 심박수는?', [e('meal'), e('walk', 0, { amount: 3.6 })], 'hr');
@@ -253,6 +300,10 @@ for (const prompt of [
   '밥먹고 인슐린 2단위 주사',
   '내일 날씨는?',
   'run 5 mph',
+  'walk uphill for 10 min',
+  '경사 16% 걷기',
+  '경사 5도에서 걷기',
+  'cycle 20 minutes at 6% grade',
   'walk for 200 minutes',
   'run at 25:00',
   'walk or run',

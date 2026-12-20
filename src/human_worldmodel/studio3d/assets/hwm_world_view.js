@@ -253,6 +253,7 @@
       e.amount +
       ' ' +
       eUnit(e.kind) +
+      (e.grade ? ' · ↗ ' + e.grade + '%' : '') +
       (e.duration ? ' · ' + e.duration + t('분', ' min') : '') +
       (e.kind === 'meal' ? ' · GI ' + Math.round(e.gi * 100) : '');
     const examples = [

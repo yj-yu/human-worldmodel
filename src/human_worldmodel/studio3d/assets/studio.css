@@ -6659,6 +6659,45 @@ html[lang='ko'] .inspect-actions button {
   gap: 28px;
   align-items: start;
 }
+.w-offset {
+  border-top: 1px solid var(--w-edge);
+  padding-top: 16px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+.w-offset > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.w-offset input[type="checkbox"] {
+  accent-color: var(--w-accent);
+  width: 16px;
+  height: 16px;
+}
+.w-anchor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
+  gap: 12px;
+  padding-block: 8px;
+  font-size: 13px;
+}
+.w-anchor-grid label {
+  display: grid;
+  gap: 6px;
+}
+.w-anchor-grid span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--w-faint);
+  font-size: 12px;
+}
+#w-adjust {
+  color: var(--w-accent);
+  font-weight: 550;
+}
 .w-survey {
   background: #0a1622;
   border: 1px solid #263d51;

@@ -60,8 +60,36 @@ The source cohort had nine participants, eight male and one female, mean age 27.
 
 | Activity | Participants | Observed Δ, bpm | Model Δ, bpm | MAE, bpm | Flat MAE | Bias |
 |---|---:|---:|---:|---:|---:|---:|
-| Walk | 8 | 33.90 | 31.14 | 7.91 | 33.90 | −2.75 |
+| Walk | 8 | 33.90 | 28.84 | 9.04 | 33.90 | −5.05 |
 | Run | 5 | 88.81 | 72.61 | 18.93 | 88.81 | −16.20 |
 | Cycle | 7 | 48.23 | 31.84 | 16.39 | 48.23 | −16.39 |
 
-These observations informed the exercise onset and posture terms. This is an in-sample check with residual underestimation, especially for running and cycling. In the earlier model the corresponding MAEs were 14.65, 25.50 and 22.84 bpm. There was no exercise validation of glucose, breathing, flow, energy or sweat.
+The treadmill adjustment below worsened this small walking comparison, from MAE 7.91 to 9.04 bpm. Running and cycling are unchanged. These observations informed the exercise onset and posture terms. This is an in-sample check with residual underestimation, especially for running and cycling. In the earlier model the corresponding MAEs were 14.65, 25.50 and 22.84 bpm. There was no exercise validation of glucose, breathing, flow, energy or sweat.
+
+
+## Treadmill pulse
+
+Use CDC/NCHS NHANES public-use cardiovascular fitness, blood pressure and demographics records for [1999–2000](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/1999/DataFiles/CVX.htm), [2001–02](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2001/DataFiles/CVX_B.htm) and [2003–04](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2003/DataFiles/CVX_C.htm). See also the [BPX pulse codebook](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2003/DataFiles/BPX_C.htm), [age codebook](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2003/DataFiles/DEMO_C.htm) and [nonexercise fitness prediction](https://doi.org/10.1249/00005768-199012000-00021).
+
+```sh
+for year in 1999 2001 2003
+do
+    case "$year" in
+        1999) suffix='' ;;
+        2001) suffix='_B' ;;
+        2003) suffix='_C' ;;
+    esac
+    for kind in CVX BPX DEMO
+    do
+        file="$kind$suffix.xpt"
+        curl --fail --location --output "$work/$file" "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/$year/DataFiles/$file"
+    done
+done
+"$work/env/bin/python" tools/evidence/treadmill.py "$work" --evaluate
+```
+
+1. Restrict to ages 18–49, seated examination pulse BPXPLS 40–105 bpm and CVDVOMAX 18–85 mL/kg/min. Require complete data for all assigned speeds, grades and three end-of-stage heart rates. Keep full-duration tests (2 min warm-up, two 3 min stages). No restriction based on the post-exercise VO₂max estimate. No imputing or removing outliers after selection.
+2. Use exact protocol speeds converted from mph to km/h, percent grades, age, pulse, and the **pretest** prediction CVDVOMAX. This non-exercise fitness proxy uses age, activity, BMI and sex. It is not directly measured capacity. Never use CVDESVO2 or the fitness label derived from exercise heart rates. Stage assignment can depend on the warm-up response. These are retrospective checks conditional on the recorded workload, not forecasts before testing.
+3. Develop using 1999–2002 only (2,423 complete adults). On this sample, introducing grade alone into the previous heart rate equations gave MAE 13.78 bpm. We explored different levels of shrinkage toward a reference fitness and motion offsets. The selected walking parameters give MAE 9.81 bpm. The 70% adjustment uses a rounded common slope informed by regression of the two later residuals on the warm-up residual. Capping its magnitude at 20 bpm is a design choice. There was no preregistration.
+4. Hold 2003–04 out of model tuning. The primary measure is mean absolute error of the heart rate in bpm, weighting each complete participant and each included time equally. Compare the unadjusted trajectory with a fixed fitness of 44, ignoring all slopes, the examined pulse held constant and the development medians (105, 119, 142 bpm). For the optional adjustment use the recorded two-minute heart rate only. Compare **minute 5 and minute 8 only** with the corresponding unadjusted predictions and a simple reference adding the development median increases (+14 and +38 bpm) to each participant's warm-up pulse. Report the 90th percentile of absolute error to give a sense of larger misses.
+5. This sample is selected for exercise eligibility and test completion. Errors are unweighted within these records, not US survey estimates. Numerical performance for older adults, independent walks, other protocols or clinical populations is unknown. Reusing the same test's warm-up may give a more favorable result than using a previous day's record.

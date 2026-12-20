@@ -392,9 +392,17 @@ def test_whole_body_comparisons_editing_and_private_inputs_excluded_from_snapsho
     page.click("[data-w=profile]")
     assert not page.locator("#w-dialog input:invalid").count()
     page.fill("#w-val-hr", "64.2")
+    page.check("#w-anchor-on")
+    assert page.locator("#w-dialog input:invalid").count() == 3
+    page.fill("#w-anchor-speed", "4.1")
+    page.fill("#w-anchor-slope", "2")
+    page.fill("#w-anchor-pulse", "117.543219")
+    assert "bpm" in page.inner_text("#w-adjust")
     page.click("[data-w=profile-save]")
+    assert "보행 보정" in page.inner_text("#w-safety")
     page.click("[data-w=pin]")
     page.click("[data-w=edit-1]")
+    page.fill("#w-val-grade", "5")
     page.fill("#w-val-amount", "4.3")
     page.press("#w-val-amount", "Enter")
     assert "4.3" in page.inner_text("#w-events")
@@ -418,7 +426,7 @@ def test_whole_body_comparisons_editing_and_private_inputs_excluded_from_snapsho
         page.click("[data-w=html-download]")
     html = saved.value.path().read_text(encoding="utf-8")
     assert "demo-sentinel-0089" not in html
-    assert "91.123456" not in html
+    assert "91.123456" not in html and "117.543219" not in html
     assert '"world":true' in html
     assert '"languagePack":true' not in html
     assert "data-demo" not in html
