@@ -103,3 +103,98 @@ not independent validation. Do not project mortality onto the newer cycle.
 
 This comparison cannot establish a person's biological age, lifespan,
 risk, diagnosis or treatment response.
+
+## Reproduction
+
+The plan above was committed in `ebbae5c` before running either panel.
+The analyses below were run without adjusting the source model. The
+marker percentiles and the assay comparison are exploratory.
+
+Read the [NCHS data user agreement](https://www.cdc.gov/nchs/policy/data-user-agreement.html)
+and [linkage documentation](https://www.cdc.gov/nchs/data-linkage/mortality-public.htm)
+before using the source files. Use a private directory outside the project.
+With the package installed, NumPy, pandas and SciPy, run
+
+```sh
+python tools/evidence/phenoage.py /path/outside/project/nhanes --download --check
+```
+
+Omit `--download` when all eleven files are present. The script checks
+their SHA-256 hashes. Without `--check` it writes the aggregate
+[hwm_age_study.js](../../src/human_worldmodel/studio3d/assets/hwm_age_study.js).
+The release includes no person-level measurements. NCHS supplied the
+original data. All calculations and interpretations are the project's own.
+
+## Results
+
+The two glucose panels within a cycle overlap. Counts must not be added.
+The columns before and after the arrow show the number with positive
+weight, then the number with complete measured inputs. Years are in the
+units of the derived score and have no interpretation as remaining years.
+
+| Cycle | Glucose | n before → after | Mean age | Mean score | Mean gap | Any bound, n (weighted %) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 2007–08 | Fasting | 2,205 → 2,179 | 45.14 | 39.41 | −5.73 | 5 (0.26) |
+| 2007–08 | Serum | 5,318 → 4,939 | 45.50 | 39.10 | −6.40 | 16 (0.29) |
+| 2021–23 | Fasting | 2,796 → 2,640 | 47.19 | 46.21 | −0.98 | 6 (0.18) |
+| 2021–23 | Serum | 5,471 → 5,109 | 47.31 | 45.92 | −1.39 | 15 (0.30) |
+
+Absolute difference from the implementation in score years, weighted
+mean / 95th percentile, using each panel as its own control
+
+| Cycle and panel | Levine table | Liu correction | No bounds |
+| --- | ---: | ---: | ---: |
+| 2007–08 fasting | 0.0148 / 0.023 | 1.649 / 2.065 | 0.0042 / 0 |
+| 2007–08 serum | 0.0149 / 0.023 | 1.654 / 2.077 | 0.0101 / 0 |
+| 2021–23 fasting | 0.0183 / 0.028 | 1.538 / 1.998 | 0.0088 / 0 |
+| 2021–23 serum | 0.0184 / 0.029 | 1.544 / 2.006 | 0.0155 / 0 |
+
+The zero 95th percentile masks larger differences in the small tail.
+The different scale printed in the Liu correction matters more than the
+rounding of ALP. These results do not select a preferred equation.
+
+### Ten-year outcomes, 2007–08 only
+
+The 2,179 eligible fasting exams had 237 deaths through month 120. The
+4,934 eligible serum exams had 527. Rows share the same endpoints within
+each panel. Five complete serum records were ineligible. Brier score
+averages squared probability error. AUC measures ranking.
+
+| Panel | Estimate | Observed | Predicted | Brier ↓ | AUC ↑ |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Fasting | Age | 7.184% | 6.862% | 0.05434 | 0.85714 |
+| Fasting | Age and markers | 7.184% | 5.798% | 0.04834 | 0.89918 |
+| Serum | Age | 7.415% | 6.991% | 0.05835 | 0.82127 |
+| Serum | Age and markers | 7.415% | 5.672% | 0.05570 | 0.85531 |
+
+Paired changes with approximate 95% design intervals (16 df)
+
+| Panel and boundary | Events | Δ Brier | Δ AUC |
+| --- | ---: | --- | --- |
+| Fasting ≤120 | 237 | −0.00600 [−0.00895, −0.00305] | +0.04204 [+0.01999, +0.06410] |
+| Fasting <120 | 235 | −0.00612 [−0.00910, −0.00314] | +0.04421 [+0.02233, +0.06609] |
+| Serum ≤120 | 527 | −0.00265 [−0.00503, −0.00026] | +0.03404 [+0.02120, +0.04688] |
+| Serum <120 | 523 | −0.00274 [−0.00510, −0.00037] | +0.03497 [+0.02204, +0.04791] |
+
+The marker score ranked outcomes better and had lower squared error,
+yet underestimated absolute mortality more than age alone on average.
+This finding cannot validate an individual prediction. There was no
+ten-year outcome comparison for 2021–23.
+
+### Why a survey difference need not reflect biological change
+
+The [2013–14 CBC analytic notes](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/CBC_H.htm)
+flag instrument changes between 2011–12 and 2013–14. NCHS reports a
+weighted mean RDW movement from 12.84% to 13.55% and a WBC movement from
+7.03 to 7.41 thousand/µL. Retrospective comparisons on stored fresh blood
+were impossible. In this score, adding 0.71 percentage points to RDW with
+all other inputs fixed adds 0.71 × 0.3306 / 0.090165 ≈ 2.60 score years.
+This is a sensitivity example, **not** an assay correction. It neither
+quantifies nor rules out biological differences. Assays also differ for
+[CRP](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2007/DataFiles/CRP_E.htm)
+and [hs-CRP](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/HSCRP_L.htm).
+
+Each of the 12 age-band panels stores P10, P25, P50, P75 and P90 of each
+input separately. Combining marginal medians creates a synthetic vector.
+Its score is generally different from the median of scores computed on
+the actual complete vectors. No distribution here is a clinical target.

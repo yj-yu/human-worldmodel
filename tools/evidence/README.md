@@ -39,6 +39,12 @@ Adults aged 18–29, 30–39, 40–49, 50–59, 60–69 and ≥70 are grouped wi
 
 For Korean population context, Park et al., [Diabetes Fact Sheets in Korea 2024](https://doi.org/10.4093/dmj.2024.0818) and [corrected Table 1](https://doi.org/10.4093/dmj.2024.0818.c1) estimate 15.5% diabetes prevalence for adults ≥30 in KNHANES 2021–2022. This prevalence combines disease history and laboratory criteria. It is not used as any individual's risk or as a fasting glucose distribution.
 
+### Examination markers
+
+[Clinical Phenotypic Age](PHENOAGE.md) checks units, published corrections,
+assay changes and linked 10-year outcomes. It is separate from the mock
+scenarios and the minute-by-minute physiology.
+
 ### Plain-water response
 
 [Water after a drink](WATER.md) describes the 2017–March 2020 spot collections, tracer time scale and a single-parameter test of extra urine production at rest.

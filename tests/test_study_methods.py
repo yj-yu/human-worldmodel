@@ -1023,3 +1023,71 @@ def test_fit_water_clearance_to_one_group_and_subtract_pre_collection():
     assert m["fit"](trial, 0.46) < 113 < m["fit"](trial, 1.265)
     with pytest.raises(ValueError):
         m["simulate"](trial, 0)
+
+
+pheno = runpy.run_path(
+    str(Path(__file__).resolve().parents[1] / "tools/evidence/phenoage.py")
+)
+
+
+def test_phenotypic_age_uses_documented_units_and_avoids_probability_roundtrip() -> (
+    None
+):
+    row = [45, 44, 0.88, 90, 0.8, 31, 89, 12.6, 68, 5.8]
+    a = pheno["rescore"](row)
+    assert a["limited"] == 0
+    assert a["score"] == pytest.approx(35.26547763276838)
+    assert a["gap"] == pytest.approx(a["score"] - 45)
+    assert a["impl"] == pytest.approx(0.012431529641653831)
+    assert pheno["age_only"](a["score"]) == pytest.approx(a["impl"])
+    assert a["open"] == pytest.approx(0, abs=1e-10)
+    assert a["levine"] == pytest.approx(0.00002 * 68 / 0.090165)
+    assert a["liu"] == pytest.approx(1.7158133489101033)
+    row[7] += 1
+    assert pheno["rescore"](row)["score"] - a["score"] == pytest.approx(
+        0.3306 / 0.090165
+    )
+    row[8] = 550
+    b = pheno["rescore"](row)
+    assert b["limited"] == 1
+    assert b["open"] == pytest.approx(0.00188 * 50 / 0.090165)
+    row[4] = 0
+    with pytest.raises(ValueError):
+        pheno["rescore"](row)
+
+
+def test_exam_linkage_endpoints_and_weighted_roc_ties() -> None:
+    endpoint = pheno["endpoint"]
+    assert endpoint(0, 119) is None and endpoint(0, 120) == 0
+    assert endpoint(1, 120) == 1 and endpoint(1, 120, False) == 0
+    assert endpoint(1, 121) == 0 and endpoint(1, 0) == 1
+    assert endpoint(nan, 121) is None and endpoint(1, nan) is None
+    auc = pheno["weighted_auc"]
+    # Tied positive of weight 3 beats weight 2 and ties 4. The other beats all.
+    assert auc(
+        [0, 1, 0, 1, 0], [0.1, 0.5, 0.5, 0.8, 0.9], [2, 3, 4, 1, 0]
+    ) == pytest.approx((3 * (2 + 4 / 2) + 6) / (4 * 6))
+    with pytest.raises(ValueError):
+        auc([1, 0], [0.8, 0.1], [3, 0])
+    with pytest.raises(ValueError):
+        auc([1, 0], [0.8, 0.1], [3, -1])
+
+
+def test_stratified_paired_intervals_have_design_degrees_of_freedom() -> None:
+    np = pytest.importorskip("numpy")
+    pd = pytest.importorskip("pandas")
+    stats = pytest.importorskip("scipy.stats")
+    design = pd.DataFrame({"SDMVSTRA": [1, 1, 2, 2], "SDMVPSU": [1, 2, 1, 2]})
+    d = design.assign(weight=[1] * 4, marker=[0, 4, 1, 3])
+
+    def calc(frame, w):
+        return np.array([np.average(frame.marker, weights=w), 1.0])
+
+    df, result = pheno["interval"](d, design, np.array([2.0, 1.0]), calc)
+    # Stratum 1 yields replicates 3,1 and stratum 2 yields 2.5,1.5.
+    assert df == 2
+    half = stats.t.ppf(0.975, 2) * 1.25**0.5
+    assert result[0] == pytest.approx([2.0, 2 - half, 2 + half])
+    assert result[1] == pytest.approx([1.0, 1.0, 1.0])
+    with pytest.raises(ValueError):
+        pheno["interval"](d, design.iloc[:3], np.array([2.0, 1.0]), calc)
