@@ -729,6 +729,7 @@
     }
 
     function renderFrameNow(timeSec) {
+      if (state.onWorld) return;
       const t = timeSec !== undefined ? timeSec : state.simTime;
       state.simTime = t;
       camera.update(0.016);
@@ -928,7 +929,17 @@
     syncSlidersFromPayload();
     setScale(1, true);
     refreshAllHUD();
-    renderFrameNow(explorer.init());
+    const initialTime = explorer.init();
+    const world = root.HWMStudio.World?.create($('hwm-studio-root'), {
+      payload: loadedPayload,
+      defaultView: Boolean((renderer.webgl2 || renderer.ctx2d?.putImageData)
+        && (cfg.publicDemo || !cfg.studioView || cfg.studioView.world)),
+      languagePack: cfg.languagePack,
+      language: () => $('language').click(),
+      exportHtml: () => $('btn-export-html').click(),
+      setActive: explorer.setWorldVisible,
+    });
+    renderFrameNow(initialTime);
 
     function scheduleNextFrame(renderMs) {
       if (state.animationPaused || typeof requestAnimationFrame !== 'function') return;
@@ -949,7 +960,7 @@
 
     function animate(ts) {
       state.rafId = null;
-      if (state.animationPaused) return;
+      if (state.onWorld || state.animationPaused) return;
       const dt = state.lastTs ? Math.min((ts - state.lastTs) * 0.001, 0.35) : 0.016;
       state.lastTs = ts;
       state.simTime += dt;
@@ -1036,6 +1047,7 @@
       renderFrameNow,
       setAnimationPaused: explorer.pause,
       explorer: explorer.api,
+      world,
     };
 
     if (typeof window !== 'undefined') {

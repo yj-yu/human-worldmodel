@@ -1,0 +1,914 @@
+/* Scenario workspace. Input, trajectories, comparison and observed samples
+ * live only in this page. The optional language pack has a separate cache.
+ */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio,
+    D = S.Dynamics,
+    V = S.WorldView,
+    Stage = S.WorldStage;
+  const { icon, tool, btn, clock, value, difference, unit, metrics, metricLayer, palette, topics } = V;
+  const query = (parent, selector) => parent.querySelector(selector);
+  const clip = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+  const endOf = (events) => Math.max(0, ...events.map((e) => e.at + (e.duration || 0)));
+  const demo = () => [D.makeEvent('meal'), D.makeEvent('walk', 30, { amount: 5.5 })];
+  const zero = () => ({ events: [], pinned: null, assumed: [], example: null });
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  function initial(payload) {
+    const defaults = D.fromPayload(payload);
+    return {
+      ...Stage.initial(),
+      ...zero(),
+      active: false,
+      tab: 'entry',
+      expanded: false,
+      tall: false,
+      minute: 45,
+      metric: 'hr',
+      defaults,
+      person: { ...defaults.person },
+      start: 480,
+      points: [],
+      events: demo(),
+      example: 0,
+      editing: -1,
+      history: [],
+      playing: false,
+      speed: 1,
+      result: null,
+      step: 0,
+    };
+  }
+  function errorText(code, l) {
+    const { t } = l;
+    if (Object.hasOwn(D.events, code)) {
+      const spec = D.events[code];
+      return l.eventName(code) + ' · ' + spec.min + '–' + spec.max + ' ' + l.eUnit(code);
+    }
+    const errors = {
+      empty: t('실행할 상황을 입력하세요.', 'Enter a scenario first.'),
+      unknown: t(
+        '입력에서 조건을 찾지 못했습니다. 걷기, 식사 또는 커피처럼 구체적으로 적어 보세요.',
+        'No event recognized. Try walking, a meal or coffee.',
+      ),
+      unsupported: t(
+        '이 상황은 계산 범위 밖입니다. 질환·약물·증상은 모의하지 않습니다.',
+        'Outside the model scope. Diseases, medication and symptoms are unsupported.',
+      ),
+      negative: t(
+        '제외할 조건은 목록에서 지워 주세요. 문장에는 포함할 조건만 적어 주세요.',
+        'Remove unwanted events from the list. Describe only events to include.',
+      ),
+      alternative: t(
+        '한 번에 한 상황을 넣고 기준으로 고정한 뒤 다른 상황을 실행하세요.',
+        'Run one scenario, pin it, then run the alternative.',
+      ),
+      quantity: t(
+        '수치와 단위를 확인하세요. 예를 들어 속도는 km/h, 물은 mL로 적습니다.',
+        'Check each amount and unit. Use km/h for speed and mL for water.',
+      ),
+      carbs: t(
+        '음식 무게와 탄수화물 양은 다릅니다. 탄수화물 양을 g 단위로 입력하세요.',
+        'Specify grams of carbohydrate. Food weight alone is insufficient.',
+      ),
+      movement: t(
+        '걷기, 달리기, 자전거, 근력 운동 중 하나를 지정하세요.',
+        'Specify walking, running, cycling or resistance exercise.',
+      ),
+      sleepHours: t('전날 수면 시간을 지정하세요.', 'Specify hours slept the previous night.'),
+      sleepCount: t('전날 수면은 한 번만 지정할 수 있습니다.', 'Enter prior sleep once.'),
+      overlap: t(
+        '운동끼리 또는 같은 종류의 활동끼리는 시간을 겹칠 수 없습니다.',
+        'Exercise bouts or events of the same type cannot overlap.',
+      ),
+      time: t(
+        '시각을 확인하고 모든 조건을 시작 후 24시간 안에 배치하세요.',
+        'Check times. All events must fit within 24 hours.',
+      ),
+      count: t('한 상황에 조건을 16개까지 넣을 수 있습니다.', 'Up to 16 events per scenario.'),
+      duration: t(
+        '활동 시간은 1–180분, 기온·스트레스는 1–480분입니다.',
+        'Use 1–180 minutes for activity or 1–480 for heat and stress.',
+      ),
+      gi: t('혈당지수는 35–100 사이로 설정하세요.', 'Set glycemic index between 35 and 100.'),
+      long: t('한 번에 480자까지 입력할 수 있습니다.', 'Use up to 480 characters.'),
+    };
+    return errors[code] || t('입력을 다시 확인하세요.', 'Check the input.');
+  }
+  function flags(l, keys) {
+    const { t } = l;
+    const messages = {
+      capacity: t(
+        '요구 강도가 설정한 운동 능력보다 커 계산에 상한을 적용했습니다.',
+        'Demand exceeded modeled exercise capacity and was capped.',
+      ),
+      sleep: t('수면 시간이 극단적이어서 추정 오차가 큽니다.', 'Unusual sleep duration increases uncertainty.'),
+      glucose: t('혈당이 모형을 검토한 구간을 벗어납니다.', 'Glucose exceeds the model’s scope.'),
+      intake: t('누적 섭취량이 검토 범위보다 큽니다.', 'Total intake exceeds the reviewed range.'),
+      fluid: t(
+        '수분 차이가 큽니다. 이 모형은 전체 수분 균형을 계산하지 않습니다.',
+        'Large fluid difference. Total hydration is unknown.',
+      ),
+      tail: t('24시간 구간 뒤의 회복은 포함되지 않습니다.', 'Recovery beyond the 24-hour window is omitted.'),
+      sustained: t(
+        '지속적인 고강도 운동의 피로는 반영하지 않습니다.',
+        'Fatigue from sustained high effort is omitted.',
+      ),
+    };
+    return keys
+      .map((key) => messages[key])
+      .filter(Boolean)
+      .join(' ');
+  }
+  function indicator(k) {
+    return `<span class="w-read"><b data-w-read="${k}"></b><small>${unit(k)}</small></span>`;
+  }
+  function graphFeature(st, big = false) {
+    const { l, result, metric: k, points } = st,
+      { t, name } = l;
+    const { base, current, effects } = result,
+      peak = effects[k].max;
+    const ref = st.pinned ? t('고정한 기준', 'Pinned') : t('휴식 기준', 'At rest');
+    const measured = points.some((p) => Object.hasOwn(p, k) && p.minute <= current.n);
+    return `<div class="w-mainmetric" style="--tone:${palette[k]}">
+      <div class="w-row">
+        <button type="button" class="w-chosen" data-w="metric-menu">${name(k)} ${icon('down', 14)}</button>
+        ${big ? '' : tool('graph', t('그래프 확대', 'Expand chart'), 'focus')}
+      </div>
+      <div class="w-row w-kpi">
+        ${indicator(k)}<span class="w-change" data-change="${k}"></span>
+        <span class="w-base-info">${ref}<b data-base="${k}"></b></span>
+      </div>
+      ${V.graph(l, result, k, points, big)}
+      <div class="w-map-key"><span>${t('모의', 'Scenario')}</span><span>${ref}</span><span>${t('민감도 범위', 'Sensitivity')}</span>${measured ? `<span>${t('측정', 'Observed')}</span>` : ''}</div>
+      <div class="w-row w-minmax">
+        ${btn('impact', t('기준과 차이가 가장 큰 시점', 'Largest absolute change'), t('최대 차이', 'Max change') + ' <b>' + difference(k, effects[k].delta) + '</b> ' + l.at(current.start, effects[k].impact), 'w-peak')}
+        ${btn('peak', t('가장 높은 시점', 'Peak value'), t('최고', 'Peak') + ' <b>' + value(k, current.data[k][peak]) + '</b> ' + l.at(base.start, peak), 'w-peak')}
+      </div>
+      </div>`;
+  }
+  function metricRow(k, st) {
+    const { l, result } = st;
+    return `<button type="button" class="w-metric" data-w="metric-${k}" style="--tone:${palette[k]}" aria-pressed="${st.metric === k}">
+      <span class="w-key"><i></i>${l.name(k)}</span>${V.spark(result.current, k)}${indicator(k)}
+      <span class="w-diff" data-change="${k}"></span>
+    </button>`;
+  }
+  function listMarkup(st) {
+    const { t } = st.l;
+    return (
+      `<div class="w-row w-head"><h2>${t('전신 지표', 'All metrics')}<small>12</small></h2>${btn('effects', t('영향 분석', 'Contributions'), icon('sliders', 14) + t('영향 분석', 'Contributions'), 'w-text-button')}</div>` +
+      metrics.map((k) => metricRow(k, st)).join('')
+    );
+  }
+  function assumption(keys, kind, l) {
+    if (!keys?.length) return '';
+    const { t } = l;
+    const labels = {
+      gi: 'GI',
+      amount: D.events[kind]?.exercise && kind !== 'lift' ? t('속도', 'speed') : t('강도', 'intensity'),
+      portion: t('섭취량', 'amount'),
+      duration: t('시간', 'duration'),
+    };
+    return t('추정', 'Assumed') + ' · ' + keys.map((k) => labels[k]).join(', ');
+  }
+  function rangeInput(id, label, spec, v, units = spec.unit) {
+    // Studio baselines and parsed amounts retain their original precision.
+    // Slider steps are for adjustment, not validity constraints on the number box.
+    const step = ['age', 'duration', 'gi'].includes(id) ? '1' : 'any';
+    const attr = `min="${spec.min}" max="${spec.max}" value="${v}" aria-label="${label} (${units})"`;
+    return `<div class="w-field-pair"><label for="w-val-${id}">${label}</label><div><input type="number" id="w-val-${id}" data-value="${id}" step="${step}" ${attr} required><span>${units}</span></div><input type="range" data-value="${id}" step="${spec.step || 1}" ${attr}></div>`;
+  }
+  function eventFields(e, l, start) {
+    const { t, eventName, eUnit } = l;
+    const spec = D.events[e.kind];
+    const amountLabel = spec.exercise
+      ? e.kind === 'lift'
+        ? t('강도', 'Effort')
+        : t('속도', 'Speed')
+      : eventName(e.kind);
+    return `<div class="w-fields">
+      ${e.kind === 'sleep' ? '' : `<label class="w-row">${t('시작 시각', 'Start time')} <span id="w-next-day">${start + e.at >= 1440 ? t('다음 날', 'Next day') : ''}</span><input type="time" id="w-event-clock" value="${clock(start + e.at)}" required></label>`}
+      ${rangeInput('amount', amountLabel, spec, Number(e.amount.toFixed(3)), eUnit(e.kind))}
+      ${e.duration ? rangeInput('duration', t('지속 시간', 'Duration'), { min: 1, max: D.maxDuration(e.kind) }, e.duration, t('분', 'min')) : ''}
+      ${e.kind === 'meal' ? rangeInput('gi', t('혈당지수', 'Glycemic index'), { min: 35, max: 100 }, Math.round(e.gi * 100), 'GI') : ''}
+      <p class="w-invalid" role="status" hidden></p>
+    </div>`;
+  }
+  function eventRows(st) {
+    const { events, assumed, editing, start, l } = st;
+    const { t, eventName, eventLine, at } = l;
+    if (!events.length)
+      return `<div class="w-blank">${icon('clock', 24)}<b>${t('휴식 상태', 'Resting')}</b><p>${t('위에 상황을 쓰거나 조건을 하나씩 추가해 보세요.', 'Describe a scenario above or add individual events.')}</p></div>`;
+    return events
+      .map((e, i) => {
+        const title = eventName(e.kind),
+          defaults = assumption(assumed[i], e.kind, l);
+        return `<div class="w-event" data-item="${i}" style="--tone:${palette[topics[e.kind]]}">
+        <div class="w-event-summary">
+          ${btn('event-time-' + i, t('시작점으로 이동', 'Go to start'), icon(e.kind, 18), 'w-event-type')}
+          <button type="button" data-w="edit-${i}" class="w-event-edit" aria-expanded="${editing === i}">
+            <span><strong>${title}</strong> <time>${e.kind === 'sleep' ? t('전날', 'Prior') : at(start, e.at)}</time></span>
+            <span class="w-event-text">${eventLine(e)}</span>
+            ${defaults ? `<small class="w-assumed">${defaults}</small>` : ''}
+            ${icon(editing === i ? 'up' : 'edit', 14)}
+          </button>${tool('delete-' + i, title + ' ' + t('삭제', 'remove'), 'close')}
+        </div>
+        ${editing === i ? eventFields(e, l, start) : ''}</div>`;
+      })
+      .join('');
+  }
+  function reference(st) {
+    const { t } = st.l;
+    const pinned = st.pinned;
+    const summary = pinned?.map((e) => st.l.eventName(e.kind) + ' ' + st.l.eventLine(e)).join(' · ');
+    return `<div class="w-row"><b>${t('비교 기준', 'Compare with')}</b>${btn('pin', pinned ? t('기준 교체', 'Replace') : t('현재 조건 고정', 'Pin current'), icon('pin', 15) + (pinned ? t('기준 교체', 'Replace') : t('현재 조건 고정', 'Pin current')), 'w-text-button')}</div>
+      <p>${summary || t('같은 사람, 같은 시각에 추가 활동이나 섭취 없이 휴식', 'Rest at the same time with no logged activity or intake.')}</p>
+      ${pinned ? `<div class="w-row">${btn('swap', t('현재와 기준 맞바꾸기', 'Swap scenarios'), icon('swap', 15) + t('맞바꾸기', 'Swap'), 'w-inline')}${btn('unpin', t('고정 해제', 'Unpin'), '', 'w-inline')}</div>` : ''}`;
+  }
+
+  function create(shell, config) {
+    const st = initial(config.payload);
+    const host = document.createElement('div');
+    host.id = 'hwm-world';
+    host.hidden = true;
+    shell.appendChild(host);
+    const $ = (id) => query(host, '#w-' + id);
+    const action = (k) => query(host, '[data-w="' + k + '"]');
+    const compact = root.matchMedia('(max-width: 940px)');
+    const t = (ko, en) => st.l.t(ko, en);
+    let stage,
+      panels,
+      toastTimer = 0,
+      playTimer = 0,
+      revision = 0,
+      lastEdit = '',
+      speech = null,
+      busy = false;
+    let tickAt = 0,
+      carry = 0,
+      updateTimer = 0;
+    const pack = S.LanguagePack.create({
+      hosted: !!config.languagePack,
+      change: (info) => panels?.packChange(info),
+    });
+    function toast(text) {
+      if (!st.active) return;
+      const n = $('toast');
+      clearTimeout(toastTimer);
+      n.textContent = text;
+      n.hidden = !text;
+      if (text)
+        toastTimer = setTimeout(
+          () => {
+            n.hidden = true;
+          },
+          compact.matches ? 2500 : 3800,
+        );
+    }
+    function message(text) {
+      $('message').textContent = text;
+      $('message').hidden = !text;
+    }
+    function remember(group = '') {
+      if (!group || lastEdit !== group) {
+        const { events, assumed, example, pinned, start, person, minute, metric } = st;
+        st.history.push(clone({ events, assumed, example, pinned, start, person, minute, metric }));
+        if (st.history.length > 24) st.history.shift();
+      }
+      lastEdit = group;
+    }
+    function undo() {
+      if (!st.history.length) return;
+      lastEdit = '';
+      Object.assign(st, st.history.pop());
+      st.editing = -1;
+      message('');
+      compute();
+    }
+    function layout() {
+      const mobile = compact.matches;
+      host.dataset.mobile = String(mobile);
+      host.dataset.tab = st.tab;
+      host.dataset.expanded = String(st.expanded);
+      host.dataset.tall = String(st.tall);
+      for (const n of host.querySelectorAll('.w-tab'))
+        n.setAttribute('aria-pressed', String(n.dataset.w === 'tab-' + st.tab));
+      $('entry').hidden = st.tab === 'layers';
+      $('layers').hidden = st.tab !== 'layers';
+      const fold = action('fold');
+      fold.setAttribute('aria-expanded', String(st.tall));
+      fold.innerHTML = icon(st.tall ? 'down' : 'up');
+    }
+    function tab(name) {
+      st.expanded = false;
+      st.tab = name;
+      layout();
+      if (name === 'layers') {
+        $('layers').innerHTML = Stage.layers(st);
+        values();
+      }
+      query(host, name === 'results' ? '.w-right' : '.w-left').scrollTop = 0;
+    }
+    function values() {
+      const { minute: m, result, events } = st;
+      const { current, base } = result;
+      for (const n of host.querySelectorAll('[data-w-read]')) {
+        const k = n.dataset.wRead;
+        n.textContent = value(k, current.data[k][m]);
+      }
+      for (const n of host.querySelectorAll('[data-change]')) {
+        const k = n.dataset.change;
+        const delta = current.data[k][m] - base.data[k][m];
+        const d = difference(k, delta);
+        n.textContent = d;
+        n.dataset.sign = d[0] === '+' ? 'up' : d[0] === '−' ? 'down' : 'flat';
+        n.title = t('기준 대비 ', 'Change from reference ') + d + ' ' + (k === 'pressure' ? 'pp' : unit(k));
+      }
+      for (const n of host.querySelectorAll('[data-base]')) {
+        const k = n.dataset.base;
+        n.textContent = value(k, base.data[k][m]);
+      }
+      for (const n of host.querySelectorAll('.w-event[data-item]')) {
+        const e = events[Number(n.dataset.item)];
+        n.classList.toggle('w-occurs', !!e && m >= e.at && m < e.at + (e.duration || 1));
+      }
+      for (const n of host.querySelectorAll('.w-pin')) {
+        n.setAttribute(
+          'aria-label',
+          n.title + ' ' + n.querySelector('b').textContent + ' ' + n.querySelector('em').textContent,
+        );
+        n.setAttribute('aria-pressed', String(n.dataset.w === 'metric-' + st.metric));
+      }
+      $('now').textContent = st.l.at(current.start, m);
+      $('elapsed').textContent = '+' + m + t('분', ' min');
+      V.updateCursors(host, st.l, current, m);
+      panels?.refresh();
+    }
+    function setTime(m, fromPlay = false) {
+      if (!fromPlay) play(false);
+      st.minute = clip(Math.round(m), 0, st.result.current.n);
+      values();
+      stage?.render();
+    }
+    function tick() {
+      if (!st.playing || !st.active || document.hidden) return play(false);
+      const now = performance.now();
+      carry += Math.min(700, now - tickAt) * st.speed * 0.005;
+      tickAt = now;
+      if (carry >= 1) {
+        const amount = Math.floor(carry);
+        carry -= amount;
+        setTime(st.minute + amount, true);
+        if (st.minute >= st.result.current.n) return play(false);
+      }
+      playTimer = setTimeout(tick, stage.info().software ? 190 : 50);
+    }
+    function play(flag) {
+      clearTimeout(playTimer);
+      const ctl = action('play');
+      const label = flag ? t('시간 정지', 'Pause timeline') : t('시간 재생', 'Play timeline');
+      ctl.title = label;
+      ctl.setAttribute('aria-label', label);
+      if (flag !== st.playing || !ctl.children.length) ctl.innerHTML = icon(flag ? 'pause' : 'play');
+      st.playing = flag;
+      action('speed').textContent = 5 * st.speed + t('분/초', 'm/s');
+      if (flag) {
+        if (st.minute >= st.result.current.n) setTime(0, true);
+        tickAt = performance.now();
+        carry = 0;
+        tick();
+      }
+    }
+    function results() {
+      $('feature').innerHTML = graphFeature(st);
+      $('list').innerHTML = listMarkup(st);
+      const warnings = flags(st.l, st.result.current.flags);
+      $('flags').hidden = !warnings;
+      $('flags').textContent = warnings;
+    }
+    function metric(k, focus = true) {
+      if (!metrics.includes(k)) return;
+      st.metric = k;
+      if (focus) {
+        st.focus = metricLayer[k];
+        st.part = null;
+      }
+      results();
+      if (st.tab === 'layers') $('layers').innerHTML = Stage.layers(st);
+      if (compact.matches && focus) tab('results');
+      stage?.makePins();
+      values();
+      if (focus) stage?.sync();
+      if (focus) query(host, '.w-right').scrollTop = 0;
+    }
+    function safety() {
+      const prototype = config.payload?.subject?.has_store;
+      const changed = Object.keys(st.person).some((k) => st.person[k] !== st.defaults.person[k]);
+      const kind = changed
+        ? t('직접 설정', 'Edited profile')
+        : prototype
+          ? t('불러온 기준', 'Loaded baseline')
+          : t('가상 성인', 'Synthetic adult');
+      const age = st.person.age + t('세', ' yr');
+      $('safety').textContent =
+        kind +
+        ' · ' +
+        age +
+        ' · ' +
+        st.person.mass +
+        ' kg · ' +
+        t(
+          '모의 추정값이며 진단·치료에 사용할 수 없습니다.',
+          'Simulated estimates. Do not use for diagnosis or treatment.',
+        );
+    }
+    function heading() {
+      $('scenario-heading').textContent =
+        st.example !== null
+          ? t('예시 · ', 'Example · ') + st.l.examples[st.example][0]
+          : t('입력 조건', 'Events') + ' · ' + st.events.length;
+      action('undo').disabled = !st.history.length;
+      action('add').disabled = st.events.length >= D.maxEvents;
+      action('clear').disabled = !st.events.length;
+    }
+    function compute(automatic = false, edit = false) {
+      clearTimeout(updateTimer);
+      updateTimer = 0;
+      play(false);
+      revision++;
+      const result = D.compare(st.person, st.events, st.pinned || [], st.start);
+      st.result = result;
+      st.contributions = null;
+      if (automatic) st.minute = result.effects[st.metric].impact;
+      st.minute = clip(st.minute, 0, result.current.n);
+      heading();
+      safety();
+      if (!edit) $('events').innerHTML = eventRows(st);
+      $('reference').innerHTML = reference(st);
+      $('track').innerHTML = V.timeline(st.l, result);
+      if (!edit || st.tab === 'layers') $('layers').innerHTML = Stage.layers(st);
+      results();
+      layout();
+      stage?.makePins();
+      values();
+      stage?.sync();
+    }
+    function applyPlan(plan, example = null) {
+      remember();
+      message('');
+      st.editing = -1;
+      Object.assign(st, {
+        events: plan.events,
+        assumed: plan.assumptions,
+        start: plan.start,
+        metric: plan.focus,
+        example,
+        focus: -1,
+        part: null,
+      });
+      $('prompt').value = '';
+      $('append').checked = false;
+      st.tall = false;
+      compute(true);
+      if (!st.events.length) st.minute = 0;
+      if (example === 0) setTime(45);
+      query(host, '.w-left').scrollTop = 0;
+      if (compact.matches) tab('results');
+      const amount = st.events.length;
+      toast(
+        t(
+          amount + '개 조건 적용 · 각 조건을 눌러 수치를 바꿀 수 있습니다.',
+          amount + ' events applied. Tap an event to edit values.',
+        ),
+      );
+    }
+    async function interpret(example = null) {
+      if (busy) return;
+      const useDemo = example !== null;
+      const text = useDemo ? st.l.examples[example][1] : $('prompt').value;
+      const append = !useDemo && $('append').checked;
+      const token = revision;
+      busy = true;
+      message('');
+      action('apply').disabled = true;
+      try {
+        const options = { start: st.start, after: append ? endOf(st.events) : 0 };
+        const plan = useDemo ? S.ScenarioPrompt.parse(text, options) : await pack.analyze(text, options);
+        if (!st.active || token !== revision || (!useDemo && text !== $('prompt').value)) return;
+        if (!plan.ok) return message(errorText(plan.error, st.l));
+        if (append) {
+          if (!plan.events.length || plan.start !== st.start)
+            return message(
+              t('현재 상황에 추가할 조건과 시각을 확인하세요.', 'Check the events and times to append.'),
+            );
+          plan.events = D.check([...st.events, ...plan.events]);
+          plan.assumptions = st.events.map((_, i) => st.assumed[i] || []).concat(plan.assumptions);
+        }
+        if (plan.suggested) return panels.open('review', plan);
+        applyPlan(plan, example);
+      } catch (e) {
+        message(
+          e instanceof RangeError
+            ? errorText(e.message, st.l)
+            : t(
+                '해석을 마치지 못했습니다. 언어 모델을 끄고 다시 시도하세요.',
+                'Could not finish interpretation. Turn off the optional model and try again.',
+              ),
+        );
+      } finally {
+        busy = false;
+        action('apply').disabled = false;
+      }
+    }
+
+    function edit(index) {
+      const close = st.editing === index;
+      lastEdit = '';
+      st.editing = close ? -1 : index;
+      if (compact.matches) st.tall = !close;
+      $('events').innerHTML = eventRows(st);
+      layout();
+      values();
+      if (!close) query(host, '[data-item="' + index + '"]').scrollIntoView({ block: 'nearest' });
+    }
+    function onEdit(input) {
+      const entry = input.closest('.w-event');
+      if (!entry) return;
+      const index = Number(entry.dataset.item);
+      const old = st.events[index];
+      const next = { ...old };
+      const key = input.dataset.value || 'at';
+      const error = query(entry, '.w-invalid');
+      const report = (text) => {
+        error.hidden = !text;
+        error.textContent = text;
+      };
+      if (!input.value || !Number.isFinite(input.valueAsNumber))
+        return report(t('숫자나 시각을 입력하세요.', 'Enter a number or time.'));
+      const numeric = input.valueAsNumber;
+      if (key === 'at') next.at = (Math.round(numeric / 60000) - st.start + 1440) % 1440;
+      else next[key] = key === 'gi' ? numeric / 100 : numeric;
+      const updated = st.events.slice();
+      updated[index] = next;
+      try {
+        D.check(updated);
+      } catch (e) {
+        report(errorText(e.message, st.l));
+        return;
+      }
+      report('');
+      if (key !== 'at') {
+        for (const n of entry.querySelectorAll('[data-value="' + key + '"]'))
+          if (n !== input) n.value = input.value;
+      }
+      if (old[key] === next[key]) return;
+      remember(index + key);
+      st.example = null;
+      st.events = updated;
+      if (st.assumed[index]) {
+        const field = key === 'amount' && ['water', 'meal', 'coffee'].includes(old.kind) ? 'portion' : key;
+        st.assumed[index] = st.assumed[index].filter((k) => k !== field);
+        const note = query(entry, '.w-assumed');
+        if (note) note.textContent = assumption(st.assumed[index], old.kind, st.l);
+      }
+      const metric = topics[next.kind];
+      st.metric = metric;
+      const elapsed = st.minute - old.at;
+      const seen = elapsed > 0 && elapsed <= (old.duration || 135);
+      const focusAt = next.duration
+        ? Math.min(next.duration, Math.max(1, Math.round(next.duration * 0.65)))
+        : next.kind === 'meal' || next.kind === 'coffee'
+          ? 60
+          : next.kind === 'sleep'
+            ? 0
+            : 35;
+      if (!seen || key === 'at' || (key === 'duration' && elapsed > next.duration)) st.minute = next.at + focusAt;
+      query(entry, 'time').textContent = next.kind === 'sleep' ? t('전날', 'Prior') : st.l.at(st.start, next.at);
+      if ($('next-day')) $('next-day').textContent = st.start + next.at >= 1440 ? t('다음 날', 'Next day') : '';
+      query(entry, '.w-event-text').textContent = st.l.eventLine(next);
+      clearTimeout(updateTimer);
+      updateTimer = setTimeout(() => compute(false, true), 70);
+    }
+    function add(kind) {
+      const spec = D.events[kind];
+      if (!spec) return;
+      const start = kind === 'sleep' ? 0 : Math.min(1439, endOf(st.events));
+      const next = D.makeEvent(kind, start);
+      const events = [...st.events, next];
+      try {
+        D.check(events);
+      } catch (e) {
+        return panels.error(errorText(e.message, st.l));
+      }
+      remember();
+      panels.close();
+      st.events = events;
+      st.assumed[events.length - 1] = [];
+      st.example = null;
+      st.metric = topics[kind];
+      st.minute = next.at + (next.duration ? Math.ceil(next.duration / 2) : next.kind === 'sleep' ? 0 : 50);
+      st.editing = -1;
+      compute();
+      edit(events.length - 1);
+    }
+    function reset() {
+      remember();
+      Object.assign(st, zero(), {
+        minute: 0,
+        editing: -1,
+        metric: 'hr',
+        part: null,
+        focus: -1,
+        pinned: st.pinned,
+      });
+      $('prompt').value = '';
+      $('append').checked = false;
+      message('');
+      compute();
+    }
+    function referenceChange(k) {
+      remember();
+      if (k === 'unpin') st.pinned = null;
+      else if (k === 'pin') st.pinned = clone(st.events);
+      else {
+        const tmp = st.pinned;
+        st.pinned = st.events;
+        st.events = tmp;
+        st.assumed = [];
+        st.example = null;
+        st.editing = -1;
+      }
+      compute();
+      if (k === 'pin')
+        toast(
+          t(
+            '기준을 고정했습니다. 다른 상황을 실행해 비교하세요.',
+            'Reference pinned. Run another scenario to compare.',
+          ),
+        );
+    }
+    function layer(i) {
+      const metric = Stage.signalKeys(st)[i];
+      if (metric && metric !== st.metric) {
+        st.metric = metric;
+        results();
+      }
+    }
+    async function dictate() {
+      if (speech) {
+        speech.stop();
+        return;
+      }
+      const Recognition = root.SpeechRecognition || root.webkitSpeechRecognition;
+      const lang = st.l.ko ? 'ko-KR' : 'en-US';
+      const fallback = t(
+        '이 기기에서 오프라인 음성 입력을 쓸 수 없습니다. 텍스트로 입력하세요.',
+        'Local speech recognition is unavailable. Type a scenario instead.',
+      );
+      if (!Recognition || typeof Recognition.available !== 'function') return message(fallback);
+      try {
+        const available = await Recognition.available({ langs: [lang], processLocally: true });
+        if (available !== 'available') return message(fallback);
+        if (!st.active) return;
+        const r = new Recognition();
+        if (!('processLocally' in r)) return message(fallback);
+        r.processLocally = true;
+        if (!r.processLocally) return message(fallback);
+        r.lang = lang;
+        r.continuous = false;
+        r.interimResults = false;
+        r.onresult = (e) => {
+          $('prompt').value = e.results[0][0].transcript.slice(0, S.ScenarioPrompt.MAX_LENGTH);
+          $('prompt').focus();
+          message('');
+        };
+        r.onerror = () => message(fallback);
+        r.onend = () => {
+          speech = null;
+          action('dictate').setAttribute('aria-pressed', 'false');
+        };
+        speech = r;
+        r.start();
+        action('dictate').setAttribute('aria-pressed', 'true');
+        message(
+          t(
+            '기기에서 듣는 중입니다. 내용을 확인한 후 실행하세요.',
+            'Listening on device. Review the text before running.',
+          ),
+        );
+      } catch {
+        speech = null;
+        message(fallback);
+      }
+    }
+    function command(k, node) {
+      if (updateTimer) compute(false, true);
+      if (panels?.command(k, node)) return;
+      if (k === 'atlas') location.hash = 'atlas';
+      else if (k === 'locale') {
+        const prompt = $('prompt').value,
+          append = $('append').checked;
+        config.language();
+        mount();
+        $('prompt').value = prompt;
+        $('append').checked = append;
+      } else if (k === 'apply') interpret();
+      else if (k.startsWith('example-')) interpret(+k.slice(8));
+      else if (k === 'dictate') dictate();
+      else if (k === 'clear') reset();
+      else if (k === 'undo') undo();
+      else if (k === 'views') {
+        if (st.expanded) st.expanded = false;
+        st.tall = false;
+        tab(st.tab === 'layers' ? 'entry' : 'layers');
+      } else if (k.startsWith('tab-')) {
+        const next = k.slice(4);
+        if (compact.matches) st.tall = next === st.tab && !st.tall;
+        tab(next);
+      } else if (k === 'fold') {
+        st.tall = !st.tall;
+        layout();
+      } else if (k.startsWith('edit-')) edit(+k.slice(5));
+      else if (k.startsWith('delete-')) {
+        const i = +k.slice(7);
+        remember();
+        st.events.splice(i, 1);
+        st.assumed.splice(i, 1);
+        st.example = null;
+        st.editing = -1;
+        compute();
+      } else if (['pin', 'unpin', 'swap'].includes(k)) referenceChange(k);
+      else if (k.startsWith('metric-') && metrics.includes(k.slice(7))) metric(k.slice(7));
+      else if (k.startsWith('event-time-')) setTime(st.events[+k.slice(11)].at);
+      else if (k === 'previous' || k === 'next') setTime(st.minute + (k === 'previous' ? -10 : 10));
+      else if (k === 'speed') {
+        st.speed = st.speed === 4 ? 1 : st.speed * 2;
+        play(st.playing);
+      } else if (k === 'play') play(!st.playing);
+      else if (k === 'impact' || k === 'peak')
+        setTime(st.result.effects[st.metric][k === 'impact' ? 'impact' : 'max']);
+      else if (stage.command(k)) {
+        layout();
+        $('layers').innerHTML = Stage.layers(st);
+        stage.sync();
+        values();
+      } else panels.open(k);
+    }
+    host.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-w]');
+      if (b && !b.disabled) command(b.dataset.w, b);
+      if (e.target === $('dialog')) {
+        const rect = e.target.getBoundingClientRect();
+        if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom)
+          panels.close();
+      }
+    });
+    host.addEventListener('input', (e) => {
+      const el = e.target;
+      if (el.matches('.w-scrub')) setTime(Number(el.value));
+      else if (el.closest('#w-dialog')) panels.input(el);
+      else if (el.closest('.w-event')) onEdit(el);
+      else if (el === $('prompt')) message('');
+      else stage.slider(el);
+    });
+    host.addEventListener('change', (e) => {
+      const el = e.target;
+      if (el.type === 'file') panels.file(el);
+      if (el.matches('[data-opacity]')) {
+        $('layers').innerHTML = Stage.layers(st);
+        values();
+      }
+    });
+    host.addEventListener('keydown', (e) => {
+      if (e.isComposing || e.defaultPrevented) return;
+      if (e.target.closest('.w-fields input') && e.key === 'Enter') {
+        e.preventDefault();
+        if (
+          !e.target.closest('.w-fields') ||
+          !e.target.reportValidity() ||
+          !e.target.closest('.w-event').querySelector('.w-invalid').hidden
+        )
+          return;
+        edit(st.editing);
+        action('edit-' + e.target.closest('.w-event').dataset.item)?.focus({ preventScroll: true });
+        return;
+      }
+      if (e.target === $('prompt') && e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        interpret();
+      }
+    });
+    host.addEventListener('focusin', (e) => {
+      if (compact.matches && e.target === $('prompt') && !st.tall) {
+        st.tall = true;
+        layout();
+      }
+    });
+    function key(e) {
+      if (!st.active || e.defaultPrevented || e.isComposing || $('dialog').open) return;
+      if (e.target.closest?.('input,textarea,select,[contenteditable=true]')) return;
+      if (e.key === 'Escape') {
+        if (st.expanded) command('expand');
+        else if (st.tall) {
+          st.tall = false;
+          layout();
+        } else if (st.part) command('deselect');
+        else if (st.view.zoom !== 1) command('home');
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === '/' || e.key.toLowerCase() === 'g') {
+        e.preventDefault();
+        if (e.key === '/') {
+          tab('entry');
+          $('prompt').focus();
+        } else command('atlas');
+      }
+      if (e.key === ' ' && !e.target.closest?.('button')) {
+        e.preventDefault();
+        play(!st.playing);
+      }
+    }
+    function mount() {
+      if (stage) {
+        play(false);
+        stage.dispose();
+        speech?.abort();
+      }
+      revision++;
+      st.l = V.strings(document.documentElement.lang === 'ko');
+      host.innerHTML = V.markup(st.l);
+      host.lang = st.l.ko ? 'ko' : 'en';
+      panels = S.WorldPanels.create(host, st, {
+        pack,
+        toast,
+        remember,
+        compute,
+        values,
+        add,
+        applyPlan,
+        metric,
+        setTime,
+        play,
+        graphFeature,
+        flags,
+        errorText,
+        rangeInput,
+        eventFields,
+        stageInfo: () => stage.info(),
+        exportHtml: config.exportHtml,
+      });
+      panels.packChange(pack.info());
+      stage = Stage.stage(host, st, { toast, values, metric, layer });
+      compute();
+    }
+    function route() {
+      const need = location.hash === '#world' || (!location.hash && config.defaultView);
+      if (need === st.active) return;
+      st.active = need;
+      host.hidden = !need;
+      shell.toggleAttribute('data-world', need);
+      config.setActive(need);
+      if (need) {
+        if (!stage || st.l.ko !== (document.documentElement.lang === 'ko')) mount();
+        else {
+          layout();
+          stage.sync();
+          values();
+        }
+      } else {
+        revision++;
+        panels.close();
+        speech?.abort();
+        play(false);
+        toast('');
+      }
+    }
+    const entry = document.getElementById('open-world');
+    if (entry)
+      entry.onclick = () => {
+        location.hash = 'world';
+      };
+    root.addEventListener('hashchange', route, true);
+    root.addEventListener('keydown', key);
+    compact.addEventListener('change', () => {
+      if (st.active) layout();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!st.active) return;
+      if (document.hidden) {
+        play(false);
+        speech?.abort();
+      } else stage.startMotion();
+    });
+    route();
+    return {
+      active: () => st.active,
+      diagnostics: () =>
+        stage
+          ? { ...stage.info(), active: st.active, minute: st.minute, metric: st.metric, model: pack.info().state }
+          : null,
+    };
+  }
+  S.World = Object.freeze({ create });
+})(globalThis);

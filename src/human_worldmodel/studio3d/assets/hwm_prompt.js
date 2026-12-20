@@ -307,6 +307,7 @@
           if (a.kind === 'heat' && !behind && /^\s*(?:뒤|후)?\s*$/.test(gap)) cost -= 1;
         } else {
           if (Object.hasOwn(a.fields, q.type)) cost += 35;
+          if (behind && q.type === 'minutes' && /^\s*for\s*$/.test(gap)) cost -= 24;
           if (
             a.kind === 'heat' &&
             q.type === 'minutes' &&
@@ -450,6 +451,13 @@
             token.kind === 'heat' && prev && D.events[prev.kind].exercise && at === result[i - 1].event.at
               ? cursor
               : at + (token.kind === 'heat' ? 0 : item.event.duration || 0);
+      }
+      // When heat describes an activity, inherit its elapsed time unless the
+      // sentence supplied a separate exposure duration. Keep the default flag.
+      for (const { event, assumptions } of result) {
+        if (event.kind !== 'heat' || !assumptions.includes('duration')) continue;
+        const bout = result.find((r) => r.event.at === event.at && D.events[r.event.kind].exercise);
+        if (bout) event.duration = bout.event.duration;
       }
       const events = D.check(result.map((x) => x.event));
       const focus =

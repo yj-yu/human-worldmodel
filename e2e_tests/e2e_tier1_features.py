@@ -2192,6 +2192,7 @@ console.log(JSON.stringify(results));
         assert live_res["page_errors"] == []
         assert live_res["external_requests"] == []
         assert live_res["canvas"]["found"] is True
+        assert live_res["scales_clicked"] == 5
         assert live_res["canvas"]["width"] > 0 and live_res["canvas"]["height"] > 0
         assert live_res["canvas"]["webgl2_probe"] is True
         assert live_res["screenshot_stats"]["unique_samples"] > 10
@@ -2203,6 +2204,7 @@ console.log(JSON.stringify(results));
         assert file_res["page_errors"] == []
         assert file_res["external_requests"] == []
         assert file_res["canvas"]["found"] is True
+        assert file_res["scales_clicked"] == 5
         assert file_res["screenshot_stats"]["unique_samples"] > 10
 
     def test_t1_f5_6_studio_server_health_root_assets_and_state(

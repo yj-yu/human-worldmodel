@@ -1,0 +1,595 @@
+/* Local-only controls for profile, field data, evidence and optional inference. */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio,
+    D = S.Dynamics,
+    V = S.WorldView;
+  const { icon, tool, btn, clock, value, difference, unit, metrics } = V;
+  function save(blob, file) {
+    const url = URL.createObjectURL(blob),
+      a = document.createElement('a');
+    a.href = url;
+    a.download = file;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+  function csv(result) {
+    const { current, base, bands } = result;
+    const head = ['minute', 'time', 'day'];
+    for (const k of metrics) {
+      const suffix = '_' + k + '_' + unit(k).replaceAll('/', '_per_').replace('µ', 'u');
+      for (const kind of ['model', 'reference', 'sensitivity_min', 'sensitivity_max']) head.push(kind + suffix);
+    }
+    const lines = [head.join(',')];
+    for (let t = 0; t <= current.n; t++) {
+      const out = [t, clock(current.start + t), Math.floor((current.start + t) / 1440)];
+      for (const k of metrics)
+        for (const data of [current.data[k], base.data[k], bands[k].low, bands[k].high])
+          out.push(data[t].toFixed(4));
+      lines.push(out.join(','));
+    }
+    return new Blob(['\uFEFF', lines.join('\r\n'), '\r\n'], { type: 'text/csv;charset=utf-8' });
+  }
+  function evidence(st, info) {
+    const { t } = st.l;
+    const rows = [
+      [t('아침', 'Breakfast'), '8 · 72', '16.77', '21.15', '+2.58'],
+      [t('점심', 'Lunch'), '8 · 58', '22.26', '23.62', '+3.79'],
+      [t('걷기', 'Walk'), '8', '7.91', '33.90', '−2.75'],
+      [t('달리기', 'Run'), '5', '18.93', '88.81', '−16.20'],
+      [t('자전거', 'Cycle'), '7', '16.39', '48.23', '−16.39'],
+    ];
+    const table = (label, data) => `<h3>${label}</h3><table><thead><tr>
+      <th>${t('조건', 'Event')}</th><th>${t('인원·끼니', 'n · meals')}</th><th>MAE</th><th>${t('무변화', 'Flat')}</th><th>${t('편향', 'Bias')}</th></tr></thead>
+      <tbody>${data.map((row) => '<tr>' + row.map((v) => '<td>' + v + '</td>').join('') + '</tr>').join('')}</tbody></table>`;
+    return `<p class="w-notice">${t('가상 시나리오를 비교하는 연구용 모형입니다. 개인의 실제 상태를 예측하거나 진단·치료·투약·운동 안전성을 판단할 수 없습니다.', 'Research model for comparing scenarios. Do not use for personal predictions, diagnosis, treatment, dosing or exercise clearance.')}</p>
+    <h3>${t('공개 자료에서 확인한 오차', 'Errors observed in public datasets')}</h3>
+    <p>${t('기준에서 얼마나 바뀌었는지 비교했습니다. MAE는 평균 절대오차입니다. 무변화 열은 아무 변화가 없다고 가정했을 때의 MAE입니다. 편향은 모의 변화량에서 실제 변화량을 뺀 평균입니다.', 'Each comparison uses change from baseline. MAE is mean absolute error. Flat is the MAE assuming no change. Bias is mean simulated minus observed change.')}</p>
+    ${table('CGMacros · ' + t('식후 혈당 변화', 'Glucose after meals') + ' (mg/dL)', rows.slice(0, 2))}
+    <p>${t('아침 자료를 참고해 계수를 조정한 뒤 같은 연구의 점심을 별도로 비교했습니다. 점심 45분 후 모의 상승은 40.4, 관측은 21.8 mg/dL였습니다. 연속혈당계의 지연, 지방과 단백질 등은 모형에 없습니다.', 'Breakfast informed the parameters. Lunch was checked later in the same cohort. At 45 minutes after lunch, the model predicted a 40.4 mg/dL rise versus 21.8 observed. Sensor lag, fat and protein are omitted.')}</p>
+    ${table('PAMAP2 · ' + t('운동 심박수 변화', 'Exercise heart rate') + ' (bpm)', rows.slice(2))}
+    <p>${t('앉은 상태와 비교했습니다. 속도와 운동 능력은 가정했고, 모형을 조정할 때 이 자료도 참고했습니다. 달리기와 자전거를 과소 추정했습니다. 다른 지표의 예측 정확도는 이 자료로 검증되지 않았습니다.', 'Compared with seated rest using assumed speeds and fitness. The same observations informed the model. It underestimated running and cycling. Other outcomes lack verification against this dataset.')}</p>
+    <h3>${t('계산 방식과 제한', 'Methods and limitations')}</h3>
+    <p>${t('시작 시각부터 분 단위로 최대 24시간을 계산합니다. 혈당·인슐린은 축약한 흡수·피드백 모형을 사용하고 운동은 평지의 산소 소비량과 심박 예비량을 연결합니다. 수면과 긴장, 열, 수분의 상호작용은 탐색적 가정입니다.', 'The model integrates up to 24 hours at one-minute intervals. Reduced glucose–insulin feedback and absorption dynamics are coupled to approximate oxygen use and heart rate reserve during level activity. Interactions of sleep, stress, heat and water are exploratory.')}</p>
+    <p>${t('음영은 24가지 매개변수 변경과 기본 실행의 최솟값–최댓값입니다. 통계적 신뢰구간이나 개인의 정상 범위로 해석할 수 없습니다. 나이는 18–80세 범위이며, 임신·질환·약물의 효과는 적용하지 않습니다.', 'Shading spans the nominal trajectory and 24 parameter perturbations. It has no confidence level or clinical interpretation. Ages 18–80 only. Pregnancy, illness and medication effects are outside scope.')}</p>
+    <details><summary>${t('논문과 공개 데이터 출처', 'Papers and public data')}</summary>
+      <ul class="w-citations">
+        <li>CGMacros · PhysioNet · DOI 10.1038/s41597-025-05851-7</li>
+        <li>Reiss & Stricker · PAMAP2 · UCI · DOI 10.24432/C5NW2H</li>
+        <li>CDC/NCHS · NHANES 2021–2023 · DEMO_L, BMX_L, BPXO_L, GLU_L</li>
+        <li>Dalla Man, Rizza & Cobelli (2007) · Meal Simulation Model of the Glucose-Insulin System · IEEE TBME</li>
+        <li>Morris et al. (2015) · PNAS · DOI 10.1073/pnas.1418955112</li>
+        <li>Rao et al. (2015) · JCEM · DOI 10.1210/jc.2014-3911</li>
+        <li>DiPietro et al. (2013) · Diabetes Care · DOI 10.2337/dc13-0084</li>
+        <li>Tanaka et al. (2001) · JACC · PMID 11153730</li>
+        <li>Swain et al. (1998) · Med Sci Sports Exerc · PMID 9502363</li>
+        <li>2024 Adult Compendium · DOI 10.1016/j.jshs.2023.10.010</li>
+        <li>Baker (2017) · Sports Med · PMC5371639</li>
+        <li>Grzegorzewski et al. (2021) · DOI 10.3389/fphar.2021.752826</li>
+        <li>Borbély (2022) · J Sleep Res · DOI 10.1111/jsr.13598</li>
+      </ul>
+      <p>${t('가정과 재현 방법은 저장소의 두 문서에서 확인할 수 있습니다.', 'See the two repository documents for assumptions and reproduction.')}</p>
+      <code>docs/14-world-state.md · tools/evidence/README.md</code>
+    </details>
+    <details><summary>${t('3D 자료와 라이선스', '3D data and licenses')}</summary>
+      <p>${t('BodyParts3D 4.0 성인 남성 참조 구조 2,141개와 3.0의 폐엽 5개를 단순화하고 조명을 계산했습니다. 폐엽은 흉곽에 맞게 변형했습니다. 체형은 입력과 독립적입니다. 신경 경로는 일부만 포함됩니다. 심장·폐 움직임은 주기를 설명하는 도식입니다.', '2,141 BodyParts3D 4.0 adult male structures and 5 fitted v3.0 lobes with reduced geometry and baked lighting. Anatomy is independent of the inputs. Nerve coverage is partial. Cardiac and respiratory motion illustrate rates only.')}</p>
+      <p>BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. BodyParts3D, Copyright© The Database Center for Life Science, licensed under CC BY 4.0.</p>
+      <code>creativecommons.org/licenses/by/4.0/ · tools/atlas/README.md</code>
+      <p>${info.backend} · 664,952 △</p>
+    </details>`;
+  }
+
+  function create(host, st, a) {
+    const { l } = st,
+      { t, name, at, info: eventInfo } = l;
+    const $ = (id) => host.querySelector('#w-' + id);
+    const dialog = $('dialog'),
+      pack = a.pack;
+    let active = '',
+      arg = null,
+      editPerson = null,
+      priorFocus = null;
+    const ok = (key, label) => btn(key, label, '', 'w-primary');
+    const moveButton = (k, symbol, label, copy) =>
+      btn(
+        k,
+        label,
+        icon(symbol, 21) + '<span><b>' + label + '</b><small>' + copy + '</small></span>' + icon('more', 16),
+        'w-row-link',
+      );
+    const chooser = () =>
+      metrics
+        .map((k) => btn('choose-' + k, name(k), name(k), 'w-chip', `aria-pressed="${k === st.metric}"`))
+        .join('');
+    function show(k, title, html, bottom = '', wide = false) {
+      a.play(false);
+      active = k;
+      if (!dialog.open) priorFocus = document.activeElement;
+      dialog.className = wide ? 'w-wide' : '';
+      dialog.innerHTML = `<div class="w-dialog-head"><h2 id="w-title">${title}</h2>${tool('dismiss', t('닫기', 'Close'), 'close')}</div>
+        <div class="w-dialog-body">${html}</div>
+        <div class="w-form-error" role="alert" hidden></div>
+        ${bottom ? `<div class="w-dialog-end">${bottom}</div>` : ''}`;
+      if (!dialog.open) dialog.showModal();
+      dialog.scrollTop = 0;
+    }
+    function error(text) {
+      const n = dialog.querySelector('.w-form-error');
+      if (n) {
+        n.textContent = text;
+        n.hidden = !text;
+      }
+    }
+    function close() {
+      if (dialog.open) dialog.close();
+      active = '';
+      arg = null;
+      editPerson = null;
+      dialog.replaceChildren();
+      if (priorFocus?.isConnected && st.active) priorFocus.focus({ preventScroll: true });
+      priorFocus = null;
+    }
+    dialog.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      close();
+    });
+    function refresh() {
+      if (!active) return;
+      if (active === 'graph' || active === 'effects') {
+        const k = st.metric,
+          tick = st.minute,
+          { bands } = st.result;
+        $('graph-clock').textContent = at(st.start, tick);
+        if (active === 'graph') {
+          const c = bands[k];
+          $('interval').textContent = value(k, c.low[tick]) + ' – ' + value(k, c.high[tick]) + ' ' + unit(k);
+        }
+        if (active === 'effects') {
+          const rows = st.contributions
+            .map(({ event, data }) => ({ event, delta: data[k][tick] }))
+            .sort((x, y) => Math.abs(y.delta) - Math.abs(x.delta));
+          const span = Math.max(...rows.map((r) => Math.abs(r.delta)), 0.001);
+          $('effect-list').innerHTML =
+            rows
+              .map(
+                ({ event: e, delta }) => `<div class="w-effect-row">
+            <div><strong>${l.eventName(e.kind)}</strong> · ${at(st.start, e.at)}<small>${l.eventLine(e)}</small></div>
+            <div><b>${difference(k, delta)}</b> ${k === 'pressure' ? 'pp' : unit(k)}</div>
+            <i style="width:${(Math.abs(delta) * 50) / span}%;left:${delta < 0 ? 50 + (delta * 50) / span : 50}%;background:${delta < 0 ? '#62c9f5' : '#ff9776'}"></i>
+          </div>`,
+              )
+              .join('') || `<p>${t('먼저 상황을 입력하세요.', 'Enter a scenario first.')}</p>`;
+        }
+      }
+    }
+    function graph(k) {
+      const big = k === 'graph';
+      const { metric: key } = st,
+        run = st.result.current;
+      if (!big) st.contributions ||= D.contributions(run);
+      const title = big ? t('시간별 변화', 'Time course') : t('조건별 영향', 'Event contributions');
+      const text = big
+        ? eventInfo(key)
+        : t(
+            '각 조건 하나만 빼고 다시 계산해, 전체 실행과의 차이를 표시합니다. 상호작용이 있어 각 값을 더해도 전체 차이와 일치하지 않을 수 있습니다.',
+            'Each difference removes one event and reruns the simulation. Interactions mean the differences may not add up.',
+          );
+      show(
+        k,
+        title,
+        `<div class="w-metric-picker">${chooser()}</div>
+        <div class="w-row w-graph-time"><h3 id="w-graph-clock"></h3>${big ? '<span id="w-interval"></span>' : ''}</div>
+        ${a.graphFeature(st, true)}
+        ${big && st.points.length ? `<div class="w-residuals">${residuals()}</div><p>${t('MAE는 측정값과의 평균 절대오차, 편향은 모의값에서 측정값을 뺀 평균입니다.', 'MAE is the mean absolute error against readings. Bias is the mean of model minus reading.')}</p>` : ''}
+        <p>${text}</p>
+        ${big ? `<p>${t('음영과 위 범위는 24가지 매개변수 변화에서 얻은 최솟값과 최댓값입니다. 개인의 예측 구간이 아닙니다.', 'Band and range show extrema from 24 parameter perturbations. They have no predictive coverage.')}</p>` : '<div id="w-effect-list"></div>'}
+        ${run.flags.length ? `<p class="w-notice">${a.flags(l, run.flags)}</p>` : ''}`,
+        btn(
+          big ? 'effects' : 'graph',
+          big ? t('조건별 영향', 'Event contributions') : t('시간별 변화', 'Time course'),
+          '',
+          'w-inline',
+        ) + ok('dismiss', t('완료', 'Done')),
+        true,
+      );
+      a.values();
+    }
+    function profile(person = st.person) {
+      editPerson = { ...person };
+      const labels = {
+        hr: t('안정 심박수', 'Resting heart rate'),
+        glucose: t('공복 혈당', 'Fasting glucose'),
+        breaths: t('안정 호흡수', 'Resting breaths'),
+      };
+      const fields = Object.entries(D.profile)
+        .map(([k, spec]) => a.rangeInput(k, labels[k] || name(k), spec, +editPerson[k].toFixed(2)))
+        .join('');
+      const source = st.defaults.used.map((k) => labels[k] || name(k)).join(', ');
+      const note = source
+        ? t('초기 데이터에서 가져온 항목은 ', 'Values from the initial state include ') + source + '.'
+        : '';
+      show(
+        'profile',
+        t('기준 설정', 'Baseline settings'),
+        `<p>${t('두 시나리오에 같은 값을 적용합니다. 입력 범위는 모형의 지원 범위입니다.', 'Both scenarios share this profile. Input limits describe the model scope.')} ${note}</p>
+      <div class="w-profile">
+        <div class="w-fields">${fields}</div>
+        <section class="w-survey">
+          <h3>${t('미국 성인 공개 통계', 'US adult reference')}</h3><p id="w-age-band"></p>
+          <div id="w-stats"></div>
+          <p>${t('각 선은 25·50·75백분위입니다. 점은 입력값이며, n은 지표별 표본 수입니다. 조사 시점의 맥박은 안정 심박수와 환경이 다를 수 있습니다.', 'Lines show the 25th, 50th and 75th percentiles. The dot is your input. n is sample size. Survey pulse conditions can differ from resting measurements.')}</p>
+          <p>${t('미국 조사 가중치 적용 · 한국인 정상 범위나 진단 기준으로 사용할 수 없습니다.', 'US survey weights applied. These distributions are unsuitable as diagnostic thresholds or Korean norms.')}</p>
+        </section>
+      </div>`,
+        btn('profile-reset', t('처음 값으로', 'Restore defaults'), '', 'w-inline') +
+          ok('profile-save', t('적용', 'Apply')),
+        true,
+      );
+      survey();
+    }
+    function survey() {
+      const data = S.population(editPerson.age);
+      const last = data.age === 18 ? 29 : data.age === 70 ? '' : data.age + 9;
+      const age = last ? data.age + '–' + last : data.age + '+';
+      $('age-band').textContent = 'NHANES 2021–23 · ' + age + t('세', ' yr');
+      $('stats').innerHTML = ['mass', 'hr', 'glucose']
+        .map((k) => {
+          const u = D.profile[k].unit,
+            v = editPerson[k],
+            { quartiles: q, n } = data[k];
+          const left = Math.min(q[0], v),
+            right = Math.max(q[2], v),
+            pos = (x) => 6 + (88 * (x - left)) / (right - left);
+          return `<div class="w-distribution"><div class="w-row"><strong>${name(k)} <small>${u}</small></strong><small>n = ${n.toLocaleString('en')}</small></div>
+          <div class="w-percentile"><i style="left:${pos(q[0])}%;width:${pos(q[2]) - pos(q[0])}%"></i><b style="left:${pos(q[1])}%"></b>
+          <em style="left:${pos(v)}%" title="${v} ${u}"></em></div>
+          <div class="w-row w-qs">${q.map((n, i) => `<span>Q${i + 1} <b>${n}</b></span>`).join('')}</div>
+        </div>`;
+        })
+        .join('');
+    }
+    function residuals() {
+      const run = st.result.current;
+      const rows = ['hr', 'glucose']
+        .map((k) => {
+          const res = D.evaluate(run, st.points, k);
+          if (!res) return '';
+          return `<div class="w-row w-residual"><b>${name(k)}<small>n = ${res.count}</small></b><span>MAE ${res.mae.toFixed(1)} ${unit(k)}<small>${t('편향', 'Bias')} ${res.bias.toFixed(1)} ${unit(k)}</small></span></div>`;
+        })
+        .join('');
+      const skipped = st.points.filter((r) => r.minute > run.n).length;
+      return (
+        rows +
+        (skipped
+          ? `<p>${skipped} ${t('개 시점은 현재 구간 밖입니다.', 'time points outside this window.')}</p>`
+          : '')
+      );
+    }
+    function measure() {
+      const example = 'minute,hr,glucose\n0,68,94\n15,82,\n45,97,128';
+      show(
+        'measure',
+        t('측정값 비교', 'Compare readings'),
+        `<p>${t('시작 시각부터 경과한 분, 심박수(bpm), 혈당(mg/dL) 순으로 입력하세요. 측정하지 않은 칸은 비워 두고 식별 정보는 제외하세요.', 'Use elapsed minutes, pulse in bpm and glucose in mg/dL. Leave unmeasured cells empty and omit identifiers.')}</p>
+        <p>${t('분 단위로 같은 시점만 비교합니다. 측정값은 이 탭의 메모리에서만 쓰며 모형 추정이나 내보내기에 포함되지 않습니다.', 'Only exact minutes are compared. Readings stay in this tab and are excluded from simulation and exports.')}</p>
+        <p>${clock(st.start)} · 0 – ${st.result.current.n} min</p>
+        <textarea id="w-observed" rows="6" maxlength="100000" spellcheck="false" autocomplete="off" placeholder="${example}" aria-label="CSV"></textarea>
+        <div class="w-row">${btn('csv-open', t('CSV 열기', 'Open CSV'), icon('import', 16) + t('CSV 열기', 'Open CSV'), 'w-inline')}
+        <input id="w-readings-file" type="file" accept=".csv,.tsv,.txt,text/csv" hidden>
+        ${btn('csv-example', t('가상 예시 넣기', 'Insert synthetic example'), '', 'w-text-button')}</div>
+        <div class="w-residuals">${residuals()}</div>
+        <p>${t('MAE는 평균 절대오차입니다. 편향은 모의값에서 측정값을 뺀 평균입니다. 소수의 측정만으로 실제 예측력을 검증할 수 없습니다.', 'MAE is mean absolute error. Bias is the mean of model minus reading. A few samples cannot validate a forecast.')}</p>`,
+        btn('csv-clear', t('측정값 삭제', 'Clear readings'), '', 'w-inline') +
+          ok('csv-save', t('차트에 표시', 'Plot readings')),
+      );
+      if (st.points.length)
+        $('observed').value =
+          'minute,hr,glucose\n' +
+          st.points.map((p) => [p.minute, p.hr ?? '', p.glucose ?? ''].join(',')).join('\n');
+    }
+
+    function model() {
+      show(
+        'model',
+        t('기기 내 언어 모델', 'On-device language model'),
+        `<div class="w-model-info">${icon('ai', 26)}<div><b>multilingual-e5-small</b>
+        <small>intfloat · ONNX INT8 · MIT · ${(S.LanguagePack.size / 1000000).toFixed(1)} MB</small></div></div>
+        <p>${t('기본 입력은 설치 없이 한국어와 영어를 해석합니다. 선택 모델은 애매한 표현에 가까운 활동을 찾는 다국어 문장 임베딩 모델입니다. 제안을 확인한 후에만 반영합니다.', 'Built-in Korean and English rules work without a download. This optional multilingual embedding encoder matches unfamiliar expressions to supported events. Review suggestions before applying.')}</p>
+        <p>${t('언어 모델은 수치나 진단을 생성하지 않습니다. 생리 계산식은 동일합니다. 입력 문장은 서버로 보내지 않습니다.', 'The model generates neither medical values nor diagnoses. The physiology solver stays the same. Prompts stay on the device.')}</p>
+        <div id="w-pack"></div>
+        <input type="file" id="w-model-file" accept=".hwml" hidden>
+        <details><summary>${t('저장 위치 및 라이선스', 'Storage and licenses')}</summary>
+        <p>${t('받기를 누르면 이 사이트에서 모델·런타임을 내려받고 무결성을 검사합니다. 브라우저의 IndexedDB에 저장되며 이곳에서 삭제할 수 있습니다. 다른 기기에서는 저장한 .hwml 파일을 열 수 있습니다.', 'Download retrieves the model and runtime from this site, verifies the package and caches it in IndexedDB when available. Remove the saved copy here. Use the .hwml file to load the same package on another device.')}</p>
+        <p>intfloat/multilingual-e5-small · MIT<br>ONNX Runtime Web 1.23.2 · MIT<br>Hugging Face Tokenizers 0.2.0 · Apache 2.0</p>
+        <code>SHA-256 · ${S.LanguagePack.digest}</code></details>`,
+      );
+      packChange(pack.info());
+      pack.inspect();
+    }
+    function packChange(item) {
+      const { state, enabled, saved, hosted, progress } = item;
+      const ready = state === 'ready',
+        idle = ['idle', 'stored'].includes(state);
+      if ($('model-chip')) $('model-chip').textContent = enabled ? 'E5 · ON' : t('언어 모델', 'Language model');
+      if (active !== 'model' || !$('pack')) return;
+      const text = {
+        idle: t('기본 해석 사용 중', 'Built-in rules active'),
+        stored: t('저장됨 · 메모리에서 해제됨', 'Cached · unloaded'),
+        download: t('받는 중', 'Downloading') + ' ' + Math.floor(progress * 100) + '%',
+        read: t('저장된 모델 읽는 중', 'Reading cached package'),
+        verify: t('무결성 확인 중', 'Verifying package'),
+        load: t('CPU에서 불러오는 중', 'Loading on CPU'),
+        save: t('기기에 저장 중', 'Caching locally'),
+        ready: enabled
+          ? t('기기에서 실행 중', 'Running on device')
+          : t('기본 해석 사용 중', 'Built-in rules active'),
+      };
+      const download = hosted ? ok('model-download', t('모델 받기 · 147.8 MB', 'Download · 147.8 MB')) : '';
+      const cached = saved ? ok('model-cached', t('저장된 모델 켜기', 'Load saved model')) : '';
+      const choose = btn(
+        'model-open',
+        t('파일 열기', 'Open .hwml'),
+        icon('import', 16) + t('파일 열기', 'Open .hwml'),
+        'w-inline',
+      );
+      const readyControls =
+        ok('model-toggle', enabled ? t('해석 끄기', 'Disable matching') : t('해석 켜기', 'Enable matching')) +
+        btn('model-unload', t('메모리 해제', 'Unload'), '', 'w-inline') +
+        btn(
+          'model-save',
+          t('파일 저장', 'Save file'),
+          icon('cloud', 16) + t('파일 저장', 'Save file'),
+          'w-inline',
+        ) +
+        btn('model-notices', t('라이선스 전문', 'License texts'), '', 'w-text-button');
+      $('pack').innerHTML = `<div class="w-model-state"><b>${text[state]}</b>
+        ${ready ? `<p>${saved ? t('기기에 저장됨', 'Cached locally') : t('저장 공간에 쓸 수 없어 이 탭에서만 실행합니다.', 'Storage unavailable. Active only in this tab.')}</p>` : ''}
+        ${!hosted && idle ? `<p>${t('오프라인 파일에서는 데모에서 저장한 e5.hwml을 열 수 있습니다.', 'Open the e5.hwml file saved from the public demo.')}</p>` : ''}
+        ${state === 'download' ? `<progress value="${progress}" max="1"></progress>` : ''}
+        <div class="w-pack-actions">${idle ? (cached || download) + choose : ready ? readyControls : btn('model-cancel', t('취소', 'Cancel'), '', 'w-inline')}
+        ${saved && (idle || ready) ? btn('model-delete', t('저장본 삭제', 'Delete saved copy'), '', 'w-text-button') : ''}</div></div>`;
+    }
+    async function modelAction(k, file) {
+      error('');
+      try {
+        if (k === 'open') $('model-file').click();
+        else if (k === 'toggle') pack.enable(!pack.info().enabled);
+        else if (k === 'unload' || k === 'cancel') pack.release();
+        else if (k === 'delete') await pack.remove();
+        else if (k === 'save' && pack.file()) save(pack.file(), 'e5.hwml');
+        else if (k === 'notices') {
+          const text = await pack.licenses();
+          if (active !== 'model') return;
+          show(
+            'licenses',
+            t('포함된 라이선스', 'Bundled licenses'),
+            '<pre id="w-notices"></pre>',
+            ok('model', t('돌아가기', 'Back')),
+          );
+          $('notices').textContent = text;
+        } else await pack.install(file || k);
+      } catch (e) {
+        const issues = {
+          integrity: t(
+            '등록된 모델 파일과 일치하지 않습니다.',
+            'The file differs from the verified model package.',
+          ),
+          network: t('다운로드에 실패했습니다. 연결을 확인하세요.', 'Download failed. Check your connection.'),
+          storage: t('브라우저 저장 공간을 사용할 수 없습니다.', 'Browser storage is unavailable.'),
+          unavailable: t(
+            '이 브라우저에서는 모델을 실행할 수 없습니다.',
+            'This browser cannot run the optional model.',
+          ),
+        };
+        if (e.message === 'abort') return;
+        const text =
+          issues[e.message] ||
+          t(
+            '모델을 열 수 없습니다. 기본 해석은 계속 사용할 수 있습니다.',
+            'Could not load the model. Built-in rules remain available.',
+          );
+        packChange(pack.info());
+        if (active === 'model') error(text);
+        else a.toast(text);
+      }
+    }
+    function open(k, data) {
+      arg = data;
+      if (k === 'graph' || k === 'effects') graph(k);
+      else if (k === 'add') {
+        const items = Object.keys(D.events)
+          .map((type) => btn('add-' + type, l.eventName(type), icon(type) + l.eventName(type), 'w-kind'))
+          .join('');
+        show(
+          k,
+          t('조건 추가', 'Add an event'),
+          `<p>${t('기본값으로 추가한 뒤 시간과 수치를 조절할 수 있습니다.', 'Add an event with defaults, then change its timing and values.')}</p><div class="w-kind-grid">${items}</div>`,
+        );
+      } else if (k === 'review') {
+        const rows = data.events
+          .map(
+            (e, i) =>
+              `<div class="w-review-row">${icon(e.kind)}<b>${l.eventName(e.kind)}</b> <span>${at(data.start, e.at)} · ${l.eventLine(e)}${data.assumptions[i]?.length ? ' *' : ''}</span></div>`,
+          )
+          .join('');
+        show(
+          k,
+          t('언어 모델 제안 확인', 'Check model suggestions'),
+          `<p class="w-notice">${t('입력에서 확실하지 않은 표현을 모델이 추정했습니다. 조건과 수치가 맞는지 확인하세요.', 'The model inferred an uncertain phrase. Review all events and amounts.')}</p>${rows}
+          <p>${t('* 표시에는 입력하지 않은 기본값이 포함됩니다. 모든 조건은 적용 후 수정할 수 있습니다.', '* Includes assumed defaults. All events remain editable after applying.')}</p>`,
+          btn('dismiss', t('입력 수정', 'Edit input'), '', 'w-inline') +
+            ok('review-save', t('이 조건으로 실행', 'Run these events')),
+        );
+      } else if (k === 'metric-menu')
+        show(k, t('지표 선택', 'Choose a metric'), '<div class="w-metric-picker">' + chooser() + '</div>');
+      else if (k === 'profile') profile();
+      else if (k === 'measure') measure();
+      else if (k === 'model') model();
+      else if (k === 'evidence')
+        show(
+          k,
+          t('모형의 근거와 한계', 'Evidence and limitations'),
+          evidence(st, a.stageInfo()),
+          ok('dismiss', t('닫기', 'Close')),
+          true,
+        );
+      else if (k === 'export') {
+        show(
+          k,
+          t('내보내기', 'Export'),
+          moveButton(
+            'csv-download',
+            'data',
+            t('모의값 CSV', 'Simulation CSV'),
+            t(
+              '분 단위 모의값, 비교 기준, 민감도 범위 · 측정값 제외',
+              'One-minute estimates, reference and sensitivity range. No readings.',
+            ),
+          ) +
+            moveButton(
+              'html-download',
+              'cube',
+              t('오프라인 3D 스튜디오', 'Offline 3D studio'),
+              t(
+                '전체 해부 모형을 포함합니다. 현재 입력과 측정값, 언어 모델은 제외합니다.',
+                'Full anatomy included. Current entries, readings and language model excluded.',
+              ),
+            ) +
+            moveButton(
+              'model',
+              'ai',
+              t('언어 모델 관리', 'Manage language model'),
+              t('선택 설치 및 별도 파일 저장', 'Optional install and portable file'),
+            ) +
+            `<p class="w-notice">${t('모의값 CSV에는 조건과 개인 설정의 영향이 담깁니다. 파일 공유에 유의하세요. 오프라인 HTML에는 스튜디오가 처음 불러온 기준 자료가 포함됩니다.', 'Scenario CSV reflects inputs and profile. Share carefully. The offline HTML includes the initial Studio dataset.')}</p>`,
+        );
+      } else if (k === 'time' || k === 'now') {
+        const origin = k === 'time';
+        show(
+          k,
+          origin ? t('시작 시각', 'Start time') : t('시각 이동', 'Jump to time'),
+          `<label class="w-row">${origin ? t('시작 시각', 'Start time') : t('경과 시간 (분)', 'Elapsed minutes')}
+          <input id="w-time-entry" ${origin ? 'type="time" value="' + clock(st.start) + '"' : 'type="number" min="0" max="' + st.result.current.n + '" step="1" value="' + st.minute + '"'} required></label>
+          <p>${origin ? t('조건과 측정값의 경과 시간은 유지하고, 기준과 현재 상황의 시작 시각을 함께 이동합니다.', 'Shift the common start while keeping elapsed minutes for events and readings.') : t('시작부터 경과한 분을 입력하세요.', 'Enter minutes from the start.')}</p>`,
+          ok('time-save', t('적용', 'Apply')),
+        );
+      }
+    }
+
+    function command(k) {
+      if (k === 'dismiss') close();
+      else if (k.startsWith('add-')) a.add(k.slice(4));
+      else if (k === 'graph' || k === 'effects' || k === 'model') open(k);
+      else if (k.startsWith('model-')) modelAction(k.slice(6));
+      else if (k === 'review-save') {
+        const plan = arg;
+        close();
+        a.applyPlan(plan);
+      } else if (k.startsWith('choose-')) {
+        const key = k.slice(7),
+          mode = active;
+        if (mode === 'metric-menu') close();
+        a.metric(key);
+        if (mode === 'effects' || mode === 'graph') graph(mode);
+      } else if (k === 'profile-reset') profile(st.defaults.person);
+      else if (k === 'profile-save') {
+        const bad = dialog.querySelector('input:invalid');
+        if (bad) {
+          bad.reportValidity();
+          return true;
+        }
+        try {
+          const person = D.personOf(editPerson);
+          a.remember();
+          st.person = person;
+          close();
+          a.compute();
+        } catch {
+          error(t('입력 범위를 확인하세요.', 'Check the input range.'));
+        }
+      } else if (k === 'time-save') {
+        const field = $('time-entry');
+        if (!field.reportValidity()) return true;
+        const num = field.valueAsNumber;
+        if (active === 'time') {
+          a.remember();
+          st.start = Math.round(num / 60000);
+          close();
+          a.compute();
+        } else {
+          close();
+          a.setTime(num);
+        }
+      } else if (k === 'csv-download') save(csv(st.result), 'body-simulation.csv');
+      else if (k === 'html-download') {
+        close();
+        a.exportHtml();
+      } else if (k === 'csv-open') $('readings-file').click();
+      else if (k === 'csv-example') $('observed').value = $('observed').placeholder;
+      else if (k === 'csv-save' || k === 'csv-clear') {
+        try {
+          const points = k === 'csv-clear' ? [] : D.parseMeasurements($('observed').value);
+          st.points = points;
+          close();
+          if (points.length) {
+            const key = points.some((p) => Object.hasOwn(p, st.metric))
+              ? st.metric
+              : points.some((p) => Object.hasOwn(p, 'hr'))
+                ? 'hr'
+                : 'glucose';
+            a.metric(key);
+            graph('graph');
+          } else {
+            a.compute();
+            a.toast(t('측정값을 지웠습니다.', 'Readings cleared.'));
+          }
+        } catch {
+          error(
+            t(
+              '형식이나 중복을 확인하세요. 첫 열은 minute(0–1440), 다음 열은 hr(20–260) 또는 glucose(20–600)입니다.',
+              'Check the format and duplicate entries. Use minute (0–1440), then hr (20–260) or glucose (20–600).',
+            ),
+          );
+        }
+      } else return false;
+      return true;
+    }
+    function input(el) {
+      if (active === 'profile' && el.dataset.value && el.validity.valid) {
+        const key = el.dataset.value;
+        editPerson[key] = el.valueAsNumber;
+        for (const peer of dialog.querySelectorAll('[data-value="' + key + '"]'))
+          if (peer !== el) peer.value = el.value;
+        survey();
+      }
+      if (active === 'measure') error('');
+    }
+    async function file(el) {
+      const file = el.files[0];
+      el.value = '';
+      if (!file) return;
+      if (el.id === 'w-model-file') return modelAction('file', file);
+      if (el.id === 'w-readings-file') {
+        if (file.size > 100000) return error(t('100 kB 이하의 CSV를 사용하세요.', 'Use a CSV file up to 100 kB.'));
+        try {
+          const text = await file.text();
+          D.parseMeasurements(text);
+          if (el.isConnected && active === 'measure') {
+            $('observed').value = text;
+            error('');
+          }
+        } catch {
+          if (el.isConnected)
+            error(
+              t(
+                '식별자 없이 minute, hr, glucose 열을 사용하세요.',
+                'Use minute, hr, glucose without identifying columns.',
+              ),
+            );
+        }
+      }
+    }
+    return { open, close, command, refresh, packChange, file, input, error };
+  }
+  S.WorldPanels = Object.freeze({ create, csv });
+})(globalThis);

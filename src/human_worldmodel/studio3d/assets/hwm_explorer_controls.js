@@ -728,6 +728,7 @@
     function bindKeys() {
       window.addEventListener('keydown', (e) => {
         if (
+          document.getElementById('hwm-studio-root').hasAttribute('data-world') ||
           e.defaultPrevented ||
           e.isComposing ||
           e.altKey ||

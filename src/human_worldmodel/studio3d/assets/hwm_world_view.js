@@ -1,0 +1,522 @@
+/* Presentation for the paired whole-body simulator.
+ * Strings inserted as markup come from the packaged labels or finite values.
+ * Free text and file contents never enter this module.
+ */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio;
+  const D = S.Dynamics;
+  const paths = {
+    pulse: 'M2 12h5l3-9 4 18 3-9h5',
+    globe: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18',
+    cube: 'm12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10m-4-17 9 5',
+    profile: 'M19 21v-2a5 5 0 0 0-5-5h-4a5 5 0 0 0-5 5v2M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
+    edit: 'm15 5 4 4m-15 11 5-1L21 7l-4-4L5 15z',
+    add: 'M5 12h14M12 5v14',
+    remove: 'M5 12h14',
+    close: 'M5 5l14 14M5 19 19 5',
+    up: 'M12 20V4m-7 7 7-7 7 7',
+    right: 'M4 12h16m-7-7 7 7-7 7',
+    arrow: 'M6 6h12v12M6 18 18 6',
+    more: 'm8 4 8 8-8 8',
+    down: 'm5 9 7 7 7-7',
+    send: 'M4 4l17 8-17 8 3-8-3-8m3 8h14',
+    undo: 'M8 3 3 8l5 5M3 8h11a6 6 0 0 1 0 12H9',
+    reset: 'M4 4v6h6M4.5 9a8 8 0 1 1 0 6',
+    pin: 'm9 3 12 12M8 5l-2 5-3 2 9 9 2-3 5-2M9 15l-6 6',
+    swap: 'M3 7h17m-4-4 4 4-4 4M21 17H4l4-4m-4 4 4 4',
+    group: 'm3 7 9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4',
+    sliders: 'M4 6h3m4 0h9M4 12h8m4 0h4M4 18h3m4 0h9M7 4h4v4H7zM12 10h4v4h-4zM7 16h4v4H7z',
+    targets: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M1 12h5m12 0h5M12 1v5m0 12v5M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+    show: 'M2 12q10-15 20 0-10 15-20 0ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+    hide: 'M3 3l18 18M7 7q-3 1-5 5 6 9 14 6m4-4 2-2Q17 4 11 5',
+    focus: 'M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5',
+    chart: 'M3 3v17h18M6 15l4-6 4 3 6-8',
+    data: 'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0m0 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0',
+    info: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 11v5m0-9v.7',
+    cloud: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+    import: 'M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5',
+    ai: 'm10 4 1.3 5.3q.3 1.1 1.5 1.4L18 12l-5.2 1.3q-1.2.3-1.5 1.4L10 20l-1.3-5.3q-.3-1.1-1.5-1.4L2 12l5.2-1.3q1.2-.3 1.5-1.4ZM19 3v5m-2.5-2.5h5',
+    check: 'M4 12l5 5L20 6',
+    play: 'M6 4v16l13-8z',
+    pause: 'M7 5v14M17 5v14',
+    clock: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 7v5l3 2',
+    back: 'M11 5v14L2 12zM21 5v14l-10-7z',
+    forward: 'M3 5v14l10-7ZM13 5v14l9-7z',
+    microphone: 'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0m-7 7v4',
+    meal: 'M4 3v5a3 3 0 0 0 6 0V3M7 3v18m12 0V3q-5 2-5 10h5',
+    walk: 'M12 4a1.8 1.8 0 1 0 3.6 0A1.8 1.8 0 1 0 12 4M5 13l2-4 5-2-2 7 5 3 2 5M10 14l-1 4-5 3m8-14 3 4 4 1',
+    run: 'M15 4a1.7 1.7 0 1 0 3.4 0A1.7 1.7 0 1 0 15 4M3 11l4-4 6 1-4 6-3 2H2m7-2 6 2-1 6M13 8l4 4 5-2',
+    cycle:
+      'M1 16a4 4 0 1 0 8 0 4 4 0 1 0-8 0m14 0a4 4 0 1 0 8 0 4 4 0 1 0-8 0M5 16l4-8 5 8H5l4-8h7m3 8L15 5h-4M6 6h4',
+    lift: 'M2 9v6m3-9v12m14-12v12m3-9v6M5 12h14',
+    water: 'M12 2Q5 11 5 15a7 7 0 0 0 14 0q0-4-7-13z',
+    coffee: 'M4 8h13v5q0 6-6.5 6T4 13zM17 9h1a3 3 0 0 1 0 6h-1M5 22h12M8 2v3m5-3v3',
+    sleep: 'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',
+    stress: 'M4 13a8 8 0 1 1 16 0M12 13l4-6M6 18h12',
+    heat: 'M13 14a4 4 0 1 1-4 0V5a2 2 0 0 1 4 0zM11 10v7M17 6h3m-3 4h2m-2 4h3',
+    rotate: 'M7 8 3 11l4 4M3 11c7-5 18-3 18 1 0 3-5 5-10 4M12 4v16',
+    hand: 'M8 11V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v7c0 8-10 8-13 4l-5-7q0-3 3-1l3 3z',
+    tag: 'M3 5h18v11h-8l-5 4v-4H3zM8 10h8',
+    flag: 'M5 21V4q4-3 8 0t7 0v10q-4 3-8 0t-7 0',
+  };
+  function icon(name, size = 18) {
+    return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[name]}"/></svg>`;
+  }
+  const btn = (action, label, html = '', cls = '', attr = '') =>
+    `<button type="button" data-w="${action}" title="${label}" aria-label="${label}" class="${cls}" ${attr}>${html || label}</button>`;
+  const tool = (key, label, symbol = key, cls = '') => btn(key, label, icon(symbol), 'w-icon ' + cls);
+  const pair = (ko, en) => [ko, en];
+  const names = {
+    hr: pair('심박수', 'Heart rate'),
+    glucose: pair('혈당', 'Glucose'),
+    breaths: pair('호흡수', 'Breathing rate'),
+    flow: pair('심박출량', 'Cardiac output'),
+    oxygen: pair('산소 섭취량', 'Oxygen uptake'),
+    water: pair('섭취−추가 땀', 'Intake − sweat'),
+    energy: pair('활동 에너지', 'Active energy'),
+    insulin: pair('인슐린', 'Insulin'),
+    gut: pair('장 내 탄수화물', 'Gut carbohydrate'),
+    caffeine: pair('카페인 농도', 'Caffeine level'),
+    pressure: pair('수면 압력', 'Sleep pressure'),
+    sweat: pair('추가 발한량', 'Extra sweat'),
+    meal: pair('탄수화물', 'Carbohydrate'),
+    walk: pair('걷기', 'Walking'),
+    run: pair('달리기', 'Running'),
+    cycle: pair('자전거', 'Cycling'),
+    lift: pair('근력 운동', 'Resistance'),
+    coffee: pair('카페인', 'Caffeine'),
+    sleep: pair('전날 수면', 'Prior sleep'),
+    stress: pair('스트레스', 'Stress'),
+    heat: pair('기온', 'Temperature'),
+    age: pair('나이', 'Age'),
+    mass: pair('체중', 'Body mass'),
+    fitness: pair('최대 산소 섭취량', 'Peak oxygen uptake'),
+    skin: pair('피부', 'Skin'),
+    muscles: pair('근육', 'Muscles'),
+    skeleton: pair('뼈와 힘줄', 'Bones & tendons'),
+    nervous: pair('뇌와 신경', 'Brain & nerves'),
+    organs: pair('내장', 'Viscera'),
+    lungs: pair('폐와 기도', 'Lungs & airways'),
+    heart: pair('심장', 'Heart'),
+    blood: pair('혈관', 'Vessels'),
+    state: pair('복합 투시', 'Layered'),
+    surface: pair('표면', 'Surface'),
+    deep: pair('장기', 'Organs'),
+    circulation: pair('순환', 'Circulation'),
+    bone: pair('골격', 'Skeleton'),
+    muscle: pair('근육', 'Muscle'),
+    custom: pair('사용자 설정', 'Custom'),
+  };
+  const notes = {
+    hr: pair(
+      '활동량과 심박 예비량으로 추정합니다. 같은 속도에서도 개인차가 큽니다.',
+      'Estimated from activity and heart rate reserve. Response varies at the same speed.',
+    ),
+    glucose: pair(
+      '탄수화물 흡수와 인슐린 작용을 단순화했습니다. 센서와 혈액 사이의 지연은 반영하지 않습니다.',
+      'Simplified carbohydrate absorption and insulin action. Blood-to-sensor delay is omitted.',
+    ),
+    breaths: pair(
+      '활동 강도와 열, 긴장에 따른 호흡 빈도입니다. 가스 교환은 계산하지 않습니다.',
+      'Breath frequency responds to workload, heat and stress. No gas exchange model.',
+    ),
+    flow: pair(
+      '심장이 1분 동안 내보내는 혈액량의 근사값입니다. 국소 혈류는 추정하지 않습니다.',
+      'Approximate blood volume pumped per minute. Regional flow is unknown.',
+    ),
+    oxygen: pair(
+      '평지의 속도와 대사당량에서 추정한 전신 산소 소비입니다. 산소포화도와 구분하세요.',
+      'Whole-body oxygen use estimated from level speed or metabolic equivalents. It does not measure oxygen saturation.',
+    ),
+    water: pair(
+      '기록한 물의 흡수량에서 추가 땀을 뺀 값입니다. 소변·음식·기본 손실을 제외하므로 탈수 정도를 뜻하지 않습니다.',
+      'Water absorbed from logged drinks minus extra sweat. Excludes urine, food and basal losses. It cannot indicate dehydration.',
+    ),
+    energy: pair(
+      '휴식 시 소비를 제외한 누적 활동 에너지입니다. 산소 1 L당 4.9 kcal를 가정합니다.',
+      'Accumulated activity above rest, assuming 4.9 kcal per litre of oxygen.',
+    ),
+    insulin: pair(
+      '모의 혈당으로 추정한 혈장 인슐린입니다. 투약량을 정하는 데 쓸 수 없습니다.',
+      'Estimated plasma insulin from model glucose. Never use for dosing.',
+    ),
+    gut: pair(
+      '위에서 장으로 넘어와 아직 흡수되지 않은 탄수화물의 양입니다.',
+      'Carbohydrate that has entered the gut from the stomach but has yet to be absorbed.',
+    ),
+    caffeine: pair(
+      '반감기 5시간을 가정한 혈장 농도입니다. 대사 차이와 상호작용은 계산하지 않습니다.',
+      'Estimated plasma level using a five-hour half-life. Interactions and individual metabolism are omitted.',
+    ),
+    pressure: pair(
+      '깨어 있는 동안 쌓이는 모의 수면 압력입니다. 집중력이나 피로도를 측정할 수 없습니다.',
+      'A relative drive that builds while awake. It cannot establish attention or fatigue.',
+    ),
+    sweat: pair(
+      '운동 및 주변 기온으로 증가한 누적 땀의 양입니다. 습도와 적응 상태는 제외합니다.',
+      'Accumulated extra sweat from activity and ambient heat. Humidity and acclimation are omitted.',
+    ),
+  };
+
+  const palette = {
+    hr: '#ff8294',
+    glucose: '#fab878',
+    flow: '#ad9af9',
+    breaths: '#5cd9ce',
+    oxygen: '#82c6ff',
+    energy: '#f5d274',
+    insulin: '#dbc083',
+    water: '#73c9ec',
+    sweat: '#70b3df',
+    caffeine: '#d4b18c',
+    gut: '#eaa364',
+    pressure: '#c0a6fa',
+  };
+  const metrics = [
+    'hr',
+    'glucose',
+    'breaths',
+    'flow',
+    'oxygen',
+    'energy',
+    'water',
+    'insulin',
+    'caffeine',
+    'pressure',
+    'sweat',
+    'gut',
+  ];
+  const scales = {
+    hr: 52,
+    glucose: 40,
+    breaths: 14,
+    flow: 8,
+    oxygen: 22,
+    energy: 280,
+    water: 430,
+    insulin: 22,
+    caffeine: 2,
+    gut: 15,
+    pressure: 12,
+    sweat: 400,
+  };
+  const metricLayer = {
+    hr: 6,
+    glucose: 4,
+    breaths: 5,
+    flow: 7,
+    oxygen: 1,
+    energy: 1,
+    water: 0,
+    insulin: 4,
+    caffeine: 7,
+    gut: 4,
+    pressure: 3,
+    sweat: 0,
+  };
+  const topics = {
+    meal: 'glucose',
+    run: 'hr',
+    walk: 'hr',
+    cycle: 'hr',
+    lift: 'hr',
+    water: 'water',
+    coffee: 'caffeine',
+    sleep: 'pressure',
+    heat: 'sweat',
+    stress: 'hr',
+  };
+  const mini = (n) => String(n).padStart(2, '0');
+  function clock(n) {
+    n = (n + 1440) % 1440;
+    return mini(Math.floor(n / 60)) + ':' + mini(n % 60);
+  }
+  function value(key, v) {
+    const digits = D.metrics[key][1];
+    const rounded = Number(v.toFixed(digits));
+    return rounded.toFixed(digits).replace('-', '−');
+  }
+  function difference(key, v) {
+    const r = Number(v.toFixed(D.metrics[key][1]));
+    return (r > 0 ? '+' : '') + value(key, v);
+  }
+  const unit = (key) => D.metrics[key][0];
+  function strings(ko) {
+    const t = (k, e) => (ko ? k : e);
+    const name = (key) => t(...names[key]);
+    const eventName = (k) => (k === 'water' ? t('물', 'Water') : name(k));
+    const eUnit = (k) => (k === 'sleep' ? t('시간', 'h') : D.events[k].unit);
+    const info = (key) => t(...notes[key]);
+    const at = (start, n) => clock(start + n) + (start + n >= 1440 ? ' +1' : '');
+    const eventLine = (e) =>
+      e.amount +
+      ' ' +
+      eUnit(e.kind) +
+      (e.duration ? ' · ' + e.duration + t('분', ' min') : '') +
+      (e.kind === 'meal' ? ' · GI ' + Math.round(e.gi * 100) : '');
+    const examples = [
+      [
+        t('식후 산책', 'Post-meal walk'),
+        t(
+          '탄수화물 60g 먹고 30분 뒤 시속 5.5km로 30분 걷기',
+          '60g carbs, 30 min later walk at 5.5 km/h for 30 min',
+        ),
+        'walk',
+      ],
+      [t('러닝과 수분', 'Run & water'), t('30분 달리고 물 500mL', 'run for 30 min and drink 500 mL water'), 'run'],
+      [t('짧은 수면', 'Short sleep'), t('5시간 수면, 카페인 120mg', 'sleep 5 hours, 120 mg caffeine'), 'sleep'],
+      [
+        t('더운 날 라이딩', 'Hot ride'),
+        t('32도에서 40분 자전거, 물 500mL', 'cycle for 40 min in 32 °C, drink 500 mL water'),
+        'cycle',
+      ],
+    ];
+    return { ko, t, name, eventName, eUnit, at, info, eventLine, examples };
+  }
+  function markup(l) {
+    const { ko, t, examples } = l;
+    const tab = (key, label, symbol) => btn('tab-' + key, label, icon(symbol, 17) + label, 'w-tab');
+    const inputTab = tab('entry', t('상황', 'Scenario'), 'sliders');
+    const layersTab = tab('layers', t('레이어', 'Layers'), 'group');
+    const resultsTab = tab('results', t('상태', 'Vitals'), 'pulse');
+    const link = (action, symbol, label) =>
+      btn(action, label, icon(symbol, 17) + `<span>${label}</span>`, 'w-nav-button');
+    const prompt = t('상황을 문장으로 입력', 'Describe a scenario');
+    const play = t('시간 재생', 'Play timeline');
+    return `
+      <header class="w-bar">
+        <div class="w-brand">
+        <svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><ellipse cx="16" cy="16" rx="6.5" ry="14.4" transform="rotate(37 16 16)"/><ellipse cx="16" cy="16" rx="6.5" ry="14.4" transform="rotate(-37 16 16)"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>
+        <span>Human <b>Worldmodel</b></span>
+        </div>
+        <nav class="w-modes" aria-label="${t('화면 전환', 'Workspace')}">
+          <span>${icon('pulse')}${t('신체 상태', 'Body state')}</span>
+          ${link('atlas', 'cube', t('3D 아틀라스', '3D atlas'))}
+        </nav>
+        <div class="w-actions">
+          ${link('profile', 'profile', t('기준 설정', 'Baseline'))}
+          ${link('evidence', 'data', t('근거와 한계', 'Evidence'))}
+          ${link('export', 'cloud', t('내보내기', 'Export'))}
+          ${btn('locale', t('English', '한국어'), ko ? 'EN' : '한', 'w-language')}
+        </div>
+      </header>
+      <div class="w-work">
+        <aside class="w-left w-panel" aria-label="${t('상황 및 레이어', 'Scenario and layers')}">
+          <nav class="w-side-tabs">${inputTab}${layersTab}</nav>
+          <section id="w-entry">
+            <div class="w-prompt-block">
+              <div class="w-ask"><label for="w-prompt">${prompt}</label>
+                ${btn('model', t('기기 내 언어 모델', 'On-device language model'), icon('ai', 15) + `<span id="w-model-chip"></span>`, 'w-text-button')}
+              </div>
+              <div class="w-composer">
+                <textarea id="w-prompt" autocomplete="off" spellcheck="false" rows="3" maxlength="${S.ScenarioPrompt.MAX_LENGTH}" placeholder="${t('커피를 한 잔 마시고 30분 뛰면 어떻게 될까?', 'What if I have coffee and run for 30 minutes?')}"></textarea>
+                <div class="w-compose-row">
+                  ${tool('dictate', t('기기에서 음성으로 입력', 'On-device dictation'), 'microphone')}
+                  <label class="w-append"><input type="checkbox" id="w-append">${t('이어서 추가', 'Append')}</label>
+                  ${btn('apply', t('시뮬레이션 실행', 'Run scenario'), t('실행', 'Run') + icon('right', 17), 'w-primary')}
+                </div>
+              </div>
+              <div id="w-message" role="status" hidden></div>
+              <div class="w-examples">${examples.map(([label, text, symbol], i) => btn('example-' + i, text, icon(symbol, 15) + label, 'w-chip')).join('')}</div>
+            </div>
+            <div class="w-row w-head"><h2 id="w-scenario-heading"></h2><div>${tool('undo', t('이전 상황으로', 'Undo last change'))}${btn('add', t('조건 추가', 'Add event'), icon('add', 15) + t('추가', 'Add'), 'w-add')}</div></div>
+            <div id="w-events"></div>
+            <div class="w-row w-manage">${btn('clear', t('모두 비우기', 'Clear all'), '', 'w-text-button')}${btn('example-0', t('처음 예시', 'Load example'), icon('reset', 14) + t('처음 예시', 'Example'), 'w-text-button')}</div>
+            <div id="w-reference"></div>
+          </section>
+          <section id="w-layers" hidden></section>
+        </aside>
+        <main class="w-stage" aria-label="${t('전신 3D 보기', '3D body view')}">
+          <div class="w-field" aria-hidden="true"></div>
+          <div class="w-stage-top">
+            ${btn('views', t('레이어 조합 선택', 'Choose layers'), icon('group', 16) + '<span id="w-preset-name"></span>' + icon('down', 13), 'w-preset')}
+            <div class="w-switch">
+              ${btn('natural', t('해부색', 'Anatomy'))}${btn('difference', t('변화량', 'Changes'))}
+            </div>
+          </div>
+          <div class="w-frame" id="w-frame">
+            <div id="w-surface" role="application" tabindex="0" aria-label="${t('3D 전신. 드래그 또는 방향키로 회전, 더블클릭으로 확대, 0으로 초기화', '3D body. Drag or use arrows to rotate, double-click to zoom, press 0 to reset')}"></div>
+            <svg id="w-leaders" aria-hidden="true"></svg>
+            <div id="w-pins"></div>
+            <div id="w-axis" aria-hidden="true"></div>
+          </div>
+          <div class="w-stage-bottom">
+            <div class="w-guide"></div>
+            <div class="w-camera">
+              ${tool('home', t('전신으로 돌아가기 (0)', 'Fit body (0)'), 'focus')}
+              ${tool('zoom-in', t('확대 (+)', 'Zoom in (+)'), 'add')}
+              ${tool('zoom-out', t('축소 (−)', 'Zoom out (−)'), 'remove')}
+              <i></i>
+              ${tool('pan', t('드래그로 위치 이동', 'Drag to pan'), 'hand')}
+              ${tool('turn', t('90° 회전', 'Turn 90°'), 'rotate')}
+              ${tool('labels', t('수치 표시', 'Show values'), 'tag')}
+              ${tool('motion', t('심장과 호흡 동작', 'Heartbeat and breathing'), 'pulse')}
+              ${tool('expand', t('화면 확장', 'Expand view'), 'arrow')}
+            </div>
+          </div>
+          <div id="w-part" hidden></div>
+        </main>
+        <aside class="w-right w-panel" aria-label="${t('시뮬레이션 결과', 'Simulation results')}">
+          <div class="w-row w-head"><h2>${t('신체 상태', 'Body state')}</h2>
+          ${btn('measure', t('측정값 비교', 'Compare readings'), icon('chart', 16) + t('측정값 비교', 'Compare readings'), 'w-text-button')}</div>
+          <article id="w-feature"></article>
+          <div id="w-flags" hidden></div>
+          <div id="w-list"></div>
+          <div class="w-row w-list-end">${btn('effects', t('조건별 영향 분석', 'Event contributions'), icon('sliders', 16) + t('조건별 영향 분석', 'Event contributions') + icon('right', 16), 'w-inline')}</div>
+        </aside>
+      </div>
+      <section class="w-time" aria-label="${t('시뮬레이션 시간', 'Simulation time')}">
+        <div class="w-transport">
+          ${tool('play', play, 'play', 'w-primary')}
+          ${btn('now', t('현재 시각 이동', 'Jump to a minute'), '<b id="w-now"></b><span id="w-elapsed"></span>', 'w-now')}
+          ${btn('speed', t('재생 속도', 'Playback speed'), '1×', 'w-speed')}
+        </div>
+        <div class="w-track" id="w-track"></div>
+        <div class="w-jump">${tool('previous', t('10분 전', 'Back 10 min'), 'back')}${tool('next', t('10분 후', 'Forward 10 min'), 'forward')}${tool('time', t('시작 시각 설정', 'Start time'), 'clock')}</div>
+      </section>
+      <nav class="w-mobile-tabs" aria-label="${t('작업 도구', 'Controls')}">${inputTab}${layersTab}${resultsTab}${tool('fold', t('패널 크기 전환', 'Resize panel'), 'up')}</nav>
+      <footer class="w-foot">
+        <span id="w-safety"></span>
+        <span>BodyParts3D · © The Database Center for Life Science · CC BY 4.0</span>
+      </footer>
+      <dialog id="w-dialog" aria-labelledby="w-title"></dialog>
+      <div id="w-toast" role="status" hidden></div>
+    `;
+  }
+
+  function series(points, x, y, backward = false) {
+    const segments = [];
+    let a, b, c;
+    for (let j = 0; j < points.length; j++) {
+      const k = backward ? points.length - 1 - j : j;
+      c = +y(points[k]).toFixed(2);
+      if (j > 1 && a === b && b === c) segments.pop();
+      segments.push(+x(k).toFixed(2) + ',' + c);
+      a = b;
+      b = c;
+    }
+    return segments.join(' ');
+  }
+  function extent(values, minimum = 1) {
+    let lo = Math.min(...values),
+      hi = Math.max(...values);
+    const gap = Math.max(hi - lo, minimum);
+    const mid = (hi + lo) / 2;
+    return [mid - gap * 0.61, mid + gap * 0.61];
+  }
+  function spark(run, key) {
+    const vals = run.data[key],
+      [low, high] = extent(vals, scales[key] * 0.12);
+    const count = 62,
+      pts = [];
+    // Preserve narrow peaks even in a full-day thumbnail.
+    for (let i = 0; i < count; i++) {
+      let lo = Math.floor((i * vals.length) / count),
+        hi = lo;
+      for (let j = lo; j < ((i + 1) * vals.length) / count && j < vals.length; j++) {
+        if (vals[j] > vals[hi]) hi = j;
+        if (vals[j] < vals[lo]) lo = j;
+      }
+      for (const k of [Math.min(lo, hi), Math.max(lo, hi)])
+        pts.push(+((k / run.n) * 62).toFixed(2) + ',' + (22 - ((vals[k] - low) / (high - low)) * 20).toFixed(2));
+    }
+    return `<svg class="w-spark" aria-hidden="true" viewBox="0 0 62 24"><polyline fill="none" points="${pts.join(' ')}" stroke-width="1.65" stroke="currentColor" stroke-linejoin="round"/></svg>`;
+  }
+  function graph(l, pair, key, points, large = false) {
+    const { t, name } = l;
+    const { current, base, bands } = pair,
+      { start, n } = current;
+    const values = current.data[key],
+      band = bands[key];
+    const measured = points.filter((p) => p.minute <= n && Object.hasOwn(p, key));
+    const [minimum, maximum] = extent(
+      [...base.data[key], ...band.low, ...band.high, ...measured.map((p) => p[key])],
+      scales[key] * 0.15,
+    );
+    const lo = key === 'water' ? minimum : Math.max(0, minimum),
+      hi = maximum;
+    const width = large ? 580 : 290,
+      height = large ? 205 : 115;
+    const x = (i) => (i / n) * width,
+      y = (v) => height - ((v - lo) / (hi - lo)) * height;
+    const path = series(values, x, y),
+      ref = series(base.data[key], x, y);
+    const area = series(band.high, x, y) + ' ' + series(band.low, x, y, true);
+    const id = large ? 'w-big-fill' : 'w-fill';
+    return `<div class="w-chart ${large ? 'w-large-chart' : ''}" style="--tone:${palette[key]}" data-domain="${lo},${hi},${height}" data-key-plot="${key}">
+      <div class="w-plot">
+      <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="currentColor" stop-opacity=".22"/><stop offset="100%" stop-color="currentColor" stop-opacity=".015"/></linearGradient></defs>
+      ${[0, 0.5, 1].map((k) => `<path d="M0 ${height * k}h${width}" stroke="#84a2ba" opacity=".22" stroke-dasharray="2 4"/>`).join('')}
+      <polygon fill="url(#${id})" points="0,${height} ${path} ${width},${height}"/>
+      <polygon fill="currentColor" fill-opacity=".135" points="${area}"/>
+      <polyline stroke="#adbfcb" stroke-width="1.3" stroke-dasharray="4 4" fill="none" points="${ref}"/>
+      <polyline stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" fill="none" vector-effect="non-scaling-stroke" points="${path}"/>
+      </svg>
+      ${measured.map((p) => `<i class="w-sample" title="${l.at(start, p.minute)} · ${value(key, p[key])}" style="left:${(100 * p.minute) / n}%;top:${(100 * y(p[key])) / height}%"></i>`).join('')}
+      <div class="w-cross"><i></i></div>
+      ${[0, 0.5, 1].map((k) => `<small class="w-tick" style="top:${100 * k}%">${value(key, hi - k * (hi - lo))}</small>`).join('')}
+      <div class="w-ticks">${Array.from({ length: large ? 5 : 3 }, (_, i) => `<small>${clock(start + Math.round((n * i) / (large ? 4 : 2)))}</small>`).join('')}</div>
+      <input type="range" class="w-scrub" min="0" max="${n}" step="1" aria-label="${name(key) + ' · ' + t('시간 이동', 'Time cursor')}">
+      </div>
+      </div>`;
+  }
+  function timeline(l, pair) {
+    const { current } = pair,
+      { n, start } = current;
+    const labels = n > 720 ? 6 : n > 360 ? 4 : 6;
+    const list = current.events.map((e, i) => ({ e, i })).sort((a, b) => a.e.at - b.e.at);
+    const lines = [-100, -100],
+      parts = [];
+    for (const { e, i } of list) {
+      const pos = (e.at * 100) / n;
+      const row = lines[0] <= pos ? 0 : lines[1] <= pos ? 1 : 0;
+      const tone = palette[topics[e.kind]];
+      const label = l.at(start, e.at) + ' · ' + l.eventName(e.kind) + ' ' + l.eventLine(e);
+      const size = ((e.duration || 0) * 100) / n;
+      const fit = pos < 90 && lines[row] <= pos;
+      if (fit) lines[row] = pos + 15;
+      parts.push(
+        `<button type="button" data-w="event-time-${i}" title="${label}" aria-label="${label}" style="--tone:${tone};left:${pos}%;width:${size}%;--row:${row}" class="w-event-pin"><i></i>${fit ? `<span>${l.eventName(e.kind)}</span>` : ''}</button>`,
+      );
+    }
+    return `<div class="w-route">${parts.join('')}</div>
+      <div class="w-rail"><i></i></div>
+      <input type="range" id="w-position" class="w-scrub" min="0" max="${n}" step="1" aria-label="${l.t('경과 시간', 'Elapsed time')}">
+      <div class="w-time-labels">${Array.from({ length: labels + 1 }, (_, i) => `<span>${clock(start + Math.round((n * i) / labels))}</span>`).join('')}</div>`;
+  }
+
+  function updateCursors(scope, l, run, time) {
+    scope.style.setProperty('--now', (100 * time) / run.n + '%');
+    const label = l.at(run.start, time) + ' · ' + time + l.t('분', ' min');
+    for (const el of scope.querySelectorAll('.w-scrub')) {
+      el.value = String(time);
+      el.setAttribute('aria-valuetext', label);
+    }
+    for (const el of scope.querySelectorAll('[data-key-plot]')) {
+      const [lo, hi] = el.dataset.domain.split(',').map(Number);
+      el.style.setProperty('--cy', (100 * (hi - run.data[el.dataset.keyPlot][time])) / (hi - lo) + '%');
+    }
+  }
+  S.WorldView = Object.freeze({
+    icon,
+    btn,
+    tool,
+    strings,
+    clock,
+    value,
+    difference,
+    unit,
+    graph,
+    spark,
+    timeline,
+    updateCursors,
+    markup,
+    metrics,
+    metricLayer,
+    palette,
+    scales,
+    topics,
+  });
+})(globalThis);

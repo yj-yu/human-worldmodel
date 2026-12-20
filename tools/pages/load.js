@@ -229,7 +229,7 @@
     const idle = p => !p.done && !p.loading && !p.failed;
     if (waiting) {
       for (const page of requested.filter(idle)) load(page);
-    } else if (!navigator.connection?.saveData) {
+    } else if (!root.hasAttribute('data-world') && !navigator.connection?.saveData) {
       const slots = Math.max(0, 3 - pages.filter(p => p.loading).length);
       for (const page of pages.filter(idle).slice(0, slots)) load(page);
     }
@@ -311,7 +311,7 @@
     for (const mesh of meshes) delete studio[mesh.key + 'Stream'];
     exporter.addEventListener('click', exportDemo, true);
     await frame();
-    if (!app.getDiagnostics().frameCount) app.renderFrameNow(.5);
+    if (!app.world?.active() && !app.getDiagnostics().frameCount) app.renderFrameNow(.5);
     await frame();
 
     // A failed background request must not lock a working study. Retry
@@ -330,6 +330,7 @@
       update();
     };
     background = true;
+    window.addEventListener('hashchange', update);
     received = 0;
     progress(0);
     update();

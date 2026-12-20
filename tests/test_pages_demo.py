@@ -103,7 +103,10 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
 def staged_page(demo):
     """Gate individual streams and record every request made by the hosted UI."""
     playwright = pytest.importorskip("playwright.sync_api")
-    hold = {p.stem.split("-", 1)[0][4:]: Event() for p in (demo / "assets").glob("*.mesh")}
+    # A script and a vertex stream can share the same logical name. Gate
+    # only the content-addressed mesh and its compressed representation.
+    streams = {p.stem: p.stem.split("-", 1)[0][4:] for p in (demo / "assets").glob("*.mesh")}
+    hold = {key: Event() for key in streams.values()}
     for key, release in hold.items():
         if key not in {"body", "lung", "renal"}:
             release.set()
@@ -111,11 +114,11 @@ def staged_page(demo):
 
     class Handler(SimpleHTTPRequestHandler):
         def do_GET(self):
-            for key, release in hold.items():
-                if not self.path.startswith(f"/assets/hwm_{key}-"):
+            for stem, key in streams.items():
+                if self.path not in (f"/assets/{stem}.mesh", f"/assets/{stem}.bin"):
                     continue
                 started[key].set()
-                if not release.wait(60):
+                if not hold[key].wait(60):
                     return self.send_error(503)
             super().do_GET()
 
@@ -155,7 +158,7 @@ def test_skin_is_interactive_before_any_geometry_and_export_waits_for_all(staged
     page, base, hold, started = staged_page
     for release in hold.values():
         release.clear()
-    page.goto(base, wait_until="domcontentloaded")
+    page.goto(base + "#system-integumentary", wait_until="domcontentloaded")
     page.wait_for_selector(".callout:visible")
     assert any(event.is_set() for event in started.values())
     assert page.evaluate("window.__HWM_STUDIO_API__.explorer.isSkinStudy()")
@@ -256,7 +259,7 @@ def test_gallery_search_hint_fits_in_both_languages(staged_page):
 def test_data_saver_requests_only_the_selected_specimen(staged_page):
     page, base, hold, started = staged_page
     page.add_init_script("Object.defineProperty(navigator,'connection',{value:{saveData:true}})")
-    page.goto(base, wait_until="domcontentloaded")
+    page.goto(base + "#system-integumentary", wait_until="domcontentloaded")
     page.wait_for_selector(".callout:visible")
     assert not any(event.is_set() for event in started.values())
     page.evaluate("location.hash='kidney-layers'")
@@ -336,3 +339,87 @@ def test_heart_and_brain_links_skip_unrelated_meshes_and_reuse_verified_ranges(s
     assert page.evaluate("s=>view.openViewCode(s)", original)
     page.wait_for_selector(".callout:visible")
     assert page.evaluate("view.getViewCode()") == original
+
+
+def test_whole_body_before_optional_downloads_with_mobile_layers_and_atlas_return(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    urls = []
+    page.on("request", lambda r: urls.append(r.url))
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+    info = page.evaluate(diag)
+    assert info["active"] and info["parts"] > 2100 and info["frames"] > 0
+    assert info["minute"] == 45 and info["model"] == "idle"
+    assert page.locator("#w-pins button:visible").count() == 4
+    assert page.locator("#w-list .w-metric").count() == 12
+    page.click('[data-w=tab-layers]:visible')
+    assert page.locator("[data-opacity]").count() == 8
+    assert page.evaluate("""() => document.querySelector('#w-surface').getBoundingClientRect().bottom
+        <= document.querySelector('.w-left').getBoundingClientRect().top""")
+    page.click('[data-w=difference]')
+    page.fill('[data-opacity="0"]', "21")
+    assert page.inner_text('[data-tissue-row="0"] output') == "21%"
+    page.click('[data-w=tab-entry]:visible')
+    page.fill("#w-prompt", "탄수화물 70g 먹고 30분 후 시속 5km로 25분 걷기")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#w-feature:visible")
+    assert page.evaluate(diag)["metric"] == "glucose"
+    assert "70 g" in page.text_content("#w-events")
+    assert page.locator(".w-event").count() == 2
+    assert not any(e.is_set() for e in started.values())
+    assert not any("/assets/e5-" in url for url in urls)
+    page.click("[data-w=atlas]")
+    page.wait_for_selector("#atlas-dialog:visible")
+    page.click("[data-plate=skin-root]")
+    page.wait_for_selector(".callout:visible")
+    page.click("#open-world")
+    page.wait_for_selector("#hwm-world:visible")
+    assert "70 g" in page.text_content("#w-events")
+    assert page.url == base + "#world"
+
+
+def test_whole_body_comparisons_editing_and_private_inputs_excluded_from_snapshot(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_viewport_size({"width": 1360, "height": 820})
+    page.goto(base + "#world", wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.click("[data-w=profile]")
+    assert not page.locator("#w-dialog input:invalid").count()
+    page.fill("#w-val-hr", "64.2")
+    page.click("[data-w=profile-save]")
+    page.click("[data-w=pin]")
+    page.click("[data-w=edit-1]")
+    page.fill("#w-val-amount", "4.3")
+    page.press("#w-val-amount", "Enter")
+    assert "4.3" in page.inner_text("#w-events")
+    assert "5.5" in page.inner_text("#w-reference")
+    page.click("[data-w=swap]")
+    assert "4.3" in page.inner_text("#w-reference")
+    page.click("[data-w=undo]")
+    assert "4.3" in page.inner_text("#w-events")
+    page.click("[data-w=measure]")
+    page.fill("#w-observed", "minute,hr,glucose\n0,62,94\n45,91.123456,120")
+    page.click("[data-w=csv-save]")
+    assert page.locator("#w-dialog .w-residual").count() == 2
+    assert "MAE" in page.inner_text("#w-dialog")
+    page.click("#w-dialog [data-w=effects]")
+    assert page.locator(".w-effect-row").count() == 2
+    page.keyboard.press("Escape")
+    page.fill("#w-prompt", "demo-sentinel-0089")
+    page.click("[data-w=export]")
+    assert not page.locator('path[d="undefined"]').count()
+    with page.expect_download(timeout=60_000) as saved:
+        page.click("[data-w=html-download]")
+    html = saved.value.path().read_text(encoding="utf-8")
+    assert "demo-sentinel-0089" not in html
+    assert "91.123456" not in html
+    assert '"world":true' in html
+    assert '"languagePack":true' not in html
+    assert "data-demo" not in html
+    assert not verify_zero_cdn_html(html)

@@ -37,6 +37,10 @@ STUDIO_JS_ASSETS: tuple[str, ...] = (
     "hwm_population.js",
     "hwm_prompt.js",
     "hwm_language.js",
+    "hwm_world_view.js",
+    "hwm_world_stage.js",
+    "hwm_world_panels.js",
+    "hwm_world.js",
     "hwm_studio_app.js",
 )
 STUDIO_ASSET_FILES: frozenset[str] = frozenset({STUDIO_CSS_ASSET, *STUDIO_JS_ASSETS})

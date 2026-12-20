@@ -185,12 +185,17 @@ matches(
 );
 matches(
   '더운 날 34도에서 30분 동안 달리고 커피 한잔',
-  [e('heat', 0, { amount: 34 }), e('run'), e('coffee', 30)],
+  [e('heat', 0, { amount: 34, duration: 30 }), e('run'), e('coffee', 30)],
   'hr',
 );
 matches(
   '35도에서 러닝 30분 후 물 500ml',
-  [e('heat', 0, { amount: 35 }), e('run'), e('water', 30, { amount: 500 })],
+  [e('heat', 0, { amount: 35, duration: 30 }), e('run'), e('water', 30, { amount: 500 })],
+  'hr',
+);
+matches(
+  'cycle for 25 min in 32 °C, drink 500 mL water',
+  [e('cycle', 0, { duration: 25 }), e('heat', 0, { amount: 32, duration: 25 }), e('water', 25, { amount: 500 })],
   'hr',
 );
 matches(

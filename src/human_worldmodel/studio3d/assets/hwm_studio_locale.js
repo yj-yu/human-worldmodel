@@ -7,6 +7,7 @@
   const interfaceKo = {
     '3D ATLAS': '3D 그림 목차',
     '3D atlas': '3D 그림 목차',
+    'Body state': '신체 상태',
     'Browse 3D atlas': '3D 그림 목차 열기',
     'Find a view': '장면 검색',
     'Search in English or Korean': '한글 또는 영어로 검색',

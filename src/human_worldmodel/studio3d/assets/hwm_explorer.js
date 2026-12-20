@@ -2742,7 +2742,7 @@
       return !!(camera._fly || ui.rotate || ui.motion);
     }
     function needsAnimation() {
-      if (document.hidden || renderer.contextLost || !renderer.webgl2 || pendingMesh()) return false;
+      if (state.onWorld || document.hidden || renderer.contextLost || !renderer.webgl2 || pendingMesh()) return false;
       if (camera._fly || ui.rotate) return true;
       // Drag events and the settle timer already request their own frames.
       // Repeating an unchanged preview backs up the software GPU queue.
@@ -2769,7 +2769,7 @@
       return scene.layerOpacities.organs > 0.12 || scene.layerOpacities.vasculature > 0.12;
     }
     function refreshFrame() {
-      if (!ui.initialized || ui.queued !== null || renderer.contextLost) return;
+      if (state.onWorld || !ui.initialized || ui.queued !== null || renderer.contextLost) return;
       if (state.animationPaused) {
         ui.queued = requestAnimationFrame(() => {
           ui.queued = null;
@@ -4836,7 +4836,10 @@
     }
     function snapshotHtml() {
       if (!rootTemplate) return null;
-      return writeStudioSnapshot(rootTemplate, ctx.loadedPayload, readStudioView(controls));
+      const view = state.onWorld
+        ? { world: true, language: language.ko ? 'ko' : 'en', scale: 1 }
+        : readStudioView(controls);
+      return writeStudioSnapshot(rootTemplate, ctx.loadedPayload, view);
     }
     const api = {
       getViewCode: codes.create,
@@ -4898,6 +4901,16 @@
     };
     return {
       pause,
+      setWorldVisible(visible) {
+        state.onWorld = visible;
+        if (visible) {
+          waitingFor?.dismiss();
+          waitingFor = null;
+        } else {
+          state.lastTs = 0;
+          refreshFrame();
+        }
+      },
       arrangeLabels,
       resetScope,
       framePreset,

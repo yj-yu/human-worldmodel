@@ -1690,12 +1690,12 @@ with sync_playwright() as p:
     page.on("request", lambda req: external_requests.append(req.url) if not is_allowed_url(req.url) else None)
 
     page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
-    page.wait_for_timeout(1200)
+    page.wait_for_function("window.__HWM_STUDIO_API__?.world?.diagnostics()?.frames > 0", timeout=timeout_ms)
     page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
 
     canvas_info = page.evaluate('''
         () => {
-            const c = document.querySelector("canvas");
+            const c = document.querySelector("#w-surface canvas");
             if (!c) return {found: false, width: 0, height: 0, webgl2_probe: false};
             const rect = c.getBoundingClientRect();
             const probe = document.createElement("canvas").getContext("webgl2");
@@ -1715,25 +1715,16 @@ with sync_playwright() as p:
 
     scales_clicked = 0
     if switch_scales:
-        # Discover scale buttons via data-scale or L1..L5 text labels
-        selectors = [
-            "[data-scale]",
-            "button[data-level]",
-            ".scale-btn",
-            "button:has-text('L1'), button:has-text('L2'), button:has-text('L3'), button:has-text('L4'), button:has-text('L5')",
-        ]
-        for sel in selectors:
-            loc = page.locator(sel)
-            cnt = loc.count()
-            if cnt >= 5:
-                for i in range(min(cnt, 5)):
-                    try:
-                        loc.nth(i).click(timeout=3000)
-                        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-                        scales_clicked += 1
-                    except Exception:
-                        pass
-                break
+        # Test the default body view above and the five-scale Studio it links to.
+        page.evaluate("location.hash = 'overview'")
+        page.wait_for_selector('#hwm-gl-canvas:visible', timeout=timeout_ms)
+        for level in range(1, 6):
+            page.click(f'button[data-scale="{level}"]', timeout=timeout_ms)
+            page.wait_for_function(
+                "scale => window.__HWM_STUDIO_API__.getActiveScale() === scale",
+                arg=level, timeout=timeout_ms,
+            )
+            scales_clicked += 1
 
     browser.close()
 
@@ -1750,7 +1741,7 @@ print(json.dumps({
         [pw_python, "-c", driver_code, url, chrome_bin, "1" if switch_scales else "0", str(timeout_ms)],
         capture_output=True,
         text=True,
-        timeout=max(40.0, (timeout_ms / 1000.0) + 20.0),
+        timeout=max(60.0, (timeout_ms / 1000.0) * (7 if switch_scales else 2)),
     )
     if proc.returncode != 0:
         raise AssertionError(

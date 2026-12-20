@@ -797,7 +797,7 @@ def test_touching_a_label_with_one_finger_preserves_two_finger_gestures(studio):
 
 def test_mobile_and_five_scales(studio):
     page, _ = studio
-    open_studio(page)
+    open_studio(page, "#overview")
     for scale in range(1, 6):
         page.evaluate("s => {app.setScale(s, true); app.renderFrameNow(.5)}", scale)
         assert rendered_frame(page)["activeScale"] == scale
@@ -851,7 +851,7 @@ def test_motion_pass_returns_to_detailed_skin(studio):
 
 def test_local_mesh_is_excluded_from_standalone_snapshot(studio, tmp_path):
     page, _ = studio
-    open_studio(page)
+    open_studio(page, "#overview")
     page.click("[data-panel=simulate]")
     local_name = "synthetic_sample_42.obj"
     body = b"# sample_42_local\nv 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\nf 1 3 2\nf 1 2 4\nf 1 4 3\nf 2 3 4\n"
