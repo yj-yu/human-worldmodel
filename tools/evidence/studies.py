@@ -13,6 +13,7 @@ from pathlib import Path
 import benchmark
 import circulation
 import coffee
+import cooling
 import ergometry
 import fitness
 import gas_exchange
@@ -82,6 +83,8 @@ def build(args: argparse.Namespace) -> str:
         "gas": gas_exchange.evaluate(args.agh),
         "fitness": fitness.healthy_groups(args.korea),
         "heat": heat.evaluate(args.peel),
+        "cooling": cooling.chamber(args.peel),
+        "hotWalk": cooling.walking(),
         "coffee": coffee.evaluate(args.coffee),
         "regions": regions.evaluate(args.pads, args.infrared),
         "circulation": circulation.evaluate(args.ljubljana),
@@ -104,6 +107,7 @@ def build(args: argparse.Namespace) -> str:
         "// Jang et al., 10.3390/jcm8122191 (CC BY 4.0, adapted Table 2).\n"
         "// Peel et al., 10.1371/journal.pone.0278652 (CC BY 4.0, S1 Data, reanalysis).\n"
         "// Teekachunhatean et al., 10.1155/2013/147238 (CC BY 3.0, Figure 2, Table 1).\n"
+        "// Bartman et al., 10.1080/23328940.2024.2384185 (group statistics).\n"
         "// Coull et al., 10.1007/s00421-020-04503-5 (CC BY 4.0, supplements 2 & 3).\n"
         "// Sotiridis et al., 10.14814/phy2.14355 (CC BY 4.0, Tables 1 & 3).\n"
         "// Bentley et al., 10.1113/EP092256 (CC BY 4.0, supporting workbook reanalysis).\n"

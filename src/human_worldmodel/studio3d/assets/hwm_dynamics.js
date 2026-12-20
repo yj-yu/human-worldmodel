@@ -74,6 +74,7 @@
     caffeine: ['mg/L', 2],
     pressure: ['%', 0],
     sweat: ['mL', 0],
+    sweatRate: ['mL/h', 0],
     evap: ['W', 0],
     ceiling: ['W', 0],
   };
@@ -117,6 +118,9 @@
         person[kind][key] = value;
       }
     }
+    if (input.thermalSweat != null && typeof input.thermalSweat !== 'boolean')
+      throw new RangeError('thermalSweat');
+    if (input.thermalSweat) person.thermalSweat = true;
     return person;
   }
   function makeEvent(kind, at = 0, changes = {}) {
@@ -449,6 +453,19 @@
       secretion: efficiency == null ? null : evaporation / efficiency,
     };
   }
+  // Optional secretion response for a non-acclimated adult. Uses only
+  // the wetness/efficiency and rate-limiting assumptions of predicted
+  // heat strain (pythermalcomfort 4.9.1), never a core-temperature or
+  // exposure-safety model. Cross-check against tools/evidence/cooling.py.
+  const sweatLimit = (area) => (3600 / 2426) * (area * 400);
+  function sweatTarget({ required, capacity, area }) {
+    if (![required, capacity, area].every(Number.isFinite) || required < 0 || capacity < 0 || area <= 0)
+      throw new RangeError('heat');
+    if (!required) return 0;
+    const w = capacity ? required / capacity : Infinity;
+    const efficiency = w <= 1 ? 1 - (w * w) / 2 : w < 1.7 ? (2 - w) ** 2 / 2 : 0;
+    return Math.min(sweatLimit(area), efficiency ? ((3600 / 2426) * required) / efficiency : Infinity);
+  }
   // A steady workload at the cursor, independent of the cumulative fluid
   // trace. It never consumes a future measurement or infers core temperature.
   function thermalAt(run, minute, cost = 1) {
@@ -514,12 +531,18 @@
       boundaries.add(e.at);
       boundaries.add(e.at + e.duration);
     }
+    const sweatTargets = person.thermalSweat ? new Float64Array(n + 1) : null;
     const changes = Array.from(boundaries).sort((a, b) => a - b);
     for (let i = 0; i < changes.length - 1; i++) {
       const t = changes[i];
       const heat = thermalAt({ person, events: list, n }, t, v.cost);
       data.evap.fill(heat.required, t, changes[i + 1]);
       data.ceiling.fill(heat.capacity, t, changes[i + 1]);
+      if (sweatTargets) {
+        const goal = sweatTarget(heat);
+        sweatTargets.fill(goal, t, changes[i + 1]);
+        if (t < n && goal >= sweatLimit(heat.area)) flags.add('sweatCap');
+      }
       if (heat.required > heat.capacity) flags.add('evaporation');
     }
     if (hours < 3 || hours > 10) flags.add('sleep');
@@ -535,6 +558,7 @@
       stimulus = 0,
       warmth = 0,
       sweating = 0,
+      secretion = 0,
       ingested = 0,
       absorbed = 0;
     let pulse = hr + loss * 0.7,
@@ -571,6 +595,8 @@
       data.caffeine[t] = concentration;
       data.water[t] = absorbed - sweating;
       data.sweat[t] = sweating;
+      // Mean rate over the minute just completed. No future sample.
+      data.sweatRate[t] = t ? 60 * (sweating - data.sweat[t - 1]) : 0;
       data.pressure[t] = 100 * (1 - (1 - priorPressure) * Math.exp(-t / (60 * 18.2)));
       if (shortfall > 2) flags.add('fluid');
       if (t === n) break;
@@ -591,12 +617,21 @@
       warmth = approach(warmth, positive(temp - 22) / 15, temp > 22 ? 12 : 18);
       for (const e of drinks) if (t === e.at) ingested += e.amount;
       absorbed = approach(absorbed, ingested, 18);
-      // Extra sweat only, in mL. The exercise component mirrors
-      // plugins/respiratory_renal.py. No basal urine or insensible loss.
-      sweating +=
-        (1000 / 60) *
-        (v.sweat ?? 1) *
-        ((effort ? 0.4 + 0.9 * effort.intensity : 0) + warmth * (0.24 + 0.42 * target));
+      // Extra sweat only, in mL. Both modes omit basal and urine losses.
+      if (sweatTargets) {
+        // Integrate the first-order response exactly over one minute.
+        // The rate carries over into rest and after a change of climate.
+        const goal = sweatTargets[t],
+          end = approach(secretion, goal, 10);
+        sweating += (positive(goal + 10 * (secretion - end)) / 60) * (v.sweat ?? 1);
+        secretion = end;
+      } else {
+        // The original activity term mirrors plugins/respiratory_renal.py.
+        sweating +=
+          (1000 / 60) *
+          (v.sweat ?? 1) *
+          ((effort ? 0.4 + 0.9 * effort.intensity : 0) + warmth * (0.24 + 0.42 * target));
+      }
       const drive =
         (v.reactivity ?? 1) *
         (stimulus * 18 +
@@ -814,6 +849,8 @@
     climate,
     thermalAt,
     heatBalance,
+    sweatTarget,
+    sweatLimit,
     mealKinetics,
     walkReading,
     walkingOffset,

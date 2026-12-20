@@ -234,6 +234,7 @@
         `<div class="w-metric-picker">${chooser()}</div>
         <div class="w-row w-graph-time"><h3 id="w-graph-clock"></h3>${big ? '<span id="w-interval"></span>' : ''}</div>
         ${a.graphFeature(st, true)}
+        ${big && ['sweat', 'sweatRate', 'evap', 'ceiling'].includes(key) ? btn('compare-sweat', t('같은 일정에서 두 발한 방식 비교', 'Compare both sweat methods with these events'), icon('sliders', 15) + t('기본 ↔ 열수지 발한 비교', 'Standard ↔ Heat-based sweat'), 'w-inline') : ''}
         ${big ? measurementStepper(key) : ''}
         ${big && st.points.length ? `<div class="w-residuals">${residuals(true)}</div><p>${t('MAE는 측정값과의 평균 절대오차, 편향은 모의값에서 측정값을 뺀 평균입니다.', 'MAE is the mean absolute error against readings. Bias is the mean of model minus reading.')}</p>` : ''}
         <p>${text}</p>
@@ -306,6 +307,8 @@
           Math.round((60 * Math.log(ka / ke)) / (ka - ke)) +
           t('분 뒤입니다.', ' min.')
         : '';
+      if ($('thermal-on').checked) editPerson.thermalSweat = true;
+      else delete editPerson.thermalSweat;
       const on = $('anchor-on').checked;
       $('anchor').hidden = !on;
       delete editPerson.walkReading;
@@ -337,6 +340,7 @@
       const different =
         valid &&
         (st.referencePerson ||
+          editPerson.thermalSweat !== base.thermalSweat ||
           Object.keys(D.profile).some((k) => editPerson[k] !== base[k]) ||
           JSON.stringify(editPerson.walkReading) !== JSON.stringify(base.walkReading) ||
           JSON.stringify(editPerson.cycleReading) !== JSON.stringify(base.cycleReading));
@@ -402,7 +406,13 @@
           <p>${t('미국 조사 가중치 적용 · 한국인 정상 범위나 진단 기준으로 사용할 수 없습니다.', 'US survey weights applied. These distributions are unsuitable as diagnostic thresholds or Korean norms.')}</p>
           </div>
         </section>
-      </div>${referenceFields(person.walkReading)}${cycleFields(person.cycleReading)}`,
+      </div>
+      <section class="w-offset w-sweat-choice">
+        <label><input type="checkbox" id="w-thermal-on" ${person.thermalSweat ? 'checked' : ''}>${t('열수지 발한 · 습도와 풍속 반영', 'Heat-based sweat · include humidity and air speed')}</label>
+        <p>${t('기본 계산은 운동 강도와 기온을 사용합니다. 이 옵션은 증발 냉각 필요량과 한도를 이용해 발한율이 약 10분의 시정수로 변하게 합니다. 운동을 멈춘 뒤에도 잠시 발한이 이어집니다.', 'The default uses activity and temperature. This option estimates secretion from cooling demand and capacity. The response has a 10 min time constant and continues into recovery.')}</p>
+        <small>${t('실험적 추정입니다. 체온, 탈수나 필요한 음수량을 판단할 수 없습니다.', 'Experimental estimate. Cannot assess body temperature, dehydration or drinking needs.')}</small>
+      </section>
+      ${referenceFields(person.walkReading)}${cycleFields(person.cycleReading)}`,
         btn('profile-reset', t('초기값', 'Reset'), '', 'w-inline') +
           btn(
             'profile-compare',
@@ -772,6 +782,9 @@
       } else if (active === 'graph' && k.startsWith('reading-')) {
         const tick = Number(dialog.querySelector('[data-w="' + k + '"]').dataset.tick);
         if (Number.isFinite(tick)) a.setTime(tick);
+      } else if (active === 'graph' && k === 'compare-sweat') {
+        close();
+        a.compareSweat();
       } else if (active === 'trial-lab' && k === 'lab-replay') {
         const workload = studyViewer.replay();
         close();

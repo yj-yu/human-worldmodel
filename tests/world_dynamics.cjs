@@ -47,6 +47,38 @@ eq(D.thermalAt(climateRun, 50).work, 120);
 eq(D.thermalAt(climateRun, 60).work, 0);
 assert.throws(() => D.thermalAt(climateRun, 3.5), /time/);
 assert.ok(D.thermalAt(D.plan({ fitness: 18 }, [watts]), 30).capped);
+// A profile can opt into delayed, heat-dependent secretion. The
+// published activity rule is unchanged when this flag is absent.
+eq(D.sweatTarget(steady), steady.secretion);
+eq(D.sweatTarget(vapor), (vapor.area * 400 * 3600) / 2426);
+eq(D.sweatTarget({ area: 2, required: 0, capacity: 0 }), 0);
+assert.throws(() => D.sweatTarget({ area: 0, required: 1, capacity: 1 }), /heat/);
+assert.throws(() => D.personOf({ thermalSweat: 'off' }), /thermalSweat/);
+assert.deepEqual(D.personOf({ thermalSweat: false }), p);
+const thermal = D.personOf({ thermalSweat: true });
+const sweatRun = D.plan(thermal, [climate, watts], 90);
+const initialRate = D.sweatTarget(D.thermalAt(sweatRun, 30));
+const integrated = (minutes) => (initialRate * (minutes - 10 * (1 - Math.exp(-minutes / 10)))) / 60;
+for (const m of [0, 1, 9, 19, 20]) eq(sweatRun.data.sweat[30 + m], integrated(m));
+assert.ok(sweatRun.data.sweat[90] > sweatRun.data.sweat[60]);
+for (let time = 1; time <= 90; time++) {
+  assert.ok(sweatRun.data.sweat[time] >= sweatRun.data.sweat[time - 1]);
+  eq(sweatRun.data.sweatRate[time], 60 * (sweatRun.data.sweat[time] - sweatRun.data.sweat[time - 1]));
+  eq(sweatRun.data.water[time], -sweatRun.data.sweat[time]);
+}
+const atHumidity = (humidity, air) => [{ ...climate, humidity, air }, watts];
+const saturated = D.compare(thermal, atHumidity(95, 0.5), atHumidity(10, 0.5));
+eq(saturated.current.data.sweat[60], saturated.base.data.sweat[60]);
+assert.ok(saturated.current.flags.includes('sweatCap'));
+const wetRide = D.compare(thermal, atHumidity(95, 2), atHumidity(10, 2));
+assert.ok(wetRide.current.data.sweat[60] > wetRide.base.data.sweat[60]);
+assert.ok(wetRide.current.data.hr[59] > wetRide.base.data.hr[59]);
+assert.deepEqual(wetRide.current.data.oxygen, wetRide.base.data.oxygen);
+const sweatToggle = D.compare(thermal, [climate, watts], [climate, watts], 480, 90, p);
+assert.deepEqual(sweatToggle.current.data.sweat, sweatRun.data.sweat);
+assert.deepEqual(sweatToggle.base.data.sweat, D.plan(p, [climate, watts], 90).data.sweat);
+assert.deepEqual(sweatToggle.current.data.evap, sweatToggle.base.data.evap);
+eq(D.plan(thermal, [], 1440).data.sweat.at(-1), 0);
 // ACSM uses speed in m/min and the fractional rather than percent grade.
 eq(D.demand(e('walk', 0, { amount: 6, grade: 5 })), 22.5);
 eq(D.demand(e('run', 0, { amount: 9, grade: 4 })), 38.9);

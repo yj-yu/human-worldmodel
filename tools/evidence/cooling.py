@@ -49,6 +49,12 @@ def stages(balances: list[dict], durations: list[int]) -> dict[str, list[float]]
     return {"lagged": lagged, "linear": linear}
 
 
+def verify(predicted: list[float], reference: list[float]) -> None:
+    for value, expected in zip(predicted, reference, strict=True):
+        if not abs(value - expected) < 1e-7:
+            raise ValueError("Production and reference sweat estimates differ")
+
+
 def chamber(path: Path) -> dict:
     import heat
     from ergometry import comparison
@@ -58,6 +64,9 @@ def chamber(path: Path) -> dict:
     runs = heat.predict(list(inputs))
     actual = [r["sweat"] for r in measured]
     predictions = [{"base": r["sweat"], **stages(r["balances"], [30] * 4)} for r in runs]
+
+    for row, prediction in zip(runs, predictions, strict=True):
+        verify(row["response"], prediction["lagged"])
 
     def error(i: int, method: str) -> float:
         return abs(sum(predictions[i][method]) - sum(actual[i]))
@@ -94,9 +103,11 @@ def walking() -> list[dict]:
         const env=D.makeEvent('heat',0,{amount,humidity,air,duration:122});
         const walk=D.makeEvent('walk',32,{amount:5.4,grade:4.8,duration:90});
         const run=D.plan({age:22,height:167.4,mass,fitness:44},[env,walk],122);
+        const response=D.plan({...run.person,thermalSweat:true},[env,walk],122).data.sweat;
         const balances=[0,32].map(m=>D.thermalAt(run,m));
         if(balances.some(s=>s.capped))throw new Error('capacity');
-        return {base:[run.data.sweat[32],run.data.sweat[122]-run.data.sweat[32]],
+        return {response:[response[32],response[122]-response[32]],
+                base:[run.data.sweat[32],run.data.sweat[122]-run.data.sweat[32]],
                 balances};
     });
     console.log(JSON.stringify(trials));
@@ -120,6 +131,7 @@ def walking() -> list[dict]:
     out = []
     for row, run in zip(data, runs, strict=True):
         trials = {"base": run["base"], **stages(run["balances"], [32, 90])}
+        verify(run["response"], trials["lagged"])
         out.append(
             {
                 "temperature": row[0],

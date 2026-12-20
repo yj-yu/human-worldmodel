@@ -6,6 +6,7 @@
 // Jang et al., 10.3390/jcm8122191 (CC BY 4.0, adapted Table 2).
 // Peel et al., 10.1371/journal.pone.0278652 (CC BY 4.0, S1 Data, reanalysis).
 // Teekachunhatean et al., 10.1155/2013/147238 (CC BY 3.0, Figure 2, Table 1).
+// Bartman et al., 10.1080/23328940.2024.2384185 (group statistics).
 // Coull et al., 10.1007/s00421-020-04503-5 (CC BY 4.0, supplements 2 & 3).
 // Sotiridis et al., 10.14814/phy2.14355 (CC BY 4.0, Tables 1 & 3).
 // Bentley et al., 10.1113/EP092256 (CC BY 4.0, supporting workbook reanalysis).
@@ -822,6 +823,167 @@ globalThis.HWMStudio.Studies = Object.freeze({
       "mae": 418.8872
     }
   },
+  "cooling": {
+    "base": {
+      "total": {
+        "observed": 1447.2222,
+        "model": 1853.4261,
+        "bias": 406.2039,
+        "mae": 418.8872
+      },
+      "difference": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "improved": 0,
+      "n": 9,
+      "intervals": [
+        {
+          "observed": 111.1111,
+          "model": 81.4364,
+          "bias": -29.6748,
+          "mae": 52.3174
+        },
+        {
+          "observed": 366.6667,
+          "model": 542.6264,
+          "bias": 175.9598,
+          "mae": 175.9598
+        },
+        {
+          "observed": 438.8889,
+          "model": 593.458,
+          "bias": 154.5691,
+          "mae": 161.3924
+        },
+        {
+          "observed": 530.5556,
+          "model": 635.9053,
+          "bias": 105.3497,
+          "mae": 111.0079
+        }
+      ]
+    },
+    "lagged": {
+      "total": {
+        "observed": 1447.2222,
+        "model": 1610.6775,
+        "bias": 163.4553,
+        "mae": 213.8287
+      },
+      "difference": -205.0586,
+      "interval": [
+        -351.2683,
+        -72.8462
+      ],
+      "improved": 9,
+      "n": 9,
+      "intervals": [
+        {
+          "observed": 111.1111,
+          "model": 83.9316,
+          "bias": -27.1795,
+          "mae": 50.8051
+        },
+        {
+          "observed": 366.6667,
+          "model": 398.9834,
+          "bias": 32.3168,
+          "mae": 65.728
+        },
+        {
+          "observed": 438.8889,
+          "model": 554.023,
+          "bias": 115.1341,
+          "mae": 127.02
+        },
+        {
+          "observed": 530.5556,
+          "model": 573.7395,
+          "bias": 43.1839,
+          "mae": 68.4941
+        }
+      ]
+    },
+    "linear": {
+      "total": {
+        "observed": 1447.2222,
+        "model": 987.7451,
+        "bias": -459.4771,
+        "mae": 459.4771
+      },
+      "difference": 40.5899,
+      "interval": [
+        -186.914,
+        273.8769
+      ],
+      "improved": 5,
+      "n": 9,
+      "intervals": [
+        {
+          "observed": 111.1111,
+          "model": 73.1071,
+          "bias": -38.004,
+          "mae": 53.2415
+        },
+        {
+          "observed": 366.6667,
+          "model": 261.8266,
+          "bias": -104.8401,
+          "mae": 106.8694
+        },
+        {
+          "observed": 438.8889,
+          "model": 307.5477,
+          "bias": -131.3412,
+          "mae": 131.3412
+        },
+        {
+          "observed": 530.5556,
+          "model": 345.2638,
+          "bias": -185.2918,
+          "mae": 185.2918
+        }
+      ]
+    }
+  },
+  "hotWalk": [
+    {
+      "temperature": 39.6,
+      "humidity": 18.7,
+      "air": 0.866,
+      "observed": 1360,
+      "sd": 400,
+      "visit": {
+        "base": 2044.1618,
+        "lagged": 1497.2697,
+        "linear": 992.5051
+      },
+      "walking": {
+        "base": 1944.2285,
+        "lagged": 1400.7509,
+        "linear": 908.595
+      }
+    },
+    {
+      "temperature": 30.3,
+      "humidity": 77.4,
+      "air": 0.866,
+      "observed": 900,
+      "sd": 370,
+      "visit": {
+        "base": 1609.7793,
+        "lagged": 1367.127,
+        "linear": 894.5396
+      },
+      "walking": {
+        "base": 1562.6516,
+        "lagged": 1359.5749,
+        "linear": 839.0081
+      }
+    }
+  ],
   "coffee": {
     "n": 11,
     "dose": 96.34,

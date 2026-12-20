@@ -88,6 +88,7 @@
     caffeineHalf: pair('카페인 반감기', 'Caffeine half-life'),
     caffeineRate: pair('카페인 흡수 속도 상수', 'Caffeine absorption rate'),
     pressure: pair('수면 압력', 'Sleep pressure'),
+    sweatRate: pair('발한율', 'Sweat rate'),
     sweat: pair('추가 발한량', 'Extra sweat'),
     evap: pair('증발 냉각 필요량', 'Cooling demand'),
     ceiling: pair('증발 냉각 한도', 'Cooling limit'),
@@ -185,9 +186,13 @@
       '피부 34°C, 얇은 운동복과 전신이 젖은 조건에서의 이론상 최대 증발 냉각입니다. 이보다 낮은 강도도 안전을 보장하지 않습니다.',
       'Maximum evaporative cooling with 34°C skin, light sportswear and fully wet skin. This theoretical limit does not establish safety.',
     ),
+    sweatRate: pair(
+      '직전 1분의 추가 땀을 시간당 단위로 환산했습니다. 0분은 0으로 시작합니다. 한 시간 예측값이나 음수 권장량과 다릅니다.',
+      'Extra sweat in the preceding minute, expressed per hour. Starts at zero. This is neither a one-hour forecast nor a drinking target.',
+    ),
     sweat: pair(
-      '운동 및 주변 기온으로 증가한 누적 땀의 양입니다. 습도와 적응 상태는 제외합니다.',
-      'Accumulated extra sweat from activity and ambient heat. Humidity and acclimation are omitted.',
+      '운동과 기온으로 증가한 누적 발한량 추정입니다. 열수지 발한을 켜면 습도와 풍속도 사용합니다. 열 적응은 반영하지 않습니다.',
+      'Accumulated extra sweat from activity and heat. Heat-based mode includes humidity and air speed. Neither mode accounts for acclimation.',
     ),
   };
 
@@ -203,6 +208,7 @@
     insulin: '#dbc083',
     water: '#73c9ec',
     sweat: '#70b3df',
+    sweatRate: '#62dadd',
     evap: '#f6a773',
     ceiling: '#64cfdd',
     caffeine: '#d4b18c',
@@ -223,6 +229,7 @@
     'caffeine',
     'pressure',
     'sweat',
+    'sweatRate',
     'gut',
     'evap',
     'ceiling',
@@ -242,6 +249,7 @@
     gut: 15,
     pressure: 12,
     sweat: 400,
+    sweatRate: 800,
     evap: 350,
     ceiling: 350,
   };
@@ -260,6 +268,7 @@
     gut: 4,
     pressure: 3,
     sweat: 0,
+    sweatRate: 0,
     evap: 0,
     ceiling: 0,
   };
@@ -580,6 +589,10 @@
         const precision = Math.abs(from[k] - to[k]) < 0.01 ? 4 : 2;
         return `${labels[k] || name(k)} ${+from[k].toFixed(precision)} → ${+to[k].toFixed(precision)} ${spec.unit}`;
       });
+    if (!!from.thermalSweat !== !!to.thermalSweat) {
+      const label = (p) => (p.thermalSweat ? t('열수지', 'heat balance') : t('기본', 'standard'));
+      different.push(t('발한량 ', 'Sweat ') + label(from) + ' → ' + label(to));
+    }
     if (from.walkReading || to.walkReading) {
       const before = D.walkingOffset(from),
         after = D.walkingOffset(to);
@@ -660,8 +673,10 @@
   }
   function heatReadout(st, full) {
     const { t } = st.l;
-    const a = D.thermalAt(st.result.base, st.minute),
-      b = D.thermalAt(st.result.current, st.minute);
+    const lastInterval = st.minute > 0 && ['sweat', 'sweatRate'].includes(st.metric);
+    const at = st.minute - Number(lastInterval);
+    const a = D.thermalAt(st.result.base, at),
+      b = D.thermalAt(st.result.current, at);
     const scale = Math.max(1, a.required, a.capacity, b.required, b.capacity);
     const bar = (v, cls, label) =>
       `<div class="w-cool-bar ${cls}"><span>${label}</span><i><i style="width:${(v / scale) * 100}%"></i></i><b>${Math.round(v)} W</b></div>`;
@@ -671,10 +686,19 @@
       ${bar(r.capacity, 'w-limit', t('이론 한도', 'Limit'))}
       ${r.required > r.capacity ? `<b class="w-heat-warning">${t('한도 초과', 'Above limit')} · ${+(r.required - r.capacity).toFixed(1)} W</b>` : ''}
       </div>`;
-    if (!full) return pair(b, t('증발 냉각', 'Evaporation'));
+    const runs = [st.result.base, st.result.current],
+      past = (k) => runs.map((r) => Math.round(r.data[k][st.minute]));
+    const mode = (r) => (r.person.thermalSweat ? t('열수지', 'Heat balance') : t('기본', 'Standard'));
+    const rates = past('sweatRate'),
+      amounts = past('sweat');
+    if (!full)
+      return (
+        pair(b, lastInterval ? t('직전 1분', 'Last minute') : t('증발 냉각', 'Evaporation')) +
+        `<div class="w-sweat-now"><b>${mode(runs[1])}</b><span>${rates[1]} mL/h · ${amounts[1]} mL</span></div>`
+      );
     const row = (key, ko, en, unit = 'W') =>
       `<div><span>${t(ko, en)}</span>${[a, b].map((r) => `<b>${r[key].toFixed(unit === 'm²' ? 2 : 1)} ${unit}</b>`).join('')}</div>`;
-    return `<div class="w-heat-duo">${pair(a, st.referencePerson ? t('설정 A', 'Profile A') : t('기준', 'Reference'))}${pair(b, st.referencePerson ? t('설정 B', 'Profile B') : t('현재 조건', 'Scenario'))}</div>
+    return `${lastInterval ? `<p>${t('직전 1분의 환경과 부하', 'Exposure and workload in the preceding minute')} · ${st.l.at(st.start, at)} – ${st.l.at(st.start, st.minute)}</p>` : ''}<div class="w-heat-duo">${pair(a, st.referencePerson ? t('설정 A', 'Profile A') : t('기준', 'Reference'))}${pair(b, st.referencePerson ? t('설정 B', 'Profile B') : t('현재 조건', 'Scenario'))}</div>
       <div class="w-heat-flow">
         <div><b>${t('열 교환', 'Heat exchange')}</b><span>${t('기준', 'Reference')}</span><span>${t('현재 조건', 'Scenario')}</span></div>
         ${row('area', '체표면적', 'Body surface area', 'm²')}
@@ -684,8 +708,11 @@
         ${row('dry', '건조 열 손실', 'Dry loss')}
         ${row('respiratory', '호흡 열 손실', 'Respiratory loss')}
         ${row('evaporation', '필요 증발량', 'Evaporation needed', 'g/h')}
+        <div><span>${t('발한 방식', 'Sweat method')}</span>${runs.map((r) => `<b>${mode(r)}</b>`).join('')}</div>
+        <div><span>${t('직전 1분 발한율', 'Last minute')}</span>${rates.map((r) => `<b>${r} mL/h</b>`).join('')}</div>
+        <div><span>${t('누적 발한량', 'Total extra sweat')}</span>${amounts.map((m) => `<b>${m} mL</b>`).join('')}</div>
       </div>
-      <p>${t('현재 부하를 유지할 때의 열수지입니다. 손실이 음수면 몸이 열을 얻습니다. 피부 34°C, 얇은 운동복과 그늘을 가정합니다. 기온 입력이 없는 구간은 22°C · 50% RH · 1 m/s입니다.', 'Steady heat balance at this workload. Negative losses add heat. Assumes 34°C skin, light sportswear and shade. Without an exposure, air is 22°C at 50% RH and 1 m/s.')}</p>
+      <p>${t('표시한 부하를 유지할 때의 열수지입니다. 손실이 음수면 몸이 열을 얻습니다. 피부 34°C, 얇은 운동복과 그늘을 가정합니다. 기온 입력이 없는 구간은 22°C · 50% RH · 1 m/s입니다.', 'Steady heat balance at this workload. Negative losses add heat. Assumes 34°C skin, light sportswear and shade. Without an exposure, air is 22°C at 50% RH and 1 m/s.')}</p>
       <p>${t('필요 증발량은 냉각에 필요한 물의 양입니다. 땀의 분비량이나 마셔야 할 물의 양과 다릅니다. 전신이 젖었다고 가정한 이론 한도보다 실제 증발은 더 낮을 수 있습니다.', 'Water needed for evaporation differs from sweat secreted or water to drink. Real evaporation can fall below the theoretical ceiling for fully wet skin.')}</p>`;
   }
   function graph(l, pair, key, points, large = false) {

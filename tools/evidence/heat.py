@@ -72,6 +72,7 @@ def predict(inputs: list[dict]) -> list[dict]:
         }
       }
       const run=D.plan({mass,height,fitness:44}, events, 120);
+      const adjusted=D.plan({mass,height,fitness:44,thermalSweat:true}, events, 120);
       const moments=[0,30,60,90];
       const stage=moments.slice(1).map(m=>D.thermalAt(run,m));
       if(stage.some(s=>s.capped))throw new Error("Oxygen demand capped");
@@ -81,6 +82,7 @@ def predict(inputs: list[dict]) -> list[dict]:
         required:stage.map(s=>s.required),
         capacity:stage.map(s=>s.capacity),
         balances:[D.thermalAt(run,0),...stage],
+        response:moments.map(m=>adjusted.data.sweat[m+30]-adjusted.data.sweat[m]),
         sweat:moments.map(m=>run.data.sweat[m+30]-run.data.sweat[m])
       };
     });

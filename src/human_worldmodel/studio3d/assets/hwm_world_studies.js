@@ -6,7 +6,7 @@
   const D = S.Dynamics,
     V = S.WorldView,
     { btn, icon } = V,
-    { treadmill: cvx, meal, external, gas, exercise, ergometer, heat, coffee } = S.Studies;
+    { treadmill: cvx, meal, external, gas, exercise, ergometer, heat, cooling, hotWalk, coffee } = S.Studies;
   const digits = (n) => n.toFixed(2).replace('-', '−');
   const signed = (n) => (n > 0 ? '+' : '') + digits(n);
   const pct = (n, d) => Number(((100 * n) / d).toFixed(1)) + '%';
@@ -37,12 +37,12 @@
     let cadence = false,
       power = 100,
       measure = 'demand';
-    let showSweat = false,
+    let heatView = 'flux',
       longCoffee = false;
     let view =
       metric === 'caffeine'
         ? 'coffee'
-        : ['evap', 'ceiling', 'sweat'].includes(metric)
+        : ['evap', 'ceiling', 'sweat', 'sweatRate'].includes(metric)
           ? 'heat'
           : cycling
             ? 'bike'
@@ -308,7 +308,84 @@
       ]);
     }
 
+    function heatTabs() {
+      return `<div class="w-study-switch">
+        ${chip('heat-flux', t('증발 냉각 필요량', 'Cooling demand'), heatView === 'flux')}
+        ${chip('heat-loss', t('땀 손실 추정', 'Sweat loss'), heatView === 'loss')}
+        ${chip('heat-pair', t('발한 모델 비교', 'Sweat models'), heatView === 'pair')}
+        ${chip('heat-walk', t('건조·다습', 'Dry vs humid'), heatView === 'walk')}</div>`;
+    }
+    function sweatMethods() {
+      const walk = heatView === 'walk';
+      const study = t('연구', 'Study'),
+        rule = t('기본', 'Standard'),
+        lag = t('열수지', 'Heat balance');
+      const { base, lagged, linear } = cooling;
+      const row = (title, obs, a, b) => [title, digits(obs), digits(a), digits(b)];
+      const source = walk
+        ? 'Bartman et al. (2024) · 10.1080/23328940.2024.2384185'
+        : 'Peel et al. (2022) · 10.1371/journal.pone.0278652 · CC BY 4.0';
+      const title = walk
+        ? t('같은 습구흑구온도에서 걷기', 'Walking at matched WBGT')
+        : t('2시간 누적 손실량 비교', 'Two-hour fluid loss');
+      const header =
+        label(title, walk ? people(12) + ' · 2 × 90 min' : people(lagged.n) + ' · 18 × 120 min') + heatTabs();
+      const help = t(
+        '실험 전후 체중 차이 1 g을 1 mL로 가정합니다. 호흡 등으로 줄어든 무게도 포함될 수 있습니다. 모델은 운동과 더위로 늘어난 땀만 추정합니다.',
+        'We treat one gram of mass lost as 1 mL. Respiration can contribute to mass loss. Models estimate additional sweating from activity and heat.',
+      );
+      const sourceLine = `<p>${help}</p><p class="w-study-source">${source}</p>`;
+      if (walk) {
+        const [dry, humid] = hotWalk;
+        const ambient = (r) => r.temperature + '°C · ' + r.humidity + '%';
+        return (
+          header +
+          `<p>${t('12명이 27.8°C의 같은 습구흑구온도에서 5.4 km/h, 경사 4.8%로 걸었습니다. 기온과 습도를 달리한 두 방문의 평균값을 비교합니다.', '12 adults walked at a mean of 5.4 km/h and 4.8% grade at a wet bulb globe temperature of 27.8°C. Values are means across two visits with different air temperatures and humidities.')}</p>
+          ${key(study + ' · mL', lag + ' · mL')}
+          ${bars(
+            hotWalk.map((r) => [r.temperature + '°C', r.observed, r.visit.lagged, r.humidity + '% RH']),
+            true,
+          )}
+          ${table(
+            ['mL', study, rule, lag],
+            hotWalk.map((r) => row(ambient(r), r.observed, r.visit.base, r.visit.lagged)),
+          )}
+          <p>${t('건조와 다습 환경의 평균 손실량 차이는 연구에서', 'Mean dry minus humid difference in the study was')} ${digits(dry.observed - humid.observed)} mL · ${lag} ${digits(dry.visit.lagged - humid.visit.lagged)} mL.</p>
+          <p class="w-notice">${t('다습 환경에서 열수지 방식도 평균', 'In the humid trial, heat balance overestimated the mean by')} ${signed(humid.visit.lagged - humid.observed)} mL${t(' 높았습니다. 개인별 오차는 알 수 없습니다.', '. Individual errors are unavailable.')}</p>
+          <p>${t('실험실 대기 32분과 걷기 90분을 합쳤습니다. 걷기 중 열전달 계수에 맞춰 유효 풍속을 0.866 m/s로 가정했습니다. 내 설정으로 비교하면 두 환경 모두 열수지 발한을 켭니다.', 'Includes 32 min of rest and 90 min walking. Equivalent air speed of 0.866 m/s approximates the study’s walking heat transfer. Replay enables heat-based sweat in both environments.')}</p>` +
+          sourceLine
+        );
+      }
+      return (
+        header +
+        `<p>${t('기본은 운동 강도와 기온을 사용합니다. 열수지 방식은 증발에 필요한 열량과 환경의 증발 한도에 맞춰 분비 속도가 서서히 변한다고 가정합니다.', 'The standard rule uses temperature and activity. The alternative lets secretion change gradually in response to cooling demand and evaporation capacity.')}</p>
+        ${key(study + ' · mL', lag + ' · mL')}
+        ${bars(
+          lagged.intervals.map((item, i) => [
+            mins(i * 30 + '–' + (i + 1) * 30),
+            item.observed,
+            item.model,
+            i ? heat.stages[i].power + ' W' : t('휴식', 'Rest'),
+          ]),
+          true,
+        )}
+        ${table(
+          ['mL', study, rule, lag],
+          [
+            row(t('2시간 평균', '2 h mean'), base.total.observed, base.total.model, lagged.total.model),
+            [t('평균 절대오차', 'MAE'), '—', digits(base.total.mae), digits(lagged.total.mae)],
+            [t('편향', 'Bias'), '—', signed(base.total.bias), signed(lagged.total.bias)],
+          ],
+        )}
+        <p>${t('두 방문의 평균 오차가 줄어든 인원', 'Smaller mean error across visits')} ${lagged.improved}/${lagged.n} · ΔMAE ${signed(lagged.difference)} mL · ${t('참여자 단위 부트스트랩 95% 구간', 'Participant bootstrap 95% interval')} [${lagged.interval.map(digits).join(', ')}] mL.</p>
+        <p>${t('세 번째 방법인 선형 근사식의 MAE는', 'A third linear approximation gave an MAE of')} ${digits(linear.total.mae)} mL. ${t('이 결과는 소규모 재분석입니다. 수분 섭취량 판단에는 쓸 수 없습니다.', 'This exploratory study is small. Do not use these values to plan drinking.')}</p>
+        <p>${t('같은 운동·기온에 내 설정을 적용합니다. A는 기본, B는 열수지 발한입니다. 실행 취소로 복원할 수 있습니다.', 'Replay keeps your other inputs and applies the same schedule to both. A uses standard sweat, B uses heat balance. Undo restores the previous setup.')}</p>` +
+        sourceLine
+      );
+    }
     function chamberData() {
+      if (heatView === 'walk' || heatView === 'pair') return sweatMethods();
+      const showSweat = heatView === 'loss';
       const k = showSweat ? 'sweat' : 'required';
       const from = showSweat ? 0 : 1;
       const rows = heat.stages.slice(from);
@@ -323,9 +400,7 @@
           t('고온 환경에서 자전거 타기', 'Cycling in a hot chamber'),
           people(heat.n) + ' · ' + heat.sessions + t('회 실험', ' visits'),
         ) +
-        `<div class="w-study-switch">
-        ${chip('heat-flux', t('증발 냉각 필요량', 'Cooling demand'), !showSweat)}
-        ${chip('heat-loss', t('땀 손실 추정', 'Sweat loss'), showSweat)}</div>
+        `${heatTabs()}
         <p>${showSweat ? t('실험의 체중 변화 기반 손실량(g)을 1 g ≈ 1 mL로 두고, 모형의 구간별 추가 발한량과 대조했습니다.', 'Compared changes in body mass in grams (1 g ≈ 1 mL) with simulated extra sweat over each interval.') : t('연구진이 호흡가스와 피부 온도 등을 이용해 계산한 필요량을 운동 출력과 환경만으로 추정한 값과 대조했습니다. 두 방법은 일부 공식을 공유합니다.', 'Compared estimates from workload and exposure with study calculations based on gas exchange and skin temperature. Both methods share equations.')}</p>
         ${key(study + ' · ' + units, model + ' · ' + units)}
         ${bars(
@@ -562,8 +637,16 @@
         );
       if (view === 'heat')
         return (
-          btn('study-apply', t('22°C와 3D 비교', 'Compare with 22°C'), '', 'w-primary w-replay') +
-          btn('dismiss', t('닫기', 'Close'), '', 'w-inline')
+          btn(
+            'study-apply',
+            heatView === 'walk'
+              ? t('열수지로 두 환경 비교', 'Compare climates · Heat balance')
+              : heatView === 'pair'
+                ? t('기본 ↔ 열수지 비교', 'Standard ↔ Heat balance')
+                : t('22°C와 3D 비교', 'Compare with 22°C'),
+            '',
+            'w-primary w-replay',
+          ) + btn('dismiss', t('닫기', 'Close'), '', 'w-inline')
         );
       if (view === 'bike') {
         const title =
@@ -614,7 +697,7 @@
     function command(k, dialog) {
       if (k.startsWith('study-tab-')) view = k.slice(10);
       else if (k === 'study-coffee-day' || k === 'study-coffee-early') longCoffee = k === 'study-coffee-day';
-      else if (k === 'study-heat-loss' || k === 'study-heat-flux') showSweat = k === 'study-heat-loss';
+      else if (/^study-heat-(loss|flux|pair|walk)$/.test(k)) heatView = k.slice('study-heat-'.length);
       else if (k.startsWith('study-protocol-')) index = +k.slice(15);
       else if (k === 'study-knoxville' || k === 'study-stockholm') {
         cadence = k === 'study-stockholm';
@@ -656,6 +739,19 @@
         return { events: [drink(20)], pinned: [drink(1)], signal: 'caffeine' };
       }
       if (view === 'heat') {
+        if (heatView === 'walk') {
+          const visit = ({ temperature, humidity, air }) => [
+            D.makeEvent('heat', 0, { amount: temperature, humidity, air, duration: 122 }),
+            D.makeEvent('walk', 32, { amount: 5.4, grade: 4.8, duration: 90 }),
+          ];
+          return {
+            events: visit(hotWalk[1]),
+            pinned: visit(hotWalk[0]),
+            signal: 'sweat',
+            trialMinute: 122,
+            sweatChoice: 'both',
+          };
+        }
         const events = [];
         heat.stages.forEach(({ power, temperature, humidity }, i) => {
           const at = i * 30;
@@ -665,10 +761,12 @@
             events.push(D.makeEvent('water', at, { amount: 200 }));
           }
         });
+        if (heatView === 'pair')
+          return { events, pinned: null, signal: 'sweat', chamber: true, sweatChoice: 'compare' };
         return {
           events,
           pinned: events.filter((e) => e.kind !== 'heat').map((e) => ({ ...e })),
-          signal: showSweat ? 'sweat' : 'evap',
+          signal: heatView === 'loss' ? 'sweat' : 'evap',
           chamber: true,
         };
       }

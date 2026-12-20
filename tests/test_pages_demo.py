@@ -355,7 +355,7 @@ def test_whole_body_before_optional_downloads_with_mobile_layers_and_atlas_retur
     assert info["active"] and info["parts"] > 2100 and info["frames"] > 0
     assert info["minute"] == 45 and info["model"] == "idle"
     assert page.locator("#w-pins button:visible").count() == 4
-    assert page.locator("#w-list .w-metric").count() == 16
+    assert page.locator("#w-list .w-metric").count() == 17
     page.click('[data-w=tab-layers]:visible')
     assert page.locator("[data-opacity]").count() == 8
     assert page.evaluate("""() => document.querySelector('#w-surface').getBoundingClientRect().bottom
@@ -628,7 +628,8 @@ def test_peak_report_and_single_event_counterfactual_work_offline(staged_page):
     assert page.locator(".w-brief-button time").count() == 2
     click("report")
     times = page.locator(".w-impact time").all_inner_texts()
-    assert len(times) == 13
+    assert len(times) == 14
+    assert page.locator("[data-w=report-go-sweatRate]").count() == 1
     assert page.locator("[data-w=report-go-o2Pulse]").count() == 1
     assert page.locator("[data-w=report-go-stroke]").count() == 1
     assert page.locator("[data-w=report-go-evap]").count() == 1
@@ -657,7 +658,7 @@ def test_peak_report_and_single_event_counterfactual_work_offline(staged_page):
     click("tab-results")
     click("report")
     assert page.locator(".w-impact").count() == 0
-    assert "0/16" in page.inner_text(".w-report-title")
+    assert "0/17" in page.inner_text(".w-report-title")
     click("omit-0")
     click("tab-entry")
     assert "5.5" in page.inner_text("#w-reference")
@@ -1250,3 +1251,60 @@ def test_exercise_lab_shows_observations_and_replays_only_exposures(staged_page)
     page.click('[data-w="undo"]:visible')
     assert page.evaluate(diag + ".minute") == 5
     assert "100 W" in page.inner_text("#w-events")
+
+
+def test_heat_based_sweat_and_walking_study_are_reversible(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_viewport_size({"width": 1366, "height": 820})
+    page.goto(base + "#world", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def click(key):
+        page.locator(f'[data-w="{key}"]:visible').first.click()
+
+    page.fill("#w-prompt", "기온 35도 습도 75%에서 실내 자전거 100W로 30분 타고 10분 후 발한율")
+    page.press("#w-prompt", "Enter")
+    assert page.evaluate(diag + ".metric") == "sweatRate"
+    assert page.evaluate(diag + ".minute") == 40
+    standard = page.inner_text("#w-feature .w-sweat-now")
+    assert "기본" in standard and "mL/h" in standard
+    click("heat-chart")
+    click("compare-sweat")
+    assert page.evaluate(diag + ".paired")
+    assert "기본 → 열수지" in page.inner_text("#w-reference")
+    assert "열수지" in page.inner_text("#w-feature .w-sweat-now")
+    assert page.inner_text("#w-pair-change") != "0"
+    click("undo")
+    assert page.inner_text("#w-feature .w-sweat-now") == standard
+    click("profile")
+    page.check("#w-thermal-on")
+    assert page.is_enabled('[data-w="profile-compare"]')
+    click("profile-save")
+    assert "열수지" in page.inner_text("#w-feature .w-sweat-now")
+    click("evidence")
+    click("study-heat-pair")
+    assert "213.83" in page.inner_text("#w-studies")
+    assert "9/9" in page.inner_text("#w-studies")
+    click("study-apply")
+    assert page.input_value("#w-position") == "120"
+    assert "기본 → 열수지" in page.inner_text("#w-reference")
+    click("evidence")
+    click("study-heat-walk")
+    assert "467.13" in page.inner_text("#w-studies")
+    page.set_viewport_size({"width": 320, "height": 620})
+    assert page.locator(".w-dialog-body").evaluate("n => n.scrollWidth <= n.clientWidth + 1")
+    click("study-apply")
+    assert page.evaluate(diag + ".minute") == 122
+    assert page.evaluate(diag + ".paired")
+    assert page.evaluate(diag + ".metric") == "sweat"
+    assert "30.3°C" in page.inner_text("#w-feature .w-thermal-top")
+    assert "직전 1분" in page.inner_text("#w-feature .w-thermal-top")
+    click("tab-entry")
+    assert "77.4% RH" in page.inner_text("#w-events")
+    assert "4.8%" in page.inner_text("#w-events")
+    click("undo")
+    assert page.evaluate(diag + ".minute") == 120

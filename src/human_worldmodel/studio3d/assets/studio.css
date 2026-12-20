@@ -9831,3 +9831,31 @@ html[lang='ko'] .inspect-actions button {
     min-height: 17px;
   }
 }
+
+.w-sweat-now {
+  padding: 7px 9px 2px;
+  font-size: 12px;
+  color: #90decf;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  gap: 7px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#w-dialog .w-sweat-choice p {
+  margin: 8px 0 3px 24px;
+  font-size: 13px;
+}
+.w-sweat-choice small {
+  display: block;
+  margin-left: 24px;
+  color: #abc2cf;
+}
+@media (max-width: 420px) {
+  #w-studies .w-study-table :is(td, th) {
+    overflow-wrap: anywhere;
+  }
+  #w-dialog .w-heat-flow > div {
+    column-gap: 5px;
+  }
+}

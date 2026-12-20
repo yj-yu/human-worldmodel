@@ -137,6 +137,10 @@
         '일부 구간에서 필요한 냉각량이 이론상 증발 한도를 넘습니다. 심부 체온과 운동 안전성은 판단할 수 없습니다.',
         'Cooling demand exceeds the theoretical evaporation limit during part of this run. Core temperature and safety are unknown.',
       ),
+      sweatCap: t(
+        '일부 구간에서 모형의 발한율 상한에 도달했습니다. 환경을 바꿔도 두 추정량이 같아질 수 있습니다.',
+        'The modeled sweat rate reaches its cap in some intervals. Different conditions can produce identical estimates.',
+      ),
       capacity: t(
         '요구 강도가 설정한 운동 능력보다 커 계산에 상한을 적용했습니다.',
         'Demand exceeded modeled exercise capacity and was capped.',
@@ -212,7 +216,7 @@
         ${btn('peak', t('가장 높은 시점', 'Peak value'), t('최고', 'Peak') + ' <b>' + value(k, current.data[k][peak]) + '</b> ' + l.at(base.start, peak), 'w-peak')}
       </div>
       </div>
-      ${['evap', 'ceiling', 'sweat'].includes(k) ? (big ? '<div data-thermal="full"></div>' : btn('heat-chart', t('열 균형 보기', 'Show heat balance'), '<div data-thermal="summary"></div>', 'w-thermal')) : ''}`;
+      ${['evap', 'ceiling', 'sweat', 'sweatRate'].includes(k) ? (big ? '<div data-thermal="full"></div>' : btn('heat-chart', t('열 균형 보기', 'Show heat balance'), '<div data-thermal="summary"></div>', 'w-thermal')) : ''}`;
   }
   function metricRow(k, st) {
     const { l, result } = st;
@@ -278,7 +282,7 @@
        <p>${flag ? t('출력·체중·회전수에 따른 산소 요구량입니다. 소규모 실험에 근거한 추정입니다.', 'Uses power, body mass and cadence to estimate oxygen demand. Evidence comes from a small study.') : t('ACSM 식은 출력과 체중으로 산소 요구량을 추정합니다.', 'The ACSM equation estimates oxygen demand from power and body mass.')}</p>
       </div>`;
   }
-  function eventFields(e, l, start) {
+  function eventFields(e, { l, start, person }) {
     const { t, eventName, eUnit } = l;
     const spec = D.events[e.kind];
     const amountLabel =
@@ -295,7 +299,7 @@
       ${'grade' in e ? rangeInput('grade', t('오르막 경사', 'Uphill grade'), D.grade, Number(e.grade.toFixed(2))) : ''}
       ${e.kind === 'coffee' ? rangeInput('duration', t('마시는 시간', 'Drinking time'), { min: 0, max: 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분이면 한 번에, 나머지는 일정한 속도로 마십니다.', 'Zero models one dose. Otherwise the drink is consumed evenly.')}</small>` : e.duration ? rangeInput('duration', t('지속 시간', 'Duration'), { min: 1, max: D.maxDuration(e.kind) }, e.duration, t('분', 'min')) : ''}
       ${e.kind === 'ergometer' ? pedaling(e, t) : ''}
-      ${e.kind === 'heat' ? rangeInput('humidity', t('상대습도', 'Relative humidity'), D.climate.humidity, e.humidity ?? D.climate.humidity.value) + rangeInput('air', t('풍속', 'Air speed'), D.climate.air, e.air ?? D.climate.air.value) + `<small>${t('습도와 풍속은 증발 냉각 계산에만 반영됩니다.', 'Humidity and air speed affect cooling estimates only.')}</small>` : ''}
+      ${e.kind === 'heat' ? rangeInput('humidity', t('상대습도', 'Relative humidity'), D.climate.humidity, e.humidity ?? D.climate.humidity.value) + rangeInput('air', t('풍속', 'Air speed'), D.climate.air, e.air ?? D.climate.air.value) + `<small>${person.thermalSweat ? t('습도와 풍속을 증발 냉각과 발한량에 반영합니다.', 'Humidity and air speed affect both cooling and sweat.') : t('습도와 풍속은 증발 냉각에 반영합니다. 발한량에도 반영하려면 기준 설정에서 열수지 발한을 켜세요.', 'Humidity and air speed affect cooling. Enable heat-based sweat in Profile to include both in sweat loss.')}</small>` : ''}
       ${e.kind === 'meal' ? rangeInput('gi', t('혈당지수', 'Glycemic index'), { min: 35, max: 100 }, Math.round(e.gi * 100), 'GI') + ingredients(e, l) : ''}
       <p class="w-invalid" role="status" hidden></p>
     </div>`;
@@ -319,7 +323,7 @@
             ${icon(editing === i ? 'up' : 'edit', 14)}
           </button>${tool('delete-' + i, title + ' ' + t('삭제', 'remove'), 'close')}
         </div>
-        ${editing === i ? eventFields(e, l, start) + btn('omit-' + i, t('이 조건만 빼고 비교', 'Compare without this event'), icon('sliders', 15) + t('이 조건만 빼고 비교', 'Compare without this event'), 'w-text-button w-omit-event') : ''}</div>`;
+        ${editing === i ? eventFields(e, st) + btn('omit-' + i, t('이 조건만 빼고 비교', 'Compare without this event'), icon('sliders', 15) + t('이 조건만 빼고 비교', 'Compare without this event'), 'w-text-button w-omit-event') : ''}</div>`;
       })
       .join('');
   }
@@ -594,6 +598,7 @@
         ' · ' +
         st.person.mass +
         ' kg · ' +
+        (st.person.thermalSweat ? t('열수지 발한 · ', 'Heat-based sweat · ') : '') +
         (st.person.cycleReading ? t('호흡 보정 · ', 'Breaths adjusted · ') : '') +
         (st.person.walkReading ? t('보행 보정 · ', 'Walk adjusted · ') : '') +
         t(
@@ -624,10 +629,21 @@
     }
     function warningsForRuns() {
       const { current, base } = st.result;
-      const a = flags(st.l, base.flags),
-        b = flags(st.l, current.flags);
-      if (a === b || (!st.referencePerson && !st.pinned)) return b;
+      if (!st.referencePerson && !st.pinned) return flags(st.l, current.flags);
+      const a = flags(
+        st.l,
+        base.flags.filter((k) => !current.flags.includes(k)),
+      );
+      const b = flags(
+        st.l,
+        current.flags.filter((k) => !base.flags.includes(k)),
+      );
+      const shared = flags(
+        st.l,
+        current.flags.filter((k) => base.flags.includes(k)),
+      );
       return [
+        shared && (a || b ? t('공통', 'Both') + ' · ' : '') + shared,
         a && (st.referencePerson ? t('설정 A', 'Profile A') : t('기준', 'Reference')) + ' · ' + a,
         b && (st.referencePerson ? t('설정 B', 'Profile B') : t('현재 조건', 'Scenario')) + ' · ' + b,
       ]
@@ -690,9 +706,17 @@
       stage?.sync();
       values();
     }
-    // A public trial supplies workload only. Keep the profile, private points
-    // and prompt untouched, and preserve the previous pair for Undo.
-    function replay({ events, pinned, cooldown = false, signal, chamber = false, trialMinute = null }) {
+    // A trial supplies a workload, and an explicit sweat comparison can
+    // switch the formula. Keep personal inputs and restore the pair on Undo.
+    function replay({
+      events,
+      pinned,
+      cooldown = false,
+      signal,
+      chamber = false,
+      trialMinute = null,
+      sweatChoice = null,
+    }) {
       const drinking = events[0].kind === 'coffee';
       const cycling = events[0].kind === 'ergometer';
       const meal = events[0].kind === 'meal';
@@ -701,7 +725,8 @@
       Object.assign(st, {
         events,
         pinned,
-        referencePerson: null,
+        referencePerson: sweatChoice === 'compare' ? D.personOf({ ...st.person, thermalSweat: false }) : null,
+        person: sweatChoice ? D.personOf({ ...st.person, thermalSweat: true }) : st.person,
         shortRun: trialMinute != null ? trialMinute === 5 : !meal && !chamber && !drinking,
         horizon: 0,
         example: null,
@@ -860,7 +885,13 @@
         const note = query(entry, '.w-assumed');
         if (note) note.textContent = assumption(st.assumed[index], old.kind, st.l);
       }
-      const metric = key === 'humidity' || key === 'air' ? 'ceiling' : topics[next.kind];
+      const editingSweat =
+        next.kind === 'heat' && st.person.thermalSweat && ['sweat', 'sweatRate'].includes(st.metric);
+      const metric = editingSweat
+        ? st.metric
+        : key === 'humidity' || key === 'air'
+          ? 'ceiling'
+          : topics[next.kind];
       st.metric = metric;
       const elapsed = st.minute - old.at;
       const heat = next.kind === 'heat';
@@ -939,6 +970,21 @@
       tab(compact.matches ? 'results' : 'entry');
       query(host, '.w-right').scrollTop = 0;
       toast(st.l.eventName(event.kind) + t('만 뺀 일정과 비교합니다.', ' excluded from the reference.'));
+    }
+    function compareSweat() {
+      remember();
+      message('');
+      st.referencePerson = D.personOf({ ...st.person, thermalSweat: false });
+      st.person = D.personOf({ ...st.person, thermalSweat: true });
+      st.pinned = null;
+      if (!st.pair) stage.command('pair');
+      st.part = null;
+      st.tall = st.expanded = false;
+      st.metric = st.metric === 'sweat' ? 'sweat' : 'sweatRate';
+      st.focus = metricLayer[st.metric];
+      compute();
+      tab(compact.matches ? 'results' : 'entry');
+      toast(t('같은 일정 · A 기본 발한 → B 열수지 발한', 'Same schedule · A standard → B heat-based sweat'));
     }
     function changeProfile(person, paired) {
       remember();
@@ -1250,6 +1296,7 @@
         add,
         applyPlan,
         changeProfile,
+        compareSweat,
         warningsForRuns,
         replay,
         metric,

@@ -286,6 +286,25 @@ For both methods compare each **two-hour visit total** against the activity-base
 
 As a separate check, [Bartman et al. 2024](https://doi.org/10.1080/23328940.2024.2384185) measured mass change in 12 adults (7 men, 5 women) during visits with equivalent wet bulb globe temperatures. Use their reported means, baseline mass by condition, common height 167.4 cm, age 22, default fitness 44, 30 min seated and 2 min standing (approximated as resting), followed by 90 minutes at 5.4 km/h and 4.8% grade. Choose equivalent air speed to reproduce their walking coefficient 6.5 × speed(m/s)^0.39 in our own convection formula. Use that same assumption throughout the visit. Compare totals with 1,360 ± 400 g at 39.6 °C / 18.7% RH and 900 ± 370 g at 30.3 °C / 77.4% RH. Weighing encompassed the visit, but the denominator in Eq. 11 was 90 min. Also report walking alone. No pooled individual error is available from these means. There is no adjustment to match these results.
 
+### Sweat comparison results
+
+The [comparison definition](https://github.com/yj-yu/human-worldmodel/commit/f735254a6bb730230e86b66436b9584e5721b739) precedes scoring the candidate methods. It follows inspection of the published endpoints and original rule errors. The study scripts cross-check the minute-by-minute JavaScript integrator against the independent stage integrals for all 72 cycling intervals and four walking visit segments, to within 10⁻⁷ mL.
+
+| Two-hour total in mL | Mean estimate | Bias | MAE | ΔMAE vs original (95% participant bootstrap interval) | People with lower mean error |
+|---|---:|---:|---:|---:|---:|
+| Activity rule | 1,853.43 | +406.20 | 418.89 | — | — |
+| Heat balance with lag | 1,610.68 | +163.46 | 213.83 | −205.06 (−351.27 to −72.85) | 9/9 |
+| Linear proxy | 987.75 | −459.48 | 459.48 | +40.59 (−186.91 to +273.88) | 5/9 |
+
+The measured mean was 1,447.22 mL. Stage MAEs for lagged secretion in order of exposure were 50.81, 65.73, 127.02 and 68.49 mL. All nine had lower mean error across the two visits. These data cannot establish the error distribution for new people. Repeated exposure, missing participants, use of mean skin temperature and saturation of the secretion response limit interpretation.
+
+| Walking visit in mL | Published mean ± SD | Activity | Lagged | Linear proxy | Lagged, walking alone |
+|---|---:|---:|---:|---:|---:|
+| Hot-dry | 1,360 ± 400 | 2,044.16 | 1,497.27 | 992.51 | 1,400.75 |
+| Warm-humid | 900 ± 370 | 1,609.78 | 1,367.13 | 894.54 | 1,359.57 |
+
+The alternative overestimated the warm-humid mean by 467.13 mL. The difference between conditions was 460 mL observed and only 130 mL calculated. Although the linear approximation was closer for warm-humid walking, it had larger errors in hot-dry walking and cycling. It is excluded from the interactive solver. The displayed 0.866 m/s is rounded to three decimal places for replay. These estimates do not indicate core temperature, heat safety, actual whole-body hydration or water replacement needs.
+
 ## Oral coffee and time to peak
 
 [Teekachunhatean et al. (2013)](https://doi.org/10.1155/2013/147238), [Figure 2 and Table 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC3603218/) © 2013 Teekachunhatean et al., [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). We digitize only the oral coffee arm (CC, triangle markers). Eleven fasted young men drank 180 mL of coffee with milk and sugar within 1 min. The assay gave 96.34 mg caffeine on average. The mean body mass was 58.86 kg. This is an aggregate comparison. No participant-level concentration series are available.
