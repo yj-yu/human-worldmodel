@@ -91,6 +91,34 @@ const meal = e('meal', 20),
 const fed = D.plan(p, [meal]).data;
 const both = D.compare(p, [meal, walk], [meal]);
 const workout = D.plan(p, [run]).data;
+// Optional meal composition slows appearance and excludes declared fibre
+// from the available pool. Omitting or zeroing every field is identical.
+const enriched = { ...meal, protein: 30, fat: 20, fiber: 6 };
+const mixed = D.plan(p, [enriched]).data;
+assert.deepEqual(D.mealKinetics(enriched), { available: 54, factor: 2 });
+assert.deepEqual(D.mealKinetics({ ...meal, fiber: 40, fat: 90 }), { available: 20, factor: 3 });
+assert.deepEqual(fed, D.plan(p, [{ ...meal, protein: 0, fat: 0, fiber: 0 }]).data);
+assert.deepEqual(mixed.glucose.slice(0, 21), fed.glucose.slice(0, 21));
+assert.ok(mixed.glucose[65] < fed.glucose[65]);
+assert.ok(Math.max(...mixed.gut) < 54);
+assert.ok(mixed.gut[55] > D.plan(p, [{ ...meal, amount: 54 }]).data.gut[55]);
+assert.deepEqual(mixed.hr, fed.hr);
+assert.deepEqual(
+  fed.glucose.slice(0, 110),
+  D.plan(p, [meal, { ...enriched, at: 110 }]).data.glucose.slice(0, 110),
+);
+for (const problem of [
+  { protein: -1 },
+  { fat: NaN },
+  { fiber: 51 },
+  { protein: 121 },
+  { fiber: 14, amount: 14 },
+  { fat: 91 },
+  { fiber: null },
+]) {
+  assert.throws(() => D.plan(p, [{ ...meal, ...problem }]), RangeError);
+}
+assert.throws(() => D.check([{ kind: 'water', amount: 200, at: 0, fat: 2 }]), RangeError);
 assert.ok(fed.glucose.slice(0, 21).every((g) => g === p.glucose));
 assert.ok(fed.gut[20] === 0 && fed.gut[21] > 0);
 assert.ok(fed.glucose[72] > fed.glucose[45] && fed.glucose[72] > fed.glucose[120]);

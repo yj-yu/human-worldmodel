@@ -20,6 +20,11 @@
     flow: range(3, 8, 4.8, 'L/min', 0.1),
     breaths: range(10, 22, 14, '/min'),
   };
+  const ingredients = {
+    protein: range(0, 120, 0, 'g', 0.5),
+    fat: range(0, 90, 0, 'g', 0.5),
+    fiber: range(0, 50, 0, 'g', 0.5),
+  };
   const grade = range(0, 15, 0, '%', 0.5);
   const walkReading = {
     speed: range(2.7, 5.8, 4.5, 'km/h', 0.1),
@@ -100,6 +105,11 @@
     if (kind === 'walk' || kind === 'run') e.grade = changes.grade === undefined ? 0 : changes.grade;
     else if (changes.grade !== undefined) throw new RangeError('grade');
     if (kind === 'meal') e.gi = changes.gi === undefined ? 0.65 : changes.gi;
+    for (const key of Object.keys(ingredients)) {
+      if (changes[key] === undefined) continue;
+      if (kind !== 'meal') throw new RangeError('composition');
+      e[key] = changes[key];
+    }
     return e;
   }
   function check(eventsIn) {
@@ -112,6 +122,12 @@
       if (!within(amount, spec)) throw new RangeError(kind);
       if ('grade' in e && !within(e.grade, grade)) throw new RangeError('grade');
       if (kind === 'meal' && !(Number.isFinite(e.gi) && e.gi >= 0.35 && e.gi <= 1)) throw new RangeError('gi');
+      if (kind === 'meal') {
+        for (const [key, limits] of Object.entries(ingredients)) {
+          if (key in e && !within(e[key], limits)) throw new RangeError('composition');
+        }
+        if (e.fiber >= amount) throw new RangeError('fiber');
+      }
       if (spec.duration && !(Number.isInteger(duration) && duration >= 1 && duration <= maxDuration(kind)))
         throw new RangeError('duration');
       if (!Number.isInteger(at) || at < 0 || at + (duration || 1) > 1440) throw new RangeError('time');
@@ -172,6 +188,14 @@
     return 3.5;
   }
 
+  // The carbohydrate entry includes any declared fibre. An optional,
+  // bounded delay changes timing, never adds protein/fat mass to glucose.
+  // This is an empirical modifier, not measured gastric retention.
+  function mealKinetics({ amount, protein = 0, fat = 0, fiber = 0 }) {
+    const factor = 1 + Math.min(2, (9 * fat + 4 * protein) / 600 + fiber / 12);
+    return { available: amount - fiber, factor };
+  }
+
   // The shared glucose solver uses state [G, X, I, (solid, liquid, gut)*].
   // In reference mode the combined tract, Gaussian feed and time-dependent GI
   // reproduce simulation/physiology_ode.py. For interactive scenarios each meal
@@ -189,6 +213,7 @@
     absorption = 1,
     reference = false,
   ) {
+    const mixtures = reference ? null : meals.map(mealKinetics);
     const y = new Float64Array(3 + 3 * (reference ? 1 : meals.length));
     const blank = () => new Float64Array(y.length);
     const a = blank(),
@@ -208,6 +233,7 @@
       let flux = 0;
       for (let j = 3; j < s.length; j += 3) {
         let feed = 0,
+          factor = 1,
           gi;
         if (reference) {
           let weighted = 0;
@@ -220,20 +246,23 @@
           }
           gi = feed > 1e-6 ? weighted / feed : 0.65;
         } else {
-          const e = meals[(j - 3) / 3],
+          const idx = (j - 3) / 3,
+            e = meals[idx],
             age = interval - e.at;
           if (age < 0) {
             delta[j] = delta[j + 1] = delta[j + 2] = 0;
             continue;
           }
-          feed = age < pulse.length ? (pulse[age] * e.amount * 1000) / integral : 0;
+          const mix = mixtures[idx];
+          factor = mix.factor;
+          feed = age < pulse.length ? (pulse[age] * mix.available * 1000) / integral : 0;
           gi = e.gi;
         }
         // Two paths for mixed meals. A rapid share enters the liquid pool
-        // immediately. Both routes conserve the declared carbohydrate mass.
+        // immediately. Both routes conserve the available carbohydrate mass.
         const rapid = reference ? 0 : (0.2 * gi) / 0.65;
         const grind = (reference ? 0.055 : 0.01) * s[j],
-          empty = (reference ? 0.036 : 0.06) * (0.7 + 0.6 * gi) * absorption * s[j + 1],
+          empty = (reference ? 0.036 : 0.06 / factor) * (0.7 + 0.6 * gi) * absorption * s[j + 1],
           uptake = (reference ? 0.048 : 0.06) * s[j + 2];
         delta[j] = (1 - rapid) * feed - grind;
         delta[j + 1] = rapid * feed + grind - empty;
@@ -572,6 +601,8 @@
     maxEvents,
     maxDuration,
     grade,
+    ingredients,
+    mealKinetics,
     walkReading,
     walkingOffset,
     fromPayload,

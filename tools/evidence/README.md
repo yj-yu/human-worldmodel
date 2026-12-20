@@ -52,6 +52,18 @@ Selection and calculation
 
 At +45 min after lunch the model estimated a mean rise of 40.42 mg/dL compared with 21.79 observed. At +120 min it estimated 12.84 versus 19.00. These results show limited predictive value for mixed meals. The initial model is archived at commit `585e002`.
 
+## Meal composition and transfer
+
+The optional timing modifier in [the equations](../../docs/14-world-state.md) was selected after examining **both** CGMacros subsets above. Retain the original no-composition model as the comparator. Test the same inclusion criteria with reported grams of protein, fat and fiber, interpreting the latter as part of total carbohydrate. One unavailable fiber entry contributes zero. We considered available carbohydrate alone, a delay based on energy from fat and protein, changes in the rapid fraction, and bounded combined modifiers. We chose the single emptying-rate modifier at 600 kcal and 12 g for its simplicity, lower early bias and similar development errors to alternatives. This is empirical model development. We left sensor time stamps unchanged. A five-minute low-pass filter helped some lunch errors and worsened breakfast errors.
+
+### Separate meal comparison protocol
+
+We fixed this protocol and solver before scoring the separate meal responses. Design, published conclusions, file structure, meal composition and timestamp completeness were known. This is an exploratory comparison on another study, without prospective clinical validation.
+
+- Use [Hall et al., PLOS Biology (2018)](https://doi.org/10.1371/journal.pbio.2005143), [S5 Table](https://doi.org/10.1371/journal.pbio.2005143.s009) and [S6 Data](https://doi.org/10.1371/journal.pbio.2005143.s015), CC BY 4.0. Use all available standard breakfasts with a full 180-minute time span. Group by participant and meal label including repeat number. Infer minute zero as 30 minutes after the first timestamp, based on the published window. Take the median across repeated values at a timestamp. Require finite numerical CGM at −15, −10, −5 and every 15 minutes from +15 to +120. Do not interpolate. Subtract the pre-meal median.
+- Simulate three study meals at 08:00 using the same assumed fasting glucose 90 mg/dL, mass 72 kg and GI 65. No participant features, sensor values or time shifts enter the solver. Compare carbohydrate alone with the fixed optional composition equation. Grams of (total carbohydrate, fat, protein, fiber) are (54, 2.5, 11, 3.3) for cereal with milk and raisins, (51, 20, 18, 12) for bread and peanut butter and (48, 18, 9, 6) for an energy bar.
+- Primary comparison is the difference in mean absolute error between the two methods over all eligible meals. Average equally over time, then meals per participant, then participants. A negative difference favors the optional modifier. Describe sampling variability by resampling participants with paired errors 10,000 times using NumPy's default generator and seed 5143, then take the 2.5th and 97.5th percentiles. Also report signed mean error, absolute error by meal type and the zero-change baseline. No filtering by post-meal response, risk category or participant attributes.
+
 ## Exercise pulse
 
 Reiss A, Stricker D. [PAMAP2 Physical Activity Monitoring](https://doi.org/10.24432/C5NW2H), UCI Machine Learning Repository. [Archive](https://archive.ics.uci.edu/static/public/231/pamap2+physical+activity+monitoring.zip). See [Introducing a New Benchmarked Dataset for Activity Monitoring](https://doi.org/10.1109/ISWC.2012.13) and *Creating and Benchmarking a New Dataset for Physical Activity Monitoring*, 5th Workshop on Affect and Behaviour Related Assistance (ABRA), 2012. Use the study's scientific-use and attribution terms.
