@@ -239,6 +239,9 @@
         check(Number.isInteger(index) && index >= 0 && index < log.length, 'meal');
         return S.MealSensor.fromSession(log[index].event, observations, head, baseline);
       },
+      // This independent joint forecast needs a time-aligned pair history.
+      // Single-CGM observations belong to the decay filter above.
+      forecastSensors: (readings, mode) => S.WorldRollout.fromRun(simulation().run, head, readings, mode),
       schedule,
     });
   }

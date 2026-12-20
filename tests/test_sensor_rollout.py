@@ -231,3 +231,88 @@ def test_each_person_has_no_weight_in_own_calibration():
         w.people, np.abs(w.targets[:, :, 1] - w.readings[:, 23:24, 1])
     ).mean(0)
     np.testing.assert_allclose(report["mae"], expected)
+
+
+def test_browser_export_and_aggregate_sources():
+    from tools.evidence import rollout_assets as assets
+
+    assert assets.ASSET.read_text(encoding="utf-8") == assets.render()
+    fit = assets.model()
+    assert fit["channels"] == list(data.INPUTS)
+    assert fit["history_bins"] == data.HISTORY
+    assert fit["future_bins"] == data.STEPS
+    assert fit["center"] == list(data.CENTER)
+    assert fit["scale"] == list(data.SCALE)
+    assert fit["dose_scale_g"] == list(data.DOSE)
+    assert fit["seeds"] == list(model.SEEDS)
+    assert assets.evidence()["minutes"] == [30, 60, 120]
+
+
+def test_all_five_browser_branches_match_reference():
+    import json
+    import shutil
+    import subprocess
+    from datetime import timedelta
+
+    from tools.evidence import rollout_assets as assets
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Install Node.js for the offline comparison")
+    series = examples().readings[4:5, :24].copy()
+    series[0, 5:8, 0] = series[0, 19, 1] = np.nan
+    meal = [
+        ("2000-01-01 23:20:00", 21, 10, 7),
+        ("2000-01-02 00:08:00", 51, 5, 22),
+        ("2000-01-02 00:37:00", 250, 74, 55),
+    ]
+
+    def minute(t):
+        return data.EPOCH + timedelta(days=1, minutes=t)
+
+    activity = [
+        (k, minute(a), minute(b))
+        for k, a, b in [
+            ("walk", -38, -21),
+            ("run", -6, 8),
+            ("cycle", 16, 33),
+            ("strength", 71, 77),
+        ]
+    ]
+    logs = data.logs(264, 48, meal, activity, Counter())
+    x = np.concatenate([logs[None], model.sensors(series)], axis=-1)
+    js = r"""
+    for(const name of ['dynamics','rollout_data','rollout','rollout_world'])
+      require('./hwm_'+name+'.js');
+    const {Dynamics:D,Rollout:R,WorldRollout:L}=globalThis.HWMStudio;
+    const history=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
+    const events=[
+      {kind:'meal',at:80,amount:21,fat:10,protein:7},
+      {kind:'meal',at:128,amount:51,fat:5,protein:22},
+      {kind:'meal',at:157,amount:250,fat:74,protein:55},
+      {kind:'walk',at:82,duration:17},
+      {kind:'run',at:114,duration:14},
+      {kind:'ergometer',at:136,duration:17},
+      {kind:'lift',at:191,duration:6},
+    ];
+    const run=D.plan({},events,360,1320);
+    const rows=R.modes.map(k=>[k,L.fromRun(run,120,history,k).values]);
+    console.log(JSON.stringify(Object.fromEntries(rows)));
+    """
+    results = json.loads(
+        subprocess.run(
+            [node, "-e", js],
+            cwd=assets.ASSET.parent,
+            check=True,
+            capture_output=True,
+            text=True,
+            input=json.dumps(series[0].tolist()).replace("NaN", "null"),
+            timeout=15,
+        ).stdout
+    )
+    nets = [{k: np.asarray(v) for k, v in w.items()} for w in assets.model()["net"]]
+    for key in model.MODES:
+        expected = np.mean(
+            [model.numpy_predict(w, x * model.policy(key)) for w in nets], axis=0
+        )
+        np.testing.assert_allclose(results[key], expected[0], atol=1e-5, rtol=0)
