@@ -1,8 +1,7 @@
 """Curated peer-reviewed medical literature & clinical guideline evidence registry.
 
-Every mechanistic equation, reference threshold, and Asian/Korean (SNUH) clinical cutoff
-in `human_worldmodel.biology` maps to a structured citation entry here so every
-simulated value remains traceable to primary peer-reviewed literature.
+These references give source context for the models. A citation does not
+validate the simulator, its simplifications, or any individual prediction.
 """
 
 from __future__ import annotations
@@ -72,6 +71,17 @@ MEDICAL_EVIDENCE_REGISTRY: dict[str, MedicalReference] = {
         ),
         url="https://pmc.ncbi.nlm.nih.gov/articles/PMC8822996/",
     ),
+    "ndumele_2023_ckm": MedicalReference(
+        ref_id="ndumele_2023_ckm",
+        title="Cardiovascular-Kidney-Metabolic Health: A Presidential Advisory From the American Heart Association",
+        authors="Ndumele CE, Rangaswami J, Chow SL, et al.",
+        journal="Circulation 148(20):1606-1635",
+        year=2023,
+        identifier="doi:10.1161/CIR.0000000000001184",
+        domain="cardiovascular_kidney_metabolic",
+        key_parameters="CKM staging framework (0-4). The local stage rules are a research adaptation.",
+        url="https://pubmed.ncbi.nlm.nih.gov/37807924/",
+    ),
     "khan_2024_prevent_ckm": MedicalReference(
         ref_id="khan_2024_prevent_ckm",
         title="Development and Validation of the American Heart Association's PREVENT Equations",
@@ -81,7 +91,7 @@ MEDICAL_EVIDENCE_REGISTRY: dict[str, MedicalReference] = {
         identifier="doi:10.1161/CIRCULATIONAHA.123.067626",
         domain="cardiovascular_kidney_metabolic",
         key_parameters=(
-            "Race-free Cardiovascular-Kidney-Metabolic (CKM) Staging (Stages 0-4) and 10-/30-year "
+            "Background on prediction of 10-/30-year "
             "total CVD, ASCVD, and heart failure risk incorporating eGFR, HbA1c, BMI, and lipids."
         ),
         url="https://pmc.ncbi.nlm.nih.gov/articles/PMC10910659/",
@@ -118,9 +128,9 @@ MEDICAL_EVIDENCE_REGISTRY: dict[str, MedicalReference] = {
     ),
     "ksso_2022_obesity": MedicalReference(
         ref_id="ksso_2022_obesity",
-        title="Diagnosis of Obesity: 2022 Update of Clinical Practice Guidelines by the KSSO",
-        authors="Kim KK, Haam JH, Kim BT, et al. (Korean Society for the Study of Obesity)",
-        journal="J Obes Metab Syndr 32(2):121-132",
+        title="Diagnosis of Obesity: 2022 Update of Clinical Practice Guidelines for Obesity by the Korean Society for the Study of Obesity",
+        authors="Haam JH, Kim BT, Kim EM, et al.",
+        journal="J Obes Metab Syndr 32(2):121-129",
         year=2023,
         identifier="doi:10.7570/jomes23031",
         domain="endocrine_metabolic",
@@ -129,6 +139,23 @@ MEDICAL_EVIDENCE_REGISTRY: dict[str, MedicalReference] = {
             "30.0-34.9 Class II, >=35.0 Class III; abdominal obesity WC >=90 cm (M) / >=85 cm (F)."
         ),
         url="https://pmc.ncbi.nlm.nih.gov/articles/PMC10327686/",
+    ),
+    "grzegorzewski_2021_caffeine": MedicalReference(
+        ref_id="grzegorzewski_2021_caffeine",
+        title=(
+            "Pharmacokinetics of Caffeine: A Systematic Analysis of Reported Data for "
+            "Application in Metabolic Phenotyping and Liver Function Testing"
+        ),
+        authors="Grzegorzewski J, Bartsch F, Köller A, König M",
+        journal="Front Pharmacol 12:752826",
+        year=2021,
+        identifier="doi:10.3389/fphar.2021.752826",
+        domain="pharmacokinetics",
+        key_parameters=(
+            "Evidence on caffeine clearance and variability. The studio uses reference "
+            "parameters for a simplified Bateman model, without individual estimation."
+        ),
+        url="https://pmc.ncbi.nlm.nih.gov/articles/PMC8914174/",
     ),
     "cpic_2022_statins": MedicalReference(
         ref_id="cpic_2022_statins",
@@ -218,15 +245,15 @@ MEDICAL_EVIDENCE_REGISTRY: dict[str, MedicalReference] = {
     ),
     "guyton_cardiorenal_2024": MedicalReference(
         ref_id="guyton_cardiorenal_2024",
-        title="Primary Role of the Kidney in Pathogenesis of Hypertension (Pressure-Natriuresis)",
-        authors="Kwon TH, et al.",
-        journal="Electrolyte Blood Press / PMC10817438",
+        title="Primary Role of the Kidney in Pathogenesis of Hypertension",
+        authors="Kim GH",
+        journal="Life (Basel) 14(1):119",
         year=2024,
-        identifier="PMC10817438",
+        identifier="doi:10.3390/life14010119",
         domain="cardiorenal_hemodynamics",
         key_parameters=(
-            "Guyton pressure-natriuresis feedback linking dietary Na+/K+, renal GFR nephron mass, "
-            "RAAS/SNS rightward setpoint shift, ECF volume, endothelial NO tone, and MAP/SBP."
+            "Review of renal mechanisms of hypertension and pressure natriuresis. "
+            "The cardiorenal model coefficients are exploratory."
         ),
         url="https://pmc.ncbi.nlm.nih.gov/articles/PMC10817438/",
     ),
@@ -253,22 +280,22 @@ MEDICAL_EVIDENCE_REGISTRY: dict[str, MedicalReference] = {
         identifier="doi:10.1109/TBME.2007.893506",
         domain="continuous_physiology_ode",
         key_parameters=(
-            "FDA-accepted UVA/Padova compartmental oral glucose absorption (Q_sto1, Q_sto2, Q_gut), "
-            "plasma glucose/insulin kinetics, circadian SI modulation, and GLUT4 exercise NIMGU."
+            "Source for meal absorption and glucose-insulin dynamics. This project uses a reduced "
+            "model with additional exercise, circadian and meal assumptions."
         ),
-        url="https://ieeexplore.ieee.org/document/4303268",
+        url="https://pubmed.ncbi.nlm.nih.gov/17926672/",
     ),
     "stergiopulos_1999_windkessel": MedicalReference(
         ref_id="stergiopulos_1999_windkessel",
-        title="Total arterial inertance as the fourth element of the Windkessel model (3/4-element Windkessel & LV Elastance)",
+        title="Total arterial inertance as the fourth element of the Windkessel model",
         authors="Stergiopulos N, Westerhof BE, Westerhof N",
         journal="Am J Physiol Heart Circ Physiol 276(1):H81-H88",
         year=1999,
         identifier="PMID:9887020",
         domain="cardiovascular_hemodynamics",
         key_parameters=(
-            "Suga-Sagawa double-Hill time-varying LV elastance E(t) coupled to 3-element Windkessel "
-            "(Rc, Rp, Ca) yielding beat-to-beat PV loops, LVEF, Stroke Work, and Ea/Ees coupling."
+            "Source for Windkessel arterial models. The project couples a three-element variant "
+            "to a separate ventricular elastance model."
         ),
         url="https://pubmed.ncbi.nlm.nih.gov/9887020/",
     ),
@@ -290,15 +317,18 @@ MEDICAL_EVIDENCE_REGISTRY: dict[str, MedicalReference] = {
         ref_id="asme_vv40_2018",
         title="Assessing Credibility of Computational Modeling through Verification and Validation: Application to Medical Devices",
         authors="American Society of Mechanical Engineers (ASME V&V 40 Subcommittee)",
-        journal="ASME V&V 40-2018 Standard (see also Viceconti et al., PMC7883933)",
+        journal="ASME V&V 40-2018 Standard",
         year=2018,
-        identifier="PMC7883933",
+        identifier="ASME V&V 40-2018",
         domain="vvuq_credibility",
         key_parameters=(
             "Risk-informed credibility protocol separating Code Verification (RK45 order & conservation), "
             "Calculation Verification, Validation against domain comparators, and UQ calibration."
         ),
-        url="https://pmc.ncbi.nlm.nih.gov/articles/PMC7883933/",
+        url=(
+            "https://www.asme.org/codes-standards/find-codes-standards/assessing-credibility-of-"
+            "computational-modeling-through-verification-and-validation-application-to-medical-devices"
+        ),
     ),
     "gneiting_raftery_2007_crps": MedicalReference(
         ref_id="gneiting_raftery_2007_crps",

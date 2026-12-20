@@ -132,7 +132,7 @@ class AHACKMStageAssessment:
     stage_label: str
     active_drivers: tuple[str, ...]
     asian_adiposity_criteria_applied: bool = True
-    citation_ref_id: str = "khan_2024_prevent_ckm"
+    citation_ref_id: str = "ndumele_2023_ckm"
 
     def to_dict(self) -> dict[str, Any]:
         return {

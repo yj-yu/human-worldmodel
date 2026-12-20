@@ -180,7 +180,7 @@ class PKPDSimulationResult:
     emax_label: str
     trajectory: tuple[PKPDTimepoint, ...]
     clinical_caution_flags: tuple[str, ...] = ()
-    citation_ref_id: str = "cpic_2022_statins"
+    citation_ref_id: str | None = None
     safety_notice: str = PKPD_RESEARCH_NOTICE
 
     def to_dict(self) -> dict[str, Any]:
@@ -330,4 +330,9 @@ class PharmacokineticsEngine:
             emax_label=spec.emax_label,
             trajectory=tuple(points),
             clinical_caution_flags=tuple(caution_flags),
+            citation_ref_id={
+                "caffeine": "grzegorzewski_2021_caffeine",
+                "atorvastatin": "cpic_2022_statins",
+                "rosuvastatin": "cpic_2022_statins",
+            }.get(compound_id),
         )
