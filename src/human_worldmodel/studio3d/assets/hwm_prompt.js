@@ -123,6 +123,8 @@
     ['breaths', /호흡|숨|breath/],
     ['water', /수분|탈수|hydration|fluid balance/],
     ['sweat', /땀|sweat/],
+    ['evap', /열\s*균형|증발\s*(?:필요|요구)|냉각\s*필요|heat balance|cooling demand/],
+    ['ceiling', /증발\s*(?:한도|한계)|냉각\s*한도|cooling limit|evaporative capacity/],
     ['insulin', /인슐린|insulin/],
     ['flow', /심박출량|cardiac output/],
     ['energy', /칼로리|소모|열량|kcal|calories/],
@@ -153,6 +155,16 @@
       }
     }
     const n = (m) => Number(m[1]);
+    claim(
+      /(?:상대\s*습도|습도|(?:relative\s+)?humidity|rh)\s*(?:of\s*|[:=]\s*)?(\d+(?:\.\d+)?)\s*%|(\d+(?:\.\d+)?)\s*%\s*(?:상대\s*습도|습도|(?:relative\s+)?humidity|rh)/g,
+      'humidity',
+      (m) => Number(m[1] || m[2]),
+    );
+    claim(
+      /(?:풍속\s*)?초속\s*(\d+(?:\.\d+)?)\s*(?:미터|m(?![a-z]))?|(\d+(?:\.\d+)?)\s*(?:m\s*\/\s*s(?:ec)?(?![a-z])|미터\s*\/\s*초)/g,
+      'air',
+      (m) => Number(m[1] || m[2]),
+    );
     claim(
       /(?<!\d)(오전|오후|아침|저녁|밤|새벽|점심)?\s*(\d{1,2})\s*(?::(\d{2})|시(?!간|속)(?:\s*(\d{1,2})\s*분)?|(?=\s*(?:am|pm)\b))\s*(am|pm)?/g,
       'clock',
@@ -310,6 +322,8 @@
       effort: ['stress'],
       met: ['lift'],
       temp: ['heat'],
+      humidity: ['heat'],
+      air: ['heat'],
       minutes: ['walk', 'run', 'cycle', 'lift', 'stress', 'sleep', 'heat'],
     };
     for (const q of values) {
@@ -449,6 +463,8 @@
       gi: f.gi,
       grade: f.grade,
       rpm: f.rpm,
+      humidity: f.humidity,
+      air: f.air,
       protein: f.protein,
       fat: f.fat,
       fiber: f.fiber,
@@ -472,6 +488,8 @@
         (/(?:경사|오르막|incline|grade|slope|uphill)/.test(text) && !values.some((q) => q.type === 'grade'))
       )
         return fail('grade');
+      if (values.some((q) => q.type === 'humidity' || q.type === 'air') && !values.some((q) => q.type === 'temp'))
+        return fail(values.some((q) => q.type === 'humidity') ? 'humidity' : 'air');
       const tokens = mentions(text, values);
       let start = options.start ?? 480;
       const after = options.after ?? 0;
@@ -533,17 +551,19 @@
       const events = D.check(result.map((x) => x.event));
       const focus =
         focusWords.find(([, re]) => re.test(text))?.[0] ??
-        (events.some((e) => e.kind === 'meal')
-          ? 'glucose'
-          : events.some((e) => e.kind === 'ergometer')
-            ? 'oxygen'
-            : events.some((e) => D.events[e.kind].exercise || e.kind === 'stress')
-              ? 'hr'
-              : events.some((e) => e.kind === 'coffee')
-                ? 'caffeine'
-                : events.some((e) => e.kind === 'water' || e.kind === 'heat')
-                  ? 'water'
-                  : 'pressure');
+        (events.some((e) => e.kind === 'heat' && (e.humidity != null || e.air != null))
+          ? 'ceiling'
+          : events.some((e) => e.kind === 'meal')
+            ? 'glucose'
+            : events.some((e) => e.kind === 'ergometer')
+              ? 'oxygen'
+              : events.some((e) => D.events[e.kind].exercise || e.kind === 'stress')
+                ? 'hr'
+                : events.some((e) => e.kind === 'coffee')
+                  ? 'caffeine'
+                  : events.some((e) => e.kind === 'water' || e.kind === 'heat')
+                    ? 'water'
+                    : 'pressure');
       return { ok: true, events, start, focus, assumptions: result.map((x) => x.assumptions) };
     } catch (error) {
       if (error instanceof RangeError) return fail(error.message);

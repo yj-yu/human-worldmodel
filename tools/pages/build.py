@@ -90,7 +90,7 @@ def geometry_pages(assets: Path, key: str, data: bytes, source: bytes) -> list[d
 # canonical URL and the reviewed render out of the offline snapshot.
 SITE = "https://yj-yu.github.io/human-worldmodel/"
 TITLE = "Human Worldmodel · 3D 전신 시뮬레이터"
-DESCRIPTION = "식사와 운동, 수면을 문장으로 입력하고 8개 해부 레이어와 12개 지표에서 시간에 따른 변화를 비교하세요. 가상 성인 기반 시뮬레이션입니다."
+DESCRIPTION = "식사와 운동, 수면을 문장으로 입력하고 8개 해부 레이어와 14개 지표에서 시간에 따른 변화를 비교하세요. 가상 성인 기반 시뮬레이션입니다."
 MARK = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
     '<rect width="32" height="32" rx="7" fill="#0a141c"/>'

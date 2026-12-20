@@ -40,6 +40,8 @@
     <p>${t('음영은 24가지 매개변수 변경과 기본 실행의 최솟값–최댓값입니다. 통계적 신뢰구간이나 개인의 정상 범위로 해석할 수 없습니다. 나이는 18–80세 범위이며, 임신·질환·약물의 효과는 적용하지 않습니다.', 'Shading spans the nominal trajectory and 24 parameter perturbations. It has no confidence level or clinical interpretation. Ages 18–80 only. Pregnancy, illness and medication effects are outside scope.')}</p>
     <details><summary>${t('논문과 공개 데이터 출처', 'Papers and public data')}</summary>
       <ul class="w-citations">
+        <li>Cramer &amp; Jay 2019 · DOI 10.1152/japplphysiol.00191.2018 · ${t('열 교환 계산식', 'Partitional calorimetry')}</li>
+        <li>Peel et al. 2022 · DOI 10.1371/journal.pone.0278652 · CC BY 4.0 · ${t('S1 데이터 재분석', 'S1 Data reanalysis')}</li>
         <li>Jang et al. 2019 · DOI 10.3390/jcm8122191 · CC BY 4.0 · ${t('한국 성인 체력 표 2 재구성', 'adapted KISS FitS Table 2')}</li>
         <li>Formenti et al. 2015 · DOI 10.14814/phy2.12500 · ${t('자전거 출력·회전수', 'Cycling power and cadence')}</li>
         <li>Crouter et al. 2019 · DOI 10.1371/journal.pone.0226290 · CC BY 4.0 · ${t('S1 재분석', 'S1 reanalysis')}</li>
@@ -694,6 +696,7 @@
         a.replay(workload);
       } else if (active === 'evidence' && k.startsWith('study-')) studies.command(k, dialog);
       else if (k.startsWith('add-')) a.add(k.slice(4));
+      else if (k === 'heat-chart') open('graph');
       else if (k === 'graph' || k === 'effects' || k === 'model') open(k);
       else if (k.startsWith('model-')) modelAction(k.slice(6));
       else if (k === 'review-save') {

@@ -131,3 +131,20 @@ def test_fitness_extraction_validates_source_and_rows(tmp_path: Path) -> None:
     for cell in ("42.3", "12 ± 0", "nan ± 4", "35 ± inf"):
         with pytest.raises(ValueError):
             value(cell, "16")
+
+
+def test_chamber_retains_both_visits_and_excludes_incomplete_workloads() -> None:
+    module = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/evidence/heat.py"))
+    row = [1, 170, 65] + [1] * 97
+    row[54:60] = [50, 55, 70, 72, 90, 100]
+    row[75:81] = [300, 301, 350, 351, 400, 401]
+    pairs = module["visits"](tuple(row))
+    assert [inputs["power"] for inputs, _ in pairs] == [[50, 70, 90], [55, 72, 100]]
+    assert [obs["required"] for _, obs in pairs] == [[300, 350, 400], [301, 351, 401]]
+    assert all("required" not in inputs for inputs, _ in pairs)
+    row[59] = 49
+    assert module["visits"](tuple(row)) == []
+    row[59] = None
+    assert module["visits"](tuple(row)) == []
+    pytest.importorskip("numpy")
+    assert module["interval"]([-5, -5, -5]) == [-5, -5]

@@ -4,6 +4,7 @@
 // Crouter et al., 10.1371/journal.pone.0226290 and Schantz et al.,
 // 10.1371/journal.pone.0219741 (CC BY 4.0, adapted tables and analyses).
 // Jang et al., 10.3390/jcm8122191 (CC BY 4.0, adapted Table 2).
+// Peel et al., 10.1371/journal.pone.0278652 (CC BY 4.0, S1 Data, reanalysis).
 // PhysioNet CGMacros. See tools/evidence/README.md for credits and methods.
 globalThis.HWMStudio.Studies = Object.freeze({
   "treadmill": {
@@ -700,6 +701,123 @@ globalThis.HWMStudio.Studies = Object.freeze({
       }
     }
   ],
+  "heat": {
+    "n": 9,
+    "sessions": 18,
+    "stages": [
+      {
+        "temperature": 37.71,
+        "humidity": 23.89,
+        "sweat": {
+          "observed": 111.1111,
+          "model": 81.4364,
+          "bias": -29.6748,
+          "mae": 52.3174
+        }
+      },
+      {
+        "temperature": 37.62,
+        "humidity": 27.98,
+        "sweat": {
+          "observed": 366.6667,
+          "model": 542.6264,
+          "bias": 175.9598,
+          "mae": 175.9598
+        },
+        "power": 59.67,
+        "required": {
+          "observed": 374.9012,
+          "model": 384.9713,
+          "bias": 10.0702,
+          "mae": 16.3526
+        },
+        "capacity": 401.02
+      },
+      {
+        "temperature": 37.71,
+        "humidity": 29.51,
+        "sweat": {
+          "observed": 438.8889,
+          "model": 593.458,
+          "bias": 154.5691,
+          "mae": 161.3924
+        },
+        "power": 80.44,
+        "required": {
+          "observed": 466.1678,
+          "model": 437.8852,
+          "bias": -28.2826,
+          "mae": 30.4139
+        },
+        "capacity": 388.79
+      },
+      {
+        "temperature": 37.72,
+        "humidity": 30.19,
+        "sweat": {
+          "observed": 530.5556,
+          "model": 635.9053,
+          "bias": 105.3497,
+          "mae": 111.0079
+        },
+        "power": 99.22,
+        "required": {
+          "observed": 547.5973,
+          "model": 484.3277,
+          "bias": -63.2695,
+          "mae": 63.2695
+        },
+        "capacity": 383.6
+      }
+    ],
+    "required": {
+      "observed": 462.8888,
+      "model": 435.7281,
+      "bias": -27.1607,
+      "mae": 36.6787
+    },
+    "unadjusted": {
+      "observed": 462.8888,
+      "model": 399.4515,
+      "bias": -63.4373,
+      "mae": 63.9039
+    },
+    "paired": -27.2252,
+    "interval": [
+      -34.6864,
+      -20.4467
+    ],
+    "oxygen": {
+      "observed": 1.6002,
+      "model": 1.4026,
+      "bias": -0.1976,
+      "mae": 0.2
+    },
+    "generated": {
+      "observed": 472.3339,
+      "model": 399.4515,
+      "bias": -72.8824,
+      "mae": 73.7182
+    },
+    "sweat": {
+      "observed": 361.8056,
+      "model": 463.3565,
+      "bias": 101.551,
+      "mae": 125.1694
+    },
+    "exerciseSweat": {
+      "observed": 445.3704,
+      "model": 590.6632,
+      "bias": 145.2929,
+      "mae": 149.4533
+    },
+    "totalSweat": {
+      "observed": 1447.2222,
+      "model": 1853.4261,
+      "bias": 406.2039,
+      "mae": 418.8872
+    }
+  },
   "exercise": {
     "walk": {
       "participants": 8,

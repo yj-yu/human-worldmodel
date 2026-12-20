@@ -6,7 +6,7 @@
   const D = S.Dynamics,
     V = S.WorldView,
     { btn, icon } = V,
-    { treadmill: cvx, meal, external, gas, exercise, ergometer } = S.Studies;
+    { treadmill: cvx, meal, external, gas, exercise, ergometer, heat } = S.Studies;
   const digits = (n) => n.toFixed(2).replace('-', '−');
   const signed = (n) => (n > 0 ? '+' : '') + digits(n);
   const pct = (n, d) => Number(((100 * n) / d).toFixed(1)) + '%';
@@ -31,17 +31,21 @@
       meal: t('식후 혈당', 'Glucose'),
       activity: t('운동별', 'Activity'),
       bike: t('자전거', 'Cycling'),
+      heat: t('더위', 'Heat'),
     };
     let cadence = false,
       power = 100,
       measure = 'demand';
-    let view = cycling
-      ? 'bike'
-      : ['glucose', 'insulin', 'gut'].includes(metric)
-        ? 'meal'
-        : ['breaths', 'oxygen'].includes(metric)
-          ? 'gas'
-          : 'pulse';
+    let showSweat = false;
+    let view = ['evap', 'ceiling', 'sweat'].includes(metric)
+      ? 'heat'
+      : cycling
+        ? 'bike'
+        : ['glucose', 'insulin', 'gut'].includes(metric)
+          ? 'meal'
+          : ['breaths', 'oxygen'].includes(metric)
+            ? 'gas'
+            : 'pulse';
     const cohorts = { ...meal, ...external };
     const breakfasts = {
       all: t('전체', 'All'),
@@ -299,6 +303,49 @@
       ]);
     }
 
+    function chamberData() {
+      const k = showSweat ? 'sweat' : 'required';
+      const from = showSweat ? 0 : 1;
+      const rows = heat.stages.slice(from);
+      const stat = heat[k];
+      const study = t('연구', 'Study'),
+        model = t('모의', 'Model');
+      const units = showSweat ? 'mL' : 'W';
+      const condition = (i) => mins((i + from) * 30 + '–' + (i + from + 1) * 30);
+      const s = heat.totalSweat;
+      return (
+        label(
+          t('고온 환경에서 자전거 타기', 'Cycling in a hot chamber'),
+          people(heat.n) + ' · ' + heat.sessions + t('회 실험', ' visits'),
+        ) +
+        `<div class="w-study-switch">
+        ${chip('heat-flux', t('증발 냉각 필요량', 'Cooling demand'), !showSweat)}
+        ${chip('heat-loss', t('땀 손실 추정', 'Sweat loss'), showSweat)}</div>
+        <p>${showSweat ? t('실험의 체중 변화 기반 손실량(g)을 1 g ≈ 1 mL로 두고, 모형의 구간별 추가 발한량과 대조했습니다.', 'Compared changes in body mass in grams (1 g ≈ 1 mL) with simulated extra sweat over each interval.') : t('연구진이 호흡가스와 피부 온도 등을 이용해 계산한 필요량을 운동 출력과 환경만으로 추정한 값과 대조했습니다. 두 방법은 일부 공식을 공유합니다.', 'Compared estimates from workload and exposure with study calculations based on gas exchange and skin temperature. Both methods share equations.')}</p>
+        ${key(study + ' · ' + units, model + ' · ' + units)}
+        ${bars(
+          rows.map((r, i) => [
+            condition(i),
+            r[k].observed,
+            r[k].model,
+            r.power ? r.power + ' W' : t('휴식', 'Rest'),
+          ]),
+          true,
+        )}
+        ${stats([
+          ['MAE', digits(stat.mae) + ' ' + units],
+          [t('편향', 'Bias'), signed(stat.bias) + ' ' + units],
+          [t('구간 수', 'Intervals'), String(heat.sessions * rows.length)],
+        ])}
+        ${
+          showSweat
+            ? `<p class="w-notice">${t('2시간 합계의 평균은 연구', 'Two-hour means · study')} ${digits(s.observed)} mL · ${model} ${digits(s.model)} mL · ${t('편향', 'bias')} ${signed(s.bias)} mL. ${t('모형이 과대 추정했습니다. 수분 섭취 기준으로 쓰지 마세요.', 'The model overestimated losses. Do not use for fluid replacement.')}</p>`
+            : `<p>${t('모든 대사열이 증발로 빠져나간다고 가정하면 MAE는', 'Assuming all produced heat had to evaporate gave an MAE of')} ${digits(heat.unadjusted.mae)} W. ${t('두 방법의 MAE 차이', 'Paired MAE change')} ${signed(heat.paired)} W · ${t('참여자 단위 부트스트랩 95% 구간', '95% participant bootstrap interval')} [${heat.interval.map(digits).join(', ')}] W.</p>`
+        }
+        <p>${t('12명 중 두 번 모두 세 단계를 마치고 출력 범위가 맞는 9명입니다. 각 구간의 평균 기온·습도와 기계 출력, 구간 사이 물 200 mL를 현재 설정에 적용해 같은 일정의 22°C 조건과 비교합니다.', '9 of 12 people completed both trials within supported power levels. Replay uses stage means and 200 mL of water between stages with your profile. The reference uses the same activity at 22°C and 50% RH.')}</p>
+        <p class="w-study-source">Peel et al. (2022) · S1 Data · DOI 10.1371/journal.pone.0278652 · CC BY 4.0</p>`
+      );
+    }
     function cyclingData() {
       const groups = `<div class="w-study-switch">
         ${chip('knoxville', t('녹스빌 · 개인별 측정', 'Knoxville · individual'), !cadence)}
@@ -448,6 +495,11 @@
    ${isGas ? '<p class="w-study-source">Molina Arias et al. (2026) · AGH · DOI 10.58032/AGH/D5WLM0 · CC BY 4.0</p>' : '<p class="w-study-source">Reiss &amp; Stricker · PAMAP2 · UCI · DOI 10.24432/C5NW2H</p>'}`;
     }
     function footer() {
+      if (view === 'heat')
+        return (
+          btn('study-apply', t('22°C와 3D 비교', 'Compare with 22°C'), '', 'w-primary w-replay') +
+          btn('dismiss', t('닫기', 'Close'), '', 'w-inline')
+        );
       if (view === 'bike') {
         const title =
           power +
@@ -490,10 +542,11 @@
       return `<div class="w-study-tabs">${Object.entries(choices)
         .map(([k, v]) => chip('tab-' + k, v, view === k))
         .join('')}</div>
-  <section class="w-study" aria-label="${choices[view]}">${view === 'bike' ? cyclingData() : view === 'pulse' ? pulse() : view === 'meal' ? meals() : view === 'trial' ? trial() : paired(view === 'gas')}</section>`;
+  <section class="w-study" aria-label="${choices[view]}">${view === 'heat' ? chamberData() : view === 'bike' ? cyclingData() : view === 'pulse' ? pulse() : view === 'meal' ? meals() : view === 'trial' ? trial() : paired(view === 'gas')}</section>`;
     }
     function command(k, dialog) {
       if (k.startsWith('study-tab-')) view = k.slice(10);
+      else if (k === 'study-heat-loss' || k === 'study-heat-flux') showSweat = k === 'study-heat-loss';
       else if (k.startsWith('study-protocol-')) index = +k.slice(15);
       else if (k === 'study-knoxville' || k === 'study-stockholm') {
         cadence = k === 'study-stockholm';
@@ -530,6 +583,23 @@
       dialog.querySelector('#w-meal-compare').innerHTML = mealPoint();
     }
     function replay() {
+      if (view === 'heat') {
+        const events = [];
+        heat.stages.forEach(({ power, temperature, humidity }, i) => {
+          const at = i * 30;
+          events.push(D.makeEvent('heat', at, { amount: temperature, duration: 30, humidity, air: 1 }));
+          if (i) {
+            events.push(D.makeEvent('ergometer', at, { amount: power, duration: 30 }));
+            events.push(D.makeEvent('water', at, { amount: 200 }));
+          }
+        });
+        return {
+          events,
+          pinned: events.filter((e) => e.kind !== 'heat').map((e) => ({ ...e })),
+          signal: showSweat ? 'sweat' : 'evap',
+          chamber: true,
+        };
+      }
       if (view === 'bike') {
         const base = D.makeEvent('ergometer', 0, { amount: power, duration: 6 });
         return {

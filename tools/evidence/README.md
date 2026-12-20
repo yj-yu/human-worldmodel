@@ -251,6 +251,30 @@ Protocol recorded before scoring. We inspected design, ranges, missingness and u
 - Primary outcome is absolute error in **required evaporative cooling** (Ereq, W) over the three exercise stages, each day. Compare the production heat-balance routine at each stage to the study's partitional calorimetry calculation. This comparison shares equations. Participants' measured oxygen, skin temperature, respiratory exchange and derived heat requirement never drive the simulation. Also show the error if all predicted metabolic heat were assigned to evaporation. Use paired participant bootstrap intervals for the MAE difference, 10,000 resamples with seed 20261220. Average the six stage errors within person before resampling.
 - Report oxygen consumption (L/min) and metabolic heat (W) separately. As a diagnostic, compare body mass loss (g) over each 30-min interval with the existing simulated extra sweating (mL), approximating 1 g/mL. Include two visits and all four intervals, report rest separately, and report total absolute error over the entire visit separately. Distinguish this from the steady evaporation requirement. Include the specified 200 mL drinks between intervals. Do not infer hydration, core temperature or heat tolerance.
 
+### Results in the 9-person chamber subset
+
+The [pre-scoring commit](https://github.com/yj-yu/human-worldmodel/commit/32c9b3218eb1a226d9c2ab990b653a5bda2f7ecc) records the comparison and the solver. Reproduce the results with [heat.py](heat.py).
+
+```sh
+curl --fail --location --output "$work/sweat.xlsx" 'https://pmc-oa-opendata.s3.amazonaws.com/PMC9714830.1/pone.0278652.s003.xlsx'
+"$work/env/bin/python" tools/evidence/heat.py "$work/sweat.xlsx"
+```
+
+| Measure | Study mean | Model mean | Mean error | MAE |
+|---|---:|---:|---:|---:|
+| Oxygen consumption, 54 stages (L/min) | 1.600 | 1.403 | −0.198 | 0.200 |
+| Metabolic heat, 54 stages (W) | 472.33 | 399.45 | −72.88 | 73.72 |
+| Ereq using metabolic heat alone (W) | 462.89 | 399.45 | −63.44 | 63.90 |
+| Ereq using heat balance (W) | 462.89 | 435.73 | −27.16 | 36.68 |
+| Extra sweat vs mass loss, 18 rests (mL) | 111.11 | 81.44 | −29.67 | 52.32 |
+| Extra sweat vs mass loss, 54 exercise intervals (mL) | 445.37 | 590.66 | +145.29 | 149.45 |
+| Extra sweat vs mass loss, all 72 intervals (mL) | 361.81 | 463.36 | +101.55 | 125.17 |
+| Two-hour total, 18 visits (mL) | 1,447.22 | 1,853.43 | +406.20 | 418.89 |
+
+The paired change in Ereq MAE was −27.23 W (95% participant bootstrap interval −34.69 to −20.45 W). At the highest workload the mean error was −63.27 W. Some errors cancel. The model underestimates metabolic heat while using a fixed mean skin temperature at all stages. The 50 g scale resolution and short intervals limit individual comparisons. Body mass loss can include respiratory and metabolic effects. Model sweat is incremental and highly uncertain. The Ereq agreement demonstrates neither accurate fluid-loss prediction nor the ability to predict core temperature.
+
+The interactive replay uses arithmetic mean temperature, RH and power for each stage, 1 m/s air speed and the current profile. The reference retains all activity and drinks at 22°C, 50% RH, 1 m/s. A trajectory computed for average inputs can differ from the published panel, which averages the individual simulations.
+
 ## Interactive aggregate views
 
 The **Public data** panel reads [hwm_studies.js](../../src/human_worldmodel/studio3d/assets/hwm_studies.js). Recompute all comparisons and check the embedded values with the verified inputs described above.
@@ -258,7 +282,8 @@ The **Public data** panel reads [hwm_studies.js](../../src/human_worldmodel/stud
 ```sh
 "$work/env/bin/python" tools/evidence/studies.py --cvx "$work" --agh "$work/agh" \
     --pamap "$work/pamap.zip" --cgmacros "$work/CGMacros_dateshifted365.zip" --hall "$work/hall-s6.tsv" \
-    --knoxville "$work/cosmed.xlsx" --stockholm "$work/stockholm.xml" --korea "$work/korea.xml" --check
+    --knoxville "$work/cosmed.xlsx" --stockholm "$work/stockholm.xml" --korea "$work/korea.xml" \
+    --peel "$work/sweat.xlsx" --check
 ```
 
 Omit `--check` only to regenerate the summaries after a reviewed model or dataset change. Calculations run locally and the resulting asset contains only group-level statistics. The UI loads no source archives.

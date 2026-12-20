@@ -313,6 +313,35 @@ function matches(prompt, expected, focus, start = 480) {
   assert.equal(result.assumptions.length, expected.length);
   assert.ok(!JSON.stringify(result).includes(prompt), 'No raw prompt in plan');
 }
+matches(
+  '기온 35도 습도 75% 풍속 1.5m/s에서 실내 자전거 100W로 30분',
+  [e('heat', 0, {amount:35, duration:30, humidity:75, air:1.5}), e('ergometer',0,{amount:100,duration:30})],
+  'ceiling',
+);
+matches(
+  'cycle at 100 watts for 20 minutes in 33°C, 60% RH with 1 m/s air speed',
+  [e('ergometer', 0, {amount:100}), e('heat', 0, {amount:33,duration:20,humidity:60,air:1})],
+  'ceiling',
+);
+matches(
+  '30분간 기온 30도 습도 90%에서 경사 5%로 시속 4km 걷기',
+  [e('heat',0,{amount:30,humidity:90,duration:30}), e('walk',0,{grade:5,amount:4})],
+  'ceiling',
+);
+for(const prompt of ['습도 95%로 30분 걷기','35°C 101% RH','32도 풍속 7m/s','35도 습도 40% 습도 50%']){
+  assert.equal(parse(prompt).ok, false, prompt);
+}
+const chilly=D.plan(p,[e('heat',0,{amount:20})]);
+assert.ok(chilly.data.sweat.every(x=>x===0));
+for(let minute=0;minute<=climateRun.n;minute++){
+  const h=D.thermalAt(climateRun,minute);
+  eq(climateRun.data.evap[minute],h.required);
+  eq(climateRun.data.ceiling[minute],h.capacity);
+}
+const humid=D.compare(p,[{...climate,humidity:95},watts],[{...climate,humidity:15},watts]);
+assert.ok(humid.effects.ceiling.delta<0 && humid.effects.evap.delta>0);
+assert.ok(humid.current.flags.includes('evaporation'));
+eq(humid.effects.sweat.delta,0);
 const composition = e('meal', 0, { amount: 60, fat: 15, protein: 20, fiber: 5 });
 matches(
   '탄수화물 60g 단백질 20g 지방 15g 식이섬유 5g 먹고 30분 후 20분 산책',

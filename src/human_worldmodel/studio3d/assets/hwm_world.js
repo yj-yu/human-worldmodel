@@ -74,6 +74,14 @@
         '수치와 단위를 확인하세요. 예를 들어 속도는 km/h, 물은 mL로 적습니다.',
         'Check each amount and unit. Use km/h for speed and mL for water.',
       ),
+      humidity: t(
+        '기온과 함께 상대습도를 0–100%로 입력하세요.',
+        'Use a temperature and 0–100% relative humidity.',
+      ),
+      air: t(
+        '기온과 함께 풍속을 0.1–4 m/s로 입력하세요.',
+        'Include a temperature and air speed from 0.1 to 4 m/s.',
+      ),
       rpm: t('실내 자전거 회전수는 50–110 rpm입니다.', 'Use 50–110 rpm on the cycle ergometer.'),
       wattsRequired: t(
         '페달 회전수와 함께 출력도 입력하세요. 예를 들어 실내 자전거 100W 80rpm입니다.',
@@ -123,6 +131,10 @@
   function flags(l, keys) {
     const { t } = l;
     const messages = {
+      evaporation: t(
+        '일부 구간에서 필요한 냉각량이 이론상 증발 한도를 넘습니다. 심부 체온과 운동 안전성은 판단할 수 없습니다.',
+        'Cooling demand exceeds the theoretical evaporation limit during part of this run. Core temperature and safety are unknown.',
+      ),
       capacity: t(
         '요구 강도가 설정한 운동 능력보다 커 계산에 상한을 적용했습니다.',
         'Demand exceeded modeled exercise capacity and was capped.',
@@ -191,7 +203,8 @@
         ${btn('impact', t('기준과 차이가 가장 큰 시점', 'Largest absolute change'), t('최대 차이', 'Max change') + ' <b>' + difference(k, effects[k].delta) + '</b> ' + l.at(current.start, effects[k].impact), 'w-peak')}
         ${btn('peak', t('가장 높은 시점', 'Peak value'), t('최고', 'Peak') + ' <b>' + value(k, current.data[k][peak]) + '</b> ' + l.at(base.start, peak), 'w-peak')}
       </div>
-      </div>`;
+      </div>
+      ${['evap', 'ceiling', 'sweat'].includes(k) ? (big ? '<div data-thermal="full"></div>' : btn('heat-chart', t('열 균형 보기', 'Show heat balance'), '<div data-thermal="summary"></div>', 'w-thermal')) : ''}`;
   }
   function metricRow(k, st) {
     const { l, result } = st;
@@ -203,7 +216,7 @@
   function listMarkup(st) {
     const { t } = st.l;
     return (
-      `<div class="w-row w-head"><h2>${t('전신 지표', 'All metrics')}<small>12</small></h2>${btn('effects', t('영향 분석', 'Contributions'), icon('sliders', 14) + t('영향 분석', 'Contributions'), 'w-text-button')}</div>` +
+      `<div class="w-row w-head"><h2>${t('전신 지표', 'All metrics')}<small>${metrics.length}</small></h2>${btn('effects', t('영향 분석', 'Contributions'), icon('sliders', 14) + t('영향 분석', 'Contributions'), 'w-text-button')}</div>` +
       metrics.map((k) => metricRow(k, st)).join('')
     );
   }
@@ -274,6 +287,7 @@
       ${'grade' in e ? rangeInput('grade', t('오르막 경사', 'Uphill grade'), D.grade, Number(e.grade.toFixed(2))) : ''}
       ${e.duration ? rangeInput('duration', t('지속 시간', 'Duration'), { min: 1, max: D.maxDuration(e.kind) }, e.duration, t('분', 'min')) : ''}
       ${e.kind === 'ergometer' ? pedaling(e, t) : ''}
+      ${e.kind === 'heat' ? rangeInput('humidity', t('상대습도', 'Relative humidity'), D.climate.humidity, e.humidity ?? D.climate.humidity.value) + rangeInput('air', t('풍속', 'Air speed'), D.climate.air, e.air ?? D.climate.air.value) + `<small>${t('습도와 풍속은 증발 냉각 계산에만 반영됩니다.', 'Humidity and air speed affect cooling estimates only.')}</small>` : ''}
       ${e.kind === 'meal' ? rangeInput('gi', t('혈당지수', 'Glycemic index'), { min: 35, max: 100 }, Math.round(e.gi * 100), 'GI') + ingredients(e, l) : ''}
       <p class="w-invalid" role="status" hidden></p>
     </div>`;
@@ -479,6 +493,13 @@
         );
         n.setAttribute('aria-pressed', String(n.dataset.w === 'metric-' + st.metric));
       }
+      for (const container of host.querySelectorAll('[data-thermal]')) {
+        const next = V.heatReadout(st, container.dataset.thermal === 'full');
+        if (container.hwmHeat !== next) {
+          container.hwmHeat = next;
+          container.innerHTML = next;
+        }
+      }
       $('now').textContent = st.l.at(current.start, m);
       $('elapsed').textContent = '+' + m + t('분', ' min');
       V.updateCursors(host, st.l, current, m);
@@ -623,7 +644,22 @@
         st.referenceBreath = st.breath;
       }
       st.contributions = null;
-      if (automatic) st.minute = result.effects[st.metric].impact;
+      if (automatic) {
+        st.minute = result.effects[st.metric].impact;
+        // A thermal step can peak at the very first instant. Show a point
+        // inside that same plateau so slower signals also have time to react.
+        if (st.metric === 'evap' || st.metric === 'ceiling') {
+          const first = st.minute,
+            { current, base } = result;
+          let last = first;
+          const steady = (i) =>
+            [current, base].every((run) =>
+              ['evap', 'ceiling'].every((k) => run.data[k][i] === run.data[k][first]),
+            );
+          while (last < current.n && steady(last + 1)) last++;
+          if (result.effects[st.metric].delta !== 0) st.minute = Math.round((first + last) / 2);
+        }
+      }
       st.minute = clip(st.minute, 0, result.current.n);
       heading();
       safety();
@@ -639,7 +675,7 @@
     }
     // A public trial supplies workload only. Keep the profile, private points
     // and prompt untouched, and preserve the previous pair for Undo.
-    function replay({ events, pinned, cooldown = false, signal }) {
+    function replay({ events, pinned, cooldown = false, signal, chamber = false }) {
       const cycling = events[0].kind === 'ergometer';
       const meal = events[0].kind === 'meal';
       remember();
@@ -648,17 +684,18 @@
         events,
         pinned,
         referencePerson: null,
-        shortRun: !meal,
+        shortRun: !meal && !chamber,
         example: null,
         editing: -1,
         assumed: [],
-        minute: cycling ? 6 : meal ? 45 : cooldown ? 10 : 8,
-        metric: cycling ? signal : meal ? 'glucose' : 'hr',
+        minute: chamber ? (signal === 'sweat' ? 120 : 105) : cycling ? 6 : meal ? 45 : cooldown ? 10 : 8,
+        metric: cycling || chamber ? signal : meal ? 'glucose' : 'hr',
         focus: -1,
         part: null,
         tall: false,
         expanded: false,
       });
+      if (chamber && !st.pair) stage.command('pair');
       compute();
       tab(compact.matches ? 'results' : 'entry');
     }
@@ -788,12 +825,15 @@
         const note = query(entry, '.w-assumed');
         if (note) note.textContent = assumption(st.assumed[index], old.kind, st.l);
       }
-      const metric = topics[next.kind];
+      const metric = key === 'humidity' || key === 'air' ? 'ceiling' : topics[next.kind];
       st.metric = metric;
       const elapsed = st.minute - old.at;
-      const seen = elapsed > 0 && elapsed <= (old.duration || 135);
+      const heat = next.kind === 'heat';
+      const seen = heat
+        ? elapsed >= 0 && elapsed < next.duration
+        : elapsed > 0 && elapsed <= (old.duration || 135);
       const focusAt = next.duration
-        ? Math.min(next.duration, Math.max(1, Math.round(next.duration * 0.65)))
+        ? Math.min(next.duration - Number(heat), Math.max(1, Math.round(next.duration * 0.65)))
         : next.kind === 'meal' || next.kind === 'coffee'
           ? 60
           : next.kind === 'sleep'

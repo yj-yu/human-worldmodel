@@ -48,7 +48,7 @@
     coffee: range(1, 300, 100, 'mg'),
     sleep: range(0, 12, 8, 'h', 0.1),
     stress: { ...range(1, 10, 6, '/10'), duration: 30 },
-    heat: { ...range(25, 42, 32, '°C', 0.1), duration: 60 },
+    heat: { ...range(20, 42, 32, '°C', 0.1), duration: 60 },
   };
   const metrics = {
     hr: ['bpm', 0],
@@ -63,6 +63,8 @@
     caffeine: ['mg/L', 2],
     pressure: ['%', 0],
     sweat: ['mL', 0],
+    evap: ['W', 0],
+    ceiling: ['W', 0],
   };
   const metricNames = Object.keys(metrics);
   const maxEvents = 16;
@@ -419,13 +421,13 @@
   }
   // A steady workload at the cursor, independent of the cumulative fluid
   // trace. It never consumes a future measurement or infers core temperature.
-  function thermalAt(run, minute) {
+  function thermalAt(run, minute, cost = 1) {
     if (!Number.isInteger(minute) || minute < 0 || minute > run.n) throw new RangeError('time');
     const { mass, height, fitness } = run.person;
     const matches = (e) => e.at <= minute && minute < e.at + e.duration;
     const env = run.events.find((e) => e.kind === 'heat' && matches(e));
     const bout = run.events.find((e) => events[e.kind].exercise && matches(e));
-    const oxygen = bout ? demand(bout, mass) : 3.5;
+    const oxygen = bout ? 3.5 + (demand(bout, mass) - 3.5) * cost : 3.5;
     const achieved = Math.min(oxygen, 3.5 + 0.95 * (fitness - 3.5));
     const metabolic = (achieved * mass * 20.5) / 60;
     // Reduce external work proportionally when activity demand is capped.
@@ -474,6 +476,21 @@
         const bout = { ...e, reserve, intensity: (reserve * capacity + 3.5) / fitness };
         return { ...bout, pulseTarget: pulseTarget(person, bout, hrMax, v.cost ?? 1, walkAdjustment) };
       });
+    // Fluxes describe the environment and steady work imposed during
+    // [minute,minute+1). They change only at exposure or workload boundaries.
+    const boundaries = new Set([0, n + 1]);
+    for (const e of [...hot, ...bouts]) {
+      boundaries.add(e.at);
+      boundaries.add(e.at + e.duration);
+    }
+    const changes = Array.from(boundaries).sort((a, b) => a - b);
+    for (let i = 0; i < changes.length - 1; i++) {
+      const t = changes[i];
+      const heat = thermalAt({ person, events: list, n }, t, v.cost);
+      data.evap.fill(heat.required, t, changes[i + 1]);
+      data.ceiling.fill(heat.capacity, t, changes[i + 1]);
+      if (heat.required > heat.capacity) flags.add('evaporation');
+    }
     if (hours < 3 || hours > 10) flags.add('sleep');
     if (list.some((e) => e.at + (e.duration || 0) + 120 > n)) flags.add('tail');
     if (coffee.reduce((m, e) => m + e.amount, 0) > 400 || drinks.reduce((m, e) => m + e.amount, 0) > 4000)
@@ -516,7 +533,7 @@
       walkingBreaths = approach(walkingBreaths, (v.walkBreaths ?? 4) * walking, walking ? 0.5 : 1.2);
       stimulus = approach(stimulus, (active(tension, t)?.amount || 0) / 10, active(tension, t) ? 2 : 12);
       const temp = active(hot, t)?.amount ?? 22;
-      warmth = approach(warmth, (temp - 22) / 15, temp > 22 ? 12 : 18);
+      warmth = approach(warmth, positive(temp - 22) / 15, temp > 22 ? 12 : 18);
       for (const e of drinks) if (t === e.at) ingested += e.amount;
       absorbed = approach(absorbed, ingested, 18);
       // Extra sweat only, in mL. The exercise component mirrors

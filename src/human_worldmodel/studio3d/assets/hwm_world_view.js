@@ -84,6 +84,8 @@
     caffeine: pair('카페인 농도', 'Caffeine level'),
     pressure: pair('수면 압력', 'Sleep pressure'),
     sweat: pair('추가 발한량', 'Extra sweat'),
+    evap: pair('증발 냉각 필요량', 'Cooling demand'),
+    ceiling: pair('증발 냉각 한도', 'Cooling limit'),
     meal: pair('탄수화물', 'Carbohydrate'),
     protein: pair('단백질', 'Protein'),
     fat: pair('지방', 'Fat'),
@@ -162,6 +164,14 @@
       '깨어 있는 동안 쌓이는 모의 수면 압력입니다. 집중력이나 피로도를 측정할 수 없습니다.',
       'A relative drive that builds while awake. It cannot establish attention or fatigue.',
     ),
+    evap: pair(
+      '현재 운동을 유지할 때 대사열에서 건조 열교환과 호흡 손실을 뺀 값입니다. 심부 체온을 예측하지 않습니다.',
+      'Steady metabolic heat less dry and respiratory losses at this workload. Core temperature is unknown.',
+    ),
+    ceiling: pair(
+      '피부 34°C, 얇은 운동복과 전신이 젖은 조건에서의 이론상 최대 증발 냉각입니다. 이보다 낮은 강도도 안전을 보장하지 않습니다.',
+      'Maximum evaporative cooling with 34°C skin, light sportswear and fully wet skin. This theoretical limit does not establish safety.',
+    ),
     sweat: pair(
       '운동 및 주변 기온으로 증가한 누적 땀의 양입니다. 습도와 적응 상태는 제외합니다.',
       'Accumulated extra sweat from activity and ambient heat. Humidity and acclimation are omitted.',
@@ -178,6 +188,8 @@
     insulin: '#dbc083',
     water: '#73c9ec',
     sweat: '#70b3df',
+    evap: '#f6a773',
+    ceiling: '#64cfdd',
     caffeine: '#d4b18c',
     gut: '#eaa364',
     pressure: '#c0a6fa',
@@ -195,6 +207,8 @@
     'pressure',
     'sweat',
     'gut',
+    'evap',
+    'ceiling',
   ];
   const scales = {
     hr: 52,
@@ -209,6 +223,8 @@
     gut: 15,
     pressure: 12,
     sweat: 400,
+    evap: 350,
+    ceiling: 350,
   };
   const metricLayer = {
     hr: 6,
@@ -223,6 +239,8 @@
     gut: 4,
     pressure: 3,
     sweat: 0,
+    evap: 0,
+    ceiling: 0,
   };
   const topics = {
     meal: 'glucose',
@@ -234,7 +252,7 @@
     water: 'water',
     coffee: 'caffeine',
     sleep: 'pressure',
-    heat: 'sweat',
+    heat: 'evap',
     stress: 'hr',
   };
   const mini = (n) => String(n).padStart(2, '0');
@@ -271,6 +289,9 @@
       ' ' +
       eUnit(e.kind) +
       (e.rpm ? ' · ' + e.rpm + ' rpm' : '') +
+      (e.kind === 'heat'
+        ? ' · ' + (e.humidity ?? D.climate.humidity.value) + '% RH · ' + (e.air ?? D.climate.air.value) + ' m/s'
+        : '') +
       (e.grade ? ' · ↗ ' + e.grade + '%' : '') +
       (e.duration ? ' · ' + e.duration + t('분', ' min') : '') +
       (e.kind === 'meal'
@@ -437,13 +458,14 @@
     `;
   }
 
-  function series(points, x, y, backward = false) {
+  function series(points, x, y, backward = false, step = false) {
     const segments = [];
     let a, b, c;
     for (let j = 0; j < points.length; j++) {
       const k = backward ? points.length - 1 - j : j;
       c = +y(points[k]).toFixed(2);
       if (j > 1 && a === b && b === c) segments.pop();
+      if (step && j > 0 && b !== c) segments.push(+x(backward ? k + 1 : k).toFixed(2) + ',' + (backward ? c : b));
       segments.push(+x(k).toFixed(2) + ',' + c);
       a = b;
       b = c;
@@ -607,6 +629,36 @@
           : ''
       }`;
   }
+  function heatReadout(st, full) {
+    const { t } = st.l;
+    const a = D.thermalAt(st.result.base, st.minute),
+      b = D.thermalAt(st.result.current, st.minute);
+    const scale = Math.max(1, a.required, a.capacity, b.required, b.capacity);
+    const bar = (v, cls, label) =>
+      `<div class="w-cool-bar ${cls}"><span>${label}</span><i><i style="width:${(v / scale) * 100}%"></i></i><b>${Math.round(v)} W</b></div>`;
+    const pair = (r, label) => `<div class="w-heat-side">
+      <div class="w-thermal-top"><b>${label}</b><span>${r.temperature}°C · ${r.humidity}% RH · ${r.air} m/s</span></div>
+      ${bar(r.required, 'w-demand', t('필요량', 'Needed'))}
+      ${bar(r.capacity, 'w-limit', t('이론 한도', 'Limit'))}
+      ${r.required > r.capacity ? `<b class="w-heat-warning">${t('한도 초과', 'Above limit')} · ${+(r.required - r.capacity).toFixed(1)} W</b>` : ''}
+      </div>`;
+    if (!full) return pair(b, t('증발 냉각', 'Evaporation'));
+    const row = (key, ko, en, unit = 'W') =>
+      `<div><span>${t(ko, en)}</span>${[a, b].map((r) => `<b>${r[key].toFixed(unit === 'm²' ? 2 : 1)} ${unit}</b>`).join('')}</div>`;
+    return `<div class="w-heat-duo">${pair(a, st.referencePerson ? t('설정 A', 'Profile A') : t('기준', 'Reference'))}${pair(b, st.referencePerson ? t('설정 B', 'Profile B') : t('현재 조건', 'Scenario'))}</div>
+      <div class="w-heat-flow">
+        <div><b>${t('열 교환', 'Heat exchange')}</b><span>${t('기준', 'Reference')}</span><span>${t('현재 조건', 'Scenario')}</span></div>
+        ${row('area', '체표면적', 'Body surface area', 'm²')}
+        ${row('metabolic', '대사율', 'Metabolic rate')}
+        ${row('work', '외부 일률', 'External power')}
+        ${row('generated', '열 발생량', 'Heat production')}
+        ${row('dry', '건조 열 손실', 'Dry loss')}
+        ${row('respiratory', '호흡 열 손실', 'Respiratory loss')}
+        ${row('evaporation', '필요 증발량', 'Evaporation needed', 'g/h')}
+      </div>
+      <p>${t('현재 부하를 유지할 때의 열수지입니다. 손실이 음수면 몸이 열을 얻습니다. 피부 34°C, 얇은 운동복과 그늘을 가정합니다. 기온 입력이 없는 구간은 22°C · 50% RH · 1 m/s입니다.', 'Steady heat balance at this workload. Negative losses add heat. Assumes 34°C skin, light sportswear and shade. Without an exposure, air is 22°C at 50% RH and 1 m/s.')}</p>
+      <p>${t('필요 증발량은 냉각에 필요한 물의 양입니다. 땀의 분비량이나 마셔야 할 물의 양과 다릅니다. 전신이 젖었다고 가정한 이론 한도보다 실제 증발은 더 낮을 수 있습니다.', 'Water needed for evaporation differs from sweat secreted or water to drink. Real evaporation can fall below the theoretical ceiling for fully wet skin.')}</p>`;
+  }
   function graph(l, pair, key, points, large = false) {
     const { t, name } = l;
     const { current, base, bands } = pair,
@@ -624,9 +676,10 @@
       height = large ? 205 : 115;
     const x = (i) => (i / n) * width,
       y = (v) => height - ((v - lo) / (hi - lo)) * height;
-    const path = series(values, x, y),
-      ref = series(base.data[key], x, y);
-    const area = series(band.high, x, y) + ' ' + series(band.low, x, y, true);
+    const step = key === 'evap' || key === 'ceiling';
+    const path = series(values, x, y, false, step),
+      ref = series(base.data[key], x, y, false, step);
+    const area = series(band.high, x, y, false, step) + ' ' + series(band.low, x, y, true, step);
     const id = large ? 'w-big-fill' : 'w-fill';
     return `<div class="w-chart ${large ? 'w-large-chart' : ''}" style="--tone:${palette[key]}" data-domain="${lo},${hi},${height}" data-key-plot="${key}">
       <div class="w-plot">
@@ -694,6 +747,7 @@
     difference,
     pairedValues,
     profileChanges,
+    heatReadout,
     unit,
     graph,
     spark,

@@ -355,7 +355,7 @@ def test_whole_body_before_optional_downloads_with_mobile_layers_and_atlas_retur
     assert info["active"] and info["parts"] > 2100 and info["frames"] > 0
     assert info["minute"] == 45 and info["model"] == "idle"
     assert page.locator("#w-pins button:visible").count() == 4
-    assert page.locator("#w-list .w-metric").count() == 12
+    assert page.locator("#w-list .w-metric").count() == 14
     page.click('[data-w=tab-layers]:visible')
     assert page.locator("[data-opacity]").count() == 8
     assert page.evaluate("""() => document.querySelector('#w-surface').getBoundingClientRect().bottom
@@ -628,7 +628,9 @@ def test_peak_report_and_single_event_counterfactual_work_offline(staged_page):
     assert page.locator(".w-brief-button time").count() == 2
     click("report")
     times = page.locator(".w-impact time").all_inner_texts()
-    assert len(times) == 10
+    assert len(times) == 11
+    assert page.locator("[data-w=report-go-evap]").count() == 1
+    assert not page.locator("[data-w=report-go-ceiling]").count()
     assert times == sorted(times)
     assert page.locator(".w-delta-curve").count() == len(times)
     assert "NaN" not in page.inner_html(".w-impact-list")
@@ -653,7 +655,7 @@ def test_peak_report_and_single_event_counterfactual_work_offline(staged_page):
     click("tab-results")
     click("report")
     assert page.locator(".w-impact").count() == 0
-    assert "0/12" in page.inner_text(".w-report-title")
+    assert "0/14" in page.inner_text(".w-report-title")
     click("omit-0")
     click("tab-entry")
     assert "5.5" in page.inner_text("#w-reference")
@@ -911,3 +913,50 @@ def test_compare_profiles_matches_new_events_swaps_inputs_and_restores_history(s
     assert not page.is_visible("#w-pair-head")
     assert page.is_visible("[data-w=unpin]")
     assert "VO₂max" not in page.inner_text("#w-reference")
+
+
+def test_chamber_replay_and_air_controls_change_surface_cooling_only(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base + "#world", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def click(action):
+        page.locator(f'[data-w="{action}"]:visible').first.click()
+
+    page.fill("#w-prompt", "기온 35도 습도 75% 풍속 1.5m/s에서 실내 자전거 100W로 30분")
+    page.press("#w-prompt", "Enter")
+    assert "75% RH" in page.inner_text("#w-events")
+    assert "1.5 m/s" in page.inner_text("#w-events")
+    assert page.evaluate("__HWM_STUDIO_API__.world.diagnostics().metric") == "ceiling"
+    old = page.inner_text("#w-feature .w-limit b")
+    sweat = page.inner_text("#w-list [data-w-read=sweat]")
+    click("edit-0")
+    page.fill("#w-val-humidity", "35")
+    page.wait_for_function("v=>document.querySelector('#w-feature .w-limit b').textContent!==v", arg=old)
+    assert int(page.inner_text("#w-feature .w-limit b").split()[0]) > int(old.split()[0])
+    assert page.inner_text("#w-list [data-w-read=sweat]") == sweat
+    click("evidence")
+    assert "36.68" in page.inner_text("#w-studies")
+    click("study-heat-loss")
+    assert "406.20" in page.inner_text("#w-studies")
+    click("study-heat-flux")
+    click("study-apply")
+    assert page.locator(".w-event").count() == 10
+    assert "37.62" in page.inner_text("#w-events")
+    assert "37.62" not in page.inner_text("#w-reference")
+    assert "105분" in page.inner_text("#w-elapsed")
+    assert float(page.inner_text("#w-pair-change")) > 0
+    click("heat-chart")
+    assert page.locator(".w-heat-duo .w-heat-side").count() == 2
+    assert "37.72°C" in page.inner_text(".w-heat-duo")
+    assert "22°C" in page.inner_text(".w-heat-duo")
+    page.set_viewport_size({"width": 320, "height": 620})
+    assert page.locator(".w-dialog-body").evaluate("n => n.scrollWidth <= n.clientWidth + 1")
+    page.keyboard.press("Escape")
+    click("tab-entry")
+    click("undo")
+    assert page.locator(".w-event").count() == 2
