@@ -1,0 +1,135 @@
+{
+  "source_sha256": "3078cd2996c30e93eb23c8a147a0ac05f7a6ea7970a83764da145972ebf9b2a9",
+  "asset_sha256": "ddda1834cdbba6e0b7f242e1dad678f4008431983d1c3c3392899b763800e58c",
+  "protocol": "42df360",
+  "combined": {
+    "people": 20,
+    "trials": 160,
+    "error_mm": {
+      "200": {
+        "origins": 8170,
+        "hold": 41.91184,
+        "velocity": 28.20949,
+        "clock": 117.79144,
+        "pooled": 54.14298,
+        "action": 48.04343
+      },
+      "500": {
+        "origins": 7690,
+        "hold": 101.78987,
+        "velocity": 113.45155,
+        "clock": 119.62729,
+        "pooled": 102.63542,
+        "action": 88.73187
+      },
+      "1000": {
+        "origins": 6890,
+        "hold": 187.39979,
+        "velocity": 289.90709,
+        "clock": 119.43699,
+        "pooled": 128.42695,
+        "action": 107.63488
+      }
+    },
+    "action_minus_pooled_500ms": {
+      "mean_mm": -13.90354,
+      "interval_mm": [
+        -19.40503,
+        -8.77786
+      ],
+      "smaller_error": 19
+    }
+  },
+  "by_task": {
+    "glass": {
+      "people": 20,
+      "trials": 59,
+      "error_mm": {
+        "200": {
+          "origins": 3125,
+          "hold": 43.98893,
+          "velocity": 27.63336,
+          "clock": 123.93456,
+          "pooled": 50.81566,
+          "action": 48.62537
+        },
+        "500": {
+          "origins": 2948,
+          "hold": 108.07877,
+          "velocity": 113.00305,
+          "clock": 126.90482,
+          "pooled": 95.61229,
+          "action": 93.93608
+        },
+        "1000": {
+          "origins": 2653,
+          "hold": 202.64813,
+          "velocity": 297.14482,
+          "clock": 127.39799,
+          "pooled": 115.23628,
+          "action": 117.5247
+        }
+      }
+    },
+    "cup": {
+      "people": 17,
+      "trials": 45,
+      "error_mm": {
+        "200": {
+          "origins": 2352,
+          "hold": 40.40588,
+          "velocity": 25.06705,
+          "clock": 116.53225,
+          "pooled": 49.67653,
+          "action": 44.52111
+        },
+        "500": {
+          "origins": 2217,
+          "hold": 99.76976,
+          "velocity": 104.45803,
+          "clock": 118.5587,
+          "pooled": 95.39166,
+          "action": 85.95507
+        },
+        "1000": {
+          "origins": 1992,
+          "hold": 191.77124,
+          "velocity": 277.04629,
+          "clock": 117.91703,
+          "pooled": 115.20713,
+          "action": 107.32864
+        }
+      }
+    },
+    "apple": {
+      "people": 20,
+      "trials": 56,
+      "error_mm": {
+        "200": {
+          "origins": 2693,
+          "hold": 41.39933,
+          "velocity": 31.70896,
+          "clock": 117.20708,
+          "pooled": 60.63022,
+          "action": 51.12449
+        },
+        "500": {
+          "origins": 2525,
+          "hold": 98.03651,
+          "velocity": 123.14389,
+          "clock": 118.05714,
+          "pooled": 114.24153,
+          "action": 88.00383
+        },
+        "1000": {
+          "origins": 2245,
+          "hold": 170.38726,
+          "velocity": 296.67553,
+          "clock": 117.75259,
+          "pooled": 150.47749,
+          "action": 102.15313
+        }
+      }
+    }
+  }
+}

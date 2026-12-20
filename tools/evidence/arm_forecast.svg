@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="526" viewBox="0 0 1160 526" role="img" aria-labelledby="title desc">
+<title id="title">U-Limb movement forecasts at half a second</title>
+<desc id="desc">The fitted paths show the largest separation near the mouth. The action model improved the most for a mimed bite. Models were re-fitted without each test participant.</desc>
+<rect width="1160" height="526" fill="#f8fbfd" rx="16"/>
+<g font-family="system-ui, sans-serif">
+<text x="32" y="42" font-size="23" fill="#1c364b" font-weight="650" text-anchor="start">A   Learned wrist paths</text>
+<text x="32" y="69" font-size="15" fill="#577187" font-weight="400" text-anchor="start">Side view · relative to the initial shoulder marker</text>
+<path d="M531 28 L531 492" fill="none" stroke="#d8e5ec" stroke-width="1"/>
+<text x="568" y="42" font-size="23" fill="#1c364b" font-weight="650" text-anchor="start">B   Wrist error at +0.50 s</text>
+<text x="568" y="69" font-size="15" fill="#577187" font-weight="400" text-anchor="start">Leave one person out · mean 3D distance in mm</text>
+<text x="29" y="124" font-size="14" fill="#577187" font-weight="400" text-anchor="start">Up (mm)</text>
+<path d="M74.0 438.0 L74.0 138.7" fill="none" stroke="#d8e5ec" stroke-width="1"/>
+<text x="74.0" y="463" font-size="14" fill="#577187" font-weight="400" text-anchor="middle">0</text>
+<path d="M147.0 438.0 L147.0 138.7" fill="none" stroke="#d8e5ec" stroke-width="1"/>
+<text x="147.0" y="463" font-size="14" fill="#577187" font-weight="400" text-anchor="middle">100</text>
+<path d="M220.0 438.0 L220.0 138.7" fill="none" stroke="#d8e5ec" stroke-width="1"/>
+<text x="220.0" y="463" font-size="14" fill="#577187" font-weight="400" text-anchor="middle">200</text>
+<path d="M293.0 438.0 L293.0 138.7" fill="none" stroke="#d8e5ec" stroke-width="1"/>
+<text x="293.0" y="463" font-size="14" fill="#577187" font-weight="400" text-anchor="middle">300</text>
+<path d="M366.0 438.0 L366.0 138.7" fill="none" stroke="#d8e5ec" stroke-width="1"/>
+<text x="366.0" y="463" font-size="14" fill="#577187" font-weight="400" text-anchor="middle">400</text>
+<path d="M439.0 438.0 L439.0 138.7" fill="none" stroke="#d8e5ec" stroke-width="1"/>
+<text x="439.0" y="463" font-size="14" fill="#577187" font-weight="400" text-anchor="middle">500</text>
+<path d="M74.0 438.0 L453.59999999999997 438.0" fill="none" stroke="#d8e5ec" stroke-width="1"/>
+<text x="62" y="443.0" font-size="14" fill="#577187" font-weight="400" text-anchor="end">-300</text>
+<path d="M74.0 365.0 L453.59999999999997 365.0" fill="none" stroke="#d8e5ec" stroke-width="1"/>
+<text x="62" y="370.0" font-size="14" fill="#577187" font-weight="400" text-anchor="end">-200</text>
+<path d="M74.0 292.0 L453.59999999999997 292.0" fill="none" stroke="#d8e5ec" stroke-width="1"/>
+<text x="62" y="297.0" font-size="14" fill="#577187" font-weight="400" text-anchor="end">-100</text>
+<path d="M74.0 219.0 L453.59999999999997 219.0" fill="none" stroke="#d8e5ec" stroke-width="1"/>
+<text x="62" y="224.0" font-size="14" fill="#577187" font-weight="400" text-anchor="end">0</text>
+<path d="M74.0 146.0 L453.59999999999997 146.0" fill="none" stroke="#d8e5ec" stroke-width="1"/>
+<text x="62" y="151.0" font-size="14" fill="#577187" font-weight="400" text-anchor="end">100</text>
+<text x="271" y="494" font-size="15" fill="#577187" font-weight="400" text-anchor="middle">Forward (mm)</text>
+<path d="M354.2 423.71L354.05 423.4L353.88 422.75L353.89 421.88L354.15 420.69L354.65 418.96L355.41 416.61L356.55 413.76L358.18 410.73L360.36 407.87L363.05 405.52L366.09 403.95L369.26 403.32L372.31 403.62L375.0 404.58L377.13 405.77L378.59 406.68L379.26 406.75L378.96 405.29L377.36 401.58L374.01 395.01L368.4 385.19L360.2 372.12L349.37 356.15L336.28 337.9L321.64 318.25L306.36 298.19L291.28 278.78L277.08 260.89L264.19 245.12L252.87 231.68L243.19 220.45L235.11 211.1L228.52 203.3L223.22 196.75L219.01 191.21L215.65 186.47L212.95 182.37L210.78 178.83L209.07 175.85L207.84 173.48L207.13 171.78L207.03 170.81L207.68 170.62L209.25 171.3L211.91 173.01L215.78 175.91L220.85 180.17L227.05 185.92L234.18 193.22L242.03 202.02" fill="none" stroke="#08776c" stroke-width="3" stroke-linejoin="round"/>
+<path d="M242.03 202.02L250.4 212.11L259.15 223.2L268.2 234.91L277.52 246.93L287.08 259.03L296.82 271.12L306.64 283.17L316.38 295.17L325.87 307.1L334.93 318.93L343.35 330.57L350.88 341.84L357.3 352.47L362.49 362.15L366.48 370.64L369.44 377.83L371.57 383.76L373.09 388.59L374.12 392.54L374.75 395.79L374.98 398.41L374.81 400.42L374.26 401.77L373.37 402.47L372.23 402.63L370.89 402.43L369.39 402.15L367.73 402.13L365.92 402.66L363.95 403.93L361.91 405.87L359.93 408.21L358.19 410.59L356.84 412.73L355.95 414.48L355.46 415.85L355.25 416.89L355.18 417.69L355.15 418.31L355.12 418.81L355.08 419.24L355.01 419.67L354.94 420.13L354.86 420.61L354.82 421.09L354.82 421.55L354.85 421.94L354.92 422.26L354.99 422.52L355.07 422.74" fill="none" stroke="#08776c" stroke-width="3" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<circle cx="354.2" cy="423.71" r="5" fill="#08776c" stroke="#f8fbfd" stroke-width="1.5"/>
+<circle cx="207.68" cy="170.62" r="5" fill="#08776c" stroke="#f8fbfd" stroke-width="1.5"/>
+<path d="M132 109 L157 109" fill="none" stroke="#08776c" stroke-width="3"/>
+<text x="164" y="114" font-size="15" fill="#1c364b" font-weight="400" text-anchor="start">Glass</text>
+<path d="M363.62 423.99L363.76 423.51L363.98 422.27L364.14 420.41L364.3 418.05L364.56 415.34L364.99 412.45L365.61 409.53L366.39 406.71L367.31 404.08L368.39 401.72L369.63 399.73L371.0 398.21L372.37 397.15L373.54 396.41L374.31 395.72L374.49 394.83L373.95 393.54L372.53 391.56L370.0 388.38L366.08 383.25L360.47 375.4L352.96 364.37L343.56 350.28L332.49 333.88L320.2 316.21L307.23 298.34L294.14 281.1L281.4 265.07L269.37 250.58L258.3 237.83L248.33 226.9L239.57 217.71L232.03 210.04L225.62 203.55L220.21 197.86L215.59 192.71L211.62 187.96L208.28 183.69L205.65 180.04L203.86 177.2L202.92 175.35L202.81 174.56L203.47 174.86L204.95 176.2L207.36 178.53L210.84 181.8L215.45 186.01L221.17 191.22L227.92 197.6L235.62 205.33" fill="none" stroke="#3e6fc0" stroke-width="3" stroke-linejoin="round"/>
+<path d="M235.62 205.33L244.19 214.54L253.6 225.18L263.82 237.1L274.82 250.08L286.45 263.91L298.43 278.41L310.38 293.35L321.87 308.43L332.54 323.24L342.07 337.33L350.29 350.31L357.14 361.84L362.66 371.7L367.01 379.77L370.39 386.07L373.01 390.8L375.06 394.28L376.62 396.85L377.71 398.82L378.34 400.37L378.57 401.59L378.51 402.45L378.29 402.89L378.04 402.86L377.81 402.47L377.64 401.96L377.46 401.68L377.19 401.91L376.76 402.78L376.14 404.18L375.4 405.84L374.56 407.5L373.64 409.01L372.62 410.38L371.5 411.73L370.35 413.15L369.25 414.69L368.31 416.28L367.59 417.83L367.13 419.23L366.89 420.4L366.81 421.36L366.82 422.13L366.86 422.74L366.88 423.21L366.88 423.54L366.85 423.76L366.8 423.9L366.74 423.99L366.68 424.03" fill="none" stroke="#3e6fc0" stroke-width="3" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<circle cx="363.62" cy="423.99" r="5" fill="#3e6fc0" stroke="#f8fbfd" stroke-width="1.5"/>
+<circle cx="202.81" cy="174.56" r="5" fill="#3e6fc0" stroke="#f8fbfd" stroke-width="1.5"/>
+<path d="M248 109 L273 109" fill="none" stroke="#3e6fc0" stroke-width="3"/>
+<text x="280" y="114" font-size="15" fill="#1c364b" font-weight="400" text-anchor="start">Cup</text>
+<path d="M351.17 424.02L351.26 423.64L351.62 422.61L352.37 421.02L353.46 418.92L354.79 416.41L356.23 413.6L357.68 410.56L359.09 407.29L360.45 403.79L361.8 400.08L363.18 396.3L364.59 392.57L365.98 388.96L367.19 385.47L368.07 382.12L368.42 378.96L368.1 375.94L366.96 372.89L364.88 369.48L361.79 365.37L357.7 360.25L352.68 353.86L346.76 345.99L339.93 336.55L332.11 325.66L323.28 313.68L313.63 301.24L303.52 289.09L293.51 277.92L284.13 268.23L275.78 260.26L268.62 254.05L262.64 249.44L257.81 246.23L254.16 244.23L251.82 243.26L250.92 243.16L251.49 243.85L253.45 245.29L256.65 247.5L260.95 250.55L266.23 254.47L272.37 259.27L279.21 264.89L286.51 271.23L294.03 278.16L301.61 285.6L309.11 293.44L316.46 301.54L323.61 309.68" fill="none" stroke="#bc5521" stroke-width="3" stroke-linejoin="round"/>
+<path d="M323.61 309.68L330.49 317.65L337.07 325.25L343.25 332.4L348.94 339.12L354.09 345.51L358.64 351.69L362.59 357.72L365.92 363.55L368.64 369.01L370.8 373.95L372.48 378.22L373.8 381.82L374.86 384.78L375.72 387.2L376.38 389.17L376.86 390.74L377.13 391.96L377.21 392.91L377.09 393.72L376.75 394.51L376.15 395.35L375.24 396.23L374.01 397.13L372.5 398.0L370.79 398.91L369.01 399.95L367.3 401.25L365.8 402.81L364.58 404.57L363.61 406.44L362.81 408.33L362.08 410.2L361.36 411.97L360.64 413.56L359.97 414.86L359.39 415.84L358.89 416.54L358.45 417.07L358.04 417.56L357.63 418.1L357.2 418.71L356.75 419.36L356.32 420.02L355.9 420.64L355.48 421.19L355.05 421.66L354.61 422.05L354.18 422.36L353.78 422.6L353.44 422.78" fill="none" stroke="#bc5521" stroke-width="3" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<circle cx="351.17" cy="424.02" r="5" fill="#bc5521" stroke="#f8fbfd" stroke-width="1.5"/>
+<circle cx="250.92" cy="243.16" r="5" fill="#bc5521" stroke="#f8fbfd" stroke-width="1.5"/>
+<path d="M364 109 L389 109" fill="none" stroke="#bc5521" stroke-width="3"/>
+<text x="396" y="114" font-size="15" fill="#1c364b" font-weight="400" text-anchor="start">Apple</text>
+<text x="86" y="183" font-size="13" fill="#577187" font-weight="400" text-anchor="start">Shoulder</text>
+<circle cx="74.0" cy="219.0" r="5" fill="#577187" stroke="#f8fbfd" stroke-width="1.5"/>
+<text x="85" y="315" font-size="13" fill="#577187" font-weight="400" text-anchor="start">Dashed after</text>
+<text x="85" y="334" font-size="13" fill="#577187" font-weight="400" text-anchor="start">half the cycle</text>
+<path d="M755.0 149 L755.0 377" fill="none" stroke="#d8e5ec" stroke-width="1"/>
+<text x="755.0" y="402" font-size="14" fill="#577187" font-weight="400" text-anchor="middle">80</text>
+<path d="M818.0 149 L818.0 377" fill="none" stroke="#d8e5ec" stroke-width="1"/>
+<text x="818.0" y="402" font-size="14" fill="#577187" font-weight="400" text-anchor="middle">90</text>
+<path d="M881.0 149 L881.0 377" fill="none" stroke="#d8e5ec" stroke-width="1"/>
+<text x="881.0" y="402" font-size="14" fill="#577187" font-weight="400" text-anchor="middle">100</text>
+<path d="M944.0 149 L944.0 377" fill="none" stroke="#d8e5ec" stroke-width="1"/>
+<text x="944.0" y="402" font-size="14" fill="#577187" font-weight="400" text-anchor="middle">110</text>
+<path d="M1007.0 149 L1007.0 377" fill="none" stroke="#d8e5ec" stroke-width="1"/>
+<text x="1007.0" y="402" font-size="14" fill="#577187" font-weight="400" text-anchor="middle">120</text>
+<circle cx="585" cy="110" r="6" fill="#577187" stroke="#f8fbfd" stroke-width="1.5"/>
+<text x="599" y="115" font-size="15" fill="#1c364b" font-weight="400" text-anchor="start">Pooled</text>
+<circle cx="706" cy="110" r="6" fill="#08776c" stroke="#f8fbfd" stroke-width="1.5"/>
+<text x="720" y="115" font-size="15" fill="#1c364b" font-weight="400" text-anchor="start">Action</text>
+<text x="1116" y="115" font-size="14" fill="#577187" font-weight="400" text-anchor="end">Difference</text>
+<text x="571" y="176" font-size="16" fill="#1c364b" font-weight="450" text-anchor="start">Glass (n = 20)</text>
+<path d="M842.797304 171 L853.357427 171" fill="none" stroke="#9fb4c2" stroke-width="3"/>
+<circle cx="853.357427" cy="171" r="6" fill="#577187" stroke="#f8fbfd" stroke-width="1.5"/>
+<circle cx="842.797304" cy="171" r="6" fill="#08776c" stroke="#f8fbfd" stroke-width="1.5"/>
+<text x="1116" y="177" font-size="17" fill="#08776c" font-weight="630" text-anchor="end">−1.7</text>
+<text x="571" y="236" font-size="16" fill="#1c364b" font-weight="450" text-anchor="start">Cup (n = 17)</text>
+<path d="M792.5169410000001 231 L851.967458 231" fill="none" stroke="#9fb4c2" stroke-width="3"/>
+<circle cx="851.967458" cy="231" r="6" fill="#577187" stroke="#f8fbfd" stroke-width="1.5"/>
+<circle cx="792.5169410000001" cy="231" r="6" fill="#08776c" stroke="#f8fbfd" stroke-width="1.5"/>
+<text x="1116" y="237" font-size="17" fill="#08776c" font-weight="630" text-anchor="end">−9.4</text>
+<text x="571" y="296" font-size="16" fill="#1c364b" font-weight="450" text-anchor="start">Apple (n = 20)</text>
+<path d="M805.424129 291 L970.721639 291" fill="none" stroke="#9fb4c2" stroke-width="3"/>
+<circle cx="970.721639" cy="291" r="6" fill="#577187" stroke="#f8fbfd" stroke-width="1.5"/>
+<circle cx="805.424129" cy="291" r="6" fill="#08776c" stroke="#f8fbfd" stroke-width="1.5"/>
+<text x="1116" y="297" font-size="17" fill="#08776c" font-weight="630" text-anchor="end">−26.2</text>
+<text x="571" y="356" font-size="16" fill="#1c364b" font-weight="650" text-anchor="start">All (n = 20)</text>
+<path d="M810.010781 351 L897.6031459999999 351" fill="none" stroke="#9fb4c2" stroke-width="3"/>
+<circle cx="897.6031459999999" cy="351" r="6" fill="#577187" stroke="#f8fbfd" stroke-width="1.5"/>
+<circle cx="810.010781" cy="351" r="6" fill="#08776c" stroke="#f8fbfd" stroke-width="1.5"/>
+<text x="1116" y="357" font-size="17" fill="#08776c" font-weight="630" text-anchor="end">−13.9</text>
+<text x="573" y="451" font-size="17" fill="#1c364b" font-weight="610" text-anchor="start">Action minus pooled    −13.9 mm   (95% interval −19.4 to −8.8)</text>
+<text x="573" y="484" font-size="15" fill="#577187" font-weight="400" text-anchor="start">20 people · 160 trials · person-level resampling</text>
+</g>
+</svg>

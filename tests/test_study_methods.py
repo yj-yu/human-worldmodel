@@ -1378,3 +1378,166 @@ console.log(JSON.stringify(table));
     assert all(row["before"] is None for row in table)
     assert not any(any(row["outside"]) for row in table[:3])
     assert all(any(row["outside"]) for row in table[3:])
+
+
+def test_arm_source_projection_and_equal_person_weight():
+    np = pytest.importorskip("numpy")
+    from tools.evidence import arm_motion as a
+
+    # Complete markers interleaved with unused and missing measurements.
+    names = ("ELB_M", "CS_4", "WRA", "SA_3", "ELB_L", "CS_3", "CS_2", "WRB", "CS_1")
+    first = np.array(
+        [
+            [-15, 410, 142],
+            [125, 560, 280],
+            [120, 210, 186],
+            [10, 620, 300],
+            [-20, 505, 30],
+            [151, 561, 288],
+            [124, 558, 288],
+            [70, 198, 156],
+            [139, 561, 236],
+        ],
+        dtype=float,
+    )
+
+    def csv(x, units):
+        header = (
+            ",".join(v + ",," for v in names)
+            + "\n"
+            + ",".join(["X,Y,Z"] * len(names))
+            + "\n"
+        )
+        row = ",,," + ",".join(map(str, x[1:].ravel())) + "\n"
+        return (
+            header + (",".join(["mm"] * x.size) + "\n" if units else "") + row * 600
+        ).encode()
+
+    pos = a.read_markers(csv(first, True))
+    np.testing.assert_array_equal(
+        pos[0], [85, -129, 416, -30, -270, 115, 0, 0, 0, 50, 30, -12]
+    )
+    np.testing.assert_array_equal(pos, a.read_markers(csv(first * [-1, 1, 1], False)))
+    first[2, 0] = np.nan
+    with pytest.raises(ValueError):
+        a.read_markers(csv(first, False))
+    other = 0.8 * pos
+    rows = [a.Trial(1, 12, pos)] * 3 + [a.Trial(2, 15, other)]
+    fit = a.fit(rows)
+    np.testing.assert_allclose(a.weights(rows), [1 / 6, 1 / 6, 1 / 6, 1 / 2])
+    np.testing.assert_allclose(a.trajectory(fit), pos[:101] * 0.9, atol=1e-8)
+
+
+def _arm_parameters(a):
+    import json
+    from hashlib import sha256
+
+    raw = a.ASSET.read_bytes()
+    data = json.loads(raw.decode().split(".ReachWeights = ", 1)[1].strip()[:-1])
+    report = json.loads(a.REPORT.read_text(encoding="utf8"))
+    assert sha256(raw).hexdigest() == report["asset_sha256"]
+    assert report["combined"] == data["score"]
+    assert report["source_sha256"] == a.ORIGINAL
+    assert [v["people"] for v in data["models"].values()] == [20, 17, 20]
+    assert [v["trials"] for v in data["models"].values()] == [59, 45, 56]
+    assert data["score"]["error_mm"]["500"]["origins"] == 7690
+    assert data["score"]["action_minus_pooled_500ms"]["mean_mm"] == pytest.approx(
+        -13.90354
+    )
+    return {**data["models"], "pooled": data["pooled"]}
+
+
+def test_arm_prediction_uses_only_the_observed_prefix_and_holds_out_whole_people(
+    monkeypatch,
+):
+    np = pytest.importorskip("numpy")
+    from tools.evidence import arm_motion as a
+
+    models = _arm_parameters(a)
+    x = a.trajectory(models["glass"])
+    p = a.Predictor(models["glass"])
+    # A change after the forecast origin must have no effect on estimates.
+    pred = p.predict(x)
+    other = x.copy()
+    other[22:, :3] += 82
+    np.testing.assert_array_equal(pred[:22], p.predict(other)[:22])
+    assert np.max(abs(pred[23:] - p.predict(other)[23:])) > 1
+    assert np.isfinite(pred).all()
+    trials = [
+        a.Trial(i, t, np.repeat(x, 7, axis=0) + i) for t in a.TASKS for i in range(4)
+    ]
+    fits = []
+
+    def inspect(rows):
+        ids = {t.person for t in rows}
+        fits.append(ids)
+        return models["pooled"]
+
+    monkeypatch.setattr(a, "fit", inspect)
+    test = a.fold(trials, 1)
+    assert len(test) == 3 and fits == [{0, 2, 3}] * 4
+    for _, values in test:
+        assert values.shape == (3, 6)
+        assert list(values[:, 0]) == [29, 26, 21]
+
+
+def test_arm_damped_rollout_and_posterior_match_browser():
+    import json
+    import subprocess
+
+    np = pytest.importorskip("numpy")
+    if not shutil.which("node"):
+        pytest.skip("Node is needed for the browser solver")
+    from tools.evidence import arm_motion as a
+
+    models = _arm_parameters(a)
+    script = """
+const assert=require('node:assert/strict');
+require('./hwm_reach_weights.js'); require('./hwm_reach.js');
+const R=HWMStudio.Reach;
+const inputs=JSON.parse(require('node:fs').readFileSync(0,'utf-8'));
+const table={};
+for(const [task,rows] of Object.entries(inputs)){
+ const track=R.tracker(task);
+ assert.throws(()=>track.forecast(500));
+ assert.throws(()=>track.observe(1,rows[0]));
+ assert.throws(()=>track.observe(0,Array(6).fill(NaN)));
+ const output=rows.map((v,i)=>{
+    const phase=track.observe(i,v);
+    assert.ok(phase>=0&&phase<=1);
+    return [200,500,1000].map(track.forecast)
+ });
+ assert.throws(()=>track.forecast(300));
+ const states=Array.from({length:101},(_,i)=>R.sample(task,i/100).x);
+ let p=R.reset(task);
+ for(let i=1;i<=271;i++)p=R.advance(p,i/271);
+ assert.throws(()=>R.advance(p,0.5));
+ const at=R.sample(task,.25),next=R.advance(at,.25,'glass');
+ assert.deepEqual(at.x,next.x);
+ assert.deepEqual(at.v,next.v);
+ assert.notEqual(at.x,next.x);
+ table[task]={states,output,end:p.x};
+}
+console.log(JSON.stringify(table));
+"""
+    rng = np.random.default_rng(5)
+    signals = {}
+    for k, m in models.items():
+        phase = 100 * np.linspace(0, 1, 68) ** 1.09
+        x = a.sample_curve(a.trajectory(m), phase)[:, :6]
+        signals[k] = (x + rng.normal(0, 6, x.shape)).tolist()
+    proc = subprocess.run(
+        ["node", "-e", script],
+        cwd=a.ASSET.parent,
+        text=True,
+        input=json.dumps(signals),
+        capture_output=True,
+        check=True,
+        timeout=15,
+    )
+    for k, row in json.loads(proc.stdout).items():
+        truth = a.trajectory(models[k])
+        np.testing.assert_allclose(row["states"], truth, rtol=0, atol=1e-9)
+        np.testing.assert_allclose(row["end"], truth[-1], rtol=0, atol=1e-9)
+        pred = a.Predictor(models[k]).predict(np.array(signals[k]))
+        np.testing.assert_allclose(row["output"], pred, rtol=0, atol=1e-9)
