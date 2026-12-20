@@ -130,3 +130,37 @@ def test_cue_is_an_expectation_over_both_realized_states():
     assert study.switch_point(-1.0, 0.0)["root"] is None
     assert not study.switch_point(-10.0, 1.0)["possible"]
     assert study.cue(g.ids, high & (g.ids < 4), a, b) is None
+
+
+def test_published_cue_terms_recover_all_reported_grid_results():
+    import json
+    from hashlib import sha256
+
+    raw = train.RECORD.read_bytes()
+    data = json.loads(study.OUT.read_text())
+    assert data["fit"] == sha256(raw).hexdigest()
+    assert data["protocol"] == json.loads(raw)["protocol"] == train.PLAN
+    for key in ("development", "survey", "early", "italy"):
+        for horizon in train.MINUTES:
+            d = data[key][horizon]
+            v = d["cue"]
+            if d["eligible"] < 5:
+                assert v is None and "high" not in d["steps"]["direct"]
+                continue
+            for cell in v["grid"]:
+                s, f = cell["s"], cell["f"]
+                for metric in study.METRICS:
+                    estimate = (
+                        v["baseline"][metric] + s * v["A"][metric] + f * v["B"][metric]
+                    )
+                    assert estimate == pytest.approx(
+                        cell["overall"][metric], abs=2.1e-6
+                    )
+                    rate = (1 - s) * v["high_baseline"][metric] + s * v[
+                        "high_positive"
+                    ][metric]
+                    assert rate == pytest.approx(cell["high"][metric], abs=1.5e-6)
+            cutoff = v["threshold_at_80"]["root"]
+            assert cutoff == pytest.approx(
+                -0.8 * v["A"]["score"] / v["B"]["score"], abs=1e-6
+            )
