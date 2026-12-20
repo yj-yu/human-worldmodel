@@ -150,6 +150,68 @@
     const b = R.forecast(o.state, right.future, policy).values;
     return { ...o, right, policy, a, b };
   }
+  // A replay trains on unannounced futures and no past diary. The learned
+  // change is identical across both branches, so it cannot invent a learned
+  // effect of an intervention. Never replace a simulated organ state.
+  function compareLearned(run, at, frame, { mode = 'H', changed } = {}) {
+    check(frame?.at === 0 && frame.clock === (run.start + at) % 1440, 'clock');
+    const p = compare(run, at, { readings: frame.history, mode, changed });
+    const hidden = () => ({ meals_known: false, activity_known: false, sleep_known: false });
+    const pastBins = cells(past, hidden);
+    const state = R.prime(p.clock, p.history, pastBins);
+    const reference = R.forecast(state, cells(horizon, hidden), 'H').values;
+    const delta = reference.map((pair, i) =>
+      pair.map((base, k) => {
+        check(base === frame.fixed[i][k], 'anchor');
+        const d = frame.linear[i][k] - base;
+        check(Number.isFinite(d) && Math.abs(d) <= S.RolloutData.model.scale[k] + 1e-8, 'adjustment');
+        return d;
+      }),
+    );
+    const corrected = (bins, mask) => {
+      const plain = R.forecast(state, bins, mask).values;
+      return plain.map((pair, i) => pair.map((v, k) => v + delta[i][k]));
+    };
+    const future = (log, events) => ({
+      ...log,
+      past: pastBins,
+      ignored: log.ignored.filter((k) =>
+        events.some((e) => e.kind === k && e.at + (e.duration || 1) > at && e.at < at + 120),
+      ),
+      clipped: log.clipped.filter((item) => item.offset >= 0),
+      zeros: events.some(
+        (e) =>
+          e.kind === 'meal' && e.at >= at && e.at < at + 120 && (e.fat === undefined || e.protein === undefined),
+      ),
+    });
+    const log = future(p.log, run.events),
+      right = future(p.right, changed?.events || run.events);
+    return {
+      ...p,
+      state,
+      log,
+      right,
+      delta,
+      prior: frame.prior,
+      a: corrected(log.future, 'F'),
+      b: corrected(right.future, p.policy),
+    };
+  }
+  // Recompute one day of the current world's actions for a local exercise.
+  // Missing and out-of-domain readings are never clipped to look eligible.
+  function practice(run) {
+    const day = S.Dynamics.plan(run.person, run.events, 1440, run.start);
+    return S.SensorReplay.sensorRows(
+      cells(288, (i) => {
+        const end = step * (i + 1) - 1440;
+        const values = ['glucose', 'hr'].map((key, k) => {
+          const v = cells(step, (j) => day.data[key][i * step + j]).sort((a, b) => a - b)[2];
+          return valid(v, k) ? v : null;
+        });
+        return [end, end, ...values];
+      }),
+    );
+  }
   // This file excludes the input readings. Forecasts may still be sensitive.
   function csv(result) {
     const label = result.policy === 'F' ? 'changed' : result.policy;
@@ -159,7 +221,7 @@
         ...result.a.map(([g, p], i) =>
           [
             (i + 1) * step,
-            result.external ? 'file' : 'simulated',
+            result.delta ? 'local_linear' : result.external ? 'file' : 'simulated',
             'F',
             label,
             ...[g, result.b[i][0], p, result.b[i][1]].map((v) => v.toFixed(4)),
@@ -168,5 +230,5 @@
       ].join('\r\n') + '\r\n'
     );
   }
-  S.WorldRollout = Object.freeze({ fromRun, actions, compare, parse, template, csv });
+  S.WorldRollout = Object.freeze({ fromRun, actions, compare, compareLearned, practice, parse, template, csv });
 })(globalThis.HWMStudio);

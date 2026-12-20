@@ -3952,3 +3952,127 @@ def test_paired_forecast_activity_audit_keeps_group_results_separate(staged_page
     view("gap")
     page.keyboard.press("Escape")
     page.wait_for_selector("#pp-lab", state="detached")
+
+
+def test_paired_forecast_learns_only_from_arrived_observations(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.keyboard.press("p")
+    page.wait_for_selector("#pp-plot-1 svg")
+    original = page.inner_text("#pp-value-0")
+
+    def view(key):
+        page.locator(f'[data-pp-view="{key}"]').click()
+
+    def sensor_file(data):
+        page.set_input_files(
+            "#pr-file",
+            {"name": "day.csv", "mimeType": "text/csv", "buffer": data.encode()},
+        )
+        page.wait_for_selector('#pp-replay[aria-busy="false"]')
+
+    view("train")
+    page.wait_for_selector("#pr-plot svg")
+    assert page.inner_text("#pr-position") == "45 / 45"
+    assert "가상" in page.inner_text("#pr-kind")
+    assert page.is_hidden("#pr-use") and page.is_hidden("#pp-forecast")
+    assert page.is_hidden('[data-w="roll-apply"]')
+    page.click("#pr-play")
+    page.wait_for_function("document.querySelector('#pr-cursor').valueAsNumber < 40")
+    view("edit")
+    assert page.get_attribute("#pr-play", "aria-pressed") == "false"
+    assert page.inner_text("#pp-value-0") == original
+    view("train")
+    with page.expect_download() as d:
+        page.locator('[data-w="roll-learn-template"]').click()
+    txt = d.value.path().read_text(encoding="utf-8")
+    assert txt.startswith("end_min,available_min,glucose_mg_dl,pulse_bpm")
+    assert len(txt.splitlines()) == 577
+    full = txt.replace(",,", ",112,67")
+    sensor_file(full)
+    page.wait_for_selector("#pr-use:enabled")
+    assert page.inner_text("#pr-position") == "93 / 93"
+    assert "91회" in page.inner_text("#pr-n")
+    value = page.inner_text("#pr-values")
+    sensor_file(full.replace("mg_dl", "mmol_l"))
+    page.wait_for_selector("#pr-message.pr-error")
+    assert page.inner_text("#pr-values") == value
+    assert "이전 기록" in page.inner_text("#pr-message")
+    page.fill("#pr-cursor", "0")
+    assert "0회" in page.inner_text("#pr-n")
+    assert "0.00" in page.inner_text("#pr-values")
+    assert page.is_disabled("#pr-use") and page.is_hidden("#pr-progress")
+    page.fill("#pr-cursor", "1")
+    assert "0회" in page.inner_text("#pr-count")
+    page.click('[data-pr-min="30"]')
+    assert "1회" in page.inner_text("#pr-count")
+    assert page.is_visible("#pr-progress svg")
+    page.click("#pr-last")
+    assert "92회" in page.inner_text("#pr-n")
+    page.click('[data-pr-min="120"]')
+    assert "89회" in page.inner_text("#pr-n")
+    page.click('[data-pr-signal="1"]')
+    assert "bpm" in page.inner_text("#pr-forecast")
+    page.set_viewport_size({"width": 320, "height": 690})
+    assert page.locator("#pp-replay").evaluate(
+        "e => e.clientWidth >= e.scrollWidth - 1"
+    )
+    assert page.locator("#pp-train").evaluate("e => e.clientWidth >= e.scrollWidth - 1")
+    page.click("#pr-use")
+    page.wait_for_selector("#pp-plot-1 svg")
+    assert page.input_value("#pp-minute") == "120"
+    assert "공통 보정" in page.inner_text("#pp-note")
+    assert page.inner_text("#pp-note").count("89회") == 2
+    assert page.inner_text("#pp-history") == "기록 학습"
+    page.set_viewport_size({"width": 1440, "height": 900})
+    with page.expect_download() as d:
+        page.locator('[data-w="roll-export"]').click()
+    forecast = d.value.path().read_text()
+    assert forecast.count("local_linear") == 24 and "available_min" not in forecast
+    view("file")
+    assert page.is_hidden("#pp-past")
+    view("train")
+    page.click('[data-pr-min="30"]')
+    sensor_file(full.replace("-30,-30,112,67", "-30,-30,112,\n-30,-5,,122"))
+    page.fill("#pr-cursor", "91")
+    assert "건너" in page.inner_text("#pr-info")
+    assert page.is_hidden("#pr-plot") and page.locator("#pr-plot svg").count() == 0
+    assert "122.0" not in page.inner_text("#pr-latest")
+    page.click("#pr-last")
+    assert "122.0" in page.inner_text("#pr-latest")
+    assert "도착" in page.inner_text("#pr-latest")
+    page.click("#pr-use")
+    assert page.input_value("#pp-minute") == "30"
+    view("file")
+    page.click("#pp-reset")
+    assert page.inner_text("#pp-history") == "모의 기록"
+    assert "공통 보정" not in page.inner_text("#pp-note")
+    page.fill("#pp-minute", "60")
+    assert page.inner_text("#pp-value-0") == original
+    view("train")
+    page.wait_for_selector("#pr-plot svg")
+    assert page.is_hidden("#pr-use")
+    sensor_file(full)
+    page.click("#pr-practice")
+    page.wait_for_selector("#pr-plot svg")
+    assert page.is_hidden("#pr-use")
+    assert "가상" in page.inner_text("#pr-kind")
+    sensor_file(full)
+    page.click("#pr-play")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#pp-lab", state="detached")
+    page.keyboard.press("p")
+    page.wait_for_selector("#pp-plot-1 svg")
+    view("train")
+    page.wait_for_selector("#pr-plot svg")
+    assert page.inner_text("#pr-position") == "45 / 45"
+    assert page.is_hidden("#pr-use")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#pp-lab", state="detached")

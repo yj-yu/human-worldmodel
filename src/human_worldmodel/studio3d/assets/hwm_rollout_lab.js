@@ -59,9 +59,10 @@
       <div id="pp-note"></div>
     </div>
     ${S.RolloutAudit.markup(t)}
+    ${S.ReplayView.markup(t)}
     <aside class="pp-aside">
       <div class="pp-tabs" role="group" aria-label="${t('예측 도구', 'Forecast tools')}">
-        ${panel('edit', t('일정 비교', 'Compare'))}${panel('file', t('과거 기록', 'History'))}${panel('gap', t('활동 오차', 'Activity'))}${panel('study', t('연구 결과', 'Study'))}
+        ${panel('edit', t('일정 비교', 'Compare'))}${panel('file', t('과거 기록', 'History'))}${panel('train', t('학습', 'Learn'))}${panel('gap', t('활동 오차', 'Activity'))}${panel('study', t('연구 결과', 'Study'))}
       </div>
       <div class="pp-scroll">
         <section id="pp-edit">
@@ -120,8 +121,9 @@
           <div role="status" id="pp-message"></div>
           <p>${t('−120부터 −5까지 5분 간격으로 시작하는 24개 구간의 중앙값을 적습니다. 비어 있는 칸은 결측입니다. 각 열에 18개 이상, 마지막 줄은 두 값 모두 필요합니다.', 'Enter medians for 24 five-minute bins starting at −120 through −5. Leave missing cells empty. Include at least 18 values per channel and both in the final row.')}</p>
           <small>${t('혈당', 'Glucose')} 40–400 mg/dL · ${t('심박', 'Pulse')} 35–220 bpm · UTF-8 ≤ 8 KiB</small>
-          <p>${t('시간과 과거 식사·활동은 현재 세계의 일정을 따릅니다. 기록과 시각이 맞는지 확인하세요. 다른 화면의 측정값은 자동으로 합치지 않습니다.', 'Time, past meals and activity still follow the world schedule. Check alignment. Readings in other panels stay separate.')}</p>
+          <p id="pp-old-context">${t('시간과 과거 식사·활동은 현재 세계의 일정을 따릅니다. 기록과 시각이 맞는지 확인하세요. 다른 화면의 측정값은 자동으로 합치지 않습니다.', 'Time, past meals and activity still follow the world schedule. Check alignment. Readings in other panels stay separate.')}</p>
         </section>
+        <section id="pp-train" hidden></section>
         <section id="pp-gap" hidden></section>
         <section id="pp-study" hidden>
           <div class="pp-row"><h3>${t('예측 오차', 'Holdout error')}</h3><div class="pp-pills">${pills(t, 'study')}</div></div>
@@ -236,6 +238,7 @@
     let trial = request.preview ?? null;
     let policy = trial ? 'F' : 'H',
       minute = trial ? Math.max(5, Math.min(120, Math.round((request.tick - at) / 5) * 5)) : 60;
+    let learned = null;
     let rows = null,
       result = null,
       suggested = false,
@@ -283,15 +286,18 @@
         item.setAttribute('aria-pressed', String(live));
         $(item.dataset.ppView).hidden = !live;
       }
-      const checking = k === 'gap';
-      const changed = $('forecast').hidden !== checking;
+      const checking = k === 'gap' || k === 'train';
+      const changed = $('forecast').hidden !== checking || $('replay').hidden !== (k !== 'train');
       $('forecast').hidden = checking;
       el.classList.toggle('pp-checking', checking);
-      $('audit').hidden = !checking;
+      $('audit').hidden = k !== 'gap';
+      $('replay').hidden = k !== 'train';
+      replay.show(k === 'train');
       el.querySelector('.pp-bottom').hidden = checking;
       el.querySelector('.pp-scroll').scrollTop = 0;
       if (changed) {
         $('audit').scrollTop = 0;
+        $('replay').scrollTop = 0;
         dialog.querySelector('.w-dialog-body').scrollTop = 0;
         if (!checking) timeline();
       }
@@ -356,6 +362,28 @@
       for (const b of el.querySelectorAll('[data-pp-at]'))
         b.setAttribute('aria-pressed', String(+b.dataset.ppAt === minute));
       timeline();
+      if (learned) {
+        const i = minute / 5 - 1,
+          correction = result.delta[i];
+        text(
+          'note',
+          t('공통 보정', 'Shared correction') +
+            ' · ' +
+            ['glucose', 'hr']
+              .map(
+                (key, j) =>
+                  V.pairedValues(key, 0, correction[j], 1).delta +
+                  ' ' +
+                  V.unit(key) +
+                  ' (' +
+                  result.prior[i][j] +
+                  t('회', ' updates') +
+                  ')',
+              )
+              .join(' · ') +
+            t(' · 연구용 추정', ' · Research only'),
+        );
+      }
       const paired = selected() && at + minute <= trial.after.n;
       $('body').hidden = !paired;
       if (paired) {
@@ -393,6 +421,8 @@
           e.kind === 'sleep' ? at < 120 : e.at < at && e.at + (W.lane(e) ? e.duration : 1) > at - 120,
         ),
       );
+      $('past').hidden = !!learned;
+      $('old-context').hidden = !!learned;
       $('past').innerHTML = inPast.map((e) => eventCard(e)).join('');
       // Separate from the recurrent forecasts, including with a CSV
       // prefix. The full-world clock can open the exact sample minute.
@@ -435,15 +465,23 @@
       const origin = stamp(at);
       text('origin', origin);
       text('head', origin + ' – ' + stamp(at + 120));
-      text('history', rows ? t('CSV 기록', 'CSV history') : t('모의 기록', 'Simulated'));
+      text(
+        'history',
+        learned ? t('기록 학습', 'Adapted') : rows ? t('CSV 기록', 'CSV history') : t('모의 기록', 'Simulated'),
+      );
       text('compare', 'B · ' + title(t, policy));
       text('desc', viewName(policy));
-      const data = rows
-        ? t('CSV에서 읽은 5분 구간 24개를 사용합니다.', 'Using 24 five-minute bins from the CSV.')
-        : t(
-            '전신 모형의 모의 혈당과 심박입니다. 혈당은 실제 연속혈당계 수치와 다를 수 있습니다.',
-            'Simulated blood glucose and pulse. Blood glucose can differ from CGM.',
-          );
+      const data = learned
+        ? t(
+            '최근 두 시간은 센서만 반영합니다. 학습한 오차 보정을 두 일정에 똑같이 더합니다. 과거 기록에서 모의 기록을 누르면 해제됩니다.',
+            'Only sensors enter the last two hours. Both plans receive the same learned correction. In History, choose Simulated to clear it.',
+          )
+        : rows
+          ? t('CSV에서 읽은 5분 구간 24개를 사용합니다.', 'Using 24 five-minute bins from the CSV.')
+          : t(
+              '전신 모형의 모의 혈당과 심박입니다. 혈당은 실제 연속혈당계 수치와 다를 수 있습니다.',
+              'Simulated blood glucose and pulse. Blood glucose can differ from CGM.',
+            );
       const held = result.held
         ? t(
             '이전 ' + result.held + '분은 초기값을 유지했습니다.',
@@ -501,11 +539,14 @@
         `<p>${data} ${held}</p><p>${t('공유된 과거 24개 구간을 같은 두 GRU에 넣고, 선택한 행동을 5분마다 반영합니다. 미래 센서값은 사용하지 않습니다.', 'Two GRUs share 24 past bins and take actions five minutes at a time. No future sensor readings enter either branch.')}</p>
        <p>${t('식사 시작 구간에 탄수화물·지방·단백질 전량을 넣습니다. 5분 합계의 상한은 각각 150·60·75 g입니다. 당류, GI와 식사 시간 길이는 구별하지 않습니다.', 'Meals enter at onset. Carbs, fat and protein are capped at 150, 60 and 75 g per bin. Sugar type, GI and eating duration do not enter.')}</p>
        ${logs.some((d) => d.zeros) ? `<p>${t('누락된 지방 또는 단백질은 0 g으로 가정했습니다.', 'Unspecified fat or protein is treated as 0 g.')}</p>` : ''}
-       <p>${t('걷기·달리기·사이클·근력 운동은 구간 중 실제 비율로 넣습니다. 전날 수면은 시작 시각 직전으로 둡니다. 별도 기록이 없는 구간은 행동이 없는 것으로 간주합니다.', 'Activity uses fractions of each bin. Previous sleep is placed immediately before the world starts. Empty scheduled bins are treated as no activity.')}</p>
+       <p>${learned ? t('직전 2시간의 행동 기록은 가립니다. 앞으로의 일정에서 운동은 각 구간의 시간 비율로 넣고, 행동이 없는 구간과 가린 구간을 구분합니다.', 'Past actions are hidden. Future exercise occupies a fraction of each bin. Known empty bins differ from hidden ones.') : t('걷기·달리기·사이클·근력 운동은 구간 중 실제 비율로 넣습니다. 전날 수면은 시작 시각 직전으로 둡니다. 별도 기록이 없는 구간은 행동이 없는 것으로 간주합니다.', 'Activity uses fractions of each bin. Previous sleep is placed immediately before the world starts. Empty scheduled bins are treated as no activity.')}</p>
        <p>${t('속도, 경사, 기온, 바람, 물, 카페인, 스트레스와 배뇨는 직접 입력되지 않습니다. 전신 모형에서 별도로 계산합니다.', 'Speed, slope, heat, wind, water, caffeine, stress and voids are handled separately by the body model.')}</p>`;
     }
     function draw() {
-      result = L.compare(source, at, { readings: rows, mode: policy, changed: selected() ? trial.after : null });
+      const options = { mode: policy, changed: selected() ? trial.after : null };
+      result = learned
+        ? L.compareLearned(source, at, learned, options)
+        : L.compare(source, at, { readings: rows, ...options });
       $('policy').querySelector('[value="F"]').disabled = !trial;
       $('policy').value = policy;
       $('combine').hidden = !selected();
@@ -676,6 +717,8 @@
         .then((s) => {
           if (token !== fileVersion) return;
           const next = L.parse(s);
+          replay.clear();
+          learned = null;
           rows = next;
           draw();
           text(
@@ -687,6 +730,11 @@
         .finally(done);
     }
     function records(k) {
+      if (k === 'roll-learn-template')
+        return {
+          name: 'hwm-sensor-training.csv',
+          blob: new Blob([S.SensorReplay.template()], { type: 'text/csv;charset=utf-8' }),
+        };
       if (k === 'roll-weight')
         return {
           name: 'hwm-paired-gru-v1.json',
@@ -717,6 +765,8 @@
       if (b === $('reset')) {
         fileVersion++;
         reading = false;
+        replay.clear();
+        learned = null;
         rows = null;
         text('message', t('파일 기록을 지웠습니다.', 'History cleared.'));
         draw();
@@ -763,6 +813,22 @@
     const resize = new ResizeObserver(timeline);
     for (const div of el.querySelectorAll('.pp-plot')) resize.observe(div);
     S.RolloutAudit.create(el, t, on);
+    const replay = S.ReplayView.create(el, st.l, on, abort.signal, source, at, (snapshot, h) => {
+      if (!snapshot && !learned) return;
+      if ($('forecast').hidden) {
+        for (const key of ['value-0', 'value-1', 'plot-0', 'plot-1', 'ribbons']) $(key).replaceChildren();
+      }
+      learned = snapshot;
+      rows = learned?.history ?? null;
+      if (learned) {
+        fileVersion++;
+        reading = false;
+        minute = h;
+      }
+      text('message', learned ? t('기록 학습을 적용했습니다.', 'Using the adapted history.') : '');
+      draw();
+      if (learned) view('edit');
+    });
     setMode();
     fields();
     research(60);
@@ -787,8 +853,9 @@
         version++;
         fileVersion++;
         abort.abort();
+        replay.dispose();
         resize.disconnect();
-        rows = result = trial = null;
+        learned = rows = result = trial = null;
       },
     };
   }

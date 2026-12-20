@@ -49,7 +49,7 @@
       result.held > 0
         ? `<rect x="${x(-120)}" y="${top}" width="${x(result.held - 120) - x(-120)}" height="${bottom - top}" fill="#839db6" opacity=".075"/>`
         : '';
-    const grad = 'pp-fill-' + i;
+    const grad = (result.replay ? 'pr-fill-' : 'pp-fill-') + i;
     return `<svg width="100%" height="100%" role="img" aria-label="${label}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" data-x="${x(0)}" data-end="${x(120)}">
       <defs><linearGradient id="${grad}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${A}" stop-opacity=".16"/><stop offset="1" stop-color="${A}" stop-opacity=".015"/></linearGradient></defs>
       ${ghost}

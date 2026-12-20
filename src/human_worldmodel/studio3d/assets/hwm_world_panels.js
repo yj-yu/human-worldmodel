@@ -950,7 +950,10 @@
           a.applyFuture(patch);
           $('surface').focus({ preventScroll: true });
         }
-      } else if (active === 'rollout-lab' && ['roll-template', 'roll-export', 'roll-weight'].includes(k)) {
+      } else if (
+        active === 'rollout-lab' &&
+        ['roll-template', 'roll-export', 'roll-weight', 'roll-learn-template'].includes(k)
+      ) {
         const file = studyViewer.records(k);
         if (file) save(file.blob, file.name);
       } else if (active === 'fork' && k === 'future-apply') {

@@ -162,6 +162,7 @@
     const stats = statistics(),
       received = new Map(),
       frames = [],
+      timeline = [],
       pending = new Map();
     const flow = { issued: 0, history: 0, last: 0, updates: [0, 0], candidates: 0 };
     let p = 0;
@@ -190,6 +191,7 @@
       flow.candidates++;
       const history = span(24, (i) => received.get(at + (i - 23) * STEP)?.pair.slice() || [null, null]);
       const { frame, x, skip } = issue(history, at, clock(now + at), stats);
+      timeline.push({ at, frame, skip });
       if (skip) flow[skip]++;
       else {
         flow.issued++;
@@ -204,7 +206,7 @@
       yield flow.candidates / count;
     }
     ingest(0);
-    return { frames, received, flow, start, now };
+    return { frames, timeline, received, flow, start, now };
   }
   function run(source, now, options) {
     const iter = replay(source, now, options);

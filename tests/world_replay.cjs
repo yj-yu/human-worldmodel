@@ -1,7 +1,7 @@
 'use strict';
 const check = require('node:assert/strict');
 globalThis.HWMStudio = {};
-for (const key of ['rollout_data', 'rollout', 'replay']) {
+for (const key of ['food_data', 'foods', 'dynamics', 'rollout_data', 'rollout', 'replay', 'rollout_world']) {
   require('../src/human_worldmodel/studio3d/assets/hwm_' + key + '.js');
 }
 const { SensorReplay: R, Rollout: P } = globalThis.HWMStudio;
@@ -88,3 +88,61 @@ background().catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });
+
+// The replay clock includes unscored and skipped windows. Rewinding cannot
+// reveal the value or the release time of a measurement that is still due.
+check.equal(later.timeline.length, 45);
+check.deepEqual(later.timeline.at(-2), { at: -30, frame: undefined, skip: 'last' });
+check.equal(later.timeline.at(-1).frame, last);
+check.equal(R.evaluations(later, 30, 1, -4).at(-1).available, null);
+check.equal(R.evaluations(later, 30, 1, -4).length, 43);
+check.equal(R.evaluations(earlier, 60, 0, earlier.timeline[0].at).length, 1);
+
+const { WorldRollout: L, Dynamics: D } = globalThis.HWMStudio;
+const e = D.makeEvent;
+const before = e('meal', 22, { amount: 60, fat: 12, protein: 18 });
+const events = [before, e('walk', 41, { duration: 33 }), e('coffee', 12)];
+const run = D.plan({}, events, 360, 1410);
+const day = R.run(L.practice(run), run.start);
+check.equal(day.flow.candidates, 45);
+check.equal(day.frames.at(-1).clock, run.start);
+check.equal(day.timeline.at(-1).at, 0);
+const sensorData = R.parse(R.template().replaceAll(',,', ',112,67'));
+const practice = R.run(sensorData, 10);
+const end = practice.frames.at(-1);
+check.equal(practice.flow.issued, 93);
+check.deepEqual(
+  [5, 11, 23].map((i) => end.prior[i][0]),
+  [92, 91, 89],
+);
+const shared = L.compareLearned(run, 40, end);
+check.deepEqual(shared.b, end.linear);
+check.equal(shared.held, 0);
+check.deepEqual(shared.log.ignored, []);
+check.ok(shared.log.past.every((b) => !b.meals_known && !b.activity_known && !b.sleep_known));
+check.deepEqual(shared.history, end.history);
+check.deepEqual(shared.prior, end.prior);
+check.notDeepEqual(shared.a, shared.b);
+check.throws(() => L.compareLearned(run, 41, end), /clock/);
+check.throws(() => L.compareLearned(run, 40, practice.frames.at(-2)), /clock/);
+check.throws(() => L.compareLearned(run, 40, { ...end, fixed: earlier.frames.at(-1).fixed }), /anchor/);
+check.throws(
+  () => L.compareLearned(run, 40, { ...end, linear: end.fixed.map(([g, p]) => [g, p + 16]) }),
+  /adjustment/,
+);
+const other = D.plan({}, [before, e('run', 61, { duration: 30 })], 360, 1410);
+const pair = L.compareLearned(run, 40, end, { changed: other });
+const rawA = P.forecast(shared.state, pair.log.future, 'F').values;
+const rawB = P.forecast(shared.state, pair.right.future, 'F').values;
+check.deepEqual(shared.a, pair.a);
+check.notDeepEqual(pair.a, pair.b);
+for (let i = 0; i < 24; i++)
+  for (let k = 0; k < 2; k++) {
+    check.ok(Math.abs(pair.a[i][k] - pair.b[i][k] - (rawA[i][k] - rawB[i][k])) < 1e-10);
+    check.ok(Math.abs(pair.delta[i][k]) <= [20, 15][k]);
+  }
+const compared = L.csv(pair).trim().split(/\r?\n/);
+check.equal(compared.length, 25);
+check.ok(compared.slice(1).every((row) => row.includes(',local_linear,F,changed,')));
+check.ok(!compared[0].includes('available_min'));
+check.deepEqual(R.run(sensorData, 10), practice);
