@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 199건 · 논문 153건 · 데이터셋 25건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 4건 · 정정문 8건 · 표준 1건 · 사전 공개 2건
+전체 204건 · 논문 156건 · 데이터셋 27건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 4건 · 정정문 8건 · 표준 1건 · 사전 공개 2건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -233,9 +233,14 @@
 
 | 연도 · 활용 | 출처 | 이 프로젝트에서의 쓰임 |
 | --- | --- | --- |
+| 2026 · 원자료 | Luciano · [Dataset for “How air drag, gravity and traction forces shape the metabolic cost of human locomotion”](https://doi.org/10.6084/m9.figshare.30627491.v2) · figshare · `10.6084/m9.figshare.30627491.v2` | 여덟 명이 풍동 안에서 걷고 달렸습니다. 같은 사람의 무풍 조건과 비교해 대사 비용의 변화를 학습합니다. |
+| 2026 · 계산 근거 | Luciano · [How air drag, gravity and traction forces shape the metabolic cost of human locomotion.](https://doi.org/10.1098/rsif.2026.0154) · J R Soc Interface · [PMID 43192908](https://pubmed.ncbi.nlm.nih.gov/43192908/) · [PMC13873477](https://pmc.ncbi.nlm.nih.gov/articles/PMC13873477/) · `10.1098/rsif.2026.0154` | 바람의 방향과 풍속에 따라 걷기·달리기의 대사 비용과 항력이 어떻게 달라지는지 측정한 풍동 실험입니다. |
+| 2025 · 배경 | Steele · [How Oxygen Uptake, Ground Reaction Forces, and Kinematics Respond to Air Resistance and Drafting During Treadmill Running.](https://doi.org/10.1123/jab.2024-0316) · J Appl Biomech · [PMID 40897342](https://pubmed.ncbi.nlm.nih.gov/40897342/) · `10.1123/jab.2024-0316` | 훈련한 주자 33명에게서 바람과 앞사람의 바람막이 효과에 따른 산소 섭취와 지면 반력을 비교했습니다. |
+| 2024 · 원자료 | Yamashita · [Dataset for "Air speed and direction affect metabolic and thermoregulatory responses during walking and running in a temperate environment."](https://doi.org/10.17028/rd.lboro.25895398.v1) · Loughborough University · `10.17028/rd.lboro.25895398.v1` | 걷기·달리기 중 바람의 방향을 바꾼 산소 섭취량 기록입니다. 다른 연구에서 학습한 값을 시험합니다. |
 | 2024 · 원자료 | Bacek · [Biomechanics and energetics of neurotypical (un)constrained walking &#91;Bacek2023&#93; - CSV format (raw)](https://doi.org/10.26188/24296032.v1) · The University of Melbourne · `10.26188/24296032.v1` | 멜버른 보행 자료에서 속도와 산소 비용을 대조했습니다. |
 | 2024 · 배경 | Herrmann · [2024 Adult Compendium of Physical Activities: A third update of the energy costs of human activities.](https://doi.org/10.1016/j.jshs.2023.10.010) · J Sport Health Sci · [PMID 38242596](https://pubmed.ncbi.nlm.nih.gov/38242596/) · [PMC10818145](https://pmc.ncbi.nlm.nih.gov/articles/PMC10818145/) · `10.1016/j.jshs.2023.10.010` | 성인 신체활동의 에너지 소비량을 집단 평균으로 제시합니다. |
 | 2024 · 계산 근거 | Bernard · [Estimating metabolic rate from ISO heart rate method and two walking equations.](https://doi.org/10.2486/indhealth.2024-0015) · Ind Health · [PMID 38569893](https://pubmed.ncbi.nlm.nih.gov/38569893/) · [PMC11462406](https://pmc.ncbi.nlm.nih.gov/articles/PMC11462406/) · `10.2486/indhealth.2024-0015` | 걷기 속도와 경사로 계산한 대사율을 비교하는 방법입니다. |
+| 2024 · 계산 근거 | Yamashita · [Air speed and direction affect metabolic and thermoregulatory responses during walking and running in a temperate environment.](https://doi.org/10.1152/japplphysiol.00159.2024) · J Appl Physiol (1985) · [PMID 38867667](https://pubmed.ncbi.nlm.nih.gov/38867667/) · `10.1152/japplphysiol.00159.2024` | 앞뒤에서 0~6 m/s로 바람을 가하고 산소 섭취량과 체온 반응을 비교했습니다. 외부 시험의 실험 조건입니다. |
 | 2024 · 결과 비교 | Baček · [A biomechanics and energetics dataset of neurotypical adults walking with and without kinematic constraints.](https://doi.org/10.1038/s41597-024-03444-4) · Sci Data · [PMID 38890343](https://pubmed.ncbi.nlm.nih.gov/38890343/) · [PMC11189391](https://pmc.ncbi.nlm.nih.gov/articles/PMC11189391/) · `10.1038/s41597-024-03444-4` | 멜버른의 선호 속도와 지정 속도에서 걸음 수와 산소 섭취를 점검합니다. |
 | 2023 · 결과 비교 | McAvoy · [Cadence (steps/min) and relative intensity in 61 to 85-year-olds: the CADENCE-Adults study.](https://doi.org/10.1186/s12966-023-01543-w) · Int J Behav Nutr Phys Act · [PMID 38031156](https://pubmed.ncbi.nlm.nih.gov/38031156/) · [PMC10688086](https://pmc.ncbi.nlm.nih.gov/articles/PMC10688086/) · `10.1186/s12966-023-01543-w` | 고령층 보행 중 심박수를 비교합니다. 걸음 수 연구와 표본이 겹칩니다. |
 | 2023 · 계산 근거 | Dugas · [Comparison of VO₂max Estimations for Maximal and Submaximal Exercise Tests in Apparently Healthy Adults.](https://doi.org/10.3390/sports11120235) · Sports (Basel) · [PMID 38133102](https://pubmed.ncbi.nlm.nih.gov/38133102/) · [PMC10747607](https://pmc.ncbi.nlm.nih.gov/articles/PMC10747607/) · `10.3390/sports11120235` | 운동 중 산소 소모량 추정식의 전제와 적용 범위를 살폈습니다. |
