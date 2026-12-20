@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 223건 · 논문 169건 · 데이터셋 31건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 4건 · 정정문 9건 · 표준 1건 · 사전 공개 3건
+전체 227건 · 논문 171건 · 데이터셋 33건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 4건 · 정정문 9건 · 표준 1건 · 사전 공개 3건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -299,6 +299,10 @@
 
 | 연도 · 활용 | 출처 | 이 프로젝트에서의 쓰임 |
 | --- | --- | --- |
+| 2026 · 원자료 | Ebbecke · [Instantaneous and Cumulative Knee Joint Loading in Cycling With and Without Medial Knee Osteoarthritis](https://doi.org/10.17605/osf.io/dkp4j) · OSF Registries · `10.17605/osf.io/dkp4j` · [원 논문](https://doi.org/10.1111/sms.70259) | 56명, 492개 조건별 회전에서 크랭크 토크와 회전수의 예측력을 평가합니다. |
+| 2026 · 원자료 | Rodrigo Rico-Bini · [A biomechanical and physiological comparison of standard and mini-bike cycle ergometry - dataset](https://doi.org/10.26181/32978849.v1) · La Trobe · `10.26181/32978849.v1` · [원 논문](https://doi.org/10.1186/s13102-026-01881-9) | 표준 자전거에서 13명의 고관절·무릎·발목 궤적을 살핍니다. |
+| 2026 · 계산 근거 | Ebbecke · [Instantaneous and Cumulative Knee Joint Loading in Cycling With and Without Medial Knee Osteoarthritis.](https://doi.org/10.1111/sms.70259) · Scand J Med Sci Sports · [PMID 41837585](https://pubmed.ncbi.nlm.nih.gov/41837585/) · [PMC12990709](https://pmc.ncbi.nlm.nih.gov/articles/PMC12990709/) · `10.1111/sms.70259` | 세 출력과 세 회전수에서 외부 무릎 모멘트를 산출한 방법입니다. |
+| 2026 · 계산 근거 | Bini · [A biomechanical and physiological comparison of standard and mini-bike cycle ergometry.](https://doi.org/10.1186/s13102-026-01881-9) · BMC Sports Sci Med Rehabil · [PMID 42477789](https://pubmed.ncbi.nlm.nih.gov/42477789/) · [PMC13779797](https://pmc.ncbi.nlm.nih.gov/articles/PMC13779797/) · `10.1186/s13102-026-01881-9` | 표준 자전거의 170 mm 크랭크와 왼쪽 각도 자료의 채취 방법을 설명합니다. |
 | 2026 · 배경 | Li · [Agreement of four metabolic equations for estimating submaximal cycling oxygen uptake with two portable indirect calorimetry systems in untrained young women.](https://doi.org/10.1186/s13102-026-02046-4) · BMC Sports Sci Med Rehabil · [PMID 43099712](https://pubmed.ncbi.nlm.nih.gov/43099712/) · [PMC13811026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13811026/) · `10.1186/s13102-026-02046-4` | 휴대용 가스 분석기와 산소 소비량 계산식의 차이를 살핍니다. |
 | 2019 · 결과 비교 | Schantz · [The heart rate method for estimating oxygen uptake: Analyses of reproducibility using a range of heart rates from cycle commuting.](https://doi.org/10.1371/journal.pone.0219741) · PLoS One · [PMID 31339909](https://pubmed.ncbi.nlm.nih.gov/31339909/) · [PMC6655643](https://pmc.ncbi.nlm.nih.gov/articles/PMC6655643/) · `10.1371/journal.pone.0219741` | 스톡홀름 표 1·3으로 자전거 부하별 산소 섭취와 심박수를 점검합니다. |
 | 2019 · 결과 비교 | Crouter · [Accuracy of the Cosmed K5 portable calorimeter.](https://doi.org/10.1371/journal.pone.0226290) · PLoS One · [PMID 31841537](https://pubmed.ncbi.nlm.nih.gov/31841537/) · [PMC6913985](https://pmc.ncbi.nlm.nih.gov/articles/PMC6913985/) · `10.1371/journal.pone.0226290` | 녹스빌 보조자료에서 출력별 산소 섭취를 재계산했습니다. |
