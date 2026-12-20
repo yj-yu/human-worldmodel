@@ -32,6 +32,7 @@
   }
   function evidence(st, info, studies) {
     const { t } = st.l;
+    const sourceCount = (info.parts - 5).toLocaleString('en-US');
     return `<div id="w-studies">${studies.html()}</div>
     <p class="w-notice">${t('가상 조건을 비교하는 연구용 모형입니다. 개인의 실제 상태를 예측하거나 진단·치료·투약·운동 안전성을 판단할 수 없습니다.', 'Research model for comparing scenarios. Do not use for personal predictions, diagnosis, treatment, dosing or exercise clearance.')}</p>
     <h3>${t('계산 방식과 제한', 'Methods and limitations')}</h3>
@@ -61,10 +62,10 @@
       <code>docs/14-world-state.md · tools/evidence/README.md</code>
     </details>
     <details><summary>${t('3D 자료와 라이선스', '3D data and licenses')}</summary>
-      <p>${t('BodyParts3D 4.0 성인 남성 참조 구조 2,141개와 3.0의 폐엽 5개를 단순화하고 조명을 계산했습니다. 폐엽은 흉곽에 맞게 변형했습니다. 체형은 입력과 독립적입니다. 신경 경로는 일부만 포함됩니다. 심장·폐 움직임은 주기를 설명하는 도식입니다.', '2,141 BodyParts3D 4.0 adult male structures and 5 fitted v3.0 lobes with reduced geometry and baked lighting. Anatomy is independent of the inputs. Nerve coverage is partial. Cardiac and respiratory motion illustrate rates only.')}</p>
+      <p>${t(`BodyParts3D 4.0 성인 남성 참조 구조 ${sourceCount}개와 3.0의 폐엽 5개를 단순화하고 조명을 계산했습니다. 폐엽은 흉곽에 맞게 변형했습니다. 체형은 입력과 독립적입니다. 신경 경로는 일부만 포함됩니다. 심장·폐 움직임은 주기를 설명하는 도식입니다.`, `${sourceCount} BodyParts3D 4.0 adult male structures and 5 fitted v3.0 lobes with reduced geometry and baked lighting. Anatomy is independent of the inputs. Nerve coverage is partial. Cardiac and respiratory motion illustrate rates only.`)}</p>
       <p>BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. BodyParts3D, Copyright© The Database Center for Life Science, licensed under CC BY 4.0.</p>
       <code>creativecommons.org/licenses/by/4.0/ · tools/atlas/README.md</code>
-      <p>${info.backend} · 664,952 △</p>
+      <p>${info.backend} · ${info.triangleCount.toLocaleString('en-US')} △</p>
     </details>`;
   }
 

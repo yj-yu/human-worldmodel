@@ -79,7 +79,53 @@ def quantize(part, v, f):
     )
 
 
+def skin_lod(part: Part, v: np.ndarray, f: np.ndarray, target: int) -> Mesh:
+    """Keep the head, hands and distal feet at source density without cut seams.
+
+    Expand whole collapse clusters where a thin or expressive surface is
+    visible. A triangle that straddles both resolutions uses the exact same
+    endpoint indices as its neighbours. Retain more vertices at any flip.
+    """
+    points, faces, merges = qem.simplify(v, f, target_count=target, agg=5, return_collapses=True)
+    roots = np.arange(len(v))
+    for parent, child in reversed(merges):
+        roots[child] = roots[parent]
+    _, compact = np.unique(roots, return_inverse=True)
+
+    def valid(tri):
+        a, b, c = tri.T
+        return (a != b) & (b != c) & (a != c)
+
+    simplified = compact[f]
+    if not np.array_equal(simplified[valid(simplified)], faces):
+        raise ValueError("Unexpected collapse order for skin")
+    # Source units are millimetres. Retain entire groups at the thresholds.
+    keep = (v[:, 1] >= 1490) | ((np.abs(v[:, 0]) > 230) & (v[:, 1] < 920)) | (v[:, 1] < 90)
+    protected = np.zeros(len(v), bool)
+    protected[roots[keep]] = True
+    for _ in range(16):
+        full = protected[roots]
+        indices = np.where(full, np.arange(len(v)), roots)[f]
+        visible = valid(indices)
+        shown = v.copy()
+        shown[~full] = points[compact[~full]]
+        mixed = visible & full[f].any(axis=1) & ~full[f].all(axis=1)
+        a, b, c = v[f[mixed]].transpose(1, 0, 2)
+        p, q, r = shown[f[mixed]].transpose(1, 0, 2)
+        dot = (np.cross(b - a, c - a) * np.cross(q - p, r - p)).sum(axis=1)
+        if (dot <= 0).any():
+            protected[roots[f[mixed][dot <= 0]]] = True
+            continue
+        mesh = quantize(part, shown, indices[visible])
+        if mesh is None or boundary_edges(mesh.faces):
+            raise ValueError("Skin detail transition has an open edge")
+        return mesh
+    raise ValueError("Skin detail transition did not converge")
+
+
 def simplify(part, v, f, target):
+    if part.region == "skin":
+        return skin_lod(part, v, f, target)
     lo, hi = v.min(0), v.max(0)
     tolerance = min(3.5, (hi - lo).max() * 0.095)
     while target < len(f):
@@ -126,9 +172,10 @@ def detail(part: Part, size: int) -> int:
         "liver": 0.065,
         "digestive": 0.15,
         "kidney": 0.8,
-        "heart": 0.24,
+        "heart": 0.38,
         "coronary": 0.18,
-        "eyeball": 0.01,
+        "eyeball": 0.35 if "iris" in part.name.lower() else 0.04,
+        "sensory": 1.0,  # Only the external ear is retained from this group.
         "bronchi": 0.07,
         "airway": 0.08,
     }.get(part.region, 0.09)
@@ -356,7 +403,7 @@ def build(directory, check_only=False):
     meshes = []
     for part, blob in read_parts(directory):
         # Keep one version of the pancreas and pancreatic duct, as in the gut study.
-        if part.region in SKIP or part.id in ("FJ1895", "FJ1896"):
+        if (part.region in SKIP and part.id != "FJ2811") or part.id in ("FJ1895", "FJ1896"):
             continue
         v, f = reference(part, blob)
         meshes.append(simplify(part, v, f, detail(part, len(f))))

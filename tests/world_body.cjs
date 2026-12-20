@@ -9,12 +9,12 @@ for (const file of ['math', 'atlas_data', 'atlas_details', 'skin_model', 'atlas_
 const { Body: B, AtlasRenderer: R } = globalThis.HWMStudio;
 const d = B.anatomy(),
   atlas = R.decodeAtlas();
-assert.equal(d.parts.length, 2146);
-assert.equal(d.ranges.size, 2146);
+assert.equal(d.parts.length, 2147);
+assert.equal(d.ranges.size, 2147);
 assert.equal(d.layers.length, 8);
 assert.equal(
   d.layers.reduce((s, b) => s + b.triangles, 0),
-  664952,
+  751594,
 );
 for (const p of d.parts) {
   const target = atlas.parts[p.id - 1];
@@ -32,6 +32,12 @@ for (const p of d.parts) {
 }
 assert.ok(!d.ranges.has('FJ1895') && !d.ranges.has('FJ1896'));
 assert.ok(d.ranges.has('FJ2629') && d.ranges.has('FJ2630'));
+assert.equal(d.ranges.get('FJ2811').layer, 0);
+for (const id of ['FJ1297', 'FJ1348']) {
+  const p = d.ranges.get(id);
+  assert.equal(p.group, 'eyeball');
+  assert.ok(p.m >= 1000);
+}
 for (const [index, layer] of d.layers.entries()) {
   const { vertices: v, indices: f } = layer;
   assert.ok(v.every(Number.isFinite));
@@ -125,6 +131,13 @@ for (const yaw of [-0.7, 0.25, 1.5, 3.14]) {
   body.draw(v, settings, true);
   f = body.draw(v, settings);
   assert.equal(body.pick(...f.project(at)).layer, 6);
+}
+f = body.draw({ ...view, yaw: 0, y: -0.736, zoom: 7 });
+for (const [x, key] of [
+  [0.026, 'FJ1297'],
+  [-0.027, 'FJ1348'],
+]) {
+  assert.equal(body.pick(...f.project([x, 1.59585, 0.071]))?.key, key);
 }
 body.draw(view);
 assert.deepEqual(pixels, original);

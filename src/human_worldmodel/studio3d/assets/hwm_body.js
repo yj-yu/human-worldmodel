@@ -10,7 +10,7 @@
   const colors = ['#7ad7fa', '#f68e7a', '#ead8b6', '#f8c360', '#ec9565', '#79dcd9', '#ff6376', '#759eff'];
   const presets = {
     state: [0.55, 0.99, 0.97, 0.95, 1, 0.92, 1, 0.91],
-    surface: [0.96, 0.41, 0.11, 0, 0, 0, 0, 0],
+    surface: [0.96, 0.41, 0.11, 0.88, 0, 0, 0, 0],
     deep: [0.2, 0.02, 0.18, 1, 1, 0.82, 1, 0.56],
     circulation: [0.2, 0.05, 0.18, 0.09, 0.1, 0.12, 1, 1],
     skeleton: [0.16, 0, 1, 0, 0, 0, 0, 0],
@@ -19,6 +19,9 @@
   const center = 0.86;
   const clip = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
   function layerId(group) {
+    // Only external ears from the original 'sensory' group are in this
+    // mesh set. Keep them visible when the nervous layer is disabled.
+    if (group === 'sensory') return 0;
     if (group.startsWith('lung-') || ['bronchi', 'airway'].includes(group)) return 5;
     if (['coronary', 'cardiac vein', 'heart'].includes(group)) return 6;
     const family = S.AtlasRenderer.refGroups[group]?.[0];
@@ -47,11 +50,16 @@
               : name.includes('cartilage')
                 ? '#bad4d4'
                 : '#efe0c4';
-        type = 3;
+        type = name.includes('nasal cartilage') ? 10 : 3;
         break;
       case 3:
-        color = group === 'eyeball' ? '#92bfc6' : group === 'nerves' ? '#ffe18b' : '#ed9f78';
+        color = group === 'nerves' ? '#ffe18b' : '#ed9f78';
         type = 4;
+        // Keep the iris opening. The lens behind it reads as a dark pupil.
+        if (group === 'eyeball') {
+          type = 9;
+          color = name.includes('sclera') ? '#adced1' : name.includes('iris') ? '#277383' : '#071724';
+        }
         break;
       case 4:
         type = 5;
@@ -295,6 +303,7 @@
     in vec3 base;
     in float light;
     in float viewDepth;
+    uniform mat3 uRot;
     flat in float part;
     flat in float kind;
     layout(location=0) out vec4 albedo;
@@ -348,7 +357,7 @@
         grain+=sin(stripe)*.098*fade+.035*sin(.38*stripe);
         glint=pow(max(0.,1.-abs(dot(tang,H))),7.)*.13*shine;
         scatter=.18;
-      }else if(kind==3.){
+      }else if(kind==3.||kind==10.){
         grain*=.66; spec=.135;power=24.;
       }else if(kind==4.){
         grain+=.06*rough(local*243.);
@@ -379,12 +388,44 @@
       lit+=pow(flank,2.)*mix(vec3(.10,.37,.53),vec3(.55,.78,.90),edge)*(.22+.50*ao);
       lit+=pow(max(0.,dot(N,normalize(vec3(-.91,-.37,-.13)))),4.)*vec3(.10,.27,.30);
       lit+=vec3(.037,.11,.16)*edge;
-      if(kind==1.)lit+=vec3(.10,.36,.38)*edge;
+      if(kind==1.){
+        // The skin mesh also has boundary contours around the eyelids.
+        // Keep the bright rim on the external silhouette only.
+        vec2 socket=(vec2(abs(local.x+.0006),local.y)-vec2(.0304,1.5959))/vec2(.019,.0125);
+        float lid=1.-smoothstep(.58,1.28,length(socket));
+        float orbit=lid*smoothstep(.05,.068,local.z);
+        lit+=vec3(.10,.36,.38)*edge;
+        lit=mix(lit,lit*.58+vec3(.03,.084,.11),orbit);
+      }
+      if(kind==9.){
+        // In the local coordinates of the two BodyParts3D iris surfaces.
+        // No synthetic disk covers the anatomical aperture.
+        vec3 mm=local*1000.;
+        vec2 d=mm.xy-vec2(mm.x>0.?29.78:-31.10,1595.88);
+        float r=length(d);
+        float theta=atan(d.y,d.x);
+        float subtle=1.-smoothstep(.15,.78,fwidth(r));
+        vec3 reflected=vec3(.20,.46,.62)*edge;
+        float tint=.57+.40*diffuse;
+        float lid=1.-.48*smoothstep(.0,5.6,d.y);
+        if(base.r>.52){
+          lit=vec3(.49,.69,.74)*(tint+.08*micro);
+        }else if(base.g>.25){
+          float spokes=(.16*sin(theta*42.+rough(mm*.8)*5.)
+             +.11*sin(theta*89.+4.*sin(theta*20.+r*.8)))*subtle;
+          float ring=(.2+.8*smoothstep(1.68,2.3,r))*(1.-.62*smoothstep(4.88,6.2,r));
+          lit=mix(vec3(.047,.143,.18),vec3(.16,.59,.63),
+           clamp(.60+spokes+.19*sin(3.*r+theta*4.)+.2*textureValue,0.,1.))*ring;
+        }else lit=vec3(.017,.053,.084);
+        vec3 dome=normalize(uRot*vec3(d.x,d.y,9.));
+        float gleam=pow(clamp(dot(dome,normalize(vec3(-.238,.204,.949))),0.,1.),270.);
+        lit=lit*(lid*.88+.12)+reflected*.37+vec3(.72,.91,.94)*gleam;
+      }
       if(kind==8.)lit=mix(lit,color, .22);
       if(kind==7.)lit+=vec3(.06,.004,.01);
       float z=floor(clamp(.5+.50*viewDepth,.00393,1.)*65535.);
       albedo=vec4(max(lit,vec3(.018,.025,.032)),floor(z/256.)/255.);
-      metadata=vec4(mod(part,256.)/255.,floor(part/256.)/255.,edge,mod(z,256.)/255.);
+      metadata=vec4(mod(part,256.)/255.,floor(part/256.)/255.,kind==1.?edge:((kind==9.||kind==10.)?1.:0.),mod(z,256.)/255.);
     }
 `;
   const quad =
@@ -450,19 +491,26 @@
           min(skinAt(p+ivec2(1,0)),skinAt(p-ivec2(1,0))));
         silhouette=max(silhouette,contour*.94);
       }
+      // In this reference the nasal cartilage slightly crosses the skin.
+      // A covered fragment cannot occlude an opaque surface.
+      if(tag[2].b>.5&&tex[0].a>0.&&depth[2]>depth[0])
+        opacity[2]*=1.-smoothstep(.04,.5,uLevels[0]);
+      bool eye=tag[3].b>.5;
       float side=smoothstep(uCut-.009,uCut+.009,x);
       float visceral=max(max(opacity[5],opacity[6]),opacity[4])>0.?1.:0.;
       float openTorso=1.-smoothstep(.72,1.07,length(vec2(x/.164,(y-1.142)/.346)));
       float cranial=smoothstep(1.596,1.650,y);
       float face=smoothstep(1.445,1.538,y)*(1.-smoothstep(1.598,1.649,y));
       float taper=(1.-smoothstep(.022,.068,abs(body.x)))*(1.-smoothstep(.045,.095,abs(y-.739)));
-      silhouette*=1.-.85*taper;
+      vec2 socket=(vec2(abs(body.x+.0006),y)-vec2(.0304,1.5959))/vec2(.020,.013);
+      float lid=(1.-smoothstep(.75,1.19,length(socket)))*smoothstep(.05,.067,body.z);
+      silhouette*=(1.-.85*taper)*(1.-.97*lid);
       if(uReveal){
         float cavity=max(openTorso,visceral*smoothstep(.84,1.,y)*(1.-smoothstep(1.42,1.49,y))*.91);
         float neck=smoothstep(1.365,1.465,y)*(1.-smoothstep(1.51,1.56,y));
         float pelvis=smoothstep(.661,.795,y)*(1.-smoothstep(.805,.88,y))*(1.-smoothstep(.048,.11,abs(x)));
         opacity[0]=min(1.,opacity[0]*clamp(.46+1.38*face+.14*neck+.48*pelvis+.1*(1.-side)+silhouette*.68-.22*cavity,.11,1.83));
-        opacity[3]*=1.-.92*face;
+        if(!eye)opacity[3]*=1.-.92*face;
         opacity[4]*=1.-.93*face;
         opacity[1]*=max(.76*pelvis,mix(.34,.96,side)*(1.-.908*cavity)*(1.-.84*cranial));
         opacity[1]=min(uLevels[1],opacity[1]*(1.+neck*.46));
@@ -499,7 +547,7 @@
         if(i==0)c=c*(1.-.78*taper)+vec3(.111,.304,.366)*silhouette;
         if(uReveal){
           // Avoid harsh highlights at the open seams around the eyes.
-          if(i!=0)c=mix(c,vec3(.085,.18,.24),face*min(1.,uLevels[0]*1.5));
+          if(i!=0&&!(i==3&&eye))c=mix(c,vec3(.085,.18,.24),face*min(1.,uLevels[0]*1.5));
           if(i==7&&y>1.56)c=mix(c,vec3(.79,.32,.25),.24);
         }
         float luminance=dot(c,vec3(.27,.6,.13));
@@ -530,9 +578,55 @@
       lit/=max(.001,alpha);
       lit+=vec3(.015,.082,.105)*silhouette*uLevels[0];
       lit=clamp((lit-.205)*1.065+.201,vec3(.013,.021,.03),vec3(1.));
-      result=vec4(lit,alpha);
+      // Filter premultiplied colour only, never the picking or depth buffers.
+      result=vec4(lit*alpha,alpha);
     }
 `;
+
+  // The mesh attachments store packed identifiers and 16-bit depth, so
+  // hardware averaging there would produce false anatomical selections.
+  // Resolve colour after the depth-sorted tissue composite, along the edge.
+  const antialias =
+    '#version 300 es\n' +
+    String.raw`
+    precision highp float;
+    uniform sampler2D uImage;
+    uniform vec2 uTexel;
+    out vec4 outputColor;
+    float contrast(vec4 sampleColor){
+      return dot(sampleColor,vec4(.25,.55,.20,.18));
+    }
+    vec4 straight(vec4 c){return vec4(c.rgb/max(.0001,c.a),c.a);}
+    void main(){
+      vec2 uv=gl_FragCoord.xy*uTexel;
+      vec4 center=texture(uImage,uv);
+      float value=contrast(center);
+      vec4 nw=texture(uImage,uv+uTexel*vec2(-.7,.7));
+      vec4 ne=texture(uImage,uv+uTexel*vec2(.7,.7));
+      vec4 sw=texture(uImage,uv+uTexel*vec2(-.7,-.7));
+      vec4 se=texture(uImage,uv+uTexel*vec2(.7,-.7));
+      vec4 q=vec4(contrast(nw),contrast(ne),contrast(sw),contrast(se));
+      float high=max(value,max(max(q.x,q.y),max(q.z,q.w)));
+      float low=min(value,min(min(q.x,q.y),min(q.z,q.w)));
+      float variation=high-low;
+      if(variation<max(.031,.102*high)){
+        outputColor=straight(center);return;
+      }
+      vec2 gradient=vec2(q.y+q.w-q.x-q.z,q.x+q.y-q.z-q.w);
+      float lengthSq=dot(gradient,gradient);
+      vec2 tangent=vec2(gradient.y,-gradient.x)*inversesqrt(lengthSq+.00001);
+      vec2 delta=uTexel*tangent;
+      vec4 edge=(texture(uImage,uv-.57*delta)+texture(uImage,uv+.57*delta))*.5;
+      vec4 farPair=(texture(uImage,uv-1.52*delta)+texture(uImage,uv+1.52*delta))*.5;
+      vec4 spread=mix(edge,farPair,.33);
+      if(contrast(spread)>=low&&contrast(spread)<=high)edge=spread;
+      float contrastMask=smoothstep(.03,.24,variation);
+      float strand=1.-smoothstep(.01,.32,lengthSq);
+      vec4 filtered=mix(center,edge,.86*contrastMask);
+      filtered=mix(filtered,(ne+nw+sw+se)*.25,contrastMask*(.085+.19*strand));
+      outputColor=straight(filtered);
+    }
+  `;
 
   function material(gl, vertex, fragment) {
     const program = gl.createProgram();
@@ -561,6 +655,9 @@
   function graphics(gl, layers) {
     const mesh = material(gl, vs, fs);
     const mix = material(gl, quad, compose);
+    const resolve = material(gl, quad, antialias);
+    const compositeTarget = gl.createFramebuffer();
+    let shaded;
     const buffers = [];
     const vaos = layers.map(({ vertices, indices }) => {
       const vao = gl.createVertexArray();
@@ -618,31 +715,78 @@
         gl.texParameteri(tex, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         return texture;
       });
+      if (shaded) gl.deleteTexture(shaded);
+      shaded = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, shaded);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, compositeTarget);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, shaded, 0);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+        throw Error('Insufficient graphics memory');
       gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
       gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
       gl.bindFramebuffer(gl.FRAMEBUFFER, target);
       gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
       last = '';
     }
+    // The atlas fits in x ±.335 m, y .00..1.72, z -.136..+.157.
+    // Project a padded box to avoid eight-layer compositing on empty pixels.
+    let crop;
+    function screenBounds(f) {
+      const { m, scale } = f;
+      const cx = w / 2 + f.x * scale,
+        cy = h / 2 + f.y * scale;
+      const dx = (0.36 * Math.abs(m[0]) + 0.19 * Math.abs(m[6])) * scale + 4;
+      const dy = (0.36 * Math.abs(m[1]) + 0.88 * Math.abs(m[4]) + 0.19 * Math.abs(m[7])) * scale + 4;
+      const x = Math.max(0, Math.floor(cx - dx)),
+        y = Math.max(0, Math.floor(cy - dy));
+      return [
+        x,
+        y,
+        Math.max(0, Math.ceil(Math.min(w, cx + dx)) - x),
+        Math.max(0, Math.ceil(Math.min(h, cy + dy)) - y),
+      ];
+    }
+    function present() {
+      // Canvas pixels persist for export. Discard the old silhouette on pan.
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(...crop);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.disable(gl.SCISSOR_TEST);
+    }
     function composite(x = -1, y = -1) {
       const pick = x >= 0;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, pick ? cursor : null);
+      gl.useProgram(mix.program);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, pick ? cursor : compositeTarget);
       gl.viewport(0, 0, pick ? 1 : w, pick ? 1 : h);
       gl.uniform2i(mix.uPick, x, y);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (pick) {
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         return pixel[0] + 256 * pixel[1];
       }
+      present();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.useProgram(resolve.program);
+      gl.uniform1i(resolve.uImage, 2);
+      gl.uniform2f(resolve.uTexel, 1 / w, 1 / h);
+      present();
       return 0;
     }
     function draw(f, s) {
-      let draws = 1; // composite, plus each tissue redrawn below
+      let draws = 2; // composite and edge resolve, plus any tissues redrawn below
       resize(f.width, f.height);
       const transform = [f.x, f.y, f.sx, f.sy];
       const key = f.m.concat(transform).join('/');
       const all = key !== last;
+      if (all) crop = screenBounds(f);
       if (all || s.pump !== pulse || s.air !== air) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, target);
         gl.viewport(0, 0, w, h);
@@ -688,10 +832,10 @@
     function dispose() {
       for (const v of vaos) gl.deleteVertexArray(v);
       for (const b of buffers) gl.deleteBuffer(b);
-      for (const t of [...textures, single]) gl.deleteTexture(t);
-      for (const fb of [target, cursor]) gl.deleteFramebuffer(fb);
+      for (const t of [...textures, single, shaded]) if (t) gl.deleteTexture(t);
+      for (const fb of [target, cursor, compositeTarget]) gl.deleteFramebuffer(fb);
       gl.deleteRenderbuffer(depth);
-      for (const m of [mesh, mix]) gl.deleteProgram(m.program);
+      for (const m of [mesh, mix, resolve]) gl.deleteProgram(m.program);
     }
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
     const software = ext && /swiftshader|llvmpipe|software/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
@@ -768,7 +912,7 @@
       out[j + 3] = red;
       out[j + 4] = green;
       out[j + 5] = blue;
-      out[j + 6] = edge;
+      out[j + 6] = kind === 1 ? edge : kind === 9 || kind === 10 ? 1 : 0;
     }
   }
 
@@ -862,6 +1006,15 @@
         (1 - smooth(0.022, 0.068, Math.abs(m[0] * x + (skin.ids[t] ? skin.depth[t] * m[2] : 0)))) *
         (1 - smooth(0.045, 0.095, Math.abs(y - 0.739)));
       edge *= 1 - 0.85 * taper;
+      if (y > 1.57 && y < 1.62 && skin.ids[t]) {
+        const yy = (h * 0.5 - 0.5 - Math.floor(t / w)) / f.scale - f.y;
+        const bx = m[0] * x + m[1] * yy + skin.depth[t] * m[2],
+          bz = m[6] * x + m[7] * yy + skin.depth[t] * m[8];
+        const orbit = Math.hypot((Math.abs(bx + 0.0006) - 0.0304) / 0.02, (y - 1.5959) / 0.013);
+        edge *= 1 - 0.97 * (1 - smooth(0.75, 1.19, orbit)) * smooth(0.05, 0.067, bz);
+      }
+      if (opacity[2] && opacity[0] && buffers[2].rgba[q + 3] > 127 && buffers[2].depth[t] > skin.depth[t])
+        opacity[2] *= 1 - smooth(0.04, 0.5, s.levels[0]);
       if (s.reveal) {
         const side = smooth(s.cut - 0.009, s.cut + 0.009, x);
         const face = smooth(1.445, 1.538, y) * (1 - smooth(1.598, 1.649, y));
@@ -878,7 +1031,7 @@
           opacity[0] *
             (0.46 + 1.38 * face + 0.14 * neck + 0.48 * pelvis + 0.1 * (1 - side) + edge * 0.68 - 0.22 * cavity),
         );
-        opacity[3] *= 1 - 0.92 * face;
+        if (buffers[3].rgba[q + 3] < 128) opacity[3] *= 1 - 0.92 * face;
         opacity[4] *= (1 - 0.93 * face) * smooth(0.76, 0.86, y);
         opacity[1] *= Math.min(
           1,
