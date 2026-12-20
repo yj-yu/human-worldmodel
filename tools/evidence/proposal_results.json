@@ -1,0 +1,4075 @@
+{
+  "brno": {
+    "policies": {
+      "alternating": {
+        "by_horizon": {
+          "120": {
+            "affected": {
+              "glucose": {
+                "mean": {
+                  "history": 11.873685,
+                  "literal": 12.180627,
+                  "weighted": 11.768382
+                },
+                "mean_weight": 0.402292,
+                "observed": 16930,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.123602,
+                      0.482673
+                    ],
+                    "delta": 0.306942,
+                    "lower": 16
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.18818,
+                      -0.027388
+                    ],
+                    "delta": -0.105303,
+                    "lower": 34
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.531994,
+                      -0.292556
+                    ],
+                    "delta": -0.412244,
+                    "lower": 45
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 16930
+              },
+              "issued": 17339,
+              "joint": {
+                "mean": {
+                  "history": 0.652195,
+                  "literal": 0.654699,
+                  "weighted": 0.636378
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.00661,
+                      0.011242
+                    ],
+                    "delta": 0.002504,
+                    "lower": 27
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.020253,
+                      -0.011749
+                    ],
+                    "delta": -0.015818,
+                    "lower": 51
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.024418,
+                      -0.012391
+                    ],
+                    "delta": -0.018322,
+                    "lower": 44
+                  }
+                }
+              },
+              "people": 56,
+              "pulse": {
+                "mean": {
+                  "history": 10.6606,
+                  "literal": 10.505512,
+                  "weighted": 10.265046
+                },
+                "mean_weight": 0.362857,
+                "observed": 16761,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.417428,
+                      0.105409
+                    ],
+                    "delta": -0.155088,
+                    "lower": 35
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.510982,
+                      -0.290829
+                    ],
+                    "delta": -0.395555,
+                    "lower": 49
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.430666,
+                      -0.061753
+                    ],
+                    "delta": -0.240466,
+                    "lower": 32
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 16761
+              }
+            },
+            "all": {
+              "glucose": {
+                "mean": {
+                  "history": 11.985049,
+                  "literal": 12.227577,
+                  "weighted": 11.897457
+                },
+                "observed": 21123,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.094755,
+                      0.385477
+                    ],
+                    "delta": 0.242528,
+                    "lower": 16
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.155939,
+                      -0.024974
+                    ],
+                    "delta": -0.087592,
+                    "lower": 34
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.427811,
+                      -0.233924
+                    ],
+                    "delta": -0.33012,
+                    "lower": 45
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 21123
+              },
+              "issued": 21659,
+              "joint": {
+                "mean": {
+                  "history": 0.660841,
+                  "literal": 0.663257,
+                  "weighted": 0.647985
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.005125,
+                      0.009609
+                    ],
+                    "delta": 0.002416,
+                    "lower": 27
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.016606,
+                      -0.009418
+                    ],
+                    "delta": -0.012856,
+                    "lower": 51
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.020319,
+                      -0.010333
+                    ],
+                    "delta": -0.015272,
+                    "lower": 44
+                  }
+                }
+              },
+              "people": 56,
+              "pulse": {
+                "mean": {
+                  "history": 10.836433,
+                  "literal": 10.727019,
+                  "weighted": 10.516454
+                },
+                "observed": 20868,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.326897,
+                      0.10702
+                    ],
+                    "delta": -0.109414,
+                    "lower": 35
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.415216,
+                      -0.233412
+                    ],
+                    "delta": -0.319979,
+                    "lower": 49
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.371576,
+                      -0.060938
+                    ],
+                    "delta": -0.210565,
+                    "lower": 32
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 20868
+              }
+            }
+          },
+          "30": {
+            "affected": {
+              "glucose": {
+                "mean": {
+                  "history": 8.985793,
+                  "literal": 9.122985,
+                  "weighted": 8.949137
+                },
+                "mean_weight": 0.313515,
+                "observed": 10902,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.045223,
+                      0.225585
+                    ],
+                    "delta": 0.137193,
+                    "lower": 19
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.071628,
+                      -0.005155
+                    ],
+                    "delta": -0.036656,
+                    "lower": 25
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.241845,
+                      -0.106751
+                    ],
+                    "delta": -0.173849,
+                    "lower": 36
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 10902
+              },
+              "issued": 11068,
+              "joint": {
+                "mean": {
+                  "history": 0.466936,
+                  "literal": 0.498213,
+                  "weighted": 0.459294
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.021448,
+                      0.041277
+                    ],
+                    "delta": 0.031277,
+                    "lower": 10
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.010771,
+                      -0.004948
+                    ],
+                    "delta": -0.007642,
+                    "lower": 49
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.047451,
+                      -0.030928
+                    ],
+                    "delta": -0.038919,
+                    "lower": 53
+                  }
+                }
+              },
+              "people": 56,
+              "pulse": {
+                "mean": {
+                  "history": 7.268747,
+                  "literal": 8.104158,
+                  "weighted": 7.066981
+                },
+                "mean_weight": 0.261975,
+                "observed": 10940,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.550719,
+                      1.128128
+                    ],
+                    "delta": 0.835411,
+                    "lower": 10
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.287527,
+                      -0.127464
+                    ],
+                    "delta": -0.201765,
+                    "lower": 46
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -1.291524,
+                      -0.802129
+                    ],
+                    "delta": -1.037176,
+                    "lower": 53
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 10940
+              }
+            },
+            "all": {
+              "glucose": {
+                "mean": {
+                  "history": 10.32403,
+                  "literal": 10.392473,
+                  "weighted": 10.304496
+                },
+                "observed": 21331,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.019607,
+                      0.11499
+                    ],
+                    "delta": 0.068442,
+                    "lower": 19
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.039046,
+                      -0.002131
+                    ],
+                    "delta": -0.019534,
+                    "lower": 25
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.123054,
+                      -0.053379
+                    ],
+                    "delta": -0.087977,
+                    "lower": 36
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 21331
+              },
+              "issued": 21659,
+              "joint": {
+                "mean": {
+                  "history": 0.531697,
+                  "literal": 0.54816,
+                  "weighted": 0.527669
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.011101,
+                      0.022
+                    ],
+                    "delta": 0.016463,
+                    "lower": 10
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.005808,
+                      -0.002502
+                    ],
+                    "delta": -0.004028,
+                    "lower": 49
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.025235,
+                      -0.016152
+                    ],
+                    "delta": -0.020491,
+                    "lower": 53
+                  }
+                }
+              },
+              "people": 56,
+              "pulse": {
+                "mean": {
+                  "history": 8.207898,
+                  "literal": 8.650451,
+                  "weighted": 8.101712
+                },
+                "observed": 21340,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.287515,
+                      0.60771
+                    ],
+                    "delta": 0.442553,
+                    "lower": 10
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.153932,
+                      -0.06472
+                    ],
+                    "delta": -0.106186,
+                    "lower": 46
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.69246,
+                      -0.421047
+                    ],
+                    "delta": -0.54874,
+                    "lower": 53
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 21340
+              }
+            }
+          },
+          "60": {
+            "affected": {
+              "glucose": {
+                "mean": {
+                  "history": 10.751508,
+                  "literal": 11.038112,
+                  "weighted": 10.671105
+                },
+                "mean_weight": 0.4216,
+                "observed": 13495,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.114954,
+                      0.45255
+                    ],
+                    "delta": 0.286603,
+                    "lower": 17
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.161437,
+                      -0.011194
+                    ],
+                    "delta": -0.080404,
+                    "lower": 32
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.487091,
+                      -0.252736
+                    ],
+                    "delta": -0.367007,
+                    "lower": 43
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 13495
+              },
+              "issued": 13762,
+              "joint": {
+                "mean": {
+                  "history": 0.574685,
+                  "literal": 0.584754,
+                  "weighted": 0.561714
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.000362,
+                      0.019246
+                    ],
+                    "delta": 0.010069,
+                    "lower": 20
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.017252,
+                      -0.009118
+                    ],
+                    "delta": -0.012971,
+                    "lower": 50
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.029882,
+                      -0.016344
+                    ],
+                    "delta": -0.02304,
+                    "lower": 45
+                  }
+                }
+              },
+              "people": 56,
+              "pulse": {
+                "mean": {
+                  "history": 9.176926,
+                  "literal": 9.264032,
+                  "weighted": 8.848086
+                },
+                "mean_weight": 0.322518,
+                "observed": 13485,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.174166,
+                      0.34692
+                    ],
+                    "delta": 0.087106,
+                    "lower": 27
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.434945,
+                      -0.236398
+                    ],
+                    "delta": -0.32884,
+                    "lower": 47
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.618604,
+                      -0.223006
+                    ],
+                    "delta": -0.415947,
+                    "lower": 40
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 13485
+              }
+            },
+            "all": {
+              "glucose": {
+                "mean": {
+                  "history": 11.284665,
+                  "literal": 11.456973,
+                  "weighted": 11.229113
+                },
+                "observed": 21241,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.059858,
+                      0.280422
+                    ],
+                    "delta": 0.172309,
+                    "lower": 17
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.111539,
+                      -0.008644
+                    ],
+                    "delta": -0.055551,
+                    "lower": 32
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.304744,
+                      -0.154983
+                    ],
+                    "delta": -0.22786,
+                    "lower": 43
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 21241
+              },
+              "issued": 21659,
+              "joint": {
+                "mean": {
+                  "history": 0.603754,
+                  "literal": 0.610326,
+                  "weighted": 0.595305
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.000124,
+                      0.01268
+                    ],
+                    "delta": 0.006573,
+                    "lower": 20
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.011417,
+                      -0.005808
+                    ],
+                    "delta": -0.008448,
+                    "lower": 50
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.019451,
+                      -0.010723
+                    ],
+                    "delta": -0.015021,
+                    "lower": 45
+                  }
+                }
+              },
+              "people": 56,
+              "pulse": {
+                "mean": {
+                  "history": 9.649107,
+                  "literal": 9.717062,
+                  "weighted": 9.437324
+                },
+                "observed": 21164,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.105565,
+                      0.242957
+                    ],
+                    "delta": 0.067955,
+                    "lower": 27
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.282615,
+                      -0.149115
+                    ],
+                    "delta": -0.211783,
+                    "lower": 47
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.415665,
+                      -0.152571
+                    ],
+                    "delta": -0.279738,
+                    "lower": 40
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 21164
+              }
+            }
+          }
+        },
+        "issued": 21659,
+        "people": 56,
+        "sessions": 60
+      },
+      "hindsight": {
+        "by_horizon": {
+          "120": {
+            "affected": {
+              "glucose": {
+                "mean": {
+                  "history": 12.040183,
+                  "literal": 11.690287,
+                  "weighted": 11.569201
+                },
+                "mean_weight": 0.533862,
+                "observed": 16788,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.559548,
+                      -0.147781
+                    ],
+                    "delta": -0.349895,
+                    "lower": 37
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.609629,
+                      -0.343945
+                    ],
+                    "delta": -0.470982,
+                    "lower": 50
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.213463,
+                      -0.03262
+                    ],
+                    "delta": -0.121087,
+                    "lower": 30
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 16788
+              },
+              "issued": 17150,
+              "joint": {
+                "mean": {
+                  "history": 0.66126,
+                  "literal": 0.593417,
+                  "weighted": 0.602428
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.078208,
+                      -0.057652
+                    ],
+                    "delta": -0.067844,
+                    "lower": 54
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.066233,
+                      -0.051266
+                    ],
+                    "delta": -0.058832,
+                    "lower": 56
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      0.004764,
+                      0.013501
+                    ],
+                    "delta": 0.009012,
+                    "lower": 16
+                  }
+                }
+              },
+              "people": 56,
+              "pulse": {
+                "mean": {
+                  "history": 10.807678,
+                  "literal": 9.034791,
+                  "weighted": 9.395953
+                },
+                "mean_weight": 0.542147,
+                "observed": 16640,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -2.054423,
+                      -1.504908
+                    ],
+                    "delta": -1.772887,
+                    "lower": 54
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -1.600411,
+                      -1.220939
+                    ],
+                    "delta": -1.411725,
+                    "lower": 55
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      0.237811,
+                      0.50092
+                    ],
+                    "delta": 0.361162,
+                    "lower": 10
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 16640
+              }
+            },
+            "all": {
+              "glucose": {
+                "mean": {
+                  "history": 11.985049,
+                  "literal": 11.70137,
+                  "weighted": 11.606399
+                },
+                "observed": 21123,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.455349,
+                      -0.118298
+                    ],
+                    "delta": -0.283678,
+                    "lower": 37
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.494176,
+                      -0.274501
+                    ],
+                    "delta": -0.37865,
+                    "lower": 50
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.170382,
+                      -0.024335
+                    ],
+                    "delta": -0.094971,
+                    "lower": 30
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 21123
+              },
+              "issued": 21659,
+              "joint": {
+                "mean": {
+                  "history": 0.660841,
+                  "literal": 0.606364,
+                  "weighted": 0.613537
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.062994,
+                      -0.045981
+                    ],
+                    "delta": -0.054477,
+                    "lower": 54
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.053645,
+                      -0.040907
+                    ],
+                    "delta": -0.047304,
+                    "lower": 56
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      0.003679,
+                      0.01092
+                    ],
+                    "delta": 0.007173,
+                    "lower": 16
+                  }
+                }
+              },
+              "people": 56,
+              "pulse": {
+                "mean": {
+                  "history": 10.836433,
+                  "literal": 9.414881,
+                  "weighted": 9.701312
+                },
+                "observed": 20868,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -1.657535,
+                      -1.20298
+                    ],
+                    "delta": -1.421552,
+                    "lower": 54
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -1.293447,
+                      -0.976974
+                    ],
+                    "delta": -1.135121,
+                    "lower": 55
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      0.183805,
+                      0.403718
+                    ],
+                    "delta": 0.286431,
+                    "lower": 10
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 20868
+              }
+            }
+          },
+          "30": {
+            "affected": {
+              "glucose": {
+                "mean": {
+                  "history": 9.215422,
+                  "literal": 8.962982,
+                  "weighted": 8.993485
+                },
+                "mean_weight": 0.468394,
+                "observed": 10827,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.352285,
+                      -0.151553
+                    ],
+                    "delta": -0.25244,
+                    "lower": 44
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.280499,
+                      -0.168916
+                    ],
+                    "delta": -0.221936,
+                    "lower": 49
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.029646,
+                      0.085771
+                    ],
+                    "delta": 0.030504,
+                    "lower": 17
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 10827
+              },
+              "issued": 10984,
+              "joint": {
+                "mean": {
+                  "history": 0.488139,
+                  "literal": 0.459562,
+                  "weighted": 0.452968
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.039961,
+                      -0.017407
+                    ],
+                    "delta": -0.028577,
+                    "lower": 43
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.041398,
+                      -0.029213
+                    ],
+                    "delta": -0.035171,
+                    "lower": 55
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.012842,
+                      -0.000632
+                    ],
+                    "delta": -0.006593,
+                    "lower": 33
+                  }
+                }
+              },
+              "people": 56,
+              "pulse": {
+                "mean": {
+                  "history": 7.732606,
+                  "literal": 7.064614,
+                  "weighted": 6.843934
+                },
+                "mean_weight": 0.444032,
+                "observed": 10879,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.988118,
+                      -0.349974
+                    ],
+                    "delta": -0.667992,
+                    "lower": 42
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -1.060778,
+                      -0.725671
+                    ],
+                    "delta": -0.888672,
+                    "lower": 54
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.408749,
+                      -0.045111
+                    ],
+                    "delta": -0.22068,
+                    "lower": 35
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 10879
+              }
+            },
+            "all": {
+              "glucose": {
+                "mean": {
+                  "history": 10.32403,
+                  "literal": 10.187555,
+                  "weighted": 10.206403
+                },
+                "observed": 21331,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.18979,
+                      -0.083604
+                    ],
+                    "delta": -0.136475,
+                    "lower": 44
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.151094,
+                      -0.087797
+                    ],
+                    "delta": -0.117627,
+                    "lower": 49
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.01097,
+                      0.046479
+                    ],
+                    "delta": 0.018848,
+                    "lower": 17
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 21331
+              },
+              "issued": 21659,
+              "joint": {
+                "mean": {
+                  "history": 0.531697,
+                  "literal": 0.516536,
+                  "weighted": 0.513212
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.021461,
+                      -0.008926
+                    ],
+                    "delta": -0.015161,
+                    "lower": 43
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.02212,
+                      -0.015045
+                    ],
+                    "delta": -0.018485,
+                    "lower": 55
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.006738,
+                      -0.000186
+                    ],
+                    "delta": -0.003324,
+                    "lower": 33
+                  }
+                }
+              },
+              "people": 56,
+              "pulse": {
+                "mean": {
+                  "history": 8.207898,
+                  "literal": 7.855411,
+                  "weighted": 7.741556
+                },
+                "observed": 21340,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.527499,
+                      -0.175518
+                    ],
+                    "delta": -0.352487,
+                    "lower": 42
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.565054,
+                      -0.373217
+                    ],
+                    "delta": -0.466342,
+                    "lower": 54
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.21655,
+                      -0.020338
+                    ],
+                    "delta": -0.113856,
+                    "lower": 35
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 21340
+              }
+            }
+          },
+          "60": {
+            "affected": {
+              "glucose": {
+                "mean": {
+                  "history": 11.169485,
+                  "literal": 10.746968,
+                  "weighted": 10.687097
+                },
+                "mean_weight": 0.571711,
+                "observed": 13380,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.617738,
+                      -0.23109
+                    ],
+                    "delta": -0.422517,
+                    "lower": 42
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.612829,
+                      -0.362173
+                    ],
+                    "delta": -0.482389,
+                    "lower": 49
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.150551,
+                      0.026121
+                    ],
+                    "delta": -0.059872,
+                    "lower": 28
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 13380
+              },
+              "issued": 13630,
+              "joint": {
+                "mean": {
+                  "history": 0.597757,
+                  "literal": 0.534318,
+                  "weighted": 0.542678
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.074853,
+                      -0.052681
+                    ],
+                    "delta": -0.063439,
+                    "lower": 54
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.062251,
+                      -0.047981
+                    ],
+                    "delta": -0.05508,
+                    "lower": 55
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      0.003306,
+                      0.013758
+                    ],
+                    "delta": 0.00836,
+                    "lower": 20
+                  }
+                }
+              },
+              "people": 56,
+              "pulse": {
+                "mean": {
+                  "history": 9.555598,
+                  "literal": 7.969312,
+                  "weighted": 8.265004
+                },
+                "mean_weight": 0.514436,
+                "observed": 13390,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -1.900836,
+                      -1.288336
+                    ],
+                    "delta": -1.586286,
+                    "lower": 52
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -1.474799,
+                      -1.10958
+                    ],
+                    "delta": -1.290594,
+                    "lower": 54
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      0.144169,
+                      0.455915
+                    ],
+                    "delta": 0.295693,
+                    "lower": 15
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 13390
+              }
+            },
+            "all": {
+              "glucose": {
+                "mean": {
+                  "history": 11.284665,
+                  "literal": 10.999707,
+                  "weighted": 10.968881
+                },
+                "observed": 21241,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.414383,
+                      -0.157482
+                    ],
+                    "delta": -0.284957,
+                    "lower": 42
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.406059,
+                      -0.233779
+                    ],
+                    "delta": -0.315783,
+                    "lower": 49
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.088825,
+                      0.024869
+                    ],
+                    "delta": -0.030826,
+                    "lower": 28
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 21241
+              },
+              "issued": 21659,
+              "joint": {
+                "mean": {
+                  "history": 0.603754,
+                  "literal": 0.562593,
+                  "weighted": 0.568153
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.049154,
+                      -0.033672
+                    ],
+                    "delta": -0.04116,
+                    "lower": 54
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.040822,
+                      -0.030483
+                    ],
+                    "delta": -0.0356,
+                    "lower": 55
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      0.002288,
+                      0.009086
+                    ],
+                    "delta": 0.00556,
+                    "lower": 20
+                  }
+                }
+              },
+              "people": 56,
+              "pulse": {
+                "mean": {
+                  "history": 9.649107,
+                  "literal": 8.628011,
+                  "weighted": 8.817934
+                },
+                "observed": 21164,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -1.234852,
+                      -0.819137
+                    ],
+                    "delta": -1.021096,
+                    "lower": 52
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.959501,
+                      -0.704764
+                    ],
+                    "delta": -0.831173,
+                    "lower": 54
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      0.090884,
+                      0.294532
+                    ],
+                    "delta": 0.189923,
+                    "lower": 15
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 21164
+              }
+            }
+          }
+        },
+        "issued": 21659,
+        "people": 56,
+        "sessions": 60
+      },
+      "repeat": {
+        "by_horizon": {
+          "120": {
+            "affected": {
+              "glucose": {
+                "mean": {
+                  "history": 11.63705,
+                  "literal": 12.716098,
+                  "weighted": 11.667969
+                },
+                "mean_weight": 0.193278,
+                "observed": 16902,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.891558,
+                      1.261968
+                    ],
+                    "delta": 1.079049,
+                    "lower": 3
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.009187,
+                      0.068378
+                    ],
+                    "delta": 0.03092,
+                    "lower": 14
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -1.21584,
+                      -0.883473
+                    ],
+                    "delta": -1.048129,
+                    "lower": 54
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 16902
+              },
+              "issued": 17316,
+              "joint": {
+                "mean": {
+                  "history": 0.642426,
+                  "literal": 0.726054,
+                  "weighted": 0.645005
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.070891,
+                      0.097265
+                    ],
+                    "delta": 0.083627,
+                    "lower": 0
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      0.000566,
+                      0.004521
+                    ],
+                    "delta": 0.002578,
+                    "lower": 14
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.093516,
+                      -0.069281
+                    ],
+                    "delta": -0.081049,
+                    "lower": 56
+                  }
+                }
+              },
+              "people": 56,
+              "pulse": {
+                "mean": {
+                  "history": 10.545002,
+                  "literal": 12.24454,
+                  "weighted": 10.599165
+                },
+                "mean_weight": 0.105121,
+                "observed": 16713,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      1.338006,
+                      2.088403
+                    ],
+                    "delta": 1.699538,
+                    "lower": 6
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      0.010249,
+                      0.099942
+                    ],
+                    "delta": 0.054163,
+                    "lower": 16
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -2.009719,
+                      -1.305415
+                    ],
+                    "delta": -1.645375,
+                    "lower": 53
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 16713
+              }
+            },
+            "all": {
+              "glucose": {
+                "mean": {
+                  "history": 11.985049,
+                  "literal": 12.847389,
+                  "weighted": 12.009791
+                },
+                "observed": 21123,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.711975,
+                      1.012603
+                    ],
+                    "delta": 0.86234,
+                    "lower": 3
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.008012,
+                      0.054793
+                    ],
+                    "delta": 0.024743,
+                    "lower": 14
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.972808,
+                      -0.706091
+                    ],
+                    "delta": -0.837598,
+                    "lower": 54
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 21123
+              },
+              "issued": 21659,
+              "joint": {
+                "mean": {
+                  "history": 0.660841,
+                  "literal": 0.729348,
+                  "weighted": 0.662942
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.057488,
+                      0.080335
+                    ],
+                    "delta": 0.068507,
+                    "lower": 0
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      0.000401,
+                      0.003707
+                    ],
+                    "delta": 0.002102,
+                    "lower": 14
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.077364,
+                      -0.056082
+                    ],
+                    "delta": -0.066405,
+                    "lower": 56
+                  }
+                }
+              },
+              "people": 56,
+              "pulse": {
+                "mean": {
+                  "history": 10.836433,
+                  "literal": 12.244893,
+                  "weighted": 10.880927
+                },
+                "observed": 20868,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      1.094195,
+                      1.74459
+                    ],
+                    "delta": 1.40846,
+                    "lower": 6
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      0.007848,
+                      0.081932
+                    ],
+                    "delta": 0.044494,
+                    "lower": 16
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -1.68341,
+                      -1.067399
+                    ],
+                    "delta": -1.363966,
+                    "lower": 53
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 20868
+              }
+            }
+          },
+          "30": {
+            "affected": {
+              "glucose": {
+                "mean": {
+                  "history": 8.833697,
+                  "literal": 9.398513,
+                  "weighted": 8.849429
+                },
+                "mean_weight": 0.127366,
+                "observed": 10875,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.463416,
+                      0.659216
+                    ],
+                    "delta": 0.564816,
+                    "lower": 2
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      0.000286,
+                      0.030279
+                    ],
+                    "delta": 0.015731,
+                    "lower": 10
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.640501,
+                      -0.454045
+                    ],
+                    "delta": -0.549084,
+                    "lower": 54
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 10875
+              },
+              "issued": 11040,
+              "joint": {
+                "mean": {
+                  "history": 0.451275,
+                  "literal": 0.55014,
+                  "weighted": 0.452169
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.085099,
+                      0.113309
+                    ],
+                    "delta": 0.098865,
+                    "lower": 0
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      2e-06,
+                      0.001682
+                    ],
+                    "delta": 0.000894,
+                    "lower": 16
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.112111,
+                      -0.084391
+                    ],
+                    "delta": -0.097971,
+                    "lower": 56
+                  }
+                }
+              },
+              "people": 56,
+              "pulse": {
+                "mean": {
+                  "history": 6.912989,
+                  "literal": 9.455315,
+                  "weighted": 6.928006
+                },
+                "mean_weight": 0.059135,
+                "observed": 10903,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      2.136082,
+                      2.971055
+                    ],
+                    "delta": 2.542325,
+                    "lower": 0
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.009138,
+                      0.037062
+                    ],
+                    "delta": 0.015017,
+                    "lower": 20
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -2.947075,
+                      -2.128158
+                    ],
+                    "delta": -2.527309,
+                    "lower": 56
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 10903
+              }
+            },
+            "all": {
+              "glucose": {
+                "mean": {
+                  "history": 10.32403,
+                  "literal": 10.609232,
+                  "weighted": 10.331898
+                },
+                "observed": 21331,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.230057,
+                      0.336289
+                    ],
+                    "delta": 0.285201,
+                    "lower": 2
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.000993,
+                      0.015971
+                    ],
+                    "delta": 0.007868,
+                    "lower": 10
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.325331,
+                      -0.227077
+                    ],
+                    "delta": -0.277333,
+                    "lower": 54
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 21331
+              },
+              "issued": 21659,
+              "joint": {
+                "mean": {
+                  "history": 0.531697,
+                  "literal": 0.584089,
+                  "weighted": 0.532188
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.044119,
+                      0.061034
+                    ],
+                    "delta": 0.052392,
+                    "lower": 0
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      1e-06,
+                      0.000926
+                    ],
+                    "delta": 0.00049,
+                    "lower": 17
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.060387,
+                      -0.043769
+                    ],
+                    "delta": -0.051902,
+                    "lower": 56
+                  }
+                }
+              },
+              "people": 56,
+              "pulse": {
+                "mean": {
+                  "history": 8.207898,
+                  "literal": 9.565754,
+                  "weighted": 8.216704
+                },
+                "observed": 21340,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      1.113713,
+                      1.620175
+                    ],
+                    "delta": 1.357856,
+                    "lower": 0
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.00466,
+                      0.021417
+                    ],
+                    "delta": 0.008806,
+                    "lower": 20
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -1.605483,
+                      -1.109855
+                    ],
+                    "delta": -1.349051,
+                    "lower": 56
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 21340
+              }
+            }
+          },
+          "60": {
+            "affected": {
+              "glucose": {
+                "mean": {
+                  "history": 10.332302,
+                  "literal": 11.458739,
+                  "weighted": 10.374767
+                },
+                "mean_weight": 0.160896,
+                "observed": 13458,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.95975,
+                      1.286732
+                    ],
+                    "delta": 1.126437,
+                    "lower": 1
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      0.006979,
+                      0.072844
+                    ],
+                    "delta": 0.042465,
+                    "lower": 12
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -1.235297,
+                      -0.937824
+                    ],
+                    "delta": -1.083971,
+                    "lower": 55
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 13458
+              },
+              "issued": 13721,
+              "joint": {
+                "mean": {
+                  "history": 0.555633,
+                  "literal": 0.651523,
+                  "weighted": 0.557691
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.083352,
+                      0.109151
+                    ],
+                    "delta": 0.09589,
+                    "lower": 0
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      0.00065,
+                      0.003366
+                    ],
+                    "delta": 0.002059,
+                    "lower": 16
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.106611,
+                      -0.08173
+                    ],
+                    "delta": -0.093831,
+                    "lower": 56
+                  }
+                }
+              },
+              "people": 56,
+              "pulse": {
+                "mean": {
+                  "history": 8.91976,
+                  "literal": 10.951629,
+                  "weighted": 8.949668
+                },
+                "mean_weight": 0.075117,
+                "observed": 13432,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      1.65751,
+                      2.431082
+                    ],
+                    "delta": 2.031869,
+                    "lower": 1
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      0.000592,
+                      0.058178
+                    ],
+                    "delta": 0.029908,
+                    "lower": 15
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -2.390562,
+                      -1.64084
+                    ],
+                    "delta": -2.001961,
+                    "lower": 55
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 13432
+              }
+            },
+            "all": {
+              "glucose": {
+                "mean": {
+                  "history": 11.284665,
+                  "literal": 11.994525,
+                  "weighted": 11.311654
+                },
+                "observed": 21241,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.605428,
+                      0.809984
+                    ],
+                    "delta": 0.709861,
+                    "lower": 1
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      0.002998,
+                      0.047333
+                    ],
+                    "delta": 0.026989,
+                    "lower": 12
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.776746,
+                      -0.591089
+                    ],
+                    "delta": -0.682872,
+                    "lower": 55
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 21241
+              },
+              "issued": 21659,
+              "joint": {
+                "mean": {
+                  "history": 0.603754,
+                  "literal": 0.666356,
+                  "weighted": 0.605077
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.053484,
+                      0.072403
+                    ],
+                    "delta": 0.062603,
+                    "lower": 0
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      0.000356,
+                      0.002214
+                    ],
+                    "delta": 0.001323,
+                    "lower": 16
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.070762,
+                      -0.052444
+                    ],
+                    "delta": -0.061279,
+                    "lower": 56
+                  }
+                }
+              },
+              "people": 56,
+              "pulse": {
+                "mean": {
+                  "history": 9.649107,
+                  "literal": 10.994787,
+                  "weighted": 9.668562
+                },
+                "observed": 21164,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      1.077577,
+                      1.634966
+                    ],
+                    "delta": 1.34568,
+                    "lower": 1
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.000544,
+                      0.038638
+                    ],
+                    "delta": 0.019455,
+                    "lower": 15
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -1.607546,
+                      -1.067915
+                    ],
+                    "delta": -1.326225,
+                    "lower": 55
+                  }
+                },
+                "people_with_target": 56,
+                "scored": 21164
+              }
+            }
+          }
+        },
+        "issued": 21659,
+        "people": 56,
+        "sessions": 60
+      }
+    },
+    "selected_people": 56,
+    "selected_sessions": 60,
+    "weights": [
+      "4ba8b98e83438f0dad7fbf33877b000542dda4c7a50be279c4e7c6df472b225e",
+      "e57dcaea041442e698d4144e9be42a6a038d11cbe75d7e760c6b779167686367",
+      "556c8540b8a5b46568a4c07bab4c1bb9d9389c35f93fc0d40d275fe9572e4d14",
+      "130723e1fc24f109629bb242889fc927e73bf99509483b34b57965da8292e8b4",
+      "46293851327c7db653745576521abbc9e181239d9583b63a6a2f07e695fa2b4b",
+      "f9d4a7a968a8b839701559532140da210139f28892aa99f70e3bec08bce4fdaa",
+      "973cf40a0fa84306f6aa4dbf8993800aabadb79ac23fd797c513e272b453c0c2"
+    ]
+  },
+  "credit": [
+    "Sensor replay of \u0160aclov\u00e1 et al., BUT CGM v1.0.0, PhysioNet, doi:10.13026/hv8f-3w60 (CC BY 4.0).",
+    "Sensor replay of Cho, Kim, Bent and Dunn, BIG IDEAs Lab v1.1.3, PhysioNet, doi:10.13026/aw6y-fc44 (ODC-By 1.0)."
+  ],
+  "duke": {
+    "policies": {
+      "alternating": {
+        "by_horizon": {
+          "120": {
+            "affected": {
+              "glucose": {
+                "mean": {
+                  "history": 16.457464,
+                  "literal": 17.425537,
+                  "weighted": 16.454507
+                },
+                "mean_weight": 0.306711,
+                "observed": 1349,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.011253,
+                      2.217325
+                    ],
+                    "delta": 0.968073,
+                    "lower": 4
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.287746,
+                      0.214549
+                    ],
+                    "delta": -0.002957,
+                    "lower": 5
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -2.196447,
+                      -0.111984
+                    ],
+                    "delta": -0.97103,
+                    "lower": 10
+                  }
+                },
+                "people_with_target": 14,
+                "scored": 1349
+              },
+              "issued": 1362,
+              "joint": {
+                "mean": {
+                  "history": 0.731924,
+                  "literal": 0.760131,
+                  "weighted": 0.731643
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.002417,
+                      0.067884
+                    ],
+                    "delta": 0.028207,
+                    "lower": 5
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.007609,
+                      0.005576
+                    ],
+                    "delta": -0.000281,
+                    "lower": 7
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.066152,
+                      -0.001321
+                    ],
+                    "delta": -0.028488,
+                    "lower": 9
+                  }
+                }
+              },
+              "people": 14,
+              "pulse": {
+                "mean": {
+                  "history": 9.614623,
+                  "literal": 9.734792,
+                  "weighted": 9.608417
+                },
+                "mean_weight": 0.1869,
+                "observed": 1287,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.172024,
+                      0.439839
+                    ],
+                    "delta": 0.120169,
+                    "lower": 7
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.079545,
+                      0.058032
+                    ],
+                    "delta": -0.006206,
+                    "lower": 4
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.391362,
+                      0.103353
+                    ],
+                    "delta": -0.126375,
+                    "lower": 7
+                  }
+                },
+                "people_with_target": 14,
+                "scored": 1287
+              }
+            },
+            "all": {
+              "glucose": {
+                "mean": {
+                  "history": 13.834048,
+                  "literal": 14.096531,
+                  "weighted": 13.822413
+                },
+                "observed": 3675,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.012776,
+                      0.536863
+                    ],
+                    "delta": 0.262483,
+                    "lower": 4
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.102623,
+                      0.057972
+                    ],
+                    "delta": -0.011635,
+                    "lower": 5
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.533493,
+                      -0.06355
+                    ],
+                    "delta": -0.274118,
+                    "lower": 10
+                  }
+                },
+                "people_with_target": 15,
+                "scored": 3675
+              },
+              "issued": 3759,
+              "joint": {
+                "mean": {
+                  "history": 0.631987,
+                  "literal": 0.63981,
+                  "weighted": 0.631603
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.000119,
+                      0.016194
+                    ],
+                    "delta": 0.007823,
+                    "lower": 5
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.002612,
+                      0.001368
+                    ],
+                    "delta": -0.000384,
+                    "lower": 7
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.01605,
+                      -0.001504
+                    ],
+                    "delta": -0.008207,
+                    "lower": 9
+                  }
+                }
+              },
+              "people": 15,
+              "pulse": {
+                "mean": {
+                  "history": 8.584075,
+                  "literal": 8.62189,
+                  "weighted": 8.581278
+                },
+                "observed": 3503,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.042271,
+                      0.125239
+                    ],
+                    "delta": 0.037815,
+                    "lower": 7
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.021013,
+                      0.013181
+                    ],
+                    "delta": -0.002797,
+                    "lower": 4
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.116364,
+                      0.025447
+                    ],
+                    "delta": -0.040612,
+                    "lower": 7
+                  }
+                },
+                "people_with_target": 15,
+                "scored": 3503
+              }
+            }
+          },
+          "30": {
+            "affected": {
+              "glucose": {
+                "mean": {
+                  "history": 10.838148,
+                  "literal": 12.996822,
+                  "weighted": 10.919893
+                },
+                "mean_weight": 0.108406,
+                "observed": 404,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.95254,
+                      3.510752
+                    ],
+                    "delta": 2.158674,
+                    "lower": 2
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      0.017331,
+                      0.147224
+                    ],
+                    "delta": 0.081745,
+                    "lower": 3
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -3.436507,
+                      -0.865035
+                    ],
+                    "delta": -2.076929,
+                    "lower": 12
+                  }
+                },
+                "people_with_target": 14,
+                "scored": 404
+              },
+              "issued": 406,
+              "joint": {
+                "mean": {
+                  "history": 0.574263,
+                  "literal": 0.634823,
+                  "weighted": 0.577136
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.028799,
+                      0.097524
+                    ],
+                    "delta": 0.06056,
+                    "lower": 2
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      0.00117,
+                      0.00454
+                    ],
+                    "delta": 0.002872,
+                    "lower": 3
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.093884,
+                      -0.026466
+                    ],
+                    "delta": -0.057687,
+                    "lower": 11
+                  }
+                }
+              },
+              "people": 14,
+              "pulse": {
+                "mean": {
+                  "history": 9.099288,
+                  "literal": 9.297075,
+                  "weighted": 9.124148
+                },
+                "mean_weight": 0.056071,
+                "observed": 397,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.044307,
+                      0.446291
+                    ],
+                    "delta": 0.197787,
+                    "lower": 5
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.002028,
+                      0.064087
+                    ],
+                    "delta": 0.02486,
+                    "lower": 4
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.405174,
+                      0.059155
+                    ],
+                    "delta": -0.172927,
+                    "lower": 9
+                  }
+                },
+                "people_with_target": 14,
+                "scored": 397
+              }
+            },
+            "all": {
+              "glucose": {
+                "mean": {
+                  "history": 9.596219,
+                  "literal": 9.788265,
+                  "weighted": 9.60487
+                },
+                "observed": 3731,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.089353,
+                      0.309044
+                    ],
+                    "delta": 0.192046,
+                    "lower": 2
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      0.002839,
+                      0.014824
+                    ],
+                    "delta": 0.008651,
+                    "lower": 3
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.298799,
+                      -0.080531
+                    ],
+                    "delta": -0.183395,
+                    "lower": 12
+                  }
+                },
+                "people_with_target": 15,
+                "scored": 3731
+              },
+              "issued": 3759,
+              "joint": {
+                "mean": {
+                  "history": 0.489779,
+                  "literal": 0.49528,
+                  "weighted": 0.490046
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.002699,
+                      0.008682
+                    ],
+                    "delta": 0.005501,
+                    "lower": 2
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      0.000127,
+                      0.000403
+                    ],
+                    "delta": 0.000268,
+                    "lower": 3
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.008367,
+                      -0.002472
+                    ],
+                    "delta": -0.005234,
+                    "lower": 11
+                  }
+                }
+              },
+              "people": 15,
+              "pulse": {
+                "mean": {
+                  "history": 7.496195,
+                  "literal": 7.517203,
+                  "weighted": 7.497737
+                },
+                "observed": 3655,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.000163,
+                      0.045226
+                    ],
+                    "delta": 0.021008,
+                    "lower": 5
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.000434,
+                      0.003958
+                    ],
+                    "delta": 0.001542,
+                    "lower": 4
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.043333,
+                      0.000828
+                    ],
+                    "delta": -0.019466,
+                    "lower": 9
+                  }
+                },
+                "people_with_target": 15,
+                "scored": 3655
+              }
+            }
+          },
+          "60": {
+            "affected": {
+              "glucose": {
+                "mean": {
+                  "history": 15.451893,
+                  "literal": 16.974069,
+                  "weighted": 15.529959
+                },
+                "mean_weight": 0.253923,
+                "observed": 765,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.416457,
+                      2.832508
+                    ],
+                    "delta": 1.522176,
+                    "lower": 4
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.067002,
+                      0.226952
+                    ],
+                    "delta": 0.078066,
+                    "lower": 6
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -2.720953,
+                      -0.392041
+                    ],
+                    "delta": -1.44411,
+                    "lower": 10
+                  }
+                },
+                "people_with_target": 14,
+                "scored": 765
+              },
+              "issued": 770,
+              "joint": {
+                "mean": {
+                  "history": 0.695176,
+                  "literal": 0.74329,
+                  "weighted": 0.697839
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.014303,
+                      0.087908
+                    ],
+                    "delta": 0.048114,
+                    "lower": 2
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.001179,
+                      0.006486
+                    ],
+                    "delta": 0.002663,
+                    "lower": 6
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.08351,
+                      -0.013428
+                    ],
+                    "delta": -0.045451,
+                    "lower": 11
+                  }
+                }
+              },
+              "people": 14,
+              "pulse": {
+                "mean": {
+                  "history": 9.266362,
+                  "literal": 9.568145,
+                  "weighted": 9.287704
+                },
+                "mean_weight": 0.098335,
+                "observed": 736,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.024687,
+                      0.581806
+                    ],
+                    "delta": 0.301782,
+                    "lower": 5
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.012238,
+                      0.064817
+                    ],
+                    "delta": 0.021342,
+                    "lower": 6
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.531314,
+                      -0.029036
+                    ],
+                    "delta": -0.28044,
+                    "lower": 9
+                  }
+                },
+                "people_with_target": 14,
+                "scored": 736
+              }
+            },
+            "all": {
+              "glucose": {
+                "mean": {
+                  "history": 12.229975,
+                  "literal": 12.462401,
+                  "weighted": 12.23471
+                },
+                "observed": 3709,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.084482,
+                      0.392762
+                    ],
+                    "delta": 0.232426,
+                    "lower": 4
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.020259,
+                      0.029347
+                    ],
+                    "delta": 0.004735,
+                    "lower": 6
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.383141,
+                      -0.086914
+                    ],
+                    "delta": -0.227692,
+                    "lower": 10
+                  }
+                },
+                "people_with_target": 15,
+                "scored": 3709
+              },
+              "issued": 3759,
+              "joint": {
+                "mean": {
+                  "history": 0.573375,
+                  "literal": 0.580832,
+                  "weighted": 0.573626
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.003169,
+                      0.012011
+                    ],
+                    "delta": 0.007458,
+                    "lower": 2
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.000422,
+                      0.000884
+                    ],
+                    "delta": 0.000251,
+                    "lower": 6
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.011563,
+                      -0.00313
+                    ],
+                    "delta": -0.007206,
+                    "lower": 11
+                  }
+                }
+              },
+              "people": 15,
+              "pulse": {
+                "mean": {
+                  "history": 8.028754,
+                  "literal": 8.078162,
+                  "weighted": 8.032744
+                },
+                "observed": 3588,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.009567,
+                      0.09246
+                    ],
+                    "delta": 0.049408,
+                    "lower": 5
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.002279,
+                      0.012754
+                    ],
+                    "delta": 0.00399,
+                    "lower": 6
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.084596,
+                      -0.009713
+                    ],
+                    "delta": -0.045418,
+                    "lower": 9
+                  }
+                },
+                "people_with_target": 15,
+                "scored": 3588
+              }
+            }
+          }
+        },
+        "issued": 3759,
+        "people": 15,
+        "sessions": 15
+      },
+      "hindsight": {
+        "by_horizon": {
+          "120": {
+            "affected": {
+              "glucose": {
+                "mean": {
+                  "history": 18.374398,
+                  "literal": 17.682485,
+                  "weighted": 17.471218
+                },
+                "mean_weight": 0.495471,
+                "observed": 1383,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -1.819034,
+                      0.663428
+                    ],
+                    "delta": -0.691913,
+                    "lower": 11
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -1.460353,
+                      -0.412784
+                    ],
+                    "delta": -0.90318,
+                    "lower": 10
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -1.245682,
+                      0.499943
+                    ],
+                    "delta": -0.211267,
+                    "lower": 5
+                  }
+                },
+                "people_with_target": 14,
+                "scored": 1383
+              },
+              "issued": 1395,
+              "joint": {
+                "mean": {
+                  "history": 0.777845,
+                  "literal": 0.75981,
+                  "weighted": 0.752645
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.050854,
+                      0.017789
+                    ],
+                    "delta": -0.018036,
+                    "lower": 10
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.040293,
+                      -0.012093
+                    ],
+                    "delta": -0.025201,
+                    "lower": 11
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.034965,
+                      0.014017
+                    ],
+                    "delta": -0.007165,
+                    "lower": 7
+                  }
+                }
+              },
+              "people": 14,
+              "pulse": {
+                "mean": {
+                  "history": 9.554565,
+                  "literal": 9.532432,
+                  "weighted": 9.475927
+                },
+                "mean_weight": 0.242159,
+                "observed": 1318,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.325338,
+                      0.311109
+                    ],
+                    "delta": -0.022133,
+                    "lower": 6
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.159532,
+                      -0.004866
+                    ],
+                    "delta": -0.078638,
+                    "lower": 9
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.328516,
+                      0.182416
+                    ],
+                    "delta": -0.056505,
+                    "lower": 8
+                  }
+                },
+                "people_with_target": 14,
+                "scored": 1318
+              }
+            },
+            "all": {
+              "glucose": {
+                "mean": {
+                  "history": 13.834048,
+                  "literal": 13.529699,
+                  "weighted": 13.520571
+                },
+                "observed": 3675,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.615124,
+                      0.041637
+                    ],
+                    "delta": -0.304349,
+                    "lower": 11
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.481152,
+                      -0.153156
+                    ],
+                    "delta": -0.313477,
+                    "lower": 10
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.226323,
+                      0.169606
+                    ],
+                    "delta": -0.009128,
+                    "lower": 5
+                  }
+                },
+                "people_with_target": 15,
+                "scored": 3675
+              },
+              "issued": 3759,
+              "joint": {
+                "mean": {
+                  "history": 0.631987,
+                  "literal": 0.624401,
+                  "weighted": 0.623234
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.016549,
+                      0.001367
+                    ],
+                    "delta": -0.007586,
+                    "lower": 10
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.013105,
+                      -0.004587
+                    ],
+                    "delta": -0.008753,
+                    "lower": 11
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.007396,
+                      0.004463
+                    ],
+                    "delta": -0.001167,
+                    "lower": 7
+                  }
+                }
+              },
+              "people": 15,
+              "pulse": {
+                "mean": {
+                  "history": 8.584075,
+                  "literal": 8.584751,
+                  "weighted": 8.55658
+                },
+                "observed": 3503,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.110715,
+                      0.128597
+                    ],
+                    "delta": 0.000676,
+                    "lower": 6
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.053828,
+                      -0.002326
+                    ],
+                    "delta": -0.027495,
+                    "lower": 9
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.135012,
+                      0.061788
+                    ],
+                    "delta": -0.028171,
+                    "lower": 8
+                  }
+                },
+                "people_with_target": 15,
+                "scored": 3503
+              }
+            }
+          },
+          "30": {
+            "affected": {
+              "glucose": {
+                "mean": {
+                  "history": 11.644593,
+                  "literal": 12.907173,
+                  "weighted": 11.537112
+                },
+                "mean_weight": 0.183737,
+                "observed": 408,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.165738,
+                      2.47833
+                    ],
+                    "delta": 1.26258,
+                    "lower": 6
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.28527,
+                      0.030962
+                    ],
+                    "delta": -0.107481,
+                    "lower": 7
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -2.520067,
+                      -0.335502
+                    ],
+                    "delta": -1.370061,
+                    "lower": 9
+                  }
+                },
+                "people_with_target": 14,
+                "scored": 408
+              },
+              "issued": 408,
+              "joint": {
+                "mean": {
+                  "history": 0.590314,
+                  "literal": 0.625058,
+                  "weighted": 0.586995
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.004721,
+                      0.066832
+                    ],
+                    "delta": 0.034744,
+                    "lower": 5
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.007772,
+                      0.000278
+                    ],
+                    "delta": -0.003319,
+                    "lower": 9
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.068001,
+                      -0.010497
+                    ],
+                    "delta": -0.038063,
+                    "lower": 10
+                  }
+                }
+              },
+              "people": 14,
+              "pulse": {
+                "mean": {
+                  "history": 8.975964,
+                  "literal": 9.071352,
+                  "weighted": 8.957005
+                },
+                "mean_weight": 0.072529,
+                "observed": 396,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.276477,
+                      0.517468
+                    ],
+                    "delta": 0.095388,
+                    "lower": 8
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.056331,
+                      0.005831
+                    ],
+                    "delta": -0.018959,
+                    "lower": 5
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.524349,
+                      0.240691
+                    ],
+                    "delta": -0.114347,
+                    "lower": 6
+                  }
+                },
+                "people_with_target": 14,
+                "scored": 396
+              }
+            },
+            "all": {
+              "glucose": {
+                "mean": {
+                  "history": 9.596219,
+                  "literal": 9.698319,
+                  "weighted": 9.588832
+                },
+                "observed": 3731,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.016701,
+                      0.193698
+                    ],
+                    "delta": 0.102099,
+                    "lower": 6
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.021358,
+                      0.004063
+                    ],
+                    "delta": -0.007387,
+                    "lower": 7
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.195098,
+                      -0.029691
+                    ],
+                    "delta": -0.109487,
+                    "lower": 9
+                  }
+                },
+                "people_with_target": 15,
+                "scored": 3731
+              },
+              "issued": 3759,
+              "joint": {
+                "mean": {
+                  "history": 0.489779,
+                  "literal": 0.492798,
+                  "weighted": 0.489506
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.000297,
+                      0.005911
+                    ],
+                    "delta": 0.003019,
+                    "lower": 5
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.000625,
+                      3.7e-05
+                    ],
+                    "delta": -0.000272,
+                    "lower": 9
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.005988,
+                      -0.000776
+                    ],
+                    "delta": -0.003292,
+                    "lower": 10
+                  }
+                }
+              },
+              "people": 15,
+              "pulse": {
+                "mean": {
+                  "history": 7.496195,
+                  "literal": 7.510202,
+                  "weighted": 7.493566
+                },
+                "observed": 3655,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.027146,
+                      0.060028
+                    ],
+                    "delta": 0.014007,
+                    "lower": 8
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.008966,
+                      0.0012
+                    ],
+                    "delta": -0.002629,
+                    "lower": 5
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.060234,
+                      0.020522
+                    ],
+                    "delta": -0.016636,
+                    "lower": 6
+                  }
+                },
+                "people_with_target": 15,
+                "scored": 3655
+              }
+            }
+          },
+          "60": {
+            "affected": {
+              "glucose": {
+                "mean": {
+                  "history": 17.63263,
+                  "literal": 17.275538,
+                  "weighted": 16.795382
+                },
+                "mean_weight": 0.436528,
+                "observed": 778,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -1.712566,
+                      1.27054
+                    ],
+                    "delta": -0.357092,
+                    "lower": 8
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -1.377158,
+                      -0.366465
+                    ],
+                    "delta": -0.837248,
+                    "lower": 10
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -1.810874,
+                      0.43821
+                    ],
+                    "delta": -0.480156,
+                    "lower": 6
+                  }
+                },
+                "people_with_target": 14,
+                "scored": 778
+              },
+              "issued": 782,
+              "joint": {
+                "mean": {
+                  "history": 0.753795,
+                  "literal": 0.748631,
+                  "weighted": 0.732158
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.041589,
+                      0.034507
+                    ],
+                    "delta": -0.005165,
+                    "lower": 8
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.035303,
+                      -0.009802
+                    ],
+                    "delta": -0.021638,
+                    "lower": 11
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.049018,
+                      0.009132
+                    ],
+                    "delta": -0.016473,
+                    "lower": 8
+                  }
+                }
+              },
+              "people": 14,
+              "pulse": {
+                "mean": {
+                  "history": 9.389388,
+                  "literal": 9.502262,
+                  "weighted": 9.368196
+                },
+                "mean_weight": 0.150059,
+                "observed": 747,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.195173,
+                      0.461149
+                    ],
+                    "delta": 0.112874,
+                    "lower": 6
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.052764,
+                      0.012092
+                    ],
+                    "delta": -0.021192,
+                    "lower": 8
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.46097,
+                      0.15046
+                    ],
+                    "delta": -0.134066,
+                    "lower": 8
+                  }
+                },
+                "people_with_target": 14,
+                "scored": 747
+              }
+            },
+            "all": {
+              "glucose": {
+                "mean": {
+                  "history": 12.229975,
+                  "literal": 12.107433,
+                  "weighted": 12.066984
+                },
+                "observed": 3709,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.316061,
+                      0.088202
+                    ],
+                    "delta": -0.122542,
+                    "lower": 8
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.253546,
+                      -0.076968
+                    ],
+                    "delta": -0.162991,
+                    "lower": 10
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.181758,
+                      0.077171
+                    ],
+                    "delta": -0.040449,
+                    "lower": 6
+                  }
+                },
+                "people_with_target": 15,
+                "scored": 3709
+              },
+              "issued": 3759,
+              "joint": {
+                "mean": {
+                  "history": 0.573375,
+                  "literal": 0.571445,
+                  "weighted": 0.569204
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.007383,
+                      0.00346
+                    ],
+                    "delta": -0.00193,
+                    "lower": 8
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.006494,
+                      -0.001989
+                    ],
+                    "delta": -0.00417,
+                    "lower": 11
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.006243,
+                      0.001498
+                    ],
+                    "delta": -0.00224,
+                    "lower": 8
+                  }
+                }
+              },
+              "people": 15,
+              "pulse": {
+                "mean": {
+                  "history": 8.028754,
+                  "literal": 8.062764,
+                  "weighted": 8.025893
+                },
+                "observed": 3588,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      -0.032198,
+                      0.110176
+                    ],
+                    "delta": 0.03401,
+                    "lower": 6
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.010749,
+                      0.006055
+                    ],
+                    "delta": -0.002861,
+                    "lower": 8
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.10784,
+                      0.023386
+                    ],
+                    "delta": -0.036871,
+                    "lower": 8
+                  }
+                },
+                "people_with_target": 15,
+                "scored": 3588
+              }
+            }
+          }
+        },
+        "issued": 3759,
+        "people": 15,
+        "sessions": 15
+      },
+      "repeat": {
+        "by_horizon": {
+          "120": {
+            "affected": {
+              "glucose": {
+                "mean": {
+                  "history": 15.956064,
+                  "literal": 17.909652,
+                  "weighted": 16.054496
+                },
+                "mean_weight": 0.145903,
+                "observed": 1428,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      1.183796,
+                      2.844523
+                    ],
+                    "delta": 1.953588,
+                    "lower": 2
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.056971,
+                      0.23414
+                    ],
+                    "delta": 0.098433,
+                    "lower": 3
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -2.737023,
+                      -1.115639
+                    ],
+                    "delta": -1.855156,
+                    "lower": 13
+                  }
+                },
+                "people_with_target": 14,
+                "scored": 1428
+              },
+              "issued": 1449,
+              "joint": {
+                "mean": {
+                  "history": 0.707186,
+                  "literal": 0.768783,
+                  "weighted": 0.710299
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.04175,
+                      0.085945
+                    ],
+                    "delta": 0.061596,
+                    "lower": 0
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.000631,
+                      0.006483
+                    ],
+                    "delta": 0.003113,
+                    "lower": 3
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.082585,
+                      -0.039039
+                    ],
+                    "delta": -0.058484,
+                    "lower": 14
+                  }
+                }
+              },
+              "people": 14,
+              "pulse": {
+                "mean": {
+                  "history": 9.248536,
+                  "literal": 9.631238,
+                  "weighted": 9.26809
+                },
+                "mean_weight": 0.120222,
+                "observed": 1355,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.156302,
+                      0.645403
+                    ],
+                    "delta": 0.382702,
+                    "lower": 2
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.009036,
+                      0.047472
+                    ],
+                    "delta": 0.019553,
+                    "lower": 4
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.606176,
+                      -0.154449
+                    ],
+                    "delta": -0.363149,
+                    "lower": 12
+                  }
+                },
+                "people_with_target": 14,
+                "scored": 1355
+              }
+            },
+            "all": {
+              "glucose": {
+                "mean": {
+                  "history": 13.834048,
+                  "literal": 14.507785,
+                  "weighted": 13.861112
+                },
+                "observed": 3675,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.416156,
+                      0.943037
+                    ],
+                    "delta": 0.673738,
+                    "lower": 2
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.025568,
+                      0.068064
+                    ],
+                    "delta": 0.027064,
+                    "lower": 3
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.91047,
+                      -0.401386
+                    ],
+                    "delta": -0.646673,
+                    "lower": 13
+                  }
+                },
+                "people_with_target": 15,
+                "scored": 3675
+              },
+              "issued": 3759,
+              "joint": {
+                "mean": {
+                  "history": 0.631987,
+                  "literal": 0.65319,
+                  "weighted": 0.632804
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.014411,
+                      0.028181
+                    ],
+                    "delta": 0.021203,
+                    "lower": 0
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.000465,
+                      0.001913
+                    ],
+                    "delta": 0.000817,
+                    "lower": 3
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.027348,
+                      -0.013647
+                    ],
+                    "delta": -0.020386,
+                    "lower": 14
+                  }
+                }
+              },
+              "people": 15,
+              "pulse": {
+                "mean": {
+                  "history": 8.584075,
+                  "literal": 8.714866,
+                  "weighted": 8.588301
+                },
+                "observed": 3503,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.048132,
+                      0.234187
+                    ],
+                    "delta": 0.130791,
+                    "lower": 2
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.007948,
+                      0.015328
+                    ],
+                    "delta": 0.004226,
+                    "lower": 4
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.221114,
+                      -0.050238
+                    ],
+                    "delta": -0.126566,
+                    "lower": 12
+                  }
+                },
+                "people_with_target": 15,
+                "scored": 3503
+              }
+            }
+          },
+          "30": {
+            "affected": {
+              "glucose": {
+                "mean": {
+                  "history": 11.597321,
+                  "literal": 13.779457,
+                  "weighted": 11.657696
+                },
+                "mean_weight": 0.086957,
+                "observed": 430,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      1.232031,
+                      3.368365
+                    ],
+                    "delta": 2.182136,
+                    "lower": 0
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.052705,
+                      0.1795
+                    ],
+                    "delta": 0.060375,
+                    "lower": 3
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -3.306866,
+                      -1.175437
+                    ],
+                    "delta": -2.121761,
+                    "lower": 14
+                  }
+                },
+                "people_with_target": 14,
+                "scored": 430
+              },
+              "issued": 432,
+              "joint": {
+                "mean": {
+                  "history": 0.575169,
+                  "literal": 0.639492,
+                  "weighted": 0.577333
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.036472,
+                      0.097042
+                    ],
+                    "delta": 0.064323,
+                    "lower": 0
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.000872,
+                      0.005289
+                    ],
+                    "delta": 0.002164,
+                    "lower": 4
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.094284,
+                      -0.035122
+                    ],
+                    "delta": -0.062159,
+                    "lower": 14
+                  }
+                }
+              },
+              "people": 14,
+              "pulse": {
+                "mean": {
+                  "history": 8.557081,
+                  "literal": 8.850182,
+                  "weighted": 8.576733
+                },
+                "mean_weight": 0.055952,
+                "observed": 420,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.029866,
+                      0.578291
+                    ],
+                    "delta": 0.293102,
+                    "lower": 5
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.007319,
+                      0.051783
+                    ],
+                    "delta": 0.019652,
+                    "lower": 3
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.551768,
+                      -0.02562
+                    ],
+                    "delta": -0.273449,
+                    "lower": 9
+                  }
+                },
+                "people_with_target": 14,
+                "scored": 420
+              }
+            },
+            "all": {
+              "glucose": {
+                "mean": {
+                  "history": 9.596219,
+                  "literal": 9.823559,
+                  "weighted": 9.600734
+                },
+                "observed": 3731,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.130385,
+                      0.344295
+                    ],
+                    "delta": 0.22734,
+                    "lower": 0
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.004806,
+                      0.012992
+                    ],
+                    "delta": 0.004514,
+                    "lower": 3
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.338868,
+                      -0.127471
+                    ],
+                    "delta": -0.222826,
+                    "lower": 14
+                  }
+                },
+                "people_with_target": 15,
+                "scored": 3731
+              },
+              "issued": 3759,
+              "joint": {
+                "mean": {
+                  "history": 0.489779,
+                  "literal": 0.496597,
+                  "weighted": 0.489938
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.003867,
+                      0.010178
+                    ],
+                    "delta": 0.006818,
+                    "lower": 0
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -9.1e-05,
+                      0.000397
+                    ],
+                    "delta": 0.000159,
+                    "lower": 4
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.009979,
+                      -0.00378
+                    ],
+                    "delta": -0.006659,
+                    "lower": 14
+                  }
+                }
+              },
+              "people": 15,
+              "pulse": {
+                "mean": {
+                  "history": 7.496195,
+                  "literal": 7.530239,
+                  "weighted": 7.49759
+                },
+                "observed": 3655,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.002538,
+                      0.07029
+                    ],
+                    "delta": 0.034044,
+                    "lower": 5
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -0.001228,
+                      0.004157
+                    ],
+                    "delta": 0.001395,
+                    "lower": 3
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.06816,
+                      -0.002882
+                    ],
+                    "delta": -0.032649,
+                    "lower": 9
+                  }
+                },
+                "people_with_target": 15,
+                "scored": 3655
+              }
+            }
+          },
+          "60": {
+            "affected": {
+              "glucose": {
+                "mean": {
+                  "history": 14.815122,
+                  "literal": 17.400143,
+                  "weighted": 15.034425
+                },
+                "mean_weight": 0.106261,
+                "observed": 815,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      1.929641,
+                      3.403319
+                    ],
+                    "delta": 2.585021,
+                    "lower": 0
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      0.073321,
+                      0.399991
+                    ],
+                    "delta": 0.219303,
+                    "lower": 2
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -3.233336,
+                      -1.692694
+                    ],
+                    "delta": -2.365718,
+                    "lower": 14
+                  }
+                },
+                "people_with_target": 14,
+                "scored": 815
+              },
+              "issued": 822,
+              "joint": {
+                "mean": {
+                  "history": 0.663325,
+                  "literal": 0.745021,
+                  "weighted": 0.669804
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.061427,
+                      0.10532
+                    ],
+                    "delta": 0.081696,
+                    "lower": 0
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      0.003056,
+                      0.010727
+                    ],
+                    "delta": 0.006479,
+                    "lower": 2
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.099283,
+                      -0.054969
+                    ],
+                    "delta": -0.075217,
+                    "lower": 14
+                  }
+                }
+              },
+              "people": 14,
+              "pulse": {
+                "mean": {
+                  "history": 8.788408,
+                  "literal": 9.30051,
+                  "weighted": 8.818288
+                },
+                "mean_weight": 0.070635,
+                "observed": 782,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.26501,
+                      0.773444
+                    ],
+                    "delta": 0.512103,
+                    "lower": 1
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      0.002221,
+                      0.063252
+                    ],
+                    "delta": 0.02988,
+                    "lower": 3
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.724263,
+                      -0.254003
+                    ],
+                    "delta": -0.482222,
+                    "lower": 13
+                  }
+                },
+                "people_with_target": 14,
+                "scored": 782
+              }
+            },
+            "all": {
+              "glucose": {
+                "mean": {
+                  "history": 12.229975,
+                  "literal": 12.731091,
+                  "weighted": 12.263903
+                },
+                "observed": 3709,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.368678,
+                      0.655124
+                    ],
+                    "delta": 0.501116,
+                    "lower": 0
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      0.013632,
+                      0.055668
+                    ],
+                    "delta": 0.033928,
+                    "lower": 2
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.628444,
+                      -0.329338
+                    ],
+                    "delta": -0.467188,
+                    "lower": 14
+                  }
+                },
+                "people_with_target": 15,
+                "scored": 3709
+              },
+              "issued": 3759,
+              "joint": {
+                "mean": {
+                  "history": 0.573375,
+                  "literal": 0.589224,
+                  "weighted": 0.5744
+                },
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.011566,
+                      0.020359
+                    ],
+                    "delta": 0.015849,
+                    "lower": 0
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      0.000559,
+                      0.001531
+                    ],
+                    "delta": 0.001025,
+                    "lower": 2
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.019399,
+                      -0.010543
+                    ],
+                    "delta": -0.014824,
+                    "lower": 14
+                  }
+                }
+              },
+              "people": 15,
+              "pulse": {
+                "mean": {
+                  "history": 8.028754,
+                  "literal": 8.128391,
+                  "weighted": 8.034071
+                },
+                "observed": 3588,
+                "paired": {
+                  "literal-history": {
+                    "bounds": [
+                      0.047552,
+                      0.160219
+                    ],
+                    "delta": 0.099637,
+                    "lower": 1
+                  },
+                  "weighted-history": {
+                    "bounds": [
+                      -2.9e-05,
+                      0.011252
+                    ],
+                    "delta": 0.005317,
+                    "lower": 3
+                  },
+                  "weighted-literal": {
+                    "bounds": [
+                      -0.151736,
+                      -0.045729
+                    ],
+                    "delta": -0.09432,
+                    "lower": 13
+                  }
+                },
+                "people_with_target": 15,
+                "scored": 3588
+              }
+            }
+          }
+        },
+        "issued": 3759,
+        "people": 15,
+        "sessions": 15
+      }
+    },
+    "selected_people": 15,
+    "selected_sessions": 15,
+    "weights": [
+      "e0168d7c928e8c64b10d7a0d537e78d8d6e829871a762359ebc8296be73e30af"
+    ]
+  },
+  "minutes": [
+    30,
+    60,
+    120
+  ],
+  "penalty": 4,
+  "protocol": "4625ff654f8016dc1d03d793337be4cdeb24e216"
+}

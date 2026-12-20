@@ -66,6 +66,12 @@ end_min,available_min,glucose_mg_dl,pulse_bpm
 
 자료는 Šaclová 외 [BUT CGM v1.0.0](https://doi.org/10.13026/hv8f-3w60) (PhysioNet, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))와 Cho, Kim, Bent, Dunn [BIG IDEAs Lab v1.1.3](https://doi.org/10.13026/aw6y-fc44) (PhysioNet, [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/))다. 시간 정렬과 학습 후 집계한 결과를 실었다.
 
+### 어제와 같은 일정을 반복한다고 가정하면
+
+[전날 기록을 쓴 추가 분석](../tools/evidence/PROPOSALS.md)에서는 하루가 지난 뒤의 60분 예측을 비교했다. 브르노에서는 심박의 평균 절대 오차가 센서와 시각만 썼을 때 9.65 bpm, 전날 같은 시각의 행동이 반복된다고 했을 때 10.99 bpm, 그 변화량을 반영할 비율까지 학습했을 때 9.67 bpm이었다. 듀크에서는 식사 기록만 사용할 수 있었다. 혈당과 심박을 합친 점수는 두 자료 모두 센서와 시각만 썼을 때 가장 좋았다.
+
+이 실험은 전날 일지를 제때 볼 수 있었다고 가정했다. 당사자의 사전 계획이나 실제로 계획을 지킬 확률은 측정하지 않았다. 전날 일정을 자동으로 오늘에 적용하지 않는다.
+
 ## 다음 연구
 
 - 예고한 시각, 수정·취소한 시각, 실제로 행동한 시각을 별도로 남긴다. 그때 유효했던 계획만 예측에 넣고, 취소와 지연이 오차를 얼마나 바꾸는지 조사한다.

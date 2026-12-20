@@ -43,6 +43,7 @@ class Session:
     person: int
     start: int  # count of five-minute bins to the left edge of the first bin
     series: np.ndarray
+    diary: np.ndarray | None = None
 
     @property
     def end(self):
@@ -238,11 +239,11 @@ def summarize(paths, counts):
     return stats
 
 
-def sources(directory, folder=None):
+def sources(directory, folder=None, *, keep_diary=False):
     traces = []
 
-    def collect(person, start, signals):
-        traces.append(Session(person, start, signals))
+    def collect(person, start, signals, diary):
+        traces.append(Session(person, start, signals, diary if keep_diary else None))
 
     external = folder is None
     w, counts = (data.external if external else data.brno)(

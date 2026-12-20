@@ -265,7 +265,7 @@ def recording(person, g, h, meals, activities, counts, movement=True, *, on_sess
     if on_session is not None:
         # Give chronological evaluation the full signal grid before complete-
         # endpoint selection. The training windows below stay unchanged.
-        on_session(person, start, signals.copy())
+        on_session(person, start, signals.copy(), exo.copy())
     steps = origins(start, signals, counts)
     if not len(steps):
         counts["empty"] += 1
