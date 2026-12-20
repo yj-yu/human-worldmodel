@@ -12,6 +12,8 @@ for (const file of [
   'world_data',
   'lv_data',
   'lv',
+  'lv_exercise',
+  'lv_trials',
   'body',
 ]) {
   require(path.join(assets, 'hwm_' + file + '.js'));
@@ -108,6 +110,31 @@ for (const fn of [B.wave, B.expiration]) {
 assert.equal(B.wave(0), 0);
 assert.equal(B.wave(0.325), 1);
 const { Ventricle: LV } = globalThis.HWMStudio;
+const { LVTrials, LVExercise } = globalThis.HWMStudio;
+assert.equal(LVExercise.stages.length, 4);
+for (const [g, stages] of LVExercise.stages.entries()) {
+  assert.equal(stages.length, 3);
+  for (const step of [1, 2]) {
+    const reset = LVTrials.fit(g, step, 0);
+    for (const [j, x] of [stages[0], stages[step]].entries()) {
+      const beat = reset.states[j];
+      assert.ok(Math.abs(LV.ml(beat, 0) - x.full[0]) < 1e-9);
+      assert.ok(Math.abs(LV.ml(beat, LV.peak) - x.empty[0]) < 1e-9);
+      assert.equal(beat.hr, x.hr[0]);
+    }
+    // Published EF is the mean of ratios. Do not use the ratio of group means.
+    if (g) {
+      const outcome = LVExercise.errors[(g - 1) * 2 + step];
+      for (const option of [1, 2]) {
+        const row = LVTrials.fit(g, step, option);
+        const assumed = option === 1 ? row.fixed : row.adjusted;
+        assert.ok(Math.abs(assumed - row.load.ef[0] - outcome[6 + option]) < 1e-9);
+        assert.equal(row.states[0].stroke, row.states[1].stroke);
+        assert.equal(row.states[0].hr, row.states[1].hr);
+      }
+    }
+  }
+}
 assert.equal(LV.sample.period, 800);
 assert.ok(Math.abs(LV.sample.output - 6.2925) < 1e-8);
 assert.equal(LV.trace.length, 41);

@@ -349,3 +349,9 @@ def test_exercise_ef_protocol_anchors_caps_and_weights_by_paper() -> None:
     assert result["fixed"] == result["conditioned"] == 2
     assert compare(rows, extended=True) is None
     assert compare([(a, "hi", 60, 60, 120, 70)], extended=True)["conditioned"] == pytest.approx(2.48)
+    second = [(method["FOLLOW_UP"][0], "pilot", 65, 54, 95, 60)]
+    assert compare(second, follow_up=True)["conditioned"] == pytest.approx(1.2)
+    with pytest.raises(ValueError):
+        compare(second)
+    with pytest.raises(ValueError):
+        compare(rows, follow_up=True)

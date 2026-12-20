@@ -1531,3 +1531,28 @@ def test_ventricular_beat_separates_cmr_manual_and_scenario(staged_page):
     page.keyboard.press("h")
     lv("shell")
     assert page.input_value("#lv-minute") == "9"
+    lv("exercise")
+    lv("max")
+    assert page.locator(".lv-live strong").all_inner_texts() == ["133.5", "133.6"]
+    lv("min")
+    assert page.locator(".lv-live strong").all_inner_texts() == ["54.5", "44.0"]
+    page.select_option("#lv-cohort", "1")
+    lv("step1")
+    lv("policy2")
+    assert "−1.96" in page.inner_text(".lv-comparison")
+    page.select_option("#lv-cohort", "2")
+    assert "+5.52" in page.inner_text(".lv-comparison")
+    page.locator(".lv-evidence summary").click()
+    t = page.inner_text(".lv-evidence")
+    assert "9.08 → 3.49" in t and "+4.11" in t
+    page.set_viewport_size({"width": 320, "height": 568})
+    lv("step2")
+    lv("policy1")
+    page.select_option("#lv-cohort", "3")
+    assert page.get_attribute('[data-lv="policy1"]', "aria-pressed") == "true"
+    assert "−8.00" in page.inner_text(".lv-comparison")
+    lv("max")
+    assert page.locator(".lv-live strong").all_inner_texts() == ["223.7", "199.0"]
+    assert page.locator(".lv-research").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    lv("now")
+    assert page.input_value("#lv-minute") == "9"

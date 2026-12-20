@@ -11276,3 +11276,133 @@ html[lang='ko'] .inspect-actions button {
     overflow: auto;
   }
 }
+
+.lv-research {
+  font-size: 12px;
+}
+.lv-research label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #edfbff;
+}
+#w-lv .lv-research select {
+  margin: 10px 0 8px;
+  border-radius: 8px;
+  padding: 6px 9px;
+  background: #0c1b29;
+  color: #d9e8f5;
+  border: 1px solid #294257;
+  font-size: 13px;
+  width: 100%;
+  min-height: 34px;
+}
+.lv-research .lv-against {
+  margin: 12px 0 6px;
+  color: var(--soft);
+}
+#w-lv .lv-research .lv-group button {
+  flex: 1;
+  min-height: 30px;
+  font-size: 12px;
+}
+#w-lv .lv-research .lv-group [aria-pressed='true'] {
+  background: #303f57;
+  color: #bddeff;
+}
+.lv-research strong {
+  color: var(--warm);
+  white-space: nowrap;
+}
+#w-lv .lv-research table {
+  width: 100%;
+  font: inherit;
+  font-size: 12px;
+  margin: 10px 0;
+  border-collapse: collapse;
+  line-height: 1.5;
+}
+.lv-research th,
+.lv-research td {
+  padding: 6px 2px;
+  text-align: right;
+  border-bottom: 1px solid #223547;
+}
+.lv-research td:first-child,
+.lv-research th:first-child {
+  text-align: left;
+  color: #acbfce;
+}
+.lv-research td:last-child {
+  color: #ffc1b7;
+}
+.lv-research td:nth-child(2) {
+  color: #a2cde8;
+}
+.lv-research th {
+  font-size: 11px;
+  color: #cbe1ee;
+}
+.lv-research tr > *:not(:first-child) {
+  white-space: nowrap;
+}
+.lv-bound {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: #e5c79c;
+  background: #30292b;
+  border-radius: 5px;
+  padding: 4px 7px;
+}
+#w-lv .lv-research .lv-doi {
+  color: #8fb2c6;
+  font-size: 11px;
+}
+.lv-evidence {
+  margin: 12px 0;
+  padding: 9px 0;
+  border-top: 1px solid #284152;
+}
+.lv-evidence summary {
+  font-size: 13px;
+  color: #8ce6d5;
+  cursor: pointer;
+}
+.lv-table-wrap {
+  overflow: auto;
+}
+.lv-research .lv-table-wrap td {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 465px) {
+  #w-lv .lv-switch .lv-group button {
+    font-size: 11px;
+    padding-inline: 7px;
+  }
+  #w-lv .lv-switch [data-lv='pair'] {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 405px) {
+  #w-lv .lv-switch .lv-group button {
+    padding-inline: 5px;
+  }
+  #w-lv .lv-switch [data-lv='pair'] {
+    font-size: 0;
+    gap: 0;
+    width: 33px;
+  }
+  #w-lv .lv-switch [data-lv='pair'] svg {
+    display: inline-block;
+  }
+}
+@media (max-width: 345px) {
+  #w-lv .lv-switch .lv-group button {
+    font-size: 10px;
+    padding-inline: 4px;
+  }
+  #w-lv .lv-research .lv-group button {
+    padding-inline: 4px;
+    font-size: 11px;
+  }
+}

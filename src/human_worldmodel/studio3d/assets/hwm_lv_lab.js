@@ -24,6 +24,7 @@
           ${button('now', t('현재 조건', 'Scenario'))}
           ${button('manual', t('직접 설정', 'Custom'))}
           ${button('cmr', t('공개 MRI', 'MRI trace'))}
+          ${button('exercise', t('운동 MRI', 'Exercise'))}
         </div>
         ${button('pair', t('기준과 비교', 'Compare with baseline'), icon('pair', 15) + t('비교', 'Compare'))}
       </header>
@@ -65,6 +66,7 @@
         <div class="lv-caption"></div>
       </div>
       <div class="lv-panel">
+        ${S.LVTrials.markup(l, button)}
         <div id="lv-mode"></div>
         <div class="lv-values"></div>
         <div class="lv-change">
@@ -182,6 +184,9 @@
       ef: 66,
     };
     let data = { ...initial };
+    let cohort = 0,
+      step = 2,
+      policy = 0;
     let minute = st.minute,
       phase = 0,
       source = 'now',
@@ -205,7 +210,7 @@
     const engine = R.create(stage, draw);
     const listeners = new AbortController();
     const on = (node, k, fn, opts = {}) => node.addEventListener(k, fn, { ...opts, signal: listeners.signal });
-    const shadow = () => pair && source !== 'cmr';
+    const shadow = () => source === 'exercise' || (pair && source !== 'cmr');
     const ref = () =>
       st.referencePerson ? t('설정 A', 'Profile A') : st.pinned ? t('고정 기준', 'Pinned') : t('휴식', 'Rest');
     const name = () =>
@@ -222,18 +227,30 @@
     function sync() {
       const cmr = source === 'cmr',
         manual = source === 'manual';
-      const here = cmr ? L.sample : manual ? L.beat(data.hr, data.stroke, data.ef) : read(current, data.ef);
-      states = shadow() ? [read(base, 66), here] : [here];
+      const study = source === 'exercise' ? S.LVTrials.fit(cohort, step, policy) : null;
+      const here = study
+        ? study.states[1]
+        : cmr
+          ? L.sample
+          : manual
+            ? L.beat(data.hr, data.stroke, data.ef)
+            : read(current, data.ef);
+      states = study ? study.states : shadow() ? [read(base, 66), here] : [here];
       const maximum = Math.max(...states.map((x) => x.full));
       extent = Math.max(109, 108 * Math.sqrt(maximum / 150));
       el.dataset.source = source;
-      for (const k of ['now', 'manual', 'cmr', 'pool', 'wall', 'shell', 'uk', 'young', 'pair']) {
+      for (const k of ['now', 'manual', 'cmr', 'exercise', 'pool', 'wall', 'shell', 'uk', 'young', 'pair']) {
         press(k, [source, kind, group ? 'young' : 'uk', shadow() ? 'pair' : ''].includes(k));
       }
-      b('pair').disabled = cmr;
+      b('pair').disabled = cmr || !!study;
+      q('research').hidden = !study;
+      $('mode').hidden = !!study;
+      q('values').hidden = !!study;
+      q('note').hidden = !!study;
+      if (study) S.LVTrials.display(el, l, cohort, step, policy, study);
       $('plan').hidden = source !== 'now';
       $('direct').hidden = !manual;
-      q('change').hidden = cmr;
+      q('change').hidden = cmr || !!study;
       el.querySelector('[data-w="lv-time"]').hidden = source !== 'now';
       $('mode').innerHTML =
         `<h3>${name()}</h3><span>${cmr ? t('그림 3 · 근삿값', 'Fig. 3 · Approx.') : t('가상 박동', 'Simulated beat')}</span>`;
@@ -245,7 +262,7 @@
         $(field + '-value').textContent = data[field];
       }
       el.dataset.two = String(shadow());
-      const labels = shadow() ? [ref(), name()] : [name()];
+      const labels = study ? S.LVTrials.labels(t, policy) : shadow() ? [ref(), name()] : [name()];
       const moments = ['full', 'empty', 'stroke', 'output'];
       const heads = [
         t('최대 부피', 'Maximum'),
@@ -288,19 +305,24 @@
       q('ticks').innerHTML = [0, 0.25, 0.5, 0.75, 1]
         .map((x) => `<span>${shadow() ? x * 100 + '%' : Math.round(here.period * x)}</span>`)
         .join('');
-      q('caption').textContent = cmr
+      q('caption').textContent = study
         ? t(
-            '점 39개 · MRI 그림에서 읽은 좌심실 부피 (mL / ms)',
-            '39 dots · LV volume read from MRI figure (mL / ms)',
+            '부피 양 끝만 운동 연구값 · 중간은 별도 MRI 예시로 보간',
+            'Study endpoints only · interpolated with a separate MRI example',
           )
-        : shadow()
-          ? t('같은 박동 비율에서 비교합니다. 기준 주기 ', 'Matched beat phase. Baseline period ') +
-            Math.round(states[0].period) +
-            ' ms'
-          : t(
-              '좌심실 부피 (mL) · MRI 예시를 현재 주기로 조정',
-              'LV volume (mL) · MRI example scaled to this beat',
-            );
+        : cmr
+          ? t(
+              '점 39개 · MRI 그림에서 읽은 좌심실 부피 (mL / ms)',
+              '39 dots · LV volume read from MRI figure (mL / ms)',
+            )
+          : shadow()
+            ? t('같은 박동 비율에서 비교합니다. 기준 주기 ', 'Matched beat phase. Baseline period ') +
+              Math.round(states[0].period) +
+              ' ms'
+            : t(
+                '좌심실 부피 (mL) · MRI 예시를 현재 주기로 조정',
+                'LV volume (mL) · MRI example scaled to this beat',
+              );
       draw();
     }
 
@@ -386,7 +408,9 @@
         phase = k === 'min' ? L.peak : 0;
         return draw();
       }
-      if (k === 'pair') pair = !pair;
+      if (k.startsWith('policy')) policy = Number(k.slice(-1));
+      else if (k.startsWith('step')) step = Number(k.slice(-1));
+      else if (k === 'pair') pair = !pair;
       else if (k === 'restore') {
         data = { ...initial };
         minute = st.minute;
@@ -394,7 +418,7 @@
       else if (k === 'uk' || k === 'young') {
         group = k === 'uk' ? 0 : 1;
         models = [L.model(group), L.model(group)];
-      } else if (['now', 'manual', 'cmr'].includes(k)) {
+      } else if (['now', 'manual', 'cmr', 'exercise'].includes(k)) {
         if (k === 'manual' && source === 'now') {
           const v = primary();
           data.hr = clip(Math.round(v.hr), 40, 200);
@@ -413,6 +437,11 @@
     on(el, 'input', (e) => {
       const field = e.target.id.slice(3),
         v = Number(e.target.value);
+      if (field === 'cohort') {
+        cohort = v;
+        sync();
+        return;
+      }
       if (field === 'phase') {
         play(false);
         phase = v / 1000;

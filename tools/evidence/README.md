@@ -548,3 +548,38 @@ The first seven papers left **no during-cycling comparison in range**. [Edlund 2
 Two informative near misses are reported separately to avoid losing a negative result. [Östenson 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10171617/) measured volumes in breath holds immediately **after stopping** each cycling bout, and [Röwer 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13503221/) used alternating leg lifts with a pulley. Keeping the latter’s group EF fixed is more accurate than the proposed HR rule. Neither goes in the cycling average.
 
 Given the empty primary set, a second search was specified before inspecting outcome tables for PMC7861545, PMC12766608, PMC10544487, PMC10331991, PMC5735907, PMC7900338 and PMC13189338. Their titles and CC BY 4.0 licences were checked. Keep exactly the same rule and ranges. Require images acquired during ongoing cycle work, exclude deliberate stops for image acquisition, include a healthy control arm if the criteria apply and use only published main tables. Report the two screens separately.
+
+#### Exercise MRI results
+
+Signed error is assumed EF minus the published group EF, in percentage points. Positive errors mean the assumption was high. All eligible values below are means. The paired estimates use observed group heart rates. The protocol and second screen were recorded in commits `c08fc70` and `2166024`.
+
+| Screen and source | n | Load | HR increase (bpm) | Reported EF (%) | Fixed error | HR rule error |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| First · Jaijee 2018 T3 | 34 | Normoxia | 61.4 | 72.2 | −8.40 | −0.88 |
+| Follow-up · [Craven 2020 T4](https://doi.org/10.1007/s10554-020-02044-8) | 12 | Low | **44** | 66 | −9.00 | −1.96 |
+| Same group | 12 | Moderate | 61 | 70 | −13.00 | −5.48 |
+| [Östenson 2026 T2](https://doi.org/10.1371/journal.pone.0347745) | 13 | Untrained, moderate | 68 | 62 | −2.00 | +5.52 |
+| Same group | 13 | Untrained, vigorous | 91 | 64 | −4.00 | +3.52 |
+| Same paper | 20 | Trained, moderate | 73 | 64 | −5.00 | +2.52 |
+| Same group | 20 | Trained, vigorous | 102 | 67 | −8.00 | −0.48 |
+| [Schnell 2017 T2](https://doi.org/10.1186/s12968-017-0416-9) | 15 | Non-athletes, peak | 83.2 | 68.6 | −9.30 | −1.78 |
+| Same paper | 15 | Athletes, peak | 95.9 | 69.3 | −9.70 | −2.18 |
+
+Only the low workload from Craven fell inside the development range in the second screen. The remaining seven group means in that screen gave paper-weighted MAEs of 9.08 and 3.49 points respectively. The rule did worse at moderate exercise in the untrained Östenson group. A single in-range group mean, differences in training and workloads, and unavailable within-person covariance preclude claims of generalization or individual improvement. The two screens are separate and these group errors do not include model error in heart rate or resting EF.
+
+The remaining follow-up articles did not qualify. [Kirkham 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC7861545/) used a stepper. [Ghanbari 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12766608/) recruited patients with unexplained exertional symptoms. [Morales 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10544487/) studied tagging without the required tabulated paired LVEF. [Canada 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10331991/) paused exercise for imaging.
+
+Separate sensitivity checks from the first screen were +0.70 and +4.11 points for Röwer T2, n = 12, real-time imaging during leg lifts. For the medians in Östenson 2023 T2 after stopping, the errors were −7.00 and −1.40 points in the endurance group (n = 13), and −9.00 and −4.84 points in the sedentary group (n = 10).
+
+The exercise tab includes twelve stages from Ikeda, Craven and Östenson 2026. It resizes the same mesh to the reported mean end-diastolic and end-systolic volumes. The table keeps published mean stroke volume and EF as separate quantities. A difference between rounded means need not equal the rounded mean difference. The ratio of two means generally differs from the mean of the ratios. For the two assumption comparisons we hold the right-hand 3D stroke volume and measured HR constant across both panels. Positions between these endpoints use the separate timing curve described above. No study acquired those intermediate positions on the displayed average anatomy.
+
+To check the extraction, run from the repository root with Python 3.11+ and curl. The seven source tables are from [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) articles. The build script checks the XML file hashes and licences, extracts the published statistics, applies the frozen formulas and checks the generated browser file. It bundles no participant records.
+
+```sh
+work=$(mktemp -d)
+for pmc in 13740968 7900338 13189338 6230906 5735907 13503221 10171617
+do
+  curl -fsSL "https://pmc-oa-opendata.s3.amazonaws.com/PMC$pmc.1/PMC$pmc.1.xml" -o "$work/oa$pmc.xml"
+done
+python tools/evidence/exercise_cmr.py "$work" --check
+```
