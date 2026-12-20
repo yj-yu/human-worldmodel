@@ -4,6 +4,12 @@ The studio computes paired trajectories for simulated adults. Both runs share th
 
 This model explores hypotheses. It has no clinical or individual predictive validation. Do not use it for diagnosis, triage, treatment, food or medication dosing, exercise clearance or decisions about a real person's safety. It does not simulate medications, illness, pregnancy, children or specific chronic disorders. A simulated high or low value is not a laboratory result.
 
+## Exam data outside the scenario clock
+
+“건강검진 통계” or “show me PhenoAge” opens **Public data → Exam data** without changing the scenario. The [survey analysis](../tools/evidence/PHENOAGE.md) checks the existing Python implementation. Choose US NHANES 2007–08 or 2021–23, glucose specimen and age band. The sliders cover the weighted 10th to 90th percentiles. Bars mark the middle half, with a tick at each median. Synthetic values start at these separate medians. The displayed score change holds age fixed and sums the differences in predictor terms divided by 0.090165. CRP uses the log ratio. The absolute score distribution in the Population tab uses the joint measurements before aggregation. The CSV contains weighted marginal percentiles and counts only.
+
+The assay example sets RDW 0.71 percentage points above its median while resetting the other inputs. It illustrates instrument sensitivity. The ten-year study tab always uses aggregate outcomes from the older survey. No clock values, imported observations, user profiles or language-model output enter either calculation. Neither tab estimates an individual's biological age, life expectancy or risk.
+
 ## Working with the simulator
 
 Ask “실내 자전거 100W로 20분 타고 5분 뒤 1회 박출량” to see stroke volume at minute 25. “식후 2시간 혈당” gives the glucose trace at minute 120 with the assumed meal. “Oxygen pulse after 20 min of cycling at 100 W” targets the end of the ride. A trailing offset in a question about a recognized metric moves the cursor. A delay introducing a later action still schedules that action. Check the displayed assumptions, especially when referring to a meal without a carbohydrate amount.

@@ -2713,3 +2713,68 @@ def test_water_lab_separates_collection_shape_and_observations_offline(staged_pa
     click("tab-entry")
     click("undo")
     assert page.input_value("#w-position") == "110"
+
+
+def test_exam_distribution_and_paired_outcomes_stay_separate_from_scenarios(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def click(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    cursor = page.input_value("#w-position")
+    initial = page.evaluate("__HWM_STUDIO_API__.world.diagnostics().metric")
+    page.fill("#w-prompt", "건강검진 통계")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector(".w-exam")
+    assert "2021–23" in page.inner_text(".w-exam .w-study-name")
+    assert page.locator("input[data-exam]").count() == 9
+    assert "0.00" in page.inner_text("#w-exam-sum")
+    page.fill("#w-exam-0", "40")
+    assert "+0.37" in page.inner_text("#w-exam-sum")
+    click("study-exam-shift")
+    assert "+2.60" in page.inner_text("#w-exam-sum")
+    assert page.input_value("#w-exam-0") == "41"
+    assert page.input_value("#w-exam-6") == "14.21"
+    click("study-exam-follow")
+    assert "2,179" in page.inner_text(".w-exam")
+    assert "0.8992" in page.inner_text(".w-exam")
+    click("study-exam-before")
+    assert "0.9024" in page.inner_text(".w-exam")
+    click("study-exam-serum")
+    assert "4,934" in page.inner_text(".w-exam")
+    click("study-exam-adjust")
+    assert page.input_value("#w-exam-2") == "95"
+    assert page.input_value("#w-exam-6") == "13.5"
+    assert "0.00" in page.inner_text("#w-exam-sum")
+    click("study-exam-E")
+    click("study-exam-band-0")
+    click("study-exam-distribution")
+    assert "1,698" in page.inner_text(".w-exam")
+    assert "21.9" in page.inner_text(".w-exam")
+    with page.expect_download() as report:
+        click("study-download")
+    with report.value.path().open(encoding="utf-8-sig") as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) == 2 * 2 * 3 * 12
+    assert rows[0]["measure"] == "age_years"
+    assert rows[-1]["measure"] == "gap"
+    assert rows[-1]["glucose"] == "serum"
+    assert rows[-1]["p50"] == "-2.347"
+    assert "SEQN" not in rows[0]
+    page.set_viewport_size({"width": 320, "height": 568})
+    for mode in ["distribution", "follow", "adjust"]:
+        click("study-exam-" + mode)
+        assert page.evaluate("""() => [...document.querySelectorAll('.w-dialog-body,#w-studies,.w-exam')]
+            .every(e => e.scrollWidth <= e.clientWidth + 1)""")
+    click("study-up")
+    click("study-tab-pulse")
+    assert not page.locator(".w-exam").count()
+    page.keyboard.press("Escape")
+    assert cursor == page.input_value("#w-position")
+    assert initial == page.evaluate("__HWM_STUDIO_API__.world.diagnostics().metric")

@@ -1029,7 +1029,9 @@
         if (!plan.ok) return message(errorText(plan.error, st.l));
         if (
           plan.keep &&
-          ['lv-lab', 'lung-lab', 'gastric-lab', 'sleep-lab', 'gait-lab', 'water-lab'].includes(plan.view)
+          ['lv-lab', 'lung-lab', 'gastric-lab', 'sleep-lab', 'gait-lab', 'water-lab', 'evidence'].includes(
+            plan.view,
+          )
         ) {
           $('prompt').value = '';
           return panels.open(plan.view, plan.panel);

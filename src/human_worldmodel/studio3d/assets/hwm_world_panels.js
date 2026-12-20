@@ -809,6 +809,7 @@
           st.metric,
           st.events.some((e) => e.kind === 'ergometer'),
           k === 'meal-walk',
+          data?.topic,
         );
         show(
           'evidence',
@@ -818,6 +819,7 @@
           true,
         );
         dialog.classList.add('w-studies-dialog');
+        studies.reveal(dialog);
       } else if (k === 'scenario-preview') {
         show(
           k,
@@ -970,7 +972,8 @@
         const workload = studies.replay();
         close();
         a.replay(workload);
-      } else if (active === 'evidence' && k.startsWith('study-')) studies.command(k, dialog);
+      } else if (active === 'evidence' && k === 'study-download') save(...studies.file());
+      else if (active === 'evidence' && k.startsWith('study-')) studies.command(k, dialog);
       else if (k.startsWith('add-')) a.add(k.slice(4));
       else if (k === 'heat-chart') open('graph');
       else if (k === 'graph' || k === 'effects' || k === 'model') open(k);

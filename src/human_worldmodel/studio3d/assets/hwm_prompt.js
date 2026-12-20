@@ -747,6 +747,29 @@
       /고혈압|저혈압|혈압(?:이|은)?\s*(?:높|낮)|\b(?:(?:high|low) blood pressure|hyp(?:er|o)tension)\b/.test(text)
     )
       return fail('unsupported');
+    if (
+      /^(?:(?:건강\s*)?검진\s*(?:지표|자료|통계|데이터|분포|연구)|혈액\s*검사\s*(?:지표|자료|통계|분포)|(?:미국\s*)?(?:nhanes\s*)?pheno\s*age(?:\s*(?:검진|연구|통계))?)(?:을|를)?\s*(?:보여\s*줘|열어\s*줘|보기)?[?.! ]*$/.test(
+        text,
+      ) ||
+      /^(?:show (?:me )?|open )?(?:nhanes )?(?:pheno\s*age|(?:exam|blood test|checkup) (?:statistics|markers|study|data)|phenotypic age study)[?.! ]*$/.test(
+        text,
+      )
+    )
+      return {
+        ok: true,
+        start: options.start ?? 480,
+        events: [],
+        assumptions: [],
+        view: 'evidence',
+        panel: { topic: 'exam' },
+        keep: true,
+      };
+    if (
+      /검진|혈액\s*검사|사망|수명|기대\s*여명|생물학적\s*나이|\b(?:pheno\s*age|phenotypic age|blood tests?|checkups?|life expectancy|mortality|lifespan)\b/.test(
+        text,
+      )
+    )
+      return fail('unsupported');
     // A beating heart is not a running event. Normalize only explicit
     // descriptions of this motion. Symptom language was checked above.
     text = text.replace(/심장(?:이|은)?\s*(?:어떻게\s*)?뛰는\s*(?:모습|지|걸|것|거|장면|과정)?/g, '심장 박동');

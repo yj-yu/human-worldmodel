@@ -1636,3 +1636,71 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
     assert.equal(parse(txt).ok, false, txt);
   }
 }
+
+{
+  require('../src/human_worldmodel/studio3d/assets/hwm_age_study.js');
+  require('../src/human_worldmodel/studio3d/assets/hwm_exam_study.js');
+  const { AgeStudy, ExamStudy } = globalThis.HWMStudio;
+  assert.deepEqual(
+    AgeStudy.map((a) => a.n),
+    [2179, 4939, 2640, 5109],
+  );
+  const { change } = ExamStudy;
+  eq(change(6, 14.21, 13.5), (0.71 * 0.3306) / 0.090165);
+  eq(change(3, 1.6, 0.8), (Math.log(2) * 0.0954) / 0.090165);
+  eq(change(1, 1.1, 0.82), (0.28 * 88.4017 * 0.0095) / 0.090165);
+  assert.throws(() => change(3, 0, 0.1));
+  const bounds = [
+    [20, 60],
+    [25 / 88.4017, Infinity],
+    [2.5 * 18.0182, Infinity],
+    [0.05, Infinity],
+    [5, 70],
+    [60, 125],
+    [10, 25],
+    [20, 500],
+    [1.5, 30],
+  ];
+  for (const report of AgeStudy) {
+    assert.equal(
+      report.groups.reduce((a, g) => a + g.n, 0),
+      report.n,
+    );
+    assert.equal(Object.hasOwn(report, 'inclusive'), report.cycle === 'E');
+    for (const { markers } of report.groups) {
+      assert.equal(markers.length, 10);
+      assert.ok(markers[7][2] + 0.71 <= markers[7][4]);
+      markers.slice(1).forEach((q, i) => {
+        assert.equal(q.length, 5);
+        assert.ok(q[0] >= bounds[i][0] && q[4] <= bounds[i][1] && q[4] > q[0]);
+        assert.deepEqual(
+          [...q].sort((a, b) => a - b),
+          q,
+        );
+        eq(change(i, q[2], q[2]), 0);
+        eq(change(i, q[4], q[0]), change(i, q[4], q[2]) + change(i, q[2], q[0]));
+      });
+    }
+  }
+  for (const text of [
+    '건강검진 통계',
+    '검진 지표를 보여줘',
+    '혈액 검사 분포',
+    'NHAneS exam data',
+    'show me PhenoAge',
+  ]) {
+    const plan = parse(text);
+    assert.equal(plan.panel.topic, 'exam');
+    assert.equal(plan.view, 'evidence');
+    assert.equal(plan.keep, true);
+    assert.deepEqual(plan.events, []);
+  }
+  for (const text of [
+    '내 수명과 검진 결과',
+    '걷기 20분 후 검진 자료',
+    'PhenoAge after a 2 hour run',
+    'my mortality risk after coffee',
+  ]) {
+    assert.equal(parse(text).error, 'unsupported');
+  }
+}

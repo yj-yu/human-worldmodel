@@ -34,7 +34,7 @@
       };
     return { events, pinned: events.map((e) => ({ ...e, grade: 0 })) };
   }
-  function create(l, metric, cycling = false, showWalk = false) {
+  function create(l, metric, cycling = false, showWalk = false, topic = '') {
     const { t } = l;
     const choices = {
       pulse: t('심박수', 'Pulse'),
@@ -48,6 +48,7 @@
       bike: t('자전거', 'Cycling'),
       heat: t('더위', 'Heat'),
       coffee: t('커피', 'Coffee'),
+      exam: t('검진 지표', 'Exam data'),
     };
     let cadence = false,
       power = 100,
@@ -71,6 +72,7 @@
                   : 'pulse';
     if (['stepRate', 'steps'].includes(metric)) view = 'level';
     if (showWalk) view = 'meal';
+    if (topic === 'exam') view = topic;
     const cohorts = { ...meal, ...external };
     const breakfasts = {
       all: t('전체', 'All'),
@@ -477,6 +479,7 @@
    ${anchored ? t('2분 값은 모형 입력에 썼습니다.', 'The 2-minute reading is an input.') : ''}</p>
    <p>${t('현재 기준 설정에 표의 속도와 경사만 적용합니다. 기존 조건과 비교 기준은 실행 취소로 복원할 수 있습니다.', 'Only speeds and grades transfer to your own profile. Undo restores the previous schedule and comparison.')}</p>`;
     }
+    const examStudy = S.ExamStudy.create({ l, chip, label, stats, table });
     const levelStudy = S.LevelStudy.create({ l, chip, label, stats, table, chart, metric });
     const walkStudy = S.MealWalk.create({ t, chip, table, stats, chart, key, mins });
     function meals() {
@@ -874,6 +877,7 @@
         <small>Teekachunhatean et al. 2013 · 10.1155/2013/147238 · CC BY 3.0 · ${t('그림 2와 표 1 재분석', 'adapted Figure 2 and Table 1')}</small>`;
     }
     function footer() {
+      if (view === 'exam') return examStudy.footer();
       if (view === 'level') return levelStudy.footer();
       if (view === 'air') {
         const launch = volumeSet === 'seoul';
@@ -966,10 +970,24 @@
          .join('')}</div>
        <span class="wl-topic-head">${t('3D 실험실', '3D labs')}</span>
        ${S.WorldLabs.links(t, 'study')}</nav>
-  <section class="w-study" aria-label="${choices[view]}">${view === 'level' ? levelStudy.html() : view === 'air' ? airData() : view === 'sbp' ? pressureData() : view === 'coffee' ? coffeeData() : view === 'heat' ? chamberData() : view === 'bike' ? cyclingData() : view === 'pulse' ? pulse() : view === 'meal' ? meals() : view === 'trial' ? trial() : paired(view === 'gas')}</section>`;
+  <section class="w-study" aria-label="${choices[view]}">${view === 'exam' ? btn('study-up', t('주제 목록으로', 'All study topics'), icon('up', 14) + t('주제 목록', 'All topics'), 'w-study-up w-text-button') : ''}${view === 'exam' ? examStudy.html() : view === 'level' ? levelStudy.html() : view === 'air' ? airData() : view === 'sbp' ? pressureData() : view === 'coffee' ? coffeeData() : view === 'heat' ? chamberData() : view === 'bike' ? cyclingData() : view === 'pulse' ? pulse() : view === 'meal' ? meals() : view === 'trial' ? trial() : paired(view === 'gas')}</section>`;
+    }
+    function reveal(dialog) {
+      const body = dialog.querySelector('.w-dialog-body'),
+        up = body.querySelector('.w-study-up');
+      if (up && up.offsetWidth) {
+        body.scrollTop += up.getBoundingClientRect().top - body.getBoundingClientRect().top - 5;
+        up.focus({ preventScroll: true });
+      } else body.scrollTop = 0;
     }
     function command(k, dialog) {
-      if (k.startsWith('study-tab-')) view = k.slice(10);
+      if (k === 'study-up') {
+        dialog.querySelector('.w-dialog-body').scrollTop = 0;
+        dialog.querySelector('[data-w="study-tab-' + view + '"]')?.focus({ preventScroll: true });
+        return;
+      }
+      if (k.startsWith('study-tab-') && Object.hasOwn(choices, k.slice(10))) view = k.slice(10);
+      else if (k.startsWith('study-exam-')) examStudy.action(k);
       else if (k.startsWith('study-level-')) levelStudy.action(k);
       else if (k.startsWith('study-loc-')) {
         volumeSet = k.slice(10);
@@ -999,9 +1017,10 @@
       block.innerHTML = html();
       dialog.querySelector('.w-dialog-end').innerHTML = footer();
       block.querySelector('[data-w="' + k + '"]')?.focus({ preventScroll: true });
-      if (k.startsWith('study-tab-')) dialog.querySelector('.w-dialog-body').scrollTop = 0;
+      if (k.startsWith('study-tab-')) reveal(dialog);
     }
     function input(el, dialog) {
+      if (view === 'exam' && el.dataset.exam !== undefined) return examStudy.input(el, dialog);
       if (el.id === 'w-level-tick') return levelStudy.input(el, dialog);
       if (el.id === 'w-pw-tick') return walkStudy.input(el, dialog);
       if (el.id !== 'w-meal-tick') return;
@@ -1082,7 +1101,7 @@
         };
       return workload(cvx.protocols[index], cooldown);
     }
-    return { html, footer, command, input, replay };
+    return { html, footer, command, input, replay, file: examStudy.file, reveal };
   }
   S.WorldStudies = Object.freeze({ create, workload });
 })(globalThis);
