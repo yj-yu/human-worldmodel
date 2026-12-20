@@ -723,15 +723,71 @@
       <p>${t('표시한 부하를 유지할 때의 열수지입니다. 손실이 음수면 몸이 열을 얻습니다. 피부 34°C, 얇은 운동복과 그늘을 가정합니다. 기온 입력이 없는 구간은 22°C · 50% RH · 1 m/s입니다.', 'Steady heat balance at this workload. Negative losses add heat. Assumes 34°C skin, light sportswear and shade. Without an exposure, air is 22°C at 50% RH and 1 m/s.')}</p>
       <p>${t('필요 증발량은 냉각에 필요한 물의 양입니다. 땀의 분비량이나 마셔야 할 물의 양과 다릅니다. 전신이 젖었다고 가정한 이론 한도보다 실제 증발은 더 낮을 수 있습니다.', 'Water needed for evaporation differs from sweat secreted or water to drink. Real evaporation can fall below the theoretical ceiling for fully wet skin.')}</p>`;
   }
-  function graph(l, pair, key, points, large = false) {
+  // Auto fits the part where the selected signal changes. Keep the
+  // clinical readings on screen and the full scenario clock untouched.
+  function fitMinutes(pair, key, points) {
+    const { current, base } = pair;
+    const { n } = current;
+    if (n <= 30) return [0, n];
+    let low = n,
+      high = 0;
+    const include = (m) => {
+      low = Math.min(low, m);
+      high = Math.max(high, m);
+    };
+    for (const data of [current.data[key], base.data[key]]) {
+      let excursion = 0;
+      for (const value of data) excursion = Math.max(excursion, Math.abs(value - data[0]));
+      const threshold = Math.max(0.5 * 10 ** -D.metrics[key][1], 0.03 * excursion);
+      for (let i = 1; i <= n; i++) if (Math.abs(data[i] - data[0]) >= threshold) include(i);
+    }
+    for (const p of D.readings(current, points, key)) include(p.minute);
+    if (low > high) return [0, n];
+    const span = high - low;
+    const padding = Math.max(4, Math.ceil(span * 0.1));
+    const wanted = Math.min(n, Math.max(30, Math.ceil((span + 2 * padding) / 15) * 15));
+    if (wanted >= n * 0.84) return [0, n];
+    const first = Math.max(0, Math.min(n - wanted, Math.floor((low + high - wanted) / 2)));
+    return [first, first + wanted];
+  }
+  function graphRange(st) {
+    const { metric: key, points, result, minute: now } = st;
+    const { n } = result.current;
+    const mode = st.plotMode || 'auto';
+    let range = st.plot;
+    if (!range || range.key !== key || range.mode !== mode || range.result !== result || range.points !== points) {
+      range = { key, mode, points, result, fit: mode === 'auto' ? fitMinutes(result, key, points) : null };
+      st.plot = range;
+    }
+    if (st.scrubbingChart && range.bounds && now >= range.bounds[0] && now <= range.bounds[1]) return range.bounds;
+    if (range.fit) {
+      // Expand to include a cursor moved from elsewhere (the global scrubber,
+      // a time-specific prompt, or playback). Returning to the signal refits.
+      const [a, b] = range.fit;
+      range.bounds = [
+        now < a ? Math.floor(now / 30) * 30 : a,
+        now > b ? Math.min(n, Math.ceil(now / 30) * 30) : b,
+      ];
+    } else if (!range.bounds || now < range.bounds[0] || now > range.bounds[1]) {
+      const width = mode === 'all' ? n : Math.min(n, Number(mode));
+      const first = Math.min(n - width, Math.max(0, Math.floor(now - width / 2)));
+      range.bounds = [first, first + width];
+    }
+    return range.bounds;
+  }
+  function graph(l, pair, key, points, large = false, range = [0, pair.current.n]) {
     const { t, name } = l;
     const { current, base, bands } = pair,
-      { start, n } = current;
-    const values = current.data[key],
-      band = bands[key];
-    const measured = D.readings(current, points, key);
+      { start } = current;
+    const [first, last] = range,
+      n = last - first;
+    const segment = (arr) => arr.subarray(first, last + 1);
+    const values = segment(current.data[key]),
+      before = segment(base.data[key]);
+    const band = { low: segment(bands[key].low), high: segment(bands[key].high) };
+    const measured = D.readings(current, points, key).filter((p) => p.minute >= first && p.minute <= last);
     const [minimum, maximum] = extent(
-      [...base.data[key], ...band.low, ...band.high, ...measured.map((p) => p[key])],
+      [...before, ...band.low, ...band.high, ...measured.map((p) => p[key])],
       scales[key] * 0.15,
     );
     const lo = key === 'water' ? minimum : Math.max(0, minimum),
@@ -742,25 +798,25 @@
       y = (v) => height - ((v - lo) / (hi - lo)) * height;
     const step = key === 'evap' || key === 'ceiling';
     const path = series(values, x, y, false, step),
-      ref = series(base.data[key], x, y, false, step);
+      ref = series(before, x, y, false, step);
     const area = series(band.high, x, y, false, step) + ' ' + series(band.low, x, y, true, step);
     const id = large ? 'w-big-fill' : 'w-fill';
-    return `<div class="w-chart ${large ? 'w-large-chart' : ''}" style="--tone:${palette[key]}" data-domain="${lo},${hi},${height}" data-key-plot="${key}">
+    return `<div class="w-chart ${large ? 'w-large-chart' : ''}" style="--tone:${palette[key]}" data-domain="${lo},${hi},${height}" data-key-plot="${key}" data-first="${first}" data-last="${last}">
       <div class="w-plot">
       <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">
       <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="currentColor" stop-opacity=".22"/><stop offset="100%" stop-color="currentColor" stop-opacity=".015"/></linearGradient></defs>
       ${[0, 0.5, 1].map((k) => `<path d="M0 ${height * k}h${width}" stroke="#84a2ba" opacity=".22" stroke-dasharray="2 4"/>`).join('')}
       <polygon fill="url(#${id})" points="0,${height} ${path} ${width},${height}"/>
       <polygon fill="currentColor" fill-opacity=".135" points="${area}"/>
-      ${large && measured.length ? `<path d="${measured.map((p) => 'M' + x(p.minute) + ' ' + y(p[key]) + 'V' + y(values[p.minute])).join(' ')}" fill="none" stroke="#badfee" opacity=".55" stroke-dasharray="2 3" vector-effect="non-scaling-stroke" />` : ''}
+      ${large && measured.length ? `<path d="${measured.map((p) => 'M' + x(p.minute - first) + ' ' + y(p[key]) + 'V' + y(values[p.minute - first])).join(' ')}" fill="none" stroke="#badfee" opacity=".55" stroke-dasharray="2 3" vector-effect="non-scaling-stroke" />` : ''}
       <polyline stroke="#adbfcb" stroke-width="1.3" stroke-dasharray="4 4" fill="none" points="${ref}"/>
       <polyline stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" fill="none" vector-effect="non-scaling-stroke" points="${path}"/>
       </svg>
-      ${measured.map((p) => `<i class="w-sample" title="${l.at(start, p.minute)} · ${value(key, p[key])}" style="left:${(100 * p.minute) / n}%;top:${(100 * y(p[key])) / height}%"></i>`).join('')}
+      ${measured.map((p) => `<i class="w-sample" title="${l.at(start, p.minute)} · ${value(key, p[key])}" style="left:${(100 * (p.minute - first)) / n}%;top:${(100 * y(p[key])) / height}%"></i>`).join('')}
       <div class="w-cross"><i></i></div>
       ${[0, 0.5, 1].map((k) => `<small class="w-tick" style="top:${100 * k}%">${value(key, hi - k * (hi - lo))}</small>`).join('')}
-      <div class="w-ticks">${Array.from({ length: large ? 5 : 3 }, (_, i) => `<small>${clock(start + Math.round((n * i) / (large ? 4 : 2)))}</small>`).join('')}</div>
-      <input type="range" class="w-scrub" min="0" max="${n}" step="1" aria-label="${name(key) + ' · ' + t('시간 이동', 'Time cursor')}">
+      <div class="w-ticks">${Array.from({ length: large ? 5 : 3 }, (_, i) => `<small>${clock(start + first + Math.round((n * i) / (large ? 4 : 2)))}</small>`).join('')}</div>
+      <input type="range" class="w-scrub" min="${first}" max="${last}" step="1" aria-label="${name(key) + ' · ' + t('시간 이동', 'Time cursor')}">
       </div>
       </div>`;
   }
@@ -784,7 +840,7 @@
       );
     }
     return `<div class="w-route">${parts.join('')}</div>
-      <div class="w-rail"><i></i></div>
+      <div class="w-rail"><div class="w-aperture" hidden></div><i></i></div>
       <input type="range" id="w-position" class="w-scrub" min="0" max="${n}" step="1" aria-label="${l.t('경과 시간', 'Elapsed time')}">
       <div class="w-time-labels">${Array.from({ length: labels + 1 }, (_, i) => `<span>${clock(start + Math.round((n * i) / labels))}</span>`).join('')}</div>`;
   }
@@ -797,6 +853,8 @@
       el.setAttribute('aria-valuetext', label);
     }
     for (const el of scope.querySelectorAll('[data-key-plot]')) {
+      const { first, last } = el.dataset;
+      el.style.setProperty('--now', (100 * (time - first)) / (last - first) + '%');
       const [lo, hi] = el.dataset.domain.split(',').map(Number);
       el.style.setProperty('--cy', (100 * (hi - run.data[el.dataset.keyPlot][time])) / (hi - lo) + '%');
     }
@@ -814,6 +872,7 @@
     heatReadout,
     unit,
     graph,
+    graphRange,
     spark,
     brief,
     report,

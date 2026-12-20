@@ -10493,3 +10493,74 @@ html[lang='ko'] .inspect-actions button {
 .w-bp-note svg {
   flex-shrink: 0;
 }
+
+/* Keep the global scrubber independent of the chart's zoom. */
+.w-aperture {
+  position: absolute;
+  top: -5px;
+  height: 15px;
+  border-radius: 5px;
+  border: 1px solid #9feacf9e;
+  background: #8be3cb24;
+  pointer-events: none;
+}
+.w-timeview {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 5px auto 9px;
+  max-width: 355px;
+}
+#hwm-world .w-timeview button {
+  border-radius: 6px;
+  justify-content: center;
+  flex: 1 0 auto;
+  font-size: 11px;
+  min-height: 27px;
+  color: #b0cbdc;
+  padding: 5px 4px;
+  line-height: 1;
+}
+#hwm-world .w-timeview button:not([aria-pressed]) {
+  flex: 0 0 24px;
+}
+#hwm-world .w-timeview button:hover {
+  background: #1a3945;
+}
+#hwm-world .w-timeview [aria-pressed="true"] {
+  background: #20474d;
+  color: #8bf0da;
+}
+#hwm-world .w-timeview button:disabled {
+  opacity: .3;
+  cursor: default;
+}
+@media (max-width: 940px) {
+  #hwm-world[data-tall="false"] .w-right .w-mainmetric {
+    grid-template-columns: minmax(88px, 32%) minmax(0, 1fr);
+    grid-template-rows: 26px 72px auto;
+  }
+  #hwm-world[data-tall="false"] .w-right .w-mainmetric > .w-row:first-child {
+    grid-column: 1/-1;
+  }
+  #hwm-world[data-tall="false"] .w-right .w-chart {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 7px 3px 16px 36px;
+  }
+  #hwm-world[data-tall="false"] .w-right .w-plot {
+    height: 49px;
+  }
+  #hwm-world[data-tall="false"] .w-right .w-timeview {
+    grid-column: 1/-1;
+    grid-row: 3;
+    width: 100%;
+    margin: 6px auto 0;
+  }
+  #hwm-world[data-tall="false"] .w-right .w-map-key {
+    grid-row: auto;
+  }
+  #hwm-world .w-timeview button {
+    min-height: 31px;
+  }
+}

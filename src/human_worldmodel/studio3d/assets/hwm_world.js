@@ -170,6 +170,20 @@
   function indicator(k) {
     return `<span class="w-read"><b data-w-read="${k}"></b><small>${unit(k)}</small></span>`;
   }
+  function graphScale(st) {
+    if (st.result.current.n <= 30) return '';
+    const { t } = st.l;
+    const button = (k, title, target) =>
+      btn('zoomtime-' + k, title, target, '', `aria-pressed="${(st.plotMode || 'auto') === k}"`);
+    return `<div class="w-timeview" role="group" aria-label="${t('그래프 표시 구간', 'Chart window')}">
+      ${btn('zoomtime-prev', t('이전 구간으로 이동', 'Move to previous window'), icon('left', 14))}
+      ${button('auto', t('변화와 측정값, 현재 시각에 맞추기', 'Fit changes, readings and current time'), t('자동', 'Fit'))}
+      ${button('30', t('30분 확대', '30-minute window'), t('30분', '30 min'))}
+      ${button('120', t('2시간 확대', 'Two-hour window'), t('2시간', '2 h'))}
+      ${button('all', t('전체 구간', 'Show full timeline'), t('전체', 'All'))}
+      ${btn('zoomtime-next', t('다음 구간으로 이동', 'Move to next window'), icon('right', 14))}
+    </div>`;
+  }
   function graphFeature(st, big = false) {
     const { l, result, metric: k, points } = st,
       { t, name } = l;
@@ -217,7 +231,8 @@
         ${indicator(k)}<span class="w-change" data-change="${k}"></span>
         <span class="w-base-info">${ref}<b data-base="${k}"></b></span>
       </div>
-      ${V.graph(l, result, k, points, big)}
+      ${V.graph(l, result, k, points, big, V.graphRange(st))}
+      ${graphScale(st)}
       <div class="w-map-key"><span>${t('모의', 'Scenario')}</span><span>${ref}</span><span>${t('민감도 범위', 'Sensitivity')}</span>${measured ? `<span>${t('측정', 'Observed')}</span>` : ''}</div>
       <div class="w-row w-minmax">
         ${btn('impact', t('기준과 차이가 가장 큰 시점', 'Largest absolute change'), t('최대 차이', 'Max change') + ' <b>' + difference(k, effects[k].delta) + '</b> ' + l.at(current.start, effects[k].impact), 'w-peak')}
@@ -470,6 +485,52 @@
       }
       query(host, name === 'results' ? '.w-right' : '.w-left').scrollTop = 0;
     }
+    function fitCharts() {
+      const [a, b] = V.graphRange(st);
+      const n = st.result.current.n;
+      const mode = st.plotMode || 'auto';
+      const span = $('track')?.querySelector('.w-aperture');
+      if (span) {
+        span.hidden = a === 0 && b === n;
+        span.style.left = (100 * a) / n + '%';
+        span.style.width = (100 * (b - a)) / n + '%';
+      }
+      for (const plot of host.querySelectorAll('[data-key-plot]')) {
+        if (plot.dataset.keyPlot !== st.metric) continue;
+        if (+plot.dataset.first === a && +plot.dataset.last === b) continue;
+        const refocus = plot.contains(document.activeElement);
+        const large = plot.classList.contains('w-large-chart');
+        const parent = plot.parentElement;
+        plot.outerHTML = V.graph(st.l, st.result, st.metric, st.points, large, [a, b]);
+        if (refocus) parent.querySelector('.w-scrub').focus({ preventScroll: true });
+      }
+      for (const btt of host.querySelectorAll('.w-timeview button')) {
+        const key = btt.dataset.w.slice(9);
+        if (key === 'prev' || key === 'next') btt.disabled = key === 'prev' ? a <= 0 : b >= n;
+        else btt.setAttribute('aria-pressed', String(key === mode));
+      }
+    }
+    function chartAction(key) {
+      if (key === 'prev' || key === 'next') {
+        const [a, b] = V.graphRange(st),
+          n = st.result.current.n;
+        const length = b - a;
+        const first = clip(a + Math.round(length * 0.8) * (key === 'prev' ? -1 : 1), 0, n - length);
+        // The arrows pan by a fixed distance even if Fit initially chose
+        // a custom width. Never leave the Fit control pressed after panning.
+        if (st.plot.fit) {
+          st.plotMode = String(length);
+          st.plot.mode = st.plotMode;
+          st.plot.fit = null;
+        }
+        st.plot.bounds = [first, first + length];
+        setTime(first + length / 2);
+      } else if (['auto', 'all', '30', '120'].includes(key)) {
+        st.plotMode = key;
+        st.plot = null;
+        values();
+      }
+    }
     function values() {
       const { minute: m, result, events } = st;
       const { current, base } = result;
@@ -533,6 +594,7 @@
       }
       $('now').textContent = st.l.at(current.start, m);
       $('elapsed').textContent = '+' + m + t('분', ' min');
+      fitCharts();
       V.updateCursors(host, st.l, current, m);
       panels?.refresh();
     }
@@ -682,6 +744,7 @@
         st.referencePerson ?? st.person,
       );
       st.result = result;
+      if (!['all', '30', '120'].includes(st.plotMode)) st.plotMode = 'auto';
       if (st.pair) {
         // Start a new comparison with matched cardiac and respiratory phases.
         st.referenceBeat = st.beat;
@@ -1106,7 +1169,8 @@
     function command(k, node) {
       if (updateTimer) compute(false, true);
       if (panels?.command(k, node)) return;
-      if (k.startsWith('omit-')) omit(Number(k.slice(5)));
+      if (k.startsWith('zoomtime-')) chartAction(k.slice(9));
+      else if (k.startsWith('omit-')) omit(Number(k.slice(5)));
       else if (k === 'pair-choose') panels.open('metric-menu');
       else if (k.startsWith('report-go-')) {
         const key = k.slice(10);
@@ -1192,8 +1256,16 @@
     });
     host.addEventListener('input', (e) => {
       const el = e.target;
-      if (el.matches('.w-scrub')) setTime(Number(el.value));
-      else if (el.closest('#w-dialog')) panels.input(el);
+      if (el.matches('.w-scrub')) {
+        // Preserve the input node, focus, and its pointer-to-time mapping
+        // until the user finishes scrubbing a zoomed-in plot.
+        st.scrubbingChart = !!el.closest('[data-key-plot]');
+        try {
+          setTime(Number(el.value));
+        } finally {
+          st.scrubbingChart = false;
+        }
+      } else if (el.closest('#w-dialog')) panels.input(el);
       else if (el.closest('.w-event')) onEdit(el);
       else if (el === $('prompt')) message('');
       else stage.slider(el);

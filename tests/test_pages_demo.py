@@ -216,7 +216,9 @@ def test_public_gallery_loads_only_the_chosen_geometry_on_data_saver(staged_page
     hold["renal"].clear()
     page.goto(base + "#atlas", wait_until="domcontentloaded")
     page.wait_for_selector("#atlas-dialog:visible")
-    assert page.is_hidden("#opening")
+    # The loader removes the cover after the first two animation frames.
+    # The gallery DOM can already be visible behind it.
+    page.wait_for_selector("#opening", state="hidden", timeout=10_000)
     assert not any(event.is_set() for event in started.values())
     page.click("[data-plate=kidney-layers]")
     assert started["renal"].wait(10)
@@ -1408,3 +1410,59 @@ def test_walking_pressure_scope_profile_protocol_and_error_panel(staged_page):
     click("tab-entry")
     click("undo")
     assert not page.evaluate(diag + ".paired")
+
+
+def test_time_windows_preserve_measurement_coordinates_and_full_timeline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def click(k, prefix=""):
+        page.locator(f'{prefix} [data-w="{k}"]:visible').first.click()
+
+    def bounds():
+        return page.locator("[data-key-plot]").evaluate_all(
+            "els=>els.map(e=>[+e.dataset.first,+e.dataset.last,+e.querySelector('input').value])"
+        )
+
+    page.fill("#w-prompt", "경사 4%로 8분 걷고 2분 후 혈압")
+    page.press("#w-prompt", "Enter")
+    assert bounds() == [[0, 30, 10]]
+    assert page.get_attribute("#w-position", "max") == "360"
+    click("zoomtime-next")
+    assert bounds() == [[24, 54, 39]]
+    assert page.input_value("#w-position") == "39"
+    click("graph")
+    click("zoomtime-120", "#w-dialog")
+    assert bounds() == [[0, 120, 39]] * 2
+    click("zoomtime-next", "#w-dialog")
+    assert bounds() == [[96, 216, 156]] * 2
+    page.fill(".w-large-chart .w-scrub", "200")
+    assert page.input_value("#w-position") == "200"
+    assert page.inner_text("#w-graph-clock") == "11:20"
+    click("zoomtime-all", "#w-dialog")
+    assert bounds() == [[0, 360, 200]] * 2
+    page.keyboard.press("Escape")
+    page.fill("#w-position", "10")
+    click("zoomtime-auto")
+    assert bounds() == [[0, 30, 10]]
+    click("measure")
+    page.fill("#w-observed", "minute,sbp\n10,135\n70,120\n400,118")
+    click("csv-save")
+    assert page.locator(".w-large-chart .w-sample").count() == 2
+    assert bounds()[0][1] >= 70
+    page.set_viewport_size({"width": 320, "height": 568})
+    click("zoomtime-30", "#w-dialog")
+    assert page.locator(".w-large-chart .w-sample").count() == 1
+    click("reading-after", "#w-dialog")
+    assert bounds() == [[55, 85, 70]] * 2
+    assert page.locator(".w-large-chart .w-sample").evaluate("el=>el.style.left") == "50%"
+    assert page.inner_text("#w-graph-clock") == "09:10"
+    assert page.locator("#w-dialog .w-timeview").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    page.keyboard.press("Escape")
+    click("tab-results")
+    assert page.locator(".w-right").evaluate("e=>e.scrollWidth<=e.clientWidth+1")

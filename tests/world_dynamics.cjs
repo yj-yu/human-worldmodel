@@ -737,3 +737,45 @@ testLanguageBoundary().catch((error) => {
   ])
     assert.equal(parse(text).ok, false);
 }
+
+// Chart windows carry absolute minute coordinates throughout. Fit must
+// include observations on either side of a delayed exposure and ignore other
+// signals and out-of-horizon readings. The simulator still covers the day.
+require('../src/human_worldmodel/studio3d/assets/hwm_world_view.js');
+{
+  const { graphRange } = globalThis.HWMStudio.WorldView;
+  const walk = [{ kind: 'walk', amount: 4, grade: 4, duration: 8, at: 180 }];
+  for (const reverse of [false, true]) {
+    const result = D.compare(p, reverse ? [] : walk, reverse ? walk : []);
+    const state = { points: [], metric: 'sbp', minute: 190, result };
+    const narrow = graphRange(state);
+    assert.equal(narrow[1] - narrow[0], 30);
+    assert.ok(narrow[0] < 180 && narrow[1] > 190);
+    state.minute = 0;
+    const wide = graphRange(state);
+    assert.deepEqual(wide, [0, narrow[1]]);
+    state.minute = 190;
+    state.scrubbingChart = true;
+    assert.deepEqual(graphRange(state), wide);
+    state.scrubbingChart = false;
+    assert.deepEqual(graphRange(state), narrow);
+    state.points = [
+      { minute: 0, hr: 70 },
+      { minute: 130, sbp: 110 },
+      { minute: 280, sbp: 122 },
+      { minute: 560, sbp: 100 },
+    ];
+    const [a, b] = graphRange(state);
+    assert.ok(0 < a && a <= 130 && 280 <= b && b < result.current.n);
+    state.plotMode = '120';
+    assert.deepEqual(graphRange(state), [130, 250]);
+    state.minute = result.current.n;
+    assert.deepEqual(graphRange(state), [state.minute - 120, state.minute]);
+    state.plotMode = 'all';
+    assert.deepEqual(graphRange(state), [0, state.minute]);
+  }
+  const short = { metric: 'hr', points: [], minute: 10, result: D.compare(p, [], [], 480, 18) };
+  assert.deepEqual(graphRange(short), [0, 18]);
+  short.plotMode = '120';
+  assert.deepEqual(graphRange(short), [0, 18]);
+}
