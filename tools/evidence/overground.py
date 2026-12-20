@@ -104,7 +104,7 @@ def quantities(c):
     signals = dict(zip(names, analog, strict=True))
     scale = dict(zip(names, p["ANALOG"]["UNITS"]["value"], strict=True))
     if not all(scale[k] == "V" for k in CHANNELS) or not all(
-        scale[k] == "N" for k in ("Fz1", "Fz2")
+        scale[k] == "N" for k in ("Fx1", "Fy1", "Fz1", "Fx2", "Fy2", "Fz2")
     ):
         raise ValueError("Analog units")
     plate = -np.stack([signals["Fz1"], signals["Fz2"]])

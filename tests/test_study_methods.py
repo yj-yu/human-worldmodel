@@ -897,3 +897,95 @@ def test_overground_timing_uses_interior_contact_and_frozen_offsets(
     assert r["onPlateAdj"] == pytest.approx(-3.5306)
     assert r["offLabelAdj"] == pytest.approx(-46.6071)
     assert r["cadence"] == 120
+
+
+@pytest.fixture
+def walkway_methods(monkeypatch: pytest.MonkeyPatch):
+    np = pytest.importorskip("numpy")
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    return np, runpy.run_path(str(tools / "walkway_motion.py"))
+
+
+def test_walkway_neutral_heading_and_voltage_clock(walkway_methods):
+    np, m = walkway_methods
+    # Stood perpendicular to the direction in which the walkway runs.
+    row = {}
+    for side, x in [("L", -85), ("R", 85)]:
+        for name, y in [("IAS", 50), ("IPS", -40), ("FCC", -70), ("FM1", 110)]:
+            row[f"{side}_{name}"] = np.array([[x, y, 3.0]], dtype=float)
+    xyz = m["align_static"](row)
+    assert xyz["R_FCC"][0].tolist() == [-70, -85, 3]
+    assert xyz["L_FM1"][0].tolist() == [110, 85, 3]
+    row["L_FM1"] = row["L_FCC"]
+    with pytest.raises(ValueError, match="foot axis"):
+        m["align_static"](row)
+    t = np.arange(10) / 100
+    assert m["resample"](t * 40, np.array([0.015, 0.033]), 100) == pytest.approx(
+        [0.6, 1.32]
+    )
+    with pytest.raises(ValueError, match="Clock"):
+        m["resample"](t, np.array([0.10]), 100)
+    t[1] = np.nan
+    with pytest.raises(ValueError, match="Incomplete"):
+        m["resample"](t, np.array([0.05]), 100)
+    pytest.importorskip("scipy")
+    q = {
+        "right": (0.2, 0.8, 1.2),
+        "signals": {
+            k: np.full(2400, -(i + 1) * 1e-6) for i, k in enumerate(m["CHANNELS"])
+        },
+    }
+    y, relative = m["voltage"](q, 50)
+    assert y.shape == relative.shape == (100, 8)
+    np.testing.assert_allclose(y[0], np.arange(1, 9))
+    np.testing.assert_allclose(relative, 100)
+    q["signals"][m["CHANNELS"][2]][:] = 0
+    with pytest.raises(ValueError, match="voltage"):
+        m["voltage"](q, 50)
+
+
+def test_walkway_plate_coordinate_frames_and_adjacent_contact(walkway_methods):
+    np, m = walkway_methods
+    # Opposing type 2 plates. Global positive Z points up.
+    corners = np.array([[1, -1, -1, 1], [-1, -1, 1, 1], [0, 0, 0, 0]], dtype=float)
+    raw = {
+        "TYPE": {"value": np.array([2, 2])},
+        "CORNERS": {"value": np.stack([corners, -corners], axis=-1)},
+    }
+    c = {"parameters": {"FORCE_PLATFORM": raw}}
+    axis = m["plate_axes"](c)
+    np.testing.assert_array_equal(axis[0], np.diag([1, -1, -1]))
+    np.testing.assert_array_equal(axis[1], np.diag([-1, 1, -1]))
+    q = {
+        "weight": 600 / 9.80665,
+        "right": (0.2, 0.8, 1.2),
+        "left": (0.7, 1.3, 1.7),
+        "direction": 1,
+        "signals": {},
+    }
+    force = np.zeros((2, 3000))
+    for plate, start in enumerate([300, 1050]):
+        force[plate, start : start + 900] = 500
+        for name, k in [("Fx", 0.12), ("Fy", -0.06), ("Fz", -1)]:
+            q["signals"][name + str(plate + 1)] = force[plate] * k
+    q["force"] = force
+    kin = m["kinetics"](q, axis)
+    assert kin.shape == (100, 2, 3)
+    assert kin[2, 0] == pytest.approx([10, 5, 500 / 6])
+    # Left contact began at 50% and ran to 110%. Wrap only that period.
+    assert kin[8, 1] == pytest.approx([-10, -5, 500 / 6])
+    assert kin[16, 1].tolist() == [0, 0, 0]
+    assert kin[51, 1] == pytest.approx(kin[8, 1])
+    assert kin[:, :, 2].sum(axis=1).mean() == pytest.approx(100, abs=1)
+    q["direction"] = -1
+    assert m["kinetics"](q, axis)[2, 0] == pytest.approx([-10, -5, 500 / 6])
+    q["weight"] *= 1.5
+    assert m["kinetics"](q, axis) == "impulse"
+    force[0, 800] = 0
+    assert m["kinetics"](q, axis) == "incomplete"
+    force[0] = force[1]
+    assert m["choose_plate"](force, q["left"]) is None
+    raw["TYPE"]["value"][0] = 3
+    with pytest.raises(ValueError, match="type"):
+        m["plate_axes"](c)

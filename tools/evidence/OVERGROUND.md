@@ -107,3 +107,94 @@ mkdir -p overground
 curl -fL https://ndownloader.figshare.com/files/22295019 -o overground/sch-v8.zip
 python "$tools/overground.py" overground --check
 ```
+
+## What the 3D walkway displays
+
+An additional, **descriptive** analysis of the same files supplies the
+motion, electromyography and force panels. Rebuild from the same archive
+with `python "$tools/walkway_motion.py" overground --check`. This step
+also uses SciPy. The published JavaScript contains phase summaries only.
+
+| Self-selected walk | km/h | steps/min | R stance | L onset | L stance | Motion & right EMG | Both plates |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| C4 comfortable | 4.158 | 108.205 | 64.02% | 49.73% | 63.84% | 46 people, 215 cycles | 31 people, 82 cycles |
+| C5 fast | 5.602 | 125.665 | 61.78% | 50.13% | 61.53% | 40 people, 163 cycles | 22 people, 45 cycles |
+
+These are condition means. Participants selected their own speeds.
+The two groups overlap and the displayed differences are unpaired.
+Of 452 passes, 41 fell outside the step model's speed domain. Another
+18 lacked medial joint markers and 15 had no usable standing reference.
+Each retained pass contributes 100 points from the right contact up to
+but excluding the next one. Use the study event clock, including any
+manual labels. Left onset is on that right cycle. Left stance uses the
+duration of the measured left cycle. Average passes within person first,
+then average people. The shaded range is the pointwise interquartile
+range across people. EMG uses medians at both steps. Display segment
+directions use medians after within-person means.
+
+### Markers and joint definitions
+
+The source reports 100 Hz markers after a 6 Hz low-pass filter. Establish
+the forward axis of the standing trial from the anterior and posterior
+iliac spines. Some participants stood across the walkway. Require both
+heels below the medial malleoli and both foot axes within 15° of level.
+Two static poses failed and were excluded without relabelling. Align
+walking trials by direction of travel. Compute sagittal projections
+relative to each participant's standing trial.
+
+- Use the greater trochanter, midpoint of the femoral epicondyles,
+  midpoint of the malleoli, calcaneus and midpoint of metatarsal heads
+  1 and 5. Positive thigh and shank pitch rotates the distal point
+  forward from vertical. Positive foot pitch rotates the forefoot up.
+- Hip flexion equals thigh pitch minus pelvic inclination. Knee flexion
+  equals thigh pitch minus shank pitch. Ankle dorsiflexion equals foot
+  pitch minus shank pitch. These are projected marker angles. Skin
+  motion, anatomical landmarks, neutral pose and out-of-plane rotation
+  can shift them relative to clinical joint coordinate systems.
+- Remove the linear trochanter-midpoint travel between right contacts
+  to loop the motion. Express ankle rise above the cycle's 10th percentile
+  as a fraction of median trochanter–knee plus knee–ankle distance. This
+  supports adapting the motion to the reference anatomy. Distal toe
+  motion is inferred. Chart values precede all 3D pose adjustments.
+
+### Electromyography
+
+Use the eight **right** channels by label. The source reports 30–300 Hz
+band-pass filtering at 1,500 Hz. Compute the centred moving mean absolute
+voltage (75 samples, reflected recording edges), then interpolate at the
+same phase times as the markers. Export the median in µV separately.
+For colour, normalise each muscle to its own 95th percentile in the full
+right cycle, before phase sampling and pooling. Values can exceed 100%.
+This measures timing within a channel. It cannot compare absolute muscle
+strength, energy use or maximum voluntary contraction. Trying 39 and
+151 samples (approximately 25 and 100 ms) instead shifts the largest
+median peak by up to 10 percentage points in C4 (semitendinosus) and
+2 points in C5, on a circular phase axis.
+
+### Plate forces
+
+The source low-pass filtered forces at 15 Hz and zeroed readings below
+5 N vertical load. For **both** feet require a unique rise and fall at
+5 N within 30 ms of the corresponding labels, continuous load between
+20 ms inside each edge and two different type 2 plates. Only 127 of
+378 passes meet this condition. In each file derive the local axes from
+the four plate corners, verify the vertical sign and rotate into forward,
+leftward and upward ground reaction components. Divide by recorded mass
+times 9.80665 m/s² and multiply by 100. Wrap the adjacent measured
+contact into the right cycle without assuming an exact half-cycle shift.
+Values outside the measured contacts are zero. Reject a cycle with mean
+combined vertical load outside 80–120% body weight or any component
+above 200% in magnitude. None failed those last two checks.
+
+| Participant-weighted mean curves | C4 | C5 |
+| --- | ---: | ---: |
+| Combined mean vertical, % body weight | 98.74 | 97.32 |
+| Combined mean forward, % body weight | −0.11 | −0.19 |
+| Right peak braking, % body weight | −14.83 | −19.56 |
+| Right peak propulsion, % body weight | +18.14 | +23.20 |
+
+Values above use the rounded display curves. The resultant arrow starts
+near the animated supporting foot. Its anchor is illustrative, without a
+centre-of-pressure estimate. The three panels share the event convention
+but pool different participants. They cannot support individual inverse
+dynamics or a clinical gait assessment.
