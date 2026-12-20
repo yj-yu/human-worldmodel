@@ -49,6 +49,23 @@ for (const l of [...layers, ...Body.anatomy(true).layers]) {
     assert.ok(Math.max(w[i], w[i + 1], w[i + 2]) < A.joints);
   }
 }
+// Inner elbow and ribs overlap in X below the axillary fold.
+for (const layer of [skin, Body.anatomy(true).layers[0]]) {
+  const w = A.bind(layer),
+    v = layer.vertices;
+  let inner = 0,
+    lift = 0;
+  for (let i = 0, j = 0; i < v.length; i += 12, j += 8) {
+    const x = Math.abs(v[i]),
+      y = v[i + 1];
+    if (w[j + 2] >= 38 && w[j + 6]) lift++;
+    if (x >= 0.16 && x <= 0.18 && y >= 1.1 && y <= 1.157 && v[i + 2] < -0.025) {
+      inner++;
+      assert.ok(w[j + 4] === 0 || w[j + 4] === 255);
+    }
+  }
+  assert.ok(inner > 0 && lift > 0);
+}
 // Splitting the hand, thigh and pelvis influences cannot move an existing
 // walking mesh. This also checks DQS sign and exact byte-weight sums.
 const stride = R.frame(GaitData.speeds[1], 65);

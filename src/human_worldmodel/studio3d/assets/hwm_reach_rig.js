@@ -136,6 +136,12 @@
     bones[s < 0 ? 17 : 24] = transform(sameSide(q, hand), wrist, w);
     const elbowAngle = Math.acos(clip(dot(unit(sub(e, origin)), foreDir), -1, 1)) / deg;
     const wristAngle = Math.acos(clip(dot(axis, foreDir), -1, 1)) / deg;
+    // A soft-tissue correction for the skin at the axilla. A fraction
+    // of the rise of the elbow lifts the fold, with no joint motion.
+    const rise = clip(e[1] - point(bones[1], elbow)[1], 0, 0.24);
+    const lifted = add(origin, [0, rise * 0.96, rise * 0.31]);
+    bones[s < 0 ? 38 : 39] = transform(bones[1].slice(0, 4), shoulder, lifted);
+    bones[s < 0 ? 40 : 41] = transform(armRot, shoulder, lifted);
     return { shoulder: origin, elbow: e, wrist: w, elbowAngle, wristAngle };
   }
   // Grip fit for the reference skin, independent of movement timing.

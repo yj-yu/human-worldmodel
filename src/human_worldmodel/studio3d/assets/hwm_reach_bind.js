@@ -11,8 +11,9 @@
   const cache = new WeakMap();
   // 17 right hand, 18-20 index, 21-23 thumb, 24 left hand,
   // 25 furniture, 26 object, 27-35 middle, ring and little fingers.
-  // 36/37 are seated thigh corrections. Joints 0-16 retain walking IDs. All pivots are scan-space metres.
-  const joints = 38,
+  // 36/37 support seated thighs, 38-41 lift the axillary folds.
+  // Joints 0-16 retain walking IDs. All pivots are scan-space metres.
+  const joints = 42,
     palm = 17;
   const digits = [
     [18, [-0.283, 0.802, 0.046], [-0.301, 0.767, 0.063], [-0.305, 0.753, 0.081]],
@@ -37,6 +38,29 @@
       const x = v[j],
         y = v[j + 1],
         z = v[j + 2];
+      // Elevate the axillary fold as the humerus rises. Preserve the
+      // original blend by splitting the dominant thorax or arm weight.
+      if (
+        w[k] === 1 &&
+        (w[k + 1] === 7 || w[k + 1] === 13) &&
+        y > 1.157 &&
+        y < 1.344 &&
+        w[k + 6] === 0 &&
+        byId[v[j + 10] & 4095]?.layer === 0
+      ) {
+        const arm = w[k + 5] / 255;
+        const fold =
+          (1 - smooth(0.171, 0.213, Math.abs(x))) *
+          smooth(0.035, 0.51, arm) *
+          smooth(1.157, 1.186, y) *
+          (1 - smooth(1.208, 1.344, y));
+        const dominant = arm > 0.5 ? 1 : 0;
+        const lift = Math.round(fold * 119);
+        w[k + 2] = (w[k + 1] === 7 ? 38 : 39) + 2 * dominant;
+        w[k + 6] = lift;
+        w[k + 4 + dominant] -= lift;
+        continue;
+      }
       // Transfer some pelvic weight to the thigh at deep hip flexion.
       // The two extra joints follow the pelvis while walking, preserving
       // the original gait binding without a second set of vertex buffers.
@@ -129,7 +153,7 @@
     const bones = new Float32Array(joints * 8);
     bones.set(pose.bones);
     for (let i = palm; i < joints; i++) {
-      const j = i >= 36 ? 0 : i === 24 ? 14 : 8;
+      const j = i === 40 ? 7 : i === 41 ? 13 : i >= 38 ? 1 : i >= 36 ? 0 : i === 24 ? 14 : 8;
       bones.set(pose.bones.subarray(j * 8, j * 8 + 8), i * 8);
     }
     return { ...pose, bones };

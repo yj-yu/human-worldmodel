@@ -133,6 +133,34 @@
       return 1;
     return 0;
   }
+  // In the reference scan the medial elbow lies as close to the
+  // midline as the ribs. Below the axilla the two skin surfaces of
+  // each arm form disconnected components. Use mesh connectivity
+  // at both resolutions before blending into the shoulder.
+  function skinArms(layer) {
+    const { vertices: v, indices: ids } = layer;
+    const n = v.length / 12;
+    const labels = Int32Array.from({ length: n }, (_, i) => i);
+    function component(i) {
+      while (labels[i] !== i) {
+        labels[i] = labels[labels[i]];
+        i = labels[i];
+      }
+      return i;
+    }
+    for (let k = 0; k < ids.length; k += 3) {
+      for (let j = 0; j < 3; j++) {
+        const a = ids[k + j],
+          b = ids[k + ((j + 1) % 3)];
+        if (v[12 * a + 1] < 1.195 && v[12 * b + 1] < 1.195) labels[component(a)] = component(b);
+      }
+    }
+    const marked = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      if (v[12 * i + 1] < 0.93 && Math.abs(v[12 * i]) > 0.245) marked[component(i)] = 1;
+    }
+    return labels.map((_, i) => marked[component(i)]);
+  }
   const bound = new WeakMap();
   function bind(layer) {
     if (bound.has(layer)) return bound.get(layer);
@@ -142,6 +170,7 @@
     // carries the muscle channel plus one. Always conserve exactly 255.
     const out = new Uint8Array((v.length / 12) * 8),
       ids = channelInfo();
+    let arms = null;
     let prev = -1,
       locked = -1,
       armPart = 0,
@@ -151,6 +180,8 @@
       if (id !== prev) {
         prev = id;
         const p = byId[id];
+        // Preview meshes can begin with an ID absent from the full atlas.
+        if (!arms && p?.layer === 0 && layer.indices) arms = skinArms(layer);
         locked = p ? rigid(p) : -1;
         armPart = armRegion(p);
         limbSide =
@@ -179,13 +210,17 @@
         a = 1;
         b = 2;
         r = smooth(1.436, 1.531, y);
-      } else if (y > 0.68 && armPart >= 0 && (X > 0.176 || y > 0.945)) {
+      } else if (y > 0.68 && armPart >= 0 && (X > 0.176 || y > 0.945 || arms?.[i / 12])) {
         // A narrow gap below the axilla distinguishes the arms and torso.
         const edge = 0.196 - 0.035 * smooth(0.895, 1.095, y) - 0.013 * smooth(1.17, 1.33, y);
         const feather = 0.008 + 0.049 * smooth(1.075, 1.26, y);
-        const arm =
+        let arm =
           (armPart === 1 ? smooth(0.088, 0.143, X) : smooth(edge - feather, edge + feather, X)) *
           (1 - smooth(1.339, 1.425, y));
+        if (arms && y < 1.195) {
+          const t = smooth(1.157, 1.195, y);
+          arm = t * arm + (1 - t) * arms[i / 12];
+        }
         const fore = 1 - smooth(1.072, 1.157, y);
         if (arm > 0.0001) {
           a = y < 1.04 ? 0 : 1;
