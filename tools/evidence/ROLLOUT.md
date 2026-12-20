@@ -44,3 +44,21 @@ The [second analysis](ROLLOUT_FOLLOWUP.md) was planned after seeing the marginal
 | Glucose, all windows | 56 | 22,006 | 90.0% | 90.1% | 49.1 mg/dL | 47.8 mg/dL |
 
 We changed the calibration radii using held-out calibration people. The point predictions did not change. Differences in exercise, meal and sleep coverage offset each other. For 60-minute pulse, the stratified minus pooled mean interval score was −5.98 bpm [−7.04, −4.86]. Width is penalized alongside misses. At 120 minutes, coverage during activity remained **84.5%** even with a 75.1 bpm mean width. That level of uncertainty rules out a reliable individualized reading.
+
+## Fixed-weight transfer to wrist rates and a different CGM
+
+[Transfer results](rollout_transfer.json). The available schedule in BIG IDEAs contains meals. No exercise or sleep channels were supplied. We masked those channels across both history and future, including in the companion linear comparison. Of 16 records, one lacked a standard food-log header. The other 15 people contributed 3,795 windows. Among 5,850 possible origins 1,363 lacked a last pair, 268 had short histories and 424 lacked at least one requested endpoint. The logs yielded 109 in-span entries with incomplete doses. We retained their timestamps. The change from beat-derived to wrist HR and different sensor recording precision are additional sources of shift.
+
+| Method | Glucose MAE (mg/dL) | Pulse MAE (bpm) |
+|---|---:|---:|
+| Last reading | 13.91 | 10.06 |
+| Ridge, unknown future | 13.36 | 8.71 |
+| Ridge, recorded meals | 13.07 | 8.73 |
+| GRU, unknown future | 12.65 | 8.31 |
+| GRU, meal timing | 12.39 | 8.28 |
+| GRU, recorded meals | 12.07 | 8.33 |
+| GRU, future meal records 15 min later | 11.97 | 8.34 |
+
+The weighted joint change was −0.01390 [−0.02106, −0.00655], 13/15 improving. Glucose changed by −0.58 [−0.84, −0.31] mg/dL and pulse by +0.02 [−0.07, +0.11] bpm. Nutrient inputs added a further −0.32 [−0.50, −0.14] mg/dL versus timing alone. Here the scheduled meal delay **lowered** glucose error by 0.10 [0.04, 0.17] mg/dL. Both the location of the meal in time and losing events at the far edge of the window can influence this comparison. It does not measure a physiological delay. This is a different task from [the isolated-meal transfer study](SENSOR_LEARNING.md), including overlapping meals and changing activity. Both sources have appeared in other analyses in this repository.
+
+These aggregate transfer comparisons use Cho, Kim, Bent and Dunn, [BIG IDEAs Lab Glycemic Variability and Wearable Device Data v1.1.3](https://doi.org/10.13026/aw6y-fc44), PhysioNet, under the [Open Data Commons Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/). We aligned local times, aggregated numeric EGV and pulse values, and scored the fixed predictions. No BIG IDEAs records entered the fit.
