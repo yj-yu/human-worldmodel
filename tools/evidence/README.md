@@ -448,3 +448,22 @@ python tools/evidence/transit.py PMC4518708.1.pdf PMC4518708.1.xml --check
 ```
 
 Omit `--check` to regenerate the small derived series. The PDF and images are excluded from the distribution.
+
+### Systolic response to staged walking
+
+This analysis uses the same checksummed BPX, DEMO and CVX files as the treadmill heart rate experiment. No exercise heart rate, VO₂max, final stage result or recovery data enters a forward prediction. The 1999–2002 cycles were used for exploration and fitting. The 2003–04 cycle was previously used for **other outcomes**, e.g. heart rate. Reserve its blood pressure outcomes for testing after committing this protocol and code. This is a retrospective temporal split within one survey, without independent site or device validation.
+
+**Eligibility.** Participants aged 18–49 with a complete 2, 3, 3 minute walking protocol and recorded speeds and gradients. Use the arithmetic mean of physician examination readings 2 and 3 (both required) for each resting pressure. Screen resting systolic 90–155, diastolic 45–100, and a difference of at least 15 mmHg to define the engineering sample. These criteria have no diagnostic use. Keep all three positive exercise systolic measurements even if they look extreme. The matched recovery subset has two additional one-minute stages with positive systolic readings. Report diastolic values separately for participants with all three positive readings below the corresponding systolic reading. Use no demographic weighting. These are conditional engineering errors for a selected subset.
+
+**Fit and prediction.** Use ACSM walking demand in MET above rest, based only on the recorded speed and grade. For fitting, impose exponential time constants of 1.25 min on exercise and 3.5 min on active recovery, chosen on development data. A small mechanistic study ([De Cort et al., 1991](https://doi.org/10.1113/jphysiol.1991.sp018764)) found systolic response time constants of 37–81 s in four people after a sudden increase in work. This motivates a slower pressure response than oxygen uptake without establishing these particular parameters.
+
+Regress changes at minutes 2, 5, 8, 9 and 10 on the lagged walk indicator, lagged net MET, and resting deviation from 115 mmHg multiplied by the lagged indicator. Equal weight per observation, ordinary least squares on 1,641 complete development participants. The fitted coefficients are 5.259, 7.758, −0.118. Use 5.25, 7.75, −0.12 in the simulator. While walking, approach a change of `5.25 + 7.75 × netMET − 0.12 × (rest − 115)` with net MET capped at 10.24, the upper end of the development data. Approach zero at rest. Select 1.25 min when rising, 3.5 when falling. The post-exercise evidence covers the first two minutes at 2 mph and 0% grade. Passive rest and longer walks are extrapolations. No inference about diastolic response, central pressure or cuff readings during other activities.
+
+**Scoring.** The primary comparison is mean absolute systolic error at minutes 2, 5 and 8 versus immediate resting pressure plus 10 mmHg per net MET. Also score grade set to zero and unchanged seated pressure. Compare active recovery at minutes 9 and 10 with assuming a stop. Separately, test adding 40% of the minute-2 residual (residual clipped to ±30 mmHg) only to minutes 5 and 8 of the same protocol. Never score minute 2 in the updated comparison. Bias is prediction minus observation. Report the 90th percentile of per-reading absolute error, count of participants with lower average error, subgroup residuals by sex and age, and percentile 95% intervals for paired absolute error differences (5,000 resamples of participants, fixed seed). The intervals ignore sample selection, the complex survey design and model selection.
+
+```sh
+"$work/env/bin/python" tools/evidence/pressure.py "$work"
+"$work/env/bin/python" tools/evidence/pressure.py "$work" --holdout
+```
+
+In development, 1,727 of 2,309 otherwise eligible people had complete systolic outcomes. Mean absolute error was 13.82 mmHg versus 15.96 for the immediate rule, 20.40 when ignoring grade and 37.03 for the seated value. The 90th percentile was 29.03 mmHg. In the same-test comparison (minutes 5 and 8 only) the change was 14.62 to 13.36 mmHg. The update improved only 890 of 1,727 participant averages. The separate recovery comparison was 13.80 for a stop and 13.05 mmHg for active recovery. All development results are optimistic to an unknown degree.

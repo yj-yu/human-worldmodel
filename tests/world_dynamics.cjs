@@ -682,3 +682,31 @@ testLanguageBoundary().catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });
+
+// Locked treadmill pressure formula, including active recovery and
+// an optional same-test update that cannot score its own input.
+{
+  const walk = (v, d, g, at) => e('walk', at, { amount: v, grade: g, duration: d });
+  const bouts = [walk(4, 2, 1, 0), walk(5, 3, 2, 2), walk(5, 3, 8, 5), walk(3.218688, 2, 0, 8)];
+  const sbp = D.walkingPressure(115, bouts, 10);
+  const flat = D.walkingPressure(
+    115,
+    bouts.map((x) => ({ ...x, grade: 0 })),
+    10,
+  );
+  const stop = D.walkingPressure(115, bouts.slice(0, 3), 10);
+  const target = 5.25 + (7.75 * ((4 * 1000) / 60) * (0.1 + 0.018)) / 3.5;
+  eq(sbp[0], 115);
+  eq(sbp[2], 115 + target * (1 - Math.exp(-2 / 1.25)));
+  eq(stop[8], sbp[8]);
+  eq(stop[10], 115 + (sbp[8] - 115) * Math.exp(-2 / 3.5));
+  assert.ok(sbp[2] < sbp[5] && sbp[5] < sbp[8] && sbp[8] > sbp[9] && sbp[9] > sbp[10]);
+  assert.ok(sbp[10] > stop[10] && sbp[8] > flat[8]);
+  assert.deepEqual(D.afterWarmup(sbp, sbp[2] - 5), [sbp[5] - 2, sbp[8] - 2]);
+  assert.deepEqual(D.afterWarmup(sbp, sbp[2] + 60), [sbp[5] + 12, sbp[8] + 12]);
+  assert.deepEqual(D.walkingPressure(115, [e('coffee')], 10), new Float64Array(11).fill(115));
+  assert.throws(() => D.walkingPressure(155.1, bouts, 10), /sbp/);
+  assert.throws(() => D.walkingPressure(115, bouts, 9), /time/);
+  assert.throws(() => D.walkingPressure(115, bouts, 10, NaN), /cost/);
+  assert.throws(() => D.afterWarmup(sbp, NaN), /warmup/);
+}

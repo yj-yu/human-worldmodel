@@ -381,6 +381,40 @@
     }
     return total;
   }
+  // Treadmill component only, fitted to NHANES 1999–2002. Input is
+  // seated systolic pressure. Workload uses the prescribed walking grade,
+  // without a fitness or HR measurement from the test being scored.
+  // The slower falling time constant is from active walking recovery.
+  function walkingPressure(rest, list, n, cost = 1) {
+    if (!within(rest, { min: 90, max: 155 })) throw new RangeError('sbp');
+    if (!Number.isInteger(n) || n < 1 || n > 1440) throw new RangeError('time');
+    if (!(Number.isFinite(cost) && cost > 0)) throw new RangeError('cost');
+    const pressure = new Float64Array(n + 1);
+    const drive = new Float64Array(n);
+    for (const e of check(list)) {
+      if (e.kind !== 'walk') continue;
+      if (e.at + e.duration > n) throw new RangeError('time');
+      const net = clip((demand(e) / 3.5 - 1) * cost, 0, 10.24);
+      const target = 5.25 + 7.75 * net - 0.12 * (rest - 115);
+      drive.fill(target, e.at, e.at + e.duration);
+    }
+    pressure[0] = rest;
+    for (let t = 0; t < n; t++) {
+      const target = rest + drive[t];
+      pressure[t + 1] = approach(pressure[t], target, pressure[t] <= target ? 1.25 : 3.5);
+    }
+    return pressure;
+  }
+
+  // Exploratory, same-test update. Never apply an adjustment to the warm-up
+  // that supplied it, to other exercise types, or to a later day's baseline.
+  function afterWarmup(predicted, measured) {
+    if (!Number.isFinite(measured) || !Number.isFinite(predicted[2]) || predicted.length < 9)
+      throw new RangeError('warmup');
+    const correction = 0.4 * clip(measured - predicted[2], -30, 30);
+    return [5, 8].map((minute) => predicted[minute] + correction);
+  }
+
   // Explicit reference pathway for numerical cross-checks only.
   function referenceTrace(person, meals, bouts, n) {
     const load = Float64Array.from({ length: n }, (_, t) => muscleLoad(t + 0.5, bouts));
@@ -866,6 +900,8 @@
     contributions,
     caffeine,
     demand,
+    walkingPressure,
+    afterWarmup,
     parseMeasurements,
     readingLimits,
     readings,
