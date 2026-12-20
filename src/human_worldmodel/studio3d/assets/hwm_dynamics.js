@@ -33,6 +33,9 @@
     fat: range(0, 90, 0, 'g', 0.5),
     fiber: range(0, 50, 0, 'g', 0.5),
   };
+  // Energy delivery limit for an explicitly specified carbohydrate solution.
+  // The midpoint is a scenario setting, not an individual measurement.
+  const drinkRate = range(1, 4, 2.5, 'kcal/min', 0.1);
   const grade = range(0, 15, 0, '%', 0.5);
   const rpm = range(50, 110, 75, 'rpm');
   const climate = {
@@ -152,7 +155,19 @@
       if (kind !== 'ergometer' || !within(changes.rpm, rpm)) throw new RangeError('rpm');
       e.rpm = changes.rpm;
     }
-    if (kind === 'meal') e.gi = changes.gi === undefined ? 0.65 : changes.gi;
+    if (changes.drinkRate !== undefined) {
+      if (
+        kind !== 'meal' ||
+        !within(changes.drinkRate, drinkRate) ||
+        changes.duration === 0 ||
+        (changes.gi !== undefined && changes.gi !== 1) ||
+        Object.keys(ingredients).some((k) => changes[k] !== undefined)
+      )
+        throw new RangeError('drink');
+      e.drinkRate = changes.drinkRate;
+      e.duration ??= 5;
+    }
+    if (kind === 'meal') e.gi = changes.gi === undefined ? (e.drinkRate ? 1 : 0.65) : changes.gi;
     for (const key of Object.keys(ingredients)) {
       if (changes[key] === undefined) continue;
       if (kind !== 'meal') throw new RangeError('composition');
@@ -280,7 +295,10 @@
     absorption = 1,
     reference = false,
     walkTarget = null,
+    compartments = null,
   ) {
+    const drinks = meals.flatMap((e, i) => (e.drinkRate ? [{ j: 4 + i * 3, limit: 250 * e.drinkRate }] : []));
+    if (reference && drinks.length) throw new RangeError('drink');
     const mixtures = reference ? null : meals.map(mealKinetics);
     const y = new Float64Array(3 + 3 * (reference ? 1 : meals.length));
     const blank = () => new Float64Array(y.length);
@@ -299,6 +317,13 @@
     let interval = 0;
     function rhs(t, s, delta) {
       let flux = 0;
+      // All explicitly liquid loads enter the fast pool. Their unconstrained
+      // 0.078/min outflows compete for one normalized delivery capacity.
+      // Identical drinks split across adjacent intervals keep the same cap.
+      const liquidK = 0.06 * (0.7 + 0.6) * absorption;
+      let demand = 0;
+      for (const { j, limit } of drinks) demand += (liquidK * s[j]) / limit;
+      const drinkK = liquidK / Math.max(1, demand);
       for (let j = 3; j < s.length; j += 3) {
         let feed = 0,
           factor = 1,
@@ -334,9 +359,12 @@
         }
         // Two paths for mixed meals. A rapid share enters the liquid pool
         // immediately. Both routes conserve the available carbohydrate mass.
-        const rapid = reference ? 0 : (0.2 * gi) / 0.65;
+        const liquid = !reference && !!meals[(j - 3) / 3].drinkRate;
+        const rapid = reference ? 0 : liquid ? 1 : (0.2 * gi) / 0.65;
         const grind = (reference ? 0.055 : 0.01) * s[j],
-          empty = (reference ? 0.036 : 0.06 / factor) * (0.7 + 0.6 * gi) * absorption * s[j + 1],
+          empty = liquid
+            ? drinkK * s[j + 1]
+            : (reference ? 0.036 : 0.06 / factor) * (0.7 + 0.6 * gi) * absorption * s[j + 1],
           uptake = (reference ? 0.048 : 0.06) * s[j + 2];
         delta[j] = (1 - rapid) * feed - grind;
         delta[j + 1] = rapid * feed + grind - empty;
@@ -376,6 +404,28 @@
       glucose[t] = y[0];
       insulin[t] = y[2];
       for (let j = 3; j < y.length; j++) gut[t] += y[j] / 1000;
+      if (compartments) {
+        for (let i = 0; i < compartments.length; i++) {
+          const j = 3 + 3 * i,
+            row = compartments[i],
+            meal = meals[i];
+          row.solid[t] = y[j] / 1000;
+          row.liquid[t] = y[j + 1] / 1000;
+          row.stomach[t] = row.solid[t] + row.liquid[t];
+          row.intestine[t] = y[j + 2] / 1000;
+          const age = t - meal.at;
+          const fraction =
+            age <= 0
+              ? 0
+              : meal.duration
+                ? Math.min(1, age / meal.duration)
+                : age >= pulse.length
+                  ? 1
+                  : pulse.slice(0, age).reduce((a, b) => a + b, 0) / integral;
+          row.consumed[t] = row.available * fraction;
+          row.absorbed[t] = positive(row.consumed[t] - row.stomach[t] - row.intestine[t]);
+        }
+      }
       if (t === n) break;
       interval = t;
       rhs(t, y, a);
@@ -446,6 +496,27 @@
       throw new RangeError('warmup');
     const correction = 0.4 * clip(measured - predicted[2], -30, 30);
     return [5, 8].map((minute) => predicted[minute] + correction);
+  }
+
+  // Read the same solver states on demand without allocating per-meal
+  // histories on every perturbation. Tract equations have no feedback from
+  // glucose, insulin, profile, clock or exercise. All masses in grams.
+  function digestion(list, n = span(list)) {
+    if (!Number.isInteger(n) || n < 1 || n > 1440) throw new RangeError('time');
+    const meals = check(list).filter((e) => e.kind === 'meal');
+    const blank = () => new Float64Array(n + 1);
+    const rows = meals.map((e) => ({
+      event: e,
+      available: mealKinetics(e).available,
+      consumed: blank(),
+      solid: blank(),
+      liquid: blank(),
+      stomach: blank(),
+      intestine: blank(),
+      absorbed: blank(),
+    }));
+    if (rows.length) glucoseTrace(personOf(), meals, n, 480, blank(), blank(), 1, 1, false, null, rows);
+    return rows;
   }
 
   // Explicit reference pathway for numerical cross-checks only.
@@ -965,6 +1036,8 @@
     sweatTarget,
     sweatLimit,
     mealKinetics,
+    drinkRate,
+    digestion,
     walkGlucoseTarget,
     walkReading,
     walkingOffset,

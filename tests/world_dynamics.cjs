@@ -1096,3 +1096,64 @@ require('../src/human_worldmodel/studio3d/assets/hwm_scenario.js');
   assert.throws(() => F.parse(saved.replace('"amount": 69.64', '"amount": 1e888')));
   assert.throws(() => F.parse(''));
 }
+
+// Read the modeled carbohydrate balance for each meal independently.
+// Retaining liquid and solid masses must agree with the production trace.
+{
+  const beverage = (rate, at = 0, g = 50, duration = 5) => e('meal', at, { amount: g, duration, drinkRate: rate });
+  for (const bad of [0.5, 4.1, NaN, '3', Infinity, null]) assert.throws(() => beverage(bad), /drink/);
+  for (const extra of [{ gi: 0.8 }, { duration: 0 }, { protein: 10 }, { fat: 1 }, { fiber: 3 }])
+    assert.throws(() => e('meal', 0, { drinkRate: 2, ...extra }), /drink/);
+  assert.throws(() => e('coffee', 0, { drinkRate: 2 }), /drink/);
+  assert.throws(() => D.referenceTrace(p, [beverage(2)], [], 60), /drink/);
+  assert.throws(() => D.digestion([], 1441), /time/);
+  assert.deepEqual(D.digestion([]), []);
+  const trial = e('meal', 0, { drinkRate: D.drinkRate.value });
+  assert.equal(trial.duration, 5);
+  assert.equal(trial.gi, 1);
+  const meals = [
+    e('meal', 2, { amount: 45, fat: 25, fiber: 4.5 }),
+    beverage(1, 15, 60, 10),
+    beverage(4, 58, 100),
+    e('meal', 91, { duration: 120, amount: 160, gi: 0.45 }),
+  ];
+  const list = [e('sleep'), ...meals, e('walk', 3, { duration: 100 })];
+  const course = D.digestion(list, 1440);
+  assert.deepEqual(
+    course.map((c) => c.available),
+    [40.5, 60, 100, 160],
+  );
+  const gut = D.plan({ walkGlucose: true, mass: 93, glucose: 85 }, list, 1440, 1320).data.gut;
+  for (let t = 0; t < gut.length; t++) {
+    let actual = 0;
+    for (const row of course) {
+      const { solid, liquid, stomach, intestine, absorbed, consumed } = row;
+      eq(stomach[t], solid[t] + liquid[t]);
+      eq(stomach[t] + intestine[t] + absorbed[t], consumed[t]);
+      if (t <= row.event.at) eq(consumed[t], 0);
+      if (t >= row.event.at + (row.event.duration || 46)) eq(consumed[t], row.available);
+      if (t) assert.ok(absorbed[t] >= absorbed[t - 1] - 1e-10);
+      for (const x of [solid, liquid, stomach, intestine, absorbed, consumed]) assert.ok(x[t] >= 0);
+      if (row.event.drinkRate) eq(solid[t], 0);
+      actual += stomach[t] + intestine[t];
+    }
+    eq(gut[t], actual);
+  }
+  // Splitting a continuous drink should not grant a second delivery capacity.
+  for (const rate of [1, 2.5, 4]) {
+    const whole = [beverage(rate, 0, 100, 10)],
+      split = [beverage(rate), beverage(rate, 5)];
+    const a = D.plan(p, whole, 360).data,
+      b = D.plan(p, split, 360).data;
+    const row = D.digestion(whole, 360)[0];
+    for (let t = 0; t <= 360; t++) {
+      eq(a.glucose[t], b.glucose[t]);
+      eq(a.gut[t], b.gut[t]);
+      if (t)
+        assert.ok(
+          row.consumed[t] - row.stomach[t] - (row.consumed[t - 1] - row.stomach[t - 1]) <= rate / 4 + 1e-8,
+        );
+    }
+    eq(row.stomach[30] - row.stomach[31], rate / 4);
+  }
+}
