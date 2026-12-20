@@ -103,3 +103,7 @@ def test_population_bands_are_aggregates() -> None:
 
 def test_reference_body_integrity_and_software_projection() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_body.cjs"))], check=True, timeout=45)
+
+
+def test_reference_gait_geometry_and_contact() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_gait.cjs"))], check=True, timeout=60)

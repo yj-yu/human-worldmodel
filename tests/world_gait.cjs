@@ -1,0 +1,144 @@
+// Internal consistency of the retargeted scan. See tools/evidence/GAIT.md
+// for the independent comparison with instrumented treadmill signals.
+'use strict';
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const assets = path.resolve(__dirname, '../src/human_worldmodel/studio3d/assets');
+for (const file of [
+  'math',
+  'atlas_data',
+  'atlas_details',
+  'skin_model',
+  'atlas_renderer',
+  'world_data',
+  'body',
+  'gait_rig',
+  'gait_data',
+  'gait_timing',
+]) {
+  require(path.join(assets, 'hwm_' + file + '.js'));
+}
+const { Body, GaitRig: R, GaitData: G } = globalThis.HWMStudio;
+const { layers, ranges } = Body.anatomy();
+const sub = (p, q) => Array.from(p, (v, i) => v - q[i]);
+const len = (x) => Math.hypot(...x);
+const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+const eq = (x, y, t = 1e-6) => assert.ok(Math.abs(x - y) <= t, x + ' vs ' + y);
+const at = (v, i) => v.subarray(12 * i, 12 * i + 3);
+const sum = (a) => a.reduce((s, x) => s + x, 0);
+const distance = (v, a, b) =>
+  Math.hypot(v[12 * a] - v[12 * b], v[12 * a + 1] - v[12 * b + 1], v[12 * a + 2] - v[12 * b + 2]);
+const snapshot = layers[0].vertices.slice();
+
+assert.deepEqual(
+  G.speeds.map((g) => g.speed),
+  [1.8, 2.7, 3.6],
+);
+assert.equal(G.comparison.n, 55);
+assert.equal(G.comparison.trials, 159);
+assert.ok(G.comparison.mae < G.comparison.reference);
+assert.equal(sum(G.speeds.map((g) => g.emg.n)), 155);
+assert.equal(sum(G.speeds.map((g) => g.motion.n)), 165);
+assert.equal(sum(G.speeds.map((g) => g.belt.n)), 167);
+const channels = R.channels();
+assert.equal(new Set(channels.map((p) => p.id)).size, 12);
+for (const [i, p] of channels.entries()) {
+  assert.equal(p.layer, 1);
+  assert.equal(Math.sign(p.bounds.center[0]), i % 2 ? 1 : -1);
+  assert.equal(R.bind(layers[1])[8 * p.layerVertex + 3], i + 1);
+}
+for (const l of [...layers, ...Body.anatomy(true).layers]) {
+  const w = R.bind(l);
+  assert.equal(w.length, l.count * 8);
+  for (let j = 0; j < w.length; j += 8) {
+    assert.ok(Math.max(w[j], w[j + 1], w[j + 2]) <= 16);
+    assert.equal(w[j + 4] + w[j + 5] + w[j + 6], 255);
+  }
+}
+
+for (const g of G.speeds) {
+  for (const [band, n] of [
+    [g.motion.angles, 6],
+    [g.emg.amplitude, 12],
+    [g.belt.force, 2],
+  ]) {
+    assert.equal(band.center.length, n);
+    for (const [i, line] of band.center.entries()) {
+      assert.equal(line.length, 100);
+      line.forEach((v, k) => {
+        assert.ok(Number.isFinite(v));
+        assert.ok(band.q1[i][k] <= band.q3[i][k]);
+      });
+    }
+  }
+  const poses = R.compile(g);
+  const start = R.frame(g, 0);
+  assert.deepEqual(start, R.frame(g, 100));
+  assert.deepEqual(R.frame(g, -0.5), R.frame(g, 99.5));
+  for (const side of [0, 1]) {
+    const angles = g.motion.angles.center[1 + 3 * side];
+    const differences = poses.map(({ markers }, i) => {
+      const { hip, knee, ankle, contact, stance } = markers[side];
+      const upper = sub(knee, hip),
+        lower = sub(ankle, knee);
+      eq(len(upper), len(sub(R.lengths.hip, R.lengths.knee)));
+      eq(len(lower), len(sub(R.lengths.ankle, R.lengths.knee)));
+      if (stance) eq(contact[1], 0, 1e-5);
+      assert.ok(len(sub(poses[(i + 1) % 100].markers[side].ankle, ankle)) < 0.03);
+      const angle = (Math.acos(dot(upper, lower) / len(upper) / len(lower)) * 180) / Math.PI;
+      return Math.abs(angle - angles[i]);
+    });
+    assert.ok(sum(differences) / differences.length < 0.7);
+    assert.ok(Math.max(...differences) < 3);
+  }
+  // Include times between keyframes. Inspect actual skin vertices,
+  // independently of the contact proxy used by the pose solver.
+  for (let p = 0; p < 100; p += 0.25) {
+    const f = R.frame(g, p);
+    const skin = R.deform(layers[0], f).vertices;
+    const min = [Infinity, Infinity];
+    for (let k = 0; k < skin.length; k += 12) {
+      const side = snapshot[k] < 0 ? 0 : 1;
+      min[side] = Math.min(min[side], skin[k + 1]);
+    }
+    for (const [side, m] of f.markers.entries()) {
+      assert.ok(min[side] > -0.00015);
+      if (m.stance) assert.ok(min[side] < 0.0015);
+    }
+    assert.ok(Math.min(...min) < 0.00005);
+    for (let j = 0; j < f.bones.length; j += 8) eq(len(f.bones.subarray(j, j + 4)), 1);
+  }
+}
+
+// Compare anchor transforms with the scalar renderer, check intact
+// long bones, and guard against a skin triangle bridging opposite limbs.
+for (const p of [0, 14.25, 32, 44, 50, 64, 84, 94]) {
+  const f = R.frame(G.speeds[2], p);
+  const muscle = R.deform(layers[1], f).vertices;
+  for (const [i, part] of channels.entries()) {
+    const anchor = R.landmark(i, f);
+    let nearest = Infinity;
+    for (let j = part.layerVertex; j < part.layerVertex + part.n; j++)
+      nearest = Math.min(nearest, len(sub(at(muscle, j), anchor)));
+    assert.ok(nearest < 1e-6);
+    eq(f.signal[i], R.at(G.speeds[2].emg.amplitude.center[i], p) / 100);
+  }
+  const bones = R.deform(layers[2], f).vertices;
+  for (const part of ranges.values()) {
+    if (part.layer !== 2 || !/ (humerus|femur|tibia|fibula)$/i.test(part.name)) continue;
+    const i = part.layerVertex;
+    for (let j = i + 1; j < i + part.n; j += 41) eq(distance(bones, i, j), distance(layers[2].vertices, i, j));
+  }
+  for (const l of [layers[0], layers[1], layers[7]]) {
+    const moved = R.deform(l, f).vertices,
+      tri = l.indices;
+    for (let j = 0; j < tri.length; j++) {
+      const a = tri[j],
+        b = tri[j % 3 === 2 ? j - 2 : j + 1];
+      const orig = distance(l.vertices, a, b),
+        now = distance(moved, a, b);
+      assert.ok(now <= 2 * orig + 0.004);
+    }
+  }
+}
+assert.deepEqual(layers[0].vertices, snapshot);

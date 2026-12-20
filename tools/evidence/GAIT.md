@@ -220,3 +220,34 @@ inertial archive, checks the exact field order and exports only aggregates.
 python "$tools/walk_sources.py" gait --motion --force-plates
 python "$tools/gait_cycle.py" gait --check
 ```
+
+## Mapping motion to the 3D reference body
+
+The reference anatomy keeps the dimensions of the BodyParts3D mesh.
+`hwm_gait_rig.js` uses 17 rigid transforms for the pelvis, upper trunk,
+head, two six-segment limbs (thigh, shank, foot, toes, upper arm and
+forearm on each side) and two patellae. Bone labels assign rigid
+transforms. Nearby soft tissue uses a normalized blend of up to three
+dual quaternions. Shoulder, elbow, hip, knee, ankle and toe pivots are
+approximations in this mesh's coordinates. The same bindings drive the
+WebGL 2 shader, the software renderer and the 12 muscle callouts.
+
+The renderer smooths the 100-sample periodic traces with weights
+[1, 4, 6, 4, 1] / 16. During stance the lowest samples of each sole
+travel with the belt at the selected speed. A two-link inverse kinematics
+solve preserves the femur and shank lengths while adjusting the pelvis
+in double support. The swing foot has a small clearance constraint.
+The **display** assumes the left contact happens half a stride later.
+All measured curves preserve the original right-side time reference,
+including the contralateral channels. The display uses a simplified
+knee pole and foot heading. Soft-tissue sliding, deformable contact,
+internal forces, and identities of the individual walkers are unavailable.
+
+`node tests/world_gait.cjs` compares the resulting 3D knee bend with
+the plotted group joint angle at 100 phases per side and speed. The
+mean absolute discrepancies range from 0.4° to 0.6° with maxima under
+3°. At 400 instants per speed, skin penetrates the horizontal plane by
+less than 0.15 mm and the lowest point of each supporting foot is within
+1.5 mm of the plane. These are rendering checks. They cannot determine
+how accurately the animation represents a particular person's anatomy,
+motion or muscle activation.

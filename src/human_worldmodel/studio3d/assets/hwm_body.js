@@ -276,7 +276,7 @@
     return tidal == null ? phase : 1 - (1 - phase) * Math.sqrt(clip(tidal / 2500, 0, 1));
   }
 
-  const vs =
+  const vs = (rig) =>
     '#version 300 es\n' +
     String.raw`
     precision highp float;
@@ -297,6 +297,7 @@
     out float viewDepth;
     flat out float part;
     flat out float kind;
+    ${rig?.vertex ?? ''}
     void main(){
       part=mod(aInfo.y,4096.);
       kind=floor(aInfo.y/4096.);
@@ -322,6 +323,7 @@
         p.y+=.042*t*max(1.44-p.y,0.);
         p.z-=.038*t*(p.z+.030);
       }
+      ${rig ? 'articulate(p,n,base,kind);' : ''}
       signedDistance=dot(uPlane, vec4(p,1.));
       fibre=aFiber;
       normal=uRot*n;
@@ -862,14 +864,14 @@
   }
   // Cache the nearest lit surface, depth and element ID *per system*, so a
   // change in opacity or simulation minute does not resubmit every triangle.
-  function graphics(gl, layers, overlay) {
-    const mesh = material(gl, vs, fs);
+  function graphics(gl, layers, overlay, rig) {
+    const mesh = material(gl, vs(rig), fs);
     const mix = material(gl, quad, overlay?.shader ?? compose);
     const resolve = material(gl, quad, antialias);
     const compositeTarget = gl.createFramebuffer();
     let shaded;
     const buffers = [];
-    const vaos = layers.map(({ vertices, indices }) => {
+    const vaos = layers.map(({ vertices, indices }, index) => {
       const vao = gl.createVertexArray();
       gl.bindVertexArray(vao);
       for (const [target, data] of [
@@ -885,6 +887,7 @@
         gl.enableVertexAttribArray(i);
         gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 48, 12 * i);
       }
+      if (rig) rig.attributes(gl, layers[index], buffers);
       gl.bindVertexArray(null);
       return vao;
     });
@@ -1008,8 +1011,9 @@
       const transform = [f.x, f.y, f.sx, f.sy];
       const mask = visibleLayers(s.levels);
       const key = f.m.concat(transform, mask, s.plane).join('/');
-      const all = key !== last;
-      if (all) crop = screenBounds(f);
+      const all = !!rig || key !== last;
+      // Animated limb positions can extend beyond the reference box.
+      if (all) crop = rig ? [0, 0, w, h] : screenBounds(f);
       if (all || s.pump !== pulse || s.air !== air) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, target);
         gl.viewport(0, 0, w, h);
@@ -1019,6 +1023,7 @@
         gl.uniform4fv(mesh.uFrame, transform);
         gl.uniform2f(mesh.uMotion, s.pump, s.air);
         gl.uniform4fv(mesh.uPlane, s.plane);
+        if (rig) rig.uniforms(gl, mesh, s.pose);
         for (let i = 0; i < layers.length; i++) {
           if (!all && !(i === 6 && s.pump !== pulse) && !(i === 5 && s.air !== air)) continue;
           for (let j = 0; j < 2; j++)
@@ -1445,7 +1450,7 @@
       data[q + 3] = 255 * a;
     }
   }
-  function softwareRenderer(canvas, layers, overlay) {
+  function softwareRenderer(canvas, layers, overlay, rig) {
     const ctx = canvas.getContext('2d');
     const scratch = new Float32Array(Math.max(...layers.map((l) => l.count)) * 8);
     let buffers,
@@ -1473,12 +1478,13 @@
       const mask = visibleLayers(s.levels);
       const key = f.m.concat(f.x, f.y, f.scale, mask, s.plane).join('/');
       for (let i = 0; i < layers.length; i++) {
-        if (stamp === key && !(i === 6 && pump !== s.pump) && !(i === 5 && air !== s.air)) continue;
+        if (!rig && stamp === key && !(i === 6 && pump !== s.pump) && !(i === 5 && air !== s.air)) continue;
         if (!(mask & (1 << i))) {
           if (stamp !== key) buffers[i].ids.fill(0);
           continue;
         }
-        projectVertices(layers[i], scratch, f, s.pump, s.air, s.plane);
+        const layer = rig ? rig.deform(layers[i], s.pose) : layers[i];
+        projectVertices(layer, scratch, f, s.pump, s.air, s.plane);
         rasterize(layers[i], scratch, w, h, buffers[i]);
       }
       stamp = key;
@@ -1538,7 +1544,7 @@
           });
       if (gl) {
         try {
-          engine = graphics(gl, layers, overlay);
+          engine = graphics(gl, layers, overlay, options.rig);
         } catch (err) {
           shaderErrors.push(String(err.message || err));
           console.warn('3D', err);
@@ -1556,7 +1562,7 @@
         });
       } else {
         backend = 'Canvas 2D';
-        engine = softwareRenderer(canvas, layers, overlay);
+        engine = softwareRenderer(canvas, layers, overlay, options.rig);
       }
       host.appendChild(canvas);
     }
@@ -1570,7 +1576,12 @@
       const coarse = moving && engine.software;
       if (coarse && !preview) {
         small = canvas.cloneNode(false);
-        preview = softwareRenderer(small, overlay || options.studyLayers ? layers : anatomy(true).layers, overlay);
+        preview = softwareRenderer(
+          small,
+          overlay || options.studyLayers ? layers : anatomy(true).layers,
+          overlay,
+          options.rig,
+        );
         host.appendChild(small);
       }
       active = coarse ? preview : engine;
