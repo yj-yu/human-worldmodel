@@ -355,3 +355,25 @@ def test_exercise_ef_protocol_anchors_caps_and_weights_by_paper() -> None:
         compare(second)
     with pytest.raises(ValueError):
         compare(rows, follow_up=True)
+
+
+def test_ventilation_comparison_averages_errors_within_person(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+) -> None:
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    study = runpy.run_path(str(tools / "breath_volume.py"))
+    assert study["values"]("1.30 ± 0.6 *") == [1.3, 0.6]
+    with pytest.raises(ValueError):
+        study["values"]("1.30 (0.6)")
+    path = tmp_path / "study.xml"
+    path.write_text("<wrong/>")
+    with pytest.raises(ValueError):
+        study["imaging"](path)
+    pytest.importorskip("numpy")
+    # Subject A has opposite errors that must not cancel. Subject B has
+    # only one observation and gets the same weight as subject A.
+    check = study["summarize"]([("A", (10, 0, 7)), ("A", (10, 0, 13)), ("B", (4, 0, 9))])
+    assert check["n"] == 2 and check["count"] == 3
+    assert check["mae"] == 4 and check["fixed"] == 7 and check["bias"] == 2.5
+    assert check["interval"] == [-7.0, 1.0] and check["improved"] == 1

@@ -75,6 +75,8 @@
     hr: pair('심박수', 'Heart rate'),
     glucose: pair('혈당', 'Glucose'),
     breaths: pair('호흡수', 'Breathing rate'),
+    tidal: pair('1회 호흡량', 'Tidal volume'),
+    ventilation: pair('분당 환기량', 'Ventilation'),
     flow: pair('심박출량', 'Cardiac output'),
     sbp: pair('걷기 수축기압', 'Walking SBP'),
     stroke: pair('1회 박출량', 'Stroke volume'),
@@ -134,6 +136,14 @@
     glucose: pair(
       '탄수화물 흡수와 인슐린 작용을 단순화했습니다. 센서와 혈액 사이의 지연은 반영하지 않습니다.',
       'Simplified carbohydrate absorption and insulin action. Blood-to-sensor delay is omitted.',
+    ),
+    tidal: pair(
+      '분당 환기량을 호흡수로 나눈 한 호흡의 공기량입니다. 호흡수가 낮게 계산되면 깊이가 과대 추정될 수 있습니다.',
+      'Air per breath equals minute ventilation divided by breathing rate. Underestimating the rate can overstate depth.',
+    ),
+    ventilation: pair(
+      '안정 시 환기량에 추가 산소 섭취량에 따른 공기량을 더합니다. 폐포 환기량이나 산소포화도는 알 수 없습니다.',
+      'Air moved per minute from resting ventilation and extra oxygen uptake. Alveolar ventilation and oxygen saturation are unknown.',
     ),
     breaths: pair(
       '활동 강도와 열, 긴장에 따른 호흡 빈도입니다. 가스 교환은 계산하지 않습니다.',
@@ -209,6 +219,8 @@
     stroke: '#fc90a9',
     o2Pulse: '#74cde7',
     breaths: '#5cd9ce',
+    tidal: '#8fe5d1',
+    ventilation: '#68d4ec',
     oxygen: '#82c6ff',
     energy: '#f5d274',
     insulin: '#dbc083',
@@ -227,6 +239,8 @@
     'breaths',
     'flow',
     'oxygen',
+    'tidal',
+    'ventilation',
     'stroke',
     'o2Pulse',
     'sbp',
@@ -245,6 +259,8 @@
     hr: 52,
     glucose: 40,
     breaths: 14,
+    tidal: 900,
+    ventilation: 36,
     flow: 8,
     stroke: 35,
     o2Pulse: 12,
@@ -265,6 +281,8 @@
     hr: 6,
     glucose: 4,
     breaths: 5,
+    tidal: 5,
+    ventilation: 5,
     flow: 7,
     stroke: 6,
     o2Pulse: 7,
@@ -588,6 +606,7 @@
       hr: t('안정 심박수', 'Resting HR'),
       glucose: t('공복 혈당', 'Fasting glucose'),
       breaths: t('안정 호흡수', 'Resting breathing rate'),
+      tidal: t('안정 시 1회 호흡량', 'Resting tidal volume'),
       fitness: 'VO₂max',
     };
     const different = Object.keys(D.profile)

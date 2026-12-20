@@ -167,6 +167,8 @@ for (const [key, value] of Object.entries({
   glucose: p.glucose,
   energy: 0,
   breaths: p.breaths,
+  tidal: p.tidal,
+  ventilation: (p.tidal * p.breaths) / 1000,
   flow: p.flow,
   insulin: 6.5,
   water: 0,
@@ -254,7 +256,12 @@ for (const amount of [50, 75, 100, 200]) {
   eq(response.current.data.breaths[5] - response.base.data.breaths[5], correction);
   eq(response.current.data.breaths[0], p.breaths);
   for (const k of Object.keys(D.metrics)) {
-    if (k !== 'breaths') assert.deepEqual(response.current.data[k], response.base.data[k]);
+    if (k === 'tidal') {
+      eq(
+        response.current.data.tidal[5],
+        (response.base.data.ventilation[5] * 1000) / response.current.data.breaths[5],
+      );
+    } else if (k !== 'breaths') assert.deepEqual(response.current.data[k], response.base.data[k]);
   }
 }
 for (const effort of [walk, run, e('cycle', 0), e('heat', 0), e('stress', 0)]) {
@@ -814,4 +821,39 @@ require('../src/human_worldmodel/studio3d/assets/hwm_world_view.js');
   assert.throws(() => b(400, 12, 0, 1, 0.3), RangeError);
   assert.throws(() => b(400, 12, 20, NaN, 0.3), RangeError);
   assert.throws(() => b(400, 12, 20, 1, 1.1), RangeError);
+}
+
+// Ventilation and tidal volume must stay consistent when events overlap,
+// when a prior observation is changed, and throughout recovery.
+{
+  const sim = D.plan(
+    { tidal: 630, breaths: 17 },
+    [
+      e('walk', 0, { duration: 10 }),
+      e('run', 10, { duration: 10 }),
+      e('heat', 5, { duration: 20 }),
+      e('stress', 4, { duration: 12 }),
+    ],
+    120,
+  ).data;
+  eq(sim.ventilation[0], 10.71);
+  assert.ok(sim.tidal[20] > sim.tidal[10]);
+  for (const [i, v] of sim.tidal.entries()) eq(v * sim.breaths[i], 1000 * sim.ventilation[i]);
+  eq(sim.tidal[120], 630, 0.01);
+  assert.throws(() => D.plan({ tidal: 1400 }, []), /tidal/);
+  assert.ok(D.plan({ mass: 145, fitness: 80 }, [e('run', 0, { amount: 19 })]).flags.includes('volume'));
+  assert.deepEqual(D.parseMeasurements('minute,ventilation,tidal\n0,9.6,640'), [
+    { minute: 0, ventilation: 9.6, tidal: 640 },
+  ]);
+  assert.throws(() => D.parseMeasurements('minute,tidal\n0,0.5'), RangeError);
+  for (const [sentence, signal, at] of [
+    ['실내 자전거 100W로 5분 후 1회 호흡량', 'tidal', 5],
+    ['시속 5km로 15분 걷고 3분 뒤 분당 환기량', 'ventilation', 18],
+    ['walk for 10 minutes, minute ventilation 3 min later', 'ventilation', 13],
+    ['run for 5 min, tidal volume', 'tidal', undefined],
+  ]) {
+    const parsed = globalThis.HWMStudio.ScenarioPrompt.parse(sentence);
+    assert.equal(parsed.focus, signal);
+    assert.equal(parsed.inspect, at);
+  }
 }

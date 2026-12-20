@@ -307,6 +307,7 @@
           plane: sectionPlane(st.section),
           beat: st.beat,
           breath: st.breath,
+          tidal: st.result.current.data.tidal[st.minute],
         },
         quick,
       );
@@ -481,13 +482,19 @@
           focus: st.focus,
           part: st.part?.id || 0,
           reference: st.pair
-            ? { beat: st.referenceBeat, breath: st.referenceBreath, effects: [0, 0, 0, 0, 0, 0, 0, 0] }
+            ? {
+                beat: st.referenceBeat,
+                breath: st.referenceBreath,
+                tidal: st.result.base.data.tidal[st.minute],
+                effects: [0, 0, 0, 0, 0, 0, 0, 0],
+              }
             : null,
           cut: st.cut,
           reveal: st.reveal && !st.section,
           plane: sectionPlane(st.section),
           beat: st.beat,
           breath: st.breath,
+          tidal: st.result.current.data.tidal[st.minute],
         },
         coarse,
       );

@@ -87,9 +87,9 @@
     const workers = data.layers.map(() => ({ list: [], points: null, stamp: null, shapes: [] }));
     for (const p of data.parts) workers[p.layer].list.push(p);
     const tmp = new Float64Array(5);
-    return function slice({ axis, at }, levels = B.presets.state, beat = 0, breath = 0.38) {
+    return function slice({ axis, at }, levels = B.presets.state, beat = 0, breath = 0.38, tidal) {
       const pump = B.wave(beat),
-        air = B.expiration(breath);
+        air = B.expiration(breath, tidal);
       const collection = [];
       for (let i = 0; i < workers.length; i++) {
         if (!levels[i]) continue;
@@ -456,11 +456,14 @@
       if (!next?.clientWidth) return;
       const { axis, at, flip } = st.section;
       const key = [axis, at, ...st.levels].join('/');
-      const mark = [key, flip, st.beat, st.breath, st.part?.id, next.clientWidth, next.clientHeight].join('/');
+      const tidal = st.result.current.data.tidal[st.minute];
+      const mark = [key, flip, st.beat, st.breath, tidal, st.part?.id, next.clientWidth, next.clientHeight].join(
+        '/',
+      );
       if (mark === lastRender && next === canvas) return;
       lastRender = mark;
       if (next !== canvas) attach(next);
-      shapes = slice(st.section, st.levels, st.beat, st.breath);
+      shapes = slice(st.section, st.levels, st.beat, st.breath, tidal);
       if (!view || key !== activeKey) {
         hover = null;
         if (!view || !view.manual || !activeKey.startsWith(axis + '/')) fit();

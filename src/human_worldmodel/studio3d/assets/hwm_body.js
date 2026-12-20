@@ -261,11 +261,13 @@
       ? 0.5 - 0.5 * Math.cos((Math.PI * t) / 0.31)
       : 0.5 + 0.5 * Math.cos(Math.PI * Math.min(1, (t - 0.31) / 0.57));
   }
-  function expiration(cycle) {
+  function expiration(cycle, tidal) {
     const t = cycle - Math.floor(cycle);
-    return t < 0.41
-      ? 0.5 + 0.5 * Math.cos((Math.PI * t) / 0.41)
-      : 0.5 - 0.5 * Math.cos((Math.PI * (t - 0.41)) / 0.59);
+    const phase =
+      t < 0.41 ? 0.5 + 0.5 * Math.cos((Math.PI * t) / 0.41) : 0.5 - 0.5 * Math.cos((Math.PI * (t - 0.41)) / 0.59);
+    // The full-body lobes have clearance only over [0, 1]. Encode depth
+    // monotonically within that envelope. This motion is not volumetry.
+    return tidal == null ? phase : 1 - (1 - phase) * Math.sqrt(clip(tidal / 2500, 0, 1));
   }
 
   const vs =
@@ -1511,14 +1513,14 @@
         ...snapshot,
       };
       s.pump = wave(s.beat);
-      s.air = expiration(s.breath);
+      s.air = expiration(s.breath, s.tidal);
       try {
         const f = frame(view, w, h);
         drawCalls = 0;
         if (snapshot.reference) {
           const other = { ...s, ...snapshot.reference };
           other.pump = wave(other.beat);
-          other.air = expiration(other.breath);
+          other.air = expiration(other.breath, other.tidal);
           drawCalls += active.draw(f, other, 0, columns) ?? 1;
         }
         drawCalls += active.draw(f, s, columns - 1, columns) ?? 1;

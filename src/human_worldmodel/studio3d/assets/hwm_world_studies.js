@@ -41,6 +41,7 @@
       sbp: t('걷기 혈압', 'Walking BP'),
       trial: t('경사 재현', 'Replay'),
       gas: t('호흡·산소', 'Breathing'),
+      air: t('호흡량', 'Air volume'),
       meal: t('식후 혈당', 'Glucose'),
       activity: t('운동별', 'Activity'),
       bike: t('자전거', 'Cycling'),
@@ -52,8 +53,9 @@
       measure = 'demand';
     let heatView = 'flux',
       longCoffee = false;
-    let view =
-      metric === 'sbp'
+    let view = ['tidal', 'ventilation'].includes(metric)
+      ? 'air'
+      : metric === 'sbp'
         ? 'sbp'
         : metric === 'caffeine'
           ? 'coffee'
@@ -103,6 +105,114 @@
           return `<div><strong>${name}<small>${units}</small></strong><div>${[first, second].map((v) => `<span><i style="width:${pct(v, limit)}"></i><b>${digits(v)}</b></span>`).join('')}</div></div>`;
         })
         .join('')}</div>`;
+    }
+    let volumeSet = 'seoul',
+      airMetric = metric === 'tidal' ? 'tidal' : 'ventilation';
+    const locations = {
+      seoul: t('서울', 'Seoul'),
+      toronto: t('토론토', 'Toronto'),
+      knoxville: t('녹스빌', 'Knoxville'),
+      walk: t('크라쿠프', 'Kraków'),
+    };
+    function airData() {
+      const seoul = volumeSet === 'seoul';
+      const set = S.BreathData[volumeSet];
+      const choices = ['ventilation', 'tidal'];
+      if (seoul) choices.push('breaths');
+      const header = `<div class="w-study-switch">${Object.entries(locations)
+        .map(([k, n]) => chip('loc-' + k, n, k === volumeSet))
+        .join('')}</div>
+      <div class="w-study-switch">${choices.map((k) => chip('air-' + k, l.name(k), airMetric === k)).join('')}</div>`;
+      const units = V.unit(airMetric);
+      const hunt = `<details><summary>${t('호흡량을 어떻게 계산했나요?', 'How is volume estimated?')}</summary>
+      <p>${t('분당 환기량은 호흡수에 한 번의 호흡량을 곱한 값입니다. 시작값은 분당 14회, 1회 500 mL이므로 7 L/min입니다. 산소 섭취량이 늘면 추가 산소 1 L당 공기 25 L를 더합니다. 산소섭취 예비량의 65%부터는 그 비율을 최대 33까지 선형으로 높입니다. 온도와 긴장으로 늘어난 호흡은 안정 시 깊이를 사용합니다.', 'Minute ventilation equals breathing rate times tidal volume. Start with 14 breaths/min and 500 mL each, or 7 L/min. Add 25 L of air per extra litre of O₂ uptake. Above 65% of oxygen reserve the multiplier rises linearly to 33 at 100%. Extra breaths from heat and stress use resting depth.')}</p>
+      ${table(
+        [t('HUNT 3 · 단계', 'HUNT 3 · stage'), 'O₂ L/min', t('공기 L/min', 'Air L/min'), t('비율', 'Ratio')],
+        S.BreathData.hunt.map(({ oxygen: [o], ventilation: [v] }, i) => [
+          [t('남 · 1', 'M · 1'), t('여 · 1', 'F · 1'), t('남 · 최대', 'M · peak'), t('여 · 최대', 'F · peak')][i],
+          o,
+          v,
+          digits(v / o),
+        ]),
+      )}
+      <p>${t('Loe 등 연구의 러닝머신 집단 평균에서 비율을 계산했습니다. 이 비율을 운동 중 변화에 적용하는 것은 자체 가정입니다. 개인별 환기역치와 혈중 산소포화도는 알 수 없습니다.', 'Ratios from treadmill group means in Loe et al. Applying them to changes during exercise is a model assumption. Individual thresholds and blood oxygen saturation are unknown.')}<br>Loe 2014 · T2 · 10.1371/journal.pone.0113884 · CC BY 4.0</p></details>`;
+      if (seoul) {
+        const rows = set.map((x) => x[airMetric]);
+        const mae = rows.reduce((s, [v, , r]) => s + Math.abs(r - v), 0) / rows.length;
+        return (
+          header +
+          `${label(t('여성 10명 · 걷기에서 달리기까지', 'Ten women · walk to run'), t('국민대 · 입과 코로 호흡', 'Kookmin University · oronasal breathing'))}
+        ${key(t('실측 평균', 'Observed mean'), t('모의값', 'Simulation'))}
+        ${bars(
+          rows.map(([v, , r], i) => [set[i].speed + ' km/h', v, r, units]),
+          true,
+        )}
+        <p>${t('다섯 집단 평균의 절대오차', 'Mean absolute error across five group means')} <b>${digits(mae)} ${units}</b>. ${t('시속 11 km에서 환기량은 비슷하지만 호흡수를 낮게, 한 번의 호흡량을 크게 추정합니다.', 'At 11 km/h total ventilation is close, but breaths are too slow and too deep.')}</p>
+        <details><summary>${t('실측 평균과 표준편차', 'Observed means and standard deviations')}</summary>
+        ${table(
+          ['km/h', t('평균 ± SD', 'Mean ± SD'), t('모의', 'Model'), t('오차', 'Error')],
+          rows.map(([v, sd, r], i) => [set[i].speed, v + ' ± ' + sd, digits(r), signed(r - v)]),
+        )}
+        <p>${t('평균 나이 24.1세, 체중 62.7 kg과 기본 체력값을 사용했습니다. 2분마다 속도를 올린 뒤 각 구간의 끝을 비교했습니다. 경사는 0%, 시속 7 km부터 달리기로 가정했습니다. 측정 구간과 개인별 오차는 알 수 없습니다.', 'Used mean age 24.1 years and mass 62.7 kg with default fitness. Compared the end of each 2-min stage, assuming level walking then running from 7 km/h. Sampling window and individual errors are unknown.')}<br>Lee 2025 · T3 · 10.3390/ijerph22050718 · CC BY 4.0</p></details>
+        ${hunt}<p>${t('3D 재현은 내 기준 설정으로 같은 10분을 다시 계산합니다.', 'Replay runs these ten minutes with your active profile.')}</p>`
+        );
+      }
+      const score = set[airMetric];
+      const info = {
+        toronto: [
+          t('실내 자전거 · 5분', 'Indoor cycling · 5 min'),
+          t(
+            '똑바로 앉은 자세의 50·100 W 변화량입니다. 호흡수 보정을 적용하지 않았습니다.',
+            'Upright cycling at 50 and 100 W without breathing-rate adjustment.',
+          ),
+          'Bentley 2025 · 10.1113/EP092256',
+        ],
+        knoxville: [
+          t('실내 자전거 · 6분', 'Indoor cycling · 6 min'),
+          t(
+            '환기량은 더글러스 백, 1회 호흡량은 K5 측정값입니다. 54건 중 1건에 모델 체력 상한이 적용됐습니다.',
+            'Douglas bag ventilation and K5 tidal volume. One of 54 stages reached the model capacity limit.',
+          ),
+          'Crouter 2019 · 10.1371/journal.pone.0226290',
+        ],
+        walk: [
+          t('자유 호흡 걷기 · 6분', 'Walking · 6 min'),
+          t(
+            '마지막 2분을 시간 가중 평균했습니다. 이 자료는 보행 호흡수식을 조정할 때도 사용했습니다.',
+            'Time-weighted final two minutes. Walking frequency was adjusted on this same sample.',
+          ),
+          'Molina Arias 2026 · 10.58032/AGH/D5WLM0',
+        ],
+      }[volumeSet];
+      return (
+        header +
+        `${label(info[0], people(score.n) + ' · ' + score.count + t('회 측정', ' measurements'))}
+      <p>${t('운동 시 안정 대비 변화량', 'Change from rest during exercise')} · ${units}</p>
+      ${stats([
+        [t('실측 평균', 'Observed mean'), signed(score.observed)],
+        [t('모의 평균', 'Modeled mean'), signed(score.predicted)],
+        [t('편향', 'Bias'), signed(score.bias)],
+      ])}
+      ${key(t('1회 500 mL 고정', 'Fixed 500 mL'), t('호흡 깊이 변화', 'Variable depth'))}
+      ${bars([[t('평균 절대오차', 'Mean absolute error'), score.fixed, score.mae, units]])}
+      <p>${t('오차가 줄어든 사람', 'Lower error')} <b>${score.improved} / ${score.n}</b> · ${t('오차 차이', 'MAE change')} ${signed(score.difference)} ${units} · 95% ${t('구간', 'interval')} [${score.interval.map(digits).join(', ')}]</p>
+      ${
+        set.stages
+          ? table(
+              ['W', 'n', t('실측', 'Obs.'), t('모의', 'Model'), 'MAE'],
+              set.stages.map((x) => [
+                x.watts,
+                x[airMetric].n,
+                digits(x[airMetric].observed),
+                digits(x[airMetric].predicted),
+                digits(x[airMetric].mae),
+              ]),
+            )
+          : ''
+      }
+      <p>${info[1]} ${t('한 사람의 모든 단계를 먼저 평균했습니다. 95% 구간은 사람 단위로 1만 번 복원 추출한 범위입니다.', 'Each person’s stages were averaged first. The 95% interval uses 10,000 paired participant resamples.')}<br>${info[2]} · CC BY 4.0</p>
+      ${hunt}`
+      );
     }
     function pulse() {
       const plain = cvx.profile_after_warm,
@@ -752,6 +862,14 @@
         <small>Teekachunhatean et al. 2013 · 10.1155/2013/147238 · CC BY 3.0 · ${t('그림 2와 표 1 재분석', 'adapted Figure 2 and Table 1')}</small>`;
     }
     function footer() {
+      if (view === 'air') {
+        const launch = volumeSet === 'seoul';
+        const title = t('내 설정으로 10분 재현', 'Replay 10 min with my profile');
+        return (
+          (launch ? btn('study-apply', title, icon('cube') + title, 'w-primary w-replay') : '') +
+          btn('dismiss', t('닫기', 'Close'), '', launch ? 'w-inline' : 'w-primary')
+        );
+      }
       if (view === 'sbp') {
         const play = t('내 설정으로 3D 비교', 'Replay with my baseline');
         return (
@@ -825,10 +943,14 @@
         .join(
           '',
         )}${btn('regions', t('3D 피부 지도', '3D skin map'), icon('heat', 15) + t('피부 지도', 'Skin map'), 'w-chip')}${btn('trial-lab', t('3D 운동 실험', '3D exercise lab'), icon('pulse', 15) + t('심폐·근육', 'Exercise lab'), 'w-chip')}${btn('lv-lab', t('좌심실 · 한 번의 박동', 'Left ventricle · One beat'), icon('pulse', 15) + t('좌심실', 'Ventricle'), 'w-chip')}${btn('arch-lab', t('대동맥궁 · 맥파와 유량', 'Aortic arch · Pulse and flow'), icon('chart', 15) + t('대동맥', 'Aorta'), 'w-chip')}</div>
-  <section class="w-study" aria-label="${choices[view]}">${view === 'sbp' ? pressureData() : view === 'coffee' ? coffeeData() : view === 'heat' ? chamberData() : view === 'bike' ? cyclingData() : view === 'pulse' ? pulse() : view === 'meal' ? meals() : view === 'trial' ? trial() : paired(view === 'gas')}</section>`;
+  <section class="w-study" aria-label="${choices[view]}">${view === 'air' ? airData() : view === 'sbp' ? pressureData() : view === 'coffee' ? coffeeData() : view === 'heat' ? chamberData() : view === 'bike' ? cyclingData() : view === 'pulse' ? pulse() : view === 'meal' ? meals() : view === 'trial' ? trial() : paired(view === 'gas')}</section>`;
     }
     function command(k, dialog) {
       if (k.startsWith('study-tab-')) view = k.slice(10);
+      else if (k.startsWith('study-loc-')) {
+        volumeSet = k.slice(10);
+        if (airMetric === 'breaths' && volumeSet !== 'seoul') airMetric = 'ventilation';
+      } else if (k.startsWith('study-air-')) airMetric = k.slice(10);
       else if (k.startsWith('study-bp-group-')) pressureIndex = Number(k.slice(15));
       else if (k === 'study-bp-incline' || k === 'study-bp-cool') bpCool = k === 'study-bp-cool';
       else if (k.startsWith('study-bp-')) bpTab = k.slice(9);
@@ -870,6 +992,12 @@
       dialog.querySelector('#w-meal-compare').innerHTML = mealPoint();
     }
     function replay() {
+      if (view === 'air') {
+        const events = S.BreathData.seoul.map(({ speed }, i) =>
+          D.makeEvent(i === 0 ? 'walk' : 'run', 2 * i, { amount: speed, duration: 2 }),
+        );
+        return { events, pinned: null, signal: airMetric, trialMinute: 10 };
+      }
       if (view === 'sbp') return { ...workload(systolic.protocols[pressureIndex], bpCool), signal: 'sbp' };
       if (view === 'coffee') {
         const drink = (duration) => D.makeEvent('coffee', 0, { amount: coffee.dose, duration });

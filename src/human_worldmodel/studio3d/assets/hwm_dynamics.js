@@ -24,6 +24,7 @@
     // vs oxygen uptake. A sensitivity control, not an individualized fit.
     flowGain: range(3.3, 7, 5, 'L/L O₂', 0.1),
     breaths: range(10, 22, 14, '/min'),
+    tidal: range(250, 1100, 500, 'mL', 10),
     caffeineHalf: range(3, 8, 5, 'h', 0.1),
     caffeineRate: range(1.5, 10, 2.2, '/h', 0.1),
   };
@@ -65,6 +66,8 @@
     sbp: ['mmHg', 0],
     glucose: ['mg/dL', 0],
     breaths: ['/min', 1],
+    ventilation: ['L/min', 1],
+    tidal: ['mL', 0],
     flow: ['L/min', 1],
     stroke: ['mL/beat', 1],
     o2Pulse: ['mL/beat', 1],
@@ -646,6 +649,19 @@
         stimulus * 4 +
         1.8 * warmth;
       data.oxygen[t] = 3.5 + o2;
+      const volume = breathVolumes(
+        person.tidal,
+        breaths,
+        data.breaths[t],
+        (o2 * mass) / 1000,
+        uptake,
+        stimulus * 4 + 1.8 * warmth,
+      );
+      data.ventilation[t] = volume.ventilation;
+      data.tidal[t] = volume.tidal;
+      // Extent of the illustrative model. Do not silently clip the two
+      // linked outputs independently or turn this into a reference interval.
+      if (volume.tidal > 3000 || volume.ventilation > 150) flags.add('volume');
       data.flow[t] = flow + (gain * o2 * mass) / 1000 + 0.9 * stimulus + 0.7 * warmth + 0.18 * activation;
       // Two derived volumes per heartbeat. Neither ratio is an independent
       // physiological observation. The second includes peripheral extraction.
@@ -836,6 +852,8 @@
     sbp: range(40, 300),
     glucose: range(20, 600),
     breaths: range(2, 100),
+    tidal: range(50, 6000),
+    ventilation: range(1, 300),
     oxygen: range(1, 130),
     caffeine: range(0, 100),
     flow: range(1, 50),

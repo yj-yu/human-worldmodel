@@ -71,6 +71,7 @@
       )
       .replace(/(\d+)\s*시간\s*반/g, '$1시간 30분')
       .replace(/(\d+)\s*시\s*반/g, '$1시 30분')
+      .replace(/(?<![\d.])1\s*회\s*(?:호흡량|환기량)/g, '일회호흡량')
       .replace(/한숨도\s*(?:못|안)\s*(?:잤|자)|밤(?:을\s*)?새(?:웠|고|면|서)|밤샘/g, '수면 0시간')
       .replace(/(\d+)\s*시\s*경(?!간)/g, '$1시')
       .replace(/\s+/g, ' ')
@@ -128,6 +129,11 @@
     ['stroke', /(?:1|일)\s*회\s*(?:심)?박출량|\bstroke volume\b/],
     ['o2Pulse', /산소\s*맥|산소\s*펄스|\b(?:oxygen|o2)\s*pulse\b/],
     ['hr', /심박(?!출량)|맥박|심장|heart rate|pulse|bpm/],
+    [
+      'tidal',
+      /(?:일\s*회|한\s*번(?:의)?)\s*(?:호흡량|환기량)|호흡\s*깊이|숨(?:의)?\s*깊이|\b(?:tidal volume|breath depth|air per breath)\b/,
+    ],
+    ['ventilation', /(?:분당\s*)?(?:환기량|호흡량)|\b(?:minute ventilation|ventilation)\b/],
     ['breaths', /호흡|숨|breath/],
     ['water', /수분|탈수|hydration|fluid balance/],
     ['sweatRate', /발한(?:율|률|\s*속도)|땀(?:이)?\s*(?:나는\s*)?속도|시간당\s*땀|sweat(?:ing)?\s*rate/],

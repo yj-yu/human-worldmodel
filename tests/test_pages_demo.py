@@ -357,7 +357,7 @@ def test_whole_body_before_optional_downloads_with_mobile_layers_and_atlas_retur
     assert info["active"] and info["parts"] > 2100 and info["frames"] > 0
     assert info["minute"] == 45 and info["model"] == "idle"
     assert page.locator("#w-pins button:visible").count() == 4
-    assert page.locator("#w-list .w-metric").count() == 18
+    assert page.locator("#w-list .w-metric").count() == 20
     page.click('[data-w=tab-layers]:visible')
     assert page.locator("[data-opacity]").count() == 8
     assert page.evaluate("""() => document.querySelector('#w-surface').getBoundingClientRect().bottom
@@ -630,7 +630,9 @@ def test_peak_report_and_single_event_counterfactual_work_offline(staged_page):
     assert page.locator(".w-brief-button time").count() == 2
     click("report")
     times = page.locator(".w-impact time").all_inner_texts()
-    assert len(times) == 15
+    assert len(times) == 17
+    for k in ("tidal", "ventilation"):
+        assert page.locator(f"[data-w=report-go-{k}]").count() == 1
     assert page.locator("[data-w=report-go-sbp]").count() == 1
     assert page.locator("[data-w=report-go-sweatRate]").count() == 1
     assert page.locator("[data-w=report-go-o2Pulse]").count() == 1
@@ -661,7 +663,7 @@ def test_peak_report_and_single_event_counterfactual_work_offline(staged_page):
     click("tab-results")
     click("report")
     assert page.locator(".w-impact").count() == 0
-    assert "0/18" in page.inner_text(".w-report-title")
+    assert "0/20" in page.inner_text(".w-report-title")
     click("omit-0")
     click("tab-entry")
     assert "5.5" in page.inner_text("#w-reference")
@@ -1556,3 +1558,56 @@ def test_ventricular_beat_separates_cmr_manual_and_scenario(staged_page):
     assert page.locator(".lv-research").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
     lv("now")
     assert page.input_value("#lv-minute") == "9"
+
+
+def test_respiratory_volumes_profile_and_workload_replay(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def click(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    page.fill("#w-prompt", "실내 자전거 100W로 5분 후 1회 호흡량")
+    page.press("#w-prompt", "Enter")
+    assert page.evaluate(diag + ".metric") == "tidal"
+    assert page.evaluate(diag + ".minute") == 5
+    click("profile")
+    page.fill("#w-val-tidal", "640")
+    click("profile-compare")
+    assert page.inner_text("#w-feature [data-change=tidal]").startswith("+")
+    click("evidence")
+    assert page.get_attribute('[data-w="study-tab-air"]', "aria-pressed") == "true"
+    assert "1936.78" in page.inner_text(".w-study")
+    click("study-loc-toronto")
+    assert "204.16" in page.inner_text(".w-study")
+    click("study-loc-knoxville")
+    click("study-air-ventilation")
+    assert "6.12" in page.inner_text(".w-study")
+    page.set_viewport_size({"width": 320, "height": 600})
+    assert page.locator("#w-studies").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    click("study-loc-walk")
+    assert "2.31" in page.inner_text(".w-study")
+    click("study-loc-seoul")
+    assert "77.09" in page.inner_text(".w-study")
+    click("study-air-breaths")
+    assert "39.80" in page.inner_text(".w-study")
+    click("study-air-ventilation")
+    click("study-apply")
+    assert page.evaluate(diag + ".minute") == 10
+    assert page.evaluate(diag + ".metric") == "ventilation"
+    page.set_viewport_size({"width": 1360, "height": 820})
+    click("undo")
+    assert page.evaluate(diag + ".minute") == 5
+    click("measure")
+    page.fill("#w-observed", "minute,ventilation,tidal\n0,7.2,520\n5,36.5,1400")
+    click("csv-save")
+    assert page.locator("#w-dialog .w-residual").count() == 2
+    click("reading-graph-tidal")
+    assert "520" in page.inner_text("#w-reading-value") or "1400" in page.inner_text("#w-reading-value")

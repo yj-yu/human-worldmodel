@@ -364,6 +364,7 @@
         flow: t('안정 심박출량', 'Resting cardiac output'),
         glucose: t('공복 혈당', 'Fasting glucose'),
         breaths: t('안정 호흡수', 'Resting breaths'),
+        tidal: t('안정 시 1회 호흡량', 'Resting tidal volume'),
       };
       const fields = Object.entries(D.profile)
         .map(([k, spec]) => a.rangeInput(k, labels[k] || name(k), spec, +editPerson[k].toFixed(2)))
@@ -896,8 +897,8 @@
         } catch {
           error(
             t(
-              '중복과 범위를 확인하세요. minute 0–1440, hr 20–260, glucose 20–600, breaths 2–100, oxygen 1–130, caffeine 0–100, flow 1–50, stroke 10–300, o2Pulse 0.1–65, sbp 40–300.',
-              'Check duplicates and ranges. Use minute 0–1440, hr 20–260, glucose 20–600, breaths 2–100, oxygen 1–130, caffeine 0–100, flow 1–50, stroke 10–300, o2Pulse 0.1–65, sbp 40–300.',
+              '중복과 범위를 확인하세요. minute 0–1440, hr 20–260, glucose 20–600, breaths 2–100, ventilation 1–300, tidal 50–6000, oxygen 1–130, caffeine 0–100, flow 1–50, stroke 10–300, o2Pulse 0.1–65, sbp 40–300.',
+              'Check duplicates and ranges. Use minute 0–1440, hr 20–260, glucose 20–600, breaths 2–100, ventilation 1–300, tidal 50–6000, oxygen 1–130, caffeine 0–100, flow 1–50, stroke 10–300, o2Pulse 0.1–65, sbp 40–300.',
             ),
           );
         }

@@ -598,3 +598,43 @@ Use an illustrative resting tidal volume of 500 mL and resting frequency of 14/m
 - Separately, [Lee et al. 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12111123/) T3 oronasal breathing, 10 women, age 24.1 years and mass 62.7 kg (means). Use endpoint **absolute levels**, since T3 has no rest column. Assume 0% incline, 5 km/h walking then 7, 9, 10 and 11 km/h running with two minutes per speed and no gaps. Show each point including respiratory rate. The timing table was read while selecting the study. Exact sampling window and transition from walking to running are uncertain. No participant-level errors or confidence limits from group means.
 
 Retain existing workload, age, mass and cadence choices for the three data analyses. Use the default resting rate, tidal volume and fitness of 44 mL/kg/min throughout. Report any data exclusions and differences in devices or interpretation. No study-specific refitting.
+
+#### Respiratory volume results
+
+The volume rule and evaluation plan were committed at `89c3222`. No stages were removed. Compare two assumptions about depth with identical simulated breathing frequency. Fixed depth forces the **change** in volume per breath to zero. This weak reference only tests whether adding depth can explain variation beyond frequency. Both estimates lack individual lung mechanics.
+
+| Study | Outcome change | n, stages | Observed | Model | Bias | Fixed MAE | Model MAE | Paired difference [95% interval] | Improved |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| Toronto | L/min | 20, 40 | 29.80 | 26.56 | −3.23 | 25.68 | 4.90 | −20.78 [−22.41, −18.77] | 20 |
+| | mL/breath | 20, 40 | 817.50 | 1003.38 | +185.88 | 817.50 | 204.16 | −613.34 [−773.44, −437.36] | 17 |
+| Knoxville | L/min | 15, 54 | 36.65 | 40.99 | +4.34 | 30.52 | 6.12 | −24.40 [−28.33, −19.64] | 15 |
+| | mL/breath | 15, 54 | 1074.84 | 1284.74 | +209.90 | 1074.84 | 290.88 | −783.96 [−945.84, −614.35] | 15 |
+| AGH | L/min | 14, 14 | 12.32 | 11.00 | −1.32 | 8.93 | 2.31 | −6.63 [−8.31, −4.85] | 13 |
+| | mL/breath | 14, 14 | 398.94 | 364.25 | −34.69 | 398.94 | 158.62 | −240.32 [−363.84, −95.57] | 11 |
+
+Round each entry independently. For [Bentley et al.](https://doi.org/10.1113/EP092256), the seated 9.8225 L/min and 0.661 L/breath means matched Table 2, and mean changes across upright stages of 29.795 L/min and 0.8175 L/breath matched §3.2, at reported precision. Both columns are usable despite the HR issue documented earlier. For [Crouter et al.](https://doi.org/10.1371/journal.pone.0226290), 14, 14, 13 and 13 observations were available, respectively. One simulation reached its oxygen reserve cap. Each outcome is paired within device and participant. Respiratory signals of [Molina Arias et al.](https://doi.org/10.58032/AGH/D5WLM0) are time-weighted with the same exclusions as the AGH walking section. Intervals use 10,000 paired subject resamples with NumPy seed 90478. They do not quantify uncertainty in the model form.
+
+For [Lee et al. 2025 T3](https://doi.org/10.3390/ijerph22050718), observed → simulated group levels in oronasal breathing were as follows. Source values are means. Standard deviations are available in the interface.
+
+| km/h | Breaths/min | mL/breath | L/min |
+| ---: | ---: | ---: | ---: |
+| 5 | 29.0 → 21.66 | 900 → 884 | 25.6 → 19.15 |
+| 7 | 33.6 → 28.01 | 1200 → 1495 | 39.6 → 41.88 |
+| 9 | 39.9 → 33.39 | 1500 → 1691 | 55.2 → 56.45 |
+| 10 | 45.2 → 36.57 | 1500 → 1824 | 65.5 → 66.71 |
+| 11 | 49.6 → 39.80 | 1600 → 1937 | 74.8 → 77.09 |
+
+Across five means, MAE was 7.58 breaths/min, 232.57 mL/breath and 2.69 L/min. Smaller errors in total ventilation can hide a large underprediction of frequency and overprediction of depth. Multiplying the reported means need not reproduce the authors’ observed total. Public data → Air volume replays the speed schedule with the active profile. This can yield different numbers from the study comparison.
+
+To reproduce with the existing AGH CSV directory and the original two workbooks described above, add the three CC BY 4.0 open article XML files. The script also checks the [Barrau et al. 3D MR spirometry tables](https://doi.org/10.1007/s00330-025-11838-0).
+
+```sh
+for pmc in 12953252 4245230 12111123
+do
+  curl -fsSL "https://pmc-oa-opendata.s3.amazonaws.com/PMC$pmc.1/PMC$pmc.1.xml" -o "$work/oa$pmc.xml"
+done
+python tools/evidence/breath_volume.py --mri "$work/oa12953252.xml" \
+  --hunt "$work/oa4245230.xml" --seoul "$work/oa12111123.xml" \
+  --toronto "$work/EPH-110-391-s001.xlsx" --knoxville "$work/cosmed.xlsx" \
+  --agh "$work/agh" --check
+```

@@ -145,6 +145,10 @@
         '일부 구간에서 모형의 발한율 상한에 도달했습니다. 환경을 바꿔도 두 추정량이 같아질 수 있습니다.',
         'The modeled sweat rate reaches its cap in some intervals. Different conditions can produce identical estimates.',
       ),
+      volume: t(
+        '1회 호흡량이 3 L 또는 환기량이 150 L/min을 넘었습니다. 이 모형은 큰 호흡량에서 개인의 폐 용량 한계를 반영하지 않습니다.',
+        'Tidal volume exceeded 3 L or ventilation exceeded 150 L/min. The model has no individual lung capacity limit.',
+      ),
       capacity: t(
         '요구 강도가 설정한 운동 능력보다 커 계산에 상한을 적용했습니다.',
         'Demand exceeded modeled exercise capacity and was capped.',

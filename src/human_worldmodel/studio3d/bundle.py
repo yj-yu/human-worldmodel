@@ -39,6 +39,7 @@ STUDIO_JS_ASSETS: tuple[str, ...] = (
     "hwm_dynamics.js",
     "hwm_population.js",
     "hwm_studies.js",
+    "hwm_breath_data.js",
     "hwm_prompt.js",
     "hwm_language.js",
     "hwm_world_view.js",
