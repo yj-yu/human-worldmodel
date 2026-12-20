@@ -143,3 +143,119 @@ for (const bad of [
   'minute,hr,glucose\n1,50,abc',
 ])
   assert.throws(() => D.parseMeasurements(bad), RangeError);
+
+require('../src/human_worldmodel/studio3d/assets/hwm_prompt.js');
+const { parse } = globalThis.HWMStudio.ScenarioPrompt;
+function matches(prompt, expected, focus, start = 480) {
+  const result = parse(prompt);
+  assert.ok(result.ok, prompt + ': ' + result.error);
+  assert.deepEqual(result.events, expected, prompt);
+  assert.equal(result.start, start);
+  assert.equal(result.focus, focus);
+  assert.equal(result.assumptions.length, expected.length);
+  assert.ok(!JSON.stringify(result).includes(prompt), 'No raw prompt in plan');
+}
+matches(
+  '어제 4시간밖에 못 잤어. 아침 8시에 밥 한 공기 먹고 30분 뒤 20분 산책할 때 혈당은?',
+  [e('sleep', 0, { amount: 4 }), e('meal'), e('walk', 30, { amount: 3.6, duration: 20 })],
+  'glucose',
+);
+matches(
+  '아침 일곱시에 밥 먹은 다음 1시간 30분 뒤 20분 달리기',
+  [e('meal'), e('run', 90, { duration: 20 })],
+  'glucose',
+  420,
+);
+matches(
+  '5시간 자고 10km를 1시간 동안 달리면',
+  [e('sleep', 0, { amount: 5 }), e('run', 0, { amount: 10, duration: 60 })],
+  'hr',
+);
+matches(
+  '지금 탄수화물 70g을 먹고 30분 후 시속 5km로 25분 걷기',
+  [e('meal', 0, { amount: 70 }), e('walk', 30, { amount: 5, duration: 25 })],
+  'glucose',
+);
+matches(
+  '8:30에 커피 마시고 12시에 점심 먹고 오후 1시 반에 30분 걷기',
+  [e('coffee', 30), e('meal', 240), e('walk', 330)],
+  'glucose',
+);
+matches(
+  '더운 날 34도에서 30분 동안 달리고 커피 한잔',
+  [e('heat', 0, { amount: 34 }), e('run'), e('coffee', 30)],
+  'hr',
+);
+matches(
+  '35도에서 러닝 30분 후 물 500ml',
+  [e('heat', 0, { amount: 35 }), e('run'), e('water', 30, { amount: 500 })],
+  'hr',
+);
+matches(
+  '카페인 150mg과 물 0.5L를 마시고 1시간 뒤 자전거 20km/h로 30분 타기',
+  [e('coffee', 0, { amount: 150 }), e('water', 0, { amount: 500 }), e('cycle', 60, { amount: 20, duration: 30 })],
+  'hr',
+);
+matches('오전 9시부터 한시간 동안 심한 스트레스', [e('stress', 60, { amount: 8, duration: 60 })], 'hr');
+matches('걷기 20분 후 10분 달리면?', [e('walk', 0, { duration: 20 }), e('run', 20, { duration: 10 })], 'hr');
+matches('걷기 30분, 휴식 10분, 걷기 30분', [e('walk'), e('walk', 40)], 'hr');
+matches('아침을 먹고 산책하면 심박수는?', [e('meal'), e('walk', 0, { amount: 3.6 })], 'hr');
+matches('수면 4시간, 커피 두 잔', [e('sleep', 0, { amount: 4 }), e('coffee', 0, { amount: 200 })], 'caffeine');
+matches(
+  '고강도 근력 운동 25분을 하면 칼로리가 얼마나 소모될까?',
+  [e('lift', 0, { amount: 7, duration: 25 })],
+  'energy',
+);
+matches(
+  'I slept four hours last night, went for a 20 minute jog and drank 400ml of water',
+  [e('sleep', 0, { amount: 4 }), e('run', 0, { amount: 7.5, duration: 20 }), e('water', 20, { amount: 400 })],
+  'hr',
+);
+matches(
+  'Eat 70g of carbs, walk 20 min 30 min later',
+  [e('meal', 0, { amount: 70 }), e('walk', 30, { duration: 20 })],
+  'glucose',
+);
+matches('2 cups of coffee at 8am then 30 min run at 10am', [e('coffee', 0, { amount: 200 }), e('run', 120)], 'hr');
+matches(
+  'run for half an hour and then drink 0.5 liters of water',
+  [e('run'), e('water', 30, { amount: 500 })],
+  'hr',
+);
+matches('run 5 km at 10 km/h', [e('run', 0, { amount: 10 })], 'hr');
+matches('After eating 60g carbs, go for a 30-minute walk.', [e('meal'), e('walk')], 'glucose');
+matches('가만히 쉬기', [], 'hr');
+assert.deepEqual(parse('45분 뒤 밥 먹기', { after: 50 }).events, [e('meal', 95)]);
+assert.deepEqual(parse('커피 한 잔').assumptions, [['portion']]);
+for (const prompt of [
+  '',
+  '!',
+  '가'.repeat(481),
+  '등산 후 커피 한 잔',
+  '걷기 말고 달리기',
+  '물 한잔 마시고 양을 비교해줘',
+  '심장병이 있는데 달리기 15분',
+  '50g 단백질 먹고 걷기',
+  '밥 200g 먹고 걷기',
+  '5일 달리기',
+  '운동 45분',
+  '약을 먹고 30분 걸을까?',
+  '달리기 -20분',
+  '현재 60kg이고 30분 달린다면?',
+  '커피와 소주',
+  '밥먹고 인슐린 2단위 주사',
+  '내일 날씨는?',
+  'run 5 mph',
+  'walk for 200 minutes',
+  'run at 25:00',
+  'walk or run',
+  'walk for 30 min without water',
+  'drink 2l water',
+  'walk<script>alert(0)</script>',
+  '하루에 2~3잔의 커피',
+  '밤에 수면',
+  '마라톤 42km 달리기',
+  '열두 시간 자고 낮잠 1시간',
+  '달리기 20분, 걷기 3시간 반',
+])
+  assert.equal(parse(prompt).ok, false, prompt);

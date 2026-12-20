@@ -1,0 +1,473 @@
+/* Local, bounded scenario grammar. It emits structured activities, never the
+ * original utterance. Unknown medical situations do not run a partial plan.
+ */
+(function (root) {
+  'use strict';
+  const H = root.HWMStudio;
+  const D = H.Dynamics;
+  const MAX_LENGTH = 480;
+  const numberWords = {
+    한: 1,
+    하나: 1,
+    두: 2,
+    둘: 2,
+    세: 3,
+    셋: 3,
+    네: 4,
+    넷: 4,
+    다섯: 5,
+    여섯: 6,
+    일곱: 7,
+    여덟: 8,
+    아홉: 9,
+    열: 10,
+    열한: 11,
+    열두: 12,
+    스무: 20,
+    서른: 30,
+    마흔: 40,
+    쉰: 50,
+    a: 1,
+    an: 1,
+    one: 1,
+    two: 2,
+    three: 3,
+    four: 4,
+    five: 5,
+    six: 6,
+    seven: 7,
+    eight: 8,
+    nine: 9,
+    ten: 10,
+    fifteen: 15,
+    twenty: 20,
+    thirty: 30,
+    forty: 40,
+    sixty: 60,
+  };
+  const units =
+    '시간|분|잔|컵|공기|개|인분|시(?!간|속)|킬로|리터|hours?|hrs?|minutes?|mins?|cups?|glasses?|bowls?';
+  const numeral = new RegExp(
+    '(' +
+      Object.keys(numberWords)
+        .sort((a, b) => b.length - a.length)
+        .join('|') +
+      ')\\s*(?=' +
+      units +
+      ')',
+    'gu',
+  );
+  function normalize(input) {
+    return input
+      .normalize('NFKC')
+      .toLowerCase()
+      .replace(/(\d),(\d{3})(?!\d)/g, '$1$2')
+      .replace(/(\d)[‐‑–-](?=min|hour|km)/g, '$1 ')
+      .replace(/반\s*시간|half an hour/g, '30분')
+      .replace(numeral, (word, key, pos, str) =>
+        /[a-z]/.test(key) && /[a-z]/.test(str[pos - 1] || '') ? word : numberWords[key] + ' ',
+      )
+      .replace(/(\d+)\s*시간\s*반/g, '$1시간 30분')
+      .replace(/(\d+)\s*시\s*반/g, '$1시 30분')
+      .replace(/한숨도\s*(?:못|안)\s*(?:잤|자)|밤(?:을\s*)?새(?:웠|고|면|서)|밤샘/g, '수면 0시간')
+      .replace(/(\d+)\s*시\s*경(?!간)/g, '$1시')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  const actions = [
+    [
+      'sleep',
+      /숙면|수면(?:을|시간)?|잠(?:을|이)?\s*(?:못\s*)?(?:잤|자|잔|잔다)|잤|잔다|(?:시간|분|밖에|만|정도|쯤|딱)\s*(?:못\s*)?(?:자고|자면|자서|잔|자기|잔다)|\b(?:slept|sleep(?:ing)?|last night)\b/g,
+    ],
+    [
+      'coffee',
+      /아이스\s*아메리카노|아메리카노|아아(?=\s|를|가|한|$)|에스프레소|커피|카페인|\b(?:espresso|americano|coffee|caffeine)s?\b/g,
+    ],
+    [
+      'water',
+      /(?<![화동식국])물(?=$|[ .,?!0-9을를이만한두세네마섭과도은는한])|생수|수분\s*(?:섭취|보충)|\b(?:water|hydrate)\b/g,
+    ],
+    [
+      'meal',
+      /탄수화물|탄수(?:를|[\s0-9])|식사|식후|밥|공기밥|아침\s*(?:밥|먹|을\s*먹)|점심(?!\s*\d+\s*시)|저녁\s*(?:밥|먹|을\s*먹)|바나나|식빵|라면|김밥|샌드위치|고구마|\b(?:carb(?:ohydrate)?s?|rice|meal|breakfast|lunch|dinner|banana|sandwich|toast)\b/g,
+    ],
+    ['walk', /걷|걸어|걸었|걸으|걷기|도보|산책|속보|걷는|워킹|\b(?:walk(?:ed|ing|s)?|stroll(?:ed|ing)?)\b/g],
+    [
+      'run',
+      /달리|달려|달린|달렸|러닝|런닝|조깅|뛰(?:기|면|는|고|어|었|었어|었을|자|다|다가|자마자|어서|면서)|뛴|뛰$|\b(?:run(?:ning|s)?|ran|jog(?:ged|ging)?)\b/g,
+    ],
+    ['cycle', /자전거|사이클|라이딩|싸이클|바이크|\b(?:bik(?:e|ing)|cycl(?:e|ing)|bicycle)\b/g],
+    [
+      'lift',
+      /근력|웨이트|스쿼트|헬스|근육\s*운동|저항\s*운동|\b(?:lift(?:ing)?|strength|weights?|resistance training)\b/g,
+    ],
+    ['stress', /스트레스|긴장|불안감|초조|면접|발표|시험|\b(?:stress(?:ed|ful)?|anxiety|nervous|presentation)\b/g],
+    ['heat', /더운|더위|더워|폭염|무더운|땡볕|덥고|고온|\b(?:hot|heat|heatwave)\b/g],
+  ];
+  const cut =
+    /[,!?+;\n]|(?<!\d)\.|\.(?!\d)|그리고|이후|나서|먹고|마시고|(?:했|받|뛰|하|걷|가|자|먹|있)고|다음|뒤|후(?!식)|\b(?:and|then|next|after|later|before|followed by)\b/;
+  const timing = /후에?|뒤에?|있다가|지나서|later|after(?:wards)?\b|from now/;
+  const concurrent = /동안에|하면서|동시에|도중|중에|while|during|together|같이/;
+  const stopped =
+    /인슐린\s*(?:맞|투|주|용|처|\d)|약물|약\s*(?:복용|먹|투여|처방)|복용|처방|약효|주사|투약|진단|치료|아프|통증|실신|흉통|가슴이\s*(?:두근|뛰)|호흡\s*곤란|심장병|당뇨|혈압약|수술|임신|질환|맥주|소주|음주|(?<![가-힣])술|에너지\s*(?:드링크|음료)|낮잠|수영|등산|계단|감기|약을\s*먹|담배|흡연|마약|코카인|\b(?:dose|medication|medicine|drugs?|alcohol|beer|wine|nicotine|smok\w*|diabet\w*|pregnan\w*|diagnos\w*|chest pain|nap|swim\w*|energy drink|hiking|faint\w*)\b/;
+  const negative =
+    /(?<!동)안\s*(?:먹|마|하|걷|뛰|달리|잔|자)|(?:먹|마시|걷|뛰|하|달리|자)지\s*(?:않|말)|없(?:이|는)|빼고|제외|건너뛰|말고|대신|안\s*했|못\s*(?:먹|마|하|걷|뛰|달리)|\b(?:without|don't|skip(?:ped)?|never|except|instead|didn't|not|no)\b/;
+  const alternatives = /[~≈～]|또는|아니면|혹은|비교|(?:\d+)\s*[-–]\s*(?:\d+)|\b(?:or|vs|versus|compare)\b/;
+  const focusWords = [
+    ['glucose', /혈당|포도당|\b(?:glucose|blood sugar)\b/],
+    ['hr', /심박(?!출량)|맥박|심장|heart rate|pulse|bpm/],
+    ['breaths', /호흡|숨|breath/],
+    ['water', /수분|탈수|hydration|fluid balance/],
+    ['sweat', /땀|sweat/],
+    ['insulin', /인슐린|insulin/],
+    ['flow', /심박출량|cardiac output/],
+    ['energy', /칼로리|소모|열량|kcal|calories/],
+    ['pressure', /졸림|졸려|피로|수면압|tired|sleep pressure/],
+    ['caffeine', /카페인.*(?:남|농도)|caffeine level/],
+    ['oxygen', /산소|oxygen|vo2/],
+  ];
+  function fail(error) {
+    return { ok: false, error, events: [] };
+  }
+  function clock(m) {
+    const ap = m[1] || m[5] || '',
+      hr = Number(m[2]),
+      min = Number(m[3] || m[4] || 0);
+    if (hr > 23 || min > 59 || (ap && (hr > 12 || !hr))) throw new RangeError('time');
+    const h = ap ? (hr % 12) + (/오후|저녁|밤|pm|점심/.test(ap) && !(hr === 12 && ap === '밤') ? 12 : 0) : hr;
+    return h * 60 + min;
+  }
+  function quantities(text) {
+    const values = [];
+    function claim(re, type, read) {
+      for (const m of text.matchAll(re)) {
+        const i = m.index,
+          j = i + m[0].length;
+        if (values.some((q) => q.i < j && q.j > i)) continue;
+        const value = read(m);
+        values.push({ i, j, type, value });
+      }
+    }
+    const n = (m) => Number(m[1]);
+    claim(
+      /(?<!\d)(오전|오후|아침|저녁|밤|새벽|점심)?\s*(\d{1,2})\s*(?::(\d{2})|시(?!간|속)(?:\s*(\d{1,2})\s*분)?|(?=\s*(?:am|pm)\b))\s*(am|pm)?/g,
+      'clock',
+      clock,
+    );
+    claim(/정오|한낮|자정|\b(?:noon|midnight)\b/g, 'clock', (m) => (/자정|midnight/.test(m[0]) ? 0 : 720));
+    claim(
+      /시속\s*(\d+(?:\.\d+)?)\s*(?:km|킬로(?:미터)?)?|(\d+(?:\.\d+)?)\s*(?:km\s*\/\s*h(?:r)?|kph|kmh|킬로미터\s*매시)/g,
+      'speed',
+      (m) => Number(m[1] || m[2]),
+    );
+    claim(/(\d+(?:\.\d+)?)\s*(?:km|킬로(?:미터)?)(?!\s*\/|그램)/g, 'km', n);
+    claim(
+      /(\d+(?:\.\d+)?)\s*(시간|hours?\b|hrs?\b|h\b)(?:\s*(\d+)\s*(?:분|minutes?\b|mins?\b))?|(\d+(?:\.\d+)?)\s*(?:분(?!의|당)|minutes?\b|mins?\b)/g,
+      'minutes',
+      (m) => (m[4] ? Number(m[4]) : Number(m[1]) * 60 + Number(m[3] || 0)),
+    );
+    claim(/(\d+(?:\.\d+)?)\s*(?:°\s*c?|도(?!로\s*걷)|celsius|degrees?(?:\s*c)?)\s*/g, 'temp', n);
+    claim(
+      /(\d+(?:\.\d+)?)\s*(mg|밀리그램|g(?![a-z])|그램|그람|ml|밀리리터|미리|cc|리터|lit(?:er|re)s?|l(?![a-z]))/g,
+      'dose',
+      (m) => {
+        const u = m[2];
+        return /^(mg|밀리그램)$/.test(u)
+          ? ['mg', n(m)]
+          : /^(g|그램|그람)$/.test(u)
+            ? ['g', n(m)]
+            : ['ml', n(m) * (/^(리터|lit(?:er|re)s?|l)$/.test(u) ? 1000 : 1)];
+      },
+    );
+    claim(
+      /(\d+(?:\.\d+)?)\s*(잔|컵|공기|개|인분|장|봉지|줄|cups?|bowls?|glasses?|servings?|slices?)/g,
+      'servings',
+      (m) => [m[2], n(m)],
+    );
+    claim(
+      /(?:강도\s*|stress\s*(?:level\s*)?)(\d+(?:\.\d+)?)\s*(?:\/\s*10)?|(\d+(?:\.\d+)?)\s*\/\s*10/g,
+      'effort',
+      (m) => Number(m[1] || m[2]),
+    );
+    claim(/(\d+(?:\.\d+)?)\s*mets?\b/g, 'met', n);
+    claim(/(?:gi|혈당지수)\s*(\d+(?:\.\d+)?)/g, 'gi', (m) => (n(m) > 1 ? n(m) / 100 : n(m)));
+    for (const q of values) {
+      if (q.type === 'dose') [q.type, q.value] = q.value;
+      if (q.type === 'servings') {
+        const [unit, count] = q.value;
+        q.type = /잔|컵|cups?|glasses?/.test(unit) ? 'cups' : 'plates';
+        q.value = count;
+      }
+      if (q.type === 'minutes') {
+        const tail = text.slice(q.j);
+        const before = text.slice(0, q.i);
+        if (
+          /^\s*(?:정도\s*)?(?:이?후|뒤|있다가|지나서|later|after\b|from now)/.test(tail) ||
+          (/\b(?:after|in)\s*$/.test(before) && !/^\s*(?:of|동안)/.test(tail))
+        )
+          q.type = 'delay';
+      }
+    }
+    return values.sort((a, b) => a.i - b.i);
+  }
+
+  function mentions(text, values) {
+    const candidates = [];
+    for (const [kind, pattern] of actions) {
+      for (const m of text.matchAll(pattern)) {
+        const i = m.index,
+          j = i + m[0].length;
+        if (
+          kind === 'meal' &&
+          /점심/.test(m[0]) &&
+          /^(?:에|때)?\s*(?:\d+\s*)?(?:걷|조깅|산책|뛰|달리)/.test(text.slice(j))
+        )
+          continue;
+        if (
+          kind === 'coffee' &&
+          /카페인|caffeine/.test(m[0]) &&
+          /^\s*(?:농도|이\s*(?:얼마|남)|level)/.test(text.slice(j))
+        )
+          continue;
+        if (kind === 'water' && /수분/.test(m[0]) && /량/.test(text.slice(j, j + 1))) continue;
+        candidates.push({ i, j, kind, word: m[0], fields: {} });
+      }
+    }
+    for (const q of values) {
+      if (q.type === 'temp') candidates.push({ i: q.i, j: q.j, kind: 'heat', word: '', fields: {} });
+    }
+    candidates.sort((a, b) => a.i - b.i || b.j - a.j);
+    const result = [];
+    for (const a of candidates) {
+      const prev = result.at(-1);
+      if (prev && a.i < prev.j) continue;
+      if (
+        prev &&
+        prev.kind === a.kind &&
+        !cut.test(text.slice(prev.j, a.i)) &&
+        (['meal', 'sleep', 'coffee', 'stress', 'heat', 'lift'].includes(a.kind) || a.i - prev.j < 4)
+      ) {
+        prev.word += ' ' + a.word;
+        prev.j = a.j;
+      } else result.push(a);
+    }
+    return result;
+  }
+  function bind(text, tokens, values) {
+    const accepts = {
+      g: ['meal'],
+      gi: ['meal'],
+      plates: ['meal'],
+      cups: ['coffee', 'water'],
+      ml: ['water'],
+      mg: ['coffee'],
+      speed: ['walk', 'run', 'cycle'],
+      km: ['walk', 'run', 'cycle'],
+      effort: ['stress'],
+      met: ['lift'],
+      temp: ['heat'],
+      minutes: ['walk', 'run', 'cycle', 'lift', 'stress', 'sleep', 'heat'],
+    };
+    for (const q of values) {
+      if (
+        q.type === 'minutes' &&
+        (/^\s*(?:쉬고|쉬었다|휴식|rest)/.test(text.slice(q.j)) ||
+          /(?:휴식|rest(?: for)?)\s*$/.test(text.slice(0, q.i)))
+      ) {
+        const next = tokens.find((a) => a.i >= q.j);
+        if (next) {
+          if (next.fields.delay != null) throw new RangeError('time');
+          next.fields.delay = q.value;
+        }
+        continue;
+      }
+      if (q.type === 'delay') {
+        const prior = tokens.findLast((a) => a.j <= q.i);
+        if (
+          prior &&
+          (D.events[prior.kind].duration || prior.kind === 'sleep') &&
+          prior.fields.minutes == null &&
+          /^\s*(?:(?:기|운동|운동을|를|을)\s*)?$/.test(text.slice(prior.j, q.i))
+        ) {
+          q.type = 'minutes';
+        }
+      }
+      const time = q.type === 'clock' || q.type === 'delay';
+      const options = [];
+      for (const a of tokens) {
+        if (time ? a.kind === 'sleep' : !accepts[q.type].includes(a.kind)) continue;
+        const behind = a.j <= q.i;
+        const gap = behind ? text.slice(a.j, q.i) : text.slice(q.j, a.i);
+        let cost = gap.length + (cut.test(gap) ? 100 : 0);
+        if (time) {
+          // A determinate clock or delay normally introduces the next action.
+          cost += behind ? 50 : 0;
+          if (!behind && q.type === 'delay') cost -= 100;
+          if (a.kind === 'heat' && !behind && /^\s*(?:뒤|후)?\s*$/.test(gap)) cost -= 1;
+        } else {
+          if (Object.hasOwn(a.fields, q.type)) cost += 35;
+          if (
+            a.kind === 'heat' &&
+            q.type === 'minutes' &&
+            tokens.some((b) => D.events[b.kind].exercise && b.i >= q.j && b.i - q.j < 12)
+          )
+            cost += 20;
+          if (
+            behind &&
+            /(?:하고|후|다음|며|뒤|자고|고|나서|이어서|서)\s*$/.test(text.slice(Math.max(0, a.j - 2), q.i))
+          )
+            cost += 35;
+          if (!behind && q.type === 'minutes' && timing.test(gap)) cost += 30;
+        }
+        options.push({ a, cost });
+      }
+      options.sort((a, b) => a.cost - b.cost);
+      let token = options[0]?.a;
+      if (!token) throw new RangeError('quantity');
+      if (Object.hasOwn(token.fields, q.type)) throw new RangeError('quantity');
+      token.fields[q.type] = q.value;
+    }
+  }
+
+  function build(a, at, context) {
+    const { kind, fields: f, word } = a,
+      spec = D.events[kind];
+    const assumptions = [];
+    let duration = f.minutes,
+      amount;
+    const hard = /격렬|세게|강하|고강도|빡세|전력|빠르|빠른|빨리|속보|brisk|fast|intense|hard|vigorous/.test(
+      context,
+    );
+    const easy = /느리|천천히|가볍|가벼|살살|저강도|산책|조깅|easy|slow|stroll|jog|light/.test(context);
+    if (spec.exercise) {
+      amount = f.speed ?? f.met;
+      if (f.km != null) {
+        if (kind === 'lift' || f.km <= 0) throw new RangeError('quantity');
+        if (duration != null) {
+          const derived = (60 * f.km) / duration;
+          if (amount != null && Math.abs(amount - derived) > 0.1) throw new RangeError('quantity');
+          amount = derived;
+        }
+      }
+      if (amount == null) {
+        assumptions.push('amount');
+        const speeds = { walk: [3.6, 6], run: [7.5, 12], cycle: [14, 25], lift: [3.5, 7] };
+        amount = hard ? speeds[kind][1] : easy ? speeds[kind][0] : spec.value;
+      }
+      if (duration == null && f.km != null) duration = Math.round((60 * f.km) / amount);
+    } else if (kind === 'meal') {
+      let portion = 60;
+      if (/바나나|banana/.test(word)) portion = 25;
+      else if (/식빵|toast/.test(word)) portion = 15;
+      else if (/샌드위치|sandwich/.test(word)) portion = 40;
+      else if (/고구마/.test(word)) portion = 30;
+      else if (/라면/.test(word)) portion = 80;
+      else if (/김밥/.test(word)) portion = 65;
+      if (f.g != null && f.plates != null) throw new RangeError('quantity');
+      if (f.g != null && !/탄수|carb/.test(word)) throw new RangeError('carbs');
+      amount = f.g ?? (f.plates ?? 1) * portion;
+      if (f.g == null) assumptions.push('portion');
+      if (f.gi == null) assumptions.push('gi');
+    } else if (kind === 'sleep') {
+      if (f.minutes == null) throw new RangeError('sleepHours');
+      amount = f.minutes / 60;
+      duration = undefined;
+    } else if (kind === 'coffee' || kind === 'water') {
+      if (f.cups != null && (f.mg != null || f.ml != null)) throw new RangeError('quantity');
+      amount = f.mg ?? f.ml;
+      if (amount == null) {
+        amount = (f.cups ?? 1) * (kind === 'water' ? 250 : /espresso|에스프레소/.test(word) ? 65 : 100);
+        assumptions.push('portion');
+      }
+    } else if (kind === 'heat') amount = f.temp;
+    else if (kind === 'stress')
+      amount = f.effort ?? (/극심|매우|심한|강한|심하게|severe|very/.test(context) ? 8 : undefined);
+    if (amount == null) assumptions.push('amount');
+    if (spec.duration && duration == null) assumptions.push('duration');
+    const event = D.makeEvent(kind, at, { amount, duration, gi: f.gi });
+    return { event, assumptions };
+  }
+
+  function parse(input, options = {}) {
+    if (typeof input !== 'string' || !input.trim()) return fail('empty');
+    if (input.length > MAX_LENGTH) return fail('long');
+    const text = normalize(input);
+    if (stopped.test(text)) return fail('unsupported');
+    if (negative.test(text)) return fail('negative');
+    if (alternatives.test(text)) return fail('alternative');
+    if (/[-−]\s*\d|[<>]|[\d.]+\s*(?:kcal|lbs?|kg|키로그램|칼로리|마일|mph|°\s*f|걸음|보\b)/.test(text))
+      return fail('quantity');
+    try {
+      const values = quantities(text);
+      const tokens = mentions(text, values);
+      let start = options.start ?? 480;
+      const after = options.after ?? 0;
+      if (!tokens.length) {
+        if (/운동|workout|exercise/.test(text)) return fail('movement');
+        if (/^(?:가만히\s*)?(?:휴식|쉬기|쉬면|쉬었어|공복|rest|resting)[?.! ]*$/.test(text))
+          return { ok: true, start, events: [], assumptions: [], focus: 'hr' };
+        return fail('unknown');
+      }
+      if (!tokens.some((a) => D.events[a.kind].exercise) && /운동|workout|exercise/.test(text))
+        return fail('movement');
+      if (tokens.length > D.maxEvents) return fail('count');
+      const uncovered = text.split('');
+      for (const q of values) for (let i = q.i; i < q.j; i++) uncovered[i] = ' ';
+      if (/\d/.test(uncovered.join('').replace(/vo2/g, ''))) return fail('quantity');
+      bind(text, tokens, values);
+      const first = tokens.find((a) => a.kind !== 'sleep');
+      if (after === 0 && first?.fields.clock != null && first.fields.clock < start) start = first.fields.clock;
+      const result = [];
+      let cursor = after;
+      for (let i = 0; i < tokens.length; i++) {
+        const token = tokens[i],
+          f = token.fields,
+          prev = tokens[i - 1],
+          next = tokens[i + 1];
+        const bridge = text.slice(prev?.j ?? 0, token.i);
+        let at = cursor;
+        if (f.clock != null && f.delay != null) return fail('time');
+        if (f.clock != null) at = (f.clock - start + 1440) % 1440;
+        else if (f.delay != null) at += f.delay;
+        else if (
+          prev &&
+          (concurrent.test(bridge) || (token.kind === 'heat' && D.events[prev.kind].exercise && !cut.test(bridge)))
+        )
+          at = result[i - 1].event.at;
+        if (token.kind === 'sleep') {
+          if (i > 0 && !/어제|지난밤|전날|last night/.test(text)) return fail('sleepCount');
+          at = 0;
+        }
+        const local =
+          (bridge.split(/[,;+!?]|고 |뒤 |후 |and |then /).at(-1) || '') +
+          text.slice(token.i, token.j) +
+          (text.slice(token.j, next?.i).split(/[,;+!?]|고 |뒤 |후 |and |then /)[0] || '');
+        const item = build(token, at, local);
+        result.push(item);
+        if (token.kind !== 'sleep')
+          cursor =
+            token.kind === 'heat' && prev && D.events[prev.kind].exercise && at === result[i - 1].event.at
+              ? cursor
+              : at + (token.kind === 'heat' ? 0 : item.event.duration || 0);
+      }
+      const events = D.check(result.map((x) => x.event));
+      const focus =
+        focusWords.find(([, re]) => re.test(text))?.[0] ??
+        (events.some((e) => e.kind === 'meal')
+          ? 'glucose'
+          : events.some((e) => D.events[e.kind].exercise || e.kind === 'stress')
+            ? 'hr'
+            : events.some((e) => e.kind === 'coffee')
+              ? 'caffeine'
+              : events.some((e) => e.kind === 'water' || e.kind === 'heat')
+                ? 'water'
+                : 'pressure');
+      return { ok: true, events, start, focus, assumptions: result.map((x) => x.assumptions) };
+    } catch (error) {
+      if (error instanceof RangeError) return fail(error.message);
+      throw error;
+    }
+  }
+  H.ScenarioPrompt = Object.freeze({ parse, MAX_LENGTH });
+})(globalThis);
