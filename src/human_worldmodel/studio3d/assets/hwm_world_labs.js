@@ -43,6 +43,15 @@
       color: '#a5baff',
     },
     {
+      id: 'gait-lab',
+      shortcut: 'G',
+      title: ['보행 주기', 'Gait cycle'],
+      name: ['보행', 'Gait'],
+      detail: ['관절각과 근전도', 'Joint angles and EMG'],
+      study: ['걷기 · 세 속도', 'Walking · 3 speeds'],
+      color: '#6ee5d4',
+    },
+    {
       id: 'arch-lab',
       shortcut: 'A',
       title: ['대동맥궁', 'Aortic arch'],

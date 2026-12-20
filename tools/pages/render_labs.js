@@ -48,6 +48,12 @@
     const h = S.SleepHead;
     renderer = B.create(host, { studyLayers: h.geometry().layers });
     renderer.draw(h.camera(1.07, -0.31, side, side, 1.06), h.state(0));
+  } else if (key === 'gait-lab') {
+    renderer = B.create(host, { rig: S.GaitRig });
+    renderer.draw(
+      { ...B.initialView(), yaw: -1.24, pitch: -0.12, zoom: 1.95, y: 0.414 },
+      { levels: [0.06, 1, 0.41, 0, 0, 0, 0, 0], pose: S.GaitRig.frame(S.GaitData.speeds[2], 2), reveal: false },
+    );
   } else if (key === 'arch-lab') {
     const a = S.Arch;
     renderer = B.create(host, { studyLayers: a.geometry().layers });

@@ -1992,7 +1992,7 @@ def test_lab_selector_shares_body_time_and_keeps_studies_separate(staged_page):
     page.set_viewport_size({"width": 1360, "height": 800})
     page.keyboard.press("k")
     page.wait_for_selector("#w-labs-time")
-    assert page.locator(".wl-card").count() == 7
+    assert page.locator(".wl-card").count() == 8
     assert page.locator("[data-lab-value]").count() == 4
     assert page.inner_text("#w-labs-now") == "08:45"
     assert "+" in page.inner_text("[data-lab-delta=tidal]")
@@ -2016,6 +2016,7 @@ def test_lab_selector_shares_body_time_and_keeps_studies_separate(staged_page):
         ("lv-lab", "#lv-canvas"),
         ("lung-lab", "#lung-canvas"),
         ("sleep-lab", "#sl-stage"),
+        ("gait-lab", "#gt-model"),
         ("arch-lab", "#w-arch-canvas"),
         ("trial-lab", "#w-lab-canvas"),
         ("regions", "#w-rg-canvas"),
@@ -2027,7 +2028,7 @@ def test_lab_selector_shares_body_time_and_keeps_studies_separate(staged_page):
         assert page.input_value("#w-labs-time") == "45"
     page.locator('#w-labs [data-w="evidence"]').click()
     assert page.locator(".wl-study-index button").count() >= 10
-    assert page.locator(".wl-study button").count() == 7
+    assert page.locator(".wl-study button").count() == 8
     click("study-tab-sbp")
     assert page.get_attribute("[data-w=study-tab-sbp]", "aria-pressed") == "true"
     page.keyboard.press("Escape")
@@ -2304,3 +2305,92 @@ def test_level_study_speed_and_replay_offline(staged_page):
     click("undo")
     assert page.evaluate(diag + ".metric") == "steps"
     assert "1.8 km/h" in page.inner_text("#w-events")
+
+
+def test_gait_cycle_modal_profiles_csv_and_replay_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+    original = page.inner_text("#w-events")
+    page.fill("#w-prompt", "시속 1.8km로 걸을 때 왼발 전경골근 근전도")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#gt-model canvas:visible")
+
+    def click(key):
+        page.locator(f'#w-gait [data-gt="{key}"]').click()
+
+    assert page.inner_text("#gt-title") == "전경골근"
+    assert page.get_attribute("[data-gt=limb1]", "aria-pressed") == "true"
+    assert "29%p" in page.inner_text("#gt-details")
+    assert "불확실" in page.inner_text("#gt-details")
+    assert "52명" in page.inner_text("#gt-count")
+    click("peak")
+    page.wait_for_function("document.querySelector('#gt-phase').value === '50'")
+    assert page.inner_text("#w-events") == original
+    click("rate0")
+    click("play")
+    page.wait_for_function("document.querySelector('#gt-phase').value !== '50'")
+    click("play")
+    click("speed2")
+    click("limb0")
+    click("trace1")
+    page.press("#gt-phase", "Home")
+    page.wait_for_function("document.querySelector('#gt-percent').textContent === '0.0%'")
+    assert page.get_attribute("#gt-right", "data-on") == "true"
+    assert "50명" in page.inner_text("#gt-count")
+    assert page.inner_text("#gt-title") == "외측광근"
+    click("mode1")
+    page.press("#gt-opacity", "Home")
+    assert page.inner_text("#gt-opacity-label") == "0%"
+    click("tab1")
+    click("legs")
+    page.press("#gt-phase", "End")
+    page.press("#gt-model", "ArrowLeft")
+    assert page.inner_text("#gt-unit") == "°"
+    assert "54명" in page.inner_text("#gt-count")
+    click("trace2")
+    assert "발목" in page.inner_text("#gt-title")
+    click("tab2")
+    assert "55명" in page.inner_text("#gt-count")
+    assert "별도" in page.inner_text(".gt-independent")
+    click("foot1")
+    assert page.get_attribute("[data-gt=limb1]", "aria-pressed") == "true"
+    with page.expect_download() as ref:
+        page.locator("#gt-data [data-w=gait-export]").click()
+    out = ref.value
+    assert out.suggested_filename == "gait-3.6-kmh.csv"
+    rows = list(csv.DictReader(io.StringIO(out.path().read_text(encoding="utf-8"))))
+    assert len(rows) == 2000
+    assert {r["phase_origin"] for r in rows} == {"belt_contact", "adjusted_imu_contact"}
+    assert rows[0]["unit"] == "pct_channel_p95"
+    assert rows[0]["participants"] == "50"
+    assert rows[-1]["series"] == "vertical_grf" and rows[-1]["side"] == "L"
+    assert rows[-1]["participants"] == "55"
+    click("tab3")
+    assert "17.16" in page.inner_text("#gt-proof")
+    assert "27.12" in page.inner_text("#gt-proof")
+    assert "5.93 → 1.04" in page.inner_text("#gt-proof")
+    assert page.evaluate("document.querySelector('#w-gait').scrollWidth <= innerWidth")
+    click("speed1")
+    page.locator("[data-w=gait-replay]").click()
+    assert page.evaluate(diag + ".minute") == 5
+    assert page.evaluate(diag + ".metric") == "steps"
+    assert "2.7 km/h" in page.inner_text("#w-events")
+    page.locator("[data-w=tab-entry]:visible").click()
+    page.locator("[data-w=undo]:visible").click()
+    assert page.inner_text("#w-events") == original
+    page.fill("#w-prompt", "시속 4km로 5분 걷고 무릎 각도")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#gt-model canvas:visible")
+    assert "4km" in page.inner_text("#gt-mismatch")
+    assert "3.6km" in page.inner_text("#gt-mismatch")
+    assert "무릎" in page.inner_text("#gt-title")
+    page.keyboard.press("Escape")
+    assert page.evaluate(diag + ".metric") == "steps"
+    assert "4 km/h" in page.inner_text("#w-events")

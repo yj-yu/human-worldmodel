@@ -1454,3 +1454,43 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
   assert.equal(plan.reference[0].levelCost, undefined);
   assert.equal(plan.metric, 'steps');
 }
+
+{
+  const prompt = globalThis.HWMStudio.ScenarioPrompt.parse;
+  for (const q of ['걸음걸이 보여줘', '보행 주기', '3D 걷기', 'show walking in 3D', 'gait cycle', 'walking EMG']) {
+    const plan = prompt(q);
+    assert.equal(plan.view, 'gait-lab', q);
+    assert.equal(plan.keep, true);
+    assert.deepEqual(plan.events, []);
+  }
+  const left = prompt('시속 1.8km로 걸을 때 왼발 전경골근 근전도');
+  assert.equal(left.panel.speed, 1.8);
+  assert.equal(left.panel.muscle, 0);
+  assert.equal(left.panel.side, 1);
+  const angles = prompt('show me the left knee angle at 1.8 km/h');
+  assert.equal(angles.panel.tab, 1);
+  assert.equal(angles.panel.joint, 1);
+  assert.equal(prompt('지면반력').panel.tab, 2);
+  for (const q of ['시속 3.6km로 5분 걷는 모습', 'walk 5 minutes at 3.6 km/h and show the gait cycle']) {
+    const plan = prompt(q);
+    assert.equal(plan.view, 'gait-lab', q);
+    assert.equal(plan.focus, 'steps');
+    assert.equal(plan.events.length, 1);
+    assert.equal(plan.events[0].kind, 'walk');
+    assert.equal(plan.events[0].amount, 3.6);
+    assert.equal(plan.events[0].duration, 5);
+  }
+  for (const q of [
+    '시속 7km 걷는 모습',
+    '비정상 보행 주기',
+    'limping gait',
+    'gait knee injury',
+    '무릎이 아프고 걸음걸이가 이상해',
+    'running EMG',
+    '걷기 20분 경사 5% 보행 주기',
+    '앉아서 근전도',
+    'show gait cycle and sleep stages',
+  ]) {
+    assert.equal(prompt(q).ok, false, q);
+  }
+}

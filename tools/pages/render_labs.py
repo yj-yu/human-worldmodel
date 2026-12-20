@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 
 from human_worldmodel.studio3d import build_studio_html, build_studio_payload
 
-KEYS = ("lv-lab", "lung-lab", "gastric-lab", "sleep-lab", "arch-lab", "trial-lab", "regions")
+KEYS = ("lv-lab", "lung-lab", "gastric-lab", "sleep-lab", "gait-lab", "arch-lab", "trial-lab", "regions")
 SOURCE = Path(__file__).with_name("render_labs.js")
 DESTINATION = Path(__file__).resolve().parents[2] / "src/human_worldmodel/studio3d/assets/hwm_lab_art.js"
 

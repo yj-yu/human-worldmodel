@@ -132,6 +132,28 @@
     /(?:3d\s*폐|폐\s*3d|폐엽|폐(?:가|의|를|는)?\s*(?:어떻게\s*)?(?:움직|팽창|호흡|부풀|늘어|변하|변해|확대|보여|속\s*보여|어떻게\s*돼)|숨\s*쉬는\s*(?:폐|모습)|기관지(?:를|가)?\s*(?:3d|보여|구조)|\b(?:3d lungs?|lungs? in 3d|show (?:me )?(?:(?:the|my) )?lungs?|lung (?:motion|expansion|lobes?)|breathing lungs?|how (?:my |the )?lungs? (?:expand|work|move))\b)/;
   const sleepView =
     /뇌파|수면\s*(?:단계|실험실|3d)|뇌\s*3d|3d\s*(?:뇌|수면)|\b(?:eeg|brain\s*waves?|sleep (?:stages?|lab)|brain in 3d|3d (?:brain|sleep))\b/;
+  const gaitView =
+    /걸음걸이|보행\s*(?:주기|동작|자세|실험실|3d)|3d\s*(?:보행|걷기?)|걷(?:는|기)\s*(?:모습|동작|자세|애니메이션|3d)|근전도|지면\s*반력|(?:발목|고관절|무릎)\s*(?:각도|굽힘)|\b(?:gait(?: cycle| lab)?|walking (?:cycle|motion|animation)|walk(?:ing)? in 3d|3d walk(?:ing)?|emg|ground reaction forces?|(?:knee|ankle|hip) (?:angles?|flexion))\b/;
+  function gaitOptions(text, speed) {
+    const angle = /관절각|무릎|발목|고관절|angles?|\b(?:knee|ankle|hip) (?:angles?|flexion)\b/.test(text);
+    return {
+      speed,
+      tab: /지면\s*반력|ground reaction/.test(text) ? 2 : angle ? 1 : 0,
+      side: /왼(?:쪽|발|다리)|좌측|\bleft\b/.test(text) ? 1 : 0,
+      joint: /발목|ankle/.test(text) ? 2 : /고관절|\bhip\b/.test(text) ? 0 : 1,
+      muscle: /전경골|앞정강|tibialis/.test(text)
+        ? 0
+        : /대퇴직|rectus femoris/.test(text)
+          ? 2
+          : /외측두|lateral gastro/.test(text)
+            ? 5
+            : /비복|장딴지|gastrocnemius/.test(text)
+              ? 3
+              : /반건양|semitendinosus/.test(text)
+                ? 4
+                : 1,
+    };
+  }
   const gastricView =
     /(?:3d\s*(?:위장?|소화)|위장?\s*3d|(?<![가-힣])위(?:가|의|를|는|장|에서)?\s*(?:어떻게\s*)?(?:소화|움직|팽창|수축|배출|단면|속\s*보여|보여)|소화\s*(?:과정|모습|3d)|연동\s*운동|\b(?:stomach in 3d|3d stomach|stomach (?:contraction|motion|section)|gastric (?:emptying|motility)|show (?:me )?(?:(?:the|my) )?(?:stomach|digestion)|digestion in 3d)\b)/;
   const solution =
@@ -681,7 +703,34 @@
     text = text.replace(/연동\s*운동/g, '위 수축');
     const gastric = gastricView.test(text);
     const sleep = sleepView.test(text);
-    if ([ventricle, pulmonary, gastric, sleep].filter(Boolean).length > 1) return fail('alternative');
+    const gait =
+      gaitView.test(text) ||
+      (/3d/.test(text) &&
+        !ventricle &&
+        !gastric &&
+        !pulmonary &&
+        !sleep &&
+        /\bwalk(?:s|ing)?\b|걷|보행|걸어/.test(text));
+    if (
+      gait &&
+      /절뚝|파행|비정상|이상\s*보행|보행\s*(?:장애|이상)|마비|염좌|부상|재활|골절|관절염|인대|발목.*삐|limp(?:ing)?\b|abnormal|injur|rehab|fracture|arthritis|sprain|parkinson/i.test(
+        text,
+      )
+    )
+      return fail('unsupported');
+    if (gait) {
+      if (
+        /앉|누워|누운|서\s*있|기립|상체|팔꿈치|어깨|허리|보행기|계단|허들|스쿼트|\b(?:sitting|seated|supine|standing|stairs?|squats?|elbow|shoulder|back|arms?|walker)\b/.test(
+          text,
+        )
+      )
+        return fail('movement');
+      text = text
+        .replace(/3d/g, ' ')
+        .replace(/\bgait cycle\b/g, 'gait')
+        .replace(/\bwalking cycle\b/g, 'walking');
+    }
+    if ([ventricle, pulmonary, gastric, sleep, gait].filter(Boolean).length > 1) return fail('alternative');
     if (sleep) text = text.replace(/수면\s*(?:단계|실험실)|\bsleep (?:stages?|lab)\b|3d/g, ' ');
     if (ventricle || pulmonary || gastric)
       text = text.replace(/3d/g, gastric ? ' gastric emptying ' : pulmonary ? ' lung motion ' : ' ');
@@ -709,6 +758,28 @@
       const tokens = mentions(text, values);
       let start = options.start ?? 480;
       const after = options.after ?? 0;
+      if (
+        gait &&
+        tokens.length <= 1 &&
+        tokens.every((a) => a.kind === 'walk') &&
+        values.length <= 1 &&
+        values.every((q) => q.type === 'speed')
+      ) {
+        const speed = values[0]?.value;
+        if (speed != null && (speed < 1.6 || speed > 6.5)) return fail('levelWalk');
+        const rest = values.length ? text.slice(0, values[0].i) + text.slice(values[0].j) : text;
+        if (/\d/.test(rest)) return fail('quantity');
+        return {
+          ok: true,
+          start,
+          events: [],
+          assumptions: [],
+          focus: 'steps',
+          view: 'gait-lab',
+          keep: true,
+          panel: gaitOptions(text, speed),
+        };
+      }
       if (
         sleep &&
         !values.length &&
@@ -810,7 +881,16 @@
         return fail('stepGoal');
       const plan = { ok: true, events, start, focus, assumptions: result.map((x) => x.assumptions) };
       if (values.some((q) => q.type === 'steps')) plan.roundedSteps = true;
-      if (sleep) {
+      if (gait) {
+        const walk = events
+          .slice()
+          .reverse()
+          .find((e) => e.kind === 'walk' && !e.grade);
+        if (!walk) return fail('levelWalk');
+        plan.focus = 'steps';
+        plan.view = 'gait-lab';
+        plan.panel = gaitOptions(text, walk.amount);
+      } else if (sleep) {
         plan.view = 'sleep-lab';
         plan.focus = 'pressure';
       } else if (gastric) {

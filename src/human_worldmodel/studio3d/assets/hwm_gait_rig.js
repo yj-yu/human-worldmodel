@@ -121,7 +121,11 @@
     if (!part || part.layer === 0) return 0;
     if (part.layer >= 4 && part.layer <= 6) return -1;
     const name = part.name;
-    if (/intercostal|thorac|phrenic|serratus|abdom|oblique|segmental|trapezius|pectoralis minor/i.test(name))
+    if (
+      /intercostal|thorac|phrenic|serratus|abdom|(?:internal|external) oblique|segmental|trapezius|pectoralis minor/i.test(
+        name,
+      )
+    )
       return -1;
     if (/brachi|basilic|cephalic vein|ulnar|radial|anconeus|pronator|supinator|median cubital/i.test(name))
       return 1;
@@ -554,7 +558,12 @@
     const bones = new Float32Array(jointCount * 8);
     for (let j = 0; j < jointCount; j++) bones.set(blend(a.bones[j], b.bones[j], t), 8 * j);
     const markers = a.markers.map((p, j) =>
-      Object.fromEntries(Object.entries(p).map(([k, v]) => [k, k === 'stance' ? v : mix(v, b.markers[j][k], t)])),
+      Object.fromEntries(
+        Object.entries(p).map(([k, v]) => [
+          k,
+          k === 'stance' ? loop(q + j * 50) < group.motion.stance : mix(v, b.markers[j][k], t),
+        ]),
+      ),
     );
     const signal = new Float32Array(group.emg.amplitude.center.map((v) => at(v, q) * 0.01));
     return { bones, markers, signal };

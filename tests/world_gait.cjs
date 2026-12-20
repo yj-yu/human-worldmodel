@@ -53,6 +53,14 @@ for (const l of [...layers, ...Body.anatomy(true).layers]) {
   for (let j = 0; j < w.length; j += 8) {
     assert.ok(Math.max(w[j], w[j + 1], w[j + 2]) <= 16);
     assert.equal(w[j + 4] + w[j + 5] + w[j + 6], 255);
+    // No isolated hand muscle should be left behind as an arm swings.
+    const base = (j / 8) * 12,
+      x = l.vertices[base],
+      y = l.vertices[base + 1];
+    if (Math.abs(x) > 0.204 && y > 0.69 && y < 1.04) {
+      const joint = x < 0 ? 8 : 14;
+      assert.ok([0, 1, 2].some((k) => w[j + k] === joint && w[j + k + 4] > 30));
+    }
   }
 }
 

@@ -13730,33 +13730,33 @@ html[lang='ko'] .inspect-actions button {
 
 /* Overnight EEG and the body clock */
 @media (min-width: 681px) {
-  .wl-clock + .wl-grid {
+  .wl-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .wl-clock + .wl-grid .wl-visual {
+  .wl-grid .wl-visual {
     width: 44%;
     height: 70%;
   }
-  .wl-clock + .wl-grid .wl-detail {
+  .wl-grid .wl-detail {
     max-width: 98%;
     font-size: 12px;
   }
-  .wl-clock + .wl-grid .wl-signal {
+  .wl-grid .wl-signal {
     max-width: 70%;
   }
-  .wl-clock + .wl-grid .wl-title {
+  .wl-grid .wl-title {
     max-width: 100%;
     font-size: 15px;
   }
-  .wl-clock + .wl-grid kbd {
+  .wl-grid kbd {
     display: none;
   }
 }
 @media (min-width: 681px) and (max-width: 890px) {
-  .wl-clock + .wl-grid {
+  .wl-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .wl-clock + .wl-grid .wl-visual {
+  .wl-grid .wl-visual {
     width: 38%;
     height: 89%;
   }
@@ -14823,4 +14823,839 @@ html[lang='ko'] .inspect-actions button {
   .w-level-reading .w-study-stats b { font-size: 12px; }
   #hwm-world #w-studies :is(.w-level-age,.w-level-mode) button { flex: auto; padding-inline: 6px; }
   #hwm-world #w-studies:has(.w-level-mode) .w-study-table :is(td,th) { font-size: 11.5px; padding: 7px 3px; }
+}
+/* One stride, gait lab */
+#w-dialog.w-gait-dialog::backdrop {
+  backdrop-filter: none;
+  background: #030b15db;
+}
+.gt-stage,
+.gt-player,
+.gt-read {
+  contain: layout paint style;
+  isolation: isolate;
+}
+#gt-belt,
+#gt-model,
+#gt-guide {
+  will-change: transform;
+}
+#w-gait {
+  --glow: #76e5d2;
+  --rule: #253e4e;
+  --quiet: #9bb5c8;
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-areas: 'top top' 'stage read' 'player read';
+  grid-template-columns: minmax(0, 1fr) clamp(373px, 36vw, 449px);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: #091725;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  line-height: 1.5;
+}
+#w-gait [hidden] {
+  display: none;
+}
+#hwm-world #w-gait [data-gt] {
+  font-size: 12.5px;
+  line-height: 1.25;
+  min-height: 31px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  color: #b8cbd9;
+  gap: 5px;
+}
+#hwm-world #w-gait [data-gt]:not(:disabled):hover {
+  background: #223d4d;
+  color: #eff;
+}
+#hwm-world #w-gait [data-gt][aria-pressed='true'] {
+  color: #adffed;
+  background: #1c4549;
+}
+.gt-switch,
+.gt-top,
+.gt-speeds,
+.gt-views,
+.gt-player-line,
+.gt-player-line > div,
+.gt-bottom,
+.gt-replay,
+.gt-title,
+.gt-values,
+.gt-tools,
+.gt-steps,
+.gt-pair,
+.gt-opacity,
+.gt-scale,
+#gt-key,
+#gt-phases {
+  display: flex;
+  align-items: center;
+}
+.gt-switch,
+.gt-opacity,
+.gt-tools {
+  gap: 2px;
+  border: 1px solid #2c4252;
+  background: #0b1926de;
+  border-radius: 9px;
+  padding: 2px;
+}
+.gt-top {
+  grid-area: top;
+  gap: 18px;
+  padding: 10px 17px;
+  border-bottom: 1px solid var(--rule);
+  background: #0d1c2b;
+}
+.gt-speeds {
+  gap: 8px;
+  color: var(--quiet);
+}
+#hwm-world #w-gait [data-gt^='speed'] {
+  font-size: 14px;
+  min-width: 48px;
+  font-weight: 600;
+}
+#gt-cadence {
+  color: var(--quiet);
+  font-size: 12px;
+}
+#gt-cadence b {
+  color: #e2edf6;
+  font-size: 15px;
+  font-weight: 580;
+}
+.gt-layers {
+  margin-left: auto;
+}
+.gt-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  grid-area: stage;
+  background: radial-gradient(ellipse at 53% 50%, #19384a, #0e2334 48%, #071421 86%);
+}
+#gt-model,
+#gt-guide,
+#gt-belt {
+  display: block;
+  position: absolute;
+  inset: 0 0 45px;
+  width: 100%;
+  height: calc(100% - 45px);
+}
+#gt-guide,
+#gt-belt {
+  pointer-events: none;
+}
+#gt-model {
+  touch-action: none;
+  cursor: grab;
+}
+#gt-model:active {
+  cursor: grabbing;
+}
+#hwm-world #gt-model:focus-visible {
+  outline-offset: -3px;
+}
+.gt-tools {
+  flex-direction: column;
+  position: absolute;
+  top: 17px;
+  right: 17px;
+}
+#hwm-world #w-gait .gt-tools button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+.gt-bottom {
+  position: absolute;
+  bottom: 12px;
+  left: 17px;
+  right: 17px;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+.gt-bottom > * {
+  pointer-events: auto;
+}
+.gt-opacity {
+  padding: 7px 11px;
+  color: var(--quiet);
+  font-size: 11.5px;
+  gap: 8px;
+}
+#hwm-world #gt-opacity {
+  width: 78px;
+  min-height: 18px;
+  cursor: pointer;
+}
+#gt-opacity-label {
+  width: 32px;
+  text-align: right;
+}
+.gt-clock {
+  position: absolute;
+  left: 22px;
+  top: 20px;
+  display: grid;
+  pointer-events: none;
+  gap: 1px;
+}
+#gt-mode {
+  color: var(--quiet);
+  font-size: 12px;
+}
+#gt-percent {
+  font-size: clamp(24px, 2.4vw, 35px);
+  font-weight: 460;
+  letter-spacing: -0.045em;
+  line-height: 1.18;
+}
+.gt-steps {
+  margin-top: 9px;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 4px;
+}
+.gt-steps span {
+  color: #819aaf;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+}
+#gt-right {
+  --foot: #65e1cf;
+}
+#gt-left {
+  --foot: #ffb775;
+}
+.gt-steps span::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.gt-steps [data-on='true'] {
+  color: var(--foot);
+}
+.gt-steps [data-on='true']::before {
+  background: currentColor;
+  box-shadow: 0 0 9px currentColor;
+}
+.gt-player {
+  grid-area: player;
+  background: #0b1b2a;
+  border-top: 1px solid var(--rule);
+  padding: 11px 19px 12px;
+}
+.gt-player-line {
+  justify-content: space-between;
+  gap: 9px;
+}
+.gt-player-line > div:first-child {
+  gap: 4px;
+}
+#hwm-world #w-gait .gt-player-line button {
+  padding: 3px;
+  width: 38px;
+  min-height: 31px;
+}
+#hwm-world #w-gait .gt-player-line [data-gt='play'] {
+  color: #081a21;
+  background: #7be8d6;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+#gt-time {
+  font-size: 14px;
+  color: #c5d8e8;
+}
+.gt-track {
+  position: relative;
+  margin-top: 4px;
+}
+.gt-parts {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  top: calc(50% - 3px);
+  height: 6px;
+  background: linear-gradient(to right, #56b8af var(--stance), #335471 var(--stance));
+  pointer-events: none;
+  border-radius: 6px;
+}
+.gt-parts::after {
+  position: absolute;
+  content: '';
+  left: var(--stance);
+  top: -4px;
+  width: 1px;
+  height: 14px;
+  background: #7fa0b5;
+}
+#hwm-world #gt-phase {
+  display: block;
+  width: 100%;
+  position: relative;
+  margin: 0;
+  min-height: 26px;
+  appearance: none;
+  background: transparent;
+  padding: 0;
+  cursor: ew-resize;
+}
+#hwm-world #gt-phase::-webkit-slider-runnable-track {
+  background: transparent;
+}
+#gt-phase::-moz-range-track {
+  background: transparent;
+}
+#hwm-world #gt-phase::-webkit-slider-thumb {
+  margin-top: -5.5px;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #f0fffd;
+  border: 2px solid #7bdbce;
+  box-shadow: 0 1px 5px #020e19;
+}
+#gt-phase::-moz-range-thumb {
+  background: #f0fffd;
+  border: 2px solid #7bdbce;
+  border-radius: 50%;
+}
+#gt-phases {
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--quiet);
+}
+#gt-phases span:first-child {
+  color: #79d5c7;
+}
+.gt-read {
+  grid-area: read;
+  display: flex;
+  flex-direction: column;
+  background: #0d1c2b;
+  min-height: 0;
+  min-width: 0;
+  border-left: 1px solid var(--rule);
+}
+.gt-scroll {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 20px 15px;
+  min-height: 0;
+  scrollbar-color: #30495d transparent;
+  scrollbar-width: thin;
+}
+.gt-tabs {
+  flex-shrink: 0;
+  margin: 15px 17px 11px;
+  justify-content: space-between;
+}
+#hwm-world #w-gait .gt-tabs button {
+  flex: 1 1 auto;
+  padding: 6px 8px;
+}
+.gt-title,
+.gt-values,
+.gt-replay,
+.gt-pair {
+  justify-content: space-between;
+  gap: 7px;
+}
+.gt-title {
+  min-height: 52px;
+}
+#hwm-world #w-gait h3 {
+  font-size: 17px;
+  font-weight: 590;
+  line-height: 1.28;
+  color: #f0f5fa;
+  margin: 2px 0;
+}
+.gt-kicker {
+  font-size: 11.5px;
+  color: var(--quiet);
+  line-height: 1.45;
+}
+#hwm-world #w-gait .gt-sides button {
+  padding: 4px 9px;
+  min-height: 26px;
+}
+#hwm-world #w-gait [data-gt='limb1'][aria-pressed='true'] {
+  background: #594032;
+  color: #ffce9e;
+}
+.gt-values {
+  margin: 4px 0 6px;
+  align-items: baseline;
+}
+#gt-number {
+  font-weight: 520;
+  font-size: 30px;
+  line-height: 1.27;
+  letter-spacing: -0.04em;
+  color: var(--tone);
+}
+#gt-unit {
+  font-size: 13px;
+  color: #c1d1dd;
+}
+#gt-range {
+  color: #b2c9d8;
+  font-size: 12.5px;
+}
+#gt-range::before {
+  content: 'IQR';
+  font-size: 10px;
+  color: var(--quiet);
+  margin-right: 6px;
+}
+#gt-plot {
+  width: 100%;
+  aspect-ratio: 388 / 154;
+  cursor: crosshair;
+  touch-action: none;
+}
+#gt-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#gt-key {
+  margin: 5px 0 12px;
+  gap: 15px;
+  font-size: 11.5px;
+  color: #a7becf;
+}
+#gt-key span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#gt-key span::before {
+  content: '';
+  width: 14px;
+  border-top: 2px solid var(--tone);
+}
+#gt-key span:nth-child(2)::before {
+  border-top: 2px dashed var(--other);
+}
+#gt-key span:last-child::before {
+  border: 0;
+  background: var(--tone);
+  opacity: 0.38;
+  height: 8px;
+  border-radius: 2px;
+}
+
+#gt-choices {
+  display: grid;
+  gap: 2px;
+  border-top: 1px solid var(--rule);
+  padding-top: 8px;
+}
+#hwm-world #gt-choices > button {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) minmax(50px, 21%) 45px;
+  gap: 8px;
+  justify-content: stretch;
+  min-height: 35px;
+  text-align: left;
+  font-size: 13px;
+  padding: 5px 10px;
+}
+#hwm-world #gt-choices > button[aria-pressed='true'] {
+  background: #1c3547;
+  color: white;
+}
+#gt-choices > button i {
+  background: var(--tone);
+  box-shadow: 0 0 6px #0b1524;
+  border-radius: 50%;
+  width: 9px;
+  height: 9px;
+}
+#gt-choices > button svg {
+  width: 100%;
+  height: 21px;
+  color: #92b2c6;
+}
+#gt-choices > button[aria-pressed='true'] svg {
+  color: var(--glow);
+}
+#gt-choices > button b {
+  font-weight: 520;
+  text-align: right;
+  color: #e0edf4;
+}
+#gt-details,
+#gt-proof {
+  font-size: 12.5px;
+  color: #adc4d5;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+#gt-proof h4 {
+  margin: 16px 0 6px;
+  color: #dce7f1;
+  font-size: 13.5px;
+}
+#hwm-world #w-gait p {
+  font-size: 12.5px;
+  line-height: 1.58;
+  margin: 8px 0;
+  color: #abc1d3;
+  word-break: keep-all;
+}
+#hwm-world #w-gait p.gt-warning {
+  color: #ffc992;
+}
+.gt-scale {
+  color: #a6bdcd;
+  font-size: 11px;
+  margin: 10px 0 5px;
+  gap: 6px;
+}
+.gt-scale i {
+  height: 5px;
+  width: 90px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #1b3e5d 5%, #17dbcc 56%, #ffb23a 95%);
+}
+.gt-scale span:last-child {
+  margin-left: auto;
+}
+.gt-pair {
+  font-size: 12px;
+  padding: 5px 0;
+  align-items: baseline;
+}
+.gt-pair b {
+  color: #e5f2f9;
+  font-weight: 510;
+  white-space: nowrap;
+}
+.gt-check {
+  border-bottom: 1px solid var(--rule);
+  padding: 6px 0;
+}
+.gt-check strong {
+  font-weight: 550;
+  color: #a4eee2;
+}
+#hwm-world #w-gait #gt-details button,
+#hwm-world #w-gait .gt-export {
+  font-size: 12px;
+  padding: 6px 8px;
+  min-height: 31px;
+  color: #8ad9d1;
+}
+.gt-replay {
+  background: #102333;
+  border-top: 1px solid var(--rule);
+  padding: 12px 17px;
+  flex-shrink: 0;
+}
+#gt-again b,
+#gt-again small {
+  display: block;
+}
+#gt-again b {
+  font-size: 12px;
+  font-weight: 520;
+}
+#gt-again small {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--quiet);
+}
+#hwm-world #w-gait [data-w='gait-replay'] {
+  padding: 9px 12px;
+  font-size: 12.5px;
+}
+.gt-both {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+#hwm-world #w-gait .gt-both button {
+  background: #132838;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  min-height: 57px;
+  text-align: start;
+  font-size: 12px;
+}
+.gt-both strong {
+  color: #edf8fc;
+  font-size: 16px;
+  font-weight: 520;
+}
+.gt-bar,
+.gt-bar i {
+  height: 5px;
+  border-radius: 5px;
+  background: #263c4d;
+  display: block;
+}
+.gt-bar {
+  grid-column: span 2;
+}
+.gt-bar i {
+  background: var(--tone);
+}
+@media (max-width: 1024px) {
+  #gt-cadence span {
+    display: none;
+  }
+  .gt-top {
+    padding: 9px 11px;
+    gap: 12px;
+  }
+  .gt-clock {
+    left: 13px;
+    top: 12px;
+  }
+  .gt-tools {
+    top: 12px;
+    right: 13px;
+  }
+  .gt-bottom {
+    left: 10px;
+    right: 10px;
+  }
+  #hwm-world #w-gait [data-gt] {
+    padding: 6px 8px;
+  }
+  #hwm-world #gt-opacity {
+    width: 55px;
+  }
+  .gt-player {
+    padding: 8px 12px;
+  }
+  .gt-scroll {
+    padding: 0 13px 12px;
+  }
+  .gt-tabs {
+    margin: 11px 13px;
+  }
+  #hwm-world #gt-choices > button {
+    font-size: 12.5px;
+    gap: 6px;
+    padding: 4px 6px;
+  }
+}
+@media (max-width: 806px), (max-height: 605px) {
+  #hwm-world #w-dialog.w-gait-dialog {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: none;
+  }
+  #hwm-world .w-gait-dialog .w-dialog-body {
+    overflow: auto;
+  }
+  #w-gait {
+    flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'top' 'stage' 'player' 'read';
+    grid-template-rows: auto clamp(262px, 39dvh, 425px) auto auto;
+    min-height: max-content;
+  }
+  .w-gait-dialog .w-dialog-head {
+    padding-block: 6px;
+  }
+  .gt-read {
+    border-top: 1px solid var(--rule);
+    border-left: 0;
+  }
+  .gt-scroll {
+    overflow: visible;
+    padding: 0 18px 12px;
+  }
+  #gt-plot {
+    max-height: 192px;
+  }
+  .gt-tabs {
+    margin-inline: 16px;
+  }
+  .gt-title {
+    min-height: 43px;
+  }
+  .gt-values {
+    margin: 0 0 3px;
+  }
+  #gt-number {
+    font-size: 25px;
+  }
+  .gt-bottom {
+    bottom: 7px;
+  }
+  #gt-model,
+  #gt-belt,
+  #gt-guide {
+    height: calc(100% - 37px);
+  }
+  .gt-player {
+    padding-block: 7px;
+  }
+  #gt-time {
+    font-size: 12px;
+  }
+  .gt-track {
+    margin: 0;
+  }
+  .gt-switch,
+  .gt-opacity {
+    padding: 1px;
+  }
+  #hwm-world #w-gait [data-gt] {
+    min-height: 29px;
+    padding: 5px 9px;
+  }
+  .gt-opacity {
+    min-height: 33px;
+    padding-inline: 8px;
+  }
+  #hwm-world #w-gait .gt-player-line button {
+    width: 32px;
+    min-height: 29px;
+  }
+  #hwm-world #w-gait .gt-player-line [data-gt='play'] {
+    width: 34px;
+    height: 34px;
+  }
+  #gt-phases {
+    font-size: 11px;
+  }
+}
+@media (max-width: 690px) {
+  .gt-top {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 5px;
+    padding: 7px 12px;
+  }
+  .gt-layers {
+    grid-column: 1/-1;
+    width: 100%;
+  }
+  #hwm-world #w-gait .gt-layers button {
+    flex: auto;
+  }
+  #gt-cadence {
+    margin-left: auto;
+    text-align: right;
+  }
+  #hwm-world #w-gait [data-gt^='speed'] {
+    min-width: 42px;
+    font-size: 13px;
+  }
+  .gt-steps span,
+  #gt-mode {
+    font-size: 11px;
+  }
+  .gt-steps {
+    gap: 3px;
+    margin-top: 6px;
+  }
+  #hwm-world #w-gait .gt-tools button {
+    width: 30px;
+    height: 30px;
+  }
+  .gt-title {
+    gap: 4px;
+  }
+  #hwm-world #w-gait h3 {
+    font-size: 16px;
+  }
+  #gt-key {
+    margin: 5px 0 9px;
+  }
+  .gt-scroll {
+    padding-inline: 14px;
+  }
+  .gt-player-line {
+    gap: 5px;
+  }
+}
+@media (max-width: 375px) {
+  #hwm-world #w-gait [data-gt] {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  #gt-opacity-label {
+    display: none;
+  }
+  #gt-time {
+    font-size: 11px;
+  }
+  .gt-player {
+    padding-inline: 9px;
+  }
+  #hwm-world #w-gait .gt-player-line button {
+    width: 27px;
+  }
+  #hwm-world #w-gait .gt-tabs button {
+    padding-inline: 4px;
+  }
+  #hwm-world #w-gait [data-gt^='speed'] {
+    min-width: 38px;
+  }
+  .gt-tabs {
+    margin-inline: 10px;
+  }
+  .gt-replay {
+    padding-inline: 10px;
+  }
+  .gt-scroll {
+    padding-inline: 10px;
+  }
+  #gt-key {
+    gap: 10px;
+  }
+}
+
+#gt-mismatch,
+.gt-independent {
+  font-size: 12px;
+  color: #ffcd99;
+  margin: 3px 0 9px;
+  line-height: 1.5;
+}
+#gt-mismatch {
+  border-left: 2px solid #cb976b;
+  padding-left: 9px;
+}
+.gt-independent {
+  display: none;
+}
+.gt-force .gt-independent {
+  display: block;
+}
+#hwm-world #w-dialog.w-gait-dialog.gt-playing {
+  box-shadow: none;
+}
+#w-dialog.w-gait-dialog.gt-playing::backdrop {
+  background: #050e17;
+}
+.gt-playing :is(.gt-clock, .gt-views, .gt-player, .gt-tools, .gt-opacity, .gt-read) {
+  will-change: transform;
 }

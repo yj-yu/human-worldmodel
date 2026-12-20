@@ -41,9 +41,41 @@ Swap interchanges A and B. **Keep A/B** retains A while editing B again. **Apply
 
 ### Switching experiments
 
-Use **3D labs** (`K`) to scrub the shared body clock. Stroke volume, tidal volume, residual gut carbohydrate and sleep pressure update with the current run. The difference below each estimate uses the same event or profile comparison as the body. The three organ views use the selected minute, as does the Scenario tab for sleep. In the bottom row the arch, cycling and skin experiments retain their study clocks and groups. Select the grid icon in a lab to reopen this selector. The shortcuts H, B, D, N, A, T and M also work from the selector.
+Use **3D labs** (`K`) to scrub the shared body clock. Stroke volume, tidal volume, residual gut carbohydrate and sleep pressure update with the current run. The difference below each estimate uses the same event or profile comparison as the body. The three organ views use the selected minute, as does the Scenario tab for sleep. In the bottom row the gait, arch, cycling and skin experiments retain their study clocks and groups. Select the grid icon in a lab to reopen this selector. The shortcuts H, B, D, N, G, A, T and M also work from the selector.
 
-The thumbnails use the same local meshes and shading code as the experiments. They are static reference renders, laid out separately from the active values. To update all seven, run `python tools/pages/render_labs.py --chromium /usr/bin/chromium` with Playwright and WebGL 2. The authoring script builds a synthetic, network-isolated page. No website, model download or personal record is needed.
+The thumbnails use the same local meshes and shading code as the experiments. They are static reference renders, laid out separately from the active values. To update all eight, run `python tools/pages/render_labs.py --chromium /usr/bin/chromium` with Playwright and WebGL 2. The authoring script builds a synthetic, network-isolated page. No website, model download or personal record is needed.
+
+### One walking stride
+
+Press **G**, choose **Gait cycle**, or type “show the left knee angle
+at 1.8 km/h”. A viewing request keeps the current schedule. Include
+a duration in a walking prompt to apply it to the simulation first.
+The lab uses three measured belt speeds (1.8, 2.7 and 3.6 km/h).
+For other inputs the closest measured speed opens with a notice.
+**Walk 5 min** replaces the current plan with a walk at the selected
+speed and compares it with rest. **Undo** restores the plan. The
+simulation uses the current profile. Changing height changes its
+estimated cadence. The study curves and the geometry keep their own
+reference scales.
+
+The loop runs from one right foot contact to the next. Play, scrub
+the plot, advance one percentage point or step through the range with
+the arrow keys. Select an instrumented muscle, switch sides or switch
+between five surface views. The joint view shows an ankle trail and
+the positions of the displayed joints. Drag to orbit, pinch or scroll
+to zoom, shift-drag to pan, and press 0 over the stage to reset the
+camera. On software rendering systems, pausing restores full detail.
+
+The graph compares sides with an interquartile band for the selected
+side. Each participant contributes one profile per speed. The EMG
+surface colour is relative to each recording's own 95th percentile
+mean absolute voltage. It does not quantify muscle force. Angles and
+vertical ground reaction forces are means. The treadmill belts had
+their own time origin. Comparing phase percentages cannot resolve
+delays between forces and motion or electrical signals. The CSV contains
+2,000 group summaries per speed across 12 EMG, six joint and two force
+channels, with separate phase origins, units, sample counts and credit.
+See [recordings, timing checks and 3D assumptions](../tools/evidence/GAIT.md).
 
 ### Sleep and EEG
 

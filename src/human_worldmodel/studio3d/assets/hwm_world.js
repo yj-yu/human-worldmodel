@@ -273,6 +273,7 @@
       ${k === 'glucose' ? btn('meal-walk', t('식후 걷기 실험에서 혈당 차이와 오차 보기', 'Compare walking trials and errors'), icon('meal', 16) + '<span>' + t('식후 걷기', 'After breakfast') + '</span><b>' + t('6가지 식사', '6 comparisons') + '</b>' + icon('right', 14), 'w-lv-open w-meal-link') : ''}
       ${['breaths', 'ventilation', 'tidal', 'oxygen'].includes(k) ? btn('lung-lab', t('폐의 호흡 운동을 3D로 보기 (B)', '3D lung movement (B)'), icon('lungs', 16) + '<span>' + t('폐와 호흡', 'Lung movement') + '</span><b>' + t('3D 확대', '3D view') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
       ${['hr', 'stroke', 'flow', 'o2Pulse'].includes(k) ? btn('lv-lab', t('좌심실의 박동을 3D로 보기 (H)', '3D ventricular beat (H)'), icon('pulse', 16) + '<span>' + t('좌심실 박동', 'Ventricular beat') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
+      ${['steps', 'stepRate'].includes(k) ? btn('gait-lab', t('보행 주기와 근전도 (G)', 'Gait cycle and EMG (G)'), icon('walk', 16) + '<span>' + t('3D 보행 주기', '3D gait cycle') + '</span><b>' + t('근전도 · 관절각', 'EMG · angles') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['steps', 'stepRate'].includes(k) ? btn('evidence', t('평지 걷기 실측과 오차', 'Level walking data and errors'), '<span>' + t('걸음 수 실측과 오차', 'Step data & errors') + '</span><b>CADENCE</b>' + icon('more', 14), 'w-bp-note') : ''}
       ${k === 'sbp' ? btn('evidence', pressureNote, '<span>' + pressureNote + '</span><b>MAE 13.2 mmHg</b>' + icon('more', 14), 'w-bp-note') : ''}
       ${['evap', 'ceiling', 'sweat', 'sweatRate'].includes(k) ? (big ? '<div data-thermal="full"></div>' : btn('heat-chart', t('열 균형 보기', 'Show heat balance'), '<div data-thermal="summary"></div>', 'w-thermal')) : ''}`;
@@ -976,6 +977,7 @@
       else if (plan.inspect != null) setTime(plan.inspect);
       query(host, '.w-left').scrollTop = 0;
       if (compact.matches) tab('results');
+      if (plan.view === 'gait-lab') return panels.open(plan.view, plan.panel);
       if (plan.view === 'sleep-lab') return panels.open(plan.view, 'scenario');
       if (['lv-lab', 'lung-lab', 'gastric-lab'].includes(plan.view)) return panels.open(plan.view);
       const amount = st.events.length;
@@ -1007,7 +1009,7 @@
         const plan = useDemo ? S.ScenarioPrompt.parse(text, options) : await pack.analyze(text, options);
         if (!st.active || token !== revision || (!useDemo && text !== $('prompt').value)) return;
         if (!plan.ok) return message(errorText(plan.error, st.l));
-        if (plan.keep && ['lv-lab', 'lung-lab', 'gastric-lab', 'sleep-lab'].includes(plan.view)) {
+        if (plan.keep && ['lv-lab', 'lung-lab', 'gastric-lab', 'sleep-lab', 'gait-lab'].includes(plan.view)) {
           $('prompt').value = '';
           return panels.open(plan.view, plan.panel);
         }

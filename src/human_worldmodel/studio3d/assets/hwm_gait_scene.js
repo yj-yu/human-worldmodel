@@ -1,0 +1,297 @@
+/* Projection-space guides for the treadmill. The skin, soft tissue,
+ * bones and electrodes share one camera. Force has a separate clock. */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio,
+    R = S.GaitRig,
+    B = S.Body;
+  const clip = (n, l, h) => Math.max(l, Math.min(h, n));
+  const presets = [
+    [0.09, 1, 0.61, 0, 0, 0, 0, 0],
+    [0.93, 0.06, 0.05, 0, 0, 0, 0, 0],
+    [0.04, 1, 0.57, 0, 0, 0, 0, 0],
+    [0, 0, 1, 0, 0, 0, 0, 0],
+    [0.18, 0.21, 0.845, 0.18, 0.52, 0.81, 0.87, 0.75],
+  ];
+  const hues = ['#5de7da', '#ffb775'];
+  const rateColor = (x) =>
+    'rgb(' +
+    R.tint(x)
+      .map((n) => Math.round(n * 255))
+      .join(',') +
+    ')';
+  const rigAngle = (side, back) => (side ? 1 : -1) * (back ? 2.28 : 1.18);
+  function size(canvas, width, height) {
+    const scale = Math.min(2, root.devicePixelRatio || 1),
+      w = Math.round(width * scale),
+      h = Math.round(height * scale);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    return ctx;
+  }
+  function path(c, arr, color, thickness = 1, fill = false) {
+    c.beginPath();
+    arr.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    if (fill) {
+      c.fillStyle = color;
+      c.fill();
+      return;
+    }
+    c.strokeStyle = color;
+    c.lineWidth = thickness;
+    c.stroke();
+  }
+  function circle(c, [x, y], r, fill, stroke = '', w = 1) {
+    c.beginPath();
+    c.arc(x, y, r, 0, 2 * Math.PI);
+    if (fill) {
+      c.fillStyle = fill;
+      c.fill();
+    }
+    if (stroke) {
+      c.lineWidth = w;
+      c.strokeStyle = stroke;
+      c.stroke();
+    }
+  }
+  function treadmill(canvas, projection, pose, group, phase) {
+    const { width, height, scale, project } = projection;
+    const c = size(canvas, width, height);
+    const pt = (x, z) => project([x, 0, z]);
+    const span = Math.max(1.1, width / scale);
+    const shift = R.loop(phase) * 0.01 * (120 / group.motion.cadence) * (group.speed / 3.6);
+    // Space the belt marks by an integer fraction of the stride so the
+    // trailing and leading edges match at the loop boundary.
+    const pitch = ((120 / group.motion.cadence) * (group.speed / 3.6)) / 8;
+    const ends = (x) => [pt(x, -span), pt(x, span)];
+    const fade = c.createLinearGradient(0, 0, width, 0);
+    for (const [p, a] of [
+      [0, 0.02],
+      [0.24, 0.44],
+      [0.51, 0.73],
+      [0.76, 0.44],
+      [1, 0.02],
+    ])
+      fade.addColorStop(p, 'rgba(76,140,161,' + a + ')');
+    c.globalAlpha = 0.16;
+    path(c, [pt(-0.32, -span), pt(0.32, -span), pt(0.32, span), pt(-0.32, span)], fade, 1, true);
+    c.globalAlpha = 0.48;
+    for (let n = -Math.ceil(span / pitch); n <= Math.ceil(span / pitch); n++) {
+      const z = n * pitch - (shift % pitch);
+      path(c, [pt(-0.32, z), pt(0.32, z)], fade, 0.8);
+      for (const sign of [-1, 1]) path(c, [pt(sign * 0.32, z), pt(sign * 0.36, z)], fade, 1.3);
+    }
+    for (const x of [-0.32, 0, 0.32]) path(c, ends(x), fade, x === 0 ? 0.75 : 1.25);
+    c.globalAlpha = 1;
+    for (const [i, m] of pose.markers.entries()) {
+      const [x, y] = m.contact,
+        z = 0.48 * m.ankle[2] + 0.52 * m.ball[2];
+      const a = pt(x, z),
+        head = pt(x, z + 0.14),
+        theta = Math.atan2(head[1] - a[1], head[0] - a[0]);
+      c.save();
+      c.translate(a[0], a[1]);
+      c.rotate(theta);
+      c.scale(0.19 * scale * Math.max(0.47, Math.abs(projection.m[6])), Math.max(5, 0.033 * scale));
+      const shade = c.createRadialGradient(0, 0, 0.08, 0, 0, 1);
+      shade.addColorStop(0, '#000a');
+      shade.addColorStop(1, '#0000');
+      c.fillStyle = shade;
+      c.fillRect(-1, -1, 2, 2);
+      c.restore();
+      if (!m.stance || y > 0.003) continue;
+      const q = pt(x, m.contact[2]),
+        color = hues[i];
+      const glow = c.createRadialGradient(q[0], q[1], 0, q[0], q[1], 0.083 * scale);
+      glow.addColorStop(0, color + '79');
+      glow.addColorStop(1, color + '00');
+      circle(c, q, 0.083 * scale, glow);
+      path(c, [pt(x, m.contact[2] - 0.048), pt(x, m.contact[2] + 0.048)], color, 2.2);
+    }
+  }
+  function joints(ctx, projection, m, color, highlight) {
+    const { project } = projection;
+    const p = [m.hip, m.knee, m.ankle, m.ball].map(project);
+    ctx.lineCap = 'round';
+    path(ctx, p, '#081622b9', 4);
+    path(ctx, p, color + 'c9', 1.5);
+    p.forEach((q, i) => circle(ctx, q, i === highlight ? 5 : 3, '#071323', color, i === highlight ? 2 : 1.15));
+  }
+  function nameplate(ctx, projection, anchor, caption, accent, offset) {
+    const [x, y] = anchor,
+      { width: w, height: h } = projection;
+    if (x < 0 || x > w || y < 0 || y > h) return;
+    const font = h < 370 ? 11 : 12;
+    ctx.font = '600 ' + font + 'px system-ui, sans-serif';
+    const span = Math.ceil(ctx.measureText(caption).width) + 17;
+    // Keep callouts out of the phase readout and camera controls.
+    // Reserve one side throughout a stride so labels do not flicker
+    // between edges when a muscle crosses the centre line.
+    const narrow = w < 450;
+    const left = x > span + 47 || w - x < span + 47;
+    const side = left ? -1 : 1;
+    const a = left ? 14 : w - span - 14;
+    const b = clip(y + offset, left ? (narrow ? 120 : 141) : narrow ? 169 : 194, h - 24);
+    const end = a + (left ? span : 0);
+    if (Math.abs(x - end) > 22 || Math.abs(y - b) > 28) {
+      path(ctx, [anchor, [end - side * 12, b], [end, b]], '#05111dbd', 3);
+      path(ctx, [anchor, [end - side * 12, b], [end, b]], accent, 1);
+      ctx.fillStyle = '#0a1a27ec';
+      ctx.strokeStyle = accent + '89';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(a, b - 12, span, 24, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#f2fafb';
+      ctx.fillText(caption, a + span / 2, b + 0.4);
+    }
+    circle(ctx, anchor, 6.5, '#06192589', accent, 1.2);
+    circle(ctx, anchor, 2.4, '#fff');
+  }
+  function guides(canvas, s, projection, pose) {
+    const { project, width, height } = projection;
+    const c = size(canvas, width, height);
+    if (!s.guide) return;
+    const m = pose.markers[s.side],
+      accent = hues[s.side];
+    if (s.tab === 1 || s.mode === 3) {
+      const trail = R.compile(s.group).map((f) => project(f.markers[s.side].ankle));
+      c.setLineDash([2, 4]);
+      path(c, [...trail, trail[0]], accent + 'a6', 1.45);
+      c.setLineDash([]);
+      joints(c, projection, m, accent, s.tab === 1 ? s.joint : -1);
+    }
+    if (s.tab === 1) {
+      const key = ['hip', 'knee', 'ankle'][s.joint];
+      nameplate(c, projection, project(m[key]), s.caption, accent, -32);
+    } else if (s.tab === 0) {
+      nameplate(c, projection, project(R.landmark(s.channel, pose)), s.caption, accent, -26);
+    }
+  }
+  function create(node, st, change, select, signal) {
+    const stage = node.querySelector('#gt-model');
+    const floor = node.querySelector('#gt-belt'),
+      guide = node.querySelector('#gt-guide');
+    const body = B.create(stage, { rig: R, motionPixels: 157000, pixels: 803000 });
+    stage.dataset.renderer = body.info().backend;
+    function initial() {
+      return { yaw: rigAngle(st.side, st.tab === 0 && st.muscle >= 3), pitch: -0.11, zoom: 0.94, x: 0, y: 0.009 };
+    }
+    let view = initial(),
+      projection;
+    function draw(moving) {
+      const pose = R.frame(st.group, st.phase);
+      pose.activity = st.mode === 0;
+      const levels = presets[st.mode].slice();
+      const layers = [0, 1, 1, 2, 0];
+      levels[layers[st.mode]] *= st.opacity;
+      projection = body.draw(view, { pose, levels, reveal: false }, moving);
+      if (!projection) return;
+      treadmill(floor, projection, pose, st.group, st.phase);
+      guides(guide, st, projection, pose);
+    }
+    function zoom(n, px = stage.clientWidth * 0.5, py = stage.clientHeight * 0.5) {
+      const z = clip(view.zoom * n, 0.66, 4.4);
+      if (projection && z !== view.zoom) {
+        const d = (1 - view.zoom / z) / projection.scale;
+        view.x = clip(view.x - (px - stage.clientWidth * 0.5) * d, -0.48, 0.48);
+        view.y = clip(view.y + (py - stage.clientHeight * 0.5) * d, -0.84, 0.85);
+      }
+      view.zoom = z;
+      change(true);
+    }
+    const rotate = (a, b) => {
+      view.yaw += a;
+      view.pitch = clip(view.pitch + b, -0.96, 0.86);
+      change(true);
+    };
+    function adjust(k) {
+      if (k === 'in' || k === 'out')
+        return zoom(k === 'in' ? 1.22 : 1 / 1.22, stage.clientWidth / 2, stage.clientHeight * 0.71);
+      if (k === 'legs') view = { ...view, zoom: 1.79, y: 0.38, x: 0, pitch: -0.07 };
+      if (k === 'home') view = initial();
+      if (k === 'side') view.yaw = (st.side ? 1 : -1) * Math.PI * 0.5;
+      if (k === 'front') view.yaw = 0;
+      if (k === 'back') view.yaw = Math.PI;
+      if (k === 'face') view.yaw = initial().yaw;
+      change(true);
+    }
+    const on = (event, listener, options = {}) => stage.addEventListener(event, listener, { signal, ...options });
+    const pointers = new Map();
+    const separation = () => {
+      const [a, b] = pointers.values();
+      return Math.hypot(b.x - a.x, b.y - a.y);
+    };
+    let down = null;
+    on('pointerdown', (e) => {
+      if (e.button !== 0 && e.button !== 2) return;
+      stage.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      down = pointers.size === 1 ? { x: e.clientX, y: e.clientY, pan: e.shiftKey || e.button === 2 } : null;
+    });
+    on('pointermove', (e) => {
+      const p = pointers.get(e.pointerId);
+      if (!p) return;
+      const dx = e.clientX - p.x,
+        dy = e.clientY - p.y;
+      const dist = pointers.size === 2 ? separation() : 0;
+      Object.assign(p, { x: e.clientX, y: e.clientY });
+      if (dist > 3) {
+        const [a, b] = pointers.values(),
+          r = stage.getBoundingClientRect();
+        zoom(separation() / dist, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+      } else if (down?.pan) {
+        view.x = clip(view.x + dx / (projection?.scale || 400), -0.48, 0.48);
+        view.y = clip(view.y - dy / (projection?.scale || 400), -0.84, 0.85);
+        change(true);
+      } else rotate(-dx * 0.009, -dy * 0.007);
+      if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) down.moved = true;
+    });
+    on('lostpointercapture', (e) => pointers.delete(e.pointerId));
+    on('pointercancel', (e) => {
+      pointers.delete(e.pointerId);
+      down = null;
+    });
+    on('pointerup', (e) => {
+      if (!pointers.delete(e.pointerId)) return;
+      if (!pointers.size && down && !down.moved && !down.pan) {
+        const r = stage.getBoundingClientRect();
+        const part = body.pick(e.clientX - r.left, e.clientY - r.top);
+        const index = R.parts.indexOf(part?.key);
+        if (index >= 0) select(index);
+      }
+      down = null;
+    });
+    on('contextmenu', (e) => e.preventDefault());
+    on(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const r = stage.getBoundingClientRect();
+        zoom(Math.exp(-clip(e.deltaY, -130, 130) * 0.0016), e.clientX - r.left, e.clientY - r.top);
+      },
+      { passive: false },
+    );
+    on('keydown', (e) => {
+      if (e.key === 'ArrowRight') rotate(0.15, 0);
+      else if (e.key === 'ArrowLeft') rotate(-0.15, 0);
+      else if (e.key === 'ArrowDown') rotate(0, 0.11);
+      else if (e.key === 'ArrowUp') rotate(0, -0.11);
+      else if (e.key === '+' || e.key === '=') adjust('in');
+      else if (e.key === '-') adjust('out');
+      else if (e.key === '0') adjust('home');
+      else return;
+      e.preventDefault();
+    });
+    return { draw, adjust, info: body.info, dispose: body.dispose };
+  }
+  S.GaitScene = Object.freeze({ create, rateColor, hues });
+})(globalThis);
