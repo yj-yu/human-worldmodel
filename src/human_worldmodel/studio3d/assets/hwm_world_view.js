@@ -64,6 +64,7 @@
     lungs:
       'M12 2v8m-5 3 5-4 5 4M9 6C6 5 2 13 2 18q0 4 5 2l2-1q1-1 1-4V7zM15 6c3-1 7 7 7 12q0 4-5 2l-2-1q-1-1-1-4V7z',
     water: 'M12 2Q5 11 5 15a7 7 0 0 0 14 0q0-4-7-13z',
+    void: 'M8 2v4M16 2v4M8 6C0 7 2 18 10 18h4C22 18 24 7 16 6M5 11q3-2 7 0t7 0M12 18v4',
     coffee: 'M4 8h13v5q0 6-6.5 6T4 13zM17 9h1a3 3 0 0 1 0 6h-1M5 22h12M8 2v3m5-3v3',
     sleep: 'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',
     stress: 'M4 13a8 8 0 1 1 16 0M12 13l4-6M6 18h12',
@@ -109,6 +110,7 @@
     evap: pair('증발 냉각 필요량', 'Cooling demand'),
     ceiling: pair('증발 냉각 한도', 'Cooling limit'),
     meal: pair('탄수화물', 'Carbohydrate'),
+    void: pair('배뇨', 'Void'),
     protein: pair('단백질', 'Protein'),
     fat: pair('지방', 'Fat'),
     fiber: pair('식이섬유', 'Fiber'),
@@ -353,6 +355,7 @@
     lift: 'hr',
     water: 'water',
     coffee: 'caffeine',
+    void: 'diuresis',
     sleep: 'pressure',
     heat: 'evap',
     stress: 'hr',

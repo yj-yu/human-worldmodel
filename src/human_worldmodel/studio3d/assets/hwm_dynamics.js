@@ -28,6 +28,58 @@
     caffeineHalf: range(3, 8, 5, 'h', 0.1),
     caffeineRate: range(1.5, 10, 2.2, '/h', 0.1),
   };
+  // Absolute bilateral filtration (not standardized per body surface area).
+  // Coupling is enabled only by an explicit renal profile. Historical trials
+  // retain the old high-glucose sink. See tools/evidence/RENAL_GLUCOSE.md.
+  const renalLimits = {
+    filtration: range(55, 180, 120, 'mL/min'),
+    threshold: range(135, 230, 190, 'mg/dL'),
+    trace: range(0, 0.12, 0.03, '%', 0.01),
+    background: range(0.2, 3, 0.8, 'mL/min', 0.05),
+    delay: range(0, 15, 5, 'min'),
+    initial: range(0, 600, 100, 'mL', 5),
+    concentration: range(0, 5000, undefined, 'mg/dL', 0.1),
+  };
+  function kidney(input = {}) {
+    if (
+      !input ||
+      typeof input !== 'object' ||
+      Array.isArray(input) ||
+      Object.keys(input).some((k) => !Object.hasOwn(renalLimits, k))
+    )
+      throw new RangeError('renal');
+    const params = {};
+    for (const [key, limits] of Object.entries(renalLimits)) {
+      const value = Object.hasOwn(input, key) ? input[key] : limits.value;
+      if (key === 'concentration' && value === undefined) continue;
+      if (!within(value, limits) || (key === 'delay' && !Number.isInteger(value))) throw new RangeError(key);
+      params[key] = value;
+    }
+    return params;
+  }
+  // Mean saturation concentration from two group means, not an estimate
+  // of a particular individual's transport maximum. Assume a uniform
+  // spread of saturation concentrations and integrate the overflow.
+  const meanSaturation = (337 * 100) / 139;
+  function escape(g, { threshold, trace }) {
+    const width = 2 * (meanSaturation - threshold);
+    const rise = positive(g - threshold);
+    const spill = rise < width ? (rise * rise) / (2 * width) : g - meanSaturation;
+    return spill + (trace / 100) * (g - spill);
+  }
+  function filtrationAt(g, input) {
+    if (!Number.isFinite(g) || g < 0) throw new RangeError('glucose');
+    const params = kidney(input),
+      flow = params.filtration / 100;
+    const filtered = g * flow,
+      excreted = escape(g, params) * flow;
+    return {
+      filtered,
+      excreted,
+      reabsorbed: filtered - excreted,
+      maximum: (1 - params.trace / 100) * flow * meanSaturation,
+    };
+  }
   const ingredients = {
     protein: range(0, 120, 0, 'g', 0.5),
     fat: range(0, 90, 0, 'g', 0.5),
@@ -52,7 +104,7 @@
     active: range(2, 100, 20, '/min', 0.1),
   };
   const events = {
-    meal: range(1, 160, 60, 'g'),
+    meal: range(1, 360, 60, 'g'),
     walk: { ...range(1.6, 6.5, 4.8, 'km/h', 0.1), duration: 30, exercise: true },
     run: { ...range(6, 20, 9, 'km/h', 0.1), duration: 30, exercise: true },
     cycle: { ...range(8, 38, 18, 'km/h', 0.1), duration: 40, exercise: true },
@@ -63,6 +115,7 @@
     sleep: range(0, 12, 8, 'h', 0.1),
     stress: { ...range(1, 10, 6, '/10'), duration: 30 },
     heat: { ...range(20, 42, 32, '°C', 0.1), duration: 60 },
+    void: range(1, 100, 100, '%'),
   };
   const metrics = {
     hr: ['bpm', 0],
@@ -134,6 +187,7 @@
       if (input[key] != null && typeof input[key] !== 'boolean') throw new RangeError(key);
       if (input[key]) person[key] = true;
     }
+    if (input.renal !== undefined) person.renal = kidney(input.renal);
     return person;
   }
   function makeEvent(kind, at = 0, changes = {}) {
@@ -152,6 +206,7 @@
         throw new RangeError(kind === 'meal' ? 'eating' : kind === 'water' ? 'waterTime' : 'sip');
       e.duration = changes.duration;
     }
+    if (kind === 'void' && changes.duration !== undefined) throw new RangeError('duration');
     if (kind === 'walk' || kind === 'run') e.grade = changes.grade === undefined ? 0 : changes.grade;
     else if (changes.grade !== undefined) throw new RangeError('grade');
     for (const key of Object.keys(climate)) {
@@ -220,6 +275,8 @@
       if (spec.duration && !(Number.isInteger(duration) && duration >= 1 && duration <= maxDuration(kind)))
         throw new RangeError('duration');
       if (!Number.isInteger(at) || at < 0 || at + (duration || 1) > 1440) throw new RangeError('time');
+      if (kind === 'void' && out.some((other) => other.kind === 'void' && other.at === at))
+        throw new RangeError('overlap');
       if (kind === 'sleep' && (at !== 0 || out.some((other) => other.kind === 'sleep')))
         throw new RangeError('sleepCount');
       if (
@@ -356,6 +413,7 @@
     walkTarget = null,
     compartments = null,
     audit = null,
+    renal = null,
   ) {
     const drinks = meals.flatMap((e, i) => (e.drinkRate ? [{ j: 4 + i * 3, limit: 250 * e.drinkRate }] : []));
     if (reference && drinks.length) throw new RangeError('drink');
@@ -372,6 +430,10 @@
       gut = new Float64Array(n + 1);
     const basal = person.glucose,
       vg = spacePerKg * person.mass;
+    const coupled = !reference && !!person.renal;
+    const handling = coupled ? person.renal : renal ? kidney() : null;
+    const rate = handling ? handling.filtration / 100 : 0;
+    const resting = coupled ? rate * escape(basal, handling) : 0;
     y[0] = basal;
     y[2] = 6.5;
     let interval = 0;
@@ -447,7 +509,10 @@
         mediated = feedback * x * circ,
         exercise = 0.018 * load[interval] * buffer,
         appearance = ((reference ? 0.9 : systemicFraction) * flux) / vg,
-        excess = 0.0011 * positive(g - 180);
+        // The fasting loss is already balanced in the basal state. Use
+        // exactly one renal sink in the circulating glucose equation.
+        excreted = handling ? rate * escape(g, handling) : 0,
+        excess = coupled ? (excreted - resting) / vg : 0.0011 * positive(g - 180);
       delta[0] = baseline - (mediated + exercise) * g + appearance - excess + (guard + stress);
       // Optional exploratory walking response. Only the excess over the
       // existing exercise term is eligible. Taper to zero near fasting.
@@ -473,6 +538,10 @@
         audit.exercise[m] -= w * exercise * g;
         audit.walking[m] -= w * walking;
         audit.excess[m] -= w * excess;
+        if (renal) {
+          renal.filtered[m] += w * g * rate;
+          renal.excreted[m] += w * excreted;
+        }
         audit.buffer[m] += w * guard;
         audit.stress[m] += w * stress;
         audit.release[m] += w * release;
@@ -868,6 +937,7 @@
     }
     if (nights.some((h) => h < 3 || h > 10)) flags.add('sleep');
     if (list.some((e) => e.at + (e.duration || 0) + 120 > n)) flags.add('tail');
+    if (meals.some((e) => e.amount > 160)) flags.add('mealRange');
     if (coffee.reduce((m, e) => m + e.amount, 0) > 400 || drinks.reduce((m, e) => m + e.amount, 0) > 4000)
       flags.add('intake');
     const load = new Float64Array(n),
@@ -1007,6 +1077,7 @@
       walkTarget,
       audit?.rows,
       audit?.terms,
+      audit?.renal,
     );
     if (sugars.glucose.some((g) => g < 70 || g > 200)) flags.add('glucose');
     Object.assign(data, sugars);
@@ -1045,6 +1116,92 @@
     return simulate(subject, checked, n, start, {}, walkingOffset(subject), cycleOffset(subject));
   }
 
+  // At t, admit the delayed flux from (t-delay-1,t-delay] before a void
+  // at exactly t. Before t=0 the delay line carries fasting urine. Its
+  // contents are separate from the initial bladder volume.
+  function bladder(subject, list, n, data, flux) {
+    const settings = kidney(subject.renal);
+    const { background, delay, initial } = settings;
+    const baseline = filtrationAt(subject.glucose, settings).excreted;
+    const initialDensity =
+      settings.concentration === undefined ? baseline / background : settings.concentration / 100;
+    const initialMass = initial * initialDensity;
+    const samples = [];
+    const events = new Map(list.filter((e) => e.kind === 'void').map((e) => [e.at, e.amount]));
+    const { filtered, excreted } = flux;
+    const fields = [
+      'reabsorbed',
+      'formed',
+      'incoming',
+      'delivered',
+      'beforeVolume',
+      'beforeMass',
+      'volume',
+      'mass',
+      'voided',
+      'released',
+      'transitMass',
+      'transitVolume',
+    ];
+    const series = Object.fromEntries(fields.map((k) => [k, new Float64Array(n + 1)]));
+    const concentration = Array(n + 1).fill(null);
+    let volume = initial,
+      mass = initialMass,
+      travelling = delay * baseline,
+      water = delay * background;
+    for (let t = 0; t <= n; t++) {
+      if (t) {
+        const origin = t - delay;
+        series.reabsorbed[t] = filtered[t] - excreted[t];
+        series.formed[t] = background + (data.diuresis[t] - data.diuresis[t - 1]);
+        series.incoming[t] = origin > 0 ? series.formed[origin] : background;
+        series.delivered[t] = origin > 0 ? excreted[origin] : baseline;
+        water += series.formed[t] - series.incoming[t];
+        travelling += excreted[t] - series.delivered[t];
+        volume += series.incoming[t];
+        mass += series.delivered[t];
+      }
+      series.transitVolume[t] = water;
+      series.transitMass[t] = travelling;
+      series.beforeVolume[t] = volume;
+      series.beforeMass[t] = mass;
+      if (volume > 0) concentration[t] = (100 * mass) / volume;
+      if (events.has(t)) {
+        const percent = events.get(t),
+          fraction = percent / 100;
+        const ml = volume * fraction,
+          mg = mass * fraction;
+        series.voided[t] = ml;
+        series.released[t] = mg;
+        volume -= ml;
+        mass -= mg;
+        const mgDl = concentration[t];
+        samples.push({
+          at: t,
+          percent,
+          ml,
+          mg,
+          mgDl,
+          weightVolumePct: mgDl === null ? null : mgDl / 1000,
+          remaining: volume,
+          residual: mass,
+        });
+      }
+      series.volume[t] = volume;
+      series.mass[t] = mass;
+    }
+    return {
+      settings,
+      coupled: !!subject.renal,
+      baseline,
+      initialMass,
+      samples,
+      ...flux,
+      ...series,
+      concentration,
+    };
+  }
+
   // Re-run only the central schedule on demand. This avoids allocating
   // meal and stage histories for the sensitivity ensemble. Tract masses are
   // grams, systemicRate is the instantaneous exogenous appearance in g/min.
@@ -1068,7 +1225,13 @@
     );
     const series = (keys) => Object.fromEntries(keys.map((k) => [k, new Float64Array(n + 1)]));
     const terms = series([...glucoseTerms, ...insulinTerms]);
-    simulate(subject, list, n, start, {}, walkingOffset(subject), cycleOffset(subject), { rows, terms });
+    const flux = series(['filtered', 'excreted']);
+    const { data } = simulate(subject, list, n, start, {}, walkingOffset(subject), cycleOffset(subject), {
+      rows,
+      terms,
+      renal: flux,
+    });
+    const renal = bladder(subject, list, n, data, flux);
     const totals = ['consumed', 'stomach', 'intestine', 'absorbed'];
     const mass = series([...totals, 'systemic', 'systemicRate']);
     for (const row of rows) {
@@ -1078,7 +1241,7 @@
       mass.systemic[t] = systemicFraction * mass.absorbed[t];
       mass.systemicRate[t] = systemicFraction * uptakeRate * mass.intestine[t];
     }
-    return { rows, terms, mass, distribution: spacePerKg * subject.mass };
+    return { rows, terms, mass, renal, distribution: spacePerKg * subject.mass };
   }
 
   // Fixed low-discrepancy samples of model parameters, not a fitted population
@@ -1249,6 +1412,9 @@
     grade,
     rpm,
     ingredients,
+    kidney,
+    renalLimits,
+    filtrationAt,
     climate,
     thermalAt,
     sleepStart,

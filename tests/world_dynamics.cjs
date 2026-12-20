@@ -1799,3 +1799,122 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
     for (const [name, series] of Object.entries(t0[k])) assert.deepEqual(series, t1[k][name].slice(0, 61));
   assert.throws(() => D.metabolism({ ...short, n: 5 }), /time/);
 }
+
+// Test the concentration convention, integrated renal loss, lag and
+// discrete voids independently of the plotting layer.
+{
+  const amount = 300;
+  const lunch = e('meal', 0, { amount, duration: 20, protein: 24, fat: 84 });
+  const drink = e('water', 15, { amount: 350, duration: 5 });
+  const first = e('void', 80, { amount: 35 });
+  const last = e('void', 128);
+  const high = D.filtrationAt(500, { filtration: 139 });
+  eq(high.maximum, 337 * 0.9997);
+  eq(high.reabsorbed, high.maximum);
+  eq(D.filtrationAt(90).excreted, 0.0324);
+  eq(D.filtrationAt(90, { trace: 0 }).excreted, 0);
+  for (const threshold of [135, 171, 190, 230]) {
+    let previous = D.filtrationAt(0, { threshold });
+    for (let g = 1; g <= 600; g++) {
+      const f = D.filtrationAt(g, { threshold });
+      eq(f.filtered, g * 1.2);
+      eq(f.filtered, f.excreted + f.reabsorbed);
+      assert.ok(f.excreted >= previous.excreted && f.reabsorbed >= previous.reabsorbed - 1e-9);
+      assert.ok(f.excreted >= 0 && f.reabsorbed >= 0 && f.reabsorbed <= f.maximum + 1e-9);
+      previous = f;
+    }
+    const knee = (2 * 33700) / 139 - threshold;
+    for (const value of [threshold, knee]) {
+      const side = [-1, 0, 1].map((i) => D.filtrationAt(value + i * 1e-5, { threshold }).excreted);
+      eq(side[1] - side[0], side[2] - side[1], 1e-10);
+    }
+  }
+  const renal = { threshold: 171, background: 0.8, delay: 5, initial: 143, concentration: 3.8 };
+  const events = [lunch, drink, first, last];
+  const run = D.plan({ renal }, events);
+  assert.ok(run.flags.includes('mealRange'));
+  const { renal: b, terms, distribution } = D.metabolism(run);
+  assert.equal(b.coupled, true);
+  assert.equal(D.metabolism(D.plan({}, events)).renal.coupled, false);
+  eq(b.initialMass, (143 * 3.8) / 100);
+  let stock = b.initialMass + renal.delay * b.baseline,
+    volume = 143 + renal.delay * 0.8;
+  let previousVolume = 143,
+    previousMass = b.initialMass;
+  for (let t = 0; t <= run.n; t++) {
+    eq(b.reabsorbed[t] + b.excreted[t], b.filtered[t]);
+    eq(b.beforeVolume[t], previousVolume + b.incoming[t]);
+    eq(b.beforeMass[t], previousMass + b.delivered[t]);
+    eq(b.volume[t], b.beforeVolume[t] - b.voided[t]);
+    eq(b.mass[t], b.beforeMass[t] - b.released[t]);
+    assert.ok(b.volume[t] >= 0 && b.mass[t] >= 0);
+    if (t) {
+      eq(b.delivered[t], t <= 5 ? b.baseline : b.excreted[t - 5]);
+      eq(terms.excess[t] * distribution, b.baseline - b.excreted[t], 1e-10);
+      eq(
+        D.glucoseTerms.reduce((s, k) => s + terms[k][t], 0),
+        run.data.glucose[t] - run.data.glucose[t - 1],
+        1e-10,
+      );
+    }
+    stock += b.excreted[t] - b.released[t];
+    volume += b.formed[t] - b.voided[t];
+    eq(stock, b.mass[t] + b.transitMass[t]);
+    eq(volume, b.volume[t] + b.transitVolume[t]);
+    previousMass = b.mass[t];
+    previousVolume = b.volume[t];
+  }
+  const [a, z] = b.samples;
+  eq(a.ml, b.beforeVolume[80] * 0.35);
+  eq(a.mg, b.beforeMass[80] * 0.35);
+  eq(a.mgDl, (100 * a.mg) / a.ml);
+  eq(a.weightVolumePct, a.mgDl / 1000);
+  eq(a.mgDl, (100 * a.residual) / a.remaining);
+  eq(z.ml, b.beforeVolume[128]);
+  eq(z.mg, b.beforeMass[128]);
+  eq(z.remaining, 0);
+  eq(z.residual, 0);
+  eq(b.volume[129], b.incoming[129]);
+  const noVoid = D.plan({ renal }, events.slice(0, 2));
+  assert.deepEqual(noVoid.data, run.data);
+  assert.deepEqual(D.metabolism(noVoid).renal.beforeMass.slice(0, 81), b.beforeMass.slice(0, 81));
+  const empty = D.metabolism(D.plan({ renal: { initial: 0, delay: 0 } }, [e('void', 0), e('void', 1)])).renal;
+  assert.equal(empty.samples[0].mgDl, null);
+  assert.equal(empty.samples[0].weightVolumePct, null);
+  eq(empty.samples[1].mgDl, 4.05);
+  eq(empty.samples[1].weightVolumePct, 0.00405);
+  assert.deepEqual(empty.excreted, empty.delivered);
+  assert.deepEqual(empty.formed, empty.incoming);
+  const sim = (settings) => D.metabolism(D.plan({ renal: settings }, [lunch, e('void', 80)])).renal;
+  assert.ok(sim({ threshold: 171 }).samples[0].mgDl > sim({ threshold: 190 }).samples[0].mgDl);
+  eq(sim({ threshold: 230, trace: 0 }).samples[0].mgDl, 0);
+  assert.ok(
+    sim({ threshold: 171, initial: 0 }).samples[0].mgDl > sim({ threshold: 171, initial: 500 }).samples[0].mgDl,
+  );
+  const instant = sim({ delay: 0 });
+  eq(instant.samples[0].ml, 100 + 0.8 * 80);
+  eq(instant.samples[0].mg, instant.initialMass + instant.excreted.slice(0, 81).reduce((a, x) => a + x, 0));
+  assert.deepEqual(D.plan({ renal: {} }, []).data, D.plan({}, []).data);
+  for (const invalid of [
+    null,
+    false,
+    [],
+    { hi: 1 },
+    { filtration: 181 },
+    { initial: -1 },
+    { background: 0 },
+    { delay: 0.5 },
+    { threshold: 244 },
+    { trace: NaN },
+    { concentration: Infinity },
+  ])
+    assert.throws(() => D.personOf({ renal: invalid }), RangeError);
+  for (const invalid of [
+    [first, first],
+    [{ ...first, amount: 0 }],
+    [{ ...last, duration: 1 }],
+    [{ ...last, amount: 101 }],
+    [{ ...lunch, amount: 400 }],
+  ])
+    assert.throws(() => D.check(invalid), RangeError);
+}

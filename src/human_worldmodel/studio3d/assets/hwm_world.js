@@ -24,6 +24,8 @@
   const clone = (x) => JSON.parse(JSON.stringify(x));
   function initial(payload) {
     const defaults = D.fromPayload(payload);
+    // Keep the same renal dynamics before and after adding a future void.
+    defaults.person.renal = D.kidney();
     return {
       ...Stage.initial(),
       ...zero(),
@@ -178,7 +180,14 @@
         'Demand exceeded modeled exercise capacity and was capped.',
       ),
       sleep: t('수면 시간이 극단적이어서 추정 오차가 큽니다.', 'Unusual sleep duration increases uncertainty.'),
-      glucose: t('혈당이 모형을 검토한 구간을 벗어납니다.', 'Glucose exceeds the model’s scope.'),
+      glucose: t(
+        '혈당이 모형을 검토한 구간을 벗어납니다. 고혈당 실험에서 포도당 배설량은 관측 중앙값의 약 2배로 계산됐습니다.',
+        'Glucose exceeds the model’s scope. At high glucose the estimated excretion rate was about twice a clamp study median.',
+      ),
+      mealRange: t(
+        '한 끼 탄수화물이 160 g을 넘습니다. 혈당과 요당은 실험 범위 밖의 가상 계산입니다.',
+        'More than 160 g carbohydrate in a meal. Glucose and urinary estimates extrapolate beyond the studied meals.',
+      ),
       intake: t('누적 섭취량이 검토 범위보다 큽니다.', 'Total intake exceeds the reviewed range.'),
       waterRate: t(
         '30분 섭취량이 실험에서 비교한 범위를 넘었습니다. 계산값으로 마실 양을 결정하지 마세요.',
@@ -386,7 +395,9 @@
           ? e.kind === 'lift'
             ? t('강도', 'Effort')
             : t('속도', 'Speed')
-          : eventName(e.kind);
+          : e.kind === 'void'
+            ? t('비울 비율', 'Fraction emptied')
+            : eventName(e.kind);
     return `<div class="w-fields">
       ${e.kind === 'sleep' ? '' : `<label class="w-row">${t('시작 시각', 'Start time')} <span id="w-next-day">${start + e.at >= 1440 ? t('다음 날', 'Next day') : ''}</span><input type="time" id="w-event-clock" value="${clock(start + e.at)}" required></label>`}
       ${rangeInput('amount', amountLabel, spec, Number(e.amount.toFixed(3)), eUnit(e.kind))}
@@ -399,6 +410,21 @@
       ${e.kind === 'meal' ? mealForm(e, l) : ''}
       <p class="w-invalid" role="status" hidden></p>
     </div>`;
+  }
+  function sampleText(st, i) {
+    const { t } = st.l;
+    const sample = st.collection?.samples.find((s) => s.at === st.events[i].at);
+    if (!sample || sample.mgDl === null) return t('배출할 소변 없음', 'Empty bladder');
+    return (
+      t('모의 배출 ', 'Estimated ') +
+      Number(sample.ml.toFixed(1)) +
+      ' mL · ' +
+      t('포도당 ', 'glucose ') +
+      Number(sample.mg.toPrecision(3)) +
+      ' mg · ' +
+      Number(sample.mgDl.toPrecision(3)) +
+      ' mg/dL'
+    );
   }
   function eventRows(st) {
     const { events, assumed, editing, start, l } = st;
@@ -415,6 +441,7 @@
           <button type="button" data-w="edit-${i}" class="w-event-edit" aria-expanded="${editing === i}">
             <span><strong>${title}</strong> <time>${e.kind === 'sleep' ? t('전날', 'Prior') : at(start, e.at)}</time></span>
             <span class="w-event-text">${eventLine(e)}</span>
+            ${e.kind === 'void' ? `<small class="w-assumed w-sample">${sampleText(st, i)}</small>` : ''}
             ${defaults ? `<small class="w-assumed">${defaults}</small>` : ''}
             ${icon(editing === i ? 'up' : 'edit', 14)}
           </button>${tool('delete-' + i, title + ' ' + t('삭제', 'remove'), 'close')}
@@ -819,6 +846,10 @@
         st.referencePerson ?? st.person,
       );
       st.result = result;
+      st.collection = st.events.some((e) => e.kind === 'void') ? D.metabolism(result.current).renal : null;
+      if (edit)
+        for (const label of host.querySelectorAll('.w-sample'))
+          label.textContent = sampleText(st, Number(label.closest('[data-item]').dataset.item));
       if (!['all', '30', '120'].includes(st.plotMode)) st.plotMode = 'auto';
       if (st.pair) {
         // Start a new comparison with matched cardiac and respiratory phases.
@@ -1186,7 +1217,7 @@
           ? Math.min(next.duration - Number(heat), Math.max(1, Math.round(next.duration * 0.65)))
           : next.kind === 'meal' || next.kind === 'coffee'
             ? 60
-            : next.kind === 'sleep'
+            : next.kind === 'sleep' || next.kind === 'void'
               ? 0
               : 35;
       if (!seen || key === 'at' || (!eating && key === 'duration' && elapsed > next.duration))
@@ -1223,7 +1254,9 @@
       st.assumed[events.length - 1] = [];
       st.example = null;
       st.metric = topics[kind];
-      st.minute = next.at + (next.duration ? Math.ceil(next.duration / 2) : next.kind === 'sleep' ? 0 : 50);
+      st.minute =
+        next.at +
+        (next.duration ? Math.ceil(next.duration / 2) : next.kind === 'sleep' || next.kind === 'void' ? 0 : 50);
       st.editing = -1;
       compute();
       edit(events.length - 1);
