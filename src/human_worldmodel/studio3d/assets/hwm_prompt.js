@@ -892,6 +892,69 @@
     return null;
   }
 
+  // Consume only an explicit sensor request. Parse the remaining meal with
+  // the normal nutrition grammar, never using glucose numbers as a dose.
+  function sensorRequest(input, options) {
+    input = input.replace(/\s+/g, ' ');
+    const view =
+      /(?:식후\s*)?(?:(?:연속\s*)?혈당\s*(?:센서)?|센서|cgm)\s*(?:변화\s*)?(?:예측|전망)(?:\s*비교)?(?:을|를)?\s*(?:보여\s*줘|해\s*줘|열어\s*줘|해봐)?|\b(?:post[- ]?meal\s+)?(?:cgm|sensor|glucose)\s+(?:forecast|prediction)s?\b|\b(?:predict|forecast)\s+(?:my\s+)?(?:post[- ]?meal\s+)?(?:glucose|cgm)\b/giu;
+    if (options.sensorParsed || !view.test(input)) return null;
+    let cleaned = input.toLowerCase().replace(view, ' ');
+    if (/mmol|(?:mg|밀리그램)\s*(?:\/|per\s+)(?!\s*dl\b)/i.test(cleaned)) return fail('sensor');
+    let baseline,
+      trouble = false;
+    const observations = [];
+    const badSuffix = (tail) =>
+      /^[a-z]|^\.\d|^\s*(?:%|‰|그램|밀리|kg\b|kcal\b|mg\b|m[mgl]\b|g\b|mol|µ|μ)/i.test(tail);
+    const add = (at, y) => {
+      if (at < 0 || at > 30 || y < 20 || y > 600 || observations.some((p) => p.minute === at)) trouble = true;
+      else observations.push({ minute: at, glucose: y });
+      return ' ';
+    };
+    cleaned = cleaned.replace(
+      /(?:식전|공복|기준|pre-?meal|baseline)\s*(?:혈당|센서|glucose|cgm)?\s*[:=]?\s*(\d+(?:\.\d+)?)(?:\s*mg\s*\/\s*dl)?/giu,
+      (match, s, offset, src) => {
+        if (badSuffix(src.slice(offset + match.length))) trouble = true;
+        if (baseline !== undefined || Number(s) < 20 || Number(s) > 600) trouble = true;
+        baseline = Number(s);
+        return ' ';
+      },
+    );
+    cleaned = cleaned.replace(
+      /(?<![-.0-9])(?:식후|at|\+)?\s*(\d+(?:\.\d+)?)\s*(?:분|minutes?|mins?)\s*(?:후|째|뒤)?\s*(?:센서|혈당|cgm|glucose)?\s*[:=]?\s*(\d+(?:\.\d+)?)(?:\s*mg\s*\/\s*dl)?/giu,
+      (match, at, y, offset, src) => {
+        if (badSuffix(src.slice(offset + match.length))) trouble = true;
+        return add(Number(at), Number(y));
+      },
+    );
+    observations.sort((a, b) => a.minute - b.minute);
+    const points = observations.filter((p) => p.minute > 0);
+    if (observations[0]?.minute === 0) {
+      if (baseline !== undefined) trouble = true;
+      baseline = observations[0].glucose;
+    }
+    if (
+      trouble ||
+      /식전|기준|공복|센서|혈당|cgm|baseline|mg\s*\/|glucose|(?:분|minutes?|mins?)\s*(?:후|째|뒤)?\s*[:=]?\s*[+−-]?\s*\d/.test(
+        cleaned,
+      )
+    )
+      return fail('sensor');
+    cleaned = cleaned
+      .replace(/^[\s,:/·]+|[\s,:!?/·.]+$/gu, '')
+      .replace(/\b(?:for|show|me|open|with)\b/g, ' ')
+      .trim();
+    const p = cleaned
+      ? parse(cleaned, { ...options, sensorParsed: true })
+      : { ok: true, start: options.start ?? 480, events: [], assumptions: [], keep: true };
+    if (
+      !p.ok ||
+      (cleaned && (p.events.length !== 1 || p.events[0].kind !== 'meal' || p.events[0].drinkRate !== undefined))
+    )
+      return fail('sensor');
+    return { ...p, view: 'sensor-lab', focus: 'glucose', panel: { baseline, points, explicit: !!cleaned } };
+  }
+
   function parse(input, options = {}) {
     if (typeof input !== 'string' || !input.trim()) return fail('empty');
     if (input.length > MAX_LENGTH) return fail('long');
@@ -957,6 +1020,8 @@
       )
     )
       return fail('unsupported');
+    const sensor = sensorRequest(line, options);
+    if (sensor) return sensor;
     // A beating heart is not a running event. Normalize only explicit
     // descriptions of this motion. Symptom language was checked above.
     text = text.replace(/심장(?:이|은)?\s*(?:어떻게\s*)?뛰는\s*(?:모습|지|걸|것|거|장면|과정)?/g, '심장 박동');

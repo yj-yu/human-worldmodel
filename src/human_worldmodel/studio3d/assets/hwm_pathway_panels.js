@@ -296,6 +296,7 @@
    (_, i) => at(run.start, meals[i].at) + ' · ' + num(meals[i].amount) + ' g ' + t('탄수화물', 'carbs'),
  )}</select></label>
  <p>${t('이 탭은 식사 성분만 가져옵니다. 08시, 72 kg, 공복 90 mg/dL, GI 65, 기본 섭취 곡선을 사용합니다. 3D 전신은 원래 일정을 유지합니다.', 'Only the nutrients are copied. The study uses 08:00, 72 kg, fasting 90 mg/dL, GI 65 and a standard intake pulse. The body keeps its own schedule.')}</p>
+ <button type="button" data-w="sensor-lab" class="w-inline">${t('여러 센서값으로 예측하기', 'Forecast from several readings')} ↗</button>
  <div id="pf-learn-chart"></div>
  <label class="pf-toggle"><input type="checkbox" id="pf-use-observation">${t('30분의 가상 센서 변화량 반영', 'Add a simulated reading at 30 min')}</label>
  <label class="pf-observe" hidden><input type="range" id="pf-sensor" min="-40" max="150" value="20" aria-label="${t('식전 대비 30분 변화량', 'Change from baseline at 30 min')}"><strong id="pf-sensor-value"></strong></label>

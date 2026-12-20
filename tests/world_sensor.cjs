@@ -10,6 +10,7 @@ for (const name of [
   'sensor_weights',
   'meal_sensor',
   'sensor_records',
+  'prompt',
   'session',
 ]) {
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
@@ -140,3 +141,48 @@ assert.deepEqual(session.forecastMeal(0), a);
 assert.equal(session.forecastMeal(0, 91).source, 'manual');
 const absent = H.reset({ events: [meal], at: 20 });
 assert.throws(() => absent.forecastMeal(0), /baseline/);
+
+// The natural language path carries measurements to the dialog. Never turn
+// a glucose reading into a nutrition field, event time or extra meal.
+const parseSensor = (s) => globalThis.HWMStudio.ScenarioPrompt.parse(s);
+const command = parseSensor('탄수화물 70g 먹고 식전 95, 15분 115, 30분 138 혈당 예측');
+assert.equal(command.view, 'sensor-lab');
+assert.equal(command.focus, 'glucose');
+assert.equal(command.events.length, 1);
+assert.equal(command.events[0].amount, 70);
+assert.equal(command.events[0].at, 0);
+assert.deepEqual(command.panel, {
+  explicit: true,
+  baseline: 95,
+  points: [
+    { minute: 15, glucose: 115 },
+    { minute: 30, glucose: 138 },
+  ],
+});
+const compare = parseSensor('sensor forecast baseline 95, at 30 min 138mg/dL, at 15 min 115');
+assert.equal(compare.keep, true);
+assert.deepEqual(compare.panel, { ...command.panel, explicit: false });
+assert.equal(parseSensor('혈당 예측').keep, true);
+assert.equal(parseSensor('forecast glucose for an apple').events[0].items[0].id, 'apple');
+assert.equal(parseSensor('초코파이 한 상자 먹고 혈당 예측').events[0].amount, 300);
+assert.equal(parseSensor('센서 예측 0분 95, 25.5분 130.5').panel.baseline, 95);
+for (const obs of [
+  '식전 88, 식전 90',
+  '식전 92, 0분 100',
+  '식전 99, 40분 130',
+  '식전 4000',
+  '15분 89, 15분 100',
+  '20분 10.5mmol/L',
+  '15분 100mg',
+  '15분 100mg/L',
+  '15분 100%',
+  '15분 100mM',
+  '15분 100 kg',
+  '10분 100mL',
+  '-15분 100',
+  '15분 1e2',
+  '식전 110, 15분 -130',
+  '센서 105',
+]) {
+  assert.equal(parseSensor('초코파이 한 상자 ' + obs + ' 혈당 예측').error, 'sensor', obs);
+}

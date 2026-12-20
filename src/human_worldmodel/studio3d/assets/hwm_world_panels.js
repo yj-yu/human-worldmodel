@@ -738,6 +738,12 @@
         );
         dialog.classList.add('wf-dialog');
         studyViewer = S.Future.create(dialog, st, a, data);
+      } else if (k === 'sensor-lab') {
+        const meal = active === 'pathway-lab' ? dialog.querySelector('#pf-meal')?.value : null;
+        arg = null;
+        show(k, t('식후 센서 예측', 'Post-meal sensor forecast'), S.SensorLab.markup(l), '', true);
+        dialog.classList.add('w-region-dialog', 'w-sensor-dialog');
+        studyViewer = S.SensorLab.create(dialog, st, meal != null ? { event: Number(meal) } : data || {});
       } else if (k === 'pathway-lab') {
         show(k, t('포도당의 이동', 'Glucose pathways'), S.PathwayLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-pathway-dialog');
@@ -932,6 +938,9 @@
       } else if (active === 'graph' && k === 'compare-sweat') {
         close();
         a.compareSweat();
+      } else if (active === 'sensor-lab' && (k === 'os-example' || k === 'os-export')) {
+        const { blob, name } = studyViewer.records(k === 'os-example');
+        save(blob, name);
       } else if (active === 'reach-lab' && (k === 'arm-example' || k === 'arm-export')) {
         const { blob, name } = studyViewer.records(k === 'arm-example');
         save(blob, name);

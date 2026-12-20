@@ -3294,3 +3294,115 @@ def test_reach_gesture_and_causal_wrist_experiment_use_independent_clocks(staged
     page.keyboard.press("u")
     page.wait_for_selector("#w-reach-tools:visible")
     assert page.evaluate(diag + ".reach.current.kind") == "coffee"
+
+
+def test_sensor_forecast_keeps_future_measurements_out_of_the_chart_and_export(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def sense(k):
+        page.locator(f'[data-sense="{k}"]:visible').first.click()
+
+    def download(k):
+        with page.expect_download() as d:
+            page.locator(f'[data-w="{k}"]:visible').first.click()
+        return d.value.path().read_bytes()
+
+    def export_rows():
+        return list(csv.DictReader(io.StringIO(download("os-export").decode())))
+
+    def read(data, confirmation):
+        page.set_input_files(
+            "#os-file", {"name": "record.csv", "mimeType": "text/csv", "buffer": data}
+        )
+        page.wait_for_function(
+            "s=>document.querySelector('#os-message').textContent.includes(s)",
+            arg=confirmation,
+        )
+
+    clock = page.inner_text("#w-now")
+    page.keyboard.press("o")
+    page.wait_for_selector("#os-lab:visible")
+    assert "전신 모의값" in page.inner_text("#os-source")
+    sense("method-action")
+    assert "90%" in page.inner_text("#os-band")
+    sense("study")
+    assert "+0.78" in page.inner_text("#os-study")
+    sense("data")
+    page.locator("#os-schema summary").click()
+    demo = download("os-example")
+    read(demo.replace(b"minute", b"x"), "첫 행")
+    assert "전신 모의값" in page.inner_text("#os-source")
+    read(demo, "이 창에서만")
+    assert "가상 기록" in page.inner_text("#os-source")
+    page.fill("#os-cut", "19")
+    assert page.inner_text("#os-count") == "3"
+    assert not page.input_value("#os-value")
+    assert "123" not in page.inner_html("#os-readlist")
+    assert not page.inner_text("#os-band")
+    sense("include-5")
+    assert page.input_value("#os-cut") == "30"
+    assert page.inner_text("#os-count") == "6"
+    graph = page.inner_html("#os-graph")
+    forecasts = export_rows()
+    assert len(forecasts) == 6
+    assert all(not r["observed_min"] for r in forecasts)
+    assert all(not r["observed_change_mg_dl"] for r in forecasts)
+    # Outlying targets must not affect the scale, predictions or hidden export.
+    sense("prior")
+    read(demo.replace(b"60,132", b"57.5,539"), "이 창에서만")
+    page.wait_for_function("document.querySelector('#os-cut').value==='30'")
+    assert graph == page.inner_html("#os-graph")
+    updated = export_rows()
+    assert all(r["source"] == "file" for r in updated)
+    assert updated == [{**r, "source": "file"} for r in forecasts]
+    sense("reveal")
+    assert "57.5분" in page.inner_text("#os-methods")
+    assert "오차" in page.inner_text("#os-methods")
+    scored = export_rows()
+    assert {r["observed_min"] for r in scored} == {"57.5", "120"}
+    assert all(r["absolute_error_mg_dl"] for r in scored)
+    page.fill("#os-amount", "500")
+    page.press("#os-amount", "Tab")
+    assert page.input_value("#os-amount") == "60"
+    page.fill("#os-amount", "84")
+    page.press("#os-amount", "Tab")
+    assert page.locator('[data-sense="reveal"]').is_disabled()
+    assert "오차" not in page.inner_text("#os-methods")
+    altered = export_rows()
+    for x, y in zip(updated, altered, strict=True):
+        same = x["predicted_change_mg_dl"] == y["predicted_change_mg_dl"]
+        assert same == (x["method"] == "timing")
+    sense("undo")
+    sense("clear")
+    page.fill("#os-minute", "20")
+    page.fill("#os-value", "110")
+    page.press("#os-value", "Enter")
+    assert page.inner_text("#os-count") == "1"
+    sense("delete-0")
+    assert page.inner_text("#os-count") == "0"
+    page.set_viewport_size({"width": 320, "height": 568})
+    sense("chart")
+    assert page.evaluate("""() => [...document.querySelectorAll('#os-lab, .os-left, #os-graph, .os-scroll, #os-methods')]
+        .every(e => e.scrollWidth <= e.clientWidth + 1)""")
+    page.keyboard.press("Escape")
+    assert not page.locator("#os-lab").count()
+    assert page.inner_text("#w-now") == clock
+    page.set_viewport_size({"width": 1360, "height": 820})
+    page.fill("#w-prompt", "탄수화물 70g 먹고 식전 95, 15분 115, 30분 138 혈당 예측")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#os-lab:visible")
+    assert page.inner_text("#os-count") == "2"
+    assert page.input_value("#os-amount") == "70"
+    assert page.input_value("#os-baseline") == "95"
+    assert "문장 입력" in page.inner_text("#os-source")
+    assert page.locator('[data-sense="reveal"]').is_disabled()
+    page.keyboard.press("Escape")
+    page.locator('[data-w="sensor-lab"]:visible').first.click()
+    assert "전신 모의값" in page.inner_text("#os-source")
+    page.keyboard.press("Escape")
