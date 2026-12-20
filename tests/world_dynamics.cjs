@@ -1380,7 +1380,7 @@ assert.equal(D.levelWalk(4, 150).oxygen, D.levelWalk(4, 190).oxygen);
 for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
   assert.throws(() => D.levelWalk(...args), /levelWalk/);
 
-// Level walks count the preceding minute. Exclude hills and running,
+// Level walks and runs count the preceding minute. Exclude hills,
 // and accumulate without rounding at transitions or across rest periods.
 {
   const stride = D.levelWalk(4, 170).cadence;
@@ -1394,8 +1394,13 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
   ];
   const run = D.plan(p, schedule, 27);
   for (let i = 0; i <= 27; i++) {
-    eq(run.data.stepRate[i], (i > 3 && i <= 15) || (i > 21 && i <= 26) ? stride : 0);
-    eq(run.data.steps[i], (Math.max(0, Math.min(12, i - 3)) + Math.max(0, Math.min(5, i - 21))) * stride);
+    const running = D.levelRun(9).cadence;
+    eq(run.data.stepRate[i], (i > 3 && i <= 15) || (i > 21 && i <= 26) ? stride : i > 17 && i <= 20 ? running : 0);
+    eq(
+      run.data.steps[i],
+      (Math.max(0, Math.min(12, i - 3)) + Math.max(0, Math.min(5, i - 21))) * stride +
+        Math.max(0, Math.min(3, i - 17)) * running,
+    );
   }
   const paired = D.compare(p, [level], [flat]);
   for (const k of ['steps', 'stepRate', 'sbp']) assert.deepEqual(paired.current.data[k], paired.base.data[k]);
@@ -1426,16 +1431,43 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
     assert.equal(parse('산책 20분 ' + q).focus, 'stepRate', q);
   assert.equal(parse('시속 5km로 30분 걸으면 몇 걸음?').focus, 'steps');
   assert.equal(parse('5천 보 걷고 심박수').focus, 'hr');
+  const fit = require('../tools/evidence/run_fit.json');
+  for (const speed of [6, 9, 11.92, 12.6, 16.2, 20]) {
+    const source = Math.max(9, Math.min(16.2, speed));
+    const sample = D.levelRun(speed);
+    const delta = source / 3.6 - fit.center_m_s;
+    eq(sample.source, source);
+    eq(sample.cadence, fit.timing[0][0] + fit.timing[1][0] * delta);
+    eq(sample.duty, fit.timing[0][1] + fit.timing[1][1] * delta);
+    const plain = e('run', 0, { amount: speed, duration: 2 });
+    const projected = D.plan(p, [plain]);
+    assert.equal(projected.flags.includes('runRange'), source !== speed);
+    eq(projected.data.steps[3], 2 * sample.cadence);
+    eq(D.plan(p, [{ ...plain, grade: 2 }]).data.steps[3], 0);
+  }
+  for (const speed of [NaN, Infinity, -1, 5.9, 20.1, '12']) assert.throws(() => D.levelRun(speed), /levelRun/);
+  for (const q of ['만 보 달리기', 'run 5000 steps', '시속 12km로 5000보 뛰기']) {
+    const plan = parse(q);
+    assert.equal(plan.ok, true, q);
+    assert.equal(plan.focus, 'steps', q);
+    assert.equal(plan.events[0].kind, 'run');
+    assert.equal(
+      plan.events[0].duration,
+      Math.round((q.includes('만') ? 10000 : 5000) / D.levelRun(plan.events[0].amount).cadence),
+    );
+  }
+  assert.equal(parse('시속 12km로 15분 뛰면 몇 걸음?').focus, 'steps');
+  assert.equal(parse('running cadence at 14 km/h').focus, 'stepRate');
   for (const q of [
     'walk 0 steps',
     '시속 4km 경사 1%로 5천보 걷기',
     '5000보 걷기 2km',
-    'run 5000 steps',
+    'run 5000 steps for 10 min',
     'walk 15 min 2000 steps',
     '5분 걷기 분당 120걸음',
     'walk 100 steps/min',
     '100000보 걷기',
-    '만 보 달리기',
+    '경사 3%로 만 보 달리기',
     'walk 200.5 steps',
   ])
     assert.equal(parse(q).ok, false, q);

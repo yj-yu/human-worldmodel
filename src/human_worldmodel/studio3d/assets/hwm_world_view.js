@@ -245,12 +245,12 @@
       'Maximum evaporative cooling with 34°C skin, light sportswear and fully wet skin. This theoretical limit does not establish safety.',
     ),
     stepRate: pair(
-      '직전 1분 동안 평지를 걸은 걸음 수입니다. 속도와 키로 양발을 합산해 추정합니다. 경사 걷기와 달리기는 집계하지 않습니다.',
-      'Estimated steps from both feet during the preceding minute of level walking. Uses speed and height. Excludes hills and running.',
+      '직전 1분 동안 평지에서 걷거나 뛴 양발의 걸음 수입니다. 걷기는 속도와 키, 달리기는 속도에 따른 집단 평균으로 계산하고 바람 효과를 더합니다.',
+      'Both feet in the last minute on level ground. Uses speed and height for walking, a group speed model for running and a wind correction for both.',
     ),
     steps: pair(
-      '시작 후 평지에서 걸은 누적 걸음 수입니다. 속도와 키를 이용해 계산한 값을 반올림합니다. 실제 보폭이나 피로에 따라 달라질 수 있습니다.',
-      'Estimated steps on level walks since the start. Rounded after accumulating at full precision. Step length and fatigue vary between people.',
+      '시작 후 평지에서 걷거나 뛴 걸음 수를 모두 더해 반올림합니다. 경사 구간은 제외합니다. 실제 보폭이나 피로에 따라 달라질 수 있습니다.',
+      'Estimated steps on level walks and runs since the start. Hills are excluded. Only the total is rounded. Step length and fatigue vary between people.',
     ),
     sweatRate: pair(
       '직전 1분의 추가 땀을 시간당 단위로 환산했습니다. 0분은 0으로 시작합니다. 한 시간 예측값이나 음수 권장량과 다릅니다.',

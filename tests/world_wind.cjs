@@ -57,8 +57,9 @@ for (const effort of [walk, run]) {
     const from = r.data.oxygen[8],
       tau = steady > from ? 0.75 : 1.2;
     close(r.data.oxygen[27], steady + (from - steady) * Math.exp(-19 / tau));
-    if (effort === walk) close(r.data.stepRate[27] - ref.data.stepRate[27], 120 * z.wind.effect.stride);
-    else assert.equal(r.data.steps[27], 0);
+    close(r.data.stepRate[27] - ref.data.stepRate[27], 120 * z.wind.effect.stride);
+    close(r.data.steps[28] - ref.data.steps[28], 20 * 120 * z.wind.effect.stride);
+    close(r.data.stepRate[29], ref.data.stepRate[29]);
     assert.ok(r.flags.includes('windLimit'));
   }
   for (const k of ['oxygen', 'energy', 'flow', 'hr', 'breaths', 'ventilation']) {

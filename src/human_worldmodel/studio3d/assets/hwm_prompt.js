@@ -257,7 +257,7 @@
     ['oxygen', /산소|oxygen|vo2/],
     [
       'stepRate',
-      /분당\s*(?:몇\s*)?(?:보|걸음)|보행\s*빈도|\b(?:step rate|walking cadence|steps (?:a|per) min(?:ute)?)\b/,
+      /분당\s*(?:몇\s*)?(?:보|걸음)|(?:달리기|보행)\s*(?:빈도|케이던스)|\b(?:step rate|(?:walking|running) cadence|steps (?:a|per) min(?:ute)?)\b/,
     ],
     ['steps', /걸음(?:\s*수)?|몇\s*보(?!여)|\bstep(?:s| count)\b/],
   ];
@@ -638,7 +638,7 @@
       mg: ['coffee'],
       sip: ['coffee', 'water'],
       eating: ['meal'],
-      steps: ['walk'],
+      steps: ['walk', 'run'],
       speed: ['walk', 'run', 'cycle'],
       watts: ['cycle'],
       rpm: ['cycle'],
@@ -791,7 +791,7 @@
       }
       if (f.steps != null) {
         if (f.minutes != null || f.km != null || f.grade) throw new RangeError('stepGoal');
-        duration = D.walkMinutes(f.steps, amount, height);
+        duration = D.stepMinutes(kind, f.steps, amount, height);
       }
       if (duration == null && f.km != null) duration = Math.round((60 * f.km) / amount);
     } else if (kind === 'void') {
@@ -1406,7 +1406,10 @@
         (focus === 'sbp' && !events.some((e) => e.kind === 'walk'))
       )
         return fail('walkingBP');
-      if (['steps', 'stepRate'].includes(focus) && !events.some((e) => e.kind === 'walk' && !e.grade))
+      if (
+        ['steps', 'stepRate'].includes(focus) &&
+        !events.some((e) => (e.kind === 'walk' || e.kind === 'run') && !e.grade)
+      )
         return fail('stepGoal');
       const plan = { ok: true, events, start, focus, assumptions: result.map((x) => x.assumptions) };
       if (values.some((q) => q.type === 'steps')) plan.roundedSteps = true;

@@ -150,8 +150,8 @@
       ),
       slowGrade: t('시속 2 km 미만은 평지에서만 계산합니다.', 'Walking below 2 km/h requires 0% grade.'),
       stepGoal: t(
-        '속도와 키로 환산해 1~180분에 해당하는 정수 걸음 수를 입력하세요. 평지 걷기에서 시간·거리와 따로 지정할 수 있습니다.',
-        'Set an integer step target for 1–180 min of level walking. Omit distance and duration.',
+        '평지 걷기나 달리기 1~180분에 해당하는 정수 걸음 수를 입력하세요. 시간이나 거리와 함께 지정할 수 없습니다.',
+        'Use whole steps for 1–180 minutes of level walking or running. Omit distance and duration.',
       ),
       levelWalk: t('평지 걷기 속도를 시속 1.6~6.5 km로 입력하세요.', 'Use 1.6–6.5 km/h for level walking.'),
       grade: t(
@@ -242,6 +242,10 @@
         'Large fluid difference. Total hydration is unknown.',
       ),
       tail: t('표시된 시간 이후의 회복은 포함되지 않습니다.', 'Recovery beyond this time window is omitted.'),
+      runRange: t(
+        '시속 9~16.2 km 밖은 가장 가까운 경계의 달리기 자세와 걸음 빈도를 씁니다. 운동 부담은 입력 속도로 계산합니다.',
+        'Outside 9–16.2 km/h, running pose and step rate use the nearer limit. Workload uses the entered speed.',
+      ),
       walkRange: t(
         '평지에서 시속 3~6 km 밖은 기본 ACSM 걷기 식의 권장 속도를 벗어납니다.',
         'Outside 3–6 km/h the standard ACSM walking equation is extrapolated.',
@@ -490,17 +494,33 @@
   }
   function walking(e, person, t) {
     if (e.grade)
-      return `<p>${t('경사가 있으면 걸음 수를 집계하지 않습니다. 경사를 0으로 바꾸면 걸음 수로 시간을 설정할 수 있습니다.', 'Step estimates cover level walks. Set grade to zero to set duration from steps.')}</p>`;
-    const { cadence, oxygen } = D.levelWalk(e.amount, person.height);
+      return `<p>${t('경사가 있으면 걸음 수를 집계하지 않습니다. 경사를 0으로 바꾸면 걸음 수로 시간을 설정할 수 있습니다.', 'Step estimates cover level walks and runs. Set grade to zero to set duration from steps.')}</p>`;
+    const running = e.kind === 'run';
+    const { cadence, oxygen, source, duty } = running
+      ? D.levelRun(e.amount)
+      : D.levelWalk(e.amount, person.height);
+    const detail = running
+      ? t(
+          `무풍 · 시속 ${source} km 기준 · 한 발 접지 ${((120000 * duty) / cadence).toFixed(0)} ms`,
+          `Still air · ${source} km/h reference · ${((120000 * duty) / cadence).toFixed(0)} ms per foot on ground`,
+        )
+      : t(
+          `무풍 · ${person.height} cm · 키와 속도로 계산한 양발 합계`,
+          `Still air · ${person.height} cm · both feet, based on height and speed`,
+        );
     const gross = D.demand(e, person.mass);
     return `<div class="w-cadence w-walk">
       <div class="w-row"><strong>${Math.round(cadence * e.duration).toLocaleString('en-US')} ${t('걸음', 'steps')}</strong><span>${cadence.toFixed(1)} ${t('걸음/분', 'steps/min')}</span></div>
-      <p>${person.height} cm · ${t('키와 속도로 계산한 양발 합계', 'Both feet, estimated from height and speed')}</p>
+      <p>${detail}</p>
       <div class="w-fit-steps"><input type="number" id="w-step-goal" aria-label="${t('목표 걸음 수', 'Target steps')}" placeholder="${t('목표 걸음 수', 'Target steps')}" min="1" step="1" inputmode="numeric">${btn('apply-steps', t('걸음 수를 분 단위로 환산', 'Use nearest whole minutes'), t('시간 맞추기', 'Set time'), 'w-inline')}</div>
-      <label><input type="checkbox" id="w-use-level" ${e.levelCost ? 'checked' : ''}>${t('평지 산소식 · 실험', 'Level VO₂ · experimental')}</label>
+      ${
+        running
+          ? `<p>${t('평지에서 뛴 27명의 평균으로 추정합니다. 결과에서 바람을 반영합니다.', 'A group fit from 27 runners on level ground. Results also account for wind.')}</p>`
+          : `<label><input type="checkbox" id="w-use-level" ${e.levelCost ? 'checked' : ''}>${t('평지 산소식 · 실험', 'Level VO₂ · experimental')}</label>
       <p>ACSM ${gross.toFixed(1)} · ${t('평지식', 'Level')} ${oxygen.toFixed(1)} mL/kg/min</p>
       <p>${t('안정된 보행의 산소 요구량입니다. 식을 바꾸면 호흡과 심박수 등의 추정치가 달라집니다. 걸음 수와 혈압은 그대로입니다.', 'Steady walking oxygen demand. Switching changes breathing and pulse estimates. Step count and blood pressure stay the same.')}</p>
-      ${btn('compare-level', t('모든 평지 걷기에서 산소식 비교', 'Compare oxygen equations for all level walks'), icon('sliders', 14) + t('ACSM ↔ 평지식 비교', 'ACSM ↔ Level VO₂'), 'w-inline')}
+      ${btn('compare-level', t('모든 평지 걷기에서 산소식 비교', 'Compare oxygen equations for all level walks'), icon('sliders', 14) + t('ACSM ↔ 평지식 비교', 'ACSM ↔ Level VO₂'), 'w-inline')}`
+      }
     </div>`;
   }
   function eventFields(e, { l, start, person }) {
@@ -525,7 +545,7 @@
       ${e.kind === 'sleep' ? btn('sleep-log', t('지난 수면 기록', 'Past nights'), icon('sleep', 14) + t('여러 날 수면 편집', 'Edit more nights') + icon('more', 14), 'w-log-edit') : ''}
       ${'grade' in e ? rangeInput('grade', t('오르막 경사', 'Uphill grade'), D.grade, Number(e.grade.toFixed(2))) : ''}
       ${e.drinkRate ? rangeInput('duration', t('마시는 시간', 'Drinking time'), { min: 1, max: 120, step: 1 }, e.duration, t('분', 'min')) : e.kind === 'meal' ? rangeInput('duration', t('먹는 시간', 'Eating time'), { min: 0, max: 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분은 기본 식사 곡선을 사용합니다. 시간을 정하면 그동안 나누어 먹습니다.', 'Use 0 for the default meal curve. A specified time spreads intake evenly.')}</small>` : ['coffee', 'water'].includes(e.kind) ? rangeInput('duration', t('마시는 시간', 'Drinking time'), { min: 0, max: e.kind === 'water' ? D.maxDuration('water') : 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분이면 한 번에, 나머지는 일정한 속도로 마십니다.', 'Zero models one dose. Otherwise the drink is consumed evenly.')}</small>` : e.duration ? rangeInput('duration', t('지속 시간', 'Duration'), { min: 1, max: D.maxDuration(e.kind) }, e.duration, t('분', 'min')) : ''}
-      ${e.kind === 'walk' ? `<div id="w-walk-fields">${walking(e, person, t)}</div>` : ''}
+      ${['walk', 'run'].includes(e.kind) ? `<div id="w-walk-fields">${walking(e, person, t)}</div>` : ''}
       ${e.kind === 'ergometer' ? pedaling(e, t) : ''}
       ${e.kind === 'wind' ? `<small>${t('몸에 닿는 바람입니다. 양수는 맞바람, 음수는 뒷바람입니다. 걷거나 달릴 때 운동 부담이 달라집니다. 이 시간의 냉각에는 기온 설정의 풍속 대신 이 크기를 0.1~4 m/s로 제한해 씁니다.', 'Enter airflow at the body. Positive means headwind and negative means tailwind. It changes the cost of walking and running. While active, its magnitude overrides air speed for cooling, bounded to 0.1–4 m/s.')}</small>` : ''}
       ${e.kind === 'heat' ? rangeInput('humidity', t('상대습도', 'Relative humidity'), D.climate.humidity, e.humidity ?? D.climate.humidity.value) + rangeInput('air', t('풍속', 'Air speed'), D.climate.air, e.air ?? D.climate.air.value) + `<small>${person.thermalSweat ? t('습도와 풍속을 증발 냉각과 발한량에 반영합니다.', 'Humidity and air speed affect both cooling and sweat.') : t('습도와 풍속은 증발 냉각에 반영합니다. 발한량에도 반영하려면 기준 설정에서 열수지 발한을 켜세요.', 'Humidity and air speed affect cooling. Enable heat-based sweat in Profile to include both in sweat loss.')}</small>` : ''}
@@ -1205,8 +1225,8 @@
       if (plan.roundedSteps)
         return toast(
           t(
-            '걸음 수로 시간을 계산해 가장 가까운 분으로 맞췄습니다.',
-            'Step target converted to the nearest minute.',
+            '무풍 기준 걸음 수를 가장 가까운 분으로 환산했습니다. 실제 모의 걸음 수는 바람에 따라 달라집니다.',
+            'Step goal rounded to a whole minute in still air. Wind can change the resulting count.',
           ),
         );
       toast(
@@ -1452,9 +1472,10 @@
         editingSweat ||
         (next.kind === 'water' && ['diuresis', 'retained'].includes(st.metric)) ||
         (next.kind === 'meal' && ['gut', 'insulin'].includes(st.metric)) ||
-        (next.kind === 'walk' &&
+        (['walk', 'run'].includes(next.kind) &&
           !changingCost &&
-          (st.metric === 'sbp' || (!next.grade && ['stepRate', 'steps', 'oxygen'].includes(st.metric))))
+          ((next.kind === 'walk' && st.metric === 'sbp') ||
+            (!next.grade && ['stepRate', 'steps', 'oxygen'].includes(st.metric))))
           ? st.metric
           : changingCost
             ? 'oxygen'
@@ -1482,7 +1503,7 @@
       query(entry, 'time').textContent = next.kind === 'sleep' ? t('전날', 'Prior') : st.l.at(st.start, next.at);
       if ($('next-day')) $('next-day').textContent = st.start + next.at >= 1440 ? t('다음 날', 'Next day') : '';
       query(entry, '.w-event-text').textContent = st.l.eventLine(next);
-      if (next.kind === 'walk') {
+      if (['walk', 'run'].includes(next.kind)) {
         const goal = $('step-goal')?.value;
         $('walk-fields').innerHTML = walking(next, st.person, t);
         if (goal && $('step-goal')) $('step-goal').value = goal;
@@ -1594,10 +1615,10 @@
       const index = st.editing,
         e = st.events[index],
         field = $('step-goal');
-      if (!field || e?.kind !== 'walk' || e.grade) return;
+      if (!field || !['walk', 'run'].includes(e?.kind) || e.grade) return;
       const updated = st.events.slice();
       try {
-        const duration = D.walkMinutes(field.valueAsNumber, e.amount, st.person.height);
+        const duration = D.stepMinutes(e.kind, field.valueAsNumber, e.amount, st.person.height);
         updated[index] = { ...e, duration };
         D.check(updated);
       } catch (err) {

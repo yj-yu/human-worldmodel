@@ -346,14 +346,34 @@
     };
   }
 
-  // Express a flat walking target as a whole number of minutes, as for
-  // distances. The estimate is recomputed from actual speed, height and
-  // duration on every run. No goal value is treated as a measurement.
-  function walkMinutes(steps, speed, height) {
-    if (!Number.isInteger(steps) || steps < 1) throw new RangeError('stepGoal');
-    const minutes = Math.round(steps / levelWalk(speed, height).cadence);
-    if (!minutes || minutes > maxDuration('walk')) throw new RangeError('stepGoal');
+  // Fukuchi, Fukuchi & Duarte, 10.6084/m9.figshare.4543435.v5 (CC BY 4.0).
+  // Linear group fits to 81 level runs. The optional wind term uses a
+  // different experiment. Speeds outside the data keep the boundary pose
+  // and timing, while metabolic work still uses the requested speed.
+  function levelRun(speed, wind = 0) {
+    if (!within(speed, events.run)) throw new RangeError('levelRun');
+    const source = clip(speed, 9, 16.2);
+    const offset = source / 3.6 - 3.5;
+    const change = windEffect('run', speed, wind);
+    return {
+      source,
+      limited: source !== speed,
+      cadence: 172.074328503 + 10.888115935 * offset + 120 * change.stride,
+      duty: 0.358318776 - 0.032076956 * offset + change.duty,
+    };
+  }
+
+  // Infer whole minutes in still air. The clock, including subsequent
+  // changes in wind, determines the count. A goal is not an observation.
+  function stepMinutes(kind, steps, speed, height) {
+    if (!['walk', 'run'].includes(kind) || !Number.isInteger(steps) || steps < 1) throw new RangeError('stepGoal');
+    const timing = kind === 'run' ? levelRun(speed) : levelWalk(speed, height);
+    const minutes = Math.round(steps / timing.cadence);
+    if (!minutes || minutes > maxDuration(kind)) throw new RangeError('stepGoal');
     return minutes;
+  }
+  function walkMinutes(steps, speed, height) {
+    return stepMinutes('walk', steps, speed, height);
   }
   // Fitted changes per (m/s)^2 for air approaching from [front, back].
   // Luciano et al. (2026), 10.6084/m9.figshare.30627491.v2, CC BY 4.0.
@@ -426,7 +446,10 @@
         const at = stops[i];
         const field = periods.find((p) => p.at <= at && at < p.at + p.duration);
         const stage = { ...e, at, duration: to - at };
-        if (field) stage.aero = windEffect(e.kind, e.amount, field.amount);
+        if (field) {
+          stage.wind = field.amount;
+          stage.aero = windEffect(e.kind, e.amount, field.amount);
+        }
         return stage;
       });
     });
@@ -1025,13 +1048,16 @@
     });
     // Fluxes describe the environment and steady work imposed during
     // [minute,minute+1). They change only at exposure or workload boundaries.
-    // Steps and cadence refer only to level walking. Accumulate fractional
-    // expectations at full precision and round only in the display.
-    for (const walk of bouts) {
-      if (walk.kind !== 'walk' || walk.grade) continue;
-      const spm = levelWalk(walk.amount, person.height).cadence + 120 * (walk.aero?.stride ?? 0);
-      data.stepRate.fill(spm, walk.at + 1, walk.at + walk.duration + 1);
-      if (!walk.levelCost && (walk.amount < 3 || walk.amount > 6)) flags.add('walkRange');
+    // Both feet in the preceding minute of a level walk or run. Keep
+    // unrounded expected counts across changes of gait and wind.
+    for (const bout of bouts) {
+      if (bout.grade || !['walk', 'run'].includes(bout.kind)) continue;
+      const running = bout.kind === 'run';
+      const tempo = running ? levelRun(bout.amount, bout.wind) : levelWalk(bout.amount, person.height);
+      const spm = running ? tempo.cadence : tempo.cadence + 120 * (bout.aero?.stride ?? 0);
+      data.stepRate.fill(spm, bout.at + 1, bout.at + bout.duration + 1);
+      if (tempo.limited) flags.add('runRange');
+      if (!running && !bout.levelCost && (bout.amount < 3 || bout.amount > 6)) flags.add('walkRange');
     }
     for (let t = 1; t <= n; t++) data.steps[t] = data.steps[t - 1] + data.stepRate[t];
     const boundaries = new Set([0, n + 1]);
@@ -1619,6 +1645,8 @@
     caffeine,
     demand,
     levelWalk,
+    levelRun,
+    stepMinutes,
     walkMinutes,
     exerciseDemand,
     walkingPressure,
