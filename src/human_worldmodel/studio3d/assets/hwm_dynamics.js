@@ -542,6 +542,13 @@
 
   // Observed points stay separate from model outputs. Each row has an
   // elapsed minute and one or both readings in bpm and mg/dL respectively.
+  // Input bounds catch accidental units. They are not reference intervals.
+  const readingLimits = Object.freeze({
+    hr: range(20, 260),
+    glucose: range(20, 600),
+    breaths: range(2, 100),
+    oxygen: range(1, 130),
+  });
   function parseMeasurements(raw) {
     if (typeof raw !== 'string' || raw.length > 100000) throw new RangeError('rows');
     const lines = raw
@@ -554,13 +561,13 @@
     if (
       keys[0] !== 'minute' ||
       keys.length < 2 ||
-      keys.length > 3 ||
+      keys.length > 1 + Object.keys(readingLimits).length ||
       new Set(keys).size !== keys.length ||
-      !keys.slice(1).every((k) => k === 'hr' || k === 'glucose')
+      !keys.slice(1).every((k) => Object.hasOwn(readingLimits, k))
     )
       throw new RangeError('header');
     const rows = new Map();
-    const limits = { minute: range(0, 1440), hr: range(20, 260), glucose: range(20, 600) };
+    const limits = { minute: range(0, 1440), ...readingLimits };
     for (const line of lines.slice(1)) {
       if (!line.trim()) continue;
       const row = cells(line);
@@ -581,8 +588,11 @@
     if (!rows.size) throw new RangeError('rows');
     return Array.from(rows.values()).sort((a, b) => a.minute - b.minute);
   }
+  function readings(run, points, key) {
+    return points.filter((p) => p.minute <= run.n && Object.hasOwn(p, key));
+  }
   function evaluate(run, points, key) {
-    const rows = points.filter((p) => p.minute <= run.n && Object.hasOwn(p, key));
+    const rows = readings(run, points, key);
     if (!rows.length) return null;
     let sum = 0,
       abs = 0;
@@ -616,6 +626,8 @@
     caffeine,
     demand,
     parseMeasurements,
+    readingLimits,
+    readings,
     evaluate,
     referenceTrace,
   });

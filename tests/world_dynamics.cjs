@@ -214,7 +214,24 @@ assert.deepEqual(obs, [
 assert.deepEqual(D.evaluate(rest, obs, 'glucose'), { count: 2, mae: 4, bias: -1 });
 assert.equal(D.evaluate(rest, [], 'hr'), null);
 assert.equal(D.evaluate(D.plan(p, [], 60), obs, 'hr').count, 1);
+const gasPoints = D.parseMeasurements(
+  'minute,oxygen,breaths,glucose,hr\n33,8.6,22.5,,80\n0,3.5,11,,\n400,3.8,16,88,',
+);
+assert.deepEqual(D.readings(D.plan(p, [], 360), gasPoints, 'breaths'), [
+  { minute: 0, oxygen: 3.5, breaths: 11 },
+  { minute: 33, oxygen: 8.6, breaths: 22.5, hr: 80 },
+]);
+assert.equal(D.evaluate(D.plan(p, [], 360), gasPoints, 'breaths').mae, 5.75);
+assert.equal(D.evaluate(D.plan(p, [], 360), gasPoints, 'glucose'), null);
+assert.deepEqual(D.parseMeasurements('minute\toxygen\n10\t15.25'), [{ minute: 10, oxygen: 15.25 }]);
 for (const bad of [
+  'minute,oxygen\n3,0',
+  'minute,breaths\n0,101',
+  'minute,breaths,breaths\n0,12,13',
+  'minute,oxygen\n40,3.5\n40,3.5',
+  'minute,spo2\n0,98',
+  'minute,__proto__\n2,23',
+  'minute,oxygen,id\n3,14.2,7',
   'name,hr\n0,65',
   'minute,glucose\n0,=1+2',
   'minute,hr\n0,65\n0,66',

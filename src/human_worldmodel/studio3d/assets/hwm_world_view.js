@@ -17,6 +17,7 @@
     close: 'M5 5l14 14M5 19 19 5',
     up: 'M12 20V4m-7 7 7-7 7 7',
     right: 'M4 12h16m-7-7 7 7-7 7',
+    left: 'M20 12H4m7-7-7 7 7 7',
     arrow: 'M6 6h12v12M6 18 18 6',
     more: 'm8 4 8 8-8 8',
     down: 'm5 9 7 7 7-7',
@@ -456,7 +457,7 @@
       { start, n } = current;
     const values = current.data[key],
       band = bands[key];
-    const measured = points.filter((p) => p.minute <= n && Object.hasOwn(p, key));
+    const measured = D.readings(current, points, key);
     const [minimum, maximum] = extent(
       [...base.data[key], ...band.low, ...band.high, ...measured.map((p) => p[key])],
       scales[key] * 0.15,
@@ -478,6 +479,7 @@
       ${[0, 0.5, 1].map((k) => `<path d="M0 ${height * k}h${width}" stroke="#84a2ba" opacity=".22" stroke-dasharray="2 4"/>`).join('')}
       <polygon fill="url(#${id})" points="0,${height} ${path} ${width},${height}"/>
       <polygon fill="currentColor" fill-opacity=".135" points="${area}"/>
+      ${large && measured.length ? `<path d="${measured.map((p) => 'M' + x(p.minute) + ' ' + y(p[key]) + 'V' + y(values[p.minute])).join(' ')}" fill="none" stroke="#badfee" opacity=".55" stroke-dasharray="2 3" vector-effect="non-scaling-stroke" />` : ''}
       <polyline stroke="#adbfcb" stroke-width="1.3" stroke-dasharray="4 4" fill="none" points="${ref}"/>
       <polyline stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" fill="none" vector-effect="non-scaling-stroke" points="${path}"/>
       </svg>

@@ -463,6 +463,28 @@ def test_whole_body_comparisons_editing_and_private_inputs_excluded_from_snapsho
     page.click("[data-w=csv-save]")
     assert page.locator("#w-dialog .w-residual").count() == 2
     assert "MAE" in page.inner_text("#w-dialog")
+    page.keyboard.press("Escape")
+    page.click("[data-w=measure]")
+    page.fill("#w-observed", "minute,hr,glucose,breaths,oxygen\n0,62,94,13,3.5\n10,,,14,\n45,91.123456,120,19.314159,19.2151")
+    page.click("[data-w=csv-save]")
+    assert page.locator("#w-dialog .w-residual").count() == 4
+    page.click("[data-w=reading-graph-oxygen]")
+    assert "19.22" in page.inner_text("#w-reading-value")
+    page.click("[data-w=reading-before]")
+    assert "3.5" in page.inner_text("#w-reading-value")
+    assert page.is_disabled("[data-w=reading-before]")
+    page.click("[data-w=reading-largest]")
+    assert page.inner_text("#w-graph-clock") == "08:45"
+    assert page.is_disabled("[data-w=reading-after]")
+    page.click("[data-w=reading-graph-breaths]")
+    page.click("[data-w=reading-before]")
+    assert page.inner_text("#w-graph-clock") == "08:10"
+    page.click("[data-w=choose-gut]")
+    assert not page.locator("#w-reading-step").count()
+    page.keyboard.press("Escape")
+    page.click("[data-w=measure]")
+    assert "19.314159" in page.input_value("#w-observed")
+    page.click("[data-w=csv-save]")
     page.click("#w-dialog [data-w=effects]")
     assert page.locator(".w-effect-row").count() == 2
     page.keyboard.press("Escape")
@@ -474,6 +496,7 @@ def test_whole_body_comparisons_editing_and_private_inputs_excluded_from_snapsho
     html = saved.value.path().read_text(encoding="utf-8")
     assert "demo-sentinel-0089" not in html
     assert "91.123456" not in html and "117.543219" not in html
+    assert "19.314159" not in html
     assert '"world":true' in html
     assert '"languagePack":true' not in html
     assert "data-demo" not in html

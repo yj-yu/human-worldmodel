@@ -7993,3 +7993,86 @@ html[lang='ko'] .inspect-actions button {
     letter-spacing: -.03em;
   }
 }
+
+.w-reading-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 9px;
+  color: #afc6d9;
+}
+.w-reading-fields > span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.w-reading-fields b {
+  padding: 4px 7px;
+  font: 12px monospace;
+  background: #183345;
+  color: #a0eddc;
+  border-radius: 6px;
+}
+#w-reading-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 10px;
+  border: 1px solid #2c475d;
+  background: #0b1723;
+  padding: 6px;
+}
+#w-reading-step output {
+  text-align: center;
+  flex: 1;
+  font-size: 14px;
+  color: #e4f6fa;
+  word-break: keep-all;
+  font-variant-numeric: tabular-nums;
+}
+#hwm-world #w-reading-step button {
+  flex: none;
+}
+#hwm-world .w-residual .w-text-button {
+  color: #86e4d3;
+  padding: 1px 0;
+  min-height: 24px;
+  font-size: 14px;
+}
+.w-residual > span {
+  text-align: right;
+}
+@media (max-width: 500px) {
+  #w-reading-step {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px;
+  }
+  #w-reading-step output {
+    font-size: 12px;
+  }
+  #w-reading-step .w-chip {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .w-residual {
+    font-size: 12px;
+  }
+  .w-residual small {
+    font-size: 11px;
+  }
+}
+
+#hwm-world #w-observed {
+  white-space: pre;
+  overflow-x: auto;
+  font-family: ui-monospace, monospace;
+  font-size: 14px;
+  padding-inline: 10px;
+}
+@media (pointer: coarse) {
+  #hwm-world #w-observed:focus {
+    font-size: 16px;
+  }
+}

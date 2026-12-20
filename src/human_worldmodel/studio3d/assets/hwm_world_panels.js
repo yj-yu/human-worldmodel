@@ -75,6 +75,8 @@
     const $ = (id) => host.querySelector('#w-' + id);
     const dialog = $('dialog'),
       pack = a.pack;
+    const observedKeys = Object.keys(D.readingLimits);
+    const presentKeys = (points) => observedKeys.filter((key) => points.some((p) => Object.hasOwn(p, key)));
     let studies,
       active = '',
       arg = null,
@@ -124,6 +126,54 @@
       e.preventDefault();
       close();
     });
+    function nearestPoint(rows, tick) {
+      return rows.reduce(
+        (prev, p) => (!prev || Math.abs(p.minute - tick) < Math.abs(prev.minute - tick) ? p : prev),
+        null,
+      );
+    }
+    function measurementStepper(key) {
+      if (!D.readings(st.result.current, st.points, key).length) return '';
+      return `<div id="w-reading-step">
+          ${tool('reading-before', t('이전 측정 시점', 'Previous reading'), 'left')}
+          <output id="w-reading-value"></output>
+          ${tool('reading-after', t('다음 측정 시점', 'Next reading'), 'right')}
+          ${btn('reading-largest', t('절대오차가 가장 큰 시점', 'Largest absolute error'), t('최대 오차', 'Max error'), 'w-chip')}
+        </div>`;
+    }
+    function readingAt(key, tick) {
+      const row = $('reading-step');
+      if (!row) return;
+      const run = st.result.current;
+      const pts = D.readings(run, st.points, key);
+      if (!pts.length) return;
+      const find = (before) => (before ? pts.findLast((p) => p.minute < tick) : pts.find((p) => p.minute > tick));
+      const display = (v) => Number(v.toFixed(2));
+      for (const prev of [true, false]) {
+        const point = find(prev);
+        const button = row.querySelector(prev ? '[data-w="reading-before"]' : '[data-w="reading-after"]');
+        button.disabled = !point;
+        button.dataset.tick = point?.minute;
+      }
+      const error = (p) => run.data[key][p.minute] - p[key];
+      const largest = pts.reduce((a, b) => (Math.abs(error(b)) > Math.abs(error(a)) ? b : a));
+      row.querySelector('[data-w="reading-largest"]').dataset.tick = largest.minute;
+      const here = pts.find((p) => p.minute === tick);
+      const text = $('reading-value');
+      if (!here) text.textContent = t('이 시각에 측정값 없음', 'No reading at this time');
+      else {
+        const delta = display(error(here));
+        text.textContent =
+          t('측정 ', 'Reading ') +
+          display(here[key]) +
+          ' ' +
+          unit(key) +
+          ' · ' +
+          t('오차 ', 'Error ') +
+          (delta > 0 ? '+' : '') +
+          delta;
+      }
+    }
     function refresh() {
       if (!active) return;
       if (active === 'graph' || active === 'effects') {
@@ -133,6 +183,7 @@
         $('graph-clock').textContent = at(st.start, tick);
         if (active === 'graph') {
           const c = bands[k];
+          readingAt(k, tick);
           $('interval').textContent = value(k, c.low[tick]) + ' – ' + value(k, c.high[tick]) + ' ' + unit(k);
         }
         if (active === 'effects') {
@@ -171,7 +222,8 @@
         `<div class="w-metric-picker">${chooser()}</div>
         <div class="w-row w-graph-time"><h3 id="w-graph-clock"></h3>${big ? '<span id="w-interval"></span>' : ''}</div>
         ${a.graphFeature(st, true)}
-        ${big && st.points.length ? `<div class="w-residuals">${residuals()}</div><p>${t('MAE는 측정값과의 평균 절대오차, 편향은 모의값에서 측정값을 뺀 평균입니다.', 'MAE is the mean absolute error against readings. Bias is the mean of model minus reading.')}</p>` : ''}
+        ${big ? measurementStepper(key) : ''}
+        ${big && st.points.length ? `<div class="w-residuals">${residuals(true)}</div><p>${t('MAE는 측정값과의 평균 절대오차, 편향은 모의값에서 측정값을 뺀 평균입니다.', 'MAE is the mean absolute error against readings. Bias is the mean of model minus reading.')}</p>` : ''}
         <p>${text}</p>
         ${big ? `<p>${t('음영과 위 범위는 24가지 매개변수 변화에서 얻은 최솟값과 최댓값입니다. 개인의 예측 구간이 아닙니다.', 'Band and range show extrema from 24 parameter perturbations. They have no predictive coverage.')}</p>` : '<div id="w-effect-list"></div>'}
         ${run.flags.length ? `<p class="w-notice">${a.flags(l, run.flags)}</p>` : ''}`,
@@ -278,13 +330,17 @@
         })
         .join('');
     }
-    function residuals() {
+    function residuals(link = false) {
       const run = st.result.current;
-      const rows = ['hr', 'glucose']
+      const rows = observedKeys
         .map((k) => {
           const res = D.evaluate(run, st.points, k);
           if (!res) return '';
-          return `<div class="w-row w-residual"><b>${name(k)}<small>n = ${res.count}</small></b><span>MAE ${res.mae.toFixed(1)} ${unit(k)}<small>${t('편향', 'Bias')} ${res.bias.toFixed(1)} ${unit(k)}</small></span></div>`;
+          const ref = D.evaluate(st.result.base, st.points, k);
+          const heading = link
+            ? btn('reading-graph-' + k, name(k), name(k) + icon('right', 13), 'w-text-button')
+            : name(k);
+          return `<div class="w-row w-residual"><b>${heading}<small>n = ${res.count} · ${t('기준 MAE', 'Ref. MAE')} ${ref.mae.toFixed(1)} ${unit(k)}</small></b><span>MAE ${res.mae.toFixed(1)} ${unit(k)}<small>${t('편향', 'Bias')} ${res.bias.toFixed(1)} ${unit(k)}</small></span></div>`;
         })
         .join('');
       const skipped = st.points.filter((r) => r.minute > run.n).length;
@@ -296,14 +352,16 @@
       );
     }
     function measure() {
-      const example = 'minute,hr,glucose\n0,68,94\n15,82,\n45,97,128';
+      const example = 'minute,hr,glucose,breaths,oxygen\n0,68,94,14,3.5\n15,70,,15,\n45,97,128,21,12.6';
       show(
         'measure',
         t('측정값 비교', 'Compare readings'),
-        `<p>${t('시작 시각부터 경과한 분, 심박수(bpm), 혈당(mg/dL) 순으로 입력하세요. 측정하지 않은 칸은 비워 두고 식별 정보는 제외하세요.', 'Use elapsed minutes, pulse in bpm and glucose in mg/dL. Leave unmeasured cells empty and omit identifiers.')}</p>
+        `<p>${t('첫 열은 시작 후 경과한 분(minute)입니다. 다음 열은 아래 중 하나 이상을 고릅니다. 빈칸은 건너뜁니다. 식별 정보는 제외하세요.', 'Start with elapsed minutes (minute), then any of the columns below. Leave unmeasured cells blank. Omit identifiers.')}</p>
+        <div class="w-reading-fields">${observedKeys.map((k) => `<span><b>${k}</b> ${name(k)} · ${unit(k)}</span>`).join('')}</div>
+        <p>${t('oxygen은 체중당 산소 섭취량입니다. 산소포화도(SpO₂) 값은 사용할 수 없습니다.', 'oxygen is oxygen uptake per kg. Do not enter oxygen saturation (SpO₂).')}</p>
         <p>${t('분 단위로 같은 시점만 비교합니다. 측정값은 이 탭의 메모리에서만 쓰며 모형 추정이나 내보내기에 포함되지 않습니다.', 'Only exact minutes are compared. Readings stay in this tab and are excluded from simulation and exports.')}</p>
         <p>${clock(st.start)} · 0 – ${st.result.current.n} min</p>
-        <textarea id="w-observed" rows="6" maxlength="100000" spellcheck="false" autocomplete="off" placeholder="${example}" aria-label="CSV"></textarea>
+        <textarea id="w-observed" rows="6" wrap="off" maxlength="100000" spellcheck="false" autocomplete="off" placeholder="${example}" aria-label="CSV"></textarea>
         <div class="w-row">${btn('csv-open', t('CSV 열기', 'Open CSV'), icon('import', 16) + t('CSV 열기', 'Open CSV'), 'w-inline')}
         <input id="w-readings-file" type="file" accept=".csv,.tsv,.txt,text/csv" hidden>
         ${btn('csv-example', t('가상 예시 넣기', 'Insert synthetic example'), '', 'w-text-button')}</div>
@@ -312,10 +370,13 @@
         btn('csv-clear', t('측정값 삭제', 'Clear readings'), '', 'w-inline') +
           ok('csv-save', t('차트에 표시', 'Plot readings')),
       );
-      if (st.points.length)
-        $('observed').value =
-          'minute,hr,glucose\n' +
-          st.points.map((p) => [p.minute, p.hr ?? '', p.glucose ?? ''].join(',')).join('\n');
+      if (st.points.length) {
+        const headers = ['minute', ...presentKeys(st.points)];
+        $('observed').value = [
+          headers.join(','),
+          ...st.points.map((p) => headers.map((k) => p[k] ?? '').join(',')),
+        ].join('\n');
+      }
     }
 
     function model() {
@@ -509,7 +570,16 @@
 
     function command(k) {
       if (k === 'dismiss') close();
-      else if (active === 'evidence' && k === 'study-apply') {
+      else if (active === 'graph' && k.startsWith('reading-graph-')) {
+        const key = k.slice('reading-graph-'.length);
+        a.metric(key);
+        const p = nearestPoint(D.readings(st.result.current, st.points, key), st.minute);
+        if (p) a.setTime(p.minute);
+        graph('graph');
+      } else if (active === 'graph' && k.startsWith('reading-')) {
+        const tick = Number(dialog.querySelector('[data-w="' + k + '"]').dataset.tick);
+        if (Number.isFinite(tick)) a.setTime(tick);
+      } else if (active === 'evidence' && k === 'study-apply') {
         const workload = studies.replay();
         close();
         a.replay(workload);
@@ -569,12 +639,13 @@
           st.points = points;
           close();
           if (points.length) {
-            const key = points.some((p) => Object.hasOwn(p, st.metric))
-              ? st.metric
-              : points.some((p) => Object.hasOwn(p, 'hr'))
-                ? 'hr'
-                : 'glucose';
+            const keys = presentKeys(points);
+            const available = keys.filter((k) => D.readings(st.result.current, points, k).length);
+            const options = available.length ? available : keys;
+            const key = options.includes(st.metric) ? st.metric : options[0];
             a.metric(key);
+            const p = nearestPoint(D.readings(st.result.current, points, key), st.minute);
+            if (p) a.setTime(p.minute);
             graph('graph');
           } else {
             a.compute();
@@ -583,8 +654,8 @@
         } catch {
           error(
             t(
-              '형식이나 중복을 확인하세요. 첫 열은 minute(0–1440), 다음 열은 hr(20–260) 또는 glucose(20–600)입니다.',
-              'Check the format and duplicate entries. Use minute (0–1440), then hr (20–260) or glucose (20–600).',
+              '중복과 범위를 확인하세요. minute 0–1440, hr 20–260, glucose 20–600, breaths 2–100, oxygen 1–130.',
+              'Check duplicates and ranges. Use minute 0–1440, hr 20–260, glucose 20–600, breaths 2–100, oxygen 1–130.',
             ),
           );
         }
@@ -624,8 +695,8 @@
           if (el.isConnected)
             error(
               t(
-                '식별자 없이 minute, hr, glucose 열을 사용하세요.',
-                'Use minute, hr, glucose without identifying columns.',
+                '식별자를 제외하고 minute 다음에 hr, glucose, breaths, oxygen 중 하나 이상을 넣으세요.',
+                'Use minute, then at least one of hr, glucose, breaths, oxygen. Omit identifiers.',
               ),
             );
         }
