@@ -664,3 +664,80 @@ for (const [axis, at] of [
     }
   }
 }
+
+// Re-integrate the moving geometry, including the closed volume display.
+{
+  for (const key of ['gastric_data', 'gastric', 'gastric_fill', 'gastric_render'])
+    require(path.join(assets, 'hwm_' + key + '.js'));
+  const { Gastric: G, GastricData: C, GastricFill: F, GastricRenderer: V } = globalThis.HWMStudio;
+  function emittedVolume(m) {
+    // Integrate signed tetrahedra after the display's float32 packing.
+    const v = m.vertices,
+      f = m.indices;
+    let ml = 0;
+    for (let i = 0; i < f.length; i += 3) {
+      const a = f[i] * 12,
+        b = f[i + 1] * 12,
+        c = f[i + 2] * 12;
+      for (let j = 0; j < 3; j++) {
+        const k = (j + 1) % 3,
+          q = (j + 2) % 3;
+        ml += v[a + j] * (v[b + k] * v[c + q] - v[b + q] * v[c + k]);
+      }
+    }
+    return ml / 6000;
+  }
+  for (let detail of [1, 2]) {
+    const state = G.create(detail),
+      m = state.meshes[0];
+    assert.equal(m.faces.length / 3, detail === 1 ? 7240 : 28960);
+    assert.ok(Math.abs(m.raw - 566.5149) < 0.0002);
+    assert.ok(Math.abs(G.volume(m.rest, m.faces) - state.geo.base) < 1e-8);
+    assert.equal(G.measured(C.volume.arms[1], 120), 429);
+    assert.equal(G.measured(C.volume.arms[0], 0), 718.55);
+    assert.throws(() => G.measured(C.volume.arms[0], 361));
+    for (const study of C.motion) {
+      const [speed] = study.speed,
+        [cpm] = study.cpm;
+      // The crest must move toward the pylorus with the specified delay.
+      assert.ok(Math.abs(G.wave(0.25, study, 1) - G.wave(0.25 + cpm / 60, study, 1 - speed)) < 1e-9);
+      const samples = [];
+      for (let t = 0; t < 100; t++) {
+        G.update(state, F.capacity, t / 100, study);
+        assert.ok(Math.abs(G.volume(m.positions, m.faces) - F.capacity) < 1e-6);
+        samples.push(G.slice(m).cm2);
+        if (t % 10 === 0) {
+          const ml = G.measured(C.volume.arms[t % 3], t * 4);
+          for (const upright of [true, false]) {
+            const plane = F.solve(m, ml, upright);
+            const fill = F.contents(m, plane);
+            assert.ok(plane.area > 0 && plane.level < plane.max && plane.level > plane.min);
+            assert.ok(Math.abs(emittedVolume(fill) - ml) < 0.0001);
+            assert.ok(Math.abs(F.integral(plane.v, plane.max).ml - F.capacity) < 1e-6);
+            for (let i = 0; i < fill.vertices.length; i += 12) {
+              const p = fill.vertices,
+                h = p[i + 1] * plane.y + p[i + 2] * plane.z;
+              assert.ok(h - plane.level < 1e-5);
+              if (p[i + 9] === 8) assert.ok(Math.abs(h - plane.level) < 1e-5);
+            }
+          }
+        }
+      }
+      const sorted = samples.slice().sort((a, b) => b - a),
+        ref = (sorted[4] + sorted[5]) / 2;
+      const mean = samples.reduce((a, v) => a + Math.max(0, 1 - v / ref), 0);
+      assert.ok(Math.abs(mean - study.occlusion[0]) < (detail === 1 ? 1.8 : 0.5), String(mean));
+    }
+    const wall = V.update(state, V.topology(state, 'wall', 3));
+    const probe = V.hit(wall, (x, y, z) => [x, y, z], 65, 0);
+    assert.equal(probe.type, 2);
+    assert.equal(probe.organ, 0);
+    const [x, y] = probe.at();
+    assert.ok(Math.abs(x - 65) < 1e-6 && Math.abs(y) < 1e-6);
+    assert.equal(
+      V.hit(wall, (x, y, z) => [x, y, z], 999, 999),
+      null,
+    );
+    assert.ok(V.topology(state, 'outer', 3, true).indices.length > V.topology(state, 'outer', 3).indices.length);
+  }
+}

@@ -710,6 +710,10 @@
         show(k, t('피부 지도 · 공개 측정', 'Skin map · Public study'), S.SurfaceMap.markup(l), '', true);
         dialog.classList.add('w-region-dialog');
         studyViewer = S.SurfaceMap.create(dialog, l);
+      } else if (k === 'gastric-lab') {
+        show(k, t('위와 소화', 'Stomach and digestion'), S.GastricLab.markup(l), '', true);
+        dialog.classList.add('w-region-dialog', 'w-gastric-dialog');
+        studyViewer = S.GastricLab.create(dialog, l, st);
       } else if (k === 'lung-lab') {
         show(k, t('폐 · 한 번의 호흡', 'Lungs · One breath'), S.LungLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-lung-dialog');
@@ -866,6 +870,18 @@
       } else if (active === 'graph' && k === 'compare-sweat') {
         close();
         a.compareSweat();
+      } else if (active === 'gastric-lab' && k === 'gas-time') {
+        const minute = studyViewer.minute();
+        close();
+        a.metric('gut');
+        a.setTime(minute);
+        $('surface').focus({ preventScroll: true });
+      } else if (active === 'gastric-lab' && k === 'gas-apply') {
+        const plan = studyViewer.trial();
+        if (plan) {
+          close();
+          a.replay(plan);
+        }
       } else if (active === 'lung-lab' && k === 'lung-time') {
         const minute = studyViewer.minute();
         close();

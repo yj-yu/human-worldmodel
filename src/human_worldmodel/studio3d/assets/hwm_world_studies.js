@@ -960,7 +960,7 @@
         .map(([k, v]) => chip('tab-' + k, v, view === k))
         .join(
           '',
-        )}${btn('regions', t('3D 피부 지도', '3D skin map'), icon('heat', 15) + t('피부 지도', 'Skin map'), 'w-chip')}${btn('trial-lab', t('3D 운동 실험', '3D exercise lab'), icon('pulse', 15) + t('심폐·근육', 'Exercise lab'), 'w-chip')}${btn('lung-lab', t('폐 · 한 번의 호흡', 'Lungs · One breath'), icon('lungs', 15) + t('폐 3D', '3D lungs'), 'w-chip')}${btn('lv-lab', t('좌심실 · 한 번의 박동', 'Left ventricle · One beat'), icon('pulse', 15) + t('좌심실', 'Ventricle'), 'w-chip')}${btn('arch-lab', t('대동맥궁 · 맥파와 유량', 'Aortic arch · Pulse and flow'), icon('chart', 15) + t('대동맥', 'Aorta'), 'w-chip')}</div>
+        )}${btn('regions', t('3D 피부 지도', '3D skin map'), icon('heat', 15) + t('피부 지도', 'Skin map'), 'w-chip')}${btn('trial-lab', t('3D 운동 실험', '3D exercise lab'), icon('pulse', 15) + t('심폐·근육', 'Exercise lab'), 'w-chip')}${btn('gastric-lab', t('위 운동과 소화 과정', 'Gastric motion and digestion'), icon('stomach', 15) + t('위 3D', 'Stomach'), 'w-chip')}${btn('lung-lab', t('폐 · 한 번의 호흡', 'Lungs · One breath'), icon('lungs', 15) + t('폐 3D', '3D lungs'), 'w-chip')}${btn('lv-lab', t('좌심실 · 한 번의 박동', 'Left ventricle · One beat'), icon('pulse', 15) + t('좌심실', 'Ventricle'), 'w-chip')}${btn('arch-lab', t('대동맥궁 · 맥파와 유량', 'Aortic arch · Pulse and flow'), icon('chart', 15) + t('대동맥', 'Aorta'), 'w-chip')}</div>
   <section class="w-study" aria-label="${choices[view]}">${view === 'air' ? airData() : view === 'sbp' ? pressureData() : view === 'coffee' ? coffeeData() : view === 'heat' ? chamberData() : view === 'bike' ? cyclingData() : view === 'pulse' ? pulse() : view === 'meal' ? meals() : view === 'trial' ? trial() : paired(view === 'gas')}</section>`;
     }
     function command(k, dialog) {

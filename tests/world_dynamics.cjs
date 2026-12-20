@@ -1157,3 +1157,48 @@ require('../src/human_worldmodel/studio3d/assets/hwm_scenario.js');
     eq(row.stomach[30] - row.stomach[31], rate / 4);
   }
 }
+
+// A request for anatomy on its own preserves the current clock. A drink
+// scheduled with an elapsed time uses the last sip as the time origin.
+for (const question of [
+  '위 3D',
+  '위가 어떻게 움직이는지 보여줘',
+  '소화 과정을 보여줘',
+  '연동 운동',
+  'show my stomach in 3D',
+]) {
+  const p = parse(question);
+  assert.equal(p.view, 'gastric-lab', question);
+  assert.equal(p.keep, true);
+  assert.deepEqual(p.events, []);
+}
+for (const prompt of [
+  '포도당 음료 50g을 5분 동안 마시고 30분 후 소화 과정',
+  '50g glucose drink over 5 min, 30 min later show digestion',
+]) {
+  const p = parse(prompt);
+  assert.equal(p.view, 'gastric-lab');
+  assert.equal(p.inspect, 35);
+  assert.equal(p.focus, 'gut');
+  assert.deepEqual(p.events, [D.makeEvent('meal', 0, { amount: 50, duration: 5, gi: 1, drinkRate: 2.5 })]);
+  assert.deepEqual(p.assumptions, [[]]);
+}
+{
+  const p = parse('포도당 음료 50g 마시고 한시간 후 인슐린');
+  assert.equal(p.focus, 'insulin');
+  assert.equal(p.inspect, 65);
+  assert.deepEqual(p.assumptions, [['duration']]);
+  const q = parse('탄수화물 60g 먹고 30분 후 위 움직임');
+  assert.equal(q.inspect, 30);
+  assert.equal(q.events[0].drinkRate, undefined);
+}
+for (const question of [
+  '위암 위 3D',
+  '탄수화물 50g 위염',
+  '위마비 소화 과정',
+  'show my stomach in 3D with reflux',
+  '50 g glucose drink for gastroparesis',
+  '위 3D와 좌심실 3D',
+]) {
+  assert.equal(parse(question).ok, false, question);
+}

@@ -93,7 +93,7 @@
     ],
     [
       'meal',
-      /탄수화물|탄수(?:를|[\s0-9])|식사|식후|밥|공기밥|아침\s*(?:밥|먹|을\s*먹)|점심(?!\s*\d+\s*시)|저녁\s*(?:밥|먹|을\s*먹)|바나나|식빵|라면|김밥|샌드위치|고구마|\b(?:carb(?:ohydrate)?s?|rice|meal|breakfast|lunch|dinner|banana|sandwich|toast)\b/g,
+      /포도당\s*(?:음료|용액|물)|탄수화물\s*(?:음료|용액)|\b(?:glucose|carb(?:ohydrate)?)\s+(?:drink|solution)\b|탄수화물|탄수(?:를|[\s0-9])|식사|식후|밥|공기밥|아침\s*(?:밥|먹|을\s*먹)|점심(?!\s*\d+\s*시)|저녁\s*(?:밥|먹|을\s*먹)|바나나|식빵|라면|김밥|샌드위치|고구마|\b(?:carb(?:ohydrate)?s?|rice|meal|breakfast|lunch|dinner|banana|sandwich|toast)\b/g,
     ],
     ['walk', /걷기|걷는|걷|걸어|걸었|걸은|걸으|도보|산책|속보|워킹|\b(?:walk(?:ed|ing|s)?|stroll(?:ed|ing)?)\b/g],
     [
@@ -122,12 +122,18 @@
   const alternatives = /[~≈～]|또는|아니면|혹은|비교|(?:\d+)\s*[-–]\s*(?:\d+)|\b(?:or|vs|versus|compare)\b/;
   const lungView =
     /(?:3d\s*폐|폐\s*3d|폐엽|폐(?:가|의|를|는)?\s*(?:어떻게\s*)?(?:움직|팽창|호흡|부풀|늘어|변하|변해|확대|보여|속\s*보여|어떻게\s*돼)|숨\s*쉬는\s*(?:폐|모습)|기관지(?:를|가)?\s*(?:3d|보여|구조)|\b(?:3d lungs?|lungs? in 3d|show (?:me )?(?:(?:the|my) )?lungs?|lung (?:motion|expansion|lobes?)|breathing lungs?|how (?:my |the )?lungs? (?:expand|work|move))\b)/;
+  const gastricView =
+    /(?:3d\s*(?:위장?|소화)|위장?\s*3d|(?<![가-힣])위(?:가|의|를|는|장|에서)?\s*(?:어떻게\s*)?(?:소화|움직|팽창|수축|배출|단면|속\s*보여|보여)|소화\s*(?:과정|모습|3d)|연동\s*운동|\b(?:stomach in 3d|3d stomach|stomach (?:contraction|motion|section)|gastric (?:emptying|motility)|show (?:me )?(?:(?:the|my) )?(?:stomach|digestion)|digestion in 3d)\b)/;
+  const solution =
+    /포도당\s*(?:음료|용액|물)|탄수화물\s*(?:음료|용액)|\b(?:glucose|carb(?:ohydrate)?)\s+(?:drink|solution)\b/;
   const beatView =
     /좌\s*심실|심장(?:의)?\s*(?:한\s*번의\s*)?(?:단면|박동|움직임)|(?:3d\s*심장|심장\s*3d)|\b(?:left ventricle|left ventricular (?:section|motion|volume)|beating heart|heart(?:\s*beat| in 3d| section)|3d heart|how (?:my |the )?heart beats)\b/;
   const focusWords = [
     ['stroke', beatView],
     ['tidal', lungView],
-    ['glucose', /혈당|포도당|\b(?:glucose|blood sugar)\b/],
+    ['gut', gastricView],
+    ['gut', /위장?\s*(?:탄수화물\s*잔량|잔량)|남은\s*탄수화물|\bgut carbohydrate\b/],
+    ['glucose', /혈당|포도당(?!\s*(?:음료|용액|물))|\b(?:glucose(?!\s+(?:drink|solution))|blood sugar)\b/],
     ['sbp', /수축기\s*(?:혈?압)?|최고\s*혈압|혈압|\b(?:sbp|bp|blood pressure|systolic pressure)\b/],
     ['stroke', /(?:1|일)\s*회\s*(?:심)?박출량|\bstroke volume\b/],
     ['o2Pulse', /산소\s*맥|산소\s*펄스|\b(?:oxygen|o2)\s*pulse\b/],
@@ -297,6 +303,12 @@
           /^\s*(?:농도|이\s*(?:얼마|남)|level)/.test(text.slice(j))
         )
           continue;
+        if (
+          kind === 'meal' &&
+          /탄수화물/.test(m[0]) &&
+          (/남은\s*$/.test(text.slice(0, i)) || /^\s*잔량/.test(text.slice(j)))
+        )
+          continue;
         if (kind === 'water' && /수분/.test(m[0]) && /량/.test(text.slice(j, j + 1))) continue;
         candidates.push({ i, j, kind, word: m[0], fields: {} });
       }
@@ -400,7 +412,7 @@
       // eating / drinking windows and leave "after" and "later" intact.
       const preceding = tokens.findLast((a) => a.j <= q.i);
       const consumption =
-        /^\s*(?:에\s*걸쳐|동안\s*(?:천천히\s*)?(?:먹|섭취|식사))/.test(text.slice(q.j)) ||
+        /^\s*(?:에\s*걸쳐|동안\s*(?:천천히\s*)?(?:먹|섭취|식사|마[시신셔실]))/.test(text.slice(q.j)) ||
         /(?:먹는\s*시간|식사\s*시간|meal duration|\bover)\s*$/.test(text.slice(0, q.i));
       if (q.type === 'minutes' && preceding?.kind === 'meal' && consumption) q.type = 'eating';
       if (
@@ -470,6 +482,7 @@
     const kind = power ? 'ergometer' : a.kind,
       spec = D.events[kind];
     const assumptions = [];
+    const drink = kind === 'meal' && solution.test(word);
     let duration = f.minutes,
       amount;
     const hard = /격렬|세게|강하|고강도|빡세|전력|빠르|빠른|빨리|속보|brisk|fast|intense|hard|vigorous/.test(
@@ -508,11 +521,13 @@
       else if (/라면/.test(word)) portion = 80;
       else if (/김밥/.test(word)) portion = 65;
       if (f.g != null && f.plates != null) throw new RangeError('quantity');
-      if (f.g != null && !/탄수|carb/.test(word)) throw new RangeError('carbs');
+      if (drink && f.g == null) throw new RangeError('drink');
+      if (f.g != null && !drink && !/탄수|carb/.test(word)) throw new RangeError('carbs');
       amount = f.g ?? (f.plates ?? 1) * portion;
       if (f.g == null) assumptions.push('portion');
-      if (f.gi == null) assumptions.push('gi');
+      if (!drink && f.gi == null) assumptions.push('gi');
       duration = f.eating;
+      if (drink && duration == null) assumptions.push('duration');
     } else if (kind === 'sleep') {
       if (f.minutes == null) throw new RangeError('sleepHours');
       amount = f.minutes / 60;
@@ -534,6 +549,7 @@
       amount,
       duration,
       gi: f.gi,
+      drinkRate: drink ? D.drinkRate.value : undefined,
       grade: f.grade,
       rpm: f.rpm,
       humidity: f.humidity,
@@ -551,6 +567,9 @@
     let text = normalize(input);
     if (
       stopped.test(text) ||
+      /위(?:장염|염|암|통|궤양|경련|마비)|속\s*쓰[리림려]|복통|구토|메스꺼|소화\s*불량|역류성|\b(?:gastritis|gastroparesis|indigestion|ulcers?|heartburn|nausea|vomit\w*|reflux|stomach(?:ache| (?:cancer|pain|ache)))\b/.test(
+        text,
+      ) ||
       /폐\s*(?:질환|렴|암|색전|기종|결핵)|천식|기침|쌕쌕|숨(?:이|을)?\s*(?:(?:너무|계속)\s*)?(?:찬|차|참(?:이|$)|막|가쁘|가빠|쉬기(?:가)?\s*(?:힘|어려))|호흡\s*(?:정지|부전)|\b(?:asthma|copd|dyspnea|pneumonia|breathless|wheez\w*|cough\w*|short(?:ness)? of breath|out of breath|trouble breathing|lung (?:disease|cancer))\b/.test(
         text,
       ) ||
@@ -565,8 +584,11 @@
     text = text.replace(/심장(?:이|은)?\s*(?:어떻게\s*)?뛰는\s*(?:모습|지|걸|것|거|장면|과정)?/g, '심장 박동');
     const ventricle = beatView.test(text);
     const pulmonary = lungView.test(text);
-    if (ventricle && pulmonary) return fail('alternative');
-    if (ventricle || pulmonary) text = text.replace(/3d/g, pulmonary ? ' lung motion ' : ' ');
+    text = text.replace(/연동\s*운동/g, '위 수축');
+    const gastric = gastricView.test(text);
+    if ([ventricle, pulmonary, gastric].filter(Boolean).length > 1) return fail('alternative');
+    if (ventricle || pulmonary || gastric)
+      text = text.replace(/3d/g, gastric ? ' gastric emptying ' : pulmonary ? ' lung motion ' : ' ');
     if (negative.test(text)) return fail('negative');
     if (alternatives.test(text)) return fail('alternative');
     if (/[-−]\s*\d|[<>]|[\d.]+\s*(?:kcal|lbs?|kg|키로그램|칼로리|마일|mph|°\s*f|걸음|보\b)/.test(text))
@@ -585,6 +607,8 @@
       const after = options.after ?? 0;
       if (!tokens.length) {
         if (/운동|workout|exercise/.test(text)) return fail('movement');
+        if (gastric && !values.length && !/\d/.test(text))
+          return { ok: true, start, events: [], assumptions: [], focus: 'gut', view: 'gastric-lab', keep: true };
         if (pulmonary && !ventricle && !values.length && !/\d/.test(text))
           return { ok: true, start, events: [], assumptions: [], focus: 'tidal', view: 'lung-lab', keep: true };
         if (ventricle && !values.length && !/\d/.test(text))
@@ -665,7 +689,10 @@
       )
         return fail('walkingBP');
       const plan = { ok: true, events, start, focus, assumptions: result.map((x) => x.assumptions) };
-      if (ventricle) plan.view = 'lv-lab';
+      if (gastric) {
+        plan.view = 'gastric-lab';
+        plan.focus = 'gut';
+      } else if (ventricle) plan.view = 'lv-lab';
       else if (pulmonary) {
         if (!['tidal', 'ventilation', 'breaths'].includes(focus)) plan.focus = 'tidal';
         plan.view = 'lung-lab';

@@ -87,6 +87,10 @@
         '기온과 함께 풍속을 0.1–4 m/s로 입력하세요.',
         'Include a temperature and air speed from 0.1 to 4 m/s.',
       ),
+      drink: t(
+        '탄수화물만 든 음료의 양을 g으로 입력하세요. 마시는 시간은 1~120분, 배출 상한은 1~4 kcal/min입니다.',
+        'Enter grams for a pure carbohydrate drink. Use 1–120 min intake and 1–4 kcal/min gastric limit.',
+      ),
       eating: t('식사 시간은 0–120분 사이 정수로 입력하세요.', 'Enter a whole eating time of 0–120 min.'),
       sip: t('마시는 시간은 0–120분 사이의 정수로 입력하세요.', 'Enter a whole drinking time of 0–120 min.'),
       rpm: t('실내 자전거 회전수는 50–110 rpm입니다.', 'Use 50–110 rpm on the cycle ergometer.'),
@@ -244,6 +248,7 @@
         ${btn('peak', t('가장 높은 시점', 'Peak value'), t('최고', 'Peak') + ' <b>' + value(k, current.data[k][peak]) + '</b> ' + l.at(base.start, peak), 'w-peak')}
       </div>
       </div>
+      ${['gut', 'glucose', 'insulin'].includes(k) ? btn('gastric-lab', t('위장 운동과 소화 과정 (D)', 'Digestion and gastric motion (D)'), icon('stomach', 16) + '<span>' + t('위와 소화', 'Digestion') + '</span><b>' + t('3D 절개', '3D cutaway') + '</b>' + icon('more', 14), 'w-lv-open w-gastric-link') : ''}
       ${k === 'glucose' ? btn('meal-walk', t('식후 걷기 실험에서 혈당 차이와 오차 보기', 'Compare walking trials and errors'), icon('meal', 16) + '<span>' + t('식후 걷기', 'After breakfast') + '</span><b>' + t('6가지 식사', '6 comparisons') + '</b>' + icon('right', 14), 'w-lv-open w-meal-link') : ''}
       ${['breaths', 'ventilation', 'tidal', 'oxygen'].includes(k) ? btn('lung-lab', t('폐의 호흡 운동을 3D로 보기 (B)', '3D lung movement (B)'), icon('lungs', 16) + '<span>' + t('폐와 호흡', 'Lung movement') + '</span><b>' + t('3D 확대', '3D view') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
       ${['hr', 'stroke', 'flow', 'o2Pulse'].includes(k) ? btn('lv-lab', t('좌심실의 박동을 3D로 보기 (H)', '3D ventricular beat (H)'), icon('pulse', 16) + '<span>' + t('좌심실 박동', 'Ventricular beat') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
@@ -306,6 +311,15 @@
        <p>${t('성분에 따라 흡수 속도를 달리하는 가설입니다. 공개 데이터에서 식사별로 오차가 줄거나 늘었습니다.', 'Composition changes absorption timing under a working assumption. Errors improved for some meals and worsened for others.')}</p>
      </details>`;
   }
+  function mealForm(e, l) {
+    const { t } = l;
+    const active = !!e.drinkRate;
+    return `<div class="w-cadence">
+      <label><input type="checkbox" id="w-as-liquid" ${active ? 'checked' : ''}> ${t('탄수화물 음료 · 실험', 'Carb drink · experimental')}</label>
+      <p>${active ? t('포도당 기준 GI 100입니다. 배출 상한은 위에서 장으로 이동하는 탄수화물의 열량입니다. 실제 배출 속도와 다를 수 있습니다.', 'GI 100. This limit is the energy passing from stomach to intestine. The actual rate can differ.') : t('선택하면 GI 100으로 바꾸고 지방·단백질·식이섬유를 제외합니다. 실행 취소로 복원할 수 있습니다.', 'Selecting this sets GI to 100 and removes fat, protein and fiber. Undo restores them.')}</p>
+      ${active ? rangeInput('drinkRate', t('위 배출 상한', 'Gastric limit'), D.drinkRate, e.drinkRate) : rangeInput('gi', t('혈당지수', 'Glycemic index'), { min: 35, max: 100 }, Math.round(e.gi * 100), 'GI') + ingredients(e, l)}
+      </div>`;
+  }
   function pedaling(e, t) {
     const flag = e.rpm !== undefined;
     return `<div class="w-cadence">
@@ -329,10 +343,10 @@
       ${e.kind === 'sleep' ? '' : `<label class="w-row">${t('시작 시각', 'Start time')} <span id="w-next-day">${start + e.at >= 1440 ? t('다음 날', 'Next day') : ''}</span><input type="time" id="w-event-clock" value="${clock(start + e.at)}" required></label>`}
       ${rangeInput('amount', amountLabel, spec, Number(e.amount.toFixed(3)), eUnit(e.kind))}
       ${'grade' in e ? rangeInput('grade', t('오르막 경사', 'Uphill grade'), D.grade, Number(e.grade.toFixed(2))) : ''}
-      ${e.kind === 'meal' ? rangeInput('duration', t('먹는 시간', 'Eating time'), { min: 0, max: 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분은 기본 식사 곡선을 사용합니다. 시간을 정하면 그동안 나누어 먹습니다.', 'Use 0 for the default meal curve. A specified time spreads intake evenly.')}</small>` : e.kind === 'coffee' ? rangeInput('duration', t('마시는 시간', 'Drinking time'), { min: 0, max: 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분이면 한 번에, 나머지는 일정한 속도로 마십니다.', 'Zero models one dose. Otherwise the drink is consumed evenly.')}</small>` : e.duration ? rangeInput('duration', t('지속 시간', 'Duration'), { min: 1, max: D.maxDuration(e.kind) }, e.duration, t('분', 'min')) : ''}
+      ${e.drinkRate ? rangeInput('duration', t('마시는 시간', 'Drinking time'), { min: 1, max: 120, step: 1 }, e.duration, t('분', 'min')) : e.kind === 'meal' ? rangeInput('duration', t('먹는 시간', 'Eating time'), { min: 0, max: 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분은 기본 식사 곡선을 사용합니다. 시간을 정하면 그동안 나누어 먹습니다.', 'Use 0 for the default meal curve. A specified time spreads intake evenly.')}</small>` : e.kind === 'coffee' ? rangeInput('duration', t('마시는 시간', 'Drinking time'), { min: 0, max: 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분이면 한 번에, 나머지는 일정한 속도로 마십니다.', 'Zero models one dose. Otherwise the drink is consumed evenly.')}</small>` : e.duration ? rangeInput('duration', t('지속 시간', 'Duration'), { min: 1, max: D.maxDuration(e.kind) }, e.duration, t('분', 'min')) : ''}
       ${e.kind === 'ergometer' ? pedaling(e, t) : ''}
       ${e.kind === 'heat' ? rangeInput('humidity', t('상대습도', 'Relative humidity'), D.climate.humidity, e.humidity ?? D.climate.humidity.value) + rangeInput('air', t('풍속', 'Air speed'), D.climate.air, e.air ?? D.climate.air.value) + `<small>${person.thermalSweat ? t('습도와 풍속을 증발 냉각과 발한량에 반영합니다.', 'Humidity and air speed affect both cooling and sweat.') : t('습도와 풍속은 증발 냉각에 반영합니다. 발한량에도 반영하려면 기준 설정에서 열수지 발한을 켜세요.', 'Humidity and air speed affect cooling. Enable heat-based sweat in Profile to include both in sweat loss.')}</small>` : ''}
-      ${e.kind === 'meal' ? rangeInput('gi', t('혈당지수', 'Glycemic index'), { min: 35, max: 100 }, Math.round(e.gi * 100), 'GI') + ingredients(e, l) : ''}
+      ${e.kind === 'meal' ? mealForm(e, l) : ''}
       <p class="w-invalid" role="status" hidden></p>
     </div>`;
   }
@@ -800,6 +814,7 @@
       trialMinute = null,
       sweatChoice = null,
       mealTrial = null,
+      gastricStart = null,
     }) {
       const drinking = events[0].kind === 'coffee';
       const cycling = events[0].kind === 'ergometer';
@@ -810,14 +825,14 @@
         events,
         pinned,
         referencePerson: sweatChoice === 'compare' ? D.personOf({ ...st.person, thermalSweat: false }) : null,
-        start: mealTrial ? 540 : st.start,
+        start: gastricStart ?? (mealTrial ? 540 : st.start),
         person: mealTrial
           ? D.personOf({ ...st.person, walkGlucose: mealTrial.early })
           : sweatChoice
             ? D.personOf({ ...st.person, thermalSweat: true })
             : st.person,
         shortRun: trialMinute != null ? trialMinute === 5 : !meal && !chamber && !drinking,
-        horizon: 0,
+        horizon: gastricStart == null ? 0 : Math.ceil(trialMinute / 60) * 60,
         example: null,
         editing: -1,
         assumed: [],
@@ -850,6 +865,20 @@
       if ((signal === 'sbp' || chamber || drinking || trialMinute != null) && !st.pair) stage.command('pair');
       compute();
       tab(compact.matches ? 'results' : 'entry');
+      if (gastricStart != null && signal === 'gut' && events.length > 1)
+        toast(
+          t(
+            '08:00 · 두 식사의 위장 탄수화물을 비교합니다. MRI 부피는 적용하지 않습니다.',
+            '08:00 · Comparing gut carbohydrate for two meals. MRI volumes stay in the study.',
+          ),
+        );
+      else if (gastricStart != null)
+        toast(
+          t(
+            '기준 식사와 음료를 같은 신체 설정으로 비교합니다. 실행 취소로 복원하세요.',
+            'Comparing meal and drink with your profile. Undo restores your scenario.',
+          ),
+        );
       if (mealTrial)
         toast(
           t(
@@ -906,7 +935,7 @@
       else if (plan.inspect != null) setTime(plan.inspect);
       query(host, '.w-left').scrollTop = 0;
       if (compact.matches) tab('results');
-      if (['lv-lab', 'lung-lab'].includes(plan.view)) return panels.open(plan.view);
+      if (['lv-lab', 'lung-lab', 'gastric-lab'].includes(plan.view)) return panels.open(plan.view);
       const amount = st.events.length;
       toast(
         t(
@@ -929,7 +958,7 @@
         const plan = useDemo ? S.ScenarioPrompt.parse(text, options) : await pack.analyze(text, options);
         if (!st.active || token !== revision || (!useDemo && text !== $('prompt').value)) return;
         if (!plan.ok) return message(errorText(plan.error, st.l));
-        if (plan.keep && ['lv-lab', 'lung-lab'].includes(plan.view)) {
+        if (plan.keep && ['lv-lab', 'lung-lab', 'gastric-lab'].includes(plan.view)) {
           $('prompt').value = '';
           return panels.open(plan.view);
         }
@@ -974,6 +1003,32 @@
       const index = Number(entry.dataset.item);
       const old = st.events[index];
       const next = { ...old };
+      if (input.id === 'w-as-liquid') {
+        const changed = st.events.slice();
+        changed[index] = D.makeEvent('meal', old.at, {
+          amount: old.amount,
+          duration: old.duration,
+          drinkRate: input.checked ? D.drinkRate.value : undefined,
+        });
+        try {
+          D.check(changed);
+        } catch (err) {
+          input.checked = !!old.drinkRate;
+          const problem = query(entry, '.w-invalid');
+          problem.hidden = false;
+          problem.textContent = errorText(err.message, st.l);
+          return;
+        }
+        remember();
+        st.events = changed;
+        st.example = null;
+        st.assumed[index] = (st.assumed[index] || []).filter((k) => k !== 'gi');
+        if (!input.checked) st.assumed[index].push('gi');
+        else if (!old.duration) st.assumed[index].push('duration');
+        compute();
+        $('as-liquid')?.focus({ preventScroll: true });
+        return;
+      }
       const togglingCadence = input.id === 'w-use-rpm';
       const key = togglingCadence ? 'rpm' : input.dataset.value || 'at';
       const error = query(entry, '.w-invalid');
@@ -988,7 +1043,8 @@
         if (input.checked) next.rpm = D.rpm.value;
         else delete next.rpm;
       } else if (key === 'at') next.at = (Math.round(numeric / 60000) - st.start + 1440) % 1440;
-      else if (key === 'duration' && numeric === 0 && ['coffee', 'meal'].includes(next.kind)) delete next.duration;
+      else if (key === 'duration' && numeric === 0 && !next.drinkRate && ['coffee', 'meal'].includes(next.kind))
+        delete next.duration;
       else next[key] = key === 'gi' ? numeric / 100 : numeric;
       const updated = st.events.slice();
       updated[index] = next;
@@ -1019,7 +1075,9 @@
       const editingSweat =
         next.kind === 'heat' && st.person.thermalSweat && ['sweat', 'sweatRate'].includes(st.metric);
       const metric =
-        editingSweat || (next.kind === 'walk' && st.metric === 'sbp')
+        editingSweat ||
+        (next.kind === 'meal' && ['gut', 'insulin'].includes(st.metric)) ||
+        (next.kind === 'walk' && st.metric === 'sbp')
           ? st.metric
           : key === 'humidity' || key === 'air'
             ? 'ceiling'
@@ -1045,7 +1103,8 @@
       query(entry, 'time').textContent = next.kind === 'sleep' ? t('전날', 'Prior') : st.l.at(st.start, next.at);
       if ($('next-day')) $('next-day').textContent = st.start + next.at >= 1440 ? t('다음 날', 'Next day') : '';
       query(entry, '.w-event-text').textContent = st.l.eventLine(next);
-      if (next.kind === 'meal') query(entry, '.w-ingredients output').textContent = available(next, t);
+      if (next.kind === 'meal' && !next.drinkRate)
+        query(entry, '.w-ingredients output').textContent = available(next, t);
       clearTimeout(updateTimer);
       updateTimer = setTimeout(() => compute(false, true), 70);
     }
@@ -1392,6 +1451,11 @@
         else if (st.pair) command('pair');
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        if (!e.repeat) command('gastric-lab');
+        return;
+      }
       if (e.key.toLowerCase() === 'b') {
         e.preventDefault();
         if (!e.repeat) command('lung-lab');

@@ -1881,3 +1881,97 @@ def test_offline_scenario_files_round_trip_profiles_and_preserve_csv(staged_page
     click("profile")
     assert page.input_value("#w-val-mass") == "62"
     page.keyboard.press("Escape")
+
+
+def test_digestive_lab_clock_motion_volume_and_drink_replay_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    page.set_viewport_size({"width": 1360, "height": 820})
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def gastric(k):
+        page.locator(f'[data-gm="{k}"]').click()
+
+    def click(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    page.fill("#w-prompt", "포도당 음료 50g을 5분 동안 마시고 30분 후 소화 과정")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#gm-stage canvas")
+    assert page.input_value("#gm-minute") == "35"
+    assert "50.0 / 50.0" in page.inner_text("#gm-mass")
+    assert all(page.get_attribute(f"[data-gm={k}] path", "d") != "undefined" for k in ("out", "in"))
+    gastric("in")
+    gastric("home")
+    box = page.locator("#gm-stage").bounding_box()
+    page.mouse.click(box["x"] + 0.64 * box["width"], box["y"] + 0.5 * box["height"])
+    assert "위 안쪽" in page.inner_text("#gm-probe")
+    page.press("#gm-minute", "ArrowRight")
+    click("gas-time")
+    assert page.evaluate(diag + ".metric") == "gut"
+    assert page.evaluate(diag + ".minute") == 36
+    click("edit-0")
+    assert page.is_checked("#w-as-liquid")
+    assert page.input_value("#w-val-drinkRate") == "2.5"
+    page.fill("#w-val-duration", "0")
+    assert page.locator(".w-event .w-invalid").is_visible()
+    page.fill("#w-val-duration", "5")
+    page.fill("#w-val-drinkRate", "3.2")
+    page.press("#w-val-drinkRate", "Tab")
+    page.wait_for_function("document.getElementById('w-events').innerText.includes('3.2')")
+    page.uncheck("#w-as-liquid")
+    assert page.input_value("#w-val-gi") == "65"
+    page.check("#w-as-liquid")
+    assert page.input_value("#w-val-duration") == "5"
+    click("edit-0")
+    before = page.inner_text("#w-events")
+    page.keyboard.press("d")
+    gastric("tab-scan")
+    assert "429" in page.inner_text("#gm-values")
+    assert page.locator(".gm-plot i").count() == 8
+    gastric("view-volume")
+    assert "900" in page.inner_text("#gm-hint")
+    gastric("posture-1")
+    gastric("view-outer")
+    gastric("arteries")
+    assert page.get_attribute("[data-gm=arteries]", "aria-pressed") == "true"
+    gastric("scan-2")
+    page.press("#gm-minute", "End")
+    assert "59" in page.inner_text("#gm-values")
+    click("gas-apply")
+    assert page.evaluate(diag + ".paired")
+    assert page.evaluate(diag + ".minute") == 380
+    assert page.inner_text("#w-now") == "14:20"
+    click("undo")
+    assert page.inner_text("#w-events") == before
+    page.keyboard.press("d")
+    gastric("tab-motion")
+    gastric("state-1")
+    gastric("when-1")
+    assert "57.8" in page.inner_text("#gm-panel .gm-stats")
+    page.press("#gm-phase", "Home")
+    area = page.inner_text("#gm-area")
+    page.fill("#gm-phase", "500")
+    assert area != page.inner_text("#gm-area")
+    page.set_viewport_size({"width": 390, "height": 844})
+    gastric("tab-drink")
+    gastric("dose-2")
+    gastric("cohort-1")
+    gastric("outcome-1")
+    assert "38.8" in page.inner_text("#gm-panel")
+    gastric("route-1")
+    gastric("outcome-1")
+    assert "66.8" in page.inner_text("#gm-values")
+    assert page.evaluate("""() => [...document.querySelectorAll('#gm-info,.gm-top,.gm-header,#gm-panel')]
+        .every(e => e.scrollWidth <= e.clientWidth + 1)""")
+    click("gas-apply")
+    assert page.evaluate(diag + ".minute") == 90
+    assert page.evaluate(diag + ".paired")
+    assert page.evaluate(diag + ".metric") == "gut"
+    assert page.inner_text("#w-now") == "10:30"
