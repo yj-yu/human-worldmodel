@@ -1255,3 +1255,72 @@ def test_frozen_meal_estimates_are_person_weighted_and_exclude_all_held_out_meal
     assert errors["scores"]["fixed"]["interval"] == [0, 0]
     assert errors["people"] == 4 and errors["meals"] == 7
     assert errors == m.contrast(ids, targets, after)
+
+
+def test_external_meals_keep_raw_exposure_timing_and_causal_sensor_windows():
+    from collections import Counter
+    from datetime import datetime
+
+    np = pytest.importorskip("numpy")
+    from tools.evidence import meal_external as m
+
+    clock = datetime(2001, 1, 2, 12)
+    records = []
+    for j in [9, 5, 0]:
+        records.append(
+            dict.fromkeys(m.NUTRIENTS, "5")
+            | {"time_begin": (clock + j * m.MINUTE).isoformat()}
+        )
+    counts = Counter()
+    food = m.groups(records, counts)
+    assert len(food) == 2 and len(food[0][1]) == 2
+    assert m.composition([(30, 5, 12, 0), (21, 0, 0, 3)]) == (51, 5, 12, 3)
+    assert m.composition([(5, 0, 0, 6)]) is None
+    assert m.composition([(20, 0, None, 1)]) is None
+
+    def point(t, val):
+        return {
+            "Event Type": "EGV",
+            m.TIMESTAMP: (clock + t * m.MINUTE).isoformat(),
+            "Glucose Value (mg/dL)": str(val),
+        }
+
+    readings = m.sensor(
+        [
+            point(t, y)
+            for t, y in [
+                (-180, 0),
+                (-15, 89),
+                (-10, 89),
+                (-10, 93),
+                (0, 255),
+                (12.5, 91),
+                (17.5, 92),
+                (26, 96),
+                (31, 97),
+                (60, 112),
+                (120, 98),
+            ]
+        ]
+    )
+    keys = sorted(readings)
+    status, result = m.readings(clock, keys, readings)
+    assert status == "included"
+    assert result == ([1, 7, 22, 8], (26, 6))
+    curves = np.tile(np.arange(121, dtype=float), (1, 1))
+    correction = m.update(curves, np.array([26.5]), np.array([6.5]))
+    assert correction["decay"][0, 0] == pytest.approx(
+        60 - 20 * np.exp((26.5 - 60) / 45)
+    )
+    with pytest.raises(ValueError):
+        m.update(curves, np.array([30.1]), np.array([1]))
+    with pytest.raises(ValueError):
+        m.update(curves, np.array([25]), np.array([1]))
+    items = [(34, 0, 0, 0)]
+    assert len(list(m.eligible([(clock, items)], readings, Counter()))) == 1
+    for end in [-180, 120]:
+        candidates = sorted(
+            [(clock, items), (clock + end * m.MINUTE, [(None, 0, 0, 0)])]
+        )
+        assert not list(m.eligible(candidates, readings, Counter()))
+    assert m.frozen()["kinetic"] == [1.4, 0.6]
