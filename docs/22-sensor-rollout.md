@@ -73,6 +73,18 @@ offset_min,glucose_mg_dl,pulse_bpm
 
 [분석 계획과 수치 재현](../tools/evidence/ACTIVITY.md) · [독립적인 계산 코드](../tools/evidence/activity_review.py). [Furberg 외 Fitbit 자료](https://doi.org/10.5281/zenodo.53894)는 [재배포본 v2](https://www.kaggle.com/datasets/arashnic/fitbit/versions/2)에서 심박과 걸음 수만 집계했다. 원출처는 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)이다. Rossi 외의 [MMASH](https://doi.org/10.13026/cerq-fc86)에서 얻은 정보는 [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/)에 따라 사용했으며 같은 조건으로 변환 절차를 공개한다. 스페인의 [HUPA-UCM](https://doi.org/10.17632/3hbcscwz44.1)은 Hidalgo 외, CC BY 4.0이다.
 
+## 미리 말한 대로 걷지 않으면
+
+**P → 활동 오차 → 계획이 틀리면**을 연다. 이 화면은 별도로 학습한 시계 모델을 쓴다. 이전 2시간의 심박과 걸음 수로 30·60·120분 뒤의 심박 분포를 추정한다. 마지막 5분에 300보 이상 걸을 것이라는 예고가 있으면, 학습 중 그런 관측에서 얻은 예측으로 전환한다. 예고가 없으면 과거 기록만 사용한다.
+
+예고를 기록한 자료는 없다. 실제로 많이 걸은 시점 중 미리 예고한 비율과, 나머지 시점 중 잘못 예고한 비율을 따로 가정한다. 각 집단 안에서 예고와 예측 오차는 독립이라고 둔다. 숫자나 그래프를 움직이면 같은 관측에 두 예측을 적용해 얻은 **평균 구간 점수 차이**가 바뀐다. 낮을수록 좋다. 점수에는 구간의 폭과 범위를 벗어난 거리가 모두 들어간다.
+
+1. 기본값에서 두 비율은 80%와 5%다. Fitbit 4~5월의 60분 예측에서는 점수가 1.13 bpm 낮아진다. 13개 ID에 같은 가중치를 주면 실제로 많이 걷는 시점은 3.05%뿐이라 예고 중 맞은 비율은 33.5%다. 두 값을 모두 0으로 두면 예고가 없으므로 적중률은 표시하지 않는다.
+2. 그래프 가로축을 10%까지 끌면 점수가 1.86 bpm 높아진다. 300보 이상인 시점의 포함률은 두 경우 모두 82.1%다. 나머지 시점의 오예고만 늘렸기 때문이다. 이 포함률은 300보 이상인 시점이 다섯 개 이상 있는 ID 9개로 계산한다.
+3. 점수가 같아지는 지점은 6.89%다. 보정값을 고정하고 ID 하나씩을 빼면 3.81~7.82%로 달라진다. **자료를 스페인으로 바꾸면 같은 80%에서 0.86%**다. 자료마다 모델이 만든 폭과 오차, 기기, 보정 대상이 다르다. 실제 앱의 설정값으로 옮겨 쓰면 안 된다.
+
+이 분석은 앞선 결과를 확인한 뒤 같은 자료를 다시 활용했다. 전신 모형의 활동이나 사용자의 측정값은 바뀌지 않는다. [실험 순서와 한계](../tools/evidence/CUE.md) · [재계산 코드](../tools/evidence/cue_review.py) · [집계 수치](../tools/evidence/cue_results.json)
+
 ## 구현과 재현
 
 - [학습 코드](../tools/evidence/rollout_model.py), [센서 정렬](../tools/evidence/rollout_data.py), [결과 재현 명령](../tools/evidence/ROLLOUT.md#reproduce-the-calculations), [전체 적합 파일](../tools/evidence/rollout_fit.json)

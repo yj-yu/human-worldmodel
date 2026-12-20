@@ -6,6 +6,7 @@ for (const name of [
   'dynamics',
   'prompt',
   'rollout_data',
+  'cue',
   'rollout',
   'rollout_world',
   'session',
@@ -205,3 +206,46 @@ check.deepEqual(
 );
 newPlan.forecastSensors(data);
 check.deepEqual(newPlan.forecast(125).urinary.sample, second);
+
+// Keep chart math tied to the row-wise calculations, including zero alerts.
+const { CueStudy, RolloutData } = globalThis.HWMStudio;
+const computed = require('../tools/evidence/cue_results.json');
+const close = (value, expected, tolerance = 2.1e-6) =>
+  check.ok(Math.abs(value - expected) < tolerance, String(value) + ' vs ' + expected);
+for (const source of ['survey', 'early', 'development']) {
+  for (const minutes of [30, 60, 120]) {
+    const row = RolloutData.research.cues[source][minutes];
+    const primary = computed[source][minutes];
+    check.equal(row.groups, computed[source].groups);
+    check.equal(row.matched, primary.eligible);
+    check.equal(row.high, primary.matched_events);
+    const cue = primary.cue;
+    for (const { s, f, high, overall, ppv, score_change } of cue.grid) {
+      const c = CueStudy.expectation(row, s, f);
+      for (const k of ['score', 'mae', 'width', 'coverage']) close(c.values[k], overall[k]);
+      close(c.changes.score, score_change.delta);
+      close(c.high, high.coverage);
+      close(c.rate, s * cue.prevalence + f * (1 - cue.prevalence));
+      if (ppv === null) check.equal(c.precision, null);
+      else close(c.precision, ppv, 2e-5);
+      if (s === 0.8) {
+        close(c.crossover, cue.threshold_at_80.root);
+        check.deepEqual(
+          c.omissions.map((v) => +v.toFixed(6)),
+          cue.threshold_at_80.range,
+        );
+      }
+    }
+    for (const rate of [0, 0.3, 0.8, 1]) {
+      const { crossover } = CueStudy.expectation(row, rate, 0);
+      check.ok(crossover >= 0 && crossover < 0.15);
+      close(CueStudy.expectation(row, rate, crossover).changes.score, 0);
+      check.ok(CueStudy.expectation(row, rate, crossover + 0.001).changes.score > 0);
+    }
+    for (const v of [NaN, Infinity, -0.01, '0.1', 1.1, null]) {
+      check.throws(() => CueStudy.expectation(row, v, 0), RangeError);
+      check.throws(() => CueStudy.expectation(row, 0, v), RangeError);
+    }
+  }
+}
+check.equal(RolloutData.research.cues.italy, undefined);

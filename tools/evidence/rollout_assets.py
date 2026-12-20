@@ -111,6 +111,40 @@ def activity():
     }
 
 
+def cues():
+    """Exact expectations from aggregate losses, without the private fits."""
+    results = json.loads((HERE / "cue_results.json").read_text())
+    if results["fit"] != sha256((HERE / "cue_train.json").read_bytes()).hexdigest():
+        raise ValueError("watch results do not match the training digest")
+    out = {}
+    for site in ("survey", "early", "development"):
+        cohort = results[site]
+        out[site] = {}
+        for minute in ("30", "60", "120"):
+            row = cohort[minute]
+            if row["eligible"] < 5 or not row["cue"]:
+                raise ValueError("missing activity sample")
+            cue = row["cue"]
+            out[site][minute] = {
+                "groups": cohort["groups"],
+                "total": cohort["origins"],
+                "matched": row["eligible"],
+                "high": row["matched_events"],
+                "p": cue["prevalence"],
+                "direct": row["steps"]["direct"]["matched"]["coverage"],
+                "active": cue["high_baseline"]["coverage"],
+                "announced": cue["high_positive"]["coverage"],
+                "anchor": cue["threshold_at_80"]["range"],
+                "terms": {
+                    key: [cue[part][key] for part in ("baseline", "A", "B")]
+                    for key in ("score", "coverage", "width", "mae")
+                },
+            }
+            if not cue["A"]["score"] < 0 < cue["B"]["score"]:
+                raise ValueError("score slope changed, update the plot")
+    return out
+
+
 def evidence():
     scores, external, audit, watch = (
         load(n) for n in ("scores", "transfer", "audit", "hupa")
@@ -145,6 +179,7 @@ def evidence():
     return {
         "minutes": scores["minutes"],
         "activity": activity(),
+        "cues": cues(),
         "brno": study(scores),
         "duke": study(external),
         "coverage": {

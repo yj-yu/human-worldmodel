@@ -24,6 +24,11 @@
     const choices = (key, values, labels) =>
       `<div class="pp-pills" role="group" aria-label="${labels}">${values.map((x) => `<button type="button" data-pa-${key}="${x}">${x}${key === 'minute' ? t('분', ' min') : ''}</button>`).join('')}</div>`;
     return `<div id="pp-audit" hidden>
+      <div class="pp-pills pa-switch" role="group" aria-label="${t('활동과 예측', 'Activity and forecasts')}">
+        <button type="button" data-pa-mode="observed" aria-pressed="true">${t('실측 포함률', 'Recorded coverage')}</button>
+        <button type="button" data-pa-mode="cues" aria-pressed="false">${t('계획이 틀리면', 'Uncertain plans')}</button>
+      </div>
+      <div id="pa-observed">
       <div class="pa-head"><div><small>${t('공개 기록으로 검증', 'Public data audit')}</small><h3>${t('움직일 때의 심박 예측', 'Pulse forecasts during movement')}</h3></div>
       <select id="pa-site" aria-label="${t('검증 자료', 'Evaluation data')}">${Object.entries(sites)
         .map(([k, v]) => `<option value="${k}">${v}</option>`)
@@ -36,6 +41,8 @@
       <div id="pa-display" aria-live="polite" aria-atomic="true"></div>
       <div id="pa-options"></div>
       <small>${t('위 수치는 공개 자료의 집단 평균입니다. 현재 전신의 수치나 내 CSV는 이 화면에 사용하지 않습니다.', 'Group results from public records. This view uses no simulated or uploaded history.')}</small>
+      </div>
+      ${S.CueStudy.markup(t)}
     </div>`;
   }
 
@@ -202,7 +209,7 @@
           .join('')}
         <small>${t('‘미래 걸음 수’는 실제 기록을 사후에 사용한 비교입니다. 사전 예측에 쓸 수 없습니다.', 'The future-steps reference uses data known only after the forecast.')}</small>`
         : `<p>${label[site]}</p>`;
-      el.querySelector('#pp-gap').innerHTML = panel(d, id ? 'ID' : 'person');
+      $('details').innerHTML = panel(d, id ? 'ID' : 'person');
     }
     on($('site'), 'change', (e) => {
       site = e.target.value;
@@ -211,7 +218,18 @@
       method = 'scale';
       render();
     });
-    on(el.querySelector('#pp-audit'), 'click', (e) => {
+    el.querySelector('#pp-gap').innerHTML = '<div id="pa-details"></div><div id="pc-detail" hidden></div>';
+    S.CueStudy.create(el, t, on);
+    for (const button of el.querySelectorAll('[data-pa-mode]'))
+      on(button, 'click', () => {
+        const risk = button.dataset.paMode === 'cues';
+        for (const choice of el.querySelectorAll('[data-pa-mode]'))
+          choice.setAttribute('aria-pressed', String(choice === button));
+        $('details').hidden = $('observed').hidden = risk;
+        el.querySelector('#pc-detail').hidden = $('cues').hidden = !risk;
+        el.querySelector('.pp-scroll').scrollTop = 0;
+      });
+    on($('observed'), 'click', (e) => {
       const button = e.target.closest('button');
       if (!button || button.disabled) return;
       const d = button.dataset;

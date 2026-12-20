@@ -3897,6 +3897,47 @@ def test_paired_forecast_activity_audit_keeps_group_results_separate(staged_page
     assert chart() == start
     assert page.locator("#pp-audit").evaluate("e=> e.clientWidth >= e.scrollWidth-1")
     assert page.locator(".pa-scale span").last.evaluate("e=> e.clientHeight < 20")
+    choose("mode", "cues")
+    assert page.is_hidden("#pa-observed")
+    assert page.is_hidden("#pa-details")
+    assert page.is_visible("#pc-detail")
+    assert "3.81%–7.82%" in page.inner_text("#pc-detail")
+    summary = page.inner_text("#pc-summary")
+    assert all(a in summary for a in ("−1.13", "33.5%", "82.1%"))
+    assert page.inner_text("#pc-crossing") == "6.89%"
+    assert page.locator("#pp-audit").evaluate("e=> e.clientWidth >= e.scrollWidth-1")
+    page.locator("#pc-plot .pc-plane").scroll_into_view_if_needed()
+    plane = page.locator("#pc-plot .pc-plane").bounding_box()
+
+    def drag_to(q):
+        page.mouse.move(plane["x"] + q * plane["width"], plane["y"] + 40)
+
+    drag_to(0.2)
+    page.mouse.down()
+    drag_to(2 / 3)
+    page.mouse.up()
+    assert page.input_value("#pc-f") == "10"
+    assert "+1.86" in page.inner_text("#pc-summary")
+    assert "82.1%" in page.inner_text("#pc-summary")
+    page.fill("#pc-f", "0")
+    page.fill("#pc-s", "0")
+    assert "—" in page.inner_text("#pc-summary")
+    assert "0.00%" == page.inner_text("#pc-crossing")
+    page.click("#pc-reset")
+    assert page.inner_text("#pc-summary") == summary
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.select_option("#pc-site", "development")
+    assert "+8.82" in page.inner_text("#pc-summary")
+    assert page.inner_text("#pc-crossing") == "0.86%"
+    page.locator("[data-pc-minute='120']").click()
+    assert page.inner_text("#pc-crossing") == "1.15%"
+    page.select_option("#pc-site", "early")
+    assert page.inner_text("#pc-crossing") == "5.06%"
+    page.click("#pc-reset")
+    assert page.inner_text("#pc-summary") == summary
+    choose("mode", "observed")
+    assert chart() == start
+    assert page.is_hidden("#pc-detail")
     view("edit")
     page.wait_for_selector("#pp-plot-1 svg")
     assert (
