@@ -1,0 +1,510 @@
+{
+  "audit": {
+    "available_ids": 27,
+    "missing_or_nonfinite": 0,
+    "duplicates": 0,
+    "incomplete_exclusions": 0,
+    "people": 27,
+    "trials": 81,
+    "with_timing": 81,
+    "sensitivity": 81,
+    "contact_first": 81,
+    "peaks": 81
+  },
+  "signals": {
+    "2.5": {
+      "n": 27,
+      "timing": {
+        "n": 27,
+        "cadence_spm": 162.975223739,
+        "duty_fraction": 0.397671668,
+        "peak_n": 27,
+        "peak_cadence_spm": 161.7161176,
+        "peak_mae_spm": 1.59923088
+      },
+      "sensitivity": {
+        "n": 27,
+        "cadence_spm": 161.60746487,
+        "duty_fraction": 0.380151829,
+        "peak_n": 27,
+        "peak_cadence_spm": 161.7161176,
+        "peak_mae_spm": 0.329713489
+      },
+      "contact_first": {
+        "n": 27,
+        "cadence_spm": 161.60483381,
+        "duty_fraction": 0.394766458,
+        "peak_n": 27,
+        "peak_cadence_spm": 161.7161176,
+        "peak_mae_spm": 0.228840952
+      }
+    },
+    "3.5": {
+      "n": 27,
+      "timing": {
+        "n": 27,
+        "cadence_spm": 182.447971012,
+        "duty_fraction": 0.371802145,
+        "peak_n": 27,
+        "peak_cadence_spm": 171.352037932,
+        "peak_mae_spm": 11.433985628
+      },
+      "sensitivity": {
+        "n": 27,
+        "cadence_spm": 171.356107365,
+        "duty_fraction": 0.339995235,
+        "peak_n": 27,
+        "peak_cadence_spm": 171.352037932,
+        "peak_mae_spm": 0.212697274
+      },
+      "contact_first": {
+        "n": 27,
+        "cadence_spm": 171.237086018,
+        "duty_fraction": 0.349577325,
+        "peak_n": 27,
+        "peak_cadence_spm": 171.352037932,
+        "peak_mae_spm": 0.285636788
+      }
+    },
+    "4.5": {
+      "n": 27,
+      "timing": {
+        "n": 27,
+        "cadence_spm": 210.67862968,
+        "duty_fraction": 0.379254546,
+        "peak_n": 27,
+        "peak_cadence_spm": 183.306120847,
+        "peak_mae_spm": 27.372508833
+      },
+      "sensitivity": {
+        "n": 27,
+        "cadence_spm": 184.142494713,
+        "duty_fraction": 0.323675413,
+        "peak_n": 27,
+        "peak_cadence_spm": 183.306120847,
+        "peak_mae_spm": 0.951754044
+      },
+      "contact_first": {
+        "n": 27,
+        "cadence_spm": 183.38106568,
+        "duty_fraction": 0.330612546,
+        "peak_n": 27,
+        "peak_cadence_spm": 183.306120847,
+        "peak_mae_spm": 0.310121357
+      }
+    }
+  },
+  "new_person_and_speed": {
+    "pooled": {
+      "n_people": 27,
+      "trials": 81,
+      "mae": {
+        "degrees.phase.all": 6.724233299,
+        "degrees.phase.hip": 6.490156161,
+        "degrees.phase.knee": 8.851161806,
+        "degrees.phase.ankle": 4.831381931,
+        "degrees.speed.all": 4.851591026,
+        "degrees.speed.hip": 4.266385864,
+        "degrees.speed.knee": 6.198287799,
+        "degrees.speed.ankle": 4.090099417,
+        "tail.speed.all": 5.286383541,
+        "tail.speed.hip": 4.22892946,
+        "tail.speed.knee": 7.062658594,
+        "tail.speed.ankle": 4.56756257,
+        "tail.hold.all": 26.566359246,
+        "tail.hold.hip": 21.901695878,
+        "tail.hold.knee": 33.243844727,
+        "tail.hold.ankle": 24.553537133,
+        "tail.offset.all": 4.912270349,
+        "tail.offset.hip": 4.073098614,
+        "tail.offset.knee": 6.632714711,
+        "tail.offset.ankle": 4.030997721,
+        "tail.conditional.all": 3.954343065,
+        "tail.conditional.hip": 3.025762673,
+        "tail.conditional.knee": 5.393871875,
+        "tail.conditional.ankle": 3.443394647,
+        "timing.mean.cadence_spm": 28.868798786,
+        "timing.mean.duty_fraction": 0.028088341,
+        "timing.speed.cadence_spm": 15.3563908,
+        "timing.speed.duty_fraction": 0.033626208,
+        "sensitivity.mean.cadence_spm": 14.412796889,
+        "sensitivity.mean.duty_fraction": 0.034995214,
+        "sensitivity.speed.cadence_spm": 9.203615306,
+        "sensitivity.speed.duty_fraction": 0.02601285,
+        "contact_first.mean.cadence_spm": 14.089373122,
+        "contact_first.mean.duty_fraction": 0.039352963,
+        "contact_first.speed.cadence_spm": 9.227190954,
+        "contact_first.speed.duty_fraction": 0.028716641
+      },
+      "speed_minus_phase": {
+        "people": 27,
+        "improved": 27,
+        "difference": -1.872642273,
+        "interval": [
+          -2.1593131,
+          -1.593077213
+        ]
+      },
+      "conditional_minus_speed": {
+        "people": 27,
+        "improved": 26,
+        "difference": -1.332040476,
+        "interval": [
+          -1.682614897,
+          -0.986073548
+        ]
+      },
+      "conditional_minus_offset": {
+        "people": 27,
+        "improved": 24,
+        "difference": -0.957927284,
+        "interval": [
+          -1.287338186,
+          -0.629785841
+        ]
+      }
+    },
+    "speed_m_s": {
+      "2.5": {
+        "n_people": 27,
+        "trials": 27,
+        "mae": {
+          "degrees.phase.all": 7.946167883,
+          "degrees.phase.hip": 7.822829507,
+          "degrees.phase.knee": 10.408886045,
+          "degrees.phase.ankle": 5.606788097,
+          "degrees.speed.all": 4.829088859,
+          "degrees.speed.hip": 4.24725009,
+          "degrees.speed.knee": 6.110581145,
+          "degrees.speed.ankle": 4.129435341,
+          "tail.speed.all": 5.247104377,
+          "tail.speed.hip": 4.244530796,
+          "tail.speed.knee": 6.85184718,
+          "tail.speed.ankle": 4.644935156,
+          "tail.hold.all": 22.353177465,
+          "tail.hold.hip": 16.458930121,
+          "tail.hold.knee": 26.425805041,
+          "tail.hold.ankle": 24.174797233,
+          "tail.offset.all": 4.573355065,
+          "tail.offset.hip": 3.402498473,
+          "tail.offset.knee": 6.149500968,
+          "tail.offset.ankle": 4.168065754,
+          "tail.conditional.all": 3.857998827,
+          "tail.conditional.hip": 2.88775502,
+          "tail.conditional.knee": 5.148176456,
+          "tail.conditional.ankle": 3.538065007,
+          "timing.mean.cadence_spm": 33.588076607,
+          "timing.mean.duty_fraction": 0.030672584,
+          "timing.speed.cadence_spm": 10.883289609,
+          "timing.speed.duty_fraction": 0.037864205,
+          "sensitivity.mean.cadence_spm": 16.330883482,
+          "sensitivity.mean.duty_fraction": 0.049626931,
+          "sensitivity.speed.cadence_spm": 7.83694674,
+          "sensitivity.speed.duty_fraction": 0.03233317,
+          "contact_first.mean.cadence_spm": 15.927152827,
+          "contact_first.mean.duty_fraction": 0.055918432,
+          "contact_first.speed.cadence_spm": 7.732514723,
+          "contact_first.speed.duty_fraction": 0.03568167
+        }
+      },
+      "3.5": {
+        "n_people": 27,
+        "trials": 27,
+        "mae": {
+          "degrees.phase.all": 4.599972869,
+          "degrees.phase.hip": 4.075944874,
+          "degrees.phase.knee": 6.002068786,
+          "degrees.phase.ankle": 3.721904946,
+          "degrees.speed.all": 4.599972869,
+          "degrees.speed.hip": 4.075944874,
+          "degrees.speed.knee": 6.002068786,
+          "degrees.speed.ankle": 3.721904946,
+          "tail.speed.all": 4.978749822,
+          "tail.speed.hip": 4.011035367,
+          "tail.speed.knee": 6.826126581,
+          "tail.speed.ankle": 4.099087519,
+          "tail.hold.all": 27.013142863,
+          "tail.hold.hip": 22.116683188,
+          "tail.hold.knee": 33.725322823,
+          "tail.hold.ankle": 25.197422578,
+          "tail.offset.all": 4.605797928,
+          "tail.offset.hip": 3.958009109,
+          "tail.offset.knee": 6.284062876,
+          "tail.offset.ankle": 3.575321798,
+          "tail.conditional.all": 3.648793186,
+          "tail.conditional.hip": 2.743701642,
+          "tail.conditional.knee": 5.247017132,
+          "tail.conditional.ankle": 2.955660784,
+          "timing.mean.cadence_spm": 14.779114846,
+          "timing.mean.duty_fraction": 0.026695998,
+          "timing.speed.cadence_spm": 14.779114846,
+          "timing.speed.duty_fraction": 0.026695998,
+          "sensitivity.mean.cadence_spm": 9.178426577,
+          "sensitivity.mean.duty_fraction": 0.018720556,
+          "sensitivity.speed.cadence_spm": 9.178426577,
+          "sensitivity.speed.duty_fraction": 0.018720556,
+          "contact_first.mean.cadence_spm": 9.04109126,
+          "contact_first.mean.duty_fraction": 0.020581112,
+          "contact_first.speed.cadence_spm": 9.04109126,
+          "contact_first.speed.duty_fraction": 0.020581112
+        }
+      },
+      "4.5": {
+        "n_people": 27,
+        "trials": 27,
+        "mae": {
+          "degrees.phase.all": 7.626559146,
+          "degrees.phase.hip": 7.571694101,
+          "degrees.phase.knee": 10.142530586,
+          "degrees.phase.ankle": 5.165452751,
+          "degrees.speed.all": 5.125711352,
+          "degrees.speed.hip": 4.475962629,
+          "degrees.speed.knee": 6.482213464,
+          "degrees.speed.ankle": 4.418957963,
+          "tail.speed.all": 5.633296424,
+          "tail.speed.hip": 4.431222216,
+          "tail.speed.knee": 7.510002022,
+          "tail.speed.ankle": 4.958665035,
+          "tail.hold.all": 30.33275741,
+          "tail.hold.hip": 27.129474325,
+          "tail.hold.knee": 39.580406317,
+          "tail.hold.ankle": 24.288391587,
+          "tail.offset.all": 5.557658053,
+          "tail.offset.hip": 4.858788261,
+          "tail.offset.knee": 7.464580288,
+          "tail.offset.ankle": 4.34960561,
+          "tail.conditional.all": 4.356237181,
+          "tail.conditional.hip": 3.445831356,
+          "tail.conditional.knee": 5.786422036,
+          "tail.conditional.ankle": 3.836458151,
+          "timing.mean.cadence_spm": 38.239204905,
+          "timing.mean.duty_fraction": 0.026896441,
+          "timing.speed.cadence_spm": 20.406767945,
+          "timing.speed.duty_fraction": 0.03631842,
+          "sensitivity.mean.cadence_spm": 17.729080609,
+          "sensitivity.mean.duty_fraction": 0.036638157,
+          "sensitivity.speed.cadence_spm": 10.595472601,
+          "sensitivity.speed.duty_fraction": 0.026984826,
+          "contact_first.mean.cadence_spm": 17.29987528,
+          "contact_first.mean.duty_fraction": 0.041559346,
+          "contact_first.speed.cadence_spm": 10.907966878,
+          "contact_first.speed.duty_fraction": 0.029887141
+        }
+      }
+    }
+  },
+  "new_person": {
+    "pooled": {
+      "n_people": 27,
+      "trials": 81,
+      "mae": {
+        "degrees.phase.all": 5.682165,
+        "degrees.phase.hip": 5.333721309,
+        "degrees.phase.knee": 7.399127964,
+        "degrees.phase.ankle": 4.313645727,
+        "degrees.speed.all": 4.669752628,
+        "degrees.speed.hip": 4.205417575,
+        "degrees.speed.knee": 5.986326293,
+        "degrees.speed.ankle": 3.817514017,
+        "tail.speed.all": 5.050654219,
+        "tail.speed.hip": 4.158695068,
+        "tail.speed.knee": 6.793538533,
+        "tail.speed.ankle": 4.199729056,
+        "tail.hold.all": 26.566359246,
+        "tail.hold.hip": 21.901695878,
+        "tail.hold.knee": 33.243844727,
+        "tail.hold.ankle": 24.553537133,
+        "tail.offset.all": 4.619475328,
+        "tail.offset.hip": 3.95456627,
+        "tail.offset.knee": 6.310974607,
+        "tail.offset.ankle": 3.592885107,
+        "tail.conditional.all": 3.722627101,
+        "tail.conditional.hip": 2.894987484,
+        "tail.conditional.knee": 5.177624537,
+        "tail.conditional.ankle": 3.095269282,
+        "timing.mean.cadence_spm": 21.626268298,
+        "timing.mean.duty_fraction": 0.026208001,
+        "timing.speed.cadence_spm": 13.990436485,
+        "timing.speed.duty_fraction": 0.025603939,
+        "sensitivity.mean.cadence_spm": 11.711586084,
+        "sensitivity.mean.duty_fraction": 0.027077831,
+        "sensitivity.speed.cadence_spm": 9.026249811,
+        "sensitivity.speed.duty_fraction": 0.0197021,
+        "contact_first.mean.cadence_spm": 11.625433651,
+        "contact_first.mean.duty_fraction": 0.030244813,
+        "contact_first.speed.cadence_spm": 9.159480769,
+        "contact_first.speed.duty_fraction": 0.021713845
+      },
+      "speed_minus_phase": {
+        "people": 27,
+        "improved": 26,
+        "difference": -1.012412371,
+        "interval": [
+          -1.244400581,
+          -0.782431934
+        ]
+      },
+      "conditional_minus_speed": {
+        "people": 27,
+        "improved": 26,
+        "difference": -1.328027118,
+        "interval": [
+          -1.688125873,
+          -0.966372421
+        ]
+      },
+      "conditional_minus_offset": {
+        "people": 27,
+        "improved": 24,
+        "difference": -0.896848227,
+        "interval": [
+          -1.243824421,
+          -0.557588919
+        ]
+      }
+    },
+    "speed_m_s": {
+      "2.5": {
+        "n_people": 27,
+        "trials": 27,
+        "mae": {
+          "degrees.phase.all": 6.259369162,
+          "degrees.phase.hip": 5.965135807,
+          "degrees.phase.knee": 8.119297231,
+          "degrees.phase.ankle": 4.693674448,
+          "degrees.speed.all": 4.544396252,
+          "degrees.speed.hip": 4.147074752,
+          "degrees.speed.knee": 5.765971555,
+          "degrees.speed.ankle": 3.72014245,
+          "tail.speed.all": 4.875217473,
+          "tail.speed.hip": 4.128252576,
+          "tail.speed.knee": 6.404811611,
+          "tail.speed.ankle": 4.092588234,
+          "tail.hold.all": 22.353177465,
+          "tail.hold.hip": 16.458930121,
+          "tail.hold.knee": 26.425805041,
+          "tail.hold.ankle": 24.174797233,
+          "tail.offset.all": 4.134633774,
+          "tail.offset.hip": 3.222985235,
+          "tail.offset.knee": 5.600432457,
+          "tail.offset.ankle": 3.580483628,
+          "tail.conditional.all": 3.521974768,
+          "tail.conditional.hip": 2.675746597,
+          "tail.conditional.knee": 4.773935267,
+          "tail.conditional.ankle": 3.116242441,
+          "timing.mean.cadence_spm": 22.760198005,
+          "timing.mean.duty_fraction": 0.027039278,
+          "timing.speed.cadence_spm": 8.561347159,
+          "timing.speed.duty_fraction": 0.02418536,
+          "sensitivity.mean.cadence_spm": 12.357338701,
+          "sensitivity.mean.duty_fraction": 0.037184237,
+          "sensitivity.speed.cadence_spm": 7.73440728,
+          "sensitivity.speed.duty_fraction": 0.024229011,
+          "contact_first.mean.cadence_spm": 12.177714849,
+          "contact_first.mean.duty_fraction": 0.041618972,
+          "contact_first.speed.cadence_spm": 7.749534133,
+          "contact_first.speed.duty_fraction": 0.026324591
+        }
+      },
+      "3.5": {
+        "n_people": 27,
+        "trials": 27,
+        "mae": {
+          "degrees.phase.all": 4.560821254,
+          "degrees.phase.hip": 4.07579961,
+          "degrees.phase.knee": 5.948090489,
+          "degrees.phase.ankle": 3.658573664,
+          "degrees.speed.all": 4.560821254,
+          "degrees.speed.hip": 4.07579961,
+          "degrees.speed.knee": 5.948090489,
+          "degrees.speed.ankle": 3.658573664,
+          "tail.speed.all": 4.925804459,
+          "tail.speed.hip": 4.009929539,
+          "tail.speed.knee": 6.754701214,
+          "tail.speed.ankle": 4.012782625,
+          "tail.hold.all": 27.013142863,
+          "tail.hold.hip": 22.116683188,
+          "tail.hold.knee": 33.725322823,
+          "tail.hold.ankle": 25.197422578,
+          "tail.offset.all": 4.556311542,
+          "tail.offset.hip": 3.95346469,
+          "tail.offset.knee": 6.21336223,
+          "tail.offset.ankle": 3.502107705,
+          "tail.conditional.all": 3.607045199,
+          "tail.conditional.hip": 2.740318474,
+          "tail.conditional.knee": 5.210905047,
+          "tail.conditional.ankle": 2.869912078,
+          "timing.mean.cadence_spm": 14.422574138,
+          "timing.mean.duty_fraction": 0.024244952,
+          "timing.speed.cadence_spm": 14.422574138,
+          "timing.speed.duty_fraction": 0.024244952,
+          "sensitivity.mean.cadence_spm": 9.086057261,
+          "sensitivity.mean.duty_fraction": 0.01770817,
+          "sensitivity.speed.cadence_spm": 9.086057261,
+          "sensitivity.speed.duty_fraction": 0.01770817,
+          "contact_first.mean.cadence_spm": 8.961622516,
+          "contact_first.mean.duty_fraction": 0.019447644,
+          "contact_first.speed.cadence_spm": 8.961622516,
+          "contact_first.speed.duty_fraction": 0.019447644
+        }
+      },
+      "4.5": {
+        "n_people": 27,
+        "trials": 27,
+        "mae": {
+          "degrees.phase.all": 6.226304584,
+          "degrees.phase.hip": 5.96022851,
+          "degrees.phase.knee": 8.129996171,
+          "degrees.phase.ankle": 4.588689071,
+          "degrees.speed.all": 4.904040379,
+          "degrees.speed.hip": 4.393378363,
+          "degrees.speed.knee": 6.244916834,
+          "degrees.speed.ankle": 4.073825938,
+          "tail.speed.all": 5.350940725,
+          "tail.speed.hip": 4.33790309,
+          "tail.speed.knee": 7.221102774,
+          "tail.speed.ankle": 4.493816311,
+          "tail.hold.all": 30.33275741,
+          "tail.hold.hip": 27.129474325,
+          "tail.hold.knee": 39.580406317,
+          "tail.hold.ankle": 24.288391587,
+          "tail.offset.all": 5.167480669,
+          "tail.offset.hip": 4.687248886,
+          "tail.offset.knee": 7.119129133,
+          "tail.offset.ankle": 3.696063989,
+          "tail.conditional.all": 4.038861334,
+          "tail.conditional.hip": 3.26889738,
+          "tail.conditional.knee": 5.548033297,
+          "tail.conditional.ankle": 3.299653326,
+          "timing.mean.cadence_spm": 27.696032749,
+          "timing.mean.duty_fraction": 0.027339773,
+          "timing.speed.cadence_spm": 18.987388158,
+          "timing.speed.duty_fraction": 0.028381505,
+          "sensitivity.mean.cadence_spm": 13.69136229,
+          "sensitivity.mean.duty_fraction": 0.026341086,
+          "sensitivity.speed.cadence_spm": 10.258284893,
+          "sensitivity.speed.duty_fraction": 0.017169119,
+          "contact_first.mean.cadence_spm": 13.736963588,
+          "contact_first.mean.duty_fraction": 0.029667822,
+          "contact_first.speed.cadence_spm": 10.767285658,
+          "contact_first.speed.duty_fraction": 0.0193693
+        }
+      }
+    },
+    "fast_minus_slow": {
+      "people": 27,
+      "phase_degrees": {
+        "all": 9.000940977,
+        "hip": 9.138362888,
+        "knee": 12.014960712,
+        "ankle": 5.849499333
+      },
+      "speed_degrees": {
+        "all": 3.673658297,
+        "hip": 2.905738588,
+        "knee": 4.699633171,
+        "ankle": 3.41560313
+      }
+    }
+  }
+}
