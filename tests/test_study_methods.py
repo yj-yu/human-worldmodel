@@ -333,3 +333,19 @@ def test_registered_ventricle_surfaces_are_congruent_and_measure_known_volumes(r
     assert np.allclose(surfaces, aligned)
     assert abs(lv["volume"](aligned[1], cells)) == pytest.approx(expected * 1.1**3)
     assert lv["mean_sd"]("− 5.93 ± 3.82") == [-5.93, 3.82]
+
+
+def test_exercise_ef_protocol_anchors_caps_and_weights_by_paper() -> None:
+    source = Path(__file__).resolve().parents[1] / "tools/evidence/ef_response.py"
+    method = runpy.run_path(str(source))
+    shift, compare = method["ef_shift"], method["compare"]
+    assert shift(-5) == shift(0) == 0
+    assert shift(47) == shift(120) == pytest.approx(7.52)
+    with pytest.raises(ValueError):
+        shift(nan)
+    a, b = method["CANDIDATES"][:2]
+    rows = [(a, "one", 60, 61, 85, 65), (a, "two", 60, 61, 85, 65), (b, "x", 70, 58, 95, 58)]
+    result = compare(rows)
+    assert result["fixed"] == result["conditioned"] == 2
+    assert compare(rows, extended=True) is None
+    assert compare([(a, "hi", 60, 60, 120, 70)], extended=True)["conditioned"] == pytest.approx(2.48)
