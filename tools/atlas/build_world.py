@@ -150,7 +150,12 @@ def simplify(part, v, f, target):
 def detail(part: Part, size: int) -> int:
     # Preserve cross-sections and the two joints of the ascending aorta,
     # arch and full descending segment for the transit-time view.
-    if part.id in ("FJ3413", "FJ3411", "FJ3427"):
+    # The gastric study uses the same stomach, esophagus, duodenum and
+    # right/left gastric arteries as the full-body view.
+    if part.id in (
+        "FJ3413", "FJ3411", "FJ3427",
+        "FJ2563", "FJ2564", "FJ2573", "FJ3499", "FJ3594",
+    ):
         return size
     # Preserve thin arterial branches and bony contours at full-body scale.
     # Hidden/internal details still use their full sources in the atlas.

@@ -773,3 +773,72 @@ All carbohydrate in the drink enters the liquid compartment over the chosen dura
 - Primary endpoint is within-person mean absolute error of glucose change in mg/dL, converting mmol/L by 18.0182. Compare the standard meal and explicit liquid pathways at GI 1, two-minute intake, 08:00. Report bias, per-dose errors, number improved, and the participant bootstrap 95% interval for change in MAE. Secondary outcomes are plasma insulin change in µU/mL, zero change as a comparator, and the observed and modeled mean changes over time. Use the published group age and assume height 170 cm to approximate mass from mean BMI 22.0. Compare default 72 kg as a sensitivity check. Do not set simulation baselines from observed trajectories.
 - Separately report the non-diabetic higher-BMI group, n = 12, BMI 38.8, as a stress test, rounding the malformed mean age in the report to 29. The model has no obesity or insulin resistance pathway. Any improvement or deterioration in this group needs separate interpretation. The study supports neither personal forecasts nor management decisions. Do not publish raw rows.
 - **Already seen summary comparison.** [Hammond et al. 2022](https://doi.org/10.3390/nu14183676) Tables 1–3, two separate groups of five. We saw the small study's differences before implementing the rate equation. For both use 50 g over five minutes at 09:00. Compare gastric percent emptied by scintigraphy at 45, 90, 120 min and glucose changes through 180 min with no adjustment by solution type. Assume 170 cm and published group mean BMI. Use the same standard, midpoint and two extreme rates. We will omit insulin because Table 3 labels it in mmol/L and the magnitudes appear incompatible. This is a comparison of aggregate facts in the paper, without individual uncertainty or clinical interpretation.
+
+#### Liquid carbohydrate results
+
+The production solver, tests and protocol above were committed in `29b61f5` before scoring the participant series. [drinks.py](drinks.py) verifies the Figshare v2 PDF linked from the PLOS ONE paper and both article XML files by SHA-256. The source PDF has blanks inside numeric rows. Use the x positions of right-aligned cells and verify each numbered header, preventing a shift onto a different participant. We excluded incomplete visits separately by analyte. The first group had all 36 glucose visits and 35 insulin visits, the second had 35 and 33. Each analyte retained 12 participants in each group. Participant identifiers, single-person traces and article files are excluded from the app.
+
+| Group and endpoint | Zero MAE | Meal MAE | Drink MAE | Δ MAE, 95% interval | Improved | Drink bias | 1 / 4 kcal/min MAE |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| BMI 22, glucose | 19.84 | 16.64 | 15.55 | −1.09 [−2.44, +0.27] | 7/12 | +6.03 | 17.90 / 15.92 |
+| BMI 22, insulin | 10.05 | 12.83 | 14.07 | +1.24 [+0.50, +1.96] | 2/12 | +10.48 | 11.93 / 16.47 |
+| BMI 38.8, glucose | 23.93 | 18.19 | 17.16 | −1.03 [−1.55, −0.52] | 11/12 | −4.71 | 21.52 / 15.35 |
+| BMI 38.8, insulin | 30.73 | 22.89 | 22.06 | −0.83 [−1.50, −0.22] | 9/12 | −14.72 | 27.15 / 20.38 |
+
+Glucose changes use mg/dL, insulin changes µU/mL. We used 10,000 bootstrap resamples of whole people with NumPy seed 705. Δ and bias are drink minus meal error and simulated minus observed change, respectively. The primary interval includes zero. For insulin in the first group, both errors exceeded the error from assuming no change. In the second group, errors in insulin remain substantial. This simplified model omits the incretin pathway. Do not use it for insulin dosing.
+
+| Endpoint | 10 g meal → drink | 25 g meal → drink | 75 g meal → drink | Water-adjusted | Fixed mass 72 kg |
+|---|---:|---:|---:|---:|---:|
+| First, glucose | 11.77 → 9.46 | 17.45 → 14.80 | 20.70 → 22.39 | 16.34 → 15.17 | 16.31 → 15.43 |
+| First, insulin | 7.97 → 9.84 | 10.69 → 14.35 | 19.23 → 17.82 | 12.57 → 13.83 | 11.74 → 12.83 |
+| Second, glucose | 10.85 → 9.34 | 17.81 → 14.72 | 25.56 → 26.90 | 16.94 → 15.97 | 16.77 → 15.28 |
+| Second, insulin | 10.63 → 10.76 | 23.04 → 19.42 | 31.95 → 33.14 | 24.05 → 23.61 | 20.77 → 20.22 |
+
+The two 75 g glucose comparisons worsen. A 50 g **oral** comparison from Hammond, unlike the previous intragastric experiment, includes direct tracer measurements. Two solutions with the same carbohydrate amount receive exactly the same simulated emptying pattern. The observed differences exceed what this model can represent. Table 2 reports cumulative tracer loss as percent emptied. This differs from the residual carbohydrate mass in the stomach **and** intestine. For this comparison take 100 × (1 − stomach mass / 50 g). Group-mean glucose errors use eight follow-up samples including 150 minutes. Each emptying error uses three.
+
+| Oral group | Emptying MAE, percentage points | Glucose change MAE, mg/dL |
+|---|---:|---:|
+| Maltodextrin, n = 5 | 5.71 → 21.15 | 7.69 → 9.70 |
+| Phytoglycogen, n = 5 | 20.45 → 8.74 | 14.02 → 13.12 |
+
+The drink model is restricted to an explicitly selected liquid. The default mixed-meal simulation is unchanged. The results give no basis for choosing a drink or a fasting interval before a procedure.
+
+### Gastric volume and motion on MRI
+
+[gastric.py](gastric.py) reads two unrelated studies. The gastric content includes water and secretions. Neither the grams in our digestion model nor the volume of the reference anatomy identifies that volume in a person.
+
+[Farivar et al. 2026](https://doi.org/10.1007/s00414-026-03836-8), CC BY 4.0. Fifteen healthy adults, 9 men and 6 women, 26.1 ± 2.0 years. Participants ate within 20 minutes with 200 mL water. Additional water and walking between scans were permitted. The authors describe one dropout, one repeated day and 232 MRI scans. We take starting means and standard deviations from Table 3 and mean individual half-times from Table 5. The two high-fat condiment choices are separate recipes with a single pooled volume series.
+
+| Meal | Immediate mL | 2 h ≈ | 4 h ≈ | 6 h ≈ | Mean individual half-time, min | Crossing of mean curve, min |
+|---|---:|---:|---:|---:|---:|---:|
+| Higher fat | 718.55 ± 48.1 | 480 | 262 | 125 | 187.84 ± 41.17 | 186.45 |
+| Higher carbohydrate | 835.30 ± 95.9 | 429 | 186 | 83 | 132.35 ± 33.38 | 125.60 |
+| Higher protein | 770.01 ± 99.0 | 460 | 220 | 59 | 157.57 ± 37.12 | 157.50 |
+
+We locate diagonal mean crosses in the 1600 × 674 resolution of Fig. 2 by maximizing contrast along all four arms relative to a 3-pixel vertical offset. A pixel spans about 2.45 mL. The three immediate points must match Table 3 within 3 mL. Use linear interpolation for a visual time cursor. The authors stopped scanning after participants reached their emptying endpoint. Later points may overrepresent slow emptying. No effective sample size at each plotted time is assumed. We omit 8 h, where the plot lacks the third meal. Crossing the mean curve is different from averaging the individual crossing times.
+
+[Neubauer et al. 2026](https://doi.org/10.1016/j.ijpx.2026.100557), CC BY 4.0. A separate crossover study of 12 healthy adults compared a light egg-white sandwich with a liquid meal. The text around Figs. 5–7 gives means and SDs at 7 and 85 minutes. Relative occlusion uses **slice 1**, each area's reduction from the median of the largest 10% of areas, clipped to zero, then averaged over time. We use the reported mean reductions rather than assuming the reported values are maximal closure.
+
+| Arm and minute | Cycles/min | Speed mm/s | Mean occlusion % |
+|---|---:|---:|---:|
+| Solid, 7 | 3.12 ± 0.27 | 2.01 ± 0.32 | 23.2 ± 12.9 |
+| Solid, 85 | 3.05 ± 0.21 | 2.00 ± 0.26 | 51.0 ± 19.5 |
+| Liquid, 7 | 3.14 ± 0.29 | 2.11 ± 0.28 | 19.8 ± 14.7 |
+| Liquid, 85 | 2.92 ± 0.13 | 1.97 ± 0.25 | 57.8 ± 19.9 |
+
+#### Reproduce the two gastric studies and drink comparisons
+
+Use Poppler `pdftotext` (tested with 25.03.0), NumPy, Pillow with WebP support (tested with 12.3.0) and Node. Inputs are external. The two scripts only emit aggregate summaries.
+
+```sh
+work=$(mktemp -d)
+for k in 4778796 9502814 13499749 13195351
+do
+  curl -fsSL "https://pmc-oa-opendata.s3.amazonaws.com/PMC$k.1/PMC$k.1.xml" -o "$work/oa$k.xml"
+done
+curl -fsSL https://ndownloader.figshare.com/files/4421557 -o "$work/gas-f1.pdf"
+f=414_2026_3836_Fig2_HTML.webp
+curl -fsSL "https://pmc-oa-opendata.s3.amazonaws.com/PMC13499749.1/$f" -o "$work/$f"
+python tools/evidence/drinks.py "$work" --check
+python tools/evidence/gastric.py "$work" --check
+```

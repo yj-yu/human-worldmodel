@@ -431,3 +431,55 @@ def test_postmeal_transfer_takes_differences_after_scoring_each_visit(
     (tmp_path / "oa12216464.xml").write_text("<wrong/>")
     with pytest.raises(ValueError):
         study["fingertip"](tmp_path)
+
+
+
+def test_glucose_drink_positions_and_paired_contrasts(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+) -> None:
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    test = runpy.run_path(str(tools / "drinks.py"))
+    read = test["columns"]
+    assert read([(151.2, "5.5"), (252.7, "4.2")]) == {0: 5.5, 2: 4.2}
+    for bad in [[(151.2, "nan")], [(151.2, "1"), (151.1, "2")], [(160, "1")], [(760, "2")]]:
+        with pytest.raises(ValueError):
+            read(bad)
+    (tmp_path / "oa4778796.xml").write_text("<wrong/>")
+    with pytest.raises(ValueError):
+        test["participants"](tmp_path)
+    pytest.importorskip("numpy")
+    # Two visits by A count as much as one by B, even with opposite signs.
+    score = test["compare"]
+    a = score([4, -4], [[4, -4], [5, -5], [6, -6], [0, 0]])
+    b = score([0, 0], [[5, 5], [1, 1], [0, 0], [4, 4]])
+    result = test["summarize"]([("A", a), ("A", a), ("B", b)])
+    assert result["n"] == 2 and result["visits"] == 3
+    assert result["meal"] == 2.5 and result["liquid"] == 1
+    assert result["bias"] == 0.5 and result["improved"] == 1
+    assert result["interval"] == [-4, 1]
+
+
+def test_gastric_half_time_and_graph_marker(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+) -> None:
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    test = runpy.run_path(str(tools / "gastric.py"))
+    assert test["numbers"]("82,7 ± 4,6 (75.1%)") == [82.7, 4.6, 75.1]
+    assert test["half"]([800, 600, 200]) == 180
+    with pytest.raises(ValueError):
+        test["half"]([800, 500])
+    (tmp_path / "oa13499749.xml").write_text("<wrong/>")
+    with pytest.raises(ValueError):
+        test["volumes"](tmp_path)
+
+    class Marker:
+        def getpixel(self, where):
+            x, y = where
+            ink = abs(x - 21) == abs(y - 84) <= 8 or y == 64
+            return (0 if ink else 230,)
+
+    assert test["cross"](Marker(), 19, 50, 95) == 84
+    with pytest.raises(ValueError):
+        test["cross"](Marker(), 19, 50, 72)

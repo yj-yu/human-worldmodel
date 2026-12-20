@@ -35,6 +35,17 @@ assert.equal(d.ranges.size, 2145);
 assert.equal(d.layers.length, 8);
 assert.equal(d.ranges.has('FJ1931'), false);
 assert.equal(d.ranges.has('FJ1932'), false);
+for (const [key, count, layer] of [
+  ['FJ2563', 578, 4],
+  ['FJ2564', 1810, 4],
+  ['FJ2573', 1860, 4],
+  ['FJ3499', 1100, 7],
+  ['FJ3594', 478, 7],
+]) {
+  const part = d.ranges.get(key);
+  assert.equal(part.m, count);
+  assert.equal(part.layer, layer);
+}
 for (const [key, count] of [
   ['FJ3413', 396],
   ['FJ3411', 670],
@@ -46,7 +57,7 @@ for (const [key, count] of [
 }
 assert.equal(
   d.layers.reduce((s, b) => s + b.triangles, 0),
-  756334,
+  761154,
 );
 for (const p of d.parts) {
   const target = atlas.parts[p.id - 1];
