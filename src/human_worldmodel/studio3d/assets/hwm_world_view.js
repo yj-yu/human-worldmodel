@@ -7,6 +7,9 @@
   const S = root.HWMStudio;
   const D = S.Dynamics;
   const paths = {
+    search: 'M20 20l-5.5-5.5m2.5-5A7.5 7.5 0 1 1 2 9.5a7.5 7.5 0 1 1 15 0',
+    copy: 'M8 8h12v13H8zM4 16H3V3h12v1',
+    alert: 'M12 3 2 20h20L12 3zM12 9v5m0 3v.2',
     pulse: 'M2 12h5l3-9 4 18 3-9h5',
     globe: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18',
     cube: 'm12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10m-4-17 9 5',

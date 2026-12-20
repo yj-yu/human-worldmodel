@@ -34,7 +34,7 @@
       };
     return { events, pinned: events.map((e) => ({ ...e, grade: 0 })) };
   }
-  function create(l, metric, cycling = false, showWalk = false, topic = '') {
+  function create(l, metric, cycling = false, showWalk = false, topic = '', query = '') {
     const { t } = l;
     const choices = {
       pulse: t('심박수', 'Pulse'),
@@ -72,7 +72,9 @@
                   : 'pulse';
     if (['stepRate', 'steps'].includes(metric)) view = 'level';
     if (showWalk) view = 'meal';
-    if (topic === 'exam') view = topic;
+    if (topic === 'exam' || topic === 'sources') view = topic;
+    const sources = S.SourceLibrary.create(l, query);
+    const sourceTitle = t('문헌 찾기', 'Source finder');
     const cohorts = { ...meal, ...external };
     const breakfasts = {
       all: t('전체', 'All'),
@@ -877,6 +879,7 @@
         <small>Teekachunhatean et al. 2013 · 10.1155/2013/147238 · CC BY 3.0 · ${t('그림 2와 표 1 재분석', 'adapted Figure 2 and Table 1')}</small>`;
     }
     function footer() {
+      if (view === 'sources') return sources.footer();
       if (view === 'exam') return examStudy.footer();
       if (view === 'level') return levelStudy.footer();
       if (view === 'air') {
@@ -963,16 +966,57 @@
           : '') + btn('dismiss', t('닫기', 'Close'), '', view === 'trial' ? 'w-inline' : 'w-primary')
       );
     }
+    const studyViews = {
+      pulse: [pulse, 'pulse'],
+      sbp: [pressureData, 'pulse'],
+      trial: [trial, 'pulse'],
+      level: [levelStudy.html, 'walk'],
+      gas: [() => paired(true), 'breath'],
+      air: [airData, 'breath'],
+      meal: [meals, 'meal'],
+      activity: [() => paired(false), 'pulse'],
+      bike: [cyclingData, 'cycle'],
+      heat: [chamberData, 'heat'],
+      coffee: [coffeeData, 'coffee'],
+      exam: [examStudy.html, 'clinical'],
+    };
+    function content() {
+      const up =
+        view === 'sources' || view === 'exam'
+          ? btn(
+              'study-up',
+              t('주제 목록으로', 'All study topics'),
+              icon('up', 14) + t('주제 목록', 'All topics'),
+              'w-study-up w-text-button',
+            )
+          : '';
+      if (view === 'sources') return up + sources.html();
+      const [render, subject] = studyViews[view];
+      const title = t(...S.SourcesData.topics[subject]) + ' · ' + t('관련 문헌', 'Related sources');
+      return (
+        up +
+        render() +
+        btn('study-topic-sources', title, icon('search', 14) + title + icon('more', 13), 'w-inline ws-topic')
+      );
+    }
     function html() {
+      const search = btn(
+        'study-tab-sources',
+        sourceTitle,
+        icon('search', 15) + sourceTitle + '<b>' + S.SourcesData.items.length + '</b>',
+        'w-chip ws-index',
+        `aria-pressed="${view === 'sources'}"`,
+      );
       return `<nav class="w-study-tabs" aria-label="${t('연구 주제', 'Study topics')}">
-       <div class="wl-study-index">${Object.entries(choices)
+       <div class="wl-study-index">${search}${Object.entries(choices)
          .map(([k, v]) => chip('tab-' + k, v, view === k))
          .join('')}</div>
        <span class="wl-topic-head">${t('3D 실험실', '3D labs')}</span>
        ${S.WorldLabs.links(t, 'study')}</nav>
-  <section class="w-study" aria-label="${choices[view]}">${view === 'exam' ? btn('study-up', t('주제 목록으로', 'All study topics'), icon('up', 14) + t('주제 목록', 'All topics'), 'w-study-up w-text-button') : ''}${view === 'exam' ? examStudy.html() : view === 'level' ? levelStudy.html() : view === 'air' ? airData() : view === 'sbp' ? pressureData() : view === 'coffee' ? coffeeData() : view === 'heat' ? chamberData() : view === 'bike' ? cyclingData() : view === 'pulse' ? pulse() : view === 'meal' ? meals() : view === 'trial' ? trial() : paired(view === 'gas')}</section>`;
+      <section class="w-study" aria-label="${view === 'sources' ? sourceTitle : choices[view]}">${content()}</section>`;
     }
     function reveal(dialog) {
+      if (view === 'sources') sources.init(dialog);
       const body = dialog.querySelector('.w-dialog-body'),
         up = body.querySelector('.w-study-up');
       if (up && up.offsetWidth) {
@@ -986,7 +1030,13 @@
         dialog.querySelector('[data-w="study-tab-' + view + '"]')?.focus({ preventScroll: true });
         return;
       }
-      if (k.startsWith('study-tab-') && Object.hasOwn(choices, k.slice(10))) view = k.slice(10);
+      if (view === 'sources' && k.startsWith('study-src-')) return sources.command(k, dialog);
+      if (k === 'study-topic-sources' && studyViews[view]) {
+        sources.chooseTopic(studyViews[view][1]);
+        k = 'study-tab-sources';
+      }
+      if (k === 'study-tab-sources') view = 'sources';
+      else if (k.startsWith('study-tab-') && Object.hasOwn(choices, k.slice(10))) view = k.slice(10);
       else if (k.startsWith('study-exam-')) examStudy.action(k);
       else if (k.startsWith('study-level-')) levelStudy.action(k);
       else if (k.startsWith('study-loc-')) {
@@ -1020,6 +1070,7 @@
       if (k.startsWith('study-tab-')) reveal(dialog);
     }
     function input(el, dialog) {
+      if (view === 'sources') return sources.input(el, dialog);
       if (view === 'exam' && el.dataset.exam !== undefined) return examStudy.input(el, dialog);
       if (el.id === 'w-level-tick') return levelStudy.input(el, dialog);
       if (el.id === 'w-pw-tick') return walkStudy.input(el, dialog);
@@ -1101,7 +1152,15 @@
         };
       return workload(cvx.protocols[index], cooldown);
     }
-    return { html, footer, command, input, replay, file: examStudy.file, reveal };
+    return {
+      html,
+      footer,
+      command,
+      input,
+      replay,
+      file: () => (view === 'sources' ? sources.file() : examStudy.file()),
+      reveal,
+    };
   }
   S.WorldStudies = Object.freeze({ create, workload });
 })(globalThis);

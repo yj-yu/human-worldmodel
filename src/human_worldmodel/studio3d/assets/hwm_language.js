@@ -209,6 +209,7 @@
   async function suggest(input, options, classify) {
     const parse = studio.ScenarioPrompt.parse;
     const direct = parse(input, options);
+    if (direct.keep) return direct;
     const eligible = ['unknown', 'quantity', 'movement'];
     if (!direct.ok && (!eligible.includes(direct.error) || /[<>]/.test(input))) return direct;
     const clauses = input.split(

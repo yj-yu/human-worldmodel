@@ -142,6 +142,7 @@
       if (dialog.open) dialog.close();
       a.resumeMotion();
       active = '';
+      studies = null;
       arg = null;
       editPerson = null;
       dialog.replaceChildren();
@@ -810,6 +811,7 @@
           st.events.some((e) => e.kind === 'ergometer'),
           k === 'meal-walk',
           data?.topic,
+          data?.query,
         );
         show(
           'evidence',

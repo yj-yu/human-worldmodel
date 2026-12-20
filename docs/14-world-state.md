@@ -4,6 +4,23 @@ The studio computes paired trajectories for simulated adults. Both runs share th
 
 This model explores hypotheses. It has no clinical or individual predictive validation. Do not use it for diagnosis, triage, treatment, food or medication dosing, exercise clearance or decisions about a real person's safety. It does not simulate medications, illness, pregnancy, children or specific chronic disorders. A simulated high or low value is not a laboratory result.
 
+## Following a claim to its sources
+
+Choose **Public data → Source finder** or type “문헌 검색 수면 혈당”,
+“find papers on gait”, or “문헌 검색 PMID 30802240”. These commands leave
+the body and its clock unchanged. Study panels also link to related
+topics. Filter by subject, how the work was used, and record type.
+The correction view distinguishes notice text from metadata-only checks.
+An identifier query includes linked corrections or the parent paper.
+The [source audit](../tools/evidence/SOURCES.md) describes coverage.
+
+Open **Authors and IDs** to copy a citation locally. Select records with
+**+** across multiple searches, or export all matches with no selection.
+RIS downloads contain public citations and project notes. Searches and
+selections are limited to the open dialog. The viewer does not send
+queries, fetch reference sites or embed article PDFs. The
+[repository index](15-source-index.md) provides source links.
+
 ## Exam data outside the scenario clock
 
 “건강검진 통계” or “show me PhenoAge” opens **Public data → Exam data** without changing the scenario. The [survey analysis](../tools/evidence/PHENOAGE.md) checks the existing Python implementation. Choose US NHANES 2007–08 or 2021–23, glucose specimen and age band. The sliders cover the weighted 10th to 90th percentiles. Bars mark the middle half, with a tick at each median. Synthetic values start at these separate medians. The displayed score change holds age fixed and sums the differences in predictor terms divided by 0.090165. CRP uses the log ratio. The absolute score distribution in the Population tab uses the joint measurements before aggregation. The CSV contains weighted marginal percentiles and counts only.

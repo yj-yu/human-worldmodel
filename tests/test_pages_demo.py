@@ -2778,3 +2778,87 @@ def test_exam_distribution_and_paired_outcomes_stay_separate_from_scenarios(stag
     page.keyboard.press("Escape")
     assert cursor == page.input_value("#w-position")
     assert initial == page.evaluate("__HWM_STUDIO_API__.world.diagnostics().metric")
+
+
+def test_source_finder_offline_links_corrections_without_recording_search_terms(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def click(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    def pick():
+        page.locator(".ws-pick").first.click()
+
+    def count():
+        return int(re.search(r"\d+", page.inner_text(".ws-pagination strong")).group(0))
+
+    cursor = page.input_value("#w-position")
+    page.fill("#w-prompt", "문헌 검색 수면 혈당")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#w-sources")
+    assert page.input_value("#w-source-query") == "수면 혈당"
+    assert count() >= 2
+    assert "Hsu" in page.inner_text("#w-sources")
+    page.fill("#w-source-query", "PhenoAge")
+    assert count() >= 3
+    page.fill("#w-source-query", "PMID:30802240")
+    assert count() == 2
+    assert "10.1371/journal.pmed.1002760" in page.inner_text("#w-sources")
+    pick()
+    click("study-src-notices")
+    assert count() == 8
+    assert "서지정보만 확인" in page.inner_text("#w-sources")
+    click("study-src-next")
+    assert page.inner_text(".ws-pages span").strip().startswith("2")
+    click("study-src-reset")
+    page.select_option("#w-source-topic", "water")
+    page.select_option("#w-source-kind", "article")
+    page.select_option("#w-source-role", "compare")
+    assert count() >= 4
+    pick()
+    click("study-src-saved")
+    assert count() == 2
+    with page.expect_download() as report:
+        click("study-download")
+    assert report.value.suggested_filename == "human-worldmodel-2.ris"
+    raw = report.value.path().read_text("utf-8")
+    assert "10.1371/journal.pmed.1002760" in raw
+    assert raw.count("TY  - JOUR") == 2
+    assert raw.count("ER  -") == 2
+    assert "수면 혈당" not in raw
+    click("study-src-clear")
+    page.fill("#w-source-query", "<img src=x onerror=alert(1)>")
+    assert count() == 0
+    assert not page.locator("#w-sources img").count()
+    assert page.is_disabled("[data-w=study-download]")
+    click("study-src-all")
+    page.fill("#w-source-query", "PREVENT")
+    assert count() >= 3
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.locator(".ws-record summary").first.click()
+    pick()
+    assert page.evaluate("""() => [...document.querySelectorAll('.w-dialog-body,#w-studies,#w-sources,.w-dialog-end')]
+        .every(e => e.scrollWidth <= e.clientWidth + 1)""")
+    click("study-up")
+    click("study-tab-exam")
+    click("study-up")
+    click("study-tab-sources")
+    assert page.input_value("#w-source-query") == "PREVENT"
+    page.keyboard.press("Escape")
+    assert cursor == page.input_value("#w-position")
+    click("evidence")
+    click("study-tab-sources")
+    assert page.input_value("#w-source-query") == ""
+    assert page.is_disabled("[data-w=study-src-saved]")
+    click("study-up")
+    click("study-tab-coffee")
+    click("study-topic-sources")
+    assert page.input_value("#w-source-topic") == "coffee"
+    assert "White" in page.inner_text(".ws-results")
+    assert count() >= 4

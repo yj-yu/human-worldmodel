@@ -726,6 +726,24 @@
   function parse(input, options = {}) {
     if (typeof input !== 'string' || !input.trim()) return fail('empty');
     if (input.length > MAX_LENGTH) return fail('long');
+    // A library lookup is a local navigation command. Its text never becomes an event.
+    const line = input.normalize('NFKC').trim();
+    const lookup = line.match(
+      /^(?:(?:문헌|논문)\s*(?:찾기|검색|목록)|참고\s*문헌|연구\s*출처|(?:find|search|show)(?:\s+me)?\s+(?:sources|papers|references)(?:\s+(?:for|on|about))?|source finder|references)(?:[\s:]+(.+?))?$/iu,
+    );
+    const subject = line.match(
+      /^(.{1,110}?)\s*(?:관련\s*)?(?:논문|문헌|연구\s*출처)(?:을|를)?\s*(?:(?:보여|찾아|알려)\s*줘|보기|찾기|검색)?[.?! ]*$/u,
+    );
+    if (lookup || subject || /^(?:논문|문헌|papers|sources)$/iu.test(line))
+      return {
+        ok: true,
+        start: options.start ?? 480,
+        events: [],
+        assumptions: [],
+        view: 'evidence',
+        panel: { topic: 'sources', query: (lookup ? lookup[1] || '' : subject?.[1] || '').trim().slice(0, 180) },
+        keep: true,
+      };
     let text = normalize(input);
     if (
       stopped.test(text) ||

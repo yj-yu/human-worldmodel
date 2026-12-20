@@ -1704,3 +1704,37 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
     assert.equal(parse(text).error, 'unsupported');
   }
 }
+
+{
+  require('../src/human_worldmodel/studio3d/assets/hwm_sources_data.js');
+  require('../src/human_worldmodel/studio3d/assets/hwm_sources.js');
+  const { SourceLibrary, SourcesData } = globalThis.HWMStudio;
+  const source = (query) => SourceLibrary.search({ query }).map((i) => SourcesData.items[i]);
+  assert.equal(source('pmid 30802240')[0].kind, 'correction');
+  assert.equal(source('pmc6388911')[0].related, 'pmid:30596641');
+  assert.equal(source('https://doi.org/10.1371/journal.pone.0321568')[0].id, 'pmid:40168307');
+  assert.deepEqual(source('Ostenson'), source('ÖSTENSON'));
+  assert.ok(source('PhenoAge').some((r) => r.id === 'pmid:29676998'));
+  assert.ok(source('수면 혈당').length >= 2);
+  assert.equal(source('PREVENT').filter((r) => r.kind === 'correction' && !r.textChecked).length, 2);
+  assert.equal(source('zzz-unindexed-999999').length, 0);
+  assert.equal(SourceLibrary.search({ role: 'correction' }).length, 8);
+  const file = SourceLibrary.ris(SourcesData.items);
+  assert.equal(file.match(/^ER  - /gm).length, SourcesData.items.length);
+  assert.equal(file.match(/^TY  - /gm).length, SourcesData.items.length);
+  assert.ok(!file.includes('DO  - 10.15620/cdc:117142'));
+  assert.match(file, /^N1  - Correction · DOI 10\.1371\/journal\.pmed\.1002760$/m);
+  for (const [q, query] of [
+    ['수면 혈당 관련 논문 찾아줘', '수면 혈당'],
+    ['find papers on EEG', 'EEG'],
+    ['문헌 검색 Östenson', 'Östenson'],
+    ['참고문헌', ''],
+    ['논문', ''],
+  ]) {
+    const plan = parse(q);
+    assert.equal(plan.view, 'evidence');
+    assert.equal(plan.keep, true);
+    assert.deepEqual(plan.panel, { topic: 'sources', query });
+    assert.deepEqual(plan.events, []);
+  }
+}
