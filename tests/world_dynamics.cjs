@@ -800,3 +800,18 @@ require('../src/human_worldmodel/studio3d/assets/hwm_world_view.js');
   short.plotMode = '120';
   assert.deepEqual(graphRange(short), [0, 18]);
 }
+
+// Lock a respiratory volume assumption before testing against upright
+// ergometry and walking. Oxygen delivered here is relative to rest.
+{
+  const b = D.breathVolumes;
+  assert.deepEqual(b(500, 14, 14, 0, 0), { ventilation: 7, tidal: 500 });
+  eq(b(500, 14, 18, 0, 0, 4).tidal, 500);
+  eq(b(500, 14, 24, 1.2, 0.65).ventilation, 37);
+  eq(b(500, 14, 24, 1.2, 0.65).tidal, 37000 / 24);
+  eq(b(500, 14, 35, 2, 0.825).ventilation, 65);
+  eq(b(500, 14, 45, 3, 1).ventilation, 106);
+  assert.throws(() => b(400, 12, 0, 1, 0.3), RangeError);
+  assert.throws(() => b(400, 12, 20, NaN, 0.3), RangeError);
+  assert.throws(() => b(400, 12, 20, 1, 1.1), RangeError);
+}

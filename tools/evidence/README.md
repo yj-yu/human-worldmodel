@@ -583,3 +583,18 @@ do
 done
 python tools/evidence/exercise_cmr.py "$work" --check
 ```
+
+### Ventilation and tidal volume protocol
+
+**Development.** In [Loe et al. 2014, HUNT 3 T2](https://doi.org/10.1371/journal.pone.0113884) the reported ratios of mean minute ventilation to mean oxygen uptake are about 24.7 (60.8/2.46) and 25.5 (45.1/1.77) at the first workload for men and women, then 33.1 (123.7/3.74) and 33.1 (81.8/2.47) at peak. The initial workloads averaged 67.5% and 72.4% of peak uptake. We avoid using the second workload to fit the rule, in part because the pooled female count printed in T2 looks inconsistent with the age rows.
+
+Use an illustrative resting tidal volume of 500 mL and resting frequency of 14/min. For net O₂ consumption in L/min multiply by 25 L of ventilation per litre of O₂ through 65% of oxygen uptake **reserve**, then increase this multiplier linearly to 33 at 100%. This conversion of ratios into incremental slopes and choice of knot are project assumptions. Add resting ventilation and any stress or heat increment in respiratory frequency at resting depth. Divide by concurrent breathing rate and multiply by 1,000 for mL per breath. This enforces the flow-volume identity. The simulator itself caps oxygen reserve at 95%. There is no true ventilatory threshold, dead-space, arterial gas, disease or altitude model.
+
+**Planned checks.** Compare with a constant 500 mL per breath at the same simulated rate. Check minute ventilation (L/min) and tidal volume (mL) separately. Use absolute error of changes from rest, mean across stages within each person and equal weights across people. Report signed bias, observed and model means, and paired participant-bootstrap intervals for the change in MAE. Do not pool the following samples. These datasets have already been used to check other signals and to refine breathing frequency. This is an exploratory evaluation of two additional outputs. We checked headers and previously read papers. The simulation had not been scored on the two volume outcomes when this protocol was recorded.
+
+- Toronto upright cycling at 50 and 100 W, 5 min, use the same 20 people and upright change columns as above. Compare to T2 or text before trusting the workbook labels.
+- Knoxville, same 6 min stages at 50–200 W as above. Use Douglas bag BTPS ventilation and the breath-by-breath K5 tidal volume, each paired to the same device at rest. Include people with at least one complete pair and report counts per stage.
+- AGH, repeat the 6 min walking calculation and time weighting using `ve_l_min` and `vt_l`. Keep the walking breathing correction developed on these participants.
+- Separately, [Lee et al. 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12111123/) T3 oronasal breathing, 10 women, age 24.1 years and mass 62.7 kg (means). Use endpoint **absolute levels**, since T3 has no rest column. Assume 0% incline, 5 km/h walking then 7, 9, 10 and 11 km/h running with two minutes per speed and no gaps. Show each point including respiratory rate. The timing table was read while selecting the study. Exact sampling window and transition from walking to running are uncertain. No participant-level errors or confidence limits from group means.
+
+Retain existing workload, age, mass and cadence choices for the three data analyses. Use the default resting rate, tidal volume and fitness of 44 mL/kg/min throughout. Report any data exclusions and differences in devices or interpretation. No study-specific refitting.

@@ -537,6 +537,26 @@
     };
   }
 
+  // Approximate ventilation, anchored in differences above rest. Based on
+  // ratios of group means in Loe et al. (2014) T2, not a published equation.
+  // Oxygen is net L/min. Volumes are L/min and mL per breath, respectively.
+  function breathVolumes(restVolume, restRate, rate, oxygen, reserve, extraRate = 0) {
+    if (
+      ![restVolume, restRate, rate, oxygen, reserve, extraRate].every(Number.isFinite) ||
+      restVolume <= 0 ||
+      restRate <= 0 ||
+      rate <= 0 ||
+      oxygen < 0 ||
+      reserve < 0 ||
+      reserve > 1 ||
+      extraRate < 0
+    )
+      throw new RangeError('breathing');
+    const equivalent = 25 + 8 * clip((reserve - 0.65) / 0.35, 0, 1);
+    const ventilation = (restVolume / 1000) * (restRate + extraRate) + oxygen * equivalent;
+    return { ventilation, tidal: (1000 * ventilation) / rate };
+  }
+
   function simulate(person, list, n, start, v = {}, walkAdjustment = 0, cycleAdjustment = 0) {
     const { mass, hr, fitness, age, flow, breaths } = person;
     const gain = clip(person.flowGain + (v.gainOffset ?? 0), profile.flowGain.min, profile.flowGain.max);
@@ -895,6 +915,7 @@
     mealKinetics,
     walkReading,
     walkingOffset,
+    breathVolumes,
     cycleReading,
     cycleOffset,
     fromPayload,
