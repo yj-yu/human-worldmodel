@@ -562,7 +562,7 @@
     const targetSpeed = (g) => Math.round(g.speed * 10) / 10;
     const s = {
       group: initial,
-      phase: 3,
+      phase: arg?.phase ?? 3,
       mode: [0, 3, 4][firstTab],
       guide: true,
       side: arg?.side ?? 0,

@@ -165,7 +165,17 @@
     const { t, name, ko } = st.l;
     const el = $('surface');
     const dialog = $('dialog');
+    const stride = S.WorldStride.create(host, st);
+    const rig = S.GaitRig;
+    let walkPose = null,
+      referencePose = null;
+    let selectedLeft = false;
+    function center(p, pose = walkPose) {
+      if (!p?.bounds) return null;
+      return pose && p.key ? rig.anchor(p, pose) : p.bounds.center;
+    }
     const body = B.create(el, {
+      rig,
       fallback: () => actions.toast(t('기본 3D 보기로 전환했습니다.', 'Switched to software 3D.')),
     });
     if (st.motion == null)
@@ -240,7 +250,7 @@
       );
       if (!l) return;
       if (!loupe) {
-        loupe = B.create($('loupe'), { pixels: 255000, software: body.info().backend === 'Canvas 2D' });
+        loupe = B.create($('loupe'), { rig, pixels: 255000, software: body.info().backend === 'Canvas 2D' });
       }
       $('lens-layer').value = l.index;
       button('lens-power').textContent = l.power + '×';
@@ -258,12 +268,12 @@
     function aimLens(p = body.find(landmarks[st.lens.index]), force = false) {
       if (!projection || !p) return;
       const { width: w, height: h } = projection;
-      const [x, y] = projection.project(p.bounds.center);
+      const [x, y] = projection.project(center(p));
       if (x >= 0 && x <= w && y >= 0 && y <= h) lensAt(x, y);
       else if (force) {
         st.view = B.initialView();
         fitted = null;
-        lensAt(...B.frame(st.view, w, h).project(p.bounds.center));
+        lensAt(...B.frame(st.view, w, h).project(center(p)));
       } else lensAt(w / 2, h / 2);
     }
     function openLens(index, fixed) {
@@ -296,6 +306,7 @@
         B.detailView(st.view, w, h, w * l.x, h * l.y, d, l.power),
         {
           levels: lensLayers[l.index],
+          pose: walkPose,
           effects,
           arterialOnly: st.metric === 'sbp',
           delta: st.delta,
@@ -435,7 +446,11 @@
         const pin = pins[j],
           group = lines[j],
           side = Number(pin.dataset.side);
-        const xyz = body.find(pin.dataset.anchor)?.bounds.center || [0.181, 0.657, 0.016];
+        const xyz =
+          center(body.find(pin.dataset.anchor)) ||
+          (walkPose
+            ? rig.point(walkPose.bones.subarray(9 * 8, 10 * 8), [0.111, 0.657, 0.016])
+            : [0.181, 0.657, 0.016]);
         const [targetX, targetY] = project(xyz);
         const W = pin.offsetWidth,
           H = pin.offsetHeight;
@@ -470,10 +485,17 @@
     function render() {
       if (!st.active || disposed || !el.clientWidth || !el.clientHeight) return;
       const effects = signals();
+      stride.update();
+      walkPose = stride.pose();
+      referencePose = st.pair ? stride.pose(true) : null;
+      if (fitted?.key && st.stride && !st.section)
+        framePoint(center(fitted, selectedLeft && st.pair ? referencePose : walkPose));
+      const quick = coarse || stride.moving();
       projection = body.draw(
         st.view,
         {
           levels: st.levels,
+          pose: walkPose,
           effects,
           arterialOnly: st.metric === 'sbp',
           delta: st.delta,
@@ -481,6 +503,7 @@
           part: st.part?.id || 0,
           reference: st.pair
             ? {
+                pose: referencePose,
                 beat: st.referenceBeat,
                 breath: st.referenceBreath,
                 tidal: st.result.base.data.tidal[st.minute],
@@ -494,33 +517,40 @@
           breath: st.breath,
           tidal: st.result.current.data.tidal[st.minute],
         },
-        coarse,
+        quick,
       );
-      renderLens(effects, coarse || draggingLens);
+      renderLens(effects, quick || draggingLens);
       drawSection();
       position();
     }
+    function animating() {
+      return st.motion || stride.moving();
+    }
     function tick(now) {
       frameId = 0;
-      if (!st.active || st.suspended || dialog.open || document.hidden || disposed || !st.motion || coarse) return;
+      if (!st.active || st.suspended || dialog.open || document.hidden || disposed || !animating() || coarse)
+        return;
       const delta = last ? Math.min((now - last) / 1000, 0.35) : 0;
       last = now;
-      if (st.pair) {
-        const { data } = st.result.base;
-        st.referenceBeat = (st.referenceBeat + (delta * data.hr[st.minute]) / 60) % 1;
-        st.referenceBreath = (st.referenceBreath + (delta * data.breaths[st.minute]) / 60) % 1;
+      stride.tick(delta);
+      if (st.motion) {
+        if (st.pair) {
+          const { data } = st.result.base;
+          st.referenceBeat = (st.referenceBeat + (delta * data.hr[st.minute]) / 60) % 1;
+          st.referenceBreath = (st.referenceBreath + (delta * data.breaths[st.minute]) / 60) % 1;
+        }
+        const { data } = st.result.current;
+        st.beat = (st.beat + (delta * data.hr[st.minute]) / 60) % 1;
+        st.breath = (st.breath + (delta * data.breaths[st.minute]) / 60) % 1;
       }
-      const { data } = st.result.current;
-      st.beat = (st.beat + (delta * data.hr[st.minute]) / 60) % 1;
-      st.breath = (st.breath + (delta * data.breaths[st.minute]) / 60) % 1;
-      if (now - drawn > (body.info().software ? 220 : 34)) {
+      if (now - drawn > (body.info().software ? (stride.moving() ? 34 : 220) : st.stride ? 16 : 34)) {
         drawn = now;
         render();
       }
       frameId = requestAnimationFrame(tick);
     }
     function startMotion() {
-      if (st.motion && !st.suspended && !dialog.open && !frameId && st.active && !document.hidden && !disposed) {
+      if (animating() && !st.suspended && !dialog.open && !frameId && st.active && !document.hidden && !disposed) {
         last = 0;
         frameId = requestAnimationFrame(tick);
       }
@@ -633,7 +663,7 @@
       }
       const v = st.view;
       const point = B.frame(v, panelWidth(), el.clientHeight);
-      framePoint(p.bounds.center);
+      framePoint(center(p, selectedLeft && st.pair ? referencePose : walkPose));
       v.zoom = clip(
         (((0.55 * Math.min(panelWidth(), el.clientHeight)) / point.scale) * v.zoom) / p.bounds.maxExtent,
         1.35,
@@ -649,6 +679,11 @@
     };
     const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     function pick(x, y) {
+      selectedLeft = st.pair && x < panelWidth();
+      if (stride.moving()) {
+        stride.pause();
+        render();
+      }
       if (coarse) move(true);
       const p = inLens(x, y) ? loupe.pick(x - ring.x + ring.d / 2, y - ring.y + ring.d / 2) : body.pick(x, y);
       return choosePart(p);
@@ -668,7 +703,7 @@
       const v = st.view;
       v.yaw = (v.yaw + dx) % (Math.PI * 2);
       v.pitch = clip(v.pitch + dy, -1.38, 1.38);
-      if (fitted) framePoint(fitted.bounds.center);
+      if (fitted) framePoint(center(fitted, selectedLeft && st.pair ? referencePose : walkPose));
     }
     function pan(dx, dy) {
       fitted = null;
@@ -797,6 +832,11 @@
       st.focus = -1;
     }
     function slider(input) {
+      if (input.id === 'w-stride-position') {
+        stride.seek(input.valueAsNumber);
+        move();
+        return true;
+      }
       if (input.id === 'w-section-depth' && st.section) {
         st.section.at = Number(input.value);
         $('section-pos').textContent = input.value + ' mm';
@@ -839,8 +879,27 @@
     }
     function command(k) {
       if (k.startsWith('lens') || k.startsWith('inspect-')) lastTap = null;
-      if (k.startsWith('section-')) sectionCommand(k);
-      else if (k === 'pair') {
+      if (k === 'stride') {
+        if (st.section) {
+          actions.toast(t('단면을 닫고 보행을 재생하세요.', 'Close the section view to play the stride.'));
+          return true;
+        }
+        if (!stride.change()) {
+          actions.toast(t('평지 걷기가 진행 중인 시점을 선택하세요.', 'Choose a minute during a level walk.'));
+          return true;
+        }
+        if (st.part && stride.moving()) {
+          st.part = null;
+          st.focus = -1;
+        }
+      } else if (k === 'stride-stop') {
+        stride.stop();
+        if (fitted?.key) framePoint(fitted.bounds.center);
+        el.focus({ preventScroll: true });
+      } else if (k.startsWith('section-')) {
+        stride.pause();
+        sectionCommand(k);
+      } else if (k === 'pair') {
         lastTap = null;
         st.lens = null;
         st.pair = !st.pair;
@@ -957,6 +1016,7 @@
       info: () => ({
         ...body.info(),
         paired: st.pair,
+        stride: stride.info(),
         section: st.section
           ? { axis: st.section.axis, mm: st.section.at, flip: st.section.flip, plane: sectionPlane(st.section) }
           : null,

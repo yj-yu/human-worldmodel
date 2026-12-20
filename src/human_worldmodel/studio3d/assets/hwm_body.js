@@ -579,6 +579,8 @@
     uniform float uEffects[8];
     uniform float uCut;
     uniform bool uReveal;
+    uniform bool uWalking;
+    uniform vec4 uBind[4];
     uniform bool uOuterSkin;
     uniform bool uDelta;
     uniform vec3 uPulse;
@@ -652,6 +654,13 @@
       }
       vec3 body=transpose(uRot)*vec3(xy,tex[0].a>0.?depth[0]*2.-1.:0.);
       y=body.y+.86;
+      if(uWalking){
+        vec4 p0=vec4(body.x,y,body.z,1.);
+        float neckMix=smoothstep(1.38,1.49,y);
+        vec3 head=vec3(dot(uBind[0],p0),dot(uBind[1],p0),dot(uBind[2],p0));
+        y=mix(dot(uBind[3],p0),head.y,neckMix);
+        body.xz=mix(body.xz,head.xz,neckMix);
+      }
       float silhouette=tag[0].b;
       if(tex[0].a>0.){
         float contour=1.-min(min(skinAt(p+ivec2(0,1)),skinAt(p-ivec2(0,1))),
@@ -865,13 +874,28 @@
   // Cache the nearest lit surface, depth and element ID *per system*, so a
   // change in opacity or simulation minute does not resubmit every triangle.
   function graphics(gl, layers, overlay, rig) {
-    const mesh = material(gl, vs(rig), fs);
+    // The home view stays on the static shader until the first walk.
+    // Compile just the requested variant. Both use the same geometry,
+    // ID attachments, camera, compositing and hit testing.
+    let stationary, walking;
+    function programForPose(animated) {
+      if (!animated) return (stationary ??= material(gl, vs(), fs));
+      if (!walking) {
+        walking = material(gl, vs(rig), fs);
+        for (const [i, vao] of vaos.entries()) {
+          gl.bindVertexArray(vao);
+          rig.attributes(gl, layers[i], buffers);
+        }
+        gl.bindVertexArray(null);
+      }
+      return walking;
+    }
     const mix = material(gl, quad, overlay?.shader ?? compose);
     const resolve = material(gl, quad, antialias);
     const compositeTarget = gl.createFramebuffer();
     let shaded;
     const buffers = [];
-    const vaos = layers.map(({ vertices, indices }, index) => {
+    const vaos = layers.map(({ vertices, indices }) => {
       const vao = gl.createVertexArray();
       gl.bindVertexArray(vao);
       for (const [target, data] of [
@@ -887,7 +911,6 @@
         gl.enableVertexAttribArray(i);
         gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 48, 12 * i);
       }
-      if (rig) rig.attributes(gl, layers[index], buffers);
       gl.bindVertexArray(null);
       return vao;
     });
@@ -1010,20 +1033,22 @@
       activeSlot = slot;
       const transform = [f.x, f.y, f.sx, f.sy];
       const mask = visibleLayers(s.levels);
-      const key = f.m.concat(transform, mask, s.plane).join('/');
-      const all = !!rig || key !== last;
+      const animated = !!(rig && s.pose);
+      const key = f.m.concat(transform, mask, s.plane, animated).join('/');
+      const all = animated || key !== last;
       // Animated limb positions can extend beyond the reference box.
-      if (all) crop = rig ? [0, 0, w, h] : screenBounds(f);
+      if (all) crop = animated ? [0, 0, w, h] : screenBounds(f);
       if (all || s.pump !== pulse || s.air !== air) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, target);
         gl.viewport(0, 0, w, h);
         gl.enable(gl.DEPTH_TEST);
+        const mesh = programForPose(animated);
         gl.useProgram(mesh.program);
         gl.uniformMatrix3fv(mesh.uRot, false, f.m);
         gl.uniform4fv(mesh.uFrame, transform);
         gl.uniform2f(mesh.uMotion, s.pump, s.air);
         gl.uniform4fv(mesh.uPlane, s.plane);
-        if (rig) rig.uniforms(gl, mesh, s.pose);
+        if (animated) rig.uniforms(gl, mesh, s.pose);
         for (let i = 0; i < layers.length; i++) {
           if (!all && !(i === 6 && s.pump !== pulse) && !(i === 5 && s.air !== air)) continue;
           for (let j = 0; j < 2; j++)
@@ -1054,6 +1079,8 @@
         gl.uniform1fv(mix.uEffects, s.effects);
         gl.uniform1f(mix.uCut, s.cut);
         gl.uniform1i(mix.uReveal, +s.reveal);
+        gl.uniform1i(mix.uWalking, +animated);
+        if (animated) gl.uniform4fv(mix.uBind, s.pose.coordinates);
         gl.uniform1i(mix.uOuterSkin, +outerSkin(s));
         gl.uniform1i(mix.uDelta, +s.delta);
         gl.uniform1i(mix.uFocus, s.focus);
@@ -1076,7 +1103,7 @@
       for (const t of [...textures, single, shaded]) if (t) gl.deleteTexture(t);
       for (const fb of [target, cursor, compositeTarget]) gl.deleteFramebuffer(fb);
       gl.deleteRenderbuffer(depth);
-      for (const m of [mesh, mix, resolve]) gl.deleteProgram(m.program);
+      for (const m of [stationary, walking, mix, resolve]) if (m) gl.deleteProgram(m.program);
     }
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
     const software = ext && /swiftshader|llvmpipe|software/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
@@ -1137,7 +1164,7 @@
         b = v[i + 4],
         c = v[i + 5];
       const kind = v[i + 10] >> 12;
-      if (kind === 6 || kind === 7) {
+      if ((kind === 6 && air) || (kind === 7 && pump)) {
         pose(x, y, z, kind, pump, air, tmp);
         x = tmp[0];
         y = tmp[1];
@@ -1253,6 +1280,7 @@
     const { width: w, height: h, m } = f,
       order = new Uint8Array(8),
       opacity = new Float32Array(8);
+    const basis = s.pose?.coordinates;
     const skin = buffers[0],
       firstSkin = outerSkin(s),
       data = image.data;
@@ -1278,21 +1306,27 @@
       if (!count) continue;
       const q = t * 4,
         x = ((t % w) + 0.5 - w * 0.5) / f.scale - f.x,
-        y =
-          center +
-          ((h * 0.5 - 0.5 - Math.floor(t / w)) / f.scale - f.y) * m[4] +
-          (skin.ids[t] ? skin.depth[t] * m[5] : 0);
+        yy = (h * 0.5 - 0.5 - Math.floor(t / w)) / f.scale - f.y,
+        depth = skin.ids[t] ? skin.depth[t] : 0;
+      let y = center + yy * m[4] + depth * m[5];
+      let bx = m[0] * x + m[1] * yy + depth * m[2],
+        bz = m[6] * x + m[7] * yy + depth * m[8];
+      if (basis) {
+        const neck = smooth(1.38, 1.49, y);
+        const torso = basis[12] * bx + basis[13] * y + basis[14] * bz + basis[15];
+        const hx = basis[0] * bx + basis[1] * y + basis[2] * bz + basis[3];
+        const hy = basis[4] * bx + basis[5] * y + basis[6] * bz + basis[7];
+        const hz = basis[8] * bx + basis[9] * y + basis[10] * bz + basis[11];
+        y = torso + (hy - torso) * neck;
+        bx += (hx - bx) * neck;
+        bz += (hz - bz) * neck;
+      }
       let edge = skin.ids[t] ? skin.rgba[q + 3] / 255 : 0;
       if (skin.ids[t] && (!skin.ids[t - 1] || !skin.ids[t + 1] || !skin.ids[t - w] || !skin.ids[t + w]))
         edge = 0.94;
-      const taper =
-        (1 - smooth(0.022, 0.068, Math.abs(m[0] * x + (skin.ids[t] ? skin.depth[t] * m[2] : 0)))) *
-        (1 - smooth(0.045, 0.095, Math.abs(y - 0.739)));
+      const taper = (1 - smooth(0.022, 0.068, Math.abs(bx))) * (1 - smooth(0.045, 0.095, Math.abs(y - 0.739)));
       edge *= 1 - 0.85 * taper;
       if (y > 1.57 && y < 1.62 && skin.ids[t]) {
-        const yy = (h * 0.5 - 0.5 - Math.floor(t / w)) / f.scale - f.y;
-        const bx = m[0] * x + m[1] * yy + skin.depth[t] * m[2],
-          bz = m[6] * x + m[7] * yy + skin.depth[t] * m[8];
         const orbit = Math.hypot((Math.abs(bx + 0.0006) - 0.0304) / 0.02, (y - 1.5959) / 0.013);
         edge *= 1 - 0.97 * (1 - smooth(0.75, 1.19, orbit)) * smooth(0.05, 0.067, bz);
       }
@@ -1476,15 +1510,16 @@
         stamp = '';
       }
       const mask = visibleLayers(s.levels);
-      const key = f.m.concat(f.x, f.y, f.scale, mask, s.plane).join('/');
+      const animated = !!(rig && s.pose);
+      const key = f.m.concat(f.x, f.y, f.scale, mask, s.plane, animated).join('/');
       for (let i = 0; i < layers.length; i++) {
-        if (!rig && stamp === key && !(i === 6 && pump !== s.pump) && !(i === 5 && air !== s.air)) continue;
+        if (!animated && stamp === key && !(i === 6 && pump !== s.pump) && !(i === 5 && air !== s.air)) continue;
         if (!(mask & (1 << i))) {
           if (stamp !== key) buffers[i].ids.fill(0);
           continue;
         }
-        const layer = rig ? rig.deform(layers[i], s.pose) : layers[i];
-        projectVertices(layer, scratch, f, s.pump, s.air, s.plane);
+        const layer = animated ? rig.deform(layers[i], s.pose, s.pump, s.air) : layers[i];
+        projectVertices(layer, scratch, f, animated ? 0 : s.pump, animated ? 0 : s.air, s.plane);
         rasterize(layers[i], scratch, w, h, buffers[i]);
       }
       stamp = key;

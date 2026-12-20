@@ -17,6 +17,8 @@ for (const file of [
   'gait_timing',
   'walkway',
   'walkway_motion',
+  'dynamics',
+  'world_stride',
 ]) {
   require(path.join(assets, 'hwm_' + file + '.js'));
 }
@@ -217,3 +219,64 @@ for (const group of [G.speeds[2], O.speeds[1]])
     }
   }
 assert.deepEqual(layers[0].vertices, snapshot);
+
+const { Dynamics: D, WorldStride: Stride } = globalThis.HWMStudio;
+const run = D.plan(
+  {},
+  [
+    D.makeEvent('walk', 4, { amount: 4, duration: 5 }),
+    D.makeEvent('walk', 9, { amount: 2.4, duration: 5 }),
+    D.makeEvent('walk', 14, { amount: 5.5, duration: 5, grade: 2 }),
+  ],
+  30,
+);
+assert.equal(Stride.sample(run, 4), null);
+const item = Stride.sample(run, 5);
+assert.equal(item.speed, 4);
+assert.equal(item.group.speed, 4.158);
+assert.equal(Stride.sample(run, 9).group, item.group);
+assert.equal(Stride.sample(run, 10).group.speed, 2.7);
+assert.equal(Stride.sample(run, 15), null);
+assert.equal(Stride.sample(run, 20), null);
+eq(item.cadence, run.data.stepRate[5]);
+eq(Stride.advance(90, item, 60 / item.cadence), 40);
+eq(Stride.advance(90, item, 120 / item.cadence), 90);
+assert.equal(Stride.makePose(null, 50), null);
+for (const percent of [0, 34.5, 79]) {
+  const p = Stride.makePose(item, percent);
+  assert.equal(p.activity, false);
+  const target = [0.015, 1.72, 0.031];
+  for (const i of [1, 2]) {
+    const mapped = R.point(p.bones.subarray(i * 8, i * 8 + 8), target);
+    for (const j of i === 2 ? [0, 1, 2] : [3]) {
+      const row = p.coordinates.subarray(4 * j, 4 * j + 4);
+      eq(dot(row, [...mapped, 1]), target[j === 3 ? 1 : j]);
+    }
+  }
+  const muscle = Array.from(ranges.values()).find((v) => v.key === 'FJ1439');
+  const anchored = R.anchor(muscle, p);
+  const tibia = R.deform(layers[muscle.layer], p).vertices;
+  const i = muscle.layerVertex;
+  const v = layers[muscle.layer].vertices;
+  assert.equal(tibia[12 * i + 9], v[12 * i + 9]);
+  // Use an actual vertex as the target and compare CPU skinning with pin placement.
+  const pinned = R.anchor({ ...muscle, bounds: { center: at(v, i) } }, p);
+  eq(len(sub(pinned, at(tibia, i))), 0);
+  assert.ok(len(sub(anchored, muscle.bounds.center)) > 0.005);
+  for (const kind of [6, 7]) {
+    const layer = layers[kind - 1],
+      source = layer.vertices;
+    const moved = R.deform(layer, p, 0.77, 0.64).vertices;
+    const weights = R.bind(layer);
+    let checked = 0;
+    for (let j = 0; j < source.length / 12; j += 13) {
+      if (source[12 * j + 10] >> 12 !== kind || weights[j * 8 + 1] !== 1 || weights[j * 8 + 5] !== 255) continue;
+      const local = [];
+      Body.pose(...at(source, j), kind, 0.77, 0.64, local);
+      const expected = R.point(p.bones.subarray(8, 16), local.slice(0, 3));
+      eq(len(sub(expected, at(moved, j))), 0);
+      checked++;
+    }
+    assert.ok(checked > 20, 'trunk samples ' + kind + ': ' + checked);
+  }
+}

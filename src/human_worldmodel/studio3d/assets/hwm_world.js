@@ -1442,6 +1442,12 @@
     }
     function command(k, node) {
       if (updateTimer) compute(false, true);
+      if (k === 'stride') play(false);
+      if (k === 'stride-study' || (k === 'gait-lab' && st.stride)) {
+        const stride = stage.info().stride;
+        const view = stride?.current || stride?.reference;
+        if (view) return panels.open('gait-lab', { speed: view.speed, phase: view.phase });
+      }
       if (panels?.command(k, node)) return;
       if (k.startsWith('zoomtime-')) chartAction(k.slice(9));
       else if (k.startsWith('omit-')) omit(Number(k.slice(5)));
@@ -1555,7 +1561,10 @@
       } else if (el.closest('#w-dialog')) panels.input(el);
       else if (el.closest('.w-event')) onEdit(el);
       else if (el === $('prompt')) message('');
-      else stage.slider(el);
+      else {
+        if (el.id === 'w-stride-position') play(false);
+        stage.slider(el);
+      }
     });
     host.addEventListener('change', (e) => {
       const el = e.target;
@@ -1605,7 +1614,11 @@
         command('section-off');
         return;
       }
-      if (e.target.closest?.('input,textarea,select,[contenteditable=true]')) return;
+      // Keep keyboard control after dragging the phase scrubber. Arrow
+      // keys still belong to the native range input.
+      if (e.target.id === 'w-stride-position') {
+        if (!['w', 'g', 'c', 's', 'l', 'escape'].includes(e.key.toLowerCase())) return;
+      } else if (e.target.closest?.('input,textarea,select,[contenteditable=true]')) return;
       if (e.key === 'Escape') {
         if (st.lens) {
           command('lens-close');
@@ -1618,6 +1631,7 @@
         } else if (st.part) command('deselect');
         else if (st.section) command('section-off');
         else if (st.view.zoom !== 1) command('home');
+        else if (st.stride) command('stride-stop');
         else if (st.pair) command('pair');
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1625,6 +1639,11 @@
       if (lab) {
         e.preventDefault();
         if (!e.repeat) command(lab);
+        return;
+      }
+      if (e.key.toLowerCase() === 'w') {
+        e.preventDefault();
+        if (!e.repeat) command('stride');
         return;
       }
       if (e.key.toLowerCase() === 's') {

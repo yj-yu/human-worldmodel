@@ -279,16 +279,61 @@
         }
       }
     }
-    const id = anchors[index],
-      j = id * 8;
+    const id = anchors[index];
+    return attach(id, w, pose, v.subarray(id * 12, id * 12 + 3));
+  }
+  function attach(id, w, pose, target) {
+    const j = id * 8;
     const raw = Array.from({ length: 8 }, (_, i) =>
       [0, 1, 2].reduce((s, k) => s + w[j + k + 4] * pose.bones[w[j + k] * 8 + i], 0),
     );
     const scale = 1 / Math.hypot(...raw.slice(0, 4));
     return point(
       raw.map((x) => x * scale),
-      v.subarray(id * 12, id * 12 + 3),
+      target,
     );
+  }
+
+  // Attach annotations to the same joint weights as the nearest
+  // surface vertex. Keep the actual target (often inside the organ).
+  const closest = new WeakMap();
+  function anchor(part, pose) {
+    const target = part.bounds.center;
+    if (!pose) return target;
+    const layer = S.Body.anatomy().layers[part.layer];
+    const v = layer.vertices;
+    if (!closest.has(part)) {
+      let best = Infinity;
+      for (let i = part.layerVertex; i < part.layerVertex + part.n; i++) {
+        const j = 12 * i;
+        const d = (v[j] - target[0]) ** 2 + (v[j + 1] - target[1]) ** 2 + (v[j + 2] - target[2]) ** 2;
+        if (d < best) {
+          closest.set(part, i);
+          best = d;
+        }
+      }
+    }
+    return attach(closest.get(part), bind(layer), pose, target);
+  }
+  // The reveal mask is evaluated after depth compositing. Transform
+  // the head and torso back to bind space for eyelids and the chest.
+  function coordinates(bones) {
+    const rows = [];
+    for (const i of [2, 1]) {
+      const q = bones.subarray(i * 8, i * 8 + 8);
+      const t = point(q, [0, 0, 0]);
+      for (const dir of i === 2
+        ? [
+            [1, 0, 0],
+            [0, 1, 0],
+            [0, 0, 1],
+          ]
+        : [[0, 1, 0]]) {
+        const axis = turn(q, dir);
+        rows.push(...axis, -dot(axis, t));
+      }
+    }
+    return new Float32Array(rows);
   }
 
   const feet = new Map();
@@ -769,7 +814,7 @@
     group.emg.amplitude.center.forEach((v, i) => {
       signal[sites.indexOf(names[i])] = at(v, q) * 0.01;
     });
-    return { bones, markers, signal };
+    return { bones, markers, signal, coordinates: coordinates(bones) };
   }
 
   const vertex = String.raw`
@@ -826,7 +871,9 @@
   // never the underlying reference coordinates. Recompute each transform
   // when the joint/weight tuple changes.
   const skinned = new WeakMap();
-  function deform(layer, pose) {
+  function deform(layer, pose, pump = 0, air = 0) {
+    const local = new Float64Array(5);
+    const breathe = !!(air || pump);
     const weights = bind(layer),
       v = layer.vertices;
     let target = skinned.get(layer);
@@ -883,12 +930,24 @@
         Y = s * (w * n - t * y + z * m - x * o);
         Z = s * (w * o - t * z + x * n - y * m);
       }
-      const x = v[i],
+      let x = v[i],
         y = v[i + 1],
         z = v[i + 2],
         nx = v[i + 3],
-        ny = v[i + 4],
         nz = v[i + 5];
+      const ny = v[i + 4];
+      const kind = v[i + 10] >> 12;
+      // As in the GPU vertex shader, local cardiac and respiratory
+      // motion happens before the torso is moved in world space.
+      if (breathe && (kind === 6 || kind === 7)) {
+        S.Body.pose(x, y, z, kind, pump, air, local);
+        x = local[0];
+        y = local[1];
+        z = local[2];
+        const before = nx;
+        nx = before * local[3] - nz * local[4];
+        nz = before * local[4] + nz * local[3];
+      }
       out[i] = a * x + b * y + c * z + X;
       out[i + 1] = d * x + e * y + f * z + Y;
       out[i + 2] = g * x + h * y + k * z + Z;
@@ -919,6 +978,7 @@
     frame,
     compile,
     displayStride,
+    anchor,
     at,
     loop,
     point,

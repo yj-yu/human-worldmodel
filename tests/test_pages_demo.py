@@ -2474,3 +2474,65 @@ def test_gait_walkway_uses_only_observed_channels_and_keeps_scenario_until_repla
     click("speed3")
     page.locator("[data-w=gait-replay]").click()
     assert "4.2 km/h" in page.inner_text("#w-events")
+
+
+def test_world_stride_matches_active_minute_and_carries_pose_to_study(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    d = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def status():
+        return page.evaluate(d)
+
+    original = page.text_content("#w-events")
+    assert status()["stride"] is None
+    page.locator("[data-w=stride]").click()
+    page.wait_for_function(f"{d}.stride?.current.phase > 10")
+    page.keyboard.press("w")
+    slider = page.locator("#w-stride-position")
+    slider.fill("61.2")
+    info = status()
+    assert info["minute"] == 45
+    state = info["stride"]
+    assert not state["playing"]
+    assert state["current"]["phase"] == 61.2
+    assert state["current"]["speed"] == 5.5
+    assert state["current"]["source"] == 5.602
+    assert 110 < state["current"]["cadence"] < 125
+    assert state["reference"] is None
+    page.keyboard.press("g")
+    page.wait_for_selector("#gt-model canvas:visible")
+    assert page.get_attribute("[data-gt=speed4]", "aria-pressed") == "true"
+    assert page.input_value("#gt-phase") == "61.2"
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#w-dialog", state="hidden")
+    page.keyboard.press("c")
+    info = status()
+    assert info["paired"] and info["stride"] == state
+    guide = page.locator(".w-guide").bounding_box()
+    body = page.locator("#w-frame").bounding_box()
+    assert guide["y"] >= body["y"] + body["height"]
+    page.keyboard.press("l")
+    info = status()
+    assert not info["paired"] and info["lens"] and info["stride"] == state
+    page.keyboard.press("Escape")
+    page.keyboard.press("s")
+    assert status()["section"] and status()["stride"] is None
+    page.keyboard.press("Escape")
+    assert status()["stride"] == state
+    page.locator("[data-w=stride-stop]").click()
+    assert status()["stride"] is None
+    page.keyboard.press("w")
+    assert status()["stride"]["playing"]
+    page.fill("#w-position", "60")
+    assert status()["stride"]["playing"]
+    page.fill("#w-position", "61")
+    assert status()["stride"] is None and not page.is_visible("#w-stride")
+    assert original == page.text_content("#w-events")
+    assert not status()["shaderErrors"]

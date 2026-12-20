@@ -47,6 +47,25 @@ The thumbnails use the same local meshes and shading code as the experiments. Th
 
 ### One walking stride
 
+In **Body state**, select the end of a minute spent walking on level
+ground, e.g. 08:45 in the initial scenario. **Play walk** (**W**) holds
+the scenario clock and animates the closest measured pose at the
+simulated step rate. A right stride takes 120 divided by steps/min in
+seconds. The percentage slider pauses both bodies at the same phase.
+**Compare** (**C**) can animate one or both conditions at their own
+cadences. **Layer lens** (**L**) follows the posed geometry. Selecting
+a structure pauses the stride. Section views use the standing mesh.
+Heart and respiratory motions, if enabled, run in the moving frame
+of the torso. Layer colours still reflect the chosen body metric.
+
+Press **W** to pause or resume. The speed beside the slider identifies
+the study group. Select it or press **G** to inspect that same phase
+in the lab. The loop illustrates a group pattern retimed to the model.
+It cannot infer an individual's stride length, gait impairment, joint
+load or local muscle activity. Uphill walking, running and cycling
+do not use these templates. Closing the control or leaving eligible
+minutes ends the loop without adding steps to the timeline.
+
 Press **G**, choose **Gait cycle**, or type “show the left knee angle
 at 1.8 km/h”. A viewing request keeps the current schedule. Include a
 duration in a walking prompt to apply it to the simulation first.

@@ -511,6 +511,7 @@
               ${tool('lens-close', t('렌즈 닫기 (Esc)', 'Close lens (Esc)'), 'close')}
             </div>
           </div>
+          ${S.WorldStride.markup({ t })}
           <div id="w-part" hidden></div>
         </main>
         <aside class="w-right w-panel" aria-label="${t('시뮬레이션 결과', 'Simulation results')}">
