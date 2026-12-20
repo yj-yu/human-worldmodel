@@ -27,6 +27,7 @@ from geometry import (
     parse_obj,
     raphe_faces,
     read_parts,
+    split_edges,
     trim_left_fragments,
     trim_source_fragments,
     ventricular_seam,
@@ -124,6 +125,13 @@ def skin_lod(part: Part, v: np.ndarray, f: np.ndarray, target: int) -> Mesh:
 
 
 def simplify(part, v, f, target):
+    if part.region == "digestive" and (
+        "ileum" in part.name or "jejunum" in part.name or part.id == "FJ2599"
+    ):
+        # Keep 54 jejunal/ileal meshes and the ileocecal junction separately
+        # selectable. Match the atlas's 0.48 mm bound on new midpoints.
+        v, f = split_edges(v, f, max_offset=0.48)
+        target = len(f)
     if part.region == "skin":
         return skin_lod(part, v, f, target)
     lo, hi = v.min(0), v.max(0)
@@ -154,6 +162,8 @@ def detail(part: Part, size: int) -> int:
     # right/left gastric arteries as the full-body view.
     if part.id in (
         "FJ3413", "FJ3411", "FJ3427",
+        "FJ2554", "FJ2555", "FJ2556", "FJ2557", "FJ2558",
+        "FJ2565", "FJ2566", "FJ2567", "FJ2571", "FJ2572",
         "FJ2563", "FJ2564", "FJ2573", "FJ3499", "FJ3594",
     ):
         return size
@@ -174,15 +184,16 @@ def detail(part: Part, size: int) -> int:
         "veins": 0.065,
         "portal": 0.04,
         "cerebral arteries": 0.045,
-        "brain": 0.24,
-        "cerebellum": 0.14,
+        "brain": 0.64 if "gyrus" in part.name or "lobe" in part.name else 0.24,
+        "cerebellum": 0.32,
         "brainstem": 0.04,
         "nerves": 0.04,
         "liver": 0.065,
-        "digestive": 0.15,
+        "digestive": 0.38 if part.id in ("FJ2568", "FJ2569", "FJ2570") else 0.15,
         "kidney": 0.8,
         "heart": 0.38,
-        "coronary": 0.18,
+        "coronary": 0.42,
+        "cardiac vein": 0.42,
         "eyeball": 0.35 if "iris" in part.name.lower() else 0.04,
         "sensory": 1.0,  # Only the external ear is retained from this group.
         "bronchi": 0.07,

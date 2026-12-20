@@ -46,6 +46,21 @@ for (const [key, count, layer] of [
   assert.equal(part.m, count);
   assert.equal(part.layer, layer);
 }
+for (const id of [2554, 2555, 2556, 2557, 2558]) {
+  const cartilage = d.ranges.get('FJ' + id);
+  assert.equal(cartilage.layer, 2);
+  assert.equal(cartilage.finish.type, 10);
+  assert.ok(cartilage.m >= 366);
+}
+const smallBowel = Array.from({ length: 55 }, (_, i) => d.ranges.get('FJ' + (2574 + i)));
+assert.equal(smallBowel.filter((p) => /ileum|jejunum/i.test(p.name)).length, 54);
+assert.equal(d.ranges.get('FJ2599').name, 'Ileocecal junction');
+assert.equal(smallBowel.reduce((n, p) => n + p.m, 0), 4 * 14198);
+for (const p of smallBowel) {
+  assert.equal(p.layer, 4);
+  assert.equal(p.m % 4, 0);
+  assert.equal(p.m, 2 * p.n - 4);
+}
 for (const [key, count] of [
   ['FJ3413', 396],
   ['FJ3411', 670],
@@ -57,7 +72,7 @@ for (const [key, count] of [
 }
 assert.equal(
   d.layers.reduce((s, b) => s + b.triangles, 0),
-  761154,
+  892616,
 );
 for (const p of d.parts) {
   const target = atlas.parts[p.id - 1];

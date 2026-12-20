@@ -50,7 +50,7 @@
               : name.includes('cartilage')
                 ? '#bad4d4'
                 : '#efe0c4';
-        type = name.includes('nasal cartilage') ? 10 : 3;
+        type = /(nasal|alar) cartilage/.test(name) ? 10 : 3;
         break;
       case 3:
         color = group === 'nerves' ? '#ffe18b' : '#ed9f78';
@@ -210,6 +210,12 @@
     return source;
   }
 
+  // A few independent muscles intersect the reference skin at the neck
+  // and knees. Put the skin first in an opaque, uncut surface view only.
+  // At an open eyelid the nearest skin can be behind the eye.
+  function outerSkin(s) {
+    return s.levels[0] >= 0.8 && !(s.plane[0] || s.plane[1] || s.plane[2]);
+  }
   function initialView() {
     return { yaw: 0.115, pitch: 0, zoom: 1, x: 0, y: 0 };
   }
@@ -380,8 +386,10 @@
       float scatter=.10;
       float glint=0.;
       if(kind==1.){
-        color=mix(vec3(.105,.30,.39),vec3(.49,.85,.96),edge);
-        spec=.19;power=48.;grain*=.38;
+        color=mix(vec3(.156,.333,.399),vec3(.476,.735,.79),edge);
+        spec=.135;power=33.;
+        grain=.046*(textureValue-.5)+.076*(micro-.5);
+        relief=.000075*(micro-.5)+.000062*(rough(local*1440.)-.5)*closeUp;
       }else if(kind==2.){
         // All three spatial scales stay on a fixed, per-muscle basis
         // during orbit. These are appearance cues, not tractography.
@@ -407,15 +415,33 @@
         grain*=.55;spec=.125;power=29.;
         relief=(micro-.5)*.00013;
       }else if(kind==4.){
-        grain+=.06*rough(local*243.);
-        color*=vec3(.98,.975,.97);
-        spec=.23;
+        float pia=rough(local*255.+textureValue);
+        float mottled=(rough(local*910.+pia*1.17)-.5)*closeUp;
+        color=mix(color,color*vec3(.94,.72,.75),.52*textureValue);
+        grain=.112*(pia-.45)+.088*mottled;
+        relief=.000185*(pia-.5)*fine+.000069*mottled;
+        spec=.30;power=51.;scatter=.17;
       }else if(kind==5.){
-        float film=rough(local*205.+textureValue*2.);
-        grain*=.65;
-        color=mix(color,color*vec3(.87,.62,.68),textureValue*.34);
-        relief=.00014*(film-.5)*fine+.00008*(micro-.5);
-        spec=.34;power=86.;scatter=.18;
+        // A wet outer film catches the key light. Lower frequencies carry
+        // the appearance where narrow specular features become sub-pixel.
+        float film=rough(local*205.+textureValue*1.42);
+        float detail=(rough(local*1050.+film*1.7)-.5)*closeUp;
+        float band=rough(local*51.+.28*textureValue);
+        float coat=smoothstep(.41,.85,micro);
+        float granules=(rough(local*514.+band*1.1)-.5)*fine;
+        if(base.r<.60&&base.g<.22){
+          color*=mix(vec3(.87,.72,.81),vec3(1.18,1.26,1.18),band);
+          grain=.11*(textureValue-.5)+.14*granules+.19*detail;
+          relief=.00020*(film-.5)*fine+.000095*granules+.000034*detail;
+          spec=.29;power=75.;scatter=.165;
+        }else{
+          color=mix(color,color*vec3(.93,.55,.71),textureValue*.41+.085*band);
+          color=mix(color,vec3(.99,.78,.61),.18*coat*film);
+          grain=.088*(band-.5)+.085*(film-.5)+.082*granules+.12*detail;
+          relief=.00019*(film-.5)*fine+.000085*granules+.000047*detail;
+          spec=.38+.17*coat;power=82.;scatter=.19;
+        }
+        glint=.113*pow(shine,16.)*(.6+.7*film)+.08*edge*micro;
       }else if(kind==6.){
         float lobe=rough(local*224.+textureValue);
         color=mix(color,vec3(.45,.18,.24),.37*smoothstep(.45,.80,lobe));
@@ -465,15 +491,31 @@
       lit+=ao*vec3(1.,.89,.83)*(pow(shine,power)*spec+glint);
       lit+=pow(flank,2.)*mix(vec3(.10,.37,.53),vec3(.55,.78,.90),edge)*(.22+.50*ao);
       lit+=pow(max(0.,dot(N,normalize(vec3(-.91,-.37,-.13)))),4.)*vec3(.10,.27,.30);
-      lit+=vec3(.037,.11,.16)*edge;
+      lit+=vec3(.037,.106,.155)*edge;
       if(kind==1.){
         // The skin mesh also has boundary contours around the eyelids.
         // Keep the bright rim on the external silhouette only.
         vec2 socket=(vec2(abs(local.x+.0006),local.y)-vec2(.0304,1.5959))/vec2(.019,.0125);
         float lid=1.-smoothstep(.58,1.28,length(socket));
         float orbit=lid*smoothstep(.05,.068,local.z);
-        lit+=vec3(.10,.36,.38)*edge;
-        lit=mix(lit,lit*.58+vec3(.03,.084,.11),orbit);
+        // Modulate material at the existing lips and supraorbital ridge.
+        vec3 mm=local*1000.;
+        float frontal=smoothstep(66.,82.,mm.z);
+        float mx=abs(mm.x+.5)/23.;
+        float opening=1536.75+.85*cos(5.*mx)-1.07*mx;
+        float mouth=mm.y-opening;
+        float lip=(1.-smoothstep(.72,1.06,mx))*frontal;
+        float crease=(1.-smoothstep(.1,2.1,abs(mouth)))*lip;
+        float lower=(1.-smoothstep(.5,5.,abs(mouth+4.5)))*lip;
+        lit*=1.-.34*crease;
+        lit+=vec3(.037,.017,.015)*(lower+.79*lip*(1.-smoothstep(.0,6.,abs(mouth-3.))));
+        float u=(abs(mm.x+.6)-34.)/22.;
+        float ridge=(1.-smoothstep(.66,1.2,abs(u)))*frontal;
+        float brow=mm.y-(1610.+4.*cos(u*2.6));
+        lit*=1.-.21*ridge*(1.-smoothstep(1.,5.,abs(brow)));
+        lit+=vec3(.008,.027,.03)*ridge*(1.-smoothstep(.6,5.,abs(brow-4.)));
+        lit+=vec3(.05,.22,.26)*edge;
+        lit=mix(lit,lit*.64+vec3(.019,.059,.065),orbit);
       }
       if(kind==9.){
         // In the local coordinates of the two BodyParts3D iris surfaces.
@@ -485,19 +527,20 @@
         float subtle=1.-smoothstep(.15,.78,fwidth(r));
         vec3 reflected=vec3(.20,.46,.62)*edge;
         float tint=.57+.40*diffuse;
-        float lid=1.-.48*smoothstep(.0,5.6,d.y);
+        float lid=1.-.62*smoothstep(-1.2,4.6,d.y);
+        lid*=1.-.29*smoothstep(8.,14.,abs(d.x));
         if(base.r>.52){
-          lit=vec3(.49,.69,.74)*(tint+.08*micro);
+          lit=vec3(.415,.526,.554)*(tint+.13*micro);
         }else if(base.g>.25){
           float spokes=(.16*sin(theta*42.+rough(mm*.8)*5.)
              +.11*sin(theta*89.+4.*sin(theta*20.+r*.8)))*subtle;
-          float ring=(.2+.8*smoothstep(1.68,2.3,r))*(1.-.62*smoothstep(4.88,6.2,r));
-          lit=mix(vec3(.047,.143,.18),vec3(.16,.59,.63),
+          float ring=(.12+.88*smoothstep(1.9,3.0,r))*(1.-.62*smoothstep(4.88,6.2,r));
+          lit=mix(vec3(.047,.143,.18),vec3(.159,.415,.463),
            clamp(.60+spokes+.19*sin(3.*r+theta*4.)+.2*textureValue,0.,1.))*ring;
         }else lit=vec3(.017,.053,.084);
         vec3 dome=normalize(uRot*vec3(d.x,d.y,9.));
         float gleam=pow(clamp(dot(dome,normalize(vec3(-.238,.204,.949))),0.,1.),270.);
-        lit=lit*(lid*.88+.12)+reflected*.37+vec3(.72,.91,.94)*gleam;
+        lit=lit*(lid*.88+.12)+reflected*.37+vec3(.65,.78,.84)*gleam;
       }
       if(kind==8.)lit=mix(lit,color, .22);
       if(kind==7.)lit+=vec3(.021,.002,.003);
@@ -534,6 +577,7 @@
     uniform float uEffects[8];
     uniform float uCut;
     uniform bool uReveal;
+    uniform bool uOuterSkin;
     uniform bool uDelta;
     uniform vec3 uPulse;
     uniform ivec2 uPick;
@@ -546,6 +590,38 @@
     uniform vec3 uDye;
     out vec4 result;
 
+    // Reconstruct the signed elevation on the same tissue in millimetres.
+    // Opposite samples cancel a constant slope. A missing sample beyond a
+    // silhouette invalidates that pair. Reject distant projected surfaces.
+    float elevation(ivec2 q,int layer,float z,float radius){
+      if(q.x<0||q.y<0||q.x>=int(uSize.x)||q.y>=int(uSize.y))return -1.;
+      ivec3 s=ivec3(q,layer);
+      float coarse=texelFetch(uColor,s,0).a;
+      if(coarse<=0.)return -1.;
+      float other=coarse*(256./257.)+texelFetch(uTags,s,0).a/257.;
+      float h=(other-z)*2000.;
+      float c=h*inversesqrt(radius*radius+h*h);
+      return c-max(0.,c)*smoothstep(9.,23.,abs(h));
+    }
+    float pit(ivec2 p,ivec2 stepPixels,int layer,float z,float mmPerPixel){
+      float radius=mmPerPixel*length(vec2(stepPixels));
+      float a=elevation(p+stepPixels,layer,z,radius);
+      float b=elevation(p-stepPixels,layer,z,radius);
+      return min(1.,max(0.,a+b-.09));
+    }
+    float contact(ivec2 p,int layer,float z){
+      float density=.0005*uFrame.z*uSize.x;
+      int small=max(1,int(round(density*1.65)));
+      int large=max(small+1,int(round(density*4.45)));
+      int d=max(1,int(round(float(small)*.707)));
+      int e=max(1,int(round(float(large)*.707)));
+      float mm=1./density;
+      return
+        .165*(pit(p,ivec2(small,0),layer,z,mm)+pit(p,ivec2(0,small),layer,z,mm)
+             +pit(p,ivec2(d,d),layer,z,mm)+pit(p,ivec2(-d,d),layer,z,mm))
+       +.085*(pit(p,ivec2(large,0),layer,z,mm)+pit(p,ivec2(0,large),layer,z,mm)
+             +pit(p,ivec2(e,e),layer,z,mm)+pit(p,ivec2(-e,e),layer,z,mm));
+    }
     float skinAt(ivec2 p){
       if(p.x<0||p.y<0||p.x>=int(uSize.x)||p.y>=int(uSize.y))return 0.;
       return step(.001,texelFetch(uColor,ivec3(p,0),0).a);
@@ -616,6 +692,7 @@
       }
       // A subtle forward bias keeps vessels legible at subpixel thickness.
       depth[7]+=.0004;
+      bool cover=uOuterSkin&&!eye;
       float weight=0.;
       int foremost=-1;
       vec3 lit=vec3(0.);
@@ -623,7 +700,10 @@
       for(int i=0;i<8;i++){
         float w=opacity[i];
         if(w<.001) continue;
-        for(int j=0;j<8;j++)if(depth[j]>depth[i])w*=1.-opacity[j];
+        float sortZ=(i==0&&cover)?2.:depth[i];
+        for(int j=0;j<8;j++){
+          if((j==0&&cover?2.:depth[j])>sortZ)w*=1.-opacity[j];
+        }
         vec3 c=tex[i].rgb;
         float signal = (i==7 && uArterialOnly && tag[i].b<.5) ? 0. : uEffects[i];
         if(i==7&&uArch.x>0.){
@@ -699,6 +779,12 @@
       }
       float alpha=clamp(coverage,0.,1.);
       lit/=max(.001,alpha);
+      if(foremost>=0&&weight>.08&&!uDelta){
+        float z=tex[foremost].a*(256./257.)+tag[foremost].a/257.;
+        float a=contact(p,foremost,z);
+        float share=smoothstep(.12,.81,weight/max(alpha,.001));
+        lit*=vec3(1.)-a*mix(.31,1.,share)*vec3(.48,.61,.67);
+      }
       lit+=vec3(.015,.082,.105)*silhouette*uLevels[0];
       lit=clamp((lit-.205)*1.065+.201,vec3(.013,.021,.03),vec3(1.));
       // Filter premultiplied colour only, never the picking or depth buffers.
@@ -963,6 +1049,7 @@
         gl.uniform1fv(mix.uEffects, s.effects);
         gl.uniform1f(mix.uCut, s.cut);
         gl.uniform1i(mix.uReveal, +s.reveal);
+        gl.uniform1i(mix.uOuterSkin, +outerSkin(s));
         gl.uniform1i(mix.uDelta, +s.delta);
         gl.uniform1i(mix.uFocus, s.focus);
         gl.uniform1i(mix.uPart, s.part);
@@ -1162,11 +1249,14 @@
       order = new Uint8Array(8),
       opacity = new Float32Array(8);
     const skin = buffers[0],
+      firstSkin = outerSkin(s),
       data = image.data;
     data.fill(0);
     selection.fill(0);
     for (let t = 0; t < selection.length; t++) {
       let count = 0;
+      const eye = buffers[3].ids[t] && buffers[3].rgba[t * 4 + 3] > 127;
+      const first = firstSkin && !eye && skin.ids[t] ? 1 : 0;
       for (let i = 0; i < 8; i++) {
         if (!buffers[i].ids[t] || !s.levels[i]) {
           opacity[i] = 0;
@@ -1174,7 +1264,7 @@
         }
         opacity[i] = s.levels[i];
         let j = count++;
-        while (j > 0 && buffers[order[j - 1]].depth[t] < buffers[i].depth[t]) {
+        while (j > first && buffers[order[j - 1]].depth[t] < buffers[i].depth[t]) {
           order[j] = order[j - 1];
           j--;
         }
