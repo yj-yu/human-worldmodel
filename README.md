@@ -47,6 +47,8 @@
 - 한국어·영어 기본 해석기는 내장되어 있습니다. **언어 모델**에서 [다국어 E5](tools/pages/LANGUAGE.md)를 선택해 이 기기에 받을 수 있습니다. 모호한 표현은 제안으로 표시하고 확인 후 적용합니다. 생리 수치는 [별도의 계산식](docs/14-world-state.md)으로 산출합니다.
 - GitHub Pages에서는 가상 성인과 참조 해부 모형을 사용합니다. 시나리오와 비교용 측정값은 브라우저 안에서 처리됩니다. 압축 전송 기준 첫 화면은 약 7 MB, 전체 해부 데이터 포함 약 40 MB이며 선택형 언어 모델은 별도로 147.8 MB입니다. **내보내기**에서 모의 결과 CSV 또는 오프라인 HTML을 저장하세요.
 
+[학습 모델 실험과 3D 아이디어](docs/16-learning-roadmap.md)에서 합성 기록으로 두 모델을 실행하고, 공개 자료로 보정 효과를 검증하는 방법을 확인할 수 있습니다.
+
 **개인별 예측력은 검증되지 않았습니다.** 민감도 범위는 정해진 매개변수 조합에 따른 차이입니다. 진단·치료나 운동 안전성 판단에 사용할 수 없습니다. [공개 데이터 비교 방법과 오차](tools/evidence/README.md)를 확인하세요.
 
 상단의 **3D 아틀라스**를 누르면 118개 장면을 한곳에서 볼 수 있습니다. 아틀라스 안에서는 `G`로 장면 목차를 엽니다. 계통별로 좁히거나 한글·영어로 검색한 뒤 그림을 누르면 해당 3D 장면이 열립니다. 검색창에서 `Enter`를 누르면 첫 장면이 열리고, `Esc`를 누르면 목차를 닫습니다.
@@ -194,6 +196,7 @@ flowchart TB
 - [ADR-007: 분리형 생물학적 월드모델 코어 및 Zero-PHI 텔레메트리 계약](docs/adr/ADR-007-biological-world-model-core.md)
 - [11. 내부 생물학적 월드모델 코어 설계](docs/11-biological-world-model-blueprint.md) · [12. 동료심사 의학 근거 및 문헌 매트릭스](docs/12-medical-evidence-and-literature-matrix.md) · [13. 학술 시뮬레이션 코어 & ASME V&V 40](docs/13-academic-simulation-and-vv40-protocol.md) · [ATTRIBUTION.md](ATTRIBUTION.md)
 - [14. 전신 상태 시뮬레이션의 계산식과 한계](docs/14-world-state.md) · [공개 데이터 검증 및 재현 방법](tools/evidence/README.md)
+- [15. 문헌과 정정 기록](docs/15-source-index.md) · [16. 사람마다 다른 반응을 학습하는 방법](docs/16-learning-roadmap.md)
 
 ---
 
