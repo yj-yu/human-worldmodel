@@ -37,6 +37,33 @@ def publish(assets: Path, name: str, data: bytes) -> tuple[str, str, int, bool]:
     return name, stem, len(data), packed
 
 
+def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, list]:
+    """Batch small scripts, preserving the bytes, names and order of all inline modules.
+
+    Large data modules retain their own cache keys across UI edits. Modules
+    never rely on implicit concatenation or JS character counts as byte offsets.
+    """
+    limit = 1024 * 1024
+    blobs: list[tuple[str, bytes | bytearray]] = []
+    modules = []
+    package = bytearray()
+    slot = sequence = 0
+    for name, source in scripts:
+        if len(source) >= limit:
+            modules.append([name, len(blobs), 0, len(source)])
+            blobs.append((name, source))
+            continue
+        if not package or len(package) + len(source) > limit:
+            package = bytearray()
+            slot = len(blobs)
+            sequence += 1
+            blobs.append((f"hwm_pack_{sequence}.js", package))
+        modules.append([name, slot, len(package), len(source)])
+        package.extend(source)
+    files = [publish(assets, name, bytes(data)) for name, data in blobs]
+    return files, modules
+
+
 # Each 4.0 group occupies a contiguous run in the original byte stream.
 # Group small, commonly co-visible batches to avoid a request per surface.
 # Group membership only affects transfer size. The renderer decides which
@@ -199,11 +226,11 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
     )
     html = html.replace('href="data:,"', f'href="data:image/svg+xml,{quote(MARK)}"', 1)
     # Keep the dashboard's validated bootstrap and stylesheet. Deliver scripts
-    # as independently cacheable resources. Reinsert their contents in order
+    # in cacheable groups and reinsert the original modules in order
     # so Export still produces a single HTML document with no network access.
     start = html.index('<script data-hwm-asset="')
     cursor = start
-    manifest = []
+    scripts = []
     cover = None
     meshes = []
     for name in STUDIO_JS_ASSETS:
@@ -227,7 +254,8 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
             pages = geometry_pages(assets, key, base64.b64decode(value, validate=True), prefix)
             meshes.append({"script": script, "field": field, "key": key, "pages": pages})
             data = prefix + lead + f"studio.{key}Stream;".encode("ascii") + suffix
-        manifest.append(publish(assets, name, data))
+        scripts.append((name, data))
+    manifest, modules = script_packs(assets, scripts)
     if len(meshes) != len(GEOMETRY):
         raise ValueError("Missing reference geometry")
     if not cover or not cover.startswith("data:image/webp;base64,"):
@@ -236,6 +264,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
     cover_html = ((HERE / "cover.html").read_text(encoding="utf-8")
                   .replace("@PREVIEW@", whole).replace("@SKIN@", cover))
     loader = (HERE / "load.js").read_text(encoding="utf-8").replace("/*@SCRIPTS@*/ []", serialize_embedded_json(manifest))
+    loader = loader.replace("/*@MODULES@*/ []", serialize_embedded_json(modules))
     loader = loader.replace("/*@MESHES@*/ []", serialize_embedded_json(meshes))
     if with_language or pack:
         loader = loader.replace("/*@LANGUAGE@*/ false", "true")
@@ -244,7 +273,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
     if "data-hwm-asset=" in html or "window.__HWM_INITIAL_STATE__" not in html:
         raise ValueError("Unexpected Studio template")
     (output / "index.html").write_text(html, encoding="utf-8")
-    print(f"Built {revision} with {len(manifest)} Studio modules")
+    print(f"Built {revision} with {len(modules)} Studio modules in {len(manifest)} files")
 
 
 if __name__ == "__main__":

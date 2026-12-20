@@ -46,7 +46,9 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert subject["subject_pseudonym"] == "demo" and subject["clinical_partner"] == ""
     files = embedded("const files")
     meshes = embedded("const meshes")
-    assert [name for name, *_ in files] == list(STUDIO_JS_ASSETS)
+    modules = embedded("const modules")
+    assert [name for name, *_ in modules] == list(STUDIO_JS_ASSETS)
+    assert len(files) <= 12 and len(files) < len(modules) / 4
     assert [(m["key"], m["field"]) for m in meshes] == [
         ("body", "REF_DATA"), ("lung", "LUNG_DATA"), ("renal", "RENAL_DATA"),
     ]
@@ -74,6 +76,17 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
             assert gzip.decompress(compressed.read_bytes()) == data
         resources[name] = data
     assert set((demo / "assets").iterdir()) == expected
+
+    # Check exact coverage of the UTF-8 byte ranges, even when adjacent
+    # scripts are served from different packs.
+    offsets = [0] * len(files)
+    for name, slot, start, size in modules:
+        assert 0 <= slot < len(files) and start == offsets[slot] and size > 0
+        chunk = resources[files[slot][0]][start:start + size]
+        assert len(chunk) == size and chunk.decode("utf-8")
+        resources[name] = chunk
+        offsets[slot] += size
+    assert offsets == [size for _, _, size, _ in files]
 
     # Reassemble every script in memory. The details asset shares two
     # streams so both placeholders must be restored before snapshotting.
@@ -2862,3 +2875,64 @@ def test_source_finder_offline_links_corrections_without_recording_search_terms(
     assert page.input_value("#w-source-topic") == "coffee"
     assert "White" in page.inner_text(".ws-results")
     assert count() >= 4
+
+
+def test_bootstrap_retries_single_pack_without_replaying_loaded_scripts(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    seen = []
+
+    def once(route):
+        seen.append(route.request.url)
+        if len(seen) == 1:
+            route.fulfill(status=503, headers={"Retry-After": "0"}, body="temporary")
+        else:
+            route.continue_()
+
+    page.route("**/hwm_pack_1-*.bin", once)
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    assert len(seen) == 2 and seen[0] == seen[1]
+    assert page.locator("script[data-hwm-asset]").count() == len(STUDIO_JS_ASSETS)
+    assert page.evaluate("HWMStudio.SourcesData.items.length") >= 176
+    assert page.is_hidden("#retry-demo")
+
+
+def test_bootstrap_rejects_corrupt_bytes_and_keeps_other_packs_on_retry(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    attempts = []
+    cached = []
+
+    def flaky(route):
+        attempts.append(route.request.url)
+        if len(attempts) == 1:
+            route.fulfill(status=404, body="")
+        elif len(attempts) == 2:
+            response = route.fetch()
+            data = bytearray(response.body())
+            data[5] ^= 1
+            route.fulfill(response=response, body=bytes(data))
+        else:
+            route.continue_()
+
+    page.on("request", lambda r: cached.append(r.url) if "hwm_pack_2-" in r.url else None)
+    page.route("**/hwm_pack_1-*", flaky)
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#retry-demo:visible")
+    assert len(cached) == 1
+    assert [Path(url).suffix for url in attempts] == [".bin", ".js"]
+    assert not page.locator("script[data-hwm-asset]").count()
+    assert page.is_visible("#resume-demo")
+    page.click("#retry-demo")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    assert len(cached) == 1
+    assert len(attempts) == 3
+    assert page.locator("script[data-hwm-asset]").count() == len(STUDIO_JS_ASSETS)
+    page.fill("#w-prompt", "문헌 검색 수면")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#w-sources")

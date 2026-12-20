@@ -2,6 +2,7 @@
 (async function openDemo() {
   'use strict';
   const files = /*@SCRIPTS@*/ [];
+  const modules = /*@MODULES@*/ [];
   const meshes = /*@MESHES@*/ [];
   const byId = (id) => document.getElementById(id);
   const opening = byId('opening');
@@ -70,12 +71,20 @@
   async function source([name, stem, size, packed], report = progress) {
     const raw = new Uint8Array(size);
     let pos = 0;
-    async function download(compressed) {
+    async function download(compressed, refresh) {
       const suffix = compressed ? '.bin' : name.slice(name.lastIndexOf('.'));
       const res = await fetch('./assets/' + stem + suffix, {
         mode: 'same-origin', credentials: 'omit', redirect: 'error',
+        cache: refresh ? 'reload' : 'default',
+        signal: globalThis.AbortSignal?.timeout?.(60000),
       });
-      if (!res.ok) throw Error(name + ' HTTP ' + res.status);
+      if (!res.ok) {
+        const after = res.headers.get('Retry-After');
+        const delay = !after ? 0 : /^\d+$/.test(after) ? Number(after) * 1000 : Date.parse(after) - Date.now();
+        const permanent = res.status < 500 && ![408, 425, 429].includes(res.status);
+        res.body?.cancel().catch(() => {});
+        throw Object.assign(Error(name + ' HTTP ' + res.status), { permanent, delay });
+      }
       let stream = res.body;
       if (compressed) stream = stream.pipeThrough(new DecompressionStream('gzip'));
       if (!stream) {
@@ -93,23 +102,75 @@
           report(value.length);
         }
       }
-      if (pos !== size) throw Error('Incomplete ' + name);
+      if (pos !== size) throw Object.assign(Error('Incomplete ' + name), { invalid: true });
       if (window.crypto?.subtle) {
         const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', raw));
         const digest = Array.from(bytes.slice(0, 8), n => n.toString(16).padStart(2, '0')).join('');
-        if (!stem.endsWith('-' + digest)) throw Error('Unexpected data in ' + name);
+        if (!stem.endsWith('-' + digest)) throw Object.assign(Error('Unexpected data in ' + name), { invalid: true });
       }
     }
-    if (packed && typeof DecompressionStream === 'function') {
+    const gzip = packed && typeof DecompressionStream === 'function';
+    // A transient error on a single edge request should not make the
+    // entire viewer unavailable. Never insert an unchecked partial script.
+    for (let attempt = 0; ; attempt++) {
+      const compressed = gzip && attempt < 2;
       try {
-        await download(true);
-      } catch {
+        await download(compressed, attempt > 0);
+        return raw;
+      } catch (err) {
         report(-pos);
         pos = 0;
-        await download(false);
+        if (attempt >= 2 || err.permanent && !compressed) throw err;
+        // On an unsupported codec, corrupt stream or 404 prefer the raw
+        // copy immediately. Network errors may recover on a fresh request.
+        if (compressed && (err.permanent || err.invalid)) {
+          attempt = 1;
+          continue;
+        }
+        if (err.delay > 4000) throw err;
+        await new Promise(resolve => setTimeout(resolve, Math.max(err.delay || 0, 330 * (attempt + 1))));
       }
-    } else await download(false);
-    return raw;
+    }
+  }
+
+  async function initialScripts() {
+    const sources = new Array(modules.length);
+    const jobs = files.map((file, index) => async () => {
+      const bytes = await source(file);
+      for (let i = 0; i < modules.length; i++) {
+        const [name, slot, offset, size] = modules[i];
+        if (slot !== index) continue;
+        if (offset < 0 || size < 1 || offset + size > bytes.length) throw Error('Invalid range for ' + name);
+        sources[i] = decoder.decode(bytes.subarray(offset, offset + size));
+      }
+    });
+    for (const page of primary) jobs.push(async () => {
+      const data = await source(page.file);
+      page.received = data.length;
+      page.store(data);
+    });
+    // Keep successfully decoded groups across a manual retry. None of the
+    // scripts run before the whole startup set is present and verified.
+    let missing = jobs;
+    while (missing.length) {
+      const results = await Promise.allSettled(missing.map(job => job()));
+      missing = missing.filter((job, i) => results[i].status === 'rejected');
+      if (missing.length) {
+        for (const result of results) if (result.status === 'rejected') console.warn(result.reason);
+        showRetry();
+        const english = document.documentElement.lang === 'en';
+        message.textContent = english ? 'Some files could not load.' : '일부 파일을 받지 못했습니다.';
+        resume.textContent = english ? 'Reload page' : '새로고침';
+        resume.hidden = false;
+        resume.onclick = () => location.reload();
+        await new Promise(resolve => { retry.onclick = resolve; });
+        retry.onclick = resume.onclick = null;
+        retry.hidden = resume.hidden = true;
+        byId('demo-pct').hidden = false;
+        message.textContent = english ? 'Retrying missing files' : '빠진 파일을 다시 받는 중';
+      }
+    }
+    return sources;
   }
 
   function inline(bytes) {
@@ -303,21 +364,14 @@
   try {
     for (const mesh of meshes) prepareMesh(mesh);
     pages.sort((a, b) => a.file[2] - b.file[2]);
-    const [sources] = await Promise.all([
-      Promise.all(files.map(async file => decoder.decode(await source(file)))),
-      Promise.all(primary.map(async page => {
-        const data = await source(page.file);
-        page.received = data.length;
-        page.store(data);
-      })),
-    ]);
+    const sources = await initialScripts();
     message.textContent = isWorld ? '전신 레이어와 지표 준비 중' : '조명과 단면 준비 중';
     await frame();
     window.__HWM_STUDIO_CONFIG__.publicDemo = true;
     window.__HWM_STUDIO_CONFIG__.languagePack = /*@LANGUAGE@*/ false;
     window.__HWM_STUDIO_CONFIG__.studioView = { language: 'ko', scale: 1, study: !location.hash || location.hash === '#atlas' };
     for (let i = 0; i < sources.length; i++) {
-      const name = files[i][0];
+      const name = modules[i][0];
       const script = document.createElement('script');
       script.dataset.hwmAsset = name;
       script.textContent = sources[i];
@@ -340,6 +394,7 @@
 
     // A failed background request must not lock a working study. Retry
     // only missing streams and keep the current camera and selection.
+    resume.textContent = document.documentElement.lang === 'en' ? 'View skin' : '피부 보기';
     resume.onclick = () => {
       if (save) {
         save = false;
