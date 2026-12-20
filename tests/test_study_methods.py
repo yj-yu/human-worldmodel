@@ -377,3 +377,30 @@ def test_ventilation_comparison_averages_errors_within_person(
     assert check["n"] == 2 and check["count"] == 3
     assert check["mae"] == 4 and check["fixed"] == 7 and check["bias"] == 2.5
     assert check["interval"] == [-7.0, 1.0] and check["improved"] == 1
+
+
+def test_meal_walking_contrasts_keep_the_pre_walk_offset(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+) -> None:
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    study = runpy.run_path(str(tools / "postmeal.py"))
+    series = study["series"]
+    assert series(60, 10, [60, 50, 40, 30, 20, 10, 20, 30, 40]) == [4, 5, 6, 7, 8, 9, 8, 7, 6]
+    with pytest.raises(ValueError):
+        series(60, 10, [60] * 8)
+    observed = [[90] * 9, [92, 95, 70, 80, 100, 90, 90, 90, 90]]
+    fixed = [[86] * 9, [86] * 9]
+    score = study["score"](observed, fixed)
+    assert score["zero"] == score["mae"] == pytest.approx(40 / 7)
+    assert score["bias"] == pytest.approx(20 / 7)
+    assert score["fasting"] == 2 and score["at15"] == 5
+    assert score["early"] == -15 and score["late"] == 2
+    assert score["peak"] == 8 and score["area"] == pytest.approx(-3.75)
+    assert study["score"](observed, fixed, baseline=True)["early"] == -17
+    for bad in ([[], []], [[90] * 9, [float("nan")] * 9]):
+        with pytest.raises(ValueError):
+            study["contrast"](bad)
+    (tmp_path / "oa8912639.xml").write_text("<wrong/>")
+    with pytest.raises(ValueError):
+        study["extract"](tmp_path)

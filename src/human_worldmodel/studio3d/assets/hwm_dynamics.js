@@ -123,9 +123,10 @@
         person[kind][key] = value;
       }
     }
-    if (input.thermalSweat != null && typeof input.thermalSweat !== 'boolean')
-      throw new RangeError('thermalSweat');
-    if (input.thermalSweat) person.thermalSweat = true;
+    for (const key of ['thermalSweat', 'walkGlucose']) {
+      if (input[key] != null && typeof input[key] !== 'boolean') throw new RangeError(key);
+      if (input[key]) person[key] = true;
+    }
     return person;
   }
   function makeEvent(kind, at = 0, changes = {}) {
@@ -133,11 +134,11 @@
     const spec = events[kind];
     const e = { kind, at, amount: changes.amount === undefined ? spec.value : changes.amount };
     if (spec.duration) e.duration = changes.duration === undefined ? spec.duration : changes.duration;
-    // An omitted drinking duration preserves a single bolus. A value of
-    // zero from the editor switches back to that representation.
-    if (kind === 'coffee' && changes.duration !== undefined && changes.duration !== 0) {
+    // Explicit intake times spread the dose evenly. Zero in the editor
+    // restores the default eating pulse or a single caffeine bolus.
+    if ((kind === 'coffee' || kind === 'meal') && changes.duration !== undefined && changes.duration !== 0) {
       if (!Number.isInteger(changes.duration) || changes.duration < 1 || changes.duration > 120)
-        throw new RangeError('sip');
+        throw new RangeError(kind === 'meal' ? 'eating' : 'sip');
       e.duration = changes.duration;
     }
     if (kind === 'walk' || kind === 'run') e.grade = changes.grade === undefined ? 0 : changes.grade;
@@ -278,6 +279,7 @@
     sensitivity = 1,
     absorption = 1,
     reference = false,
+    walkTarget = null,
   ) {
     const mixtures = reference ? null : meals.map(mealKinetics);
     const y = new Float64Array(3 + 3 * (reference ? 1 : meals.length));
@@ -321,7 +323,13 @@
           }
           const mix = mixtures[idx];
           factor = mix.factor;
-          feed = age < pulse.length ? (pulse[age] * mix.available * 1000) / integral : 0;
+          feed = e.duration
+            ? age < e.duration
+              ? (mix.available * 1000) / e.duration
+              : 0
+            : age < pulse.length
+              ? (pulse[age] * mix.available * 1000) / integral
+              : 0;
           gi = e.gi;
         }
         // Two paths for mixed meals. A rapid share enters the liquid pool
@@ -352,6 +360,12 @@
         ((reference ? 0.9 : 0.8) * flux) / vg -
         0.0011 * positive(g - 180) +
         hepatic;
+      // Optional exploratory walking response. Only the excess over the
+      // existing exercise term is eligible. Taper to zero near fasting.
+      if (walkTarget && walkTarget[interval] > 0) {
+        const already = 0.018 * load[interval] * buffer * g;
+        delta[0] -= clip((g - basal) / 4, 0, 1) * positive(walkTarget[interval] - already);
+      }
       delta[1] = -0.025 * x + 0.025 * 0.00058 * sensitivity * positive(i - 6.5);
       delta[2] = 0.14 * positive(g - basal + (reference ? 4 : 0)) - 0.12 * (i - 6.5);
     }
@@ -374,6 +388,17 @@
       for (let j = 0; j < y.length; j++) y[j] += (a[j] + 2 * b[j] + 2 * c[j] + d[j]) / 6;
     }
     return { glucose, insulin, gut };
+  }
+
+  // A sensitivity analysis fitted on the Bellini group contrasts. This is
+  // an empirical disappearance term, not measured oxidation. Net oxygen
+  // demand × 5 kcal/L / 4 kcal/g gives an energy-equivalent ceiling in
+  // mg/kg/min. Use at most 45% of it and cap demand at the study range.
+  // Conversion to concentration uses the same 1.88 dL/kg as glucoseTrace.
+  function walkGlucoseTarget(net, minutes) {
+    if (minutes <= 0) return 0;
+    const ramp = -Math.expm1(-minutes / 2) * Math.exp(-positive(minutes - 15) / 5);
+    return 0.45 * clip(net, 0, 9.6) * (1.25 / 1.88) * ramp;
   }
 
   function muscleLoad(t, bouts) {
@@ -613,7 +638,9 @@
     if (coffee.reduce((m, e) => m + e.amount, 0) > 400 || drinks.reduce((m, e) => m + e.amount, 0) > 4000)
       flags.add('intake');
     const load = new Float64Array(n),
-      reactivity = new Float64Array(n);
+      reactivity = new Float64Array(n),
+      walkTarget = person.walkGlucose && meals.length ? new Float64Array(n) : null;
+    let walkingMinutes = 0;
     const active = (seq, t) => seq.find((e) => t >= e.at && t < e.at + e.duration);
     let uptake = 0,
       walkingBreaths = 0,
@@ -681,6 +708,13 @@
       // Small walking studies show a faster rise than oxygen reserve
       // predicts. This empirical increment and its lag are uncertain.
       const walking = effort?.kind === 'walk' ? Math.min(1, effort.amount / 4) : 0;
+      if (walkTarget) {
+        // Consecutive stages share the same onset. A future meal cannot
+        // affect the current minute. No added sink during recovery.
+        walkingMinutes = walking ? walkingMinutes + 1 : 0;
+        if (walking && meals.some((e) => t >= e.at && t < e.at + (e.duration || 0) + 120))
+          walkTarget[t] = walkGlucoseTarget(target * capacity, walkingMinutes - 0.5);
+      }
       walkingBreaths = approach(walkingBreaths, (v.walkBreaths ?? 4) * walking, walking ? 0.5 : 1.2);
       // A separate low-power calibration bout must not fit its own data.
       // Taper smoothly between 50 and 100 W, keep other modes independent.
@@ -724,7 +758,7 @@
       reactivity[t] = 0.32 * stimulus * (v.reactivity ?? 1);
     }
     const si = (v.si ?? 1) * (1 - loss * 0.035);
-    const sugars = glucoseTrace(person, meals, n, start, load, reactivity, si, v.absorption);
+    const sugars = glucoseTrace(person, meals, n, start, load, reactivity, si, v.absorption, false, walkTarget);
     if (sugars.glucose.some((g) => g < 70 || g > 200)) flags.add('glucose');
     Object.assign(data, sugars);
     return { data, flags: Array.from(flags), n, start, person, events: list, walkAdjustment, cycleAdjustment };
@@ -931,6 +965,7 @@
     sweatTarget,
     sweatLimit,
     mealKinetics,
+    walkGlucoseTarget,
     walkReading,
     walkingOffset,
     breathVolumes,

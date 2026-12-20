@@ -894,3 +894,54 @@ require('../src/human_worldmodel/studio3d/assets/hwm_world_view.js');
     assert.equal(parsed.inspect, at);
   }
 }
+
+// The experimental response must leave fasting, seated and unrelated
+// exercise paths alone. Intake duration may be specified independently.
+{
+  const standard = e('meal', 0, { amount: 75, gi: 0.65, protein: 14.5, fat: 6.78 });
+  const timed = { ...standard, duration: 10 };
+  const walk = e('walk', 15, { duration: 30, amount: 5.7 });
+  const both = [timed, walk],
+    opt = { walkGlucose: true, mass: 68 };
+  const plan = (items, use = true) => D.plan(use ? opt : { mass: 68 }, items, 120, 540).data;
+  for (const d of [121, -1, 2.5, NaN, Infinity]) assert.throws(() => e('meal', 0, { duration: d }), /eating/);
+  assert.deepEqual(D.check([{ ...standard, duration: 0 }]), [standard]);
+  assert.throws(() => D.check([{ ...timed, at: 1431 }]), /time/);
+  assert.throws(() => D.personOf({ walkGlucose: 'no' }), /walkGlucose/);
+  assert.deepEqual(D.personOf({ walkGlucose: false }), D.personOf({}));
+  eq(D.walkGlucoseTarget(12, 0), 0);
+  eq(D.walkGlucoseTarget(9.5, 15), ((0.45 * 9.5 * 1.25) / 1.88) * (1 - Math.exp(-7.5)));
+  eq(D.walkGlucoseTarget(30, 5), D.walkGlucoseTarget(9.6, 5));
+  assert.ok(D.walkGlucoseTarget(9.5, 25) < 0.4);
+  for (const items of [
+    [],
+    [timed],
+    [walk],
+    [timed, e('run', 15)],
+    [timed, e('ergometer', 15)],
+    [walk, { ...timed, at: 60 }],
+  ]) {
+    assert.deepEqual(plan(items), plan(items, false));
+  }
+  const early = plan(both),
+    regular = plan(both, false);
+  assert.deepEqual(early.glucose.slice(0, 16), regular.glucose.slice(0, 16));
+  assert.ok(early.glucose[30] < regular.glucose[30] - 10);
+  assert.ok(early.glucose[75] > regular.glucose[75]);
+  for (const key of Object.keys(early))
+    if (!['glucose', 'insulin'].includes(key)) assert.deepEqual(early[key], regular[key]);
+  const split = plan([timed, { ...walk, duration: 5 }, { ...walk, at: 20, duration: 25 }]);
+  assert.deepEqual(early.glucose, split.glucose);
+  const faster = plan([{ ...standard, duration: 1 }]);
+  const slower = plan([{ ...standard, duration: 60 }]);
+  assert.ok(faster.gut[1] > 74 && faster.gut[1] <= 75);
+  assert.ok(slower.gut[1] > 1.24 && slower.gut[1] <= 1.25);
+  assert.ok(faster.glucose[10] > slower.glucose[10]);
+  assert.notDeepEqual(plan([standard]).glucose, plan([timed]).glucose);
+  for (const duration of [1, 10, 60, 120])
+    for (const grams of [1, 75, 160]) {
+      const trace = plan([{ ...standard, duration, amount: grams }, walk]);
+      assert.ok(trace.glucose.every((g) => Number.isFinite(g) && g >= 0));
+      assert.ok(trace.gut.every((g) => Number.isFinite(g) && g >= 0 && g <= grams + 1e-6));
+    }
+}

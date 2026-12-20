@@ -673,3 +673,58 @@ Use the four 30-minute walks in [Bellini et al., Nutrients 2022](https://doi.org
 2. Read plotted arm means, independently of the model, from the licensed figures. Retain approximate precision. Convert mmol/L to mg/dL by multiplying by 18.0156. Check means against numerical values in the text where reported. Flag uncertain readings and show sensitivity to graphical precision. Do not impute missing points using simulation output.
 3. **Primary** is the absolute error of walk minus sit in mg/dL at minutes 30, 45, 60, 75, 90, 105 and 120. Average over time first, then equally over meal contrasts. Compare to predicting zero walking effect everywhere. Report signed bias, individual contrasts and early (30, 45) vs later (60–120) effects. Show minutes 0 and 15 as negative controls. Repeat after subtracting each arm’s fasting value. Avoid subject-level inference or confidence intervals from figure means.
 4. Report peak (maximum sampled change from fasting per mean curve) and 0–120 minute time-averaged signed incremental AUC (trapezoids of the mean curve relative to time zero). These differ from averages of individual peaks or positive iAUC in the papers. Show the difference in these summaries between walking and sitting. Any model revisions prompted by these checks must be labeled exploratory on these data.
+
+#### Walking after breakfast results
+
+The [first paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC8912639/) includes 10 people tested at two doses and 11 at fixed carbohydrate. The [second](https://pmc.ncbi.nlm.nih.gov/articles/PMC9819328/) describes 23 completers. Table 1 gives 12 and 11, although its methods repeat “Twelve” in the second study. We use Table 1. Both papers by Bellini and colleagues are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The derivatives here convert, contrast and compare **group means**. Individual records require author contact and were not accessed.
+
+[postmeal.py](postmeal.py) stores the manually read marker centers in the original PMC JPEGs. Verify the XML and image hashes, then map the y coordinates at 4 and 9 mmol/L linearly. Prefer the 24 printed values in the Results paragraphs over pixel estimates at the corresponding times. All of those readings are within 0.035 mmol/L. The eight nine-point means from Nutrients also match the text within 0.015 mmol/L. Markers sometimes overlap, especially near baseline. An independent ±4 pixel graphical sensitivity check (printed means held fixed) gives a range of −2.29 to −1.83 mg/dL for the change in primary error vs predicting zero. This is a digitization sensitivity range, with no interpretation as sampling uncertainty.
+
+| Breakfast | Absolute error assuming zero effect | Default MAE | Bias | Observed 30, 45 mean | Model 30, 45 mean | Observed 60–120 mean | Model 60–120 mean |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 50.57 g carbohydrate | 9.34 | 8.26 | +1.02 | −19.04 | −6.80 | +3.59 | +0.12 |
+| 100.77 g carbohydrate | 11.12 | 8.68 | −0.98 | −17.96 | −7.80 | +6.05 | +0.61 |
+| 75 g glucose | 11.57 | 9.48 | +9.48 | −28.37 | −7.98 | −4.85 | +0.26 |
+| Mixed, 75 g | 11.69 | 9.37 | −1.74 | −20.72 | −7.35 | +8.08 | +0.30 |
+| Mixed, 69.56 g | 11.30 | 9.15 | +1.89 | −23.10 | −7.29 | +3.93 | +0.25 |
+| Mixed, 69.64 g | 8.97 | 6.84 | +4.30 | −24.73 | −7.21 | +1.24 | +0.24 |
+| Equal contrast average | 10.67 | 8.63 | +2.33 | −22.32 | −7.40 | +3.01 | +0.30 |
+
+Units are mg/dL. The unadjusted walk minus seated means already differ by −2.07 at fasting and −4.25 at minute 15, before the first walking interval. The model gives zero for both. After subtracting fasting values the primary MAE is 8.77 vs 10.54 for zero. At 4.8 km/h the first paper gives 9.09 instead of 8.95. The peak difference averages −17.38 observed vs −8.51 modeled. The signed incremental AUC difference divided by 120 min is −2.17 vs −1.67. A small net area can mask a large early reduction and a subsequent reversal.
+
+**Exploratory alternative.** We examined 180 combinations on these same six contrasts. The tested energy fractions were 0.30, 0.45, 0.60, 0.75 and 0.90, decay starts 5, 10 and 15 minutes, time constants 5, 10, 15 and 20 minutes, and glucose ramps 4, 8 and 12 mg/dL. We retained the smallest contrast MAE and also examined a uniform 10-minute breakfast and absorption factors 1, 1.25 and 1.5. We kept 1 to avoid changing the digestive rates. The first paper allowed 10 minutes to finish. The second paper does not specify eating time. A uniform intake is an assumption in both.
+
+For elapsed time t in minutes of continuous walking, let r = (1 − exp(−t/2)) exp(−max(0,t−15)/5). The candidate target is 0.45 r × min(net oxygen demand, 9.6) × 1.25 / 1.88 mg/dL/min. The 1.25 converts an energy equivalent at 5 kcal/L of oxygen and 4 kcal/g of carbohydrate. Subtract only the positive excess above the existing exercise disposal term, tapered linearly to zero over the first 4 mg/dL above fasting. Apply only during walking from meal start through 120 minutes after modeled intake. Contiguous walking stages share an onset. The coefficient is empirical. No muscle uptake, hepatic production or substrate oxidation was measured in these trials.
+
+| Alternative | Contrast MAE | Seated glucose MAE | Walking glucose MAE |
+| --- | ---: | ---: | ---: |
+| Default | 8.63 | 12.90 | 10.78 |
+| Early term alone | 4.74 | 12.90 | 11.37 |
+| Uniform 10 min alone | 8.59 | 11.71 | 10.95 |
+| Both | 4.71 | 11.71 | 9.97 |
+
+The last two columns check arm concentrations at the same seven times. The early term alone makes absolute walking glucose worse. Combined, the peak and time-averaged area differences are −10.77 and −3.61 mg/dL. The latter is further from observation. These results use the fitting sample. The standard calculation stays available and is the default.
+
+```sh
+for k in 8912639 9819328
+do
+  curl -fsSL "https://pmc-oa-opendata.s3.amazonaws.com/PMC$k.1/PMC$k.1.xml" -o "$work/oa$k.xml"
+done
+for f in nutrients-14-01080-g002.jpg nutrients-14-01080-g003a.jpg
+do
+  curl -fsSL "https://pmc-oa-opendata.s3.amazonaws.com/PMC8912639.1/$f" -o "$work/$f"
+done
+for f in ijerph-20-00253-g002.jpg ijerph-20-00253-g004.jpg
+do
+  curl -fsSL "https://pmc-oa-opendata.s3.amazonaws.com/PMC9819328.1/$f" -o "$work/$f"
+done
+python tools/evidence/postmeal.py "$work" --check
+```
+
+#### Transfer check planned before numerical scoring
+
+Freeze the exploratory term before testing these two independent publications. The directions suggested by the titles or abstracts and study methods are known. Keep measurement types separate.
+
+- [Hashimoto et al. 2025](https://doi.org/10.1038/s41598-025-07312-y). 12 young adults, 75 g glucose consumed in one minute after seated rest. Use mean mass 59.6 kg, age 20, height 167.6 cm, GI 1, assume test start 08:20. Simulate 3.8 km/h at minute 1 for 10 minutes or minute 31 for 30 minutes vs sitting. Compare differences of 0–120 min mean fingertip glucose using samples every 10 minutes. Secondary outcomes are change in peak and in total trapezoidal AUC if reported numerically. The maximum of a group-mean trace may differ from the mean of individual peaks. Use only summary facts stated in the text.
+- [Solomon et al. 2020](https://doi.org/10.1007/s00424-019-02300-4). Walking group, 16 adults, age 24 and mass 66 kg. Use 08:00, 71 g carbohydrate, GI 0.65, 13 g fat, 24 g protein over 10 minutes. Assume the 30-minute treadmill bouts at 3.5 mph begin at minutes 10 and 40. Compare with the control arm in Fig. 3. Use differences in 2-hour mean sensor glucose. Secondary check with a single causal exponential sensor filter of 10 min, initialized at fasting, as a sensitivity analysis. If exact start times are unclear also test starts at 0 and 30 minutes.
+- For both use other profile defaults and level walking. Compare the early term on and off under identical specified meal timing. Also report original untimed intake. The primary comparison is mean absolute error of the two mean-glucose contrasts within each publication, vs prediction of zero, with individual residuals retained. No refitting.
