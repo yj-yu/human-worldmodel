@@ -124,6 +124,7 @@
       supplement: 'DATA',
       model: 'DATA',
       dataset: 'DATA',
+      software: 'COMP',
       preprint: 'RPRT',
       standard: 'STAND',
     };

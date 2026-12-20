@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 182건 · 논문 142건 · 데이터셋 20건 · 해부 모델 5건 · 보충자료 4건 · 정정문 8건 · 표준 1건 · 사전 공개 2건
+전체 185건 · 논문 143건 · 데이터셋 21건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 4건 · 정정문 8건 · 표준 1건 · 사전 공개 2건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -144,6 +144,8 @@
 
 | 연도 · 활용 | 출처 | 이 프로젝트에서의 쓰임 |
 | --- | --- | --- |
+| 2026 · 원자료 | Cho · [BIG IDEAs Lab Glycemic Variability and Wearable Device Data](https://doi.org/10.13026/aw6y-fc44) · PhysioNet · `10.13026/aw6y-fc44` | 듀크대 식사 일지와 덱스콤을 사용한 외부 시험용 자료입니다. 음식 날짜를 고친 1.1.3판입니다. |
+| 2026 · 배경 | Yıldız · [Postprandial glucose forecasting with a physics-informed neural ODE: code, analysis plans and aggregate results](https://doi.org/10.5281/zenodo.24588241) · Zenodo · `10.5281/zenodo.24588241` | 식후 혈당 예측에 생리 모형과 신경 미분방정식을 결합한 선행 연구의 소프트웨어입니다. |
 | 2026 · 결과 비교 | Farivar · [Gastric emptying times of high-fat, high-carbohydrate and high-protein standard meals using MRI examinations - a contribution to estimating the time since death.](https://doi.org/10.1007/s00414-026-03836-8) · Int J Legal Med · [PMID 42151629](https://pubmed.ncbi.nlm.nih.gov/42151629/) · [PMC13499749](https://pmc.ncbi.nlm.nih.gov/articles/PMC13499749/) · `10.1007/s00414-026-03836-8` | 고지방 식사 뒤 MRI로 본 위 내용물 감소를 3D 소화 화면과 비교합니다. |
 | 2026 · 결과 비교 | Neubauer · [Isocaloric liquid and solid meals induce comparable postprandial gastric motility: Implications for oral drug delivery assessed by real-time MRI.](https://doi.org/10.1016/j.ijpx.2026.100557) · Int J Pharm X · [PMID 42180587](https://pubmed.ncbi.nlm.nih.gov/42180587/) · [PMC13195351](https://pmc.ncbi.nlm.nih.gov/articles/PMC13195351/) · `10.1016/j.ijpx.2026.100557` | 열량이 같은 액체와 고형 식사의 위 배출 차이를 대조합니다. |
 | 2025 · 원자료 | Gutierrez-Osuna · [CGMacros: a scientific dataset for personalized nutrition and diet monitoring](https://doi.org/10.13026/3z8q-x658) · PhysioNet · `10.13026/3z8q-x658` | CGMacros 1.0.0 식사와 센서 혈당을 재분석했습니다. |
@@ -154,6 +156,7 @@
 | 2022 · 배경 | Jalleh · [Relationships of Glucose, GLP-1, and Insulin Secretion With Gastric Emptying After a 75-g Glucose Load in Type 2 Diabetes.](https://doi.org/10.1210/clinem/dgac330) · J Clin Endocrinol Metab · [PMID 35608823](https://pubmed.ncbi.nlm.nih.gov/35608823/) · [PMC9387705](https://pmc.ncbi.nlm.nih.gov/articles/PMC9387705/) · `10.1210/clinem/dgac330` | 위 배출 속도의 개인차를 탄수화물 음료 실험 범위에 반영했습니다. |
 | 2022 · 결과 비교 | Hammond · [Gastric Emptying of Maltodextrin versus Phytoglycogen Carbohydrate Solutions in Healthy Volunteers: A Quasi-Experimental Study.](https://doi.org/10.3390/nu14183676) · Nutrients · [PMID 36145051](https://pubmed.ncbi.nlm.nih.gov/36145051/) · [PMC9502814](https://pmc.ncbi.nlm.nih.gov/articles/PMC9502814/) · `10.3390/nu14183676` | 50 g 음료의 위 배출과 혈당을 비교합니다. 식을 만들 때 요약 결과를 이미 본 자료입니다. |
 | 2022 · 결과 비교 | Bellini · [Walking Attenuates Postprandial Glycemic Response: What Else Can We Do without Leaving Home or the Office?](https://doi.org/10.3390/ijerph20010253) · Int J Environ Res Public Health · [PMID 36612575](https://pubmed.ncbi.nlm.nih.gov/36612575/) · [PMC9819328](https://pmc.ncbi.nlm.nih.gov/articles/PMC9819328/) · `10.3390/ijerph20010253` | 식후 걷기 조건별 모세혈관 혈당 변화의 시간 경과를 비교합니다. |
+| 2021 · 배경 | Bent · [Engineering digital biomarkers of interstitial glucose from noninvasive smartwatches.](https://doi.org/10.1038/s41746-021-00465-w) · NPJ Digit Med · [PMID 34079049](https://pubmed.ncbi.nlm.nih.gov/34079049/) · [PMC8172541](https://pmc.ncbi.nlm.nih.gov/articles/PMC8172541/) · `10.1038/s41746-021-00465-w` | 듀크대의 손목 센서와 조직액 포도당 연구입니다. 논문과 현재 공개한 자료의 표본을 구분합니다. |
 | 2020 · 결과 비교 | Solomon · [Immediate post-breakfast physical activity improves interstitial postprandial glycemia: a comparison of different activity-meal timings.](https://doi.org/10.1007/s00424-019-02300-4) · Pflugers Arch · [PMID 31396757](https://pubmed.ncbi.nlm.nih.gov/31396757/) · [PMC7035221](https://pmc.ncbi.nlm.nih.gov/articles/PMC7035221/) · `10.1007/s00424-019-02300-4` | 아침 식사와 걷기 시작 시점별 혈당 반응의 비교 자료입니다. |
 | 2019 · 원자료 | Edinburgh · [Dataset for 'Pre-Exercise Breakfast Ingestion versus Extended Overnight Fasting Increases Postprandial Glucose Flux after Exercise in Healthy Men: Pre-exercise feeding and postprandial glucose flux'](https://doi.org/10.15125/bath-00608) · University of Bath · `10.15125/bath-00608` | 배스대 교차시험 12명에게서 얻은 음료 유래 포도당 출현 속도와 혈당을 집계했습니다. |
 | 2018 · 원자료 | Hall · [S5 Table · Glucotypes reveal new patterns of glucose dysregulation.](https://doi.org/10.1371/journal.pbio.2005143.s009) · PLoS Biol · `10.1371/journal.pbio.2005143.s009` · [원 논문](https://doi.org/10.1371/journal.pbio.2005143) | 표준 아침 식사 영양 성분을 확인한 S5 표입니다. |
