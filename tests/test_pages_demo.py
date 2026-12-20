@@ -359,7 +359,7 @@ def test_whole_body_before_optional_downloads_with_mobile_layers_and_atlas_retur
     assert info["active"] and info["parts"] > 2100 and info["frames"] > 0
     assert info["minute"] == 45 and info["model"] == "idle"
     assert page.locator("#w-pins button:visible").count() == 4
-    assert page.locator("#w-list .w-metric").count() == 22
+    assert page.locator("#w-list .w-metric").count() == 24
     page.click('[data-w=tab-layers]:visible')
     assert page.locator("[data-opacity]").count() == 8
     assert page.evaluate("""() => document.querySelector('#w-surface').getBoundingClientRect().bottom
@@ -632,8 +632,11 @@ def test_peak_report_and_single_event_counterfactual_work_offline(staged_page):
     assert page.locator(".w-brief-button time").count() == 2
     click("report")
     times = page.locator(".w-impact time").all_inner_texts()
-    assert len(times) == 19
-    for k in ("tidal", "ventilation", "steps", "stepRate"):
+    assert len(times) == 20
+    # Walking changes the net water balance via sweat. With no drinking,
+    # there is no positive surplus to trigger extra urine production.
+    assert not page.locator("[data-w=report-go-diuresis]").count()
+    for k in ("retained", "tidal", "ventilation", "steps", "stepRate"):
         assert page.locator(f"[data-w=report-go-{k}]").count() == 1
     assert page.locator("[data-w=report-go-sbp]").count() == 1
     assert page.locator("[data-w=report-go-sweatRate]").count() == 1
@@ -665,7 +668,7 @@ def test_peak_report_and_single_event_counterfactual_work_offline(staged_page):
     click("tab-results")
     click("report")
     assert page.locator(".w-impact").count() == 0
-    assert "0/22" in page.inner_text(".w-report-title")
+    assert "0/24" in page.inner_text(".w-report-title")
     click("omit-0")
     click("tab-entry")
     assert "5.5" in page.inner_text("#w-reference")
@@ -1845,7 +1848,7 @@ def test_offline_scenario_files_round_trip_profiles_and_preserve_csv(staged_page
     page.check("#w-csv-delta")
     extended = download("csv-download")
     rows = list(csv.DictReader(io.StringIO(extended.decode("utf-8-sig"))))
-    assert len(rows[0]) == 113
+    assert len(rows[0]) == 123
     assert "delta_glucose_mg_per_dL" not in original.decode("utf-8-sig")
     for i in [0, 20, 30, 45, 120, 180]:
         row = rows[i]
@@ -2536,3 +2539,53 @@ def test_world_stride_matches_active_minute_and_carries_pose_to_study(staged_pag
     assert status()["stride"] is None and not page.is_visible("#w-stride")
     assert original == page.text_content("#w-events")
     assert not status()["shaderErrors"]
+
+
+def test_plain_water_input_numerical_edit_snapshot_and_mass_csv(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    import csv
+    import io
+    import json
+
+    def click(action):
+        page.locator(f'[data-w="{action}"]:visible').first.click()
+
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+    page.fill("#w-prompt", "물 500mL를 20분 동안 나눠 마시고 1시간 후 남은 수분")
+    page.press("#w-prompt", "Enter")
+    assert page.evaluate(diag + ".metric") == "retained"
+    assert page.input_value("#w-position") == "80"
+    click("tab-entry")
+    click("edit-0")
+    assert page.input_value("#w-val-duration") == "20"
+    page.fill("#w-val-duration", "241")
+    assert page.is_visible(".w-event .w-invalid")
+    page.fill("#w-val-duration", "30")
+    page.press("#w-val-duration", "Tab")
+    assert page.evaluate(diag + ".metric") == "retained"
+    click("edit-0")
+    click("export")
+    with page.expect_download() as report:
+        click("csv-download")
+    rows = list(csv.DictReader(io.StringIO(report.value.path().read_text(encoding="utf-8-sig"))))
+    assert len(rows[0]) == 99
+    assert list(rows[0])[-8] == "model_diuresis_mL"
+    assert list(rows[0])[-4] == "model_retained_mL"
+    assert float(rows[60]["model_retained_mL"]) > 0
+    assert float(rows[180]["model_diuresis_mL"]) > float(rows[60]["model_diuresis_mL"])
+    for row in rows:
+        retained = float(row["model_retained_mL"])
+        urine = float(row["model_diuresis_mL"])
+        soaked = float(row["model_water_mL"])
+        assert abs(retained + urine - soaked) < 0.0002
+    with page.expect_download() as plan:
+        click("scenario-save")
+    data = json.loads(plan.value.path().read_bytes())
+    assert data["events"] == [{"kind": "water", "amount": 500, "at": 0, "duration": 30}]

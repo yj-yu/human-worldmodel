@@ -87,10 +87,12 @@
     ceiling: ['W', 0],
     stepRate: ['steps/min', 1],
     steps: ['steps', 0],
+    diuresis: ['mL', 0],
+    retained: ['mL', 0],
   };
   const metricNames = Object.keys(metrics);
   const maxEvents = 16;
-  const maxDuration = (kind) => (kind === 'heat' || kind === 'stress' ? 480 : 180);
+  const maxDuration = (kind) => (kind === 'heat' || kind === 'stress' ? 480 : kind === 'water' ? 240 : 180);
   function fromPayload(payload) {
     const p = payload?.world_state?.scales?.physiology;
     const fields = {
@@ -141,9 +143,13 @@
     if (spec.duration) e.duration = changes.duration === undefined ? spec.duration : changes.duration;
     // Explicit intake times spread the dose evenly. Zero in the editor
     // restores the default eating pulse or a single caffeine bolus.
-    if ((kind === 'coffee' || kind === 'meal') && changes.duration !== undefined && changes.duration !== 0) {
-      if (!Number.isInteger(changes.duration) || changes.duration < 1 || changes.duration > 120)
-        throw new RangeError(kind === 'meal' ? 'eating' : 'sip');
+    if (['coffee', 'meal', 'water'].includes(kind) && changes.duration !== undefined && changes.duration !== 0) {
+      if (
+        !Number.isInteger(changes.duration) ||
+        changes.duration < 1 ||
+        changes.duration > (kind === 'water' ? maxDuration(kind) : 120)
+      )
+        throw new RangeError(kind === 'meal' ? 'eating' : kind === 'water' ? 'waterTime' : 'sip');
       e.duration = changes.duration;
     }
     if (kind === 'walk' || kind === 'run') e.grade = changes.grade === undefined ? 0 : changes.grade;
@@ -736,6 +742,38 @@
     });
   }
 
+  // Plain water. Each entry is an impulse or a constant input over
+  // an explicit interval. Integrate dA/dt = (I(t)-A)/18 exactly where
+  // I(t) is cumulative intake. Values at minute t precede new impulses.
+  function drinking(events, n) {
+    const drinks = events.filter((e) => e.kind === 'water');
+    const intake = new Float64Array(n + 1);
+    const absorbed = new Float64Array(n + 1);
+    const fromRate = 1 + 18 * Math.expm1(-1 / 18);
+    for (let t = 0; t < n; t++) {
+      let initial = intake[t],
+        rate = 0;
+      for (const e of drinks) {
+        if (!e.duration && t === e.at) initial += e.amount;
+        if (e.duration && t >= e.at && t < e.at + e.duration) rate += e.amount / e.duration;
+      }
+      intake[t + 1] = initial + rate;
+      absorbed[t + 1] = approach(absorbed[t], initial, 18) + rate * fromRate;
+    }
+    return { intake, absorbed };
+  }
+
+  // Clearance of surplus water after additional sweat. This is a
+  // hypothesis about changes above baseline, with no basal output
+  // added to the participant and no feedback into pulse or breathing.
+  // See tools/evidence/WATER.md for the one fitted parameter.
+  const clearanceTime = 113,
+    clearanceLimit = 14;
+  function urineStep(start, end, previous, tau = clearanceTime) {
+    const surplus = positive((start + end) * 0.5 - previous);
+    return previous + Math.min(clearanceLimit, positive(end - previous), surplus * -Math.expm1(-1 / tau));
+  }
+
   function simulate(person, list, n, start, v = {}, walkAdjustment = 0, cycleAdjustment = 0) {
     const { mass, hr, fitness, age, flow, breaths } = person;
     const gain = clip(person.flowGain + (v.gainOffset ?? 0), profile.flowGain.min, profile.flowGain.max);
@@ -810,9 +848,8 @@
       stimulus = 0,
       warmth = 0,
       sweating = 0,
-      secretion = 0,
-      ingested = 0,
-      absorbed = 0;
+      secretion = 0;
+    const plain = drinking(drinks, n);
     let pulse = hr + loss * 0.7,
       extra = 0;
     const priorPressure = sleepSeries(nights).at(-1).wake;
@@ -828,6 +865,7 @@
           e.duration,
         );
       const activation = concentration ** 1.4 / (concentration ** 1.4 + 2.5 ** 1.4);
+      const absorbed = plain.absorbed[t];
       const shortfall = positive(sweating - absorbed) / (mass * 10);
       const o2 = uptake * capacity;
       data.hr[t] = pulse;
@@ -859,6 +897,11 @@
       data.energy[t] = extra;
       data.caffeine[t] = concentration;
       data.water[t] = absorbed - sweating;
+      if (t) {
+        data.diuresis[t] = urineStep(data.water[t - 1], data.water[t], data.diuresis[t - 1], v.clearance);
+        if (plain.intake[t] - plain.intake[Math.max(0, t - 30)] > 1000.000001) flags.add('waterRate');
+      }
+      data.retained[t] = data.water[t] - data.diuresis[t];
       data.sweat[t] = sweating;
       // Mean rate over the minute just completed. No future sample.
       data.sweatRate[t] = t ? 60 * (sweating - data.sweat[t - 1]) : 0;
@@ -887,9 +930,7 @@
       stimulus = approach(stimulus, (active(tension, t)?.amount || 0) / 10, active(tension, t) ? 2 : 12);
       const temp = active(hot, t)?.amount ?? 22;
       warmth = approach(warmth, positive(temp - 22) / 15, temp > 22 ? 12 : 18);
-      for (const e of drinks) if (t === e.at) ingested += e.amount;
-      absorbed = approach(absorbed, ingested, 18);
-      // Extra sweat only, in mL. Both modes omit basal and urine losses.
+      // Extra sweat only, in mL. Background losses cancel in both comparisons.
       if (sweatTargets) {
         // Integrate the first-order response exactly over one minute.
         // The rate carries over into rest and after a change of climate.
@@ -977,6 +1018,7 @@
       sweat: sample(19, 0.35),
       walkBreaths: sample(23, 4, 4),
       gainOffset: sample(29, 1.5, 0),
+      clearance: sample(31, 26, clearanceTime),
     };
   }
   function envelope(run) {
@@ -1130,6 +1172,10 @@
     heatBalance,
     sweatTarget,
     sweatLimit,
+    drinking,
+    clearanceTime,
+    clearanceLimit,
+    urineStep,
     mealKinetics,
     drinkRate,
     digestion,

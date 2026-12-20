@@ -256,7 +256,28 @@ The early walking option increases modeled glucose disposal near the onset of wa
 - A coffee event defaults to a bolus. A duration of 1–120 min distributes the same amount uniformly. For a drink lasting *d* hours, replace each exp(−kt) term in the Bateman formula with exp(−k × max(0, t−d)) × (1 − exp(−k × min(t, d))) / (kd). The response during consumption includes only the fraction consumed. All overlapping concentration tails add. The bolus peak is at ln(ka/ke)/(ka−ke) hours with ke = ln(2)/half-life. The prompt `100 mg coffee over 20 min, then walk 30 min` starts the walk at minute 20. The automatic window extends to 12 hours after the last coffee starts, within the 24-hour limit.
 - Sleep pressure uses an illustrative exponential homeostatic process S, with time constants 4.2 hours asleep and 18.2 hours awake. The first recorded bedtime starts at a fixed relative drive of 0.71. The wake interval before each subsequent night is 24 h minus that night's duration, giving a constant wake time. The simulated day after the final night assumes wakefulness throughout. This is an abstract drive, independent of caffeine, not a fatigue, sleep quality or performance measurement.
 
-The sensitivity calculation varies insulin sensitivity (±27%), gastric emptying (±22%), estimated maximal heart rate (±10 bpm), movement cost (±12%), heart-rate and uptake time constants (±25%), sympathetic response (±35%), cardiac output slope (±1.5 within 3.3–7 L/L), caffeine half-life (±2 h around the selected value), sweating (±35%) and the walking increment to breathing frequency (±4 breaths/min). Intervals are design choices, not empirically estimated distributions.
+The sensitivity calculation varies insulin sensitivity (±27%), gastric emptying (±22%), estimated maximal heart rate (±10 bpm), movement cost (±12%), heart-rate and uptake time constants (±25%), sympathetic response (±35%), cardiac output slope (±1.5 within 3.3–7 L/L), caffeine half-life (±2 h around the selected value), sweating (±35%), experimental surplus water clearance time (±26 min) and the walking increment to breathing frequency (±4 breaths/min). Intervals are design choices, not empirically estimated distributions.
+
+### Plain water
+
+“Drink 500 mL water over 20 minutes, urine after 1 hour” selects minute
+80. Set drinking time to zero for an instantaneous input or enter a
+duration of 1–240 whole minutes for a constant rate. Integrating the
+18 min first-order process with linearly increasing cumulative intake
+ensures that splitting a continuous drink into adjacent events of equal
+rate leaves the result unchanged.
+
+**Absorbed − sweat** is the existing `water` value. **Extra urine**
+(`diuresis`) estimates cumulative production above background. **Net
+water change** (`retained`) subtracts that production from `water`.
+The signed result can be negative. Release stops at zero surplus.
+The 113 min clearance estimate comes from one group of 12 seated adults.
+The [water study checks](../tools/evidence/WATER.md) include large
+errors in other groups. These experimental values do not change the
+heart rate calculation. No background volume taken from NHANES is
+added to a user scenario. The extra outputs are included in summaries,
+sensitivity bands and CSV comparisons. They cannot establish total
+hydration, a safe drinking rate or the need for treatment.
 
 ### Heat exchange and cooling
 

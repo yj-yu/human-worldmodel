@@ -208,6 +208,8 @@
     ],
     ['ventilation', /(?:분당\s*)?(?:환기량|호흡량)|\b(?:minute ventilation|ventilation)\b/],
     ['breaths', /호흡|숨|breath/],
+    ['diuresis', /소변|배뇨|이뇨|\b(?:urine|diuresis)\b/],
+    ['retained', /수분\s*(?:순변화|잔량)|남은\s*(?:물|수분)|net water|retained water/],
     ['water', /수분|탈수|hydration|fluid balance/],
     ['sweatRate', /발한(?:율|률|\s*속도)|땀(?:이)?\s*(?:나는\s*)?속도|시간당\s*땀|sweat(?:ing)?\s*rate/],
     ['sweat', /발한량|땀|sweat/],
@@ -460,7 +462,7 @@
       cups: ['coffee', 'water'],
       ml: ['water'],
       mg: ['coffee'],
-      sip: ['coffee'],
+      sip: ['coffee', 'water'],
       eating: ['meal'],
       steps: ['walk'],
       speed: ['walk', 'run', 'cycle'],
@@ -495,13 +497,21 @@
         /^\s*(?:에\s*걸쳐|동안\s*(?:천천히\s*)?(?:먹|섭취|식사|마[시신셔실]))/.test(text.slice(q.j)) ||
         /(?:먹는\s*시간|식사\s*시간|meal duration|\bover)\s*$/.test(text.slice(0, q.i));
       if (q.type === 'minutes' && preceding?.kind === 'meal' && consumption) q.type = 'eating';
-      if (
-        q.type === 'minutes' &&
-        tokens.some((a) => a.kind === 'coffee') &&
-        (/^\s*(?:에\s*걸쳐|동안\s*(?:천천히\s*)?마[시신셔실])/.test(text.slice(q.j)) ||
-          (/\bover\s*$/.test(text.slice(0, q.i)) && tokens.findLast((a) => a.j <= q.i)?.kind === 'coffee'))
-      )
-        q.type = 'sip';
+      if (q.type === 'minutes') {
+        const next = tokens.find((a) => a.i >= q.j);
+        const before = text.slice(0, q.i),
+          after = text.slice(q.j);
+        const prefix = /^\s*(?:에\s*걸쳐|동안)\s*(?:천천히\s*)?$/.test(text.slice(q.j, next?.i));
+        if (next && accepts.sip.includes(next.kind) && prefix) q.drink = next;
+        else if (
+          accepts.sip.includes(preceding?.kind) &&
+          (/^\s*(?:에\s*걸쳐|동안\s*(?:(?:나눠(?:서)?|나누어|천천히)\s*)*마[시신셔실])/.test(after) ||
+            /\bover\s*$/.test(before) ||
+            (/\bfor\s*$/.test(before) && !next && /^\s*(?:$|[.,?]|and then|then)/.test(after)))
+        )
+          q.drink = preceding;
+        if (q.drink) q.type = 'sip';
+      }
       if (q.type === 'delay') {
         const prior = tokens.findLast((a) => a.j <= q.i);
         if (
@@ -516,6 +526,7 @@
       const time = q.type === 'clock' || q.type === 'delay';
       const options = [];
       for (const a of tokens) {
+        if (q.drink && q.drink !== a) continue;
         if (time ? a.kind === 'sleep' : !accepts[q.type].includes(a.kind)) continue;
         const behind = a.j <= q.i;
         const gap = behind ? text.slice(a.j, q.i) : text.slice(q.j, a.i);
@@ -617,7 +628,7 @@
       amount = f.minutes / 60;
       duration = undefined;
     } else if (kind === 'coffee' || kind === 'water') {
-      if (kind === 'coffee') duration = f.sip;
+      duration = f.sip;
       if (f.cups != null && (f.mg != null || f.ml != null)) throw new RangeError('quantity');
       amount = f.mg ?? f.ml;
       if (amount == null) {

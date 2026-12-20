@@ -92,6 +92,7 @@
         'Enter grams for a pure carbohydrate drink. Use 1–120 min intake and 1–4 kcal/min gastric limit.',
       ),
       eating: t('식사 시간은 0–120분 사이 정수로 입력하세요.', 'Enter a whole eating time of 0–120 min.'),
+      waterTime: t('물을 마시는 시간은 0–240분 사이의 정수로 입력하세요.', 'Use 0–240 whole minutes for water.'),
       sip: t('마시는 시간은 0–120분 사이의 정수로 입력하세요.', 'Enter a whole drinking time of 0–120 min.'),
       rpm: t('실내 자전거 회전수는 50–110 rpm입니다.', 'Use 50–110 rpm on the cycle ergometer.'),
       wattsRequired: t(
@@ -179,6 +180,10 @@
       sleep: t('수면 시간이 극단적이어서 추정 오차가 큽니다.', 'Unusual sleep duration increases uncertainty.'),
       glucose: t('혈당이 모형을 검토한 구간을 벗어납니다.', 'Glucose exceeds the model’s scope.'),
       intake: t('누적 섭취량이 검토 범위보다 큽니다.', 'Total intake exceeds the reviewed range.'),
+      waterRate: t(
+        '30분 섭취량이 실험에서 비교한 범위를 넘었습니다. 계산값으로 마실 양을 결정하지 마세요.',
+        'The 30 min amount exceeds the study range. Do not use these estimates to decide how much to drink.',
+      ),
       fluid: t(
         '수분 차이가 큽니다. 이 모형은 전체 수분 균형을 계산하지 않습니다.',
         'Large fluid difference. Total hydration is unknown.',
@@ -386,7 +391,7 @@
       ${rangeInput('amount', amountLabel, spec, Number(e.amount.toFixed(3)), eUnit(e.kind))}
       ${e.kind === 'sleep' ? btn('sleep-log', t('지난 수면 기록', 'Past nights'), icon('sleep', 14) + t('여러 날 수면 편집', 'Edit more nights') + icon('more', 14), 'w-log-edit') : ''}
       ${'grade' in e ? rangeInput('grade', t('오르막 경사', 'Uphill grade'), D.grade, Number(e.grade.toFixed(2))) : ''}
-      ${e.drinkRate ? rangeInput('duration', t('마시는 시간', 'Drinking time'), { min: 1, max: 120, step: 1 }, e.duration, t('분', 'min')) : e.kind === 'meal' ? rangeInput('duration', t('먹는 시간', 'Eating time'), { min: 0, max: 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분은 기본 식사 곡선을 사용합니다. 시간을 정하면 그동안 나누어 먹습니다.', 'Use 0 for the default meal curve. A specified time spreads intake evenly.')}</small>` : e.kind === 'coffee' ? rangeInput('duration', t('마시는 시간', 'Drinking time'), { min: 0, max: 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분이면 한 번에, 나머지는 일정한 속도로 마십니다.', 'Zero models one dose. Otherwise the drink is consumed evenly.')}</small>` : e.duration ? rangeInput('duration', t('지속 시간', 'Duration'), { min: 1, max: D.maxDuration(e.kind) }, e.duration, t('분', 'min')) : ''}
+      ${e.drinkRate ? rangeInput('duration', t('마시는 시간', 'Drinking time'), { min: 1, max: 120, step: 1 }, e.duration, t('분', 'min')) : e.kind === 'meal' ? rangeInput('duration', t('먹는 시간', 'Eating time'), { min: 0, max: 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분은 기본 식사 곡선을 사용합니다. 시간을 정하면 그동안 나누어 먹습니다.', 'Use 0 for the default meal curve. A specified time spreads intake evenly.')}</small>` : ['coffee', 'water'].includes(e.kind) ? rangeInput('duration', t('마시는 시간', 'Drinking time'), { min: 0, max: e.kind === 'water' ? D.maxDuration('water') : 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분이면 한 번에, 나머지는 일정한 속도로 마십니다.', 'Zero models one dose. Otherwise the drink is consumed evenly.')}</small>` : e.duration ? rangeInput('duration', t('지속 시간', 'Duration'), { min: 1, max: D.maxDuration(e.kind) }, e.duration, t('분', 'min')) : ''}
       ${e.kind === 'walk' ? `<div id="w-walk-fields">${walking(e, person, t)}</div>` : ''}
       ${e.kind === 'ergometer' ? pedaling(e, t) : ''}
       ${e.kind === 'heat' ? rangeInput('humidity', t('상대습도', 'Relative humidity'), D.climate.humidity, e.humidity ?? D.climate.humidity.value) + rangeInput('air', t('풍속', 'Air speed'), D.climate.air, e.air ?? D.climate.air.value) + `<small>${person.thermalSweat ? t('습도와 풍속을 증발 냉각과 발한량에 반영합니다.', 'Humidity and air speed affect both cooling and sweat.') : t('습도와 풍속은 증발 냉각에 반영합니다. 발한량에도 반영하려면 기준 설정에서 열수지 발한을 켜세요.', 'Humidity and air speed affect cooling. Enable heat-based sweat in Profile to include both in sweat loss.')}</small>` : ''}
@@ -1103,7 +1108,12 @@
         if (input.checked) next.rpm = D.rpm.value;
         else delete next.rpm;
       } else if (key === 'at') next.at = (Math.round(numeric / 60000) - st.start + 1440) % 1440;
-      else if (key === 'duration' && numeric === 0 && !next.drinkRate && ['coffee', 'meal'].includes(next.kind))
+      else if (
+        key === 'duration' &&
+        numeric === 0 &&
+        !next.drinkRate &&
+        ['coffee', 'meal', 'water'].includes(next.kind)
+      )
         delete next.duration;
       else next[key] = key === 'gi' ? numeric / 100 : numeric;
       const updated = st.events.slice();
@@ -1138,6 +1148,7 @@
         next.kind === 'heat' && st.person.thermalSweat && ['sweat', 'sweatRate'].includes(st.metric);
       const metric =
         editingSweat ||
+        (next.kind === 'water' && ['diuresis', 'retained'].includes(st.metric)) ||
         (next.kind === 'meal' && ['gut', 'insulin'].includes(st.metric)) ||
         (next.kind === 'walk' &&
           !changingCost &&

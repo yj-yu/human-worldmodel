@@ -94,3 +94,92 @@ time series after fixing the coefficients. Do not pool cumulative points
 as independent subjects. Treat exercise, dehydration and medication effects
 as untested. The model does not represent kidney disease, sodium,
 vasopressin, filtration rate, bladder capacity or timing of voluntary voids.
+
+## Checks against other groups
+
+Run `python tools/evidence/hydration.py "$work" --check` with Node on
+PATH. Without `--check` it writes `hwm_water_data.js`. Each group protocol
+runs through both Python and the actual JS `Dynamics.plan`. The generator
+rejects discrepancies greater than rounding error at any sampling time.
+The fitted time constant and protocol were recorded in commit
+[92dc8b7](https://github.com/yj-yu/human-worldmodel/commit/92dc8b75befe6c65a6413833f2467b0a60c2e7c3) before the transfer calculations.
+The repeated water series in Bassett Figure 3A were read afterwards.
+
+The unit in every error column is mL. MAE averages absolute deviations
+from the reported **group mean cumulative** volumes over sampling times.
+Bias is signed, model minus observation. The first comparator adds only
+background output. The final column directly reuses Berry's five
+observations where the 30 min intake duration and sampling grid match.
+That additional comparison was made after seeing the model errors.
+
+| Water arm | n | Background MAE | Model MAE | Bias | Direct Berry MAE |
+|---|---:|---:|---:|---:|---:|
+| Berry, fit | 12 | 798.60 | 30.52 | +0.40 | — |
+| Pence | 18 | 827.00 | 63.19 | −59.04 | **52.40** |
+| Rodriguez-Sanchez, young | 12 | 908.00 | 295.02 | −295.02 | — |
+| Rodriguez-Sanchez, older | 11 | 654.00 | 41.02 | −41.02 | — |
+| Boyd-Shiwarski, four hours | 30 | 411.50 | 85.77 | −11.98 | — |
+| Bassett, visit 1 | 15 | 788.75 | 309.51 | +309.51 | **112.00** |
+| Bassett, visit 2 | same 15 | 838.75 | 259.51 | +259.51 | **64.50** |
+
+Directly reusing group averages beat the kinetic model in all three
+matched rapid-intake comparisons. Timing of the starting void is a
+major uncertainty. The model gives identical results for the two age
+groups despite different observations. It cannot estimate the response
+of a particular person. Extra clearance is a separate sensitivity output
+and does not change the studio's cardiovascular or breathing calculations.
+
+### Sources and extraction decisions
+
+All four additional papers below are CC BY 4.0. Only plain-water
+summaries are used. Volumes read from figures are approximate. Amounts
+in grams use a 1 g/mL conversion. The clock in the data file starts
+at the first test aliquot. Earlier values represent the preload or
+starting void. Negative offsets never become negative scenario times.
+
+* [Pence and Bloomer 2020, Figure 4](https://doi.org/10.3390/nu12103030).
+  Use the [black bars](https://pmc-oa-opendata.s3.amazonaws.com/PMC7600513.1/nutrients-12-03030-g004.jpg).
+  Rows about 326.5 and 33 mark 0 and 1,800 g. Bar tops at 299, 204, 134,
+  105 and 92 give roughly 170, 755, 1,180, 1,365 and 1,440 mL. Allow
+  ±10 mL for reading. Their 16 US fl oz preload is rounded to 473 mL.
+  It is given an hour before arrival, with another 10 min before dosing.
+  Allow 5 min between the initial void and dosing. Use the same aliquot
+  schedule and sampling times as Berry.
+* [Rodriguez-Sanchez and Galloway 2023, Table 3](https://doi.org/10.1007/s00421-023-05241-0).
+  The 500 mL preload is one hour before arrival. Assume a 15 min setup.
+  The four 250 mL portions are spaced 15 min apart. Collect at hours
+  1, 2 and 3 after the 60 min intake period. Start from the empty bladder
+  at completion, when the stated fluid balance is +1,000 g. Cumulative
+  masses are 825, 1,082, 1,177 g for young men (mean age 24.5) and
+  544, 791, 987 g for older men (63.8). Counting from arrival instead
+  changes MAE to **118.40** and **372.40** mL respectively. Which group
+  seems closer depends on this assumption.
+* [Boyd-Shiwarski et al. 2025, Table 3](https://doi.org/10.3390/nu17030585).
+  Participants took 62.5 mL every 15 min for 4 h. Assume no preload as
+  the optional 8 oz clear drink or coffee was unquantified. Sum the four
+  interval volumes 156, 270, 365 and 262 mL. The predicted versus observed
+  cumulative values at 1, 2, 4 and 6 h are 103 vs 156, 286 vs 426, 788 vs
+  791 and 1,201 vs 1,053 mL. The small signed mean error masks a change
+  of sign. A continuous 4 h entry in the simulator uses a uniform rate
+  instead of 16 separate doses.
+* [Bassett et al. 2026, Figures 1 and 3A](https://doi.org/10.3390/nu18193279).
+  The same 15 individuals repeated the water trial. In the
+  [protocol](https://pmc-oa-opendata.s3.amazonaws.com/PMC13666951.1/nutrients-18-03279-g001.webp)
+  the void and the 500 mL preload precede the test beverage by an hour.
+  Round the four 7.5 min aliquots as in Berry. The
+  [first panel](https://pmc-oa-opendata.s3.amazonaws.com/PMC13666951.1/nutrients-18-03279-g003.webp)
+  marks 0 and 1,600 g near rows 996 and 162. Read the dotted and dashed
+  curves at +60, +120, +180 and +240 min after drinking. Approximate
+  rows 647, 466, 386 and 339 give 670, 1,015, 1,170 and 1,260 mL.
+  Rows 618, 428, 365 and 324 give 725, 1,090, 1,210 and 1,290 mL.
+  Allow ±20 mL for overlapping symbols. The text reports between-visit
+  differences of 72 g at 120 and 30 g at 240 min, consistent with those
+  readings. If cumulative output were counted from the beginning of test
+  drinking instead, MAE would be 95.87 and 83.68 mL. Keep both results
+  visible. The schematic and pre-test instructions do not fully resolve
+  the time of the last void for each participant.
+
+The numbers of decimal places in the table make code changes detectable.
+They do not describe the accuracy of a graph reading. Source licence
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We rounded,
+converted and tabulated values and generated our own predictions.

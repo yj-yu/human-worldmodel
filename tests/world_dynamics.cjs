@@ -372,7 +372,7 @@ for (const [key, values] of Object.entries(full.current.data)) {
   const { low, high } = full.bands[key];
   for (let i = 0; i <= 1440; i++) {
     assert.ok(Number.isFinite(values[i]) && low[i] <= values[i] && high[i] >= values[i], key + ' at ' + i);
-    if (key !== 'water') assert.ok(values[i] >= 0);
+    if (!['water', 'retained'].includes(key)) assert.ok(values[i] >= 0);
   }
 }
 assert.ok(D.plan({ ...p, fitness: 19 }, [run]).flags.includes('capacity'));
@@ -1525,4 +1525,67 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
   ]) {
     assert.equal(parse(q).error, 'gaitChannels', q);
   }
+}
+
+// A metered drink has an exact continuous-input solution. The two
+// balances differ by extra clearance, never by survey background urine.
+{
+  const drink = e('water', 4, { duration: 30, amount: 300 });
+  const released = D.drinking([drink], 420);
+  const slow = D.compare(p, [drink], [e('water', 4)]);
+  const { water, diuresis, retained } = slow.current.data;
+  for (let i = 0; i <= 420; i++) {
+    const t = Math.max(0, i - 4),
+      x = Math.min(t, 30);
+    const gut = 180 * (1 - Math.exp(-x / 18)) * Math.exp(-(t - x) / 18);
+    eq(released.intake[i], x * 10);
+    eq(released.absorbed[i], x * 10 - gut);
+    if (i >= water.length) continue;
+    eq(retained[i] + diuresis[i] + gut, released.intake[i]);
+    assert.ok(retained[i] >= 0);
+    if (i > 0) assert.ok(diuresis[i] >= diuresis[i - 1] && diuresis[i] - diuresis[i - 1] <= 14 + 1e-8);
+  }
+  assert.ok(slow.base.data.diuresis[60] > diuresis[60]);
+  assert.ok(slow.bands.retained.low[65] < retained[65] && slow.bands.retained.high[65] > retained[65]);
+  assert.deepEqual(
+    D.drinking([e('water', 4, { duration: 10, amount: 100 }), e('water', 14, { duration: 20, amount: 200 })], 420),
+    released,
+  );
+  const hot = D.plan({ ...p, thermalSweat: true }, [
+    drink,
+    e('heat', 0, { amount: 39, duration: 120 }),
+    e('run', 0, { duration: 90 }),
+  ]).data;
+  for (let t = 1; t <= 360; t++) {
+    eq(hot.retained[t] + hot.sweat[t] + hot.diuresis[t], released.absorbed[t]);
+    assert.ok(hot.diuresis[t] >= hot.diuresis[t - 1]);
+    if (hot.retained[t] < 0) eq(hot.diuresis[t], hot.diuresis[t - 1]);
+  }
+  assert.ok(hot.retained[90] < 0);
+  eq(D.urineStep(-500, 250, 0), 0);
+  eq(D.urineStep(9000, 9000, 100), 114);
+  eq(D.urineStep(600, 101, 100), 101);
+  eq(D.urineStep(600, -200, 100), 100);
+  assert.throws(() => e('water', 0, { duration: 241 }), /waterTime/);
+  assert.throws(() => e('water', 0, { duration: 3.5 }), /waterTime/);
+  assert.throws(() => D.check([e('water', 1400, { duration: 60 })]), /time/);
+  assert.ok(!D.plan(p, [e('water', 0, { amount: 1000, duration: 30 })]).flags.includes('waterRate'));
+  assert.ok(
+    D.plan(p, [e('water', 0, { amount: 650 }), e('water', 29, { amount: 560 })]).flags.includes('waterRate'),
+  );
+  const input = parse('물 500mL를 20분 동안 나눠 마시고 1시간 후 남은 수분');
+  assert.equal(input.inspect, 80);
+  assert.equal(input.focus, 'retained');
+  assert.deepEqual(input.events, [e('water', 0, { amount: 500, duration: 20 })]);
+  assert.deepEqual(parse('20분 동안 물 500ml 마시기').events, input.events);
+  assert.deepEqual(parse('drink 500ml water for 20 minutes').events, input.events);
+  assert.equal(parse('물 1리터를 4시간에 걸쳐 마시기').events[0].duration, 240);
+  const out = parse('drink 500mL of water over 30 minutes, urine after 1 hour');
+  assert.equal(out.focus, 'diuresis');
+  assert.equal(out.inspect, 90);
+  assert.deepEqual(parse('물 500mL를 20분 동안 마시고 30분 걷기').events, [...input.events, e('walk', 20)]);
+  assert.deepEqual(parse('물 마시고 30분 동안 시속 5km로 걷기').events, [
+    e('water', 0, { amount: 250 }),
+    e('walk', 0, { amount: 5 }),
+  ]);
 }

@@ -16,7 +16,11 @@
   function csv(result, deltas = false) {
     const { current, base, bands } = result;
     const head = ['minute', 'time', 'day'];
-    for (const k of metrics) {
+    // Preserve earlier column positions even when related metrics are
+    // grouped together in the on-screen list.
+    const added = ['diuresis', 'retained'];
+    const columns = metrics.filter((k) => !added.includes(k)).concat(added);
+    for (const k of columns) {
       const suffix = '_' + k + '_' + unit(k).replaceAll('/', '_per_').replace('µ', 'u');
       for (const kind of ['model', 'reference', 'sensitivity_min', 'sensitivity_max']) head.push(kind + suffix);
       if (deltas) head.push('delta' + suffix);
@@ -24,7 +28,7 @@
     const lines = [head.join(',')];
     for (let t = 0; t <= current.n; t++) {
       const out = [t, clock(current.start + t), Math.floor((current.start + t) / 1440)];
-      for (const k of metrics) {
+      for (const k of columns) {
         for (const data of [current.data[k], base.data[k], bands[k].low, bands[k].high])
           out.push(data[t].toFixed(4));
         if (deltas) out.push((current.data[k][t] - base.data[k][t]).toFixed(4));
