@@ -268,6 +268,8 @@
     uniform mat3 uRot;
     uniform vec4 uFrame;  // pan X,Y and clip-per-metre
     uniform vec2 uMotion;
+    uniform vec4 uPlane;
+    out float signedDistance;
     out vec3 local;
     out vec3 normal;
     out vec3 fibre;
@@ -301,6 +303,7 @@
         p.y+=.042*t*max(1.44-p.y,0.);
         p.z-=.038*t*(p.z+.030);
       }
+      signedDistance=dot(uPlane, vec4(p,1.));
       fibre=aFiber;
       normal=uRot*n;
       local=aPos;
@@ -313,6 +316,7 @@
     '#version 300 es\n' +
     String.raw`
     precision highp float;
+    in float signedDistance;
     in vec3 local;
     in vec3 normal;
     in vec3 fibre;
@@ -476,6 +480,12 @@
       }
       if(kind==8.)lit=mix(lit,color, .22);
       if(kind==7.)lit+=vec3(.021,.002,.003);
+      // Both sides of the surface remain pickable. Highlight only the
+      // intersection with the plane, without inventing a solid cap.
+      float feather=clamp(fwidth(signedDistance),.00005,.003);
+      if(signedDistance<0.) discard;
+      float rim=1.-smoothstep(.0003,.0003+1.45*feather,signedDistance);
+      lit=mix(lit,mix(vec3(.64,.98,.96),base,.32),rim*.88);
       float z=floor(clamp(.5+.50*viewDepth,.00393,1.)*65535.);
       albedo=vec4(max(lit,vec3(.018,.025,.032)),floor(z/256.)/255.);
       metadata=vec4(mod(part,256.)/255.,floor(part/256.)/255.,kind==1.?edge:((kind==9.||kind==10.)?1.:0.),mod(z,256.)/255.);
@@ -852,7 +862,7 @@
       activeSlot = slot;
       const transform = [f.x, f.y, f.sx, f.sy];
       const mask = visibleLayers(s.levels);
-      const key = f.m.concat(transform, mask).join('/');
+      const key = f.m.concat(transform, mask, s.plane).join('/');
       const all = key !== last;
       if (all) crop = screenBounds(f);
       if (all || s.pump !== pulse || s.air !== air) {
@@ -863,6 +873,7 @@
         gl.uniformMatrix3fv(mesh.uRot, false, f.m);
         gl.uniform4fv(mesh.uFrame, transform);
         gl.uniform2f(mesh.uMotion, s.pump, s.air);
+        gl.uniform4fv(mesh.uPlane, s.plane);
         for (let i = 0; i < 8; i++) {
           if (!all && !(i === 6 && s.pump !== pulse) && !(i === 5 && s.air !== air)) continue;
           for (let j = 0; j < 2; j++)
@@ -925,10 +936,10 @@
   // A small Gouraud rasterizer keeps real mesh selection, layers and the
   // orthographic camera available when WebGL 2 is blocked. It works on the
   // same geometry and uses a separate depth buffer for each tissue.
-  function projectVertices(layer, out, f, pump, air) {
+  function projectVertices(layer, out, f, pump, air, plane) {
     const v = layer.vertices,
       m = f.m;
-    for (let i = 0, j = 0; i < v.length; i += 12, j += 7) {
+    for (let i = 0, j = 0; i < v.length; i += 12, j += 8) {
       let x = v[i],
         y = v[i + 1],
         z = v[i + 2],
@@ -956,6 +967,7 @@
         a = previous * co - c * si;
         c = previous * si + c * co;
       }
+      out[j + 7] = plane[0] * x + plane[1] * y + plane[2] * z + plane[3];
       y -= center;
       out[j] = f.width * 0.5 + f.scale * (m[0] * x + m[6] * z + f.x) - 0.5;
       out[j + 1] = f.height * 0.5 - f.scale * (m[1] * x + m[4] * y + m[7] * z + f.y) - 0.5;
@@ -995,9 +1007,13 @@
     const faces = layer.indices,
       v = layer.vertices;
     for (let k = 0; k < faces.length; k += 3) {
-      const a = faces[k] * 7,
-        b = faces[k + 1] * 7,
-        c = faces[k + 2] * 7;
+      const a = faces[k] * 8,
+        b = faces[k + 1] * 8,
+        c = faces[k + 2] * 8;
+      const da = p[a + 7],
+        db = p[b + 7],
+        dc = p[c + 7];
+      if (da < 0 && db < 0 && dc < 0) continue;
       const x = p[a],
         y = p[a + 1],
         z = p[a + 2],
@@ -1019,6 +1035,14 @@
       if (Math.abs(det) < 0.000001) continue;
       const dv = sy / det,
         dw = -dy / det;
+      const crosses = da < 0 || db < 0 || dc < 0;
+      const feather = crosses
+        ? clip(
+            Math.abs(dv * (db - da) + dw * (dc - da)) + Math.abs((-sx * (db - da) + dx * (dc - da)) / det),
+            0.00005,
+            0.003,
+          )
+        : 0;
       for (let j = top; j <= bottom; j++) {
         let f = (left - x) * dv - ((j - y) * sx) / det,
           g = (left - x) * dw + ((j - y) * dx) / det;
@@ -1027,12 +1051,15 @@
           if (f < 0 || g < 0 || e < 0) continue;
           const d = e * z + f * p[b + 2] + g * p[c + 2];
           if (ids[t] && d <= depth[t]) continue;
+          const dist = crosses ? e * da + f * db + g * dc : 1;
+          if (dist < 0) continue;
+          const edge = dist < 0.005 ? 1 - smooth(0.0003, 0.0003 + 1.45 * feather, dist) : 0;
           depth[t] = d;
           ids[t] = v[faces[k] * 12 + 10] & 4095;
           const q = t * 4;
           for (let l = 0; l < 4; l++) {
             const value = e * p[a + 3 + l] + f * p[b + 3 + l] + g * p[c + 3 + l];
-            rgba[q + l] = l === 3 ? 255 * value : value;
+            rgba[q + l] = l === 3 ? 255 * value : value + edge * 0.71 * ((l === 0 ? 161 : 241) - value);
           }
         }
       }
@@ -1205,7 +1232,7 @@
   }
   function softwareRenderer(canvas, layers) {
     const ctx = canvas.getContext('2d');
-    const scratch = new Float32Array(Math.max(...layers.map((l) => l.count)) * 7);
+    const scratch = new Float32Array(Math.max(...layers.map((l) => l.count)) * 8);
     let buffers,
       selection,
       image,
@@ -1229,14 +1256,14 @@
         stamp = '';
       }
       const mask = visibleLayers(s.levels);
-      const key = f.m.concat(f.x, f.y, f.scale, mask).join('/');
+      const key = f.m.concat(f.x, f.y, f.scale, mask, s.plane).join('/');
       for (let i = 0; i < 8; i++) {
         if (stamp === key && !(i === 6 && pump !== s.pump) && !(i === 5 && air !== s.air)) continue;
         if (!(mask & (1 << i))) {
           if (stamp !== key) buffers[i].ids.fill(0);
           continue;
         }
-        projectVertices(layers[i], scratch, f, s.pump, s.air);
+        projectVertices(layers[i], scratch, f, s.pump, s.air, s.plane);
         rasterize(layers[i], scratch, w, h, buffers[i]);
       }
       stamp = key;
@@ -1346,6 +1373,7 @@
         levels: presets.state,
         effects: [0, 0, 0, 0, 0, 0, 0, 0],
         cut: 0,
+        plane: [0, 0, 0, 1],
         reveal: true,
         delta: false,
         focus: -1,

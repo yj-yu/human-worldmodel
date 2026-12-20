@@ -189,6 +189,26 @@ for (let i = 0; i < left.length; i += 4) {
 assert.ok(distinct > 10);
 body.draw(view, { ...pair, beat: 0 });
 assert.deepEqual(left, pixels);
+// A plane is expressed in model metres and applies to every ID, including
+// animated parts in the other viewport. Flipping the normal swaps sides.
+body.draw(view, { ...pair, plane: [0, 0, 0, -1] });
+assert.equal(body.pick(cx, cy), null);
+assert.equal(body.pick(cx + f.width, cy), null);
+assert.ok(!pixels.some(Boolean) && !left.some(Boolean));
+const straight = { ...view, yaw: 0, pitch: 0 };
+for (const sign of [-1, 1]) {
+  const slice = body.draw(straight, { ...settings, plane: [sign, 0, 0, -sign * at[0]] });
+  let kept = 0;
+  const [x] = slice.project(at);
+  const { w } = body.info();
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (!pixels[i + 3]) continue;
+    const px = ((((i / 4) % w) + 0.5) * slice.width) / w;
+    assert.ok((px - x) * sign > -0.001);
+    kept++;
+  }
+  assert.ok(kept > 50);
+}
 body.draw(view);
 assert.equal(body.info().columns, 1);
 assert.deepEqual(pixels, original);

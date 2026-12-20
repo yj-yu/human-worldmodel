@@ -960,3 +960,57 @@ def test_chamber_replay_and_air_controls_change_surface_cooling_only(staged_page
     click("tab-entry")
     click("undo")
     assert page.locator(".w-event").count() == 2
+
+
+def test_sections_follow_camera_and_both_bodies_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def click(key):
+        page.locator(f'[data-w="{key}"]:visible').first.click()
+
+    def plane():
+        return page.evaluate(diag + ".section.plane")
+
+    assert page.evaluate(diag + ".section") is None
+    page.keyboard.press("s")
+    assert plane() == [0, -1, 0, 1.298]
+    assert not page.locator("#w-pins button:visible").count()
+    click("section-to-1108")
+    page.press("#w-section-depth", "ArrowLeft")
+    assert page.inner_text("#w-section-pos") == "1107 mm"
+    assert plane() == [0, -1, 0, 1.107]
+    click("pair")
+    click("section-0")
+    click("section-to--88")
+    assert plane() == [-1, 0, 0, -0.088]
+    click("section-flip")
+    assert plane() == [1, 0, 0, 0.088]
+    click("section-2")
+    click("turn")
+    click("zoom-in")
+    click("section-fit")
+    assert plane() == [0, 0, -1, 0.02]
+    assert page.evaluate(diag + ".columns") == 2
+    page.keyboard.press("Escape")
+    assert page.evaluate(diag + ".section") is None
+    assert page.evaluate(diag + ".paired")
+    click("pair")
+    page.set_viewport_size({"width": 390, "height": 844})
+    click("section-1")
+    assert page.locator("#w-section-depth").is_visible()
+    click("section-to-1618")
+    click("lens")
+    assert plane() == [0, -1, 0, 1.618]
+    assert page.locator("#w-lens").is_visible()
+    page.press("#w-surface", "0")
+    assert page.evaluate(diag + ".section") is None
+    assert page.locator("#w-section-depth").count() == 0
+    assert page.locator("#w-lens").is_hidden()
+    assert page.evaluate(diag + ".minute") == 45

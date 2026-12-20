@@ -34,6 +34,7 @@
       referenceBreath: 0.38,
       pan: false,
       lens: null,
+      section: null,
       labels: true,
       solo: null,
       motion: null,
@@ -50,6 +51,74 @@
     keys[metricLayer[st.metric]] = st.metric;
     return keys;
   }
+  // Coordinates in the reference mesh, independent of profile height and
+  // camera. Positive x = anatomical left, y = superior, z = anterior.
+  const sections = [
+    { min: -333, max: 332, start: 7, yaw: 1.36, pitch: -0.05, zoom: 3.45 },
+    { min: 1, max: 1718, start: 1298, yaw: 0, pitch: -1.22, zoom: 2.76 },
+    { min: -134, max: 156, start: 20, yaw: 0.23, pitch: -0.05, zoom: 2.68 },
+  ];
+  function sectionLabel(t, axis) {
+    return t(['시상', '횡단', '관상'], ['Sagittal', 'Axial', 'Coronal'])[axis];
+  }
+  function sectionPlane(s) {
+    if (!s) return [0, 0, 0, 1];
+    const side = s.flip ? -1 : 1;
+    const plane = [0, 0, 0, (side * s.at) / 1000];
+    plane[s.axis] = -side;
+    return plane;
+  }
+  function sectionControls({ l: { t }, section: s }) {
+    const axes = [1, 0, 2].map((i) =>
+      btn('section-' + i, sectionLabel(t, i), '', 'w-chip', `aria-pressed="${i === s?.axis}"`),
+    );
+    const head = `<div class="w-row w-head" id="w-section-title"><h2>${t('3D 단면', '3D section')}</h2>${s ? btn('section-off', t('단면 닫기 (S)', 'Exit section (S)'), icon('close', 14) + t('닫기', 'Close'), 'w-text-button') : ''}</div>
+      <div class="w-section-axes">${axes.join('')}</div>`;
+    if (!s) return head;
+    const { min, max } = sections[s.axis];
+    const [lo, hi] = t(
+      [
+        ['오른쪽', '왼쪽'],
+        ['발', '머리'],
+        ['뒤', '앞'],
+      ],
+      [
+        ['Right', 'Left'],
+        ['Feet', 'Head'],
+        ['Back', 'Front'],
+      ],
+    )[s.axis];
+    const stops =
+      s.axis === 1
+        ? [
+            [1618, '머리', 'Head'],
+            [1298, '가슴', 'Chest'],
+            [1108, '복부', 'Belly'],
+            [882, '골반', 'Pelvis'],
+          ]
+        : s.axis === 0
+          ? [
+              [-88, '우측', 'Right'],
+              [0, '중앙', 'Midline'],
+              [88, '좌측', 'Left'],
+            ]
+          : [
+              [-54, '후방', 'Back'],
+              [0, '중앙', 'Center'],
+              [59, '전방', 'Front'],
+            ];
+    return (
+      head +
+      `<div class="w-section-box">
+      <label for="w-section-depth"><span>${lo}</span><output id="w-section-pos">${s.at} mm</output><span>${hi}</span></label>
+      <input id="w-section-depth" type="range" min="${min}" max="${max}" step="1" value="${s.at}" aria-label="${t('모형 단면 위치 (mm)', 'Model section position (mm)')}" aria-valuetext="${s.at} mm">
+      <div class="w-section-stops">${stops.map(([n, ko, en]) => btn('section-to-' + n, t(ko, en), '', 'w-chip', `aria-pressed="${n === s.at}"`)).join('')}</div>
+      <div class="w-row">${btn('section-flip', t('반대편 보기', 'Flip side'), icon('rotate', 15) + t('반대편', 'Flip side'), 'w-text-button', `aria-pressed="${s.flip}"`)}
+      ${btn('section-fit', t('단면에 맞춰 보기', 'Frame section'), icon('focus', 15) + t('정렬', 'Align'), 'w-text-button')}</div>
+      <p>${t('기준 모형의 좌표입니다. 개인의 신체 치수나 의료 영상은 제공하지 않습니다.', 'Reference mesh coordinates only. No individual measurements or medical imaging.')}</p>
+    </div>`
+    );
+  }
   function layers(st) {
     const { t, name } = st.l;
     const keys = signalKeys(st);
@@ -65,8 +134,9 @@
       restore = t('조합 복원', 'Restore layers');
     return `<div class="w-row w-head"><h2>${t('보는 방식', 'View presets')}</h2>${btn('preset-state', t('처음으로', 'Reset'), icon('reset', 14) + t('초기화', 'Reset'), 'w-text-button')}</div>
       <div class="w-presets">${Object.keys(B.presets).map(preset).join('')}</div>
-      <div class="w-row w-head"><h2>${t('레이어 불투명도', 'Layer opacity')}</h2>${btn('blend', t('부위별 투시', 'Anatomical reveal'), '', 'w-chip', `aria-pressed="${st.reveal}"`)}</div>
-      ${st.reveal ? `<label class="w-cut">${t('골격', 'Bone')}<input id="w-cut" type="range" min="-380" max="380" step="5" value="${Math.round(st.cut * 1000)}" aria-label="${t('투시 경계 이동', 'Move reveal boundary')}">${t('근육', 'Muscle')}</label>` : ''}
+      ${sectionControls(st)}
+      <div class="w-row w-head"><h2>${t('레이어 불투명도', 'Layer opacity')}</h2>${st.section ? '' : btn('blend', t('부위별 투시', 'Anatomical reveal'), '', 'w-chip', `aria-pressed="${st.reveal}"`)}</div>
+      ${st.reveal && !st.section ? `<label class="w-cut">${t('골격', 'Bone')}<input id="w-cut" type="range" min="-380" max="380" step="5" value="${Math.round(st.cut * 1000)}" aria-label="${t('투시 경계 이동', 'Move reveal boundary')}">${t('근육', 'Muscle')}</label>` : ''}
       <div class="w-tissues">${order
         .map((i) => {
           const label = name(B.keys[i]),
@@ -219,6 +289,7 @@
           focus: st.part?.layer ?? -1,
           part: st.part?.id || 0,
           reveal: false,
+          plane: sectionPlane(st.section),
           beat: st.beat,
           breath: st.breath,
         },
@@ -244,10 +315,13 @@
     }
     function status() {
       lensStatus();
-      $('preset-name').textContent = name(st.preset === 'skeleton' ? 'bone' : st.preset);
+      host.dataset.section = String(!!st.section);
+      $('preset-name').textContent = st.section
+        ? sectionLabel(t, st.section.axis)
+        : name(st.preset === 'skeleton' ? 'bone' : st.preset);
       set('pair', st.pair);
       set('difference', st.delta);
-      button('labels').disabled = st.pair;
+      button('labels').disabled = st.pair || !!st.section;
       set('natural', !st.delta);
       set('pan', st.pan);
       set('labels', st.labels);
@@ -262,9 +336,11 @@
               '렌즈 안을 드래그해 이동 · 바깥에서 회전 · 눌러서 구조 선택',
               'Drag inside to move · Drag outside to orbit · Tap to identify',
             )
-          : st.pan
-            ? t('드래그로 이동 · 휠이나 두 손가락으로 확대', 'Drag to pan · Scroll or pinch to zoom')
-            : t('드래그로 회전 · 두 번 눌러 확대', 'Drag to rotate · Double-tap to zoom');
+          : st.section
+            ? t('단면을 드래그로 회전 · S로 닫기', 'Orbit the section · S to exit')
+            : st.pan
+              ? t('드래그로 이동 · 휠이나 두 손가락으로 확대', 'Drag to pan · Scroll or pinch to zoom')
+              : t('드래그로 회전 · 두 번 눌러 확대', 'Drag to rotate · Double-tap to zoom');
       selected();
     }
     function selected() {
@@ -321,17 +397,20 @@
     function position() {
       if (!projection) return;
       const { width: w, height: h, project } = projection;
-      const invisible = st.pair || !!st.lens || !st.labels || coarse || st.view.zoom > 1.57 || h < 247 || w < 273;
+      const invisible =
+        !!st.section || st.pair || !!st.lens || !st.labels || coarse || st.view.zoom > 1.57 || h < 247 || w < 273;
       $('leaders').hidden = invisible;
       $('pins').hidden = invisible;
       // hidden is not reflected for SVG in some browsers.
       $('leaders').style.display = invisible ? 'none' : 'block';
       const phi = (st.view.yaw * 180) / Math.PI;
       const face = Math.round(((phi % 360) + 360) / 90) % 4;
-      if (phi !== lastYaw) {
-        lastYaw = phi;
+      const pole = Math.abs(st.view.pitch) > 1.04 ? (st.view.pitch < 0 ? 'top' : 'bottom') : '';
+      const compass = pole + phi;
+      if (compass !== lastYaw) {
+        lastYaw = compass;
         $('axis').innerHTML =
-          `<i style="transform:rotate(${-phi}deg)"></i>${t(['정면', '좌측', '후면', '우측'], ['Front', 'Left', 'Back', 'Right'])[face]}`;
+          `<i style="transform:rotate(${-phi}deg)"></i>${pole === 'top' ? t('위에서', 'Top') : pole === 'bottom' ? t('아래에서', 'Bottom') : t(['정면', '좌측', '후면', '우측'], ['Front', 'Left', 'Back', 'Right'])[face]}`;
       }
       if (invisible) return;
       const pins = $('pins').children,
@@ -388,7 +467,8 @@
             ? { beat: st.referenceBeat, breath: st.referenceBreath, effects: [0, 0, 0, 0, 0, 0, 0, 0] }
             : null,
           cut: st.cut,
-          reveal: st.reveal,
+          reveal: st.reveal && !st.section,
+          plane: sectionPlane(st.section),
           beat: st.beat,
           breath: st.breath,
         },
@@ -436,6 +516,7 @@
       if (end) startMotion();
     }
     function reset() {
+      closeSection();
       fitted = null;
       st.view = B.initialView();
       st.lens = null;
@@ -445,6 +526,67 @@
       sync();
     }
     const panelWidth = () => el.clientWidth / (st.pair ? 2 : 1);
+    function framePoint(target) {
+      const w = panelWidth(),
+        h = el.clientHeight;
+      if (!w || !h) return;
+      const v = st.view;
+      const point = B.frame({ ...v, x: 0, y: 0 }, w, h);
+      const [x, y] = point.project(target);
+      v.x = (w / 2 - x) / point.scale;
+      v.y = (y - h / 2) / point.scale;
+    }
+    function aimSection(align) {
+      const s = st.section;
+      if (!s) return;
+      const { axis, at, flip } = s;
+      const target = [0, axis === 0 ? 1.256 : 1.238, axis === 1 ? 0.02 : 0];
+      target[axis] = at / 1000;
+      if (align) {
+        const { yaw, pitch, zoom } = sections[axis];
+        Object.assign(st.view, {
+          yaw: yaw + (flip && axis !== 1 ? Math.PI : 0),
+          pitch: flip && axis === 1 ? -pitch : pitch,
+          zoom: axis === 1 && at > 1490 ? 4.85 : zoom,
+        });
+        st.pan = false;
+      }
+      fitted = { bounds: { center: target } };
+      framePoint(target);
+    }
+    function closeSection() {
+      const s = st.section;
+      if (!s) return;
+      st.view = s.original;
+      st.pan = s.pan;
+      st.section = null;
+      st.part = null;
+      st.focus = -1;
+      fitted = null;
+      st.lens = null;
+      lastTap = null;
+    }
+    function sectionCommand(k) {
+      if (k === 'section-off') return closeSection();
+      lastTap = null;
+      st.part = null;
+      st.focus = -1;
+      st.lens = null;
+      if (/^section-[012]$/.test(k)) {
+        const axis = Number(k.slice(-1));
+        const s = st.section;
+        st.section = {
+          axis,
+          at: s?.axis === axis ? s.at : sections[axis].start,
+          flip: s?.axis === axis && s.flip,
+          original: s?.original ?? { ...st.view },
+          pan: s?.pan ?? st.pan,
+        };
+      } else if (!st.section) return;
+      else if (k === 'section-flip') st.section.flip = !st.section.flip;
+      else if (k.startsWith('section-to-')) st.section.at = Number(k.slice(11));
+      aimSection(true);
+    }
     function zoom(factor, x = panelWidth() / 2, y = el.clientHeight / 2) {
       if (!projection) return;
       const v = st.view,
@@ -458,12 +600,17 @@
     }
     function centerPart(p) {
       if (!p || !projection) return;
-      if (p.group === 'skin') return reset();
+      if (p.group === 'skin') {
+        if (st.section) {
+          aimSection(true);
+          move(true);
+          return;
+        }
+        return reset();
+      }
       const v = st.view;
-      const point = B.frame({ ...v, x: 0, y: 0 }, panelWidth(), el.clientHeight);
-      const [x, y] = point.project(p.bounds.center);
-      v.x = (panelWidth() / 2 - x) / point.scale;
-      v.y = (y - el.clientHeight / 2) / point.scale;
+      const point = B.frame(v, panelWidth(), el.clientHeight);
+      framePoint(p.bounds.center);
       v.zoom = clip(
         (((0.55 * Math.min(panelWidth(), el.clientHeight)) / point.scale) * v.zoom) / p.bounds.maxExtent,
         1.35,
@@ -495,12 +642,7 @@
       const v = st.view;
       v.yaw = (v.yaw + dx) % (Math.PI * 2);
       v.pitch = clip(v.pitch + dy, -1.38, 1.38);
-      if (fitted) {
-        const p = B.frame({ ...v, x: 0, y: 0 }, panelWidth(), el.clientHeight);
-        const [x, y] = p.project(fitted.bounds.center);
-        v.x = (panelWidth() / 2 - x) / p.scale;
-        v.y = (y - el.clientHeight / 2) / p.scale;
-      }
+      if (fitted) framePoint(fitted.bounds.center);
     }
     function pan(dx, dy) {
       fitted = null;
@@ -555,7 +697,10 @@
       }
       const pos = point(e);
       if (lastTap && performance.now() - lastTap.at < 420 && distance(lastTap.pos, pos) < 22) {
-        if (st.view.zoom > 1.9) reset();
+        if (st.section && st.view.zoom > 5) {
+          aimSection(true);
+          move(true);
+        } else if (st.view.zoom > 1.9 && !st.section) reset();
         else if (st.part && st.part.group !== 'skin') centerPart(st.part);
         else {
           zoom(2.6, ...pos);
@@ -581,7 +726,7 @@
     el.addEventListener('keydown', (e) => {
       const k = e.key;
       if (k === '0') {
-        reset();
+        actions.command('home');
         return;
       }
       if (['=', '+', '-'].includes(k)) zoom(k === '-' ? 0.8 : 1.25);
@@ -603,6 +748,7 @@
       if (st.lens && e.key.startsWith('Arrow')) finishLens();
     });
     function preset(k) {
+      closeSection();
       st.lens = null;
       st.levels = B.presets[k].slice();
       st.reveal = k === 'state';
@@ -625,6 +771,19 @@
       st.focus = -1;
     }
     function slider(input) {
+      if (input.id === 'w-section-depth' && st.section) {
+        st.section.at = Number(input.value);
+        $('section-pos').textContent = input.value + ' mm';
+        input.setAttribute('aria-valuetext', input.value + ' mm');
+        for (const b of $('layers').querySelectorAll('.w-section-stops button'))
+          b.setAttribute('aria-pressed', String(b.dataset.w === 'section-to-' + input.value));
+        st.part = null;
+        st.focus = -1;
+        selected();
+        if (fitted) aimSection(false);
+        move();
+        return true;
+      }
       if (input.id === 'w-lens-layer' && st.lens) {
         lastTap = null;
         st.lens.index = Number(input.value);
@@ -642,7 +801,7 @@
         const toggle = row.querySelector('.w-layer-label');
         toggle.setAttribute('aria-pressed', String(st.levels[i] > 0));
         toggle.querySelector('svg').outerHTML = icon(st.levels[i] ? 'show' : 'hide', 17);
-        $('preset-name').textContent = name('custom');
+        if (!st.section) $('preset-name').textContent = name('custom');
         for (const b of $('layers').querySelectorAll('.w-presets button,.w-only'))
           b.setAttribute('aria-pressed', 'false');
         makePins();
@@ -654,7 +813,8 @@
     }
     function command(k) {
       if (k.startsWith('lens') || k.startsWith('inspect-')) lastTap = null;
-      if (k === 'pair') {
+      if (k.startsWith('section-')) sectionCommand(k);
+      else if (k === 'pair') {
         lastTap = null;
         st.lens = null;
         st.pair = !st.pair;
@@ -665,6 +825,7 @@
           st.delta = true;
         } else st.delta = st.deltaBeforePair ?? st.delta;
       } else if (k === 'lens' || k.startsWith('inspect-')) {
+        if (k.startsWith('inspect-')) closeSection();
         if (st.pair) {
           st.pair = false;
           st.delta = st.deltaBeforePair ?? st.delta;
@@ -673,14 +834,17 @@
         }
         const fixed = k.startsWith('inspect-');
         openLens(fixed ? Number(k.slice(8)) : (st.part?.layer ?? 2), fixed);
+        if (st.section && !fixed) lensAt(panelWidth() / 2, el.clientHeight / 2);
       } else if (st.lens && k === 'lens-close') {
         st.lens = null;
         st.part = null;
         st.focus = -1;
         $('camera').hidden = false;
         button('lens').focus({ preventScroll: true });
-      } else if (st.lens && k === 'lens-aim') aimLens(undefined, true);
-      else if (st.lens && k === 'lens-power') st.lens.power = (st.lens.power % 4) + 1;
+      } else if (st.lens && k === 'lens-aim') {
+        if (st.section) lensAt(panelWidth() / 2, el.clientHeight / 2);
+        else aimLens(undefined, true);
+      } else if (st.lens && k === 'lens-power') st.lens.power = (st.lens.power % 4) + 1;
       else if (st.lens && (k === 'lens-less' || k === 'lens-more')) {
         st.lens.size = clip(st.lens.size + (k === 'lens-less' ? -1 : 1), 2, 6);
       } else if (k === 'home') reset();
@@ -710,6 +874,7 @@
         custom();
         st.levels[i] = st.levels[i] ? 0 : 1;
       } else if (k.startsWith('solo-')) {
+        const previousView = { ...st.view };
         st.lens = null;
         const i = Number(k.slice(5));
         const before = st.solo || {
@@ -742,7 +907,10 @@
           if (i === 5) st.view = { ...st.view, zoom: 3.1, y: -0.485 };
           actions.layer(i);
         }
-        fitted = null;
+        if (st.section) {
+          st.view = previousView;
+          aimSection(false);
+        } else fitted = null;
       } else return false;
       return true;
     }
@@ -762,6 +930,9 @@
       info: () => ({
         ...body.info(),
         paired: st.pair,
+        section: st.section
+          ? { axis: st.section.axis, mm: st.section.at, flip: st.section.flip, plane: sectionPlane(st.section) }
+          : null,
         lens: st.lens && loupe ? { ...loupe.info(), ...st.lens } : null,
       }),
       dispose() {

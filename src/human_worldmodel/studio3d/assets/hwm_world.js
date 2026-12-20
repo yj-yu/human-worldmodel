@@ -1072,6 +1072,15 @@
         $('layers').innerHTML = Stage.layers(st);
         stage.sync();
         values();
+        if (k.startsWith('section-')) {
+          if (compact.matches && /^section-[012]$/.test(k)) {
+            const panel = query(host, '.w-left');
+            panel.scrollTop +=
+              $('section-title').getBoundingClientRect().top - panel.getBoundingClientRect().top - 3;
+          }
+          if (k === 'section-off' || !node) $('surface').focus({ preventScroll: true });
+          else action(k)?.focus({ preventScroll: true });
+        }
       } else panels.open(k);
     }
     host.addEventListener('click', (e) => {
@@ -1126,6 +1135,10 @@
     });
     function key(e) {
       if (!st.active || e.defaultPrevented || e.isComposing || $('dialog').open) return;
+      if (e.key === 'Escape' && e.target.id === 'w-section-depth') {
+        command('section-off');
+        return;
+      }
       if (e.target.closest?.('input,textarea,select,[contenteditable=true]')) return;
       if (e.key === 'Escape') {
         if (st.lens) {
@@ -1137,10 +1150,19 @@
           st.tall = false;
           layout();
         } else if (st.part) command('deselect');
+        else if (st.section) command('section-off');
         else if (st.view.zoom !== 1) command('home');
         else if (st.pair) command('pair');
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        if (!e.repeat) {
+          if (!st.section) tab('layers');
+          command(st.section ? 'section-off' : 'section-1');
+        }
+        return;
+      }
       if (e.key.toLowerCase() === 'c') {
         e.preventDefault();
         if (!e.repeat) command('pair');
@@ -1195,7 +1217,7 @@
         exportHtml: config.exportHtml,
       });
       panels.packChange(pack.info());
-      stage = Stage.stage(host, st, { toast, values, metric, layer });
+      stage = Stage.stage(host, st, { toast, values, metric, layer, command });
       compute();
     }
     function route() {

@@ -8608,3 +8608,67 @@ html[lang='ko'] .inspect-actions button {
     font-size: 11px;
   }
 }
+
+/* The 3D section is positioned in the same anatomical frame in both panes. */
+.w-section-axes,
+.w-section-stops {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 5px;
+}
+#hwm-world .w-section-axes .w-chip,
+#hwm-world .w-section-stops .w-chip {
+  min-width: 0;
+  min-height: 30px;
+  padding: 4px 2px;
+}
+.w-section-box {
+  margin-top: 7px;
+  padding: 10px 11px;
+  border: 1px solid #2a485b;
+  background: #102432;
+  border-radius: 12px;
+}
+.w-section-box label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: #adbdce;
+  font-size: 11px;
+}
+#w-section-pos {
+  color: #e1f9f7;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+#hwm-world #w-section-depth {
+  display: block;
+  width: 100%;
+  margin: 2px 0 7px;
+  min-height: 22px;
+}
+.w-section-box > .w-row {
+  margin: 5px 0 1px;
+}
+#hwm-world .w-section-box p {
+  font-size: 11px;
+  color: #9eb7c6;
+  margin: 1px 0 0;
+  line-height: 1.48;
+}
+#hwm-world[data-section="true"] .w-frame::before,
+#hwm-world[data-section="true"] .w-platforms {
+  display: none;
+}
+#hwm-world[data-section="true"] .w-preset {
+  color: var(--w-accent);
+  border-color: #58cabe77;
+}
+
+#hwm-world[data-section="true"] .w-guide {
+  border-radius: 6px;
+  padding: 3px 7px;
+  color: #c1d2df;
+  background: rgb(6 18 29 / 80%);
+}
