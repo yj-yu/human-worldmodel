@@ -37,6 +37,7 @@
     meal: '식후 식사 소화 위장 혈당 glucose',
     water: '물 수분 섭취 신장 콩팥 소변 방광 hydration kidney bladder',
     gait: '걷기 보행 보행주기 walking',
+    reach: '팔 동작 물 마시기 컵 잔 손목 식사 마심 팔꿈치 drinking cup movement reach',
     walk: '걸음 걸음수 평지 보행 cadence',
     sleep: '잠 수면 뇌파 EEG',
     breath: '호흡 폐 환기량 ventilation lungs',

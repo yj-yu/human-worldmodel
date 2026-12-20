@@ -51,6 +51,7 @@ TOPICS = {
     "sleep": ("수면과 뇌파", "Sleep & EEG", "tools/evidence/SLEEP.md"),
     "walk": ("걷기와 산소", "Walking & oxygen", "tools/evidence/WALKING.md"),
     "gait": ("보행 주기", "Gait cycle", "tools/evidence/GAIT.md"),
+    "reach": ("팔과 손목", "Arm and wrist", "tools/evidence/ARM_PROTOCOL.md"),
     "cycle": (
         "자전거와 체력",
         "Cycling & fitness",

@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 185건 · 논문 143건 · 데이터셋 21건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 4건 · 정정문 8건 · 표준 1건 · 사전 공개 2건
+전체 188건 · 논문 145건 · 데이터셋 22건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 4건 · 정정문 8건 · 표준 1건 · 사전 공개 2건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -252,6 +252,16 @@
 | 2019 · 원자료 | Schreiber · [A multimodal dataset of human gait at different walking speeds established on injury-free adult participants.](https://doi.org/10.1038/s41597-019-0124-4) · Sci Data · [PMID 31270327](https://pubmed.ncbi.nlm.nih.gov/31270327/) · [PMC6610108](https://pmc.ncbi.nlm.nih.gov/articles/PMC6610108/) · `10.1038/s41597-019-0124-4` | 실내 보행로에서 다섯 속도의 발 위치, 관절 각도, 근전도와 힘을 기록했습니다. |
 | 2018 · 원자료 | Fukuchi · [A public dataset of overground and treadmill walking kinematics and kinetics in healthy individuals.](https://doi.org/10.7717/peerj.4640) · PeerJ · [PMID 29707431](https://pubmed.ncbi.nlm.nih.gov/29707431/) · [PMC5922232](https://pmc.ncbi.nlm.nih.gov/articles/PMC5922232/) · `10.7717/peerj.4640` | 트레드밀 보행 시점과 관절 각도 분석에 사용한 표본을 설명합니다. |
 | 2008 · 계산 근거 | Zeni · [Two simple methods for determining gait events during treadmill and overground walking using kinematic data.](https://doi.org/10.1016/j.gaitpost.2007.07.007) · Gait Posture · [PMID 17723303](https://pubmed.ncbi.nlm.nih.gov/17723303/) · [PMC2384115](https://pmc.ncbi.nlm.nih.gov/articles/PMC2384115/) · `10.1016/j.gaitpost.2007.07.007` | 발꿈치와 앞발 위치로 접지와 발 떼는 시점을 정하는 방법을 응용했습니다. |
+
+### 팔과 손목 · Arm and wrist
+
+[관련 방법 문서](../tools/evidence/ARM_PROTOCOL.md)
+
+| 연도 · 활용 | 출처 | 이 프로젝트에서의 쓰임 |
+| --- | --- | --- |
+| 2021 · 배경 | Frykberg · [How many trials are needed in kinematic analysis of reach-to-grasp?-A study of the drinking task in persons with stroke and non-disabled controls.](https://doi.org/10.1186/s12984-021-00895-3) · J Neuroeng Rehabil · [PMID 34130716](https://pubmed.ncbi.nlm.nih.gov/34130716/) · [PMC8207615](https://pmc.ncbi.nlm.nih.gov/articles/PMC8207615/) · `10.1186/s12984-021-00895-3` | 별도 표본 44명의 우세 팔로 물을 마시는 다섯 단계입니다. 과제의 지시와 관절각 정의가 달라 비교에 주의해야 합니다. |
+| 2021 · 계산 근거 | Averta · [U-Limb: A multi-modal, multi-center database on arm motion control in healthy and post-stroke conditions.](https://doi.org/10.1093/gigascience/giab043) · Gigascience · [PMID 34143875](https://pubmed.ncbi.nlm.nih.gov/34143875/) · [PMC8212873](https://pmc.ncbi.nlm.nih.gov/articles/PMC8212873/) · `10.1093/gigascience/giab043` | 하노버의 광학 동작 측정과 유리잔, 손잡이 잔, 사과 과제에 대한 설명입니다. 3번 그림의 표지와 4번 표의 과제를 사용합니다. |
+| 2020 · 원자료 | Averta · [U-Limb](https://doi.org/10.7910/dvn/fu3qz9) · Harvard Dataverse · `10.7910/dvn/fu3qz9` | 하노버 비장애 성인 20명의 160회 움직임을 사용합니다. 손목과 팔꿈치 궤적을 보며 팔 동작을 학습하고 새 사람에서 평가합니다. |
 
 ### 자전거와 체력 · Cycling & fitness
 
