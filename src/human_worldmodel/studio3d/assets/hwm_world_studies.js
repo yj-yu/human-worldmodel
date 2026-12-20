@@ -6,7 +6,19 @@
   const D = S.Dynamics,
     V = S.WorldView,
     { btn, icon } = V,
-    { treadmill: cvx, meal, external, gas, exercise, ergometer, heat, cooling, hotWalk, coffee } = S.Studies;
+    {
+      treadmill: cvx,
+      systolic,
+      meal,
+      external,
+      gas,
+      exercise,
+      ergometer,
+      heat,
+      cooling,
+      hotWalk,
+      coffee,
+    } = S.Studies;
   const digits = (n) => n.toFixed(2).replace('-', '−');
   const signed = (n) => (n > 0 ? '+' : '') + digits(n);
   const pct = (n, d) => Number(((100 * n) / d).toFixed(1)) + '%';
@@ -26,6 +38,7 @@
     const { t } = l;
     const choices = {
       pulse: t('심박수', 'Pulse'),
+      sbp: t('걷기 혈압', 'Walking BP'),
       trial: t('경사 재현', 'Replay'),
       gas: t('호흡·산소', 'Breathing'),
       meal: t('식후 혈당', 'Glucose'),
@@ -40,17 +53,19 @@
     let heatView = 'flux',
       longCoffee = false;
     let view =
-      metric === 'caffeine'
-        ? 'coffee'
-        : ['evap', 'ceiling', 'sweat', 'sweatRate'].includes(metric)
-          ? 'heat'
-          : cycling
-            ? 'bike'
-            : ['glucose', 'insulin', 'gut'].includes(metric)
-              ? 'meal'
-              : ['breaths', 'oxygen'].includes(metric)
-                ? 'gas'
-                : 'pulse';
+      metric === 'sbp'
+        ? 'sbp'
+        : metric === 'caffeine'
+          ? 'coffee'
+          : ['evap', 'ceiling', 'sweat', 'sweatRate'].includes(metric)
+            ? 'heat'
+            : cycling
+              ? 'bike'
+              : ['glucose', 'insulin', 'gut'].includes(metric)
+                ? 'meal'
+                : ['breaths', 'oxygen'].includes(metric)
+                  ? 'gas'
+                  : 'pulse';
     const cohorts = { ...meal, ...external };
     const breakfasts = {
       all: t('전체', 'All'),
@@ -151,6 +166,117 @@
        ${chip('anchor', t('2분 심박 반영', 'Use 2-min pulse'), anchored)}
     </div>
     <div class="w-study-switch"><b>${t('최종 경사', 'Final grade')}</b>${cvx.protocols.map((g, i) => chip('protocol-' + i, g.grade[2] + '%', index === i)).join('')}</div>`;
+    let pressureIndex = systolic.protocols.reduce((at, g, i) => (g.n > systolic.protocols[at].n ? i : at), 0);
+    let bpTab = 'curve',
+      bpCool = false;
+    function pressureData() {
+      const { vsTen: check, active, warm, diastolic, groups, protocols } = systolic;
+      const g = protocols[pressureIndex];
+      const tabs = `<div class="w-study-switch">${chip('bp-curve', t('걷기·회복', 'Walk & recovery'), bpTab === 'curve')}${chip('bp-errors', t('검증 오차', 'Errors'), bpTab === 'errors')}${chip('bp-rest', t('이완기 실측', 'Diastolic'), bpTab === 'rest')}</div>`;
+      const note = t('mmHg · 18–49세', 'mmHg · ages 18–49');
+      const title = (text, n) => label(text, `NHANES 2003–04 · ${people(n)}`) + tabs;
+      const mean = t('실측 평균', 'Observed mean'),
+        estimate = t('모의 평균', 'Model mean');
+      const points = [0, 2, 5, 8, 9, 10];
+      const stage = (m) => (m ? mins(m) : t('안정', 'Rest'));
+      if (bpTab === 'rest') {
+        return (
+          title(t('이완기 혈압의 실제 분포', 'Observed diastolic pressure'), diastolic.n) +
+          `<p>${note} · ${t('운동 전과 운동 중 평균이 비슷해도 개인차가 큽니다. 이완기압은 비교 자료로만 제공합니다.', 'Similar means before and during exercise conceal substantial individual variation. Diastolic pressure is shown only as observed data.')}</p>
+        ${table(
+          [t('시점', 'Time'), mean, t('표준편차', 'SD'), t('안정값 유지 시 MAE', 'Rest-only MAE')],
+          diastolic.mean.map((v, i) => [
+            stage(points[i]),
+            digits(v),
+            digits(diastolic.sd[i]),
+            i ? digits(diastolic.unchanged[i - 1]) : '—',
+          ]),
+        )}
+        <p>${t('마지막 열은 각자 앉아서 잰 이완기압을 운동 중에도 그대로 적용했을 때의 평균 절대오차입니다.', 'The last column shows mean absolute error when carrying each person’s seated diastolic reading forward through exercise.')}</p>`
+        );
+      }
+      if (bpTab === 'errors') {
+        const bySex = Object.entries({
+          male: t('남성', 'Male'),
+          female: t('여성', 'Female'),
+          younger: t('18–34세', '18–34 yr'),
+          older: t('35–49세', '35–49 yr'),
+        });
+        const pair = (id, entry) => [
+          id,
+          digits(entry.ref),
+          digits(entry.mae),
+          signed(entry.difference) + '<br><small>[' + entry.interval.map(digits).join(', ') + ']</small>',
+        ];
+        return (
+          title(t('다른 조사 기간에서 검증', 'Tested in a later survey cycle'), check.n) +
+          `<p>${note} · ${t('1999–2002년 자료에서 식을 정한 뒤 2003–04년 혈압 자료를 대조했습니다. 조건을 충족한 1,107명 중 840명이 세 단계 측정을 마쳤습니다.', 'The equation was fixed using 1999–2002 data before testing 2003–04 pressure outcomes. Of 1,107 eligible participants, 840 had all three exercise readings.')}</p>
+        ${stats([
+          ['MAE', digits(check.mae)],
+          [t('편향', 'Bias'), signed(check.bias)],
+          [t('절대오차 90백분위', 'P90 absolute error'), digits(check.p90)],
+        ])}
+        <p>${lower}</p>
+        ${table(
+          [
+            t('비교 조건', 'Comparison'),
+            t('기존', 'Ref.'),
+            t('변경', 'Model'),
+            t('차이 [95% 구간]', 'Δ [95% interval]'),
+          ],
+          [
+            pair(t('10 mmHg/MET 식', '10 mmHg/MET rule'), check),
+            pair(t('경사 무시', 'Ignore grade'), systolic.vsLevel),
+            pair(t('안정값 유지', 'Rest only'), systolic.vsRest),
+            pair(t('회복 중 정지 가정', 'Assume a stop'), active),
+            pair(t('2분 보정 전', 'Before 2-min update'), warm),
+          ],
+        )}
+        <p>${t(
+          '첫 세 줄은 2·5·8분의 MAE입니다. 회복은 809명의 9·10분에서 멈춘 것으로 가정했을 때와 천천히 계속 걸었을 때를 비교했습니다. 대괄호는 사람 단위로 5,000번 재표집한 차이의 95% 구간입니다.',
+          'The first three rows compare MAE at 2, 5 and 8 min. Recovery compares an assumed stop with slow walking at 9 and 10 min in 809 people. Brackets show paired 95% intervals from 5,000 participant resamples.',
+        )}</p>
+        <p>${t(
+          '마지막 줄은 같은 검사에서 2분 오차의 40%를 최대 ±12 mmHg만큼 반영한 결과입니다. 5·8분만 평가해 840명 중 390명에서 개선됐습니다. 시나리오에는 이 보정을 쓰지 않습니다.',
+          'The last row adds 40% of the same test’s warm-up residual, limited to ±12 mmHg. Scoring only minutes 5 and 8, 390 of 840 participants improved. Scenarios omit this adjustment.',
+        )}</p>
+        ${table(
+          [t('부분집단', 'Subgroup'), 'n', t('편향', 'Bias'), 'MAE'],
+          bySex.map(([k, v]) => [v, groups[k][0], signed(groups[k][1]), digits(groups[k][2])]),
+        )}
+        <p>${t(`프레이밍햄 자녀 세대 1,231명과 별도로 비교했습니다. 집단 평균을 입력한 수축기압은 첫 방문(평균 39세)에서 ${signed(systolic.framinghamDifferences[0])}, 약 20년 뒤 재검사에서 ${signed(systolic.framinghamDifferences[1])} mmHg 높았습니다. 두 단계의 운동만 재현했고 준비 운동을 생략했습니다. 개인별 오차는 알 수 없습니다.`, `Separate comparison with 1,231 Framingham Offspring participants. At the group means the model was ${signed(systolic.framinghamDifferences[0])} mmHg above the first visit (mean age 39) and ${signed(systolic.framinghamDifferences[1])} mmHg above the repeat about 20 years later. We replayed two stages without the unspecified warm-up. Individual errors are unknown.`)} <small>Spartano et al. 2016 · 10.1161/JAHA.115.002821</small></p>
+        <p>${t('표본 선택과 혈압계 차이가 결과에 영향을 줄 수 있습니다. 국민 전체를 대표하는 추정치나 개인의 진단 기준으로 쓸 수 없습니다.', 'Selection and measurement methods can affect these results. They cannot establish population norms or predict a clinical reading.')}</p>`
+        );
+      }
+      const high = g.mean.some((v, i) => v + g.sd[i] > 210) ? 240 : 220;
+      const rows = g.mean.map((v, i) => [points[i], v, v - g.sd[i], v + g.sd[i]]);
+      return (
+        title(t('걷기에 따른 수축기압', 'Systolic pressure during walking'), g.n) +
+        `<div class="w-study-switch"><b>${t('최종 경사', 'Final grade')}</b>${protocols.map((p, i) => chip('bp-group-' + i, p.grade[2] + '%', pressureIndex === i)).join('')}</div>
+       <div class="w-study-side">${key(mean, estimate)}<small>${note}</small></div>
+       ${chart(
+         g.predicted,
+         rows,
+         points.map((m) => [m, m]),
+         80,
+         high,
+         undefined,
+         t(
+           '수축기압을 분 단위로 표시합니다. 아래 표에 수치가 있습니다.',
+           'Systolic pressure by minute. Numbers in table.',
+         ),
+       )}
+       <p>${t('점과 세로선은 실측 평균 ± 표준편차입니다. 선은 참여자별로 앉아서 잰 수축기압에서 출발한 모의값의 평균입니다.', 'Dots and whiskers show the observed mean ± SD. The curve averages individual simulations starting from each person’s seated pressure.')}</p>
+       ${table(
+         [t('시점', 'Time'), mean, estimate, t('개인별 MAE', 'MAE')],
+         points.map((m, i) => [stage(m), digits(g.mean[i]), digits(g.predicted[m]), m ? digits(g.mae[i]) : '—']),
+       )}
+       <p>${t('집단 평균이 가까워도 개인의 오차는 클 수 있습니다. 표의 마지막 열은 개인별 절대오차의 평균입니다.', 'Similar group means can hide large individual errors. MAE averages the absolute errors across people.')}</p>
+       <div class="w-study-switch">${chip('bp-incline', t('경사와 평지 비교', 'Incline vs level'), !bpCool)}${chip('bp-cool', t('걷기와 정지 비교', 'Walk vs stop'), bpCool)}</div>
+       <p>${t('속도와 경사', 'Speed and grade')} · ${g.speed.map((v, i) => v.toFixed(2) + ' km/h (' + g.grade[i] + '%)').join(' → ')} · ${t('각각 2·3·3분. 회복할 때는 평지에서 3.22 km/h로 2분 더 걷습니다.', '2, 3 and 3 min. Recovery adds 2 min of level walking at 3.22 km/h.')}</p>
+       <p>${t('3D는 내 기준값으로 재계산합니다. 18–49세의 짧은 걷기만 검증했습니다. 멈춘 뒤 수치와 장시간 운동은 외삽입니다.', '3D replay uses your baseline. Testing covered short walks at ages 18–49. Passive recovery and long bouts are extrapolations.')}</p>`
+      );
+    }
     function recovery(g, subject) {
       const score = cvx.recovery;
       const times = [0, ...score.seconds.map((s) => s / 60)];
@@ -626,6 +752,13 @@
         <small>Teekachunhatean et al. 2013 · 10.1155/2013/147238 · CC BY 3.0 · ${t('그림 2와 표 1 재분석', 'adapted Figure 2 and Table 1')}</small>`;
     }
     function footer() {
+      if (view === 'sbp') {
+        const play = t('내 설정으로 3D 비교', 'Replay with my baseline');
+        return (
+          (bpTab === 'curve' ? btn('study-apply', play, icon('cube') + play, 'w-primary w-replay') : '') +
+          btn('dismiss', t('닫기', 'Close'), '', bpTab === 'curve' ? 'w-inline' : 'w-primary')
+        );
+      }
       if (view === 'coffee')
         return (
           btn(
@@ -692,10 +825,13 @@
         .join(
           '',
         )}${btn('regions', t('3D 피부 지도', '3D skin map'), icon('heat', 15) + t('피부 지도', 'Skin map'), 'w-chip')}${btn('trial-lab', t('3D 운동 실험', '3D exercise lab'), icon('pulse', 15) + t('심폐·근육', 'Exercise lab'), 'w-chip')}${btn('arch-lab', t('대동맥궁 · 맥파와 유량', 'Aortic arch · Pulse and flow'), icon('chart', 15) + t('대동맥', 'Aorta'), 'w-chip')}</div>
-  <section class="w-study" aria-label="${choices[view]}">${view === 'coffee' ? coffeeData() : view === 'heat' ? chamberData() : view === 'bike' ? cyclingData() : view === 'pulse' ? pulse() : view === 'meal' ? meals() : view === 'trial' ? trial() : paired(view === 'gas')}</section>`;
+  <section class="w-study" aria-label="${choices[view]}">${view === 'sbp' ? pressureData() : view === 'coffee' ? coffeeData() : view === 'heat' ? chamberData() : view === 'bike' ? cyclingData() : view === 'pulse' ? pulse() : view === 'meal' ? meals() : view === 'trial' ? trial() : paired(view === 'gas')}</section>`;
     }
     function command(k, dialog) {
       if (k.startsWith('study-tab-')) view = k.slice(10);
+      else if (k.startsWith('study-bp-group-')) pressureIndex = Number(k.slice(15));
+      else if (k === 'study-bp-incline' || k === 'study-bp-cool') bpCool = k === 'study-bp-cool';
+      else if (k.startsWith('study-bp-')) bpTab = k.slice(9);
       else if (k === 'study-coffee-day' || k === 'study-coffee-early') longCoffee = k === 'study-coffee-day';
       else if (/^study-heat-(loss|flux|pair|walk)$/.test(k)) heatView = k.slice('study-heat-'.length);
       else if (k.startsWith('study-protocol-')) index = +k.slice(15);
@@ -734,6 +870,7 @@
       dialog.querySelector('#w-meal-compare').innerHTML = mealPoint();
     }
     function replay() {
+      if (view === 'sbp') return { ...workload(systolic.protocols[pressureIndex], bpCool), signal: 'sbp' };
       if (view === 'coffee') {
         const drink = (duration) => D.makeEvent('coffee', 0, { amount: coffee.dose, duration });
         return { events: [drink(20)], pinned: [drink(1)], signal: 'caffeine' };

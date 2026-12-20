@@ -92,9 +92,10 @@ def test_population_bands_are_aggregates() -> None:
     bands = {row["age"]: row for row in result["bands"]}
     assert list(bands) == [18, 30, 40, 50, 60, 70]
     assert bands[30]["glucose"] == {"n": 457, "quartiles": [92, 97, 102]}
+    assert bands[30]["sbp"] == {"n": 868, "quartiles": [106, 113.3, 122.3]}
     for row in bands.values():
-        assert set(row) == {"age", "glucose", "hr", "mass"}
-        for metric in ("glucose", "hr", "mass"):
+        assert set(row) == {"age", "glucose", "hr", "mass", "sbp"}
+        for metric in ("glucose", "hr", "mass", "sbp"):
             assert set(row[metric]) == {"n", "quartiles"}
             values = row[metric]["quartiles"]
             assert len(values) == 3 and sorted(values) == values

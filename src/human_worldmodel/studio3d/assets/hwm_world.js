@@ -63,6 +63,10 @@
         '이 상황은 계산 범위 밖입니다. 질환·약물·증상은 모의하지 않습니다.',
         'Outside the model scope. Diseases, medication and symptoms are unsupported.',
       ),
+      walkingBP: t(
+        '수축기압은 걷기만 계산합니다. 이완기압은 공개 데이터에서만 확인할 수 있습니다.',
+        'Only walking systolic pressure is modeled. See public data for diastolic readings.',
+      ),
       negative: t(
         '제외할 조건은 목록에서 지워 주세요. 문장에는 포함할 조건만 적어 주세요.',
         'Remove unwanted events from the list. Describe only events to include.',
@@ -200,6 +204,10 @@
                 ? t('고정한 기준', 'Pinned')
                 : t('휴식 기준', 'At rest');
     const measured = points.some((p) => Object.hasOwn(p, k) && p.minute <= current.n);
+    const hasWalk = [base, current].some((run) => run.events.some((e) => e.kind === 'walk'));
+    const pressureNote = hasWalk
+      ? t('걷기만 반영 · 검증 오차와 범위', 'Walk only · Errors and scope')
+      : t('걷기가 없어 안정값만 표시합니다.', 'No walk. Showing rest only.');
     return `<div class="w-mainmetric" style="--tone:${palette[k]}">
       <div class="w-row">
         ${big ? '<strong style="color:var(--tone)">' + name(k) + '</strong>' : '<button type="button" class="w-chosen" data-w="metric-menu">' + name(k) + icon('down', 14) + '</button>'}
@@ -216,6 +224,7 @@
         ${btn('peak', t('가장 높은 시점', 'Peak value'), t('최고', 'Peak') + ' <b>' + value(k, current.data[k][peak]) + '</b> ' + l.at(base.start, peak), 'w-peak')}
       </div>
       </div>
+      ${k === 'sbp' ? btn('evidence', pressureNote, '<span>' + pressureNote + '</span><b>MAE 13.2 mmHg</b>' + icon('more', 14), 'w-bp-note') : ''}
       ${['evap', 'ceiling', 'sweat', 'sweatRate'].includes(k) ? (big ? '<div data-thermal="full"></div>' : btn('heat-chart', t('열 균형 보기', 'Show heat balance'), '<div data-thermal="summary"></div>', 'w-thermal')) : ''}`;
   }
   function metricRow(k, st) {
@@ -492,8 +501,10 @@
       }
       for (const n of host.querySelectorAll('[data-change]')) {
         const k = n.dataset.change;
-        const delta = current.data[k][m] - base.data[k][m];
-        const d = paired && k === st.metric ? paired.delta : difference(k, delta);
+        const d =
+          paired && k === st.metric
+            ? paired.delta
+            : V.pairedValues(k, base.data[k][m], current.data[k][m], D.metrics[k][1]).delta;
         n.textContent = d;
         n.dataset.sign = d[0] === '+' ? 'up' : d[0] === '−' ? 'down' : 'flat';
         n.title = t('기준 대비 ', 'Change from reference ') + d + ' ' + (k === 'pressure' ? 'pp' : unit(k));
@@ -747,13 +758,18 @@
                   : cooldown
                     ? 10
                     : 8),
-        metric: trialMinute != null || drinking || cycling || chamber ? signal : meal ? 'glucose' : 'hr',
+        metric:
+          signal === 'sbp' || trialMinute != null || drinking || cycling || chamber
+            ? signal
+            : meal
+              ? 'glucose'
+              : 'hr',
         focus: -1,
         part: null,
         tall: false,
         expanded: false,
       });
-      if ((chamber || drinking || trialMinute != null) && !st.pair) stage.command('pair');
+      if ((signal === 'sbp' || chamber || drinking || trialMinute != null) && !st.pair) stage.command('pair');
       compute();
       tab(compact.matches ? 'results' : 'entry');
     }
@@ -887,11 +903,12 @@
       }
       const editingSweat =
         next.kind === 'heat' && st.person.thermalSweat && ['sweat', 'sweatRate'].includes(st.metric);
-      const metric = editingSweat
-        ? st.metric
-        : key === 'humidity' || key === 'air'
-          ? 'ceiling'
-          : topics[next.kind];
+      const metric =
+        editingSweat || (next.kind === 'walk' && st.metric === 'sbp')
+          ? st.metric
+          : key === 'humidity' || key === 'air'
+            ? 'ceiling'
+            : topics[next.kind];
       st.metric = metric;
       const elapsed = st.minute - old.at;
       const heat = next.kind === 'heat';

@@ -121,6 +121,7 @@
   const alternatives = /[~≈～]|또는|아니면|혹은|비교|(?:\d+)\s*[-–]\s*(?:\d+)|\b(?:or|vs|versus|compare)\b/;
   const focusWords = [
     ['glucose', /혈당|포도당|\b(?:glucose|blood sugar)\b/],
+    ['sbp', /수축기\s*(?:혈?압)?|최고\s*혈압|혈압|\b(?:sbp|bp|blood pressure|systolic pressure)\b/],
     ['stroke', /(?:1|일)\s*회\s*(?:심)?박출량|\bstroke volume\b/],
     ['o2Pulse', /산소\s*맥|산소\s*펄스|\b(?:oxygen|o2)\s*pulse\b/],
     ['hr', /심박(?!출량)|맥박|심장|heart rate|pulse|bpm/],
@@ -529,7 +530,11 @@
     if (typeof input !== 'string' || !input.trim()) return fail('empty');
     if (input.length > MAX_LENGTH) return fail('long');
     const text = normalize(input);
-    if (stopped.test(text)) return fail('unsupported');
+    if (
+      stopped.test(text) ||
+      /고혈압|저혈압|혈압(?:이|은)?\s*(?:높|낮)|\b(?:(?:high|low) blood pressure|hyp(?:er|o)tension)\b/.test(text)
+    )
+      return fail('unsupported');
     if (negative.test(text)) return fail('negative');
     if (alternatives.test(text)) return fail('alternative');
     if (/[-−]\s*\d|[<>]|[\d.]+\s*(?:kcal|lbs?|kg|키로그램|칼로리|마일|mph|°\s*f|걸음|보\b)/.test(text))
@@ -618,6 +623,11 @@
                   : events.some((e) => e.kind === 'water' || e.kind === 'heat')
                     ? 'water'
                     : 'pressure');
+      if (
+        /(?:이완기|최저\s*혈압|diastolic|\bdbp\b)/.test(text) ||
+        (focus === 'sbp' && !events.some((e) => e.kind === 'walk'))
+      )
+        return fail('walkingBP');
       const plan = { ok: true, events, start, focus, assumptions: result.map((x) => x.assumptions) };
       if (target) {
         const last = events.at(-1);

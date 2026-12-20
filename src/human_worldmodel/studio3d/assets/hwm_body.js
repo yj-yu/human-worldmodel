@@ -536,6 +536,7 @@
     uniform int uPart;
     uniform int uSite;
     uniform vec4 uArch;
+    uniform bool uArterialOnly;
     uniform vec4 uProbe;
     uniform vec3 uDye;
     out vec4 result;
@@ -619,7 +620,7 @@
         if(w<.001) continue;
         for(int j=0;j<8;j++)if(depth[j]>depth[i])w*=1.-opacity[j];
         vec3 c=tex[i].rgb;
-        float signal=uEffects[i];
+        float signal = (i==7 && uArterialOnly && tag[i].b<.5) ? 0. : uEffects[i];
         if(i==7&&uArch.x>0.){
           // Study view. Code 0 is an off-path branch. Signal bands follow
           // geodesic distance along the reconstructed vessel centre line.
@@ -961,6 +962,7 @@
         gl.uniform1i(mix.uFocus, s.focus);
         gl.uniform1i(mix.uPart, s.part);
         gl.uniform1i(mix.uSite, s.spot?.target || 0);
+        gl.uniform1i(mix.uArterialOnly, s.arterialOnly ? 1 : 0);
         gl.uniform4fv(mix.uArch, s.arch || [0, 0, 0, 0]);
         if (s.spot) {
           gl.uniform4f(mix.uProbe, ...s.spot.position, s.spot.radius);
@@ -1289,7 +1291,7 @@
           b += 16 * (1 - s.air);
         }
         const lum = r * 0.27 + g * 0.6 + b * 0.13,
-          signal = s.effects[i];
+          signal = i === 7 && s.arterialOnly && v[q + 3] < 128 ? 0 : s.effects[i];
         const er = signal > 0 ? 1 : 0.05,
           eg = signal > 0 ? 0.32 : 0.75,
           eb = signal > 0 ? 0.12 : 1;

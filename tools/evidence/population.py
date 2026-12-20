@@ -6,8 +6,8 @@ Use a directory outside this checkout for the sources. See tools/evidence/README
 from __future__ import annotations
 
 import argparse
-from hashlib import sha256
 import json
+from hashlib import sha256
 from pathlib import Path
 
 import pandas as pd
@@ -43,20 +43,24 @@ def compute(source: Path) -> list[dict]:
         return pd.read_sas(path, encoding=None).set_index("SEQN")
 
     frame = read("DEMO_L")[["RIDAGEYR", "WTMEC2YR"]]
-    bp = read("BPXO_L")[["BPXOPLS1", "BPXOPLS2", "BPXOPLS3"]]
+    raw = read("BPXO_L")
+    bp = raw[["BPXOPLS1", "BPXOPLS2", "BPXOPLS3"]]
+    pressure = raw[["BPXOSY1", "BPXOSY2", "BPXOSY3"]]
+    sbp = pressure.mean(axis=1).where(pressure.count(axis=1) >= 2).rename("sbp")
     pulse = bp.mean(axis=1).where(bp.count(axis=1) >= 2).rename("pulse")
-    for data in [pulse, read("GLU_L")[["LBXGLU", "WTSAF2YR"]], read("BMX_L")[["BMXWT"]]]:
+    for data in [pulse, sbp, read("GLU_L")[["LBXGLU", "WTSAF2YR"]], read("BMX_L")[["BMXWT"]]]:
         frame = frame.join(data, how="left", validate="one_to_one")
     result = []
     for lo in (18, 30, 40, 50, 60, 70):
         block = frame.loc[frame["RIDAGEYR"].between(lo, 80 if lo == 70 else max(29, lo + 9))]
         result.append(
-            dict(
-                age=lo,
-                hr=weighted_summary(block, "pulse", "WTMEC2YR"),
-                glucose=weighted_summary(block, "LBXGLU", "WTSAF2YR"),
-                mass=weighted_summary(block, "BMXWT", "WTMEC2YR"),
-            )
+            {
+                "age": lo,
+                "hr": weighted_summary(block, "pulse", "WTMEC2YR"),
+                "sbp": weighted_summary(block, "sbp", "WTMEC2YR"),
+                "glucose": weighted_summary(block, "LBXGLU", "WTSAF2YR"),
+                "mass": weighted_summary(block, "BMXWT", "WTMEC2YR"),
+            }
         )
     return result
 

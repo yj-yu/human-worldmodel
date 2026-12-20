@@ -76,6 +76,7 @@
     glucose: pair('혈당', 'Glucose'),
     breaths: pair('호흡수', 'Breathing rate'),
     flow: pair('심박출량', 'Cardiac output'),
+    sbp: pair('걷기 수축기압', 'Walking SBP'),
     stroke: pair('1회 박출량', 'Stroke volume'),
     o2Pulse: pair('산소맥', 'Oxygen pulse'),
     flowGain: pair('산소 섭취에 따른 심박출량 기울기', 'Cardiac output vs oxygen slope'),
@@ -142,6 +143,10 @@
       '심장이 1분 동안 내보내는 혈액량의 근사값입니다. 국소 혈류는 추정하지 않습니다.',
       'Approximate blood volume pumped per minute. Regional flow is unknown.',
     ),
+    sbp: pair(
+      '안정 시 수축기압에 걷기의 영향만 더합니다. 다른 운동·커피·온도·스트레스의 혈압 효과는 제외됩니다. 18–49세의 8분 걷기와 2분 능동 회복 밖은 외삽입니다.',
+      'Seated systolic pressure plus the walking response only. Excludes effects of other exercise, caffeine, temperature and stress. Extrapolated beyond ages 18–49, eight minutes of walking and two of active recovery.',
+    ),
     stroke: pair(
       '심박출량을 심박수로 나눈 1회당 혈액량입니다. 심장 초음파 측정과 오차가 다를 수 있습니다.',
       'Blood per beat derived from cardiac output and heart rate. It can differ from echocardiography.',
@@ -200,6 +205,7 @@
     hr: '#ff8294',
     glucose: '#fab878',
     flow: '#ad9af9',
+    sbp: '#ffad83',
     stroke: '#fc90a9',
     o2Pulse: '#74cde7',
     breaths: '#5cd9ce',
@@ -223,6 +229,7 @@
     'oxygen',
     'stroke',
     'o2Pulse',
+    'sbp',
     'energy',
     'water',
     'insulin',
@@ -241,6 +248,7 @@
     flow: 8,
     stroke: 35,
     o2Pulse: 12,
+    sbp: 50,
     oxygen: 22,
     energy: 280,
     water: 430,
@@ -260,6 +268,7 @@
     flow: 7,
     stroke: 6,
     o2Pulse: 7,
+    sbp: 7,
     oxygen: 1,
     energy: 1,
     water: 0,
@@ -300,8 +309,7 @@
   }
   // The side-by-side readout must add up at the precision shown. Keep
   // tenths even for vitals displayed in whole units on the compact cards.
-  function pairedValues(key, before, after) {
-    const digits = Math.max(1, D.metrics[key][1]);
+  function pairedValues(key, before, after, digits = Math.max(1, D.metrics[key][1])) {
     const a = Number(before.toFixed(digits)),
       b = Number(after.toFixed(digits));
     return { before: value(key, a, digits), after: value(key, b, digits), delta: difference(key, b - a, digits) };

@@ -113,7 +113,7 @@ def predictions(x):
       const read=trace=>[2,5,8,9,10].map(t=>trace[t]);
       const staticRule=test.concat(test[3]).map(b=>rest+10*(D.demand(b)/3.5-1));
       const abrupt=D.walkingPressure(rest,test.slice(0,3),10);
-      return [read(full), read(flat), staticRule, read(abrupt),D.afterWarmup(full,warm)];
+      return [read(full), read(flat), staticRule, read(abrupt),D.afterWarmup(full,warm),Array.from(full)];
     });
     process.stdout.write(JSON.stringify(result));
     """
@@ -128,7 +128,7 @@ def predictions(x):
     out = json.loads(result.stdout)
     return {
         name: np.array([r[i] for r in out])
-        for i, name in enumerate(("model", "flat", "ten", "stop", "adjusted"))
+        for i, name in enumerate(("model", "flat", "ten", "stop", "adjusted", "series"))
     }
 
 
@@ -218,6 +218,64 @@ def evaluate(x):
         },
         "groups": groups,
     }
+
+
+def framingham():
+    """Secondary check at the published group means (Spartano et al. 2016).
+
+    Two visits, same cohort. Do not pool participants with NHANES or infer
+    individual errors. No settings were reported for the brief lead-in.
+    """
+    script = """
+    require(process.argv[1]);
+    const D=globalThis.HWMStudio.Dynamics;
+    const step=(at,mph,grade)=>D.makeEvent("walk",at,{amount:mph*1.609344,duration:3,grade});
+    const protocol=[step(0,1.7,10),step(3,2.5,12)];
+    const values=[114,121].map(rest=>{
+      const y=D.walkingPressure(rest,protocol,6);
+      // Halfway through stage 2. The target is constant from minute 3 to 6.
+      return y[4]+(y[5]-y[4])*Math.expm1(-.5/1.25)/Math.expm1(-1/1.25);
+    });
+    process.stdout.write(JSON.stringify(values));
+    """
+    out = subprocess.run(
+        ["node", "-e", script, str(tm.DYNAMICS)], capture_output=True, text=True, check=True
+    )
+    return [
+        round(predicted - observed, 2)
+        for predicted, observed in zip(json.loads(out.stdout), [151, 163], strict=True)
+    ]
+
+
+def public_summary(directory):
+    """Holdout groups have at least 40 matched recovery records per workload."""
+    frame = data(directory, ["_C"])
+    scored = evaluate(frame)
+    scored["framinghamDifferences"] = framingham()
+    x = frame[frame[SBP].gt(0).all(axis=1) & with_recovery(frame)].reset_index(
+        drop=True
+    )
+    fitted = predictions(x)["series"]
+    result = []
+    for settings, g in x.groupby(tm.SPEED + tm.GRADE):
+        if len(g) < 40:
+            continue
+        obs = g[["sbp"] + SBP + COOL].to_numpy()
+        series = fitted[g.index]
+        error = abs(series[:, [0, 2, 5, 8, 9, 10]] - obs)
+        result.append(
+            {
+                "n": len(g),
+                "speed": [round(float(z), 6) for z in settings[:3]],
+                "grade": [float(z) for z in settings[3:]],
+                "mean": obs.mean(0).round(2).tolist(),
+                "sd": obs.std(0, ddof=1).round(2).tolist(),
+                "predicted": series.mean(0).round(2).tolist(),
+                "mae": error.mean(0).round(2).tolist(),
+            }
+        )
+    scored["protocols"] = sorted(result, key=lambda g: g["grade"][-1])
+    return scored
 
 
 if __name__ == "__main__":

@@ -355,7 +355,7 @@ def test_whole_body_before_optional_downloads_with_mobile_layers_and_atlas_retur
     assert info["active"] and info["parts"] > 2100 and info["frames"] > 0
     assert info["minute"] == 45 and info["model"] == "idle"
     assert page.locator("#w-pins button:visible").count() == 4
-    assert page.locator("#w-list .w-metric").count() == 17
+    assert page.locator("#w-list .w-metric").count() == 18
     page.click('[data-w=tab-layers]:visible')
     assert page.locator("[data-opacity]").count() == 8
     assert page.evaluate("""() => document.querySelector('#w-surface').getBoundingClientRect().bottom
@@ -628,7 +628,8 @@ def test_peak_report_and_single_event_counterfactual_work_offline(staged_page):
     assert page.locator(".w-brief-button time").count() == 2
     click("report")
     times = page.locator(".w-impact time").all_inner_texts()
-    assert len(times) == 14
+    assert len(times) == 15
+    assert page.locator("[data-w=report-go-sbp]").count() == 1
     assert page.locator("[data-w=report-go-sweatRate]").count() == 1
     assert page.locator("[data-w=report-go-o2Pulse]").count() == 1
     assert page.locator("[data-w=report-go-stroke]").count() == 1
@@ -658,7 +659,7 @@ def test_peak_report_and_single_event_counterfactual_work_offline(staged_page):
     click("tab-results")
     click("report")
     assert page.locator(".w-impact").count() == 0
-    assert "0/17" in page.inner_text(".w-report-title")
+    assert "0/18" in page.inner_text(".w-report-title")
     click("omit-0")
     click("tab-entry")
     assert "5.5" in page.inner_text("#w-reference")
@@ -856,7 +857,7 @@ def test_profile_reference_bins_are_optional_and_age_matched(staged_page):
     assert page.input_value('input[type=range][data-value=fitness]') == "23.9"
     page.click("[data-w=survey-us]")
     assert "70+" in page.inner_text("#w-age-band")
-    assert page.locator("#w-stats .w-distribution:visible").count() == 3
+    assert page.locator("#w-stats .w-distribution:visible").count() == 4
     page.click("[data-w=survey-korea]")
     assert page.locator(".w-dialog-body").evaluate("n => n.scrollWidth <= n.clientWidth + 1")
     page.keyboard.press("Escape")
@@ -1358,3 +1359,52 @@ def test_aorta_comparison_and_single_subject_mri_remain_separate_and_offline(sta
     page.click('[data-w="evidence"]:visible')
     page.click('#w-dialog [data-w="arch-lab"]')
     assert "28.8 ms" in page.inner_text(".ar-arrivals")
+
+
+def test_walking_pressure_scope_profile_protocol_and_error_panel(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def click(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    page.fill("#w-prompt", "경사 4%로 8분 걷고 2분 후 혈압")
+    page.press("#w-prompt", "Enter")
+    assert page.evaluate(diag + ".metric") == "sbp"
+    assert page.evaluate(diag + ".minute") == 10
+    assert page.locator('[data-anchor="FJ2219"]').count() == 1
+    assert "13.2 mmHg" in page.inner_text(".w-bp-note")
+    click("profile")
+    page.fill("#w-val-sbp", "123")
+    click("survey-us")
+    assert "113.3" in page.inner_text("#w-stats")
+    click("profile-save")
+    page.click(".w-right .w-bp-note")
+    assert "161.71" in page.inner_text("#w-studies")
+    assert "15.07" in page.inner_text(".w-study-table")
+    click("study-bp-errors")
+    assert "13.23" in page.inner_text(".w-study")
+    assert "28.61" in page.inner_text(".w-study")
+    assert page.locator('[data-w="study-apply"]').count() == 0
+    click("study-bp-rest")
+    assert "68.08" in page.inner_text(".w-study")
+    page.set_viewport_size({"width": 390, "height": 844})
+    click("study-bp-curve")
+    click("study-bp-group-5")
+    assert "181.93" in page.inner_text(".w-study")
+    assert page.locator("#w-studies").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    click("study-bp-cool")
+    click("study-apply")
+    assert page.evaluate(diag + ".metric") == "sbp"
+    assert page.evaluate(diag + ".minute") == 10
+    assert page.evaluate(diag + ".paired")
+    assert float(page.inner_text("#w-pair-before")) < float(page.inner_text("#w-pair-after"))
+    click("tab-entry")
+    click("undo")
+    assert not page.evaluate(diag + ".paired")

@@ -298,6 +298,7 @@
         {
           levels: lensLayers[l.index],
           effects,
+          arterialOnly: st.metric === 'sbp',
           delta: st.delta,
           focus: st.part?.layer ?? -1,
           part: st.part?.id || 0,
@@ -377,7 +378,8 @@
         [1, 'FJ1433M', 1, 0.044],
       ];
       if (st.metric === 'pressure') pts[0] = [3, 'FJ1833', 0, 0.041];
-      if (metricLayer[st.metric] === 7) pts[3] = [7, 'FJ2103', 1, 0];
+      if (st.metric === 'sbp') pts[3] = [7, 'FJ2219', 1, -0.095];
+      else if (metricLayer[st.metric] === 7) pts[3] = [7, 'FJ3427', 1, -0.1];
       if (metricLayer[st.metric] === 0) pts[3] = [0, null, 1, 0.02];
       const coords = pts.filter(([i]) => st.levels[i] > 0.035);
       const signature = coords.map(([i, part]) => keys[i] + part).join('|');
@@ -473,6 +475,7 @@
         {
           levels: st.levels,
           effects,
+          arterialOnly: st.metric === 'sbp',
           delta: st.delta,
           focus: st.focus,
           part: st.part?.id || 0,

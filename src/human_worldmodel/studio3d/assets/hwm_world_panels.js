@@ -357,6 +357,7 @@
       editPerson = { ...person };
       const labels = {
         hr: t('안정 심박수', 'Resting heart rate'),
+        sbp: t('앉아서 잰 수축기압', 'Seated systolic BP'),
         flow: t('안정 심박출량', 'Resting cardiac output'),
         glucose: t('공복 혈당', 'Fasting glucose'),
         breaths: t('안정 호흡수', 'Resting breaths'),
@@ -490,7 +491,7 @@
       const last = data.age === 18 ? 29 : data.age === 70 ? '' : data.age + 9;
       const age = last ? data.age + '–' + last : data.age + '+';
       $('age-band').textContent = 'NHANES 2021–23 · ' + age + t('세', ' yr');
-      $('stats').innerHTML = ['mass', 'hr', 'glucose']
+      $('stats').innerHTML = ['mass', 'hr', 'glucose', 'sbp']
         .map((k) => {
           const u = D.profile[k].unit,
             v = editPerson[k],
@@ -498,7 +499,7 @@
           const left = Math.min(q[0], v),
             right = Math.max(q[2], v),
             pos = (x) => 6 + (88 * (x - left)) / (right - left);
-          return `<div class="w-distribution"><div class="w-row"><strong>${name(k)} <small>${u}</small></strong><small>n = ${n.toLocaleString('en')}</small></div>
+          return `<div class="w-distribution"><div class="w-row"><strong>${k === 'sbp' ? t('안정 수축기압', 'Seated systolic BP') : name(k)} <small>${u}</small></strong><small>n = ${n.toLocaleString('en')}</small></div>
           <div class="w-percentile"><i style="left:${pos(q[0])}%;width:${pos(q[2]) - pos(q[0])}%"></i><b style="left:${pos(q[1])}%"></b>
           <em style="left:${pos(v)}%" title="${v} ${u}"></em></div>
           <div class="w-row w-qs">${q.map((n, i) => `<span>Q${i + 1} <b>${n}</b></span>`).join('')}</div>
@@ -882,8 +883,8 @@
         } catch {
           error(
             t(
-              '중복과 범위를 확인하세요. minute 0–1440, hr 20–260, glucose 20–600, breaths 2–100, oxygen 1–130, caffeine 0–100, flow 1–50, stroke 10–300, o2Pulse 0.1–65.',
-              'Check duplicates and ranges. Use minute 0–1440, hr 20–260, glucose 20–600, breaths 2–100, oxygen 1–130, caffeine 0–100, flow 1–50, stroke 10–300, o2Pulse 0.1–65.',
+              '중복과 범위를 확인하세요. minute 0–1440, hr 20–260, glucose 20–600, breaths 2–100, oxygen 1–130, caffeine 0–100, flow 1–50, stroke 10–300, o2Pulse 0.1–65, sbp 40–300.',
+              'Check duplicates and ranges. Use minute 0–1440, hr 20–260, glucose 20–600, breaths 2–100, oxygen 1–130, caffeine 0–100, flow 1–50, stroke 10–300, o2Pulse 0.1–65, sbp 40–300.',
             ),
           );
         }

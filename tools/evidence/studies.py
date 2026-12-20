@@ -20,6 +20,7 @@ import gas_exchange
 import heat
 import numpy as np
 import pandas as pd
+import pressure
 import regions
 import transfer
 import treadmill as tm
@@ -80,6 +81,7 @@ def pulse(directory: Path) -> dict:
 def build(args: argparse.Namespace) -> str:
     sections = {
         "treadmill": pulse(args.cvx),
+        "systolic": pressure.public_summary(args.cvx),
         "gas": gas_exchange.evaluate(args.agh),
         "fitness": fitness.healthy_groups(args.korea),
         "heat": heat.evaluate(args.peel),

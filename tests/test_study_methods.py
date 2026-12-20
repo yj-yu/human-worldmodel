@@ -290,3 +290,21 @@ def test_mri_digital_trace_sign_and_missing_points() -> None:
     image[:, 150:170] = 0
     with pytest.raises(ValueError, match="bridge"):
         transit["trace"](image, 0, True, 27)
+
+
+def test_treadmill_pressure_resamples_people_without_splitting_stages(monkeypatch) -> None:
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("pandas")
+    tools = Path(__file__).resolve().parents[1] / "tools/evidence"
+    monkeypatch.syspath_prepend(str(tools))
+    calc = runpy.run_path(str(tools / "pressure.py"))
+    obs = np.array([[125, 160], [133, 168]])
+    result = calc["compare"](obs, obs + [[0, 10], [10, 0]], obs - 8)
+    assert result["mae"] == 5
+    assert result["difference"] == -3
+    assert result["interval"] == [-3, -3]  # both participants improved equally
+    assert result["improved"] == 2
+    with pytest.raises(ValueError, match="Paired stage arrays"):
+        calc["compare"](obs, obs[:, 1:], obs - 8)
+    if shutil.which("node"):
+        assert calc["framingham"]() == [8.75, 2.94]

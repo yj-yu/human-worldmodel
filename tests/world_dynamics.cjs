@@ -710,3 +710,30 @@ testLanguageBoundary().catch((error) => {
   assert.throws(() => D.walkingPressure(115, bouts, 10, NaN), /cost/);
   assert.throws(() => D.afterWarmup(sbp, NaN), /warmup/);
 }
+
+// Walking response is isolated from unsupported pressure effects, including
+// unsupported prompts and uploaded observations.
+{
+  const bouts = [e('walk', 0, { amount: 4.8, duration: 8, grade: 4 })];
+  const lhs = D.plan({ sbp: 115 }, bouts, 10);
+  assert.deepEqual(lhs.data.sbp, D.walkingPressure(115, bouts, 10));
+  assert.deepEqual(D.plan({ sbp: 115 }, [...bouts, e('coffee')], 10).data.sbp, lhs.data.sbp);
+  assert.ok(lhs.data.sbp[8] > lhs.data.sbp[10]);
+  assert.ok(lhs.data.sbp[8] > D.plan({ sbp: 115 }, [{ ...bouts[0], grade: 0 }], 10).data.sbp[8]);
+  assert.throws(() => D.plan({ sbp: 156 }, bouts, 10), /sbp/);
+  assert.deepEqual(D.parseMeasurements('minute,sbp\n8,145'), [{ minute: 8, sbp: 145 }]);
+  assert.throws(() => D.parseMeasurements('minute,sbp\n8,301'), RangeError);
+  assert.equal(D.evaluate(lhs, [{ minute: 8, sbp: lhs.data.sbp[8] + 3 }], 'sbp').mae, 3);
+  matches('경사 4%로 8분 걷고 2분 후 혈압', bouts, 'sbp');
+  assert.equal(parse('경사 4%로 8분 걷고 2분 후 혈압').inspect, 10);
+  assert.equal(parse('walk at 5 km/h for 8 min, blood pressure 2 min later').focus, 'sbp');
+  for (const text of [
+    '커피 마시고 혈압',
+    '걷기 후 이완기압',
+    '고혈압일 때 5분 걷기',
+    'blood pressure after 100 W cycling',
+    'walk 5 min, diastolic BP',
+    'walk with low blood pressure',
+  ])
+    assert.equal(parse(text).ok, false);
+}

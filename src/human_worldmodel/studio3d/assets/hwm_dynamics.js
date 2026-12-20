@@ -16,6 +16,7 @@
     mass: range(40, 160, 72, 'kg', 0.1),
     height: range(130, 220, 170, 'cm', 0.1),
     hr: range(40, 105, 60, 'bpm', 0.1),
+    sbp: range(90, 155, 113.3, 'mmHg', 0.1),
     glucose: range(70, 125, 90, 'mg/dL', 0.1),
     fitness: range(18, 85, 44, 'mL/kg/min', 0.1),
     flow: range(3, 8, 4.8, 'L/min', 0.1),
@@ -61,6 +62,7 @@
   };
   const metrics = {
     hr: ['bpm', 0],
+    sbp: ['mmHg', 0],
     glucose: ['mg/dL', 0],
     breaths: ['/min', 1],
     flow: ['L/min', 1],
@@ -389,9 +391,12 @@
     if (!within(rest, { min: 90, max: 155 })) throw new RangeError('sbp');
     if (!Number.isInteger(n) || n < 1 || n > 1440) throw new RangeError('time');
     if (!(Number.isFinite(cost) && cost > 0)) throw new RangeError('cost');
+    return pressureTrace(rest, check(list), n, cost);
+  }
+  function pressureTrace(rest, list, n, cost) {
     const pressure = new Float64Array(n + 1);
     const drive = new Float64Array(n);
-    for (const e of check(list)) {
+    for (const e of list) {
       if (e.kind !== 'walk') continue;
       if (e.at + e.duration > n) throw new RangeError('time');
       const net = clip((demand(e) / 3.5 - 1) * cost, 0, 10.24);
@@ -536,7 +541,8 @@
     const { mass, hr, fitness, age, flow, breaths } = person;
     const gain = clip(person.flowGain + (v.gainOffset ?? 0), profile.flowGain.min, profile.flowGain.max);
     const data = {};
-    for (const key of metricNames) data[key] = new Float64Array(n + 1);
+    for (const key of metricNames)
+      data[key] = key === 'sbp' ? pressureTrace(person.sbp, list, n, v.cost ?? 1) : new Float64Array(n + 1);
     const flags = new Set();
     const by = (kind) => list.filter((e) => e.kind === kind);
     const meals = by('meal'),
@@ -807,6 +813,7 @@
   // Input bounds catch accidental units. They are not reference intervals.
   const readingLimits = Object.freeze({
     hr: range(20, 260),
+    sbp: range(40, 300),
     glucose: range(20, 600),
     breaths: range(2, 100),
     oxygen: range(1, 130),

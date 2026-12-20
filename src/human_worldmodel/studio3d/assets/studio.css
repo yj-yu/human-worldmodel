@@ -10466,3 +10466,30 @@ html[lang='ko'] .inspect-actions button {
     padding: 3px 0;
   }
 }
+
+/* Scope of the walking-only estimate stays beside the selected value. */
+#hwm-world .w-bp-note {
+  color: #fbc59c;
+  padding: 7px 8px;
+  gap: 5px;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  line-height: 1.45;
+  background: #372a27;
+  border-radius: 8px;
+  font-size: 11px;
+  text-align: left;
+  margin-top: 4px;
+}
+.w-bp-note span {
+  flex: 1;
+  min-width: 0;
+}
+.w-bp-note b {
+  white-space: nowrap;
+  font-weight: 560;
+}
+.w-bp-note svg {
+  flex-shrink: 0;
+}

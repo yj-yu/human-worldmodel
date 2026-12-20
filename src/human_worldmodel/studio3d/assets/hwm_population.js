@@ -2,12 +2,12 @@
 // Survey-weighted quartiles, unweighted n. Context only, no diagnostic thresholds.
 (function (studio) {
   const bands = [
-    {"age": 18, "hr": {"n": 881, "quartiles": [66.0, 73.7, 81.7]}, "glucose": {"n": 438, "quartiles": [90.0, 95.0, 101.0]}, "mass": {"n": 908, "quartiles": [63.0, 75.5, 91.8]}},
-    {"age": 30, "hr": {"n": 868, "quartiles": [64.7, 72.0, 81.0]}, "glucose": {"n": 457, "quartiles": [92.0, 97.0, 102.0]}, "mass": {"n": 897, "quartiles": [70.3, 82.8, 98.4]}},
-    {"age": 40, "hr": {"n": 769, "quartiles": [64.3, 70.7, 79.7]}, "glucose": {"n": 436, "quartiles": [94.0, 100.0, 106.0]}, "mass": {"n": 790, "quartiles": [70.9, 83.4, 100.2]}},
-    {"age": 50, "hr": {"n": 912, "quartiles": [63.3, 70.3, 79.0]}, "glucose": {"n": 490, "quartiles": [95.0, 102.0, 115.0]}, "mass": {"n": 921, "quartiles": [70.1, 83.3, 99.0]}},
-    {"age": 60, "hr": {"n": 1446, "quartiles": [62.0, 69.7, 77.3]}, "glucose": {"n": 815, "quartiles": [97.0, 104.0, 117.0]}, "mass": {"n": 1461, "quartiles": [68.6, 81.1, 95.1]}},
-    {"age": 70, "hr": {"n": 1241, "quartiles": [59.7, 67.0, 75.3]}, "glucose": {"n": 693, "quartiles": [98.0, 107.0, 119.0]}, "mass": {"n": 1271, "quartiles": [64.9, 75.4, 89.4]}}
+    {"age": 18, "hr": {"n": 881, "quartiles": [66.0, 73.7, 81.7]}, "sbp": {"n": 881, "quartiles": [104.3, 111.3, 119.7]}, "glucose": {"n": 438, "quartiles": [90.0, 95.0, 101.0]}, "mass": {"n": 908, "quartiles": [63.0, 75.5, 91.8]}},
+    {"age": 30, "hr": {"n": 868, "quartiles": [64.7, 72.0, 81.0]}, "sbp": {"n": 868, "quartiles": [106.0, 113.3, 122.3]}, "glucose": {"n": 457, "quartiles": [92.0, 97.0, 102.0]}, "mass": {"n": 897, "quartiles": [70.3, 82.8, 98.4]}},
+    {"age": 40, "hr": {"n": 769, "quartiles": [64.3, 70.7, 79.7]}, "sbp": {"n": 769, "quartiles": [109.3, 117.7, 126.0]}, "glucose": {"n": 436, "quartiles": [94.0, 100.0, 106.0]}, "mass": {"n": 790, "quartiles": [70.9, 83.4, 100.2]}},
+    {"age": 50, "hr": {"n": 912, "quartiles": [63.3, 70.3, 79.0]}, "sbp": {"n": 912, "quartiles": [112.3, 122.7, 132.7]}, "glucose": {"n": 490, "quartiles": [95.0, 102.0, 115.0]}, "mass": {"n": 921, "quartiles": [70.1, 83.3, 99.0]}},
+    {"age": 60, "hr": {"n": 1446, "quartiles": [62.0, 69.7, 77.3]}, "sbp": {"n": 1446, "quartiles": [115.3, 125.3, 136.7]}, "glucose": {"n": 815, "quartiles": [97.0, 104.0, 117.0]}, "mass": {"n": 1461, "quartiles": [68.6, 81.1, 95.1]}},
+    {"age": 70, "hr": {"n": 1241, "quartiles": [59.7, 67.0, 75.3]}, "sbp": {"n": 1241, "quartiles": [117.3, 130.0, 143.7]}, "glucose": {"n": 693, "quartiles": [98.0, 107.0, 119.0]}, "mass": {"n": 1271, "quartiles": [64.9, 75.4, 89.4]}}
   ];
   studio.population = (age) => bands.findLast((band) => age >= band.age);
 })(globalThis.HWMStudio ||= {});
