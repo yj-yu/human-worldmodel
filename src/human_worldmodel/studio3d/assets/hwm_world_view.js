@@ -38,6 +38,7 @@
     data: 'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0m0 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0',
     info: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 11v5m0-9v.7',
     cloud: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+    folder: 'M3 19V5q0-1 1-1h6l2 3h8q1 0 1 1v10q0 2-2 2H5q-2 0-2-1zM3 10h18',
     import: 'M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5',
     ai: 'm10 4 1.3 5.3q.3 1.1 1.5 1.4L18 12l-5.2 1.3q-1.2.3-1.5 1.4L10 20l-1.3-5.3q-.3-1.1-1.5-1.4L2 12l5.2-1.3q1.2-.3 1.5-1.4ZM19 3v5m-2.5-2.5h5',
     check: 'M4 12l5 5L20 6',
@@ -402,7 +403,7 @@
         <div class="w-actions">
           ${link('profile', 'profile', t('기준 설정', 'Baseline'))}
           ${link('evidence', 'data', t('공개 데이터', 'Public data'))}
-          ${link('export', 'cloud', t('내보내기', 'Export'))}
+          ${link('export', 'folder', t('저장·열기', 'Files'))}
           ${btn('locale', t('English', '한국어'), ko ? 'EN' : '한', 'w-language')}
         </div>
       </header>

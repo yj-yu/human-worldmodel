@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import base64
+import csv
 import gzip
 import hashlib
+import io
 import json
 import re
 import runpy
@@ -1782,3 +1784,100 @@ def test_timed_meals_compare_study_walks_and_restore_profile_offline(staged_page
     assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
     click("study-apply")
     assert page.evaluate(diag + ".minute") == 0
+
+
+def test_offline_scenario_files_round_trip_profiles_and_preserve_csv(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    page.set_viewport_size({"width": 1360, "height": 820})
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+
+    def click(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+
+    def download(k):
+        with page.expect_download() as info:
+            click(k)
+        return info.value.path().read_bytes()
+
+
+    def upload(data):
+        page.set_input_files("#w-scenario-file", {
+            "name": "a.json",
+            "mimeType": "application/json",
+            "buffer": data,
+        })
+
+
+    page.fill("#w-prompt", "탄수화물 75g을 10분 동안 먹고 5분 뒤 시속 5.7km로 30분 걷기")
+    page.press("#w-prompt", "Enter")
+    click("profile")
+    page.fill("#w-val-mass", "62")
+    page.locator("#w-walk-glucose").check()
+    click("profile-compare")
+    assert page.evaluate(diag + ".paired")
+    page.fill("#w-prompt", "SENSITIVE TEXT")
+    before = page.inner_text("#w-events")
+    click("export")
+    assert not page.is_checked("#w-save-profile")
+    schedule = download("scenario-save")
+    template = json.loads(schedule)
+    assert "person" not in template and not template["paired"]
+    assert "referencePerson" not in template
+    assert template["events"][1]["at"] == 15
+    page.check("#w-save-profile")
+    full = download("scenario-save")
+    plan = json.loads(full)
+    assert plan["person"]["walkGlucose"] is True
+    assert plan["person"]["mass"] == 62 and plan["paired"]
+    assert not plan["referencePerson"].get("walkGlucose")
+    assert b"SENSITIVE" not in full and b"SENSITIVE" not in schedule
+    assert "points" not in plan and "points" not in template
+    original = download("csv-download")
+    page.check("#w-csv-delta")
+    extended = download("csv-download")
+    rows = list(csv.DictReader(io.StringIO(extended.decode("utf-8-sig"))))
+    assert len(rows[0]) == 103
+    assert "delta_glucose_mg_per_dL" not in original.decode("utf-8-sig")
+    for i in [0, 20, 30, 45, 120, 180]:
+        row = rows[i]
+        assert abs(float(row["model_glucose_mg_per_dL"]) - float(row["reference_glucose_mg_per_dL"])
+                   - float(row["delta_glucose_mg_per_dL"])) < 0.0002
+    page.keyboard.press("Escape")
+    page.fill("#w-prompt", "커피 100mg")
+    page.press("#w-prompt", "Enter")
+    after = page.inner_text("#w-events")
+    assert before != after
+    click("export")
+    for broken in [b"[]", b" " * 32001, json.dumps(dict(plan, version=99)).encode()]:
+        upload(broken)
+        page.wait_for_selector(".w-form-error:visible")
+        assert page.inner_text("#w-events") == after
+    upload(full)
+    page.wait_for_selector("#w-load-profile")
+    click("scenario-apply")
+    assert page.inner_text("#w-events") == before
+    assert page.evaluate(diag + ".paired")
+    click("export")
+    assert original == download("csv-download")
+    page.keyboard.press("Escape")
+    click("undo")
+    assert page.inner_text("#w-events") == after
+    click("export")
+    upload(schedule)
+    page.wait_for_selector("[data-w=scenario-apply]")
+    assert page.locator("#w-load-profile").count() == 0
+    click("scenario-apply")
+    assert not page.evaluate(diag + ".paired")
+    assert page.inner_text("#w-events") == before
+    click("profile")
+    assert page.input_value("#w-val-mass") == "62"
+    page.keyboard.press("Escape")

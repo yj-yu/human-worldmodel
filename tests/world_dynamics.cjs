@@ -992,3 +992,107 @@ require('../src/human_worldmodel/studio3d/assets/hwm_meal_walk.js');
     }
   }
 }
+
+// Files hold only solver inputs. No internal state keys, observations,
+// or untrusted plan strings may flow through to the UI or the solver.
+require('../src/human_worldmodel/studio3d/assets/hwm_scenario.js');
+{
+  const F = globalThis.HWMStudio.ScenarioFile;
+  const state = {
+    events: [
+      e('meal', 0, { amount: 69.64, protein: 10.5, fiber: 6.25, fat: 7.1, duration: 10 }),
+      e('walk', 15, { duration: 30, amount: 5.688 }),
+      e('coffee', 66, { duration: 20 }),
+    ],
+    metric: 'glucose',
+    start: 1439,
+    minute: 840,
+    shortRun: false,
+    horizon: 840,
+    assumed: [['gi'], ['amount']],
+    pinned: [e('heat', 0, { humidity: 47, air: 0.45 }), e('ergometer', 0, { rpm: 76.5 })],
+    person: D.personOf({
+      thermalSweat: true,
+      walkGlucose: true,
+      cycleReading: { rest: 13.75, active: 18 },
+      walkReading: { speed: 4, slope: 1, pulse: 110 },
+      mass: 61.25,
+    }),
+    pair: true,
+    delta: true,
+    points: [{ minute: 30, glucose: 131.255 }],
+    prompt: 'private draft',
+    camera: {},
+    result: {},
+    history: [{ id: 'abc' }],
+  };
+  const template = F.parse(F.serialize(state));
+  assert.equal(template.person, undefined);
+  assert.deepEqual(template.reference, state.pinned);
+  assert.deepEqual(template.assumptions, [['gi'], ['amount'], []]);
+  const saved = F.serialize(state, true);
+  assert.doesNotMatch(saved, /131\.255|points|draft|history|camera|result/);
+  const both = F.parse(saved),
+    other = D.personOf({ hr: 70 });
+  const restored = F.settings(both, other, true);
+  assert.deepEqual(restored.person, state.person);
+  assert.deepEqual(restored.events, state.events);
+  assert.equal(restored.pair, true);
+  assert.deepEqual(F.settings(both, other, false).person, other);
+  assert.deepEqual(F.settings(template, other, true).person, other);
+  assert.deepEqual(
+    D.plan(state.person, state.events, state.horizon, state.start).data,
+    D.plan(restored.person, restored.events, restored.horizon, restored.start).data,
+  );
+  const paired = { ...state, pinned: null, referencePerson: other };
+  assert.deepEqual(F.settings(F.parse(F.serialize(paired, true)), p, true).referencePerson, other);
+  assert.equal(F.settings(F.parse(F.serialize(paired, true)), p, false).pair, false);
+  assert.equal(F.parse(F.serialize(paired)).paired, false);
+  const short = {
+    ...state,
+    events: [e('walk', 0, { duration: 5 })],
+    pinned: [],
+    assumed: [],
+    shortRun: true,
+    horizon: 0,
+    minute: 18,
+  };
+  assert.equal(F.parse(F.serialize(short)).minute, 18);
+  const reject = (patch) =>
+    assert.throws(() => F.parse(JSON.stringify({ ...both, ...patch })), JSON.stringify(patch));
+  for (const patch of [
+    { version: 1.1 },
+    { format: 'unknown' },
+    { extra: [] },
+    { start: 1440 },
+    { minute: 841 },
+    { minute: 5.5 },
+    { assumptions: [['x']] },
+    { assumptions: [['gi', 'gi'], [], []] },
+    { assumptions: [[], ['<script>'], []] },
+    { referencePerson: other },
+    { paired: 1 },
+    { delta: 'true' },
+    { metric: 'constructor' },
+    { metric: ['glucose'] },
+    { events: [Array(4)] },
+    { events: [{ kind: ['meal'], at: 0, amount: 40, gi: 0.65 }] },
+    { reference: [{ kind: 'meal', amount: 80, at: 0 }] },
+    { reference: [{ ...e('walk'), notes: 'raw text' }] },
+    { reference: [e('walk'), e('cycle')] },
+    { reference: [e('meal', 1440)] },
+    { reference: Array(17).fill(e('meal')) },
+    { reference: [{ ...e('water'), amount: '200' }] },
+    { person: { ...p, tags: 'test' } },
+    { person: { ...p, walkReading: { ...state.person.walkReading, id: 1 } } },
+    { person: { ...p, mass: null } },
+    { person: { ...p, age: 10 } },
+    { shortRun: true },
+    { horizon: 61 },
+  ])
+    reject(patch);
+  assert.throws(() => F.parse(' '.repeat(F.maxBytes + 1)), /size/);
+  assert.throws(() => F.parse('{"__proto__":{},' + saved.slice(1)));
+  assert.throws(() => F.parse(saved.replace('"amount": 69.64', '"amount": 1e888')));
+  assert.throws(() => F.parse(''));
+}

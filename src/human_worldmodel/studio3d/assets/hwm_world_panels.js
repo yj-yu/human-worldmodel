@@ -13,19 +13,22 @@
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
-  function csv(result) {
+  function csv(result, deltas = false) {
     const { current, base, bands } = result;
     const head = ['minute', 'time', 'day'];
     for (const k of metrics) {
       const suffix = '_' + k + '_' + unit(k).replaceAll('/', '_per_').replace('µ', 'u');
       for (const kind of ['model', 'reference', 'sensitivity_min', 'sensitivity_max']) head.push(kind + suffix);
+      if (deltas) head.push('delta' + suffix);
     }
     const lines = [head.join(',')];
     for (let t = 0; t <= current.n; t++) {
       const out = [t, clock(current.start + t), Math.floor((current.start + t) / 1440)];
-      for (const k of metrics)
+      for (const k of metrics) {
         for (const data of [current.data[k], base.data[k], bands[k].low, bands[k].high])
           out.push(data[t].toFixed(4));
+        if (deltas) out.push((current.data[k][t] - base.data[k][t]).toFixed(4));
+      }
       lines.push(out.join(','));
     }
     return new Blob(['\uFEFF', lines.join('\r\n'), '\r\n'], { type: 'text/csv;charset=utf-8' });
@@ -673,6 +676,33 @@
         else a.toast(text);
       }
     }
+    function importReview(plan) {
+      const { events, reference, person, referencePerson, metric, start, minute } = plan;
+      const list = (items) =>
+        items
+          .map(
+            (e, i) =>
+              `<div class="w-review-row">${icon(e.kind)}<b>${l.eventName(e.kind)}</b>
+         <span>${e.kind === 'sleep' ? t('전날', 'Prior') : at(start, e.at)} · ${l.eventLine(e)}${items === events && plan.assumptions[i].length ? ' *' : ''}</span></div>`,
+          )
+          .join('') || `<p>${t('조건 없음 · 휴식', 'No events · rest')}</p>`;
+      return `<div class="w-file-head"><b>${clock(start)} → ${at(start, minute)}</b><span>${name(metric)}</span></div>
+      <div><h3>${t('현재 조건', 'Scenario')} · ${events.length}</h3>${list(events)}
+      ${plan.assumptions.some((g) => g.length) ? `<p>${t('* 입력에서 추정한 값 포함', '* Includes inferred defaults')}</p>` : ''}</div>
+      ${reference ? `<details><summary>${t('고정할 비교 조건', 'Pinned reference')} · ${reference.length}</summary>${list(reference)}</details>` : ''}
+      ${
+        person
+          ? `<div class="w-file-settings">
+        <label><input type="checkbox" id="w-load-profile" checked> ${referencePerson ? t('파일의 두 기준 설정을 함께 적용', 'Apply both profiles from the file') : t('파일에 든 기준 설정 적용', 'Apply the saved profile')}</label>
+        <p>${t('현재 설정 → 파일', 'Current → file')}${referencePerson ? ' B' : ''}<br>${V.profileChanges(st, st.person, person)}</p>
+        ${referencePerson ? `<p>A → B<br>${V.profileChanges(st, referencePerson, person)}</p>` : ''}
+        <small>${t('체크를 풀면 지금 몸에 일정만 적용합니다.', 'Uncheck to keep your current profile and use just the schedule.')}</small>
+      </div>`
+          : `<p>${t('파일에 개인 설정이 없어 이 화면의 기준 설정으로 계산합니다.', 'No profile in the file. The simulator will use your current profile.')}</p>`
+      }
+      <p class="w-notice">${t('지금 일정과 비교 조건을 바꾸고 이 버전의 모형으로 다시 계산합니다. 실행 취소로 복원할 수 있습니다.', 'Replaces the schedule and comparison and reruns this version of the model. You can undo this change.')}
+      ${st.points.length ? t('현재 탭의 측정값은 같은 경과 시간에 남습니다.', 'Readings in this tab stay at their elapsed minutes.') : ''}</p>`;
+    }
     function open(k, data) {
       arg = data;
       if (k === 'graph' || k === 'effects') graph(k);
@@ -754,19 +784,42 @@
           studies.footer(),
           true,
         );
+      } else if (k === 'scenario-preview') {
+        show(
+          k,
+          t('불러올 상황 확인', 'Review saved scenario'),
+          importReview(data),
+          btn('export', t('돌아가기', 'Back'), '', 'w-inline') +
+            ok('scenario-apply', t('적용하고 계산', 'Apply and run')),
+        );
       } else if (k === 'export') {
         show(
           k,
-          t('내보내기', 'Export'),
-          moveButton(
-            'csv-download',
-            'data',
-            t('모의값 CSV', 'Simulation CSV'),
-            t(
-              '분 단위 모의값, 비교 기준, 민감도 범위 · 측정값 제외',
-              'One-minute estimates, reference and sensitivity range. No readings.',
-            ),
-          ) +
+          t('저장·열기', 'Files'),
+          `<section class="w-file-settings">
+          <div class="w-file-head"><b>${t('상황 파일', 'Scenario')} · JSON</b>
+          <span>${t('조건', 'Events')} ${st.events.length} · ${clock(st.start)}</span></div>
+          <p>${t('시간, 입력 조건, 고정한 일정과 선택 지표를 저장합니다. 문장과 측정 CSV는 제외합니다.', 'Save times, events, pinned schedule and selected metric. Prompt text and CSV readings are excluded.')}</p>
+          <label><input type="checkbox" id="w-save-profile"> ${st.referencePerson ? t('두 기준 설정도 저장', 'Include both profiles') : t('기준 설정도 저장', 'Include baseline profile')}</label>
+          <small>${t('선택 시 나이, 체중, 안정 수치, 직접 입력한 보정값과 실험 옵션이 들어갑니다. 파일 공유에 유의하세요.', 'Adds age, mass, baseline values, manual calibration and model options. Share with care.')}</small>
+          <small class="w-file-exclude">${t('선택하지 않으면 파일을 연 기기의 기준 설정으로 계산하므로 수치가 달라질 수 있습니다.', 'If omitted, results use the recipient’s profile and can differ.')}</small>
+          <input type="file" id="w-scenario-file" accept=".json,application/json" hidden>
+          <div class="w-file-actions">
+            ${btn('scenario-save', t('상황 파일 저장', 'Save scenario'), icon('cloud') + t('저장', 'Save'), 'w-primary')}
+            ${btn('scenario-open', t('상황 파일 열기', 'Open scenario'), icon('folder') + t('열기', 'Open'), 'w-inline')}
+          </div>
+          </section>` +
+            `<div class="w-file-csv">` +
+            moveButton(
+              'csv-download',
+              'data',
+              t('모의값 CSV', 'Simulation CSV'),
+              t(
+                '분 단위 모의값, 비교 기준, 민감도 범위 · 측정값 제외',
+                'One-minute estimates, reference and sensitivity range. No readings.',
+              ),
+            ) +
+            `<label><input id="w-csv-delta" type="checkbox"> ${t('지표별 차이 열 추가 · 모의값 − 기준', 'Add differences · scenario − reference')}</label></div>` +
             moveButton(
               'html-download',
               'cube',
@@ -891,7 +944,27 @@
           close();
           a.setTime(num);
         }
-      } else if (k === 'csv-download') save(csv(st.result), 'body-simulation.csv');
+      } else if (active === 'export' && k === 'scenario-save') {
+        try {
+          const include = $('save-profile').checked;
+          const contents = S.ScenarioFile.serialize(st, include);
+          save(
+            new Blob([contents], { type: 'application/json' }),
+            include ? 'body-with-profile.json' : 'body-scenario.json',
+          );
+          error('');
+        } catch {
+          error(
+            t('저장할 수 없습니다. 조건과 시간을 확인하세요.', 'Unable to save. Check event values and times.'),
+          );
+        }
+      } else if (active === 'export' && k === 'scenario-open') $('scenario-file').click();
+      else if (active === 'scenario-preview' && k === 'scenario-apply') {
+        const plan = arg,
+          profiles = !!$('load-profile')?.checked;
+        close();
+        a.restoreScenario(plan, profiles);
+      } else if (k === 'csv-download') save(csv(st.result, !!$('csv-delta')?.checked), 'body-simulation.csv');
       else if (k === 'html-download') {
         close();
         a.exportHtml();
@@ -948,6 +1021,28 @@
       el.value = '';
       if (!file) return;
       if (el.id === 'w-model-file') return modelAction('file', file);
+      if (el.id === 'w-scenario-file') {
+        if (file.size > S.ScenarioFile.maxBytes)
+          return error(t('32 kB 이하인 상황 JSON 파일을 선택하세요.', 'Choose a scenario JSON file up to 32 kB.'));
+        try {
+          el.disabled = true;
+          const plan = S.ScenarioFile.parse(await file.text());
+          if (el.isConnected && active === 'export') open('scenario-preview', plan);
+        } catch (e) {
+          if (el.isConnected)
+            error(
+              e.message === 'version'
+                ? t('지원하지 않는 상황 파일 버전입니다.', 'Unsupported scenario file version.')
+                : t(
+                    '상황 파일의 형식이나 수치가 올바르지 않습니다. 현재 일정은 그대로입니다.',
+                    'Invalid scenario file or values. Your schedule is unchanged.',
+                  ),
+            );
+        } finally {
+          el.disabled = false;
+        }
+        return;
+      }
       if (el.id === 'w-readings-file') {
         if (file.size > 100000) return error(t('100 kB 이하의 CSV를 사용하세요.', 'Use a CSV file up to 100 kB.'));
         try {

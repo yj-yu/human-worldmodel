@@ -858,6 +858,30 @@
           ),
         );
     }
+    function restoreScenario(data, profiles) {
+      const restored = S.ScenarioFile.settings(data, st.person, profiles);
+      remember();
+      message('');
+      Object.assign(st, restored, {
+        example: null,
+        editing: -1,
+        part: null,
+        focus: -1,
+        tall: false,
+        expanded: false,
+      });
+      if (st.pair) st.lens = null;
+      $('append').checked = false;
+      compute();
+      query(host, '.w-left').scrollTop = 0;
+      tab(compact.matches ? 'results' : 'entry');
+      toast(
+        t(
+          '파일의 일정을 적용했습니다. 실행 취소로 이전 상태로 돌아갑니다.',
+          'Schedule loaded. Undo restores the previous scenario.',
+        ),
+      );
+    }
     function applyPlan(plan, example = null) {
       remember();
       message('');
@@ -1440,6 +1464,7 @@
         compute,
         values,
         add,
+        restoreScenario,
         applyPlan,
         changeProfile,
         compareSweat,
