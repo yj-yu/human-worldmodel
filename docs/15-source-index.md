@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 207건 · 논문 158건 · 데이터셋 28건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 4건 · 정정문 8건 · 표준 1건 · 사전 공개 2건
+전체 209건 · 논문 159건 · 데이터셋 29건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 4건 · 정정문 8건 · 표준 1건 · 사전 공개 2건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -79,6 +79,8 @@
 | 2026 · 배경 | Gifford · [NHANES-based, Sex-Specific Reference Values for Systolic Blood Pressure during Moderate-to-Vigorous-Intensity Treadmill Exercise.](https://doi.org/10.1249/mss.0000000000004182) · Med Sci Sports Exerc · [PMID 42841592](https://pubmed.ncbi.nlm.nih.gov/42841592/) · `10.1249/mss.0000000000004182` | NHANES 기반 운동 혈압의 성별 차이를 다룬 초록입니다. |
 | 2025 · 결과 비교 | Bentley · [The effect of body position on cardiovascular, skeletal muscle and ventilatory responses to submaximal cycling.](https://doi.org/10.1113/ep092256) · Exp Physiol · [PMID 39690888](https://pubmed.ncbi.nlm.nih.gov/39690888/) · [PMC11868019](https://pmc.ncbi.nlm.nih.gov/articles/PMC11868019/) · `10.1113/ep092256` | 토론토 연구의 자세 변화에 따른 심박출량과 호흡을 확인합니다. |
 | 2025 · 배경 | Marôco · [Multiethnic norms for blood pressure response to submaximal exercise testing in young-to-middle adulthood and associations with hypertension: The NHANES dataset.](https://doi.org/10.1038/s41371-025-00993-y) · J Hum Hypertens · [PMID 39988582](https://pubmed.ncbi.nlm.nih.gov/39988582/) · `10.1038/s41371-025-00993-y` | 운동 혈압의 인구집단별 차이에 대한 초록을 검토했습니다. |
+| 2024 · 원자료 | Alvarado · [HUPA-UCM Diabetes Dataset](https://doi.org/10.17632/3hbcscwz44.1) · Mendeley Data · `10.17632/3hbcscwz44.1` | 피트비트의 원본 심박과 걸음 수를 5분 단위로 모아 활동 중 심박 예측 구간의 포함률을 검산합니다. |
+| 2024 · 계산 근거 | Hidalgo · [HUPA-UCM diabetes dataset.](https://doi.org/10.1016/j.dib.2024.110559) · Data Brief · [PMID 38948410](https://pubmed.ncbi.nlm.nih.gov/38948410/) · [PMC11214197](https://pmc.ncbi.nlm.nih.gov/articles/PMC11214197/) · `10.1016/j.dib.2024.110559` | 스페인에서 제1형 당뇨병이 있는 25명이 사용한 연속혈당계와 피트비트의 기록입니다. 원본과 보간본의 차이를 확인합니다. |
 | 2024 · 배경 | Leone · [Novel techniques for quantifying oxygen pulse curve characteristics during cardiopulmonary exercise testing in tetralogy of fallot.](https://doi.org/10.1016/j.ijcchd.2024.100539) · Int J Cardiol Congenit Heart Dis · [PMID 39301537](https://pubmed.ncbi.nlm.nih.gov/39301537/) · [PMC11412082](https://pmc.ncbi.nlm.nih.gov/articles/PMC11412082/) · `10.1016/j.ijcchd.2024.100539` | 산소맥 계산과 해석의 한계를 검토합니다. |
 | 2023 · 배경 | Laohachai · [O2 pulse slope correlates with stroke volume during exercise in patients with a Fontan circulation.](https://doi.org/10.1136/openhrt-2023-002324) · Open Heart · [PMID 37935560](https://pubmed.ncbi.nlm.nih.gov/37935560/) · [PMC10632906](https://pmc.ncbi.nlm.nih.gov/articles/PMC10632906/) · `10.1136/openhrt-2023-002324` | 산소맥의 기울기와 박출량의 관련성을 다룹니다. 두 값은 단위가 다릅니다. |
 | 2022 · 배경 | Petek · [Sex-Based Differences in Peak Exercise Blood Pressure Indexed to Oxygen Consumption Among Competitive Athletes.](https://doi.org/10.1016/j.clinthera.2021.10.013) · Clin Ther · [PMID 34819243](https://pubmed.ncbi.nlm.nih.gov/34819243/) · `10.1016/j.clinthera.2021.10.013` | 초록에서 운동 중 혈압 반응의 성별 차이를 확인했습니다. |
@@ -145,7 +147,7 @@
 | 연도 · 활용 | 출처 | 이 프로젝트에서의 쓰임 |
 | --- | --- | --- |
 | 2026 · 원자료 | Cho · [BIG IDEAs Lab Glycemic Variability and Wearable Device Data](https://doi.org/10.13026/aw6y-fc44) · PhysioNet · `10.13026/aw6y-fc44` | 듀크대 식사 일지와 덱스콤을 사용한 외부 시험용 자료입니다. 음식 날짜를 고친 1.1.3판입니다. |
-| 2026 · 원자료 | Šaclová · [Brno University of Technology Continuous Glycaemia, ECG, Activity and Food Intake Database (BUT CGM)](https://doi.org/10.13026/hv8f-3w60) · PhysioNet · `10.13026/hv8f-3w60` | 브르노 공대의 식사 일지와 5분 간격 센서 기록입니다. 식사 성분을 추가했을 때의 예측 오차를 외부에서 시험합니다. |
+| 2026 · 원자료 | Šaclová · [Brno University of Technology Continuous Glycaemia, ECG, Activity and Food Intake Database (BUT CGM)](https://doi.org/10.13026/hv8f-3w60) · PhysioNet · `10.13026/hv8f-3w60` | 식후 혈당 연구에서는 외부 검증, 혈당·심박 공동 예측에서는 학습과 참여자별 교차 검증에 쓰인 브르노 공대 기록입니다. |
 | 2026 · 배경 | Jin · [Supplementary information files for "The association between glucose dynamics and energy intake in young, healthy women" &#91;Publisher article supplementary files&#93;](https://doi.org/10.17028/rd.lboro.33102890.v1) · Loughborough University · `10.17028/rd.lboro.33102890.v1` | 정량 아침 식사 후의 혈당과 에너지 섭취 연구 보충자료입니다. 같은 연구의 기록을 중복 계산하지 않습니다. |
 | 2026 · 배경 | Yıldız · [Postprandial glucose forecasting with a physics-informed neural ODE: code, analysis plans and aggregate results](https://doi.org/10.5281/zenodo.24588241) · Zenodo · `10.5281/zenodo.24588241` | 식후 혈당 예측에 생리 모형과 신경 미분방정식을 결합한 선행 연구의 소프트웨어입니다. |
 | 2026 · 계산 근거 | Jin · [The association between glucose dynamics and energy intake in young, healthy women.](https://doi.org/10.1038/s41430-026-01727-0) · Eur J Clin Nutr · [PMID 41935112](https://pubmed.ncbi.nlm.nih.gov/41935112/) · [PMC13341320](https://pmc.ncbi.nlm.nih.gov/articles/PMC13341320/) · `10.1038/s41430-026-01727-0` | 아침 식사가 끝난 시각이 0분입니다. 식전 기저값과 정맥혈·센서 측정 주기를 구분합니다. |
