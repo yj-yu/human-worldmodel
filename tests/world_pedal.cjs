@@ -22,9 +22,20 @@ for (const file of [
   'reach_rig',
   'pedal_data',
   'pedal_model',
+  'pedal_transfer_data',
+  'pedal_transfer',
   'pedal_rig',
   'pedal_props',
   'dynamics',
+  'food_data',
+  'foods',
+  'session',
+  'prompt',
+  'run_data',
+  'run_model',
+  'run_rig',
+  'run_trial',
+  'pedal_trial',
   'world_stride',
 ])
   require(path.join(assets, 'hwm_' + file + '.js'));
@@ -167,3 +178,135 @@ for (const layers of [Body.anatomy().layers, Body.anatomy(true).layers]) {
   }
   assert.deepEqual(skin.vertices, raw);
 }
+
+const {
+  PedalTrial: F,
+  PedalLearning: L,
+  ScenarioPrompt: { parse },
+  RunTrial: { windowFor },
+} = globalThis.HWMStudio;
+const template = F.example(),
+  refs = F.read('\ufeff' + template.replaceAll('\n', '\r\n'));
+const untouched = L.learn(),
+  personal = L.learn(refs);
+assert.equal(refs.length, 2);
+assert.equal(template.trim().split('\n').length, 721);
+assert.equal(untouched.count, 0);
+assert.equal(personal.count, 2);
+const [header, ...rows] = template.trim().split('\n');
+const single = [header, ...rows.slice(0, 360).reverse()].join('\n');
+assert.deepEqual(F.read(single), refs.slice(0, 1));
+for (const bad of [
+  single.replace('80,210,0,', '80,210,1,'),
+  single.replace('80,210,0,', '80,210,360,'),
+  single.replace('80,210,0,', '80,210,1.5,'),
+  single.replace('80,210,0,', '60,210,0,'),
+  single.replace(/^80,210,0,.+$/m, '80,210,0,1000.01'),
+  single.replace(/^80,210,0,.+$/m, '80,210,0,=1+2'),
+  single.replace(/^80,210,0,.+$/m, '80,210,0,'),
+  single.replaceAll('80,210', '59,210'),
+  single.replaceAll('80,210', '80,262'),
+  template.replace('80,210', '90,210'),
+  template.replace('moment_Nm', 'contact_N'),
+  template + rows[0],
+  single + '\n'.repeat(F.maxSize),
+])
+  assert.throws(() => F.read(bad));
+assert.throws(() => L.learn([refs[0], refs[0]]));
+const m = F.forecast(190.5, 81.7, personal);
+assert.ok(!m.grid && !m.used && m.conditioned && m.delta > 0);
+assert.equal(m.trace.length, 360);
+assert.equal(Math.abs(m.trace[m.peak]), Math.max(...m.trace.map(Math.abs)));
+assert.ok(F.forecast(210, 80, personal).used);
+assert.ok(!F.forecast(210, 80, untouched).used);
+assert.ok(!F.forecast(157, 60, L.learn(refs.slice(0, 1))).used);
+assert.equal(F.forecast(156.999, 60, personal), null);
+assert.equal(F.forecast(157, 59.9, personal), null);
+const exported = (...args) =>
+  F.records(...args)
+    .trim()
+    .split('\n')
+    .slice(1)
+    .map((x) => x.split(','));
+const reversed = L.learn(refs.slice().reverse()).predict(m.watts, m.rpm);
+const out = exported(m.watts, m.rpm, personal, true);
+const outside = exported(156, 60, personal, false);
+const plain = exported(210, 80, untouched, true);
+assert.equal(out.length, 360);
+for (let i = 0; i < 360; i++) {
+  const th = (i * Math.PI) / 180,
+    row = out[i];
+  assert.equal(row.length, 13);
+  near(+row[2], i);
+  near(+row[3], M.leg(1, th).flex);
+  near(+row[4], M.torque(m.watts, m.rpm));
+  near(+row[5], m.baseline(th));
+  near(+row[6], m.other[i]);
+  near(+row[7], m.personal.carry(th));
+  near(+row[8], m.trace[i]);
+  near(+row[8], reversed.adaptive(th));
+  assert.deepEqual(row.slice(9), ['2', '0', '1', '0']);
+  assert.deepEqual(outside[i].slice(5, 9), ['', '', '', '']);
+  assert.deepEqual(plain[i].slice(7), ['', '', '0', '0', '0', '1']);
+}
+const st = { minute: 4, result: { current: world } };
+assert.equal(windowFor(world, 4, 'ergometer').max, 6);
+assert.throws(() => F.branch(st, 180, 78, 2), /unchanged/);
+assert.throws(() => F.branch(st, 180, 77, 7), /window/);
+assert.throws(() => F.branch(st, 210, 80, 3), /ergometer/);
+const test = F.branch(st, 180, 90, 4);
+assert.equal(test.tick, 8);
+assert.equal(test.key, 'oxygen');
+const after = test.preview.after;
+for (const k of Object.keys(D.metrics)) assert.deepEqual(after.data[k].slice(0, 4), world.data[k].slice(0, 4));
+assert.equal(W.sample(after, 4).cadence, 78);
+assert.equal(W.sample(after, 5).cadence, 90);
+assert.equal(W.sample(after, 8).cadence, 90);
+assert.equal(W.sample(after, 9).cadence, 78);
+assert.equal(W.sample(after, 11), null);
+assert.ok(Math.abs(world.data.oxygen[8] - after.data.oxygen[8]) > 0.01);
+assert.equal(world.events.length, 4);
+assert.deepEqual(
+  world.events.slice(-2),
+  after.events.filter((e) => e.at >= 10),
+);
+for (const q of [
+  '페달 실험실',
+  'pedal lab',
+  '3D cycling knee angle at 157 W 60 rpm',
+  '실내 자전거 261W 100rpm 무릎 모멘트',
+  'ergometer knee angle 178.2 watts at 79 rpm',
+]) {
+  const x = parse(q);
+  assert.equal(x.view, 'pedal-lab', q);
+  assert.equal(x.keep, true);
+  assert.deepEqual(x.events, []);
+}
+assert.deepEqual(parse('실내 자전거 261W 100rpm 무릎 모멘트').panel, { side: 1, watts: 261, rpm: 100 });
+assert.equal(parse('3D cycling right knee angle at 157 W 60 rpm').panel.side, 0);
+for (const q of [
+  '10분 걷고 실내 자전거 180W 80rpm으로 15분 왼쪽 무릎 각도',
+  '10 min walk then 15 min indoor cycling 180 W 80 rpm knee angle',
+]) {
+  const plan = parse(q);
+  assert.equal(plan.inspect, 11);
+  assert.equal(plan.view, 'pedal-lab');
+  assert.deepEqual(plan.events[1], { kind: 'ergometer', at: 10, amount: 180, duration: 15, rpm: 80 });
+}
+for (const q of [
+  '실내 자전거 200W 20분 무릎 각도',
+  '실내 자전거 261W 100rpm 10분 무릎 모멘트',
+  '실내 자전거 300W 100rpm 무릎 모멘트',
+  '자전거 150W 90rpm 무릎 다침',
+  'cycling right knee moment',
+  'ergometer internal moment 80rpm knee',
+  'bike knee pain',
+  '페달 실험실 190W 310',
+  '페달 실험실 120rpm',
+  '페달 실험실 200W 100W',
+  'cycling knee force 200W 90rpm',
+])
+  assert.ok(!parse(q).ok, q);
+assert.equal(parse('실내 자전거 180W 80rpm으로 20분').view, undefined);
+assert.equal(parse('running cycle').view, 'run-lab');
+assert.equal(parse('walking cycle').view, 'gait-lab');

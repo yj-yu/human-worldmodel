@@ -117,6 +117,10 @@
         '음식 무게와 탄수화물 양은 다릅니다. 탄수화물 양을 g 단위로 입력하세요.',
         'Specify grams of carbohydrate. Food weight alone is insufficient.',
       ),
+      pedalChannels: t(
+        '페달 실험실은 무릎 각도와 외부 모멘트를 다룹니다. 50~261 W와 50~110 rpm을 입력하세요. 전신 일정은 200 W 이하에서만 가능합니다.',
+        'Explore knee angle and external moment with 50–261 W and 50–110 rpm. A whole-body schedule requires up to 200 W with explicit cadence.',
+      ),
       runChannels: t(
         '평지 달리기의 관절각과 수직·전후 지면 반력을 볼 수 있습니다. 속도 범위는 9~16.2km/h입니다.',
         'Explore joint angles and vertical or fore–aft ground forces for level running at 9–16.2 km/h.',
@@ -851,9 +855,14 @@
         const k = n.dataset.base;
         n.textContent = paired && k === st.metric ? paired.before : value(k, base.data[k][m]);
       }
+      const motion = st.stride && !st.section && S.WorldStride.motionAt(events, m);
       for (const n of host.querySelectorAll('.w-event[data-item]')) {
         const e = events[Number(n.dataset.item)];
-        n.classList.toggle('w-occurs', !!e && m >= e.at && m < e.at + (e.duration || 1));
+        const active =
+          !!e && (motion && D.events[e.kind].exercise ? motion === e : m >= e.at && m < e.at + (e.duration || 1));
+        n.classList.toggle('w-occurs', active);
+        const control = n.querySelector('[data-w^="stride-event-"]');
+        if (control) control.setAttribute('aria-current', motion === e ? 'step' : 'false');
       }
       for (const n of host.querySelectorAll('.w-pin')) {
         n.setAttribute(
@@ -1239,6 +1248,7 @@
       }
       if (
         plan.view === 'run-lab' ||
+        plan.view === 'pedal-lab' ||
         plan.view === 'gait-lab' ||
         plan.view === 'water-lab' ||
         plan.view === 'pathway-lab'
@@ -1312,6 +1322,7 @@
             'sleep-lab',
             'gait-lab',
             'run-lab',
+            'pedal-lab',
             'reach-lab',
             'sensor-lab',
             'rollout-lab',
@@ -2089,7 +2100,7 @@
       // Keep keyboard control after dragging the phase scrubber. Arrow
       // keys still belong to the native range input.
       if (e.target.id === 'w-stride-position' || e.target.id === 'w-reach-position') {
-        if (!['u', 'w', 'g', 'q', 'c', 's', 'l', 'escape'].includes(e.key.toLowerCase())) return;
+        if (!['u', 'w', 'g', 'q', 'e', 'c', 's', 'l', 'escape'].includes(e.key.toLowerCase())) return;
       } else if (e.target.closest?.('input,textarea,select,[contenteditable=true]')) return;
       if (e.key === 'Escape') {
         if (st.lens) {
@@ -2103,7 +2114,7 @@
         } else if (st.part) command('deselect');
         else if (st.section) command('section-off');
         else if (st.reach) command('reach-stop');
-        else if (st.view.zoom !== 1) command('home');
+        else if (st.view.zoom !== 1 && st.view.zoom !== st.stride?.bikeZoom) command('home');
         else if (st.stride) command('stride-stop');
         else if (st.pair) command('pair');
       }

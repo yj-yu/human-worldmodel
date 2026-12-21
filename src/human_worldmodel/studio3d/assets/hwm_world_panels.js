@@ -768,6 +768,12 @@
         show('reach-lab', t('손목 경로 예측', 'Wrist forecast'), S.ReachLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-reach-dialog');
         studyViewer = S.ReachLab.create(dialog, l, a.stageInfo().reach);
+      } else if (k === 'pedal-lab') {
+        show(k, t('페달과 무릎', 'Pedaling and knee moment'), S.PedalLab.markup(l), '', true);
+        dialog.classList.add('w-region-dialog', 'w-pedal-dialog');
+        const pair = a.stageInfo().stride;
+        const sample = pair?.current?.riding ? pair.current : pair?.reference?.riding ? pair.reference : null;
+        studyViewer = S.PedalLab.create(dialog, l, st, data || sample || {});
       } else if (k === 'run-lab') {
         show(k, t('달리기 · 관절과 힘', 'Running · Angles and forces'), S.RunLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-run-dialog');
@@ -985,10 +991,13 @@
       } else if (active === 'reach-lab' && (k === 'arm-example' || k === 'arm-export')) {
         const { blob, name } = studyViewer.records(k === 'arm-example');
         save(blob, name);
+      } else if (active === 'pedal-lab' && (k === 'pedal-template' || k === 'pedal-export')) {
+        const { blob, name } = studyViewer.records(k === 'pedal-template');
+        save(blob, name);
       } else if (active === 'run-lab' && (k === 'run-template' || k === 'run-export')) {
         const { blob, name } = studyViewer.records(k === 'run-template');
         save(blob, name);
-      } else if (active === 'run-lab' && k === 'run-apply') {
+      } else if ((active === 'pedal-lab' && k === 'pedal-apply') || (active === 'run-lab' && k === 'run-apply')) {
         const trial = studyViewer.trial();
         if (trial) {
           close();

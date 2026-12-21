@@ -76,25 +76,38 @@
     return rows.map((r) => r.join(',')).join('\r\n') + '\r\n';
   }
 
-  function windowFor(run, at) {
+  function windowFor(run, at, kind = 'run') {
     const movement = run.events.filter((e) => D.events[e.kind].exercise);
     const active = movement.find((e) => e.at <= at && at < e.at + e.duration);
     const next = Math.min(1440, ...movement.filter((e) => e.at > at).map((e) => e.at));
-    const max = Math.min(next - at, D.maxDuration('run'));
+    const max = Math.min(next - at, D.maxDuration(kind));
     const duration = Math.min(active ? active.at + active.duration - at : 15, max);
     return { active, max, duration };
   }
   function branch(st, speed, duration) {
+    return changeExercise(st, D.makeEvent('run', st.minute, { amount: speed, duration }), 'stepRate');
+  }
+  // Both labs replace just this part of the ongoing exercise. Preserve
+  // earlier activity, the unfinished tail and all unrelated events.
+  function changeExercise(st, target, key) {
     const run = st.result.current,
       at = st.minute;
-    const { active, max } = windowFor(run, at);
+    const { duration } = target;
+    const { active, max } = windowFor(run, at, target.kind);
     if (!Number.isInteger(duration) || duration < 1 || duration > max) throw new RangeError('window');
     const end = at + duration;
-    const events = [D.makeEvent('run', at, { amount: speed, duration })];
+    if (at !== target.at || !D.events[target.kind].exercise) throw new RangeError('window');
+    const events = [target];
     const history = run.events.map((_, i) => st.assumed?.[i] || []);
     const assumptions = [[]];
     const remaining = active ? active.at + active.duration - end : 0;
-    if (active?.kind === 'run' && !active.grade && active.amount === speed && remaining >= 0)
+    if (
+      active?.kind === target.kind &&
+      !active.grade &&
+      active.amount === target.amount &&
+      active.rpm === target.rpm &&
+      remaining >= 0
+    )
       throw new RangeError('unchanged');
     if (remaining > 0) {
       events.push({ ...active, at: end, duration: remaining });
@@ -107,7 +120,7 @@
       history,
       assumptions,
     });
-    return { preview, tick: end, key: 'stepRate' };
+    return { preview, tick: end, key };
   }
-  S.RunTrial = Object.freeze({ read, template, csv, windowFor, branch });
+  S.RunTrial = Object.freeze({ read, template, csv, windowFor, branch, changeExercise });
 })(globalThis);

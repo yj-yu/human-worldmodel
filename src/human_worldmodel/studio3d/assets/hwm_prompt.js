@@ -172,6 +172,35 @@
   }
   const gaitView =
     /걸음걸이|보행로(?:에서|의)?\s*(?:걷|보행|걸음)|(?:걷기?|보행|걸을\s*때)\s*(?:중\s*)?(?:제동|추진)(?:력|하는|할)|\b(?:grf|walking (?:braking|propulsion))\b|보행\s*(?:주기|동작|자세|실험실|3d)|3d\s*(?:보행|걷기?)|걷(?:는|기)\s*(?:모습|동작|자세|애니메이션|3d)|근전도|지면\s*반력|(?:발목|고관절|무릎)\s*(?:각도|굽힘)|\b(?:gait(?: cycle| lab)?|walking (?:cycle|motion|animation)|walk(?:ing)? in 3d|3d walk(?:ing)?|emg|ground reaction forces?|(?:knee|ankle|hip) (?:angles?|flexion))\b/;
+  // Leave ordinary cycling on the world clock. A mechanics query can
+  // open a second laboratory with wider power coverage and no clock edit.
+  function pedalingView(text) {
+    const explicit =
+      /페달(?:링)?\s*(?:동작|운동|실험실|모션|궤적|분석)|\bpedal(?:l?ing)? (?:lab|experiment|mechanics|motion|trajectory)\b/.test(
+        text,
+      );
+    const bike =
+      /자전거|사이클|바이크|에르고미터|에르고메터|페달|\b(?:bik(?:e|ing)|bicycle|cycling|stationary cycle|cycle ergometer|ergometer|pedal(?:l?ing)?)\b/.test(
+        text,
+      );
+    if (
+      !explicit &&
+      (!bike ||
+        !/무릎|모멘트|토크|페달\s*궤적|(?:자전거|사이클|바이크|에르고미터)\s*(?:실험실|동작|모션|자세)|\b(?:knee|torque|crank|pedal motion|cycling (?:lab|mechanics|motion)|bike lab)\b/.test(
+          text,
+        ))
+    )
+      return null;
+    const side = /오른|우측|\bright\b/.test(text) ? 0 : 1;
+    if (
+      /통증|아프|아파|다치|다쳤|다침|손상|찢어|염증|관절\s*힘|접촉력|반력|근전도|저항력|부하량|내부\s*모멘트|internal moment|외전|내전|무릎\s*회전|(?:고관절|발목)\s*각도|서서|\b(?:hurt\w*|pain\w*|force\w*|contact|emg|standing|rotation|abduction|adduction|injur\w*|(?:ankle|hip) angles?)\b/.test(
+        text,
+      )
+    )
+      return false;
+    if (!side && /모멘트|토크|\b(?:torque|moment)\b/.test(text)) return false;
+    return { side };
+  }
   const runAction = new RegExp(actions.find(([kind]) => kind === 'run')[1].source);
   function runningOptions(text, speed, wind) {
     return {
@@ -1167,7 +1196,11 @@
       /먹|마시|한\s*(?:입|모금)|식사|음료|간식|커피|물(?:\s|을|한|잔|\d)|\b(?:eat(?:s|ing)?|drink(?:s|ing)?|bite|sip|meal|coffee|water)\b/.test(
         text,
       );
+    const pedal = pedalingView(text);
+    if (pedal === false) return fail('pedalChannels');
+    if (pedal) text = text.replace(/3d/g, ' ');
     const runningView =
+      !pedal &&
       runAction.test(text) &&
       (gaitView.test(text) ||
         /관절|무릎|고관절|발목|착지|달리기?\s*(?:동작|모션|자세|움직임|실험실|모습|주기)|뛰는\s*(?:모습|자세|동작)|\b(?:knee|ankle|hip|run(?:ning)? (?:motion|pose|animation|lab|mechanics|cycle|forces?)|jogging (?:motion|animation))\b/.test(
@@ -1188,17 +1221,18 @@
     const sleep = sleepView.test(text);
     const renal = renalView.test(text) || renalStudy.test(text);
     const gait =
-      runningView ||
-      gaitView.test(text) ||
-      (/3d/.test(text) &&
-        !ventricle &&
-        !gastric &&
-        !pulmonary &&
-        !sleep &&
-        !renal &&
-        /\bwalk(?:s|ing)?\b|걷|보행|걸어/.test(text));
+      !pedal &&
+      (runningView ||
+        gaitView.test(text) ||
+        (/3d/.test(text) &&
+          !ventricle &&
+          !gastric &&
+          !pulmonary &&
+          !sleep &&
+          !renal &&
+          /\bwalk(?:s|ing)?\b|걷|보행|걸어/.test(text)));
     if (
-      gait &&
+      (gait || pedal) &&
       /절뚝|파행|비정상|이상\s*보행|보행\s*(?:장애|이상)|마비|염좌|부상|재활|골절|관절염|인대|발목.*삐|limp(?:ing)?\b|abnormal|injur|rehab|fracture|arthritis|sprain|parkinson/i.test(
         text,
       )
@@ -1226,7 +1260,7 @@
         .replace(/\bgait cycle\b/g, 'gait')
         .replace(/\bwalking cycle\b/g, 'walking');
     }
-    if ([ventricle, pulmonary, gastric, sleep, gait, renal, pathway].filter(Boolean).length > 1)
+    if ([ventricle, pulmonary, gastric, sleep, gait, pedal, renal, pathway].filter(Boolean).length > 1)
       return fail('alternative');
     if (renal) text = text.replace(/3d/g, ' ');
     if (sleep) text = text.replace(/수면\s*(?:단계|실험실)|\bsleep (?:stages?|lab)\b|3d/g, ' ');
@@ -1271,6 +1305,32 @@
       }
       let start = options.start ?? 480;
       const after = options.after ?? 0;
+      if (
+        pedal &&
+        tokens.every((m) => m.kind === 'cycle') &&
+        values.every((q) => q.type === 'watts' || q.type === 'rpm')
+      ) {
+        if (tokens.length > 1 || new Set(values.map((q) => q.type)).size !== values.length)
+          return fail('alternative');
+        const rest = text.split('');
+        for (const q of values) {
+          for (let i = q.i; i < q.j; i++) rest[i] = ' ';
+          if (q.type === 'watts' && (q.value < 50 || q.value > 261)) return fail('pedalChannels');
+          if (q.type === 'rpm' && (q.value < 50 || q.value > 110)) return fail('rpm');
+          pedal[q.type] = q.value;
+        }
+        if (/\d/.test(rest.join(''))) return fail('quantity');
+        return {
+          ok: true,
+          start,
+          events: [],
+          assumptions: [],
+          view: 'pedal-lab',
+          keep: true,
+          panel: pedal,
+          focus: 'oxygen',
+        };
+      }
       if (renal && !/운동|workout|exercise/.test(text)) {
         const study = renalStudy.test(text);
         if (
@@ -1483,6 +1543,13 @@
         plan.panel = pathway.panel;
         plan.focus =
           events.at(-1).kind === 'void' ? 'voided' : pathway.panel.key === 'bladder' ? 'bladder' : 'glucose';
+      } else if (pedal) {
+        const bout = events.findLast((e) => e.kind === 'ergometer');
+        if (!bout || bout.rpm == null) return fail('pedalChannels');
+        plan.focus = 'oxygen';
+        plan.view = 'pedal-lab';
+        plan.inspect = bout.at + 1;
+        plan.panel = { ...pedal, watts: bout.amount, rpm: bout.rpm };
       } else if (runningView) {
         const bout = events.findLast((e) => e.kind === 'run');
         if (!bout || bout.grade) return fail('runChannels');

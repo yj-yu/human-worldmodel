@@ -6,22 +6,25 @@
   const S = root.HWMStudio,
     R = S.GaitRig;
   const groups = [...S.GaitData.speeds, ...S.WalkwayMotion.speeds];
+  // Physiology samples close a minute. Use the same interval when
+  // identifying the pose and its schedule row, including a changeover.
+  function motionAt(events, minute) {
+    return events?.find(
+      (e) =>
+        minute > e.at &&
+        minute <= e.at + e.duration &&
+        ((e.kind === 'ergometer' && e.rpm) || (['walk', 'run'].includes(e.kind) && !e.grade)),
+    );
+  }
   function sample(run, minute) {
-    const cadence = run?.data.stepRate[minute];
-    if (!(cadence > 0)) {
-      const ride = run?.events.find(
-        (e) => e.kind === 'ergometer' && e.rpm && minute > e.at && minute <= e.at + e.duration,
-      );
-      if (!ride) return null;
-      const { amount: watts, rpm } = ride;
+    const walk = motionAt(run?.events, minute);
+    if (!walk) return null;
+    if (walk.kind === 'ergometer') {
+      const { amount: watts, rpm } = walk;
       return { group: { riding: true, watts, model: S.PedalModel.predict(watts, rpm) }, cadence: rpm };
     }
-    // Data at t describe the preceding minute. Do not animate a slope
-    // with a level-walking template or use a later event by accident.
-    const walk = run.events.find(
-      (e) => ['walk', 'run'].includes(e.kind) && !e.grade && minute > e.at && minute <= e.at + e.duration,
-    );
-    if (!walk) return null;
+    const cadence = run.data.stepRate[minute];
+    if (!(cadence > 0)) return null;
     const speed = walk.amount;
     if (walk.kind === 'run') {
       const wind = S.Dynamics.windAt(run, minute - 1)?.u ?? 0;
@@ -189,7 +192,7 @@
           : t('오른발 보행 주기 위치', 'Right gait cycle position');
         link.hidden = group.riding ? !S.PedalLab : !!group.running && !S.RunLab;
         link.title = link.ariaLabel = group.riding
-          ? t(`페달과 무릎 · ${range}`, `Pedal and knee · ${range}`)
+          ? t(`페달과 무릎 (E) · ${range}`, `Pedal and knee (E) · ${range}`)
           : group.running
             ? t(`달리기 관절과 힘 (Q) · ${range}`, `Running mechanics (Q) · ${range}`)
             : t(`보행 주기와 근전도 (G) · ${range}`, `Gait and EMG (G) · ${range}`);
@@ -262,5 +265,5 @@
       },
     };
   }
-  S.WorldStride = Object.freeze({ markup, create, sample, advance, makePose });
+  S.WorldStride = Object.freeze({ markup, create, sample, motionAt, advance, makePose });
 })(globalThis);

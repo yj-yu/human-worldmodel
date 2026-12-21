@@ -88,6 +88,15 @@
       color: '#ffa66f',
     },
     {
+      id: 'pedal-lab',
+      shortcut: 'E',
+      title: ['페달과 무릎', 'Pedaling'],
+      name: ['페달', 'Pedal'],
+      detail: ['관절각과 모멘트', 'Knee moment'],
+      study: ['관측 보정 · 56명', '56 riders'],
+      color: '#7be2cd',
+    },
+    {
       id: 'arch-lab',
       shortcut: 'A',
       title: ['대동맥궁', 'Aortic arch'],

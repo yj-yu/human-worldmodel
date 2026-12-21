@@ -2015,7 +2015,7 @@ def test_lab_selector_shares_body_time_and_keeps_studies_separate(staged_page):
     page.set_viewport_size({"width": 1360, "height": 800})
     page.keyboard.press("k")
     page.wait_for_selector("#w-labs-time")
-    assert page.locator(".wl-card").count() == 12
+    assert page.locator(".wl-card").count() == 13
     assert page.locator("[data-lab-value]").count() == 6
     assert page.inner_text("#w-labs-now") == "08:45"
     assert "+" in page.inner_text("[data-lab-delta=tidal]")
@@ -2044,6 +2044,7 @@ def test_lab_selector_shares_body_time_and_keeps_studies_separate(staged_page):
         ("reach-lab", "#ar-model"),
         ("gait-lab", "#gt-model"),
         ("run-lab", "#rn-model"),
+        ("pedal-lab", "#pd-model"),
         ("arch-lab", "#w-arch-canvas"),
         ("trial-lab", "#w-lab-canvas"),
         ("regions", "#w-rg-canvas"),
@@ -2055,7 +2056,7 @@ def test_lab_selector_shares_body_time_and_keeps_studies_separate(staged_page):
         assert page.input_value("#w-labs-time") == "45"
     page.locator('#w-labs [data-w="evidence"]').click()
     assert page.locator(".wl-study-index button").count() >= 10
-    assert page.locator(".wl-study button").count() == 12
+    assert page.locator(".wl-study button").count() == 13
     click("study-tab-sbp")
     assert page.get_attribute("[data-w=study-tab-sbp]", "aria-pressed") == "true"
     page.keyboard.press("Escape")
@@ -4305,3 +4306,138 @@ def test_indoor_cycle_uses_the_rpm_clock_and_explicit_setting(staged_page):
     assert state()["stride"]["playing"]
     click("stride-stop")
     assert not state()["shaderErrors"]
+
+
+def test_pedaling_alignment_personal_transfer_and_local_branch(staged_page):
+    page, base, hold, requests = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    seen = len(requests)
+
+    def diag():
+        return page.evaluate("__HWM_STUDIO_API__.world.diagnostics()")
+
+    def click(key):
+        page.locator(f'[data-w="{key}"]:visible').first.click()
+
+    def button(key, i=None):
+        at = f'[data-i="{i}"]' if i is not None else ""
+        return page.locator(f'[data-pd="{key}"]{at}')
+
+    def download(key):
+        with page.expect_download() as d:
+            click(key)
+        return d.value.path().read_bytes()
+
+    def export():
+        return list(csv.DictReader(download("pedal-export").decode().splitlines()))
+
+    def load(raw):
+        page.set_input_files(
+            "#pd-file", {"name": "rider.csv", "mimeType": "text/csv", "buffer": raw}
+        )
+
+    page.set_viewport_size({"width": 1392, "height": 876})
+    page.fill("#w-prompt", "실내 자전거 261W 100rpm 무릎 모멘트")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#pd-model canvas:visible")
+    start = diag()["minute"]
+    assert start == 45
+    assert page.input_value("#pd-watts") == "261"
+    assert page.input_value("#pd-rpm") == "100"
+    assert page.is_disabled("[data-w=pedal-apply]")
+    assert page.inner_text("#pd-time") == "0.600 s"
+    button("pin").click()
+    button("page", 1).click()
+    button("example").click()
+    page.wait_for_selector("#pd-refs input:checked")
+    assert page.locator("#pd-legend span").count() == 3
+    two = export()
+    assert len(two) == 360
+    assert two[10]["references"] == "2"
+    assert two[10]["synthetic_reference"] == "1"
+    assert two[10]["observed_setting"] == "0"
+    assert two[10]["carry_Nm"] != two[10]["adaptive_Nm"]
+    page.uncheck("#pd-ref-1")
+    one = export()
+    assert one[10]["references"] == "1"
+    assert one[10]["adaptive_Nm"] != two[10]["adaptive_Nm"]
+    assert one[10]["display_left_knee_deg"] == two[10]["display_left_knee_deg"]
+    raw = download("pedal-template")
+    assert len(raw.splitlines()) == 721
+    button("clear").click()
+    assert page.is_hidden("#pd-reference")
+    load(raw)
+    page.wait_for_selector("#pd-reference:visible")
+    assert export() == two
+    load(raw.replace(b"80,210,0,", b"80,210,1,"))
+    page.wait_for_function("document.querySelector('#pd-status').textContent.length>0")
+    assert page.is_visible("#pd-reference")
+    assert export() == two
+    page.fill("#pd-watts-n", "210")
+    page.fill("#pd-rpm-n", "80")
+    assert export()[0]["observed_setting"] == "1"
+    page.fill("#pd-watts-n", "120")
+    assert not export()[90]["adaptive_Nm"]
+    assert page.locator("#pd-legend span").count() == 1
+    page.fill("#pd-watts", "180")
+    page.fill("#pd-phase", "90")
+    page.wait_for_function(
+        "document.querySelector('#pd-phase-label').textContent==='90.0°'"
+    )
+    assert page.inner_text("#pd-joint") == "66.8°"
+    button("side", 0).click()
+    page.wait_for_function("document.querySelector('#pd-joint').textContent!=='66.8°'")
+    button("layer", 3).click()
+    button("side-on").click()
+    button("trace").click()
+    assert page.is_hidden(".pd-key")
+    button("play").click()
+    page.wait_for_function(
+        "document.querySelector('#pd-phase-label').textContent!=='90.0°'"
+    )
+    button("peak").click()
+    assert button("play").get_attribute("aria-pressed") == "false"
+    button("page", 2).click()
+    assert "4.137" in page.inner_text("#pd-study")
+    page.set_viewport_size({"width": 320, "height": 568})
+    for tab in [2, 1, 0]:
+        button("page", tab).click()
+        assert page.evaluate(
+            """()=>[...document.querySelectorAll('.w-dialog-body,#pd-lab,.pd-left,.pd-right,.pd-scroll,.pd-dock')].every(e=>e.scrollWidth<=e.clientWidth+1)"""
+        )
+    page.set_viewport_size({"width": 1380, "height": 820})
+    page.fill("#pd-duration-n", "0")
+    assert page.is_disabled("[data-w=pedal-apply]")
+    page.fill("#pd-duration-n", "6")
+    page.wait_for_selector("[data-w=pedal-apply]:enabled")
+    assert diag()["minute"] == start and not diag()["paired"]
+    click("pedal-apply")
+    page.wait_for_selector("#pd-lab", state="detached")
+    assert diag()["minute"] == start + 6 and diag()["paired"]
+    assert diag()["stride"] is None
+    page.keyboard.press("w")
+    page.fill("#w-stride-position", "25")
+    assert diag()["stride"]["current"]["riding"]
+    assert (
+        page.locator(".w-occurs [aria-current=step]").get_attribute("data-w")
+        == "stride-event-2"
+    )
+    assert not page.locator('.w-occurs [data-w="stride-event-3"]').count()
+    assert diag()["stride"]["current"]["moment"] == pytest.approx(-23.742, abs=0.01)
+    click("stride-study")
+    page.wait_for_selector("#pd-model canvas:visible")
+    assert page.input_value("#pd-phase") == "90"
+    assert page.is_hidden("#pd-reference")
+    assert page.inner_text("#pd-value").startswith("-23.74")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#pd-model", state="detached")
+    page.keyboard.press("Escape")
+    assert diag()["stride"] is None
+    assert page.locator('.w-occurs [data-w="stride-event-3"]').count() == 1
+    assert not diag()["shaderErrors"]
+    assert seen == len(requests)

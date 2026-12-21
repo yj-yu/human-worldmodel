@@ -306,15 +306,88 @@
       }
     }
   }
+  // The backdrop is attached to the finite floor in the same camera.
+  // The anatomical angles and crank phase use a single projected pose.
+  function cycleGuides(floor, guide, st, projection, pose) {
+    const { width, height, project, scale } = projection,
+      M = S.PedalModel;
+    const base = size(floor, width, height),
+      ctx = size(guide, width, height);
+    const p = (x, z) => project([x, 0, z]);
+    base.save();
+    for (let i = -12; i <= 12; i++) {
+      path(base, [p(i * 0.14, -2.2), p(i * 0.14, 2.2)], '#6493a42a', 0.65);
+      path(base, [p(-2.2, i * 0.14), p(2.2, i * 0.14)], '#6493a42a', 0.65);
+    }
+    for (const z of [-0.415, 0.46])
+      for (const s of [-1, 1]) {
+        const [x, y] = p(s * 0.226, z),
+          r = scale * 0.16;
+        base.save();
+        base.translate(x, y);
+        base.scale(1, 0.23);
+        const shadow = base.createRadialGradient(0, 0, 1, 0, 0, r);
+        shadow.addColorStop(0, '#000c');
+        shadow.addColorStop(1, '#0000');
+        circle(base, [0, 0], r, shadow);
+        base.restore();
+      }
+    base.restore();
+    if (!st.trace) return;
+    const side = st.side,
+      s = side ? 1 : -1,
+      m = pose.markers[side];
+    const ring = [],
+      ankles = [],
+      knees = [];
+    for (let i = 0; i <= 96; i++) {
+      const q = M.leg(s, (2 * Math.PI * i) / 96);
+      ring.push(project(q.pedal));
+      ankles.push(project(q.ankle));
+      knees.push(project(q.knee));
+    }
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    path(ctx, ring, '#6dc9e5bb', 1.4);
+    ctx.setLineDash([2, 5]);
+    path(ctx, ankles, '#87ffe68f', 1.3);
+    path(ctx, knees, '#ffbd77ac', 1.5);
+    ctx.setLineDash([]);
+    const hip = project(m.hip),
+      knee = project(m.knee),
+      ankle = project(m.ankle),
+      plate = project(m.pedal);
+    path(ctx, [hip, knee, ankle, plate], '#021b22c7', 4);
+    path(ctx, [hip, knee, ankle, plate], '#7debd7db', 1.8);
+    path(ctx, [project(M.shaft), plate], '#b1e4ffdb', 1.6);
+    for (const pt of [plate, hip, ankle]) circle(ctx, pt, 3.25, '#113341', '#9cfff0', 1.4);
+    circle(ctx, knee, 10, '#ffb46938', '#ffc37c88', 0.8);
+    circle(ctx, knee, 4.8, '#291f18', '#ffbf75', 2);
+    // Outline the projected angle without using it for the numeric readout.
+    const from = Math.atan2(hip[1] - knee[1], hip[0] - knee[0]);
+    const to = Math.atan2(ankle[1] - knee[1], ankle[0] - knee[0]);
+    const delta = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+    ctx.beginPath();
+    ctx.arc(knee[0], knee[1], clip(0.098 * scale, 16, 54), from, from + delta, delta < 0);
+    ctx.lineWidth = 1.7;
+    ctx.strokeStyle = '#ffca7f';
+    ctx.stroke();
+  }
   function create(node, st, change, select, signal) {
-    const running = !!st.group.running;
-    const id = running ? '#rn-' : '#gt-';
+    const running = !!st.group.running,
+      riding = !!st.group.riding;
+    const id = riding ? '#pd-' : running ? '#rn-' : '#gt-';
     const stage = node.querySelector(id + 'model'),
       floor = node.querySelector(id + 'belt'),
       guide = node.querySelector(id + 'guide');
-    const body = B.create(stage, { rig: running ? S.ReachRig : R, motionPixels: 157000, pixels: 864000 });
+    const body = B.create(stage, {
+      rig: running || riding ? S.ReachRig : R,
+      motionPixels: 157000,
+      pixels: 864000,
+    });
     stage.dataset.renderer = body.info().backend;
     function initial() {
+      if (riding) return { yaw: 1.19, pitch: -0.156, zoom: 0.9, x: 0, y: -0.025 };
       return {
         yaw: rigAngle(
           st.side,
@@ -329,14 +402,19 @@
     let view = initial(),
       projection;
     function draw(moving) {
-      const base = R.frame(st.group, st.phase);
+      const base = riding ? S.PedalRig.frame(st.phase) : R.frame(st.group, st.phase);
       const pose = running ? S.ReachRig.walk(base) : base;
-      pose.activity = !running && st.mode === 0;
+      pose.activity = !running && !riding && st.mode === 0;
       const levels = presets[st.mode].slice();
       const layers = [0, 1, 1, 2, 0];
       levels[layers[st.mode]] *= st.opacity;
-      projection = body.draw(view, { pose, levels, reveal: false }, moving);
+      projection = body.draw(
+        view,
+        { pose, levels: riding && st.mode === 4 ? B.presets.state : levels, reveal: riding && st.mode === 4 },
+        moving,
+      );
       if (!projection) return;
+      if (riding) return cycleGuides(floor, guide, st, projection, pose);
       treadmill(floor, projection, pose, st.group, st.phase);
       if (running) runningGuides(guide, st, projection, pose);
       else guides(guide, st, projection, pose);
@@ -408,8 +486,8 @@
       if (!pointers.delete(e.pointerId)) return;
       if (!pointers.size && down && !down.moved && !down.pan) {
         const r = stage.getBoundingClientRect();
-        if (running && projection) {
-          const markers = R.frame(st.group, st.phase).markers;
+        if ((running || riding) && projection) {
+          const markers = (riding ? S.PedalRig.frame(st.phase) : R.frame(st.group, st.phase)).markers;
           let closest = 36,
             hit;
           for (const [i, m] of markers.entries())
@@ -422,7 +500,7 @@
               }
             }
           if (hit) select(...hit);
-        } else {
+        } else if (!riding && !running) {
           const part = body.pick(e.clientX - r.left, e.clientY - r.top);
           const index = (st.group.emg.sites || R.parts).indexOf(part?.key);
           if (index >= 0) select(index);

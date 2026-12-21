@@ -58,6 +58,12 @@
     renderer.draw(h.camera(1.07, -0.31, side, side, 1.06), h.state(0));
   } else if (key === 'reach-lab') {
     renderer = S.ReachScene.thumbnail(host, side);
+  } else if (key === 'pedal-lab') {
+    renderer = B.create(host, { rig: S.ReachRig });
+    renderer.draw(
+      { ...B.initialView(), yaw: -1.29, pitch: -0.1, zoom: 1.36, y: 0.298 },
+      { pose: S.PedalRig.frame(11), levels: [0.1, 1, 0.72, 0, 0, 0, 0, 0], reveal: false },
+    );
   } else if (key === 'run-lab') {
     renderer = B.create(host, { rig: S.ReachRig });
     const pose = S.ReachRig.walk(S.WorldStride.makePose({ group: S.RunRig.group(16.2) }, 36));

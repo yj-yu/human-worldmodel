@@ -20,6 +20,7 @@ KEYS = (
     "reach-lab",
     "gait-lab",
     "run-lab",
+    "pedal-lab",
     "arch-lab",
     "trial-lab",
     "regions",
