@@ -848,6 +848,8 @@ The drink model is restricted to an explicitly selected liquid. The default mixe
 
 [Glucose response and action differences](GLUCOSE_TRANSFER.md) restricts how readings update hidden transport. It uses a third visit from the same person to predict differences between two unseen visits.
 
+[What to retain from a previous meal](MEAL_REPEATS.md) learns a shared response scale and food-specific residuals on two public CGM releases. On repeat tests, copying the old responses improved separate meal errors and worsened their difference.
+
 [What reaches a timed urine collection?](COLLECTION.md) checks the frozen model against four additional studies, including two tracer experiments. It separates total glucose mass, sample volume and concentration and derives a bound for glucose paths below threshold.
 
 ### Gastric volume and motion on MRI

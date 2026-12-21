@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 854" width="1120" height="854" role="img" aria-labelledby="rtitle rdesc">
+<title id="rtitle">How much of the first response should the model remember?</title>
+<desc id="rdesc">In three tests, directly copying previous glucose changes reduced error for separate meals but increased error for their difference. Partial adjustments were smaller. The interval for the primary comparison crosses zero.</desc>
+<rect width="1120" height="854" rx="14" fill="#fafcfe"/><g font-family="DejaVu Sans, sans-serif">
+<text x="34.00" y="44" fill="#142d41" font-size="27" font-weight="700" text-anchor="start">How much of the first response should a model remember?</text>
+<text x="34.00" y="76" fill="#52697c" font-size="16" font-weight="400" text-anchor="start">Error change in mg/dL   ·   Lower is better   ·   Each person has equal weight</text>
+<path d="M34.00 97L1086.00 97" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="34.00" y="135" fill="#142d41" font-size="20" font-weight="700" text-anchor="start">A    Predicting the difference between two meals on repeat tests</text>
+<text x="34.00" y="164" fill="#52697c" font-size="15" font-weight="400" text-anchor="start">Paired differences in mean absolute error. Bars span the middle 95% of person resamples.</text>
+<path d="M430.00 204L430.00 536" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="430.00" y="195" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">−4</text>
+<path d="M480.00 204L480.00 536" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="480.00" y="195" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">−2</text>
+<path d="M530.00 204L530.00 536" fill="none" stroke="#52697c" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="530.00" y="195" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">0</text>
+<path d="M580.00 204L580.00 536" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="580.00" y="195" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">2</text>
+<path d="M630.00 204L630.00 536" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="630.00" y="195" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">4</text>
+<path d="M680.00 204L680.00 536" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="680.00" y="195" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">6</text>
+<path d="M730.00 204L730.00 536" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="730.00" y="195" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">8</text>
+<path d="M780.00 204L780.00 536" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="780.00" y="195" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">10</text>
+<path d="M830.00 204L830.00 536" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="830.00" y="195" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">12</text>
+<path d="M880.00 204L880.00 536" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="880.00" y="195" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">14</text>
+<text x="1085.00" y="195" fill="#52697c" font-size="14" font-weight="600" text-anchor="end">Change   [interval]</text>
+<text x="34.00" y="222" fill="#142d41" font-size="16" font-weight="700" text-anchor="start">Seven foods</text>
+<text x="34.00" y="247" fill="#52697c" font-size="14" font-weight="400" text-anchor="start">36 people</text>
+<text x="34.00" y="268" fill="#52697c" font-size="14" font-weight="400" text-anchor="start">278 pairs</text>
+<text x="218.00" y="222" fill="#7550ae" font-size="14" font-weight="600" text-anchor="start">Detail vs scale¹</text>
+<path d="M505.08 217L531.70 217" fill="none" stroke="#7550ae" stroke-width="2" stroke-dasharray="none"/>
+<path d="M505.08 212L505.08 222" fill="none" stroke="#7550ae" stroke-width="1.8" stroke-dasharray="none"/>
+<path d="M531.70 212L531.70 222" fill="none" stroke="#7550ae" stroke-width="1.8" stroke-dasharray="none"/>
+<circle cx="519.18" cy="217" r="5" fill="#7550ae"/>
+<text x="1085.00" y="222" fill="#7550ae" font-size="14" font-weight="600" text-anchor="end">−0.43   [−1.00, +0.07]</text>
+<text x="218.00" y="252" fill="#007267" font-size="14" font-weight="600" text-anchor="start">Shrink vs mean</text>
+<path d="M503.79 247L531.22 247" fill="none" stroke="#007267" stroke-width="2" stroke-dasharray="none"/>
+<path d="M503.79 242L503.79 252" fill="none" stroke="#007267" stroke-width="1.8" stroke-dasharray="none"/>
+<path d="M531.22 242L531.22 252" fill="none" stroke="#007267" stroke-width="1.8" stroke-dasharray="none"/>
+<circle cx="518.22" cy="247" r="5" fill="#007267"/>
+<text x="1085.00" y="252" fill="#007267" font-size="14" font-weight="600" text-anchor="end">−0.47   [−1.05, +0.05]</text>
+<text x="218.00" y="282" fill="#ac4612" font-size="14" font-weight="600" text-anchor="start">Copy vs mean</text>
+<path d="M565.41 277L696.62 277" fill="none" stroke="#ac4612" stroke-width="2" stroke-dasharray="none"/>
+<path d="M565.41 272L565.41 282" fill="none" stroke="#ac4612" stroke-width="1.8" stroke-dasharray="none"/>
+<path d="M696.62 272L696.62 282" fill="none" stroke="#ac4612" stroke-width="1.8" stroke-dasharray="none"/>
+<circle cx="636.10" cy="277" r="5" fill="#ac4612"/>
+<text x="1085.00" y="282" fill="#ac4612" font-size="14" font-weight="600" text-anchor="end">+4.24   [+1.42, +6.66]</text>
+<path d="M34.00 301L1086.00 301" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="34.00" y="334" fill="#142d41" font-size="16" font-weight="700" text-anchor="start">Three breakfasts</text>
+<text x="34.00" y="359" fill="#52697c" font-size="14" font-weight="400" text-anchor="start">16 people</text>
+<text x="34.00" y="380" fill="#52697c" font-size="14" font-weight="400" text-anchor="start">24 pairs</text>
+<text x="218.00" y="334" fill="#7550ae" font-size="14" font-weight="600" text-anchor="start">Detail vs scale¹</text>
+<path d="M429.99 329L534.71 329" fill="none" stroke="#7550ae" stroke-width="2" stroke-dasharray="none"/>
+<path d="M429.99 324L429.99 334" fill="none" stroke="#7550ae" stroke-width="1.8" stroke-dasharray="none"/>
+<path d="M534.71 324L534.71 334" fill="none" stroke="#7550ae" stroke-width="1.8" stroke-dasharray="none"/>
+<circle cx="487.62" cy="329" r="5" fill="#7550ae"/>
+<text x="1085.00" y="334" fill="#7550ae" font-size="14" font-weight="600" text-anchor="end">−1.70   [−4.00, +0.19]</text>
+<text x="218.00" y="364" fill="#007267" font-size="14" font-weight="600" text-anchor="start">Shrink vs mean</text>
+<path d="M427.56 359L537.35 359" fill="none" stroke="#007267" stroke-width="2" stroke-dasharray="none"/>
+<path d="M427.56 354L427.56 364" fill="none" stroke="#007267" stroke-width="1.8" stroke-dasharray="none"/>
+<path d="M537.35 354L537.35 364" fill="none" stroke="#007267" stroke-width="1.8" stroke-dasharray="none"/>
+<circle cx="486.08" cy="359" r="5" fill="#007267"/>
+<text x="1085.00" y="364" fill="#007267" font-size="14" font-weight="600" text-anchor="end">−1.76   [−4.10, +0.29]</text>
+<text x="218.00" y="394" fill="#ac4612" font-size="14" font-weight="600" text-anchor="start">Copy vs mean</text>
+<path d="M496.49 389L642.37 389" fill="none" stroke="#ac4612" stroke-width="2" stroke-dasharray="none"/>
+<path d="M496.49 384L496.49 394" fill="none" stroke="#ac4612" stroke-width="1.8" stroke-dasharray="none"/>
+<path d="M642.37 384L642.37 394" fill="none" stroke="#ac4612" stroke-width="1.8" stroke-dasharray="none"/>
+<circle cx="570.18" cy="389" r="5" fill="#ac4612"/>
+<text x="1085.00" y="394" fill="#ac4612" font-size="14" font-weight="600" text-anchor="end">+1.61   [−1.34, +4.49]</text>
+<path d="M34.00 413L1086.00 413" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="34.00" y="446" fill="#142d41" font-size="16" font-weight="700" text-anchor="start">Rice with preloads</text>
+<text x="34.00" y="471" fill="#52697c" font-size="14" font-weight="400" text-anchor="start">16 people</text>
+<text x="34.00" y="492" fill="#52697c" font-size="14" font-weight="400" text-anchor="start">39 pairs</text>
+<text x="218.00" y="446" fill="#7550ae" font-size="14" font-weight="600" text-anchor="start">Detail vs scale¹</text>
+<path d="M509.80 441L569.91 441" fill="none" stroke="#7550ae" stroke-width="2" stroke-dasharray="none"/>
+<path d="M509.80 436L509.80 446" fill="none" stroke="#7550ae" stroke-width="1.8" stroke-dasharray="none"/>
+<path d="M569.91 436L569.91 446" fill="none" stroke="#7550ae" stroke-width="1.8" stroke-dasharray="none"/>
+<circle cx="539.61" cy="441" r="5" fill="#7550ae"/>
+<text x="1085.00" y="446" fill="#7550ae" font-size="14" font-weight="600" text-anchor="end">+0.38   [−0.81, +1.60]</text>
+<text x="218.00" y="476" fill="#007267" font-size="14" font-weight="600" text-anchor="start">Shrink vs mean</text>
+<path d="M507.24 471L569.44 471" fill="none" stroke="#007267" stroke-width="2" stroke-dasharray="none"/>
+<path d="M507.24 466L507.24 476" fill="none" stroke="#007267" stroke-width="1.8" stroke-dasharray="none"/>
+<path d="M569.44 466L569.44 476" fill="none" stroke="#007267" stroke-width="1.8" stroke-dasharray="none"/>
+<circle cx="537.99" cy="471" r="5" fill="#007267"/>
+<text x="1085.00" y="476" fill="#007267" font-size="14" font-weight="600" text-anchor="end">+0.32   [−0.91, +1.58]</text>
+<text x="218.00" y="506" fill="#ac4612" font-size="14" font-weight="600" text-anchor="start">Copy vs mean</text>
+<path d="M591.31 501L848.24 501" fill="none" stroke="#ac4612" stroke-width="2" stroke-dasharray="none"/>
+<path d="M591.31 496L591.31 506" fill="none" stroke="#ac4612" stroke-width="1.8" stroke-dasharray="none"/>
+<path d="M848.24 496L848.24 506" fill="none" stroke="#ac4612" stroke-width="1.8" stroke-dasharray="none"/>
+<circle cx="722.28" cy="501" r="5" fill="#ac4612"/>
+<text x="1085.00" y="506" fill="#ac4612" font-size="14" font-weight="600" text-anchor="end">+7.69   [+2.45, +12.73]</text>
+<text x="34.00" y="557" fill="#52697c" font-size="14" font-weight="400" text-anchor="start">¹ Adding food-specific detail to the scale model. The first row is the primary comparison.</text>
+<path d="M34.00 575L1086.00 575" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="34.00" y="611" fill="#142d41" font-size="20" font-weight="700" text-anchor="start">B    Copying the first curves can help each level and hurt their difference</text>
+<text x="34.00" y="638" fill="#52697c" font-size="15" font-weight="400" text-anchor="start">Copy minus the condition mean, using identical pairs and time points</text>
+<text x="704.00" y="638" fill="#007267" font-size="14" font-weight="600" text-anchor="start">Meal levels</text>
+<circle cx="690.00" cy="633" r="5" fill="#007267"/>
+<text x="878.00" y="638" fill="#ac4612" font-size="14" font-weight="600" text-anchor="start">Difference</text>
+<circle cx="864.00" cy="633" r="5" fill="#ac4612"/>
+<path d="M259.00 658L259.00 779" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="259.00" y="797" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">−3</text>
+<path d="M325.00 658L325.00 779" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="325.00" y="797" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">−2</text>
+<path d="M391.00 658L391.00 779" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="391.00" y="797" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">−1</text>
+<path d="M457.00 658L457.00 779" fill="none" stroke="#52697c" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="457.00" y="797" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">0</text>
+<path d="M523.00 658L523.00 779" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="523.00" y="797" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">1</text>
+<path d="M589.00 658L589.00 779" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="589.00" y="797" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">2</text>
+<path d="M655.00 658L655.00 779" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="655.00" y="797" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">3</text>
+<path d="M721.00 658L721.00 779" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="721.00" y="797" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">4</text>
+<path d="M787.00 658L787.00 779" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="787.00" y="797" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">5</text>
+<path d="M853.00 658L853.00 779" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="853.00" y="797" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">6</text>
+<path d="M919.00 658L919.00 779" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="919.00" y="797" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">7</text>
+<path d="M985.00 658L985.00 779" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="985.00" y="797" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">8</text>
+<path d="M1051.00 658L1051.00 779" fill="none" stroke="#dbe5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="1051.00" y="797" fill="#52697c" font-size="13" font-weight="400" text-anchor="middle">9</text>
+<text x="34.00" y="681" fill="#142d41" font-size="16" font-weight="600" text-anchor="start">Seven foods</text>
+<path d="M421.74 676L737.11 676" fill="none" stroke="#9eb1c3" stroke-width="2.7" stroke-dasharray="none"/>
+<circle cx="421.74" cy="676" r="6" fill="#007267"/>
+<circle cx="737.11" cy="676" r="6" fill="#ac4612"/>
+<text x="408.74" y="681" fill="#007267" font-size="15" font-weight="700" text-anchor="end">−0.53</text>
+<text x="750.11" y="681" fill="#ac4612" font-size="15" font-weight="700" text-anchor="start">+4.24</text>
+<text x="34.00" y="721" fill="#142d41" font-size="16" font-weight="600" text-anchor="start">Three breakfasts</text>
+<path d="M426.60 716L563.08 716" fill="none" stroke="#9eb1c3" stroke-width="2.7" stroke-dasharray="none"/>
+<circle cx="426.60" cy="716" r="6" fill="#007267"/>
+<circle cx="563.08" cy="716" r="6" fill="#ac4612"/>
+<text x="413.60" y="721" fill="#007267" font-size="15" font-weight="700" text-anchor="end">−0.46</text>
+<text x="576.08" y="721" fill="#ac4612" font-size="15" font-weight="700" text-anchor="start">+1.61</text>
+<text x="34.00" y="761" fill="#142d41" font-size="16" font-weight="600" text-anchor="start">Rice with preloads</text>
+<path d="M314.64 756L964.61 756" fill="none" stroke="#9eb1c3" stroke-width="2.7" stroke-dasharray="none"/>
+<circle cx="314.64" cy="756" r="6" fill="#007267"/>
+<circle cx="964.61" cy="756" r="6" fill="#ac4612"/>
+<text x="301.64" y="761" fill="#007267" font-size="15" font-weight="700" text-anchor="end">−2.16</text>
+<text x="977.61" y="761" fill="#ac4612" font-size="15" font-weight="700" text-anchor="start">+7.69</text>
+<text x="34.00" y="833" fill="#52697c" font-size="14" font-weight="400" text-anchor="start">Wu et al. 2025 and Hall et al. 2018   ·   Replicate 1 to 2   ·   Rice reuses participants from the first study</text>
+</g></svg>
