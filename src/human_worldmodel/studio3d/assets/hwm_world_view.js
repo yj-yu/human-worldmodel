@@ -536,6 +536,8 @@
         <main class="w-stage" aria-label="${t('전신 3D 보기', '3D body view')}">
           <div class="w-field" aria-hidden="true"></div>
           <div class="w-stage-top">
+            ${S.PairOrgans.toggle(t)}
+            <span id="wd-scale" hidden>${t('감소', 'Less')}<i></i>${t('증가', 'More')} · ${t('지표별 척도', 'per metric')}</span>
             ${btn('views', t('레이어 조합 선택', 'Choose layers'), icon('group', 16) + '<span id="w-preset-name"></span>' + icon('down', 13), 'w-preset')}
             <div class="w-switch">
               ${btn('natural', t('해부색', 'Anatomy'))}${btn('difference', t('변화량', 'Changes'))}
@@ -555,6 +557,7 @@
             <svg id="w-leaders" aria-hidden="true"></svg>
             <div id="w-pins"></div>
             ${S.ActionInset.markup(t)}
+            ${S.PairOrgans.markup(t)}
             <div id="w-axis" aria-hidden="true"></div>
             <div id="w-lens" hidden aria-hidden="true"><div id="w-loupe"></div><i></i></div>
           </div>
@@ -568,6 +571,8 @@
               ${tool('pan', t('드래그로 위치 이동', 'Drag to pan'), 'hand')}
               ${tool('turn', t('90° 회전', 'Turn 90°'), 'rotate')}
               ${btn('lens', t('투시 렌즈 (L)', 'Layer lens (L)'), icon('lens') + '<span>' + t('렌즈', 'Lens') + '</span>', 'w-icon w-open-lens')}
+              ${btn('duo-focus', t('지표에 연결된 장기로 확대', 'Frame organs for the selected measurement'), icon('lens') + '<span>' + t('집중', 'Focus') + '</span>', 'w-icon', 'hidden aria-pressed="false"')}
+              ${btn('duo-cut', t('두 방광의 중앙 관상 단면', 'Coronal sections through both bladders'), icon('group') + '<span>' + t('단면', 'Cut') + '</span>', 'w-icon', 'hidden aria-pressed="false"')}
               ${tool('labels', t('수치 표시', 'Show values'), 'tag')}
               ${tool('motion', t('심장과 호흡 동작', 'Heartbeat and breathing'), 'pulse')}
               ${tool('expand', t('화면 확장', 'Expand view'), 'arrow')}

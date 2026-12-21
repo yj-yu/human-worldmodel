@@ -5677,3 +5677,86 @@ def test_memory_day_transfers_only_the_schedule_and_exact_event_time(staged_page
     state = page.evaluate("__HWM_STUDIO_API__.world.diagnostics()")
     assert state["paired"] and not state["shaderErrors"]
     assert "초코파이" in page.inner_text("#w-events")
+
+
+def test_paired_organs_keep_scale_and_sample_through_void_and_pose_changes(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def tap(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    def pair():
+        return page.evaluate(diag + ".organs")
+
+    page.fill(
+        "#w-prompt",
+        "동작 재생 초코파이 2개 먹고 30분 걷기, 물 250mL 마시고 1시간 뒤 소변",
+    )
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#wsq-inset:visible")
+    tap("pair")
+    assert page.is_hidden("#wsq-inset")
+    assert pair() is None
+    tap("pair-organs")
+    page.wait_for_selector("#wd-mesh canvas:visible")
+    assert pair()["columns"] == 2 and pair()["views"]
+    assert pair()["key"] == "stomach"
+    for minute, mode in ((9, 2), (35, 3), (95, 3)):
+        page.fill("#w-position", str(minute))
+        assert pair()["mode"] == mode
+    sample = page.evaluate(diag + ".sequence.current.sample")
+    tap("duo-cut")
+    start = pair()
+    assert start["cut"] and start["focused"] and start["before"]
+    assert start["values"][1] == pytest.approx(176)
+    page.select_option("#wd-key", "percent")
+    pct = pair()
+    assert pct["values"][1] == pytest.approx(start["inventory"][1]["mass"] / 1760)
+    tap("duo-sample")
+    end = pair()
+    assert end["minute"] == 95 and end["scale"] == start["scale"]
+    assert end["inventory"][1]["volume"] == 0 and end["inventory"][1]["shell"] == 40
+    assert end["values"][1] is None and end["delta"] is None
+    assert page.inner_text("#wd-now b") == "—"
+    assert page.evaluate(diag + ".sequence.current.sample") == sample
+    tap("duo-cut")
+    tap("duo-sample")
+    tap("home")
+    tap("natural")
+    box = page.locator("#wd-mesh").bounding_box()
+    page.mouse.click(box["x"] + box["width"] * 0.75, box["y"] + box["height"] * 0.754)
+    assert pair()["selected"] == "FJ3149"
+    assert pair()["key"] == "bladder"
+    tap("turn")
+    assert pair()["angles"]["yaw"] != pct["angles"]["yaw"]
+    tap("duo-route-1")
+    assert pair()["explicit"] == 1 and not pair()["cut"]
+    tap("duo-route-3")
+    for w, h in [(1024, 728), (390, 844), (320, 645), (844, 390), (568, 320)]:
+        page.set_viewport_size({"width": w, "height": h})
+        page.wait_for_function(
+            """()=>{
+          const box=k=>document.querySelector(k).getBoundingClientRect();
+          const panel=box('#wd-panel'), mesh=box('#wd-mesh');
+          return mesh.height>52 && panel.bottom<=box('#w-sequence').top &&
+            mesh.top>=box('#wd-tools').bottom && mesh.top>box('.w-stage-top').bottom &&
+            [...document.querySelectorAll('#wd-tools button,#wd-tools label,#w-camera')].every(n=>
+              n.getBoundingClientRect().left>=0 && n.getBoundingClientRect().right<=innerWidth+1);
+        }""",
+            timeout=7000,
+        )
+    assert not pair()["views"] and not pair()["shaderErrors"]
+    page.keyboard.press("Escape")
+    assert pair() is None and page.evaluate(diag + ".paired")
+    assert page.evaluate(diag + ".sequence.minute") == 95
+    page.keyboard.press("c")
+    assert not page.evaluate(diag + ".paired")

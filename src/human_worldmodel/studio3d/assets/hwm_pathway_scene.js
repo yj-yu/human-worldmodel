@@ -57,9 +57,9 @@
       dy: 0,
     };
   }
-  function camera(position, w, h, mode = 0, labels = true) {
+  function camera(position, w, h, mode = 0, labels = true, target = null) {
     const { yaw, pitch, zoom, dx, dy } = position;
-    const [cx, cy, cz, high, wide] = centers[mode];
+    const [cx, cy, cz, high, wide] = target || centers[mode];
     const margin = labels ? Math.min(125, 0.23 * w) : 10;
     const fit = Math.min(Math.max(100, w - 2 * margin) / wide, (h - 9) / high);
     const view = { yaw, pitch, zoom: (zoom * fit) / Math.min(w / 0.795, h / 1.825), x: 0, y: 0 };

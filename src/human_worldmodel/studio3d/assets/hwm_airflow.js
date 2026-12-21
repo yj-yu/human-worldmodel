@@ -239,7 +239,7 @@
       handle = 0;
     }
     function update(f, current, reference) {
-      if (st.section || !f.width || !f.height) return hide();
+      if (st.section || st.organs || !f.width || !f.height) return hide();
       const wind = (run) => D.windAt(run, st.minute)?.u || 0;
       const fields = st.pair ? [wind(st.result.base), wind(st.result.current)] : [wind(st.result.current)];
       if (!fields.some(Boolean)) return hide();

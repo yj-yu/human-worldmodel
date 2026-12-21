@@ -197,6 +197,7 @@
     return { ...U.shape(build().bladder, volume), coordinates, renalOnly };
   }
   const rig = {
+    nativeHeart: true,
     attributes() {},
     vertex: `
     uniform vec3 uBladder,uPivot;

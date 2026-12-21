@@ -992,11 +992,11 @@
       last = '',
       pulse = -1,
       air = -1;
-    // The two columns share the camera and all geometry attachments. Only
-    // moving tissues need to be rasterized again between their composites.
-    let shownFrame,
-      activeSlot = -1;
-    const shown = [];
+    // Both columns reuse the geometry attachments. Keep the exact camera
+    // of each column as well as its pose for re-picking after a draw.
+    let activeSlot = -1;
+    const shown = [],
+      shownFrame = [];
     function resize(width, height, columns) {
       if (w === width && h === height && gl.canvas.width === width * columns) return;
       w = width;
@@ -1085,7 +1085,7 @@
     function draw(f, s, slot = 0, columns = 1, show = true) {
       let draws = 2; // composite and edge resolve, plus any tissues redrawn below
       resize(f.width, f.height, columns);
-      shownFrame = f;
+      shownFrame[slot] = f;
       shown.length = columns;
       shown[slot] = s;
       activeSlot = slot;
@@ -1179,7 +1179,7 @@
       pick(x, y, slot) {
         // Rebind the requested instant for identification without changing
         // any displayed pixels. A beating heart need not occupy the same IDs.
-        if (slot !== activeSlot) draw(shownFrame, shown[slot], slot, shown.length, false);
+        if (slot !== activeSlot) draw(shownFrame[slot], shown[slot], slot, shown.length, false);
         return composite(x, h - 1 - y);
       },
       software,
@@ -1592,7 +1592,16 @@
           continue;
         }
         const layer = animated ? rig.deform(layers[i], s.pose, s.pump, s.air) : layers[i];
-        projectVertices(layer, scratch, f, animated ? 0 : s.pump, animated ? 0 : s.air, s.plane);
+        // A local shell warp does not articulate the myocardium. Apply
+        // its native contraction once, as in the WebGL vertex program.
+        projectVertices(
+          layer,
+          scratch,
+          f,
+          animated && !rig.nativeHeart ? 0 : s.pump,
+          animated ? 0 : s.air,
+          s.plane,
+        );
         rasterize(layers[i], scratch, w, h, buffers[i]);
       }
       if (animated && s.pose.props) {
@@ -1736,7 +1745,8 @@
           const other = { ...s, ...snapshot.reference };
           other.pump = wave(other.beat);
           other.air = expiration(other.breath, other.tidal);
-          drawCalls += active.draw(f, other, 0, columns) ?? 1;
+          const left = other.camera ? frame(other.camera, w, h) : f;
+          drawCalls += active.draw(left, other, 0, columns) ?? 1;
         }
         drawCalls += active.draw(f, s, columns - 1, columns) ?? 1;
       } catch (err) {

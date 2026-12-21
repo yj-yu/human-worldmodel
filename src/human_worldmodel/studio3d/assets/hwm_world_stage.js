@@ -30,6 +30,7 @@
       focus: -1,
       delta: false,
       pair: false,
+      organs: false,
       referenceBeat: 0,
       referenceBreath: 0.38,
       pan: false,
@@ -181,6 +182,7 @@
       rig,
       fallback: () => actions.toast(t('기본 3D 보기로 전환했습니다.', 'Switched to software 3D.')),
     });
+    const organs = S.PairOrgans.create(host, st, body);
     if (st.motion == null)
       st.motion = !body.info().software && !root.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let cross = null;
@@ -343,6 +345,7 @@
     }
     function status() {
       lensStatus();
+      organs.update();
       host.dataset.section = String(!!st.section);
       $('preset-name').textContent = st.section
         ? sectionLabel(t, st.section.axis)
@@ -517,34 +520,43 @@
       if (fitted?.key && (st.stride || st.reach || st.sequence) && !st.section)
         framePoint(center(fitted, selectedLeft && st.pair ? referencePose : walkPose));
       const quick = coarse || stride.moving() || reach.moving() || sequence.moving();
-      projection = body.draw(
-        st.view,
-        {
-          levels: st.levels,
-          pose: walkPose,
-          effects,
-          arterialOnly: st.metric === 'sbp',
-          delta: st.delta,
-          focus: st.focus,
-          part: st.part?.id || 0,
-          reference: st.pair
-            ? {
-                pose: referencePose,
-                beat: st.referenceBeat,
-                breath: st.referenceBreath,
-                tidal: st.result.base.data.tidal[st.minute],
-                effects: [0, 0, 0, 0, 0, 0, 0, 0],
-              }
-            : null,
-          cut: st.cut,
-          reveal: st.reveal && !st.section,
-          plane: sectionPlane(st.section),
-          beat: st.beat,
-          breath: st.breath,
-          tidal: st.result.current.data.tidal[st.minute],
-        },
-        quick,
-      );
+      const poses = [referencePose, walkPose];
+      const mini = st.organs ? organs.prepare(poses) : null;
+      if (!st.organs || organs.needsBodies(poses, quick)) {
+        projection = body.draw(
+          mini?.cameras[1] ?? st.view,
+          {
+            levels: st.levels,
+            pose: walkPose,
+            effects,
+            arterialOnly: st.metric === 'sbp',
+            delta: st.delta,
+            focus: st.focus,
+            part: st.part?.id || 0,
+            reference: st.pair
+              ? {
+                  pose: referencePose,
+                  camera: mini?.cameras[0],
+                  beat: st.referenceBeat,
+                  breath: st.referenceBreath,
+                  tidal: st.result.base.data.tidal[st.minute],
+                  effects: [0, 0, 0, 0, 0, 0, 0, 0],
+                }
+              : null,
+            cut: st.cut,
+            reveal: st.reveal && !st.section,
+            plane: sectionPlane(st.section),
+            beat: st.beat,
+            breath: st.breath,
+            tidal: st.result.current.data.tidal[st.minute],
+          },
+          quick,
+        );
+      } else if (!mini) {
+        // In narrow comparisons the two organs use all available space.
+        projection = B.frame(st.view, panelWidth(), el.clientHeight);
+      }
+      if (st.organs) organs.render(poses, quick);
       sequence.annotate(projection, body, walkPose);
       airflow.update(projection, walkPose, referencePose);
       renderLens(effects, quick || draggingLens);
@@ -697,7 +709,10 @@
       else if (k.startsWith('section-to-')) st.section.at = Number(k.slice(11));
       aimSection(true);
     }
-    function zoom(factor, x = panelWidth() / 2, y = el.clientHeight / 2) {
+    function zoom(factor, x, y) {
+      if (st.organs) return organs.zoom(factor, x, y);
+      x ??= panelWidth() / 2;
+      y ??= el.clientHeight / 2;
       if (!projection) return;
       const v = st.view,
         k = clip(v.zoom * factor, 0.65, 18) / v.zoom;
@@ -744,6 +759,11 @@
         render();
       }
       if (coarse) move(true);
+      if (st.organs) {
+        const item = organs.pick(x, y);
+        render();
+        return item;
+      }
       const p = inLens(x, y) ? loupe.pick(x - ring.x + ring.d / 2, y - ring.y + ring.d / 2) : body.pick(x, y);
       return choosePart(p);
     }
@@ -759,12 +779,14 @@
       return p;
     }
     function turn(dx, dy) {
+      if (st.organs) return organs.turn(dx, dy);
       const v = st.view;
       v.yaw = (v.yaw + dx) % (Math.PI * 2);
       v.pitch = clip(v.pitch + dy, -1.38, 1.38);
       if (fitted) framePoint(center(fitted, selectedLeft && st.pair ? referencePose : walkPose));
     }
     function pan(dx, dy) {
+      if (st.organs) return organs.pan(dx, dy);
       fitted = null;
       if (!projection) return;
       st.view.x = clip(st.view.x + dx / projection.scale, -1.15, 1.15);
@@ -817,7 +839,10 @@
       }
       const pos = point(e);
       if (lastTap && performance.now() - lastTap.at < 420 && distance(lastTap.pos, pos) < 22) {
-        if (st.section && st.view.zoom > 5) {
+        if (st.organs) {
+          organs.detail(...pos);
+          move(true);
+        } else if (st.section && st.view.zoom > 5) {
           aimSection(true);
           move(true);
         } else if (st.view.zoom > 1.9 && !st.section) reset();
@@ -896,6 +921,11 @@
       st.focus = -1;
     }
     function slider(input) {
+      if (input.id === 'wd-key' && st.organs) {
+        organs.change(input.value);
+        render();
+        return true;
+      }
       if (input.id === 'w-sequence-position') {
         sequence.scrub(input.valueAsNumber);
         actions.values();
@@ -953,6 +983,13 @@
       return true;
     }
     function command(k) {
+      if (st.organs && k === 'duo-sample') actions.play(false);
+      if (organs.command(k)) {
+        lastTap = null;
+        return true;
+      }
+      if (k.startsWith('lens') || k.startsWith('inspect-') || k.startsWith('section-') || k === 'pair')
+        st.organs = false;
       if (k.startsWith('lens') || k.startsWith('inspect-')) lastTap = null;
       if (k === 'sequence') {
         closeSection();
@@ -1140,6 +1177,7 @@
       info: () => ({
         ...body.info(),
         paired: st.pair,
+        organs: organs.info(),
         stride: stride.info(),
         airflow: airflow.info(),
         reach: reach.info(),
@@ -1160,6 +1198,7 @@
         clearTimeout(finishTimer);
         cancelAnimationFrame(lensFrame);
         loupe?.dispose();
+        organs.dispose();
         body.dispose();
       },
     };

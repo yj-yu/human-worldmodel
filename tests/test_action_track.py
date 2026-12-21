@@ -211,3 +211,53 @@ for(const key of ['glucose','hr','oxygen','bladder']){
  assert.deepEqual(I.trace(changed,35,key),history)
 }
 """)
+
+
+def test_paired_organs_align_history_and_do_not_invent_glucose_in_empty_bladder():
+    run(r"""
+for(const file of ['meal_model','pathway','action_inset','world_sequence','pair_organs'])require('./hwm_'+file+'.js')
+const {PairOrgans:O,Pathway:L,Body:B}=HWMStudio
+const m=87, base=plan([e('water',10,{amount:260}),e('void',m,{amount:62})])
+const current=plan([e('meal',5,{amount:111}),e('void',m)])
+const ledgers=[base,current].map(r=>L.ledger(r))
+const before=ledgers.map(l=>O.inventory(l,m,true))
+const after=ledgers.map(l=>O.inventory(l,m,false))
+for(let i=0;i<2;i++){
+ const sample=[base,current][i].samples[0]
+ near(before[i].mass,after[i].mass+sample.mg)
+ near(before[i].volume,after[i].volume+sample.ml)
+ near(before[i].bladder,sample.mgDl)
+ near(before[i].percent,sample.weightVolumePct)
+}
+near(before[0].bladder,after[0].bladder)
+assert.equal(after[1].mass,0)
+assert.equal(after[1].volume,0)
+assert.equal(after[1].shell,40)
+for(const k of ['bladder','percent']){
+ const empty=O.compare(ledgers,m,k,false)
+ assert.equal(empty.sides[1].value,null)
+ assert.equal(empty.sides[1].y,null)
+ assert.equal(empty.delta,null)
+ const next=O.compare(ledgers,m+1,k,false)
+ assert.equal(next.sides[1].d.split('M').length,3)
+ assert.ok(next.sides[1].value>0)
+}
+const changed=L.ledger(plan([...current.events,e('meal',m+1),e('water',m+2)]))
+for(const key of ['volume','mass','bladder','percent','kidney','transit','stomach','intestine','systemic','glucose','hr','output','insulin']){
+ const pair=O.compare(ledgers,m,key,true)
+ assert.equal(pair.first,27)
+ assert.ok(Number.isFinite(pair.delta))
+ assert.deepEqual(pair,O.compare([ledgers[0],changed],m,key,true))
+ for(const {d} of pair.sides)assert.ok(!/NaN|Infinity|undefined/.test(d))
+ const equal=O.compare([ledgers[1],ledgers[1]],m,key,true)
+ assert.deepEqual(equal.sides[0],equal.sides[1])
+ assert.equal(equal.delta,0)
+}
+const track=T.compile(current,base),frame=get(track,m)
+const {cameras,space}=O.miniatures(790,530,[frame.reference,frame.current],[null,null])
+const [a,b]=cameras.map(c=>B.frame(c,395,530))
+assert.equal(a.scale,b.scale)
+assert.deepEqual(a.m,b.m)
+near(b.project([0,1,0])[0]-a.project([0,1,0])[0],395-space)
+assert.equal(O.miniatures(320,215,null,[null,null]),null)
+""")

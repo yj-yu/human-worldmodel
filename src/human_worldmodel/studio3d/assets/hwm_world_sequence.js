@@ -310,5 +310,5 @@
       pose: (base = false) => (state ? scene(base ? state.frame.reference : state.frame.current) : null),
     };
   }
-  S.WorldSequence = Object.freeze({ markup, transport, create });
+  S.WorldSequence = Object.freeze({ markup, transport, create, camera });
 })(globalThis);

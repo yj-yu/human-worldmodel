@@ -2193,6 +2193,10 @@
         if (!['x', 'u', 'w', 'g', 'q', 'e', 'c', 's', 'l', 'escape'].includes(e.key.toLowerCase())) return;
       } else if (e.target.closest?.('input,textarea,select,[contenteditable=true]')) return;
       if (e.key === 'Escape') {
+        if (st.organs) {
+          command('pair-organs');
+          return;
+        }
         if (st.lens) {
           command('lens-close');
           return;
