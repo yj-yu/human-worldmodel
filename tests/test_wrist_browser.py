@@ -186,3 +186,63 @@ def test_reject_invalid_shapes_and_nonphysical_inputs(fixture):
     """,
         fixture,
     )
+
+
+def test_aggregate_export_and_local_js_replay_use_the_same_holdout_contract(
+    fixture, tmp_path, monkeypatch
+):
+    """Pass only history to JS, through the exact CSV format accepted by the UI."""
+    if not shutil.which("node"):
+        pytest.skip("Node is optional")
+    from tools.evidence import wrist_browser_check as audit
+
+    assets, score, d = audit.assets, audit.score, m.d
+    fit = fixture["fit"]
+    rng = np.random.default_rng(170)
+    groups = []
+    for pid in range(6):
+        for visit in range(2):
+            x = d.decode(rng.normal(0, 0.5, (29 + 3 * visit, 4)))
+            x[:, 0] = np.nan
+            groups.append(d.windows(pid, 2 * pid + visit, 0, x))
+    data = d.join(groups)
+    d.save(tmp_path, "exam", data)
+    with pytest.raises(ValueError):
+        audit.relative(data.state[0])
+    assert audit.relative(data.state[1, :12]).endswith("\r\n")
+    pred, bound = {}, {}
+    for k, p in score.POLICIES.items():
+        pred[k], bound[k] = m.predict(data, fit["fit"], **p)
+    summary = {
+        str(h * 5): score.one(data, data.score_mask(h), h, pred, bound)
+        for h in [3, 6, 12]
+    }
+    meta = {"joint-all": {"digest": m.digest(fit["fit"]), "n": fit["fit"]["n"]}}
+    result = {
+        "protocol": d.PROTOCOL,
+        "seed": score.SEED,
+        "draws": score.DRAWS,
+        "weights": m.digest(meta),
+        "exam": {"pulse": summary},
+        "duke": {
+            "quality": {"quality": {"training_windows": fit["fit"]["n"]}},
+            "pulse": {},
+            "meal": {},
+            "joint": {},
+        },
+    }
+    for k, obj in [("fit", fit), ("fits", meta), ("results", score.rounded(result))]:
+        (tmp_path / f"wrist_{k}.json").write_text(json.dumps(obj, allow_nan=False))
+    for key in ["world", "model"]:
+        js = f"hwm_wrist_{key}.js"
+        (tmp_path / js).write_bytes((ASSETS / js).read_bytes())
+    monkeypatch.setattr(assets, "ASSETS", tmp_path)
+    monkeypatch.setattr(assets, "HERE", tmp_path)
+    monkeypatch.setattr(assets, "DEST", tmp_path / "hwm_wrist_data.js")
+    assets.DEST.write_text(assets.render())
+    assert "https:" not in assets.DEST.read_text()
+    audit.replay(tmp_path)
+    meta["joint-all"]["digest"] = "a" * 64
+    (tmp_path / "wrist_fits.json").write_text(json.dumps(meta))
+    with pytest.raises(ValueError, match="Incompatible"):
+        assets.stored()
