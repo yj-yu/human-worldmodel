@@ -1,0 +1,55 @@
+# Can a recurrent model keep a useful body state across days?
+
+[Training plan in Korean](../../docs/35-training-plan.md) · [Original model](ROLLOUT_PROTOCOL.md) · [Earlier chronological replay](REPLAY_PROTOCOL.md)
+
+## Scope and prior information
+
+This is a time-stamped exploratory protocol. It follows earlier analyses of both cohorts including prediction, correction, meal timing, temporal masking and action composition. We have inspected session lengths, eligibility and missingness. The new models have not been trained or scored. There is no unused confirmation cohort. Duke is an out-of-site transport test, previously explored. Avoid any physiological, interventional or individual medical interpretation.
+
+Question. When glucose and pulse arrive in sequence, does carrying learned state plus slow sensor statistics improve the next two hours relative to fitting the same architecture with only two hours of context? A second question is how that gain compares with learning from errors of older forecasts.
+
+## Recordings, visibility and test times
+
+- Reuse the original verified Brno and Duke data, local clocks, five-minute summaries, pulse convention, scaling, grouped folds and eligibility thresholds. Sessions start at the first glucose bin and end at the last. Never connect a participant's separate recordings. All visits for one participant stay in the same fold.
+- For fitting use the original 22,006 Brno origins with complete pairs at 30, 60 and 120 minutes. All earlier bins, including those with no usable forecast target of their own, can update the persistent state. The fit sees only training people. For fold k remove both group k (test) and group (k+1) mod 7 (unused). For deployment and Duke evaluation train separately on all Brno participants.
+- For testing, process **every** five-minute bin and issue on each half hour with both readings in the immediately preceding bin and at least 18 readings per signal in the last 24 bins. Use [the same issuance rule as the previous replay](REPLAY_PROTOCOL.md). No outcome requirement at issuance. Missing or out-of-session outcomes are omitted separately at each signal and horizon. Immediate delivery at the end of the bin is an assumption.
+- Brno has 60 recordings from 56 people and 24,083 eligible issues. Duke has 15 recordings from 15 people and 4,256 issues. The primary stratum begins at 288 elapsed bins (one day) within each session, including the issue at bin 288. This leaves 21,659 and 3,759 issues, respectively, before looking for target availability.
+- In the **main test**, mask all diary inputs and their availability flags across the entire past and future. No action, meal, historical sleep duration, personal identifiers, future sensor readings, or per-session normalization may reach the predictor. The local clock is available throughout. This tests a stream that could operate without an announcement of future behavior. No claim of prospective device validation follows.
+- Also test, on the same eligible issues, (i) available historical diary only, (ii) available past and future diary, released one bin per step. This includes only recorded meals in Duke, where sleep and movement labels are unavailable. No estimated activity from pulse. Future readings remain hidden in both. These are retrospective sensitivities to input availability.
+
+## State and branches
+
+Use the [original 22 inputs and GRU](ROLLOUT_PROTOCOL.md). A signal is held from its latest observed level, with age capped at 24 bins and a fresh flag. Before the first observation use the population center, maximal age and no fresh flag. Every step updates the 32-dimensional GRU. During forecasting add the linear readout to the held level in scaled units. No estimated signal is fed back as a new observation.
+
+For a slow summary, each signal has accumulators (w, u, v), initially zero. At bin end multiply all three by `b = 2^(-1/144)` (12-hour half-life). If the reading exists, let z be its standardized value clipped to [−3, 3] and add `(1, z, z²)`. Expose the two means `u/(w+24)`, two mean squares `v/(w+24)` and two coverages `w/(w+24)` in that order as extra GRU inputs. The fixed 24 shrinks short prefixes toward zero. The moments describe a stream of measurements, with no carry of previous forecasts as measurements. Forecast copies age and decay naturally with no fresh signals. They never update the live observed prefix.
+
+| Fit | Recurrent state and held values at issue | Six extra inputs |
+|---|---|---|
+| Window | Reset and read last 24 bins | Moments from those same bins |
+| Stream | From the start of this recording | Moments from the entire prefix |
+| Window-basic | Reset and read last 24 bins | Absent |
+| Stream-basic | From the start of this recording | Absent |
+
+Initialize the shared GRU connections and readout identically for all four arms using the original module and seed, extra connections at zero. The primary arms have the same parameter count. Also use the fitted Stream **without refitting** but rebuild its state from only the last 24 bins at test. This diagnostic can be affected by the change in input distribution. Compare with hold-last, the original frozen ensemble (Fixed) and its prior-errors-only online ridge adjustment (Linear) from the earlier replay on precisely the same issues. The latter uses no future or past diary. Linear can learn from errors before the day-one boundary. No new fit uses personal correction in its primary estimate.
+
+## Fitting
+
+- Use Python 3.12, CPU PyTorch, one thread per fit, deterministic algorithms, seeds 1701 and 2903. Use AdamW, learning rate 0.003, decay 0.001, gradient norm cap 1 and 16 epochs. No hyperparameter search or checkpoint selection. Report the average of the two predictions. No training on Duke.
+- Order sessions as in `rollout_data.py`. At each epoch reset all states. Scan aligned **elapsed** times in blocks of 48 bins across all training sessions at once, padding only after the end. Fork at every eligible training origin whose last observed bin is in that block. Window fits separately re-encode their 24-bin prefixes. Carry the persistent state between blocks, detached from gradient history. As with truncated backpropagation, carried hidden states during fitting may precede a parameter update. Evaluation starts from scratch at fixed weights. Future branches never affect the encoder except through gradients during training.
+- For each epoch draw a historical visibility policy per session using the seeded NumPy default generator, in order hidden, all, meals-only with probabilities 0.50, 0.25, 0.25. Then draw one policy per training origin, in session and time order, hidden, all, meals-only with probabilities 0.40, 0.40, 0.20 for its future. Apply masks to both values and flags. Keep the draws and order of updates identical across arms. Hiding a channel leaves clock and sensor features untouched.
+- One update per nonempty block. Smooth L1 with transition 1 in standardized units, averaged over observed steps per signal, then signals. Give each origin a weight of `1/(people × origins for that person)`. Multiply the weighted block sum by the number of nonempty blocks in the epoch. Every eligible origin appears once. Use no labels of the evaluation participants in the fit.
+
+## Analysis
+
+1. **Primary**. For Brno issues after at least one day, using no diary, compare Stream minus Window by mean absolute error. For each person average within signal and horizon over available targets, then divide glucose by 20 mg/dL and pulse by 15 bpm and average all six cells (30, 60 and 120 minutes times two signals) equally. Include people with all six estimable cells. Weight people equally. Negative differences favor Stream.
+2. Report all method scores, per-horizon errors in physical units, number of scored observations, people, improvement counts, leave-one-person-out range, both initialization seeds, Stream minus Stream-basic, Stream-basic minus Window-basic, Window minus Window-basic, Stream minus its test reset, Stream minus Fixed and Stream minus Linear. Include the equivalent out-of-site contrasts in Duke. Report the paired difference of the two carry effects with and without extra inputs. A fit-level contrast involves both training and inference.
+3. Additional summaries. Give the main contrast at all times, in the first day, on days 2–3 and on day 4 or later. After day one split by issue at local night (00:00–05:59) versus day. Also compare recent gaps (at least one missing reading in the last six bins, with the required final paired bin) versus no such gap. Report available support and refrain from intervals in groups with fewer than five people.
+4. **Fixed-mask stress test** after day one on the same episodes. Restrict to originally complete paired readings in the last 13 bins. Artificially remove both signals in the final 12 bins and restore the last 0, 1, 3, 6 or 12 paired readings. Keep clock, true outcome and the same prefix before this hour. Use a separate state for each branch. Compare Stream and Window with carrying forward the last visible pair, with the forced issuance clearly separated from normal eligibility. This tests drift and recovery after missing input. It is a replay of artificial loss, with no reason to expect real missingness to be random.
+5. Use percentile limits from 10,000 paired person resamples with `default_rng(26817)` reset for each contrast, holding weights fixed. No correction for secondary comparisons. Report competing changes by signal even if the combined score improves. The records already include device processing and the time of actual delivery is unknown.
+6. Refit in a fresh directory, verify weights and aggregate checksums. Compare an independent implementation of the primary calculations including the whole observed state and future predictions. Test noninterference of future measurements, unavailable diary cells and sibling branches, behavior across midnight and across recording boundaries. Report observed transition counts, stored state sizes and representative latency with its measurement environment. Do not publish raw streams, fitted personal states, individual error tables or single-participant predictions.
+
+No automatic replacement of the current default. A new forecast intended for ordinary use should at least improve on the reset comparator and remain competitive with the online baseline without material losses on either signal or in transport. A research tool may expose all approaches side by side with their limitations.
+
+## Credit
+
+[Brno University of Technology Continuous Glycaemia, ECG, Activity and Food Intake Database 1.0.0](https://doi.org/10.13026/hv8f-3w60), Šaclová and colleagues, PhysioNet, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [BIG IDEAs Lab Glycemic Variability and Wearable Device Data 1.1.3](https://doi.org/10.13026/aw6y-fc44), Cho, Kim, Bent and Dunn, PhysioNet, [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/). See [input changes and reuse](ROLLOUT.md#source-changes-and-reuse). We realign measurements and logs, fit Brno models and compute aggregate prediction errors.
