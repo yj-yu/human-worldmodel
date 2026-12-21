@@ -1,6 +1,6 @@
 # When a shared renal response fails on a new person
 
-[Analysis plan before digitization](https://github.com/yj-yu/human-worldmodel/blob/edaaddc64eb322e994fca3bd5c485f9409126dbf/tools/evidence/RENAL_TIME_PROTOCOL.md) · [All reconstructions](renal_time_results.json) · [Marker coordinates](renal_time_pixels.json) · [Meal and collection limits](COLLECTION.md)
+[Analysis plan before digitization](https://github.com/yj-yu/human-worldmodel/blob/edaaddc64eb322e994fca3bd5c485f9409126dbf/tools/evidence/RENAL_TIME_PROTOCOL.md) · [All reconstructions](renal_time_results.json) · [Marker coordinates](renal_time_pixels.json) · [How far can a shared history fit?](RENAL_HISTORY.md) · [Meal and collection limits](COLLECTION.md)
 
 **The learned response missed the rate of urinary glucose loss in five held-out graphs.** Fitting a transport time on four people and applying it to the fifth gave a mean absolute error of 8.44 mg/min. Ignoring transport time in the fit gave 8.35 mg/min. Predicting zero everywhere gave 5.90 mg/min. The whole-body demo retains its original parameters.
 
