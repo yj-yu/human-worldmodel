@@ -218,3 +218,18 @@ def test_routes_follow_the_two_atlas_regions_with_an_absorption_gap():
         assert.ok(layer.indices.every(k=>k<layer.count));
     }
     """)
+
+
+def test_study_download_is_separate_from_the_current_forecasts():
+    inputs(r"""
+    const scores=I.evidenceCSV();
+    const lines=scores.trim().split('\r\n');
+    assert.equal(lines.length,6);
+    assert.ok(lines.every(l=>l.split(',').length===12));
+    assert.ok(lines[1].startsWith('initial,95,none,30|60|90|120,'));
+    assert.ok(lines[5].startsWith('post_hoc,95,both,60|90|120,'));
+    assert.ok(lines[1].endsWith(',59,5000,10.6084/m9.figshare.24978102.v1'));
+    input.oral[2]=[230,112];
+    assert.ok(I.outputCSV(P.issue(input,2)).includes('60,prior,90'));
+    assert.equal(I.evidenceCSV(),scores);
+    """)

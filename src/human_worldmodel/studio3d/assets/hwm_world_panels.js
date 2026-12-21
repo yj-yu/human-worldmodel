@@ -733,6 +733,11 @@
         show(k, S.WristExplorer.title(t), S.WristExplorer.markup(l), '', true);
         dialog.classList.add('wx-dialog');
         studyViewer = S.WristExplorer.create(dialog, st, data || {});
+      } else if (k === 'prior-lab') {
+        arg = null;
+        show(k, S.PriorView.title(t), S.PriorView.markup(l), '', true);
+        dialog.classList.add('vm-dialog');
+        studyViewer = S.PriorLab.create(dialog, l, data || {}, save);
       } else if (k === 'challenge-lab') {
         arg = null;
         show(k, S.ChallengeView.title(t), S.ChallengeView.markup(l), '', true);

@@ -151,5 +151,45 @@
     }
     return lines.join('\r\n') + '\r\n';
   }
-  S.PriorInput = Object.freeze({ request, defaults, parse, inputCSV, readCSV, outputCSV });
+  function evidenceCSV() {
+    const { fit, report: r } = S.PriorData;
+    const lines = [
+      'analysis,n,current_30min,targets_min,b_fasting_mae_mg_dl,a_prior_mae_mg_dl,change_mg_dl,lo95,hi95,improved,refits,source_doi',
+    ];
+    const p = r.primary;
+    lines.push(
+      [
+        'initial',
+        fit.n,
+        'none',
+        '30|60|90|120',
+        p.pair_mae,
+        p.prior_mae,
+        p.change,
+        ...p.refit95,
+        p.improving,
+        p.replicates,
+        fit.dataset,
+      ].join(','),
+    );
+    for (const [key, row] of Object.entries(r.matched)) {
+      lines.push(
+        [
+          'post_hoc',
+          fit.n,
+          key,
+          r.targets.join('|'),
+          row.mae.fasting,
+          row.mae.prior,
+          row.paired.mean,
+          ...row.paired.refit95,
+          row.paired.negative,
+          p.replicates,
+          fit.dataset,
+        ].join(','),
+      );
+    }
+    return lines.join('\r\n') + '\r\n';
+  }
+  S.PriorInput = Object.freeze({ request, defaults, parse, inputCSV, readCSV, outputCSV, evidenceCSV });
 })(globalThis.HWMStudio);

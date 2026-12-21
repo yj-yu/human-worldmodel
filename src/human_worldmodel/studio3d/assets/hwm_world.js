@@ -388,6 +388,7 @@
       ${['gut', 'glucose', 'insulin'].includes(k) ? btn('gastric-lab', t('위장 운동과 소화 과정 (D)', 'Digestion and gastric motion (D)'), icon('stomach', 16) + '<span>' + t('위와 소화', 'Digestion') + '</span><b>' + t('3D 절개', '3D cutaway') + '</b>' + icon('more', 14), 'w-lv-open w-gastric-link') : ''}
       ${['glucose', 'hr'].includes(k) ? btn('rollout-lab', t('2시간 예측 · 혈당과 심박 (P)', 'Two-hour glucose and pulse forecast (P)'), icon('fork', 16) + '<span>' + t('2시간 예측', '2 h forecast') + '</span><b>' + t('혈당 · 심박', 'Glucose · HR') + '</b>' + icon('more', 14), 'w-lv-open w-roll-open') : ''}
       ${k === 'glucose' ? btn('sensor-lab', t('식후 센서 예측 (O)', 'Meal sensor forecast (O)'), icon('chart', 16) + '<span>' + t('센서 예측', 'Sensor forecast') + '</span><b>' + t('60·120분', '60 · 120 min') + '</b>' + icon('more', 14), 'w-lv-open w-meal-sensor') : ''}
+      ${['glucose', 'insulin'].includes(k) ? btn('prior-lab', t('검사 기억과 두 방문 비교 (Shift+M)', 'Paired visits (Shift+M)'), icon('clock', 16) + '<span>' + t('검사 기억', 'Visit memory') + '</span><b>' + t('두 방문', 'Paired tests') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin'].includes(k) ? btn('challenge-lab', t('혈당 곡선과 이자섬 (Shift+O)', 'Glucose curve and islet (Shift+O)'), icon('lens', 16) + '<span>' + t('이자섬 3D', '3D islet') + '</span><b>' + t('혈당 곡선', 'Glucose curve') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin'].includes(k) ? btn('humet-lab', t('대사 학습 (Shift+I)', 'Metabolic lab (Shift+I)'), icon('ai', 16) + '<span>' + t('대사 학습', 'Metabolic lab') + '</span><b>HuMet</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${k === 'glucose' ? btn('meal-walk', t('식후 걷기 실험에서 혈당 차이와 오차 보기', 'Compare walking trials and errors'), icon('meal', 16) + '<span>' + t('식후 걷기', 'After breakfast') + '</span><b>' + t('6가지 식사', '6 comparisons') + '</b>' + icon('right', 14), 'w-lv-open w-meal-link') : ''}
@@ -1327,6 +1328,11 @@
         return panels.open('wrist-lab', wrist);
       }
       if (!useDemo) {
+        const prior = S.PriorInput.request(text);
+        if (prior) {
+          message('');
+          return panels.open('prior-lab', prior);
+        }
         const challenge = S.ChallengePrompt.request(text);
         if (challenge) {
           message('');
@@ -2431,6 +2437,9 @@
       ['#world/islet', ['challenge-lab', { scope: true }]],
       ['#world/glucose', ['challenge-lab']],
       ['#world/glucose-evidence', ['challenge-lab', { evaluation: true }]],
+      ['#world/visit-memory', ['prior-lab']],
+      ['#world/visit-routes', ['prior-lab', { routes: true }]],
+      ['#world/visit-evidence', ['prior-lab', { evidence: true }]],
       ['#world/metabolism', ['humet-lab']],
       ['#world/paired-meals', ['observer-lab']],
       ['#world/meal-learning', ['meal-learn']],

@@ -25,6 +25,7 @@ def stored():
         and len(fit["mean"]) == len(fit["cov"]) == 16
     ):
         raise ValueError("Check cohort, methods and refits")
+    fit["dataset"] = fit["dataset"].removeprefix("https://doi.org/")
     cols = (
         "oral",
         "fasting",

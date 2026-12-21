@@ -29,10 +29,11 @@
     if (cache) return cache;
     const data = B.anatomy();
     const parts = (test) => data.parts.filter((p) => test(p, Number(p.key.slice(2))));
-    const bone = parts((p, id) => p.group === 'thorax' || p.group === 'spine' || arm.includes(id));
+    const bone = parts((p) => p.group === 'thorax' || p.group === 'spine');
     const sleeve = parts(
       (p, id) =>
         (['upper arm', 'pectorals', 'deltoids'].includes(p.group) && /right/i.test(p.name)) ||
+        arm.includes(id) ||
         [1456, 1486, 1487].includes(id),
     );
     const iv = parts((p, id) => veins.includes(id));
@@ -85,7 +86,7 @@
     return cache;
   }
   const anchor = [
-    [-0.084, 1.262, 0.011],
+    [-0.062, 1.262, 0.011],
     [0, 1.188, 0.031],
   ];
   const home = () => ({ yaw: 0, pitch: 0, zoom: 1, dx: 0, dy: 0, site: null });
@@ -94,7 +95,7 @@
     const v = { ...B.initialView(), yaw: view.yaw + (index ? -0.19 : 0.16), pitch: view.pitch + 0.044 };
     const f = B.frame(v, w, h),
       [x, y] = f.project(center);
-    const scale = view.zoom * Math.min(w / (index ? 0.335 : 0.421), h / (index ? 0.652 : 0.534));
+    const scale = view.zoom * Math.min(w / (index ? 0.355 : 0.44), h / (index ? 0.652 : 0.534));
     v.zoom = scale / f.scale;
     v.x = (w / 2 - x) / f.scale + view.dx / scale;
     v.y = (y - h / 2) / f.scale - view.dy / scale;

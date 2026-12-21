@@ -6911,3 +6911,84 @@ def test_wrist_dial_slice_and_prompt_share_one_timeline_offline(staged_page):
             .every(e=>e.scrollWidth<=e.clientWidth+1)""")
     page.keyboard.press("Escape")
     assert page.inner_text("#w-events") != schedule
+
+
+def test_paired_visit_forecasts_and_different_route_clocks_work_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base + "#world/visit-memory", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#vm-overlay [data-trace=portal]")
+    page.context.set_offline(True)
+    schedule = page.inner_text("#w-events")
+
+    def press(key):
+        page.locator(f'[data-vm="{key}"]:visible').first.click()
+
+    assert page.inner_text("#vm-primary") == "155.18"
+    assert page.locator("#vm-overlay [data-trace]").count() == 3
+    press("cut2")
+    assert page.inner_text("#vm-primary") == "151.19"
+    page.check("#vm-band")
+    page.wait_for_selector("#vm-curves polygon", state="attached")
+    press("tab1")
+    page.fill("#vm-oral-4-0", "240")
+    assert "151.19" in page.inner_text("#vm-preview")
+    page.fill("#vm-oral-2-1", "99")
+    assert "142.44" in page.inner_text("#vm-preview")
+    press("return")
+    assert page.inner_text("#vm-primary") == "142.44"
+    page.fill(
+        "#vm-line",
+        "정맥 5분 인슐린 27, 경구 공복 혈당 98 인슐린 11, 30분 혈당 163 인슐린 62",
+    )
+    press("apply")
+    assert page.inner_text("#vm-primary") == "153.16"
+    with page.expect_download() as csv_download:
+        press("save")
+    output = list(csv.DictReader(io.StringIO(csv_download.value.path().read_text())))
+    assert len(output) == 6 and {r["issue_min"] for r in output} == {"30"}
+    assert {r["target_min"] for r in output} == {"60", "90", "120"}
+    assert {r["model"] for r in output} == {"prior", "fasting"}
+    # Clicks on missing channels cannot disclose the example medians.
+    page.fill("#vm-line", "경구 공복 혈당 98 인슐린 11 30분 혈당 163")
+    press("apply")
+    before = page.inner_text("#vm-primary")
+    page.locator("#vm-use1").click()
+    assert page.get_attribute("#vm-root", "data-tab") == "1"
+    assert not page.is_checked('[data-enable="oral-1-1"]')
+    assert page.input_value("#vm-oral-1-1") == ""
+    assert before in page.inner_text("#vm-preview")
+    page.fill("#vm-oral-1-1", "77")
+    press("tab0")
+    assert page.inner_text("#vm-primary") != before
+    assert page.is_checked("#vm-use1")
+    press("tab3")
+    assert "26.60" in page.inner_text("#vm-evidence")
+    assert "3.92" in page.inner_text("#vm-evidence")
+    with page.expect_download() as points:
+        press("save")
+    summary = list(csv.DictReader(io.StringIO(points.value.path().read_text())))
+    assert len(summary) == 5 and summary[-1]["analysis"] == "post_hoc"
+    assert [r["improved"] for r in summary] == ["59", "62", "59", "51", "44"]
+    page.set_viewport_size({"width": 320, "height": 668})
+    for key in ["tab3", "tab2", "tab1", "tab0"]:
+        press(key)
+        assert page.get_attribute("#vm-tab [aria-pressed=true]", "data-vm") == key
+        assert page.evaluate(
+            """()=>[...document.querySelectorAll('.w-dialog-body,#vm-root')].every(n=>n.scrollWidth<=n.clientWidth+1)"""
+        )
+    page.keyboard.press("Escape")
+    page.wait_for_url("**#world")
+    assert page.inner_text("#w-events") == schedule
+    page.evaluate("location.hash='world/visit-routes'")
+    page.wait_for_selector("#vm-routes")
+    press("site0")
+    page.wait_for_selector("#vm-overlay [data-trace=portal]", state="detached")
+    assert page.locator("#vm-overlay [data-trace=iv]").count() == 1
+    page.keyboard.press("Escape")
+    page.wait_for_url("**#world")
+    page.evaluate("location.hash='world/visit-evidence'")
+    page.wait_for_selector("#vm-evidence")
+    assert not page.locator("#vm-canvas canvas").count()

@@ -6,6 +6,7 @@
 
 첫 화면에는 가상 성인이 식사 후 걷는 예시가 열립니다. **“탄수화물 70g 먹고 30분 후 시속 5km로 25분 걷기”**를 입력해 보세요. 조건을 누르면 양·시각·속도를 조절할 수 있습니다.
 
+- **[검사 기억](https://yj-yu.github.io/human-worldmodel/#world/visit-memory)**에서 이전 정맥 검사와 오늘 경구 검사를 연결해 보세요. 두 경로를 3D로 살펴보고, 30분 혈당과 인슐린을 하나씩 가려 120분 예측이 어떻게 바뀌는지 확인할 수 있습니다. [두 방문 입력과 95명 내부 평가](docs/49-visit-memory.md)
 - **[손목 3D](https://yj-yu.github.io/human-worldmodel/#world/wrist)**로 전신 모의값을 살펴보세요. 전신 화면에서 `손목 시계 초코파이 한 상자 먹고 한 시간 뒤 소변`을 입력해 보세요. [단면](https://yj-yu.github.io/human-worldmodel/#world/wrist-slice)에서 팔 지도를 끌고 뼈와 혈관의 위치를 확인하세요. [사용법](docs/48-wrist.md)
 - **[사람 이자섬 3D](https://yj-yu.github.io/human-worldmodel/#world/islet)**에서 세 염색 신호와 혈관 분할 경로를 겹쳐 68개 단면을 훑어보세요. [혈당 곡선](https://yj-yu.github.io/human-worldmodel/#world/glucose)에서는 30분씩 검사 결과를 반영해 두 시간 후 예측을 갱신합니다. [조작법과 예제](docs/47-glucose-curve.md) · [외부 평가](https://yj-yu.github.io/human-worldmodel/#world/glucose-evidence)
 - **[두 끼 비교와 3D 예측](docs/46-matched-meals.md)**에서 `두 끼 비교 점심 혈당 132 인슐린 47 저녁 혈당 116 인슐린 64`를 실행해 보세요. 60분 수치를 직접 바꾸고 두 학습 방식이 120분의 혈당과 인슐린 차이를 어떻게 바꾸는지 확인할 수 있습니다.
@@ -263,7 +264,7 @@ flowchart TB
 - [40. 같은 시간에 다른 속도로 걸으면](docs/40-walking-response.md) · [41. 예측 재생](docs/41-issued-forecasts.md)
 - [42. 식사량에 따른 변화](docs/42-meal-quantity.md) · [43. 두 점심과 대사 학습](docs/43-metabolic-training.md)
 - [44. 관측으로 예측 갱신](docs/44-trajectory-updates.md) · [45. 검체를 구성한 소변의 생성 시각](docs/45-specimen-trace.md)
-- [46. 두 끼 비교](docs/46-matched-meals.md) · [47. 혈당 곡선과 사람 이자섬](docs/47-glucose-curve.md) · [48. 손목과 단면](docs/48-wrist.md)
+- [46. 두 끼 비교](docs/46-matched-meals.md) · [47. 혈당 곡선과 사람 이자섬](docs/47-glucose-curve.md) · [48. 손목과 단면](docs/48-wrist.md) · [49. 두 방문의 검사 기억](docs/49-visit-memory.md)
 
 ---
 
