@@ -1,0 +1,28 @@
+# Does a clock shift carry information about a particular meal?
+
+**Exploratory follow-up.** We designed this analysis after reading the [initial results](https://github.com/yj-yu/human-worldmodel/blob/484572f89642bd35cc18acfbdc74043072ac2f05/tools/evidence/arrival_results.json). The [initial analysis](ARRIVAL_PROTOCOL.md) compared a food entry replayed in the past (R), omitted (O) or added now (N). R beat O at both sites. R beat N in Brno and lost to N at Duke at the primary delay and lead. In both studies N raised the average forecast by almost 4 mg/dL relative to R. This suggests an alternative to a timing explanation. A mostly positive change could help simply because the forecast was low. We have not computed the following decompositions. There is no trial registration.
+
+## How specific is the change?
+
+Use the frozen weights, all 2,590 and 293 scored original cases and participant grouping, delay 30 and lead 30. Keep exactly the original CGM observations and all entries, including nearby ones. Let `d = N − R` for each issue. Compare these predictions.
+
+- **R and N.** Reproduce the original estimates before interpreting new comparisons.
+- **Mean change.** Add that person's average d from **all scored starts** to each R. This is a retrospective diagnostic with access to the distribution of their forecasts. Neither this method nor the next uses any outcome value to estimate d.
+- **Exchange.** For each R add a d from the same person but a different scored start. Evaluate the expected absolute error over **every** ordered pair of distinct starts. Weight recipients equally within person, people equally. For this contrast show both matched N and Exchange on people with ≥2 starts.
+- **Fixed change.** Add 4 mg/dL to R. This round value was chosen after seeing the two site averages. This is a diagnostic.
+
+Main follow-up contrast is **N minus Exchange MAE** separately at each site. If matching d helps, the comparison can detect information beyond the person's distribution of shifts. A nonzero difference cannot establish whether a meal was earlier, reported later or absorbed more slowly. A person contributes records correlated by time, context and overlapping targets. This is a paired estimate of expected errors under replacement, with no exchangeability test or assumption of randomized reporting.
+
+Also report the same analysis for `R − O` with O as anchor, R as alternative and a fixed increment of 5 mg/dL (chosen after inspecting mean shifts). This tests whether the earlier advantage over missing the meal required matching the model change to a specific occasion. Compare the benefits of matching these two changes on their common recipients.
+
+## Where is the error coming from?
+
+- In each comparison, summarize mean errors signed as prediction minus observed, the proportion of positive shifts and how often the observation is below both predictions, above both or between. Put ties on the boundary in the middle. Attribute the total MAE difference to those three parts, keeping zeros outside each part and the original person and issue denominators. Also separate the extra better or worse predictions for each sign of d as a check. These are outcome-based descriptions, never forecast inputs.
+- For the N versus R comparison, keep the same people and scored issues and compute the advantage at the other three leads (+15, +60 and +120) where outcomes exist. Restrict the descriptive trajectory analysis to the intersection with all three additional outcomes. Recompute the +30 estimate on that intersection. Evaluate the two hybrid locations `R(t) + d(30)` and `N(t) − d(30)`, using the same shift at **every** horizon. They have exactly the other forecast's level at +30. Compare all four trajectories by MAE averaged over four leads. The displayed hybrids need not correspond to a valid state.
+- At +30 test sensitivity to supplying both methods with the same additive recalibration learned without the current participant. Within each site estimate the weighted median of `observed − (N + R)/2` over the other participants. Each other participant gets equal weight. Use the smallest value whose cumulative weight reaches half, including a lower tie. Recompute the held-out R and N errors. Report the range of fitted offsets and N minus R before and after. This uses other participants' outcome labels in the evaluation site. Brno training folds overlap. It is a **descriptive** sensitivity check on fixed predictions, with no claim of generalization. No other forecast here is recalibrated.
+
+## Inference and checks
+
+Keep networks fixed. Use 10,000 paired participant resamples in sorted order, NumPy default generator seed 94301 in Brno and 94302 in Duke, restarted per estimate. Report mean changes, people improving and percentile limits at 2.5 and 97.5%. For the sensitivity check include repeated copies of sampled people, leave out **every** copy of the recipient and recompute weighted medians. Skip draws with one unique person and report their count. Suppress full comparisons with fewer than ten participants. Summaries in mg/dL except proportions and counts. No adjustment for multiplicity.
+
+Verify expected exchange errors using a second computation with sorted shifts and cumulative sums. Verify the signed error decomposition, all participant counts and the recovery of the initial estimates. No new dates, participant rows or meal names will be exported. Preserve unfavorable results. These tests can reveal dependence on the level of a forecast or the identity of a meal. A physical account would require known consumption times, logged arrival times and repeated, independently varied conditions.
