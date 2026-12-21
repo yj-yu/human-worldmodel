@@ -1,6 +1,6 @@
 # The signs changed after the same lunch. The forecasts missed it.
 
-[Plan before comparing outcomes](https://github.com/yj-yu/human-worldmodel/blob/19d534c5861b80e1ab97e6df098000be13903f36/tools/evidence/HUMET_PROTOCOL.md) · [Aggregate results and population fit](humet_results.json) · [State transition](humet_model.py) · [Korean training plan](../../docs/35-training-plan.md)
+[Plan before comparing outcomes](https://github.com/yj-yu/human-worldmodel/blob/19d534c5861b80e1ab97e6df098000be13903f36/tools/evidence/HUMET_PROTOCOL.md) · [Aggregate results and population fit](humet_results.json) · [State transition](humet_model.py) · [Trajectory training follow-up](HUMET_TRAJECTORY.md) · [Korean training plan](../../docs/35-training-plan.md)
 
 **Can a model use morning blood measurements to predict how the same person will respond to two nominally identical lunches?** In this small sample, adding a slowly decaying average of two earlier measurements did not improve the paired glucose forecast. The simplest forecast of *no difference* had lower mean absolute error than either learned transition. Both transitions predicted the wrong direction for the mean difference three hours after lunch.
 
