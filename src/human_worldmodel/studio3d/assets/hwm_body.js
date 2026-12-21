@@ -478,6 +478,19 @@
         // Fired ceramic and the metal edge of the table.
         spec=.52;power=102.;grain=.018*(micro-.5);scatter=.01;
         glint=.125*pow(shine,12.)*(.54+.46*micro);
+      }else if(kind==14.){
+        // Anodized cycle parts with fine directional machining marks.
+        float brush=rough(local*vec3(1180.,96.,138.));
+        spec=.78;power=113.;scatter=0.;
+        grain=.028*(brush-.5)*fine;
+        relief=.000032*(brush-.5)*closeUp;
+        glint=.115*pow(shine,8.)*(.55+.45*micro);
+      }else if(kind==15.){
+        // Textured rubber and saddle foam.
+        float dimple=rough(894.*local);
+        spec=.15;power=27.;scatter=.008;
+        relief=.00016*(dimple-.5)*fine;
+        grain=.046*(dimple-.5);
       }else if(kind==12.){
         // A finely mottled fruit or baked surface.
         float fleck=rough(local*844.);
@@ -895,8 +908,9 @@
     let stationary, walking;
     let attachBase,
       attachRun,
-      showingRun = false;
-    function programForPose(animated, running) {
+      attachRide,
+      mode = 0;
+    function programForPose(animated, next) {
       if (!animated) return (stationary ??= material(gl, vs(), fs));
       if (!walking) {
         walking = material(gl, vs(rig), fs);
@@ -907,15 +921,19 @@
         }
         gl.bindVertexArray(null);
       }
-      // Only the outer skin needs different weights for a run.
-      // The VAO is shared by the two panes, so restore it on a switch.
-      if (showingRun !== running && attachBase && rig.runAttributes) {
+      // Running and pedaling have separate outer-skin weights. The
+      // same VAO serves both comparison panes. Restore it on a switch.
+      if (mode !== next && attachBase) {
         gl.bindVertexArray(vaos[0]);
-        if (!running) attachBase();
-        else if (attachRun) attachRun();
-        else attachRun = rig.runAttributes(gl, layers[0], buffers);
+        if (next === 2 && rig.rideAttributes) {
+          if (attachRide) attachRide();
+          else attachRide = rig.rideAttributes(gl, layers[0], buffers);
+        } else if (next === 1 && rig.runAttributes) {
+          if (attachRun) attachRun();
+          else attachRun = rig.runAttributes(gl, layers[0], buffers);
+        } else attachBase();
         gl.bindVertexArray(null);
-        showingRun = running;
+        mode = next;
       }
       return walking;
     }
@@ -1082,7 +1100,7 @@
         gl.bindFramebuffer(gl.FRAMEBUFFER, target);
         gl.viewport(0, 0, w, h);
         gl.enable(gl.DEPTH_TEST);
-        const mesh = programForPose(animated, !!s.pose?.running);
+        const mesh = programForPose(animated, s.pose?.riding ? 2 : s.pose?.running ? 1 : 0);
         gl.useProgram(mesh.program);
         gl.uniformMatrix3fv(mesh.uRot, false, f.m);
         gl.uniform4fv(mesh.uFrame, transform);

@@ -18,12 +18,10 @@
     apple: { r: 0.037, h: 0.037 },
     food: { r: 0.035, h: 0.023 },
   });
-  function build(shape, room) {
-    if (shape !== 'empty' && !Object.hasOwn(vessel, shape)) throw new RangeError('prop');
+  function surface() {
     const vertex = [],
       index = [],
       weights = [];
-    let liquid = 0;
     function patch(center, joint, slices, rows, position, color, material = 11, ao = 0.97) {
       const start = vertex.length / 12,
         eps = 0.0001;
@@ -46,6 +44,21 @@
         }
       }
     }
+    function pack(liquid = 0) {
+      return {
+        vertices: new Float32Array(vertex),
+        indices: new Uint32Array(index),
+        count: vertex.length / 12,
+        weights: new Uint8Array(weights),
+        liquid,
+      };
+    }
+    return { patch, pack, count: () => vertex.length / 12 };
+  }
+  function build(shape, room) {
+    if (shape !== 'empty' && !Object.hasOwn(vessel, shape)) throw new RangeError('prop');
+    const { patch, pack, count } = surface();
+    let liquid = 0;
     // Piecewise profile, individual material bands at the lip and foot.
     function lathe(center, segments, joint = held, n = 64, material = 11) {
       for (let i = 1; i < segments.length; i++) {
@@ -153,7 +166,7 @@
         );
       // Disk height is set by the rigid cup angle, with a level free
       // surface throughout the lift. No flow rate is inferred from it.
-      liquid = vertex.length / 12;
+      liquid = count();
       patch(
         origin,
         held,
@@ -233,21 +246,12 @@
         12,
       );
     }
-    return pack();
-    function pack() {
-      return {
-        vertices: new Float32Array(vertex),
-        indices: new Uint32Array(index),
-        count: vertex.length / 12,
-        weights: new Uint8Array(weights),
-        liquid,
-      };
-    }
+    return pack(liquid);
   }
   function mesh(shape, room = true) {
     const k = shape + (room ? 'table' : 'hand');
     if (!cache.has(k)) cache.set(k, build(shape, room));
     return cache.get(k);
   }
-  S.ReachProps = Object.freeze({ mesh, vessel, seat, top, shift, still, held });
+  S.ReachProps = Object.freeze({ mesh, surface, vessel, seat, top, shift, still, held });
 })(globalThis);

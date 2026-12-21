@@ -865,6 +865,7 @@
         st.view = { ...B.initialView(), zoom: 1.89, y: -0.369 };
       } else if (fitted || k === 'state' || st.view.zoom > 1.65) {
         st.view = B.initialView();
+        if (host.dataset.riding === 'true') stride.aim();
       }
       fitted = null;
     }
@@ -944,7 +945,7 @@
         el.focus({ preventScroll: true });
       } else if (k === 'stride') {
         if (st.section) {
-          actions.toast(t('단면을 닫고 보행을 재생하세요.', 'Close the section view to play the stride.'));
+          actions.toast(t('단면을 닫고 동작을 재생하세요.', 'Close the section view to play motion.'));
           return true;
         }
         if (
@@ -957,7 +958,10 @@
         }
         if (!stride.change()) {
           actions.toast(
-            t('평지에서 걷거나 달리는 시점을 선택하세요.', 'Choose a minute during a level walk or run.'),
+            t(
+              '평지 걷기·달리기 또는 회전수를 지정한 실내 자전거 구간을 선택하세요.',
+              'Choose a level walk, run or indoor ride with rpm specified.',
+            ),
           );
           return true;
         }

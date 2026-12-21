@@ -23764,3 +23764,14 @@ html[lang='ko'] .inspect-actions button {
   border-left: 2px solid var(--pb);
   padding: 1px 0 1px 8px;
 }
+/* Keep the platform beneath the wider indoor cycle and comparison. */
+#hwm-world[data-riding='true'] .w-frame::before {
+  bottom: 4%;
+  height: 5%;
+  width: clamp(160px, 52%, 490px);
+  background: radial-gradient(ellipse, #030b13b8 12%, #4dc9e421 48%, transparent 73%);
+}
+#hwm-world[data-riding='true'] .w-platforms i {
+  margin-bottom: 0;
+  transform: translateY(-65%);
+}

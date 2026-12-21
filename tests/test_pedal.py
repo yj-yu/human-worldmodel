@@ -108,3 +108,46 @@ def test_aggregate_vectors_and_manifest_are_consistent():
         == results["browser"]["angleMAE"]
     )
     assert primary["limits"][0] < primary["delta"] < primary["limits"][1]
+
+
+def test_browser_curve_equals_numpy_synthesis_on_every_degree():
+    import shutil
+    import subprocess
+
+    if shutil.which("node") is None:
+        pytest.skip("Node is required for the exported curves")
+    script = """
+        require('./hwm_pedal_data.js');
+        require('./hwm_pedal_model.js');
+        const M=HWMStudio.PedalModel,steps=Array.from({length:360},(_,i)=>i*Math.PI/180);
+        console.log(JSON.stringify({
+            leg:steps.map(theta=>{
+                const v=M.leg(1,theta);
+                return [v.thigh,v.flex,v.ankleAngle];
+            }),
+            moments:[60,80,100].flatMap(c=>[157,210,261].map(w=>{
+                const f=M.predict(w,c);
+                return steps.map(t=>[f.moment(t),f.baseline(t)]);
+            }))
+        }));
+    """
+    out = subprocess.run(
+        ["node", "-e", script],
+        check=True,
+        cwd=P.ASSET.parent,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    browser = json.loads(out.stdout)
+    export = json.loads(P.RESULT.read_text())["browser"]
+    q = P.aligned(
+        np.r_[export["linkage"], export["offset"]],
+        P.PHASE - np.deg2rad(export["offset"]),
+    )[0]
+    np.testing.assert_allclose(browser["leg"], q.T, atol=1e-10, rtol=0)
+    for i, k in enumerate(("proposed", "torque")):
+        curves = P.design()[k] @ np.asarray(export[k]) @ P.BASIS
+        np.testing.assert_allclose(
+            np.asarray(browser["moments"])[:, :, i], curves, atol=1e-10, rtol=0
+        )

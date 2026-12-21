@@ -495,7 +495,7 @@
     return `<div class="w-cadence">
        <label><input type="checkbox" id="w-use-rpm" ${flag ? 'checked' : ''}>${t('페달 회전수 반영', 'Include cadence')}</label>
        ${flag ? rangeInput('rpm', t('회전수', 'Cadence'), D.rpm, e.rpm) : ''}
-       <p>${flag ? t('출력·체중·회전수에 따른 산소 요구량입니다. 소규모 실험에 근거한 추정입니다.', 'Uses power, body mass and cadence to estimate oxygen demand. Evidence comes from a small study.') : t('ACSM 식은 출력과 체중으로 산소 요구량을 추정합니다.', 'The ACSM equation estimates oxygen demand from power and body mass.')}</p>
+       <p>${flag ? t('출력·체중·회전수에 따른 산소 요구량입니다. 소규모 실험에 근거한 추정입니다.', 'Uses power, body mass and cadence to estimate oxygen demand. Evidence comes from a small study.') : t('출력과 체중으로 산소 요구량을 추정합니다. 회전수를 켜면 페달 동작도 볼 수 있습니다.', 'Uses the ACSM power and body mass equation. Enter cadence for 3D pedaling.')}</p>
       </div>`;
   }
   function walking(e, person, t) {
@@ -577,6 +577,20 @@
   function eventRows(st) {
     const { events, assumed, editing, start, l } = st;
     const { t, eventName, eventLine, at } = l;
+    const motion = (e, i) => {
+      const shape = S.WorldReach.shapeOf(e);
+      if (!shape && !((['walk', 'run'].includes(e.kind) && !e.grade) || (e.kind === 'ergometer' && e.rpm)))
+        return '';
+      const label = shape
+        ? S.WorldReach.motionName(shape, t) + ' (U)'
+        : eventName(e.kind) + t(' 동작 보기 (W)', ' motion (W)');
+      return btn(
+        (shape ? 'reach-event-' : 'stride-event-') + i,
+        at(start, e.at) + ' · ' + label,
+        icon('play', 12) + '<span>3D</span>',
+        'w-event-reach',
+      );
+    };
     if (!events.length)
       return `<div class="w-blank">${icon('clock', 24)}<b>${t('휴식 상태', 'Resting')}</b><p>${t('위에 상황을 쓰거나 조건을 하나씩 추가해 보세요.', 'Describe a scenario above or add individual events.')}</p></div>`;
     return events
@@ -592,7 +606,7 @@
             ${e.kind === 'void' ? `<small class="w-assumed w-void-sample">${sampleText(st, i)}</small>` : ''}
             ${defaults ? `<small class="w-assumed">${defaults}</small>` : ''}
             ${icon(editing === i ? 'up' : 'edit', 14)}
-          </button>${S.WorldReach.shapeOf(e) ? btn('reach-event-' + i, at(start, e.at) + ' · ' + S.WorldReach.motionName(S.WorldReach.shapeOf(e), t) + ' (U)', icon('play', 12) + '<span>3D</span>', 'w-event-reach') : ''}${tool('delete-' + i, title + ' ' + t('삭제', 'remove'), 'close')}
+          </button>${motion(e, i)}${tool('delete-' + i, title + ' ' + t('삭제', 'remove'), 'close')}
         </div>
         ${editing === i ? eventFields(e, st) + btn('omit-' + i, t('이 조건만 빼고 비교', 'Compare without this event'), icon('sliders', 15) + t('이 조건만 빼고 비교', 'Compare without this event'), 'w-text-button w-omit-event') : ''}</div>`;
       })
@@ -1233,6 +1247,15 @@
       if (plan.view === 'sleep-lab') return panels.open(plan.view, 'scenario');
       if (['lv-lab', 'lung-lab', 'gastric-lab'].includes(plan.view)) return panels.open(plan.view);
       const amount = st.events.length;
+      if (
+        !plan.view &&
+        !st.stride &&
+        !st.section &&
+        !st.reach &&
+        S.WorldStride.sample(st.result.current, st.minute)?.group.riding &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches
+      )
+        command('stride');
       if (plan.roundedSteps)
         return toast(
           t(
@@ -1863,6 +1886,16 @@
       if (updateTimer) compute(false, true);
       if (k.startsWith('sample-time-')) return setTime(Number(k.slice(12)));
       if (k.startsWith('food-')) return foodSelect(k);
+      if (k.startsWith('stride-event-')) {
+        const e = st.events[Number(k.slice('stride-event-'.length))];
+        if (!e || !e.duration) return;
+        if (st.section) stage.command('section-off');
+        if (st.reach) stage.command('reach-stop');
+        if (st.stride) stage.command('stride-stop');
+        st.tall = false;
+        setTime(e.at + Math.ceil(e.duration / 2));
+        k = 'stride';
+      }
       if (k === 'stride' || k === 'reach-play') play(false);
       if (k === 'reach' || k.startsWith('reach-event-')) {
         play(false);
@@ -1879,8 +1912,10 @@
       if (k === 'stride-study' || (k === 'gait-lab' && st.stride)) {
         const stride = stage.info().stride;
         const view = stride?.current || stride?.reference;
+        if (view?.riding && k === 'stride-study' && S.PedalLab) return panels.open('pedal-lab', view);
         if (view?.running && k === 'stride-study' && S.RunLab) return panels.open('run-lab', view);
-        if (view && !view.running) return panels.open('gait-lab', { speed: view.speed, phase: view.phase });
+        if (view && !view.running && !view.riding)
+          return panels.open('gait-lab', { speed: view.speed, phase: view.phase });
       }
       if (panels?.command(k, node)) return;
       if (k.startsWith('zoomtime-')) chartAction(k.slice(9));

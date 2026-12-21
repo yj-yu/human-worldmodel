@@ -105,7 +105,7 @@
   }
   // A two-link solve keeps the reference humerus and forearm lengths
   // fixed. Project the observed lateral elbow into the residual plane.
-  function arm(bones, s, target, pole, hand) {
+  function arm(bones, s, target, pole, hand, gripBar = false) {
     const id = first(s) + 4;
     const shoulder = sidePoint('shoulder', s),
       elbow = sidePoint('elbow', s),
@@ -123,7 +123,11 @@
     const plane = unit(sub(hint, mul(dir, dot(dir, hint))));
     const e = add(add(origin, mul(dir, along)), mul(plane, radial));
     const w = add(origin, mul(dir, len));
-    const armRot = swing(upper, sub(e, origin));
+    let armRot = swing(upper, sub(e, origin));
+    if (gripBar) {
+      const t = s * 0.28;
+      armRot = qmul(armRot, [...mul(unit(upper), Math.sin(t)), Math.cos(t)]);
+    }
     const foreDir = unit(sub(w, e));
     // Apply pronation as a twist around the forearm axis. Constrain
     // the remaining wrist swing without moving the wrist landmark.
@@ -131,6 +135,10 @@
       axis = turn(hand, rest);
     let q = qnorm(qmul(swing(axis, foreDir), hand));
     q = sameSide(armRot, q);
+    if (gripBar) {
+      const restFore = qmul(swing(turn(armRot, rest), foreDir), armRot);
+      q = blend(restFore, sameSide(restFore, q), 0.4);
+    }
     bones[id] = transform(armRot, shoulder, origin);
     bones[id + 1] = transform(q, elbow, e);
     bones[s < 0 ? 17 : 24] = transform(sameSide(q, hand), wrist, w);
@@ -336,5 +344,5 @@
     const rest = frame('glass', 0, { room });
     return { ...rest, shape: null, stage: 'rest', prop: null, props: room ? P.mesh('empty') : null, raw: null };
   }
-  S.ReachRig = Object.freeze({ ...Bind, point, frame, pathFor, actionFor, neutral });
+  S.ReachRig = Object.freeze({ ...Bind, point, frame, arm, pathFor, actionFor, neutral });
 })(globalThis);

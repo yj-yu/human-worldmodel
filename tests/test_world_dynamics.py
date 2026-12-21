@@ -121,6 +121,10 @@ def test_reference_reach_geometry_and_contact() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_reach.cjs"))], check=True, timeout=60)
 
 
+def test_indoor_cycle_motion_contacts_and_known_settings() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_pedal.cjs"))], check=True, timeout=60)
+
+
 def test_urinary_closed_volumes_distal_attachments_and_collection() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_urinary.cjs"))], check=True, timeout=45)
 

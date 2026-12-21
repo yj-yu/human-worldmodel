@@ -4241,3 +4241,67 @@ def test_paired_forecast_keeps_proposal_revisions_in_order(staged_page):
     assert page.is_hidden("#pr-range")
     page.keyboard.press("Escape")
     page.wait_for_selector("#pp-lab", state="detached")
+
+
+def test_indoor_cycle_uses_the_rpm_clock_and_explicit_setting(staged_page):
+    page, base, hold, _ = staged_page
+    page.set_viewport_size({"width": 1320, "height": 840})
+    page.emulate_media(reduced_motion="no-preference")
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    d = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def state():
+        return page.evaluate(d)
+
+    def click(key):
+        page.locator(f'[data-w="{key}"]:visible').first.click()
+
+    def enter(raw):
+        page.fill("#w-prompt", raw)
+        page.press("#w-prompt", "Enter")
+
+    click("stride-event-1")
+    assert state()["minute"] == 45
+    assert state()["stride"]["current"]["speed"] == 5.5
+    click("stride-stop")
+    enter("실내 자전거 180W 80rpm으로 20분")
+    page.wait_for_function(f"{d}.stride?.current.riding")
+    assert state()["stride"]["playing"]
+    page.locator("#w-stride-position").fill("25")
+    current = state()["stride"]["current"]
+    assert not state()["stride"]["playing"]
+    assert current["watts"] == 180 and current["rpm"] == 80
+    assert current["angle"] == pytest.approx(66.773, abs=0.01)
+    assert current["moment"] == pytest.approx(-23.742, abs=0.01)
+    assert not current["grid"]
+    assert page.input_value("#w-position") == "20"
+    assert "80 rpm" in page.inner_text("#w-stride")
+    click("pin")
+    click("edit-0")
+    page.fill("#w-val-rpm", "110")
+    page.press("#w-val-rpm", "Enter")
+    if not state()["paired"]:
+        click("pair")
+    ride = state()["stride"]
+    assert ride["current"]["moment"] is None and ride["current"]["rpm"] == 110
+    assert ride["reference"]["moment"] == pytest.approx(current["moment"])
+    assert ride["reference"]["rpm"] == 80
+    page.fill("#w-position", "0")
+    assert state()["stride"] is None
+    click("stride-event-0")
+    assert state()["minute"] == 10
+    assert state()["stride"]["current"]["riding"]
+    page.fill("#w-position", "21")
+    assert state()["stride"] is None and not page.is_visible("#w-stride")
+    page.emulate_media(reduced_motion="reduce")
+    enter("실내 자전거 180W 80rpm으로 20분")
+    assert state()["stride"] is None
+    click("stride-event-0")
+    assert state()["stride"]["playing"]
+    click("stride-stop")
+    assert not state()["shaderErrors"]

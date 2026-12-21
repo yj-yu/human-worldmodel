@@ -186,6 +186,51 @@
     (running ? sprintCache : cache).set(layer, w);
     return w;
   }
+  // At the bars, wrist pronation is large. Spread it over the
+  // forearm, preserving full rigid motion for the hand and fingers.
+  // Use the smoothed elbow and shoulder skin, with a broad knee fold.
+  const riderCache = new WeakMap();
+  function riderBind(layer) {
+    if (layer.weights) return layer.weights;
+    if (riderCache.has(layer)) return riderCache.get(layer);
+    const base = bind(layer, true);
+    if (base === bind(layer)) return base;
+    const w = base.slice(),
+      v = layer.vertices;
+    for (let i = 0, k = 0; i < v.length; i += 12, k += 8) {
+      const y = v[i + 1],
+        x = v[i],
+        arm = x < 0 ? 7 : 13;
+      if (w[k] === 1 && w[k + 1] === arm && y > 0.9 && y < 1.105 && w[k + 4] === 0) {
+        const f = Math.round(w[k + 6] * (1 - smooth(0.863, 1.085, y)));
+        w[k] = x < 0 ? 17 : 24;
+        w[k + 4] = f;
+        w[k + 6] -= f;
+      }
+      if (w[k] === 1 && w[k + 1] === arm && w[k + 2] >= 38 && w[k + 2] <= 41) {
+        w[k + (w[k + 2] > 39 ? 5 : 4)] += w[k + 6];
+        w[k + 6] = 0;
+      }
+      if (w[k] === 0 && (w[k + 1] === 3 || w[k + 1] === 9)) {
+        // Edges passing across the midline must not switch directly
+        // from one thigh to a leg half a turn further round.
+        const restricted = w[k + 5] * smooth(0.001, 0.042, Math.abs(x) + Math.max(0, 0.769 - y));
+        w[k + 5] = Math.round(restricted);
+        w[k + 4] = 255 - w[k + 5];
+        w[k + 6] = 0;
+      }
+      if ((w[k] === 3 || w[k] === 9) && y < 0.57 && y > 0.33) {
+        const span = 0.056 + 0.041 * smooth(-0.035, 0.045, v[i + 2]);
+        w[k + 4] = Math.round(255 * smooth(0.452 - span, 0.452 + span, y));
+        w[k + 5] = 255 - w[k + 4];
+      }
+    }
+    riderCache.set(layer, w);
+    return w;
+  }
+  function binding(layer, pose) {
+    return pose?.riding ? riderBind(layer) : bind(layer, pose?.running);
+  }
   // A circular horizontal free surface intersects the tilted cylindrical
   // wall in an ellipse. Set height in local coordinates before skinning.
   const vertex = R.shader(
@@ -201,7 +246,7 @@
     gl.uniform3f(program.uDrink, pose.level || 0, pose.sx || 0, pose.sz || 0);
   }
   function deform(layer, pose, pump, air) {
-    const out = R.deform(layer, pose, pump, air, bind(layer, pose.running));
+    const out = R.deform(layer, pose, pump, air, binding(layer, pose));
     if (layer.liquid) {
       const q = pose.bones.subarray(P.held * 8, P.held * 8 + 8);
       const v = layer.vertices,
@@ -219,7 +264,7 @@
   }
   // An easy curl on both sides. The palm turns inward about the
   // wrist. The remaining pronation is already in the forearm pose.
-  function runningHands(bones) {
+  function closeHands(bones, bar = null) {
     const { qx, qy, qz, qmul, point, transform, sidePoint } = R.skeleton;
     for (const s of [-1, 1]) {
       const hand = s < 0 ? palm : 24;
@@ -228,9 +273,26 @@
         const base = bones.subarray(8 * parent, 8 * parent + 8);
         bones.set(transform(qmul(base, rot), pivot, point(base, pivot)), 8 * i);
       }
-      place(hand, s < 0 ? 8 : 14, sidePoint('wrist', s), qmul(qy(-s * 0.69), qx(0.04)));
+      if (!bar) place(hand, s < 0 ? 8 : 14, sidePoint('wrist', s), qmul(qy(-s * 0.69), qx(0.04)));
       function flex(i, parent, pivot, change) {
         place(map(i), parent === palm ? hand : map(parent), [-s * pivot[0], pivot[1], pivot[2]], change);
+      }
+      if (bar) {
+        const t = Math.PI / 180,
+          y = (a) => qy(-s * a * t),
+          z = (a) => qz(-s * a * t),
+          x = (a) => qx(a * t);
+        for (const [k, [id, a, b, c]] of digits.entries()) {
+          const [mcp, pip, dip, spread] = bar.fingers[k];
+          flex(id, palm, a, qmul(z(spread), x(-mcp)));
+          flex(id + 1, id, b, x(-pip));
+          flex(id + 2, id + 1, c, x(-dip));
+        }
+        const [a, b, c, d, e, f, g, h] = bar.thumb;
+        flex(21, palm, [-0.272, 0.869, 0.036], qmul(y(a), qmul(x(b), z(c))));
+        flex(22, 21, [-0.301, 0.844, 0.056], qmul(z(d), qmul(y(e), x(f))));
+        flex(23, 22, [-0.315, 0.817, 0.068], qmul(y(g), x(h)));
+        continue;
       }
       for (const [k, [id, a, b, c]] of digits.entries()) {
         flex(id, palm, a, qmul(qz(-s * (0.064 - 0.035 * k)), qx(-0.52 - 0.05 * k)));
@@ -250,19 +312,22 @@
       const j = i >= 42 ? 14 : i === 40 ? 7 : i === 41 ? 13 : i >= 38 ? 1 : i >= 36 ? 0 : i === 24 ? 14 : 8;
       bones.set(pose.bones.subarray(j * 8, j * 8 + 8), i * 8);
     }
-    if (pose.running) runningHands(bones);
+    if (pose.running) closeHands(bones);
     return { ...pose, bones };
   }
   S.ReachBinding = Object.freeze({
     joints,
     digits,
+    closeHands,
     bind,
     walk,
     vertex,
     attributes,
+    riderBind,
+    rideAttributes: (gl, layer, buffers) => R.attributes(gl, layer, buffers, riderBind(layer)),
     runAttributes: (gl, layer, buffers) => R.attributes(gl, layer, buffers, bind(layer, true)),
     uniforms,
     deform,
-    anchor: (part, pose) => R.anchor(part, pose, (l) => bind(l, pose?.running)),
+    anchor: (part, pose) => R.anchor(part, pose, (l) => binding(l, pose)),
   });
 })(globalThis);
