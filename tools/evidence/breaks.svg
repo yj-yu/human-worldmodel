@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="628" viewBox="0 0 1100 628" role="img" aria-labelledby="title desc" font-family="Arial,Helvetica,sans-serif">
+<title id="title">Predicting a change in walking speed from slower walks</title>
+<desc id="desc">The pulse difference is largely missed. Refit intervals for pulse cross zero. The exploratory calf change score favors pace. Each person was omitted from each corresponding fit.</desc>
+<rect width="1100" height="628" fill="#fff"/>
+<text x="34" y="40" font-size="27" fill="#102e43" text-anchor="start" font-weight="700">What changes when the same five-minute walks get faster?</text>
+<text x="34" y="70" font-size="18" fill="#455f71" text-anchor="start" font-weight="400">6.0 minus 3.2 km/h  ·  21 adults  ·  Training on sitting and 3.2 km/h in the other 20 people only</text>
+<path d="M34.00 91.00 L1066.00 91.00" stroke="#cddce2" stroke-width="1" stroke-linecap="round"/>
+<text x="34" y="121" font-size="19" fill="#102e43" text-anchor="start" font-weight="700">Paired means</text>
+<path d="M209.00 115.00 L229.00 115.00" stroke="#006c65" stroke-width="4" stroke-linecap="round"/>
+<text x="240" y="121" font-size="16" fill="#006c65" text-anchor="start" font-weight="600">Raw visit</text>
+<path d="M352.00 115.00 L372.00 115.00" stroke="#ad4a21" stroke-width="4" stroke-linecap="round"/>
+<text x="383" y="121" font-size="16" fill="#ad4a21" text-anchor="start" font-weight="600">Change from baseline</text>
+<text x="586" y="121" font-size="19" fill="#102e43" text-anchor="start" font-weight="700">Error relative to predicting no difference</text>
+<text x="34" y="159" font-size="17" fill="#102e43" text-anchor="start" font-weight="700">Pulse</text>
+<text x="34" y="180" font-size="15" fill="#455f71" text-anchor="start" font-weight="400">bpm</text>
+<path d="M135.00 303.00 L541.00 303.00" stroke="#cddce2" stroke-width="1" stroke-linecap="round"/>
+<text x="123" y="308" font-size="14" fill="#455f71" text-anchor="end" font-weight="400">−2</text>
+<path d="M135.00 266.75 L541.00 266.75" stroke="#455f71" stroke-width="1" stroke-linecap="round"/>
+<text x="123" y="272" font-size="14" fill="#455f71" text-anchor="end" font-weight="400">0</text>
+<path d="M135.00 230.50 L541.00 230.50" stroke="#cddce2" stroke-width="1" stroke-linecap="round"/>
+<text x="123" y="235" font-size="14" fill="#455f71" text-anchor="end" font-weight="400">2</text>
+<path d="M135.00 194.25 L541.00 194.25" stroke="#cddce2" stroke-width="1" stroke-linecap="round"/>
+<text x="123" y="199" font-size="14" fill="#455f71" text-anchor="end" font-weight="400">4</text>
+<path d="M135.00 158.00 L541.00 158.00" stroke="#cddce2" stroke-width="1" stroke-linecap="round"/>
+<text x="123" y="163" font-size="14" fill="#455f71" text-anchor="end" font-weight="400">6</text>
+<text x="194" y="327" font-size="15" fill="#455f71" text-anchor="middle" font-weight="400">60 min</text>
+<text x="337" y="327" font-size="15" fill="#455f71" text-anchor="middle" font-weight="400">120 min</text>
+<text x="480" y="327" font-size="15" fill="#455f71" text-anchor="middle" font-weight="400">180 min</text>
+<path d="M750.00 298.00 L1060.00 298.00" stroke="#cddce2" stroke-width="1" stroke-linecap="round"/>
+<path d="M905.00 152.00 L905.00 190.00" stroke="#455f71" stroke-width="1" stroke-linecap="round"/>
+<path d="M905.00 219.00 L905.00 266.00" stroke="#455f71" stroke-width="1" stroke-linecap="round"/>
+<path d="M905.00 291.00 L905.00 298.00" stroke="#455f71" stroke-width="1" stroke-linecap="round"/>
+<path d="M750.00 298.00 L750.00 303.00" stroke="#455f71" stroke-width="1" stroke-linecap="round"/>
+<text x="750.0" y="323" font-size="14" fill="#455f71" text-anchor="middle" font-weight="400">−3</text>
+<path d="M905.00 298.00 L905.00 303.00" stroke="#455f71" stroke-width="1" stroke-linecap="round"/>
+<text x="905.0" y="323" font-size="14" fill="#455f71" text-anchor="middle" font-weight="400">0</text>
+<path d="M1060.00 298.00 L1060.00 303.00" stroke="#455f71" stroke-width="1" stroke-linecap="round"/>
+<text x="1060.0" y="323" font-size="14" fill="#455f71" text-anchor="middle" font-weight="400">3</text>
+<path d="M180.00 168.36 L180.00 251.16" stroke="#006c65" stroke-width="2" stroke-linecap="round"/>
+<circle cx="180.00" cy="168.36" r="5" stroke="#006c65" stroke-width="2.5" fill="white"/>
+<circle cx="180.00" cy="251.16" r="5" stroke="#006c65" stroke-width="2.5" fill="#006c65"/>
+<path d="M323.00 171.81 L323.00 248.35" stroke="#006c65" stroke-width="2" stroke-linecap="round"/>
+<circle cx="323.00" cy="171.81" r="5" stroke="#006c65" stroke-width="2.5" fill="white"/>
+<circle cx="323.00" cy="248.35" r="5" stroke="#006c65" stroke-width="2.5" fill="#006c65"/>
+<path d="M466.00 166.63 L466.00 247.75" stroke="#006c65" stroke-width="2" stroke-linecap="round"/>
+<circle cx="466.00" cy="166.63" r="5" stroke="#006c65" stroke-width="2.5" fill="white"/>
+<circle cx="466.00" cy="247.75" r="5" stroke="#006c65" stroke-width="2.5" fill="#006c65"/>
+<text x="586" y="179" font-size="16" fill="#006c65" text-anchor="start" font-weight="700">Raw visit</text>
+<text x="586" y="201" font-size="16" fill="#006c65" text-anchor="start" font-weight="400">−0.56 bpm</text>
+<path d="M804.02 182.00 L960.60 182.00" stroke="#006c65" stroke-width="3" stroke-linecap="round"/>
+<path d="M860.73 182.00 L894.00 182.00" stroke="#006c65" stroke-width="6" stroke-linecap="round"/>
+<circle cx="876.31" cy="182.00" r="5" stroke="#006c65" stroke-width="2.5" fill="white"/>
+<text x="905.0" y="207" font-size="14" fill="#455f71" text-anchor="middle" font-weight="400">Refit  [−1.95, +1.08]</text>
+<path d="M208.00 170.08 L208.00 286.32" stroke="#ad4a21" stroke-width="2" stroke-linecap="round"/>
+<circle cx="208.00" cy="170.08" r="5" stroke="#ad4a21" stroke-width="2.5" fill="white"/>
+<circle cx="208.00" cy="286.32" r="5" stroke="#ad4a21" stroke-width="2.5" fill="#ad4a21"/>
+<path d="M351.00 173.54 L351.00 284.83" stroke="#ad4a21" stroke-width="2" stroke-linecap="round"/>
+<circle cx="351.00" cy="173.54" r="5" stroke="#ad4a21" stroke-width="2.5" fill="white"/>
+<circle cx="351.00" cy="284.83" r="5" stroke="#ad4a21" stroke-width="2.5" fill="#ad4a21"/>
+<path d="M494.00 168.36 L494.00 283.89" stroke="#ad4a21" stroke-width="2" stroke-linecap="round"/>
+<circle cx="494.00" cy="168.36" r="5" stroke="#ad4a21" stroke-width="2.5" fill="white"/>
+<circle cx="494.00" cy="283.89" r="5" stroke="#ad4a21" stroke-width="2.5" fill="#ad4a21"/>
+<text x="586" y="255" font-size="16" fill="#ad4a21" text-anchor="start" font-weight="700">Change</text>
+<text x="586" y="277" font-size="16" fill="#ad4a21" text-anchor="start" font-weight="400">+0.55 bpm</text>
+<path d="M871.89 258.00 L1043.13 258.00" stroke="#ad4a21" stroke-width="3" stroke-linecap="round"/>
+<path d="M914.92 258.00 L949.01 258.00" stroke="#ad4a21" stroke-width="6" stroke-linecap="round"/>
+<circle cx="933.39" cy="258.00" r="5" stroke="#ad4a21" stroke-width="2.5" fill="white"/>
+<text x="905.0" y="283" font-size="14" fill="#455f71" text-anchor="middle" font-weight="400">Refit  [−0.64, +2.67]</text>
+<path d="M34.00 346.00 L1066.00 346.00" stroke="#cddce2" stroke-width="1" stroke-linecap="round"/>
+<text x="34" y="375" font-size="17" fill="#102e43" text-anchor="start" font-weight="700">Calf skin</text>
+<text x="34" y="396" font-size="15" fill="#455f71" text-anchor="start" font-weight="400">°C</text>
+<path d="M135.00 519.00 L541.00 519.00" stroke="#455f71" stroke-width="1" stroke-linecap="round"/>
+<text x="123" y="524" font-size="14" fill="#455f71" text-anchor="end" font-weight="400">0</text>
+<path d="M135.00 478.72 L541.00 478.72" stroke="#cddce2" stroke-width="1" stroke-linecap="round"/>
+<text x="123" y="484" font-size="14" fill="#455f71" text-anchor="end" font-weight="400">0.5</text>
+<path d="M135.00 438.44 L541.00 438.44" stroke="#cddce2" stroke-width="1" stroke-linecap="round"/>
+<text x="123" y="443" font-size="14" fill="#455f71" text-anchor="end" font-weight="400">1</text>
+<path d="M135.00 398.17 L541.00 398.17" stroke="#cddce2" stroke-width="1" stroke-linecap="round"/>
+<text x="123" y="403" font-size="14" fill="#455f71" text-anchor="end" font-weight="400">1.5</text>
+<text x="194" y="543" font-size="15" fill="#455f71" text-anchor="middle" font-weight="400">60 min</text>
+<text x="337" y="543" font-size="15" fill="#455f71" text-anchor="middle" font-weight="400">120 min</text>
+<text x="480" y="543" font-size="15" fill="#455f71" text-anchor="middle" font-weight="400">180 min</text>
+<path d="M750.00 514.00 L1060.00 514.00" stroke="#cddce2" stroke-width="1" stroke-linecap="round"/>
+<path d="M905.00 368.00 L905.00 406.00" stroke="#455f71" stroke-width="1" stroke-linecap="round"/>
+<path d="M905.00 435.00 L905.00 482.00" stroke="#455f71" stroke-width="1" stroke-linecap="round"/>
+<path d="M905.00 507.00 L905.00 514.00" stroke="#455f71" stroke-width="1" stroke-linecap="round"/>
+<path d="M750.00 514.00 L750.00 519.00" stroke="#455f71" stroke-width="1" stroke-linecap="round"/>
+<text x="750.0" y="539" font-size="14" fill="#455f71" text-anchor="middle" font-weight="400">−0.55</text>
+<path d="M905.00 514.00 L905.00 519.00" stroke="#455f71" stroke-width="1" stroke-linecap="round"/>
+<text x="905.0" y="539" font-size="14" fill="#455f71" text-anchor="middle" font-weight="400">0</text>
+<path d="M1060.00 514.00 L1060.00 519.00" stroke="#455f71" stroke-width="1" stroke-linecap="round"/>
+<text x="1060.0" y="539" font-size="14" fill="#455f71" text-anchor="middle" font-weight="400">0.55</text>
+<path d="M174.00 487.93 L186.00 484.98" stroke="#006c65" stroke-width="2" stroke-linecap="round"/>
+<circle cx="174.00" cy="487.93" r="5" stroke="#006c65" stroke-width="2.5" fill="white"/>
+<circle cx="186.00" cy="484.98" r="5" stroke="#006c65" stroke-width="2.5" fill="#006c65"/>
+<path d="M317.00 442.03 L329.00 443.48" stroke="#006c65" stroke-width="2" stroke-linecap="round"/>
+<circle cx="317.00" cy="442.03" r="5" stroke="#006c65" stroke-width="2.5" fill="white"/>
+<circle cx="329.00" cy="443.48" r="5" stroke="#006c65" stroke-width="2.5" fill="#006c65"/>
+<path d="M466.00 464.15 L466.00 430.25" stroke="#006c65" stroke-width="2" stroke-linecap="round"/>
+<circle cx="466.00" cy="464.15" r="5" stroke="#006c65" stroke-width="2.5" fill="white"/>
+<circle cx="466.00" cy="430.25" r="5" stroke="#006c65" stroke-width="2.5" fill="#006c65"/>
+<text x="586" y="395" font-size="16" fill="#006c65" text-anchor="start" font-weight="700">Raw visit</text>
+<text x="586" y="417" font-size="16" fill="#006c65" text-anchor="start" font-weight="400">−0.18 °C</text>
+<path d="M808.18 398.00 L926.97 398.00" stroke="#006c65" stroke-width="3" stroke-linecap="round"/>
+<path d="M805.60 398.00 L906.29 398.00" stroke="#006c65" stroke-width="6" stroke-linecap="round"/>
+<circle cx="855.06" cy="398.00" r="5" stroke="#006c65" stroke-width="2.5" fill="white"/>
+<text x="905.0" y="423" font-size="14" fill="#455f71" text-anchor="middle" font-weight="400">Refit  [−0.34, +0.08]</text>
+<path d="M208.00 443.24 L208.00 486.26" stroke="#ad4a21" stroke-width="2" stroke-linecap="round"/>
+<circle cx="208.00" cy="443.24" r="5" stroke="#ad4a21" stroke-width="2.5" fill="white"/>
+<circle cx="208.00" cy="486.26" r="5" stroke="#ad4a21" stroke-width="2.5" fill="#ad4a21"/>
+<path d="M351.00 397.34 L351.00 444.83" stroke="#ad4a21" stroke-width="2" stroke-linecap="round"/>
+<circle cx="351.00" cy="397.34" r="5" stroke="#ad4a21" stroke-width="2.5" fill="white"/>
+<circle cx="351.00" cy="444.83" r="5" stroke="#ad4a21" stroke-width="2.5" fill="#ad4a21"/>
+<path d="M488.00 419.46 L500.00 431.59" stroke="#ad4a21" stroke-width="2" stroke-linecap="round"/>
+<circle cx="488.00" cy="419.46" r="5" stroke="#ad4a21" stroke-width="2.5" fill="white"/>
+<circle cx="500.00" cy="431.59" r="5" stroke="#ad4a21" stroke-width="2.5" fill="#ad4a21"/>
+<text x="586" y="471" font-size="16" fill="#ad4a21" text-anchor="start" font-weight="700">Change</text>
+<text x="586" y="493" font-size="16" fill="#ad4a21" text-anchor="start" font-weight="400">−0.36 °C</text>
+<path d="M769.56 474.00 L865.60 474.00" stroke="#ad4a21" stroke-width="3" stroke-linecap="round"/>
+<path d="M757.55 474.00 L854.28 474.00" stroke="#ad4a21" stroke-width="6" stroke-linecap="round"/>
+<circle cx="802.77" cy="474.00" r="5" stroke="#ad4a21" stroke-width="2.5" fill="white"/>
+<text x="905.0" y="499" font-size="14" fill="#455f71" text-anchor="middle" font-weight="400">Refit  [−0.48, −0.14]</text>
+<rect x="0" y="561" width="1100" height="67" fill="#f0f6f7"/>
+<circle cx="41.00" cy="583.00" r="5" stroke="#102e43" stroke-width="2.5" fill="white"/>
+<text x="57" y="589" font-size="15" fill="#102e43" text-anchor="start" font-weight="400">Observed</text>
+<circle cx="162.00" cy="583.00" r="5" stroke="#102e43" stroke-width="2.5" fill="#102e43"/>
+<text x="178" y="589" font-size="15" fill="#102e43" text-anchor="start" font-weight="400">Predicted</text>
+<text x="34" y="612" font-size="14" fill="#455f71" text-anchor="start" font-weight="400">Each bar connects two estimates at one time.</text>
+<text x="451" y="589" font-size="15" fill="#102e43" text-anchor="start" font-weight="600">Below zero favors pace. Mean absolute error at 60 and 120 min.</text>
+<text x="451" y="612" font-size="14" fill="#455f71" text-anchor="start" font-weight="400">95% person resampling intervals  ·  Thick holds fits fixed  ·  Thin refits each time</text>
+</svg>
