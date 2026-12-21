@@ -432,7 +432,7 @@
       node.scrollTop = 0;
       experiment = collection
         ? S.CollectionLab.create(node, l, ledger, m, dirty, back)
-        : S.TransitLab.create(node, l, current, m, { mode, visit }, back);
+        : S.TransitLab.create(node, l, current, m, { mode, visit, readings: opt?.readings }, back);
       query(collection ? '[data-ucx="manual"]' : '[data-t75="' + mode + '"]').focus({ preventScroll: true });
     }
     function click(e) {
@@ -456,7 +456,7 @@
         if (invalid) return invalid.reportValidity();
         return openTest('collection');
       }
-      if (id === 'test-fit' || id === 'test-scale') return openTest(id.slice(5));
+      if (id === 'test-fit' || id === 'test-scale' || id === 'test-update') return openTest(id.slice(5));
       if (id === 'flux') return switchTab(3, true);
       if (id === 'settings') return switchTab(1, true);
       if (id === 'void') return addVoid();

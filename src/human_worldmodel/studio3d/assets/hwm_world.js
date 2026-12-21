@@ -60,6 +60,10 @@
         '맞바람·뒷바람은 몸 기준 0~12.5 m/s로 입력하세요. 예시 · 초속 6m 맞바람',
         'Give a headwind or tailwind relative to the body, from 0 to 12.5 m/s. Try “6 m/s headwind”.',
       ),
+      drinkUpdate: t(
+        '0분부터 mg/dL로 입력하세요. 예시 · 혈당 관측 갱신 0분 95, 27분 151, 64분 122',
+        'Give readings from minute 0 in mg/dL. Try “update glucose forecast baseline 95, 27 min 151, 64 min 122”.',
+      ),
       sensor: t(
         '식사는 한 번만 입력하세요. 예시 · 식전 95, 15분 115, 30분 130 센서 예측 (mg/dL)',
         'Use one meal and readings in mg/dL. Try “CGM forecast baseline 95, 15 min 115, 30 min 130”.',

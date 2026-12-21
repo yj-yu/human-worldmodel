@@ -351,6 +351,7 @@
     return `<h3>${t('포도당은 언제 혈액에 들어올까', 'When does glucose appear?')}</h3>
  <p>${t('배스대의 활동적인 젊은 남성 12명이 세 조건에 참여했습니다. 60분간 휴식 또는 자전거 운동을 한 뒤 포도당 75 g을 마셨습니다.', 'Twelve active young men completed three visits at Bath. Each included 60 min of rest or cycling followed by a 75 g glucose drink.')}</p>
  ${experiment(t)}
+ ${button('test-update', V.icon('pulse', 18) + '<span>' + t('혈당 관측으로 예측 갱신', 'Update a forecast with glucose') + '</span>' + V.icon('right', 16), 'class="t75-open"')}
  <label class="pf-choice">${t('실험 조건', 'Visit')}<select id="pf-arm">${choose(Object.keys(names), k, (id) => names[id])}</select></label>
  ${plot({
    tracks: [

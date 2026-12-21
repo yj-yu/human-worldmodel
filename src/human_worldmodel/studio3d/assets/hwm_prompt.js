@@ -1060,6 +1060,41 @@
     const m = suffix.exec(raw);
     return m ? raw.slice(0, m.index).replace(/[\s,，.?!]+$/u, '') : null;
   }
+  // The prompt supplies absolute concentrations in mg/dL. Retain only
+  // changes from time zero and reject partial, mixed-unit or timed plans.
+  function drinkUpdate(line) {
+    const head =
+      /^(?:((?:30\s*분\s*)?)(?:혈당|포도당)\s*(?:(?:관측|측정)(?:값)?\s*)?(?:으?로\s*)?(?:예측\s*)?갱신|(?:update (?:the )?glucose forecast|glucose (?:observation|forecast) update))(?:\s*(?:실험|보기|보여\s*줘|열어\s*줘|해\s*줘))?/iu.exec(
+        line,
+      );
+    if (!head) return null;
+    const text = line.slice(head[0].length).replace(/^[\s,:]+|[.?!\s]+$/gu, '');
+    if (!text) return head[1] ? [[30, 60]] : undefined;
+    if (head[1]) return false;
+    const items = text.split(/\s*(?:,|;|\n)\s*/u);
+    if (items.length < 2 || items.length > 7) return false;
+    const times = new Set(),
+      changes = [];
+    let zero;
+    for (const [i, item] of items.entries()) {
+      const pair =
+        /^(?:(\d{1,3})\s*(?:분(?:에|은)?|min(?:utes?)?)|시작(?:할 때)?|기준|baseline)(?:\s*[:=]\s*|\s+)(\d{2,3}(?:\.\d)?)\s*(?:mg\s*\/\s*dl)?$/iu.exec(
+          item,
+        );
+      if (!pair) return false;
+      const m = Number(pair[1] || 0),
+        v = Math.round(10 * Number(pair[2]));
+      if (v < 400 || v > 4000 || m >= 120 || times.has(m) || (!i && m !== 0)) return false;
+      times.add(m);
+      if (!i) zero = v;
+      else {
+        const delta = (v - zero) / 10;
+        if (delta < -60 || delta > 200) return false;
+        changes.push([m, delta]);
+      }
+    }
+    return changes;
+  }
   function parse(input, options = {}) {
     if (typeof input !== 'string' || !input.trim()) return fail('empty');
     if (input.length > MAX_LENGTH) return fail('long');
@@ -1144,12 +1179,16 @@
       /^(?:(?:같은|똑같은)\s*혈당[,\s]*(?:다른|서로\s*다른)\s*요당|요당\s*(?:수집|채취)\s*실험|(?:show (?:me )?)?(?:same (?:glucose|readings)[,]?\s*different urine glucose|timed urine collection|urine glucose study))(?:\s*(?:실험|보기|보여\s*줘|열어\s*줘))?[.?! ]*$/iu.test(
         line,
       );
+    const readings = drinkUpdate(line);
+    if (readings === false) return fail('drinkUpdate');
+    const updateStudy = readings !== null;
     const scaleStudy =
       /^(?:(?:같은|똑같은)\s*혈당[,\s]*(?:다른|서로\s*다른)\s*(?:포도당\s*)?유입량?|(?:show (?:me )?)?same glucose[,]? different (?:flow|appearance))(?:\s*(?:실험|보기|보여\s*줘|열어\s*줘))?[.?! ]*$/iu.test(
         line,
       );
     if (
       collectionStudy ||
+      updateStudy ||
       scaleStudy ||
       /^(?:(?:포도당|혈당)\s*(?:유입|추적자)\s*(?:학습법|학습|모델)\s*(?:비교|실험)|(?:compare glucose (?:appearance|tracer) fits|glucose transit study))(?:\s*(?:보기|보여\s*줘|열어\s*줘))?[.?! ]*$/iu.test(
         line,
@@ -1164,7 +1203,9 @@
         focus: 'glucose',
         panel: collectionStudy
           ? { tab: 1, collection: true, key: 'bladder' }
-          : { tab: 3, transit: scaleStudy ? 'scale' : 'fit' },
+          : updateStudy
+            ? { tab: 3, transit: 'update', readings }
+            : { tab: 3, transit: scaleStudy ? 'scale' : 'fit' },
         keep: true,
       };
     const changes = rolloutRequest(line);

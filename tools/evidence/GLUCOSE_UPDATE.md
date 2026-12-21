@@ -1,6 +1,6 @@
 # When one glucose measurement changes two forecasts
 
-[Before-fit protocol](https://github.com/yj-yu/human-worldmodel/blob/eeef769938e93b6754da755b9c85a07f2c32ccc7/tools/evidence/GLUCOSE_UPDATE_PROTOCOL.md) · [All errors and parameters](glucose_update_results.json) · [Model equations and earlier fits](TRANSIT.md) · [Checks against other studies](COLLECTION.md) · [Training plan](../../docs/17-action-world-model.md)
+[Before-fit protocol](https://github.com/yj-yu/human-worldmodel/blob/eeef769938e93b6754da755b9c85a07f2c32ccc7/tools/evidence/GLUCOSE_UPDATE_PROTOCOL.md) · [All errors and parameters](glucose_update_results.json) · [Model equations and earlier fits](TRANSIT.md) · [Checks against other studies](COLLECTION.md) · [Viewer guide](../../docs/29-glucose-updates.md) · [Training plan](../../docs/17-action-world-model.md)
 
 **A glucose observation helped the next few glucose predictions and hurt most subsequent estimates of the drink's appearance rate in this model.** An update at 30 minutes reduced glucose mean absolute error by 0.82 mg/dL on average over the next 90 minutes in a small crossover. Rate error increased by 0.0101 g/min. We required both errors to fall relative to the model's own prior and a training mean. The update failed that criterion. The separate 120-minute glucose comparison also went in the wrong direction. This experiment leaves the whole-body model unchanged.
 

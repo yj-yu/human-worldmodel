@@ -3145,6 +3145,120 @@ def test_drink_model_learning_scale_and_history_do_not_change_the_body(staged_pa
     assert page.evaluate(diag) == 80
 
 
+def test_glucose_revisions_exclude_future_inputs_and_preserve_issued_rows(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    diag = "__HWM_STUDIO_API__.world.diagnostics().minute"
+    before = page.evaluate(diag)
+
+    def prompt(line):
+        page.fill("#w-prompt", line)
+        page.press("#w-prompt", "Enter")
+
+    def cmd(k):
+        page.locator(f'[data-gup="{k}"]').first.click()
+
+    def save():
+        with page.expect_download() as saved:
+            page.locator('[data-w="transit-export"]').click()
+        assert saved.value.suggested_filename == "glucose-updates.csv"
+        with saved.value.path().open(encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+
+    def fits():
+        return page.evaluate(
+            """()=>Array.from(document.querySelectorAll(
+                '.w-dialog-body,#t75-study,.t75-top,.t75-main,#gup-form,.gup-row,.gup-kpis,.t75-settings,.gup-evidence,#t75-study button'
+              )).every(e=>!e.clientWidth||e.scrollWidth<=e.clientWidth+1)"""
+        )
+
+    def paths():
+        return page.eval_on_selector_all(
+            "#t75-charts polyline", "els=>els.map(el=>el.getAttribute('points'))"
+        )
+
+    prompt("혈당 관측 갱신 0분 95, 27분 151, 64분 122")
+    page.wait_for_selector("#gup-form:visible")
+    assert not page.input_value("#w-prompt")
+    values = page.locator("[data-gup-delta]")
+    assert values.evaluate_all("es=>es.map(e=>e.valueAsNumber)") == [56, 27]
+    assert page.locator("[data-gup-point]").count() == 2
+    assert len(paths()) == 2 * (12 + 3) and fits()
+    assert page.is_hidden("#t75-pool")
+    page.locator(".gup-evidence summary").click()
+    assert "0.1639" in page.inner_text(".gup-evidence")
+    assert "27.52" in page.inner_text(".gup-evidence")
+    cmd("seek")
+    assert page.input_value("#t75-minute") == "27"
+    assert page.locator("[data-gup-point]").count() == 1
+    assert page.locator(".gup-pending").count() == 1
+    original = paths()
+    early = save()
+    values.nth(1).fill("-11.5")
+    assert paths() == original and save() == early
+    page.fill("#t75-minute", "120")
+    full = save()
+    assert full[:len(early)] == early
+    assert [r["minute"] for r in full[:180]] == [str(i) for i in range(-180, 0)]
+    assert all(r["kind"] == "history" and not r["origin_min"] for r in full[:180])
+    assert sum(float(r["prior_carb_g"]) for r in full[:180]) == pytest.approx(65)
+    assert [(r["origin_min"], r["observation_change_mg_dL"]) for r in full
+            if r["kind"] == "estimate"] == [("0", ""), ("27", "56"), ("64", "-11.5")]
+    assert len(full) == 180 + 121 * 3 - 27 - 64
+    for r in full[180:]:
+        assert None not in r
+        origin, minute = int(r["origin_min"]), int(r["minute"])
+        assert origin <= minute <= 120
+        assert (origin == minute) == (r["kind"] == "estimate")
+        assert sum(float(r[f"weight_{j}"]) for j in range(1, 13)) == pytest.approx(1)
+        mass = sum(float(r[k]) for k in ["appeared_g", "in_transit_g", "unassigned_g"])
+        assert mass == pytest.approx(min(minute, 5) * 15, abs=1e-8)
+    assert "모든 경로" in page.inner_text("#t75-obs")
+    page.set_viewport_size({"width": 1280, "height": 800})
+    page.select_option("#gup-noise", "30")
+    page.select_option("#gup-method", "glucose")
+    assert len(paths()) == 2 * (10 + 3)
+    cmd("add")
+    page.locator("[data-gup-at]").last.fill("27")
+    assert page.is_visible("#gup-invalid") and not paths()
+    assert page.is_disabled('[data-w="transit-export"]')
+    page.locator("[data-gup-at]").last.fill("52")
+    assert page.is_hidden("#gup-invalid") and fits()
+    assert [int(r["origin_min"]) for r in save() if r["kind"] == "estimate"] == [0, 27, 52, 64]
+    page.locator('[data-t75="scale"]').click()
+    assert page.is_hidden("#gup-form") and page.is_visible("#t75-pool")
+    page.locator('[data-t75="update"]').click()
+    assert values.count() == 3
+    page.locator('[data-t75="capture"]').click()
+    assert page.is_hidden("#t75-manual")
+    assert page.input_value("#t75-reference") == "body"
+    copied = paths()
+    page.locator('[data-t75="capture"]').click()
+    assert paths() != copied
+    for _ in range(3):
+        cmd("delete")
+    assert values.count() == 0
+    assert len(paths()) == 2 * (10 + 1)
+    cmd("reset")
+    assert values.count() == 2 and page.input_value("#gup-method") == "joint"
+    page.locator('[data-t75="back"]').click()
+    assert page.input_value("#pf-minute") == str(before)
+    page.locator('[data-pf="test-update"]').click()
+    assert page.is_visible("#gup-form")
+    page.keyboard.press("Escape")
+    assert page.evaluate(diag) == before
+    prompt("update glucose forecast baseline 98.4, 36 min 148.2 mg/dL")
+    page.wait_for_selector("#gup-form:visible")
+    assert values.count() == 1 and values.first.input_value() == "49.8"
+    page.keyboard.press("Escape")
+    assert page.evaluate(diag) == before
+
+
 def test_urine_collection_reveals_bounds_and_preserves_body(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

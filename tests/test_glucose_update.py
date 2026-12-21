@@ -187,3 +187,57 @@ def test_replicated_ensemble_scores_match_independent_js_steps(tmp_path):
         obs, external, folds, population, asset
     )
     verify.check_scores(obs, external, rows, scores, external_indices, report)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node required")
+def test_drink_prompt_and_replay_reject_ambiguous_inputs_and_retain_past_only():
+    subprocess.run(
+        [
+            "node",
+            "-e",
+            """
+            const assert=require('node:assert/strict')
+            for (const k of ['dynamics','prompt','transit','glucose_update','update_data','update_replay','transit_compare'])
+              require('./hwm_'+k+'.js')
+            const {UpdateReplay:R,TransitCompare:C,ScenarioPrompt:P}=globalThis.HWMStudio
+            const ko=P.parse('혈당 관측 갱신 0분 92.4, 66분 117, 21분 147.9')
+            assert.deepEqual(ko.panel.readings,[[66,24.6],[21,55.5]])
+            assert.deepEqual(ko.events,[])
+            assert(ko.keep)
+            assert.deepEqual(P.parse('glucose forecast update baseline 92.4, 66 min 117, 21 min 147.9').panel,ko.panel)
+            assert.deepEqual(P.parse('30분 혈당으로 갱신').panel.readings,[[30,60]])
+            for(const bad of [
+              '27분 110, 41분 160','0분 100','0분 100, 0분 98, 25분 112',
+              '0분 100, 120분 148','0분 100, 32분 8 mmol/L',
+              '0분 91, 10분 112, 10분 118','0분 110, 33분 115 그리고 물 한 잔',
+              '0분 100, 30분 370','0분 100, 30분 112.35','0분 95, 30분 113, 45분 -20'
+            ]){
+              const p=P.parse('혈당 관측 갱신 '+bad)
+              assert(!p.ok && p.events.length===0)
+            }
+            const input=C.manual(47,130,35,112)
+            for(const m of ['joint','glucose'])for(const scale of [7.5,15,30]){
+              const prepare=obs=>R.prepare(input,m,scale,obs)
+              const seq=prepare(ko.panel.readings)
+              assert.deepEqual(seq.sorted,[[21,55.5],[66,24.6]])
+              const mid=R.replay(seq,50)
+              assert.deepEqual(mid,R.replay(prepare([[21,55.5]]),50))
+              assert.deepEqual(mid,R.replay(prepare([[21,55.5],[52,-60],[67,200]]),51))
+              const end=R.replay(seq,120)
+              assert.deepEqual(end.issued.slice(0,2),mid.issued)
+              assert.deepEqual(R.replay(seq,20).past,[])
+              assert.deepEqual(R.replay(seq,66).past,seq.sorted)
+              for(const bad of [[[1.5,3]],[[30,NaN]],[[5,201]],[[4,-61]],[[4,2],[4,3]],[[120,22]]])
+                  assert.throws(()=>prepare(bad))
+              assert.throws(()=>R.replay(seq,-1))
+            }
+            assert.throws(()=>R.prepare(input,'joint',0,[]))
+            assert.throws(()=>R.prepare(input,'bad',15,[]))
+          """,
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        cwd=study.ASSET.parent,
+        timeout=15,
+    )

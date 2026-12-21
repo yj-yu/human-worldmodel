@@ -5,7 +5,8 @@
   const S = root.HWMStudio,
     C = S.TransitCompare,
     D = S.TransitData,
-    V = S.WorldView;
+    V = S.WorldView,
+    U = S.UpdateLab;
   const styles = {
     glucose: ['혈당만', 'Glucose only', '#ffb275', ''],
     scaled: ['비율 변경', 'Rescaled', '#6ee9ee', '7 5'],
@@ -145,10 +146,11 @@
     const jump = [0, 30, 60, 120].map((m) => cmd('jump', m, `data-t="${m}" aria-label="${m} min"`)).join('');
     const csv = t('입력과 예측값 저장', 'Export inputs and trajectories');
     return `<header class="t75-top">${cmd('back', V.icon('left', 16) + t('3D로', '3D'))}
-    <div class="pf-strip">${cmd('scale', t('같은 혈당, 다른 유입량', 'Same glucose, different flow'))}${cmd('fit', t('학습법 비교', 'Compare fits'))}</div>
+    <div class="pf-strip">${cmd('scale', t('같은 혈당, 다른 유입량', 'Same glucose, different flow'))}${cmd('fit', t('학습법 비교', 'Compare fits'))}${cmd('update', t('관측 갱신', 'Update'))}</div>
     ${V.btn('transit-export', csv, V.icon('data', 16) + '<span>CSV</span>', 't75-export')}</header>
  <div class="t75-grid">
    <div class="t75-main">
+    ${U.editor(t)}
     <div id="t75-intro"></div>
     <div id="t75-rescale">${range('scale', t('유입 비율과 분포 용적에 곱할 값', 'Multiply fraction and volume by'), 75, 120, 75, '%')}</div>
     <div id="t75-key" class="t75-key"></div>
@@ -160,6 +162,7 @@
     <p id="t75-obs"></p>
    </div>
    <section class="t75-settings">
+     ${U.settings(t)}
      <div class="t75-kicker"><h3>${t('마시기 전 3시간', 'Prior three hours')}</h3><span>−180 → 0 min</span></div>
      <label class="t75-visits">${t('자료와 대조', 'Reference')}<select id="t75-reference">
       ${opts.map(([id, name]) => `<option value="${id}">${name}</option>`).join('')}
@@ -181,7 +184,7 @@
        <p id="t75-hint"></p></div>
      <div class="t75-provenance">${t('76 kg 기준 · 포도당 75 g을 5분에 걸쳐 마시는 별도 계산입니다. 전신 일정과 요당에 반영되지 않습니다.', 'Separate test for a 76 kg body drinking 75 g glucose over 5 min. The timeline and urine model stay unchanged.')}</div>
    </section>
-   <div class="t75-more">${scores(t)}
+   <div class="t75-more">${U.more(t)}${scores(t)}
     <details class="t75-readme"><summary>${t('유입량과 혈당은 어떻게 다른가요?', 'What do the three amounts mean?')}</summary>
     <p>${t('그래프의 가로축은 첫 모금 이후의 분입니다. 혈중 유입 속도는 음료에서 온 포도당이 분당 몇 g씩 혈액에 도달하는지를 나타냅니다. 혈당 변화는 그때의 혈장 농도에서 시작 농도를 뺀 값입니다.', 'The clock shows minutes from the first sip. Appearance is the amount of glucose from this drink that reaches the blood each minute. Glucose change is plasma concentration minus the starting value.')}</p>
     <p>${t('마신 양 = 누적 유입 + 이동 중 + 미배정입니다. 누적 유입에는 이미 쓰인 당도 포함됩니다. 미배정은 이동을 끝냈지만 모델에서 혈중 유입에 포함하지 않은 양입니다. 어느 장기로 갔는지, 얼마나 소변으로 나왔는지는 알 수 없습니다.', 'Intake equals cumulative appearance plus grams in transit plus unassigned grams. Cumulative appearance includes glucose already used. Unassigned mass has left transit without entering the systemic pool in the model. Its destination and urinary loss are unknown.')}</p>
@@ -247,6 +250,21 @@
       plots,
       rows,
       usingBody = false;
+    const update = U.mount(
+      node,
+      t,
+      on,
+      { xCoord, dims },
+      () => {
+        stop();
+        render();
+      },
+      (at) => {
+        stop();
+        inspect(at);
+      },
+      initial.readings,
+    );
     const ranges = ['meal', 'bike', 'duration', 'lead', 'scale'];
     const currentInput = () =>
       usingBody ? captured : C.manual(val('meal'), val('bike'), val('duration'), val('lead'));
@@ -259,7 +277,18 @@
     }
     function scoreInfo() {
       const { visit } = r.input;
-      const note = reference(t, visit);
+      const note =
+        mode === 'update' && visit
+          ? visit === 'FR'
+            ? t(
+                '별도 연구에서 30분 관측 후 120분 혈당만 평가했습니다.',
+                'Separate study with one reading at 30 min and a glucose target at 120 min.',
+              )
+            : t(
+                '배스대 12명으로 학습한 경로에 가상 혈당을 입력합니다.',
+                'The paths use all 12 Bath participants. Readings here are simulated.',
+              )
+          : reference(t, visit);
       const tag =
         visit === 'FR'
           ? t('별도 집단', 'External')
@@ -305,6 +334,7 @@
       id('query').textContent = '+' + m + ' min';
       for (const jump of q('.t75-jump').children)
         jump.setAttribute('aria-pressed', jump.dataset.t === String(m) ? 'true' : 'false');
+      if (mode === 'update') return update.inspect(m);
       for (const { cursor, pointers, y, key } of plots) {
         cursor.setAttribute('transform', `translate(${fixed(xCoord(m))} 0)`);
         for (const head of pointers) head.setAttribute('cy', fixed(y(r.curves[head.dataset.head][key][m])));
@@ -356,11 +386,20 @@
       playState();
     }
     function render() {
-      r = C.solve(currentInput(), mode, val('scale'), id('pool').checked);
-      for (const name of ['scale', 'fit'])
+      const input = currentInput();
+      const updating = mode === 'update';
+      update.show(updating);
+      for (const name of ['scale', 'fit', 'update'])
         q('[data-t75="' + name + '"]').setAttribute('aria-pressed', String(mode === name));
       id('rescale').hidden = mode !== 'scale';
       for (const key of ranges) id(key + '-value').textContent = val(key);
+      if (updating) {
+        r = { input };
+        scoreInfo();
+        update.prepare(input);
+        return inspect(m);
+      }
+      r = C.solve(input, mode, val('scale'), id('pool').checked);
       id('intro').innerHTML = intro(t, r);
       id('key').innerHTML =
         Object.keys(r.curves)
@@ -392,7 +431,10 @@
         return;
       }
       if (target === id('reference')) setVisit(target.value);
-      if (target instanceof HTMLInputElement || target === id('reference')) render();
+      if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement) {
+        if (mode === 'update') stop();
+        render();
+      }
     });
     on(node, 'click', (e) => {
       const target = e.target.closest('[data-t75]');
@@ -406,24 +448,30 @@
         return;
       }
       if (name === 'capture') usingBody = !usingBody;
-      if (['scale', 'fit'].includes(name)) mode = name;
+      if (['scale', 'fit', 'update'].includes(name)) {
+        stop();
+        mode = name;
+        node.scrollTop = 0;
+      }
       render();
     });
     let tracking = null;
     function locate(e) {
-      const b = tracking.getBoundingClientRect();
+      const b = tracking;
       inspect((120 * (((e.clientX - b.left) * dims.width) / b.width - dims.left)) / dims.span);
     }
     on(node, 'pointerdown', (e) => {
       const svg = e.target.closest('[data-t75-chart]');
       if (!svg || e.button !== 0 || !e.isPrimary) return;
-      tracking = svg;
-      tracking.setPointerCapture(e.pointerId);
+      // Charts are replaced as a reading arrives. Keep pointer capture on
+      // the stable parent when a scrub crosses an observation minute.
+      tracking = svg.getBoundingClientRect();
+      id('charts').setPointerCapture(e.pointerId);
       stop();
       locate(e);
     });
     on(node, 'pointermove', (e) => {
-      if (tracking?.hasPointerCapture(e.pointerId)) locate(e);
+      if (tracking && id('charts').hasPointerCapture(e.pointerId)) locate(e);
     });
     on(node, 'lostpointercapture', () => {
       tracking = null;
@@ -435,7 +483,7 @@
     playState();
     render();
     return {
-      records: () => C.records(r),
+      records: () => (mode === 'update' ? update.records() : C.records(r)),
       dispose() {
         clearInterval(timer);
         abort.abort();

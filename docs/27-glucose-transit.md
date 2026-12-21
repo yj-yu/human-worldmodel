@@ -1,6 +1,6 @@
 # 혈당이 같으면 몸속 당의 이동도 같을까?
 
-[전신 시뮬레이터](https://yj-yu.github.io/human-worldmodel/#world) · [학습 전 계획](../tools/evidence/TRANSIT_PROTOCOL.md) · [결과와 재현 방법](../tools/evidence/TRANSIT.md) · [수치](../tools/evidence/glucose_transit_results.json) · [다음 학습 단계](17-action-world-model.md)
+[전신 시뮬레이터](https://yj-yu.github.io/human-worldmodel/#world) · [학습 전 계획](../tools/evidence/TRANSIT_PROTOCOL.md) · [결과와 재현 방법](../tools/evidence/TRANSIT.md) · [수치](../tools/evidence/glucose_transit_results.json) · [관측에 따른 예측 갱신](29-glucose-updates.md) · [다음 학습 단계](17-action-world-model.md)
 
 **혈당 곡선 하나에 여러 내부 경로가 맞을 수 있다.** 모델 안에서 혈액에 도달한 포도당을 49.18 g에서 36.89 g으로 줄여도 2시간의 혈당 변화가 매분 똑같은 예를 만들 수 있다. 이 차이를 구별하려면 다른 측정이 필요하다.
 
