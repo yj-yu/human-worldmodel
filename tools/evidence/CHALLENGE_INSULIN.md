@@ -1,6 +1,6 @@
 # Which insulin measurements matter for a forecast?
 
-[Exploratory plan](https://github.com/yj-yu/human-worldmodel/blob/ba3ba884bd5cd72232f04fc62146eb3210ac8cf0/tools/evidence/CHALLENGE_INSULIN_PLAN.md) · [Six frozen fits](https://github.com/yj-yu/human-worldmodel/blob/bd77a1996fdb7ea1601c138c08d8f450fb6b51c7/tools/evidence/challenge_insulin_fit.json) · [Numerical results](challenge_insulin_results.json) · [Primary study, participants and sources](CHALLENGE.md)
+[Exploratory plan](https://github.com/yj-yu/human-worldmodel/blob/ba3ba884bd5cd72232f04fc62146eb3210ac8cf0/tools/evidence/CHALLENGE_INSULIN_PLAN.md) · [Six frozen fits](https://github.com/yj-yu/human-worldmodel/blob/bd77a1996fdb7ea1601c138c08d8f450fb6b51c7/tools/evidence/challenge_insulin_fit.json) · [Numerical results](challenge_insulin_results.json) · [Primary study, participants and sources](CHALLENGE.md) · [Test in ten additional people](CHALLENGE_SITES.md)
 
 **The feature most heavily used by one model can add little when another is retrained.** With a frozen two-step model, pairing each person's insulin history with their glucose instead of using someone else's history lowered mean absolute error (MAE) by 3.31 mg/dL. Of this, 2.83 mg/dL was attributed to the 30-to-60 minute change in log insulin. In a direct model refitted on glucose, adding just this change lowered error by 0.40 mg/dL. The comparisons ask different questions.
 
