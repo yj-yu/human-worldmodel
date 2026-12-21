@@ -80,3 +80,16 @@ python tools/evidence/challenge_study.py "$lab" --check
 python tools/evidence/challenge_check.py "$lab"
 python -m pytest -q tests/test_challenge_model.py
 ```
+
+## Browser refit
+
+The local learner solves the normal equations from the 228 pooled transitions in [the training sums](challenge_moments.json). Its available inputs are clock, baseline, current deviation and last change. Removing rows and columns before fitting allows two smaller models. The input form is an experiment and contributes nothing to the training totals. Display the empirical bands only for the complete, unmasked reference model with λ = 10. The attached SPARC microscopy viewer is [a separate human tissue field](../atlas/ISLET.md).
+
+```sh
+python tools/evidence/challenge_moments.py "$lab" --check
+python tools/evidence/challenge_assets.py --check
+python tools/evidence/challenge_browser_check.py "$lab"
+python -m pytest -q tests/test_challenge_lab.py
+```
+
+A separate Node check runs the browser's local refits against the original external workbook, using the XML reader. It reproduces 202 aggregate statistics across 1,425 forecasts from 95 participants, covering all issues, both reduced models, interval containment and the three missing-observation patterns. This checks implementation parity. The study sample is unchanged.
