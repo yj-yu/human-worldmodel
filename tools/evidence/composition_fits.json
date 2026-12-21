@@ -1,0 +1,133 @@
+{
+  "plan": "25624705a385b0703be95630c42216e75ec30284",
+  "matched_seed": 21871,
+  "base": "e0168d7c928e8c64b10d7a0d537e78d8d6e829871a762359ebc8296be73e30af",
+  "seeds": [
+    1701,
+    2903
+  ],
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "fits": {
+    "apart": {
+      "counts": {
+        "people": 56,
+        "origins": 18587,
+        "four_hours": {
+          "neither": 7921,
+          "meal": 10119,
+          "movement": 547,
+          "both": 0
+        },
+        "future": {
+          "neither": 11759,
+          "meal": 6452,
+          "movement": 376,
+          "both": 0
+        }
+      },
+      "sha256": [
+        "673c2f5f215f63d8388089dd4f4d0ac87f6df22059e420f432ba96b1b53f2e41",
+        "91e9a7a417af259849f7ad210b31c4f2f65530856b64cbb77015fe9f6a8cb237",
+        "6a03c8d4a66fdbec12158c786c4ed087342c068d72a94e40f0a6b72249ec3715",
+        "5a2c73b83afc9410ada15b8095df4c605b816b0ce297fcade78b34e45c08dfb1",
+        "a869868d7d6972e93971e31c6b5dc0af4e014f1adf689de673bfe2f35cdbe023",
+        "aefe8144e354aaf8f6ae8a8b0521deffd29e71b4d7e29d070bfb1640b38f195f",
+        "c8c8b3fc9365d61e860bb3cec193ccf65e9608010632bf56723a64fccbc37bdc",
+        "f5df7bfda21f5d5ffe056e24d7f63c6dce264a0670bce4797a964d69eb7b0f8b"
+      ]
+    },
+    "random": {
+      "counts": {
+        "people": 56,
+        "origins": 18587,
+        "four_hours": {
+          "neither": 6746,
+          "meal": 8702,
+          "movement": 440,
+          "both": 2699
+        },
+        "future": {
+          "neither": 10319,
+          "meal": 6285,
+          "movement": 823,
+          "both": 1160
+        }
+      },
+      "sha256": [
+        "b94d461b6864329fe6e704684231201387d12273ab6cedc14af20247acf6295c",
+        "b3cb36a8d3552ebf879201afbde5ba882c0d7fc6e711b52f40c6f174b25fbf70",
+        "26b14626899b3af80c7d168d7e2e48ed49f5f6576cf7b74098ca134a85f2013c",
+        "468232be5b2cc651ff92b2d1359601ee68e04a87be6bdf1897618fc8e770451a",
+        "15a2d3ca122ab0d46233c739c59bc5b57dcfd27fbf940d227c9360d4fd112e4b",
+        "e063ac805b0ac589fef8901f2e57a38b5ed33ade5b43ad2b98275d827f45e7b8",
+        "84dd49a31bb47b340f20238c6f56180f85462723e62afa954dc31c352174ca5f",
+        "281354f25d77a85ff1551127f8d92d878c9d9ed2f6aefdfab9e1e44778eaadc5"
+      ]
+    },
+    "futures": {
+      "counts": {
+        "people": 56,
+        "origins": 20512,
+        "four_hours": {
+          "neither": 7921,
+          "meal": 10119,
+          "movement": 547,
+          "both": 1925
+        },
+        "future": {
+          "neither": 12073,
+          "meal": 7407,
+          "movement": 1032,
+          "both": 0
+        }
+      },
+      "sha256": [
+        "ded9ec401d14c77eed97141351b6ad0ed1ea49d08993a609d47879c77ead67ba",
+        "10bdf6476ed34b7732ac06d4f5b3a90131f5b643450abb8588ac763dc45ae88f",
+        "4751edc2cb0a2707bd14021613423faf515113336f550d1c9785ff71bc3cea02",
+        "b5e04fb3010a0b09feec7448f591a6b9344251372ce55993b82fea107749becb",
+        "ca33edfca650a561db99afaab3f6fc307f80bf33feda7e7e62be851ebb8b7c86",
+        "62985cd97ff841dea7c8c701bcd5433fea3c2a2bf8bb12b1ea0bd6fe9e97fd33",
+        "c1858e63be5da364d03ac4d2ff4dbcf6749691f612d0a5b5cbb3a63957bcaaa8",
+        "fb0835bbf5369538986aa71c50558ca497311fc02b27a7a6a1d9935f6ac6cfa1"
+      ]
+    },
+    "all": {
+      "counts": {
+        "people": 56,
+        "origins": 22006,
+        "four_hours": {
+          "neither": 7921,
+          "meal": 10119,
+          "movement": 547,
+          "both": 3419
+        },
+        "future": {
+          "neither": 12073,
+          "meal": 7407,
+          "movement": 1032,
+          "both": 1494
+        }
+      },
+      "sha256": [
+        "4ba8b98e83438f0dad7fbf33877b000542dda4c7a50be279c4e7c6df472b225e",
+        "e57dcaea041442e698d4144e9be42a6a038d11cbe75d7e760c6b779167686367",
+        "556c8540b8a5b46568a4c07bab4c1bb9d9389c35f93fc0d40d275fe9572e4d14",
+        "130723e1fc24f109629bb242889fc927e73bf99509483b34b57965da8292e8b4",
+        "46293851327c7db653745576521abbc9e181239d9583b63a6a2f07e695fa2b4b",
+        "f9d4a7a968a8b839701559532140da210139f28892aa99f70e3bec08bce4fdaa",
+        "973cf40a0fa84306f6aa4dbf8993800aabadb79ac23fd797c513e272b453c0c2",
+        "e0168d7c928e8c64b10d7a0d537e78d8d6e829871a762359ebc8296be73e30af"
+      ]
+    }
+  }
+}
