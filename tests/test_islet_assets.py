@@ -1,0 +1,115 @@
+"""Check packaged microscopy against its manifest without retrieving any raw images."""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import itertools
+import json
+import math
+import shutil
+import struct
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ASSETS = Path(__file__).resolve().parents[1] / "src/human_worldmodel/studio3d/assets"
+
+
+def load():
+    text = (ASSETS / "hwm_islet_data.js").read_text()
+    assert len(text.encode()) < 1_600_000
+    assert "sub-" not in text and "sam-" not in text
+    return json.loads(text.split(".IsletData = ", 1)[1].removesuffix(";\n"))
+
+
+def test_islet_stains_and_edges_have_expected_physical_scales():
+    obj = load()
+    assert obj["names"] == ["Collagen IV", "Glucagon", "Smooth Muscle Actin"]
+    assert obj["source"].endswith("10.26275/fcrd-lbid") and "CC BY 4.0" in obj["credit"]
+    assert obj["size"] == [256, 256, 68] and obj["pitch"] == pytest.approx(
+        [1.660532, 1.660532, 1]
+    )
+    left, aligned, right = obj["offsetMeans"]
+    assert aligned > 3 * max(left, right)
+    raw = iter(
+        n
+        for (n,) in struct.iter_unpack(
+            "<H", base64.b64decode(obj["traces"], validate=True)
+        )
+    )
+    lengths = []
+    for size in raw:
+        line = [tuple(next(raw) / 100 for _ in range(4)) for _ in range(size)]
+        assert all(0.8 < p[3] < 15 for p in line)
+        lengths.append(
+            sum(math.dist(a[:3], b[:3]) for a, b in itertools.pairwise(line))
+        )
+    assert len(lengths) == obj["edges"] == 285
+    assert lengths.count(0) == 1 and lengths[-1] == pytest.approx(11.05296, abs=0.0001)
+    assert sum(lengths) == pytest.approx(9751.5401, abs=0.0001)
+
+
+def test_each_grid_decodes_and_has_independent_hash():
+    obj = load()
+    assert obj["counts"] == [479531, 38480, 65634, 175561]
+    for blob, n, expected in zip(
+        obj["packed"], obj["counts"], obj["sha256"], strict=True
+    ):
+        a = base64.b64decode(blob, validate=True)
+        buf = bytearray()
+        i = 0
+        while i < len(a):
+            run = a[i]
+            i += 1
+            if run < 128:
+                buf.extend(bytes(run + 1))
+            else:
+                buf.extend(a[i : i + run - 127])
+                i += run - 127
+        assert i == len(a) and len(buf) == math.prod(obj["size"])
+        assert len(buf) - buf.count(0) == n
+        assert hashlib.sha256(buf).hexdigest() == expected
+
+
+def test_project_pick_and_mask_in_client():
+    if not (node := shutil.which("node")):
+        pytest.skip("Node is optional")
+    code = r"""
+const assert=require("assert/strict");
+const crypto=require("crypto");
+require("./hwm_islet_data.js");
+require("./hwm_islet.js");
+const D=HWMStudio.IsletData,I=HWMStudio.Islet;
+const {rgba,vessel}=I.field();
+assert.equal(vessel.length,256*256*68);
+assert.equal(vessel.filter(x=>x>0).length,88084);
+assert.equal(I.decode().flat().length,3765);
+D.packed.forEach((s,j)=>{
+ const field=I.expand(s);
+ assert.equal(crypto.createHash('sha256').update(field).digest('hex'),D.sha256[j]);
+ for(let i=0;i<field.length;i+=53)assert.equal(field[i],rgba[i*4+j]);
+});
+assert.throws(()=>I.expand(''),RangeError);
+const v=I.home(),a=I.frame(600,320,v);
+assert.deepEqual(a.point(v.focus),[300,160,0]);
+const p=I.pick(v,a,300,160);
+assert.equal(p.kind,0);
+assert.equal(p.plane,5);
+v.channels.fill(0);
+assert.equal(I.pick(v,a,300,160),null);
+v.channels.fill(1);
+for(const depth of [0,23,67]){
+ v.slab=2;v.depth=depth;v.yaw+=1.17;
+ const f=I.frame(320,420,v);
+ assert(f.near>=0 && f.far<=68 && f.far-f.near<=3);
+ let pt=f.point(f.ray(121.5,134.8));
+ assert(Math.hypot(pt[0]-121.5,pt[1]-134.8,pt[2])<1e-9);
+ for(let i=0;i<200;i+=3){
+   const q=I.pick(v,f,128+i/3,160+i/3);
+   if(q)assert(q.plane>=f.near&&q.plane<f.far);
+ }
+}
+"""
+    subprocess.run([node, "-e", code], cwd=ASSETS, check=True, timeout=25)

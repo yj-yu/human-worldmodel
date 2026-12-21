@@ -208,3 +208,7 @@ node tests/world_glomerulus.cjs
 WebGL 2는 깊이·법선·구조 ID를 저장하고 조명과 표면 무늬를 계산한다.
 2D 캔버스에서도 같은 삼각형, 같은 앞면 잘라내기와 깊이 판정을 쓴다.
 두 경우 모두 색, 속도와 가상의 절개면을 의학 계측에 사용할 수 없다.
+
+### 사람 이자섬 형광 단면
+
+[SPARC 43 버전 5](https://doi.org/10.26275/fcrd-lbid)의 원본 68개 단면, 세 가지 염색 신호와 분할 경로를 함께 표시한다. Campbell-Thompson 외, MBF Bioscience, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). 공간 축소, 밝기 조정, 윤곽 보간과 색 지정은 이 프로젝트에서 수행했다. 별개의 자료로 학습한 혈액검사 예측과 연결된 검체가 아니다. [좌표계와 출처, 원본 검산, 다시 빌드하는 방법](ISLET.md)을 참고한다.
