@@ -87,7 +87,7 @@ def schedule(rand, nsessions, norigins):
 class Dataset:
     """Only the supervised loss uses the tensor built from future readings."""
 
-    def __init__(self, sessions, arm):
+    def __init__(self, sessions, arm, *, window_history=None):
         import torch
 
         self.n_sessions = len(sessions)
@@ -98,7 +98,14 @@ class Dataset:
         self.long = s.continuous(arm)
         width = len(s.columns(arm))
         self.keep = torch.from_numpy(np.stack([s.visibility(p, width) for p in s.MODE]))
-        x, memory = s.history(sessions, idx, self.long)
+        if window_history is None:
+            x, memory = s.history(sessions, idx, self.long)
+        else:
+            if self.long:
+                raise ValueError("Cannot replace a continuous encoder by a window")
+            x, memory = window_history(sessions, idx)
+            if x.shape != (len(idx), s.STEP, s.WIDTH):
+                raise ValueError("Wrong window shape")
         forward = s.future(sessions, idx, memory)
         self.past = torch.from_numpy(np.ascontiguousarray(x[:, :, :width]))
         self.future = torch.from_numpy(np.ascontiguousarray(forward[:, :, :width]))
