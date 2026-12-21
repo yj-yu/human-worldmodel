@@ -1,0 +1,183 @@
+'use strict';
+const assert = require('node:assert/strict');
+for (const name of ['food_data', 'foods', 'dynamics', 'meal_model', 'pathway', 'specimen'])
+  require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
+const { Dynamics: D, Pathway: P, Specimen: S } = globalThis.HWMStudio;
+const e = D.makeEvent;
+const near = (a, b, eps = 1e-8) => assert(Math.abs(a - b) <= eps, `expected ${a} ≃ ${b}`);
+const led = (renal, list = [], n = 180) => P.ledger(D.plan({ renal: D.kidney(renal) }, list, n));
+const base = [
+  e('meal', 0, { amount: 60 }),
+  e('walk', 30, { amount: 5.5, duration: 15 }),
+  e('meal', 45, { duration: 20, amount: 300, fat: 84, protein: 24 }),
+  e('void', 125),
+];
+const example = led({}, base);
+const obs = S.build(example, 125),
+  point = S.location(obs, 45);
+if (process.argv.includes('--example')) {
+  const summary = (r) => {
+    const { formed, later, inBladder, enRoute, stock } = S.location(r, 45);
+    return {
+      ml: r.sample.ml,
+      mg: r.sample.mg,
+      pct: r.sample.pct,
+      bladder: r.bladder,
+      transit: r.transit,
+      formed,
+      later,
+      inBladder,
+      enRoute,
+      stock,
+    };
+  };
+  console.log(JSON.stringify([summary(obs), summary(S.build(example, 125, 'mixed'))]));
+}
+assert(obs.scheduled);
+near(obs.sample.ml, 200);
+near(obs.bladder.ml, 100);
+near(obs.transit.ml, 4);
+near(point.formed.ml, 36);
+near(point.later.ml, 60);
+near(point.enRoute.ml, 4);
+near(point.inBladder.ml, 136);
+near(obs.sample.mg, example.renal.samples[0].mg);
+near(obs.sample.pct, example.renal.samples[0].weightVolumePct);
+near(obs.sample.pct, obs.sample.mgDl / 1000);
+
+const empty = led({ initial: 0, background: 0.75 }, [e('void', 0)]);
+assert.equal(S.build(empty, 0).sample.pct, null);
+assert.equal(S.location(S.build(empty, 0), 0).inBladder.mgDl, null);
+assert.equal(S.build(led({ trace: 0 }), 0).sample.pct, 0);
+for (const v of [null, -1, 181, Infinity, NaN, 1.01, '0']) {
+  assert.throws(() => S.build(example, v));
+  assert.throws(() => S.location(obs, v));
+}
+for (const v of [null, -1, 16, Infinity, NaN, 1.5, '0']) assert.throws(() => S.build(example, 45, 'mixed', v));
+assert.throws(() => S.build(example, 45, 'mix'));
+assert.throws(() => S.portion(0, -1));
+
+// Independent, deliberately quadratic reference. Integrate the survival
+// function analytically, then walk through every later removal for each
+// source pulse. No use of the forward recurrence or its transpose.
+function checkAll(a) {
+  const r = a.ledger.renal,
+    n = a.end,
+    d = a.k.delay;
+  const integral = (t) =>
+    a.k.kind === 'shift' || d === 0 ? Math.max(0, d - t) : (t + d) * Math.exp((-2 * t) / d);
+  function fraction(birth, at) {
+    if (at < birth) return 0;
+    return 1 - integral(at - birth) + integral(at - birth + 1);
+  }
+  const takes = a.events;
+  let carried = 0,
+    remain = a.take;
+  for (let i = n; i >= 0; i--) {
+    if (i < n) remain *= 1 - takes[i];
+    if (i > 0) carried += remain * (integral(i - 1) - integral(i));
+    near(a.W[i], remain);
+  }
+  near(carried * r.baseline, a.transit.mg);
+  near(carried * r.settings.background, a.transit.ml);
+  near(remain * r.settings.initial, a.bladder.ml);
+  near(remain * r.initialMass, a.bladder.mg);
+  for (let i = 1; i <= n; i++) {
+    let sum = 0,
+      p = a.take;
+    for (let j = n; j >= i; j--) {
+      if (j < n) p *= 1 - takes[j];
+      sum += p * (fraction(i, j) - fraction(i, j - 1));
+    }
+    assert(a.contribution[i] >= 0 && a.contribution[i] <= a.take + 1e-12);
+    near(sum, a.contribution[i], 2e-12);
+  }
+  for (let t = 0; t <= n; t++) {
+    const v = S.location(a, t);
+    for (const u of ['ml', 'mg']) {
+      const tol = 1e-7;
+      near(v.formed[u] + v.later[u] + a.transit[u] + a.bladder[u], a.sample[u], tol);
+      near(v.inBladder[u] + v.enRoute[u] + v.later[u], a.sample[u], tol);
+      assert(v.inBladder[u] <= v.stock[u] + tol && v.enRoute[u] <= v.moving[u] + tol);
+      near(v.delta[u], v.source[u] * a.contribution[t]);
+    }
+    const link = a.k.delay === r.settings.delay && (a.k.shift || d === 0);
+    if (link) {
+      near(v.stock.mg, (t === n ? r.beforeMass : r.mass)[t]);
+      near(v.stock.ml, (t === n ? r.beforeVolume : r.volume)[t]);
+      near(v.arrived.mg, r.delivered[t]);
+      near(v.arrived.ml, r.incoming[t]);
+      near(v.moving.ml, r.transitVolume[t]);
+      near(v.moving.mg, r.transitMass[t]);
+    }
+  }
+  assert(a.drift.every((x) => x < 1e-7));
+  assert(a.water.drift < 1e-7 && a.sugar.drift < 1e-7);
+  if (takes[n]) {
+    near(a.sample.ml + a.post.ml, a.water.before[n]);
+    near(a.sample.mg + a.post.mg, a.sugar.before[n]);
+  } else assert.deepEqual(a.sample, a.post);
+}
+const list = [
+  ...base,
+  e('void', 0, { amount: 5 }),
+  e('water', 3, { amount: 570 }),
+  e('void', 4, { amount: 15 }),
+  e('void', 44, { amount: 45 }),
+  e('void', 61, { amount: 22 }),
+  e('void', 90, { amount: 55 }),
+  e('void', 157, { amount: 23 }),
+];
+for (const delay of [0, 1, 5, 15]) {
+  const r = led({ delay, concentration: 350, initial: 180, threshold: 140, background: 0.3 }, list);
+  for (const kind of ['mixed', 'shift']) {
+    for (const m of [0, 1, 2, 4, 19, 44, 60, 89, 90, 125, 126, 157, 164, 180]) checkAll(S.build(r, m, kind));
+    for (const k of [0, 5, 15]) checkAll(S.build(r, 127, kind, k));
+  }
+  const cleared = S.build(r, 157);
+  assert.equal(cleared.bladder.ml, 0);
+  assert.equal(cleared.transit.mg, 0);
+  assert.equal(cleared.volume[125 - delay], 0);
+  if (delay) assert(cleared.volume[126 - delay] > 0);
+  const blank = led({ delay }, []);
+  const future = led({ delay }, [e('meal', 47, { amount: 160 }), e('void', 83)]);
+  for (const kind of ['shift', 'mixed']) {
+    const x = S.build(blank, 39, kind),
+      y = S.build(future, 39, kind);
+    assert.deepEqual(x.sample, y.sample);
+    assert.deepEqual(S.location(x, 16), S.location(y, 16));
+  }
+}
+for (const kind of ['shift', 'mixed']) {
+  const large = led({ delay: 15, initial: 600, concentration: 5000 }, list, 1440);
+  const x = S.build(large, 1440, kind);
+  near(x.sample.ml, x.post.ml);
+  assert(S.location(x, 1440).enRoute.ml === 0);
+  assert(x.sugar.drift < 1e-7);
+}
+for (const sample of [
+  S.build(empty, 0),
+  obs,
+  S.build(led({}, list), 145, 'mixed', 10),
+  S.build(led({}, list), 90, 'mixed', 6),
+]) {
+  const [columns, ...items] = S.csv(sample)
+    .trimEnd()
+    .split('\r\n')
+    .map((row) => row.split(','));
+  assert.equal(items.length, sample.end + 2);
+  assert(items.every((row) => row.length === columns.length));
+  for (const [key, number] of [
+    ['share_ml', sample.sample.ml],
+    ['share_glucose_mg', sample.sample.mg],
+  ]) {
+    near(
+      items.reduce((x, row) => x + Number(row[columns.indexOf(key)]), 0),
+      number,
+    );
+  }
+  assert.equal(items[0][columns.indexOf('target_glucose_pct_wv')] === '', sample.sample.pct === null);
+  assert.equal(items[0][columns.indexOf('formation_end_min')], '');
+  assert.equal(items[1][columns.indexOf('formation_end_min')], '');
+  assert.equal(items[0][columns.indexOf('selection')], sample.scheduled ? 'simulated_void' : 'bladder_contents');
+}
