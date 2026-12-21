@@ -1,0 +1,655 @@
+{
+  "brno": {
+    "leave_person_out_recalibration": {
+      "mae": {
+        "now": 16.184188,
+        "replay": 16.097212
+      },
+      "offset_range": [
+        -2.6638541,
+        -2.3339711
+      ],
+      "omitted_draws": 0,
+      "paired": {
+        "improved": 26,
+        "interval": [
+          -0.067024871,
+          0.21973075
+        ],
+        "mean": 0.086975669
+      }
+    },
+    "matched_trajectory": {
+      "leads": {
+        "120": {
+          "mae": {
+            "now": 13.298955,
+            "now_minus": 13.782836,
+            "replay": 13.330833,
+            "replay_plus": 13.513404
+          },
+          "now-replay": {
+            "improved": 26,
+            "interval": [
+              -0.13170419,
+              0.061058468
+            ],
+            "mean": -0.031878416
+          },
+          "now-replay_plus": {
+            "improved": 36,
+            "interval": [
+              -0.36800185,
+              -0.065770541
+            ],
+            "mean": -0.21444936
+          },
+          "now_minus-replay": {
+            "improved": 8,
+            "interval": [
+              0.29202596,
+              0.61299216
+            ],
+            "mean": 0.45200332
+          }
+        },
+        "15": {
+          "mae": {
+            "now": 14.158316,
+            "now_minus": 15.100451,
+            "replay": 13.991649,
+            "replay_plus": 14.074558
+          },
+          "now-replay": {
+            "improved": 16,
+            "interval": [
+              0.073274558,
+              0.25862359
+            ],
+            "mean": 0.16666663
+          },
+          "now-replay_plus": {
+            "improved": 31,
+            "interval": [
+              -0.29460657,
+              0.46904317
+            ],
+            "mean": 0.083757157
+          },
+          "now_minus-replay": {
+            "improved": 11,
+            "interval": [
+              0.74343027,
+              1.471449
+            ],
+            "mean": 1.1088015
+          }
+        },
+        "30": {
+          "mae": {
+            "now": 16.53846,
+            "now_minus": 16.029722,
+            "replay": 16.029722,
+            "replay_plus": 16.53846
+          },
+          "now-replay": {
+            "improved": 15,
+            "interval": [
+              0.21081407,
+              0.80385325
+            ],
+            "mean": 0.50873778
+          },
+          "now-replay_plus": {
+            "improved": 0,
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0
+          },
+          "now_minus-replay": {
+            "improved": 0,
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0
+          }
+        },
+        "60": {
+          "mae": {
+            "now": 14.666913,
+            "now_minus": 14.031581,
+            "replay": 13.91386,
+            "replay_plus": 14.548258
+          },
+          "now-replay": {
+            "improved": 10,
+            "interval": [
+              0.46165946,
+              1.0437429
+            ],
+            "mean": 0.75305293
+          },
+          "now-replay_plus": {
+            "improved": 17,
+            "interval": [
+              0.046912825,
+              0.19110997
+            ],
+            "mean": 0.11865525
+          },
+          "now_minus-replay": {
+            "improved": 20,
+            "interval": [
+              0.050573914,
+              0.18647034
+            ],
+            "mean": 0.11772108
+          }
+        },
+        "all": {
+          "mae": {
+            "now": 14.665661,
+            "now_minus": 14.736148,
+            "replay": 14.316516,
+            "replay_plus": 14.66867
+          },
+          "now-replay": {
+            "improved": 13,
+            "interval": [
+              0.21414468,
+              0.48256765
+            ],
+            "mean": 0.34914473
+          },
+          "now-replay_plus": {
+            "improved": 27,
+            "interval": [
+              -0.11380867,
+              0.10474685
+            ],
+            "mean": -0.0030092392
+          },
+          "now_minus-replay": {
+            "improved": 6,
+            "interval": [
+              0.30930875,
+              0.52301828
+            ],
+            "mean": 0.41963148
+          }
+        }
+      },
+      "people": 56,
+      "starts": 2503
+    },
+    "matching_change_now_vs_replay": {
+      "improved": 8,
+      "interval": [
+        0.36145804,
+        0.63269495
+      ],
+      "mean": 0.49761906
+    },
+    "now_vs_replay": {
+      "delta": {
+        "anchor": {
+          "improved": 16,
+          "interval": [
+            0.21081221,
+            0.7851731
+          ],
+          "mean": 0.49696934
+        },
+        "average": {
+          "improved": 27,
+          "interval": [
+            -0.12193952,
+            0.12965709
+          ],
+          "mean": 0.0069755397
+        },
+        "fixed": {
+          "improved": 33,
+          "interval": [
+            -0.21885681,
+            0.055532736
+          ],
+          "mean": -0.082072221
+        }
+      },
+      "estimates": {
+        "absolute_shift": 3.6306201,
+        "alternative": 16.533733,
+        "alternative_signed": 2.5787753,
+        "anchor": 16.036763,
+        "anchor_signed": -1.0396103,
+        "average": 16.526757,
+        "contribution_above": -1.3807016,
+        "contribution_below": 1.8382817,
+        "contribution_between": 0.039389253,
+        "contribution_nonpositive": -0.00037411259,
+        "contribution_positive": 0.49734345,
+        "fixed": 16.615805,
+        "fraction_above": 0.39978801,
+        "fraction_below": 0.52016708,
+        "fraction_between": 0.080044909,
+        "fraction_nonpositive": 0.010174374,
+        "fraction_positive": 0.98982563
+      },
+      "people": 56,
+      "starts": 2590,
+      "swaps": {
+        "alternative": 16.533733,
+        "anchor": 16.036763,
+        "exchange": 16.655757,
+        "ordered_pairs": 140858,
+        "paired": {
+          "improved": 32,
+          "interval": [
+            -0.25304207,
+            0.0015968546
+          ],
+          "mean": -0.12202456
+        },
+        "people": 56,
+        "starts": 2590
+      }
+    },
+    "replay_vs_omit": {
+      "delta": {
+        "anchor": {
+          "improved": 40,
+          "interval": [
+            -0.88335569,
+            -0.26560189
+          ],
+          "mean": -0.57223573
+        },
+        "average": {
+          "improved": 41,
+          "interval": [
+            -0.45646678,
+            -0.16580587
+          ],
+          "mean": -0.31063071
+        },
+        "fixed": {
+          "improved": 42,
+          "interval": [
+            -0.52352472,
+            -0.19794673
+          ],
+          "mean": -0.36039093
+        }
+      },
+      "estimates": {
+        "absolute_shift": 4.7301165,
+        "alternative": 16.036763,
+        "alternative_signed": -1.0396103,
+        "anchor": 16.608999,
+        "anchor_signed": -5.5410991,
+        "average": 16.347394,
+        "contribution_above": -2.1800507,
+        "contribution_below": 1.5967723,
+        "contribution_between": 0.011042706,
+        "contribution_nonpositive": -0.0065889164,
+        "contribution_positive": -0.56564682,
+        "fixed": 16.397154,
+        "fraction_above": 0.479363,
+        "fraction_below": 0.41776737,
+        "fraction_between": 0.10286964,
+        "fraction_nonpositive": 0.066942075,
+        "fraction_positive": 0.93305792
+      },
+      "people": 56,
+      "starts": 2590,
+      "swaps": {
+        "alternative": 16.036763,
+        "anchor": 16.608999,
+        "exchange": 16.656407,
+        "ordered_pairs": 140858,
+        "paired": {
+          "improved": 48,
+          "interval": [
+            -0.77233585,
+            -0.46949114
+          ],
+          "mean": -0.61964362
+        },
+        "people": 56,
+        "starts": 2590
+      }
+    }
+  },
+  "duke": {
+    "leave_person_out_recalibration": {
+      "mae": {
+        "now": 18.366012,
+        "replay": 18.661695
+      },
+      "offset_range": [
+        6.343009,
+        7.9967959
+      ],
+      "omitted_draws": 0,
+      "paired": {
+        "improved": 9,
+        "interval": [
+          -0.70397924,
+          0.17370896
+        ],
+        "mean": -0.29568222
+      }
+    },
+    "matched_trajectory": {
+      "leads": {
+        "120": {
+          "mae": {
+            "now": 18.612098,
+            "now_minus": 19.141645,
+            "replay": 18.90696,
+            "replay_plus": 18.743556
+          },
+          "now-replay": {
+            "improved": 8,
+            "interval": [
+              -0.94640714,
+              0.17435804
+            ],
+            "mean": -0.29486182
+          },
+          "now-replay_plus": {
+            "improved": 6,
+            "interval": [
+              -0.65979694,
+              0.41351886
+            ],
+            "mean": -0.13145818
+          },
+          "now_minus-replay": {
+            "improved": 5,
+            "interval": [
+              -0.27008408,
+              0.75823835
+            ],
+            "mean": 0.23468559
+          }
+        },
+        "15": {
+          "mae": {
+            "now": 13.145599,
+            "now_minus": 15.140763,
+            "replay": 12.954516,
+            "replay_plus": 12.800258
+          },
+          "now-replay": {
+            "improved": 3,
+            "interval": [
+              -0.53347433,
+              0.7269924
+            ],
+            "mean": 0.1910831
+          },
+          "now-replay_plus": {
+            "improved": 3,
+            "interval": [
+              -1.6769899,
+              1.8814802
+            ],
+            "mean": 0.34534049
+          },
+          "now_minus-replay": {
+            "improved": 2,
+            "interval": [
+              1.1526085,
+              3.0862441
+            ],
+            "mean": 2.1862468
+          }
+        },
+        "30": {
+          "mae": {
+            "now": 18.836456,
+            "now_minus": 20.179554,
+            "replay": 20.179554,
+            "replay_plus": 18.836456
+          },
+          "now-replay": {
+            "improved": 13,
+            "interval": [
+              -2.3132827,
+              -0.37744763
+            ],
+            "mean": -1.3430976
+          },
+          "now-replay_plus": {
+            "improved": 0,
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0
+          },
+          "now_minus-replay": {
+            "improved": 0,
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0
+          }
+        },
+        "60": {
+          "mae": {
+            "now": 18.237027,
+            "now_minus": 18.597121,
+            "replay": 18.773057,
+            "replay_plus": 18.356299
+          },
+          "now-replay": {
+            "improved": 9,
+            "interval": [
+              -2.0464109,
+              0.86136672
+            ],
+            "mean": -0.53603027
+          },
+          "now-replay_plus": {
+            "improved": 7,
+            "interval": [
+              -0.4792605,
+              0.18851324
+            ],
+            "mean": -0.1192721
+          },
+          "now_minus-replay": {
+            "improved": 8,
+            "interval": [
+              -0.54057951,
+              0.15258769
+            ],
+            "mean": -0.17593663
+          }
+        },
+        "all": {
+          "mae": {
+            "now": 17.207795,
+            "now_minus": 18.264771,
+            "replay": 17.703522,
+            "replay_plus": 17.184143
+          },
+          "now-replay": {
+            "improved": 10,
+            "interval": [
+              -1.3972419,
+              0.15776576
+            ],
+            "mean": -0.49572665
+          },
+          "now-replay_plus": {
+            "improved": 3,
+            "interval": [
+              -0.48250411,
+              0.43502835
+            ],
+            "mean": 0.023652554
+          },
+          "now_minus-replay": {
+            "improved": 2,
+            "interval": [
+              0.26030041,
+              0.84047613
+            ],
+            "mean": 0.56124893
+          }
+        }
+      },
+      "people": 14,
+      "starts": 290
+    },
+    "matching_change_now_vs_replay": {
+      "improved": 4,
+      "interval": [
+        -0.25990443,
+        0.94067401
+      ],
+      "mean": 0.34866422
+    },
+    "now_vs_replay": {
+      "delta": {
+        "anchor": {
+          "improved": 13,
+          "interval": [
+            -2.3277303,
+            -0.38327825
+          ],
+          "mean": -1.3529491
+        },
+        "average": {
+          "improved": 9,
+          "interval": [
+            -0.40484076,
+            -0.001884591
+          ],
+          "mean": -0.20656178
+        },
+        "fixed": {
+          "improved": 9,
+          "interval": [
+            -0.68361604,
+            0.19156866
+          ],
+          "mean": -0.23386007
+        }
+      },
+      "estimates": {
+        "absolute_shift": 3.9561041,
+        "alternative": 18.804836,
+        "alternative_signed": -6.6212996,
+        "anchor": 20.157785,
+        "anchor_signed": -10.567667,
+        "average": 19.011398,
+        "contribution_above": -2.5150349,
+        "contribution_below": 1.1483805,
+        "contribution_between": 0.013705401,
+        "contribution_nonpositive": 9.5833804e-05,
+        "contribution_positive": -1.3530449,
+        "fixed": 19.038696,
+        "fraction_above": 0.61877921,
+        "fraction_below": 0.32970315,
+        "fraction_between": 0.051517646,
+        "fraction_nonpositive": 0.010970937,
+        "fraction_positive": 0.98902906
+      },
+      "people": 14,
+      "starts": 293,
+      "swaps": {
+        "alternative": 19.123271,
+        "anchor": 20.095863,
+        "exchange": 19.459474,
+        "ordered_pairs": 7352,
+        "paired": {
+          "improved": 10,
+          "interval": [
+            -0.54998919,
+            -0.1272147
+          ],
+          "mean": -0.33620311
+        },
+        "people": 13,
+        "starts": 292
+      }
+    },
+    "replay_vs_omit": {
+      "delta": {
+        "anchor": {
+          "improved": 13,
+          "interval": [
+            -4.7130597,
+            -1.9089318
+          ],
+          "mean": -3.1777562
+        },
+        "average": {
+          "improved": 9,
+          "interval": [
+            -0.92057292,
+            0.08661634
+          ],
+          "mean": -0.40847832
+        },
+        "fixed": {
+          "improved": 11,
+          "interval": [
+            -2.0571825,
+            -0.25927075
+          ],
+          "mean": -1.0519535
+        }
+      },
+      "estimates": {
+        "absolute_shift": 6.7301732,
+        "alternative": 20.157785,
+        "alternative_signed": -10.567667,
+        "anchor": 23.335541,
+        "anchor_signed": -17.111281,
+        "average": 20.566263,
+        "contribution_above": -4.5287283,
+        "contribution_below": 1.4143594,
+        "contribution_between": -0.063387335,
+        "contribution_nonpositive": 0.011743651,
+        "contribution_positive": -3.1894998,
+        "fixed": 21.209738,
+        "fraction_above": 0.67029685,
+        "fraction_below": 0.24750605,
+        "fraction_between": 0.082197094,
+        "fraction_nonpositive": 0.05461015,
+        "fraction_positive": 0.94538985
+      },
+      "people": 14,
+      "starts": 293,
+      "swaps": {
+        "alternative": 20.095863,
+        "anchor": 22.652174,
+        "exchange": 20.780731,
+        "ordered_pairs": 7352,
+        "paired": {
+          "improved": 9,
+          "interval": [
+            -1.2713538,
+            -0.079695907
+          ],
+          "mean": -0.68486733
+        },
+        "people": 13,
+        "starts": 292
+      }
+    }
+  },
+  "original": "484572f89642bd35cc18acfbdc74043072ac2f05",
+  "plan": "9b9108bd2d127c6c164660bc9bd1ec5b59a0fa4a",
+  "results_sha256": "438855fa7e08ced9b3c06dfd72ce0f09fecae2503f7cc6d2ee6f133009a30108"
+}
