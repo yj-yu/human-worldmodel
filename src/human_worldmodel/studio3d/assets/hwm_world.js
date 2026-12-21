@@ -1320,7 +1320,12 @@
         return command(st.sequence ? 'sequence-restart' : 'sequence');
       }
       const wrist = useDemo ? null : S.WristWorld.request(text);
-      if (wrist && !wrist.forecast && !wrist.text) {
+      if (wrist?.forecast) {
+        if (updateTimer) compute(false, true);
+        message('');
+        return panels.open('wrist-forecast', wrist);
+      }
+      if (wrist && !wrist.text) {
         if (wrist.offset !== null && wrist.offset !== S.WristSlice.clamp(wrist.offset))
           return message(t('손목 단면은 −150에서 +94 mm 사이입니다.', 'Choose a wrist section from −150 to +94 mm.'));
         if (updateTimer) compute(false, true);
@@ -1374,11 +1379,11 @@
       action('animate').disabled = action('apply').disabled = true;
       try {
         const options = { start: st.start, height: st.person.height, after: append ? endOf(st.events) : 0 };
-        const line = wrist && !wrist.forecast ? wrist.text : text;
+        const line = wrist ? wrist.text : text;
         const plan = useDemo ? S.ScenarioPrompt.parse(text, options) : await pack.analyze(line, options);
         if (!st.active || token !== revision || (!useDemo && text !== $('prompt').value)) return;
         if (!plan.ok) return message(errorText(plan.error, st.l));
-        if (wrist && !wrist.forecast) {
+        if (wrist) {
           if (plan.keep || !plan.events?.length)
             return message(t('손목 시계 뒤에 식사나 행동을 입력하세요.', 'Add a meal or activity after wrist watch.'));
           plan.view = 'wrist-lab';
@@ -2433,6 +2438,8 @@
     const publicViews = new Map([
       ['#world/labs', ['labs']],
       ['#world/wrist', ['wrist-lab']],
+      ['#world/wrist-forecast', ['wrist-forecast']],
+      ['#world/wrist-evidence', ['wrist-forecast', { evidence: true }]],
       ['#world/wrist-slice', ['wrist-lab', { scene: 'slice' }]],
       ['#world/islet', ['challenge-lab', { scope: true }]],
       ['#world/glucose', ['challenge-lab']],

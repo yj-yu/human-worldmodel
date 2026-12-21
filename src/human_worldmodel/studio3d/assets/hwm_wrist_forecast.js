@@ -424,7 +424,7 @@
       paint();
     }
     function study() {
-      S.WristEvidence.fill($('study'), t, S.WristData, $('cohort').value, +$('horizon').value);
+      S.WristEvidence.fill($('study'), t, S.WristData, $('cohort').value, +$('horizon').value, $('compare'));
     }
     function open(next, top = true) {
       stop();
@@ -562,7 +562,32 @@
       if (key === 'primary') {
         $('cohort').value = 'exam';
         $('horizon').value = '15';
+        $('compare').selectedIndex = 0;
         study();
+      }
+      if (key === 'try') {
+        const setup = S.WristEvidence.setup($('cohort').value, $('compare').value, t);
+        serial++;
+        stop();
+        session.cancelPending();
+        try {
+          session.configure(setup);
+          signal = setup.policy.glucose ? 0 : 1;
+          tick = Number($('horizon').value) / 5 - 1;
+          past = null;
+          useA = true;
+          message(
+            t(
+              '내 이력에 공개할 입력과 시점만 적용했습니다. 연구 대상자의 기록은 사용하지 않습니다.',
+              'Applied input settings and horizon to this history. No study recordings are loaded.',
+            ),
+          );
+          open(0);
+        } catch (e) {
+          open(0);
+          fail(e);
+        }
+        return;
       }
       if (key === 'meals' || key === 'history') {
         open(1);
@@ -623,7 +648,7 @@
         ),
       );
     }
-    for (const key of ['cohort', 'horizon']) on($(key), 'change', study);
+    for (const key of ['cohort', 'horizon', 'compare']) on($(key), 'change', study);
     on($('bin'), 'change', mealBox);
     on($('signal'), 'change', fillBox);
     on($('csv'), 'change', (e) => {

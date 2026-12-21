@@ -94,6 +94,7 @@
       <section id="wx-events">
        <div class="wx-line"><h3>${t('같은 일정', 'Body timeline')}</h3><small id="wx-span"></small></div>
        <div id="wx-schedule"></div>
+       <button type="button" data-w="wrist-here">${icon('chart',16)} ${t('시계 시각부터 1시간 예측','Forecast from dial time')}</button>
        <p>${t('시계의 혈당은 전신 모형에서 가져옵니다. 손목 센서가 혈당을 직접 측정하지 않습니다.', 'Glucose comes from the body simulation. The wrist sensor does not measure glucose directly.')}</p>
       </section>
       <section class="wx-credit">
@@ -424,6 +425,7 @@
     changeLayer(active === 'bare' ? 'vessels' : 'mix');
     drawClock();
     return {
+      minute: () => minute,
       dispose() {
         disposed = true;
         controller.abort();

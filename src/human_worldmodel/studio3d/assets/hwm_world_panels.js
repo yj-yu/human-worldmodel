@@ -728,6 +728,14 @@
         show(k, t('피부 지도 · 공개 측정', 'Skin map · Public study'), S.SurfaceMap.markup(l), '', true);
         dialog.classList.add('w-region-dialog');
         studyViewer = S.SurfaceMap.create(dialog, l);
+      } else if (k === 'wrist-forecast') {
+        arg = null;
+        show(k, S.WristView.title(t), S.WristView.markup(l), '', true);
+        dialog.classList.add('wfc-dialog');
+        studyViewer = S.WristForecast.create(dialog, st, data || {}, {
+          save,
+          analyze: (text, opts) => pack.analyze(text, opts),
+        });
       } else if (k === 'wrist-lab') {
         arg = null;
         show(k, S.WristExplorer.title(t), S.WristExplorer.markup(l), '', true);
@@ -974,6 +982,8 @@
 
     function command(k) {
       if (k === 'dismiss') close();
+      else if (active === 'wrist-lab' && k === 'wrist-here')
+        open('wrist-forecast', { at: studyViewer.minute() });
       else if (
         (active === 'challenge-lab' && k === 'challenge-csv') ||
         (active === 'observer-lab' && k === 'observer-csv')

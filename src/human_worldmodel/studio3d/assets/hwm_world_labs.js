@@ -124,7 +124,7 @@
       color: '#8ce4c6',
     },
   ];
-  const lab = (id) => id === 'wrist-lab' || id === 'prior-lab' || id === 'challenge-lab' || id === 'observer-lab' || id === 'humet-lab' || id === 'breaks-lab' || items.some((entry) => entry.id === id);
+  const lab = (id) => id === 'wrist-forecast' || id === 'wrist-lab' || id === 'prior-lab' || id === 'challenge-lab' || id === 'observer-lab' || id === 'humet-lab' || id === 'breaks-lab' || items.some((entry) => entry.id === id);
   const image = ({ id }) => `<img alt="" draggable="false" src="${S.LabArt[id]}" />`;
   function links(t, at) {
     return `<div class="w-lab-links wl-${at}">${items
@@ -184,6 +184,7 @@
      ${grid(false)}
      <div class="wl-end"><span>${t('전신 시각에 맞춰 모의값이 바뀝니다. 그림은 기준 모형입니다.', 'The simulated values follow the body clock. Images show the reference models.')}</span>
      ${V.btn('wrist-lab', t('손목 3D와 단면 (Shift+J)', '3D wrist and sections (Shift+J)'), V.icon('hand',15)+t('손목 3D','3D wrist')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+J"')}
+     ${V.btn('wrist-forecast', t('손목 센서 예측과 외부 시험', 'Wrist forecasts and external test'), V.icon('pulse',15)+t('손목 예측','Wrist forecasts')+V.icon('more',13),'w-inline')}
      ${V.btn('challenge-lab', t('혈당 곡선과 이자섬 (Shift+O)', 'Glucose curve and islet (Shift+O)'), V.icon('lens',15)+t('혈당 곡선과 이자섬','Glucose and islet')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+O"')}
      ${V.btn('prior-lab', t('검사 기억과 두 방문 비교 (Shift+M)', 'Paired visits (Shift+M)'), V.icon('clock',15)+t('검사 기억','Visit memory')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+M"')}
      ${V.btn('observer-lab', t('두 끼 비교 · 검사값 보정', 'Two meals · Lab updates'), V.icon('data',15)+t('두 끼 비교','Two meals')+V.icon('more',13),'w-inline')}

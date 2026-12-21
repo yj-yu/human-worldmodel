@@ -9,7 +9,7 @@
      'cohort',
      ['exam', 'duke', 'joint', 'meal'],
      [
-       t('다른 연구 · 시험 중 맥박', 'External study · Exam pulse'),
+       t('다른 연구 · 시험 전후와 시험 중 맥박', 'External study · Exam pulse'),
        t('개발 연구 · 맥박', 'Development · Pulse'),
        t('개발 연구 · 혈당', 'Development · Glucose'),
        t('15분 내 식사 · 혈당', 'Meal in 15 min · Glucose'),
@@ -20,6 +20,7 @@
      [15, 30, 60],
      [15, 30, 60].map((x) => V.minute(x, t)),
    )}</label>
+   <label>${t('추가할 신호', 'Additional inputs')}<select id="wfc-compare"></select></label>
    ${V.when('primary', t('주 비교', 'Primary test'))}
  </div>
  <div id="wfc-study"></div>
@@ -44,19 +45,63 @@
  PhysioNet · ODC-By 1.0 · ${t('가공·학습·검증', 'Processing, fitting and evaluation')} © Human World Model · tools/evidence/WRIST.md
  </div>`;
   }
-  function fill(host, t, data, key, minute) {
+  function conditions(gly, t) {
+    if (gly)
+      return [
+        ['both-food', t('피부 신호 추가 · 식사 공개', 'Add skin with food log'), 'skin', 'both', true],
+        ['skin-neither', t('피부 신호 추가 · 식사 가림', 'Add skin without log'), 'skin', 'both', false],
+        ['both-skin', t('식사 기록 추가 · 피부 공개', 'Add food with skin'), 'food', 'both', true],
+        ['food-neither', t('식사 기록 추가 · 피부 가림', 'Add food without skin'), 'food', 'off', true],
+      ];
+    return [
+      ['skin-masked', t('피부 신호 둘 다', 'Both skin signals'), 'skin', 'both'],
+      ['temperature-masked', t('온도만', 'Temperature only'), 'skin', 'temp'],
+      ['eda-masked', t('전도도만', 'Conductance only'), 'skin', 'eda'],
+      ['early-masked', t('앞 30분의 피부 신호', 'Skin in first half hour'), 'skin', 'early'],
+      ['late-masked', t('뒤 30분의 피부 신호', 'Skin in last half hour'), 'skin', 'late'],
+      ['recent-recent_mask', t('맥박 공백 없이 피부 추가', 'Add skin with recent pulse'), 'skin', 'both'],
+    ];
+  }
+  function choices(select, gly, t) {
+    if (select.dataset.gly === String(gly)) return;
+    select.dataset.gly = String(gly);
+    select.replaceChildren(
+      ...conditions(gly, t).map(([key, label]) => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = label;
+        return opt;
+      }),
+    );
+  }
+  function setup(key, contrast, t) {
+    const gly = key === 'joint' || key === 'meal';
+    const row = conditions(gly, t).find((x) => x[0] === contrast);
+    if (!row) throw new RangeError('comparison');
+    return {
+      mode: row[2],
+      policy: {
+        skin: row[3],
+        gap: gly || contrast === 'recent-recent_mask' ? 0 : 6,
+        glucose: gly,
+        diary: row[4] ?? false,
+      },
+    };
+  }
+  function fill(host, t, data, key, minute, select) {
     const exam = key === 'exam',
       gly = key === 'joint' || key === 'meal';
     const group = data.scores[exam ? 'exam' : 'duke'][gly ? key : 'pulse'][minute];
-    const main = exam && Number(minute) === 15;
+    choices(select, gly, t);
+    const contrast = select.value;
+    const main = exam && Number(minute) === 15 && contrast === 'skin-masked';
     if (!group) {
       host.textContent = t('해당 조건의 자료가 없습니다.', 'No eligible observations.');
       return;
     }
     const { mae, n, origins, sessions, contrasts, signals } = group;
-    const a = gly ? 'both' : 'skin',
-      b = gly ? 'food' : 'masked';
-    const c = contrasts[a + '-' + b];
+    const [a, b] = contrast.split('-');
+    const c = contrasts[contrast];
     const ord = gly
       ? ['both', 'food', 'skin', 'neither', 'last']
       : [
@@ -103,14 +148,8 @@
       : interval[0] <= 0 && interval[1] >= 0
         ? t('구간 안에 0이 포함됩니다.', 'The interval includes zero.')
         : interval[1] < 0
-          ? t(
-              '이 비교에서는 피부 신호가 있을 때 오차가 줄었습니다.',
-              'Error was lower with skin inputs in this comparison.',
-            )
-          : t(
-              '이 비교에서는 피부 신호가 있을 때 오차가 늘었습니다.',
-              'Error was higher with skin inputs in this comparison.',
-            );
+          ? t('A의 오차가 더 작았습니다.', 'A had a smaller error in this comparison.')
+          : t('A의 오차가 더 컸습니다.', 'A had a larger error in this comparison.');
     const fmt = (v, i) => v.toFixed(i === signals.length - 1 ? 3 : 2);
     const count = c.n || n;
     const m = Math.max(...ord.map((k) => mae[k][0]), 0.001);
@@ -119,31 +158,37 @@
     const controlTitles = gly
       ? [t('직전 값 유지 대비', 'vs hold last'), t('기록을 가린 경우 대비', 'vs hidden food logs')]
       : [t('공백 전 값 유지 대비', 'vs hold last'), t('피부 없이 재학습한 경우 대비', 'vs refit without skin')];
+    const label = (k) => name[ord.indexOf(k)];
+    const ranking = [a, b, ...ord.filter((k) => k !== a && k !== b)];
     host.innerHTML = `<div class="wfc-test-head">
-   <span>${main ? t('사전에 정한 주 비교', 'Prespecified primary test') : t('추가 분석', 'Exploratory')}</span><strong>${gly ? t('혈당과 최근 맥박을 알 때', 'With glucose and recent pulse') : t('최근 맥박 30분을 가릴 때', 'With a 30-minute pulse gap')} · ${V.minute(+minute, t)}</strong>
+   <span>${main ? t('사전에 정한 주 비교', 'Prespecified primary test') : t('추가 분석', 'Exploratory')}</span><strong>${gly ? t('혈당과 최근 맥박을 알 때', 'With glucose and recent pulse') : a === 'recent' ? t('최근 맥박 전체 공개', 'With all recent pulse') : t('최근 맥박 30분을 가릴 때', 'With a 30-minute pulse gap')} · ${V.minute(+minute, t)}</strong>
    <small>${n}${t('명 · ', ' people · ')}${sessions}${t('회 기록 · ', ' sessions · ')}${origins.toLocaleString('en-US')}${t('개 시점', ' forecasts')}</small>
  </div>
  <div class="wfc-test-grid">
    <div class="wfc-estimate">
-    <small>${t('피부 신호가 있을 때와 가렸을 때의 오차 차이', 'Change in error with skin vs masked')}</small>
+    <small>B · ${label(b)} → A · ${label(a)}</small>
     <div><b>${fixed(mae[b][0])}</b> → <b>${fixed(mae[a][0])}</b> ${unit}</div>
-    <strong>${sign(c.difference)} ${unit}</strong>
+    <strong data-direction="${interval && interval[1] < 0 ? 'down' : interval && interval[0] > 0 ? 'up' : 'unknown'}">${sign(c.difference)} ${unit}</strong>
     <p>95% · ${range(interval)} ${unit}</p>
     <p>${verdict} ${t('오차가 감소한 사람', 'People with lower error')} ${c.better} / ${count}</p>
+    <p>${t('A와 B의 예측값 차이 절댓값 평균', 'Mean absolute gap between forecasts')} <b>${fixed(c.forecast_displacement)} ${unit}</b></p>
+    ${V.when('try', t('내 이력에 이 설정 적용', 'Try these settings on my history'))}
+    <small>${t('음수면 A의 오차가 더 작습니다. 이력에 설정을 적용해도 연구 결과는 바뀌지 않습니다.', 'Negative favors A. Replaying settings never alters these study results.')}</small>
     <div class="wfc-alternatives">
+     <strong>${t('추가 비교', 'Further checks')} · ${label(gly ? 'both' : 'skin')}</strong>
       ${controls.map((k, i) => `<p>${controlTitles[i]} <b>${sign(contrasts[k].difference)} ${unit}</b><br><small>95% · ${range(contrasts[k].fixed_95)}</small></p>`).join('')}
     </div>
-    <p>${t('음수면 첫 번째 조건의 오차가 더 작습니다.', 'Negative means lower error for the first row.')}</p>
+
    </div>
    <section>
     <h3>${t('평균 절대 오차', 'Mean absolute error')}</h3>
     <table><thead><tr><th>${t('조건', 'Condition')}</th>${indexes.map((j) => `<th>${V.names(t)[j]}<small>${S.WristModel.units[j]}</small></th>`).join('')}</tr></thead>
-    <tbody>${ord.map((k, i) => `<tr><th scope="row">${name[i]}</th>${mae[k].map((v, j) => `<td>${j === 0 ? `<i style="width:${((100 * v) / m).toFixed(1)}%"></i>` : ''}${fmt(v, j)}</td>`).join('')}</tr>`).join('')}</tbody>
+    <tbody>${ranking.map((k, i) => `<tr><th scope="row">${i === 0 ? 'A · ' : i === 1 ? 'B · ' : ''}${label(k)}</th>${mae[k].map((v, j) => `<td>${j === 0 ? `<i style="width:${((100 * v) / m).toFixed(1)}%"></i>` : ''}${fmt(v, j)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table>
     <p>${gly ? t('비교하는 네 모델 모두 혈당과 맥박을 봅니다. 식사 기록과 피부 입력만 바꿉니다.', 'All four configurations see glucose and pulse. Only the meal log and skin inputs vary.') : t('공백 전 값 유지는 맥박을 30분 전 값으로 고정합니다. 온도와 전도도는 직전 값으로 고정합니다.', 'Pre-gap carry-forward holds pulse from 30 min earlier, and temperature and conductance at their latest readings.')}</p>
     <p>${t('첫 행에서 출력 범위에 맞춘 횟수', 'Clipped outputs in first row')} · ${group.projected[a].join(' / ')}</p>
    </section>
  </div>`;
   }
-  S.WristEvidence = Object.freeze({ markup, fill });
+  S.WristEvidence = Object.freeze({ markup, fill, setup });
 })(globalThis.HWMStudio);

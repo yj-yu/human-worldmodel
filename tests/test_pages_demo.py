@@ -6992,3 +6992,108 @@ def test_paired_visit_forecasts_and_different_route_clocks_work_offline(staged_p
     page.evaluate("location.hash='world/visit-evidence'")
     page.wait_for_selector("#vm-evidence")
     assert not page.locator("#vm-canvas canvas").count()
+
+
+def test_wrist_transfer_forecasts_use_local_history_and_leave_world_untouched(
+    staged_page,
+):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base + "#world/wrist-forecast", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wfc-graph[data-cursor]")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def press(k):
+        page.locator(f'[data-wfc="{k}"]:visible').first.click()
+
+    def save():
+        with page.expect_download() as event:
+            press("save")
+        return list(csv.DictReader(io.StringIO(event.value.path().read_text())))
+
+    assert page.input_value("#wfc-gap") == "6"
+    rows = save()
+    assert len(rows) == 24
+    assert [row["branch"] for row in rows] == ["A", "B"] * 12
+    assert {row["gap_min"] for row in rows} == {"30"}
+    assert [row["skin"] for row in rows[:2]] == ["both", "off"]
+    assert rows[4]["end_min"] == "15" and rows[4]["pulse_bpm"] != rows[5]["pulse_bpm"]
+    press("tab1")
+    page.fill("#wfc-x-11-1", "178")
+    page.press("#wfc-x-11-1", "Tab")
+    press("back")
+    assert save() == rows
+    page.select_option("#wfc-mode", "gap")
+    compared = save()
+    assert compared[4]["pulse_bpm"] == rows[4]["pulse_bpm"]
+    assert (
+        compared[5]["gap_min"] == "0"
+        and compared[5]["pulse_bpm"] != compared[4]["pulse_bpm"]
+    )
+
+    press("tab1")
+    with page.expect_download() as blank:
+        press("template")
+    data = blank.value.path().read_text().replace(",,,,", ",,76,30.5,0.2")
+    page.set_input_files(
+        "#wfc-csv",
+        {"name": "pulse.csv", "mimeType": "text/csv", "buffer": data.encode()},
+    )
+    page.wait_for_function(
+        "document.getElementById('wfc-origin').textContent.includes('CSV')"
+    )
+    page.wait_for_selector("#wfc-preview:visible")
+    imported = save()
+    assert {row["gap_min"] for row in imported} == {"0"}
+    assert {row["with_cgm"] for row in imported} == {"0"}
+    assert {row["with_log"] for row in imported} == {"0"}
+    assert imported[4]["pulse_bpm"] == "79.543438"
+    assert imported[5]["pulse_bpm"] == "77.429343"
+    page.fill(
+        "#wfc-line",
+        "피부 온도 33.1 전도도 0.70 맥박 76 초코파이 한 상자 먹고 한 시간 뒤 소변",
+    )
+    press("apply")
+    page.wait_for_selector("#wfc-dose:visible")
+    page.press("#wfc-portion", "End")
+    page.wait_for_function(
+        "document.querySelector('#wfc-percent').textContent==='200%'"
+    )
+    meal = save()
+    assert [row["future_meal_percent"] for row in meal[:2]] == ["100", "200"]
+    assert {row["comparison"] for row in meal} == {"plan"}
+    assert "150 g" in page.inner_text("#wfc-bound")
+    page.keyboard.press("Escape")
+    page.wait_for_url("**#world")
+    assert page.inner_text("#w-events") == before
+    page.set_viewport_size({"width": 320, "height": 635})
+    page.evaluate("location.hash='world/wrist-evidence'")
+    page.wait_for_selector("#wfc-study:visible")
+    report = page.inner_text("#wfc-study")
+    assert "358" in report and "16.59" in report and "16.37" in report
+    page.select_option("#wfc-compare", "temperature-masked")
+    assert "10 / 10" in page.inner_text("#wfc-study")
+    press("try")
+    assert page.input_value("#wfc-skin") == "temp"
+    assert page.input_value("#wfc-gap") == "6"
+    press("tab2")
+    page.select_option("#wfc-cohort", "meal")
+    page.select_option("#wfc-horizon", "60")
+    page.select_option("#wfc-compare", "both-skin")
+    assert "-3.67 mg/dL" in page.inner_text("#wfc-study")
+    press("try")
+    assert page.input_value("#wfc-mode") == "food"
+    assert page.input_value("#wfc-tick") == "11"
+    assert page.is_checked("#wfc-diary") and page.is_checked("#wfc-glucose")
+    assert page.input_value("#wfc-gap") == "0"
+    for key in ("tab2", "tab1", "tab0"):
+        press(key)
+        assert page.evaluate(
+            """()=>[...document.querySelectorAll('.w-dialog-body,#wfc-root')].every(n=>n.scrollWidth<=n.clientWidth+1)"""
+        )
+    assert "CSV" not in page.inner_text("#wfc-origin")
+    page.keyboard.press("Escape")
+    assert page.inner_text("#w-events") == before

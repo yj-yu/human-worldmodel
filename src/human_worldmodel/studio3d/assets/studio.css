@@ -38566,7 +38566,7 @@ html[lang='ko'] .inspect-actions button {
 #wfc-root .wfc-score-controls {
   display: grid;
   align-items: end;
-  grid-template-columns: minmax(0, 360px) minmax(0, 180px) auto;
+  grid-template-columns: minmax(0, 340px) minmax(96px, 145px) minmax(0, 305px) auto;
   gap: 12px;
   justify-content: start;
 }
@@ -38613,6 +38613,12 @@ html[lang='ko'] .inspect-actions button {
   letter-spacing: -0.5px;
   color: var(--wfc-green);
   font-weight: 630;
+}
+#wfc-root .wfc-estimate > strong[data-direction='up'] {
+  color: #ffc883;
+}
+#wfc-root .wfc-estimate > strong[data-direction='unknown'] {
+  color: var(--wfc-high);
 }
 #wfc-root .wfc-estimate > div > b {
   font-size: 22px;
@@ -38842,6 +38848,7 @@ html[lang='ko'] .inspect-actions button {
     grid-template-columns: 1fr 1fr;
     gap: 8px;
   }
+  #wfc-root .wfc-score-controls label:nth-child(3),
   #wfc-root .wfc-score-controls label:first-child {
     grid-column: 1/-1;
   }
@@ -38860,6 +38867,12 @@ html[lang='ko'] .inspect-actions button {
   #wfc-root .wfc-alternatives {
     display: grid;
     grid-template-columns: 1fr 1fr;
+  }
+  #wfc-root .wfc-score-controls label:nth-child(3) {
+    grid-row: 2;
+  }
+  #wfc-root .wfc-alternatives strong {
+    grid-column: 1/-1;
   }
   #wfc-root .wfc-alternatives :is(p, small) {
     font-size: 12px;
