@@ -314,7 +314,9 @@
         ${field(t('포도당', 'Glucose'), sample.mg, 'mg')}
         ${field(t('요당 농도', 'Concentration'), mgDl, 'mg/dL')}</div>
       <span>${t('배뇨 전', 'Before')} ${fmt(sample.ml + sample.remaining)} mL<strong>${weightVolumePct === null ? t('검체 없음', 'No sample') : fmt(weightVolumePct) + '% w/v'}</strong></span>
-    </button>`;
+    </button>
+    <button type="button" class="w-trace-launch" data-w="sample-trace-${sample.at}" aria-haspopup="dialog">
+      ${icon('lens', 15)} ${t('검체 추적 · 사구체 3D', 'Trace sample · 3D glomerulus')} ${icon('right', 14)}</button>`;
   }
 
   function graphFeature(st, big = false) {
@@ -2018,6 +2020,8 @@
         return;
       }
       if (k === 'sequence-detail' && st.sequence) return panels.open('pathway-lab');
+      if (k.startsWith('sample-trace-'))
+        return panels.open('pathway-lab', { key: 'bladder', trace: true, end: Number(k.slice(13)) });
       if (k.startsWith('sample-time-')) return setTime(Number(k.slice(12)));
       if (k.startsWith('food-')) return foodSelect(k);
       if (k.startsWith('stride-event-')) {

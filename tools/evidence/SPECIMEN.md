@@ -1,6 +1,6 @@
 # When was the material in a simulated sample formed?
 
-[Renal ledger](RENAL_GLUCOSE.md) · [Measurement limits](COLLECTION.md) · [Independent transit test](RENAL_TIME.md) · [Browser model](../../src/human_worldmodel/studio3d/assets/hwm_specimen.js)
+[Interactive 3D viewer](../../docs/45-specimen-trace.md) · [Renal ledger](RENAL_GLUCOSE.md) · [Measurement limits](COLLECTION.md) · [Independent transit test](RENAL_TIME.md) · [Browser model](../../src/human_worldmodel/studio3d/assets/hwm_specimen.js)
 
 Choose a time M and one of the scheduled voids at that time. The calculation splits the specimen into the amount attributable to the opening bladder, fluid already in transit before time zero, and each subsequent formation minute. The sources are times. Glucose has already entered a common systemic pool. We cannot infer that a particular molecule came from the most recent meal.
 

@@ -966,6 +966,10 @@
   // A requested view is independent of the action stream. Remove the view
   // phrase before scanning tokens so "meal model" does not invent a meal.
   function pathwayView(text) {
+    const specimen =
+      /(?:(?:소변|요당)\s*)?검체\s*추적|(?:소변|요당)\s*(?:생성\s*)?추적|사구체\s*(?:확대|보기|3d)|\b(?:trace (?:a |the |my )?(?:urine )?(?:sample|specimen)|specimen (?:trace|tracing)|3d glomerulus)\b/;
+    if (specimen.test(text))
+      return { cleaned: text.replace(specimen, ' ').replace(/3d/g, ' '), panel: { key: 'bladder', trace: true } };
     const views = [
       [
         2,

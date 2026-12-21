@@ -6,6 +6,7 @@
 
 첫 화면에는 가상 성인이 식사 후 걷는 예시가 열립니다. **“탄수화물 70g 먹고 30분 후 시속 5km로 25분 걷기”**를 입력해 보세요. 조건을 누르면 양·시각·속도를 조절할 수 있습니다.
 
+- **[검체 추적과 사구체 3D](docs/45-specimen-trace.md)**에서 `검체 추적 초코파이 한상자 먹고 한시간뒤에 쉬를 할때`를 실행해 보세요. 방광에 모인 양과 이동 중인 양을 부피와 포도당 기준으로 비교합니다. 이 섭취량의 실제 요당은 검증되지 않았습니다.
 - **[관측으로 예측 갱신](docs/44-trajectory-updates.md)**에서 `예측 범위 초코파이 두 개 먹고 20분 걷기`를 실행해 보세요. 45분에 혈당이나 심박을 한 번 더 관측하고 3D 전신에서 예측을 재생해 보세요. [활동이 뒤늦게 시작된 식사](tools/evidence/PULSE_WIDTH.md)에서 놓친 심박 변화도 확인할 수 있습니다.
 - **[대사 모델 직접 학습](docs/43-metabolic-training.md)**(`Shift+I`)에서 `대사 학습 영양 음료 마시고 두 시간 뒤 자전거`를 입력해 보세요. 혈당·인슐린·젖산이 만드는 3D 궤적을 돌려 보고, 오전 검사값을 빼고 다시 학습할 수 있습니다. [같은 점심에서 놓친 변화](tools/evidence/HUMET.md)도 확인해 보세요.
 - **[식사량에 따른 변화](docs/42-meal-quantity.md)**에서 `식사량 분석 초코파이 한상자 먹고 한시간뒤에 쉬를 할때`를 실행하세요. 한 끼만 바꿔 혈당·심박·첫 배뇨의 변화와 두 전신을 비교합니다. 브르노 학습 기록 수와 [두 자료에서 측정한 오차](tools/evidence/DOSE.md)를 별도로 볼 수 있습니다.
@@ -254,7 +255,7 @@ flowchart TB
 - [38. 예측을 보관하면 장기 기억의 이득은 얼마일까](docs/38-memory-study.md) · [39. 개인 학습과 센서 복구](docs/39-personal-replay.md)
 - [40. 같은 시간에 다른 속도로 걸으면](docs/40-walking-response.md) · [41. 예측 재생](docs/41-issued-forecasts.md)
 - [42. 식사량에 따른 변화](docs/42-meal-quantity.md) · [43. 두 점심과 대사 학습](docs/43-metabolic-training.md)
-- [44. 관측으로 예측 갱신](docs/44-trajectory-updates.md)
+- [44. 관측으로 예측 갱신](docs/44-trajectory-updates.md) · [45. 검체를 구성한 소변의 생성 시각](docs/45-specimen-trace.md)
 
 ---
 

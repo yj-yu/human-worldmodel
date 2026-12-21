@@ -6314,3 +6314,99 @@ def test_late_reading_and_pulse_width_in_meal_view(staged_page):
     assert target in page.inner_text("#wi-interval")
     main("undo")
     assert not page.is_visible("#w-issued")
+
+
+def test_specimen_trace_keeps_both_clocks_and_decomposes_real_schedule_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def action(name, scope="sp"):
+        page.locator(f'[data-{scope}="{name}"]:visible').first.click()
+
+    def drag(name, value):
+        page.fill("#" + name, str(value))
+        page.dispatch_event("#" + name, "input")
+
+    def records():
+        with page.expect_download() as download:
+            action("specimen-export", "w")
+        return list(csv.DictReader(io.StringIO(download.value.path().read_text())))
+
+    def measure():
+        return {
+            k: page.inner_text("#sp-" + k)
+            for k in ("percent", "concentration", "target", "inBladder-ml", "enRoute-ml", "later-ml")
+        }
+
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+    page.fill("#w-prompt", "검체 추적 초코파이 한상자 먹고 한시간뒤에 쉬를 할때")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#rv-mesh:visible")
+    assert page.evaluate(diag + ".minute") == 80
+    assert "160 g" in page.inner_text("#sp-warning")
+    assert page.input_value("#sp-end") == "80"
+    assert page.input_value("#sp-minute") == "20"
+    defaults = measure()
+    assert "164.0 mL" in defaults["target"] and "8.430 mg" in defaults["target"]
+    assert defaults["percent"] == "0.00514"
+    assert defaults["concentration"] == "5.14"
+    action("start")
+    at_start = measure()
+    assert at_start["inBladder-ml"] == "100.0 mL"
+    assert at_start["enRoute-ml"] == "4.0 mL"
+    assert at_start["later-ml"] == "60.0 mL"
+    action("finish")
+    assert page.inner_text("#sp-inBladder-ml") == "164.0 mL"
+    assert "배뇨 직전" in page.inner_text("#sp-summary")
+    action("mg")
+    action("mixed")
+    drag("sp-delay", 9)
+    rows = records()
+    assert len(rows) == 82 and rows[0]["model"] == "mixed" and rows[0]["mean_min"] == "9"
+    assert rows[0]["source"] == "opening_bladder" and rows[1]["source"] == "opening_transit"
+    assert abs(sum(float(r["share_ml"]) for r in rows) - 164) < 1e-7
+    assert abs(sum(float(r["share_glucose_mg"]) for r in rows) - float(rows[0]["target_glucose_mg"])) < 1e-7
+    assert all(r["selection"] == "simulated_void" for r in rows)
+    assert all("초코파이" not in str(r) for r in rows)
+    drag("sp-end", 45)
+    assert page.input_value("#sp-minute") == "45"
+    assert "배뇨 없이" in page.inner_text("#sp-target")
+    assert records()[-1]["selection"] == "bladder_contents"
+    page.select_option("#sp-choice", "80")
+    action("restore")
+    drag("sp-minute", 20)
+    assert measure() == defaults
+    page.select_option("#rv-focus", "cell")
+    page.wait_for_function("document.querySelector('#rv-factor').textContent.includes('4.8')")
+    action("cells", "rv")
+    action("shell", "rv")
+    assert page.locator('[data-rv="blood"]').is_disabled()
+    action("reset", "rv")
+    drag("rv-slice", 52)
+    assert page.inner_text("#rv-depth") == "52%"
+    action("tract", "rv")
+    assert "mm" in page.inner_text("#rv-tag")
+    page.wait_for_function("document.querySelector('#rv-volume').textContent.includes('116.0 mL')")
+    page.press("#rv-mesh", "Home")
+    page.set_viewport_size({"width": 320, "height": 690})
+    assert not page.evaluate("""() => [...document.querySelectorAll('#sp-study, #sp-study button, .sp-grid, .sp-head')]
+          .some(e => e.clientWidth>0 && e.scrollWidth>e.clientWidth+2)""")
+    action("back")
+    page.wait_for_selector("#pf-model:visible")
+    assert page.input_value("#pf-minute") == "80"
+    action("test-specimen", "pf")
+    assert measure() == defaults
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#w-dialog", state="hidden")
+    assert page.evaluate(diag + ".minute") == 80
+    action("sample-trace-80", "w")
+    page.wait_for_selector("#sp-study:visible")
+    assert measure() == defaults
+    page.keyboard.press("Escape")
+    action("sample-time-80", "w")
+    assert page.evaluate(diag + ".minute") == 80

@@ -169,6 +169,16 @@
  ${button('flux', t('실험에서 측정한 유입 속도', 'Compare with tracer study') + V.icon('more', 14), 'class="pf-link"')}`;
   }
 
+  const trace = (t) =>
+    button(
+      'test-specimen',
+      V.icon('lens', 18) +
+        '<span>' +
+        t('검체 추적 · 사구체 3D', 'Trace a specimen · 3D glomerulus') +
+        '</span>' +
+        V.icon('right', 16),
+      'class="t75-open"',
+    );
   function excretion(t, l, m) {
     const { renal: r, total: a } = l;
     return `<h4>${t('직전 1분의 포도당', 'Glucose in the last minute')}<small>mg</small></h4>
@@ -178,6 +188,7 @@
  ${row(t('방광 도착 누계', 'Total delivered'), num(a.delivered[m], 2), 'mg')}
  ${row(t('신장 배설 누계', 'Total excreted'), num(a.excreted[m], 2), 'mg')}
  <p>${t('여과량에서 재흡수량을 뺀 만큼 소변에 남습니다. 방광에 도달하는 데 ' + r.settings.delay + '분이 걸린다고 가정했습니다.', 'Excretion equals filtration minus reabsorption. The assumed transit time to the bladder is ' + r.settings.delay + ' min.')}</p>
+ ${trace(t)}
  ${button('settings', t('신장과 초기 상태 변경', 'Edit kidney and initial state') + V.icon('more', 14), 'class="pf-link"')}`;
   }
   function specimen(t, l, m, before) {
@@ -193,6 +204,7 @@
  ${s ? row(t('배뇨량', 'Voided') + ' · ' + num(s.percent, 0) + '%', num(s.ml, 1), 'mL') + row(t('배출된 포도당', 'Glucose voided'), num(s.mg, 3), 'mg') : row(t('배출한 포도당 누계', 'Voided since start'), num(l.total.released[m], 3), 'mg')}
  ${row(t('처음부터 있던 소변', 'Initial urine'), num(settings.initial, 1), 'mL')}
  <p>${t('방광에 먼저 있던 소변과 이후 유입량을 섞어 농도를 구합니다. % w/v는 소변 100 mL당 포도당 g입니다.', 'The concentration mixes initial urine with new inflow. % w/v means grams of glucose per 100 mL of urine.')}</p>
+ ${trace(t)}
  ${button('settings', t('초기 소변과 신장 설정', 'Initial urine and kidney settings') + V.icon('more', 14), 'class="pf-link"')}`;
   }
   function balance(l, option, baseName) {
@@ -246,6 +258,7 @@
     return `<div class="pf-heading"><h3>${t('신장과 초기 상태', 'Kidney & initial state')}</h3>${button('restore', t('기본값', 'Defaults'))}</div>
  <p>${t('같은 일정에서 수치만 바꿔 보세요. 아래 미리보기는 전신에 적용하기 전까지 여기에만 남습니다.', 'Change the values on the same schedule. This preview stays here until applied.')}</p>
  <div class="pf-fields" id="pf-preview"></div>
+ ${trace(t)}
  ${button('test-collection', V.icon('pulse', 18) + '<span>' + t('같은 혈당, 다른 요당', 'Same readings, different urine glucose') + '</span>' + V.icon('right', 16), 'class="t75-open"')}${Object.entries(
    settings,
  )

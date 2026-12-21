@@ -1083,7 +1083,7 @@
         a.replay(plan);
       } else if (
         active === 'pathway-lab' &&
-        ['transit-export', 'collection-export', 'transfer-export'].includes(k)
+        ['transit-export', 'collection-export', 'transfer-export', 'specimen-export'].includes(k)
       ) {
         const file = studyViewer.studyRecords();
         if (file) save(file.blob, file.name);

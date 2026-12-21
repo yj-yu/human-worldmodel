@@ -43,17 +43,20 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
     Large data modules retain their own cache keys across UI edits. Modules
     never rely on implicit concatenation or JS character counts as byte offsets.
     """
-    limit = 1024 * 1024
+    # Preserve cache keys of individual data modules above 1 MiB. Batch
+    # the smaller scripts separately to bound requests as the UI grows.
+    standalone = 1024 * 1024
+    pack_size = 1536 * 1024
     blobs: list[tuple[str, bytes | bytearray]] = []
     modules = []
     package = bytearray()
     slot = sequence = 0
     for name, source in scripts:
-        if len(source) >= limit:
+        if len(source) >= standalone:
             modules.append([name, len(blobs), 0, len(source)])
             blobs.append((name, source))
             continue
-        if not package or len(package) + len(source) > limit:
+        if not package or len(package) + len(source) > pack_size:
             package = bytearray()
             slot = len(blobs)
             sequence += 1

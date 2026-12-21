@@ -2069,6 +2069,29 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
     assert.equal(out.inspect, 80);
     assert.equal(out.focus, 'voided');
   }
+  for (const raw of [
+    '검체 추적 초코파이 한상자 먹고 한시간뒤에 쉬를 할때',
+    'trace a specimen eat a box of choco pies then pee an hour later',
+  ]) {
+    const out = parse(raw);
+    assert.deepEqual(out.events, [meal, voidAt], raw);
+    assert.equal(out.inspect, 80);
+    assert.equal(out.view, 'pathway-lab');
+    assert.deepEqual(out.panel, { key: 'bladder', trace: true });
+  }
+  for (const raw of ['소변 추적', '검체 추적', '사구체 확대', 'trace my urine sample', '3D glomerulus']) {
+    const out = parse(raw);
+    assert(out.ok && out.keep && out.panel.trace, raw);
+    assert.deepEqual(out.events, []);
+  }
+  for (const raw of ['물 250mL 마시고 30분 뒤 소변', '초코파이 3개 먹고 30분 걷기']) {
+    const normal = parse(raw);
+    assert.ok(normal.ok, raw);
+    const traced = parse('검체 추적 ' + raw);
+    assert.deepEqual(traced.events, normal.events);
+    assert.deepEqual(traced.assumptions, normal.assumptions);
+    assert.ok(traced.panel.trace);
+  }
   const shortcut = parse('초코파이 한 박스를 먹기 시작한 지 60분 후에 소변을 봐');
   assert.equal(shortcut.inspect, 60);
   assert.deepEqual(shortcut.events, [meal, e('void', 60)]);
