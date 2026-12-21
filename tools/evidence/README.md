@@ -842,6 +842,8 @@ The drink model is restricted to an explicitly selected liquid. The default mixe
 
 [Glucose appearance and the Bath tracer trial](GLUCOSE_FLUX.md) separately compare the simulated delivery rate and plasma concentration changes.
 
+[Can a good glucose prediction hide an inaccurate appearance rate?](TRANSIT.md) compares three ways to learn a mass-conserving delay model on the crossover. A separate cohort tests glucose at 30 and 120 minutes.
+
 ### Gastric volume and motion on MRI
 
 [gastric.py](gastric.py) reads two unrelated studies. The gastric content includes water and secretions. Neither the grams in our digestion model nor the volume of the reference anatomy identifies that volume in a person.

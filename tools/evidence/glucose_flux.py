@@ -14,11 +14,16 @@ import subprocess
 from io import BytesIO
 from pathlib import Path
 
-import flux_figure
 import numpy as np
 import openpyxl
-from ergometry import DYNAMICS, verify
 from openpyxl.utils import column_index_from_string
+
+if __package__:
+    from . import flux_figure
+    from .ergometry import DYNAMICS, verify
+else:
+    import flux_figure
+    from ergometry import DYNAMICS, verify
 
 SHEET = "1aefb9f0e175bd73c5079936e38362bb39fb1b630d0e7b07cf7bb8afc3626983"
 GUIDE = "21ec83ba23035663032e08057af1b9612e5b2ed6bb947cebf1ad57ac2df52ecf"

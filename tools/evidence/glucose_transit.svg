@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="819" viewBox="0 0 1200 819" role="img" aria-labelledby="title desc">
+<title id="title">Tradeoffs in fitting glucose appearance and concentration</title>
+<desc id="desc">The glucose-only fit peaks too early in the appearance panel. Joint training improves appearance error. At Stanford it lowers 30-minute error but increases 120-minute error.</desc>
+<rect width="1200" height="819" rx="15" fill="#fafcfd"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#10293d">
+<text x="38" y="40" font-size="28" font-weight="700" fill="#10293d" text-anchor="start">A second measurement changes the fit</text>
+<text x="38" y="69" font-size="16" font-weight="400" fill="#42596a" text-anchor="start">Bath  ·  12 men  ·  Three visits per person  ·  Means across visits and held-out predictions</text>
+<path d="M38 104 L72 104" fill="none" stroke="#10293d" stroke-width="2.8"/>
+<circle cx="55.00" cy="104.00" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<text x="82" y="109" font-size="15" font-weight="600" fill="#10293d" text-anchor="start">Measurements</text>
+<path d="M271 104 L305 104" fill="none" stroke="#bb5326" stroke-width="2.8"/>
+<text x="315" y="109" font-size="15" font-weight="600" fill="#bb5326" text-anchor="start">Glucose only</text>
+<path d="M478 104 L512 104" fill="none" stroke="#7657a5" stroke-width="2.8"/>
+<text x="522" y="109" font-size="15" font-weight="600" fill="#7657a5" text-anchor="start">Rate first</text>
+<path d="M648 104 L682 104" fill="none" stroke="#00766b" stroke-width="2.8"/>
+<text x="692" y="109" font-size="15" font-weight="600" fill="#00766b" text-anchor="start">Joint</text>
+<text x="43" y="155" font-size="19" font-weight="700" fill="#10293d" text-anchor="start">A    Drink-derived appearance</text>
+<text x="546" y="155" font-size="15" font-weight="400" fill="#42596a" text-anchor="end">g/min</text>
+<text x="82" y="416.0" font-size="14" font-weight="400" fill="#42596a" text-anchor="end">0.0</text>
+<path d="M96 411.0 L546 411.0" fill="none" stroke="#dbe5eb" stroke-width="1"/>
+<text x="96.0" y="433" font-size="14" font-weight="400" fill="#42596a" text-anchor="middle">0</text>
+<text x="82" y="358.5" font-size="14" font-weight="400" fill="#42596a" text-anchor="end">0.2</text>
+<path d="M96 353.5 L546 353.5" fill="none" stroke="#dbe5eb" stroke-width="1"/>
+<text x="208.5" y="433" font-size="14" font-weight="400" fill="#42596a" text-anchor="middle">30</text>
+<text x="82" y="301.0" font-size="14" font-weight="400" fill="#42596a" text-anchor="end">0.4</text>
+<path d="M96 296.0 L546 296.0" fill="none" stroke="#dbe5eb" stroke-width="1"/>
+<text x="321.0" y="433" font-size="14" font-weight="400" fill="#42596a" text-anchor="middle">60</text>
+<text x="82" y="243.5" font-size="14" font-weight="400" fill="#42596a" text-anchor="end">0.6</text>
+<path d="M96 238.5 L546 238.5" fill="none" stroke="#dbe5eb" stroke-width="1"/>
+<text x="433.5" y="433" font-size="14" font-weight="400" fill="#42596a" text-anchor="middle">90</text>
+<text x="82" y="186.0" font-size="14" font-weight="400" fill="#42596a" text-anchor="end">0.8</text>
+<path d="M96 181.0 L546 181.0" fill="none" stroke="#dbe5eb" stroke-width="1"/>
+<text x="546.0" y="433" font-size="14" font-weight="400" fill="#42596a" text-anchor="middle">120</text>
+<text x="321" y="458" font-size="14" font-weight="400" fill="#42596a" text-anchor="middle">Minutes from first sip</text>
+<polyline points="96.00,411.00 133.50,359.04 171.00,221.50 208.50,218.71 246.00,246.88 283.50,260.87 321.00,268.50 358.50,278.39 396.00,292.10 433.50,307.98 471.00,324.02 508.50,338.87 546.00,351.85" fill="none" stroke="#bb5326" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 5"/>
+<polyline points="96.00,411.00 133.50,395.34 171.00,337.14 208.50,297.96 246.00,270.17 283.50,252.02 321.00,246.49 358.50,252.54 396.00,266.36 433.50,283.95 471.00,302.29 508.50,319.58 546.00,334.92" fill="none" stroke="#7657a5" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 5"/>
+<polyline points="96.00,411.00 133.50,379.58 171.00,287.77 208.50,266.02 246.00,263.52 283.50,259.17 321.00,258.26 358.50,264.39 396.00,276.47 433.50,291.81 471.00,307.97 508.50,323.40 546.00,337.26" fill="none" stroke="#00766b" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="96.00,411.00 133.50,393.57 171.00,345.57 208.50,296.81 246.00,263.60 283.50,248.14 321.00,247.06 358.50,255.37 396.00,269.32 433.50,285.91 471.00,303.05 508.50,319.47 546.00,334.47" fill="none" stroke="#10293d" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="96.00" cy="411.00" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="133.50" cy="393.57" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="171.00" cy="345.57" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="208.50" cy="296.81" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="246.00" cy="263.60" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="283.50" cy="248.14" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="321.00" cy="247.06" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="358.50" cy="255.37" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="396.00" cy="269.32" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="433.50" cy="285.91" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="471.00" cy="303.05" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="508.50" cy="319.47" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="546.00" cy="334.47" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<text x="51" y="492" font-size="14" font-weight="600" fill="#bb5326" text-anchor="start">Glucose only   0.184</text>
+<text x="223" y="492" font-size="14" font-weight="600" fill="#7657a5" text-anchor="start">Rate first   0.140</text>
+<text x="395" y="492" font-size="14" font-weight="600" fill="#00766b" text-anchor="start">Joint   0.153</text>
+<text x="635" y="155" font-size="19" font-weight="700" fill="#10293d" text-anchor="start">B    Plasma glucose change</text>
+<text x="1138" y="155" font-size="15" font-weight="400" fill="#42596a" text-anchor="end">mg/dL</text>
+<text x="674" y="416.0" font-size="14" font-weight="400" fill="#42596a" text-anchor="end">0</text>
+<path d="M688 411.0 L1138 411.0" fill="none" stroke="#dbe5eb" stroke-width="1"/>
+<text x="688.0" y="433" font-size="14" font-weight="400" fill="#42596a" text-anchor="middle">0</text>
+<text x="674" y="358.5" font-size="14" font-weight="400" fill="#42596a" text-anchor="end">25</text>
+<path d="M688 353.5 L1138 353.5" fill="none" stroke="#dbe5eb" stroke-width="1"/>
+<text x="800.5" y="433" font-size="14" font-weight="400" fill="#42596a" text-anchor="middle">30</text>
+<text x="674" y="301.0" font-size="14" font-weight="400" fill="#42596a" text-anchor="end">50</text>
+<path d="M688 296.0 L1138 296.0" fill="none" stroke="#dbe5eb" stroke-width="1"/>
+<text x="913.0" y="433" font-size="14" font-weight="400" fill="#42596a" text-anchor="middle">60</text>
+<text x="674" y="243.5" font-size="14" font-weight="400" fill="#42596a" text-anchor="end">75</text>
+<path d="M688 238.5 L1138 238.5" fill="none" stroke="#dbe5eb" stroke-width="1"/>
+<text x="1025.5" y="433" font-size="14" font-weight="400" fill="#42596a" text-anchor="middle">90</text>
+<text x="674" y="186.0" font-size="14" font-weight="400" fill="#42596a" text-anchor="end">100</text>
+<path d="M688 181.0 L1138 181.0" fill="none" stroke="#dbe5eb" stroke-width="1"/>
+<text x="1138.0" y="433" font-size="14" font-weight="400" fill="#42596a" text-anchor="middle">120</text>
+<text x="913" y="458" font-size="14" font-weight="400" fill="#42596a" text-anchor="middle">Minutes from first sip</text>
+<polyline points="688.00,411.00 725.50,402.91 763.00,307.01 800.50,220.44 838.00,208.93 875.50,229.62 913.00,251.59 950.50,269.50 988.00,286.10 1025.50,303.27 1063.00,320.77 1100.50,337.45 1138.00,352.26" fill="none" stroke="#bb5326" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 5"/>
+<polyline points="688.00,411.00 725.50,408.43 763.00,370.92 800.50,313.17 838.00,266.56 875.50,238.23 913.00,229.44 950.50,238.54 988.00,260.26 1025.50,287.67 1063.00,314.75 1100.50,337.80 1138.00,355.51" fill="none" stroke="#7657a5" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 5"/>
+<polyline points="688.00,411.00 725.50,405.72 763.00,337.55 800.50,260.71 838.00,230.10 875.50,229.30 913.00,239.87 950.50,255.53 988.00,274.69 1025.50,295.78 1063.00,316.70 1100.50,335.54 1138.00,351.23" fill="none" stroke="#00766b" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="688.00,411.00 725.50,358.01 763.00,273.06 800.50,229.99 838.00,224.13 875.50,238.33 913.00,243.56 950.50,257.92 988.00,290.49 1025.50,300.95 1063.00,313.23 1100.50,341.08 1138.00,367.31" fill="none" stroke="#10293d" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="688.00" cy="411.00" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="725.50" cy="358.01" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="763.00" cy="273.06" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="800.50" cy="229.99" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="838.00" cy="224.13" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="875.50" cy="238.33" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="913.00" cy="243.56" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="950.50" cy="257.92" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="988.00" cy="290.49" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="1025.50" cy="300.95" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="1063.00" cy="313.23" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="1100.50" cy="341.08" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<circle cx="1138.00" cy="367.31" fill="#fafcfd" stroke="#10293d" stroke-width="2.6" r="4.2"/>
+<text x="643" y="492" font-size="14" font-weight="600" fill="#bb5326" text-anchor="start">Glucose only   23.91</text>
+<text x="815" y="492" font-size="14" font-weight="600" fill="#7657a5" text-anchor="start">Rate first   28.60</text>
+<text x="987" y="492" font-size="14" font-weight="600" fill="#00766b" text-anchor="start">Joint   25.20</text>
+<text x="600" y="522" font-size="14" font-weight="400" fill="#42596a" text-anchor="middle">Values below each panel are mean absolute errors across people. The curves show group means.</text>
+<path d="M38 548 L1162 548" fill="none" stroke="#dbe5eb" stroke-width="1"/>
+<text x="38" y="583" font-size="20" font-weight="700" fill="#10293d" text-anchor="start">C    Forecast error after overnight fasting</text>
+<text x="38" y="611" font-size="15" font-weight="400" fill="#42596a" text-anchor="start">Stanford  ·  51 participants  ·  No prior breakfast or cycling  ·  Mean absolute error in mg/dL</text>
+<text x="38" y="659" font-size="15" font-weight="600" fill="#bb5326" text-anchor="start">Glucose only</text>
+<text x="239" y="637" font-size="14" font-weight="600" fill="#10293d" text-anchor="start">30 min</text>
+<path d="M239 654 L589 654" fill="none" stroke="#dbe5eb" stroke-width="12"/>
+<path d="M239 654 L558.3838008714063 654" fill="none" stroke="#bb5326" stroke-width="12"/>
+<text x="606" y="659" font-size="15" font-weight="600" fill="#bb5326" text-anchor="start">29.20</text>
+<text x="716" y="637" font-size="14" font-weight="600" fill="#10293d" text-anchor="start">120 min</text>
+<path d="M716 654 L1066 654" fill="none" stroke="#dbe5eb" stroke-width="12"/>
+<path d="M716 654 L1000.1535140948438 654" fill="none" stroke="#bb5326" stroke-width="12"/>
+<text x="1083" y="659" font-size="15" font-weight="600" fill="#bb5326" text-anchor="start">25.98</text>
+<text x="38" y="698" font-size="15" font-weight="600" fill="#7657a5" text-anchor="start">Rate first</text>
+<path d="M239 693 L589 693" fill="none" stroke="#dbe5eb" stroke-width="12"/>
+<path d="M239 693 L504.0479052626563 693" fill="none" stroke="#7657a5" stroke-width="12"/>
+<text x="606" y="698" font-size="15" font-weight="600" fill="#7657a5" text-anchor="start">24.23</text>
+<path d="M716 693 L1066 693" fill="none" stroke="#dbe5eb" stroke-width="12"/>
+<path d="M716 693 L1016.7893997817188 693" fill="none" stroke="#7657a5" stroke-width="12"/>
+<text x="1083" y="698" font-size="15" font-weight="600" fill="#7657a5" text-anchor="start">27.50</text>
+<text x="38" y="737" font-size="15" font-weight="600" fill="#00766b" text-anchor="start">Joint</text>
+<path d="M239 732 L589 732" fill="none" stroke="#dbe5eb" stroke-width="12"/>
+<path d="M239 732 L440.9227555253125 732" fill="none" stroke="#00766b" stroke-width="12"/>
+<text x="606" y="737" font-size="15" font-weight="600" fill="#00766b" text-anchor="start">18.46</text>
+<path d="M716 732 L1066 732" fill="none" stroke="#dbe5eb" stroke-width="12"/>
+<path d="M716 732 L1013.7129226542188 732" fill="none" stroke="#00766b" stroke-width="12"/>
+<text x="1083" y="737" font-size="15" font-weight="600" fill="#00766b" text-anchor="start">27.22</text>
+<text x="38" y="775" font-size="14" font-weight="400" fill="#42596a" text-anchor="start">Same 75 g dose. The Stanford comparison has two follow-up measurements and no tracer endpoint.</text>
+<text x="38" y="797" font-size="13" font-weight="400" fill="#42596a" text-anchor="start">Data from Edinburgh et al. and Hall et al. (CC BY 4.0). Original analysis and graphics by Human Worldmodel.</text>
+</g></svg>
