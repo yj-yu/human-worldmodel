@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 275건 · 논문 208건 · 데이터셋 36건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 8건
+전체 277건 · 논문 209건 · 데이터셋 37건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 8건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -247,6 +247,8 @@
 | 2020 · 계수 설정 | Berry · [Hydration Efficacy of a Milk Permeate-Based Oral Hydration Solution.](https://doi.org/10.3390/nu12051502) · Nutrients · [PMID 32455677](https://pubmed.ncbi.nlm.nih.gov/32455677/) · [PMC7284605](https://pmc.ncbi.nlm.nih.gov/articles/PMC7284605/) · `10.3390/nu12051502` | 물 섭취 후 4시간 누적 소변량으로 추가 배출 시정수를 추정했습니다. |
 | 2020 · 결과 비교 | Pence · [Impact of Nuun Electrolyte Tablets on Fluid Balance in Active Men and Women.](https://doi.org/10.3390/nu12103030) · Nutrients · [PMID 33023276](https://pubmed.ncbi.nlm.nih.gov/33023276/) · [PMC7600513](https://pmc.ncbi.nlm.nih.gov/articles/PMC7600513/) · `10.3390/nu12103030` | 그림 4의 물 섭취군에서 누적 소변량을 비교합니다. |
 | 2019 · 계산 근거 | Chen · [Increased waist-to-hip ratio is associated with decreased urine glucose excretion in adults with no history of diabetes.](https://doi.org/10.1007/s12020-018-1802-2) · Endocrine · [PMID 30382551](https://pubmed.ncbi.nlm.nih.gov/30382551/) · `10.1007/s12020-018-1802-2` | 같은 조사에서 사용한 포도당 용량 75 g을 초록에서 확인했습니다. |
+| 2019 · 계산 근거 | Carroll · [Effect of acute hypohydration on glycemic regulation in healthy adults: a randomized crossover trial.](https://doi.org/10.1152/japplphysiol.00771.2018) · J Appl Physiol (1985) · [PMID 30496706](https://pubmed.ncbi.nlm.nih.gov/30496706/) · [PMC6397405](https://pmc.ncbi.nlm.nih.gov/articles/PMC6397405/) · `10.1152/japplphysiol.00771.2018` | 건강한 성인 16명의 교차 시험에서 더위 노출 후 물 섭취 조건을 바꾸고 이튿날 75 g 포도당 부하에 대한 반응을 측정했습니다. |
+| 2018 · 원자료 | Carroll · [Dataset for "The effect of acute hypohydration on glycemia in healthy adults"](https://doi.org/10.15125/bath-00547) · University of Bath · `10.15125/bath-00547` | 두 방문의 물 처방량, 아침 소변 삼투질농도와 혈청 수치 자료입니다. 요당과 배뇨량은 측정 항목에 없습니다. |
 | 2018 · 계산 근거 | Chen · [Identification of Newly Diagnosed Diabetes and Prediabetes Using Fasting Plasma Glucose and Urinary Glucose in a Chinese Population: A Multicenter Cross-Sectional Study.](https://doi.org/10.4103/0366-6999.235884) · Chin Med J (Engl) · [PMID 29998883](https://pubmed.ncbi.nlm.nih.gov/29998883/) · [PMC6048922](https://pmc.ncbi.nlm.nih.gov/articles/PMC6048922/) · `10.4103/0366-6999.235884` | 같은 장쑤성 조사에서 방광을 비운 시점, 물 섭취 제한과 2시간 수집 방법을 확인했습니다. |
 | 2017 · 원자료 | National Center for Health Statistics · [NHANES 2017–March 2020 · Urine flow rate (P_UCFLOW)](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_UCFLOW.htm) · CDC/NCHS | 소변 수집 시각과 부피를 이용해 성인 7,644명의 가중 분포를 계산했습니다. |
 | 2017 · 계산 근거 | Al-Jobori · [Empagliflozin and Kinetics of Renal Glucose Transport in Healthy Individuals and Individuals With Type 2 Diabetes.](https://doi.org/10.2337/db17-0100) · Diabetes · [PMID 28428225](https://pubmed.ncbi.nlm.nih.gov/28428225/) · [PMC7301160](https://pmc.ncbi.nlm.nih.gov/articles/PMC7301160/) · `10.2337/db17-0100` | 투약 전 단계별 고혈당 클램프에서 구한 포도당 재흡수 한계와 요당 증가 문턱을 참고했습니다. |
