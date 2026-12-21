@@ -6617,3 +6617,47 @@ def test_humet_midcourse_readings_only_change_subsequent_forecasts(staged_page):
     assert all(not r["A_reading"] and not r["B_reading"] for r in export())
     page.keyboard.press("Escape")
     assert page.inner_text("#w-events") == events
+
+
+def test_plain_text_can_run_as_motion_without_an_action_prefix(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def tap(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+        if k == "sequence-stop" and not page.is_visible("#w-prompt"):
+            tap("tab-entry")
+
+    def seq():
+        return page.evaluate("__HWM_STUDIO_API__.world.diagnostics().sequence")
+
+    page.fill("#w-prompt", "얘가 초코파이 한상자 먹고 한시간뒤에 쉬를 할때 상태에 따라 당분 비율까지 맞추고 내부 시뮬까지 되면 재밌겠다")
+    tap("animate")
+    assert seq()["minute"] == 0 and not seq()["playing"]
+    assert "300 g" in page.inner_text("#w-events")
+    events = page.text_content("#w-events")
+    page.fill("#w-position", "80")
+    assert seq()["current"]["sample"]["ml"] == pytest.approx(164)
+    tap("sequence-stop")
+    tap("animate")
+    assert seq()["minute"] == 0 and page.text_content("#w-events") == events
+    tap("sequence-stop")
+    page.fill("#w-prompt", "지원하지않는입력")
+    tap("animate")
+    assert seq() is None and page.text_content("#w-events") == events
+    page.fill("#w-prompt", "물 310mL 마시고 19분 걷기")
+    page.press("#w-prompt", "Control+Enter")
+    assert seq()["minute"] == 0 and not seq()["playing"]
+    tap("sequence-stop")
+    page.locator("#w-append").check()
+    page.fill("#w-prompt", "15분 뒤 물 270mL")
+    tap("animate")
+    events = page.inner_text("#w-events")
+    assert "310" in events and "270" in events
+    assert seq()["minute"] == 0

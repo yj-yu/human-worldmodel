@@ -513,7 +513,8 @@
                 <div class="w-compose-row">
                   ${tool('dictate', t('기기에서 음성으로 입력', 'On-device dictation'), 'microphone')}
                   <label class="w-append"><input type="checkbox" id="w-append">${t('이어서 추가', 'Append')}</label>
-                  ${btn('apply', t('시뮬레이션 실행', 'Run scenario'), t('실행', 'Run') + icon('right', 17), 'w-primary')}
+                  ${btn('animate', t('문장을 동작으로 재생 · 빈칸이면 현재 일정 (Ctrl + Enter)', 'Animate input or replay this schedule if blank (Ctrl + Enter)'), icon('play', 14) + '<span>'+ t('동작', 'Animate')+'</span>', 'w-animate', 'aria-keyshortcuts="Control+Enter Meta+Enter"')}
+                  ${btn('apply', t('시뮬레이션 실행', 'Run scenario'), t('실행', 'Run') + icon('right', 16), 'w-primary')}
                 </div>
               </div>
               <div id="w-message" role="status" hidden></div>

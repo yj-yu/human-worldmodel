@@ -860,7 +860,7 @@
           `<p class="w-notice">${t('입력에서 확실하지 않은 표현을 모델이 추정했습니다. 조건과 수치가 맞는지 확인하세요.', 'The model inferred an uncertain phrase. Review all events and amounts.')}</p>${rows}
           <p>${t('* 표시에는 입력하지 않은 기본값이 포함됩니다. 모든 조건은 적용 후 수정할 수 있습니다.', '* Includes assumed defaults. All events remain editable after applying.')}</p>`,
           btn('dismiss', t('입력 수정', 'Edit input'), '', 'w-inline') +
-            ok('review-save', t('이 조건으로 실행', 'Run these events')),
+            ok('review-save', data.view === 'sequence' ? t('이 조건으로 동작 재생', 'Animate these events') : t('이 조건으로 실행', 'Run these events')),
         );
       } else if (k === 'metric-menu')
         show(k, t('지표 선택', 'Choose a metric'), '<div class="w-metric-picker">' + chooser() + '</div>');

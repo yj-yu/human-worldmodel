@@ -1306,11 +1306,16 @@
         ),
       );
     }
-    async function interpret(example = null) {
+    async function interpret(example = null, animate = false) {
       if (busy) return;
       const useDemo = example !== null;
       const text = useDemo ? st.l.examples[example][1] : $('prompt').value;
       const append = !useDemo && $('append').checked;
+      if (animate && !text.trim()) {
+        message('');
+        if (updateTimer) compute(false, true);
+        return command(st.sequence ? 'sequence-restart' : 'sequence');
+      }
       if (!useDemo) {
         const metabolic = S.HumetPrompt.request(text);
         if (metabolic) {
@@ -1343,7 +1348,7 @@
       const token = revision;
       busy = true;
       message('');
-      action('apply').disabled = true;
+      action('animate').disabled = action('apply').disabled = true;
       try {
         const options = { start: st.start, height: st.person.height, after: append ? endOf(st.events) : 0 };
         const plan = useDemo ? S.ScenarioPrompt.parse(text, options) : await pack.analyze(text, options);
@@ -1391,6 +1396,9 @@
           plan.events = D.check([...st.events, ...plan.events]);
           plan.assumptions = st.events.map((_, i) => st.assumed[i] || []).concat(plan.assumptions);
         }
+        // Choose playback only after parsing the same events, units and assumptions.
+        // Explicit library navigation above stays separate from schedule edits.
+        if (animate && plan.events.length) plan.view = 'sequence';
         if (plan.suggested) return panels.open('review', plan);
         applyPlan(plan, example);
       } catch (e) {
@@ -1404,7 +1412,7 @@
         );
       } finally {
         busy = false;
-        action('apply').disabled = false;
+        action('animate').disabled = action('apply').disabled = false;
       }
     }
 
@@ -2079,7 +2087,7 @@
         mount();
         $('prompt').value = prompt;
         $('append').checked = append;
-      } else if (k === 'apply') interpret();
+      } else if (k === 'apply' || k === 'animate') interpret(null, k === 'animate');
       else if (k.startsWith('example-')) interpret(+k.slice(8));
       else if (k === 'dictate') dictate();
       else if (k === 'clear') reset();
@@ -2210,7 +2218,7 @@
       }
       if (e.target === $('prompt') && e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
-        interpret();
+        interpret(null, e.ctrlKey || e.metaKey);
       }
     });
     host.addEventListener('focusin', (e) => {

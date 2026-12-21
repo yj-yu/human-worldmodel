@@ -35615,3 +35615,70 @@ html[lang='ko'] .inspect-actions button {
   background: #143839;
   border-color: #266460;
 }
+
+/* Text to motion and state */
+.w-composer {
+  container-type: inline-size;
+}
+#hwm-world .w-compose-row .w-animate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 32px;
+  margin-left: auto;
+  padding: 5px 9px;
+  line-height: 1;
+  border-radius: 8px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: #92e9d8;
+  background: #123638;
+  border: 1px solid #28605e;
+}
+#hwm-world .w-compose-row .w-animate:hover {
+  color: #b4ffec;
+  background: #1a4e4c;
+}
+#hwm-world .w-compose-row .w-primary {
+  margin-left: 0;
+  padding-inline: 10px;
+  gap: 5px;
+}
+.w-compose-row .w-append {
+  white-space: nowrap;
+}
+@container (max-width:281px) {
+  #hwm-world .w-compose-row .w-primary {
+    padding-inline: 10px;
+  }
+  #hwm-world .w-compose-row .w-primary svg {
+    display: none;
+  }
+  #hwm-world .w-compose-row .w-animate {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+}
+@container (max-width:235px) {
+  #hwm-world .w-compose-row .w-animate svg {
+    display: none;
+  }
+  #hwm-world .w-compose-row {
+    gap: 4px;
+  }
+  #hwm-world .w-compose-row .w-append {
+    font-size: 11px;
+  }
+}
+@container (max-width:212px) {
+  #hwm-world .w-compose-row .w-animate svg {
+    display: block;
+  }
+  #hwm-world .w-compose-row .w-animate span {
+    display: none;
+  }
+  #hwm-world .w-compose-row .w-animate {
+    padding-inline: 10px;
+  }
+}
