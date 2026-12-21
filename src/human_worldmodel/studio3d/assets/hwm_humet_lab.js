@@ -1,0 +1,449 @@
+/* Interactive, entirely local training. The validation view always uses the
+ * frozen held-person results, never the fit made on all fifteen people. */
+(function (S) {
+  'use strict';
+  const M = S.Humet,
+    V = S.HumetView,
+    C = S.HumetChart,
+    P = S.HumetPrompt;
+  const { num, unit, names } = C;
+  function create(dialog, { l: { t } }, request = {}) {
+    const $ = (id) => dialog.querySelector('#ht-' + id);
+    const root = $('root'),
+      canvas = $('canvas');
+    const state = {
+      h: 3,
+      train: !!(request.train || request.text),
+      index: 0,
+      view: 0,
+      yaw: 0.38,
+      pitch: 0.32,
+      editor: 0,
+      side: 1,
+      draw: 2,
+    };
+    const report = M.evaluated();
+    let model = null,
+      pair = null,
+      fits = 0,
+      loop = null,
+      pointer = null;
+    let visits = { A: M.fresh('A'), B: M.fresh('B') };
+    const abort = new AbortController();
+    const on = (target, name, handler) => target.addEventListener(name, handler, { signal: abort.signal });
+    const press = (id, choice) =>
+      [...$(id).children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === choice)));
+    const chosen = () => M.sides[state.side],
+      other = () => M.sides[1 - state.side];
+    const button = (id) => root.querySelector(`[data-ht="${id}"]`);
+    const geometry = () => {
+      const w = Math.max(200, canvas.clientWidth);
+      return { w, height: Math.max(170, canvas.clientHeight) };
+    };
+    function redraw() {
+      if (!state.result || !canvas.isConnected) return;
+      const { w, height } = geometry();
+      const { view, result, h, index, train } = state;
+      $('scale').hidden = $('orbit').hidden = !view;
+      canvas.dataset.plot = view ? 'phase' : 'time';
+      const values = (keys, i) => keys.map((k) => num(result[k][h][i])).join(', ');
+      if (view) {
+        const { axes, html } = C.phase(state, w, height);
+        canvas.innerHTML = html;
+        $('scale').innerHTML = axes
+          .map(
+            ({ lo, hi }, i) =>
+              `<span><b>${'XYZ'[i]}</b> ${names(t)[i]} ${num(lo, false, 1)}–${num(hi, false, 1)} ${unit(i)}</span>`,
+          )
+          .join('');
+        canvas.setAttribute(
+          'aria-label',
+          t('화살표 키로 회전. ', 'Arrow keys rotate. ') +
+            names(t)
+              .map((v, i) => v + ' A, B ' + values(['A', 'B'], i) + ' ' + unit(i))
+              .join('. '),
+        );
+      } else {
+        canvas.innerHTML = C.timeline(t, state, w, height);
+        canvas.setAttribute(
+          'aria-label',
+          names(t)[index] +
+            ' ' +
+            (12 + h) +
+            ':00 ' +
+            (train
+              ? 'A, B, B − A ' + values(['A', 'B', 'gap'], index)
+              : t('실측, 오전 포함, 오전 제외 ', 'Observed, with labs, without labs ') +
+                values(h ? ['gap', 'memory', 'refit'] : ['gap'], index)) +
+            ' ' +
+            unit(index) +
+            '. ' +
+            t('시각 이동은 좌우 화살표.', 'Left and right select an hour.'),
+        );
+      }
+    }
+    function display() {
+      const { train, index, h, view } = state;
+      state.result = train ? pair : report;
+      press('mode', Number(train));
+      press('view', view);
+      press('metric', index);
+      press('time', h);
+      $('summary').hidden = train;
+      $('rejected').hidden = !train || $('error').hidden;
+      $('lab').hidden = !train;
+      $('root').dataset.fit = String(train);
+      $('status').textContent = train
+        ? t('15명 전체로 학습 · 모의값', 'Fit on all 15 · Simulation')
+        : t('한 명씩 제외 · 검증 기록', 'Held out one person at a time');
+      $('kicker').textContent = view
+        ? train
+          ? t('학습 모형 · 두 경로', 'Fitted paths')
+          : t('실측 평균 · 두 점심', 'Observed means · Two lunches')
+        : train
+          ? t('시뮬레이션 · A와 B', 'Simulated · A and B')
+          : t('두 점심의 차이 · B − A', 'Lunch difference · B − A');
+      $('headline').textContent =
+        (view ? t('세 지표의 궤적', 'Three-assay paths') : names(t)[index]) + ' · ' + (12 + h) + ':00';
+      $('metrics').innerHTML = V.metrics(t, state);
+      $('live').textContent =
+        12 + h + ':00 · ' + names(t)[index] + ' Δ ' + num(state.result.gap[h][index], true) + ' ' + unit(index);
+      $('unit').textContent = (view ? t('드래그로 회전 · ', 'Drag to orbit · ') : '') + unit(index);
+      $('under').innerHTML =
+        V.readings(t, state) +
+        (train && !view ? V.explain(t, state) : train ? '' : `<p>${V.follow(t, state)}</p>`);
+      $('floor').hidden = !train || !pair.clipped.some(Boolean);
+      if (!$('floor').hidden) {
+        const note = 'A ' + pair.clipped[0] + ' · B ' + pair.clipped[1];
+        const corrections = pair.floor.flatMap((path, s) =>
+          path.flatMap((row, hour) =>
+            row.flatMap((value, i) =>
+              value > 0 ? [`${M.sides[s]} ${12 + hour}:00 ${names(t)[i]} ${num(-value)} → 0 ${unit(i)}`] : [],
+            ),
+          ),
+        );
+        $('floor').textContent =
+          t(
+            `음수 예측을 0으로 제한한 시간 수 · ${note}. 입력을 바꾼 가정 실험의 한계입니다.`,
+            `Hours with a negative prediction floored at zero · ${note}. This indicates a limitation of the model.`,
+          ) +
+          ' ' +
+          corrections.join(' / ');
+      }
+      if (train) scope();
+      else {
+        $('mae').innerHTML = V.errors(t, index);
+        $('note').textContent = V.note(t, index);
+        $('transfer').innerHTML = V.transfer(t, index);
+      }
+      redraw();
+    }
+    function scope() {
+      const standard = model.memory && model.penalty === 1;
+      const v = visits[chosen()];
+      $('custom').textContent = M.same(v, M.fresh(chosen()))
+        ? t('연구 평균', 'Study mean')
+        : t('수정한 입력', 'Edited input');
+      $('limit').textContent =
+        (!pair.original
+          ? t(
+              '가상 조건입니다. 행동과 검사값은 따로 정합니다. ',
+              'Hypothetical inputs. Events and labs are set independently. ',
+            )
+          : '') +
+        t(
+          '전체 자료로 학습한 모형에는 검증 오차를 붙일 수 없습니다. 전신 시뮬레이션과 별도로 계산합니다.',
+          'Held-person scores do not apply to this fit. This runs separately from the body simulation.',
+        );
+      $('fit-status').textContent =
+        t(
+          `기기 내 학습 ${fits}회 · ${model.memory ? 17 : 14}개 입력 × 3개 출력`,
+          `Local fit ${fits} · ${model.memory ? 17 : 14} inputs × 3 outputs`,
+        ) + (standard ? '' : t(' · 변경됨', ' · modified'));
+      $('lab-note').textContent =
+        (model.memory
+          ? t(
+              '오전 두 값의 평균에서 정오 값을 뺀 차이를 기억합니다. ',
+              'Memory uses the morning average minus the noon value. ',
+            )
+          : t('오전 값은 이번 학습과 예측에서 제외합니다. ', 'Morning labs are excluded from this fit. ')) +
+        t('검사값을 바꿔도 음료와 일정은 유지됩니다.', 'Changing labs retains drinks and events.');
+    }
+    function solve(refit = false) {
+      if (refit || !model) {
+        model = M.train($('memory').value === '1', Number($('penalty').value));
+        fits++;
+        $('coeff').innerHTML = V.weights(t, model);
+      }
+      pair = M.compare(model, visits);
+      display();
+    }
+    function message(text = '', bad = false) {
+      $('rejected').hidden = !bad;
+      $('rejected').textContent = bad ? text : '';
+      $('error').hidden = !bad;
+      $('error').textContent = bad ? text : '';
+      $('message').textContent = bad ? '' : text;
+      $('message').hidden = bad || !text;
+    }
+    function showInvalid() {
+      const invalid = [0, 1, 2].find((i) => !$('value-' + i).validity.valid);
+      $('invalid').hidden = invalid === undefined;
+      $('invalid').textContent =
+        invalid === undefined ? '' : names(t)[invalid] + ' · ' + $('value-' + invalid).validationMessage;
+    }
+    function labInputs() {
+      const row = visits[chosen()].labs[state.draw];
+      row.forEach((x, i) => {
+        const n = $('value-' + i);
+        n.value = x.toFixed(2);
+        n.setCustomValidity('');
+        $('drag-' + i).value = x;
+      });
+      showInvalid();
+    }
+    function editor() {
+      press('side', state.side);
+      press('draw', state.draw);
+      press('editor', state.editor);
+      $('actions').hidden = state.editor !== 0;
+      $('labs').hidden = state.editor !== 1;
+      $('weights').hidden = state.editor !== 2;
+      $('visit').hidden = state.editor === 2;
+      $('copy').textContent = other() + ' → ' + chosen();
+      $('prompt-label').textContent =
+        chosen() + t(' · 문장으로 정오 이후 바꾸기', ' · Replace schedule from noon');
+      const v = visits[chosen()];
+      $('morning').value = v.morning;
+      v.plan.forEach((event, i) => {
+        $('at-' + i).value = event;
+      });
+      labInputs();
+    }
+    function apply() {
+      const parsed = P.parse($('entry').value);
+      if (!parsed.plan) {
+        const options = {
+          unsupported: t(
+            '해석하지 못했습니다. 목록의 행동과 정각만 입력하세요.',
+            'Use listed actions and whole hours only.',
+          ),
+          time: t('시작은 12시부터 15시까지입니다.', 'Choose starts from noon through 15:00.'),
+          order: t('시간순으로 한 칸에 한 행동만 입력하세요.', 'Use one event per hour in order.'),
+          empty: t('예시처럼 행동을 입력하세요.', 'Enter actions as in the example.'),
+        };
+        message(options[parsed.error] + t(' 기존 일정 유지.', ' Plan unchanged.'), true);
+        return;
+      }
+      visits[chosen()].plan = parsed.plan;
+      const first = parsed.plan.findIndex((k, i) => k !== visits[other()].plan[i]);
+      if (first >= state.h) state.h = first + 1;
+      message(chosen() + t(' · 12~15시 일정을 교체했습니다.', ' · Schedule replaced for 12:00–15:00.'));
+      editor();
+      solve();
+    }
+    function play(go) {
+      clearInterval(loop);
+      loop = null;
+      if (go) {
+        if (state.h === 4) {
+          state.h = 0;
+          display();
+        }
+        loop = setInterval(() => {
+          state.h++;
+          display();
+          if (state.h === 4) play(false);
+        }, 1200);
+      }
+      button('play').innerHTML = S.WorldView.icon(go ? 'pause' : 'play', 14);
+      const title = go ? t('멈춤', 'Pause') : t('시간 재생', 'Play hours');
+      button('play').title = title;
+      button('play').setAttribute('aria-label', title);
+    }
+    function pick(k) {
+      if (k === 'play') return play(!loop);
+      play(false);
+      const [name, n] = k.split('-'),
+        value = Number(n);
+      if (name === 'top') {
+        dialog.querySelector('.w-dialog-body').scrollTop = 0;
+        canvas.focus({ preventScroll: true });
+        return;
+      }
+      if (name === 'time') state.h = value;
+      if (name === 'camera') {
+        state.yaw = 0.38;
+        state.pitch = 0.32;
+      }
+      if (name === 'view') state.view = value;
+      if (name === 'metric') state.index = value;
+      if (name === 'mode' || name === 'start') {
+        state.train = k === 'start' || !!value;
+        if (state.train && !model) {
+          editor();
+          solve(true);
+        }
+        dialog.querySelector('.w-dialog-body').scrollTop = 0;
+      }
+      if (name === 'side' || name === 'editor' || name === 'draw') {
+        if (name === 'side') {
+          $('entry').value = '';
+          message();
+        }
+        state[name] = value;
+        editor();
+      }
+      if (name === 'copy' || name === 'noon') {
+        const from = visits[other()];
+        if (name === 'copy') visits[chosen()] = structuredClone(from);
+        else visits[chosen()].labs[2] = from.labs[2].slice();
+        message();
+        $('entry').value = '';
+        editor();
+        return solve();
+      }
+      if (name === 'parse') return apply();
+      if (name === 'reset') {
+        visits = { A: M.fresh('A'), B: M.fresh('B') };
+        Object.assign(state, { h: 3, side: 1, draw: 2, editor: 0 });
+        $('memory').value = '1';
+        $('penalty').value = '1';
+        $('entry').value = '';
+        message();
+        editor();
+        return solve(true);
+      }
+      display();
+    }
+
+    on(root, 'click', (e) => {
+      const k = e.target.closest('[data-ht]')?.dataset.ht;
+      if (k) pick(k);
+    });
+    on(root, 'change', (e) => {
+      const el = e.target,
+        k = el.id.replace(/^ht-/, '');
+      if (k === 'memory' || k === 'penalty') {
+        play(false);
+        solve(true);
+      }
+      if (k === 'morning' || k.startsWith('at-')) {
+        play(false);
+        const v = visits[chosen()];
+        if (k === 'morning') v.morning = el.value;
+        else {
+          const j = Number(k.slice(-1));
+          v.plan[j] = el.value;
+          if (j >= state.h) state.h = j + 1;
+        }
+        $('entry').value = '';
+        message();
+        solve();
+      }
+      if (k.startsWith('value-') && !el.validity.valid) el.reportValidity();
+    });
+    on(root, 'input', (e) => {
+      const el = e.target;
+      if (el === $('entry')) {
+        if ($('error').hidden) message();
+        return;
+      }
+      if (!/^ht-(?:drag|value)-[0-2]$/.test(el.id)) return;
+      play(false);
+      const i = Number(el.id.slice(-1)),
+        drag = el.type === 'range',
+        v = el.valueAsNumber;
+      el.setCustomValidity('');
+      if (!Number.isFinite(v) || !el.validity.valid) {
+        el.setCustomValidity(
+          t('범위 밖이어서 반영하지 않았습니다. ', 'Outside range. No change. ') + M.limits[i].join(' – '),
+        );
+        showInvalid();
+        return;
+      }
+      visits[chosen()].labs[state.draw][i] = v;
+      if (drag) {
+        $('value-' + i).value = v.toFixed(2);
+        $('value-' + i).setCustomValidity('');
+      } else $('drag-' + i).value = v;
+      showInvalid();
+      solve();
+    });
+    on($('entry'), 'keydown', (e) => {
+      if (e.key === 'Enter' && !e.isComposing) {
+        e.preventDefault();
+        play(false);
+        apply();
+      }
+    });
+    function orbit(dx, dy, base = state) {
+      state.yaw = base.yaw + dx;
+      state.pitch = Math.min(1.2, Math.max(0.12, base.pitch + dy));
+      redraw();
+    }
+    function locate(e) {
+      if (!pointer || pointer.id !== e.pointerId) return;
+      if (state.view) return orbit((e.clientX - pointer.x) * 0.012, (e.clientY - pointer.y) * 0.009, pointer);
+      const h = C.nearest(geometry().w, e.clientX - canvas.getBoundingClientRect().left);
+      if (h !== state.h) {
+        state.h = h;
+        display();
+      }
+    }
+    on(canvas, 'pointerdown', (e) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      play(false);
+      canvas.setPointerCapture(e.pointerId);
+      pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: state.yaw, pitch: state.pitch };
+      locate(e);
+    });
+    on(canvas, 'pointermove', locate);
+    on(canvas, 'lostpointercapture', () => {
+      pointer = null;
+    });
+    on(canvas, 'keydown', (e) => {
+      const dx = { ArrowRight: 1, ArrowLeft: -1 }[e.key] || 0,
+        dy = { ArrowUp: -1, ArrowDown: 1 }[e.key] || 0;
+      if (dx || dy) {
+        play(false);
+        e.preventDefault();
+        if (state.view) orbit(dx * 0.16, dy * 0.1);
+        else {
+          state.h = Math.max(0, Math.min(4, state.h + dx - dy));
+          display();
+        }
+      }
+    });
+    const ro = new ResizeObserver(redraw);
+    ro.observe(canvas);
+    if (state.train) {
+      editor();
+      solve(true);
+      if (request.text) {
+        $('entry').value = request.text;
+        apply();
+      }
+    } else display();
+    function file(weights) {
+      if (weights) {
+        if (!state.train || !model) return null;
+        return [new Blob([M.weightsFile(model)], { type: 'application/json' }), 'humet-population-fit.json'];
+      }
+      const csv = M.csv(state.result, state.train ? model : null, visits);
+      return [
+        new Blob([csv], { type: 'text/csv;charset=utf-8' }),
+        state.train ? 'humet-simulation.csv' : 'humet-evaluation.csv',
+      ];
+    }
+    return {
+      file,
+      dispose() {
+        clearInterval(loop);
+        abort.abort();
+        ro.disconnect();
+      },
+    };
+  }
+  S.HumetLab = Object.freeze({ markup: V.markup, create });
+})(globalThis.HWMStudio);

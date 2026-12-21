@@ -386,6 +386,7 @@
       ${['gut', 'glucose', 'insulin'].includes(k) ? btn('gastric-lab', t('위장 운동과 소화 과정 (D)', 'Digestion and gastric motion (D)'), icon('stomach', 16) + '<span>' + t('위와 소화', 'Digestion') + '</span><b>' + t('3D 절개', '3D cutaway') + '</b>' + icon('more', 14), 'w-lv-open w-gastric-link') : ''}
       ${['glucose', 'hr'].includes(k) ? btn('rollout-lab', t('2시간 예측 · 혈당과 심박 (P)', 'Two-hour glucose and pulse forecast (P)'), icon('fork', 16) + '<span>' + t('2시간 예측', '2 h forecast') + '</span><b>' + t('혈당 · 심박', 'Glucose · HR') + '</b>' + icon('more', 14), 'w-lv-open w-roll-open') : ''}
       ${k === 'glucose' ? btn('sensor-lab', t('식후 센서 예측 (O)', 'Meal sensor forecast (O)'), icon('chart', 16) + '<span>' + t('센서 예측', 'Sensor forecast') + '</span><b>' + t('60·120분', '60 · 120 min') + '</b>' + icon('more', 14), 'w-lv-open w-meal-sensor') : ''}
+      ${['glucose', 'insulin'].includes(k) ? btn('humet-lab', t('대사 학습 (Shift+I)', 'Metabolic lab (Shift+I)'), icon('ai', 16) + '<span>' + t('대사 학습', 'Metabolic lab') + '</span><b>HuMet</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${k === 'glucose' ? btn('meal-walk', t('식후 걷기 실험에서 혈당 차이와 오차 보기', 'Compare walking trials and errors'), icon('meal', 16) + '<span>' + t('식후 걷기', 'After breakfast') + '</span><b>' + t('6가지 식사', '6 comparisons') + '</b>' + icon('right', 14), 'w-lv-open w-meal-link') : ''}
       ${['breaths', 'ventilation', 'tidal', 'oxygen'].includes(k) ? btn('lung-lab', t('폐의 호흡 운동을 3D로 보기 (B)', '3D lung movement (B)'), icon('lungs', 16) + '<span>' + t('폐와 호흡', 'Lung movement') + '</span><b>' + t('3D 확대', '3D view') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
       ${['hr', 'stroke', 'flow', 'o2Pulse'].includes(k) ? btn('lv-lab', t('좌심실의 박동을 3D로 보기 (H)', '3D ventricular beat (H)'), icon('pulse', 16) + '<span>' + t('좌심실 박동', 'Ventricular beat') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
@@ -1309,6 +1310,11 @@
       const text = useDemo ? st.l.examples[example][1] : $('prompt').value;
       const append = !useDemo && $('append').checked;
       if (!useDemo) {
+        const metabolic = S.HumetPrompt.request(text);
+        if (metabolic) {
+          message('');
+          return panels.open('humet-lab', metabolic);
+        }
         const playback = S.DoseWorld.request(text) || S.IssuedForecast.request(text);
         if (playback) {
           if (updateTimer) compute(false, true);
@@ -2177,7 +2183,7 @@
     host.addEventListener('keydown', (e) => {
       if (e.isComposing || e.defaultPrevented) return;
       if ($('dialog').open && $('labs') && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        const lab = S.WorldLabs.shortcut(e.key);
+        const lab = S.WorldLabs.shortcut(e.key, e.shiftKey);
         if (lab) {
           e.preventDefault();
           if (!e.repeat) command(lab);
@@ -2242,7 +2248,7 @@
         else if (st.pair) command('pair');
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const lab = e.key.toLowerCase() === 'k' ? 'labs' : S.WorldLabs.shortcut(e.key);
+      const lab = e.key.toLowerCase() === 'k' ? 'labs' : S.WorldLabs.shortcut(e.key, e.shiftKey);
       if (lab) {
         e.preventDefault();
         if (!e.repeat) command(lab);

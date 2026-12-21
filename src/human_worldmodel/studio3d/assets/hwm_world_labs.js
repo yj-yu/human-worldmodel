@@ -124,7 +124,7 @@
       color: '#8ce4c6',
     },
   ];
-  const lab = (id) => id === 'breaks-lab' || items.some((entry) => entry.id === id);
+  const lab = (id) => id === 'humet-lab' || id === 'breaks-lab' || items.some((entry) => entry.id === id);
   const image = ({ id }) => `<img alt="" draggable="false" src="${S.LabArt[id]}" />`;
   function links(t, at) {
     return `<div class="w-lab-links wl-${at}">${items
@@ -183,6 +183,7 @@
      <div class="wl-line"><h3>${t('공개 측정으로 탐색', 'Explore public measurements')}</h3><span>${t('연구별 조건', 'Study conditions')}</span></div>
      ${grid(false)}
      <div class="wl-end"><span>${t('전신 시각에 맞춰 모의값이 바뀝니다. 그림은 기준 모형입니다.', 'The simulated values follow the body clock. Images show the reference models.')}</span>
+     ${V.btn('humet-lab', t('대사 학습 (Shift+I)', 'Metabolic lab (Shift+I)'), V.icon('ai',15)+t('대사 학습','Metabolic lab')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+I"')}
      ${V.btn('breaks-lab', t('보행 비교 · 피부와 심박 (Z)', 'Walking · Skin and pulse (Z)'), V.icon('walk',15)+t('보행 비교','Compare walks')+V.icon('more',13),'w-inline','aria-keyshortcuts="Z"')}
      ${V.btn('evidence', t('공개 데이터와 모형의 한계', 'Public data and model limits'), V.icon('data', 15) + t('실측과 비교', 'Study results') + V.icon('more', 13), 'w-inline')}</div>
    </section>`;
@@ -213,6 +214,6 @@
     links,
     hub,
     refresh,
-    shortcut: (key) => key.toUpperCase() === 'Z' ? 'breaks-lab' : items.find((x) => x.shortcut === key.toUpperCase())?.id,
+    shortcut: (key, shift = false) => shift && key.toUpperCase() === 'I' ? 'humet-lab' : key.toUpperCase() === 'Z' ? 'breaks-lab' : items.find((x) => x.shortcut === key.toUpperCase())?.id,
   });
 })(globalThis);

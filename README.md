@@ -6,6 +6,7 @@
 
 첫 화면에는 가상 성인이 식사 후 걷는 예시가 열립니다. **“탄수화물 70g 먹고 30분 후 시속 5km로 25분 걷기”**를 입력해 보세요. 조건을 누르면 양·시각·속도를 조절할 수 있습니다.
 
+- **[대사 모델 직접 학습](docs/43-metabolic-training.md)**(`Shift+I`)에서 `대사 학습 영양 음료 마시고 두 시간 뒤 자전거`를 입력해 보세요. 혈당·인슐린·젖산이 만드는 3D 궤적을 돌려 보고, 오전 검사값을 빼고 다시 학습할 수 있습니다. [같은 점심에서 놓친 변화](tools/evidence/HUMET.md)도 확인해 보세요.
 - **[식사량에 따른 변화](docs/42-meal-quantity.md)**에서 `식사량 분석 초코파이 한상자 먹고 한시간뒤에 쉬를 할때`를 실행하세요. 한 끼만 바꿔 혈당·심박·첫 배뇨의 변화와 두 전신을 비교합니다. 브르노 학습 기록 수와 [두 자료에서 측정한 오차](tools/evidence/DOSE.md)를 별도로 볼 수 있습니다.
 - **[전신에서 예측 재생](docs/41-issued-forecasts.md)**에 `예측 재생 초코파이 두 개 먹고 20분 걷기, 물 250mL, 한시간 뒤 소변`을 입력하세요. 두 몸을 열고 +30분에서 **여기서 갱신**을 누르면, 처음 내놓은 예측과 각자 다른 30분을 겪은 뒤의 예측을 같은 시각에 비교할 수 있습니다.
 - **[보행 비교와 피부 온도](docs/40-walking-response.md)**에서 `보행 비교 50분마다 시속 3.2km로 5분씩 걷기 vs 50분마다 시속 6km로 5분씩 걷기`를 실행하세요. `Z`로 지금 일정을 불러와 두 몸을 돌리며 걷는 시각·길이·속도를 바꿀 수 있습니다. [교차 연구 검증](tools/evidence/BREAKS.md)에는 21명의 집단 평균과 사람을 분리해 학습한 결과가 있습니다.
@@ -250,7 +251,8 @@ flowchart TB
 - [33. 식사 전 혈당 이력과 예측](docs/33-meal-histories.md) · [34. 한 문장에 담긴 동작과 내부 변화](docs/34-action-playback.md)
 - [35. 월드 모델 학습 계획](docs/35-training-plan.md) · [36. 식사와 운동 조합 예측](docs/36-action-composition.md) · [37. 긴 이력을 기억하는 모델](docs/37-stream-memory.md)
 - [38. 예측을 보관하면 장기 기억의 이득은 얼마일까](docs/38-memory-study.md) · [39. 개인 학습과 센서 복구](docs/39-personal-replay.md)
-- [40. 같은 시간에 다른 속도로 걸으면](docs/40-walking-response.md)
+- [40. 같은 시간에 다른 속도로 걸으면](docs/40-walking-response.md) · [41. 예측 재생](docs/41-issued-forecasts.md)
+- [42. 식사량에 따른 변화](docs/42-meal-quantity.md) · [43. 두 점심과 대사 학습](docs/43-metabolic-training.md)
 
 ---
 
