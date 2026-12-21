@@ -727,6 +727,11 @@
         show(k, t('피부 지도 · 공개 측정', 'Skin map · Public study'), S.SurfaceMap.markup(l), '', true);
         dialog.classList.add('w-region-dialog');
         studyViewer = S.SurfaceMap.create(dialog, l);
+      } else if (k === 'observer-lab') {
+        arg = null;
+        show(k, S.ObserverView.title(t), S.ObserverView.markup(l), '', true);
+        dialog.classList.add('ht-dialog', 'ob-dialog');
+        studyViewer = S.ObserverLab.create(dialog, st, data || {});
       } else if (k === 'humet-lab') {
         arg = null;
         show(k, t('대사 학습 · HuMet','Metabolic lab · HuMet'), S.HumetLab.markup(l), '', true);
@@ -953,7 +958,10 @@
 
     function command(k) {
       if (k === 'dismiss') close();
-      else if (active === 'humet-lab' && (k === 'humet-csv' || k === 'humet-weights')) {
+      else if (active === 'observer-lab' && k === 'observer-csv') {
+        const file = studyViewer.file();
+        if (file) save(...file);
+      } else if (active === 'humet-lab' && (k === 'humet-csv' || k === 'humet-weights')) {
         const file = studyViewer.file(k === 'humet-weights');
         if (file) save(...file);
       } else if (active === 'breaks-lab' && k === 'breaks-apply') {

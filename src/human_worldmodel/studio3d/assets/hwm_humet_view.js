@@ -89,6 +89,7 @@
       <div id="ht-mae"></div>
       <p id="ht-note"></p>
       ${action('start', icon('ai', 17) + t('이 자료로 직접 학습', 'Train on these data') + icon('right', 15), t('기기에서 학습 시작', 'Fit the model on this device'), 'ht-primary')}
+      ${btn('observer-lab',t('워릭대 자료와 비교','Compare with Warwick data'),icon('data',16)+t('두 끼 비교 · 검사값 보정','Two meals · Lab updates')+icon('right',15),'ht-primary')}
       <details><summary>${t('처음 보는 조합의 오차', 'Error on unseen sequences')}</summary><div id="ht-transfer"></div></details>
       <details><summary>${t('자료와 평가 방법', 'Sources and evaluation')}</summary>
        <p>${t('한 명의 모든 기록을 뺀 뒤 나머지 14명으로 학습했습니다. 두 점심을 따로 예측하고, 개인별 B − A의 오차를 시각과 사람에 걸쳐 평균했습니다. 실제 순서가 고정돼 있어 아침 음료의 효과를 분리할 수 없습니다.', 'Training excluded all visits of one person at a time. Each lunch was forecast separately. Absolute errors on individual B − A differences were averaged over hours and people. The order was fixed. We cannot isolate the breakfast effect.')}</p>

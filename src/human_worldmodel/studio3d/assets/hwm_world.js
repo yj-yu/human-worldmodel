@@ -1317,6 +1317,8 @@
         return command(st.sequence ? 'sequence-restart' : 'sequence');
       }
       if (!useDemo) {
+        const meals = S.Observer.request(text);
+        if (meals) return panels.open('observer-lab', meals);
         const metabolic = S.HumetPrompt.request(text);
         if (metabolic) {
           message('');

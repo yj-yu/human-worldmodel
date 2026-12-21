@@ -62,6 +62,10 @@ D−L is dinner minus lunch, L−B is lunch minus breakfast. Both blocks below u
 
 Glucose error fell in **all eight comparisons** against direct replacement, in seven against zero difference, and in five against the simpler hourly model with replacement. These counts were noticed after scoring. Comparisons share participants and meals. The direct-replacement baseline performs poorly, especially for glucose, so a comparison against that baseline alone can make a small improvement over zero look substantial. There is no pooled test. One raw insulin output in the standard L−B comparison was negative with replacement and was set to zero. The [result file](humet_observer_results.json) preserves negative counts, signed assay contributions, interval estimates and errors for every fit.
 
+## Interactive check
+
+Open the [world view](https://yj-yu.github.io/human-worldmodel/#world) and enter `lab updates lunch glucose 132 insulin 47 dinner glucose 116 insulin 64`. The surfaces show the dinner minus lunch forecast as a function of two one-hour readings. Changing λ refits the correction matrix from aggregate error cross-products. The evaluation tab always uses the frozen study, with λ = 1. No individual study rows enter the browser bundle. The [independent checker](humet_observer_check.py) reads the separate combined blocks in the source workbooks and runs the browser model locally to check 432 group statistics.
+
 ## Reproduce
 
 Use the [HuMet environment](HUMET.md#reproduce) and xlrd 2.0.2. Set `folder` to the HuMet input directory and `meals` to another directory outside Git. Only the verification command for the fit needs HuMet.
@@ -70,7 +74,10 @@ Use the [HuMet environment](HUMET.md#reproduce) and xlrd 2.0.2. Set `folder` to 
 OPENBLAS_NUM_THREADS=1 python tools/evidence/humet_observer.py "$folder" --check
 python tools/evidence/humet_repeated_meals.py "$meals" --download
 python tools/evidence/humet_observer_study.py "$meals" --check
-python -m pytest -q tests/test_humet_observer.py
+OPENBLAS_NUM_THREADS=1 python tools/evidence/humet_observer_moments.py "$folder" --check
+python tools/evidence/humet_observer_assets.py --check
+python tools/evidence/humet_observer_check.py "$meals"
+python -m pytest -q tests/test_humet_observer.py tests/test_observer_lab.py
 ```
 
 The paired interval resamples 11 participant differences 10,000 times with the weights fixed. It omits training variability. We did not amend the planned estimate, switch the primary assay or retune on the meal records. These are small archival data. The spreadsheet headers omit units. We assumed glucose in mg/dL and insulin in µIU/mL from scale and context. We have no individual lactate, real-time meal intake, individualized meal model or prospective test.

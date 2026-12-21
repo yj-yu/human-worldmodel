@@ -6661,3 +6661,85 @@ def test_plain_text_can_run_as_motion_without_an_action_prefix(staged_page):
     events = page.inner_text("#w-events")
     assert "310" in events and "270" in events
     assert seq()["minute"] == 0
+
+
+def test_two_meal_plot_edits_the_selected_assays_but_never_the_study(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:first-child:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def tap(name, scope="ob"):
+        page.locator(f'[data-{scope}="{name}"]:visible').first.click()
+
+    def save():
+        with page.expect_download() as download:
+            tap("observer-csv", "w")
+        return list(csv.DictReader(io.StringIO(download.value.path().read_text())))
+
+    def fill(title):
+        page.fill("#w-prompt", title)
+        page.press("#w-prompt", "Enter")
+
+    events = page.inner_text("#w-events")
+    fill("두 끼 비교 점심 혈당 132 인슐린 47 저녁 혈당 116 인슐린 64")
+    page.wait_for_selector("#ob-space[data-mesh]")
+    assert "+17.22" in page.inner_text("#ob-compare") and "−5.14" in page.inner_text("#ob-compare")
+    first = save()
+    assert len(first) == 16 and {r["source"] for r in first} == {"hypothetical"}
+    page.press("#ob-space", "ArrowRight")
+    assert page.input_value("#ob-n-1-2") == "117"
+    tap("side-0")
+    page.press("#ob-space", "ArrowDown")
+    assert page.input_value("#ob-n-0-3") == "46"
+    page.fill("#ob-n-0-0", "42")
+    assert page.is_disabled('[data-w="observer-csv"]')
+    page.fill("#ob-n-0-0", "94")
+    tap("match")
+    assert all(float(r["dinner_minus_lunch_120"]) == 0 for r in save())
+    tap("reset")
+    assert first == save()
+    page.select_option("#ob-penalty", "10")
+    changed = save()
+    for old, new in zip(first, changed, strict=True):
+        assert (old["final_120"] == new["final_120"]) == (old["policy"] in ("replace", "preserve"))
+    page.fill("#ob-input", "dinner insulin 55 kg")
+    page.press("#ob-input", "Enter")
+    assert page.is_visible("#ob-message.ob-bad") and changed == save()
+    page.fill("#ob-input", "저녁 식전 혈당 92 식후 60분 인슐린 55")
+    page.press("#ob-input", "Enter")
+    assert page.input_value("#ob-n-1-0") == "92" and page.input_value("#ob-n-1-3") == "55"
+    tap("tab-1")
+    assert "7.53" in page.inner_text("#ob-principal")
+    fixed = save()
+    assert len(fixed) == 14 and {r["source"] for r in fixed} == {"Warwick_v1"}
+    assert {r["penalty"] for r in fixed} == {"1"}
+    assert {r["n"] for r in fixed} == {"11"}
+    page.select_option("#ob-period", "lunch_breakfast")
+    page.select_option("#ob-diet", "High Fat")
+    assert {r["n"] for r in save()} == {"6"}
+    page.select_option("#ob-method", "hourly")
+    tap("primary")
+    assert fixed == save()
+    tap("tab-0")
+    assert page.input_value("#ob-penalty") == "10"
+    page.set_viewport_size({"width": 320, "height": 640})
+    tap("target-1")
+    assert "µIU/mL" in page.inner_text("#ob-title")
+    assert page.eval_on_selector("#ob-root", "e=>e.scrollWidth<=e.clientWidth+1")
+    tap("lab-list", "w")
+    tap("observer-lab", "w")
+    assert first == save()
+    page.keyboard.press("Escape")
+    assert page.inner_text("#w-events") == events
+    fill("검사값 보정 실측 평가")
+    assert page.is_visible("#ob-archive") and fixed == save()
+    tap("humet-lab", "w")
+    page.wait_for_selector("#ht-root:visible")
+    tap("observer-lab", "w")
+    page.wait_for_selector("#ob-space[data-mesh]")
+    page.keyboard.press("Escape")
+    assert page.inner_text("#w-events") == events

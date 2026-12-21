@@ -1,6 +1,6 @@
 # 43. 두 번의 점심으로 대사 모델 학습하기
 
-[전신 데모](https://yj-yu.github.io/human-worldmodel/#world) · [학습 계획](35-training-plan.md) · [사전 계획](../tools/evidence/HUMET_PROTOCOL.md) · [결과와 재현 방법](../tools/evidence/HUMET.md)
+[두 끼의 검사값을 직접 바꾸기](46-matched-meals.md) · [전신 데모](https://yj-yu.github.io/human-worldmodel/#world) · [학습 계획](35-training-plan.md) · [사전 계획](../tools/evidence/HUMET_PROTOCOL.md) · [결과와 재현 방법](../tools/evidence/HUMET.md)
 
 `Shift+I`를 누르거나 **3D 실험실 → 대사 학습**을 연다. 전신 화면의 혈당 또는 인슐린 항목에서도 들어갈 수 있다.
 
