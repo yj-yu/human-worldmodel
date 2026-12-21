@@ -64,3 +64,84 @@ def test_reported_loocv_by_physical_deletion():
             val = b.predict(key, {"weights": w}, rec[None, :3])
             loss.append(abs(rec[4, 0] - val[0]))
         assert np.mean(loss) == pytest.approx(min(v["development_mae"]), abs=1e-8)
+
+
+def test_hybrids_and_affine_composition():
+    from tools.evidence import challenge_insulin_study as study
+
+    panel = artificial(9)
+    known = panel[:, :3]
+    c = b.components(b.f.m.encode(known)[:, :, 1])
+    n = len(c)
+    for mask in range(8):
+        g, raw = study.make_panel(known, mask)
+        for i in range(n):
+            np.testing.assert_allclose(g[i, i], known[i], atol=1e-10)
+            for j in range(n):
+                np.testing.assert_allclose(g[i, j, :, 0], known[i, :, 0])
+                np.testing.assert_allclose(g[i, j, :, 1], np.maximum(0, raw[i, j]))
+                check = b.components(np.log((1 + raw[i, j]) / 11))
+                np.testing.assert_allclose(
+                    check,
+                    [c[i if mask & (1 << k) else j, k] for k in range(3)],
+                    atol=1e-12,
+                )
+    fit = study.s.frozen()[1]["full"]
+    a = study.check_affine(fit, known)
+    assert a["floor_people"] == 0
+    delta = 0.0005
+    ref = fit.predict(known)[0][:, -1, 0]
+    for k in range(3):
+        other = known.copy()
+        other[:, :, 1] = (1 + other[:, :, 1]) * np.exp(delta * b.INVERSE[k]) - 1
+        jac = (fit.predict(other)[0][:, -1, 0] - ref) / delta
+        np.testing.assert_allclose(jac, a["per_axis"][k], atol=1e-8)
+
+
+def test_joint_deletions_and_component_weights():
+    from tools.evidence import challenge_insulin_study as study
+
+    costs = np.random.default_rng(293).uniform(0, 100, (8, 11, 11))
+    gains = study.allocation(costs)
+    for k in range(3):
+        bit = 1 << k
+        reference = sum(
+            (costs[m] - costs[m | bit]) / (6 if m.bit_count() == 1 else 3)
+            for m in range(8)
+            if not m & bit
+        )
+        np.testing.assert_allclose(gains[k], reference, atol=1e-12)
+        mean, drop = study.mean_and_deletions(gains[k])
+        for exclude in range(-1, 11):
+            arr = [
+                gains[k, i, j]
+                for i in range(11)
+                for j in range(11)
+                if i != j and i != exclude and j != exclude
+            ]
+            assert np.mean(arr) == pytest.approx(mean if exclude < 0 else drop[exclude])
+    # Additive component and a two-way term split equally between the two owners.
+    flat = [
+        np.full((4, 4), 10 - (2 if m & 1 else 0) - (4 if m & 6 == 6 else 0))
+        for m in range(8)
+    ]
+    np.testing.assert_allclose(study.allocation(flat), 2)
+
+
+def test_study_excludes_90_and_target_insulin():
+    pytest.importorskip("scipy")
+    from tools.evidence import challenge_insulin_study as study
+
+    panel = artificial(11)
+    a = study.study(panel)
+    panel[:, 3] += 480
+    panel[:, 4, 1] += 502
+    assert study.study(panel) == a
+    x = a["exchange"]
+    assert x["pairs"] == 110
+    assert sum(v["gain"] for v in x["allocations"].values()) == pytest.approx(
+        x["total"]["gain"], abs=1e-6
+    )
+    assert x["subsets"][-1]["mae"] == a["secondary"]["glucose"]["mae"]
+    assert x["subsets"][0]["negative_inputs"] == 0
+    assert x["subsets"][7]["negative_inputs"] == 0
