@@ -65,13 +65,15 @@ def render():
         " * Šaclová et al., BUT CGM 1.0.0, doi:10.13026/hv8f-3w60 (CC BY 4.0).\n"
         " * Cho et al., BIG IDEAs Lab 1.1.3, doi:10.13026/aw6y-fc44 (ODC-By 1.0). */\n"
         "globalThis.HWMStudio.ArrivalData = Object.freeze("
+        # JSON-escape solidi in non-navigable citations in the offline
+        # document. JS decodes the exact bytes of the credited weight file.
         + json.dumps(
             data(),
             ensure_ascii=False,
             sort_keys=True,
             separators=(",", ":"),
             allow_nan=False,
-        )
+        ).replace("/", r"\/")
         + ");\n"
     )
 
