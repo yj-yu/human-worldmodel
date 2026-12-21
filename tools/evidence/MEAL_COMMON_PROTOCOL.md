@@ -1,0 +1,48 @@
+# Learning separate amounts of common and recipe-specific history
+
+[Previous sensor-switch study](DUAL_CGM.md) · [Repeated food protocol](MEAL_REPEATS_PROTOCOL.md) · [Local observation model](MEAL_MEMORY.md)
+
+## Status and estimand
+
+This is an exploratory follow-up. We have seen the earlier meal and contrast results on all four public sources, including the reversal for CGMacros breakfast shakes. We inspected the lunch nutrient tuples, order counts and consumption fields. The project's earlier development subset included 8 people and 58 CGMacros lunches. Exclude those people **as test recipients** for the primary comparison. We have not computed the breakfast-to-lunch results. The plan commits to a training rule, one primary test and several diagnostics before fitting or scoring them. There is no independent trial registration or new recruitment.
+
+**Primary question.** Can a shared change learned across foods in a separate study reduce absolute error on a person's **later, different lunches** relative to the site's recipe means, using only that person's earlier breakfast responses from the other sensor? Each site recipe mean excludes that person. The test changes meal time, context, foods and label device together. An additive term common to both choices at equal elapsed time must leave the prediction of their difference unchanged. We test it on meal levels. We do not seek a difference improvement from a term that cancels.
+
+## Prediction and training
+
+Consider one common set of earlier food exposures per person and history device. All vectors are changes in mg/dL at 15, 30, …, 120 min from a meal-specific baseline. Write `m_f` for the group prediction, `r_f` for the first response to food `f` minus that prediction, and `u` for the across-food average of the available first residuals. The shared state is `u` plus an optional table of recipe deviations. All alternatives get the **same** state. For a new food the model predicts `m_f + a u`. For a known food it predicts
+
+```text
+p_f = m_f + a u + b (r_f − u).
+```
+
+For two known foods the difference is the same as with Shrink alone, `m_B − m_A + b (r_B − r_A)`. For two new foods it is the original group difference. The predictions for one food do not depend on the other choice. Differences between three choices sum to zero around a cycle. These are algebraic properties, with no implication that the predicted difference is accurate.
+
+Use the full [Wu plain food panel](MEAL_REPEATS_PROTOCOL.md#files-and-selection). Each time a training person supplies a response, compute recipe means using all other people, as in `meal_repeats.means`. For **b** use the previous coefficient from fitting paired differences, `meal_repeats.fit(panel)["shrink"][0]`.
+
+Learn **a** by hiding both foods of each eligible pair from that person's first exposures. Use every other available label-1 plain food (at least one) to form `u`. Set the target residual for each hidden food to its label-2 change minus its reference. For each person, average `u·target` and `u²` over points, both foods and all their eligible pairs. Average the resulting two moments across people giving each one vote. Divide the first moment by the second plus 25 (mg/dL)², the previous ridge penalty, then clip to [0, 1]. Zero support at prediction time means no update. This procedure optimizes squared error. We evaluate mean absolute error (MAE).
+
+## Chronological transfer
+
+Use [CGMacros 1.0.0](https://doi.org/10.13026/3z8q-x658) with the [same hash, license, source order, first breakfast definitions, filtering, devices and baseline](DUAL_CGM_PROTOCOL.md#locked-sources-and-selection). All four eligible first breakfasts A–D must be available, even if some second breakfast labels are missing. Never provide repeats as history. Require the first 4 breakfast *recipes* in our history, irrespective of additional meals in the log.
+
+Each recipient must have at least two eligible lunches starting at least 720 min after the last of these four starts. Use the following ten lunch tuples in carbohydrate, protein, fat and fiber grams, chosen by frequency before evaluation. Require one unique occurrence of a given recipe in that person's lunch logs and a recorded 100% consumed. Use the same recording history, isolation, complete two-device window and label requirements as for each breakfast. Require at least five other people contributing a valid occurrence to a test recipe. Other people's valid lunches can contribute to the mean irrespective of their own breakfast eligibility. The test recipient never contributes to any of their own recipe means.
+
+```text
+(81,88,54.5,18)  (92,17,42,10)  (16,66,14,4)   (94,12,13,5)   (19,32,15,5)
+(93,84,44,4)     (76,22,18.5,11) (40,76,17,13) (43,20,20,13)  (94,44,20,4)
+```
+
+Identify the eight earlier development recipients by the participant keys yielded locally by `benchmark.meal_cases(archive,"lunch")`. Check the size is eight, exclude these from the primary recipients and retain them in a secondary inclusive analysis. That existing function uses the original laboratory and weight eligibility criteria. Only the exclusion mask is used. Do not publish identifiers, lab values, dates or individual weights. CGMacros and adapted source material remain subject to its [noncommercial share-alike terms](https://creativecommons.org/licenses/by-nc-sa/4.0/). Do not ship any CGMacros-derived group curves to the viewer.
+
+**Primary comparison.** For each test person take absolute errors on single lunches for the common-only update minus those for site means. The identical site reference is the average over the two sensors then training people. Score each history on the other device, average over both directions, the eight times and that person's eligible lunches, then average over people. Report error levels, change, 95% descriptive percentile limits resampling people 10,000 times with predictions fixed (NumPy `default_rng(20261223)`), the number who improved and sensitivity to removing each source file in turn with recalculated references. Omit results with fewer than five people. A negative difference favors the new model. Shared training means, retrospective selection and prior use of the source limit inference. These intervals are conditional on the observed recipe menus and fits.
+
+### Secondary analyses
+
+- Use the same test with the same sensor at training and scoring, both history directions individually, with the earlier baseline from the previous protocol and with all eligible recipients. Also omit each person who contributed any lunch to previous development from the **site references** as well as from the recipient set. For that sensitivity, remove unsupported lunch recipes if fewer than five others, then require two test lunches again. Report changes in the available sample.
+- With the same pair of devices, compare no change, site mean, first-curve average across recipes without a site reference, common term with coefficient 1, common term with coefficient b, and multiplicative gain. Fit the gain from all four breakfast curves using `meal_repeats.gain` with its usual stabilizer 100, and multiply the reference by `1 + g`. Also scale g with the fixed Wu coefficient `meal_repeats.fit(panel)["scale"][0]`. Include other-person common residuals as a control. For each recipient give each other person with four usable first breakfasts one vote in **average loss**. For this control use the recipient's training means for both the recipient and donor. Retain dependence through the references in interpretation.
+- For all eligible lunch pairs within person calculate difference MAE with each method. Give each pair equal weight within person and each person equal weight. These comparisons are dependent. Verify that additive corrections leave a two-lunch contrast unchanged to numerical precision and that each predicted level is independent of which pair is requested.
+- On all four **repeated breakfasts**, restrict to people with all three complete pairs in the sensor-switch analysis and require the last first breakfast to precede the earliest second breakfast by at least 12 h. Use a common history of four and the prior for each breakfast from the original study. Score the same three alternative-minus-A contrasts with pair weighting as before. Compare Mean, Copy, Shrink (b alone), Common (a alone) and Separate (a for the common term, b for centered deviations). Assess whether Separate improves meal MAE relative to Shrink with identical contrast error. Show both sensor arrangements. No subjects from previous studies are excluded in this diagnostic.
+- On [Brno and Duke](MEAL_MEMORY_PROTOCOL.md) test a nutrient-only population prior with the same common coefficient, at 60 and 120 min. Use the same three-meal prefix and test meals 4 and 5, shared state for the pair, eligibility, within-person recording averaging and frozen Macros model as in the previous study. No food names or test readings. Compare to population, previous mean, previous scale and adaptive fits, and zero. No exact matches in this branch. This is an explicit test of portability to an unfamiliar menu without an on-site recipe reference. Do not claim that a result for controlled recipes transfers to free-living behavior.
+
+Include code and aggregate results for unfavorable outcomes. Exercise recovery after overwriting a history, missing data, target isolation, consistency across choices, agreement of the Python estimator and JS implementation, and transport on held-out people. These are forecasts conditional on planned inputs. They do not validate a causal dietary choice, a glucose sensor, organ kinetics or clinical advice.
