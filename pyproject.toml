@@ -27,6 +27,7 @@ biomechanics = [
     "numpy>=1.26",
     "scipy>=1.12",
 ]
+forecast = ["numpy>=1.26"]
 ml = [
     "torch>=2.3",
     "pydantic>=2.7",
@@ -39,7 +40,7 @@ hwm = "human_worldmodel.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-human_worldmodel = ["dashboard/assets/*", "studio3d/assets/*"]
+human_worldmodel = ["dashboard/assets/*", "studio3d/assets/*", "learning/sensor_weights.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
