@@ -16,7 +16,7 @@ and the general deposit can have different IDs. They are not independent
 cohorts. Names in prose, URLs with no persistent ID, text embedded in
 images and programmatically assembled identifiers can require manual review.
 
-The current snapshot has 280 records. There are 212 articles, 10 correction
+The current snapshot has 281 records. There are 213 articles, 10 correction
 notices, 6 supplements, 37 datasets, 5 anatomical models, 8 preprints,
 one software release and one engineering standard. Survey files use the first collection year
 in the year field. The title identifies the covered period. DataCite
@@ -39,7 +39,7 @@ years refer to the cited release, which can be much later than its article.
   identify open questions about meal text, repeated responses, device
   transfer and interpolation. No performance claim from these reports
   is treated as validation of this project.
-- We used [Crossref](https://api.crossref.org/) for ten additional
+- We used [Crossref](https://api.crossref.org/) for eleven additional
   articles or conference papers and six supplemental objects. The latter use the parent
   publication's year, title and authors with the original supplement
   label. [DataCite](https://api.datacite.org/) identified 36 dataset,

@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 280건 · 논문 212건 · 데이터셋 37건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 8건
+전체 281건 · 논문 213건 · 데이터셋 37건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 8건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -260,6 +260,7 @@
 | 2013 · 계산 근거 | Kanyilmaz · [Bladder wall thickness and ultrasound estimated bladder weight in healthy adults with portative ultrasound device.](https://pubmed.ncbi.nlm.nih.gov/23914210/) · J Res Med Sci · [PMID 23914210](https://pubmed.ncbi.nlm.nih.gov/23914210/) · [PMC3724368](https://pmc.ncbi.nlm.nih.gov/articles/PMC3724368/) | 초음파로 추정한 방광벽 무게 44.6 g을 가상 조직 부피로 환산했습니다. |
 | 2012 · 결과 비교 | Péronnet · [Pharmacokinetic analysis of absorption, distribution and disappearance of ingested water labeled with D₂O in humans.](https://doi.org/10.1007/s00421-011-2194-7) · Eur J Appl Physiol · [PMID 21997675](https://pubmed.ncbi.nlm.nih.gov/21997675/) · [PMC3351614](https://pmc.ncbi.nlm.nih.gov/articles/PMC3351614/) · `10.1007/s00421-011-2194-7` | 표 2의 추적자 반감기로 기존 물 흡수 시정수의 크기를 점검합니다. |
 | 2007 · 계산 근거 | Leung · [Doppler waveforms of the ureteric jet: an overview and implications for the presence of a functional sphincter at the vesicoureteric junction.](https://doi.org/10.1007/s00247-007-0433-1) · Pediatr Radiol · [PMID 17415600](https://pubmed.ncbi.nlm.nih.gov/17415600/) · [PMC1891641](https://pmc.ncbi.nlm.nih.gov/articles/PMC1891641/) · `10.1007/s00247-007-0433-1` | 표 6의 요관 분출 평균 지속 시간만 3D 표시에 사용합니다. |
+| 2001 · 계산 근거 | Mustăţa · [Extensions of semi-Lipschitz functions on quasi-metric spaces](https://doi.org/10.33993/jnaat301-682) · Journal of Numerical Analysis and Approximation Theory · `10.33993/jnaat301-682` | 정리 2의 확장 공식을 과거 혈장 포도당과 요당 배설 속도에 적용합니다. |
 
 ### 수면과 뇌파 · Sleep & EEG
 

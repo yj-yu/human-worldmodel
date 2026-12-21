@@ -49,10 +49,11 @@ From the repository root in a Python environment with NumPy, Pillow and pytest (
 
 ```sh
 mkdir -p /tmp/hwm-renal-figures
+article=10.1371/journal.pone.0086963
 for i in 2 3 4
 do
   name="pone.0086963.g00$i"
-  curl -fLsS "https://journals.plos.org/plosone/article/figure/image?download&size=original&id=10.1371/journal.$name" -o "/tmp/hwm-renal-figures/$name.tif"
+  curl -fLsS "https://journals.plos.org/plosone/article/figure/image?download&size=original&id=${article}.g00$i" -o "/tmp/hwm-renal-figures/$name.tif"
 done
 python tools/evidence/renal_time_source.py /tmp/hwm-renal-figures
 python tools/evidence/renal_time_study.py --check
