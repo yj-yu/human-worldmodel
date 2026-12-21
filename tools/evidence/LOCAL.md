@@ -91,6 +91,27 @@ In Brno, matching the additional coefficients helped relative to an exchange, bu
 
 We averaged over each donor’s recordings, other people, issues within the recipient and finally people. One bootstrap stratum per held-out fold in Brno and one stratum at Duke. Every resample excludes every copy of the recipient as donor. No singleton groups or discarded draws occurred. A donor's prefix may mature on another date. The comparison is diagnostic. No donor record is needed by the application.
 
+## Does retaining earlier history help on the same targets?
+
+[Plan after seeing the exchange scores](https://github.com/yj-yu/human-worldmodel/blob/9491e3d473f62b2e6eea88c21215737e2d1f887f/tools/evidence/LOCAL_LENGTH_PROTOCOL.md) · [All comparisons](local_length_results.json) · [Batch and direct verification](local_length.py)
+
+We fixed the test times to those of the 192-pair analysis and varied which prior pairs the **same** learner used. The table compares 30-minute glucose MAE on the post-intake subset. Every row uses 52 people and 1,448 cases in Brno and 13 people and 105 cases at Duke. Numbers refer to resolved forecast errors, ordered within each recording. The calibration sets include times without food.
+
+| Available prior pairs | Brno Context | Brno Action | Duke Context | Duke Action |
+|---|---:|---:|---:|---:|
+| Fixed network only | 16.761 | 16.761 | 19.990 | 19.990 |
+| First 48 | 16.727 | 16.871 | 19.725 | 19.418 |
+| First 96 | 16.662 | 16.740 | 19.439 | 18.500 |
+| 145 to 192 | 16.581 | 16.458 | 19.557 | 18.790 |
+| 97 to 192 | 16.538 | 16.339 | 19.452 | 18.661 |
+| First 192 | 16.518 | 16.389 | 19.393 | 18.217 |
+| Latest 96 at each issue | 16.462 | 16.355 | 19.420 | 18.560 |
+| All resolved at each issue | 16.369 | 16.227 | 19.341 | 18.021 |
+
+- **Primary comparison.** With Action the change from retaining the first 96 in addition to the next 96 was +0.050 [−0.148, +0.253] in Brno and −0.444 [−1.398, +0.378] at Duke. Neither established the value of the earlier history. Using only the second 96 rather than only the first gave changes of −0.401 [−0.772, −0.048] and +0.161 [−1.205, +1.531]. The first site’s apparent advantage at 192 over the initial 96 can reflect recency.
+- Continuing to update with every resolved pair versus stopping at 192 gave −0.163 [−0.311, −0.021] and −0.195 [−0.631, +0.189] for Action. Continuing with all history versus using only the most recent 96 at each issue gave −0.128 [−0.321, +0.065] and −0.538 [−1.063, −0.111].
+- Without restricting recent food, the same continuing versus frozen comparison gave −0.081 [−0.128, −0.040] on 12,278 issues in Brno and −0.090 [−0.156, −0.033] on 1,465 issues at Duke. These are small changes. There is no single established history length. The code recomputes all prefix and moving-window predictions from their individual design matrices and checks the earlier frozen and continuing estimates.
+
 ## Reproduction
 
 Use the [CPU environment and source preparation](ARRIVAL.md#reproduction-and-credits) including `arrival_train.py`. Keep private inputs and fits outside the checkout. With the pinned fits, reproducing the statistics requires no new neural network training.
@@ -98,10 +119,11 @@ Use the [CPU environment and source preparation](ARRIVAL.md#reproduction-and-cre
 ```bash
 python tools/evidence/local_study.py "$work/brno" "$work/duke" "$work/first" --check
 python tools/evidence/local_match.py "$work/brno" "$work/duke" "$work/first" --check
+python tools/evidence/local_length.py "$work/brno" "$work/duke" "$work/first" --check
 python tools/evidence/local_check.py "$work/brno" "$work/duke" "$work/first"
-python -m pytest -q tests/test_local_study.py tests/test_local_match.py tests/test_timeline_personal.py
+python -m pytest -q tests/test_local_study.py tests/test_local_match.py tests/test_local_length.py tests/test_timeline_personal.py
 ```
 
-Two separate training runs reproduced both reports byte for byte. Frozen MAEs, counts and intervals were checked against the earlier publication files. The batch procedure uses prefix sums of the normal equations. The Python [measurement-by-measurement implementation](../../src/human_worldmodel/learning/personal.py) uses recursive inverse updates. They agreed within 10⁻¹² for 577,992 Brno and 102,144 Duke locations and as many adjusted half-widths given the same observer outputs. Separate pooling reproduced the two primary point estimates and intervals. The exchanges were checked with a second fit by augmented least squares and direct enumeration of ordered pairs. Agreement checks concern computation.
+Two separate training runs reproduced all three reports byte for byte. Frozen MAEs, counts and intervals were checked against the earlier publication files. The batch procedure uses prefix sums of the normal equations. The Python [measurement-by-measurement implementation](../../src/human_worldmodel/learning/personal.py) uses recursive inverse updates. They agreed within 10⁻¹² for 577,992 Brno and 102,144 Duke locations and as many adjusted half-widths given the same observer outputs. Separate pooling reproduced the two primary point estimates and intervals. The exchanges were checked with a second fit by augmented least squares and direct enumeration of ordered pairs. Agreement checks concern computation.
 
 Šaclová et al. [BUT CGM 1.0.0](https://doi.org/10.13026/hv8f-3w60), PhysioNet, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cho et al. [BIG IDEAs Lab 1.1.3](https://doi.org/10.13026/aw6y-fc44), PhysioNet, [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/). We aligned the streams and calculated errors and calibration summaries. Only Brno was used for shared weights. No personal parameters or histories are included. The comparisons are exploratory, without multiplicity adjustment or independent registration. They concern sensor prediction and cannot establish clinical safety or an intervention effect.
