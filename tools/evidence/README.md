@@ -12,6 +12,8 @@ The study comparisons are **descriptive engineering checks**. There was no regis
 
 [Does the earlier trajectory help?](HISTORY.md) refits the predictor for different lengths of history and replaces earlier glucose paths with other paths reaching the same current reading. The 60-minute Duke error gap was 2.53 mg/dL after masking only at evaluation and 0.25 with retraining.
 
+[Same forecasts, different devices](HISTORY_SENSOR.md) compares eight glucose readings at two spacings and switches outcome devices on simultaneous recordings. The sensors in the retrospective audit were interpolated. Holding the last reading beat both GRUs for the 60-minute change.
+
 [Chronological sensor learning](REPLAY.md) updates personal errors on arrival. [Testing proposed schedules](PROPOSALS.md) compares history with a repeated day and a learned weight. Automatic repetition raised mean error in both sources.
 
 [Level walking](WALKING.md) covers observed cadence, indirect calorimetry, age transfer, independent force plate timings and data access.

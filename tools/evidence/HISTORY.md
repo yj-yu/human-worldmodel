@@ -60,7 +60,7 @@ Complete glucose histories were available for 19,665 Brno and 3,756 Duke origins
 
 1. Refit a simpler model at the same input budget before assigning importance to a history. Include a hold-last and direct linear control for each endpoint.
 2. Check whether the actual earlier path improves accuracy when the final level is fixed. Report how much of the population can be matched. Keep synthetic path sensitivity separate from performance on recorded outcomes.
-3. [Study cadence and outcome device separately](HISTORY_SENSOR_PROTOCOL.md). Brno used a Dexcom G7 and ECG-derived timing, Duke a Dexcom G6 and wrist-derived HR. Both glucose streams have nominal five-minute sampling. Differences in study population, logging, missingness and processing preclude attributing the results to a particular device.
+3. [Study cadence and outcome device separately](HISTORY_SENSOR.md). Brno used a Dexcom G7 and ECG-derived timing, Duke a Dexcom G6 and wrist-derived HR. Both glucose streams have nominal five-minute sampling. Differences in study population, logging, missingness and processing preclude attributing the results to a particular device.
 
 This is a public exploratory protocol, without independent registration. We had seen earlier results on both datasets. Overlapping windows reduce the amount of independent information, the external sample has 15 people, intervals condition on fitted weights and the many secondary comparisons have no multiplicity correction. No test validates treatment decisions, urine composition or an individual's counterfactual outcome. The default model is unchanged.
 

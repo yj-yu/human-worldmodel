@@ -1,0 +1,65 @@
+{
+  "plan": "9eed12c70231fe93d01ef72b51ebf4525cbde725",
+  "seeds": [
+    1701,
+    2903
+  ],
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "train_people": 56,
+  "train_windows": 22006,
+  "fits": {
+    "spaced": {
+      "keep": [
+        2,
+        5,
+        8,
+        11,
+        14,
+        17,
+        20,
+        23
+      ],
+      "sha256": [
+        "7a0f28547e5940a6682d787c0e02f971ad894da765cb9ccb55d40bae756ff23c",
+        "9f7e8c86f3277529174f6f747cff04fc99cf60e4588ebcaed5685a2a914c1f47",
+        "2f566358db325b37938e0681df86d3e3a5e2c77707804becefc6c792af9e406f",
+        "9b4e34acb9869aee860bf486e32cb8d7c0403383c4c2924e3e837c309d622bec",
+        "e602b8dc86560042503df7b1cdf6d5ca11e9a85ca91270b75c495e1904419973",
+        "a3af3ade522ea4ba0a526a53c9547e748c5d99c1dfa1eec0b5c11dd875e6d368",
+        "4be0682ca1abd8671486582ca27d7508864049b71f027f8d5e96c17dabef9712",
+        "9bdbe5a926a260ea81afdcef80a77aef4f3afd05319c0828bd8d8a0896724c74"
+      ]
+    },
+    "recent": {
+      "keep": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "sha256": [
+        "04a70d5b41311fe1cbe5e4f74915d0a404c7024f1b58bd2bc6af52b9afc0500b",
+        "b76c7e51bd0fbb5e871de5bfeabc0f071ecd547140eefeb5fad20187f4b2c677",
+        "3069d7f6f97b892505b001303c6352731aa75077c098978e646968da972d65e0",
+        "e5c7efce58b44796a3fd43a130a787d6c1a92d947ba5a97217164c8ef120bc94",
+        "5f9f95c1beb0c31d82cbea1dbce3470c5ebac545d76df8834f39a57536be66b4",
+        "d9e65f4b7825b665b26542d3264457dc2218f66ba2318ae975b0130b92d1a446",
+        "c8a48b1d95c5452562d17e992847d1063ac838823a351265d2a74090ebe89d55",
+        "2219d1d476f2e8aa334f0a4722dbf375df37386f96e0c75bafecdecdda7b8f61"
+      ]
+    }
+  }
+}

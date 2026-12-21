@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="830" viewBox="0 0 1180 830" role="img" aria-labelledby="dsTitle dsDesc">
+<title id="dsTitle">Glucose history and the choice of scoring device</title>
+<desc id="dsDesc">A longer history reduced 60-minute glucose error on the same device. This advantage was smaller when scoring changes on the other device, and reversed when scoring absolute levels. At one hour, predicting zero change beat both learned models for changes.</desc>
+<rect width="1180" height="830" rx="18" fill="#f9fbfd"/><g font-family="DejaVu Sans, sans-serif">
+<text x="38.00" y="51" text-anchor="start" fill="#142d41" font-size="32" font-weight="700">The same forecast, three ways to score it</text>
+<text x="38.00" y="87" text-anchor="start" fill="#52697c" font-size="17" font-weight="400">60-minute glucose MAE in mg/dL   /   CGMacros   /   45 people   /   18,461 paired windows   /   no future logs</text>
+<path d="M38.00 111L1142.00 111" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="38.00" y="154" text-anchor="start" fill="#142d41" font-size="22" font-weight="700">Two hours of glucose minus the last reading</text>
+<text x="38.00" y="185" text-anchor="start" fill="#52697c" font-size="16" font-weight="400">Both GRUs were trained in Brno. Each sees the same pulse, clock and prior meals.</text>
+<text x="322.00" y="228" text-anchor="start" fill="#007267" font-size="16" font-weight="700">Longer history better</text>
+<text x="858.00" y="228" text-anchor="end" fill="#ac4612" font-size="16" font-weight="700">Worse</text>
+<text x="913.00" y="228" text-anchor="start" fill="#52697c" font-size="16" font-weight="700">Change [95% limits]</text>
+<path d="M322.00 248L322.00 450" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="322.00" y="475" text-anchor="middle" fill="#52697c" font-size="15" font-weight="400">−2</text>
+<path d="M456.00 248L456.00 450" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="456.00" y="475" text-anchor="middle" fill="#52697c" font-size="15" font-weight="400">−1</text>
+<path d="M590.00 248L590.00 450" fill="none" stroke="#52697c" stroke-width="1.5"/>
+<text x="590.00" y="475" text-anchor="middle" fill="#52697c" font-size="15" font-weight="400">0</text>
+<path d="M724.00 248L724.00 450" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="724.00" y="475" text-anchor="middle" fill="#52697c" font-size="15" font-weight="400">1</text>
+<path d="M858.00 248L858.00 450" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="858.00" y="475" text-anchor="middle" fill="#52697c" font-size="15" font-weight="400">2</text>
+<text x="38.00" y="277" text-anchor="start" fill="#142d41" font-size="18" font-weight="700">Same device</text>
+<text x="38.00" y="300" text-anchor="start" fill="#52697c" font-size="16" font-weight="400">Level or change</text>
+<path d="M372.93 278L478.22 278" fill="none" stroke="#007267" stroke-width="3"/>
+<path d="M372.93 272L372.93 284" fill="none" stroke="#007267" stroke-width="2"/>
+<path d="M478.22 272L478.22 284" fill="none" stroke="#007267" stroke-width="2"/>
+<circle cx="426.04" cy="278" r="6" fill="white" stroke="#007267" stroke-width="4"/>
+<text x="913.00" y="284" text-anchor="start" fill="#007267" font-size="17" font-weight="700">−1.22 [−1.62, −0.83]</text>
+<text x="38.00" y="347" text-anchor="start" fill="#142d41" font-size="18" font-weight="700">Other device</text>
+<text x="38.00" y="370" text-anchor="start" fill="#52697c" font-size="16" font-weight="400">Change from own baseline</text>
+<path d="M393.71 348L498.42 348" fill="none" stroke="#7550ae" stroke-width="3"/>
+<path d="M393.71 342L393.71 354" fill="none" stroke="#7550ae" stroke-width="2"/>
+<path d="M498.42 342L498.42 354" fill="none" stroke="#7550ae" stroke-width="2"/>
+<circle cx="446.67" cy="348" r="6" fill="white" stroke="#7550ae" stroke-width="4"/>
+<text x="913.00" y="354" text-anchor="start" fill="#7550ae" font-size="17" font-weight="700">−1.07 [−1.46, −0.68]</text>
+<text x="38.00" y="417" text-anchor="start" fill="#142d41" font-size="18" font-weight="700">Other device</text>
+<text x="38.00" y="440" text-anchor="start" fill="#52697c" font-size="16" font-weight="400">Absolute level</text>
+<path d="M665.27 418L825.57 418" fill="none" stroke="#ac4612" stroke-width="3"/>
+<path d="M665.27 412L665.27 424" fill="none" stroke="#ac4612" stroke-width="2"/>
+<path d="M825.57 412L825.57 424" fill="none" stroke="#ac4612" stroke-width="2"/>
+<circle cx="746.97" cy="418" r="6" fill="white" stroke="#ac4612" stroke-width="4"/>
+<text x="913.00" y="424" text-anchor="start" fill="#ac4612" font-size="17" font-weight="700">+1.17 [+0.56, +1.76]</text>
+<path d="M38.00 502L1142.00 502" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="38.00" y="544" text-anchor="start" fill="#142d41" font-size="22" font-weight="700">Cost of switching the outcome device</text>
+<text x="38.00" y="573" text-anchor="start" fill="#52697c" font-size="16" font-weight="400">Subtract the same-device row from each other-device row. Positive values reduce the advantage of long history.</text>
+<text x="38.00" y="615" text-anchor="start" fill="#7550ae" font-size="17" font-weight="700">Change   /   primary</text>
+<text x="318.00" y="615" text-anchor="start" fill="#7550ae" font-size="18" font-weight="700">+0.15 [+0.07, +0.24]</text>
+<text x="657.00" y="615" text-anchor="start" fill="#52697c" font-size="17" font-weight="400">Positive in 31 of 45 people</text>
+<text x="38.00" y="651" text-anchor="start" fill="#ac4612" font-size="17" font-weight="700">Absolute level</text>
+<text x="318.00" y="651" text-anchor="start" fill="#ac4612" font-size="18" font-weight="700">+2.40 [+1.85, +2.98]</text>
+<text x="657.00" y="651" text-anchor="start" fill="#52697c" font-size="17" font-weight="400">Positive in 43 of 45 people</text>
+<path d="M38.00 680L1142.00 680" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="38.00" y="718" text-anchor="start" fill="#142d41" font-size="17" font-weight="700">Same-device error</text>
+<text x="318.00" y="718" text-anchor="start" fill="#142d41" font-size="17" font-weight="700">Hold last   17.92</text>
+<text x="586.00" y="718" text-anchor="start" fill="#142d41" font-size="17" font-weight="400">Two hours   20.55</text>
+<text x="854.00" y="718" text-anchor="start" fill="#142d41" font-size="17" font-weight="400">Last reading GRU   21.77</text>
+<text x="38.00" y="763" text-anchor="start" fill="#52697c" font-size="16" font-weight="400">The source interpolated both series. These are retrospective comparisons of labels, with participants resampled at fixed fits.</text>
+<text x="38.00" y="796" text-anchor="start" fill="#52697c" font-size="15" font-weight="400">Das et al.   /   CGMacros 1.0.0   /   doi.org/10.13026/3z8q-x658   /   CC BY-NC-SA 4.0   /   Aggregate analysis</text>
+</g></svg>
