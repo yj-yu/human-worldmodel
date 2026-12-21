@@ -45,6 +45,8 @@ The observed mean insulin difference at 13:00 was −26.85 µU/mL. The mean fore
 
 We propagated the three signed changes separately through the state matrix in source units and added a fourth term for each correction from clipping, including its later consequences. Their sum recovered the full update at every hour to within 10⁻⁹ in assay units. Two negative insulin forecasts after full replacement were floored. At 16:00 the floor term contributed −0.245 mg/dL to the glucose difference. This is one reason to keep all numerical constraints visible when interpreting a model.
 
+[Transfer to two studies with independent blood measurements](HUMET_TRANSFER.md) tests whether the finding persists in other settings.
+
 ## Reproduction
 
 Use the [pinned files](HUMET.md#reproduce) and the same Python environment. The 15 men's visits and raw observations are absent from the public report. Only group summaries of forecasts, coefficients, errors and gains are included.

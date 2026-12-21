@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 286건 · 논문 218건 · 데이터셋 37건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 8건
+전체 287건 · 논문 219건 · 데이터셋 37건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 8건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -210,6 +210,7 @@
 | 2020 · 결과 비교 | Solomon · [Immediate post-breakfast physical activity improves interstitial postprandial glycemia: a comparison of different activity-meal timings.](https://doi.org/10.1007/s00424-019-02300-4) · Pflugers Arch · [PMID 31396757](https://pubmed.ncbi.nlm.nih.gov/31396757/) · [PMC7035221](https://pmc.ncbi.nlm.nih.gov/articles/PMC7035221/) · `10.1007/s00424-019-02300-4` | 아침 식사와 걷기 시작 시점별 혈당 반응의 비교 자료입니다. |
 | 2020 · 배경 | Howard · [Imprecision nutrition? Different simultaneous continuous glucose monitors provide discordant meal rankings for incremental postprandial glucose in subjects without diabetes.](https://doi.org/10.1093/ajcn/nqaa198) · Am J Clin Nutr · [PMID 32766882](https://pubmed.ncbi.nlm.nih.gov/32766882/) · [PMC7528568](https://pmc.ncbi.nlm.nih.gov/articles/PMC7528568/) · `10.1093/ajcn/nqaa198` | 같은 식사에 동시에 착용한 두 CGM이 준 면적 순위의 차이를 보고했습니다. |
 | 2019 · 원자료 | Edinburgh · [Dataset for 'Pre-Exercise Breakfast Ingestion versus Extended Overnight Fasting Increases Postprandial Glucose Flux after Exercise in Healthy Men: Pre-exercise feeding and postprandial glucose flux'](https://doi.org/10.15125/bath-00608) · University of Bath · `10.15125/bath-00608` | 배스대 교차시험 12명에게서 얻은 음료 유래 포도당 출현 속도와 혈당을 집계했습니다. |
+| 2019 · 계산 근거 | Knopp · [Insulin Units and Conversion Factors: A Story of Truth, Boots, and Faster Half-Truths.](https://doi.org/10.1177/1932296818805074) · J Diabetes Sci Technol · [PMID 30318910](https://pubmed.ncbi.nlm.nih.gov/30318910/) · [PMC6501531](https://pmc.ncbi.nlm.nih.gov/articles/PMC6501531/) · `10.1177/1932296818805074` | 인슐린 농도 단위 환산 근거입니다. 1 µIU/mL를 6.0 pmol/L로 환산해 서로 다른 연구의 측정값을 정렬했습니다. |
 | 2018 · 원자료 | Hall · [S5 Table · Glucotypes reveal new patterns of glucose dysregulation.](https://doi.org/10.1371/journal.pbio.2005143.s009) · PLoS Biol · `10.1371/journal.pbio.2005143.s009` · [원 논문](https://doi.org/10.1371/journal.pbio.2005143) | 표준 아침 식사 영양 성분을 확인한 S5 표입니다. |
 | 2018 · 원자료 | Hall · [S5 Data · Glucotypes reveal new patterns of glucose dysregulation.](https://doi.org/10.1371/journal.pbio.2005143.s014) · PLoS Biol · `10.1371/journal.pbio.2005143.s014` · [원 논문](https://doi.org/10.1371/journal.pbio.2005143) | 포도당 섭취 후 혈당 평가에서 논문 대상자와 120분 값을 대조한 S5 자료입니다. |
 | 2018 · 원자료 | Hall · [S6 Data · Glucotypes reveal new patterns of glucose dysregulation.](https://doi.org/10.1371/journal.pbio.2005143.s015) · PLoS Biol · `10.1371/journal.pbio.2005143.s015` · [원 논문](https://doi.org/10.1371/journal.pbio.2005143) | 아침 식사 전후 혈당 곡선을 재구성한 S6 자료입니다. |
