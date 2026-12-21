@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="754" viewBox="0 0 1120 754" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">How much does a half hour of sensor data change a two-hour forecast?</title>
+<desc id="desc">The learned correction improved glucose error relative to its prior. Its advantage over rerunning the model was unclear. At Brno, one-hour pulse intervals covered 92.3 percent overall, but only 63.8 percent when activity was logged within the first hour.</desc>
+<rect width="1120" height="754" fill="#ffffff"/>
+<text x="40" y="47" font-size="30" fill="#153249" font-weight="700" text-anchor="start">What did the first half hour tell us?</text>
+<text x="40" y="80" font-size="17" fill="#496476" font-weight="400" text-anchor="start">Paired forecasts made at a meal and revised 30 minutes later   /   Endpoints measured at 60 minutes</text>
+<line x1="40" x2="1080" y1="102" y2="102" stroke="#d3e1e7" stroke-width="1" stroke-dasharray="none"/>
+<text x="40" y="139" font-size="21" fill="#153249" font-weight="650" text-anchor="start">Error of the glucose forecast</text>
+<text x="40" y="168" font-size="16" fill="#496476" font-weight="400" text-anchor="start">Conditioned minus comparator, MAE in mg/dL</text>
+<text x="40" y="193" font-size="15" fill="#496476" font-weight="400" text-anchor="start">Below zero favors conditioning. Meal only announced.</text>
+<text x="632" y="139" font-size="21" fill="#153249" font-weight="650" text-anchor="start">Did the pulse interval cover?</text>
+<text x="632" y="168" font-size="16" fill="#496476" font-weight="400" text-anchor="start">Brno   /   90% marginal band after the update</text>
+<text x="632" y="193" font-size="15" fill="#496476" font-weight="400" text-anchor="start">Activity groups reflect the full first hour.</text>
+<circle cx="46" cy="222" r="5.3" fill="#067265" />
+<text x="58" y="228" font-size="15" fill="#067265" font-weight="600" text-anchor="start">Brno</text>
+<circle cx="140" cy="222" r="5.3" fill="#994520" />
+<text x="152" y="228" font-size="15" fill="#994520" font-weight="600" text-anchor="start">Duke</text>
+<circle cx="639" cy="222" r="5.3" fill="#067265" />
+<text x="651" y="228" font-size="15" fill="#067265" font-weight="600" text-anchor="start">Meal only</text>
+<circle cx="784" cy="222" r="5.3" fill="#994520" />
+<text x="796" y="228" font-size="15" fill="#994520" font-weight="600" text-anchor="start">Logged schedule</text>
+<line x1="234" x2="234" y1="248" y2="553" stroke="#d3e1e7" stroke-width="1" stroke-dasharray="none"/>
+<text x="234" y="575" font-size="15" fill="#496476" font-weight="400" text-anchor="middle">-2</text>
+<line x1="333" x2="333" y1="248" y2="553" stroke="#d3e1e7" stroke-width="1" stroke-dasharray="none"/>
+<text x="333" y="575" font-size="15" fill="#496476" font-weight="400" text-anchor="middle">-1</text>
+<line x1="432" x2="432" y1="248" y2="553" stroke="#153249" stroke-width="1.25" stroke-dasharray="none"/>
+<text x="432" y="575" font-size="15" fill="#496476" font-weight="400" text-anchor="middle">0</text>
+<line x1="531" x2="531" y1="248" y2="553" stroke="#d3e1e7" stroke-width="1" stroke-dasharray="none"/>
+<text x="531" y="575" font-size="15" fill="#496476" font-weight="400" text-anchor="middle">1</text>
+<line x1="789.0" x2="789.0" y1="248" y2="553" stroke="#d3e1e7" stroke-width="1.1" stroke-dasharray="none"/>
+<text x="789.0" y="575" font-size="14" fill="#496476" font-weight="400" text-anchor="middle">50%</text>
+<line x1="839.8" x2="839.8" y1="248" y2="553" stroke="#d3e1e7" stroke-width="1.1" stroke-dasharray="none"/>
+<text x="839.8" y="575" font-size="14" fill="#496476" font-weight="400" text-anchor="middle">60%</text>
+<line x1="890.6" x2="890.6" y1="248" y2="553" stroke="#d3e1e7" stroke-width="1.1" stroke-dasharray="none"/>
+<text x="890.6" y="575" font-size="14" fill="#496476" font-weight="400" text-anchor="middle">70%</text>
+<line x1="941.4000000000001" x2="941.4000000000001" y1="248" y2="553" stroke="#d3e1e7" stroke-width="1.1" stroke-dasharray="none"/>
+<text x="941.4000000000001" y="575" font-size="14" fill="#496476" font-weight="400" text-anchor="middle">80%</text>
+<line x1="992.2" x2="992.2" y1="248" y2="553" stroke="#153249" stroke-width="1.1" stroke-dasharray="4 4"/>
+<text x="992.2" y="575" font-size="14" fill="#496476" font-weight="400" text-anchor="middle">90%</text>
+<line x1="1043.0" x2="1043.0" y1="248" y2="553" stroke="#d3e1e7" stroke-width="1.1" stroke-dasharray="none"/>
+<text x="1043.0" y="575" font-size="14" fill="#496476" font-weight="400" text-anchor="middle">100%</text>
+<text x="40" y="287" font-size="16" fill="#153249" font-weight="600" text-anchor="start">Prior</text>
+<line x1="329.910713118" x2="387.263383515" y1="270" y2="270" stroke="#067265" stroke-width="2.3" stroke-dasharray="none"/>
+<circle cx="359.956923642" cy="270" r="5.3" fill="#067265" />
+<text x="593" y="275" font-size="15" fill="#067265" font-weight="600" text-anchor="end">-0.728</text>
+<line x1="246.41383572" x2="394.662020112" y1="294" y2="294" stroke="#994520" stroke-width="2.3" stroke-dasharray="none"/>
+<circle cx="314.449179228" cy="294" r="5.3" fill="#994520" />
+<text x="593" y="299" font-size="15" fill="#994520" font-weight="600" text-anchor="end">-1.187</text>
+<text x="40" y="361" font-size="16" fill="#153249" font-weight="600" text-anchor="start">30 min pair only</text>
+<line x1="417.66246963900005" x2="447.46290583200005" y1="344" y2="344" stroke="#067265" stroke-width="2.3" stroke-dasharray="none"/>
+<circle cx="432.24580007099996" cy="344" r="5.3" fill="#067265" />
+<text x="593" y="349" font-size="15" fill="#067265" font-weight="600" text-anchor="end">+0.002</text>
+<line x1="395.837021511" x2="459.045761787" y1="368" y2="368" stroke="#994520" stroke-width="2.3" stroke-dasharray="none"/>
+<circle cx="426.740441454" cy="368" r="5.3" fill="#994520" />
+<text x="593" y="373" font-size="15" fill="#994520" font-weight="600" text-anchor="end">-0.053</text>
+<text x="40" y="435" font-size="16" fill="#153249" font-weight="600" text-anchor="start">Glucose only</text>
+<line x1="421.95394589399996" x2="447.229633023" y1="418" y2="418" stroke="#067265" stroke-width="2.3" stroke-dasharray="none"/>
+<circle cx="434.87677397699997" cy="418" r="5.3" fill="#067265" />
+<text x="593" y="423" font-size="15" fill="#067265" font-weight="600" text-anchor="end">+0.029</text>
+<line x1="428.64956458200004" x2="491.066374554" y1="442" y2="442" stroke="#994520" stroke-width="2.3" stroke-dasharray="none"/>
+<circle cx="456.677781876" cy="442" r="5.3" fill="#994520" />
+<text x="593" y="447" font-size="15" fill="#994520" font-weight="600" text-anchor="end">+0.249</text>
+<text x="40" y="509" font-size="16" fill="#153249" font-weight="600" text-anchor="start">Rerun GRU</text>
+<line x1="421.078273371" x2="478.233021582" y1="492" y2="492" stroke="#067265" stroke-width="2.3" stroke-dasharray="none"/>
+<circle cx="449.299532646" cy="492" r="5.3" fill="#067265" />
+<text x="593" y="497" font-size="15" fill="#067265" font-weight="600" text-anchor="end">+0.175</text>
+<line x1="358.712113284" x2="514.415094795" y1="516" y2="516" stroke="#994520" stroke-width="2.3" stroke-dasharray="none"/>
+<circle cx="438.140964852" cy="516" r="5.3" fill="#994520" />
+<text x="593" y="521" font-size="15" fill="#994520" font-weight="600" text-anchor="end">+0.062</text>
+<text x="632" y="293" font-size="16" fill="#153249" font-weight="600" text-anchor="start">All meals</text>
+<text x="632" y="316" font-size="14" fill="#496476" font-weight="400" text-anchor="start">3,074 bins</text>
+<line x1="789.0" x2="1004.035336248" y1="280" y2="280" stroke="#067265" stroke-width="2.4" stroke-dasharray="none"/>
+<circle cx="1004.035336248" cy="280" r="5.3" fill="#067265" />
+<text x="997.035336248" y="273" font-size="15" fill="#067265" font-weight="600" text-anchor="end">92.3%</text>
+<line x1="789.0" x2="996.888124736" y1="312" y2="312" stroke="#994520" stroke-width="2.4" stroke-dasharray="none"/>
+<circle cx="996.888124736" cy="312" r="5.3" fill="#994520" />
+<text x="989.888124736" y="305" font-size="15" fill="#994520" font-weight="600" text-anchor="end">90.9%</text>
+<text x="632" y="394" font-size="16" fill="#153249" font-weight="600" text-anchor="start">Activity logged</text>
+<text x="632" y="417" font-size="14" fill="#496476" font-weight="400" text-anchor="start">255 bins</text>
+<line x1="789.0" x2="859.195639644" y1="381" y2="381" stroke="#067265" stroke-width="2.4" stroke-dasharray="none"/>
+<circle cx="859.195639644" cy="381" r="5.3" fill="#067265" />
+<text x="852.195639644" y="374" font-size="15" fill="#067265" font-weight="600" text-anchor="end">63.8%</text>
+<line x1="789.0" x2="944.875162976" y1="413" y2="413" stroke="#994520" stroke-width="2.4" stroke-dasharray="none"/>
+<circle cx="944.875162976" cy="413" r="5.3" fill="#994520" />
+<text x="937.875162976" y="406" font-size="15" fill="#994520" font-weight="600" text-anchor="end">80.7%</text>
+<text x="632" y="495" font-size="16" fill="#153249" font-weight="600" text-anchor="start">No activity log</text>
+<text x="632" y="518" font-size="14" fill="#496476" font-weight="400" text-anchor="start">2,819 bins</text>
+<line x1="789.0" x2="1019.669446204" y1="482" y2="482" stroke="#067265" stroke-width="2.4" stroke-dasharray="none"/>
+<circle cx="1019.669446204" cy="482" r="5.3" fill="#067265" />
+<text x="1012.669446204" y="475" font-size="15" fill="#067265" font-weight="600" text-anchor="end">95.4%</text>
+<line x1="789.0" x2="1004.685732712" y1="514" y2="514" stroke="#994520" stroke-width="2.4" stroke-dasharray="none"/>
+<circle cx="1004.685732712" cy="514" r="5.3" fill="#994520" />
+<text x="997.685732712" y="507" font-size="15" fill="#994520" font-weight="600" text-anchor="end">92.5%</text>
+<rect x="40" y="604" width="1040" height="87" rx="11" fill="#edf6f5"/>
+<text x="61" y="637" font-size="18" fill="#067265" font-weight="650" text-anchor="start">With activity logged, supplying the schedule helped. The nominal 90% band still missed often.</text>
+<text x="61" y="667" font-size="16" fill="#153249" font-weight="400" text-anchor="start">The actual schedule is visible in retrospect. It would be unknown at issue without an advance plan.</text>
+<text x="40" y="728" font-size="15" fill="#496476" font-weight="400" text-anchor="start">BUT CGM, 56 people   /   BIG IDEAs Lab, 14   /   Equal participant weights   /   95% resampling intervals, fixed fits</text>
+</svg>
