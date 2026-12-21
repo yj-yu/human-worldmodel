@@ -386,6 +386,25 @@ class Timeline:
         )
         return result
 
+    def personal(self, *, measured: bool = False):
+        """Replay experimental updates from this person's measured records.
+
+        Call with measured=True only for an observed journal. This is an
+        explicit assertion by the caller, never inferred from sensor values.
+        Simulated prefixes disable personal learning for the entire journal.
+        Returns the first eligible forecast per sensor, issue time and lead
+        with its original and local estimates, including unresolved targets.
+        Plans and histories with insufficient recent measurements are skipped.
+        No state in the original journal changes. See learning.personal.
+        """
+        if self.synthetic_through:
+            raise ValueError("Simulated prefixes cannot train a personal readout")
+        if measured is not True:
+            raise ValueError("Confirm an observed journal with measured=True")
+        from .personal import _review
+
+        return _review(self._start, self._journal, self._archive)
+
     def dump(self):
         """Return a private JSON checkpoint. May contain all entered measurements."""
         return json.dumps(
