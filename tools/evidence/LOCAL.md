@@ -1,6 +1,6 @@
 # What did a local update learn from the diary?
 
-[Initial plan](https://github.com/yj-yu/human-worldmodel/blob/e82f5a51d6ed88a961484f761a4fe3d283f84980/tools/evidence/LOCAL_PROTOCOL.md) · [Chronological results](local_results.json) · [Follow-up after seeing these results](https://github.com/yj-yu/human-worldmodel/blob/e606faffd94e6840a59826adf28db88a1745899a/tools/evidence/LOCAL_MATCH_PROTOCOL.md) · [Exchanges](local_match_results.json) · [한국어](../../docs/54-learning.md)
+[Initial plan](https://github.com/yj-yu/human-worldmodel/blob/e82f5a51d6ed88a961484f761a4fe3d283f84980/tools/evidence/LOCAL_PROTOCOL.md) · [Chronological results](local_results.json) · [Follow-up after seeing these results](https://github.com/yj-yu/human-worldmodel/blob/e606faffd94e6840a59826adf28db88a1745899a/tools/evidence/LOCAL_MATCH_PROTOCOL.md) · [Exchanges](local_match_results.json) · [한국어](../../docs/56-local-fit.md) · [Offline-capable demo](https://yj-yu.github.io/human-worldmodel/#world/local-fit)
 
 The [recurrent predictor](ARRIVAL.md) already takes the available meal and activity log into account. Does giving those inputs directly to a **second, local fit** improve the next forecast? In an exploratory replay of two public datasets we found a small gain at 30 minutes for glucose after a recent intake. We could not extend the finding to later glucose times, heart rate or the accuracy of a person's response to changing the meal.
 
@@ -123,7 +123,8 @@ python tools/evidence/local_length.py "$work/brno" "$work/duke" "$work/first" --
 python tools/evidence/local_check.py "$work/brno" "$work/duke" "$work/first"
 # For the V8 cross-check, use Node 24 on PATH
 python tools/evidence/local_browser.py "$work/brno" "$work/duke" "$work/first"
-python -m pytest -q tests/test_local_browser.py tests/test_local_study.py tests/test_local_match.py tests/test_local_length.py tests/test_timeline_personal.py
+python -m pytest -q tests/test_local_browser.py tests/test_local_study.py tests/test_local_match.py tests/test_local_length.py tests/test_timeline_personal.py tests/test_local_journal.py
+python -m pytest -q tests/test_pages_demo.py -k local_learning_counts
 ```
 
 Two separate training runs reproduced all three reports byte for byte. Frozen MAEs, counts and intervals were checked against the earlier publication files. The batch procedure uses prefix sums of the normal equations. The Python [measurement-by-measurement implementation](../../src/human_worldmodel/learning/personal.py) uses recursive inverse updates. They agreed within 10⁻¹² for 577,992 Brno and 102,144 Duke locations and as many adjusted half-widths given the same observer outputs. A [Node check](local_browser.cjs) fed the same frozen outputs to the browser readout, which uses a Cholesky factorization. The maximum difference from the batch study was below 0.00000000000005 over the same 680,136 estimates and radii. A separate two-language journal test checked out-of-order and same-minute observations. Separate pooling reproduced the two primary point estimates and intervals. The exchanges were checked with a second fit by augmented least squares and direct enumeration of ordered pairs. Agreement checks concern computation.
