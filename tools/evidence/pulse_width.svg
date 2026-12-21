@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="772" viewBox="0 0 1140 772" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+<title id="title">When does activity enter the record?</title><desc id="desc">In Brno the pulse-scaled interval covered 92% when activity was recorded in both halves, but only 49% when activity appeared only after the cutoff. Activity timing was used for scoring only.</desc>
+<rect width="1140" height="772" fill="#fbfdfd" rx="16"/>
+<text x="36" y="40" font-size="15" fill="#006d64" font-weight="700" text-anchor="start">HELD-OUT PEOPLE   /   POST-MEAL FORECASTS</text>
+<text x="36" y="83" font-size="33" fill="#142f3f" font-weight="700" text-anchor="start">When does activity enter the record?</text>
+<text x="36" y="116" font-size="18" fill="#486473" font-weight="400" text-anchor="start">Brno  ·  56 people  ·  3,074 meal bins  ·  Pulse at +60 min from sensors through +30 min</text>
+<line x1="36" y1="137" x2="1104" y2="137" stroke="#d8e5e8" stroke-width="1" stroke-dasharray="none" />
+<text x="36" y="171" font-size="21" fill="#142f3f" font-weight="700" text-anchor="start">A    Does the 90% interval include the recorded pulse?</text>
+<text x="36" y="197" font-size="16" fill="#486473" font-weight="400" text-anchor="start">Activity logs define groups after prediction. Only the final column supplies a matching advance diary.</text>
+<text x="36" y="237" font-size="15" fill="#486473" font-weight="600" text-anchor="start">Activity in first hour</text>
+<text x="278" y="237" font-size="15" fill="#486473" font-weight="600" text-anchor="end">Bins</text>
+<text x="389" y="237" font-size="15" fill="#587383" font-weight="600" text-anchor="middle">Original</text>
+<text x="553" y="237" font-size="15" fill="#006d64" font-weight="600" text-anchor="middle">Pulse-scaled</text>
+<text x="685" y="237" font-size="15" fill="#486473" font-weight="600" text-anchor="start">Pulse-scaled width</text>
+<text x="1018" y="237" font-size="15" fill="#34539a" font-weight="600" text-anchor="middle">With diary¹</text>
+<line x1="36" y1="249" x2="1104" y2="249" stroke="#d8e5e8" stroke-width="1" stroke-dasharray="none" />
+<text x="36" y="277" font-size="17" fill="#142f3f" font-weight="400" text-anchor="start">No activity logged</text>
+<text x="278" y="277" font-size="17" fill="#486473" font-weight="400" text-anchor="end">2,819</text>
+<text x="389" y="277" font-size="18" fill="#587383" font-weight="600" text-anchor="middle">95.4%</text>
+<text x="553" y="277" font-size="18" fill="#006d64" font-weight="600" text-anchor="middle">95.2%</text>
+<text x="1018" y="277" font-size="18" fill="#34539a" font-weight="600" text-anchor="middle">92.5%</text>
+<line x1="686" y1="271" x2="806" y2="271" stroke="#d8e5e8" stroke-width="8" stroke-dasharray="none" />
+<line x1="686" y1="271" x2="755.76954554" y2="271" stroke="#006d64" stroke-width="8" stroke-dasharray="none" />
+<text x="819" y="277" font-size="16" fill="#142f3f" font-weight="400" text-anchor="start">46.5 bpm</text>
+<line x1="36" y1="291" x2="1104" y2="291" stroke="#d8e5e8" stroke-width="1" stroke-dasharray="none" />
+<text x="36" y="317" font-size="17" fill="#142f3f" font-weight="400" text-anchor="start">First 30 min only</text>
+<text x="278" y="317" font-size="17" fill="#486473" font-weight="400" text-anchor="end">27</text>
+<text x="389" y="317" font-size="18" fill="#587383" font-weight="600" text-anchor="middle">80.9%</text>
+<text x="553" y="317" font-size="18" fill="#006d64" font-weight="600" text-anchor="middle">94.1%</text>
+<text x="1018" y="317" font-size="18" fill="#34539a" font-weight="600" text-anchor="middle">94.1%</text>
+<line x1="686" y1="311" x2="806" y2="311" stroke="#d8e5e8" stroke-width="8" stroke-dasharray="none" />
+<line x1="686" y1="311" x2="786.19297016" y2="311" stroke="#006d64" stroke-width="8" stroke-dasharray="none" />
+<text x="819" y="317" font-size="16" fill="#142f3f" font-weight="400" text-anchor="start">66.8 bpm</text>
+<line x1="36" y1="331" x2="1104" y2="331" stroke="#d8e5e8" stroke-width="1" stroke-dasharray="none" />
+<text x="36" y="357" font-size="17" fill="#142f3f" font-weight="400" text-anchor="start">Both halves</text>
+<text x="278" y="357" font-size="17" fill="#486473" font-weight="400" text-anchor="end">129</text>
+<text x="389" y="357" font-size="18" fill="#587383" font-weight="600" text-anchor="middle">75.5%</text>
+<text x="553" y="357" font-size="18" fill="#006d64" font-weight="600" text-anchor="middle">91.8%</text>
+<text x="1018" y="357" font-size="18" fill="#34539a" font-weight="600" text-anchor="middle">89.0%</text>
+<line x1="686" y1="351" x2="806" y2="351" stroke="#d8e5e8" stroke-width="8" stroke-dasharray="none" />
+<line x1="686" y1="351" x2="797.3773863604999" y2="351" stroke="#006d64" stroke-width="8" stroke-dasharray="none" />
+<text x="819" y="357" font-size="16" fill="#142f3f" font-weight="400" text-anchor="start">74.3 bpm</text>
+<line x1="36" y1="371" x2="1104" y2="371" stroke="#d8e5e8" stroke-width="1" stroke-dasharray="none" />
+<rect x="30" y="373" width="1080" height="37" fill="#fff2e9" rx="6"/>
+<text x="36" y="397" font-size="17" fill="#b14a16" font-weight="600" text-anchor="start">Last 30 min only</text>
+<text x="278" y="397" font-size="17" fill="#486473" font-weight="400" text-anchor="end">99</text>
+<text x="389" y="397" font-size="18" fill="#587383" font-weight="600" text-anchor="middle">43.6%</text>
+<text x="553" y="397" font-size="18" fill="#006d64" font-weight="600" text-anchor="middle">48.6%</text>
+<text x="1018" y="397" font-size="18" fill="#34539a" font-weight="600" text-anchor="middle">76.5%</text>
+<line x1="686" y1="391" x2="806" y2="391" stroke="#d8e5e8" stroke-width="8" stroke-dasharray="none" />
+<line x1="686" y1="391" x2="770.3826189005" y2="391" stroke="#b14a16" stroke-width="8" stroke-dasharray="none" />
+<text x="819" y="397" font-size="16" fill="#142f3f" font-weight="400" text-anchor="start">56.3 bpm</text>
+<line x1="36" y1="411" x2="1104" y2="411" stroke="#d8e5e8" stroke-width="1" stroke-dasharray="none" />
+<text x="36" y="437" font-size="17" fill="#142f3f" font-weight="600" text-anchor="start">All bins</text>
+<text x="278" y="437" font-size="17" fill="#486473" font-weight="400" text-anchor="end">3,074</text>
+<text x="389" y="437" font-size="18" fill="#587383" font-weight="600" text-anchor="middle">92.3%</text>
+<text x="553" y="437" font-size="18" fill="#006d64" font-weight="600" text-anchor="middle">93.4%</text>
+<text x="1018" y="437" font-size="18" fill="#34539a" font-weight="600" text-anchor="middle">91.7%</text>
+<line x1="686" y1="431" x2="806" y2="431" stroke="#d8e5e8" stroke-width="8" stroke-dasharray="none" />
+<line x1="686" y1="431" x2="758.3720801105001" y2="431" stroke="#006d64" stroke-width="8" stroke-dasharray="none" />
+<text x="819" y="437" font-size="16" fill="#142f3f" font-weight="400" text-anchor="start">48.2 bpm</text>
+<line x1="36" y1="451" x2="1104" y2="451" stroke="#d8e5e8" stroke-width="1" stroke-dasharray="none" />
+<text x="36" y="476" font-size="15" fill="#486473" font-weight="400" text-anchor="start">¹ Same scale method, complete diary through target, including food and activity. Widths shown for the hidden diary.</text>
+<text x="36" y="519" font-size="21" fill="#142f3f" font-weight="700" text-anchor="start">B    Interval score change with pulse scaling</text>
+<text x="36" y="545" font-size="16" fill="#486473" font-weight="400" text-anchor="start">Difference from a refitted constant scale, bpm. Negative favors pulse scaling. 95% participant bootstrap intervals.</text>
+<line x1="309" y1="571" x2="309" y2="674" stroke="#d8e5e8" stroke-width="1" stroke-dasharray="none" />
+<text x="309" y="697" font-size="14" fill="#486473" font-weight="400" text-anchor="middle">−6</text>
+<line x1="383" y1="571" x2="383" y2="674" stroke="#d8e5e8" stroke-width="1" stroke-dasharray="none" />
+<text x="383" y="697" font-size="14" fill="#486473" font-weight="400" text-anchor="middle">−5</text>
+<line x1="457" y1="571" x2="457" y2="674" stroke="#d8e5e8" stroke-width="1" stroke-dasharray="none" />
+<text x="457" y="697" font-size="14" fill="#486473" font-weight="400" text-anchor="middle">−4</text>
+<line x1="531" y1="571" x2="531" y2="674" stroke="#d8e5e8" stroke-width="1" stroke-dasharray="none" />
+<text x="531" y="697" font-size="14" fill="#486473" font-weight="400" text-anchor="middle">−3</text>
+<line x1="605" y1="571" x2="605" y2="674" stroke="#d8e5e8" stroke-width="1" stroke-dasharray="none" />
+<text x="605" y="697" font-size="14" fill="#486473" font-weight="400" text-anchor="middle">−2</text>
+<line x1="679" y1="571" x2="679" y2="674" stroke="#d8e5e8" stroke-width="1" stroke-dasharray="none" />
+<text x="679" y="697" font-size="14" fill="#486473" font-weight="400" text-anchor="middle">−1</text>
+<line x1="753" y1="571" x2="753" y2="674" stroke="#142f3f" stroke-width="1.5" stroke-dasharray="none" />
+<text x="753" y="697" font-size="14" fill="#486473" font-weight="400" text-anchor="middle">0</text>
+<line x1="827" y1="571" x2="827" y2="674" stroke="#d8e5e8" stroke-width="1" stroke-dasharray="none" />
+<text x="827" y="697" font-size="14" fill="#486473" font-weight="400" text-anchor="middle">1</text>
+<text x="36" y="603" font-size="17" fill="#142f3f" font-weight="600" text-anchor="start">Brno  ·  56 people</text>
+<line x1="346.366186262" y1="597" x2="646.378734216" y2="597" stroke="#006d64" stroke-width="3" stroke-dasharray="none" />
+<circle cx="509.38117690800004" cy="597" r="7" fill="#006d64" stroke="#fbfdfd" stroke-width="1.4"/>
+<text x="1098" y="603" font-size="17" fill="#006d64" font-weight="600" text-anchor="end">−3.29  [−5.50, −1.44]</text>
+<text x="36" y="652" font-size="17" fill="#142f3f" font-weight="600" text-anchor="start">Duke  ·  14 people</text>
+<line x1="514.006186528" y1="646" x2="761.77862999" y2="646" stroke="#34539a" stroke-width="3" stroke-dasharray="none" />
+<circle cx="634.862364336" cy="646" r="7" fill="#34539a" stroke="#fbfdfd" stroke-width="1.4"/>
+<text x="1098" y="652" font-size="17" fill="#34539a" font-weight="600" text-anchor="end">−1.60  [−3.23, +0.12]</text>
+<line x1="36" y1="718" x2="1104" y2="718" stroke="#d8e5e8" stroke-width="1" stroke-dasharray="none" />
+<text x="36" y="747" font-size="15" fill="#486473" font-weight="400" text-anchor="start">Means give equal weight to each person. Sensor intervals are pointwise. Data from BUT CGM and BIG IDEAs Lab.</text>
+</svg>
