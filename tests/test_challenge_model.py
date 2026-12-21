@@ -91,3 +91,68 @@ def test_fit_has_no_external_data_and_pinned_sizes():
         assert model["penalty"] == expected
     assert len(record["main"]["full"]["weights"]) == 10
     assert record["n"] == 57 and record["checked_n"] == 52
+
+
+def test_missing_measurement_input_is_forecasted_from_earlier_draws():
+    from tools.evidence import challenge_study as s
+
+    record, models = s.frozen()
+    assert record["n"] == 57
+    v = fake()
+    model = models["full"]
+    a = s.after_hour(model, v[:, :3], (True, False))
+    altered = v[:, :3].copy()
+    altered[:, 2, 1] = np.nan
+    np.testing.assert_array_equal(a, s.after_hour(model, altered, (True, False)))
+    altered[:, 2, 0] = np.nan
+    np.testing.assert_allclose(
+        s.after_hour(model, altered, (False, False)), model.predict(v[:, :2])[0][:, -1]
+    )
+    with pytest.raises(ValueError):
+        s.after_hour(model, v)
+    with pytest.raises(ValueError):
+        s.after_hour(model, altered)
+
+
+def test_primary_matches_independent_scalar_solver_and_controls():
+    from tools.evidence import challenge_check as c
+    from tools.evidence import challenge_study as s
+
+    record, models = s.frozen()
+    v = fake()
+    w = record["main"]["full"]["weights"]
+    scalar = np.array([c.run(w, row[:3].reshape(-1)) for row in v])
+    np.testing.assert_allclose(
+        scalar, s.after_hour(models["full"], v[:, :3])[:, 0], atol=1e-9, rtol=0
+    )
+    out = json.loads(s.OUTPUT.read_bytes())
+    assert out["fit"] == s.FREEZE and out["plan"] == s.f.d.PLAN
+    p = out["primary"]
+    assert p["n"] == 95 and p["better"] + p["ties"] + p["worse"] == 95
+    assert p["change"] == pytest.approx(p["mae"] - p["last"])
+    assert p["better"] == 72
+    assert out["by_issue"]["60"]["full"]["contained"][1] == [77, 79]
+    assert out["control_60_120"]["levels"]["mae"][0] < p["mae"]
+    assert (
+        out["control_60_120"]["no_updates"]["mae"]
+        == out["by_issue"]["30"]["full"]["mae"][-1]
+    )
+    assert out["strata"]["below60"]["n"] == 56
+
+
+def test_against_brute_force_development_splits_and_penalized_fit():
+    data = fake()
+    fit = m.fit(data, "full", 10)
+    x, y = m.arrays(data, "full")
+    design = x.reshape(-1, 10)
+    response = y.reshape(-1, 2)
+    residual = design.T @ (design @ fit.weights - response)
+    np.testing.assert_allclose(residual[:4], 0, atol=1e-9)
+    np.testing.assert_allclose(residual[4:] + 10 * fit.weights[4:], 0, atol=1e-9)
+    for i in (0, 1, 2, 3):
+        assert x[:, i, :4].argmax(1).tolist() == [i] * len(data)
+        altered = data.copy()
+        altered[:, i + 1 :] += 150
+        xo, yo = m.arrays(altered, "full")
+        assert np.array_equal(x[:, i], xo[:, i])
+        assert not np.array_equal(y[:, i], yo[:, i])
