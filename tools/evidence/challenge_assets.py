@@ -16,6 +16,7 @@ def stored():
     fit = read("fit")
     score = read("results")
     basis = read("moments")
+    basis["source"] = basis["source"].removeprefix("https://doi.org/")
     follow = read("insulin_results")
     if not (
         score["fit"] == basis["frozen"] == follow["recurrent_freeze"]

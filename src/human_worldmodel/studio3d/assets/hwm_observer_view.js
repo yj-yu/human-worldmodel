@@ -135,6 +135,7 @@
          <p>${t('참가자마다 같은 식사를 4시간 간격으로 세 번 먹었습니다. 검사 기록이 모두 있는 쌍끼리 비교했습니다. 식단별로 참가자가 겹칠 수 있습니다.', 'Each person ate the same meal three times, four hours apart. Only complete pairs were compared. Participants can overlap across diets.')}</p>
          <p>${t('가상 실험 설정은 이 성적을 바꾸지 않습니다. λ = 1로 미리 고정했습니다. 95% 구간은 사람을 1만 번 다시 뽑아 계산했습니다.', 'Scores use the fixed λ = 1 model regardless of simulation edits. Intervals use 10,000 participant resamples at fixed weights.')}</p>
          <small>${t('혈당·인슐린 단위는 원자료 수치와 문헌에서 추정했습니다.', 'Units inferred from the scale and literature.')}<br>HuMet · Krug et al. & Weinisch et al.<br>Warwick · Eichenlaub et al. · CC BY 4.0<br>10.82444/warw.33817999.v1</small>
+         ${V.btn('challenge-lab', t('혈당 곡선과 이자섬', 'Glucose curve and islet'), t('75 g 혈당 곡선', '75 g glucose curve') + V.icon('right', 14), 'ob-link')}
          ${V.btn('humet-lab', t('대사 학습', 'Metabolic lab'), t('대사 학습 열기', 'Open metabolic lab') + V.icon('right', 14), 'ob-link')}
         </aside>
       </div>

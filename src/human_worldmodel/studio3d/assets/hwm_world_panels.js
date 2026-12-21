@@ -140,6 +140,7 @@
       studyViewer?.dispose();
       studyViewer = null;
       if (dialog.open) dialog.close();
+      a.exitView?.();
       a.resumeMotion();
       active = '';
       studies = null;
@@ -727,6 +728,11 @@
         show(k, t('피부 지도 · 공개 측정', 'Skin map · Public study'), S.SurfaceMap.markup(l), '', true);
         dialog.classList.add('w-region-dialog');
         studyViewer = S.SurfaceMap.create(dialog, l);
+      } else if (k === 'challenge-lab') {
+        arg = null;
+        show(k, S.ChallengeView.title(t), S.ChallengeView.markup(l), '', true);
+        dialog.classList.add('ht-dialog', 'ch-dialog');
+        studyViewer = S.ChallengeLab.create(dialog, st, data || {});
       } else if (k === 'observer-lab') {
         arg = null;
         show(k, S.ObserverView.title(t), S.ObserverView.markup(l), '', true);
@@ -958,7 +964,10 @@
 
     function command(k) {
       if (k === 'dismiss') close();
-      else if (active === 'observer-lab' && k === 'observer-csv') {
+      else if (
+        (active === 'challenge-lab' && k === 'challenge-csv') ||
+        (active === 'observer-lab' && k === 'observer-csv')
+      ) {
         const file = studyViewer.file();
         if (file) save(...file);
       } else if (active === 'humet-lab' && (k === 'humet-csv' || k === 'humet-weights')) {

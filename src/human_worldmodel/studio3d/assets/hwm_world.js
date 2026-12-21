@@ -388,6 +388,7 @@
       ${['gut', 'glucose', 'insulin'].includes(k) ? btn('gastric-lab', t('위장 운동과 소화 과정 (D)', 'Digestion and gastric motion (D)'), icon('stomach', 16) + '<span>' + t('위와 소화', 'Digestion') + '</span><b>' + t('3D 절개', '3D cutaway') + '</b>' + icon('more', 14), 'w-lv-open w-gastric-link') : ''}
       ${['glucose', 'hr'].includes(k) ? btn('rollout-lab', t('2시간 예측 · 혈당과 심박 (P)', 'Two-hour glucose and pulse forecast (P)'), icon('fork', 16) + '<span>' + t('2시간 예측', '2 h forecast') + '</span><b>' + t('혈당 · 심박', 'Glucose · HR') + '</b>' + icon('more', 14), 'w-lv-open w-roll-open') : ''}
       ${k === 'glucose' ? btn('sensor-lab', t('식후 센서 예측 (O)', 'Meal sensor forecast (O)'), icon('chart', 16) + '<span>' + t('센서 예측', 'Sensor forecast') + '</span><b>' + t('60·120분', '60 · 120 min') + '</b>' + icon('more', 14), 'w-lv-open w-meal-sensor') : ''}
+      ${['glucose', 'insulin'].includes(k) ? btn('challenge-lab', t('혈당 곡선과 이자섬 (Shift+O)', 'Glucose curve and islet (Shift+O)'), icon('lens', 16) + '<span>' + t('이자섬 3D', '3D islet') + '</span><b>' + t('혈당 곡선', 'Glucose curve') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin'].includes(k) ? btn('humet-lab', t('대사 학습 (Shift+I)', 'Metabolic lab (Shift+I)'), icon('ai', 16) + '<span>' + t('대사 학습', 'Metabolic lab') + '</span><b>HuMet</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${k === 'glucose' ? btn('meal-walk', t('식후 걷기 실험에서 혈당 차이와 오차 보기', 'Compare walking trials and errors'), icon('meal', 16) + '<span>' + t('식후 걷기', 'After breakfast') + '</span><b>' + t('6가지 식사', '6 comparisons') + '</b>' + icon('right', 14), 'w-lv-open w-meal-link') : ''}
       ${['breaths', 'ventilation', 'tidal', 'oxygen'].includes(k) ? btn('lung-lab', t('폐의 호흡 운동을 3D로 보기 (B)', '3D lung movement (B)'), icon('lungs', 16) + '<span>' + t('폐와 호흡', 'Lung movement') + '</span><b>' + t('3D 확대', '3D view') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
@@ -1317,6 +1318,11 @@
         return command(st.sequence ? 'sequence-restart' : 'sequence');
       }
       if (!useDemo) {
+        const challenge = S.ChallengePrompt.request(text);
+        if (challenge) {
+          message('');
+          return panels.open('challenge-lab', challenge);
+        }
         const meals = S.Observer.request(text);
         if (meals) return panels.open('observer-lab', meals);
         const metabolic = S.HumetPrompt.request(text);
@@ -2383,6 +2389,7 @@
         eventFields,
         stageInfo: () => stage.info(),
         resumeMotion: () => stage?.startMotion(),
+        exitView,
         exportHtml: config.exportHtml,
       });
       panels.packChange(pack.info());
@@ -2396,27 +2403,63 @@
       });
       compute();
     }
+    // These shareable links open a tool only. Never interpret a URL as
+    // an assay value, profile, free-text action or a model download.
+    const publicViews = new Map([
+      ['#world/labs', ['labs']],
+      ['#world/islet', ['challenge-lab', { scope: true }]],
+      ['#world/glucose', ['challenge-lab']],
+      ['#world/glucose-evidence', ['challenge-lab', { evaluation: true }]],
+      ['#world/metabolism', ['humet-lab']],
+      ['#world/paired-meals', ['observer-lab']],
+      ['#world/meal-learning', ['meal-learn']],
+      ['#world/forecast', ['rollout-lab']],
+      ['#world/pathway', ['pathway-lab']],
+      ['#world/specimen', ['pathway-lab', { trace: true }]],
+      ['#world/language', ['model']],
+    ]);
+    let linkedView = false;
+    function exitView() {
+      if (!linkedView || !st.active || !publicViews.has(location.hash)) return;
+      linkedView = false;
+      try {
+        root.history.replaceState(root.history.state, '', '#world');
+      } catch {
+        // A local HTML export may have an opaque origin.
+        location.replace('#world');
+      }
+    }
     function route() {
-      const need = location.hash === '#world' || (!location.hash && config.defaultView);
-      if (need === st.active) return;
-      st.active = need;
-      host.hidden = !need;
-      shell.toggleAttribute('data-world', need);
-      config.setActive(need);
-      if (need) {
-        if (!stage || st.l.ko !== (document.documentElement.lang === 'ko')) mount();
-        else {
-          layout();
-          stage.sync();
-          values();
+      const destination = publicViews.get(location.hash);
+      const need = !!destination || location.hash === '#world' || (!location.hash && config.defaultView);
+      if (need !== st.active) {
+        st.active = need;
+        host.hidden = !need;
+        shell.toggleAttribute('data-world', need);
+        config.setActive(need);
+        if (need) {
+          if (!stage || st.l.ko !== (document.documentElement.lang === 'ko')) mount();
+          else {
+            layout();
+            stage.sync();
+            values();
+          }
+        } else {
+          linkedView = false;
+          revision++;
+          issued?.clear();
+          panels.close();
+          speech?.abort();
+          play(false);
+          toast('');
         }
-      } else {
-        revision++;
-        issued?.clear();
+      }
+      if (destination) {
+        linkedView = true;
+        panels.open(...destination);
+      } else if (linkedView) {
+        linkedView = false;
         panels.close();
-        speech?.abort();
-        play(false);
-        toast('');
       }
     }
     const entry = document.getElementById('open-world');

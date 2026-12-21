@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "src/human_worldmodel/studio3d/assets/hwm_islet_data.js"
 MANIFEST = "https://api.pennsieve.io/discover/datasets/43/versions/5/metadata"
 PUBLIC = "https://sparc-prod-aod-discover-publish50-use1.s3.amazonaws.com/43/"
-SOURCE = "https://doi.org/10.26275/fcrd-lbid"
+SOURCE = "10.26275/fcrd-lbid"
 FILES = {
     102: (
         "XML",
@@ -278,7 +278,7 @@ def build(xml, volume, sheet):
     return {
         "source": SOURCE,
         "credit": CREDIT,
-        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "license": "CC-BY-4.0",
         "names": names,
         "size": [SIDE, SIDE, DEPTH],
         "nativePitch": [PITCH, PITCH, 1],

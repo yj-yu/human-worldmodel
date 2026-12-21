@@ -6743,3 +6743,87 @@ def test_two_meal_plot_edits_the_selected_assays_but_never_the_study(staged_page
     page.wait_for_selector("#ob-space[data-mesh]")
     page.keyboard.press("Escape")
     assert page.inner_text("#w-events") == events
+
+
+def test_glucose_cutoff_and_islet_layers_are_independent_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base + "#world/islet", wait_until="domcontentloaded")
+    page.wait_for_selector("#is-field[data-renderer]:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    schedule = page.inner_text("#w-events")
+    assert page.get_attribute("#ch-root", "data-mode") == "1"
+    assert page.get_attribute("#is-field", "data-renderer") in {"volume", "projection"}
+
+    def tap(name, scope="ch"):
+        page.locator(f'[data-{scope}="{name}"]:visible').first.click()
+
+    page.press("#is-field", "Enter")
+    assert "µm" in page.inner_text("#is-point")
+    tap("target", "is")
+    tap("solo3", "is")
+    assert page.locator('[data-is^="signal"][aria-pressed=true]').count() == 1
+    tap("slice2", "is")
+    page.wait_for_selector('#is-field[data-slab="22-25"]')
+    page.press("#is-depth", "ArrowRight")
+    page.wait_for_selector('#is-field[data-slab="23-26"]')
+    tap("tab0")
+    page.wait_for_selector("#ch-graph[data-cursor]")
+    assert page.inner_text("#ch-estimate") == "137.54"
+    tap("at0")
+    assert page.inner_text("#ch-estimate") == "131.43"
+    page.press("#ch-graph", "ArrowRight")
+    assert page.inner_text("#ch-estimate") == "133.76"
+    before = page.inner_text("#ch-estimate")
+    page.fill("#ch-n-3-0", "381.95")
+    page.check("#ch-reveal")
+    page.fill("#ch-n-4-0", "379.16")
+    assert page.inner_text("#ch-estimate") == before
+    page.uncheck("#ch-on-1-1")
+    assert not page.is_visible(".ch-bounds")
+    with page.expect_download() as csv_download:
+        tap("challenge-csv", "w")
+    text = csv_download.value.path().read_text()
+    out = list(csv.DictReader(io.StringIO(text)))
+    assert len(out) == 10 and all(r["issue_min"] == "30" for r in out)
+    assert out[3]["input"] == "" and not any(r["input"] for r in out[4:])
+    assert "381.95" not in text and "379.16" not in text
+
+    page.select_option("#ch-method", "glucose")
+    assert page.is_disabled("#ch-n-1-1")
+    page.select_option("#ch-penalty", "1")
+    page.fill("#ch-input", "30분 혈당 148 인슐린 50 한 시간 혈당 157")
+    tap("apply")
+    assert page.input_value("#ch-method") == "full"
+    assert page.get_attribute("#ch-root", "data-cut") == "60"
+    assert not page.is_checked("#ch-on-2-1")
+    selected = page.inner_text("#ch-estimate")
+    page.fill("#ch-input", "50g 60분 혈당 140")
+    tap("apply")
+    assert "75" in page.inner_text("#ch-message")
+    assert page.inner_text("#ch-estimate") == selected
+    page.set_viewport_size({"width": 320, "height": 668})
+    for k in ["tab1", "tab2", "tab0"]:
+        tap(k)
+        assert page.evaluate("""() => [...document.querySelectorAll('.w-dialog-body,#ch-root')]
+            .every(e=>e.scrollWidth<=e.clientWidth+1)""")
+    tap("tab2")
+    assert "21.40" in page.inner_text("#ch-evidence")
+    page.keyboard.press("Escape")
+    page.wait_for_url("**#world")
+    assert page.inner_text("#w-events") == schedule
+    # The default meal is an instantaneous event with no explicit duration.
+    page.evaluate("location.hash = 'world/specimen'")
+    page.wait_for_selector("#sp-stage")
+    page.wait_for_function("document.getElementById('sp-time').textContent.length > 0")
+    assert page.input_value("#sp-minute") == "0"
+    page.evaluate("location.hash = 'world/language'")
+    page.wait_for_selector("#w-pack")
+    page.evaluate("location.hash = 'world/glucose-evidence'")
+    page.wait_for_selector("#ch-evidence:visible")
+    page.go_back()
+    page.wait_for_selector("#w-pack")
+    page.keyboard.press("Escape")
+    page.wait_for_url("**#world")

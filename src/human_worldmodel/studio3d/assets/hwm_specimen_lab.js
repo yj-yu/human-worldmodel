@@ -143,7 +143,8 @@
     const scheduled = samples.find((s) => s.at >= minute) ?? samples.at(-1);
     let end = given ?? scheduled?.at ?? (minute || n);
     const lastMeal = events.findLast((e) => e.kind === 'meal' && e.at < end);
-    const afterMeal = lastMeal ? Math.min(end, lastMeal.at + lastMeal.duration) : Math.max(0, end - 60);
+    // Instant meal events omit duration. Their intake clock is the event minute.
+    const afterMeal = lastMeal ? Math.min(end, lastMeal.at + (lastMeal.duration ?? 0)) : Math.max(0, end - 60);
     let cursor = minute < end ? minute : afterMeal;
     let kind = 'shift',
       delay = base,
