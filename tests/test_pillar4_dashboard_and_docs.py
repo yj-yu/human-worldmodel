@@ -169,9 +169,33 @@ def _find_playwright_python() -> str | None:
     return None
 
 
+# Test the generated standalone documents in a fresh page, without serving
+# the private synthetic fixture directory. Some managed browsers block all
+# file navigations. In that case Playwright can render the same HTML bytes
+# on a blank page. Keep all request and console assertions active.
+_OPEN_DASHBOARD = """
+from playwright.sync_api import Error as BrowserError
+
+def open_dashboard(page, path):
+    # Chromium finishes loading its policy error page asynchronously.
+    # Wait for that navigation to finish before replacing the document.
+    blocked = False
+    with page.expect_event("load"):
+        try:
+            page.goto(path.resolve().as_uri(), wait_until="load")
+        except BrowserError as error:
+            if "net::ERR_BLOCKED_BY_ADMINISTRATOR" not in str(error):
+                raise
+            blocked = True
+    if blocked:
+        page.goto("about:blank", wait_until="load")
+        page.set_content(path.read_text(encoding="utf-8"), wait_until="load")
+"""
+
+
 def _run_playwright_script(py_bin: str, script: str) -> dict:
     proc = subprocess.run(
-        [py_bin, "-c", script],
+        [py_bin, "-c", _OPEN_DASHBOARD + script],
         capture_output=True,
         text=True,
         timeout=90,
@@ -613,7 +637,7 @@ import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-file_url = Path({json.dumps(str(dest))}).resolve().as_uri()
+dest_path = Path({json.dumps(str(dest))})
 page_errors, console_errors, ext_reqs = [], [], []
 with sync_playwright() as p:
     browser = p.chromium.launch(
@@ -626,7 +650,7 @@ with sync_playwright() as p:
     page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
     page.on("request", lambda r: ext_reqs.append(r.url) if not r.url.startswith(("file://", "data:", "about:", "blob:")) else None)
 
-    page.goto(file_url, wait_until="load")
+    open_dashboard(page, dest_path)
     stats = page.evaluate("() => window.__HWM_DASHBOARD_API__.getRenderedStats()")
     xss_check = page.evaluate("() => ({{ xss: typeof window.__XSS__, pwn: document.querySelector('#pwn') === null, meta: document.querySelector('#hwm-dash-subject-meta').textContent }})")
 
@@ -711,8 +735,8 @@ import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-hybrid_url = Path({json.dumps(str(hybrid_out))}).resolve().as_uri()
-empty_url = Path({json.dumps(str(empty_2d_out))}).resolve().as_uri()
+hybrid_out_path = Path({json.dumps(str(hybrid_out))})
+empty_2d_out_path = Path({json.dumps(str(empty_2d_out))})
 page_errors, console_errors, ext_reqs = [], [], []
 
 with sync_playwright() as p:
@@ -727,7 +751,7 @@ with sync_playwright() as p:
     page.on("request", lambda r: ext_reqs.append(r.url) if not r.url.startswith(("file://", "data:", "about:", "blob:")) else None)
 
     # 1) Hybrid lazy 3D WebGL2 mount + tab switching
-    page.goto(hybrid_url, wait_until="load")
+    open_dashboard(page, hybrid_out_path)
     before_tab = page.evaluate("() => ({{ mode: window.__HWM_DASHBOARD_API__.getMode(), tab: window.__HWM_DASHBOARD_API__.getActiveTab(), mounted: window.__HWM_DASHBOARD_API__.isStudio3DMounted() }})")
 
     page.click("#tab-btn-3d")
@@ -743,7 +767,7 @@ with sync_playwright() as p:
     tab2_again = page.evaluate("() => ({{ tab: window.__HWM_DASHBOARD_API__.getActiveTab(), mounted: window.__HWM_DASHBOARD_API__.isStudio3DMounted() }})")
 
     # 2) Empty 2D graceful states
-    page.goto(empty_url, wait_until="load")
+    open_dashboard(page, empty_2d_out_path)
     empty_state = page.evaluate("() => ({{ paretoEmptyVisible: !document.querySelector('#hwm-pareto-empty').classList.contains('hidden'), driftVisible: window.__HWM_DASHBOARD_API__.getRenderedStats().driftBannerVisible, residualsText: document.querySelector('#hwm-vvuq-residuals-tbody').textContent }})")
     browser.close()
 
@@ -1059,7 +1083,7 @@ import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-file_url = Path({json.dumps(str(out_html))}).resolve().as_uri()
+out_html_path = Path({json.dumps(str(out_html))})
 page_errors, console_errors = [], []
 with sync_playwright() as p:
     browser = p.chromium.launch(
@@ -1070,7 +1094,7 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={{"width": 1280, "height": 900}})
     page.on("pageerror", lambda e: page_errors.append(str(e)))
     page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
-    page.goto(file_url, wait_until="load")
+    open_dashboard(page, out_html_path)
 
     arena_cards = page.evaluate('''() => {{
         const out = {{}};
@@ -1384,7 +1408,7 @@ import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-file_url = Path({json.dumps(str(out_html))}).resolve().as_uri()
+out_html_path = Path({json.dumps(str(out_html))})
 page_errors, console_errors = [], []
 with sync_playwright() as p:
     browser = p.chromium.launch(
@@ -1395,7 +1419,7 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={{"width": 1280, "height": 900}})
     page.on("pageerror", lambda e: page_errors.append(str(e)))
     page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
-    page.goto(file_url, wait_until="load")
+    open_dashboard(page, out_html_path)
 
     results = {{}}
     for day_idx in (0, 1, 2):
@@ -1810,8 +1834,8 @@ import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-url_2d = Path({json.dumps(str(out_2d))}).resolve().as_uri()
-url_hybrid = Path({json.dumps(str(out_hybrid))}).resolve().as_uri()
+out_2d_path = Path({json.dumps(str(out_2d))})
+out_hybrid_path = Path({json.dumps(str(out_hybrid))})
 page_errors, console_errors, ext_reqs = [], [], []
 
 extract_kpis_js = '''() => Array.from(document.querySelectorAll('#hwm-kpi-strip .kpi-card')).map(card => {{
@@ -1835,11 +1859,11 @@ with sync_playwright() as p:
     page.on("request", lambda r: ext_reqs.append(r.url) if not r.url.startswith(("file://", "data:", "about:", "blob:")) else None)
 
     # 1) Populated --mode 2d
-    page.goto(url_2d, wait_until="load")
+    open_dashboard(page, out_2d_path)
     kpis_2d = page.evaluate(extract_kpis_js)
 
     # 2) Populated --mode hybrid (Tab 1 KPIs + Tab 2 3D Studio iframe state)
-    page.goto(url_hybrid, wait_until="load")
+    open_dashboard(page, out_hybrid_path)
     kpis_hybrid = page.evaluate(extract_kpis_js)
 
     page.click("#tab-btn-3d")
