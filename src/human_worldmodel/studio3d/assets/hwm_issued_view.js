@@ -280,9 +280,9 @@
       stage = -1;
       update();
     }
-    function show(prediction) {
+    function show(prediction, revision = null) {
       first = prediction;
-      scheduled = null;
+      scheduled = revision;
       lastMetric = st.metric;
       index = st.metric === 'hr' ? 1 : 0;
       column = 2;

@@ -58,13 +58,14 @@
       <div id="pp-warning" hidden></div>
       <div id="pp-note"></div>
     </div>
+    ${S.DoseLab.stage(l)}
     ${S.CompositionLab.stage(l)}
     ${S.StreamLab.stage(l)}
     ${S.RolloutAudit.markup(t)}
     ${S.ReplayView.markup(t)}
     <aside class="pp-aside">
       <div class="pp-tabs" role="group" aria-label="${t('예측 도구', 'Forecast tools')}">
-        ${panel('edit', t('일정 비교', 'Compare'))}${panel('joint', t('조합', 'Combine'))}${panel('memory', t('기억', 'Memory'))}${panel('file', t('과거 기록', 'History'))}${panel('train', t('학습', 'Learn'))}${panel('gap', t('활동 오차', 'Activity'))}${panel('study', t('연구 결과', 'Study'))}
+        ${panel('edit', t('일정 비교', 'Compare'))}${panel('joint', t('조합', 'Combine'))}${panel('dose', t('식사량', 'Portion'))}${panel('memory', t('기억', 'Memory'))}${panel('file', t('과거 기록', 'History'))}${panel('train', t('학습', 'Learn'))}${panel('gap', t('활동 오차', 'Activity'))}${panel('study', t('연구 결과', 'Study'))}
       </div>
       <div class="pp-scroll">
         <section id="pp-edit">
@@ -125,6 +126,7 @@
           <small>${t('혈당', 'Glucose')} 40–400 mg/dL · ${t('심박', 'Pulse')} 35–220 bpm · UTF-8 ≤ 8 KiB</small>
           <p id="pp-old-context">${t('시간과 과거 식사·활동은 현재 세계의 일정을 따릅니다. 기록과 시각이 맞는지 확인하세요. 다른 화면의 측정값은 자동으로 합치지 않습니다.', 'Time, past meals and activity still follow the world schedule. Check alignment. Readings in other panels stay separate.')}</p>
         </section>
+        ${S.DoseLab.controls(l)}
         ${S.CompositionLab.controls(l)}
         ${S.StreamLab.controls(l)}
         <section id="pp-train" hidden></section>
@@ -293,8 +295,9 @@
         item.setAttribute('aria-pressed', String(live));
         $(item.dataset.ppView).hidden = !live;
       }
-      const checking = ['gap', 'train', 'joint', 'memory'].includes(k);
+      const checking = ['gap', 'train', 'joint', 'memory', 'dose'].includes(k);
       const changed =
+        dose.active() !== (k === 'dose') ||
         memory.active() !== (k === 'memory') ||
         composition.active() !== (k === 'joint') ||
         $('forecast').hidden !== checking ||
@@ -304,12 +307,14 @@
       $('audit').hidden = k !== 'gap';
       $('replay').hidden = k !== 'train';
       replay.show(k === 'train');
+      dose.show(k === 'dose');
       composition.show(k === 'joint', minute);
       memory.show(k === 'memory', minute);
       el.querySelector('.pp-bottom').hidden = checking;
       el.querySelector('.pp-scroll').scrollTop = 0;
       if (changed) {
         $('audit').scrollTop = 0;
+        el.querySelector('#ds-desk').scrollTop = 0;
         el.querySelector('#cx-desk').scrollTop = 0;
         el.querySelector('#mx-desk').scrollTop = 0;
         $('replay').scrollTop = 0;
@@ -326,6 +331,7 @@
       const ready = !dirty && !busy && !reading;
       for (const b of $('samples').querySelectorAll('button')) b.disabled = !ready || !selected();
       button('export').disabled = !ready;
+      el.querySelector('[data-pp-view="dose"]').disabled = !ready;
       el.querySelector('[data-pp-view="joint"]').disabled = !ready;
       el.querySelector('[data-pp-view="memory"]').disabled = !ready;
       button('apply').disabled = !selected() || !ready;
@@ -574,6 +580,7 @@
     }
     function draw() {
       composition.clear();
+      dose.clear();
       memory.invalidate();
       const options = { mode: policy, changed: selected() ? trial.after : null };
       result = learned
@@ -588,6 +595,7 @@
       enabled();
       move(minute);
       if (memory.active()) memory.show(true, minute);
+      if (dose.active()) dose.show(true);
     }
 
     function setMode() {
@@ -764,6 +772,7 @@
         .finally(done);
     }
     function records(k) {
+      if (k === 'roll-ds-csv') return dose.records();
       if (k.startsWith('roll-mx-')) return memory.records(k);
       if (k.startsWith('roll-cx-')) return composition.records(k);
       if (k === 'roll-plans') return replay.records();
@@ -861,6 +870,7 @@
       $('input').focus({ preventScroll: true });
       $('input').scrollIntoView({ block: 'center' });
     };
+    const dose = S.DoseLab.create(el, st.l, on, panelContext, openEdit, request.source);
     const composition = S.CompositionLab.create(el, st.l, on, panelContext, openEdit, move);
     const memory = S.StreamLab.create(el, st.l, on, abort.signal, panelContext, openEdit, move, request.purpose);
     S.RolloutAudit.create(el, t, on);
@@ -885,7 +895,7 @@
     fields();
     research(60);
     draw();
-    const tab = request.memory ? 'memory' : request.composition ? 'joint' : null;
+    const tab = request.dose ? 'dose' : request.memory ? 'memory' : request.composition ? 'joint' : null;
     if (request.text) {
       $('input').value = request.text;
       calculate('text').then(() => {
@@ -894,6 +904,7 @@
     } else if (tab) view(tab);
     return {
       records,
+      dose: dose.pair,
       composition: composition.pair,
       memory() {
         if (!memory.canCompare() || !selected() || button('apply').disabled) return null;
@@ -924,6 +935,7 @@
         abort.abort();
         replay.dispose();
         composition.dispose();
+        dose.clear();
         memory.dispose();
         resize.disconnect();
         learned = rows = result = trial = null;

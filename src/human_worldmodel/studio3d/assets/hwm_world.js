@@ -1309,7 +1309,7 @@
       const text = useDemo ? st.l.examples[example][1] : $('prompt').value;
       const append = !useDemo && $('append').checked;
       if (!useDemo) {
-        const playback = S.IssuedForecast.request(text);
+        const playback = S.DoseWorld.request(text) || S.IssuedForecast.request(text);
         if (playback) {
           if (updateTimer) compute(false, true);
           message('');
@@ -1778,6 +1778,7 @@
       sequence = false,
       walking = false,
       issued: forecast = null,
+      reissued = null,
     }) {
       remember();
       Object.assign(st, {
@@ -1811,7 +1812,7 @@
         !matchMedia('(prefers-reduced-motion: reduce)').matches
       )
         command('stride');
-      if (forecast) issued.show(forecast);
+      if (forecast) issued.show(forecast, reissued);
       if (compact.matches && !climate) tab('results');
       toast(
         st.l.at(st.start, preview.at) +

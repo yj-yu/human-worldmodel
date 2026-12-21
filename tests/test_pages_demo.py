@@ -5939,3 +5939,91 @@ def test_forecast_replay_preserves_first_issue_and_suppresses_future_revisions(s
     assert "147.2345" not in str(download(tap, "save"))
     main("undo")
     assert diag() is None
+
+
+def test_meal_quantities_transfer_frozen_and_reissued_values_with_both_bodies(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def main(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    def tap(k):
+        page.locator(f'[data-ds="{k}"]:visible').first.click()
+
+    def tap_forecast(k):
+        page.locator(f'[data-wi="{k}"]:visible').first.click()
+
+    def diag():
+        return page.evaluate("__HWM_STUDIO_API__.world.diagnostics().issued")
+
+    def ask(text):
+        page.fill("#w-prompt", text)
+        page.press("#w-prompt", "Enter")
+        page.wait_for_selector("#ds-desk[aria-busy=false]:visible")
+
+    ko = "식사량 분석 초코파이 한상자 먹고 한시간뒤에 쉬를 할때"
+    initial = page.inner_text("#w-events")
+    ask(ko)
+    assert page.input_value("#ds-grams") == "300"
+    assert "300 → 150" in page.inner_text("#ds-inputs")
+    assert "3건 · 2명" in page.inner_text("#ds-support")
+    assert "0.80" in page.inner_text("#ds-estimate")
+    assert "106.71" in page.inner_text("#ds-table")
+    orig = page.text_content("#ds-table")
+    page.select_option("#ds-group", "size")
+    assert "234건" in page.inner_text("#ds-count")
+    tap("site-1")
+    assert "9명" in page.inner_text("#ds-count")
+    assert "10명 미만" in page.inner_text("#ds-public")
+    assert not page.is_visible("#ds-compare")
+    page.select_option("#ds-group", "all")
+    page.select_option("#ds-compare", "hold_new")
+    assert "−0.32" in page.inner_text("#ds-estimate")
+    page.select_option("#ds-ref", "original")
+    assert page.is_disabled('[data-w="roll-ds-pair"]')
+    tap("amt-50")
+    assert not page.is_disabled('[data-w="roll-ds-pair"]')
+    assert "78 g" in page.inner_text("#ds-weight")
+    assert "573건" in page.inner_text("#ds-support")
+    assert page.locator("#ds-axis .ds-line").count() == 3
+    page.click('[data-ds-curve="clock"]')
+    assert page.locator("#ds-axis .ds-line").count() == 4
+    tap("metric-2")
+    assert page.locator("#ds-axis .ds-line").count() == 1
+    assert not page.locator("#ds-axis .ds-cap").count()
+    assert "10:05" in page.inner_text("#ds-title")
+    assert "0.00498" in page.inner_text("#ds-table") and "0.00449" in page.inner_text("#ds-table")
+    with page.expect_download() as event:
+        main("roll-ds-csv")
+    rows = list(csv.DictReader(io.StringIO(event.value.path().read_text())))
+    assert len(rows) >= 50 and len(rows) % 2 == 0
+    portion = next(r for r in rows if r["meal_carb_g"] == "50" and r["lead_min"] == "60")
+    assert portion["next_void_lead_min"] == "80"
+    assert round(float(portion["void_glucose_percent_w_v"]), 5) == 0.00449
+    assert abs(float(portion["void_ml"]) - 200) < 0.1
+    box = next(r for r in rows if r["meal_carb_g"] == "300" and r["lead_min"] == "60")
+    assert box["bin_fat_g"] == "84" and box["gru_fat_g"] == "60"
+    assert box["training_people_count"] == "2" and box["clipped"] == "1"
+    assert round(float(box["first_glucose_mg_dl"]), 2) == 106.71
+    assert page.inner_text("#w-events") == initial
+    main("roll-ds-pair")
+    page.wait_for_selector("#w-issued:visible")
+    assert diag()["at"] == 45 and diag()["rev"] == 75
+    assert page.evaluate("__HWM_STUDIO_API__.world.diagnostics().minute") == 125
+    assert "78 g" in page.inner_text("#w-events")
+    page.fill("#wi-lead", "60")
+    tap_forecast("key-0")
+    for mode, k in [("issued", "first"), ("update", "new"), ("body", "body")]:
+        bar = page.text_content("#wi-" + mode)
+        for r in [portion, box]:
+            assert f"{float(r[k + '_glucose_mg_dl']):.2f}" in bar
+    main("undo")
+    assert diag() is None and page.inner_text("#w-events") == initial
