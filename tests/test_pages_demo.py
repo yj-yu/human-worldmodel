@@ -5055,3 +5055,76 @@ def test_meal_futures_share_training_with_independent_organ_clocks_and_explicit_
     assert page.input_value("#mw-method") == "population"
     assert page.input_value("#mw-file") == ""
     page.keyboard.press("Escape")
+
+
+def test_crossed_forecast_edits_only_its_sensor_history_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1280, "height": 860})
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    if not page.is_visible("#w-prompt"):
+        page.locator("[data-w=tab-entry]:visible").first.click()
+    page.fill("#w-prompt", "식사 연속 예측 초코파이 두 개 vs 바나나 한 개")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#mf-chart svg:visible")
+
+    def hit(k):
+        page.locator(f'[data-mf="{k}"]').click()
+
+    def values():
+        return [page.inner_text(f"#mf-value{i}") for i in range(3)]
+
+    def organs():
+        return [page.inner_text(f"#mw-physical-{i}") for i in range(2)]
+
+    first = organs()
+    page.locator("#mf-manual summary").click()
+    for k, v in zip(("00", "01", "10", "11", "20", "21"), (110, 66, 80, 61, 101, 70), strict=True):
+        page.fill("#mf-v" + k, str(v))
+    page.click("#mf-points button[type=submit]")
+    assert page.input_value("#mf-v00") == "110"
+    assert values() == ["105.8", "103.2", "−2.6"]
+    assert page.is_disabled("#mf-origin")
+    page.select_option("#mf-edit-row", "1")
+    page.fill("#mf-v00", "96")
+    page.fill("#mf-v01", "65")
+    page.fill("#mf-v10", "145")
+    page.fill("#mf-v11", "95")
+    hit("match")
+    assert page.input_value("#mf-v20") == "101"
+    page.click("#mf-points button[type=submit]")
+    assert values() == ["124.1", "120.1", "−3.9"]
+    assert first == organs()
+    page.select_option("#mf-policy", "H")
+    assert values()[2] == "0.0"
+    page.select_option("#mf-policy", "F")
+    with page.expect_download() as download:
+        page.locator("[data-w=meal-fork-csv]").click()
+    with download.value.path().open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == 192
+    assert {r["source"] for r in rows} == {"manual"}
+    assert {r["status"] for r in rows} == {"ok"}
+    page.locator("#mf-local summary").click()
+    template = "offset_min,glucose_mg_dl,pulse_bpm\n"
+    history = template + "".join(f"{i},87,61\n" for i in range(-120, 0, 5))
+
+    def upload(data):
+        page.set_input_files("#mf-file0", {"name": "history.csv", "mimeType": "text/csv", "buffer": data})
+
+    upload(history.encode())
+    page.wait_for_function("document.getElementById('mf-source').textContent.includes('CSV')")
+    upload(b"\xf0\x00\x9f")
+    page.wait_for_function("document.getElementById('mf-error').textContent.includes('이전 기록')")
+    assert first == organs()
+    hit("clear0")
+    hit("clear1")
+    assert page.is_enabled("#mf-origin")
+    page.set_viewport_size({"width": 320, "height": 740})
+    assert page.eval_on_selector("#mw-lab", "e => e.scrollWidth <= e.clientWidth + 1")
+    page.keyboard.press("Escape")
+    assert not page.evaluate("__HWM_STUDIO_API__.world.diagnostics().paired")

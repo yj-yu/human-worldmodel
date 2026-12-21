@@ -950,7 +950,17 @@
           a.applyFuture(patch);
           $('surface').focus({ preventScroll: true });
         }
-      } else if (active === 'meal-lab' && ['meal-export', 'meal-template', 'meal-example'].includes(k)) {
+      } else if (
+        active === 'meal-lab' &&
+        [
+          'meal-export',
+          'meal-template',
+          'meal-example',
+          'meal-fork-csv',
+          'meal-fork-template',
+          'meal-fork-model',
+        ].includes(k)
+      ) {
         const file = studyViewer.records(k);
         if (file) save(file.blob, file.name);
       } else if (active === 'fork' && k === 'future-model') {

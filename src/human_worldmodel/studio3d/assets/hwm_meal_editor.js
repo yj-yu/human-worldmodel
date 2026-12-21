@@ -372,6 +372,11 @@
     });
     render();
     return {
+      replace(lanes, time) {
+        if (!this.ready()) return;
+        const index = lanes.map((d) => W.selected(d.events, time));
+        load({ lanes, index, side: 1, proposed: false }, time);
+      },
       ready() {
         if (dirty || invalid) {
           get('field-error').textContent = t('편집한 수치를 먼저 적용하세요.', 'Set the edited values first.');

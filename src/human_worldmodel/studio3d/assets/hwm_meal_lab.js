@@ -8,13 +8,15 @@
     W = S.MealWorld,
     M = S.MealMemory,
     T = S.MealTraining,
-    E = S.MealEditor;
+    E = S.MealEditor,
+    G = S.MealForkLab;
   const btn = (key, label, attrs = '') => `<button type="button" data-mw="${key}" ${attrs}>${label}</button>`;
   const tool = (key, symbol, title, attr = '') =>
     btn(key, V.icon(symbol, 16), `title="${title}" aria-label="${title}" ${attr}`);
   const viewNames = (t) => [t('장기', 'Organs'), t('소화', 'Digest'), t('혈관', 'Vessels'), t('요로', 'Urinary')];
   const tabs = (t) => ({
     editor: t('일정 편집', 'Schedules'),
+    forecast: t('연속 예측', 'Forecast'),
     train: t('기록 학습', 'Training'),
     evidence: t('실측 검증', 'Evidence'),
   });
@@ -46,9 +48,11 @@
         </div>
         ${card(0)}${card(1)}
         <div id="mw-caption"></div>
+        <div id="mf-conflict" hidden>${t('겹치거나 너무 많은 행동이 있어 이 행의 두 몸은 비교할 수 없습니다.', 'This pair cannot be displayed. Check for overlapping or excess events.')}</div>
         <div id="mw-bladder" class="mw-strip" hidden>${btn('before', t('배뇨 전', 'Pre-void'))}${btn('after', t('배뇨 후', 'Post-void'))}</div>
         <label id="mw-section-controls" hidden>${t('관상면', 'Coronal')} <input type="range" id="mw-depth" min="-65" max="152" value="35" step="1"><output for="mw-depth">35 mm</output></label>
        </div>
+       ${G.stage(l)}
        <div class="mw-metrics">
         <select id="mw-key" aria-label="${t('변화 지표', 'Trace')}">${Object.entries(C.fields(t))
           .map(([key, [name]]) => `<option value="${key}">${name}</option>`)
@@ -81,7 +85,7 @@
        <div id="mw-tabs" class="mw-strip">${Object.entries(tabs(t))
          .map(([key, n]) => btn(key, n))
          .join('')}${tool('top', 'up', t('그래프로', 'Back to graph'))}</div>
-       <div id="mw-scroll">${E.markup(l)}${T.markup(l)}${T.evidence(l)}</div>
+       <div id="mw-scroll">${E.markup(l)}${G.markup(l)}${T.markup(l)}${T.evidence(l)}</div>
       </aside>
     </div>`;
   }
@@ -122,6 +126,8 @@
       playId = 0,
       nextTick = 0,
       activeTab = '',
+      original = null,
+      projectedRow = 0,
       sampleTimes = [],
       nextSample = [],
       first = 0,
@@ -153,17 +159,33 @@
     if (index) stage.action('view', index);
     function clicked(value) {
       key = value;
+      if (original) projection.markBody(key);
       if (key === 'filled' || key === 'volume') before = key === 'filled';
       updatePlot();
     }
     function tab(id) {
       const old = activeTab;
+      if (old === id) return;
+      if (id === 'forecast' && old === 'editor' && !editor.ready()) return;
+      stop();
+      if (old === 'forecast') {
+        projection.close();
+        ({ pair, minute, key, index, before } = original);
+        original = null;
+        stage.action('view', index);
+        updatePlot();
+      }
       activeTab = id;
       for (const k of Object.keys(tabs(t))) {
         press(k, k === id);
         get(k).hidden = k !== id;
       }
-      if (id !== old) get('scroll').scrollTop = 0;
+      get('scroll').scrollTop = 0;
+      if (id === 'forecast') {
+        original = { pair, minute, key, index, before };
+        if (key === 'sensor') key = 'glucose';
+        projection.open(pair, minute);
+      }
     }
     function caution() {
       const lessons = [];
@@ -301,6 +323,7 @@
       for (const i of [0, 1]) {
         const row = chartData[i];
         get('cap-' + i).textContent = label;
+        get('cap-' + i).title = label;
         get('physical-' + i).textContent = num(row[physical][minute], digits);
         const other = index === 3 ? volume : physical === 'glucose' ? 'absorbed' : 'glucose';
         const secondary = physical === other ? 'bladder' : other;
@@ -322,13 +345,23 @@
               .filter(Boolean)
               .join(' · ')
           : t('장기 선택 · 선은 방향만 표시', 'Pick organ · lines show direction');
-      get('caption').textContent = mode + '  ·  ' + guide;
+      get('caption').textContent = original
+        ? '3D · ' +
+          (projectedRow ? 'B' : 'A') +
+          t(' 이력 · ', ' history · ') +
+          mode +
+          (clipped && index === 3 ? ' · ' + guide : '')
+        : mode + '  ·  ' + guide;
       sampleInfo();
       stage.render(pair, minute, physical, moving, before);
       plot.mark(minute);
     }
 
     function updatePlot(moving = false) {
+      if (original) {
+        if (key === 'sensor') key = 'glucose';
+        projection.markBody(key);
+      }
       setup();
       chartData = W.signals(pair, method, weights);
       values = C.series(chartData, key);
@@ -346,6 +379,7 @@
     function set(next, at, moving = false) {
       stop();
       const fresh = W.compare(source, ...next);
+      projection.reset();
       pair = fresh;
       minute = Math.max(0, Math.min(pair.n, at ?? minute));
       updatePlot(moving);
@@ -500,17 +534,34 @@
       train,
     };
     const editor = E.create(get('editor'), on, l, ui),
-      training = T.create(get('train'), on, l, ui);
+      training = T.create(get('train'), on, l, ui),
+      projection = G.create(host, on, l, {
+        organ: clicked,
+        show(next, at, row) {
+          const changed = pair !== next && next !== null;
+          projectedRow = row;
+          minute = at;
+          if (!next) return;
+          pair = next;
+          if (changed) updatePlot();
+          else show(true);
+        },
+        use(lanes, time) {
+          tab('editor');
+          editor.replace(lanes, time);
+        },
+      });
     updatePlot();
-    tab(request.learn ? 'train' : 'editor');
-    if (request.learn && side.matches) {
+    tab(request.learn ? 'train' : request.forecast ? 'forecast' : 'editor');
+    if ((request.learn || request.forecast) && side.matches) {
       requestAnimationFrame(() => {
         if (host.isConnected) body.scrollTop = get('side').offsetTop - host.offsetTop;
       });
     }
     return {
-      result: () => (editor.ready() ? W.patch(pair, minute, key) : null),
+      result: () => (!original && editor.ready() ? W.patch(pair, minute, key) : null),
       records(k) {
+        if (k.startsWith('meal-fork-')) return projection.records(k);
         let text, name;
         if (k === 'meal-export') {
           name = 'hwm-meal-pair.csv';
@@ -533,6 +584,7 @@
         stage.dispose();
         plot.dispose();
         training.dispose();
+        projection.dispose();
       },
     };
   }

@@ -1176,7 +1176,7 @@
     // A meal comparison is local. Parse each schedule independently
     // without replacing the whole-body timeline or retaining free text.
     const meals =
-      /^(?:식사\s*(?:기록\s*)?(비교|학습)|두\s*식사\s*비교|새\s*음식\s*비교|compare meals|meal comparison|learn from meals|train meal model)(?=$|[\s,:.?!])/iu.exec(
+      /^(?:식사\s*(?:기록\s*)?(비교|학습|연속\s*예측)|연속\s*식사\s*예측|두\s*식사\s*비교|새\s*음식\s*비교|compare meals|meal comparison|forecast meals|meal forecast|learn from meals|train meal model)(?=$|[\s,:.?!])/iu.exec(
         line,
       );
     if (meals && !options.mealParsed && !/^식사\s*학습\s*(?:모델|모형|실험|성능|비교)/u.test(line)) {
@@ -1187,6 +1187,7 @@
         .replace(/^(?:해\s*줘|열어\s*줘|보여\s*줘|보기|열기)(?=[.?!\s]*$)/u, '')
         .replace(/^[\s:,.?!]+|[\s,.?!]+$/gu, '');
       const panel = { learn: /학습|learn|train/iu.test(meals[0]) };
+      if (/예측|forecast/iu.test(meals[0])) panel.forecast = true;
       if (rest) {
         const pair = rest.split(/\s*(?:↔|\bvs\b\.?|\bversus\b|\s대\s)\s*/iu);
         if (!H.MealWorld || pair.length > 2 || pair.some((v) => !v.trim())) return fail('mealPair');
