@@ -1,0 +1,908 @@
+{
+  "plan": "58567a13a3f8b277f71d2aa6e97455112f329b14",
+  "releases": [
+    "53d8ea2b3fa560b87183485186a01f34678aa55bc9f9351a31c0b611846b6f72",
+    "fc2173e903216dd119652284a5ee0b196fd365f7796432fe67c85993592096c9",
+    "05c8b0e6f1a2757050aced55ce4bf6ab2ac9b30f2fd8ca193056812d9c621d4d"
+  ],
+  "weights": {
+    "fitMeal": 0.50877304,
+    "fitContrast": 0.23158299
+  },
+  "nestedRange": {
+    "fitMeal": [
+      0.46885955,
+      0.52459916
+    ],
+    "fitContrast": [
+      0.19772553,
+      0.25200911
+    ]
+  },
+  "draws": 10000,
+  "seed": 20261224,
+  "weightSeed": 20261225,
+  "forecastChecks": 360,
+  "panels": {
+    "wu": {
+      "participants": 36,
+      "pairs": 278,
+      "mae": {
+        "zero": {
+          "meal": 27.32328373,
+          "contrast": 22.49195361,
+          "sharedError": 16.07730693
+        },
+        "mean": {
+          "meal": 18.12260284,
+          "contrast": 20.52028579,
+          "sharedError": 7.86245994
+        },
+        "copy": {
+          "meal": 17.58834939,
+          "contrast": 24.76439419,
+          "sharedError": 5.20615229
+        },
+        "shrink": {
+          "meal": 16.49622488,
+          "contrast": 20.04906123,
+          "sharedError": 6.47169427
+        },
+        "fitMeal": {
+          "meal": 15.57472774,
+          "contrast": 20.72224472,
+          "sharedError": 5.21360537
+        },
+        "fitContrast": {
+          "meal": 16.45658903,
+          "contrast": 20.04261045,
+          "sharedError": 6.4352838
+        }
+      },
+      "objective": {
+        "meal": {
+          "change": -0.88186129,
+          "limits": [
+            -1.77670308,
+            -0.11594058
+          ],
+          "improved": 19,
+          "tied": 0
+        },
+        "contrast": {
+          "change": 0.67963427,
+          "limits": [
+            -0.14778287,
+            1.42615673
+          ],
+          "improved": 8,
+          "tied": 0
+        },
+        "sharedError": {
+          "change": -1.22167843,
+          "limits": [
+            -1.98596984,
+            -0.62832598
+          ],
+          "improved": 26,
+          "tied": 0
+        }
+      },
+      "objectiveReversal": 11,
+      "copy": {
+        "meal": {
+          "change": -0.53425345,
+          "limits": [
+            -3.57030448,
+            1.94740319
+          ],
+          "improved": 15,
+          "tied": 0
+        },
+        "contrast": {
+          "change": 4.24410839,
+          "limits": [
+            1.47598535,
+            6.67449634
+          ],
+          "improved": 6,
+          "tied": 0
+        },
+        "sharedError": {
+          "change": -2.65630765,
+          "limits": [
+            -5.23691084,
+            -0.82899497
+          ],
+          "improved": 23,
+          "tied": 0
+        }
+      },
+      "copyReversal": 10,
+      "reweightedCopy": {
+        "meal": [
+          -4.36927525,
+          1.69398478
+        ],
+        "contrast": [
+          0.78498661,
+          6.25934705
+        ],
+        "sharedError": [
+          -5.98109918,
+          -0.9519882
+        ]
+      },
+      "versusMean": {
+        "fitMeal": {
+          "meal": {
+            "change": -2.5478751,
+            "limits": [
+              -4.2251918,
+              -1.112804
+            ],
+            "improved": 21,
+            "tied": 0
+          },
+          "contrast": {
+            "change": 0.20195893,
+            "limits": [
+              -1.17762678,
+              1.4483307
+            ],
+            "improved": 11,
+            "tied": 0
+          },
+          "sharedError": {
+            "change": -2.64885457,
+            "limits": [
+              -4.1250078,
+              -1.49018966
+            ],
+            "improved": 29,
+            "tied": 0
+          }
+        },
+        "fitContrast": {
+          "meal": {
+            "change": -1.66601381,
+            "limits": [
+              -2.4644379,
+              -0.97460267
+            ],
+            "improved": 27,
+            "tied": 0
+          },
+          "contrast": {
+            "change": -0.47767534,
+            "limits": [
+              -1.07911862,
+              0.06567698
+            ],
+            "improved": 21,
+            "tied": 0
+          },
+          "sharedError": {
+            "change": -1.42717614,
+            "limits": [
+              -2.14418612,
+              -0.84339381
+            ],
+            "improved": 30,
+            "tied": 0
+          }
+        }
+      }
+    },
+    "rice": {
+      "participants": 16,
+      "pairs": 39,
+      "mae": {
+        "zero": {
+          "meal": 34.48193671,
+          "contrast": 19.56767981,
+          "sharedError": 24.69809681
+        },
+        "mean": {
+          "meal": 21.98042108,
+          "contrast": 19.6095423,
+          "sharedError": 12.17564993
+        },
+        "copy": {
+          "meal": 19.82351461,
+          "contrast": 27.300643,
+          "sharedError": 6.1731931
+        },
+        "shrink": {
+          "meal": 19.17987291,
+          "contrast": 19.9291985,
+          "sharedError": 9.21527366
+        },
+        "fitMeal": {
+          "meal": 17.60985994,
+          "contrast": 21.62621984,
+          "sharedError": 6.79675002
+        },
+        "fitContrast": {
+          "meal": 19.1032927,
+          "contrast": 19.93647636,
+          "sharedError": 9.13505452
+        }
+      },
+      "objective": {
+        "meal": {
+          "change": -1.49343277,
+          "limits": [
+            -3.62784023,
+            0.42097527
+          ],
+          "improved": 11,
+          "tied": 0
+        },
+        "contrast": {
+          "change": 1.68974348,
+          "limits": [
+            0.11929724,
+            3.21208023
+          ],
+          "improved": 5,
+          "tied": 0
+        },
+        "sharedError": {
+          "change": -2.33830451,
+          "limits": [
+            -4.64794591,
+            -0.14337926
+          ],
+          "improved": 12,
+          "tied": 0
+        }
+      },
+      "objectiveReversal": 7,
+      "copy": {
+        "meal": {
+          "change": -2.15690648,
+          "limits": [
+            -8.20266805,
+            3.35296793
+          ],
+          "improved": 9,
+          "tied": 0
+        },
+        "contrast": {
+          "change": 7.6911007,
+          "limits": [
+            2.39149398,
+            12.6812258
+          ],
+          "improved": 2,
+          "tied": 0
+        },
+        "sharedError": {
+          "change": -6.00245683,
+          "limits": [
+            -12.76770183,
+            0.58616133
+          ],
+          "improved": 13,
+          "tied": 0
+        }
+      },
+      "copyReversal": 8,
+      "reweightedCopy": {
+        "meal": [
+          -9.35169605,
+          2.9352252
+        ],
+        "contrast": [
+          1.34259885,
+          12.66614118
+        ],
+        "sharedError": [
+          -13.63903602,
+          0.83895081
+        ]
+      },
+      "versusMean": {
+        "fitMeal": {
+          "meal": {
+            "change": -4.37056114,
+            "limits": [
+              -8.12155996,
+              -1.15116845
+            ],
+            "improved": 12,
+            "tied": 0
+          },
+          "contrast": {
+            "change": 2.01667755,
+            "limits": [
+              -0.75448155,
+              4.75455908
+            ],
+            "improved": 6,
+            "tied": 0
+          },
+          "sharedError": {
+            "change": -5.37889992,
+            "limits": [
+              -9.4366907,
+              -1.77186826
+            ],
+            "improved": 13,
+            "tied": 0
+          }
+        },
+        "fitContrast": {
+          "meal": {
+            "change": -2.87712838,
+            "limits": [
+              -4.57305181,
+              -1.44305315
+            ],
+            "improved": 15,
+            "tied": 0
+          },
+          "contrast": {
+            "change": 0.32693407,
+            "limits": [
+              -0.94764656,
+              1.61293987
+            ],
+            "improved": 8,
+            "tied": 0
+          },
+          "sharedError": {
+            "change": -3.04059541,
+            "limits": [
+              -4.86146228,
+              -1.54479273
+            ],
+            "improved": 14,
+            "tied": 0
+          }
+        }
+      }
+    },
+    "hall": {
+      "participants": 16,
+      "pairs": 24,
+      "mae": {
+        "zero": {
+          "meal": 19.82617188,
+          "contrast": 21.31119792,
+          "sharedError": 9.17057292
+        },
+        "mean": {
+          "meal": 17.60381506,
+          "contrast": 21.66356462,
+          "sharedError": 6.77203275
+        },
+        "copy": {
+          "meal": 17.14322917,
+          "contrast": 23.27083333,
+          "sharedError": 5.5078125
+        },
+        "shrink": {
+          "meal": 15.88423627,
+          "contrast": 20.12955066,
+          "sharedError": 5.81946094
+        },
+        "fitMeal": {
+          "meal": 15.03359915,
+          "contrast": 19.36971105,
+          "sharedError": 5.34874362
+        },
+        "fitContrast": {
+          "meal": 15.87280004,
+          "contrast": 20.11952778,
+          "sharedError": 5.81303616
+        }
+      },
+      "objective": {
+        "meal": {
+          "change": -0.8392009,
+          "limits": [
+            -2.27283426,
+            0.50218262
+          ],
+          "improved": 9,
+          "tied": 0
+        },
+        "contrast": {
+          "change": -0.74981673,
+          "limits": [
+            -2.6016984,
+            0.68758664
+          ],
+          "improved": 7,
+          "tied": 0
+        },
+        "sharedError": {
+          "change": -0.46429253,
+          "limits": [
+            -1.85765144,
+            1.18067868
+          ],
+          "improved": 10,
+          "tied": 1
+        }
+      },
+      "objectiveReversal": 3,
+      "copy": {
+        "meal": {
+          "change": -0.4605859,
+          "limits": [
+            -3.80898397,
+            2.76772466
+          ],
+          "improved": 8,
+          "tied": 0
+        },
+        "contrast": {
+          "change": 1.60726871,
+          "limits": [
+            -1.31837667,
+            4.50396488
+          ],
+          "improved": 5,
+          "tied": 0
+        },
+        "sharedError": {
+          "change": -1.26422025,
+          "limits": [
+            -4.34159614,
+            1.94912202
+          ],
+          "improved": 10,
+          "tied": 0
+        }
+      },
+      "copyReversal": 4,
+      "reweightedCopy": {
+        "meal": [
+          -4.98606533,
+          2.61212665
+        ],
+        "contrast": [
+          -2.76846478,
+          4.47735908
+        ],
+        "sharedError": [
+          -4.89824042,
+          2.0264172
+        ]
+      },
+      "versusMean": {
+        "fitMeal": {
+          "meal": {
+            "change": -2.57021592,
+            "limits": [
+              -5.25566542,
+              -0.17831119
+            ],
+            "improved": 9,
+            "tied": 0
+          },
+          "contrast": {
+            "change": -2.29385357,
+            "limits": [
+              -5.74182948,
+              0.4454539
+            ],
+            "improved": 9,
+            "tied": 0
+          },
+          "sharedError": {
+            "change": -1.42328913,
+            "limits": [
+              -3.80142224,
+              1.19841802
+            ],
+            "improved": 10,
+            "tied": 0
+          }
+        },
+        "fitContrast": {
+          "meal": {
+            "change": -1.73101502,
+            "limits": [
+              -3.01855272,
+              -0.6088971
+            ],
+            "improved": 11,
+            "tied": 0
+          },
+          "contrast": {
+            "change": -1.54403685,
+            "limits": [
+              -3.17614443,
+              -0.18752838
+            ],
+            "improved": 11,
+            "tied": 0
+          },
+          "sharedError": {
+            "change": -0.9589966,
+            "limits": [
+              -2.00732738,
+              0.09071038
+            ],
+            "improved": 12,
+            "tied": 0
+          }
+        }
+      }
+    },
+    "switched": {
+      "participants": 32,
+      "pairs": 90,
+      "mae": {
+        "zero": {
+          "meal": 46.97835286,
+          "contrast": 31.36673177,
+          "sharedError": 31.29498698
+        },
+        "mean": {
+          "meal": 37.86840396,
+          "contrast": 30.1279431,
+          "sharedError": 22.80443241
+        },
+        "copy": {
+          "meal": 29.23145616,
+          "contrast": 35.9874349,
+          "sharedError": 11.23773872
+        },
+        "shrink": {
+          "meal": 32.60350522,
+          "contrast": 30.12490507,
+          "sharedError": 17.54105269
+        },
+        "fitMeal": {
+          "meal": 28.59086726,
+          "contrast": 31.270104,
+          "sharedError": 12.95581526
+        },
+        "fitContrast": {
+          "meal": 32.56415569,
+          "contrast": 30.12889765,
+          "sharedError": 17.49970686
+        }
+      },
+      "objective": {
+        "meal": {
+          "change": -3.97328843,
+          "limits": [
+            -5.98792077,
+            -2.09919035
+          ],
+          "improved": 24,
+          "tied": 0
+        },
+        "contrast": {
+          "change": 1.14120635,
+          "limits": [
+            -0.2160162,
+            2.63705438
+          ],
+          "improved": 13,
+          "tied": 0
+        },
+        "sharedError": {
+          "change": -4.5438916,
+          "limits": [
+            -6.27238826,
+            -2.90503122
+          ],
+          "improved": 27,
+          "tied": 0
+        }
+      },
+      "objectiveReversal": 11,
+      "copy": {
+        "meal": {
+          "change": -8.6369478,
+          "limits": [
+            -14.53835396,
+            -2.97865577
+          ],
+          "improved": 21,
+          "tied": 0
+        },
+        "contrast": {
+          "change": 5.85949179,
+          "limits": [
+            1.2891174,
+            10.94734102
+          ],
+          "improved": 12,
+          "tied": 0
+        },
+        "sharedError": {
+          "change": -11.56669369,
+          "limits": [
+            -16.66089193,
+            -6.70417801
+          ],
+          "improved": 26,
+          "tied": 0
+        }
+      },
+      "copyReversal": 9,
+      "reweightedCopy": {
+        "meal": [
+          -16.54790455,
+          -3.18288879
+        ],
+        "contrast": [
+          1.20295745,
+          9.83538134
+        ],
+        "sharedError": [
+          -18.4876913,
+          -6.39713672
+        ]
+      },
+      "versusMean": {
+        "fitMeal": {
+          "meal": {
+            "change": -9.27753671,
+            "limits": [
+              -12.88687748,
+              -5.91683313
+            ],
+            "improved": 28,
+            "tied": 0
+          },
+          "contrast": {
+            "change": 1.1421609,
+            "limits": [
+              -1.29855401,
+              3.79336218
+            ],
+            "improved": 14,
+            "tied": 0
+          },
+          "sharedError": {
+            "change": -9.84861715,
+            "limits": [
+              -13.03452243,
+              -6.89274135
+            ],
+            "improved": 29,
+            "tied": 0
+          }
+        },
+        "fitContrast": {
+          "meal": {
+            "change": -5.30424827,
+            "limits": [
+              -6.99484208,
+              -3.69386984
+            ],
+            "improved": 28,
+            "tied": 0
+          },
+          "contrast": {
+            "change": 0.00095455,
+            "limits": [
+              -1.13190486,
+              1.19893338
+            ],
+            "improved": 17,
+            "tied": 0
+          },
+          "sharedError": {
+            "change": -5.30472555,
+            "limits": [
+              -6.84288176,
+              -3.84947145
+            ],
+            "improved": 28,
+            "tied": 0
+          }
+        }
+      }
+    },
+    "same": {
+      "participants": 32,
+      "pairs": 90,
+      "mae": {
+        "zero": {
+          "meal": 46.97835286,
+          "contrast": 31.36673177,
+          "sharedError": 31.29498698
+        },
+        "mean": {
+          "meal": 37.86840396,
+          "contrast": 30.1279431,
+          "sharedError": 22.80443241
+        },
+        "copy": {
+          "meal": 24.31274957,
+          "contrast": 34.84750434,
+          "sharedError": 6.8889974
+        },
+        "shrink": {
+          "meal": 31.84727189,
+          "contrast": 29.74117333,
+          "sharedError": 16.97668523
+        },
+        "fitMeal": {
+          "meal": 26.39040452,
+          "contrast": 30.45933791,
+          "sharedError": 11.16073557
+        },
+        "fitContrast": {
+          "meal": 31.79976621,
+          "contrast": 29.74131909,
+          "sharedError": 16.92910667
+        }
+      },
+      "objective": {
+        "meal": {
+          "change": -5.40936169,
+          "limits": [
+            -7.36455791,
+            -3.56723137
+          ],
+          "improved": 28,
+          "tied": 0
+        },
+        "contrast": {
+          "change": 0.71801882,
+          "limits": [
+            -0.63115032,
+            2.20623089
+          ],
+          "improved": 16,
+          "tied": 0
+        },
+        "sharedError": {
+          "change": -5.7683711,
+          "limits": [
+            -7.41106817,
+            -4.24240109
+          ],
+          "improved": 29,
+          "tied": 0
+        }
+      },
+      "objectiveReversal": 12,
+      "copy": {
+        "meal": {
+          "change": -13.5556544,
+          "limits": [
+            -19.5948313,
+            -7.88649818
+          ],
+          "improved": 26,
+          "tied": 0
+        },
+        "contrast": {
+          "change": 4.71956124,
+          "limits": [
+            0.23342192,
+            9.77827014
+          ],
+          "improved": 11,
+          "tied": 0
+        },
+        "sharedError": {
+          "change": -15.91543501,
+          "limits": [
+            -20.99931109,
+            -11.16655095
+          ],
+          "improved": 28,
+          "tied": 0
+        }
+      },
+      "copyReversal": 15,
+      "reweightedCopy": {
+        "meal": [
+          -21.75308771,
+          -7.86917158
+        ],
+        "contrast": [
+          -0.02648283,
+          8.73857273
+        ],
+        "sharedError": [
+          -22.87363521,
+          -10.79536441
+        ]
+      },
+      "versusMean": {
+        "fitMeal": {
+          "meal": {
+            "change": -11.47799944,
+            "limits": [
+              -14.95002333,
+              -8.23465774
+            ],
+            "improved": 29,
+            "tied": 0
+          },
+          "contrast": {
+            "change": 0.3313948,
+            "limits": [
+              -2.07697146,
+              2.98970946
+            ],
+            "improved": 16,
+            "tied": 0
+          },
+          "sharedError": {
+            "change": -11.64369684,
+            "limits": [
+              -14.64275035,
+              -8.85341172
+            ],
+            "improved": 30,
+            "tied": 0
+          }
+        },
+        "fitContrast": {
+          "meal": {
+            "change": -6.06863775,
+            "limits": [
+              -7.6375671,
+              -4.55970945
+            ],
+            "improved": 29,
+            "tied": 0
+          },
+          "contrast": {
+            "change": -0.38662401,
+            "limits": [
+              -1.50421926,
+              0.83854172
+            ],
+            "improved": 20,
+            "tied": 0
+          },
+          "sharedError": {
+            "change": -5.87532574,
+            "limits": [
+              -7.30692301,
+              -4.53586614
+            ],
+            "improved": 30,
+            "tied": 0
+          }
+        }
+      }
+    }
+  },
+  "switchedSensitivity": {
+    "dropTraining": {
+      "meal": [
+        -4.55558339,
+        -3.59156385
+      ],
+      "contrast": [
+        0.90819867,
+        1.21807993
+      ],
+      "sharedError": [
+        -5.11552348,
+        -4.04566318
+      ]
+    },
+    "dropEvaluation": {
+      "meal": [
+        -4.28276522,
+        -3.30119768
+      ],
+      "contrast": [
+        0.83736307,
+        1.44681395
+      ],
+      "sharedError": [
+        -4.84801771,
+        -3.92963698
+      ]
+    }
+  }
+}
