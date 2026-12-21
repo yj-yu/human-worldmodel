@@ -1,0 +1,2068 @@
+{
+  "brno": {
+    "after3": {
+      "metrics": {
+        "adaptive": {
+          "at120": 16.7955390564,
+          "at60": 23.4078420842,
+          "directionAgreement": 0.5612745098,
+          "level120": 13.4629698851,
+          "level60": 20.7788933028,
+          "levelMAE": 17.120931594,
+          "mae": 20.1016905703,
+          "meanGapMAE": 15.9713626864
+        },
+        "mean": {
+          "at120": 18.8337296405,
+          "at60": 20.6355496405,
+          "directionAgreement": 0.5,
+          "level120": 15.9597482298,
+          "level60": 21.1846336765,
+          "levelMAE": 18.5721909532,
+          "mae": 19.7346396405,
+          "meanGapMAE": 16.4636886275
+        },
+        "other_adaptive": {
+          "at120": 17.3882513019,
+          "at60": 26.4511493518,
+          "directionAgreement": 0.5603921569,
+          "level120": 14.847708262,
+          "level60": 25.4573167481,
+          "levelMAE": 20.1525125051,
+          "mae": 21.9197003268,
+          "meanGapMAE": 18.0006269461
+        },
+        "other_scale": {
+          "at120": 17.2302359263,
+          "at60": 26.7020908325,
+          "directionAgreement": 0.5612745098,
+          "level120": 15.0614092243,
+          "level60": 25.8138644461,
+          "levelMAE": 20.4376368352,
+          "mae": 21.9661633794,
+          "meanGapMAE": 18.1786915391
+        },
+        "population": {
+          "at120": 17.7728844529,
+          "at60": 33.9045876301,
+          "directionAgreement": 0.5612745098,
+          "level120": 19.9693222364,
+          "level60": 38.328728944,
+          "levelMAE": 29.1490255902,
+          "mae": 25.8387360415,
+          "meanGapMAE": 22.7848239048
+        },
+        "postHocEnsemble_adaptive": {
+          "at120": 16.9881512307,
+          "at60": 26.1222424855,
+          "directionAgreement": 0.5612745098,
+          "level120": 13.7280908564,
+          "level60": 23.9222941592,
+          "levelMAE": 18.8251925078,
+          "mae": 21.5551968581,
+          "meanGapMAE": 17.3533086835
+        },
+        "postHocEnsemble_scale": {
+          "at120": 16.9164644097,
+          "at60": 26.4009579277,
+          "directionAgreement": 0.5612745098,
+          "level120": 14.2107821346,
+          "level60": 24.3685225923,
+          "levelMAE": 19.2896523635,
+          "mae": 21.6587111687,
+          "meanGapMAE": 17.5756295775
+        },
+        "scale": {
+          "at120": 16.6292093235,
+          "at60": 23.7374187595,
+          "directionAgreement": 0.5612745098,
+          "level120": 13.6195813501,
+          "level60": 21.1689534036,
+          "levelMAE": 17.3942673769,
+          "mae": 20.1833140415,
+          "meanGapMAE": 16.1719424919
+        },
+        "zero": {
+          "at120": 18.8337296405,
+          "at60": 20.6355496405,
+          "directionAgreement": 0.5,
+          "level120": 14.6280108987,
+          "level60": 21.5820939706,
+          "levelMAE": 18.1050524346,
+          "mae": 19.7346396405,
+          "meanGapMAE": 16.4636886275
+        }
+      },
+      "minus": {
+        "adaptive": {
+          "mean": {
+            "levelMAE": {
+              "delta": -1.4512593592,
+              "improved": 26,
+              "limits": [
+                -3.5406563217,
+                0.5873357416
+              ],
+              "people": 51,
+              "tied": 0
+            },
+            "mae": {
+              "delta": 0.3670509298,
+              "improved": 18,
+              "limits": [
+                -2.018439621,
+                2.5492605214
+              ],
+              "people": 51,
+              "tied": 0
+            }
+          },
+          "other_adaptive": {
+            "levelMAE": {
+              "delta": -3.0315809111,
+              "improved": 36,
+              "limits": [
+                -4.7410692532,
+                -1.4300563891
+              ],
+              "people": 51,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -1.8180097565,
+              "improved": 33,
+              "limits": [
+                -3.1235571503,
+                -0.6917241069
+              ],
+              "people": 51,
+              "tied": 0
+            }
+          },
+          "population": {
+            "levelMAE": {
+              "delta": -12.0280939962,
+              "improved": 44,
+              "limits": [
+                -16.4517733454,
+                -8.0187727111
+              ],
+              "people": 51,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -5.7370454712,
+              "improved": 42,
+              "limits": [
+                -8.6624381765,
+                -3.238120565
+              ],
+              "people": 51,
+              "tied": 0
+            }
+          },
+          "postHocEnsemble_adaptive": {
+            "levelMAE": {
+              "delta": -1.7042609138,
+              "improved": 29,
+              "limits": [
+                -3.4684339436,
+                0.0311461651
+              ],
+              "people": 51,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -1.4535062878,
+              "improved": 26,
+              "limits": [
+                -2.766742165,
+                -0.3339153685
+              ],
+              "people": 51,
+              "tied": 0
+            }
+          },
+          "scale": {
+            "levelMAE": {
+              "delta": -0.2733357829,
+              "improved": 35,
+              "limits": [
+                -0.5598807928,
+                0.0163014003
+              ],
+              "people": 51,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -0.0816234712,
+              "improved": 30,
+              "limits": [
+                -0.2468627888,
+                0.0891846657
+              ],
+              "people": 51,
+              "tied": 0
+            }
+          },
+          "zero": {
+            "levelMAE": {
+              "delta": -0.9841208406,
+              "improved": 23,
+              "limits": [
+                -3.318029556,
+                1.2438179368
+              ],
+              "people": 51,
+              "tied": 0
+            },
+            "mae": {
+              "delta": 0.3670509298,
+              "improved": 18,
+              "limits": [
+                -2.018439621,
+                2.5492605214
+              ],
+              "people": 51,
+              "tied": 0
+            }
+          }
+        },
+        "scale": {
+          "mean": {
+            "levelMAE": {
+              "delta": -1.1779235763,
+              "improved": 25,
+              "limits": [
+                -3.4817996229,
+                1.0697329689
+              ],
+              "people": 51,
+              "tied": 0
+            },
+            "mae": {
+              "delta": 0.448674401,
+              "improved": 18,
+              "limits": [
+                -2.0326679707,
+                2.7101407947
+              ],
+              "people": 51,
+              "tied": 0
+            }
+          },
+          "other_scale": {
+            "levelMAE": {
+              "delta": -3.0433694583,
+              "improved": 36,
+              "limits": [
+                -4.8255202194,
+                -1.4112821618
+              ],
+              "people": 51,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -1.7828493379,
+              "improved": 32,
+              "limits": [
+                -3.1063870392,
+                -0.6479978443
+              ],
+              "people": 51,
+              "tied": 0
+            }
+          },
+          "population": {
+            "levelMAE": {
+              "delta": -11.7547582133,
+              "improved": 45,
+              "limits": [
+                -16.0420150332,
+                -7.8953120972
+              ],
+              "people": 51,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -5.6554219999,
+              "improved": 42,
+              "limits": [
+                -8.476070775,
+                -3.2328084774
+              ],
+              "people": 51,
+              "tied": 0
+            }
+          },
+          "postHocEnsemble_scale": {
+            "levelMAE": {
+              "delta": -1.8953849866,
+              "improved": 30,
+              "limits": [
+                -3.7228162756,
+                -0.1412387098
+              ],
+              "people": 51,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -1.4753971271,
+              "improved": 27,
+              "limits": [
+                -2.7919644721,
+                -0.3665687564
+              ],
+              "people": 51,
+              "tied": 0
+            }
+          },
+          "zero": {
+            "levelMAE": {
+              "delta": -0.7107850578,
+              "improved": 23,
+              "limits": [
+                -3.2301240413,
+                1.6974108803
+              ],
+              "people": 51,
+              "tied": 0
+            },
+            "mae": {
+              "delta": 0.448674401,
+              "improved": 18,
+              "limits": [
+                -2.0326679707,
+                2.7101407947
+              ],
+              "people": 51,
+              "tied": 0
+            }
+          }
+        }
+      },
+      "people": 51,
+      "trials": 56
+    },
+    "after6": {
+      "metrics": {
+        "adaptive": {
+          "at120": 22.5732041757,
+          "at60": 29.0442974487,
+          "directionAgreement": 0.6182170543,
+          "level120": 16.194348462,
+          "level60": 21.445688393,
+          "levelMAE": 18.8200184275,
+          "mae": 25.8087508122,
+          "meanGapMAE": 23.5356331871
+        },
+        "mean": {
+          "at120": 21.3913746512,
+          "at60": 28.9583202713,
+          "directionAgreement": 0.5,
+          "level120": 16.4823463243,
+          "level60": 22.0746229328,
+          "levelMAE": 19.2784846286,
+          "mae": 25.1748474612,
+          "meanGapMAE": 23.2473190891
+        },
+        "other_adaptive": {
+          "at120": 22.069128233,
+          "at60": 29.8132824528,
+          "directionAgreement": 0.6263842746,
+          "level120": 16.4739150681,
+          "level60": 24.1216122933,
+          "levelMAE": 20.2977636807,
+          "mae": 25.9412053429,
+          "meanGapMAE": 23.5385969984
+        },
+        "other_scale": {
+          "at120": 22.0226025805,
+          "at60": 29.8481433734,
+          "directionAgreement": 0.6182170543,
+          "level120": 16.4701878165,
+          "level60": 24.2206286365,
+          "levelMAE": 20.3454082265,
+          "mae": 25.9353729769,
+          "meanGapMAE": 23.5746650577
+        },
+        "population": {
+          "at120": 23.8924195075,
+          "at60": 34.7984710851,
+          "directionAgreement": 0.6182170543,
+          "level120": 21.6503466508,
+          "level60": 34.9520082414,
+          "levelMAE": 28.3011774461,
+          "mae": 29.3454452963,
+          "meanGapMAE": 27.0026576839
+        },
+        "postHocEnsemble_adaptive": {
+          "at120": 21.7714628928,
+          "at60": 29.1320681209,
+          "directionAgreement": 0.6182170543,
+          "level120": 15.1932893278,
+          "level60": 22.2392145747,
+          "levelMAE": 18.7162519512,
+          "mae": 25.4517655069,
+          "meanGapMAE": 22.9056131906
+        },
+        "postHocEnsemble_scale": {
+          "at120": 21.7477621356,
+          "at60": 29.2169607798,
+          "directionAgreement": 0.6182170543,
+          "level120": 15.4998614326,
+          "level60": 22.4752674799,
+          "levelMAE": 18.9875644562,
+          "mae": 25.4823614577,
+          "meanGapMAE": 23.0171991882
+        },
+        "scale": {
+          "at120": 22.2865542797,
+          "at60": 29.0776706608,
+          "directionAgreement": 0.6182170543,
+          "level120": 15.989080281,
+          "level60": 21.5518674187,
+          "levelMAE": 18.7704738499,
+          "mae": 25.6821124703,
+          "meanGapMAE": 23.4158384477
+        },
+        "zero": {
+          "at120": 21.3913746512,
+          "at60": 28.9583202713,
+          "directionAgreement": 0.5,
+          "level120": 16.8519056589,
+          "level60": 25.4507075,
+          "levelMAE": 21.1513065795,
+          "mae": 25.1748474612,
+          "meanGapMAE": 23.2473190891
+        }
+      },
+      "minus": {
+        "adaptive": {
+          "mean": {
+            "levelMAE": {
+              "delta": -0.458466201,
+              "improved": 24,
+              "limits": [
+                -2.2591905017,
+                1.4147050256
+              ],
+              "people": 43,
+              "tied": 1
+            },
+            "mae": {
+              "delta": 0.6339033509,
+              "improved": 21,
+              "limits": [
+                -2.8097872179,
+                4.5851035529
+              ],
+              "people": 43,
+              "tied": 1
+            }
+          },
+          "other_adaptive": {
+            "levelMAE": {
+              "delta": -1.4777452532,
+              "improved": 30,
+              "limits": [
+                -2.9160803372,
+                -0.0442557953
+              ],
+              "people": 43,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -0.1324545307,
+              "improved": 28,
+              "limits": [
+                -1.6107537278,
+                1.4878364218
+              ],
+              "people": 43,
+              "tied": 1
+            }
+          },
+          "population": {
+            "levelMAE": {
+              "delta": -9.4811590186,
+              "improved": 37,
+              "limits": [
+                -13.1770954728,
+                -6.0864162766
+              ],
+              "people": 43,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -3.5366944841,
+              "improved": 28,
+              "limits": [
+                -6.7592198284,
+                -0.2473389802
+              ],
+              "people": 43,
+              "tied": 1
+            }
+          },
+          "postHocEnsemble_adaptive": {
+            "levelMAE": {
+              "delta": 0.1037664763,
+              "improved": 25,
+              "limits": [
+                -1.273991436,
+                1.4460653815
+              ],
+              "people": 43,
+              "tied": 0
+            },
+            "mae": {
+              "delta": 0.3569853053,
+              "improved": 27,
+              "limits": [
+                -1.1508017773,
+                2.0187109748
+              ],
+              "people": 43,
+              "tied": 1
+            }
+          },
+          "scale": {
+            "levelMAE": {
+              "delta": 0.0495445777,
+              "improved": 22,
+              "limits": [
+                -0.1418266727,
+                0.2504416541
+              ],
+              "people": 43,
+              "tied": 1
+            },
+            "mae": {
+              "delta": 0.1266383419,
+              "improved": 16,
+              "limits": [
+                -0.0717737553,
+                0.3314703248
+              ],
+              "people": 43,
+              "tied": 1
+            }
+          },
+          "zero": {
+            "levelMAE": {
+              "delta": -2.3312881519,
+              "improved": 32,
+              "limits": [
+                -5.2341086424,
+                0.7250872093
+              ],
+              "people": 43,
+              "tied": 0
+            },
+            "mae": {
+              "delta": 0.6339033509,
+              "improved": 21,
+              "limits": [
+                -2.8097872179,
+                4.5851035529
+              ],
+              "people": 43,
+              "tied": 1
+            }
+          }
+        },
+        "scale": {
+          "mean": {
+            "levelMAE": {
+              "delta": -0.5080107787,
+              "improved": 25,
+              "limits": [
+                -2.3379217938,
+                1.3945156495
+              ],
+              "people": 43,
+              "tied": 1
+            },
+            "mae": {
+              "delta": 0.507265009,
+              "improved": 20,
+              "limits": [
+                -3.0349489959,
+                4.5816189054
+              ],
+              "people": 43,
+              "tied": 1
+            }
+          },
+          "other_scale": {
+            "levelMAE": {
+              "delta": -1.5749343766,
+              "improved": 31,
+              "limits": [
+                -3.0163859579,
+                -0.1807790807
+              ],
+              "people": 43,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -0.2532605067,
+              "improved": 29,
+              "limits": [
+                -1.6836766787,
+                1.3103479996
+              ],
+              "people": 43,
+              "tied": 1
+            }
+          },
+          "population": {
+            "levelMAE": {
+              "delta": -9.5307035963,
+              "improved": 37,
+              "limits": [
+                -13.1918240003,
+                -6.2278597406
+              ],
+              "people": 43,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -3.663332826,
+              "improved": 29,
+              "limits": [
+                -6.7575577846,
+                -0.5334231418
+              ],
+              "people": 43,
+              "tied": 1
+            }
+          },
+          "postHocEnsemble_scale": {
+            "levelMAE": {
+              "delta": -0.2170906064,
+              "improved": 26,
+              "limits": [
+                -1.6130235772,
+                1.0889472147
+              ],
+              "people": 43,
+              "tied": 0
+            },
+            "mae": {
+              "delta": 0.1997510126,
+              "improved": 27,
+              "limits": [
+                -1.2510856097,
+                1.7955512877
+              ],
+              "people": 43,
+              "tied": 1
+            }
+          },
+          "zero": {
+            "levelMAE": {
+              "delta": -2.3808327296,
+              "improved": 32,
+              "limits": [
+                -5.3780622259,
+                0.7442898183
+              ],
+              "people": 43,
+              "tied": 0
+            },
+            "mae": {
+              "delta": 0.507265009,
+              "improved": 20,
+              "limits": [
+                -3.0349489959,
+                4.5816189054
+              ],
+              "people": 43,
+              "tied": 1
+            }
+          }
+        }
+      },
+      "people": 43,
+      "trials": 48
+    },
+    "levels": {
+      "metrics": {
+        "adaptive": {
+          "at120": 14.8293186365,
+          "at60": 21.8934156284,
+          "mae": 18.3613671324
+        },
+        "mean": {
+          "at120": 17.6995857374,
+          "at60": 21.3159970566,
+          "mae": 19.507791397
+        },
+        "population": {
+          "at120": 22.0648785872,
+          "at60": 39.7850726373,
+          "mae": 30.9249756123
+        },
+        "scale": {
+          "at120": 15.2134120217,
+          "at60": 22.2312355219,
+          "mae": 18.7223237718
+        },
+        "zero": {
+          "at120": 15.1853799988,
+          "at60": 20.5632340255,
+          "mae": 17.8743070122
+        }
+      },
+      "minus": {
+        "adaptive": {
+          "mean": {
+            "mae": {
+              "delta": -1.1464242645,
+              "improved": 32,
+              "limits": [
+                -2.5773010137,
+                0.1351522274
+              ],
+              "people": 58,
+              "tied": 0
+            }
+          },
+          "population": {
+            "mae": {
+              "delta": -12.5636084798,
+              "improved": 52,
+              "limits": [
+                -16.214240956,
+                -9.2910692927
+              ],
+              "people": 58,
+              "tied": 0
+            }
+          },
+          "scale": {
+            "mae": {
+              "delta": -0.3609566393,
+              "improved": 48,
+              "limits": [
+                -0.5255290257,
+                -0.2173467717
+              ],
+              "people": 58,
+              "tied": 0
+            }
+          },
+          "zero": {
+            "mae": {
+              "delta": 0.4870601203,
+              "improved": 29,
+              "limits": [
+                -0.9863781603,
+                2.0314456892
+              ],
+              "people": 58,
+              "tied": 0
+            }
+          }
+        },
+        "scale": {
+          "mean": {
+            "mae": {
+              "delta": -0.7854676252,
+              "improved": 29,
+              "limits": [
+                -2.270169903,
+                0.5568776999
+              ],
+              "people": 58,
+              "tied": 0
+            }
+          },
+          "population": {
+            "mae": {
+              "delta": -12.2026518405,
+              "improved": 52,
+              "limits": [
+                -15.7402509716,
+                -9.024380692
+              ],
+              "people": 58,
+              "tied": 0
+            }
+          },
+          "zero": {
+            "mae": {
+              "delta": 0.8480167596,
+              "improved": 25,
+              "limits": [
+                -0.700250893,
+                2.4494760887
+              ],
+              "people": 58,
+              "tied": 0
+            }
+          }
+        }
+      },
+      "people": 58,
+      "trials": 589
+    },
+    "meals": 652,
+    "pairs": {
+      "metrics": {
+        "adaptive": {
+          "at120": 21.7906196644,
+          "at60": 28.4590819117,
+          "directionAgreement": 0.6279431924,
+          "level120": 15.56716082,
+          "level60": 23.5513562867,
+          "levelMAE": 19.5592585534,
+          "mae": 25.1248507881,
+          "meanGapMAE": 21.7291659411
+        },
+        "mean": {
+          "at120": 22.1451436235,
+          "at60": 25.2888263548,
+          "directionAgreement": 0.5,
+          "level120": 18.1949158369,
+          "level60": 22.351263018,
+          "levelMAE": 20.2730894275,
+          "mae": 23.7169849892,
+          "meanGapMAE": 20.5778471638
+        },
+        "population": {
+          "at120": 23.6061254314,
+          "at60": 35.8652882862,
+          "directionAgreement": 0.6101299856,
+          "level120": 22.5254324532,
+          "level60": 41.6709146628,
+          "levelMAE": 32.098173558,
+          "mae": 29.7357068588,
+          "meanGapMAE": 26.8200774985
+        },
+        "scale": {
+          "at120": 21.8211453321,
+          "at60": 28.6857447406,
+          "directionAgreement": 0.6279871285,
+          "level120": 15.923009059,
+          "level60": 23.9112564593,
+          "levelMAE": 19.9171327592,
+          "mae": 25.2534450363,
+          "meanGapMAE": 21.9016173289
+        },
+        "zero": {
+          "at120": 22.1451436235,
+          "at60": 25.2888263548,
+          "directionAgreement": 0.5,
+          "level120": 15.772290189,
+          "level60": 20.8761633217,
+          "levelMAE": 18.3242267554,
+          "mae": 23.7169849892,
+          "meanGapMAE": 20.5778471638
+        }
+      },
+      "minus": {
+        "adaptive": {
+          "mean": {
+            "levelMAE": {
+              "delta": -0.7138308741,
+              "improved": 28,
+              "limits": [
+                -2.7630392685,
+                0.9872570351
+              ],
+              "people": 56,
+              "tied": 0
+            },
+            "mae": {
+              "delta": 1.4078657989,
+              "improved": 23,
+              "limits": [
+                -0.5934638277,
+                3.8754316975
+              ],
+              "people": 56,
+              "tied": 0
+            }
+          },
+          "population": {
+            "levelMAE": {
+              "delta": -12.5389150046,
+              "improved": 51,
+              "limits": [
+                -16.055313642,
+                -9.3782015
+              ],
+              "people": 56,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -4.6108560707,
+              "improved": 45,
+              "limits": [
+                -6.1949816703,
+                -3.1022457668
+              ],
+              "people": 56,
+              "tied": 0
+            }
+          },
+          "scale": {
+            "levelMAE": {
+              "delta": -0.3578742058,
+              "improved": 45,
+              "limits": [
+                -0.5235155447,
+                -0.2098341179
+              ],
+              "people": 56,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -0.1285942483,
+              "improved": 32,
+              "limits": [
+                -0.2296152147,
+                -0.0351979984
+              ],
+              "people": 56,
+              "tied": 0
+            }
+          },
+          "zero": {
+            "levelMAE": {
+              "delta": 1.235031798,
+              "improved": 25,
+              "limits": [
+                -0.6621166947,
+                3.3507400747
+              ],
+              "people": 56,
+              "tied": 0
+            },
+            "mae": {
+              "delta": 1.4078657989,
+              "improved": 23,
+              "limits": [
+                -0.5934638277,
+                3.8754316975
+              ],
+              "people": 56,
+              "tied": 0
+            }
+          }
+        },
+        "scale": {
+          "mean": {
+            "levelMAE": {
+              "delta": -0.3559566683,
+              "improved": 26,
+              "limits": [
+                -2.4506216571,
+                1.3946766818
+              ],
+              "people": 56,
+              "tied": 0
+            },
+            "mae": {
+              "delta": 1.5364600472,
+              "improved": 22,
+              "limits": [
+                -0.4912600646,
+                4.0255024979
+              ],
+              "people": 56,
+              "tied": 0
+            }
+          },
+          "population": {
+            "levelMAE": {
+              "delta": -12.1810407988,
+              "improved": 51,
+              "limits": [
+                -15.6043451239,
+                -9.1096098819
+              ],
+              "people": 56,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -4.4822618224,
+              "improved": 45,
+              "limits": [
+                -6.0102350673,
+                -3.0338374006
+              ],
+              "people": 56,
+              "tied": 0
+            }
+          },
+          "zero": {
+            "levelMAE": {
+              "delta": 1.5929060038,
+              "improved": 23,
+              "limits": [
+                -0.3737328583,
+                3.7557796078
+              ],
+              "people": 56,
+              "tied": 0
+            },
+            "mae": {
+              "delta": 1.5364600472,
+              "improved": 22,
+              "limits": [
+                -0.4912600646,
+                4.0255024979
+              ],
+              "people": 56,
+              "tied": 0
+            }
+          }
+        }
+      },
+      "people": 56,
+      "trials": 526
+    },
+    "people": 58,
+    "records": 63
+  },
+  "duke": {
+    "after3": {
+      "metrics": {
+        "adaptive": {
+          "at120": 24.5402126415,
+          "at60": 24.033383344,
+          "directionAgreement": 0.5555555556,
+          "level120": 15.6268609453,
+          "level60": 17.8433024836,
+          "levelMAE": 16.7350817145,
+          "mae": 24.2867979928,
+          "meanGapMAE": 23.2538378297
+        },
+        "mean": {
+          "at120": 22.1111111111,
+          "at60": 27.0,
+          "directionAgreement": 0.5,
+          "level120": 19.2777777778,
+          "level60": 22.1666666667,
+          "levelMAE": 20.7222222222,
+          "mae": 24.5555555556,
+          "meanGapMAE": 24.5555555556
+        },
+        "other_adaptive": {
+          "at120": 24.3749057401,
+          "at60": 28.1421684379,
+          "directionAgreement": 0.5555555556,
+          "level120": 17.5203723947,
+          "level60": 22.2506929007,
+          "levelMAE": 19.8855326477,
+          "mae": 26.258537089,
+          "meanGapMAE": 25.1849458912
+        },
+        "other_scale": {
+          "at120": 24.4349701964,
+          "at60": 28.1180271958,
+          "directionAgreement": 0.5555555556,
+          "level120": 17.4693139638,
+          "level60": 22.1425922752,
+          "levelMAE": 19.8059531195,
+          "mae": 26.2764986961,
+          "meanGapMAE": 25.1162971577
+        },
+        "population": {
+          "at120": 25.8999785544,
+          "at60": 28.9651181784,
+          "directionAgreement": 0.5555555556,
+          "level120": 18.84754694,
+          "level60": 23.3192450438,
+          "levelMAE": 21.0833959919,
+          "mae": 27.4325483664,
+          "meanGapMAE": 25.765833519
+        },
+        "postHocEnsemble_adaptive": {
+          "at120": 24.1228053606,
+          "at60": 26.9704996462,
+          "directionAgreement": 0.5555555556,
+          "level120": 16.8070770756,
+          "level60": 19.8637812708,
+          "levelMAE": 18.3354291732,
+          "mae": 25.5466525034,
+          "meanGapMAE": 24.4560029852
+        },
+        "postHocEnsemble_scale": {
+          "at120": 24.3591885994,
+          "at60": 27.0796974343,
+          "directionAgreement": 0.5555555556,
+          "level120": 17.0018361377,
+          "level60": 19.9456423083,
+          "levelMAE": 18.473739223,
+          "mae": 25.7194430168,
+          "meanGapMAE": 24.534829626
+        },
+        "scale": {
+          "at120": 24.8790658197,
+          "at60": 24.3822253438,
+          "directionAgreement": 0.5555555556,
+          "level120": 15.9908979722,
+          "level60": 18.1124684242,
+          "levelMAE": 17.0516831982,
+          "mae": 24.6306455817,
+          "meanGapMAE": 23.4482257327
+        },
+        "zero": {
+          "at120": 22.1111111111,
+          "at60": 27.0,
+          "directionAgreement": 0.5,
+          "level120": 16.1666666667,
+          "level60": 26.7222222222,
+          "levelMAE": 21.4444444444,
+          "mae": 24.5555555556,
+          "meanGapMAE": 24.5555555556
+        }
+      },
+      "minus": {
+        "adaptive": {
+          "mean": {
+            "levelMAE": {
+              "delta": -3.9871405078,
+              "improved": 8,
+              "limits": [
+                -7.2181656323,
+                -0.9091513157
+              ],
+              "people": 9,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -0.2687575628,
+              "improved": 5,
+              "limits": [
+                -6.5821040244,
+                6.5060153687
+              ],
+              "people": 9,
+              "tied": 0
+            }
+          },
+          "other_adaptive": {
+            "levelMAE": {
+              "delta": -3.1504509333,
+              "improved": 7,
+              "limits": [
+                -5.9869803881,
+                -0.8298773305
+              ],
+              "people": 9,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -1.9717390962,
+              "improved": 5,
+              "limits": [
+                -7.0271229237,
+                1.4634140138
+              ],
+              "people": 9,
+              "tied": 0
+            }
+          },
+          "population": {
+            "levelMAE": {
+              "delta": -4.3483142774,
+              "improved": 8,
+              "limits": [
+                -8.0006937031,
+                -1.3707914304
+              ],
+              "people": 9,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -3.1457503736,
+              "improved": 6,
+              "limits": [
+                -9.7171219659,
+                1.4366726302
+              ],
+              "people": 9,
+              "tied": 0
+            }
+          },
+          "postHocEnsemble_adaptive": {
+            "levelMAE": {
+              "delta": -1.6003474587,
+              "improved": 4,
+              "limits": [
+                -4.9635428677,
+                1.1900098272
+              ],
+              "people": 9,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -1.2598545106,
+              "improved": 4,
+              "limits": [
+                -6.718031993,
+                2.7614195802
+              ],
+              "people": 9,
+              "tied": 0
+            }
+          },
+          "scale": {
+            "levelMAE": {
+              "delta": -0.3166014837,
+              "improved": 6,
+              "limits": [
+                -0.7093286269,
+                -0.0322131474
+              ],
+              "people": 9,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -0.343847589,
+              "improved": 6,
+              "limits": [
+                -0.8756846181,
+                0.0420090067
+              ],
+              "people": 9,
+              "tied": 0
+            }
+          },
+          "zero": {
+            "levelMAE": {
+              "delta": -4.70936273,
+              "improved": 6,
+              "limits": [
+                -9.8232043853,
+                0.4902067227
+              ],
+              "people": 9,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -0.2687575628,
+              "improved": 5,
+              "limits": [
+                -6.5821040244,
+                6.5060153687
+              ],
+              "people": 9,
+              "tied": 0
+            }
+          }
+        },
+        "scale": {
+          "mean": {
+            "levelMAE": {
+              "delta": -3.670539024,
+              "improved": 8,
+              "limits": [
+                -7.1238663103,
+                -0.3117913612
+              ],
+              "people": 9,
+              "tied": 0
+            },
+            "mae": {
+              "delta": 0.0750900262,
+              "improved": 5,
+              "limits": [
+                -6.4545158828,
+                7.0653524157
+              ],
+              "people": 9,
+              "tied": 0
+            }
+          },
+          "other_scale": {
+            "levelMAE": {
+              "delta": -2.7542699213,
+              "improved": 5,
+              "limits": [
+                -5.3249354807,
+                -0.5592492342
+              ],
+              "people": 9,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -1.6458531143,
+              "improved": 4,
+              "limits": [
+                -6.316012248,
+                1.5827144958
+              ],
+              "people": 9,
+              "tied": 0
+            }
+          },
+          "population": {
+            "levelMAE": {
+              "delta": -4.0317127937,
+              "improved": 8,
+              "limits": [
+                -7.308484714,
+                -1.2742781641
+              ],
+              "people": 9,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -2.8019027847,
+              "improved": 6,
+              "limits": [
+                -8.8452933214,
+                1.4079957521
+              ],
+              "people": 9,
+              "tied": 0
+            }
+          },
+          "postHocEnsemble_scale": {
+            "levelMAE": {
+              "delta": -1.4220560248,
+              "improved": 4,
+              "limits": [
+                -4.4261262225,
+                1.1823659692
+              ],
+              "people": 9,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -1.0887974351,
+              "improved": 4,
+              "limits": [
+                -6.1155325124,
+                2.6777424918
+              ],
+              "people": 9,
+              "tied": 0
+            }
+          },
+          "zero": {
+            "levelMAE": {
+              "delta": -4.3927612463,
+              "improved": 6,
+              "limits": [
+                -9.6629349253,
+                0.9939083682
+              ],
+              "people": 9,
+              "tied": 0
+            },
+            "mae": {
+              "delta": 0.0750900262,
+              "improved": 5,
+              "limits": [
+                -6.4545158828,
+                7.0653524157
+              ],
+              "people": 9,
+              "tied": 0
+            }
+          }
+        }
+      },
+      "people": 9,
+      "trials": 9
+    },
+    "after6": {
+      "metrics": {
+        "adaptive": {
+          "at120": 31.7212855455,
+          "at60": 40.2755257619,
+          "directionAgreement": 0.5555555556,
+          "level120": 19.1176085955,
+          "level60": 23.4139833431,
+          "levelMAE": 21.2657959693,
+          "mae": 35.9984056537,
+          "meanGapMAE": 34.1206332082
+        },
+        "mean": {
+          "at120": 23.6666666667,
+          "at60": 37.2222222222,
+          "directionAgreement": 0.5,
+          "level120": 18.462962963,
+          "level60": 19.6296296296,
+          "levelMAE": 19.0462962963,
+          "mae": 30.4444444444,
+          "meanGapMAE": 27.8888888889
+        },
+        "other_adaptive": {
+          "at120": 31.593924063,
+          "at60": 45.1759733965,
+          "directionAgreement": 0.4444444444,
+          "level120": 22.4783430377,
+          "level60": 27.4878926425,
+          "levelMAE": 24.9831178401,
+          "mae": 38.3849487298,
+          "meanGapMAE": 35.8926022392
+        },
+        "other_scale": {
+          "at120": 32.0015907347,
+          "at60": 45.1232366241,
+          "directionAgreement": 0.4444444444,
+          "level120": 22.3557921898,
+          "level60": 27.3200779752,
+          "levelMAE": 24.8379350825,
+          "mae": 38.5624136794,
+          "meanGapMAE": 36.0097565422
+        },
+        "population": {
+          "at120": 35.0415082395,
+          "at60": 47.2925243012,
+          "directionAgreement": 0.4444444444,
+          "level120": 23.1991381842,
+          "level60": 29.4690047466,
+          "levelMAE": 26.3340714654,
+          "mae": 41.1670162704,
+          "meanGapMAE": 39.399216205
+        },
+        "postHocEnsemble_adaptive": {
+          "at120": 31.4701608413,
+          "at60": 44.0179471329,
+          "directionAgreement": 0.4444444444,
+          "level120": 21.5153575622,
+          "level60": 24.9622522259,
+          "levelMAE": 23.2388048941,
+          "mae": 37.7440539871,
+          "meanGapMAE": 34.8035232514
+        },
+        "postHocEnsemble_scale": {
+          "at120": 31.9977634308,
+          "at60": 43.9933584678,
+          "directionAgreement": 0.4444444444,
+          "level120": 21.5793217009,
+          "level60": 25.1251786365,
+          "levelMAE": 23.3522501687,
+          "mae": 37.9955609493,
+          "meanGapMAE": 35.0571995545
+        },
+        "scale": {
+          "at120": 32.2646618593,
+          "at60": 40.4280388228,
+          "directionAgreement": 0.4444444444,
+          "level120": 19.4864278544,
+          "level60": 23.498022279,
+          "levelMAE": 21.4922250667,
+          "mae": 36.3463503411,
+          "meanGapMAE": 34.4709774217
+        },
+        "zero": {
+          "at120": 23.6666666667,
+          "at60": 37.2222222222,
+          "directionAgreement": 0.5,
+          "level120": 20.1666666667,
+          "level60": 29.8333333333,
+          "levelMAE": 25.0,
+          "mae": 30.4444444444,
+          "meanGapMAE": 27.8888888889
+        }
+      },
+      "minus": {
+        "adaptive": {
+          "mean": {
+            "levelMAE": {
+              "delta": 2.219499673,
+              "improved": 4,
+              "limits": [
+                -3.4731819784,
+                8.2851229993
+              ],
+              "people": 9,
+              "tied": 0
+            },
+            "mae": {
+              "delta": 5.5539612092,
+              "improved": 5,
+              "limits": [
+                -4.7245708126,
+                16.7662590127
+              ],
+              "people": 9,
+              "tied": 0
+            }
+          },
+          "other_adaptive": {
+            "levelMAE": {
+              "delta": -3.7173218708,
+              "improved": 8,
+              "limits": [
+                -8.1986889947,
+                0.2799202747
+              ],
+              "people": 9,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -2.3865430761,
+              "improved": 6,
+              "limits": [
+                -7.4916796808,
+                3.7425825258
+              ],
+              "people": 9,
+              "tied": 0
+            }
+          },
+          "population": {
+            "levelMAE": {
+              "delta": -5.0682754961,
+              "improved": 6,
+              "limits": [
+                -11.4528755861,
+                0.007283476
+              ],
+              "people": 9,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -5.1686106167,
+              "improved": 6,
+              "limits": [
+                -12.5562257208,
+                0.7480333472
+              ],
+              "people": 9,
+              "tied": 0
+            }
+          },
+          "postHocEnsemble_adaptive": {
+            "levelMAE": {
+              "delta": -1.9730089248,
+              "improved": 7,
+              "limits": [
+                -6.8961622769,
+                2.3385232889
+              ],
+              "people": 9,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -1.7456483334,
+              "improved": 5,
+              "limits": [
+                -7.0789919767,
+                4.2514443972
+              ],
+              "people": 9,
+              "tied": 0
+            }
+          },
+          "scale": {
+            "levelMAE": {
+              "delta": -0.2264290974,
+              "improved": 7,
+              "limits": [
+                -0.5775364145,
+                0.087902676
+              ],
+              "people": 9,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -0.3479446874,
+              "improved": 6,
+              "limits": [
+                -1.041256116,
+                0.245403533
+              ],
+              "people": 9,
+              "tied": 0
+            }
+          },
+          "zero": {
+            "levelMAE": {
+              "delta": -3.7342040307,
+              "improved": 7,
+              "limits": [
+                -10.1436857405,
+                3.2621797227
+              ],
+              "people": 9,
+              "tied": 0
+            },
+            "mae": {
+              "delta": 5.5539612092,
+              "improved": 5,
+              "limits": [
+                -4.7245708126,
+                16.7662590127
+              ],
+              "people": 9,
+              "tied": 0
+            }
+          }
+        },
+        "scale": {
+          "mean": {
+            "levelMAE": {
+              "delta": 2.4459287704,
+              "improved": 4,
+              "limits": [
+                -3.2738873063,
+                8.5154015772
+              ],
+              "people": 9,
+              "tied": 0
+            },
+            "mae": {
+              "delta": 5.9019058966,
+              "improved": 4,
+              "limits": [
+                -4.4886027613,
+                17.1508377177
+              ],
+              "people": 9,
+              "tied": 0
+            }
+          },
+          "other_scale": {
+            "levelMAE": {
+              "delta": -3.3457100158,
+              "improved": 8,
+              "limits": [
+                -7.7753630608,
+                0.4099994273
+              ],
+              "people": 9,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -2.2160633384,
+              "improved": 6,
+              "limits": [
+                -6.719341881,
+                3.2044998432
+              ],
+              "people": 9,
+              "tied": 0
+            }
+          },
+          "population": {
+            "levelMAE": {
+              "delta": -4.8418463987,
+              "improved": 5,
+              "limits": [
+                -11.0255516509,
+                -0.0356412332
+              ],
+              "people": 9,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -4.8206659293,
+              "improved": 6,
+              "limits": [
+                -11.4914719586,
+                0.5430245367
+              ],
+              "people": 9,
+              "tied": 0
+            }
+          },
+          "postHocEnsemble_scale": {
+            "levelMAE": {
+              "delta": -1.860025102,
+              "improved": 7,
+              "limits": [
+                -6.6906683037,
+                2.290517578
+              ],
+              "people": 9,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -1.6492106082,
+              "improved": 5,
+              "limits": [
+                -6.3958190561,
+                3.747701189
+              ],
+              "people": 9,
+              "tied": 0
+            }
+          },
+          "zero": {
+            "levelMAE": {
+              "delta": -3.5077749333,
+              "improved": 6,
+              "limits": [
+                -10.0026390657,
+                3.6084714233
+              ],
+              "people": 9,
+              "tied": 0
+            },
+            "mae": {
+              "delta": 5.9019058966,
+              "improved": 4,
+              "limits": [
+                -4.4886027613,
+                17.1508377177
+              ],
+              "people": 9,
+              "tied": 0
+            }
+          }
+        }
+      },
+      "people": 9,
+      "trials": 9
+    },
+    "levels": {
+      "metrics": {
+        "adaptive": {
+          "at120": 21.3603375961,
+          "at60": 24.1399474289,
+          "mae": 22.7501425125
+        },
+        "mean": {
+          "at120": 32.877952526,
+          "at60": 25.4798139046,
+          "mae": 29.1788832153
+        },
+        "population": {
+          "at120": 23.4346381312,
+          "at60": 28.3568489703,
+          "mae": 25.8957435508
+        },
+        "scale": {
+          "at120": 21.7421786827,
+          "at60": 24.2647090905,
+          "mae": 23.0034438866
+        },
+        "zero": {
+          "at120": 25.8922313797,
+          "at60": 35.2311965812,
+          "mae": 30.5617139805
+        }
+      },
+      "minus": {
+        "adaptive": {
+          "mean": {
+            "mae": {
+              "delta": -6.4287407029,
+              "improved": 8,
+              "limits": [
+                -15.806072482,
+                1.1181532818
+              ],
+              "people": 13,
+              "tied": 0
+            }
+          },
+          "population": {
+            "mae": {
+              "delta": -3.1456010383,
+              "improved": 6,
+              "limits": [
+                -6.8176638983,
+                -0.1768055272
+              ],
+              "people": 13,
+              "tied": 0
+            }
+          },
+          "scale": {
+            "mae": {
+              "delta": -0.2533013741,
+              "improved": 6,
+              "limits": [
+                -1.0028936688,
+                0.2326103254
+              ],
+              "people": 13,
+              "tied": 0
+            }
+          },
+          "zero": {
+            "mae": {
+              "delta": -7.811571468,
+              "improved": 9,
+              "limits": [
+                -19.5732320187,
+                0.9445560731
+              ],
+              "people": 13,
+              "tied": 0
+            }
+          }
+        },
+        "scale": {
+          "mean": {
+            "mae": {
+              "delta": -6.1754393287,
+              "improved": 8,
+              "limits": [
+                -14.9992282792,
+                1.0043756984
+              ],
+              "people": 13,
+              "tied": 0
+            }
+          },
+          "population": {
+            "mae": {
+              "delta": -2.8922996642,
+              "improved": 7,
+              "limits": [
+                -5.9102782773,
+                -0.3259775368
+              ],
+              "people": 13,
+              "tied": 0
+            }
+          },
+          "zero": {
+            "mae": {
+              "delta": -7.5582700939,
+              "improved": 10,
+              "limits": [
+                -18.6224012636,
+                0.8758695409
+              ],
+              "people": 13,
+              "tied": 0
+            }
+          }
+        }
+      },
+      "people": 13,
+      "trials": 136
+    },
+    "meals": 150,
+    "pairs": {
+      "metrics": {
+        "adaptive": {
+          "at120": 30.5962016985,
+          "at60": 35.9843798953,
+          "directionAgreement": 0.6703503716,
+          "level120": 19.0118090517,
+          "level60": 24.7166785079,
+          "levelMAE": 21.8642437798,
+          "mae": 33.2902907969,
+          "meanGapMAE": 30.0637128888
+        },
+        "mean": {
+          "at120": 31.46421395,
+          "at60": 37.649947913,
+          "directionAgreement": 0.5,
+          "level120": 23.8662235033,
+          "level60": 26.0700645545,
+          "levelMAE": 24.9681440289,
+          "mae": 34.5570809315,
+          "meanGapMAE": 31.7536640276
+        },
+        "population": {
+          "at120": 31.9570899869,
+          "at60": 38.5170002111,
+          "directionAgreement": 0.6551988564,
+          "level120": 20.2359292664,
+          "level60": 27.7832226548,
+          "levelMAE": 24.0095759606,
+          "mae": 35.237045099,
+          "meanGapMAE": 31.8848520702
+        },
+        "scale": {
+          "at120": 30.804283583,
+          "at60": 36.0811042536,
+          "directionAgreement": 0.6551988564,
+          "level120": 19.0200247406,
+          "level60": 24.7025695539,
+          "levelMAE": 21.8612971472,
+          "mae": 33.4426939183,
+          "meanGapMAE": 30.140608762
+        },
+        "zero": {
+          "at120": 31.46421395,
+          "at60": 37.649947913,
+          "directionAgreement": 0.5,
+          "level120": 22.7943080538,
+          "level60": 31.3775447369,
+          "levelMAE": 27.0859263954,
+          "mae": 34.5570809315,
+          "meanGapMAE": 31.7536640276
+        }
+      },
+      "minus": {
+        "adaptive": {
+          "mean": {
+            "levelMAE": {
+              "delta": -3.1039002491,
+              "improved": 9,
+              "limits": [
+                -6.7005441281,
+                0.1041979978
+              ],
+              "people": 11,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -1.2667901347,
+              "improved": 4,
+              "limits": [
+                -8.740952038,
+                4.7322917355
+              ],
+              "people": 11,
+              "tied": 0
+            }
+          },
+          "population": {
+            "levelMAE": {
+              "delta": -2.1453321808,
+              "improved": 4,
+              "limits": [
+                -4.9553046785,
+                0.0759436389
+              ],
+              "people": 11,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -1.9467543021,
+              "improved": 6,
+              "limits": [
+                -5.2282423082,
+                0.9232678257
+              ],
+              "people": 11,
+              "tied": 0
+            }
+          },
+          "scale": {
+            "levelMAE": {
+              "delta": 0.0029466326,
+              "improved": 5,
+              "limits": [
+                -0.168711142,
+                0.2365293147
+              ],
+              "people": 11,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -0.1524031214,
+              "improved": 6,
+              "limits": [
+                -0.4758689155,
+                0.1284604102
+              ],
+              "people": 11,
+              "tied": 0
+            }
+          },
+          "zero": {
+            "levelMAE": {
+              "delta": -5.2216826156,
+              "improved": 9,
+              "limits": [
+                -9.3030616402,
+                -0.8437884868
+              ],
+              "people": 11,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -1.2667901347,
+              "improved": 4,
+              "limits": [
+                -8.740952038,
+                4.7322917355
+              ],
+              "people": 11,
+              "tied": 0
+            }
+          }
+        },
+        "scale": {
+          "mean": {
+            "levelMAE": {
+              "delta": -3.1068468817,
+              "improved": 8,
+              "limits": [
+                -6.7320282174,
+                0.1633390069
+              ],
+              "people": 11,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -1.1143870133,
+              "improved": 4,
+              "limits": [
+                -8.7199673977,
+                5.1073578838
+              ],
+              "people": 11,
+              "tied": 0
+            }
+          },
+          "population": {
+            "levelMAE": {
+              "delta": -2.1482788134,
+              "improved": 4,
+              "limits": [
+                -4.8273516085,
+                -0.0251628412
+              ],
+              "people": 11,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -1.7943511808,
+              "improved": 6,
+              "limits": [
+                -4.7730584963,
+                0.8234709911
+              ],
+              "people": 11,
+              "tied": 0
+            }
+          },
+          "zero": {
+            "levelMAE": {
+              "delta": -5.2246292481,
+              "improved": 9,
+              "limits": [
+                -9.3060521521,
+                -0.7846297441
+              ],
+              "people": 11,
+              "tied": 0
+            },
+            "mae": {
+              "delta": -1.1143870133,
+              "improved": 4,
+              "limits": [
+                -8.7199673977,
+                5.1073578838
+              ],
+              "people": 11,
+              "tied": 0
+            }
+          }
+        }
+      },
+      "people": 11,
+      "trials": 123
+    },
+    "people": 14,
+    "records": 14
+  },
+  "protocol": "adfb5946fddcc5b4b69bba1b9ebd90151bfc15c6",
+  "times": [
+    60,
+    120
+  ],
+  "weightsFileDigest": "d3c798ed0696bd13b35aac618cf43c0e04e7c270358f73b9ca5b4bce5b04b41d"
+}

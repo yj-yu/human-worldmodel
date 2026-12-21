@@ -848,6 +848,8 @@ The drink model is restricted to an explicitly selected liquid. The default mixe
 
 [Glucose response and action differences](GLUCOSE_TRANSFER.md) restricts how readings update hidden transport. It uses a third visit from the same person to predict differences between two unseen visits.
 
+[Matched and mismatched meal histories](MEAL_MEMORY.md) uses earlier meals to update a personal response. Matching the person helped in the first test against another person's history. Predicting no difference was competitive.
+
 [Two unfamiliar foods](FOOD_TRANSFER.md) fits a minute-by-minute response to meal composition. Extra nutrient fields helped compare familiar meals. The advantage was absent after excluding the person and both foods. A secondary analysis fixes the number of training foods.
 
 [What to retain from a previous meal](MEAL_REPEATS.md) learns a shared response scale and food-specific residuals on two public CGM releases. On repeat tests, copying the old responses improved separate meal errors and worsened their difference.

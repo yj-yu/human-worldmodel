@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 822" width="1120" height="822" role="img" aria-labelledby="mmTitle mmDesc">
+<title id="mmTitle">Does the model need the right person’s earlier meals?</title>
+<desc id="mmDesc">After three meals in Brno, learning on the recipient reduced error relative to using another person’s history but failed to beat predicting no difference. Differences varied with the evaluation window.</desc>
+<rect width="1120" height="822" rx="14" fill="#fafcfe"/><g font-family="DejaVu Sans, sans-serif">
+<text x="34.00" y="45" fill="#142d41" font-size="28" font-weight="700" text-anchor="start">Does the model need the right person’s earlier meals?</text>
+<text x="34.00" y="77" fill="#52697c" font-size="16" font-weight="400" text-anchor="start">Error in predicting the difference between the next two meals   ·   Glucose change at 60 and 120 minutes</text>
+<path d="M34.00 99L1086.00 99" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="34.00" y="138" fill="#142d41" font-size="20" font-weight="700" text-anchor="start">A    Brno   /   Learn from meals 1–3 and predict meal 5 minus meal 4</text>
+<text x="34.00" y="169" fill="#52697c" font-size="15" font-weight="400" text-anchor="start">51 people, 56 recordings. Mean absolute error in mg/dL. Lower is better.</text>
+<path d="M320.00 207L320.00 374" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="320.00" y="197" fill="#52697c" font-size="14" font-weight="400" text-anchor="middle">18</text>
+<path d="M381.00 207L381.00 374" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="381.00" y="197" fill="#52697c" font-size="14" font-weight="400" text-anchor="middle">19</text>
+<path d="M442.00 207L442.00 374" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="442.00" y="197" fill="#52697c" font-size="14" font-weight="400" text-anchor="middle">20</text>
+<path d="M503.00 207L503.00 374" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="503.00" y="197" fill="#52697c" font-size="14" font-weight="400" text-anchor="middle">21</text>
+<path d="M564.00 207L564.00 374" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="564.00" y="197" fill="#52697c" font-size="14" font-weight="400" text-anchor="middle">22</text>
+<path d="M625.00 207L625.00 374" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="625.00" y="197" fill="#52697c" font-size="14" font-weight="400" text-anchor="middle">23</text>
+<path d="M686.00 207L686.00 374" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="686.00" y="197" fill="#52697c" font-size="14" font-weight="400" text-anchor="middle">24</text>
+<path d="M747.00 207L747.00 374" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="747.00" y="197" fill="#52697c" font-size="14" font-weight="400" text-anchor="middle">25</text>
+<path d="M808.00 207L808.00 374" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="808.00" y="197" fill="#52697c" font-size="14" font-weight="400" text-anchor="middle">26</text>
+<path d="M869.00 207L869.00 374" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="869.00" y="197" fill="#52697c" font-size="14" font-weight="400" text-anchor="middle">27</text>
+<text x="1082.00" y="197" fill="#52697c" font-size="14" font-weight="600" text-anchor="end">People improved¹</text>
+<text x="36.00" y="226" fill="#52697c" font-size="16" font-weight="600" text-anchor="start">Frozen population</text>
+<path d="M320.00 221L798.16 221" fill="none" stroke="#52697c" stroke-width="2.2"/>
+<circle cx="798.16" cy="221" r="6" fill="#52697c"/>
+<text x="813.16" y="226" fill="#52697c" font-size="16" font-weight="700" text-anchor="start">25.84</text>
+<text x="1082.00" y="226" fill="#52697c" font-size="15" font-weight="600" text-anchor="end">42 / 51</text>
+<text x="36.00" y="260" fill="#ac4612" font-size="16" font-weight="600" text-anchor="start">Another person</text>
+<path d="M320.00 255L559.10 255" fill="none" stroke="#ac4612" stroke-width="2.2"/>
+<circle cx="559.10" cy="255" r="6" fill="#ac4612"/>
+<text x="574.10" y="260" fill="#ac4612" font-size="16" font-weight="700" text-anchor="start">21.92</text>
+<text x="1082.00" y="260" fill="#ac4612" font-size="15" font-weight="600" text-anchor="end">33 / 51</text>
+<text x="36.00" y="294" fill="#7550ae" font-size="16" font-weight="600" text-anchor="start">Own history, scale only</text>
+<path d="M320.00 289L453.18 289" fill="none" stroke="#7550ae" stroke-width="2.2"/>
+<circle cx="453.18" cy="289" r="6" fill="#7550ae"/>
+<text x="468.18" y="294" fill="#7550ae" font-size="16" font-weight="700" text-anchor="start">20.18</text>
+<text x="1082.00" y="294" fill="#7550ae" font-size="15" font-weight="600" text-anchor="end">30 / 51</text>
+<text x="36.00" y="328" fill="#007267" font-size="16" font-weight="600" text-anchor="start">Own history, adaptive</text>
+<path d="M320.00 323L448.20 323" fill="none" stroke="#007267" stroke-width="2.2"/>
+<circle cx="448.20" cy="323" r="6" fill="#007267"/>
+<text x="463.20" y="328" fill="#007267" font-size="16" font-weight="700" text-anchor="start">20.10</text>
+<text x="1082.00" y="328" fill="#007267" font-size="15" font-weight="600" text-anchor="end">—</text>
+<text x="36.00" y="362" fill="#142d41" font-size="16" font-weight="600" text-anchor="start">Zero difference</text>
+<path d="M320.00 357L425.81 357" fill="none" stroke="#142d41" stroke-width="2.2"/>
+<circle cx="425.81" cy="357" r="6" fill="#142d41"/>
+<text x="440.81" y="362" fill="#142d41" font-size="16" font-weight="700" text-anchor="start">19.73</text>
+<text x="1082.00" y="362" fill="#142d41" font-size="15" font-weight="600" text-anchor="end">18 / 51</text>
+<text x="34.00" y="401" fill="#52697c" font-size="14" font-weight="400" text-anchor="start">¹ People with lower error using their own adaptive model than the method on this row.</text>
+<path d="M34.00 424L1086.00 424" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="34.00" y="463" fill="#142d41" font-size="20" font-weight="700" text-anchor="start">B    How much did matching the person help?</text>
+<text x="34.00" y="493" fill="#52697c" font-size="15" font-weight="400" text-anchor="start">Own minus other history for the adaptive model. Negative values favor matching.</text>
+<path d="M307.00 535L307.00 705" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="307.00" y="525" fill="#52697c" font-size="14" font-weight="400" text-anchor="middle">−8</text>
+<path d="M387.00 535L387.00 705" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="387.00" y="525" fill="#52697c" font-size="14" font-weight="400" text-anchor="middle">−6</text>
+<path d="M467.00 535L467.00 705" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="467.00" y="525" fill="#52697c" font-size="14" font-weight="400" text-anchor="middle">−4</text>
+<path d="M547.00 535L547.00 705" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="547.00" y="525" fill="#52697c" font-size="14" font-weight="400" text-anchor="middle">−2</text>
+<path d="M627.00 535L627.00 705" fill="none" stroke="#52697c" stroke-width="1.6"/>
+<text x="627.00" y="525" fill="#52697c" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<path d="M707.00 535L707.00 705" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="707.00" y="525" fill="#52697c" font-size="14" font-weight="400" text-anchor="middle">2</text>
+<path d="M787.00 535L787.00 705" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="787.00" y="525" fill="#52697c" font-size="14" font-weight="400" text-anchor="middle">4</text>
+<text x="1082.00" y="525" fill="#52697c" font-size="14" font-weight="600" text-anchor="end">Change   [interval]</text>
+<text x="34.00" y="557" fill="#142d41" font-size="16" font-weight="600" text-anchor="start">Brno · 3 meals²</text>
+<text x="192.00" y="557" fill="#52697c" font-size="15" font-weight="400" text-anchor="start">51 people</text>
+<path d="M502.06 552L599.33 552" fill="none" stroke="#007267" stroke-width="2.2"/>
+<path d="M502.06 546L502.06 558" fill="none" stroke="#007267" stroke-width="1.8"/>
+<path d="M599.33 546L599.33 558" fill="none" stroke="#007267" stroke-width="1.8"/>
+<circle cx="554.28" cy="552" r="6" fill="#007267"/>
+<text x="1082.00" y="557" fill="#007267" font-size="15" font-weight="600" text-anchor="end">−1.82   [−3.12, −0.69]</text>
+<text x="34.00" y="600" fill="#142d41" font-size="16" font-weight="600" text-anchor="start">Brno · 6 meals</text>
+<text x="192.00" y="600" fill="#52697c" font-size="15" font-weight="400" text-anchor="start">43 people</text>
+<path d="M562.57 595L686.51 595" fill="none" stroke="#7550ae" stroke-width="2.2"/>
+<path d="M562.57 589L562.57 601" fill="none" stroke="#7550ae" stroke-width="1.8"/>
+<path d="M686.51 589L686.51 601" fill="none" stroke="#7550ae" stroke-width="1.8"/>
+<circle cx="621.70" cy="595" r="6" fill="#7550ae"/>
+<text x="1082.00" y="600" fill="#7550ae" font-size="15" font-weight="600" text-anchor="end">−0.13   [−1.61, +1.49]</text>
+<text x="34.00" y="643" fill="#142d41" font-size="16" font-weight="600" text-anchor="start">Duke · 3 meals</text>
+<text x="192.00" y="643" fill="#52697c" font-size="15" font-weight="400" text-anchor="start">9 people</text>
+<path d="M345.92 638L685.54 638" fill="none" stroke="#7550ae" stroke-width="2.2"/>
+<path d="M345.92 632L345.92 644" fill="none" stroke="#7550ae" stroke-width="1.8"/>
+<path d="M685.54 632L685.54 644" fill="none" stroke="#7550ae" stroke-width="1.8"/>
+<circle cx="548.13" cy="638" r="6" fill="#7550ae"/>
+<text x="1082.00" y="643" fill="#7550ae" font-size="15" font-weight="600" text-anchor="end">−1.97   [−7.03, +1.46]</text>
+<text x="34.00" y="686" fill="#142d41" font-size="16" font-weight="600" text-anchor="start">Duke · 6 meals</text>
+<text x="192.00" y="686" fill="#52697c" font-size="15" font-weight="400" text-anchor="start">9 people</text>
+<path d="M327.33 681L776.70 681" fill="none" stroke="#7550ae" stroke-width="2.2"/>
+<path d="M327.33 675L327.33 687" fill="none" stroke="#7550ae" stroke-width="1.8"/>
+<path d="M776.70 675L776.70 687" fill="none" stroke="#7550ae" stroke-width="1.8"/>
+<circle cx="531.54" cy="681" r="6" fill="#7550ae"/>
+<text x="1082.00" y="686" fill="#7550ae" font-size="15" font-weight="600" text-anchor="end">−2.39   [−7.49, +3.74]</text>
+<text x="34.00" y="735" fill="#52697c" font-size="14" font-weight="400" text-anchor="start">² Primary comparison. Longer histories change which recordings and which target meals can be scored.</text>
+<path d="M34.00 756L1086.00 756" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="34.00" y="788" fill="#52697c" font-size="14" font-weight="400" text-anchor="start">Intervals show the middle 95% of recipient resamples with fixed models and donors. BUT CGM and BIG IDEAs Lab.</text>
+</g></svg>
