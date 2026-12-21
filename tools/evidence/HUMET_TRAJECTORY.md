@@ -57,6 +57,8 @@ There is a structural limit too. Add exactly the same new input to both modeled 
 
 ## What if the first actual measurement arrives?
 
+[Subsequent analysis of partial replacement and individual assays](HUMET_UPDATE.md)
+
 Keep the original onset memory and decaying traces. Replace only the three predicted one-hour levels by measured levels and reissue forecasts for hours 2, 3 and 4. Compare the same targets with and without that correction. We supplied measurements from the two respective visits to each separate model.
 
 | B − A error, hours 2 to 4 | Glucose (mg/dL) | Insulin (µU/mL) | Lactate (mg/dL) |
