@@ -1,0 +1,989 @@
+{
+  "plan": "9d15c401bdde3590c50a9d50b1b11d9050acfef5",
+  "fit": "da2ff0fce3ad4cdcec4da4fdd80c079cc1b262ad",
+  "source": "https://doi.org/10.18710/KRYLXN",
+  "convention": "follow-up minus first visit, glucose mg/dL, insulin assumed uIU/mL",
+  "quality": {
+    "rows": 67,
+    "attended": 28,
+    "complete": 23,
+    "unique": 22,
+    "homa_max_relative_error": [0.00271783, 0.0013245]
+  },
+  "primary": {
+    "own": 26.39853441,
+    "other": 30.42176706,
+    "advantage": 4.02323264,
+    "se": 1.39106996,
+    "interval": [1.13833012, 6.90813517],
+    "omit": [3.13810951, 4.52731674],
+    "level_mae": [45.41025885, 46.6918328],
+    "gap_mean": 1.87218065,
+    "correction_only": 3.95241109,
+    "permutation": {
+      "seed": 122122,
+      "reassignments": 99999,
+      "at_most": 73,
+      "tail": 0.00074,
+      "exact_mean": 30.2468439,
+      "exact_sd": 1.30728373,
+      "simulated_mean": 30.24596511,
+      "simulated_sd": 1.30934527
+    }
+  },
+  "sensitivity": {
+    "unique": {
+      "n": 22,
+      "primary": {
+        "own": 27.24149509,
+        "other": 31.31986414,
+        "advantage": 4.07836905,
+        "se": 1.45281993,
+        "interval": [1.0570646, 7.0996735],
+        "omit": [3.13376063, 4.60795382],
+        "level_mae": [47.05786235, 48.75466237],
+        "gap_mean": 1.74102883,
+        "correction_only": 4.04116153
+      }
+    },
+    "insulin_085": {
+      "n": 23,
+      "primary": {
+        "own": 26.38874172,
+        "other": 30.46439185,
+        "advantage": 4.07565014,
+        "se": 1.42993205,
+        "interval": [1.11015258, 7.04114769],
+        "omit": [3.18805078, 4.60639186],
+        "level_mae": [44.71015406, 46.2083797],
+        "gap_mean": 1.69344229,
+        "correction_only": 3.99870651
+      }
+    },
+    "insulin_115": {
+      "n": 23,
+      "primary": {
+        "own": 26.4083271,
+        "other": 30.38169215,
+        "advantage": 3.97336505,
+        "se": 1.35695148,
+        "interval": [1.15921992, 6.78751018],
+        "omit": [3.09096098, 4.45022354],
+        "level_mae": [46.11036363, 47.1752859],
+        "gap_mean": 2.05091901,
+        "correction_only": 3.90611567
+      }
+    }
+  },
+  "visits": {
+    "n": 23,
+    "mean_truth": [-0.70495826, -7.93486957],
+    "controls": {
+      "zero": {
+        "glucose": 30.15654783,
+        "insulin": 22.51104348
+      },
+      "start": {
+        "glucose": {
+          "own": 26.63175652,
+          "other": 32.67730767,
+          "advantage": 6.04555115,
+          "level_mae": [48.25047652, 48.09381913],
+          "gap_mean": 0.54830087
+        },
+        "insulin": {
+          "own": 22.21069565,
+          "other": 22.1841502,
+          "advantage": -0.02654545,
+          "level_mae": [41.97252174, 37.10095652],
+          "gap_mean": -2.55026087
+        }
+      },
+      "hour": {
+        "glucose": {
+          "own": 25.22184,
+          "other": 42.53960253,
+          "advantage": 17.31776253,
+          "level_mae": [32.74139478, 27.1017287],
+          "gap_mean": 0.0783287
+        },
+        "insulin": {
+          "own": 23.58608696,
+          "other": 36.6172253,
+          "advantage": 13.03113834,
+          "level_mae": [35.428, 25.17373913],
+          "gap_mean": -15.46252174
+        }
+      }
+    },
+    "models": {
+      "trajectory": {
+        "scores": {
+          "preserve": {
+            "glucose": {
+              "own": 30.05917872,
+              "other": 30.08044311,
+              "advantage": 0.02126439,
+              "level_mae": [54.71454989, 55.72399434],
+              "gap_mean": 0.44685559,
+              "correction_only": -0.0
+            },
+            "insulin": {
+              "own": 22.802525,
+              "other": 22.5936994,
+              "advantage": -0.20882559,
+              "level_mae": [43.30555272, 36.0534301],
+              "gap_mean": 0.403217,
+              "correction_only": 0.0
+            },
+            "negative": [0, 0]
+          },
+          "replace": {
+            "glucose": {
+              "own": 35.38994687,
+              "other": 35.35792266,
+              "advantage": -0.03202421,
+              "level_mae": [67.97137342, 68.8744778],
+              "gap_mean": -10.95439122,
+              "correction_only": 0.22272559
+            },
+            "insulin": {
+              "own": 21.63281678,
+              "other": 22.99612101,
+              "advantage": 1.36330423,
+              "level_mae": [39.49224058, 34.19941915],
+              "gap_mean": -4.26688364,
+              "correction_only": 1.54943996
+            },
+            "negative": [0, 16]
+          },
+          "correct": {
+            "glucose": {
+              "own": 26.39853441,
+              "other": 30.42176706,
+              "advantage": 4.02323264,
+              "se": 1.39106996,
+              "interval": [1.13833012, 6.90813517],
+              "omit": [3.13810951, 4.52731674],
+              "level_mae": [45.41025885, 46.6918328],
+              "gap_mean": 1.87218065,
+              "correction_only": 3.95241109,
+              "permutation": {
+                "seed": 122122,
+                "reassignments": 99999,
+                "at_most": 73,
+                "tail": 0.00074,
+                "exact_mean": 30.2468439,
+                "exact_sd": 1.30728373,
+                "simulated_mean": 30.24596511,
+                "simulated_sd": 1.30934527
+              }
+            },
+            "insulin": {
+              "own": 19.18809937,
+              "other": 22.71442901,
+              "advantage": 3.52632964,
+              "se": 1.4131717,
+              "interval": [0.59559091, 6.45706837],
+              "omit": [2.90679313, 4.34057085],
+              "level_mae": [33.75813416, 28.66694875],
+              "gap_mean": -1.83107048,
+              "correction_only": 3.81557792
+            },
+            "negative": [0, 0]
+          },
+          "diagonal": {
+            "glucose": {
+              "own": 26.31649383,
+              "other": 30.67859422,
+              "advantage": 4.36210039,
+              "level_mae": [43.61526097, 45.37520544],
+              "gap_mean": 0.87319346,
+              "correction_only": 4.32858708
+            },
+            "insulin": {
+              "own": 19.67551135,
+              "other": 22.44232697,
+              "advantage": 2.76681563,
+              "level_mae": [36.03408043, 31.26746939],
+              "gap_mean": -1.9295162,
+              "correction_only": 3.03979674
+            },
+            "negative": [0, 0]
+          }
+        },
+        "from_replace": {
+          "glucose": {
+            "mae_drop": 8.99141246,
+            "off_diagonal_drop": 4.9361556,
+            "alignment_change": 4.05525686
+          },
+          "insulin": {
+            "mae_drop": 2.4447174,
+            "off_diagonal_drop": 0.28169199,
+            "alignment_change": 2.16302541
+          }
+        },
+        "first_negative": [0, 2]
+      },
+      "hourly": {
+        "scores": {
+          "preserve": {
+            "glucose": {
+              "own": 30.05066197,
+              "other": 30.15301124,
+              "advantage": 0.10234927,
+              "level_mae": [54.16605949, 55.46106017],
+              "gap_mean": 0.03673816,
+              "correction_only": -0.0
+            },
+            "insulin": {
+              "own": 22.47297074,
+              "other": 22.4695836,
+              "advantage": -0.00338714,
+              "level_mae": [37.90941922, 32.20587209],
+              "gap_mean": -0.19003801,
+              "correction_only": -0.0
+            },
+            "negative": [0, 0]
+          },
+          "replace": {
+            "glucose": {
+              "own": 27.42365449,
+              "other": 30.40376241,
+              "advantage": 2.98010792,
+              "level_mae": [45.88528361, 48.00365936],
+              "gap_mean": 0.25611629,
+              "correction_only": 2.8467702
+            },
+            "insulin": {
+              "own": 18.1038652,
+              "other": 22.9553467,
+              "advantage": 4.85148151,
+              "level_mae": [29.85320602, 24.96771474],
+              "gap_mean": -4.11489531,
+              "correction_only": 4.8391582
+            },
+            "negative": [0, 0]
+          },
+          "correct": {
+            "glucose": {
+              "own": 26.66532244,
+              "other": 30.34169209,
+              "advantage": 3.67636965,
+              "level_mae": [45.40293581, 46.88053691],
+              "gap_mean": 1.25394998,
+              "correction_only": 3.53455729
+            },
+            "insulin": {
+              "own": 17.85666357,
+              "other": 23.81639663,
+              "advantage": 5.95973306,
+              "level_mae": [28.00387497, 22.30111727],
+              "gap_mean": -5.01183,
+              "correction_only": 5.94480161
+            },
+            "negative": [0, 0]
+          },
+          "diagonal": {
+            "glucose": {
+              "own": 26.60545471,
+              "other": 30.68393879,
+              "advantage": 4.07848408,
+              "level_mae": [43.17159948, 45.38446577],
+              "gap_mean": 0.02612636,
+              "correction_only": 3.93336944
+            },
+            "insulin": {
+              "own": 17.87063149,
+              "other": 23.68319776,
+              "advantage": 5.81256627,
+              "level_mae": [28.57614202, 22.97356281],
+              "gap_mean": -5.0111162,
+              "correction_only": 5.79915309
+            },
+            "negative": [0, 0]
+          }
+        },
+        "from_replace": {
+          "glucose": {
+            "mae_drop": 0.75833205,
+            "off_diagonal_drop": 0.06207032,
+            "alignment_change": 0.69626173
+          },
+          "insulin": {
+            "mae_drop": 0.24720163,
+            "off_diagonal_drop": -0.86104993,
+            "alignment_change": 1.10825156
+          }
+        },
+        "first_negative": [0, 0]
+      },
+      "restart": {
+        "scores": {
+          "preserve": {
+            "glucose": {
+              "own": 30.11337737,
+              "other": 30.16846917,
+              "advantage": 0.0550918,
+              "level_mae": [54.13761601, 55.46212132],
+              "gap_mean": -0.0438198,
+              "correction_only": 0.0
+            },
+            "insulin": {
+              "own": 22.45551334,
+              "other": 22.46190441,
+              "advantage": 0.00639107,
+              "level_mae": [37.6354274, 32.05261005],
+              "gap_mean": -0.22731792,
+              "correction_only": -0.0
+            },
+            "negative": [0, 0]
+          },
+          "replace": {
+            "glucose": {
+              "own": 28.0448731,
+              "other": 30.55943832,
+              "advantage": 2.51456522,
+              "level_mae": [46.22451066, 48.63208893],
+              "gap_mean": -0.79249827,
+              "correction_only": 2.44585645
+            },
+            "insulin": {
+              "own": 18.01668951,
+              "other": 22.98736732,
+              "advantage": 4.9706778,
+              "level_mae": [30.42943343, 25.473692],
+              "gap_mean": -4.49993592,
+              "correction_only": 4.95625207
+            },
+            "negative": [0, 0]
+          },
+          "correct": {
+            "glucose": {
+              "own": 26.67628888,
+              "other": 30.30216944,
+              "advantage": 3.62588057,
+              "level_mae": [45.64809236, 47.01847652],
+              "gap_mean": 1.3940587,
+              "correction_only": 3.55086748
+            },
+            "insulin": {
+              "own": 17.90448525,
+              "other": 23.56981846,
+              "advantage": 5.66533321,
+              "level_mae": [28.32219215, 22.7508868],
+              "gap_mean": -4.77575031,
+              "correction_only": 5.65034706
+            },
+            "negative": [0, 0]
+          },
+          "diagonal": {
+            "glucose": {
+              "own": 26.59743615,
+              "other": 30.69416116,
+              "advantage": 4.09672501,
+              "level_mae": [43.04802809, 45.27523769],
+              "gap_mean": -0.01304678,
+              "correction_only": 4.01963727
+            },
+            "insulin": {
+              "own": 17.91127641,
+              "other": 23.49724951,
+              "advantage": 5.5859731,
+              "level_mae": [28.65129148, 23.13877048],
+              "gap_mean": -4.77692526,
+              "correction_only": 5.57113932
+            },
+            "negative": [0, 0]
+          }
+        },
+        "from_replace": {
+          "glucose": {
+            "mae_drop": 1.36858423,
+            "off_diagonal_drop": 0.25726888,
+            "alignment_change": 1.11131535
+          },
+          "insulin": {
+            "mae_drop": 0.11220426,
+            "off_diagonal_drop": -0.58245115,
+            "alignment_change": 0.69465541
+          }
+        },
+        "first_negative": [0, 0]
+      }
+    }
+  },
+  "earlier": {
+    "High Pro_lunch_breakfast": {
+      "n": 11,
+      "zero": {
+        "glucose": 12.09090909,
+        "insulin": 15.27272727
+      },
+      "from_replace": {
+        "glucose": {
+          "mae_drop": 5.68069611,
+          "off_diagonal_drop": 6.01218644,
+          "alignment_change": -0.33149032
+        },
+        "insulin": {
+          "mae_drop": 0.39566397,
+          "off_diagonal_drop": 0.9127588,
+          "alignment_change": -0.51709483
+        }
+      },
+      "replace": {
+        "glucose": {
+          "own": 16.94066685,
+          "other": 18.22049888,
+          "advantage": 1.27983202,
+          "level_mae": [30.02480669, 19.19103476],
+          "gap_mean": -5.94471062,
+          "correction_only": 1.30509487
+        },
+        "insulin": {
+          "own": 16.91608365,
+          "other": 17.95401169,
+          "advantage": 1.03792804,
+          "level_mae": [11.52606209, 10.58239276],
+          "gap_mean": -3.19580922,
+          "correction_only": 0.87604936
+        },
+        "negative": [0, 0]
+      },
+      "correct": {
+        "glucose": {
+          "own": 11.25997074,
+          "other": 12.20831244,
+          "advantage": 0.9483417,
+          "level_mae": [16.20042745, 7.25667104],
+          "gap_mean": 0.17291567,
+          "correction_only": 1.18982213
+        },
+        "insulin": {
+          "own": 16.52041968,
+          "other": 17.04125289,
+          "advantage": 0.52083321,
+          "level_mae": [6.42779236, 17.47701386],
+          "gap_mean": -2.19060424,
+          "correction_only": 0.38967391
+        },
+        "negative": [0, 0]
+      }
+    },
+    "High Pro_dinner_lunch": {
+      "n": 11,
+      "zero": {
+        "glucose": 9.81818182,
+        "insulin": 11.81818182
+      },
+      "from_replace": {
+        "glucose": {
+          "mae_drop": 3.59185114,
+          "off_diagonal_drop": 4.47398426,
+          "alignment_change": -0.88213312
+        },
+        "insulin": {
+          "mae_drop": -2.23473074,
+          "off_diagonal_drop": 0.84582802,
+          "alignment_change": -3.08055876
+        }
+      },
+      "replace": {
+        "glucose": {
+          "own": 12.38332983,
+          "other": 13.72468224,
+          "advantage": 1.34135241,
+          "level_mae": [19.19103476, 17.674262],
+          "gap_mean": -0.11549178,
+          "correction_only": 1.31955141
+        },
+        "insulin": {
+          "own": 7.53122087,
+          "other": 13.22653984,
+          "advantage": 5.69531897,
+          "level_mae": [10.58239276, 14.84186454],
+          "gap_mean": 0.78700096,
+          "correction_only": 5.65104969
+        },
+        "negative": [0, 0]
+      },
+      "correct": {
+        "glucose": {
+          "own": 8.79147869,
+          "other": 9.25069798,
+          "advantage": 0.45921929,
+          "level_mae": [7.25667104, 12.12344519],
+          "gap_mean": -1.04043729,
+          "correction_only": 0.68046457
+        },
+        "insulin": {
+          "own": 9.76595161,
+          "other": 12.38071182,
+          "advantage": 2.61476021,
+          "level_mae": [17.47701386, 23.40873065],
+          "gap_mean": -0.99838305,
+          "correction_only": 2.55626452
+        },
+        "negative": [0, 0]
+      }
+    },
+    "Standard_lunch_breakfast": {
+      "n": 9,
+      "zero": {
+        "glucose": 13.77777778,
+        "insulin": 16.22222222
+      },
+      "from_replace": {
+        "glucose": {
+          "mae_drop": 11.71280925,
+          "off_diagonal_drop": 14.81062384,
+          "alignment_change": -3.09781459
+        },
+        "insulin": {
+          "mae_drop": 3.23885632,
+          "off_diagonal_drop": 2.95552716,
+          "alignment_change": 0.28332916
+        }
+      },
+      "replace": {
+        "glucose": {
+          "own": 24.66663335,
+          "other": 29.96738901,
+          "advantage": 5.30075566,
+          "level_mae": [40.21566514, 21.30028988],
+          "gap_mean": -18.89014472,
+          "correction_only": 5.41106388
+        },
+        "insulin": {
+          "own": 15.05453931,
+          "other": 20.36766252,
+          "advantage": 5.31312321,
+          "level_mae": [22.43973353, 27.6900957],
+          "gap_mean": -8.80557027,
+          "correction_only": 5.02495683
+        },
+        "negative": [0, 1]
+      },
+      "correct": {
+        "glucose": {
+          "own": 12.9538241,
+          "other": 15.15676516,
+          "advantage": 2.20294106,
+          "level_mae": [18.21997005, 15.74380123],
+          "gap_mean": -0.64939974,
+          "correction_only": 2.882135
+        },
+        "insulin": {
+          "own": 11.81568299,
+          "other": 17.41213536,
+          "advantage": 5.59645237,
+          "level_mae": [21.96815956, 28.65179937],
+          "gap_mean": -6.24802196,
+          "correction_only": 5.1990728
+        },
+        "negative": [0, 0]
+      }
+    },
+    "Standard_dinner_lunch": {
+      "n": 6,
+      "zero": {
+        "glucose": 7.33333333,
+        "insulin": 9.33333333
+      },
+      "from_replace": {
+        "glucose": {
+          "mae_drop": 13.51742466,
+          "off_diagonal_drop": 7.36442962,
+          "alignment_change": 6.15299504
+        },
+        "insulin": {
+          "mae_drop": 5.81167936,
+          "off_diagonal_drop": 5.14019605,
+          "alignment_change": 0.67148331
+        }
+      },
+      "replace": {
+        "glucose": {
+          "own": 20.47117809,
+          "other": 16.03569826,
+          "advantage": -4.43547983,
+          "level_mae": [21.48651595, 15.06780822],
+          "gap_mean": -1.28177444,
+          "correction_only": -4.30058117
+        },
+        "insulin": {
+          "own": 16.11052823,
+          "other": 14.70612401,
+          "advantage": -1.40440422,
+          "level_mae": [30.43164534, 16.39089289],
+          "gap_mean": -1.42877595,
+          "correction_only": -1.1715096
+        },
+        "negative": [0, 0]
+      },
+      "correct": {
+        "glucose": {
+          "own": 6.95375343,
+          "other": 8.67126864,
+          "advantage": 1.71751521,
+          "level_mae": [17.858119, 19.17616214],
+          "gap_mean": 0.25372307,
+          "correction_only": 2.19815368
+        },
+        "insulin": {
+          "own": 10.29884887,
+          "other": 9.56592796,
+          "advantage": -0.73292091,
+          "level_mae": [26.1718233, 19.27587185],
+          "gap_mean": -0.4083447,
+          "correction_only": -0.87818301
+        },
+        "negative": [0, 0]
+      }
+    },
+    "High CHO_lunch_breakfast": {
+      "n": 9,
+      "zero": {
+        "glucose": 12.11111111,
+        "insulin": 27.33333333
+      },
+      "from_replace": {
+        "glucose": {
+          "mae_drop": 20.42315197,
+          "off_diagonal_drop": 16.89279688,
+          "alignment_change": 3.53035509
+        },
+        "insulin": {
+          "mae_drop": -4.248073,
+          "off_diagonal_drop": 1.86313862,
+          "alignment_change": -6.11121163
+        }
+      },
+      "replace": {
+        "glucose": {
+          "own": 32.02060842,
+          "other": 29.23834462,
+          "advantage": -2.7822638,
+          "level_mae": [26.55029286, 27.85031606],
+          "gap_mean": -13.47571257,
+          "correction_only": -3.2539336
+        },
+        "insulin": {
+          "own": 17.68110543,
+          "other": 29.23031415,
+          "advantage": 11.54920872,
+          "level_mae": [35.35835095, 34.92991674],
+          "gap_mean": -7.15788803,
+          "correction_only": 11.59761022
+        },
+        "negative": [0, 0]
+      },
+      "correct": {
+        "glucose": {
+          "own": 11.59745645,
+          "other": 12.34554773,
+          "advantage": 0.74809128,
+          "level_mae": [10.4164647, 15.46003124],
+          "gap_mean": -0.27236766,
+          "correction_only": 2.0143799
+        },
+        "insulin": {
+          "own": 21.92917844,
+          "other": 27.36717553,
+          "advantage": 5.4379971,
+          "level_mae": [43.8529682, 39.74043002],
+          "gap_mean": -4.5282254,
+          "correction_only": 5.46693695
+        },
+        "negative": [0, 0]
+      }
+    },
+    "High CHO_dinner_lunch": {
+      "n": 10,
+      "zero": {
+        "glucose": 15.7,
+        "insulin": 13.4
+      },
+      "from_replace": {
+        "glucose": {
+          "mae_drop": 5.55195081,
+          "off_diagonal_drop": 5.31994263,
+          "alignment_change": 0.23200818
+        },
+        "insulin": {
+          "mae_drop": -0.76706212,
+          "off_diagonal_drop": 1.23642712,
+          "alignment_change": -2.00348923
+        }
+      },
+      "replace": {
+        "glucose": {
+          "own": 23.44219806,
+          "other": 20.88045461,
+          "advantage": -2.56174345,
+          "level_mae": [27.97130646, 23.69424769],
+          "gap_mean": 2.02714501,
+          "correction_only": -2.26775382
+        },
+        "insulin": {
+          "own": 13.33664514,
+          "other": 15.73271538,
+          "advantage": 2.39607025,
+          "level_mae": [39.57729461, 44.32804173],
+          "gap_mean": -0.04381778,
+          "correction_only": 2.63727445
+        },
+        "negative": [0, 0]
+      },
+      "correct": {
+        "glucose": {
+          "own": 17.89024725,
+          "other": 15.56051198,
+          "advantage": -2.32973527,
+          "level_mae": [17.4274812, 23.10958541],
+          "gap_mean": 0.65900829,
+          "correction_only": -1.92785838
+        },
+        "insulin": {
+          "own": 14.10370725,
+          "other": 14.49628827,
+          "advantage": 0.39258101,
+          "level_mae": [43.65231875, 49.30622356],
+          "gap_mean": 1.24576621,
+          "correction_only": 0.70780473
+        },
+        "negative": [0, 0]
+      }
+    },
+    "High Fat_lunch_breakfast": {
+      "n": 6,
+      "zero": {
+        "glucose": 19.0,
+        "insulin": 15.33333333
+      },
+      "from_replace": {
+        "glucose": {
+          "mae_drop": 5.98748175,
+          "off_diagonal_drop": 12.42514952,
+          "alignment_change": -6.43766777
+        },
+        "insulin": {
+          "mae_drop": 0.78405994,
+          "off_diagonal_drop": 2.80060407,
+          "alignment_change": -2.01654413
+        }
+      },
+      "replace": {
+        "glucose": {
+          "own": 23.86023766,
+          "other": 30.04253545,
+          "advantage": 6.18229779,
+          "level_mae": [22.95562567, 16.75583466],
+          "gap_mean": -14.86023766,
+          "correction_only": 5.81351086
+        },
+        "insulin": {
+          "own": 18.45174369,
+          "other": 18.58830516,
+          "advantage": 0.13656147,
+          "level_mae": [12.40811017, 10.23892316],
+          "gap_mean": -9.60675681,
+          "correction_only": -0.03517722
+        },
+        "negative": [0, 0]
+      },
+      "correct": {
+        "glucose": {
+          "own": 17.87275591,
+          "other": 17.61738593,
+          "advantage": -0.25536997,
+          "level_mae": [17.98393584, 15.82873441],
+          "gap_mean": 2.17362178,
+          "correction_only": -0.4689834
+        },
+        "insulin": {
+          "own": 17.66768374,
+          "other": 15.78770108,
+          "advantage": -1.87998266,
+          "level_mae": [12.04796199, 11.33945927],
+          "gap_mean": -3.00316576,
+          "correction_only": -2.02136348
+        },
+        "negative": [0, 0]
+      }
+    },
+    "High Fat_dinner_lunch": {
+      "n": 9,
+      "zero": {
+        "glucose": 11.77777778,
+        "insulin": 16.22222222
+      },
+      "from_replace": {
+        "glucose": {
+          "mae_drop": 6.99477154,
+          "off_diagonal_drop": 3.99031844,
+          "alignment_change": 3.0044531
+        },
+        "insulin": {
+          "mae_drop": 1.90691527,
+          "off_diagonal_drop": 1.04642896,
+          "alignment_change": 0.86048631
+        }
+      },
+      "replace": {
+        "glucose": {
+          "own": 18.40387774,
+          "other": 15.7470132,
+          "advantage": -2.65686453,
+          "level_mae": [20.02839684, 19.57582303],
+          "gap_mean": -0.06340246,
+          "correction_only": -2.22215435
+        },
+        "insulin": {
+          "own": 19.14311005,
+          "other": 17.49634534,
+          "advantage": -1.64676471,
+          "level_mae": [11.45365447, 14.37525435],
+          "gap_mean": -0.23585174,
+          "correction_only": -1.76397391
+        },
+        "negative": [0, 0]
+      },
+      "correct": {
+        "glucose": {
+          "own": 11.4091062,
+          "other": 11.75669477,
+          "advantage": 0.34758857,
+          "level_mae": [15.27299319, 12.46106198],
+          "gap_mean": 0.17911188,
+          "correction_only": 0.86820509
+        },
+        "insulin": {
+          "own": 17.23619478,
+          "other": 16.44991638,
+          "advantage": -0.7862784,
+          "level_mae": [12.54130504, 13.78725709],
+          "gap_mean": -0.39340158,
+          "correction_only": -0.91331372
+        },
+        "negative": [0, 0]
+      }
+    },
+    "BE-BR": {
+      "n": 12,
+      "zero": {
+        "glucose": 29.25351291,
+        "insulin": 8.31867957
+      },
+      "from_replace": {
+        "glucose": {
+          "mae_drop": 0.22384631,
+          "off_diagonal_drop": -1.33025405,
+          "alignment_change": 1.55410036
+        },
+        "insulin": {
+          "mae_drop": -0.14800847,
+          "off_diagonal_drop": 0.01072326,
+          "alignment_change": -0.15873173
+        }
+      },
+      "replace": {
+        "glucose": {
+          "own": 30.3565878,
+          "other": 28.46512698,
+          "advantage": -1.89146083,
+          "level_mae": [29.86525138, 31.86708929],
+          "gap_mean": -4.40639988,
+          "correction_only": -2.21487073
+        },
+        "insulin": {
+          "own": 8.21817857,
+          "other": 8.35045472,
+          "advantage": 0.13227614,
+          "level_mae": [11.47013001, 6.29310677],
+          "gap_mean": -0.100501,
+          "correction_only": 0.18681561
+        },
+        "negative": [0, 19]
+      },
+      "correct": {
+        "glucose": {
+          "own": 30.13274149,
+          "other": 29.79538102,
+          "advantage": -0.33736046,
+          "level_mae": [17.86015352, 19.79312376],
+          "gap_mean": 1.63699632,
+          "correction_only": -0.55969349
+        },
+        "insulin": {
+          "own": 8.36618704,
+          "other": 8.33973146,
+          "advantage": -0.02645559,
+          "level_mae": [8.97747624, 7.30202363],
+          "gap_mean": -1.07280815,
+          "correction_only": -0.04693777
+        },
+        "negative": [0, 0]
+      }
+    },
+    "R-H": {
+      "n": 16,
+      "zero": {
+        "glucose": 17.0923005,
+        "insulin": 8.1349375
+      },
+      "from_replace": {
+        "glucose": {
+          "mae_drop": 9.98947948,
+          "off_diagonal_drop": 1.79858888,
+          "alignment_change": 8.1908906
+        },
+        "insulin": {
+          "mae_drop": -0.25367134,
+          "off_diagonal_drop": 0.27766868,
+          "alignment_change": -0.53134002
+        }
+      },
+      "replace": {
+        "glucose": {
+          "own": 26.8180967,
+          "other": 19.52326391,
+          "advantage": -7.29483279,
+          "level_mae": [35.22008156, 30.97377307],
+          "gap_mean": 2.10106249,
+          "correction_only": -7.0843909
+        },
+        "insulin": {
+          "own": 8.31367289,
+          "other": 9.07467538,
+          "advantage": 0.76100249,
+          "level_mae": [22.72926534, 24.66599571],
+          "gap_mean": 1.37369215,
+          "correction_only": 0.76148258
+        },
+        "negative": [0, 16]
+      },
+      "correct": {
+        "glucose": {
+          "own": 16.82861722,
+          "other": 17.72467503,
+          "advantage": 0.89605781,
+          "level_mae": [17.33898313, 17.56118715],
+          "gap_mean": -1.19293465,
+          "correction_only": 1.54262706
+        },
+        "insulin": {
+          "own": 8.56734423,
+          "other": 8.7970067,
+          "advantage": 0.22966247,
+          "level_mae": [10.78556151, 13.41278074],
+          "gap_mean": -0.3666641,
+          "correction_only": 0.32217329
+        },
+        "negative": [0, 0]
+      }
+    }
+  }
+}
