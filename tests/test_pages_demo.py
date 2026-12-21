@@ -7171,3 +7171,73 @@ def test_meal_clock_edits_shift_a_real_model_without_changing_the_world(staged_p
     page.keyboard.press("Escape")
     page.wait_for_url("**#world")
     assert page.inner_text("#w-events") == before
+
+
+def test_live_forecasts_share_the_body_clock_and_the_large_chart(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base + "#world", wait_until="domcontentloaded")
+    page.wait_for_selector("#wo-offset")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def tap(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    assert page.get_attribute("#w-outlook", "data-at") == "45"
+    assert page.input_value("#wo-offset") == "30"
+    assert page.inner_text("#wo-reading0") == "104.0"
+    assert page.inner_text("#wo-other0") == "104.1"
+    assert "75분" in page.inner_text("#wo-basis")
+    page.press("#wo-offset", "ArrowRight")
+    assert page.input_value("#wo-offset") == "35"
+    assert "09:20" in page.inner_text("#wo-at")
+    tap("look-120")
+    page.click("#wo-options summary")
+    plain = page.inner_text("#wo-reading0")
+    page.select_option("#wo-mode", "A")
+    assert plain == page.inner_text("#wo-reading0")
+    assert page.inner_text("#wo-other0") != ""
+    vals = [
+        (page.inner_text(f"#wo-reading{j}"), page.inner_text(f"#wo-other{j}"))
+        for j in range(2)
+    ]
+    tap("look-lab")
+    page.wait_for_selector("#pp-minute")
+    assert (
+        page.input_value("#pp-minute") == "120"
+        and page.input_value("#pp-policy") == "A"
+    )
+    for j, (a, b) in enumerate(vals):
+        read = page.inner_text(f"#pp-value-{j}")
+        assert f"A {a}" in read and f"B {b}" in read
+    page.keyboard.press("Escape")
+    assert (
+        page.inner_text("#w-now") == "08:45" and page.inner_text("#w-events") == before
+    )
+    tap("look-start")
+    assert page.inner_text("#w-now") == "08:00"
+    assert page.inner_text("#wo-reading0") != plain
+    page.fill("#w-prompt", "초코파이 한상자 먹고 한시간 뒤 소변")
+    tap("apply")
+    page.wait_for_function(
+        "document.querySelector('#wo-alert').textContent.includes('식사량')"
+    )
+    assert "배뇨" in page.inner_text("#wo-alert")
+    assert "300 → 150" in page.inner_text("#wo-notes")
+    assert page.get_attribute("#w-outlook", "data-at") == "80"
+    tap("locale")
+    page.wait_for_function(
+        "document.querySelector('#wo-basis').textContent.includes('history')"
+    )
+    assert (
+        page.input_value("#wo-mode") == "A" and page.input_value("#wo-offset") == "120"
+    )
+    page.set_viewport_size({"width": 320, "height": 640})
+    tap("tab-results")
+    assert page.evaluate(
+        """()=>[...document.querySelectorAll('#w-outlook,.wo-head,.w-right')].every(el=>el.clientWidth>=el.scrollWidth-1&&el.clientWidth>0)"""
+    )

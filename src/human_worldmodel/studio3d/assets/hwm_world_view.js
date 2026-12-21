@@ -421,7 +421,7 @@
     const eventName = (k) => (k === 'water' ? t('물', 'Water') : name(k));
     const eUnit = (k) => (k === 'sleep' ? t('시간', 'h') : D.events[k].unit);
     const info = (key) => t(...notes[key]);
-    const at = (start, n) => clock(start + n) + (start + n >= 1440 ? ' +1' : '');
+    const at = (start, n) => clock(start + n) + (start + n >= 1440 ? ' +' + Math.floor((start + n) / 1440) : '');
     const eventLine = (e) =>
       (e.items ? root.HWMStudio.Foods.describe(e.items, t) + ' · ' + t('탄수화물 ', 'carbs ') : '') +
       (e.kind === 'wind'

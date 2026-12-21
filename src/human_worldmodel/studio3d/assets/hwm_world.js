@@ -382,11 +382,12 @@
         ${btn('peak', t('가장 높은 시점', 'Peak value'), t('최고', 'Peak') + ' <b>' + value(k, current.data[k][peak]) + '</b> ' + l.at(base.start, peak), 'w-peak')}
       </div>
       </div>
+      ${big ? '' : S.WorldOutlook.markup(l)}
       ${['glucose', 'insulin', 'gut', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('pathway-lab', t('포도당의 이동 (F)', 'Glucose pathways (F)'), icon('pulse', 16) + '<span>' + t('포도당 경로', 'Glucose pathways') + '</span><b>' + t('식사 → 요당', 'Meal → urine') + '</b>' + icon('more', 14), 'w-lv-open w-path-open') : ''}
       ${['water', 'retained', 'diuresis', 'sweat'].includes(k) ? btn('water-lab', t('신장과 방광 (R)', 'Kidneys and bladder (R)'), icon('water', 16) + '<span>' + t('신장과 방광', 'Urinary tract') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${k === 'pressure' ? btn('sleep-lab', t('수면과 뇌파 (N)', 'Sleep and EEG (N)'), icon('sleep', 16) + '<span>' + t('수면과 뇌파', 'Sleep and EEG') + '</span><b>' + t('두피 전극', 'Scalp EEG') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['gut', 'glucose', 'insulin'].includes(k) ? btn('gastric-lab', t('위장 운동과 소화 과정 (D)', 'Digestion and gastric motion (D)'), icon('stomach', 16) + '<span>' + t('위와 소화', 'Digestion') + '</span><b>' + t('3D 절개', '3D cutaway') + '</b>' + icon('more', 14), 'w-lv-open w-gastric-link') : ''}
-      ${['glucose', 'hr'].includes(k) ? btn('rollout-lab', t('2시간 예측 · 혈당과 심박 (P)', 'Two-hour glucose and pulse forecast (P)'), icon('fork', 16) + '<span>' + t('2시간 예측', '2 h forecast') + '</span><b>' + t('혈당 · 심박', 'Glucose · HR') + '</b>' + icon('more', 14), 'w-lv-open w-roll-open') : ''}
+      ${big && ['glucose', 'hr'].includes(k) ? btn('rollout-lab', t('2시간 예측 · 혈당과 심박 (P)', 'Two-hour glucose and pulse forecast (P)'), icon('fork', 16) + '<span>' + t('2시간 예측', '2 h forecast') + '</span><b>' + t('혈당 · 심박', 'Glucose · HR') + '</b>' + icon('more', 14), 'w-lv-open w-roll-open') : ''}
       ${k === 'glucose' ? btn('sensor-lab', t('식후 센서 예측 (O)', 'Meal sensor forecast (O)'), icon('chart', 16) + '<span>' + t('센서 예측', 'Sensor forecast') + '</span><b>' + t('60·120분', '60 · 120 min') + '</b>' + icon('more', 14), 'w-lv-open w-meal-sensor') : ''}
       ${['glucose', 'insulin'].includes(k) ? btn('prior-lab', t('검사 기억과 두 방문 비교 (Shift+M)', 'Paired visits (Shift+M)'), icon('clock', 16) + '<span>' + t('검사 기억', 'Visit memory') + '</span><b>' + t('두 방문', 'Paired tests') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin'].includes(k) ? btn('challenge-lab', t('혈당 곡선과 이자섬 (Shift+O)', 'Glucose curve and islet (Shift+O)'), icon('lens', 16) + '<span>' + t('이자섬 3D', '3D islet') + '</span><b>' + t('혈당 곡선', 'Glucose curve') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
@@ -656,6 +657,7 @@
     const t = (ko, en) => st.l.t(ko, en);
     let stage,
       issued,
+      outlook,
       panels,
       environment,
       toastTimer = 0,
@@ -899,6 +901,7 @@
       fitCharts();
       V.updateCursors(host, st.l, current, m);
       issued?.update();
+      outlook?.update();
       panels?.refresh();
     }
     function setTime(m, fromPlay = false) {
@@ -2031,6 +2034,7 @@
     }
     function command(k, node) {
       if (updateTimer) compute(false, true);
+      if (k.startsWith('look-')) return outlook.command(k);
       if (k === 'sequence') {
         play(false);
         if (st.sequence) k = 'sequence-stop';
@@ -2216,6 +2220,7 @@
           st.scrubbingChart = false;
         }
       } else if (el.closest('#w-dialog')) panels.input(el);
+      else if (el.closest('#w-outlook')) outlook.input(el);
       else if (el.closest('.w-event')) onEdit(el);
       else if (el === $('prompt')) message('');
       else {
@@ -2386,11 +2391,19 @@
       st.l = V.strings(document.documentElement.lang === 'ko');
       host.innerHTML = V.markup(st.l);
       host.lang = st.l.ko ? 'ko' : 'en';
+      outlook = S.WorldOutlook.create(host, st, {
+        setTime,
+        preferences: outlook?.preferences(),
+        full: (request) => panels.open('rollout-lab', request),
+      });
       issued = S.IssuedView.create(host, st, {
         play,
         setTime,
         metric,
-        focus: () => $('surface').focus({ preventScroll: true }),
+        focus: () => {
+          outlook.update();
+          $('surface').focus({ preventScroll: true });
+        },
       });
       panels = S.WorldPanels.create(host, st, {
         pack,

@@ -243,8 +243,10 @@
     const at = request.preview?.at ?? st.minute;
     const history = source.events.map((_, i) => st.assumed[i] || []);
     let trial = request.preview ?? null;
-    let policy = trial ? 'F' : 'H',
-      minute = trial ? Math.max(5, Math.min(120, Math.round((request.tick - at) / 5) * 5)) : 60;
+    let policy = trial ? 'F' : S.WorldOutlook.subset(request.disclosure),
+      minute = trial
+        ? Math.max(5, Math.min(120, Math.round((request.tick - at) / 5) * 5))
+        : S.WorldOutlook.target(request.lead ?? 60);
     let learned = null;
     let rows = null,
       result = null,

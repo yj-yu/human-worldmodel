@@ -249,3 +249,37 @@ for (const source of ['survey', 'early', 'development']) {
   }
 }
 check.equal(RolloutData.research.cues.italy, undefined);
+
+// The two small traces on the body surface must come from the full lab,
+// never from a slice of the mechanistic trajectory after the issue time.
+require('../src/human_worldmodel/studio3d/assets/hwm_world_outlook.js');
+const {WorldOutlook: live} = globalThis.HWMStudio;
+for(const start of [0,1,17,25,71,120,233,355,360]){
+  const guarded={...run,data:Object.fromEntries(['glucose','hr'].map(key=>[key,new Proxy(run.data[key],{
+    get(data,i){
+      if(typeof i==='string' && /^\d+$/.test(i))check.ok(+i<start,'future data read');
+      return data[i];
+    }
+  })]))};
+  for(const mode of ['H','A','M','T']){
+    const online=live.predict(guarded,start,mode);
+    const lab=L.compare(run,start,{mode});
+    check.deepEqual(online.a,lab.a);
+    check.deepEqual(online.b,lab.b);
+    check.equal(online.held,Math.max(0,120-start));
+    check.equal(online.policy,mode);
+    check.equal(online.at,start);
+    check.deepEqual(online.ignored,lab.log.ignored);
+    check.deepEqual(online.clipped,lab.log.clipped);
+    check.deepEqual(online.outside,L.outsideChannels(lab.a,lab.b));
+  }
+}
+for(const v of [0,12,undefined,NaN,Infinity,130,-5,'10'])check.equal(live.target(v),30);
+for(const v of [5,35,60,80,120])check.equal(live.target(v),v);
+for(const k of [null,undefined,'F',{},''])check.equal(live.subset(k),'H');
+const outMeal=live.predict({...run,events:[e('meal',40,{amount:300,fat:84,protein:24})]},25,'T');
+const outEmpty=live.predict({...run,events:[]},25,'T');
+check.ok(outMeal.relevant && outMeal.meal && !outEmpty.relevant);
+check.deepEqual(outMeal.clipped.map(x=>x.key),['carb','fat']);
+check.deepEqual(outMeal.a.slice(0,3),outEmpty.a.slice(0,3));
+check.notDeepEqual(outMeal.a[3],outEmpty.a[3]);
