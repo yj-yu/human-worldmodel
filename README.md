@@ -79,6 +79,8 @@
 
 [두 번째 연구](docs/19-sensor-forecast.md)에서는 43명의 270끼로 식후 반응을 학습했습니다. 다른 기관의 58명, 652끼에 시험했을 때 영양 성분을 더 알려주면 두 시점의 평균 절대오차가 0.78 mg/dL 늘었습니다. 기존 생리식에 최근 관측을 반영하는 방법이 이 자료에서 가장 오차가 작았습니다.
 
+[혈당·심박 예측과 기억에 관한 연구 초안](https://yj-yu.github.io/human-worldmodel/research/memory.html) · [한국어 해설](docs/38-memory-study.md). 장기 기억의 이득을 한 시간 전 예측의 보관, 10개 값으로 요약한 과거 기록, 개인별 오차 보정과 비교합니다.
+
 [두 식사 혈당 비교 연구 초안](https://yj-yu.github.io/human-worldmodel/research/meals.html) · [한국어 해설](docs/32-meal-study.md). 이전 식사 반응을 얼마나 기억할지 학습했습니다. 한 끼를 예측할 때와 두 끼 차이를 예측할 때 각각 얼마나 잘 맞는지 확인해 보세요.
 
 [활동 중 심박 예측 연구 초안](https://yj-yu.github.io/human-worldmodel/research/pulse.html) · [한국어 해설과 다음 학습 계획](docs/23-pulse-study.md). 2016년 Fitbit 조사의 같은 9개 ID에서 한 시간 뒤 심박 예측 구간은 전체 측정치의 91.2%, 마지막 5분에 300보 이상 기록된 시점의 24.9%를 포함했습니다. **P → 활동 오차 → 계획이 틀리면**에서 미리 말한 일정이 바뀔 때의 가정을 실험해 보세요.
@@ -242,6 +244,7 @@ flowchart TB
 - [31. 이전 식사로 두 미래 비교](docs/31-meal-world.md) · [32. 한 끼와 두 끼의 차이를 맞히는 연구](docs/32-meal-study.md)
 - [33. 식사 전 혈당 이력과 예측](docs/33-meal-histories.md) · [34. 한 문장에 담긴 동작과 내부 변화](docs/34-action-playback.md)
 - [35. 월드 모델 학습 계획](docs/35-training-plan.md) · [36. 식사와 운동 조합 예측](docs/36-action-composition.md) · [37. 긴 이력을 기억하는 모델](docs/37-stream-memory.md)
+- [38. 예측을 보관하면 장기 기억의 이득은 얼마일까](docs/38-memory-study.md)
 
 ---
 

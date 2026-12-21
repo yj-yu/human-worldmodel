@@ -274,10 +274,10 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
         raise ValueError("Unexpected Studio template")
     (output / "index.html").write_text(html, encoding="utf-8")
     # Only these reviewed static articles may accompany the synthetic Studio.
-    # Neither article is fetched as part of loading the 3D viewer.
+    # No article is fetched as part of loading the 3D viewer.
     reports = output / "research"
     reports.mkdir()
-    for name in ("pulse.html", "meals.html"):
+    for name in ("pulse.html", "meals.html", "memory.html"):
         paper = HERE.parents[1] / "docs" / "research" / name
         (reports / name).write_bytes(paper.read_bytes())
     print(f"Built {revision} with {len(modules)} Studio modules in {len(manifest)} files")

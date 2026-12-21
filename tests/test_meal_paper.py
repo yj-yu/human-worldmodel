@@ -7,7 +7,10 @@ from collections import Counter
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
+import pytest
+
 from tools.evidence import meal_paper as paper
+from tools.evidence import memory_paper
 
 
 class Document(HTMLParser):
@@ -53,14 +56,21 @@ class Document(HTMLParser):
                     assert loc.path.startswith("/yj-yu/human-worldmodel/blob/")
 
 
-def test_print_and_screen_article_has_no_external_load():
-    raw = paper.PAPER.read_text(encoding="utf8")
+@pytest.mark.parametrize(
+    "article,license_name,pages,tables",
+    [(paper, "CC BY-NC-SA 4.0", 14, 7), (memory_paper, "CC BY 4.0", 17, 11)],
+    ids=("meals", "memory"),
+)
+def test_print_and_screen_article_has_no_external_load(
+    article, license_name, pages, tables
+):
+    raw = article.PAPER.read_text(encoding="utf8")
     assert (
         "default-src 'none'" in raw
         and "noindex" in raw
         and "Pending author review" in raw
     )
-    assert "CC BY-NC-SA 4.0" in raw and "AI assisted" in raw
+    assert license_name in raw and "AI assisted" in raw
     assert "url(" not in raw and "@import" not in raw
     assert not re.search(
         r"\b(?:participant|subject|patient|user)_?id\b", raw, re.IGNORECASE
@@ -72,14 +82,14 @@ def test_print_and_screen_article_has_no_external_load():
     )
     assert check.hrefs <= check.ids
     assert {v for v in check.hrefs if re.fullmatch(r"ref\d+", v)} == {
-        f"ref{i + 1}" for i in range(len(paper.SOURCES))
+        f"ref{i + 1}" for i in range(len(article.SOURCES))
     }
     assert len(check.figures) == 4 and set(check.figures.values()) == {2}
-    assert check.tags["section"] == check.tags["footer"] == 14
-    assert check.tags["table"] == 7
-    assert {int(v) for v in re.findall(r"(\d+) of 14</span></footer>", raw)} == set(
-        range(1, 15)
-    )
+    assert check.tags["section"] == check.tags["footer"] == pages
+    assert check.tags["table"] == tables
+    assert {
+        int(v) for v in re.findall(rf"(\d+) of {pages}</span></footer>", raw)
+    } == set(range(1, pages + 1))
 
 
 def test_regenerate_and_reconcile_outcomes():

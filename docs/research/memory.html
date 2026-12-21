@@ -1,0 +1,1313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Forecast reuse as a control for recurrent memory in glucose and heart rate prediction · Research draft</title>
+<style>
+:root{
+  --ink:#192e3b;--dim:#44596a;--ink2:#304653;--fine:#c9d6d8;
+  --teal:#086e72;--warm:#ad4423;--mist:#eaf4f2;
+  --serif:'Bitstream Charter',Charter,Georgia,'Times New Roman',serif;
+  --sans:Arial,'Liberation Sans',sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f3f3;color:var(--ink);font:18px/1.51 var(--serif);text-rendering:optimizeLegibility}
+a{color:var(--teal);text-decoration-color:#78adab;text-underline-offset:.15em;overflow-wrap:anywhere}
+a:hover,a:focus{color:var(--warm)}
+:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+:target{scroll-margin-block:20px}
+main,nav{width:min(100%, 920px);margin:auto}
+nav{display:flex;gap:0 1.3rem;flex-wrap:wrap;align-items:center;padding:25px 0;font:600 14px/2 var(--sans)}
+nav a:first-child{margin-right:auto}
+:root{--teal:#006664;--warm:#ac3c1f;--indigo:#4a53a7;--mist:#e8f4f3;--fine:#c8d7d6}
+svg .paper{fill:white}
+svg .blank{fill:#d8e1e5}
+svg .indigo{fill:var(--indigo)}
+svg .contrast{stroke:var(--indigo);stroke-width:2.35;stroke-dasharray:5 2}
+svg .value{font-size:13px;font-variant-numeric:tabular-nums}
+th,td{line-height:1.22}
+#revision tbody tr:nth-child(3),#adjusted tbody tr:first-child,
+#gap tbody tr:nth-child(5n+2),#correction tbody tr:nth-child(4n+3),
+#ablation tbody tr:nth-child(6),#partial tbody tr:nth-child(3n+2){background:var(--mist)}
+#gap tbody tr:nth-child(5n),#partial tbody tr:nth-child(3n),#labels tbody tr:nth-child(4n),
+#correction tbody tr:nth-child(4n){border-bottom:1.45px solid var(--ink2)}
+a.toplink{font-weight:bold}
+.steps a{white-space:normal}
+body small{font: .78em var(--sans);color:var(--dim)}
+nav{gap:0 1.05rem}
+a.iris{font:600 .91em var(--sans)}
+p a{overflow-wrap:anywhere}
+.formula{background:#f5f9f9;padding:.54em .6em;border-radius:.35em}
+.inline{white-space:nowrap}
+.legend-a,.legend-b{font-weight:700;color:var(--teal)}
+.legend-b{color:var(--warm)}
+#references ol,#releases ol{margin-top:1.3em}
+h2{line-break:normal}
+section{background:white;padding:60px 9%;margin-bottom:18px;border-radius:4px;box-shadow:0 1px 6px #20364a10}
+header,footer{font:600 .68em/1.4 var(--sans);letter-spacing:.09em;text-transform:uppercase;display:flex;
+  justify-content:space-between;gap:12px;color:var(--dim);align-items:center}
+header{border-bottom:1px solid var(--fine);padding-bottom:.85em;margin-bottom:2em}
+header span:first-child{color:var(--teal);display:inline-flex;align-items:center;gap:.6em}
+header span:first-child:before{content:'';display:inline-block;width:1em;height:1em;border:.25em solid;border-radius:100%;box-sizing:border-box}
+header span+span{text-align:right}
+footer{border-top:1px solid var(--fine);margin-top:2.3em;padding-top:.8em}
+footer a{text-decoration:none}
+h1,h2,h3,h4,figure,p,ol,dl,dt,dd{margin:0}
+h1,h2{font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:2.68em;line-height:1.055;margin:.35em 0 .24em}
+h2{font-size:2em;line-height:1.09;margin:.19em 0 .6em}
+h3{font:700 1.04em/1.15 var(--sans);margin-top:1.27em;letter-spacing:-.015em}
+p{margin-top:.6em}
+strong{font-weight:700}
+.kicker{font:700 .72em/1.3 var(--sans);letter-spacing:.095em;text-transform:uppercase;color:var(--teal)}
+.lead{text-wrap:pretty;font-size:1.12em;line-height:1.37;margin:.4em 0 1em;color:var(--dim)}
+.meta{font:.79em/1.47 var(--sans);margin-top:.9em;color:var(--dim)}
+aside{background:var(--mist);padding:.85em 1em;margin-top:1.2em;border-left:3px solid var(--teal);font-size:.97em}
+aside strong{color:var(--teal)}
+sup{line-height:0}
+sup a{text-decoration:none;font:600 .76em var(--sans)}
+figure,.tab{margin:1.2em 0 .9em}
+figcaption,.note,caption{font:.823em/1.4 var(--sans);color:var(--dim)}
+figcaption,.note{margin-top:.52em}
+figcaption strong,caption strong{color:var(--teal)}
+svg{width:100%;display:block;font-family:var(--sans);font-size:13px;font-variant-numeric:tabular-nums;fill:var(--ink)}
+svg.narrow{display:none}
+svg .mark{stroke:#586c7c;stroke-width:1.4;stroke-dasharray:3 4}
+svg .tie{stroke:#91a7ab;stroke-width:2}
+svg .grid{stroke:#d9e1e1}
+svg .bar,svg .slope{stroke:var(--teal);stroke-width:2.3}
+svg .slope{stroke:var(--warm)}
+svg .cross{fill:#fff;stroke:var(--ink);stroke-width:1.7}
+svg .teal,svg .accent{fill:var(--teal)}
+svg .rust,svg .warm{fill:var(--warm)}
+svg .accent,svg .warm,svg .head{font-weight:bold}
+svg .tick{font-size:12px;fill:var(--dim)}
+.plot,.tablewrap{overflow-x:auto;padding:2px 0}
+.plot{border-block:1px solid var(--fine);padding:10px 0}
+table{border-collapse:collapse;font:.8em/1.27 var(--sans);color:var(--ink);width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+caption{text-align:left;font-size:1.045em;margin-bottom:.56em;white-space:normal}
+th,td{text-align:right;padding:.58em .36em}
+th[scope=row],th:first-child{text-align:left}
+thead{color:var(--dim);border-block:1.5px solid var(--ink2);background:#f1f6f6}
+tbody tr{border-bottom:1px solid #d6dfe0}
+tbody tr:last-child{border-bottom:1.5px solid var(--ink2)}
+.formula{font-size:1.065em;text-align:center;line-height:1.48;margin:.85em auto;font-variant-numeric:tabular-nums}
+.formula span{white-space:nowrap;display:inline-block}
+.formula i{font-family:Georgia,'Times New Roman',serif}
+sub{line-height:0}
+.steps{font:.88em/1.38 var(--sans);list-style:none;padding:0;margin-top:.5em}
+.steps li{padding:.6em 0 .62em;border-bottom:1px solid var(--fine)}
+.steps b,.steps a{color:var(--teal);white-space:nowrap}
+.refs{padding-left:1.8em;font:.85em/1.33 var(--sans)}
+.refs li{padding-left:.4em;margin-bottom:.68em;break-inside:avoid}
+.refs li::marker{font-weight:700;color:var(--teal)}
+.refs li:target{background:var(--mist)}
+.refs a{font-size:.97em}
+@media screen and (max-width:990px){nav{padding:12px 4%}section{padding:44px 6.3%}}
+@media screen and (max-width:740px){
+ body{font-size:17px}section{padding:29px 5.1%;margin-bottom:10px}
+ h1{font-size:2.03em}h2{font-size:1.72em}header,footer{font-size:.61em;letter-spacing:.056em}
+ .formula span{display:block;margin:.25em auto}
+ #technical .formula{font-size:1em}
+ .formula .sep{display:none}
+ .lead{font-size:1.04em}
+ svg.wide{display:none}svg.narrow{display:block;max-width:460px;margin:auto}
+ footer{flex-direction:column;gap:3px;align-items:flex-start}
+ .tablewrap{padding:0}table,tbody,caption{display:block}
+ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 8px 9px;gap:7px 9px}
+ tbody tr:first-child{border-top:1.5px solid var(--ink2)}
+ td[data-label*="95%"],#labels tbody td:nth-child(n+3){grid-column:1/-1}
+ td,th[scope=row]{white-space:normal}
+ th[scope=row]{grid-column:1/-1;padding:0;font-size:1.05em}
+ td,td::before{display:block;text-align:left;padding:0}
+ td{font-weight:600}td::before{content:attr(data-label);font-size:.88em;color:var(--dim);font-weight:400;margin-bottom:2px}
+ caption{font-size:1.06em}
+ nav{font-size:13px;gap:.2em 1.06em}nav a:first-child{width:100%}
+}
+@media screen and (max-width:350px){
+ header{font-size:.58em}header span:first-child{flex-shrink:0}
+ .steps b,.steps a{white-space:normal}
+}
+@page{size:A4;margin:0}
+@media print{
+ body{background:#fff;font:11.35pt/1.335 var(--serif);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ nav{display:none}main{margin:0;width:100%}
+ section{margin:0;break-before:page;box-shadow:none;border-radius:0;
+   min-height:296.4mm;position:relative;padding:14mm 19mm 22mm}
+ section:first-child{break-before:auto}
+ header{margin-bottom:1.65em}
+ footer{position:absolute;bottom:12mm;left:19mm;right:19mm}
+ footer a{color:var(--dim)}
+ a{text-decoration:none}
+ .tablewrap,.plot{overflow:visible}
+ .plot{padding:7px 0}
+ table{font-size:9.1pt}
+ th,td{padding-block:.43em}
+  .meta{font-size:9pt}
+ .plot svg{max-width:100%}
+ h1{font-size:2.61em}
+ h3{margin-top:1.1em}
+ .tab,figure{margin:1em 0 .8em}
+ .refs{font-size:9.55pt}
+ #gap th,#gap td,#correction th,#correction td{padding-block:.33em}
+ #adjusted th,#adjusted td,#timing th,#timing td,#hidden th,#hidden td,#missing th,#missing td{padding-inline:.22em}
+ #hidden,#correction,#adjusted,#missing,#partial{font-size:8.85pt}
+ #abstract h1{font-size:2.35em}
+ .meta,.steps{font-variant-numeric:tabular-nums}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Sections">
+<a href="https://yj-yu.github.io/human-worldmodel/#world">← Human Worldmodel</a>
+<a href="#question">Question</a><a href="#design">Methods</a><a href="#prior">Results</a><a href="#learning">Personalization</a>
+<a href="#discussion">Limits</a><a href="#reproduce">Code</a><a href="#references">References</a>
+</nav>
+<main>
+
+<section id="abstract">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 01</span></header>
+<div class="kicker">Wearable forecasting &nbsp; / &nbsp; Secondary analysis</div>
+<h1>Forecast reuse as a control for recurrent memory in glucose and heart rate prediction</h1>
+<p class="lead">The same two-hour network can give a different answer an hour later, even when neither sensor has reported anything.</p>
+<p class="meta">Working manuscript · Pending author review · No peer review or submission</p>
+<h3>Abstract</h3>
+<p><strong>Question.</strong> Does a recurrent neural network need to remember the entire recording to forecast glucose and heart rate across a gap? We separated the advantage of a continuous predictor from information lost by restarting a short one.</p>
+<p><strong>Design.</strong> We trained matched gated recurrent networks using Brno recordings and evaluated held-out people there (56) and at Duke (15). We fixed an external comparison before scoring a third source, Glucdict (13 recording folders, 12 reported participants). After hiding a complete hour, we predicted the same two targets by restarting the short model, keeping its earlier forecast, or carrying continuous state. We averaged absolute errors by signal, horizon and person or folder, scaling glucose by 20 mg/dL and heart rate by 15 bpm.</p>
+<p><strong>Results.</strong> Keeping the earlier forecast lowered mean scaled error relative to restarting by 0.01689 in Brno and 0.02542 at Duke. In Glucdict the change was −0.00932 (95% paired folder limits −0.02383 to +0.00386). Against the stored prediction, continuous state reduced error by 0.02198 in Brno, 0.00481 at Duke and 0.02425 in Glucdict. Estimates at the latter two sources depended on the signal or clock. In a separate three-horizon test, giving the short model ten earlier sensor statistics reduced its gap from the continuous network to 0.00106 in Brno. Personal correction from earlier errors also narrowed differences during ordinary forecasting.</p>
+<p><strong>Interpretation.</strong> Restarting a short comparator can exaggerate the apparent value of long memory. Earlier forecasts, compact summaries and online correction test different explanations. Naturally observed full-hour losses of both signals were too rare to establish performance in real outages.</p>
+<aside><strong>Scope.</strong> Retrospective point forecasts of two sensors. The analyses do not estimate treatment effects, internal physiology or an individual’s risk.</aside>
+<p class="meta"><a href="#prior">Aligned forecasts</a> &nbsp; · &nbsp; <a href="#history">State controls</a> &nbsp; · &nbsp; <a href="#learning">Personal correction</a> &nbsp; · &nbsp; <a href="#reproduce">Reproduction</a></p>
+<footer><a href="#abstract">Memory in wearable forecasts</a><span>21 December 2026 &nbsp; / &nbsp; 01 of 17</span></footer>
+</section>
+
+<section id="question">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 02</span></header>
+<div class="kicker">01 &nbsp; / &nbsp; Introduction</div>
+<h2>Which hour did the model forget?</h2>
+<p>Suppose a watch and a continuous glucose monitor (CGM) last reported at 08:00. A model had just issued two hours of forecasts. At 09:00 there are still no readings. To estimate the same 09:30 value, a two-hour predictor can retrieve its earlier answer or run again. If it runs again, the data from 06:00 to 07:00 have left its window.</p>
+<figure>
+<div class="plot" role="region" aria-label="Figure 1" tabindex="0">
+<svg class="wide" viewBox="0 0 642 195" role="img" aria-label="Earlier and restarted two-hour histories for the same two targets">
+<!-- begin timeline -->
+<text x="136.00" y="15.00" text-anchor="middle" class="tick">06:00</text>
+<path class="grid" d="M136.00 22.00 L136.00 150.00"/>
+<text x="256.00" y="15.00" text-anchor="middle" class="tick">07:00</text>
+<path class="grid" d="M256.00 22.00 L256.00 150.00"/>
+<text x="376.00" y="15.00" text-anchor="middle" class="head">08:00</text>
+<path class="mark" d="M376.00 22.00 L376.00 150.00"/>
+<text x="496.00" y="15.00" text-anchor="middle" class="head">09:00</text>
+<path class="mark" d="M496.00 22.00 L496.00 150.00"/>
+<text x="616.00" y="15.00" text-anchor="middle" class="tick">10:00</text>
+<path class="grid" d="M616.00 22.00 L616.00 150.00"/>
+<text x="376.00" y="36.00" text-anchor="middle" class="accent">A</text>
+<text x="496.00" y="36.00" text-anchor="middle" class="warm">T</text>
+<text x="8.00" y="76.00" text-anchor="start" class="head">Archive at A</text>
+<rect class="teal" x="136.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="146.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="156.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="166.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="176.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="186.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="196.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="206.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="216.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="226.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="236.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="246.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="256.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="266.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="276.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="286.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="296.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="306.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="316.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="326.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="336.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="346.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="356.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<rect class="teal" x="366.75" y="65.00" width="8.50" height="14.00" rx="1"/>
+<path class="bar" d="M376.00 72.00 L616.00 72.00"/>
+<circle cx="556.00" cy="72.00" r="4.6" class="cross"/>
+<circle cx="616.00" cy="72.00" r="4.6" class="cross"/>
+<text x="8.00" y="131.00" text-anchor="start" class="head">Restart at T</text>
+<rect class="rust" x="256.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="rust" x="266.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="rust" x="276.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="rust" x="286.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="rust" x="296.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="rust" x="306.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="rust" x="316.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="rust" x="326.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="rust" x="336.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="rust" x="346.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="rust" x="356.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="rust" x="366.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="blank" x="376.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="blank" x="386.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="blank" x="396.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="blank" x="406.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="blank" x="416.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="blank" x="426.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="blank" x="436.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="blank" x="446.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="blank" x="456.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="blank" x="466.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="blank" x="476.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<rect class="blank" x="486.75" y="120.00" width="8.50" height="14.00" rx="1"/>
+<path class="slope" d="M496.00 127.00 L616.00 127.00"/>
+<circle cx="556.00" cy="127.00" r="4.6" class="cross"/>
+<circle cx="616.00" cy="127.00" r="4.6" class="cross"/>
+<path class="mark" d="M556.00 78.00 L556.00 142.00"/>
+<text x="556.00" y="158.00" text-anchor="middle" class="tick">09:30</text>
+<text x="616.00" y="158.00" text-anchor="middle" class="tick">10:00</text>
+<rect class="teal" x="8.00" y="175.00" width="10.00" height="10.00" rx="1"/>
+<text x="23.00" y="184.00" text-anchor="start" class="tick">Earlier input</text>
+<rect class="rust" x="165.00" y="175.00" width="10.00" height="10.00" rx="1"/>
+<text x="180.00" y="184.00" text-anchor="start" class="tick">Retained</text>
+<rect class="blank" x="322.00" y="175.00" width="10.00" height="10.00" rx="1"/>
+<text x="337.00" y="184.00" text-anchor="start" class="tick">Hidden</text>
+<circle cx="485.00" cy="180.00" r="4" class="cross"/>
+<text x="494.00" y="184.00" text-anchor="start" class="tick">Target</text>
+<!-- end timeline -->
+</svg>
+<svg class="narrow" viewBox="0 0 312 231" role="img" aria-label="Earlier and restarted two-hour histories for the same two targets">
+<!-- begin m_timeline -->
+<text x="12.00" y="15.00" text-anchor="middle" class="tick">06</text>
+<path class="grid" d="M12.00 22.00 L12.00 185.00"/>
+<text x="81.00" y="15.00" text-anchor="middle" class="tick">07</text>
+<path class="grid" d="M81.00 22.00 L81.00 185.00"/>
+<text x="150.00" y="15.00" text-anchor="middle" class="head">08</text>
+<path class="mark" d="M150.00 22.00 L150.00 185.00"/>
+<text x="219.00" y="15.00" text-anchor="middle" class="head">09</text>
+<path class="mark" d="M219.00 22.00 L219.00 185.00"/>
+<text x="288.00" y="15.00" text-anchor="middle" class="tick">10</text>
+<path class="grid" d="M288.00 22.00 L288.00 185.00"/>
+<text x="150.00" y="36.00" text-anchor="middle" class="accent">A</text>
+<text x="219.00" y="36.00" text-anchor="middle" class="warm">T</text>
+<text x="8.00" y="62.00" text-anchor="start" class="head">Archive at A</text>
+<rect class="teal" x="12.75" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="18.50" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="24.25" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="30.00" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="35.75" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="41.50" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="47.25" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="53.00" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="58.75" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="64.50" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="70.25" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="76.00" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="81.75" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="87.50" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="93.25" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="99.00" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="104.75" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="110.50" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="116.25" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="122.00" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="127.75" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="133.50" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="139.25" y="74.00" width="4.25" height="14.00" rx="1"/>
+<rect class="teal" x="145.00" y="74.00" width="4.25" height="14.00" rx="1"/>
+<path class="bar" d="M150.00 81.00 L288.00 81.00"/>
+<circle cx="253.50" cy="81.00" r="4.6" class="cross"/>
+<circle cx="288.00" cy="81.00" r="4.6" class="cross"/>
+<text x="8.00" y="143.00" text-anchor="start" class="head">Restart at T</text>
+<rect class="rust" x="81.75" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="rust" x="87.50" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="rust" x="93.25" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="rust" x="99.00" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="rust" x="104.75" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="rust" x="110.50" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="rust" x="116.25" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="rust" x="122.00" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="rust" x="127.75" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="rust" x="133.50" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="rust" x="139.25" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="rust" x="145.00" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="blank" x="150.75" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="blank" x="156.50" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="blank" x="162.25" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="blank" x="168.00" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="blank" x="173.75" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="blank" x="179.50" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="blank" x="185.25" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="blank" x="191.00" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="blank" x="196.75" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="blank" x="202.50" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="blank" x="208.25" y="155.00" width="4.25" height="14.00" rx="1"/>
+<rect class="blank" x="214.00" y="155.00" width="4.25" height="14.00" rx="1"/>
+<path class="slope" d="M219.00 162.00 L288.00 162.00"/>
+<circle cx="253.50" cy="162.00" r="4.6" class="cross"/>
+<circle cx="288.00" cy="162.00" r="4.6" class="cross"/>
+<path class="mark" d="M253.50 87.00 L253.50 177.00"/>
+<text x="253.50" y="193.00" text-anchor="middle" class="tick">09:30</text>
+<text x="288.00" y="193.00" text-anchor="middle" class="tick">10</text>
+<rect class="teal" x="8.00" y="210.00" width="10.00" height="10.00" rx="1"/>
+<text x="23.00" y="219.00" text-anchor="start" class="tick">Earlier</text>
+<rect class="rust" x="84.00" y="210.00" width="10.00" height="10.00" rx="1"/>
+<text x="99.00" y="219.00" text-anchor="start" class="tick">Retained</text>
+<rect class="blank" x="160.00" y="210.00" width="10.00" height="10.00" rx="1"/>
+<text x="175.00" y="219.00" text-anchor="start" class="tick">Hidden</text>
+<circle cx="242.00" cy="215.00" r="4" class="cross"/>
+<text x="251.00" y="219.00" text-anchor="start" class="tick">Target</text>
+<!-- end m_timeline -->
+</svg></div>
+<figcaption><strong>Figure 1.</strong> Each square is five minutes. The earlier issue A used the two hours up to 08:00. The restart at T sees only the second hour of those observations and a masked hour. Circles mark the same future intervals ending at 09:30 and 10:00. The clock is illustrative.</figcaption></figure>
+<h3>What the comparison asks</h3>
+<p>A continuous predictor can outperform the restarted model for several reasons. It may encode useful dynamics from far back. It may know the person’s usual levels. It may simply avoid discarding an observation that was still informative an hour ago. Keeping a forecast already made gives the short model another way to preserve some of that information.</p>
+<p>Let <i>L</i> denote the same average loss for continuous state (<i>S</i>), the archived short forecast (<i>A</i>) or its restart (<i>R</i>). Each difference below uses the same outcomes, people and weights.</p>
+<div class="formula"><span><i>L</i>(S) − <i>L</i>(R)</span> = <span>[<i>L</i>(S) − <i>L</i>(A)]</span> + <span>[<i>L</i>(A) − <i>L</i>(R)]</span></div>
+<p>The last term holds network weights fixed. It measures the consequence of the prediction policy. The first term asks what is left against the earlier forecast. The identity alone assigns no causal interpretation to either term.</p>
+<h3>When does the earlier answer expire?</h3>
+<p>Both forecasts cover the next 60 minutes after T. The next 120 minutes would exceed the original forecast’s reach. We restricted the comparison to the common part of the two paths and studied new readings separately.</p>
+<footer><a href="#abstract">Memory in wearable forecasts</a><span>21 December 2026 &nbsp; / &nbsp; 02 of 17</span></footer>
+</section>
+
+<section id="design">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 03</span></header>
+<div class="kicker">02 &nbsp; / &nbsp; Prior work and methods</div>
+<h2>Three sources and two clocks</h2>
+<h3>Why use several comparators?</h3>
+<p>Multimodal studies have combined glucose with wearable and meal information, and others have assessed transfer of glucose forecasts across cohorts.<sup><a href="#ref1" aria-label="Reference 1">1</a>,<a href="#ref2" aria-label="Reference 2">2</a></sup> History length has been studied by combining networks fitted to several lag lengths.<sup><a href="#ref3" aria-label="Reference 3">3</a></sup> Recurrent models can use observation masks and elapsed time.<sup><a href="#ref4" aria-label="Reference 4">4</a></sup> Gaps also arise in exercise recordings, where imputation can distort rapid changes.<sup><a href="#ref5" aria-label="Reference 5">5</a></sup> Prior adaptive glucose models include recursive identification and online neural updates.<sup><a href="#ref6" aria-label="Reference 6">6</a>,<a href="#ref7" aria-label="Reference 7">7</a></sup></p>
+<p>Outside medicine, fixed-event revision studies ask how predictions change across origins.<sup><a href="#ref8" aria-label="Reference 8">8</a></sup> Forecast stability for the same target has been distinguished from smoothness between different targets. Training objectives can trade off accuracy and stability.<sup><a href="#ref9" aria-label="Reference 9">9</a>,<a href="#ref10" aria-label="Reference 10">10</a></sup> Here we measure both absolute revision and error when advancing time without new measurements. We introduce no stability penalty.</p>
+<h3>Sources and selection</h3>
+<p>We used BUT CGM (Brno) recordings with glucose, heart rate and required diary files. Of 16 BIG IDEAs Lab folders (Duke), 15 met the original column requirements. Brno supplied 60 sessions from 56 people, Duke 15 sessions from 15 people.<sup><a href="#ref12" aria-label="Reference 12">12</a>,<a href="#ref13" aria-label="Reference 13">13</a>,<a href="#ref14" aria-label="Reference 14">14</a></sup> Brno was the only source of shared model weights. We had examined both datasets before developing these comparisons.</p>
+<p>The Glucdict release has 13 folders with both signals. The article reports 12 participants, Dexcom G6 and TicWatch Pro 2020.<sup><a href="#ref15" aria-label="Reference 15">15</a>,<a href="#ref16" aria-label="Reference 16">16</a></sup> We did not link folders to individuals. We interpreted the glucose clock as local and rendered watch timestamps in Asia/Jerusalem. At a civil-time change we removed the ambiguous hour and reset state, producing 14 segments. Reinterpreting both clocks as UTC gave 13. These assumptions change alignment, eligibility and model time features.</p>
+<p>We did not estimate a clock offset from errors. Glucdict was an external check with an uncertain observational unit. In addition to equal folder weights, we examined all 13 single omissions and all 78 ways to pool two folders before computing cell means. Pooling is a sensitivity calculation and implies no identification of participants.</p>
+<div class="tab"><div class="tablewrap" role="region" aria-label="Table 1" tabindex="0"><table id="flow">
+<caption><strong>Table 1.</strong> Forecast counts. One issue is one half-hour prediction opportunity.</caption>
+<thead><tr><th scope="col">Source</th><th scope="col">Units</th><th scope="col">All</th><th scope="col">Ordinary</th><th scope="col">Masked</th><th scope="col">Anchors</th><th scope="col">Aligned</th></tr></thead>
+<tbody>
+<!-- begin flow -->
+<tr><th scope="row">Brno</th><td data-label="Units">56</td><td data-label="All">24,083</td><td data-label="Ordinary">21,659</td><td data-label="Masked">19,440</td><td data-label="Anchors">21,689</td><td data-label="Aligned">19,088</td></tr>
+<tr><th scope="row">Duke</th><td data-label="Units">15</td><td data-label="All">4,256</td><td data-label="Ordinary">3,759</td><td data-label="Masked">3,695</td><td data-label="Anchors">3,754</td><td data-label="Aligned">3,524</td></tr>
+<tr><th scope="row">Glucdict</th><td data-label="Units">13</td><td data-label="All">2,328</td><td data-label="Ordinary">2,035</td><td data-label="Masked">1,971</td><td data-label="Anchors">2,041</td><td data-label="Aligned">1,759</td></tr>
+<tr><th scope="row">Glucdict UTC</th><td data-label="Units">13</td><td data-label="All">2,305</td><td data-label="Ordinary">2,032</td><td data-label="Masked">1,975</td><td data-label="Anchors">2,044</td><td data-label="Aligned">1,770</td></tr>
+<!-- end flow -->
+</tbody></table></div>
+<p class="note">Units are people at Brno and Duke, folders for Glucdict. The UTC row reuses the same measurements. Ordinary excludes the first day. Masked and Aligned require different preceding observations. These columns overlap. See <a href="#terms">task definitions</a>.</p></div>
+<footer><a href="#abstract">Memory in wearable forecasts</a><span>21 December 2026 &nbsp; / &nbsp; 03 of 17</span></footer>
+</section>
+
+<section id="models">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 04</span></header>
+<div class="kicker">03 &nbsp; / &nbsp; Methods</div>
+<h2>How sensor history enters a forecast</h2>
+<h3>From samples to a five-minute clock</h3>
+<p>We took median glucose in mg/dL (Brno mmol/L × 18.0182) and median heart rate in beats per minute (bpm). Allowed ranges were 40–400 mg/dL and 35–220 bpm. We assigned each Brno beat interval to its later QRS position and used reported wrist rates elsewhere. A rate bin needed 90 valid values. At Glucdict we counted distinct timestamps, collapsing identical readings and dropping conflicting ties in both channels. We applied no interpolation. The Brno interval in milliseconds was the difference between successive same-day detected beats. We discarded the first beat of each day and used 60,000 divided by each positive interval. Wrist values were used at their recorded timestamps.</p>
+<p>Acquisition times took precedence over event annotations. The time of actual delivery was unknown. Each segment spanned its first to last glucose bin. An issue at <i>t</i> could read intervals ending by <i>t</i>, including [<i>t</i> − 5, <i>t</i>) in minutes. For each signal we held the latest measurement, flagged a fresh observation and counted elapsed bins up to 24. Centers were 100 mg/dL and 75 bpm. Initial levels used those centers with maximal age. Clock inputs were sine and cosine of time of day.</p>
+<h3>A shared model of two signals</h3>
+<p>A gated recurrent unit (GRU) with 32 hidden units advanced every five minutes.<sup><a href="#ref11" aria-label="Reference 11">11</a></sup> A linear readout predicted changes from the most recent standardized sensor levels. A copy of the state advanced 24 steps without new observations. The predictor never treated its outputs as measurements. During evaluation all meal, activity and sleep channels and their availability indicators were hidden.</p>
+<p>The main fits added six slow features to 22 existing inputs. For each channel, multiply a count <i>w</i>, sum <i>u</i> and sum of squares <i>v</i> by 2<sup>−1/144</sup> each bin, a 12-hour half-life. If observed, add 1, <i>z</i> and <i>z</i>² respectively, with the standardized reading <i>z</i> clipped to ±3. The extra inputs are each of <i>u</i>, <i>v</i>, <i>w</i> divided by <i>w</i> + 24.</p>
+<p>Reading increments are relative to the last observed level in the model’s state, never to an earlier forecast. At each unseen future step the clock advances, ages increase up to their cap and the slow sums decay. State changes in a hypothetical branch cannot affect the next observed checkpoint.</p>
+<h3>Three ways to begin the last two hours</h3>
+<p><strong>Window</strong> starts with default readings, ages and zero accumulators and hidden vector. <strong>Summary</strong> starts with the earlier levels, ages and accumulators, ten numbers in total, and a zero hidden vector. <strong>Stream</strong> also carries its learned hidden vector. Summary and Stream see identical features in the last two hours. Each model was fitted separately under its own convention. No recording inherits another recording’s memory.</p>
+<aside><strong>What changes?</strong> The comparison includes optimization under each convention. Resetting Stream only at test time answers a different question.</aside>
+<footer><a href="#abstract">Memory in wearable forecasts</a><span>21 December 2026 &nbsp; / &nbsp; 04 of 17</span></footer>
+</section>
+
+<section id="terms">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 05</span></header>
+<div class="kicker">04 &nbsp; / &nbsp; Methods</div>
+<h2>Which prediction was possible when?</h2>
+<h3>Ordinary and forced issuance</h3>
+<p>We issued forecasts on the hour and half hour when each channel had at least 18 of the last 24 observations and both were present in the latest bin. A future label was unnecessary for issuance. An ordinary issue had at least a day of elapsed recording time. The first day was evaluated separately.</p>
+<ol class="steps">
+<li><b>Ordinary.</b> Score outcomes 30, 60 and 120 minutes after an eligible issue T.</li>
+<li><b>Masked.</b> Start with ordinary T and 13 consecutive complete pairs through T. Hide the last 12 pairs and optionally restore the last 1, 3, 6 or 12. Force a forecast even when ordinary eligibility would fail. Keep the three horizons.</li>
+<li><b>Aligned.</b> Require eligibility at A, one hour before T, with T at least a day into the recording. For the artificial gap, require an originally complete hour from A to T. Hide both signals for the hour. Compare predictions for T + 30 and T + 60 only.</li>
+<li><b>As observed.</b> Among anchors, identify T failing ordinary sensor eligibility. Retain all readings actually present. Report a full hour without either signal separately.</li>
+</ol>
+<h3>Same time, different inference</h3>
+<p><strong>Archive</strong> retrieves Window’s forecast from A. <strong>Restart</strong> uses the same weights and encodes only the preceding two hours at T. <strong>Continue</strong> starts from Window’s saved state at A and processes the hour to T. Its effective history exceeds the length used during fitting. Stream processes the entire segment. A deterministic model continued with the same clocks and no new information should replay its own earlier forecast. We verified this property.</p>
+<p>The analysis also compared a two-hour predictor fitted in an earlier study (Fixed), a version corrected for previously observed errors (Linear) and the last visible level of each signal. The comparisons in Tables 9 and 10 apply the same update rules to all four base predictors. <a href="#technical">Technical methods</a> give the optimizer, clipping and update equations.</p>
+<h3>Paired estimation</h3>
+<p>We computed the mean absolute error (MAE) on available labels within each person, signal and horizon, pooling repeated visits. We divided glucose MAE by 20 mg/dL and heart rate MAE by 15 bpm, averaged cells equally, then averaged people equally. We required a label in every cell, substituted folders for people at Glucdict and withheld scores below five eligible units.</p>
+<p>We report 2.5th and 97.5th percentiles from 10,000 paired resamples of people or folders with fixed model fits, resetting NumPy’s default generator to seed 26817 per comparison. Secondary comparisons are unadjusted. Overlapping issues are never treated as independent trials.</p>
+<footer><a href="#abstract">Memory in wearable forecasts</a><span>21 December 2026 &nbsp; / &nbsp; 05 of 17</span></footer>
+</section>
+
+<section id="prior">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 06</span></header>
+<div class="kicker">05 &nbsp; / &nbsp; Results &nbsp; / &nbsp; Aligned targets</div>
+<h2>The choice of comparator changes the answer</h2>
+<p>With the last hour hidden, Stream beat a restarted Window on average in all three sources. Keeping Window’s earlier forecast narrowed that difference. The earlier comparison in Brno had specified Stream minus Archive as primary. In Glucdict, Archive minus Restart was fixed as primary before making predictions.</p>
+<figure>
+<div class="plot" role="region" aria-label="Figure 2" tabindex="0">
+<svg class="wide" viewBox="0 0 642 371" role="img" aria-label="Aligned two-horizon errors for Stream, Archive and Restart">
+<!-- begin archiveplot -->
+<text x="146.20" y="14.00" text-anchor="middle" class="tick">−0.06</text>
+<text x="208.59" y="14.00" text-anchor="middle" class="tick">−0.04</text>
+<text x="270.98" y="14.00" text-anchor="middle" class="tick">−0.02</text>
+<text x="333.37" y="14.00" text-anchor="middle" class="tick">0</text>
+<text x="395.76" y="14.00" text-anchor="middle" class="tick">0.02</text>
+<text x="630.00" y="14.00" text-anchor="end" class="tick">Scaled MAE change [95% limits]</text>
+<text x="5.00" y="37.00" text-anchor="start" class="head">Stream − Restart</text>
+<path class="grid" d="M146.20 44.00 L146.20 122.00"/>
+<path class="grid" d="M208.59 44.00 L208.59 122.00"/>
+<path class="grid" d="M270.98 44.00 L270.98 122.00"/>
+<path class="mark" d="M333.37 44.00 L333.37 122.00"/>
+<path class="grid" d="M395.76 44.00 L395.76 122.00"/>
+<text x="5.00" y="57.00" text-anchor="start" class="">Brno</text>
+<path class="bar" d="M180.44 53.00 L240.72 53.00"/>
+<path class="bar" d="M180.44 50.40 L180.44 55.60"/>
+<path class="bar" d="M240.72 50.40 L240.72 55.60"/>
+<circle cx="212.12" cy="53.00" r="3.95" class="teal"/>
+<text x="630.00" y="57.00" text-anchor="end" class="value">−0.03887 [−0.04902, −0.02970]</text>
+<text x="5.00" y="77.00" text-anchor="start" class="">Duke</text>
+<path class="bar" d="M118.69 73.00 L325.73 73.00"/>
+<path class="bar" d="M118.69 70.40 L118.69 75.60"/>
+<path class="bar" d="M325.73 70.40 L325.73 75.60"/>
+<circle cx="239.08" cy="73.00" r="3.95" class="teal"/>
+<text x="630.00" y="77.00" text-anchor="end" class="value">−0.03022 [−0.06882, −0.00245]</text>
+<text x="5.00" y="97.00" text-anchor="start" class="">Glucdict</text>
+<path class="bar" d="M139.15 93.00 L310.29 93.00"/>
+<path class="bar" d="M139.15 90.40 L139.15 95.60"/>
+<path class="bar" d="M310.29 90.40 L310.29 95.60"/>
+<circle cx="228.63" cy="93.00" r="3.95" class="teal"/>
+<text x="630.00" y="97.00" text-anchor="end" class="value">−0.03357 [−0.06226, −0.00740]</text>
+<text x="5.00" y="117.00" text-anchor="start" class="">Glucdict UTC</text>
+<path class="bar" d="M168.75 113.00 L346.66 113.00"/>
+<path class="bar" d="M168.75 110.40 L168.75 115.60"/>
+<path class="bar" d="M346.66 110.40 L346.66 115.60"/>
+<path d="M262.17 108.00 l5 5 -5 5 -5 -5 z" class="cross"/>
+<text x="630.00" y="117.00" text-anchor="end" class="value">−0.02283 [−0.05277, +0.00426]</text>
+<text x="5.00" y="150.00" text-anchor="start" class="warm">Archive − Restart</text>
+<path class="grid" d="M146.20 157.00 L146.20 235.00"/>
+<path class="grid" d="M208.59 157.00 L208.59 235.00"/>
+<path class="grid" d="M270.98 157.00 L270.98 235.00"/>
+<path class="mark" d="M333.37 157.00 L333.37 235.00"/>
+<path class="grid" d="M395.76 157.00 L395.76 235.00"/>
+<text x="5.00" y="170.00" text-anchor="start" class="">Brno</text>
+<path class="slope" d="M261.36 166.00 L298.65 166.00"/>
+<path class="slope" d="M261.36 163.40 L261.36 168.60"/>
+<path class="slope" d="M298.65 163.40 L298.65 168.60"/>
+<circle cx="280.69" cy="166.00" r="3.95" class="rust"/>
+<text x="630.00" y="170.00" text-anchor="end" class="value">−0.01689 [−0.02308, −0.01113]</text>
+<text x="5.00" y="190.00" text-anchor="start" class="">Duke</text>
+<path class="slope" d="M193.19 186.00 L305.15 186.00"/>
+<path class="slope" d="M193.19 183.40 L193.19 188.60"/>
+<path class="slope" d="M305.15 183.40 L305.15 188.60"/>
+<circle cx="254.09" cy="186.00" r="3.95" class="rust"/>
+<text x="630.00" y="190.00" text-anchor="end" class="value">−0.02542 [−0.04494, −0.00905]</text>
+<text x="5.00" y="210.00" text-anchor="start" class="">Glucdict</text>
+<path class="slope" d="M259.03 206.00 L345.41 206.00"/>
+<path class="slope" d="M259.03 203.40 L259.03 208.60"/>
+<path class="slope" d="M345.41 203.40 L345.41 208.60"/>
+<circle cx="304.28" cy="206.00" r="3.95" class="rust"/>
+<text x="630.00" y="210.00" text-anchor="end" class="value">−0.00932 [−0.02383, +0.00386]</text>
+<text x="5.00" y="230.00" text-anchor="start" class="">Glucdict UTC</text>
+<path class="slope" d="M270.56 226.00 L361.87 226.00"/>
+<path class="slope" d="M270.56 223.40 L270.56 228.60"/>
+<path class="slope" d="M361.87 223.40 L361.87 228.60"/>
+<path d="M318.43 221.00 l5 5 -5 5 -5 -5 z" class="cross"/>
+<text x="630.00" y="230.00" text-anchor="end" class="value">−0.00479 [−0.02014, +0.00914]</text>
+<text x="5.00" y="263.00" text-anchor="start" class="head">Stream − Archive</text>
+<path class="grid" d="M146.20 270.00 L146.20 348.00"/>
+<path class="grid" d="M208.59 270.00 L208.59 348.00"/>
+<path class="grid" d="M270.98 270.00 L270.98 348.00"/>
+<path class="mark" d="M333.37 270.00 L333.37 348.00"/>
+<path class="grid" d="M395.76 270.00 L395.76 348.00"/>
+<text x="5.00" y="283.00" text-anchor="start" class="">Brno</text>
+<path class="bar" d="M246.38 279.00 L282.07 279.00"/>
+<path class="bar" d="M246.38 276.40 L246.38 281.60"/>
+<path class="bar" d="M282.07 276.40 L282.07 281.60"/>
+<circle cx="264.80" cy="279.00" r="3.95" class="teal"/>
+<text x="630.00" y="283.00" text-anchor="end" class="value">−0.02198 [−0.02788, −0.01645]</text>
+<text x="5.00" y="303.00" text-anchor="start" class="">Duke</text>
+<path class="bar" d="M247.92 299.00 L366.82 299.00"/>
+<path class="bar" d="M247.92 296.40 L247.92 301.60"/>
+<path class="bar" d="M366.82 296.40 L366.82 301.60"/>
+<circle cx="318.36" cy="299.00" r="3.95" class="teal"/>
+<text x="630.00" y="303.00" text-anchor="end" class="value">−0.00481 [−0.02739, +0.01072]</text>
+<text x="5.00" y="323.00" text-anchor="start" class="">Glucdict</text>
+<path class="bar" d="M197.30 319.00 L312.29 319.00"/>
+<path class="bar" d="M197.30 316.40 L197.30 321.60"/>
+<path class="bar" d="M312.29 316.40 L312.29 321.60"/>
+<circle cx="257.72" cy="319.00" r="3.95" class="teal"/>
+<text x="630.00" y="323.00" text-anchor="end" class="value">−0.02425 [−0.04362, −0.00676]</text>
+<text x="5.00" y="343.00" text-anchor="start" class="">Glucdict UTC</text>
+<path class="bar" d="M218.25 339.00 L334.11 339.00"/>
+<path class="bar" d="M218.25 336.40 L218.25 341.60"/>
+<path class="bar" d="M334.11 336.40 L334.11 341.60"/>
+<path d="M277.11 334.00 l5 5 -5 5 -5 -5 z" class="cross"/>
+<text x="630.00" y="343.00" text-anchor="end" class="value">−0.01804 [−0.03690, +0.00024]</text>
+<!-- end archiveplot -->
+</svg>
+<svg class="narrow" viewBox="0 0 312 604" role="img" aria-label="Aligned two-horizon errors for Stream, Archive and Restart">
+<!-- begin m_archiveplot -->
+<text x="113.93" y="14.00" text-anchor="middle" class="tick">−0.06</text>
+<text x="159.80" y="14.00" text-anchor="middle" class="tick">−0.04</text>
+<text x="205.67" y="14.00" text-anchor="middle" class="tick">−0.02</text>
+<text x="251.54" y="14.00" text-anchor="middle" class="tick">0</text>
+<text x="297.41" y="14.00" text-anchor="middle" class="tick">0.02</text>
+<text x="5.00" y="37.00" text-anchor="start" class="head">Stream − Restart</text>
+<path class="grid" d="M113.93 44.00 L113.93 185.00"/>
+<path class="grid" d="M159.80 44.00 L159.80 185.00"/>
+<path class="grid" d="M205.67 44.00 L205.67 185.00"/>
+<path class="mark" d="M251.54 44.00 L251.54 185.00"/>
+<path class="grid" d="M297.41 44.00 L297.41 185.00"/>
+<text x="5.00" y="60.00" text-anchor="start" class="tick">Brno</text>
+<path class="bar" d="M139.11 56.00 L183.43 56.00"/>
+<path class="bar" d="M139.11 53.40 L139.11 58.60"/>
+<path class="bar" d="M183.43 53.40 L183.43 58.60"/>
+<circle cx="162.40" cy="56.00" r="3.95" class="teal"/>
+<rect class="paper" x="82.00" y="62.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="74.00" text-anchor="end" class="tick">−0.03887 [−0.04902, −0.02970]</text>
+<text x="5.00" y="99.00" text-anchor="start" class="tick">Duke</text>
+<path class="bar" d="M93.72 95.00 L245.93 95.00"/>
+<path class="bar" d="M93.72 92.40 L93.72 97.60"/>
+<path class="bar" d="M245.93 92.40 L245.93 97.60"/>
+<circle cx="182.22" cy="95.00" r="3.95" class="teal"/>
+<rect class="paper" x="82.00" y="101.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="113.00" text-anchor="end" class="tick">−0.03022 [−0.06882, −0.00245]</text>
+<text x="5.00" y="138.00" text-anchor="start" class="tick">Glucdict</text>
+<path class="bar" d="M108.75 134.00 L234.58 134.00"/>
+<path class="bar" d="M108.75 131.40 L108.75 136.60"/>
+<path class="bar" d="M234.58 131.40 L234.58 136.60"/>
+<circle cx="174.54" cy="134.00" r="3.95" class="teal"/>
+<rect class="paper" x="82.00" y="140.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="152.00" text-anchor="end" class="tick">−0.03357 [−0.06226, −0.00740]</text>
+<text x="5.00" y="177.00" text-anchor="start" class="tick">Glucdict UTC</text>
+<path class="bar" d="M130.51 173.00 L261.32 173.00"/>
+<path class="bar" d="M130.51 170.40 L130.51 175.60"/>
+<path class="bar" d="M261.32 170.40 L261.32 175.60"/>
+<path d="M199.19 168.00 l5 5 -5 5 -5 -5 z" class="cross"/>
+<rect class="paper" x="82.00" y="179.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="191.00" text-anchor="end" class="tick">−0.02283 [−0.05277, +0.00426]</text>
+<text x="5.00" y="227.00" text-anchor="start" class="warm">Archive − Restart</text>
+<path class="grid" d="M113.93 234.00 L113.93 375.00"/>
+<path class="grid" d="M159.80 234.00 L159.80 375.00"/>
+<path class="grid" d="M205.67 234.00 L205.67 375.00"/>
+<path class="mark" d="M251.54 234.00 L251.54 375.00"/>
+<path class="grid" d="M297.41 234.00 L297.41 375.00"/>
+<text x="5.00" y="250.00" text-anchor="start" class="tick">Brno</text>
+<path class="slope" d="M198.60 246.00 L226.01 246.00"/>
+<path class="slope" d="M198.60 243.40 L198.60 248.60"/>
+<path class="slope" d="M226.01 243.40 L226.01 248.60"/>
+<circle cx="212.81" cy="246.00" r="3.95" class="rust"/>
+<rect class="paper" x="82.00" y="252.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="264.00" text-anchor="end" class="tick">−0.01689 [−0.02308, −0.01113]</text>
+<text x="5.00" y="289.00" text-anchor="start" class="tick">Duke</text>
+<path class="slope" d="M148.48 285.00 L230.80 285.00"/>
+<path class="slope" d="M148.48 282.40 L148.48 287.60"/>
+<path class="slope" d="M230.80 282.40 L230.80 287.60"/>
+<circle cx="193.25" cy="285.00" r="3.95" class="rust"/>
+<rect class="paper" x="82.00" y="291.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="303.00" text-anchor="end" class="tick">−0.02542 [−0.04494, −0.00905]</text>
+<text x="5.00" y="328.00" text-anchor="start" class="tick">Glucdict</text>
+<path class="slope" d="M196.89 324.00 L260.40 324.00"/>
+<path class="slope" d="M196.89 321.40 L196.89 326.60"/>
+<path class="slope" d="M260.40 321.40 L260.40 326.60"/>
+<circle cx="230.16" cy="324.00" r="3.95" class="rust"/>
+<rect class="paper" x="82.00" y="330.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="342.00" text-anchor="end" class="tick">−0.00932 [−0.02383, +0.00386]</text>
+<text x="5.00" y="367.00" text-anchor="start" class="tick">Glucdict UTC</text>
+<path class="slope" d="M205.36 363.00 L272.49 363.00"/>
+<path class="slope" d="M205.36 360.40 L205.36 365.60"/>
+<path class="slope" d="M272.49 360.40 L272.49 365.60"/>
+<path d="M240.56 358.00 l5 5 -5 5 -5 -5 z" class="cross"/>
+<rect class="paper" x="82.00" y="369.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="381.00" text-anchor="end" class="tick">−0.00479 [−0.02014, +0.00914]</text>
+<text x="5.00" y="417.00" text-anchor="start" class="head">Stream − Archive</text>
+<path class="grid" d="M113.93 424.00 L113.93 565.00"/>
+<path class="grid" d="M159.80 424.00 L159.80 565.00"/>
+<path class="grid" d="M205.67 424.00 L205.67 565.00"/>
+<path class="mark" d="M251.54 424.00 L251.54 565.00"/>
+<path class="grid" d="M297.41 424.00 L297.41 565.00"/>
+<text x="5.00" y="440.00" text-anchor="start" class="tick">Brno</text>
+<path class="bar" d="M187.59 436.00 L213.83 436.00"/>
+<path class="bar" d="M187.59 433.40 L187.59 438.60"/>
+<path class="bar" d="M213.83 433.40 L213.83 438.60"/>
+<circle cx="201.14" cy="436.00" r="3.95" class="teal"/>
+<rect class="paper" x="82.00" y="442.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="454.00" text-anchor="end" class="tick">−0.02198 [−0.02788, −0.01645]</text>
+<text x="5.00" y="479.00" text-anchor="start" class="tick">Duke</text>
+<path class="bar" d="M188.73 475.00 L276.14 475.00"/>
+<path class="bar" d="M188.73 472.40 L188.73 477.60"/>
+<path class="bar" d="M276.14 472.40 L276.14 477.60"/>
+<circle cx="240.51" cy="475.00" r="3.95" class="teal"/>
+<rect class="paper" x="82.00" y="481.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="493.00" text-anchor="end" class="tick">−0.00481 [−0.02739, +0.01072]</text>
+<text x="5.00" y="518.00" text-anchor="start" class="tick">Glucdict</text>
+<path class="bar" d="M151.50 514.00 L236.04 514.00"/>
+<path class="bar" d="M151.50 511.40 L151.50 516.60"/>
+<path class="bar" d="M236.04 511.40 L236.04 516.60"/>
+<circle cx="195.93" cy="514.00" r="3.95" class="teal"/>
+<rect class="paper" x="82.00" y="520.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="532.00" text-anchor="end" class="tick">−0.02425 [−0.04362, −0.00676]</text>
+<text x="5.00" y="557.00" text-anchor="start" class="tick">Glucdict UTC</text>
+<path class="bar" d="M166.91 553.00 L252.09 553.00"/>
+<path class="bar" d="M166.91 550.40 L166.91 555.60"/>
+<path class="bar" d="M252.09 550.40 L252.09 555.60"/>
+<path d="M210.18 548.00 l5 5 -5 5 -5 -5 z" class="cross"/>
+<rect class="paper" x="82.00" y="559.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="571.00" text-anchor="end" class="tick">−0.01804 [−0.03690, +0.00024]</text>
+<!-- end m_archiveplot -->
+</svg></div>
+<figcaption><strong>Figure 2.</strong> Differences in scaled MAE. Negative values favor the first method. The central strip compares the same network with itself. Lines are paired 95% limits, diamonds repeat Glucdict under the UTC clock. Each source uses the same eligible issues within all three strips.</figcaption></figure>
+<div class="tab"><div class="tablewrap" role="region" aria-label="Table 2" tabindex="0"><table id="revision">
+<caption><strong>Table 2.</strong> How far did a restart move each estimate?</caption>
+<thead><tr><th scope="col">Source</th><th scope="col">Δ glucose</th><th scope="col">Δ bpm</th><th scope="col">Error G</th><th scope="col">Error HR</th><th scope="col">Favors archive</th></tr></thead>
+<tbody>
+<!-- begin revision -->
+<tr><th scope="row">Brno</th><td data-label="Δ glucose">2.75 / 2.72</td><td data-label="Δ bpm">1.52 / 1.58</td><td data-label="Error G">−0.283</td><td data-label="Error HR">−0.294</td><td data-label="Favors archive">42 / 56</td></tr>
+<tr><th scope="row">Duke</th><td data-label="Δ glucose">3.46 / 3.43</td><td data-label="Δ bpm">1.25 / 1.27</td><td data-label="Error G">−0.696</td><td data-label="Error HR">−0.241</td><td data-label="Favors archive">13 / 15</td></tr>
+<tr><th scope="row">Glucdict</th><td data-label="Δ glucose">2.74 / 2.73</td><td data-label="Δ bpm">1.55 / 1.58</td><td data-label="Error G">−0.130</td><td data-label="Error HR">−0.182</td><td data-label="Favors archive">7 / 13</td></tr>
+<tr><th scope="row">Glucdict UTC</th><td data-label="Δ glucose">2.81 / 2.79</td><td data-label="Δ bpm">1.58 / 1.62</td><td data-label="Error G">−0.004</td><td data-label="Error HR">−0.141</td><td data-label="Favors archive">7 / 13</td></tr>
+<!-- end revision -->
+</tbody></table></div>
+<p class="note">The first two columns give absolute changes in prediction at 30 / 60 minutes from T (mg/dL and bpm) including issues without labels. Error G and Error HR are signed changes in MAE for Archive minus Restart, averaged over the two horizons.</p></div>
+<p>All continued states reproduced their own earlier predictions when no measurements returned. Restarting moved glucose forecasts by roughly 3 mg/dL. A small average error difference can therefore coexist with visible changes to individual predictions.</p>
+<footer><a href="#abstract">Memory in wearable forecasts</a><span>21 December 2026 &nbsp; / &nbsp; 06 of 17</span></footer>
+</section>
+
+<section id="signals">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 07</span></header>
+<div class="kicker">06 &nbsp; / &nbsp; Results &nbsp; / &nbsp; Aligned targets</div>
+<h2>An average can hide opposite changes</h2>
+<div class="tab"><div class="tablewrap" role="region" aria-label="Table 3" tabindex="0"><table id="gap">
+<caption><strong>Table 3.</strong> MAE at 30 / 60 minutes after T with neither signal restored.</caption>
+<thead><tr><th scope="col">Method by source</th><th scope="col">Glucose (mg/dL)</th><th scope="col">Heart rate (bpm)</th><th scope="col">Scaled</th></tr></thead>
+<tbody>
+<!-- begin gap -->
+<tr><th scope="row">Brno · Restart</th><td data-label="Glucose (mg/dL)">12.21 / 12.61</td><td data-label="Heart rate (bpm)">10.67 / 11.33</td><td data-label="Scaled">0.67688</td></tr>
+<tr><th scope="row">Brno · Archive</th><td data-label="Glucose (mg/dL)">11.93 / 12.33</td><td data-label="Heart rate (bpm)">10.37 / 11.04</td><td data-label="Scaled">0.65999</td></tr>
+<tr><th scope="row">Brno · Stream</th><td data-label="Glucose (mg/dL)">11.43 / 11.73</td><td data-label="Heart rate (bpm)">10.18 / 10.73</td><td data-label="Scaled">0.63801</td></tr>
+<tr><th scope="row">Brno · Linear</th><td data-label="Glucose (mg/dL)">11.50 / 11.79</td><td data-label="Heart rate (bpm)">10.22 / 10.78</td><td data-label="Scaled">0.64115</td></tr>
+<tr><th scope="row">Brno · Hold</th><td data-label="Glucose (mg/dL)">14.95 / 15.88</td><td data-label="Heart rate (bpm)">12.21 / 13.56</td><td data-label="Scaled">0.81495</td></tr>
+<tr><th scope="row">Duke · Restart</th><td data-label="Glucose (mg/dL)">14.66 / 15.26</td><td data-label="Heart rate (bpm)">8.98 / 9.35</td><td data-label="Scaled">0.67956</td></tr>
+<tr><th scope="row">Duke · Archive</th><td data-label="Glucose (mg/dL)">13.92 / 14.61</td><td data-label="Heart rate (bpm)">8.74 / 9.11</td><td data-label="Scaled">0.65415</td></tr>
+<tr><th scope="row">Duke · Stream</th><td data-label="Glucose (mg/dL)">14.21 / 14.75</td><td data-label="Heart rate (bpm)">8.49 / 8.75</td><td data-label="Scaled">0.64934</td></tr>
+<tr><th scope="row">Duke · Linear</th><td data-label="Glucose (mg/dL)">13.08 / 13.74</td><td data-label="Heart rate (bpm)">8.29 / 8.56</td><td data-label="Scaled">0.61608</td></tr>
+<tr><th scope="row">Duke · Hold</th><td data-label="Glucose (mg/dL)">15.77 / 17.39</td><td data-label="Heart rate (bpm)">10.75 / 11.23</td><td data-label="Scaled">0.78074</td></tr>
+<tr><th scope="row">Glucdict · Restart</th><td data-label="Glucose (mg/dL)">15.53 / 16.13</td><td data-label="Heart rate (bpm)">13.49 / 13.93</td><td data-label="Scaled">0.85269</td></tr>
+<tr><th scope="row">Glucdict · Archive</th><td data-label="Glucose (mg/dL)">15.41 / 15.99</td><td data-label="Heart rate (bpm)">13.30 / 13.75</td><td data-label="Scaled">0.84336</td></tr>
+<tr><th scope="row">Glucdict · Stream</th><td data-label="Glucose (mg/dL)">14.30 / 14.76</td><td data-label="Heart rate (bpm)">13.54 / 13.81</td><td data-label="Scaled">0.81911</td></tr>
+<tr><th scope="row">Glucdict · Linear</th><td data-label="Glucose (mg/dL)">14.21 / 14.87</td><td data-label="Heart rate (bpm)">12.85 / 13.14</td><td data-label="Scaled">0.79671</td></tr>
+<tr><th scope="row">Glucdict · Hold</th><td data-label="Glucose (mg/dL)">17.39 / 18.88</td><td data-label="Heart rate (bpm)">17.06 / 17.39</td><td data-label="Scaled">1.02763</td></tr>
+<tr><th scope="row">Glucdict UTC · Restart</th><td data-label="Glucose (mg/dL)">15.36 / 16.03</td><td data-label="Heart rate (bpm)">13.45 / 13.77</td><td data-label="Scaled">0.84596</td></tr>
+<tr><th scope="row">Glucdict UTC · Archive</th><td data-label="Glucose (mg/dL)">15.41 / 15.97</td><td data-label="Heart rate (bpm)">13.31 / 13.62</td><td data-label="Scaled">0.84117</td></tr>
+<tr><th scope="row">Glucdict UTC · Stream</th><td data-label="Glucose (mg/dL)">14.17 / 14.65</td><td data-label="Heart rate (bpm)">13.82 / 13.96</td><td data-label="Scaled">0.82314</td></tr>
+<tr><th scope="row">Glucdict UTC · Linear</th><td data-label="Glucose (mg/dL)">14.41 / 15.08</td><td data-label="Heart rate (bpm)">12.95 / 13.15</td><td data-label="Scaled">0.80351</td></tr>
+<tr><th scope="row">Glucdict UTC · Hold</th><td data-label="Glucose (mg/dL)">17.29 / 18.88</td><td data-label="Heart rate (bpm)">17.20 / 17.48</td><td data-label="Scaled">1.03026</td></tr>
+<!-- end gap -->
+</tbody></table></div>
+<p class="note">Archive and Linear were issued at A. Linear corrects the earlier Fixed model using its own pre-A errors available by A. Hold repeats the last pair measured at A. Stream retains its continuous state. The models share target observations in each source.</p></div>
+<h3>When the sensors disagree</h3>
+<p>In Brno, Stream lowered MAE relative to Archive for both glucose (−0.551 mg/dL) and heart rate (−0.246 bpm). The combined score favored Stream in 51 of 56 people. At Duke the glucose error rose by 0.214 mg/dL while heart rate error fell by 0.305 bpm. Only 6 of 15 people favored Stream on the combined score. Omitting one person at a time gave scaled differences from −0.00724 to +0.00474.</p>
+<p>At Glucdict, Stream reduced glucose error by 1.170 mg/dL and increased heart rate error by 0.150 bpm relative to Archive. Reinterpreting the clock as UTC gave −1.283 mg/dL and +0.421 bpm. The combined interval under UTC included zero.</p>
+<p>Linear outperformed Stream on average at both transfer sources. This comparison gave only one model access to earlier forecast errors. We subsequently applied the same personal update to all predictors (<a href="#learning">Table 9</a>).</p>
+<footer><a href="#abstract">Memory in wearable forecasts</a><span>21 December 2026 &nbsp; / &nbsp; 07 of 17</span></footer>
+</section>
+
+<section id="return">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 08</span></header>
+<div class="kicker">07 &nbsp; / &nbsp; Results &nbsp; / &nbsp; Observations</div>
+<h2>The first new pair matters</h2>
+<div class="tab"><div class="tablewrap" role="region" aria-label="Table 4" tabindex="0"><table id="partial">
+<caption><strong>Table 4.</strong> Scaled MAE as the end of the hour becomes visible.</caption>
+<thead><tr><th scope="col">Method by source</th><th scope="col">None</th><th scope="col">5 min</th><th scope="col">15 min</th><th scope="col">30 min</th><th scope="col">60 min</th><th scope="col">G only</th><th scope="col">HR only</th></tr></thead>
+<tbody>
+<!-- begin partial -->
+<tr><th scope="row">Brno · Restart</th><td data-label="None">0.6769</td><td data-label="5 min">0.6064</td><td data-label="15 min">0.5911</td><td data-label="30 min">0.5807</td><td data-label="60 min">0.5728</td><td data-label="G only">0.6479</td><td data-label="HR only">0.6130</td></tr>
+<tr><th scope="row">Brno · Continue</th><td data-label="None">0.6600</td><td data-label="5 min">0.5926</td><td data-label="15 min">0.5817</td><td data-label="30 min">0.5753</td><td data-label="60 min">0.5725</td><td data-label="G only">0.6410</td><td data-label="HR only">0.6053</td></tr>
+<tr><th scope="row">Brno · Stream</th><td data-label="None">0.6380</td><td data-label="5 min">0.5828</td><td data-label="15 min">0.5730</td><td data-label="30 min">0.5664</td><td data-label="60 min">0.5631</td><td data-label="G only">0.6268</td><td data-label="HR only">0.5958</td></tr>
+<tr><th scope="row">Duke · Restart</th><td data-label="None">0.6796</td><td data-label="5 min">0.6106</td><td data-label="15 min">0.5925</td><td data-label="30 min">0.5784</td><td data-label="60 min">0.5665</td><td data-label="G only">0.6117</td><td data-label="HR only">0.6342</td></tr>
+<tr><th scope="row">Duke · Continue</th><td data-label="None">0.6541</td><td data-label="5 min">0.5931</td><td data-label="15 min">0.5816</td><td data-label="30 min">0.5724</td><td data-label="60 min">0.5666</td><td data-label="G only">0.6050</td><td data-label="HR only">0.6219</td></tr>
+<tr><th scope="row">Duke · Stream</th><td data-label="None">0.6493</td><td data-label="5 min">0.5966</td><td data-label="15 min">0.5862</td><td data-label="30 min">0.5777</td><td data-label="60 min">0.5722</td><td data-label="G only">0.6126</td><td data-label="HR only">0.6242</td></tr>
+<tr><th scope="row">Glucdict · Restart</th><td data-label="None">0.8527</td><td data-label="5 min">0.7829</td><td data-label="15 min">0.7610</td><td data-label="30 min">0.7483</td><td data-label="60 min">0.7436</td><td data-label="G only">0.8009</td><td data-label="HR only">0.7980</td></tr>
+<tr><th scope="row">Glucdict · Continue</th><td data-label="None">0.8434</td><td data-label="5 min">0.7734</td><td data-label="15 min">0.7576</td><td data-label="30 min">0.7485</td><td data-label="60 min">0.7450</td><td data-label="G only">0.8012</td><td data-label="HR only">0.7964</td></tr>
+<tr><th scope="row">Glucdict · Stream</th><td data-label="None">0.8191</td><td data-label="5 min">0.7585</td><td data-label="15 min">0.7464</td><td data-label="30 min">0.7390</td><td data-label="60 min">0.7370</td><td data-label="G only">0.7967</td><td data-label="HR only">0.7831</td></tr>
+<tr><th scope="row">Glucdict UTC · Restart</th><td data-label="None">0.8460</td><td data-label="5 min">0.7799</td><td data-label="15 min">0.7620</td><td data-label="30 min">0.7523</td><td data-label="60 min">0.7509</td><td data-label="G only">0.8019</td><td data-label="HR only">0.7959</td></tr>
+<tr><th scope="row">Glucdict UTC · Continue</th><td data-label="None">0.8412</td><td data-label="5 min">0.7742</td><td data-label="15 min">0.7623</td><td data-label="30 min">0.7549</td><td data-label="60 min">0.7545</td><td data-label="G only">0.8063</td><td data-label="HR only">0.7979</td></tr>
+<tr><th scope="row">Glucdict UTC · Stream</th><td data-label="None">0.8231</td><td data-label="5 min">0.7616</td><td data-label="15 min">0.7504</td><td data-label="30 min">0.7435</td><td data-label="60 min">0.7424</td><td data-label="G only">0.7985</td><td data-label="HR only">0.7861</td></tr>
+<!-- end partial -->
+</tbody></table></div>
+<p class="note">Same originally complete hours and two target times as Table 3. The middle columns restore both signals over the final indicated minutes. The last two show a single signal for the full hour.</p></div>
+<p>Returning a single five-minute pair reduced Stream’s scaled error from 0.6380 to 0.5828 in Brno, 0.6493 to 0.5966 at Duke and 0.8191 to 0.7585 at Glucdict. The relative value of seeing only one signal changed with the source. In Brno and Glucdict, heart rate alone gave a smaller combined error than glucose alone. At Duke glucose alone did better.</p>
+<div class="tab"><div class="tablewrap" role="region" aria-label="Table 5" tabindex="0"><table id="missing">
+<caption><strong>Table 5.</strong> Natural ineligibility at T, conditional on an eligible anchor at A.</caption>
+<thead><tr><th scope="col">Source</th><th scope="col">Issues</th><th scope="col">Units</th><th scope="col">Silent</th><th scope="col">G labels</th><th scope="col">HR labels</th><th scope="col">Stream − Restart</th></tr></thead>
+<tbody>
+<!-- begin missing -->
+<tr><th scope="row">Brno</th><td data-label="Issues">776</td><td data-label="Units">54</td><td data-label="Silent">8</td><td data-label="G labels">688 / 719</td><td data-label="HR labels">516 / 556</td><td data-label="Stream − Restart">−0.0031 [−0.0175, +0.0121]</td></tr>
+<tr><th scope="row">Duke</th><td data-label="Issues">190</td><td data-label="Units">14</td><td data-label="Silent">0</td><td data-label="G labels">164 / 168</td><td data-label="HR labels">89 / 113</td><td data-label="Stream − Restart">+0.0049 [−0.0262, +0.0310]</td></tr>
+<tr><th scope="row">Glucdict</th><td data-label="Issues">228</td><td data-label="Units">10</td><td data-label="Silent">0</td><td data-label="G labels">149 / 149</td><td data-label="HR labels">35 / 42</td><td data-label="Stream − Restart">+0.0101 [−0.0202, +0.0398]</td></tr>
+<tr><th scope="row">Glucdict UTC</th><td data-label="Issues">232</td><td data-label="Units">9</td><td data-label="Silent">0</td><td data-label="G labels">161 / 160</td><td data-label="HR labels">30 / 36</td><td data-label="Stream − Restart">−0.0142 [−0.0552, +0.0185]</td></tr>
+<!-- end missing -->
+</tbody></table></div>
+<p class="note">Units have all four cells. Silent counts issues with neither signal throughout the hour, a subset of Issues. Labels show usable 30 / 60 minute outcomes. Limits use the contributing units.</p></div>
+<p>Natural ineligibility includes intermittent gaps, one available channel and failures of the history rule. There were only eight fully silent hours in Brno and none at the transfer sources. At Glucdict only 35 of the 228 issues contributed a 30-minute heart rate label in the complete-folder analysis. The observed-data contrasts in Table 5 have wide intervals and do not establish an advantage under a true simultaneous outage.</p>
+<footer><a href="#abstract">Memory in wearable forecasts</a><span>21 December 2026 &nbsp; / &nbsp; 08 of 17</span></footer>
+</section>
+
+<section id="history">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 09</span></header>
+<div class="kicker">08 &nbsp; / &nbsp; Results &nbsp; / &nbsp; Matched histories</div>
+<h2>What should a model retain?</h2>
+<p>For the next comparisons we returned to three horizons. In the ordinary task, Stream and a separately trained Window saw different amounts of history in both fitting and evaluation. A second control truncated Stream only at test time.</p>
+<div class="tab"><div class="tablewrap" role="region" aria-label="Table 6" tabindex="0"><table id="timing">
+<caption><strong>Table 6.</strong> Stream compared with a short predictor and with itself after reset.</caption>
+<thead><tr><th scope="col">Source</th><th scope="col">Stream − Window</th><th scope="col">Favors Stream</th><th scope="col">Stream − test reset</th></tr></thead>
+<tbody>
+<!-- begin timing -->
+<tr><th scope="row">Brno</th><td data-label="Stream − Window">−0.0151 [−0.0196, −0.0108]</td><td data-label="Favors Stream">45 / 56</td><td data-label="Stream − test reset">−0.0288 [−0.0366, −0.0217]</td></tr>
+<tr><th scope="row">Duke</th><td data-label="Stream − Window">+0.0002 [−0.0153, +0.0117]</td><td data-label="Favors Stream">5 / 15</td><td data-label="Stream − test reset">−0.0274 [−0.0436, −0.0123]</td></tr>
+<tr><th scope="row">Glucdict</th><td data-label="Stream − Window">−0.0136 [−0.0276, −0.0002]</td><td data-label="Favors Stream">7 / 13</td><td data-label="Stream − test reset">—</td></tr>
+<tr><th scope="row">Glucdict UTC</th><td data-label="Stream − Window">−0.0125 [−0.0261, +0.0007]</td><td data-label="Favors Stream">8 / 13</td><td data-label="Stream − test reset">—</td></tr>
+<!-- end timing -->
+</tbody></table></div>
+<p class="note">Scaled MAE changes with paired 95% limits. The count is for separately trained Window. The additional reset experiment was run at the first two sources only.</p></div>
+<p>A test-only reset suggested an advantage for long history at Duke. Against a refitted short model the mean change was close to zero. Truncation alone can expose a network to histories that differ from its training distribution.</p>
+<h3>Retain the measurements or the hidden vector?</h3>
+<p>We refitted five short models. In each we changed what was inherited from before the most recent two hours. Coverage carries effective counts, assigning older levels their centers. Mean substitutes the earlier unweighted mean and its square, scaled by the effective count. Spread instead uses the mean of squares. Weighted restores recency weighting of both moments. Summary also carries the last level and age of each signal.</p>
+<div class="tab"><div class="tablewrap" role="region" aria-label="Table 7" tabindex="0"><table id="ablation">
+<caption><strong>Table 7.</strong> Scaled MAE for ordinary issues and after hiding the last hour.</caption>
+<thead><tr><th scope="col">Model</th><th scope="col">Brno</th><th scope="col">Duke</th><th scope="col">Glucdict</th><th scope="col">Brno gap</th><th scope="col">Duke gap</th><th scope="col">Glucdict gap</th></tr></thead>
+<tbody>
+<!-- begin ablation -->
+<tr><th scope="row">Window</th><td data-label="Brno">0.61463</td><td data-label="Duke">0.60157</td><td data-label="Glucdict">0.78456</td><td data-label="Brno gap">0.69508</td><td data-label="Duke gap">0.69448</td><td data-label="Glucdict gap">0.86450</td></tr>
+<tr><th scope="row">Coverage</th><td data-label="Brno">0.61888</td><td data-label="Duke">0.59895</td><td data-label="Glucdict">0.78573</td><td data-label="Brno gap">0.70374</td><td data-label="Duke gap">0.68311</td><td data-label="Glucdict gap">0.85934</td></tr>
+<tr><th scope="row">Mean</th><td data-label="Brno">0.60886</td><td data-label="Duke">0.59877</td><td data-label="Glucdict">0.77792</td><td data-label="Brno gap">0.67030</td><td data-label="Duke gap">0.66281</td><td data-label="Glucdict gap">0.83925</td></tr>
+<tr><th scope="row">Spread</th><td data-label="Brno">0.60670</td><td data-label="Duke">0.60342</td><td data-label="Glucdict">0.77911</td><td data-label="Brno gap">0.66630</td><td data-label="Duke gap">0.66692</td><td data-label="Glucdict gap">0.83541</td></tr>
+<tr><th scope="row">Weighted</th><td data-label="Brno">0.59945</td><td data-label="Duke">0.60363</td><td data-label="Glucdict">0.77241</td><td data-label="Brno gap">0.65508</td><td data-label="Duke gap">0.66695</td><td data-label="Glucdict gap">0.83364</td></tr>
+<tr><th scope="row">Summary</th><td data-label="Brno">0.59947</td><td data-label="Duke">0.60366</td><td data-label="Glucdict">0.77225</td><td data-label="Brno gap">0.65514</td><td data-label="Duke gap">0.66697</td><td data-label="Glucdict gap">0.83342</td></tr>
+<tr><th scope="row">Stream</th><td data-label="Brno">0.59951</td><td data-label="Duke">0.60175</td><td data-label="Glucdict">0.77092</td><td data-label="Brno gap">0.65408</td><td data-label="Duke gap">0.66178</td><td data-label="Glucdict gap">0.83303</td></tr>
+<!-- end ablation -->
+</tbody></table></div>
+<p class="note">Gap columns use the Masked task. Every row uses 28 inputs. Only Stream carries its previous hidden vector. The UTC sensitivity and physical errors are in the linked aggregate reports.</p></div>
+<p>In Brno the masked difference between Window and Stream was 0.04099. Supplying earlier means and counts reduced this difference to 0.01621, and providing the ten-number Summary reduced it to 0.00106. The sequence of these comparisons matters. Each change includes the effects of refitting.</p>
+<footer><a href="#abstract">Memory in wearable forecasts</a><span>21 December 2026 &nbsp; / &nbsp; 09 of 17</span></footer>
+</section>
+
+<section id="recovery">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 10</span></header>
+<div class="kicker">09 &nbsp; / &nbsp; Results &nbsp; / &nbsp; Matched histories</div>
+<h2>One pair can reverse the ranking</h2>
+<figure>
+<div class="plot" role="region" aria-label="Figure 3" tabindex="0">
+<svg class="wide" viewBox="0 0 642 285" role="img" aria-label="How the Stream minus Summary contrast changes when the last pairs are restored">
+<!-- begin restoreplot -->
+<path class="grid" d="M51.00 210.00 L612.00 210.00"/>
+<text x="45.00" y="214.00" text-anchor="end" class="tick">−0.006</text>
+<path class="grid" d="M51.00 171.20 L612.00 171.20"/>
+<text x="45.00" y="175.20" text-anchor="end" class="tick">−0.004</text>
+<path class="grid" d="M51.00 132.40 L612.00 132.40"/>
+<text x="45.00" y="136.40" text-anchor="end" class="tick">−0.002</text>
+<path class="mark" d="M51.00 93.60 L612.00 93.60"/>
+<text x="45.00" y="97.60" text-anchor="end" class="tick">0</text>
+<path class="grid" d="M51.00 54.80 L612.00 54.80"/>
+<text x="45.00" y="58.80" text-anchor="end" class="tick">0.002</text>
+<path class="grid" d="M51.00 16.00 L612.00 16.00"/>
+<text x="45.00" y="20.00" text-anchor="end" class="tick">0.004</text>
+<text x="51.00" y="230.00" text-anchor="middle" class="tick">0</text>
+<text x="97.75" y="230.00" text-anchor="middle" class="tick">5</text>
+<text x="191.25" y="230.00" text-anchor="middle" class="tick">15</text>
+<text x="331.50" y="230.00" text-anchor="middle" class="tick">30</text>
+<text x="612.00" y="230.00" text-anchor="middle" class="tick">60</text>
+<text x="331.50" y="251.00" text-anchor="middle" class="tick">Minutes restored</text>
+<circle cx="51.00" cy="114.14" r="4" class="teal"/>
+<path class="bar" d="M51.00 114.14 L97.75 59.40"/>
+<circle cx="97.75" cy="59.40" r="4" class="teal"/>
+<path class="bar" d="M97.75 59.40 L191.25 74.55"/>
+<circle cx="191.25" cy="74.55" r="4" class="teal"/>
+<path class="bar" d="M191.25 74.55 L331.50 88.07"/>
+<circle cx="331.50" cy="88.07" r="4" class="teal"/>
+<path class="bar" d="M331.50 88.07 L612.00 91.31"/>
+<circle cx="612.00" cy="91.31" r="4" class="teal"/>
+<path class="bar" d="M11.00 274.00 L29.00 274.00"/>
+<circle cx="20.00" cy="274.00" r="4" class="teal"/>
+<text x="35.00" y="278.00" text-anchor="start" class="tick">Brno</text>
+<circle cx="51.00" cy="194.19" r="4" class="rust"/>
+<path class="slope" d="M51.00 194.19 L97.75 133.18"/>
+<circle cx="97.75" cy="133.18" r="4" class="rust"/>
+<path class="slope" d="M97.75 133.18 L191.25 123.11"/>
+<circle cx="191.25" cy="123.11" r="4" class="rust"/>
+<path class="slope" d="M191.25 123.11 L331.50 114.09"/>
+<circle cx="331.50" cy="114.09" r="4" class="rust"/>
+<path class="slope" d="M331.50 114.09 L612.00 130.44"/>
+<circle cx="612.00" cy="130.44" r="4" class="rust"/>
+<path class="slope" d="M183.00 274.00 L201.00 274.00"/>
+<circle cx="192.00" cy="274.00" r="4" class="rust"/>
+<text x="207.00" y="278.00" text-anchor="start" class="tick">Duke</text>
+<path d="M51.00 96.26 l5 5 -5 5 -5 -5 z" class="indigo"/>
+<path class="contrast" d="M51.00 101.26 L97.75 57.81"/>
+<path d="M97.75 52.81 l5 5 -5 5 -5 -5 z" class="indigo"/>
+<path class="contrast" d="M97.75 57.81 L191.25 80.47"/>
+<path d="M191.25 75.47 l5 5 -5 5 -5 -5 z" class="indigo"/>
+<path class="contrast" d="M191.25 80.47 L331.50 100.99"/>
+<path d="M331.50 95.99 l5 5 -5 5 -5 -5 z" class="indigo"/>
+<path class="contrast" d="M331.50 100.99 L612.00 119.07"/>
+<path d="M612.00 114.07 l5 5 -5 5 -5 -5 z" class="indigo"/>
+<path class="contrast" d="M355.00 274.00 L373.00 274.00"/>
+<path d="M364.00 269.00 l5 5 -5 5 -5 -5 z" class="indigo"/>
+<text x="379.00" y="278.00" text-anchor="start" class="tick">Glucdict</text>
+<!-- end restoreplot -->
+</svg>
+<svg class="narrow" viewBox="0 0 312 341" role="img" aria-label="How the Stream minus Summary contrast changes when the last pairs are restored">
+<!-- begin m_restoreplot -->
+<path class="grid" d="M38.00 266.00 L295.00 266.00"/>
+<text x="32.00" y="270.00" text-anchor="end" class="tick">−0.006</text>
+<path class="grid" d="M38.00 216.00 L295.00 216.00"/>
+<text x="32.00" y="220.00" text-anchor="end" class="tick">−0.004</text>
+<path class="grid" d="M38.00 166.00 L295.00 166.00"/>
+<text x="32.00" y="170.00" text-anchor="end" class="tick">−0.002</text>
+<path class="mark" d="M38.00 116.00 L295.00 116.00"/>
+<text x="32.00" y="120.00" text-anchor="end" class="tick">0</text>
+<path class="grid" d="M38.00 66.00 L295.00 66.00"/>
+<text x="32.00" y="70.00" text-anchor="end" class="tick">0.002</text>
+<path class="grid" d="M38.00 16.00 L295.00 16.00"/>
+<text x="32.00" y="20.00" text-anchor="end" class="tick">0.004</text>
+<text x="38.00" y="286.00" text-anchor="middle" class="tick">0</text>
+<text x="59.42" y="286.00" text-anchor="middle" class="tick">5</text>
+<text x="102.25" y="286.00" text-anchor="middle" class="tick">15</text>
+<text x="166.50" y="286.00" text-anchor="middle" class="tick">30</text>
+<text x="295.00" y="286.00" text-anchor="middle" class="tick">60</text>
+<text x="166.50" y="307.00" text-anchor="middle" class="tick">Minutes restored</text>
+<circle cx="38.00" cy="142.48" r="4" class="teal"/>
+<path class="bar" d="M38.00 142.48 L59.42 71.93"/>
+<circle cx="59.42" cy="71.93" r="4" class="teal"/>
+<path class="bar" d="M59.42 71.93 L102.25 91.45"/>
+<circle cx="102.25" cy="91.45" r="4" class="teal"/>
+<path class="bar" d="M102.25 91.45 L166.50 108.88"/>
+<circle cx="166.50" cy="108.88" r="4" class="teal"/>
+<path class="bar" d="M166.50 108.88 L295.00 113.05"/>
+<circle cx="295.00" cy="113.05" r="4" class="teal"/>
+<path class="bar" d="M11.00 330.00 L29.00 330.00"/>
+<circle cx="20.00" cy="330.00" r="4" class="teal"/>
+<text x="35.00" y="334.00" text-anchor="start" class="tick">Brno</text>
+<circle cx="38.00" cy="245.62" r="4" class="rust"/>
+<path class="slope" d="M38.00 245.62 L59.42 167.00"/>
+<circle cx="59.42" cy="167.00" r="4" class="rust"/>
+<path class="slope" d="M59.42 167.00 L102.25 154.03"/>
+<circle cx="102.25" cy="154.03" r="4" class="rust"/>
+<path class="slope" d="M102.25 154.03 L166.50 142.40"/>
+<circle cx="166.50" cy="142.40" r="4" class="rust"/>
+<path class="slope" d="M166.50 142.40 L295.00 163.47"/>
+<circle cx="295.00" cy="163.47" r="4" class="rust"/>
+<path class="slope" d="M100.00 330.00 L118.00 330.00"/>
+<circle cx="109.00" cy="330.00" r="4" class="rust"/>
+<text x="124.00" y="334.00" text-anchor="start" class="tick">Duke</text>
+<path d="M38.00 120.88 l5 5 -5 5 -5 -5 z" class="indigo"/>
+<path class="contrast" d="M38.00 125.88 L59.42 69.88"/>
+<path d="M59.42 64.88 l5 5 -5 5 -5 -5 z" class="indigo"/>
+<path class="contrast" d="M59.42 69.88 L102.25 99.08"/>
+<path d="M102.25 94.08 l5 5 -5 5 -5 -5 z" class="indigo"/>
+<path class="contrast" d="M102.25 99.08 L166.50 125.53"/>
+<path d="M166.50 120.53 l5 5 -5 5 -5 -5 z" class="indigo"/>
+<path class="contrast" d="M166.50 125.53 L295.00 148.82"/>
+<path d="M295.00 143.82 l5 5 -5 5 -5 -5 z" class="indigo"/>
+<path class="contrast" d="M189.00 330.00 L207.00 330.00"/>
+<path d="M198.00 325.00 l5 5 -5 5 -5 -5 z" class="indigo"/>
+<text x="213.00" y="334.00" text-anchor="start" class="tick">Glucdict</text>
+<!-- end m_restoreplot -->
+</svg></div>
+<figcaption><strong>Figure 3.</strong> Scaled MAE for Stream minus Summary across three horizons on the same masked issues. The zero line denotes equal average error. Dots show actual restoration schedules and connecting lines guide the eye. Each series uses the local clock.</figcaption></figure>
+<div class="tab"><div class="tablewrap" role="region" aria-label="Table 8" tabindex="0"><table id="hidden">
+<caption><strong>Table 8.</strong> Small differences depend on both training and observation conditions.</caption>
+<thead><tr><th scope="col">Source</th><th scope="col">No pairs [95% limits]</th><th scope="col">1701</th><th scope="col">2903</th><th scope="col">5 min</th><th scope="col">Ordinary</th></tr></thead>
+<tbody>
+<!-- begin hidden -->
+<tr><th scope="row">Brno</th><td data-label="No pairs [95% limits]">−0.00106 [−0.00195, −0.00018]</td><td data-label="1701">−0.00234</td><td data-label="2903">+0.00042</td><td data-label="5 min">+0.00176</td><td data-label="Ordinary">+0.00004</td></tr>
+<tr><th scope="row">Duke</th><td data-label="No pairs [95% limits]">−0.00519 [−0.01777, +0.00174]</td><td data-label="1701">−0.00651</td><td data-label="2903">−0.00315</td><td data-label="5 min">−0.00204</td><td data-label="Ordinary">−0.00191</td></tr>
+<tr><th scope="row">Glucdict</th><td data-label="No pairs [95% limits]">−0.00040 [−0.00397, +0.00406]</td><td data-label="1701">+0.00032</td><td data-label="2903">−0.00022</td><td data-label="5 min">+0.00185</td><td data-label="Ordinary">−0.00132</td></tr>
+<tr><th scope="row">Glucdict UTC</th><td data-label="No pairs [95% limits]">−0.00224 [−0.00562, +0.00186]</td><td data-label="1701">−0.00210</td><td data-label="2903">−0.00173</td><td data-label="5 min">+0.00052</td><td data-label="Ordinary">−0.00284</td></tr>
+<!-- end hidden -->
+</tbody></table></div>
+<p class="note">Stream minus Summary. The two seed columns are individual fits with all 12 pairs hidden. Other columns average two predictions before scoring. Ordinary includes eligible periods that did not have a complete preceding hour.</p></div>
+<p>In Brno the zero-return contrast, primary in the state comparison, was −0.001059 [−0.001948, −0.000176]. Changes averaged −0.0026 mg/dL and −0.0298 bpm. The advantage was small and the signs differed between training seeds. With only the last pair restored the contrast reversed to +0.001763 [+0.000938, +0.002582].</p>
+<p>At Duke the apparent zero-return advantage was larger but uncertain. At Glucdict the local masked contrast was −0.000395 [−0.003972, +0.004058]. A positive point estimate followed one restored pair, again with an interval including zero. Two seeds are insufficient for characterizing variation across training runs.</p>
+<aside><strong>Interpretation.</strong> Retaining simple earlier sensor features explained much of the gap to Window in these fits. The experiment sets no margin for practical equivalence.</aside>
+<footer><a href="#abstract">Memory in wearable forecasts</a><span>21 December 2026 &nbsp; / &nbsp; 10 of 17</span></footer>
+</section>
+
+<section id="learning">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 11</span></header>
+<div class="kicker">10 &nbsp; / &nbsp; Results &nbsp; / &nbsp; Online correction</div>
+<h2>Remembering earlier errors</h2>
+<p>After seeing all three sources, we asked whether the advantage of earlier sensor summaries persists if both models learn from past errors. The plan specified corrected Summary minus corrected Window in ordinary Brno forecasts as primary. This exploratory comparison uses the same observations for every predictor.</p>
+<figure>
+<div class="plot" role="region" aria-label="Figure 4" tabindex="0">
+<svg class="wide" viewBox="0 0 642 371" role="img" aria-label="Scaled MAE contrasts before and after the same personal correction rule">
+<!-- begin learnplot -->
+<text x="183.88" y="14.00" text-anchor="middle" class="tick">−0.02</text>
+<text x="241.28" y="14.00" text-anchor="middle" class="tick">−0.01</text>
+<text x="298.68" y="14.00" text-anchor="middle" class="tick">0</text>
+<text x="356.08" y="14.00" text-anchor="middle" class="tick">0.01</text>
+<text x="630.00" y="14.00" text-anchor="end" class="tick">Scaled MAE change [95% limits]</text>
+<text x="5.00" y="37.00" text-anchor="start" class="head">Summary − Window, raw</text>
+<path class="grid" d="M183.88 44.00 L183.88 122.00"/>
+<path class="grid" d="M241.28 44.00 L241.28 122.00"/>
+<path class="mark" d="M298.68 44.00 L298.68 122.00"/>
+<path class="grid" d="M356.08 44.00 L356.08 122.00"/>
+<text x="5.00" y="57.00" text-anchor="start" class="">Brno</text>
+<path class="bar" d="M186.07 53.00 L235.63 53.00"/>
+<path class="bar" d="M186.07 50.40 L186.07 55.60"/>
+<path class="bar" d="M235.63 50.40 L235.63 55.60"/>
+<circle cx="211.65" cy="53.00" r="3.95" class="teal"/>
+<text x="630.00" y="57.00" text-anchor="end" class="value">−0.01516 [−0.01962, −0.01098]</text>
+<text x="5.00" y="77.00" text-anchor="start" class="">Duke</text>
+<path class="bar" d="M247.98 73.00 L363.87 73.00"/>
+<path class="bar" d="M247.98 70.40 L247.98 75.60"/>
+<path class="bar" d="M363.87 70.40 L363.87 75.60"/>
+<circle cx="310.65" cy="73.00" r="3.95" class="teal"/>
+<text x="630.00" y="77.00" text-anchor="end" class="value">+0.00209 [−0.00883, +0.01136]</text>
+<text x="5.00" y="97.00" text-anchor="start" class="">Glucdict</text>
+<path class="bar" d="M141.74 93.00 L309.97 93.00"/>
+<path class="bar" d="M141.74 90.40 L141.74 95.60"/>
+<path class="bar" d="M309.97 90.40 L309.97 95.60"/>
+<circle cx="228.03" cy="93.00" r="3.95" class="teal"/>
+<text x="630.00" y="97.00" text-anchor="end" class="value">−0.01231 [−0.02734, +0.00197]</text>
+<text x="5.00" y="117.00" text-anchor="start" class="">Glucdict UTC</text>
+<path class="bar" d="M162.44 113.00 L321.69 113.00"/>
+<path class="bar" d="M162.44 110.40 L162.44 115.60"/>
+<path class="bar" d="M321.69 110.40 L321.69 115.60"/>
+<path d="M243.19 108.00 l5 5 -5 5 -5 -5 z" class="cross"/>
+<text x="630.00" y="117.00" text-anchor="end" class="value">−0.00967 [−0.02374, +0.00401]</text>
+<text x="5.00" y="150.00" text-anchor="start" class="warm">Summary − Window, corrected</text>
+<path class="grid" d="M183.88 157.00 L183.88 235.00"/>
+<path class="grid" d="M241.28 157.00 L241.28 235.00"/>
+<path class="mark" d="M298.68 157.00 L298.68 235.00"/>
+<path class="grid" d="M356.08 157.00 L356.08 235.00"/>
+<text x="5.00" y="170.00" text-anchor="start" class="">Brno</text>
+<path class="slope" d="M262.29 166.00 L289.14 166.00"/>
+<path class="slope" d="M262.29 163.40 L262.29 168.60"/>
+<path class="slope" d="M289.14 163.40 L289.14 168.60"/>
+<circle cx="275.81" cy="166.00" r="3.95" class="rust"/>
+<text x="630.00" y="170.00" text-anchor="end" class="value">−0.00398 [−0.00634, −0.00166]</text>
+<text x="5.00" y="190.00" text-anchor="start" class="">Duke</text>
+<path class="slope" d="M285.61 186.00 L322.78 186.00"/>
+<path class="slope" d="M285.61 183.40 L285.61 188.60"/>
+<path class="slope" d="M322.78 183.40 L322.78 188.60"/>
+<circle cx="304.22" cy="186.00" r="3.95" class="rust"/>
+<text x="630.00" y="190.00" text-anchor="end" class="value">+0.00097 [−0.00228, +0.00420]</text>
+<text x="5.00" y="210.00" text-anchor="start" class="">Glucdict</text>
+<path class="slope" d="M261.53 206.00 L327.07 206.00"/>
+<path class="slope" d="M261.53 203.40 L261.53 208.60"/>
+<path class="slope" d="M327.07 203.40 L327.07 208.60"/>
+<circle cx="294.58" cy="206.00" r="3.95" class="rust"/>
+<text x="630.00" y="210.00" text-anchor="end" class="value">−0.00071 [−0.00647, +0.00495]</text>
+<text x="5.00" y="230.00" text-anchor="start" class="">Glucdict UTC</text>
+<path class="slope" d="M246.97 226.00 L304.27 226.00"/>
+<path class="slope" d="M246.97 223.40 L246.97 228.60"/>
+<path class="slope" d="M304.27 223.40 L304.27 228.60"/>
+<path d="M274.95 221.00 l5 5 -5 5 -5 -5 z" class="cross"/>
+<text x="630.00" y="230.00" text-anchor="end" class="value">−0.00413 [−0.00901, +0.00097]</text>
+<text x="5.00" y="263.00" text-anchor="start" class="head">Stream − Summary, corrected</text>
+<path class="grid" d="M183.88 270.00 L183.88 348.00"/>
+<path class="grid" d="M241.28 270.00 L241.28 348.00"/>
+<path class="mark" d="M298.68 270.00 L298.68 348.00"/>
+<path class="grid" d="M356.08 270.00 L356.08 348.00"/>
+<text x="5.00" y="283.00" text-anchor="start" class="">Brno</text>
+<path class="bar" d="M296.33 279.00 L300.79 279.00"/>
+<path class="bar" d="M296.33 276.40 L296.33 281.60"/>
+<path class="bar" d="M300.79 276.40 L300.79 281.60"/>
+<circle cx="298.63" cy="279.00" r="3.95" class="teal"/>
+<text x="630.00" y="283.00" text-anchor="end" class="value">−0.00001 [−0.00041, +0.00037]</text>
+<text x="5.00" y="303.00" text-anchor="start" class="">Duke</text>
+<path class="bar" d="M283.84 299.00 L302.12 299.00"/>
+<path class="bar" d="M283.84 296.40 L283.84 301.60"/>
+<path class="bar" d="M302.12 296.40 L302.12 301.60"/>
+<circle cx="295.03" cy="299.00" r="3.95" class="teal"/>
+<text x="630.00" y="303.00" text-anchor="end" class="value">−0.00064 [−0.00259, +0.00060]</text>
+<text x="5.00" y="323.00" text-anchor="start" class="">Glucdict</text>
+<path class="bar" d="M291.40 319.00 L309.51 319.00"/>
+<path class="bar" d="M291.40 316.40 L291.40 321.60"/>
+<path class="bar" d="M309.51 316.40 L309.51 321.60"/>
+<circle cx="300.35" cy="319.00" r="3.95" class="teal"/>
+<text x="630.00" y="323.00" text-anchor="end" class="value">+0.00029 [−0.00127, +0.00189]</text>
+<text x="5.00" y="343.00" text-anchor="start" class="">Glucdict UTC</text>
+<path class="bar" d="M290.04 339.00 L306.39 339.00"/>
+<path class="bar" d="M290.04 336.40 L290.04 341.60"/>
+<path class="bar" d="M306.39 336.40 L306.39 341.60"/>
+<path d="M298.04 334.00 l5 5 -5 5 -5 -5 z" class="cross"/>
+<text x="630.00" y="343.00" text-anchor="end" class="value">−0.00011 [−0.00151, +0.00134]</text>
+<!-- end learnplot -->
+</svg>
+<svg class="narrow" viewBox="0 0 312 604" role="img" aria-label="Scaled MAE contrasts before and after the same personal correction rule">
+<!-- begin m_learnplot -->
+<text x="141.64" y="14.00" text-anchor="middle" class="tick">−0.02</text>
+<text x="183.84" y="14.00" text-anchor="middle" class="tick">−0.01</text>
+<text x="226.04" y="14.00" text-anchor="middle" class="tick">0</text>
+<text x="268.24" y="14.00" text-anchor="middle" class="tick">0.01</text>
+<text x="5.00" y="37.00" text-anchor="start" class="head">Summary − Window, raw</text>
+<path class="grid" d="M141.64 44.00 L141.64 185.00"/>
+<path class="grid" d="M183.84 44.00 L183.84 185.00"/>
+<path class="mark" d="M226.04 44.00 L226.04 185.00"/>
+<path class="grid" d="M268.24 44.00 L268.24 185.00"/>
+<text x="5.00" y="60.00" text-anchor="start" class="tick">Brno</text>
+<path class="bar" d="M143.25 56.00 L179.68 56.00"/>
+<path class="bar" d="M143.25 53.40 L143.25 58.60"/>
+<path class="bar" d="M179.68 53.40 L179.68 58.60"/>
+<circle cx="162.06" cy="56.00" r="3.95" class="teal"/>
+<rect class="paper" x="82.00" y="62.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="74.00" text-anchor="end" class="tick">−0.01516 [−0.01962, −0.01098]</text>
+<text x="5.00" y="99.00" text-anchor="start" class="tick">Duke</text>
+<path class="bar" d="M188.77 95.00 L273.97 95.00"/>
+<path class="bar" d="M188.77 92.40 L188.77 97.60"/>
+<path class="bar" d="M273.97 92.40 L273.97 97.60"/>
+<circle cx="234.84" cy="95.00" r="3.95" class="teal"/>
+<rect class="paper" x="82.00" y="101.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="113.00" text-anchor="end" class="tick">+0.00209 [−0.00883, +0.01136]</text>
+<text x="5.00" y="138.00" text-anchor="start" class="tick">Glucdict</text>
+<path class="bar" d="M110.66 134.00 L234.34 134.00"/>
+<path class="bar" d="M110.66 131.40 L110.66 136.60"/>
+<path class="bar" d="M234.34 131.40 L234.34 136.60"/>
+<circle cx="174.10" cy="134.00" r="3.95" class="teal"/>
+<rect class="paper" x="82.00" y="140.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="152.00" text-anchor="end" class="tick">−0.01231 [−0.02734, +0.00197]</text>
+<text x="5.00" y="177.00" text-anchor="start" class="tick">Glucdict UTC</text>
+<path class="bar" d="M125.87 173.00 L242.95 173.00"/>
+<path class="bar" d="M125.87 170.40 L125.87 175.60"/>
+<path class="bar" d="M242.95 170.40 L242.95 175.60"/>
+<path d="M185.25 168.00 l5 5 -5 5 -5 -5 z" class="cross"/>
+<rect class="paper" x="82.00" y="179.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="191.00" text-anchor="end" class="tick">−0.00967 [−0.02374, +0.00401]</text>
+<text x="5.00" y="227.00" text-anchor="start" class="warm">Summary − Window, corrected</text>
+<path class="grid" d="M141.64 234.00 L141.64 375.00"/>
+<path class="grid" d="M183.84 234.00 L183.84 375.00"/>
+<path class="mark" d="M226.04 234.00 L226.04 375.00"/>
+<path class="grid" d="M268.24 234.00 L268.24 375.00"/>
+<text x="5.00" y="250.00" text-anchor="start" class="tick">Brno</text>
+<path class="slope" d="M199.29 246.00 L219.03 246.00"/>
+<path class="slope" d="M199.29 243.40 L199.29 248.60"/>
+<path class="slope" d="M219.03 243.40 L219.03 248.60"/>
+<circle cx="209.23" cy="246.00" r="3.95" class="rust"/>
+<rect class="paper" x="82.00" y="252.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="264.00" text-anchor="end" class="tick">−0.00398 [−0.00634, −0.00166]</text>
+<text x="5.00" y="289.00" text-anchor="start" class="tick">Duke</text>
+<path class="slope" d="M216.43 285.00 L243.76 285.00"/>
+<path class="slope" d="M216.43 282.40 L216.43 287.60"/>
+<path class="slope" d="M243.76 282.40 L243.76 287.60"/>
+<circle cx="230.12" cy="285.00" r="3.95" class="rust"/>
+<rect class="paper" x="82.00" y="291.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="303.00" text-anchor="end" class="tick">+0.00097 [−0.00228, +0.00420]</text>
+<text x="5.00" y="328.00" text-anchor="start" class="tick">Glucdict</text>
+<path class="slope" d="M198.73 324.00 L246.91 324.00"/>
+<path class="slope" d="M198.73 321.40 L198.73 326.60"/>
+<path class="slope" d="M246.91 321.40 L246.91 326.60"/>
+<circle cx="223.03" cy="324.00" r="3.95" class="rust"/>
+<rect class="paper" x="82.00" y="330.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="342.00" text-anchor="end" class="tick">−0.00071 [−0.00647, +0.00495]</text>
+<text x="5.00" y="367.00" text-anchor="start" class="tick">Glucdict UTC</text>
+<path class="slope" d="M188.03 363.00 L230.15 363.00"/>
+<path class="slope" d="M188.03 360.40 L188.03 365.60"/>
+<path class="slope" d="M230.15 360.40 L230.15 365.60"/>
+<path d="M208.59 358.00 l5 5 -5 5 -5 -5 z" class="cross"/>
+<rect class="paper" x="82.00" y="369.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="381.00" text-anchor="end" class="tick">−0.00413 [−0.00901, +0.00097]</text>
+<text x="5.00" y="417.00" text-anchor="start" class="head">Stream − Summary, corrected</text>
+<path class="grid" d="M141.64 424.00 L141.64 565.00"/>
+<path class="grid" d="M183.84 424.00 L183.84 565.00"/>
+<path class="mark" d="M226.04 424.00 L226.04 565.00"/>
+<path class="grid" d="M268.24 424.00 L268.24 565.00"/>
+<text x="5.00" y="440.00" text-anchor="start" class="tick">Brno</text>
+<path class="bar" d="M224.31 436.00 L227.59 436.00"/>
+<path class="bar" d="M224.31 433.40 L224.31 438.60"/>
+<path class="bar" d="M227.59 433.40 L227.59 438.60"/>
+<circle cx="226.01" cy="436.00" r="3.95" class="teal"/>
+<rect class="paper" x="82.00" y="442.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="454.00" text-anchor="end" class="tick">−0.00001 [−0.00041, +0.00037]</text>
+<text x="5.00" y="479.00" text-anchor="start" class="tick">Duke</text>
+<path class="bar" d="M215.13 475.00 L228.57 475.00"/>
+<path class="bar" d="M215.13 472.40 L215.13 477.60"/>
+<path class="bar" d="M228.57 472.40 L228.57 477.60"/>
+<circle cx="223.36" cy="475.00" r="3.95" class="teal"/>
+<rect class="paper" x="82.00" y="481.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="493.00" text-anchor="end" class="tick">−0.00064 [−0.00259, +0.00060]</text>
+<text x="5.00" y="518.00" text-anchor="start" class="tick">Glucdict</text>
+<path class="bar" d="M220.68 514.00 L234.00 514.00"/>
+<path class="bar" d="M220.68 511.40 L220.68 516.60"/>
+<path class="bar" d="M234.00 511.40 L234.00 516.60"/>
+<circle cx="227.27" cy="514.00" r="3.95" class="teal"/>
+<rect class="paper" x="82.00" y="520.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="532.00" text-anchor="end" class="tick">+0.00029 [−0.00127, +0.00189]</text>
+<text x="5.00" y="557.00" text-anchor="start" class="tick">Glucdict UTC</text>
+<path class="bar" d="M219.69 553.00 L231.71 553.00"/>
+<path class="bar" d="M219.69 550.40 L219.69 555.60"/>
+<path class="bar" d="M231.71 550.40 L231.71 555.60"/>
+<path d="M225.57 548.00 l5 5 -5 5 -5 -5 z" class="cross"/>
+<rect class="paper" x="82.00" y="559.00" width="224.00" height="15.00" rx="0"/>
+<text x="301.00" y="571.00" text-anchor="end" class="tick">−0.00011 [−0.00151, +0.00134]</text>
+<!-- end m_learnplot -->
+</svg></div>
+<figcaption><strong>Figure 4.</strong> Ordinary predictions after one day. The first two strips compare the effect of the ten-number Summary before and after error correction. The last compares Stream and Summary with correction. Lower favors the first predictor. Diamonds show the UTC sensitivity.</figcaption></figure>
+<div class="tab"><div class="tablewrap" role="region" aria-label="Table 9" tabindex="0"><table id="adjusted">
+<caption><strong>Table 9.</strong> Summary minus Window in ordinary forecasting.</caption>
+<thead><tr><th scope="col">Source</th><th scope="col">Raw</th><th scope="col">Linear [95% limits]</th><th scope="col">Favors Summary</th><th scope="col">Δ mg/dL</th><th scope="col">Δ bpm</th></tr></thead>
+<tbody>
+<!-- begin adjusted -->
+<tr><th scope="row">Brno</th><td data-label="Raw">−0.01516</td><td data-label="Linear [95% limits]">−0.00398 [−0.00634, −0.00166]</td><td data-label="Favors Summary">36 / 56</td><td data-label="Δ mg/dL">−0.042</td><td data-label="Δ bpm">−0.088</td></tr>
+<tr><th scope="row">Duke</th><td data-label="Raw">+0.00209</td><td data-label="Linear [95% limits]">+0.00097 [−0.00228, +0.00420]</td><td data-label="Favors Summary">6 / 15</td><td data-label="Δ mg/dL">+0.196</td><td data-label="Δ bpm">−0.118</td></tr>
+<tr><th scope="row">Glucdict</th><td data-label="Raw">−0.01231</td><td data-label="Linear [95% limits]">−0.00071 [−0.00647, +0.00495]</td><td data-label="Favors Summary">8 / 13</td><td data-label="Δ mg/dL">−0.197</td><td data-label="Δ bpm">+0.126</td></tr>
+<tr><th scope="row">Glucdict UTC</th><td data-label="Raw">−0.00967</td><td data-label="Linear [95% limits]">−0.00413 [−0.00901, +0.00097]</td><td data-label="Favors Summary">9 / 13</td><td data-label="Δ mg/dL">−0.365</td><td data-label="Δ bpm">+0.149</td></tr>
+<!-- end adjusted -->
+</tbody></table></div>
+<p class="note">The last three columns use Linear for both models. The last two show changes in physical error averaged over the three horizons. Each model learns from its own available residuals.</p></div>
+<p>In Brno, correcting both models moved the difference toward Window by +0.01118 [+0.00791, +0.01485]. The remaining Summary advantage averaged 0.00398. At the transfer sources, intervals for the corrected contrast covered zero. In each, glucose and heart rate changes had opposite signs.</p>
+<footer><a href="#abstract">Memory in wearable forecasts</a><span>21 December 2026 &nbsp; / &nbsp; 11 of 17</span></footer>
+</section>
+
+<section id="correction-results">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 12</span></header>
+<div class="kicker">11 &nbsp; / &nbsp; Results &nbsp; / &nbsp; Online correction</div>
+<h2>Where personal correction helps</h2>
+<div class="tab"><div class="tablewrap" role="region" aria-label="Table 10" tabindex="0"><table id="correction">
+<caption><strong>Table 10.</strong> The same update rules applied to four frozen predictors.</caption>
+<thead><tr><th scope="col">Method by source</th><th scope="col">Raw</th><th scope="col">Offset</th><th scope="col">Linear</th><th scope="col">Improved</th><th scope="col">Early Δ</th><th scope="col">Aligned</th></tr></thead>
+<tbody>
+<!-- begin correction -->
+<tr><th scope="row">Brno · Fixed</th><td data-label="Raw">0.60669</td><td data-label="Offset">0.60564</td><td data-label="Linear">0.59876</td><td data-label="Improved">33 / 56</td><td data-label="Early Δ">+0.00743</td><td data-label="Aligned">0.64115</td></tr>
+<tr><th scope="row">Brno · Window</th><td data-label="Raw">0.61463</td><td data-label="Offset">0.61069</td><td data-label="Linear">0.60072</td><td data-label="Improved">45 / 56</td><td data-label="Early Δ">+0.00528</td><td data-label="Aligned">0.64229</td></tr>
+<tr><th scope="row">Brno · Summary</th><td data-label="Raw">0.59947</td><td data-label="Offset">0.60211</td><td data-label="Linear">0.59673</td><td data-label="Improved">29 / 56</td><td data-label="Early Δ">+0.00322</td><td data-label="Aligned">0.63594</td></tr>
+<tr><th scope="row">Brno · Stream</th><td data-label="Raw">0.59951</td><td data-label="Offset">0.60255</td><td data-label="Linear">0.59672</td><td data-label="Improved">29 / 56</td><td data-label="Early Δ">+0.00274</td><td data-label="Aligned">0.63566</td></tr>
+<tr><th scope="row">Duke · Fixed</th><td data-label="Raw">0.59810</td><td data-label="Offset">0.59202</td><td data-label="Linear">0.56505</td><td data-label="Improved">14 / 15</td><td data-label="Early Δ">−0.01051</td><td data-label="Aligned">0.61608</td></tr>
+<tr><th scope="row">Duke · Window</th><td data-label="Raw">0.60157</td><td data-label="Offset">0.59573</td><td data-label="Linear">0.56854</td><td data-label="Improved">14 / 15</td><td data-label="Early Δ">−0.00445</td><td data-label="Aligned">0.61713</td></tr>
+<tr><th scope="row">Duke · Summary</th><td data-label="Raw">0.60366</td><td data-label="Offset">0.60248</td><td data-label="Linear">0.56951</td><td data-label="Improved">14 / 15</td><td data-label="Early Δ">−0.00196</td><td data-label="Aligned">0.61848</td></tr>
+<tr><th scope="row">Duke · Stream</th><td data-label="Raw">0.60175</td><td data-label="Offset">0.60093</td><td data-label="Linear">0.56887</td><td data-label="Improved">14 / 15</td><td data-label="Early Δ">−0.00180</td><td data-label="Aligned">0.61784</td></tr>
+<tr><th scope="row">Glucdict · Fixed</th><td data-label="Raw">0.78413</td><td data-label="Offset">0.76832</td><td data-label="Linear">0.74096</td><td data-label="Improved">13 / 13</td><td data-label="Early Δ">−0.01317</td><td data-label="Aligned">0.79671</td></tr>
+<tr><th scope="row">Glucdict · Window</th><td data-label="Raw">0.78456</td><td data-label="Offset">0.76707</td><td data-label="Linear">0.74028</td><td data-label="Improved">13 / 13</td><td data-label="Early Δ">−0.00907</td><td data-label="Aligned">0.79221</td></tr>
+<tr><th scope="row">Glucdict · Summary</th><td data-label="Raw">0.77225</td><td data-label="Offset">0.76591</td><td data-label="Linear">0.73957</td><td data-label="Improved">12 / 13</td><td data-label="Early Δ">−0.00453</td><td data-label="Aligned">0.78818</td></tr>
+<tr><th scope="row">Glucdict · Stream</th><td data-label="Raw">0.77092</td><td data-label="Offset">0.76574</td><td data-label="Linear">0.73986</td><td data-label="Improved">12 / 13</td><td data-label="Early Δ">−0.00414</td><td data-label="Aligned">0.78950</td></tr>
+<tr><th scope="row">Glucdict UTC · Fixed</th><td data-label="Raw">0.78331</td><td data-label="Offset">0.77291</td><td data-label="Linear">0.74610</td><td data-label="Improved">12 / 13</td><td data-label="Early Δ">+0.00187</td><td data-label="Aligned">0.80351</td></tr>
+<tr><th scope="row">Glucdict UTC · Window</th><td data-label="Raw">0.78482</td><td data-label="Offset">0.77039</td><td data-label="Linear">0.74454</td><td data-label="Improved">12 / 13</td><td data-label="Early Δ">+0.00256</td><td data-label="Aligned">0.80053</td></tr>
+<tr><th scope="row">Glucdict UTC · Summary</th><td data-label="Raw">0.77515</td><td data-label="Offset">0.76502</td><td data-label="Linear">0.74041</td><td data-label="Improved">12 / 13</td><td data-label="Early Δ">+0.00198</td><td data-label="Aligned">0.79006</td></tr>
+<tr><th scope="row">Glucdict UTC · Stream</th><td data-label="Raw">0.77232</td><td data-label="Offset">0.76378</td><td data-label="Linear">0.74030</td><td data-label="Improved">10 / 13</td><td data-label="Early Δ">+0.00168</td><td data-label="Aligned">0.79057</td></tr>
+<!-- end correction -->
+</tbody></table></div>
+<p class="note">First three scores are ordinary scaled MAE. Improved counts units with lower error using Linear than Raw. Early Δ is Linear minus Raw for issues before a day has elapsed. Aligned is Linear MAE on targets 90 / 120 minutes from A. Each entry refers to the model on that row.</p></div>
+<h3>A different ordering at transfer</h3>
+<p>At Duke, learning from previous errors reduced ordinary loss for 14 of 15 people for each model, counted separately. At Glucdict under local time, it helped in all 13 folders for Fixed and Window and in 12 for Summary and Stream. In Brno the changes were smaller for Summary and Stream. Linear improved on an intercept alone for each ordinary comparison in the table.</p>
+<h3>Little history is available at first</h3>
+<p>During the first day, Linear increased Fixed’s mean error in Brno by 0.00743 [+0.00307, +0.01136]. All 56 Brno participants, 14 Duke participants and 13 Glucdict folders contributed first-day errors. A reversal need not imply a threshold at 24 hours. Time of day, activity, measurement and the distribution of eligible records can change along with opportunities to learn.</p>
+<footer><a href="#abstract">Memory in wearable forecasts</a><span>21 December 2026 &nbsp; / &nbsp; 12 of 17</span></footer>
+</section>
+
+<section id="technical">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 13</span></header>
+<div class="kicker">12 &nbsp; / &nbsp; Technical methods</div>
+<h2>Fitting without using later readings</h2>
+<h3>Training and separation of people</h3>
+<p>We assigned Brno participants to seven groups by their original numeric study code modulo seven. For each test group we excluded that group and its cyclic successor, retained from the earlier calibration design. Repeated sessions stayed together. For transfer we used networks fitted on all of Brno. No global model fitting, selection or tuning used Duke or Glucdict. The split does not undo design choices informed by prior analyses.</p>
+<p>Before exclusions, 22,006 Brno training issues had complete outcomes for both channels at 30, 60 and 120 minutes. Other missing outcomes received zero weight. Smooth L1 loss with transition 1 in scaled units averaged over observed steps for each signal, then signals. Each issue was weighted by the inverse of its participant’s issue count and the number of participants.</p>
+<p>We scanned sessions in elapsed-time blocks of 48 bins, detaching persistent state at block boundaries. Hidden vectors passed between blocks could predate a parameter update. Per epoch we sampled diary visibility (none, all, meals only) for each session’s history with probabilities 0.50, 0.25, 0.25 and separately per future branch with probabilities 0.40, 0.40, 0.20. Future sensor labels entered the loss only. The nine training conditions used AdamW for 16 epochs, learning rate 0.003, weight decay 0.001, gradient norm cap 1 and seeds 1701 and 2903. The nine include two controls omitting all six slow features. We averaged both seeds’ forecasts. The same shared weights were initialized alike for each seed. The six additional input columns started with zero weights. We used deterministic CPU PyTorch with one thread per fit.</p>
+<h3>What online correction learns</h3>
+<p>Fixed is an earlier two-hour GRU ensemble with 22 inputs and a different training schedule. Each base predictor retained its own unadjusted forecast <i>b</i>, last observed level <i>v</i> and channel mean <i>m</i> over available values in the last two hours. Let <i>c</i> and <i>d</i> denote center and scale, <i>a</i> the clock angle in radians. Linear used the following vector, clipped elementwise to ±2.</p>
+<div class="formula"><span>1, &nbsp; (<i>m</i> − <i>c</i>) / <i>d</i>, &nbsp; (<i>v</i> − <i>m</i>) / <i>d</i>,</span> <span>(<i>b</i> − <i>v</i>) / <i>d</i>, &nbsp; sin <i>a</i>, &nbsp; cos <i>a</i></span></div>
+<p>Each available label <i>y</i> added one training pair with target (<i>y</i> − <i>b</i>) / <i>d</i> clipped to ±2. We fitted ridge coefficients with penalty 32 including the intercept, separately by recording, forecast lead and signal. Offset used only the intercept. We clipped the predicted correction to ±1 before rescaling. Updates started with the first resolved target and could be used at the instant of receipt.</p>
+<footer><a href="#abstract">Memory in wearable forecasts</a><span>21 December 2026 &nbsp; / &nbsp; 13 of 17</span></footer>
+</section>
+
+<section id="discussion">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 14</span></header>
+<div class="kicker">13 &nbsp; / &nbsp; Discussion</div>
+<h2>What counts as evidence for memory?</h2>
+<p class="lead">An old prediction, an old sensor reading and an old error carry different information. All three belong in a comparison of models that remember.</p>
+<h3>What we can infer</h3>
+<p>Restarting discarded older measurements and revised forecasts in the absence of new readings. Giving the short predictor credit for its earlier forecast narrowed the continuous model’s advantage at the development site and left little average advantage at Duke. The external Glucdict comparison was less decisive for reuse itself. After retaining ten older sensor statistics, incremental gains from a learned hidden vector were small. Once all models could use earlier residuals, even a short history often performed competitively.</p>
+<p>The model that wins an average need not reduce error in both channels. Heart rate in particular reflects different measurement processes across sites. A change in the balance between glucose and pulse error could change the ordering. The normalizing constants are engineering choices, without clinical utility weights.</p>
+<h3>Limits on interpretation</h3>
+<p>We studied only three small sources. A large count of overlapping issues cannot compensate for few independent people. The paired resampling ignores variability from training, overlaps between folds and uncertainty about repeated Glucdict folders. Clock alignment is unverified. Padding, how devices aggregate readings, recording boundaries and selection for complete training endpoints can shift results.</p>
+<p>Artificial removal conditions on good original coverage. Actual missingness can depend on activities and sensor state. A lack of readings could itself be informative. The continuation identity concerns a model with fixed inputs. It cannot determine the value of new information. Actual upload times were unavailable. No tested method is a recommendation to rely on a stale value.</p>
+<h3>How much could one extra folder matter?</h3>
+<p>For Glucdict, the local Archive minus Restart estimate ranged from −0.01168 to −0.00447 across single omissions and from −0.01162 to −0.00572 across all possible single merges. All negative means are compatible with a resampling interval spanning zero. Under UTC, one omission gave +0.00035. These calculations address only two narrow patterns of dependence.</p>
+<h3>What to test next</h3>
+<p>In new recordings with both acquisition and delivery times, preserve each earlier forecast, collect reasons for missingness where possible, and compare methods on exactly matched targets. Specify tolerable differences separately for each sensor before scoring. Predefine how many independent recordings and natural interruptions are needed. Include a simple autoregressive model and a rule that declines to issue. Forecasting glucose and heart rate alone cannot validate an individual physiological simulator.<sup><a href="#ref19" aria-label="Reference 19">19</a></sup></p>
+<footer><a href="#abstract">Memory in wearable forecasts</a><span>21 December 2026 &nbsp; / &nbsp; 14 of 17</span></footer>
+</section>
+
+<section id="reproduce">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 15</span></header>
+<div class="kicker">14 &nbsp; / &nbsp; Supplement &nbsp; / &nbsp; Analysis record</div>
+<h2>Targets, plans and code</h2>
+<div class="tab"><div class="tablewrap" role="region" aria-label="Table 11" tabindex="0"><table id="labels">
+<caption><strong>Table 11.</strong> Used glucose and heart rate observations by horizon.</caption>
+<thead><tr><th scope="col">Task by source</th><th scope="col">Issues</th><th scope="col">Glucose</th><th scope="col">Heart rate</th></tr></thead>
+<tbody>
+<!-- begin labels -->
+<tr><th scope="row">Aligned · Brno</th><td data-label="Issues">19,088</td><td data-label="Glucose">18,848 / 18,766</td><td data-label="Heart rate">18,822 / 18,664</td></tr>
+<tr><th scope="row">Aligned · Duke</th><td data-label="Issues">3,524</td><td data-label="Glucose">3,503 / 3,484</td><td data-label="Heart rate">3,429 / 3,367</td></tr>
+<tr><th scope="row">Aligned · Glucdict</th><td data-label="Issues">1,759</td><td data-label="Glucose">1,738 / 1,721</td><td data-label="Heart rate">1,658 / 1,567</td></tr>
+<tr><th scope="row">Aligned · Glucdict UTC</th><td data-label="Issues">1,770</td><td data-label="Glucose">1,758 / 1,748</td><td data-label="Heart rate">1,669 / 1,578</td></tr>
+<tr><th scope="row">Masked · Brno</th><td data-label="Issues">19,440</td><td data-label="Glucose">19,199 / 19,116 / 19,002</td><td data-label="Heart rate">19,170 / 19,013 / 18,753</td></tr>
+<tr><th scope="row">Masked · Duke</th><td data-label="Issues">3,695</td><td data-label="Glucose">3,670 / 3,648 / 3,615</td><td data-label="Heart rate">3,592 / 3,526 / 3,440</td></tr>
+<tr><th scope="row">Masked · Glucdict</th><td data-label="Issues">1,971</td><td data-label="Glucose">1,945 / 1,924 / 1,886</td><td data-label="Heart rate">1,862 / 1,763 / 1,597</td></tr>
+<tr><th scope="row">Masked · Glucdict UTC</th><td data-label="Issues">1,975</td><td data-label="Glucose">1,962 / 1,951 / 1,927</td><td data-label="Heart rate">1,866 / 1,767 / 1,596</td></tr>
+<tr><th scope="row">Ordinary · Brno</th><td data-label="Issues">21,659</td><td data-label="Glucose">21,331 / 21,241 / 21,123</td><td data-label="Heart rate">21,340 / 21,164 / 20,868</td></tr>
+<tr><th scope="row">Ordinary · Duke</th><td data-label="Issues">3,759</td><td data-label="Glucose">3,731 / 3,709 / 3,675</td><td data-label="Heart rate">3,655 / 3,588 / 3,503</td></tr>
+<tr><th scope="row">Ordinary · Glucdict</th><td data-label="Issues">2,035</td><td data-label="Glucose">2,007 / 1,984 / 1,944</td><td data-label="Heart rate">1,919 / 1,816 / 1,636</td></tr>
+<tr><th scope="row">Ordinary · Glucdict UTC</th><td data-label="Issues">2,032</td><td data-label="Glucose">2,018 / 2,007 / 1,984</td><td data-label="Heart rate">1,917 / 1,816 / 1,636</td></tr>
+<!-- end labels -->
+</tbody></table></div>
+<p class="note">Aligned lists 30 / 60 minutes from T. Masked and Ordinary list 30 / 60 / 120 minutes. Counts include repeated measurements across issues. All units contributed all cells in each of these tasks.</p></div>
+<h3>Time-stamped project plans and primary questions</h3>
+<p>These records document the sequence of analyses. They are not trial registrations. We examined Brno and Duke before the first plan. Earlier results informed later comparisons. Glucdict was new for the fourth plan. We had inspected its format, coverage and approximate eligibility before making predictions.</p>
+<ol class="steps"><li><a href="https://github.com/yj-yu/human-worldmodel/blob/9fa931fc8bf95bbde80ced7161bc16488a19f389/tools/evidence/STREAM_PROTOCOL.md">Stream plan</a> · Stream versus a refitted Window in ordinary Brno forecasting. <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/STREAM.md">Report</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/9f5f9a66c7c741ca092a4102045ac9aa62bb657d/tools/evidence/stream_results.json">Results</a></li>
+<li><a href="https://github.com/yj-yu/human-worldmodel/blob/885fe0b09bf75b25373137bbdbe66af5d84b0524/tools/evidence/STATE_PROTOCOL.md">State controls plan</a> · Stream versus Summary with the entire last hour hidden in Brno. <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/STATE.md">Report</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/9f5f9a66c7c741ca092a4102045ac9aa62bb657d/tools/evidence/state_results.json">Results</a></li>
+<li><a href="https://github.com/yj-yu/human-worldmodel/blob/499d5cc03f553a344300aaf2493d1ecccf5fa0a2/tools/evidence/RECOVERY_PROTOCOL.md">Recovery plan</a> · Stream versus Archive in the Brno aligned comparison. <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/RECOVERY.md">Report</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/9f5f9a66c7c741ca092a4102045ac9aa62bb657d/tools/evidence/recovery_results.json">Results</a></li>
+<li><a href="https://github.com/yj-yu/human-worldmodel/blob/4f63b6df429189ed97bbe489c6fbf3ffb4740739/tools/evidence/GLUCDICT_PROTOCOL.md">Glucdict plan</a> · Archive versus Restart with the local clock. Frozen before external prediction. <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/GLUCDICT.md">Report</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/9f5f9a66c7c741ca092a4102045ac9aa62bb657d/tools/evidence/glucdict_results.json">Results</a></li>
+<li><a href="https://github.com/yj-yu/human-worldmodel/blob/d2844d2c8e157b44e8fbeb5a9bc19c4fd47ce54e/tools/evidence/PERSONAL_PROTOCOL.md">Personal plan</a> · Corrected Summary versus corrected Window in ordinary Brno forecasting. <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/PERSONAL.md">Report</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/9f5f9a66c7c741ca092a4102045ac9aa62bb657d/tools/evidence/personal_results.json">Results</a></li></ol>
+<p class="note"><a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/memory_paper.py">Manuscript code</a> rebuilds all tables and figures from five checksummed aggregate files. Run <b>python tools/evidence/memory_paper.py --check</b> in the checkout. The reports link to the code and private working directory instructions for reproducing the estimates.</p>
+<footer><a href="#abstract">Memory in wearable forecasts</a><span>21 December 2026 &nbsp; / &nbsp; 15 of 17</span></footer>
+</section>
+
+<section id="references">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 16</span></header>
+<div class="kicker">15 &nbsp; / &nbsp; Supplement &nbsp; / &nbsp; Verification</div>
+<h2>Replication and references</h2>
+<p>We repeated the nine matched training conditions in fresh directories, with seven grouped fits and one full fit per condition and two seeds per fit (144 trained networks per run). The parameter files and aggregate evaluations matched byte for byte. Earlier Fixed fits were checked by digest. The local and UTC Glucdict runs reproduced the same aggregate file after a separate extraction.</p>
+<p>Independent calculations checked hidden states, sensor features and fixed-target predictions. Direct least squares on selected historical prefixes reproduced 117,504 corrected values within 10<sup>−12</sup> physical units, including the UTC sensitivity. A check initially requested first-day Fixed scores absent from the earlier report. We corrected the reference mapping while retaining full-trajectory verification of every Fixed plus Linear prediction. No eligibility, prediction or scoring rule changed.</p>
+<p>In this implementation a Stream checkpoint for the ensemble requires 64 learned activations, ten sensor statistics and one clock value. The eligibility rule also needs a recent observation mask. The state cannot reconstruct all previous recordings. The analysis kept dated predictions in memory for online correction and released aggregate outputs only.</p>
+<h3>Related work</h3>
+<ol class="refs">
+<!-- begin references -->
+<li id="ref1">Machiraju A, Farahmand E, Soumma SB, Arefeen A et al. Time-Aware Multimodal Sensor Fusion for Blood Glucose Forecasting in Non-Diabetic Adults. <i>IEEE Open J Eng Med Biol</i> (2026). <a href="https://doi.org/10.1109/ojemb.2026.3705652">10.1109/ojemb.2026.3705652</a></li>
+<li id="ref2">Diab H, Saidi M, Betaouaf HT, Mekkaoui D. Multi-cohort external validation of personalized uncertainty-aware short-term glucose forecasting in type 1 diabetes. <i>Diabetes Res Clin Pract</i> (2026). <a href="https://doi.org/10.1016/j.diabres.2026.113672">10.1016/j.diabres.2026.113672</a></li>
+<li id="ref3">Khadem H, Nemat H, Elliott J, Benaissa M. Blood Glucose Level Time Series Forecasting: Nested Deep Ensemble Learning Lag Fusion. <i>Bioengineering (Basel)</i> (2023). <a href="https://doi.org/10.3390/bioengineering10040487">10.3390/bioengineering10040487</a></li>
+<li id="ref4">Che Z, Purushotham S, Cho K, Sontag D et al. Recurrent Neural Networks for Multivariate Time Series with Missing Values. <i>Sci Rep</i> (2018). <a href="https://doi.org/10.1038/s41598-018-24271-9">10.1038/s41598-018-24271-9</a></li>
+<li id="ref5">Zghal Y, Cremona MA, Henderson M, Rekik M. Deep learning-based blood glucose prediction in pediatric type 1 diabetes patients exercising in free-living conditions. <i>Pediatr Diabetes</i> (2026). <a href="https://doi.org/10.48130/pedi-0026-0010">10.48130/pedi-0026-0010</a></li>
+<li id="ref6">Eren-Oruklu M, Cinar A, Rollins DK, Quinn L. Adaptive System Identification for Estimating Future Glucose Concentrations and Hypoglycemia Alarms. <i>Automatica (Oxf)</i> (2012). <a href="https://doi.org/10.1016/j.automatica.2012.05.076">10.1016/j.automatica.2012.05.076</a></li>
+<li id="ref7">De Paoli B, D&#x27;Antoni F, Merone M, Pieralice S et al. Blood Glucose Level Forecasting on Type-1-Diabetes Subjects during Physical Activity: A Comparative Analysis of Different Learning Techniques. <i>Bioengineering (Basel)</i> (2021). <a href="https://doi.org/10.3390/bioengineering8060072">10.3390/bioengineering8060072</a></li>
+<li id="ref8">Chang C, de Bruijn B, Franses PH, McAleer M. Analyzing fixed-event forecast revisions. <i>International Journal of Forecasting</i> (2013). <a href="https://doi.org/10.1016/j.ijforecast.2013.04.002">10.1016/j.ijforecast.2013.04.002</a></li>
+<li id="ref9">Godahewa R, Bergmeir C, Erkin Baz Z, Zhu C et al. On forecast stability. <i>International Journal of Forecasting</i> (2025). <a href="https://doi.org/10.1016/j.ijforecast.2025.01.006">10.1016/j.ijforecast.2025.01.006</a></li>
+<li id="ref10">Caljon D, Vercauteren J, De Vos S, Verbeke W et al. Using dynamic loss weighting to boost improvements in forecast stability. <i>International Journal of Forecasting</i> (2026). <a href="https://doi.org/10.1016/j.ijforecast.2025.07.002">10.1016/j.ijforecast.2025.07.002</a></li>
+<!-- end references -->
+</ol>
+<footer><a href="#abstract">Memory in wearable forecasts</a><span>21 December 2026 &nbsp; / &nbsp; 16 of 17</span></footer>
+</section>
+
+<section id="releases">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 17</span></header>
+<div class="kicker">16 &nbsp; / &nbsp; Supplement &nbsp; / &nbsp; Sources</div>
+<h2>Data, model and reporting sources</h2>
+<ol class="refs" start="11">
+<!-- begin releases -->
+<li id="ref11">Cho K, van Merrienboer B, Gulcehre C, Bahdanau D et al. Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation. <i>Proceedings of the 2014 Conference on Empirical Methods in Natural Language Processing (EMNLP)</i> (2014). <a href="https://doi.org/10.3115/v1/d14-1179">10.3115/v1/d14-1179</a></li>
+<li id="ref12">Šaclová L, Nemcova A, Goldschmidt T, Kralik M et al. Brno University of Technology Continuous Glycaemia, ECG, Activity and Food Intake Database (BUT CGM) [dataset, v1.0.0]. <i>PhysioNet</i> (2026). <a href="https://doi.org/10.13026/hv8f-3w60">10.13026/hv8f-3w60</a></li>
+<li id="ref13">Cho P, Kim J, Bent B, Dunn J. BIG IDEAs Lab Glycemic Variability and Wearable Device Data [dataset, v1.1.3]. <i>PhysioNet</i> (2026). <a href="https://doi.org/10.13026/aw6y-fc44">10.13026/aw6y-fc44</a></li>
+<li id="ref14">Bent B, Cho PJ, Henriquez M, Wittmann A et al. Engineering digital biomarkers of interstitial glucose from noninvasive smartwatches. <i>NPJ Digit Med</i> (2021). <a href="https://doi.org/10.1038/s41746-021-00465-w">10.1038/s41746-021-00465-w</a></li>
+<li id="ref15">Pikulin S. Glucdict - Wearable Sensors and CGM [dataset, v1]. <i>figshare</i> (2024). <a href="https://doi.org/10.6084/m9.figshare.25939312.v1">10.6084/m9.figshare.25939312.v1</a></li>
+<li id="ref16">Pikulin S, Yehezkel I, Moskovitch R. Enhanced blood glucose levels prediction with a smartwatch. <i>PLoS One</i> (2024). <a href="https://doi.org/10.1371/journal.pone.0307136">10.1371/journal.pone.0307136</a></li>
+<li id="ref17">Collins GS, Moons KGM, Dhiman P, Riley RD et al. TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods. <i>BMJ</i> (2024). <a href="https://doi.org/10.1136/bmj-2023-078378">10.1136/bmj-2023-078378</a></li>
+<li id="ref18">TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods. <i>BMJ</i> (2024). <a href="https://doi.org/10.1136/bmj.q902">10.1136/bmj.q902</a></li>
+<li id="ref19">Sarani Rad F, Jafarpour M, Bitaraf E, Khaleghdadi K et al. Digital Twin Applications in Diabetes Management: Scoping Review. <i>JMIR Diabetes</i> (2026). <a href="https://doi.org/10.2196/83059">10.2196/83059</a></li>
+<!-- end releases -->
+</ol>
+<h3>Availability and reuse</h3>
+<p class="meta">BUT CGM and Glucdict are credited under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. BIG IDEAs Lab v1.1.3 is available under <a href="https://opendatacommons.org/licenses/by/1-0/">ODC-By 1.0</a>. We aligned clocks, derived rates and features, masked observations, trained using Brno, simulated individual updates and calculated aggregate outcomes. Only group results appear here. Access source data from their publishers. Please retain original credits.</p>
+<h3>Draft status and review</h3>
+<p class="meta">The analysis reused public recordings and recruited no participants. TRIPOD+AI and its correction inform the reporting checklist.<sup><a href="#ref17" aria-label="Reference 17">17</a>,<a href="#ref18" aria-label="Reference 18">18</a></sup> The draft has no declaration of formal compliance. AI assisted with analysis, software, figures and writing. Before any submission, responsible investigators must verify the methods, findings, ethics oversight, attribution and reuse terms and provide authorship, funding and competing interest statements.</p>
+<p class="meta"><a href="https://github.com/yj-yu/human-worldmodel/blob/main/docs/38-memory-study.md">한국어 해설</a> &nbsp; · &nbsp; <a href="https://yj-yu.github.io/human-worldmodel/#world">Human Worldmodel demo</a> &nbsp; · &nbsp; <a href="#abstract">Read from the beginning</a></p>
+<footer><a href="#abstract">Memory in wearable forecasts</a><span>21 December 2026 &nbsp; / &nbsp; 17 of 17</span></footer>
+</section>
+</main>
+</body>
+</html>
