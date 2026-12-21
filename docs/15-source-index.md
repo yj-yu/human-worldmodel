@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 305건 · 논문 230건 · 데이터셋 43건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 9건
+전체 313건 · 논문 237건 · 데이터셋 44건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 9건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -355,10 +355,18 @@
 | 연도 · 활용 | 출처 | 이 프로젝트에서의 쓰임 |
 | --- | --- | --- |
 | 2026 · 배경 | Donmez · [Thirty minute ahead risk modeling of CGM derived personalized glycemic excursions from food log, contextual, and wearable features: a participant level evaluation.](https://doi.org/10.1088/1873-4030/aec5fa) · Med Eng Phys · [PMID 43077729](https://pubmed.ncbi.nlm.nih.gov/43077729/) · `10.1088/1873-4030/aec5fa` | 혈당 급변 위험을 30분 앞서 분류한 연구입니다. 착용 센서의 추가 효용과 개인별 평가에 관한 배경이며 맥박 예측의 검증 자료로 쓰지 않습니다. |
+| 2026 · 배경 | Liu · [Efficient and Enhanced Signal Quality Assessment for EDA Wearables.](https://doi.org/10.3390/bioengineering13111388) · Bioengineering (Basel) · [PMID 43088111](https://pubmed.ncbi.nlm.nih.gov/43088111/) · [PMC13800030](https://pmc.ncbi.nlm.nih.gov/articles/PMC13800030/) · `10.3390/bioengineering13111388` | 손가락 전도도 모델을 손목 자료에 적용한 연구입니다. 가속도로 정한 움직임은 접촉의 간접 지표입니다. |
+| 2025 · 결과 비교 | Quamer · [PhysioCGM: a multimodal physiological dataset for non-invasive blood glucose estimation](https://doi.org/10.6084/m9.figshare.28136294.v1) · figshare · `10.6084/m9.figshare.28136294.v1` · [원 논문](https://doi.org/10.1038/s41597-025-06090-6) | PhysioCGM v1의 손목 기록 201개 중 190개에서 맥박을 예측합니다. 외부 시험에서 온도만 추가했을 때의 오차를 확인합니다. |
+| 2025 · 배경 | Sinichi · [Quality in Question: Assessing the Accuracy of Four Heart Rate Wearables and the Implications for Psychophysiological Research.](https://doi.org/10.1111/psyp.70004) · Psychophysiology · [PMID 39905563](https://pubmed.ncbi.nlm.nih.gov/39905563/) · [PMC11794680](https://pmc.ncbi.nlm.nih.gov/articles/PMC11794680/) · `10.1111/psyp.70004` | 광학식 센서 4종을 심전도와 비교한 연구입니다. 움직일 때의 기기 오차를 해석하는 참고 자료입니다. E4와 후속 기종을 구분합니다. |
+| 2025 · 비교 제외 | Hongn · [Wearable Physiological Signals under Acute Stress and Exercise Conditions.](https://doi.org/10.1038/s41597-025-04845-9) · Sci Data · [PMID 40155406](https://pubmed.ncbi.nlm.nih.gov/40155406/) · [PMC11953403](https://pmc.ncbi.nlm.nih.gov/articles/PMC11953403/) · `10.1038/s41597-025-04845-9` | 급성 스트레스와 운동 프로토콜을 확인했습니다. 두 시간의 연속 기록이 필요한 손목 시험에 사용하지 않았습니다. |
+| 2025 · 배경 | Quamer · [A multimodal physiological dataset for non-invasive blood glucose estimation.](https://doi.org/10.1038/s41597-025-06090-6) · Sci Data · [PMID 41258162](https://pubmed.ncbi.nlm.nih.gov/41258162/) · [PMC12630648](https://pmc.ncbi.nlm.nih.gov/articles/PMC12630648/) · `10.1038/s41597-025-06090-6` | 제1형 당뇨병 성인 10명의 PhysioCGM 자료 설명입니다. 이 연구의 손목 맥박 시험에는 혈당과 심전도를 쓰지 않았습니다. |
+| 2024 · 비교 제외 | Derdiyok · [Neurophysiological and biosignal data for investigating occupational mental fatigue: MEFAR dataset.](https://doi.org/10.1016/j.dib.2023.109896) · Data Brief · [PMID 38173979](https://pubmed.ncbi.nlm.nih.gov/38173979/) · [PMC10762351](https://pmc.ncbi.nlm.nih.gov/articles/PMC10762351/) · `10.1016/j.dib.2023.109896` | MEFAR는 직무 피로 연구입니다. E4 센서 채널을 확인했지만 원본 묶음 접근을 확인하지 못해 평가에서 제외했습니다. |
+| 2023 · 비교 제외 | Çöpürkaya · [Investigating the effects of stress on achievement: BIOSTRESS dataset.](https://doi.org/10.1016/j.dib.2023.109297) · Data Brief · [PMID 37346930](https://pubmed.ncbi.nlm.nih.gov/37346930/) · [PMC10279542](https://pmc.ncbi.nlm.nih.gov/articles/PMC10279542/) · `10.1016/j.dib.2023.109297` | BIOSTRESS의 상담과 시험은 별도 시기입니다. 원자료 묶음에 접근할 수 없어 분석하지 않았습니다. |
 | 2022 · 결과 비교 | Amin · [A Wearable Exam Stress Dataset for Predicting Cognitive Performance in Real-World Settings](https://doi.org/10.13026/kvkb-aj90) · PhysioNet · `10.13026/kvkb-aj90` | 10명의 시험 30회에 기록된 손목 맥박, 온도, 전도도를 분리해 평가합니다. 성적과 시험 과제는 쓰지 않습니다. |
 | 2021 · 배경 | Frykberg · [How many trials are needed in kinematic analysis of reach-to-grasp?-A study of the drinking task in persons with stroke and non-disabled controls.](https://doi.org/10.1186/s12984-021-00895-3) · J Neuroeng Rehabil · [PMID 34130716](https://pubmed.ncbi.nlm.nih.gov/34130716/) · [PMC8207615](https://pmc.ncbi.nlm.nih.gov/articles/PMC8207615/) · `10.1186/s12984-021-00895-3` | 별도 표본 44명의 우세 팔로 물을 마시는 다섯 단계입니다. 과제의 지시와 관절각 정의가 달라 비교에 주의해야 합니다. |
 | 2021 · 계산 근거 | Averta · [U-Limb: A multi-modal, multi-center database on arm motion control in healthy and post-stroke conditions.](https://doi.org/10.1093/gigascience/giab043) · Gigascience · [PMID 34143875](https://pubmed.ncbi.nlm.nih.gov/34143875/) · [PMC8212873](https://pmc.ncbi.nlm.nih.gov/articles/PMC8212873/) · `10.1093/gigascience/giab043` | 하노버의 광학 동작 측정과 유리잔, 손잡이 잔, 사과 과제에 대한 설명입니다. 3번 그림의 표지와 4번 표의 과제를 사용합니다. |
 | 2020 · 원자료 | Averta · [U-Limb](https://doi.org/10.7910/dvn/fu3qz9) · Harvard Dataverse · `10.7910/dvn/fu3qz9` | 하노버 비장애 성인 20명의 160회 움직임을 사용합니다. 손목과 팔꿈치 궤적을 보며 팔 동작을 학습하고 새 사람에서 평가합니다. |
+| 2018 · 계산 근거 | Kleckner · [Simple, Transparent, and Flexible Automated Quality Assessment Procedures for Ambulatory Electrodermal Activity Data.](https://doi.org/10.1109/tbme.2017.2758643) · IEEE Trans Biomed Eng · [PMID 28976309](https://pubmed.ncbi.nlm.nih.gov/28976309/) · [PMC5880745](https://pmc.ncbi.nlm.nih.gov/articles/PMC5880745/) · `10.1109/tbme.2017.2758643` | 표 1의 온도와 피부 전도도 진폭 기준만 민감도 분석에 썼습니다. 장비와 구간 길이가 달라 센서 접촉을 판정할 수 없습니다. |
 
 ### 자전거와 체력 · Cycling & fitness
 

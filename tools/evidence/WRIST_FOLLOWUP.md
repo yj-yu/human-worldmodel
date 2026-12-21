@@ -34,6 +34,10 @@ We borrowed amplitude limits from [Kleckner et al., Table I](https://doi.org/10.
 
 Replacing the temperature history with its final value gave MAE of 8.483 bpm in PhysioCGM and 15.497 in exam recordings. Reversing the history gave 8.568 and 16.639. Holding it at 32 °C gave 8.852 and 16.415. These perturbations test dependence on the input. The actual person's temperature is unchanged. None of the replacements required clipping. These analyses are exploratory, without adjustment for multiple comparisons.
 
+### Sensor context and studies screened out
+
+[Sinichi et al.](https://doi.org/10.1111/psyp.70004) compared optical devices to ECG during several movement conditions. Their research wristband was a successor to the E4. [Liu et al.](https://doi.org/10.3390/bioengineering13111388) examined motion artifacts in electrodermal signals using a wrist acceleration proxy in a transfer study. Neither provides a contact reference for our participants. The shorter [stress and exercise protocols](https://doi.org/10.1038/s41597-025-04845-9) were unsuitable for the two-hour clock. We screened the [MEFAR](https://doi.org/10.1016/j.dib.2023.109896) and [BIOSTRESS](https://doi.org/10.1016/j.dib.2023.109297) descriptions. We could not obtain the source bundles during review. We report no estimates from those studies.
+
 ## A separate question about food
 
 The earlier meal analysis changed both past and future diary access and used different samples by horizon. We kept **exactly 449 origins from 14 people** across all three horizons at Duke. All have full prior sensor histories and all four measured signals at each target. At least one meal started in the first 15 minutes. Another start followed the first 15 minutes in 69 origins. Quantity information was incomplete in 51. No observations from the evaluated person entered the corresponding fold's training.
@@ -66,6 +70,6 @@ python tools/evidence/wrist_followup_check.py "$work/windows"
 python -m pytest tests/test_physio_wrist.py tests/test_wrist*.py
 ```
 
-Only the HR, TEMP and EDA content is retained from ten ZIP files, using HTTP byte ranges. The reader checks archive lengths, central directories, member sizes, CRCs and [a combined digest of the selected streams](physio_wrist.json). This cannot verify the unseen parts of the archives. Omit `--download` to recheck the local cache. Keep all records and participant predictions outside Git.
+The local cache contains selected HR, TEMP and EDA streams and the ends of ten ZIP files for directory validation. The reader uses HTTP byte ranges. The reader checks archive lengths, central directories, member sizes, CRCs and [a combined digest of the selected streams](physio_wrist.json). This cannot verify the unseen parts of the archives. Omit `--download` to recheck the local cache. Keep all records and participant predictions outside Git.
 
 The [independent check](wrist_followup_check.py) reruns the six meal policies in PyTorch, including the within-person difference. For PhysioCGM, Node replayed four disclosure options on 11,776 histories eligible for at least one horizon. All 2,260,992 scalar predictions agreed with NumPy to within 2.85 × 10⁻¹⁴. Agreement verifies implementation, without validating a medical use.
