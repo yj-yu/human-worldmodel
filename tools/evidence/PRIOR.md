@@ -75,3 +75,15 @@ python -m pytest -q tests/test_prior.py
 ```
 
 [Independent check](prior_check.py) rereads the pinned workbook, integrates by interpolated midpoints, checks the fitted means and covariance, fits standardized ridge models for both primary views and repeats the 5,000 primary bootstrap runs. For the follow-up it solves augmented least-squares systems in all 16 views and checks each mean, the interaction and direction counts. Both implementations agree on the primary contrast, its two refit bounds and the matched-time interaction within 0.0000001 mg/dL. This is computational verification using the same data.
+
+### Browser implementation
+
+```sh
+python tools/evidence/prior_assets.py --check
+python tools/evidence/prior_browser_check.py "$lab"
+python -m pytest -q tests/test_prior_browser.py
+```
+
+The browser conditions on a single assay at a time using a rank-one covariance update. The demonstration uses the fitted moments from all 95 people. Its initial IV and oral rows are separate **marginal medians at each time and for each channel**. They cannot be taken as one participant's observations. Predictions hide future levels even when those cells contain example values.
+
+For verification with Node, privately rebuild a separate training distribution from the other 94 people at each holdout. Compare scalar updates to a joint Python solve at four cutoffs for eight histories, then repeat for two partial minute-30 disclosures across four histories. In 3,800 issues, all 25,650 tested numbers including summaries and Gaussian radii agreed to within 3 × 10⁻¹¹ in the reference run. Ordinary CI checks the same pathway on synthetic data when NumPy and Node are available. The browser's illustrative forecasts use no evaluation scores for updating.
