@@ -147,3 +147,95 @@ def test_reports_are_aggregate_and_reproducible():
     assert np.asarray(summaries["marginal_medians"]["iv"]).shape == (18, 2)
     with pytest.raises(ValueError, match="Feasibility"):
         s.report(subjects(18), draws=12)
+
+
+def test_match_targets_and_hide_channels_from_the_held_out_row():
+    from tools.evidence import prior_update as u
+
+    data = subjects()
+    x = data.features()
+    w = np.ones(len(x))
+    fit = u.model(x, w)
+    for key, cols in u.HISTORY.items():
+        for mask, extra in u.DISCLOSE.items():
+            pred = u.predict(x, fit, key, mask)
+            if mask in ("none", "both"):
+                np.testing.assert_allclose(
+                    pred,
+                    p.forward(x, key, int(mask == "both"))[0][:, -3:, 0],
+                    atol=1e-9,
+                )
+            hidden = np.setdiff1d(np.arange(16), cols + extra)
+            shifted = x.copy()
+            shifted[12, hidden] += 3.5
+            safe = u.predict(shifted, u.model(shifted, w), key, mask)
+            np.testing.assert_array_equal(pred[12], safe[12])
+            # The modified data should enter the other people's fits when
+            # a training response changes.
+            assert not np.allclose(pred[9], safe[9])
+
+
+def test_update_bootstrap_uses_paired_subjects_and_fixed_horizons():
+    from tools.evidence import prior_update as u
+
+    data = subjects()
+    x = data.features()
+    y = data.oral[:, 2:, 0]
+    boot = u.bootstrap(x, y, 8)
+    counts = np.bincount(
+        np.random.default_rng(u.SEED).integers(0, len(x), len(x)), minlength=len(x)
+    )
+    for key, cut in [("none", 0), ("both", 1)]:
+        for view in u.HISTORY:
+            levels = p.forward(x, view, cut, counts=counts)[0][:, -3:, 0]
+            expected = np.average(np.abs(levels - y).mean(1), weights=counts)
+            np.testing.assert_allclose(boot[key][view][0], expected)
+    for key in ["glucose", "insulin", "both"]:
+        np.testing.assert_allclose(
+            boot[key]["prior_T"], boot[key]["prior_delta"] - boot["none"]["prior_delta"]
+        )
+        np.testing.assert_allclose(
+            boot[key]["prior_T_draw"].mean(axis=1), boot[key]["prior_T"]
+        )
+    np.testing.assert_allclose(
+        boot["strategy"]["early_minus_always"], -boot["both"]["prior_delta"] / 2
+    )
+    first = s.report(data, draws=8)
+    second = u.report(data, draws=8)
+    u.validate(first, second)
+    assert second == u.report(data, draws=8)
+    assert "g30" in second["alignment"]
+    second["views"]["none"]["prior"]["mean"] += 0.1
+    with pytest.raises(AssertionError):
+        u.validate(first, second)
+
+
+def test_release_preserves_both_analysis_histories_and_reports_no_subjects():
+    import json
+    from pathlib import Path
+
+    from tools.evidence import prior_update as u
+
+    root = Path(p.__file__).parent
+    first, second, fit = [
+        json.loads((root / f"prior_{k}.json").read_bytes())
+        for k in ("results", "update_results", "fit")
+    ]
+    u.validate(first, second)
+    assert second["protocol"] == u.PROTOCOL != p.PROTOCOL
+    assert second["n"] == fit["n"] == 95
+    assert fit["fields"] == list(p.NAMES)
+    assert fit["protocol"] == p.PROTOCOL
+    assert first["primary"]["replicates"] == second["refits"] == 5000
+    assert first["primary"]["seed"] != second["seed"]
+    assert np.asarray(fit["cov"]).shape == (16, 16)
+    assert set(fit["marginal_medians"]) == {"oral", "iv"}
+    t = second["views"]["both"]["prior_T"]
+    assert t["positive"] + t["negative"] == 95
+    assert first["primary"]["change"] == pytest.approx(-3.17282668)
+    assert t["mean"] == pytest.approx(3.92050675)
+    assert all(
+        k not in json.dumps(x)
+        for k in ["patient", "raw_record", "visit_id"]
+        for x in [first, second, fit]
+    )

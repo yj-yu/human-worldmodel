@@ -108,6 +108,60 @@ def predict(data, counts, width):
     return raw
 
 
+def audit_updates(data, ref):
+    """Build 16 designs from scratch and check the held-out 60–120 min errors."""
+    group = ref["views"]
+    n = len(data)
+    all_indices = np.arange(n)
+    y = data[:, [10, 12, 14]]
+    hist = {
+        "oral": [0, 1],
+        "fasting": [0, 1, 2, 3],
+        "prior": list(range(8)),
+        "iv_insulin": [0, 1, 2, 3, 5, 7],
+    }
+    delta = {}
+    for key, extra in [
+        ("none", []),
+        ("glucose", [8]),
+        ("insulin", [9]),
+        ("both", [8, 9]),
+    ]:
+        scores = {}
+        for method, cols in hist.items():
+            pred = []
+            panel = data[:, cols + extra]
+            for i in all_indices:
+                keep = all_indices != i
+                x = panel[keep]
+                center = x.mean(axis=0)
+                spread = x.std(axis=0)
+                matrix = (x - center) / spread
+                rhs = y[keep]
+                d = matrix.shape[-1]
+                augmented = np.vstack((matrix, np.eye(d) * np.sqrt(0.2 * len(matrix))))
+                targets = np.vstack((rhs - rhs.mean(axis=0), np.zeros((d, 3))))
+                coef = np.linalg.lstsq(augmented, targets, rcond=None)[0]
+                pred.append(rhs.mean(axis=0) + ((panel[i] - center) / spread) @ coef)
+            scores[method] = np.abs(np.asarray(pred) - y).mean(axis=1)
+            np.testing.assert_allclose(
+                scores[method].mean(), group[key][method]["mean"], atol=1e-7, rtol=0
+            )
+        delta[key] = scores["prior"] - scores["fasting"]
+        np.testing.assert_allclose(
+            delta[key].mean(), group[key]["prior_delta"]["mean"], atol=1e-7, rtol=0
+        )
+        if extra:
+            diff = delta[key] - delta["none"]
+            rec = group[key]["prior_T"]
+            np.testing.assert_allclose(diff.mean(), rec["mean"], atol=1e-7, rtol=0)
+            if int((diff > 0).sum()) != rec["positive"]:
+                raise ValueError("Direction changed")
+    print(
+        "Same future draws, interaction", float((delta["both"] - delta["none"]).mean())
+    )
+
+
 def audit(root, check_draws=True):
     ref = json.loads((HERE / "prior_results.json").read_text())
     fit = json.loads((HERE / "prior_fit.json").read_text())
@@ -134,6 +188,7 @@ def audit(root, check_draws=True):
         float(paired.mean()),
         flush=True,
     )
+    audit_updates(data, json.loads((HERE / "prior_update_results.json").read_text()))
     if check_draws:
         rng = np.random.default_rng(122123)
         draws = []
