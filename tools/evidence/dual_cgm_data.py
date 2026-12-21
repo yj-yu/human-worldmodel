@@ -66,7 +66,7 @@ def number(s):
     return MISSING if s.strip().lower() in {"", "nan", "na", "null"} else float(s)
 
 
-def rows(handle, counts):
+def rows(handle, counts, *, include_lunch=False):
     lines = csv.reader(io.TextIOWrapper(handle, encoding="utf-8-sig", newline=""))
     columns = [c.strip() for c in next(lines)]
     counts["files"] += 1
@@ -88,35 +88,39 @@ def rows(handle, counts):
         if time.microsecond or time.tzinfo is not None:
             raise ValueError("Unexpected clock")
         meal = kind.strip().lower()
+        take = meal == "breakfast" or (include_lunch and meal == "lunch")
         readings.append(
             Reading(
                 int((time - ORIGIN).total_seconds()),
                 (number(d), number(l)),
                 meal,
-                tuple(map(number, (c, p, f, b))) if meal == "breakfast" else (),
-                number(amt) if meal == "breakfast" else MISSING,
+                tuple(map(number, (c, p, f, b))) if take else (),
+                number(amt) if take else MISSING,
             )
         )
     return sorted(readings, key=lambda r: r.time)
 
 
-def aggregate(record, counts):
+def aggregate(record, counts, *, lunches=()):
     """Each accepted label uses its own baseline, on its own device."""
-    moments = np.full((4, 2), -1, dtype=np.int64)
-    labels = np.full((2, 4, 2, 2, 8), np.nan)
+    recipes = lunches or RECIPES
+    visits = 1 if lunches else 2
+    moments = np.full((len(recipes), visits), -1, dtype=np.int64)
+    labels = np.full((2, len(recipes), visits, 2, 8), np.nan)
     if not record:
         return labels, moments
     times = [r.time for r in record]
     if times != sorted(times):
         raise ValueError("Unsorted input")
     meals = [r.time for r in record if r.meal]
-    breakfast = [r for r in record if r.meal == "breakfast"]
-    counts["breakfasts"] += len(breakfast)
-    for i, recipe in enumerate(RECIPES):
-        events = [r for r in breakfast if r.grams == recipe]
-        counts["matchingBreakfasts"] += len(events)
-        if len(events) != 2:
-            counts["notTwice"] += len(events)
+    kind = "lunch" if lunches else "breakfast"
+    entries = [r for r in record if r.meal == kind]
+    counts["lunches" if lunches else "breakfasts"] += len(entries)
+    for i, recipe in enumerate(recipes):
+        events = [r for r in entries if r.grams == recipe]
+        counts["matchingLunches" if lunches else "matchingBreakfasts"] += len(events)
+        if len(events) != visits:
+            counts["notUnique" if lunches else "notTwice"] += len(events)
             continue
         for j, e in enumerate(events):
             if e.consumed != 100:

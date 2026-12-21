@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="746" viewBox="0 0 1160 746" role="img" aria-labelledby="mcHead mcDesc">
+<title id="mcHead">Does a shared personal adjustment transfer to a different meal?</title>
+<desc id="mcDesc">Across CGMacros devices the shared adjustment increased the mean absolute error for later lunches. It helped on repeated breakfasts relative to a recipe-only update. Results differed with a nutrient-only reference.</desc>
+<rect width="1160" height="746" rx="14" fill="#f9fbfd"/><g font-family="DejaVu Sans, sans-serif">
+<text x="36.00" y="47" font-size="27" font-weight="700" text-anchor="start" fill="#142d41">A common adjustment helped on repeats and hurt on new lunches</text>
+<text x="36.00" y="81" font-size="17" font-weight="400" text-anchor="start" fill="#52697c">Change in single-meal MAE   /   mg/dL   /   95% intervals from resampling people, with predictions fixed</text>
+<path d="M36.00 106L1124.00 106" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="36.00" y="144" font-size="16" font-weight="700" text-anchor="start" fill="#52697c">History → target</text>
+<text x="310.00" y="144" font-size="16" font-weight="700" text-anchor="end" fill="#52697c">N</text>
+<text x="923.00" y="144" font-size="16" font-weight="700" text-anchor="end" fill="#52697c">Change</text>
+<text x="1124.00" y="144" font-size="16" font-weight="700" text-anchor="end" fill="#52697c">95% interval</text>
+<path d="M379.00 157L379.00 591" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="379.00" y="144" font-size="15" font-weight="600" text-anchor="middle" fill="#52697c">−12</text>
+<path d="M451.00 157L451.00 591" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="451.00" y="144" font-size="15" font-weight="600" text-anchor="middle" fill="#52697c">−8</text>
+<path d="M523.00 157L523.00 591" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="523.00" y="144" font-size="15" font-weight="600" text-anchor="middle" fill="#52697c">−4</text>
+<path d="M595.00 157L595.00 591" fill="none" stroke="#52697c" stroke-width="1.6"/>
+<text x="595.00" y="144" font-size="15" font-weight="600" text-anchor="middle" fill="#142d41">0</text>
+<path d="M667.00 157L667.00 591" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="667.00" y="144" font-size="15" font-weight="600" text-anchor="middle" fill="#52697c">4</text>
+<path d="M739.00 157L739.00 591" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="739.00" y="144" font-size="15" font-weight="600" text-anchor="middle" fill="#52697c">8</text>
+<path d="M811.00 157L811.00 591" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="811.00" y="144" font-size="15" font-weight="600" text-anchor="middle" fill="#52697c">12</text>
+<rect x="28" y="167" width="1104" height="34" rx="6" fill="#e7eff5"/>
+<text x="36.00" y="192" font-size="18" font-weight="700" text-anchor="start" fill="#142d41">A    Different lunches, relative to the site&#x27;s recipe averages</text>
+<text x="36.00" y="232" font-size="16" font-weight="700" text-anchor="start" fill="#142d41">Switch sensors</text>
+<text x="310.00" y="232" font-size="16" font-weight="700" text-anchor="end" fill="#142d41">21</text>
+<text x="923.00" y="232" font-size="17" font-weight="700" text-anchor="end" fill="#ac4612">+5.78</text>
+<text x="1124.00" y="232" font-size="15" font-weight="400" text-anchor="end" fill="#142d41">[ +1.95,  +9.55 ]</text>
+<path d="M630.12 227L766.86 227" fill="none" stroke="#ac4612" stroke-width="2.6"/>
+<path d="M630.12 222L630.12 232" fill="none" stroke="#ac4612" stroke-width="2"/>
+<path d="M766.86 222L766.86 232" fill="none" stroke="#ac4612" stroke-width="2"/>
+<path d="M699.03 218l9 9 -9 9 -9 -9Z" fill="#ac4612"/>
+<text x="36.00" y="272" font-size="16" font-weight="400" text-anchor="start" fill="#142d41">Keep sensor</text>
+<text x="310.00" y="272" font-size="16" font-weight="400" text-anchor="end" fill="#142d41">21</text>
+<text x="923.00" y="272" font-size="17" font-weight="700" text-anchor="end" fill="#ac4612">+4.25</text>
+<text x="1124.00" y="272" font-size="15" font-weight="400" text-anchor="end" fill="#142d41">[ +0.59,  +7.91 ]</text>
+<path d="M605.63 267L737.46 267" fill="none" stroke="#ac4612" stroke-width="2.6"/>
+<path d="M605.63 262L605.63 272" fill="none" stroke="#ac4612" stroke-width="2"/>
+<path d="M737.46 262L737.46 272" fill="none" stroke="#ac4612" stroke-width="2"/>
+<circle cx="671.47" cy="267" r="6.4" fill="white" stroke="#ac4612" stroke-width="3"/>
+<text x="36.00" y="312" font-size="16" font-weight="400" text-anchor="start" fill="#142d41">Exclude earlier group¹</text>
+<text x="310.00" y="312" font-size="16" font-weight="400" text-anchor="end" fill="#142d41">21</text>
+<text x="923.00" y="312" font-size="17" font-weight="700" text-anchor="end" fill="#ac4612">+5.91</text>
+<text x="1124.00" y="312" font-size="15" font-weight="400" text-anchor="end" fill="#142d41">[ +2.53,  +9.10 ]</text>
+<path d="M640.57 307L758.76 307" fill="none" stroke="#ac4612" stroke-width="2.6"/>
+<path d="M640.57 302L640.57 312" fill="none" stroke="#ac4612" stroke-width="2"/>
+<path d="M758.76 302L758.76 312" fill="none" stroke="#ac4612" stroke-width="2"/>
+<circle cx="701.44" cy="307" r="6.4" fill="white" stroke="#ac4612" stroke-width="3"/>
+<rect x="28" y="338" width="1104" height="34" rx="6" fill="#e7eff5"/>
+<text x="36.00" y="363" font-size="18" font-weight="700" text-anchor="start" fill="#142d41">B    Repeated breakfasts, relative to retaining 23% per recipe</text>
+<text x="36.00" y="403" font-size="16" font-weight="400" text-anchor="start" fill="#142d41">Switch sensors</text>
+<text x="310.00" y="403" font-size="16" font-weight="400" text-anchor="end" fill="#142d41">27</text>
+<text x="923.00" y="403" font-size="17" font-weight="700" text-anchor="end" fill="#007267">−5.31</text>
+<text x="1124.00" y="403" font-size="15" font-weight="400" text-anchor="end" fill="#142d41">[ −7.58,  −3.31 ]</text>
+<path d="M458.62 398L535.38 398" fill="none" stroke="#007267" stroke-width="2.6"/>
+<path d="M458.62 393L458.62 403" fill="none" stroke="#007267" stroke-width="2"/>
+<path d="M535.38 393L535.38 403" fill="none" stroke="#007267" stroke-width="2"/>
+<circle cx="499.42" cy="398" r="6.4" fill="white" stroke="#007267" stroke-width="3"/>
+<text x="36.00" y="443" font-size="16" font-weight="400" text-anchor="start" fill="#142d41">Keep sensor</text>
+<text x="310.00" y="443" font-size="16" font-weight="400" text-anchor="end" fill="#142d41">27</text>
+<text x="923.00" y="443" font-size="17" font-weight="700" text-anchor="end" fill="#007267">−6.59</text>
+<text x="1124.00" y="443" font-size="15" font-weight="400" text-anchor="end" fill="#142d41">[ −8.82,  −4.69 ]</text>
+<path d="M436.15 438L510.52 438" fill="none" stroke="#007267" stroke-width="2.6"/>
+<path d="M436.15 433L436.15 443" fill="none" stroke="#007267" stroke-width="2"/>
+<path d="M510.52 433L510.52 443" fill="none" stroke="#007267" stroke-width="2"/>
+<circle cx="476.38" cy="438" r="6.4" fill="white" stroke="#007267" stroke-width="3"/>
+<rect x="28" y="470" width="1104" height="34" rx="6" fill="#e7eff5"/>
+<text x="36.00" y="495" font-size="18" font-weight="700" text-anchor="start" fill="#142d41">C    Unfamiliar meals, relative to a nutrient model</text>
+<text x="36.00" y="535" font-size="16" font-weight="400" text-anchor="start" fill="#142d41">Brno</text>
+<text x="310.00" y="535" font-size="16" font-weight="400" text-anchor="end" fill="#142d41">51</text>
+<text x="923.00" y="535" font-size="17" font-weight="700" text-anchor="end" fill="#007267">−8.49</text>
+<text x="1124.00" y="535" font-size="15" font-weight="400" text-anchor="end" fill="#142d41">[ −11.51,  −5.63 ]</text>
+<path d="M387.86 530L493.70 530" fill="none" stroke="#007267" stroke-width="2.6"/>
+<path d="M387.86 525L387.86 535" fill="none" stroke="#007267" stroke-width="2"/>
+<path d="M493.70 525L493.70 535" fill="none" stroke="#007267" stroke-width="2"/>
+<circle cx="442.11" cy="530" r="6.4" fill="white" stroke="#007267" stroke-width="3"/>
+<text x="36.00" y="575" font-size="16" font-weight="400" text-anchor="start" fill="#142d41">Duke</text>
+<text x="310.00" y="575" font-size="16" font-weight="400" text-anchor="end" fill="#142d41">9</text>
+<text x="923.00" y="575" font-size="17" font-weight="700" text-anchor="end" fill="#7550ae">−2.77</text>
+<text x="1124.00" y="575" font-size="15" font-weight="400" text-anchor="end" fill="#142d41">[ −6.02,  +0.20 ]</text>
+<path d="M486.63 570L598.63 570" fill="none" stroke="#7550ae" stroke-width="2.6"/>
+<path d="M486.63 565L486.63 575" fill="none" stroke="#7550ae" stroke-width="2"/>
+<path d="M598.63 565L598.63 575" fill="none" stroke="#7550ae" stroke-width="2"/>
+<circle cx="545.10" cy="570" r="6.4" fill="white" stroke="#7550ae" stroke-width="3"/>
+<path d="M36.00 608L1124.00 608" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="36.00" y="641" font-size="17" font-weight="700" text-anchor="start" fill="#007267">Lower favors the shared update</text>
+<text x="1124.00" y="641" font-size="17" font-weight="700" text-anchor="end" fill="#ac4612">Higher favors the reference</text>
+<text x="36.00" y="677" font-size="16" font-weight="400" text-anchor="start" fill="#52697c">Diamond = primary test. A and B use two CGMacros sensors, 15–120 min. C uses 60 and 120 min only.</text>
+<text x="36.00" y="707" font-size="16" font-weight="400" text-anchor="start" fill="#52697c">¹ Removes previous development participants from the recipe averages as well as the test group.</text>
+</g></svg>

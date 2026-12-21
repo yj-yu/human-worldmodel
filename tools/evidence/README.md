@@ -848,6 +848,8 @@ The drink model is restricted to an explicitly selected liquid. The default mixe
 
 [Glucose response and action differences](GLUCOSE_TRANSFER.md) restricts how readings update hidden transport. It uses a third visit from the same person to predict differences between two unseen visits.
 
+[When does an adjustment transfer to another meal?](MEAL_COMMON.md) tests a common update learned across foods. It helped for repeated breakfasts compared with a recipe-specific update and increased error relative to site means on different lunches.
+
 [Two sensors on the same breakfast pairs](DUAL_CGM.md) transfers the retention learned on Wu to repeated CGMacros shakes. Partial retention helped forecast each meal but supplied little average improvement for the difference when the scoring device changed.
 
 [Matched and mismatched meal histories](MEAL_MEMORY.md) uses earlier meals to update a personal response. Matching the person helped in the first test against another person's history. Predicting no difference was competitive.

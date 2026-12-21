@@ -1,0 +1,1723 @@
+{
+  "plan": "3b32e272bed1f0c97952c8de2437b835c7e8eb76",
+  "forecastChecks": {
+    "cgmacros": 430,
+    "earlier": 430,
+    "brno": 112,
+    "duke": 18
+  },
+  "archive": "05c8b0e6f1a2757050aced55ce4bf6ab2ac9b30f2fd8ca193056812d9c621d4d",
+  "wu": "53d8ea2b3fa560b87183485186a01f34678aa55bc9f9351a31c0b611846b6f72",
+  "nutrientModel": "d3c798ed0696bd13b35aac618cf43c0e04e7c270358f73b9ca5b4bce5b04b41d",
+  "weights": {
+    "common": 0.55843503,
+    "detail": 0.22959875,
+    "gain": 0.1676855
+  },
+  "trainingPeople": 36,
+  "seed": 20261223,
+  "selection": {
+    "files": 45,
+    "lunches": 415,
+    "matchingLunches": 405,
+    "notUnique": 0,
+    "overlap": 28,
+    "usable": 240,
+    "notExplicit100": 113,
+    "shortRunIn": 15,
+    "irregularGrid": 5,
+    "missingSignal": 4,
+    "missingConsumptionColumn": 2,
+    "firstComplete": 31,
+    "fullRepeat": 27,
+    "previousRecipients": 8,
+    "referenceSupportByLunch": [
+      6,
+      30,
+      27,
+      21,
+      27,
+      29,
+      20,
+      30,
+      25,
+      25
+    ],
+    "afterGap": 91,
+    "atLeastTwo": 27,
+    "atLeastTwoOutsideDevelopment": 21
+  },
+  "primary": {
+    "people": 21,
+    "meals": 72,
+    "pairs": 93,
+    "same": {
+      "level": {
+        "mae": {
+          "zero": 29.60300926,
+          "mean": 25.03526224,
+          "historyMean": 44.74720569,
+          "common": 29.28368379,
+          "fullOffset": 38.91002252,
+          "detailWeight": 25.57460671,
+          "gain": 26.77982793,
+          "scaledGain": 24.9171068,
+          "other": 30.12141003
+        },
+        "comparison": {
+          "change": 4.24842155,
+          "limits": [
+            0.59073542,
+            7.91427943
+          ],
+          "improved": 5,
+          "tied": 0
+        },
+        "vsOthers": {
+          "zero": {
+            "change": -0.31932547,
+            "limits": [
+              -6.14362723,
+              5.40943171
+            ],
+            "improved": 12,
+            "tied": 0
+          },
+          "mean": {
+            "change": 4.24842155,
+            "limits": [
+              0.59073542,
+              7.91427943
+            ],
+            "improved": 5,
+            "tied": 0
+          },
+          "historyMean": {
+            "change": -15.4635219,
+            "limits": [
+              -23.94750005,
+              -7.34715307
+            ],
+            "improved": 16,
+            "tied": 0
+          },
+          "fullOffset": {
+            "change": -9.62633874,
+            "limits": [
+              -13.47097276,
+              -6.40745628
+            ],
+            "improved": 20,
+            "tied": 0
+          },
+          "detailWeight": {
+            "change": 3.70907708,
+            "limits": [
+              1.62266946,
+              5.79583267
+            ],
+            "improved": 2,
+            "tied": 0
+          },
+          "gain": {
+            "change": 2.50385586,
+            "limits": [
+              1.02451658,
+              4.04351906
+            ],
+            "improved": 5,
+            "tied": 0
+          },
+          "scaledGain": {
+            "change": 4.36657698,
+            "limits": [
+              1.14301661,
+              7.68113604
+            ],
+            "improved": 5,
+            "tied": 0
+          },
+          "other": {
+            "change": -0.83772624,
+            "limits": [
+              -4.7060543,
+              3.2914909
+            ],
+            "improved": 13,
+            "tied": 0
+          }
+        },
+        "byHistorySensor": {
+          "dexcom": {
+            "zero": 30.76309524,
+            "mean": 25.89674486,
+            "historyMean": 46.63511905,
+            "common": 31.25760146,
+            "fullOffset": 41.58313219,
+            "detailWeight": 26.77039465,
+            "gain": 28.3127599,
+            "scaledGain": 25.77178218,
+            "other": 31.13143746
+          },
+          "libre": {
+            "zero": 28.44292328,
+            "mean": 24.17377961,
+            "historyMean": 42.85929233,
+            "common": 27.30976611,
+            "fullOffset": 36.23691285,
+            "detailWeight": 24.37881876,
+            "gain": 25.24689595,
+            "scaledGain": 24.06243143,
+            "other": 29.1113826
+          }
+        }
+      },
+      "contrast": {
+        "mae": {
+          "zero": 36.19980159,
+          "mean": 31.24617649,
+          "historyMean": 36.19980159,
+          "common": 31.24617649,
+          "fullOffset": 31.24617649,
+          "detailWeight": 31.24617649,
+          "gain": 30.07214162,
+          "scaledGain": 30.62723132,
+          "other": 31.24617649
+        },
+        "comparison": {
+          "change": 0.0,
+          "limits": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "tied": 21
+        },
+        "byHistorySensor": {
+          "dexcom": {
+            "zero": 38.50238095,
+            "mean": 32.479926,
+            "historyMean": 38.50238095,
+            "common": 32.479926,
+            "fullOffset": 32.479926,
+            "detailWeight": 32.479926,
+            "gain": 31.41498238,
+            "scaledGain": 31.77277996,
+            "other": 32.479926
+          },
+          "libre": {
+            "zero": 33.89722222,
+            "mean": 30.01242698,
+            "historyMean": 33.89722222,
+            "common": 30.01242698,
+            "fullOffset": 30.01242698,
+            "detailWeight": 30.01242698,
+            "gain": 28.72930086,
+            "scaledGain": 29.48168269,
+            "other": 30.01242698
+          }
+        }
+      }
+    },
+    "switched": {
+      "level": {
+        "mae": {
+          "zero": 29.60300926,
+          "mean": 25.03526224,
+          "historyMean": 47.19174107,
+          "common": 30.81492948,
+          "fullOffset": 40.73882885,
+          "detailWeight": 26.25607566,
+          "gain": 27.90034266,
+          "scaledGain": 25.08298014,
+          "other": 30.23998981
+        },
+        "comparison": {
+          "change": 5.77966724,
+          "limits": [
+            1.95087297,
+            9.54794887
+          ],
+          "improved": 3,
+          "tied": 0
+        },
+        "vsOthers": {
+          "zero": {
+            "change": 1.21192022,
+            "limits": [
+              -4.79567538,
+              6.90713156
+            ],
+            "improved": 9,
+            "tied": 0
+          },
+          "mean": {
+            "change": 5.77966724,
+            "limits": [
+              1.95087297,
+              9.54794887
+            ],
+            "improved": 3,
+            "tied": 0
+          },
+          "historyMean": {
+            "change": -16.37681159,
+            "limits": [
+              -24.26800518,
+              -8.9098763
+            ],
+            "improved": 18,
+            "tied": 0
+          },
+          "fullOffset": {
+            "change": -9.92389937,
+            "limits": [
+              -13.31042592,
+              -7.00816184
+            ],
+            "improved": 21,
+            "tied": 0
+          },
+          "detailWeight": {
+            "change": 4.55885382,
+            "limits": [
+              2.31916468,
+              6.80759189
+            ],
+            "improved": 1,
+            "tied": 0
+          },
+          "gain": {
+            "change": 2.91458682,
+            "limits": [
+              1.33844526,
+              4.62564076
+            ],
+            "improved": 5,
+            "tied": 0
+          },
+          "scaledGain": {
+            "change": 5.73194934,
+            "limits": [
+              2.32442618,
+              9.15992527
+            ],
+            "improved": 4,
+            "tied": 0
+          },
+          "other": {
+            "change": 0.57493967,
+            "limits": [
+              -3.46871772,
+              4.82719173
+            ],
+            "improved": 12,
+            "tied": 0
+          }
+        },
+        "byHistorySensor": {
+          "dexcom": {
+            "zero": 28.44292328,
+            "mean": 24.17377961,
+            "historyMean": 47.38272156,
+            "common": 30.67943377,
+            "fullOffset": 42.17943109,
+            "detailWeight": 25.37824503,
+            "gain": 28.03443166,
+            "scaledGain": 24.20936106,
+            "other": 30.10267116
+          },
+          "libre": {
+            "zero": 30.76309524,
+            "mean": 25.89674486,
+            "historyMean": 47.00076058,
+            "common": 30.95042518,
+            "fullOffset": 39.29822661,
+            "detailWeight": 27.13390629,
+            "gain": 27.76625366,
+            "scaledGain": 25.95659922,
+            "other": 30.37730846
+          }
+        }
+      },
+      "contrast": {
+        "mae": {
+          "zero": 36.19980159,
+          "mean": 31.24617649,
+          "historyMean": 36.19980159,
+          "common": 31.24617649,
+          "fullOffset": 31.24617649,
+          "detailWeight": 31.24617649,
+          "gain": 30.92910686,
+          "scaledGain": 30.69066169,
+          "other": 31.24617649
+        },
+        "comparison": {
+          "change": 0.0,
+          "limits": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "tied": 21
+        },
+        "byHistorySensor": {
+          "dexcom": {
+            "zero": 33.89722222,
+            "mean": 30.01242698,
+            "historyMean": 33.89722222,
+            "common": 30.01242698,
+            "fullOffset": 30.01242698,
+            "detailWeight": 30.01242698,
+            "gain": 30.21555602,
+            "scaledGain": 29.31751608,
+            "other": 30.01242698
+          },
+          "libre": {
+            "zero": 38.50238095,
+            "mean": 32.479926,
+            "historyMean": 38.50238095,
+            "common": 32.479926,
+            "fullOffset": 32.479926,
+            "detailWeight": 32.479926,
+            "gain": 31.6426577,
+            "scaledGain": 32.0638073,
+            "other": 32.479926
+          }
+        }
+      }
+    },
+    "rangeAfterOmission": [
+      4.87403914,
+      6.95409283
+    ]
+  },
+  "early": {
+    "people": 21,
+    "meals": 72,
+    "pairs": 93,
+    "same": {
+      "level": {
+        "mae": {
+          "zero": 31.99960317,
+          "mean": 27.65143309,
+          "historyMean": 48.65744874,
+          "common": 32.75851736,
+          "fullOffset": 42.52678477,
+          "detailWeight": 28.80166396,
+          "gain": 29.33143945,
+          "scaledGain": 27.58611161,
+          "other": 32.43120488
+        },
+        "comparison": {
+          "change": 5.10708427,
+          "limits": [
+            0.88336144,
+            9.31202936
+          ],
+          "improved": 6,
+          "tied": 0
+        },
+        "vsOthers": {
+          "zero": {
+            "change": 0.75891419,
+            "limits": [
+              -5.28220925,
+              6.6694903
+            ],
+            "improved": 10,
+            "tied": 0
+          },
+          "mean": {
+            "change": 5.10708427,
+            "limits": [
+              0.88336144,
+              9.31202936
+            ],
+            "improved": 6,
+            "tied": 0
+          },
+          "historyMean": {
+            "change": -15.89893138,
+            "limits": [
+              -25.56379617,
+              -6.89629266
+            ],
+            "improved": 15,
+            "tied": 0
+          },
+          "fullOffset": {
+            "change": -9.7682674,
+            "limits": [
+              -13.96586375,
+              -6.14301784
+            ],
+            "improved": 19,
+            "tied": 0
+          },
+          "detailWeight": {
+            "change": 3.9568534,
+            "limits": [
+              1.5122241,
+              6.39556487
+            ],
+            "improved": 2,
+            "tied": 0
+          },
+          "gain": {
+            "change": 3.42707791,
+            "limits": [
+              1.31862972,
+              5.69591541
+            ],
+            "improved": 5,
+            "tied": 0
+          },
+          "scaledGain": {
+            "change": 5.17240575,
+            "limits": [
+              1.30701746,
+              9.0375051
+            ],
+            "improved": 5,
+            "tied": 0
+          },
+          "other": {
+            "change": 0.32731248,
+            "limits": [
+              -4.22174023,
+              5.03207928
+            ],
+            "improved": 13,
+            "tied": 0
+          }
+        },
+        "byHistorySensor": {
+          "dexcom": {
+            "zero": 33.9,
+            "mean": 28.65682849,
+            "historyMean": 49.96999008,
+            "common": 34.46842864,
+            "fullOffset": 44.85260583,
+            "detailWeight": 30.13024084,
+            "gain": 30.75659195,
+            "scaledGain": 28.55407401,
+            "other": 33.56140994
+          },
+          "libre": {
+            "zero": 30.09920635,
+            "mean": 26.6460377,
+            "historyMean": 47.34490741,
+            "common": 31.04860608,
+            "fullOffset": 40.2009637,
+            "detailWeight": 27.47308708,
+            "gain": 27.90628696,
+            "scaledGain": 26.61814921,
+            "other": 31.30099983
+          }
+        }
+      },
+      "contrast": {
+        "mae": {
+          "zero": 38.60092593,
+          "mean": 33.24702439,
+          "historyMean": 38.60092593,
+          "common": 33.24702439,
+          "fullOffset": 33.24702439,
+          "detailWeight": 33.24702439,
+          "gain": 31.63534432,
+          "scaledGain": 32.50400604,
+          "other": 33.24702439
+        },
+        "comparison": {
+          "change": 0.0,
+          "limits": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "tied": 21
+        },
+        "byHistorySensor": {
+          "dexcom": {
+            "zero": 41.01111111,
+            "mean": 34.40669439,
+            "historyMean": 41.01111111,
+            "common": 34.40669439,
+            "fullOffset": 34.40669439,
+            "detailWeight": 34.40669439,
+            "gain": 32.48731202,
+            "scaledGain": 33.55948711,
+            "other": 34.40669439
+          },
+          "libre": {
+            "zero": 36.19074074,
+            "mean": 32.08735439,
+            "historyMean": 36.19074074,
+            "common": 32.08735439,
+            "fullOffset": 32.08735439,
+            "detailWeight": 32.08735439,
+            "gain": 30.78337662,
+            "scaledGain": 31.44852497,
+            "other": 32.08735439
+          }
+        }
+      }
+    },
+    "switched": {
+      "level": {
+        "mae": {
+          "zero": 31.99960317,
+          "mean": 27.65143309,
+          "historyMean": 51.15371197,
+          "common": 34.51395823,
+          "fullOffset": 44.54719358,
+          "detailWeight": 29.4737375,
+          "gain": 30.25297274,
+          "scaledGain": 27.70904767,
+          "other": 32.58010134
+        },
+        "comparison": {
+          "change": 6.86252514,
+          "limits": [
+            2.54670774,
+            10.95524968
+          ],
+          "improved": 4,
+          "tied": 0
+        },
+        "vsOthers": {
+          "zero": {
+            "change": 2.51435505,
+            "limits": [
+              -3.66952284,
+              8.33992526
+            ],
+            "improved": 7,
+            "tied": 0
+          },
+          "mean": {
+            "change": 6.86252514,
+            "limits": [
+              2.54670774,
+              10.95524968
+            ],
+            "improved": 4,
+            "tied": 0
+          },
+          "historyMean": {
+            "change": -16.63975374,
+            "limits": [
+              -25.77958372,
+              -8.17093413
+            ],
+            "improved": 16,
+            "tied": 0
+          },
+          "fullOffset": {
+            "change": -10.03323535,
+            "limits": [
+              -13.67499996,
+              -6.77301694
+            ],
+            "improved": 20,
+            "tied": 0
+          },
+          "detailWeight": {
+            "change": 5.04022073,
+            "limits": [
+              2.45265501,
+              7.57007529
+            ],
+            "improved": 2,
+            "tied": 0
+          },
+          "gain": {
+            "change": 4.26098549,
+            "limits": [
+              2.0666422,
+              6.65179189
+            ],
+            "improved": 4,
+            "tied": 0
+          },
+          "scaledGain": {
+            "change": 6.80491056,
+            "limits": [
+              2.8589009,
+              10.62332938
+            ],
+            "improved": 4,
+            "tied": 0
+          },
+          "other": {
+            "change": 1.93385689,
+            "limits": [
+              -2.69568848,
+              6.60084029
+            ],
+            "improved": 11,
+            "tied": 0
+          }
+        },
+        "byHistorySensor": {
+          "dexcom": {
+            "zero": 30.09920635,
+            "mean": 26.6460377,
+            "historyMean": 50.54437831,
+            "common": 33.97022448,
+            "fullOffset": 45.1861199,
+            "detailWeight": 28.40200239,
+            "gain": 29.90439015,
+            "scaledGain": 26.67612306,
+            "other": 32.05075887
+          },
+          "libre": {
+            "zero": 33.9,
+            "mean": 28.65682849,
+            "historyMean": 51.76304563,
+            "common": 35.05769198,
+            "fullOffset": 43.90826725,
+            "detailWeight": 30.54547262,
+            "gain": 30.60155533,
+            "scaledGain": 28.74197228,
+            "other": 33.10944382
+          }
+        }
+      },
+      "contrast": {
+        "mae": {
+          "zero": 38.60092593,
+          "mean": 33.24702439,
+          "historyMean": 38.60092593,
+          "common": 33.24702439,
+          "fullOffset": 33.24702439,
+          "detailWeight": 33.24702439,
+          "gain": 32.5031505,
+          "scaledGain": 32.5367367,
+          "other": 33.24702439
+        },
+        "comparison": {
+          "change": 0.0,
+          "limits": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "tied": 21
+        },
+        "byHistorySensor": {
+          "dexcom": {
+            "zero": 36.19074074,
+            "mean": 32.08735439,
+            "historyMean": 36.19074074,
+            "common": 32.08735439,
+            "fullOffset": 32.08735439,
+            "detailWeight": 32.08735439,
+            "gain": 31.64785196,
+            "scaledGain": 31.21073407,
+            "other": 32.08735439
+          },
+          "libre": {
+            "zero": 41.01111111,
+            "mean": 34.40669439,
+            "historyMean": 41.01111111,
+            "common": 34.40669439,
+            "fullOffset": 34.40669439,
+            "detailWeight": 34.40669439,
+            "gain": 33.35844904,
+            "scaledGain": 33.86273933,
+            "other": 34.40669439
+          }
+        }
+      }
+    }
+  },
+  "inclusive": {
+    "people": 27,
+    "meals": 90,
+    "pairs": 114,
+    "same": {
+      "level": {
+        "mae": {
+          "zero": 27.80507973,
+          "mean": 23.59657552,
+          "historyMean": 39.23924254,
+          "common": 27.45531939,
+          "fullOffset": 36.70441137,
+          "detailWeight": 23.98324428,
+          "gain": 24.69490108,
+          "scaledGain": 23.40024802,
+          "other": 28.88290878
+        },
+        "comparison": {
+          "change": 3.85874387,
+          "limits": [
+            0.90533833,
+            6.93228295
+          ],
+          "improved": 7,
+          "tied": 0
+        },
+        "vsOthers": {
+          "zero": {
+            "change": -0.34976034,
+            "limits": [
+              -5.04474497,
+              4.34343011
+            ],
+            "improved": 15,
+            "tied": 0
+          },
+          "mean": {
+            "change": 3.85874387,
+            "limits": [
+              0.90533833,
+              6.93228295
+            ],
+            "improved": 7,
+            "tied": 0
+          },
+          "historyMean": {
+            "change": -11.78392315,
+            "limits": [
+              -19.12916069,
+              -4.75591626
+            ],
+            "improved": 20,
+            "tied": 0
+          },
+          "fullOffset": {
+            "change": -9.24909198,
+            "limits": [
+              -12.29096257,
+              -6.63940924
+            ],
+            "improved": 26,
+            "tied": 0
+          },
+          "detailWeight": {
+            "change": 3.47207511,
+            "limits": [
+              1.78799731,
+              5.20837998
+            ],
+            "improved": 4,
+            "tied": 0
+          },
+          "gain": {
+            "change": 2.76041831,
+            "limits": [
+              1.45161609,
+              4.10309233
+            ],
+            "improved": 5,
+            "tied": 0
+          },
+          "scaledGain": {
+            "change": 4.05507137,
+            "limits": [
+              1.43904389,
+              6.80212132
+            ],
+            "improved": 7,
+            "tied": 0
+          },
+          "other": {
+            "change": -1.42758938,
+            "limits": [
+              -4.54284985,
+              1.9991136
+            ],
+            "improved": 17,
+            "tied": 0
+          }
+        },
+        "byHistorySensor": {
+          "dexcom": {
+            "zero": 29.31412037,
+            "mean": 24.44593772,
+            "historyMean": 41.25925926,
+            "common": 29.35221347,
+            "fullOffset": 38.99006029,
+            "detailWeight": 25.24853359,
+            "gain": 26.32602882,
+            "scaledGain": 24.31702609,
+            "other": 29.9720241
+          },
+          "libre": {
+            "zero": 26.29603909,
+            "mean": 22.74721332,
+            "historyMean": 37.21922582,
+            "common": 25.55842531,
+            "fullOffset": 34.41876244,
+            "detailWeight": 22.71795497,
+            "gain": 23.06377334,
+            "scaledGain": 22.48346994,
+            "other": 27.79379345
+          }
+        }
+      },
+      "contrast": {
+        "mae": {
+          "zero": 33.8317644,
+          "mean": 29.2961309,
+          "historyMean": 33.8317644,
+          "common": 29.2961309,
+          "fullOffset": 29.2961309,
+          "detailWeight": 29.2961309,
+          "gain": 28.18189671,
+          "scaledGain": 28.67536905,
+          "other": 29.2961309
+        },
+        "comparison": {
+          "change": 0.0,
+          "limits": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "tied": 27
+        },
+        "byHistorySensor": {
+          "dexcom": {
+            "zero": 36.40570988,
+            "mean": 30.6417899,
+            "historyMean": 36.40570988,
+            "common": 30.6417899,
+            "fullOffset": 30.6417899,
+            "detailWeight": 30.6417899,
+            "gain": 30.1094568,
+            "scaledGain": 30.08962719,
+            "other": 30.6417899
+          },
+          "libre": {
+            "zero": 31.25781893,
+            "mean": 27.9504719,
+            "historyMean": 31.25781893,
+            "common": 27.9504719,
+            "fullOffset": 27.9504719,
+            "detailWeight": 27.9504719,
+            "gain": 26.25433663,
+            "scaledGain": 27.26111091,
+            "other": 27.9504719
+          }
+        }
+      }
+    },
+    "switched": {
+      "level": {
+        "mae": {
+          "zero": 27.80507973,
+          "mean": 23.59657552,
+          "historyMean": 41.21618441,
+          "common": 28.63221949,
+          "fullOffset": 38.11841525,
+          "detailWeight": 24.50136193,
+          "gain": 25.5548618,
+          "scaledGain": 23.51903436,
+          "other": 29.0328137
+        },
+        "comparison": {
+          "change": 5.03564398,
+          "limits": [
+            1.9750592,
+            8.1726614
+          ],
+          "improved": 6,
+          "tied": 0
+        },
+        "vsOthers": {
+          "zero": {
+            "change": 0.82713976,
+            "limits": [
+              -3.88785586,
+              5.53006937
+            ],
+            "improved": 12,
+            "tied": 0
+          },
+          "mean": {
+            "change": 5.03564398,
+            "limits": [
+              1.9750592,
+              8.1726614
+            ],
+            "improved": 6,
+            "tied": 0
+          },
+          "historyMean": {
+            "change": -12.58396492,
+            "limits": [
+              -19.43982288,
+              -5.96286683
+            ],
+            "improved": 21,
+            "tied": 0
+          },
+          "fullOffset": {
+            "change": -9.48619575,
+            "limits": [
+              -12.21989631,
+              -7.0594154
+            ],
+            "improved": 27,
+            "tied": 0
+          },
+          "detailWeight": {
+            "change": 4.13085757,
+            "limits": [
+              2.33931261,
+              5.99010853
+            ],
+            "improved": 2,
+            "tied": 0
+          },
+          "gain": {
+            "change": 3.07735769,
+            "limits": [
+              1.72027713,
+              4.50028783
+            ],
+            "improved": 5,
+            "tied": 0
+          },
+          "scaledGain": {
+            "change": 5.11318513,
+            "limits": [
+              2.39099509,
+              7.95413154
+            ],
+            "improved": 6,
+            "tied": 0
+          },
+          "other": {
+            "change": -0.40059421,
+            "limits": [
+              -3.65175975,
+              3.10531481
+            ],
+            "improved": 16,
+            "tied": 0
+          }
+        },
+        "byHistorySensor": {
+          "dexcom": {
+            "zero": 26.29603909,
+            "mean": 22.74721332,
+            "historyMean": 40.93721708,
+            "common": 27.83905211,
+            "fullOffset": 38.33669908,
+            "detailWeight": 23.4369447,
+            "gain": 25.02264371,
+            "scaledGain": 22.5567775,
+            "other": 28.90280263
+          },
+          "libre": {
+            "zero": 29.31412037,
+            "mean": 24.44593772,
+            "historyMean": 41.49515175,
+            "common": 29.42538688,
+            "fullOffset": 37.90013141,
+            "detailWeight": 25.56577915,
+            "gain": 26.08707989,
+            "scaledGain": 24.48129122,
+            "other": 29.16282477
+          }
+        }
+      },
+      "contrast": {
+        "mae": {
+          "zero": 33.8317644,
+          "mean": 29.2961309,
+          "historyMean": 33.8317644,
+          "common": 29.2961309,
+          "fullOffset": 29.2961309,
+          "detailWeight": 29.2961309,
+          "gain": 28.82055238,
+          "scaledGain": 28.71150955,
+          "other": 29.2961309
+        },
+        "comparison": {
+          "change": 0.0,
+          "limits": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "tied": 27
+        },
+        "byHistorySensor": {
+          "dexcom": {
+            "zero": 31.25781893,
+            "mean": 27.9504719,
+            "historyMean": 31.25781893,
+            "common": 27.9504719,
+            "fullOffset": 27.9504719,
+            "detailWeight": 27.9504719,
+            "gain": 27.4746865,
+            "scaledGain": 27.16561622,
+            "other": 27.9504719
+          },
+          "libre": {
+            "zero": 36.40570988,
+            "mean": 30.6417899,
+            "historyMean": 36.40570988,
+            "common": 30.6417899,
+            "fullOffset": 30.6417899,
+            "detailWeight": 30.6417899,
+            "gain": 30.16641825,
+            "scaledGain": 30.25740288,
+            "other": 30.6417899
+          }
+        }
+      }
+    }
+  },
+  "excludeFromReference": {
+    "people": 21,
+    "meals": 72,
+    "pairs": 93,
+    "same": {
+      "level": {
+        "mae": {
+          "zero": 29.60300926,
+          "mean": 25.28176092,
+          "historyMean": 44.74720569,
+          "common": 29.93014368,
+          "fullOffset": 39.79501331,
+          "detailWeight": 25.95395354,
+          "gain": 25.96128664,
+          "scaledGain": 25.08633982,
+          "other": 30.70189014
+        },
+        "comparison": {
+          "change": 4.64838276,
+          "limits": [
+            1.49968759,
+            7.62909475
+          ],
+          "improved": 3,
+          "tied": 0
+        },
+        "vsOthers": {
+          "zero": {
+            "change": 0.32713443,
+            "limits": [
+              -4.84261236,
+              5.21725388
+            ],
+            "improved": 9,
+            "tied": 0
+          },
+          "mean": {
+            "change": 4.64838276,
+            "limits": [
+              1.49968759,
+              7.62909475
+            ],
+            "improved": 3,
+            "tied": 0
+          },
+          "historyMean": {
+            "change": -14.817062,
+            "limits": [
+              -24.5302944,
+              -5.48321484
+            ],
+            "improved": 12,
+            "tied": 0
+          },
+          "fullOffset": {
+            "change": -9.86486962,
+            "limits": [
+              -12.89270988,
+              -7.18350187
+            ],
+            "improved": 20,
+            "tied": 0
+          },
+          "detailWeight": {
+            "change": 3.97619014,
+            "limits": [
+              2.13372392,
+              5.67436132
+            ],
+            "improved": 1,
+            "tied": 0
+          },
+          "gain": {
+            "change": 3.96885705,
+            "limits": [
+              2.17946512,
+              5.92473885
+            ],
+            "improved": 3,
+            "tied": 0
+          },
+          "scaledGain": {
+            "change": 4.84380386,
+            "limits": [
+              1.96296997,
+              7.57742108
+            ],
+            "improved": 3,
+            "tied": 0
+          },
+          "other": {
+            "change": -0.77174646,
+            "limits": [
+              -4.04890789,
+              2.52073019
+            ],
+            "improved": 14,
+            "tied": 0
+          }
+        },
+        "byHistorySensor": {
+          "dexcom": {
+            "zero": 30.76309524,
+            "mean": 26.09322391,
+            "historyMean": 46.63511905,
+            "common": 31.99785932,
+            "fullOffset": 42.87940452,
+            "detailWeight": 27.13869483,
+            "gain": 27.51132844,
+            "scaledGain": 25.92354342,
+            "other": 31.92915459
+          },
+          "libre": {
+            "zero": 28.44292328,
+            "mean": 24.47029794,
+            "historyMean": 42.85929233,
+            "common": 27.86242805,
+            "fullOffset": 36.71062209,
+            "detailWeight": 24.76921225,
+            "gain": 24.41124484,
+            "scaledGain": 24.24913622,
+            "other": 29.4746257
+          }
+        }
+      },
+      "contrast": {
+        "mae": {
+          "zero": 36.19980159,
+          "mean": 31.78765161,
+          "historyMean": 36.19980159,
+          "common": 31.78765161,
+          "fullOffset": 31.78765161,
+          "detailWeight": 31.78765161,
+          "gain": 29.86326558,
+          "scaledGain": 31.11528959,
+          "other": 31.78765161
+        },
+        "comparison": {
+          "change": 0.0,
+          "limits": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "tied": 21
+        },
+        "byHistorySensor": {
+          "dexcom": {
+            "zero": 38.50238095,
+            "mean": 32.95811438,
+            "historyMean": 38.50238095,
+            "common": 32.95811438,
+            "fullOffset": 32.95811438,
+            "detailWeight": 32.95811438,
+            "gain": 31.2900837,
+            "scaledGain": 32.25311725,
+            "other": 32.95811438
+          },
+          "libre": {
+            "zero": 33.89722222,
+            "mean": 30.61718884,
+            "historyMean": 33.89722222,
+            "common": 30.61718884,
+            "fullOffset": 30.61718884,
+            "detailWeight": 30.61718884,
+            "gain": 28.43644745,
+            "scaledGain": 29.97746194,
+            "other": 30.61718884
+          }
+        }
+      }
+    },
+    "switched": {
+      "level": {
+        "mae": {
+          "zero": 29.60300926,
+          "mean": 25.28176092,
+          "historyMean": 47.19174107,
+          "common": 31.19521166,
+          "fullOffset": 41.29452882,
+          "detailWeight": 26.597906,
+          "gain": 27.00504393,
+          "scaledGain": 25.22474383,
+          "other": 30.84974364
+        },
+        "comparison": {
+          "change": 5.91345073,
+          "limits": [
+            2.53163392,
+            9.09790895
+          ],
+          "improved": 3,
+          "tied": 0
+        },
+        "vsOthers": {
+          "zero": {
+            "change": 1.5922024,
+            "limits": [
+              -3.68558099,
+              6.49449612
+            ],
+            "improved": 6,
+            "tied": 0
+          },
+          "mean": {
+            "change": 5.91345073,
+            "limits": [
+              2.53163392,
+              9.09790895
+            ],
+            "improved": 3,
+            "tied": 0
+          },
+          "historyMean": {
+            "change": -15.99652942,
+            "limits": [
+              -25.12874143,
+              -7.35940739
+            ],
+            "improved": 14,
+            "tied": 0
+          },
+          "fullOffset": {
+            "change": -10.09931716,
+            "limits": [
+              -12.77736305,
+              -7.66101438
+            ],
+            "improved": 20,
+            "tied": 0
+          },
+          "detailWeight": {
+            "change": 4.59730566,
+            "limits": [
+              2.6637709,
+              6.43583931
+            ],
+            "improved": 1,
+            "tied": 0
+          },
+          "gain": {
+            "change": 4.19016773,
+            "limits": [
+              2.41178841,
+              6.06789119
+            ],
+            "improved": 2,
+            "tied": 0
+          },
+          "scaledGain": {
+            "change": 5.97046783,
+            "limits": [
+              2.92030465,
+              8.90053244
+            ],
+            "improved": 2,
+            "tied": 0
+          },
+          "other": {
+            "change": 0.34546802,
+            "limits": [
+              -3.10716227,
+              3.80320025
+            ],
+            "improved": 12,
+            "tied": 0
+          }
+        },
+        "byHistorySensor": {
+          "dexcom": {
+            "zero": 28.44292328,
+            "mean": 24.47029794,
+            "historyMean": 47.38272156,
+            "common": 30.98956502,
+            "fullOffset": 42.69031098,
+            "detailWeight": 25.77564218,
+            "gain": 26.61857184,
+            "scaledGain": 24.36314856,
+            "other": 31.00980669
+          },
+          "libre": {
+            "zero": 30.76309524,
+            "mean": 26.09322391,
+            "historyMean": 47.00076058,
+            "common": 31.40085829,
+            "fullOffset": 39.89874666,
+            "detailWeight": 27.42016982,
+            "gain": 27.39151602,
+            "scaledGain": 26.0863391,
+            "other": 30.68968058
+          }
+        }
+      },
+      "contrast": {
+        "mae": {
+          "zero": 36.19980159,
+          "mean": 31.78765161,
+          "historyMean": 36.19980159,
+          "common": 31.78765161,
+          "fullOffset": 31.78765161,
+          "detailWeight": 31.78765161,
+          "gain": 30.57779418,
+          "scaledGain": 31.15863072,
+          "other": 31.78765161
+        },
+        "comparison": {
+          "change": 0.0,
+          "limits": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "tied": 21
+        },
+        "byHistorySensor": {
+          "dexcom": {
+            "zero": 33.89722222,
+            "mean": 30.61718884,
+            "historyMean": 33.89722222,
+            "common": 30.61718884,
+            "fullOffset": 30.61718884,
+            "detailWeight": 30.61718884,
+            "gain": 29.39857087,
+            "scaledGain": 29.82674546,
+            "other": 30.61718884
+          },
+          "libre": {
+            "zero": 38.50238095,
+            "mean": 32.95811438,
+            "historyMean": 38.50238095,
+            "common": 32.95811438,
+            "fullOffset": 32.95811438,
+            "detailWeight": 32.95811438,
+            "gain": 31.75701748,
+            "scaledGain": 32.49051597,
+            "other": 32.95811438
+          }
+        }
+      }
+    }
+  },
+  "repeated": {
+    "people": 27,
+    "meals": 108,
+    "pairs": 81,
+    "same": {
+      "level": {
+        "mae": {
+          "mean": 39.19357214,
+          "copy": 24.82988683,
+          "shrink": 33.2009106,
+          "common": 26.99610716,
+          "separate": 26.61066378
+        },
+        "comparison": {
+          "change": -6.59024682,
+          "limits": [
+            -8.82485139,
+            -4.693433
+          ],
+          "improved": 24,
+          "tied": 0
+        },
+        "vsOthers": {
+          "mean": {
+            "change": -12.58290836,
+            "limits": [
+              -16.59761715,
+              -9.05724703
+            ],
+            "improved": 24,
+            "tied": 0
+          },
+          "copy": {
+            "change": 1.78077695,
+            "limits": [
+              -1.9095357,
+              5.27071279
+            ],
+            "improved": 10,
+            "tied": 0
+          },
+          "shrink": {
+            "change": -6.59024682,
+            "limits": [
+              -8.82485139,
+              -4.693433
+            ],
+            "improved": 24,
+            "tied": 0
+          },
+          "common": {
+            "change": -0.38544339,
+            "limits": [
+              -0.9427026,
+              0.18892426
+            ],
+            "improved": 16,
+            "tied": 0
+          }
+        },
+        "byHistorySensor": {
+          "dexcom": {
+            "mean": 41.54034066,
+            "copy": 26.93842593,
+            "shrink": 35.20876913,
+            "common": 28.90381678,
+            "separate": 28.45453399
+          },
+          "libre": {
+            "mean": 36.84680362,
+            "copy": 22.72134774,
+            "shrink": 31.19305208,
+            "common": 25.08839754,
+            "separate": 24.76679357
+          }
+        }
+      },
+      "contrast": {
+        "mae": {
+          "mean": 30.5465357,
+          "copy": 36.39156379,
+          "shrink": 30.26986678,
+          "common": 30.5465357,
+          "separate": 30.26986678
+        },
+        "comparison": {
+          "change": 0.0,
+          "limits": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "tied": 27
+        },
+        "byHistorySensor": {
+          "dexcom": {
+            "mean": 33.78574904,
+            "copy": 39.71265432,
+            "shrink": 33.36438091,
+            "common": 33.78574904,
+            "separate": 33.36438091
+          },
+          "libre": {
+            "mean": 27.30732236,
+            "copy": 33.07047325,
+            "shrink": 27.17535265,
+            "common": 27.30732236,
+            "separate": 27.17535265
+          }
+        }
+      }
+    },
+    "switched": {
+      "level": {
+        "mae": {
+          "mean": 39.19357214,
+          "copy": 29.23786008,
+          "shrink": 33.84826127,
+          "common": 28.72639633,
+          "separate": 28.53852636
+        },
+        "comparison": {
+          "change": -5.30973491,
+          "limits": [
+            -7.576454,
+            -3.31248142
+          ],
+          "improved": 22,
+          "tied": 0
+        },
+        "vsOthers": {
+          "mean": {
+            "change": -10.65504578,
+            "limits": [
+              -14.80351688,
+              -6.93949279
+            ],
+            "improved": 23,
+            "tied": 0
+          },
+          "copy": {
+            "change": -0.69933372,
+            "limits": [
+              -4.09002213,
+              2.68322208
+            ],
+            "improved": 15,
+            "tied": 0
+          },
+          "shrink": {
+            "change": -5.30973491,
+            "limits": [
+              -7.576454,
+              -3.31248142
+            ],
+            "improved": 22,
+            "tied": 0
+          },
+          "common": {
+            "change": -0.18786997,
+            "limits": [
+              -0.75763467,
+              0.37233943
+            ],
+            "improved": 14,
+            "tied": 0
+          }
+        },
+        "byHistorySensor": {
+          "dexcom": {
+            "mean": 36.84680362,
+            "copy": 28.7595679,
+            "shrink": 31.19753962,
+            "common": 26.10970979,
+            "separate": 25.95678787
+          },
+          "libre": {
+            "mean": 41.54034066,
+            "copy": 29.71615226,
+            "shrink": 36.49898291,
+            "common": 31.34308288,
+            "separate": 31.12026485
+          }
+        }
+      },
+      "contrast": {
+        "mae": {
+          "mean": 30.5465357,
+          "copy": 37.54320988,
+          "shrink": 30.71214366,
+          "common": 30.5465357,
+          "separate": 30.71214366
+        },
+        "comparison": {
+          "change": 0.0,
+          "limits": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "tied": 27
+        },
+        "byHistorySensor": {
+          "dexcom": {
+            "mean": 27.30732236,
+            "copy": 36.43621399,
+            "shrink": 27.57557428,
+            "common": 27.30732236,
+            "separate": 27.57557428
+          },
+          "libre": {
+            "mean": 33.78574904,
+            "copy": 38.65020576,
+            "shrink": 33.84871304,
+            "common": 33.78574904,
+            "separate": 33.84871304
+          }
+        }
+      }
+    }
+  },
+  "brno": {
+    "people": 51,
+    "recordings": 56,
+    "level": {
+      "mae": {
+        "zero": 18.10505243,
+        "mean": 18.57219095,
+        "population": 29.14902559,
+        "scale": 17.39426738,
+        "adaptive": 17.12093159,
+        "common": 20.65512003
+      },
+      "commonVsPopulation": {
+        "change": -8.49390556,
+        "limits": [
+          -11.50779964,
+          -5.6279739
+        ],
+        "improved": 39,
+        "tied": 3
+      }
+    },
+    "contrast": {
+      "mae": {
+        "zero": 19.73463964,
+        "mean": 19.73463964,
+        "population": 25.83873604,
+        "scale": 20.18331404,
+        "adaptive": 20.10169057,
+        "common": 25.83873604
+      },
+      "commonVsPopulation": {
+        "change": 0.0,
+        "limits": [
+          0.0,
+          0.0
+        ],
+        "improved": 0,
+        "tied": 51
+      }
+    }
+  },
+  "duke": {
+    "people": 9,
+    "recordings": 9,
+    "level": {
+      "mae": {
+        "zero": 21.44444444,
+        "mean": 20.72222222,
+        "population": 21.08339599,
+        "scale": 17.0516832,
+        "adaptive": 16.73508171,
+        "common": 18.31096317
+      },
+      "commonVsPopulation": {
+        "change": -2.77243282,
+        "limits": [
+          -6.02079025,
+          0.2013924
+        ],
+        "improved": 5,
+        "tied": 2
+      }
+    },
+    "contrast": {
+      "mae": {
+        "zero": 24.55555556,
+        "mean": 24.55555556,
+        "population": 27.43254837,
+        "scale": 24.63064558,
+        "adaptive": 24.28679799,
+        "common": 27.43254837
+      },
+      "commonVsPopulation": {
+        "change": 0.0,
+        "limits": [
+          0.0,
+          0.0
+        ],
+        "improved": 0,
+        "tied": 9
+      }
+    }
+  }
+}
