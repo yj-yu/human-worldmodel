@@ -1,0 +1,236 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1136 802" width="1136" height="802" role="img" aria-labelledby="ftitle fdesc">
+<title id="ftitle">Glucose revisions and transfer between conditions</title>
+<desc id="fdesc">Top, sensitivity of predictions to a rise in the glucose reading at 30 minutes. The original appearance sensitivity turns negative after 70 minutes. Bottom, the crossed model understates most measured differences when one action is changed.</desc>
+<rect width="1136" height="802" fill="#fafcfd" rx="14"/><g font-family="DejaVu Sans, sans-serif">
+<text x="32" y="42" fill="#132d42" font-size="26" font-weight="700" text-anchor="start">What does the model learn from a glucose reading?</text>
+<text x="32" y="73" fill="#466174" font-size="16" font-weight="400" text-anchor="start">Bath crossover   ·   12 participants, 36 visits   ·   All visits of the test participant held out</text>
+<path d="M32 94L1104 94" stroke="#d8e2eb" stroke-width="1" stroke-dasharray="none"/>
+<text x="32" y="129" fill="#132d42" font-size="19" font-weight="650" text-anchor="start">A    Sensitivity to a small rise in the 30 min glucose reading</text>
+<path d="M33 160L64 160" stroke="#2959a2" stroke-width="3" stroke-dasharray="6 4"/>
+<text x="75" y="165" fill="#2959a2" font-size="15" font-weight="600" text-anchor="start">Linear reference</text>
+<path d="M278 160L309 160" stroke="#b64512" stroke-width="3" stroke-dasharray="none"/>
+<text x="320" y="165" fill="#b64512" font-size="15" font-weight="600" text-anchor="start">Original pairs</text>
+<path d="M502 160L533 160" stroke="#7741ac" stroke-width="3" stroke-dasharray="none"/>
+<text x="544" y="165" fill="#7741ac" font-size="15" font-weight="600" text-anchor="start">Crossed, update both</text>
+<path d="M808 160L839 160" stroke="#00776e" stroke-width="3" stroke-dasharray="3 3"/>
+<text x="850" y="165" fill="#00776e" font-size="15" font-weight="600" text-anchor="start">Crossed, response only</text>
+<text x="36" y="202" fill="#132d42" font-size="16" font-weight="600" text-anchor="start">Plasma glucose  ·  mg/dL per mg/dL</text>
+<path d="M98 385.0L526 385.0" stroke="#d8e2eb" stroke-width="1" stroke-dasharray="none"/>
+<text x="89" y="390.0" fill="#466174" font-size="14" font-weight="400" text-anchor="end">-0.25</text>
+<path d="M98 354.0L526 354.0" stroke="#466174" stroke-width="1" stroke-dasharray="none"/>
+<text x="89" y="359.0" fill="#466174" font-size="14" font-weight="400" text-anchor="end">0</text>
+<path d="M98 323.0L526 323.0" stroke="#d8e2eb" stroke-width="1" stroke-dasharray="none"/>
+<text x="89" y="328.0" fill="#466174" font-size="14" font-weight="400" text-anchor="end">0.25</text>
+<path d="M98 292.0L526 292.0" stroke="#d8e2eb" stroke-width="1" stroke-dasharray="none"/>
+<text x="89" y="297.0" fill="#466174" font-size="14" font-weight="400" text-anchor="end">0.5</text>
+<path d="M98 261.0L526 261.0" stroke="#d8e2eb" stroke-width="1" stroke-dasharray="none"/>
+<text x="89" y="266.0" fill="#466174" font-size="14" font-weight="400" text-anchor="end">0.75</text>
+<path d="M98 230.0L526 230.0" stroke="#d8e2eb" stroke-width="1" stroke-dasharray="none"/>
+<text x="89" y="235.0" fill="#466174" font-size="14" font-weight="400" text-anchor="end">1</text>
+<text x="107" y="409" fill="#466174" font-size="14" font-weight="400" text-anchor="middle">40</text>
+<text x="158" y="409" fill="#466174" font-size="14" font-weight="400" text-anchor="middle">50</text>
+<text x="209" y="409" fill="#466174" font-size="14" font-weight="400" text-anchor="middle">60</text>
+<text x="260" y="409" fill="#466174" font-size="14" font-weight="400" text-anchor="middle">70</text>
+<text x="311" y="409" fill="#466174" font-size="14" font-weight="400" text-anchor="middle">80</text>
+<text x="362" y="409" fill="#466174" font-size="14" font-weight="400" text-anchor="middle">90</text>
+<text x="413" y="409" fill="#466174" font-size="14" font-weight="400" text-anchor="middle">100</text>
+<text x="464" y="409" fill="#466174" font-size="14" font-weight="400" text-anchor="middle">110</text>
+<text x="515" y="409" fill="#466174" font-size="14" font-weight="400" text-anchor="middle">120</text>
+<path d="M107 268.74L158 272.49" stroke="#2959a2" stroke-width="2.6" stroke-dasharray="6 4"/>
+<path d="M158 272.49L209 271.59" stroke="#2959a2" stroke-width="2.6" stroke-dasharray="6 4"/>
+<path d="M209 271.59L260 288.51" stroke="#2959a2" stroke-width="2.6" stroke-dasharray="6 4"/>
+<path d="M260 288.51L311 291.09" stroke="#2959a2" stroke-width="2.6" stroke-dasharray="6 4"/>
+<path d="M311 291.09L362 319.21" stroke="#2959a2" stroke-width="2.6" stroke-dasharray="6 4"/>
+<path d="M362 319.21L413 325.35" stroke="#2959a2" stroke-width="2.6" stroke-dasharray="6 4"/>
+<path d="M413 325.35L464 339.09" stroke="#2959a2" stroke-width="2.6" stroke-dasharray="6 4"/>
+<path d="M464 339.09L515 351.8" stroke="#2959a2" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="107" cy="268.74" r="3.5" fill="#2959a2"/>
+<circle cx="158" cy="272.49" r="3.5" fill="#2959a2"/>
+<circle cx="209" cy="271.59" r="3.5" fill="#2959a2"/>
+<circle cx="260" cy="288.51" r="3.5" fill="#2959a2"/>
+<circle cx="311" cy="291.09" r="3.5" fill="#2959a2"/>
+<circle cx="362" cy="319.21" r="3.5" fill="#2959a2"/>
+<circle cx="413" cy="325.35" r="3.5" fill="#2959a2"/>
+<circle cx="464" cy="339.09" r="3.5" fill="#2959a2"/>
+<circle cx="515" cy="351.8" r="3.5" fill="#2959a2"/>
+<path d="M107 271.13L158 283.93" stroke="#b64512" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M158 283.93L209 302.7" stroke="#b64512" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M209 302.7L260 319.53" stroke="#b64512" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M260 319.53L311 332.33" stroke="#b64512" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M311 332.33L362 341.4" stroke="#b64512" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M362 341.4L413 347.58" stroke="#b64512" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M413 347.58L464 351.61" stroke="#b64512" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M464 351.61L515 354.05" stroke="#b64512" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="107" cy="271.13" r="3.5" fill="#b64512"/>
+<circle cx="158" cy="283.93" r="3.5" fill="#b64512"/>
+<circle cx="209" cy="302.7" r="3.5" fill="#b64512"/>
+<circle cx="260" cy="319.53" r="3.5" fill="#b64512"/>
+<circle cx="311" cy="332.33" r="3.5" fill="#b64512"/>
+<circle cx="362" cy="341.4" r="3.5" fill="#b64512"/>
+<circle cx="413" cy="347.58" r="3.5" fill="#b64512"/>
+<circle cx="464" cy="351.61" r="3.5" fill="#b64512"/>
+<circle cx="515" cy="354.05" r="3.5" fill="#b64512"/>
+<path d="M107 234.27L158 233.35" stroke="#7741ac" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M158 233.35L209 243.49" stroke="#7741ac" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M209 243.49L260 258.73" stroke="#7741ac" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M260 258.73L311 276.31" stroke="#7741ac" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M311 276.31L362 294.26" stroke="#7741ac" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M362 294.26L413 310.88" stroke="#7741ac" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M413 310.88L464 324.89" stroke="#7741ac" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M464 324.89L515 335.65" stroke="#7741ac" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="107" cy="234.27" r="3.5" fill="#7741ac"/>
+<circle cx="158" cy="233.35" r="3.5" fill="#7741ac"/>
+<circle cx="209" cy="243.49" r="3.5" fill="#7741ac"/>
+<circle cx="260" cy="258.73" r="3.5" fill="#7741ac"/>
+<circle cx="311" cy="276.31" r="3.5" fill="#7741ac"/>
+<circle cx="362" cy="294.26" r="3.5" fill="#7741ac"/>
+<circle cx="413" cy="310.88" r="3.5" fill="#7741ac"/>
+<circle cx="464" cy="324.89" r="3.5" fill="#7741ac"/>
+<circle cx="515" cy="335.65" r="3.5" fill="#7741ac"/>
+<path d="M107 247.67L158 233.26" stroke="#00776e" stroke-width="2.6" stroke-dasharray="3 3"/>
+<path d="M158 233.26L209 232.97" stroke="#00776e" stroke-width="2.6" stroke-dasharray="3 3"/>
+<path d="M209 232.97L260 242.26" stroke="#00776e" stroke-width="2.6" stroke-dasharray="3 3"/>
+<path d="M260 242.26L311 256.99" stroke="#00776e" stroke-width="2.6" stroke-dasharray="3 3"/>
+<path d="M311 256.99L362 273.73" stroke="#00776e" stroke-width="2.6" stroke-dasharray="3 3"/>
+<path d="M362 273.73L413 289.98" stroke="#00776e" stroke-width="2.6" stroke-dasharray="3 3"/>
+<path d="M413 289.98L464 304.22" stroke="#00776e" stroke-width="2.6" stroke-dasharray="3 3"/>
+<path d="M464 304.22L515 315.78" stroke="#00776e" stroke-width="2.6" stroke-dasharray="3 3"/>
+<circle cx="107" cy="247.67" r="3.5" fill="#00776e"/>
+<circle cx="158" cy="233.26" r="3.5" fill="#00776e"/>
+<circle cx="209" cy="232.97" r="3.5" fill="#00776e"/>
+<circle cx="260" cy="242.26" r="3.5" fill="#00776e"/>
+<circle cx="311" cy="256.99" r="3.5" fill="#00776e"/>
+<circle cx="362" cy="273.73" r="3.5" fill="#00776e"/>
+<circle cx="413" cy="289.98" r="3.5" fill="#00776e"/>
+<circle cx="464" cy="304.22" r="3.5" fill="#00776e"/>
+<circle cx="515" cy="315.78" r="3.5" fill="#00776e"/>
+<text x="583" y="202" fill="#132d42" font-size="16" font-weight="600" text-anchor="start">Glucose appearance  ·  mg/min per mg/dL</text>
+<path d="M645 385.0L1073 385.0" stroke="#d8e2eb" stroke-width="1" stroke-dasharray="none"/>
+<text x="636" y="390.0" fill="#466174" font-size="14" font-weight="400" text-anchor="end">-0.5</text>
+<path d="M645 362.86L1073 362.86" stroke="#466174" stroke-width="1" stroke-dasharray="none"/>
+<text x="636" y="367.86" fill="#466174" font-size="14" font-weight="400" text-anchor="end">0</text>
+<path d="M645 318.57L1073 318.57" stroke="#d8e2eb" stroke-width="1" stroke-dasharray="none"/>
+<text x="636" y="323.57" fill="#466174" font-size="14" font-weight="400" text-anchor="end">1</text>
+<path d="M645 274.29L1073 274.29" stroke="#d8e2eb" stroke-width="1" stroke-dasharray="none"/>
+<text x="636" y="279.29" fill="#466174" font-size="14" font-weight="400" text-anchor="end">2</text>
+<path d="M645 230.0L1073 230.0" stroke="#d8e2eb" stroke-width="1" stroke-dasharray="none"/>
+<text x="636" y="235.0" fill="#466174" font-size="14" font-weight="400" text-anchor="end">3</text>
+<text x="654" y="409" fill="#466174" font-size="14" font-weight="400" text-anchor="middle">40</text>
+<text x="705" y="409" fill="#466174" font-size="14" font-weight="400" text-anchor="middle">50</text>
+<text x="756" y="409" fill="#466174" font-size="14" font-weight="400" text-anchor="middle">60</text>
+<text x="807" y="409" fill="#466174" font-size="14" font-weight="400" text-anchor="middle">70</text>
+<text x="858" y="409" fill="#466174" font-size="14" font-weight="400" text-anchor="middle">80</text>
+<text x="909" y="409" fill="#466174" font-size="14" font-weight="400" text-anchor="middle">90</text>
+<text x="960" y="409" fill="#466174" font-size="14" font-weight="400" text-anchor="middle">100</text>
+<text x="1011" y="409" fill="#466174" font-size="14" font-weight="400" text-anchor="middle">110</text>
+<text x="1062" y="409" fill="#466174" font-size="14" font-weight="400" text-anchor="middle">120</text>
+<path d="M654 250.51L705 250.29" stroke="#2959a2" stroke-width="2.6" stroke-dasharray="6 4"/>
+<path d="M705 250.29L756 258.96" stroke="#2959a2" stroke-width="2.6" stroke-dasharray="6 4"/>
+<path d="M756 258.96L807 273.92" stroke="#2959a2" stroke-width="2.6" stroke-dasharray="6 4"/>
+<path d="M807 273.92L858 289.36" stroke="#2959a2" stroke-width="2.6" stroke-dasharray="6 4"/>
+<path d="M858 289.36L909 303.36" stroke="#2959a2" stroke-width="2.6" stroke-dasharray="6 4"/>
+<path d="M909 303.36L960 315.2" stroke="#2959a2" stroke-width="2.6" stroke-dasharray="6 4"/>
+<path d="M960 315.2L1011 324.8" stroke="#2959a2" stroke-width="2.6" stroke-dasharray="6 4"/>
+<path d="M1011 324.8L1062 332.46" stroke="#2959a2" stroke-width="2.6" stroke-dasharray="6 4"/>
+<circle cx="654" cy="250.51" r="3.5" fill="#2959a2"/>
+<circle cx="705" cy="250.29" r="3.5" fill="#2959a2"/>
+<circle cx="756" cy="258.96" r="3.5" fill="#2959a2"/>
+<circle cx="807" cy="273.92" r="3.5" fill="#2959a2"/>
+<circle cx="858" cy="289.36" r="3.5" fill="#2959a2"/>
+<circle cx="909" cy="303.36" r="3.5" fill="#2959a2"/>
+<circle cx="960" cy="315.2" r="3.5" fill="#2959a2"/>
+<circle cx="1011" cy="324.8" r="3.5" fill="#2959a2"/>
+<circle cx="1062" cy="332.46" r="3.5" fill="#2959a2"/>
+<path d="M654 328.32L705 345.07" stroke="#b64512" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M705 345.07L756 354.49" stroke="#b64512" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M756 354.49L807 360.91" stroke="#b64512" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M807 360.91L858 366.06" stroke="#b64512" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M858 366.06L909 370.26" stroke="#b64512" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M909 370.26L960 373.44" stroke="#b64512" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M960 373.44L1011 375.57" stroke="#b64512" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M1011 375.57L1062 376.74" stroke="#b64512" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="654" cy="328.32" r="3.5" fill="#b64512"/>
+<circle cx="705" cy="345.07" r="3.5" fill="#b64512"/>
+<circle cx="756" cy="354.49" r="3.5" fill="#b64512"/>
+<circle cx="807" cy="360.91" r="3.5" fill="#b64512"/>
+<circle cx="858" cy="366.06" r="3.5" fill="#b64512"/>
+<circle cx="909" cy="370.26" r="3.5" fill="#b64512"/>
+<circle cx="960" cy="373.44" r="3.5" fill="#b64512"/>
+<circle cx="1011" cy="375.57" r="3.5" fill="#b64512"/>
+<circle cx="1062" cy="376.74" r="3.5" fill="#b64512"/>
+<path d="M654 289.02L705 303.44" stroke="#7741ac" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M705 303.44L756 314.68" stroke="#7741ac" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M756 314.68L807 326.22" stroke="#7741ac" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M807 326.22L858 338.25" stroke="#7741ac" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M858 338.25L909 349.65" stroke="#7741ac" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M909 349.65L960 359.43" stroke="#7741ac" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M960 359.43L1011 367.07" stroke="#7741ac" stroke-width="2.6" stroke-dasharray="none"/>
+<path d="M1011 367.07L1062 372.5" stroke="#7741ac" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="654" cy="289.02" r="3.5" fill="#7741ac"/>
+<circle cx="705" cy="303.44" r="3.5" fill="#7741ac"/>
+<circle cx="756" cy="314.68" r="3.5" fill="#7741ac"/>
+<circle cx="807" cy="326.22" r="3.5" fill="#7741ac"/>
+<circle cx="858" cy="338.25" r="3.5" fill="#7741ac"/>
+<circle cx="909" cy="349.65" r="3.5" fill="#7741ac"/>
+<circle cx="960" cy="359.43" r="3.5" fill="#7741ac"/>
+<circle cx="1011" cy="367.07" r="3.5" fill="#7741ac"/>
+<circle cx="1062" cy="372.5" r="3.5" fill="#7741ac"/>
+<path d="M654 362.86L705 362.86" stroke="#00776e" stroke-width="2.6" stroke-dasharray="3 3"/>
+<path d="M705 362.86L756 362.86" stroke="#00776e" stroke-width="2.6" stroke-dasharray="3 3"/>
+<path d="M756 362.86L807 362.86" stroke="#00776e" stroke-width="2.6" stroke-dasharray="3 3"/>
+<path d="M807 362.86L858 362.86" stroke="#00776e" stroke-width="2.6" stroke-dasharray="3 3"/>
+<path d="M858 362.86L909 362.86" stroke="#00776e" stroke-width="2.6" stroke-dasharray="3 3"/>
+<path d="M909 362.86L960 362.86" stroke="#00776e" stroke-width="2.6" stroke-dasharray="3 3"/>
+<path d="M960 362.86L1011 362.86" stroke="#00776e" stroke-width="2.6" stroke-dasharray="3 3"/>
+<path d="M1011 362.86L1062 362.86" stroke="#00776e" stroke-width="2.6" stroke-dasharray="3 3"/>
+<circle cx="654" cy="362.86" r="3.5" fill="#00776e"/>
+<circle cx="705" cy="362.86" r="3.5" fill="#00776e"/>
+<circle cx="756" cy="362.86" r="3.5" fill="#00776e"/>
+<circle cx="807" cy="362.86" r="3.5" fill="#00776e"/>
+<circle cx="858" cy="362.86" r="3.5" fill="#00776e"/>
+<circle cx="909" cy="362.86" r="3.5" fill="#00776e"/>
+<circle cx="960" cy="362.86" r="3.5" fill="#00776e"/>
+<circle cx="1011" cy="362.86" r="3.5" fill="#00776e"/>
+<circle cx="1062" cy="362.86" r="3.5" fill="#00776e"/>
+<text x="568" y="438" fill="#466174" font-size="15" font-weight="400" text-anchor="middle">Future sample time in minutes    ·    Slopes evaluated at each training mean</text>
+<path d="M32 461L1104 461" stroke="#d8e2eb" stroke-width="1" stroke-dasharray="none"/>
+<text x="32" y="496" fill="#132d42" font-size="19" font-weight="650" text-anchor="start">B    Predicting an action difference using a third visit</text>
+<circle cx="40" cy="525" r="6" fill="#132d42"/>
+<text x="55" y="530" fill="#132d42" font-size="15" font-weight="600" text-anchor="start">Observed mean</text>
+<circle cx="281" cy="525" r="6" fill="#7741ac"/>
+<text x="296" y="530" fill="#7741ac" font-size="15" font-weight="600" text-anchor="start">Crossed, update both</text>
+<circle cx="582" cy="525" r="6" fill="#00776e"/>
+<text x="597" y="530" fill="#00776e" font-size="15" font-weight="600" text-anchor="start">Crossed, response only</text>
+<text x="36" y="570" fill="#132d42" font-size="16" font-weight="600" text-anchor="start">Glucose difference  ·  mg/dL</text>
+<text x="36" y="619" fill="#132d42" font-size="15" font-weight="600" text-anchor="start">Cycling</text>
+<path d="M136 595L463 595" stroke="#132d42" stroke-width="10" stroke-dasharray="none"/>
+<text x="473" y="600" fill="#132d42" font-size="14" font-weight="600" text-anchor="start">12.44</text>
+<path d="M136 615L322 615" stroke="#7741ac" stroke-width="10" stroke-dasharray="none"/>
+<text x="332" y="620" fill="#7741ac" font-size="14" font-weight="600" text-anchor="start">7.08</text>
+<path d="M136 635L326 635" stroke="#00776e" stroke-width="10" stroke-dasharray="none"/>
+<text x="336" y="640" fill="#00776e" font-size="14" font-weight="600" text-anchor="start">7.25</text>
+<text x="36" y="705" fill="#132d42" font-size="15" font-weight="600" text-anchor="start">Breakfast</text>
+<path d="M136 681L381 681" stroke="#132d42" stroke-width="10" stroke-dasharray="none"/>
+<text x="391" y="686" fill="#132d42" font-size="14" font-weight="600" text-anchor="start">9.32</text>
+<path d="M136 701L196 701" stroke="#7741ac" stroke-width="10" stroke-dasharray="none"/>
+<text x="206" y="706" fill="#7741ac" font-size="14" font-weight="600" text-anchor="start">2.30</text>
+<path d="M136 721L195 721" stroke="#00776e" stroke-width="10" stroke-dasharray="none"/>
+<text x="205" y="726" fill="#00776e" font-size="14" font-weight="600" text-anchor="start">2.26</text>
+<text x="583" y="570" fill="#132d42" font-size="16" font-weight="600" text-anchor="start">Appearance difference  ·  mg/min</text>
+<text x="583" y="619" fill="#132d42" font-size="15" font-weight="600" text-anchor="start">Cycling</text>
+<path d="M683 595L978 595" stroke="#132d42" stroke-width="10" stroke-dasharray="none"/>
+<text x="988" y="600" fill="#132d42" font-size="14" font-weight="600" text-anchor="start">60.44</text>
+<path d="M683 615L702 615" stroke="#7741ac" stroke-width="10" stroke-dasharray="none"/>
+<text x="712" y="620" fill="#7741ac" font-size="14" font-weight="600" text-anchor="start">3.93</text>
+<path d="M683 635L704 635" stroke="#00776e" stroke-width="10" stroke-dasharray="none"/>
+<text x="714" y="640" fill="#00776e" font-size="14" font-weight="600" text-anchor="start">4.37</text>
+<text x="583" y="705" fill="#132d42" font-size="15" font-weight="600" text-anchor="start">Breakfast</text>
+<path d="M683 681L1011 681" stroke="#132d42" stroke-width="10" stroke-dasharray="none"/>
+<text x="1021" y="686" fill="#132d42" font-size="14" font-weight="600" text-anchor="start">67.18</text>
+<path d="M683 701L743 701" stroke="#7741ac" stroke-width="10" stroke-dasharray="none"/>
+<text x="753" y="706" fill="#7741ac" font-size="14" font-weight="600" text-anchor="start">12.46</text>
+<path d="M683 721L744 721" stroke="#00776e" stroke-width="10" stroke-dasharray="none"/>
+<text x="754" y="726" fill="#00776e" font-size="14" font-weight="600" text-anchor="start">12.63</text>
+<path d="M32 750L1104 750" stroke="#d8e2eb" stroke-width="1" stroke-dasharray="none"/>
+<text x="568" y="782" fill="#466174" font-size="14" font-weight="400" text-anchor="middle">Means across people and times. The reference supplies glucose changes at 30 and 60 min. Each target visit stays hidden.</text>
+</g></svg>

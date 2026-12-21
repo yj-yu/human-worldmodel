@@ -30,7 +30,7 @@
     }
     return previous;
   }
-  function posterior(models, series, noise) {
+  function evidence(models, series, noise) {
     if (!Array.isArray(models) || !models.length || !Number.isFinite(noise) || noise < 1 || noise > 1000)
       throw new RangeError('noise or population');
     const at = observations(series);
@@ -41,6 +41,10 @@
         log[j] -= 0.5 * residual * residual;
       }
     }
+    return { at, log };
+  }
+  function posterior(models, series, noise) {
+    const { at, log } = evidence(models, series, noise);
     const peak = Math.max(...log);
     const relative = log.map((v) => Math.exp(v - peak));
     const norm = sum(relative);
@@ -49,6 +53,16 @@
   }
   function forecast(models, series = [], noise = 15) {
     const { at, weights } = posterior(models, series, noise);
+    return combine(models, weights, at, noise);
+  }
+  function combine(models, weights, at, noise) {
+    if (
+      !weights?.length ||
+      weights.length !== models.length ||
+      !weights.every((v) => Number.isFinite(v) && v >= 0) ||
+      Math.abs(sum(weights) - 1) > 1e-9
+    )
+      throw new RangeError('weights');
     const n = T.windowMinutes;
     const f = { at, weights, noise };
     for (const name of fields) {
@@ -75,5 +89,5 @@
     observations(series);
     return Array.from({ length: series.length + 1 }, (_, i) => forecast(models, series.slice(0, i), noise));
   }
-  S.GlucoseUpdate = Object.freeze({ bank, forecast, successive });
+  S.GlucoseUpdate = Object.freeze({ bank, forecast, successive, evidence, combine });
 })(globalThis);
