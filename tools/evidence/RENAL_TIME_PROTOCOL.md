@@ -1,0 +1,28 @@
+# Does renal transport need a memory of earlier plasma glucose?
+
+We read [De Gaetano et al. (2014)](https://doi.org/10.1371/journal.pone.0086963) including Tables 1–6, their findings of delay and Figures 2–4 before writing this plan. We have seen the short fifth trace. This is a **retrospective digitization and reconstruction experiment**. Our new transport models have yet to be fitted or scored. No registry or confirmatory inference.
+
+## What this experiment can measure
+
+Use the authors' **observed points**, plasma in mmol/L in Figure 2 and urinary glucose loss in mmol/min in the left panels of Figures 3 and 4. An aliquot volume is not urine output. We lack timed void volumes and cannot recover the concentration of a void. Study participants were five older inpatients with a catheter and low estimated filtration rates studied with a rapid intravenous glucose input and substantial fluid administration. The fifth panel stops near 25 minutes. Use the reported, absolute Cockcroft–Gault estimates from Table 1 as fixed covariates with unit conversion. We will not clamp them to the app's bounds. The result cannot set a default for someone eating, drinking or walking.
+
+Use the original publisher TIFFs under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Record checksums, pixel coordinates, labeled ticks and any ambiguous calls. Use circular markers only. Ignore the authors' fitted lines. Keep nominal integer minutes indicated by marker positions, which appear irregular in places despite the prose. Use the independent axis calibration of each panel. Estimate losses in both renderings of the same observations, compare the two and average corresponding centers after conversion. Retain a clear single rendering if occlusion prevents a second reading. If time or the presence of the observation is unresolved, omit and identify it. Truncate negative readings due to pixel rounding to zero. Exclude samples before +5 and any outside the span of the plasma observations from the loss. Use +5 through +25 as a common secondary span when bracketed. Retain plotted tiny values as rounded observations, without assigning an assay detection limit.
+
+## Models and learning
+
+These are time-aligned **conditional reconstructions** using the whole measured plasma curve, including samples later than a query when interpolating. They cannot forecast the curve from the dose. Use piecewise linear interpolation of plasma observations at zero and after the input, holding the zero-minute concentration for all earlier times. The first excursion is poorly sampled. For sensitivity, insert a jump to the first positive-time reading at time zero instead of the initial ramp.
+
+Use the [whole-body spill law](RENAL_GLUCOSE.md), with trace fraction 0.0003 and the lower-to-mean saturation ratio fixed at `190 / (33700 / 139)`. Multiply glucose in mmol/L by 18.0156 for mg/dL and loss in mmol/min by 180.156 for mg/min. For variable mean saturation `s`, the distribution of saturation concentrations is uniform over `[ratio × s, (2 − ratio) × s]`. All filtration is either reabsorbed or spilled. Compare these observation models for the spilled glucose rate.
+
+1. Immediate passage.
+2. A pure time shift.
+3. Passage through two serial mixed pools of equal time constant. Initialize at steady state for the starting concentration. The total mean delay is twice either time constant. Evaluate output at the marker minute, approximating inlet rate at midpoints of 0.25-minute bins with exact integration under constant inlet within each bin.
+
+Fit **one** mean saturation shared across the training people in each model from 7.5 to 20 mmol/L inclusive by 0.25. For models 2 and 3, fit a shared mean delay between 0 and 15 minutes inclusive by 0.5. Zero delay recovers model 1. Minimize per-person mean absolute error of the rate, averaged equally over training people, breaking exact ties in favor of shorter delay then smaller saturation. Also test zero loss, the app's fixed saturation with immediate and 5-minute shifts, and a fixed 5-minute, two-pool transit. Repeat fits with all five for an illustration separate from evaluation.
+
+## Comparisons
+
+- **Primary.** Leave out each person with their whole trajectory. Compare two pools minus immediate on rate MAE (mg/min) in the five held-out traces. Report the mean of within-person means, every paired difference and number improving. Also report the held-out pure-shift result. A decrease against immediate alone cannot distinguish mixing from dead time.
+- For each model and the observations, approximate area under the rate curve over +5 to +25 by trapezoids at the same sample times. Use linear interpolation at the two endpoints if bracketed. Report absolute integrated differences in mg. This is a proxy for comparing curve areas and cannot yield measured specimen mass.
+- Repeat the primary fits under the fast jump, a halved time step and each separate rendering of the urine graph. Stress-test digitization by independently perturbing each plasma and loss center by uniform ±2 vertical pixels with the same perturbation across paired urine renderings, refitting for 256 draws (NumPy default_rng seed 7412). Report the range of differences. These perturbations cannot account for missed markers, measurement biases or uncertainty in time and filtration estimates.
+- Test nonnegative fluxes and conservation numerically. Recompute the two-pool solution independently. Report errors of the reconstruction alongside its uses in the 3D example. Keep app settings and all urine sample predictions unchanged. The two pools represent unresolved delays including collection, not anatomical structures identified by this study.

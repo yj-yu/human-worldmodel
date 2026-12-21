@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 279건 · 논문 211건 · 데이터셋 37건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 8건
+전체 280건 · 논문 212건 · 데이터셋 37건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 8건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -255,6 +255,7 @@
 | 2017 · 원자료 | National Center for Health Statistics · [NHANES 2017–March 2020 · Urine flow rate (P_UCFLOW)](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_UCFLOW.htm) · CDC/NCHS | 소변 수집 시각과 부피를 이용해 성인 7,644명의 가중 분포를 계산했습니다. |
 | 2017 · 계산 근거 | Al-Jobori · [Empagliflozin and Kinetics of Renal Glucose Transport in Healthy Individuals and Individuals With Type 2 Diabetes.](https://doi.org/10.2337/db17-0100) · Diabetes · [PMID 28428225](https://pubmed.ncbi.nlm.nih.gov/28428225/) · [PMC7301160](https://pmc.ncbi.nlm.nih.gov/articles/PMC7301160/) · `10.2337/db17-0100` | 투약 전 단계별 고혈당 클램프에서 구한 포도당 재흡수 한계와 요당 증가 문턱을 참고했습니다. |
 | 2016 · 결과 비교 | Jainandunsing · [Post-glucose-load urinary C-peptide and glucose concentration obtained during OGTT do not affect oral minimal model-based plasma indices.](https://doi.org/10.1007/s12020-015-0765-9) · Endocrine · [PMID 26526605](https://pubmed.ncbi.nlm.nih.gov/26526605/) · [PMC4824812](https://pmc.ncbi.nlm.nih.gov/articles/PMC4824812/) · `10.1007/s12020-015-0765-9` | 포도당 75 g을 먹은 뒤 210분까지 모은 요당 농도를 참고했습니다. |
+| 2014 · 결과 비교 | De Gaetano · [Mathematical modeling of renal tubular glucose absorption after glucose load.](https://doi.org/10.1371/journal.pone.0086963) · PLoS One · [PMID 24489817](https://pubmed.ncbi.nlm.nih.gov/24489817/) · [PMC3906102](https://pmc.ncbi.nlm.nih.gov/articles/PMC3906102/) · `10.1371/journal.pone.0086963` | 입원환자 5명의 정맥 포도당 부하 뒤 혈장 포도당과 요당 배설 속도 그래프입니다. 식후 배뇨량이나 농도 자료로 환산하지 않습니다. |
 | 2013 · 결과 비교 | DeFronzo · [Characterization of renal glucose reabsorption in response to dapagliflozin in healthy subjects and subjects with type 2 diabetes.](https://doi.org/10.2337/dc13-0387) · Diabetes Care · [PMID 23735727](https://pubmed.ncbi.nlm.nih.gov/23735727/) · [PMC3781504](https://pmc.ncbi.nlm.nih.gov/articles/PMC3781504/) · `10.2337/dc13-0387` | 투약 전 대조군 12명의 소변으로 포도당이 넘어가는 문턱 추정치를 비교합니다. |
 | 2013 · 계산 근거 | Kanyilmaz · [Bladder wall thickness and ultrasound estimated bladder weight in healthy adults with portative ultrasound device.](https://pubmed.ncbi.nlm.nih.gov/23914210/) · J Res Med Sci · [PMID 23914210](https://pubmed.ncbi.nlm.nih.gov/23914210/) · [PMC3724368](https://pmc.ncbi.nlm.nih.gov/articles/PMC3724368/) | 초음파로 추정한 방광벽 무게 44.6 g을 가상 조직 부피로 환산했습니다. |
 | 2012 · 결과 비교 | Péronnet · [Pharmacokinetic analysis of absorption, distribution and disappearance of ingested water labeled with D₂O in humans.](https://doi.org/10.1007/s00421-011-2194-7) · Eur J Appl Physiol · [PMID 21997675](https://pubmed.ncbi.nlm.nih.gov/21997675/) · [PMC3351614](https://pmc.ncbi.nlm.nih.gov/articles/PMC3351614/) · `10.1007/s00421-011-2194-7` | 표 2의 추적자 반감기로 기존 물 흡수 시정수의 크기를 점검합니다. |
