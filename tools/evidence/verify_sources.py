@@ -148,7 +148,10 @@ def check_preprint(row, result):
         raise ValueError("preprint metadata changed")
     links = result.get("commentCorrectionList", {}).get("commentCorrection", [])
     warnings = result["pubTypeList"]["pubType"] + [i["type"] for i in links]
-    if any(re.search("retract|withdraw|concern|erratum", t, re.IGNORECASE) for t in warnings):
+    if any(
+        re.search("retract|withdraw|concern|erratum", t, re.IGNORECASE)
+        for t in warnings
+    ):
         raise ValueError("check preprint status")
 
 
@@ -174,6 +177,23 @@ def lookup(batch, preprints):
     return result
 
 
+def lookup_with_fallback(batch, preprints):
+    """Some large OR queries return HTTP 404 while their subsets resolve."""
+    try:
+        return lookup(batch, preprints)
+    except HTTPError as error:
+        if error.code != 404 or len(batch) <= 5:
+            raise
+        records = {}
+        for start in range(0, len(batch), 5):
+            time.sleep(0.3)
+            found = lookup(batch[start : start + 5], preprints)
+            if records.keys() & found.keys():
+                raise ValueError("Duplicate result across metadata batches")
+            records.update(found)
+        return records
+
+
 def check_epmc(rows, failures, checked):
     for preprints in (False, True):
         papers = [
@@ -184,7 +204,7 @@ def check_epmc(rows, failures, checked):
         for i in range(0, len(papers), 15):
             batch = papers[i : i + 15]
             try:
-                records = lookup(batch, preprints)
+                records = lookup_with_fallback(batch, preprints)
             except (OSError, ValueError, KeyError) as exc:
                 failures.append((", ".join(r["id"] for r in batch), str(exc)))
                 continue

@@ -109,3 +109,31 @@ def test_offline_metadata_checks_keep_preprints_out_of_pubmed_queries(monkeypatc
     )
     with pytest.raises(ValueError, match="Duplicate"):
         v.lookup([ppr], True)
+
+
+def test_large_metadata_queries_only_retry_404_in_disjoint_groups(monkeypatch):
+    from urllib.error import HTTPError
+
+    from tools.evidence import verify_sources as v
+
+    seen = []
+
+    def lookup(batch, preprints):
+        assert not preprints
+        seen.append(len(batch))
+        if len(batch) > 5:
+            raise HTTPError("test", 404, "large query", {}, None)
+        return {key: key for key in batch}
+
+    monkeypatch.setattr(v.time, "sleep", lambda _: None)
+    monkeypatch.setattr(v, "lookup", lookup)
+    keys = list(range(13))
+    assert v.lookup_with_fallback(keys, False) == {key: key for key in keys}
+    assert seen == [13, 5, 5, 3]
+
+    def denied(batch, preprints):
+        raise HTTPError("test", 403, "denied", {}, None)
+
+    monkeypatch.setattr(v, "lookup", denied)
+    with pytest.raises(HTTPError, match="403"):
+        v.lookup_with_fallback(keys, False)
