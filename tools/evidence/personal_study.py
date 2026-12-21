@@ -166,16 +166,13 @@ def audit(key, recordings, results, priors):
             older = priors["stream"][key]["timing"][
                 "primary" if name == "ordinary" else name
             ]
-            check(
-                results[name],
-                older,
-                {
-                    "fixed_raw": "fixed",
-                    "fixed_linear": "linear",
-                    "stream_raw": "stream",
-                    "window_raw": "window",
-                },
-            )
+            # Only the full primary stratum published Fixed scores. Exact
+            # chronological Fixed plus Linear paths are checked at every issue
+            # in predict(), including the first day.
+            aliases = {"stream_raw": "stream", "window_raw": "window"}
+            if name == "ordinary":
+                aliases.update(fixed_raw="fixed", fixed_linear="linear")
+            check(results[name], older, aliases)
     if stamp != s.stamp(recordings):
         raise ValueError("Different recording source")
 

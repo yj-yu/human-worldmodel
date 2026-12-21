@@ -104,3 +104,57 @@ def test_within_unit_contrasts_pair_corrected_models_and_initial_levels(h):
     assert "mae" not in p.summarize(ids, y, pred, ids < 5, np.ones_like(y, int))
     with pytest.raises(ValueError):
         p.summarize(ids, y, pred, active, np.full_like(y, -1, int))
+
+
+def test_historical_checks_obey_the_strata_actually_published():
+    import json
+
+    # No earlier paper published the first-day Fixed table. Other strata
+    # did include it, and we must reject a mismatch on any common model.
+    priors = {
+        "stream": json.loads(p.st.PREVIOUS.read_bytes()),
+        "state": json.loads(p.st.TARGET.read_bytes()),
+        "recovery": json.loads(p.rec.OUTPUT.read_bytes()),
+        "glucdict": json.loads(p.gd.OUTPUT.read_bytes()),
+    }
+    for key in p.SITES:
+        gd = key in p.gd.data.CLASSES
+        s0 = priors["glucdict"][key]["state"] if gd else priors["state"][key]
+        r0 = priors["glucdict"][key]["recovery"] if gd else priors["recovery"][key]
+        doc = {}
+        for task in p.TASKS:
+            if task == "first_day" and gd:
+                continue
+            if task == "overlap":
+                old = r0["complete"]["none"]
+                alias = {
+                    "fixed_raw": "fixed",
+                    "fixed_linear": "linear",
+                    "window_raw": "archive",
+                    "stream_raw": "prior_stream",
+                }
+            elif task == "first_day":
+                old = priors["stream"][key]["timing"]["first_day"]
+                alias = {"stream_raw": "stream", "window_raw": "window"}
+            else:
+                old = s0["ordinary"]
+                alias = {
+                    "window_raw": "window",
+                    "stream_raw": "stream",
+                    "summary_raw": "summary",
+                }
+            test = {**old, "mae": {new: old["mae"][k] for new, k in alias.items()}}
+            if task == "ordinary" and not gd:
+                base = priors["stream"][key]["timing"]["primary"]["mae"]
+                test["mae"].update(fixed_raw=base["fixed"], fixed_linear=base["linear"])
+            doc[task] = test
+        state = priors["glucdict"][key] if gd else s0
+        original = state["recording_hash"]
+        try:
+            state["recording_hash"] = s.stamp([])
+            p.audit(key, [], doc, priors)
+            doc["ordinary"]["mae"]["summary_raw"] = {"scaled": 0, "horizons": []}
+            with pytest.raises(AssertionError):
+                p.audit(key, [], doc, priors)
+        finally:
+            state["recording_hash"] = original
