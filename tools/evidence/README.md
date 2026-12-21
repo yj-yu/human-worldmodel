@@ -8,6 +8,8 @@ The study comparisons are **descriptive engineering checks**. There was no regis
 
 [Two-hour pulse and glucose forecasts](ROLLOUT.md) cover participant-grouped training, the fixed-weight meal transfer, activity-dependent interval coverage and an independent high-step check. [The offline forecast](../../docs/22-sensor-rollout.md) shares one observed history between two plans. Rebuild its weights and tables with `python tools/evidence/rollout_assets.py`.
 
+[Learning delayed meal features](DELAY.md) combines sensor history with unfinished meals, tests against the original and a matched-size control, then exchanges the future meals of two histories. The 422 Duke meal windows showed no clear gain over the original forecast.
+
 [Chronological sensor learning](REPLAY.md) updates personal errors on arrival. [Testing proposed schedules](PROPOSALS.md) compares history with a repeated day and a learned weight. Automatic repetition raised mean error in both sources.
 
 [Level walking](WALKING.md) covers observed cadence, indirect calorimetry, age transfer, independent force plate timings and data access.

@@ -217,6 +217,10 @@ def logs(start, length, meals, activities, counts, movement=True):
         else:
             arr[i, 3:6] += values
     arr[:, 3:6] = np.minimum(3, arr[:, 3:6] / DOSE) * arr[:, 13:14]
+    # Keep unknown movement distinct from a known, empty activity log.
+    # Never expose activity or sleep fractions behind a missing-log flag.
+    if not movement:
+        return arr
     for k, a, b in activities:
         j = COLUMNS.index(k)
         first = (a - EPOCH) / BIN - start

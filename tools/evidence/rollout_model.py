@@ -141,7 +141,7 @@ def linear_predict(coef, x):
     return CENTER + SCALE * (delta + x[:, HISTORY - 1, None, LEVELS])
 
 
-def torch_model():
+def torch_model(extra_inputs=0):
     # Inference and tests of the exported weights also work without torch.
     import torch
 
@@ -150,6 +150,21 @@ def torch_model():
             super().__init__()
             self.state = torch.nn.GRU(len(INPUTS), HIDDEN, batch_first=True)
             self.read = torch.nn.Linear(HIDDEN, 2)
+            if extra_inputs:
+                # Paired experiments start at the same transition. All
+                # extra input connections start at zero. No extra biases.
+                prior = self.state
+                self.state = torch.nn.GRU(
+                    len(INPUTS) + extra_inputs, HIDDEN, batch_first=True
+                )
+                with torch.no_grad():
+                    for name, value in prior.named_parameters():
+                        updated = getattr(self.state, name)
+                        if name == "weight_ih_l0":
+                            updated.zero_()
+                            updated[:, : len(INPUTS)].copy_(value)
+                        else:
+                            updated.copy_(value)
 
         def forward(self, x):
             states, _ = self.state(x)
@@ -158,7 +173,7 @@ def torch_model():
     return Rollout()
 
 
-def fit(w, seed, epochs=CONFIG["epochs"]):
+def fit(w, seed, epochs=CONFIG["epochs"], *, augment=None):
     import torch
     from torch.nn.functional import smooth_l1_loss
 
@@ -166,7 +181,7 @@ def fit(w, seed, epochs=CONFIG["epochs"]):
     torch.manual_seed(seed)
     torch.use_deterministic_algorithms(True)
     rand = np.random.default_rng(seed)
-    model = torch_model()
+    model = torch_model(augment.inputs if augment is not None else 0)
     optimizer = torch.optim.AdamW(
         model.parameters(), lr=CONFIG["lr"], weight_decay=CONFIG["decay"]
     )
@@ -190,6 +205,9 @@ def fit(w, seed, epochs=CONFIG["epochs"]):
         for j in range(0, n, batch):
             ids = sample[j : j + batch]
             u = x[ids] * bank[policies[j : j + batch]]
+            if augment is not None:
+                # Derive every feature only after applying the availability mask.
+                u = augment(u)
             optimizer.zero_grad(set_to_none=True)
             diff = smooth_l1_loss(model(u), y[ids], reduction="none")
             value = (diff * valid[ids]).sum(1).mean()
@@ -234,7 +252,7 @@ def predict(ensemble, x):
     stack = []
     with torch.inference_mode():
         for weights in ensemble:
-            model = torch_model()
+            model = torch_model(x.shape[-1] - len(INPUTS))
             model.load_state_dict(
                 {k: torch.as_tensor(v, dtype=torch.float32) for k, v in weights.items()}
             )
