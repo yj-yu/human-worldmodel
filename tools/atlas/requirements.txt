@@ -5,3 +5,4 @@ fast-simplification==0.2.0
 embreex==4.4.0.post1
 playwright==1.66.1
 scikit-image==0.26.0
+networkx==3.7

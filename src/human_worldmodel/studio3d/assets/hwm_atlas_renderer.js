@@ -6761,6 +6761,21 @@
     const manifest = [['arch', 'Aorta', '', 'aortic', ...size.slice(0, 2), '', size[2]]];
     return decodeGeometry(manifest, packed, 1).groups.get('aortic').geometry;
   }
+  // Independent micrometre frame, unrelated to the atlas world transform.
+  function decodeGlomerulus() {
+    const { meta, packed } = studio.GlomerularCast;
+    const { vertices: n, triangles: m } = meta.surface;
+    const positions = new Float32Array(3 * n);
+    const uv = new Float32Array(2 * n);
+    const indices = new Uint32Array(3 * m);
+    const stream = decodeBytes(packed);
+    const extra = stream.subarray(stream.length - 2 * n);
+    const reader = geometryReader({ read: () => stream.subarray(0, stream.length - extra.length) });
+    reader.unpack({ key: 'glomerular-cast', id: 1, start: 0, vertex: 0, n, m }, positions, uv, indices);
+    if (!reader.complete()) throw Error('Glomerular cast length');
+    for (let j = 0; j < positions.length; j++) positions[j] /= meta.units;
+    return { positions, normals: MathLib.computeSmoothNormals(positions, indices), indices, uv, extra };
+  }
   // Native-resolution urinary surfaces use the atlas concept map but
   // load independently of the on-demand full-body artwork.
   function decodeUrinary() {
@@ -7983,6 +7998,7 @@
     decodeAtlas,
     decodeWorld,
     decodeArch,
+    decodeGlomerulus,
     decodeUrinary,
     pulmonaryStudy,
     renalAtlas,

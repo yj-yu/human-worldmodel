@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 281건 · 논문 213건 · 데이터셋 37건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 8건
+전체 284건 · 논문 216건 · 데이터셋 37건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 8건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -34,6 +34,9 @@
 | 2024 · 원자료 | Browne · [3D Reference Organ for Kidney, Male, Right, v1.3](https://doi.org/10.48539/hbm364.qtsc.334) · HuBMAP · `10.48539/hbm364.qtsc.334` | 아틀라스의 오른쪽 신장 세부 표면입니다. 전신 모형과 좌표계가 다릅니다. |
 | 2024 · 원자료 | Browne · [3D Reference Organ for Kidney, Male, Left, v1.3](https://doi.org/10.48539/hbm759.jkkf.434) · HuBMAP · `10.48539/hbm759.jkkf.434` | 아틀라스의 왼쪽 신장 세부 표면입니다. 전신 모형과 좌표계가 다릅니다. |
 | 2023 · 배경 | Browne · [3D Reference Organ Set for United, Female, v1.5](https://doi.org/10.48539/hbm352.btsq.586) · HuBMAP · `10.48539/hbm352.btsq.586` | 여성 기준 장기 자료입니다. 현재 BodyParts3D 전신에 합성하지 않았습니다. |
+| 2021 · 계산 근거 | Bohovyk · [Scanning ion conductance microscopy of live human glomerulus.](https://doi.org/10.1111/jcmm.16475) · J Cell Mol Med · [PMID 33745233](https://pubmed.ncbi.nlm.nih.gov/33745233/) · [PMC8093965](https://pmc.ncbi.nlm.nih.gov/articles/PMC8093965/) · `10.1111/jcmm.16475` | 사람 사구체 표면의 족세포와 돌기를 관찰한 현미경 연구입니다. 3D 모형에는 큰 돌기만 예시로 생성했습니다. |
+| 2018 · 계산 근거 | Neal · [Novel hemodynamic structures in the human glomerulus.](https://doi.org/10.1152/ajprenal.00566.2017) · Am J Physiol Renal Physiol · [PMID 29923763](https://pubmed.ncbi.nlm.nih.gov/29923763/) · [PMC6293306](https://pmc.ncbi.nlm.nih.gov/articles/PMC6293306/) · `10.1152/ajprenal.00566.2017` | 사람 신장 4개의 사구체 14개에서 측정한 혈관 지름과 분지 수를 3D 모형에 참고했습니다. 모세혈관의 위치와 연결은 생성한 예시입니다. |
+| 2018 · 계산 근거 | Artelt · [Comparative Analysis of Podocyte Foot Process Morphology in Three Species by 3D Super-Resolution Microscopy.](https://doi.org/10.3389/fmed.2018.00292) · Front Med (Lausanne) · [PMID 30425988](https://pubmed.ncbi.nlm.nih.gov/30425988/) · [PMC6218959](https://pmc.ncbi.nlm.nih.gov/articles/PMC6218959/) · `10.3389/fmed.2018.00292` | 사람 사구체의 여과틈새 밀도를 정량화했습니다. 이 모형의 세포 배치로 밀도나 투과성을 계산할 수 없습니다. |
 | 2013 · 원자료 | Database Center for Life Science · [BodyParts3D 4.0 · Reference anatomy and FMA part mappings](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html) · DBCLS | 전신 해부 형상과 분류 표의 공개 배포처입니다. 환자별 형상이 아닙니다. |
 | 2011 · 원자료 | Database Center for Life Science · [BodyParts3D 3.0 · Organ surfaces](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/README_e.html) · DBCLS | 전신 모형에서 폐엽 5개의 기준 형상입니다. |
 | 2009 · 원자료 | Mitsuhashi · [BodyParts3D: 3D structure database for anatomical concepts.](https://doi.org/10.1093/nar/gkn613) · Nucleic Acids Res · [PMID 18835852](https://pubmed.ncbi.nlm.nih.gov/18835852/) · [PMC2686534](https://pmc.ncbi.nlm.nih.gov/articles/PMC2686534/) · `10.1093/nar/gkn613` | BodyParts3D의 구조와 출처입니다. 전신과 아틀라스는 서로 다른 해상도로 가공했습니다. |
