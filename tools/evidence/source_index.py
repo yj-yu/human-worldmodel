@@ -92,6 +92,7 @@ KINDS = {
 TEXT_CHECKED = {
     "pmid:30802240",
     "pmid:33045039",
+    "pmid:34415908",
     "pmid:35655283",
     "pmid:38636956",
     "pmid:40168307",

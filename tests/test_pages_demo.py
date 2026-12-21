@@ -2841,7 +2841,10 @@ def test_source_finder_offline_links_corrections_without_recording_search_terms(
     assert "10.1371/journal.pmed.1002760" in page.inner_text("#w-sources")
     pick()
     click("study-src-notices")
-    assert count() == 9
+    snapshot = Path(__file__).resolve().parents[1] / "tools/evidence/sources.tsv"
+    with snapshot.open(encoding="utf-8") as f:
+        expected = sum(row["kind"] == "correction" for row in csv.DictReader(f, delimiter="\t"))
+    assert count() == expected and expected >= 10
     assert "서지정보만 확인" in page.inner_text("#w-sources")
     click("study-src-next")
     assert page.inner_text(".ws-pages span").strip().startswith("2")

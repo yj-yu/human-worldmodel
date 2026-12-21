@@ -1816,6 +1816,9 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
     corrections.map((r) => r.id).sort(),
     SourcesData.items.filter((r) => r.kind === 'correction').map((r) => r.id).sort(),
   );
+  const albers = corrections.find((r) => r.id === 'pmid:34415908');
+  assert.equal(albers.related, 'pmid:28448498');
+  assert.equal(albers.textChecked, true);
   const tripod = corrections.find((r) => r.id === 'pmid:38636956');
   assert.equal(tripod.related, 'pmid:38626948');
   assert.equal(tripod.textChecked, true);

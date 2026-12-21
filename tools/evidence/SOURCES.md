@@ -16,21 +16,22 @@ and the general deposit can have different IDs. They are not independent
 cohorts. Names in prose, URLs with no persistent ID, text embedded in
 images and programmatically assembled identifiers can require manual review.
 
-The current snapshot has 237 records. There are 179 articles, 9 correction
+The current snapshot has 246 records. There are 187 articles, 10 correction
 notices, 6 supplements, 33 datasets, 5 anatomical models, 3 preprints,
 one software release and one engineering standard. Survey files use the first collection year
 in the year field. The title identifies the covered period. DataCite
 years refer to the cited release, which can be much later than its article.
 
-- [Europe PMC](https://europepmc.org/RestfulWebService) supplied 182
-  MED records including the nine notices. We checked the titles, years,
-  PubMed IDs, PMC IDs and DOI associations. The feed contained 173
-  abstracts. We retrieved full text for at least 136 records and
+- [Europe PMC](https://europepmc.org/RestfulWebService) supplied 191
+  MED records including ten notices. We checked the titles, years,
+  PubMed IDs, PMC IDs and DOI associations. The feed contained 182
+  abstracts. We retrieved full text for at least 141 records and
   inspected relevant protocols, sections, tables, figures and supplements
   for the calculations. Availability of a text is not a claim that every
   line was reviewed. Some entries are contextual or were excluded from
   a comparison. Authors and journals are taken from the publication
-  record. A notice can have no named author.
+  record. A notice can have no named author. The index uses the issue
+  year for Faggionato et al. (2027), first published online on 2026-10-30.
 - We used [Crossref](https://api.crossref.org/) for six additional
   articles and six supplemental objects. The latter use the parent
   publication's year, title and authors with the original supplement
@@ -45,7 +46,7 @@ years refer to the cited release, which can be much later than its article.
 
 ## Corrections and limitations
 
-Europe PMC listed nine **Erratum in** links on eight publications.
+Europe PMC listed ten **Erratum in** links on nine publications.
 Each notice was checked against its reciprocal **Erratum for** link.
 There were no retraction or expression-of-concern indicators in the MED
 publication types or correction fields checked on that date. This scoped
@@ -53,6 +54,7 @@ check cannot detect every withdrawal, recent update or unindexed notice.
 
 | Article | Notice | What was checked |
 | --- | --- | --- |
+| Albers | [2021](https://doi.org/10.1371/journal.pcbi.1009325) | Appendices S1–S3 were supplied as PDFs after publication as TeX files. |
 | Liu | [2019](https://doi.org/10.1371/journal.pmed.1002760) | Probability expression, glucose and RDW. [Coefficient comparison](PHENOAGE.md) covers the separate ALP and scale differences. |
 | Severinsen and Pedersen | [2021](https://doi.org/10.1210/endrev/bnaa024) | Arrows indicate inhibition of appetite by IL-6. This pathway is not simulated. |
 | McAvoy | [2022](https://doi.org/10.1186/s12966-022-01295-z) | Revised intensity cut points in the abstract. [Walking comparisons](WALKING.md) use cadence and measured pulse. |
