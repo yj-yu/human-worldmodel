@@ -21,7 +21,7 @@
       </div>
       <div id="ds-active">
         <div class="ds-title">
-          <div><span>${t('식사량에 따른 변화', 'Response to meal size')}</span><b id="ds-title"></b></div>
+          <div>${pill('view', [t('식사량 비교', 'Meal size'), t('예측 범위', 'Forecast range')])}<b id="ds-title"></b></div>
           <label><span class="ds-muted">${t('바꿀 식사', 'Meal')}</span><select id="ds-meal" aria-label="${t('바꿀 식사', 'Meal to adjust')}"></select></label>
         </div>
         <div class="ds-form">
@@ -34,6 +34,8 @@
           <input id="ds-range" type="range" min="0" step="1" aria-label="${quantity}">
           <div id="ds-inputs"></div>
         </div>
+        ${S.ConditionView.stage(t)}
+        <div id="ds-sweep">
         <div class="ds-row">
           ${pill('metric', [t('혈당', 'Glucose'), t('심박', 'Pulse'), t('배뇨', 'Urine')])}
           ${pill('minute', ['60' + t('분', ' min'), '120' + t('분', ' min')])}
@@ -46,6 +48,7 @@
         </div>
         <div id="ds-table"></div>
         <p id="ds-note"></p>
+        </div>
         <p id="ds-issue" role="status" hidden></p>
       </div>
     </div>`;
@@ -54,6 +57,7 @@
     const csv = t('모의 결과 CSV', 'Simulation CSV');
     const play = t('두 전신으로 비교', 'Compare bodies');
     return `<section id="pp-dose" hidden>
+      ${S.ConditionView.controls(t)}
       <div id="ds-links">
         <div class="ds-row"><label for="ds-ref">A · ${t('비교 기준', 'Reference')}</label>
           <select id="ds-ref"><option value="absent">${t('이 식사만 빼기', 'Skip only this meal')}</option><option value="original">${t('원래 양 유지', 'Original amount')}</option></select>
@@ -94,7 +98,8 @@
     </section>`;
   }
 
-  function create(el, l, on, context, edit, source) {
+  function create(el, l, on, context, edit, source, range = false) {
+    const conditional = S.ConditionLab.create(el, l, on);
     const { t } = l;
     const $ = (k) => el.querySelector('#ds-' + k);
     const action = (k) => el.querySelector('[data-ds="' + k + '"]');
@@ -206,7 +211,7 @@
       const mark = point.item.items
         ? S.Foods.describe(point.item.items, t)
         : t('탄수화물 ', 'Carbs ') + point.g + ' g';
-      const lead = urine ? point.sample.at - t0 : h;
+      const lead = range ? ctx.max : urine ? point.sample.at - t0 : h;
       text('title', stamp(t0) + ' → ' + stamp(t0 + lead));
       const weight = point.item.items ? S.Foods.total(point.item.items).weight : null;
       text(
@@ -298,6 +303,21 @@
       );
       counts();
       evidence();
+      press('view-0', !range);
+      press('view-1', range);
+      $('sweep').hidden = el.querySelector('.ds-real').hidden = $('details').hidden = range;
+      conditional.reflect(ctx, point, range);
+      button('csv').title = button('csv').ariaLabel = range
+        ? t('예측 범위 CSV', 'Forecast range CSV')
+        : t('모의 결과 CSV', 'Simulation CSV');
+      if (range && ref.g !== point.g)
+        text(
+          'pair-hint',
+          t(
+            'B에 예측 범위를 고정합니다. 두 전신과 GRU 재실행에는 관측 편집을 적용하지 않습니다.',
+            'Pin B’s range. Edited observations do not enter the bodies or the GRU rerun.',
+          ),
+        );
     }
 
     function choose(g) {
@@ -344,6 +364,7 @@
       button('pair').disabled = true;
       choose(ctx.event.amount);
       if (!point) {
+        conditional.reflect(null, null, false);
         $('active').hidden = true;
         $('empty').hidden = false;
         $('links').hidden = true;
@@ -397,6 +418,7 @@
       $('empty').hidden = !!list.length;
       for (const klass of ['training', 'real']) el.querySelector('.ds-' + klass).hidden = !list.length;
       if (!list.length) {
+        conditional.reflect(null, null, false);
         point = null;
         return;
       }
@@ -461,6 +483,13 @@
       }
       if (!b.dataset.ds) return;
       const [kind, n] = b.dataset.ds.split('-');
+      if (kind === 'view') {
+        range = +n === 1;
+        if (range) metric = 0;
+        draw();
+        el.querySelector('.pp-scroll').scrollTop = 0;
+        return;
+      }
       if (kind === 'amt') return choose(+n);
       if (kind === 'site') {
         site = +n;
@@ -489,6 +518,7 @@
     function pair() {
       if (!active() || !point || button('pair').disabled) return null;
       try {
+        if (range) return { ...conditional.pair(ref.g, current.assumed), source };
         const target = metric === 2 ? point.sample.at - ctx.at : h;
         const key = ['glucose', 'hr', 'voided'][metric];
         return { ...M.pair(ctx, point.g, ref.g, target, key, current.assumed), source };
@@ -505,6 +535,7 @@
     }
     function records() {
       if (!active() || !point || button('csv').disabled) return null;
+      if (range) return conditional.records();
       const all = [...new Set([...rows, ref, point])].sort((a, b) => a.g - b.g);
       return {
         name: 'meal-quantity.csv',
@@ -512,6 +543,7 @@
       };
     }
     function clear() {
+      conditional.clear();
       version++;
       current = ctx = ref = point = cache = null;
       rows = [];

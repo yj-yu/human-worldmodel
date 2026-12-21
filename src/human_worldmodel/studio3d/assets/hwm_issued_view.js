@@ -24,6 +24,8 @@
     const label = t('5분 단위 예측 시각', 'Forecast target, in five-minute bins');
     let first = null,
       scheduled = null,
+      range = null,
+      arrived = false,
       rev = null,
       stage = -1,
       list = null,
@@ -58,6 +60,7 @@
           ${traces.map(readout).join('')}
         </div>
       </div>
+      <div id="wi-conditional" hidden><span id="wi-policy"></span><strong id="wi-interval"></strong></div>
       <div class="wi-tools">
         <div>${[0, 1].map((j) => region('key-' + j, metricName(j))).join('')}</div>
         ${region('return', t('분기 시각', 'Back to issue'), V.icon('reset', 14))}
@@ -67,6 +70,7 @@
       <p id="wi-message" role="status" hidden></p>
       <details id="wi-extra"><summary id="wi-source"></summary>
         <p id="wi-notes"></p>
+        <p id="wi-range-note" hidden></p>
         <p>${t('전신은 각 시각 직전 5분의 중앙값입니다. 움직이는 몸의 순간값과 다를 수 있습니다. 예측값은 신체 모형에 입력되지 않습니다.', 'Body is the median in the preceding five minutes. The main view shows the instantaneous value. Predictions never feed the body equations.')}</p>
         <p>${t('커서를 움직이면 시간과 두 자세가 함께 바뀝니다. 표의 열을 선택하면 A, B 또는 B−A를 그립니다. 색이 있는 점은 계산된 5분 값입니다.', 'Scrub to move both bodies. Tap a column to graph A, B or B−A. Colored points mark five-minute outputs.')}</p>
         <p>${t('일정을 바꾸거나 화면을 떠나면 이 예측은 지워집니다. CSV를 저장하면 민감할 수 있는 예측값과 모의값이 포함됩니다.', 'Changing the plan or leaving this view clears these estimates. An exported CSV may contain sensitive predictions and simulated values.')}</p>
@@ -84,6 +88,11 @@
       const atKey = (row, k) => display(row[k], index, column);
       const points = traces.map((k) => list.filter((r) => r[k]).map((row) => [x(row.t), atKey(row, k)]));
       const flat = points.flat().map((p) => p[1]);
+      // Keep the range in its original channel, never subtract it to
+      // invent an interval for the contrast. Until its independent issue
+      // time the range cannot affect either the plot or the scale.
+      const shaded = arrived && column === 1;
+      if (shaded) for (const side of ['low', 'high']) for (const pair of range[side]) flat.push(pair[index]);
       if (column === 2) flat.push(0);
       const low = Math.min(...flat),
         high = Math.max(...flat),
@@ -100,8 +109,13 @@
           : '';
       const pins = (p, i) =>
         p.map(([x, v]) => `<i class="wi-${traces[i]}" style="left:${x}%;top:${scale(v)}%"></i>`).join('');
+      const bound = (side) =>
+        range[side].map((value, i) => x(range.cutoff + (i + 1) * step) + ',' + scale(value[index]));
+      const band = shaded
+        ? `<polygon class="wi-shade" points="${bound('high').concat(bound('low').reverse()).join(' ')}"/><polyline class="wi-mean" points="${bound('mean').join(' ')}"/>`
+        : '';
       $('paths').innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        ${grid}${column === 2 ? `<path d="M0 ${scale(0)}H100" class="wi-zero"/>` : ''}
+        ${grid}${band}${column === 2 ? `<path d="M0 ${scale(0)}H100" class="wi-zero"/>` : ''}
         ${rev ? `<path class="wi-cut" d="M${x(rev.at)} 0V100"/>` : ''}
         ${[2, 0, 1].map((i) => line(points[i], i)).join('')}
         </svg>${[2, 0, 1].map((i) => pins(points[i], i)).join('')}`;
@@ -205,12 +219,39 @@
           : null,
       ];
       set('notes', note.filter(Boolean).join(' '));
+      $('range-note').hidden = !arrived;
+      if (arrived) {
+        const plan =
+          range.policy === 'index' ? t('선택한 식사만', 'Current meal only') : t('전체 일정', 'Full plan');
+        const mode = {
+          both: t('두 센서', 'Both sensors'),
+          glucose: t('혈당', 'Glucose'),
+          pulse: t('심박', 'Pulse'),
+          last: t('마지막 한 쌍', 'Last pair'),
+        }[range.mode];
+        const origin = range.edited ? t('관측값 편집', 'Edited readings') : t('모의 관측', 'Simulated readings');
+        set(
+          'policy',
+          'B · ' + stamp(range.cutoff) + ' · ' + (range.edited ? t('편집', 'Edited') : t('예측 범위', 'Range')),
+        );
+        set(
+          'range-note',
+          [plan, origin, mode, range.used + t('개 반영', ' used')].join(' · ') +
+            '. ' +
+            t(
+              'B의 보라색 음영은 한 시점의 90% 범위입니다. 점선은 그 평균입니다. 발행한 범위는 고정되며 여기서 갱신은 두 전신이 계산한 값으로 GRU를 다시 실행합니다. 이 CSV에는 별도 범위를 넣지 않습니다.',
+              'Violet shows the pointwise 90% range on B and its dashed mean. It stays fixed. Reissue reruns the GRU with the two bodies’ simulated histories. This CSV excludes the separate range.',
+            ),
+        );
+      } else set('range-note', '');
     }
     function update() {
       if (!first) return;
       const now = st.minute;
       const phase = now < first.at ? 0 : scheduled && now >= scheduled.at ? 2 : 1;
-      if (stage !== phase) {
+      const available = !!range && now >= range.cutoff;
+      if (stage !== phase || available !== arrived) {
+        arrived = available;
         stage = phase;
         el.dataset.early = String(stage === 0);
         // Restore a later curve only as the clock crosses its issue time.
@@ -246,6 +287,22 @@
         point = F.latest(first, now);
       const i = (point - t0) / step - 1;
       const active = now <= last() ? list[i] : null;
+      const j = arrived ? (point - range.cutoff) / step - 1 : -1;
+      const here = arrived && column === 1 && active && j >= 0 && j < range.mean.length;
+      $('conditional').hidden = !here;
+      const fixed = (v) => v.toFixed(1);
+      set(
+        'interval',
+        here
+          ? fixed(range.mean[j][index]) +
+              ' · 90% ' +
+              fixed(range.low[j][index]) +
+              ' – ' +
+              fixed(range.high[j][index]) +
+              ' ' +
+              unit(index)
+          : '',
+      );
       const revise = control('revise');
       revise.disabled = first.origin !== 'body' || !active || point >= last() || point === rev?.at;
       const clock = !active
@@ -271,8 +328,10 @@
       $('lead').setAttribute('aria-valuetext', clock);
     }
     function clear() {
-      first = scheduled = rev = list = null;
+      first = scheduled = rev = list = range = null;
+      arrived = false;
       el.hidden = true;
+      delete el.dataset.range;
       el.replaceChildren();
       host.removeAttribute('data-issued');
     }
@@ -280,12 +339,15 @@
       stage = -1;
       update();
     }
-    function show(prediction, revision = null) {
+    function show(prediction, revision = null, pinned = null) {
+      range = pinned;
+      el.dataset.range = String(!!pinned);
+      arrived = false;
       first = prediction;
       scheduled = revision;
       lastMetric = st.metric;
       index = st.metric === 'hr' ? 1 : 0;
-      column = 2;
+      column = range ? 1 : 2;
       el.innerHTML = markup();
       render();
       el.hidden = false;

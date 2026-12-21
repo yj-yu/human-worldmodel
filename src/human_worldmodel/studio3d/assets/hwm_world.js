@@ -1315,7 +1315,8 @@
           message('');
           return panels.open('humet-lab', metabolic);
         }
-        const playback = S.DoseWorld.request(text) || S.IssuedForecast.request(text);
+        const playback =
+          S.ConditionWorld.request(text) || S.DoseWorld.request(text) || S.IssuedForecast.request(text);
         if (playback) {
           if (updateTimer) compute(false, true);
           message('');
@@ -1785,6 +1786,7 @@
       walking = false,
       issued: forecast = null,
       reissued = null,
+      range = null,
     }) {
       remember();
       Object.assign(st, {
@@ -1818,7 +1820,7 @@
         !matchMedia('(prefers-reduced-motion: reduce)').matches
       )
         command('stride');
-      if (forecast) issued.show(forecast, reissued);
+      if (forecast) issued.show(forecast, reissued, range);
       if (compact.matches && !climate) tab('results');
       toast(
         st.l.at(st.start, preview.at) +

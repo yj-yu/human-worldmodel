@@ -6027,3 +6027,204 @@ def test_meal_quantities_transfer_frozen_and_reissued_values_with_both_bodies(st
             assert f"{float(r[k + '_glucose_mg_dl']):.2f}" in bar
     main("undo")
     assert diag() is None and page.inner_text("#w-events") == initial
+
+
+def test_trajectory_masks_chart_inputs_and_download(staged_page):
+    page, base_url, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base_url, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def main(k):
+        page.locator('[data-w="' + k + '"]:visible').first.click()
+
+    def tap(k):
+        page.locator('[data-ds="' + k + '"]:visible').first.click()
+
+    def ready():
+        page.wait_for_selector("#ds-desk[aria-busy=false]:visible", timeout=16800)
+
+    def ask(text):
+        page.fill("#w-prompt", text)
+        page.press("#w-prompt", "Enter")
+        ready()
+
+    ko = "예측 범위 초코파이 한상자 먹고 한시간뒤에 쉬를 할때"
+
+    def cd(key):
+        page.locator('[data-cd="' + key + '"]:visible').first.click()
+
+    def val(key):
+        return page.inner_text("#cd-" + key)
+
+    def update(i):
+        page.fill("#cd-arrive", str(i))
+        page.dispatch_event("#cd-arrive", "input")
+
+    def cell(i, v):
+        k = f'[data-cd-i="{i}"]'
+        page.fill(k, str(v))
+        page.press(k, "Enter")
+
+    def curves():
+        return page.locator("#cd-axis .cd-draw").evaluate_all("(els)=>els.map(v=>v.getAttribute('points'))")
+
+    def download():
+        with page.expect_download() as ev:
+            main("roll-ds-csv")
+        assert ev.value.suggested_filename == "trajectory-intervals.csv"
+        return list(csv.DictReader(io.StringIO(ev.value.path().read_text())))
+
+    initial = page.inner_text("#w-events")
+    ask(ko)
+    page.wait_for_selector("#cd-table:visible")
+    assert "89.7%" in val("empirical") and "72.1%" in val("empirical")
+    assert page.input_value("#ds-grams") == "300" and "300 → 150" in page.inner_text("#ds-inputs")
+    assert "12" in val("used")
+    base = val("table")
+    paths = curves()
+    assert len(paths) == 8 and len(set(paths)) == 8
+    cd("seed")
+    assert curves() != paths and base == val("table")
+    page.uncheck("#cd-samples")
+    assert len(curves()) == 0
+    page.check("#cd-samples")
+    page.select_option("#cd-group", "activity")
+    cd("metric-1")
+    assert "63.8%" in val("empirical")
+    page.select_option("#cd-plan", "recorded")
+    assert "80.7%" in val("empirical")
+    assert base != val("table")
+    rows = download()
+    assert len(rows) == 36
+    assert rows[0]["end_min"] == "35" and rows[0]["sensor"] == "glucose"
+    assert rows[-1]["policy"] == "recorded"
+    assert abs(float(rows[10]["first_gru"]) - 106.71) < 0.01
+    cd("site-1")
+    assert page.input_value("#cd-group") == "all"
+    page.select_option("#cd-group", "size")
+    assert "10" in val("caption")
+    cd("site-0")
+    page.select_option("#cd-group", "all")
+    page.select_option("#cd-plan", "index")
+    cd("metric-0")
+    assert val("table") == base
+    cd("edit")
+    actual = page.locator("#cd-cells input").evaluate_all(
+        "(els)=>els.map(e=>[+e.dataset.cdI,e.valueAsNumber])"
+    )
+    assert [k for k, v in actual] == list(range(0, 12, 2)) + list(range(1, 12, 2))
+    assert all(v > 110 for k, v in actual[:6])
+    assert all(v < 75 for k, v in actual[6:])
+    assert page.locator("#cd-axis .cd-y").evaluate_all("els=>els.every(e=>e.clientHeight<20)")
+    cell(10, 230)
+    assert page.input_value('[data-cd-i="10"]') == "230" and page.input_value('[data-cd-i="11"]') == "57.31"
+    edited = val("table")
+    assert edited != base and "편집" in val("used")
+    assert "기준 실험" in val("caution")
+    cell(11, "")
+    assert "11" in val("used")
+    cell(0, 1001)
+    assert page.is_visible("#cd-issue")
+    cd("reset")
+    assert val("table") == base
+    for mask, n in [("glucose", 6), ("pulse", 6), ("last", 2), ("both", 12)]:
+        page.select_option("#cd-mask", mask)
+        assert str(n) + "개" in val("used")
+        assert page.locator("#cd-cells input:not([disabled])").count() == n
+        ids = page.locator("#cd-cells input:not([disabled])").evaluate_all(
+            "(els)=>els.map(e=>+e.dataset.cdI)"
+        )
+        if n == 6:
+            assert all(i % 2 == int(mask == "pulse") for i in ids)
+        if n == 2:
+            assert ids == [10, 11]
+    update(0)
+    assert "0개" in val("used")
+    assert "90.5%" in val("empirical")
+    assert len(download()) == 48
+    update(3)
+    assert "15분" in val("target")
+    update(6)
+    assert val("table") == base
+    cd("lead-120")
+    assert "+120" in val("pick")
+    axis = page.locator("#cd-axis")
+    axis.press("Home")
+    assert "+35" in val("pick")
+    axis.press("ArrowRight")
+    assert "+40" in val("pick")
+    bbox = axis.bounding_box()
+    page.mouse.click(bbox["x"] + 0.5 * bbox["width"], bbox["y"] + 0.33 * bbox["height"])
+    assert "+60" in val("pick")
+    cell(11, 106)
+    tap("amt-50")
+    assert "12개" in val("used") and "편집" not in val("used")
+    assert page.input_value("#ds-grams") == "50"
+    tap("view-0")
+    assert not page.is_visible("#cd-table")
+    tap("metric-2")
+    assert "0.00449" in page.inner_text("#ds-table")
+    tap("view-1")
+    assert page.is_visible("#cd-table")
+    page.set_viewport_size({"width": 320, "height": 650})
+    cd("edit")
+    assert page.locator("#ds-desk").evaluate("e=>e.scrollWidth<=e.clientWidth")
+    assert page.locator("#cd-results").evaluate("e=>e.scrollWidth<=e.clientWidth")
+    assert page.inner_text("#w-events") == initial
+    page.set_viewport_size({"width": 390, "height": 830})
+    cd("edit")
+    cd("metric-1")
+    update(4)
+    cell(7, 152.5679)
+    page.locator("#cd-axis").press("ArrowRight")
+    assert "+65" in val("pick")
+    expect = page.locator("#cd-table strong").nth(1).inner_text()
+    interval = page.locator("#cd-table .cd-card").nth(1).locator(".ds-row b").nth(1).inner_text()
+    page.select_option("#ds-ref", "original")
+    main("roll-ds-pair")
+    page.wait_for_selector("#w-issued:visible")
+
+    def seek(t):
+        page.fill("#wi-lead", str(t))
+
+    def wi(k):
+        page.click('[data-wi="' + k + '"]')
+
+    def shade():
+        return page.locator("#wi-paths polygon.wi-shade").count()
+
+    assert page.input_value("#wi-lead") == "65"
+    assert page.is_visible("#wi-conditional")
+    assert expect in page.inner_text("#wi-interval") and interval in page.inner_text("#wi-interval")
+    assert "152.5679" not in page.text_content("#w-issued")
+    assert shade() == 1
+    wi("col-2")
+    assert not page.is_visible("#wi-conditional") and shade() == 0
+    wi("col-1")
+    seek(15)
+    assert not page.is_visible("#wi-conditional") and shade() == 0
+    seek(20)
+    assert not page.is_visible("#wi-conditional") and shade() == 1
+    seek(25)
+    assert page.is_visible("#wi-conditional")
+    assert not page.is_visible("#wi-update")
+    seek(65)
+    assert page.is_visible("#wi-update")
+    wi("undo")
+    assert expect in page.inner_text("#wi-interval") and not page.is_visible("#wi-update")
+    wi("key-0")
+    assert "mg/dL" in page.inner_text("#wi-interval")
+    wi("key-1")
+    assert expect in page.inner_text("#wi-interval")
+
+    assert page.locator("#wi-conditional").evaluate("e=>e.scrollWidth<=e.clientWidth")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    main("undo")
+    assert not page.is_visible("#w-issued")
+    assert page.inner_text("#w-events") == initial

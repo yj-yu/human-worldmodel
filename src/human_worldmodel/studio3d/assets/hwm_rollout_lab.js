@@ -870,7 +870,7 @@
       $('input').focus({ preventScroll: true });
       $('input').scrollIntoView({ block: 'center' });
     };
-    const dose = S.DoseLab.create(el, st.l, on, panelContext, openEdit, request.source);
+    const dose = S.DoseLab.create(el, st.l, on, panelContext, openEdit, request.source, request.condition);
     const composition = S.CompositionLab.create(el, st.l, on, panelContext, openEdit, move);
     const memory = S.StreamLab.create(el, st.l, on, abort.signal, panelContext, openEdit, move, request.purpose);
     S.RolloutAudit.create(el, t, on);
