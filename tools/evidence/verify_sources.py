@@ -18,7 +18,10 @@ from urllib.error import HTTPError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
-from source_index import UNRESOLVED, load, verify
+if __package__:
+    from .source_index import UNRESOLVED, load, verify
+else:
+    from source_index import UNRESOLVED, load, verify
 
 
 def fetch(url, *, binary=False):
@@ -119,7 +122,9 @@ def check_other(row, by_id):
                 else "Assessing Credibility"
             )
             match = re.search(
-                r"<title[^>]*>(.*?)</title>", data.decode(errors="replace"), re.IGNORECASE | re.DOTALL
+                r"<title[^>]*>(.*?)</title>",
+                data.decode(errors="replace"),
+                re.IGNORECASE | re.DOTALL,
             )
             if not match or title(target) not in title(match[1]):
                 raise ValueError("unexpected page title")
@@ -129,41 +134,85 @@ def check_other(row, by_id):
         raise ValueError("no verifier")
 
 
+def check_preprint(row, result):
+    """The PPR index uses a DOI and no MED identifier."""
+    same = (
+        row["kind"] == "preprint"
+        and result.get("source") == "PPR"
+        and result.get("doi", "").lower() == row["doi"]
+        and result.get("pubYear") == row["year"]
+        and title(row["title"]) == title(result["title"])
+        and "Preprint" in result.get("pubTypeList", {}).get("pubType", [])
+    )
+    if not same:
+        raise ValueError("preprint metadata changed")
+    links = result.get("commentCorrectionList", {}).get("commentCorrection", [])
+    warnings = result["pubTypeList"]["pubType"] + [i["type"] for i in links]
+    if any(re.search("retract|withdraw|concern|erratum", t, re.IGNORECASE) for t in warnings):
+        raise ValueError("check preprint status")
+
+
+def lookup(batch, preprints):
+    if preprints:
+        query = (
+            "SRC:PPR AND (" + " OR ".join('DOI:"' + r["doi"] + '"' for r in batch) + ")"
+        )
+    else:
+        query = (
+            "SRC:MED AND (" + " OR ".join("EXT_ID:" + r["id"][5:] for r in batch) + ")"
+        )
+    search = urlencode(
+        {"query": query, "format": "json", "pageSize": 30, "resultType": "core"}
+    )
+    data = fetch("https://www.ebi.ac.uk/europepmc/webservices/rest/search?" + search)
+    result = {}
+    for r in data["resultList"]["result"]:
+        key = r["doi"].lower() if preprints else "pmid:" + r["pmid"]
+        if key in result:
+            raise ValueError("Duplicate result for " + key)
+        result[key] = r
+    return result
+
+
+def check_epmc(rows, failures, checked):
+    for preprints in (False, True):
+        papers = [
+            r
+            for r in rows
+            if r["origin"] == "EPMC" and (r["kind"] == "preprint") == preprints
+        ]
+        for i in range(0, len(papers), 15):
+            batch = papers[i : i + 15]
+            try:
+                records = lookup(batch, preprints)
+            except (OSError, ValueError, KeyError) as exc:
+                failures.append((", ".join(r["id"] for r in batch), str(exc)))
+                continue
+            for row in batch:
+                try:
+                    result = records[row["id"]]
+                    if preprints:
+                        check_preprint(row, result)
+                    else:
+                        notices = {
+                            r["id"]
+                            for r in rows
+                            if r["kind"] == "correction" and r["related"] == row["id"]
+                        }
+                        check_paper(row, result, notices)
+                    checked["EPMC"] += 1
+                except (KeyError, ValueError) as exc:
+                    failures.append((row["id"], str(exc)))
+            time.sleep(0.3)
+
+
 def main():
     rows = load()
     verify(rows)
     by_id = {r["id"]: r for r in rows}
     failures = []
     checked = Counter()
-    papers = [r for r in rows if r["origin"] == "EPMC"]
-    for i in range(0, len(papers), 15):
-        batch = papers[i : i + 15]
-        query = (
-            "SRC:MED AND (" + " OR ".join("EXT_ID:" + r["id"][5:] for r in batch) + ")"
-        )
-        search = urlencode(
-            {"query": query, "format": "json", "pageSize": 30, "resultType": "core"}
-        )
-        try:
-            data = fetch(
-                "https://www.ebi.ac.uk/europepmc/webservices/rest/search?" + search
-            )
-            records = {r["pmid"]: r for r in data["resultList"]["result"]}
-        except (OSError, ValueError, KeyError) as exc:
-            failures.append((query, str(exc)))
-            continue
-        for row in batch:
-            try:
-                notices = {
-                    r["id"]
-                    for r in rows
-                    if r["kind"] == "correction" and r["related"] == row["id"]
-                }
-                check_paper(row, records[row["id"][5:]], notices)
-                checked["EPMC"] += 1
-            except (KeyError, ValueError) as exc:
-                failures.append((row["id"], str(exc)))
-        time.sleep(0.3)
+    check_epmc(rows, failures, checked)
     print("Verified Europe PMC records", checked["EPMC"], flush=True)
     for row in rows:
         if row["origin"] == "EPMC":

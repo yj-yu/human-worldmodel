@@ -59,3 +59,53 @@ def test_missing_parent_unsafe_site_and_duplicate_alias_are_rejected():
         sources["verify"]([{**data[0], "site": "invalid.example/page"}, *data[1:]])
     with pytest.raises(ValueError, match="conflicting alias"):
         sources["verify"]([*data, {**data[0], "id": "DUPLICATE"}])
+
+
+def test_offline_metadata_checks_keep_preprints_out_of_pubmed_queries(monkeypatch):
+    from collections import Counter
+    from urllib.parse import parse_qs, urlsplit
+
+    from tools.evidence import verify_sources as v
+
+    rows = v.load()
+    med = next(r for r in rows if r["origin"] == "EPMC" and r["kind"] == "article")
+    ppr = next(r for r in rows if r["origin"] == "EPMC" and r["kind"] == "preprint")
+    seen = []
+
+    def response(url):
+        q = parse_qs(urlsplit(url).query)["query"][0]
+        seen.append(q)
+        prem = "SRC:PPR" in q
+        rec = ppr if prem else med
+        row = {"title": rec["title"], "doi": rec["doi"], "pubYear": rec["year"]}
+        if prem:
+            row.update(source="PPR", pubTypeList={"pubType": ["Preprint"]})
+        else:
+            row.update(source="MED", pmid=rec["id"][5:], pmcid=rec["pmc"])
+        return {"resultList": {"result": [row]}}
+
+    monkeypatch.setattr(v, "fetch", response)
+    monkeypatch.setattr(v.time, "sleep", lambda _: None)
+    known = Counter()
+    failures = []
+    v.check_epmc([med, ppr], failures, known)
+    assert not failures and known["EPMC"] == 2
+    assert "SRC:MED" in seen[0] and med["id"][5:] in seen[0]
+    assert "SRC:PPR" in seen[1] and ppr["doi"] in seen[1]
+    assert ppr["doi"] not in seen[0] and "EXT_ID:" not in seen[1]
+    first = response("https://example.com/?query=SRC:PPR")["resultList"]["result"][0]
+    with pytest.raises(ValueError, match="preprint metadata"):
+        v.check_preprint(ppr, {**first, "source": "MED"})
+    with pytest.raises(ValueError, match="preprint status"):
+        v.check_preprint(
+            ppr,
+            {
+                **first,
+                "commentCorrectionList": {"commentCorrection": [{"type": "Withdrawn"}]},
+            },
+        )
+    monkeypatch.setattr(
+        v, "fetch", lambda _: {"resultList": {"result": [first, first]}}
+    )
+    with pytest.raises(ValueError, match="Duplicate"):
+        v.lookup([ppr], True)
