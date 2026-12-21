@@ -281,7 +281,7 @@ flowchart LR
 
 ### 실측을 넣었을 때 같은 식을 계속 써도 될까
 
-[외부 자료 시험 계획](../tools/evidence/HUMET_TRANSFER_PROTOCOL.md) · [결과와 한계](../tools/evidence/HUMET_TRANSFER.md) · [웹 학습기로 독립 검산](../tools/evidence/humet_transfer_check.py)
+[데모 조작법](43-metabolic-training.md#다른-연구의-검사값으로-경로-갱신하기) · [외부 자료 시험 계획](../tools/evidence/HUMET_TRANSFER_PROTOCOL.md) · [결과와 한계](../tools/evidence/HUMET_TRANSFER.md) · [웹 학습기로 독립 검산](../tools/evidence/humet_transfer_check.py)
 
 HuMet 참가자 15명으로 학습한 계수를 고정했다. 바스대의 운동 연구 12명 36회와 수분 연구 16명 32회를 각각 예측했다. 75 g 포도당 음료를 마신 시점의 검사값을 주고, 60분의 실측으로 상태를 바꿨을 때와 그대로 뒀을 때의 120분 예측을 비교했다. 운동이나 수분 정책 자체는 모델에 알려 주지 않았다. 직전 상태만으로 조건의 차이를 읽어 낼 수 있는지 보는 시험이다.
 

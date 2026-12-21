@@ -48,8 +48,8 @@
    <div class="ht-layout">
     <div class="ht-main">
      <div class="ht-checkline" id="ht-checkline">
-     ${toggle('question', [t('오전 기록', 'Morning labs'), t('학습법 비교', 'Fit method')], t('확인할 차이', 'Evaluation question'))}
-     ${toggle('target', ['B − A', 'A', 'B'], t('점심 또는 두 점심의 차이', 'Lunch or difference'))}
+     ${toggle('question', [t('오전 기록', 'Morning labs'), t('학습법 비교', 'Fit method'), t('외부 시험', 'Other studies')], t('확인할 차이', 'Evaluation question'))}
+     ${toggle('target', ['B − A', 'A', 'B'], t('조건 또는 두 조건의 차이', 'Condition or difference'))}
      </div>
      <section class="ht-plot">
       <div class="ht-rowline">
@@ -95,6 +95,7 @@
        <small>Krug et al. (2012) · Weinisch et al. (2024)<br/>tools/evidence/HUMET.md</small>
       </details>
     </section>
+    ${S.HumetExternal.markup(t)}
     <section class="ht-aside" id="ht-methods" hidden>
       <span class="ht-tiny">HuMet · ${t('15명 · 같은 점심 두 번', '15 men · Same lunch twice')}</span>
       <h3>${t('두 학습법의 예측 오차', 'Two ways to train the same model')}</h3>

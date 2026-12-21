@@ -11,6 +11,7 @@ for (const key of [
   'humet_prompt',
   'humet_chart',
   'humet_methods',
+  'humet_external',
 ]) {
   require('../src/human_worldmodel/studio3d/assets/hwm_' + key + '.js');
 }
@@ -208,4 +209,68 @@ for (const penalty of M.penalties)
       initial.gap.flat().forEach((value, i) => close(common.gap.flat()[i], value));
     }
   }
+assert.equal(JSON.stringify(N), before);
+
+const ext = globalThis.HWMStudio.HumetExternal;
+const transfer = require('../tools/evidence/humet_transfer_results.json');
+assert.equal(P.request('대사 외부 시험').external, true);
+assert.equal(P.request('metabolic transfer').external, true);
+assert.equal(C.nearest(400, 372, 2), 2);
+let reviewed = 0;
+for (const [trial, contrast] of ['BE-BR', 'BE-FE', 'FE-BR', 'R-H'].entries()) {
+  const cohort = trial === 3 ? transfer.water : transfer.exercise;
+  const [b, a] = contrast.split('-').map((k) => cohort.arms.indexOf(k));
+  const channels = trial === 3 ? 2 : 3;
+  for (const [learner, rule] of ['trajectory', 'hourly', 'restart'].entries()) {
+    const report = cohort.models[rule];
+    const origin = '0'.repeat(channels);
+    for (let v = 0; v < 2 ** channels; v++) {
+      const mask = v.toString(2).padStart(channels, '0');
+      const readMask = [...mask].map((k) => k === '1');
+      if (channels === 2) readMask.push(true);
+      for (let target = 0; target < 3; target++) {
+        const result = ext.paths({ trial, learner, readMask, target });
+        assert.equal(result.mask, mask);
+        assert.equal(result.contrast, contrast);
+        const selected = (rows, i) =>
+          target === 1 ? rows[a][i] : target === 2 ? rows[b][i] : rows[b][i] - rows[a][i];
+        for (let i = 0; i < channels; i++) {
+          close(result.issued[1][i], selected(report.at_60.mean, i));
+          close(result.updated[1][i], readMask[i] ? result.observed[1][i] : result.issued[1][i]);
+          for (const [j, m] of [origin, mask].entries()) {
+            close((j ? result.updated : result.issued)[2][i], selected(report.at_120[m].mean, i));
+            const mae = !target
+              ? report.contrasts[contrast].methods[m].mae
+              : report.at_120[m].mae[target === 1 ? a : b];
+            close(result.errors[j][target][i], mae[i]);
+          }
+        }
+        assert.deepEqual(
+          result.correction,
+          [a, b].map((k) => report.raw_negative[mask][k][1]),
+        );
+        const state = { h: 1, index: channels - 1, result, yaw: 0.2, pitch: 0.5, train: false };
+        const output = [
+          C.timeline(t, state, 325, 200),
+          C.phase(state, 325, 200).html,
+          ext.readings(t, state),
+          ext.metrics(t, state),
+        ].join('');
+        assert.doesNotMatch(output, /undefined|NaN|Infinity|16:00/);
+        assert.match(output, /120분/);
+        const rows = ext
+          .csv(result)
+          .trim()
+          .split('\r\n')
+          .map((row) => row.split(','));
+        assert.equal(rows.length, 3 * channels + 1);
+        assert.ok(rows.every((row) => row.length === rows[0].length));
+        assert.equal(rows[channels + 1][12], '');
+        close(Number(rows.at(-1)[13]), result.errors[1][target][channels - 1]);
+        reviewed++;
+      }
+    }
+  }
+}
+assert.equal(reviewed, 252);
 assert.equal(JSON.stringify(N), before);

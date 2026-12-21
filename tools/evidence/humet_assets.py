@@ -41,6 +41,45 @@ def trajectory():
     }
 
 
+def external():
+    """Fixed test-set means and MAEs. No inputs for the local optimizer."""
+    raw = (ROOT / "humet_transfer_results.json").read_bytes()
+    report = json.loads(raw)
+    result = {
+        "report_sha256": hashlib.sha256(raw).hexdigest(),
+        "plan": report["plan"],
+        "credit": "Edinburgh et al., 2019 (BATH-00608) and Carroll, 2018 (BATH-00547). Recalculated group summaries, CC BY 4.0. See tools/evidence/HUMET_TRANSFER.md.",
+    }
+    for key in ("exercise", "water"):
+        cohort = report[key]
+        models = {}
+        for tag in ("trajectory", "hourly", "restart"):
+            z = cohort["models"][tag]
+            options = {}
+            for subset, v in z["at_120"].items():
+                if set(subset) - set("01"):
+                    continue
+                options[subset] = {
+                    "values": v["mean"],
+                    "mae": v["mae"],
+                    "insulin_floor": [r[1] for r in z["raw_negative"][subset]],
+                    "paired": {
+                        p: t["methods"][subset]["mae"]
+                        for p, t in z["contrasts"].items()
+                    },
+                }
+            if len(options) != 2 ** z["channels"]:
+                raise ValueError("Missing subsets")
+            models[tag] = {"at_60": z["at_60"]["mean"], "choices": options}
+        result[key] = {
+            "n": cohort["models"]["trajectory"]["n"],
+            "arms": cohort["arms"],
+            "observed": cohort["observed"],
+            "models": models,
+        }
+    return result
+
+
 def stored():
     data = json.loads(TABLE.read_text())
     trial = data["held_person"]
@@ -49,6 +88,7 @@ def stored():
     return {
         "credit": CREDIT,
         "trajectory": trajectory(),
+        "external": external(),
         "protocol": data["protocol"],
         "source": data["release"],
         "report_sha256": hashlib.sha256(TABLE.read_bytes()).hexdigest(),

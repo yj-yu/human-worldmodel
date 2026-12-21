@@ -6,6 +6,7 @@
     V = S.HumetView,
     C = S.HumetChart,
     Methods = S.HumetMethods,
+    External = S.HumetExternal,
     P = S.HumetPrompt;
   const { num, unit, names } = C;
   function create(dialog, { l: { t } }, request = {}) {
@@ -20,12 +21,17 @@
       yaw: 0.38,
       pitch: 0.32,
       editor: 0,
-      question: Number(!!request.methods),
+      question: request.external ? 2 : Number(!!request.methods),
+      trial: 0,
+      learner: 0,
+      readMask: [true, true, true],
       target: 0,
       objective: Number(!!request.trajectory),
       side: 1,
       draw: 2,
     };
+    const external = () => !state.train && state.question === 2;
+    const maxHour = () => (external() ? 2 : 4);
     const report = M.evaluated();
     let model = null,
       pair = null,
@@ -51,23 +57,28 @@
       $('scale').hidden = $('orbit').hidden = !view;
       canvas.dataset.plot = view ? 'phase' : 'time';
       const values = (keys, i) => keys.map((k) => num(result[k][h][i])).join(', ');
-      const compareText = result.target
-        ? Methods.group(result.target) + ' ' + Methods.labels(t).join(', ') + ' '
-        : '';
+      const compareText = result.external
+        ? External.selection(result) + ' ' + External.labels(t).join(', ') + ' '
+        : result.target
+          ? Methods.group(result.target) + ' ' + Methods.labels(t).join(', ') + ' '
+          : '';
       const lanes = result.keys || ['A', 'B'];
       if (view) {
+        const axisNames = names(t);
+        if (result.external) axisNames[2] = t('경과 시간', 'Elapsed time');
         const { axes, html } = C.phase(state, w, height);
         canvas.innerHTML = html;
         $('scale').innerHTML = axes
           .map(
             ({ lo, hi }, i) =>
-              `<span><b>${'XYZ'[i]}</b> ${names(t)[i]} ${num(lo, false, 1)}–${num(hi, false, 1)} ${unit(i)}</span>`,
+              `<span><b>${'XYZ'[i]}</b> ${axisNames[i]} ${num(lo, false, 1)}–${num(hi, false, 1)} ${result.external && i === 2 ? t('분', 'min') : unit(i)}</span>`,
           )
           .join('');
         canvas.setAttribute(
           'aria-label',
           t('화살표 키로 회전. ', 'Arrow keys rotate. ') +
             names(t)
+              .slice(0, result.external ? 2 : 3)
               .map((v, i) => v + ' ' + (compareText || 'A, B ') + values(lanes, i) + ' ' + unit(i))
               .join('. '),
         );
@@ -77,8 +88,8 @@
           'aria-label',
           names(t)[index] +
             ' ' +
-            (12 + h) +
-            ':00 ' +
+            (result.external ? External.stamp(t, h) : 12 + h + ':00') +
+            ' ' +
             (result.target
               ? compareText + values(h ? lanes : ['observed'], index)
               : train
@@ -93,11 +104,30 @@
       }
     }
     function display() {
+      const outside = external();
+      if (outside && state.trial === 3 && state.index === 2) state.index = 0;
+      if (outside && state.h > 2) state.h = 2;
       const { train, index, h, view } = state;
-      const methods = !train && !!state.question;
-      state.result = train ? pair : methods ? Methods.paths(report, state.target) : report;
+      const methods = !train && state.question === 1;
+      state.result = train
+        ? pair
+        : outside
+          ? External.paths(state)
+          : methods
+            ? Methods.paths(report, state.target)
+            : report;
+      $('external').hidden = !outside;
+      if (outside) External.render($, t, state);
+      button('metric-2').hidden = outside && state.trial === 3;
+      for (let j = 0; j <= 4; j++) {
+        const b = button('time-' + j);
+        b.hidden = j > maxHour();
+        b.textContent = outside ? External.stamp(t, j) : 12 + j + ':00';
+        b.title = b.textContent;
+        b.setAttribute('aria-label', b.textContent);
+      }
       $('checkline').hidden = train;
-      $('target').hidden = !methods;
+      $('target').hidden = !methods && !outside;
       $('methods').hidden = !methods;
       press('question', state.question);
       press('target', state.target);
@@ -106,39 +136,57 @@
       press('view', view);
       press('metric', index);
       press('time', h);
-      $('summary').hidden = train || methods;
+      $('summary').hidden = train || methods || outside;
       $('rejected').hidden = !train || $('error').hidden;
       $('lab').hidden = !train;
       $('root').dataset.fit = String(train);
-      $('status').textContent = train
-        ? t('15명 전체로 학습 · 모의값', 'Fit on all 15 · Simulation')
-        : t('한 명씩 제외 · 검증 기록', 'Held out one person at a time');
-      $('kicker').textContent = methods
-        ? t('학습법 비교 · 평균 ', 'Training · Means ') + Methods.group(state.result.target)
-        : view
-          ? train
-            ? t('학습 모형 · 두 경로', 'Fitted paths')
-            : t('실측 평균 · 두 점심', 'Observed means · Two lunches')
-          : train
-            ? t('시뮬레이션 · A와 B', 'Simulated · A and B')
-            : t('두 점심의 차이 · B − A', 'Lunch difference · B − A');
+      $('status').textContent = outside
+        ? t('HuMet 학습 · 바스대 시험', 'Trained on HuMet · Tested in Bath')
+        : train
+          ? t('15명 전체로 학습 · 모의값', 'Fit on all 15 · Simulation')
+          : t('한 명씩 제외 · 검증 기록', 'Held out one person at a time');
+      $('kicker').textContent = outside
+        ? t('외부 시험 · 평균 ', 'External · Means ') + External.selection(state.result)
+        : methods
+          ? t('학습법 비교 · 평균 ', 'Training · Means ') + Methods.group(state.result.target)
+          : view
+            ? train
+              ? t('학습 모형 · 두 경로', 'Fitted paths')
+              : t('실측 평균 · 두 점심', 'Observed means · Two lunches')
+            : train
+              ? t('시뮬레이션 · A와 B', 'Simulated · A and B')
+              : t('두 점심의 차이 · B − A', 'Lunch difference · B − A');
       $('headline').textContent =
-        (view ? t('세 지표의 궤적', 'Three-assay paths') : names(t)[index]) + ' · ' + (12 + h) + ':00';
-      $('metrics').innerHTML = methods ? Methods.metrics(t, state) : V.metrics(t, state);
+        (view
+          ? outside
+            ? t('혈당과 인슐린', 'Glucose and insulin')
+            : t('세 지표의 궤적', 'Three-assay paths')
+          : names(t)[index]) +
+        ' · ' +
+        (outside ? External.stamp(t, h) : 12 + h + ':00');
+      $('metrics').innerHTML = outside
+        ? External.metrics(t, state)
+        : methods
+          ? Methods.metrics(t, state)
+          : V.metrics(t, state);
       $('live').textContent =
-        12 +
-        h +
-        ':00 · ' +
+        (outside ? External.stamp(t, h) : 12 + h + ':00') +
+        ' · ' +
         names(t)[index] +
         ' Δ ' +
-        num((methods ? state.result.observed : state.result.gap)[h][index], true) +
+        num((methods || outside ? state.result.observed : state.result.gap)[h][index], true) +
         ' ' +
         unit(index);
-      $('unit').textContent = (view ? t('드래그로 회전 · ', 'Drag to orbit · ') : '') + unit(index);
-      $('under').innerHTML = methods
-        ? Methods.readings(t, state)
-        : V.readings(t, state) +
-          (train && !view ? V.explain(t, state) : train ? '' : `<p>${V.follow(t, state)}</p>`);
+      $('unit').textContent =
+        (view ? t('드래그로 회전 · ', 'Drag to orbit · ') : '') +
+        (outside && view ? names(t)[index] + ' · ' : '') +
+        unit(index);
+      $('under').innerHTML = outside
+        ? External.readings(t, state)
+        : methods
+          ? Methods.readings(t, state)
+          : V.readings(t, state) +
+            (train && !view ? V.explain(t, state) : train ? '' : `<p>${V.follow(t, state)}</p>`);
       $('floor').hidden = !train || !pair.clipped.some(Boolean);
       if (!$('floor').hidden) {
         const note = 'A ' + pair.clipped[0] + ' · B ' + pair.clipped[1];
@@ -159,7 +207,7 @@
       }
       if (train) scope();
       else if (methods) $('scores').innerHTML = Methods.scores(t, state);
-      else {
+      else if (!outside) {
         $('mae').innerHTML = V.errors(t, index);
         $('note').textContent = V.note(t, index);
         $('transfer').innerHTML = V.transfer(t, index);
@@ -292,14 +340,14 @@
       clearInterval(loop);
       loop = null;
       if (go) {
-        if (state.h === 4) {
+        if (state.h === maxHour()) {
           state.h = 0;
           display();
         }
         loop = setInterval(() => {
           state.h++;
           display();
-          if (state.h === 4) play(false);
+          if (state.h === maxHour()) play(false);
         }, 1200);
       }
       button('play').innerHTML = S.WorldView.icon(go ? 'pause' : 'play', 14);
@@ -327,6 +375,17 @@
       if (name === 'objective') {
         state.objective = value;
         return solve(true);
+      }
+      if (name === 'question' && value !== state.question) {
+        if (value === 2) {
+          state.previousH = state.h;
+          state.h = 2;
+        } else if (state.question === 2) state.h = state.previousH ?? 3;
+        state.target = 0;
+      }
+      if (name === 'gate') {
+        state.readMask[value] = !state.readMask[value];
+        state.h = 2;
       }
       if (name === 'question' || name === 'target') state[name] = value;
       if (name === 'mode' || name === 'start' || name === 'sequence') {
@@ -376,6 +435,13 @@
     on(root, 'change', (e) => {
       const el = e.target,
         k = el.id.replace(/^ht-/, '');
+      if (k === 'learner' || k === 'trial') {
+        play(false);
+        state[k] = Number(el.value);
+        state.h = 2;
+        display();
+        return;
+      }
       if (k === 'memory' || k === 'penalty') {
         play(false);
         solve(true);
@@ -437,7 +503,7 @@
     function locate(e) {
       if (!pointer || pointer.id !== e.pointerId) return;
       if (state.view) return orbit((e.clientX - pointer.x) * 0.012, (e.clientY - pointer.y) * 0.009, pointer);
-      const h = C.nearest(geometry().w, e.clientX - canvas.getBoundingClientRect().left);
+      const h = C.nearest(geometry().w, e.clientX - canvas.getBoundingClientRect().left, maxHour());
       if (h !== state.h) {
         state.h = h;
         display();
@@ -462,7 +528,7 @@
         e.preventDefault();
         if (state.view) orbit(dx * 0.16, dy * 0.1);
         else {
-          state.h = Math.max(0, Math.min(4, state.h + dx - dy));
+          state.h = Math.max(0, Math.min(maxHour(), state.h + dx - dy));
           display();
         }
       }
@@ -482,6 +548,11 @@
         if (!state.train || !model) return null;
         return [new Blob([M.weightsFile(model)], { type: 'application/json' }), 'humet-population-fit.json'];
       }
+      if (state.result.external)
+        return [
+          new Blob([External.csv(state.result)], { type: 'text/csv;charset=utf-8' }),
+          'humet-external-' + state.result.contrast + '.csv',
+        ];
       if (state.result.target)
         return [
           new Blob([Methods.csv(state.result)], { type: 'text/csv;charset=utf-8' }),

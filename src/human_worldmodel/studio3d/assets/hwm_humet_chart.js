@@ -4,6 +4,8 @@
   'use strict';
   const colors = {
     observed: '#65e5c6',
+    issued: '#ffb574',
+    updated: '#b4a2fa',
     hourly: '#ffb574',
     trajectory: '#b4a2fa',
     A: '#62cfef',
@@ -54,20 +56,21 @@
   }
   const leftPad = 43,
     rightPad = 24;
-  function horizontal(w, h) {
-    return leftPad + (w - leftPad - rightPad) * (h / 4);
+  function horizontal(w, h, steps) {
+    return leftPad + (w - leftPad - rightPad) * (h / steps);
   }
-  function nearest(w, x) {
-    return Math.min(4, Math.max(0, Math.round(((x - leftPad) * 4) / (w - leftPad - rightPad))));
+  function nearest(w, x, steps = 4) {
+    return Math.min(steps, Math.max(0, Math.round(((x - leftPad) * steps) / (w - leftPad - rightPad))));
   }
   function timeline(t, { result, index, train, h }, w, height) {
     const keys = result.keys || (train ? ['A', 'B'] : ['gap', 'memory', 'refit']);
     const raw = keys.map((k) => result[k].map((row) => row[index]));
     const { lo, hi, tick } = span(raw.flat(), !train && (!result.target || result.target === 'paired'));
+    const steps = raw[0].length - 1;
     const bottom = height - 31,
       y = (v) => bottom - ((bottom - 20) * (v - lo)) / (hi - lo),
-      x = (j) => horizontal(w, j),
-      end = x(4);
+      x = (j) => horizontal(w, j, steps),
+      end = x(steps);
     let body = '';
     for (let k = 0; k <= Math.round((hi - lo) / tick); k++) {
       const v = lo + k * tick;
@@ -82,8 +85,15 @@
       );
       body += text(leftPad - 10, y(v) + 4, label, soft, 'end');
     }
-    for (let j = 0; j <= 4; j++) {
-      body += text(x(j), height - 8, `${12 + j}:00`, j === h ? '#efffff' : soft, 'middle', w < 340 ? 11 : 12);
+    for (let j = 0; j <= steps; j++) {
+      body += text(
+        x(j),
+        height - 8,
+        result.external ? S.HumetExternal.stamp(t, j) : `${12 + j}:00`,
+        j === h ? '#efffff' : soft,
+        'middle',
+        w < 340 ? 11 : 12,
+      );
       if (j === h) {
         body += `<rect x="${x(j) - 9}" y="8" width="18" height="${bottom - 3}" rx="9" fill="#aad9ef" opacity=".065"/>`;
         body += poly(
@@ -101,13 +111,18 @@
       const key = keys[i],
         c = colors[key],
         pts = raw[i].map((v, j) => [x(j), y(v)]);
-      const dash = key === 'refit' || key === 'trajectory' ? 'stroke-dasharray="6 5"' : '';
+      if (key === 'updated') {
+        const original = [x(1), y(result.issued[1][index])];
+        body += poly([original, pts[1]], c, 2, 'stroke-dasharray="2 3"');
+      }
+      const dash = key === 'refit' || key === 'trajectory' || key === 'updated' ? 'stroke-dasharray="6 5"' : '';
       if (i === 0 || train) body += poly(pts, c, 7, 'opacity=".07"');
-      body += poly(pts, c, i === 0 ? 2.65 : 2.2, dash);
+      body += poly(key === 'updated' ? pts.slice(1) : pts, c, i === 0 ? 2.65 : 2.2, dash);
       pts.forEach((p, j) => {
+        if (key === 'updated' && !j) return;
         if (j === h) body += dot(p, 10, c, 'opacity=".14"');
         const r = j === h ? 5 : 3.3;
-        if (key === 'refit' || key === 'B' || key === 'trajectory')
+        if (key === 'refit' || key === 'B' || key === 'trajectory' || key === 'updated')
           body += `<rect x="${p[0] - r}" y="${p[1] - r}" width="${2 * r}" height="${2 * r}" rx="1" fill="#102232" stroke="${c}" stroke-width="2"/>`;
         else body += dot(p, r, c, 'stroke="#0d1925" stroke-width="1.5"');
       });
@@ -120,25 +135,34 @@
     const lanes = result.keys || ['A', 'B'];
     // Keep a shared frame for both observed and unmodified population means.
     // Widen an axis only if the edited trajectory leaves that frame.
-    const axes = (
-      result.target === 'paired'
-        ? [
-            [-10, 15],
-            [-15, 15],
-            [-5, 5],
-          ]
-        : [
-            [70, 130],
-            [0, 65],
-            [8, 18],
-          ]
-    ).map(([low, high], i) => {
-      const values = lanes.flatMap((k) => result[k].map((r) => r[i]));
-      return {
-        lo: Math.min(low, Math.floor(Math.min(...values))),
-        hi: Math.max(high, Math.ceil(Math.max(...values))),
-      };
-    });
+    const coord = (v, j) => (result.external ? [v[0], v[1], j * 60] : v);
+    const axes = result.external
+      ? [0, 1, 2].map((i) =>
+          i === 2
+            ? { lo: 0, hi: 120 }
+            : span(
+                lanes.flatMap((k) => result[k].map((v) => v[i])),
+                result.target === 'paired',
+              ),
+        )
+      : (result.target === 'paired'
+          ? [
+              [-10, 15],
+              [-15, 15],
+              [-5, 5],
+            ]
+          : [
+              [70, 130],
+              [0, 65],
+              [8, 18],
+            ]
+        ).map(([low, high], i) => {
+          const values = lanes.flatMap((k) => result[k].map((r) => r[i]));
+          return {
+            lo: Math.min(low, Math.floor(Math.min(...values))),
+            hi: Math.max(high, Math.ceil(Math.max(...values))),
+          };
+        });
     const xspan = Math.min(2.45, Math.max(1, w / height));
     const scale = (p) => p.map((v, i) => (2 * (v - axes[i].lo)) / (axes[i].hi - axes[i].lo) - 1);
     const cy = Math.cos(yaw),
@@ -194,19 +218,27 @@
       selected = [];
     for (const k of lanes) {
       const c = colors[k],
-        pts = result[k].map((v) => scale(v)),
+        pts = result[k].map((v, j) => scale(coord(v, j))),
         v = pts[h];
-      body += line([v[0], -1, v[2]], v, c, 1.2, 'stroke-dasharray="3 4" opacity=".7"');
+      if (k !== 'updated' || h) body += line([v[0], -1, v[2]], v, c, 1.2, 'stroke-dasharray="3 4" opacity=".7"');
       for (let j = 0; j < pts.length; j++) {
+        if (k === 'updated' && !j) continue;
         const p = project(pts[j]);
-        if (j) {
+        if (k === 'updated' && j === 1) {
+          body += line(scale(coord(result.issued[1], 1)), pts[1], c, 1.7, 'stroke-dasharray="3 3"');
+        } else if (j) {
           const a = project(pts[j - 1]),
             ab = [a, p];
           objects.push({
             z: (p[2] + a[2]) / 2,
             html:
               poly(ab, c, 9, 'opacity=".08"') +
-              poly(ab, c, j <= h ? 2.8 : 1.7, j <= h ? '' : 'stroke-dasharray="4 5" opacity=".66"'),
+              poly(
+                ab,
+                c,
+                j <= h ? 2.8 : 1.7,
+                k === 'updated' ? 'stroke-dasharray="6 5"' : j <= h ? '' : 'stroke-dasharray="4 5" opacity=".66"',
+              ),
           });
         }
         const r = j === h ? 6 : 3.8;

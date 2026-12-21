@@ -67,6 +67,10 @@ The mean +60 glucose was 113.85 mg/dL after the training glucose challenge, 161.
 
 A model can learn dependencies useful for continuing a forecast yet behave poorly when those variables are set to real measurements. Laboratory differences, population changes, missing history and protocol timing remain possible explanations. The two study designs do not show whether the same issue would persist under repeated measurements in a matched population. No dose, treatment, oral meal response or urine value follows from these results.
 
+## Interactive reproduction
+
+In the [world view](https://yj-yu.github.io/human-worldmodel/#world), enter `metabolic transfer` or `대사 외부 시험`. Select a pair, a training method and any available combination of assays measured at 60 minutes. The downloadable table records the state at the draw, the forecast at 120 minutes and the corresponding person-level mean absolute errors. Only the last row for each assay carries a score. The 3D view uses elapsed minutes on the third axis in both studies. For this browser comparison we also computed every assay subset for both control fits after inspecting the planned results. These control subsets are exploratory. We did not select an update policy using these results.
+
 ## Sources and reproduction
 
 The [HuMet input instructions](HUMET.md#reproduce) cite Krug et al. and Weinisch et al. The University of Bath data are [Edinburgh et al.](https://doi.org/10.15125/bath-00608) ([study](https://pubmed.ncbi.nlm.nih.gov/30106621/)) and [Carroll](https://doi.org/10.15125/bath-00547) ([study](https://doi.org/10.1152/japplphysiol.00771.2018)), both data sets [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected visit pairs and time points, converted units and computed secondary aggregate results. The original authors did not supply these analyses. Use outside folders for the [exercise workbook and guide](GLUCOSE_FLUX.md) and [water workbook](OVERNIGHT.md#reproduction).

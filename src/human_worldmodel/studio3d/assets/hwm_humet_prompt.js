@@ -5,6 +5,8 @@
   const request = (input) => {
     if (typeof input !== 'string' || input.length > S.ScenarioPrompt.MAX_LENGTH) return null;
     const text = input.normalize('NFKC').trim();
+    if (/^(?:대사\s*외부\s*시험|(?:metabolic|humet)\s+transfer)[.!?]?$/iu.test(text))
+      return { text: '', train: false, external: true };
     if (/^(?:대사\s*학습법\s*비교|(?:metabolic|humet)\s+(?:loss|objective)\s+comparison)[.!?]?$/iu.test(text))
       return { text: '', train: false, methods: true };
     const repeat = /^(?:대사\s*연속\s*학습|(?:metabolic|humet)\s+rollout\s+training)(?:[\s,:.?!]+|$)/iu;

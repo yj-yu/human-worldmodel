@@ -208,6 +208,7 @@ STUDIO_JS_ASSETS: tuple[str, ...] = (
     "hwm_dose_lab.js",
     "hwm_humet_chart.js",
     "hwm_humet_methods.js",
+    "hwm_humet_external.js",
     "hwm_humet_view.js",
     "hwm_humet_lab.js",
     "hwm_rollout_lab.js",

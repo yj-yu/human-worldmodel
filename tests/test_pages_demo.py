@@ -6466,3 +6466,62 @@ def test_held_trajectory_scores_stay_frozen_through_a_local_fit(staged_page):
     assert page.eval_on_selector("#ht-root", "e => e.scrollWidth <= e.clientWidth + 1")
     page.keyboard.press("Escape")
     assert page.inner_text("#w-events") == events
+
+
+def test_humet_external_inputs_and_future_scores_are_separate(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    page.emulate_media(reduced_motion="reduce")
+
+    def tap(name):
+        page.locator(f'[data-ht="{name}"]:visible').first.click()
+
+    def export():
+        with page.expect_download() as download:
+            page.click('[data-w="humet-csv"]')
+        return list(csv.DictReader(io.StringIO(download.value.path().read_text())))
+
+    events = page.inner_text("#w-events")
+    page.fill("#w-prompt", "대사 외부 시험")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#ht-external:visible")
+    assert "28/36" in page.inner_text("#ht-negative")
+    assert "+1.67" in page.inner_text("#ht-external-score")
+    tap("time-1")
+    assert "채점" in page.inner_text("#ht-under")
+    values = export()
+    assert len(values) == 9 and not values[3]["issued_mae_120"]
+    assert values[3]["updated_state_or_mean"] == values[3]["observed_mean"]
+    assert abs(float(values[6]["updated_mae_120"]) - 31.511) < 0.001
+    tap("gate-1")
+    tap("gate-0")
+    tap("gate-2")
+    assert "0/36" in page.inner_text("#ht-negative")
+    assert page.inner_text("#ht-external-score").count("29.84") == 2
+    tap("metric-2")
+    tap("target-1")
+    page.select_option("#ht-trial", "3")
+    tap("gate-0")
+    tap("gate-1")
+    assert "16/32" in page.inner_text("#ht-negative")
+    assert page.is_hidden("#ht-gate-2") and page.is_hidden('[data-ht="metric-2"]')
+    values = export()
+    assert len(values) == 6 and values[0]["view"] == "A"
+    assert all(r["included_channels_GIL"] == "mask_11" for r in values)
+    page.select_option("#ht-learner", "1")
+    assert "0/32" in page.inner_text("#ht-negative")
+    tap("view-1")
+    assert "경과 시간" in page.inner_text("#ht-scale")
+    tap("mode-1")
+    tap("time-4")
+    tap("mode-0")
+    assert page.is_visible("#ht-external") and page.is_hidden('[data-ht="time-4"]')
+    tap("question-1")
+    assert page.is_visible("#ht-methods") and page.is_visible('[data-ht="time-4"]')
+    page.keyboard.press("Escape")
+    assert page.inner_text("#w-events") == events

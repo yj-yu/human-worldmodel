@@ -118,7 +118,7 @@ def group_summary(raw, models, names, contrasts):
             model,
             names,
             contrasts,
-            masks=key == case,
+            masks=key != "no_history",
             ablation=key == "no_history",
         )
         for key, model in models.items()
