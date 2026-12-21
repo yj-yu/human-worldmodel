@@ -1,0 +1,861 @@
+{
+  "brno": {
+    "192": {
+      "all": {
+        "discarded": 0,
+        "groups": 7,
+        "issues": 12278,
+        "mae": {
+          "action": 9.75727649,
+          "common": 9.79862466,
+          "context": 9.78415444,
+          "donor_action": 10.1995588,
+          "donor_context": 10.14701217,
+          "exchange": 9.82848618,
+          "fixed": 9.79497784,
+          "last_five": 9.84583638
+        },
+        "mean_impact": 0.91982438,
+        "paired": {
+          "action-context": {
+            "improved": 30,
+            "interval": [
+              -0.05390675,
+              -0.00135698
+            ],
+            "mean": -0.02687795
+          },
+          "action-donor_action": {
+            "improved": 49,
+            "interval": [
+              -0.58078011,
+              -0.32035904
+            ],
+            "mean": -0.44228231
+          },
+          "action-exchange": {
+            "improved": 41,
+            "interval": [
+              -0.10977067,
+              -0.03468557
+            ],
+            "mean": -0.07120969
+          },
+          "action-fixed": {
+            "improved": 29,
+            "interval": [
+              -0.121576,
+              0.04318041
+            ],
+            "mean": -0.03770135
+          },
+          "action-last_five": {
+            "improved": 39,
+            "interval": [
+              -0.1314794,
+              -0.04906372
+            ],
+            "mean": -0.08855988
+          },
+          "context-donor_context": {
+            "improved": 49,
+            "interval": [
+              -0.49651489,
+              -0.24724494
+            ],
+            "mean": -0.36285772
+          }
+        },
+        "pairs": 350,
+        "people": 53,
+        "recordings": 57,
+        "singleton_groups": 0
+      },
+      "meal": {
+        "discarded": 0,
+        "groups": 7,
+        "issues": 1448,
+        "mae": {
+          "action": 16.3894734,
+          "common": 16.58759418,
+          "context": 16.51816691,
+          "donor_action": 17.13000928,
+          "donor_context": 16.80039359,
+          "exchange": 16.72625611,
+          "fixed": 16.76086302,
+          "last_five": 16.83248995
+        },
+        "mean_impact": 3.02987863,
+        "paired": {
+          "action-context": {
+            "improved": 31,
+            "interval": [
+              -0.26589595,
+              0.00309798
+            ],
+            "mean": -0.12869351
+          },
+          "action-donor_action": {
+            "improved": 41,
+            "interval": [
+              -1.17672462,
+              -0.32348123
+            ],
+            "mean": -0.74053588
+          },
+          "action-exchange": {
+            "improved": 39,
+            "interval": [
+              -0.58692086,
+              -0.10168597
+            ],
+            "mean": -0.33678271
+          },
+          "action-fixed": {
+            "improved": 30,
+            "interval": [
+              -0.70889962,
+              -0.05273649
+            ],
+            "mean": -0.37138962
+          },
+          "action-last_five": {
+            "improved": 38,
+            "interval": [
+              -0.76191903,
+              -0.14272148
+            ],
+            "mean": -0.44301655
+          },
+          "context-donor_context": {
+            "improved": 35,
+            "interval": [
+              -0.59330119,
+              0.01563754
+            ],
+            "mean": -0.28222668
+          }
+        },
+        "pairs": 336,
+        "people": 52,
+        "recordings": 56,
+        "singleton_groups": 0
+      }
+    },
+    "48": {
+      "all": {
+        "discarded": 0,
+        "groups": 7,
+        "issues": 20844,
+        "mae": {
+          "action": 10.1172833,
+          "common": 10.12010322,
+          "context": 10.11131114,
+          "donor_action": 10.36689827,
+          "donor_context": 10.32366591,
+          "exchange": 10.13935734,
+          "fixed": 10.07404938,
+          "last_five": 10.13936934
+        },
+        "mean_impact": 0.6621591,
+        "paired": {
+          "action-context": {
+            "improved": 26,
+            "interval": [
+              -0.01879536,
+              0.02824883
+            ],
+            "mean": 0.00597216
+          },
+          "action-donor_action": {
+            "improved": 48,
+            "interval": [
+              -0.34449881,
+              -0.1610588
+            ],
+            "mean": -0.24961497
+          },
+          "action-exchange": {
+            "improved": 36,
+            "interval": [
+              -0.05236641,
+              0.00500389
+            ],
+            "mean": -0.02207405
+          },
+          "action-fixed": {
+            "improved": 21,
+            "interval": [
+              -0.01679489,
+              0.10138411
+            ],
+            "mean": 0.04323392
+          },
+          "action-last_five": {
+            "improved": 37,
+            "interval": [
+              -0.05303515,
+              0.00700333
+            ],
+            "mean": -0.02208604
+          },
+          "context-donor_context": {
+            "improved": 49,
+            "interval": [
+              -0.30037386,
+              -0.12959321
+            ],
+            "mean": -0.21235477
+          }
+        },
+        "pairs": 392,
+        "people": 56,
+        "recordings": 60,
+        "singleton_groups": 0
+      },
+      "meal": {
+        "discarded": 0,
+        "groups": 7,
+        "issues": 2570,
+        "mae": {
+          "action": 16.64598804,
+          "common": 16.68313076,
+          "context": 16.62692329,
+          "donor_action": 17.03790645,
+          "donor_context": 16.85417665,
+          "exchange": 16.76822563,
+          "fixed": 16.77116676,
+          "last_five": 16.81225481
+        },
+        "mean_impact": 2.11941375,
+        "paired": {
+          "action-context": {
+            "improved": 29,
+            "interval": [
+              -0.10848081,
+              0.14519816
+            ],
+            "mean": 0.01906475
+          },
+          "action-donor_action": {
+            "improved": 42,
+            "interval": [
+              -0.67387309,
+              -0.12122569
+            ],
+            "mean": -0.39191842
+          },
+          "action-exchange": {
+            "improved": 34,
+            "interval": [
+              -0.28584053,
+              0.03442234
+            ],
+            "mean": -0.1222376
+          },
+          "action-fixed": {
+            "improved": 36,
+            "interval": [
+              -0.35488017,
+              0.10062707
+            ],
+            "mean": -0.12517873
+          },
+          "action-last_five": {
+            "improved": 37,
+            "interval": [
+              -0.34948827,
+              0.00841003
+            ],
+            "mean": -0.16626678
+          },
+          "context-donor_context": {
+            "improved": 40,
+            "interval": [
+              -0.43154474,
+              -0.02458003
+            ],
+            "mean": -0.22725337
+          }
+        },
+        "pairs": 392,
+        "people": 56,
+        "recordings": 60,
+        "singleton_groups": 0
+      }
+    },
+    "96": {
+      "all": {
+        "discarded": 0,
+        "groups": 7,
+        "issues": 17964,
+        "mae": {
+          "action": 10.01257979,
+          "common": 10.03193504,
+          "context": 10.02115717,
+          "donor_action": 10.37225503,
+          "donor_context": 10.33330872,
+          "exchange": 10.05824567,
+          "fixed": 10.00999779,
+          "last_five": 10.06988136
+        },
+        "mean_impact": 0.82163373,
+        "paired": {
+          "action-context": {
+            "improved": 31,
+            "interval": [
+              -0.03065213,
+              0.01383567
+            ],
+            "mean": -0.00857738
+          },
+          "action-donor_action": {
+            "improved": 51,
+            "interval": [
+              -0.463873,
+              -0.26261834
+            ],
+            "mean": -0.35967524
+          },
+          "action-exchange": {
+            "improved": 43,
+            "interval": [
+              -0.07828452,
+              -0.01712346
+            ],
+            "mean": -0.04566588
+          },
+          "action-fixed": {
+            "improved": 25,
+            "interval": [
+              -0.07548083,
+              0.07717685
+            ],
+            "mean": 0.00258199
+          },
+          "action-last_five": {
+            "improved": 41,
+            "interval": [
+              -0.09224313,
+              -0.02498361
+            ],
+            "mean": -0.05730158
+          },
+          "context-donor_context": {
+            "improved": 50,
+            "interval": [
+              -0.41169805,
+              -0.21914136
+            ],
+            "mean": -0.31215155
+          }
+        },
+        "pairs": 392,
+        "people": 56,
+        "recordings": 60,
+        "singleton_groups": 0
+      },
+      "meal": {
+        "discarded": 0,
+        "groups": 7,
+        "issues": 2183,
+        "mae": {
+          "action": 16.80310071,
+          "common": 16.88923709,
+          "context": 16.82050687,
+          "donor_action": 17.34386852,
+          "donor_context": 17.09292238,
+          "exchange": 17.03069889,
+          "fixed": 17.01399057,
+          "last_five": 17.13308128
+        },
+        "mean_impact": 2.84497721,
+        "paired": {
+          "action-context": {
+            "improved": 33,
+            "interval": [
+              -0.16154976,
+              0.14088631
+            ],
+            "mean": -0.01740615
+          },
+          "action-donor_action": {
+            "improved": 43,
+            "interval": [
+              -0.83916019,
+              -0.24891347
+            ],
+            "mean": -0.54076781
+          },
+          "action-exchange": {
+            "improved": 40,
+            "interval": [
+              -0.44136926,
+              -0.02075744
+            ],
+            "mean": -0.22759818
+          },
+          "action-fixed": {
+            "improved": 35,
+            "interval": [
+              -0.47870372,
+              0.06466431
+            ],
+            "mean": -0.21088986
+          },
+          "action-last_five": {
+            "improved": 41,
+            "interval": [
+              -0.58523292,
+              -0.08767728
+            ],
+            "mean": -0.32998057
+          },
+          "context-donor_context": {
+            "improved": 38,
+            "interval": [
+              -0.51017036,
+              -0.0454262
+            ],
+            "mean": -0.27241552
+          }
+        },
+        "pairs": 392,
+        "people": 56,
+        "recordings": 60,
+        "singleton_groups": 0
+      }
+    }
+  },
+  "duke": {
+    "192": {
+      "all": {
+        "discarded": 0,
+        "groups": 1,
+        "issues": 1465,
+        "mae": {
+          "action": 9.24717977,
+          "common": 9.30923375,
+          "context": 9.41810943,
+          "donor_action": 9.81206355,
+          "donor_context": 9.92276967,
+          "exchange": 9.33128698,
+          "fixed": 10.64215278,
+          "last_five": 9.32821114
+        },
+        "mean_impact": 0.59933618,
+        "paired": {
+          "action-context": {
+            "improved": 10,
+            "interval": [
+              -0.33698005,
+              -0.04269818
+            ],
+            "mean": -0.17092966
+          },
+          "action-donor_action": {
+            "improved": 14,
+            "interval": [
+              -0.80099895,
+              -0.32621223
+            ],
+            "mean": -0.56488379
+          },
+          "action-exchange": {
+            "improved": 9,
+            "interval": [
+              -0.18186193,
+              -0.01602126
+            ],
+            "mean": -0.08410721
+          },
+          "action-fixed": {
+            "improved": 14,
+            "interval": [
+              -1.85944923,
+              -0.95569583
+            ],
+            "mean": -1.39497301
+          },
+          "action-last_five": {
+            "improved": 9,
+            "interval": [
+              -0.18790146,
+              -0.01171196
+            ],
+            "mean": -0.08103137
+          },
+          "context-donor_context": {
+            "improved": 14,
+            "interval": [
+              -0.75124799,
+              -0.26736154
+            ],
+            "mean": -0.50466024
+          }
+        },
+        "pairs": 182,
+        "people": 14,
+        "recordings": 14,
+        "singleton_groups": 0
+      },
+      "meal": {
+        "discarded": 0,
+        "groups": 1,
+        "issues": 105,
+        "mae": {
+          "action": 18.21683531,
+          "common": 18.50522584,
+          "context": 19.39344277,
+          "donor_action": 19.3154941,
+          "donor_context": 19.77730665,
+          "exchange": 18.80345371,
+          "fixed": 19.98983973,
+          "last_five": 19.07145252
+        },
+        "mean_impact": 3.9516319,
+        "paired": {
+          "action-context": {
+            "improved": 9,
+            "interval": [
+              -3.01208899,
+              0.22159713
+            ],
+            "mean": -1.17660746
+          },
+          "action-donor_action": {
+            "improved": 10,
+            "interval": [
+              -2.13628387,
+              -0.30064068
+            ],
+            "mean": -1.09865879
+          },
+          "action-exchange": {
+            "improved": 10,
+            "interval": [
+              -2.38654662,
+              1.03163665
+            ],
+            "mean": -0.5866184
+          },
+          "action-fixed": {
+            "improved": 12,
+            "interval": [
+              -2.84870751,
+              -0.75077155
+            ],
+            "mean": -1.77300442
+          },
+          "action-last_five": {
+            "improved": 9,
+            "interval": [
+              -2.94085529,
+              1.02111187
+            ],
+            "mean": -0.85461722
+          },
+          "context-donor_context": {
+            "improved": 6,
+            "interval": [
+              -1.94251696,
+              0.89765011
+            ],
+            "mean": -0.38386388
+          }
+        },
+        "pairs": 156,
+        "people": 13,
+        "recordings": 13,
+        "singleton_groups": 0
+      }
+    },
+    "48": {
+      "all": {
+        "discarded": 0,
+        "groups": 1,
+        "issues": 3506,
+        "mae": {
+          "action": 9.66360177,
+          "common": 9.6881315,
+          "context": 9.70538857,
+          "donor_action": 9.86708139,
+          "donor_context": 9.88243978,
+          "exchange": 9.69391019,
+          "fixed": 10.25363055,
+          "last_five": 9.69716457
+        },
+        "mean_impact": 0.31360705,
+        "paired": {
+          "action-context": {
+            "improved": 11,
+            "interval": [
+              -0.07846802,
+              -0.01010212
+            ],
+            "mean": -0.04178679
+          },
+          "action-donor_action": {
+            "improved": 11,
+            "interval": [
+              -0.40009381,
+              0.00722226
+            ],
+            "mean": -0.20347962
+          },
+          "action-exchange": {
+            "improved": 11,
+            "interval": [
+              -0.06339828,
+              -0.00567062
+            ],
+            "mean": -0.03030842
+          },
+          "action-fixed": {
+            "improved": 13,
+            "interval": [
+              -0.93305706,
+              -0.20161721
+            ],
+            "mean": -0.59002878
+          },
+          "action-last_five": {
+            "improved": 10,
+            "interval": [
+              -0.07384404,
+              -0.00548523
+            ],
+            "mean": -0.0335628
+          },
+          "context-donor_context": {
+            "improved": 10,
+            "interval": [
+              -0.36643021,
+              0.03169763
+            ],
+            "mean": -0.17705121
+          }
+        },
+        "pairs": 210,
+        "people": 15,
+        "recordings": 15,
+        "singleton_groups": 0
+      },
+      "meal": {
+        "discarded": 0,
+        "groups": 1,
+        "issues": 283,
+        "mae": {
+          "action": 17.1114957,
+          "common": 17.44692051,
+          "context": 17.49385506,
+          "donor_action": 17.6490898,
+          "donor_context": 17.63560152,
+          "exchange": 17.52525931,
+          "fixed": 17.89000027,
+          "last_five": 17.58051273
+        },
+        "mean_impact": 2.30962185,
+        "paired": {
+          "action-context": {
+            "improved": 12,
+            "interval": [
+              -0.62156588,
+              -0.15616679
+            ],
+            "mean": -0.38235936
+          },
+          "action-donor_action": {
+            "improved": 11,
+            "interval": [
+              -1.17711517,
+              0.09265925
+            ],
+            "mean": -0.5375941
+          },
+          "action-exchange": {
+            "improved": 11,
+            "interval": [
+              -0.9134551,
+              0.01711067
+            ],
+            "mean": -0.41376361
+          },
+          "action-fixed": {
+            "improved": 13,
+            "interval": [
+              -1.2013397,
+              -0.26206149
+            ],
+            "mean": -0.77850457
+          },
+          "action-last_five": {
+            "improved": 11,
+            "interval": [
+              -1.03419732,
+              0.0069586
+            ],
+            "mean": -0.46901704
+          },
+          "context-donor_context": {
+            "improved": 8,
+            "interval": [
+              -0.79722711,
+              0.452404
+            ],
+            "mean": -0.14174646
+          }
+        },
+        "pairs": 182,
+        "people": 14,
+        "recordings": 14,
+        "singleton_groups": 0
+      }
+    },
+    "96": {
+      "all": {
+        "discarded": 0,
+        "groups": 1,
+        "issues": 2809,
+        "mae": {
+          "action": 9.85259333,
+          "common": 9.87904476,
+          "context": 9.92287414,
+          "donor_action": 10.23492675,
+          "donor_context": 10.26817578,
+          "exchange": 9.89461801,
+          "fixed": 10.91566342,
+          "last_five": 9.89354214
+        },
+        "mean_impact": 0.52422497,
+        "paired": {
+          "action-context": {
+            "improved": 10,
+            "interval": [
+              -0.12711799,
+              -0.01623597
+            ],
+            "mean": -0.07028081
+          },
+          "action-donor_action": {
+            "improved": 12,
+            "interval": [
+              -0.57392585,
+              -0.19502504
+            ],
+            "mean": -0.38233342
+          },
+          "action-exchange": {
+            "improved": 9,
+            "interval": [
+              -0.089524,
+              -0.00445974
+            ],
+            "mean": -0.04202468
+          },
+          "action-fixed": {
+            "improved": 14,
+            "interval": [
+              -1.41243368,
+              -0.71364379
+            ],
+            "mean": -1.06307008
+          },
+          "action-last_five": {
+            "improved": 10,
+            "interval": [
+              -0.09885869,
+              0.00294403
+            ],
+            "mean": -0.04094881
+          },
+          "context-donor_context": {
+            "improved": 12,
+            "interval": [
+              -0.52409322,
+              -0.18100735
+            ],
+            "mean": -0.34530164
+          }
+        },
+        "pairs": 182,
+        "people": 14,
+        "recordings": 14,
+        "singleton_groups": 0
+      },
+      "meal": {
+        "discarded": 0,
+        "groups": 1,
+        "issues": 225,
+        "mae": {
+          "action": 18.07358039,
+          "common": 18.35119787,
+          "context": 18.56605844,
+          "donor_action": 18.66082004,
+          "donor_context": 18.69429863,
+          "exchange": 18.50453341,
+          "fixed": 19.17994216,
+          "last_five": 18.64732004
+        },
+        "mean_impact": 3.1760246,
+        "paired": {
+          "action-context": {
+            "improved": 10,
+            "interval": [
+              -0.98910079,
+              -0.08497299
+            ],
+            "mean": -0.49247805
+          },
+          "action-donor_action": {
+            "improved": 9,
+            "interval": [
+              -1.3592022,
+              0.11336204
+            ],
+            "mean": -0.58723965
+          },
+          "action-exchange": {
+            "improved": 9,
+            "interval": [
+              -1.20975688,
+              0.1615956
+            ],
+            "mean": -0.43095302
+          },
+          "action-fixed": {
+            "improved": 10,
+            "interval": [
+              -1.76903873,
+              -0.47049673
+            ],
+            "mean": -1.10636177
+          },
+          "action-last_five": {
+            "improved": 9,
+            "interval": [
+              -1.46471631,
+              0.11955077
+            ],
+            "mean": -0.57373965
+          },
+          "context-donor_context": {
+            "improved": 7,
+            "interval": [
+              -1.03682457,
+              0.73853688
+            ],
+            "mean": -0.12824018
+          }
+        },
+        "pairs": 182,
+        "people": 14,
+        "recordings": 14,
+        "singleton_groups": 0
+      }
+    }
+  },
+  "model": "82e99a6606633e472b635be3c662cac0d40114ed822e52abcbfa06a40fde60cf",
+  "parent": "5fc15da931926084c38737468311ca1b62873bb8c17075fb1c9f23639596a279",
+  "protocol": "e606faffd94e6840a59826adf28db88a1745899a"
+}
