@@ -3,7 +3,8 @@
 (function (S) {
   'use strict';
   const R = S.Rollout;
-  const { models } = S.StreamData;
+  const models = { ...S.StreamData.models };
+  if (S.RevisionData) models.summary = S.RevisionData.model;
   const { past, horizon, step } = R;
   const clip = (z) => Math.max(-3, Math.min(3, z));
   const decay = 2 ** (-1 / 144);
@@ -53,6 +54,16 @@
     for (let i = 0; i < past; i++) state = update(name, state, history[i], actions?.[i], policy);
     return state;
   }
+  // Summary and Stream share only measurement-derived state at the boundary.
+  // Each ensemble has its own weights. The GRU for Summary starts from zero.
+  function summary(boundary, history) {
+    check(history.length === past && boundary.moments?.length === 6, 'history');
+    const initial = begin('summary', boundary.clock);
+    const { level, age, moments } = boundary;
+    let state = { ...initial, level: level.slice(), age: age.slice(), moments: moments.slice() };
+    for (const pair of history) state = update('summary', state, pair);
+    return state;
+  }
   function support(rows) {
     const counts = [0, 1].map((j) => rows.slice(-past).filter((pair) => pair[j] !== null).length);
     return {
@@ -75,5 +86,5 @@
       };
     });
   }
-  S.Stream = Object.freeze({ config, begin, update, predict, recent, support, levels, blank });
+  S.Stream = Object.freeze({ config, begin, update, predict, recent, summary, support, levels, blank });
 })(globalThis.HWMStudio);

@@ -71,14 +71,34 @@
       for (let j = series.length - 12; j < series.length - restore; j++) series[j] = empty();
       return { time, start, now, clock: clock(now + time), restore, series, facts };
     }
+    // Recovery only requires an eligible issue an hour earlier. In particular
+    // the ordinary issue at time can be missing from slots.
+    const revisions = Object.freeze(slots.filter((t) => t <= -60).map((t) => t + 60));
+    function revision(time) {
+      check(revisions.includes(time), 'time');
+      return {
+        time,
+        start,
+        now,
+        clock: clock(now + time),
+        series: atTime(rows, start, time, 0),
+        anchor: history(time - 60),
+      };
+    }
     function outcomes(time, through) {
-      check(slots.includes(time) && Number.isInteger(through) && through >= time && through <= 0, 'time');
+      check(
+        (slots.includes(time) || revisions.includes(time)) &&
+          Number.isInteger(through) &&
+          through >= time &&
+          through <= 0,
+        'time',
+      );
       return Array.from({ length: hold }, (_, j) => {
         const z = rows[(time - start) / every + j];
         return z ? read(z, through) : empty();
       });
     }
-    return Object.freeze({ slots: Object.freeze(slots), history, outcomes, start, now });
+    return Object.freeze({ slots: Object.freeze(slots), history, revisions, revision, outcomes, start, now });
   }
   const match = (a, b) => a[0] === b[0] && a[1] === b[1];
   function create() {
@@ -113,8 +133,16 @@
       const end = series.slice(-hold);
       const other = R.recent(window, issue, end);
       const reset = R.recent(name, issue, end);
+      let summary;
+      if (!basic && S.RevisionData) {
+        const boundary = series.length - hold;
+        const offset = boundary - (boundary % 12);
+        let prefix = offset ? checkpoints.get(offset) : R.begin(name, initial);
+        for (let j = offset; j < boundary; j++) prefix = R.update(name, prefix, series[j]);
+        summary = R.summary(prefix, end);
+      }
       cache = { name, initial, rows: series.map((z) => z.slice()), checkpoints };
-      return { name, window, state, other, reset, reused };
+      return { name, window, state, other, reset, summary, reused };
     }
     function load(record, basic = false) {
       const steps = encode(record, basic);
@@ -151,6 +179,7 @@
     const args = actions === null ? [R.blank(), 'H'] : [actions, 'F'];
     return {
       stream: R.predict(name, state, ...args),
+      ...(snapshot.summary ? { summary: R.predict('summary', snapshot.summary, ...args) } : {}),
       window: R.predict(window, other, ...args),
       reset: R.predict(name, reset, ...args),
       hold: Array.from({ length: hold }, () =>

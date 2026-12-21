@@ -120,15 +120,18 @@
   function statistics() {
     return span(R.horizon, () => channels.map(table));
   }
-  function issue(history, at, stamp, stats) {
+  function original(history, stamp) {
+    return R.forecast(R.prime(stamp, history, blank()), blank(), 'H').values;
+  }
+  function issue(history, at, stamp, stats, predictor) {
     if (history.at(-1).includes(null)) return { skip: 'last' };
     const valid = channels.map((k) => history.map((row) => row[k]).filter((v) => v !== null));
     if (valid.some((values) => values.length < 18)) return { skip: 'history' };
     const m = valid.map((values) => values.reduce((s, v) => s + v, 0) / values.length),
       last = history.at(-1);
     const phase = (stamp * 2 * Math.PI) / 1440;
-    const state = R.prime(stamp, history, blank());
-    const fixed = R.forecast(state, blank(), 'H').values;
+    // Always regress the residual of the uncorrected as-issued path.
+    const fixed = predictor ? predictor.infer(history, stamp, at) : original(history, stamp);
     const x = fixed.map((pair) =>
       channels.map((k) =>
         [
@@ -154,7 +157,7 @@
   }
   // Inputs and as-issued predictions have separate lifetimes. A late sample
   // updates only the learner and may inform a later 24-bin history.
-  function* replay(source, now, { phase = 0 } = {}) {
+  function* replay(source, now, { phase = 0, predictor = null } = {}) {
     check(Number.isInteger(now) && now >= 0 && now < 1440, 'clock');
     check(Number.isInteger(phase) && phase >= 0 && phase < STRIDE, 'phase');
     const { start, arrivals } = source;
@@ -182,6 +185,7 @@
           }
         }
         received.set(event.end, actual);
+        predictor?.accept(event.end, actual.pair.slice());
         if (!actual.pair.includes(null)) pending.delete(event.end);
       }
     }
@@ -190,7 +194,7 @@
       ingest(at);
       flow.candidates++;
       const history = span(24, (i) => received.get(at + (i - 23) * STEP)?.pair.slice() || [null, null]);
-      const { frame, x, skip } = issue(history, at, clock(now + at), stats);
+      const { frame, x, skip } = issue(history, at, clock(now + at), stats, predictor);
       timeline.push({ at, frame, skip });
       if (skip) flow[skip]++;
       else {
