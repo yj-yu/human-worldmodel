@@ -161,3 +161,88 @@ def test_reconstruct_every_score_with_browser_recurrence():
         check.verify(obs, external, fits, population, result, False)
         == (3 * (6 + 2 * 3 * 3) + 4) * 10
     )
+
+
+def test_paired_summary_only_exports_the_evaluated_statistic():
+    import json
+
+    result = json.loads(s.OUTPUT.read_text())
+    table = s.browser_table(result)
+    assert s.ASSET.read_text() == table
+    data = json.loads(table.split("TransferErrors = ")[1].split(";")[0])
+    assert set(data) == {
+        "mean",
+        "linear",
+        "product_none",
+        "product_both",
+        "product_response",
+        "product_transit",
+    }
+    for name, values in data.items():
+        assert values == [
+            result["transfer"]["single"][target]["contrast"]["scores"][name]["mae"]
+            for target in ("glucose", "rate")
+        ]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node required")
+def test_two_free_histories_use_the_same_reference_and_separate_marks():
+    import subprocess
+
+    script = r"""
+const a=require("node:assert/strict");
+for (const k of ["transit","flux_data","update_data","glucose_update","update_replay","glucose_transfer","transit_compare","transfer_pair"])
+  require("./hwm_"+k+".js");
+const S=HWMStudio, C=S.TransitCompare, F=S.TransferPair;
+const source={input:C.manual(65,0),method:"joint",noise:15,past:[[60,52],[30,60]]};
+const solver=F.create(source);
+for(const [ref,visits] of [["BR",["FE","BE"]],["FE",["BR","BE"]],["BE",["BR","FE"]]]) {
+   a.deepEqual(F.defaults(ref).map(v=>C.manual(...v).visit),visits);
+}
+const x=C.manual(0,160), y=C.manual(65,160);
+const result=solver.solve(x,y);
+a.deepEqual(result.readings,[[30,60],[60,52]]);
+a.equal(result.distribution.weights.length,144);
+a.deepEqual(result.observed.map(o=>o.minute), Array.from({length:13},(_,i)=>i*10));
+a.equal(result.targets[0].current.at,0);
+a.equal(result.targets[1].current.at,0);
+a.equal(result.distribution.at,60);
+const {targets}=result;
+const q=solver.solve({...x,visit:"BE"},{...y,visit:null});
+a.equal(q.observed,null);
+a.deepEqual(q.targets.map(t=>t.current),targets.map(t=>t.current));
+const close=(u,v,tol=1e-9)=>a.ok(Math.abs(u-v)<tol);
+close(targets[0].current.glucose[60],58.4574,1e-4);
+close(targets[1].current.glucose[60],66.6899,1e-4);
+const u=C.manual(47,121,37,106),v=C.manual(39,87,24,52);
+const fields=["rate","glucose","appeared","inTransit","unassigned"];
+for (const method of ["joint","glucose"]){
+   const engine=F.create({...source,method});
+   for(const mix of [0,.5,1]) for (const mode of ["both","transit","response","none"]){
+      const pair=engine.solve(u,v,mode,mix);
+      const swap=engine.solve(v,u,mode,mix);
+      const same=engine.solve(u,u,mode,mix);
+      a.deepEqual(pair.distribution,swap.distribution);
+      a.deepEqual(same.distribution,pair.distribution);
+      a.equal(pair.observed,null);
+      for (const f of fields){
+         const [p,r]=pair.targets.map(t=>t.current[f]);
+         a.deepEqual(p,swap.targets[1].current[f]);
+         a.deepEqual(r,swap.targets[0].current[f]);
+         a.deepEqual(same.targets[0].current[f],same.targets[1].current[f]);
+         if(mode==="none"||(mode==="response"&&f!=="glucose")||(mix===1&&mode!=="both"))
+             for(const t of pair.targets)t.current[f].forEach((z,i)=>close(z,t.prior[f][i]));
+      }
+      for (const {current:t} of pair.targets) for(let i=0;i<=120;i++){
+          close(t.consumed[i],Math.min(i,5)*15);
+          close(t.appeared[i]+t.inTransit[i]+t.unassigned[i],t.consumed[i]);
+      }
+   }
+}
+const empty=F.create({...source,past:[]}).solve(u,v);
+a.deepEqual(empty.targets[0].current,empty.targets[0].prior);
+a.notDeepEqual(empty.targets[0].current.glucose,empty.targets[1].current.glucose);
+a.throws(()=>solver.solve({...u,reason:"range"},v));
+a.throws(()=>F.create({...source,past:[[34,80],[34,20]]}));
+"""
+    subprocess.run(["node", "-e", script], check=True, cwd=s.ASSET.parent)

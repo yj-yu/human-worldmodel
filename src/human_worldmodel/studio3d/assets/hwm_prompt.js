@@ -1179,7 +1179,10 @@
       /^(?:(?:같은|똑같은)\s*혈당[,\s]*(?:다른|서로\s*다른)\s*요당|요당\s*(?:수집|채취)\s*실험|(?:show (?:me )?)?(?:same (?:glucose|readings)[,]?\s*different urine glucose|timed urine collection|urine glucose study))(?:\s*(?:실험|보기|보여\s*줘|열어\s*줘))?[.?! ]*$/iu.test(
         line,
       );
-    const readings = drinkUpdate(line);
+    const transfer = /^(?:혈당\s*관측(?:으?로)?\s*행동\s*비교|glucose action comparison)(?=$|[\s,:.?!])/iu.exec(
+      line,
+    );
+    const readings = drinkUpdate(transfer ? '혈당 관측 갱신 ' + line.slice(transfer[0].length) : line);
     if (readings === false) return fail('drinkUpdate');
     const updateStudy = readings !== null;
     const scaleStudy =
@@ -1204,7 +1207,7 @@
         panel: collectionStudy
           ? { tab: 1, collection: true, key: 'bladder' }
           : updateStudy
-            ? { tab: 3, transit: 'update', readings }
+            ? { tab: 3, transit: 'update', readings, transfer: !!transfer }
             : { tab: 3, transit: scaleStudy ? 'scale' : 'fit' },
         keep: true,
       };

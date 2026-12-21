@@ -11,6 +11,8 @@
 
 A shows slopes of model outputs with respect to one observation. B compares signed differences averaged over the full two hours. The figure uses **mg/min** for appearance to make small changes legible. The tables below use **g/min**. The reported action differences compare measurements under different conditions on different visits. They cannot establish individual causal effects.
 
+Try the [paired 3D experiment](https://yj-yu.github.io/human-worldmodel/#world) with `glucose action comparison baseline 95, 30 min 155, 60 min 147`. It uses all 12 training participants to fit population parameters. The two targets share the same reference information even while you edit their food and cycling histories. Hollow circles show full training means when both histories match a study condition. The fixed evaluation table below the controls comes from the participant-held-out analysis. [Guide in Korean](../../docs/30-glucose-actions.md).
+
 ## What we held out
 
 In [Bath 608](https://doi.org/10.15125/bath-00608), 12 active young men each had three visits. A fixed 75 g drink followed breakfast and rest (BR), fasting and cycling (FE), or breakfast and cycling (BE). We use glucose change from the start in mg/dL and tracer-derived appearance of drink glucose in g/min. The targets share measurements. Tracer estimates have their own error. We fitted each model from scratch 12 times, excluding all visits of the test participant. Times are measured from first sip. Every reference is a change from the same visit's baseline.
@@ -147,7 +149,7 @@ python tools/evidence/glucose_transfer_verify.py "$work" "$work"
 python -m pytest -q tests/test_glucose_transfer.py tests/test_glucose_update.py
 ```
 
-[Model](glucose_transfer.py) · [Evaluation](glucose_transfer_study.py) · [Independent verification](glucose_transfer_verify.py) · [Browser recurrence](../../src/human_worldmodel/studio3d/assets/hwm_glucose_transfer.js). Remove `--check` to regenerate the [aggregate results](glucose_transfer_results.json) and [figure](glucose_transfer.svg). Exact rounding can vary with solver and platform.
+[Model](glucose_transfer.py) · [Evaluation](glucose_transfer_study.py) · [Independent verification](glucose_transfer_verify.py) · [Browser recurrence](../../src/human_worldmodel/studio3d/assets/hwm_glucose_transfer.js). Remove `--check` to regenerate the [aggregate results](glucose_transfer_results.json), [figure](glucose_transfer.svg) and [browser error table](../../src/human_worldmodel/studio3d/assets/hwm_transfer_data.js). Exact rounding can vary with solver and platform.
 
 The JavaScript check recomputed 9,870 mechanistic forecasts including the within-visit updates, both action targets and all mismatches. It recomputed glucose and appearance scores from future samples, excluding the unsupported Stanford rate. It checked a further 760 with rounded population parameters including an arbitrary history and observation times. Maximum differences across both checks were below 8 × 10⁻¹¹ in weight, 3 × 10⁻¹¹ g/min, 5 × 10⁻⁹ mg/dL and 2 × 10⁻⁹ g. Mass discrepancy and absolute change in preserved transit quantities were below 4 × 10⁻¹³ in the respective units. The test suite also checks ridge transfer with a separate dual solution, conditional derivatives, hidden-visit isolation and timing on synthetic data. These are numerical tests.
 

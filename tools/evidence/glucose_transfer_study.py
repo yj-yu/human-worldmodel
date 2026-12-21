@@ -23,6 +23,7 @@ else:
 
 PROTOCOL = "82b5c719dd1de5f3bf9f44c8420c294d11c9d3e8"
 OUTPUT = Path(__file__).with_name("glucose_transfer_results.json")
+ASSET = earlier.ASSET.with_name("hwm_transfer_data.js")
 INDEX = np.searchsorted(m.TIMES, m.MEASURE)
 CHANNELS = ("rate", "glucose")
 EPSILON = 1e-10
@@ -305,6 +306,31 @@ def check_earlier(result, path=earlier.RESULT):
                     )
 
 
+def browser_table(results):
+    """Only aggregate errors for the two prespecified single-action contrasts."""
+    contrasts = results["transfer"]["single"]
+    table = {
+        model: [
+            contrasts[target]["contrast"]["scores"][model]["mae"]
+            for target in ("glucose", "rate")
+        ]
+        for model in (
+            "mean",
+            "linear",
+            "product_none",
+            "product_both",
+            "product_response",
+            "product_transit",
+        )
+    }
+    return (
+        "/* Held-out contrast MAE in mg/dL and g/min. See GLUCOSE_TRANSFER.md. */\n"
+        "(globalThis.HWMStudio ||= {}).TransferErrors = "
+        + json.dumps(table, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        + ";\n"
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bath", type=Path)
@@ -320,6 +346,7 @@ def main():
         args.check,
     )
     earlier.data.save_or_check(figure.PLOT, figure.render(data), args.check)
+    earlier.data.save_or_check(ASSET, browser_table(data), args.check)
     for key in CHANNELS:
         print(
             key,

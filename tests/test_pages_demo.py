@@ -3259,6 +3259,130 @@ def test_glucose_revisions_exclude_future_inputs_and_preserve_issued_rows(staged
     assert page.evaluate(diag) == before
 
 
+def test_glucose_action_comparison_shares_observations_without_changing_either_clock(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    diag = "__HWM_STUDIO_API__.world.diagnostics().minute"
+    before = page.evaluate(diag)
+
+    def prompt(line):
+        page.fill("#w-prompt", line)
+        page.press("#w-prompt", "Enter")
+
+    def cmd(k):
+        page.locator(f'[data-gtp="{k}"]').first.click()
+
+    def save():
+        with page.expect_download() as saved:
+            page.locator('[data-w="transfer-export"]').click()
+        assert saved.value.suggested_filename == "glucose-action-transfer.csv"
+        with saved.value.path().open(encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+
+    def fits():
+        return page.evaluate(
+            """()=>Array.from(document.querySelectorAll(
+                '.w-dialog-body,#t75-study,#gtp-view,.gtp-main,.gtp-side,.gtp-bar,.gtp-controls,.gtp-readout,.gtp-source,#gtp-view button'
+              )).every(e=>!e.clientWidth||e.scrollWidth<=e.clientWidth+1)"""
+        )
+
+    def values():
+        return [page.inner_text("#gtp-now-" + k) for k in ["A", "B", "diff"]]
+
+    def enter():
+        page.locator('[data-t75="transfer"]').click()
+        page.wait_for_selector("#gtp-view:visible")
+
+    prompt("혈당 관측으로 행동 비교 0분 95, 60분 147, 30분 155")
+    page.wait_for_selector("#gtp-traces [data-guide]:visible")
+    assert page.is_hidden("#gup-form") and fits()
+    assert not page.input_value("#w-prompt")
+    assert values() == ["+58.5", "+66.7", "+8.2"]
+    assert page.locator("[data-gtp-observed]").count() == 26
+    assert page.locator('#gtp-plot [data-gtp-line="current"]').count() == 2
+    assert page.locator('#gtp-traces [data-guide="rate"]').count() == 2
+    saved = save()
+    assert len(saved) == 180 + 2 + 121
+    assert [int(r["minute"]) for r in saved[:180]] == list(range(-180, 0))
+    assert [(r["minute"], r["reference_change_mg_dL"]) for r in saved
+            if r["kind"] == "reference"] == [("30", "60"), ("60", "52")]
+    for row in saved[182:]:
+        assert None not in row and row["kind"] == "target" and row["update"] == "both"
+        minute = int(row["minute"])
+        assert bool(row["comparison_source"]) == (minute % 10 == 0)
+        for when in ["prior", "current"]:
+            for side in ["a", "b"]:
+                total = sum(float(row[f"{when}_{side}_{key}_g"])
+                            for key in ("appeared", "in_transit", "unassigned"))
+                assert total == pytest.approx(min(minute, 5) * 15, abs=1e-8)
+            delta = float(row[f"{when}_b_glucose_change_mg_dL"]) - float(row[f"{when}_a_glucose_change_mg_dL"])
+            assert float(row[f"{when}_b_minus_a_glucose_change_mg_dL"]) == pytest.approx(delta, abs=1e-8)
+
+    cmd("swap")
+    assert values() == ["+66.7", "+58.5", "−8.2"]
+    cmd("copyB")
+    assert values() == ["+58.5", "+58.5", "0.0"]
+    cmd("difference")
+    assert page.locator("[data-gtp-observed]").count() == 13
+    cmd("extreme")
+    assert page.input_value("#gtp-clock") == "0"
+    cmd("defaults")
+    page.fill("#gtp-clock", "60")
+    page.select_option("#gtp-policy", "response")
+    page.wait_for_function("document.querySelector('#gtp-now-A').innerText==='+56.8'")
+    assert values() == ["+56.8", "+64.4", "+7.7"]
+    cmd("rate")
+    assert values() == ["0.520", "0.549", "+0.028"]
+    cmd("appeared")
+    assert not page.locator("[data-gtp-observed]").count()
+    assert page.inner_text("#gtp-old-A") == values()[0] == "21.89"
+    page.fill("#gtp-A-meal", "27")
+    cmd("glucose")
+    assert not page.locator("[data-gtp-observed]").count()
+    page.select_option("#gtp-mix", "1")
+    cmd("vessels")
+    assert page.inner_text("#gtp-old-A") == values()[0]
+    page.set_viewport_size({"width": 1320, "height": 840})
+    page.locator(".gtp-findings summary").click()
+    assert "22.43" in page.inner_text(".gtp-findings")
+    page.locator(".gtp-how summary").click()
+    page.locator("#gtp-matrix").press("Home")
+    assert page.inner_text("#gtp-weight").startswith("1 × 1")
+    page.locator("#gtp-matrix").press("ArrowRight")
+    assert "1 × 2 · 0.000%" in page.inner_text("#gtp-weight") and fits()
+    cmd("edit")
+    assert page.is_visible("#gup-form") and page.input_value("#t75-minute") == "120"
+    page.fill("#t75-minute", "35")
+    enter()
+    assert page.input_value("#gtp-clock") == "60"
+    assert page.input_value("#gtp-A-meal") == "27" and page.input_value("#gtp-policy") == "response"
+    page.select_option("#gtp-mix", "0")
+    early = save()
+    assert len(early) == 180 + 1 + 121
+    assert all(not row["comparison_source"] for row in early)
+    cmd("edit")
+    page.locator('[data-gup-delta]').first.fill("-7")
+    enter()
+    assert save() == early
+    cmd("edit")
+    page.locator("[data-gup-at]").last.fill("60")
+    assert page.is_disabled('[data-t75="transfer"]')
+    page.keyboard.press("Escape")
+    assert page.evaluate(diag) == before
+    prompt("glucose action comparison baseline 95, 30 min 155, 60 min 147")
+    page.wait_for_selector("#gtp-view:visible")
+    assert values() == ["+58.5", "+66.7", "+8.2"]
+    cmd("play")
+    page.wait_for_function("document.querySelector('#gtp-clock').valueAsNumber>60")
+    page.keyboard.press("Escape")
+    assert page.is_hidden("#gtp-view") and page.evaluate(diag) == before
+
+
 def test_urine_collection_reveals_bounds_and_preserves_body(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

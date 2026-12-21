@@ -265,6 +265,30 @@
       },
       initial.readings,
     );
+    let transfer = null,
+      priorState = null;
+    function compare() {
+      const source = update.source();
+      if (!source || transfer || mode !== 'update') return;
+      stop();
+      const scroll = node.scrollTop;
+      q('.t75-grid').hidden = q('.t75-top').hidden = true;
+      const study = node.ownerDocument.createElement('section');
+      study.id = 'gtp-view';
+      study.setAttribute('aria-label', t('관측으로 다른 행동 비교', 'Transfer across actions'));
+      node.appendChild(study);
+      node.scrollTop = 0;
+      transfer = S.TransferLab.create(study, t, source, priorState, (state) => {
+        priorState = state;
+        transfer.dispose();
+        transfer = null;
+        study.remove();
+        q('.t75-grid').hidden = q('.t75-top').hidden = false;
+        node.scrollTop = scroll;
+        q('[data-t75="transfer"]').focus({ preventScroll: true });
+      });
+      q('[data-gtp="edit"]').focus({ preventScroll: true });
+    }
     const ranges = ['meal', 'bike', 'duration', 'lead', 'scale'];
     const currentInput = () =>
       usingBody ? captured : C.manual(val('meal'), val('bike'), val('duration'), val('lead'));
@@ -424,6 +448,7 @@
       inspect(m);
     }
     on(node, 'input', (e) => {
+      if (transfer) return;
       const target = e.target;
       if (target === id('minute')) {
         stop();
@@ -440,6 +465,7 @@
       const target = e.target.closest('[data-t75]');
       if (!target || target.disabled) return;
       const name = target.dataset.t75;
+      if (name === 'transfer') return compare();
       if (name === 'back') return back();
       if (name === 'play') return toggle();
       if (name === 'jump') {
@@ -482,9 +508,11 @@
     setVisit(initial.visit || 'BR');
     playState();
     render();
+    if (initial.transfer) compare();
     return {
-      records: () => (mode === 'update' ? update.records() : C.records(r)),
+      records: () => (transfer ? transfer.records() : mode === 'update' ? update.records() : C.records(r)),
       dispose() {
+        transfer?.dispose();
         clearInterval(timer);
         abort.abort();
       },

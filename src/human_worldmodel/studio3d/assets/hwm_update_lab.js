@@ -24,6 +24,7 @@
   }
   function settings(t) {
     return `<div id="gup-settings" hidden>
+   <button type="button" data-t75="transfer">${V.icon('pair', 17)}<span>${t('다른 행동으로 3D 비교', 'Compare actions in 3D')}</span>${V.icon('right', 15)}</button>
    <label>${t('학습 대상', 'Training targets')}<select id="gup-method">
     <option value="joint">${t('혈당과 유입 속도', 'Glucose + rate')}</option>
     <option value="glucose">${t('혈당만', 'Glucose only')}</option>
@@ -297,6 +298,7 @@
           ? t('같은 분에는 관측을 하나만 넣어 주세요.', 'Use a different minute for each reading.')
           : '';
       q('[data-w="transit-export"]').disabled = error;
+      q('[data-t75="transfer"]').disabled = error;
       for (const el of targets()) el.hidden = error;
       if (error) {
         for (const el of targets()) el.replaceChildren();
@@ -372,7 +374,7 @@
         view = test = null;
       }
     }
-    return { prepare, inspect, show, records: () => (view ? R.records(view) : null) };
+    return { prepare, inspect, show, source: () => view, records: () => (view ? R.records(view) : null) };
   }
   S.UpdateLab = Object.freeze({ editor, settings, more, mount });
 })(globalThis);

@@ -432,8 +432,17 @@
       node.scrollTop = 0;
       experiment = collection
         ? S.CollectionLab.create(node, l, ledger, m, dirty, back)
-        : S.TransitLab.create(node, l, current, m, { mode, visit, readings: opt?.readings }, back);
-      query(collection ? '[data-ucx="manual"]' : '[data-t75="' + mode + '"]').focus({ preventScroll: true });
+        : S.TransitLab.create(
+            node,
+            l,
+            current,
+            m,
+            { mode, visit, readings: opt?.readings, transfer: opt?.transfer },
+            back,
+          );
+      (
+        query('[data-gtp="edit"]') || query(collection ? '[data-ucx="manual"]' : '[data-t75="' + mode + '"]')
+      ).focus({ preventScroll: true });
     }
     function click(e) {
       const marker = e.target.closest('[data-pf-point]');
