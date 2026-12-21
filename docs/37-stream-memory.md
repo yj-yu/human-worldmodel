@@ -1,6 +1,6 @@
 # 37. 몸의 이력을 얼마나 오래 기억해야 할까
 
-[전신 데모](https://yj-yu.github.io/human-worldmodel/#world) · [연구 초안과 해설](38-memory-study.md) · [학습 계획](35-training-plan.md) · [행동 조합](36-action-composition.md) · [실험 설계](../tools/evidence/STREAM_PROTOCOL.md) · [결과와 재현](../tools/evidence/STREAM.md)
+[전신 데모](https://yj-yu.github.io/human-worldmodel/#world) · [개인 학습과 센서 복구](39-personal-replay.md) · [연구 초안과 해설](38-memory-study.md) · [학습 계획](35-training-plan.md) · [행동 조합](36-action-composition.md) · [실험 설계](../tools/evidence/STREAM_PROTOCOL.md) · [결과와 재현](../tools/evidence/STREAM.md)
 
 지금 막 도착한 혈당과 심박이 같아도, 그 사람에게 평소보다 높은 값인지 낮은 값인지는 다를 수 있다. **가장 최근 두 시간의 기록과 다음 행동은 고정하고 그 이전의 이력만 바꿔 본다.** 오래된 정보가 예측을 바꿀 수 있는지 화면에서 확인하고, 그렇게 바뀐 예측이 더 정확한지는 공개 자료로 따로 평가한다.
 

@@ -30112,3 +30112,83 @@ html[lang='ko'] .inspect-actions button {
   #mx-public .mx-stats > div { padding-inline: 5px; }
   #mx-public .mx-stats b { font-size: 14px; }
 }
+
+/* The earlier issue and the current forecast share a target clock. */
+#pp-memory #mx-recovery-options, #pp-memory #mx-personal-options {
+  border-color: #345668;
+  background: linear-gradient(120deg,#102d3e,#0c2233);
+}
+#mx-desk[data-purpose="recovery"] .mx-panel { background: #0a1c2b; }
+#pp-memory:has(#mx-recovery-options:not([hidden])) #mx-conditions { order: -1; }
+#pp-memory #mx-rules button, #pp-memory #mx-channel button { flex: 1; padding-inline: 4px; }
+#pp-memory :is(#mx-length-options,#mx-personal-options,#mx-recovery-options) label {
+  gap: 5px;
+  color: #98eede;
+  font-weight: 590;
+  flex-wrap: wrap;
+}
+#pp-memory :is(#mx-length-options,#mx-personal-options,#mx-recovery-options) select {
+  width: auto;
+  max-width: 100%;
+  min-width: 120px;
+  padding: 4px 7px;
+  height: 32px;
+  font-size: 13px;
+  font-weight: 440;
+}
+#pp-memory #mx-day-options { display: grid; gap: 6px; }
+#mx-day-options button { color: #a5ebff; border-color: #376079; background: #163348; }
+#mx-observed, #mx-policies { min-width: 0; }
+#pp-memory table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #b6cbdb;
+  line-height: 1.36;
+}
+#pp-memory table caption {
+  padding-block: 6px;
+  font-weight: 580;
+  text-align: left;
+  color: #e3f1ff;
+}
+#pp-memory table :is(td,th) { border-top: 1px solid #2b4659; text-align: right; padding: 4px 5px; }
+#pp-memory table th { font-weight: 480; }
+#pp-memory table th:first-child { text-align: left; }
+#pp-memory table td { font-size: 13px; font-weight: 570; }
+#pp-memory table thead th { color: #a3baca; font-size: 11px; }
+#pp-memory .mx-primary { color: #78efd2; background: #143d44; }
+#pp-memory .mx-secondary { color: #ffc380; background: #2a2c32; }
+#mx-desk #mx-ready.mx-warn { color: #ffc58d; }
+#mx-desk #mx-purpose button { min-height: 32px; padding-inline: 10px; }
+#mx-desk #mx-purpose { align-self: center; }
+#mx-desk #mx-purpose button[aria-pressed="true"] { box-shadow: 0 0 0 1px #28645f inset; }
+@media(max-width:1220px) {
+  #mx-desk #mx-purpose button { padding-inline: 6px; }
+}
+@media(max-width:1150px) and (min-width:911px), (max-width:700px) {
+  #mx-desk #mx-purpose { order: -1; width: 100%; margin-bottom: 2px; }
+  #mx-desk #mx-purpose button { flex: 1; }
+}
+@media(max-width:540px) {
+  #mx-desk #mx-purpose button { font-size: 12px; min-height: 34px; }
+  #pp-memory :is(#mx-length-options,#mx-personal-options,#mx-recovery-options) select {
+    font-size: 16px;
+    min-height: 36px;
+  }
+  #mx-desk:not([data-purpose="length"]) .mx-panel { min-height: 212px; }
+  #mx-desk #mx-ready { line-height: 1.45; }
+  #mx-public .pp-row { flex-wrap: wrap; }
+  #pp-memory table :is(td,th) { padding-block: 6px; }
+}
+
+#pp-lab #pp-memory table tbody :is(th,td) { color: inherit; }
+#pp-lab #mx-handoff { display: grid; gap: 6px; }
+#mx-desk #mx-itinerary { color: #9ed7ef; padding-top: 3px; }
+
+
+#pp-memory #mx-jump-label { display: grid; gap: 5px; color: #98eede; min-width: 0; }
+#pp-memory #mx-jump { max-width: 100%; width: 100%; text-overflow: ellipsis; }
+#pp-memory #mx-body-readout { color: #ffcc99; line-height: 1.55; }
+#pp-memory #mx-handoff { border-top: 1px solid #31485a; padding-top: 6px; }

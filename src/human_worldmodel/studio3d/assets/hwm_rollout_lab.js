@@ -851,7 +851,7 @@
       $('input').scrollIntoView({ block: 'center' });
     };
     const composition = S.CompositionLab.create(el, st.l, on, panelContext, openEdit, move);
-    const memory = S.StreamLab.create(el, st.l, on, abort.signal, panelContext, openEdit, move);
+    const memory = S.StreamLab.create(el, st.l, on, abort.signal, panelContext, openEdit, move, request.purpose);
     S.RolloutAudit.create(el, t, on);
     const replay = S.ReplayView.create(el, st.l, on, abort.signal, source, at, (snapshot, h) => {
       if (!snapshot && !learned) return;
@@ -885,7 +885,15 @@
       composition: composition.pair,
       memory() {
         if (!memory.canCompare() || !selected() || button('apply').disabled) return null;
-        return { preview: trial, tick: at + minute, key: 'glucose', source: request.source, sequence: true };
+        const tick = memory.targetTick();
+        // The 24 h practice clock may extend beyond the short intervention
+        // preview. Transfer the input plans only, then rerun the body models.
+        const expand = (run) => D.plan(run.person, run.events, 1440, run.start);
+        const preview =
+          tick > Math.min(trial.before.n, trial.after.n)
+            ? { ...trial, before: expand(trial.before), after: expand(trial.after) }
+            : trial;
+        return { preview, tick, key: 'glucose', source: request.source, sequence: true };
       },
       result() {
         if (button('apply').disabled || !selected()) return null;

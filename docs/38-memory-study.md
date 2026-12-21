@@ -1,6 +1,6 @@
 # 38. 오래 기억하는 모델은 어떤 정보를 이용했을까
 
-[영문 원고](https://yj-yu.github.io/human-worldmodel/research/memory.html) · [전신 데모](https://yj-yu.github.io/human-worldmodel/#world) · [기억 실험 조작법](37-stream-memory.md) · [월드 모델 학습 계획](35-training-plan.md)
+[영문 원고](https://yj-yu.github.io/human-worldmodel/research/memory.html) · [개인 학습과 센서 복구](39-personal-replay.md) · [전신 데모](https://yj-yu.github.io/human-worldmodel/#world) · [기억 실험 조작법](37-stream-memory.md) · [월드 모델 학습 계획](35-training-plan.md)
 
 아침 8시에 혈당계와 시계에서 마지막 측정값이 왔다. 그때 10시까지의 예측을 받았다. 9시가 됐는데도 두 센서가 조용하다. **9시 30분에 대한 예측을 다시 계산하면 더 나아질까?**
 

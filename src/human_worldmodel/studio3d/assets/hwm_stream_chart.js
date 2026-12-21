@@ -36,22 +36,31 @@
     const dash = k === 'window' ? '6 4' : k === 'reset' ? '2 5' : '';
     return `<path d="${d}" stroke="${colors[k]}" fill="none" stroke-width="${k === 'stream' ? 2.7 : k === 'window' ? 2 : 1.6}" ${dash ? 'stroke-dasharray="' + dash + '"' : ''}/>`;
   }
-  function chart({ record, predictions, actual, reset }, k, minute, w0, h0) {
+  function chart({ record, predictions, actual, reset, bridge }, k, minute, w0, h0) {
     const w = Math.max(205, Math.round(w0)),
       h = Math.max(115, Math.round(h0));
     const left = 36,
       right = w - 12,
       top = 11,
       bottom = h - 21;
-    const mid = left + (right - left) * 0.42;
-    const x = (i) => mid + (i * (i < 0 ? mid - left : right - mid)) / 24;
+    const steps = predictions.stream.length;
+    const mid = left + (right - left) * (bridge ? 0.55 : 0.42);
+    const x = (i) => mid + i * (i < 0 ? (mid - left) / 24 : (right - mid) / steps);
     const past = record.series.slice(-24).map((z, i) => [i - 23, z[k]]);
     const paths = { past };
     const last = past.at(-1);
     for (const key of [...(reset ? ['reset'] : []), 'stream', 'window']) {
       paths[key] = [last, ...predictions[key].map((z, i) => [i + 1, z[k]])];
     }
-    if (actual) paths.actual = actual.map((z, i) => [i + 1, z[k]]);
+    // A saved prediction starts at A, an hour to the left of the new origin.
+    // At T it joins its own trajectory, never the observed value at T.
+    let archived = '';
+    if (bridge) {
+      paths.window[0] = [0, bridge.at(-1)[k]];
+      const complete = [past[11], ...bridge.map((z, i) => [i - 11, z[k]])];
+      paths.bridge = complete;
+    }
+    if (actual) paths.actual = actual.slice(0, steps).map((z, i) => [i + 1, z[k]]);
     const levels = Object.values(paths)
       .flat()
       .map((z) => z[1])
@@ -72,12 +81,19 @@
         );
       })
       .join('');
-    const axis = (w >= 442 ? [-24, -12, 0, 6, 12, 18, 24] : [-24, 0, 12, 24])
+    const marks = bridge
+      ? w >= 405
+        ? [-24, -18, -12, -6, 0, 6, 12]
+        : [-24, -12, 0, 6, 12]
+      : w >= 442
+        ? [-24, -12, 0, 6, 12, 18, 24]
+        : [-24, 0, 12, 24];
+    const axis = marks
       .map((i) =>
         label(
           x(i),
           i > 0 ? '+' + i * 5 : i < 0 ? '−' + -i * 5 : '0',
-          i === 24 ? 'end' : i === -24 ? 'start' : 'middle',
+          i === steps ? 'end' : i === -24 ? 'start' : 'middle',
         ),
       )
       .join('');
@@ -88,6 +104,13 @@
         ? ''
         : `<path d="M${x(-12)} 6H${x(-record.restore)}V${bottom}H${x(-12)}Z" fill="#d7975a" opacity=".16"/>`;
     const cursor = `<path d="M${x(focus)} 4V${bottom}" stroke="#e0f1ff" opacity=".5"/>`;
+    if (bridge) {
+      archived =
+        `<path d="M${x(-12)} 6V${bottom}" stroke="#ffb973" stroke-dasharray="3 4" opacity=".65"/>` +
+        line(paths.bridge, x, y, 'window') +
+        dot(-12, past[11][1], colors.window, 3.2, '#0b1a2b');
+      delete paths.bridge;
+    }
     const lines = Object.entries(paths)
       .map(([name, a]) => {
         if (name === 'actual')
@@ -105,7 +128,7 @@
     const markers = [...(reset ? ['reset'] : []), 'stream', 'window']
       .map((name) => dot(focus, paths[name][focus][1], colors[name], name === 'stream' ? 5.4 : 3.5, '#0b1a2b'))
       .join('');
-    return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true" data-start="${mid}" data-end="${right}" font-size="11" stroke-linecap="round" stroke-linejoin="round">${grid}${axis}${gap}${shade}${cursor}${lines}${markers}</svg>`;
+    return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true" data-start="${mid}" data-end="${right}" font-size="11" stroke-linecap="round" stroke-linejoin="round">${grid}${axis}${gap}${shade}${archived}${cursor}${lines}${markers}</svg>`;
   }
   S.StreamChart = Object.freeze({ colors, num, chart });
 })(globalThis.HWMStudio);

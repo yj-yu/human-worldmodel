@@ -1058,6 +1058,10 @@
     return { ...p, view: 'sensor-lab', focus: 'glucose', panel: { baseline, points, explicit: !!cleaned } };
   }
 
+  const revisionForecast =
+    /^(?:예측\s*갱신(?:\s*비교)?|센서\s*(?:복구|재연결)(?:\s*실험)?|forecast revisions?|sensor recovery)(?:[,:.!? ]+|$)/iu;
+  const personalForecast =
+    /^(?:개인(?:별)?\s*(?:예측\s*)?(?:보정|학습)(?:\s*비교)?|personal (?:learning|correction|forecast))(?:[,:.!? ]+|$)/iu;
   const memoryForecast =
     /^(?:기억\s*예측|장기\s*기억\s*(?:실험|예측)|연속\s*상태\s*예측|memory forecast|stream forecast)(?:[,:.!? ]+|$)/iu;
   const combine =
@@ -1067,6 +1071,8 @@
   function rolloutRequest(input) {
     if (typeof input !== 'string' || input.length > MAX_LENGTH) return null;
     const raw = input.normalize('NFKC').trim();
+    for (const prefix of [revisionForecast, personalForecast])
+      if (prefix.test(raw)) return raw.replace(prefix, '').trim();
     if (memoryForecast.test(raw)) return raw.replace(memoryForecast, '').trim();
     if (combine.test(raw)) return raw.replace(combine, '').trim();
     if (/^(?:공동\s*|센서\s*)?학습\s*(?:모델|모형)(?:을|를)?\s*(?:열어\s*줘|보여\s*줘|열기)?[.?! ]*$/u.test(raw))
@@ -1288,11 +1294,14 @@
         events: [],
         assumptions: [],
         view: 'rollout-lab',
-        panel: memoryForecast.test(line)
-          ? { text: changes, memory: true }
-          : combine.test(line)
-            ? { text: changes, composition: true }
-            : { text: changes },
+        panel:
+          revisionForecast.test(line) || personalForecast.test(line)
+            ? { text: changes, memory: true, purpose: revisionForecast.test(line) ? 'recovery' : 'personal' }
+            : memoryForecast.test(line)
+              ? { text: changes, memory: true }
+              : combine.test(line)
+                ? { text: changes, composition: true }
+                : { text: changes },
         focus: 'glucose',
         keep: true,
       };

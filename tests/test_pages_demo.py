@@ -5557,3 +5557,123 @@ def test_memory_file_uses_arrival_times_and_can_forget_the_data_offline(staged_p
     page.wait_for_selector("#mx-plot-1 svg:visible")
     assert not page.is_visible("#mx-seek")
     assert page.input_value("#mx-hours") == "48"
+
+
+def _memory_rows(page):
+    with page.expect_download() as export:
+        page.click('[data-w="roll-mx-csv"]')
+    return list(csv.DictReader(io.StringIO(export.value.path().read_text())))
+
+
+def _memory_ready(page):
+    page.wait_for_selector('#mx-desk[aria-busy="false"]')
+    page.wait_for_selector("#mx-plot-0 svg:visible")
+
+
+def test_memory_reissue_holds_targets_and_keeps_real_gaps(staged_page):
+    page = _open_memory_panel(staged_page, "센서 복구")
+    assert page.get_attribute("#mx-desk", "data-purpose") == "recovery"
+    assert page.get_attribute("#mx-minute", "max") == "60"
+    assert "+120분 = 지금 +60분" in page.inner_text("#mx-ready")
+    muted = _memory_rows(page)
+    assert len(muted) == 12
+    for row in muted:
+        assert row["visibility"] == "none"
+        assert int(row["archive_min"]) + int(row["archive_lead_min"]) == int(row["target_min"])
+        assert int(row["reissue_min"]) + int(row["reissue_lead_min"]) == int(row["target_min"])
+        for k in ["glucose_mg_dl", "pulse_bpm"]:
+            assert row["stream_" + k] == row["prior_stream_" + k]
+            assert row["continue_" + k] == row["archive_" + k]
+    assert muted[-1]["restart_glucose_mg_dl"] != muted[-1]["archive_glucose_mg_dl"]
+    page.click("[data-mx-channel=glucose]")
+    _memory_ready(page)
+    assert "12/12" in page.inner_text("#mx-state") and "0/12" in page.inner_text("#mx-state")
+    for now, old in zip(_memory_rows(page), muted, strict=True):
+        assert now["visibility"] == "glucose"
+        assert now["archive_pulse_bpm"] == old["archive_pulse_bpm"]
+        assert now["prior_stream_glucose_mg_dl"] == old["prior_stream_glucose_mg_dl"]
+        assert now["stream_pulse_bpm"] != old["stream_pulse_bpm"]
+    page.select_option("#mx-method", "stream-prior_stream")
+    page.click("[data-mx-site=local]")
+    assert "13개 폴더" in page.inner_text("#mx-public")
+    page.select_option("#mx-hours", "2")
+    assert page.is_visible("#mx-status.mx-warn") and page.is_disabled("[data-w=roll-mx-csv]")
+    assert not page.locator("#mx-plot-0 svg").count()
+    # The final available issue is one hour back, with silence afterwards.
+    data = ["end_min,available_min,glucose_mg_dl,pulse_bpm"]
+    data.extend(f"{i},{i},112,76" for i in range(-355, -59, 5))
+    page.set_input_files("#mx-file", dict(name="end.csv", mimeType="text/csv", buffer="\n".join(data).encode()))
+    _memory_ready(page)
+    assert page.is_disabled('[data-mx-restore="0"]') and page.is_disabled("[data-mx-channel=glucose]")
+    assert "원본" in page.inner_text("#mx-gap") and "실험용" in page.inner_text("#mx-ready")
+    assert "08:45" in page.inner_text("#mx-stamp")
+    real = _memory_rows(page)
+    assert all(r["archive_pulse_bpm"] == r["continue_pulse_bpm"] for r in real)
+    page.click("[data-mx-purpose=length]")
+    _memory_ready(page)
+    assert "07:45" in page.inner_text("#mx-stamp")
+    page.select_option("#mx-reference", "summary")
+    _memory_ready(page)
+    assert "summary_glucose_mg_dl" in _memory_rows(page)[0]
+    page.uncheck("#mx-basic")
+    _memory_ready(page)
+    assert page.input_value("#mx-reference") == "window" and page.is_disabled("#mx-reference")
+
+
+def test_memory_personal_file_only_updates_when_targets_arrive(staged_page):
+    page = _open_memory_panel(staged_page, "personal learning")
+    data = ["end_min,available_min,glucose_mg_dl,pulse_bpm"]
+    for i in range(-355, 1, 5):
+        if i == -75:
+            data.extend(["-75,-75,122,", "-75,0,,99"])
+        else:
+            data.append(f"{i},{i},{100 + i % 13},{66 + i % 11}")
+    page.set_input_files("#mx-file", dict(name="log.csv", mimeType="text/csv", buffer="\n".join(data).encode()))
+    _memory_ready(page)
+    assert page.get_attribute("#mx-desk", "data-purpose") == "personal"
+    page.fill("#mx-minute", "15")
+    assert "학습 8건" in page.inner_text("#mx-state")
+    page.click("#mx-prev")
+    _memory_ready(page)
+    assert "학습 7건" in page.inner_text("#mx-state") and "학습 6건" in page.inner_text("#mx-state")
+    saved = _memory_rows(page)
+    assert len(saved) == 24 and saved[0]["base"] == "summary"
+    assert not any("actual" in k or "observ" in k for k in saved[0])
+    page.check("#mx-truth")
+    assert _memory_rows(page) == saved
+    page.select_option("#mx-base", "stream")
+    _memory_ready(page)
+    assert _memory_rows(page)[-1]["raw_glucose_mg_dl"] != saved[-1]["raw_glucose_mg_dl"]
+    page.fill("#mx-cut", "0")
+    _memory_ready(page)
+    assert "결과 대기" in page.inner_text("#mx-observed")
+    for row in _memory_rows(page):
+        assert row["linear_pulse_bpm"] == row["offset_pulse_bpm"] == row["raw_pulse_bpm"]
+    page.set_viewport_size({"width": 320, "height": 670})
+    page.wait_for_function("""() => ['#mx-desk','#pp-memory','#mx-observed','#mx-personal-options','#mx-purpose']
+      .map(s=>document.querySelector(s)).every(el=>el.clientWidth>20 && el.scrollWidth<=el.clientWidth+1)""")
+    page.keyboard.press("Escape")
+    page.fill("#w-prompt", "개인 보정")
+    page.press("#w-prompt", "Enter")
+    _memory_ready(page)
+    assert "CSV" not in page.inner_text("#mx-origin") and page.input_value("#mx-base") == "summary"
+
+
+def test_memory_day_transfers_only_the_schedule_and_exact_event_time(staged_page):
+    page = _open_memory_panel(staged_page, "개인 학습 초코파이 한상자 먹고 한시간뒤에 쉬를 할때")
+    assert "전신 모의 기록" in page.inner_text("#mx-origin")
+    assert "초코파이" in page.inner_text("#mx-itinerary") and "10:05" in page.inner_text("#mx-itinerary")
+    assert page.input_value("#w-position") == "45"
+    original = _memory_rows(page)
+    page.select_option("#mx-jump", index=1)
+    assert "300 g" in page.inner_text("#mx-body-readout")
+    page.select_option("#mx-jump", index=2)
+    assert "% w/v" in page.inner_text("#mx-body-readout")
+    assert "10:05" in page.inner_text("#mx-transfer") and "12:00" in page.inner_text("#mx-clock")
+    assert _memory_rows(page) == original
+    page.click("[data-w=roll-mx-pair]")
+    page.wait_for_selector("#w-sequence:visible")
+    assert page.input_value("#w-position") == "125"
+    state = page.evaluate("__HWM_STUDIO_API__.world.diagnostics()")
+    assert state["paired"] and not state["shaderErrors"]
+    assert "초코파이" in page.inner_text("#w-events")
