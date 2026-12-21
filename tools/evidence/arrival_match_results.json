@@ -1,0 +1,3006 @@
+{
+  "estimates": {
+    "both": {
+      "D": {
+        "device": {
+          "dd": {
+            "change": {
+              "max": -2.17122425,
+              "mean": -9.02315374,
+              "min": -11.33220313,
+              "sd": 2.5577469
+            },
+            "mae": {
+              "common": {
+                "estimate": 37.08961654,
+                "lower": 27.1633977,
+                "upper": 48.07409992
+              },
+              "donor": {
+                "estimate": 37.2023418,
+                "lower": 27.29962834,
+                "upper": 48.19216606
+              },
+              "history": {
+                "estimate": 42.17787019,
+                "lower": 31.44690004,
+                "upper": 53.77767382
+              },
+              "matched": {
+                "estimate": 37.59807479,
+                "lower": 27.38028055,
+                "upper": 48.73187804
+              },
+              "site_history": {
+                "estimate": 33.04603683,
+                "lower": 25.04489037,
+                "upper": 42.66135129
+              },
+              "site_matched": {
+                "estimate": 34.11580311,
+                "lower": 25.62198567,
+                "upper": 44.21114647
+              },
+              "site_only": {
+                "estimate": 33.22096774,
+                "lower": 25.33093653,
+                "upper": 42.79812737
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.50845825,
+                "lower": -0.06356096,
+                "upper": 1.15746834
+              },
+              "donor": {
+                "estimate": 0.39573299,
+                "lower": -0.13872288,
+                "upper": 1.06543632
+              },
+              "history": {
+                "estimate": -4.5797954,
+                "lower": -7.21665046,
+                "upper": -1.69358696
+              },
+              "site_history": {
+                "estimate": 4.55203796,
+                "lower": -2.10134557,
+                "upper": 13.34158017
+              },
+              "site_matched": {
+                "estimate": 3.48227168,
+                "lower": -3.09324771,
+                "upper": 12.22965665
+              },
+              "site_only": {
+                "estimate": 4.37710705,
+                "lower": -2.84951158,
+                "upper": 13.55706523
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 2.55121481,
+              "lower": 1.53497212,
+              "upper": 3.62628591
+            }
+          },
+          "dl": {
+            "change": {
+              "max": -2.17122425,
+              "mean": -9.02315374,
+              "min": -11.33220313,
+              "sd": 2.5577469
+            },
+            "mae": {
+              "common": {
+                "estimate": 32.26449445,
+                "lower": 23.05873103,
+                "upper": 42.28530699
+              },
+              "donor": {
+                "estimate": 32.36570483,
+                "lower": 23.16340561,
+                "upper": 42.39879255
+              },
+              "history": {
+                "estimate": 38.98993012,
+                "lower": 28.96269355,
+                "upper": 49.37193854
+              },
+              "matched": {
+                "estimate": 32.56925064,
+                "lower": 23.19892349,
+                "upper": 42.65781584
+              },
+              "site_history": {
+                "estimate": 26.56900676,
+                "lower": 20.77419281,
+                "upper": 33.31050005
+              },
+              "site_matched": {
+                "estimate": 27.52864315,
+                "lower": 21.42462828,
+                "upper": 34.62052304
+              },
+              "site_only": {
+                "estimate": 26.87231183,
+                "lower": 21.76216627,
+                "upper": 32.63465556
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.30475619,
+                "lower": -0.14114642,
+                "upper": 0.87183201
+              },
+              "donor": {
+                "estimate": 0.20354581,
+                "lower": -0.21891815,
+                "upper": 0.72907281
+              },
+              "history": {
+                "estimate": -6.42067948,
+                "lower": -8.32880277,
+                "upper": -4.3074521
+              },
+              "site_history": {
+                "estimate": 6.00024389,
+                "lower": -1.64117354,
+                "upper": 16.30500241
+              },
+              "site_matched": {
+                "estimate": 5.04060749,
+                "lower": -2.48228755,
+                "upper": 15.16258719
+              },
+              "site_only": {
+                "estimate": 5.69693881,
+                "lower": -2.07181343,
+                "upper": 16.20454506
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 2.55121481,
+              "lower": 1.53497212,
+              "upper": 3.62628591
+            }
+          },
+          "ld": {
+            "change": {
+              "max": -4.43063183,
+              "mean": -8.56106208,
+              "min": -11.02605251,
+              "sd": 1.78196194
+            },
+            "mae": {
+              "common": {
+                "estimate": 37.79631074,
+                "lower": 28.43177773,
+                "upper": 48.0314267
+              },
+              "donor": {
+                "estimate": 37.80867754,
+                "lower": 28.44209875,
+                "upper": 48.04526122
+              },
+              "history": {
+                "estimate": 42.5028739,
+                "lower": 32.16852267,
+                "upper": 53.68471173
+              },
+              "matched": {
+                "estimate": 37.78136555,
+                "lower": 28.46375392,
+                "upper": 48.0723434
+              },
+              "site_history": {
+                "estimate": 33.27481546,
+                "lower": 25.32187625,
+                "upper": 42.45930855
+              },
+              "site_matched": {
+                "estimate": 33.05689999,
+                "lower": 25.03922786,
+                "upper": 42.44157751
+              },
+              "site_only": {
+                "estimate": 33.22096774,
+                "lower": 25.33093653,
+                "upper": 42.79812737
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": -0.01494519,
+                "lower": -0.65404575,
+                "upper": 0.54362382
+              },
+              "donor": {
+                "estimate": -0.02731199,
+                "lower": -0.66448249,
+                "upper": 0.52414149
+              },
+              "history": {
+                "estimate": -4.72150836,
+                "lower": -7.08704092,
+                "upper": -2.12453554
+              },
+              "site_history": {
+                "estimate": 4.50655008,
+                "lower": -1.9278305,
+                "upper": 12.85970416
+              },
+              "site_matched": {
+                "estimate": 4.72446556,
+                "lower": -1.70792539,
+                "upper": 12.76131628
+              },
+              "site_only": {
+                "estimate": 4.5603978,
+                "lower": -2.33643272,
+                "upper": 13.12029559
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 2.03711606,
+              "lower": 1.571916,
+              "upper": 2.49649967
+            }
+          },
+          "ll": {
+            "change": {
+              "max": -4.43063183,
+              "mean": -8.56106208,
+              "min": -11.02605251,
+              "sd": 1.78196194
+            },
+            "mae": {
+              "common": {
+                "estimate": 32.30907184,
+                "lower": 23.4377496,
+                "upper": 41.60939392
+              },
+              "donor": {
+                "estimate": 32.3410018,
+                "lower": 23.50188519,
+                "upper": 41.62305707
+              },
+              "history": {
+                "estimate": 38.58022303,
+                "lower": 28.60924879,
+                "upper": 48.81986599
+              },
+              "matched": {
+                "estimate": 32.00568608,
+                "lower": 23.02915338,
+                "upper": 41.40616132
+              },
+              "site_history": {
+                "estimate": 27.07088857,
+                "lower": 21.57908134,
+                "upper": 33.05103286
+              },
+              "site_matched": {
+                "estimate": 26.52970816,
+                "lower": 21.14883891,
+                "upper": 32.49872002
+              },
+              "site_only": {
+                "estimate": 26.87231183,
+                "lower": 21.76216627,
+                "upper": 32.63465556
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": -0.30338576,
+                "lower": -0.88738777,
+                "upper": 0.1594623
+              },
+              "donor": {
+                "estimate": -0.33531572,
+                "lower": -0.92854887,
+                "upper": 0.13970453
+              },
+              "history": {
+                "estimate": -6.57453694,
+                "lower": -8.29120025,
+                "upper": -4.57571007
+              },
+              "site_history": {
+                "estimate": 4.93479751,
+                "lower": -2.46062722,
+                "upper": 15.406377
+              },
+              "site_matched": {
+                "estimate": 5.47597792,
+                "lower": -1.98504301,
+                "upper": 15.63264945
+              },
+              "site_only": {
+                "estimate": 5.13337426,
+                "lower": -2.45810206,
+                "upper": 15.20983423
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 2.03711606,
+              "lower": 1.571916,
+              "upper": 2.49649967
+            }
+          },
+          "same": {
+            "change": {
+              "max": -3.58170239,
+              "mean": -8.79210791,
+              "min": -10.58504733,
+              "sd": 1.71475603
+            },
+            "mae": {
+              "common": {
+                "estimate": 34.69934419,
+                "lower": 25.55555384,
+                "upper": 44.56208675
+              },
+              "donor": {
+                "estimate": 34.7716718,
+                "lower": 25.61898445,
+                "upper": 44.6085407
+              },
+              "history": {
+                "estimate": 40.37904661,
+                "lower": 30.37107938,
+                "upper": 51.00873602
+              },
+              "matched": {
+                "estimate": 34.80188044,
+                "lower": 25.5034749,
+                "upper": 44.82444786
+              },
+              "site_history": {
+                "estimate": 30.0584627,
+                "lower": 24.0579221,
+                "upper": 36.86025691
+              },
+              "site_matched": {
+                "estimate": 30.32275564,
+                "lower": 24.16183086,
+                "upper": 37.41903581
+              },
+              "site_only": {
+                "estimate": 30.04663978,
+                "lower": 24.277246,
+                "upper": 36.67530004
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.10253625,
+                "lower": -0.32781776,
+                "upper": 0.48873915
+              },
+              "donor": {
+                "estimate": 0.03020864,
+                "lower": -0.39834596,
+                "upper": 0.4330505
+              },
+              "history": {
+                "estimate": -5.57716617,
+                "lower": -7.31055843,
+                "upper": -3.65161505
+              },
+              "site_history": {
+                "estimate": 4.74341774,
+                "lower": -1.87476997,
+                "upper": 13.82370557
+              },
+              "site_matched": {
+                "estimate": 4.4791248,
+                "lower": -2.08526619,
+                "upper": 13.38286135
+              },
+              "site_only": {
+                "estimate": 4.75524065,
+                "lower": -2.05459642,
+                "upper": 13.69449099
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 2.29416544,
+              "lower": 1.65901959,
+              "upper": 2.96915013
+            }
+          },
+          "switch": {
+            "change": {
+              "max": -3.58170239,
+              "mean": -8.79210791,
+              "min": -10.58504733,
+              "sd": 1.71475603
+            },
+            "mae": {
+              "common": {
+                "estimate": 35.03040259,
+                "lower": 26.01706181,
+                "upper": 44.70171901
+              },
+              "donor": {
+                "estimate": 35.08719118,
+                "lower": 26.04833505,
+                "upper": 44.7540005
+              },
+              "history": {
+                "estimate": 40.74640201,
+                "lower": 30.94749569,
+                "upper": 51.15856834
+              },
+              "matched": {
+                "estimate": 35.17530809,
+                "lower": 26.12822216,
+                "upper": 44.95621046
+              },
+              "site_history": {
+                "estimate": 29.92191111,
+                "lower": 23.92954176,
+                "upper": 36.76343546
+              },
+              "site_matched": {
+                "estimate": 30.29277157,
+                "lower": 24.0978294,
+                "upper": 37.38626937
+              },
+              "site_only": {
+                "estimate": 30.04663978,
+                "lower": 24.277246,
+                "upper": 36.67530004
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.1449055,
+                "lower": -0.20461511,
+                "upper": 0.50842019
+              },
+              "donor": {
+                "estimate": 0.08811691,
+                "lower": -0.26348305,
+                "upper": 0.43567077
+              },
+              "history": {
+                "estimate": -5.57109392,
+                "lower": -7.19269321,
+                "upper": -3.82826144
+              },
+              "site_history": {
+                "estimate": 5.25339698,
+                "lower": -1.09974564,
+                "upper": 13.93632516
+              },
+              "site_matched": {
+                "estimate": 4.88253652,
+                "lower": -1.34594744,
+                "upper": 13.40333266
+              },
+              "site_only": {
+                "estimate": 5.12866831,
+                "lower": -1.3919056,
+                "upper": 13.83014227
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 2.29416544,
+              "lower": 1.65901959,
+              "upper": 2.96915013
+            }
+          }
+        },
+        "discarded": 0,
+        "people": 32
+      }
+    },
+    "guard": {
+      "B": {
+        "device": {
+          "dd": {
+            "change": {
+              "max": -0.11689007,
+              "mean": -4.88737337,
+              "min": -7.66080924,
+              "sd": 1.86670828
+            },
+            "mae": {
+              "common": {
+                "estimate": 27.08727641,
+                "lower": 18.56222732,
+                "upper": 36.50399442
+              },
+              "donor": {
+                "estimate": 27.12699011,
+                "lower": 18.5997682,
+                "upper": 36.52232306
+              },
+              "history": {
+                "estimate": 29.9597661,
+                "lower": 21.25186191,
+                "upper": 39.6383296
+              },
+              "matched": {
+                "estimate": 27.2327962,
+                "lower": 18.59202148,
+                "upper": 36.84916847
+              },
+              "site_history": {
+                "estimate": 24.4801287,
+                "lower": 16.45883417,
+                "upper": 34.64070943
+              },
+              "site_matched": {
+                "estimate": 24.93212964,
+                "lower": 16.87017174,
+                "upper": 35.10369887
+              },
+              "site_only": {
+                "estimate": 25.10100806,
+                "lower": 16.54709738,
+                "upper": 35.20430102
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.14551979,
+                "lower": -0.58138366,
+                "upper": 0.76272011
+              },
+              "donor": {
+                "estimate": 0.10580609,
+                "lower": -0.6175542,
+                "upper": 0.73053195
+              },
+              "history": {
+                "estimate": -2.7269699,
+                "lower": -4.14625886,
+                "upper": -1.15196542
+              },
+              "site_history": {
+                "estimate": 2.7526675,
+                "lower": -1.70509997,
+                "upper": 6.7090499
+              },
+              "site_matched": {
+                "estimate": 2.30066655,
+                "lower": -2.10688147,
+                "upper": 6.34092032
+              },
+              "site_only": {
+                "estimate": 2.13178813,
+                "lower": -3.7689656,
+                "upper": 6.82415248
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 2.01623513,
+              "lower": 1.37041188,
+              "upper": 2.67361117
+            }
+          },
+          "dl": {
+            "change": {
+              "max": -0.11689007,
+              "mean": -4.88737337,
+              "min": -7.66080924,
+              "sd": 1.86670828
+            },
+            "mae": {
+              "common": {
+                "estimate": 23.37968151,
+                "lower": 17.46896659,
+                "upper": 30.00393857
+              },
+              "donor": {
+                "estimate": 23.40925235,
+                "lower": 17.51532105,
+                "upper": 30.00746292
+              },
+              "history": {
+                "estimate": 26.04258025,
+                "lower": 19.53784212,
+                "upper": 33.04731759
+              },
+              "matched": {
+                "estimate": 23.4512268,
+                "lower": 17.34630914,
+                "upper": 30.32267526
+              },
+              "site_history": {
+                "estimate": 19.99994543,
+                "lower": 14.61976891,
+                "upper": 27.61207661
+              },
+              "site_matched": {
+                "estimate": 20.12236561,
+                "lower": 14.62349627,
+                "upper": 27.96574199
+              },
+              "site_only": {
+                "estimate": 19.41922043,
+                "lower": 13.82621849,
+                "upper": 27.36861302
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.07154529,
+                "lower": -0.65906365,
+                "upper": 0.70541238
+              },
+              "donor": {
+                "estimate": 0.04197446,
+                "lower": -0.70171567,
+                "upper": 0.68034411
+              },
+              "history": {
+                "estimate": -2.59135344,
+                "lower": -4.05033928,
+                "upper": -0.90970764
+              },
+              "site_history": {
+                "estimate": 3.45128138,
+                "lower": -1.14351616,
+                "upper": 8.65544276
+              },
+              "site_matched": {
+                "estimate": 3.3288612,
+                "lower": -1.16825846,
+                "upper": 8.64604372
+              },
+              "site_only": {
+                "estimate": 4.03200637,
+                "lower": -2.17663877,
+                "upper": 10.23121187
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 2.01623513,
+              "lower": 1.37041188,
+              "upper": 2.67361117
+            }
+          },
+          "ld": {
+            "change": {
+              "max": -0.44655055,
+              "mean": -4.3723128,
+              "min": -6.95367211,
+              "sd": 1.80489096
+            },
+            "mae": {
+              "common": {
+                "estimate": 26.65290748,
+                "lower": 17.59361992,
+                "upper": 36.68925815
+              },
+              "donor": {
+                "estimate": 26.71270297,
+                "lower": 17.68422704,
+                "upper": 36.74748601
+              },
+              "history": {
+                "estimate": 29.69411871,
+                "lower": 20.49018708,
+                "upper": 39.82160849
+              },
+              "matched": {
+                "estimate": 27.12474016,
+                "lower": 17.9861472,
+                "upper": 37.1672565
+              },
+              "site_history": {
+                "estimate": 24.15396311,
+                "lower": 15.57306461,
+                "upper": 34.94468336
+              },
+              "site_matched": {
+                "estimate": 24.78947644,
+                "lower": 16.16327096,
+                "upper": 35.39221723
+              },
+              "site_only": {
+                "estimate": 25.10100806,
+                "lower": 16.54709738,
+                "upper": 35.20430102
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.47183268,
+                "lower": -0.00998138,
+                "upper": 1.0052901
+              },
+              "donor": {
+                "estimate": 0.41203719,
+                "lower": -0.05220327,
+                "upper": 0.92064931
+              },
+              "history": {
+                "estimate": -2.56937856,
+                "lower": -3.74416712,
+                "upper": -1.21019345
+              },
+              "site_history": {
+                "estimate": 2.97077705,
+                "lower": -1.74792984,
+                "upper": 6.14502245
+              },
+              "site_matched": {
+                "estimate": 2.33526372,
+                "lower": -2.23632136,
+                "upper": 5.71456353
+              },
+              "site_only": {
+                "estimate": 2.02373209,
+                "lower": -4.52751921,
+                "upper": 7.38362404
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 2.07672259,
+              "lower": 1.63832933,
+              "upper": 2.52644917
+            }
+          },
+          "ll": {
+            "change": {
+              "max": -0.44655055,
+              "mean": -4.3723128,
+              "min": -6.95367211,
+              "sd": 1.80489096
+            },
+            "mae": {
+              "common": {
+                "estimate": 23.5497178,
+                "lower": 17.07473087,
+                "upper": 30.56230918
+              },
+              "donor": {
+                "estimate": 23.55626173,
+                "lower": 17.08443015,
+                "upper": 30.56247188
+              },
+              "history": {
+                "estimate": 26.13010136,
+                "lower": 19.22605111,
+                "upper": 33.45340911
+              },
+              "matched": {
+                "estimate": 23.36052211,
+                "lower": 16.65884675,
+                "upper": 30.66591425
+              },
+              "site_history": {
+                "estimate": 20.60697884,
+                "lower": 15.16288874,
+                "upper": 27.85663421
+              },
+              "site_matched": {
+                "estimate": 20.74693396,
+                "lower": 15.18785907,
+                "upper": 28.12956943
+              },
+              "site_only": {
+                "estimate": 19.41922043,
+                "lower": 13.82621849,
+                "upper": 27.36861302
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": -0.1891957,
+                "lower": -0.84330877,
+                "upper": 0.43886462
+              },
+              "donor": {
+                "estimate": -0.19573962,
+                "lower": -0.85379177,
+                "upper": 0.42879026
+              },
+              "history": {
+                "estimate": -2.76957925,
+                "lower": -3.99703921,
+                "upper": -1.38624493
+              },
+              "site_history": {
+                "estimate": 2.75354327,
+                "lower": -1.38485749,
+                "upper": 8.10733326
+              },
+              "site_matched": {
+                "estimate": 2.61358815,
+                "lower": -1.38532376,
+                "upper": 7.98744317
+              },
+              "site_only": {
+                "estimate": 3.94130168,
+                "lower": -2.6946726,
+                "upper": 10.77138344
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 2.07672259,
+              "lower": 1.63832933,
+              "upper": 2.52644917
+            }
+          },
+          "same": {
+            "change": {
+              "max": -0.47045127,
+              "mean": -4.62984308,
+              "min": -7.30724067,
+              "sd": 1.70680373
+            },
+            "mae": {
+              "common": {
+                "estimate": 25.31849711,
+                "lower": 18.05077552,
+                "upper": 33.40228628
+              },
+              "donor": {
+                "estimate": 25.34162592,
+                "lower": 18.08986003,
+                "upper": 33.41230226
+              },
+              "history": {
+                "estimate": 28.04493373,
+                "lower": 20.65350134,
+                "upper": 36.24630995
+              },
+              "matched": {
+                "estimate": 25.29665915,
+                "lower": 17.90723869,
+                "upper": 33.48311192
+              },
+              "site_history": {
+                "estimate": 22.54355377,
+                "lower": 16.09125275,
+                "upper": 30.73773581
+              },
+              "site_matched": {
+                "estimate": 22.8395318,
+                "lower": 16.35205619,
+                "upper": 31.18586499
+              },
+              "site_only": {
+                "estimate": 22.26011425,
+                "lower": 15.82566589,
+                "upper": 30.82330192
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": -0.02183795,
+                "lower": -0.49179336,
+                "upper": 0.48731187
+              },
+              "donor": {
+                "estimate": -0.04496677,
+                "lower": -0.5174988,
+                "upper": 0.46445564
+              },
+              "history": {
+                "estimate": -2.74827458,
+                "lower": -3.86248392,
+                "upper": -1.48573542
+              },
+              "site_history": {
+                "estimate": 2.75310539,
+                "lower": -0.72180871,
+                "upper": 6.19370189
+              },
+              "site_matched": {
+                "estimate": 2.45712735,
+                "lower": -1.15337744,
+                "upper": 5.98101129
+              },
+              "site_only": {
+                "estimate": 3.0365449,
+                "lower": -2.52594869,
+                "upper": 8.02676679
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 2.04647886,
+              "lower": 1.53967009,
+              "upper": 2.54036189
+            }
+          },
+          "switch": {
+            "change": {
+              "max": -0.47045127,
+              "mean": -4.62984308,
+              "min": -7.30724067,
+              "sd": 1.70680373
+            },
+            "mae": {
+              "common": {
+                "estimate": 25.0162945,
+                "lower": 17.84059797,
+                "upper": 33.03035642
+              },
+              "donor": {
+                "estimate": 25.06097766,
+                "lower": 17.92351365,
+                "upper": 33.05839829
+              },
+              "history": {
+                "estimate": 27.86834948,
+                "lower": 20.45291765,
+                "upper": 36.12099416
+              },
+              "matched": {
+                "estimate": 25.28798348,
+                "lower": 18.03883883,
+                "upper": 33.41430707
+              },
+              "site_history": {
+                "estimate": 22.07695427,
+                "lower": 15.61761442,
+                "upper": 30.63997553
+              },
+              "site_matched": {
+                "estimate": 22.45592102,
+                "lower": 15.88795649,
+                "upper": 31.08982038
+              },
+              "site_only": {
+                "estimate": 22.26011425,
+                "lower": 15.82566589,
+                "upper": 30.82330192
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.27168899,
+                "lower": -0.19847811,
+                "upper": 0.74937753
+              },
+              "donor": {
+                "estimate": 0.22700582,
+                "lower": -0.24080612,
+                "upper": 0.69561584
+              },
+              "history": {
+                "estimate": -2.580366,
+                "lower": -3.75085824,
+                "upper": -1.27388061
+              },
+              "site_history": {
+                "estimate": 3.21102922,
+                "lower": -0.47627069,
+                "upper": 6.11648247
+              },
+              "site_matched": {
+                "estimate": 2.83206246,
+                "lower": -0.85754352,
+                "upper": 5.92246296
+              },
+              "site_only": {
+                "estimate": 3.02786923,
+                "lower": -2.61324038,
+                "upper": 7.88410911
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 2.04647886,
+              "lower": 1.53967009,
+              "upper": 2.54036189
+            }
+          }
+        },
+        "discarded": 0,
+        "people": 32
+      },
+      "C": {
+        "device": {
+          "dd": {
+            "change": {
+              "max": 0.15271636,
+              "mean": -3.93570057,
+              "min": -5.50640028,
+              "sd": 1.52927117
+            },
+            "mae": {
+              "common": {
+                "estimate": 29.38844264,
+                "lower": 20.14012317,
+                "upper": 40.07202411
+              },
+              "donor": {
+                "estimate": 29.42792358,
+                "lower": 20.19672463,
+                "upper": 40.10739432
+              },
+              "history": {
+                "estimate": 30.5721447,
+                "lower": 21.1847093,
+                "upper": 41.2258119
+              },
+              "matched": {
+                "estimate": 29.63761053,
+                "lower": 20.21614264,
+                "upper": 40.43271615
+              },
+              "site_history": {
+                "estimate": 30.05023455,
+                "lower": 21.08964383,
+                "upper": 42.66504755
+              },
+              "site_matched": {
+                "estimate": 30.57715438,
+                "lower": 21.43571841,
+                "upper": 43.12648817
+              },
+              "site_only": {
+                "estimate": 33.30221774,
+                "lower": 23.197519,
+                "upper": 46.80424906
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.24916789,
+                "lower": -0.30644577,
+                "upper": 0.75997266
+              },
+              "donor": {
+                "estimate": 0.20968695,
+                "lower": -0.34576547,
+                "upper": 0.721244
+              },
+              "history": {
+                "estimate": -0.93453417,
+                "lower": -2.26515021,
+                "upper": 0.51337433
+              },
+              "site_history": {
+                "estimate": -0.41262402,
+                "lower": -3.8160805,
+                "upper": 3.36532568
+              },
+              "site_matched": {
+                "estimate": -0.93954385,
+                "lower": -4.21565825,
+                "upper": 2.96292749
+              },
+              "site_only": {
+                "estimate": -3.66460721,
+                "lower": -9.67341104,
+                "upper": 1.23539788
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 1.55108964,
+              "lower": 0.95440799,
+              "upper": 2.16256543
+            }
+          },
+          "dl": {
+            "change": {
+              "max": 0.15271636,
+              "mean": -3.93570057,
+              "min": -5.50640028,
+              "sd": 1.52927117
+            },
+            "mae": {
+              "common": {
+                "estimate": 23.52540434,
+                "lower": 16.8630226,
+                "upper": 31.02169889
+              },
+              "donor": {
+                "estimate": 23.55921557,
+                "lower": 16.9120505,
+                "upper": 31.05999553
+              },
+              "history": {
+                "estimate": 24.20975595,
+                "lower": 17.24813304,
+                "upper": 32.01153751
+              },
+              "matched": {
+                "estimate": 24.17197779,
+                "lower": 17.64350528,
+                "upper": 31.65765473
+              },
+              "site_history": {
+                "estimate": 24.34902661,
+                "lower": 17.86746094,
+                "upper": 32.75622161
+              },
+              "site_matched": {
+                "estimate": 24.60968013,
+                "lower": 18.22478954,
+                "upper": 33.25390658
+              },
+              "site_only": {
+                "estimate": 27.65067204,
+                "lower": 20.90401658,
+                "upper": 36.59933307
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.64657345,
+                "lower": 0.26179868,
+                "upper": 1.09362249
+              },
+              "donor": {
+                "estimate": 0.61276222,
+                "lower": 0.23998151,
+                "upper": 1.04235495
+              },
+              "history": {
+                "estimate": -0.03777816,
+                "lower": -1.49900854,
+                "upper": 1.42019953
+              },
+              "site_history": {
+                "estimate": -0.17704881,
+                "lower": -2.3906602,
+                "upper": 2.91908013
+              },
+              "site_matched": {
+                "estimate": -0.43770234,
+                "lower": -2.77745598,
+                "upper": 2.95772131
+              },
+              "site_only": {
+                "estimate": -3.47869425,
+                "lower": -9.10194228,
+                "upper": 1.19850704
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 1.55108964,
+              "lower": 0.95440799,
+              "upper": 2.16256543
+            }
+          },
+          "ld": {
+            "change": {
+              "max": 0.14454922,
+              "mean": -3.49581268,
+              "min": -5.56871863,
+              "sd": 1.41244019
+            },
+            "mae": {
+              "common": {
+                "estimate": 30.70648982,
+                "lower": 20.94982558,
+                "upper": 41.71558092
+              },
+              "donor": {
+                "estimate": 30.74555465,
+                "lower": 21.0227665,
+                "upper": 41.73591276
+              },
+              "history": {
+                "estimate": 32.18582128,
+                "lower": 22.56092564,
+                "upper": 43.02168165
+              },
+              "matched": {
+                "estimate": 31.05788992,
+                "lower": 21.28580248,
+                "upper": 42.16179593
+              },
+              "site_history": {
+                "estimate": 30.95465235,
+                "lower": 21.5006169,
+                "upper": 44.32019428
+              },
+              "site_matched": {
+                "estimate": 31.26666172,
+                "lower": 21.72176985,
+                "upper": 44.80122296
+              },
+              "site_only": {
+                "estimate": 33.30221774,
+                "lower": 23.197519,
+                "upper": 46.80424906
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.3514001,
+                "lower": -0.05981185,
+                "upper": 0.79434222
+              },
+              "donor": {
+                "estimate": 0.31233527,
+                "lower": -0.09177571,
+                "upper": 0.74100135
+              },
+              "history": {
+                "estimate": -1.12793135,
+                "lower": -2.32442782,
+                "upper": 0.11777085
+              },
+              "site_history": {
+                "estimate": 0.10323758,
+                "lower": -3.97263495,
+                "upper": 3.60308549
+              },
+              "site_matched": {
+                "estimate": -0.20877179,
+                "lower": -4.34050962,
+                "upper": 3.09810879
+              },
+              "site_only": {
+                "estimate": -2.24432782,
+                "lower": -9.04037204,
+                "upper": 2.88208965
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 1.58948362,
+              "lower": 1.19164454,
+              "upper": 2.00275715
+            }
+          },
+          "ll": {
+            "change": {
+              "max": 0.14454922,
+              "mean": -3.49581268,
+              "min": -5.56871863,
+              "sd": 1.41244019
+            },
+            "mae": {
+              "common": {
+                "estimate": 24.58866648,
+                "lower": 18.10583874,
+                "upper": 31.81193657
+              },
+              "donor": {
+                "estimate": 24.60115526,
+                "lower": 18.12880925,
+                "upper": 31.8206036
+              },
+              "history": {
+                "estimate": 25.15016106,
+                "lower": 18.35685916,
+                "upper": 32.64399144
+              },
+              "matched": {
+                "estimate": 24.67588391,
+                "lower": 18.16934183,
+                "upper": 31.96928888
+              },
+              "site_history": {
+                "estimate": 25.24396463,
+                "lower": 18.84797172,
+                "upper": 33.29339801
+              },
+              "site_matched": {
+                "estimate": 25.32925893,
+                "lower": 18.90208573,
+                "upper": 33.53250843
+              },
+              "site_only": {
+                "estimate": 27.65067204,
+                "lower": 20.90401658,
+                "upper": 36.59933307
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.08721743,
+                "lower": -0.44354302,
+                "upper": 0.57640095
+              },
+              "donor": {
+                "estimate": 0.07472865,
+                "lower": -0.46640093,
+                "upper": 0.5674593
+              },
+              "history": {
+                "estimate": -0.47427715,
+                "lower": -1.78356423,
+                "upper": 0.82034485
+              },
+              "site_history": {
+                "estimate": -0.56808072,
+                "lower": -2.8348398,
+                "upper": 3.25493244
+              },
+              "site_matched": {
+                "estimate": -0.65337502,
+                "lower": -2.8987643,
+                "upper": 3.36296873
+              },
+              "site_only": {
+                "estimate": -2.97478813,
+                "lower": -8.83091655,
+                "upper": 1.66286318
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 1.58948362,
+              "lower": 1.19164454,
+              "upper": 2.00275715
+            }
+          },
+          "same": {
+            "change": {
+              "max": 0.14863279,
+              "mean": -3.71575662,
+              "min": -5.53755945,
+              "sd": 1.39387253
+            },
+            "mae": {
+              "common": {
+                "estimate": 26.98855456,
+                "lower": 19.5296674,
+                "upper": 35.69511743
+              },
+              "donor": {
+                "estimate": 27.01453942,
+                "lower": 19.57409218,
+                "upper": 35.70382206
+              },
+              "history": {
+                "estimate": 27.86115288,
+                "lower": 20.3868714,
+                "upper": 36.62676293
+              },
+              "matched": {
+                "estimate": 27.15674722,
+                "lower": 19.6658978,
+                "upper": 35.91948259
+              },
+              "site_history": {
+                "estimate": 27.64709959,
+                "lower": 20.38831783,
+                "upper": 37.74369695
+              },
+              "site_matched": {
+                "estimate": 27.95320665,
+                "lower": 20.5965537,
+                "upper": 38.11106353
+              },
+              "site_only": {
+                "estimate": 30.47644489,
+                "lower": 22.61679289,
+                "upper": 41.31902273
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.16819266,
+                "lower": -0.17046788,
+                "upper": 0.51072032
+              },
+              "donor": {
+                "estimate": 0.1422078,
+                "lower": -0.19592077,
+                "upper": 0.48301728
+              },
+              "history": {
+                "estimate": -0.70440566,
+                "lower": -1.7675922,
+                "upper": 0.40010363
+              },
+              "site_history": {
+                "estimate": -0.49035237,
+                "lower": -2.9765171,
+                "upper": 2.49716155
+              },
+              "site_matched": {
+                "estimate": -0.79645943,
+                "lower": -3.27821928,
+                "upper": 2.34106589
+              },
+              "site_only": {
+                "estimate": -3.31969767,
+                "lower": -8.79742608,
+                "upper": 0.56538042
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 1.57028663,
+              "lower": 1.09976935,
+              "upper": 2.05288854
+            }
+          },
+          "switch": {
+            "change": {
+              "max": 0.14863279,
+              "mean": -3.71575662,
+              "min": -5.53755945,
+              "sd": 1.39387253
+            },
+            "mae": {
+              "common": {
+                "estimate": 27.11594708,
+                "lower": 19.56611352,
+                "upper": 35.87979882
+              },
+              "donor": {
+                "estimate": 27.15238511,
+                "lower": 19.62544145,
+                "upper": 35.88709287
+              },
+              "history": {
+                "estimate": 28.19778861,
+                "lower": 20.74372434,
+                "upper": 36.9013029
+              },
+              "matched": {
+                "estimate": 27.61493386,
+                "lower": 20.09159917,
+                "upper": 36.39104416
+              },
+              "site_history": {
+                "estimate": 27.65183948,
+                "lower": 20.47837325,
+                "upper": 37.99543133
+              },
+              "site_matched": {
+                "estimate": 27.93817092,
+                "lower": 20.68940159,
+                "upper": 38.46150545
+              },
+              "site_only": {
+                "estimate": 30.47644489,
+                "lower": 22.61679289,
+                "upper": 41.31902273
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.49898678,
+                "lower": 0.15072877,
+                "upper": 0.87013765
+              },
+              "donor": {
+                "estimate": 0.46254875,
+                "lower": 0.12468415,
+                "upper": 0.82535194
+              },
+              "history": {
+                "estimate": -0.58285475,
+                "lower": -1.62560156,
+                "upper": 0.45737169
+              },
+              "site_history": {
+                "estimate": -0.03690562,
+                "lower": -2.80645332,
+                "upper": 2.52871179
+              },
+              "site_matched": {
+                "estimate": -0.32323707,
+                "lower": -3.22339492,
+                "upper": 2.22946166
+              },
+              "site_only": {
+                "estimate": -2.86151103,
+                "lower": -8.60390851,
+                "upper": 0.96240571
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 1.57028663,
+              "lower": 1.09976935,
+              "upper": 2.05288854
+            }
+          }
+        },
+        "discarded": 0,
+        "people": 32
+      },
+      "D": {
+        "device": {
+          "dd": {
+            "change": {
+              "max": -1.07344704,
+              "mean": -6.12074399,
+              "min": -7.34692172,
+              "sd": 1.46086561
+            },
+            "mae": {
+              "common": {
+                "estimate": 36.3032219,
+                "lower": 27.4410191,
+                "upper": 45.81966551
+              },
+              "donor": {
+                "estimate": 36.30606918,
+                "lower": 27.44560094,
+                "upper": 45.82221056
+              },
+              "history": {
+                "estimate": 39.75215699,
+                "lower": 30.26838223,
+                "upper": 49.84046389
+              },
+              "matched": {
+                "estimate": 36.49575303,
+                "lower": 27.55460122,
+                "upper": 46.11015725
+              },
+              "site_history": {
+                "estimate": 29.95603125,
+                "lower": 22.73192367,
+                "upper": 38.67838879
+              },
+              "site_matched": {
+                "estimate": 30.57226923,
+                "lower": 23.2995102,
+                "upper": 39.42568705
+              },
+              "site_only": {
+                "estimate": 33.22096774,
+                "lower": 25.33093653,
+                "upper": 42.79812737
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.19253114,
+                "lower": -0.0452327,
+                "upper": 0.53292757
+              },
+              "donor": {
+                "estimate": 0.18968385,
+                "lower": -0.0485414,
+                "upper": 0.53211209
+              },
+              "history": {
+                "estimate": -3.25640396,
+                "lower": -5.00957311,
+                "upper": -1.31743459
+              },
+              "site_history": {
+                "estimate": 6.53972179,
+                "lower": -1.16615022,
+                "upper": 15.85329392
+              },
+              "site_matched": {
+                "estimate": 5.92348381,
+                "lower": -1.65678228,
+                "upper": 15.08315508
+              },
+              "site_only": {
+                "estimate": 3.27478529,
+                "lower": -5.11845214,
+                "upper": 12.46276874
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 1.31963076,
+              "lower": 0.66426082,
+              "upper": 2.06144001
+            }
+          },
+          "dl": {
+            "change": {
+              "max": -1.07344704,
+              "mean": -6.12074399,
+              "min": -7.34692172,
+              "sd": 1.46086561
+            },
+            "mae": {
+              "common": {
+                "estimate": 31.36956296,
+                "lower": 22.42278772,
+                "upper": 40.53508142
+              },
+              "donor": {
+                "estimate": 31.40898549,
+                "lower": 22.47781515,
+                "upper": 40.55754125
+              },
+              "history": {
+                "estimate": 36.28507614,
+                "lower": 27.00861259,
+                "upper": 45.67833522
+              },
+              "matched": {
+                "estimate": 31.56076914,
+                "lower": 22.62390908,
+                "upper": 40.71028267
+              },
+              "site_history": {
+                "estimate": 25.24735925,
+                "lower": 20.12064825,
+                "upper": 30.82688718
+              },
+              "site_matched": {
+                "estimate": 25.63604546,
+                "lower": 20.39830197,
+                "upper": 31.41892796
+              },
+              "site_only": {
+                "estimate": 26.87231183,
+                "lower": 21.76216627,
+                "upper": 32.63465556
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.19120618,
+                "lower": -5.966e-05,
+                "upper": 0.46484319
+              },
+              "donor": {
+                "estimate": 0.15178365,
+                "lower": -0.00783813,
+                "upper": 0.36796635
+              },
+              "history": {
+                "estimate": -4.724307,
+                "lower": -5.85550187,
+                "upper": -3.39184675
+              },
+              "site_history": {
+                "estimate": 6.3134099,
+                "lower": -1.13427866,
+                "upper": 16.2198152
+              },
+              "site_matched": {
+                "estimate": 5.92472368,
+                "lower": -1.45155317,
+                "upper": 15.65035092
+              },
+              "site_only": {
+                "estimate": 4.68845732,
+                "lower": -3.71240463,
+                "upper": 14.99106879
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 1.31963076,
+              "lower": 0.66426082,
+              "upper": 2.06144001
+            }
+          },
+          "ld": {
+            "change": {
+              "max": -2.29205389,
+              "mean": -6.06348599,
+              "min": -7.44700269,
+              "sd": 1.16023163
+            },
+            "mae": {
+              "common": {
+                "estimate": 37.03718053,
+                "lower": 27.95842599,
+                "upper": 46.91926144
+              },
+              "donor": {
+                "estimate": 37.03718053,
+                "lower": 27.95842599,
+                "upper": 46.91926144
+              },
+              "history": {
+                "estimate": 40.45002582,
+                "lower": 30.94046859,
+                "upper": 50.82607772
+              },
+              "matched": {
+                "estimate": 37.10548189,
+                "lower": 27.91160453,
+                "upper": 47.03374712
+              },
+              "site_history": {
+                "estimate": 31.12246747,
+                "lower": 23.57494429,
+                "upper": 40.52655974
+              },
+              "site_matched": {
+                "estimate": 31.5903084,
+                "lower": 23.95658396,
+                "upper": 41.02048888
+              },
+              "site_only": {
+                "estimate": 33.22096774,
+                "lower": 25.33093653,
+                "upper": 42.79812737
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.06830137,
+                "lower": -0.1962163,
+                "upper": 0.34363266
+              },
+              "donor": {
+                "estimate": 0.06830137,
+                "lower": -0.1962163,
+                "upper": 0.34363266
+              },
+              "history": {
+                "estimate": -3.34454392,
+                "lower": -5.04806791,
+                "upper": -1.48795962
+              },
+              "site_history": {
+                "estimate": 5.98301442,
+                "lower": -1.69219161,
+                "upper": 14.92238626
+              },
+              "site_matched": {
+                "estimate": 5.51517349,
+                "lower": -2.04248423,
+                "upper": 14.39210437
+              },
+              "site_only": {
+                "estimate": 3.88451415,
+                "lower": -4.31776348,
+                "upper": 12.89592487
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 1.21949628,
+              "lower": 0.79986415,
+              "upper": 1.67790592
+            }
+          },
+          "ll": {
+            "change": {
+              "max": -2.29205389,
+              "mean": -6.06348599,
+              "min": -7.44700269,
+              "sd": 1.16023163
+            },
+            "mae": {
+              "common": {
+                "estimate": 31.3010418,
+                "lower": 22.04216357,
+                "upper": 40.99688845
+              },
+              "donor": {
+                "estimate": 31.30872391,
+                "lower": 22.05017709,
+                "upper": 40.99880761
+              },
+              "history": {
+                "estimate": 35.27347178,
+                "lower": 25.40192673,
+                "upper": 45.62389142
+              },
+              "matched": {
+                "estimate": 31.40332684,
+                "lower": 22.10519315,
+                "upper": 41.13478213
+              },
+              "site_history": {
+                "estimate": 26.63498891,
+                "lower": 20.97043935,
+                "upper": 32.8841691
+              },
+              "site_matched": {
+                "estimate": 26.89182373,
+                "lower": 21.02411547,
+                "upper": 33.30102476
+              },
+              "site_only": {
+                "estimate": 26.87231183,
+                "lower": 21.76216627,
+                "upper": 32.63465556
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.10228504,
+                "lower": -0.18743159,
+                "upper": 0.41270007
+              },
+              "donor": {
+                "estimate": 0.09460293,
+                "lower": -0.19062869,
+                "upper": 0.39516335
+              },
+              "history": {
+                "estimate": -3.87014494,
+                "lower": -5.21309716,
+                "upper": -2.42795067
+              },
+              "site_history": {
+                "estimate": 4.76833792,
+                "lower": -2.39896834,
+                "upper": 14.74664286
+              },
+              "site_matched": {
+                "estimate": 4.5115031,
+                "lower": -2.5891882,
+                "upper": 14.38154167
+              },
+              "site_only": {
+                "estimate": 4.53101501,
+                "lower": -3.98826749,
+                "upper": 15.01358147
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 1.21949628,
+              "lower": 0.79986415,
+              "upper": 1.67790592
+            }
+          },
+          "same": {
+            "change": {
+              "max": -2.3571606,
+              "mean": -6.09211499,
+              "min": -7.32920628,
+              "sd": 1.24121883
+            },
+            "mae": {
+              "common": {
+                "estimate": 33.80213185,
+                "lower": 25.17186323,
+                "upper": 42.98072381
+              },
+              "donor": {
+                "estimate": 33.80739655,
+                "lower": 25.1793731,
+                "upper": 42.98239852
+              },
+              "history": {
+                "estimate": 37.51281439,
+                "lower": 28.24011898,
+                "upper": 47.28702465
+              },
+              "matched": {
+                "estimate": 33.94953993,
+                "lower": 25.22538986,
+                "upper": 43.18121492
+              },
+              "site_history": {
+                "estimate": 28.29551008,
+                "lower": 22.57526964,
+                "upper": 34.63772799
+              },
+              "site_matched": {
+                "estimate": 28.73204648,
+                "lower": 22.8956946,
+                "upper": 35.27148018
+              },
+              "site_only": {
+                "estimate": 30.04663978,
+                "lower": 24.277246,
+                "upper": 36.67530004
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.14740809,
+                "lower": -0.08768383,
+                "upper": 0.42837381
+              },
+              "donor": {
+                "estimate": 0.14214339,
+                "lower": -0.0903269,
+                "upper": 0.41826227
+              },
+              "history": {
+                "estimate": -3.56327445,
+                "lower": -4.92150167,
+                "upper": -2.0624792
+              },
+              "site_history": {
+                "estimate": 5.65402985,
+                "lower": -1.18346921,
+                "upper": 14.48477298
+              },
+              "site_matched": {
+                "estimate": 5.21749345,
+                "lower": -1.53739105,
+                "upper": 13.92537081
+              },
+              "site_only": {
+                "estimate": 3.90290015,
+                "lower": -3.7710354,
+                "upper": 12.71202138
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 1.26956352,
+              "lower": 0.76514907,
+              "upper": 1.83032939
+            }
+          },
+          "switch": {
+            "change": {
+              "max": -2.3571606,
+              "mean": -6.09211499,
+              "min": -7.32920628,
+              "sd": 1.24121883
+            },
+            "mae": {
+              "common": {
+                "estimate": 34.20337175,
+                "lower": 25.67294307,
+                "upper": 43.29954092
+              },
+              "donor": {
+                "estimate": 34.22308301,
+                "lower": 25.69439309,
+                "upper": 43.30943469
+              },
+              "history": {
+                "estimate": 38.36755098,
+                "lower": 29.51300064,
+                "upper": 47.88016811
+              },
+              "matched": {
+                "estimate": 34.33312552,
+                "lower": 25.74427162,
+                "upper": 43.49276524
+              },
+              "site_history": {
+                "estimate": 28.18491336,
+                "lower": 22.76518033,
+                "upper": 34.54646988
+              },
+              "site_matched": {
+                "estimate": 28.61317693,
+                "lower": 23.04192542,
+                "upper": 35.10223902
+              },
+              "site_only": {
+                "estimate": 30.04663978,
+                "lower": 24.277246,
+                "upper": 36.67530004
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.12975377,
+                "lower": -0.06293097,
+                "upper": 0.35805363
+              },
+              "donor": {
+                "estimate": 0.11004251,
+                "lower": -0.0709961,
+                "upper": 0.32059311
+              },
+              "history": {
+                "estimate": -4.03442546,
+                "lower": -5.16402736,
+                "upper": -2.8212104
+              },
+              "site_history": {
+                "estimate": 6.14821216,
+                "lower": -0.6317878,
+                "upper": 14.49843515
+              },
+              "site_matched": {
+                "estimate": 5.71994859,
+                "lower": -0.99486079,
+                "upper": 14.03700357
+              },
+              "site_only": {
+                "estimate": 4.28648573,
+                "lower": -3.2374684,
+                "upper": 12.87167321
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 1.26956352,
+              "lower": 0.76514907,
+              "upper": 1.83032939
+            }
+          }
+        },
+        "discarded": 0,
+        "people": 32
+      }
+    },
+    "pre": {
+      "D": {
+        "device": {
+          "dd": {
+            "change": {
+              "max": -2.14136937,
+              "mean": -6.18725604,
+              "min": -7.52651762,
+              "sd": 1.35952974
+            },
+            "mae": {
+              "common": {
+                "estimate": 38.85979737,
+                "lower": 28.82160991,
+                "upper": 49.9133173
+              },
+              "donor": {
+                "estimate": 38.86215408,
+                "lower": 28.8268036,
+                "upper": 49.91699339
+              },
+              "history": {
+                "estimate": 42.34558,
+                "lower": 31.60157855,
+                "upper": 53.83594792
+              },
+              "matched": {
+                "estimate": 39.03423256,
+                "lower": 28.85799921,
+                "upper": 50.13318588
+              },
+              "site_history": {
+                "estimate": 32.58725962,
+                "lower": 24.65960799,
+                "upper": 42.33283895
+              },
+              "site_matched": {
+                "estimate": 33.12044131,
+                "lower": 24.94809935,
+                "upper": 43.22119062
+              },
+              "site_only": {
+                "estimate": 33.22096774,
+                "lower": 25.33093653,
+                "upper": 42.79812737
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.17443518,
+                "lower": -0.05935615,
+                "upper": 0.49681405
+              },
+              "donor": {
+                "estimate": 0.17207848,
+                "lower": -0.06214414,
+                "upper": 0.49300181
+              },
+              "history": {
+                "estimate": -3.31134744,
+                "lower": -5.06182093,
+                "upper": -1.36178677
+              },
+              "site_history": {
+                "estimate": 6.44697294,
+                "lower": -1.3969399,
+                "upper": 15.74005035
+              },
+              "site_matched": {
+                "estimate": 5.91379124,
+                "lower": -1.84521339,
+                "upper": 15.01619858
+              },
+              "site_only": {
+                "estimate": 5.81326481,
+                "lower": -2.13636572,
+                "upper": 15.32336906
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 1.23753957,
+              "lower": 0.62091748,
+              "upper": 1.91494161
+            }
+          },
+          "dl": {
+            "change": {
+              "max": -2.14136937,
+              "mean": -6.18725604,
+              "min": -7.52651762,
+              "sd": 1.35952974
+            },
+            "mae": {
+              "common": {
+                "estimate": 33.70765593,
+                "lower": 24.15737427,
+                "upper": 43.84024777
+              },
+              "donor": {
+                "estimate": 33.75249277,
+                "lower": 24.19443021,
+                "upper": 43.88598069
+              },
+              "history": {
+                "estimate": 38.75862615,
+                "lower": 28.88938938,
+                "upper": 49.1030273
+              },
+              "matched": {
+                "estimate": 33.90548448,
+                "lower": 24.33265284,
+                "upper": 44.0468972
+              },
+              "site_history": {
+                "estimate": 26.19172315,
+                "lower": 20.53038307,
+                "upper": 32.86430227
+              },
+              "site_matched": {
+                "estimate": 26.715762,
+                "lower": 20.90125483,
+                "upper": 33.68734146
+              },
+              "site_only": {
+                "estimate": 26.87231183,
+                "lower": 21.76216627,
+                "upper": 32.63465556
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.19782855,
+                "lower": 0.00508776,
+                "upper": 0.45955468
+              },
+              "donor": {
+                "estimate": 0.15299171,
+                "lower": -0.00151201,
+                "upper": 0.35110591
+              },
+              "history": {
+                "estimate": -4.85314168,
+                "lower": -5.94956983,
+                "upper": -3.52900551
+              },
+              "site_history": {
+                "estimate": 7.71376133,
+                "lower": -0.68976855,
+                "upper": 18.52245745
+              },
+              "site_matched": {
+                "estimate": 7.18972248,
+                "lower": -1.20854611,
+                "upper": 17.77076987
+              },
+              "site_only": {
+                "estimate": 7.03317265,
+                "lower": -1.34457903,
+                "upper": 17.79574603
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 1.23753957,
+              "lower": 0.62091748,
+              "upper": 1.91494161
+            }
+          },
+          "ld": {
+            "change": {
+              "max": -4.13133692,
+              "mean": -6.166226,
+              "min": -7.34582226,
+              "sd": 0.76355628
+            },
+            "mae": {
+              "common": {
+                "estimate": 39.57564205,
+                "lower": 29.8224187,
+                "upper": 50.10911569
+              },
+              "donor": {
+                "estimate": 39.57564205,
+                "lower": 29.8224187,
+                "upper": 50.10911569
+              },
+              "history": {
+                "estimate": 43.08409629,
+                "lower": 32.67500325,
+                "upper": 54.28914251
+              },
+              "matched": {
+                "estimate": 39.45186766,
+                "lower": 29.67498876,
+                "upper": 50.03366439
+              },
+              "site_history": {
+                "estimate": 33.66280676,
+                "lower": 25.51521108,
+                "upper": 43.23122447
+              },
+              "site_matched": {
+                "estimate": 33.53084394,
+                "lower": 25.38649257,
+                "upper": 43.17622395
+              },
+              "site_only": {
+                "estimate": 33.22096774,
+                "lower": 25.33093653,
+                "upper": 42.79812737
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": -0.12377439,
+                "lower": -0.39627217,
+                "upper": 0.08144682
+              },
+              "donor": {
+                "estimate": -0.12377439,
+                "lower": -0.39627217,
+                "upper": 0.08144682
+              },
+              "history": {
+                "estimate": -3.63222863,
+                "lower": -5.23809735,
+                "upper": -1.82692498
+              },
+              "site_history": {
+                "estimate": 5.7890609,
+                "lower": -1.50256575,
+                "upper": 14.75766851
+              },
+              "site_matched": {
+                "estimate": 5.92102372,
+                "lower": -1.40213128,
+                "upper": 14.65030412
+              },
+              "site_only": {
+                "estimate": 6.23089992,
+                "lower": -1.29443241,
+                "upper": 15.23056898
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 0.83467925,
+              "lower": 0.57914087,
+              "upper": 1.10828931
+            }
+          },
+          "ll": {
+            "change": {
+              "max": -4.13133692,
+              "mean": -6.166226,
+              "min": -7.34582226,
+              "sd": 0.76355628
+            },
+            "mae": {
+              "common": {
+                "estimate": 33.82081706,
+                "lower": 24.34557111,
+                "upper": 43.73250086
+              },
+              "donor": {
+                "estimate": 33.824457,
+                "lower": 24.34557111,
+                "upper": 43.73456534
+              },
+              "history": {
+                "estimate": 38.18240738,
+                "lower": 27.94133175,
+                "upper": 48.81041577
+              },
+              "matched": {
+                "estimate": 33.72183129,
+                "lower": 24.21362315,
+                "upper": 43.65501207
+              },
+              "site_history": {
+                "estimate": 27.55425729,
+                "lower": 22.08168193,
+                "upper": 33.66809044
+              },
+              "site_matched": {
+                "estimate": 27.40268439,
+                "lower": 21.98013473,
+                "upper": 33.54460065
+              },
+              "site_only": {
+                "estimate": 26.87231183,
+                "lower": 21.76216627,
+                "upper": 32.63465556
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": -0.09898577,
+                "lower": -0.3781443,
+                "upper": 0.12337517
+              },
+              "donor": {
+                "estimate": -0.10262571,
+                "lower": -0.38395247,
+                "upper": 0.11985868
+              },
+              "history": {
+                "estimate": -4.46057609,
+                "lower": -5.5862283,
+                "upper": -3.20525144
+              },
+              "site_history": {
+                "estimate": 6.167574,
+                "lower": -2.01082655,
+                "upper": 17.39603139
+              },
+              "site_matched": {
+                "estimate": 6.31914691,
+                "lower": -1.83640704,
+                "upper": 17.35486146
+              },
+              "site_only": {
+                "estimate": 6.84951947,
+                "lower": -1.25431317,
+                "upper": 17.47497876
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 0.83467925,
+              "lower": 0.57914087,
+              "upper": 1.10828931
+            }
+          },
+          "same": {
+            "change": {
+              "max": -3.40251696,
+              "mean": -6.17674102,
+              "min": -7.12848655,
+              "sd": 0.87734898
+            },
+            "mae": {
+              "common": {
+                "estimate": 36.34030722,
+                "lower": 26.93233228,
+                "upper": 46.47740656
+              },
+              "donor": {
+                "estimate": 36.34330554,
+                "lower": 26.94546614,
+                "upper": 46.48047194
+              },
+              "history": {
+                "estimate": 40.26399369,
+                "lower": 30.22696512,
+                "upper": 50.95663648
+              },
+              "matched": {
+                "estimate": 36.37803192,
+                "lower": 26.90868639,
+                "upper": 46.58844054
+              },
+              "site_history": {
+                "estimate": 30.07075846,
+                "lower": 24.038134,
+                "upper": 37.18027882
+              },
+              "site_matched": {
+                "estimate": 30.26156285,
+                "lower": 24.13015529,
+                "upper": 37.5175991
+              },
+              "site_only": {
+                "estimate": 30.04663978,
+                "lower": 24.277246,
+                "upper": 36.67530004
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.03772471,
+                "lower": -0.16925324,
+                "upper": 0.24659186
+              },
+              "donor": {
+                "estimate": 0.03472638,
+                "lower": -0.17300866,
+                "upper": 0.2432601
+              },
+              "history": {
+                "estimate": -3.88596177,
+                "lower": -5.17530099,
+                "upper": -2.44159644
+              },
+              "site_history": {
+                "estimate": 6.30727347,
+                "lower": -1.09254018,
+                "upper": 15.79056237
+              },
+              "site_matched": {
+                "estimate": 6.11646907,
+                "lower": -1.2390054,
+                "upper": 15.47297596
+              },
+              "site_only": {
+                "estimate": 6.33139214,
+                "lower": -0.91885507,
+                "upper": 15.51827363
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 1.03610941,
+              "lower": 0.64734489,
+              "upper": 1.46623119
+            }
+          },
+          "switch": {
+            "change": {
+              "max": -3.40251696,
+              "mean": -6.17674102,
+              "min": -7.12848655,
+              "sd": 0.87734898
+            },
+            "mae": {
+              "common": {
+                "estimate": 36.64164899,
+                "lower": 27.43323793,
+                "upper": 46.53410681
+              },
+              "donor": {
+                "estimate": 36.66406741,
+                "lower": 27.43771384,
+                "upper": 46.55562035
+              },
+              "history": {
+                "estimate": 40.92136122,
+                "lower": 31.22369772,
+                "upper": 51.25858632
+              },
+              "matched": {
+                "estimate": 36.67867607,
+                "lower": 27.37982932,
+                "upper": 46.60409059
+              },
+              "site_history": {
+                "estimate": 29.92726496,
+                "lower": 23.90037064,
+                "upper": 36.98375455
+              },
+              "site_matched": {
+                "estimate": 30.12330297,
+                "lower": 24.01076611,
+                "upper": 37.34477678
+              },
+              "site_only": {
+                "estimate": 30.04663978,
+                "lower": 24.277246,
+                "upper": 36.67530004
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.03702708,
+                "lower": -0.13922047,
+                "upper": 0.21896606
+              },
+              "donor": {
+                "estimate": 0.01460866,
+                "lower": -0.14854943,
+                "upper": 0.17348869
+              },
+              "history": {
+                "estimate": -4.24268516,
+                "lower": -5.31424375,
+                "upper": -3.05484713
+              },
+              "site_history": {
+                "estimate": 6.75141111,
+                "lower": -0.23805306,
+                "upper": 15.71343829
+              },
+              "site_matched": {
+                "estimate": 6.5553731,
+                "lower": -0.46148988,
+                "upper": 15.39834093
+              },
+              "site_only": {
+                "estimate": 6.63203628,
+                "lower": -0.30198936,
+                "upper": 15.64650287
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 1.03610941,
+              "lower": 0.64734489,
+              "upper": 1.46623119
+            }
+          }
+        },
+        "discarded": 0,
+        "people": 32
+      }
+    },
+    "start": {
+      "D": {
+        "device": {
+          "dd": {
+            "change": {
+              "max": -2.35215511,
+              "mean": -6.25156951,
+              "min": -7.60665666,
+              "sd": 1.26099757
+            },
+            "mae": {
+              "common": {
+                "estimate": 38.38225219,
+                "lower": 28.59684049,
+                "upper": 48.96072354
+              },
+              "donor": {
+                "estimate": 38.40438724,
+                "lower": 28.62500804,
+                "upper": 48.98127042
+              },
+              "history": {
+                "estimate": 41.89398486,
+                "lower": 31.39539105,
+                "upper": 52.98142906
+              },
+              "matched": {
+                "estimate": 38.53059432,
+                "lower": 28.64867549,
+                "upper": 49.21820811
+              },
+              "site_history": {
+                "estimate": 32.14345395,
+                "lower": 24.52689994,
+                "upper": 41.61600671
+              },
+              "site_matched": {
+                "estimate": 32.59103198,
+                "lower": 24.83233653,
+                "upper": 42.36417211
+              },
+              "site_only": {
+                "estimate": 33.22096774,
+                "lower": 25.33093653,
+                "upper": 42.79812737
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.14834213,
+                "lower": -0.0919873,
+                "upper": 0.45731911
+              },
+              "donor": {
+                "estimate": 0.12620708,
+                "lower": -0.10258047,
+                "upper": 0.43427833
+              },
+              "history": {
+                "estimate": -3.36339054,
+                "lower": -5.1140825,
+                "upper": -1.41440579
+              },
+              "site_history": {
+                "estimate": 6.38714037,
+                "lower": -1.54606386,
+                "upper": 15.67381335
+              },
+              "site_matched": {
+                "estimate": 5.93956234,
+                "lower": -1.94918334,
+                "upper": 15.05255627
+              },
+              "site_only": {
+                "estimate": 5.30962658,
+                "lower": -2.58967171,
+                "upper": 14.68300839
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 1.12755367,
+              "lower": 0.53851302,
+              "upper": 1.77098519
+            }
+          },
+          "dl": {
+            "change": {
+              "max": -2.35215511,
+              "mean": -6.25156951,
+              "min": -7.60665666,
+              "sd": 1.26099757
+            },
+            "mae": {
+              "common": {
+                "estimate": 33.41025222,
+                "lower": 24.09849126,
+                "upper": 43.11838075
+              },
+              "donor": {
+                "estimate": 33.43359172,
+                "lower": 24.1098133,
+                "upper": 43.13376743
+              },
+              "history": {
+                "estimate": 38.36931356,
+                "lower": 28.61688755,
+                "upper": 48.42581449
+              },
+              "matched": {
+                "estimate": 33.53618251,
+                "lower": 24.15893558,
+                "upper": 43.33237024
+              },
+              "site_history": {
+                "estimate": 25.79762851,
+                "lower": 20.250744,
+                "upper": 32.22953015
+              },
+              "site_matched": {
+                "estimate": 26.26285635,
+                "lower": 20.59813347,
+                "upper": 32.92425348
+              },
+              "site_only": {
+                "estimate": 26.87231183,
+                "lower": 21.76216627,
+                "upper": 32.63465556
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.12593029,
+                "lower": -0.02765192,
+                "upper": 0.35258788
+              },
+              "donor": {
+                "estimate": 0.1025908,
+                "lower": -0.0309239,
+                "upper": 0.28391095
+              },
+              "history": {
+                "estimate": -4.83313105,
+                "lower": -5.99008067,
+                "upper": -3.46054906
+              },
+              "site_history": {
+                "estimate": 7.738554,
+                "lower": -0.66001578,
+                "upper": 18.2438975
+              },
+              "site_matched": {
+                "estimate": 7.27332616,
+                "lower": -1.08753281,
+                "upper": 17.81185976
+              },
+              "site_only": {
+                "estimate": 6.66387069,
+                "lower": -1.64983064,
+                "upper": 17.35470644
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 1.12755367,
+              "lower": 0.53851302,
+              "upper": 1.77098519
+            }
+          },
+          "ld": {
+            "change": {
+              "max": -3.52160961,
+              "mean": -6.22716444,
+              "min": -7.39293822,
+              "sd": 0.83606473
+            },
+            "mae": {
+              "common": {
+                "estimate": 38.90769337,
+                "lower": 29.37923014,
+                "upper": 49.14299321
+              },
+              "donor": {
+                "estimate": 38.90769337,
+                "lower": 29.37923014,
+                "upper": 49.14299321
+              },
+              "history": {
+                "estimate": 42.40637851,
+                "lower": 32.24309238,
+                "upper": 53.33188271
+              },
+              "matched": {
+                "estimate": 38.77665793,
+                "lower": 29.197791,
+                "upper": 49.09160758
+              },
+              "site_history": {
+                "estimate": 32.66445764,
+                "lower": 24.73644031,
+                "upper": 42.05862759
+              },
+              "site_matched": {
+                "estimate": 32.57766009,
+                "lower": 24.72319646,
+                "upper": 42.09330221
+              },
+              "site_only": {
+                "estimate": 33.22096774,
+                "lower": 25.33093653,
+                "upper": 42.79812737
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": -0.13103544,
+                "lower": -0.39744498,
+                "upper": 0.07780179
+              },
+              "donor": {
+                "estimate": -0.13103544,
+                "lower": -0.39744498,
+                "upper": 0.07780179
+              },
+              "history": {
+                "estimate": -3.62972058,
+                "lower": -5.27967563,
+                "upper": -1.7755826
+              },
+              "site_history": {
+                "estimate": 6.11220028,
+                "lower": -1.50866802,
+                "upper": 15.06047336
+              },
+              "site_matched": {
+                "estimate": 6.19899784,
+                "lower": -1.37192063,
+                "upper": 14.91045798
+              },
+              "site_only": {
+                "estimate": 5.55569018,
+                "lower": -2.15381362,
+                "upper": 14.575938
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 0.8783478,
+              "lower": 0.57207106,
+              "upper": 1.22932178
+            }
+          },
+          "ll": {
+            "change": {
+              "max": -3.52160961,
+              "mean": -6.22716444,
+              "min": -7.39293822,
+              "sd": 0.83606473
+            },
+            "mae": {
+              "common": {
+                "estimate": 33.08826795,
+                "lower": 23.708883,
+                "upper": 42.89923848
+              },
+              "donor": {
+                "estimate": 33.09501057,
+                "lower": 23.72585921,
+                "upper": 42.90487473
+              },
+              "history": {
+                "estimate": 37.44223139,
+                "lower": 27.20147198,
+                "upper": 47.86849746
+              },
+              "matched": {
+                "estimate": 32.99597474,
+                "lower": 23.57487059,
+                "upper": 42.80798851
+              },
+              "site_history": {
+                "estimate": 26.54144612,
+                "lower": 21.04857281,
+                "upper": 33.11580344
+              },
+              "site_matched": {
+                "estimate": 26.43640955,
+                "lower": 20.86923165,
+                "upper": 32.92750991
+              },
+              "site_only": {
+                "estimate": 26.87231183,
+                "lower": 21.76216627,
+                "upper": 32.63465556
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": -0.09229321,
+                "lower": -0.37406177,
+                "upper": 0.14451391
+              },
+              "donor": {
+                "estimate": -0.09903583,
+                "lower": -0.38043223,
+                "upper": 0.13022636
+              },
+              "history": {
+                "estimate": -4.44625665,
+                "lower": -5.61083906,
+                "upper": -3.15932031
+              },
+              "site_history": {
+                "estimate": 6.45452862,
+                "lower": -1.83601941,
+                "upper": 16.78389389
+              },
+              "site_matched": {
+                "estimate": 6.55956519,
+                "lower": -1.7201952,
+                "upper": 16.88952159
+              },
+              "site_only": {
+                "estimate": 6.12366291,
+                "lower": -2.11113806,
+                "upper": 16.75775615
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 0.8783478,
+              "lower": 0.57207106,
+              "upper": 1.22932178
+            }
+          },
+          "same": {
+            "change": {
+              "max": -3.24137537,
+              "mean": -6.23936698,
+              "min": -7.37302541,
+              "sd": 0.91907064
+            },
+            "mae": {
+              "common": {
+                "estimate": 35.73526007,
+                "lower": 26.54916158,
+                "upper": 45.58793558
+              },
+              "donor": {
+                "estimate": 35.74969891,
+                "lower": 26.5661945,
+                "upper": 45.61684151
+              },
+              "history": {
+                "estimate": 39.66810813,
+                "lower": 29.77071141,
+                "upper": 50.12091469
+              },
+              "matched": {
+                "estimate": 35.76328453,
+                "lower": 26.46733334,
+                "upper": 45.68191467
+              },
+              "site_history": {
+                "estimate": 29.34245003,
+                "lower": 23.51572644,
+                "upper": 36.46114832
+              },
+              "site_matched": {
+                "estimate": 29.51372076,
+                "lower": 23.55778244,
+                "upper": 36.73278601
+              },
+              "site_only": {
+                "estimate": 30.04663978,
+                "lower": 24.277246,
+                "upper": 36.67530004
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": 0.02802446,
+                "lower": -0.19135043,
+                "upper": 0.25018588
+              },
+              "donor": {
+                "estimate": 0.01358562,
+                "lower": -0.19991354,
+                "upper": 0.23347295
+              },
+              "history": {
+                "estimate": -3.9048236,
+                "lower": -5.22960651,
+                "upper": -2.4112616
+              },
+              "site_history": {
+                "estimate": 6.4208345,
+                "lower": -1.13022728,
+                "upper": 15.46311006
+              },
+              "site_matched": {
+                "estimate": 6.24956377,
+                "lower": -1.227409,
+                "upper": 15.23084909
+              },
+              "site_only": {
+                "estimate": 5.71664474,
+                "lower": -1.65812437,
+                "upper": 14.82184888
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 1.00295074,
+              "lower": 0.61257739,
+              "upper": 1.4502878
+            }
+          },
+          "switch": {
+            "change": {
+              "max": -3.24137537,
+              "mean": -6.23936698,
+              "min": -7.37302541,
+              "sd": 0.91907064
+            },
+            "mae": {
+              "common": {
+                "estimate": 36.15897279,
+                "lower": 27.19156108,
+                "upper": 45.75403773
+              },
+              "donor": {
+                "estimate": 36.17064254,
+                "lower": 27.20404814,
+                "upper": 45.7585216
+              },
+              "history": {
+                "estimate": 40.38784603,
+                "lower": 30.94225468,
+                "upper": 50.50887448
+              },
+              "matched": {
+                "estimate": 36.15642022,
+                "lower": 27.13098395,
+                "upper": 45.80369033
+              },
+              "site_history": {
+                "estimate": 29.23104308,
+                "lower": 23.47342664,
+                "upper": 36.20421781
+              },
+              "site_matched": {
+                "estimate": 29.42025822,
+                "lower": 23.63020975,
+                "upper": 36.51727329
+              },
+              "site_only": {
+                "estimate": 30.04663978,
+                "lower": 24.277246,
+                "upper": 36.67530004
+              }
+            },
+            "matched_minus": {
+              "common": {
+                "estimate": -0.00255257,
+                "lower": -0.17060684,
+                "upper": 0.17876718
+              },
+              "donor": {
+                "estimate": -0.01422232,
+                "lower": -0.17538552,
+                "upper": 0.15213451
+              },
+              "history": {
+                "estimate": -4.23142581,
+                "lower": -5.33894578,
+                "upper": -3.02763822
+              },
+              "site_history": {
+                "estimate": 6.92537714,
+                "lower": -0.27894526,
+                "upper": 15.77445848
+              },
+              "site_matched": {
+                "estimate": 6.736162,
+                "lower": -0.45151332,
+                "upper": 15.44633137
+              },
+              "site_only": {
+                "estimate": 6.10978043,
+                "lower": -0.91732361,
+                "upper": 14.99685143
+              }
+            },
+            "mean_donor_distance": {
+              "estimate": 1.00295074,
+              "lower": 0.61257739,
+              "upper": 1.4502878
+            }
+          }
+        },
+        "discarded": 0,
+        "people": 32
+      }
+    }
+  },
+  "model": "82e99a6606633e472b635be3c662cac0d40114ed822e52abcbfa06a40fde60cf",
+  "parent": "284ebce4e5bf0590c0f1ba2da82622db796a0f53",
+  "protocol": "0c221b37a6f4965748b4e90d1c0f79b766a2a292",
+  "samples": 10000,
+  "seed": 60832,
+  "source": "05c8b0e6f1a2757050aced55ce4bf6ab2ac9b30f2fd8ca193056812d9c621d4d"
+}
