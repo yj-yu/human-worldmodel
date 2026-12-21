@@ -118,7 +118,17 @@
       return 0;
     }
     function layout(state, w, h) {
-      if (!st.labels || st.pair || st.lens || st.part || st.section || w < 252 || h < 174 || state.manual)
+      if (
+        !st.labels ||
+        st.pair ||
+        st.multi ||
+        st.lens ||
+        st.part ||
+        st.section ||
+        w < 252 ||
+        h < 174 ||
+        state.manual
+      )
         return hide();
       const { frame, track } = state,
         r = frame.current.row;

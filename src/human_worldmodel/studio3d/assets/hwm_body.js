@@ -996,7 +996,7 @@
       last = '',
       pulse = -1,
       air = -1;
-    // Both columns reuse the geometry attachments. Keep the exact camera
+    // All columns reuse the geometry attachments. Keep the exact camera
     // of each column as well as its pose for re-picking after a draw.
     let activeSlot = -1;
     const shown = [],
@@ -1094,10 +1094,12 @@
       shown[slot] = s;
       activeSlot = slot;
       const transform = [f.x, f.y, f.sx, f.sy];
-      const mask = visibleLayers(s.levels);
+      const mask = s.sharedMask ?? visibleLayers(s.levels);
       const animated = !!(rig && s.pose);
       const key = f.m.concat(transform, mask, s.plane, animated).join('/');
-      const all = animated || key !== last;
+      // Synchronized views share a camera, pose and union of the systems.
+      // Redraw a moving mesh once per frame, then composite each view.
+      const all = (animated && (s.sharedMask == null || !slot)) || key !== last;
       // Animated limb positions can extend beyond the reference box.
       if (all) crop = animated ? [0, 0, w, h] : screenBounds(f);
       if (all || s.pump !== pulse || s.air !== air) {
@@ -1586,11 +1588,12 @@
         image = ctx.createImageData(w, h);
         stamp = '';
       }
-      const mask = visibleLayers(s.levels);
+      const mask = s.sharedMask ?? visibleLayers(s.levels);
       const animated = !!(rig && s.pose);
       const key = f.m.concat(f.x, f.y, f.scale, mask, s.plane, animated).join('/');
+      const freshPose = animated && (s.sharedMask == null || !slot);
       for (let i = 0; i < layers.length; i++) {
-        if (!animated && stamp === key && !(i === 6 && pump !== s.pump) && !(i === 5 && air !== s.air)) continue;
+        if (!freshPose && stamp === key && !(i === 6 && pump !== s.pump) && !(i === 5 && air !== s.air)) continue;
         if (!(mask & (1 << i))) {
           if (stamp !== key || (i === 0 && animated)) buffers[i].ids.fill(0);
           continue;
@@ -1615,7 +1618,7 @@
         }
         rasterize(layers[i], scratch, w, h, buffers[i]);
       }
-      if (animated && s.pose.props) {
+      if (freshPose && s.pose.props) {
         const item = rig.deform(s.pose.props, s.pose);
         if (scratch.length < item.count * 8) scratch = new Float32Array(item.count * 8);
         projectVertices(item, scratch, f, 0, 0, s.plane);
@@ -1730,7 +1733,8 @@
         3500 / width,
         3500 / height,
       );
-      const columns = snapshot.reference ? 2 : 1;
+      const systems = !snapshot.reference && snapshot.systems?.length === 3 ? snapshot.systems : null;
+      const columns = systems ? systems.length : snapshot.reference ? 2 : 1;
       w = Math.max(1, Math.round((width * ratio) / columns));
       h = Math.max(1, Math.round(height * ratio));
       projection = { ...frame(view, width / columns, height), columns };
@@ -1752,14 +1756,21 @@
       try {
         const f = frame(view, w, h);
         drawCalls = 0;
-        if (snapshot.reference) {
-          const other = { ...s, ...snapshot.reference };
-          other.pump = wave(other.beat);
-          other.air = expiration(other.breath, other.tidal);
-          const left = other.camera ? frame(other.camera, w, h) : f;
-          drawCalls += active.draw(left, other, 0, columns) ?? 1;
+        if (systems) {
+          const sharedMask = systems.reduce((mask, pane) => mask | visibleLayers(pane.levels), 0);
+          for (const [i, { levels, reveal }] of systems.entries()) {
+            drawCalls += active.draw(f, { ...s, levels, reveal, sharedMask }, i, columns) ?? 1;
+          }
+        } else {
+          if (snapshot.reference) {
+            const other = { ...s, ...snapshot.reference };
+            other.pump = wave(other.beat);
+            other.air = expiration(other.breath, other.tidal);
+            const left = other.camera ? frame(other.camera, w, h) : f;
+            drawCalls += active.draw(left, other, 0, columns) ?? 1;
+          }
+          drawCalls += active.draw(f, s, columns - 1, columns) ?? 1;
         }
-        drawCalls += active.draw(f, s, columns - 1, columns) ?? 1;
       } catch (err) {
         if (backend === 'Canvas 2D') throw err;
         console.warn('3D', err);

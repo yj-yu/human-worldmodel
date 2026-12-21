@@ -7241,3 +7241,88 @@ def test_live_forecasts_share_the_body_clock_and_the_large_chart(staged_page):
     assert page.evaluate(
         """()=>[...document.querySelectorAll('#w-outlook,.wo-head,.w-right')].every(el=>el.clientWidth>=el.scrollWidth-1&&el.clientWidth>0)"""
     )
+
+
+def test_aligned_layers_share_a_pose_and_clock_but_pick_their_own_surfaces(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base + "#world/layers", wait_until="domcontentloaded")
+    page.wait_for_selector("#w-system-0")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+    info = page.evaluate(diag)
+    before = page.inner_text("#w-events")
+    assert info["systems"] == ["muscles", "organs", "skeleton"]
+    assert (
+        info["columns"] == 3 and info["backend"] == "Canvas 2D" and not info["paired"]
+    )
+    assert not page.locator("#w-pins button:visible").count()
+    assert page.locator("#w-system-head .w-system-number:visible").count() == 2
+    assert "119" in page.inner_text("#w-system-head div:nth-child(2) button")
+    assert page.locator("#w-system-head button path[d^='M']").count() == 2
+
+    def tap(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    r = page.locator("#w-surface").bounding_box()
+    w = r["width"] / 3
+    y = r["y"] + 0.31 * r["height"]
+    for i, tissue in enumerate(("근육", "내장", "뼈와 힘줄")):
+        x = r["x"] + (i + 0.5) * w
+        page.mouse.move(x, y)
+        assert page.get_attribute("#w-matches", "data-mark") == "hover"
+        page.mouse.click(x, y)
+        assert tissue in page.inner_text("#w-part small")
+        assert page.get_attribute("#w-matches", "data-mark") == "part"
+        markers = page.locator("#w-matches i").evaluate_all(
+            """nodes=>nodes.map(n=>{const b=n.getBoundingClientRect();return [b.x,b.y]})"""
+        )
+        assert len(markers) == 3
+        for j, (left, top) in enumerate(markers):
+            assert (
+                abs(left - markers[0][0] - j * w) < 0.1
+                and abs(top - markers[0][1]) < 0.1
+            )
+        tap("home")
+
+    page.select_option("#w-system-1", "heart")
+    assert "93" in page.inner_text("#w-system-head div:nth-child(2) button")
+    tap("stride")
+    page.press("#w-stride-position", "Home")
+    assert page.evaluate(diag + ".columns") == 3
+    tap("stride-stop")
+    tap("tab-layers")
+    page.fill('[data-opacity="2"]', "75")
+    assert page.evaluate(diag + ".systems") == ["muscles", "heart", "custom"]
+    tap("tab-entry")
+    tap("pair")
+    assert page.evaluate(diag + ".columns") == 2
+    page.wait_for_url("**#world")
+    page.keyboard.press("Shift+l")
+    assert page.evaluate(diag + ".systems") == ["muscles", "heart", "custom"]
+    assert page.inner_text("#w-now") == "08:45"
+    assert page.inner_text("#w-events") == before
+    tap("sequence")
+    page.press("#w-sequence-position", "Home")
+    assert (
+        page.inner_text("#w-now") == "08:00" and page.evaluate(diag + ".columns") == 3
+    )
+    assert "57" in page.inner_text("#w-system-head div:nth-child(2) button")
+    for width, height in ((390, 844), (320, 635)):
+        page.set_viewport_size({"width": width, "height": height})
+        assert page.evaluate("""()=>{
+            const frame=document.querySelector('#w-surface').getBoundingClientRect()
+            const head=document.querySelector('#w-system-head').getBoundingClientRect()
+            return head.bottom<=frame.top+.1&&frame.height>95&&[...document.querySelectorAll('#w-system-head,.w-stage-top')].every(el=>el.scrollWidth<=el.clientWidth+1)
+        }""")
+    tap("sequence-stop")
+    tap("lens")
+    assert page.evaluate(diag + ".columns") == 1
+    tap("lens-close")
+    tap("multi")
+    tap("multi")
+    assert page.evaluate(diag + ".systems") is None
+    assert page.input_value('[data-opacity="2"]') == "75"

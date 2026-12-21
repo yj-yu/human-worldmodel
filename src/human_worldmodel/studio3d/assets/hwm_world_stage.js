@@ -32,6 +32,8 @@
       focus: -1,
       delta: false,
       pair: false,
+      multi: false,
+      systems: S.LayerViews.defaults(),
       organs: false,
       referenceBeat: 0,
       referenceBreath: 0.38,
@@ -136,6 +138,7 @@
     const solo = t('이 레이어만 보기', 'Isolate layer'),
       restore = t('조합 복원', 'Restore layers');
     return `<div class="w-row w-head"><h2>${t('보는 방식', 'View presets')}</h2>${btn('preset-state', t('처음으로', 'Reset'), icon('reset', 14) + t('초기화', 'Reset'), 'w-text-button')}</div>
+      ${st.multi ? `<p class="w-note">${t('세 화면의 카메라와 시간은 같습니다. 불투명도를 바꾸면 내 조합 화면이 갱신됩니다. 값과 색은 전신 변화를 나타냅니다.', 'The three views share one camera and clock. Opacity edits update My layers. Values and colors refer to whole-body changes.')}</p>` : ''}
       <div class="w-presets">${Object.keys(B.presets).map(preset).join('')}</div>
       <div class="w-ground-toggle">
         ${btn('ground', t('바닥과 발 디딤 표시', 'Show ground and foot contact'), icon('walk', 15) + t('바닥과 접지', 'Ground'), 'w-chip', `aria-pressed="${st.ground !== false}"`)}
@@ -176,6 +179,7 @@
     const sequence = S.WorldSequence.create(host, st, actions);
     const airflow = S.Airflow.create(host, st);
     const ground = S.Footing.create(host, st);
+    const multi = S.LayerViews.create(host, st);
     const rig = S.ReachRig,
       reach = S.WorldReach.create(host, st);
     let walkPose = null,
@@ -255,10 +259,15 @@
                 '왼쪽은 기준, 오른쪽은 현재 조건입니다. 드래그하면 두 몸이 함께 회전합니다. C로 비교를 닫습니다.',
                 'Reference on the left, scenario on the right. Drag to orbit both. Press C to exit comparison.',
               )
-            : t(
-                '3D 전신. 드래그 또는 방향키로 회전, 더블클릭으로 확대, 0으로 초기화',
-                '3D body. Drag or use arrows to rotate, double-click to zoom, press 0 to reset',
-              ),
+            : st.multi
+              ? t(
+                  '같은 몸을 레이어별로 봅니다. 드래그나 방향키로 함께 회전하고 눌러 같은 위치를 표시합니다. Shift+L로 닫습니다.',
+                  'Three layers of the same body. Drag or use arrow keys to orbit. Select a part to mark its position across views. Shift+L exits.',
+                )
+              : t(
+                  '3D 전신. 드래그 또는 방향키로 회전, 더블클릭으로 확대, 0으로 초기화',
+                  '3D body. Drag or use arrows to rotate, double-click to zoom, press 0 to reset',
+                ),
       );
       if (!l) return;
       if (!loupe) {
@@ -350,7 +359,14 @@
       lensFrame = 0;
       renderLens(signals(), false);
     }
+    let lastMulti = st.multi;
     function status() {
+      if (st.pair || st.organs || st.section || st.lens) st.multi = false;
+      if (lastMulti !== st.multi) {
+        lastMulti = st.multi;
+        actions.layersChanged();
+      }
+      multi.update();
       lensStatus();
       organs.update();
       host.dataset.section = String(!!st.section);
@@ -369,16 +385,21 @@
       el.dataset.pan = String(st.pan);
       host.querySelector('.w-guide').innerHTML = st.delta
         ? `<span class="w-cool">${t('감소', 'Less')}</span><i></i><span class="w-warm">${t('증가', 'More')}</span> · ${t('기준 대비 · 지표별 척도', 'vs reference · per metric')}`
-        : st.lens
+        : st.multi
           ? t(
-              '렌즈 안을 드래그해 이동 · 바깥에서 회전 · 눌러서 구조 선택',
-              'Drag inside to move · Drag outside to orbit · Tap to identify',
+              '함께 회전 · 선택한 구조의 중심 표시 · 전신 모의값',
+              'Orbit together · Select to align a part · Whole-body values',
             )
-          : st.section
-            ? t('단면을 드래그로 회전 · S로 닫기', 'Orbit the section · S to exit')
-            : st.pan
-              ? t('드래그로 이동 · 휠이나 두 손가락으로 확대', 'Drag to pan · Scroll or pinch to zoom')
-              : t('드래그로 회전 · 두 번 눌러 확대', 'Drag to rotate · Double-tap to zoom');
+          : st.lens
+            ? t(
+                '렌즈 안을 드래그해 이동 · 바깥에서 회전 · 눌러서 구조 선택',
+                'Drag inside to move · Drag outside to orbit · Tap to identify',
+              )
+            : st.section
+              ? t('단면을 드래그로 회전 · S로 닫기', 'Orbit the section · S to exit')
+              : st.pan
+                ? t('드래그로 이동 · 휠이나 두 손가락으로 확대', 'Drag to pan · Scroll or pinch to zoom')
+                : t('드래그로 회전 · 두 번 눌러 확대', 'Drag to rotate · Double-tap to zoom');
       selected();
     }
     function selected() {
@@ -440,6 +461,7 @@
       const { width: w, height: h, project } = projection;
       const invisible =
         !!st.section ||
+        st.multi ||
         !!st.reach ||
         sequence.inset.active() ||
         (st.sequence && !!walkPose?.props) ||
@@ -528,12 +550,26 @@
         framePoint(center(fitted, selectedLeft && st.pair ? referencePose : walkPose));
       const quick = coarse || stride.moving() || reach.moving() || sequence.moving();
       const poses = [referencePose, walkPose];
+      let camera = st.view;
+      if (st.multi && st.stride && walkPose && !st.sequence && !st.reach && !fitted) {
+        // Allow for forward foot travel and handlebars in a narrow pane.
+        const span = walkPose.riding ? 1.58 : walkPose.running ? 1.51 : 1.16;
+        const depth = Math.max(
+          0.795,
+          span * Math.abs(Math.sin(camera.yaw)) + 0.49 * Math.abs(Math.cos(camera.yaw)),
+        );
+        const w = panelWidth(),
+          h = el.clientHeight;
+        const fit = Math.min(w / depth, h / 1.825) / Math.min(w / 0.795, h / 1.825);
+        if (fit < 1) camera = { ...camera, zoom: camera.zoom * fit };
+      }
       const mini = st.organs ? organs.prepare(poses) : null;
       if (!st.organs || organs.needsBodies(poses, quick)) {
         projection = body.draw(
-          mini?.cameras[1] ?? st.view,
+          mini?.cameras[1] ?? camera,
           {
             levels: st.levels,
+            systems: st.multi ? multi.panes() : null,
             pose: walkPose,
             effects,
             arterialOnly: st.metric === 'sbp',
@@ -565,6 +601,7 @@
       }
       if (st.organs) organs.render(poses, quick);
       ground.update(projection, poses, quick || st.playing);
+      if (st.multi) multi.position(projection, center(st.part));
       sequence.annotate(projection, body, walkPose);
       airflow.update(projection, walkPose, referencePose);
       renderLens(effects, quick || draggingLens);
@@ -644,7 +681,7 @@
       st.focus = -1;
       sync();
     }
-    const panelWidth = () => el.clientWidth / (st.pair ? 2 : 1);
+    const panelWidth = () => el.clientWidth / (st.pair ? 2 : st.multi ? 3 : 1);
     function framePoint(target) {
       const w = panelWidth(),
         h = el.clientHeight;
@@ -725,7 +762,7 @@
       const v = st.view,
         k = clip(v.zoom * factor, 0.65, 18) / v.zoom;
       const width = panelWidth();
-      if (st.pair && x >= width) x -= width;
+      if ((st.pair || st.multi) && x >= width) x %= width;
       v.x += ((x - width / 2) / projection.scale) * (1 / k - 1);
       v.y -= ((y - el.clientHeight / 2) / projection.scale) * (1 / k - 1);
       v.zoom *= k;
@@ -928,7 +965,15 @@
       st.part = null;
       st.focus = -1;
     }
+    function editLayers() {
+      if (st.multi && !st.systems.includes('custom')) st.systems[2] = 'custom';
+    }
     function slider(input) {
+      if (multi.change(input)) {
+        lastTap = null;
+        render();
+        return true;
+      }
       if (input.id === 'wd-key' && st.organs) {
         organs.change(input.value);
         render();
@@ -970,8 +1015,11 @@
         st.focus = -1;
         lensStatus();
         selected();
-      } else if (input.id === 'w-cut') st.cut = Number(input.value) / 1000;
-      else if (input.hasAttribute('data-opacity')) {
+      } else if (input.id === 'w-cut') {
+        editLayers();
+        st.cut = Number(input.value) / 1000;
+      } else if (input.hasAttribute('data-opacity')) {
+        editLayers();
         const i = Number(input.dataset.opacity);
         const row = input.closest('[data-tissue-row]');
         custom();
@@ -991,6 +1039,29 @@
       return true;
     }
     function command(k) {
+      if (k === 'multi') {
+        closeSection();
+        st.lens = null;
+        st.organs = false;
+        if (st.pair) {
+          st.pair = false;
+          st.delta = st.deltaBeforePair ?? st.delta;
+        }
+        st.multi = !st.multi;
+        sequence.recenter();
+        lastTap = null;
+        selectedLeft = false;
+        multi.update();
+        if (st.reach) aimReach();
+        return true;
+      }
+      if (st.multi && (k === 'pair' || k === 'lens' || /^(inspect|section|preset|solo)-/.test(k))) {
+        st.multi = false;
+        multi.update();
+        projection = B.frame(st.view, el.clientWidth, el.clientHeight);
+        sequence.recenter();
+      }
+      if (k === 'blend' || k.startsWith('toggle-')) editLayers();
       if (k === 'ground' || k === 'trail') {
         st[k] = st[k] === false;
         set(k, st[k]);
@@ -1190,6 +1261,7 @@
       info: () => ({
         ...body.info(),
         paired: st.pair,
+        systems: st.multi ? st.systems.slice() : null,
         organs: organs.info(),
         stride: stride.info(),
         airflow: airflow.info(),
@@ -1206,6 +1278,7 @@
         reach.stop();
         disposed = true;
         airflow.dispose();
+        multi.dispose();
         resize.disconnect();
         cancelAnimationFrame(frameId);
         clearTimeout(finishTimer);

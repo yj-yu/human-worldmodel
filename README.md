@@ -6,6 +6,7 @@
 
 첫 화면에는 가상 성인이 식사 후 걷는 예시가 열립니다. **“탄수화물 70g 먹고 30분 후 시속 5km로 25분 걷기”**를 입력해 보세요. 조건을 누르면 양·시각·속도를 조절할 수 있습니다.
 
+- **[전신 3분할](https://yj-yu.github.io/human-worldmodel/#world/layers)**에서 `Shift+L`로 근육·내장·골격을 함께 돌리고 `W`로 걸어 보세요. [다른 레이어와 동작 비교하기](docs/52-layer-views.md)
 - **[식사 시계](https://yj-yu.github.io/human-worldmodel/#world/meal-clock)**에서 식사 시각을 옮기고 과거 혈당 그래프를 끌어 두 미래를 비교하세요. [사용법](docs/51-meal-clock.md)과 [56명 외부 평가](https://yj-yu.github.io/human-worldmodel/#world/meal-clock-evidence)에 초반과 후반 오차가 달라진 이유를 조사한 과정을 담았습니다.
 - **[손목 예측](https://yj-yu.github.io/human-worldmodel/#world/wrist-forecast)**에서 `손목 예측 피부 온도 33.1 전도도 0.70 맥박 76 초코파이 두 개`를 입력해 보세요. [실측 평가](https://yj-yu.github.io/human-worldmodel/#world/wrist-evidence)에서 비교 조건을 고르고 [내 이력에 같은 설정을 적용](docs/50-wrist-forecast.md)할 수 있습니다.
 - **[검사 기억](https://yj-yu.github.io/human-worldmodel/#world/visit-memory)**에서 이전 정맥 검사와 오늘 경구 검사를 연결해 보세요. 두 경로를 3D로 살펴보고, 30분 혈당과 인슐린을 하나씩 가려 120분 예측이 어떻게 바뀌는지 확인할 수 있습니다. [두 방문 입력과 95명 내부 평가](docs/49-visit-memory.md)

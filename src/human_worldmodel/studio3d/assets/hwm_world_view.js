@@ -513,7 +513,7 @@
                 <div class="w-compose-row">
                   ${tool('dictate', t('기기에서 음성으로 입력', 'On-device dictation'), 'microphone')}
                   <label class="w-append"><input type="checkbox" id="w-append">${t('이어서 추가', 'Append')}</label>
-                  ${btn('animate', t('문장을 동작으로 재생 · 빈칸이면 현재 일정 (Ctrl + Enter)', 'Animate input or replay this schedule if blank (Ctrl + Enter)'), icon('play', 14) + '<span>'+ t('동작', 'Animate')+'</span>', 'w-animate', 'aria-keyshortcuts="Control+Enter Meta+Enter"')}
+                  ${btn('animate', t('문장을 동작으로 재생 · 빈칸이면 현재 일정 (Ctrl + Enter)', 'Animate input or replay this schedule if blank (Ctrl + Enter)'), icon('play', 14) + '<span>' + t('동작', 'Animate') + '</span>', 'w-animate', 'aria-keyshortcuts="Control+Enter Meta+Enter"')}
                   ${btn('apply', t('시뮬레이션 실행', 'Run scenario'), t('실행', 'Run') + icon('right', 16), 'w-primary')}
                 </div>
               </div>
@@ -539,12 +539,16 @@
           <div class="w-stage-top">
             ${S.PairOrgans.toggle(t)}
             <span id="wd-scale" hidden>${t('감소', 'Less')}<i></i>${t('증가', 'More')} · ${t('지표별 척도', 'per metric')}</span>
+            <div class="w-layer-actions">
             ${btn('views', t('레이어 조합 선택', 'Choose layers'), icon('group', 16) + '<span id="w-preset-name"></span>' + icon('down', 13), 'w-preset')}
+            ${S.LayerViews.toggle(t)}
+            </div>
             <div class="w-switch">
               ${btn('natural', t('해부색', 'Anatomy'))}${btn('difference', t('변화량', 'Changes'))}
               ${btn('pair', t('기준과 현재 조건 나란히 보기 (C)', 'Compare both bodies side by side (C)'), icon('pair', 16) + '<span>' + t('비교', 'Compare') + '</span>')}
             </div>
           </div>
+          ${S.LayerViews.markup(l)}
           <div id="w-pair-head" hidden>
             <div><small id="w-pair-ref"></small><span><b id="w-pair-before"></b> <em></em></span></div>
             <div><small id="w-pair-current">${t('현재 조건', 'Scenario')}</small><span><b id="w-pair-after"></b> <em></em></span></div>
@@ -558,6 +562,7 @@
             <div id="w-surface" role="application" tabindex="0" aria-label="${t('3D 전신. 드래그 또는 방향키로 회전, 더블클릭으로 확대, 0으로 초기화', '3D body. Drag or use arrows to rotate, double-click to zoom, press 0 to reset')}"></div>
             <svg id="w-leaders" aria-hidden="true"></svg>
             <div id="w-pins"></div>
+            ${S.LayerViews.guides()}
             ${S.ActionInset.markup(t)}
             ${S.PairOrgans.markup(t)}
             <div id="w-axis" aria-hidden="true"></div>

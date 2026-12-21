@@ -91,7 +91,7 @@
       teal = '#66e8d0';
     const T = pose?.track;
     const scene = pose?.riding || pose?.stage;
-    const size = T ? 0.48 : scene ? 0.585 : 0.49;
+    const size = T ? 0.48 : scene ? 0.585 : frame.columns === 3 ? 0.349 : 0.49;
     light(0, 0, size * 1.84, size * (T ? 2.4 : 1.69), '#348099', 0.23);
     if (T) {
       const side = 0.275;
@@ -333,7 +333,7 @@
         last = '';
         return;
       }
-      const pair = st.pair ? 2 : 1,
+      const pair = frame.columns ?? (st.pair ? 2 : 1),
         w = frame.width * pair,
         h = frame.height;
       const dpr = Math.min(quick ? 1.4 : 2, Math.max(1.6, root.devicePixelRatio || 1), 1800 / Math.max(w, h));

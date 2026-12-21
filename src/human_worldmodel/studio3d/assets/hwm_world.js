@@ -1330,7 +1330,9 @@
       }
       if (wrist && !wrist.text) {
         if (wrist.offset !== null && wrist.offset !== S.WristSlice.clamp(wrist.offset))
-          return message(t('손목 단면은 −150에서 +94 mm 사이입니다.', 'Choose a wrist section from −150 to +94 mm.'));
+          return message(
+            t('손목 단면은 −150에서 +94 mm 사이입니다.', 'Choose a wrist section from −150 to +94 mm.'),
+          );
         if (updateTimer) compute(false, true);
         message('');
         return panels.open('wrist-lab', wrist);
@@ -1388,7 +1390,9 @@
         if (!plan.ok) return message(errorText(plan.error, st.l));
         if (wrist) {
           if (plan.keep || !plan.events?.length)
-            return message(t('손목 시계 뒤에 식사나 행동을 입력하세요.', 'Add a meal or activity after wrist watch.'));
+            return message(
+              t('손목 시계 뒤에 식사나 행동을 입력하세요.', 'Add a meal or activity after wrist watch.'),
+            );
           plan.view = 'wrist-lab';
           plan.panel = {
             scene: wrist.scene,
@@ -2272,6 +2276,22 @@
     });
     function key(e) {
       if (!st.active || e.defaultPrevented || e.isComposing || $('dialog').open) return;
+      if (
+        st.multi &&
+        /^w-system-[0-2]$/.test(e.target.id) &&
+        e.key.toLowerCase() === 'l' &&
+        e.shiftKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !e.metaKey
+      ) {
+        e.preventDefault();
+        if (!e.repeat) {
+          command('multi');
+          action('multi').focus({ preventScroll: true });
+        }
+        return;
+      }
       if (e.key === 'Escape' && e.target.id === 'w-section-depth') {
         command('section-off');
         return;
@@ -2279,6 +2299,9 @@
       // Keep keyboard control after dragging the phase scrubber. Arrow
       // keys still belong to the native range input.
       if (st.sequence && (e.target.id === 'w-sequence-position' || e.target.matches?.('.w-scrub'))) {
+        // Home at zero and End at the limit need not produce an input event.
+        // Freeze playback even on the first frame of a newly started gesture.
+        if (e.target.id === 'w-sequence-position' && ['Home', 'End'].includes(e.key)) play(false);
         if (!['x', 'u', 'w', 'c', 'f', 'l', 'escape', ' '].includes(e.key.toLowerCase())) return;
       } else if (['w-stride-position', 'w-reach-position'].includes(e.target.id)) {
         if (!['x', 'u', 'w', 'g', 'q', 'e', 'c', 's', 'l', 'escape'].includes(e.key.toLowerCase())) return;
@@ -2303,6 +2326,7 @@
         else if (st.view.zoom !== 1 && st.view.zoom !== st.stride?.bikeZoom) command('home');
         else if (st.stride) command('stride-stop');
         else if (st.pair) command('pair');
+        else if (st.multi) command('multi');
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const lab = e.key.toLowerCase() === 'k' ? 'labs' : S.WorldLabs.shortcut(e.key, e.shiftKey);
@@ -2366,7 +2390,7 @@
       }
       if (e.key.toLowerCase() === 'l') {
         e.preventDefault();
-        if (!e.repeat) command(st.lens ? 'lens-close' : 'lens');
+        if (!e.repeat) command(e.shiftKey ? 'multi' : st.lens ? 'lens-close' : 'lens');
         return;
       }
       if (e.key === '/' || e.key.toLowerCase() === 'g') {
@@ -2436,7 +2460,17 @@
         exportHtml: config.exportHtml,
       });
       panels.packChange(pack.info());
-      stage = Stage.stage(host, st, { toast, values, metric, layer, command, play });
+      stage = Stage.stage(host, st, {
+        toast,
+        values,
+        metric,
+        layer,
+        command,
+        play,
+        layersChanged: () => {
+          if (st.active && (!location.hash || ['#world', '#world/layers'].includes(location.hash))) homeHash();
+        },
+      });
       environment = S.Environment.create(host, st, {
         play,
         errorText,
@@ -2476,16 +2510,20 @@
     function exitView() {
       if (!linkedView || !st.active || !publicViews.has(location.hash)) return;
       linkedView = false;
+      homeHash();
+    }
+    function homeHash() {
       try {
-        root.history.replaceState(root.history.state, '', '#world');
+        root.history.replaceState(root.history.state, '', st.multi ? '#world/layers' : '#world');
       } catch {
         // A local HTML export may have an opaque origin.
-        location.replace('#world');
+        location.replace(st.multi ? '#world/layers' : '#world');
       }
     }
     function route() {
       const destination = publicViews.get(location.hash);
-      const need = !!destination || location.hash === '#world' || (!location.hash && config.defaultView);
+      const layers = location.hash === '#world/layers';
+      const need = layers || !!destination || location.hash === '#world' || (!location.hash && config.defaultView);
       if (need !== st.active) {
         st.active = need;
         host.hidden = !need;
@@ -2508,7 +2546,11 @@
           toast('');
         }
       }
-      if (destination) {
+      if (layers) {
+        linkedView = false;
+        if ($('dialog').open) panels.close();
+        if (!st.multi) command('multi');
+      } else if (destination) {
         linkedView = true;
         panels.open(...destination);
       } else if (linkedView) {

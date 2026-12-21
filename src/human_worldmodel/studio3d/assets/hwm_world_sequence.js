@@ -137,7 +137,7 @@
       if (state.frame.elapsed >= state.track.seconds) actions.play(false);
     }
     function setCamera(sides) {
-      const w = el.clientWidth / sides.length,
+      const w = el.clientWidth / (st.multi ? 3 : sides.length),
         h = el.clientHeight;
       if (!w || !h) return;
       if (fit && !state.manual) {

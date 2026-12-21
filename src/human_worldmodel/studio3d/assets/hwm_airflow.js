@@ -204,7 +204,7 @@
               Math.abs(s.u),
         )
         .filter(Boolean);
-      const title = names.join(' · ') + ' m/s';
+      const title = (st.multi ? names.slice(0, 1) : names).join(' · ') + ' m/s';
       if (label === title + paused) return;
       label = title + paused;
       key.title =
@@ -241,7 +241,9 @@
     function update(f, current, reference) {
       if (st.section || st.organs || !f.width || !f.height) return hide();
       const wind = (run) => D.windAt(run, st.minute)?.u || 0;
-      const fields = st.pair ? [wind(st.result.base), wind(st.result.current)] : [wind(st.result.current)];
+      const fields = st.pair
+        ? [wind(st.result.base), wind(st.result.current)]
+        : Array(st.multi ? 3 : 1).fill(wind(st.result.current));
       if (!fields.some(Boolean)) return hide();
       const ratio = Math.min(root.devicePixelRatio || 1, 2);
       const stamp = [ratio, f.width, f.height, f.scale, f.x, f.y, ...f.m, ...fields].join('/');
@@ -254,8 +256,8 @@
         if (!u) return null;
         const sign = Math.sign(u),
           pose = st.pair && !k ? reference : current;
-        if (pose) return { ...field(f, pose, sign, rest), u };
-        if (!sheets.has(sign)) sheets.set(sign, field(f, null, sign, rest));
+        if (pose && !st.multi) return { ...field(f, pose, sign, rest), u };
+        if (!sheets.has(sign)) sheets.set(sign, field(f, pose, sign, rest));
         return { ...sheets.get(sign), u };
       });
       key.hidden = false;
