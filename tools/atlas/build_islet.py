@@ -42,8 +42,11 @@ FILES = {
     ),
 }
 PITCH = 0.415133
-DOWNSAMPLE = 4
-SIDE = 1024 // DOWNSAMPLE
+# Inner 544 native pixels use finer sampling. The full physical field is retained.
+FIRST, LAST = 224, 768
+START = np.r_[0:FIRST:4, FIRST:LAST:2, LAST:1024:4]
+WIDTH = np.diff(np.r_[START, 1024])
+SIDE = len(START)
 DEPTH = 68
 FLOOR = (4000, 5000, 3800)
 ORIGIN = np.array([109.048676, -32.282173, 0])
@@ -206,7 +209,11 @@ def envelope(contours):
             raise ValueError("Expected a plane")
         z = math.floor(p[0, 2])
         mask = pixels.setdefault(z, np.zeros((SIDE, SIDE), bool))
-        x, y = p[:, :2].T / (PITCH * DOWNSAMPLE) - 0.5
+        xy = p[:, :2].T / PITCH
+        # All nonzero contour samples lie in the uniformly spaced inner field.
+        if xy.min() < FIRST + 8 or xy.max() > LAST - 8:
+            raise ValueError("Outlying annotation")
+        x, y = (xy - FIRST) / 2 + FIRST / 4 - 0.5
         rr, cc = polygon(y, x, shape=mask.shape)
         mask[rr, cc] = True
     if sorted(pixels) != list(range(3, 44, 4)):
@@ -224,7 +231,9 @@ def envelope(contours):
 
 def intensity(a, low):
     """Average xy blocks. Leave depth sampling intact."""
-    mean = a.reshape(DEPTH, SIDE, DOWNSAMPLE, SIDE, DOWNSAMPLE).mean((2, 4))
+    sums = np.add.reduceat(a, START, axis=2, dtype=np.uint32)
+    sums = np.add.reduceat(sums, START, axis=1, dtype=np.uint32)
+    mean = sums / np.outer(WIDTH, WIDTH)
     return np.rint(255 * np.sqrt(np.maximum(mean - low, 0) / (65535 - low))).astype(
         np.uint8
     )
@@ -272,12 +281,15 @@ def build(xml, volume, sheet):
         "license": "https://creativecommons.org/licenses/by/4.0/",
         "names": names,
         "size": [SIDE, SIDE, DEPTH],
-        "pitch": [PITCH * DOWNSAMPLE, PITCH * DOWNSAMPLE, 1],
+        "nativePitch": [PITCH, PITCH, 1],
+        "shape": [1024, 1024, DEPTH],
+        "fine": [FIRST, LAST],
         "low": FLOOR,
         "edges": len(edges),
         "contours": len(loops),
         "offsetMeans": [round(x, 3) for x in sample],
-        "packed": [b64(runs(q)) for q in channels],
+        "packed": [b64(runs(q)) for q in signals]
+        + [b64(runs(np.diff(channels[-1], axis=2, prepend=np.uint8(0))))],
         "counts": [int(np.count_nonzero(q)) for q in channels],
         "sha256": [hashlib.sha256(q.tobytes()).hexdigest() for q in channels],
         "traces": b64(lines(edges)),

@@ -4,10 +4,25 @@
   'use strict';
   const D = S.IsletData,
     [nx, ny, nz] = D.size,
-    pitch = D.pitch;
+    pitch = D.nativePitch;
   const count = nx * ny * nz,
-    span = D.size.map((v, i) => v * pitch[i]);
-  function expand(text) {
+    span = D.shape.map((v, i) => v * pitch[i]);
+  // Central bands have 2-pixel pitch. The outer bands use 4 pixels.
+  // Both the sampler and the renderer work in physical positions.
+  const [first, last] = D.fine;
+  const inner = (last - first) / 2;
+  function coordinate(x, axis = 0) {
+    if (axis === 2) return x;
+    const u = x / pitch[axis];
+    return (u + Math.max(0, Math.min(last - first, u - first))) / 4;
+  }
+  function physical(index) {
+    const n = Math.max(0, Math.min(inner, index - first / 4));
+    return (4 * index - 2 * n) * pitch[0];
+  }
+  const centers = Float64Array.from({ length: nx }, (_, i) => physical(i + 0.5));
+  const widths = Float64Array.from({ length: nx }, (_, i) => physical(i + 1) - physical(i));
+  function expand(text, delta = false) {
     const s = atob(text),
       out = new Uint8Array(count);
     let j = 0;
@@ -21,6 +36,7 @@
       }
     }
     if (j !== out.length) throw new RangeError('Wrong field dimensions');
+    if (delta) for (let i = 1; i < out.length; i++) if (i % nx) out[i] += out[i - 1];
     return out;
   }
   function decode() {
@@ -40,7 +56,6 @@
   // sample boundary. A repeated endpoint represents no physical path length.
   function raster(paths) {
     const result = new Uint8Array(count),
-      p = pitch[0],
       margin = 1.25;
     for (const path of paths) {
       for (let i = 1; i < path.length; i++) {
@@ -53,15 +68,17 @@
         const sq = dx * dx + dy * dy + dz * dz;
         if (!sq) continue;
         const r = Math.max(a[3], b[3]) / 2 + margin;
-        const lo = a.slice(0, 3).map((v, j) => Math.max(0, Math.floor((Math.min(v, b[j]) - r) / pitch[j])));
-        const hi = a.slice(0, 3).map((v, j) => Math.min(D.size[j], Math.ceil((Math.max(v, b[j]) + r) / pitch[j])));
+        const lo = a.slice(0, 3).map((v, j) => Math.max(0, Math.floor(coordinate(Math.min(v, b[j]) - r, j))));
+        const hi = a
+          .slice(0, 3)
+          .map((v, j) => Math.min(D.size[j], Math.ceil(coordinate(Math.max(v, b[j]) + r, j))));
         for (let z = lo[2]; z < hi[2]; z++) {
           const w = z + 0.5 - a[2];
           for (let y = lo[1]; y < hi[1]; y++) {
-            const v = (y + 0.5) * p - a[1];
+            const v = centers[y] - a[1];
             let at = (z * ny + y) * nx + lo[0];
             for (let x = lo[0]; x < hi[0]; x++, at++) {
-              const u = (x + 0.5) * p - a[0];
+              const u = centers[x] - a[0];
               const t = Math.min(1, Math.max(0, (dx * u + dy * v + dz * w) / sq));
               const distance = Math.sqrt((u - dx * t) ** 2 + (v - dy * t) ** 2 + (w - dz * t) ** 2);
               const cover = Math.min(1, 0.5 + ((a[3] + t * dd) / 2 - distance) / (2 * margin));
@@ -78,7 +95,7 @@
     if (cached) return cached;
     const rgba = new Uint8Array(count * 4);
     D.packed.forEach((s, c) => {
-      const a = expand(s);
+      const a = expand(s, c === 3);
       for (let i = 0; i < count; i++) rgba[4 * i + c] = a[i];
     });
     const vessel = raster(decode());
@@ -91,6 +108,7 @@
     zoom: 1,
     channels: [1, 1, 1, 0],
     region: 1,
+    solid: true,
     exposure: 1,
     slab: 0,
     depth: 23,
@@ -131,8 +149,8 @@
         py = pos[1] + t * front[1],
         pz = pos[2] + t * front[2];
       if (px < 0 || px >= span[0] || py < 0 || py >= span[1] || pz < near || pz >= far) continue;
-      const col = Math.floor(px / pitch[0]),
-        row = Math.floor(py / pitch[1]),
+      const col = Math.floor(coordinate(px)),
+        row = Math.floor(coordinate(py)),
         plane = Math.floor(pz);
       const idx = nearest(col, row, plane);
       if (v.region === 2 && rgba[4 * idx + 3] < 128) continue;
@@ -141,11 +159,11 @@
       const s = Math.max(...strengths);
       if (s > score) {
         score = s;
-        const site = [col, row, plane].map((v, i) => (v + 0.5) * pitch[i]);
+        const site = [centers[col], centers[row], plane + 0.5];
         best = { site, samples, plane, kind: strengths.indexOf(s) };
       }
     }
     return best;
   }
-  S.Islet = Object.freeze({ expand, decode, field, frame, home, pick, span });
+  S.Islet = Object.freeze({ expand, decode, field, frame, home, pick, span, coordinate, centers, widths });
 })(globalThis.HWMStudio);

@@ -19,7 +19,7 @@ ASSETS = Path(__file__).resolve().parents[1] / "src/human_worldmodel/studio3d/as
 
 def load():
     text = (ASSETS / "hwm_islet_data.js").read_text()
-    assert len(text.encode()) < 1_600_000
+    assert len(text.encode()) < 3_400_000
     assert "sub-" not in text and "sam-" not in text
     return json.loads(text.split(".IsletData = ", 1)[1].removesuffix(";\n"))
 
@@ -28,9 +28,10 @@ def test_islet_stains_and_edges_have_expected_physical_scales():
     obj = load()
     assert obj["names"] == ["Collagen IV", "Glucagon", "Smooth Muscle Actin"]
     assert obj["source"].endswith("10.26275/fcrd-lbid") and "CC BY 4.0" in obj["credit"]
-    assert obj["size"] == [256, 256, 68] and obj["pitch"] == pytest.approx(
-        [1.660532, 1.660532, 1]
+    assert obj["size"] == [392, 392, 68] and obj["nativePitch"] == pytest.approx(
+        [0.415133, 0.415133, 1]
     )
+    assert obj["shape"] == [1024, 1024, 68] and obj["fine"] == [224, 768]
     left, aligned, right = obj["offsetMeans"]
     assert aligned > 3 * max(left, right)
     raw = iter(
@@ -53,9 +54,9 @@ def test_islet_stains_and_edges_have_expected_physical_scales():
 
 def test_each_grid_decodes_and_has_independent_hash():
     obj = load()
-    assert obj["counts"] == [479531, 38480, 65634, 175561]
-    for blob, n, expected in zip(
-        obj["packed"], obj["counts"], obj["sha256"], strict=True
+    assert obj["counts"] == [1151397, 136131, 184799, 613728]
+    for index, (blob, n, expected) in enumerate(
+        zip(obj["packed"], obj["counts"], obj["sha256"], strict=True)
     ):
         a = base64.b64decode(blob, validate=True)
         buf = bytearray()
@@ -69,6 +70,11 @@ def test_each_grid_decodes_and_has_independent_hash():
                 buf.extend(a[i : i + run - 127])
                 i += run - 127
         assert i == len(a) and len(buf) == math.prod(obj["size"])
+        if index == 3:
+            width = obj["size"][0]
+            for j in range(len(buf)):
+                if j % width:
+                    buf[j] = (buf[j] + buf[j - 1]) & 255
         assert len(buf) - buf.count(0) == n
         assert hashlib.sha256(buf).hexdigest() == expected
 
@@ -83,15 +89,20 @@ require("./hwm_islet_data.js");
 require("./hwm_islet.js");
 const D=HWMStudio.IsletData,I=HWMStudio.Islet;
 const {rgba,vessel}=I.field();
-assert.equal(vessel.length,256*256*68);
-assert.equal(vessel.filter(x=>x>0).length,88084);
+assert.equal(vessel.length,392*392*68);
+assert.equal(vessel.filter(x=>x>0).length,246942);
 assert.equal(I.decode().flat().length,3765);
 D.packed.forEach((s,j)=>{
- const field=I.expand(s);
+ const field=I.expand(s,j===3);
  assert.equal(crypto.createHash('sha256').update(field).digest('hex'),D.sha256[j]);
  for(let i=0;i<field.length;i+=53)assert.equal(field[i],rgba[i*4+j]);
 });
 assert.throws(()=>I.expand(''),RangeError);
+assert(Math.abs(I.widths.reduce((x,y)=>x+y,0)-I.span[0])<1e-9);
+for(let i=0;i<392;i++){
+  assert(Math.abs(I.coordinate(I.centers[i])-(i+.5))<1e-9);
+  assert(Math.abs(I.widths[i]-(i>=56&&i<328?.830266:1.660532))<1e-9);
+}
 const v=I.home(),a=I.frame(600,320,v);
 assert.deepEqual(a.point(v.focus),[300,160,0]);
 const p=I.pick(v,a,300,160);

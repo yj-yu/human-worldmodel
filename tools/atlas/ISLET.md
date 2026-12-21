@@ -6,15 +6,15 @@ This is one fixed human tissue field. It contains **no insulin stain**. The gluc
 
 ## Coordinates and signal
 
-The uncompressed 16-bit image uses XYCZT axes, 1,024 × 1,024 pixels, three channels, 68 planes and a single time. Lateral pitch is 0.415133 µm and axial spacing is 1 µm. All three channels and all planes are retained. Average disjoint 4 × 4 blocks in each plane before display, giving 256 × 256 × 68 voxels with pitch 1.660532 × 1.660532 × 1 µm. OME channel names determine the order. We selected floors for visual separation in this field, based on the marginal brightness distributions. They are unsuitable for stain quantification or cell counts.
+The uncompressed 16-bit image uses XYCZT axes, 1,024 × 1,024 pixels, three channels, 68 planes and a single time. Lateral pitch is 0.415133 µm and axial spacing is 1 µm. All three channels and all planes are retained. On each lateral axis use 2-pixel bins between native edges 224 and 768 and 4-pixel bins elsewhere. Average disjoint rectangles in each plane, giving 392 × 392 × 68 voxels. Pitch is 0.830266 µm over the islet and 1.660532 µm in each outer band. The sampler maps physical coordinates into this nonuniform grid. All contours fall inside the finer area. The full field spans 425.096192 × 425.096192 × 68 µm at its outer boundaries. OME channel names determine the order. We selected floors for visual separation in this field, based on the marginal brightness distributions. They are unsuitable for stain quantification or cell counts.
 
 | Signal | Display floor | Nonzero display voxels |
 |---|---:|---:|
-| Collagen IV | 4,000 | 479,531 |
-| Glucagon | 5,000 | 38,480 |
-| Smooth muscle actin | 3,800 | 65,634 |
+| Collagen IV | 4,000 | 1,151,397 |
+| Glucagon | 5,000 | 136,131 |
+| Smooth muscle actin | 3,800 | 184,799 |
 
-For channel floor b and mean intensity x the display byte is `round(255 × sqrt(max(x−b,0)/(65535−b)))`. Below-floor information is lost. Sparse channels use runs of one to 128 zeros or literal bytes. The fourth grid is the interpolated annotation. Each decoded channel carries an SHA-256 check. The browser expands the volume only on demand.
+For channel floor b and mean intensity x the display byte is `round(255 × sqrt(max(x−b,0)/(65535−b)))`. Below-floor information is lost. Sparse channels use runs of one to 128 zeros or literal bytes. The fourth grid is the interpolated annotation. Its bytes are differenced across each row before packing. Each decoded channel carries an SHA-256 check. The browser expands the volume only on demand.
 
 The MBF coordinate origin is (109.048676, −32.282173, 0) µm. Reverse Y and Z, subtract the corresponding origin before reversal and add half a native voxel along each axis to express positions relative to the field edge. At the 3,765 trace vertices, trilinear readings in the original collagen IV channel averaged 19,895.2 digital units. Offsetting by −6 or +6 planes gave 4,669.9 and 5,244.1. This is a registration sanity check. Tracing and intensity come from the same field and are not independent evidence.
 
@@ -25,6 +25,12 @@ The 20 closed contours span 11 annotated planes at four-plane intervals, from in
 We retain all 285 collagen IV trace polylines from XML. Tube coverage interpolates the local diameter along each line segment with a 1.25 µm display margin. Collagen IV also labels other basement membranes. Neither the fluorescence nor this visualization identifies a vessel lumen with certainty. The 19 groups and their XML edge order supply no hemodynamics.
 
 The accompanying workbook lists **284** lengths. They agree with the first 284 XML lengths to within 0.006 µm each. Both include a zero-length entry. The last XML edge, about 11.053 µm, has no corresponding row. The XML total is 9,751.54 µm, compared with 9,740.53 in the sheet. Rounding also contributes. The renderer uses all positive-length XML segments, including the extra edge. Coordinates and diameters are stored in hundredths of a micrometre with a 1 µm bias on position to preserve a slightly outlying sample. The packed traces reconstruct the same total length.
+
+## Rendering
+
+WebGL 2 casts rays through two 3D textures. Fluorescence mode accumulates attenuated signal. Surface mode adds shading on entering a display isosurface. The display value is the maximum of the four normalized channel bytes after weighting by 1, 1.63, 1.31 and 0.67 respectively. The fourth signal here is rasterized coverage of the XML tracings. The selected 0.285 threshold, gradients, lighting, opacity, glow and color mixing serve visual contrast. An apparent surface is a brightness threshold, not a measured cell boundary. Hardware without the required texture size uses additive projection with the same channel values, focus, masks, clipping planes and physical voxel areas. The fallback does not simulate lit surfaces.
+
+A selected point is the strongest enabled display byte along a sampled ray, using nearest voxel centers. Overlaps can therefore select a deeper plane than the visible front surface. Coordinates are relative to the upper left front corner in µm. The scale bar follows the orthographic camera. The optional thin section selects three consecutive optical planes, two at the stack limits.
 
 ## Reproduction
 
