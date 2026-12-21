@@ -56,9 +56,13 @@ Follow the setup in [INTAKE.md](INTAKE.md#reproduction) using the same locally v
 ```sh
 python tools/evidence/intake_update.py "$work/brno" "$work/duke" --check
 python tools/evidence/intake_update_check.py "$work/brno" "$work/duke"
-python -m pytest tests/test_intake.py
+python tools/evidence/intake_assets.py --check
+python tools/evidence/intake_browser.py "$work/brno" "$work/duke"
+python -m pytest tests/test_intake.py tests/test_intake_browser.py
 ```
 
 The second implementation used independent rules to find the second entry and its measurement window. Direct convolution and augmented least squares reproduced 56 aggregate estimates per cohort from the selected sequences. The scripted checks also compare the two-hour differences with [the earlier results](intake_results.json).
+
+The browser release contains the 21 coefficients from the full Brno training set and cohort summaries. We also ran the same JavaScript in Node with the held-out weights for Brno and the frozen full fit for Duke. It reproduced 148,944 forecast values across 6,206 paths plus 5,868 revised values from the second-entry experiment. Maximum absolute disagreement across all 154,812 outputs was below 1 × 10⁻⁹ mg/dL. These counts include alternative paths on the same data. They verify implementation agreement, with no additional participants or clinical validation.
 
 Adapted from Šaclová et al., [BUT CGM 1.0.0](https://doi.org/10.13026/hv8f-3w60), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and Cho et al., [BIG IDEAs Lab Glycemic Variability and Wearable Device Data 1.1.3](https://doi.org/10.13026/aw6y-fc44), [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/), both on PhysioNet. We computed new conditional forecasts, window selections and paired statistics.
