@@ -29282,7 +29282,7 @@ html[lang='ko'] .inspect-actions button {
   }
 }
 @media (max-width: 940px) and (min-height: 541px) {
-  #hwm-world[data-sequence='true'] { --sheet: clamp(87px,17dvh,175px); }
+  #hwm-world[data-sequence='true'] { --sheet: clamp(107px,17dvh,175px); }
 }
 @media (max-width: 520px) {
   #hwm-world[data-sequence='true'] .w-rate-stack .w-speed {
@@ -29315,5 +29315,266 @@ html[lang='ko'] .inspect-actions button {
   }
   #hwm-world .wsq-lane[data-kind='void'] b {
     flex: none;
+  }
+}
+
+/* An organ camera in the moving body view. The connector terminates at
+   an articulated atlas part. Only the inset and readouts capture input. */
+#wsq-detail, .wsq-leader {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.wsq-leader path {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: .65;
+  stroke-width: 1;
+}
+.wsq-leader circle {
+  stroke: currentColor;
+  fill: currentColor;
+  fill-opacity: .2;
+  stroke-opacity: .55;
+}
+.wsq-leader circle:last-child {
+  fill-opacity: 1;
+}
+#wsq-inset, #hwm-world #wsq-channels button {
+  pointer-events: auto;
+  background: linear-gradient(138deg,#122c3dF7,#0b1c2afa);
+  box-shadow: 0 6px 20px #050c165c;
+  border: 1px solid #345369;
+  border-radius: 14px;
+  text-align: left;
+}
+#wsq-inset {
+  position: absolute;
+  left: 6px;
+  top: calc(50% + 19px);
+  transform: translateY(-50%);
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  padding: 9px;
+  gap: 6px;
+  background: radial-gradient(ellipse at 50% 42%,#1d394c 0,#112637 54%,#0c1c29 100%);
+}
+#hwm-world #wsq-open {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  text-align: left;
+  grid-template-columns: minmax(0,1fr);
+  gap: 2px;
+  padding: 0;
+  font-weight: 450;
+}
+#wsq-open > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: space-between;
+  color: var(--wsq-tint);
+  font-size: 13px;
+}
+#wsq-open .wsq-study {
+  display: block;
+  position: relative;
+  width: 100%;
+  isolation: isolate;
+  margin-block: 2px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+#wsq-inset #wsq-mesh, #wsq-inset .wsq-study > canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+}
+#wsq-open small,#wsq-channels small {
+  font-size: 12px;
+  color: #bad2e0;
+}
+#wsq-open strong {
+  font-size: 18px;
+  font-weight: 600;
+  color: #ecf6fc;
+  line-height: 1.2;
+}
+#wsq-inset[data-clipped='true'] #wsq-open strong::after {
+  content: attr(data-shell);
+  color: #edc78f;
+  font-size: 10px;
+  display: block;
+  margin-top: 3px;
+}
+#hwm-world #wsq-sample {
+  font-size: 11.5px;
+  color: #96f1e1;
+  padding: 5px;
+  background: #1a3d47;
+  border-radius: 6px;
+  width: 100%;
+  justify-content: center;
+}
+.wsq-choices {
+  display: flex;
+  justify-content: space-between;
+  gap: 1px;
+  border-top: 1px solid #2b4356;
+  padding-top: 6px;
+}
+#hwm-world .wsq-choices .w-icon {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  height: 28px;
+  color: #94b3c9;
+  padding: 2px;
+  border-radius: 6px;
+}
+#hwm-world .wsq-choices .w-icon[data-current='true'] {
+  color: var(--wsq-tint);
+}
+#hwm-world .wsq-choices .w-icon[aria-pressed='true'] {
+  background: #235054;
+  color: #8ef7dd;
+}
+#hwm-world #wsq-inset button:hover {
+  background-color: #244357;
+}
+#w-frame:has(#wsq-detail:not([hidden])) #w-axis {
+  display: none;
+}
+#wsq-channels {
+  position: absolute;
+  right: 6px;
+  top: 49%;
+  transform: translateY(-50%);
+  display: grid;
+  gap: clamp(10px,2.5vh,25px);
+}
+#hwm-world #wsq-channels button {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  width: clamp(118px,11vw,150px);
+  gap: 2px;
+  padding: 10px 11px;
+  font-size: 14px;
+}
+#hwm-world #wsq-channels button:hover {
+  border-color: var(--tone);
+}
+#wsq-channels svg {
+  margin-top: 3px;
+  width: 100%;
+  color: var(--tone);
+  background: linear-gradient(0deg,transparent 48%,#97abc51a 49%,#97abc51a 51%,transparent 52%);
+}
+#wsq-channels svg path {
+  stroke-width: 1.7;
+  stroke: currentColor;
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#wsq-channels circle {
+  fill: currentColor;
+}
+#wsq-channels b {
+  font-weight: 610;
+  font-size: 21px;
+}
+#wsq-channels em {
+  font-style: normal;
+  color: #a0bbce;
+  font-size: 11px;
+}
+#wsq-detail[data-compact='true'] #wsq-inset {
+  left: 2px;
+  padding: 5px 6px;
+  border-radius: 10px;
+  gap: 3px;
+}
+#wsq-detail[data-compact='true'] .wsq-choices {
+  padding-top: 3px;
+}
+#hwm-world #wsq-detail[data-compact='true'] .w-icon {
+  height: 23px;
+}
+#wsq-detail[data-compact='true'] .wsq-choices svg {
+  width: 14px;
+  height: 14px;
+}
+#wsq-detail[data-compact='true'] #wsq-open strong {
+  font-size: 14px;
+}
+#wsq-detail[data-compact='true'] #wsq-open > span:first-child {
+  font-size: 11.5px;
+}
+#wsq-detail[data-compact='true'] #wsq-open > span:first-child svg {
+  display: none;
+}
+#wsq-detail[data-compact='true'] #wsq-open small {
+  font-size: 10px;
+  white-space: normal;
+  line-height: 1.12;
+}
+#hwm-world #wsq-detail[data-compact='true'] #wsq-sample {
+  font-size: 10px;
+  padding: 4px;
+}
+#hwm-world[data-sequence='true'] #w-surface:focus-visible {
+  outline: 1px solid #63dacf69;
+  outline-offset: -1px;
+  border-radius: 13px;
+}
+#hwm-world #wsq-sample {
+  min-width: 0;
+  white-space: normal;
+}
+#wsq-detail[data-tight='true'] #wsq-open > span:first-child {
+  display: none;
+}
+#wsq-detail[data-tight='true'] #wsq-inset {
+  gap: 2px;
+  padding: 4px;
+}
+#wsq-detail[data-tight='true'] #wsq-open strong::after {
+  margin-top: 0;
+}
+@media (max-width: 1099px), (max-height: 675px) {
+  #hwm-world[data-sequence='true'][data-pair='false'] #w-frame.w-frame {
+    top: 48px;
+  }
+  #wsq-inset {
+    top: 50%;
+  }
+}
+@media (max-width: 940px) and (min-height: 541px) and (max-height: 785px) {
+  #hwm-world[data-sequence='true'][data-tall='false'] .w-composer {
+    padding: 5px 8px;
+  }
+  #hwm-world[data-sequence='true'][data-tall='false'] .w-ask {
+    margin: 2px 0;
+  }
+  #hwm-world[data-sequence='true'][data-tall='false'] #w-prompt {
+    min-height: 23px;
+    height: 23px;
+    font-size: 16px;
+    resize: none;
+  }
+  #hwm-world[data-sequence='true'][data-tall='false'] #w-prompt::placeholder {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+}
+@media (max-width: 940px) and (max-height: 540px) {
+  #hwm-world[data-sequence='true'][data-pair='false'] #w-frame.w-frame {
+    top: 30px;
   }
 }

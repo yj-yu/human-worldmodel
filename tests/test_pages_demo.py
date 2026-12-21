@@ -5267,3 +5267,68 @@ def test_action_playback_uses_shared_minutes_real_samples_and_reversible_motion(
     tap("pair")
     tap("clear")
     assert seq() is None and page.locator("#w-sequence").is_hidden()
+
+
+def test_organ_closeup_follows_movement_and_distinguishes_bladder_volume_from_shape(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    seq = "__HWM_STUDIO_API__.world.diagnostics().sequence"
+
+    def tap(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    def detail():
+        return page.evaluate(seq + ".inset")
+
+    page.fill("#w-prompt", "동작 재생 초코파이 2개 먹고 30분 걷기, 물 250mL 마시고 1시간 뒤 소변")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#wsq-inset:visible")
+    assert detail()["triangles"] > 200000
+    assert detail()["key"] == "stomach"
+    page.fill("#w-position", "9")
+    assert detail()["key"] == "glucose"
+    tap("organ-view-1")
+    assert detail()["selected"] == 1
+    assert "위 속 탄수화물" in page.inner_text("#wsq-open")
+    path = page.locator(".wsq-leader path")
+    initial = path.get_attribute("d")
+    tap("turn")
+    assert detail()["selected"] == 1 and path.get_attribute("d") != initial
+    tap("home")
+    tap("organ-view-0")
+    page.fill("#w-position", "35")
+    assert detail()["key"] == "bladder"
+    page.fill("#w-position", "95")
+    assert detail()["before"] and not detail()["clipped"]
+    assert "176 mL" in page.inner_text("#wsq-open strong")
+    sample = page.evaluate(seq + ".current.sample")
+    tap("organ-before")
+    assert not detail()["before"] and detail()["clipped"]
+    assert "0 mL" == page.inner_text("#wsq-open strong")
+    assert page.evaluate(seq + ".current.sample") == sample
+    assert page.evaluate(seq + ".minute") == 95
+    assert "40 mL" in page.get_attribute("#wsq-open strong", "data-shell")
+    tap("labels")
+    assert detail() is None
+    tap("labels")
+    tap("pair")
+    assert detail() is None
+    tap("pair")
+    for w, h in ((1280, 720), (820, 695), (390, 844), (320, 645)):
+        page.set_viewport_size({"width": w, "height": h})
+        page.wait_for_function("""() => {
+          const box=k=>document.querySelector(k).getBoundingClientRect(), a=box('#wsq-inset');
+          return a.width>=80 && a.bottom<box('#w-sequence').top && a.top>box('.w-stage-top').bottom &&
+          [...document.querySelectorAll('.wsq-choices button')].every(b=>b.getBoundingClientRect().right<=a.right);
+        }""")
+    tap("organ-open")
+    page.wait_for_selector("#pf-model:visible")
+    page.keyboard.press("Escape")
+    assert page.evaluate(seq + ".minute") == 95
+    assert not detail()["shaderErrors"]

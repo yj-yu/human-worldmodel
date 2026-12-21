@@ -1950,6 +1950,14 @@
           stage.sync();
         }
       }
+      if (st.sequence && k.startsWith('organ-')) {
+        const inset = stage.sequence.inset;
+        if (k === 'organ-open') return panels.open('pathway-lab', { key: inset.key() });
+        if (k.startsWith('organ-read-')) return metric(inset.metric(Number(k.at(-1))));
+        if (k === 'organ-before') play(false);
+        if (inset.select(k, st.sequence)) stage.render();
+        return;
+      }
       if (k === 'sequence-detail' && st.sequence) return panels.open('pathway-lab');
       if (k.startsWith('sample-time-')) return setTime(Number(k.slice(12)));
       if (k.startsWith('food-')) return foodSelect(k);

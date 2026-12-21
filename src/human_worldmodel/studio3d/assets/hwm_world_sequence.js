@@ -27,7 +27,7 @@
     </div></section>`;
   }
   // Keep both panels at the same scale, with room for a table or cycle.
-  function camera(sides, w, h) {
+  function camera(sides, w, h, space) {
     const rows = sides.map((side) => side.row);
     const allSeated = rows.every((r) => r.seated),
       table = rows.some((r) => r.seated);
@@ -37,18 +37,20 @@
     const depth = ride ? 1.47 : running ? 1.45 : table ? 1.18 : moving ? 1.12 : 0.8;
     const height = allSeated ? 1.52 : ride ? 2.06 : 1.875;
     const yaw = ride ? -1.04 : running ? -1.0 : table ? -0.84 : moving ? -0.74 : -0.26;
-    const zoom = Math.min(w / depth, h / height) / B.frame(B.initialView(), w, h).scale;
+    const scale = Math.min((w - space) / depth, h / height);
+    const zoom = scale / B.frame(B.initialView(), w, h).scale;
     return {
       ...B.initialView(),
       yaw,
       zoom,
       pitch: allSeated ? -0.12 : 0,
       y: allSeated ? 0.215 : 0,
-      x: table ? -0.062 : 0,
+      x: (table ? -0.062 : 0) + space / (2 * scale),
     };
   }
   function create(host, st, actions) {
     const { t, at, eventName, eventLine } = st.l;
+    const inset = S.ActionInset.create(host, st);
     const panel = host.querySelector('#w-sequence'),
       el = host.querySelector('#w-surface');
     const control = (k) => host.querySelector('[data-w="sequence-' + k + '"]');
@@ -100,6 +102,7 @@
     }
     function stop() {
       if (!state) return;
+      inset.reset();
       Object.assign(st, state.snapshot);
       state = st.sequence = fit = null;
       const label = t('일정 처음부터 동작 재생 (X)', 'Play actions from the start (X)');
@@ -136,17 +139,21 @@
     function setCamera(sides) {
       const w = el.clientWidth / sides.length,
         h = el.clientHeight;
-      if (!w || !h || state.manual) return;
-      if (fit && Object.keys(fit).some((k) => fit[k] !== st.view[k])) {
-        state.manual = true;
-        return;
+      if (!w || !h) return;
+      if (fit && !state.manual) {
+        if (['x', 'y', 'zoom'].some((k) => fit[k] !== st.view[k])) state.manual = true;
+        if (fit.yaw !== st.view.yaw || fit.pitch !== st.view.pitch)
+          state.angle = { yaw: st.view.yaw, pitch: st.view.pitch };
       }
-      fit = camera(sides, w, h);
+      const space = inset.layout(state, w, h);
+      if (state.manual) return;
+      fit = Object.assign(camera(sides, w, h, space), state.angle);
       Object.assign(st.view, fit);
     }
     function recenter() {
       if (state) {
         state.manual = false;
+        state.angle = null;
         fit = null;
       }
     }
@@ -170,7 +177,7 @@
       if (s) {
         kind = 'void';
         title = t('배뇨', 'Void') + ' · ' + Number(s.ml.toFixed(1)) + ' mL';
-        sub = t('모의 검체', 'Model sample');
+        sub = root.innerWidth < 370 ? t('모의', 'Sim.') : t('모의 검체', 'Model sample');
         measure =
           s.mgDl === null
             ? t('빈 방광 · 농도 없음', 'Empty bladder · no concentration')
@@ -202,8 +209,8 @@
       if (!measure) {
         const meal = run.events.some((v) => v.kind === 'meal' && v.at <= m);
         if (meal) {
-          lane.mass ??= S.Dynamics.metabolism(run).mass;
-          measure = reading('glucose') + ' · ' + t('흡수 ', 'Absorbed ') + lane.mass.absorbed[m].toFixed(1) + ' g';
+          const { mass } = (lane.ledger ??= S.Pathway.ledger(run));
+          measure = reading('glucose') + ' · ' + t('흡수 ', 'Absorbed ') + mass.absorbed[m].toFixed(1) + ' g';
         } else if (f?.event.kind === 'coffee')
           measure = pulse + ' · ' + t('카페인 ', 'Caffeine ') + reading('caffeine');
         else if (run.events.some((v) => ['void', 'water'].includes(v.kind) && v.at <= m))
@@ -269,6 +276,7 @@
       };
       return {
         playing: moving(),
+        inset: inset.info(),
         elapsed: frame.elapsed,
         seconds: track.seconds,
         rate,
@@ -295,6 +303,10 @@
       recenter,
       info,
       resume,
+      inset,
+      annotate(view, body, pose) {
+        if (state) inset.render(state, view, body, pose);
+      },
       pose: (base = false) => (state ? scene(base ? state.frame.reference : state.frame.current) : null),
     };
   }

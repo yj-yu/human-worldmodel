@@ -431,6 +431,7 @@
       const invisible =
         !!st.section ||
         !!st.reach ||
+        sequence.inset.active() ||
         (st.sequence && !!walkPose?.props) ||
         st.pair ||
         !!st.lens ||
@@ -544,6 +545,7 @@
         },
         quick,
       );
+      sequence.annotate(projection, body, walkPose);
       airflow.update(projection, walkPose, referencePose);
       renderLens(effects, quick || draggingLens);
       drawSection();
@@ -1149,6 +1151,7 @@
       }),
       dispose() {
         sequence.stop();
+        sequence.inset.dispose();
         reach.stop();
         disposed = true;
         airflow.dispose();

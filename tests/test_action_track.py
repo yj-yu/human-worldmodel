@@ -185,3 +185,29 @@ assert.ok(!get(a,35).current.row.sample)
 assert.ok(get(b,35).current.row.move)
 assert.ok(!get(a,35).current.row.move)
 """)
+
+
+def test_inset_attention_and_sparks_use_only_available_history():
+    run(r"""
+require('./hwm_action_inset.js')
+const I=HWMStudio.ActionInset
+const prior=[e('meal',0,{duration:5}), e('walk',9,{duration:5})]
+const events=[e('void',35),e('water',30),...prior]
+const x=plan(events,100),a=T.compile(x)
+for(const [m,mode] of [[0,1],[9,2],[14,1],[30,3],[35,3]]){
+ const frame=get(a,m)
+ assert.equal(I.follow(frame.current.row,x.events,m),mode)
+}
+const alt=plan([...prior,e('coffee',30),e('run',31,{duration:4})],100)
+for(const key of ['glucose','hr','oxygen','bladder']){
+ for(let m=0;m<30;m++)assert.deepEqual(I.trace(alt.data,m,key),I.trace(x.data,m,key))
+ const history=I.trace(x.data,35,key)
+ assert.equal(history.x,104)
+ assert.equal(history.start,5)
+ assert.ok(!/NaN|Infinity/.test(history.d))
+ assert.equal(/H.+V/.test(history.d),key==='bladder')
+ const changed=structuredClone(x.data)
+ changed[key][4]=-1000
+ assert.deepEqual(I.trace(changed,35,key),history)
+}
+""")
