@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 261건 · 논문 197건 · 데이터셋 34건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 7건
+전체 263건 · 논문 198건 · 데이터셋 35건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 7건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -380,8 +380,10 @@
 | 연도 · 활용 | 출처 | 이 프로젝트에서의 쓰임 |
 | --- | --- | --- |
 | 2024 · 계산 근거 | Wang · [Multilingual E5 Text Embeddings: A Technical Report](https://doi.org/10.48550/arxiv.2402.05672) · arXiv · `10.48550/arxiv.2402.05672` | 내려받는 E5가 문장을 벡터로 변환합니다. 생리 계산은 별도 코드로 실행합니다. |
+| 2024 · 원자료 | Pikulin · [Glucdict - Wearable Sensors and CGM](https://doi.org/10.6084/m9.figshare.25939312.v1) · figshare · `10.6084/m9.figshare.25939312.v1` · [원 논문](https://doi.org/10.1371/journal.pone.0307136) | 저장한 예측과 다시 계산한 결과를 시간대별로 평가합니다. 기록 폴더 13개를 각각 한 단위로 셉니다. |
 | 2024 · 계산 근거 | Collins · [TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods.](https://doi.org/10.1136/bmj-2023-078378) · BMJ · [PMID 38626948](https://pubmed.ncbi.nlm.nih.gov/38626948/) · [PMC11019967](https://pmc.ncbi.nlm.nih.gov/articles/PMC11019967/) · `10.1136/bmj-2023-078378` · [정정 2024](https://doi.org/10.1136/bmj.q902) | 예측 모형 연구의 대상, 누락과 평가 방법을 명시하는 TRIPOD+AI 보고 지침입니다. 저자 소속에 관한 정정이 있습니다. |
 | 2024 · 정정문 | [TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods.](https://doi.org/10.1136/bmj.q902) · BMJ · [PMID 38636956](https://pubmed.ncbi.nlm.nih.gov/38636956/) · [PMC11025451](https://pmc.ncbi.nlm.nih.gov/articles/PMC11025451/) · `10.1136/bmj.q902` · [원 논문](https://doi.org/10.1136/bmj-2023-078378) | 저자 소속을 수정했습니다. 본문과 PDF에 반영되었습니다. |
+| 2024 · 배경 | Pikulin · [Enhanced blood glucose levels prediction with a smartwatch.](https://doi.org/10.1371/journal.pone.0307136) · PLoS One · [PMID 39024327](https://pubmed.ncbi.nlm.nih.gov/39024327/) · [PMC11257318](https://pmc.ncbi.nlm.nih.gov/articles/PMC11257318/) · `10.1371/journal.pone.0307136` | Glucdict의 연속혈당계와 손목 심박 수집 방식, 보고된 참여자 12명을 확인합니다. |
 | 2021 · 계산 근거 | Gibbs · [Adaptive Conformal Inference Under Distribution Shift](https://doi.org/10.48550/arxiv.2106.00170) · arXiv · `10.48550/arxiv.2106.00170` | 분포가 바뀔 때 예측 구간을 조정하는 방법입니다. 전신 차트 음영은 다른 방식입니다. |
 | 2020 · 배경 | Foygel Barber · [The limits of distribution-free conditional predictive inference](https://doi.org/10.1093/imaiai/iaaa017) · Information and Inference: A Journal of the IMA · `10.1093/imaiai/iaaa017` | 모든 사람이나 상황에서 동일한 조건부 포함률을 보장하기 어려운 이유를 설명합니다. |
 | 2019 · 계산 근거 | Romano · [Conformalized Quantile Regression](https://doi.org/10.48550/arxiv.1905.03222) · arXiv · `10.48550/arxiv.1905.03222` | 하한과 상한 중 더 벗어난 거리를 이용한 분위수 구간 보정입니다. 반복 자료에 맞춰 가중치를 변경해 보장 조건이 다릅니다. |
