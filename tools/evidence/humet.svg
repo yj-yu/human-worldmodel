@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="735" viewBox="0 0 1120 735" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+<title id="title">Same lunch, different mornings</title>
+<desc id="desc">In the HuMet study of 15 men the mean glucose difference between two lunches changed from negative at one hour to positive at three hours. The models with and without the morning measurements missed the reversal. The interval for the error difference includes zero.</desc>
+<rect width="1120" height="735" fill="#fff"/>
+<text x="40" y="47" font-size="31" fill="#142e3e" font-weight="700" text-anchor="start">Same lunch, different mornings</text>
+<text x="40" y="79" font-size="17" fill="#475f72" font-weight="400" text-anchor="start">Plasma glucose   /   HuMet   /   15 men   /   Every forecast excludes the participant being scored</text>
+<line x1="40" y1="102" x2="1080" y2="102" stroke="#d4e0e6" stroke-width="1" stroke-dasharray="none"/>
+<text x="40" y="138" font-size="21" fill="#142e3e" font-weight="700" text-anchor="start">B − A, mean glucose difference (mg/dL)</text>
+<text x="40" y="166" font-size="16" fill="#475f72" font-weight="400" text-anchor="start">A   Same formula 4 h earlier, after a 36 h fast</text>
+<text x="40" y="189" font-size="16" fill="#475f72" font-weight="400" text-anchor="start">B   Glucose drink 4 h earlier</text>
+<text x="651" y="138" font-size="21" fill="#142e3e" font-weight="700" text-anchor="start">Error in the individual difference</text>
+<text x="651" y="166" font-size="16" fill="#475f72" font-weight="400" text-anchor="start">Mean absolute error over 4 h (mg/dL)</text>
+<text x="74" y="458.0" font-size="15" fill="#475f72" font-weight="400" text-anchor="end">-10</text>
+<line x1="89" y1="453.0" x2="590" y2="453.0" stroke="#d4e0e6" stroke-width="1" stroke-dasharray="none"/>
+<text x="74" y="411.5" font-size="15" fill="#475f72" font-weight="400" text-anchor="end">-5</text>
+<line x1="89" y1="406.5" x2="590" y2="406.5" stroke="#d4e0e6" stroke-width="1" stroke-dasharray="none"/>
+<text x="74" y="365.0" font-size="15" fill="#475f72" font-weight="400" text-anchor="end">0</text>
+<line x1="89" y1="360.0" x2="590" y2="360.0" stroke="#475f72" stroke-width="1.35" stroke-dasharray="none"/>
+<text x="74" y="318.5" font-size="15" fill="#475f72" font-weight="400" text-anchor="end">+5</text>
+<line x1="89" y1="313.5" x2="590" y2="313.5" stroke="#d4e0e6" stroke-width="1" stroke-dasharray="none"/>
+<text x="74" y="272.0" font-size="15" fill="#475f72" font-weight="400" text-anchor="end">+10</text>
+<line x1="89" y1="267.0" x2="590" y2="267.0" stroke="#d4e0e6" stroke-width="1" stroke-dasharray="none"/>
+<text x="74" y="225.5" font-size="15" fill="#475f72" font-weight="400" text-anchor="end">+15</text>
+<line x1="89" y1="220.5" x2="590" y2="220.5" stroke="#d4e0e6" stroke-width="1" stroke-dasharray="none"/>
+<text x="91" y="489" font-size="15" fill="#475f72" font-weight="400" text-anchor="middle">Noon</text>
+<text x="210" y="489" font-size="15" fill="#475f72" font-weight="400" text-anchor="middle">+1 h</text>
+<text x="329" y="489" font-size="15" fill="#475f72" font-weight="400" text-anchor="middle">+2 h</text>
+<text x="448" y="489" font-size="15" fill="#475f72" font-weight="400" text-anchor="middle">+3 h</text>
+<text x="567" y="489" font-size="15" fill="#475f72" font-weight="400" text-anchor="middle">+4 h</text>
+<line x1="443" y1="521" x2="472" y2="521" stroke="#37529b" stroke-width="3" stroke-dasharray="6 4"/>
+<text x="481" y="527" font-size="16" fill="#37529b" font-weight="600" text-anchor="start">Without</text>
+<polyline points="91,433.41 210,384.15 329,373.19 448,368.56 567,365.79" stroke="#37529b" fill="none" stroke-width="3.3" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<rect x="87" y="429.41" width="8" height="8" fill="white" stroke="#37529b" stroke-width="2"/>
+<rect x="206" y="380.15" width="8" height="8" fill="white" stroke="#37529b" stroke-width="2"/>
+<rect x="325" y="369.19" width="8" height="8" fill="white" stroke="#37529b" stroke-width="2"/>
+<rect x="444" y="364.56" width="8" height="8" fill="white" stroke="#37529b" stroke-width="2"/>
+<rect x="563" y="361.79" width="8" height="8" fill="white" stroke="#37529b" stroke-width="2"/>
+<line x1="198" y1="521" x2="227" y2="521" stroke="#ac4b15" stroke-width="3" stroke-dasharray="none"/>
+<text x="236" y="527" font-size="16" fill="#ac4b15" font-weight="600" text-anchor="start">With morning labs</text>
+<polyline points="91,433.41 210,400.22 329,385.91 448,377.15 567,371.43" stroke="#ac4b15" fill="none" stroke-width="3.3" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="91" cy="433.41" r="4" fill="#ac4b15"/>
+<circle cx="210" cy="400.22" r="4" fill="#ac4b15"/>
+<circle cx="329" cy="385.91" r="4" fill="#ac4b15"/>
+<circle cx="448" cy="377.15" r="4" fill="#ac4b15"/>
+<circle cx="567" cy="371.43" r="4" fill="#ac4b15"/>
+<line x1="40" y1="521" x2="69" y2="521" stroke="#036b61" stroke-width="3" stroke-dasharray="none"/>
+<text x="78" y="527" font-size="16" fill="#036b61" font-weight="600" text-anchor="start">Observed</text>
+<polyline points="91,433.41 210,428.26 329,345.93 448,247.22 567,331.91" stroke="#036b61" fill="none" stroke-width="3.3" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="91" cy="433.41" r="5" fill="#036b61"/>
+<circle cx="210" cy="428.26" r="5" fill="#036b61"/>
+<circle cx="329" cy="345.93" r="5" fill="#036b61"/>
+<circle cx="448" cy="247.22" r="5" fill="#036b61"/>
+<circle cx="567" cy="331.91" r="5" fill="#036b61"/>
+<text x="210" y="463.26" font-size="18" fill="#036b61" font-weight="700" text-anchor="middle">-7.34</text>
+<text x="448" y="233.22" font-size="18" fill="#036b61" font-weight="700" text-anchor="middle">+12.13</text>
+<text x="651" y="208" font-size="16" fill="#ac4b15" font-weight="600" text-anchor="start">With morning labs</text>
+<text x="1068" y="208" font-size="17" fill="#ac4b15" font-weight="700" text-anchor="end">15.23</text>
+<line x1="651" y1="222" x2="1068" y2="222" stroke="#d4e0e6" stroke-width="5" stroke-dasharray="none"/>
+<line x1="651" y1="222" x2="909.8432359" y2="222" stroke="#ac4b15" stroke-width="5" stroke-dasharray="none"/>
+<text x="651" y="256" font-size="16" fill="#37529b" font-weight="600" text-anchor="start">Without morning labs</text>
+<text x="1068" y="256" font-size="17" fill="#37529b" font-weight="700" text-anchor="end">14.05</text>
+<line x1="651" y1="270" x2="1068" y2="270" stroke="#d4e0e6" stroke-width="5" stroke-dasharray="none"/>
+<line x1="651" y1="270" x2="889.86805774" y2="270" stroke="#37529b" stroke-width="5" stroke-dasharray="none"/>
+<text x="651" y="304" font-size="16" fill="#142e3e" font-weight="600" text-anchor="start">Lunch-specific mean</text>
+<text x="1068" y="304" font-size="17" fill="#142e3e" font-weight="700" text-anchor="end">13.71</text>
+<line x1="651" y1="318" x2="1068" y2="318" stroke="#d4e0e6" stroke-width="5" stroke-dasharray="none"/>
+<line x1="651" y1="318" x2="884.09833339" y2="318" stroke="#142e3e" stroke-width="5" stroke-dasharray="none"/>
+<text x="651" y="352" font-size="16" fill="#142e3e" font-weight="600" text-anchor="start">Same prediction for A and B</text>
+<text x="1068" y="352" font-size="17" fill="#142e3e" font-weight="700" text-anchor="end">13.99</text>
+<line x1="651" y1="366" x2="1068" y2="366" stroke="#d4e0e6" stroke-width="5" stroke-dasharray="none"/>
+<line x1="651" y1="366" x2="888.83" y2="366" stroke="#142e3e" stroke-width="5" stroke-dasharray="none"/>
+<text x="651" y="400" font-size="16" fill="#142e3e" font-weight="600" text-anchor="start">Keep the noon level</text>
+<text x="1068" y="400" font-size="17" fill="#142e3e" font-weight="700" text-anchor="end">22.57</text>
+<line x1="651" y1="414" x2="1068" y2="414" stroke="#d4e0e6" stroke-width="5" stroke-dasharray="none"/>
+<line x1="651" y1="414" x2="1034.69" y2="414" stroke="#142e3e" stroke-width="5" stroke-dasharray="none"/>
+<text x="651" y="466" font-size="18" fill="#142e3e" font-weight="700" text-anchor="start">With − without    +1.18  [-0.30, +3.00]</text>
+<text x="651" y="494" font-size="16" fill="#475f72" font-weight="400" text-anchor="start">95% interval from resampling and refitting.</text>
+<text x="651" y="520" font-size="16" fill="#475f72" font-weight="400" text-anchor="start">Added history improved error for 4 of 15 people.</text>
+<rect x="40" y="564" rx="12" width="1040" height="99" fill="#edf6f5"/>
+<text x="63" y="598" font-size="18" fill="#036b61" font-weight="700" text-anchor="start">Three hours after lunch   /   Exploratory check</text>
+<text x="63" y="632" font-size="17" fill="#142e3e" font-weight="400" text-anchor="start">B exceeded A in 13 of 15 people. The number predicted was 3 with morning labs and 0 without.</text>
+<text x="40" y="701" font-size="16" fill="#475f72" font-weight="400" text-anchor="start">HuMet, Weinisch et al. (2024). The order was fixed. The two mornings differ in earlier fasting and intake.</text>
+</svg>
