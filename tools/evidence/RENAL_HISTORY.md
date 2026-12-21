@@ -1,6 +1,6 @@
 # What a common response to plasma history cannot fit
 
-[Plan fixed before this calculation](https://github.com/yj-yu/human-worldmodel/blob/e289f4d53db32c0aa3a3e538c90d2c8239acb694/tools/evidence/RENAL_HISTORY_PROTOCOL.md) · [Where these 50 rates came from](RENAL_TIME.md) · [All optimal errors](renal_history_results.json) · [Exact arithmetic check](renal_history_exact.py)
+[Plan fixed before this calculation](https://github.com/yj-yu/human-worldmodel/blob/e289f4d53db32c0aa3a3e538c90d2c8239acb694/tools/evidence/RENAL_HISTORY_PROTOCOL.md) · [Where these 50 rates came from](RENAL_TIME.md) · [All optimal errors](renal_history_results.json) · [Exact arithmetic check](renal_history_exact.py) · [Allowing different clock offsets](RENAL_CLOCK.md)
 
 We asked whether giving an otherwise arbitrary shared renal response more plasma history could resolve the large errors in the [transfer experiment](RENAL_TIME.md). **Even an oracle choosing the best common rule after seeing every urinary observation must miss part of the pattern.** Its mean absolute error falls from 4.55 mg/min with contemporaneous plasma alone to 1.75 mg/min with a full hour. This is an in-sample limit under specific assumptions. It cannot predict how well a new participant will fare.
 
