@@ -1,6 +1,6 @@
 # How long is a prior test informative?
 
-[Initial plan](PRIOR_PROTOCOL.md) · [Aggregate scores](prior_results.json) · [Follow-up plan](PRIOR_UPDATE_PROTOCOL.md) · [Matched targets](prior_update_results.json) · [Fitted moments](prior_fit.json) · [Korean training plan](../../docs/35-training-plan.md)
+[Initial plan](PRIOR_PROTOCOL.md) · [Aggregate scores](prior_results.json) · [Follow-up plan](PRIOR_UPDATE_PROTOCOL.md) · [Matched targets](prior_update_results.json) · [Fitted moments](prior_fit.json) · [Learned weights and mismatches](PRIOR_BLEND.md) · [Korean training plan](../../docs/35-training-plan.md)
 
 In this secondary analysis of SUGAR, prior post-infusion glucose and insulin measurements helped predict plasma glucose during a later oral challenge. Their incremental value was smaller once the first oral response was available. Individual errors often worsened. **All results concern internal held-out prediction in this one cohort.**
 
