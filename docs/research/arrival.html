@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Does a late meal report help predict glucose after the sensors respond? · Research draft</title>
+<style>
+:root{
+  --ink:#192e3b;--dim:#44596a;--ink2:#304653;--fine:#c9d6d8;
+  --teal:#086e72;--warm:#ad4423;--mist:#eaf4f2;
+  --serif:'Bitstream Charter',Charter,Georgia,'Times New Roman',serif;
+  --sans:Arial,'Liberation Sans',sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f3f3;color:var(--ink);font:18px/1.51 var(--serif);text-rendering:optimizeLegibility}
+a{color:var(--teal);text-decoration-color:#78adab;text-underline-offset:.15em;overflow-wrap:anywhere}
+a:hover,a:focus{color:var(--warm)}
+:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+:target{scroll-margin-block:20px}
+main,nav{width:min(100%, 920px);margin:auto}
+nav{display:flex;gap:0 1.3rem;flex-wrap:wrap;align-items:center;padding:25px 0;font:600 14px/2 var(--sans)}
+nav a:first-child{margin-right:auto}
+:root{--teal:#006b63;--warm:#ac3d23;--mist:#e8f4f1;--fine:#c9d8d6}
+svg text{paint-order:stroke fill;stroke:#fff;stroke-width:2.5;stroke-linejoin:round}
+svg .future{stroke:var(--warm);stroke-width:2.3;stroke-dasharray:6 4}
+#t-donors tbody tr:first-child,#t-performance tbody tr:first-child,#t-paired tbody tr:nth-child(2){background:var(--mist)}
+#t-swaps tbody tr:nth-child(2),#t-donors tbody tr:nth-child(4){border-bottom:1.5px solid var(--ink2)}
+sup a:before{content:"["}sup a:after{content:"]"}
+.links{overflow-wrap:anywhere}
+.steps code,.meta code{font: .95em monospace;overflow-wrap:anywhere}
+.steps a{white-space:normal}
+body small{font: .78em var(--sans);color:var(--dim)}
+nav{gap:0 1.05rem}
+a.iris{font:600 .91em var(--sans)}
+p a{overflow-wrap:anywhere}
+.formula{background:#f5f9f9;padding:.54em .6em;border-radius:.35em}
+.inline{white-space:nowrap}
+.legend-a,.legend-b{font-weight:700;color:var(--teal)}
+.legend-b{color:var(--warm)}
+#references ol{margin-top:1.3em}
+h2{line-break:normal}
+section{background:white;padding:60px 9%;margin-bottom:18px;border-radius:4px;box-shadow:0 1px 6px #20364a10}
+header,footer{font:600 .68em/1.4 var(--sans);letter-spacing:.09em;text-transform:uppercase;display:flex;
+  justify-content:space-between;gap:12px;color:var(--dim);align-items:center}
+header{border-bottom:1px solid var(--fine);padding-bottom:.85em;margin-bottom:2em}
+header span:first-child{color:var(--teal);display:inline-flex;align-items:center;gap:.6em}
+header span:first-child:before{content:'';display:inline-block;width:1em;height:1em;border:.25em solid;border-radius:100%;box-sizing:border-box}
+header span+span{text-align:right}
+footer{border-top:1px solid var(--fine);margin-top:2.3em;padding-top:.8em}
+footer a{text-decoration:none}
+h1,h2,h3,h4,figure,p,ol,dl,dt,dd{margin:0}
+h1,h2{font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:2.68em;line-height:1.055;margin:.35em 0 .24em}
+h2{font-size:2em;line-height:1.09;margin:.19em 0 .6em}
+h3{font:700 1.04em/1.15 var(--sans);margin-top:1.27em;letter-spacing:-.015em}
+p{margin-top:.6em}
+strong{font-weight:700}
+.kicker{font:700 .72em/1.3 var(--sans);letter-spacing:.095em;text-transform:uppercase;color:var(--teal)}
+.lead{text-wrap:pretty;font-size:1.12em;line-height:1.37;margin:.4em 0 1em;color:var(--dim)}
+.meta{font:.79em/1.47 var(--sans);margin-top:.9em;color:var(--dim)}
+aside{background:var(--mist);padding:.85em 1em;margin-top:1.2em;border-left:3px solid var(--teal);font-size:.97em}
+aside strong{color:var(--teal)}
+sup{line-height:0}
+sup a{text-decoration:none;font:600 .76em var(--sans)}
+figure,.tab{margin:1.2em 0 .9em}
+figcaption,.note,caption{font:.823em/1.4 var(--sans);color:var(--dim)}
+figcaption,.note{margin-top:.52em}
+figcaption strong,caption strong{color:var(--teal)}
+svg{width:100%;display:block;font-family:var(--sans);font-size:13px;font-variant-numeric:tabular-nums;fill:var(--ink)}
+svg.narrow{display:none}
+svg .mark{stroke:#586c7c;stroke-width:1.4;stroke-dasharray:3 4}
+svg .tie{stroke:#91a7ab;stroke-width:2}
+svg .grid{stroke:#d9e1e1}
+svg .bar,svg .slope{stroke:var(--teal);stroke-width:2.3}
+svg .slope{stroke:var(--warm)}
+svg .cross{fill:#fff;stroke:var(--ink);stroke-width:1.7}
+svg .teal,svg .accent{fill:var(--teal)}
+svg .rust,svg .warm{fill:var(--warm)}
+svg .accent,svg .warm,svg .head{font-weight:bold}
+svg .tick{font-size:12px;fill:var(--dim)}
+.plot,.tablewrap{overflow-x:auto;padding:2px 0}
+.plot{border-block:1px solid var(--fine);padding:10px 0}
+table{border-collapse:collapse;font:.8em/1.27 var(--sans);color:var(--ink);width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+caption{text-align:left;font-size:1.045em;margin-bottom:.56em;white-space:normal}
+th,td{text-align:right;padding:.58em .36em}
+th[scope=row],th:first-child{text-align:left}
+thead{color:var(--dim);border-block:1.5px solid var(--ink2);background:#f1f6f6}
+tbody tr{border-bottom:1px solid #d6dfe0}
+tbody tr:last-child{border-bottom:1.5px solid var(--ink2)}
+.formula{font-size:1.065em;text-align:center;line-height:1.48;margin:.85em auto;font-variant-numeric:tabular-nums}
+.formula span{white-space:nowrap;display:inline-block}
+.formula i{font-family:Georgia,'Times New Roman',serif}
+sub{line-height:0}
+.steps{font:.88em/1.38 var(--sans);list-style:none;padding:0;margin-top:.5em}
+.steps li{padding:.6em 0 .62em;border-bottom:1px solid var(--fine)}
+.steps b,.steps a{color:var(--teal)}
+.refs{padding-left:1.8em;font:.85em/1.33 var(--sans)}
+.refs li{padding-left:.4em;margin-bottom:.68em;break-inside:avoid}
+.refs li::marker{font-weight:700;color:var(--teal)}
+.refs li:target{background:var(--mist)}
+.refs a{font-size:.97em}
+@media screen and (max-width:990px){nav{padding:12px 4%}section{padding:44px 6.3%}}
+@media screen and (max-width:740px){
+ body{font-size:17px}section{padding:29px 5.1%;margin-bottom:10px}
+ h1{font-size:2.03em}h2{font-size:1.72em}header,footer{font-size:.61em;letter-spacing:.056em}
+ .formula span{display:block;margin:.25em auto}
+ .formula{font-size:1em}
+ .formula .sep{display:none}
+ .lead{font-size:1.04em}
+ svg.wide{display:none}svg.narrow{display:block;max-width:460px;margin:auto}
+ footer{flex-direction:column;gap:3px;align-items:flex-start}
+ .tablewrap{padding:0}table,tbody,caption{display:block}
+ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 8px 9px;gap:7px 9px}
+ tbody tr:first-child{border-top:1.5px solid var(--ink2)}
+ td,th[scope=row]{white-space:normal}
+ th[scope=row]{grid-column:1/-1;padding:0;font-size:1.05em}
+ td,td::before{display:block;text-align:left;padding:0}
+ td{font-weight:600}td::before{content:attr(data-label);font-size:.88em;color:var(--dim);font-weight:400;margin-bottom:2px}
+ caption{font-size:1.06em}
+ nav{font-size:13px;gap:.2em 1.06em}nav a:first-child{width:100%}
+}
+@media screen and (max-width:350px){
+ header{font-size:.58em}header span:first-child{flex-shrink:0}
+ .steps b,.steps a{white-space:normal}
+}
+@page{size:A4;margin:0}
+@media print{
+ body{background:#fff;font:11.35pt/1.335 var(--serif);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ nav{display:none}main{margin:0;width:100%}
+ section{margin:0;break-before:page;box-shadow:none;border-radius:0;
+   min-height:296.4mm;position:relative;padding:14mm 19mm 22mm}
+ section:first-child{break-before:auto}
+ header{margin-bottom:1.65em}
+ footer{position:absolute;bottom:12mm;left:19mm;right:19mm}
+ footer a{color:var(--dim)}
+ a{text-decoration:none}
+ .tablewrap,.plot{overflow:visible}
+ .plot{padding:7px 0}
+ table{font-size:9.1pt}
+ th,td{padding-block:.43em}
+  .meta{font-size:9pt}
+ .plot svg{max-width:100%}
+ h1{font-size:2.61em}
+ h3{margin-top:1.1em}
+ .tab,figure{margin:1em 0 .8em}
+ .refs{font-size:9.55pt}
+ #abstract h1{font-size:2.35em}
+ #references .refs{font-size:9.35pt}
+ #references .refs li{margin-bottom:.86em}
+ .steps code{font-size:.87em}
+ .meta,.steps{font-variant-numeric:tabular-nums}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Sections">
+<a href="https://yj-yu.github.io/human-worldmodel/#world/timeline">← Body clock</a>
+<a href="#question">Design</a><a href="#timing">Accuracy</a><a href="#exchanges">Exchanges</a>
+<a href="#amounts">Doses</a><a href="#people">People</a><a href="#limits">Limits</a><a href="#methods">Code</a><a href="#references">References</a>
+</nav>
+<main>
+
+<section id="abstract">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 01</span></header>
+<div class="kicker">Secondary analyses · Three glucose monitoring studies</div>
+<h1>Does a late meal report help predict glucose after the sensors respond?</h1>
+<p class="lead">A meal enters a diary half an hour late. The sensors have already seen part of the response. Does the message still help? Does its value depend on who ate the meal?</p>
+<h3>Design</h3>
+<p>We trained a recurrent model on glucose, heart rate and behavior in Brno. We simulated delayed food reports. At receipt we replayed measurements with the meal at its logged time, omitted it or inserted it at receipt. We forecast sensor glucose 30 minutes later. We held out participants in Brno and transferred the frozen model to Duke and to a separate study of breakfast drinks.</p>
+<h3>Findings</h3>
+<p>Replaying the entry reduced mean absolute error relative to omission by 0.57 mg/dL in Brno (56 people, 2,590 starts) and 3.18 at Duke (14 people, 293 starts). Relative to adding the meal at receipt, replay improved error by 0.50 in Brno and worsened it by 1.35 at Duke.</p>
+<p>For 32 people given two different breakfasts, reporting 66 and 24 g carbohydrate instead of 45 g twice reduced error on the observed difference by 3.56 mg/dL. Replacing the dose-related shift with another person’s shift changed little. The nominal 90% intervals for glucose covered only 40% and 48% of outcomes on two devices.</p>
+<aside><strong>Interpretation.</strong> Late entries provided predictive information. The preferred timing depended on the site, and the dose comparison left individual specificity uncertain. No dataset supplied actual reporting delays.</aside>
+<p class="meta">21 December 2026 · AI-assisted research draft. No peer review or submission. Exploratory analyses of processed sensor measurements. No clinical use.</p>
+<footer><a href="#abstract">Late reports · Draft</a><span>1 of 12</span></footer>
+</section>
+
+<section id="question">
+<header><span>Human Worldmodel</span><span>Design &nbsp; · &nbsp; 02</span></header>
+<div class="kicker">01 · What can a message change?</div>
+<h2>One outcome, three information histories</h2>
+<p>Suppose someone reports at 08:30 that breakfast began at 08:00. A model has used the last half-hour of sensor data without that information. It can now revise the state from which it will forecast 09:00.</p>
+<figure><div class="plot">
+<svg role="img" aria-label="All three forecasts use the same sensor history until issue. Replay places food earlier, Omit withholds it, and Now adds it at issue." class="wide" viewBox="0 0 640 275">
+<!-- begin paths -->
+<text x="215.40" y="18.00" text-anchor="middle" class="head">08:00</text>
+<path class="mark" d="M215.40 28.00 L215.40 217.00"/>
+<text x="416.20" y="18.00" text-anchor="middle" class="head">08:30</text>
+<path class="mark" d="M416.20 28.00 L416.20 217.00"/>
+<text x="617.00" y="18.00" text-anchor="end" class="head">09:00</text>
+<path class="mark" d="M617.00 28.00 L617.00 217.00"/>
+<text x="3.00" y="54.00" text-anchor="start" class="head">Sensors</text>
+<path class="tie" d="M115.00 50.00 L416.20 50.00"/>
+<path class="future" d="M416.20 50.00 L617.00 50.00"/>
+<path d="M617.00 45.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<circle cx="115.00" cy="50.00" r="3.6" class="cross"/>
+<circle cx="148.47" cy="50.00" r="3.6" class="cross"/>
+<circle cx="181.93" cy="50.00" r="3.6" class="cross"/>
+<circle cx="215.40" cy="50.00" r="3.6" class="cross"/>
+<circle cx="248.87" cy="50.00" r="3.6" class="cross"/>
+<circle cx="282.33" cy="50.00" r="3.6" class="cross"/>
+<circle cx="315.80" cy="50.00" r="3.6" class="cross"/>
+<circle cx="349.27" cy="50.00" r="3.6" class="cross"/>
+<circle cx="382.73" cy="50.00" r="3.6" class="cross"/>
+<circle cx="416.20" cy="50.00" r="3.6" class="cross"/>
+<text x="3.00" y="102.00" text-anchor="start" class="head">Replay</text>
+<path class="tie" d="M115.00 98.00 L416.20 98.00"/>
+<path class="future" d="M416.20 98.00 L617.00 98.00"/>
+<path d="M617.00 93.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<rect class="teal" x="215.40" y="92" width="100.40" height="12" rx="2"/>
+<text x="3.00" y="150.00" text-anchor="start" class="head">Omit</text>
+<path class="tie" d="M115.00 146.00 L416.20 146.00"/>
+<path class="future" d="M416.20 146.00 L617.00 146.00"/>
+<path d="M617.00 141.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="3.00" y="198.00" text-anchor="start" class="head">Now</text>
+<path class="tie" d="M115.00 194.00 L416.20 194.00"/>
+<path class="future" d="M416.20 194.00 L617.00 194.00"/>
+<path d="M617.00 189.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<rect class="teal" x="416.20" y="188" width="100.40" height="12" rx="2"/>
+<text x="416.20" y="234.00" text-anchor="middle" class="head">Issue forecast</text>
+<text x="4.00" y="261.00" text-anchor="start" class="accent">■  Meal input</text>
+<text x="617.00" y="261.00" text-anchor="end" class="warm">◆  Same target</text>
+<!-- end paths -->
+</svg>
+<svg role="img" aria-label="All three forecasts use the same sensor history until issue. Replay places food earlier, Omit withholds it, and Now adds it at issue." class="narrow" viewBox="0 0 302 275">
+<!-- begin m_paths -->
+<text x="120.40" y="18.00" text-anchor="middle" class="head">08:00</text>
+<path class="mark" d="M120.40 28.00 L120.40 217.00"/>
+<text x="205.20" y="18.00" text-anchor="middle" class="head">08:30</text>
+<path class="mark" d="M205.20 28.00 L205.20 217.00"/>
+<text x="290.00" y="18.00" text-anchor="end" class="head">09:00</text>
+<path class="mark" d="M290.00 28.00 L290.00 217.00"/>
+<text x="3.00" y="54.00" text-anchor="start" class="head">Sensors</text>
+<path class="tie" d="M78.00 50.00 L205.20 50.00"/>
+<path class="future" d="M205.20 50.00 L290.00 50.00"/>
+<path d="M290.00 45.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<circle cx="78.00" cy="50.00" r="3.6" class="cross"/>
+<circle cx="92.13" cy="50.00" r="3.6" class="cross"/>
+<circle cx="106.27" cy="50.00" r="3.6" class="cross"/>
+<circle cx="120.40" cy="50.00" r="3.6" class="cross"/>
+<circle cx="134.53" cy="50.00" r="3.6" class="cross"/>
+<circle cx="148.67" cy="50.00" r="3.6" class="cross"/>
+<circle cx="162.80" cy="50.00" r="3.6" class="cross"/>
+<circle cx="176.93" cy="50.00" r="3.6" class="cross"/>
+<circle cx="191.07" cy="50.00" r="3.6" class="cross"/>
+<circle cx="205.20" cy="50.00" r="3.6" class="cross"/>
+<text x="3.00" y="102.00" text-anchor="start" class="head">Replay</text>
+<path class="tie" d="M78.00 98.00 L205.20 98.00"/>
+<path class="future" d="M205.20 98.00 L290.00 98.00"/>
+<path d="M290.00 93.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<rect class="teal" x="120.40" y="92" width="42.40" height="12" rx="2"/>
+<text x="3.00" y="150.00" text-anchor="start" class="head">Omit</text>
+<path class="tie" d="M78.00 146.00 L205.20 146.00"/>
+<path class="future" d="M205.20 146.00 L290.00 146.00"/>
+<path d="M290.00 141.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="3.00" y="198.00" text-anchor="start" class="head">Now</text>
+<path class="tie" d="M78.00 194.00 L205.20 194.00"/>
+<path class="future" d="M205.20 194.00 L290.00 194.00"/>
+<path d="M290.00 189.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<rect class="teal" x="205.20" y="188" width="42.40" height="12" rx="2"/>
+<text x="205.20" y="234.00" text-anchor="middle" class="head">Issue forecast</text>
+<text x="4.00" y="261.00" text-anchor="start" class="accent">■  Meal input</text>
+<text x="290.00" y="261.00" text-anchor="end" class="warm">◆  Same target</text>
+<!-- end m_paths -->
+</svg>
+</div><figcaption><strong>Figure 1.</strong> An illustrative clock. A bar denotes a model input spread over 15 minutes. Circles indicate available measurements. All paths stop receiving sensor data at issue and predict the same later observation.</figcaption></figure>
+<p><strong>Replay</strong> restores the state preceding the logged bin. It adds the meal and processes the intervening measurements again in order. <strong>Omit</strong> retains the measurements and every other prior entry. <strong>Now</strong> starts from Omit and adds the same grams at issue. All paths hide other future starts and complete food already being delivered.</p>
+<p>The diaries in our three datasets <sup><a href="#ref1">1</a></sup> <sup><a href="#ref2">2</a></sup> <sup><a href="#ref3">3</a></sup> lack independent arrival times. A small study of a photo diary in Japan found that 75% of entries arrived within six hours of meal start <sup><a href="#ref4">4</a></sup>. A separate study of automated meal detection estimated a mean delay of 38 minutes in simulation <sup><a href="#ref5">5</a></sup>. These estimates concern different processes. We chose a 30-minute delay as a test condition.</p>
+<aside>Only the information supplied to a predictor changes. Each start has one observed outcome. We cannot measure what would have happened if someone had actually eaten at another time.</aside>
+<footer><a href="#abstract">Late reports · Draft</a><span>2 of 12</span></footer>
+</section>
+
+<section id="cohorts">
+<header><span>Human Worldmodel</span><span>Methods &nbsp; · &nbsp; 03</span></header>
+<div class="kicker">02 · Development and external evaluation</div>
+<h2>Training a state that can be revised</h2>
+<p>We used 60 recordings of 56 people from BUT CGM in Brno <sup><a href="#ref1">1</a></sup> and 15 recordings of 15 people from BIG IDEAs at Duke <sup><a href="#ref2">2</a></sup>. Five-minute bins contain median glucose, heart rate from cardiac intervals or a wrist sensor, and diary entries. The Brno reader also provides activity and sleep. We kept all visits of each person in one fold.</p>
+<div class="tab"><div class="tablewrap"><table id="t-flow">
+<caption><strong>Table 1.</strong> Selection at a simulated 30-minute delay. Rows between food bins and issued forecasts count sequential exclusions.</caption>
+<thead><tr><th scope="col">Selection</th><th scope="col">Brno</th><th scope="col">Duke</th></tr></thead><tbody>
+<!-- begin flow -->
+<tr><th scope="row">Food bins</th><td data-label="Brno">4,091</td><td data-label="Duke">642</td></tr>
+<tr><th scope="row">Missing or negative nutrient amount</th><td data-label="Brno">0</td><td data-label="Duke">77</td></tr>
+<tr><th scope="row">Carbohydrate below 10 g</th><td data-label="Brno">771</td><td data-label="Duke">143</td></tr>
+<tr><th scope="row">Above a nutrient limit</th><td data-label="Brno">131</td><td data-label="Duke">27</td></tr>
+<tr><th scope="row">Insufficient span</th><td data-label="Brno">47</td><td data-label="Duke">9</td></tr>
+<tr><th scope="row">Insufficient recent measurements</th><td data-label="Brno">503</td><td data-label="Duke">91</td></tr>
+<tr><th scope="row">Issued</th><td data-label="Brno">2,639</td><td data-label="Duke">295</td></tr>
+<tr><th scope="row">Scored for glucose</th><td data-label="Brno">2,590</td><td data-label="Duke">293</td></tr>
+<tr><th scope="row">People contributing</th><td data-label="Brno">56</td><td data-label="Duke">14</td></tr>
+<!-- end flow -->
+</tbody></table></div></div>
+<p>Each food bin defines one start at its left edge, up to five minutes earlier than the diary time. Limits were 150 g carbohydrate, 60 g fat and 75 g protein per start bin. We required 24 bins before that start and ≥18 measurements per channel in the 24 bins before issue, including the last pair. We checked the target separately.</p>
+<h3>Transition and measurement update</h3>
+<p>Prior work has examined nutrient inputs <sup><a href="#ref6">6</a></sup>, delayed transfer functions <sup><a href="#ref7">7</a></sup> and recurrent variance estimates <sup><a href="#ref8">8</a></sup>. Our transition integrates nutrient delivery on 15, 45 and 105 minute time scales. It receives these stores, clock time, activity, diary availability, recent sensor levels and their ages. A 24-unit gated recurrent cell forecasts both channels. A second cell updates its state using signed and absolute errors for the available signals.</p>
+<p>A measurement updates the state only after that bin’s prediction. Missing signals supply flags. A forecast never becomes a measurement. The same transition predicts up to two hours without further observations.</p>
+<footer><a href="#abstract">Late reports · Draft</a><span>3 of 12</span></footer>
+</section>
+
+<section id="timing">
+<header><span>Human Worldmodel</span><span>Results &nbsp; · &nbsp; 04</span></header>
+<div class="kicker">03 · Thirty minutes after receipt</div>
+<h2>Reporting helped at both sites</h2>
+<p>Our primary comparison was Replay minus Omit mean absolute error (MAE) in Brno, with the same comparison at Duke as an external check. The target was glucose in the five-minute bin ending one hour after the logged start. We averaged errors over starts within each person and then equally over people.</p>
+<div class="tab"><div class="tablewrap"><table id="t-performance">
+<caption><strong>Table 2.</strong> Error in mg/dL. Δ is Replay minus the row method. Hold repeats the last observation.</caption>
+<thead><tr><th scope="col">Input</th><th scope="col">Brno MAE</th><th scope="col">Brno Δ</th><th scope="col">Duke MAE</th><th scope="col">Duke Δ</th></tr></thead><tbody>
+<!-- begin performance -->
+<tr><th scope="row">Replay</th><td data-label="Brno MAE">16.037</td><td data-label="Brno Δ">—</td><td data-label="Duke MAE">20.158</td><td data-label="Duke Δ">—</td></tr>
+<tr><th scope="row">Omit</th><td data-label="Brno MAE">16.609</td><td data-label="Brno Δ">−0.572</td><td data-label="Duke MAE">23.336</td><td data-label="Duke Δ">−3.178</td></tr>
+<tr><th scope="row">Now</th><td data-label="Brno MAE">16.534</td><td data-label="Brno Δ">−0.497</td><td data-label="Duke MAE">18.805</td><td data-label="Duke Δ">+1.353</td></tr>
+<tr><th scope="row">Hold</th><td data-label="Brno MAE">21.050</td><td data-label="Brno Δ">−5.013</td><td data-label="Duke MAE">21.394</td><td data-label="Duke Δ">−1.236</td></tr>
+<tr><th scope="row">Earlier GRU¹</th><td data-label="Brno MAE">16.433</td><td data-label="Brno Δ">−0.396</td><td data-label="Duke MAE">21.074</td><td data-label="Duke Δ">−0.916</td></tr>
+<!-- end performance -->
+</tbody></table></div></div>
+<p class="note">¹ Our earlier two-hour recurrent predictor received the meal at its original bin. It uses only the preceding 24 bins, represents meals by onsets and has a different training objective.</p>
+<figure><div class="plot">
+<svg role="img" aria-label="Replay outperforms omission in Brno and at Duke. The comparison with Now changes direction across sites." class="wide" viewBox="0 0 640 247">
+<!-- begin comparisons -->
+<path class="grid" d="M144.66 3.00 L144.66 221.00"/>
+<text x="144.66" y="237.00" text-anchor="middle" class="tick">−6</text>
+<path class="grid" d="M209.03 3.00 L209.03 221.00"/>
+<text x="209.03" y="237.00" text-anchor="middle" class="tick">−4</text>
+<path class="grid" d="M273.41 3.00 L273.41 221.00"/>
+<text x="273.41" y="237.00" text-anchor="middle" class="tick">−2</text>
+<path class="mark" d="M337.78 3.00 L337.78 221.00"/>
+<text x="337.78" y="237.00" text-anchor="middle" class="tick">0</text>
+<path class="grid" d="M402.16 3.00 L402.16 221.00"/>
+<text x="402.16" y="237.00" text-anchor="middle" class="tick">+2</text>
+<text x="4.00" y="21.00" text-anchor="start" class="head">Brno · vs Omit</text>
+<text x="634.00" y="21.00" text-anchor="end" class="accent">−0.57 [−0.88, −0.25]</text>
+<path class="bar" d="M309.30 17.00 L329.59 17.00"/>
+<path class="bar" d="M309.30 13.00 L309.30 21.00"/>
+<path class="bar" d="M329.59 13.00 L329.59 21.00"/>
+<circle cx="319.36" cy="17.00" r="5" class="teal"/>
+<text x="4.00" y="59.00" text-anchor="start" class="head">Duke · vs Omit</text>
+<text x="634.00" y="59.00" text-anchor="end" class="warm">−3.18 [−4.70, −1.93]</text>
+<path class="slope" d="M186.64 55.00 L275.58 55.00"/>
+<path class="slope" d="M186.64 51.00 L186.64 59.00"/>
+<path class="slope" d="M275.58 51.00 L275.58 59.00"/>
+<path d="M235.50 50.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="4.00" y="97.00" text-anchor="start" class="head">Brno · vs Now</text>
+<text x="634.00" y="97.00" text-anchor="end" class="accent">−0.50 [−0.78, −0.21]</text>
+<path class="bar" d="M312.64 93.00 L331.08 93.00"/>
+<path class="bar" d="M312.64 89.00 L312.64 97.00"/>
+<path class="bar" d="M331.08 89.00 L331.08 97.00"/>
+<circle cx="321.79" cy="93.00" r="5" class="teal"/>
+<text x="4.00" y="135.00" text-anchor="start" class="head">Duke · vs Now</text>
+<text x="634.00" y="135.00" text-anchor="end" class="warm">+1.35 [+0.39, +2.33]</text>
+<path class="slope" d="M350.48 131.00 L412.68 131.00"/>
+<path class="slope" d="M350.48 127.00 L350.48 135.00"/>
+<path class="slope" d="M412.68 127.00 L412.68 135.00"/>
+<path d="M381.33 126.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="4.00" y="173.00" text-anchor="start" class="head">Brno · vs Hold</text>
+<text x="634.00" y="173.00" text-anchor="end" class="accent">−5.01 [−5.74, −4.33]</text>
+<path class="bar" d="M152.91 169.00 L198.46 169.00"/>
+<path class="bar" d="M152.91 165.00 L152.91 173.00"/>
+<path class="bar" d="M198.46 165.00 L198.46 173.00"/>
+<circle cx="176.42" cy="169.00" r="5" class="teal"/>
+<text x="4.00" y="211.00" text-anchor="start" class="head">Duke · vs Hold</text>
+<text x="634.00" y="211.00" text-anchor="end" class="warm">−1.24 [−3.48, +0.93]</text>
+<path class="slope" d="M225.81 207.00 L367.85 207.00"/>
+<path class="slope" d="M225.81 203.00 L225.81 211.00"/>
+<path class="slope" d="M367.85 203.00 L367.85 211.00"/>
+<path d="M297.99 202.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<!-- end comparisons -->
+</svg>
+<svg role="img" aria-label="Replay outperforms omission in Brno and at Duke. The comparison with Now changes direction across sites." class="narrow" viewBox="0 0 302 335">
+<!-- begin m_comparisons -->
+<path class="grid" d="M18.75 29.00 L18.75 49.00"/>
+<path class="grid" d="M18.75 80.00 L18.75 100.00"/>
+<path class="grid" d="M18.75 131.00 L18.75 151.00"/>
+<path class="grid" d="M18.75 182.00 L18.75 202.00"/>
+<path class="grid" d="M18.75 233.00 L18.75 253.00"/>
+<path class="grid" d="M18.75 284.00 L18.75 304.00"/>
+<text x="18.75" y="324.00" text-anchor="middle" class="tick">−6</text>
+<path class="grid" d="M77.08 29.00 L77.08 49.00"/>
+<path class="grid" d="M77.08 80.00 L77.08 100.00"/>
+<path class="grid" d="M77.08 131.00 L77.08 151.00"/>
+<path class="grid" d="M77.08 182.00 L77.08 202.00"/>
+<path class="grid" d="M77.08 233.00 L77.08 253.00"/>
+<path class="grid" d="M77.08 284.00 L77.08 304.00"/>
+<text x="77.08" y="324.00" text-anchor="middle" class="tick">−4</text>
+<path class="grid" d="M135.42 29.00 L135.42 49.00"/>
+<path class="grid" d="M135.42 80.00 L135.42 100.00"/>
+<path class="grid" d="M135.42 131.00 L135.42 151.00"/>
+<path class="grid" d="M135.42 182.00 L135.42 202.00"/>
+<path class="grid" d="M135.42 233.00 L135.42 253.00"/>
+<path class="grid" d="M135.42 284.00 L135.42 304.00"/>
+<text x="135.42" y="324.00" text-anchor="middle" class="tick">−2</text>
+<path class="mark" d="M193.75 27.00 L193.75 51.00"/>
+<path class="mark" d="M193.75 78.00 L193.75 102.00"/>
+<path class="mark" d="M193.75 129.00 L193.75 153.00"/>
+<path class="mark" d="M193.75 180.00 L193.75 204.00"/>
+<path class="mark" d="M193.75 231.00 L193.75 255.00"/>
+<path class="mark" d="M193.75 282.00 L193.75 306.00"/>
+<text x="193.75" y="324.00" text-anchor="middle" class="tick">0</text>
+<path class="grid" d="M252.08 29.00 L252.08 49.00"/>
+<path class="grid" d="M252.08 80.00 L252.08 100.00"/>
+<path class="grid" d="M252.08 131.00 L252.08 151.00"/>
+<path class="grid" d="M252.08 182.00 L252.08 202.00"/>
+<path class="grid" d="M252.08 233.00 L252.08 253.00"/>
+<path class="grid" d="M252.08 284.00 L252.08 304.00"/>
+<text x="252.08" y="324.00" text-anchor="middle" class="tick">+2</text>
+<text x="4.00" y="19.00" text-anchor="start" class="head">Brno · vs Omit</text>
+<text x="297.00" y="19.00" text-anchor="end" class="accent">−0.57 [−0.88, −0.25]</text>
+<path class="bar" d="M167.95 39.00 L186.33 39.00"/>
+<path class="bar" d="M167.95 35.00 L167.95 43.00"/>
+<path class="bar" d="M186.33 35.00 L186.33 43.00"/>
+<circle cx="177.06" cy="39.00" r="5" class="teal"/>
+<text x="4.00" y="70.00" text-anchor="start" class="head">Duke · vs Omit</text>
+<text x="297.00" y="70.00" text-anchor="end" class="warm">−3.18 [−4.70, −1.93]</text>
+<path class="slope" d="M56.79 90.00 L137.39 90.00"/>
+<path class="slope" d="M56.79 86.00 L56.79 94.00"/>
+<path class="slope" d="M137.39 86.00 L137.39 94.00"/>
+<path d="M101.07 85.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="4.00" y="121.00" text-anchor="start" class="head">Brno · vs Now</text>
+<text x="297.00" y="121.00" text-anchor="end" class="accent">−0.50 [−0.78, −0.21]</text>
+<path class="bar" d="M170.97 141.00 L187.68 141.00"/>
+<path class="bar" d="M170.97 137.00 L170.97 145.00"/>
+<path class="bar" d="M187.68 137.00 L187.68 145.00"/>
+<circle cx="179.26" cy="141.00" r="5" class="teal"/>
+<text x="4.00" y="172.00" text-anchor="start" class="head">Duke · vs Now</text>
+<text x="297.00" y="172.00" text-anchor="end" class="warm">+1.35 [+0.39, +2.33]</text>
+<path class="slope" d="M205.26 192.00 L261.62 192.00"/>
+<path class="slope" d="M205.26 188.00 L205.26 196.00"/>
+<path class="slope" d="M261.62 188.00 L261.62 196.00"/>
+<path d="M233.21 187.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="4.00" y="223.00" text-anchor="start" class="head">Brno · vs Hold</text>
+<text x="297.00" y="223.00" text-anchor="end" class="accent">−5.01 [−5.74, −4.33]</text>
+<path class="bar" d="M26.23 243.00 L67.51 243.00"/>
+<path class="bar" d="M26.23 239.00 L26.23 247.00"/>
+<path class="bar" d="M67.51 239.00 L67.51 247.00"/>
+<circle cx="47.54" cy="243.00" r="5" class="teal"/>
+<text x="4.00" y="274.00" text-anchor="start" class="head">Duke · vs Hold</text>
+<text x="297.00" y="274.00" text-anchor="end" class="warm">−1.24 [−3.48, +0.93]</text>
+<path class="slope" d="M92.29 294.00 L221.00 294.00"/>
+<path class="slope" d="M92.29 290.00 L92.29 298.00"/>
+<path class="slope" d="M221.00 290.00 L221.00 298.00"/>
+<path d="M157.70 289.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<!-- end m_comparisons -->
+</svg>
+</div><figcaption><strong>Figure 2.</strong> Replay minus comparator, in mg/dL. Lines give 95% paired participant bootstrap intervals with weights fixed. Negative values favor Replay.</figcaption></figure>
+<p>Replay beat omission for 40 of 56 people in Brno and 13 of 14 at Duke. Leaving out one person at a time gave changes of −0.63 to −0.52 and −3.50 to −2.56. Replay beat Now for 40 people in Brno but only one at Duke.</p>
+<p>For heart rate, the Replay minus Omit changes were −0.029 [−0.088, +0.032] bpm in Brno and −0.039 [−0.226, +0.207] at Duke. The glucose result does not extend clearly to a second channel.</p>
+<footer><a href="#abstract">Late reports · Draft</a><span>4 of 12</span></footer>
+</section>
+
+<section id="lags">
+<header><span>Human Worldmodel</span><span>Results &nbsp; · &nbsp; 05</span></header>
+<div class="kicker">04 · Sensitivity to the assumed delay</div>
+<h2>Which clock minimizes error?</h2>
+<p>We also issued forecasts 5, 15, 45, 60 and 90 minutes after the recorded start. To compare delays, we kept starts with a scorable glucose value at a 30-minute lead for all six delays. This left 2,340 starts in Brno and 271 at Duke. The matched subset uses future availability and serves only this descriptive comparison.</p>
+<figure><div class="plot">
+<svg role="img" aria-label="Differences from omission are close to zero at 90 minutes. Replay increasingly beats Now at long delays." class="wide" viewBox="0 0 640 270">
+<!-- begin delays -->
+<text x="4.00" y="20.00" text-anchor="start" class="head">Replay minus Omit</text>
+<path class="grid" d="M37.00 199.00 L292.00 199.00"/>
+<text x="29.00" y="203.00" text-anchor="end" class="tick">−4</text>
+<path class="grid" d="M37.00 170.00 L292.00 170.00"/>
+<text x="29.00" y="174.00" text-anchor="end" class="tick">−3</text>
+<path class="grid" d="M37.00 141.00 L292.00 141.00"/>
+<text x="29.00" y="145.00" text-anchor="end" class="tick">−2</text>
+<path class="grid" d="M37.00 112.00 L292.00 112.00"/>
+<text x="29.00" y="116.00" text-anchor="end" class="tick">−1</text>
+<path class="mark" d="M37.00 83.00 L292.00 83.00"/>
+<text x="29.00" y="87.00" text-anchor="end" class="tick">0</text>
+<path class="grid" d="M37.00 54.00 L292.00 54.00"/>
+<text x="29.00" y="58.00" text-anchor="end" class="tick">+1</text>
+<text x="37.00" y="217.00" text-anchor="middle" class="tick">5</text>
+<text x="67.00" y="217.00" text-anchor="middle" class="tick">15</text>
+<text x="112.00" y="217.00" text-anchor="middle" class="tick">30</text>
+<text x="157.00" y="217.00" text-anchor="middle" class="tick">45</text>
+<text x="202.00" y="217.00" text-anchor="middle" class="tick">60</text>
+<text x="292.00" y="217.00" text-anchor="middle" class="tick">90</text>
+<circle cx="37.00" cy="178.75" r="4.5" class="teal"/>
+<path class="bar" d="M37.00 178.75 L67.00 155.85"/>
+<circle cx="67.00" cy="155.85" r="4.5" class="teal"/>
+<path class="bar" d="M67.00 155.85 L112.00 101.82"/>
+<circle cx="112.00" cy="101.82" r="4.5" class="teal"/>
+<path class="bar" d="M112.00 101.82 L157.00 87.50"/>
+<circle cx="157.00" cy="87.50" r="4.5" class="teal"/>
+<path class="bar" d="M157.00 87.50 L202.00 85.72"/>
+<circle cx="202.00" cy="85.72" r="4.5" class="teal"/>
+<path class="bar" d="M202.00 85.72 L292.00 85.36"/>
+<circle cx="292.00" cy="85.36" r="4.5" class="teal"/>
+<path d="M37.00 100.03 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="slope" d="M37.00 105.03 L67.00 145.22"/>
+<path d="M67.00 140.22 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="slope" d="M67.00 145.22 L112.00 179.10"/>
+<path d="M112.00 174.10 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="slope" d="M112.00 179.10 L157.00 107.12"/>
+<path d="M157.00 102.12 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="slope" d="M157.00 107.12 L202.00 88.12"/>
+<path d="M202.00 83.12 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="slope" d="M202.00 88.12 L292.00 79.80"/>
+<path d="M292.00 74.80 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="335.00" y="20.00" text-anchor="start" class="head">Replay minus Now</text>
+<path class="grid" d="M368.00 199.00 L623.00 199.00"/>
+<text x="360.00" y="203.00" text-anchor="end" class="tick">−4</text>
+<path class="grid" d="M368.00 170.00 L623.00 170.00"/>
+<text x="360.00" y="174.00" text-anchor="end" class="tick">−3</text>
+<path class="grid" d="M368.00 141.00 L623.00 141.00"/>
+<text x="360.00" y="145.00" text-anchor="end" class="tick">−2</text>
+<path class="grid" d="M368.00 112.00 L623.00 112.00"/>
+<text x="360.00" y="116.00" text-anchor="end" class="tick">−1</text>
+<path class="mark" d="M368.00 83.00 L623.00 83.00"/>
+<text x="360.00" y="87.00" text-anchor="end" class="tick">0</text>
+<path class="grid" d="M368.00 54.00 L623.00 54.00"/>
+<text x="360.00" y="58.00" text-anchor="end" class="tick">+1</text>
+<text x="368.00" y="217.00" text-anchor="middle" class="tick">5</text>
+<text x="398.00" y="217.00" text-anchor="middle" class="tick">15</text>
+<text x="443.00" y="217.00" text-anchor="middle" class="tick">30</text>
+<text x="488.00" y="217.00" text-anchor="middle" class="tick">45</text>
+<text x="533.00" y="217.00" text-anchor="middle" class="tick">60</text>
+<text x="623.00" y="217.00" text-anchor="middle" class="tick">90</text>
+<circle cx="368.00" cy="84.23" r="4.5" class="teal"/>
+<path class="bar" d="M368.00 84.23 L398.00 81.04"/>
+<circle cx="398.00" cy="81.04" r="4.5" class="teal"/>
+<path class="bar" d="M398.00 81.04 L443.00 96.77"/>
+<circle cx="443.00" cy="96.77" r="4.5" class="teal"/>
+<path class="bar" d="M443.00 96.77 L488.00 117.84"/>
+<circle cx="488.00" cy="117.84" r="4.5" class="teal"/>
+<path class="bar" d="M488.00 117.84 L533.00 140.85"/>
+<circle cx="533.00" cy="140.85" r="4.5" class="teal"/>
+<path class="bar" d="M533.00 140.85 L623.00 147.45"/>
+<circle cx="623.00" cy="147.45" r="4.5" class="teal"/>
+<path d="M368.00 77.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="slope" d="M368.00 82.00 L398.00 80.40"/>
+<path d="M398.00 75.40 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="slope" d="M398.00 80.40 L443.00 41.43"/>
+<path d="M443.00 36.43 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="slope" d="M443.00 41.43 L488.00 81.14"/>
+<path d="M488.00 76.14 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="slope" d="M488.00 81.14 L533.00 98.85"/>
+<path d="M533.00 93.85 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="slope" d="M533.00 98.85 L623.00 160.44"/>
+<path d="M623.00 155.44 l5 5 -5 5 -5 -5 z" class="rust"/>
+<circle cx="11.00" cy="250.00" r="4.5" class="teal"/>
+<text x="21.00" y="254.00" text-anchor="start" class="accent">Brno</text>
+<path d="M79.00 245.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="89.00" y="254.00" text-anchor="start" class="warm">Duke</text>
+<text x="632.00" y="254.00" text-anchor="end" class="tick">Delay (min)</text>
+<!-- end delays -->
+</svg>
+<svg role="img" aria-label="Differences from omission are close to zero at 90 minutes. Replay increasingly beats Now at long delays." class="narrow" viewBox="0 0 302 510">
+<!-- begin m_delays -->
+<text x="4.00" y="20.00" text-anchor="start" class="head">Replay minus Omit</text>
+<path class="grid" d="M37.00 199.00 L284.00 199.00"/>
+<text x="29.00" y="203.00" text-anchor="end" class="tick">−4</text>
+<path class="grid" d="M37.00 170.00 L284.00 170.00"/>
+<text x="29.00" y="174.00" text-anchor="end" class="tick">−3</text>
+<path class="grid" d="M37.00 141.00 L284.00 141.00"/>
+<text x="29.00" y="145.00" text-anchor="end" class="tick">−2</text>
+<path class="grid" d="M37.00 112.00 L284.00 112.00"/>
+<text x="29.00" y="116.00" text-anchor="end" class="tick">−1</text>
+<path class="mark" d="M37.00 83.00 L284.00 83.00"/>
+<text x="29.00" y="87.00" text-anchor="end" class="tick">0</text>
+<path class="grid" d="M37.00 54.00 L284.00 54.00"/>
+<text x="29.00" y="58.00" text-anchor="end" class="tick">+1</text>
+<text x="37.00" y="217.00" text-anchor="middle" class="tick">5</text>
+<text x="66.06" y="217.00" text-anchor="middle" class="tick">15</text>
+<text x="109.65" y="217.00" text-anchor="middle" class="tick">30</text>
+<text x="153.24" y="217.00" text-anchor="middle" class="tick">45</text>
+<text x="196.82" y="217.00" text-anchor="middle" class="tick">60</text>
+<text x="284.00" y="217.00" text-anchor="middle" class="tick">90</text>
+<circle cx="37.00" cy="178.75" r="4.5" class="teal"/>
+<path class="bar" d="M37.00 178.75 L66.06 155.85"/>
+<circle cx="66.06" cy="155.85" r="4.5" class="teal"/>
+<path class="bar" d="M66.06 155.85 L109.65 101.82"/>
+<circle cx="109.65" cy="101.82" r="4.5" class="teal"/>
+<path class="bar" d="M109.65 101.82 L153.24 87.50"/>
+<circle cx="153.24" cy="87.50" r="4.5" class="teal"/>
+<path class="bar" d="M153.24 87.50 L196.82 85.72"/>
+<circle cx="196.82" cy="85.72" r="4.5" class="teal"/>
+<path class="bar" d="M196.82 85.72 L284.00 85.36"/>
+<circle cx="284.00" cy="85.36" r="4.5" class="teal"/>
+<path d="M37.00 100.03 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="slope" d="M37.00 105.03 L66.06 145.22"/>
+<path d="M66.06 140.22 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="slope" d="M66.06 145.22 L109.65 179.10"/>
+<path d="M109.65 174.10 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="slope" d="M109.65 179.10 L153.24 107.12"/>
+<path d="M153.24 102.12 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="slope" d="M153.24 107.12 L196.82 88.12"/>
+<path d="M196.82 83.12 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="slope" d="M196.82 88.12 L284.00 79.80"/>
+<path d="M284.00 74.80 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="4.00" y="260.00" text-anchor="start" class="head">Replay minus Now</text>
+<path class="grid" d="M37.00 439.00 L284.00 439.00"/>
+<text x="29.00" y="443.00" text-anchor="end" class="tick">−4</text>
+<path class="grid" d="M37.00 410.00 L284.00 410.00"/>
+<text x="29.00" y="414.00" text-anchor="end" class="tick">−3</text>
+<path class="grid" d="M37.00 381.00 L284.00 381.00"/>
+<text x="29.00" y="385.00" text-anchor="end" class="tick">−2</text>
+<path class="grid" d="M37.00 352.00 L284.00 352.00"/>
+<text x="29.00" y="356.00" text-anchor="end" class="tick">−1</text>
+<path class="mark" d="M37.00 323.00 L284.00 323.00"/>
+<text x="29.00" y="327.00" text-anchor="end" class="tick">0</text>
+<path class="grid" d="M37.00 294.00 L284.00 294.00"/>
+<text x="29.00" y="298.00" text-anchor="end" class="tick">+1</text>
+<text x="37.00" y="457.00" text-anchor="middle" class="tick">5</text>
+<text x="66.06" y="457.00" text-anchor="middle" class="tick">15</text>
+<text x="109.65" y="457.00" text-anchor="middle" class="tick">30</text>
+<text x="153.24" y="457.00" text-anchor="middle" class="tick">45</text>
+<text x="196.82" y="457.00" text-anchor="middle" class="tick">60</text>
+<text x="284.00" y="457.00" text-anchor="middle" class="tick">90</text>
+<circle cx="37.00" cy="324.23" r="4.5" class="teal"/>
+<path class="bar" d="M37.00 324.23 L66.06 321.04"/>
+<circle cx="66.06" cy="321.04" r="4.5" class="teal"/>
+<path class="bar" d="M66.06 321.04 L109.65 336.77"/>
+<circle cx="109.65" cy="336.77" r="4.5" class="teal"/>
+<path class="bar" d="M109.65 336.77 L153.24 357.84"/>
+<circle cx="153.24" cy="357.84" r="4.5" class="teal"/>
+<path class="bar" d="M153.24 357.84 L196.82 380.85"/>
+<circle cx="196.82" cy="380.85" r="4.5" class="teal"/>
+<path class="bar" d="M196.82 380.85 L284.00 387.45"/>
+<circle cx="284.00" cy="387.45" r="4.5" class="teal"/>
+<path d="M37.00 317.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="slope" d="M37.00 322.00 L66.06 320.40"/>
+<path d="M66.06 315.40 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="slope" d="M66.06 320.40 L109.65 281.43"/>
+<path d="M109.65 276.43 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="slope" d="M109.65 281.43 L153.24 321.14"/>
+<path d="M153.24 316.14 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="slope" d="M153.24 321.14 L196.82 338.85"/>
+<path d="M196.82 333.85 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="slope" d="M196.82 338.85 L284.00 400.44"/>
+<path d="M284.00 395.44 l5 5 -5 5 -5 -5 z" class="rust"/>
+<circle cx="11.00" cy="490.00" r="4.5" class="teal"/>
+<text x="21.00" y="494.00" text-anchor="start" class="accent">Brno</text>
+<path d="M79.00 485.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="89.00" y="494.00" text-anchor="start" class="warm">Duke</text>
+<text x="294.00" y="494.00" text-anchor="end" class="tick">Delay (min)</text>
+<!-- end m_delays -->
+</svg>
+</div><figcaption><strong>Figure 3.</strong> MAE changes in mg/dL at matched starts. Lines join tested delays. The target moves with the message, always 30 minutes ahead. The two panels use the same scale.</figcaption></figure>
+<p>At a 90-minute delay, Replay beat Now by 2.22 mg/dL in Brno but improved on Omit by just 0.08. Adding food at the wrong time could be detrimental even when an entry at its logged time added little.</p>
+<h3>A shift in level can look like a timing advantage</h3>
+<p>In the original 30-minute sample, Now raised the estimate relative to Replay in about 99% of starts in each study, weighting people equally. The mean increase was 3.62 mg/dL in Brno and 3.95 at Duke. The observed reading exceeded both predictions 40% and 62% of the time, respectively. At Duke the higher of two underestimates often won.</p>
+<p>In a follow-up, adding a fixed 4 mg/dL to Replay gave MAEs of 16.62 and 19.04. Now achieved 16.53 and 18.80. We chose the constant after inspecting the shifts. This cannot validate a timing correction.</p>
+<footer><a href="#abstract">Late reports · Draft</a><span>5 of 12</span></footer>
+</section>
+
+<section id="exchanges">
+<header><span>Human Worldmodel</span><span>Follow-up &nbsp; · &nbsp; 06</span></header>
+<div class="kicker">05 · Exchanges across starts</div>
+<h2>Does the change fit this meal?</h2>
+<p>Consider two starts from the same person. On each start, subtract the Omit forecast from the Replay forecast. If these shifts were interchangeable, borrowing the second shift to revise the first Omit forecast should work about as well as using the first shift.</p>
+<p class="formula"><span>Matched forecast &nbsp; O<sub>i</sub> + (R<sub>i</sub> − O<sub>i</sub>)</span><br><span>Borrowed forecast &nbsp; O<sub>i</sub> + (R<sub>j</sub> − O<sub>j</sub>)</span></p>
+<p>For each recipient start <i>i</i>, we took every other start <i>j</i> in turn. We computed the absolute error against the same target each time, then averaged errors over donors, starts and finally people. The first exchange we specified in this follow-up used Now minus Replay with Replay as the anchor. The second used Replay minus Omit as above.</p>
+<div class="tab"><div class="tablewrap"><table id="t-swaps">
+<caption><strong>Table 3.</strong> Matched and borrowed MAEs, then matched minus borrowed with a 95% interval. Pairs are ordered. All errors are in mg/dL.</caption>
+<thead><tr><th scope="col">Shift and site</th><th scope="col">Pairs</th><th scope="col">Matched</th><th scope="col">Borrowed</th><th scope="col">Δ</th><th scope="col">95% interval</th></tr></thead><tbody>
+<!-- begin swaps -->
+<tr><th scope="row">Now − Replay · Brno</th><td data-label="Pairs">140,858</td><td data-label="Matched">16.534</td><td data-label="Borrowed">16.656</td><td data-label="Δ">−0.122</td><td data-label="95% interval">[−0.253, +0.002]</td></tr>
+<tr><th scope="row">Now − Replay · Duke</th><td data-label="Pairs">7,352</td><td data-label="Matched">19.123</td><td data-label="Borrowed">19.459</td><td data-label="Δ">−0.336</td><td data-label="95% interval">[−0.550, −0.127]</td></tr>
+<tr><th scope="row">Replay − Omit · Brno</th><td data-label="Pairs">140,858</td><td data-label="Matched">16.037</td><td data-label="Borrowed">16.656</td><td data-label="Δ">−0.620</td><td data-label="95% interval">[−0.772, −0.469]</td></tr>
+<tr><th scope="row">Replay − Omit · Duke</th><td data-label="Pairs">7,352</td><td data-label="Matched">20.096</td><td data-label="Borrowed">20.781</td><td data-label="Δ">−0.685</td><td data-label="95% interval">[−1.271, −0.080]</td></tr>
+<!-- end swaps -->
+</tbody></table></div></div>
+<p>All 56 people in Brno contributed. One person at Duke had only one scored start and could not contribute. This left 13 people and 292 starts at Duke. The large numbers of exchanges do not give independent observations.</p>
+<p>The Replay minus Omit shift for the correct meal improved the estimate by about 0.6–0.7 mg/dL in both groups. The Now minus Replay result was smaller and less clear in Brno. Both diagnostics use later starts retrospectively. Amounts, time, activity and sensor readings can all change between starts.</p>
+<aside>This experiment keeps the person and changes the meal. To test whether the model also distinguishes people, we need to hold the assigned recipes fixed.</aside>
+<footer><a href="#abstract">Late reports · Draft</a><span>6 of 12</span></footer>
+</section>
+
+<section id="breakfasts">
+<header><span>Human Worldmodel</span><span>External stress test &nbsp; · &nbsp; 07</span></header>
+<div class="kicker">06 · A second transfer without fitting</div>
+<h2>Two devices and four breakfasts</h2>
+<p>We applied the released Brno weights to CGMacros <sup><a href="#ref3">3</a></sup> <sup><a href="#ref9">9</a></sup>. We used shakes reported as fully consumed. The reference A had 66 g carbohydrate, 10.5 g fat, 22 g protein and no fiber. Each alternative changed one recorded quantity. Energy changed too. We used the photo time as the start.</p>
+<div class="tab"><div class="tablewrap"><table id="t-recipes">
+<caption><strong>Table 4.</strong> Each change is relative to A. Counts give reference and alternative occasions. “A first” compares the earliest eligible start of each kind. The final columns give mean differences in mg/dL.</caption>
+<thead><tr><th scope="col">Alternative</th><th scope="col">People</th><th scope="col">A / other</th><th scope="col">A first</th><th scope="col">Observed</th><th scope="col">Predicted</th></tr></thead><tbody>
+<!-- begin recipes -->
+<tr><th scope="row">24 g carbohydrate</th><td data-label="People">32</td><td data-label="A / other">58 / 54</td><td data-label="A first">29</td><td data-label="Observed">−36.88</td><td data-label="Predicted">−8.98</td></tr>
+<tr><th scope="row">66 g protein</th><td data-label="People">32</td><td data-label="A / other">58 / 55</td><td data-label="A first">30</td><td data-label="Observed">−23.58</td><td data-label="Predicted">−6.22</td></tr>
+<tr><th scope="row">42 g fat</th><td data-label="People">32</td><td data-label="A / other">58 / 62</td><td data-label="A first">28</td><td data-label="Observed">−15.29</td><td data-label="Predicted">−7.74</td></tr>
+<!-- end recipes -->
+</tbody></table></div></div>
+<h3>Interpolation can expose later information</h3>
+<p>CGMacros provides minute-level glucose interpolated from five-minute Dexcom and fifteen-minute Libre readings. A value with an earlier timestamp can reflect a later native observation <sup><a href="#ref10">10</a></sup>. We hid both glucose channels from minute +15 onward. This leaves a 15-minute gap before issue at +30. The guard assumes nominal intervals. Missing native samples and undocumented processing can still matter.</p>
+<p>We started with an empty state two hours before each photo. We used each device separately with the same heart rate until issue. For glucose we required ≥18 of the last 24 retained bins per sensor including the final retained bin. We imposed the same rule on heart rate up to issue. We excluded other food logs from −120 minutes through the instant before issue. Movement logs were absent.</p>
+<p>Of 45 files, two lacked the completion field. Of 416 breakfasts, 78 had another recipe, 63 lacked confirmed completion, four had incomplete time grids, one had another food entry and 37 had sparse sensors. Three of 233 issued cases lacked a complete target grid. We scored 230 cases in 33 people. Each comparison required both recipes and included 32 people.</p>
+<aside>We previously studied repeats and device disagreement in these data. This was a transfer of frozen weights to a familiar dataset. We did not train on these breakfasts.</aside>
+<footer><a href="#abstract">Late reports · Draft</a><span>7 of 12</span></footer>
+</section>
+
+<section id="amounts">
+<header><span>Human Worldmodel</span><span>External stress test &nbsp; · &nbsp; 08</span></header>
+<div class="kicker">07 · Information in the grams</div>
+<h2>Does the amount add information?</h2>
+<p>We predicted the median glucose on [55,60) minutes. We averaged repeats of each recipe per person and device, then subtracted A from the alternative. We computed absolute errors before averaging across devices and people. The comparison of interest kept both meal times but gave 45 g carbohydrate on both days instead of 66 and 24 g.</p>
+<div class="tab"><div class="tablewrap"><table id="t-paired">
+<caption><strong>Table 5.</strong> Lower carbohydrate minus A. Gap is the mean predicted difference. Δ compares Reported with the row on difference error. Meal MAE averages the two recipe-level absolute errors. All quantities in mg/dL.</caption>
+<thead><tr><th scope="col">Input</th><th scope="col">Gap</th><th scope="col">Diff MAE</th><th scope="col">Δ</th><th scope="col">95% interval</th><th scope="col">Meal MAE</th></tr></thead><tbody>
+<!-- begin paired -->
+<tr><th scope="row">Reported</th><td data-label="Gap">−8.98</td><td data-label="Diff MAE">33.950</td><td data-label="Δ">—</td><td data-label="95% interval">—</td><td data-label="Meal MAE">60.325</td></tr>
+<tr><th scope="row">45 g twice</th><td data-label="Gap">−2.89</td><td data-label="Diff MAE">37.513</td><td data-label="Δ">−3.563</td><td data-label="95% interval">[−4.941, −2.073]</td><td data-label="Meal MAE">60.283</td></tr>
+<tr><th scope="row">Swap recipes</th><td data-label="Gap">+3.20</td><td data-label="Diff MAE">42.102</td><td data-label="Δ">−8.152</td><td data-label="95% interval">[−10.495, −5.585]</td><td data-label="Meal MAE">60.249</td></tr>
+<tr><th scope="row">Omit</th><td data-label="Gap">−3.23</td><td data-label="Diff MAE">37.136</td><td data-label="Δ">−3.187</td><td data-label="95% interval">[−4.630, −1.689]</td><td data-label="Meal MAE">62.787</td></tr>
+<tr><th scope="row">Now</th><td data-label="Gap">−11.74</td><td data-label="Diff MAE">32.629</td><td data-label="Δ">+1.321</td><td data-label="95% interval">[+0.499, +2.112]</td><td data-label="Meal MAE">57.014</td></tr>
+<tr><th scope="row">Hold</th><td data-label="Gap">−4.58</td><td data-label="Diff MAE">36.405</td><td data-label="Δ">−2.456</td><td data-label="95% interval">[−5.481, +0.477]</td><td data-label="Meal MAE">47.620</td></tr>
+<!-- end paired -->
+</tbody></table></div></div>
+<p>The mean observed gap was −36.88 mg/dL. Reported improved difference error over the midpoint in 25 of 32 people. When the target came from the other device the change was −4.03 [−5.18, −2.80]. Meal MAE worsened by 12.71 [7.22, 18.86] versus Hold.</p>
+<figure><div class="plot">
+<svg role="img" aria-label="Reporting amounts helped on the lower-carbohydrate comparison even when both sensors were masked earlier. The higher-fat estimate was uncertain." class="wide" viewBox="0 0 640 225">
+<!-- begin change -->
+<path class="grid" d="M135.00 3.00 L135.00 196.00"/>
+<text x="135.00" y="212.00" text-anchor="middle" class="tick">−8</text>
+<path class="grid" d="M203.67 3.00 L203.67 196.00"/>
+<text x="203.67" y="212.00" text-anchor="middle" class="tick">−6</text>
+<path class="grid" d="M272.33 3.00 L272.33 196.00"/>
+<text x="272.33" y="212.00" text-anchor="middle" class="tick">−4</text>
+<path class="grid" d="M341.00 3.00 L341.00 196.00"/>
+<text x="341.00" y="212.00" text-anchor="middle" class="tick">−2</text>
+<path class="mark" d="M409.67 3.00 L409.67 196.00"/>
+<text x="409.67" y="212.00" text-anchor="middle" class="tick">0</text>
+<text x="4.00" y="21.00" text-anchor="start" class="head">Carb</text>
+<text x="634.00" y="21.00" text-anchor="end" class="accent">−3.56 [−4.94, −2.07]</text>
+<path class="bar" d="M240.02 17.00 L338.50 17.00"/>
+<path class="bar" d="M240.02 13.00 L240.02 21.00"/>
+<path class="bar" d="M338.50 13.00 L338.50 21.00"/>
+<circle cx="287.33" cy="17.00" r="5" class="teal"/>
+<text x="4.00" y="54.00" text-anchor="start" class="head">From 0</text>
+<text x="634.00" y="54.00" text-anchor="end" class="accent">−3.90 [−5.25, −2.43]</text>
+<path class="bar" d="M229.38 50.00 L326.08 50.00"/>
+<path class="bar" d="M229.38 46.00 L229.38 54.00"/>
+<path class="bar" d="M326.08 46.00 L326.08 54.00"/>
+<circle cx="275.92" cy="50.00" r="5" class="teal"/>
+<text x="4.00" y="87.00" text-anchor="start" class="head">From −15</text>
+<text x="634.00" y="87.00" text-anchor="end" class="accent">−3.88 [−5.20, −2.46]</text>
+<path class="bar" d="M231.23 83.00 L325.23 83.00"/>
+<path class="bar" d="M231.23 79.00 L231.23 87.00"/>
+<path class="bar" d="M325.23 79.00 L325.23 87.00"/>
+<circle cx="276.48" cy="83.00" r="5" class="teal"/>
+<text x="4.00" y="120.00" text-anchor="start" class="head">Both −15</text>
+<text x="634.00" y="120.00" text-anchor="end" class="accent">−5.58 [−7.36, −3.66]</text>
+<path class="bar" d="M157.10 116.00 L284.11 116.00"/>
+<path class="bar" d="M157.10 112.00 L157.10 120.00"/>
+<path class="bar" d="M284.11 112.00 L284.11 120.00"/>
+<circle cx="218.15" cy="116.00" r="5" class="teal"/>
+<text x="4.00" y="153.00" text-anchor="start" class="head">Protein</text>
+<text x="634.00" y="153.00" text-anchor="end" class="warm">−2.78 [−3.93, −1.52]</text>
+<path class="slope" d="M274.76 149.00 L357.59 149.00"/>
+<path class="slope" d="M274.76 145.00 L274.76 153.00"/>
+<path class="slope" d="M357.59 145.00 L357.59 153.00"/>
+<path d="M314.24 144.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="4.00" y="186.00" text-anchor="start" class="head">Fat</text>
+<text x="634.00" y="186.00" text-anchor="end" class="warm">−0.71 [−1.78, +0.38]</text>
+<path class="slope" d="M348.70 182.00 L422.87 182.00"/>
+<path class="slope" d="M348.70 178.00 L348.70 186.00"/>
+<path class="slope" d="M422.87 178.00 L422.87 186.00"/>
+<path d="M385.32 177.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<!-- end change -->
+</svg>
+<svg role="img" aria-label="Reporting amounts helped on the lower-carbohydrate comparison even when both sensors were masked earlier. The higher-fat estimate was uncertain." class="narrow" viewBox="0 0 302 335">
+<!-- begin m_change -->
+<path class="grid" d="M10.00 29.00 L10.00 49.00"/>
+<path class="grid" d="M10.00 80.00 L10.00 100.00"/>
+<path class="grid" d="M10.00 131.00 L10.00 151.00"/>
+<path class="grid" d="M10.00 182.00 L10.00 202.00"/>
+<path class="grid" d="M10.00 233.00 L10.00 253.00"/>
+<path class="grid" d="M10.00 284.00 L10.00 304.00"/>
+<text x="10.00" y="324.00" text-anchor="middle" class="tick">−8</text>
+<path class="grid" d="M72.22 29.00 L72.22 49.00"/>
+<path class="grid" d="M72.22 80.00 L72.22 100.00"/>
+<path class="grid" d="M72.22 131.00 L72.22 151.00"/>
+<path class="grid" d="M72.22 182.00 L72.22 202.00"/>
+<path class="grid" d="M72.22 233.00 L72.22 253.00"/>
+<path class="grid" d="M72.22 284.00 L72.22 304.00"/>
+<text x="72.22" y="324.00" text-anchor="middle" class="tick">−6</text>
+<path class="grid" d="M134.44 29.00 L134.44 49.00"/>
+<path class="grid" d="M134.44 80.00 L134.44 100.00"/>
+<path class="grid" d="M134.44 131.00 L134.44 151.00"/>
+<path class="grid" d="M134.44 182.00 L134.44 202.00"/>
+<path class="grid" d="M134.44 233.00 L134.44 253.00"/>
+<path class="grid" d="M134.44 284.00 L134.44 304.00"/>
+<text x="134.44" y="324.00" text-anchor="middle" class="tick">−4</text>
+<path class="grid" d="M196.67 29.00 L196.67 49.00"/>
+<path class="grid" d="M196.67 80.00 L196.67 100.00"/>
+<path class="grid" d="M196.67 131.00 L196.67 151.00"/>
+<path class="grid" d="M196.67 182.00 L196.67 202.00"/>
+<path class="grid" d="M196.67 233.00 L196.67 253.00"/>
+<path class="grid" d="M196.67 284.00 L196.67 304.00"/>
+<text x="196.67" y="324.00" text-anchor="middle" class="tick">−2</text>
+<path class="mark" d="M258.89 27.00 L258.89 51.00"/>
+<path class="mark" d="M258.89 78.00 L258.89 102.00"/>
+<path class="mark" d="M258.89 129.00 L258.89 153.00"/>
+<path class="mark" d="M258.89 180.00 L258.89 204.00"/>
+<path class="mark" d="M258.89 231.00 L258.89 255.00"/>
+<path class="mark" d="M258.89 282.00 L258.89 306.00"/>
+<text x="258.89" y="324.00" text-anchor="middle" class="tick">0</text>
+<text x="4.00" y="19.00" text-anchor="start" class="head">Carb</text>
+<text x="297.00" y="19.00" text-anchor="end" class="accent">−3.56 [−4.94, −2.07]</text>
+<path class="bar" d="M105.16 39.00 L194.40 39.00"/>
+<path class="bar" d="M105.16 35.00 L105.16 43.00"/>
+<path class="bar" d="M194.40 35.00 L194.40 43.00"/>
+<circle cx="148.03" cy="39.00" r="5" class="teal"/>
+<text x="4.00" y="70.00" text-anchor="start" class="head">From 0</text>
+<text x="297.00" y="70.00" text-anchor="end" class="accent">−3.90 [−5.25, −2.43]</text>
+<path class="bar" d="M95.52 90.00 L183.15 90.00"/>
+<path class="bar" d="M95.52 86.00 L95.52 94.00"/>
+<path class="bar" d="M183.15 86.00 L183.15 94.00"/>
+<circle cx="137.69" cy="90.00" r="5" class="teal"/>
+<text x="4.00" y="121.00" text-anchor="start" class="head">From −15</text>
+<text x="297.00" y="121.00" text-anchor="end" class="accent">−3.88 [−5.20, −2.46]</text>
+<path class="bar" d="M97.19 141.00 L182.38 141.00"/>
+<path class="bar" d="M97.19 137.00 L97.19 145.00"/>
+<path class="bar" d="M182.38 137.00 L182.38 145.00"/>
+<circle cx="138.20" cy="141.00" r="5" class="teal"/>
+<text x="4.00" y="172.00" text-anchor="start" class="head">Both −15</text>
+<text x="297.00" y="172.00" text-anchor="end" class="accent">−5.58 [−7.36, −3.66]</text>
+<path class="bar" d="M30.03 192.00 L145.12 192.00"/>
+<path class="bar" d="M30.03 188.00 L30.03 196.00"/>
+<path class="bar" d="M145.12 188.00 L145.12 196.00"/>
+<circle cx="85.34" cy="192.00" r="5" class="teal"/>
+<text x="4.00" y="223.00" text-anchor="start" class="head">Protein</text>
+<text x="297.00" y="223.00" text-anchor="end" class="warm">−2.78 [−3.93, −1.52]</text>
+<path class="slope" d="M136.65 243.00 L211.70 243.00"/>
+<path class="slope" d="M136.65 239.00 L136.65 247.00"/>
+<path class="slope" d="M211.70 239.00 L211.70 247.00"/>
+<path d="M172.42 238.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="4.00" y="274.00" text-anchor="start" class="head">Fat</text>
+<text x="297.00" y="274.00" text-anchor="end" class="warm">−0.71 [−1.78, +0.38]</text>
+<path class="slope" d="M203.64 294.00 L270.85 294.00"/>
+<path class="slope" d="M203.64 290.00 L203.64 298.00"/>
+<path class="slope" d="M270.85 290.00 L270.85 298.00"/>
+<path d="M236.83 289.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<!-- end m_change -->
+</svg>
+</div><figcaption><strong>Figure 4.</strong> Reported minus midpoint difference MAE in mg/dL. Carb uses the 15-minute guard. The next rows hide glucose from the photo, glucose from 15 minutes earlier, then both signals from 15 minutes earlier. Protein and Fat use their own midpoints and the original guard.</figcaption></figure>
+<p>Hiding post-meal sensors leaves the same question about grams. It does not remove order or energy differences. The other recipes and masking checks were secondary.</p>
+<footer><a href="#abstract">Late reports · Draft</a><span>8 of 12</span></footer>
+</section>
+
+<section id="people">
+<header><span>Human Worldmodel</span><span>Follow-up &nbsp; · &nbsp; 09</span></header>
+<div class="kicker">08 · Exchange across people</div>
+<h2>Whose change belongs to whom?</h2>
+<p>For each person and device, R denotes the predicted gap between the lower-carbohydrate breakfast and A. Let X denote the gap when the two amounts are exchanged. Write the prediction as a sum of two parts. Exchanging the recipes leaves H unchanged and reverses C.</p>
+<p class="formula"><span>H = (R + X) / 2</span> &nbsp; <span>C = (R − X) / 2</span> &nbsp; <span>R = H + C</span></p>
+<p>For each person <i>i</i> we retained H<sub>i</sub> and borrowed C<sub>j</sub> from each other person, keeping the same donor for both sensors. We computed errors before averaging over donors. A separate method used a single prediction with the mean of the other 31 changes.</p>
+<div class="tab"><div class="tablewrap"><table id="t-donors">
+<caption><strong>Table 6.</strong> Matching C to the original person. Δ is own minus row MAE for the difference in mg/dL. This follow-up was planned after Table 5.</caption>
+<thead><tr><th scope="col">Input</th><th scope="col">MAE</th><th scope="col">Δ</th><th scope="col">95% interval</th></tr></thead><tbody>
+<!-- begin donors -->
+<tr><th scope="row">Own change</th><td data-label="MAE">33.950</td><td data-label="Δ">—</td><td data-label="95% interval">—</td></tr>
+<tr><th scope="row">All 31 donors in turn</th><td data-label="MAE">33.807</td><td data-label="Δ">+0.142</td><td data-label="95% interval">[−0.090, +0.418]</td></tr>
+<tr><th scope="row">Mean of other changes</th><td data-label="MAE">33.802</td><td data-label="Δ">+0.147</td><td data-label="95% interval">[−0.088, +0.428]</td></tr>
+<tr><th scope="row">Symmetric part alone</th><td data-label="MAE">37.513</td><td data-label="Δ">−3.563</td><td data-label="95% interval">[−4.922, −2.062]</td></tr>
+<tr><th scope="row">Mean of other outcomes¹</th><td data-label="MAE">30.047</td><td data-label="Δ">+3.903</td><td data-label="95% interval">[−3.771, +12.712]</td></tr>
+<tr><th scope="row">Adjusted own prediction¹</th><td data-label="MAE">28.732</td><td data-label="Δ">+5.217</td><td data-label="95% interval">[−1.537, +13.925]</td></tr>
+<tr><th scope="row">Adjusted symmetric part¹</th><td data-label="MAE">28.296</td><td data-label="Δ">+5.654</td><td data-label="95% interval">[−1.183, +14.485]</td></tr>
+<!-- end donors -->
+</tbody></table></div></div>
+<p class="note">¹ These three diagnostics see other people’s outcomes from the evaluation study. Adjusted estimates add the mean residual of the other people for that method and device.</p>
+<p>C was negative for all 32 people after averaging devices. The mean was −6.09 mg/dL, sample SD 1.24 and range −7.33 to −2.36. The mean distance between different people’s changes on the same device was 1.27. By the triangle inequality this bounds the absolute difference in MAE between matched and borrowed changes.</p>
+<aside>The result was compatible with a small benefit or harm from matching. It cannot establish equivalence. A common downward change can help when the lower dose has a lower observed value for 28 of 32 people.</aside>
+<footer><a href="#abstract">Late reports · Draft</a><span>9 of 12</span></footer>
+</section>
+
+<section id="limits">
+<header><span>Human Worldmodel</span><span>Discussion &nbsp; · &nbsp; 10</span></header>
+<div class="kicker">09 · Uncertainty and interpretation</div>
+<h2>Accurate differences can hide large errors</h2>
+<p>Errors shared by two forecasts can cancel when we subtract them. At the breakfast site, even when the amount helped predict the difference, holding the last measurement gave better estimates of glucose levels. The estimated intervals also failed to transfer.</p>
+<figure><div class="plot">
+<svg role="img" aria-label="Intervals targeted 90 percent. Actual coverage ranged from 91.7 percent in Brno to 39.8 percent on Dexcom in the breakfast comparison." class="wide" viewBox="0 0 640 223">
+<!-- begin coverage -->
+<text x="453.00" y="16.00" text-anchor="start" class="head">In band (%)</text>
+<text x="632.00" y="16.00" text-anchor="end" class="head">Width (mg/dL)</text>
+<path class="grid" d="M137.00 37.00 L137.00 61.00"/>
+<path class="grid" d="M137.00 79.00 L137.00 103.00"/>
+<path class="grid" d="M137.00 121.00 L137.00 145.00"/>
+<path class="grid" d="M137.00 163.00 L137.00 187.00"/>
+<text x="137.00" y="208.00" text-anchor="middle" class="tick">0</text>
+<path class="grid" d="M218.50 37.00 L218.50 61.00"/>
+<path class="grid" d="M218.50 79.00 L218.50 103.00"/>
+<path class="grid" d="M218.50 121.00 L218.50 145.00"/>
+<path class="grid" d="M218.50 163.00 L218.50 187.00"/>
+<text x="218.50" y="208.00" text-anchor="middle" class="tick">25</text>
+<path class="grid" d="M300.00 37.00 L300.00 61.00"/>
+<path class="grid" d="M300.00 79.00 L300.00 103.00"/>
+<path class="grid" d="M300.00 121.00 L300.00 145.00"/>
+<path class="grid" d="M300.00 163.00 L300.00 187.00"/>
+<text x="300.00" y="208.00" text-anchor="middle" class="tick">50</text>
+<path class="grid" d="M381.50 37.00 L381.50 61.00"/>
+<path class="grid" d="M381.50 79.00 L381.50 103.00"/>
+<path class="grid" d="M381.50 121.00 L381.50 145.00"/>
+<path class="grid" d="M381.50 163.00 L381.50 187.00"/>
+<text x="381.50" y="208.00" text-anchor="middle" class="tick">75</text>
+<path class="mark" d="M430.40 37.00 L430.40 61.00"/>
+<path class="mark" d="M430.40 79.00 L430.40 103.00"/>
+<path class="mark" d="M430.40 121.00 L430.40 145.00"/>
+<path class="mark" d="M430.40 163.00 L430.40 187.00"/>
+<text x="430.40" y="208.00" text-anchor="middle" class="tick">90</text>
+<path class="grid" d="M463.00 37.00 L463.00 61.00"/>
+<path class="grid" d="M463.00 79.00 L463.00 103.00"/>
+<path class="grid" d="M463.00 121.00 L463.00 145.00"/>
+<path class="grid" d="M463.00 163.00 L463.00 187.00"/>
+<text x="463.00" y="208.00" text-anchor="middle" class="tick">100</text>
+<text x="4.00" y="53.00" text-anchor="start" class="head">Brno</text>
+<text x="535.00" y="53.00" text-anchor="end" class="accent">91.7%</text>
+<text x="632.00" y="53.00" text-anchor="end" class="head">72.10</text>
+<path class="bar" d="M137.00 49.00 L435.84 49.00"/>
+<circle cx="435.84" cy="49.00" r="4.5" class="teal"/>
+<text x="4.00" y="95.00" text-anchor="start" class="head">Duke</text>
+<text x="535.00" y="95.00" text-anchor="end" class="accent">85.8%</text>
+<text x="632.00" y="95.00" text-anchor="end" class="head">73.42</text>
+<path class="bar" d="M137.00 91.00 L416.56 91.00"/>
+<circle cx="416.56" cy="91.00" r="4.5" class="teal"/>
+<text x="4.00" y="137.00" text-anchor="start" class="head">Shake · Dexcom</text>
+<text x="535.00" y="137.00" text-anchor="end" class="warm">39.8%</text>
+<text x="632.00" y="137.00" text-anchor="end" class="head">73.10</text>
+<path class="slope" d="M137.00 133.00 L266.89 133.00"/>
+<path d="M266.89 128.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="4.00" y="179.00" text-anchor="start" class="head">Shake · Libre</text>
+<text x="535.00" y="179.00" text-anchor="end" class="warm">47.7%</text>
+<text x="632.00" y="179.00" text-anchor="end" class="head">72.01</text>
+<path class="slope" d="M137.00 175.00 L292.36 175.00"/>
+<path d="M292.36 170.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<!-- end coverage -->
+</svg>
+<svg role="img" aria-label="Intervals targeted 90 percent. Actual coverage ranged from 91.7 percent in Brno to 39.8 percent on Dexcom in the breakfast comparison." class="narrow" viewBox="0 0 302 264">
+<!-- begin m_coverage -->
+<text x="4.00" y="16.00" text-anchor="start" class="head">In band (%)</text>
+<text x="298.00" y="16.00" text-anchor="end" class="head">Width (mg/dL)</text>
+<path class="grid" d="M8.00 49.00 L8.00 73.00"/>
+<path class="grid" d="M8.00 100.00 L8.00 124.00"/>
+<path class="grid" d="M8.00 151.00 L8.00 175.00"/>
+<path class="grid" d="M8.00 202.00 L8.00 226.00"/>
+<text x="8.00" y="247.00" text-anchor="middle" class="tick">0</text>
+<path class="grid" d="M79.50 49.00 L79.50 73.00"/>
+<path class="grid" d="M79.50 100.00 L79.50 124.00"/>
+<path class="grid" d="M79.50 151.00 L79.50 175.00"/>
+<path class="grid" d="M79.50 202.00 L79.50 226.00"/>
+<text x="79.50" y="247.00" text-anchor="middle" class="tick">25</text>
+<path class="grid" d="M151.00 49.00 L151.00 73.00"/>
+<path class="grid" d="M151.00 100.00 L151.00 124.00"/>
+<path class="grid" d="M151.00 151.00 L151.00 175.00"/>
+<path class="grid" d="M151.00 202.00 L151.00 226.00"/>
+<text x="151.00" y="247.00" text-anchor="middle" class="tick">50</text>
+<path class="grid" d="M222.50 49.00 L222.50 73.00"/>
+<path class="grid" d="M222.50 100.00 L222.50 124.00"/>
+<path class="grid" d="M222.50 151.00 L222.50 175.00"/>
+<path class="grid" d="M222.50 202.00 L222.50 226.00"/>
+<text x="222.50" y="247.00" text-anchor="middle" class="tick">75</text>
+<path class="mark" d="M265.40 49.00 L265.40 73.00"/>
+<path class="mark" d="M265.40 100.00 L265.40 124.00"/>
+<path class="mark" d="M265.40 151.00 L265.40 175.00"/>
+<path class="mark" d="M265.40 202.00 L265.40 226.00"/>
+<text x="265.40" y="247.00" text-anchor="middle" class="tick">90</text>
+<path class="grid" d="M294.00 49.00 L294.00 73.00"/>
+<path class="grid" d="M294.00 100.00 L294.00 124.00"/>
+<path class="grid" d="M294.00 151.00 L294.00 175.00"/>
+<path class="grid" d="M294.00 202.00 L294.00 226.00"/>
+<text x="294.00" y="247.00" text-anchor="middle" class="tick">100</text>
+<text x="4.00" y="41.00" text-anchor="start" class="head">Brno</text>
+<text x="218.00" y="41.00" text-anchor="end" class="accent">91.7%</text>
+<text x="298.00" y="41.00" text-anchor="end" class="head">72.10</text>
+<path class="bar" d="M8.00 61.00 L270.18 61.00"/>
+<circle cx="270.18" cy="61.00" r="4.5" class="teal"/>
+<text x="4.00" y="92.00" text-anchor="start" class="head">Duke</text>
+<text x="218.00" y="92.00" text-anchor="end" class="accent">85.8%</text>
+<text x="298.00" y="92.00" text-anchor="end" class="head">73.42</text>
+<path class="bar" d="M8.00 112.00 L253.26 112.00"/>
+<circle cx="253.26" cy="112.00" r="4.5" class="teal"/>
+<text x="4.00" y="143.00" text-anchor="start" class="head">Shake · Dexcom</text>
+<text x="218.00" y="143.00" text-anchor="end" class="warm">39.8%</text>
+<text x="298.00" y="143.00" text-anchor="end" class="head">73.10</text>
+<path class="slope" d="M8.00 163.00 L121.95 163.00"/>
+<path d="M121.95 158.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="4.00" y="194.00" text-anchor="start" class="head">Shake · Libre</text>
+<text x="218.00" y="194.00" text-anchor="end" class="warm">47.7%</text>
+<text x="298.00" y="194.00" text-anchor="end" class="head">72.01</text>
+<path class="slope" d="M8.00 214.00 L144.30 214.00"/>
+<path d="M144.30 209.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<!-- end m_coverage -->
+</svg>
+</div><figcaption><strong>Figure 5.</strong> Inclusion of observed glucose in nominal 90% intervals and mean full width. Brno and Duke use Table 2 Replay. The two shake rows use Table 5 Reported, one row per device. Each recipe and each person has equal weight in those rows.</figcaption></figure>
+<p>The model uses a Laplace approximation for each signal. If the predicted location is <i>m</i> and scale is <i>b</i>, the band spans <i>m</i> ± log(10) <i>b</i>. It concerns an individual future reading. It supplies no interval for a difference or a complete trajectory.</p>
+<h3>What would establish specificity?</h3>
+<p>The first exchange test asks whether the complete update belongs to a particular meal. The second asks whether a much smaller, dose-related component belongs to a particular pair of histories. These are distinct questions. Even C can depend on recent measurements downstream of breakfast. Input sensitivity and predictive accuracy require separate checks <sup><a href="#ref11">11</a></sup>.</p>
+<p>The datasets differ in populations, sensors, clock conventions and exposure. The last test also removes recent readings. We cannot attribute its poor coverage to one factor. Breakfast order was nearly fixed. Remaining interpolation, incorrect reported amounts, unobserved actions and timing errors could all affect the estimates.</p>
+<aside>A stronger test would combine native sensor streams, time-stamped intake, independent report times and repeated meals in randomized order. It should score both levels and changes before allowing any personal updates.</aside>
+<footer><a href="#abstract">Late reports · Draft</a><span>10 of 12</span></footer>
+</section>
+
+<section id="methods">
+<header><span>Human Worldmodel</span><span>Reproduction &nbsp; · &nbsp; 11</span></header>
+<div class="kicker">10 · Methods and disclosures</div>
+<h2>Training and reproducibility</h2>
+<p>We had examined these public datasets before each analysis. We specified the first comparison after checking eligibility and froze the weights before evaluation. We chose the follow-ups sequentially. These project records have no independent registration.</p>
+<ol class="steps links">
+<li><b>1 &nbsp; Report timing</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/8fe7b34bf45f11a1763d3347a2fd50bbb436dc56/tools/evidence/ARRIVAL_PROTOCOL.md">Plan</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/bba74932b86b1fa1e107ce48a1086d1107cbbaab/tools/evidence/arrival_fits.json">Fit hashes</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/484572f89642bd35cc18acfbdc74043072ac2f05/tools/evidence/arrival_results.json">Results</a></li>
+<li><b>2 &nbsp; Within people</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/9b9108bd2d127c6c164660bc9bd1ec5b59a0fa4a/tools/evidence/ARRIVAL_SHIFT_PROTOCOL.md">Follow-up plan</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/4c9fb809ad08cb4505578a6339210460bdd1918f/tools/evidence/arrival_shift_results.json">Exchange results</a></li>
+<li><b>3 &nbsp; Fixed recipes</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/284ebce4e5bf0590c0f1ba2da82622db796a0f53/tools/evidence/ARRIVAL_PAIR_PROTOCOL.md">Transfer plan</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/6c4ee3ca8469d048952374ab35570f8360d212b5/tools/evidence/arrival_pair_results.json">Levels and differences</a></li>
+<li><b>4 &nbsp; Across people</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/0c221b37a6f4965748b4e90d1c0f79b766a2a292/tools/evidence/ARRIVAL_MATCH_PROTOCOL.md">Follow-up plan</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/17f2670fefd94480613ccdf868c87551b6f5acde/tools/evidence/arrival_match_results.json">Exchange results</a></li>
+<li><b>Code</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/ARRIVAL.md#reproduction-and-credits">Model and timing</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/ARRIVAL_PAIR.md#reproduce">Recipes and donors</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/arrival_paper.py">Tables and figures</a></li>
+</ol>
+<h3>Fitting and evaluation</h3>
+<p>We used seven Brno folds, excluding the test fold and the next fold from training, then fitted all 56 people for transfer. Across 22,006 eligible half-hourly training origins we branched forward 24 steps with randomized diary visibility. We combined Laplace losses over available targets with a one-step term weighted 0.20. We ran AdamW for 16 passes per seed (1701 and 2903) and averaged locations and scales separately.</p>
+<p>We used 10,000 paired participant bootstrap draws with fixed weights for each 95% percentile interval. For Table 6 we recomputed other-person means and exchanges excluding every copy of the recipient. No multiplicity adjustment was made. Intervals omit uncertainty in fitting, diary accuracy, study selection and transfer.</p>
+<p>Two CPU runs gave identical fits. Separate NumPy and JavaScript implementations each agreed with PyTorch within 0.000018 on 875,272 forecasts and as many radii. Separate code also reproduced the breakfast eligibility and 16,776 forecasts and radii.</p>
+<p class="meta">AI assisted with design, code, analysis and writing. Independent review of the methods, ethics, licensing, authorship, funding and competing interests remains pending. No individual records or endorsement by the data providers are included.</p>
+<footer><a href="#abstract">Late reports · Draft</a><span>11 of 12</span></footer>
+</section>
+
+<section id="references">
+<header><span>Human Worldmodel</span><span>Literature &nbsp; · &nbsp; 12</span></header>
+<div class="kicker">11 · Sources and use</div>
+<h2>References and data</h2>
+<p class="note">We aligned recordings, trained the Brno model and calculated summary statistics. CGMacros was used only in a noncommercial transfer study. Its terms apply to the source and adaptations. The two common networks were trained without CGMacros or Duke data.</p>
+<ol class="refs">
+<!-- begin refs -->
+<li id="ref1">Šaclová L, Nemcova A, Goldschmidt T, Kralik M, Chlíbková D, Smital L, Smisek R, Hubálek J. Brno University of Technology Continuous Glycaemia, ECG, Activity and Food Intake Database (BUT CGM). PhysioNet, 2026, version 1.0.0. CC BY 4.0. <a href="https://doi.org/10.13026/hv8f-3w60">10.13026/hv8f-3w60</a></li>
+<li id="ref2">Cho P, Kim J, Bent B, Dunn J. BIG IDEAs Lab Glycemic Variability and Wearable Device Data. PhysioNet, 2026, version 1.1.3. ODC-By 1.0. <a href="https://doi.org/10.13026/aw6y-fc44">10.13026/aw6y-fc44</a></li>
+<li id="ref3">Gutierrez-Osuna R, Kerr D, Mortazavi B, Das A. CGMacros. PhysioNet, 2025, version 1.0.0. CC BY-NC-SA 4.0. <a href="https://doi.org/10.13026/3z8q-x658">10.13026/3z8q-x658</a></li>
+<li id="ref4">Fukuo W, Yoshiuchi K, Ohashi K et al. Development of a hand-held personal digital assistant-based food diary with food photographs for Japanese subjects. J Am Diet Assoc. 2009. Abstract consulted. <a href="https://doi.org/10.1016/j.jada.2009.04.013">10.1016/j.jada.2009.04.013</a></li>
+<li id="ref5">Daniels J, Herrero P, Georgiou P. A Deep Learning Framework for Automatic Meal Detection and Estimation in Artificial Pancreas Systems. Sensors. 2022. <a href="https://doi.org/10.3390/s22020466">10.3390/s22020466</a></li>
+<li id="ref6">Lubasinski N, Thabit H, Nutter PW, Harper S. Blood Glucose Prediction from Nutrition Analytics in Type 1 Diabetes: A Review. Nutrients. 2024. <a href="https://doi.org/10.3390/nu16142214">10.3390/nu16142214</a></li>
+<li id="ref7">Zhao C, Dassau E, Jovanovič L et al. Predicting subcutaneous glucose concentration using a latent-variable-based statistical method for type 1 diabetes mellitus. J Diabetes Sci Technol. 2012. <a href="https://doi.org/10.1177/193229681200600317">10.1177/193229681200600317</a></li>
+<li id="ref8">Martinsson J, Schliep A, Eliasson B, Mogren O. Blood Glucose Prediction with Variance Estimation Using Recurrent Neural Networks. J Healthc Inform Res. 2020. <a href="https://doi.org/10.1007/s41666-019-00059-y">10.1007/s41666-019-00059-y</a></li>
+<li id="ref9">Das A, Kerr D, Glantz N et al. CGMacros: a pilot scientific dataset for personalized nutrition and diet monitoring. Sci Data. 2025. <a href="https://doi.org/10.1038/s41597-025-05851-7">10.1038/s41597-025-05851-7</a></li>
+<li id="ref10">Saha P. Auditing CGMacros: Interpolated Glucose Series Leak the Future, and a Leak-Free Participant-Held-Out Benchmark for Glucose Forecasting. Zenodo preprint. 2026. Abstract consulted. <a href="https://doi.org/10.5281/zenodo.23526695">10.5281/zenodo.23526695</a></li>
+<li id="ref11">Calzavara A, Prendin F, Cappon G et al. PhyNet: A Physiology-Constrained Monotonic Neural Network for Safe and Explainable Blood Glucose Forecasting. IEEE Trans Biomed Eng. 2026. Abstract consulted. <a href="https://doi.org/10.1109/tbme.2026.3730324">10.1109/tbme.2026.3730324</a></li>
+<!-- end refs -->
+</ol>
+<aside><strong>Explore the model.</strong> <a href="https://yj-yu.github.io/human-worldmodel/#world/timeline">Change an entry</a> and inspect a synthetic forecast, or <a href="https://yj-yu.github.io/human-worldmodel/#world/timeline-evidence">compare errors by delay and lead</a>. The app separates its simulated tissue states from forecasts of sensor measurements.</aside>
+<footer><a href="#abstract">Late reports · Draft</a><span>12 of 12</span></footer>
+</section>
+</main>
+</body>
+</html>

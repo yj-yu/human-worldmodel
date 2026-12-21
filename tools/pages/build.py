@@ -280,7 +280,8 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
     # No article is fetched as part of loading the 3D viewer.
     reports = output / "research"
     reports.mkdir()
-    for name in ("pulse.html", "meals.html", "memory.html", "renal.html", "plasma.html", "intake.html"):
+    for name in ("pulse.html", "meals.html", "memory.html", "renal.html", "plasma.html",
+                 "intake.html", "arrival.html"):
         paper = HERE.parents[1] / "docs" / "research" / name
         (reports / name).write_bytes(paper.read_bytes())
     print(f"Built {revision} with {len(modules)} Studio modules in {len(manifest)} files")

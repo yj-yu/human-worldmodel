@@ -64,7 +64,7 @@
 
 ## 섭취량을 구분하는 능력과 개인의 반응을 구분하는 능력
 
-[세 번째 자료의 비교 절차와 결과](../tools/evidence/ARRIVAL_PAIR.md) · [다른 사람의 변화량으로 바꾸는 시험](../tools/evidence/ARRIVAL_MATCH_PROTOCOL.md)
+[세 연구를 엮은 영문 초안](https://yj-yu.github.io/human-worldmodel/research/arrival.html) · [세 번째 자료의 비교 절차와 결과](../tools/evidence/ARRIVAL_PAIR.md) · [다른 사람의 변화량으로 바꾸는 시험](../tools/evidence/ARRIVAL_MATCH_PROTOCOL.md)
 
 아침 음료의 탄수화물이 66 g인 날과 24 g인 날의 **한 시간째 센서값 차이**를 예측했다. 섭취량은 사진 시각에서 30분 뒤에 전달됐다고 가정했다. CGMacros의 분 단위 기록은 두 기기 모두 보간되어 있다. 미래 측정이 입력에 섞일 가능성을 줄이기 위해 예측 직전 15분의 센서 혈당을 숨겼다. 이 자료로 가중치를 바꾸지 않았다. 두 기기로 측정한 값을 각각 채점한 뒤 32명에게 같은 비중을 줬다.
 

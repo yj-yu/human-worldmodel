@@ -6,7 +6,7 @@
 
 첫 화면에는 가상 성인이 식사 후 걷는 예시가 열립니다. **“탄수화물 70g 먹고 30분 후 시속 5km로 25분 걷기”**를 입력해 보세요. 조건을 누르면 양·시각·속도를 조절할 수 있습니다.
 
-- **[상태 갱신](https://yj-yu.github.io/human-worldmodel/#world/timeline)**에 `상태 갱신 30분 전 초코파이 두 개 먹고 지금 혈당 112 맥박 76, 10분 뒤 20분 걷기`를 넣어 보세요. 새 측정값과 행동을 [같은 기록에 이어서](docs/55-timeline.md) 추가하고, 이전 예측의 오차와 [실제 두 자료에서의 검증 결과](https://yj-yu.github.io/human-worldmodel/#world/timeline-evidence)를 확인할 수 있습니다.
+- **[상태 갱신](https://yj-yu.github.io/human-worldmodel/#world/timeline)**에 `상태 갱신 30분 전 초코파이 두 개 먹고 지금 혈당 112 맥박 76, 10분 뒤 20분 걷기`를 넣어 보세요. 새 측정값과 행동을 [같은 기록에 이어서](docs/55-timeline.md) 추가하고, 이전 예측의 오차와 [지연 시간별 검증 결과](https://yj-yu.github.io/human-worldmodel/#world/timeline-evidence)를 확인할 수 있습니다. [세 자료를 비교한 영문 연구 초안](https://yj-yu.github.io/human-worldmodel/research/arrival.html)에서 식사량을 반영하는 능력과 개인차를 예측하는 능력을 따로 살펴봤습니다.
 - **[섭취 간격](https://yj-yu.github.io/human-worldmodel/#world/intake)**에서 `섭취 간격 혈당 100 초코파이 두 개 먹고 30분 뒤 바나나 한 개, 한 시간 뒤 소변`을 실행하세요. [나눠 먹기와 중간 갱신](docs/53-intake.md)을 전신 동작과 비교하고 [두 지역의 오차](https://yj-yu.github.io/human-worldmodel/#world/intake-evidence)를 확인할 수 있습니다. [영문 연구 초안](https://yj-yu.github.io/human-worldmodel/research/intake.html)에서 두 번째 식사 전에 이미 생긴 차이를 분석했습니다.
 - **[전신 3분할](https://yj-yu.github.io/human-worldmodel/#world/layers)**에서 `Shift+L`로 근육·내장·골격을 함께 돌리고 `W`로 걸어 보세요. [다른 레이어와 동작 비교하기](docs/52-layer-views.md)
 - **[식사 시계](https://yj-yu.github.io/human-worldmodel/#world/meal-clock)**에서 식사 시각을 옮기고 과거 혈당 그래프를 끌어 두 미래를 비교하세요. [사용법](docs/51-meal-clock.md)과 [56명 외부 평가](https://yj-yu.github.io/human-worldmodel/#world/meal-clock-evidence)에 초반과 후반 오차가 달라진 이유를 조사한 과정을 담았습니다.

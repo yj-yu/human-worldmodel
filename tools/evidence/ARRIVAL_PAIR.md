@@ -1,6 +1,6 @@
 # Knowing the dose and knowing the person
 
-[Recipe protocol](https://github.com/yj-yu/human-worldmodel/blob/284ebce4e5bf0590c0f1ba2da82622db796a0f53/tools/evidence/ARRIVAL_PAIR_PROTOCOL.md) · [Recipe results](arrival_pair_results.json) · [Donor protocol](https://github.com/yj-yu/human-worldmodel/blob/0c221b37a6f4965748b4e90d1c0f79b766a2a292/tools/evidence/ARRIVAL_MATCH_PROTOCOL.md) · [Donor results](arrival_match_results.json) · [한국어](../../docs/54-learning.md)
+[Illustrated draft](https://yj-yu.github.io/human-worldmodel/research/arrival.html#amounts) · [Recipe protocol](https://github.com/yj-yu/human-worldmodel/blob/284ebce4e5bf0590c0f1ba2da82622db796a0f53/tools/evidence/ARRIVAL_PAIR_PROTOCOL.md) · [Recipe results](arrival_pair_results.json) · [Donor protocol](https://github.com/yj-yu/human-worldmodel/blob/0c221b37a6f4965748b4e90d1c0f79b766a2a292/tools/evidence/ARRIVAL_MATCH_PROTOCOL.md) · [Donor results](arrival_match_results.json) · [한국어](../../docs/54-learning.md)
 
 The [observer](ARRIVAL.md) learned in Brno. We tested it without refitting on other people's breakfasts in a third study. In the primary comparison, supplying the recorded grams instead of the same dose at both meals reduced the error on the **difference** by 3.56 mg/dL. Much of this gain could be obtained by adding a common change. We found **no clear advantage** in matching each change to its own pair of histories. Errors on the **levels** were large and the nominal 90% intervals often missed.
 
@@ -23,7 +23,7 @@ D and A differ by 42 g of carbohydrate. The midpoint reports 45 g on both occasi
 | Reported | −8.98 | 33.950 | — | 60.325 |
 | Midpoint | −2.89 | 37.513 | **−3.563 [−4.941, −2.073]** | 60.283 |
 | Exchange A and D | +3.20 | 42.102 | −8.152 [−10.495, −5.585] | 60.249 |
-| Omit food | −3.24 | 37.136 | −3.187 [−4.630, −1.689] | 62.787 |
+| Omit food | −3.23 | 37.136 | −3.187 [−4.630, −1.689] | 62.787 |
 | Insert at issue | −11.74 | 32.629 | +1.321 [+0.499, +2.112] | 57.014 |
 | Hold last glucose | −4.58 | 36.405 | −2.456 [−5.481, +0.477] | 47.620 |
 
