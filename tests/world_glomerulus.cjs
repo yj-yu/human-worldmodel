@@ -70,3 +70,80 @@ for (const c of cells) {
       assert(Math.hypot(...c.slice(k, k + 3).map((a, j) => a - c[k + j - 3])) < 6 * 64);
   }
 }
+
+// Both renderers share surface data, a common signed depth axis and
+// independent projections in micrometres (micro) and millimetres (macro).
+for (const s of ['urinary_data', 'urinary', 'renal_surfaces', 'renal_renderer'])
+  require('../src/human_worldmodel/studio3d/assets/hwm_' + s + '.js');
+const { RenalSurfaces: R, RenalRenderer: draw } = globalThis.HWMStudio;
+const tiny = R.corpuscle(),
+  full = R.tract();
+assert.deepEqual(
+  tiny.meshes.map((m) => m.layer),
+  ['blood', 'cells', 'shell'],
+);
+const types = new Set();
+for (const m of tiny.meshes.concat(full.meshes)) {
+  const { positions, indices, normals, data } = m;
+  const len = positions.length / 3;
+  assert.equal(data.length, 4 * len);
+  assert.equal(normals.length, len * 3);
+  assert(indices.every((i) => i < len));
+  assert(data.every(Number.isFinite) && positions.every(Number.isFinite));
+  for (let j = 0; j < len; j++) {
+    assert(Math.abs(1 - Math.hypot(...normals.subarray(3 * j, 3 * j + 3))) < 1e-4);
+    types.add(data[4 * j]);
+  }
+}
+assert.deepEqual(
+  [...types].sort((a, b) => a - b),
+  Array.from({ length: 19 }, (_, i) => i),
+);
+const reservoir = full.meshes.find((m) => m.data[0] === 16);
+const vol = () => globalThis.HWMStudio.Urinary.measure(reservoir.positions, reservoir.indices).volume;
+const initial = vol();
+full.fill(320);
+assert(Math.abs(vol() - initial - 170) < 0.001);
+full.fill(0);
+const lowest = vol();
+full.fill(40);
+assert.equal(vol(), lowest);
+full.fill(700);
+const highest = vol();
+full.fill(550);
+assert.equal(vol(), highest);
+const canvas = {
+  getContext: () => ({
+    createImageData: (width, height) => ({ width, height, data: new Uint8ClampedArray(width * height * 4) }),
+    putImageData: (image) => {
+      canvas.image = image;
+    },
+  }),
+};
+const renderer = draw.create(canvas, true);
+const pose = draw.origin(),
+  w = 224,
+  h = 156;
+function visible(overrides) {
+  const v = { ...pose, ...overrides };
+  const a = renderer.render(v, w, h);
+  const kinds = new Set();
+  for (let j = 0; j < w; j++) for (let i = 0; i < h; i++) kinds.add(renderer.pick(j, i));
+  const center = renderer.pick(w / 2, h / 2);
+  assert(Math.abs(a.point([0, 0, 0])[0] - w / 2) < 1e-5);
+  assert.equal(canvas.image.data.filter((_, i) => i % 4 === 3 && canvas.image.data[i] === 255).length, w * h);
+  return { kinds, center };
+}
+const baseView = visible({});
+for (const i of [-1, 0, 3, 6, 7, 8, 9, 10, 11, 18]) assert(baseView.kinds.has(i));
+const before = canvas.image.data.slice();
+const pulse = visible({ phase: 0.45 });
+assert.equal(pulse.center, baseView.center);
+assert.notDeepEqual(canvas.image.data, before);
+const slice = visible({ hidden: ['shell', 'cells'], section: -12 });
+assert(slice.kinds.has(3) && ![7, 8, 9, 10].some((i) => slice.kinds.has(i)));
+assert.equal(visible({ opening: 121 }).center, 9);
+const large = visible({ ...draw.origin(true), ml: 250 });
+for (const i of [12, 13, 14, 15, 16]) assert(large.kinds.has(i));
+assert.deepEqual([...visible({ hidden: ['cells', 'blood', 'shell'] }).kinds], [-1]);
+renderer.dispose();
