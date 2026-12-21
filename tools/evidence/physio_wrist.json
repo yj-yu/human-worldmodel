@@ -1,0 +1,11 @@
+{
+  "source": "10.6084/m9.figshare.28136294.v1",
+  "archives": 10,
+  "sessions": 201,
+  "signals": [
+    "HR",
+    "TEMP",
+    "EDA"
+  ],
+  "combined_sha256": "a70bea99b312ddd46e4b969113bd63faed7e9132f68b40cc29b1c0266662c307"
+}
