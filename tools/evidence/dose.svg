@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="794" viewBox="0 0 1160 794" role="img" aria-labelledby="title description" font-family="Arial,Helvetica,sans-serif">
+<title id="title">What changes after the first half hour of a meal?</title>
+<desc id="description">The glucose error at one hour fell by 0.80 mg/dL in Brno and 1.27 at Duke when the first half hour of observations was revealed. At Duke the improvement over carrying the last measurement forward is uncertain. Only three of 3,582 Brno meal bins in the training windows had at least 300 grams of carbohydrate.</desc>
+<rect width="1160" height="794" rx="14" fill="#f3f8fa"/>
+<text x="25" y="42" font-size="29" fill="#183246" font-weight="700" text-anchor="start">What changes after the first half hour of a meal?</text>
+<text x="26" y="70" font-size="17" fill="#4c6272" font-weight="400" text-anchor="start">Sensor glucose  ·  60 minutes after the recorded meal bin  ·  Equal weight for each person  ·  Lower mean absolute error is better</text>
+<rect x="22" y="96" width="395" height="601" fill="#fff" rx="10"/>
+<rect x="435" y="96" width="703" height="331" fill="#fff" rx="10"/>
+<rect x="435" y="445" width="703" height="252" fill="#fff" rx="10"/>
+<text x="43" y="131" font-size="20" fill="#183246" font-weight="700" text-anchor="start">Carbohydrate in the training logs</text>
+<text x="43" y="159" font-size="16" fill="#4c6272" font-weight="400" text-anchor="start">Brno   ·   3,582 distinct five-minute bins</text>
+<text x="43" y="199" font-size="15" fill="#4c6272" font-weight="600" text-anchor="start">Grams</text>
+<text x="326" y="199" font-size="15" fill="#4c6272" font-weight="600" text-anchor="end">Bins</text>
+<text x="399" y="199" font-size="15" fill="#4c6272" font-weight="600" text-anchor="end">People</text>
+<path d="M43 210L395 210" stroke="#ccdce2" stroke-width="1"/>
+<text x="43" y="239" font-size="15" fill="#006e66" font-weight="600" text-anchor="start">0–25</text>
+<rect x="148" y="225" width="126" height="15" fill="#006e66" rx="1"/>
+<text x="326" y="239" font-size="16" fill="#183246" font-weight="600" text-anchor="end">1,512</text>
+<text x="392" y="239" font-size="16" fill="#183246" font-weight="600" text-anchor="end">56</text>
+<text x="43" y="280" font-size="15" fill="#006e66" font-weight="600" text-anchor="start">25–50</text>
+<rect x="148" y="266" width="76.1667" height="15" fill="#006e66" rx="1"/>
+<text x="326" y="280" font-size="16" fill="#183246" font-weight="600" text-anchor="end">914</text>
+<text x="392" y="280" font-size="16" fill="#183246" font-weight="600" text-anchor="end">56</text>
+<text x="43" y="321" font-size="15" fill="#006e66" font-weight="600" text-anchor="start">50–75</text>
+<rect x="148" y="307" width="47.75" height="15" fill="#006e66" rx="1"/>
+<text x="326" y="321" font-size="16" fill="#183246" font-weight="600" text-anchor="end">573</text>
+<text x="392" y="321" font-size="16" fill="#183246" font-weight="600" text-anchor="end">56</text>
+<text x="43" y="362" font-size="15" fill="#006e66" font-weight="600" text-anchor="start">75–100</text>
+<rect x="148" y="348" width="25.5833" height="15" fill="#006e66" rx="1"/>
+<text x="326" y="362" font-size="16" fill="#183246" font-weight="600" text-anchor="end">307</text>
+<text x="392" y="362" font-size="16" fill="#183246" font-weight="600" text-anchor="end">53</text>
+<text x="43" y="403" font-size="15" fill="#006e66" font-weight="600" text-anchor="start">100–125</text>
+<rect x="148" y="389" width="11.9167" height="15" fill="#006e66" rx="1"/>
+<text x="326" y="403" font-size="16" fill="#183246" font-weight="600" text-anchor="end">143</text>
+<text x="392" y="403" font-size="16" fill="#183246" font-weight="600" text-anchor="end">41</text>
+<text x="43" y="444" font-size="15" fill="#006e66" font-weight="600" text-anchor="start">125–150</text>
+<rect x="148" y="430" width="6.5" height="15" fill="#006e66" rx="1"/>
+<text x="326" y="444" font-size="16" fill="#183246" font-weight="600" text-anchor="end">78</text>
+<text x="392" y="444" font-size="16" fill="#183246" font-weight="600" text-anchor="end">30</text>
+<path d="M43 459L395 459" stroke="#a3491d" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="43" y="485" font-size="15" fill="#a3491d" font-weight="600" text-anchor="start">&gt;150 to &lt;300</text>
+<rect x="148" y="471" width="4.33333" height="15" fill="#a3491d" rx="1"/>
+<text x="326" y="485" font-size="16" fill="#183246" font-weight="600" text-anchor="end">52</text>
+<text x="392" y="485" font-size="16" fill="#183246" font-weight="600" text-anchor="end">25</text>
+<text x="43" y="526" font-size="15" fill="#a3491d" font-weight="600" text-anchor="start">≥300</text>
+<rect x="148" y="512" width="0.25" height="15" fill="#a3491d" rx="1"/>
+<text x="326" y="526" font-size="16" fill="#183246" font-weight="600" text-anchor="end">3</text>
+<text x="392" y="526" font-size="16" fill="#183246" font-weight="600" text-anchor="end">2</text>
+<text x="43" y="575" font-size="16" fill="#a3491d" font-weight="600" text-anchor="start">The model caps the 55 bins above 150 g.</text>
+<text x="43" y="605" font-size="15" fill="#4c6272" font-weight="400" text-anchor="start">Just one bin had both</text>
+<text x="43" y="628" font-size="15" fill="#4c6272" font-weight="400" text-anchor="start">≥300 g carbohydrate and ≥84 g fat.</text>
+<text x="43" y="666" font-size="15" fill="#4c6272" font-weight="400" text-anchor="start">People can contribute to several bands.</text>
+<text x="456" y="131" font-size="20" fill="#183246" font-weight="700" text-anchor="start">How did the new estimate compare?</text>
+<text x="456" y="158" font-size="15" fill="#4c6272" font-weight="400" text-anchor="start">Updated minus comparator   ·   Difference in absolute error, mg/dL   ·   95% limits</text>
+<path d="M707 177L707 375" stroke="#ccdce2" stroke-width="1.15" stroke-dasharray="4 4"/>
+<text x="707" y="400" font-size="14" fill="#4c6272" font-weight="500" text-anchor="middle">−5</text>
+<path d="M762 177L762 375" stroke="#ccdce2" stroke-width="1.15" stroke-dasharray="4 4"/>
+<text x="762" y="400" font-size="14" fill="#4c6272" font-weight="500" text-anchor="middle">−4</text>
+<path d="M817 177L817 375" stroke="#ccdce2" stroke-width="1.15" stroke-dasharray="4 4"/>
+<text x="817" y="400" font-size="14" fill="#4c6272" font-weight="500" text-anchor="middle">−3</text>
+<path d="M872 177L872 375" stroke="#ccdce2" stroke-width="1.15" stroke-dasharray="4 4"/>
+<text x="872" y="400" font-size="14" fill="#4c6272" font-weight="500" text-anchor="middle">−2</text>
+<path d="M927 177L927 375" stroke="#ccdce2" stroke-width="1.15" stroke-dasharray="4 4"/>
+<text x="927" y="400" font-size="14" fill="#4c6272" font-weight="500" text-anchor="middle">−1</text>
+<path d="M982 177L982 375" stroke="#183246" stroke-width="1.15"/>
+<text x="982" y="400" font-size="14" fill="#4c6272" font-weight="500" text-anchor="middle">0</text>
+<path d="M1037 177L1037 375" stroke="#ccdce2" stroke-width="1.15" stroke-dasharray="4 4"/>
+<text x="1037" y="400" font-size="14" fill="#4c6272" font-weight="500" text-anchor="middle">1</text>
+<text x="456" y="214" font-size="15" fill="#183246" font-weight="650" text-anchor="start">No new readings</text>
+<text x="606" y="204" font-size="15" fill="#006e66" font-weight="600" text-anchor="start">Brno</text>
+<path d="M921.065 199L953.623 199" stroke="#006e66" stroke-width="2.4"/>
+<path d="M921.065 195L921.065 203" stroke="#006e66" stroke-width="1.8"/>
+<path d="M953.623 195L953.623 203" stroke="#006e66" stroke-width="1.8"/>
+<circle cx="937.867" cy="199" r="5" fill="#006e66"/>
+<text x="1110" y="205" font-size="16" fill="#006e66" font-weight="700" text-anchor="end">−0.80</text>
+<text x="606" y="228" font-size="15" fill="#634591" font-weight="600" text-anchor="start">Duke</text>
+<path d="M852.14 223L974.632 223" stroke="#634591" stroke-width="2.4"/>
+<path d="M852.14 219L852.14 227" stroke="#634591" stroke-width="1.8"/>
+<path d="M974.632 219L974.632 227" stroke="#634591" stroke-width="1.8"/>
+<path d="M912.33 217l6 6 -6 6 -6 -6Z" fill="#634591"/>
+<text x="1110" y="229" font-size="16" fill="#634591" font-weight="700" text-anchor="end">−1.27</text>
+<text x="456" y="283" font-size="15" fill="#183246" font-weight="650" text-anchor="start">First forecast</text>
+<text x="606" y="273" font-size="15" fill="#006e66" font-weight="600" text-anchor="start">Brno</text>
+<path d="M928.14 268L959.751 268" stroke="#006e66" stroke-width="2.4"/>
+<path d="M928.14 264L928.14 272" stroke="#006e66" stroke-width="1.8"/>
+<path d="M959.751 264L959.751 272" stroke="#006e66" stroke-width="1.8"/>
+<circle cx="944.381" cy="268" r="5" fill="#006e66"/>
+<text x="1110" y="274" font-size="16" fill="#006e66" font-weight="700" text-anchor="end">−0.68</text>
+<text x="606" y="297" font-size="15" fill="#634591" font-weight="600" text-anchor="start">Duke</text>
+<path d="M852.843 292L987.186 292" stroke="#634591" stroke-width="2.4"/>
+<path d="M852.843 288L852.843 296" stroke="#634591" stroke-width="1.8"/>
+<path d="M987.186 288L987.186 296" stroke="#634591" stroke-width="1.8"/>
+<path d="M917.621 286l6 6 -6 6 -6 -6Z" fill="#634591"/>
+<text x="1110" y="298" font-size="16" fill="#634591" font-weight="700" text-anchor="end">−1.17</text>
+<text x="456" y="352" font-size="15" fill="#183246" font-weight="650" text-anchor="start">Last reading</text>
+<text x="606" y="342" font-size="15" fill="#006e66" font-weight="600" text-anchor="start">Brno</text>
+<path d="M681.497 337L762.913 337" stroke="#006e66" stroke-width="2.4"/>
+<path d="M681.497 333L681.497 341" stroke="#006e66" stroke-width="1.8"/>
+<path d="M762.913 333L762.913 341" stroke="#006e66" stroke-width="1.8"/>
+<circle cx="723.408" cy="337" r="5" fill="#006e66"/>
+<text x="1110" y="343" font-size="16" fill="#006e66" font-weight="700" text-anchor="end">−4.70</text>
+<text x="606" y="366" font-size="15" fill="#634591" font-weight="600" text-anchor="start">Duke</text>
+<path d="M906.972 361L1022.59 361" stroke="#634591" stroke-width="2.4"/>
+<path d="M906.972 357L906.972 365" stroke="#634591" stroke-width="1.8"/>
+<path d="M1022.59 357L1022.59 365" stroke="#634591" stroke-width="1.8"/>
+<path d="M964.187 355l6 6 -6 6 -6 -6Z" fill="#634591"/>
+<text x="1110" y="367" font-size="16" fill="#634591" font-weight="700" text-anchor="end">−0.32</text>
+<text x="456" y="478" font-size="20" fill="#183246" font-weight="700" text-anchor="start">Absolute error on the same meal bins</text>
+<text x="456" y="516" font-size="15" fill="#4c6272" font-weight="600" text-anchor="start">At 60 min</text>
+<text x="793" y="516" font-size="15" fill="#4c6272" font-weight="600" text-anchor="end">First</text>
+<text x="901" y="516" font-size="15" fill="#4c6272" font-weight="600" text-anchor="end">No update</text>
+<text x="1006" y="516" font-size="15" fill="#4c6272" font-weight="600" text-anchor="end">Updated</text>
+<text x="1115" y="516" font-size="15" fill="#4c6272" font-weight="600" text-anchor="end">Last value</text>
+<path d="M456 529L1115 529" stroke="#ccdce2" stroke-width="1"/>
+<text x="456" y="555" font-size="16" fill="#006e66" font-weight="600" text-anchor="start">Brno   ·   3,074 bins, 56 people</text>
+<text x="793" y="555" font-size="17" fill="#183246" font-weight="400" text-anchor="end">16.37</text>
+<text x="901" y="555" font-size="17" fill="#183246" font-weight="400" text-anchor="end">16.49</text>
+<text x="1006" y="555" font-size="17" fill="#183246" font-weight="700" text-anchor="end">15.69</text>
+<text x="1115" y="555" font-size="17" fill="#183246" font-weight="400" text-anchor="end">20.39</text>
+<text x="456" y="587" font-size="16" fill="#634591" font-weight="600" text-anchor="start">Duke   ·   392 bins, 14 people</text>
+<text x="793" y="587" font-size="17" fill="#183246" font-weight="400" text-anchor="end">20.34</text>
+<text x="901" y="587" font-size="17" fill="#183246" font-weight="400" text-anchor="end">20.43</text>
+<text x="1006" y="587" font-size="17" fill="#183246" font-weight="700" text-anchor="end">19.17</text>
+<text x="1115" y="587" font-size="17" fill="#183246" font-weight="400" text-anchor="end">19.49</text>
+<path d="M456 604L1115 604" stroke="#ccdce2" stroke-width="1"/>
+<text x="456" y="633" font-size="15" fill="#4c6272" font-weight="400" text-anchor="start">Both 30-minute forecasts use the same logs. One masks the first 30 minutes</text>
+<text x="456" y="656" font-size="15" fill="#4c6272" font-weight="400" text-anchor="start">of glucose and pulse. Last value carries the latest observed glucose forward.</text>
+<text x="24" y="727" font-size="15" fill="#4c6272" font-weight="400" text-anchor="start">Intervals resample people, keeping model weights fixed. Bins below 150 g include the left endpoint. The 125–150 band includes 150.</text>
+<text x="24" y="751" font-size="15" fill="#4c6272" font-weight="400" text-anchor="start">Derived from BUT CGM (Brno, CC BY 4.0) and BIG IDEAs (Duke, ODC-By 1.0). Duke records were only used for evaluation.</text>
+<text x="24" y="775" font-size="15" fill="#4c6272" font-weight="400" text-anchor="start">Recorded schedules and sensor outcomes. This study cannot determine the response to a different meal or predict urine glucose.</text>
+</svg>

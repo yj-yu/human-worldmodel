@@ -51,4 +51,6 @@
 
 **다 먹은 지 60분**인 10:05에 [장기 비교](34-action-playback.md#두-조건의-장기-비교)에서 방광과 검체를 볼 수 있다. [요당 비율](28-urine-collection.md)은 모형이 계산한 검체 안의 농도다. 이 GRU는 소변을 학습한 적이 없다. 두 모형의 차이를 소변량이나 실제 요당으로 변환할 근거는 없다.
 
+공개 자료에서 [실제로 30분의 관측값을 얻었을 때의 오차](../tools/evidence/DOSE.md)도 별도로 계산했다. 브르노에서는 새 센서값을 가린 경우보다 60분 혈당 오차가 0.80 mg/dL 작았다. 탄수화물 100 g 이상만 따로 보면 차이가 불확실했다.
+
 [시간 경계와 모델 일치 검사](../tests/world_issued.cjs) · [예측 계산](../src/human_worldmodel/studio3d/assets/hwm_issued_forecast.js) · [전신 화면](../src/human_worldmodel/studio3d/assets/hwm_issued_view.js)
