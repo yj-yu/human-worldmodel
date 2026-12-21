@@ -2,7 +2,16 @@
  * three values themselves. It never uses a synthetic time interpolation. */
 (function (S) {
   'use strict';
-  const colors = { A: '#62cfef', B: '#ffc07e', gap: '#65e5c6', memory: '#ffb574', refit: '#b4a2fa' };
+  const colors = {
+    observed: '#65e5c6',
+    hourly: '#ffb574',
+    trajectory: '#b4a2fa',
+    A: '#62cfef',
+    B: '#ffc07e',
+    gap: '#65e5c6',
+    memory: '#ffb574',
+    refit: '#b4a2fa',
+  };
   const soft = '#acc2d2',
     grid = '#284253';
   const num = (x, sign = false, dp = 2) => {
@@ -52,9 +61,9 @@
     return Math.min(4, Math.max(0, Math.round(((x - leftPad) * 4) / (w - leftPad - rightPad))));
   }
   function timeline(t, { result, index, train, h }, w, height) {
-    const keys = train ? ['A', 'B'] : ['gap', 'memory', 'refit'];
+    const keys = result.keys || (train ? ['A', 'B'] : ['gap', 'memory', 'refit']);
     const raw = keys.map((k) => result[k].map((row) => row[index]));
-    const { lo, hi, tick } = span(raw.flat(), !train);
+    const { lo, hi, tick } = span(raw.flat(), !train && (!result.target || result.target === 'paired'));
     const bottom = height - 31,
       y = (v) => bottom - ((bottom - 20) * (v - lo)) / (hi - lo),
       x = (j) => horizontal(w, j),
@@ -92,13 +101,13 @@
       const key = keys[i],
         c = colors[key],
         pts = raw[i].map((v, j) => [x(j), y(v)]);
-      const dash = key === 'refit' ? 'stroke-dasharray="6 5"' : '';
+      const dash = key === 'refit' || key === 'trajectory' ? 'stroke-dasharray="6 5"' : '';
       if (i === 0 || train) body += poly(pts, c, 7, 'opacity=".07"');
       body += poly(pts, c, i === 0 ? 2.65 : 2.2, dash);
       pts.forEach((p, j) => {
         if (j === h) body += dot(p, 10, c, 'opacity=".14"');
         const r = j === h ? 5 : 3.3;
-        if (key === 'refit' || key === 'B')
+        if (key === 'refit' || key === 'B' || key === 'trajectory')
           body += `<rect x="${p[0] - r}" y="${p[1] - r}" width="${2 * r}" height="${2 * r}" rx="1" fill="#102232" stroke="${c}" stroke-width="2"/>`;
         else body += dot(p, r, c, 'stroke="#0d1925" stroke-width="1.5"');
       });
@@ -108,14 +117,22 @@
 
   // A projective camera in normalized assay space, with a depth-sorted pair of paths.
   function phase({ result, yaw, pitch, h }, w, height) {
-    const lanes = ['A', 'B'];
+    const lanes = result.keys || ['A', 'B'];
     // Keep a shared frame for both observed and unmodified population means.
     // Widen an axis only if the edited trajectory leaves that frame.
-    const axes = [
-      [70, 130],
-      [0, 65],
-      [8, 18],
-    ].map(([low, high], i) => {
+    const axes = (
+      result.target === 'paired'
+        ? [
+            [-10, 15],
+            [-15, 15],
+            [-5, 5],
+          ]
+        : [
+            [70, 130],
+            [0, 65],
+            [8, 18],
+          ]
+    ).map(([low, high], i) => {
       const values = lanes.flatMap((k) => result[k].map((r) => r[i]));
       return {
         lo: Math.min(low, Math.floor(Math.min(...values))),
@@ -204,6 +221,12 @@
       .sort((a, b) => a.z - b.z)
       .map((o) => o.html)
       .join('');
+    if (result.keys) {
+      for (const { p, c, mark } of selected) {
+        body += dot(p, 12, c, 'opacity=".13"') + mark;
+      }
+      return { html: plot(w, height, body), axes };
+    }
     selected.sort((a, b) => a.p[0] - b.p[0]);
     for (const item of selected) {
       const { k, c, p, mark } = item,

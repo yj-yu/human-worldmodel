@@ -10,7 +10,35 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 TABLE = ROOT / "humet_results.json"
 ASSET = ROOT.parents[1] / "src/human_worldmodel/studio3d/assets/hwm_humet_data.js"
+TRAJECTORY = ROOT / "humet_trajectory_results.json"
 CREDIT = "HuMet. Krug et al. (2012), Weinisch et al. (2024). Aggregate analysis in tools/evidence/HUMET.md."
+
+
+def trajectory():
+    raw = TRAJECTORY.read_bytes()
+    report = json.loads(raw)
+    if report["previous_sha256"] != hashlib.sha256(TABLE.read_bytes()).hexdigest():
+        raise ValueError("The two experiments must use the same reference scores")
+    full = report["memory"]
+    keys = ["predicted", "mae", "hourly_mae"]
+    performance = {}
+    for group in ("A", "B", "paired"):
+        block = full["paired"] if group == "paired" else full["episodes"][group]
+        performance[group] = {
+            k: {name: block[k][name] for name in ("hourly", "trajectory")} for k in keys
+        }
+    return {
+        "report_sha256": hashlib.sha256(raw).hexdigest(),
+        "plan": report["plan"],
+        "moments": report["population_only"],
+        "validation": performance,
+        "primary": {
+            k: report["primary"][k] for k in ("wins", "difference", "fixed_interval")
+        },
+        "accounting": report["exploratory_cancellation"],
+        "initial": full["before_correction"]["mae"],
+        "revised": full["after_correction"]["mae"],
+    }
 
 
 def stored():
@@ -20,6 +48,7 @@ def stored():
     # No individual records or fitted weight arrays. Fitting takes place locally.
     return {
         "credit": CREDIT,
+        "trajectory": trajectory(),
         "protocol": data["protocol"],
         "source": data["release"],
         "report_sha256": hashlib.sha256(TABLE.read_bytes()).hexdigest(),

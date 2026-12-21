@@ -35270,3 +35270,125 @@ html[lang='ko'] .inspect-actions button {
     width: 87px;
   }
 }
+
+/* Exposure to predicted states during HuMet training */
+.ht-checkline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#ht-root .ht-checkline .ht-toggle button {
+  font-size: 12px;
+  padding: 5px 11px;
+}
+#ht-root #ht-objective button[aria-pressed='true'],
+#ht-root #ht-question button[aria-pressed='true'] {
+  background: #164440;
+  color: #92f6df;
+}
+#ht-root #ht-methods > .ht-tiny {
+  margin-bottom: -7px;
+}
+#ht-scores {
+  font-variant-numeric: tabular-nums;
+}
+#ht-scores h4 {
+  margin-top: 14px;
+}
+#ht-scores h4:first-child {
+  margin-top: 1px;
+}
+#ht-scores p {
+  margin-top: 10px;
+}
+.ht-score-row {
+  display: grid;
+  grid-template-columns: minmax(66px, 1.27fr) repeat(3, minmax(0, 1fr));
+  border-top: 1px solid #253948;
+  text-align: right;
+  font-size: 13px;
+  color: #d2e1eb;
+  align-items: center;
+  padding: 5px;
+}
+.ht-score-row > span:first-child {
+  text-align: left;
+}
+.ht-score-row.head {
+  font-size: 12px;
+  color: #a4b8c8;
+  border: 0;
+  margin-top: 3px;
+}
+.ht-score-row > span:nth-child(2) {
+  color: #ffbc80;
+}
+.ht-score-row > span:nth-child(3) {
+  color: #c2b5ff;
+}
+.ht-score-row.active {
+  background: #153d41;
+  color: #94f4db;
+  font-weight: 650;
+  border-radius: 5px;
+  border-top-color: transparent;
+}
+#ht-root #ht-diagnostic {
+  color: #b3c9da;
+  font-size: 12px;
+  line-height: 1.55;
+  margin-top: -6px;
+}
+.ht-training-loss {
+  background: #0c1622;
+  border: 1px solid #253b46;
+  border-radius: 9px;
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.ht-training-loss b {
+  display: block;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #e3f7fc;
+  font-variant-numeric: tabular-nums;
+}
+.ht-training-loss svg {
+  width: 44%;
+  max-width: 158px;
+  display: block;
+}
+@media (max-width: 620px) {
+  #ht-root .ht-checkline .ht-toggle button {
+    padding: 4px 7px;
+    font-size: 11.5px;
+  }
+  #ht-root .ht-checkline .ht-toggle {
+    flex-grow: 1;
+  }
+  .ht-checkline {
+    gap: 6px;
+  }
+  .ht-score-row {
+    font-size: 12px;
+  }
+  .ht-score-row.head {
+    font-size: 11.5px;
+  }
+}
+
+.ht-replacement .ht-score-row > span:nth-child(n + 2) {
+  color: inherit;
+}
+.ht-replacement .ht-score-row:nth-child(2) > span:first-child {
+  color: #ffbc80;
+}
+.ht-replacement .ht-score-row:nth-child(3) > span:first-child {
+  color: #c2b5ff;
+}

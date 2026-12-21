@@ -31,7 +31,8 @@
 
   // Cholesky solve for all three outputs. The intercept is unpenalized.
   // Omitting memory removes its three rows and columns before the refit.
-  function train(memory = true, penalty = 1) {
+  function train(memory = true, penalty = 1, objective = 'hourly') {
+    valid(objective === 'hourly' || objective === 'trajectory', 'objective');
     valid(typeof memory === 'boolean' && penalties.includes(penalty), 'settings');
     const n = memory ? dimensions : dimensions - 3;
     const l = population.xx.slice(0, n).map((row) => row.slice(0, n));
@@ -58,7 +59,8 @@
       w.every((row) => row.every(Number.isFinite)),
       'weights',
     );
-    return { memory, penalty, weights: w };
+    const initial = { memory, penalty, weights: w, objective: 'hourly' };
+    return objective === 'trajectory' ? S.HumetFit.train(initial, l) : initial;
   }
   function read(model, x, offset = 0) {
     const out = signal();
@@ -216,6 +218,7 @@
               ...factors,
               'A_floor_lift',
               'B_floor_lift',
+              'training_objective',
               'memory_fit',
               'penalty',
               'A_morning',
@@ -233,6 +236,7 @@
           ? [
               ...result.terms[h].map((v) => fixed(v[i])),
               ...result.floor.map((side) => fixed(side[h][i])),
+              model.objective,
               Number(model.memory),
               model.penalty,
               visits.A.morning,

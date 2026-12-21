@@ -243,6 +243,8 @@ flowchart LR
 
 ### 같은 모델을 네 시간 앞까지 이어서 학습한 결과
 
+전신 입력창에서 **대사 학습법 비교**를 실행한다. [시각별 궤적과 기기 내 학습 방법](43-metabolic-training.md#학습법-비교)을 참고한다.
+
 [분석 전 계획](../tools/evidence/HUMET_TRAJECTORY_PROTOCOL.md) · [같은 자료에 대한 후속 실험](../tools/evidence/HUMET_TRAJECTORY.md) · [훈련 코드](../tools/evidence/humet_trajectory.py) · [사람별로 분리한 평가 코드](../tools/evidence/humet_trajectory_study.py)
 
 학습할 때 한 시간마다 실제 검사값을 넣는 방식과 시점 0의 검사값에서 시작해 이후에는 예측한 상태를 되먹이는 방식을 비교했다. 두 방법 모두 같은 20개 시점의 혈장 포도당·인슐린·젖산을 학습했다. 시험할 때는 둘 다 스스로 예측한 상태에서 다음 상태를 계산했다.

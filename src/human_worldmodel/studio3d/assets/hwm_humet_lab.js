@@ -5,6 +5,7 @@
   const M = S.Humet,
     V = S.HumetView,
     C = S.HumetChart,
+    Methods = S.HumetMethods,
     P = S.HumetPrompt;
   const { num, unit, names } = C;
   function create(dialog, { l: { t } }, request = {}) {
@@ -19,6 +20,9 @@
       yaw: 0.38,
       pitch: 0.32,
       editor: 0,
+      question: Number(!!request.methods),
+      target: 0,
+      objective: Number(!!request.trajectory),
       side: 1,
       draw: 2,
     };
@@ -47,6 +51,10 @@
       $('scale').hidden = $('orbit').hidden = !view;
       canvas.dataset.plot = view ? 'phase' : 'time';
       const values = (keys, i) => keys.map((k) => num(result[k][h][i])).join(', ');
+      const compareText = result.target
+        ? Methods.group(result.target) + ' ' + Methods.labels(t).join(', ') + ' '
+        : '';
+      const lanes = result.keys || ['A', 'B'];
       if (view) {
         const { axes, html } = C.phase(state, w, height);
         canvas.innerHTML = html;
@@ -60,7 +68,7 @@
           'aria-label',
           t('화살표 키로 회전. ', 'Arrow keys rotate. ') +
             names(t)
-              .map((v, i) => v + ' A, B ' + values(['A', 'B'], i) + ' ' + unit(i))
+              .map((v, i) => v + ' ' + (compareText || 'A, B ') + values(lanes, i) + ' ' + unit(i))
               .join('. '),
         );
       } else {
@@ -71,10 +79,12 @@
             ' ' +
             (12 + h) +
             ':00 ' +
-            (train
-              ? 'A, B, B − A ' + values(['A', 'B', 'gap'], index)
-              : t('실측, 오전 포함, 오전 제외 ', 'Observed, with labs, without labs ') +
-                values(h ? ['gap', 'memory', 'refit'] : ['gap'], index)) +
+            (result.target
+              ? compareText + values(h ? lanes : ['observed'], index)
+              : train
+                ? 'A, B, B − A ' + values(['A', 'B', 'gap'], index)
+                : t('실측, 오전 포함, 오전 제외 ', 'Observed, with labs, without labs ') +
+                  values(h ? ['gap', 'memory', 'refit'] : ['gap'], index)) +
             ' ' +
             unit(index) +
             '. ' +
@@ -84,34 +94,51 @@
     }
     function display() {
       const { train, index, h, view } = state;
-      state.result = train ? pair : report;
+      const methods = !train && !!state.question;
+      state.result = train ? pair : methods ? Methods.paths(report, state.target) : report;
+      $('checkline').hidden = train;
+      $('target').hidden = !methods;
+      $('methods').hidden = !methods;
+      press('question', state.question);
+      press('target', state.target);
+      press('objective', state.objective);
       press('mode', Number(train));
       press('view', view);
       press('metric', index);
       press('time', h);
-      $('summary').hidden = train;
+      $('summary').hidden = train || methods;
       $('rejected').hidden = !train || $('error').hidden;
       $('lab').hidden = !train;
       $('root').dataset.fit = String(train);
       $('status').textContent = train
         ? t('15명 전체로 학습 · 모의값', 'Fit on all 15 · Simulation')
         : t('한 명씩 제외 · 검증 기록', 'Held out one person at a time');
-      $('kicker').textContent = view
-        ? train
-          ? t('학습 모형 · 두 경로', 'Fitted paths')
-          : t('실측 평균 · 두 점심', 'Observed means · Two lunches')
-        : train
-          ? t('시뮬레이션 · A와 B', 'Simulated · A and B')
-          : t('두 점심의 차이 · B − A', 'Lunch difference · B − A');
+      $('kicker').textContent = methods
+        ? t('학습법 비교 · 평균 ', 'Training · Means ') + Methods.group(state.result.target)
+        : view
+          ? train
+            ? t('학습 모형 · 두 경로', 'Fitted paths')
+            : t('실측 평균 · 두 점심', 'Observed means · Two lunches')
+          : train
+            ? t('시뮬레이션 · A와 B', 'Simulated · A and B')
+            : t('두 점심의 차이 · B − A', 'Lunch difference · B − A');
       $('headline').textContent =
         (view ? t('세 지표의 궤적', 'Three-assay paths') : names(t)[index]) + ' · ' + (12 + h) + ':00';
-      $('metrics').innerHTML = V.metrics(t, state);
+      $('metrics').innerHTML = methods ? Methods.metrics(t, state) : V.metrics(t, state);
       $('live').textContent =
-        12 + h + ':00 · ' + names(t)[index] + ' Δ ' + num(state.result.gap[h][index], true) + ' ' + unit(index);
+        12 +
+        h +
+        ':00 · ' +
+        names(t)[index] +
+        ' Δ ' +
+        num((methods ? state.result.observed : state.result.gap)[h][index], true) +
+        ' ' +
+        unit(index);
       $('unit').textContent = (view ? t('드래그로 회전 · ', 'Drag to orbit · ') : '') + unit(index);
-      $('under').innerHTML =
-        V.readings(t, state) +
-        (train && !view ? V.explain(t, state) : train ? '' : `<p>${V.follow(t, state)}</p>`);
+      $('under').innerHTML = methods
+        ? Methods.readings(t, state)
+        : V.readings(t, state) +
+          (train && !view ? V.explain(t, state) : train ? '' : `<p>${V.follow(t, state)}</p>`);
       $('floor').hidden = !train || !pair.clipped.some(Boolean);
       if (!$('floor').hidden) {
         const note = 'A ' + pair.clipped[0] + ' · B ' + pair.clipped[1];
@@ -131,6 +158,7 @@
           corrections.join(' / ');
       }
       if (train) scope();
+      else if (methods) $('scores').innerHTML = Methods.scores(t, state);
       else {
         $('mae').innerHTML = V.errors(t, index);
         $('note').textContent = V.note(t, index);
@@ -171,7 +199,25 @@
     }
     function solve(refit = false) {
       if (refit || !model) {
-        model = M.train($('memory').value === '1', Number($('penalty').value));
+        try {
+          model = M.train(
+            $('memory').value === '1',
+            Number($('penalty').value),
+            state.objective ? 'trajectory' : 'hourly',
+          );
+        } catch (e) {
+          if (!(e instanceof RangeError) || !state.objective) throw e;
+          state.objective = 0;
+          model = M.train($('memory').value === '1', Number($('penalty').value));
+          message(
+            t(
+              '연속 예측 학습이 수렴하지 않아 한 시간씩 학습했습니다.',
+              'Rollout training did not converge. The hourly fit is active.',
+            ),
+            true,
+          );
+        }
+        $('diagnostic').innerHTML = Methods.diagnostic(t, model);
         fits++;
         $('coeff').innerHTML = V.weights(t, model);
       }
@@ -278,9 +324,15 @@
       }
       if (name === 'view') state.view = value;
       if (name === 'metric') state.index = value;
-      if (name === 'mode' || name === 'start') {
-        state.train = k === 'start' || !!value;
-        if (state.train && !model) {
+      if (name === 'objective') {
+        state.objective = value;
+        return solve(true);
+      }
+      if (name === 'question' || name === 'target') state[name] = value;
+      if (name === 'mode' || name === 'start' || name === 'sequence') {
+        state.train = k === 'start' || k === 'sequence' || !!value;
+        if (name === 'sequence') state.objective = 1;
+        if (state.train && (!model || name === 'sequence')) {
           editor();
           solve(true);
         }
@@ -306,7 +358,7 @@
       if (name === 'parse') return apply();
       if (name === 'reset') {
         visits = { A: M.fresh('A'), B: M.fresh('B') };
-        Object.assign(state, { h: 3, side: 1, draw: 2, editor: 0 });
+        Object.assign(state, { h: 3, side: 1, draw: 2, editor: 0, objective: 0 });
         $('memory').value = '1';
         $('penalty').value = '1';
         $('entry').value = '';
@@ -430,6 +482,11 @@
         if (!state.train || !model) return null;
         return [new Blob([M.weightsFile(model)], { type: 'application/json' }), 'humet-population-fit.json'];
       }
+      if (state.result.target)
+        return [
+          new Blob([Methods.csv(state.result)], { type: 'text/csv;charset=utf-8' }),
+          'humet-trajectory-' + state.result.target + '.csv',
+        ];
       const csv = M.csv(state.result, state.train ? model : null, visits);
       return [
         new Blob([csv], { type: 'text/csv;charset=utf-8' }),

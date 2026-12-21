@@ -4,9 +4,13 @@
   'use strict';
   const request = (input) => {
     if (typeof input !== 'string' || input.length > S.ScenarioPrompt.MAX_LENGTH) return null;
+    const text = input.normalize('NFKC').trim();
+    if (/^(?:대사\s*학습법\s*비교|(?:metabolic|humet)\s+(?:loss|objective)\s+comparison)[.!?]?$/iu.test(text))
+      return { text: '', train: false, methods: true };
+    const repeat = /^(?:대사\s*연속\s*학습|(?:metabolic|humet)\s+rollout\s+training)(?:[\s,:.?!]+|$)/iu;
+    if (repeat.test(text)) return { text: text.replace(repeat, '').trim(), train: true, trajectory: true };
     const prefix =
       /^(?:대사\s*(?:학습|비교|실험)|(?:metabolic|metabolism)\s+(?:lab|training|study)|humet)(?:[\s,:.?!]+|$)/iu;
-    const text = input.normalize('NFKC').trim();
     return prefix.test(text)
       ? {
           text: text.replace(prefix, '').trim(),

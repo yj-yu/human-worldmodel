@@ -47,6 +47,10 @@
    </div>
    <div class="ht-layout">
     <div class="ht-main">
+     <div class="ht-checkline" id="ht-checkline">
+     ${toggle('question', [t('오전 기록', 'Morning labs'), t('학습법 비교', 'Fit method')], t('확인할 차이', 'Evaluation question'))}
+     ${toggle('target', ['B − A', 'A', 'B'], t('점심 또는 두 점심의 차이', 'Lunch or difference'))}
+     </div>
      <section class="ht-plot">
       <div class="ht-rowline">
        <div><small id="ht-kicker"></small><h3 id="ht-headline"></h3></div>
@@ -91,11 +95,24 @@
        <small>Krug et al. (2012) · Weinisch et al. (2024)<br/>tools/evidence/HUMET.md</small>
       </details>
     </section>
+    <section class="ht-aside" id="ht-methods" hidden>
+      <span class="ht-tiny">HuMet · ${t('15명 · 같은 점심 두 번', '15 men · Same lunch twice')}</span>
+      <h3>${t('두 학습법의 예측 오차', 'Two ways to train the same model')}</h3>
+      <p>${t('A는 긴 공복과 영양 음료, B는 포도당 음료를 거친 뒤의 점심입니다. 학습할 때 매시간 실측값을 쓰거나, 시작 이후 모델의 예측을 이어서 썼습니다.', 'A followed fasting and a formula breakfast. B followed a glucose drink. Training used either measured inputs every hour or predictions after the start.')}</p>
+      <div id="ht-scores"></div>
+      ${action('sequence', icon('ai', 17) + t('연속 예측으로 직접 학습', 'Fit a rollout on this device') + icon('right', 15), t('연속 예측으로 직접 학습', 'Fit a rollout on this device'), 'ht-primary')}
+      <details><summary>${t('읽는 방법과 한계', 'Reading these scores')}</summary>
+      <p>${t('한 사람의 두 점심을 포함한 모든 기록을 학습에서 뺐습니다. 각자 정오의 검사값에서 시작해 4시간 동안 예측했습니다. 두 학습법 모두 오전 기록을 사용합니다. 그래프는 15명의 평균이고 오차는 개인별로 구한 뒤 평균했습니다.', 'All visits of one person were excluded for each test. Both models used morning history and forecast four hours from noon. Curves show means over 15 people. Absolute errors were computed first for each person, then averaged.')}</p>
+      <p>${t('마지막 표는 갱신 후와 전을 비교합니다. 위의 두 표에는 연속 예측에서 한 시간씩 학습한 오차를 뺀 값을 표시합니다. 구간은 예측을 고정하고 사람을 1만 번 다시 뽑았습니다. 갱신 실험은 13시 검사값 3개로 해당 시각의 상태만 바꿨습니다. 점심 순서가 고정돼 인과를 알 수 없고, 진료에 쓸 수 없습니다.', 'The last table gives after minus before. In the other two tables, change is rollout minus hourly. The interval uses 10,000 participant resamples at fixed forecasts. Updating replaces only the state at 13:00 with three measurements. Fixed visit order precludes causal comparisons. No medical use.')}</p>
+      <small>Krug et al. (2012) · Weinisch et al. (2024)<br/>tools/evidence/HUMET_TRAJECTORY.md</small>
+      </details>
+    </section>
     <section class="ht-aside" id="ht-lab" hidden>
      <div class="ht-rowline">
-      <div><small class="ht-tiny">15 × 20 · 300 ${t('전이 쌍', 'transitions')}</small><h3>${t('한 시간씩 예측하기', 'One hour at a time')}</h3></div>
+      <div><small class="ht-tiny">15 × 20 · 300 ${t('전이 쌍', 'transitions')}</small><h3>${t('대사 반응 학습', 'Train a plasma model')}</h3></div>
       ${action('reset', icon('reset', 15) + t('초기화', 'Reset'), t('학습과 두 일정 초기화', 'Reset training and both visits'))}
      </div>
+     ${toggle('objective', [t('한 시간씩 학습', 'Hourly fit'), t('연속 예측 학습', 'Rollout fit')], t('학습 방법', 'Training objective'))}
      <div class="ht-fit">
       <label>${t('오전 검사값', 'Morning labs')}<select id="ht-memory"><option value="1">${t('포함', 'Include')}</option><option value="0">${t('빼고 재학습', 'Refit without')}</option></select></label>
       <label>${t('규제 강도', 'Ridge penalty')} λ<select id="ht-penalty">${list(
@@ -104,6 +121,7 @@
       )}</select></label>
      </div>
      <small id="ht-fit-status" role="status"></small>
+     <div id="ht-diagnostic"></div>
      ${toggle('editor', [t('행동', 'Actions'), t('검사값', 'Lab values'), t('가중치', 'Weights')], t('모델과 입력', 'Model and inputs'))}
      <div id="ht-visit">
       <div class="ht-rowline">

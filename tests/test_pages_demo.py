@@ -6411,3 +6411,58 @@ def test_specimen_trace_keeps_both_clocks_and_decomposes_real_schedule_offline(s
     page.keyboard.press("Escape")
     action("sample-time-80", "w")
     assert page.evaluate(diag + ".minute") == 80
+
+
+def test_held_trajectory_scores_stay_frozen_through_a_local_fit(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    page.emulate_media(reduced_motion="reduce")
+
+    def tap(name, scope="ht"):
+        page.locator(f'[data-{scope}="{name}"]:visible').first.click()
+
+    def save(label):
+        with page.expect_download() as download:
+            tap("humet-" + label, "w")
+        return download.value.path().read_text()
+
+    events = page.inner_text("#w-events")
+    page.fill("#w-prompt", "대사 학습법 비교")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#ht-methods:visible")
+    report = page.inner_text("#ht-scores")
+    assert "15.32" in report and "15.23" in report and "+2.87" in report
+    assert "−0.74" in page.inner_text("#ht-metrics")
+    rows = list(csv.DictReader(io.StringIO(save("csv"))))
+    assert len(rows) == 15 and {r["target"] for r in rows} == {"B_minus_A"}
+    assert not rows[0]["hourly_mae"] and float(rows[9]["trajectory_mean"]) < 0
+    tap("target-1")
+    assert "81.63" in page.inner_text("#ht-metrics")
+    tap("view-1")
+    assert page.is_visible("#ht-scale")
+    tap("sequence")
+    assert "288.96" in page.inner_text("#ht-diagnostic")
+    tap("editor-2")
+    weights = json.loads(save("weights"))
+    assert weights["objective"] == "trajectory" and weights["training"]["gradient_max"] <= 1e-5
+    assert len(weights["training"]["losses"]) == weights["training"]["iterations"] + 1
+    page.select_option("#ht-memory", "0")
+    page.select_option("#ht-penalty", "100")
+    assert "479.71" in page.inner_text("#ht-diagnostic")
+    tap("mode-0")
+    tap("target-0")
+    assert report == page.inner_text("#ht-scores")
+    page.keyboard.press("Escape")
+    page.set_viewport_size({"width": 320, "height": 650})
+    page.fill("#w-prompt", "대사 연속 학습 영양 음료 마시고 두 시간 뒤 자전거")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#ht-lab:visible")
+    assert page.input_value("#ht-at-2") == "cycling"
+    assert page.eval_on_selector("#ht-root", "e => e.scrollWidth <= e.clientWidth + 1")
+    page.keyboard.press("Escape")
+    assert page.inner_text("#w-events") == events

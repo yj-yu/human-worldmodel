@@ -6,9 +6,11 @@ for (const key of [
   'dynamics',
   'prompt',
   'humet_data',
+  'humet_fit',
   'humet',
   'humet_prompt',
   'humet_chart',
+  'humet_methods',
 ]) {
   require('../src/human_worldmodel/studio3d/assets/hwm_' + key + '.js');
 }
@@ -141,3 +143,69 @@ assert.equal(samples, 10368);
 assert.ok(limited > 0);
 assert.equal(JSON.stringify(N), before);
 console.log('Closed-loop schedules and fits', samples, 'with at least one floor in B', limited);
+const R = globalThis.HWMStudio.HumetMethods;
+assert.equal(P.request('대사 학습법 비교').methods, true);
+assert.equal(P.request('HuMet loss comparison').methods, true);
+assert.equal(P.request('대사 연속 학습 ' + text).trajectory, true);
+assert.deepEqual(P.parse(P.request('metabolic rollout training formula, 2 pm cycling').text).plan, [
+  'formula',
+  'none',
+  'cycling',
+  'none',
+]);
+assert.throws(() => M.train(true, 1, 'invalid'), RangeError);
+for (const target of [0, 1, 2]) {
+  const result = R.paths(official, target);
+  const state = { result, h: 3, index: 0, pitch: 0.3, yaw: 1 };
+  const csv = R.csv(result).trim().split('\r\n');
+  assert.equal(csv.length, 16);
+  assert.ok(csv.every((row) => row.split(',').length === 10));
+  assert.ok(csv[1].endsWith(',,,,'));
+  assert.match(csv[4], /held_person/);
+  const markup =
+    R.readings(t, state) +
+    R.metrics(t, state) +
+    R.scores(t, state) +
+    C.timeline(t, state, 255, 170) +
+    C.phase(state, 255, 170).html;
+  assert.doesNotMatch(markup, /undefined|NaN|Infinity/);
+  assert.match(markup, /15\.32/);
+  if (target === 0) close(result.trajectory[3][0], -0.73611164);
+}
+for (const penalty of M.penalties)
+  for (const memory of [true, false]) {
+    const m = M.train(memory, penalty, 'trajectory'),
+      z = m.training;
+    assert.ok(z.gradient_max <= 1e-5);
+    assert.equal(z.iterations, z.losses.length - 1);
+    assert.ok(z.losses.slice(1).every((v, i) => v <= z.losses[i]));
+    if (!memory)
+      assert.ok(
+        m.weights
+          .slice(-3)
+          .flat()
+          .every((x) => x === 0),
+      );
+    const read = JSON.parse(M.weightsFile(m));
+    assert.deepEqual(read.weights, m.weights);
+    assert.equal(read.trajectory_report_sha256, N.trajectory.report_sha256);
+    const pair = make(),
+      initial = M.compare(m, pair);
+    const simulated = M.csv(initial, m, pair).trim().split('\r\n');
+    assert.equal(simulated.length, 16);
+    assert.ok(simulated[1].includes(',trajectory,'));
+    assert.ok(simulated.every((row) => row.split(',').length === simulated[0].split(',').length));
+    if (memory && penalty === 1) {
+      close(z.losses[0], 320.6602137, 1e-5);
+      close(z.losses.at(-1), 288.9551685, 1e-5);
+      pair.A.plan[2] = pair.B.plan[2] = 'formula';
+      const common = M.compare(m, pair);
+      assert.equal(
+        [...initial.clipped, ...common.clipped].reduce((a, b) => a + b),
+        0,
+      );
+      assert.notDeepEqual(common.A, initial.A);
+      initial.gap.flat().forEach((value, i) => close(common.gap.flat()[i], value));
+    }
+  }
+assert.equal(JSON.stringify(N), before);
