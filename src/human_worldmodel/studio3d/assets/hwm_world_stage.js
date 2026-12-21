@@ -166,6 +166,7 @@
     const el = $('surface');
     const dialog = $('dialog');
     const stride = S.WorldStride.create(host, st);
+    const sequence = S.WorldSequence.create(host, st, actions);
     const airflow = S.Airflow.create(host, st);
     const rig = S.ReachRig,
       reach = S.WorldReach.create(host, st);
@@ -430,6 +431,7 @@
       const invisible =
         !!st.section ||
         !!st.reach ||
+        (st.sequence && !!walkPose?.props) ||
         st.pair ||
         !!st.lens ||
         !st.labels ||
@@ -504,11 +506,16 @@
         fitted = null;
         stride.update();
       }
-      walkPose = reach.pose() || rig.walk(stride.pose());
-      referencePose = st.pair ? reach.pose(true) || rig.walk(stride.pose(true)) : null;
-      if (fitted?.key && (st.stride || st.reach) && !st.section)
+      sequence.update();
+      walkPose = st.sequence ? sequence.pose() : reach.pose() || rig.walk(stride.pose());
+      referencePose = st.pair
+        ? st.sequence
+          ? sequence.pose(true)
+          : reach.pose(true) || rig.walk(stride.pose(true))
+        : null;
+      if (fitted?.key && (st.stride || st.reach || st.sequence) && !st.section)
         framePoint(center(fitted, selectedLeft && st.pair ? referencePose : walkPose));
-      const quick = coarse || stride.moving() || reach.moving();
+      const quick = coarse || stride.moving() || reach.moving() || sequence.moving();
       projection = body.draw(
         st.view,
         {
@@ -543,7 +550,7 @@
       position();
     }
     function animating() {
-      return st.motion || stride.moving() || reach.moving();
+      return st.motion || stride.moving() || reach.moving() || sequence.moving();
     }
     function tick(now) {
       frameId = 0;
@@ -551,6 +558,8 @@
         return;
       const delta = last ? Math.min((now - last) / 1000, 0.35) : 0;
       last = now;
+      const following = sequence.moving();
+      sequence.tick(delta);
       stride.tick(delta);
       const reaching = reach.moving();
       reach.tick(delta);
@@ -565,9 +574,16 @@
         st.breath = (st.breath + (delta * data.breaths[st.minute]) / 60) % 1;
       }
       if (
+        (following && !sequence.moving()) ||
         (reaching && !reach.moving()) ||
         now - drawn >
-          (body.info().software ? (stride.moving() || reaching ? 34 : 220) : st.stride || st.reach ? 16 : 34)
+          (body.info().software
+            ? stride.moving() || reaching || following
+              ? 34
+              : 220
+            : st.stride || st.reach || following
+              ? 16
+              : 34)
       ) {
         drawn = now;
         render();
@@ -595,6 +611,7 @@
       if (end) startMotion();
     }
     function reset() {
+      sequence.recenter();
       reach.stop();
       closeSection();
       fitted = null;
@@ -718,6 +735,7 @@
     const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     function pick(x, y) {
       selectedLeft = st.pair && x < panelWidth();
+      if (sequence.moving()) actions.play(false);
       if (stride.moving() || reach.moving()) {
         stride.pause();
         reach.pause();
@@ -857,7 +875,7 @@
       st.part = null;
       st.solo = null;
       st.focus = -1;
-      if (st.reach) {
+      if (st.reach || st.sequence) {
         fitted = null;
         return;
       }
@@ -876,6 +894,12 @@
       st.focus = -1;
     }
     function slider(input) {
+      if (input.id === 'w-sequence-position') {
+        sequence.scrub(input.valueAsNumber);
+        actions.values();
+        render();
+        return true;
+      }
       if (input.id === 'w-reach-position') {
         reach.seek(input.valueAsNumber);
         move();
@@ -928,7 +952,20 @@
     }
     function command(k) {
       if (k.startsWith('lens') || k.startsWith('inspect-')) lastTap = null;
-      if (k.startsWith('reach-begin-')) {
+      if (k === 'sequence') {
+        closeSection();
+        reach.stop();
+        stride.stop();
+        fitted = null;
+        const start = sequence.begin();
+        actions.play(start);
+        el.focus({ preventScroll: true });
+      } else if (k === 'sequence-stop') {
+        sequence.stop();
+        fitted = null;
+        actions.play(false);
+        button('sequence').focus({ preventScroll: true });
+      } else if (k.startsWith('reach-begin-')) {
         closeSection();
         stride.stop();
         const index = Number(k.slice('reach-begin-'.length));
@@ -1073,7 +1110,7 @@
           if (i === 5) st.view = { ...st.view, zoom: 3.1, y: -0.485 };
           actions.layer(i);
         }
-        if (st.reach) {
+        if (st.reach || st.sequence) {
           st.view = previousView;
           fitted = null;
         } else if (st.section) {
@@ -1096,6 +1133,7 @@
       drawSection,
       render,
       startMotion,
+      sequence,
       makePins,
       info: () => ({
         ...body.info(),
@@ -1103,12 +1141,14 @@
         stride: stride.info(),
         airflow: airflow.info(),
         reach: reach.info(),
+        sequence: sequence.info(),
         section: st.section
           ? { axis: st.section.axis, mm: st.section.at, flip: st.section.flip, plane: sectionPlane(st.section) }
           : null,
         lens: st.lens && loupe ? { ...loupe.info(), ...st.lens } : null,
       }),
       dispose() {
+        sequence.stop();
         reach.stop();
         disposed = true;
         airflow.dispose();

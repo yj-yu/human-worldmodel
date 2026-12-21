@@ -631,7 +631,17 @@
   // question about a metric it can instead specify when to read the trace.
   function readout(text, tokens, values) {
     const last = tokens.at(-1);
-    if (!last || last.kind === 'sleep' || !focusWords.some(([, pattern]) => pattern.test(text))) return null;
+    if (!last || last.kind === 'sleep') return null;
+    // A trailing rest/readout after eating is measured from completion.
+    // Bare "쉬" means rest here. "쉬를 하다" creates a separate void.
+    const tailDelay = values.findLast((q) => q.type === 'delay' && q.i >= last.j);
+    const restAfterIntake =
+      ['meal', 'water', 'coffee'].includes(last.kind) &&
+      tailDelay &&
+      /^\s*(?:(?:이?후|뒤)(?:에)?\s*(?:쉬(?:기|고|다|어|었(?:다가|어)?)?|휴식|(?:몸의?\s*)?상태|어떻게\s*(?:돼|되나|될까))|later\s+(?:rest|at rest))\s*[.!?]*$/u.test(
+        text.slice(tailDelay.j),
+      );
+    if (!restAfterIntake && !focusWords.some(([, pattern]) => pattern.test(text))) return null;
     const asksMetric = (s) => focusWords.some(([, pattern]) => pattern.test(s));
     const first = values.find((v) => v.type === 'delay');
     const leading =
@@ -1098,8 +1108,23 @@
   function parse(input, options = {}) {
     if (typeof input !== 'string' || !input.trim()) return fail('empty');
     if (input.length > MAX_LENGTH) return fail('long');
-    // A library lookup is a local navigation command. Its text never becomes an event.
     const line = input.normalize('NFKC').trim();
+    // Treat presentation as an outer command. The schedule, validation
+    // and assumed quantities are exactly those of the enclosed prompt.
+    const prefix =
+      /^(?:(?:일정|전신|전체|연속)\s*)?(?:동작|모션)\s*(?:으로\s*)?(?:이어\s*)?재생(?:해\s*줘)?(?:[,:.!? ]+|$)|^(?:play|animate) (?:the )?(?:actions|schedule|timeline)(?:[,:.!? ]+|$)/iu;
+    const suffix =
+      /(?:^|[,:.!? ]+)(?:(?:일정|전신|전체|연속)\s*)?(?:동작|모션)\s*(?:으로\s*)?(?:이어\s*)?재생(?:해\s*줘)?[.!? ]*$|(?:^|[,:.!? ]+)(?:play|animate) (?:the )?(?:actions|schedule|timeline)[.!? ]*$/iu;
+    const schedule = line.replace(prefix, '').replace(suffix, '').trim();
+    if (schedule === line) return parsePlain(line, options);
+    if (!schedule)
+      return { ok: true, start: options.start ?? 480, events: [], assumptions: [], keep: true, view: 'sequence' };
+    const parsed = parsePlain(schedule, options);
+    if (!parsed.ok || parsed.keep || !parsed.events?.length) return parsed;
+    return { ...parsed, view: 'sequence' };
+  }
+  // A library lookup is a local navigation command. Its text never becomes an event.
+  function parsePlain(line, options) {
     if (
       /^(?:바람\s*실험|풍동|환경\s*(?:바꾸기|변경|설정|탭|실험)|wind\s*tunnel|wind experiment|climate controls?)(?:\s*(?:열어\s*줘|열기|보여\s*줘))?[.?! ]*$/iu.test(
         line,
@@ -1129,7 +1154,7 @@
         panel: { topic: 'sources', query: (lookup ? lookup[1] || '' : subject?.[1] || '').trim().slice(0, 180) },
         keep: true,
       };
-    let text = normalize(input);
+    let text = normalize(line);
     if (
       stopped.test(text) ||
       /신부전|신장\s*(?:질환|기능|결석|손상|암)|방광(?:염|암)|요로\s*(?:결석|감염)|요실금|혈뇨|배뇨통|투석|이뇨제|신장병|요폐|사구체\s*여과|\b(?:kidney (?:disease|stones?|failure|injury|function)|bladder (?:pain|cancer|infection)|uti|ckd|dialysis|diuretics?|renal (?:failure|disease)|urinary (?:retention|infection|tract infection)|blood in (?:the )?urine|egfr|gfr)\b/.test(

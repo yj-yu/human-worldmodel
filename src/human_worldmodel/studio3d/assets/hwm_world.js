@@ -895,6 +895,7 @@
     function setTime(m, fromPlay = false) {
       if (!fromPlay) play(false);
       st.minute = clip(Math.round(m), 0, st.result.current.n);
+      stage?.sequence.seek(st.minute);
       values();
       stage?.render();
     }
@@ -919,6 +920,14 @@
       ctl.setAttribute('aria-label', label);
       if (flag !== st.playing || !ctl.children.length) ctl.innerHTML = icon(flag ? 'pause' : 'play');
       st.playing = flag;
+      if (st.sequence) {
+        action('speed').textContent = st.sequence.rate + '×';
+        if (flag) {
+          stage.sequence.resume();
+          stage.startMotion();
+        }
+        return;
+      }
       action('speed').textContent = (st.shortRun ? 1 : 5) * st.speed + t('분/초', ' min/s');
       if (flag) {
         if (st.reach) {
@@ -1035,6 +1044,7 @@
         )
       )
         st.shortRun = false;
+      stage?.sequence.stop();
       play(false);
       revision++;
       const result = D.compare(
@@ -1249,6 +1259,7 @@
       else if (breeze != null) setTime(breeze);
       query(host, '.w-left').scrollTop = 0;
       if (compact.matches) tab('results');
+      if (plan.view === 'sequence') return command('sequence');
       if (plan.view === 'sensor-lab') return panels.open(plan.view, plan.panel);
       if (plan.view === 'reach') {
         const j = st.events.findLastIndex((e) => S.WorldReach.shapeOf(e));
@@ -1316,6 +1327,10 @@
         if (plan.keep && plan.view === 'environment') {
           $('prompt').value = '';
           return tab('environment');
+        }
+        if (plan.keep && plan.view === 'sequence') {
+          $('prompt').value = '';
+          return command(st.sequence ? 'sequence-restart' : 'sequence');
         }
         if (plan.keep && plan.view === 'reach') {
           $('prompt').value = '';
@@ -1909,6 +1924,33 @@
     }
     function command(k, node) {
       if (updateTimer) compute(false, true);
+      if (k === 'sequence') {
+        play(false);
+        if (st.sequence) k = 'sequence-stop';
+        else st.tall = false;
+      }
+      if (st.sequence) {
+        if (['sequence-earlier', 'sequence-later', 'sequence-restart'].includes(k)) {
+          play(false);
+          stage.sequence.jump(k === 'sequence-earlier' ? -1 : k === 'sequence-later' ? 1 : 0);
+          values();
+          if (k === 'sequence-restart') play(true);
+          stage.render();
+          return;
+        }
+        if (
+          k === 'stride' ||
+          k === 'reach' ||
+          k.startsWith('stride-event-') ||
+          k.startsWith('reach-event-') ||
+          k.startsWith('section-')
+        ) {
+          stage.sequence.stop();
+          play(false);
+          stage.sync();
+        }
+      }
+      if (k === 'sequence-detail' && st.sequence) return panels.open('pathway-lab');
       if (k.startsWith('sample-time-')) return setTime(Number(k.slice(12)));
       if (k.startsWith('food-')) return foodSelect(k);
       if (k.startsWith('stride-event-')) {
@@ -2001,7 +2043,8 @@
       else if (k === 'previous' || k === 'next')
         setTime(st.minute + (k === 'previous' ? -1 : 1) * (st.shortRun ? 1 : 10));
       else if (k === 'speed') {
-        st.speed = st.speed === 4 ? 1 : st.speed * 2;
+        if (st.sequence) st.sequence.rate = st.sequence.rate === 2 ? 0.5 : st.sequence.rate * 2;
+        else st.speed = st.speed === 4 ? 1 : st.speed * 2;
         play(st.playing);
       } else if (k === 'play') play(!st.playing);
       else if (k === 'impact' || k === 'peak')
@@ -2059,7 +2102,7 @@
       else if (el.closest('.w-event')) onEdit(el);
       else if (el === $('prompt')) message('');
       else {
-        if (el.id === 'w-stride-position' || el.id === 'w-reach-position') play(false);
+        if (['w-stride-position', 'w-reach-position', 'w-sequence-position'].includes(el.id)) play(false);
         stage.slider(el);
       }
     });
@@ -2113,8 +2156,10 @@
       }
       // Keep keyboard control after dragging the phase scrubber. Arrow
       // keys still belong to the native range input.
-      if (e.target.id === 'w-stride-position' || e.target.id === 'w-reach-position') {
-        if (!['u', 'w', 'g', 'q', 'e', 'c', 's', 'l', 'escape'].includes(e.key.toLowerCase())) return;
+      if (st.sequence && (e.target.id === 'w-sequence-position' || e.target.matches?.('.w-scrub'))) {
+        if (!['x', 'u', 'w', 'c', 'f', 'l', 'escape', ' '].includes(e.key.toLowerCase())) return;
+      } else if (['w-stride-position', 'w-reach-position'].includes(e.target.id)) {
+        if (!['x', 'u', 'w', 'g', 'q', 'e', 'c', 's', 'l', 'escape'].includes(e.key.toLowerCase())) return;
       } else if (e.target.closest?.('input,textarea,select,[contenteditable=true]')) return;
       if (e.key === 'Escape') {
         if (st.lens) {
@@ -2128,6 +2173,7 @@
         } else if (st.part) command('deselect');
         else if (st.section) command('section-off');
         else if (st.reach) command('reach-stop');
+        else if (st.sequence) command('sequence-stop');
         else if (st.view.zoom !== 1 && st.view.zoom !== st.stride?.bikeZoom) command('home');
         else if (st.stride) command('stride-stop');
         else if (st.pair) command('pair');
@@ -2137,6 +2183,11 @@
       if (lab) {
         e.preventDefault();
         if (!e.repeat) command(lab);
+        return;
+      }
+      if (e.key.toLowerCase() === 'x') {
+        e.preventDefault();
+        if (!e.repeat) command('sequence');
         return;
       }
       if (e.key.toLowerCase() === 'v') {
@@ -2244,7 +2295,7 @@
         exportHtml: config.exportHtml,
       });
       panels.packChange(pack.info());
-      stage = Stage.stage(host, st, { toast, values, metric, layer, command });
+      stage = Stage.stage(host, st, { toast, values, metric, layer, command, play });
       environment = S.Environment.create(host, st, {
         play,
         errorText,

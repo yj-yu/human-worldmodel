@@ -46,6 +46,7 @@
     import: 'M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5',
     ai: 'm10 4 1.3 5.3q.3 1.1 1.5 1.4L18 12l-5.2 1.3q-1.2.3-1.5 1.4L10 20l-1.3-5.3q-.3-1.1-1.5-1.4L2 12l5.2-1.3q1.2-.3 1.5-1.4ZM19 3v5m-2.5-2.5h5',
     check: 'M4 12l5 5L20 6',
+    film: 'M2 4h20v16H2zM6 4v16M18 4v16M2 9h4m-4 6h4m12-6h4m-4 6h4M10 9l5 3-5 3z',
     play: 'M6 4v16l13-8z',
     pause: 'M7 5v14M17 5v14',
     clock: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 7v5l3 2',
@@ -585,6 +586,7 @@
           </div>
           ${S.WorldStride.markup({ t })}
           ${S.WorldReach.markup({ t })}
+          ${S.WorldSequence.markup(t)}
           <div id="w-part" hidden></div>
         </main>
         <aside class="w-right w-panel" aria-label="${t('시뮬레이션 결과', 'Simulation results')}">
@@ -601,7 +603,7 @@
         <div class="w-transport">
           ${tool('play', play, 'play', 'w-primary')}
           ${btn('now', t('현재 시각 이동', 'Jump to a minute'), '<b id="w-now"></b><span id="w-elapsed"></span>', 'w-now')}
-          ${btn('speed', t('재생 속도', 'Playback speed'), '1×', 'w-speed')}
+          ${S.WorldSequence.transport(t)}
         </div>
         <div class="w-track" id="w-track"></div>
         <div class="w-jump">${btn('rollout-lab', t('2시간 예측 · 혈당과 심박 (P)', 'Two-hour glucose and pulse forecast (P)'), icon('chart', 17) + '<span>' + t('2시간 예측', '2 h forecast') + '</span>', 'wf-open w-roll-open', 'aria-keyshortcuts="P" aria-haspopup="dialog"')}${btn('fork', t('여기서 비교 · Y', 'Branch here · Y'), icon('fork', 17) + '<span>' + t('여기서 비교', 'Branch here') + '</span>', 'wf-open', 'aria-keyshortcuts="Y" aria-haspopup="dialog"')}${tool('previous', t('10분 전', 'Back 10 min'), 'back')}${tool('next', t('10분 후', 'Forward 10 min'), 'forward')}${tool('time', t('시작 시각 설정', 'Start time'), 'clock')}</div>

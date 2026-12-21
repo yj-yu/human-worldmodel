@@ -221,6 +221,7 @@
       const item = current || reference,
         on = !!state;
       const off =
+        !!st.sequence ||
         !!st.section ||
         !!st.part ||
         !!st.stride ||

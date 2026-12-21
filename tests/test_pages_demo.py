@@ -5176,3 +5176,94 @@ def test_crossed_forecast_edits_only_its_sensor_history_offline(staged_page):
     assert page.eval_on_selector("#mw-lab", "e => e.scrollWidth <= e.clientWidth + 1")
     page.keyboard.press("Escape")
     assert not page.evaluate("__HWM_STUDIO_API__.world.diagnostics().paired")
+
+
+def test_action_playback_uses_shared_minutes_real_samples_and_reversible_motion(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    d = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def seq():
+        return page.evaluate(d + ".sequence")
+
+    def tap(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    def seek(m):
+        page.fill("#w-position", str(m))
+        status = page.evaluate(d)
+        assert status["minute"] == status["sequence"]["minute"] == m
+        assert not status["sequence"]["playing"] and not status["shaderErrors"]
+        return status["sequence"]["current"]
+
+    page.keyboard.press("x")
+    assert seq()["minute"] == 0 and not seq()["playing"]
+    assert seq()["current"]["shape"] == "food"
+    assert seek(29)["posture"] == "seated"
+    tap("sequence-later")
+    assert seq()["minute"] == 30 and seq()["current"]["posture"] == "walk"
+    assert seq()["current"]["cadence"] > 100
+    assert seek(60)["posture"] == "standing"
+    before = seek(43)
+    tap("pair")
+    assert seq()["reference"]["posture"] == "standing"
+    assert seq()["current"] == before
+    tap("pair")
+    page.keyboard.press("w")
+    assert seq() is None and page.evaluate(d + ".stride.playing")
+    tap("stride-stop")
+    prompt = "동작 재생 초코파이 한상자 먹고 한시간 뒤에 쉬를 할 때"
+    page.fill("#w-prompt", prompt)
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#w-sequence:visible")
+    events = page.inner_text("#w-events")
+    assert "300 g" in events
+    assert not seq()["playing"]
+    assert not seek(79)["sample"]
+    sample = seek(80)["sample"]
+    assert sample["mg"] == pytest.approx(8.4303, abs=0.001)
+    assert sample["ml"] == pytest.approx(164)
+    assert "0.00514% w/v" in page.inner_text("#wsq-current")
+    assert not seek(81)["sample"]
+    tap("sequence-earlier")
+    assert seq()["minute"] == 80
+    tap("speed")
+    assert seq()["rate"] == 2
+    page.fill("#w-sequence-position", "0")
+    assert seq()["minute"] == 0 and seq()["elapsed"] == 0
+    tap("play")
+    page.wait_for_function(f"{d}.sequence?.minute > 0")
+    tap("play")
+    assert not seq()["playing"]
+    page.fill("#w-sequence-position", "10000")
+    assert seq()["elapsed"] == seq()["seconds"]
+    tap("sequence-restart")
+    page.wait_for_function(f"{d}.sequence?.playing && {d}.sequence?.elapsed > 0")
+    seek(5)
+    assert page.inner_text("#w-events") == events
+    page.keyboard.press("Escape")
+    assert seq() is None
+    assert page.evaluate(d + ".minute") == 5
+    if not page.is_visible("#w-prompt"):
+        tap("tab-entry")
+    page.fill("#w-prompt", "동작 재생")
+    page.press("#w-prompt", "Enter")
+    assert seq()["minute"] == 0
+    tap("pair")
+    for w in (390, 320):
+        page.set_viewport_size({"width": w, "height": 690})
+        seek(80)
+        assert page.evaluate("""() => ['#w-sequence','#w-track','.wsq-bar','#w-sequence-position'].every(k => {
+          const el=document.querySelector(k), r=el.getBoundingClientRect();
+          return r.width>20 && r.left>=0 && r.right<=innerWidth && el.scrollWidth<=el.clientWidth+1;
+        })""")
+    page.set_viewport_size({"width": 1440, "height": 870})
+    tap("pair")
+    tap("clear")
+    assert seq() is None and page.locator("#w-sequence").is_hidden()
