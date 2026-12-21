@@ -58,11 +58,12 @@
       <div id="pp-warning" hidden></div>
       <div id="pp-note"></div>
     </div>
+    ${S.CompositionLab.stage(l)}
     ${S.RolloutAudit.markup(t)}
     ${S.ReplayView.markup(t)}
     <aside class="pp-aside">
       <div class="pp-tabs" role="group" aria-label="${t('예측 도구', 'Forecast tools')}">
-        ${panel('edit', t('일정 비교', 'Compare'))}${panel('file', t('과거 기록', 'History'))}${panel('train', t('학습', 'Learn'))}${panel('gap', t('활동 오차', 'Activity'))}${panel('study', t('연구 결과', 'Study'))}
+        ${panel('edit', t('일정 비교', 'Compare'))}${panel('joint', t('조합', 'Combine'))}${panel('file', t('과거 기록', 'History'))}${panel('train', t('학습', 'Learn'))}${panel('gap', t('활동 오차', 'Activity'))}${panel('study', t('연구 결과', 'Study'))}
       </div>
       <div class="pp-scroll">
         <section id="pp-edit">
@@ -123,6 +124,7 @@
           <small>${t('혈당', 'Glucose')} 40–400 mg/dL · ${t('심박', 'Pulse')} 35–220 bpm · UTF-8 ≤ 8 KiB</small>
           <p id="pp-old-context">${t('시간과 과거 식사·활동은 현재 세계의 일정을 따릅니다. 기록과 시각이 맞는지 확인하세요. 다른 화면의 측정값은 자동으로 합치지 않습니다.', 'Time, past meals and activity still follow the world schedule. Check alignment. Readings in other panels stay separate.')}</p>
         </section>
+        ${S.CompositionLab.controls(l)}
         <section id="pp-train" hidden></section>
         <section id="pp-gap" hidden></section>
         <section id="pp-study" hidden>
@@ -286,17 +288,22 @@
         item.setAttribute('aria-pressed', String(live));
         $(item.dataset.ppView).hidden = !live;
       }
-      const checking = k === 'gap' || k === 'train';
-      const changed = $('forecast').hidden !== checking || $('replay').hidden !== (k !== 'train');
+      const checking = k === 'gap' || k === 'train' || k === 'joint';
+      const changed =
+        composition.active() !== (k === 'joint') ||
+        $('forecast').hidden !== checking ||
+        $('replay').hidden !== (k !== 'train');
       $('forecast').hidden = checking;
       el.classList.toggle('pp-checking', checking);
       $('audit').hidden = k !== 'gap';
       $('replay').hidden = k !== 'train';
       replay.show(k === 'train');
+      composition.show(k === 'joint', minute);
       el.querySelector('.pp-bottom').hidden = checking;
       el.querySelector('.pp-scroll').scrollTop = 0;
       if (changed) {
         $('audit').scrollTop = 0;
+        el.querySelector('#cx-desk').scrollTop = 0;
         $('replay').scrollTop = 0;
         dialog.querySelector('.w-dialog-body').scrollTop = 0;
         if (!checking) timeline();
@@ -311,6 +318,7 @@
       const ready = !dirty && !busy && !reading;
       for (const b of $('samples').querySelectorAll('button')) b.disabled = !ready || !selected();
       button('export').disabled = !ready;
+      el.querySelector('[data-pp-view="joint"]').disabled = !ready;
       button('apply').disabled = !selected() || !ready;
       $('preview').disabled = busy || reading;
       $('empty').disabled =
@@ -549,6 +557,7 @@
        <p>${t('속도, 경사, 기온, 바람, 물, 카페인, 스트레스와 배뇨는 직접 입력되지 않습니다. 전신 모형에서 별도로 계산합니다.', 'Speed, slope, heat, wind, water, caffeine, stress and voids are handled separately by the body model.')}</p>`;
     }
     function draw() {
+      composition.clear();
       const options = { mode: policy, changed: selected() ? trial.after : null };
       result = learned
         ? L.compareLearned(source, at, learned, options)
@@ -736,6 +745,7 @@
         .finally(done);
     }
     function records(k) {
+      if (k.startsWith('roll-cx-')) return composition.records(k);
       if (k === 'roll-plans') return replay.records();
       if (k === 'roll-learn-template')
         return {
@@ -819,6 +829,23 @@
     }
     const resize = new ResizeObserver(timeline);
     for (const div of el.querySelectorAll('.pp-plot')) resize.observe(div);
+    const composition = S.CompositionLab.create(
+      el,
+      st.l,
+      on,
+      () => ({
+        forecast: result,
+        run: selected() ? trial.after : source,
+        edited: !!selected(),
+        assumed: selected() ? trial.assumptions : history,
+      }),
+      () => {
+        view('edit');
+        $('input').focus({ preventScroll: true });
+        $('input').scrollIntoView({ block: 'center' });
+      },
+      move,
+    );
     S.RolloutAudit.create(el, t, on);
     const replay = S.ReplayView.create(el, st.l, on, abort.signal, source, at, (snapshot, h) => {
       if (!snapshot && !learned) return;
@@ -842,10 +869,13 @@
     draw();
     if (request.text) {
       $('input').value = request.text;
-      calculate('text');
-    }
+      calculate('text').then(() => {
+        if (request.composition && !abort.signal.aborted && selected() && !dirty) view('joint');
+      });
+    } else if (request.composition) view('joint');
     return {
       records,
+      composition: composition.pair,
       result() {
         if (button('apply').disabled || !selected()) return null;
         const tick = Math.min(trial.after.n, at + minute);
@@ -861,6 +891,7 @@
         fileVersion++;
         abort.abort();
         replay.dispose();
+        composition.dispose();
         resize.disconnect();
         learned = rows = result = trial = null;
       },

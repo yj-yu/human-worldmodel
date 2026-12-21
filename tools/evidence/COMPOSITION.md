@@ -52,9 +52,17 @@ Follow the [original CPU setup](ROLLOUT.md#reproduce-the-calculations) through `
 ```sh
 python tools/evidence/composition_train.py "$work/brno" "$work/folds" "$work/composition" --jobs 2 --check
 python tools/evidence/composition_study.py "$work/brno" "$work/folds" "$work/composition" --check
-python -m pytest -q tests/test_composition.py
+python tools/evidence/composition_assets.py --fits "$work/composition" --check
+python tools/evidence/composition_verify.py "$work/brno"
+python -m pytest -q tests/test_composition.py tests/test_composition_assets.py
 ```
 
 A second run in a fresh folder reproduced all 24 new files byte for byte (two trained networks per file). The analysis checks model and split fingerprints. [An independent implementation](composition_review.py) reconstructed the inputs, four paths, additive estimates, eligible observations and primary comparison using NumPy. All 358,560 scalar predictions from the primary arm across joint origins (five paths, 24 bins and two signals) agreed with PyTorch to within 0.00002 in physical units.
+
+## Browser comparison
+
+In the [demo](https://yj-yu.github.io/human-worldmodel/#world), enter `combine actions eat an apple, 20 min later walk for 20 min` or open **P → Combine**. The four conditions in the figure selector use the all-person fits (fold index 7). Only the error table uses held-out participants. See the [Korean guide](../../docs/36-action-composition.md) for the schedule controls, CSV and JSON downloads.
+
+A separate implementation check sent all 1,494 eligible joint schedules and histories to the local JavaScript engine for each full-data fit. Across Z, M, A, J and D, 24 bins and two signals, all 1,434,240 scalar outputs agreed with the corresponding PyTorch fits to within 0.000023 in physical units. This checks export and computation only. Scoring such full-data predictions for accuracy would put the same people in training and evaluation.
 
 The source is Lucie Saclova, Andrea Nemcova, Tobias Goldschmidt, Martin Kralik, Daniela Chlibkova, Lukas Smital, Radovan Smisek and Jaromir Hubalek, [Brno University of Technology Continuous Glycaemia, ECG, Activity and Food Intake Database, version 1.0.0](https://doi.org/10.13026/hv8f-3w60), PhysioNet, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes include QRS-derived rates, five-minute summaries, filtering windows, refitting models and computing group statistics. Keep the attribution with derived weights.

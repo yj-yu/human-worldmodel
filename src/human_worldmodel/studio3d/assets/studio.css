@@ -29578,3 +29578,312 @@ html[lang='ko'] .inspect-actions button {
     top: 30px;
   }
 }
+
+/* Meal and movement rollouts with a shared history and a separate
+   zero-centred interaction plot. The choices also fit narrow dialogs. */
+#pp-lab .pp-tabs {
+  gap: 2px;
+}
+#pp-lab .pp-tabs button {
+  flex: auto;
+  min-width: 0;
+  padding-inline: 3px;
+  font-size: 12px;
+  line-height: 1.23;
+}
+#cx-desk {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  padding: 18px 24px;
+  background: radial-gradient(ellipse 78% 85% at 43% 30%, #153346, #0b1b2a 74%, #091724);
+  scrollbar-width: thin;
+}
+#cx-desk > * {
+  flex: none;
+  min-width: 0;
+}
+#cx-desk h3 {
+  color: #f0f8ff;
+  font-size: 19px;
+  letter-spacing: -0.4px;
+  margin: 1px 0 0;
+}
+#cx-labels, .cx-head > *, .cx-key, .cx-bands, .cx-key i, #cx-desk .cx-time label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#cx-labels {
+  flex-wrap: wrap;
+  gap: 5px 20px;
+  color: #cfe6f7;
+  font-size: 12px;
+}
+.cx-key {
+  color: var(--cx-col);
+}
+.cx-key i {
+  width: 17px;
+  border-top: 2px solid;
+  flex: none;
+}
+#cx-path-D .cx-key i, #cx-labels .cx-key:nth-child(2) i {
+  border-top-style: dashed;
+}
+#cx-desk .cx-card {
+  flex: 1;
+  min-height: 155px;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 13px 7px;
+  background: linear-gradient(110deg,#0a2031f7,#0b1c2ce8);
+  border: 1px solid #2b485b;
+  border-radius: 12px;
+}
+#cx-desk .cx-head {
+  gap: 7px;
+  flex-wrap: wrap;
+  min-height: 30px;
+}
+#cx-desk .cx-head b {
+  font-size: 15px;
+}
+#cx-desk .cx-head svg {
+  color: #80d7ff;
+}
+#cx-desk .cx-card + .cx-card .cx-head svg {
+  color: #ff9089;
+}
+#cx-desk .cx-head small {
+  font-weight: 440;
+}
+#cx-desk .cx-head > div {
+  gap: 14px;
+  line-height: 1.2;
+  font-size: 21px;
+  font-weight: 630;
+}
+#cx-desk .cx-head strong {
+  color: #eff8ff;
+  font-size: 16px;
+  padding-left: 13px;
+  border-left: 1px solid #3d5262;
+}
+#cx-desk[data-mode='gap'] .cx-head strong {
+  border: 0;
+  font-size: 21px;
+}
+#cx-desk .cx-graph {
+  flex: 1;
+  min-height: 104px;
+  cursor: crosshair;
+  touch-action: pan-y;
+  position: relative;
+}
+.cx-graph svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+#cx-desk .cx-time {
+  --cx-left: 51px;
+  --cx-right: 20px;
+  padding-inline: 5px;
+  font-size: 12.5px;
+  color: #bcd0e0;
+}
+#cx-desk .cx-time label, #cx-desk .cx-time .pp-row {
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+#cx-desk .cx-time output, #pp-joint .cx-adjust output {
+  color: var(--pa);
+  font-weight: 650;
+}
+#cx-desk .cx-time output {
+  font-size: 15px;
+}
+#cx-desk input, #pp-joint input[type='range'] {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  accent-color: #6fe2c6;
+  cursor: pointer;
+  display: block;
+  height: 21px;
+}
+#cx-desk .cx-bands {
+  display: grid;
+  grid-template-columns: var(--cx-left) minmax(0,1fr);
+  margin: 4px var(--cx-right) 1px 0;
+  gap: 1px 0;
+  font-size: 11px;
+  line-height: 1.15;
+  color: #92bcff;
+}
+#cx-desk #cx-minute {
+  --step: (100% - var(--cx-left) - var(--cx-right)) / 24;
+  margin-left: calc(var(--cx-left) + var(--step) - 7px);
+  width: calc(23 * var(--step) + 14px);
+}
+#cx-desk .cx-bands span:nth-child(3) { color: #c8a3ff; }
+.cx-bands div {
+  display: grid;
+  grid-template-columns: repeat(24,minmax(0,1fr));
+  gap: 1px;
+  height: 4px;
+  border-radius: 3px;
+  background: #213b4c;
+}
+.cx-bands i { background: #92bcff; border-radius: 2px; }
+.cx-bands div:last-child i { background: #c8a3ff; }
+#cx-desk .cx-matrix {
+  padding: 5px;
+  border-radius: 12px;
+  border: 1px solid #314c5f;
+  background: #0b1e2d;
+}
+#cx-desk .cx-cols {
+  display: grid;
+  grid-template-columns: minmax(0,1.3fr) repeat(2,minmax(0,1fr));
+  min-width: 0;
+  width: 100%;
+  min-height: 28px;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 11px;
+  text-align: right;
+  border: 1px solid transparent;
+  font-size: 13px;
+  background: none;
+  line-height: 1.22;
+}
+#cx-desk .cx-cols > :first-child { text-align: left; }
+#cx-desk button.cx-cols:hover:not(:disabled) { background: #192f41; }
+#cx-desk button.cx-cols[aria-pressed='true'] {
+  background: #18394a;
+  border-color: #396073;
+}
+#cx-desk button.cx-cols .cx-key::after {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid;
+  opacity: .55;
+}
+#cx-desk button.cx-cols[aria-pressed='true'] .cx-key::after {
+  opacity: 1;
+  background: currentColor;
+  box-shadow: inset 0 0 0 2px #18394a;
+}
+#cx-desk #cx-path-J { border-top-color: #29465a; margin-top: 3px; color: var(--pa); }
+#cx-desk #cx-path-D { color: var(--pb); }
+#pp-joint #cx-edit { min-height: 30px; padding: 4px 9px; }
+#cx-source { color: var(--pa); }
+#cx-actions { display: grid; gap: 5px; max-height: 148px; overflow: auto; }
+#cx-actions > div {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) minmax(0,auto);
+  align-items: baseline;
+  gap: 4px 11px;
+}
+#cx-actions small { text-align: right; }
+#cx-actions time { font-variant-numeric: tabular-nums; }
+#pp-joint .cx-adjust {
+  border-top: 1px solid #2c4659;
+  padding-top: 9px;
+  display: grid;
+  gap: 3px;
+}
+#pp-joint .cx-adjust label {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 500;
+}
+#pp-joint .cx-adjust input:disabled { opacity: .45; cursor: default; }
+#pp-joint label[for='cx-shift'] { margin-top: 5px; }
+#pp-joint .cx-warn, #cx-problem { color: #f8c184; font-size: 12px; }
+#pp-joint .cx-download button, #cx-pair .w-primary { flex: 1; }
+#pp-joint #cx-fit {
+  width: 100%;
+  height: 36px;
+  padding-block: 6px;
+  min-width: 0;
+}
+#pp-joint .cx-fit-label { margin-bottom: -5px; }
+.cx-cohort {
+  display: grid;
+  gap: 6px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: #0b1b2b;
+  border: 1px solid var(--edge);
+}
+#cx-research .cx-errors > div {
+  display: grid;
+  grid-template-columns: minmax(0,1.7fr) repeat(2,minmax(0,1fr));
+  align-items: center;
+  padding: 4px 0;
+  gap: 4px;
+  text-align: right;
+  font-size: 13px;
+}
+#cx-research .cx-errors > div:first-child { color: var(--muted); font-size: 12px; }
+#cx-research .cx-errors span:first-child { text-align: left; }
+#cx-research .cx-errors b:nth-child(2) { color: var(--pa); }
+#cx-research .cx-errors b:last-child { color: var(--pb); }
+#pp-joint details p { margin-block: 8px; }
+#pp-lab #cx-credit { font-size: 11.5px; }
+@media (max-height: 823px), (max-width: 1150px) {
+  #cx-desk { padding: 12px var(--space); gap: 7px; }
+  #cx-desk .cx-card { padding: 6px 10px; min-height: 146px; }
+  #cx-desk .cx-time { --cx-left: 48px; --cx-right: 17px; }
+  #cx-desk .cx-cols { padding-block: 3px; min-height: 25px; }
+  #pp-lab .pp-tabs button { font-size: 11.5px; padding-inline: 2px; }
+}
+@media (max-width: 910px) {
+  #cx-desk { overflow: visible; }
+  #cx-desk .cx-card { flex: none; height: clamp(151px,21dvh,225px); }
+  #pp-joint { border-top: 1px solid var(--edge); padding-top: 14px; }
+  #pp-lab .pp-tabs button { min-height: 35px; }
+  #cx-desk button.cx-cols { min-height: 32px; }
+}
+@media (max-width: 560px) {
+  #pp-lab .pp-tabs button { white-space: normal; padding-inline: 1px; }
+  #cx-desk h3 { font-size: 16px; }
+  #cx-desk .cx-title { flex-wrap: wrap; gap: 6px; }
+  #cx-desk .cx-title .pp-pills button { font-size: 12px; padding-inline: 8px; }
+  #cx-desk .cx-head b { font-size: 13px; }
+  #cx-desk .cx-head > div { font-size: 16px; gap: 7px; }
+  #cx-desk .cx-head strong { font-size: 14px; padding-left: 7px; }
+  #cx-desk .cx-cols { padding-inline: 6px; }
+  #cx-desk .cx-matrix small { font-size: 11px; }
+  #cx-labels { gap: 4px 12px; }
+  #cx-desk .cx-key { gap: 4px; }
+  #cx-desk .cx-key i { width: 11px; }
+  #cx-desk .cx-card { padding-inline: 8px; }
+  #cx-desk .cx-time { --cx-left: 46px; --cx-right: 15px; }
+  #cx-desk .cx-head { gap: 4px; }
+  #cx-desk .cx-card:has(.cx-head > div) { min-height: fit-content; }
+  #pp-joint #cx-fit { font-size: 16px; }
+}
+@media (max-width: 374px) {
+  #pp-lab .pp-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #pp-lab .pp-tabs button { min-height: 29px; }
+  #cx-desk .cx-head svg { display: none; }
+  #cx-desk .cx-cols { font-size: 12px; padding-inline: 4px; }
+  #cx-desk .cx-head b { gap: 4px; }
+  #cx-desk .cx-head > div { font-size: 14px; gap: 6px; }
+  #cx-desk button.cx-cols .cx-key::after { width: 6px; height: 6px; }
+  #cx-actions > div { gap: 4px 6px; }
+}

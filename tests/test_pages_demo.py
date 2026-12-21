@@ -5332,3 +5332,71 @@ def test_organ_closeup_follows_movement_and_distinguishes_bladder_volume_from_sh
     page.keyboard.press("Escape")
     assert page.evaluate(seq + ".minute") == 95
     assert not detail()["shaderErrors"]
+
+
+def test_composition_replays_one_history_then_transfers_only_two_schedules(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    d = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def tap(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    def download(key):
+        with page.expect_download() as capture:
+            tap("roll-cx-" + key)
+        return capture.value.path().read_text()
+
+    initial = page.inner_text("#w-events")
+    page.fill("#w-prompt", "행동 조합 초코파이 두 개 먹고 20분 걷기, 물 250mL, 한시간 뒤 소변")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#cx-graph-0 svg:visible")
+    assert page.inner_text("#w-events") == initial
+    assert "78 g" in page.inner_text("#cx-actions")
+    assert page.get_attribute('[data-cx-ref="M"]', "aria-pressed") == "true"
+    page.select_option("#cx-fit", "apart")
+    assert "18,587" in page.inner_text("#cx-research")
+    page.fill("#cx-size", "150")
+    page.fill("#cx-shift", "20")
+    assert "117 g" in page.inner_text("#cx-actions")
+    assert "09:10" in page.inner_text("#cx-actions")
+    assert "+30분" in page.inner_text("#cx-joint")
+    page.click('[data-cx-mode="gap"]')
+    assert page.locator("#cx-graph-1 rect").count() == 24
+    page.fill("#cx-minute", "25")
+    assert page.inner_text("#cx-read-0") == "Δ 0.00"
+    page.fill("#cx-minute", "35")
+    page.click('[data-cx-ref="A"]')
+    page.click('[data-cx-mode="values"]')
+    assert "09:20" in page.inner_text("#cx-clock")
+    model = json.loads(download("model"))
+    assert len(model["net"]) == 2 and "history" not in model
+    rows = list(csv.DictReader(io.StringIO(download("csv"))))
+    assert len(rows) == 24
+    assert rows[0]["carb_input_g"] == "75"
+    assert all(x["fit"] == "apart" and x["fit_sha256"] == model["source_fit_sha256"] for x in rows)
+    assert float(rows[6]["J_glucose_mg_dl"]) == pytest.approx(106.26, abs=0.01)
+    for w in (390, 320):
+        page.set_viewport_size({"width": w, "height": 690})
+        page.wait_for_function("""() => ['#cx-desk','#pp-joint','#cx-graph-0','#cx-path-A','.pp-tabs'].every(k => {
+          const el=document.querySelector(k), r=el.getBoundingClientRect();
+          return r.width>20 && r.left>=0 && r.right<=innerWidth && el.scrollWidth<=el.clientWidth+1;
+        })""")
+    page.set_viewport_size({"width": 1440, "height": 870})
+    tap("roll-cx-pair")
+    page.wait_for_selector("#w-sequence:visible")
+    assert page.input_value("#w-position") == "80"
+    status = page.evaluate(d)
+    assert not status["shaderErrors"] and not status["sequence"]["playing"]
+    assert status["sequence"]["current"]["posture"] == "walk"
+    assert status["sequence"]["reference"]["posture"] == "walk"
+    page.fill("#w-position", "47")
+    seq = page.evaluate(d + ".sequence")
+    assert seq["current"]["shape"] == "food"
+    assert seq["reference"]["shape"] != "food"

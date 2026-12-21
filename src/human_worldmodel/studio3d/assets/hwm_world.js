@@ -1750,7 +1750,16 @@
       tab(compact.matches ? 'results' : 'entry');
       toast(t('같은 일정 · A 기본 발한 → B 열수지 발한', 'Same schedule · A standard → B heat-based sweat'));
     }
-    function applyFuture({ preview, tick, key, source, climate = false, animateRun = false, mealPair = false }) {
+    function applyFuture({
+      preview,
+      tick,
+      key,
+      source,
+      climate = false,
+      animateRun = false,
+      mealPair = false,
+      composition = false,
+    }) {
       remember();
       Object.assign(st, {
         referencePerson: null,
@@ -1772,21 +1781,34 @@
       if (!st.pair) stage.command('pair');
       if (D.windAt(preview.after, tick)?.u || D.windAt(preview.before, tick)?.u) windView();
       compute();
-      if (animateRun && !st.stride && !st.section && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      if (composition) {
+        command('sequence');
+        setTime(tick);
+      } else if (
+        animateRun &&
+        !st.stride &&
+        !st.section &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches
+      )
         command('stride');
       if (compact.matches && !climate) tab('results');
       toast(
         st.l.at(st.start, preview.at) +
           ' · ' +
-          (mealPair
+          (composition
             ? t(
-                '식사 비교 A와 B를 적용했습니다. 센서 학습 결과는 제외합니다.',
-                'Applied meal schedules A and B. Sensor weights stay local.',
+                '왼쪽은 선택한 행동, 오른쪽은 전체 일정입니다. 전신 수치는 별도로 계산합니다.',
+                'Selected actions left, full schedule right. Body values are simulated separately.',
               )
-            : t(
-                'A 이전 일정 · B 바꾼 일정. 실행 취소로 되돌릴 수 있습니다.',
-                'A original · B edited. Use Undo to restore.',
-              )),
+            : mealPair
+              ? t(
+                  '식사 비교 A와 B를 적용했습니다. 센서 학습 결과는 제외합니다.',
+                  'Applied meal schedules A and B. Sensor weights stay local.',
+                )
+              : t(
+                  'A 이전 일정 · B 바꾼 일정. 실행 취소로 되돌릴 수 있습니다.',
+                  'A original · B edited. Use Undo to restore.',
+                )),
       );
     }
     function applyPathway(patch, compare) {
