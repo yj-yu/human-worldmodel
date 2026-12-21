@@ -27,7 +27,7 @@ ALL = (S, W, s.CARRY, s.BASIC, score.RESET)
 FIXED = ("hold", "fixed", "linear")
 
 
-def baseline(cohort, index, folder, k):
+def baseline(cohort, index, folder, k, *, endpoints=score.END):
     hashes = json.loads((s.HERE / "composition_fits.json").read_bytes())["fits"]["all"][
         "sha256"
     ]
@@ -54,7 +54,7 @@ def baseline(cohort, index, folder, k):
     ):
         raise ValueError("Replay outcomes changed")
     return {
-        key: np.concatenate([v.values[key][:, score.END] for v in rows])
+        key: np.concatenate([v.values[key][:, endpoints] for v in rows])
         for key in FIXED
     }
 
