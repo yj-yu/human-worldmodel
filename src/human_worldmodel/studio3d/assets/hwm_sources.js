@@ -11,6 +11,15 @@
     if (!corrections.has(notice.related)) corrections.set(notice.related, []);
     corrections.get(notice.related).push(notice);
   }
+  // A deposit or a preprint is a different record, often reporting
+  // the same cohort. Only follow explicit curator-provided associations.
+  const companions = new Map();
+  for (const r of items) {
+    if (!r.related || !['dataset', 'preprint'].includes(r.kind)) continue;
+    if (!companions.has(r.related)) companions.set(r.related, new Set([items.indexOf(records.get(r.related))]));
+    companions.get(r.related).add(items.indexOf(r));
+  }
+  const groupOf = (r) => companions.get(r.id) || (r.related && companions.get(r.related));
   const roleOrder = ['compare', 'fit', 'data', 'method', 'context', 'screen', 'correction'];
   const byKey = (r) => (r.id.startsWith('pmid:') ? 'PMID ' + r.id.slice(5) : r.id);
   const cite = (r) => (r.doi && !r.site ? 'DOI ' + r.doi : byKey(r));
@@ -158,8 +167,12 @@
       role = '',
       kind = '',
       showSet = false,
+      group = null,
+      previousPage = 0,
+      from = null,
       page = 0;
-    const matches = () => search(showSet ? { selection: selected } : { query, topic, role, kind });
+    const matches = () =>
+      search(group ? { selection: group } : showSet ? { selection: selected } : { query, topic, role, kind });
     const esc = (v) =>
       String(v).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
     const count = (n) => (l.ko ? n + '건' : n + (n === 1 ? ' record' : ' records'));
@@ -214,6 +227,7 @@
     function row(i) {
       const r = items[i],
         related = corrections.get(r.id);
+      const family = groupOf(r);
       const affects = related?.some((n) => !n.textChecked);
       return `<article class="ws-item" data-source="${i}">
        <div class="ws-role"><span>${t(...topics[r.topic])}</span><b>${t(...roles[r.role])}</b>
@@ -228,6 +242,7 @@
        <small class="ws-author">${r.authors ? esc(displayName(r)) + ' · ' : ''}${r.year} · ${esc(r.venue)}</small>
        <p>${esc(t(r.ko, r.en))}</p>
        ${note(r)}
+       ${family && !group ? `<div class="ws-controls">${sourceBtn('group-' + i, t('관련 논문과 공개 자료 함께 보기', 'Show associated reports and deposits'), icon('group', 14) + t('함께 보기', 'Related records') + ' · ' + family.size)}</div>` : ''}
        <div class="ws-pick-space">${pick(i)}</div>
        ${details(r, i)}
      </article>`;
@@ -261,7 +276,14 @@
       page = Math.min(page, Math.max(0, Math.ceil(n / pageSize) - 1));
       const start = page * pageSize,
         nav = pageNav(n);
-      return `<div class="ws-pagination"><strong role="status">${showSet ? t('선택', 'Selected') : t('검색 결과', 'Results')} · ${count(n)}</strong>${nav}</div>
+      const back = group
+        ? `<div class="ws-relation">
+         ${sourceBtn('return', t('이전 검색 결과', 'Back to search'), icon('left', 14) + t('이전 결과', 'Back'))}
+         <span>${t('관련 논문과 공개 자료', 'Related reports and datasets')}</span>
+         <small>${t('검색 조건과 관계없이 연결된 자료를 표시합니다. 같은 참여자가 여러 기록에 포함될 수 있습니다.', 'This view ignores filters. Several records may describe the same participants.')}</small>
+        </div>`
+        : '';
+      return `${back}<div class="ws-pagination"><strong role="status">${group ? t('연결된 자료', 'Related') : showSet ? t('선택', 'Selected') : t('검색 결과', 'Results')} · ${count(n)}</strong>${nav}</div>
        ${
          n
            ? list
@@ -333,6 +355,7 @@
       else if (el.id === 'w-source-kind') kind = el.value;
       else return;
       showSet = false;
+      group = null;
       page = 0;
       update(dialog);
     }
@@ -360,6 +383,27 @@
       const key = k.slice('study-src-'.length),
         root = dialog.querySelector('#w-sources');
       if (!root) return;
+      if (key.startsWith('group-') || key === 'return') {
+        let focus;
+        if (key === 'return') {
+          if (!group) return;
+          group = null;
+          page = previousPage;
+          focus = 'group-' + from;
+        } else {
+          const i = Number(key.slice(6)),
+            linked = items[i] && groupOf(items[i]);
+          if (!linked || group) return;
+          previousPage = page;
+          from = i;
+          page = 0;
+          group = linked;
+          focus = 'return';
+        }
+        update(dialog, focus);
+        root.querySelector('[data-w="study-src-' + focus + '"]')?.scrollIntoView({ block: 'center' });
+        return;
+      }
       if (key.startsWith('copy-')) {
         copy(Number(key.slice(5)), root);
         return;
@@ -369,8 +413,8 @@
         if (!items[i]) return;
         if (selected.has(i)) selected.delete(i);
         else selected.add(i);
-        if (!showSet) root.querySelector('[data-source="' + i + '"] .ws-pick-space').innerHTML = pick(i);
-        update(dialog, showSet ? 'saved' : key, showSet);
+        if (!showSet || group) root.querySelector('[data-source="' + i + '"] .ws-pick-space').innerHTML = pick(i);
+        update(dialog, showSet && !group ? 'saved' : key, showSet && !group);
         return;
       }
       if (key === 'prev' || key === 'next') {
@@ -384,6 +428,7 @@
         return;
       }
       page = 0;
+      group = null;
       if (key === 'saved') showSet = !showSet;
       else if (key === 'clear') {
         selected.clear();
@@ -406,6 +451,7 @@
       page = 0;
       query = kind = role = '';
       topic = key;
+      group = null;
       showSet = false;
     }
     return { html, init, input, command, file, footer, chooseTopic };

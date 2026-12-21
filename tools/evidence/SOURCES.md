@@ -16,33 +16,34 @@ and the general deposit can have different IDs. They are not independent
 cohorts. Names in prose, URLs with no persistent ID, text embedded in
 images and programmatically assembled identifiers can require manual review.
 
-The current snapshot has 287 records. There are 219 articles, 10 correction
-notices, 6 supplements, 37 datasets, 5 anatomical models, 8 preprints,
+The current snapshot has 300 records. There are 225 articles, 10 correction
+notices, 6 supplements, 43 datasets, 5 anatomical models, 9 preprints,
 one software release and one engineering standard. Survey files use the first collection year
 in the year field. The title identifies the covered period. DataCite
 years refer to the cited release, which can be much later than its article.
 
-- [Europe PMC](https://europepmc.org/RestfulWebService) supplied 217
+- [Europe PMC](https://europepmc.org/RestfulWebService) supplied 222
   MED records including ten notices. We checked the titles, years,
-  PubMed IDs, PMC IDs and DOI associations. The MED feed contained 208
-  abstracts. We retrieved full text for at least 161 records and
+  PubMed IDs, PMC IDs and DOI associations. The MED feed contained 212
+  abstracts. We retrieved full text for at least 162 records and
   inspected relevant protocols, sections, tables, figures and supplements
   for the calculations. Availability of a text is not a claim that every
   line was reviewed. Some entries are contextual or were excluded from
   a comparison. Authors and journals are taken from the publication
   record. A notice can have no named author. The index uses the issue
   year for Faggionato et al. (2027), first published online on 2026-10-30.
-- Europe PMC also provided four PPR records. We read the walking-break
+- Europe PMC also provided five PPR records. We read the walking-break
   preprint's methods and Fig. 1 alongside its deposited workbook.
+  The Isaksen preprint shares its cohort with the 2023 publication and the DataverseNO deposit.
   The other three preprints and the
   Zenodo audit of CGMacros were assessed at the abstract level. They
   identify open questions about meal text, repeated responses, device
   transfer and interpolation. No performance claim from these reports
   is treated as validation of this project.
-- We used [Crossref](https://api.crossref.org/) for twelve additional
+- We used [Crossref](https://api.crossref.org/) for thirteen additional
   articles or conference papers and six supplemental objects. The latter use the parent
   publication's year, title and authors with the original supplement
-  label. [DataCite](https://api.datacite.org/) identified 36 dataset,
+  label. [DataCite](https://api.datacite.org/) identified 42 dataset,
   software, model and preprint records.
 - For the remaining 12 items we checked CDC/NCHS codebooks and the
   public-use mortality guide, two DBCLS releases, ASME V&V 40-2018 and
@@ -51,6 +52,8 @@ years refer to the cited release, which can be much later than its article.
   Its DOI did not resolve on the audit date. We link directly to the
   NCHS guide and check its bytes. It must not be replaced with the
   separate NHANES III identifier.
+
+The viewer groups articles, preprints and their deposits through explicit curator links. A group may cover some of the same participants or a subset of visits. The 300 records are a bibliography. The number of independent cohorts is smaller. Search for `10.18710/KRYLXN` and choose **Related records** to inspect the Isaksen deposit, article and preprint. Use **Back** to restore the search and page. The RIS export uses the related group if nothing is selected.
 
 ## Corrections and limitations
 

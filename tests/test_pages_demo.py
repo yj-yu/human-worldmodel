@@ -2864,6 +2864,19 @@ def test_source_finder_offline_links_corrections_without_recording_search_terms(
     assert page.input_value("#w-source-query") == "수면 혈당"
     assert count() >= 2
     assert "Hsu" in page.inner_text("#w-sources")
+    page.fill("#w-source-query", "10.18710/KRYLXN")
+    assert count() == 1
+    page.locator('[data-w^="study-src-group-"]').first.click()
+    assert count() == 3
+    assert "2023" in page.inner_text(".ws-results")
+    assert "사전 공개본" in page.inner_text(".ws-results")
+    with page.expect_download() as related:
+        click("study-download")
+    group = related.value.path().read_text()
+    assert group.count("ER  -") == 3 and "10.18710/krylxn" in group
+    click("study-src-return")
+    assert page.input_value("#w-source-query") == "10.18710/KRYLXN"
+    assert count() == 1
     page.fill("#w-source-query", "PhenoAge")
     assert count() >= 3
     page.fill("#w-source-query", "PMID:30802240")
