@@ -844,6 +844,8 @@ The drink model is restricted to an explicitly selected liquid. The default mixe
 
 [Can a good glucose prediction hide an inaccurate appearance rate?](TRANSIT.md) compares three ways to learn a mass-conserving delay model on the crossover. A separate cohort tests glucose at 30 and 120 minutes.
 
+[When one glucose measurement changes two forecasts](GLUCOSE_UPDATE.md) evaluates updates to a distribution of transport states. It compares future glucose and tracer-derived appearance after one or two readings and checks deliberate mismatches between people.
+
 [What reaches a timed urine collection?](COLLECTION.md) checks the frozen model against four additional studies, including two tracer experiments. It separates total glucose mass, sample volume and concentration and derives a bound for glucose paths below threshold.
 
 ### Gastric volume and motion on MRI

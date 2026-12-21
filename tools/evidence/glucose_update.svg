@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1136" height="730" viewBox="0 0 1136 730" role="img" aria-labelledby="title desc">
+<title id="title">What changed after one or two glucose readings?</title>
+<desc id="desc">Each bar shows the change in mean absolute error. After the 30-minute observation, the early glucose error decreases while early appearance error increases. The second observation helps later glucose forecasts.</desc>
+<rect width="1136" height="730" rx="15" fill="#fafcfd"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="34" y="42" font-size="27" font-weight="700" fill="#112f43" text-anchor="start">A glucose reading changes two forecasts</text>
+<text x="34" y="74" font-size="16" font-weight="400" fill="#526979" text-anchor="start">Change in mean absolute error  ·  Bath crossover  ·  12 held-out participants, 36 visits</text>
+<text x="848" y="42" font-size="15" font-weight="700" fill="#b64722" text-anchor="start">↑ Higher error</text>
+<text x="983" y="42" font-size="15" font-weight="700" fill="#04796c" text-anchor="start">↓ Lower error</text>
+<path d="M34 97L1102 97" stroke="#d6e3e9" fill="none"/>
+<text x="34" y="131" font-size="19" font-weight="650" fill="#112f43" text-anchor="start">First reading at 30 min, compared with no update</text>
+<text x="40" y="166" font-size="16" font-weight="600" fill="#112f43" text-anchor="start">Plasma change  ·  mg/dL</text>
+<text x="540" y="166" font-size="16" font-weight="600" fill="#04796c" text-anchor="end">Mean   -0.82</text>
+<text x="94" y="336" font-size="14" font-weight="400" fill="#526979" text-anchor="end">-12</text>
+<path d="M105 331L543 331" stroke="#d6e3e9" fill="none"/>
+<text x="94" y="268" font-size="14" font-weight="400" fill="#526979" text-anchor="end">0</text>
+<path d="M105 263L543 263" stroke="#112f43" fill="none"/>
+<text x="94" y="200" font-size="14" font-weight="400" fill="#526979" text-anchor="end">+12</text>
+<path d="M105 195L543 195" stroke="#d6e3e9" fill="none"/>
+<rect x="115.0" y="263.00" width="24" height="42.08" fill="#04796c" rx="1.5"/>
+<text x="127.0" y="352" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">40</text>
+<rect x="164.0" y="263.00" width="24" height="17.53" fill="#04796c" rx="1.5"/>
+<text x="176.0" y="352" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">50</text>
+<rect x="213.0" y="263.00" width="24" height="9.47" fill="#04796c" rx="1.5"/>
+<text x="225.0" y="352" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">60</text>
+<rect x="262.0" y="263.00" width="24" height="2.33" fill="#04796c" rx="1.5"/>
+<text x="274.0" y="352" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">70</text>
+<rect x="311.0" y="259.14" width="24" height="3.86" fill="#b64722" rx="1.5"/>
+<text x="323.0" y="352" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">80</text>
+<rect x="360.0" y="258.22" width="24" height="4.78" fill="#b64722" rx="1.5"/>
+<text x="372.0" y="352" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">90</text>
+<rect x="409.0" y="256.09" width="24" height="6.91" fill="#b64722" rx="1.5"/>
+<text x="421.0" y="352" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">100</text>
+<rect x="458.0" y="255.68" width="24" height="7.32" fill="#b64722" rx="1.5"/>
+<text x="470.0" y="352" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">110</text>
+<rect x="507.0" y="256.03" width="24" height="6.97" fill="#b64722" rx="1.5"/>
+<text x="519.0" y="352" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">120</text>
+<text x="585" y="166" font-size="16" font-weight="600" fill="#112f43" text-anchor="start">Appearance rate  ·  g/min</text>
+<text x="1085" y="166" font-size="16" font-weight="600" fill="#b64722" text-anchor="end">Mean   +0.0101</text>
+<text x="639" y="336" font-size="14" font-weight="400" fill="#526979" text-anchor="end">-0.02</text>
+<path d="M650 331L1088 331" stroke="#d6e3e9" fill="none"/>
+<text x="639" y="268" font-size="14" font-weight="400" fill="#526979" text-anchor="end">0</text>
+<path d="M650 263L1088 263" stroke="#112f43" fill="none"/>
+<text x="639" y="200" font-size="14" font-weight="400" fill="#526979" text-anchor="end">+0.02</text>
+<path d="M650 195L1088 195" stroke="#d6e3e9" fill="none"/>
+<rect x="660.0" y="221.10" width="24" height="41.90" fill="#b64722" rx="1.5"/>
+<text x="672.0" y="352" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">40</text>
+<rect x="709.0" y="200.88" width="24" height="62.12" fill="#b64722" rx="1.5"/>
+<text x="721.0" y="352" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">50</text>
+<rect x="758.0" y="200.38" width="24" height="62.62" fill="#b64722" rx="1.5"/>
+<text x="770.0" y="352" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">60</text>
+<rect x="807.0" y="211.40" width="24" height="51.60" fill="#b64722" rx="1.5"/>
+<text x="819.0" y="352" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">70</text>
+<rect x="856.0" y="221.70" width="24" height="41.30" fill="#b64722" rx="1.5"/>
+<text x="868.0" y="352" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">80</text>
+<rect x="905.0" y="232.58" width="24" height="30.42" fill="#b64722" rx="1.5"/>
+<text x="917.0" y="352" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">90</text>
+<rect x="954.0" y="247.73" width="24" height="15.27" fill="#b64722" rx="1.5"/>
+<text x="966.0" y="352" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">100</text>
+<rect x="1003.0" y="257.81" width="24" height="5.19" fill="#b64722" rx="1.5"/>
+<text x="1015.0" y="352" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">110</text>
+<rect x="1052.0" y="263.00" width="24" height="0.64" fill="#04796c" rx="1.5"/>
+<text x="1064.0" y="352" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">120</text>
+<path d="M34 371L1102 371" stroke="#d6e3e9" fill="none"/>
+<text x="34" y="404" font-size="19" font-weight="650" fill="#112f43" text-anchor="start">Second reading at 60 min, compared with the first update</text>
+<text x="40" y="439" font-size="16" font-weight="600" fill="#112f43" text-anchor="start">Plasma change  ·  mg/dL</text>
+<text x="540" y="439" font-size="16" font-weight="600" fill="#04796c" text-anchor="end">Mean   -4.48</text>
+<text x="94" y="609" font-size="14" font-weight="400" fill="#526979" text-anchor="end">-12</text>
+<path d="M105 604L543 604" stroke="#d6e3e9" fill="none"/>
+<text x="94" y="541" font-size="14" font-weight="400" fill="#526979" text-anchor="end">0</text>
+<path d="M105 536L543 536" stroke="#112f43" fill="none"/>
+<text x="94" y="473" font-size="14" font-weight="400" fill="#526979" text-anchor="end">+12</text>
+<path d="M105 468L543 468" stroke="#d6e3e9" fill="none"/>
+<rect x="262.0" y="536.00" width="24" height="64.47" fill="#04796c" rx="1.5"/>
+<text x="274.0" y="625" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">70</text>
+<rect x="311.0" y="536.00" width="24" height="45.88" fill="#04796c" rx="1.5"/>
+<text x="323.0" y="625" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">80</text>
+<rect x="360.0" y="536.00" width="24" height="29.30" fill="#04796c" rx="1.5"/>
+<text x="372.0" y="625" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">90</text>
+<rect x="409.0" y="536.00" width="24" height="6.85" fill="#04796c" rx="1.5"/>
+<text x="421.0" y="625" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">100</text>
+<rect x="458.0" y="536.00" width="24" height="9.37" fill="#04796c" rx="1.5"/>
+<text x="470.0" y="625" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">110</text>
+<rect x="507.0" y="532.60" width="24" height="3.40" fill="#b64722" rx="1.5"/>
+<text x="519.0" y="625" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">120</text>
+<text x="585" y="439" font-size="16" font-weight="600" fill="#112f43" text-anchor="start">Appearance rate  ·  g/min</text>
+<text x="1085" y="439" font-size="16" font-weight="600" fill="#04796c" text-anchor="end">Mean   -0.0031</text>
+<text x="639" y="609" font-size="14" font-weight="400" fill="#526979" text-anchor="end">-0.02</text>
+<path d="M650 604L1088 604" stroke="#d6e3e9" fill="none"/>
+<text x="639" y="541" font-size="14" font-weight="400" fill="#526979" text-anchor="end">0</text>
+<path d="M650 536L1088 536" stroke="#112f43" fill="none"/>
+<text x="639" y="473" font-size="14" font-weight="400" fill="#526979" text-anchor="end">+0.02</text>
+<path d="M650 468L1088 468" stroke="#d6e3e9" fill="none"/>
+<rect x="807.0" y="536.00" width="24" height="26.49" fill="#04796c" rx="1.5"/>
+<text x="819.0" y="625" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">70</text>
+<rect x="856.0" y="536.00" width="24" height="16.40" fill="#04796c" rx="1.5"/>
+<text x="868.0" y="625" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">80</text>
+<rect x="905.0" y="536.00" width="24" height="1.37" fill="#04796c" rx="1.5"/>
+<text x="917.0" y="625" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">90</text>
+<rect x="954.0" y="535.92" width="24" height="0.08" fill="#b64722" rx="1.5"/>
+<text x="966.0" y="625" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">100</text>
+<rect x="1003.0" y="536.00" width="24" height="7.65" fill="#04796c" rx="1.5"/>
+<text x="1015.0" y="625" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">110</text>
+<rect x="1052.0" y="536.00" width="24" height="11.09" fill="#04796c" rx="1.5"/>
+<text x="1064.0" y="625" font-size="14" font-weight="400" fill="#526979" text-anchor="middle">120</text>
+<text x="567" y="668" font-size="15" font-weight="600" fill="#112f43" text-anchor="middle">Minutes after the first sip of the 75 g drink</text>
+<text x="567" y="701" font-size="15" font-weight="400" fill="#526979" text-anchor="middle">Only future times are scored. Each row uses a different reference forecast and time window.</text>
+</g></svg>
