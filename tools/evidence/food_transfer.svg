@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 882" width="1120" height="882" role="img" aria-labelledby="ftTitle ftDesc">
+<title id="ftTitle">Does a nutrition label help predict differences between unfamiliar foods?</title>
+<desc id="ftDesc">Extra label information helped when the test foods appeared in other people. The advantage was absent when both foods were held out. Removing one recipe changed results. A secondary analysis fixes training size at five food types.</desc>
+<rect width="1120" height="882" rx="14" fill="#fafcfe"/><g font-family="DejaVu Sans, sans-serif">
+<text x="34.00" y="45" fill="#142d41" font-size="28" font-weight="700" text-anchor="start">Can a model compare two foods it has never seen?</text>
+<text x="34.00" y="76" fill="#52697c" font-size="16" font-weight="400" text-anchor="start">Error for the difference in glucose changes   ·   Label minus available carbohydrate   ·   mg/dL</text>
+<path d="M34.00 99L1086.00 99" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="34.00" y="136" fill="#142d41" font-size="20" font-weight="700" text-anchor="start">A    Predicting two responses in a new participant</text>
+<text x="34.00" y="166" fill="#52697c" font-size="15" font-weight="400" text-anchor="start">Negative values favor adding fat, protein, fiber ratio and sugars. Each person has equal weight.</text>
+<path d="M272.00 213L272.00 328" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="272.00" y="202" fill="#52697c" font-size="14" font-weight="500" text-anchor="middle">−3</text>
+<path d="M360.00 213L360.00 328" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="360.00" y="202" fill="#52697c" font-size="14" font-weight="500" text-anchor="middle">−2</text>
+<path d="M448.00 213L448.00 328" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="448.00" y="202" fill="#52697c" font-size="14" font-weight="500" text-anchor="middle">−1</text>
+<path d="M536.00 213L536.00 328" fill="none" stroke="#52697c" stroke-width="1.6"/>
+<text x="536.00" y="202" fill="#52697c" font-size="14" font-weight="500" text-anchor="middle">0</text>
+<path d="M624.00 213L624.00 328" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="624.00" y="202" fill="#52697c" font-size="14" font-weight="500" text-anchor="middle">1</text>
+<path d="M712.00 213L712.00 328" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="712.00" y="202" fill="#52697c" font-size="14" font-weight="500" text-anchor="middle">2</text>
+<path d="M800.00 213L800.00 328" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="800.00" y="202" fill="#52697c" font-size="14" font-weight="500" text-anchor="middle">3</text>
+<text x="1083.00" y="202" fill="#52697c" font-size="14" font-weight="600" text-anchor="end">Change   [interval]</text>
+<text x="36.00" y="238" fill="#142d41" font-size="15" font-weight="600" text-anchor="start">Both foods held out¹</text>
+<path d="M515.08 233L632.53 233" fill="none" stroke="#ac4612" stroke-width="2.2"/>
+<path d="M515.08 227L515.08 239" fill="none" stroke="#ac4612" stroke-width="1.8"/>
+<path d="M632.53 227L632.53 239" fill="none" stroke="#ac4612" stroke-width="1.8"/>
+<circle cx="572.47" cy="233" r="6" fill="#ac4612"/>
+<text x="1083.00" y="238" fill="#ac4612" font-size="15" font-weight="600" text-anchor="end">+0.41   [−0.24, +1.10]</text>
+<text x="36.00" y="277" fill="#142d41" font-size="15" font-weight="600" text-anchor="start">Both foods in training</text>
+<path d="M329.66 272L489.53 272" fill="none" stroke="#007267" stroke-width="2.2"/>
+<path d="M329.66 266L329.66 278" fill="none" stroke="#007267" stroke-width="1.8"/>
+<path d="M489.53 266L489.53 278" fill="none" stroke="#007267" stroke-width="1.8"/>
+<circle cx="410.23" cy="272" r="6" fill="#007267"/>
+<text x="1083.00" y="277" fill="#007267" font-size="15" font-weight="600" text-anchor="end">−1.43   [−2.34, −0.53]</text>
+<text x="36.00" y="316" fill="#142d41" font-size="15" font-weight="600" text-anchor="start">Hall breakfasts</text>
+<path d="M467.76 311L627.09 311" fill="none" stroke="#7550ae" stroke-width="2.2"/>
+<path d="M467.76 305L467.76 317" fill="none" stroke="#7550ae" stroke-width="1.8"/>
+<path d="M627.09 305L627.09 317" fill="none" stroke="#7550ae" stroke-width="1.8"/>
+<circle cx="547.90" cy="311" r="6" fill="#7550ae"/>
+<text x="1083.00" y="316" fill="#7550ae" font-size="15" font-weight="600" text-anchor="end">+0.14   [−0.78, +1.04]</text>
+<text x="34.00" y="358" fill="#52697c" font-size="14" font-weight="400" text-anchor="start">¹ Primary test, 36 people, 278 pairs. The Hall release contributes 16 people and 24 pairs, with frozen Wu weights.</text>
+<path d="M34.00 380L1086.00 380" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="34.00" y="417" fill="#142d41" font-size="20" font-weight="700" text-anchor="start">B    Fix the number of training foods at five</text>
+<text x="34.00" y="447" fill="#52697c" font-size="15" font-weight="400" text-anchor="start">Post hoc check on the same Wu pairs. We averaged errors over every eligible training subset.</text>
+<path d="M272.00 493L272.00 610" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="272.00" y="482" fill="#52697c" font-size="14" font-weight="500" text-anchor="middle">−3</text>
+<path d="M360.00 493L360.00 610" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="360.00" y="482" fill="#52697c" font-size="14" font-weight="500" text-anchor="middle">−2</text>
+<path d="M448.00 493L448.00 610" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="448.00" y="482" fill="#52697c" font-size="14" font-weight="500" text-anchor="middle">−1</text>
+<path d="M536.00 493L536.00 610" fill="none" stroke="#52697c" stroke-width="1.6"/>
+<text x="536.00" y="482" fill="#52697c" font-size="14" font-weight="500" text-anchor="middle">0</text>
+<path d="M624.00 493L624.00 610" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="624.00" y="482" fill="#52697c" font-size="14" font-weight="500" text-anchor="middle">1</text>
+<path d="M712.00 493L712.00 610" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="712.00" y="482" fill="#52697c" font-size="14" font-weight="500" text-anchor="middle">2</text>
+<path d="M800.00 493L800.00 610" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="800.00" y="482" fill="#52697c" font-size="14" font-weight="500" text-anchor="middle">3</text>
+<text x="1083.00" y="482" fill="#52697c" font-size="14" font-weight="600" text-anchor="end">Change   [interval]</text>
+<text x="36.00" y="519" fill="#142d41" font-size="15" font-weight="600" text-anchor="start">Neither test food</text>
+<path d="M515.08 514L632.53 514" fill="none" stroke="#ac4612" stroke-width="2.2"/>
+<path d="M515.08 508L515.08 520" fill="none" stroke="#ac4612" stroke-width="1.8"/>
+<path d="M632.53 508L632.53 520" fill="none" stroke="#ac4612" stroke-width="1.8"/>
+<circle cx="572.47" cy="514" r="6" fill="#ac4612"/>
+<text x="1083.00" y="519" fill="#ac4612" font-size="15" font-weight="600" text-anchor="end">+0.41   [−0.24, +1.10]</text>
+<text x="36.00" y="558" fill="#142d41" font-size="15" font-weight="600" text-anchor="start">One test food</text>
+<path d="M437.05 553L555.24 553" fill="none" stroke="#7550ae" stroke-width="2.2"/>
+<path d="M437.05 547L437.05 559" fill="none" stroke="#7550ae" stroke-width="1.8"/>
+<path d="M555.24 547L555.24 559" fill="none" stroke="#7550ae" stroke-width="1.8"/>
+<circle cx="495.45" cy="553" r="6" fill="#7550ae"/>
+<text x="1083.00" y="558" fill="#7550ae" font-size="15" font-weight="600" text-anchor="end">−0.46   [−1.12, +0.22]</text>
+<text x="36.00" y="597" fill="#142d41" font-size="15" font-weight="600" text-anchor="start">Both test foods</text>
+<path d="M314.60 592L487.76 592" fill="none" stroke="#007267" stroke-width="2.2"/>
+<path d="M314.60 586L314.60 598" fill="none" stroke="#007267" stroke-width="1.8"/>
+<path d="M487.76 586L487.76 598" fill="none" stroke="#007267" stroke-width="1.8"/>
+<circle cx="401.80" cy="592" r="6" fill="#007267"/>
+<text x="1083.00" y="597" fill="#007267" font-size="15" font-weight="600" text-anchor="end">−1.53   [−2.52, −0.55]</text>
+<path d="M34.00 632L1086.00 632" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="34.00" y="668" fill="#142d41" font-size="20" font-weight="700" text-anchor="start">C    Repeat the primary test after deleting one food throughout</text>
+<text x="34.00" y="697" fill="#52697c" font-size="15" font-weight="400" text-anchor="start">Four foods left for fitting. Excluding bread or berries shifts the estimate in opposite directions.</text>
+<text x="115.00" y="736" fill="#142d41" font-size="15" font-weight="600" text-anchor="middle">Beans</text>
+<path d="M49.00 768L181.00 768" fill="none" stroke="#dbe5ec" stroke-width="3"/>
+<path d="M115.00 762L115.00 774" fill="none" stroke="#52697c" stroke-width="1.5"/>
+<path d="M115.00 768L121.40 768" fill="none" stroke="#ac4612" stroke-width="3"/>
+<circle cx="121.40" cy="768" r="5.4" fill="#ac4612"/>
+<text x="115.00" y="802" fill="#ac4612" font-size="16" font-weight="700" text-anchor="middle">+0.16</text>
+<text x="263.00" y="736" fill="#142d41" font-size="15" font-weight="600" text-anchor="middle">Berries</text>
+<path d="M197.00 768L329.00 768" fill="none" stroke="#dbe5ec" stroke-width="3"/>
+<path d="M263.00 762L263.00 774" fill="none" stroke="#52697c" stroke-width="1.5"/>
+<path d="M263.00 768L321.44 768" fill="none" stroke="#ac4612" stroke-width="3"/>
+<circle cx="321.44" cy="768" r="5.4" fill="#ac4612"/>
+<text x="263.00" y="802" fill="#ac4612" font-size="16" font-weight="700" text-anchor="middle">+1.50</text>
+<text x="411.00" y="736" fill="#142d41" font-size="15" font-weight="600" text-anchor="middle">Bread</text>
+<path d="M345.00 768L477.00 768" fill="none" stroke="#dbe5ec" stroke-width="3"/>
+<path d="M411.00 762L411.00 774" fill="none" stroke="#52697c" stroke-width="1.5"/>
+<path d="M411.00 768L382.38 768" fill="none" stroke="#007267" stroke-width="3"/>
+<circle cx="382.38" cy="768" r="5.4" fill="#007267"/>
+<text x="411.00" y="802" fill="#007267" font-size="16" font-weight="700" text-anchor="middle">−0.73</text>
+<text x="559.00" y="736" fill="#142d41" font-size="15" font-weight="600" text-anchor="middle">Grapes</text>
+<path d="M493.00 768L625.00 768" fill="none" stroke="#dbe5ec" stroke-width="3"/>
+<path d="M559.00 762L559.00 774" fill="none" stroke="#52697c" stroke-width="1.5"/>
+<path d="M559.00 768L613.55 768" fill="none" stroke="#ac4612" stroke-width="3"/>
+<circle cx="613.55" cy="768" r="5.4" fill="#ac4612"/>
+<text x="559.00" y="802" fill="#ac4612" font-size="16" font-weight="700" text-anchor="middle">+1.40</text>
+<text x="707.00" y="736" fill="#142d41" font-size="15" font-weight="600" text-anchor="middle">Pasta</text>
+<path d="M641.00 768L773.00 768" fill="none" stroke="#dbe5ec" stroke-width="3"/>
+<path d="M707.00 762L707.00 774" fill="none" stroke="#52697c" stroke-width="1.5"/>
+<path d="M707.00 768L699.62 768" fill="none" stroke="#007267" stroke-width="3"/>
+<circle cx="699.62" cy="768" r="5.4" fill="#007267"/>
+<text x="707.00" y="802" fill="#007267" font-size="16" font-weight="700" text-anchor="middle">−0.19</text>
+<text x="855.00" y="736" fill="#142d41" font-size="15" font-weight="600" text-anchor="middle">Potatoes</text>
+<path d="M789.00 768L921.00 768" fill="none" stroke="#dbe5ec" stroke-width="3"/>
+<path d="M855.00 762L855.00 774" fill="none" stroke="#52697c" stroke-width="1.5"/>
+<path d="M855.00 768L850.88 768" fill="none" stroke="#007267" stroke-width="3"/>
+<circle cx="850.88" cy="768" r="5.4" fill="#007267"/>
+<text x="855.00" y="802" fill="#007267" font-size="16" font-weight="700" text-anchor="middle">−0.11</text>
+<text x="1003.00" y="736" fill="#142d41" font-size="15" font-weight="600" text-anchor="middle">Rice</text>
+<path d="M937.00 768L1069.00 768" fill="none" stroke="#dbe5ec" stroke-width="3"/>
+<path d="M1003.00 762L1003.00 774" fill="none" stroke="#52697c" stroke-width="1.5"/>
+<path d="M1003.00 768L1027.95 768" fill="none" stroke="#ac4612" stroke-width="3"/>
+<circle cx="1027.95" cy="768" r="5.4" fill="#ac4612"/>
+<text x="1003.00" y="802" fill="#ac4612" font-size="16" font-weight="700" text-anchor="middle">+0.64</text>
+<path d="M34.00 823L1086.00 823" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="34.00" y="855" fill="#52697c" font-size="14" font-weight="400" text-anchor="start">Bars in A and B show the middle 95% of participant resamples with fixed fits. The seven recipes are held fixed.</text>
+</g></svg>
