@@ -165,3 +165,51 @@ def test_invalid_actions_and_unknown_history():
         m.drift([60] * 23 + [np.nan], 0)
     with pytest.raises(ValueError):
         m.schedule(sample(1).items, "reported", None)
+
+
+def test_aggregating_errors_weights_people_then_starts_then_available_bins():
+    from tools.evidence import intake_score as score
+
+    ok = np.ones((4, 8), dtype=bool)
+    ok[0, 1:] = False
+    ok[3] = False
+    w = score.weights(np.array([2, 7, 2, 7]), ok)
+    np.testing.assert_allclose(w.sum(1), [0.5, 1, 0.5, 0])
+    assert w[0, 0] == 0.5 and w[1, 0] == 0.125
+
+
+def test_later_or_earlier_delivery_uses_same_amount_with_different_information():
+    x = sample(2)
+    y = replace(
+        x,
+        items=x.items
+        + (m.Intake(59.9, 15, (23, 1, 1)), m.Intake(61.5, 15, (15, 0, 8))),
+    )
+    assert y.later_ten and y.second == 59.9
+    for name in ("merged", "spread", "midpoint", "timed"):
+        grams = np.sum([a.grams for a in y.actions(name)], axis=0)
+        np.testing.assert_array_equal(grams, [90, 12, 19])
+    np.testing.assert_array_equal(y.design()[:11], y.design("first")[:11])
+    assert np.any(y.design()[:11] != y.design("merged")[:11])
+    assert y.actions("first") == x.items
+
+
+def test_sufficient_statistic_estimates_match_augmented_least_squares():
+    from tools.evidence import intake_check as check
+    from tools.evidence import intake_score as score
+
+    singles = [sample(i, i) for i in range(16)] + [sample(0, 3)]
+    train = fit.training(singles)
+    matrices = check.matrices(singles)
+    np.testing.assert_allclose(check.solve(matrices), train.solve(), atol=2e-12)
+    seq = [
+        replace(e, items=e.items + (m.Intake(40.125, 15, (22, 3, 5)),)) for e in singles
+    ]
+    v = score.Evaluation.make(seq, m.MODES, train, False)
+    for state, items in zip(seq, v.designs["timed"], strict=True):
+        np.testing.assert_allclose(
+            items, check.independent(state, "timed"), rtol=0, atol=2e-12
+        )
+    r = score.interval(train, v, False, reps=43)
+    assert r["refits"] == 43 and r["percentile95"][0] < r["percentile95"][1]
+    assert r == score.interval(train, v, False, reps=43)
