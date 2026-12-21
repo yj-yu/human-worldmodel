@@ -148,3 +148,89 @@ def test_watch_fits_the_reference_mesh_and_does_not_deform_the_arm():
     """,
         mesh=True,
     )
+
+
+def test_private_wrist_clock_compares_future_meals_and_resists_stale_updates():
+    node(r"""
+    need('wrist_session');
+    const fake=(history,logs,options)=>{
+      const o=M.encode(history,logs,options);
+      let mass=0;
+      return {...o,values:o.features.slice(12).map(x=>[110+(mass+=x[13]),75,32,.82]),clipped:o.features.slice(12).map(()=>Array(4).fill(false))};
+    };
+    const before=JSON.stringify(run.events);
+    const s=S.WristSession.create(run,45,fake,P.parse);
+    const a=await s.prompt('피부 온도 33.2 혈당 105 초코파이 한 상자 먹고 한 시간 뒤 소변');
+    assert.equal(a.a.values[0][0],113);
+    assert.equal(a.b.values[0][0],110);
+    assert.equal(a.a.count[0],12);
+    assert.equal(a.a.count[1],12);
+    assert.equal(a.log.limits.length,2);
+    assert.equal(a.other.limits.length,0);
+    assert.equal(a.log.outside,1);
+    assert.deepEqual(a.log.items.slice(0,12),a.other.items.slice(0,12));
+    assert.deepEqual(a.a.chosen,a.b.chosen);
+    assert(a.history.every(row=>row[2]===33.2));
+    assert.equal(s.csv().trim().split('\r\n')[2].split(',').at(-1),'0');
+    for(const v of [100,140,200])assert(s.configure({portion:v}).identical);
+    for(const v of [-1,.1,201,Infinity])assert.throws(()=>s.configure({portion:v}));
+    assert.equal(s.configure({portion:10}).b.values[0][0],110+Math.fround(.6));
+    s.meal(0,null);
+    const b=s.meal(3,[48,11,9]);
+    assert.deepEqual(b.a.values.slice(0,3),b.b.values.slice(0,3));
+    assert.notEqual(b.a.values[3][0],b.b.values[3][0]);
+    assert.equal(JSON.stringify(run.events),before);
+    s.edit(3,2,null);
+    assert.equal(s.state().a.count[2],11);
+    s.edit(11,2,32.9,true);
+    assert(s.state().history.every(row=>row[2]===32.9));
+    const x=s.configure({mode:'gap',policy:{gap:11}});
+    assert.equal(x.a.count[1],1);
+    assert.throws(()=>s.edit(0,1,null),/pulse/);
+    assert.equal(s.state(),x);
+    assert.throws(()=>s.edit(0,2,95),/bounds/);
+    let pending;
+    const file={size:292,text:()=>new Promise(resolve=>pending=resolve)};
+    const task=s.load(file);
+    s.reset();
+    pending(W.template());
+    assert.equal(await task,null);
+    const txt=W.template().replace(/\r\n0,,,,\r\n/,'\r\n0,,71,,\r\n');
+    const y=await s.load({size:txt.length,text:async()=>txt});
+    assert.equal(y.source,'csv');
+    assert.deepEqual(y.events,[]);
+    assert.equal(y.held,0);
+    assert.equal(y.policy.gap,0);
+    assert.equal(y.a.count[2],0);
+    assert(!y.assumed.some(Boolean));
+    assert.throws(()=>s.configure({mode:'gap'}),/pulse/);
+    assert.equal(s.state(),y);
+    const z=await s.prompt('초코파이 두 개');
+    assert(z.log.meals.every(e=>e.minute>=0));
+    assert.equal(z.history[3][2],null);
+    const late=s.load(file);
+    s.dispose();
+    pending('bad');
+    assert.equal(await late,null);
+    assert.equal(s.state(),null);
+    assert.equal(JSON.stringify(run.events),before);
+    """)
+
+
+def test_wrist_ignores_language_proposals_after_edits():
+    node(r"""
+    need('wrist_session');
+    let finish;
+    const fake=(history,logs,policy)=>({...M.encode(history,logs,policy),values:[]});
+    const analyze=(s,o)=>new Promise(resolve=>finish=()=>resolve(P.parse(s,o)));
+    const s=S.WristSession.create(run,45,fake,analyze);
+    const task=s.prompt('맥박 85 초코파이 두 개');
+    assert.equal(typeof finish,'function');
+    const v=s.edit(4,1,69);
+    finish();
+    assert.equal(await task,null);
+    assert.equal(s.state(),v);
+    assert.equal(s.state().history[4][1],69);
+    assert.equal(s.state().log.meals.length,1);
+    s.dispose();
+    """)
