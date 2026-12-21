@@ -1,0 +1,6271 @@
+{
+  "counts": {
+    "another_food": 1,
+    "breakfasts": 416,
+    "files": 45,
+    "incomplete": 63,
+    "issued": 233,
+    "issued_A": 59,
+    "issued_B": 57,
+    "issued_C": 62,
+    "issued_D": 55,
+    "issued_people": 33,
+    "no_consumption_column": 2,
+    "other_recipe": 78,
+    "people_A": 32,
+    "people_B": 32,
+    "people_C": 32,
+    "people_D": 33,
+    "prefix_grid": 4,
+    "scored": 230,
+    "scored_A": 58,
+    "scored_B": 55,
+    "scored_C": 62,
+    "scored_D": 55,
+    "scored_people": 33,
+    "sensor_coverage": 37,
+    "target_grid": 3,
+    "target_missing": 0
+  },
+  "estimates": {
+    "both": {
+      "D": {
+        "device": {
+          "dd": {
+            "difference": {
+              "mae": {
+                "exchanged": 47.35236408,
+                "hold": 42.409375,
+                "midpoint": 42.16026008,
+                "now": 37.26188649,
+                "omit": 42.33702459,
+                "reported": 37.59807479
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -9.7542893,
+                  "improved": 25,
+                  "lower": -14.88136358,
+                  "omit_one": [
+                    -10.79334397,
+                    -9.33783391
+                  ],
+                  "tied": 0,
+                  "upper": -4.04313422
+                },
+                "hold": {
+                  "change": -4.81130021,
+                  "improved": 21,
+                  "lower": -9.07586464,
+                  "omit_one": [
+                    -5.63612743,
+                    -3.87191795
+                  ],
+                  "tied": 0,
+                  "upper": -0.48817025
+                },
+                "midpoint": {
+                  "change": -4.56218529,
+                  "improved": 25,
+                  "lower": -7.25172856,
+                  "omit_one": [
+                    -5.07867971,
+                    -4.34313649
+                  ],
+                  "tied": 0,
+                  "upper": -1.62894331
+                },
+                "now": {
+                  "change": 0.3361883,
+                  "improved": 9,
+                  "lower": 0.10852745,
+                  "omit_one": [
+                    0.28691101,
+                    0.38426857
+                  ],
+                  "tied": 0,
+                  "upper": 0.56140402
+                },
+                "omit": {
+                  "change": -4.7389498,
+                  "improved": 25,
+                  "lower": -7.47421288,
+                  "omit_one": [
+                    -5.36919371,
+                    -4.42042374
+                  ],
+                  "tied": 0,
+                  "upper": -1.73108291
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 71.41382957,
+                "hold": 59.4296875,
+                "midpoint": 71.75093618,
+                "now": 70.33497635,
+                "omit": 78.4110043,
+                "reported": 72.23656973
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": 0.82274015,
+                  "improved": 13,
+                  "lower": -0.1324951,
+                  "omit_one": [
+                    0.49138864,
+                    0.98698668
+                  ],
+                  "tied": 0,
+                  "upper": 2.00744937
+                },
+                "hold": {
+                  "change": 12.80688223,
+                  "improved": 12,
+                  "lower": 6.09110532,
+                  "omit_one": [
+                    11.39299783,
+                    13.63497988
+                  ],
+                  "tied": 0,
+                  "upper": 20.02988444
+                },
+                "midpoint": {
+                  "change": 0.48563355,
+                  "improved": 13,
+                  "lower": 0.02428186,
+                  "omit_one": [
+                    0.31663558,
+                    0.53000143
+                  ],
+                  "tied": 0,
+                  "upper": 1.07850961
+                },
+                "now": {
+                  "change": 1.90159337,
+                  "improved": 2,
+                  "lower": 1.56174712,
+                  "omit_one": [
+                    1.87506454,
+                    1.98155284
+                  ],
+                  "tied": 0,
+                  "upper": 2.19275102
+                },
+                "omit": {
+                  "change": -6.17443457,
+                  "improved": 30,
+                  "lower": -7.58809343,
+                  "omit_one": [
+                    -6.55682908,
+                    -5.99931108
+                  ],
+                  "tied": 0,
+                  "upper": -4.58976609
+                }
+              }
+            }
+          },
+          "dl": {
+            "difference": {
+              "mae": {
+                "exchanged": 47.38106307,
+                "hold": 38.678125,
+                "midpoint": 38.99182573,
+                "now": 32.28922944,
+                "omit": 38.96255895,
+                "reported": 32.56925064
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -14.81181243,
+                  "improved": 30,
+                  "lower": -17.62070262,
+                  "omit_one": [
+                    -15.8037819,
+                    -14.55850295
+                  ],
+                  "tied": 0,
+                  "upper": -11.56239869
+                },
+                "hold": {
+                  "change": -6.10887436,
+                  "improved": 21,
+                  "lower": -10.03515702,
+                  "omit_one": [
+                    -6.77748332,
+                    -5.21134933
+                  ],
+                  "tied": 0,
+                  "upper": -2.25828315
+                },
+                "midpoint": {
+                  "change": -6.42257509,
+                  "improved": 28,
+                  "lower": -8.32896162,
+                  "omit_one": [
+                    -6.96805562,
+                    -6.26042779
+                  ],
+                  "tied": 0,
+                  "upper": -4.25832041
+                },
+                "now": {
+                  "change": 0.2800212,
+                  "improved": 10,
+                  "lower": 0.05859356,
+                  "omit_one": [
+                    0.22893207,
+                    0.33562803
+                  ],
+                  "tied": 0,
+                  "upper": 0.50176368
+                },
+                "omit": {
+                  "change": -6.39330831,
+                  "improved": 28,
+                  "lower": -8.36040586,
+                  "omit_one": [
+                    -6.97265959,
+                    -6.1221695
+                  ],
+                  "tied": 0,
+                  "upper": -4.16624942
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 57.45579585,
+                "hold": 43.84322917,
+                "midpoint": 56.86789939,
+                "now": 55.48892669,
+                "omit": 57.84524753,
+                "reported": 56.19612756
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -1.25966829,
+                  "improved": 19,
+                  "lower": -2.55534716,
+                  "omit_one": [
+                    -1.37103934,
+                    -0.95341124
+                  ],
+                  "tied": 0,
+                  "upper": -0.16342797
+                },
+                "hold": {
+                  "change": 12.35289839,
+                  "improved": 11,
+                  "lower": 6.19428353,
+                  "omit_one": [
+                    10.97434949,
+                    13.42667653
+                  ],
+                  "tied": 0,
+                  "upper": 18.93500459
+                },
+                "midpoint": {
+                  "change": -0.67177183,
+                  "improved": 24,
+                  "lower": -1.29666737,
+                  "omit_one": [
+                    -0.76563979,
+                    -0.51868153
+                  ],
+                  "tied": 0,
+                  "upper": -0.15466187
+                },
+                "now": {
+                  "change": 0.70720087,
+                  "improved": 10,
+                  "lower": 0.0185375,
+                  "omit_one": [
+                    0.63642497,
+                    0.81160915
+                  ],
+                  "tied": 0,
+                  "upper": 1.36090842
+                },
+                "omit": {
+                  "change": -1.64911997,
+                  "improved": 24,
+                  "lower": -3.90694899,
+                  "omit_one": [
+                    -2.06697152,
+                    -1.35618934
+                  ],
+                  "tied": 0,
+                  "upper": 0.77533088
+                }
+              }
+            }
+          },
+          "ld": {
+            "difference": {
+              "mae": {
+                "exchanged": 47.74950929,
+                "hold": 44.54791667,
+                "midpoint": 42.48645394,
+                "now": 37.41492741,
+                "omit": 42.55291711,
+                "reported": 37.78136555
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -9.96814374,
+                  "improved": 25,
+                  "lower": -14.57456691,
+                  "omit_one": [
+                    -10.98800058,
+                    -9.57833854
+                  ],
+                  "tied": 0,
+                  "upper": -4.92050176
+                },
+                "hold": {
+                  "change": -6.76655112,
+                  "improved": 23,
+                  "lower": -10.75613031,
+                  "omit_one": [
+                    -7.51502212,
+                    -5.79750936
+                  ],
+                  "tied": 0,
+                  "upper": -2.71970771
+                },
+                "midpoint": {
+                  "change": -4.7050884,
+                  "improved": 25,
+                  "lower": -7.11267483,
+                  "omit_one": [
+                    -5.21928597,
+                    -4.49366534
+                  ],
+                  "tied": 0,
+                  "upper": -2.03858738
+                },
+                "now": {
+                  "change": 0.36643813,
+                  "improved": 8,
+                  "lower": 0.07831427,
+                  "omit_one": [
+                    0.32366247,
+                    0.44480294
+                  ],
+                  "tied": 0,
+                  "upper": 0.63209234
+                },
+                "omit": {
+                  "change": -4.77155156,
+                  "improved": 25,
+                  "lower": -7.22471552,
+                  "omit_one": [
+                    -5.26598801,
+                    -4.45279931
+                  ],
+                  "tied": 0,
+                  "upper": -2.10387164
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 81.58946894,
+                "hold": 84.36979167,
+                "midpoint": 81.67457196,
+                "now": 79.98942131,
+                "omit": 90.54066615,
+                "reported": 82.01604143
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": 0.42657249,
+                  "improved": 15,
+                  "lower": -0.11799499,
+                  "omit_one": [
+                    0.1311453,
+                    0.50065369
+                  ],
+                  "tied": 0,
+                  "upper": 1.19554569
+                },
+                "hold": {
+                  "change": -2.35375023,
+                  "improved": 20,
+                  "lower": -9.05664828,
+                  "omit_one": [
+                    -3.99812497,
+                    -1.39195392
+                  ],
+                  "tied": 0,
+                  "upper": 4.80841733
+                },
+                "midpoint": {
+                  "change": 0.34146947,
+                  "improved": 11,
+                  "lower": 0.01388576,
+                  "omit_one": [
+                    0.19478534,
+                    0.39051173
+                  ],
+                  "tied": 0,
+                  "upper": 0.765392
+                },
+                "now": {
+                  "change": 2.02662012,
+                  "improved": 1,
+                  "lower": 1.71227578,
+                  "omit_one": [
+                    1.9879272,
+                    2.12526708
+                  ],
+                  "tied": 0,
+                  "upper": 2.28709135
+                },
+                "omit": {
+                  "change": -8.52462471,
+                  "improved": 31,
+                  "lower": -9.64292407,
+                  "omit_one": [
+                    -8.93266704,
+                    -8.41314424
+                  ],
+                  "tied": 0,
+                  "upper": -7.20312758
+                }
+              }
+            }
+          },
+          "ll": {
+            "difference": {
+              "mae": {
+                "exchanged": 46.40755496,
+                "hold": 40.09375,
+                "midpoint": 38.59993659,
+                "now": 31.54757071,
+                "omit": 38.40380456,
+                "reported": 32.00568608
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -14.40186887,
+                  "improved": 30,
+                  "lower": -17.09825,
+                  "omit_one": [
+                    -15.50426774,
+                    -14.15508706
+                  ],
+                  "tied": 0,
+                  "upper": -11.14483672
+                },
+                "hold": {
+                  "change": -8.08806392,
+                  "improved": 25,
+                  "lower": -12.01002627,
+                  "omit_one": [
+                    -8.73751382,
+                    -7.1616516
+                  ],
+                  "tied": 0,
+                  "upper": -4.35899401
+                },
+                "midpoint": {
+                  "change": -6.5942505,
+                  "improved": 28,
+                  "lower": -8.33698266,
+                  "omit_one": [
+                    -7.12323875,
+                    -6.44376816
+                  ],
+                  "tied": 0,
+                  "upper": -4.53373515
+                },
+                "now": {
+                  "change": 0.45811537,
+                  "improved": 8,
+                  "lower": 0.20459366,
+                  "omit_one": [
+                    0.40634907,
+                    0.50873339
+                  ],
+                  "tied": 0,
+                  "upper": 0.71733948
+                },
+                "omit": {
+                  "change": -6.39811848,
+                  "improved": 28,
+                  "lower": -8.28329149,
+                  "omit_one": [
+                    -6.94489683,
+                    -6.13183613
+                  ],
+                  "tied": 0,
+                  "upper": -4.23372379
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 58.60026986,
+                "hold": 53.7375,
+                "midpoint": 58.17350203,
+                "now": 56.67066497,
+                "omit": 62.72097417,
+                "reported": 57.8892068
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.71106306,
+                  "improved": 19,
+                  "lower": -1.45979112,
+                  "omit_one": [
+                    -0.78376949,
+                    -0.50473652
+                  ],
+                  "tied": 0,
+                  "upper": -0.08538564
+                },
+                "hold": {
+                  "change": 4.1517068,
+                  "improved": 16,
+                  "lower": -1.73707151,
+                  "omit_one": [
+                    2.71718551,
+                    5.06834982
+                  ],
+                  "tied": 0,
+                  "upper": 10.23961929
+                },
+                "midpoint": {
+                  "change": -0.28429523,
+                  "improved": 19,
+                  "lower": -0.60702415,
+                  "omit_one": [
+                    -0.32410211,
+                    -0.18870382
+                  ],
+                  "tied": 0,
+                  "upper": -0.00506249
+                },
+                "now": {
+                  "change": 1.21854183,
+                  "improved": 8,
+                  "lower": 0.54180636,
+                  "omit_one": [
+                    1.15378187,
+                    1.33028609
+                  ],
+                  "tied": 0,
+                  "upper": 1.83193703
+                },
+                "omit": {
+                  "change": -4.83176737,
+                  "improved": 25,
+                  "lower": -7.19700101,
+                  "omit_one": [
+                    -5.34876063,
+                    -4.60116246
+                  ],
+                  "tied": 0,
+                  "upper": -2.22496377
+                }
+              }
+            }
+          },
+          "same": {
+            "difference": {
+              "mae": {
+                "exchanged": 46.87995952,
+                "hold": 41.2515625,
+                "midpoint": 40.38009833,
+                "now": 34.4047286,
+                "omit": 40.37041458,
+                "reported": 34.80188044
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -12.07807908,
+                  "improved": 27,
+                  "lower": -15.40219598,
+                  "omit_one": [
+                    -13.0436903,
+                    -11.78633333
+                  ],
+                  "tied": 0,
+                  "upper": -8.4249469
+                },
+                "hold": {
+                  "change": -6.44968206,
+                  "improved": 25,
+                  "lower": -9.89860914,
+                  "omit_one": [
+                    -7.06810894,
+                    -5.59669407
+                  ],
+                  "tied": 0,
+                  "upper": -3.06984953
+                },
+                "midpoint": {
+                  "change": -5.5782179,
+                  "improved": 26,
+                  "lower": -7.35621747,
+                  "omit_one": [
+                    -6.04375537,
+                    -5.40605203
+                  ],
+                  "tied": 0,
+                  "upper": -3.6568991
+                },
+                "now": {
+                  "change": 0.39715183,
+                  "improved": 6,
+                  "lower": 0.20145933,
+                  "omit_one": [
+                    0.36128823,
+                    0.44139001
+                  ],
+                  "tied": 0,
+                  "upper": 0.59556574
+                },
+                "omit": {
+                  "change": -5.56853414,
+                  "improved": 27,
+                  "lower": -7.44553062,
+                  "omit_one": [
+                    -6.06659337,
+                    -5.292769
+                  ],
+                  "tied": 0,
+                  "upper": -3.48665018
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 65.00704972,
+                "hold": 56.58359375,
+                "midpoint": 64.9622191,
+                "now": 63.50282066,
+                "omit": 70.56598923,
+                "reported": 65.06288826
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": 0.05583855,
+                  "improved": 17,
+                  "lower": -0.58932257,
+                  "omit_one": [
+                    -0.12279093,
+                    0.18715085
+                  ],
+                  "tied": 0,
+                  "upper": 0.76466278
+                },
+                "hold": {
+                  "change": 8.47929451,
+                  "improved": 10,
+                  "lower": 2.75041823,
+                  "omit_one": [
+                    7.08008174,
+                    9.30925671
+                  ],
+                  "tied": 0,
+                  "upper": 14.67836021
+                },
+                "midpoint": {
+                  "change": 0.10066916,
+                  "improved": 17,
+                  "lower": -0.18957104,
+                  "omit_one": [
+                    0.0016042,
+                    0.1597154
+                  ],
+                  "tied": 0,
+                  "upper": 0.43568359
+                },
+                "now": {
+                  "change": 1.5600676,
+                  "improved": 1,
+                  "lower": 1.18340229,
+                  "omit_one": [
+                    1.51954247,
+                    1.64413127
+                  ],
+                  "tied": 0,
+                  "upper": 1.90303368
+                },
+                "omit": {
+                  "change": -5.50310097,
+                  "improved": 28,
+                  "lower": -6.85488677,
+                  "omit_one": [
+                    -5.75642967,
+                    -5.31084054
+                  ],
+                  "tied": 0,
+                  "upper": -4.16114111
+                }
+              }
+            }
+          },
+          "switch": {
+            "difference": {
+              "mae": {
+                "exchanged": 47.56528618,
+                "hold": 41.61302083,
+                "midpoint": 40.73913984,
+                "now": 34.85207843,
+                "omit": 40.75773803,
+                "reported": 35.17530809
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -12.38997809,
+                  "improved": 29,
+                  "lower": -15.29692889,
+                  "omit_one": [
+                    -13.3550824,
+                    -12.10829359
+                  ],
+                  "tied": 0,
+                  "upper": -9.23869963
+                },
+                "hold": {
+                  "change": -6.43771274,
+                  "improved": 26,
+                  "lower": -9.77429701,
+                  "omit_one": [
+                    -7.05575351,
+                    -5.58433863
+                  ],
+                  "tied": 0,
+                  "upper": -3.11343918
+                },
+                "midpoint": {
+                  "change": -5.56383174,
+                  "improved": 28,
+                  "lower": -7.18147622,
+                  "omit_one": [
+                    -6.02890515,
+                    -5.39120181
+                  ],
+                  "tied": 0,
+                  "upper": -3.84006677
+                },
+                "now": {
+                  "change": 0.32322967,
+                  "improved": 10,
+                  "lower": 0.15421343,
+                  "omit_one": [
+                    0.28498148,
+                    0.34831079
+                  ],
+                  "tied": 0,
+                  "upper": 0.50425433
+                },
+                "omit": {
+                  "change": -5.58242994,
+                  "improved": 27,
+                  "lower": -7.28164903,
+                  "omit_one": [
+                    -6.08093742,
+                    -5.30711305
+                  ],
+                  "tied": 0,
+                  "upper": -3.75295246
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 69.5226324,
+                "hold": 64.10651042,
+                "midpoint": 69.27123567,
+                "now": 67.739174,
+                "omit": 74.19295684,
+                "reported": 69.1060845
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.4165479,
+                  "improved": 18,
+                  "lower": -1.15791927,
+                  "omit_one": [
+                    -0.57491566,
+                    -0.24774626
+                  ],
+                  "tied": 0,
+                  "upper": 0.27658797
+                },
+                "hold": {
+                  "change": 4.99957408,
+                  "improved": 17,
+                  "lower": -1.06008358,
+                  "omit_one": [
+                    3.48811226,
+                    5.73146569
+                  ],
+                  "tied": 0,
+                  "upper": 11.55052154
+                },
+                "midpoint": {
+                  "change": -0.16515118,
+                  "improved": 16,
+                  "lower": -0.52547417,
+                  "omit_one": [
+                    -0.24369888,
+                    -0.0825001
+                  ],
+                  "tied": 0,
+                  "upper": 0.18182435
+                },
+                "now": {
+                  "change": 1.3669105,
+                  "improved": 8,
+                  "lower": 0.98743201,
+                  "omit_one": [
+                    1.32015449,
+                    1.4212304
+                  ],
+                  "tied": 0,
+                  "upper": 1.72826818
+                },
+                "omit": {
+                  "change": -5.08687234,
+                  "improved": 30,
+                  "lower": -6.31131291,
+                  "omit_one": [
+                    -5.31603687,
+                    -4.89455713
+                  ],
+                  "tied": 0,
+                  "upper": -3.8221632
+                }
+              }
+            }
+          }
+        },
+        "differences": {
+          "controlled": {
+            "both": {
+              "absolute": 8.79210791,
+              "mean": -8.79210791,
+              "negative": 32,
+              "positive": 0
+            },
+            "dexcom": {
+              "absolute": 9.02315374,
+              "mean": -9.02315374,
+              "negative": 32,
+              "positive": 0
+            },
+            "libre": {
+              "absolute": 8.56106208,
+              "mean": -8.56106208,
+              "negative": 32,
+              "positive": 0
+            }
+          },
+          "exchanged": {
+            "both": {
+              "absolute": 9.47418312,
+              "mean": 8.68291219,
+              "negative": 1,
+              "positive": 31
+            },
+            "dexcom": {
+              "absolute": 10.14076985,
+              "mean": 9.13571029,
+              "negative": 2,
+              "positive": 30
+            },
+            "libre": {
+              "absolute": 9.27601485,
+              "mean": 8.23011409,
+              "negative": 2,
+              "positive": 30
+            }
+          },
+          "history": {
+            "both": {
+              "absolute": 3.81275208,
+              "mean": -0.10919572,
+              "negative": 15,
+              "positive": 17
+            },
+            "dexcom": {
+              "absolute": 4.36433478,
+              "mean": 0.11255655,
+              "negative": 15,
+              "positive": 17
+            },
+            "libre": {
+              "absolute": 3.99352327,
+              "mean": -0.33094798,
+              "negative": 17,
+              "positive": 15
+            }
+          },
+          "hold": {
+            "both": {
+              "absolute": 9.16614583,
+              "mean": -0.11927083,
+              "negative": 15,
+              "positive": 17
+            },
+            "dexcom": {
+              "absolute": 10.209375,
+              "mean": -0.496875,
+              "negative": 13,
+              "positive": 19
+            },
+            "libre": {
+              "absolute": 10.85625,
+              "mean": 0.25833333,
+              "negative": 16,
+              "positive": 16
+            }
+          },
+          "midpoint": {
+            "both": {
+              "absolute": 3.84448857,
+              "mean": -0.10800509,
+              "negative": 16,
+              "positive": 16
+            },
+            "dexcom": {
+              "absolute": 4.41734221,
+              "mean": 0.10427688,
+              "negative": 16,
+              "positive": 16
+            },
+            "libre": {
+              "absolute": 4.02943615,
+              "mean": -0.32028706,
+              "negative": 17,
+              "positive": 15
+            }
+          },
+          "now": {
+            "both": {
+              "absolute": 10.24868935,
+              "mean": -9.43678749,
+              "negative": 30,
+              "positive": 2
+            },
+            "dexcom": {
+              "absolute": 11.16204839,
+              "mean": -9.38401583,
+              "negative": 30,
+              "positive": 2
+            },
+            "libre": {
+              "absolute": 10.05565088,
+              "mean": -9.48955915,
+              "negative": 30,
+              "positive": 2
+            }
+          },
+          "observed": {
+            "both": {
+              "absolute": 37.8875,
+              "mean": -36.88333333,
+              "negative": 28,
+              "positive": 4
+            },
+            "dexcom": {
+              "absolute": 42.49375,
+              "mean": -35.6125,
+              "negative": 25,
+              "positive": 7
+            },
+            "libre": {
+              "absolute": 38.45416667,
+              "mean": -38.15416667,
+              "negative": 31,
+              "positive": 1
+            }
+          },
+          "omit": {
+            "both": {
+              "absolute": 4.19433241,
+              "mean": -0.06347354,
+              "negative": 16,
+              "positive": 16
+            },
+            "dexcom": {
+              "absolute": 4.51583181,
+              "mean": 0.22296957,
+              "negative": 15,
+              "positive": 17
+            },
+            "libre": {
+              "absolute": 4.27871636,
+              "mean": -0.34991664,
+              "negative": 18,
+              "positive": 14
+            }
+          },
+          "over_midpoint": {
+            "both": {
+              "absolute": 8.79329853,
+              "mean": -8.79329853,
+              "negative": 32,
+              "positive": 0
+            },
+            "dexcom": {
+              "absolute": 9.01487406,
+              "mean": -9.01487406,
+              "negative": 32,
+              "positive": 0
+            },
+            "libre": {
+              "absolute": 8.571723,
+              "mean": -8.571723,
+              "negative": 32,
+              "positive": 0
+            }
+          },
+          "reported": {
+            "both": {
+              "absolute": 9.85475939,
+              "mean": -8.90130362,
+              "negative": 30,
+              "positive": 2
+            },
+            "dexcom": {
+              "absolute": 10.767218,
+              "mean": -8.91059719,
+              "negative": 30,
+              "positive": 2
+            },
+            "libre": {
+              "absolute": 9.63177527,
+              "mean": -8.89201006,
+              "negative": 30,
+              "positive": 2
+            }
+          }
+        },
+        "nominal90": {
+          "dexcom": {
+            "coverage": 0.40625,
+            "mean_width": 80.18079076
+          },
+          "libre": {
+            "coverage": 0.5234375,
+            "mean_width": 80.69300923
+          }
+        },
+        "occasions": [
+          58,
+          54
+        ],
+        "people": 32,
+        "reference_first": 29
+      }
+    },
+    "guard": {
+      "B": {
+        "device": {
+          "dd": {
+            "difference": {
+              "mae": {
+                "exchanged": 33.31069544,
+                "hold": 31.834375,
+                "midpoint": 29.98726125,
+                "now": 27.84813656,
+                "omit": 29.75609672,
+                "reported": 27.2327962
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -6.07789924,
+                  "improved": 26,
+                  "lower": -8.68264057,
+                  "omit_one": [
+                    -6.76820627,
+                    -5.79575717
+                  ],
+                  "tied": 0,
+                  "upper": -3.22945113
+                },
+                "hold": {
+                  "change": -4.6015788,
+                  "improved": 24,
+                  "lower": -6.95674683,
+                  "omit_one": [
+                    -5.14000133,
+                    -4.19159789
+                  ],
+                  "tied": 0,
+                  "upper": -2.19363181
+                },
+                "midpoint": {
+                  "change": -2.75446505,
+                  "improved": 26,
+                  "lower": -4.19326283,
+                  "omit_one": [
+                    -3.08520875,
+                    -2.6109469
+                  ],
+                  "tied": 0,
+                  "upper": -1.16264204
+                },
+                "now": {
+                  "change": -0.61534037,
+                  "improved": 23,
+                  "lower": -1.28772395,
+                  "omit_one": [
+                    -0.75928767,
+                    -0.49534285
+                  ],
+                  "tied": 0,
+                  "upper": 0.08475158
+                },
+                "omit": {
+                  "change": -2.52330052,
+                  "improved": 25,
+                  "lower": -4.11304122,
+                  "omit_one": [
+                    -2.89884258,
+                    -2.33083064
+                  ],
+                  "tied": 0,
+                  "upper": -0.82635496
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 73.79472531,
+                "hold": 61.3578125,
+                "midpoint": 73.43999151,
+                "now": 68.1243232,
+                "omit": 76.57431379,
+                "reported": 73.06831397
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.72641133,
+                  "improved": 20,
+                  "lower": -1.33071218,
+                  "omit_one": [
+                    -0.79342216,
+                    -0.57796549
+                  ],
+                  "tied": 0,
+                  "upper": -0.18523399
+                },
+                "hold": {
+                  "change": 11.71050147,
+                  "improved": 13,
+                  "lower": 5.49803591,
+                  "omit_one": [
+                    10.37429413,
+                    12.49502662
+                  ],
+                  "tied": 0,
+                  "upper": 18.51973132
+                },
+                "midpoint": {
+                  "change": -0.37167753,
+                  "improved": 20,
+                  "lower": -0.66883983,
+                  "omit_one": [
+                    -0.41843053,
+                    -0.29368768
+                  ],
+                  "tied": 0,
+                  "upper": -0.09370561
+                },
+                "now": {
+                  "change": 4.94399078,
+                  "improved": 4,
+                  "lower": 3.09295127,
+                  "omit_one": [
+                    4.79486846,
+                    5.36590508
+                  ],
+                  "tied": 0,
+                  "upper": 6.56769373
+                },
+                "omit": {
+                  "change": -3.50599982,
+                  "improved": 28,
+                  "lower": -4.88801714,
+                  "omit_one": [
+                    -3.84357756,
+                    -3.28294153
+                  ],
+                  "tied": 0,
+                  "upper": -2.08313488
+                }
+              }
+            }
+          },
+          "dl": {
+            "difference": {
+              "mae": {
+                "exchanged": 28.98187082,
+                "hold": 27.19479167,
+                "midpoint": 26.06195086,
+                "now": 24.01608612,
+                "omit": 25.84451646,
+                "reported": 23.4512268
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -5.53064402,
+                  "improved": 25,
+                  "lower": -8.35339023,
+                  "omit_one": [
+                    -6.20329764,
+                    -5.23084854
+                  ],
+                  "tied": 0,
+                  "upper": -2.43750335
+                },
+                "hold": {
+                  "change": -3.74356486,
+                  "improved": 21,
+                  "lower": -6.70769453,
+                  "omit_one": [
+                    -4.29627148,
+                    -3.01798355
+                  ],
+                  "tied": 0,
+                  "upper": -0.82558333
+                },
+                "midpoint": {
+                  "change": -2.61072405,
+                  "improved": 26,
+                  "lower": -4.09403024,
+                  "omit_one": [
+                    -2.93683094,
+                    -2.46256909
+                  ],
+                  "tied": 0,
+                  "upper": -0.95774326
+                },
+                "now": {
+                  "change": -0.56485931,
+                  "improved": 24,
+                  "lower": -1.2131846,
+                  "omit_one": [
+                    -0.69948194,
+                    -0.44323338
+                  ],
+                  "tied": 0,
+                  "upper": 0.11389332
+                },
+                "omit": {
+                  "change": -2.39328965,
+                  "improved": 25,
+                  "lower": -3.98122048,
+                  "omit_one": [
+                    -2.76463782,
+                    -2.17723143
+                  ],
+                  "tied": 0,
+                  "upper": -0.65685466
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 58.6229258,
+                "hold": 46.63697917,
+                "midpoint": 58.41185912,
+                "now": 55.68982487,
+                "omit": 58.80047227,
+                "reported": 58.04720758
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.57571822,
+                  "improved": 22,
+                  "lower": -1.30086458,
+                  "omit_one": [
+                    -0.80415543,
+                    -0.37841008
+                  ],
+                  "tied": 0,
+                  "upper": 0.14921719
+                },
+                "hold": {
+                  "change": 11.41022841,
+                  "improved": 11,
+                  "lower": 4.9015975,
+                  "omit_one": [
+                    10.06433484,
+                    12.61226224
+                  ],
+                  "tied": 0,
+                  "upper": 18.50415852
+                },
+                "midpoint": {
+                  "change": -0.36465154,
+                  "improved": 24,
+                  "lower": -0.71738417,
+                  "omit_one": [
+                    -0.4833688,
+                    -0.26829714
+                  ],
+                  "tied": 0,
+                  "upper": 0.00396612
+                },
+                "now": {
+                  "change": 2.35738271,
+                  "improved": 12,
+                  "lower": 0.16905711,
+                  "omit_one": [
+                    2.12482142,
+                    2.72047483
+                  ],
+                  "tied": 0,
+                  "upper": 4.45945092
+                },
+                "omit": {
+                  "change": -0.75326469,
+                  "improved": 21,
+                  "lower": -2.60225954,
+                  "omit_one": [
+                    -1.09630362,
+                    -0.45728171
+                  ],
+                  "tied": 0,
+                  "upper": 1.17601417
+                }
+              }
+            }
+          },
+          "ld": {
+            "difference": {
+              "mae": {
+                "exchanged": 33.09658873,
+                "hold": 30.48645833,
+                "midpoint": 29.73057032,
+                "now": 27.95329266,
+                "omit": 29.45264771,
+                "reported": 27.12474016
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -5.97184857,
+                  "improved": 28,
+                  "lower": -8.05525038,
+                  "omit_one": [
+                    -6.61311285,
+                    -5.75473971
+                  ],
+                  "tied": 0,
+                  "upper": -3.66119959
+                },
+                "hold": {
+                  "change": -3.36171817,
+                  "improved": 19,
+                  "lower": -6.58274912,
+                  "omit_one": [
+                    -4.22871896,
+                    -2.60041472
+                  ],
+                  "tied": 0,
+                  "upper": -0.08235562
+                },
+                "midpoint": {
+                  "change": -2.60583016,
+                  "improved": 28,
+                  "lower": -3.83797469,
+                  "omit_one": [
+                    -2.92490142,
+                    -2.47566381
+                  ],
+                  "tied": 0,
+                  "upper": -1.25717676
+                },
+                "now": {
+                  "change": -0.8285525,
+                  "improved": 19,
+                  "lower": -1.60265138,
+                  "omit_one": [
+                    -0.96357586,
+                    -0.68094405
+                  ],
+                  "tied": 0,
+                  "upper": -0.06876161
+                },
+                "omit": {
+                  "change": -2.32790755,
+                  "improved": 26,
+                  "lower": -3.82494218,
+                  "omit_one": [
+                    -2.75687652,
+                    -2.029666
+                  ],
+                  "tied": 0,
+                  "upper": -0.72924588
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 82.14120399,
+                "hold": 71.83177083,
+                "midpoint": 82.08225662,
+                "now": 76.31249654,
+                "omit": 87.13760136,
+                "reported": 82.1209091
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.02029489,
+                  "improved": 13,
+                  "lower": -0.43039627,
+                  "omit_one": [
+                    -0.09680939,
+                    0.12158423
+                  ],
+                  "tied": 0,
+                  "upper": 0.33896525
+                },
+                "hold": {
+                  "change": 10.28913827,
+                  "improved": 13,
+                  "lower": 2.97584689,
+                  "omit_one": [
+                    9.01101516,
+                    11.37463867
+                  ],
+                  "tied": 0,
+                  "upper": 17.94020757
+                },
+                "midpoint": {
+                  "change": 0.03865248,
+                  "improved": 13,
+                  "lower": -0.2167668,
+                  "omit_one": [
+                    -0.00594939,
+                    0.11077723
+                  ],
+                  "tied": 0,
+                  "upper": 0.27226457
+                },
+                "now": {
+                  "change": 5.80841256,
+                  "improved": 2,
+                  "lower": 4.42312941,
+                  "omit_one": [
+                    5.6741164,
+                    6.28357237
+                  ],
+                  "tied": 0,
+                  "upper": 6.91667988
+                },
+                "omit": {
+                  "change": -5.01669226,
+                  "improved": 29,
+                  "lower": -6.41002538,
+                  "omit_one": [
+                    -5.31602406,
+                    -4.81838739
+                  ],
+                  "tied": 0,
+                  "upper": -3.61378686
+                }
+              }
+            }
+          },
+          "ll": {
+            "difference": {
+              "mae": {
+                "exchanged": 29.37065777,
+                "hold": 26.95104167,
+                "midpoint": 26.1646747,
+                "now": 24.03415704,
+                "omit": 26.09836799,
+                "reported": 23.36052211
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -6.01013567,
+                  "improved": 26,
+                  "lower": -8.31449369,
+                  "omit_one": [
+                    -6.65263502,
+                    -5.767546
+                  ],
+                  "tied": 0,
+                  "upper": -3.48236655
+                },
+                "hold": {
+                  "change": -3.59051956,
+                  "improved": 21,
+                  "lower": -6.80100945,
+                  "omit_one": [
+                    -4.46490103,
+                    -2.8365968
+                  ],
+                  "tied": 0,
+                  "upper": -0.39704684
+                },
+                "midpoint": {
+                  "change": -2.80415259,
+                  "improved": 25,
+                  "lower": -4.0475257,
+                  "omit_one": [
+                    -3.12962134,
+                    -2.66450851
+                  ],
+                  "tied": 0,
+                  "upper": -1.45892914
+                },
+                "now": {
+                  "change": -0.67363493,
+                  "improved": 20,
+                  "lower": -1.49758914,
+                  "omit_one": [
+                    -0.8253907,
+                    -0.52102914
+                  ],
+                  "tied": 0,
+                  "upper": 0.15670015
+                },
+                "omit": {
+                  "change": -2.73784589,
+                  "improved": 27,
+                  "lower": -4.16104223,
+                  "omit_one": [
+                    -3.18003867,
+                    -2.45282816
+                  ],
+                  "tied": 0,
+                  "upper": -1.19579271
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 60.57885718,
+                "hold": 45.36927083,
+                "midpoint": 60.67529958,
+                "now": 56.50689966,
+                "omit": 61.73893985,
+                "reported": 60.50319973
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.07565744,
+                  "improved": 15,
+                  "lower": -0.61508505,
+                  "omit_one": [
+                    -0.23038892,
+                    0.11240686
+                  ],
+                  "tied": 0,
+                  "upper": 0.45196297
+                },
+                "hold": {
+                  "change": 15.1339289,
+                  "improved": 7,
+                  "lower": 8.82099016,
+                  "omit_one": [
+                    14.01208937,
+                    16.2266027
+                  ],
+                  "tied": 0,
+                  "upper": 21.68693459
+                },
+                "midpoint": {
+                  "change": -0.17209984,
+                  "improved": 20,
+                  "lower": -0.49229741,
+                  "omit_one": [
+                    -0.29515756,
+                    -0.09191079
+                  ],
+                  "tied": 0,
+                  "upper": 0.19016427
+                },
+                "now": {
+                  "change": 3.99630007,
+                  "improved": 9,
+                  "lower": 2.06810871,
+                  "omit_one": [
+                    3.80354868,
+                    4.32704545
+                  ],
+                  "tied": 0,
+                  "upper": 5.81470119
+                },
+                "omit": {
+                  "change": -1.23574012,
+                  "improved": 23,
+                  "lower": -3.28745415,
+                  "omit_one": [
+                    -1.6249922,
+                    -0.91546904
+                  ],
+                  "tied": 0,
+                  "upper": 0.94949895
+                }
+              }
+            }
+          },
+          "same": {
+            "difference": {
+              "mae": {
+                "exchanged": 31.34067661,
+                "hold": 29.39270833,
+                "midpoint": 28.07596797,
+                "now": 25.9411468,
+                "omit": 27.92723235,
+                "reported": 25.29665915
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -6.04401746,
+                  "improved": 27,
+                  "lower": -8.17589437,
+                  "omit_one": [
+                    -6.71042064,
+                    -5.83228867
+                  ],
+                  "tied": 0,
+                  "upper": -3.69559561
+                },
+                "hold": {
+                  "change": -4.09604918,
+                  "improved": 25,
+                  "lower": -6.48577097,
+                  "omit_one": [
+                    -4.80245118,
+                    -3.64938456
+                  ],
+                  "tied": 0,
+                  "upper": -1.65977549
+                },
+                "midpoint": {
+                  "change": -2.77930882,
+                  "improved": 27,
+                  "lower": -3.92925368,
+                  "omit_one": [
+                    -3.09342436,
+                    -2.66403943
+                  ],
+                  "tied": 0,
+                  "upper": -1.51685522
+                },
+                "now": {
+                  "change": -0.64448765,
+                  "improved": 24,
+                  "lower": -1.22894989,
+                  "omit_one": [
+                    -0.7619391,
+                    -0.51003809
+                  ],
+                  "tied": 0,
+                  "upper": -0.06247454
+                },
+                "omit": {
+                  "change": -2.6305732,
+                  "improved": 28,
+                  "lower": -3.83728569,
+                  "omit_one": [
+                    -3.03944063,
+                    -2.40848789
+                  ],
+                  "tied": 0,
+                  "upper": -1.32167915
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 67.18679124,
+                "hold": 53.36354167,
+                "midpoint": 67.05764554,
+                "now": 62.31561143,
+                "omit": 69.15662682,
+                "reported": 66.78575685
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.40103439,
+                  "improved": 20,
+                  "lower": -0.79613648,
+                  "omit_one": [
+                    -0.48117867,
+                    -0.31603294
+                  ],
+                  "tied": 0,
+                  "upper": -0.02192321
+                },
+                "hold": {
+                  "change": 13.42221519,
+                  "improved": 8,
+                  "lower": 7.4876139,
+                  "omit_one": [
+                    12.24090695,
+                    14.36081466
+                  ],
+                  "tied": 0,
+                  "upper": 19.86818389
+                },
+                "midpoint": {
+                  "change": -0.27188869,
+                  "improved": 20,
+                  "lower": -0.50813996,
+                  "omit_one": [
+                    -0.3398922,
+                    -0.2229071
+                  ],
+                  "tied": 0,
+                  "upper": -0.02744138
+                },
+                "now": {
+                  "change": 4.47014542,
+                  "improved": 6,
+                  "lower": 2.93260396,
+                  "omit_one": [
+                    4.32100306,
+                    4.77875691
+                  ],
+                  "tied": 0,
+                  "upper": 5.87775595
+                },
+                "omit": {
+                  "change": -2.37086997,
+                  "improved": 23,
+                  "lower": -3.68677221,
+                  "omit_one": [
+                    -2.59960609,
+                    -2.09920529
+                  ],
+                  "tied": 0,
+                  "upper": -1.09161127
+                }
+              }
+            }
+          },
+          "switch": {
+            "difference": {
+              "mae": {
+                "exchanged": 31.03922977,
+                "hold": 28.840625,
+                "midpoint": 27.89626059,
+                "now": 25.98468939,
+                "omit": 27.64858208,
+                "reported": 25.28798348
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -5.75124629,
+                  "improved": 27,
+                  "lower": -7.93161882,
+                  "omit_one": [
+                    -6.40820525,
+                    -5.53007328
+                  ],
+                  "tied": 0,
+                  "upper": -3.38273753
+                },
+                "hold": {
+                  "change": -3.55264152,
+                  "improved": 24,
+                  "lower": -5.81973359,
+                  "omit_one": [
+                    -4.24151424,
+                    -3.08844762
+                  ],
+                  "tied": 0,
+                  "upper": -1.16913308
+                },
+                "midpoint": {
+                  "change": -2.60827711,
+                  "improved": 25,
+                  "lower": -3.8000086,
+                  "omit_one": [
+                    -2.91687549,
+                    -2.48749056
+                  ],
+                  "tied": 0,
+                  "upper": -1.32015496
+                },
+                "now": {
+                  "change": -0.69670591,
+                  "improved": 21,
+                  "lower": -1.28872752,
+                  "omit_one": [
+                    -0.81584182,
+                    -0.56394081
+                  ],
+                  "tied": 0,
+                  "upper": -0.12163937
+                },
+                "omit": {
+                  "change": -2.3605986,
+                  "improved": 24,
+                  "lower": -3.61149097,
+                  "omit_one": [
+                    -2.76075717,
+                    -2.12980443
+                  ],
+                  "tied": 0,
+                  "upper": -1.02997458
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 70.38206489,
+                "hold": 59.234375,
+                "midpoint": 70.24705787,
+                "now": 66.00116071,
+                "omit": 72.96903681,
+                "reported": 70.08405834
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.29800655,
+                  "improved": 19,
+                  "lower": -0.69166389,
+                  "omit_one": [
+                    -0.40574777,
+                    -0.21842977
+                  ],
+                  "tied": 0,
+                  "upper": 0.10193523
+                },
+                "hold": {
+                  "change": 10.84968334,
+                  "improved": 14,
+                  "lower": 4.40981904,
+                  "omit_one": [
+                    9.5853902,
+                    11.78434355
+                  ],
+                  "tied": 0,
+                  "upper": 17.91230627
+                },
+                "midpoint": {
+                  "change": -0.16299953,
+                  "improved": 20,
+                  "lower": -0.36868151,
+                  "omit_one": [
+                    -0.22104343,
+                    -0.11822956
+                  ],
+                  "tied": 0,
+                  "upper": 0.05383556
+                },
+                "now": {
+                  "change": 4.08289763,
+                  "improved": 8,
+                  "lower": 2.69839621,
+                  "omit_one": [
+                    3.92126341,
+                    4.31713058
+                  ],
+                  "tied": 0,
+                  "upper": 5.43086841
+                },
+                "omit": {
+                  "change": -2.88497848,
+                  "improved": 27,
+                  "lower": -3.88465728,
+                  "omit_one": [
+                    -3.0167164,
+                    -2.68363294
+                  ],
+                  "tied": 0,
+                  "upper": -1.94198004
+                }
+              }
+            }
+          }
+        },
+        "differences": {
+          "controlled": {
+            "both": {
+              "absolute": 4.62984308,
+              "mean": -4.62984308,
+              "negative": 32,
+              "positive": 0
+            },
+            "dexcom": {
+              "absolute": 4.88737337,
+              "mean": -4.88737337,
+              "negative": 32,
+              "positive": 0
+            },
+            "libre": {
+              "absolute": 4.3723128,
+              "mean": -4.3723128,
+              "negative": 32,
+              "positive": 0
+            }
+          },
+          "exchanged": {
+            "both": {
+              "absolute": 8.48692864,
+              "mean": 3.03901597,
+              "negative": 3,
+              "positive": 29
+            },
+            "dexcom": {
+              "absolute": 8.54019204,
+              "mean": 2.73329606,
+              "negative": 3,
+              "positive": 29
+            },
+            "libre": {
+              "absolute": 8.76913418,
+              "mean": 3.34473588,
+              "negative": 4,
+              "positive": 28
+            }
+          },
+          "history": {
+            "both": {
+              "absolute": 5.28714944,
+              "mean": -1.59082711,
+              "negative": 14,
+              "positive": 18
+            },
+            "dexcom": {
+              "absolute": 5.55500699,
+              "mean": -2.15407731,
+              "negative": 14,
+              "positive": 18
+            },
+            "libre": {
+              "absolute": 6.04082902,
+              "mean": -1.02757692,
+              "negative": 13,
+              "positive": 19
+            }
+          },
+          "hold": {
+            "both": {
+              "absolute": 11.34791667,
+              "mean": -1.30520833,
+              "negative": 15,
+              "positive": 17
+            },
+            "dexcom": {
+              "absolute": 11.0625,
+              "mean": -1.81875,
+              "negative": 14,
+              "positive": 18
+            },
+            "libre": {
+              "absolute": 13.40208333,
+              "mean": -0.79166667,
+              "negative": 15,
+              "positive": 17
+            }
+          },
+          "midpoint": {
+            "both": {
+              "absolute": 5.27291418,
+              "mean": -1.5882951,
+              "negative": 14,
+              "positive": 18
+            },
+            "dexcom": {
+              "absolute": 5.50857676,
+              "mean": -2.1604115,
+              "negative": 15,
+              "positive": 17
+            },
+            "libre": {
+              "absolute": 6.01752699,
+              "mean": -1.01617871,
+              "negative": 12,
+              "positive": 20
+            }
+          },
+          "now": {
+            "both": {
+              "absolute": 6.29868259,
+              "mean": -4.93595379,
+              "negative": 25,
+              "positive": 7
+            },
+            "dexcom": {
+              "absolute": 7.32693839,
+              "mean": -5.74893327,
+              "negative": 25,
+              "positive": 7
+            },
+            "libre": {
+              "absolute": 6.58027266,
+              "mean": -4.12297431,
+              "negative": 22,
+              "positive": 10
+            }
+          },
+          "observed": {
+            "both": {
+              "absolute": 28.59166667,
+              "mean": -23.58125,
+              "negative": 29,
+              "positive": 3
+            },
+            "dexcom": {
+              "absolute": 30.846875,
+              "mean": -25.303125,
+              "negative": 29,
+              "positive": 3
+            },
+            "libre": {
+              "absolute": 27.571875,
+              "mean": -21.859375,
+              "negative": 26,
+              "positive": 6
+            }
+          },
+          "omit": {
+            "both": {
+              "absolute": 6.14816082,
+              "mean": -1.67858658,
+              "negative": 16,
+              "positive": 16
+            },
+            "dexcom": {
+              "absolute": 6.46632886,
+              "mean": -2.32351619,
+              "negative": 17,
+              "positive": 15
+            },
+            "libre": {
+              "absolute": 6.78175279,
+              "mean": -1.03365697,
+              "negative": 14,
+              "positive": 18
+            }
+          },
+          "over_midpoint": {
+            "both": {
+              "absolute": 4.63237509,
+              "mean": -4.63237509,
+              "negative": 32,
+              "positive": 0
+            },
+            "dexcom": {
+              "absolute": 4.88348502,
+              "mean": -4.88103918,
+              "negative": 31,
+              "positive": 1
+            },
+            "libre": {
+              "absolute": 4.38371101,
+              "mean": -4.38371101,
+              "negative": 32,
+              "positive": 0
+            }
+          },
+          "reported": {
+            "both": {
+              "absolute": 7.43500485,
+              "mean": -6.2206702,
+              "negative": 28,
+              "positive": 4
+            },
+            "dexcom": {
+              "absolute": 8.40966915,
+              "mean": -7.04145067,
+              "negative": 26,
+              "positive": 6
+            },
+            "libre": {
+              "absolute": 7.42198305,
+              "mean": -5.39988972,
+              "negative": 26,
+              "positive": 6
+            }
+          }
+        },
+        "nominal90": {
+          "dexcom": {
+            "coverage": 0.3671875,
+            "mean_width": 81.3977176
+          },
+          "libre": {
+            "coverage": 0.4921875,
+            "mean_width": 80.44264098
+          }
+        },
+        "occasions": [
+          58,
+          55
+        ],
+        "people": 32,
+        "reference_first": 30
+      },
+      "C": {
+        "device": {
+          "dd": {
+            "difference": {
+              "mae": {
+                "exchanged": 31.65986392,
+                "hold": 31.153125,
+                "midpoint": 30.56745455,
+                "now": 29.87845641,
+                "omit": 30.48633421,
+                "reported": 29.63761053
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -2.02225339,
+                  "improved": 20,
+                  "lower": -4.76613325,
+                  "omit_one": [
+                    -2.442739,
+                    -1.75396139
+                  ],
+                  "tied": 0,
+                  "upper": 0.81794328
+                },
+                "hold": {
+                  "change": -1.51551447,
+                  "improved": 18,
+                  "lower": -4.41426204,
+                  "omit_one": [
+                    -2.0847009,
+                    -0.916887
+                  ],
+                  "tied": 0,
+                  "upper": 1.4508437
+                },
+                "midpoint": {
+                  "change": -0.92984402,
+                  "improved": 21,
+                  "lower": -2.32796529,
+                  "omit_one": [
+                    -1.14076038,
+                    -0.79121063
+                  ],
+                  "tied": 0,
+                  "upper": 0.51274132
+                },
+                "now": {
+                  "change": -0.24084588,
+                  "improved": 20,
+                  "lower": -0.86052729,
+                  "omit_one": [
+                    -0.36949221,
+                    -0.12432552
+                  ],
+                  "tied": 0,
+                  "upper": 0.41134069
+                },
+                "omit": {
+                  "change": -0.84872368,
+                  "improved": 21,
+                  "lower": -2.31372413,
+                  "omit_one": [
+                    -1.12399725,
+                    -0.59375451
+                  ],
+                  "tied": 0,
+                  "upper": 0.62680246
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 76.89793603,
+                "hold": 66.4796875,
+                "midpoint": 76.86030416,
+                "now": 71.06964543,
+                "omit": 81.65543461,
+                "reported": 76.92777902
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": 0.02984299,
+                  "improved": 15,
+                  "lower": -0.11339311,
+                  "omit_one": [
+                    -0.01078743,
+                    0.05787945
+                  ],
+                  "tied": 0,
+                  "upper": 0.18368939
+                },
+                "hold": {
+                  "change": 10.44809152,
+                  "improved": 12,
+                  "lower": 4.38098673,
+                  "omit_one": [
+                    9.09939284,
+                    11.13285257
+                  ],
+                  "tied": 0,
+                  "upper": 17.10041958
+                },
+                "midpoint": {
+                  "change": 0.06747485,
+                  "improved": 11,
+                  "lower": -0.04884481,
+                  "omit_one": [
+                    0.04970759,
+                    0.09135108
+                  ],
+                  "tied": 0,
+                  "upper": 0.18072125
+                },
+                "now": {
+                  "change": 5.85813358,
+                  "improved": 2,
+                  "lower": 4.27219148,
+                  "omit_one": [
+                    5.75408468,
+                    6.32259609
+                  ],
+                  "tied": 0,
+                  "upper": 7.11665164
+                },
+                "omit": {
+                  "change": -4.72765559,
+                  "improved": 30,
+                  "lower": -6.09784284,
+                  "omit_one": [
+                    -5.07033602,
+                    -4.55764565
+                  ],
+                  "tied": 0,
+                  "upper": -3.2384033
+                }
+              }
+            }
+          },
+          "dl": {
+            "difference": {
+              "mae": {
+                "exchanged": 24.86938882,
+                "hold": 24.15,
+                "midpoint": 24.22127627,
+                "now": 24.50735189,
+                "omit": 23.7505407,
+                "reported": 24.17197779
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.69741103,
+                  "improved": 18,
+                  "lower": -3.40511632,
+                  "omit_one": [
+                    -1.0517471,
+                    -0.36465653
+                  ],
+                  "tied": 0,
+                  "upper": 1.99070243
+                },
+                "hold": {
+                  "change": 0.02197779,
+                  "improved": 16,
+                  "lower": -2.87479844,
+                  "omit_one": [
+                    -0.48192129,
+                    0.67020179
+                  ],
+                  "tied": 0,
+                  "upper": 2.8375503
+                },
+                "midpoint": {
+                  "change": -0.04929848,
+                  "improved": 17,
+                  "lower": -1.48844995,
+                  "omit_one": [
+                    -0.2200786,
+                    0.13003265
+                  ],
+                  "tied": 0,
+                  "upper": 1.37168265
+                },
+                "now": {
+                  "change": -0.3353741,
+                  "improved": 20,
+                  "lower": -0.94901859,
+                  "omit_one": [
+                    -0.45375524,
+                    -0.22190304
+                  ],
+                  "tied": 0,
+                  "upper": 0.29156351
+                },
+                "omit": {
+                  "change": 0.42143709,
+                  "improved": 16,
+                  "lower": -1.09514485,
+                  "omit_one": [
+                    0.18713645,
+                    0.7173792
+                  ],
+                  "tied": 0,
+                  "upper": 1.92418309
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 59.22685036,
+                "hold": 47.74895833,
+                "midpoint": 59.11034691,
+                "now": 56.48609499,
+                "omit": 60.10217317,
+                "reported": 58.97146295
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.25538741,
+                  "improved": 15,
+                  "lower": -0.73748581,
+                  "omit_one": [
+                    -0.30521881,
+                    -0.09686272
+                  ],
+                  "tied": 0,
+                  "upper": 0.12029217
+                },
+                "hold": {
+                  "change": 11.22250462,
+                  "improved": 9,
+                  "lower": 5.18763415,
+                  "omit_one": [
+                    9.89878701,
+                    12.35111538
+                  ],
+                  "tied": 0,
+                  "upper": 17.76701468
+                },
+                "midpoint": {
+                  "change": -0.13888396,
+                  "improved": 18,
+                  "lower": -0.391689,
+                  "omit_one": [
+                    -0.17976272,
+                    -0.05904991
+                  ],
+                  "tied": 0,
+                  "upper": 0.07584611
+                },
+                "now": {
+                  "change": 2.48536796,
+                  "improved": 11,
+                  "lower": 0.18026951,
+                  "omit_one": [
+                    2.27252017,
+                    2.84184413
+                  ],
+                  "tied": 0,
+                  "upper": 4.63999455
+                },
+                "omit": {
+                  "change": -1.13071022,
+                  "improved": 23,
+                  "lower": -3.02962927,
+                  "omit_one": [
+                    -1.47782514,
+                    -0.84466978
+                  ],
+                  "tied": 0,
+                  "upper": 0.88213555
+                }
+              }
+            }
+          },
+          "ld": {
+            "difference": {
+              "mae": {
+                "exchanged": 33.5492919,
+                "hold": 34.06354167,
+                "midpoint": 32.19360135,
+                "now": 31.98012481,
+                "omit": 31.97588165,
+                "reported": 31.05788992
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -2.49140198,
+                  "improved": 22,
+                  "lower": -4.8279868,
+                  "omit_one": [
+                    -2.93104195,
+                    -2.22495916
+                  ],
+                  "tied": 0,
+                  "upper": -0.05454624
+                },
+                "hold": {
+                  "change": -3.00565174,
+                  "improved": 19,
+                  "lower": -6.38834882,
+                  "omit_one": [
+                    -3.54473226,
+                    -2.0978529
+                  ],
+                  "tied": 0,
+                  "upper": 0.10017256
+                },
+                "midpoint": {
+                  "change": -1.13571143,
+                  "improved": 22,
+                  "lower": -2.35081864,
+                  "omit_one": [
+                    -1.3593597,
+                    -0.99969435
+                  ],
+                  "tied": 0,
+                  "upper": 0.12213339
+                },
+                "now": {
+                  "change": -0.92223488,
+                  "improved": 21,
+                  "lower": -1.55946529,
+                  "omit_one": [
+                    -1.01259639,
+                    -0.75931909
+                  ],
+                  "tied": 0,
+                  "upper": -0.30677946
+                },
+                "omit": {
+                  "change": -0.91799173,
+                  "improved": 21,
+                  "lower": -2.26103854,
+                  "omit_one": [
+                    -1.15054461,
+                    -0.60766979
+                  ],
+                  "tied": 0,
+                  "upper": 0.40273002
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 87.3797625,
+                "hold": 78.54114583,
+                "midpoint": 87.26470843,
+                "now": 81.26194364,
+                "omit": 93.02433636,
+                "reported": 87.31328314
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.06647936,
+                  "improved": 18,
+                  "lower": -0.30281241,
+                  "omit_one": [
+                    -0.124991,
+                    -0.01117848
+                  ],
+                  "tied": 0,
+                  "upper": 0.16797586
+                },
+                "hold": {
+                  "change": 8.77213731,
+                  "improved": 12,
+                  "lower": 1.60966127,
+                  "omit_one": [
+                    7.48928311,
+                    9.76071925
+                  ],
+                  "tied": 0,
+                  "upper": 16.34778926
+                },
+                "midpoint": {
+                  "change": 0.04857472,
+                  "improved": 17,
+                  "lower": -0.08975775,
+                  "omit_one": [
+                    0.02928512,
+                    0.0725506
+                  ],
+                  "tied": 0,
+                  "upper": 0.18385305
+                },
+                "now": {
+                  "change": 6.0513395,
+                  "improved": 2,
+                  "lower": 4.63430023,
+                  "omit_one": [
+                    5.96642225,
+                    6.5312313
+                  ],
+                  "tied": 0,
+                  "upper": 7.07274193
+                },
+                "omit": {
+                  "change": -5.71105321,
+                  "improved": 31,
+                  "lower": -6.98719802,
+                  "omit_one": [
+                    -6.04713755,
+                    -5.54946341
+                  ],
+                  "tied": 0,
+                  "upper": -4.31971588
+                }
+              }
+            }
+          },
+          "ll": {
+            "difference": {
+              "mae": {
+                "exchanged": 26.09479764,
+                "hold": 26.6125,
+                "midpoint": 25.16441995,
+                "now": 25.4185394,
+                "omit": 25.24994407,
+                "reported": 24.67588391
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -1.41891373,
+                  "improved": 20,
+                  "lower": -3.8224223,
+                  "omit_one": [
+                    -1.79607932,
+                    -1.10541297
+                  ],
+                  "tied": 0,
+                  "upper": 1.02740633
+                },
+                "hold": {
+                  "change": -1.93661609,
+                  "improved": 18,
+                  "lower": -5.59104379,
+                  "omit_one": [
+                    -2.63172509,
+                    -0.99433223
+                  ],
+                  "tied": 0,
+                  "upper": 1.6053822
+                },
+                "midpoint": {
+                  "change": -0.48853604,
+                  "improved": 20,
+                  "lower": -1.78936772,
+                  "omit_one": [
+                    -0.6769482,
+                    -0.31728285
+                  ],
+                  "tied": 0,
+                  "upper": 0.82844427
+                },
+                "now": {
+                  "change": -0.74265549,
+                  "improved": 21,
+                  "lower": -1.37697508,
+                  "omit_one": [
+                    -0.83410261,
+                    -0.57394681
+                  ],
+                  "tied": 0,
+                  "upper": -0.13951368
+                },
+                "omit": {
+                  "change": -0.57406016,
+                  "improved": 21,
+                  "lower": -1.95709927,
+                  "omit_one": [
+                    -0.79551847,
+                    -0.25264365
+                  ],
+                  "tied": 0,
+                  "upper": 0.8137232
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 61.84173753,
+                "hold": 50.0,
+                "midpoint": 62.10104869,
+                "now": 57.73246127,
+                "omit": 65.24680414,
+                "reported": 62.34499035
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": 0.50325282,
+                  "improved": 13,
+                  "lower": 0.08605908,
+                  "omit_one": [
+                    0.38545417,
+                    0.54467244
+                  ],
+                  "tied": 0,
+                  "upper": 0.9641888
+                },
+                "hold": {
+                  "change": 12.34499035,
+                  "improved": 8,
+                  "lower": 6.15081611,
+                  "omit_one": [
+                    11.17738947,
+                    13.41160816
+                  ],
+                  "tied": 0,
+                  "upper": 18.89743667
+                },
+                "midpoint": {
+                  "change": 0.24394167,
+                  "improved": 16,
+                  "lower": -0.00805249,
+                  "omit_one": [
+                    0.17044879,
+                    0.27421971
+                  ],
+                  "tied": 0,
+                  "upper": 0.52452847
+                },
+                "now": {
+                  "change": 4.61252908,
+                  "improved": 6,
+                  "lower": 2.88943778,
+                  "omit_one": [
+                    4.47663304,
+                    4.96775815
+                  ],
+                  "tied": 0,
+                  "upper": 6.13585078
+                },
+                "omit": {
+                  "change": -2.90181378,
+                  "improved": 26,
+                  "lower": -4.51453643,
+                  "omit_one": [
+                    -3.31802151,
+                    -2.66452916
+                  ],
+                  "tied": 0,
+                  "upper": -1.14839541
+                }
+              }
+            }
+          },
+          "same": {
+            "difference": {
+              "mae": {
+                "exchanged": 28.87733078,
+                "hold": 28.8828125,
+                "midpoint": 27.86593725,
+                "now": 27.64849791,
+                "omit": 27.86813914,
+                "reported": 27.15674722
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -1.72058356,
+                  "improved": 24,
+                  "lower": -3.84849479,
+                  "omit_one": [
+                    -2.10536193,
+                    -1.45834189
+                  ],
+                  "tied": 0,
+                  "upper": 0.46664195
+                },
+                "hold": {
+                  "change": -1.72606528,
+                  "improved": 21,
+                  "lower": -4.45118125,
+                  "omit_one": [
+                    -2.23391845,
+                    -0.95560961
+                  ],
+                  "tied": 0,
+                  "upper": 0.83118168
+                },
+                "midpoint": {
+                  "change": -0.70919003,
+                  "improved": 22,
+                  "lower": -1.77574386,
+                  "omit_one": [
+                    -0.90124877,
+                    -0.57005969
+                  ],
+                  "tied": 0,
+                  "upper": 0.38456006
+                },
+                "now": {
+                  "change": -0.49175068,
+                  "improved": 23,
+                  "lower": -0.92918939,
+                  "omit_one": [
+                    -0.58849005,
+                    -0.41164106
+                  ],
+                  "tied": 0,
+                  "upper": -0.03263983
+                },
+                "omit": {
+                  "change": -0.71139192,
+                  "improved": 23,
+                  "lower": -1.88383473,
+                  "omit_one": [
+                    -0.93642547,
+                    -0.42319908
+                  ],
+                  "tied": 0,
+                  "upper": 0.47777186
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 69.36983678,
+                "hold": 58.23984375,
+                "midpoint": 69.48067643,
+                "now": 64.40105335,
+                "omit": 73.45111937,
+                "reported": 69.63638468
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": 0.2665479,
+                  "improved": 15,
+                  "lower": 0.04338966,
+                  "omit_one": [
+                    0.21246973,
+                    0.29549439
+                  ],
+                  "tied": 0,
+                  "upper": 0.49877796
+                },
+                "hold": {
+                  "change": 11.39654093,
+                  "improved": 11,
+                  "lower": 5.62053404,
+                  "omit_one": [
+                    10.18685444,
+                    12.26628517
+                  ],
+                  "tied": 0,
+                  "upper": 17.72094175
+                },
+                "midpoint": {
+                  "change": 0.15570826,
+                  "improved": 14,
+                  "lower": 0.00070883,
+                  "omit_one": [
+                    0.11924701,
+                    0.17693452
+                  ],
+                  "tied": 0,
+                  "upper": 0.31488522
+                },
+                "now": {
+                  "change": 5.23533133,
+                  "improved": 2,
+                  "lower": 4.11674562,
+                  "omit_one": [
+                    5.11764164,
+                    5.40905301
+                  ],
+                  "tied": 0,
+                  "upper": 6.26308161
+                },
+                "omit": {
+                  "change": -3.81473469,
+                  "improved": 29,
+                  "lower": -4.84489719,
+                  "omit_one": [
+                    -3.99227523,
+                    -3.61747512
+                  ],
+                  "tied": 0,
+                  "upper": -2.8001963
+                }
+              }
+            }
+          },
+          "switch": {
+            "difference": {
+              "mae": {
+                "exchanged": 29.20934036,
+                "hold": 29.10677083,
+                "midpoint": 28.20743881,
+                "now": 28.24373835,
+                "omit": 27.86321117,
+                "reported": 27.61493386
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -1.5944065,
+                  "improved": 20,
+                  "lower": -3.60906235,
+                  "omit_one": [
+                    -1.97511465,
+                    -1.32809461
+                  ],
+                  "tied": 0,
+                  "upper": 0.45964238
+                },
+                "hold": {
+                  "change": -1.49183698,
+                  "improved": 19,
+                  "lower": -4.14293729,
+                  "omit_one": [
+                    -1.99213439,
+                    -0.71382556
+                  ],
+                  "tied": 0,
+                  "upper": 0.87969686
+                },
+                "midpoint": {
+                  "change": -0.59250495,
+                  "improved": 17,
+                  "lower": -1.62814794,
+                  "omit_one": [
+                    -0.78066331,
+                    -0.44961058
+                  ],
+                  "tied": 0,
+                  "upper": 0.44143474
+                },
+                "now": {
+                  "change": -0.62880449,
+                  "improved": 21,
+                  "lower": -1.17311249,
+                  "omit_one": [
+                    -0.72996495,
+                    -0.4923173
+                  ],
+                  "tied": 0,
+                  "upper": -0.09345927
+                },
+                "omit": {
+                  "change": -0.24827732,
+                  "improved": 18,
+                  "lower": -1.43615553,
+                  "omit_one": [
+                    -0.45721983,
+                    0.0548547
+                  ],
+                  "tied": 0,
+                  "upper": 0.92515685
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 73.30330643,
+                "hold": 63.14505208,
+                "midpoint": 73.18752767,
+                "now": 68.87401932,
+                "omit": 76.56325476,
+                "reported": 73.14237305
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.16093339,
+                  "improved": 18,
+                  "lower": -0.45711596,
+                  "omit_one": [
+                    -0.19839571,
+                    -0.07166588
+                  ],
+                  "tied": 0,
+                  "upper": 0.08406823
+                },
+                "hold": {
+                  "change": 9.99732096,
+                  "improved": 14,
+                  "lower": 3.73406456,
+                  "omit_one": [
+                    8.74249834,
+                    10.82192907
+                  ],
+                  "tied": 0,
+                  "upper": 16.60768569
+                },
+                "midpoint": {
+                  "change": -0.04515462,
+                  "improved": 16,
+                  "lower": -0.20474804,
+                  "omit_one": [
+                    -0.06861171,
+                    -0.00085797
+                  ],
+                  "tied": 0,
+                  "upper": 0.09969576
+                },
+                "now": {
+                  "change": 4.26835373,
+                  "improved": 7,
+                  "lower": 2.98264653,
+                  "omit_one": [
+                    4.11947121,
+                    4.43842763
+                  ],
+                  "tied": 0,
+                  "upper": 5.49510494
+                },
+                "omit": {
+                  "change": -3.42088172,
+                  "improved": 30,
+                  "lower": -4.41380496,
+                  "omit_one": [
+                    -3.54713622,
+                    -3.21091722
+                  ],
+                  "tied": 0,
+                  "upper": -2.47654401
+                }
+              }
+            }
+          }
+        },
+        "differences": {
+          "controlled": {
+            "both": {
+              "absolute": 3.72504617,
+              "mean": -3.71575662,
+              "negative": 31,
+              "positive": 1
+            },
+            "dexcom": {
+              "absolute": 3.94524534,
+              "mean": -3.93570057,
+              "negative": 31,
+              "positive": 1
+            },
+            "libre": {
+              "absolute": 3.50484701,
+              "mean": -3.49581268,
+              "negative": 31,
+              "positive": 1
+            }
+          },
+          "exchanged": {
+            "both": {
+              "absolute": 7.0107366,
+              "mean": -0.30601495,
+              "negative": 11,
+              "positive": 21
+            },
+            "dexcom": {
+              "absolute": 7.59260009,
+              "mean": -0.07467371,
+              "negative": 8,
+              "positive": 24
+            },
+            "libre": {
+              "absolute": 8.19826914,
+              "mean": -0.53735619,
+              "negative": 11,
+              "positive": 21
+            }
+          },
+          "history": {
+            "both": {
+              "absolute": 6.18277576,
+              "mean": -4.02177157,
+              "negative": 21,
+              "positive": 11
+            },
+            "dexcom": {
+              "absolute": 6.46618471,
+              "mean": -4.01037427,
+              "negative": 21,
+              "positive": 11
+            },
+            "libre": {
+              "absolute": 7.65130027,
+              "mean": -4.03316887,
+              "negative": 19,
+              "positive": 13
+            }
+          },
+          "hold": {
+            "both": {
+              "absolute": 11.59270833,
+              "mean": -5.0875,
+              "negative": 19,
+              "positive": 13
+            },
+            "dexcom": {
+              "absolute": 12.11875,
+              "mean": -4.45,
+              "negative": 17,
+              "positive": 14
+            },
+            "libre": {
+              "absolute": 15.60416667,
+              "mean": -5.725,
+              "negative": 18,
+              "positive": 14
+            }
+          },
+          "midpoint": {
+            "both": {
+              "absolute": 6.15853778,
+              "mean": -4.01379412,
+              "negative": 21,
+              "positive": 11
+            },
+            "dexcom": {
+              "absolute": 6.43707022,
+              "mean": -4.01236331,
+              "negative": 21,
+              "positive": 11
+            },
+            "libre": {
+              "absolute": 7.60261349,
+              "mean": -4.01522494,
+              "negative": 19,
+              "positive": 13
+            }
+          },
+          "now": {
+            "both": {
+              "absolute": 7.40170088,
+              "mean": -6.24972131,
+              "negative": 29,
+              "positive": 3
+            },
+            "dexcom": {
+              "absolute": 7.62081079,
+              "mean": -6.43641103,
+              "negative": 26,
+              "positive": 6
+            },
+            "libre": {
+              "absolute": 8.39782296,
+              "mean": -6.06303158,
+              "negative": 25,
+              "positive": 7
+            }
+          },
+          "observed": {
+            "both": {
+              "absolute": 29.72239583,
+              "mean": -15.29322917,
+              "negative": 24,
+              "positive": 8
+            },
+            "dexcom": {
+              "absolute": 34.128125,
+              "mean": -15.934375,
+              "negative": 22,
+              "positive": 10
+            },
+            "libre": {
+              "absolute": 28.20833333,
+              "mean": -14.65208333,
+              "negative": 20,
+              "positive": 12
+            }
+          },
+          "omit": {
+            "both": {
+              "absolute": 7.09035134,
+              "mean": -4.27607829,
+              "negative": 21,
+              "positive": 11
+            },
+            "dexcom": {
+              "absolute": 7.40280098,
+              "mean": -4.24310993,
+              "negative": 20,
+              "positive": 12
+            },
+            "libre": {
+              "absolute": 8.84048336,
+              "mean": -4.30904665,
+              "negative": 19,
+              "positive": 13
+            }
+          },
+          "over_midpoint": {
+            "both": {
+              "absolute": 3.74024544,
+              "mean": -3.72373407,
+              "negative": 31,
+              "positive": 1
+            },
+            "dexcom": {
+              "absolute": 3.9553763,
+              "mean": -3.93371153,
+              "negative": 30,
+              "positive": 2
+            },
+            "libre": {
+              "absolute": 3.53107449,
+              "mean": -3.51375661,
+              "negative": 31,
+              "positive": 1
+            }
+          },
+          "reported": {
+            "both": {
+              "absolute": 8.56809166,
+              "mean": -7.73752819,
+              "negative": 29,
+              "positive": 3
+            },
+            "dexcom": {
+              "absolute": 8.63876631,
+              "mean": -7.94607484,
+              "negative": 28,
+              "positive": 4
+            },
+            "libre": {
+              "absolute": 9.29153272,
+              "mean": -7.52898155,
+              "negative": 27,
+              "positive": 5
+            }
+          }
+        },
+        "nominal90": {
+          "dexcom": {
+            "coverage": 0.34375,
+            "mean_width": 78.91587797
+          },
+          "libre": {
+            "coverage": 0.421875,
+            "mean_width": 78.12706193
+          }
+        },
+        "occasions": [
+          58,
+          62
+        ],
+        "people": 32,
+        "reference_first": 28
+      },
+      "D": {
+        "device": {
+          "dd": {
+            "difference": {
+              "mae": {
+                "exchanged": 43.22046573,
+                "hold": 38.653125,
+                "midpoint": 39.75224193,
+                "now": 35.14937913,
+                "omit": 39.34475181,
+                "reported": 36.49575303
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -6.72471269,
+                  "improved": 25,
+                  "lower": -10.1863665,
+                  "omit_one": [
+                    -7.41380942,
+                    -6.46764396
+                  ],
+                  "tied": 0,
+                  "upper": -2.94698961
+                },
+                "hold": {
+                  "change": -2.15737197,
+                  "improved": 20,
+                  "lower": -5.22175626,
+                  "omit_one": [
+                    -2.71335172,
+                    -1.53289586
+                  ],
+                  "tied": 0,
+                  "upper": 0.90489727
+                },
+                "midpoint": {
+                  "change": -3.2564889,
+                  "improved": 25,
+                  "lower": -5.04127584,
+                  "omit_one": [
+                    -3.59660503,
+                    -3.12277105
+                  ],
+                  "tied": 0,
+                  "upper": -1.27755152
+                },
+                "now": {
+                  "change": 1.34637391,
+                  "improved": 11,
+                  "lower": 0.35396559,
+                  "omit_one": [
+                    1.21934826,
+                    1.52314986
+                  ],
+                  "tied": 0,
+                  "upper": 2.28236374
+                },
+                "omit": {
+                  "change": -2.84899877,
+                  "improved": 25,
+                  "lower": -4.66911542,
+                  "omit_one": [
+                    -3.21890471,
+                    -2.57946732
+                  ],
+                  "tied": 0,
+                  "upper": -0.90938435
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 66.972075,
+                "hold": 56.4609375,
+                "midpoint": 67.08769962,
+                "now": 63.13480879,
+                "omit": 71.14248766,
+                "reported": 67.21082126
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": 0.23874627,
+                  "improved": 14,
+                  "lower": -0.11905479,
+                  "omit_one": [
+                    0.03159389,
+                    0.31310561
+                  ],
+                  "tied": 0,
+                  "upper": 0.75846825
+                },
+                "hold": {
+                  "change": 10.74988376,
+                  "improved": 12,
+                  "lower": 4.67541876,
+                  "omit_one": [
+                    9.29068163,
+                    11.42765163
+                  ],
+                  "tied": 0,
+                  "upper": 17.49313766
+                },
+                "midpoint": {
+                  "change": 0.12312164,
+                  "improved": 15,
+                  "lower": -0.03284681,
+                  "omit_one": [
+                    0.0170426,
+                    0.14104332
+                  ],
+                  "tied": 0,
+                  "upper": 0.37834834
+                },
+                "now": {
+                  "change": 4.07601247,
+                  "improved": 3,
+                  "lower": 3.04480329,
+                  "omit_one": [
+                    4.01393559,
+                    4.39358638
+                  ],
+                  "tied": 0,
+                  "upper": 4.92279198
+                },
+                "omit": {
+                  "change": -3.9316664,
+                  "improved": 25,
+                  "lower": -5.18235362,
+                  "omit_one": [
+                    -4.21705054,
+                    -3.77099779
+                  ],
+                  "tied": 0,
+                  "upper": -2.61099906
+                }
+              }
+            }
+          },
+          "dl": {
+            "difference": {
+              "mae": {
+                "exchanged": 41.92572955,
+                "hold": 35.734375,
+                "midpoint": 36.28030661,
+                "now": 29.83014784,
+                "omit": 35.96391141,
+                "reported": 31.56076914
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -10.36496041,
+                  "improved": 30,
+                  "lower": -12.12411068,
+                  "omit_one": [
+                    -11.09735538,
+                    -10.22531902
+                  ],
+                  "tied": 0,
+                  "upper": -8.17746134
+                },
+                "hold": {
+                  "change": -4.17360586,
+                  "improved": 23,
+                  "lower": -7.0591522,
+                  "omit_one": [
+                    -4.79462541,
+                    -3.61416955
+                  ],
+                  "tied": 0,
+                  "upper": -1.26124998
+                },
+                "midpoint": {
+                  "change": -4.71953746,
+                  "improved": 29,
+                  "lower": -5.82647491,
+                  "omit_one": [
+                    -5.08383975,
+                    -4.63301473
+                  ],
+                  "tied": 0,
+                  "upper": -3.37641129
+                },
+                "now": {
+                  "change": 1.7306213,
+                  "improved": 8,
+                  "lower": 0.8330606,
+                  "omit_one": [
+                    1.61599073,
+                    1.90655765
+                  ],
+                  "tied": 0,
+                  "upper": 2.54988452
+                },
+                "omit": {
+                  "change": -4.40314227,
+                  "improved": 28,
+                  "lower": -5.61049937,
+                  "omit_one": [
+                    -4.75008601,
+                    -4.18374448
+                  ],
+                  "tied": 0,
+                  "upper": -3.08218849
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 52.22785319,
+                "hold": 41.09010417,
+                "midpoint": 51.76330604,
+                "now": 49.67270315,
+                "omit": 51.61386741,
+                "reported": 51.32335711
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.90449608,
+                  "improved": 11,
+                  "lower": -1.84318752,
+                  "omit_one": [
+                    -0.97183674,
+                    -0.70104725
+                  ],
+                  "tied": 0,
+                  "upper": -0.1060262
+                },
+                "hold": {
+                  "change": 10.23325294,
+                  "improved": 8,
+                  "lower": 4.54000591,
+                  "omit_one": [
+                    8.9546006,
+                    11.36728427
+                  ],
+                  "tied": 0,
+                  "upper": 16.32367336
+                },
+                "midpoint": {
+                  "change": -0.43994893,
+                  "improved": 19,
+                  "lower": -0.89032541,
+                  "omit_one": [
+                    -0.49891288,
+                    -0.33698332
+                  ],
+                  "tied": 0,
+                  "upper": -0.06197915
+                },
+                "now": {
+                  "change": 1.65065396,
+                  "improved": 9,
+                  "lower": 0.06222701,
+                  "omit_one": [
+                    1.51033971,
+                    1.88654478
+                  ],
+                  "tied": 0,
+                  "upper": 3.15508705
+                },
+                "omit": {
+                  "change": -0.2905103,
+                  "improved": 18,
+                  "lower": -1.96924607,
+                  "omit_one": [
+                    -0.56629254,
+                    -0.0856887
+                  ],
+                  "tied": 0,
+                  "upper": 1.44892147
+                }
+              }
+            }
+          },
+          "ld": {
+            "difference": {
+              "mae": {
+                "exchanged": 44.34155467,
+                "hold": 39.184375,
+                "midpoint": 40.45230341,
+                "now": 35.96741057,
+                "omit": 40.08276143,
+                "reported": 37.10548189
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -7.23607278,
+                  "improved": 25,
+                  "lower": -10.37790541,
+                  "omit_one": [
+                    -7.90347332,
+                    -6.98904269
+                  ],
+                  "tied": 0,
+                  "upper": -3.71439865
+                },
+                "hold": {
+                  "change": -2.07889311,
+                  "improved": 15,
+                  "lower": -5.56917908,
+                  "omit_one": [
+                    -2.67370981,
+                    -1.4714552
+                  ],
+                  "tied": 0,
+                  "upper": 1.50081398
+                },
+                "midpoint": {
+                  "change": -3.34682152,
+                  "improved": 25,
+                  "lower": -5.07620267,
+                  "omit_one": [
+                    -3.67459653,
+                    -3.20998176
+                  ],
+                  "tied": 0,
+                  "upper": -1.43842945
+                },
+                "now": {
+                  "change": 1.13807133,
+                  "improved": 10,
+                  "lower": 0.16692125,
+                  "omit_one": [
+                    1.00888903,
+                    1.31179123
+                  ],
+                  "tied": 0,
+                  "upper": 2.03049665
+                },
+                "omit": {
+                  "change": -2.97727954,
+                  "improved": 25,
+                  "lower": -4.79167684,
+                  "omit_one": [
+                    -3.30880143,
+                    -2.74341101
+                  ],
+                  "tied": 0,
+                  "upper": -1.02920205
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 77.81510637,
+                "hold": 68.66302083,
+                "midpoint": 78.00147551,
+                "now": 73.66894438,
+                "omit": 82.67441369,
+                "reported": 78.14878548
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": 0.33367911,
+                  "improved": 15,
+                  "lower": -0.01608516,
+                  "omit_one": [
+                    0.1333678,
+                    0.37040765
+                  ],
+                  "tied": 0,
+                  "upper": 0.84824612
+                },
+                "hold": {
+                  "change": 9.48576465,
+                  "improved": 13,
+                  "lower": 2.8333338,
+                  "omit_one": [
+                    8.1630537,
+                    10.51007966
+                  ],
+                  "tied": 0,
+                  "upper": 16.40697922
+                },
+                "midpoint": {
+                  "change": 0.14730998,
+                  "improved": 12,
+                  "lower": -0.02289271,
+                  "omit_one": [
+                    0.0468991,
+                    0.17056124
+                  ],
+                  "tied": 0,
+                  "upper": 0.39869885
+                },
+                "now": {
+                  "change": 4.4798411,
+                  "improved": 2,
+                  "lower": 3.79656941,
+                  "omit_one": [
+                    4.42604292,
+                    4.69285607
+                  ],
+                  "tied": 0,
+                  "upper": 5.01405849
+                },
+                "omit": {
+                  "change": -4.52562821,
+                  "improved": 27,
+                  "lower": -5.76113164,
+                  "omit_one": [
+                    -4.77786374,
+                    -4.36104702
+                  ],
+                  "tied": 0,
+                  "upper": -3.21022862
+                }
+              }
+            }
+          },
+          "ll": {
+            "difference": {
+              "mae": {
+                "exchanged": 40.98338665,
+                "hold": 34.15729167,
+                "midpoint": 35.27343663,
+                "now": 30.1081061,
+                "omit": 34.92789764,
+                "reported": 31.40332684
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -9.58005981,
+                  "improved": 30,
+                  "lower": -11.34301965,
+                  "omit_one": [
+                    -10.1016968,
+                    -9.40864222
+                  ],
+                  "tied": 0,
+                  "upper": -7.61692453
+                },
+                "hold": {
+                  "change": -2.75396483,
+                  "improved": 16,
+                  "lower": -6.06060829,
+                  "omit_one": [
+                    -3.37055805,
+                    -2.20833885
+                  ],
+                  "tied": 0,
+                  "upper": 0.59034527
+                },
+                "midpoint": {
+                  "change": -3.87010979,
+                  "improved": 26,
+                  "lower": -5.2189415,
+                  "omit_one": [
+                    -4.19484093,
+                    -3.7501503
+                  ],
+                  "tied": 0,
+                  "upper": -2.38691156
+                },
+                "now": {
+                  "change": 1.29522074,
+                  "improved": 11,
+                  "lower": 0.37788954,
+                  "omit_one": [
+                    1.17110778,
+                    1.45096558
+                  ],
+                  "tied": 0,
+                  "upper": 2.16431158
+                },
+                "omit": {
+                  "change": -3.5245708,
+                  "improved": 27,
+                  "lower": -4.90307736,
+                  "omit_one": [
+                    -3.8623723,
+                    -3.30882985
+                  ],
+                  "tied": 0,
+                  "upper": -2.02640233
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 53.52583798,
+                "hold": 38.77864583,
+                "midpoint": 53.47749155,
+                "now": 50.89410488,
+                "omit": 54.43236989,
+                "reported": 53.43960554
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.08623243,
+                  "improved": 12,
+                  "lower": -0.5601975,
+                  "omit_one": [
+                    -0.14126966,
+                    0.0768027
+                  ],
+                  "tied": 0,
+                  "upper": 0.30304966
+                },
+                "hold": {
+                  "change": 14.66095971,
+                  "improved": 8,
+                  "lower": 8.92805497,
+                  "omit_one": [
+                    13.50519053,
+                    15.55931924
+                  ],
+                  "tied": 0,
+                  "upper": 20.79672447
+                },
+                "midpoint": {
+                  "change": -0.03788601,
+                  "improved": 15,
+                  "lower": -0.19362669,
+                  "omit_one": [
+                    -0.05712197,
+                    0.01804956
+                  ],
+                  "tied": 0,
+                  "upper": 0.0891437
+                },
+                "now": {
+                  "change": 2.54550066,
+                  "improved": 8,
+                  "lower": 1.02611758,
+                  "omit_one": [
+                    2.42795145,
+                    2.82344865
+                  ],
+                  "tied": 0,
+                  "upper": 3.95056601
+                },
+                "omit": {
+                  "change": -0.99276434,
+                  "improved": 21,
+                  "lower": -2.81056701,
+                  "omit_one": [
+                    -1.3353582,
+                    -0.74525092
+                  ],
+                  "tied": 0,
+                  "upper": 0.96177793
+                }
+              }
+            }
+          },
+          "same": {
+            "difference": {
+              "mae": {
+                "exchanged": 42.10192619,
+                "hold": 36.40520833,
+                "midpoint": 37.51283928,
+                "now": 32.62874261,
+                "omit": 37.13632472,
+                "reported": 33.94953993
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -8.15238625,
+                  "improved": 26,
+                  "lower": -10.49458739,
+                  "omit_one": [
+                    -8.72068856,
+                    -7.94251444
+                  ],
+                  "tied": 0,
+                  "upper": -5.58491912
+                },
+                "hold": {
+                  "change": -2.4556684,
+                  "improved": 18,
+                  "lower": -5.48078757,
+                  "omit_one": [
+                    -2.95774783,
+                    -1.87829624
+                  ],
+                  "tied": 0,
+                  "upper": 0.47650513
+                },
+                "midpoint": {
+                  "change": -3.56329935,
+                  "improved": 25,
+                  "lower": -4.94115087,
+                  "omit_one": [
+                    -3.87864469,
+                    -3.4386861
+                  ],
+                  "tied": 0,
+                  "upper": -2.07275532
+                },
+                "now": {
+                  "change": 1.32079732,
+                  "improved": 10,
+                  "lower": 0.49944893,
+                  "omit_one": [
+                    1.19522802,
+                    1.47244441
+                  ],
+                  "tied": 0,
+                  "upper": 2.11208269
+                },
+                "omit": {
+                  "change": -3.18678479,
+                  "improved": 26,
+                  "lower": -4.62962337,
+                  "omit_one": [
+                    -3.51026882,
+                    -2.94414859
+                  ],
+                  "tied": 0,
+                  "upper": -1.68946257
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 60.24895649,
+                "hold": 47.61979167,
+                "midpoint": 60.28259559,
+                "now": 57.01445684,
+                "omit": 62.78742877,
+                "reported": 60.3252134
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": 0.07625692,
+                  "improved": 13,
+                  "lower": -0.26088906,
+                  "omit_one": [
+                    -0.02528395,
+                    0.16841385
+                  ],
+                  "tied": 0,
+                  "upper": 0.42376823
+                },
+                "hold": {
+                  "change": 12.70542174,
+                  "improved": 7,
+                  "lower": 7.21570606,
+                  "omit_one": [
+                    11.49654373,
+                    13.45613012
+                  ],
+                  "tied": 0,
+                  "upper": 18.86411776
+                },
+                "midpoint": {
+                  "change": 0.04261782,
+                  "improved": 15,
+                  "lower": -0.07926112,
+                  "omit_one": [
+                    -0.00704415,
+                    0.07294441
+                  ],
+                  "tied": 0,
+                  "upper": 0.18347011
+                },
+                "now": {
+                  "change": 3.31075657,
+                  "improved": 4,
+                  "lower": 2.36552415,
+                  "omit_one": [
+                    3.22405721,
+                    3.50508242
+                  ],
+                  "tied": 0,
+                  "upper": 4.18185433
+                },
+                "omit": {
+                  "change": -2.46221537,
+                  "improved": 22,
+                  "lower": -3.50838477,
+                  "omit_one": [
+                    -2.57573751,
+                    -2.26839007
+                  ],
+                  "tied": 0,
+                  "upper": -1.45418111
+                }
+              }
+            }
+          },
+          "switch": {
+            "difference": {
+              "mae": {
+                "exchanged": 43.13364211,
+                "hold": 37.459375,
+                "midpoint": 38.36630501,
+                "now": 32.8987792,
+                "omit": 38.02333642,
+                "reported": 34.33312552
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -8.80051659,
+                  "improved": 30,
+                  "lower": -10.80019076,
+                  "omit_one": [
+                    -9.36714568,
+                    -8.61155221
+                  ],
+                  "tied": 0,
+                  "upper": -6.6652254
+                },
+                "hold": {
+                  "change": -3.12624948,
+                  "improved": 20,
+                  "lower": -6.03222044,
+                  "omit_one": [
+                    -3.64996056,
+                    -2.57050897
+                  ],
+                  "tied": 0,
+                  "upper": -0.19350912
+                },
+                "midpoint": {
+                  "change": -4.03317949,
+                  "improved": 28,
+                  "lower": -5.17795321,
+                  "omit_one": [
+                    -4.36266441,
+                    -3.92372367
+                  ],
+                  "tied": 0,
+                  "upper": -2.79907282
+                },
+                "now": {
+                  "change": 1.43434631,
+                  "improved": 9,
+                  "lower": 0.69522386,
+                  "omit_one": [
+                    1.31243988,
+                    1.58965627
+                  ],
+                  "tied": 0,
+                  "upper": 2.14394015
+                },
+                "omit": {
+                  "change": -3.6902109,
+                  "improved": 28,
+                  "lower": -4.88869236,
+                  "omit_one": [
+                    -4.02375624,
+                    -3.46381426
+                  ],
+                  "tied": 0,
+                  "upper": -2.41457703
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 65.02147978,
+                "hold": 54.8765625,
+                "midpoint": 64.88239077,
+                "now": 61.67082376,
+                "omit": 67.14414055,
+                "reported": 64.7360713
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.28540848,
+                  "improved": 15,
+                  "lower": -0.82180506,
+                  "omit_one": [
+                    -0.39830557,
+                    -0.16688899
+                  ],
+                  "tied": 0,
+                  "upper": 0.2161898
+                },
+                "hold": {
+                  "change": 9.8595088,
+                  "improved": 13,
+                  "lower": 4.05877703,
+                  "omit_one": [
+                    8.55882715,
+                    10.7064909
+                  ],
+                  "tied": 0,
+                  "upper": 16.18396415
+                },
+                "midpoint": {
+                  "change": -0.14631948,
+                  "improved": 15,
+                  "lower": -0.40403405,
+                  "omit_one": [
+                    -0.20315993,
+                    -0.08623602
+                  ],
+                  "tied": 0,
+                  "upper": 0.09192435
+                },
+                "now": {
+                  "change": 3.06524753,
+                  "improved": 8,
+                  "lower": 2.22693931,
+                  "omit_one": [
+                    2.97062853,
+                    3.18047163
+                  ],
+                  "tied": 0,
+                  "upper": 3.86989543
+                },
+                "omit": {
+                  "change": -2.40806925,
+                  "improved": 25,
+                  "lower": -3.27854244,
+                  "omit_one": [
+                    -2.51984474,
+                    -2.25291496
+                  ],
+                  "tied": 0,
+                  "upper": -1.56878947
+                }
+              }
+            }
+          }
+        },
+        "differences": {
+          "controlled": {
+            "both": {
+              "absolute": 6.09211499,
+              "mean": -6.09211499,
+              "negative": 32,
+              "positive": 0
+            },
+            "dexcom": {
+              "absolute": 6.12074399,
+              "mean": -6.12074399,
+              "negative": 32,
+              "positive": 0
+            },
+            "libre": {
+              "absolute": 6.06348599,
+              "mean": -6.06348599,
+              "negative": 32,
+              "positive": 0
+            }
+          },
+          "exchanged": {
+            "both": {
+              "absolute": 8.34460101,
+              "mean": 3.20089311,
+              "negative": 6,
+              "positive": 26
+            },
+            "dexcom": {
+              "absolute": 8.82358934,
+              "mean": 3.57256624,
+              "negative": 5,
+              "positive": 27
+            },
+            "libre": {
+              "absolute": 8.78900494,
+              "mean": 2.82921998,
+              "negative": 9,
+              "positive": 23
+            }
+          },
+          "history": {
+            "both": {
+              "absolute": 6.89531338,
+              "mean": -2.89122188,
+              "negative": 22,
+              "positive": 10
+            },
+            "dexcom": {
+              "absolute": 6.60196362,
+              "mean": -2.54817775,
+              "negative": 19,
+              "positive": 13
+            },
+            "libre": {
+              "absolute": 7.94078196,
+              "mean": -3.23426601,
+              "negative": 21,
+              "positive": 11
+            }
+          },
+          "hold": {
+            "both": {
+              "absolute": 13.17395833,
+              "mean": -4.57708333,
+              "negative": 18,
+              "positive": 14
+            },
+            "dexcom": {
+              "absolute": 12.859375,
+              "mean": -3.903125,
+              "negative": 18,
+              "positive": 14
+            },
+            "libre": {
+              "absolute": 16.12604167,
+              "mean": -5.25104167,
+              "negative": 19,
+              "positive": 13
+            }
+          },
+          "midpoint": {
+            "both": {
+              "absolute": 6.86406306,
+              "mean": -2.89294038,
+              "negative": 22,
+              "positive": 10
+            },
+            "dexcom": {
+              "absolute": 6.56475718,
+              "mean": -2.5471769,
+              "negative": 19,
+              "positive": 13
+            },
+            "libre": {
+              "absolute": 7.89651789,
+              "mean": -3.23870385,
+              "negative": 21,
+              "positive": 11
+            }
+          },
+          "now": {
+            "both": {
+              "absolute": 12.47179496,
+              "mean": -11.73553978,
+              "negative": 30,
+              "positive": 2
+            },
+            "dexcom": {
+              "absolute": 12.20921998,
+              "mean": -11.54486666,
+              "negative": 31,
+              "positive": 1
+            },
+            "libre": {
+              "absolute": 13.01278954,
+              "mean": -11.92621289,
+              "negative": 30,
+              "positive": 2
+            }
+          },
+          "observed": {
+            "both": {
+              "absolute": 37.8875,
+              "mean": -36.88333333,
+              "negative": 28,
+              "positive": 4
+            },
+            "dexcom": {
+              "absolute": 42.49375,
+              "mean": -35.6125,
+              "negative": 25,
+              "positive": 7
+            },
+            "libre": {
+              "absolute": 38.45416667,
+              "mean": -38.15416667,
+              "negative": 31,
+              "positive": 1
+            }
+          },
+          "omit": {
+            "both": {
+              "absolute": 7.75737297,
+              "mean": -3.23497128,
+              "negative": 21,
+              "positive": 11
+            },
+            "dexcom": {
+              "absolute": 7.73032727,
+              "mean": -2.96968286,
+              "negative": 20,
+              "positive": 12
+            },
+            "libre": {
+              "absolute": 8.89345493,
+              "mean": -3.5002597,
+              "negative": 20,
+              "positive": 12
+            }
+          },
+          "over_midpoint": {
+            "both": {
+              "absolute": 6.0903965,
+              "mean": -6.0903965,
+              "negative": 32,
+              "positive": 0
+            },
+            "dexcom": {
+              "absolute": 6.12174484,
+              "mean": -6.12174484,
+              "negative": 32,
+              "positive": 0
+            },
+            "libre": {
+              "absolute": 6.05904815,
+              "mean": -6.05904815,
+              "negative": 32,
+              "positive": 0
+            }
+          },
+          "reported": {
+            "both": {
+              "absolute": 10.31366232,
+              "mean": -8.98333687,
+              "negative": 29,
+              "positive": 3
+            },
+            "dexcom": {
+              "absolute": 9.55522534,
+              "mean": -8.66892174,
+              "negative": 30,
+              "positive": 2
+            },
+            "libre": {
+              "absolute": 11.17555415,
+              "mean": -9.297752,
+              "negative": 28,
+              "positive": 4
+            }
+          }
+        },
+        "nominal90": {
+          "dexcom": {
+            "coverage": 0.3984375,
+            "mean_width": 73.09939521
+          },
+          "libre": {
+            "coverage": 0.4765625,
+            "mean_width": 72.01324906
+          }
+        },
+        "occasions": [
+          58,
+          54
+        ],
+        "people": 32,
+        "reference_first": 29
+      }
+    },
+    "pre": {
+      "D": {
+        "device": {
+          "dd": {
+            "difference": {
+              "mae": {
+                "exchanged": 45.76882402,
+                "hold": 42.409375,
+                "midpoint": 42.34044893,
+                "now": 37.61021304,
+                "omit": 42.27617318,
+                "reported": 39.03423256
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -6.73459146,
+                  "improved": 25,
+                  "lower": -10.28775486,
+                  "omit_one": [
+                    -7.43741813,
+                    -6.47256046
+                  ],
+                  "tied": 0,
+                  "upper": -2.87128222
+                },
+                "hold": {
+                  "change": -3.37514244,
+                  "improved": 22,
+                  "lower": -6.67029973,
+                  "omit_one": [
+                    -3.97579138,
+                    -2.5478412
+                  ],
+                  "tied": 0,
+                  "upper": -0.1168602
+                },
+                "midpoint": {
+                  "change": -3.30621637,
+                  "improved": 25,
+                  "lower": -5.11175995,
+                  "omit_one": [
+                    -3.65681022,
+                    -3.17243291
+                  ],
+                  "tied": 0,
+                  "upper": -1.33632109
+                },
+                "now": {
+                  "change": 1.42401952,
+                  "improved": 8,
+                  "lower": 0.44387333,
+                  "omit_one": [
+                    1.32013997,
+                    1.6110926
+                  ],
+                  "tied": 0,
+                  "upper": 2.3244708
+                },
+                "omit": {
+                  "change": -3.24194063,
+                  "improved": 25,
+                  "lower": -5.08599476,
+                  "omit_one": [
+                    -3.59856588,
+                    -2.94450674
+                  ],
+                  "tied": 0,
+                  "upper": -1.26863724
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 70.33426949,
+                "hold": 59.4296875,
+                "midpoint": 70.44293338,
+                "now": 66.20685862,
+                "omit": 74.66384384,
+                "reported": 70.59889921
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": 0.26462972,
+                  "improved": 16,
+                  "lower": -0.08019754,
+                  "omit_one": [
+                    0.05733066,
+                    0.31941641
+                  ],
+                  "tied": 0,
+                  "upper": 0.78664994
+                },
+                "hold": {
+                  "change": 11.16921171,
+                  "improved": 11,
+                  "lower": 5.22155197,
+                  "omit_one": [
+                    9.82432979,
+                    11.8354983
+                  ],
+                  "tied": 0,
+                  "upper": 17.6617701
+                },
+                "midpoint": {
+                  "change": 0.15596582,
+                  "improved": 15,
+                  "lower": -0.04063008,
+                  "omit_one": [
+                    0.05064884,
+                    0.17677159
+                  ],
+                  "tied": 0,
+                  "upper": 0.43719669
+                },
+                "now": {
+                  "change": 4.39204058,
+                  "improved": 3,
+                  "lower": 3.41173838,
+                  "omit_one": [
+                    4.32652907,
+                    4.68220954
+                  ],
+                  "tied": 0,
+                  "upper": 5.18532836
+                },
+                "omit": {
+                  "change": -4.06494463,
+                  "improved": 24,
+                  "lower": -5.23812452,
+                  "omit_one": [
+                    -4.3108388,
+                    -3.91374173
+                  ],
+                  "tied": 0,
+                  "upper": -2.81779708
+                }
+              }
+            }
+          },
+          "dl": {
+            "difference": {
+              "mae": {
+                "exchanged": 44.54873521,
+                "hold": 38.678125,
+                "midpoint": 38.76356903,
+                "now": 32.17489471,
+                "omit": 38.52239607,
+                "reported": 33.90548448
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -10.64325073,
+                  "improved": 31,
+                  "lower": -12.29500114,
+                  "omit_one": [
+                    -11.39653958,
+                    -10.50730551
+                  ],
+                  "tied": 0,
+                  "upper": -8.53564228
+                },
+                "hold": {
+                  "change": -4.77264052,
+                  "improved": 24,
+                  "lower": -7.90657679,
+                  "omit_one": [
+                    -5.41837004,
+                    -3.99041986
+                  ],
+                  "tied": 0,
+                  "upper": -1.61442018
+                },
+                "midpoint": {
+                  "change": -4.85808455,
+                  "improved": 29,
+                  "lower": -5.9217846,
+                  "omit_one": [
+                    -5.22383536,
+                    -4.77436135
+                  ],
+                  "tied": 0,
+                  "upper": -3.55025004
+                },
+                "now": {
+                  "change": 1.73058977,
+                  "improved": 6,
+                  "lower": 0.84908496,
+                  "omit_one": [
+                    1.63659958,
+                    1.90535095
+                  ],
+                  "tied": 0,
+                  "upper": 2.54731668
+                },
+                "omit": {
+                  "change": -4.61691159,
+                  "improved": 29,
+                  "lower": -5.89889054,
+                  "omit_one": [
+                    -5.0045394,
+                    -4.3638316
+                  ],
+                  "tied": 0,
+                  "upper": -3.17175515
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 54.64325512,
+                "hold": 43.84322917,
+                "midpoint": 54.33235485,
+                "now": 52.0089808,
+                "omit": 54.51646136,
+                "reported": 53.97451243
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.66874269,
+                  "improved": 16,
+                  "lower": -1.62191594,
+                  "omit_one": [
+                    -0.86494866,
+                    -0.45450329
+                  ],
+                  "tied": 0,
+                  "upper": 0.16381374
+                },
+                "hold": {
+                  "change": 10.13128326,
+                  "improved": 11,
+                  "lower": 4.59191518,
+                  "omit_one": [
+                    8.80323051,
+                    11.1727237
+                  ],
+                  "tied": 0,
+                  "upper": 16.07673185
+                },
+                "midpoint": {
+                  "change": -0.35784242,
+                  "improved": 20,
+                  "lower": -0.83131131,
+                  "omit_one": [
+                    -0.47099151,
+                    -0.25018098
+                  ],
+                  "tied": 0,
+                  "upper": 0.07128808
+                },
+                "now": {
+                  "change": 1.96553163,
+                  "improved": 9,
+                  "lower": 0.37522528,
+                  "omit_one": [
+                    1.82174564,
+                    2.21337922
+                  ],
+                  "tied": 0,
+                  "upper": 3.46566692
+                },
+                "omit": {
+                  "change": -0.54194893,
+                  "improved": 17,
+                  "lower": -2.17148083,
+                  "omit_one": [
+                    -0.82859461,
+                    -0.31946722
+                  ],
+                  "tied": 0,
+                  "upper": 1.18707106
+                }
+              }
+            }
+          },
+          "ld": {
+            "difference": {
+              "mae": {
+                "exchanged": 47.06406778,
+                "hold": 44.54791667,
+                "midpoint": 43.07100999,
+                "now": 38.04778327,
+                "omit": 43.19159154,
+                "reported": 39.45186766
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -7.61220012,
+                  "improved": 26,
+                  "lower": -10.75721485,
+                  "omit_one": [
+                    -8.28639264,
+                    -7.38383095
+                  ],
+                  "tied": 0,
+                  "upper": -4.08634678
+                },
+                "hold": {
+                  "change": -5.09604901,
+                  "improved": 25,
+                  "lower": -8.12900567,
+                  "omit_one": [
+                    -5.72732573,
+                    -4.49899339
+                  ],
+                  "tied": 0,
+                  "upper": -1.90908288
+                },
+                "midpoint": {
+                  "change": -3.61914233,
+                  "improved": 25,
+                  "lower": -5.26951502,
+                  "omit_one": [
+                    -3.95567721,
+                    -3.49712306
+                  ],
+                  "tied": 0,
+                  "upper": -1.76756052
+                },
+                "now": {
+                  "change": 1.40408438,
+                  "improved": 7,
+                  "lower": 0.50134666,
+                  "omit_one": [
+                    1.29988841,
+                    1.6074088
+                  ],
+                  "tied": 0,
+                  "upper": 2.23384146
+                },
+                "omit": {
+                  "change": -3.73972388,
+                  "improved": 25,
+                  "lower": -5.42911093,
+                  "omit_one": [
+                    -4.08700889,
+                    -3.55171271
+                  ],
+                  "tied": 0,
+                  "upper": -1.86310036
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 82.78287481,
+                "hold": 84.36979167,
+                "midpoint": 82.80951253,
+                "now": 78.41398716,
+                "omit": 89.36006335,
+                "reported": 82.98700759
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": 0.20413277,
+                  "improved": 13,
+                  "lower": -0.06733961,
+                  "omit_one": [
+                    0.01083164,
+                    0.22728542
+                  ],
+                  "tied": 0,
+                  "upper": 0.6528003
+                },
+                "hold": {
+                  "change": -1.38278408,
+                  "improved": 19,
+                  "lower": -7.02115345,
+                  "omit_one": [
+                    -2.85022521,
+                    -0.61125255
+                  ],
+                  "tied": 0,
+                  "upper": 4.65139218
+                },
+                "midpoint": {
+                  "change": 0.17749505,
+                  "improved": 11,
+                  "lower": 0.02404943,
+                  "omit_one": [
+                    0.08317809,
+                    0.19834691
+                  ],
+                  "tied": 0,
+                  "upper": 0.41018897
+                },
+                "now": {
+                  "change": 4.57302042,
+                  "improved": 1,
+                  "lower": 3.94723194,
+                  "omit_one": [
+                    4.50391384,
+                    4.7995529
+                  ],
+                  "tied": 0,
+                  "upper": 5.0638165
+                },
+                "omit": {
+                  "change": -6.37305577,
+                  "improved": 30,
+                  "lower": -7.42386045,
+                  "omit_one": [
+                    -6.67825734,
+                    -6.26117342
+                  ],
+                  "tied": 0,
+                  "upper": -5.17796236
+                }
+              }
+            }
+          },
+          "ll": {
+            "difference": {
+              "mae": {
+                "exchanged": 43.94599208,
+                "hold": 40.09375,
+                "midpoint": 38.17421094,
+                "now": 32.25939751,
+                "omit": 38.20948395,
+                "reported": 33.72183129
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -10.22416079,
+                  "improved": 31,
+                  "lower": -11.84381804,
+                  "omit_one": [
+                    -10.96960216,
+                    -10.08004841
+                  ],
+                  "tied": 0,
+                  "upper": -8.22636141
+                },
+                "hold": {
+                  "change": -6.37191871,
+                  "improved": 26,
+                  "lower": -9.19111067,
+                  "omit_one": [
+                    -6.88221622,
+                    -5.81602017
+                  ],
+                  "tied": 0,
+                  "upper": -3.63380421
+                },
+                "midpoint": {
+                  "change": -4.45237965,
+                  "improved": 28,
+                  "lower": -5.57508022,
+                  "omit_one": [
+                    -4.80250263,
+                    -4.357239
+                  ],
+                  "tied": 0,
+                  "upper": -3.17802329
+                },
+                "now": {
+                  "change": 1.46243378,
+                  "improved": 8,
+                  "lower": 0.60800697,
+                  "omit_one": [
+                    1.35157769,
+                    1.63643516
+                  ],
+                  "tied": 0,
+                  "upper": 2.30129326
+                },
+                "omit": {
+                  "change": -4.48765265,
+                  "improved": 27,
+                  "lower": -5.7337133,
+                  "omit_one": [
+                    -4.84773927,
+                    -4.32376822
+                  ],
+                  "tied": 0,
+                  "upper": -3.10549866
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 57.25408987,
+                "hold": 53.7375,
+                "midpoint": 56.92060664,
+                "now": 53.8005305,
+                "omit": 60.45845675,
+                "reported": 56.81322106
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.44086881,
+                  "improved": 16,
+                  "lower": -0.92101166,
+                  "omit_one": [
+                    -0.46985203,
+                    -0.26129705
+                  ],
+                  "tied": 0,
+                  "upper": -0.06013392
+                },
+                "hold": {
+                  "change": 3.07572106,
+                  "improved": 15,
+                  "lower": -1.82069782,
+                  "omit_one": [
+                    1.75210268,
+                    3.80801992
+                  ],
+                  "tied": 0,
+                  "upper": 8.39825125
+                },
+                "midpoint": {
+                  "change": -0.10738557,
+                  "improved": 18,
+                  "lower": -0.33353706,
+                  "omit_one": [
+                    -0.12627988,
+                    -0.01389497
+                  ],
+                  "tied": 0,
+                  "upper": 0.04798156
+                },
+                "now": {
+                  "change": 3.01269056,
+                  "improved": 7,
+                  "lower": 1.60987621,
+                  "omit_one": [
+                    2.89325076,
+                    3.26488421
+                  ],
+                  "tied": 0,
+                  "upper": 4.2896236
+                },
+                "omit": {
+                  "change": -3.64523569,
+                  "improved": 25,
+                  "lower": -5.47224238,
+                  "omit_one": [
+                    -4.07564253,
+                    -3.44972614
+                  ],
+                  "tied": 0,
+                  "upper": -1.64094805
+                }
+              }
+            }
+          },
+          "same": {
+            "difference": {
+              "mae": {
+                "exchanged": 44.85740805,
+                "hold": 41.2515625,
+                "midpoint": 40.25732993,
+                "now": 34.93480528,
+                "omit": 40.24282857,
+                "reported": 36.37803192
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -8.47937612,
+                  "improved": 26,
+                  "lower": -10.84607465,
+                  "omit_one": [
+                    -9.16569835,
+                    -8.29300203
+                  ],
+                  "tied": 0,
+                  "upper": -5.8873684
+                },
+                "hold": {
+                  "change": -4.87353058,
+                  "improved": 24,
+                  "lower": -7.42932135,
+                  "omit_one": [
+                    -5.39066914,
+                    -4.36041565
+                  ],
+                  "tied": 0,
+                  "upper": -2.30693759
+                },
+                "midpoint": {
+                  "change": -3.87929801,
+                  "improved": 25,
+                  "lower": -5.19731099,
+                  "omit_one": [
+                    -4.20929136,
+                    -3.77390661
+                  ],
+                  "tied": 0,
+                  "upper": -2.45917971
+                },
+                "now": {
+                  "change": 1.44322665,
+                  "improved": 7,
+                  "lower": 0.65602304,
+                  "omit_one": [
+                    1.34341873,
+                    1.61266325
+                  ],
+                  "tied": 0,
+                  "upper": 2.19256969
+                },
+                "omit": {
+                  "change": -3.86479664,
+                  "improved": 26,
+                  "lower": -5.23308576,
+                  "omit_one": [
+                    -4.21647691,
+                    -3.69106692
+                  ],
+                  "tied": 0,
+                  "upper": -2.40013734
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 63.79417968,
+                "hold": 56.58359375,
+                "midpoint": 63.68177001,
+                "now": 60.00369456,
+                "omit": 67.56115029,
+                "reported": 63.70606013
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.08811954,
+                  "improved": 19,
+                  "lower": -0.41822947,
+                  "omit_one": [
+                    -0.18855296,
+                    0.00424833
+                  ],
+                  "tied": 0,
+                  "upper": 0.2542991
+                },
+                "hold": {
+                  "change": 7.12246638,
+                  "improved": 11,
+                  "lower": 2.11090298,
+                  "omit_one": [
+                    5.8133716,
+                    7.79170334
+                  ],
+                  "tied": 0,
+                  "upper": 12.71009552
+                },
+                "midpoint": {
+                  "change": 0.02429012,
+                  "improved": 18,
+                  "lower": -0.1257185,
+                  "omit_one": [
+                    -0.02323094,
+                    0.07021729
+                  ],
+                  "tied": 0,
+                  "upper": 0.18281336
+                },
+                "now": {
+                  "change": 3.70236557,
+                  "improved": 1,
+                  "lower": 2.84005582,
+                  "omit_one": [
+                    3.62789144,
+                    3.90147795
+                  ],
+                  "tied": 0,
+                  "upper": 4.48649881
+                },
+                "omit": {
+                  "change": -3.85509016,
+                  "improved": 28,
+                  "lower": -4.91291769,
+                  "omit_one": [
+                    -4.02771753,
+                    -3.68173394
+                  ],
+                  "tied": 0,
+                  "upper": -2.78420777
+                }
+              }
+            }
+          },
+          "switch": {
+            "difference": {
+              "mae": {
+                "exchanged": 45.80640149,
+                "hold": 41.61302083,
+                "midpoint": 40.91728951,
+                "now": 35.11133899,
+                "omit": 40.8569938,
+                "reported": 36.67867607
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -9.12772543,
+                  "improved": 30,
+                  "lower": -11.13463985,
+                  "omit_one": [
+                    -9.83496214,
+                    -8.96226582
+                  ],
+                  "tied": 0,
+                  "upper": -6.88647871
+                },
+                "hold": {
+                  "change": -4.93434477,
+                  "improved": 25,
+                  "lower": -7.4368492,
+                  "omit_one": [
+                    -5.45344508,
+                    -4.42319159
+                  ],
+                  "tied": 0,
+                  "upper": -2.31184715
+                },
+                "midpoint": {
+                  "change": -4.23861344,
+                  "improved": 28,
+                  "lower": -5.33313912,
+                  "omit_one": [
+                    -4.58019761,
+                    -4.14481286
+                  ],
+                  "tied": 0,
+                  "upper": -3.0532971
+                },
+                "now": {
+                  "change": 1.56733708,
+                  "improved": 9,
+                  "lower": 0.86985537,
+                  "omit_one": [
+                    1.47153272,
+                    1.74077724
+                  ],
+                  "tied": 0,
+                  "upper": 2.23482959
+                },
+                "omit": {
+                  "change": -4.17831774,
+                  "improved": 28,
+                  "lower": -5.36144462,
+                  "omit_one": [
+                    -4.54011158,
+                    -4.01470159
+                  ],
+                  "tied": 0,
+                  "upper": -2.91684187
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 68.71306497,
+                "hold": 64.10651042,
+                "midpoint": 68.57093369,
+                "now": 65.21148398,
+                "omit": 71.93826235,
+                "reported": 68.48076001
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.23230496,
+                  "improved": 16,
+                  "lower": -0.76578386,
+                  "omit_one": [
+                    -0.33718415,
+                    -0.11360894
+                  ],
+                  "tied": 0,
+                  "upper": 0.26043991
+                },
+                "hold": {
+                  "change": 4.37424959,
+                  "improved": 17,
+                  "lower": -0.85012953,
+                  "omit_one": [
+                    2.97650265,
+                    4.98799978
+                  ],
+                  "tied": 0,
+                  "upper": 10.06669737
+                },
+                "midpoint": {
+                  "change": -0.09017368,
+                  "improved": 15,
+                  "lower": -0.35033221,
+                  "omit_one": [
+                    -0.1466841,
+                    -0.0315448
+                  ],
+                  "tied": 0,
+                  "upper": 0.1616069
+                },
+                "now": {
+                  "change": 3.26927603,
+                  "improved": 8,
+                  "lower": 2.36186978,
+                  "omit_one": [
+                    3.18083126,
+                    3.40461504
+                  ],
+                  "tied": 0,
+                  "upper": 4.12320423
+                },
+                "omit": {
+                  "change": -3.45750235,
+                  "improved": 30,
+                  "lower": -4.39771551,
+                  "omit_one": [
+                    -3.59379582,
+                    -3.29250382
+                  ],
+                  "tied": 0,
+                  "upper": -2.52258272
+                }
+              }
+            }
+          }
+        },
+        "differences": {
+          "controlled": {
+            "both": {
+              "absolute": 6.17674102,
+              "mean": -6.17674102,
+              "negative": 32,
+              "positive": 0
+            },
+            "dexcom": {
+              "absolute": 6.18725604,
+              "mean": -6.18725604,
+              "negative": 32,
+              "positive": 0
+            },
+            "libre": {
+              "absolute": 6.166226,
+              "mean": -6.166226,
+              "negative": 32,
+              "positive": 0
+            }
+          },
+          "exchanged": {
+            "both": {
+              "absolute": 6.86564289,
+              "mean": 5.92387458,
+              "negative": 3,
+              "positive": 29
+            },
+            "dexcom": {
+              "absolute": 7.57048138,
+              "mean": 6.25386716,
+              "negative": 4,
+              "positive": 28
+            },
+            "libre": {
+              "absolute": 6.87788658,
+              "mean": 5.59388201,
+              "negative": 6,
+              "positive": 26
+            }
+          },
+          "history": {
+            "both": {
+              "absolute": 4.49519443,
+              "mean": -0.25286644,
+              "negative": 19,
+              "positive": 13
+            },
+            "dexcom": {
+              "absolute": 4.69660411,
+              "mean": 0.06661112,
+              "negative": 16,
+              "positive": 16
+            },
+            "libre": {
+              "absolute": 5.20031096,
+              "mean": -0.57234399,
+              "negative": 20,
+              "positive": 12
+            }
+          },
+          "hold": {
+            "both": {
+              "absolute": 9.16614583,
+              "mean": -0.11927083,
+              "negative": 15,
+              "positive": 17
+            },
+            "dexcom": {
+              "absolute": 10.209375,
+              "mean": -0.496875,
+              "negative": 13,
+              "positive": 19
+            },
+            "libre": {
+              "absolute": 10.85625,
+              "mean": 0.25833333,
+              "negative": 16,
+              "positive": 16
+            }
+          },
+          "midpoint": {
+            "both": {
+              "absolute": 4.46595883,
+              "mean": -0.25748139,
+              "negative": 19,
+              "positive": 13
+            },
+            "dexcom": {
+              "absolute": 4.66134028,
+              "mean": 0.06812942,
+              "negative": 16,
+              "positive": 16
+            },
+            "libre": {
+              "absolute": 5.16752358,
+              "mean": -0.5830922,
+              "negative": 20,
+              "positive": 12
+            }
+          },
+          "now": {
+            "both": {
+              "absolute": 9.9449217,
+              "mean": -9.23868705,
+              "negative": 30,
+              "positive": 2
+            },
+            "dexcom": {
+              "absolute": 10.69418827,
+              "mean": -9.07936957,
+              "negative": 30,
+              "positive": 2
+            },
+            "libre": {
+              "absolute": 10.14226647,
+              "mean": -9.39800452,
+              "negative": 28,
+              "positive": 4
+            }
+          },
+          "observed": {
+            "both": {
+              "absolute": 37.8875,
+              "mean": -36.88333333,
+              "negative": 28,
+              "positive": 4
+            },
+            "dexcom": {
+              "absolute": 42.49375,
+              "mean": -35.6125,
+              "negative": 25,
+              "positive": 7
+            },
+            "libre": {
+              "absolute": 38.45416667,
+              "mean": -38.15416667,
+              "negative": 31,
+              "positive": 1
+            }
+          },
+          "omit": {
+            "both": {
+              "absolute": 5.23320647,
+              "mean": -0.34011887,
+              "negative": 18,
+              "positive": 14
+            },
+            "dexcom": {
+              "absolute": 5.68752278,
+              "mean": -0.14951854,
+              "negative": 16,
+              "positive": 16
+            },
+            "libre": {
+              "absolute": 6.02774273,
+              "mean": -0.5307192,
+              "negative": 19,
+              "positive": 13
+            }
+          },
+          "over_midpoint": {
+            "both": {
+              "absolute": 6.17212607,
+              "mean": -6.17212607,
+              "negative": 32,
+              "positive": 0
+            },
+            "dexcom": {
+              "absolute": 6.18877435,
+              "mean": -6.18877435,
+              "negative": 32,
+              "positive": 0
+            },
+            "libre": {
+              "absolute": 6.1554778,
+              "mean": -6.1554778,
+              "negative": 32,
+              "positive": 0
+            }
+          },
+          "reported": {
+            "both": {
+              "absolute": 7.77808444,
+              "mean": -6.42960746,
+              "negative": 26,
+              "positive": 6
+            },
+            "dexcom": {
+              "absolute": 7.95248396,
+              "mean": -6.12064493,
+              "negative": 30,
+              "positive": 2
+            },
+            "libre": {
+              "absolute": 8.50568931,
+              "mean": -6.73856999,
+              "negative": 26,
+              "positive": 6
+            }
+          }
+        },
+        "nominal90": {
+          "dexcom": {
+            "coverage": 0.390625,
+            "mean_width": 73.07196916
+          },
+          "libre": {
+            "coverage": 0.46875,
+            "mean_width": 70.22552041
+          }
+        },
+        "occasions": [
+          58,
+          54
+        ],
+        "people": 32,
+        "reference_first": 29
+      }
+    },
+    "start": {
+      "D": {
+        "device": {
+          "dd": {
+            "difference": {
+              "mae": {
+                "exchanged": 45.48608814,
+                "hold": 42.24375,
+                "midpoint": 41.88269031,
+                "now": 37.19260651,
+                "omit": 41.83570051,
+                "reported": 38.53059432
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -6.95549382,
+                  "improved": 25,
+                  "lower": -10.44040816,
+                  "omit_one": [
+                    -7.67061663,
+                    -6.70547023
+                  ],
+                  "tied": 0,
+                  "upper": -3.13574377
+                },
+                "hold": {
+                  "change": -3.71315568,
+                  "improved": 23,
+                  "lower": -6.58263743,
+                  "omit_one": [
+                    -4.30929202,
+                    -3.23112659
+                  ],
+                  "tied": 0,
+                  "upper": -0.73377865
+                },
+                "midpoint": {
+                  "change": -3.35209599,
+                  "improved": 25,
+                  "lower": -5.15494766,
+                  "omit_one": [
+                    -3.70795533,
+                    -3.2239653
+                  ],
+                  "tied": 0,
+                  "upper": -1.36867102
+                },
+                "now": {
+                  "change": 1.33798781,
+                  "improved": 9,
+                  "lower": 0.32751925,
+                  "omit_one": [
+                    1.22059086,
+                    1.51407134
+                  ],
+                  "tied": 0,
+                  "upper": 2.28447775
+                },
+                "omit": {
+                  "change": -3.30510619,
+                  "improved": 25,
+                  "lower": -5.10302798,
+                  "omit_one": [
+                    -3.66550506,
+                    -3.09062417
+                  ],
+                  "tied": 0,
+                  "upper": -1.34773739
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 69.77482221,
+                "hold": 60.6625,
+                "midpoint": 69.88705249,
+                "now": 65.75474136,
+                "omit": 74.22149369,
+                "reported": 69.99434792
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": 0.21952571,
+                  "improved": 14,
+                  "lower": -0.09823673,
+                  "omit_one": [
+                    0.01230121,
+                    0.26347524
+                  ],
+                  "tied": 0,
+                  "upper": 0.72649653
+                },
+                "hold": {
+                  "change": 9.33184792,
+                  "improved": 12,
+                  "lower": 3.56948036,
+                  "omit_one": [
+                    7.94943184,
+                    10.04000094
+                  ],
+                  "tied": 0,
+                  "upper": 15.597702
+                },
+                "midpoint": {
+                  "change": 0.10729543,
+                  "improved": 13,
+                  "lower": -0.04993264,
+                  "omit_one": [
+                    0.00138166,
+                    0.12406751
+                  ],
+                  "tied": 0,
+                  "upper": 0.36207579
+                },
+                "now": {
+                  "change": 4.23960657,
+                  "improved": 4,
+                  "lower": 3.2128371,
+                  "omit_one": [
+                    4.16984488,
+                    4.56075043
+                  ],
+                  "tied": 0,
+                  "upper": 5.09291244
+                },
+                "omit": {
+                  "change": -4.22714577,
+                  "improved": 26,
+                  "lower": -5.4446301,
+                  "omit_one": [
+                    -4.48967646,
+                    -4.06587327
+                  ],
+                  "tied": 0,
+                  "upper": -2.92253894
+                }
+              }
+            }
+          },
+          "dl": {
+            "difference": {
+              "mae": {
+                "exchanged": 44.19118192,
+                "hold": 38.7875,
+                "midpoint": 38.36649387,
+                "now": 31.7875675,
+                "omit": 38.18139705,
+                "reported": 33.53618251
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -10.65499941,
+                  "improved": 30,
+                  "lower": -12.34718312,
+                  "omit_one": [
+                    -11.403646,
+                    -10.5243147
+                  ],
+                  "tied": 0,
+                  "upper": -8.49820083
+                },
+                "hold": {
+                  "change": -5.25131749,
+                  "improved": 23,
+                  "lower": -7.94225755,
+                  "omit_one": [
+                    -5.89707195,
+                    -4.81890652
+                  ],
+                  "tied": 0,
+                  "upper": -2.42378513
+                },
+                "midpoint": {
+                  "change": -4.83031136,
+                  "improved": 29,
+                  "lower": -5.95304177,
+                  "omit_one": [
+                    -5.19839666,
+                    -4.74986504
+                  ],
+                  "tied": 0,
+                  "upper": -3.47519415
+                },
+                "now": {
+                  "change": 1.74861501,
+                  "improved": 6,
+                  "lower": 0.86524375,
+                  "omit_one": [
+                    1.6444641,
+                    1.92119857
+                  ],
+                  "tied": 0,
+                  "upper": 2.56392955
+                },
+                "omit": {
+                  "change": -4.64521454,
+                  "improved": 28,
+                  "lower": -5.94475033,
+                  "omit_one": [
+                    -4.99684537,
+                    -4.47396182
+                  ],
+                  "tied": 0,
+                  "upper": -3.20854139
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 54.59405034,
+                "hold": 44.47083333,
+                "midpoint": 54.1600716,
+                "now": 51.86606032,
+                "omit": 54.33998,
+                "reported": 53.76459816
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.82945218,
+                  "improved": 16,
+                  "lower": -1.76243929,
+                  "omit_one": [
+                    -0.97066716,
+                    -0.62313246
+                  ],
+                  "tied": 0,
+                  "upper": -0.02688655
+                },
+                "hold": {
+                  "change": 9.29376482,
+                  "improved": 12,
+                  "lower": 3.81240471,
+                  "omit_one": [
+                    8.00190706,
+                    10.35378429
+                  ],
+                  "tied": 0,
+                  "upper": 15.29091056
+                },
+                "midpoint": {
+                  "change": -0.39547345,
+                  "improved": 19,
+                  "lower": -0.85889037,
+                  "omit_one": [
+                    -0.50946372,
+                    -0.29338108
+                  ],
+                  "tied": 0,
+                  "upper": 0.03057645
+                },
+                "now": {
+                  "change": 1.89853784,
+                  "improved": 9,
+                  "lower": 0.3057474,
+                  "omit_one": [
+                    1.75325781,
+                    2.14176473
+                  ],
+                  "tied": 0,
+                  "upper": 3.39919822
+                },
+                "omit": {
+                  "change": -0.57538184,
+                  "improved": 19,
+                  "lower": -2.33527145,
+                  "omit_one": [
+                    -0.86312707,
+                    -0.33702602
+                  ],
+                  "tied": 0,
+                  "upper": 1.23902751
+                }
+              }
+            }
+          },
+          "ld": {
+            "difference": {
+              "mae": {
+                "exchanged": 46.53166674,
+                "hold": 43.52291667,
+                "midpoint": 42.4001745,
+                "now": 37.29756325,
+                "omit": 42.39798345,
+                "reported": 38.77665793
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -7.75500881,
+                  "improved": 25,
+                  "lower": -10.86325696,
+                  "omit_one": [
+                    -8.43329729,
+                    -7.52820663
+                  ],
+                  "tied": 0,
+                  "upper": -4.24347429
+                },
+                "hold": {
+                  "change": -4.74625874,
+                  "improved": 23,
+                  "lower": -7.92864314,
+                  "omit_one": [
+                    -5.54485562,
+                    -4.06441154
+                  ],
+                  "tied": 0,
+                  "upper": -1.37119834
+                },
+                "midpoint": {
+                  "change": -3.62351657,
+                  "improved": 25,
+                  "lower": -5.32176031,
+                  "omit_one": [
+                    -3.959827,
+                    -3.50290989
+                  ],
+                  "tied": 0,
+                  "upper": -1.72769533
+                },
+                "now": {
+                  "change": 1.47909467,
+                  "improved": 7,
+                  "lower": 0.57900945,
+                  "omit_one": [
+                    1.38351727,
+                    1.67378952
+                  ],
+                  "tied": 0,
+                  "upper": 2.29929654
+                },
+                "omit": {
+                  "change": -3.62132553,
+                  "improved": 25,
+                  "lower": -5.3928833,
+                  "omit_one": [
+                    -3.97414692,
+                    -3.43173125
+                  ],
+                  "tied": 0,
+                  "upper": -1.6526041
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 81.42607287,
+                "hold": 81.29375,
+                "midpoint": 81.4918257,
+                "now": 77.08627427,
+                "omit": 87.70659392,
+                "reported": 81.67674916
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": 0.25067629,
+                  "improved": 13,
+                  "lower": -0.0270202,
+                  "omit_one": [
+                    0.06182527,
+                    0.27808721
+                  ],
+                  "tied": 0,
+                  "upper": 0.70415235
+                },
+                "hold": {
+                  "change": 0.38299916,
+                  "improved": 18,
+                  "lower": -5.36588824,
+                  "omit_one": [
+                    -1.09197239,
+                    1.19285837
+                  ],
+                  "tied": 0,
+                  "upper": 6.50130899
+                },
+                "midpoint": {
+                  "change": 0.18492346,
+                  "improved": 10,
+                  "lower": 0.03642635,
+                  "omit_one": [
+                    0.09330867,
+                    0.20762455
+                  ],
+                  "tied": 0,
+                  "upper": 0.41322896
+                },
+                "now": {
+                  "change": 4.59047489,
+                  "improved": 1,
+                  "lower": 3.9406185,
+                  "omit_one": [
+                    4.5257896,
+                    4.81204579
+                  ],
+                  "tied": 0,
+                  "upper": 5.11241497
+                },
+                "omit": {
+                  "change": -6.02984476,
+                  "improved": 30,
+                  "lower": -7.1459715,
+                  "omit_one": [
+                    -6.3423581,
+                    -5.90744616
+                  ],
+                  "tied": 0,
+                  "upper": -4.76572832
+                }
+              }
+            }
+          },
+          "ll": {
+            "difference": {
+              "mae": {
+                "exchanged": 43.39750086,
+                "hold": 39.32708333,
+                "midpoint": 37.43501577,
+                "now": 31.47448957,
+                "omit": 37.45303149,
+                "reported": 32.99597474
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -10.40152612,
+                  "improved": 31,
+                  "lower": -11.9562386,
+                  "omit_one": [
+                    -11.01772499,
+                    -10.26009546
+                  ],
+                  "tied": 0,
+                  "upper": -8.59292924
+                },
+                "hold": {
+                  "change": -6.33110859,
+                  "improved": 26,
+                  "lower": -9.22238373,
+                  "omit_one": [
+                    -6.83611067,
+                    -5.70038558
+                  ],
+                  "tied": 0,
+                  "upper": -3.54937046
+                },
+                "midpoint": {
+                  "change": -4.43904103,
+                  "improved": 26,
+                  "lower": -5.60497155,
+                  "omit_one": [
+                    -4.78195954,
+                    -4.34474158
+                  ],
+                  "tied": 0,
+                  "upper": -3.13502633
+                },
+                "now": {
+                  "change": 1.52148517,
+                  "improved": 8,
+                  "lower": 0.67422574,
+                  "omit_one": [
+                    1.42358322,
+                    1.69356603
+                  ],
+                  "tied": 0,
+                  "upper": 2.33898405
+                },
+                "omit": {
+                  "change": -4.45705675,
+                  "improved": 27,
+                  "lower": -5.75181535,
+                  "omit_one": [
+                    -4.81944169,
+                    -4.29442155
+                  ],
+                  "tied": 0,
+                  "upper": -3.03551664
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 56.20487706,
+                "hold": 50.7875,
+                "midpoint": 55.96141549,
+                "now": 53.00405435,
+                "omit": 58.96997877,
+                "reported": 55.86934544
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.33553162,
+                  "improved": 14,
+                  "lower": -0.85346153,
+                  "omit_one": [
+                    -0.37566801,
+                    -0.14011331
+                  ],
+                  "tied": 0,
+                  "upper": 0.0763771
+                },
+                "hold": {
+                  "change": 5.08184544,
+                  "improved": 14,
+                  "lower": 0.17935723,
+                  "omit_one": [
+                    3.75844958,
+                    5.89615397
+                  ],
+                  "tied": 0,
+                  "upper": 10.44175727
+                },
+                "midpoint": {
+                  "change": -0.09207005,
+                  "improved": 17,
+                  "lower": -0.3337752,
+                  "omit_one": [
+                    -0.11262909,
+                    0.00693853
+                  ],
+                  "tied": 0,
+                  "upper": 0.07321222
+                },
+                "now": {
+                  "change": 2.86529109,
+                  "improved": 8,
+                  "lower": 1.3817334,
+                  "omit_one": [
+                    2.74495471,
+                    3.10901005
+                  ],
+                  "tied": 0,
+                  "upper": 4.2281078
+                },
+                "omit": {
+                  "change": -3.10063333,
+                  "improved": 25,
+                  "lower": -4.94909284,
+                  "omit_one": [
+                    -3.51756348,
+                    -2.88830431
+                  ],
+                  "tied": 0,
+                  "upper": -1.07872485
+                }
+              }
+            }
+          },
+          "same": {
+            "difference": {
+              "mae": {
+                "exchanged": 44.4417945,
+                "hold": 40.78541667,
+                "midpoint": 39.65885304,
+                "now": 34.33354804,
+                "omit": 39.644366,
+                "reported": 35.76328453
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -8.67850997,
+                  "improved": 26,
+                  "lower": -11.01861584,
+                  "omit_one": [
+                    -9.30126326,
+                    -8.48278285
+                  ],
+                  "tied": 0,
+                  "upper": -6.11841942
+                },
+                "hold": {
+                  "change": -5.02213214,
+                  "improved": 24,
+                  "lower": -7.61758151,
+                  "omit_one": [
+                    -5.52068724,
+                    -4.46575609
+                  ],
+                  "tied": 0,
+                  "upper": -2.43484532
+                },
+                "midpoint": {
+                  "change": -3.89556851,
+                  "improved": 25,
+                  "lower": -5.25120453,
+                  "omit_one": [
+                    -4.22232689,
+                    -3.78654503
+                  ],
+                  "tied": 0,
+                  "upper": -2.43452819
+                },
+                "now": {
+                  "change": 1.42973649,
+                  "improved": 7,
+                  "lower": 0.62640927,
+                  "omit_one": [
+                    1.33296374,
+                    1.59069875
+                  ],
+                  "tied": 0,
+                  "upper": 2.2065295
+                },
+                "omit": {
+                  "change": -3.88108147,
+                  "improved": 26,
+                  "lower": -5.29098063,
+                  "omit_one": [
+                    -4.21647471,
+                    -3.71784303
+                  ],
+                  "tied": 0,
+                  "upper": -2.38940489
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 62.98984963,
+                "hold": 55.725,
+                "midpoint": 62.92423399,
+                "now": 59.37939785,
+                "omit": 66.59573623,
+                "reported": 62.93184668
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.05800295,
+                  "improved": 18,
+                  "lower": -0.38600099,
+                  "omit_one": [
+                    -0.15545349,
+                    0.04187647
+                  ],
+                  "tied": 0,
+                  "upper": 0.26995461
+                },
+                "hold": {
+                  "change": 7.20684668,
+                  "improved": 12,
+                  "lower": 2.23929541,
+                  "omit_one": [
+                    5.89983411,
+                    7.91230694
+                  ],
+                  "tied": 0,
+                  "upper": 12.83343468
+                },
+                "midpoint": {
+                  "change": 0.00761269,
+                  "improved": 16,
+                  "lower": -0.13909266,
+                  "omit_one": [
+                    -0.03971647,
+                    0.05548483
+                  ],
+                  "tied": 0,
+                  "upper": 0.15372939
+                },
+                "now": {
+                  "change": 3.55244883,
+                  "improved": 3,
+                  "lower": 2.59166417,
+                  "omit_one": [
+                    3.46187133,
+                    3.7429874
+                  ],
+                  "tied": 0,
+                  "upper": 4.42615626
+                },
+                "omit": {
+                  "change": -3.66388955,
+                  "improved": 28,
+                  "lower": -4.74404529,
+                  "omit_one": [
+                    -3.8408435,
+                    -3.47708879
+                  ],
+                  "tied": 0,
+                  "upper": -2.5789905
+                }
+              }
+            }
+          },
+          "switch": {
+            "difference": {
+              "mae": {
+                "exchanged": 45.36142433,
+                "hold": 41.15520833,
+                "midpoint": 40.38333418,
+                "now": 34.54256538,
+                "omit": 40.28969025,
+                "reported": 36.15642022
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -9.20500411,
+                  "improved": 30,
+                  "lower": -11.17554474,
+                  "omit_one": [
+                    -9.82216044,
+                    -9.02626067
+                  ],
+                  "tied": 0,
+                  "upper": -7.04363058
+                },
+                "hold": {
+                  "change": -4.99878811,
+                  "improved": 25,
+                  "lower": -7.53751736,
+                  "omit_one": [
+                    -5.52932268,
+                    -4.44165903
+                  ],
+                  "tied": 0,
+                  "upper": -2.33970808
+                },
+                "midpoint": {
+                  "change": -4.22691396,
+                  "improved": 29,
+                  "lower": -5.35707092,
+                  "omit_one": [
+                    -4.56436091,
+                    -4.12857905
+                  ],
+                  "tied": 0,
+                  "upper": -3.01738929
+                },
+                "now": {
+                  "change": 1.61385484,
+                  "improved": 8,
+                  "lower": 0.90350874,
+                  "omit_one": [
+                    1.52302139,
+                    1.7807564
+                  ],
+                  "tied": 0,
+                  "upper": 2.29127021
+                },
+                "omit": {
+                  "change": -4.13327003,
+                  "improved": 29,
+                  "lower": -5.37082069,
+                  "omit_one": [
+                    -4.47679838,
+                    -3.97816671
+                  ],
+                  "tied": 0,
+                  "upper": -2.83681526
+                }
+              }
+            },
+            "meal": {
+              "mae": {
+                "exchanged": 68.01006161,
+                "hold": 62.88229167,
+                "midpoint": 67.82594865,
+                "now": 64.47616729,
+                "omit": 71.02328696,
+                "reported": 67.72067366
+              },
+              "reported_minus": {
+                "exchanged": {
+                  "change": -0.28938795,
+                  "improved": 17,
+                  "lower": -0.8092965,
+                  "omit_one": [
+                    -0.39395221,
+                    -0.17457828
+                  ],
+                  "tied": 0,
+                  "upper": 0.18716827
+                },
+                "hold": {
+                  "change": 4.83838199,
+                  "improved": 16,
+                  "lower": -0.36051254,
+                  "omit_one": [
+                    3.45496734,
+                    5.51669551
+                  ],
+                  "tied": 0,
+                  "upper": 10.60301052
+                },
+                "midpoint": {
+                  "change": -0.10527499,
+                  "improved": 15,
+                  "lower": -0.35861298,
+                  "omit_one": [
+                    -0.1640727,
+                    -0.04928873
+                  ],
+                  "tied": 0,
+                  "upper": 0.14287223
+                },
+                "now": {
+                  "change": 3.24450637,
+                  "improved": 8,
+                  "lower": 2.33568056,
+                  "omit_one": [
+                    3.14399525,
+                    3.37729211
+                  ],
+                  "tied": 0,
+                  "upper": 4.11265273
+                },
+                "omit": {
+                  "change": -3.3026133,
+                  "improved": 30,
+                  "lower": -4.28225332,
+                  "omit_one": [
+                    -3.43248579,
+                    -3.12451623
+                  ],
+                  "tied": 0,
+                  "upper": -2.34701124
+                }
+              }
+            }
+          }
+        },
+        "differences": {
+          "controlled": {
+            "both": {
+              "absolute": 6.23936698,
+              "mean": -6.23936698,
+              "negative": 32,
+              "positive": 0
+            },
+            "dexcom": {
+              "absolute": 6.25156951,
+              "mean": -6.25156951,
+              "negative": 32,
+              "positive": 0
+            },
+            "libre": {
+              "absolute": 6.22716444,
+              "mean": -6.22716444,
+              "negative": 32,
+              "positive": 0
+            }
+          },
+          "exchanged": {
+            "both": {
+              "absolute": 7.3038277,
+              "mean": 5.54392647,
+              "negative": 3,
+              "positive": 29
+            },
+            "dexcom": {
+              "absolute": 7.66775163,
+              "mean": 5.84451874,
+              "negative": 4,
+              "positive": 28
+            },
+            "libre": {
+              "absolute": 7.69427008,
+              "mean": 5.24333419,
+              "negative": 6,
+              "positive": 26
+            }
+          },
+          "history": {
+            "both": {
+              "absolute": 4.97272594,
+              "mean": -0.69544051,
+              "negative": 20,
+              "positive": 12
+            },
+            "dexcom": {
+              "absolute": 4.99239271,
+              "mean": -0.40705078,
+              "negative": 17,
+              "positive": 15
+            },
+            "libre": {
+              "absolute": 5.70603346,
+              "mean": -0.98383024,
+              "negative": 19,
+              "positive": 13
+            }
+          },
+          "hold": {
+            "both": {
+              "absolute": 9.08958333,
+              "mean": -0.56770833,
+              "negative": 15,
+              "positive": 17
+            },
+            "dexcom": {
+              "absolute": 10.1375,
+              "mean": -1.15,
+              "negative": 14,
+              "positive": 18
+            },
+            "libre": {
+              "absolute": 11.22083333,
+              "mean": 0.01458333,
+              "negative": 18,
+              "positive": 14
+            }
+          },
+          "midpoint": {
+            "both": {
+              "absolute": 4.95221432,
+              "mean": -0.70132738,
+              "negative": 20,
+              "positive": 12
+            },
+            "dexcom": {
+              "absolute": 4.95429287,
+              "mean": -0.40655179,
+              "negative": 18,
+              "positive": 14
+            },
+            "libre": {
+              "absolute": 5.67683171,
+              "mean": -0.99610296,
+              "negative": 19,
+              "positive": 13
+            }
+          },
+          "now": {
+            "both": {
+              "absolute": 10.39991438,
+              "mean": -9.7415046,
+              "negative": 31,
+              "positive": 1
+            },
+            "dexcom": {
+              "absolute": 10.73561629,
+              "mean": -9.61192265,
+              "negative": 30,
+              "positive": 2
+            },
+            "libre": {
+              "absolute": 10.6961597,
+              "mean": -9.87108656,
+              "negative": 28,
+              "positive": 4
+            }
+          },
+          "observed": {
+            "both": {
+              "absolute": 37.8875,
+              "mean": -36.88333333,
+              "negative": 28,
+              "positive": 4
+            },
+            "dexcom": {
+              "absolute": 42.49375,
+              "mean": -35.6125,
+              "negative": 25,
+              "positive": 7
+            },
+            "libre": {
+              "absolute": 38.45416667,
+              "mean": -38.15416667,
+              "negative": 31,
+              "positive": 1
+            }
+          },
+          "omit": {
+            "both": {
+              "absolute": 5.63478334,
+              "mean": -0.80035735,
+              "negative": 20,
+              "positive": 12
+            },
+            "dexcom": {
+              "absolute": 5.93230431,
+              "mean": -0.65921769,
+              "negative": 17,
+              "positive": 15
+            },
+            "libre": {
+              "absolute": 6.46696574,
+              "mean": -0.94149702,
+              "negative": 17,
+              "positive": 15
+            }
+          },
+          "over_midpoint": {
+            "both": {
+              "absolute": 6.23348011,
+              "mean": -6.23348011,
+              "negative": 32,
+              "positive": 0
+            },
+            "dexcom": {
+              "absolute": 6.2520685,
+              "mean": -6.2520685,
+              "negative": 32,
+              "positive": 0
+            },
+            "libre": {
+              "absolute": 6.21489172,
+              "mean": -6.21489172,
+              "negative": 32,
+              "positive": 0
+            }
+          },
+          "reported": {
+            "both": {
+              "absolute": 8.14910182,
+              "mean": -6.93480749,
+              "negative": 26,
+              "positive": 6
+            },
+            "dexcom": {
+              "absolute": 7.99760465,
+              "mean": -6.65862029,
+              "negative": 30,
+              "positive": 2
+            },
+            "libre": {
+              "absolute": 8.92669037,
+              "mean": -7.21099468,
+              "negative": 26,
+              "positive": 6
+            }
+          }
+        },
+        "nominal90": {
+          "dexcom": {
+            "coverage": 0.390625,
+            "mean_width": 72.59421829
+          },
+          "libre": {
+            "coverage": 0.4765625,
+            "mean_width": 70.32109276
+          }
+        },
+        "occasions": [
+          58,
+          54
+        ],
+        "people": 32,
+        "reference_first": 29
+      }
+    }
+  },
+  "model": "82e99a6606633e472b635be3c662cac0d40114ed822e52abcbfa06a40fde60cf",
+  "protocol": "284ebce4e5bf0590c0f1ba2da82622db796a0f53",
+  "source": "05c8b0e6f1a2757050aced55ce4bf6ab2ac9b30f2fd8ca193056812d9c621d4d"
+}
