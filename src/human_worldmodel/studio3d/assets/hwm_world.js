@@ -649,6 +649,7 @@
     const compact = root.matchMedia('(max-width: 940px)');
     const t = (ko, en) => st.l.t(ko, en);
     let stage,
+      issued,
       panels,
       environment,
       toastTimer = 0,
@@ -891,6 +892,7 @@
       $('elapsed').textContent = '+' + m + t('분', ' min');
       fitCharts();
       V.updateCursors(host, st.l, current, m);
+      issued?.update();
       panels?.refresh();
     }
     function setTime(m, fromPlay = false) {
@@ -1046,6 +1048,7 @@
       )
         st.shortRun = false;
       stage?.sequence.stop();
+      issued?.clear();
       play(false);
       revision++;
       const result = D.compare(
@@ -1306,6 +1309,12 @@
       const text = useDemo ? st.l.examples[example][1] : $('prompt').value;
       const append = !useDemo && $('append').checked;
       if (!useDemo) {
+        const playback = S.IssuedForecast.request(text);
+        if (playback) {
+          if (updateTimer) compute(false, true);
+          message('');
+          return panels.open('rollout-lab', playback);
+        }
         const walking = S.BreaksWorld.request(text);
         if (walking) {
           if (updateTimer) compute(false, true);
@@ -1768,6 +1777,7 @@
       composition = false,
       sequence = false,
       walking = false,
+      issued: forecast = null,
     }) {
       remember();
       Object.assign(st, {
@@ -1776,7 +1786,7 @@
         events: clone(preview.after.events),
         assumed: clone(preview.assumptions),
         shortRun: false,
-        horizon: Math.ceil(preview.after.n / 60) * 60,
+        horizon: Math.min(1440, Math.ceil(Math.max(preview.after.n, forecast ? forecast.at + 120 : 0) / 60) * 60),
         example: null,
         minute: tick,
         metric: key,
@@ -1790,9 +1800,9 @@
       if (!st.pair) stage.command('pair');
       if (D.windAt(preview.after, tick)?.u || D.windAt(preview.before, tick)?.u) windView();
       compute();
-      if (composition || sequence) {
+      if (composition || sequence || forecast) {
         command('sequence');
-        if (walking) play(false);
+        if (walking || forecast) play(false);
         setTime(tick);
       } else if (
         animateRun &&
@@ -1801,29 +1811,32 @@
         !matchMedia('(prefers-reduced-motion: reduce)').matches
       )
         command('stride');
+      if (forecast) issued.show(forecast);
       if (compact.matches && !climate) tab('results');
       toast(
         st.l.at(st.start, preview.at) +
           ' · ' +
-          (composition
-            ? t(
-                '왼쪽은 선택한 행동, 오른쪽은 전체 일정입니다. 전신 수치는 별도로 계산합니다.',
-                'Selected actions left, full schedule right. Body values are simulated separately.',
-              )
-            : walking
+          (forecast
+            ? t('발행 당시의 예측선을 고정했습니다.', 'Forecast at the fork pinned.')
+            : composition
               ? t(
-                  '걷기 A와 B를 적용했습니다. 전신 심박은 별도로 계산합니다.',
-                  'Walks A and B applied. Body pulse is calculated separately.',
+                  '왼쪽은 선택한 행동, 오른쪽은 전체 일정입니다. 전신 수치는 별도로 계산합니다.',
+                  'Selected actions left, full schedule right. Body values are simulated separately.',
                 )
-              : mealPair
+              : walking
                 ? t(
-                    '식사 비교 A와 B를 적용했습니다. 센서 학습 결과는 제외합니다.',
-                    'Applied meal schedules A and B. Sensor weights stay local.',
+                    '걷기 A와 B를 적용했습니다. 전신 심박은 별도로 계산합니다.',
+                    'Walks A and B applied. Body pulse is calculated separately.',
                   )
-                : t(
-                    'A 이전 일정 · B 바꾼 일정. 실행 취소로 되돌릴 수 있습니다.',
-                    'A original · B edited. Use Undo to restore.',
-                  )),
+                : mealPair
+                  ? t(
+                      '식사 비교 A와 B를 적용했습니다. 센서 학습 결과는 제외합니다.',
+                      'Applied meal schedules A and B. Sensor weights stay local.',
+                    )
+                  : t(
+                      'A 이전 일정 · B 바꾼 일정. 실행 취소로 되돌릴 수 있습니다.',
+                      'A original · B edited. Use Undo to restore.',
+                    )),
       );
     }
     function applyPathway(patch, compare) {
@@ -2314,6 +2327,12 @@
       st.l = V.strings(document.documentElement.lang === 'ko');
       host.innerHTML = V.markup(st.l);
       host.lang = st.l.ko ? 'ko' : 'en';
+      issued = S.IssuedView.create(host, st, {
+        play,
+        setTime,
+        metric,
+        focus: () => $('surface').focus({ preventScroll: true }),
+      });
       panels = S.WorldPanels.create(host, st, {
         pack,
         toast,
@@ -2370,6 +2389,7 @@
         }
       } else {
         revision++;
+        issued?.clear();
         panels.close();
         speech?.abort();
         play(false);
@@ -2419,6 +2439,7 @@
               metric: st.metric,
               model: pack.info().state,
               walking: panels?.walking(),
+              issued: issued?.info(),
             }
           : null,
     };

@@ -77,6 +77,7 @@
         <div class="pp-row" id="cx-pair"><button type="button" id="cx-reset">${icon('reset', 15)}${t('초기화', 'Reset')}</button>
           ${btn('roll-cx-pair', t('두 전신에서 동작 비교', 'Compare actions in 3D'), icon('pair', 16) + '<span></span>', 'w-primary')}
         </div>
+        <label class="wi-option"><input id="cx-trace" type="checkbox">${t('두 몸에 이 모델의 예측선 표시', 'Show predictions with both bodies')}</label>
         <small id="cx-transfer"></small>
       </div>
       <label class="cx-fit-label" for="cx-fit">${t('같은 이력으로 예측하는 모델', 'Model for the same history')}</label>
@@ -173,20 +174,26 @@
             : summary.activity + summary.meals > 0;
       const tooLate = current.forecast.at + lead > 1440;
       b('pair').disabled = !canShow || tooLate;
+      $('trace').disabled = b('pair').disabled;
       text(
         'transfer',
         tooLate
           ? t('전신의 24시간 범위를 넘습니다.', 'Beyond the body’s 24-hour range.')
-          : canShow
+          : canShow && $('trace').checked
             ? t(
-                '왼쪽은 ' + keyName(t, ref) + ', 오른쪽은 전체 일정입니다. 시각과 일정만 옮깁니다.',
-                keyName(t, ref) +
-                  ' on the left and the full schedule on the right. Only time and actions transfer.',
+                '예측값만 화면에 남깁니다. CSV 원본은 옮기지 않습니다.',
+                'Only predictions stay on screen. No CSV readings are retained.',
               )
-            : t(
-                '비교할 행동이 없습니다. 다른 행이나 일정을 선택하세요.',
-                'No change to compare. Choose another row or schedule.',
-              ),
+            : canShow
+              ? t(
+                  '왼쪽은 ' + keyName(t, ref) + ', 오른쪽은 전체 일정입니다. 시각과 일정만 옮깁니다.',
+                  keyName(t, ref) +
+                    ' on the left and the full schedule on the right. Only time and actions transfer.',
+                )
+              : t(
+                  '비교할 행동이 없습니다. 다른 행이나 일정을 선택하세요.',
+                  'No change to compare. Choose another row or schedule.',
+                ),
       );
     }
     function position(m) {
@@ -375,10 +382,13 @@
       } else draw();
       research();
     }
+    on($('trace'), 'change', draw);
     function pair() {
       if (!active() || !sim || b('pair').disabled) return null;
       try {
-        return A.pair(current.run, current.forecast.at, edits, ref, lead, current.assumed);
+        const patch = A.pair(current.run, current.forecast.at, edits, ref, lead, current.assumed);
+        if ($('trace').checked) patch.issued = S.IssuedForecast.combination(current.forecast, sim, ref, edits);
+        return patch;
       } catch {
         setIssue(
           t(

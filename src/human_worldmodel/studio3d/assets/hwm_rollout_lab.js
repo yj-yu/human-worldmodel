@@ -135,6 +135,7 @@
         </section>
       </div>
       <div class="pp-bottom">
+        <label id="pp-trace-option" class="wi-option" hidden><input type="checkbox" id="pp-trace">${t('두 몸과 예측선 함께 재생', 'Play both bodies with forecasts')}</label>
         <div class="pp-row">${save('export', t('예측 CSV', 'Forecast CSV'))}${btn('roll-apply', apply, icon('pair', 16) + apply, 'w-primary', 'disabled')}</div>
         <small id="pp-policy-note"></small>
       </div>
@@ -252,6 +253,8 @@
       reading = false,
       fileVersion = 0;
     const selected = () => trial && policy === 'F';
+    $('trace').checked = !!request.issued;
+    on($('trace'), 'change', enabled);
     const period = t('분', ' min');
     const viewName = (k) =>
       ({
@@ -326,6 +329,8 @@
       el.querySelector('[data-pp-view="joint"]').disabled = !ready;
       el.querySelector('[data-pp-view="memory"]').disabled = !ready;
       button('apply').disabled = !selected() || !ready;
+      $('trace-option').hidden = !selected() || at + 5 > 1440;
+      $('trace').disabled = button('apply').disabled || at + 5 > 1440;
       $('preview').disabled = busy || reading;
       $('empty').disabled =
         busy ||
@@ -345,15 +350,20 @@
                 '입력 중입니다. 화면에는 이전 계산이 남아 있습니다.',
                 'Pending edits. The charts still show the last calculation.',
               )
-            : selected()
+            : selected() && !$('trace').disabled && $('trace').checked
               ? t(
-                  '일정만 전신 모형에 적용합니다. 예측값과 CSV는 옮기지 않습니다.',
-                  'Only the schedules go to the bodies. Predictions and CSV stay here.',
+                  '예측값만 화면에 남깁니다. CSV 원본은 옮기지 않습니다.',
+                  'Only the predictions stay on screen. No CSV readings are retained.',
                 )
-              : t(
-                  '일정을 직접 바꾸면 전신 모형으로도 비교할 수 있습니다.',
-                  'Change the plan to compare the two bodies.',
-                ),
+              : selected()
+                ? t(
+                    '일정만 전신 모형에 적용합니다. 예측값과 CSV는 옮기지 않습니다.',
+                    'Only the schedules go to the bodies. Predictions and CSV stay here.',
+                  )
+                : t(
+                    '일정을 직접 바꾸면 전신 모형으로도 비교할 수 있습니다.',
+                    'Change the plan to compare the two bodies.',
+                  ),
       );
       $('preview').setAttribute('aria-busy', String(busy));
     }
@@ -743,6 +753,7 @@
           replay.clear();
           learned = null;
           rows = next;
+          $('trace').checked = el.querySelector('#cx-trace').checked = false;
           draw();
           text(
             'message',
@@ -862,6 +873,7 @@
       rows = learned?.history ?? null;
       if (learned) {
         fileVersion++;
+        $('trace').checked = el.querySelector('#cx-trace').checked = false;
         reading = false;
         minute = h;
       }
@@ -903,7 +915,8 @@
         const key = impact('hr') > impact('glucose') ? 'hr' : 'glucose';
         const moving = (run) => W.movements(run.events, tick).movement;
         const animateRun = [trial.before, trial.after].some((run) => ['walk', 'run'].includes(moving(run)?.kind));
-        return { preview: trial, source: request.source, tick, key, animateRun };
+        const issued = $('trace').checked && !$('trace').disabled ? S.IssuedForecast.transfer(result) : null;
+        return { preview: trial, source: request.source, tick, key, animateRun, issued };
       },
       dispose() {
         version++;

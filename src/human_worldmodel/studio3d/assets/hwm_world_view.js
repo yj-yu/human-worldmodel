@@ -599,6 +599,7 @@
           <div class="w-row w-head w-vitals-heading"><h2>${t('신체 상태', 'Body state')}</h2>
           ${btn('report', t('변화 요약', 'Change summary'), icon('pulse', 16) + t('요약', 'Summary'), 'w-text-button')}
           ${btn('measure', t('측정값 비교', 'Compare readings'), icon('chart', 16) + t('측정값 비교', 'Readings'), 'w-text-button')}</div>
+          <section id="w-issued" hidden aria-label="${t('발행한 센서 예측', 'Issued sensor forecast')}"></section>
           <article id="w-feature"></article>
           <div id="w-flags" hidden></div>
           <div id="w-list"></div>

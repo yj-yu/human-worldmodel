@@ -1324,5 +1324,5 @@
     const walking = () => (active === 'breaks-lab' ? studyViewer?.info() : null);
     return { open, close, command, refresh, packChange, file, input, error, walking };
   }
-  S.WorldPanels = Object.freeze({ create, csv });
+  S.WorldPanels = Object.freeze({ create, csv, save });
 })(globalThis);

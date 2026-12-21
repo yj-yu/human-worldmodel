@@ -118,3 +118,11 @@ def test_late_bin_unavailable_during_priming(experiment):
     assert np.isnan(past[at, -2]).all()
     assert np.isfinite(past[at, -7]).all()
     assert counts["no_last_pair"] > 0
+
+
+def test_reissue_reads_only_each_body_past_and_keeps_the_selected_fit():
+    subprocess.run(
+        ["node", str(Path(__file__).with_name("world_issued.cjs"))],
+        check=True,
+        timeout=30,
+    )

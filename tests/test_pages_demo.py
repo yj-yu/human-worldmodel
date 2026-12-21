@@ -5836,3 +5836,106 @@ def test_learned_walking_response_uses_elapsed_minutes_and_preserves_completed_w
     assert "15분" in page.inner_text("#w-events")
     main("undo")
     assert page.inner_text("#w-events") == initial
+
+
+def test_forecast_replay_preserves_first_issue_and_suppresses_future_revisions(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def main(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    def tap(k):
+        page.locator(f'[data-wi="{k}"]:visible').first.click()
+
+    def diag():
+        return page.evaluate("__HWM_STUDIO_API__.world.diagnostics().issued")
+
+    def ask(text):
+        page.fill("#w-prompt", text)
+        page.press("#w-prompt", "Enter")
+        page.wait_for_selector('[data-w="roll-apply"]:enabled')
+
+    def download(method, key):
+        with page.expect_download() as event:
+            method(key)
+        return list(csv.DictReader(io.StringIO(event.value.path().read_text())))
+
+    initial = page.inner_text("#w-events")
+    ask("예측 재생 초코파이 두 개 먹고 20분 걷기, 물 250mL, 한시간 뒤 소변")
+    assert page.is_checked("#pp-trace")
+    original = download(main, "roll-export")
+    main("roll-apply")
+    page.wait_for_selector("#w-issued:visible")
+
+    def seek(t):
+        page.fill("#wi-lead", str(t))
+
+    assert diag()["count"] == 24 and diag()["origin"] == "body"
+    seek(35)
+    prior = page.text_content("#wi-issued")
+    assert "+4.74" in prior
+    seek(30)
+    tap("revise")
+    assert diag()["rev"] == 75 and diag()["active"] == 80
+    assert page.text_content("#wi-issued") == prior and "+9.09" in page.text_content("#wi-update")
+    page.click("#wi-source")
+    rows = download(tap, "save")
+    assert len(rows) == len(original) == 24
+    for i, (r, ref) in enumerate(zip(rows, original, strict=True)):
+        assert r["revision_day_min"] == ("75" if i >= 6 else "")
+        assert bool(r["update_b_glucose_mg_dl"]) == (i >= 6)
+        for k in ("a_glucose_mg_dl", "a_pulse_bpm", "b_glucose_mg_dl", "b_pulse_bpm"):
+            assert abs(float(ref[k]) - float(r["issued_" + k])) <= 0.000051
+    assert rows[6]["issued_b_glucose_mg_dl"] != rows[6]["update_b_glucose_mg_dl"]
+    seek(25)
+    assert diag()["rev"] is None and not page.is_visible("#wi-update")
+    assert not any(r["update_b_pulse_bpm"] for r in download(tap, "save"))
+    page.click("#wi-source")
+    page.fill("#w-position", "20")
+    assert not page.is_visible("#wi-plot")
+    assert page.is_disabled('[data-wi="save"]')
+    tap("return")
+    assert diag()["active"] is None and page.is_visible("#wi-plot")
+    page.press("#wi-lead", "ArrowRight")
+    assert diag()["active"] == 50 and not page.is_visible("#wi-update")
+    seek(30)
+    assert diag()["rev"] == 75 and "—" in page.inner_text("#wi-update")
+    seek(35)
+    assert page.text_content("#wi-issued") == prior and "+9.09" in page.text_content("#wi-update")
+    tap("key-1")
+    tap("col-1")
+    assert diag()["column"] == 1 and diag()["key"] == "hr"
+    seek(120)
+    assert page.is_disabled('[data-wi="revise"]')
+    tap("undo")
+    assert diag()["rev"] is None
+    tap("close")
+    assert diag() is None
+    main("undo")
+    assert page.inner_text("#w-events") == initial
+
+    ask("예측 재생 10분 걷기")
+    page.click('[data-pp-view="file"]')
+    history = ["offset_min,glucose_mg_dl,pulse_bpm"] + [f"{i},147.2345,91" for i in range(-120, 0, 5)]
+    page.set_input_files(
+        "#pp-upload", {"name": "test.csv", "mimeType": "text/csv", "buffer": "\n".join(history).encode()}
+    )
+    page.wait_for_selector("#pp-reset:enabled")
+    assert not page.is_checked("#pp-trace")
+    page.check("#pp-trace")
+    main("roll-apply")
+    seek(30)
+    assert diag()["origin"] == "csv" and page.is_disabled('[data-wi="revise"]')
+    assert "147.2345" not in page.text_content("#w-issued")
+    page.click("#wi-source")
+    assert "147.2345" not in str(download(tap, "save"))
+    main("undo")
+    assert diag() is None
