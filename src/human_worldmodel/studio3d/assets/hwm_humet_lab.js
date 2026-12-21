@@ -29,6 +29,7 @@
       objective: Number(!!request.trajectory),
       side: 1,
       draw: 2,
+      hour: 0,
     };
     const external = () => !state.train && state.question === 2;
     const maxHour = () => (external() ? 2 : 4);
@@ -187,6 +188,9 @@
           ? Methods.readings(t, state)
           : V.readings(t, state) +
             (train && !view ? V.explain(t, state) : train ? '' : `<p>${V.follow(t, state)}</p>`);
+      $('revision').hidden = !train || !pair.applied;
+      if (!$('revision').hidden) $('revision').innerHTML = V.updateLegend(t, state);
+      if (train && state.editor === 3) feedback();
       $('floor').hidden = !train || !pair.clipped.some(Boolean);
       if (!$('floor').hidden) {
         const note = 'A ' + pair.clipped[0] + ' · B ' + pair.clipped[1];
@@ -296,9 +300,69 @@
       });
       showInvalid();
     }
+    function showUpdate() {
+      const invalid = [0, 1, 2].find((i) => !$('receive-' + i).validity.valid);
+      $('unfit').hidden = invalid === undefined;
+      $('unfit').textContent =
+        invalid === undefined
+          ? ''
+          : names(t)[invalid] +
+            ' · ' +
+            t('마지막 유효한 값을 유지합니다. ', 'Last valid value retained. ') +
+            M.limits[invalid].join(' – ') +
+            ' ' +
+            unit(invalid);
+    }
+    const atDraw = () => visits[chosen()].updates[state.hour];
+    function populate() {
+      const row = atDraw();
+      row.readings.forEach((x, i) => {
+        const f = $('receive-' + i);
+        f.value = x ?? '';
+        f.setCustomValidity('');
+      });
+      $('gain').value = Math.round(row.gain * 100);
+      showUpdate();
+    }
+    function feedback() {
+      const key = chosen(),
+        h = state.hour + 1;
+      const row = atDraw();
+      row.readings.forEach((x, i) => {
+        $('issued-' + i).textContent = num(pair[key][h][i]);
+        $('state-' + i).textContent = num(pair.inputs[key][h][i]);
+        $('state-' + i).classList.toggle('ht-assimilated', x !== null && row.gain > 0);
+      });
+      $('percent').textContent = Math.round(row.gain * 100) + '%';
+      $('gain').setAttribute('aria-valuetext', $('percent').textContent);
+      $('impact').innerHTML = V.received(t, state, visits);
+    }
+    function changeReading(el) {
+      play(false);
+      const row = atDraw();
+      if (el === $('gain')) row.gain = el.valueAsNumber / 100;
+      else {
+        el.setCustomValidity('');
+        const i = Number(el.id.slice(-1));
+        if (!el.validity.valid || (el.value !== '' && !Number.isFinite(el.valueAsNumber))) {
+          showUpdate();
+          return;
+        }
+        row.readings[i] = el.value === '' ? null : el.valueAsNumber;
+        state.index = i;
+        showUpdate();
+      }
+      state.h = state.hour + 2;
+      $('entry').value = '';
+      message();
+      solve();
+    }
     function editor() {
       press('side', state.side);
       press('draw', state.draw);
+      press('hour', state.hour);
+      $('observe').hidden = state.editor !== 3;
+      populate();
       press('editor', state.editor);
       $('actions').hidden = state.editor !== 0;
       $('labs').hidden = state.editor !== 1;
@@ -306,7 +370,7 @@
       $('visit').hidden = state.editor === 2;
       $('copy').textContent = other() + ' → ' + chosen();
       $('prompt-label').textContent =
-        chosen() + t(' · 문장으로 정오 이후 바꾸기', ' · Replace schedule from noon');
+        chosen() + t(' · 일정 교체 또는 검사값 추가', ' · Replace actions or enter readings');
       const v = visits[chosen()];
       $('morning').value = v.morning;
       v.plan.forEach((event, i) => {
@@ -316,7 +380,7 @@
     }
     function apply() {
       const parsed = P.parse($('entry').value);
-      if (!parsed.plan) {
+      if (!parsed.plan && !parsed.updates) {
         const options = {
           unsupported: t(
             '해석하지 못했습니다. 목록의 행동과 정각만 입력하세요.',
@@ -324,15 +388,40 @@
           ),
           time: t('시작은 12시부터 15시까지입니다.', 'Choose starts from noon through 15:00.'),
           order: t('시간순으로 한 칸에 한 행동만 입력하세요.', 'Use one event per hour in order.'),
+          draw: t(
+            '13~15시의 검사값을 시각과 함께 한 번씩 적으세요.',
+            'Give each assay once per hour from 13:00 to 15:00.',
+          ),
+          range:
+            parsed.error === 'range'
+              ? names(t)[parsed.index] + ' · ' + M.limits[parsed.index].join(' – ') + ' ' + unit(parsed.index)
+              : '',
           empty: t('예시처럼 행동을 입력하세요.', 'Enter actions as in the example.'),
         };
         message(options[parsed.error] + t(' 기존 일정 유지.', ' Plan unchanged.'), true);
         return;
       }
-      visits[chosen()].plan = parsed.plan;
-      const first = parsed.plan.findIndex((k, i) => k !== visits[other()].plan[i]);
-      if (first >= state.h) state.h = first + 1;
-      message(chosen() + t(' · 12~15시 일정을 교체했습니다.', ' · Schedule replaced for 12:00–15:00.'));
+      const v = visits[chosen()];
+      if (parsed.plan) {
+        v.plan = parsed.plan;
+        const first = parsed.plan.findIndex((k, i) => k !== visits[other()].plan[i]);
+        if (first >= state.h) state.h = first + 1;
+      }
+      if (parsed.updates) {
+        for (const { hour, index, value } of parsed.updates) v.updates[hour - 1].readings[index] = value;
+        state.hour = parsed.updates[0].hour - 1;
+        state.index = parsed.updates[0].index;
+        state.h = state.hour + 2;
+        state.editor = 3;
+        message();
+      } else
+        message(
+          chosen() +
+            t(
+              ' · 12~15시 일정을 교체했습니다. 기존 검사값은 유지합니다.',
+              ' · Schedule replaced for 12:00–15:00. Readings retained.',
+            ),
+        );
       editor();
       solve();
     }
@@ -397,7 +486,31 @@
         }
         dialog.querySelector('.w-dialog-body').scrollTop = 0;
       }
+      if (name === 'jump') {
+        state.hour = value % 3;
+        state.side = Math.floor(value / 3);
+        state.editor = 3;
+        state.h = state.hour + 2;
+        const index = atDraw().readings.findIndex((x) => x !== null);
+        if (index >= 0) state.index = index;
+        $('entry').value = '';
+        message();
+        editor();
+      }
+      if (name === 'hour') {
+        state.hour = value;
+        state.h = state.hour + 2;
+        editor();
+      }
+      if (name === 'clear') {
+        visits[chosen()].updates[state.hour] = M.blankUpdates()[state.hour];
+        $('entry').value = '';
+        message();
+        populate();
+        return solve();
+      }
       if (name === 'side' || name === 'editor' || name === 'draw') {
+        if (name === 'editor' && value === 3) state.h = state.hour + 2;
         if (name === 'side') {
           $('entry').value = '';
           message();
@@ -417,7 +530,7 @@
       if (name === 'parse') return apply();
       if (name === 'reset') {
         visits = { A: M.fresh('A'), B: M.fresh('B') };
-        Object.assign(state, { h: 3, side: 1, draw: 2, editor: 0, objective: 0 });
+        Object.assign(state, { h: 3, side: 1, draw: 2, hour: 0, editor: 0, objective: 0 });
         $('memory').value = '1';
         $('penalty').value = '1';
         $('entry').value = '';
@@ -463,6 +576,7 @@
     });
     on(root, 'input', (e) => {
       const el = e.target;
+      if (el === $('gain') || /^ht-receive-[0-2]$/.test(el.id)) return changeReading(el);
       if (el === $('entry')) {
         if ($('error').hidden) message();
         return;

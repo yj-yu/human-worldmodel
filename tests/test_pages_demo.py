@@ -6525,3 +6525,69 @@ def test_humet_external_inputs_and_future_scores_are_separate(staged_page):
     assert page.is_visible("#ht-methods") and page.is_visible('[data-ht="time-4"]')
     page.keyboard.press("Escape")
     assert page.inner_text("#w-events") == events
+
+
+def test_humet_midcourse_readings_only_change_subsequent_forecasts(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    page.emulate_media(reduced_motion="reduce")
+
+    def tap(name):
+        page.locator(f'[data-ht="{name}"]:visible').first.click()
+
+    def export():
+        with page.expect_download() as download:
+            page.click('[data-w="humet-csv"]')
+        return list(csv.DictReader(io.StringIO(download.value.path().read_text())))
+
+    events = page.inner_text("#w-events")
+    page.fill("#w-prompt", "대사 학습 영양 음료, 13시 혈당 140, 14시 자전거")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#ht-observe:visible")
+    assert page.inner_text("#ht-issued-0") == "116.17"
+    assert page.inner_text("#ht-state-0") == "140.00"
+    assert "103.05" in page.inner_text("#ht-impact")
+    values = export()
+    assert float(values[3]["B_reading"]) == 140
+    assert not values[4]["B_reading"]
+    assert values[3]["B"] == values[3]["B_original_forecast"]
+    assert values[6]["B"] != values[6]["B_original_forecast"]
+    tap("view-1")
+    assert page.locator('[data-correction="B"]').count() == 1
+    page.press("#ht-gain", "Home")
+    assert all(r["B"] == r["B_original_forecast"] for r in export())
+    page.press("#ht-gain", "End")
+    tap("objective-1")
+    assert "99.65" in page.inner_text("#ht-impact")
+    tap("hour-1")
+    page.fill("#ht-receive-1", "0")
+    assert page.inner_text("#ht-state-1") == "0.00"
+    page.fill("#ht-receive-2", "61")
+    assert page.is_visible("#ht-unfit")
+    page.fill("#ht-receive-2", "19")
+    assert page.is_hidden("#ht-unfit")
+    tap("side-0")
+    tap("copy")
+    assert all(float(r["B_minus_A"]) == 0 for r in export())
+    tap("jump-3")
+    tap("clear")
+    assert "B · 13" not in page.inner_text("#ht-impact")
+    tap("editor-0")
+    page.fill("#ht-entry", "15시 혈당 119, 인슐린 133")
+    page.press("#ht-entry", "Enter")
+    assert page.is_visible("#ht-error") and not export()[9]["B_reading"]
+    page.set_viewport_size({"width": 320, "height": 650})
+    page.fill("#ht-entry", "15시 혈당 119, 인슐린 15")
+    page.press("#ht-entry", "Enter")
+    assert page.inner_text("#ht-state-0") == "119.00"
+    assert page.eval_on_selector("#ht-root", "e => e.scrollWidth <= e.clientWidth + 1")
+    tap("reset")
+    assert not page.is_visible("#ht-revision")
+    assert all(not r["A_reading"] and not r["B_reading"] for r in export())
+    page.keyboard.press("Escape")
+    assert page.inner_text("#w-events") == events

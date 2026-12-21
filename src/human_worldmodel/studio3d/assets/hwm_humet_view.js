@@ -64,6 +64,7 @@
        <div id="ht-orbit" hidden>${action('camera', icon('reset', 14), t('시점 초기화', 'Reset camera'))}</div>
       </div>
       <div id="ht-scale" hidden></div>
+      <div id="ht-revision" hidden></div>
       <div id="ht-scrub">
        ${action('play', icon('play', 15), t('시간 재생', 'Play hours'))}
        ${toggle(
@@ -123,7 +124,7 @@
      </div>
      <small id="ht-fit-status" role="status"></small>
      <div id="ht-diagnostic"></div>
-     ${toggle('editor', [t('행동', 'Actions'), t('검사값', 'Lab values'), t('가중치', 'Weights')], t('모델과 입력', 'Model and inputs'))}
+     ${toggle('editor', [t('행동', 'Actions'), t('검사값', 'Labs'), t('가중치', 'Weights'), t('갱신', 'Update')], t('모델과 입력', 'Model and inputs'))}
      <div id="ht-visit">
       <div class="ht-rowline">
        ${toggle('side', ['A', 'B'], t('수정할 경로', 'Edit path'))}
@@ -141,6 +142,7 @@
        </div>
        <div id="ht-error" class="ht-warn" role="alert" hidden></div>
        <small id="ht-message"></small>
+       <small>${t('검사값도 한 문장에 넣을 수 있습니다. 예) 영양 음료, 13시 혈당 140, 14시 자전거', 'Add readings with a time. Try “Formula, 1 pm blood glucose 140, 2 pm cycling”.')}</small>
        <small>${t('시각을 생략하면 정오부터 한 시간씩 배치합니다. 한 칸은 연구의 자극 1회입니다. 섭취량이나 운동 시간은 지정할 수 없습니다.', 'Without times, events start at noon an hour apart. Each entry is one study exposure. Amount and duration are fixed.')}</small>
       </div>
       <div id="ht-labs" hidden>
@@ -156,6 +158,32 @@
        ${action('noon', t('정오 검사값만 같게', 'Match noon labs only'))}
        <div id="ht-invalid" class="ht-warn" role="alert" hidden></div>
        <small id="ht-lab-note"></small>
+      </div>
+      <div id="ht-observe" hidden>
+       <div class="ht-rowline"><h4>${t('도중에 검사값 넣기', 'Add measurements')}</h4>
+          ${action('clear', t('이 시각 비우기', 'Clear hour'))}
+       </div>
+       ${toggle('hour', ['13:00', '14:00', '15:00'], t('검사 시각', 'Measurement time'))}
+       <small>${t('가상의 값을 넣으세요. 빈칸은 예측을 유지합니다. 인슐린 0은 검사값으로 처리합니다.', 'Use simulated values. Blank fields keep the forecast. Insulin of zero counts as a reading.')}</small>
+       <div id="ht-arrival">
+        <div class="ht-arrival-row"><span>${t('검사', 'Assay')}</span><span>${t('예측', 'Forecast')}</span><span>${t('새 값', 'Reading')}</span><span>${t('반영 후', 'State')}</span></div>
+        ${names(t)
+          .map(
+            (v, i) => `<div class="ht-arrival-row">
+          <label for="ht-receive-${i}">${v} <small>${unit(i)}</small></label>
+          <span id="ht-issued-${i}"></span>
+          <input id="ht-receive-${i}" type="number" inputmode="decimal" step="any" autocomplete="off" min="${M.limits[i][0]}" max="${M.limits[i][1]}" placeholder="—" aria-describedby="ht-range-${i}" />
+          <span id="ht-state-${i}"></span>
+          <small id="ht-range-${i}" hidden>${M.limits[i].join(' – ')}</small>
+         </div>`,
+          )
+          .join('')}
+       </div>
+       <div id="ht-unfit" role="alert" class="ht-warn" hidden></div>
+       <label for="ht-gain"><span>${t('새 값 반영 비율', 'Weight on readings')}</span><b id="ht-percent"></b></label>
+       <input id="ht-gain" type="range" min="0" max="100" step="1">
+       <div id="ht-impact" role="status"></div>
+       <small>${t('지금까지의 예측은 유지하고 다음 한 시간부터 바꿉니다. 반영 비율은 사용자가 정한 실험값입니다. CSV에 입력한 검사값이 포함됩니다.', 'Forecasts through this hour stay fixed. Your chosen weight affects later hours. The CSV includes entered readings.')}</small>
       </div>
      </div>
      <div id="ht-weights" hidden>
@@ -204,6 +232,38 @@
       )
     );
   }
+  function updateLegend(t, { result: r, h, index }) {
+    const effect = M.sides
+      .map((side) => {
+        const now = r[side][h][index],
+          prior = r.prior[side][h][index];
+        return `<span style="--ink:${colors[side]}"><b>${side}</b> ${num(prior)} → ${num(now)} <small>(${num(now - prior, true)})</small></span>`;
+      })
+      .join('');
+    const legend = t(
+      '흐린 선은 갱신 전 경로, 마름모는 반영한 상태입니다.',
+      'Faint lines show the original forecast. Diamonds mark revised states.',
+    );
+    return `<div>${t('갱신 전후의 예측', 'Original → revised')} · ${12 + h}:00 · ${names(t)[index]} <small>${unit(index)}</small></div><div class="ht-up-diff">${effect}</div><small>${legend}</small>`;
+  }
+  function received(t, { result: r, index, side, hour }, visits) {
+    const key = M.sides[side],
+      h = hour + 1;
+    const before = r.prior[key][h + 1][index],
+      after = r[key][h + 1][index];
+    const places = M.sides.flatMap((k, j) =>
+      visits[k].updates.flatMap((u, p) => {
+        const items = u.readings.flatMap((x, i) => (x === null ? [] : [names(t)[i] + ' ' + num(x)]));
+        if (!items.length) return [];
+        const lead = `${k} · ${13 + p}:00`;
+        return [
+          `<button type="button" data-ht="jump-${j * 3 + p}" aria-pressed="${j === side && p === hour}"><b style="color:${colors[k]}">${lead}</b><span>${items.join(' · ')} × ${Math.round(100 * u.gain)}%</span></button>`,
+        ];
+      }),
+    );
+    const title = t('모든 갱신 전후의 예측', 'Before and after all updates');
+    return `<small>${title}</small><div>${key} · ${13 + h}:00 · ${names(t)[index]} <b>${num(before)} → ${num(after)}</b> ${unit(index)}</div>${places.length ? `<div id="ht-points">${places.join('')}</div>` : ''}`;
+  }
   function explain(t, { result, h, index }) {
     const terms = result.terms[h].map((s) => s[index]);
     const rows = [
@@ -212,13 +272,14 @@
       t('정오 이후', 'Later events'),
       t('검사값 기억', 'Lab history'),
       t('0 하한 보정', 'Zero floor'),
+      t('중간 검사값', 'New readings'),
     ];
     const max = Math.max(0.01, ...terms.map(Math.abs));
     return (
       `<div class="ht-rowline"><b>${t('B − A를 나누어 보면', 'What adds up to B − A')}</b><small>${unit(index)}</small></div><div class="ht-terms">` +
       terms
         .map((v, i) => {
-          if (i === 4 && Math.abs(v) < 1e-8) return '';
+          if ((i === 4 && Math.abs(v) < 1e-8) || (i === 5 && !result.applied)) return '';
           const r = (Math.abs(v) / max) * 50;
           return `<div class="ht-term"><span>${rows[i]}</span><i><i style="left:${v < 0 ? 50 - r : 50}%;width:${r}%;background:${v < 0 ? colors.A : colors.B}"></i></i><b>${num(v, true)}</b></div>`;
         })
@@ -305,5 +366,17 @@
       'ht-coef',
     );
   }
-  S.HumetView = Object.freeze({ markup, readings, explain, metrics, note, errors, follow, transfer, weights });
+  S.HumetView = Object.freeze({
+    markup,
+    readings,
+    received,
+    updateLegend,
+    explain,
+    metrics,
+    note,
+    errors,
+    follow,
+    transfer,
+    weights,
+  });
 })(globalThis.HWMStudio);

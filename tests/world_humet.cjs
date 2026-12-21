@@ -274,3 +274,134 @@ for (const [trial, contrast] of ['BE-BR', 'BE-FE', 'FE-BR', 'R-H'].entries()) {
 }
 assert.equal(reviewed, 252);
 assert.equal(JSON.stringify(N), before);
+
+const script = P.parse('영양 음료, 13시 혈당 140, 14시 자전거');
+assert.deepEqual(script, {
+  plan: ['formula', 'none', 'cycling', 'none'],
+  updates: [{ hour: 1, index: 0, value: 140 }],
+});
+assert.deepEqual(P.parse('Formula, 1 pm blood glucose 140, 2 pm cycling'), script);
+assert.deepEqual(P.parse('영양 음료 마시고 한 시간 뒤 혈당 140 mg/dL, 한 시간 뒤 자전거'), script);
+assert.deepEqual(P.parse('13시 혈당 138.7, 인슐린 0 µU/mL, 젖산 9 mg/dL'), {
+  updates: [
+    { hour: 1, index: 0, value: 138.7 },
+    { hour: 1, index: 1, value: 0 },
+    { hour: 1, index: 2, value: 9 },
+  ],
+});
+for (const text of [
+  '인슐린 30',
+  '13시 혈당 121, 13시 혈당 139',
+  '13시 혈당 140 mmol/L',
+  '12시 인슐린 90',
+  '16시 혈당 120',
+  '13시 혈당 -1',
+  '13시 혈당 144.5g',
+  '13시 인슐린 30mg/dL',
+  '13시 혈당 105, 인슐린 128',
+  '13시 젖산 8, 12시 자전거',
+  '13시 혈당 123.45, 14시 <script>',
+  '13시 혈당 151.1.2',
+  '1 pm insulin 1000',
+  '13시 혈당 120, 두 시간 뒤 30분 자전거',
+]) {
+  const r = P.parse(text);
+  assert.ok(r.error, text);
+  assert.equal(r.plan, undefined);
+  assert.equal(r.updates, undefined);
+}
+const fill = () => ({ A: M.fresh('A'), B: M.fresh('B') });
+const single = M.train();
+for (const row of [
+  { gain: 1.1, readings: [null, null, null] },
+  { gain: -1, readings: [100, 5, 8] },
+  { gain: 0.5, readings: [101, NaN, 5] },
+  { gain: 0.5, readings: [101, 5, 61] },
+  { gain: 1, readings: [100, , null] },
+  { gain: 1, readings: [111, 1] },
+  null,
+]) {
+  const v = fill();
+  v.B.updates[0] = row;
+  assert.throws(() => M.compare(single, v), RangeError);
+}
+for (const obj of ['hourly', 'trajectory']) {
+  const model = M.train(true, 1, obj);
+  const v = fill();
+  const w = M.weightsFile(model);
+  v.B.plan = script.plan.slice();
+  const start = M.compare(model, v);
+  assert.equal(start.applied, false);
+  v.B.updates[0].readings[0] = 140;
+  const full = M.compare(model, v);
+  assert.deepEqual(full.prior.B, start.B);
+  assert.deepEqual(full.B.slice(0, 2), start.B.slice(0, 2));
+  assert.equal(full.inputs.B[1][0], 140);
+  close(full.B[2][0], obj === 'hourly' ? 103.049 : 99.654, 0.001);
+  for (const channel of [0, 1, 2]) {
+    close(full.B[2][channel] - start.B[2][channel], full.terms[2][5][channel]);
+  }
+  v.B.updates[0].gain = 0.5;
+  const half = M.compare(model, v);
+  close(half.B[2][0], (full.B[2][0] + start.B[2][0]) / 2);
+  const chart = { h: 2, result: half, train: true, index: 0, pitch: 0.55, yaw: 1.2 };
+  for (const out of [C.timeline(t, chart, 412, 210), C.phase(chart, 412, 210).html]) {
+    assert.match(out, /data-correction="B"/);
+    assert.match(out, /data-original="B"/);
+    assert.doesNotMatch(out, /NaN|Infinity|undefined/);
+  }
+  v.B.updates[0].gain = 0;
+  assert.deepEqual(M.compare(model, v).B, start.B);
+  v.B.updates[0].gain = 1;
+  v.B.updates[1].readings[1] = 0;
+  const later = M.compare(model, v);
+  assert.deepEqual(later.B.slice(0, 3), full.B.slice(0, 3));
+  assert.equal(later.inputs.B[2][1], 0);
+  assert.notEqual(later.B[3][1], full.B[3][1]);
+  assert.equal(w, M.weightsFile(model));
+  const lines = M.csv(later, model, v)
+    .trim()
+    .split('\r\n')
+    .map((row) => row.split(','));
+  assert.equal(lines[8][lines[0].indexOf('B_reading')], '0.00000000');
+  assert.equal(lines[8][lines[0].indexOf('A_reading')], '');
+  assert.equal(lines[8][lines[0].indexOf('B_next_input')], '0.00000000');
+  assert.deepEqual(later.A, start.A);
+  v.A = structuredClone(v.B);
+  assert.ok(
+    M.compare(model, v)
+      .terms.flat(2)
+      .every((x) => x === 0),
+  );
+}
+for (const obj of ['hourly', 'trajectory'])
+  for (const memory of [false, true])
+    for (const penalty of M.penalties) {
+      const model = M.train(memory, penalty, obj);
+      for (let mask = 1; mask <= 7; mask++)
+        for (let draw = 1; draw <= 3; draw++)
+          for (const gain of [0, 0.1, 0.5, 0.9, 1]) {
+            const v = fill();
+            const baseline = M.compare(model, v);
+            for (let j = draw - 1; j < 3; j++) {
+              for (const [s, k] of M.sides.entries())
+                v[k].updates[j] = {
+                  gain,
+                  readings: M.limits.map((range, i) => ((mask >> i) & 1 ? range[(s + j + i) % 2] : null)),
+                };
+            }
+            const changed = M.compare(model, v);
+            assert.deepEqual(changed.prior.A, baseline.A);
+            assert.deepEqual(changed.prior.B, baseline.B);
+            for (const k of M.sides)
+              assert.deepEqual(changed[k].slice(0, draw + 1), baseline[k].slice(0, draw + 1));
+            for (const [h, row] of changed.gap.entries())
+              row.forEach((v, i) =>
+                close(
+                  changed.terms[h].reduce((sum, r) => sum + r[i], 0),
+                  v,
+                ),
+              );
+          }
+    }
+assert.equal(JSON.stringify(N), before);

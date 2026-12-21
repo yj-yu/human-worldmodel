@@ -36,6 +36,18 @@
     `<circle cx="${numRaw(x)}" cy="${numRaw(y)}" r="${r}" fill="${c}" ${extra}/>`;
   const plot = (w, h, body) =>
     `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true" width="${w}" height="${h}">${body}</svg>`;
+  const diamond = ([x, y], c) =>
+    poly(
+      [
+        [x, y - 5],
+        [x + 5, y],
+        [x, y + 5],
+        [x - 5, y],
+        [x, y - 5],
+      ],
+      c,
+      2,
+    );
   function span(values, includeZero) {
     let lo = Math.min(...values),
       hi = Math.max(...values);
@@ -65,7 +77,11 @@
   function timeline(t, { result, index, train, h }, w, height) {
     const keys = result.keys || (train ? ['A', 'B'] : ['gap', 'memory', 'refit']);
     const raw = keys.map((k) => result[k].map((row) => row[index]));
-    const { lo, hi, tick } = span(raw.flat(), !train && (!result.target || result.target === 'paired'));
+    const samples = raw.flat();
+    if (result.applied)
+      for (const k of keys)
+        for (const path of [result.inputs[k], result.prior[k]]) samples.push(...path.map((row) => row[index]));
+    const { lo, hi, tick } = span(samples, !train && (!result.target || result.target === 'paired'));
     const steps = raw[0].length - 1;
     const bottom = height - 31,
       y = (v) => bottom - ((bottom - 20) * (v - lo)) / (hi - lo),
@@ -107,6 +123,12 @@
         );
       }
     }
+    if (result.applied) {
+      for (const k of keys) {
+        const first = result.prior[k].map((v, j) => [x(j), y(v[index])]);
+        body += poly(first, colors[k], 1.8, 'stroke-dasharray="4 5" opacity=".5" data-original="' + k + '"');
+      }
+    }
     for (let i = keys.length - 1; i >= 0; i--) {
       const key = keys[i],
         c = colors[key],
@@ -116,8 +138,21 @@
         body += poly([original, pts[1]], c, 2, 'stroke-dasharray="2 3"');
       }
       const dash = key === 'refit' || key === 'trajectory' || key === 'updated' ? 'stroke-dasharray="6 5"' : '';
-      if (i === 0 || train) body += poly(pts, c, 7, 'opacity=".07"');
-      body += poly(key === 'updated' ? pts.slice(1) : pts, c, i === 0 ? 2.65 : 2.2, dash);
+      if (result.applied) {
+        for (let j = 1; j < pts.length; j++) {
+          const start = [x(j - 1), y(result.inputs[key][j - 1][index])],
+            segment = [start, pts[j]];
+          body += poly(segment, c, 7, 'opacity=".07"') + poly(segment, c, i === 0 ? 2.65 : 2.2);
+          if (start[1] !== pts[j - 1][1]) {
+            body +=
+              poly([pts[j - 1], start], c, 1.6, 'stroke-dasharray="2 3" data-correction="' + key + '"') +
+              diamond(start, c);
+          }
+        }
+      } else {
+        if (i === 0 || train) body += poly(pts, c, 7, 'opacity=".07"');
+        body += poly(key === 'updated' ? pts.slice(1) : pts, c, i === 0 ? 2.65 : 2.2, dash);
+      }
       pts.forEach((p, j) => {
         if (key === 'updated' && !j) return;
         if (j === h) body += dot(p, 10, c, 'opacity=".14"');
@@ -158,6 +193,9 @@
             ]
         ).map(([low, high], i) => {
           const values = lanes.flatMap((k) => result[k].map((r) => r[i]));
+          if (result.applied)
+            for (const k of lanes)
+              for (const path of [result.inputs[k], result.prior[k]]) values.push(...path.map((v) => v[i]));
           return {
             lo: Math.min(low, Math.floor(Math.min(...values))),
             hi: Math.max(high, Math.ceil(Math.max(...values))),
@@ -220,6 +258,10 @@
       const c = colors[k],
         pts = result[k].map((v, j) => scale(coord(v, j))),
         v = pts[h];
+      if (result.applied) {
+        const first = result.prior[k].map((v) => project(scale(v)));
+        body += poly(first, c, 1.7, 'stroke-dasharray="3 5" opacity=".52" data-original="' + k + '"');
+      }
       if (k !== 'updated' || h) body += line([v[0], -1, v[2]], v, c, 1.2, 'stroke-dasharray="3 4" opacity=".7"');
       for (let j = 0; j < pts.length; j++) {
         if (k === 'updated' && !j) continue;
@@ -227,8 +269,12 @@
         if (k === 'updated' && j === 1) {
           body += line(scale(coord(result.issued[1], 1)), pts[1], c, 1.7, 'stroke-dasharray="3 3"');
         } else if (j) {
-          const a = project(pts[j - 1]),
+          const a = project(result.applied ? scale(result.inputs[k][j - 1]) : pts[j - 1]),
             ab = [a, p];
+          if (result.applied && result.inputs[k][j - 1].some((x, i) => x !== result[k][j - 1][i])) {
+            body += poly([project(pts[j - 1]), a], c, 1.8, 'stroke-dasharray="2 3" data-correction="' + k + '"');
+            objects.push({ z: a[2] + 0.08, html: diamond(a, c) });
+          }
           objects.push({
             z: (p[2] + a[2]) / 2,
             html:
@@ -237,7 +283,13 @@
                 ab,
                 c,
                 j <= h ? 2.8 : 1.7,
-                k === 'updated' ? 'stroke-dasharray="6 5"' : j <= h ? '' : 'stroke-dasharray="4 5" opacity=".66"',
+                k === 'updated'
+                  ? 'stroke-dasharray="6 5"'
+                  : j <= h
+                    ? ''
+                    : result.applied
+                      ? 'opacity=".8"'
+                      : 'stroke-dasharray="4 5" opacity=".66"',
               ),
           });
         }

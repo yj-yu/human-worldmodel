@@ -16,7 +16,7 @@
   const product = (a, b) => a.map((x, i) => b[i] * x);
   const relative = (a) => a.map((x, i) => x / scale[i]);
   const standard = (a) => relative(difference(center, a));
-  const factors = ['level', 'breakfast', 'plan', 'history', 'floor'];
+  const factors = ['level', 'breakfast', 'plan', 'history', 'floor', 'measurement'];
   const penalties = [0.1, 1, 10, 100];
   const limits = [
     [50, 195],
@@ -69,10 +69,13 @@
     });
     return out;
   }
+  const blankUpdates = () => Array.from({ length: 3 }, () => ({ readings: [null, null, null], gain: 1 }));
+  const taken = (r) => r.readings.some((x) => x !== null);
   function fresh(side) {
     valid(sides.includes(side), 'visit');
     const labs = population.onset[side];
     return {
+      updates: blankUpdates(),
       labs: labs.map((row) => row.slice()),
       morning: side === 'A' ? 'formula' : 'glucose',
       plan: ['formula', 'none', 'none', 'none'],
@@ -80,6 +83,10 @@
   }
   function same(a, b) {
     return (
+      (a.updates ?? blankUpdates()).every((r, i) => {
+        const other = (b.updates ?? blankUpdates())[i];
+        return (!taken(r) || r.gain === other.gain) && r.readings.every((x, j) => x === other.readings[j]);
+      }) &&
       a.morning === b.morning &&
       a.plan.every((v, i) => v === b.plan[i]) &&
       a.labs.every((r, i) => r.every((v, j) => v === b.labs[i][j]))
@@ -91,8 +98,25 @@
     valid(j >= 0, 'event');
     for (let i = j; i <= j + 1; i++) traces[i] += decay[i] ** age;
   }
-  function rollout(model, visit) {
-    const { labs, morning, plan } = visit;
+  function rollout(model, visit, ignore = false) {
+    const { labs, morning, plan, updates = blankUpdates() } = visit;
+    valid(
+      Array.isArray(updates) &&
+        updates.length === 3 &&
+        Array.from(updates).every(
+          (row) =>
+            row &&
+            Number.isFinite(row.gain) &&
+            row.gain >= 0 &&
+            row.gain <= 1 &&
+            Array.isArray(row.readings) &&
+            row.readings.length === 3 &&
+            Array.from(row.readings).every(
+              (x, i) => x === null || (Number.isFinite(x) && x >= limits[i][0] && x <= limits[i][1]),
+            ),
+        ),
+      'updates',
+    );
     valid(
       Array.isArray(labs) &&
         labs.length === 3 &&
@@ -113,27 +137,44 @@
       after = lanes();
     add(before, morning, 4);
     const path = [noon.slice()],
+      inputs = [],
       steps = [];
     for (let h = 0; h < 4; h++) {
       add(after, plan[h], 0);
-      const x = standard(path[h]);
+      // The prior at h stays available for inspection. Only the input to
+      // the next step can include a reading taken at h.
+      const update = h && !ignore ? updates[h - 1] : null;
+      const input = path[h].map((v, i) => {
+        if (!update || update.readings[i] === null) return v;
+        return update.gain === 1 ? update.readings[i] : v + update.gain * (update.readings[i] - v);
+      });
+      inputs.push(input);
+      const correction = relative(difference(path[h], input));
+      const x = standard(input);
       const raw = plus(center, product(scale, read(model, [1, ...x, ...plus(before, after), ...summary])));
       valid(raw.every(Number.isFinite), 'unstable');
       const value = raw.map((v) => Math.max(0, v));
-      steps.push({ before, after, summary, floor: relative(difference(raw, value)) });
+      steps.push({ before, after, summary, correction, floor: relative(difference(raw, value)) });
       path.push(value);
       before = product(before, decay);
       after = product(after, decay);
       summary = summary.map((v) => v * settings.history_decay);
     }
-    return { path, steps };
+    return { path, inputs: [...inputs, path[4].slice()], steps, hasReading: updates.some(taken) };
   }
 
   // Track each additive term through future hours, including the nonnegative
   // floor. This is an algebraic identity inside the fitted model, not attribution
   // of causal effects in people. The summary itself is relative to noon.
   function explain(model, left, right) {
-    let terms = [relative(difference(left.path[0], right.path[0])), signal(), signal(), signal(), signal()];
+    let terms = [
+      relative(difference(left.path[0], right.path[0])),
+      signal(),
+      signal(),
+      signal(),
+      signal(),
+      signal(),
+    ];
     const history = [terms.map((r) => product(r, scale))];
     for (let h = 0; h < 4; h++) {
       terms = terms.map((x) => read(model, x, 1));
@@ -142,6 +183,7 @@
       terms[2] = plus(terms[2], read(model, diff('after'), 4));
       terms[3] = plus(terms[3], read(model, diff('summary'), 4 + decay.length));
       terms[4] = plus(terms[4], diff('floor'));
+      terms[5] = plus(terms[5], read(model, diff('correction'), 1));
       history.push(terms.map((r) => product(r, scale)));
     }
     return history;
@@ -156,7 +198,15 @@
         'accounting',
       );
     }
+    const applied = left.hasReading || right.hasReading;
+    const inputs = { A: left.inputs, B: right.inputs };
+    // Unrevised paths use exactly the same fit, labs and actions.
+    const originalPath = (o, k) => (o.hasReading ? rollout(model, visits[k], true).path : o.path);
+    const prior = { A: originalPath(left, 'A'), B: originalPath(right, 'B') };
     return {
+      applied,
+      inputs,
+      prior,
       A: left.path,
       B: right.path,
       gap,
@@ -218,6 +268,9 @@
               ...factors,
               'A_floor_lift',
               'B_floor_lift',
+              ...sides.flatMap((k) =>
+                ['original_forecast', 'reading', 'gain', 'next_input'].map((field) => k + '_' + field),
+              ),
               'training_objective',
               'memory_fit',
               'penalty',
@@ -236,6 +289,16 @@
           ? [
               ...result.terms[h].map((v) => fixed(v[i])),
               ...result.floor.map((side) => fixed(side[h][i])),
+              ...sides.flatMap((k) => {
+                const row = visits[k].updates?.[h - 1],
+                  reading = row?.readings[i];
+                return [
+                  fixed(result.prior[k][h][i]),
+                  reading == null ? '' : fixed(reading),
+                  reading == null ? '' : fixed(row.gain),
+                  h < 4 ? fixed(result.inputs[k][h][i]) : '',
+                ];
+              }),
               model.objective,
               Number(model.memory),
               model.penalty,
@@ -262,6 +325,7 @@
     factors,
     train,
     fresh,
+    blankUpdates,
     same,
     compare,
     evaluated,

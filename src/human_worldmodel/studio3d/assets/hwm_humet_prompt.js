@@ -32,6 +32,13 @@
     ['cold', /^(?:한랭\s*자극|냉\s*자극|cold(?: (?:exposure|stress))?)/u],
     ['none', /^(?:추가\s*없음|쉬기|휴식|없음|nothing|none|rest|no event)/u],
   ];
+  // A draw requires its own time. Adjacent assays within a draw may share it.
+  // Bare "glucose" still means the drink when it has no numeric reading.
+  const measures = [
+    /^(?:혈당|포도당\s*수치|blood\s+glucose|glucose\s+reading)/u,
+    /^(?:인슐린|insulin)/u,
+    /^(?:젖산|lactate)/u,
+  ];
   function parse(text) {
     if (typeof text !== 'string' || text.length > 240) return { error: 'unsupported' };
     let left = text
@@ -42,7 +49,19 @@
         .trim(),
       prev = -1;
     const plan = Array(4).fill('none');
-    const seen = new Set();
+    const seen = new Set(),
+      updates = [];
+    let lastDraw = false;
+    const next = () => {
+      if (!left.trim()) return true;
+      const connector = left.match(/^(?:\s*[,;→]+\s*|\s*(?:그리고|이어서|다음에|다음|then\b|and\b)\s*|\s+)/u);
+      if (!connector) return false;
+      left = left
+        .slice(connector[0].length)
+        .replace(/^(?:then|and|그리고)\s+/u, '')
+        .trimStart();
+      return !!left;
+    };
     while (left) {
       let at = prev + 1;
       const clock = left.match(
@@ -61,6 +80,30 @@
         at = Math.max(0, prev) + delta;
         left = left.slice(relative[0].length);
       }
+      const i = measures.findIndex((rx) => rx.test(left));
+      if (i !== -1) {
+        if (!clock && !relative) {
+          if (!lastDraw) return { error: 'draw' };
+          at = prev;
+        }
+        if (at < 1 || at > 3 || at < prev || updates.some((x) => x.hour === at && x.index === i))
+          return { error: 'draw' };
+        left = left.replace(measures[i], '');
+        const reading = left.match(/^\s*(?:은|는|이|가|=|:|of|is)?\s*(\d{1,3}(?:\.\d{1,4})?)(?![\d.])/u);
+        if (!reading) return { error: 'draw' };
+        const value = Number(reading[1]);
+        const [min, max] = S.Humet.limits[i];
+        if (value < min || value > max) return { error: 'range', index: i };
+        left = left
+          .slice(reading[0].length)
+          .replace(i === 1 ? /^\s*(?:μ|µ|u)i?u\s*\/\s*ml/u : /^\s*mg\s*\/\s*dl/u, '');
+        updates.push({ hour: at, index: i, value });
+        lastDraw = true;
+        prev = at;
+        if (!next()) return { error: 'draw' };
+        continue;
+      }
+      lastDraw = false;
       if (at < 0 || at > 3) return { error: 'time' };
       if (seen.has(at) || at < prev) return { error: 'order' };
       const verb = left.match(/^(?:drink|have|take)\s+/u);
@@ -81,15 +124,9 @@
       seen.add(at);
       plan[at] = event;
       prev = at;
-      if (!left.trim()) break;
-      const connector = left.match(/^(?:\s*[,;→]+\s*|\s*(?:그리고|이어서|다음에|다음|then\b|and\b)\s*|\s+)/u);
-      if (!connector) return { error: 'unsupported' };
-      left = left
-        .slice(connector[0].length)
-        .replace(/^(?:then|and|그리고)\s+/u, '')
-        .trimStart();
-      if (!left) return { error: 'unsupported' };
+      if (!next()) return { error: 'unsupported' };
     }
+    if (updates.length) return seen.size ? { plan, updates } : { updates };
     return seen.size ? { plan } : { error: 'empty' };
   }
   S.HumetPrompt = Object.freeze({ request, parse });
