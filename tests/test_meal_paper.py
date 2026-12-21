@@ -1,4 +1,4 @@
-"""Only a self-contained, aggregate manuscript goes into the public build."""
+"""Only a self-contained, attributed manuscript goes into the public build."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 import pytest
 
 from tools.evidence import meal_paper as paper
-from tools.evidence import memory_paper
+from tools.evidence import memory_paper, renal_paper
 
 
 class Document(HTMLParser):
@@ -58,8 +58,12 @@ class Document(HTMLParser):
 
 @pytest.mark.parametrize(
     "article,license_name,pages,tables",
-    [(paper, "CC BY-NC-SA 4.0", 14, 7), (memory_paper, "CC BY 4.0", 17, 11)],
-    ids=("meals", "memory"),
+    [
+        (paper, "CC BY-NC-SA 4.0", 14, 7),
+        (memory_paper, "CC BY 4.0", 17, 11),
+        (renal_paper, "CC BY 4.0", 12, 7),
+    ],
+    ids=("meals", "memory", "renal"),
 )
 def test_print_and_screen_article_has_no_external_load(
     article, license_name, pages, tables
@@ -106,3 +110,23 @@ def test_regenerate_and_reconcile_outcomes():
         assert r.get("plan", r.get("protocol")) in raw, key
     assert reports["meal_common"]["primary"]["people"] == 21
     assert "17 of 90" in raw
+
+
+def test_renal_manuscript_reconciles_timing_and_conditional_scores():
+    raw = renal_paper.PAPER.read_text(encoding="utf8")
+    assert raw == renal_paper.render(raw)
+    broken = raw.replace('data-label="Free ≤ H">1.22346', 'data-label="Free ≤ H">0')
+    assert broken != raw and renal_paper.render(broken) == raw
+    _, fits, history, timing, proof = renal_paper.load()
+    rates = fits["main"]["mae"]
+    before, after = (timing["settings"][i]["upper"] for i in (0, 3))
+    assert before == history["common"][60]
+    assert f"{(before - after) / before:.1%}" in raw
+    assert f"{rates['pools'] - rates['instant']:+.3f} mg/min" in raw
+    assert rates["pools"] > rates["instant"] > rates["zero"]
+    assert f"{after:.6f} mg/min" in raw
+    pairs = proof["1"]["unordered"][0]
+    assert len(pairs) == 13
+    assert len({i for pair in pairs for i in pair}) == 26
+    assert "entire plasma curve" in raw and "All models here see every outcome" in raw
+    assert "One visit per person" in raw

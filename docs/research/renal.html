@@ -1,0 +1,1010 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Timing and the limits of a shared renal glucose response · Research draft</title>
+<style>
+:root{
+  --ink:#192e3b;--dim:#44596a;--ink2:#304653;--fine:#c9d6d8;
+  --teal:#086e72;--warm:#ad4423;--mist:#eaf4f2;
+  --serif:'Bitstream Charter',Charter,Georgia,'Times New Roman',serif;
+  --sans:Arial,'Liberation Sans',sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f3f3;color:var(--ink);font:18px/1.51 var(--serif);text-rendering:optimizeLegibility}
+a{color:var(--teal);text-decoration-color:#78adab;text-underline-offset:.15em;overflow-wrap:anywhere}
+a:hover,a:focus{color:var(--warm)}
+:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+:target{scroll-margin-block:20px}
+main,nav{width:min(100%, 920px);margin:auto}
+nav{display:flex;gap:0 1.3rem;flex-wrap:wrap;align-items:center;padding:25px 0;font:600 14px/2 var(--sans)}
+nav a:first-child{margin-right:auto}
+:root{--teal:#006b63;--warm:#ac3d23;--mist:#e8f4f1;--fine:#c9d8d6}
+svg .stem{stroke:#b6ccca;stroke-width:2}
+svg .instant{stroke:var(--warm);stroke-width:2.1;stroke-dasharray:5 2}
+svg .fit{stroke:var(--teal);stroke-width:2.3}
+svg .pg1,svg .pg2,svg .pg3{stroke:var(--teal);stroke-width:4}
+svg .pg1{stroke:#2f7c88}
+svg .pg3{stroke:var(--warm)}
+th,td{line-height:1.22}
+#t-intervals tr:nth-child(4),#t-leverage tr:nth-child(4),#t-history tr:nth-child(4){background:var(--mist)}
+#t-models tbody tr:nth-child(4),#t-limits tbody tr:nth-child(3){border-bottom:1.5px solid var(--ink2)}
+.steps code,.meta code{font: .95em monospace;overflow-wrap:anywhere}
+.steps a{white-space:normal}
+body small{font: .78em var(--sans);color:var(--dim)}
+nav{gap:0 1.05rem}
+a.iris{font:600 .91em var(--sans)}
+p a{overflow-wrap:anywhere}
+.formula{background:#f5f9f9;padding:.54em .6em;border-radius:.35em}
+.inline{white-space:nowrap}
+.legend-a,.legend-b{font-weight:700;color:var(--teal)}
+.legend-b{color:var(--warm)}
+#references ol{margin-top:1.3em}
+h2{line-break:normal}
+section{background:white;padding:60px 9%;margin-bottom:18px;border-radius:4px;box-shadow:0 1px 6px #20364a10}
+header,footer{font:600 .68em/1.4 var(--sans);letter-spacing:.09em;text-transform:uppercase;display:flex;
+  justify-content:space-between;gap:12px;color:var(--dim);align-items:center}
+header{border-bottom:1px solid var(--fine);padding-bottom:.85em;margin-bottom:2em}
+header span:first-child{color:var(--teal);display:inline-flex;align-items:center;gap:.6em}
+header span:first-child:before{content:'';display:inline-block;width:1em;height:1em;border:.25em solid;border-radius:100%;box-sizing:border-box}
+header span+span{text-align:right}
+footer{border-top:1px solid var(--fine);margin-top:2.3em;padding-top:.8em}
+footer a{text-decoration:none}
+h1,h2,h3,h4,figure,p,ol,dl,dt,dd{margin:0}
+h1,h2{font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:2.68em;line-height:1.055;margin:.35em 0 .24em}
+h2{font-size:2em;line-height:1.09;margin:.19em 0 .6em}
+h3{font:700 1.04em/1.15 var(--sans);margin-top:1.27em;letter-spacing:-.015em}
+p{margin-top:.6em}
+strong{font-weight:700}
+.kicker{font:700 .72em/1.3 var(--sans);letter-spacing:.095em;text-transform:uppercase;color:var(--teal)}
+.lead{text-wrap:pretty;font-size:1.12em;line-height:1.37;margin:.4em 0 1em;color:var(--dim)}
+.meta{font:.79em/1.47 var(--sans);margin-top:.9em;color:var(--dim)}
+aside{background:var(--mist);padding:.85em 1em;margin-top:1.2em;border-left:3px solid var(--teal);font-size:.97em}
+aside strong{color:var(--teal)}
+sup{line-height:0}
+sup a{text-decoration:none;font:600 .76em var(--sans)}
+figure,.tab{margin:1.2em 0 .9em}
+figcaption,.note,caption{font:.823em/1.4 var(--sans);color:var(--dim)}
+figcaption,.note{margin-top:.52em}
+figcaption strong,caption strong{color:var(--teal)}
+svg{width:100%;display:block;font-family:var(--sans);font-size:13px;font-variant-numeric:tabular-nums;fill:var(--ink)}
+svg.narrow{display:none}
+svg .mark{stroke:#586c7c;stroke-width:1.4;stroke-dasharray:3 4}
+svg .tie{stroke:#91a7ab;stroke-width:2}
+svg .grid{stroke:#d9e1e1}
+svg .bar,svg .slope{stroke:var(--teal);stroke-width:2.3}
+svg .slope{stroke:var(--warm)}
+svg .cross{fill:#fff;stroke:var(--ink);stroke-width:1.7}
+svg .teal,svg .accent{fill:var(--teal)}
+svg .rust,svg .warm{fill:var(--warm)}
+svg .accent,svg .warm,svg .head{font-weight:bold}
+svg .tick{font-size:12px;fill:var(--dim)}
+.plot,.tablewrap{overflow-x:auto;padding:2px 0}
+.plot{border-block:1px solid var(--fine);padding:10px 0}
+table{border-collapse:collapse;font:.8em/1.27 var(--sans);color:var(--ink);width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+caption{text-align:left;font-size:1.045em;margin-bottom:.56em;white-space:normal}
+th,td{text-align:right;padding:.58em .36em}
+th[scope=row],th:first-child{text-align:left}
+thead{color:var(--dim);border-block:1.5px solid var(--ink2);background:#f1f6f6}
+tbody tr{border-bottom:1px solid #d6dfe0}
+tbody tr:last-child{border-bottom:1.5px solid var(--ink2)}
+.formula{font-size:1.065em;text-align:center;line-height:1.48;margin:.85em auto;font-variant-numeric:tabular-nums}
+.formula span{white-space:nowrap;display:inline-block}
+.formula i{font-family:Georgia,'Times New Roman',serif}
+sub{line-height:0}
+.steps{font:.88em/1.38 var(--sans);list-style:none;padding:0;margin-top:.5em}
+.steps li{padding:.6em 0 .62em;border-bottom:1px solid var(--fine)}
+.steps b,.steps a{color:var(--teal)}
+.refs{padding-left:1.8em;font:.85em/1.33 var(--sans)}
+.refs li{padding-left:.4em;margin-bottom:.68em;break-inside:avoid}
+.refs li::marker{font-weight:700;color:var(--teal)}
+.refs li:target{background:var(--mist)}
+.refs a{font-size:.97em}
+@media screen and (max-width:990px){nav{padding:12px 4%}section{padding:44px 6.3%}}
+@media screen and (max-width:740px){
+ body{font-size:17px}section{padding:29px 5.1%;margin-bottom:10px}
+ h1{font-size:2.03em}h2{font-size:1.72em}header,footer{font-size:.61em;letter-spacing:.056em}
+ .formula span{display:block;margin:.25em auto}
+ .formula{font-size:1em}
+ .formula .sep{display:none}
+ .lead{font-size:1.04em}
+ svg.wide{display:none}svg.narrow{display:block;max-width:460px;margin:auto}
+ footer{flex-direction:column;gap:3px;align-items:flex-start}
+ .tablewrap{padding:0}table,tbody,caption{display:block}
+ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 8px 9px;gap:7px 9px}
+ tbody tr:first-child{border-top:1.5px solid var(--ink2)}
+ td,th[scope=row]{white-space:normal}
+ #t-profiles th[scope=row]::before,#t-leverage th[scope=row]::before{content:"Panel "}
+ #t-intervals th[scope=row]::before{content:"H = "}
+ #t-history th[scope=row]::before{content:"History of "}
+ #t-history th[scope=row]::after,#t-intervals th[scope=row]::after{content:" min"}
+ #t-summary th[scope=row]::before{content:"Filtration range ±"}
+ th[scope=row]{grid-column:1/-1;padding:0;font-size:1.05em}
+ td,td::before{display:block;text-align:left;padding:0}
+ td{font-weight:600}td::before{content:attr(data-label);font-size:.88em;color:var(--dim);font-weight:400;margin-bottom:2px}
+ caption{font-size:1.06em}
+ nav{font-size:13px;gap:.2em 1.06em}nav a:first-child{width:100%}
+}
+@media screen and (max-width:350px){
+ header{font-size:.58em}header span:first-child{flex-shrink:0}
+ .steps b,.steps a{white-space:normal}
+}
+@page{size:A4;margin:0}
+@media print{
+ body{background:#fff;font:11.35pt/1.335 var(--serif);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ nav{display:none}main{margin:0;width:100%}
+ section{margin:0;break-before:page;box-shadow:none;border-radius:0;
+   min-height:296.4mm;position:relative;padding:14mm 19mm 22mm}
+ section:first-child{break-before:auto}
+ header{margin-bottom:1.65em}
+ footer{position:absolute;bottom:12mm;left:19mm;right:19mm}
+ footer a{color:var(--dim)}
+ a{text-decoration:none}
+ .tablewrap,.plot{overflow:visible}
+ .plot{padding:7px 0}
+ table{font-size:9.1pt}
+ th,td{padding-block:.43em}
+  .meta{font-size:9pt}
+ .plot svg{max-width:100%}
+ h1{font-size:2.61em}
+ h3{margin-top:1.1em}
+ .tab,figure{margin:1em 0 .8em}
+ .refs{font-size:9.55pt}
+ #abstract h1{font-size:2.35em}
+ .meta,.steps{font-variant-numeric:tabular-nums}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Sections">
+<a href="https://yj-yu.github.io/human-worldmodel/#world">← Human Worldmodel</a>
+<a href="#data">Data</a><a href="#transfer">Transfer</a><a href="#class">Shared rule</a><a href="#offsets">Alignment</a>
+<a href="#proof">Proof</a><a href="#discussion">Limits</a><a href="#references">Code and references</a>
+</nav>
+<main>
+
+<section id="abstract">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 01</span></header>
+<div class="kicker">Original analysis · Five intravenous glucose profiles</div>
+<h1>Timing and the limits of a shared renal glucose response</h1>
+<p class="lead">How much of the apparent difference between people could a small change of timing absorb?</p>
+<p class="meta">Pending author review · AI assisted analysis, code and writing · No peer review or submission · Exploratory reanalysis of published figures</p>
+<h3>Abstract</h3>
+<p><strong>Question.</strong> A model of glucose passing from plasma to urine can learn an apparent personal response from a single visit. We asked how much of the mismatch across visits persists when the response can depend on an hour of plasma history and the relative sampling times can vary.</p>
+<p><strong>Data and method.</strong> We digitized 64 plasma values and 50 urinary glucose loss rates in five people studied after intravenous glucose.<sup><a href="#ref1">1</a></sup> First we fitted simple transport models on four people and reconstructed rates in the fifth given the plasma curve. Then, using <em>all</em> outcomes, we bounded the smallest error of any shared, monotone response with limited gain and proportional scaling by estimated filtration. Each person contributed equally.</p>
+<p><strong>Results.</strong> On withheld people, adding two mixing pools to a fitted saturation law raised rate mean absolute error (MAE) from 8.35 to 8.44 mg/min. A zero prediction gave 5.90. On the complete data, the best shared response at unit gain gave 4.55 mg/min with current plasma alone and 1.75 with a full hour. Allowing one constant extra lag of up to a minute per person reduced the latter minimum by 30.3% to 1.22. Thirteen disjoint pairs of readings certify this limit. Different lag assignments attain it.</p>
+<p><strong>Interpretation.</strong> Timing can account for some of the discrepancy under the stated assumptions. The remaining differences could reflect unmeasured physiology, collection, interpolation or model restrictions. Repeat visits with independent timing are needed before treating a fitted difference as a persistent trait.</p>
+<aside><strong>Scope.</strong> The target is a plotted glucose loss rate in mg/min. These experiments do not establish urine volume, glucose concentration in a void, or a personal response to food.</aside>
+<p class="meta"><a href="#traces">Held-out profiles</a> &nbsp; · &nbsp; <a href="#comparison">History length</a> &nbsp; · &nbsp; <a href="#clock-results">Timing results</a> &nbsp; · &nbsp; <a href="#proof">Pair certificate</a> &nbsp; · &nbsp; <a href="#references">Reproduction</a></p>
+<footer><a href="#abstract">Renal glucose response · Draft</a><span>1 of 12</span></footer>
+</section>
+
+<section id="data">
+<header><span>Human Worldmodel</span><span>Data &nbsp; · &nbsp; 02</span></header>
+<div class="kicker">01 · Retrospective design</div>
+<h2>Reading a rate from a published curve</h2>
+<p>Changes in saturation and transit can give similar urinary responses. De Gaetano and colleagues studied tubular reabsorption using individual glucose challenges and dynamic models.<sup><a href="#ref1">1</a></sup> We revisit their plots to ask how a response could transfer across people. We use new, simpler models and leave the original fits out of the analysis.</p>
+<h3>One visit per person</h3>
+<p>Five older inpatients with a bladder catheter received 0.33 g/kg intravenous glucose after an overnight fast. Investigators supplied 500 mL of saline by infusion and 660 mL of oral fluids, and sampled 1 mL of urine near the catheter every five minutes. Each sample was an aliquot. The volume of urine produced between measurements is unknown to us.</p>
+<div class="tab"><div class="tablewrap"><table id="t-profiles">
+<caption><strong>Table 1.</strong> Available information by panel in the published order. GFR denotes the authors’ Cockcroft–Gault estimate. The last two columns refer to included rates.</caption>
+<thead><tr><th scope="col">Panel</th><th scope="col">GFR (mL/min)</th><th scope="col">Plasma points</th><th scope="col">Rate points</th><th scope="col">Last min</th><th scope="col">Max mg/min</th></tr></thead><tbody>
+<!-- begin profiles -->
+<tr><th scope="row">1</th><td data-label="GFR (mL/min)">67.9</td><td data-label="Plasma points">16</td><td data-label="Rate points">12</td><td data-label="Last min">60</td><td data-label="Max mg/min">58.82</td></tr>
+<tr><th scope="row">2</th><td data-label="GFR (mL/min)">23.0</td><td data-label="Plasma points">12</td><td data-label="Rate points">11</td><td data-label="Last min">60</td><td data-label="Max mg/min">11.54</td></tr>
+<tr><th scope="row">3</th><td data-label="GFR (mL/min)">14.0</td><td data-label="Plasma points">16</td><td data-label="Rate points">12</td><td data-label="Last min">60</td><td data-label="Max mg/min">16.50</td></tr>
+<tr><th scope="row">4</th><td data-label="GFR (mL/min)">67.5</td><td data-label="Plasma points">12</td><td data-label="Rate points">10</td><td data-label="Last min">60</td><td data-label="Max mg/min">11.15</td></tr>
+<tr><th scope="row">5</th><td data-label="GFR (mL/min)">36.1</td><td data-label="Plasma points">8</td><td data-label="Rate points">5</td><td data-label="Last min">25</td><td data-label="Max mg/min">2.57</td></tr>
+<!-- end profiles -->
+</tbody></table></div></div>
+<h3>Marker selection</h3>
+<p>We calibrated the axes of each panel. In Figure 2 we took plasma circles from minute zero onward, rounded times to the nearest minute (largest change under 0.31 min) and joined values linearly. Before the input we held plasma at its time-zero value.</p>
+<p>The left columns of Figures 3 and 4 show the same urinary circles with different model lines. We read the centers at or after +5 min within plasma support, anchored each scale at zero, clipped negative readings to zero and averaged duplicate estimates. The 48 duplicates differed by 0.144 mg/min on average in absolute value and at most 0.776. These are readings of the same graphs, with no independent observer.</p>
+<p>Only Figure 4 gave a clear rim in panel 2 at +35 and panel 5 at +20. We omitted unresolved points in panel 2 at +55 and panel 4 at +45 and +55. Panel 5 ends at +25. No missing rate was filled. A small reading may be within plotting precision.</p>
+<p class="note">We use 180.156 mg per mmol throughout. Panel numbers identify the published plots. Marker coordinates, tick calibrations and the check against publisher images accompany the code.</p>
+<footer><a href="#abstract">Renal glucose response · Draft</a><span>2 of 12</span></footer>
+</section>
+
+<section id="transfer">
+<header><span>Human Worldmodel</span><span>Conditional reconstruction &nbsp; · &nbsp; 03</span></header>
+<div class="kicker">02 · Training on four profiles</div>
+<h2>Can a simple delay transfer?</h2>
+<p>For each withheld person we supplied the entire plasma curve and reported filtration. Interpolation can use future samples. This experiment tests conditional reconstruction, with no requirement to forecast plasma from the dose.</p>
+<h3>Spill and transport</h3>
+<p>Let <i>g</i> be plasma glucose in mmol/L and <i>c</i> the filtration estimate in L/min multiplied by 180.156 mg/mmol. Draw a saturation level <i>S</i> uniformly over [<i>rs</i>, (2 − <i>r</i>)<i>s</i>], with <i>r</i> = 190/(33700/139). We evaluate the expectation analytically. For [<i>v</i>]<sub>+</sub> = max(0, <i>v</i>), the assumed inlet rate in mg/min is</p>
+<div class="formula"><span><i>c</i> { 0.0003 <i>g</i> + 0.9997 E [<i>g</i> − <i>S</i>]<sub>+</sub> }.</span></div>
+<p>The rate is observed immediately, shifted by a fixed delay, or passed through two equal mixed pools. For mean delay 2τ, the fraction remaining after time <i>u</i> is (1 + <i>u</i>/τ) exp(−<i>u</i>/τ). We start in steady state and integrate exactly for inlet rates held at quarter-minute midpoint values. Zero delay gives immediate passage.</p>
+<p>We fitted one mean saturation <i>s</i> from 7.5 to 20 mmol/L in steps of 0.25 and, where applicable, one delay from 0 to 15 min in steps of 0.5. On the four training profiles we minimized mean within-person MAE, breaking ties by shorter delay then lower saturation. Fixed settings used (33700/139)/18.0156 mmol/L and a 5 min delay where relevant.</p>
+<div class="tab"><div class="tablewrap"><table id="t-models">
+<caption><strong>Table 2.</strong> Leave-one-person-out errors. Each of the five people has weight 1/5.</caption>
+<thead><tr><th scope="col">Response</th><th scope="col">Rate MAE (mg/min)</th><th scope="col">Area MAE (mg)</th></tr></thead><tbody>
+<!-- begin models -->
+<tr><th scope="row">Zero at every time</th><td data-label="Rate MAE (mg/min)">5.902</td><td data-label="Area MAE (mg)">235.96</td></tr>
+<tr><th scope="row">Fixed saturation, immediate</th><td data-label="Rate MAE (mg/min)">5.939</td><td data-label="Area MAE (mg)">238.66</td></tr>
+<tr><th scope="row">Fixed saturation, shift</th><td data-label="Rate MAE (mg/min)">6.193</td><td data-label="Area MAE (mg)">228.14</td></tr>
+<tr><th scope="row">Fixed saturation, two pools</th><td data-label="Rate MAE (mg/min)">5.612</td><td data-label="Area MAE (mg)">219.08</td></tr>
+<tr><th scope="row">Fitted saturation, immediate</th><td data-label="Rate MAE (mg/min)">8.345</td><td data-label="Area MAE (mg)">329.21</td></tr>
+<tr><th scope="row">Fitted saturation and shift</th><td data-label="Rate MAE (mg/min)">8.257</td><td data-label="Area MAE (mg)">328.92</td></tr>
+<tr><th scope="row">Fitted saturation and pools</th><td data-label="Rate MAE (mg/min)">8.441</td><td data-label="Area MAE (mg)">337.80</td></tr>
+<!-- end models -->
+</tbody></table></div></div>
+<p class="note">The last column averages absolute differences of trapezoidal areas between +5 and +25 min on the same observation times. The area is a curve summary. We cannot recover specimen mass.</p>
+<footer><a href="#abstract">Renal glucose response · Draft</a><span>3 of 12</span></footer>
+</section>
+
+<section id="traces">
+<header><span>Human Worldmodel</span><span>Conditional reconstruction &nbsp; · &nbsp; 04</span></header>
+<div class="kicker">03 · Leave-one-person-out results</div>
+<h2>Two large errors in opposite directions</h2>
+<figure><div class="plot">
+<svg role="img" aria-label="Five rate curves with distinct vertical scales. Both fits miss most of panel 1 and overshoot panel 4. Panel 5 ends at minute 25." class="wide" viewBox="0 0 640 449">
+<!-- begin traces -->
+<circle cx="9.00" cy="12.00" r="4" class="cross"/>
+<text x="18.00" y="16.00" text-anchor="start" class="tick">Digitized rates</text>
+<path class="instant" d="M233.00 12.00 L250.00 12.00"/>
+<text x="254.00" y="16.00" text-anchor="start" class="tick">Immediate</text>
+<path class="fit" d="M435.00 12.00 L452.00 12.00"/>
+<text x="456.00" y="16.00" text-anchor="start" class="tick">Two pools</text>
+<text x="2.00" y="70.11" text-anchor="start" class="head">P1</text>
+<text x="71.00" y="97.00" text-anchor="end" class="tick">0</text>
+<path class="tie" d="M79.00 93.00 L630.00 93.00"/>
+<text x="71.00" y="45.00" text-anchor="end" class="tick">60</text>
+<path class="grid" d="M79.00 41.00 L630.00 41.00"/>
+<path class="grid" d="M79.00 41.00 L79.00 93.00"/>
+<path class="grid" d="M216.75 41.00 L216.75 93.00"/>
+<path class="grid" d="M354.50 41.00 L354.50 93.00"/>
+<path class="grid" d="M492.25 41.00 L492.25 93.00"/>
+<path class="grid" d="M630.00 41.00 L630.00 93.00"/>
+<polyline points="124.92,90.18 170.83,92.96 216.75,92.96 262.67,92.96 308.58,92.96 354.50,92.97 400.42,92.97 446.33,92.97 492.25,92.97 538.17,92.97 584.08,92.97 630.00,92.97" class="instant" fill="none"/>
+<polyline points="124.92,76.43 170.83,88.01 216.75,92.43 262.67,92.92 308.58,92.96 354.50,92.96 400.42,92.97 446.33,92.97 492.25,92.97 538.17,92.97 584.08,92.97 630.00,92.97" class="fit" fill="none"/>
+<circle cx="124.92" cy="42.02" r="3.8" class="cross"/>
+<circle cx="170.83" cy="43.52" r="3.8" class="cross"/>
+<circle cx="216.75" cy="60.66" r="3.8" class="cross"/>
+<circle cx="262.67" cy="81.53" r="3.8" class="cross"/>
+<circle cx="308.58" cy="88.23" r="3.8" class="cross"/>
+<circle cx="354.50" cy="90.72" r="3.8" class="cross"/>
+<circle cx="400.42" cy="90.21" r="3.8" class="cross"/>
+<circle cx="446.33" cy="90.72" r="3.8" class="cross"/>
+<circle cx="492.25" cy="91.46" r="3.8" class="cross"/>
+<circle cx="538.17" cy="91.46" r="3.8" class="cross"/>
+<circle cx="584.08" cy="91.83" r="3.8" class="cross"/>
+<circle cx="630.00" cy="91.83" r="3.8" class="cross"/>
+<text x="2.00" y="147.11" text-anchor="start" class="head">P2</text>
+<text x="71.00" y="174.00" text-anchor="end" class="tick">0</text>
+<path class="tie" d="M79.00 170.00 L630.00 170.00"/>
+<text x="71.00" y="122.00" text-anchor="end" class="tick">12</text>
+<path class="grid" d="M79.00 118.00 L630.00 118.00"/>
+<path class="grid" d="M79.00 118.00 L79.00 170.00"/>
+<path class="grid" d="M216.75 118.00 L216.75 170.00"/>
+<path class="grid" d="M354.50 118.00 L354.50 170.00"/>
+<path class="grid" d="M492.25 118.00 L492.25 170.00"/>
+<path class="grid" d="M630.00 118.00 L630.00 170.00"/>
+<polyline points="124.92,169.94 170.83,169.94 216.75,169.95 262.67,169.95 308.58,169.95 354.50,169.95 400.42,169.95 446.33,169.95 492.25,169.96 538.17,169.96 630.00,169.96" class="instant" fill="none"/>
+<polyline points="124.92,169.94 170.83,169.94 216.75,169.94 262.67,169.95 308.58,169.95 354.50,169.95 400.42,169.95 446.33,169.95 492.25,169.95 538.17,169.96 630.00,169.96" class="fit" fill="none"/>
+<circle cx="124.92" cy="119.99" r="3.8" class="cross"/>
+<circle cx="170.83" cy="129.49" r="3.8" class="cross"/>
+<circle cx="216.75" cy="149.79" r="3.8" class="cross"/>
+<circle cx="262.67" cy="164.47" r="3.8" class="cross"/>
+<circle cx="308.58" cy="164.91" r="3.8" class="cross"/>
+<circle cx="354.50" cy="166.42" r="3.8" class="cross"/>
+<circle cx="400.42" cy="166.84" r="3.8" class="cross"/>
+<circle cx="446.33" cy="165.88" r="3.8" class="cross"/>
+<circle cx="492.25" cy="164.47" r="3.8" class="cross"/>
+<circle cx="538.17" cy="166.53" r="3.8" class="cross"/>
+<circle cx="630.00" cy="167.28" r="3.8" class="cross"/>
+<text x="2.00" y="224.11" text-anchor="start" class="head">P3</text>
+<text x="71.00" y="251.00" text-anchor="end" class="tick">0</text>
+<path class="tie" d="M79.00 247.00 L630.00 247.00"/>
+<text x="71.00" y="199.00" text-anchor="end" class="tick">18</text>
+<path class="grid" d="M79.00 195.00 L630.00 195.00"/>
+<path class="grid" d="M79.00 195.00 L79.00 247.00"/>
+<path class="grid" d="M216.75 195.00 L216.75 247.00"/>
+<path class="grid" d="M354.50 195.00 L354.50 247.00"/>
+<path class="grid" d="M492.25 195.00 L492.25 247.00"/>
+<path class="grid" d="M630.00 195.00 L630.00 247.00"/>
+<polyline points="124.92,246.97 170.83,246.98 216.75,246.98 262.67,246.98 308.58,246.98 354.50,246.98 400.42,246.98 446.33,246.98 492.25,246.98 538.17,246.98 584.08,246.98 630.00,246.98" class="instant" fill="none"/>
+<polyline points="124.92,246.97 170.83,246.97 216.75,246.98 262.67,246.98 308.58,246.98 354.50,246.98 400.42,246.98 446.33,246.98 492.25,246.98 538.17,246.98 584.08,246.98 630.00,246.98" class="fit" fill="none"/>
+<circle cx="124.92" cy="217.38" r="3.8" class="cross"/>
+<circle cx="170.83" cy="199.33" r="3.8" class="cross"/>
+<circle cx="216.75" cy="213.30" r="3.8" class="cross"/>
+<circle cx="262.67" cy="222.28" r="3.8" class="cross"/>
+<circle cx="308.58" cy="227.17" r="3.8" class="cross"/>
+<circle cx="354.50" cy="234.72" r="3.8" class="cross"/>
+<circle cx="400.42" cy="236.55" r="3.8" class="cross"/>
+<circle cx="446.33" cy="237.27" r="3.8" class="cross"/>
+<circle cx="492.25" cy="237.88" r="3.8" class="cross"/>
+<circle cx="538.17" cy="238.49" r="3.8" class="cross"/>
+<circle cx="584.08" cy="239.51" r="3.8" class="cross"/>
+<circle cx="630.00" cy="239.20" r="3.8" class="cross"/>
+<text x="2.00" y="301.11" text-anchor="start" class="head">P4</text>
+<text x="71.00" y="328.00" text-anchor="end" class="tick">0</text>
+<path class="tie" d="M79.00 324.00 L630.00 324.00"/>
+<text x="71.00" y="276.00" text-anchor="end" class="tick">90</text>
+<path class="grid" d="M79.00 272.00 L630.00 272.00"/>
+<path class="grid" d="M79.00 272.00 L79.00 324.00"/>
+<path class="grid" d="M216.75 272.00 L216.75 324.00"/>
+<path class="grid" d="M354.50 272.00 L354.50 324.00"/>
+<path class="grid" d="M492.25 272.00 L492.25 324.00"/>
+<path class="grid" d="M630.00 272.00 L630.00 324.00"/>
+<polyline points="124.92,293.31 170.83,273.15 216.75,316.42 262.67,319.76 308.58,319.70 354.50,321.13 400.42,322.89 446.33,323.82 538.17,322.81 630.00,322.46" class="instant" fill="none"/>
+<polyline points="124.92,298.43 170.83,289.01 216.75,292.17 262.67,312.75 308.58,318.91 354.50,320.15 400.42,321.61 446.33,323.03 538.17,323.27 630.00,322.61" class="fit" fill="none"/>
+<circle cx="124.92" cy="317.56" r="3.8" class="cross"/>
+<circle cx="170.83" cy="319.06" r="3.8" class="cross"/>
+<circle cx="216.75" cy="320.36" r="3.8" class="cross"/>
+<circle cx="262.67" cy="323.26" r="3.8" class="cross"/>
+<circle cx="308.58" cy="323.92" r="3.8" class="cross"/>
+<circle cx="354.50" cy="323.96" r="3.8" class="cross"/>
+<circle cx="400.42" cy="323.94" r="3.8" class="cross"/>
+<circle cx="446.33" cy="324.00" r="3.8" class="cross"/>
+<circle cx="538.17" cy="324.00" r="3.8" class="cross"/>
+<circle cx="630.00" cy="323.94" r="3.8" class="cross"/>
+<text x="2.00" y="378.11" text-anchor="start" class="head">P5</text>
+<text x="71.00" y="405.00" text-anchor="end" class="tick">0</text>
+<path class="tie" d="M79.00 401.00 L630.00 401.00"/>
+<text x="71.00" y="353.00" text-anchor="end" class="tick">3</text>
+<path class="grid" d="M79.00 349.00 L630.00 349.00"/>
+<path class="grid" d="M79.00 349.00 L79.00 401.00"/>
+<text x="79.00" y="419.00" text-anchor="middle" class="tick">0</text>
+<path class="grid" d="M216.75 349.00 L216.75 401.00"/>
+<text x="216.75" y="419.00" text-anchor="middle" class="tick">15</text>
+<path class="grid" d="M354.50 349.00 L354.50 401.00"/>
+<text x="354.50" y="419.00" text-anchor="middle" class="tick">30</text>
+<path class="grid" d="M492.25 349.00 L492.25 401.00"/>
+<text x="492.25" y="419.00" text-anchor="middle" class="tick">45</text>
+<path class="grid" d="M630.00 349.00 L630.00 401.00"/>
+<text x="630.00" y="419.00" text-anchor="middle" class="tick">60</text>
+<polyline points="124.92,400.57 170.83,400.58 216.75,400.62 262.67,400.62 308.58,400.63" class="instant" fill="none"/>
+<polyline points="124.92,400.42 170.83,400.54 216.75,400.59 262.67,400.62 308.58,400.62" class="fit" fill="none"/>
+<circle cx="124.92" cy="393.22" r="3.8" class="cross"/>
+<circle cx="170.83" cy="376.00" r="3.8" class="cross"/>
+<circle cx="216.75" cy="364.17" r="3.8" class="cross"/>
+<circle cx="262.67" cy="359.81" r="3.8" class="cross"/>
+<circle cx="308.58" cy="356.51" r="3.8" class="cross"/>
+<text x="354.50" y="437.00" text-anchor="middle" class="tick">Minutes after input</text>
+<!-- end traces -->
+</svg>
+<svg role="img" aria-label="Five rate curves with distinct vertical scales. Both fits miss most of panel 1 and overshoot panel 4. Panel 5 ends at minute 25." class="narrow" viewBox="0 0 302 514">
+<!-- begin m_traces -->
+<circle cx="9.00" cy="12.00" r="4" class="cross"/>
+<text x="18.00" y="16.00" text-anchor="start" class="tick">Circles</text>
+<path class="instant" d="M94.00 12.00 L111.00 12.00"/>
+<text x="115.00" y="16.00" text-anchor="start" class="tick">Immediate</text>
+<path class="fit" d="M201.00 12.00 L218.00 12.00"/>
+<text x="222.00" y="16.00" text-anchor="start" class="tick">Two pools</text>
+<text x="2.00" y="75.70" text-anchor="start" class="head">P1</text>
+<text x="41.00" y="110.00" text-anchor="end" class="tick">0</text>
+<path class="tie" d="M49.00 106.00 L292.00 106.00"/>
+<text x="41.00" y="45.00" text-anchor="end" class="tick">60</text>
+<path class="grid" d="M49.00 41.00 L292.00 41.00"/>
+<path class="grid" d="M49.00 41.00 L49.00 106.00"/>
+<path class="grid" d="M109.75 41.00 L109.75 106.00"/>
+<path class="grid" d="M170.50 41.00 L170.50 106.00"/>
+<path class="grid" d="M231.25 41.00 L231.25 106.00"/>
+<path class="grid" d="M292.00 41.00 L292.00 106.00"/>
+<polyline points="69.25,102.47 89.50,105.95 109.75,105.95 130.00,105.95 150.25,105.95 170.50,105.96 190.75,105.96 211.00,105.96 231.25,105.96 251.50,105.96 271.75,105.96 292.00,105.97" class="instant" fill="none"/>
+<polyline points="69.25,85.29 89.50,99.76 109.75,105.29 130.00,105.90 150.25,105.95 170.50,105.95 190.75,105.96 211.00,105.96 231.25,105.96 251.50,105.96 271.75,105.96 292.00,105.97" class="fit" fill="none"/>
+<circle cx="69.25" cy="42.28" r="3.3" class="cross"/>
+<circle cx="89.50" cy="44.14" r="3.3" class="cross"/>
+<circle cx="109.75" cy="65.57" r="3.3" class="cross"/>
+<circle cx="130.00" cy="91.67" r="3.3" class="cross"/>
+<circle cx="150.25" cy="100.04" r="3.3" class="cross"/>
+<circle cx="170.50" cy="103.15" r="3.3" class="cross"/>
+<circle cx="190.75" cy="102.52" r="3.3" class="cross"/>
+<circle cx="211.00" cy="103.15" r="3.3" class="cross"/>
+<circle cx="231.25" cy="104.08" r="3.3" class="cross"/>
+<circle cx="251.50" cy="104.07" r="3.3" class="cross"/>
+<circle cx="271.75" cy="104.53" r="3.3" class="cross"/>
+<circle cx="292.00" cy="104.53" r="3.3" class="cross"/>
+<text x="2.00" y="165.70" text-anchor="start" class="head">P2</text>
+<text x="41.00" y="200.00" text-anchor="end" class="tick">0</text>
+<path class="tie" d="M49.00 196.00 L292.00 196.00"/>
+<text x="41.00" y="135.00" text-anchor="end" class="tick">12</text>
+<path class="grid" d="M49.00 131.00 L292.00 131.00"/>
+<path class="grid" d="M49.00 131.00 L49.00 196.00"/>
+<path class="grid" d="M109.75 131.00 L109.75 196.00"/>
+<path class="grid" d="M170.50 131.00 L170.50 196.00"/>
+<path class="grid" d="M231.25 131.00 L231.25 196.00"/>
+<path class="grid" d="M292.00 131.00 L292.00 196.00"/>
+<polyline points="69.25,195.92 89.50,195.93 109.75,195.93 130.00,195.93 150.25,195.94 170.50,195.94 190.75,195.94 211.00,195.94 231.25,195.94 251.50,195.95 292.00,195.95" class="instant" fill="none"/>
+<polyline points="69.25,195.93 89.50,195.93 109.75,195.93 130.00,195.93 150.25,195.94 170.50,195.94 190.75,195.94 211.00,195.94 231.25,195.94 251.50,195.94 292.00,195.95" class="fit" fill="none"/>
+<circle cx="69.25" cy="133.48" r="3.3" class="cross"/>
+<circle cx="89.50" cy="145.36" r="3.3" class="cross"/>
+<circle cx="109.75" cy="170.74" r="3.3" class="cross"/>
+<circle cx="130.00" cy="189.09" r="3.3" class="cross"/>
+<circle cx="150.25" cy="189.63" r="3.3" class="cross"/>
+<circle cx="170.50" cy="191.52" r="3.3" class="cross"/>
+<circle cx="190.75" cy="192.05" r="3.3" class="cross"/>
+<circle cx="211.00" cy="190.85" r="3.3" class="cross"/>
+<circle cx="231.25" cy="189.09" r="3.3" class="cross"/>
+<circle cx="251.50" cy="191.66" r="3.3" class="cross"/>
+<circle cx="292.00" cy="192.60" r="3.3" class="cross"/>
+<text x="2.00" y="255.70" text-anchor="start" class="head">P3</text>
+<text x="41.00" y="290.00" text-anchor="end" class="tick">0</text>
+<path class="tie" d="M49.00 286.00 L292.00 286.00"/>
+<text x="41.00" y="225.00" text-anchor="end" class="tick">18</text>
+<path class="grid" d="M49.00 221.00 L292.00 221.00"/>
+<path class="grid" d="M49.00 221.00 L49.00 286.00"/>
+<path class="grid" d="M109.75 221.00 L109.75 286.00"/>
+<path class="grid" d="M170.50 221.00 L170.50 286.00"/>
+<path class="grid" d="M231.25 221.00 L231.25 286.00"/>
+<path class="grid" d="M292.00 221.00 L292.00 286.00"/>
+<polyline points="69.25,285.97 89.50,285.97 109.75,285.97 130.00,285.97 150.25,285.97 170.50,285.97 190.75,285.98 211.00,285.98 231.25,285.98 251.50,285.98 271.75,285.98 292.00,285.98" class="instant" fill="none"/>
+<polyline points="69.25,285.96 89.50,285.97 109.75,285.97 130.00,285.97 150.25,285.97 170.50,285.97 190.75,285.98 211.00,285.98 231.25,285.98 251.50,285.98 271.75,285.98 292.00,285.98" class="fit" fill="none"/>
+<circle cx="69.25" cy="248.97" r="3.3" class="cross"/>
+<circle cx="89.50" cy="226.41" r="3.3" class="cross"/>
+<circle cx="109.75" cy="243.88" r="3.3" class="cross"/>
+<circle cx="130.00" cy="255.09" r="3.3" class="cross"/>
+<circle cx="150.25" cy="261.21" r="3.3" class="cross"/>
+<circle cx="170.50" cy="270.64" r="3.3" class="cross"/>
+<circle cx="190.75" cy="272.94" r="3.3" class="cross"/>
+<circle cx="211.00" cy="273.83" r="3.3" class="cross"/>
+<circle cx="231.25" cy="274.59" r="3.3" class="cross"/>
+<circle cx="251.50" cy="275.36" r="3.3" class="cross"/>
+<circle cx="271.75" cy="276.63" r="3.3" class="cross"/>
+<circle cx="292.00" cy="276.25" r="3.3" class="cross"/>
+<text x="2.00" y="345.70" text-anchor="start" class="head">P4</text>
+<text x="41.00" y="380.00" text-anchor="end" class="tick">0</text>
+<path class="tie" d="M49.00 376.00 L292.00 376.00"/>
+<text x="41.00" y="315.00" text-anchor="end" class="tick">90</text>
+<path class="grid" d="M49.00 311.00 L292.00 311.00"/>
+<path class="grid" d="M49.00 311.00 L49.00 376.00"/>
+<path class="grid" d="M109.75 311.00 L109.75 376.00"/>
+<path class="grid" d="M170.50 311.00 L170.50 376.00"/>
+<path class="grid" d="M231.25 311.00 L231.25 376.00"/>
+<path class="grid" d="M292.00 311.00 L292.00 376.00"/>
+<polyline points="69.25,337.64 89.50,312.43 109.75,366.52 130.00,370.69 150.25,370.63 170.50,372.41 190.75,374.61 211.00,375.77 251.50,374.51 292.00,374.07" class="instant" fill="none"/>
+<polyline points="69.25,344.04 89.50,332.26 109.75,336.21 130.00,361.93 150.25,369.63 170.50,371.19 190.75,373.01 211.00,374.79 251.50,375.08 292.00,374.26" class="fit" fill="none"/>
+<circle cx="69.25" cy="367.95" r="3.3" class="cross"/>
+<circle cx="89.50" cy="369.83" r="3.3" class="cross"/>
+<circle cx="109.75" cy="371.44" r="3.3" class="cross"/>
+<circle cx="130.00" cy="375.08" r="3.3" class="cross"/>
+<circle cx="150.25" cy="375.90" r="3.3" class="cross"/>
+<circle cx="170.50" cy="375.95" r="3.3" class="cross"/>
+<circle cx="190.75" cy="375.93" r="3.3" class="cross"/>
+<circle cx="211.00" cy="376.00" r="3.3" class="cross"/>
+<circle cx="251.50" cy="376.00" r="3.3" class="cross"/>
+<circle cx="292.00" cy="375.93" r="3.3" class="cross"/>
+<text x="2.00" y="435.70" text-anchor="start" class="head">P5</text>
+<text x="41.00" y="470.00" text-anchor="end" class="tick">0</text>
+<path class="tie" d="M49.00 466.00 L292.00 466.00"/>
+<text x="41.00" y="405.00" text-anchor="end" class="tick">3</text>
+<path class="grid" d="M49.00 401.00 L292.00 401.00"/>
+<path class="grid" d="M49.00 401.00 L49.00 466.00"/>
+<text x="49.00" y="484.00" text-anchor="middle" class="tick">0</text>
+<path class="grid" d="M109.75 401.00 L109.75 466.00"/>
+<text x="109.75" y="484.00" text-anchor="middle" class="tick">15</text>
+<path class="grid" d="M170.50 401.00 L170.50 466.00"/>
+<text x="170.50" y="484.00" text-anchor="middle" class="tick">30</text>
+<path class="grid" d="M231.25 401.00 L231.25 466.00"/>
+<text x="231.25" y="484.00" text-anchor="middle" class="tick">45</text>
+<path class="grid" d="M292.00 401.00 L292.00 466.00"/>
+<text x="292.00" y="484.00" text-anchor="middle" class="tick">60</text>
+<polyline points="69.25,465.46 89.50,465.48 109.75,465.52 130.00,465.53 150.25,465.54" class="instant" fill="none"/>
+<polyline points="69.25,465.27 89.50,465.43 109.75,465.49 130.00,465.52 150.25,465.53" class="fit" fill="none"/>
+<circle cx="69.25" cy="456.27" r="3.3" class="cross"/>
+<circle cx="89.50" cy="434.76" r="3.3" class="cross"/>
+<circle cx="109.75" cy="419.96" r="3.3" class="cross"/>
+<circle cx="130.00" cy="414.51" r="3.3" class="cross"/>
+<circle cx="150.25" cy="410.39" r="3.3" class="cross"/>
+<text x="170.50" y="502.00" text-anchor="middle" class="tick">Minutes after input</text>
+<!-- end m_traces -->
+</svg>
+</div><figcaption><strong>Figure 1.</strong> Rate in mg/min on a different vertical scale for each panel. Lines connect model values at included times. Circles are digitized observations.<sup><a href="#ref1">1</a></sup></figcaption></figure>
+<div class="tab"><div class="tablewrap"><table id="t-leverage">
+<caption><strong>Table 3.</strong> Fitted two-pool settings and +5 to +25 min areas for the withheld panel. Δ denotes its rate MAE minus that of the fitted immediate model, in mg/min.</caption>
+<thead><tr><th scope="col">Panel</th><th scope="col">Sat. mmol/L</th><th scope="col">Mean min</th><th scope="col">Area obs., mg</th><th scope="col">Fit area, mg</th><th scope="col">Δ MAE</th></tr></thead><tbody>
+<!-- begin leverage -->
+<tr><th scope="row">1</th><td data-label="Sat. mmol/L">17.75</td><td data-label="Mean min">3.5</td><td data-label="Area obs., mg">699.0</td><td data-label="Fit area, mg">80.5</td><td data-label="Δ MAE">−1.85449</td></tr>
+<tr><th scope="row">2</th><td data-label="Sat. mmol/L">17.50</td><td data-label="Mean min">3.5</td><td data-label="Area obs., mg">108.2</td><td data-label="Fit area, mg">0.3</td><td data-label="Δ MAE">−0.00015</td></tr>
+<tr><th scope="row">3</th><td data-label="Sat. mmol/L">17.50</td><td data-label="Mean min">3.5</td><td data-label="Area obs., mg">226.4</td><td data-label="Fit area, mg">0.2</td><td data-label="Δ MAE">−0.00027</td></tr>
+<tr><th scope="row">4</th><td data-label="Sat. mmol/L">11.75</td><td data-label="Mean min">4.0</td><td data-label="Area obs., mg">108.9</td><td data-label="Fit area, mg">808.3</td><td data-label="Δ MAE">2.33684</td></tr>
+<tr><th scope="row">5</th><td data-label="Sat. mmol/L">17.50</td><td data-label="Mean min">3.5</td><td data-label="Area obs., mg">37.3</td><td data-label="Fit area, mg">0.5</td><td data-label="Δ MAE">−0.00267</td></tr>
+<!-- end leverage -->
+</tbody></table></div></div>
+<p>The primary difference averaged +0.096 mg/min. Four panels improved, three by less than 0.003 mg/min. Against the fitted shift, the difference was +0.184 with one improvement. Omitting panel 4 from training drove fitted saturation down. Panels 1 and 4 had similar filtration estimates, yet the errors in their areas point in opposite directions.</p>
+<footer><a href="#abstract">Renal glucose response · Draft</a><span>4 of 12</span></footer>
+</section>
+
+<section id="class">
+<header><span>Human Worldmodel</span><span>Model class &nbsp; · &nbsp; 05</span></header>
+<div class="kicker">04 · A limit on fit</div>
+<h2>How well could any shared rule do?</h2>
+<p>From here onward we allow access to every urinary rate and optimize over functions. A positive minimum would identify a conflict with a set of assumptions. It would say little about the rule one could actually learn from four people.</p>
+<h3>Response assumptions</h3>
+<p>At reading <i>i</i> let <i>x</i><sub>i</sub>(<i>a</i>) be plasma <i>a</i> minutes before that reading, 0 ≤ <i>a</i> ≤ <i>W</i>. Let <i>q</i><sub>i</sub> = <i>f</i>(<i>x</i><sub>i</sub>) denote the predicted rate divided by <i>c</i><sub>i</sub>. This has units of mmol per liter of <em>filtrate</em>. The same <i>f</i> applies to every person and time. It takes no other input.</p>
+<p>On nonnegative histories require 0 ≤ <i>f</i>(<i>x</i>) ≤ max <i>x</i>. Raising plasma at any lag cannot lower the response. Also require |<i>f</i>(<i>x</i>) − <i>f</i>(<i>y</i>)| ≤ <i>L</i> ‖<i>x</i> − <i>y</i>‖<sub>∞</sub>, with <i>L</i> = 1 by default. The class includes the average over fixed delays within the window of a shared monotone spill law through zero with slopes from zero to one. More general admissible functions can violate mass balance over time.</p>
+<h3>Necessary and sufficient constraints</h3>
+<p>Monotonicity and gain bounds are familiar in scalar isotonic regression.<sup><a href="#ref5">5</a></sup> For histories use the directed distance <i>d</i>(<i>x</i>,<i>y</i>) = max<sub>a</sub> [<i>x</i>(<i>a</i>) − <i>y</i>(<i>a</i>)]<sub>+</sub>. Comparing the pointwise maximum of two histories to the second gives, in both directions,</p>
+<div class="formula"><span><i>q</i><sub>i</sub> − <i>q</i><sub>j</sub> ≤ <i>L d</i>(<i>x</i><sub>i</sub>, <i>x</i><sub>j</sub>).</span></div>
+<p>Conversely, suppose these inequalities and the individual bounds hold. Apply the lower extension for directed distances<sup><a href="#ref6">6</a></sup> with zero at the origin,</p>
+<div class="formula"><span><i>f</i>(<i>x</i>) = max<sub>i</sub> [<i>q</i><sub>i</sub> − <i>L d</i>(<i>x</i><sub>i</sub>, <i>x</i>)]<sub>+</sub>.</span></div>
+<p>At <i>x</i><sub>j</sub>, term <i>j</i> attains <i>q</i><sub>j</sub> and none exceeds it. Each term is nondecreasing and <i>L</i>-Lipschitz, as is their maximum. The peak bound follows from <i>d</i>(<i>x</i><sub>i</sub>,<i>x</i>) ≥ max <i>x</i><sub>i</sub> − max <i>x</i> for <i>L</i> ≥ 1. Without a gain bound, use only ordered pairs and the largest value assigned to any history pointwise below or equal to a query history, or zero when the set is empty.</p>
+<p>Minimize Σ <i>w</i><sub>i</sub> <i>z</i><sub>i</sub> subject to these constraints and <i>z</i><sub>i</sub> ≥ |<i>c</i><sub>i</sub> <i>q</i><sub>i</sub> − <i>y</i><sub>i</sub>|, with observed rate <i>y</i><sub>i</sub> and weight 1/(5 × readings in its panel). This is a finite linear program. Evaluate distances at both endpoints and the union of the two histories’ knots.</p>
+<footer><a href="#abstract">Renal glucose response · Draft</a><span>5 of 12</span></footer>
+</section>
+
+<section id="comparison">
+<header><span>Human Worldmodel</span><span>Best fit to all observations &nbsp; · &nbsp; 06</span></header>
+<div class="kicker">05 · Sensitivity to history</div>
+<h2>An hour helps, but leaves a gap</h2>
+<figure><div class="plot">
+<svg role="img" aria-label="Shared minimum error falls from 4.55 to 1.75 mg/min as history grows. Separate responses start at 1.48 and approach zero." class="wide" viewBox="0 0 640 248">
+<!-- begin memory -->
+<text x="25.00" y="200.00" text-anchor="end" class="tick">0</text>
+<path class="tie" d="M35.00 196.00 L621.00 196.00"/>
+<text x="25.00" y="169.00" text-anchor="end" class="tick">1</text>
+<path class="grid" d="M35.00 165.00 L621.00 165.00"/>
+<text x="25.00" y="138.00" text-anchor="end" class="tick">2</text>
+<path class="grid" d="M35.00 134.00 L621.00 134.00"/>
+<text x="25.00" y="107.00" text-anchor="end" class="tick">3</text>
+<path class="grid" d="M35.00 103.00 L621.00 103.00"/>
+<text x="25.00" y="76.00" text-anchor="end" class="tick">4</text>
+<path class="grid" d="M35.00 72.00 L621.00 72.00"/>
+<text x="25.00" y="45.00" text-anchor="end" class="tick">5</text>
+<path class="grid" d="M35.00 41.00 L621.00 41.00"/>
+<text x="35.00" y="214.00" text-anchor="middle" class="tick">0</text>
+<text x="181.50" y="214.00" text-anchor="middle" class="tick">15</text>
+<text x="328.00" y="214.00" text-anchor="middle" class="tick">30</text>
+<text x="474.50" y="214.00" text-anchor="middle" class="tick">45</text>
+<text x="621.00" y="214.00" text-anchor="middle" class="tick">60</text>
+<polyline points="35.00,55.04 44.77,65.23 54.53,75.16 64.30,75.33 74.07,77.40 83.83,85.59 93.60,88.63 103.37,98.36 113.13,98.89 122.90,101.67 132.67,107.58 142.43,110.84 152.20,117.50 161.97,117.51 171.73,119.16 181.50,122.99 191.27,123.04 201.03,123.49 210.80,123.49 220.57,124.00 230.33,128.05 240.10,128.14 249.87,128.29 259.63,128.29 269.40,128.29 279.17,132.75 288.93,132.75 298.70,132.75 308.47,132.75 318.23,132.75 328.00,135.69 337.77,135.69 347.53,135.69 357.30,135.69 367.07,135.96 376.83,137.41 386.60,137.41 396.37,137.41 406.13,137.41 415.90,137.41 425.67,138.88 435.43,138.88 445.20,138.88 454.97,138.88 464.73,138.88 474.50,138.88 484.27,138.88 494.03,138.88 503.80,138.88 513.57,138.88 523.33,140.54 533.10,140.54 542.87,140.54 552.63,140.54 562.40,140.54 572.17,140.54 581.93,140.54 591.70,140.54 601.47,140.54 611.23,140.54 621.00,141.60" class="fit" fill="none"/>
+<circle cx="35.00" cy="55.04" r="3.6" class="teal"/>
+<circle cx="83.83" cy="85.59" r="3.6" class="teal"/>
+<circle cx="181.50" cy="122.99" r="3.6" class="teal"/>
+<circle cx="621.00" cy="141.60" r="3.6" class="teal"/>
+<polyline points="35.00,150.18 44.77,154.54 54.53,159.73 64.30,165.21 74.07,174.35 83.83,179.44 93.60,182.51 103.37,186.21 113.13,189.94 122.90,192.40 132.67,192.63 142.43,192.91 152.20,194.00 161.97,194.42 171.73,194.97 181.50,195.27 191.27,195.27 201.03,195.27 210.80,195.27 220.57,195.51 230.33,195.51 240.10,195.51 249.87,195.51 259.63,195.51 269.40,195.51 279.17,195.51 288.93,195.51 298.70,195.51 308.47,195.51 318.23,195.58 328.00,195.60 337.77,195.60 347.53,195.60 357.30,195.60 367.07,195.85 376.83,195.85 386.60,195.85 396.37,195.85 406.13,195.85 415.90,195.90 425.67,195.90 435.43,195.90 445.20,195.90 454.97,195.90 464.73,195.90 474.50,195.90 484.27,195.90 494.03,195.90 503.80,195.90 513.57,195.90 523.33,195.90 533.10,195.90 542.87,195.90 552.63,195.90 562.40,195.96 572.17,195.96 581.93,195.96 591.70,195.96 601.47,195.96 611.23,195.96 621.00,195.96" class="instant" fill="none"/>
+<circle cx="35.00" cy="150.18" r="3.6" class="rust"/>
+<circle cx="83.83" cy="179.44" r="3.6" class="rust"/>
+<circle cx="181.50" cy="195.27" r="3.6" class="rust"/>
+<circle cx="621.00" cy="195.96" r="3.6" class="rust"/>
+<text x="16.00" y="17.00" text-anchor="start" class="head">Minimum MAE in mg/min</text>
+<text x="617.00" y="129.60" text-anchor="end" class="accent">One shared rule</text>
+<text x="617.00" y="182.00" text-anchor="end" class="warm">Separate rules</text>
+<text x="328.00" y="235.00" text-anchor="middle" class="tick">Plasma history (minutes)</text>
+<!-- end memory -->
+</svg>
+<svg role="img" aria-label="Shared minimum error falls from 4.55 to 1.75 mg/min as history grows. Separate responses start at 1.48 and approach zero." class="narrow" viewBox="0 0 302 248">
+<!-- begin m_memory -->
+<text x="25.00" y="200.00" text-anchor="end" class="tick">0</text>
+<path class="tie" d="M35.00 196.00 L292.00 196.00"/>
+<text x="25.00" y="169.00" text-anchor="end" class="tick">1</text>
+<path class="grid" d="M35.00 165.00 L292.00 165.00"/>
+<text x="25.00" y="138.00" text-anchor="end" class="tick">2</text>
+<path class="grid" d="M35.00 134.00 L292.00 134.00"/>
+<text x="25.00" y="107.00" text-anchor="end" class="tick">3</text>
+<path class="grid" d="M35.00 103.00 L292.00 103.00"/>
+<text x="25.00" y="76.00" text-anchor="end" class="tick">4</text>
+<path class="grid" d="M35.00 72.00 L292.00 72.00"/>
+<text x="25.00" y="45.00" text-anchor="end" class="tick">5</text>
+<path class="grid" d="M35.00 41.00 L292.00 41.00"/>
+<text x="35.00" y="214.00" text-anchor="middle" class="tick">0</text>
+<text x="99.25" y="214.00" text-anchor="middle" class="tick">15</text>
+<text x="163.50" y="214.00" text-anchor="middle" class="tick">30</text>
+<text x="227.75" y="214.00" text-anchor="middle" class="tick">45</text>
+<text x="292.00" y="214.00" text-anchor="middle" class="tick">60</text>
+<polyline points="35.00,55.04 39.28,65.23 43.57,75.16 47.85,75.33 52.13,77.40 56.42,85.59 60.70,88.63 64.98,98.36 69.27,98.89 73.55,101.67 77.83,107.58 82.12,110.84 86.40,117.50 90.68,117.51 94.97,119.16 99.25,122.99 103.53,123.04 107.82,123.49 112.10,123.49 116.38,124.00 120.67,128.05 124.95,128.14 129.23,128.29 133.52,128.29 137.80,128.29 142.08,132.75 146.37,132.75 150.65,132.75 154.93,132.75 159.22,132.75 163.50,135.69 167.78,135.69 172.07,135.69 176.35,135.69 180.63,135.96 184.92,137.41 189.20,137.41 193.48,137.41 197.77,137.41 202.05,137.41 206.33,138.88 210.62,138.88 214.90,138.88 219.18,138.88 223.47,138.88 227.75,138.88 232.03,138.88 236.32,138.88 240.60,138.88 244.88,138.88 249.17,140.54 253.45,140.54 257.73,140.54 262.02,140.54 266.30,140.54 270.58,140.54 274.87,140.54 279.15,140.54 283.43,140.54 287.72,140.54 292.00,141.60" class="fit" fill="none"/>
+<circle cx="35.00" cy="55.04" r="3.6" class="teal"/>
+<circle cx="56.42" cy="85.59" r="3.6" class="teal"/>
+<circle cx="99.25" cy="122.99" r="3.6" class="teal"/>
+<circle cx="292.00" cy="141.60" r="3.6" class="teal"/>
+<polyline points="35.00,150.18 39.28,154.54 43.57,159.73 47.85,165.21 52.13,174.35 56.42,179.44 60.70,182.51 64.98,186.21 69.27,189.94 73.55,192.40 77.83,192.63 82.12,192.91 86.40,194.00 90.68,194.42 94.97,194.97 99.25,195.27 103.53,195.27 107.82,195.27 112.10,195.27 116.38,195.51 120.67,195.51 124.95,195.51 129.23,195.51 133.52,195.51 137.80,195.51 142.08,195.51 146.37,195.51 150.65,195.51 154.93,195.51 159.22,195.58 163.50,195.60 167.78,195.60 172.07,195.60 176.35,195.60 180.63,195.85 184.92,195.85 189.20,195.85 193.48,195.85 197.77,195.85 202.05,195.90 206.33,195.90 210.62,195.90 214.90,195.90 219.18,195.90 223.47,195.90 227.75,195.90 232.03,195.90 236.32,195.90 240.60,195.90 244.88,195.90 249.17,195.90 253.45,195.90 257.73,195.90 262.02,195.90 266.30,195.96 270.58,195.96 274.87,195.96 279.15,195.96 283.43,195.96 287.72,195.96 292.00,195.96" class="instant" fill="none"/>
+<circle cx="35.00" cy="150.18" r="3.6" class="rust"/>
+<circle cx="56.42" cy="179.44" r="3.6" class="rust"/>
+<circle cx="99.25" cy="195.27" r="3.6" class="rust"/>
+<circle cx="292.00" cy="195.96" r="3.6" class="rust"/>
+<text x="16.00" y="17.00" text-anchor="start" class="head">Minimum MAE in mg/min</text>
+<text x="288.00" y="129.60" text-anchor="end" class="accent">One shared rule</text>
+<text x="288.00" y="182.00" text-anchor="end" class="warm">Separate rules</text>
+<text x="163.50" y="235.00" text-anchor="middle" class="tick">Plasma history (minutes)</text>
+<!-- end m_memory -->
+</svg>
+</div><figcaption><strong>Figure 2.</strong> Each integer window from zero through 60 min, at gain one. A separate rule per panel removes the constraints between people. All models here see every outcome.</figcaption></figure>
+<div class="tab"><div class="tablewrap"><table id="t-history">
+<caption><strong>Table 4.</strong> Minimum in-sample MAE in mg/min. All columns retain nonnegativity and the peak bound. The first three use a common response.</caption>
+<thead><tr><th scope="col">History, min</th><th scope="col">Gain 1</th><th scope="col">Gain 2</th><th scope="col">Order only</th><th scope="col">Separate, gain 1</th></tr></thead><tbody>
+<!-- begin history -->
+<tr><th scope="row">0</th><td data-label="Gain 1">4.547</td><td data-label="Gain 2">4.543</td><td data-label="Order only">4.543</td><td data-label="Separate, gain 1">1.478</td></tr>
+<tr><th scope="row">5</th><td data-label="Gain 1">3.562</td><td data-label="Gain 2">3.176</td><td data-label="Order only">2.778</td><td data-label="Separate, gain 1">0.534</td></tr>
+<tr><th scope="row">15</th><td data-label="Gain 1">2.355</td><td data-label="Gain 2">1.902</td><td data-label="Order only">1.855</td><td data-label="Separate, gain 1">0.024</td></tr>
+<tr><th scope="row">60</th><td data-label="Gain 1">1.755</td><td data-label="Gain 2">1.227</td><td data-label="Order only">1.180</td><td data-label="Separate, gain 1">0.001</td></tr>
+<!-- end history -->
+</tbody></table></div></div>
+<p>Longer histories can only enlarge the feasible set. A response can always ignore the additional past. Even without a gain limit the shared minimum at 60 minutes is 1.180 mg/min. Separate functions at unit gain can almost interpolate these sparse records. One visit per person cannot establish that the differences persist.</p>
+<h3>One conflict at the same minute</h3>
+<p>At +10, plasma is 11.15 mmol/L in panel 3 and 12.31 in panel 5, the latter interpolated. The entire reconstructed history in panel 3 lies below that in panel 5. Yet the plotted urinary rates are 16.50 and 1.44 mg/min, or 6.54 and 0.22 mmol/L of filtrate. Monotonicity alone forces an error. The smallest input separation is only 0.018 mmol/L, so later we allow both shifts in timing and uncertainty in graph readings.</p>
+<footer><a href="#abstract">Renal glucose response · Draft</a><span>6 of 12</span></footer>
+</section>
+
+<section id="offsets">
+<header><span>Human Worldmodel</span><span>Continuous timing &nbsp; · &nbsp; 07</span></header>
+<div class="kicker">06 · Sensitivity analysis</div>
+<h2>Separating a shift from a change in shape</h2>
+<p>For a curve, variation in timing can be hard to separate from variation in amplitude.<sup><a href="#ref7">7</a></sup> Here, a urine reading may reflect plasma at an earlier time. We let each panel <i>p</i> have one constant extra delay δ<sub>p</sub> between zero and <i>H</i> minutes. For an observation labeled <i>t</i> the input becomes</p>
+<div class="formula"><span><i>x</i>(<i>a</i>) = <i>G</i><sub>p</sub>(<i>t</i> − δ<sub>p</sub> − <i>a</i>),</span> <span>0 ≤ <i>a</i> ≤ 60.</span></div>
+<p>Retain unit gain. The primary setting is <i>H</i> = 1. We ask how small the error can get with all five offsets and the response jointly chosen from the same data. Neither sampling error nor a transport time is assumed known.</p>
+<h3>Removing a common shift</h3>
+<p>Subtract the smallest offset from all five. This adds recent plasma at the near end of each history and removes only constant prehistory at the far end. Every previously observed pair of values at a matched age remains available. The directed distances and peaks can only increase. At least one panel can therefore have offset zero at the optimum.</p>
+<h3>Covering the remaining continuous choices</h3>
+<p>For <i>H</i> ≤ 1, choose that panel, then sort the other four offsets. This defines one of 120 simplices, each with vertices whose entries are zero or <i>H</i>. Plotted times after rounding are integral. In the interior the order and inclusion of all translated knots are fixed. At the window endpoints and knots, each difference of values is affine in the offsets. Taking a maximum gives a convex function, continuous up to the faces. The same reasoning applies to a peak.</p>
+<p>Thus each bound inside a simplex is at most the barycentric interpolation of the vertex bounds. Substitute that interpolation in the constraints and optimize the common barycentric weights with the responses. This relaxation gives a lower bound on MAE. Re-evaluating actual histories at any candidate offsets gives a feasible upper bound.</p>
+<p>We bisected longest edges as needed, tightening the planned 0.005 mg/min gap to 10<sup>−6</sup> after inspecting the first gap. For <i>H</i> = 2 and 5, it sufficed to bound pairs separately for each ordering. Remove the common part of two shifts, keep their order and check integer endpoints of each remaining unit interval. A matching feasible fit closes the bound.</p>
+<footer><a href="#abstract">Renal glucose response · Draft</a><span>7 of 12</span></footer>
+</section>
+
+<section id="clock-results">
+<header><span>Human Worldmodel</span><span>Best fit to all observations &nbsp; · &nbsp; 08</span></header>
+<div class="kicker">07 · Timing results</div>
+<h2>Where the benefit of alignment stops</h2>
+<figure><div class="plot">
+<svg role="img" aria-label="Separate offsets give almost all their reduction within one minute. A common delay cannot reduce the minimum. Open circles are conservative lower bounds." class="wide" viewBox="0 0 640 272">
+<!-- begin clocks -->
+<text x="25.00" y="220.00" text-anchor="end" class="tick">0</text>
+<path class="tie" d="M35.00 216.00 L604.00 216.00"/>
+<text x="25.00" y="164.00" text-anchor="end" class="tick">1</text>
+<path class="grid" d="M35.00 160.00 L604.00 160.00"/>
+<text x="25.00" y="108.00" text-anchor="end" class="tick">2</text>
+<path class="grid" d="M35.00 104.00 L604.00 104.00"/>
+<text x="25.00" y="52.00" text-anchor="end" class="tick">3</text>
+<path class="grid" d="M35.00 48.00 L604.00 48.00"/>
+<text x="4.00" y="17.00" text-anchor="start" class="head">Minimum MAE in mg/min</text>
+<text x="40.00" y="237.00" text-anchor="middle" class="tick">0</text>
+<path class="stem" d="M40.00 164.78 L40.00 117.73"/>
+<path d="M40.00 112.73 l5 5 -5 5 -5 -5 z" class="rust"/>
+<circle cx="40.00" cy="117.73" r="5.3" class="teal"/>
+<circle cx="40.00" cy="164.78" r="4" class="cross"/>
+<text x="152.00" y="237.00" text-anchor="middle" class="tick">0.25</text>
+<path class="stem" d="M152.00 174.28 L152.00 117.73"/>
+<path d="M152.00 112.73 l5 5 -5 5 -5 -5 z" class="rust"/>
+<circle cx="152.00" cy="131.43" r="5.3" class="teal"/>
+<circle cx="152.00" cy="174.28" r="4" class="cross"/>
+<text x="264.00" y="237.00" text-anchor="middle" class="tick">0.5</text>
+<path class="stem" d="M264.00 175.09 L264.00 117.73"/>
+<path d="M264.00 112.73 l5 5 -5 5 -5 -5 z" class="rust"/>
+<circle cx="264.00" cy="146.53" r="5.3" class="teal"/>
+<circle cx="264.00" cy="175.09" r="4" class="cross"/>
+<text x="376.00" y="237.00" text-anchor="middle" class="tick">1</text>
+<path class="stem" d="M376.00 175.09 L376.00 117.73"/>
+<path d="M376.00 112.73 l5 5 -5 5 -5 -5 z" class="rust"/>
+<circle cx="376.00" cy="147.49" r="5.3" class="teal"/>
+<circle cx="376.00" cy="175.09" r="4" class="cross"/>
+<text x="488.00" y="237.00" text-anchor="middle" class="tick">2</text>
+<path class="stem" d="M488.00 175.99 L488.00 105.94"/>
+<path d="M488.00 100.94 l5 5 -5 5 -5 -5 z" class="rust"/>
+<circle cx="488.00" cy="147.49" r="5.3" class="teal"/>
+<circle cx="488.00" cy="175.99" r="4" class="cross"/>
+<text x="600.00" y="237.00" text-anchor="middle" class="tick">5</text>
+<path class="stem" d="M600.00 179.04 L600.00 57.14"/>
+<path d="M600.00 52.14 l5 5 -5 5 -5 -5 z" class="rust"/>
+<circle cx="600.00" cy="148.32" r="5.3" class="teal"/>
+<circle cx="600.00" cy="179.04" r="4" class="cross"/>
+<text x="320.00" y="258.00" text-anchor="middle" class="tick">Extra shift H (minutes)</text>
+<path d="M38.00 28.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="48.00" y="37.00" text-anchor="start" class="tick">All shifted by H</text>
+<circle cx="235.00" cy="33.00" r="4.5" class="teal"/>
+<text x="245.00" y="37.00" text-anchor="start" class="tick">One offset per panel</text>
+<circle cx="420.00" cy="33.00" r="4.5" class="cross"/>
+<text x="430.00" y="37.00" text-anchor="start" class="tick">With extra uncertainty</text>
+<!-- end clocks -->
+</svg>
+<svg role="img" aria-label="Separate offsets give almost all their reduction within one minute. A common delay cannot reduce the minimum. Open circles are conservative lower bounds." class="narrow" viewBox="0 0 302 272">
+<!-- begin m_clocks -->
+<text x="25.00" y="220.00" text-anchor="end" class="tick">0</text>
+<path class="tie" d="M35.00 216.00 L293.00 216.00"/>
+<text x="25.00" y="164.00" text-anchor="end" class="tick">1</text>
+<path class="grid" d="M35.00 160.00 L293.00 160.00"/>
+<text x="25.00" y="108.00" text-anchor="end" class="tick">2</text>
+<path class="grid" d="M35.00 104.00 L293.00 104.00"/>
+<text x="25.00" y="52.00" text-anchor="end" class="tick">3</text>
+<path class="grid" d="M35.00 48.00 L293.00 48.00"/>
+<text x="4.00" y="17.00" text-anchor="start" class="head">Minimum MAE in mg/min</text>
+<text x="40.00" y="237.00" text-anchor="middle" class="tick">0</text>
+<path class="stem" d="M40.00 164.78 L40.00 117.73"/>
+<path d="M40.00 112.73 l5 5 -5 5 -5 -5 z" class="rust"/>
+<circle cx="40.00" cy="117.73" r="5.3" class="teal"/>
+<circle cx="40.00" cy="164.78" r="4" class="cross"/>
+<text x="89.80" y="237.00" text-anchor="middle" class="tick">0.25</text>
+<path class="stem" d="M89.80 174.28 L89.80 117.73"/>
+<path d="M89.80 112.73 l5 5 -5 5 -5 -5 z" class="rust"/>
+<circle cx="89.80" cy="131.43" r="5.3" class="teal"/>
+<circle cx="89.80" cy="174.28" r="4" class="cross"/>
+<text x="139.60" y="237.00" text-anchor="middle" class="tick">0.5</text>
+<path class="stem" d="M139.60 175.09 L139.60 117.73"/>
+<path d="M139.60 112.73 l5 5 -5 5 -5 -5 z" class="rust"/>
+<circle cx="139.60" cy="146.53" r="5.3" class="teal"/>
+<circle cx="139.60" cy="175.09" r="4" class="cross"/>
+<text x="189.40" y="237.00" text-anchor="middle" class="tick">1</text>
+<path class="stem" d="M189.40 175.09 L189.40 117.73"/>
+<path d="M189.40 112.73 l5 5 -5 5 -5 -5 z" class="rust"/>
+<circle cx="189.40" cy="147.49" r="5.3" class="teal"/>
+<circle cx="189.40" cy="175.09" r="4" class="cross"/>
+<text x="239.20" y="237.00" text-anchor="middle" class="tick">2</text>
+<path class="stem" d="M239.20 175.99 L239.20 105.94"/>
+<path d="M239.20 100.94 l5 5 -5 5 -5 -5 z" class="rust"/>
+<circle cx="239.20" cy="147.49" r="5.3" class="teal"/>
+<circle cx="239.20" cy="175.99" r="4" class="cross"/>
+<text x="289.00" y="237.00" text-anchor="middle" class="tick">5</text>
+<path class="stem" d="M289.00 179.04 L289.00 57.14"/>
+<path d="M289.00 52.14 l5 5 -5 5 -5 -5 z" class="rust"/>
+<circle cx="289.00" cy="148.32" r="5.3" class="teal"/>
+<circle cx="289.00" cy="179.04" r="4" class="cross"/>
+<text x="164.50" y="258.00" text-anchor="middle" class="tick">Extra shift H (minutes)</text>
+<path d="M6.00 28.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="16.00" y="37.00" text-anchor="start" class="tick">Common H</text>
+<circle cx="108.00" cy="33.00" r="4.5" class="teal"/>
+<text x="118.00" y="37.00" text-anchor="start" class="tick">Free ≤ H</text>
+<circle cx="197.00" cy="33.00" r="4.5" class="cross"/>
+<text x="207.00" y="37.00" text-anchor="start" class="tick">Lower bound</text>
+<!-- end m_clocks -->
+</svg>
+</div><figcaption><strong>Figure 3.</strong> Equally spaced settings of the maximum additional shift. Where values coincide, filled circles cover diamonds. Open circles allow extra uncertainty as defined in <a href="#sensitivity">Section 09</a>. Connecting stems do not represent confidence intervals.</figcaption></figure>
+<div class="tab"><div class="tablewrap"><table id="t-intervals">
+<caption><strong>Table 5.</strong> Minimum in-sample MAE in mg/min with one free offset per panel or a fixed common offset of H. The last column only bounds the error from below.</caption>
+<thead><tr><th scope="col">H, min</th><th scope="col">Free ≤ H</th><th scope="col">Common H</th><th scope="col">Stress bound</th></tr></thead><tbody>
+<!-- begin intervals -->
+<tr><th scope="row">0</th><td data-label="Free ≤ H">1.75485</td><td data-label="Common H">1.75485</td><td data-label="Stress bound">0.91468</td></tr>
+<tr><th scope="row">0.25</th><td data-label="Free ≤ H">1.51010</td><td data-label="Common H">1.75485</td><td data-label="Stress bound">0.74497</td></tr>
+<tr><th scope="row">0.5</th><td data-label="Free ≤ H">1.24051</td><td data-label="Common H">1.75485</td><td data-label="Stress bound">0.73047</td></tr>
+<tr><th scope="row">1</th><td data-label="Free ≤ H">1.22346</td><td data-label="Common H">1.75485</td><td data-label="Stress bound">0.73047</td></tr>
+<tr><th scope="row">2</th><td data-label="Free ≤ H">1.22346</td><td data-label="Common H">1.96540</td><td data-label="Stress bound">0.71443</td></tr>
+<tr><th scope="row">5</th><td data-label="Free ≤ H">1.20861</td><td data-label="Common H">2.83686</td><td data-label="Stress bound">0.65995</td></tr>
+<!-- end intervals -->
+</tbody></table></div></div>
+<p>At <i>H</i> = 1 the minimum falls by 0.53139 mg/min (30.3%) from the aligned case. Both (15, 0, 0, 45, 45) and (15, 37.5, 0, 45, 45) seconds attain it in panel order. We found these simple examples after optimization. One solution fits panels 1, 4 and 5 exactly, with MAE 0.905 in panel 2 and 5.212 in panel 3.</p>
+<p>The first example is feasible at 0.75 minutes, and the same lower bound holds at two minutes. By nesting, the minimum is constant throughout that range. Likewise (1, 0, 3, 0, 1) minutes attains the five-minute bound at three minutes. No one set of offsets has been identified.</p>
+<p class="note">Exact arithmetic checks the matched bounds at 0, 1, 2 and 5 min to within 10<sup>−8</sup> mg/min. The 0.25 and 0.5 min minima rely on numerical subdivision for their sharper lower bounds.</p>
+<footer><a href="#abstract">Renal glucose response · Draft</a><span>8 of 12</span></footer>
+</section>
+
+<section id="proof">
+<header><span>Human Worldmodel</span><span>Verification &nbsp; · &nbsp; 09</span></header>
+<div class="kicker">08 · One-minute result</div>
+<h2>Thirteen pairs certify the minimum</h2>
+<p>For readings <i>i</i> and <i>j</i>, let <i>D</i> be the largest directed distance under their allowed shifts. Subtract the predicted difference <i>q</i><sub>i</sub> − <i>q</i><sub>j</sub> from the observed difference normalized by <i>c</i>. The first cannot exceed <i>D</i>. By the triangle inequality the two absolute errors contribute at least</p>
+<div class="formula"><span>min(<i>w</i><sub>i</sub><i>c</i><sub>i</sub>, <i>w</i><sub>j</sub><i>c</i><sub>j</sub>) ×</span> <span>[<i>y</i><sub>i</sub>/<i>c</i><sub>i</sub> − <i>y</i><sub>j</sub>/<i>c</i><sub>j</sub> − <i>D</i>]<sub>+</sub></span></div>
+<p>to the full MAE. At <i>H</i> = 1 we need only (0, 0), (1, 0) and (0, 1) to compute <i>D</i>, by removing a common shift and using convexity on each interval. A shared rule sees no absolute time since the injection, so we may compare different clock minutes.</p>
+<figure><div class="plot">
+<svg role="img" aria-label="Two pairs between panels 2 and 5, three between 3 and 4, and eight between 3 and 1. Their required contributions sum to 1.223457 mg/min." class="wide" viewBox="0 0 640 356">
+<!-- begin pairs -->
+<text x="0.00" y="13.00" text-anchor="start" class="head">Matched minutes</text>
+<text x="601.00" y="13.00" text-anchor="end" class="head">Min. MAE contribution (mg/min)</text>
+<text x="0.00" y="34.00" text-anchor="start" class="head">P2 → P5</text>
+<path class="grid" d="M138.00 30.00 L601.00 30.00"/>
+<text x="3.00" y="56.00" text-anchor="start" class="tick">+5 → +10</text>
+<path class="grid" d="M138.00 52.00 L534.00 52.00"/>
+<path class="pg1" d="M138.00 52.00 L319.20 52.00"/>
+<circle cx="319.20" cy="52.00" r="3.7" class="teal"/>
+<text x="601.00" y="56.00" text-anchor="end" class="tick">0.1144</text>
+<text x="3.00" y="76.00" text-anchor="start" class="tick">+10 → +15</text>
+<path class="grid" d="M138.00 72.00 L534.00 72.00"/>
+<path class="pg1" d="M138.00 72.00 L243.51 72.00"/>
+<circle cx="243.51" cy="72.00" r="3.7" class="teal"/>
+<text x="601.00" y="76.00" text-anchor="end" class="tick">0.0666</text>
+<text x="0.00" y="99.00" text-anchor="start" class="head">P3 → P4</text>
+<path class="grid" d="M138.00 95.00 L601.00 95.00"/>
+<text x="3.00" y="121.00" text-anchor="start" class="tick">+5 → +15</text>
+<path class="grid" d="M138.00 117.00 L534.00 117.00"/>
+<path class="pg2" d="M138.00 117.00 L326.15 117.00"/>
+<circle cx="326.15" cy="117.00" r="3.7" class="teal"/>
+<text x="601.00" y="121.00" text-anchor="end" class="tick">0.1188</text>
+<text x="3.00" y="141.00" text-anchor="start" class="tick">+10 → +20</text>
+<path class="grid" d="M138.00 137.00 L534.00 137.00"/>
+<path class="pg3" d="M138.00 137.00 L518.63 137.00"/>
+<circle cx="518.63" cy="137.00" r="3.7" class="rust"/>
+<text x="601.00" y="141.00" text-anchor="end" class="head">0.2403</text>
+<text x="3.00" y="161.00" text-anchor="start" class="tick">+15 → +25</text>
+<path class="grid" d="M138.00 157.00 L534.00 157.00"/>
+<path class="pg2" d="M138.00 157.00 L397.16 157.00"/>
+<circle cx="397.16" cy="157.00" r="3.7" class="teal"/>
+<text x="601.00" y="161.00" text-anchor="end" class="tick">0.1636</text>
+<text x="0.00" y="184.00" text-anchor="start" class="head">P3 → P1</text>
+<path class="grid" d="M138.00 180.00 L601.00 180.00"/>
+<text x="3.00" y="206.00" text-anchor="start" class="tick">+20 → +25</text>
+<path class="grid" d="M138.00 202.00 L534.00 202.00"/>
+<path class="pg2" d="M138.00 202.00 L333.99 202.00"/>
+<circle cx="333.99" cy="202.00" r="3.7" class="teal"/>
+<text x="601.00" y="206.00" text-anchor="end" class="tick">0.1237</text>
+<text x="3.00" y="226.00" text-anchor="start" class="tick">+25 → +30</text>
+<path class="grid" d="M138.00 222.00 L534.00 222.00"/>
+<path class="pg2" d="M138.00 222.00 L304.89 222.00"/>
+<circle cx="304.89" cy="222.00" r="3.7" class="teal"/>
+<text x="601.00" y="226.00" text-anchor="end" class="tick">0.1054</text>
+<text x="3.00" y="246.00" text-anchor="start" class="tick">+30 → +35</text>
+<path class="grid" d="M138.00 242.00 L534.00 242.00"/>
+<path class="pg2" d="M138.00 242.00 L232.76 242.00"/>
+<circle cx="232.76" cy="242.00" r="3.7" class="teal"/>
+<text x="601.00" y="246.00" text-anchor="end" class="tick">0.0598</text>
+<text x="3.00" y="266.00" text-anchor="start" class="tick">+35 → +40</text>
+<path class="grid" d="M138.00 262.00 L534.00 262.00"/>
+<path class="pg2" d="M138.00 262.00 L219.16 262.00"/>
+<circle cx="219.16" cy="262.00" r="3.7" class="teal"/>
+<text x="601.00" y="266.00" text-anchor="end" class="tick">0.0512</text>
+<text x="3.00" y="286.00" text-anchor="start" class="tick">+40 → +45</text>
+<path class="grid" d="M138.00 282.00 L534.00 282.00"/>
+<path class="pg2" d="M138.00 282.00 L217.31 282.00"/>
+<circle cx="217.31" cy="282.00" r="3.7" class="teal"/>
+<text x="601.00" y="286.00" text-anchor="end" class="tick">0.0501</text>
+<text x="3.00" y="306.00" text-anchor="start" class="tick">+45 → +50</text>
+<path class="grid" d="M138.00 302.00 L534.00 302.00"/>
+<path class="pg2" d="M138.00 302.00 L211.69 302.00"/>
+<circle cx="211.69" cy="302.00" r="3.7" class="teal"/>
+<text x="601.00" y="306.00" text-anchor="end" class="tick">0.0465</text>
+<text x="3.00" y="326.00" text-anchor="start" class="tick">+50 → +55</text>
+<path class="grid" d="M138.00 322.00 L534.00 322.00"/>
+<path class="pg2" d="M138.00 322.00 L208.40 322.00"/>
+<circle cx="208.40" cy="322.00" r="3.7" class="teal"/>
+<text x="601.00" y="326.00" text-anchor="end" class="tick">0.0444</text>
+<text x="3.00" y="346.00" text-anchor="start" class="tick">+55 → +60</text>
+<path class="grid" d="M138.00 342.00 L534.00 342.00"/>
+<path class="pg2" d="M138.00 342.00 L199.11 342.00"/>
+<circle cx="199.11" cy="342.00" r="3.7" class="teal"/>
+<text x="601.00" y="346.00" text-anchor="end" class="tick">0.0386</text>
+<!-- end pairs -->
+</svg>
+<svg role="img" aria-label="Two pairs between panels 2 and 5, three between 3 and 4, and eight between 3 and 1. Their required contributions sum to 1.223457 mg/min." class="narrow" viewBox="0 0 302 356">
+<!-- begin m_pairs -->
+<text x="0.00" y="13.00" text-anchor="start" class="head">Minutes</text>
+<text x="297.00" y="13.00" text-anchor="end" class="head">Min. MAE contribution (mg/min)</text>
+<text x="0.00" y="34.00" text-anchor="start" class="head">P2 → P5</text>
+<path class="grid" d="M86.00 30.00 L297.00 30.00"/>
+<text x="3.00" y="56.00" text-anchor="start" class="tick">+5 → +10</text>
+<path class="grid" d="M86.00 52.00 L230.00 52.00"/>
+<path class="pg1" d="M86.00 52.00 L151.89 52.00"/>
+<circle cx="151.89" cy="52.00" r="3.7" class="teal"/>
+<text x="297.00" y="56.00" text-anchor="end" class="tick">0.1144</text>
+<text x="3.00" y="76.00" text-anchor="start" class="tick">+10 → +15</text>
+<path class="grid" d="M86.00 72.00 L230.00 72.00"/>
+<path class="pg1" d="M86.00 72.00 L124.37 72.00"/>
+<circle cx="124.37" cy="72.00" r="3.7" class="teal"/>
+<text x="297.00" y="76.00" text-anchor="end" class="tick">0.0666</text>
+<text x="0.00" y="99.00" text-anchor="start" class="head">P3 → P4</text>
+<path class="grid" d="M86.00 95.00 L297.00 95.00"/>
+<text x="3.00" y="121.00" text-anchor="start" class="tick">+5 → +15</text>
+<path class="grid" d="M86.00 117.00 L230.00 117.00"/>
+<path class="pg2" d="M86.00 117.00 L154.42 117.00"/>
+<circle cx="154.42" cy="117.00" r="3.7" class="teal"/>
+<text x="297.00" y="121.00" text-anchor="end" class="tick">0.1188</text>
+<text x="3.00" y="141.00" text-anchor="start" class="tick">+10 → +20</text>
+<path class="grid" d="M86.00 137.00 L230.00 137.00"/>
+<path class="pg3" d="M86.00 137.00 L224.41 137.00"/>
+<circle cx="224.41" cy="137.00" r="3.7" class="rust"/>
+<text x="297.00" y="141.00" text-anchor="end" class="head">0.2403</text>
+<text x="3.00" y="161.00" text-anchor="start" class="tick">+15 → +25</text>
+<path class="grid" d="M86.00 157.00 L230.00 157.00"/>
+<path class="pg2" d="M86.00 157.00 L180.24 157.00"/>
+<circle cx="180.24" cy="157.00" r="3.7" class="teal"/>
+<text x="297.00" y="161.00" text-anchor="end" class="tick">0.1636</text>
+<text x="0.00" y="184.00" text-anchor="start" class="head">P3 → P1</text>
+<path class="grid" d="M86.00 180.00 L297.00 180.00"/>
+<text x="3.00" y="206.00" text-anchor="start" class="tick">+20 → +25</text>
+<path class="grid" d="M86.00 202.00 L230.00 202.00"/>
+<path class="pg2" d="M86.00 202.00 L157.27 202.00"/>
+<circle cx="157.27" cy="202.00" r="3.7" class="teal"/>
+<text x="297.00" y="206.00" text-anchor="end" class="tick">0.1237</text>
+<text x="3.00" y="226.00" text-anchor="start" class="tick">+25 → +30</text>
+<path class="grid" d="M86.00 222.00 L230.00 222.00"/>
+<path class="pg2" d="M86.00 222.00 L146.69 222.00"/>
+<circle cx="146.69" cy="222.00" r="3.7" class="teal"/>
+<text x="297.00" y="226.00" text-anchor="end" class="tick">0.1054</text>
+<text x="3.00" y="246.00" text-anchor="start" class="tick">+30 → +35</text>
+<path class="grid" d="M86.00 242.00 L230.00 242.00"/>
+<path class="pg2" d="M86.00 242.00 L120.46 242.00"/>
+<circle cx="120.46" cy="242.00" r="3.7" class="teal"/>
+<text x="297.00" y="246.00" text-anchor="end" class="tick">0.0598</text>
+<text x="3.00" y="266.00" text-anchor="start" class="tick">+35 → +40</text>
+<path class="grid" d="M86.00 262.00 L230.00 262.00"/>
+<path class="pg2" d="M86.00 262.00 L115.51 262.00"/>
+<circle cx="115.51" cy="262.00" r="3.7" class="teal"/>
+<text x="297.00" y="266.00" text-anchor="end" class="tick">0.0512</text>
+<text x="3.00" y="286.00" text-anchor="start" class="tick">+40 → +45</text>
+<path class="grid" d="M86.00 282.00 L230.00 282.00"/>
+<path class="pg2" d="M86.00 282.00 L114.84 282.00"/>
+<circle cx="114.84" cy="282.00" r="3.7" class="teal"/>
+<text x="297.00" y="286.00" text-anchor="end" class="tick">0.0501</text>
+<text x="3.00" y="306.00" text-anchor="start" class="tick">+45 → +50</text>
+<path class="grid" d="M86.00 302.00 L230.00 302.00"/>
+<path class="pg2" d="M86.00 302.00 L112.80 302.00"/>
+<circle cx="112.80" cy="302.00" r="3.7" class="teal"/>
+<text x="297.00" y="306.00" text-anchor="end" class="tick">0.0465</text>
+<text x="3.00" y="326.00" text-anchor="start" class="tick">+50 → +55</text>
+<path class="grid" d="M86.00 322.00 L230.00 322.00"/>
+<path class="pg2" d="M86.00 322.00 L111.60 322.00"/>
+<circle cx="111.60" cy="322.00" r="3.7" class="teal"/>
+<text x="297.00" y="326.00" text-anchor="end" class="tick">0.0444</text>
+<text x="3.00" y="346.00" text-anchor="start" class="tick">+55 → +60</text>
+<path class="grid" d="M86.00 342.00 L230.00 342.00"/>
+<path class="pg2" d="M86.00 342.00 L108.22 342.00"/>
+<circle cx="108.22" cy="342.00" r="3.7" class="teal"/>
+<text x="297.00" y="346.00" text-anchor="end" class="tick">0.0386</text>
+<!-- end m_pairs -->
+</svg>
+</div><figcaption><strong>Figure 4.</strong> Disjoint pairs found using nonzero dual coefficients. Rows show minutes in the first and second panel. Totals by group before rounding are approximately 0.181002, 0.522693 and 0.519762 mg/min. The highlighted pair is worked out below.</figcaption></figure>
+<p>Take panel 3 at +10 and panel 4 at +20. The normalized readings are 6.5422 and 0.1048 mmol/L, and <i>D</i> is at most 0.7209 to four decimals. The weighted lower bound rounds to 0.2403 mg/min. All 26 readings are distinct. Their lower bounds sum to 1.223457 mg/min after rounding, reached by the feasible fit in <a href="#clock-results">Table 5</a>.</p>
+<footer><a href="#abstract">Renal glucose response · Draft</a><span>9 of 12</span></footer>
+</section>
+
+<section id="sensitivity">
+<header><span>Human Worldmodel</span><span>Measurement uncertainty &nbsp; · &nbsp; 10</span></header>
+<div class="kicker">09 · Stress tests</div>
+<h2>How much survives noisy readings?</h2>
+<p>Keep a 60 min window. Move every marker vertically by up to two pixels. Let a filtration estimate vary in a symmetric range about its reported value. Use the upper envelope of one plasma history and the lower of the other for the directed distance, and the highest allowable peak. Given <i>q</i> ≥ 0, require the error variable to exceed both</p>
+<div class="formula"><span><i>y</i><sub>low</sub> − <i>c</i><sub>high</sub> <i>q</i> &nbsp; and &nbsp;</span> <span><i>c</i><sub>low</sub> <i>q</i> − <i>y</i><sub>high</sub>.</span></div>
+<p>Each constraint can use its most favorable endpoints even if another uses incompatible choices. Every consistent realization satisfies this relaxation. With offset freedom we additionally allow different relative shifts in separate pair bounds within each ordering.</p>
+<div class="tab"><div class="tablewrap"><table id="t-summary">
+<caption><strong>Table 6.</strong> Zero offsets, with two extra pixels in either direction. The last column gives the largest forced sum of two unweighted absolute errors at the same minute. Both columns use mg/min.</caption>
+<thead><tr><th scope="col">Filtration allowance</th><th scope="col">MAE bound</th><th scope="col">Worst pair sum</th></tr></thead><tbody>
+<!-- begin summary -->
+<tr><th scope="row">0%</th><td data-label="MAE bound">1.3154</td><td data-label="Worst pair sum">15.068</td></tr>
+<tr><th scope="row">10%</th><td data-label="MAE bound">1.0705</td><td data-label="Worst pair sum">14.868</td></tr>
+<tr><th scope="row">20%</th><td data-label="MAE bound">0.9979</td><td data-label="Worst pair sum">14.637</td></tr>
+<tr><th scope="row">30%</th><td data-label="MAE bound">0.9147</td><td data-label="Worst pair sum">14.360</td></tr>
+<!-- end summary -->
+</tbody></table></div></div>
+<p>In every row the strongest pair is panel 3 against 5 at +10. With no uncertainty its forced sum is 15.941 mg/min. At ±30% plus timing freedom up to five minutes, the overall MAE still has a lower bound of about 0.660 mg/min (<a href="#clock-results">Table 5</a>). These ranges carry no probability.</p>
+<div class="tab"><div class="tablewrap"><table id="t-limits">
+<caption><strong>Table 7.</strong> Minimum MAE at unit gain in mg/min, with neither extra uncertainty nor time shifts. Each exclusion reweights the retained people equally.</caption>
+<thead><tr><th scope="col">Reading set</th><th scope="col">Current only</th><th scope="col">Full history</th></tr></thead><tbody>
+<!-- begin limits -->
+<tr><th scope="row">All markers</th><td data-label="Current only">4.547</td><td data-label="Full history">1.755</td></tr>
+<tr><th scope="row">Read twice</th><td data-label="Current only">4.630</td><td data-label="Full history">1.771</td></tr>
+<tr><th scope="row">Initial jump</th><td data-label="Current only">4.547</td><td data-label="Full history">1.789</td></tr>
+<tr><th scope="row">Omit panel 1</th><td data-label="Current only">2.764</td><td data-label="Full history">1.505</td></tr>
+<tr><th scope="row">Omit panel 2</th><td data-label="Current only">5.086</td><td data-label="Full history">1.943</td></tr>
+<tr><th scope="row">Omit panel 3</th><td data-label="Current only">4.197</td><td data-label="Full history">0.719</td></tr>
+<tr><th scope="row">Omit panel 4</th><td data-label="Current only">3.940</td><td data-label="Full history">1.726</td></tr>
+<tr><th scope="row">Omit panel 5</th><td data-label="Current only">5.381</td><td data-label="Full history">1.978</td></tr>
+<!-- end limits -->
+</tbody></table></div></div>
+<p class="note">“Read twice” retains the 48 duplicated markers. “Initial jump” replaces the first ramp by an immediate rise to the first post-input plasma value and includes both limits at the discontinuity.</p>
+<footer><a href="#abstract">Renal glucose response · Draft</a><span>10 of 12</span></footer>
+</section>
+
+<section id="discussion">
+<header><span>Human Worldmodel</span><span>Discussion &nbsp; · &nbsp; 11</span></header>
+<div class="kicker">10 · Interpretation</div>
+<h2>What would a personal state need to predict?</h2>
+<p>The simplest trained models failed to transfer across these five graphs. Giving the response more freedom revealed a second issue. Even an arbitrary monotone rule of recent plasma, constrained only by filtration scaling, a peak bound and unit gain, cannot match all readings. A small timing adjustment absorbs nearly a third of the residual error in this class. The remaining error depends strongly on panel 3.</p>
+<h3>What the curves leave open</h3>
+<p>The original study considered progressively reabsorbing tubules and individual dynamics.<sup><a href="#ref1">1</a></sup> Our results concern a different shared rule. Stepped glucose and intervention studies show that reabsorption can change with transport inhibition<sup><a href="#ref2">2</a></sup> and that insulin and insulin sensitivity deserve attention.<sup><a href="#ref3">3</a></sup> These potential mechanisms cannot be inferred from an inversion of two plotted rates. Filtration may be misestimated or change over time. The response may depend on prior exposure, flow or variables absent from our input.</p>
+<p>The plasma peak after injection is sparsely sampled. Timing offsets, interpolation error, collection effects and physiological transit are inseparable here. There is no evidence from this analysis that a clock was set incorrectly. The peak constraint can itself fail for delayed release after a peak has left the chosen history. No stress test covered all these issues.</p>
+<h3>Robustness of the transfer result</h3>
+<p>Keeping only duplicate markers changed the two-pool minus immediate difference to +0.363 mg/min. Using the initial jump gave +0.190 and halving the time step gave +0.096. With 256 uniform perturbations of marker heights within ±2 pixels, refitting each time gave differences from +0.008 to +0.698. Five selected profiles give little basis for ranking seven alternatives in a population. The fixed two-pool result remains descriptive.</p>
+<h3>A prospective test</h3>
+<p>First, measure synchronized plasma, flow and timed urinary glucose mass on repeated visits. Compare a shared predictor, a visit offset from independent timestamps, a person state learned only on earlier visits, and both together. Score predictions sealed before each collection. Report uncertainty across people and reserve a separate group for new-person transfer.</p>
+<p>Oral challenges require separate evidence.<sup><a href="#ref4">4</a></sup> For a prediction about a void, record prior emptying, actual collection interval, total volume and measured concentration. Test volume, mass and their ratio separately. These data cannot validate a one-hour forecast after eating.</p>
+<footer><a href="#abstract">Renal glucose response · Draft</a><span>11 of 12</span></footer>
+</section>
+
+<section id="references">
+<header><span>Human Worldmodel</span><span>Research materials &nbsp; · &nbsp; 12</span></header>
+<div class="kicker">11 · Reproducibility</div>
+<h2>Data, code and references</h2>
+<p>All data used here are our readings of Table 1 and Figures 2–4 in De Gaetano et al.<sup><a href="#ref1">1</a></sup> We digitized, rescaled, combined, replotted and analyzed them under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. No new participants were recruited. This is an independent reanalysis. The original investigators have not reviewed these calculations to our knowledge.</p>
+<ol class="steps">
+<li><b>Plans.</b> We wrote the <a href="https://github.com/yj-yu/human-worldmodel/blob/edaaddc64eb322e994fca3bd5c485f9409126dbf/tools/evidence/RENAL_TIME_PROTOCOL.md">transfer plan</a> after reading the article and before digitizing. The <a href="https://github.com/yj-yu/human-worldmodel/blob/e289f4d53db32c0aa3a3e538c90d2c8239acb694/tools/evidence/RENAL_HISTORY_PROTOCOL.md">history</a> and <a href="https://github.com/yj-yu/human-worldmodel/blob/a0e8e36eb7abf5449a34b972818c62097d454a78/tools/evidence/RENAL_CLOCK_PROTOCOL.md">timing</a> plans each followed inspection of the preceding results. No prospective registration.</li>
+<li><b>Recompute.</b> From the repository root follow the <a href="https://github.com/yj-yu/human-worldmodel/blob/b814cd0567af6e0f7d7ff1e79954a644a6b2b806/tools/evidence/RENAL_TIME.md">marker and fit instructions</a>, <a href="https://github.com/yj-yu/human-worldmodel/blob/b814cd0567af6e0f7d7ff1e79954a644a6b2b806/tools/evidence/RENAL_HISTORY.md">linear programs</a> and <a href="https://github.com/yj-yu/human-worldmodel/blob/b814cd0567af6e0f7d7ff1e79954a644a6b2b806/tools/evidence/RENAL_CLOCK.md">alignment analysis</a>. Refits used NumPy 2.5.5 and SciPy 1.18.1.</li>
+<li><b>Check the bounds.</b> Inside <code>tools/evidence</code> run <code>python renal_history_exact.py</code> and <code>python renal_clock_exact.py</code>. Both work from graph coordinates with rational arithmetic and the standard library. <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/renal_paper.py">Regenerate the figures and tables</a> with <code>python renal_paper.py</code>.</li>
+</ol>
+<h3>References</h3>
+<ol class="refs">
+<!-- begin refs -->
+<li id="ref1">De Gaetano A, Panunzi S, Eliopoulos D, Hardy T, Mingrone G. Mathematical modeling of renal tubular glucose absorption after glucose load. <i>PLoS One</i> (2014). <a href="https://doi.org/10.1371/journal.pone.0086963">10.1371/journal.pone.0086963</a></li>
+<li id="ref2">DeFronzo RA, Hompesch M, Kasichayanula S, Liu X, Hong Y et al. Characterization of renal glucose reabsorption in response to dapagliflozin in healthy subjects and subjects with type 2 diabetes. <i>Diabetes Care</i> (2013). <a href="https://doi.org/10.2337/dc13-0387">10.2337/dc13-0387</a></li>
+<li id="ref3">Ferrannini E, Pereira-Moreira R, Seghieri M, Rebelos E, Souza AL et al. Insulin enhances renal glucose excretion: relation to insulin sensitivity and sodium-glucose cotransport. <i>BMJ Open Diabetes Res Care</i> (2020). <a href="https://doi.org/10.1136/bmjdrc-2020-001178">10.1136/bmjdrc-2020-001178</a></li>
+<li id="ref4">Jainandunsing S, Wattimena JLD, Rietveld T, van Miert JNI, Sijbrands EJG et al. Post-glucose-load urinary C-peptide and glucose concentration obtained during OGTT do not affect oral minimal model-based plasma indices. <i>Endocrine</i> (2016). <a href="https://doi.org/10.1007/s12020-015-0765-9">10.1007/s12020-015-0765-9</a></li>
+<li id="ref5">Yeganova L, Wilbur WJ. Isotonic Regression under Lipschitz Constraint. <i>J Optim Theory Appl</i> (2009). <a href="https://doi.org/10.1007/s10957-008-9477-0">10.1007/s10957-008-9477-0</a></li>
+<li id="ref6">Mustăţa C. Extensions of semi-Lipschitz functions on quasi-metric spaces. <i>Journal of Numerical Analysis and Approximation Theory</i> (2001). <a href="https://doi.org/10.33993/jnaat301-682">10.33993/jnaat301-682</a></li>
+<li id="ref7">Marron JS, Ramsay JO, Sangalli LM, Srivastava A. Functional Data Analysis of Amplitude and Phase Variation. <i>Statistical Science</i> (2015). <a href="https://doi.org/10.1214/15-sts524">10.1214/15-sts524</a></li>
+<!-- end refs -->
+</ol>
+<p class="meta">Draft only. Human verification of marker extraction, authorship, rights, disclosures and methods is pending. Use for research. No medical advice. <a href="#abstract">Back to abstract</a>.</p>
+<footer><a href="#abstract">Renal glucose response · Draft</a><span>12 of 12</span></footer>
+</section>
+</main>
+</body>
+</html>

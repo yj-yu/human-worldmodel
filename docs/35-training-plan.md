@@ -270,6 +270,10 @@ flowchart LR
 
 ## 혈장 포도당을 알고도 요당 배설 속도를 놓친 경우
 
+[영문 연구 초안](https://yj-yu.github.io/human-worldmodel/research/renal.html) · [한 명씩 제외한 재구성](https://yj-yu.github.io/human-worldmodel/research/renal.html#traces) · [시각을 바꾼 계산](https://yj-yu.github.io/human-worldmodel/research/renal.html#clock-results) · [관측 13쌍을 이용한 증명](https://yj-yu.github.io/human-worldmodel/research/renal.html#proof)
+
+**검토 전 초안**이다. 다음 단계는 다른 사람이 그래프에서 값을 독립적으로 다시 읽고, 원자료와 시각·단위를 대조하고, 새로운 사람과 재방문 자료로 검증하는 것이다. [표·그림 재생성 코드](../tools/evidence/renal_paper.py)는 저장한 그래프 좌표와 결과 파일의 해시, 유리수로 계산한 오차 하한, 실현 가능한 예측값을 확인한다.
+
 [분석 계획](../tools/evidence/RENAL_TIME_PROTOCOL.md)과 [실측 그래프 재구성](../tools/evidence/RENAL_TIME.md)에서 정맥 포도당 부하를 받은 고령 입원환자 5명의 그래프를 읽었다. 각자 기록된 혈장 포도당 곡선 전체를 주고 다른 네 명으로 학습한 배설 규칙을 적용했다. 시각별 소변 생성량은 얻을 수 없으므로 분당 포도당 질량으로만 평가했다.
 
 - 5명의 평균 절대오차는 즉시 배설로 학습하면 8.35 mg/분, 일정 시간 뒤에 배설하면 8.26 mg/분, 두 구획을 통과시키면 8.44 mg/분이었다. 배설량을 항상 0으로 둔 비교 기준은 5.90 mg/분이었다.

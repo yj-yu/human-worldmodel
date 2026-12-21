@@ -87,6 +87,8 @@
 
 [두 번째 연구](docs/19-sensor-forecast.md)에서는 43명의 270끼로 식후 반응을 학습했습니다. 다른 기관의 58명, 652끼에 시험했을 때 영양 성분을 더 알려주면 두 시점의 평균 절대오차가 0.78 mg/dL 늘었습니다. 기존 생리식에 최근 관측을 반영하는 방법이 이 자료에서 가장 오차가 작았습니다.
 
+[채취 시각과 요당 배설률 연구 초안](https://yj-yu.github.io/human-worldmodel/research/renal.html) · [한국어 해설과 다음 방문 시험](docs/35-training-plan.md#혈장-포도당을-알고도-요당-배설-속도를-놓친-경우). 다섯 명의 공개 그래프에서 한 명씩 빼고 학습한 결과와 모든 정답을 사용해도 공통 규칙이 맞출 수 없는 차이를 따로 계산했습니다.
+
 [혈당·심박 예측과 기억에 관한 연구 초안](https://yj-yu.github.io/human-worldmodel/research/memory.html) · [한국어 해설](docs/38-memory-study.md). 장기 기억의 이득을 한 시간 전 예측의 보관, 10개 값으로 요약한 과거 기록, 개인별 오차 보정과 비교합니다.
 
 [두 식사 혈당 비교 연구 초안](https://yj-yu.github.io/human-worldmodel/research/meals.html) · [한국어 해설](docs/32-meal-study.md). 이전 식사 반응을 얼마나 기억할지 학습했습니다. 한 끼를 예측할 때와 두 끼 차이를 예측할 때 각각 얼마나 잘 맞는지 확인해 보세요.

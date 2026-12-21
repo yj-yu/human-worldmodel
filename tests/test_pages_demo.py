@@ -58,6 +58,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert set(demo.iterdir()) == {demo / "index.html", demo / "assets", reports}
     assert set(reports.iterdir()) == {
         reports / "pulse.html", reports / "meals.html", reports / "memory.html",
+        reports / "renal.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
