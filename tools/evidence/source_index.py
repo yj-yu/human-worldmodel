@@ -108,7 +108,13 @@ PMC = re.compile(r"\bPMC\d{5,9}(?:\b|(?=_))", re.IGNORECASE)
 ARXIV = re.compile(
     r"(?:arxiv\s*:\s*|arxiv\.org/(?:abs|pdf)/)(\d{4}\.\d{4,5})", re.IGNORECASE
 )
-SITES = {"www.cdc.gov", "wwwn.cdc.gov", "www.asme.org", "dbarchive.biosciencedbc.jp"}
+SITES = {
+    "www.cdc.gov",
+    "wwwn.cdc.gov",
+    "www.asme.org",
+    "dbarchive.biosciencedbc.jp",
+    "cgmdb.stanford.edu",
+}
 EXTS = {
     ".py",
     ".md",

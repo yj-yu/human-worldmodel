@@ -114,6 +114,8 @@ def check_other(row, by_id):
                 if row["origin"] == "NCHS"
                 else "BodyParts3D"
                 if row["origin"] == "DBCLS"
+                else "Continuous Glucose Monitoring Database"
+                if row["origin"] == "Stanford"
                 else "Assessing Credibility"
             )
             match = re.search(
@@ -121,6 +123,8 @@ def check_other(row, by_id):
             )
             if not match or title(target) not in title(match[1]):
                 raise ValueError("unexpected page title")
+            if row["id"] == "STANFORD-CGMDB" and b"/data/data_cgm.csv" not in data:
+                raise ValueError("Stanford CGM file link missing")
     else:
         raise ValueError("no verifier")
 
