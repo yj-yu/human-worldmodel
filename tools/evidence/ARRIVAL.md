@@ -103,10 +103,13 @@ do
 done
 python tools/evidence/arrival_check.py "$work/brno" "$work/duke" "$work/first" "$work/folds"
 python tools/evidence/arrival_export.py "$work/first/fit-7.json" --check
-python -m pytest -q tests/test_arrival*.py tests/test_sensor_observer.py
+python tools/evidence/arrival_assets.py --check
+# Node 24 on PATH for the offline browser implementation
+python tools/evidence/arrival_browser.py "$work/brno" "$work/duke" "$work/first" "$work/folds"
+python -m pytest -q tests/test_arrival*.py tests/test_sensor_observer.py tests/test_sensor_timeline.py tests/test_timeline_browser.py
 ```
 
-Two full runs (three workers, then two) reproduced all eight two-network files and both aggregate reports byte for byte. Elapsed fitting time was 332 s and 427 s respectively in a shared four-core environment. The [installable NumPy model](../../src/human_worldmodel/learning/observer.py) independently reconstructed 875,272 forecast values and the same number of interval radii from the selected files. Maximum discrepancies from PyTorch were below 0.000014 and 0.000018 in the respective units. The [check](arrival_check.py) also reselected issues and recomputed both main paired differences and percentile intervals. This assesses software consistency.
+Two full runs (three workers, then two) reproduced all eight two-network files and both aggregate reports byte for byte. Elapsed fitting time was 332 s and 427 s respectively in a shared four-core environment. The [installable NumPy model](../../src/human_worldmodel/learning/observer.py) independently reconstructed 875,272 forecast values and the same number of interval radii from the selected files. Maximum discrepancies from PyTorch were below 0.000014 and 0.000018 in the respective units. The [check](arrival_check.py) also reselected issues and recomputed both main paired differences and percentile intervals. The [browser replication](arrival_browser.py) ran the [JavaScript transition](../../src/human_worldmodel/studio3d/assets/hwm_sensor_step.js) with Node 24.22.3 over the same 764,768 Brno and 110,504 Duke outputs for each quantity. It used held-out fold parameters for Brno and the packaged release for Duke. The largest differences from PyTorch were 0.00001369 for the forecasts and 0.00001739 for their radii. A [separate interchange test](../../tests/test_timeline_browser.py) sent a synthetic journal from Python to JavaScript and back, including delayed observations, removals and a change of day. These checks assess software consistency.
 
 - Šaclová, Nemcova, Goldschmidt, Kralik, Chlíbková, Smital, Smisek and Hubálek. [BUT CGM v1.0.0](https://doi.org/10.13026/hv8f-3w60), PhysioNet, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Derived work includes QRS interval rates, time alignment, training, common weights and comparisons.
 - Cho, Kim, Bent and Dunn. [BIG IDEAs Lab v1.1.3](https://doi.org/10.13026/aw6y-fc44), PhysioNet, [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/). Derived work includes alignment and transfer summaries. The training set excludes this study. No participant records are included here.
