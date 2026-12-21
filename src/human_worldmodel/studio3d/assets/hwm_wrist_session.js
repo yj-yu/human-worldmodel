@@ -6,7 +6,7 @@
   const M = S.WristModel,
     W = S.WristWorld,
     { bins } = M;
-  const modes = Object.freeze(['skin', 'plan', 'food', 'gap', 'glucose']);
+  const modes = Object.freeze(['skin', 'plan', 'food', 'gap', 'glucose', 'clock', 'future']);
   function check(ok, key) {
     if (!ok) throw new RangeError(key);
   }
@@ -28,6 +28,8 @@
   function evaluate(predict, s, at) {
     check(modes.includes(s.mode), 'comparison');
     const log = W.diary(s.events, at);
+    if (s.mode === 'clock') return S.MealClock.mix(predict, s, log);
+    if (s.mode === 'future') return S.MealClock.future(predict, s, log);
     if (s.mode !== 'plan') {
       const result = W.compare(predict, s.history, log, s.policy, s.mode);
       return { ...result, policy: result.a.chosen, log, other: log };
@@ -60,6 +62,9 @@
       source: 'simulation',
       held: bounds.held,
       portion: 0,
+      against: 'shared',
+      custom: 50,
+      report: 'past',
       assumed: [false, false, true, true],
       edited: [false, false, false, false],
       notes: [],
@@ -72,14 +77,18 @@
       token++;
       const state = { ...now, ...change };
       const view = evaluate(predict, state, at);
-      now = { ...state, ...view };
+      now = { ...state, clock: null, ...view };
       return now;
     }
     function configure(patch) {
       check(
-        Object.keys(patch).every((k) => ['mode', 'policy', 'portion'].includes(k)),
+        Object.keys(patch).every((k) => ['mode', 'policy', 'portion', 'against', 'custom', 'report'].includes(k)),
         'policy',
       );
+      if (Object.hasOwn(patch, 'against')) check(S.MealClock.comparators.includes(patch.against), 'comparison');
+      if (Object.hasOwn(patch, 'custom'))
+        check(Number.isInteger(patch.custom) && patch.custom >= 0 && patch.custom <= 100, 'comparison');
+      if (Object.hasOwn(patch, 'report')) check(S.MealClock.reports.includes(patch.report), 'comparison');
       if (Object.hasOwn(patch, 'portion')) scaledPlan([], at, patch.portion);
       const policy = M.policy({ ...now.policy, ...patch.policy });
       return apply({ ...patch, policy });
@@ -104,9 +113,16 @@
       if (fill) assumed[signal] = value !== null;
       return apply({ history, edited, assumed });
     }
+    function foodMode() {
+      return now.mode === 'clock' || now.mode === 'future' ? now.mode : 'plan';
+    }
+    function shift(bin) {
+      check(now.mode === 'clock' || now.mode === 'future', 'comparison');
+      return apply({ events: S.MealClock.shift(now.events, at, bin) });
+    }
     function meal(bin, grams) {
       const events = W.editMeal(now.events, at, bin, grams);
-      return apply({ events, mode: 'plan', policy: { ...now.policy, diary: true } });
+      return apply({ events, mode: foodMode(), policy: { ...now.policy, diary: true } });
     }
     async function load(file) {
       if (!active) return null;
@@ -120,6 +136,11 @@
       return apply(
         {
           ...initial(),
+          // Keep a food comparison when every required bin is available.
+          mode:
+            history.every((r) => r[0] !== null && r[1] !== null) && ['clock', 'future'].includes(now.mode)
+              ? now.mode
+              : 'skin',
           source: 'csv',
           history,
           held: 0,
@@ -146,9 +167,25 @@
       policy.gap = 0;
       policy.diary = true;
       policy.glucose = history.some((row) => row[0] !== null);
-      return apply({ ...base, events: result.events, mode: 'plan', portion: 0 }, id);
+      return apply({ ...base, events: result.events, mode: foodMode(), portion: 0 }, id);
     }
     function csv() {
+      if (now.mode === 'clock') return S.MealClock.csv(now);
+      if (now.mode === 'future') {
+        const label = now.report;
+        return (
+          W.csv(now)
+            .trimEnd()
+            .split('\r\n')
+            .map((line, i) => {
+              if (!i) return line + ',bin_diary,future_diary';
+              const plan = i % 2 ? 'full' : label;
+              const bin = plan === 'first15' ? (i <= 6 ? 'full' : 'empty') : plan;
+              return line + ',' + bin + ',' + plan;
+            })
+            .join('\r\n') + '\r\n'
+        );
+      }
       const lines = W.csv(now).trimEnd().split('\r\n');
       return (
         lines
@@ -166,6 +203,7 @@
       configure,
       edit,
       meal,
+      shift,
       load,
       prompt,
       csv,

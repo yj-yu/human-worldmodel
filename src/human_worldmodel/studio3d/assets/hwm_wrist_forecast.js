@@ -9,7 +9,7 @@
     const { l } = st,
       { t } = l;
     const root = dialog.querySelector('#wfc-root');
-    const $ = (k) => root.querySelector('#wfc-' + k),
+    const $ = (k) => (k === 'root' ? root : root.querySelector('#wfc-' + k)),
       button = (k) => root.querySelector('[data-wfc="' + k + '"]');
     const controller = new AbortController();
     const on = (el, name, fn) => el.addEventListener(name, fn, { signal: controller.signal });
@@ -18,12 +18,25 @@
     };
     const mark = (k, value) => button(k).setAttribute('aria-pressed', String(value));
     const model = S.WristData.model;
-    const source = st.result.current,
-      at = Number.isInteger(request.at) ? request.at : st.minute;
+    const source = st.result.current;
+    // A bare meal-clock link can use the current plan's first recorded
+    // meal. A typed plan always begins at the user's current position.
+    const mealMode = (mode) => mode === 'clock' || mode === 'future';
+    const loadedStart =
+      mealMode(request.mode) &&
+      !request.text &&
+      !source.events.some((e) => e.kind === 'meal' && e.at >= st.minute && e.at < st.minute + 60)
+        ? source.events
+            .filter((e) => e.kind === 'meal' && e.at >= 0 && e.at <= source.n)
+            .map((e) => e.at)
+            .sort((a, b) => a - b)[0]
+        : null;
+    const at = Number.isInteger(request.at) ? request.at : (loadedStart ?? st.minute);
     const original = W.history(source, at).values;
     const session = S.WristSession.create(source, at, M.create(model), analyze);
     const names = V.names(t),
       doses = V.doses(t);
+    let choice = null;
     let tab = 0,
       signal = 1,
       tick = 2,
@@ -57,6 +70,10 @@
       stop();
       const range = t('입력 범위를 확인하세요.', 'Check accepted ranges.');
       const msg = {
+        paired: t(
+          '식사 시계와 미래 일지 비교에는 12개 구간의 혈당과 맥박이 필요합니다. 기록에서 누락값을 확인하세요.',
+          'The meal clock and log comparison need 12 glucose and pulse readings. Check the Inputs tab.',
+        ),
         size: t('8,192바이트 이하의 CSV를 선택하세요.', 'Choose a CSV up to 8,192 bytes.'),
         header: t('빈 양식의 첫 줄과 열 순서를 유지하세요.', 'Keep the CSV template header and column order.'),
         rows: t('양식에 맞춰 12개 행을 입력하세요.', 'Use 12 rows with the supplied headings.'),
@@ -103,15 +120,18 @@
     function paint() {
       if (disposed || tab !== 0) return;
       const s = session.state();
+      if (s.mode === 'clock') signal = 0;
       root.style.setProperty('--wfc-tone', S.WristStage.colors[signal]);
       const target = (useA ? s.a : s.b).values;
       const a = s.a.values[tick][signal],
         b = s.b.values[tick][signal],
         delta = a - b;
-      for (let j = 0; j < 4; j++) {
-        set('level' + j, fmt(target[tick][j], j));
-        mark('axis' + j, j === signal);
-      }
+      if (s.mode === 'clock') S.MealClockView.render($, s, tick, t);
+      else
+        for (let j = 0; j < 4; j++) {
+          set('level' + j, fmt(target[tick][j], j));
+          mark('axis' + j, j === signal);
+        }
       const stamp = point(5 * (tick + 1));
       mark('sourceA', useA);
       mark('sourceB', !useA);
@@ -253,8 +273,8 @@
     function notices(s) {
       const list = $('alert'),
         { log, other, policy, mode } = s;
-      const notes = [];
-      if (s.identical)
+      const notes = S.MealClockView.limits(s, t);
+      if (s.identical && !(s.mode === 'clock' && s.clock.first === -1))
         notes.push(
           t(
             '두 조건의 예측값이 같습니다. 모델이 읽을 수 있는 차이가 있는지 확인하세요.',
@@ -366,6 +386,8 @@
     function sync() {
       const s = session.state(),
         { mode, policy } = s;
+      S.MealClockView.sync($, s, t);
+      if (mode === 'clock') signal = 0;
       $('mode').value = mode;
       $('gap').value = String(policy.gap);
       $('gap').options[0].disabled = mode === 'gap';
@@ -386,7 +408,7 @@
       const gramsOf = (items) =>
         M.axes.map((k, i) => doses[i] + ' ' + grams(items.reduce((z, x) => z + x[k], 0)) + ' g').join(' · ');
       const first =
-        mode === 'plan' && count
+        ['clock', 'future', 'plan'].includes(mode) && count
           ? t('계획 A ', 'Plan A ') + food.map((x) => point(x.minute)).join(', ') + ' · ' + gramsOf(food)
           : '';
       const description = {
@@ -414,7 +436,10 @@
               : t('예정된 식사 없음', 'No planned meals'))
           : t('같은 이력에서 앞으로 먹을 양만 바꿉니다.', 'Change only future portions, with the same past.'),
       };
-      set('summary', description[mode]);
+      set(
+        'summary',
+        ['clock', 'future'].includes(mode) ? S.MealClockView.description(s, t, first) : description[mode],
+      );
       set(
         'in',
         t('A가 읽은 구간 수', 'Bins read by A') + ' · ' + names.map((k, j) => k + ' ' + s.a.count[j]).join(' / '),
@@ -424,6 +449,8 @@
       paint();
     }
     function study() {
+      choice = S.MealClockStudy.fill($, t);
+      if (choice) return;
       S.WristEvidence.fill($('study'), t, S.WristData, $('cohort').value, +$('horizon').value, $('compare'));
     }
     function open(next, top = true) {
@@ -470,7 +497,7 @@
       try {
         const state = await session.prompt(text);
         if (!state || disposed || token !== serial) return;
-        signal = state.mode === 'plan' ? 0 : signal;
+        signal = ['clock', 'plan', 'future'].includes(state.mode) ? 0 : signal;
         tick = 2;
         past = null;
         useA = true;
@@ -495,18 +522,25 @@
       stop();
       if (!file) return;
       try {
+        const previous = session.state().mode;
         const s = await session.load(file);
         if (!s || disposed || token !== serial) return;
         $('line').value = '';
         tick = 2;
         past = null;
         useA = true;
-        signal = 1;
+        signal = mealMode(s.mode) ? 0 : 1;
         message(
           t(
-            '12행을 읽었습니다. 전신 값과 식사 일정을 이 실험에서 비웠습니다.',
+            '12행을 읽었습니다. 이 실험에서 전신 이력과 일정을 비웠습니다.',
             'Read 12 rows. Cleared simulated inputs and meals for this experiment.',
-          ),
+          ) +
+            (mealMode(previous) && !mealMode(s.mode)
+              ? t(
+                  ' 혈당 또는 맥박이 빠져서 피부 신호 비교로 전환했습니다.',
+                  ' Missing glucose or pulse. Switched to skin comparison.',
+                )
+              : ''),
         );
         open(0);
       } catch (e) {
@@ -517,7 +551,7 @@
       const value = template ? W.template() : session.csv();
       save(
         new Blob([value], { type: 'text/csv;charset=utf-8' }),
-        template ? 'wrist-input.csv' : 'wrist-forecast.csv',
+        template ? 'wrist-input.csv' : session.state().mode === 'clock' ? 'meal-clock.csv' : 'wrist-forecast.csv',
       );
     }
     function camera(enabled) {
@@ -559,6 +593,41 @@
       }
       if (key === 'play') play();
       if (key === 'back') open(0);
+      if (key === 'audit') {
+        S.MealClockStudy.preset($, session.state().mode === 'clock' ? 'clock' : 'meal');
+        open(2);
+        return;
+      }
+      if (key === 'preset') {
+        S.MealClockStudy.preset($, $('study-picker').value);
+        study();
+        return;
+      }
+      if (key === 'reuse' && choice) {
+        serial++;
+        stop();
+        session.cancelPending();
+        try {
+          const curr = session.configure(choice.replay);
+          signal = choice.replay.mode === 'skin' ? 1 : 0;
+          const start = curr.clock?.first ?? -1;
+          tick =
+            choice.tick ?? (start >= 0 && choice.shift !== undefined ? Math.min(11, start + choice.shift) : 5);
+          past = null;
+          useA = true;
+          message(
+            t(
+              '같은 비교 방법을 내 이력에 적용했습니다. 식사 시각과 양은 아래에서 바꿀 수 있습니다.',
+              'Applied the comparison settings to your history. Your meal times and portions are unchanged.',
+            ),
+          );
+          open(0);
+        } catch (e) {
+          open(0);
+          fail(e);
+        }
+        return;
+      }
       if (key === 'primary') {
         $('cohort').value = 'exam';
         $('horizon').value = '15';
@@ -604,10 +673,14 @@
         tick = 2;
         past = null;
         useA = true;
-        signal = 1;
+        const mode = session.state().mode;
+        signal = mealMode(mode) ? 0 : 1;
         renderer.reset();
         camera(false);
-        change(session.reset);
+        change(() => {
+          const base = session.reset();
+          return mealMode(mode) ? session.configure({ mode }) : base;
+        });
         open(0);
       }
       if (key === 'out' || key === 'in') renderer.zoom(key === 'out' ? 0.82 : 1.22);
@@ -625,7 +698,7 @@
         const grams = M.axes.map((_, j) => $('grams' + j).valueAsNumber);
         change(
           () => session.meal(+$('bin').value, key === 'add' ? grams : null),
-          t('앞으로 먹을 양을 비교합니다.', 'Comparing planned portions.'),
+          t('이 실험의 식사 기록을 바꿨습니다.', 'Updated this experiment’s meal log.'),
         );
         signal = 0;
       }
@@ -636,7 +709,16 @@
     });
     on($('tick'), 'input', () => cursor(+$('tick').value, null));
     on($('portion'), 'input', () => change(() => session.configure({ portion: +$('portion').value })));
-    on($('mode'), 'change', () => change(() => session.configure({ mode: $('mode').value })));
+    on($('mode'), 'change', () => {
+      const next = $('mode').value;
+      if (next === 'clock' || next === 'future') signal = 0;
+      change(() => session.configure({ mode: next }));
+    });
+    on($('against'), 'change', () => change(() => session.configure({ against: $('against').value })));
+    on($('report'), 'change', () => change(() => session.configure({ report: $('report').value })));
+    on($('custom'), 'input', () => change(() => session.configure({ custom: +$('custom').value })));
+    on($('first'), 'input', () => change(() => session.shift(+$('first').value)));
+    for (const id of S.MealClockStudy.keys) on($(id), 'change', study);
     for (const k of ['skin', 'gap', 'glucose', 'diary']) {
       on($(k), 'change', () =>
         change(() =>
@@ -663,6 +745,22 @@
       const value = el.value === '' && !el.validity.badInput ? null : el.valueAsNumber;
       edit(i, j, value);
     });
+    S.MealClockStudy.preset($, request.study);
+    if (mealMode(request.mode)) {
+      signal = 0;
+      try {
+        session.configure({ mode: request.mode });
+        if (loadedStart != null && at !== st.minute)
+          message(
+            t(
+              '전신 일정의 첫 식사부터 봅니다. 전신 시각은 그대로입니다.',
+              'Showing the first meal in the body schedule. The main time is unchanged.',
+            ),
+          );
+      } catch (e) {
+        fail(e);
+      }
+    }
     open(request.evidence ? 2 : 0);
     if (request.text) {
       $('line').value = request.text;

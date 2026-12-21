@@ -16,6 +16,14 @@
   function request(input) {
     if (typeof input !== 'string' || input.length > S.ScenarioPrompt.MAX_LENGTH) return null;
     const line = input.normalize('NFKC').trim();
+    const mealClock =
+      /^(?:식사\s*시계|미래\s*식사\s*정보|meal\s+clock|future\s+meal\s+log)(?:[\s,.?!:]+|$)/iu.exec(line);
+    if (mealClock)
+      return {
+        forecast: true,
+        mode: /미래|future/iu.test(mealClock[0]) ? 'future' : 'clock',
+        text: line.slice(mealClock[0].length).trim(),
+      };
     const prefix =
       /^(?:손목\s*(?:예측|실험실|센서|단면|해부|실측|시계)|(?:wrist|watch)\s+(?:watch|forecast|lab|sensor|section|anatomy|evidence))(?:[\s,.?!:]+|$)/iu;
     const hit = prefix.exec(line);

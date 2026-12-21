@@ -234,3 +234,85 @@ def test_wrist_ignores_language_proposals_after_edits():
     assert.equal(s.state().log.meals.length,1);
     s.dispose();
     """)
+
+
+def test_wrist_glucose_clock_and_partial_disclosures():
+    node(r"""
+    need('wrist_data meal_clock_data meal_clock wrist_session');
+    const predict=M.create(S.WristData.model),C=S.MealClock;
+    const s=S.WristSession.create(run,45,predict,P.parse);
+    const before=JSON.stringify(run.events);
+    const none=s.configure({mode:'clock'});
+    assert.equal(none.clock.first,-1);
+    assert(none.identical);
+    const sample=await s.prompt('맥박 78 혈당 108 초코파이 두 개 먹고 20분 걷기');
+    assert(sample.mode==='clock');
+    assert.deepEqual(sample.a.count,[12,12,0,0]);
+    assert.deepEqual(sample.log.ignored,['walk']);
+    assert.equal(sample.clock.first,0);
+    assert(sample.clock.rows[0].gain>0 && sample.clock.rows[0].gain<.2);
+    assert(sample.clock.rows[7].gain===1);
+    assert.equal(sample.a.values[0].length,1);
+    assert.equal(sample.clock.rows[11].full,sample.a.values[11][0]);
+    const late=s.shift(4);
+    assert(late.log.meals.some(x=>x.minute===20));
+    assert.equal(late.clock.first,4);
+    assert(late.clock.rows.slice(0,4).every(r=>r.gain===0&&r.elapsed===r.empty&&r.full===r.empty));
+    assert.equal(late.clock.rows[4].gain,sample.clock.rows[0].gain);
+    assert.equal(late.clock.rows[4].issueGain,sample.clock.rows[4].issueGain);
+    assert.equal(late.clock.rows[4].since,5);
+    assert.notEqual(late.clock.rows[4].issueGain,late.clock.rows[4].gain);
+    for(const against of C.comparators){
+      const q=s.configure({against});
+      const t=q.clock.rows[6];
+      assert.equal(q.b.values[6][0],against==='custom'?t.empty+.5*(t.full-t.empty):t[against]);
+    }
+    assert.throws(()=>s.configure({custom:-1}));
+    const full=s.configure({custom:100});
+    assert(Math.abs(full.b.values[10][0]-full.clock.rows[10].full)<1e-10);
+    assert.throws(()=>s.edit(3,1,null),/paired/);
+    assert.equal(s.state(),full);
+    const saved=s.csv().trim().split('\r\n');
+    assert.equal(saved.length,13);
+    assert(saved.every(row=>row.split(',').length===saved[0].split(',').length));
+    assert(saved[0].includes('elapsed_mg_dl'));
+    assert.equal(saved[5].split(',')[1],'5');
+    assert.equal(saved[4].split(',')[1],'');
+    s.meal(7,[30,3,0]);
+    assert.throws(()=>s.shift(9),/horizon/);
+    assert.throws(()=>s.shift(-1),/time/);
+    const a=s.shift(3);
+    assert.deepEqual(a.log.meals.filter(k=>k.minute>=0).map(k=>k.minute),[15,30]);
+    const q=s.configure({mode:'future'});
+    assert.equal(q.clock,null);
+    assert.deepEqual(q.a.count,[12,12,12,12]);
+    const past=q.log.items.slice(0,12);
+    for(const report of C.reports){
+      const r=s.configure({report});
+      const reduced=C.disclose(r.log.items,report);
+      assert.deepEqual(reduced.slice(0,12),past);
+      assert.deepEqual(predict(r.history,reduced,r.policy).values,r.b.values);
+      assert.equal(r.a.values[0].length,4);
+      const lines=s.csv().trim().split('\r\n');
+      assert.equal(lines.length,25);
+      assert(lines[1].endsWith(',full')&&lines[2].endsWith(','+report));
+      if(report==='first15')assert(lines[6].endsWith(',full,first15')&&lines[8].endsWith(',empty,first15'));
+      if(report==='starts')assert.deepEqual(reduced[15],{meal:true,dose_known:false});
+      if(report==='past')assert.equal(reduced[15],null);
+      if(report==='empty'||report==='first15')assert.deepEqual(reduced[15],{});
+    }
+    assert.equal(JSON.stringify(run.events),before);
+    assert.throws(()=>s.configure({report:'hidden'}));
+    const raw=W.template().replaceAll(',,,,',',103,68,,');
+    const complete=await s.load({size:raw.length,text:async()=>raw});
+    assert.equal(complete.mode,'future');
+    assert.equal(complete.log.meals.length,0);
+    const missing=raw.replace(',103,68,,',',,68,,');
+    s.configure({mode:'clock'});
+    const partial=await s.load({size:missing.length,text:async()=>missing});
+    assert.equal(partial.mode,'skin');
+    assert.throws(()=>s.configure({mode:'clock'}),/paired/);
+    s.configure({mode:'plan'});
+    assert.throws(()=>s.shift(1));
+    s.dispose();
+    """)

@@ -40155,3 +40155,228 @@ html[lang='ko'] .inspect-actions button {
     max-height: 100dvh;
   }
 }
+
+/* Learned timing on the wrist display */
+#wfc-root #wfc-readout {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+#wfc-readout > div {
+  display: grid;
+  gap: 2px;
+  border: 1px solid var(--wfc-grid);
+  border-radius: 8px;
+  padding: 8px 11px;
+  background: var(--wfc-panel);
+}
+#wfc-readout > div > b {
+  color: #e0ecf3;
+  font-size: 20px;
+  line-height: 1.35;
+  font-weight: 620;
+}
+#wfc-readout > div:nth-child(2) {
+  border-color: #b08451;
+  background: #2a2a29;
+}
+#wfc-readout > div:nth-child(2) > b {
+  color: #ffd18c;
+}
+#wfc-root[data-policy='clock'] .wfc-controls,
+#wfc-root[data-policy='future'] .wfc-controls {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr) auto;
+}
+#wfc-root #wfc-first-wrap label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+#wfc-root #wfc-first-wrap output,
+#wfc-root #wfc-adjusted {
+  color: var(--wfc-green);
+  font-weight: 620;
+}
+#wfc-root #wfc-first-wrap input {
+  margin-bottom: 3px;
+}
+#wfc-root #wfc-later {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#wfc-root #wfc-clock {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  align-items: center;
+  background: var(--wfc-panel);
+  border-radius: 9px;
+  gap: 8px 16px;
+  padding: 10px 13px;
+}
+#wfc-root .wfc-clock-caption {
+  display: grid;
+  gap: 3px;
+}
+#wfc-root .wfc-clock-caption b {
+  font-size: 13px;
+  font-weight: 590;
+  color: #ffcf8c;
+}
+#wfc-root .wfc-clock-caption span {
+  color: var(--wfc-low);
+  line-height: 1.4;
+  font-size: 12px;
+}
+#wfc-root #wfc-bars {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 3px;
+}
+#wfc-root #wfc-bars button {
+  padding: 4px;
+  border-radius: 5px;
+  display: grid;
+  gap: 1px;
+  justify-content: stretch;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+#wfc-root #wfc-bars i {
+  display: block;
+  height: 29px;
+  border-radius: 3px;
+  background: linear-gradient(to top, #daaa68 var(--gain), #243b4a var(--gain));
+}
+#wfc-root #wfc-bars small {
+  font-size: 11px;
+}
+#wfc-root #wfc-bars button:is(:hover, [aria-pressed='true']) {
+  background: #282e32;
+  border-color: #d0a166;
+}
+#wfc-root #wfc-bars button[aria-pressed='true'] i {
+  background: linear-gradient(to top, #ffe3a3 var(--gain), #4d4639 var(--gain));
+}
+#wfc-root #wfc-manual {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 48px;
+  gap: 8px;
+  align-items: center;
+  grid-column: 1/-1;
+}
+#wfc-root .wfc-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  align-items: end;
+}
+#wfc-root .wfc-pick > label {
+  flex: 1 1 158px;
+  max-width: 300px;
+}
+#wfc-root #wfc-original {
+  margin-top: 12px;
+}
+#wfc-root #wfc-original .wfc-score-controls {
+  border-top: 1px solid var(--wfc-grid);
+  padding-top: 12px;
+}
+#wfc-root .wfc-how > p {
+  color: var(--wfc-low);
+}
+#wfc-root #wfc-additional .wfc-estimate strong + small {
+  font-size: 12px;
+}
+#wfc-root .wfc-test-grid tbody td {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 960px) {
+  #wfc-root[data-policy='clock'] .wfc-controls,
+  #wfc-root[data-policy='future'] .wfc-controls {
+    grid-template-columns: 1fr 1fr;
+  }
+  #wfc-root #wfc-later {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  #wfc-root #wfc-clock {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #wfc-root .wfc-clock-caption {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #wfc-root #wfc-bars {
+    gap: 2px;
+  }
+  #wfc-root .wfc-pick > label {
+    max-width: none;
+  }
+}
+@media (max-width: 750px) {
+  #wfc-root #wfc-readout > div {
+    padding: 7px;
+  }
+  #wfc-root #wfc-readout b {
+    font-size: 18px;
+  }
+  #wfc-root .wfc-clock-caption {
+    display: grid;
+    gap: 3px;
+  }
+  #wfc-root #wfc-clock {
+    padding: 9px 7px;
+  }
+  #wfc-root #wfc-bars button {
+    padding: 2px;
+  }
+}
+@media (max-width: 590px) {
+  #wfc-root #wfc-first-wrap,
+  #wfc-root #wfc-later {
+    grid-column: 1/-1;
+  }
+  #wfc-root #wfc-readout {
+    gap: 4px;
+  }
+  #wfc-root #wfc-readout > div {
+    padding: 6px 5px;
+  }
+  #wfc-root #wfc-readout b {
+    font-size: 16px;
+  }
+  #wfc-root #wfc-readout small {
+    font-size: 11px;
+  }
+  #wfc-root #wfc-bars {
+    gap: 0;
+  }
+  #wfc-root #wfc-bars button {
+    padding: 3px 1px;
+    min-width: 0;
+  }
+  #wfc-root #wfc-bars small {
+    font-size: 10px;
+    letter-spacing: -0.5px;
+  }
+  #wfc-root .wfc-pick > label:first-child {
+    flex: 0 0 100%;
+  }
+}
+@media (max-width: 360px) {
+  #wfc-root #wfc-bars small {
+    font-size: 9px;
+  }
+  #wfc-root #wfc-readout small {
+    font-size: 10px;
+  }
+  #wfc-root #wfc-readout b {
+    font-size: 14px;
+  }
+}

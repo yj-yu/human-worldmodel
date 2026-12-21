@@ -34,6 +34,8 @@
     t('모든 식사 기록 제외', 'Hide all food logs'),
     t('맥박 공백 해제', 'Restore recent pulse'),
     t('혈당 이력 제외', 'Hide glucose history'),
+    t('식사 시계 · 혈당', 'Meal clock · Glucose'),
+    t('미래 식사 정보', 'Future meal details'),
   ];
   const format = (v, j) => (v == null ? '—' : v.toFixed([1, 1, 2, 3][j]));
   const signed = (v, j) => (v === null ? '—' : (v > 0 ? '+' : '') + format(v, j));
@@ -53,6 +55,7 @@
         <div class="wfc-buttons wfc-bottom">${when('sourceA', t('시계에 A 표시', 'A on dial'), 'A')}${when('sourceB', t('시계에 B 표시', 'B on dial'), 'B')}</div>
       </div>
       <div class="wfc-chart">
+         ${S.MealClockView.summary(t)}
          <div id="wfc-signals">${rows(4, (i) => `<button type="button" data-wfc="axis${i}" style="--wfc-fg:${S.WristStage.colors[i]}"><span>${namesList[i]}</span><b id="wfc-level${i}"></b><small>${M.units[i]}</small></button>`)}</div>
          <div class="wfc-pair">
           <span id="wfc-point"></span><b id="wfc-a"></b><b id="wfc-b"></b>
@@ -68,6 +71,7 @@
     <div class="wfc-switch">
        <div class="wfc-controls">
          <label>${t('B에서 바꿀 조건', 'Compare B by')}${pack('mode', S.WristSession.modes, comparisons(t))}</label>
+         ${S.MealClockView.fields(t)}
          <label>${t('A의 피부 신호', 'Skin in A')}${pack('skin', M.skinModes, gapNames(t))}</label>
          <label>${t('최근 맥박 공백', 'Hide recent pulse')}<select id="wfc-gap">${rows(12, (i) => option(i, i ? i * 5 + t('분', ' min') : t('없음', 'None')))}</select></label>
          <div class="wfc-flags">
@@ -75,6 +79,7 @@
             <label><input id="wfc-diary" type="checkbox">${t('식사 기록', 'Food log')}</label>
          </div>
        </div>
+       ${S.MealClockView.controls(t)}
        <div id="wfc-dose">
          <label for="wfc-portion">${t('B 식사량', 'B portions')}</label>
          <input type="range" id="wfc-portion" min="0" max="200" step="1" value="0">
@@ -139,7 +144,7 @@
      <p>${t('전신 일정은 유지됩니다. 혈당 측정에는 별도 센서가 필요합니다. 이 예측은 진단이나 운동·투약 결정에 사용할 수 없습니다.', 'The body schedule stays unchanged. Glucose requires a separate sensor. Forecasts are unsuitable for diagnosis, exercise or medication decisions.')}</p>
    </div>
  </div>
- <div id="wfc-results" hidden>${S.WristEvidence.markup(t)}</div>
+ <div id="wfc-results" hidden>${S.MealClockStudy.mark(t)}<div id="wfc-original">${S.WristEvidence.markup(t)}</div></div>
  </section>`;
   }
   S.WristView = Object.freeze({

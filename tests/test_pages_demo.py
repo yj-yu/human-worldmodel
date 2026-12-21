@@ -7097,3 +7097,77 @@ def test_wrist_transfer_forecasts_use_local_history_and_leave_world_untouched(
     assert "CSV" not in page.inner_text("#wfc-origin")
     page.keyboard.press("Escape")
     assert page.inner_text("#w-events") == before
+
+
+def test_meal_clock_edits_shift_a_real_model_without_changing_the_world(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base + "#world/meal-clock", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wfc-clock:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def tap(k):
+        page.locator(f'[data-wfc="{k}"]:visible').first.click()
+
+    assert page.input_value("#wfc-mode") == "clock"
+    page.fill("#wfc-line", "맥박 78 혈당 108 초코파이 두 개 먹고 20분 걷기")
+    tap("apply")
+    page.wait_for_function(
+        "document.getElementById('wfc-summary').textContent.includes('50 g')"
+    )
+    assert "걷기" in page.inner_text("#wfc-alert")
+    assert page.inner_text("#wfc-gain") == "18.7%"
+    page.press("#wfc-first", "Home")
+    for _ in range(4):
+        page.press("#wfc-first", "ArrowRight")
+    tap("go15")
+    assert page.inner_text("#wfc-age") == "식사 전"
+    tap("go30")
+    assert page.inner_text("#wfc-age") == "10분"
+    page.select_option("#wfc-against", "custom")
+    page.press("#wfc-custom", "End")
+    with page.expect_download() as export:
+        tap("save")
+    rows = list(csv.DictReader(io.StringIO(export.value.path().read_text())))
+    assert len(rows) == 12
+    assert all(row["full_mg_dl"] == row["empty_mg_dl"] for row in rows[:4])
+    assert rows[4]["since_start_bin_min"] == "5"
+    assert rows[4]["full_mg_dl"] != rows[4]["empty_mg_dl"]
+    assert rows[4]["elapsed_mg_dl"] != rows[4]["issue_mg_dl"]
+    assert all(row["full_mg_dl"] == row["b_mg_dl"] for row in rows)
+    tap("audit")
+    panel = "#wfc-additional"
+    assert all(
+        s in page.inner_text(panel) for s in ("5,311", "16.110", "16.097", "+0.013")
+    )
+    page.select_option("#wfc-part", "next15")
+    tap("reuse")
+    assert page.input_value("#wfc-tick") == "9"
+    assert page.input_value("#wfc-against") == "shared"
+    tap("tab2")
+    page.select_option("#wfc-study-picker", "meal")
+    page.select_option("#wfc-meal-time", "60")
+    assert "449" in page.inner_text(panel)
+    tap("reuse")
+    assert page.input_value("#wfc-mode") == "future"
+    page.select_option("#wfc-report", "starts")
+    tap("clear")
+    assert page.input_value("#wfc-mode") == "future"
+    assert page.input_value("#wfc-report") == "past"
+    page.set_viewport_size({"width": 320, "height": 635})
+    tap("tab2")
+    page.select_option("#wfc-study-picker", "pulse")
+    assert "11,773" in page.inner_text(panel)
+    page.select_option("#wfc-pc-time", "other_temperature")
+    assert page.evaluate(
+        """()=>[...document.querySelectorAll('.w-dialog-body,#wfc-root')].every(n=>n.scrollWidth<=n.clientWidth+1)"""
+    )
+    tap("reuse")
+    assert page.input_value("#wfc-mode") == "skin"
+    assert page.input_value("#wfc-skin") == "temp"
+    page.keyboard.press("Escape")
+    page.wait_for_url("**#world")
+    assert page.inner_text("#w-events") == before
