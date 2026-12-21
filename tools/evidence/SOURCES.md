@@ -6,7 +6,7 @@ abstracts, personal measurements, affiliation details or licensed article
 figures are included. A bibliographic match establishes identity. It
 does not establish scientific validity or a treatment effect.
 
-## Scope on 2026-12-20
+## Scope on 2026-12-21
 
 This is a repository audit, not a systematic review of every paper on
 human physiology. We searched the tracked source, tests and documentation
@@ -16,23 +16,23 @@ and the general deposit can have different IDs. They are not independent
 cohorts. Names in prose, URLs with no persistent ID, text embedded in
 images and programmatically assembled identifiers can require manual review.
 
-The current snapshot has 227 records. There are 171 articles, 9 correction
-notices, 4 supplements, 33 datasets, 5 anatomical models, 3 preprints,
+The current snapshot has 231 records. There are 173 articles, 9 correction
+notices, 6 supplements, 33 datasets, 5 anatomical models, 3 preprints,
 one software release and one engineering standard. Survey files use the first collection year
 in the year field. The title identifies the covered period. DataCite
 years refer to the cited release, which can be much later than its article.
 
-- [Europe PMC](https://europepmc.org/RestfulWebService) supplied 174
+- [Europe PMC](https://europepmc.org/RestfulWebService) supplied 176
   MED records including the nine notices. We checked the titles, years,
-  PubMed IDs, PMC IDs and DOI associations. The feed contained 165
-  abstracts. We retrieved full text for at least 130 records and
+  PubMed IDs, PMC IDs and DOI associations. The feed contained 167
+  abstracts. We retrieved full text for at least 131 records and
   inspected relevant protocols, sections, tables, figures and supplements
   for the calculations. Availability of a text is not a claim that every
   line was reviewed. Some entries are contextual or were excluded from
   a comparison. Authors and journals are taken from the publication
   record. A notice can have no named author.
 - We used [Crossref](https://api.crossref.org/) for six additional
-  articles and four supplemental objects. The latter use the parent
+  articles and six supplemental objects. The latter use the parent
   publication's year, title and authors with the original supplement
   label. [DataCite](https://api.datacite.org/) identified 32 dataset,
   software, model and preprint records.
