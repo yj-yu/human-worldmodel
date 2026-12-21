@@ -65,9 +65,8 @@ const outlet = [
   [24.25, 896.15, -14.07],
   [-10.06, 889.31, -15.01],
 ];
-for (let passes = 1; passes <= 3; passes++) {
-  const row = U.template(passes),
-    f = row.faces;
+function checkTopology(row, passes) {
+  const f = row.faces;
   near(U.measure(row.xyz, f).volume, row.original.volume);
   assert.equal(f.length, 3 * 226 * 4 ** passes);
   const edges = new Set();
@@ -89,20 +88,29 @@ for (let passes = 1; passes <= 3; passes++) {
     );
   }
   for (const edge of edges) assert.ok(edges.has(edge.split(',').reverse().join(',')));
+}
+// Integrate each surface before moving on to the other one, then check
+// both integrals again after the contour and solid-angle calculations.
+function checkFilling(row, passes) {
+  const f = row.faces;
   let prior = 0;
   for (const ml of [0, 50, 100, 200, 338, 500, 620]) {
     const state = U.shape(row, ml);
     const shell = U.shell(row, state);
     const cavity = U.shell(row, state, true);
-    const outer = U.measure(shell, f);
+    const volume = Math.min(550, Math.max(40, ml));
+    const outer = U.measure(shell, f).volume;
+    near(outer, volume + 44.6);
     const inner = U.measure(cavity, f);
+    near(inner.volume, volume);
+    near(outer - inner.volume, 44.6);
     const line = U.calipers(row, state);
     const jet = U.jetOrigin(row, state);
     assert.ok(jet[0] < state.center[0] && jet[1] < state.center[1]);
     near(winding([jet[0], jet[1], jet[2] + 0.01], cavity, f), 1);
     near(winding([jet[0], jet[1], jet[2] - 0.01], cavity, f), 0);
-    near(inner.volume, Math.min(550, Math.max(40, ml)));
-    near(outer.volume - inner.volume, 44.6);
+    near(U.measure(shell, f).volume, outer);
+    near(U.measure(cavity, f).volume, inner.volume);
     assert.ok(line.length > prior);
     prior = line.length;
     near(line.length, Math.hypot(...line.front.map((v, i) => v - line.rear[i])));
@@ -117,6 +125,11 @@ for (let passes = 1; passes <= 3; passes++) {
       near(inner.si, 0.9425, 0.0001);
     }
   }
+}
+for (let passes = 1; passes <= 3; passes++) {
+  const row = U.template(passes);
+  checkTopology(row, passes);
+  checkFilling(row, passes);
 }
 assert.throws(() => U.shape(U.template(1), -1), /volume/);
 assert.throws(() => U.shape(U.template(1), NaN), /volume/);
