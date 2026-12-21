@@ -432,6 +432,32 @@ for (const mode of ['skin', 'sweat']) {
 }
 map.dispose();
 
+// Both columns use the same unposed skin coordinates. A calf stays
+// separate from a thigh and the knee is not a sampled location.
+require(path.join(assets, 'hwm_breaks_scene.js'));
+{
+  const legs = globalThis.HWMStudio.BreaksScene;
+  const stage = B.create(host, { skinOverlay: legs.overlay, software: true });
+  const ref = { focus: 2, tints: legs.tints(-0.5, 1) };
+  const pair = { focus: 2, tints: legs.tints(0.5, -1), reference: ref, levels: B.presets.surface };
+  const g = stage.draw({ ...view, yaw: Math.PI, pitch: 0 }, pair);
+  assert.notDeepEqual(left, pixels);
+  for (const sign of [-1, 1]) {
+    for (const [height, region] of [
+      [0.28, 1],
+      [0.48, -1],
+      [0.61, 0],
+      [1.28, -1],
+    ]) {
+      const [x, y] = g.project([sign * 0.09, height, 0]);
+      for (const dx of [0, g.width]) assert.equal(stage.pick(x + dx, y)?.region, region, sign + ' / ' + height);
+    }
+  }
+  stage.draw(view, { ...ref, reference: ref, levels: B.presets.surface });
+  assert.deepEqual(left, pixels);
+  stage.dispose();
+}
+
 // The contour plane is in reference coordinates. Validate closed loops
 // against a cube, open cuts against one triangle and nested hole picking.
 const cube = {

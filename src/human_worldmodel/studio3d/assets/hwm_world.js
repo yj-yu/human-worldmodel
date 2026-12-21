@@ -389,6 +389,7 @@
       ${k === 'glucose' ? btn('meal-walk', t('식후 걷기 실험에서 혈당 차이와 오차 보기', 'Compare walking trials and errors'), icon('meal', 16) + '<span>' + t('식후 걷기', 'After breakfast') + '</span><b>' + t('6가지 식사', '6 comparisons') + '</b>' + icon('right', 14), 'w-lv-open w-meal-link') : ''}
       ${['breaths', 'ventilation', 'tidal', 'oxygen'].includes(k) ? btn('lung-lab', t('폐의 호흡 운동을 3D로 보기 (B)', '3D lung movement (B)'), icon('lungs', 16) + '<span>' + t('폐와 호흡', 'Lung movement') + '</span><b>' + t('3D 확대', '3D view') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
       ${['hr', 'stroke', 'flow', 'o2Pulse'].includes(k) ? btn('lv-lab', t('좌심실의 박동을 3D로 보기 (H)', '3D ventricular beat (H)'), icon('pulse', 16) + '<span>' + t('좌심실 박동', 'Ventricular beat') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
+      ${['steps', 'stepRate', 'hr', 'sbp'].includes(k) ? btn('breaks-lab', t('보행 비교 · 피부와 심박 (Z)', 'Walking · Skin and pulse (Z)'), icon('walk', 16) + '<span>' + t('보행 비교', 'Walk comparison') + '</span><b>' + t('피부 온도 · 심박', 'Skin · HR') + '</b>' + icon('more', 14), 'w-lv-open w-roll-open') : ''}
       ${['steps', 'stepRate'].includes(k) ? btn('gait-lab', t('보행 주기와 근전도 (G)', 'Gait cycle and EMG (G)'), icon('walk', 16) + '<span>' + t('3D 보행 주기', '3D gait cycle') + '</span><b>' + t('근전도 · 관절각', 'EMG · angles') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['steps', 'stepRate'].includes(k) ? btn('run-lab', t('달리기 관절과 힘 (Q)', 'Running mechanics (Q)'), icon('run', 16) + '<span>' + t('달리기 예측', 'Running') + '</span><b>' + t('관절 · 반력', 'Angles · forces') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['steps', 'stepRate'].includes(k) ? btn('evidence', t('평지 걷기 실측과 오차', 'Level walking data and errors'), '<span>' + t('걸음 수 실측과 오차', 'Step data & errors') + '</span><b>CADENCE</b>' + icon('more', 14), 'w-bp-note') : ''}
@@ -1305,6 +1306,12 @@
       const text = useDemo ? st.l.examples[example][1] : $('prompt').value;
       const append = !useDemo && $('append').checked;
       if (!useDemo) {
+        const walking = S.BreaksWorld.request(text);
+        if (walking) {
+          if (updateTimer) compute(false, true);
+          message('');
+          return panels.open('breaks-lab', walking);
+        }
         const request = S.WorldSession.relative(text);
         if (
           (request.explicit || S.WorldSession.stopRequest(text)) &&
@@ -1760,6 +1767,7 @@
       mealPair = false,
       composition = false,
       sequence = false,
+      walking = false,
     }) {
       remember();
       Object.assign(st, {
@@ -1784,6 +1792,7 @@
       compute();
       if (composition || sequence) {
         command('sequence');
+        if (walking) play(false);
         setTime(tick);
       } else if (
         animateRun &&
@@ -1801,15 +1810,20 @@
                 '왼쪽은 선택한 행동, 오른쪽은 전체 일정입니다. 전신 수치는 별도로 계산합니다.',
                 'Selected actions left, full schedule right. Body values are simulated separately.',
               )
-            : mealPair
+            : walking
               ? t(
-                  '식사 비교 A와 B를 적용했습니다. 센서 학습 결과는 제외합니다.',
-                  'Applied meal schedules A and B. Sensor weights stay local.',
+                  '걷기 A와 B를 적용했습니다. 전신 심박은 별도로 계산합니다.',
+                  'Walks A and B applied. Body pulse is calculated separately.',
                 )
-              : t(
-                  'A 이전 일정 · B 바꾼 일정. 실행 취소로 되돌릴 수 있습니다.',
-                  'A original · B edited. Use Undo to restore.',
-                )),
+              : mealPair
+                ? t(
+                    '식사 비교 A와 B를 적용했습니다. 센서 학습 결과는 제외합니다.',
+                    'Applied meal schedules A and B. Sensor weights stay local.',
+                  )
+                : t(
+                    'A 이전 일정 · B 바꾼 일정. 실행 취소로 되돌릴 수 있습니다.',
+                    'A original · B edited. Use Undo to restore.',
+                  )),
       );
     }
     function applyPathway(patch, compare) {
@@ -2398,7 +2412,14 @@
       },
       diagnostics: () =>
         stage
-          ? { ...stage.info(), active: st.active, minute: st.minute, metric: st.metric, model: pack.info().state }
+          ? {
+              ...stage.info(),
+              active: st.active,
+              minute: st.minute,
+              metric: st.metric,
+              model: pack.info().state,
+              walking: panels?.walking(),
+            }
           : null,
     };
   }

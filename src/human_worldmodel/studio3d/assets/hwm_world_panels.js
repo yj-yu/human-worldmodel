@@ -727,6 +727,11 @@
         show(k, t('피부 지도 · 공개 측정', 'Skin map · Public study'), S.SurfaceMap.markup(l), '', true);
         dialog.classList.add('w-region-dialog');
         studyViewer = S.SurfaceMap.create(dialog, l);
+      } else if (k === 'breaks-lab') {
+        arg = null;
+        show(k, t('보행 비교 · 피부와 심박', 'Walking · Skin and pulse'), S.BreaksLab.markup(l), '', true);
+        dialog.classList.add('w-region-dialog', 'bk-dialog');
+        studyViewer = S.BreaksLab.create(dialog, st, data || {});
       } else if (k === 'fork') {
         const apply = t('두 몸으로 비교', 'Compare bodies');
         show(
@@ -943,7 +948,17 @@
 
     function command(k) {
       if (k === 'dismiss') close();
-      else if (active === 'meal-lab' && k === 'meal-apply') {
+      else if (active === 'breaks-lab' && k === 'breaks-apply') {
+        const patch = studyViewer.result();
+        if (patch) {
+          close();
+          a.applyFuture(patch);
+          $('surface').focus({ preventScroll: true });
+        }
+      } else if (active === 'breaks-lab' && k === 'breaks-csv') {
+        const text = studyViewer.csv();
+        if (text) save(new Blob([text], { type: 'text/csv;charset=utf-8' }), 'walking-responses.csv');
+      } else if (active === 'meal-lab' && k === 'meal-apply') {
         const patch = studyViewer.result();
         if (patch) {
           close();
@@ -1306,7 +1321,8 @@
         }
       }
     }
-    return { open, close, command, refresh, packChange, file, input, error };
+    const walking = () => (active === 'breaks-lab' ? studyViewer?.info() : null);
+    return { open, close, command, refresh, packChange, file, input, error, walking };
   }
   S.WorldPanels = Object.freeze({ create, csv });
 })(globalThis);

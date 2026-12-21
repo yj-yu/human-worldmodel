@@ -5760,3 +5760,79 @@ def test_paired_organs_keep_scale_and_sample_through_void_and_pose_changes(stage
     assert page.evaluate(diag + ".sequence.minute") == 95
     page.keyboard.press("c")
     assert not page.evaluate(diag + ".paired")
+
+
+def test_learned_walking_response_uses_elapsed_minutes_and_preserves_completed_walk(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    d = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def tap(k):
+        page.locator(f'[data-bk="{k}"]:visible').first.click()
+
+    def main(k):
+        page.locator(f'[data-w="{k}"]:visible').first.click()
+
+    initial = page.inner_text("#w-events")
+    page.fill("#w-prompt", "보행 비교 50분마다 시속 3.2km로 5분씩 걷기 vs 50분마다 시속 6km로 5분씩 걷기")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#bk-lab:visible")
+    page.wait_for_function(d + ".walking.scene.frames > 0")
+    lab = page.evaluate(d + ".walking")
+    assert lab["matched"] == [1, 2] and lab["at"] == 45 and lab["tick"] == 60
+    assert lab["change"] == pytest.approx(0.42008, abs=0.00001)
+    assert lab["scene"]["columns"] == 2 and not lab["scene"]["shaderErrors"]
+    assert page.locator("#bk-dots i").count() == 3
+    tap("pick-hr")
+    assert page.inner_text("#bk-network").strip() == "0.0"
+    assert "+5.43" in page.inner_text("#bk-legend")
+    tap("study")
+    assert "6.397" in page.inner_text("#bk-study")
+    tap("change")
+    assert page.evaluate(d + ".walking.change") < 0
+    page.select_option("#bk-method", "duration")
+    assert page.evaluate(d + ".walking.change") == 0
+    page.select_option("#bk-method", "light")
+    tap("raw")
+    tap("edit")
+    page.fill("#bk-text", "5분마다 10분 걷기")
+    tap("parse")
+    assert not page.evaluate(d + ".walking.valid")
+    assert page.is_disabled("[data-w=breaks-apply]") and page.is_disabled("[data-w=breaks-csv]")
+    tap("cancel")
+    page.fill('[data-lane="1"][data-i="1"][data-field="amount"]', "4.7")
+    assert page.locator("#bk-dots i").count() == 0
+    assert page.inner_text("#w-events") == initial
+    tap("trial")
+    with page.expect_download() as captured:
+        main("breaks-csv")
+    rows = list(csv.DictReader(io.StringIO(captured.value.path().read_text())))
+    assert len(rows) == 181
+    assert rows[60]["brno_b_minus_a_bpm"] == "0" and not rows[125]["brno_b_minus_a_bpm"]
+    assert float(rows[60]["b_minus_a_hr_bpm"]) == pytest.approx(0.861, abs=0.001)
+    page.set_viewport_size({"width": 320, "height": 620})
+    page.wait_for_selector(".bk-mobile:visible")
+    if page.locator(".bk-mobile").inner_text().startswith("편집"):
+        page.locator(".bk-mobile").click()
+    page.wait_for_function("""() => {
+      const panel = document.querySelector('#bk-lab');
+      return panel.dataset.panel === 'true' && panel.scrollWidth <= panel.clientWidth + 1;
+    }""")
+    tap("goto-1-1")
+    lab = page.evaluate(d + ".walking")
+    assert lab["tick"] == 103 and lab["scene"]["active"] == [3.2, 6]
+    assert lab["scene"]["camera"] == "legs"
+    page.set_viewport_size({"width": 1440, "height": 870})
+    main("breaks-apply")
+    page.wait_for_selector("#w-sequence:visible")
+    assert page.evaluate(d + ".minute") == 148 and page.evaluate(d + ".paired")
+    assert page.evaluate(d + ".walking") is None
+    assert "15분" in page.inner_text("#w-events")
+    main("undo")
+    assert page.inner_text("#w-events") == initial

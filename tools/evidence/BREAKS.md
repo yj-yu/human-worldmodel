@@ -1,6 +1,6 @@
 # When a walking log hides the pace
 
-[Analysis plan committed before fitting](https://github.com/yj-yu/human-worldmodel/blob/7769548d4e93524698f1f6c5149cff3414a9a3e9/tools/evidence/BREAKS_PROTOCOL.md) · [All estimates](breaks_results.json) · [Model](breaks_model.py) · [Independent calculation](breaks_check.py) · [Training plan in Korean](../../docs/35-training-plan.md)
+[3D comparison in Korean](../../docs/40-walking-response.md) · [Analysis plan committed before fitting](https://github.com/yj-yu/human-worldmodel/blob/7769548d4e93524698f1f6c5149cff3414a9a3e9/tools/evidence/BREAKS_PROTOCOL.md) · [All estimates](breaks_results.json) · [Model](breaks_model.py) · [Independent calculation](breaks_check.py) · [Training plan in Korean](../../docs/35-training-plan.md)
 
 A 3.2 km/h walk and a 6.0 km/h walk produce exactly the same inputs to our [paired glucose and pulse model](ROLLOUT.md) if their timing is the same. Its training diaries encode the fraction of the five-minute interval spent walking. A larger recurrent state cannot recover a future speed missing from those inputs.
 
@@ -77,7 +77,10 @@ curl --fail --location https://ndownloader.figshare.com/files/65694513 --output 
 python tools/evidence/breaks_study.py "$work/visits.xlsx" --check
 python tools/evidence/breaks_check.py "$work/visits.xlsx"
 python tools/evidence/breaks_figure.py --check
-pytest -q tests/test_breaks.py
+python tools/evidence/breaks_assets.py --check
+pytest -q tests/test_breaks.py tests/test_breaks_assets.py
 ```
+
+The [offline export](breaks_assets.py) keeps the 21-person coefficients, arm means and validation summaries. Only speed drives the new state. The exported script reproduces a direct convolution for six signals, four choices of training data and both targets on arbitrary unseen timings. The optional trial markers require two distinct matching walking plans and no shared exercise within the window. They do not certify a match to each visitor's other exposures or preceding state. In the demo the separate whole-body line uses the current profile and minute-end pulse. The reference above uses the frozen profile and a closing five-minute window.
 
 Use `--write` in place of the first `--check` to regenerate the full record. It includes absolute arm errors, all three contrasts, mean predictions and errors by time, all variants, coefficients and frozen code hashes. [A second calculation](breaks_check.py) uses elapsed time since each completed bout, augmented least squares and resampled indices. It reproduced 236 summary numbers including all primary refit limits within 5 × 10⁻⁹. It shares the workbook loader. Tests perturb omitted-person outcomes and all moderate-speed outcomes and check causality on arbitrary schedules.

@@ -333,7 +333,7 @@
       gl_Position=vec4((q.xy+uFrame.xy)*uFrame.zw,-q.z,1.);
     }
 `;
-  const fs =
+  const fs = (registerHeight) =>
     '#version 300 es\n' +
     String.raw`
     precision highp float;
@@ -578,6 +578,9 @@
       float z=floor(clamp(.5+.50*viewDepth,.00393,1.)*65535.);
       albedo=vec4(max(lit,vec3(.018,.025,.032)),floor(z/256.)/255.);
       metadata=vec4(mod(part,256.)/255.,floor(part/256.)/255.,kind==8.?fibre.x:kind==1.?edge:((kind==9.||kind==10.)?1.:0.),mod(z,256.)/255.);
+      // A regional study can reuse the skin-only picking attachment for
+      // height in the reference mesh. Articulation never changes local.
+      ${registerHeight ? 'metadata.rg=vec2(abs(local.x)<.194 ? clamp(local.y,0.,1.) : 1.,kind==1.?0.:1.);' : ''}
     }
 `;
   const quad =
@@ -905,15 +908,16 @@
     // The home view stays on the static shader until the first walk.
     // Compile just the requested variant. Both use the same geometry,
     // ID attachments, camera, compositing and hit testing.
+    const fragment = fs(overlay?.registerHeight);
     let stationary, walking;
     let attachBase,
       attachRun,
       attachRide,
       mode = 0;
     function programForPose(animated, next) {
-      if (!animated) return (stationary ??= material(gl, vs(), fs));
+      if (!animated) return (stationary ??= material(gl, vs(), fragment));
       if (!walking) {
-        walking = material(gl, vs(rig), fs);
+        walking = material(gl, vs(rig), fragment);
         for (const [i, vao] of vaos.entries()) {
           gl.bindVertexArray(vao);
           const attach = rig.attributes(gl, layers[i], buffers);
@@ -1602,6 +1606,13 @@
           animated ? 0 : s.air,
           s.plane,
         );
+        if (overlay?.registerHeight) {
+          const bind = layers[i].vertices;
+          // The fourth interpolant is the undeformed height here. The
+          // software overlay derives silhouettes from the depth buffer.
+          for (let k = 0, j = 6; k < bind.length; k += 12, j += 8)
+            scratch[j] = Math.abs(bind[k]) < 0.194 ? Math.min(1, bind[k + 1]) : 1;
+        }
         rasterize(layers[i], scratch, w, h, buffers[i]);
       }
       if (animated && s.pose.props) {
