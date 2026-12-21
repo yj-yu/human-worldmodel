@@ -1,0 +1,120 @@
+{
+  "plan": "3063efffc9d7cde05ca04d18f5d58edbb4d41387",
+  "base": "e0168d7c928e8c64b10d7a0d537e78d8d6e829871a762359ebc8296be73e30af",
+  "seeds": [
+    1701,
+    2903
+  ],
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "train_people": 56,
+  "train_windows": 22006,
+  "fits": {
+    "g5p120": {
+      "glucose_bins": 1,
+      "pulse_bins": 24,
+      "sha256": [
+        "950cd9c3ab0b48edb11a0b28eaa804b70d7b816656920b4300fc62a14f28ecb5",
+        "67a480268bba132592ba954828bc57119a0abd2589db97a0dbb47e4b94755ce1",
+        "2e606cfcf1db93cbaaec7c26d8ead9c4f736b79dde3812456dc834e5bc079fa9",
+        "064e7067b56a6fbe4a00920e9dda025af4827ca1ef31086ba8de3bf3d336e12e",
+        "dfd7d0dfc759c53e2a3acd3e4b13402f1146c571a7cf21f855dc0eea7a7c2613",
+        "61a165d0c1d3d5d9513304f5648409d473e328dbc79f6a8606040720299b7279",
+        "a47292c382fd3ab7028938314505177c149b20bf796452fd63e99c576ce158b5",
+        "2dc2d356b527826a4fdcc5cb615ac8bfbdcac9e6601187278adeb75e936e327c"
+      ]
+    },
+    "g15p120": {
+      "glucose_bins": 3,
+      "pulse_bins": 24,
+      "sha256": [
+        "296bdac6a954c4723e2c6dcc2c8d4c3afefb90c21ced40357a350b39c628ebf6",
+        "bf672664237b7d6b6a97f8d238483dadd6fdbab12f788a97b58f1999edbe7d89",
+        "72c2e3d85d7774184c134f35b1f2942393835eca6622c44db5bae769ce74b09e",
+        "6b24805351b8ff47eab3fc0bea13e7fee67356ff43872d3f8869df1fbb60fdb3",
+        "355af2cf23a671c31a0c1e4b4a27ea5e2ed95ba7fa73e72c6272e76c5c66dfc1",
+        "61d68d9c011d1f7224f4392efef231047772ba2b266f1625fe8426d911c0000d",
+        "6c10f024120b4236f3113d718cf4d94bea7b9bbfe543866e0b83aa50edac02f2",
+        "b0b9d926f75c69411609a8d8e1b97a09f74e30b9cb6539a4632482225236e079"
+      ]
+    },
+    "g30p120": {
+      "glucose_bins": 6,
+      "pulse_bins": 24,
+      "sha256": [
+        "95ff65d93d58f88612f1443d0189cf8ab39c992da6d0b82393efd50eb28ddab4",
+        "759f79cb6e37eb567901e0609730e57537af1ea36bfa96c852604611d8e12e7d",
+        "5825c1a177b0c07daf0e010539a4fea6b2f5275bed1b7620e6c734b8ae320a1f",
+        "46613306f940569b176a2d93ff4f4ac43a1fe2ce936c07c64a8db93b042b17ae",
+        "2228d4eec26f1b0cb3cc56e40db86f06570a6e30f01847ff658c6be0df728d6d",
+        "69028606fd2159ebc49d74dfaed5e4b86eca98a09511634d99ce6b68e8effa30",
+        "3a5966c67bfe11d0875eefa8de41b4c3112895259639e6a58e48ab5225217e79",
+        "1d1aba0d62fe2693aa4d6d39c09d2ecc8d398603a1384dcf59ee97e190834f93"
+      ]
+    },
+    "g60p120": {
+      "glucose_bins": 12,
+      "pulse_bins": 24,
+      "sha256": [
+        "fe5ed0bc62e11922997ce78377304bc9403be7dc2a4b33155b8bac423e442aa5",
+        "1c6694c7e6628b41e906583187a015fb8c5c3bafe852a20fe3d44de5802d18b2",
+        "a5c885b1f94d04c5318c96fc8750343a66080f337c4a256b248bba629fd92d1a",
+        "f9efdfa459b2fb97ef2e7b8a59fe8f9efe79f49b06bdc0bc831186fdb7c5dda4",
+        "063175aea751a2e4bdf7130aa66d9b7244a6940e488294323242149d3107398d",
+        "98d2ac86edf9b278a0b552957e3f7acb8973fbca4d9b38f59229f28dd4a2a597",
+        "9420861a5aaf72faf3e22d67b4872ffc1dae0ddaa3161932b255c9bc23368b58",
+        "7139f88d5a1fd0cda7a4b066a80ef98a21c29d468d485bd5d0e1371064a6cabc"
+      ]
+    },
+    "g120p5": {
+      "glucose_bins": 24,
+      "pulse_bins": 1,
+      "sha256": [
+        "6e2edce713009b16b743f1afdb66e73b3f91353b45a96416b9e4a6e84154f802",
+        "dcefd3178798f2e2c283e9af13f602e1eecb3e1c0d4c6ccd47e39db01ffc84da",
+        "dc70dd71f9c86d8214381ea4c146e3d086276c6da8c6fc500dda3baf1fca1cba",
+        "a306f14c8c7737483474c1b85148e2f9ddc5d9438d9b5ed77c18d7503b3fba6d",
+        "17bdd6241a56f9427ea20d86a4c0c78e5857fdcd095146ff6eef1d89b569e272",
+        "b06a216cc3e06a148c540173b67deee08eb32dbc6bff467e609cd854f2fdaeea",
+        "26f28c67f775d803c2a2b9ab8eeee8c0f17eea7361d65c4cf8738c2e70c84ebe",
+        "68f2f5b914f9dafcf580b87c5ccf2d19fced7b5cac1b52f3bc44b8a056e9b7d1"
+      ]
+    },
+    "g5p5": {
+      "glucose_bins": 1,
+      "pulse_bins": 1,
+      "sha256": [
+        "c9c19bc182262a337a0e0a46f1461d6fbd4fca3f86b79b48702d4577159a2d81",
+        "7433a135d23903a428cf60995f7029cd2838d74ac5d6d2b6cfcff9c93642e1d6",
+        "608cde404c7622b759105c204e0bc02ede4a1b822126d079af74116148a3058a",
+        "89fc3d8bec8c6e04dfbde68d140b6481f9889582a02e16af1da5a1e639adf928",
+        "9573c4c9ae1883198ddab299ca4791880bccfeb53731aef728c59659b7dfdfc7",
+        "00119f20195d4e1705c36b3afd0eeedc665543f264859e50759f3f87cc1b9dbf",
+        "074168afbf49b6c77d205f2e3bc528cf6c0c9496d9e5169bd495b80b7aa7c834",
+        "4dd47745029b6072d6f6c3d99c298496aad0100fcca0e238c533cf47d19b4d0b"
+      ]
+    },
+    "g120p120": {
+      "glucose_bins": 24,
+      "pulse_bins": 24,
+      "sha256": [
+        "4ba8b98e83438f0dad7fbf33877b000542dda4c7a50be279c4e7c6df472b225e",
+        "e57dcaea041442e698d4144e9be42a6a038d11cbe75d7e760c6b779167686367",
+        "556c8540b8a5b46568a4c07bab4c1bb9d9389c35f93fc0d40d275fe9572e4d14",
+        "130723e1fc24f109629bb242889fc927e73bf99509483b34b57965da8292e8b4",
+        "46293851327c7db653745576521abbc9e181239d9583b63a6a2f07e695fa2b4b",
+        "f9d4a7a968a8b839701559532140da210139f28892aa99f70e3bec08bce4fdaa",
+        "973cf40a0fa84306f6aa4dbf8993800aabadb79ac23fd797c513e272b453c0c2",
+        "e0168d7c928e8c64b10d7a0d537e78d8d6e829871a762359ebc8296be73e30af"
+      ]
+    }
+  }
+}

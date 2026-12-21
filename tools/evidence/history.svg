@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="822" viewBox="0 0 1180 822" role="img" aria-labelledby="histTitle histDesc">
+<title id="histTitle">Two hours of glucose versus the final reading</title>
+<desc id="histDesc">At 60 minutes, the full model scores much better than when the same weights receive just the final glucose. The difference is smaller when training each model on the available history. Substituting earlier matched paths has different results across cohorts.</desc>
+<rect width="1180" height="822" rx="16" fill="#f9fbfd"/><g font-family="DejaVu Sans, sans-serif">
+<text x="38.00" y="50" font-size="31" fill="#142d41" font-weight="700" text-anchor="start">How much does the earlier glucose trajectory help?</text>
+<text x="38.00" y="85" font-size="17" fill="#52697c" font-weight="400" text-anchor="start">Full history minus reference  /  60-minute glucose MAE in mg/dL  /  all pulse readings kept  /  future logs hidden</text>
+<path d="M38.00 107L1142.00 107" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="38.00" y="142" font-size="17" fill="#52697c" font-weight="700" text-anchor="start">Reference</text>
+<text x="302.00" y="142" font-size="17" fill="#52697c" font-weight="700" text-anchor="start">Study</text>
+<text x="404.00" y="142" font-size="15" fill="#007267" font-weight="700" text-anchor="start">Full history better</text>
+<text x="898.00" y="142" font-size="15" fill="#ac4612" font-weight="700" text-anchor="end">Worse</text>
+<text x="939.00" y="142" font-size="16" fill="#52697c" font-weight="700" text-anchor="start">Change [95% limits]</text>
+<path d="M405.00 164L405.00 618" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="405.00" y="644" font-size="15" fill="#52697c" font-weight="400" text-anchor="middle">−4</text>
+<path d="M503.00 164L503.00 618" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="503.00" y="644" font-size="15" fill="#52697c" font-weight="400" text-anchor="middle">−3</text>
+<path d="M601.00 164L601.00 618" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="601.00" y="644" font-size="15" fill="#52697c" font-weight="400" text-anchor="middle">−2</text>
+<path d="M699.00 164L699.00 618" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="699.00" y="644" font-size="15" fill="#52697c" font-weight="400" text-anchor="middle">−1</text>
+<path d="M797.00 164L797.00 618" fill="none" stroke="#52697c" stroke-width="1.4"/>
+<text x="797.00" y="644" font-size="15" fill="#52697c" font-weight="400" text-anchor="middle">0</text>
+<path d="M895.00 164L895.00 618" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="895.00" y="644" font-size="15" fill="#52697c" font-weight="400" text-anchor="middle">1</text>
+<text x="38.00" y="213" font-size="18" fill="#142d41" font-weight="700" text-anchor="start">Last reading only</text>
+<text x="38.00" y="241" font-size="16" fill="#52697c" font-weight="400" text-anchor="start">Refitted from scratch</text>
+<text x="302.00" y="206" font-size="16" fill="#52697c" font-weight="700" text-anchor="start">Brno</text>
+<text x="939.00" y="206" font-size="16" fill="#52697c" font-weight="400" text-anchor="start">−0.78 [−0.95, −0.62]</text>
+<path d="M703.81 200L736.24 200" fill="none" stroke="#52697c" stroke-width="3"/>
+<path d="M703.81 195L703.81 205" fill="none" stroke="#52697c" stroke-width="2"/>
+<path d="M736.24 195L736.24 205" fill="none" stroke="#52697c" stroke-width="2"/>
+<circle cx="720.25" cy="200" r="6" stroke="#52697c" stroke-width="3" fill="#fff"/>
+<text x="302.00" y="248" font-size="16" fill="#007267" font-weight="700" text-anchor="start">Duke</text>
+<text x="939.00" y="248" font-size="16" fill="#007267" font-weight="700" text-anchor="start">−0.25 [−0.61, +0.08]</text>
+<path d="M736.81 242L804.62 242" fill="none" stroke="#007267" stroke-width="3"/>
+<path d="M736.81 237L736.81 247" fill="none" stroke="#007267" stroke-width="2"/>
+<path d="M804.62 237L804.62 247" fill="none" stroke="#007267" stroke-width="2"/>
+<path d="M772.32 232l10 10 -10 10 -10 -10Z" fill="#007267"/>
+<path d="M38.00 279L1142.00 279" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="38.00" y="327" font-size="18" fill="#142d41" font-weight="700" text-anchor="start">Last reading only</text>
+<text x="38.00" y="355" font-size="16" fill="#52697c" font-weight="400" text-anchor="start">Masked only at test</text>
+<text x="302.00" y="320" font-size="16" fill="#52697c" font-weight="700" text-anchor="start">Brno</text>
+<text x="939.00" y="320" font-size="16" fill="#52697c" font-weight="400" text-anchor="start">−1.97 [−2.45, −1.50]</text>
+<path d="M556.82 314L649.63 314" fill="none" stroke="#52697c" stroke-width="3"/>
+<path d="M556.82 309L556.82 319" fill="none" stroke="#52697c" stroke-width="2"/>
+<path d="M649.63 309L649.63 319" fill="none" stroke="#52697c" stroke-width="2"/>
+<circle cx="604.01" cy="314" r="6" stroke="#52697c" stroke-width="3" fill="#fff"/>
+<text x="302.00" y="362" font-size="16" fill="#007267" font-weight="700" text-anchor="start">Duke</text>
+<text x="939.00" y="362" font-size="16" fill="#007267" font-weight="400" text-anchor="start">−2.53 [−3.69, −1.49]</text>
+<path d="M435.46 356L651.01 356" fill="none" stroke="#007267" stroke-width="3"/>
+<path d="M435.46 351L435.46 361" fill="none" stroke="#007267" stroke-width="2"/>
+<path d="M651.01 351L651.01 361" fill="none" stroke="#007267" stroke-width="2"/>
+<circle cx="548.71" cy="356" r="6" stroke="#007267" stroke-width="3" fill="#fff"/>
+<path d="M38.00 393L1142.00 393" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="38.00" y="441" font-size="18" fill="#142d41" font-weight="700" text-anchor="start">Another occasion</text>
+<text x="38.00" y="469" font-size="16" fill="#52697c" font-weight="400" text-anchor="start">Similar final glucose</text>
+<text x="302.00" y="434" font-size="16" fill="#52697c" font-weight="700" text-anchor="start">Brno</text>
+<text x="939.00" y="434" font-size="16" fill="#52697c" font-weight="400" text-anchor="start">−0.90 [−1.08, −0.72]</text>
+<path d="M691.09 428L726.21 428" fill="none" stroke="#52697c" stroke-width="3"/>
+<path d="M691.09 423L691.09 433" fill="none" stroke="#52697c" stroke-width="2"/>
+<path d="M726.21 423L726.21 433" fill="none" stroke="#52697c" stroke-width="2"/>
+<circle cx="708.62" cy="428" r="6" stroke="#52697c" stroke-width="3" fill="#fff"/>
+<text x="302.00" y="476" font-size="16" fill="#007267" font-weight="700" text-anchor="start">Duke</text>
+<text x="939.00" y="476" font-size="16" fill="#007267" font-weight="400" text-anchor="start">+0.04 [−0.24, +0.30]</text>
+<path d="M773.00 470L826.47 470" fill="none" stroke="#007267" stroke-width="3"/>
+<path d="M773.00 465L773.00 475" fill="none" stroke="#007267" stroke-width="2"/>
+<path d="M826.47 465L826.47 475" fill="none" stroke="#007267" stroke-width="2"/>
+<circle cx="800.86" cy="470" r="6" stroke="#007267" stroke-width="3" fill="#fff"/>
+<path d="M38.00 507L1142.00 507" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="38.00" y="555" font-size="18" fill="#142d41" font-weight="700" text-anchor="start">Another occasion</text>
+<text x="38.00" y="583" font-size="16" fill="#52697c" font-weight="400" text-anchor="start">Exact final glucose</text>
+<text x="302.00" y="548" font-size="16" fill="#52697c" font-weight="700" text-anchor="start">Brno</text>
+<text x="939.00" y="548" font-size="16" fill="#52697c" font-weight="400" text-anchor="start">−0.84 [−1.04, −0.63]</text>
+<path d="M694.82 542L735.13 542" fill="none" stroke="#52697c" stroke-width="3"/>
+<path d="M694.82 537L694.82 547" fill="none" stroke="#52697c" stroke-width="2"/>
+<path d="M735.13 537L735.13 547" fill="none" stroke="#52697c" stroke-width="2"/>
+<circle cx="714.48" cy="542" r="6" stroke="#52697c" stroke-width="3" fill="#fff"/>
+<text x="302.00" y="590" font-size="16" fill="#007267" font-weight="700" text-anchor="start">Duke</text>
+<text x="939.00" y="590" font-size="16" fill="#007267" font-weight="400" text-anchor="start">+0.09 [−0.24, +0.45]</text>
+<path d="M773.51 584L840.96 584" fill="none" stroke="#007267" stroke-width="3"/>
+<path d="M773.51 579L773.51 589" fill="none" stroke="#007267" stroke-width="2"/>
+<path d="M840.96 579L840.96 589" fill="none" stroke="#007267" stroke-width="2"/>
+<circle cx="805.77" cy="584" r="6" stroke="#007267" stroke-width="3" fill="#fff"/>
+<path d="M38.00 670L1142.00 670" fill="none" stroke="#dbe5ec" stroke-width="1"/>
+<text x="38.00" y="706" font-size="17" fill="#007267" font-weight="700" text-anchor="start">◆  Primary comparison</text>
+<text x="285.00" y="706" font-size="16" fill="#52697c" font-weight="400" text-anchor="start">Each person contributes equally. Intervals resample people, holding model weights fixed.</text>
+<text x="38.00" y="757" font-size="16" fill="#142d41" font-weight="700" text-anchor="start">Eligible origins</text>
+<text x="38.00" y="785" font-size="16" fill="#52697c" font-weight="400" text-anchor="start">Brno 22,006   /   Duke 3,795</text>
+<text x="415.00" y="757" font-size="16" fill="#142d41" font-weight="700" text-anchor="start">Similar final glucose</text>
+<text x="415.00" y="785" font-size="16" fill="#52697c" font-weight="400" text-anchor="start">Brno 11,854   /   Duke 2,035</text>
+<text x="792.00" y="757" font-size="16" fill="#142d41" font-weight="700" text-anchor="start">Exact final glucose</text>
+<text x="792.00" y="785" font-size="16" fill="#52697c" font-weight="400" text-anchor="start">Brno 8,165   /   Duke 948</text>
+</g></svg>

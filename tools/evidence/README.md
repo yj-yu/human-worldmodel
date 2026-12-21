@@ -10,6 +10,8 @@ The study comparisons are **descriptive engineering checks**. There was no regis
 
 [Learning delayed meal features](DELAY.md) combines sensor history with unfinished meals, tests against the original and a matched-size control, then exchanges the future meals of two histories. The 422 Duke meal windows showed no clear gain over the original forecast.
 
+[Does the earlier trajectory help?](HISTORY.md) refits the predictor for different lengths of history and replaces earlier glucose paths with other paths reaching the same current reading. The 60-minute Duke error gap was 2.53 mg/dL after masking only at evaluation and 0.25 with retraining.
+
 [Chronological sensor learning](REPLAY.md) updates personal errors on arrival. [Testing proposed schedules](PROPOSALS.md) compares history with a repeated day and a learned weight. Automatic repetition raised mean error in both sources.
 
 [Level walking](WALKING.md) covers observed cadence, indirect calorimetry, age transfer, independent force plate timings and data access.
