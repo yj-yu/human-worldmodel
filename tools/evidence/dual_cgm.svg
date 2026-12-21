@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="726" viewBox="0 0 1160 726" role="img" aria-labelledby="dcHead dcDesc">
+<title id="dcHead">Can a learned breakfast difference survive a sensor switch?</title>
+<desc id="dcDesc">For 32 people, copying earlier sensor curves reduced the error of each meal but increased error of the contrast. Partial retention had little effect on the contrast.</desc>
+<rect width="1160" height="726" rx="16" fill="#f9fbfd"/><g font-family="DejaVu Sans, sans-serif">
+<text x="36.0" y="47" font-size="29" font-weight="700" text-anchor="start" fill="#142d41">Copying helped predict one meal but hurt the comparison</text>
+<text x="36.0" y="81" font-size="17" font-weight="400" text-anchor="start" fill="#52697c">CGMacros   /   32 people   /   90 repeated breakfast pairs   /   Equal weight per person</text>
+<path d="M36.0 106L1124.0 106" fill="none" stroke-width="1" stroke="#dbe5ec"/>
+<text x="36.0" y="141" font-size="20" font-weight="700" text-anchor="start" fill="#142d41">Change in MAE relative to the group mean   (mg/dL)</text>
+<text x="1124.0" y="140" font-size="16" font-weight="600" text-anchor="end" fill="#007267">Lower favors personal history</text>
+<text x="36.0" y="185" font-size="15" font-weight="700" text-anchor="start" fill="#52697c">Update</text>
+<text x="162.0" y="185" font-size="15" font-weight="700" text-anchor="start" fill="#52697c">Sensor¹</text>
+<text x="1119.0" y="185" font-size="15" font-weight="700" text-anchor="end" fill="#52697c">Change     [95% interval]</text>
+<path d="M308.6 199L308.6 573" fill="none" stroke-width="1" stroke="#dbe5ec"/>
+<text x="308.6" y="185" font-size="15" font-weight="400" text-anchor="middle" fill="#52697c">−20</text>
+<path d="M391.6 199L391.6 573" fill="none" stroke-width="1" stroke="#dbe5ec"/>
+<text x="391.6" y="185" font-size="15" font-weight="400" text-anchor="middle" fill="#52697c">−15</text>
+<path d="M474.6 199L474.6 573" fill="none" stroke-width="1" stroke="#dbe5ec"/>
+<text x="474.6" y="185" font-size="15" font-weight="400" text-anchor="middle" fill="#52697c">−10</text>
+<path d="M557.6 199L557.6 573" fill="none" stroke-width="1" stroke="#dbe5ec"/>
+<text x="557.6" y="185" font-size="15" font-weight="400" text-anchor="middle" fill="#52697c">−5</text>
+<path d="M640.6 199L640.6 573" fill="none" stroke-width="1.7" stroke="#52697c"/>
+<text x="640.6" y="185" font-size="15" font-weight="600" text-anchor="middle" fill="#142d41">0</text>
+<path d="M723.6 199L723.6 573" fill="none" stroke-width="1" stroke="#dbe5ec"/>
+<text x="723.6" y="185" font-size="15" font-weight="400" text-anchor="middle" fill="#52697c">5</text>
+<path d="M806.6 199L806.6 573" fill="none" stroke-width="1" stroke="#dbe5ec"/>
+<text x="806.6" y="185" font-size="15" font-weight="400" text-anchor="middle" fill="#52697c">10</text>
+<text x="36.0" y="223" font-size="18" font-weight="700" text-anchor="start" fill="#142d41">Each meal</text>
+<text x="36.0" y="261" font-size="16" font-weight="400" text-anchor="start" fill="#142d41">Copy</text>
+<text x="162.0" y="261" font-size="16" font-weight="400" text-anchor="start" fill="#142d41">Same</text>
+<path d="M314.9 256L509.3 256" fill="none" stroke-width="2.7" stroke="#007267"/>
+<path d="M314.9 251L314.9 261" fill="none" stroke-width="2" stroke="#007267"/>
+<path d="M509.3 251L509.3 261" fill="none" stroke-width="2" stroke="#007267"/>
+<circle cx="415.6" cy="256" r="6.3" fill="white" stroke="#007267" stroke-width="3"/>
+<text x="908.0" y="261" font-size="16" font-weight="700" text-anchor="end" fill="#007267">−13.56</text>
+<text x="1119.0" y="261" font-size="15" font-weight="400" text-anchor="end" fill="#142d41">[ −19.62,  −7.91 ]</text>
+<text x="36.0" y="296" font-size="16" font-weight="400" text-anchor="start" fill="#142d41">Copy</text>
+<text x="162.0" y="296" font-size="16" font-weight="400" text-anchor="start" fill="#142d41">Switched</text>
+<path d="M398.3 291L589.4 291" fill="none" stroke-width="2.7" stroke="#007267"/>
+<path d="M398.3 286L398.3 296" fill="none" stroke-width="2" stroke="#007267"/>
+<path d="M589.4 286L589.4 296" fill="none" stroke-width="2" stroke="#007267"/>
+<path d="M497.2 283l8 8 -8 8 -8 -8Z" fill="#007267"/>
+<text x="908.0" y="296" font-size="16" font-weight="700" text-anchor="end" fill="#007267">−8.64</text>
+<text x="1119.0" y="296" font-size="15" font-weight="400" text-anchor="end" fill="#142d41">[ −14.60,  −3.08 ]</text>
+<text x="36.0" y="331" font-size="16" font-weight="400" text-anchor="start" fill="#142d41">Keep 23%</text>
+<text x="162.0" y="331" font-size="16" font-weight="400" text-anchor="start" fill="#142d41">Same</text>
+<path d="M513.8 326L565.4 326" fill="none" stroke-width="2.7" stroke="#007267"/>
+<path d="M513.8 321L513.8 331" fill="none" stroke-width="2" stroke="#007267"/>
+<path d="M565.4 321L565.4 331" fill="none" stroke-width="2" stroke="#007267"/>
+<circle cx="540.6" cy="326" r="6.3" fill="white" stroke="#007267" stroke-width="3"/>
+<text x="908.0" y="331" font-size="16" font-weight="700" text-anchor="end" fill="#007267">−6.02</text>
+<text x="1119.0" y="331" font-size="15" font-weight="400" text-anchor="end" fill="#142d41">[ −7.64,  −4.53 ]</text>
+<text x="36.0" y="366" font-size="16" font-weight="400" text-anchor="start" fill="#142d41">Keep 23%</text>
+<text x="162.0" y="366" font-size="16" font-weight="400" text-anchor="start" fill="#142d41">Switched</text>
+<path d="M524.6 361L578.8 361" fill="none" stroke-width="2.7" stroke="#007267"/>
+<path d="M524.6 356L524.6 366" fill="none" stroke-width="2" stroke="#007267"/>
+<path d="M578.8 356L578.8 366" fill="none" stroke-width="2" stroke="#007267"/>
+<path d="M553.2 353l8 8 -8 8 -8 -8Z" fill="#007267"/>
+<text x="908.0" y="366" font-size="16" font-weight="700" text-anchor="end" fill="#007267">−5.26</text>
+<text x="1119.0" y="366" font-size="15" font-weight="400" text-anchor="end" fill="#142d41">[ −6.99,  −3.72 ]</text>
+<path d="M36.0 392L1124.0 392" fill="none" stroke-width="1" stroke="#dbe5ec"/>
+<text x="36.0" y="420" font-size="18" font-weight="700" text-anchor="start" fill="#142d41">Alternative minus reference</text>
+<text x="36.0" y="458" font-size="16" font-weight="400" text-anchor="start" fill="#142d41">Copy</text>
+<text x="162.0" y="458" font-size="16" font-weight="400" text-anchor="start" fill="#142d41">Same</text>
+<path d="M643.2 453L799.3 453" fill="none" stroke-width="2.7" stroke="#ac4612"/>
+<path d="M643.2 448L643.2 458" fill="none" stroke-width="2" stroke="#ac4612"/>
+<path d="M799.3 448L799.3 458" fill="none" stroke-width="2" stroke="#ac4612"/>
+<circle cx="718.9" cy="453" r="6.3" fill="white" stroke="#ac4612" stroke-width="3"/>
+<text x="908.0" y="458" font-size="16" font-weight="700" text-anchor="end" fill="#ac4612">+4.72</text>
+<text x="1119.0" y="458" font-size="15" font-weight="400" text-anchor="end" fill="#142d41">[ +0.16,  +9.56 ]</text>
+<text x="36.0" y="493" font-size="16" font-weight="400" text-anchor="start" fill="#142d41">Copy</text>
+<text x="162.0" y="493" font-size="16" font-weight="400" text-anchor="start" fill="#142d41">Switched</text>
+<path d="M660.5 488L818.5 488" fill="none" stroke-width="2.7" stroke="#ac4612"/>
+<path d="M660.5 483L660.5 493" fill="none" stroke-width="2" stroke="#ac4612"/>
+<path d="M818.5 483L818.5 493" fill="none" stroke-width="2" stroke="#ac4612"/>
+<path d="M737.9 480l8 8 -8 8 -8 -8Z" fill="#ac4612"/>
+<text x="908.0" y="493" font-size="16" font-weight="700" text-anchor="end" fill="#ac4612">+5.86</text>
+<text x="1119.0" y="493" font-size="15" font-weight="400" text-anchor="end" fill="#142d41">[ +1.20,  +10.72 ]</text>
+<text x="36.0" y="528" font-size="16" font-weight="400" text-anchor="start" fill="#142d41">Keep 23%</text>
+<text x="162.0" y="528" font-size="16" font-weight="400" text-anchor="start" fill="#142d41">Same</text>
+<path d="M615.5 523L653.9 523" fill="none" stroke-width="2.7" stroke="#7550ae"/>
+<path d="M615.5 518L615.5 528" fill="none" stroke-width="2" stroke="#7550ae"/>
+<path d="M653.9 518L653.9 528" fill="none" stroke-width="2" stroke="#7550ae"/>
+<circle cx="634.2" cy="523" r="6.3" fill="white" stroke="#7550ae" stroke-width="3"/>
+<text x="908.0" y="528" font-size="16" font-weight="700" text-anchor="end" fill="#7550ae">−0.39</text>
+<text x="1119.0" y="528" font-size="15" font-weight="400" text-anchor="end" fill="#142d41">[ −1.51,  +0.80 ]</text>
+<text x="36.0" y="563" font-size="16" font-weight="700" text-anchor="start" fill="#142d41">Keep 23%</text>
+<text x="162.0" y="563" font-size="16" font-weight="700" text-anchor="start" fill="#142d41">Switched</text>
+<path d="M621.6 558L659.8 558" fill="none" stroke-width="2.7" stroke="#7550ae"/>
+<path d="M621.6 553L621.6 563" fill="none" stroke-width="2" stroke="#7550ae"/>
+<path d="M659.8 553L659.8 563" fill="none" stroke-width="2" stroke="#7550ae"/>
+<path d="M640.5 550l8 8 -8 8 -8 -8Z" fill="#7550ae"/>
+<text x="908.0" y="563" font-size="16" font-weight="700" text-anchor="end" fill="#7550ae">−0.003</text>
+<text x="1119.0" y="563" font-size="15" font-weight="400" text-anchor="end" fill="#142d41">[ −1.14,  +1.16 ]</text>
+<path d="M36.0 599L1124.0 599" fill="none" stroke-width="1" stroke="#dbe5ec"/>
+<text x="36.0" y="630" font-size="17" font-weight="700" text-anchor="start" fill="#7550ae">Primary test   /   Keep 23% of the earlier deviation, then switch sensors to score the later difference.</text>
+<text x="36.0" y="661" font-size="16" font-weight="400" text-anchor="start" fill="#52697c">¹ Same or switched from history to evaluation. Both directions use the same meals and average losses.</text>
+<text x="36.0" y="690" font-size="16" font-weight="400" text-anchor="start" fill="#52697c">Eight times from 15 to 120 min. Intervals resample participants with predictions held fixed.</text>
+</g></svg>
