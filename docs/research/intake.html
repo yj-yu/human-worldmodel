@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>What does a second food entry add to a glucose forecast? · Research draft</title>
+<style>
+:root{
+  --ink:#192e3b;--dim:#44596a;--ink2:#304653;--fine:#c9d6d8;
+  --teal:#086e72;--warm:#ad4423;--mist:#eaf4f2;
+  --serif:'Bitstream Charter',Charter,Georgia,'Times New Roman',serif;
+  --sans:Arial,'Liberation Sans',sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f3f3;color:var(--ink);font:18px/1.51 var(--serif);text-rendering:optimizeLegibility}
+a{color:var(--teal);text-decoration-color:#78adab;text-underline-offset:.15em;overflow-wrap:anywhere}
+a:hover,a:focus{color:var(--warm)}
+:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+:target{scroll-margin-block:20px}
+main,nav{width:min(100%, 920px);margin:auto}
+nav{display:flex;gap:0 1.3rem;flex-wrap:wrap;align-items:center;padding:25px 0;font:600 14px/2 var(--sans)}
+nav a:first-child{margin-right:auto}
+:root{--teal:#006b63;--warm:#ac3d23;--mist:#e8f4f1;--fine:#c9d8d6}
+svg text{paint-order:stroke fill;stroke:#fff;stroke-width:2.5;stroke-linejoin:round}
+svg .future{stroke:var(--warm);stroke-width:2.3;stroke-dasharray:6 4}
+#t-horizon tbody tr:nth-child(3),#t-performance tbody tr:nth-child(1),#t-direct tbody tr:nth-child(4){background:var(--mist)}
+#t-sites tbody tr:nth-child(2),#t-contrasts tbody tr:nth-child(2){border-bottom:1.5px solid var(--ink2)}
+sup a:before{content:"["}sup a:after{content:"]"}
+.links{overflow-wrap:anywhere}
+.steps code,.meta code{font: .95em monospace;overflow-wrap:anywhere}
+.steps a{white-space:normal}
+body small{font: .78em var(--sans);color:var(--dim)}
+nav{gap:0 1.05rem}
+a.iris{font:600 .91em var(--sans)}
+p a{overflow-wrap:anywhere}
+.formula{background:#f5f9f9;padding:.54em .6em;border-radius:.35em}
+.inline{white-space:nowrap}
+.legend-a,.legend-b{font-weight:700;color:var(--teal)}
+.legend-b{color:var(--warm)}
+#references ol{margin-top:1.3em}
+h2{line-break:normal}
+section{background:white;padding:60px 9%;margin-bottom:18px;border-radius:4px;box-shadow:0 1px 6px #20364a10}
+header,footer{font:600 .68em/1.4 var(--sans);letter-spacing:.09em;text-transform:uppercase;display:flex;
+  justify-content:space-between;gap:12px;color:var(--dim);align-items:center}
+header{border-bottom:1px solid var(--fine);padding-bottom:.85em;margin-bottom:2em}
+header span:first-child{color:var(--teal);display:inline-flex;align-items:center;gap:.6em}
+header span:first-child:before{content:'';display:inline-block;width:1em;height:1em;border:.25em solid;border-radius:100%;box-sizing:border-box}
+header span+span{text-align:right}
+footer{border-top:1px solid var(--fine);margin-top:2.3em;padding-top:.8em}
+footer a{text-decoration:none}
+h1,h2,h3,h4,figure,p,ol,dl,dt,dd{margin:0}
+h1,h2{font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:2.68em;line-height:1.055;margin:.35em 0 .24em}
+h2{font-size:2em;line-height:1.09;margin:.19em 0 .6em}
+h3{font:700 1.04em/1.15 var(--sans);margin-top:1.27em;letter-spacing:-.015em}
+p{margin-top:.6em}
+strong{font-weight:700}
+.kicker{font:700 .72em/1.3 var(--sans);letter-spacing:.095em;text-transform:uppercase;color:var(--teal)}
+.lead{text-wrap:pretty;font-size:1.12em;line-height:1.37;margin:.4em 0 1em;color:var(--dim)}
+.meta{font:.79em/1.47 var(--sans);margin-top:.9em;color:var(--dim)}
+aside{background:var(--mist);padding:.85em 1em;margin-top:1.2em;border-left:3px solid var(--teal);font-size:.97em}
+aside strong{color:var(--teal)}
+sup{line-height:0}
+sup a{text-decoration:none;font:600 .76em var(--sans)}
+figure,.tab{margin:1.2em 0 .9em}
+figcaption,.note,caption{font:.823em/1.4 var(--sans);color:var(--dim)}
+figcaption,.note{margin-top:.52em}
+figcaption strong,caption strong{color:var(--teal)}
+svg{width:100%;display:block;font-family:var(--sans);font-size:13px;font-variant-numeric:tabular-nums;fill:var(--ink)}
+svg.narrow{display:none}
+svg .mark{stroke:#586c7c;stroke-width:1.4;stroke-dasharray:3 4}
+svg .tie{stroke:#91a7ab;stroke-width:2}
+svg .grid{stroke:#d9e1e1}
+svg .bar,svg .slope{stroke:var(--teal);stroke-width:2.3}
+svg .slope{stroke:var(--warm)}
+svg .cross{fill:#fff;stroke:var(--ink);stroke-width:1.7}
+svg .teal,svg .accent{fill:var(--teal)}
+svg .rust,svg .warm{fill:var(--warm)}
+svg .accent,svg .warm,svg .head{font-weight:bold}
+svg .tick{font-size:12px;fill:var(--dim)}
+.plot,.tablewrap{overflow-x:auto;padding:2px 0}
+.plot{border-block:1px solid var(--fine);padding:10px 0}
+table{border-collapse:collapse;font:.8em/1.27 var(--sans);color:var(--ink);width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+caption{text-align:left;font-size:1.045em;margin-bottom:.56em;white-space:normal}
+th,td{text-align:right;padding:.58em .36em}
+th[scope=row],th:first-child{text-align:left}
+thead{color:var(--dim);border-block:1.5px solid var(--ink2);background:#f1f6f6}
+tbody tr{border-bottom:1px solid #d6dfe0}
+tbody tr:last-child{border-bottom:1.5px solid var(--ink2)}
+.formula{font-size:1.065em;text-align:center;line-height:1.48;margin:.85em auto;font-variant-numeric:tabular-nums}
+.formula span{white-space:nowrap;display:inline-block}
+.formula i{font-family:Georgia,'Times New Roman',serif}
+sub{line-height:0}
+.steps{font:.88em/1.38 var(--sans);list-style:none;padding:0;margin-top:.5em}
+.steps li{padding:.6em 0 .62em;border-bottom:1px solid var(--fine)}
+.steps b,.steps a{color:var(--teal)}
+.refs{padding-left:1.8em;font:.85em/1.33 var(--sans)}
+.refs li{padding-left:.4em;margin-bottom:.68em;break-inside:avoid}
+.refs li::marker{font-weight:700;color:var(--teal)}
+.refs li:target{background:var(--mist)}
+.refs a{font-size:.97em}
+@media screen and (max-width:990px){nav{padding:12px 4%}section{padding:44px 6.3%}}
+@media screen and (max-width:740px){
+ body{font-size:17px}section{padding:29px 5.1%;margin-bottom:10px}
+ h1{font-size:2.03em}h2{font-size:1.72em}header,footer{font-size:.61em;letter-spacing:.056em}
+ .formula span{display:block;margin:.25em auto}
+ .formula{font-size:1em}
+ .formula .sep{display:none}
+ .lead{font-size:1.04em}
+ svg.wide{display:none}svg.narrow{display:block;max-width:460px;margin:auto}
+ footer{flex-direction:column;gap:3px;align-items:flex-start}
+ .tablewrap{padding:0}table,tbody,caption{display:block}
+ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 8px 9px;gap:7px 9px}
+ tbody tr:first-child{border-top:1.5px solid var(--ink2)}
+ td,th[scope=row]{white-space:normal}
+ th[scope=row]{grid-column:1/-1;padding:0;font-size:1.05em}
+ td,td::before{display:block;text-align:left;padding:0}
+ td{font-weight:600}td::before{content:attr(data-label);font-size:.88em;color:var(--dim);font-weight:400;margin-bottom:2px}
+ caption{font-size:1.06em}
+ nav{font-size:13px;gap:.2em 1.06em}nav a:first-child{width:100%}
+}
+@media screen and (max-width:350px){
+ header{font-size:.58em}header span:first-child{flex-shrink:0}
+ .steps b,.steps a{white-space:normal}
+}
+@page{size:A4;margin:0}
+@media print{
+ body{background:#fff;font:11.35pt/1.335 var(--serif);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ nav{display:none}main{margin:0;width:100%}
+ section{margin:0;break-before:page;box-shadow:none;border-radius:0;
+   min-height:296.4mm;position:relative;padding:14mm 19mm 22mm}
+ section:first-child{break-before:auto}
+ header{margin-bottom:1.65em}
+ footer{position:absolute;bottom:12mm;left:19mm;right:19mm}
+ footer a{color:var(--dim)}
+ a{text-decoration:none}
+ .tablewrap,.plot{overflow:visible}
+ .plot{padding:7px 0}
+ table{font-size:9.1pt}
+ th,td{padding-block:.43em}
+  .meta{font-size:9pt}
+ .plot svg{max-width:100%}
+ h1{font-size:2.61em}
+ h3{margin-top:1.1em}
+ .tab,figure{margin:1em 0 .8em}
+ .refs{font-size:9.55pt}
+ #abstract h1{font-size:2.48em}
+ #references .refs{font-size:9.35pt}
+ #references .refs li{margin-bottom:.86em}
+ .steps code{font-size:.87em}
+ .meta,.steps{font-variant-numeric:tabular-nums}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Sections">
+<a href="https://yj-yu.github.io/human-worldmodel/#world/intake">← Meal spacing</a>
+<a href="#question">Design</a><a href="#sequences">Start times</a><a href="#partition">Decomposition</a>
+<a href="#increment">Updates</a><a href="#discussion">Limits</a><a href="#methods">Code</a><a href="#references">References</a>
+</nav>
+<main>
+
+<section id="abstract">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 01</span></header>
+<div class="kicker">Secondary analysis · Two free-living CGM studies</div>
+<h1>What does a second food entry add to a glucose forecast?</h1>
+<p class="lead">A forecast may improve when it stops counting food too early. We asked how much a later diary entry adds once that error has been avoided.</p>
+<h3>Design</h3>
+<p>We fitted a continuous model to 831 isolated food starts in Brno and predicted sequences of two or more starts. We compared the recorded timing with two alternatives, moving all nutrients to the first start or using only the first intake. We held out people in Brno and transferred the full fit to Duke. We used two-hour mean absolute error (MAE) in mg/dL, weighting people equally.</p>
+<h3>Findings</h3>
+<p>With logged timing, MAE fell by 0.526 versus merging (95% refit interval 0.282 to 0.838 lower) in 594 Brno sequences from 56 people. Of that reduction, 0.482 accrued before the second start. At Duke, MAE fell by 0.874 in 61 sequences from 11 people. The interval included zero.</p>
+<p>In a follow-up, we used a recent glucose value in both forecasts. Adding the second entry moved the next six estimates by about 3 mg/dL on average. MAE changed by −0.328 [−0.760, +0.106] in Brno and +0.481 [−1.394, +2.424] at Duke.</p>
+<aside><strong>Interpretation.</strong> Most of the advantage over merging preceded the second intake. These data leave the value of a new entry at that time uncertain. They cannot tell us how eating differently would change someone’s glucose.</aside>
+<p class="meta">21 December 2026 · AI-assisted technical draft. No peer review or submission. Exploratory secondary analyses. No clinical use. Code, provenance and disclosures on pages 11–12.</p>
+<footer><a href="#abstract">Meal timing · Draft</a><span>1 of 12</span></footer>
+</section>
+
+<section id="question">
+<header><span>Human Worldmodel</span><span>Rationale &nbsp; · &nbsp; 02</span></header>
+<div class="kicker">01 · Two distinct comparisons</div>
+<h2>When does the forecast change?</h2>
+<p>Consider a diary in which the first entry contains 45 g of carbohydrate and the next, an hour later, contains 30 g. If a model receives all 75 g at the first time, it can mispredict the first hour for a simple reason. It expects the later input to have already occurred.</p>
+<figure><div class="plot">
+<svg role="img" aria-label="Illustration. A merged dose changes the first hour. Logged and first-only curves separate only after 60 minutes." class="wide" viewBox="0 0 640 253">
+<!-- begin paths -->
+<text x="34.00" y="15.00" text-anchor="start" class="tick">mg/dL</text>
+<text x="329.00" y="15.00" text-anchor="middle" class="head">Second start</text>
+<path class="grid" d="M34.00 180.33 L624.00 180.33"/>
+<text x="27.00" y="184.33" text-anchor="end" class="tick">100</text>
+<path class="grid" d="M34.00 147.00 L624.00 147.00"/>
+<text x="27.00" y="151.00" text-anchor="end" class="tick">110</text>
+<path class="grid" d="M34.00 113.67 L624.00 113.67"/>
+<text x="27.00" y="117.67" text-anchor="end" class="tick">120</text>
+<path class="grid" d="M34.00 80.33 L624.00 80.33"/>
+<text x="27.00" y="84.33" text-anchor="end" class="tick">130</text>
+<path class="grid" d="M34.00 47.00 L624.00 47.00"/>
+<text x="27.00" y="51.00" text-anchor="end" class="tick">140</text>
+<path class="tie" d="M34.00 193.00 L34.00 199.00"/>
+<text x="34.00" y="214.00" text-anchor="middle" class="tick">0</text>
+<path class="tie" d="M181.50 193.00 L181.50 199.00"/>
+<text x="181.50" y="214.00" text-anchor="middle" class="tick">30</text>
+<path class="tie" d="M329.00 193.00 L329.00 199.00"/>
+<text x="329.00" y="214.00" text-anchor="middle" class="tick">60</text>
+<path class="tie" d="M476.50 193.00 L476.50 199.00"/>
+<text x="476.50" y="214.00" text-anchor="middle" class="tick">90</text>
+<path class="tie" d="M624.00 193.00 L624.00 199.00"/>
+<text x="624.00" y="214.00" text-anchor="middle" class="tick">120</text>
+<path class="mark" d="M329.00 22.00 L329.00 197.00"/>
+<polyline points="34.00,180.33 38.92,177.42 43.83,174.73 48.75,172.17 53.67,169.63 58.58,167.07 63.50,164.43 68.42,161.68 73.33,158.80 78.25,155.77 83.17,152.60 88.08,149.27 93.00,145.80 97.92,142.19 102.83,138.45 107.75,134.60 112.67,130.66 117.58,126.74 122.50,122.92 127.42,119.28 132.33,115.86 137.25,112.71 142.17,109.83 147.08,107.25 152.00,104.96 156.92,102.97 161.83,101.25 166.75,99.81 171.67,98.63 176.58,97.69 181.50,96.97 186.42,96.46 191.33,96.14 196.25,95.99 201.17,96.00 206.08,96.15 211.00,96.43 215.92,96.81 220.83,97.29 225.75,97.85 230.67,98.48 235.58,99.18 240.50,99.92 245.42,100.71 250.33,101.53 255.25,102.38 260.17,103.26 265.08,104.14 270.00,105.04 274.92,105.95 279.83,106.85 284.75,107.76 289.67,108.66 294.58,109.56 299.50,110.45 304.42,111.33 309.33,112.20 314.25,113.05 319.17,113.90 324.08,114.73 329.00,115.55 333.92,116.35 338.83,117.14 343.75,117.91 348.67,118.67 353.58,119.42 358.50,120.15 363.42,120.87 368.33,121.57 373.25,122.27 378.17,122.94 383.08,123.61 388.00,124.27 392.92,124.91 397.83,125.54 402.75,126.16 407.67,126.77 412.58,127.37 417.50,127.96 422.42,128.54 427.33,129.11 432.25,129.67 437.17,130.22 442.08,130.77 447.00,131.30 451.92,131.83 456.83,132.35 461.75,132.86 466.67,133.37 471.58,133.86 476.50,134.35 481.42,134.84 486.33,135.31 491.25,135.78 496.17,136.25 501.08,136.71 506.00,137.16 510.92,137.60 515.83,138.04 520.75,138.47 525.67,138.90 530.58,139.32 535.50,139.73 540.42,140.14 545.33,140.54 550.25,140.94 555.17,141.33 560.08,141.72 565.00,142.10 569.92,142.47 574.83,142.84 579.75,143.20 584.67,143.56 589.58,143.91 594.50,144.26 599.42,144.60 604.33,144.93 609.25,145.26 614.17,145.59 619.08,145.91 624.00,146.22" stroke="#ad4423" fill="none" stroke-width="2.3" stroke-dasharray="6 4"/>
+<polyline points="34.00,180.33 38.92,177.42 43.83,174.79 48.75,172.35 53.67,170.04 58.58,167.81 63.50,165.62 68.42,163.45 73.33,161.27 78.25,159.08 83.17,156.84 88.08,154.58 93.00,152.27 97.92,149.92 102.83,147.53 107.75,145.10 112.67,142.65 117.58,140.24 122.50,137.91 127.42,135.71 132.33,133.65 137.25,131.77 142.17,130.07 147.08,128.56 152.00,127.23 156.92,126.08 161.83,125.11 166.75,124.31 171.67,123.66 176.58,123.17 181.50,122.81 186.42,122.57 191.33,122.46 196.25,122.44 201.17,122.52 206.08,122.68 211.00,122.91 215.92,123.21 220.83,123.57 225.75,123.97 230.67,124.41 235.58,124.89 240.50,125.39 245.42,125.92 250.33,126.47 255.25,127.03 260.17,127.60 265.08,128.18 270.00,128.76 274.92,129.34 279.83,129.93 284.75,130.50 289.67,131.08 294.58,131.65 299.50,132.21 304.42,132.76 309.33,133.30 314.25,133.84 319.17,134.36 324.08,134.88 329.00,135.38 333.92,135.87 338.83,136.30 343.75,136.65 348.67,136.90 353.58,137.02 358.50,137.00 363.42,136.86 368.33,136.58 373.25,136.16 378.17,135.62 383.08,134.96 388.00,134.19 392.92,133.31 397.83,132.34 402.75,131.28 407.67,130.15 412.58,128.99 417.50,127.85 422.42,126.75 427.33,125.71 432.25,124.77 437.17,123.91 442.08,123.16 447.00,122.51 451.92,121.96 456.83,121.52 461.75,121.17 466.67,120.92 471.58,120.76 476.50,120.68 481.42,120.68 486.33,120.75 491.25,120.89 496.17,121.08 501.08,121.33 506.00,121.62 510.92,121.96 515.83,122.33 520.75,122.73 525.67,123.16 530.58,123.61 535.50,124.08 540.42,124.57 545.33,125.07 550.25,125.59 555.17,126.10 560.08,126.63 565.00,127.16 569.92,127.69 574.83,128.22 579.75,128.75 584.67,129.27 589.58,129.80 594.50,130.32 599.42,130.84 604.33,131.35 609.25,131.85 614.17,132.35 619.08,132.84 624.00,133.33" stroke="#086e72" fill="none" stroke-width="2.3"/>
+<polyline points="329.00,135.38 333.92,135.88 338.83,136.36 343.75,136.84 348.67,137.30 353.58,137.75 358.50,138.20 363.42,138.63 368.33,139.05 373.25,139.47 378.17,139.87 383.08,140.27 388.00,140.66 392.92,141.04 397.83,141.41 402.75,141.78 407.67,142.14 412.58,142.49 417.50,142.83 422.42,143.17 427.33,143.50 432.25,143.83 437.17,144.15 442.08,144.46 447.00,144.77 451.92,145.08 456.83,145.37 461.75,145.67 466.67,145.96 471.58,146.24 476.50,146.52 481.42,146.80 486.33,147.07 491.25,147.33 496.17,147.60 501.08,147.85 506.00,148.11 510.92,148.36 515.83,148.61 520.75,148.85 525.67,149.09 530.58,149.32 535.50,149.56 540.42,149.79 545.33,150.01 550.25,150.23 555.17,150.45 560.08,150.67 565.00,150.88 569.92,151.09 574.83,151.29 579.75,151.49 584.67,151.69 589.58,151.89 594.50,152.08 599.42,152.27 604.33,152.45 609.25,152.64 614.17,152.82 619.08,152.99 624.00,153.17" stroke="#304653" fill="none" stroke-width="2.3" stroke-dasharray="3 4"/>
+<path class="bar" d="M34.00 193.00 L107.75 193.00"/>
+<path class="bar" d="M329.00 193.00 L402.75 193.00"/>
+<polyline points="66.00,237.00 82.00,237.00" stroke="#086e72" fill="none" stroke-width="2.3"/>
+<text x="88.00" y="241.00" text-anchor="start" class="tick">Logged</text>
+<polyline points="253.00,237.00 269.00,237.00" stroke="#ad4423" fill="none" stroke-width="2.3" stroke-dasharray="6 4"/>
+<text x="275.00" y="241.00" text-anchor="start" class="tick">Merged</text>
+<polyline points="442.00,237.00 458.00,237.00" stroke="#304653" fill="none" stroke-width="2.3" stroke-dasharray="3 4"/>
+<text x="464.00" y="241.00" text-anchor="start" class="tick">First only</text>
+<!-- end paths -->
+</svg>
+<svg role="img" aria-label="Illustration. A merged dose changes the first hour. Logged and first-only curves separate only after 60 minutes." class="narrow" viewBox="0 0 302 253">
+<!-- begin m_paths -->
+<text x="34.00" y="15.00" text-anchor="start" class="tick">mg/dL</text>
+<text x="160.00" y="15.00" text-anchor="middle" class="head">Second start</text>
+<path class="grid" d="M34.00 180.33 L286.00 180.33"/>
+<text x="27.00" y="184.33" text-anchor="end" class="tick">100</text>
+<path class="grid" d="M34.00 147.00 L286.00 147.00"/>
+<text x="27.00" y="151.00" text-anchor="end" class="tick">110</text>
+<path class="grid" d="M34.00 113.67 L286.00 113.67"/>
+<text x="27.00" y="117.67" text-anchor="end" class="tick">120</text>
+<path class="grid" d="M34.00 80.33 L286.00 80.33"/>
+<text x="27.00" y="84.33" text-anchor="end" class="tick">130</text>
+<path class="grid" d="M34.00 47.00 L286.00 47.00"/>
+<text x="27.00" y="51.00" text-anchor="end" class="tick">140</text>
+<path class="tie" d="M34.00 193.00 L34.00 199.00"/>
+<text x="34.00" y="214.00" text-anchor="middle" class="tick">0</text>
+<path class="tie" d="M97.00 193.00 L97.00 199.00"/>
+<text x="97.00" y="214.00" text-anchor="middle" class="tick">30</text>
+<path class="tie" d="M160.00 193.00 L160.00 199.00"/>
+<text x="160.00" y="214.00" text-anchor="middle" class="tick">60</text>
+<path class="tie" d="M223.00 193.00 L223.00 199.00"/>
+<text x="223.00" y="214.00" text-anchor="middle" class="tick">90</text>
+<path class="tie" d="M286.00 193.00 L286.00 199.00"/>
+<text x="286.00" y="214.00" text-anchor="middle" class="tick">120</text>
+<path class="mark" d="M160.00 22.00 L160.00 197.00"/>
+<polyline points="34.00,180.33 36.10,177.42 38.20,174.73 40.30,172.17 42.40,169.63 44.50,167.07 46.60,164.43 48.70,161.68 50.80,158.80 52.90,155.77 55.00,152.60 57.10,149.27 59.20,145.80 61.30,142.19 63.40,138.45 65.50,134.60 67.60,130.66 69.70,126.74 71.80,122.92 73.90,119.28 76.00,115.86 78.10,112.71 80.20,109.83 82.30,107.25 84.40,104.96 86.50,102.97 88.60,101.25 90.70,99.81 92.80,98.63 94.90,97.69 97.00,96.97 99.10,96.46 101.20,96.14 103.30,95.99 105.40,96.00 107.50,96.15 109.60,96.43 111.70,96.81 113.80,97.29 115.90,97.85 118.00,98.48 120.10,99.18 122.20,99.92 124.30,100.71 126.40,101.53 128.50,102.38 130.60,103.26 132.70,104.14 134.80,105.04 136.90,105.95 139.00,106.85 141.10,107.76 143.20,108.66 145.30,109.56 147.40,110.45 149.50,111.33 151.60,112.20 153.70,113.05 155.80,113.90 157.90,114.73 160.00,115.55 162.10,116.35 164.20,117.14 166.30,117.91 168.40,118.67 170.50,119.42 172.60,120.15 174.70,120.87 176.80,121.57 178.90,122.27 181.00,122.94 183.10,123.61 185.20,124.27 187.30,124.91 189.40,125.54 191.50,126.16 193.60,126.77 195.70,127.37 197.80,127.96 199.90,128.54 202.00,129.11 204.10,129.67 206.20,130.22 208.30,130.77 210.40,131.30 212.50,131.83 214.60,132.35 216.70,132.86 218.80,133.37 220.90,133.86 223.00,134.35 225.10,134.84 227.20,135.31 229.30,135.78 231.40,136.25 233.50,136.71 235.60,137.16 237.70,137.60 239.80,138.04 241.90,138.47 244.00,138.90 246.10,139.32 248.20,139.73 250.30,140.14 252.40,140.54 254.50,140.94 256.60,141.33 258.70,141.72 260.80,142.10 262.90,142.47 265.00,142.84 267.10,143.20 269.20,143.56 271.30,143.91 273.40,144.26 275.50,144.60 277.60,144.93 279.70,145.26 281.80,145.59 283.90,145.91 286.00,146.22" stroke="#ad4423" fill="none" stroke-width="2.3" stroke-dasharray="6 4"/>
+<polyline points="34.00,180.33 36.10,177.42 38.20,174.79 40.30,172.35 42.40,170.04 44.50,167.81 46.60,165.62 48.70,163.45 50.80,161.27 52.90,159.08 55.00,156.84 57.10,154.58 59.20,152.27 61.30,149.92 63.40,147.53 65.50,145.10 67.60,142.65 69.70,140.24 71.80,137.91 73.90,135.71 76.00,133.65 78.10,131.77 80.20,130.07 82.30,128.56 84.40,127.23 86.50,126.08 88.60,125.11 90.70,124.31 92.80,123.66 94.90,123.17 97.00,122.81 99.10,122.57 101.20,122.46 103.30,122.44 105.40,122.52 107.50,122.68 109.60,122.91 111.70,123.21 113.80,123.57 115.90,123.97 118.00,124.41 120.10,124.89 122.20,125.39 124.30,125.92 126.40,126.47 128.50,127.03 130.60,127.60 132.70,128.18 134.80,128.76 136.90,129.34 139.00,129.93 141.10,130.50 143.20,131.08 145.30,131.65 147.40,132.21 149.50,132.76 151.60,133.30 153.70,133.84 155.80,134.36 157.90,134.88 160.00,135.38 162.10,135.87 164.20,136.30 166.30,136.65 168.40,136.90 170.50,137.02 172.60,137.00 174.70,136.86 176.80,136.58 178.90,136.16 181.00,135.62 183.10,134.96 185.20,134.19 187.30,133.31 189.40,132.34 191.50,131.28 193.60,130.15 195.70,128.99 197.80,127.85 199.90,126.75 202.00,125.71 204.10,124.77 206.20,123.91 208.30,123.16 210.40,122.51 212.50,121.96 214.60,121.52 216.70,121.17 218.80,120.92 220.90,120.76 223.00,120.68 225.10,120.68 227.20,120.75 229.30,120.89 231.40,121.08 233.50,121.33 235.60,121.62 237.70,121.96 239.80,122.33 241.90,122.73 244.00,123.16 246.10,123.61 248.20,124.08 250.30,124.57 252.40,125.07 254.50,125.59 256.60,126.10 258.70,126.63 260.80,127.16 262.90,127.69 265.00,128.22 267.10,128.75 269.20,129.27 271.30,129.80 273.40,130.32 275.50,130.84 277.60,131.35 279.70,131.85 281.80,132.35 283.90,132.84 286.00,133.33" stroke="#086e72" fill="none" stroke-width="2.3"/>
+<polyline points="160.00,135.38 162.10,135.88 164.20,136.36 166.30,136.84 168.40,137.30 170.50,137.75 172.60,138.20 174.70,138.63 176.80,139.05 178.90,139.47 181.00,139.87 183.10,140.27 185.20,140.66 187.30,141.04 189.40,141.41 191.50,141.78 193.60,142.14 195.70,142.49 197.80,142.83 199.90,143.17 202.00,143.50 204.10,143.83 206.20,144.15 208.30,144.46 210.40,144.77 212.50,145.08 214.60,145.37 216.70,145.67 218.80,145.96 220.90,146.24 223.00,146.52 225.10,146.80 227.20,147.07 229.30,147.33 231.40,147.60 233.50,147.85 235.60,148.11 237.70,148.36 239.80,148.61 241.90,148.85 244.00,149.09 246.10,149.32 248.20,149.56 250.30,149.79 252.40,150.01 254.50,150.23 256.60,150.45 258.70,150.67 260.80,150.88 262.90,151.09 265.00,151.29 267.10,151.49 269.20,151.69 271.30,151.89 273.40,152.08 275.50,152.27 277.60,152.45 279.70,152.64 281.80,152.82 283.90,152.99 286.00,153.17" stroke="#304653" fill="none" stroke-width="2.3" stroke-dasharray="3 4"/>
+<path class="bar" d="M34.00 193.00 L65.50 193.00"/>
+<path class="bar" d="M160.00 193.00 L191.50 193.00"/>
+<polyline points="4.00,237.00 20.00,237.00" stroke="#086e72" fill="none" stroke-width="2.3"/>
+<text x="26.00" y="241.00" text-anchor="start" class="tick">Logged</text>
+<polyline points="111.00,237.00 127.00,237.00" stroke="#ad4423" fill="none" stroke-width="2.3" stroke-dasharray="6 4"/>
+<text x="133.00" y="241.00" text-anchor="start" class="tick">Merged</text>
+<polyline points="221.00,237.00 237.00,237.00" stroke="#304653" fill="none" stroke-width="2.3" stroke-dasharray="3 4"/>
+<text x="243.00" y="241.00" text-anchor="start" class="tick">First only</text>
+<!-- end m_paths -->
+</svg>
+</div><figcaption><strong>Figure 1.</strong> Constructed example with constant prior CGM of 100 mg/dL at 08:00. The horizontal axis shows minutes from the first start. Teal segments mark the 15 min inputs. The dotted first-only curve follows the logged curve through minute 60. No measurements from study participants appear here.</figcaption></figure>
+<p>At minute 30, the two predictions with the first intake alone or the correct diary both give 117.3 mg/dL. Merging gives 125.0. By minute 90 the separate entries give 117.9 and the first alone gives 110.1. The first comparison changes an input early. The second tests what happens when the new entry becomes available.</p>
+<h3>Previous work</h3>
+<p>Studies have used announced meals in state estimation <sup><a href="#ref3">3</a></sup> and combined carbohydrate information with sensor history <sup><a href="#ref4">4</a></sup>. Researchers have distinguished known future events, unknown events and intervals with no events <sup><a href="#ref5">5</a></sup>. Other work varies nutrient detail by horizon <sup><a href="#ref6">6</a></sup> or predicts excursion risk from diary and wearable features <sup><a href="#ref7">7</a></sup>. We keep one fitted response rule and vary the information it receives.</p>
+<footer><a href="#abstract">Meal timing · Draft</a><span>2 of 12</span></footer>
+</section>
+
+<section id="cohorts">
+<header><span>Human Worldmodel</span><span>Methods &nbsp; · &nbsp; 03</span></header>
+<div class="kicker">02 · Eligibility and timing</div>
+<h2>Two hours on either side of a start</h2>
+<p>We used the BUT CGM database <sup><a href="#ref1">1</a></sup>, collected from a predominantly active population in Brno with Dexcom G7 monitors. Of the records in the release, 60 sessions in 56 people had the files required by our existing reader, including companion activity, sleep and heart rate files. The model uses only glucose, time and food. We grouped repeated recordings by participant.</p>
+<p>The BIG IDEAs Lab release <sup><a href="#ref2">2</a></sup> at Duke used Dexcom G6 monitors. The source describes 16 participants monitored over 8–10 days, with some standardized breakfasts. We used the 15 files with named time, total carbohydrate, fat and protein columns in version 1.1.3, which corrected dates.</p>
+<div class="tab"><div class="tablewrap"><table id="t-flow">
+<caption><strong>Table 1.</strong> Selection by site. Intermediate rows count sequential exclusions.</caption>
+<thead><tr><th scope="col">Five-minute bins</th><th scope="col">Brno</th><th scope="col">Duke</th></tr></thead><tbody>
+<!-- begin flow -->
+<tr><th scope="row">Occupied food bins</th><td data-label="Brno">4,091</td><td data-label="Duke">642</td></tr>
+<tr><th scope="row">Multiple first times</th><td data-label="Brno">0</td><td data-label="Duke">2</td></tr>
+<tr><th scope="row">Incomplete or invalid nutrients</th><td data-label="Brno">0</td><td data-label="Duke">76</td></tr>
+<tr><th scope="row">Below 10 g carbohydrate</th><td data-label="Brno">771</td><td data-label="Duke">142</td></tr>
+<tr><th scope="row">Insufficient time span</th><td data-label="Brno">68</td><td data-label="Duke">11</td></tr>
+<tr><th scope="row">Missing CGM history</th><td data-label="Brno">128</td><td data-label="Duke">4</td></tr>
+<tr><th scope="row">Sparse targets</th><td data-label="Brno">60</td><td data-label="Duke">3</td></tr>
+<tr><th scope="row">Invalid subsequent nutrients</th><td data-label="Brno">0</td><td data-label="Duke">0</td></tr>
+<tr><th scope="row">Nutrient totals above limits</th><td data-label="Brno">314</td><td data-label="Duke">43</td></tr>
+<tr><th scope="row">Food logged in prior 2 h</th><td data-label="Brno">1,325</td><td data-label="Duke">128</td></tr>
+<tr><th scope="row">Eligible starts</th><td data-label="Brno">1,425</td><td data-label="Duke">233</td></tr>
+<!-- end flow -->
+</tbody></table></div></div>
+<p>We used the median CGM in each left-closed five-minute bin after retaining values from 40 to 400 mg/dL. We required a complete four-hour grid with the origin at the left edge of an occupied bin, ≥18 of 24 earlier CGM values including the last, and ≥20 of 24 targets. Missing targets contributed no error.</p>
+<p>We required one distinct first timestamp and ≥10 g carbohydrate in that bin. All nutrient entries in the following two hours, including the initial bin, had to be present and nonnegative. Two-hour limits were 150 g carbohydrate, 60 g fat and 75 g protein. A quiet prior diary does not establish fasting.</p>
+<footer><a href="#abstract">Meal timing · Draft</a><span>3 of 12</span></footer>
+</section>
+
+<section id="dynamics">
+<header><span>Human Worldmodel</span><span>Methods &nbsp; · &nbsp; 04</span></header>
+<div class="kicker">03 · Training on one intake</div>
+<h2>A shared rule for overlapping inputs</h2>
+<p>We fitted the model on starts with no further food bin before +120 min. Each entry delivers its three amounts at constant rates for 15 min starting at its raw timestamp. Brno has no end times. We sum simultaneous rates, retain sub-bin offsets and integrate over every start, end and output boundary. Only intake through the prediction time enters a given value.</p>
+<h3>Memory of past inputs</h3>
+<p>Divide grams of carbohydrate, fat and protein by 50, 20 and 25, respectively. For each resulting rate <i>u</i> per minute we use three delays with <i>k</i> = 2/τ and τ = 20, 50 or 105 minutes. Starting with zero stores, each delay obeys</p>
+<div class="formula"><span>ẋ₀ = <i>u</i> − <i>k</i> x₀,</span> <span>ẋ₁ = <i>k</i> (x₀ − x₁),</span> <span>ẋ₂ = <i>k</i> (x₁ − x₂).</span></div>
+<p>Each of the nine features is exp(2) x₂ / 2. A unit pulse peaks at one at time τ. At each scale, stores plus the integral of <i>k</i> x₂ equal delivered input. These are parallel filters. Adding their contents would count a meal three times.</p>
+<h3>History and fit</h3>
+<p>Let <i>g</i> be the last CGM, <i>r</i> the mean of the last three bins and <i>a</i> the mean in the preceding 21, using available values. We use 1, (<i>g</i> − 110)/25, (<i>g</i> − <i>r</i>)/10, (<i>r</i> − <i>a</i>)/25, and the sine and cosine of local clock angle. Multiply each by both 1 − exp(−<i>t</i>/60) and (<i>t</i>/15) exp(1 − <i>t</i>/15).</p>
+<p>One linear fit predicts (CGM − <i>g</i>)/25 at all 24 bin ends. We minimized mean squared error plus 0.005 times the sum of the 21 squared weights. We weighted people equally, then starts within person, then observed bins within start. There was no extra intercept or tuning step.</p>
+<div class="tab"><div class="tablewrap"><table id="t-singles">
+<caption><strong>Table 2.</strong> Single starts, MAE in mg/dL. Brno used held-out predictions.</caption>
+<thead><tr><th scope="col">Site</th><th scope="col">People</th><th scope="col">Starts</th><th scope="col">Bins</th><th scope="col">Logged</th><th scope="col">No food</th><th scope="col">Hold last</th></tr></thead><tbody>
+<!-- begin singles -->
+<tr><th scope="row">Brno</th><td data-label="People">56</td><td data-label="Starts">831</td><td data-label="Bins">19,812</td><td data-label="Logged">14.894</td><td data-label="No food">15.517</td><td data-label="Hold last">18.128</td></tr>
+<tr><th scope="row">Duke</th><td data-label="People">14</td><td data-label="Starts">172</td><td data-label="Bins">4,125</td><td data-label="Logged">18.763</td><td data-label="No food">19.560</td><td data-label="Hold last">22.519</td></tr>
+<!-- end singles -->
+</tbody></table></div></div>
+<footer><a href="#abstract">Meal timing · Draft</a><span>4 of 12</span></footer>
+</section>
+
+<section id="sequences">
+<header><span>Human Worldmodel</span><span>Initial study &nbsp; · &nbsp; 05</span></header>
+<div class="kicker">04 · Held-out people and a second site</div>
+<h2>The answer depends on the comparator</h2>
+<p>The first analysis used the entire two-hour diary retrospectively. We evaluated on 14,143 observed sensor bins from 594 Brno sequences in 56 people and 1,464 bins from 61 Duke sequences in 11 people. Every Brno prediction excluded all visits of the recipient from fitting. We fitted all 831 Brno single starts once for transfer. Duke supplied no parameters.</p>
+<div class="tab"><div class="tablewrap"><table id="t-sequences">
+<caption><strong>Table 3.</strong> Two-hour MAE and logged minus row MAE, mg/dL. Negative differences favor logged timing. Each contrast uses the same target bins and person weights.</caption>
+<thead><tr><th scope="col">Inputs</th><th scope="col">Brno MAE</th><th scope="col">Difference B</th><th scope="col">Duke MAE</th><th scope="col">Difference D</th></tr></thead><tbody>
+<!-- begin sequences -->
+<tr><th scope="row">Logged starts</th><td data-label="Brno MAE">15.595</td><td data-label="Difference B">—</td><td data-label="Duke MAE">17.021</td><td data-label="Difference D">—</td></tr>
+<tr><th scope="row">Merged at first</th><td data-label="Brno MAE">16.121</td><td data-label="Difference B">−0.526</td><td data-label="Duke MAE">17.895</td><td data-label="Difference D">−0.874</td></tr>
+<tr><th scope="row">First only</th><td data-label="Brno MAE">15.732</td><td data-label="Difference B">−0.137</td><td data-label="Duke MAE">17.012</td><td data-label="Difference D">+0.008</td></tr>
+<tr><th scope="row">Spread across span</th><td data-label="Brno MAE">15.914</td><td data-label="Difference B">−0.320</td><td data-label="Duke MAE">16.944</td><td data-label="Difference D">+0.077</td></tr>
+<tr><th scope="row">Midpoint pulses</th><td data-label="Brno MAE">15.583</td><td data-label="Difference B">+0.012</td><td data-label="Duke MAE">17.009</td><td data-label="Difference D">+0.011</td></tr>
+<tr><th scope="row">No food input</th><td data-label="Brno MAE">16.590</td><td data-label="Difference B">−0.996</td><td data-label="Duke MAE">17.783</td><td data-label="Difference D">−0.763</td></tr>
+<tr><th scope="row">Hold last value</th><td data-label="Brno MAE">19.775</td><td data-label="Difference B">−4.181</td><td data-label="Duke MAE">20.391</td><td data-label="Difference D">−3.371</td></tr>
+<!-- end sequences -->
+</tbody></table></div></div>
+<p>We averaged observed bins within each start, then starts within each person and finally people. Merging delivers all grams over the first 15 min. Spreading delivers them evenly to the last nominal end. Midpoints replace each 15 min interval with an impulse at its center. The no-food condition removes nutrient inputs from a model whose drift was learned at food starts. It can still express an average response.</p>
+<h3>Primary comparison</h3>
+<p>Against merging, logged timing improved MAE for 42 of 56 people in Brno and 8 of 11 at Duke. Paired changes were −0.526 [−0.838, −0.282] and −0.874 [−1.980, +0.068], respectively. The mean absolute changes in the predictions themselves were 3.329 and 3.609 mg/dL.</p>
+<aside><strong>First only.</strong> Against the first intake alone the MAE differences shrank to −0.137 and +0.008. Starting with only the known food could avoid much of the problem created by merging. This prompted the follow-up on pages 7–9.</aside>
+<footer><a href="#abstract">Meal timing · Draft</a><span>5 of 12</span></footer>
+</section>
+
+<section id="timing">
+<header><span>Human Worldmodel</span><span>Initial study &nbsp; · &nbsp; 06</span></header>
+<div class="kicker">05 · Timing of the observed differences</div>
+<h2>The largest differences came early</h2>
+<figure><div class="plot">
+<svg role="img" aria-label="Logged minus comparator error over four half-hours at each site. The advantage against merging is largest in the first half-hour." class="wide" viewBox="0 0 640 253">
+<!-- begin quarters -->
+<text x="10.00" y="17.00" text-anchor="start" class="accent">vs merged</text>
+<text x="185.00" y="17.00" text-anchor="start" class="warm">vs first only</text>
+<text x="7.00" y="44.00" text-anchor="start" class="head">Brno</text>
+<text x="36.00" y="222.50" text-anchor="end" class="tick">−2.5</text>
+<path class="grid" d="M44.00 218.50 L289.00 218.50"/>
+<text x="36.00" y="198.00" text-anchor="end" class="tick">−2.0</text>
+<path class="grid" d="M44.00 194.00 L289.00 194.00"/>
+<text x="36.00" y="173.50" text-anchor="end" class="tick">−1.5</text>
+<path class="grid" d="M44.00 169.50 L289.00 169.50"/>
+<text x="36.00" y="149.00" text-anchor="end" class="tick">−1.0</text>
+<path class="grid" d="M44.00 145.00 L289.00 145.00"/>
+<text x="36.00" y="124.50" text-anchor="end" class="tick">−0.5</text>
+<path class="grid" d="M44.00 120.50 L289.00 120.50"/>
+<text x="36.00" y="100.00" text-anchor="end" class="tick">0.0</text>
+<path class="mark" d="M44.00 96.00 L289.00 96.00"/>
+<text x="36.00" y="75.50" text-anchor="end" class="tick">0.5</text>
+<path class="grid" d="M44.00 71.50 L289.00 71.50"/>
+<polyline points="59.00,145.06 128.00,124.55 197.00,109.93 266.00,106.94" stroke="#086e72" fill="none" stroke-width="2.3"/>
+<circle cx="59.00" cy="145.06" r="4.5" class="teal"/>
+<circle cx="128.00" cy="124.55" r="4.5" class="teal"/>
+<circle cx="197.00" cy="109.93" r="4.5" class="teal"/>
+<circle cx="266.00" cy="106.94" r="4.5" class="teal"/>
+<polyline points="59.00,97.79 128.00,115.81 197.00,89.06 266.00,107.85" stroke="#ad4423" fill="none" stroke-width="2.3" stroke-dasharray="5 4"/>
+<path d="M59.00 92.79 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M128.00 110.81 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M197.00 84.06 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M266.00 102.85 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="59.00" y="241.00" text-anchor="middle" class="tick">5–30</text>
+<text x="128.00" y="241.00" text-anchor="middle" class="tick">35–60</text>
+<text x="197.00" y="241.00" text-anchor="middle" class="tick">65–90</text>
+<text x="266.00" y="241.00" text-anchor="middle" class="tick">95–120</text>
+<text x="335.00" y="44.00" text-anchor="start" class="head">Duke</text>
+<text x="364.00" y="222.50" text-anchor="end" class="tick">−2.5</text>
+<path class="grid" d="M372.00 218.50 L617.00 218.50"/>
+<text x="364.00" y="198.00" text-anchor="end" class="tick">−2.0</text>
+<path class="grid" d="M372.00 194.00 L617.00 194.00"/>
+<text x="364.00" y="173.50" text-anchor="end" class="tick">−1.5</text>
+<path class="grid" d="M372.00 169.50 L617.00 169.50"/>
+<text x="364.00" y="149.00" text-anchor="end" class="tick">−1.0</text>
+<path class="grid" d="M372.00 145.00 L617.00 145.00"/>
+<text x="364.00" y="124.50" text-anchor="end" class="tick">−0.5</text>
+<path class="grid" d="M372.00 120.50 L617.00 120.50"/>
+<text x="364.00" y="100.00" text-anchor="end" class="tick">0.0</text>
+<path class="mark" d="M372.00 96.00 L617.00 96.00"/>
+<text x="364.00" y="75.50" text-anchor="end" class="tick">0.5</text>
+<path class="grid" d="M372.00 71.50 L617.00 71.50"/>
+<polyline points="387.00,210.17 456.00,171.20 525.00,100.34 594.00,73.65" stroke="#086e72" fill="none" stroke-width="2.3"/>
+<circle cx="387.00" cy="210.17" r="4.5" class="teal"/>
+<circle cx="456.00" cy="171.20" r="4.5" class="teal"/>
+<circle cx="525.00" cy="100.34" r="4.5" class="teal"/>
+<circle cx="594.00" cy="73.65" r="4.5" class="teal"/>
+<polyline points="387.00,95.03 456.00,99.10 525.00,112.43 594.00,75.80" stroke="#ad4423" fill="none" stroke-width="2.3" stroke-dasharray="5 4"/>
+<path d="M387.00 90.03 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M456.00 94.10 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M525.00 107.43 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M594.00 70.80 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="387.00" y="241.00" text-anchor="middle" class="tick">5–30</text>
+<text x="456.00" y="241.00" text-anchor="middle" class="tick">35–60</text>
+<text x="525.00" y="241.00" text-anchor="middle" class="tick">65–90</text>
+<text x="594.00" y="241.00" text-anchor="middle" class="tick">95–120</text>
+<!-- end quarters -->
+</svg>
+<svg role="img" aria-label="Logged minus comparator error over four half-hours at each site. The advantage against merging is largest in the first half-hour." class="narrow" viewBox="0 0 302 474">
+<!-- begin m_quarters -->
+<text x="10.00" y="17.00" text-anchor="start" class="accent">vs merged</text>
+<text x="147.00" y="17.00" text-anchor="start" class="warm">vs first only</text>
+<text x="7.00" y="44.00" text-anchor="start" class="head">Brno</text>
+<text x="36.00" y="222.50" text-anchor="end" class="tick">−2.5</text>
+<path class="grid" d="M44.00 218.50 L289.00 218.50"/>
+<text x="36.00" y="198.00" text-anchor="end" class="tick">−2.0</text>
+<path class="grid" d="M44.00 194.00 L289.00 194.00"/>
+<text x="36.00" y="173.50" text-anchor="end" class="tick">−1.5</text>
+<path class="grid" d="M44.00 169.50 L289.00 169.50"/>
+<text x="36.00" y="149.00" text-anchor="end" class="tick">−1.0</text>
+<path class="grid" d="M44.00 145.00 L289.00 145.00"/>
+<text x="36.00" y="124.50" text-anchor="end" class="tick">−0.5</text>
+<path class="grid" d="M44.00 120.50 L289.00 120.50"/>
+<text x="36.00" y="100.00" text-anchor="end" class="tick">0.0</text>
+<path class="mark" d="M44.00 96.00 L289.00 96.00"/>
+<text x="36.00" y="75.50" text-anchor="end" class="tick">0.5</text>
+<path class="grid" d="M44.00 71.50 L289.00 71.50"/>
+<polyline points="59.00,145.06 128.00,124.55 197.00,109.93 266.00,106.94" stroke="#086e72" fill="none" stroke-width="2.3"/>
+<circle cx="59.00" cy="145.06" r="4.5" class="teal"/>
+<circle cx="128.00" cy="124.55" r="4.5" class="teal"/>
+<circle cx="197.00" cy="109.93" r="4.5" class="teal"/>
+<circle cx="266.00" cy="106.94" r="4.5" class="teal"/>
+<polyline points="59.00,97.79 128.00,115.81 197.00,89.06 266.00,107.85" stroke="#ad4423" fill="none" stroke-width="2.3" stroke-dasharray="5 4"/>
+<path d="M59.00 92.79 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M128.00 110.81 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M197.00 84.06 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M266.00 102.85 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="59.00" y="241.00" text-anchor="middle" class="tick">5–30</text>
+<text x="128.00" y="241.00" text-anchor="middle" class="tick">35–60</text>
+<text x="197.00" y="241.00" text-anchor="middle" class="tick">65–90</text>
+<text x="266.00" y="241.00" text-anchor="middle" class="tick">95–120</text>
+<text x="7.00" y="264.00" text-anchor="start" class="head">Duke</text>
+<text x="36.00" y="442.50" text-anchor="end" class="tick">−2.5</text>
+<path class="grid" d="M44.00 438.50 L289.00 438.50"/>
+<text x="36.00" y="418.00" text-anchor="end" class="tick">−2.0</text>
+<path class="grid" d="M44.00 414.00 L289.00 414.00"/>
+<text x="36.00" y="393.50" text-anchor="end" class="tick">−1.5</text>
+<path class="grid" d="M44.00 389.50 L289.00 389.50"/>
+<text x="36.00" y="369.00" text-anchor="end" class="tick">−1.0</text>
+<path class="grid" d="M44.00 365.00 L289.00 365.00"/>
+<text x="36.00" y="344.50" text-anchor="end" class="tick">−0.5</text>
+<path class="grid" d="M44.00 340.50 L289.00 340.50"/>
+<text x="36.00" y="320.00" text-anchor="end" class="tick">0.0</text>
+<path class="mark" d="M44.00 316.00 L289.00 316.00"/>
+<text x="36.00" y="295.50" text-anchor="end" class="tick">0.5</text>
+<path class="grid" d="M44.00 291.50 L289.00 291.50"/>
+<polyline points="59.00,430.17 128.00,391.20 197.00,320.34 266.00,293.65" stroke="#086e72" fill="none" stroke-width="2.3"/>
+<circle cx="59.00" cy="430.17" r="4.5" class="teal"/>
+<circle cx="128.00" cy="391.20" r="4.5" class="teal"/>
+<circle cx="197.00" cy="320.34" r="4.5" class="teal"/>
+<circle cx="266.00" cy="293.65" r="4.5" class="teal"/>
+<polyline points="59.00,315.03 128.00,319.10 197.00,332.43 266.00,295.80" stroke="#ad4423" fill="none" stroke-width="2.3" stroke-dasharray="5 4"/>
+<path d="M59.00 310.03 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M128.00 314.10 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M197.00 327.43 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M266.00 290.80 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="59.00" y="461.00" text-anchor="middle" class="tick">5–30</text>
+<text x="128.00" y="461.00" text-anchor="middle" class="tick">35–60</text>
+<text x="197.00" y="461.00" text-anchor="middle" class="tick">65–90</text>
+<text x="266.00" y="461.00" text-anchor="middle" class="tick">95–120</text>
+<!-- end m_quarters -->
+</svg>
+</div><figcaption><strong>Figure 2.</strong> Difference in MAE by target bin end, in minutes. Circles compare logged starts with merging. Diamonds compare them with just the first start. The dashed horizontal rule marks equal error. Blocks use their own available-bin weights.</figcaption></figure>
+<p>In the first 30 minutes the difference against merging was −1.001 mg/dL in Brno and −2.330 at Duke. In the final half-hour it was −0.223 and +0.456. Early differences can reflect entries that are still in the future. The next analysis uses the second start in each sequence to locate them.</p>
+<div class="tab"><div class="tablewrap"><table id="t-strata">
+<caption><strong>Table 4.</strong> Planned subsets. Differences in two-hour MAE, logged minus comparator.</caption>
+<thead><tr><th scope="col">Site and subset</th><th scope="col">People</th><th scope="col">Starts</th><th scope="col">vs merged</th><th scope="col">vs first only</th></tr></thead><tbody>
+<!-- begin strata -->
+<tr><th scope="row">Brno · Late</th><td data-label="People">55</td><td data-label="Starts">259</td><td data-label="vs merged">−0.931</td><td data-label="vs first only">−0.103</td></tr>
+<tr><th scope="row">Duke · Late</th><td data-label="People">11</td><td data-label="Starts">36</td><td data-label="vs merged">−0.815</td><td data-label="vs first only">+0.534</td></tr>
+<tr><th scope="row">Brno · Early ≥10 g</th><td data-label="People">52</td><td data-label="Starts">243</td><td data-label="vs merged">−0.265</td><td data-label="vs first only">−0.298</td></tr>
+<tr><th scope="row">Duke · Early ≥10 g</th><td data-label="People">8</td><td data-label="Starts">16</td><td data-label="vs merged">−1.951</td><td data-label="vs first only">−1.000</td></tr>
+<!-- end strata -->
+</tbody></table></div></div>
+<p>In the late subset the second intake began at or after minute 60. The first-only and logged paths must then agree throughout the first hour. In the early subset a later bin before minute 60 contained at least 10 g carbohydrate. The Duke early subset contains only eight people. These are descriptions of selected sequences from Table 3.</p>
+<p class="note">Midpoint pulses changed predictions by a mean absolute 0.163 mg/dL in Brno and 0.147 at Duke. This small difference motivates the separate duration check on page 10.</p>
+<footer><a href="#abstract">Meal timing · Draft</a><span>6 of 12</span></footer>
+</section>
+
+<section id="partition">
+<header><span>Human Worldmodel</span><span>Follow-up &nbsp; · &nbsp; 07</span></header>
+<div class="kicker">06 · Accounting for the two-hour contrast</div>
+<h2>Credit earned before the next entry</h2>
+<p>Let <i>L</i>, <i>F</i> and <i>M</i> be absolute errors for logged, first-only and merged inputs in one bin. For bins ending no later than the exact second start, <i>L</i> = <i>F</i> by construction, a property verified on every sequence. We split the two-hour difference into three terms.</p>
+<div class="formula"><span><i>L</i> − <i>M</i> = (<i>F</i> − <i>M</i>)<sub>before</sub></span> <span>+ (<i>F</i> − <i>M</i>)<sub>after</sub></span> <span>+ (<i>L</i> − <i>F</i>)<sub>after</sub></span></div>
+<p>Each term uses the original weight for every target bin. Bins outside the specified period contribute zero. Summing these three averages recovers the original estimate in the observed data and in every refit.</p>
+<figure><div class="plot">
+<svg role="img" aria-label="Before, after and additional diary terms. Only the pre-entry Brno interval excludes zero." class="wide" viewBox="0 0 640 231">
+<!-- begin decomposition -->
+<path class="grid" d="M135.00 3.00 L135.00 201.00"/>
+<text x="135.00" y="217.00" text-anchor="middle" class="tick">−2</text>
+<path class="grid" d="M212.25 3.00 L212.25 201.00"/>
+<text x="212.25" y="217.00" text-anchor="middle" class="tick">−1</text>
+<path class="mark" d="M289.50 3.00 L289.50 201.00"/>
+<text x="289.50" y="217.00" text-anchor="middle" class="tick">0</text>
+<path class="grid" d="M366.75 3.00 L366.75 201.00"/>
+<text x="366.75" y="217.00" text-anchor="middle" class="tick">+1</text>
+<path class="grid" d="M444.00 3.00 L444.00 201.00"/>
+<text x="444.00" y="217.00" text-anchor="middle" class="tick">+2</text>
+<text x="4.00" y="21.00" text-anchor="start" class="head">Brno · Before</text>
+<text x="634.00" y="21.00" text-anchor="end" class="accent">−0.48 [−0.74, −0.28]</text>
+<path class="bar" d="M232.21 17.00 L268.17 17.00"/>
+<path class="bar" d="M232.21 13.00 L232.21 21.00"/>
+<path class="bar" d="M268.17 13.00 L268.17 21.00"/>
+<circle cx="252.28" cy="17.00" r="5" class="teal"/>
+<text x="4.00" y="55.00" text-anchor="start" class="head">Duke · Before</text>
+<text x="634.00" y="55.00" text-anchor="end" class="warm">−0.73 [−1.90, +0.23]</text>
+<path class="slope" d="M142.59 51.00 L307.03 51.00"/>
+<path class="slope" d="M142.59 47.00 L142.59 55.00"/>
+<path class="slope" d="M307.03 47.00 L307.03 55.00"/>
+<path d="M232.86 46.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="4.00" y="89.00" text-anchor="start" class="head">Brno · After</text>
+<text x="634.00" y="89.00" text-anchor="end" class="accent">+0.09 [−0.11, +0.27]</text>
+<path class="bar" d="M281.34 85.00 L310.50 85.00"/>
+<path class="bar" d="M281.34 81.00 L281.34 89.00"/>
+<path class="bar" d="M310.50 81.00 L310.50 89.00"/>
+<circle cx="296.69" cy="85.00" r="5" class="teal"/>
+<text x="4.00" y="123.00" text-anchor="start" class="head">Duke · After</text>
+<text x="634.00" y="123.00" text-anchor="end" class="warm">−0.15 [−0.98, +0.59]</text>
+<path class="slope" d="M213.53 119.00 L335.43 119.00"/>
+<path class="slope" d="M213.53 115.00 L213.53 123.00"/>
+<path class="slope" d="M335.43 115.00 L335.43 123.00"/>
+<path d="M277.96 114.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="4.00" y="157.00" text-anchor="start" class="head">Brno · Add diary</text>
+<text x="634.00" y="157.00" text-anchor="end" class="accent">−0.14 [−0.36, +0.10]</text>
+<path class="bar" d="M261.72 153.00 L297.07 153.00"/>
+<path class="bar" d="M261.72 149.00 L261.72 157.00"/>
+<path class="bar" d="M297.07 149.00 L297.07 157.00"/>
+<circle cx="278.90" cy="153.00" r="5" class="teal"/>
+<text x="4.00" y="191.00" text-anchor="start" class="head">Duke · Add diary</text>
+<text x="634.00" y="191.00" text-anchor="end" class="warm">+0.01 [−0.97, +1.06]</text>
+<path class="slope" d="M214.23 187.00 L371.35 187.00"/>
+<path class="slope" d="M214.23 183.00 L214.23 191.00"/>
+<path class="slope" d="M371.35 183.00 L371.35 191.00"/>
+<path d="M290.14 182.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<!-- end decomposition -->
+</svg>
+<svg role="img" aria-label="Before, after and additional diary terms. Only the pre-entry Brno interval excludes zero." class="narrow" viewBox="0 0 302 334">
+<!-- begin m_decomposition -->
+<path class="grid" d="M10.00 29.00 L10.00 49.00"/>
+<path class="grid" d="M10.00 79.00 L10.00 99.00"/>
+<path class="grid" d="M10.00 129.00 L10.00 149.00"/>
+<path class="grid" d="M10.00 179.00 L10.00 199.00"/>
+<path class="grid" d="M10.00 229.00 L10.00 249.00"/>
+<path class="grid" d="M10.00 279.00 L10.00 299.00"/>
+<text x="10.00" y="319.00" text-anchor="middle" class="tick">−2</text>
+<path class="grid" d="M80.00 29.00 L80.00 49.00"/>
+<path class="grid" d="M80.00 79.00 L80.00 99.00"/>
+<path class="grid" d="M80.00 129.00 L80.00 149.00"/>
+<path class="grid" d="M80.00 179.00 L80.00 199.00"/>
+<path class="grid" d="M80.00 229.00 L80.00 249.00"/>
+<path class="grid" d="M80.00 279.00 L80.00 299.00"/>
+<text x="80.00" y="319.00" text-anchor="middle" class="tick">−1</text>
+<path class="mark" d="M150.00 27.00 L150.00 51.00"/>
+<path class="mark" d="M150.00 77.00 L150.00 101.00"/>
+<path class="mark" d="M150.00 127.00 L150.00 151.00"/>
+<path class="mark" d="M150.00 177.00 L150.00 201.00"/>
+<path class="mark" d="M150.00 227.00 L150.00 251.00"/>
+<path class="mark" d="M150.00 277.00 L150.00 301.00"/>
+<text x="150.00" y="319.00" text-anchor="middle" class="tick">0</text>
+<path class="grid" d="M220.00 29.00 L220.00 49.00"/>
+<path class="grid" d="M220.00 79.00 L220.00 99.00"/>
+<path class="grid" d="M220.00 129.00 L220.00 149.00"/>
+<path class="grid" d="M220.00 179.00 L220.00 199.00"/>
+<path class="grid" d="M220.00 229.00 L220.00 249.00"/>
+<path class="grid" d="M220.00 279.00 L220.00 299.00"/>
+<text x="220.00" y="319.00" text-anchor="middle" class="tick">+1</text>
+<path class="grid" d="M290.00 29.00 L290.00 49.00"/>
+<path class="grid" d="M290.00 79.00 L290.00 99.00"/>
+<path class="grid" d="M290.00 129.00 L290.00 149.00"/>
+<path class="grid" d="M290.00 179.00 L290.00 199.00"/>
+<path class="grid" d="M290.00 229.00 L290.00 249.00"/>
+<path class="grid" d="M290.00 279.00 L290.00 299.00"/>
+<text x="290.00" y="319.00" text-anchor="middle" class="tick">+2</text>
+<text x="4.00" y="19.00" text-anchor="start" class="head">Brno · Before</text>
+<text x="297.00" y="19.00" text-anchor="end" class="accent">−0.48 [−0.74, −0.28]</text>
+<path class="bar" d="M98.09 39.00 L130.68 39.00"/>
+<path class="bar" d="M98.09 35.00 L98.09 43.00"/>
+<path class="bar" d="M130.68 35.00 L130.68 43.00"/>
+<circle cx="116.28" cy="39.00" r="5" class="teal"/>
+<text x="4.00" y="69.00" text-anchor="start" class="head">Duke · Before</text>
+<text x="297.00" y="69.00" text-anchor="end" class="warm">−0.73 [−1.90, +0.23]</text>
+<path class="slope" d="M16.88 89.00 L165.88 89.00"/>
+<path class="slope" d="M16.88 85.00 L16.88 93.00"/>
+<path class="slope" d="M165.88 85.00 L165.88 93.00"/>
+<path d="M98.67 84.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="4.00" y="119.00" text-anchor="start" class="head">Brno · After</text>
+<text x="297.00" y="119.00" text-anchor="end" class="accent">+0.09 [−0.11, +0.27]</text>
+<path class="bar" d="M142.61 139.00 L169.03 139.00"/>
+<path class="bar" d="M142.61 135.00 L142.61 143.00"/>
+<path class="bar" d="M169.03 135.00 L169.03 143.00"/>
+<circle cx="156.52" cy="139.00" r="5" class="teal"/>
+<text x="4.00" y="169.00" text-anchor="start" class="head">Duke · After</text>
+<text x="297.00" y="169.00" text-anchor="end" class="warm">−0.15 [−0.98, +0.59]</text>
+<path class="slope" d="M81.16 189.00 L191.62 189.00"/>
+<path class="slope" d="M81.16 185.00 L81.16 193.00"/>
+<path class="slope" d="M191.62 185.00 L191.62 193.00"/>
+<path d="M139.54 184.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="4.00" y="219.00" text-anchor="start" class="head">Brno · Add diary</text>
+<text x="297.00" y="219.00" text-anchor="end" class="accent">−0.14 [−0.36, +0.10]</text>
+<path class="bar" d="M124.83 239.00 L156.86 239.00"/>
+<path class="bar" d="M124.83 235.00 L124.83 243.00"/>
+<path class="bar" d="M156.86 235.00 L156.86 243.00"/>
+<circle cx="140.39" cy="239.00" r="5" class="teal"/>
+<text x="4.00" y="269.00" text-anchor="start" class="head">Duke · Add diary</text>
+<text x="297.00" y="269.00" text-anchor="end" class="warm">+0.01 [−0.97, +1.06]</text>
+<path class="slope" d="M81.79 289.00 L224.17 289.00"/>
+<path class="slope" d="M81.79 285.00 L81.79 293.00"/>
+<path class="slope" d="M224.17 285.00 L224.17 293.00"/>
+<path d="M150.58 284.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<!-- end m_decomposition -->
+</svg>
+</div><figcaption><strong>Figure 3.</strong> Contributions in mg/dL. Before and after compare first only with merged. Add diary gives the remaining change after the second start. Circles show Brno, diamonds Duke. Lines are 95% participant refit intervals.</figcaption></figure>
+<p>Before the second entry the contributions were −0.482 in Brno and −0.733 at Duke. Thus most of the observed improvement over merging had already occurred while the first-only and full-diary paths were identical.</p>
+<p class="note"><strong>Different denominator.</strong> If we average only over bins ending after the second start, the logged minus first-only changes are −0.179 [−0.554, +0.201] in Brno (8,258 bins) and +0.368 [−1.419, +2.475] at Duke (709 bins). These are conditional errors. They do not enter the sum.</p>
+<footer><a href="#abstract">Meal timing · Draft</a><span>7 of 12</span></footer>
+</section>
+
+<section id="revision">
+<header><span>Human Worldmodel</span><span>Follow-up &nbsp; · &nbsp; 08</span></header>
+<div class="kicker">07 · A new forecast at the second entry</div>
+<h2>What would a recent reading change?</h2>
+<p>We took the last completed bin at or before the second start <i>s</i>. Let <i>u</i> denote its end and <i>g</i>(<i>u</i>) its CGM. Both paths retain the original state. One also receives the second food entry at <i>s</i>. Both predictions can use the same correction for <i>t</i> &gt; <i>u</i>, where the two prior estimates agree at <i>u</i>.</p>
+<div class="formula"><span>Correction(<i>t</i>) = [<i>g</i>(<i>u</i>) − ĝ(<i>u</i>)]</span> <span>exp(−(<i>t</i> − <i>u</i>)/30)</span></div>
+<figure><div class="plot">
+<svg role="img" aria-label="Constructed revision at 60 minutes. A common residual moves both paths above the original forecast." class="wide" viewBox="0 0 640 253">
+<!-- begin revised -->
+<text x="34.00" y="15.00" text-anchor="start" class="tick">mg/dL</text>
+<text x="329.00" y="15.00" text-anchor="middle" class="head">Second start</text>
+<path class="grid" d="M34.00 180.33 L624.00 180.33"/>
+<text x="27.00" y="184.33" text-anchor="end" class="tick">100</text>
+<path class="grid" d="M34.00 147.00 L624.00 147.00"/>
+<text x="27.00" y="151.00" text-anchor="end" class="tick">110</text>
+<path class="grid" d="M34.00 113.67 L624.00 113.67"/>
+<text x="27.00" y="117.67" text-anchor="end" class="tick">120</text>
+<path class="grid" d="M34.00 80.33 L624.00 80.33"/>
+<text x="27.00" y="84.33" text-anchor="end" class="tick">130</text>
+<path class="grid" d="M34.00 47.00 L624.00 47.00"/>
+<text x="27.00" y="51.00" text-anchor="end" class="tick">140</text>
+<path class="tie" d="M34.00 193.00 L34.00 199.00"/>
+<text x="34.00" y="214.00" text-anchor="middle" class="tick">0</text>
+<path class="tie" d="M181.50 193.00 L181.50 199.00"/>
+<text x="181.50" y="214.00" text-anchor="middle" class="tick">30</text>
+<path class="tie" d="M329.00 193.00 L329.00 199.00"/>
+<text x="329.00" y="214.00" text-anchor="middle" class="tick">60</text>
+<path class="tie" d="M476.50 193.00 L476.50 199.00"/>
+<text x="476.50" y="214.00" text-anchor="middle" class="tick">90</text>
+<path class="tie" d="M624.00 193.00 L624.00 199.00"/>
+<text x="624.00" y="214.00" text-anchor="middle" class="tick">120</text>
+<path class="mark" d="M329.00 22.00 L329.00 197.00"/>
+<path class="bar" d="M329.00 31.00 L476.50 31.00"/>
+<path class="bar" d="M329.00 27.00 L329.00 35.00"/>
+<path class="bar" d="M476.50 27.00 L476.50 35.00"/>
+<polyline points="34.00,180.33 38.92,177.42 43.83,174.79 48.75,172.35 53.67,170.04 58.58,167.81 63.50,165.62 68.42,163.45 73.33,161.27 78.25,159.08 83.17,156.84 88.08,154.58 93.00,152.27 97.92,149.92 102.83,147.53 107.75,145.10 112.67,142.65 117.58,140.24 122.50,137.91 127.42,135.71 132.33,133.65 137.25,131.77 142.17,130.07 147.08,128.56 152.00,127.23 156.92,126.08 161.83,125.11 166.75,124.31 171.67,123.66 176.58,123.17 181.50,122.81 186.42,122.57 191.33,122.46 196.25,122.44 201.17,122.52 206.08,122.68 211.00,122.91 215.92,123.21 220.83,123.57 225.75,123.97 230.67,124.41 235.58,124.89 240.50,125.39 245.42,125.92 250.33,126.47 255.25,127.03 260.17,127.60 265.08,128.18 270.00,128.76 274.92,129.34 279.83,129.93 284.75,130.50 289.67,131.08 294.58,131.65 299.50,132.21 304.42,132.76 309.33,133.30 314.25,133.84 319.17,134.36 324.08,134.88 329.00,135.38 333.92,135.87 338.83,136.30 343.75,136.65 348.67,136.90 353.58,137.02 358.50,137.00 363.42,136.86 368.33,136.58 373.25,136.16 378.17,135.62 383.08,134.96 388.00,134.19 392.92,133.31 397.83,132.34 402.75,131.28 407.67,130.15 412.58,128.99 417.50,127.85 422.42,126.75 427.33,125.71 432.25,124.77 437.17,123.91 442.08,123.16 447.00,122.51 451.92,121.96 456.83,121.52 461.75,121.17 466.67,120.92 471.58,120.76 476.50,120.68 481.42,120.68 486.33,120.75 491.25,120.89 496.17,121.08 501.08,121.33 506.00,121.62 510.92,121.96 515.83,122.33 520.75,122.73 525.67,123.16 530.58,123.61 535.50,124.08 540.42,124.57 545.33,125.07 550.25,125.59 555.17,126.10 560.08,126.63 565.00,127.16 569.92,127.69 574.83,128.22 579.75,128.75 584.67,129.27 589.58,129.80 594.50,130.32 599.42,130.84 604.33,131.35 609.25,131.85 614.17,132.35 619.08,132.84 624.00,133.33" stroke="#304653" fill="none" stroke-width="1.5" stroke-dasharray="3 4"/>
+<polyline points="329.00,73.67 333.92,76.18 338.83,78.57 343.75,80.81 348.67,82.88 353.58,84.77 358.50,86.48 363.42,87.99 368.33,89.31 373.25,90.44 378.17,91.40 383.08,92.19 388.00,92.82 392.92,93.30 397.83,93.64 402.75,93.84 407.67,93.94 412.58,93.97 417.50,93.97 422.42,93.99 427.33,94.03 432.25,94.12 437.17,94.27 442.08,94.49 447.00,94.78 451.92,95.14 456.83,95.57 461.75,96.08 466.67,96.65 471.58,97.29 476.50,97.98 481.42,98.72 486.33,99.51 491.25,100.34 496.17,101.21 501.08,102.11 506.00,103.03 510.92,103.98 515.83,104.94 520.75,105.91 525.67,106.89 530.58,107.88 535.50,108.86 540.42,109.85 545.33,110.84 550.25,111.81 555.17,112.78 560.08,113.75 565.00,114.70 569.92,115.64 574.83,116.56 579.75,117.47 584.67,118.37 589.58,119.25 594.50,120.12 599.42,120.97 604.33,121.80 609.25,122.62 614.17,123.42 619.08,124.21 624.00,124.98" stroke="#086e72" fill="none" stroke-width="2.3"/>
+<circle cx="353.58" cy="84.77" r="3.6" class="teal"/>
+<circle cx="378.17" cy="91.40" r="3.6" class="teal"/>
+<circle cx="402.75" cy="93.84" r="3.6" class="teal"/>
+<circle cx="427.33" cy="94.03" r="3.6" class="teal"/>
+<circle cx="451.92" cy="95.14" r="3.6" class="teal"/>
+<circle cx="476.50" cy="97.98" r="3.6" class="teal"/>
+<polyline points="329.00,73.67 333.92,76.18 338.83,78.63 343.75,80.99 348.67,83.29 353.58,85.51 358.50,87.67 363.42,89.76 368.33,91.78 373.25,93.75 378.17,95.65 383.08,97.50 388.00,99.29 392.92,101.03 397.83,102.71 402.75,104.35 407.67,105.93 412.58,107.47 417.50,108.96 422.42,110.41 427.33,111.82 432.25,113.18 437.17,114.51 442.08,115.79 447.00,117.04 451.92,118.25 456.83,119.43 461.75,120.58 466.67,121.69 471.58,122.77 476.50,123.82 481.42,124.84 486.33,125.83 491.25,126.79 496.17,127.73 501.08,128.64 506.00,129.52 510.92,130.38 515.83,131.22 520.75,132.03 525.67,132.82 530.58,133.59 535.50,134.34 540.42,135.07 545.33,135.77 550.25,136.46 555.17,137.13 560.08,137.78 565.00,138.42 569.92,139.03 574.83,139.63 579.75,140.22 584.67,140.79 589.58,141.34 594.50,141.88 599.42,142.40 604.33,142.91 609.25,143.41 614.17,143.89 619.08,144.36 624.00,144.81" stroke="#ad4423" fill="none" stroke-width="2.3" stroke-dasharray="6 4"/>
+<path d="M353.58 80.51 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M378.17 90.65 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M402.75 99.35 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M427.33 106.82 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M451.92 113.25 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M476.50 118.82 l5 5 -5 5 -5 -5 z" class="rust"/>
+<circle cx="329.00" cy="73.67" r="4.5" class="cross"/>
+<text x="320.00" y="76.67" text-anchor="end" class="head">132</text>
+<polyline points="66.00,237.00 82.00,237.00" stroke="#086e72" fill="none" stroke-width="2.3"/>
+<text x="88.00" y="241.00" text-anchor="start" class="tick">Both + CGM</text>
+<polyline points="253.00,237.00 269.00,237.00" stroke="#ad4423" fill="none" stroke-width="2.3" stroke-dasharray="6 4"/>
+<text x="275.00" y="241.00" text-anchor="start" class="tick">First + CGM</text>
+<polyline points="442.00,237.00 458.00,237.00" stroke="#304653" fill="none" stroke-width="2.3" stroke-dasharray="3 4"/>
+<text x="464.00" y="241.00" text-anchor="start" class="tick">Original</text>
+<!-- end revised -->
+</svg>
+<svg role="img" aria-label="Constructed revision at 60 minutes. A common residual moves both paths above the original forecast." class="narrow" viewBox="0 0 302 253">
+<!-- begin m_revised -->
+<text x="34.00" y="15.00" text-anchor="start" class="tick">mg/dL</text>
+<text x="160.00" y="15.00" text-anchor="middle" class="head">Second start</text>
+<path class="grid" d="M34.00 180.33 L286.00 180.33"/>
+<text x="27.00" y="184.33" text-anchor="end" class="tick">100</text>
+<path class="grid" d="M34.00 147.00 L286.00 147.00"/>
+<text x="27.00" y="151.00" text-anchor="end" class="tick">110</text>
+<path class="grid" d="M34.00 113.67 L286.00 113.67"/>
+<text x="27.00" y="117.67" text-anchor="end" class="tick">120</text>
+<path class="grid" d="M34.00 80.33 L286.00 80.33"/>
+<text x="27.00" y="84.33" text-anchor="end" class="tick">130</text>
+<path class="grid" d="M34.00 47.00 L286.00 47.00"/>
+<text x="27.00" y="51.00" text-anchor="end" class="tick">140</text>
+<path class="tie" d="M34.00 193.00 L34.00 199.00"/>
+<text x="34.00" y="214.00" text-anchor="middle" class="tick">0</text>
+<path class="tie" d="M97.00 193.00 L97.00 199.00"/>
+<text x="97.00" y="214.00" text-anchor="middle" class="tick">30</text>
+<path class="tie" d="M160.00 193.00 L160.00 199.00"/>
+<text x="160.00" y="214.00" text-anchor="middle" class="tick">60</text>
+<path class="tie" d="M223.00 193.00 L223.00 199.00"/>
+<text x="223.00" y="214.00" text-anchor="middle" class="tick">90</text>
+<path class="tie" d="M286.00 193.00 L286.00 199.00"/>
+<text x="286.00" y="214.00" text-anchor="middle" class="tick">120</text>
+<path class="mark" d="M160.00 22.00 L160.00 197.00"/>
+<path class="bar" d="M160.00 31.00 L223.00 31.00"/>
+<path class="bar" d="M160.00 27.00 L160.00 35.00"/>
+<path class="bar" d="M223.00 27.00 L223.00 35.00"/>
+<polyline points="34.00,180.33 36.10,177.42 38.20,174.79 40.30,172.35 42.40,170.04 44.50,167.81 46.60,165.62 48.70,163.45 50.80,161.27 52.90,159.08 55.00,156.84 57.10,154.58 59.20,152.27 61.30,149.92 63.40,147.53 65.50,145.10 67.60,142.65 69.70,140.24 71.80,137.91 73.90,135.71 76.00,133.65 78.10,131.77 80.20,130.07 82.30,128.56 84.40,127.23 86.50,126.08 88.60,125.11 90.70,124.31 92.80,123.66 94.90,123.17 97.00,122.81 99.10,122.57 101.20,122.46 103.30,122.44 105.40,122.52 107.50,122.68 109.60,122.91 111.70,123.21 113.80,123.57 115.90,123.97 118.00,124.41 120.10,124.89 122.20,125.39 124.30,125.92 126.40,126.47 128.50,127.03 130.60,127.60 132.70,128.18 134.80,128.76 136.90,129.34 139.00,129.93 141.10,130.50 143.20,131.08 145.30,131.65 147.40,132.21 149.50,132.76 151.60,133.30 153.70,133.84 155.80,134.36 157.90,134.88 160.00,135.38 162.10,135.87 164.20,136.30 166.30,136.65 168.40,136.90 170.50,137.02 172.60,137.00 174.70,136.86 176.80,136.58 178.90,136.16 181.00,135.62 183.10,134.96 185.20,134.19 187.30,133.31 189.40,132.34 191.50,131.28 193.60,130.15 195.70,128.99 197.80,127.85 199.90,126.75 202.00,125.71 204.10,124.77 206.20,123.91 208.30,123.16 210.40,122.51 212.50,121.96 214.60,121.52 216.70,121.17 218.80,120.92 220.90,120.76 223.00,120.68 225.10,120.68 227.20,120.75 229.30,120.89 231.40,121.08 233.50,121.33 235.60,121.62 237.70,121.96 239.80,122.33 241.90,122.73 244.00,123.16 246.10,123.61 248.20,124.08 250.30,124.57 252.40,125.07 254.50,125.59 256.60,126.10 258.70,126.63 260.80,127.16 262.90,127.69 265.00,128.22 267.10,128.75 269.20,129.27 271.30,129.80 273.40,130.32 275.50,130.84 277.60,131.35 279.70,131.85 281.80,132.35 283.90,132.84 286.00,133.33" stroke="#304653" fill="none" stroke-width="1.5" stroke-dasharray="3 4"/>
+<polyline points="160.00,73.67 162.10,76.18 164.20,78.57 166.30,80.81 168.40,82.88 170.50,84.77 172.60,86.48 174.70,87.99 176.80,89.31 178.90,90.44 181.00,91.40 183.10,92.19 185.20,92.82 187.30,93.30 189.40,93.64 191.50,93.84 193.60,93.94 195.70,93.97 197.80,93.97 199.90,93.99 202.00,94.03 204.10,94.12 206.20,94.27 208.30,94.49 210.40,94.78 212.50,95.14 214.60,95.57 216.70,96.08 218.80,96.65 220.90,97.29 223.00,97.98 225.10,98.72 227.20,99.51 229.30,100.34 231.40,101.21 233.50,102.11 235.60,103.03 237.70,103.98 239.80,104.94 241.90,105.91 244.00,106.89 246.10,107.88 248.20,108.86 250.30,109.85 252.40,110.84 254.50,111.81 256.60,112.78 258.70,113.75 260.80,114.70 262.90,115.64 265.00,116.56 267.10,117.47 269.20,118.37 271.30,119.25 273.40,120.12 275.50,120.97 277.60,121.80 279.70,122.62 281.80,123.42 283.90,124.21 286.00,124.98" stroke="#086e72" fill="none" stroke-width="2.3"/>
+<circle cx="170.50" cy="84.77" r="3.6" class="teal"/>
+<circle cx="181.00" cy="91.40" r="3.6" class="teal"/>
+<circle cx="191.50" cy="93.84" r="3.6" class="teal"/>
+<circle cx="202.00" cy="94.03" r="3.6" class="teal"/>
+<circle cx="212.50" cy="95.14" r="3.6" class="teal"/>
+<circle cx="223.00" cy="97.98" r="3.6" class="teal"/>
+<polyline points="160.00,73.67 162.10,76.18 164.20,78.63 166.30,80.99 168.40,83.29 170.50,85.51 172.60,87.67 174.70,89.76 176.80,91.78 178.90,93.75 181.00,95.65 183.10,97.50 185.20,99.29 187.30,101.03 189.40,102.71 191.50,104.35 193.60,105.93 195.70,107.47 197.80,108.96 199.90,110.41 202.00,111.82 204.10,113.18 206.20,114.51 208.30,115.79 210.40,117.04 212.50,118.25 214.60,119.43 216.70,120.58 218.80,121.69 220.90,122.77 223.00,123.82 225.10,124.84 227.20,125.83 229.30,126.79 231.40,127.73 233.50,128.64 235.60,129.52 237.70,130.38 239.80,131.22 241.90,132.03 244.00,132.82 246.10,133.59 248.20,134.34 250.30,135.07 252.40,135.77 254.50,136.46 256.60,137.13 258.70,137.78 260.80,138.42 262.90,139.03 265.00,139.63 267.10,140.22 269.20,140.79 271.30,141.34 273.40,141.88 275.50,142.40 277.60,142.91 279.70,143.41 281.80,143.89 283.90,144.36 286.00,144.81" stroke="#ad4423" fill="none" stroke-width="2.3" stroke-dasharray="6 4"/>
+<path d="M170.50 80.51 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M181.00 90.65 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M191.50 99.35 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M202.00 106.82 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M212.50 113.25 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M223.00 118.82 l5 5 -5 5 -5 -5 z" class="rust"/>
+<circle cx="160.00" cy="73.67" r="4.5" class="cross"/>
+<text x="151.00" y="76.67" text-anchor="end" class="head">132</text>
+<polyline points="4.00,237.00 20.00,237.00" stroke="#086e72" fill="none" stroke-width="2.3"/>
+<text x="26.00" y="241.00" text-anchor="start" class="tick">Both + CGM</text>
+<polyline points="111.00,237.00 127.00,237.00" stroke="#ad4423" fill="none" stroke-width="2.3" stroke-dasharray="6 4"/>
+<text x="133.00" y="241.00" text-anchor="start" class="tick">First + CGM</text>
+<polyline points="221.00,237.00 237.00,237.00" stroke="#304653" fill="none" stroke-width="2.3" stroke-dasharray="3 4"/>
+<text x="243.00" y="241.00" text-anchor="start" class="tick">Original</text>
+<!-- end m_revised -->
+</svg>
+</div><figcaption><strong>Figure 4.</strong> Synthetic Figure 1 example with a new reading of 132 mg/dL at minute 60. The bar above the curves spans the next six five-minute bins. The dotted path is the original full-diary forecast. The update changes the level equally on both paths.</figcaption></figure>
+<p>The 30 min decay was fixed in the follow-up plan. No new weights were estimated on the subset. We evaluated the next six bins once, with no further glucose feedback. The first bin can straddle the second start. The final bin ends 25–30 min after that start.</p>
+<h3>Selection</h3>
+<p>In Brno we excluded 86 sequences with <i>u</i> after +90, five missing the reading at <i>u</i>, five with fewer than five observed targets and 53 with a third start before <i>u</i> + 30. At Duke we excluded 11 late and six with a third start. This last restriction consults the future diary. Actual reporting delays are unknown.</p>
+<footer><a href="#abstract">Meal timing · Draft</a><span>8 of 12</span></footer>
+</section>
+
+<section id="increment">
+<header><span>Human Worldmodel</span><span>Follow-up &nbsp; · &nbsp; 09</span></header>
+<div class="kicker">08 · Incremental information</div>
+<h2>A forecast shift can leave error unchanged</h2>
+<div class="tab"><div class="tablewrap"><table id="t-updates">
+<caption><strong>Table 5.</strong> Six-bin MAE in mg/dL. Brno had 445 sequences in 55 people with 2,648 target bins. Duke had 44 sequences in 11 people with 264 bins.</caption>
+<thead><tr><th scope="col">Information available</th><th scope="col">Brno</th><th scope="col">Duke</th></tr></thead><tbody>
+<!-- begin updates -->
+<tr><th scope="row">First entry</th><td data-label="Brno">17.043</td><td data-label="Duke">17.721</td></tr>
+<tr><th scope="row">Both entries</th><td data-label="Brno">16.749</td><td data-label="Duke">17.974</td></tr>
+<tr><th scope="row">First + CGM</th><td data-label="Brno">14.460</td><td data-label="Duke">10.319</td></tr>
+<tr><th scope="row">Both + CGM</th><td data-label="Brno">14.132</td><td data-label="Duke">10.801</td></tr>
+<tr><th scope="row">Hold latest CGM</th><td data-label="Brno">16.476</td><td data-label="Duke">8.965</td></tr>
+<!-- end updates -->
+</tbody></table></div></div>
+<p>The primary follow-up contrast adds the second intake after CGM correction. Predictions moved by a mean absolute 3.182 mg/dL in Brno and 3.167 at Duke. MAE improved for 34 of 55 and 5 of 11 people, respectively. Without correction the entry changed MAE by −0.294 and +0.253.</p>
+<figure><div class="plot">
+<svg role="img" aria-label="Change in error when adding the second entry or updating glucose, and comparison against persistence. Neither second entry interval excludes zero." class="wide" viewBox="0 0 640 231">
+<!-- begin changes -->
+<path class="grid" d="M153.18 3.00 L153.18 201.00"/>
+<text x="153.18" y="217.00" text-anchor="middle" class="tick">−10</text>
+<path class="grid" d="M244.06 3.00 L244.06 201.00"/>
+<text x="244.06" y="217.00" text-anchor="middle" class="tick">−5</text>
+<path class="mark" d="M334.94 3.00 L334.94 201.00"/>
+<text x="334.94" y="217.00" text-anchor="middle" class="tick">0</text>
+<path class="grid" d="M425.82 3.00 L425.82 201.00"/>
+<text x="425.82" y="217.00" text-anchor="middle" class="tick">+5</text>
+<text x="4.00" y="21.00" text-anchor="start" class="head">Brno · Add entry</text>
+<text x="634.00" y="21.00" text-anchor="end" class="accent">−0.33 [−0.76, +0.11]</text>
+<path class="bar" d="M321.13 17.00 L336.86 17.00"/>
+<path class="bar" d="M321.13 13.00 L321.13 21.00"/>
+<path class="bar" d="M336.86 13.00 L336.86 21.00"/>
+<circle cx="328.98" cy="17.00" r="5" class="teal"/>
+<text x="4.00" y="55.00" text-anchor="start" class="head">Duke · Add entry</text>
+<text x="634.00" y="55.00" text-anchor="end" class="warm">+0.48 [−1.39, +2.42]</text>
+<path class="slope" d="M309.60 51.00 L379.00 51.00"/>
+<path class="slope" d="M309.60 47.00 L309.60 55.00"/>
+<path class="slope" d="M379.00 47.00 L379.00 55.00"/>
+<path d="M343.69 46.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="4.00" y="89.00" text-anchor="start" class="head">Brno · Add CGM</text>
+<text x="634.00" y="89.00" text-anchor="end" class="accent">−2.62 [−3.44, −1.94]</text>
+<path class="bar" d="M272.37 85.00 L299.67 85.00"/>
+<path class="bar" d="M272.37 81.00 L272.37 89.00"/>
+<path class="bar" d="M299.67 81.00 L299.67 89.00"/>
+<circle cx="287.37" cy="85.00" r="5" class="teal"/>
+<text x="4.00" y="123.00" text-anchor="start" class="head">Duke · Add CGM</text>
+<text x="634.00" y="123.00" text-anchor="end" class="warm">−7.17 [−10.39, −4.46]</text>
+<path class="slope" d="M146.17 119.00 L253.92 119.00"/>
+<path class="slope" d="M146.17 115.00 L146.17 123.00"/>
+<path class="slope" d="M253.92 115.00 L253.92 123.00"/>
+<path d="M204.56 114.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="4.00" y="157.00" text-anchor="start" class="head">Brno · vs hold</text>
+<text x="634.00" y="157.00" text-anchor="end" class="accent">−2.34 [−3.28, −1.28]</text>
+<path class="bar" d="M275.24 153.00 L311.69 153.00"/>
+<path class="bar" d="M275.24 149.00 L275.24 157.00"/>
+<path class="bar" d="M311.69 149.00 L311.69 157.00"/>
+<circle cx="292.33" cy="153.00" r="5" class="teal"/>
+<text x="4.00" y="191.00" text-anchor="start" class="head">Duke · vs hold</text>
+<text x="634.00" y="191.00" text-anchor="end" class="warm">+1.84 [−1.37, +5.28]</text>
+<path class="slope" d="M310.10 187.00 L430.98 187.00"/>
+<path class="slope" d="M310.10 183.00 L310.10 191.00"/>
+<path class="slope" d="M430.98 183.00 L430.98 191.00"/>
+<path d="M368.31 182.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<!-- end changes -->
+</svg>
+<svg role="img" aria-label="Change in error when adding the second entry or updating glucose, and comparison against persistence. Neither second entry interval excludes zero." class="narrow" viewBox="0 0 302 334">
+<!-- begin m_changes -->
+<path class="grid" d="M26.47 29.00 L26.47 49.00"/>
+<path class="grid" d="M26.47 79.00 L26.47 99.00"/>
+<path class="grid" d="M26.47 129.00 L26.47 149.00"/>
+<path class="grid" d="M26.47 179.00 L26.47 199.00"/>
+<path class="grid" d="M26.47 229.00 L26.47 249.00"/>
+<path class="grid" d="M26.47 279.00 L26.47 299.00"/>
+<text x="26.47" y="319.00" text-anchor="middle" class="tick">−10</text>
+<path class="grid" d="M108.82 29.00 L108.82 49.00"/>
+<path class="grid" d="M108.82 79.00 L108.82 99.00"/>
+<path class="grid" d="M108.82 129.00 L108.82 149.00"/>
+<path class="grid" d="M108.82 179.00 L108.82 199.00"/>
+<path class="grid" d="M108.82 229.00 L108.82 249.00"/>
+<path class="grid" d="M108.82 279.00 L108.82 299.00"/>
+<text x="108.82" y="319.00" text-anchor="middle" class="tick">−5</text>
+<path class="mark" d="M191.18 27.00 L191.18 51.00"/>
+<path class="mark" d="M191.18 77.00 L191.18 101.00"/>
+<path class="mark" d="M191.18 127.00 L191.18 151.00"/>
+<path class="mark" d="M191.18 177.00 L191.18 201.00"/>
+<path class="mark" d="M191.18 227.00 L191.18 251.00"/>
+<path class="mark" d="M191.18 277.00 L191.18 301.00"/>
+<text x="191.18" y="319.00" text-anchor="middle" class="tick">0</text>
+<path class="grid" d="M273.53 29.00 L273.53 49.00"/>
+<path class="grid" d="M273.53 79.00 L273.53 99.00"/>
+<path class="grid" d="M273.53 129.00 L273.53 149.00"/>
+<path class="grid" d="M273.53 179.00 L273.53 199.00"/>
+<path class="grid" d="M273.53 229.00 L273.53 249.00"/>
+<path class="grid" d="M273.53 279.00 L273.53 299.00"/>
+<text x="273.53" y="319.00" text-anchor="middle" class="tick">+5</text>
+<text x="4.00" y="19.00" text-anchor="start" class="head">Brno · Add entry</text>
+<text x="297.00" y="19.00" text-anchor="end" class="accent">−0.33 [−0.76, +0.11]</text>
+<path class="bar" d="M178.67 39.00 L192.92 39.00"/>
+<path class="bar" d="M178.67 35.00 L178.67 43.00"/>
+<path class="bar" d="M192.92 35.00 L192.92 43.00"/>
+<circle cx="185.78" cy="39.00" r="5" class="teal"/>
+<text x="4.00" y="69.00" text-anchor="start" class="head">Duke · Add entry</text>
+<text x="297.00" y="69.00" text-anchor="end" class="warm">+0.48 [−1.39, +2.42]</text>
+<path class="slope" d="M168.21 89.00 L231.10 89.00"/>
+<path class="slope" d="M168.21 85.00 L168.21 93.00"/>
+<path class="slope" d="M231.10 85.00 L231.10 93.00"/>
+<path d="M199.11 84.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="4.00" y="119.00" text-anchor="start" class="head">Brno · Add CGM</text>
+<text x="297.00" y="119.00" text-anchor="end" class="accent">−2.62 [−3.44, −1.94]</text>
+<path class="bar" d="M134.48 139.00 L159.21 139.00"/>
+<path class="bar" d="M134.48 135.00 L134.48 143.00"/>
+<path class="bar" d="M159.21 135.00 L159.21 143.00"/>
+<circle cx="148.07" cy="139.00" r="5" class="teal"/>
+<text x="4.00" y="169.00" text-anchor="start" class="head">Duke · Add CGM</text>
+<text x="297.00" y="169.00" text-anchor="end" class="warm">−7.17 [−10.39, −4.46]</text>
+<path class="slope" d="M20.12 189.00 L117.76 189.00"/>
+<path class="slope" d="M20.12 185.00 L20.12 193.00"/>
+<path class="slope" d="M117.76 185.00 L117.76 193.00"/>
+<path d="M73.03 184.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="4.00" y="219.00" text-anchor="start" class="head">Brno · vs hold</text>
+<text x="297.00" y="219.00" text-anchor="end" class="accent">−2.34 [−3.28, −1.28]</text>
+<path class="bar" d="M137.07 239.00 L170.11 239.00"/>
+<path class="bar" d="M137.07 235.00 L137.07 243.00"/>
+<path class="bar" d="M170.11 235.00 L170.11 243.00"/>
+<circle cx="152.56" cy="239.00" r="5" class="teal"/>
+<text x="4.00" y="269.00" text-anchor="start" class="head">Duke · vs hold</text>
+<text x="297.00" y="269.00" text-anchor="end" class="warm">+1.84 [−1.37, +5.28]</text>
+<path class="slope" d="M168.67 289.00 L278.20 289.00"/>
+<path class="slope" d="M168.67 285.00 L168.67 293.00"/>
+<path class="slope" d="M278.20 285.00 L278.20 293.00"/>
+<path d="M221.41 284.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<!-- end m_changes -->
+</svg>
+</div><figcaption><strong>Figure 5.</strong> Changes in MAE with 95% intervals. Add entry holds the CGM correction fixed. Add CGM holds both entries fixed. The final pair compares both updates against carrying the last glucose forward.</figcaption></figure>
+<div class="tab"><div class="tablewrap"><table id="t-segments">
+<caption><strong>Table 6.</strong> Adding the second entry after correction. The time windows reuse the same starts.</caption>
+<thead><tr><th scope="col">Window</th><th scope="col">Brno</th><th scope="col">95% Brno</th><th scope="col">Duke</th><th scope="col">95% Duke</th></tr></thead><tbody>
+<!-- begin segments -->
+<tr><th scope="row">First 3 bins</th><td data-label="Brno">−0.090</td><td data-label="95% Brno">[−0.271, +0.088]</td><td data-label="Duke">+0.100</td><td data-label="95% Duke">[−0.670, +0.860]</td></tr>
+<tr><th scope="row">Final 3 bins</th><td data-label="Brno">−0.538</td><td data-label="95% Brno">[−1.271, +0.212]</td><td data-label="Duke">+0.863</td><td data-label="95% Duke">[−2.225, +4.030]</td></tr>
+<!-- end segments -->
+</tbody></table></div></div>
+<p>Adding recent CGM helped relative to the uncorrected model. Holding the last reading gave lower average error than both updates at Duke. The interval for that contrast spans zero.</p>
+<footer><a href="#abstract">Meal timing · Draft</a><span>9 of 12</span></footer>
+</section>
+
+<section id="discussion">
+<header><span>Human Worldmodel</span><span>Discussion &nbsp; · &nbsp; 10</span></header>
+<div class="kicker">09 · External checks and limitations</div>
+<h2>Timing, duration and what remains unknown</h2>
+<p>Reported end times were available for some Duke single starts. We required a common same-day end 5–60 min after the start. With the same Brno fit, substituting the reported span for 15 minutes slightly increased average error. Both subsets are small and overlap.</p>
+<div class="tab"><div class="tablewrap"><table id="t-timing">
+<caption><strong>Table 7.</strong> Duke single-start MAE with reported duration, standard duration or an impulse at the midpoint of the reported span.</caption>
+<thead><tr><th scope="col">Prior two hours</th><th scope="col">People</th><th scope="col">Starts</th><th scope="col">Reported</th><th scope="col">15 min</th><th scope="col">Midpoint</th></tr></thead><tbody>
+<!-- begin timing -->
+<tr><th scope="row">No prior entry</th><td data-label="People">7</td><td data-label="Starts">65</td><td data-label="Reported">21.545</td><td data-label="15 min">21.366</td><td data-label="Midpoint">21.527</td></tr>
+<tr><th scope="row">Allow prior entries</th><td data-label="People">8</td><td data-label="Starts">90</td><td data-label="Reported">22.524</td><td data-label="15 min">22.437</td><td data-label="Midpoint">22.513</td></tr>
+<!-- end timing -->
+</tbody></table></div></div>
+<p>In human experiments, a change in meal duration can accompany a change in food order <sup><a href="#ref9">9</a></sup>. In an experiment with vegetables first, overall comparisons and early glucose values gave different impressions <sup><a href="#ref10">10</a></sup>. Natural differences in eating rate have also been associated with different insulin responses despite an inconclusive glucose comparison <sup><a href="#ref11">11</a></sup>. A diary gives little information on individual bites.</p>
+<h3>Limits of the forecast</h3>
+<p>We could not verify the relative timing of the diary and sensor. The recorded start may describe consumption, data entry or a later approximation. Nutrient totals can become known after the forecast. Two nearby entries could describe one course, two meals or a correction. Complete histories and known later entries also select particular people and days.</p>
+<p>The additive response assumes that the effects of two inputs superpose. It cannot learn interactions from a single-start fit. Changing the amount always changes the fitted nutrient term proportionally. We have not established how the same person would respond if the interval or food changed.</p>
+<aside><strong>Next test.</strong> In independent records, timestamp the consumption, the entry and each available sensor value separately. Issue a forecast before and after each message. Compare with continuing the prior forecast and holding the latest available reading. Report shifts as well as errors, since even a competitive baseline can ignore the action <sup><a href="#ref8">8</a></sup>.</aside>
+<footer><a href="#abstract">Meal timing · Draft</a><span>10 of 12</span></footer>
+</section>
+
+<section id="methods">
+<header><span>Human Worldmodel</span><span>Reproducibility &nbsp; · &nbsp; 11</span></header>
+<div class="kicker">10 · Analyses and disclosures</div>
+<h2>Plans, uncertainty and verification</h2>
+<p>These are exploratory analyses of previously used public datasets. We inspected eligibility counts before fixing the first model and comparisons. We saw the sequence results before planning the decomposition and update analysis. These are dated project records with no trial registration.</p>
+<ol class="steps links">
+<li><b>1 &nbsp; Initial analysis</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/abf19466c70b950d7cd2d82fd47464b73e74a0fa/tools/evidence/INTAKE_PROTOCOL.md">Plan</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/40476f75b1e11c8fb28900c6636ab40f4c9465b1/tools/evidence/intake_fit.json">Frozen fit</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/726ef34d547817a297a6b6eb68128e9d01612e4f/tools/evidence/intake_results.json">Results</a></li>
+<li><b>2 &nbsp; Follow-up</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/0748435c251eceec899d1b040b492d5069edec04/tools/evidence/INTAKE_UPDATE_PROTOCOL.md">Plan following initial results</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/7fb2cc061e54f3932018483897014ab6a4d16dc8/tools/evidence/intake_update_results.json">Estimates and intervals</a></li>
+<li><b>3 &nbsp; Code</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/INTAKE.md#reproduction">Source preparation and fitting</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/INTAKE_UPDATE.md#reproduction-and-credit">Second-start checks</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/intake_paper.py">Figure and table generator</a></li>
+</ol>
+<h3>Uncertainty</h3>
+<p>For each site and study we resampled participants 5,000 times, retaining their starts and target bins. We paired the methods within a draw, refitted the model and excluded all copies of the recipient from each Brno fit. For Duke we independently resampled Brno for training and Duke for evaluation. For subsets we used the full draws and renormalized over eligible copies. No draw was empty.</p>
+<p>We report the 2.5th and 97.5th percentiles. The initial seeds were 52601 and 52602, the follow-up seeds 52701 and 52702. Intervals omit exploration, diary errors and generalization beyond these cohorts. We made no multiplicity adjustment or claim of equivalence.</p>
+<h3>Independent numerical checks</h3>
+<p>Direct convolution and augmented least squares reproduced the original fit comparisons. Separate code reproduced the second-entry selection and 56 point estimates per site. Node ran the same JavaScript as the application, agreeing with Python within 10⁻⁹ mg/dL on 154,812 calculated outputs, including alternative paths for the same sequences.</p>
+<p class="meta">AI assisted with study design, coding, analysis and writing. Human review of the analysis, licensing, ethics, authorship, funding and competing interests is pending. No participant-level data are included. No endorsement from data providers is implied.</p>
+<footer><a href="#abstract">Meal timing · Draft</a><span>11 of 12</span></footer>
+</section>
+
+<section id="references">
+<header><span>Human Worldmodel</span><span>Literature &nbsp; · &nbsp; 12</span></header>
+<div class="kicker">11 · Releases and prior work</div>
+<h2>References and data</h2>
+<p class="note">Data citations identify the releases used in the analyses. We derived the model parameters and error summaries. Versions, file checks and processing decisions are documented in the <a href="#methods">reproduction materials</a>.</p>
+<ol class="refs">
+<!-- begin refs -->
+<li id="ref1">Šaclová L, Nemcova A, Goldschmidt T, Kralik M, Chlíbková D, Smital L, Smisek R, Hubálek J. Brno University of Technology Continuous Glycaemia, ECG, Activity and Food Intake Database (BUT CGM). PhysioNet, 2026, version 1.0.0. CC BY 4.0. <a href="https://doi.org/10.13026/hv8f-3w60">10.13026/hv8f-3w60</a></li>
+<li id="ref2">Cho P, Kim J, Bent B, Dunn J. BIG IDEAs Lab Glycemic Variability and Wearable Device Data. PhysioNet, 2026, version 1.1.3. ODC-By 1.0. <a href="https://doi.org/10.13026/aw6y-fc44">10.13026/aw6y-fc44</a></li>
+<li id="ref3">Gillis R, Palerm CC, Zisser H et al. Glucose estimation and prediction through meal responses using ambulatory subject data for advisory mode model predictive control. J Diabetes Sci Technol. 2007. <a href="https://doi.org/10.1177/193229680700100605">10.1177/193229680700100605</a></li>
+<li id="ref4">Zecchin C, Facchinetti A, Sparacino G et al. Neural network incorporating meal information improves accuracy of short-time prediction of glucose concentration. IEEE Trans Biomed Eng. 2012. Abstract consulted. <a href="https://doi.org/10.1109/tbme.2012.2188893">10.1109/tbme.2012.2188893</a></li>
+<li id="ref5">Mirshekarian S, Shen H, Bunescu R, Marling C. LSTMs and Neural Attention Models for Blood Glucose Prediction. Comparative Experiments on Real and Synthetic Data. IEEE EMBC. 2019. <a href="https://doi.org/10.1109/embc.2019.8856940">10.1109/embc.2019.8856940</a></li>
+<li id="ref6">Gallardo-García C, Hernando ME, Subías D et al. Interpretable Multihorizon Glucose Forecasting for Assessing Nutritional Information Impact in Type 1 Diabetes Management. JMIR AI. 2026. <a href="https://doi.org/10.2196/105049">10.2196/105049</a></li>
+<li id="ref7">Donmez TB, Mansour M. Thirty minute ahead risk modeling of CGM derived personalized glycemic excursions from food log, contextual, and wearable features. Med Eng Phys. 2026. Abstract consulted. <a href="https://doi.org/10.1088/1873-4030/aec5fa">10.1088/1873-4030/aec5fa</a></li>
+<li id="ref8">Ibrahim A, Banjar A, Harper S et al. Forecasting accuracy is not enough. Safety-oriented evaluation of neural digital twins prior to in-silico insulin and carbohydrate intervention in type 1 diabetes. Front Endocrinol. 2026. <a href="https://doi.org/10.3389/fendo.2026.1958918">10.3389/fendo.2026.1958918</a></li>
+<li id="ref9">Saito Y, Kajiyama S, Nitta A et al. Eating Fast Has a Significant Impact on Glycemic Excursion in Healthy Women. Randomized Controlled Cross-Over Trial. Nutrients. 2020. <a href="https://doi.org/10.3390/nu12092767">10.3390/nu12092767</a></li>
+<li id="ref10">Imai S, Kajiyama S, Kitta K et al. Eating Vegetables First Regardless of Eating Speed Has a Significant Reducing Effect on Postprandial Blood Glucose and Insulin in Young Healthy Women. Nutrients. 2023. <a href="https://doi.org/10.3390/nu15051174">10.3390/nu15051174</a></li>
+<li id="ref11">Liu Z, van Bruinessen M, Heuven LAJ et al. Influence of natural variations in eating rate and bolus properties on postprandial glucose and insulin responses in healthy adults. Eur J Nutr. 2026. <a href="https://doi.org/10.1007/s00394-026-04051-2">10.1007/s00394-026-04051-2</a></li>
+<!-- end refs -->
+</ol>
+<aside><strong>Inspect the comparison.</strong> <a href="https://yj-yu.github.io/human-worldmodel/#world/intake">Enter a food schedule</a> or <a href="https://yj-yu.github.io/human-worldmodel/#world/intake-evidence">review cohort errors</a>. The interactive example uses the full Brno fit and user-specified inputs.</aside>
+<footer><a href="#abstract">Meal timing · Draft</a><span>12 of 12</span></footer>
+</section>
+</main>
+</body>
+</html>

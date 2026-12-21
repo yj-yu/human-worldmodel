@@ -1,6 +1,6 @@
 # Forecasts before and after the second food entry
 
-[Plan, 0748435](https://github.com/yj-yu/human-worldmodel/blob/0748435c251eceec899d1b040b492d5069edec04/tools/evidence/INTAKE_UPDATE_PROTOCOL.md) · [Original study](INTAKE.md) · [Estimates and intervals](intake_update_results.json)
+[Illustrated draft](https://yj-yu.github.io/human-worldmodel/research/intake.html) · [Figure and table generator](intake_paper.py) · [Plan, 0748435](https://github.com/yj-yu/human-worldmodel/blob/0748435c251eceec899d1b040b492d5069edec04/tools/evidence/INTAKE_UPDATE_PROTOCOL.md) · [Original study](INTAKE.md) · [Estimates and intervals](intake_update_results.json)
 
 **Most of the observed improvement over merging all food at the start was already present before the second intake.** In a replay that refreshed the forecast at the second entry, adding its nutrients shifted glucose forecasts by about 3 mg/dL on average. Error differences were small and uncertain. Incorporating a recent sensor value helped more than adding a diary entry in these data. Simple persistence remained competitive at Duke.
 

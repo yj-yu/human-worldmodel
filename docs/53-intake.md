@@ -1,6 +1,6 @@
 # 53. 먹는 시각을 바꾸고 같은 과거에서 두 경로 비교하기
 
-[섭취 간격 열기](https://yj-yu.github.io/human-worldmodel/#world/intake) · [두 지역에서의 오차](https://yj-yu.github.io/human-worldmodel/#world/intake-evidence) · [학습 계획](35-training-plan.md) · [검체 추적](45-specimen-trace.md) · [전신 3분할](52-layer-views.md)
+[섭취 간격 열기](https://yj-yu.github.io/human-worldmodel/#world/intake) · [두 지역에서의 오차](https://yj-yu.github.io/human-worldmodel/#world/intake-evidence) · [영문 연구 초안](https://yj-yu.github.io/human-worldmodel/research/intake.html) · [학습 계획](35-training-plan.md) · [검체 추적](45-specimen-trace.md) · [전신 3분할](52-layer-views.md)
 
 **먹기 전까지 확정된 이력, 앞으로 먹을 계획, 중간에 도착한 센서값을 따로 바꿀 수 있다.** 주어진 시간에 입력한 양만 상태에 더한다. 프로필과 식품, 운동, 물, 배뇨를 계산하는 전신 모형과 식사 후 센서 혈당을 학습한 모형을 함께 볼 수 있다.
 

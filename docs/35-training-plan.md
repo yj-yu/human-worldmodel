@@ -500,6 +500,8 @@ HuMet 참가자 15명으로 학습한 계수를 고정했다. 바스대의 운�
 
 ## 한 번의 섭취만 학습한 모델에 여러 번 먹는 일정을 주면
 
+[영문 연구 초안](https://yj-yu.github.io/human-worldmodel/research/intake.html) · [첫 섭취만 안 경우와의 비교](https://yj-yu.github.io/human-worldmodel/research/intake.html#partition) · [센서값을 추가한 뒤의 오차](https://yj-yu.github.io/human-worldmodel/research/intake.html#increment) · [표와 그림 생성 코드](../tools/evidence/intake_paper.py)
+
 [섭취 간격 실험실](https://yj-yu.github.io/human-worldmodel/#world/intake)에서 먹는 시각을 수정하고 두 번째 기록 시점에 센서값을 더할 수 있다. [재생 방법과 예측 범위](53-intake.md)에 동일한 과거에서 출발하는 두 경로와 전신 모의의 관계를 정리했다.
 
 **첫 기록에 몰아넣는 것과 다음 기록이 올 때까지 기다리는 것은 서로 다른 비교다.** [실험 계획](../tools/evidence/INTAKE_PROTOCOL.md)을 먼저 공개하고 [단일 섭취 831건으로 학습한 가중치](https://github.com/yj-yu/human-worldmodel/blob/40476f75b1e11c8fb28900c6636ab40f4c9465b1/tools/evidence/intake_fit.json)를 고정했다. 음식 이름이나 시나리오 ID는 입력하지 않았다.
