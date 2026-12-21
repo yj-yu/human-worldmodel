@@ -1,0 +1,54 @@
+{
+  "plan": "12a907074e6e0393c02dc31c8f8a25b0488d011a",
+  "match_seed": 21901,
+  "seeds": [
+    1701,
+    2903
+  ],
+  "support": {
+    "people": 56,
+    "windows": 22006,
+    "joint": 3419,
+    "controls_empty": 3306,
+    "controls_single": 113,
+    "unmatched": 15168
+  },
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "fits": {
+    "together": [
+      "68b1775620bac3bf89fb59effedcff669989736f1d80b187fbe609aa7c0ac197",
+      "f3da5a07b30a5cc18c7ebff39675725ad131293244a930df769ce1a956722442",
+      "89b50029ebe713c2c99df181cd98aaadf534f94b646dc85f5dd97dd3e782a92f",
+      "22b92389c2d8b1fcdd25b4e86a1168520e54ef83d903bf8a5d69dcc017ea80c3",
+      "64cb00c852a91e0bdaf935e8c900736b89c4f96bf2fcc84928a079f8dc098dc7",
+      "e135b44bc9acb2bb94f16cb8fc71f213fb29013700bc3e318be3c180e53c26fd",
+      "da9cea91ecf6c9d8e6a403667179e21e39ce5d32e33a046d4f4dd5fd43915aea"
+    ],
+    "split": [
+      "386316bf83f06fa9088dd673a64e764eed2339e40ecc921bc877dc1723093ad1",
+      "d40d54e51325eb63a03c5cf12b14ff2596053c90cfa8218fd21ea91d85bea45f",
+      "3a40c1c41d4904b996075e9c2cff530d9c7e584e6865ed186ad8972a7e8e8059",
+      "148a53c563572178f996a0741e33a38449907c419a0e7fd62fc69586a1477378",
+      "a634867aa64fb86144f8dd868cd142122a64319129a9edee9ac72b023ade489b",
+      "6d4da99119353174a40aeaa21826ecc363a2d7e2367b5814a2af043e6f6c87a0",
+      "a0b49f0ebf6733f0316b898e629fc9f6b1fe8b03efea5ff087d4359a028941b3"
+    ],
+    "plain": [
+      "e6fe68e8a70e3b95e67fb02461e43e0d316dff31c7ef96a33231bc64b8bfecbf",
+      "f4c95af326342aa0a337e29ce5249808d262b6ec41d37381063ebd15a452ce6f",
+      "3420e2ef5d8e61f3be0b75e518cf11c54163f82283622b1627c9cf00f443036b",
+      "111a94296cc8612e20a7a496c40b0a75aeb7dd5385468ca64264863cbbc0f3a1",
+      "3873d69138edb7c5105ea2d6efa0a769bd5935db83e99b850d17e4ea36079157",
+      "7020435d6e85a9f0cab6a2494ed5f8e05de2c6eef8063a7bf5fc1a9c5921a8f8",
+      "e333131ec09c8cf216a99a20fca255286c8fea2cd94aa4393ce6adcc20c433ab"
+    ]
+  }
+}
