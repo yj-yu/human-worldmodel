@@ -245,7 +245,10 @@
   function renalFields(t, params) {
     return `<div class="pf-heading"><h3>${t('신장과 초기 상태', 'Kidney & initial state')}</h3>${button('restore', t('기본값', 'Defaults'))}</div>
  <p>${t('같은 일정에서 수치만 바꿔 보세요. 아래 미리보기는 전신에 적용하기 전까지 여기에만 남습니다.', 'Change the values on the same schedule. This preview stays here until applied.')}</p>
- <div class="pf-fields" id="pf-preview"></div>${Object.entries(settings)
+ <div class="pf-fields" id="pf-preview"></div>
+ ${button('test-collection', V.icon('pulse', 18) + '<span>' + t('같은 혈당, 다른 요당', 'Same readings, different urine glucose') + '</span>' + V.icon('right', 16), 'class="t75-open"')}${Object.entries(
+   settings,
+ )
    .map(([id, names]) => {
      const { min, max, unit: u, step } = D.renalLimits[id];
      const name = t(...names);

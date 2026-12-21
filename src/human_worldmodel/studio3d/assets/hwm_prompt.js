@@ -1140,11 +1140,16 @@
       return fail('unsupported');
     // These standalone commands open a separate research clock. A reference
     // to a 75 g test never becomes a new intake on the body timeline.
+    const collectionStudy =
+      /^(?:(?:같은|똑같은)\s*혈당[,\s]*(?:다른|서로\s*다른)\s*요당|요당\s*(?:수집|채취)\s*실험|(?:show (?:me )?)?(?:same (?:glucose|readings)[,]?\s*different urine glucose|timed urine collection|urine glucose study))(?:\s*(?:실험|보기|보여\s*줘|열어\s*줘))?[.?! ]*$/iu.test(
+        line,
+      );
     const scaleStudy =
       /^(?:(?:같은|똑같은)\s*혈당[,\s]*(?:다른|서로\s*다른)\s*(?:포도당\s*)?유입량?|(?:show (?:me )?)?same glucose[,]? different (?:flow|appearance))(?:\s*(?:실험|보기|보여\s*줘|열어\s*줘))?[.?! ]*$/iu.test(
         line,
       );
     if (
+      collectionStudy ||
       scaleStudy ||
       /^(?:(?:포도당|혈당)\s*(?:유입|추적자)\s*(?:학습법|학습|모델)\s*(?:비교|실험)|(?:compare glucose (?:appearance|tracer) fits|glucose transit study))(?:\s*(?:보기|보여\s*줘|열어\s*줘))?[.?! ]*$/iu.test(
         line,
@@ -1157,7 +1162,9 @@
         assumptions: [],
         view: 'pathway-lab',
         focus: 'glucose',
-        panel: { tab: 3, transit: scaleStudy ? 'scale' : 'fit' },
+        panel: collectionStudy
+          ? { tab: 1, collection: true, key: 'bladder' }
+          : { tab: 3, transit: scaleStudy ? 'scale' : 'fit' },
         keep: true,
       };
     const changes = rolloutRequest(line);

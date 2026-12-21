@@ -29,6 +29,7 @@
 - **[포도당 경로](docs/14-world-state.md#glucose-pathways)**(`F`)에서 위·소장·혈관·신장·방광의 변화를 따라가세요. “바나나 한 개 먹고 20분 걷기, 포도당 경로”처럼 입력하면 열립니다. 시계를 움직여 **지금 배뇨**를 누르거나, 초기 방광 상태와 여과량을 바꿔 같은 일정을 두 몸으로 비교할 수 있습니다.
 - **[센서 예측](docs/19-sensor-forecast.md#직접-관측을-더하며-시험하기)**(`O`)에서 “탄수화물 70g 먹고 식전 95, 15분 115, 30분 138 혈당 예측”을 시험해 보세요. 관측 시점을 되감거나 식사량을 바꿔 60·120분 예측을 비교할 수 있습니다. 가상 CSV로 이후 값을 공개하고 세 방법의 오차를 확인하세요.
 - **[같은 혈당, 다른 유입량](docs/27-glucose-transit.md)**을 입력하세요. 혈당 곡선이 겹쳐도 혈중에 도달한 포도당의 양이 달라질 수 있습니다. **F → 추적 실험**에서 직전 3시간의 이력을 복사하고 세 가지 학습법이 식사와 운동에 어떻게 반응하는지 비교하세요.
+- **[같은 혈당, 다른 요당](docs/28-urine-collection.md)**을 입력하거나 **F → 신장 설정**으로 들어가세요. 전신의 분당 혈당을 복사하고 관측을 추가하며 소변 속 포도당 총량·농도의 차이를 확인할 수 있습니다.
 - **학습 모델**에서 현재 식사를 연구 조건으로 옮겨 고정식·회귀 보정·계수 학습 결과를 비교하세요. **추적 실험**에서는 75 g 포도당 음료가 혈중에 도달하는 시점의 실제 오차를 확인할 수 있습니다.
 - `초코파이 한 상자 먹고 한 시간 뒤에 쉬를 할 때 요당`은 12개입 468 g을 20분 동안 먹었다고 가정하고 80분에 비웁니다. `먹기 시작한 지 한 시간 뒤`로 바꾸면 60분입니다. **모의 검체**에서 포도당 질량과 농도, 배뇨 전후 체적을 구분합니다. 대량 섭취는 검증 범위를 넘고 [고혈당 실험에서도 큰 오차](tools/evidence/RENAL_GLUCOSE.md)가 있었습니다. 개인의 요당 예측에는 사용할 수 없습니다.
 - **“탄수화물 60g 단백질 20g 지방 15g 식이섬유 5g”**처럼 입력하면 식사 구성을 바꿀 수 있습니다. 식이섬유는 총 탄수화물에 포함된 양입니다. **공개 데이터 → 식후 혈당 → 별도 연구**에서 음식별 관측값과 두 계산법을 비교하세요. 음식을 선택하고 **식사로 3D 비교**를 누르면 현재 프로필에서 성분 입력 효과를 볼 수 있습니다.
@@ -224,7 +225,7 @@ flowchart TB
 - [ADR-007: 분리형 생물학적 월드모델 코어 및 Zero-PHI 텔레메트리 계약](docs/adr/ADR-007-biological-world-model-core.md)
 - [11. 내부 생물학적 월드모델 코어 설계](docs/11-biological-world-model-blueprint.md) · [12. 동료심사 의학 근거 및 문헌 매트릭스](docs/12-medical-evidence-and-literature-matrix.md) · [13. 학술 시뮬레이션 코어 & ASME V&V 40](docs/13-academic-simulation-and-vv40-protocol.md) · [ATTRIBUTION.md](ATTRIBUTION.md)
 - [14. 전신 상태 시뮬레이션의 계산식과 한계](docs/14-world-state.md) · [공개 데이터 검증 및 재현 방법](tools/evidence/README.md)
-- [15. 문헌과 정정 기록](docs/15-source-index.md) · [16. 사람마다 다른 반응을 학습하는 방법](docs/16-learning-roadmap.md) · [17. 행동·환경·생리를 연결하는 월드 모델](docs/17-action-world-model.md) · [18. 한 시점에서 두 미래 계산하기](docs/18-interventions.md) · [19. 식후 센서 학습과 검증](docs/19-sensor-forecast.md) · [20. 바람과 운동](docs/20-wind.md) · [21. 달리기 자세와 관측](docs/21-running.md) · [22. 두 시간의 혈당과 심박 예측](docs/22-sensor-rollout.md) · [23. 활동 중 심박 예측 연구](docs/23-pulse-study.md) · [24. 시간순 센서 학습](docs/24-sensor-replay.md) · [25. 계획을 수정하거나 취소하는 실험](docs/25-plan-revisions.md) · [26. 페달과 무릎 모멘트](docs/26-pedaling.md) · [27. 혈당과 포도당 유입량](docs/27-glucose-transit.md)
+- [15. 문헌과 정정 기록](docs/15-source-index.md) · [16. 사람마다 다른 반응을 학습하는 방법](docs/16-learning-roadmap.md) · [17. 행동·환경·생리를 연결하는 월드 모델](docs/17-action-world-model.md) · [18. 한 시점에서 두 미래 계산하기](docs/18-interventions.md) · [19. 식후 센서 학습과 검증](docs/19-sensor-forecast.md) · [20. 바람과 운동](docs/20-wind.md) · [21. 달리기 자세와 관측](docs/21-running.md) · [22. 두 시간의 혈당과 심박 예측](docs/22-sensor-rollout.md) · [23. 활동 중 심박 예측 연구](docs/23-pulse-study.md) · [24. 시간순 센서 학습](docs/24-sensor-replay.md) · [25. 계획을 수정하거나 취소하는 실험](docs/25-plan-revisions.md) · [26. 페달과 무릎 모멘트](docs/26-pedaling.md) · [27. 혈당과 포도당 유입량](docs/27-glucose-transit.md) · [28. 혈당 관측과 요당 수집](docs/28-urine-collection.md)
 
 ---
 

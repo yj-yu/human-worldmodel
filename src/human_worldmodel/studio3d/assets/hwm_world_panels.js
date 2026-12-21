@@ -1008,8 +1008,8 @@
         const plan = studyViewer.replay();
         close();
         a.replay(plan);
-      } else if (active === 'pathway-lab' && k === 'transit-export') {
-        const file = studyViewer.transitRecords();
+      } else if (active === 'pathway-lab' && (k === 'transit-export' || k === 'collection-export')) {
+        const file = studyViewer.studyRecords();
         if (file) save(file.blob, file.name);
       } else if (active === 'pathway-lab' && k === 'pathway-time') {
         const patch = studyViewer.result();

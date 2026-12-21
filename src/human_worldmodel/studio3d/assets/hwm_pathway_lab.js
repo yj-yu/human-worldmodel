@@ -76,7 +76,8 @@
     <div class="pf-deliver"><div><b id="pf-status"></b><small id="pf-note"></small></div>
     ${V.btn('pathway-time', t('전신에 적용', 'Apply to body'), t('전신에 적용', 'Apply to body') + V.icon('right', 17), 'w-primary')}</div>
   </section>
- <section id="t75-study" hidden aria-label="${t('포도당 음료 학습 실험', 'Glucose drink experiment')}"></section></div>`;
+ <section id="t75-study" hidden aria-label="${t('포도당 음료 학습 실험', 'Glucose drink experiment')}"></section>
+ <section id="ucx-study" hidden aria-label="${t('요당 수집 실험', 'Timed urine collection')}"></section></div>`;
   }
   function create(dialog, l, st, opt = {}) {
     const { t, at, eventName } = l;
@@ -404,17 +405,20 @@
       stop();
       cancelAnimationFrame(pending);
       pending = 0;
+      const collection = mode === 'collection';
       const body = query('.w-dialog-body'),
-        node = query('#t75-study');
+        node = query(collection ? '#ucx-study' : '#t75-study');
       const trigger = control('test-' + mode) || control('test-scale');
       const scroll = body.scrollTop;
       const label = query('#w-title');
       const original = label.textContent;
-      label.textContent = t('포도당 음료 실험 · 75 g', 'Glucose drink test · 75 g');
+      label.textContent = collection
+        ? t('요당 수집 실험', 'Timed urine collection')
+        : t('포도당 음료 실험 · 75 g', 'Glucose drink test · 75 g');
       page.classList.add('t75-active');
       node.hidden = false;
       body.scrollTop = 0;
-      experiment = S.TransitLab.create(node, l, current, m, { mode, visit }, () => {
+      const back = () => {
         experiment.dispose();
         experiment = null;
         node.replaceChildren();
@@ -424,8 +428,12 @@
         body.scrollTop = scroll;
         trigger?.focus({ preventScroll: true });
         render();
-      });
-      query('[data-t75="' + mode + '"]').focus({ preventScroll: true });
+      };
+      node.scrollTop = 0;
+      experiment = collection
+        ? S.CollectionLab.create(node, l, ledger, m, dirty, back)
+        : S.TransitLab.create(node, l, current, m, { mode, visit }, back);
+      query(collection ? '[data-ucx="manual"]' : '[data-t75="' + mode + '"]').focus({ preventScroll: true });
     }
     function click(e) {
       const marker = e.target.closest('[data-pf-point]');
@@ -443,6 +451,11 @@
       if (id === 'prev' || id === 'next') return setTime(m + (id === 'next' ? 5 : -5));
       if (id.startsWith('mode')) return selectMode(Number(id[4]));
       if (id.startsWith('tab')) return switchTab(Number(id[3]));
+      if (id === 'test-collection') {
+        const invalid = query('.pf-field input:invalid');
+        if (invalid) return invalid.reportValidity();
+        return openTest('collection');
+      }
       if (id === 'test-fit' || id === 'test-scale') return openTest(id.slice(5));
       if (id === 'flux') return switchTab(3, true);
       if (id === 'settings') return switchTab(1, true);
@@ -535,9 +548,10 @@
     events();
     playSymbol('motion', motion, motion ? t('흐름 멈춤', 'Pause flow cues') : t('흐름 재생', 'Play flow cues'));
     switchTab(tab);
-    if (opt?.transit) openTest(opt.transit, opt.transit === 'scale' ? 'FR' : 'BR');
+    if (opt?.collection) openTest('collection');
+    else if (opt?.transit) openTest(opt.transit, opt.transit === 'scale' ? 'FR' : 'BR');
     return {
-      transitRecords: () => experiment?.records(),
+      studyRecords: () => experiment?.records(),
       result: () => ({
         minute: m,
         metric: key === 'bladder' && ledger.renal.samples.some((s) => s.at === m) ? 'voided' : bodyMetric[key],

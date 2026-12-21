@@ -142,5 +142,5 @@
       balance,
     };
   }
-  S.Collection = Object.freeze({ collect });
+  S.Collection = Object.freeze({ collect, interpolate: prepare });
 })(globalThis);

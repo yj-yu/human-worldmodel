@@ -152,3 +152,90 @@ def test_rejects_ambiguous_or_invalid_observations():
             [p,{},null,[[1,0]]],[p,{},null,[[1,10],[1,50]]]]
         print(bad.every(args=>{try {C.collect(...args)}catch(e){return e instanceof RangeError}return false}))
     """)
+
+
+def test_bounds_are_attained_with_exact_delay_and_partial_collections():
+    # Enumerate all integer paths on a small grid. Integer endpoints and rate
+    # guarantee both analytical extrema are members of this finite subfamily.
+    rows = run("""
+        require('./hwm_collection_compare.js')
+        const W=HWMStudio.CollectionCompare
+        print([40,189,199,299].flatMap(g=>[0,1,3,5].map(delay=>{
+          const input={points:[[0,g],[4,g]],deliveredMl:[1,0.8,1.2,0.9],
+            renal:{initial:50,concentration:9.1,delay},voids:[[2,80]]}
+          const r=W.compare(input,[],2)
+          const metrics=s=>[s.collected,s.mgDl,...s.samples.flatMap(x=>[x.mg,x.mgDl])]
+          const all=[]
+          for(let a=g-2;a<=g+2;a++)for(let b=a-2;b<=a+2;b++)
+            for(let c=b-2;c<=b+2;c++){
+              if(Math.abs(c-g)>2||Math.min(a,b,c)<40||Math.max(a,b,c)>300)continue
+              all.push(metrics(C.collect([[0,g],[1,a],[2,b],[3,c],[4,g]],input.renal,input.deliveredMl,input.voids)))
+            }
+          return {all,lo:metrics(r.lower),hi:metrics(r.upper)}
+        })))
+    """)
+    for row in rows:
+        outcomes = list(zip(*row["all"], strict=True))
+        assert row["lo"] == pytest.approx(list(map(min, outcomes)))
+        assert row["hi"] == pytest.approx(list(map(max, outcomes)))
+
+
+def test_revealing_points_shrinks_the_feasible_set_and_keeps_hidden_curve_fixed():
+    rows = run("""
+        require('./hwm_collection_compare.js')
+        const W=HWMStudio.CollectionCompare
+        const input={points:[[0,90.091],[60,210],[120,99.1001]]}
+        const rr=[[],[60],[90,60,60],[30,60,90],Array.from({length:121},(_,i)=>i)]
+        print(rr.map(obs=>{
+            const x=W.compare(input,obs)
+            return [x.lower.collected,x.sparse.collected,x.path.collected,x.upper.collected,
+                  x.indices.length,x.admissible]
+        }))
+    """)
+    assert rows[0][:4] == pytest.approx(
+        [2.261062062, 4.07064922, 22.43536329, 34.90760548]
+    )
+    for k, (lo, s, p, hi, n, accepted) in enumerate(rows):
+        assert n == [2, 3, 4, 5, 121][k]
+        assert accepted
+        assert p == pytest.approx(rows[0][2])
+        assert lo - 1e-8 <= min(p, s) <= max(p, s) <= hi + 1e-8
+        if k:
+            assert lo >= rows[k - 1][0] - 1e-8 and hi <= rows[k - 1][3] + 1e-8
+    assert rows[-1][0] == pytest.approx(rows[-1][3])
+
+
+def test_infeasible_bounds_and_unseen_path_are_distinct():
+    row = run("""
+        require('./hwm_collection_compare.js')
+        const W=HWMStudio.CollectionCompare
+        const points=[[0,90],[30,301],[60,120]]
+        const a=W.compare({points},[],.5),b=W.compare({points},[30],5)
+        const c=W.compare({points},[],.4)
+        const d=W.compare({points:[[0,95],[60,95]]},[],0)
+        print([a.admissible,a.need.speed,a.lower!==null,b.reason,b.upper,c.reason,c.lower,d.lower.collected===d.upper.collected])
+    """)
+    assert row == [False, 0.5, True, "range", None, "speed", None, True]
+
+
+def test_copying_body_uses_only_prefix_and_keeps_earlier_voids():
+    row = run("""
+        require('./hwm_collection_compare.js')
+        const W=HWMStudio.CollectionCompare, e=D.makeEvent
+        const events=[e('void',0,{amount:25}),e('meal',1,{amount:75}),
+          e('water',8,{amount:200}),e('void',33,{amount:40}),e('void',83,{amount:50})]
+        const build=list=>({...D.metabolism(D.plan({renal:{initial:120,concentration:10}},list,120)),n:120})
+        const a=build(events),b=build(events.concat(e('meal',89,{amount:120})))
+        const capture=W.capture(a,83)
+        const r=W.compare(capture,[],8)
+        const sample=a.renal.samples[2]
+        print([capture.renal.initial,capture.points.length,capture.deliveredMl.length,capture.voids,
+          JSON.stringify(capture)===JSON.stringify(W.capture(b,83)),
+          r.volume[83],a.renal.samples[1].ml+sample.ml*2,r.path.initialMass,capture.reference.percent,
+          capture.reference.lastMg,sample.mg*2,r.path.collected,capture.reference.mg])
+    """)
+    assert row[:5] == [90, 84, 83, [[33, 40]], True]
+    assert row[5] == pytest.approx(row[6])
+    assert row[7:9] == pytest.approx([9, 50])
+    assert row[9] == pytest.approx(row[10])
+    assert row[11] == pytest.approx(row[12], abs=0.1)

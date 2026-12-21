@@ -2298,6 +2298,14 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
     assert.equal(request.panel.transit, transit);
     assert.equal(request.view, 'pathway-lab');
   }
+  for (const command of ['같은 혈당, 다른 요당', '요당 수집 실험', 'timed urine collection', 'urine glucose study']) {
+    const request = prompt.parse(command);
+    assert.ok(request.ok && request.keep && request.panel.collection, command);
+    assert.equal(request.panel.tab, 1);
+    assert.equal(request.view, 'pathway-lab');
+    assert.equal(request.events.length, 0);
+  }
+  assert.ok(!prompt.parse('요당 수집 실험 혈뇨').ok);
   const visit = C.manual(65, 160);
   assert.equal(visit.visit, 'BE');
   const events = [

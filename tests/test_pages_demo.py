@@ -3142,6 +3142,111 @@ def test_drink_model_learning_scale_and_history_do_not_change_the_body(staged_pa
     assert page.evaluate(diag) == 80
 
 
+def test_urine_collection_reveals_bounds_and_preserves_body(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def cmd(k):
+        page.click(f'[data-ucx="{k}"]')
+
+    def values(k):
+        return page.eval_on_selector_all(
+            f'#ucx-summary [data-ucx-qty="{k}"]', "a=>a.map(e=>Number(e.textContent))"
+        )
+
+    def submit(text):
+        page.fill("#w-prompt", text)
+        page.press("#w-prompt", "Enter")
+
+    def csv_rows(mode):
+        with page.expect_download() as saved:
+            page.click('[data-w="collection-export"]')
+        assert saved.value.suggested_filename == f"urine-collection-{mode}.csv"
+        with saved.value.path().open(encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+
+    diag = "__HWM_STUDIO_API__.world.diagnostics().minute"
+    before = page.evaluate(diag)
+    submit("같은 혈당, 다른 요당")
+    page.wait_for_selector("#ucx-study:visible")
+    assert page.is_hidden("#pf-model") and page.is_hidden('[data-w="pathway-time"]')
+    assert values("mg") == [4.07, 22.44]
+    assert values("mgDl") == [4.24, 23.37]
+    assert page.inner_text("#ucx-interval") == "2.26 – 34.91"
+    cmd("observe")
+    assert values("mg") == [22.44, 22.44]
+    assert page.inner_text("#ucx-interval") == "21.72 – 34.84"
+    page.fill("#ucx-speed", "1.5")
+    assert "불일치" in page.inner_text("#ucx-interval")
+    assert not page.locator("[data-ucx-band]").count()
+    cmd("ends")
+    assert page.locator("[data-ucx-band]").count() == 2
+    assert "벗어" in page.inner_text("#ucx-reason")
+    page.fill("#ucx-speed", "2")
+    cmd("all")
+    assert page.inner_text("#ucx-interval") == "22.44"
+    cmd("ends")
+    page.fill("#ucx-minute", "30")
+    page.fill("#ucx-value", "130")
+    assert page.locator("[data-ucx-handle]").count() == 4
+    assert values("mg")[1] < 22.44
+    cmd("delete")
+    assert values("mg") == [4.07, 22.44]
+    page.fill("#ucx-flow", "1.6")
+    assert values("mg") == [4.07, 22.44]
+    assert values("mgDl") == [2.12, 11.69]
+    page.check("#ucx-split")
+    page.fill("#ucx-percent", "40")
+    page.locator("#ucx-shots summary").click()
+    assert page.locator("#ucx-specimens .ucx-shot").count() == 2
+    rows = csv_rows("manual")
+    assert len(rows) == 121 and all(None not in r for r in rows)
+    assert rows[60]["void_percent"] == "40"
+    assert sum(float(r["void_ml"]) for r in rows) == pytest.approx(192)
+    for k in ["lower", "sparse", "path", "upper"]:
+        pooled = float(rows[-1][k + "_pooled_mg"])
+        assert sum(float(r[k + "_void_mg"]) for r in rows) == pytest.approx(pooled)
+        assert float(rows[-1][k + "_pooled_mg_dL"]) == pytest.approx(pooled / 1.92)
+    page.select_option("#ucx-duration", "210")
+    assert page.input_value("#ucx-split-time") == "105"
+    cmd("back")
+    assert page.input_value("#pf-minute") == str(before)
+    page.keyboard.press("Escape")
+    assert page.evaluate(diag) == before
+    submit("초코파이 한 상자 먹고 1시간 뒤에 쉬를 할 때 내부 시뮬")
+    page.wait_for_selector("#pf-model canvas:visible")
+    reading = page.inner_text("#pf-concentration")
+    page.click('[data-pf="tab1"]')
+    page.click('[data-pf="test-collection"]')
+    cmd("copy")
+    assert page.is_hidden("#ucx-editor") and page.is_visible("#ucx-import")
+    rows = csv_rows("body")
+    assert len(rows) == 81
+    assert float(rows[-1]["pooled_ml"]) == pytest.approx(164)
+    assert float(rows[-1]["body_total_at_end_mg"]) / 1.64 == pytest.approx(
+        float(reading), abs=0.01
+    )
+    page.set_viewport_size({"width": 390, "height": 844})
+    cmd("manual")
+    page.locator("#ucx-advanced summary").click()
+    page.fill("#ucx-initial", "100")
+    page.uncheck("#ucx-auto")
+    page.fill("#ucx-concentration", "10")
+    assert values("mg") == [14.07, 32.44]
+    assert page.evaluate("""()=>[...document.querySelectorAll('#ucx-study,.ucx-layout,.ucx-settings,.ucx-main,#ucx-study button')]
+        .every(e=>!e.clientWidth||e.scrollWidth<=e.clientWidth+1)""")
+    cmd("back")
+    page.click('[data-pf="tab0"]')
+    assert page.inner_text("#pf-concentration") == reading
+    page.keyboard.press("Escape")
+    assert page.evaluate(diag) == 80
+
+
 def test_pathway_lab_updates_only_on_apply_and_separates_study_clocks(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

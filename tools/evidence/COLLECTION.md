@@ -1,6 +1,6 @@
 # Does a 75 g glucose drink explain a timed urine collection?
 
-[Analysis plan before these comparisons](https://github.com/yj-yu/human-worldmodel/blob/9827eabc0c86576b6cd57fad539d859ca0b17649/tools/evidence/COLLECTION_PROTOCOL.md) · [All results and settings](collection_results.json) · [Renal equations](RENAL_GLUCOSE.md) · [Learning with tracers](TRANSIT.md)
+[Analysis plan before these comparisons](https://github.com/yj-yu/human-worldmodel/blob/9827eabc0c86576b6cd57fad539d859ca0b17649/tools/evidence/COLLECTION_PROTOCOL.md) · [All results and settings](collection_results.json) · [Interactive bounds and body history](../../docs/28-urine-collection.md) · [Renal equations](RENAL_GLUCOSE.md) · [Learning with tracers](TRANSIT.md)
 
 **The released model misses several independent observations.** In one study the joint fit gets close to the mean glucose change at 60 minutes while predicting about 10 g too much cumulative appearance. In a separate survey the whole-body model produces 4.94 mg of urinary glucose in two hours. The reported median is 20.0 mg. Even a perfect recording of the start and end plasma concentrations would leave the amount in between them uncertain.
 
