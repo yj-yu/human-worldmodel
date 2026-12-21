@@ -74,7 +74,7 @@
       if (when < 4) cut = Math.max(cut, when);
     }
     if (need || !seen.size) return { error: 'syntax' };
-    return { rows, use, cut, fasting, hasOutcome: use[4].some(Boolean) };
+    return { rows, use, cut, fasting, baseline: [seen.has(0), seen.has(1)], hasOutcome: use[4].some(Boolean) };
   }
   S.ChallengePrompt = Object.freeze({ request, parse });
 })(globalThis.HWMStudio);

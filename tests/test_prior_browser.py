@@ -120,3 +120,101 @@ def test_synthetic_private_replay_matches_all_views():
     assert summary["issues"] == 33 * 40
     assert summary["values"] == 33 * 270
     assert summary["max_abs"] < 1e-7
+
+
+def inputs(script):
+    node(
+        """
+    require('./hwm_challenge_data');require('./hwm_challenge');require('./hwm_challenge_prompt');
+    require('./hwm_prior_input');
+    const I=HWMStudio.PriorInput;
+    """
+        + script
+    )
+
+
+def test_two_visit_prompt_and_partial_readings():
+    inputs("""
+    const prompt=I.request('검사 기억 정맥 5분 인슐린 27 경구 공복 혈당 98 인슐린 11, 30분 혈당 163 인슐린 62');
+    const r=I.parse(prompt.input);
+    assert.equal(r.iv[6][1],27);assert.equal(r.cut,1);
+    assert.equal(r.custom.iv.flat().filter(Boolean).length,1);
+    assert.equal(r.custom.oral.flat().filter(Boolean).length,4);
+    assert.deepEqual(P.prefix(r.oral,r.cut,r.mask),[[98,11],[163,62]]);
+    const s=I.parse('iv -5 min glucose 5 mmol/L insulin 8.1 µIU/mL, oral glucose 99, 30 min insulin 0, 60 min glucose 150, 120 min insulin 16');
+    close(s.iv[1][0],90.078);close(s.iv[1][1],8.1);
+    assert.equal(s.cut,2);
+    assert.deepEqual(P.prefix(s.oral,s.cut,s.mask),[[99,7],[null,0],[150,null]]);
+    assert.deepEqual(s.custom.oral[0],[true,false]);
+    assert.deepEqual(s.mask[4],[false,true]);
+    assert.deepEqual(I.parse('정맥 2분 혈당 220').mask[1],[false,false]);
+    assert.ok(I.request('검사 이력 결과').evidence);assert.ok(I.request('visit memory routes').routes);
+    assert.equal(I.request('eat a pie'),null);
+    for(const line of ['정맥 1분 혈당 180','정맥 2분 혈당 9','iv 5min glucose 235 glucose 234','정맥 5분 인슐린 1 mg','oral 90g fasting glucose 104','iv 3min 40','정맥 2분 인슐린 10 초코파이 한 개','oral','oral 120 min insulin -1','오늘 1시간 뒤 걷기','30 min glucose 18 g','fasting glucose 104 and oral glucose 115']){
+        assert.ok(I.parse(line).error,line);
+    }
+    """)
+
+
+def test_csv_only_accepts_relative_observations_and_exports_blind_issues():
+    inputs(r"""
+    const full=I.inputCSV(I.defaults());
+    const rows=full.trim().split('\r\n');
+    const trimmed=rows.slice(0,20).join('\r\n')+'\r\noral,30,143,\r\noral,90,,32.5\r\noral,120,140,33\r\n';
+    const r=I.readCSV('\uFEFF'+trimmed);
+    assert.equal(r.cut,3);assert.equal(r.source,'csv');
+    assert.deepEqual(P.prefix(r.oral,r.cut,r.mask),[[102,7],[143,null],[null,null],[null,32.5]]);
+    assert.equal(r.custom.iv.flat().filter(Boolean).length,36);
+    assert.equal(I.inputCSV(I.readCSV(full)),full);
+    assert.equal(I.readCSV(rows.slice(0,20).join('\n')).cut,0);
+    const issue=P.issue(r,r.cut,r.mask),csv=I.outputCSV(issue);
+    assert.equal(csv.trim().split('\r\n').length,3);
+    assert.ok(csv.includes('90,prior,120,'));
+    r.oral[4]=[300,400];
+    assert.equal(I.outputCSV(P.issue(r,r.cut,r.mask)),csv);
+    for(const bad of [full.replace('visit','id'),full.replace('iv,-10,','iv,10,'),
+      full.replace('iv,-5,','iv,-10,'),full.replace('iv,-5,102','iv,-5,=sheet'),
+      full.replace('oral,0,102','oral,0,'),full.replace('oral,60','oral,90'),
+      full.replace('oral,30','oral,45'),full.replace('iv,30','oral,10'),
+      full+rows[22],full.replace('oral,0','oral,0,100'),full.repeat(300)]){
+        assert.equal(I.readCSV(bad).error,'csv');
+    }
+    """)
+
+
+def test_routes_follow_the_two_atlas_regions_with_an_absorption_gap():
+    node("""
+    for(const k of 'math atlas_data atlas_details skin_model world_data atlas_renderer body urinary_data urinary gastric_data gastric pathway_mesh prior_anatomy'.split(' ')){
+        require('./hwm_'+k);
+    }
+    const {PriorAnatomy:A,Body:B}=HWMStudio;
+    const mesh=A.build(),all=mesh.groups.flat();
+    assert.equal(new Set(all.map(p=>p.key)).size,mesh.parts);
+    assert.equal(mesh.parts,481);
+    assert.equal(mesh.triangles,211073);
+    assert.deepEqual(mesh.traces.map(r=>r.name),['iv','gut','portal']);
+    const [vein,esophagus,portal]=mesh.traces.map(r=>r.points);
+    const distance=(x,y)=>Math.hypot(...x.map((v,i)=>v-y[i]));
+    assert.ok(vein[0][0]<-.205&&vein.at(-1)[1]>1.35);
+    assert.ok(esophagus[0][1]>1.44&&esophagus.at(-1)[1]<1.21);
+    assert.ok(portal[0][1]<1.04&&portal.at(-1)[1]>1.17);
+    assert.ok(distance(esophagus.at(-1),portal[0])>.14);
+    for(const [i,line] of mesh.traces.entries()){
+        for(const segment of mesh.lines[i])assert.ok(all.some(p=>p.key===segment.key));
+        const pts=line.points;
+        assert.ok(pts.length>45);
+        for(let j=1;j<pts.length;j++)assert.ok(distance(pts[j-1],pts[j])<.009);
+        for(const [w,h] of [[135,270],[260,360],[516,418]]){
+          const frame=B.frame(A.camera(A.home(),Number(i!==0),w,h),w,h);
+          for(const point of pts){
+             const [x,y]=frame.project(point);
+             assert.ok(x>0&&x<w&&y>0&&y<h);
+          }
+        }
+    }
+    for(const layer of mesh.studyLayers){
+        assert.ok(layer.vertices.every(Number.isFinite));
+        assert.equal(layer.indices.length,3*layer.triangles);
+        assert.ok(layer.indices.every(k=>k<layer.count));
+    }
+    """)

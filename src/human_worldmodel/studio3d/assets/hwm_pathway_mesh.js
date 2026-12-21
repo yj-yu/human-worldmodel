@@ -246,5 +246,9 @@
   function shifted(path, state) {
     return path.map((p) => U.distal(p[0] * 1000, p[1] * 1000, p[2] * 1000, state, []).map((x) => x * 0.001));
   }
-  S.PathwayMesh = Object.freeze({ build, rig, pose, signal, shifted });
+  // Reuse the same atlas coordinates for routes that enter above the diaphragm.
+  function surface(parts) {
+    return assemble(B.anatomy(), parts, new Map());
+  }
+  S.PathwayMesh = Object.freeze({ build, rig, pose, signal, shifted, sections, surface });
 })(globalThis);
