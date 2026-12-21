@@ -306,7 +306,7 @@
           // action scans on the UI thread. Apply before numerical work.
           const count = at / STEP + 1 - stream.#states.length + 24;
           cost += count * (1 + stream.#events.size / 400);
-          check(stream.#archive.length < 1200 && cost <= 50000, 'large');
+          check(stream.#archive.length < Timeline.maxIssues && cost <= Timeline.maxWork, 'large');
           stream.issue(payload.minutes, payload.with_plan);
         } else if (type === 'observe') {
           fields(payload, ['end', 'glucose', 'pulse']);
@@ -325,5 +325,7 @@
   }
   Timeline.activities = activities;
   Timeline.limit = END;
+  Timeline.maxIssues = 1500;
+  Timeline.maxWork = 80000;
   S.Timeline = freeze(Timeline);
 })(globalThis.HWMStudio);
