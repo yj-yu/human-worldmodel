@@ -1,0 +1,7265 @@
+{
+  "plan": "f22083d751cf025e6c8e6a49abeaa5d33581f117",
+  "weights": "89551db37ee1381b1786cb14463e3d0e8139f74e",
+  "digests": "4edde3f32c18b9580ff0af7e658bf0fe1a3a3b75bd3c76b91284f3c4bfb86039",
+  "seed": 122112,
+  "draws": 10000,
+  "exam": {
+    "coverage": {
+      "quality": {
+        "pulse_rows": 443002,
+        "pulse_out_of_range": 0,
+        "pulse_short_bins": 23,
+        "pulse_bins": 1486,
+        "temperature_rows": 1772984,
+        "temperature_out_of_range": 1320,
+        "temperature_short_bins": 23,
+        "temperature_bins": 1486,
+        "conductance_rows": 1773120,
+        "conductance_out_of_range": 0,
+        "conductance_short_bins": 23,
+        "conductance_bins": 1486,
+        "sessions": 30
+      },
+      "wrist_coverage": {
+        "15": [
+          10,
+          30,
+          358
+        ],
+        "30": [
+          10,
+          30,
+          328
+        ],
+        "60": [
+          10,
+          30,
+          268
+        ]
+      }
+    },
+    "15": {
+      "people": 10,
+      "recordings": 30,
+      "origins": 358,
+      "mae": {
+        "temperature": 15.36601969,
+        "masked": 16.36592153,
+        "skin": 16.58993122,
+        "eda": 17.31683387,
+        "recent": 14.23373546,
+        "recent_mask": 13.18128372,
+        "refit": 16.80796411,
+        "last": 17.21581262,
+        "last_recent": 13.19151734
+      },
+      "bias": {
+        "temperature": -8.19368659,
+        "masked": -10.73782245,
+        "skin": -10.95767256,
+        "eda": -12.26074604,
+        "recent": -8.65976719,
+        "recent_mask": -7.84814688,
+        "refit": -10.98982897,
+        "last": -4.62764075,
+        "last_recent": -3.31609069
+      },
+      "observed": 101.47788481,
+      "contrasts": {
+        "temperature-masked": {
+          "difference": -0.99990183,
+          "better": 10,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.35957631,
+            -0.65554436
+          ],
+          "omit_one": [
+            -1.08492795,
+            -0.89156525
+          ],
+          "forecast_displacement": 3.34345065
+        },
+        "skin-masked": {
+          "difference": 0.22400969,
+          "better": 3,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.41396858,
+            0.84763427
+          ],
+          "omit_one": [
+            0.00225681,
+            0.44752279
+          ],
+          "forecast_displacement": 3.09331905
+        },
+        "eda-masked": {
+          "difference": 0.95091234,
+          "better": 1,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            0.5444881,
+            1.41149462
+          ],
+          "omit_one": [
+            0.77172138,
+            1.06367645
+          ],
+          "forecast_displacement": 2.00295847
+        },
+        "temperature-last": {
+          "difference": -1.84979292,
+          "better": 10,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -2.43196647,
+            -1.32339884
+          ],
+          "omit_one": [
+            -1.97558356,
+            -1.64266216
+          ],
+          "forecast_displacement": 7.42469631
+        },
+        "temperature-refit": {
+          "difference": -1.44194442,
+          "better": 9,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.83746439,
+            -0.99965733
+          ],
+          "omit_one": [
+            -1.61662982,
+            -1.34177853
+          ],
+          "forecast_displacement": 3.76309638
+        },
+        "skin-refit": {
+          "difference": -0.21803289,
+          "better": 6,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.85088447,
+            0.39378091
+          ],
+          "omit_one": [
+            -0.40245709,
+            -0.0507875
+          ],
+          "forecast_displacement": 2.96174134
+        },
+        "recent-recent_mask": {
+          "difference": 1.05245175,
+          "better": 1,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            0.51931235,
+            1.55175875
+          ],
+          "omit_one": [
+            0.90708312,
+            1.25192545
+          ],
+          "forecast_displacement": 2.9369922
+        },
+        "recent-last_recent": {
+          "difference": 1.04221812,
+          "better": 2,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.10249071,
+            2.0870806
+          ],
+          "omit_one": [
+            0.72527081,
+            1.48654354
+          ],
+          "forecast_displacement": 9.35151794
+        }
+      },
+      "skin_at_target": [
+        28.10924615,
+        0.27374923
+      ],
+      "projected": {
+        "temperature": 0,
+        "masked": 0,
+        "skin": 0,
+        "eda": 0,
+        "recent": 0,
+        "recent_mask": 0,
+        "refit": 0
+      }
+    },
+    "15_by_origin": {
+      "people": 10,
+      "recordings": 30,
+      "origins": 358,
+      "mae": {
+        "temperature": 15.34667844,
+        "masked": 16.40345306,
+        "skin": 16.90901421,
+        "eda": 17.57133568,
+        "recent": 14.1137089,
+        "recent_mask": 12.69056596,
+        "refit": 16.84839919,
+        "last": 15.99518205,
+        "last_recent": 12.35884103
+      },
+      "bias": {
+        "temperature": -9.12932012,
+        "masked": -11.49978553,
+        "skin": -12.08749338,
+        "eda": -13.24396659,
+        "recent": -9.23063645,
+        "recent_mask": -7.8625127,
+        "refit": -11.82311343,
+        "last": -5.40236481,
+        "last_recent": -3.15105041
+      },
+      "observed": 102.52224128,
+      "contrasts": {
+        "temperature-masked": {
+          "difference": -1.05677462,
+          "better": 10,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.4219972,
+            -0.70621943
+          ],
+          "omit_one": [
+            -1.14239267,
+            -0.95884808
+          ],
+          "forecast_displacement": 3.25141807
+        },
+        "skin-masked": {
+          "difference": 0.50556115,
+          "better": 3,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.21900426,
+            1.1905768
+          ],
+          "omit_one": [
+            0.30010066,
+            0.75884725
+          ],
+          "forecast_displacement": 3.22141998
+        },
+        "eda-masked": {
+          "difference": 1.16788262,
+          "better": 1,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            0.70579289,
+            1.65954772
+          ],
+          "omit_one": [
+            0.99804097,
+            1.29838882
+          ],
+          "forecast_displacement": 2.1476249
+        },
+        "temperature-last": {
+          "difference": -0.64850362,
+          "better": 7,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.42305507,
+            0.1205442
+          ],
+          "omit_one": [
+            -0.84168789,
+            -0.42081761
+          ],
+          "forecast_displacement": 7.31802629
+        },
+        "temperature-refit": {
+          "difference": -1.50172075,
+          "better": 9,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.95771053,
+            -1.03589928
+          ],
+          "omit_one": [
+            -1.67292898,
+            -1.36253466
+          ],
+          "forecast_displacement": 3.71083787
+        },
+        "skin-refit": {
+          "difference": 0.06061502,
+          "better": 3,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.62171747,
+            0.72779267
+          ],
+          "omit_one": [
+            -0.14101552,
+            0.25520391
+          ],
+          "forecast_displacement": 3.0083698
+        },
+        "recent-recent_mask": {
+          "difference": 1.42314294,
+          "better": 1,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            0.83780531,
+            2.02993449
+          ],
+          "omit_one": [
+            1.22391146,
+            1.59066042
+          ],
+          "forecast_displacement": 3.1727866
+        },
+        "recent-last_recent": {
+          "difference": 1.75486786,
+          "better": 1,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            0.33987149,
+            3.03315217
+          ],
+          "omit_one": [
+            1.46326979,
+            2.31167424
+          ],
+          "forecast_displacement": 9.67692057
+        }
+      },
+      "skin_at_target": [
+        27.90086249,
+        0.25691739
+      ],
+      "projected": {
+        "temperature": 0,
+        "masked": 0,
+        "skin": 0,
+        "eda": 0,
+        "recent": 0,
+        "recent_mask": 0,
+        "refit": 0
+      }
+    },
+    "30": {
+      "people": 10,
+      "recordings": 30,
+      "origins": 328,
+      "mae": {
+        "temperature": 17.23783008,
+        "masked": 18.18981426,
+        "skin": 18.47343731,
+        "eda": 19.15284945,
+        "recent": 16.26565939,
+        "recent_mask": 15.0689815,
+        "refit": 18.52561567,
+        "last": 18.5183172,
+        "last_recent": 14.24463688
+      },
+      "bias": {
+        "temperature": -10.26233338,
+        "masked": -12.3627681,
+        "skin": -13.16131988,
+        "eda": -14.19621384,
+        "recent": -11.8368768,
+        "recent_mask": -10.76253348,
+        "refit": -12.57835658,
+        "last": -6.22835046,
+        "last_recent": -6.38817102
+      },
+      "observed": 102.55463809,
+      "contrasts": {
+        "temperature-masked": {
+          "difference": -0.95198417,
+          "better": 9,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.34499115,
+            -0.56631663
+          ],
+          "omit_one": [
+            -1.06018771,
+            -0.82941973
+          ],
+          "forecast_displacement": 3.14441367
+        },
+        "skin-masked": {
+          "difference": 0.28362305,
+          "better": 3,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.34540653,
+            0.90466486
+          ],
+          "omit_one": [
+            0.08275064,
+            0.47050934
+          ],
+          "forecast_displacement": 3.19804989
+        },
+        "eda-masked": {
+          "difference": 0.9630352,
+          "better": 1,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            0.53102171,
+            1.43001599
+          ],
+          "omit_one": [
+            0.77692449,
+            1.09470513
+          ],
+          "forecast_displacement": 2.18865463
+        },
+        "temperature-last": {
+          "difference": -1.28048712,
+          "better": 8,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -2.31167844,
+            -0.09833596
+          ],
+          "omit_one": [
+            -1.73421569,
+            -0.98319618
+          ],
+          "forecast_displacement": 7.51599572
+        },
+        "temperature-refit": {
+          "difference": -1.28778559,
+          "better": 9,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.80560453,
+            -0.74157147
+          ],
+          "omit_one": [
+            -1.48552785,
+            -1.16164072
+          ],
+          "forecast_displacement": 3.47167931
+        },
+        "skin-refit": {
+          "difference": -0.05217836,
+          "better": 6,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.63525196,
+            0.52032177
+          ],
+          "omit_one": [
+            -0.23459095,
+            0.1132126
+          ],
+          "forecast_displacement": 2.95436886
+        },
+        "recent-recent_mask": {
+          "difference": 1.1966779,
+          "better": 1,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            0.54446958,
+            1.89963043
+          ],
+          "omit_one": [
+            0.93421148,
+            1.39745924
+          ],
+          "forecast_displacement": 3.21415019
+        },
+        "recent-last_recent": {
+          "difference": 2.02102251,
+          "better": 1,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            0.15299703,
+            3.53711424
+          ],
+          "omit_one": [
+            1.63073238,
+            2.81409555
+          ],
+          "forecast_displacement": 9.0205122
+        }
+      },
+      "skin_at_target": [
+        27.89787984,
+        0.25411947
+      ],
+      "projected": {
+        "temperature": 0,
+        "masked": 0,
+        "skin": 0,
+        "eda": 0,
+        "recent": 0,
+        "recent_mask": 0,
+        "refit": 0
+      }
+    },
+    "30_by_origin": {
+      "people": 10,
+      "recordings": 30,
+      "origins": 328,
+      "mae": {
+        "temperature": 17.31046249,
+        "masked": 18.27026935,
+        "skin": 18.94179876,
+        "eda": 19.53509322,
+        "recent": 16.41602852,
+        "recent_mask": 14.7400143,
+        "refit": 18.6374366,
+        "last": 17.68376198,
+        "last_recent": 13.56356626
+      },
+      "bias": {
+        "temperature": -11.39520422,
+        "masked": -13.30494401,
+        "skin": -14.5239278,
+        "eda": -15.4129143,
+        "recent": -12.61351339,
+        "recent_mask": -10.82013675,
+        "refit": -13.60970902,
+        "last": -7.3591095,
+        "last_recent": -6.07525161
+      },
+      "observed": 103.63684067,
+      "contrasts": {
+        "temperature-masked": {
+          "difference": -0.95980686,
+          "better": 10,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.30848196,
+            -0.6011822
+          ],
+          "omit_one": [
+            -1.05814464,
+            -0.86724572
+          ],
+          "forecast_displacement": 3.06240834
+        },
+        "skin-masked": {
+          "difference": 0.67152941,
+          "better": 2,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.07721526,
+            1.40824465
+          ],
+          "omit_one": [
+            0.47732192,
+            0.90021018
+          ],
+          "forecast_displacement": 3.3651436
+        },
+        "eda-masked": {
+          "difference": 1.26482387,
+          "better": 0,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            0.74495848,
+            1.80669323
+          ],
+          "omit_one": [
+            1.07731128,
+            1.40425326
+          ],
+          "forecast_displacement": 2.38151614
+        },
+        "temperature-last": {
+          "difference": -0.3732995,
+          "better": 6,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.08280389,
+            0.39931228
+          ],
+          "omit_one": [
+            -0.64223884,
+            -0.20985565
+          ],
+          "forecast_displacement": 7.27884824
+        },
+        "temperature-refit": {
+          "difference": -1.32697412,
+          "better": 9,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.82915874,
+            -0.80244327
+          ],
+          "omit_one": [
+            -1.51296731,
+            -1.20950207
+          ],
+          "forecast_displacement": 3.4206429
+        },
+        "skin-refit": {
+          "difference": 0.30436216,
+          "better": 5,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.35777911,
+            0.94838424
+          ],
+          "omit_one": [
+            0.14964976,
+            0.47702579
+          ],
+          "forecast_displacement": 3.04401693
+        },
+        "recent-recent_mask": {
+          "difference": 1.67601422,
+          "better": 1,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            0.87735306,
+            2.51057526
+          ],
+          "omit_one": [
+            1.44128628,
+            1.87091917
+          ],
+          "forecast_displacement": 3.53868133
+        },
+        "recent-last_recent": {
+          "difference": 2.85246226,
+          "better": 1,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            0.80331943,
+            4.55632004
+          ],
+          "omit_one": [
+            2.46383641,
+            3.72648348
+          ],
+          "forecast_displacement": 9.65441378
+        }
+      },
+      "skin_at_target": [
+        27.65107566,
+        0.23950588
+      ],
+      "projected": {
+        "temperature": 0,
+        "masked": 0,
+        "skin": 0,
+        "eda": 0,
+        "recent": 0,
+        "recent_mask": 0,
+        "refit": 0
+      }
+    },
+    "60": {
+      "people": 10,
+      "recordings": 30,
+      "origins": 268,
+      "mae": {
+        "temperature": 21.53812241,
+        "masked": 22.76124244,
+        "skin": 22.37521996,
+        "eda": 23.57663264,
+        "recent": 20.13159751,
+        "recent_mask": 19.68419644,
+        "refit": 22.99508337,
+        "last": 23.09359349,
+        "last_recent": 17.99464853
+      },
+      "bias": {
+        "temperature": -13.75896642,
+        "masked": -15.96946627,
+        "skin": -16.12483962,
+        "eda": -17.66566267,
+        "recent": -15.62476869,
+        "recent_mask": -16.05904805,
+        "refit": -15.21495869,
+        "last": -9.41244903,
+        "last_recent": -11.62732258
+      },
+      "observed": 105.52643539,
+      "contrasts": {
+        "temperature-masked": {
+          "difference": -1.22312004,
+          "better": 10,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.73596471,
+            -0.74751902
+          ],
+          "omit_one": [
+            -1.3327022,
+            -1.07647606
+          ],
+          "forecast_displacement": 3.42491226
+        },
+        "skin-masked": {
+          "difference": -0.38602248,
+          "better": 6,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.35649747,
+            0.5163861
+          ],
+          "omit_one": [
+            -0.64418021,
+            -0.06875096
+          ],
+          "forecast_displacement": 3.55614627
+        },
+        "eda-masked": {
+          "difference": 0.8153902,
+          "better": 2,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            0.27441246,
+            1.34744201
+          ],
+          "omit_one": [
+            0.64432939,
+            0.97539498
+          ],
+          "forecast_displacement": 2.03741837
+        },
+        "temperature-last": {
+          "difference": -1.55547108,
+          "better": 8,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -3.146706,
+            -0.17841931
+          ],
+          "omit_one": [
+            -1.98260226,
+            -0.93372652
+          ],
+          "forecast_displacement": 7.56742182
+        },
+        "temperature-refit": {
+          "difference": -1.45696096,
+          "better": 10,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -2.04633521,
+            -0.87519541
+          ],
+          "omit_one": [
+            -1.60864306,
+            -1.25532249
+          ],
+          "forecast_displacement": 3.3269283
+        },
+        "skin-refit": {
+          "difference": -0.6198634,
+          "better": 6,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.44484779,
+            0.14839685
+          ],
+          "omit_one": [
+            -0.80903516,
+            -0.38342764
+          ],
+          "forecast_displacement": 3.3729443
+        },
+        "recent-recent_mask": {
+          "difference": 0.44740107,
+          "better": 6,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.50141302,
+            1.44625841
+          ],
+          "omit_one": [
+            0.13551844,
+            0.7300896
+          ],
+          "forecast_displacement": 3.47386255
+        },
+        "recent-last_recent": {
+          "difference": 2.13694898,
+          "better": 0,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            1.19314112,
+            3.11316796
+          ],
+          "omit_one": [
+            1.85087859,
+            2.35892416
+          ],
+          "forecast_displacement": 7.99156132
+        }
+      },
+      "skin_at_target": [
+        27.09510855,
+        0.20450577
+      ],
+      "projected": {
+        "temperature": 0,
+        "masked": 0,
+        "skin": 0,
+        "eda": 0,
+        "recent": 0,
+        "recent_mask": 0,
+        "refit": 0
+      }
+    },
+    "60_by_origin": {
+      "people": 10,
+      "recordings": 30,
+      "origins": 268,
+      "mae": {
+        "temperature": 21.48355457,
+        "masked": 22.67628996,
+        "skin": 22.6849679,
+        "eda": 23.84858913,
+        "recent": 20.42308887,
+        "recent_mask": 19.57711142,
+        "refit": 22.70012734,
+        "last": 21.65355557,
+        "last_recent": 17.53260391
+      },
+      "bias": {
+        "temperature": -15.62170164,
+        "masked": -17.62302465,
+        "skin": -18.1993508,
+        "eda": -19.63487582,
+        "recent": -16.89046757,
+        "recent_mask": -16.51915584,
+        "refit": -16.97052649,
+        "last": -11.58145736,
+        "last_recent": -11.68405457
+      },
+      "observed": 106.5750115,
+      "contrasts": {
+        "temperature-masked": {
+          "difference": -1.19273539,
+          "better": 10,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.66655,
+            -0.74988719
+          ],
+          "omit_one": [
+            -1.28971424,
+            -1.044677
+          ],
+          "forecast_displacement": 3.34761416
+        },
+        "skin-masked": {
+          "difference": 0.00867795,
+          "better": 5,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.06974316,
+            1.07387987
+          ],
+          "omit_one": [
+            -0.33108394,
+            0.33806787
+          ],
+          "forecast_displacement": 3.6269155
+        },
+        "eda-masked": {
+          "difference": 1.17229918,
+          "better": 2,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            0.45728639,
+            1.86614354
+          ],
+          "omit_one": [
+            0.99693302,
+            1.3588303
+          ],
+          "forecast_displacement": 2.24894426
+        },
+        "temperature-last": {
+          "difference": -0.170001,
+          "better": 5,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.34065341,
+            1.03961218
+          ],
+          "omit_one": [
+            -0.49047578,
+            0.13740537
+          ],
+          "forecast_displacement": 7.09823827
+        },
+        "temperature-refit": {
+          "difference": -1.21657278,
+          "better": 10,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.70841045,
+            -0.73225053
+          ],
+          "omit_one": [
+            -1.33529339,
+            -1.06415887
+          ],
+          "forecast_displacement": 3.2265176
+        },
+        "skin-refit": {
+          "difference": -0.01515944,
+          "better": 4,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.97722204,
+            0.96542223
+          ],
+          "omit_one": [
+            -0.31821335,
+            0.22450896
+          ],
+          "forecast_displacement": 3.37765643
+        },
+        "recent-recent_mask": {
+          "difference": 0.84597746,
+          "better": 4,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.2412969,
+            2.01629727
+          ],
+          "omit_one": [
+            0.46347618,
+            1.15840627
+          ],
+          "forecast_displacement": 3.59854848
+        },
+        "recent-last_recent": {
+          "difference": 2.89048496,
+          "better": 1,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            1.6069009,
+            4.15112021
+          ],
+          "omit_one": [
+            2.56495654,
+            3.24733235
+          ],
+          "forecast_displacement": 8.56522578
+        }
+      },
+      "skin_at_target": [
+        26.85325224,
+        0.19687682
+      ],
+      "projected": {
+        "temperature": 0,
+        "masked": 0,
+        "skin": 0,
+        "eda": 0,
+        "recent": 0,
+        "recent_mask": 0,
+        "refit": 0
+      }
+    },
+    "bounds": {
+      "temperature": {
+        "people": 9,
+        "recordings": 20,
+        "origins": 126,
+        "mae": {
+          "temperature": 8.48057246,
+          "masked": 8.18677051,
+          "skin": 9.00721198,
+          "eda": 8.59963225,
+          "recent": 7.51474226,
+          "recent_mask": 7.00934483,
+          "refit": 8.47024209,
+          "last": 10.10987606,
+          "last_recent": 9.17942167
+        },
+        "bias": {
+          "temperature": -2.62884409,
+          "masked": -2.86887423,
+          "skin": -4.35594402,
+          "eda": -4.09020073,
+          "recent": -2.53175999,
+          "recent_mask": -1.19270345,
+          "refit": -3.0166319,
+          "last": -0.36929314,
+          "last_recent": -1.41345092
+        },
+        "observed": 90.01794329,
+        "contrasts": {
+          "temperature-masked": {
+            "difference": 0.29380196,
+            "better": 5,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              -0.13271812,
+              0.74639202
+            ],
+            "omit_one": [
+              0.14282303,
+              0.39099462
+            ],
+            "forecast_displacement": 1.67984113
+          },
+          "skin-masked": {
+            "difference": 0.82044148,
+            "better": 4,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              -0.1545195,
+              1.9208244
+            ],
+            "omit_one": [
+              0.39883273,
+              1.10096517
+            ],
+            "forecast_displacement": 2.68393345
+          },
+          "eda-masked": {
+            "difference": 0.41286174,
+            "better": 4,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              -0.15805674,
+              1.27566152
+            ],
+            "omit_one": [
+              0.01743954,
+              0.54815807
+            ],
+            "forecast_displacement": 1.54463206
+          },
+          "temperature-last": {
+            "difference": -1.6293036,
+            "better": 7,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              -2.69000659,
+              -0.55788225
+            ],
+            "omit_one": [
+              -1.9374233,
+              -1.28684071
+            ],
+            "forecast_displacement": 5.20269749
+          },
+          "temperature-refit": {
+            "difference": 0.01033038,
+            "better": 3,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              -1.15410471,
+              0.84344637
+            ],
+            "omit_one": [
+              -0.18385534,
+              0.52851815
+            ],
+            "forecast_displacement": 2.15582126
+          },
+          "skin-refit": {
+            "difference": 0.5369699,
+            "better": 3,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              -0.14281712,
+              1.26395575
+            ],
+            "omit_one": [
+              0.30379659,
+              0.76482058
+            ],
+            "forecast_displacement": 2.3982349
+          },
+          "recent-recent_mask": {
+            "difference": 0.50539742,
+            "better": 4,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              -0.01642467,
+              1.0431923
+            ],
+            "omit_one": [
+              0.35479076,
+              0.65210889
+            ],
+            "forecast_displacement": 2.2433488
+          },
+          "recent-last_recent": {
+            "difference": -1.66467941,
+            "better": 6,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              -3.04664055,
+              -0.452924
+            ],
+            "omit_one": [
+              -1.9652805,
+              -1.13131234
+            ],
+            "forecast_displacement": 5.48928261
+          }
+        },
+        "skin_at_target": [
+          31.30749672,
+          0.36609485
+        ],
+        "projected": {
+          "temperature": 0,
+          "masked": 0,
+          "skin": 0,
+          "eda": 0,
+          "recent": 0,
+          "recent_mask": 0,
+          "refit": 0
+        }
+      },
+      "other_temperature": {
+        "people": 10,
+        "recordings": 30,
+        "origins": 232,
+        "mae": {
+          "temperature": 20.35536562,
+          "masked": 22.57060451,
+          "skin": 22.30073985,
+          "eda": 23.9878189,
+          "recent": 18.88854252,
+          "recent_mask": 17.43550613,
+          "refit": 23.1850199,
+          "last": 21.78711926,
+          "last_recent": 15.10738926
+        },
+        "bias": {
+          "temperature": -13.36885755,
+          "masked": -17.06050729,
+          "skin": -16.73476225,
+          "eda": -18.86018785,
+          "recent": -13.4891325,
+          "recent_mask": -12.59334668,
+          "refit": -17.41497606,
+          "last": -9.31294277,
+          "last_recent": -4.57679824
+        },
+        "observed": 109.71214876,
+        "contrasts": {
+          "temperature-masked": {
+            "difference": -2.21523889,
+            "better": 10,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -2.94995334,
+              -1.51263655
+            ],
+            "omit_one": [
+              -2.43175314,
+              -1.95168041
+            ],
+            "forecast_displacement": 4.1940028
+          },
+          "skin-masked": {
+            "difference": -0.26986466,
+            "better": 6,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -1.12118705,
+              0.4672066
+            ],
+            "omit_one": [
+              -0.45198427,
+              0.01813564
+            ],
+            "forecast_displacement": 3.34271683
+          },
+          "eda-masked": {
+            "difference": 1.41721439,
+            "better": 0,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              0.99993181,
+              1.8298805
+            ],
+            "omit_one": [
+              1.30472042,
+              1.55944804
+            ],
+            "forecast_displacement": 2.27870217
+          },
+          "temperature-last": {
+            "difference": -1.43175364,
+            "better": 8,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -2.25810667,
+              -0.51580926
+            ],
+            "omit_one": [
+              -1.75103423,
+              -1.18882473
+            ],
+            "forecast_displacement": 8.28885186
+          },
+          "temperature-refit": {
+            "difference": -2.82965428,
+            "better": 10,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -3.70668214,
+              -1.97154976
+            ],
+            "omit_one": [
+              -3.0534474,
+              -2.61475203
+            ],
+            "forecast_displacement": 4.59880637
+          },
+          "skin-refit": {
+            "difference": -0.88428005,
+            "better": 9,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -1.89338923,
+              0.02374766
+            ],
+            "omit_one": [
+              -1.15845057,
+              -0.53772105
+            ],
+            "forecast_displacement": 3.2657753
+          },
+          "recent-recent_mask": {
+            "difference": 1.45303639,
+            "better": 1,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              0.80237889,
+              2.09207584
+            ],
+            "omit_one": [
+              1.26778892,
+              1.65451169
+            ],
+            "forecast_displacement": 3.40931294
+          },
+          "recent-last_recent": {
+            "difference": 3.78115326,
+            "better": 2,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              1.54645782,
+              5.79059962
+            ],
+            "omit_one": [
+              3.39909181,
+              4.54391792
+            ],
+            "forecast_displacement": 12.19163221
+          }
+        },
+        "skin_at_target": [
+          25.77752002,
+          0.19378418
+        ],
+        "projected": {
+          "temperature": 0,
+          "masked": 0,
+          "skin": 0,
+          "eda": 0,
+          "recent": 0,
+          "recent_mask": 0,
+          "refit": 0
+        }
+      },
+      "both": {
+        "people": 9,
+        "recordings": 20,
+        "origins": 120,
+        "mae": {
+          "temperature": 8.40737953,
+          "masked": 8.11875582,
+          "skin": 9.01953124,
+          "eda": 8.6078226,
+          "recent": 7.58795777,
+          "recent_mask": 6.88681928,
+          "refit": 8.47793107,
+          "last": 9.8509314,
+          "last_recent": 9.29482555
+        },
+        "bias": {
+          "temperature": -2.575325,
+          "masked": -2.83936762,
+          "skin": -4.23586317,
+          "eda": -4.01324022,
+          "recent": -2.54380186,
+          "recent_mask": -1.23611005,
+          "refit": -3.02177019,
+          "last": -0.30650884,
+          "last_recent": -1.58377464
+        },
+        "observed": 89.96318381,
+        "contrasts": {
+          "temperature-masked": {
+            "difference": 0.28862371,
+            "better": 5,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              -0.12682218,
+              0.73499527
+            ],
+            "omit_one": [
+              0.13699751,
+              0.3851691
+            ],
+            "forecast_displacement": 1.67233528
+          },
+          "skin-masked": {
+            "difference": 0.90077542,
+            "better": 4,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              -0.06739854,
+              1.95661397
+            ],
+            "omit_one": [
+              0.48920841,
+              1.19134085
+            ],
+            "forecast_displacement": 2.64099624
+          },
+          "eda-masked": {
+            "difference": 0.48906679,
+            "better": 4,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              -0.12596254,
+              1.35991148
+            ],
+            "omit_one": [
+              0.10317021,
+              0.63388874
+            ],
+            "forecast_displacement": 1.5323744
+          },
+          "temperature-last": {
+            "difference": -1.44355187,
+            "better": 7,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              -2.48815714,
+              -0.43784836
+            ],
+            "omit_one": [
+              -1.7284526,
+              -1.07787001
+            ],
+            "forecast_displacement": 5.05582848
+          },
+          "temperature-refit": {
+            "difference": -0.07055154,
+            "better": 4,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              -1.23803301,
+              0.77581788
+            ],
+            "omit_one": [
+              -0.2748475,
+              0.437526
+            ],
+            "forecast_displacement": 2.15973294
+          },
+          "skin-refit": {
+            "difference": 0.54160017,
+            "better": 2,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              -0.11650762,
+              1.23171105
+            ],
+            "omit_one": [
+              0.30900565,
+              0.77002964
+            ],
+            "forecast_displacement": 2.31030918
+          },
+          "recent-recent_mask": {
+            "difference": 0.70113848,
+            "better": 3,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              0.23132354,
+              1.16722568
+            ],
+            "omit_one": [
+              0.57499946,
+              0.81864329
+            ],
+            "forecast_displacement": 2.24878893
+          },
+          "recent-last_recent": {
+            "difference": -1.70686778,
+            "better": 6,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              -3.04017696,
+              -0.48066676
+            ],
+            "omit_one": [
+              -2.01274241,
+              -1.17877425
+            ],
+            "forecast_displacement": 5.4364276
+          }
+        },
+        "skin_at_target": [
+          31.02912637,
+          0.35988913
+        ],
+        "projected": {
+          "temperature": 0,
+          "masked": 0,
+          "skin": 0,
+          "eda": 0,
+          "recent": 0,
+          "recent_mask": 0,
+          "refit": 0
+        }
+      },
+      "other_both": {
+        "people": 10,
+        "recordings": 30,
+        "origins": 238,
+        "mae": {
+          "temperature": 19.8391758,
+          "masked": 21.97540492,
+          "skin": 21.82208731,
+          "eda": 23.40112788,
+          "recent": 18.34730517,
+          "recent_mask": 16.89384142,
+          "refit": 22.51847724,
+          "last": 21.24296354,
+          "last_recent": 14.7700559
+        },
+        "bias": {
+          "temperature": -13.45400132,
+          "masked": -17.11069046,
+          "skin": -16.80387643,
+          "eda": -18.93223844,
+          "recent": -13.43314518,
+          "recent_mask": -12.47351881,
+          "refit": -17.52248211,
+          "last": -9.46770392,
+          "last_recent": -4.61169263
+        },
+        "observed": 109.4271571,
+        "contrasts": {
+          "temperature-masked": {
+            "difference": -2.13622911,
+            "better": 10,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -2.86088252,
+              -1.45881993
+            ],
+            "omit_one": [
+              -2.3439645,
+              -1.86389177
+            ],
+            "forecast_displacement": 4.09307761
+          },
+          "skin-masked": {
+            "difference": -0.1533176,
+            "better": 6,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.90369251,
+              0.48715168
+            ],
+            "omit_one": [
+              -0.32248754,
+              0.14763237
+            ],
+            "forecast_displacement": 3.30367411
+          },
+          "eda-masked": {
+            "difference": 1.42572296,
+            "better": 0,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              1.02975545,
+              1.82163253
+            ],
+            "omit_one": [
+              1.31736813,
+              1.55570298
+            ],
+            "forecast_displacement": 2.26939257
+          },
+          "temperature-last": {
+            "difference": -1.40378773,
+            "better": 8,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -2.20305536,
+              -0.54381276
+            ],
+            "omit_one": [
+              -1.68617433,
+              -1.1577515
+            ],
+            "forecast_displacement": 8.24537054
+          },
+          "temperature-refit": {
+            "difference": -2.67930143,
+            "better": 10,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -3.45567881,
+              -1.9078051
+            ],
+            "omit_one": [
+              -2.88638868,
+              -2.46183937
+            ],
+            "forecast_displacement": 4.4844882
+          },
+          "skin-refit": {
+            "difference": -0.69638992,
+            "better": 9,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -1.46487483,
+              0.0530759
+            ],
+            "omit_one": [
+              -0.94968377,
+              -0.45031523
+            ],
+            "forecast_displacement": 3.20098891
+          },
+          "recent-recent_mask": {
+            "difference": 1.45346375,
+            "better": 1,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              0.7963766,
+              2.10036632
+            ],
+            "omit_one": [
+              1.2621301,
+              1.65783892
+            ],
+            "forecast_displacement": 3.38239454
+          },
+          "recent-last_recent": {
+            "difference": 3.57724927,
+            "better": 2,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              1.45863509,
+              5.50236867
+            ],
+            "omit_one": [
+              3.17708696,
+              4.31735793
+            ],
+            "forecast_displacement": 12.09799659
+          }
+        },
+        "skin_at_target": [
+          25.87872559,
+          0.18887744
+        ],
+        "projected": {
+          "temperature": 0,
+          "masked": 0,
+          "skin": 0,
+          "eda": 0,
+          "recent": 0,
+          "recent_mask": 0,
+          "refit": 0
+        }
+      },
+      "including_target": {
+        "people": 9,
+        "recordings": 19,
+        "origins": 101,
+        "mae": {
+          "temperature": 8.22305229,
+          "masked": 7.73953443,
+          "skin": 8.68037077,
+          "eda": 8.13454772,
+          "recent": 7.2784663,
+          "recent_mask": 6.2928705,
+          "refit": 7.97929338,
+          "last": 9.1022403,
+          "last_recent": 8.74277308
+        },
+        "bias": {
+          "temperature": -1.29692373,
+          "masked": -1.57114087,
+          "skin": -2.93447338,
+          "eda": -2.68336008,
+          "recent": -1.25751305,
+          "recent_mask": -0.13471383,
+          "refit": -1.75953508,
+          "last": 1.34008933,
+          "last_recent": -0.22765737
+        },
+        "observed": 88.63471356,
+        "contrasts": {
+          "temperature-masked": {
+            "difference": 0.48351786,
+            "better": 4,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              -0.0752921,
+              1.05569568
+            ],
+            "omit_one": [
+              0.33405806,
+              0.63792452
+            ],
+            "forecast_displacement": 1.69993572
+          },
+          "skin-masked": {
+            "difference": 0.94083634,
+            "better": 4,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              -0.10333063,
+              2.06231412
+            ],
+            "omit_one": [
+              0.55102812,
+              1.25751238
+            ],
+            "forecast_displacement": 2.61075868
+          },
+          "eda-masked": {
+            "difference": 0.39501329,
+            "better": 4,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              -0.19948085,
+              1.27369266
+            ],
+            "omit_one": [
+              -0.00973737,
+              0.53965094
+            ],
+            "forecast_displacement": 1.48153945
+          },
+          "temperature-last": {
+            "difference": -0.87918802,
+            "better": 5,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              -2.04151252,
+              0.30340871
+            ],
+            "omit_one": [
+              -1.25538186,
+              -0.54531151
+            ],
+            "forecast_displacement": 5.07973643
+          },
+          "temperature-refit": {
+            "difference": 0.24375891,
+            "better": 2,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              -1.28370865,
+              1.38726699
+            ],
+            "omit_one": [
+              -0.08597577,
+              0.90066098
+            ],
+            "forecast_displacement": 2.22819789
+          },
+          "skin-refit": {
+            "difference": 0.70107739,
+            "better": 3,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              -0.16202064,
+              1.77464182
+            ],
+            "omit_one": [
+              0.26921655,
+              0.97507473
+            ],
+            "forecast_displacement": 2.2926671
+          },
+          "recent-recent_mask": {
+            "difference": 0.9855958,
+            "better": 3,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              0.21138242,
+              1.87606851
+            ],
+            "omit_one": [
+              0.65387412,
+              1.14121825
+            ],
+            "forecast_displacement": 2.17930479
+          },
+          "recent-last_recent": {
+            "difference": -1.46430679,
+            "better": 6,
+            "ties": 0,
+            "n": 9,
+            "fixed_95": [
+              -3.28467129,
+              0.2413923
+            ],
+            "omit_one": [
+              -1.92718342,
+              -0.83539653
+            ],
+            "forecast_displacement": 5.6542675
+          }
+        },
+        "skin_at_target": [
+          32.6323635,
+          0.48647151
+        ],
+        "projected": {
+          "temperature": 0,
+          "masked": 0,
+          "skin": 0,
+          "eda": 0,
+          "recent": 0,
+          "recent_mask": 0,
+          "refit": 0
+        }
+      },
+      "other_including_target": {
+        "people": 10,
+        "recordings": 30,
+        "origins": 257,
+        "mae": {
+          "temperature": 18.60497759,
+          "masked": 20.44296386,
+          "skin": 20.39389068,
+          "eda": 21.73629517,
+          "recent": 17.25403064,
+          "recent_mask": 15.96941259,
+          "refit": 21.00703762,
+          "last": 20.2019109,
+          "last_recent": 14.61995415
+        },
+        "bias": {
+          "temperature": -12.44595214,
+          "masked": -15.7417543,
+          "skin": -15.58176204,
+          "eda": -17.4438047,
+          "recent": -12.45544959,
+          "recent_mask": -11.48547552,
+          "refit": -16.12820632,
+          "last": -8.5831966,
+          "last_recent": -4.68300338
+        },
+        "observed": 107.58228929,
+        "contrasts": {
+          "temperature-masked": {
+            "difference": -1.83798627,
+            "better": 10,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -2.40332058,
+              -1.26714067
+            ],
+            "omit_one": [
+              -2.01258357,
+              -1.66399767
+            ],
+            "forecast_displacement": 3.80602776
+          },
+          "skin-masked": {
+            "difference": -0.04907318,
+            "better": 5,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.67118984,
+              0.56750105
+            ],
+            "omit_one": [
+              -0.25499111,
+              0.17685495
+            ],
+            "forecast_displacement": 3.19745706
+          },
+          "eda-masked": {
+            "difference": 1.29333131,
+            "better": 0,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              0.92038618,
+              1.69168421
+            ],
+            "omit_one": [
+              1.16052238,
+              1.4092362
+            ],
+            "forecast_displacement": 2.18176138
+          },
+          "temperature-last": {
+            "difference": -1.59693331,
+            "better": 9,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -2.31668772,
+              -0.90358718
+            ],
+            "omit_one": [
+              -1.7882694,
+              -1.35346125
+            ],
+            "forecast_displacement": 8.07387174
+          },
+          "temperature-refit": {
+            "difference": -2.40206003,
+            "better": 10,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -3.01752576,
+              -1.77764757
+            ],
+            "omit_one": [
+              -2.58087746,
+              -2.2374004
+            ],
+            "forecast_displacement": 4.21857998
+          },
+          "skin-refit": {
+            "difference": -0.61314694,
+            "better": 9,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -1.24461256,
+              0.06541733
+            ],
+            "omit_one": [
+              -0.86346576,
+              -0.45104545
+            ],
+            "forecast_displacement": 3.08027313
+          },
+          "recent-recent_mask": {
+            "difference": 1.28461805,
+            "better": 1,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              0.73200897,
+              1.83996292
+            ],
+            "omit_one": [
+              1.10803011,
+              1.45647991
+            ],
+            "forecast_displacement": 3.23805287
+          },
+          "recent-last_recent": {
+            "difference": 2.63407649,
+            "better": 2,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              0.62721087,
+              4.48813941
+            ],
+            "omit_one": [
+              2.23829824,
+              3.35823279
+            ],
+            "forecast_displacement": 11.26188052
+          }
+        },
+        "skin_at_target": [
+          25.97446447,
+          0.17910075
+        ],
+        "projected": {
+          "temperature": 0,
+          "masked": 0,
+          "skin": 0,
+          "eda": 0,
+          "recent": 0,
+          "recent_mask": 0,
+          "refit": 0
+        }
+      }
+    },
+    "temperature_changes": {
+      "people": 10,
+      "recordings": 30,
+      "origins": 358,
+      "mae": {
+        "temperature": 15.36601969,
+        "masked": 16.36592153,
+        "mean32": 15.81327728,
+        "constant32": 16.41450516,
+        "median": 16.03890525,
+        "terminal": 15.49703405,
+        "reverse": 16.63906991,
+        "last": 17.21581262,
+        "last_recent": 13.19151734
+      },
+      "bias": {
+        "temperature": -8.19368659,
+        "masked": -10.73782245,
+        "mean32": -10.78862066,
+        "constant32": -10.50690047,
+        "median": -7.93691925,
+        "terminal": -8.20421153,
+        "reverse": -7.8422757,
+        "last": -4.62764075,
+        "last_recent": -3.31609069
+      },
+      "observed": 101.47788481,
+      "contrasts": {
+        "temperature-masked": {
+          "difference": -0.99990183,
+          "better": 10,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.35957631,
+            -0.65554436
+          ],
+          "omit_one": [
+            -1.08492795,
+            -0.89156525
+          ],
+          "forecast_displacement": 3.34345065
+        },
+        "mean32-masked": {
+          "difference": -0.55264424,
+          "better": 8,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.04299954,
+            -0.17095454
+          ],
+          "omit_one": [
+            -0.64017242,
+            -0.34754938
+          ],
+          "forecast_displacement": 2.67597653
+        },
+        "constant32-masked": {
+          "difference": 0.04858363,
+          "better": 3,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.17053318,
+            0.22228769
+          ],
+          "omit_one": [
+            0.01445303,
+            0.13605732
+          ],
+          "forecast_displacement": 1.61305462
+        },
+        "median-masked": {
+          "difference": -0.32701628,
+          "better": 8,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.54687956,
+            -0.1089129
+          ],
+          "omit_one": [
+            -0.38610928,
+            -0.27620975
+          ],
+          "forecast_displacement": 3.29319295
+        },
+        "terminal-masked": {
+          "difference": -0.86888748,
+          "better": 9,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.21590967,
+            -0.52241858
+          ],
+          "omit_one": [
+            -0.97305171,
+            -0.77570857
+          ],
+          "forecast_displacement": 3.12337119
+        },
+        "reverse-masked": {
+          "difference": 0.27314838,
+          "better": 1,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            0.02984555,
+            0.52529914
+          ],
+          "omit_one": [
+            0.17572,
+            0.36163146
+          ],
+          "forecast_displacement": 3.61596687
+        },
+        "temperature-mean32": {
+          "difference": -0.44725759,
+          "better": 8,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.70471169,
+            -0.15958553
+          ],
+          "omit_one": [
+            -0.54401587,
+            -0.38592148
+          ],
+          "forecast_displacement": 3.05673223
+        },
+        "temperature-constant32": {
+          "difference": -1.04848547,
+          "better": 10,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.33163164,
+            -0.7695958
+          ],
+          "omit_one": [
+            -1.11500627,
+            -0.97165487
+          ],
+          "forecast_displacement": 3.09017368
+        },
+        "temperature-median": {
+          "difference": -0.67288555,
+          "better": 10,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.93251709,
+            -0.43069087
+          ],
+          "omit_one": [
+            -0.73272032,
+            -0.58876816
+          ],
+          "forecast_displacement": 1.31306309
+        },
+        "temperature-terminal": {
+          "difference": -0.13101435,
+          "better": 8,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.23130005,
+            -0.03700131
+          ],
+          "omit_one": [
+            -0.15064146,
+            -0.10058095
+          ],
+          "forecast_displacement": 0.5805634
+        },
+        "temperature-reverse": {
+          "difference": -1.27305022,
+          "better": 10,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.74401883,
+            -0.83935213
+          ],
+          "omit_one": [
+            -1.36187093,
+            -1.1412703
+          ],
+          "forecast_displacement": 2.42180564
+        }
+      },
+      "skin_at_target": [
+        28.10924615,
+        0.27374923
+      ],
+      "projected": {
+        "temperature": 0,
+        "masked": 0,
+        "mean32": 0,
+        "constant32": 0,
+        "median": 0,
+        "terminal": 0,
+        "reverse": 0
+      }
+    },
+    "altered_inputs_clipped": {
+      "mean32": 0,
+      "constant32": 0,
+      "median": 0,
+      "terminal": 0,
+      "reverse": 0
+    }
+  },
+  "duke": {
+    "coverage": {
+      "quality": {
+        "temp_time_missing": 0,
+        "temperature_rows": 35873840,
+        "temperature_out_of_range": 0,
+        "temperature_short_bins": 99,
+        "temperature_bins": 29652,
+        "eda_time_missing": 0,
+        "conductance_rows": 35874054,
+        "conductance_out_of_range": 0,
+        "conductance_short_bins": 99,
+        "conductance_bins": 29652,
+        "sessions": 15,
+        "temperature_sorted_files": 1,
+        "conductance_sorted_files": 1,
+        "training_windows": 8628
+      },
+      "wrist_coverage": {
+        "15": [
+          15,
+          15,
+          8789
+        ],
+        "30": [
+          15,
+          15,
+          8676
+        ],
+        "60": [
+          15,
+          15,
+          8508
+        ]
+      }
+    },
+    "15": {
+      "people": 15,
+      "recordings": 15,
+      "origins": 8789,
+      "mae": {
+        "temperature": 8.43156275,
+        "masked": 8.31589066,
+        "skin": 8.42360207,
+        "eda": 8.3704922,
+        "recent": 7.25345691,
+        "recent_mask": 6.96379138,
+        "refit": 8.24034121,
+        "last": 9.44099785,
+        "last_recent": 7.76205173
+      },
+      "bias": {
+        "temperature": -1.06994851,
+        "masked": -1.14440759,
+        "skin": -0.62455593,
+        "eda": -0.7443794,
+        "recent": -0.20875745,
+        "recent_mask": -0.6948633,
+        "refit": -0.74587444,
+        "last": 0.09937902,
+        "last_recent": 0.00080532
+      },
+      "observed": 77.07611761,
+      "contrasts": {
+        "temperature-masked": {
+          "difference": 0.11567209,
+          "better": 11,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.10280332,
+            0.47333778
+          ],
+          "omit_one": [
+            -0.04133188,
+            0.14156294
+          ],
+          "forecast_displacement": 1.745955
+        },
+        "skin-masked": {
+          "difference": 0.10771141,
+          "better": 7,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.10365256,
+            0.39103892
+          ],
+          "omit_one": [
+            -0.00361822,
+            0.14857153
+          ],
+          "forecast_displacement": 1.7726372
+        },
+        "eda-masked": {
+          "difference": 0.05460154,
+          "better": 4,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.10439061,
+            0.17495004
+          ],
+          "omit_one": [
+            0.02882631,
+            0.11796366
+          ],
+          "forecast_displacement": 0.97787389
+        },
+        "temperature-last": {
+          "difference": -1.0094351,
+          "better": 14,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -1.76632689,
+            0.11709063
+          ],
+          "omit_one": [
+            -1.49686362,
+            -0.84400604
+          ],
+          "forecast_displacement": 5.0409087
+        },
+        "temperature-refit": {
+          "difference": 0.19122154,
+          "better": 10,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.10586983,
+            0.70975125
+          ],
+          "omit_one": [
+            -0.04775912,
+            0.22830077
+          ],
+          "forecast_displacement": 1.81096247
+        },
+        "skin-refit": {
+          "difference": 0.18326086,
+          "better": 7,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.10528557,
+            0.63944657
+          ],
+          "omit_one": [
+            -0.01004546,
+            0.22417172
+          ],
+          "forecast_displacement": 1.79827867
+        },
+        "recent-recent_mask": {
+          "difference": 0.28966553,
+          "better": 5,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            0.07073619,
+            0.57440526
+          ],
+          "omit_one": [
+            0.17488378,
+            0.3281158
+          ],
+          "forecast_displacement": 1.60674116
+        },
+        "recent-last_recent": {
+          "difference": -0.50859482,
+          "better": 11,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -1.03274675,
+            0.13879935
+          ],
+          "omit_one": [
+            -0.75270866,
+            -0.38521985
+          ],
+          "forecast_displacement": 4.76774289
+        }
+      },
+      "skin_at_target": [
+        33.15699877,
+        1.19296942
+      ],
+      "projected": {
+        "temperature": 0,
+        "masked": 0,
+        "skin": 0,
+        "eda": 0,
+        "recent": 0,
+        "recent_mask": 0,
+        "refit": 0
+      }
+    },
+    "15_by_origin": {
+      "people": 15,
+      "recordings": 15,
+      "origins": 8789,
+      "mae": {
+        "temperature": 8.43156275,
+        "masked": 8.31589066,
+        "skin": 8.42360207,
+        "eda": 8.3704922,
+        "recent": 7.25345691,
+        "recent_mask": 6.96379138,
+        "refit": 8.24034121,
+        "last": 9.44099785,
+        "last_recent": 7.76205173
+      },
+      "bias": {
+        "temperature": -1.06994851,
+        "masked": -1.14440759,
+        "skin": -0.62455593,
+        "eda": -0.7443794,
+        "recent": -0.20875745,
+        "recent_mask": -0.6948633,
+        "refit": -0.74587444,
+        "last": 0.09937902,
+        "last_recent": 0.00080532
+      },
+      "observed": 77.07611761,
+      "contrasts": {
+        "temperature-masked": {
+          "difference": 0.11567209,
+          "better": 11,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.10280332,
+            0.47333778
+          ],
+          "omit_one": [
+            -0.04133188,
+            0.14156294
+          ],
+          "forecast_displacement": 1.745955
+        },
+        "skin-masked": {
+          "difference": 0.10771141,
+          "better": 7,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.10365256,
+            0.39103892
+          ],
+          "omit_one": [
+            -0.00361822,
+            0.14857153
+          ],
+          "forecast_displacement": 1.7726372
+        },
+        "eda-masked": {
+          "difference": 0.05460154,
+          "better": 4,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.10439061,
+            0.17495004
+          ],
+          "omit_one": [
+            0.02882631,
+            0.11796366
+          ],
+          "forecast_displacement": 0.97787389
+        },
+        "temperature-last": {
+          "difference": -1.0094351,
+          "better": 14,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -1.76632689,
+            0.11709063
+          ],
+          "omit_one": [
+            -1.49686362,
+            -0.84400604
+          ],
+          "forecast_displacement": 5.0409087
+        },
+        "temperature-refit": {
+          "difference": 0.19122154,
+          "better": 10,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.10586983,
+            0.70975125
+          ],
+          "omit_one": [
+            -0.04775912,
+            0.22830077
+          ],
+          "forecast_displacement": 1.81096247
+        },
+        "skin-refit": {
+          "difference": 0.18326086,
+          "better": 7,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.10528557,
+            0.63944657
+          ],
+          "omit_one": [
+            -0.01004546,
+            0.22417172
+          ],
+          "forecast_displacement": 1.79827867
+        },
+        "recent-recent_mask": {
+          "difference": 0.28966553,
+          "better": 5,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            0.07073619,
+            0.57440526
+          ],
+          "omit_one": [
+            0.17488378,
+            0.3281158
+          ],
+          "forecast_displacement": 1.60674116
+        },
+        "recent-last_recent": {
+          "difference": -0.50859482,
+          "better": 11,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -1.03274675,
+            0.13879935
+          ],
+          "omit_one": [
+            -0.75270866,
+            -0.38521985
+          ],
+          "forecast_displacement": 4.76774289
+        }
+      },
+      "skin_at_target": [
+        33.15699877,
+        1.19296942
+      ],
+      "projected": {
+        "temperature": 0,
+        "masked": 0,
+        "skin": 0,
+        "eda": 0,
+        "recent": 0,
+        "recent_mask": 0,
+        "refit": 0
+      }
+    },
+    "30": {
+      "people": 15,
+      "recordings": 15,
+      "origins": 8676,
+      "mae": {
+        "temperature": 8.78757935,
+        "masked": 8.65604832,
+        "skin": 8.7748532,
+        "eda": 8.68817584,
+        "recent": 7.92548681,
+        "recent_mask": 7.67079799,
+        "refit": 8.58009054,
+        "last": 9.85582145,
+        "last_recent": 8.85625634
+      },
+      "bias": {
+        "temperature": -0.97838399,
+        "masked": -1.03973904,
+        "skin": -0.80551287,
+        "eda": -0.91404872,
+        "recent": -0.59861069,
+        "recent_mask": -0.74875794,
+        "refit": -0.75361983,
+        "last": 0.12424613,
+        "last_recent": 0.01784607
+      },
+      "observed": 77.05700579,
+      "contrasts": {
+        "temperature-masked": {
+          "difference": 0.13153103,
+          "better": 9,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.08700626,
+            0.48658572
+          ],
+          "omit_one": [
+            -0.02492017,
+            0.15957577
+          ],
+          "forecast_displacement": 1.70332114
+        },
+        "skin-masked": {
+          "difference": 0.11880488,
+          "better": 8,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.11836268,
+            0.4664161
+          ],
+          "omit_one": [
+            -0.02396406,
+            0.15339877
+          ],
+          "forecast_displacement": 1.72869277
+        },
+        "eda-masked": {
+          "difference": 0.03212752,
+          "better": 6,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.09042277,
+            0.13122371
+          ],
+          "omit_one": [
+            0.00946831,
+            0.07885374
+          ],
+          "forecast_displacement": 0.95790557
+        },
+        "temperature-last": {
+          "difference": -1.06824209,
+          "better": 14,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -1.79117414,
+            -0.0054843
+          ],
+          "omit_one": [
+            -1.52092976,
+            -0.90882075
+          ],
+          "forecast_displacement": 5.38486972
+        },
+        "temperature-refit": {
+          "difference": 0.20748881,
+          "better": 8,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.08934615,
+            0.7149726
+          ],
+          "omit_one": [
+            -0.0252223,
+            0.24367031
+          ],
+          "forecast_displacement": 1.80032569
+        },
+        "skin-refit": {
+          "difference": 0.19476266,
+          "better": 7,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.1167904,
+            0.69539284
+          ],
+          "omit_one": [
+            -0.0242662,
+            0.24049932
+          ],
+          "forecast_displacement": 1.82300451
+        },
+        "recent-recent_mask": {
+          "difference": 0.25468882,
+          "better": 4,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            0.00542026,
+            0.63408091
+          ],
+          "omit_one": [
+            0.09608113,
+            0.29414641
+          ],
+          "forecast_displacement": 1.61363318
+        },
+        "recent-last_recent": {
+          "difference": -0.93076953,
+          "better": 14,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -1.56824675,
+            -0.12005489
+          ],
+          "omit_one": [
+            -1.25479139,
+            -0.74779468
+          ],
+          "forecast_displacement": 5.25790554
+        }
+      },
+      "skin_at_target": [
+        33.16194038,
+        1.18749174
+      ],
+      "projected": {
+        "temperature": 0,
+        "masked": 0,
+        "skin": 0,
+        "eda": 0,
+        "recent": 0,
+        "recent_mask": 0,
+        "refit": 0
+      }
+    },
+    "30_by_origin": {
+      "people": 15,
+      "recordings": 15,
+      "origins": 8676,
+      "mae": {
+        "temperature": 8.78757935,
+        "masked": 8.65604832,
+        "skin": 8.7748532,
+        "eda": 8.68817584,
+        "recent": 7.92548681,
+        "recent_mask": 7.67079799,
+        "refit": 8.58009054,
+        "last": 9.85582145,
+        "last_recent": 8.85625634
+      },
+      "bias": {
+        "temperature": -0.97838399,
+        "masked": -1.03973904,
+        "skin": -0.80551287,
+        "eda": -0.91404872,
+        "recent": -0.59861069,
+        "recent_mask": -0.74875794,
+        "refit": -0.75361983,
+        "last": 0.12424613,
+        "last_recent": 0.01784607
+      },
+      "observed": 77.05700579,
+      "contrasts": {
+        "temperature-masked": {
+          "difference": 0.13153103,
+          "better": 9,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.08700626,
+            0.48658572
+          ],
+          "omit_one": [
+            -0.02492017,
+            0.15957577
+          ],
+          "forecast_displacement": 1.70332114
+        },
+        "skin-masked": {
+          "difference": 0.11880488,
+          "better": 8,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.11836268,
+            0.4664161
+          ],
+          "omit_one": [
+            -0.02396406,
+            0.15339877
+          ],
+          "forecast_displacement": 1.72869277
+        },
+        "eda-masked": {
+          "difference": 0.03212752,
+          "better": 6,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.09042277,
+            0.13122371
+          ],
+          "omit_one": [
+            0.00946831,
+            0.07885374
+          ],
+          "forecast_displacement": 0.95790557
+        },
+        "temperature-last": {
+          "difference": -1.06824209,
+          "better": 14,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -1.79117414,
+            -0.0054843
+          ],
+          "omit_one": [
+            -1.52092976,
+            -0.90882075
+          ],
+          "forecast_displacement": 5.38486972
+        },
+        "temperature-refit": {
+          "difference": 0.20748881,
+          "better": 8,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.08934615,
+            0.7149726
+          ],
+          "omit_one": [
+            -0.0252223,
+            0.24367031
+          ],
+          "forecast_displacement": 1.80032569
+        },
+        "skin-refit": {
+          "difference": 0.19476266,
+          "better": 7,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.1167904,
+            0.69539284
+          ],
+          "omit_one": [
+            -0.0242662,
+            0.24049932
+          ],
+          "forecast_displacement": 1.82300451
+        },
+        "recent-recent_mask": {
+          "difference": 0.25468882,
+          "better": 4,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            0.00542026,
+            0.63408091
+          ],
+          "omit_one": [
+            0.09608113,
+            0.29414641
+          ],
+          "forecast_displacement": 1.61363318
+        },
+        "recent-last_recent": {
+          "difference": -0.93076953,
+          "better": 14,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -1.56824675,
+            -0.12005489
+          ],
+          "omit_one": [
+            -1.25479139,
+            -0.74779468
+          ],
+          "forecast_displacement": 5.25790554
+        }
+      },
+      "skin_at_target": [
+        33.16194038,
+        1.18749174
+      ],
+      "projected": {
+        "temperature": 0,
+        "masked": 0,
+        "skin": 0,
+        "eda": 0,
+        "recent": 0,
+        "recent_mask": 0,
+        "refit": 0
+      }
+    },
+    "60": {
+      "people": 15,
+      "recordings": 15,
+      "origins": 8508,
+      "mae": {
+        "temperature": 9.40639371,
+        "masked": 9.25040581,
+        "skin": 9.30744916,
+        "eda": 9.20936839,
+        "recent": 8.74127646,
+        "recent_mask": 8.48367821,
+        "refit": 9.19224299,
+        "last": 10.51279985,
+        "last_recent": 9.87393385
+      },
+      "bias": {
+        "temperature": -0.72111499,
+        "masked": -1.16885298,
+        "skin": -0.82036183,
+        "eda": -1.17356805,
+        "recent": -0.47826778,
+        "recent_mask": -0.73910479,
+        "refit": -0.69929386,
+        "last": 0.14218903,
+        "last_recent": 0.04214848
+      },
+      "observed": 77.07683898,
+      "contrasts": {
+        "temperature-masked": {
+          "difference": 0.1559879,
+          "better": 7,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.05994165,
+            0.48180901
+          ],
+          "omit_one": [
+            0.01765511,
+            0.19061882
+          ],
+          "forecast_displacement": 1.83090394
+        },
+        "skin-masked": {
+          "difference": 0.05704335,
+          "better": 9,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.16968635,
+            0.34803785
+          ],
+          "omit_one": [
+            -0.05575491,
+            0.09756734
+          ],
+          "forecast_displacement": 1.7858767
+        },
+        "eda-masked": {
+          "difference": -0.04103742,
+          "better": 10,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.18384682,
+            0.07297331
+          ],
+          "omit_one": [
+            -0.06477646,
+            0.01483384
+          ],
+          "forecast_displacement": 0.979282
+        },
+        "temperature-last": {
+          "difference": -1.10640614,
+          "better": 13,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -1.95660193,
+            0.09786617
+          ],
+          "omit_one": [
+            -1.61310676,
+            -0.91072402
+          ],
+          "forecast_displacement": 5.8533927
+        },
+        "temperature-refit": {
+          "difference": 0.21415072,
+          "better": 8,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.09371697,
+            0.73424418
+          ],
+          "omit_one": [
+            -0.01973865,
+            0.24875024
+          ],
+          "forecast_displacement": 1.9034609
+        },
+        "skin-refit": {
+          "difference": 0.11520617,
+          "better": 9,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.20293314,
+            0.60508746
+          ],
+          "omit_one": [
+            -0.09314867,
+            0.1633715
+          ],
+          "forecast_displacement": 1.93321083
+        },
+        "recent-recent_mask": {
+          "difference": 0.25759825,
+          "better": 6,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            0.01885913,
+            0.59976043
+          ],
+          "omit_one": [
+            0.11862238,
+            0.2945985
+          ],
+          "forecast_displacement": 1.70722568
+        },
+        "recent-last_recent": {
+          "difference": -1.1326574,
+          "better": 14,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -1.77384497,
+            -0.29616855
+          ],
+          "omit_one": [
+            -1.46929794,
+            -0.9711784
+          ],
+          "forecast_displacement": 5.71986897
+        }
+      },
+      "skin_at_target": [
+        33.16736091,
+        1.17984177
+      ],
+      "projected": {
+        "temperature": 0,
+        "masked": 0,
+        "skin": 0,
+        "eda": 0,
+        "recent": 0,
+        "recent_mask": 0,
+        "refit": 0
+      }
+    },
+    "60_by_origin": {
+      "people": 15,
+      "recordings": 15,
+      "origins": 8508,
+      "mae": {
+        "temperature": 9.40639371,
+        "masked": 9.25040581,
+        "skin": 9.30744916,
+        "eda": 9.20936839,
+        "recent": 8.74127646,
+        "recent_mask": 8.48367821,
+        "refit": 9.19224299,
+        "last": 10.51279985,
+        "last_recent": 9.87393385
+      },
+      "bias": {
+        "temperature": -0.72111499,
+        "masked": -1.16885298,
+        "skin": -0.82036183,
+        "eda": -1.17356805,
+        "recent": -0.47826778,
+        "recent_mask": -0.73910479,
+        "refit": -0.69929386,
+        "last": 0.14218903,
+        "last_recent": 0.04214848
+      },
+      "observed": 77.07683898,
+      "contrasts": {
+        "temperature-masked": {
+          "difference": 0.1559879,
+          "better": 7,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.05994165,
+            0.48180901
+          ],
+          "omit_one": [
+            0.01765511,
+            0.19061882
+          ],
+          "forecast_displacement": 1.83090394
+        },
+        "skin-masked": {
+          "difference": 0.05704335,
+          "better": 9,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.16968635,
+            0.34803785
+          ],
+          "omit_one": [
+            -0.05575491,
+            0.09756734
+          ],
+          "forecast_displacement": 1.7858767
+        },
+        "eda-masked": {
+          "difference": -0.04103742,
+          "better": 10,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.18384682,
+            0.07297331
+          ],
+          "omit_one": [
+            -0.06477646,
+            0.01483384
+          ],
+          "forecast_displacement": 0.979282
+        },
+        "temperature-last": {
+          "difference": -1.10640614,
+          "better": 13,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -1.95660193,
+            0.09786617
+          ],
+          "omit_one": [
+            -1.61310676,
+            -0.91072402
+          ],
+          "forecast_displacement": 5.8533927
+        },
+        "temperature-refit": {
+          "difference": 0.21415072,
+          "better": 8,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.09371697,
+            0.73424418
+          ],
+          "omit_one": [
+            -0.01973865,
+            0.24875024
+          ],
+          "forecast_displacement": 1.9034609
+        },
+        "skin-refit": {
+          "difference": 0.11520617,
+          "better": 9,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.20293314,
+            0.60508746
+          ],
+          "omit_one": [
+            -0.09314867,
+            0.1633715
+          ],
+          "forecast_displacement": 1.93321083
+        },
+        "recent-recent_mask": {
+          "difference": 0.25759825,
+          "better": 6,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            0.01885913,
+            0.59976043
+          ],
+          "omit_one": [
+            0.11862238,
+            0.2945985
+          ],
+          "forecast_displacement": 1.70722568
+        },
+        "recent-last_recent": {
+          "difference": -1.1326574,
+          "better": 14,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -1.77384497,
+            -0.29616855
+          ],
+          "omit_one": [
+            -1.46929794,
+            -0.9711784
+          ],
+          "forecast_displacement": 5.71986897
+        }
+      },
+      "skin_at_target": [
+        33.16736091,
+        1.17984177
+      ],
+      "projected": {
+        "temperature": 0,
+        "masked": 0,
+        "skin": 0,
+        "eda": 0,
+        "recent": 0,
+        "recent_mask": 0,
+        "refit": 0
+      }
+    },
+    "bounds": {
+      "temperature": {
+        "people": 15,
+        "recordings": 15,
+        "origins": 7721,
+        "mae": {
+          "temperature": 7.39894866,
+          "masked": 7.46092571,
+          "skin": 7.45062879,
+          "eda": 7.56078888,
+          "recent": 6.42146952,
+          "recent_mask": 6.28143973,
+          "refit": 7.47367322,
+          "last": 8.65215643,
+          "last_recent": 7.03990236
+        },
+        "bias": {
+          "temperature": -0.37204516,
+          "masked": -0.27201551,
+          "skin": 0.19371763,
+          "eda": 0.14337747,
+          "recent": 0.3424128,
+          "recent_mask": -0.20965672,
+          "refit": 0.03288537,
+          "last": -0.00788681,
+          "last_recent": -0.25041503
+        },
+        "observed": 75.1652471,
+        "contrasts": {
+          "temperature-masked": {
+            "difference": -0.06197706,
+            "better": 11,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.14629356,
+              0.03915227
+            ],
+            "omit_one": [
+              -0.09617106,
+              -0.04776105
+            ],
+            "forecast_displacement": 1.35195085
+          },
+          "skin-masked": {
+            "difference": -0.01029692,
+            "better": 7,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.13380602,
+              0.12284671
+            ],
+            "omit_one": [
+              -0.04915832,
+              0.01862624
+            ],
+            "forecast_displacement": 1.50423045
+          },
+          "eda-masked": {
+            "difference": 0.09986316,
+            "better": 3,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              0.01715328,
+              0.18135702
+            ],
+            "omit_one": [
+              0.07718524,
+              0.12370717
+            ],
+            "forecast_displacement": 0.9019697
+          },
+          "temperature-last": {
+            "difference": -1.25320777,
+            "better": 15,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -1.61144933,
+              -0.92545204
+            ],
+            "omit_one": [
+              -1.33535679,
+              -1.12252649
+            ],
+            "forecast_displacement": 3.98283399
+          },
+          "temperature-refit": {
+            "difference": -0.07472456,
+            "better": 12,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.1495598,
+              0.00936021
+            ],
+            "omit_one": [
+              -0.09778066,
+              -0.05890203
+            ],
+            "forecast_displacement": 1.37281952
+          },
+          "skin-refit": {
+            "difference": -0.02304443,
+            "better": 8,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.1345846,
+              0.10160379
+            ],
+            "omit_one": [
+              -0.06485419,
+              0.00070271
+            ],
+            "forecast_displacement": 1.48580396
+          },
+          "recent-recent_mask": {
+            "difference": 0.14002979,
+            "better": 6,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              0.00612838,
+              0.27583003
+            ],
+            "omit_one": [
+              0.10926057,
+              0.16684615
+            ],
+            "forecast_displacement": 1.35368895
+          },
+          "recent-last_recent": {
+            "difference": -0.61843284,
+            "better": 12,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.97147846,
+              -0.28187969
+            ],
+            "omit_one": [
+              -0.70907595,
+              -0.50545681
+            ],
+            "forecast_displacement": 3.85505751
+          }
+        },
+        "skin_at_target": [
+          33.66009884,
+          1.15706911
+        ],
+        "projected": {
+          "temperature": 0,
+          "masked": 0,
+          "skin": 0,
+          "eda": 0,
+          "recent": 0,
+          "recent_mask": 0,
+          "refit": 0
+        }
+      },
+      "other_temperature": {
+        "people": 14,
+        "recordings": 14,
+        "origins": 1068,
+        "mae": {
+          "temperature": 13.53298473,
+          "masked": 13.14241292,
+          "skin": 13.33251692,
+          "eda": 13.07246905,
+          "recent": 12.12633371,
+          "recent_mask": 11.29609796,
+          "refit": 12.90979132,
+          "last": 16.23647752,
+          "last_recent": 13.7068991
+        },
+        "bias": {
+          "temperature": -2.36140324,
+          "masked": -5.03772203,
+          "skin": -2.65773664,
+          "eda": -4.89716102,
+          "recent": -0.70586715,
+          "recent_mask": -1.93637347,
+          "refit": -4.5318481,
+          "last": 1.62273802,
+          "last_recent": 3.61325456
+        },
+        "observed": 87.70135913,
+        "contrasts": {
+          "temperature-masked": {
+            "difference": 0.3905718,
+            "better": 7,
+            "ties": 0,
+            "n": 14,
+            "fixed_95": [
+              -0.42025748,
+              1.33549977
+            ],
+            "omit_one": [
+              0.04366981,
+              0.61066019
+            ],
+            "forecast_displacement": 3.80596095
+          },
+          "skin-masked": {
+            "difference": 0.19010399,
+            "better": 9,
+            "ties": 0,
+            "n": 14,
+            "fixed_95": [
+              -0.58526102,
+              1.0257839
+            ],
+            "omit_one": [
+              -0.07717512,
+              0.38181956
+            ],
+            "forecast_displacement": 3.61007602
+          },
+          "eda-masked": {
+            "difference": -0.06994388,
+            "better": 8,
+            "ties": 0,
+            "n": 14,
+            "fixed_95": [
+              -0.36407851,
+              0.20149026
+            ],
+            "omit_one": [
+              -0.14616254,
+              0.03789052
+            ],
+            "forecast_displacement": 1.32255805
+          },
+          "temperature-last": {
+            "difference": -2.70349279,
+            "better": 12,
+            "ties": 0,
+            "n": 14,
+            "fixed_95": [
+              -5.20903127,
+              0.38080282
+            ],
+            "omit_one": [
+              -3.88704095,
+              -2.13003101
+            ],
+            "forecast_displacement": 10.18692975
+          },
+          "temperature-refit": {
+            "difference": 0.62319341,
+            "better": 5,
+            "ties": 0,
+            "n": 14,
+            "fixed_95": [
+              -0.52032126,
+              1.95222331
+            ],
+            "omit_one": [
+              0.10729563,
+              0.97592075
+            ],
+            "forecast_displacement": 3.95456876
+          },
+          "skin-refit": {
+            "difference": 0.4227256,
+            "better": 7,
+            "ties": 0,
+            "n": 14,
+            "fixed_95": [
+              -0.68178679,
+              1.63534338
+            ],
+            "omit_one": [
+              -0.01354929,
+              0.74708012
+            ],
+            "forecast_displacement": 3.71740375
+          },
+          "recent-recent_mask": {
+            "difference": 0.83023575,
+            "better": 5,
+            "ties": 0,
+            "n": 14,
+            "fixed_95": [
+              0.10692185,
+              1.64118505
+            ],
+            "omit_one": [
+              0.59102225,
+              0.99355195
+            ],
+            "forecast_displacement": 2.94174381
+          },
+          "recent-last_recent": {
+            "difference": -1.58056539,
+            "better": 11,
+            "ties": 0,
+            "n": 14,
+            "fixed_95": [
+              -3.42728757,
+              0.21516655
+            ],
+            "omit_one": [
+              -2.16903429,
+              -0.96030942
+            ],
+            "forecast_displacement": 10.17908985
+          }
+        },
+        "skin_at_target": [
+          30.64177627,
+          1.2529131
+        ],
+        "projected": {
+          "temperature": 0,
+          "masked": 0,
+          "skin": 0,
+          "eda": 0,
+          "recent": 0,
+          "recent_mask": 0,
+          "refit": 0
+        }
+      },
+      "both": {
+        "people": 15,
+        "recordings": 15,
+        "origins": 7180,
+        "mae": {
+          "temperature": 7.38084262,
+          "masked": 7.46145909,
+          "skin": 7.4579833,
+          "eda": 7.58083046,
+          "recent": 6.39408475,
+          "recent_mask": 6.2531976,
+          "refit": 7.47386801,
+          "last": 8.62742877,
+          "last_recent": 6.98081177
+        },
+        "bias": {
+          "temperature": -0.41053538,
+          "masked": -0.25433711,
+          "skin": 0.23937613,
+          "eda": 0.22188521,
+          "recent": 0.38614553,
+          "recent_mask": -0.20142935,
+          "refit": 0.05409784,
+          "last": -0.05166282,
+          "last_recent": -0.22526032
+        },
+        "observed": 74.99578034,
+        "contrasts": {
+          "temperature-masked": {
+            "difference": -0.08061646,
+            "better": 11,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.17564105,
+              0.02932409
+            ],
+            "omit_one": [
+              -0.11614185,
+              -0.06383848
+            ],
+            "forecast_displacement": 1.34304993
+          },
+          "skin-masked": {
+            "difference": -0.00347579,
+            "better": 7,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.12923049,
+              0.12967238
+            ],
+            "omit_one": [
+              -0.04080255,
+              0.02645885
+            ],
+            "forecast_displacement": 1.50885434
+          },
+          "eda-masked": {
+            "difference": 0.11937137,
+            "better": 2,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              0.04002163,
+              0.19473183
+            ],
+            "omit_one": [
+              0.09891062,
+              0.14460882
+            ],
+            "forecast_displacement": 0.89249656
+          },
+          "temperature-last": {
+            "difference": -1.24658614,
+            "better": 15,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -1.62888734,
+              -0.90760728
+            ],
+            "omit_one": [
+              -1.32826219,
+              -1.10265235
+            ],
+            "forecast_displacement": 3.9686345
+          },
+          "temperature-refit": {
+            "difference": -0.09302539,
+            "better": 11,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.17933333,
+              0.00041744
+            ],
+            "omit_one": [
+              -0.11738869,
+              -0.07229978
+            ],
+            "forecast_displacement": 1.37737093
+          },
+          "skin-refit": {
+            "difference": -0.01588471,
+            "better": 8,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.13021631,
+              0.10933117
+            ],
+            "omit_one": [
+              -0.05613268,
+              0.00963987
+            ],
+            "forecast_displacement": 1.50171606
+          },
+          "recent-recent_mask": {
+            "difference": 0.14088716,
+            "better": 6,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              0.00030674,
+              0.28384772
+            ],
+            "omit_one": [
+              0.10818249,
+              0.16809008
+            ],
+            "forecast_displacement": 1.36039446
+          },
+          "recent-last_recent": {
+            "difference": -0.58672701,
+            "better": 12,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.93793451,
+              -0.25238307
+            ],
+            "omit_one": [
+              -0.67596537,
+              -0.47346543
+            ],
+            "forecast_displacement": 3.83995534
+          }
+        },
+        "skin_at_target": [
+          33.71725081,
+          1.20501979
+        ],
+        "projected": {
+          "temperature": 0,
+          "masked": 0,
+          "skin": 0,
+          "eda": 0,
+          "recent": 0,
+          "recent_mask": 0,
+          "refit": 0
+        }
+      },
+      "other_both": {
+        "people": 15,
+        "recordings": 15,
+        "origins": 1609,
+        "mae": {
+          "temperature": 11.59595035,
+          "masked": 11.2890261,
+          "skin": 11.4393691,
+          "eda": 11.26082936,
+          "recent": 10.44503764,
+          "recent_mask": 9.86944325,
+          "refit": 11.15024344,
+          "last": 13.73170302,
+          "last_recent": 11.81659499
+        },
+        "bias": {
+          "temperature": -1.90715056,
+          "masked": -3.72177895,
+          "skin": -2.0721095,
+          "eda": -3.55600101,
+          "recent": -0.75820369,
+          "recent_mask": -1.55636816,
+          "refit": -3.25045383,
+          "last": 1.42369461,
+          "last_recent": 2.10281492
+        },
+        "observed": 84.5826065,
+        "contrasts": {
+          "temperature-masked": {
+            "difference": 0.30692424,
+            "better": 6,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.38280467,
+              1.15258792
+            ],
+            "omit_one": [
+              -0.02117386,
+              0.5053172
+            ],
+            "forecast_displacement": 3.1291413
+          },
+          "skin-masked": {
+            "difference": 0.150343,
+            "better": 10,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.50512268,
+              0.89115913
+            ],
+            "omit_one": [
+              -0.10068481,
+              0.32552453
+            ],
+            "forecast_displacement": 2.94306528
+          },
+          "eda-masked": {
+            "difference": -0.02819674,
+            "better": 11,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.30695689,
+              0.22622658
+            ],
+            "omit_one": [
+              -0.1010556,
+              0.07491714
+            ],
+            "forecast_displacement": 1.16971745
+          },
+          "temperature-last": {
+            "difference": -2.13575267,
+            "better": 13,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -4.29974837,
+              0.56515192
+            ],
+            "omit_one": [
+              -3.19420881,
+              -1.56269958
+            ],
+            "forecast_displacement": 8.42195461
+          },
+          "temperature-refit": {
+            "difference": 0.44570691,
+            "better": 6,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.58507353,
+              1.69902003
+            ],
+            "omit_one": [
+              -0.04601863,
+              0.76056183
+            ],
+            "forecast_displacement": 3.30388405
+          },
+          "skin-refit": {
+            "difference": 0.28912567,
+            "better": 10,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.67201051,
+              1.40300114
+            ],
+            "omit_one": [
+              -0.12552958,
+              0.58076916
+            ],
+            "forecast_displacement": 3.06713339
+          },
+          "recent-recent_mask": {
+            "difference": 0.57559439,
+            "better": 5,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              0.01727677,
+              1.24846417
+            ],
+            "omit_one": [
+              0.3352789,
+              0.70905648
+            ],
+            "forecast_displacement": 2.41827536
+          },
+          "recent-last_recent": {
+            "difference": -1.37155735,
+            "better": 13,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -2.98837739,
+              0.16369811
+            ],
+            "omit_one": [
+              -1.90306361,
+              -0.78067623
+            ],
+            "forecast_displacement": 8.19639348
+          }
+        },
+        "skin_at_target": [
+          31.38334066,
+          1.13827873
+        ],
+        "projected": {
+          "temperature": 0,
+          "masked": 0,
+          "skin": 0,
+          "eda": 0,
+          "recent": 0,
+          "recent_mask": 0,
+          "refit": 0
+        }
+      },
+      "including_target": {
+        "people": 15,
+        "recordings": 15,
+        "origins": 6977,
+        "mae": {
+          "temperature": 7.1751103,
+          "masked": 7.2535283,
+          "skin": 7.26262131,
+          "eda": 7.38353309,
+          "recent": 6.21188236,
+          "recent_mask": 6.06823079,
+          "refit": 7.28441942,
+          "last": 8.43602164,
+          "last_recent": 6.82300797
+        },
+        "bias": {
+          "temperature": -0.15312922,
+          "masked": 0.03100383,
+          "skin": 0.51172677,
+          "eda": 0.51264838,
+          "recent": 0.60731537,
+          "recent_mask": 0.02384714,
+          "refit": 0.33775079,
+          "last": 0.1719044,
+          "last_recent": -0.08338262
+        },
+        "observed": 74.56868084,
+        "contrasts": {
+          "temperature-masked": {
+            "difference": -0.078418,
+            "better": 11,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.17239022,
+              0.03327091
+            ],
+            "omit_one": [
+              -0.11378745,
+              -0.06390126
+            ],
+            "forecast_displacement": 1.3171678
+          },
+          "skin-masked": {
+            "difference": 0.00909301,
+            "better": 7,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.11345655,
+              0.14152409
+            ],
+            "omit_one": [
+              -0.02767482,
+              0.03199247
+            ],
+            "forecast_displacement": 1.48848605
+          },
+          "eda-masked": {
+            "difference": 0.13000479,
+            "better": 2,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              0.0601246,
+              0.199429
+            ],
+            "omit_one": [
+              0.1100163,
+              0.14952033
+            ],
+            "forecast_displacement": 0.88415445
+          },
+          "temperature-last": {
+            "difference": -1.26091134,
+            "better": 15,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -1.66324365,
+              -0.91742349
+            ],
+            "omit_one": [
+              -1.3433167,
+              -1.1054699
+            ],
+            "forecast_displacement": 3.91819873
+          },
+          "temperature-refit": {
+            "difference": -0.10930911,
+            "better": 11,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.19886712,
+              -0.01148142
+            ],
+            "omit_one": [
+              -0.13473418,
+              -0.0878329
+            ],
+            "forecast_displacement": 1.35393361
+          },
+          "skin-refit": {
+            "difference": -0.02179811,
+            "better": 8,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.13979426,
+              0.10675314
+            ],
+            "omit_one": [
+              -0.06282824,
+              0.00541258
+            ],
+            "forecast_displacement": 1.48795165
+          },
+          "recent-recent_mask": {
+            "difference": 0.14365157,
+            "better": 6,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              0.00296772,
+              0.28911678
+            ],
+            "omit_one": [
+              0.10992577,
+              0.17074196
+            ],
+            "forecast_displacement": 1.34729848
+          },
+          "recent-last_recent": {
+            "difference": -0.61112561,
+            "better": 12,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.95462268,
+              -0.27937681
+            ],
+            "omit_one": [
+              -0.70179758,
+              -0.499645
+            ],
+            "forecast_displacement": 3.76727763
+          }
+        },
+        "skin_at_target": [
+          33.84100694,
+          1.21292189
+        ],
+        "projected": {
+          "temperature": 0,
+          "masked": 0,
+          "skin": 0,
+          "eda": 0,
+          "recent": 0,
+          "recent_mask": 0,
+          "refit": 0
+        }
+      },
+      "other_including_target": {
+        "people": 15,
+        "recordings": 15,
+        "origins": 1812,
+        "mae": {
+          "temperature": 12.44344838,
+          "masked": 12.13012194,
+          "skin": 12.2590167,
+          "eda": 12.06574895,
+          "recent": 11.21875302,
+          "recent_mask": 10.68530155,
+          "refit": 11.92871628,
+          "last": 14.20413253,
+          "last_recent": 12.15069232
+        },
+        "bias": {
+          "temperature": -3.29125788,
+          "masked": -4.85757659,
+          "skin": -3.36025542,
+          "eda": -4.6285461,
+          "recent": -2.1035425,
+          "recent_mask": -2.85141407,
+          "refit": -4.34610951,
+          "last": -0.18813707,
+          "last_recent": 0.52770446
+        },
+        "observed": 85.39234098,
+        "contrasts": {
+          "temperature-masked": {
+            "difference": 0.31332644,
+            "better": 7,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.27081084,
+              1.11936297
+            ],
+            "omit_one": [
+              -0.01167281,
+              0.455993
+            ],
+            "forecast_displacement": 2.96612674
+          },
+          "skin-masked": {
+            "difference": 0.12889476,
+            "better": 9,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.41316925,
+              0.80366495
+            ],
+            "omit_one": [
+              -0.11828508,
+              0.25240833
+            ],
+            "forecast_displacement": 2.80188336
+          },
+          "eda-masked": {
+            "difference": -0.06437299,
+            "better": 10,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.33068433,
+              0.15763656
+            ],
+            "omit_one": [
+              -0.12075205,
+              0.03972345
+            ],
+            "forecast_displacement": 1.16935204
+          },
+          "temperature-last": {
+            "difference": -1.76068415,
+            "better": 13,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -3.5704808,
+              0.75934549
+            ],
+            "omit_one": [
+              -2.78604766,
+              -1.37350401
+            ],
+            "forecast_displacement": 7.97226221
+          },
+          "temperature-refit": {
+            "difference": 0.5147321,
+            "better": 5,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.3425851,
+              1.6911505
+            ],
+            "omit_one": [
+              0.03050126,
+              0.74671162
+            ],
+            "forecast_displacement": 3.11268912
+          },
+          "skin-refit": {
+            "difference": 0.33030042,
+            "better": 8,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -0.4601616,
+              1.36191771
+            ],
+            "omit_one": [
+              -0.07611101,
+              0.54312695
+            ],
+            "forecast_displacement": 2.88632266
+          },
+          "recent-recent_mask": {
+            "difference": 0.53345147,
+            "better": 6,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              0.03672356,
+              1.17576537
+            ],
+            "omit_one": [
+              0.29667825,
+              0.64242739
+            ],
+            "forecast_displacement": 2.32476603
+          },
+          "recent-last_recent": {
+            "difference": -0.9319393,
+            "better": 11,
+            "ties": 0,
+            "n": 15,
+            "fixed_95": [
+              -2.12977343,
+              0.41400758
+            ],
+            "omit_one": [
+              -1.42966752,
+              -0.57522996
+            ],
+            "forecast_displacement": 7.92860968
+          }
+        },
+        "skin_at_target": [
+          31.02664729,
+          1.11831651
+        ],
+        "projected": {
+          "temperature": 0,
+          "masked": 0,
+          "skin": 0,
+          "eda": 0,
+          "recent": 0,
+          "recent_mask": 0,
+          "refit": 0
+        }
+      }
+    },
+    "temperature_changes": {
+      "people": 15,
+      "recordings": 15,
+      "origins": 8789,
+      "mae": {
+        "temperature": 8.43156275,
+        "masked": 8.31589066,
+        "mean32": 8.83345297,
+        "constant32": 8.88132134,
+        "median": 8.49183344,
+        "terminal": 8.42226026,
+        "reverse": 8.53888817,
+        "last": 9.44099785,
+        "last_recent": 7.76205173
+      },
+      "bias": {
+        "temperature": -1.06994851,
+        "masked": -1.14440759,
+        "mean32": 0.45661756,
+        "constant32": 0.41085305,
+        "median": -1.15551741,
+        "terminal": -1.1047333,
+        "reverse": -1.10089223,
+        "last": 0.09937902,
+        "last_recent": 0.00080532
+      },
+      "observed": 77.07611761,
+      "contrasts": {
+        "temperature-masked": {
+          "difference": 0.11567209,
+          "better": 11,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.10280332,
+            0.47333778
+          ],
+          "omit_one": [
+            -0.04133188,
+            0.14156294
+          ],
+          "forecast_displacement": 1.745955
+        },
+        "mean32-masked": {
+          "difference": 0.51756231,
+          "better": 2,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            0.34991687,
+            0.70012607
+          ],
+          "omit_one": [
+            0.46407185,
+            0.55760344
+          ],
+          "forecast_displacement": 1.95533101
+        },
+        "constant32-masked": {
+          "difference": 0.56543068,
+          "better": 1,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            0.39994895,
+            0.73812556
+          ],
+          "omit_one": [
+            0.51389379,
+            0.60660934
+          ],
+          "forecast_displacement": 1.85970861
+        },
+        "median-masked": {
+          "difference": 0.17594278,
+          "better": 7,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.03717043,
+            0.52404756
+          ],
+          "omit_one": [
+            0.02179357,
+            0.19994551
+          ],
+          "forecast_displacement": 1.67396715
+        },
+        "terminal-masked": {
+          "difference": 0.1063696,
+          "better": 11,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.11568958,
+            0.46790226
+          ],
+          "omit_one": [
+            -0.05274413,
+            0.13156437
+          ],
+          "forecast_displacement": 1.76905659
+        },
+        "reverse-masked": {
+          "difference": 0.22299751,
+          "better": 6,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            0.0150905,
+            0.56215105
+          ],
+          "omit_one": [
+            0.07275808,
+            0.25082783
+          ],
+          "forecast_displacement": 1.70206254
+        },
+        "temperature-mean32": {
+          "difference": -0.40189022,
+          "better": 14,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.61516248,
+            -0.13787292
+          ],
+          "omit_one": [
+            -0.50540373,
+            -0.34557842
+          ],
+          "forecast_displacement": 2.04969896
+        },
+        "temperature-constant32": {
+          "difference": -0.44975859,
+          "better": 14,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.66416595,
+            -0.18376029
+          ],
+          "omit_one": [
+            -0.55522567,
+            -0.40255712
+          ],
+          "forecast_displacement": 2.1283994
+        },
+        "temperature-median": {
+          "difference": -0.06027069,
+          "better": 14,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.09420127,
+            -0.02903428
+          ],
+          "omit_one": [
+            -0.06737413,
+            -0.05045404
+          ],
+          "forecast_displacement": 0.51098516
+        },
+        "temperature-terminal": {
+          "difference": 0.00930249,
+          "better": 5,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.00032143,
+            0.01903625
+          ],
+          "omit_one": [
+            0.00724422,
+            0.01141225
+          ],
+          "forecast_displacement": 0.20931863
+        },
+        "temperature-reverse": {
+          "difference": -0.10732542,
+          "better": 15,
+          "ties": 0,
+          "n": 15,
+          "fixed_95": [
+            -0.14837527,
+            -0.06755057
+          ],
+          "omit_one": [
+            -0.11422643,
+            -0.09718971
+          ],
+          "forecast_displacement": 0.83997284
+        }
+      },
+      "skin_at_target": [
+        33.15699877,
+        1.19296942
+      ],
+      "projected": {
+        "temperature": 0,
+        "masked": 0,
+        "mean32": 0,
+        "constant32": 0,
+        "median": 0,
+        "terminal": 0,
+        "reverse": 0
+      }
+    },
+    "altered_inputs_clipped": {
+      "mean32": 0,
+      "constant32": 0,
+      "median": 0,
+      "terminal": 0,
+      "reverse": 0
+    }
+  },
+  "physio": {
+    "coverage": {
+      "source": {
+        "source": "10.6084/m9.figshare.28136294.v1",
+        "archives": 10,
+        "sessions": 201,
+        "signals": [
+          "HR",
+          "TEMP",
+          "EDA"
+        ],
+        "combined_sha256": "a70bea99b312ddd46e4b969113bd63faed7e9132f68b40cc29b1c0266662c307"
+      },
+      "quality": {
+        "recordings": 201,
+        "pulse_rows": 11413297,
+        "pulse_out_of_range": 0,
+        "pulse_short_bins": 120,
+        "pulse_bins": 38118,
+        "temperature_rows": 45617064,
+        "temperature_out_of_range": 0,
+        "temperature_short_bins": 125,
+        "temperature_bins": 38089,
+        "conductance_rows": 45668460,
+        "conductance_out_of_range": 26577,
+        "conductance_short_bins": 122,
+        "conductance_bins": 38119,
+        "recordings_too_short": 4,
+        "span_over_day": 17,
+        "HR_no_values": 1,
+        "recordings_with_unusable_channel": 7
+      },
+      "wrist_coverage": {
+        "15": [
+          10,
+          190,
+          11773
+        ],
+        "30": [
+          10,
+          189,
+          11582
+        ],
+        "60": [
+          10,
+          186,
+          11207
+        ]
+      }
+    },
+    "15": {
+      "people": 10,
+      "recordings": 190,
+      "origins": 11773,
+      "mae": {
+        "temperature": 8.48923175,
+        "masked": 8.57106676,
+        "skin": 8.6161439,
+        "eda": 8.66620782,
+        "recent": 7.64145204,
+        "recent_mask": 7.4751735,
+        "refit": 8.5993747,
+        "last": 10.19803333,
+        "last_recent": 8.78477575
+      },
+      "bias": {
+        "temperature": -1.42680603,
+        "masked": -1.61692123,
+        "skin": -0.90215485,
+        "eda": -1.13902614,
+        "recent": -0.194516,
+        "recent_mask": -0.74767693,
+        "refit": -1.28531849,
+        "last": -0.42996854,
+        "last_recent": -0.1308577
+      },
+      "observed": 78.127648,
+      "contrasts": {
+        "temperature-masked": {
+          "difference": -0.08183501,
+          "better": 8,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.19226277,
+            0.04881778
+          ],
+          "omit_one": [
+            -0.13590369,
+            -0.04817198
+          ],
+          "forecast_displacement": 1.26535377
+        },
+        "skin-masked": {
+          "difference": 0.04507714,
+          "better": 5,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.11377631,
+            0.22174247
+          ],
+          "omit_one": [
+            -0.0166129,
+            0.07938762
+          ],
+          "forecast_displacement": 1.69033027
+        },
+        "eda-masked": {
+          "difference": 0.09514107,
+          "better": 2,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            0.03267719,
+            0.1651185
+          ],
+          "omit_one": [
+            0.07067362,
+            0.11247485
+          ],
+          "forecast_displacement": 1.05637608
+        },
+        "temperature-last": {
+          "difference": -1.70880159,
+          "better": 10,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.94389196,
+            -1.44693775
+          ],
+          "omit_one": [
+            -1.80215074,
+            -1.6688842
+          ],
+          "forecast_displacement": 4.86753523
+        },
+        "temperature-refit": {
+          "difference": -0.11014295,
+          "better": 8,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.23455174,
+            0.01330398
+          ],
+          "omit_one": [
+            -0.1554372,
+            -0.06594019
+          ],
+          "forecast_displacement": 1.33236681
+        },
+        "skin-refit": {
+          "difference": 0.0167692,
+          "better": 7,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.138641,
+            0.17899284
+          ],
+          "omit_one": [
+            -0.03614641,
+            0.06161942
+          ],
+          "forecast_displacement": 1.68637057
+        },
+        "recent-recent_mask": {
+          "difference": 0.16627854,
+          "better": 5,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.00020713,
+            0.3533135
+          ],
+          "omit_one": [
+            0.10178047,
+            0.19977074
+          ],
+          "forecast_displacement": 1.47673479
+        },
+        "recent-last_recent": {
+          "difference": -1.14332371,
+          "better": 10,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.49537613,
+            -0.76638141
+          ],
+          "omit_one": [
+            -1.26568533,
+            -1.03576913
+          ],
+          "forecast_displacement": 5.04998987
+        }
+      },
+      "skin_at_target": [
+        33.54611867,
+        2.62857264
+      ],
+      "projected": {
+        "temperature": 0,
+        "masked": 0,
+        "skin": 0,
+        "eda": 0,
+        "recent": 0,
+        "recent_mask": 0,
+        "refit": 0
+      }
+    },
+    "15_by_origin": {
+      "people": 10,
+      "recordings": 190,
+      "origins": 11773,
+      "mae": {
+        "temperature": 8.45320728,
+        "masked": 8.54873935,
+        "skin": 8.56706423,
+        "eda": 8.62617827,
+        "recent": 7.56541551,
+        "recent_mask": 7.43371227,
+        "refit": 8.57979951,
+        "last": 10.14346322,
+        "last_recent": 8.65006744
+      },
+      "bias": {
+        "temperature": -1.23419456,
+        "masked": -1.41680033,
+        "skin": -0.76098496,
+        "eda": -1.00344307,
+        "recent": -0.14189864,
+        "recent_mask": -0.68040359,
+        "refit": -1.06382772,
+        "last": -0.33174922,
+        "last_recent": -0.10352408
+      },
+      "observed": 77.3018881,
+      "contrasts": {
+        "temperature-masked": {
+          "difference": -0.09553207,
+          "better": 8,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.21006796,
+            0.03519795
+          ],
+          "omit_one": [
+            -0.14840139,
+            -0.06214046
+          ],
+          "forecast_displacement": 1.29132713
+        },
+        "skin-masked": {
+          "difference": 0.01832488,
+          "better": 5,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.13094756,
+            0.18444445
+          ],
+          "omit_one": [
+            -0.04118741,
+            0.0558071
+          ],
+          "forecast_displacement": 1.67536976
+        },
+        "eda-masked": {
+          "difference": 0.07743892,
+          "better": 2,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            0.03047001,
+            0.1266049
+          ],
+          "omit_one": [
+            0.06230779,
+            0.09133152
+          ],
+          "forecast_displacement": 1.0121634
+        },
+        "temperature-last": {
+          "difference": -1.69025594,
+          "better": 10,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.94658063,
+            -1.40830928
+          ],
+          "omit_one": [
+            -1.78304832,
+            -1.63244805
+          ],
+          "forecast_displacement": 4.83547886
+        },
+        "temperature-refit": {
+          "difference": -0.12659223,
+          "better": 8,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.25539348,
+            0.00607253
+          ],
+          "omit_one": [
+            -0.17481054,
+            -0.08163958
+          ],
+          "forecast_displacement": 1.36260245
+        },
+        "skin-refit": {
+          "difference": -0.01273528,
+          "better": 5,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.16163984,
+            0.14392103
+          ],
+          "omit_one": [
+            -0.06759656,
+            0.0308289
+          ],
+          "forecast_displacement": 1.67270981
+        },
+        "recent-recent_mask": {
+          "difference": 0.13170324,
+          "better": 5,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.03083397,
+            0.32218221
+          ],
+          "omit_one": [
+            0.06409422,
+            0.1634556
+          ],
+          "forecast_displacement": 1.46465931
+        },
+        "recent-last_recent": {
+          "difference": -1.08465193,
+          "better": 9,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.38573287,
+            -0.72425876
+          ],
+          "omit_one": [
+            -1.20656471,
+            -1.02509656
+          ],
+          "forecast_displacement": 4.97357029
+        }
+      },
+      "skin_at_target": [
+        33.56411382,
+        2.47121185
+      ],
+      "projected": {
+        "temperature": 0,
+        "masked": 0,
+        "skin": 0,
+        "eda": 0,
+        "recent": 0,
+        "recent_mask": 0,
+        "refit": 0
+      }
+    },
+    "30": {
+      "people": 10,
+      "recordings": 189,
+      "origins": 11582,
+      "mae": {
+        "temperature": 8.83292174,
+        "masked": 8.91005516,
+        "skin": 8.97239906,
+        "eda": 8.99078686,
+        "recent": 8.26769749,
+        "recent_mask": 8.0810261,
+        "refit": 8.91337022,
+        "last": 10.4970175,
+        "last_recent": 9.61403498
+      },
+      "bias": {
+        "temperature": -1.51413488,
+        "masked": -1.63234455,
+        "skin": -1.09971434,
+        "eda": -1.37800865,
+        "recent": -0.64607837,
+        "recent_mask": -1.09868497,
+        "refit": -1.39853203,
+        "last": -0.48776754,
+        "last_recent": -0.24318021
+      },
+      "observed": 78.08503698,
+      "contrasts": {
+        "temperature-masked": {
+          "difference": -0.07713342,
+          "better": 7,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.20811007,
+            0.06540692
+          ],
+          "omit_one": [
+            -0.13220177,
+            -0.03648561
+          ],
+          "forecast_displacement": 1.20179715
+        },
+        "skin-masked": {
+          "difference": 0.0623439,
+          "better": 5,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.13282629,
+            0.26357568
+          ],
+          "omit_one": [
+            0.00329739,
+            0.10734843
+          ],
+          "forecast_displacement": 1.6332935
+        },
+        "eda-masked": {
+          "difference": 0.0807317,
+          "better": 4,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            0.0011893,
+            0.1663139
+          ],
+          "omit_one": [
+            0.05648012,
+            0.09786057
+          ],
+          "forecast_displacement": 1.03203954
+        },
+        "temperature-last": {
+          "difference": -1.66409576,
+          "better": 10,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -2.02114028,
+            -1.23761876
+          ],
+          "omit_one": [
+            -1.82974362,
+            -1.59640655
+          ],
+          "forecast_displacement": 5.15475745
+        },
+        "temperature-refit": {
+          "difference": -0.08044848,
+          "better": 8,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.21023583,
+            0.04853887
+          ],
+          "omit_one": [
+            -0.12835321,
+            -0.0343839
+          ],
+          "forecast_displacement": 1.31038879
+        },
+        "skin-refit": {
+          "difference": 0.05902884,
+          "better": 5,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.11972525,
+            0.23864619
+          ],
+          "omit_one": [
+            0.01361766,
+            0.10842284
+          ],
+          "forecast_displacement": 1.68743114
+        },
+        "recent-recent_mask": {
+          "difference": 0.18667139,
+          "better": 5,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            0.00883462,
+            0.37624308
+          ],
+          "omit_one": [
+            0.13181968,
+            0.22337993
+          ],
+          "forecast_displacement": 1.49384048
+        },
+        "recent-last_recent": {
+          "difference": -1.34633749,
+          "better": 10,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.7428072,
+            -0.91177947
+          ],
+          "omit_one": [
+            -1.48097652,
+            -1.27002397
+          ],
+          "forecast_displacement": 5.49796813
+        }
+      },
+      "skin_at_target": [
+        33.54113141,
+        2.60277038
+      ],
+      "projected": {
+        "temperature": 0,
+        "masked": 0,
+        "skin": 0,
+        "eda": 0,
+        "recent": 0,
+        "recent_mask": 0,
+        "refit": 0
+      }
+    },
+    "30_by_origin": {
+      "people": 10,
+      "recordings": 189,
+      "origins": 11582,
+      "mae": {
+        "temperature": 8.8158004,
+        "masked": 8.9136649,
+        "skin": 8.92375586,
+        "eda": 8.95997412,
+        "recent": 8.21208513,
+        "recent_mask": 8.06705397,
+        "refit": 8.92067147,
+        "last": 10.53221786,
+        "last_recent": 9.5564709
+      },
+      "bias": {
+        "temperature": -1.33384737,
+        "masked": -1.4420884,
+        "skin": -0.98293051,
+        "eda": -1.26272895,
+        "recent": -0.58100737,
+        "recent_mask": -1.01550233,
+        "refit": -1.18927022,
+        "last": -0.43566399,
+        "last_recent": -0.21305764
+      },
+      "observed": 77.30815151,
+      "contrasts": {
+        "temperature-masked": {
+          "difference": -0.09786451,
+          "better": 8,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.23191805,
+            0.04874619
+          ],
+          "omit_one": [
+            -0.1551893,
+            -0.05683177
+          ],
+          "forecast_displacement": 1.22777596
+        },
+        "skin-masked": {
+          "difference": 0.01009095,
+          "better": 5,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.16058553,
+            0.18479857
+          ],
+          "omit_one": [
+            -0.04530106,
+            0.05041196
+          ],
+          "forecast_displacement": 1.59966235
+        },
+        "eda-masked": {
+          "difference": 0.04630922,
+          "better": 4,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.00627292,
+            0.10800332
+          ],
+          "omit_one": [
+            0.02255752,
+            0.05805027
+          ],
+          "forecast_displacement": 0.98298286
+        },
+        "temperature-last": {
+          "difference": -1.71641746,
+          "better": 10,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -2.05334754,
+            -1.35259056
+          ],
+          "omit_one": [
+            -1.83372307,
+            -1.64220667
+          ],
+          "forecast_displacement": 5.15315196
+        },
+        "temperature-refit": {
+          "difference": -0.10487107,
+          "better": 8,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.24355584,
+            0.03573664
+          ],
+          "omit_one": [
+            -0.15814371,
+            -0.05658461
+          ],
+          "forecast_displacement": 1.33830849
+        },
+        "skin-refit": {
+          "difference": 0.00308438,
+          "better": 6,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.15852674,
+            0.16370831
+          ],
+          "omit_one": [
+            -0.04825547,
+            0.05065912
+          ],
+          "forecast_displacement": 1.652936
+        },
+        "recent-recent_mask": {
+          "difference": 0.14503115,
+          "better": 6,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.01576767,
+            0.33090345
+          ],
+          "omit_one": [
+            0.07975901,
+            0.17872902
+          ],
+          "forecast_displacement": 1.47036953
+        },
+        "recent-last_recent": {
+          "difference": -1.34438577,
+          "better": 10,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.67980484,
+            -0.97268972
+          ],
+          "omit_one": [
+            -1.4632786,
+            -1.26615098
+          ],
+          "forecast_displacement": 5.45084459
+        }
+      },
+      "skin_at_target": [
+        33.55804704,
+        2.48691966
+      ],
+      "projected": {
+        "temperature": 0,
+        "masked": 0,
+        "skin": 0,
+        "eda": 0,
+        "recent": 0,
+        "recent_mask": 0,
+        "refit": 0
+      }
+    },
+    "60": {
+      "people": 10,
+      "recordings": 186,
+      "origins": 11207,
+      "mae": {
+        "temperature": 9.42005866,
+        "masked": 9.47473473,
+        "skin": 9.51086066,
+        "eda": 9.52627238,
+        "recent": 9.05380193,
+        "recent_mask": 8.84433544,
+        "refit": 9.47661688,
+        "last": 11.11316201,
+        "last_recent": 10.51000142
+      },
+      "bias": {
+        "temperature": -1.36865069,
+        "masked": -1.94055664,
+        "skin": -1.1694214,
+        "eda": -1.77723512,
+        "recent": -0.62104602,
+        "recent_mask": -1.45837155,
+        "refit": -1.39514928,
+        "last": -0.56247109,
+        "last_recent": -0.48212655
+      },
+      "observed": 78.05318928,
+      "contrasts": {
+        "temperature-masked": {
+          "difference": -0.05467607,
+          "better": 8,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.1742176,
+            0.10979988
+          ],
+          "omit_one": [
+            -0.12608557,
+            -0.03235364
+          ],
+          "forecast_displacement": 1.29115411
+        },
+        "skin-masked": {
+          "difference": 0.03612593,
+          "better": 5,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.1282178,
+            0.21493588
+          ],
+          "omit_one": [
+            -0.01882911,
+            0.07208008
+          ],
+          "forecast_displacement": 1.70358496
+        },
+        "eda-masked": {
+          "difference": 0.05153765,
+          "better": 3,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.0062619,
+            0.116676
+          ],
+          "omit_one": [
+            0.02678478,
+            0.06568508
+          ],
+          "forecast_displacement": 0.96506434
+        },
+        "temperature-last": {
+          "difference": -1.69310335,
+          "better": 10,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -2.09392462,
+            -1.24564315
+          ],
+          "omit_one": [
+            -1.86397227,
+            -1.57632282
+          ],
+          "forecast_displacement": 5.59347186
+        },
+        "temperature-refit": {
+          "difference": -0.05655822,
+          "better": 9,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.17568027,
+            0.09134952
+          ],
+          "omit_one": [
+            -0.11925392,
+            -0.02157163
+          ],
+          "forecast_displacement": 1.2922991
+        },
+        "skin-refit": {
+          "difference": 0.03424377,
+          "better": 6,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.11224128,
+            0.18695173
+          ],
+          "omit_one": [
+            -0.01199747,
+            0.07139577
+          ],
+          "forecast_displacement": 1.67555005
+        },
+        "recent-recent_mask": {
+          "difference": 0.20946649,
+          "better": 4,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            0.01517085,
+            0.43143969
+          ],
+          "omit_one": [
+            0.13938932,
+            0.24810282
+          ],
+          "forecast_displacement": 1.563532
+        },
+        "recent-last_recent": {
+          "difference": -1.4561995,
+          "better": 8,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.95293632,
+            -0.86688866
+          ],
+          "omit_one": [
+            -1.64593521,
+            -1.36289233
+          ],
+          "forecast_displacement": 5.76594237
+        }
+      },
+      "skin_at_target": [
+        33.5156224,
+        2.63512694
+      ],
+      "projected": {
+        "temperature": 0,
+        "masked": 0,
+        "skin": 0,
+        "eda": 0,
+        "recent": 0,
+        "recent_mask": 0,
+        "refit": 0
+      }
+    },
+    "60_by_origin": {
+      "people": 10,
+      "recordings": 186,
+      "origins": 11207,
+      "mae": {
+        "temperature": 9.44162718,
+        "masked": 9.51005478,
+        "skin": 9.51487711,
+        "eda": 9.53820662,
+        "recent": 9.04342798,
+        "recent_mask": 8.85907444,
+        "refit": 9.5136376,
+        "last": 11.06185806,
+        "last_recent": 10.56936738
+      },
+      "bias": {
+        "temperature": -1.1482229,
+        "masked": -1.70696456,
+        "skin": -1.02696951,
+        "eda": -1.62897334,
+        "recent": -0.51661151,
+        "recent_mask": -1.32434579,
+        "refit": -1.16105478,
+        "last": -0.58209428,
+        "last_recent": -0.42540723
+      },
+      "observed": 77.29530701,
+      "contrasts": {
+        "temperature-masked": {
+          "difference": -0.0684276,
+          "better": 8,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.1957713,
+            0.09943375
+          ],
+          "omit_one": [
+            -0.13918882,
+            -0.04501582
+          ],
+          "forecast_displacement": 1.30989014
+        },
+        "skin-masked": {
+          "difference": 0.00482233,
+          "better": 5,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.15526544,
+            0.18370798
+          ],
+          "omit_one": [
+            -0.05695497,
+            0.04142407
+          ],
+          "forecast_displacement": 1.65261063
+        },
+        "eda-masked": {
+          "difference": 0.02815184,
+          "better": 3,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.01260109,
+            0.07272175
+          ],
+          "omit_one": [
+            0.01198506,
+            0.03923715
+          ],
+          "forecast_displacement": 0.90742414
+        },
+        "temperature-last": {
+          "difference": -1.62023088,
+          "better": 10,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -2.00544798,
+            -1.19901377
+          ],
+          "omit_one": [
+            -1.76551056,
+            -1.51413131
+          ],
+          "forecast_displacement": 5.52642493
+        },
+        "temperature-refit": {
+          "difference": -0.07201042,
+          "better": 7,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.19973823,
+            0.08091475
+          ],
+          "omit_one": [
+            -0.1359718,
+            -0.03539125
+          ],
+          "forecast_displacement": 1.31246278
+        },
+        "skin-refit": {
+          "difference": 0.00123951,
+          "better": 5,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.14555537,
+            0.15711171
+          ],
+          "omit_one": [
+            -0.05373796,
+            0.03825539
+          ],
+          "forecast_displacement": 1.64717055
+        },
+        "recent-recent_mask": {
+          "difference": 0.18435354,
+          "better": 5,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            0.00844629,
+            0.38590734
+          ],
+          "omit_one": [
+            0.11729862,
+            0.22091292
+          ],
+          "forecast_displacement": 1.53920285
+        },
+        "recent-last_recent": {
+          "difference": -1.52593939,
+          "better": 10,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -1.92377823,
+            -1.06837088
+          ],
+          "omit_one": [
+            -1.67229264,
+            -1.44067785
+          ],
+          "forecast_displacement": 5.78528202
+        }
+      },
+      "skin_at_target": [
+        33.54206128,
+        2.51371342
+      ],
+      "projected": {
+        "temperature": 0,
+        "masked": 0,
+        "skin": 0,
+        "eda": 0,
+        "recent": 0,
+        "recent_mask": 0,
+        "refit": 0
+      }
+    },
+    "bounds": {
+      "temperature": {
+        "people": 10,
+        "recordings": 190,
+        "origins": 11182,
+        "mae": {
+          "temperature": 8.21601049,
+          "masked": 8.27291183,
+          "skin": 8.3295016,
+          "eda": 8.35723163,
+          "recent": 7.40055726,
+          "recent_mask": 7.25412017,
+          "refit": 8.30729124,
+          "last": 9.86995096,
+          "last_recent": 8.58356959
+        },
+        "bias": {
+          "temperature": -1.23317877,
+          "masked": -1.32632558,
+          "skin": -0.65882367,
+          "eda": -0.82635199,
+          "recent": -0.04400449,
+          "recent_mask": -0.56004551,
+          "refit": -0.97873337,
+          "last": -0.39933986,
+          "last_recent": -0.27810151
+        },
+        "observed": 77.42323616,
+        "contrasts": {
+          "temperature-masked": {
+            "difference": -0.05690134,
+            "better": 7,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.1625772,
+              0.06502908
+            ],
+            "omit_one": [
+              -0.10751433,
+              -0.02452988
+            ],
+            "forecast_displacement": 1.18150657
+          },
+          "skin-masked": {
+            "difference": 0.05658977,
+            "better": 5,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.07939036,
+              0.21368817
+            ],
+            "omit_one": [
+              -0.00432245,
+              0.08733932
+            ],
+            "forecast_displacement": 1.59809619
+          },
+          "eda-masked": {
+            "difference": 0.0843198,
+            "better": 2,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              0.02901873,
+              0.14659052
+            ],
+            "omit_one": [
+              0.06131772,
+              0.09996596
+            ],
+            "forecast_displacement": 1.02079095
+          },
+          "temperature-last": {
+            "difference": -1.65394047,
+            "better": 10,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -1.86316111,
+              -1.40504865
+            ],
+            "omit_one": [
+              -1.75210919,
+              -1.61409452
+            ],
+            "forecast_displacement": 4.66240533
+          },
+          "temperature-refit": {
+            "difference": -0.09128075,
+            "better": 8,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.21750622,
+              0.02754628
+            ],
+            "omit_one": [
+              -0.13242401,
+              -0.0457298
+            ],
+            "forecast_displacement": 1.25300311
+          },
+          "skin-refit": {
+            "difference": 0.02221035,
+            "better": 6,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.11595445,
+              0.16357932
+            ],
+            "omit_one": [
+              -0.02923213,
+              0.06613941
+            ],
+            "forecast_displacement": 1.61560513
+          },
+          "recent-recent_mask": {
+            "difference": 0.1464371,
+            "better": 4,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              0.00561765,
+              0.30928063
+            ],
+            "omit_one": [
+              0.08346919,
+              0.17693108
+            ],
+            "forecast_displacement": 1.39324759
+          },
+          "recent-last_recent": {
+            "difference": -1.18301233,
+            "better": 10,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -1.49305799,
+              -0.8640933
+            ],
+            "omit_one": [
+              -1.27986999,
+              -1.08789603
+            ],
+            "forecast_displacement": 4.74008453
+          }
+        },
+        "skin_at_target": [
+          33.67791492,
+          2.62653658
+        ],
+        "projected": {
+          "temperature": 0,
+          "masked": 0,
+          "skin": 0,
+          "eda": 0,
+          "recent": 0,
+          "recent_mask": 0,
+          "refit": 0
+        }
+      },
+      "other_temperature": {
+        "people": 10,
+        "recordings": 102,
+        "origins": 591,
+        "mae": {
+          "temperature": 14.95325951,
+          "masked": 15.91145716,
+          "skin": 14.77308118,
+          "eda": 15.98164275,
+          "recent": 13.34467344,
+          "recent_mask": 13.33771121,
+          "refit": 15.57623147,
+          "last": 20.01087463,
+          "last_recent": 15.58509501
+        },
+        "bias": {
+          "temperature": -7.15568328,
+          "masked": -9.86707033,
+          "skin": -7.10738841,
+          "eda": -9.61448413,
+          "recent": -3.25118929,
+          "recent_mask": -5.90752044,
+          "refit": -9.64623432,
+          "last": -1.90687918,
+          "last_recent": 5.40793453
+        },
+        "observed": 91.687306,
+        "contrasts": {
+          "temperature-masked": {
+            "difference": -0.95819765,
+            "better": 8,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -1.56834271,
+              -0.35080416
+            ],
+            "omit_one": [
+              -1.14685625,
+              -0.74002918
+            ],
+            "forecast_displacement": 3.41449338
+          },
+          "skin-masked": {
+            "difference": -1.13837598,
+            "better": 9,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -2.01152387,
+              -0.45421571
+            ],
+            "omit_one": [
+              -1.30960334,
+              -0.77057119
+            ],
+            "forecast_displacement": 4.00171651
+          },
+          "eda-masked": {
+            "difference": 0.07018559,
+            "better": 4,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.31191571,
+              0.42153879
+            ],
+            "omit_one": [
+              -0.02913685,
+              0.21704771
+            ],
+            "forecast_displacement": 1.64566214
+          },
+          "temperature-last": {
+            "difference": -5.05761513,
+            "better": 10,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -6.22548057,
+              -3.89349168
+            ],
+            "omit_one": [
+              -5.36599849,
+              -4.70541583
+            ],
+            "forecast_displacement": 10.66576254
+          },
+          "temperature-refit": {
+            "difference": -0.62297196,
+            "better": 8,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -1.10212078,
+              -0.12999887
+            ],
+            "omit_one": [
+              -0.78432675,
+              -0.45450518
+            ],
+            "forecast_displacement": 3.11835282
+          },
+          "skin-refit": {
+            "difference": -0.80315029,
+            "better": 8,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -1.57297753,
+              -0.20020282
+            ],
+            "omit_one": [
+              -0.94707384,
+              -0.48504719
+            ],
+            "forecast_displacement": 3.61658312
+          },
+          "recent-recent_mask": {
+            "difference": 0.00696223,
+            "better": 5,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.54445434,
+              0.50084922
+            ],
+            "omit_one": [
+              -0.11751525,
+              0.21262734
+            ],
+            "forecast_displacement": 3.65322588
+          },
+          "recent-last_recent": {
+            "difference": -2.24042157,
+            "better": 8,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -4.36558678,
+              -0.35530978
+            ],
+            "omit_one": [
+              -2.76597494,
+              -1.43833192
+            ],
+            "forecast_displacement": 13.01885932
+          }
+        },
+        "skin_at_target": [
+          31.46200146,
+          2.60701254
+        ],
+        "projected": {
+          "temperature": 0,
+          "masked": 0,
+          "skin": 0,
+          "eda": 0,
+          "recent": 0,
+          "recent_mask": 0,
+          "refit": 0
+        }
+      },
+      "both": {
+        "people": 10,
+        "recordings": 186,
+        "origins": 10401,
+        "mae": {
+          "temperature": 8.20936014,
+          "masked": 8.30233423,
+          "skin": 8.38568336,
+          "eda": 8.41195046,
+          "recent": 7.45276046,
+          "recent_mask": 7.26556376,
+          "refit": 8.33244902,
+          "last": 9.94721844,
+          "last_recent": 8.51787074
+        },
+        "bias": {
+          "temperature": -1.25127695,
+          "masked": -1.31186263,
+          "skin": -0.60319802,
+          "eda": -0.76775087,
+          "recent": -0.00196417,
+          "recent_mask": -0.54601363,
+          "refit": -0.97233445,
+          "last": -0.2579677,
+          "last_recent": -0.2887766
+        },
+        "observed": 77.53433177,
+        "contrasts": {
+          "temperature-masked": {
+            "difference": -0.09297409,
+            "better": 7,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.17249073,
+              -0.02130207
+            ],
+            "omit_one": [
+              -0.11079126,
+              -0.06459966
+            ],
+            "forecast_displacement": 1.17484238
+          },
+          "skin-masked": {
+            "difference": 0.08334914,
+            "better": 5,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.07647919,
+              0.27955315
+            ],
+            "omit_one": [
+              0.00255257,
+              0.11880752
+            ],
+            "forecast_displacement": 1.61674566
+          },
+          "eda-masked": {
+            "difference": 0.10961623,
+            "better": 2,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              0.03652802,
+              0.19326665
+            ],
+            "omit_one": [
+              0.0807546,
+              0.12742078
+            ],
+            "forecast_displacement": 1.03003417
+          },
+          "temperature-last": {
+            "difference": -1.7378583,
+            "better": 10,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -1.8676884,
+              -1.58059258
+            ],
+            "omit_one": [
+              -1.80167373,
+              -1.70361265
+            ],
+            "forecast_displacement": 4.67036454
+          },
+          "temperature-refit": {
+            "difference": -0.12308889,
+            "better": 9,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.22838401,
+              -0.04011928
+            ],
+            "omit_one": [
+              -0.1444851,
+              -0.08069902
+            ],
+            "forecast_displacement": 1.25533927
+          },
+          "skin-refit": {
+            "difference": 0.05323434,
+            "better": 6,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.11097508,
+              0.23526296
+            ],
+            "omit_one": [
+              -0.0191367,
+              0.10270817
+            ],
+            "forecast_displacement": 1.62953784
+          },
+          "recent-recent_mask": {
+            "difference": 0.18719669,
+            "better": 5,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              0.00299073,
+              0.42449287
+            ],
+            "omit_one": [
+              0.08675589,
+              0.22354493
+            ],
+            "forecast_displacement": 1.41086192
+          },
+          "recent-last_recent": {
+            "difference": -1.06511029,
+            "better": 9,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -1.41297712,
+              -0.65420875
+            ],
+            "omit_one": [
+              -1.22935611,
+              -0.97160261
+            ],
+            "forecast_displacement": 4.69210205
+          }
+        },
+        "skin_at_target": [
+          33.70150392,
+          2.6486725
+        ],
+        "projected": {
+          "temperature": 0,
+          "masked": 0,
+          "skin": 0,
+          "eda": 0,
+          "recent": 0,
+          "recent_mask": 0,
+          "refit": 0
+        }
+      },
+      "other_both": {
+        "people": 10,
+        "recordings": 128,
+        "origins": 1372,
+        "mae": {
+          "temperature": 13.14393536,
+          "masked": 13.6894634,
+          "skin": 13.26520635,
+          "eda": 13.99086478,
+          "recent": 11.47551594,
+          "recent_mask": 11.42015776,
+          "refit": 13.45877449,
+          "last": 18.39980901,
+          "last_recent": 13.14919134
+        },
+        "bias": {
+          "temperature": -4.87498784,
+          "masked": -6.75340472,
+          "skin": -4.28519439,
+          "eda": -5.97147193,
+          "recent": -1.833865,
+          "recent_mask": -3.84919242,
+          "refit": -6.55554389,
+          "last": 0.56359185,
+          "last_recent": 4.03600121
+        },
+        "observed": 88.29719324,
+        "contrasts": {
+          "temperature-masked": {
+            "difference": -0.54552804,
+            "better": 8,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.87357864,
+              -0.17298485
+            ],
+            "omit_one": [
+              -0.66412748,
+              -0.46298736
+            ],
+            "forecast_displacement": 2.63068287
+          },
+          "skin-masked": {
+            "difference": -0.42425705,
+            "better": 8,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.77108065,
+              -0.05869542
+            ],
+            "omit_one": [
+              -0.53567457,
+              -0.32811899
+            ],
+            "forecast_displacement": 3.57214418
+          },
+          "eda-masked": {
+            "difference": 0.30140138,
+            "better": 4,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.08014868,
+              0.81761822
+            ],
+            "omit_one": [
+              0.08626071,
+              0.39111604
+            ],
+            "forecast_displacement": 1.82357823
+          },
+          "temperature-last": {
+            "difference": -5.25587365,
+            "better": 10,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -7.59631343,
+              -3.4008148
+            ],
+            "omit_one": [
+              -5.74965033,
+              -4.30842841
+            ],
+            "forecast_displacement": 10.13976017
+          },
+          "temperature-refit": {
+            "difference": -0.31483913,
+            "better": 8,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.55275024,
+              -0.03506734
+            ],
+            "omit_one": [
+              -0.4048717,
+              -0.26275812
+            ],
+            "forecast_displacement": 2.42409517
+          },
+          "skin-refit": {
+            "difference": -0.19356814,
+            "better": 7,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.58162574,
+              0.22674352
+            ],
+            "omit_one": [
+              -0.34273826,
+              -0.08604723
+            ],
+            "forecast_displacement": 3.3200804
+          },
+          "recent-recent_mask": {
+            "difference": 0.05535818,
+            "better": 4,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.30098925,
+              0.39838081
+            ],
+            "omit_one": [
+              -0.03277482,
+              0.14962084
+            ],
+            "forecast_displacement": 3.05604633
+          },
+          "recent-last_recent": {
+            "difference": -1.6736754,
+            "better": 8,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -2.99400769,
+              -0.42546509
+            ],
+            "omit_one": [
+              -2.02377107,
+              -1.28132319
+            ],
+            "forecast_displacement": 10.28748576
+          }
+        },
+        "skin_at_target": [
+          32.05718632,
+          5.45108567
+        ],
+        "projected": {
+          "temperature": 0,
+          "masked": 0,
+          "skin": 0,
+          "eda": 0,
+          "recent": 0,
+          "recent_mask": 0,
+          "refit": 0
+        }
+      },
+      "including_target": {
+        "people": 10,
+        "recordings": 184,
+        "origins": 10213,
+        "mae": {
+          "temperature": 7.95394798,
+          "masked": 8.0506166,
+          "skin": 8.13974163,
+          "eda": 8.17181643,
+          "recent": 7.21299879,
+          "recent_mask": 7.04015629,
+          "refit": 8.08606316,
+          "last": 9.72146075,
+          "last_recent": 8.35012946
+        },
+        "bias": {
+          "temperature": -0.93172787,
+          "masked": -0.96785439,
+          "skin": -0.27229031,
+          "eda": -0.42369103,
+          "recent": 0.29814166,
+          "recent_mask": -0.2532718,
+          "refit": -0.62783364,
+          "last": 0.04446249,
+          "last_recent": -0.01507903
+        },
+        "observed": 77.1963077,
+        "contrasts": {
+          "temperature-masked": {
+            "difference": -0.09666862,
+            "better": 7,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.17031784,
+              -0.02905263
+            ],
+            "omit_one": [
+              -0.11329273,
+              -0.06921753
+            ],
+            "forecast_displacement": 1.16561099
+          },
+          "skin-masked": {
+            "difference": 0.08912503,
+            "better": 5,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.06864798,
+              0.3015767
+            ],
+            "omit_one": [
+              -0.00131354,
+              0.12324551
+            ],
+            "forecast_displacement": 1.60919891
+          },
+          "eda-masked": {
+            "difference": 0.12119983,
+            "better": 2,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              0.03478829,
+              0.22811367
+            ],
+            "omit_one": [
+              0.07899005,
+              0.13847775
+            ],
+            "forecast_displacement": 1.02019478
+          },
+          "temperature-last": {
+            "difference": -1.76751277,
+            "better": 10,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -1.98456176,
+              -1.54947015
+            ],
+            "omit_one": [
+              -1.83239417,
+              -1.69023346
+            ],
+            "forecast_displacement": 4.64327041
+          },
+          "temperature-refit": {
+            "difference": -0.13211518,
+            "better": 9,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.23496565,
+              -0.05197042
+            ],
+            "omit_one": [
+              -0.15387966,
+              -0.08975949
+            ],
+            "forecast_displacement": 1.2466609
+          },
+          "skin-refit": {
+            "difference": 0.05367847,
+            "better": 5,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.10719496,
+              0.24628799
+            ],
+            "omit_one": [
+              -0.02535946,
+              0.10270356
+            ],
+            "forecast_displacement": 1.61877633
+          },
+          "recent-recent_mask": {
+            "difference": 0.1728425,
+            "better": 5,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              0.00386226,
+              0.38695362
+            ],
+            "omit_one": [
+              0.08219838,
+              0.20549056
+            ],
+            "forecast_displacement": 1.41096179
+          },
+          "recent-last_recent": {
+            "difference": -1.13713067,
+            "better": 9,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -1.42890559,
+              -0.80397787
+            ],
+            "omit_one": [
+              -1.26736452,
+              -1.05958026
+            ],
+            "forecast_displacement": 4.697236
+          }
+        },
+        "skin_at_target": [
+          33.78191406,
+          2.60059311
+        ],
+        "projected": {
+          "temperature": 0,
+          "masked": 0,
+          "skin": 0,
+          "eda": 0,
+          "recent": 0,
+          "recent_mask": 0,
+          "refit": 0
+        }
+      },
+      "other_including_target": {
+        "people": 10,
+        "recordings": 128,
+        "origins": 1560,
+        "mae": {
+          "temperature": 15.58964548,
+          "masked": 16.02932526,
+          "skin": 15.4642919,
+          "eda": 16.05845385,
+          "recent": 13.57332869,
+          "recent_mask": 13.65216028,
+          "refit": 15.76524453,
+          "last": 19.66347143,
+          "last_recent": 15.36683766
+        },
+        "bias": {
+          "temperature": -8.30547424,
+          "masked": -9.92910154,
+          "skin": -7.67576277,
+          "eda": -9.14950254,
+          "recent": -5.13389911,
+          "recent_mask": -6.96418836,
+          "refit": -9.66724617,
+          "last": -3.76130737,
+          "last_recent": 0.25398743
+        },
+        "observed": 90.71920929,
+        "contrasts": {
+          "temperature-masked": {
+            "difference": -0.43967978,
+            "better": 8,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.73034368,
+              -0.11732867
+            ],
+            "omit_one": [
+              -0.5484143,
+              -0.36379683
+            ],
+            "forecast_displacement": 2.38639429
+          },
+          "skin-masked": {
+            "difference": -0.56503336,
+            "better": 9,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.87195313,
+              -0.22960284
+            ],
+            "omit_one": [
+              -0.69298667,
+              -0.46514532
+            ],
+            "forecast_displacement": 3.25222933
+          },
+          "eda-masked": {
+            "difference": 0.02912859,
+            "better": 6,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.27549068,
+              0.34447419
+            ],
+            "omit_one": [
+              -0.07767525,
+              0.13104237
+            ],
+            "forecast_displacement": 1.71433951
+          },
+          "temperature-last": {
+            "difference": -4.07382595,
+            "better": 10,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -5.63070333,
+              -2.71555003
+            ],
+            "omit_one": [
+              -4.4474407,
+              -3.56582938
+            ],
+            "forecast_displacement": 9.23380613
+          },
+          "temperature-refit": {
+            "difference": -0.17559905,
+            "better": 8,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.39384513,
+              0.05647114
+            ],
+            "omit_one": [
+              -0.25085186,
+              -0.11415113
+            ],
+            "forecast_displacement": 2.20565229
+          },
+          "skin-refit": {
+            "difference": -0.30095263,
+            "better": 7,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.64550375,
+              0.02706535
+            ],
+            "omit_one": [
+              -0.39542423,
+              -0.18659445
+            ],
+            "forecast_displacement": 3.00338441
+          },
+          "recent-recent_mask": {
+            "difference": -0.07883159,
+            "better": 6,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -0.33802962,
+              0.19023685
+            ],
+            "omit_one": [
+              -0.16403577,
+              -0.00177301
+            ],
+            "forecast_displacement": 2.7763706
+          },
+          "recent-last_recent": {
+            "difference": -1.79350897,
+            "better": 9,
+            "ties": 0,
+            "n": 10,
+            "fixed_95": [
+              -3.17801991,
+              -0.61225556
+            ],
+            "omit_one": [
+              -2.08926673,
+              -1.2702295
+            ],
+            "forecast_displacement": 9.92597085
+          }
+        },
+        "skin_at_target": [
+          31.29861861,
+          6.1517996
+        ],
+        "projected": {
+          "temperature": 0,
+          "masked": 0,
+          "skin": 0,
+          "eda": 0,
+          "recent": 0,
+          "recent_mask": 0,
+          "refit": 0
+        }
+      }
+    },
+    "temperature_changes": {
+      "people": 10,
+      "recordings": 190,
+      "origins": 11773,
+      "mae": {
+        "temperature": 8.48923175,
+        "masked": 8.57106676,
+        "mean32": 8.82435282,
+        "constant32": 8.85198272,
+        "median": 8.53523902,
+        "terminal": 8.48331119,
+        "reverse": 8.56781368,
+        "last": 10.19803333,
+        "last_recent": 8.78477575
+      },
+      "bias": {
+        "temperature": -1.42680603,
+        "masked": -1.61692123,
+        "mean32": 0.0670497,
+        "constant32": 0.04861836,
+        "median": -1.48307901,
+        "terminal": -1.43847746,
+        "reverse": -1.45634312,
+        "last": -0.42996854,
+        "last_recent": -0.1308577
+      },
+      "observed": 78.127648,
+      "contrasts": {
+        "temperature-masked": {
+          "difference": -0.08183501,
+          "better": 8,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.19226277,
+            0.04881778
+          ],
+          "omit_one": [
+            -0.13590369,
+            -0.04817198
+          ],
+          "forecast_displacement": 1.26535377
+        },
+        "mean32-masked": {
+          "difference": 0.25328606,
+          "better": 2,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            0.0916125,
+            0.41433365
+          ],
+          "omit_one": [
+            0.21172423,
+            0.29849567
+          ],
+          "forecast_displacement": 1.83227031
+        },
+        "constant32-masked": {
+          "difference": 0.28091596,
+          "better": 2,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            0.10586249,
+            0.44561728
+          ],
+          "omit_one": [
+            0.23976551,
+            0.33609865
+          ],
+          "forecast_displacement": 1.74609524
+        },
+        "median-masked": {
+          "difference": -0.03582774,
+          "better": 9,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.12545429,
+            0.0798277
+          ],
+          "omit_one": [
+            -0.08565278,
+            -0.00897794
+          ],
+          "forecast_displacement": 1.19920731
+        },
+        "terminal-masked": {
+          "difference": -0.08775557,
+          "better": 8,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.20364021,
+            0.04481862
+          ],
+          "omit_one": [
+            -0.14206747,
+            -0.05139472
+          ],
+          "forecast_displacement": 1.27700757
+        },
+        "reverse-masked": {
+          "difference": -0.00325308,
+          "better": 7,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.09213851,
+            0.10481197
+          ],
+          "omit_one": [
+            -0.04918408,
+            0.02585697
+          ],
+          "forecast_displacement": 1.21470468
+        },
+        "temperature-mean32": {
+          "difference": -0.33512107,
+          "better": 8,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.50770009,
+            -0.15277734
+          ],
+          "omit_one": [
+            -0.38994569,
+            -0.29677547
+          ],
+          "forecast_displacement": 1.75366202
+        },
+        "temperature-constant32": {
+          "difference": -0.36275097,
+          "better": 8,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.5512777,
+            -0.15760611
+          ],
+          "omit_one": [
+            -0.42754867,
+            -0.32292731
+          ],
+          "forecast_displacement": 1.83342418
+        },
+        "temperature-median": {
+          "difference": -0.04600727,
+          "better": 9,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.07623752,
+            -0.01883306
+          ],
+          "omit_one": [
+            -0.05282949,
+            -0.0360742
+          ],
+          "forecast_displacement": 0.44572295
+        },
+        "temperature-terminal": {
+          "difference": 0.00592056,
+          "better": 3,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.00180805,
+            0.01436255
+          ],
+          "omit_one": [
+            0.00322274,
+            0.00835239
+          ],
+          "forecast_displacement": 0.13642102
+        },
+        "temperature-reverse": {
+          "difference": -0.07858193,
+          "better": 9,
+          "ties": 0,
+          "n": 10,
+          "fixed_95": [
+            -0.11747801,
+            -0.04137641
+          ],
+          "omit_one": [
+            -0.08921039,
+            -0.06639622
+          ],
+          "forecast_displacement": 0.72472916
+        }
+      },
+      "skin_at_target": [
+        33.54611867,
+        2.62857264
+      ],
+      "projected": {
+        "temperature": 0,
+        "masked": 0,
+        "mean32": 0,
+        "constant32": 0,
+        "median": 0,
+        "terminal": 0,
+        "reverse": 0
+      }
+    },
+    "altered_inputs_clipped": {
+      "mean32": 0,
+      "constant32": 0,
+      "median": 0,
+      "terminal": 0,
+      "reverse": 0
+    }
+  },
+  "meals": {
+    "15": {
+      "people": 14,
+      "recordings": 14,
+      "origins": 449,
+      "mae": {
+        "full": 7.43529138,
+        "past": 6.74807376,
+        "absent": 6.85553483,
+        "starts": 6.88486952,
+        "empty": 6.82118268,
+        "first15": 7.43529138,
+        "last": 6.61125936
+      },
+      "bias": {
+        "full": 0.27931472,
+        "past": -1.35098095,
+        "absent": -1.13275403,
+        "starts": 0.06884813,
+        "empty": -0.94326302,
+        "first15": 0.27931472,
+        "last": -0.65304009
+      },
+      "observed": 109.33546344,
+      "contrasts": {
+        "full-past": {
+          "difference": 0.68721762,
+          "better": 2,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            0.36351527,
+            1.03365937
+          ],
+          "omit_one": [
+            0.59161153,
+            0.77565055
+          ],
+          "forecast_displacement": 3.4246465
+        },
+        "full-absent": {
+          "difference": 0.57975655,
+          "better": 2,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            0.26189495,
+            0.92365433
+          ],
+          "omit_one": [
+            0.475143,
+            0.63631408
+          ],
+          "forecast_displacement": 3.42647095
+        },
+        "full-starts": {
+          "difference": 0.55042186,
+          "better": 0,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            0.37604799,
+            0.71335844
+          ],
+          "omit_one": [
+            0.51202926,
+            0.59227753
+          ],
+          "forecast_displacement": 1.70228271
+        },
+        "full-empty": {
+          "difference": 0.61410869,
+          "better": 2,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            0.30732495,
+            0.93294736
+          ],
+          "omit_one": [
+            0.52252973,
+            0.68652821
+          ],
+          "forecast_displacement": 3.29234258
+        },
+        "full-first15": {
+          "difference": 0.0,
+          "better": 0,
+          "ties": 14,
+          "n": 14,
+          "fixed_95": [
+            0.0,
+            0.0
+          ],
+          "omit_one": [
+            0.0,
+            0.0
+          ],
+          "forecast_displacement": 0.0
+        },
+        "full-last": {
+          "difference": 0.82403201,
+          "better": 4,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            0.23010575,
+            1.46485853
+          ],
+          "omit_one": [
+            0.65736672,
+            0.95229475
+          ],
+          "forecast_displacement": 4.02705932
+        },
+        "past-absent": {
+          "difference": -0.10746107,
+          "better": 7,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            -0.28530357,
+            0.05553778
+          ],
+          "omit_one": [
+            -0.1457617,
+            -0.05214399
+          ],
+          "forecast_displacement": 1.13612055
+        },
+        "starts-empty": {
+          "difference": 0.06368684,
+          "better": 5,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            -0.24416111,
+            0.35280835
+          ],
+          "omit_one": [
+            -0.00745436,
+            0.14241025
+          ],
+          "forecast_displacement": 2.00494516
+        },
+        "starts-past": {
+          "difference": 0.13679577,
+          "better": 5,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            -0.18371784,
+            0.44156388
+          ],
+          "omit_one": [
+            0.06327661,
+            0.23153259
+          ],
+          "forecast_displacement": 2.22326767
+        },
+        "empty-past": {
+          "difference": 0.07310893,
+          "better": 3,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            0.01429715,
+            0.13049882
+          ],
+          "omit_one": [
+            0.05951259,
+            0.08912234
+          ],
+          "forecast_displacement": 0.48066752
+        },
+        "first15-past": {
+          "difference": 0.68721762,
+          "better": 2,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            0.36351527,
+            1.03365937
+          ],
+          "omit_one": [
+            0.59161153,
+            0.77565055
+          ],
+          "forecast_displacement": 3.4246465
+        }
+      },
+      "projected": {
+        "full": 0,
+        "past": 0,
+        "absent": 0,
+        "starts": 0,
+        "empty": 0,
+        "first15": 0
+      }
+    },
+    "30": {
+      "people": 14,
+      "recordings": 14,
+      "origins": 449,
+      "mae": {
+        "full": 13.35872774,
+        "past": 13.38384505,
+        "absent": 13.4356606,
+        "starts": 12.85758701,
+        "empty": 13.38201764,
+        "first15": 13.33615991,
+        "last": 13.45824594
+      },
+      "bias": {
+        "full": 0.49917496,
+        "past": -7.30272819,
+        "absent": -7.01333642,
+        "starts": -3.07267902,
+        "empty": -7.2646774,
+        "first15": 0.51490802,
+        "last": -6.83837707
+      },
+      "observed": 115.52080041,
+      "contrasts": {
+        "full-past": {
+          "difference": -0.02511731,
+          "better": 8,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            -1.02854466,
+            0.95192596
+          ],
+          "omit_one": [
+            -0.28669774,
+            0.29853518
+          ],
+          "forecast_displacement": 7.82543655
+        },
+        "full-absent": {
+          "difference": -0.07693286,
+          "better": 9,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            -0.97782692,
+            0.85003396
+          ],
+          "omit_one": [
+            -0.32089699,
+            0.1998874
+          ],
+          "forecast_displacement": 7.55188352
+        },
+        "full-starts": {
+          "difference": 0.50114073,
+          "better": 5,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            -0.07075783,
+            1.0990864
+          ],
+          "omit_one": [
+            0.3464655,
+            0.63081956
+          ],
+          "forecast_displacement": 3.77990427
+        },
+        "full-empty": {
+          "difference": -0.02328991,
+          "better": 8,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            -0.99802955,
+            0.94271602
+          ],
+          "omit_one": [
+            -0.28319977,
+            0.28064044
+          ],
+          "forecast_displacement": 7.79173701
+        },
+        "full-first15": {
+          "difference": 0.02256783,
+          "better": 3,
+          "ties": 7,
+          "n": 14,
+          "fixed_95": [
+            -0.0171683,
+            0.06833846
+          ],
+          "omit_one": [
+            0.00728695,
+            0.03181138
+          ],
+          "forecast_displacement": 0.0822545
+        },
+        "full-last": {
+          "difference": -0.0995182,
+          "better": 8,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            -1.48948487,
+            1.38547642
+          ],
+          "omit_one": [
+            -0.53127614,
+            0.28127326
+          ],
+          "forecast_displacement": 9.08479694
+        },
+        "past-absent": {
+          "difference": -0.05181555,
+          "better": 6,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            -0.35067086,
+            0.20477776
+          ],
+          "omit_one": [
+            -0.09864777,
+            0.05066696
+          ],
+          "forecast_displacement": 1.31549649
+        },
+        "starts-empty": {
+          "difference": -0.52443064,
+          "better": 10,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            -1.01307651,
+            -0.06649852
+          ],
+          "omit_one": [
+            -0.65619504,
+            -0.35017912
+          ],
+          "forecast_displacement": 4.20062151
+        },
+        "starts-past": {
+          "difference": -0.52625804,
+          "better": 10,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            -1.05341489,
+            -0.05079628
+          ],
+          "omit_one": [
+            -0.65969302,
+            -0.33228439
+          ],
+          "forecast_displacement": 4.23637193
+        },
+        "empty-past": {
+          "difference": -0.0018274,
+          "better": 5,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            -0.05992871,
+            0.04861605
+          ],
+          "omit_one": [
+            -0.01105076,
+            0.01789474
+          ],
+          "forecast_displacement": 0.38666846
+        },
+        "first15-past": {
+          "difference": -0.04768514,
+          "better": 8,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            -1.04329647,
+            0.92683003
+          ],
+          "omit_one": [
+            -0.31100156,
+            0.27423136
+          ],
+          "forecast_displacement": 7.83586699
+        }
+      },
+      "projected": {
+        "full": 0,
+        "past": 0,
+        "absent": 0,
+        "starts": 0,
+        "empty": 0,
+        "first15": 0
+      }
+    },
+    "60": {
+      "people": 14,
+      "recordings": 14,
+      "origins": 449,
+      "mae": {
+        "full": 19.31296772,
+        "past": 23.11958537,
+        "absent": 23.14534472,
+        "starts": 21.36558426,
+        "empty": 23.42760331,
+        "first15": 19.45069289,
+        "last": 24.35011089
+      },
+      "bias": {
+        "full": -6.91185076,
+        "past": -17.76332589,
+        "absent": -17.6034546,
+        "starts": -13.35244038,
+        "empty": -18.38391245,
+        "first15": -7.05392818,
+        "last": -17.85921211
+      },
+      "observed": 126.54163546,
+      "contrasts": {
+        "full-past": {
+          "difference": -3.80661765,
+          "better": 13,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            -5.4128814,
+            -2.0098059
+          ],
+          "omit_one": [
+            -4.46217921,
+            -3.35561909
+          ],
+          "forecast_displacement": 10.87251075
+        },
+        "full-absent": {
+          "difference": -3.83237701,
+          "better": 13,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            -5.52179083,
+            -1.95521569
+          ],
+          "omit_one": [
+            -4.50090022,
+            -3.41951631
+          ],
+          "forecast_displacement": 10.70961523
+        },
+        "full-starts": {
+          "difference": -2.05261655,
+          "better": 11,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            -3.27824875,
+            -0.68951678
+          ],
+          "omit_one": [
+            -2.54130189,
+            -1.73416956
+          ],
+          "forecast_displacement": 6.50926694
+        },
+        "full-empty": {
+          "difference": -4.1146356,
+          "better": 13,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            -5.74129303,
+            -2.28216206
+          ],
+          "omit_one": [
+            -4.78779802,
+            -3.6621524
+          ],
+          "forecast_displacement": 11.49008548
+        },
+        "full-first15": {
+          "difference": -0.13772518,
+          "better": 9,
+          "ties": 2,
+          "n": 14,
+          "fixed_95": [
+            -0.26651037,
+            -0.01288147
+          ],
+          "omit_one": [
+            -0.17372036,
+            -0.10725724
+          ],
+          "forecast_displacement": 0.36785562
+        },
+        "full-last": {
+          "difference": -5.03714318,
+          "better": 11,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            -7.26020866,
+            -2.63941268
+          ],
+          "omit_one": [
+            -5.62914362,
+            -4.57649929
+          ],
+          "forecast_displacement": 13.85819136
+        },
+        "past-absent": {
+          "difference": -0.02575935,
+          "better": 6,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            -0.41319027,
+            0.24112273
+          ],
+          "omit_one": [
+            -0.07069751,
+            0.14369843
+          ],
+          "forecast_displacement": 1.17829046
+        },
+        "starts-empty": {
+          "difference": -2.06201905,
+          "better": 13,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            -2.65898133,
+            -1.45725698
+          ],
+          "omit_one": [
+            -2.24649614,
+            -1.91348872
+          ],
+          "forecast_displacement": 5.03935951
+        },
+        "starts-past": {
+          "difference": -1.75400111,
+          "better": 13,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            -2.33617479,
+            -1.1792678
+          ],
+          "omit_one": [
+            -1.92087733,
+            -1.59611155
+          ],
+          "forecast_displacement": 4.42406827
+        },
+        "empty-past": {
+          "difference": 0.30801795,
+          "better": 0,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            0.21884652,
+            0.40709863
+          ],
+          "omit_one": [
+            0.27654325,
+            0.32561881
+          ],
+          "forecast_displacement": 0.7518602
+        },
+        "first15-past": {
+          "difference": -3.66889247,
+          "better": 13,
+          "ties": 0,
+          "n": 14,
+          "fixed_95": [
+            -5.33149478,
+            -1.84496784
+          ],
+          "omit_one": [
+            -4.32290531,
+            -3.20314036
+          ],
+          "forecast_displacement": 10.71318413
+        }
+      },
+      "projected": {
+        "full": 0,
+        "past": 0,
+        "absent": 0,
+        "starts": 0,
+        "empty": 0,
+        "first15": 0
+      }
+    },
+    "change_60_minus_15": {
+      "difference": -4.49383527,
+      "better": 13,
+      "ties": 0,
+      "n": 14,
+      "fixed_95": [
+        -6.04685824,
+        -2.76315148
+      ],
+      "omit_one": [
+        -5.11529394,
+        -4.13126964
+      ]
+    },
+    "more_starts_after_15": 69,
+    "unknown_quantity": 51
+  }
+}
