@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>How much does insulin history add to a two-hour glucose forecast? · Research draft</title>
+<style>
+:root{
+  --ink:#192e3b;--dim:#44596a;--ink2:#304653;--fine:#c9d6d8;
+  --teal:#086e72;--warm:#ad4423;--mist:#eaf4f2;
+  --serif:'Bitstream Charter',Charter,Georgia,'Times New Roman',serif;
+  --sans:Arial,'Liberation Sans',sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f3f3;color:var(--ink);font:18px/1.51 var(--serif);text-rendering:optimizeLegibility}
+a{color:var(--teal);text-decoration-color:#78adab;text-underline-offset:.15em;overflow-wrap:anywhere}
+a:hover,a:focus{color:var(--warm)}
+:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+:target{scroll-margin-block:20px}
+main,nav{width:min(100%, 920px);margin:auto}
+nav{display:flex;gap:0 1.3rem;flex-wrap:wrap;align-items:center;padding:25px 0;font:600 14px/2 var(--sans)}
+nav a:first-child{margin-right:auto}
+:root{--teal:#006b63;--warm:#ac3d23;--mist:#e8f4f1;--fine:#c9d8d6}
+svg text{paint-order:stroke fill;stroke:#fff;stroke-width:2.5;stroke-linejoin:round}
+svg .future{stroke:var(--warm);stroke-width:2.3;stroke-dasharray:6 4}
+#t-horizon tbody tr:nth-child(3),#t-performance tbody tr:nth-child(1),#t-direct tbody tr:nth-child(4){background:var(--mist)}
+#t-sites tbody tr:nth-child(2),#t-contrasts tbody tr:nth-child(2){border-bottom:1.5px solid var(--ink2)}
+sup a:before{content:"["}sup a:after{content:"]"}
+.links{overflow-wrap:anywhere}
+.steps code,.meta code{font: .95em monospace;overflow-wrap:anywhere}
+.steps a{white-space:normal}
+body small{font: .78em var(--sans);color:var(--dim)}
+nav{gap:0 1.05rem}
+a.iris{font:600 .91em var(--sans)}
+p a{overflow-wrap:anywhere}
+.formula{background:#f5f9f9;padding:.54em .6em;border-radius:.35em}
+.inline{white-space:nowrap}
+.legend-a,.legend-b{font-weight:700;color:var(--teal)}
+.legend-b{color:var(--warm)}
+#references ol{margin-top:1.3em}
+h2{line-break:normal}
+section{background:white;padding:60px 9%;margin-bottom:18px;border-radius:4px;box-shadow:0 1px 6px #20364a10}
+header,footer{font:600 .68em/1.4 var(--sans);letter-spacing:.09em;text-transform:uppercase;display:flex;
+  justify-content:space-between;gap:12px;color:var(--dim);align-items:center}
+header{border-bottom:1px solid var(--fine);padding-bottom:.85em;margin-bottom:2em}
+header span:first-child{color:var(--teal);display:inline-flex;align-items:center;gap:.6em}
+header span:first-child:before{content:'';display:inline-block;width:1em;height:1em;border:.25em solid;border-radius:100%;box-sizing:border-box}
+header span+span{text-align:right}
+footer{border-top:1px solid var(--fine);margin-top:2.3em;padding-top:.8em}
+footer a{text-decoration:none}
+h1,h2,h3,h4,figure,p,ol,dl,dt,dd{margin:0}
+h1,h2{font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:2.68em;line-height:1.055;margin:.35em 0 .24em}
+h2{font-size:2em;line-height:1.09;margin:.19em 0 .6em}
+h3{font:700 1.04em/1.15 var(--sans);margin-top:1.27em;letter-spacing:-.015em}
+p{margin-top:.6em}
+strong{font-weight:700}
+.kicker{font:700 .72em/1.3 var(--sans);letter-spacing:.095em;text-transform:uppercase;color:var(--teal)}
+.lead{text-wrap:pretty;font-size:1.12em;line-height:1.37;margin:.4em 0 1em;color:var(--dim)}
+.meta{font:.79em/1.47 var(--sans);margin-top:.9em;color:var(--dim)}
+aside{background:var(--mist);padding:.85em 1em;margin-top:1.2em;border-left:3px solid var(--teal);font-size:.97em}
+aside strong{color:var(--teal)}
+sup{line-height:0}
+sup a{text-decoration:none;font:600 .76em var(--sans)}
+figure,.tab{margin:1.2em 0 .9em}
+figcaption,.note,caption{font:.823em/1.4 var(--sans);color:var(--dim)}
+figcaption,.note{margin-top:.52em}
+figcaption strong,caption strong{color:var(--teal)}
+svg{width:100%;display:block;font-family:var(--sans);font-size:13px;font-variant-numeric:tabular-nums;fill:var(--ink)}
+svg.narrow{display:none}
+svg .mark{stroke:#586c7c;stroke-width:1.4;stroke-dasharray:3 4}
+svg .tie{stroke:#91a7ab;stroke-width:2}
+svg .grid{stroke:#d9e1e1}
+svg .bar,svg .slope{stroke:var(--teal);stroke-width:2.3}
+svg .slope{stroke:var(--warm)}
+svg .cross{fill:#fff;stroke:var(--ink);stroke-width:1.7}
+svg .teal,svg .accent{fill:var(--teal)}
+svg .rust,svg .warm{fill:var(--warm)}
+svg .accent,svg .warm,svg .head{font-weight:bold}
+svg .tick{font-size:12px;fill:var(--dim)}
+.plot,.tablewrap{overflow-x:auto;padding:2px 0}
+.plot{border-block:1px solid var(--fine);padding:10px 0}
+table{border-collapse:collapse;font:.8em/1.27 var(--sans);color:var(--ink);width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+caption{text-align:left;font-size:1.045em;margin-bottom:.56em;white-space:normal}
+th,td{text-align:right;padding:.58em .36em}
+th[scope=row],th:first-child{text-align:left}
+thead{color:var(--dim);border-block:1.5px solid var(--ink2);background:#f1f6f6}
+tbody tr{border-bottom:1px solid #d6dfe0}
+tbody tr:last-child{border-bottom:1.5px solid var(--ink2)}
+.formula{font-size:1.065em;text-align:center;line-height:1.48;margin:.85em auto;font-variant-numeric:tabular-nums}
+.formula span{white-space:nowrap;display:inline-block}
+.formula i{font-family:Georgia,'Times New Roman',serif}
+sub{line-height:0}
+.steps{font:.88em/1.38 var(--sans);list-style:none;padding:0;margin-top:.5em}
+.steps li{padding:.6em 0 .62em;border-bottom:1px solid var(--fine)}
+.steps b,.steps a{color:var(--teal)}
+.refs{padding-left:1.8em;font:.85em/1.33 var(--sans)}
+.refs li{padding-left:.4em;margin-bottom:.68em;break-inside:avoid}
+.refs li::marker{font-weight:700;color:var(--teal)}
+.refs li:target{background:var(--mist)}
+.refs a{font-size:.97em}
+@media screen and (max-width:990px){nav{padding:12px 4%}section{padding:44px 6.3%}}
+@media screen and (max-width:740px){
+ body{font-size:17px}section{padding:29px 5.1%;margin-bottom:10px}
+ h1{font-size:2.03em}h2{font-size:1.72em}header,footer{font-size:.61em;letter-spacing:.056em}
+ .formula span{display:block;margin:.25em auto}
+ .formula{font-size:1em}
+ .formula .sep{display:none}
+ .lead{font-size:1.04em}
+ svg.wide{display:none}svg.narrow{display:block;max-width:460px;margin:auto}
+ footer{flex-direction:column;gap:3px;align-items:flex-start}
+ .tablewrap{padding:0}table,tbody,caption{display:block}
+ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 8px 9px;gap:7px 9px}
+ tbody tr:first-child{border-top:1.5px solid var(--ink2)}
+ td,th[scope=row]{white-space:normal}
+ th[scope=row]{grid-column:1/-1;padding:0;font-size:1.05em}
+ td,td::before{display:block;text-align:left;padding:0}
+ td{font-weight:600}td::before{content:attr(data-label);font-size:.88em;color:var(--dim);font-weight:400;margin-bottom:2px}
+ caption{font-size:1.06em}
+ nav{font-size:13px;gap:.2em 1.06em}nav a:first-child{width:100%}
+}
+@media screen and (max-width:350px){
+ header{font-size:.58em}header span:first-child{flex-shrink:0}
+ .steps b,.steps a{white-space:normal}
+}
+@page{size:A4;margin:0}
+@media print{
+ body{background:#fff;font:11.35pt/1.335 var(--serif);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ nav{display:none}main{margin:0;width:100%}
+ section{margin:0;break-before:page;box-shadow:none;border-radius:0;
+   min-height:296.4mm;position:relative;padding:14mm 19mm 22mm}
+ section:first-child{break-before:auto}
+ header{margin-bottom:1.65em}
+ footer{position:absolute;bottom:12mm;left:19mm;right:19mm}
+ footer a{color:var(--dim)}
+ a{text-decoration:none}
+ .tablewrap,.plot{overflow:visible}
+ .plot{padding:7px 0}
+ table{font-size:9.1pt}
+ th,td{padding-block:.43em}
+  .meta{font-size:9pt}
+ .plot svg{max-width:100%}
+ h1{font-size:2.61em}
+ h3{margin-top:1.1em}
+ .tab,figure{margin:1em 0 .8em}
+ .refs{font-size:9.55pt}
+ #abstract h1{font-size:2.48em}
+ #references .refs{font-size:9.6pt}
+ #references .refs li{margin-bottom:.86em}
+ .steps code{font-size:.87em}
+ .meta,.steps{font-variant-numeric:tabular-nums}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Sections">
+<a href="https://yj-yu.github.io/human-worldmodel/#world">← Human Worldmodel</a>
+<a href="#data">Design</a><a href="#validation">SUGAR</a><a href="#exchange">Exchange</a>
+<a href="#replication">Bath</a><a href="#discussion">Limits</a><a href="#methods">Code</a><a href="#references">References</a>
+</nav>
+<main>
+
+<section id="abstract">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 01</span></header>
+<div class="kicker">Secondary analysis · Three oral glucose studies</div>
+<h1>How much does insulin history add to a two-hour glucose forecast?</h1>
+<p class="lead">A model can depend heavily on the shape of an insulin curve even when the same measurements add little to a new fit. We tested both properties, then varied the source of the blood sample within a person.</p>
+<h3>Question</h3>
+<p>After a 75 g oral glucose load, how well do measurements through minute 60 predict glucose at minute 120? How much of the answer depends on the model, the comparator and the sampling site?</p>
+<h3>Design</h3>
+<p>We trained a shared half-hour transition on 57 Norwegian adults and evaluated it in 95 SUGAR records. After inspecting those results we exchanged components of insulin histories across people and fitted six direct regressions to the original training data. We tested a two-reading feature in ten additional men at rest. Paired samples after rest and cycling allowed us to vary sampling site while holding person and time fixed.</p>
+<h3>Results</h3>
+<p>In SUGAR, mean absolute error (MAE) was 21.40 mg/dL with the transition, 41.54 with the last value and 23.50 with the mean of fasting and 60-minute glucose. Of the 3.31 mg/dL advantage of keeping a person’s insulin history, the late log change accounted for 2.83. Adding this feature to a direct glucose regression reduced MAE by 0.40 in SUGAR and 0.49 in Bath. In Bath, four of ten improved. The paired interval for the change was −2.86 to +1.33.</p>
+<aside><strong>Interpretation.</strong> At rest, changing the input site raised error by 8.92 mg/dL for the same venous target. Feature reliance, incremental value and sensitivity to measurement conditions deserve separate tests.</aside>
+<p class="meta">21 December 2026 · AI-assisted research draft for technical review. No peer review or submission. No clinical use. Methods, code and disclosures appear on pages 10–12.</p>
+<footer><a href="#abstract">Glucose and insulin · Draft</a><span>1 of 12</span></footer>
+</section>
+
+<section id="data">
+<header><span>Human Worldmodel</span><span>Design &nbsp; · &nbsp; 02</span></header>
+<div class="kicker">01 · People and samples</div>
+<h2>A common clock across three studies</h2>
+<p>We aligned draws to ingestion, in minutes. Each model saw only the available history. The primary task predicts a later measurement under a fixed load. It cannot identify the effect of changing the dose.</p>
+<figure><div class="plot">
+<svg role="img" aria-label="At 0, 30 and 60 minutes use measured glucose and insulin. Simulate minute 90 and score at minute 120." class="wide" viewBox="0 0 640 131">
+<!-- begin clock -->
+<text x="4.00" y="15.00" text-anchor="start" class="accent">In the forecast</text>
+<text x="632.00" y="15.00" text-anchor="end" class="warm">After issue</text>
+<path class="bar" d="M35.00 75.00 L321.50 75.00"/>
+<path class="future" d="M321.50 75.00 L608.00 75.00"/>
+<circle cx="35.00" cy="75.00" r="5.7" class="teal"/>
+<text x="35.00" y="100.00" text-anchor="middle" class="head">0</text>
+<text x="35.00" y="57.00" text-anchor="middle" class="accent">Load</text>
+<circle cx="178.25" cy="75.00" r="5.7" class="teal"/>
+<text x="178.25" y="100.00" text-anchor="middle" class="head">30</text>
+<text x="178.25" y="57.00" text-anchor="middle" class="accent">Draw</text>
+<circle cx="321.50" cy="75.00" r="5.7" class="teal"/>
+<text x="321.50" y="100.00" text-anchor="middle" class="head">60</text>
+<text x="321.50" y="57.00" text-anchor="middle" class="accent">Issue</text>
+<circle cx="464.75" cy="75.00" r="5.2" class="cross"/>
+<text x="464.75" y="100.00" text-anchor="middle" class="head">90</text>
+<text x="464.75" y="57.00" text-anchor="middle" class="warm">Roll</text>
+<path d="M608.00 70.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="608.00" y="100.00" text-anchor="middle" class="head">120</text>
+<text x="608.00" y="57.00" text-anchor="middle" class="warm">Score</text>
+<text x="321.50" y="124.00" text-anchor="middle" class="tick">Minutes from oral glucose</text>
+<text x="4.00" y="34.00" text-anchor="start" class="tick">Three glucose and insulin pairs</text>
+<text x="632.00" y="34.00" text-anchor="end" class="tick">No measured values after minute 60</text>
+<!-- end clock -->
+</svg>
+<svg role="img" aria-label="At 0, 30 and 60 minutes use measured glucose and insulin. Simulate minute 90 and score at minute 120." class="narrow" viewBox="0 0 302 155">
+<!-- begin m_clock -->
+<text x="4.00" y="15.00" text-anchor="start" class="accent">In the forecast</text>
+<text x="298.00" y="15.00" text-anchor="end" class="warm">After issue</text>
+<path class="bar" d="M27.00 99.00 L150.50 99.00"/>
+<path class="future" d="M150.50 99.00 L274.00 99.00"/>
+<circle cx="27.00" cy="99.00" r="5.7" class="teal"/>
+<text x="27.00" y="124.00" text-anchor="middle" class="head">0</text>
+<text x="27.00" y="81.00" text-anchor="middle" class="accent">Load</text>
+<circle cx="88.75" cy="99.00" r="5.7" class="teal"/>
+<text x="88.75" y="124.00" text-anchor="middle" class="head">30</text>
+<text x="88.75" y="81.00" text-anchor="middle" class="accent">Draw</text>
+<circle cx="150.50" cy="99.00" r="5.7" class="teal"/>
+<text x="150.50" y="124.00" text-anchor="middle" class="head">60</text>
+<text x="150.50" y="81.00" text-anchor="middle" class="accent">Issue</text>
+<circle cx="212.25" cy="99.00" r="5.2" class="cross"/>
+<text x="212.25" y="124.00" text-anchor="middle" class="head">90</text>
+<text x="212.25" y="81.00" text-anchor="middle" class="warm">Roll</text>
+<path d="M274.00 94.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="274.00" y="124.00" text-anchor="middle" class="head">120</text>
+<text x="274.00" y="81.00" text-anchor="middle" class="warm">Score</text>
+<text x="150.50" y="148.00" text-anchor="middle" class="tick">Minutes from oral glucose</text>
+<text x="4.00" y="38.00" text-anchor="start" class="tick">Glucose and insulin</text>
+<text x="298.00" y="53.00" text-anchor="end" class="tick">No 90 min result</text>
+<!-- end m_clock -->
+</svg>
+</div><figcaption><strong>Figure 1.</strong> The 60-minute issue. Training included measured transitions through 120. For the test forecast, the model propagated its own 90-minute estimate.</figcaption></figure>
+<h3>Development in Norway</h3>
+<p>Isaksen and colleagues studied adults with obesity.<sup><a href="#ref1">1</a></sup><sup><a href="#ref2">2</a></sup> Of 67 baseline records, 58 had all five pairs of assays. Excluding any repeated identifier left 57. We had used a subset for a separate analysis of visit differences. The present study uses their first visits for development, with 228 half-hour transitions.</p>
+<h3>First external study in the United States</h3>
+<p>SUGAR studied people with and without chronic kidney disease.<sup><a href="#ref3">3</a></sup><sup><a href="#ref4">4</a></sup><sup><a href="#ref5">5</a></sup> The papers report 59 with kidney disease and 39 controls. The public file contains 99 distinct rows and 98 combined filtration estimates. We required the ten assays and retained 95 records. Filtration and other participant characteristics never entered a fit.</p>
+<h3>Additional test in England</h3>
+<p>In Bath, ten healthy men rested for an hour and on a separate visit cycled for an hour before the test.<sup><a href="#ref6">6</a></sup><sup><a href="#ref7">7</a></sup> Heated dorsal hand venous plasma (A, arterialised) and contralateral antecubital venous plasma (V) were drawn simultaneously. OGTT minute 0 followed rest or exercise. We excluded the earlier baseline. The study had already documented sampling differences. We used published group means in earlier work but had not tested these individual forecasts.</p>
+<footer><a href="#abstract">Glucose and insulin · Draft</a><span>2 of 12</span></footer>
+</section>
+
+<section id="model">
+<header><span>Human Worldmodel</span><span>Methods &nbsp; · &nbsp; 03</span></header>
+<div class="kicker">02 · What is learned</div>
+<h2>One rule advances two measurements</h2>
+<p>For glucose <i>G</i> in mg/dL and insulin <i>I</i> on a µIU/mL-equivalent scale, let the row vector <i>x</i> = ((<i>G</i> − 100)/40, log((1 + <i>I</i>)/11)). Write <i>b</i> for the pre-load vector and <i>d</i> for the change since the preceding draw, initially zero. One tick is 30 minutes.</p>
+<div class="formula"><span><i>x</i><sub>t+1</sub> − <i>b</i> = <i>p</i><sub>t</sub> + <i>bB</i></span> <span>+ (<i>x</i><sub>t</sub> − <i>b</i>)<i>D</i> + <i>d</i><sub>t</sub><i>V</i></span></div>
+<p>The offsets <i>p</i> differ across the four intervals. The 2 × 2 matrices <i>B</i>, <i>D</i> and <i>V</i> are shared. Fit by squared error in normalized space on observed one-step transitions, adding λ times the sum of squared matrix entries. Invert predictions, floor both physical measurements at zero, and re-encode them for the next step. No floor was active for the full primary forecasts.</p>
+<h3>Model selection</h3>
+<p>Leave out all four transitions of one person at a time. Select λ in {0.01, 0.1, 1, 10, 100} by MAE of two-hour glucose from histories through minute 60. Prefer the larger penalty within 10<sup>−10</sup> of a tie and refit on all 57. Select each trained control separately. The full model chose λ = 10. Freeze weights before evaluating the first external study.</p>
+<h3>Controls and uncertainty</h3>
+<p>Remove velocity, use only glucose, or go directly from the fasting pair and both pairs of deviations to the final deviation, using a second ridge objective. The clock includes all time effects common to a given interval. Also repeat the last value, return to fasting, or average the two. For paired MAE changes we took the 2.5th and 97.5th percentiles of 10,000 person resamples with NumPy seed 122123. A negative change favors the first model. Intervals condition on training and selection. SUGAR matching keys were unavailable, leaving possible dependence between records.</p>
+<aside><strong>Boundary.</strong> The four offsets encode the study clock. The transition has no input for dose, tissue, exercise or insulin administration. It cannot answer those intervention questions.</aside>
+<footer><a href="#abstract">Glucose and insulin · Draft</a><span>3 of 12</span></footer>
+</section>
+
+<section id="validation">
+<header><span>Human Worldmodel</span><span>First external test &nbsp; · &nbsp; 04</span></header>
+<div class="kicker">03 · SUGAR, 95 records</div>
+<h2>A large gain over carrying forward</h2>
+<p>Mean glucose fell from 187.35 at minute 60 to 151.12 at minute 120. Carrying the earlier measurement forward therefore overpredicted by 36.23. The transition improved absolute error for 72 people and worsened it for 23. Its MAE difference ranged from −20.91 to −19.47 mg/dL on omitting one person.</p>
+<div class="tab"><div class="tablewrap"><table id="t-performance">
+<caption><strong>Table 1.</strong> Glucose at 120 from measurements through 60. Bias means forecast minus observed. The contrast subtracts the row’s MAE from the first row’s MAE. All units are mg/dL.</caption>
+<thead><tr><th scope="col">Forecast</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">Full minus row [95% interval]</th></tr></thead><tbody>
+<!-- begin performance -->
+<tr><th scope="row">Two assays</th><td data-label="MAE">21.40</td><td data-label="Bias">+3.24</td><td data-label="Full minus row [95% interval]">Reference</td></tr>
+<tr><th scope="row">Last value</th><td data-label="MAE">41.54</td><td data-label="Bias">+36.23</td><td data-label="Full minus row [95% interval]">−20.13 [−25.45, −14.52]</td></tr>
+<tr><th scope="row">Fasting</th><td data-label="MAE">52.43</td><td data-label="Bias">−51.13</td><td data-label="Full minus row [95% interval]">—</td></tr>
+<tr><th scope="row">Midpoint</th><td data-label="MAE">23.50</td><td data-label="Bias">−7.45</td><td data-label="Full minus row [95% interval]">−2.10 [−4.45, +0.21]</td></tr>
+<tr><th scope="row">Glucose only</th><td data-label="MAE">23.59</td><td data-label="Bias">+1.99</td><td data-label="Full minus row [95% interval]">−2.19 [−3.29, −1.11]</td></tr>
+<tr><th scope="row">No velocity</th><td data-label="MAE">21.26</td><td data-label="Bias">+1.30</td><td data-label="Full minus row [95% interval]">+0.14 [−1.09, +1.40]</td></tr>
+<tr><th scope="row">Direct, both</th><td data-label="MAE">22.62</td><td data-label="Bias">+6.34</td><td data-label="Full minus row [95% interval]">−1.21 [−3.56, +1.13]</td></tr>
+<tr><th scope="row">Hourly transfer</th><td data-label="MAE">46.96</td><td data-label="Bias">−46.12</td><td data-label="Full minus row [95% interval]">—</td></tr>
+<!-- end performance -->
+</tbody></table></div></div>
+<p>The primary contrast used the last value. Secondary intervals were computed after the first results. The midpoint reduced the apparent advantage to 2.10. Removing the change term did little to error. The two-assay direct fit also had similar performance.</p>
+<h3>Which records account for the gain?</h3>
+<p>Below 60 on the combined filtration field (56 records), MAE was 21.37, a change of −19.15 [−26.25, −12.12] from carry. In 39 records at or above 60 it was 21.46, a change of −21.54 [−29.41, −12.57]. These are descriptive numerical strata. We did not infer a diagnosis from the field.</p>
+<p class="note">The hourly transfer control uses an earlier three-channel model trained in HuMet. It sees fasting and minute 60, without the intermediate draw. Its higher MAE does not isolate the effect of the time step.</p>
+<footer><a href="#abstract">Glucose and insulin · Draft</a><span>4 of 12</span></footer>
+</section>
+
+<section id="horizon">
+<header><span>Human Worldmodel</span><span>First external test &nbsp; · &nbsp; 05</span></header>
+<div class="kicker">04 · Forecast horizon</div>
+<h2>A later reading also shortens the wait</h2>
+<figure><div class="plot">
+<svg role="img" aria-label="Mean absolute glucose error of the two-assay model falls from 28.2 to 15.5 as the final observation moves from 0 to 90 minutes. The carry baseline is nonmonotone." class="wide" viewBox="0 0 640 202">
+<!-- begin error_curve -->
+<path class="grid" d="M44.00 173.00 L605.00 173.00"/>
+<text x="22.00" y="177.00" text-anchor="end" class="tick">0</text>
+<path class="grid" d="M44.00 137.00 L605.00 137.00"/>
+<text x="22.00" y="141.00" text-anchor="end" class="tick">15</text>
+<path class="grid" d="M44.00 101.00 L605.00 101.00"/>
+<text x="22.00" y="105.00" text-anchor="end" class="tick">30</text>
+<path class="grid" d="M44.00 65.00 L605.00 65.00"/>
+<text x="22.00" y="69.00" text-anchor="end" class="tick">45</text>
+<path class="grid" d="M44.00 29.00 L605.00 29.00"/>
+<text x="22.00" y="33.00" text-anchor="end" class="tick">60</text>
+<text x="44.00" y="15.00" text-anchor="start" class="accent">Two assays</text>
+<text x="605.00" y="15.00" text-anchor="end" class="warm">Carry</text>
+<path class="slope" d="M44.00 47.16 L231.00 95.80"/>
+<path class="slope" d="M231.00 95.80 L418.00 73.31"/>
+<path class="slope" d="M418.00 73.31 L605.00 105.80"/>
+<path d="M44.00 42.16 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="44.00" y="37.16" text-anchor="middle" class="warm">52.4</text>
+<path d="M231.00 90.80 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="231.00" y="85.80" text-anchor="middle" class="warm">32.2</text>
+<path d="M418.00 68.31 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="418.00" y="63.31" text-anchor="middle" class="warm">41.5</text>
+<path d="M605.00 100.80 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="605.00" y="95.80" text-anchor="middle" class="warm">28.0</text>
+<path class="bar" d="M44.00 105.39 L231.00 111.96"/>
+<path class="bar" d="M231.00 111.96 L418.00 121.63"/>
+<path class="bar" d="M418.00 121.63 L605.00 135.88"/>
+<circle cx="44.00" cy="105.39" r="4.5" class="teal"/>
+<text x="44.00" y="121.39" text-anchor="middle" class="accent">28.2</text>
+<circle cx="231.00" cy="111.96" r="4.5" class="teal"/>
+<text x="231.00" y="127.96" text-anchor="middle" class="accent">25.4</text>
+<circle cx="418.00" cy="121.63" r="4.5" class="teal"/>
+<text x="418.00" y="137.63" text-anchor="middle" class="accent">21.4</text>
+<circle cx="605.00" cy="135.88" r="4.5" class="teal"/>
+<text x="605.00" y="151.88" text-anchor="middle" class="accent">15.5</text>
+<text x="44.00" y="193.00" text-anchor="middle" class="tick">0 min</text>
+<text x="231.00" y="193.00" text-anchor="middle" class="tick">30 min</text>
+<text x="418.00" y="193.00" text-anchor="middle" class="tick">60 min</text>
+<text x="605.00" y="193.00" text-anchor="middle" class="tick">90 min</text>
+<!-- end error_curve -->
+</svg>
+<svg role="img" aria-label="Mean absolute glucose error of the two-assay model falls from 28.2 to 15.5 as the final observation moves from 0 to 90 minutes. The carry baseline is nonmonotone." class="narrow" viewBox="0 0 302 202">
+<!-- begin m_error_curve -->
+<path class="grid" d="M44.00 173.00 L278.00 173.00"/>
+<text x="22.00" y="177.00" text-anchor="end" class="tick">0</text>
+<path class="grid" d="M44.00 137.00 L278.00 137.00"/>
+<text x="22.00" y="141.00" text-anchor="end" class="tick">15</text>
+<path class="grid" d="M44.00 101.00 L278.00 101.00"/>
+<text x="22.00" y="105.00" text-anchor="end" class="tick">30</text>
+<path class="grid" d="M44.00 65.00 L278.00 65.00"/>
+<text x="22.00" y="69.00" text-anchor="end" class="tick">45</text>
+<path class="grid" d="M44.00 29.00 L278.00 29.00"/>
+<text x="22.00" y="33.00" text-anchor="end" class="tick">60</text>
+<text x="44.00" y="15.00" text-anchor="start" class="accent">Two assays</text>
+<text x="278.00" y="15.00" text-anchor="end" class="warm">Carry</text>
+<path class="slope" d="M44.00 47.16 L122.00 95.80"/>
+<path class="slope" d="M122.00 95.80 L200.00 73.31"/>
+<path class="slope" d="M200.00 73.31 L278.00 105.80"/>
+<path d="M44.00 42.16 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="44.00" y="37.16" text-anchor="middle" class="warm">52.4</text>
+<path d="M122.00 90.80 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="122.00" y="85.80" text-anchor="middle" class="warm">32.2</text>
+<path d="M200.00 68.31 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="200.00" y="63.31" text-anchor="middle" class="warm">41.5</text>
+<path d="M278.00 100.80 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="278.00" y="95.80" text-anchor="middle" class="warm">28.0</text>
+<path class="bar" d="M44.00 105.39 L122.00 111.96"/>
+<path class="bar" d="M122.00 111.96 L200.00 121.63"/>
+<path class="bar" d="M200.00 121.63 L278.00 135.88"/>
+<circle cx="44.00" cy="105.39" r="4.5" class="teal"/>
+<text x="44.00" y="121.39" text-anchor="middle" class="accent">28.2</text>
+<circle cx="122.00" cy="111.96" r="4.5" class="teal"/>
+<text x="122.00" y="127.96" text-anchor="middle" class="accent">25.4</text>
+<circle cx="200.00" cy="121.63" r="4.5" class="teal"/>
+<text x="200.00" y="137.63" text-anchor="middle" class="accent">21.4</text>
+<circle cx="278.00" cy="135.88" r="4.5" class="teal"/>
+<text x="278.00" y="151.88" text-anchor="middle" class="accent">15.5</text>
+<text x="44.00" y="193.00" text-anchor="middle" class="tick">0 min</text>
+<text x="122.00" y="193.00" text-anchor="middle" class="tick">30 min</text>
+<text x="200.00" y="193.00" text-anchor="middle" class="tick">60 min</text>
+<text x="278.00" y="193.00" text-anchor="middle" class="tick">90 min</text>
+<!-- end m_error_curve -->
+</svg>
+</div><figcaption><strong>Figure 2.</strong> MAE in mg/dL at minute 120. A circle uses both assays, a diamond repeats the most recent glucose. Moving right supplies more data and shortens the horizon.</figcaption></figure>
+<div class="tab"><div class="tablewrap"><table id="t-horizon">
+<caption><strong>Table 2.</strong> The target remains at 120. Counts and mean widths refer to glucose. The final column is insulin MAE in µIU/mL equivalents.</caption>
+<thead><tr><th scope="col">Last draw</th><th scope="col">G MAE</th><th scope="col">G bias</th><th scope="col">In band</th><th scope="col">Width</th><th scope="col">I MAE</th></tr></thead><tbody>
+<!-- begin horizon -->
+<tr><th scope="row">0 min</th><td data-label="G MAE">28.17</td><td data-label="G bias">−10.47</td><td data-label="In band">80/95</td><td data-label="Width">88.86</td><td data-label="I MAE">35.64</td></tr>
+<tr><th scope="row">30 min</th><td data-label="G MAE">25.43</td><td data-label="G bias">−7.76</td><td data-label="In band">80/95</td><td data-label="Width">84.25</td><td data-label="I MAE">34.16</td></tr>
+<tr><th scope="row">60 min</th><td data-label="G MAE">21.40</td><td data-label="G bias">+3.24</td><td data-label="In band">77/95</td><td data-label="Width">78.50</td><td data-label="I MAE">31.89</td></tr>
+<tr><th scope="row">90 min</th><td data-label="G MAE">15.47</td><td data-label="G bias">−0.02</td><td data-label="In band">73/95</td><td data-label="Width">45.87</td><td data-label="I MAE">25.33</td></tr>
+<!-- end horizon -->
+</tbody></table></div></div>
+<p>We formed exploratory bands using the 47th smallest absolute error among 57 left-out forecasts at each issue and horizon. The nominal target was 80%. We clipped the bottom at zero. Tuning reused these errors, and the studies differ. These counts give no coverage guarantee for a new person.</p>
+<h3>Withhold one assay at a fixed issue</h3>
+<p>Replace a missing 60-minute value by its prediction from 30. Glucose MAE rose from 21.40 to 25.35 without the new glucose and 24.18 without the new insulin. Withholding both gave 25.43. Despite reasonable glucose performance, 120-minute insulin was underestimated by 24.69 on average from minute 60. A plausible glucose trajectory can accompany substantial error in the second variable.</p>
+<footer><a href="#abstract">Glucose and insulin · Draft</a><span>5 of 12</span></footer>
+</section>
+
+<section id="exchange">
+<header><span>Human Worldmodel</span><span>Exploratory analysis &nbsp; · &nbsp; 06</span></header>
+<div class="kicker">05 · A known external sample</div>
+<h2>Whose insulin history is this?</h2>
+<p>After seeing the SUGAR results, we inspected the model’s dependence on each input. This generated a hypothesis.<sup><a href="#ref10">10</a></sup> Define <i>A</i> = Id + <i>B</i> − <i>D</i> and <i>J</i> = <i>D</i> + <i>V</i>. Substitution of the predicted 90-minute state gives an exact affine expression while the nonnegative floor is inactive.</p>
+<div class="formula"><span><i>x</i><sub>4</sub> = <i>p</i><sub>3</sub> + <i>p</i><sub>2</sub><i>J</i></span> <span>+ <i>x</i><sub>0</sub>(<i>A</i> + <i>AJ</i>)</span> <span>− <i>x</i><sub>1</sub><i>VJ</i> + <i>x</i><sub>2</sub>(<i>J</i>² − <i>V</i>)</span></div>
+<p>This agreed with the two steps to within 1.5 × 10<sup>−15</sup> in normalized units. Given the other five assays, slopes for the three normalized log insulin readings (<i>z</i>₀, <i>z</i>₁, <i>z</i>₂) were +2.00, +11.75 and −15.77 mg/dL per unit. We rewrote them as three coordinates.</p>
+<ul class="steps">
+<li><b>Level L</b> · Mean of the three log readings. Slope −2.01.</li>
+<li><b>Rise R</b> · (<i>z</i>₁ + <i>z</i>₂)/2 − <i>z</i>₀. Slope −2.67.</li>
+<li><b>Late change T</b> · <i>z</i>₂ − <i>z</i>₁. Slope −13.76.</li>
+</ul>
+<div class="tab"><div class="tablewrap"><table id="t-exchange">
+<caption><strong>Table 3.</strong> Keep the recipient’s glucose. Use the named insulin coordinates from the recipient and the rest from one other person. Each row uses 95 × 94 assignments.</caption>
+<thead><tr><th scope="col">Own coordinates</th><th scope="col">MAE</th><th scope="col">Inputs floored</th><th scope="col">Forecasts floored</th></tr></thead><tbody>
+<!-- begin exchange -->
+<tr><th scope="row">None</th><td data-label="MAE">24.719</td><td data-label="Inputs floored">0</td><td data-label="Forecasts floored">0</td></tr>
+<tr><th scope="row">L</th><td data-label="MAE">24.539</td><td data-label="Inputs floored">3</td><td data-label="Forecasts floored">0</td></tr>
+<tr><th scope="row">R</th><td data-label="MAE">24.486</td><td data-label="Inputs floored">3</td><td data-label="Forecasts floored">0</td></tr>
+<tr><th scope="row">L + R</th><td data-label="MAE">24.313</td><td data-label="Inputs floored">0</td><td data-label="Forecasts floored">0</td></tr>
+<tr><th scope="row">T</th><td data-label="MAE">21.961</td><td data-label="Inputs floored">0</td><td data-label="Forecasts floored">0</td></tr>
+<tr><th scope="row">L + T</th><td data-label="MAE">21.757</td><td data-label="Inputs floored">3</td><td data-label="Forecasts floored">0</td></tr>
+<tr><th scope="row">R + T</th><td data-label="MAE">21.601</td><td data-label="Inputs floored">3</td><td data-label="Forecasts floored">0</td></tr>
+<tr><th scope="row">L + R + T</th><td data-label="MAE">21.404</td><td data-label="Inputs floored">0</td><td data-label="Forecasts floored">0</td></tr>
+<!-- end exchange -->
+</tbody></table></div></div>
+<p class="note">Reconstruct insulin before forecasting. Each affected pair had one negative input, set to zero. These constructed profiles may be physiologically implausible.</p>
+<footer><a href="#abstract">Glucose and insulin · Draft</a><span>6 of 12</span></footer>
+</section>
+
+<section id="reliance">
+<header><span>Human Worldmodel</span><span>Exploratory analysis &nbsp; · &nbsp; 07</span></header>
+<div class="kicker">06 · Two questions about value</div>
+<h2>Exchange and retraining diverge</h2>
+<p>Starting with another person’s insulin, restore L, R and T in each of six orders. Average the incremental decrease in MAE for each coordinate. This Shapley allocation sums to the full matching advantage. The late change accounted for 2.83 of 3.31 mg/dL.</p>
+<figure><div class="plot">
+<svg role="img" aria-label="Restoring the late component accounts for 2.83 of the 3.31 mg/dL reduction when insulin is matched back to each person." class="wide" viewBox="0 0 640 162">
+<!-- begin reliance -->
+<path class="mark" d="M157.07 3.00 L157.07 139.00"/>
+<text x="157.07" y="155.00" text-anchor="middle" class="tick">0</text>
+<path class="grid" d="M212.25 3.00 L212.25 139.00"/>
+<text x="212.25" y="155.00" text-anchor="middle" class="tick">+1</text>
+<path class="grid" d="M267.43 3.00 L267.43 139.00"/>
+<text x="267.43" y="155.00" text-anchor="middle" class="tick">+2</text>
+<path class="grid" d="M322.61 3.00 L322.61 139.00"/>
+<text x="322.61" y="155.00" text-anchor="middle" class="tick">+3</text>
+<path class="grid" d="M377.79 3.00 L377.79 139.00"/>
+<text x="377.79" y="155.00" text-anchor="middle" class="tick">+4</text>
+<path class="grid" d="M432.96 3.00 L432.96 139.00"/>
+<text x="432.96" y="155.00" text-anchor="middle" class="tick">+5</text>
+<text x="4.00" y="21.00" text-anchor="start" class="head">Level</text>
+<text x="634.00" y="21.00" text-anchor="end" class="accent">+0.19 [−0.04, +0.41]</text>
+<path class="bar" d="M155.00 17.00 L179.96 17.00"/>
+<path class="bar" d="M155.00 13.00 L155.00 21.00"/>
+<path class="bar" d="M179.96 13.00 L179.96 21.00"/>
+<circle cx="167.48" cy="17.00" r="5" class="teal"/>
+<text x="4.00" y="57.00" text-anchor="start" class="head">Rise</text>
+<text x="634.00" y="57.00" text-anchor="end" class="accent">+0.29 [+0.07, +0.51]</text>
+<path class="bar" d="M161.18 53.00 L185.30 53.00"/>
+<path class="bar" d="M161.18 49.00 L161.18 57.00"/>
+<path class="bar" d="M185.30 49.00 L185.30 57.00"/>
+<circle cx="173.24" cy="53.00" r="5" class="teal"/>
+<text x="4.00" y="93.00" text-anchor="start" class="head">Late</text>
+<text x="634.00" y="93.00" text-anchor="end" class="warm">+2.83 [+1.38, +4.29]</text>
+<path class="slope" d="M233.12 89.00 L393.69 89.00"/>
+<path class="slope" d="M233.12 85.00 L233.12 93.00"/>
+<path class="slope" d="M393.69 85.00 L393.69 93.00"/>
+<path d="M313.40 84.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="4.00" y="129.00" text-anchor="start" class="head">Total</text>
+<text x="634.00" y="129.00" text-anchor="end" class="accent">+3.31 [+1.89, +4.74]</text>
+<path class="bar" d="M261.52 125.00 L418.44 125.00"/>
+<path class="bar" d="M261.52 121.00 L261.52 129.00"/>
+<path class="bar" d="M418.44 121.00 L418.44 129.00"/>
+<circle cx="339.98" cy="125.00" r="5" class="teal"/>
+<!-- end reliance -->
+</svg>
+<svg role="img" aria-label="Restoring the late component accounts for 2.83 of the 3.31 mg/dL reduction when insulin is matched back to each person." class="narrow" viewBox="0 0 302 242">
+<!-- begin m_reliance -->
+<path class="mark" d="M30.00 27.00 L30.00 51.00"/>
+<path class="mark" d="M30.00 83.00 L30.00 107.00"/>
+<path class="mark" d="M30.00 139.00 L30.00 163.00"/>
+<path class="mark" d="M30.00 195.00 L30.00 219.00"/>
+<text x="30.00" y="237.00" text-anchor="middle" class="tick">0</text>
+<path class="grid" d="M80.00 29.00 L80.00 49.00"/>
+<path class="grid" d="M80.00 85.00 L80.00 105.00"/>
+<path class="grid" d="M80.00 141.00 L80.00 161.00"/>
+<path class="grid" d="M80.00 197.00 L80.00 217.00"/>
+<text x="80.00" y="237.00" text-anchor="middle" class="tick">+1</text>
+<path class="grid" d="M130.00 29.00 L130.00 49.00"/>
+<path class="grid" d="M130.00 85.00 L130.00 105.00"/>
+<path class="grid" d="M130.00 141.00 L130.00 161.00"/>
+<path class="grid" d="M130.00 197.00 L130.00 217.00"/>
+<text x="130.00" y="237.00" text-anchor="middle" class="tick">+2</text>
+<path class="grid" d="M180.00 29.00 L180.00 49.00"/>
+<path class="grid" d="M180.00 85.00 L180.00 105.00"/>
+<path class="grid" d="M180.00 141.00 L180.00 161.00"/>
+<path class="grid" d="M180.00 197.00 L180.00 217.00"/>
+<text x="180.00" y="237.00" text-anchor="middle" class="tick">+3</text>
+<path class="grid" d="M230.00 29.00 L230.00 49.00"/>
+<path class="grid" d="M230.00 85.00 L230.00 105.00"/>
+<path class="grid" d="M230.00 141.00 L230.00 161.00"/>
+<path class="grid" d="M230.00 197.00 L230.00 217.00"/>
+<text x="230.00" y="237.00" text-anchor="middle" class="tick">+4</text>
+<path class="grid" d="M280.00 29.00 L280.00 49.00"/>
+<path class="grid" d="M280.00 85.00 L280.00 105.00"/>
+<path class="grid" d="M280.00 141.00 L280.00 161.00"/>
+<path class="grid" d="M280.00 197.00 L280.00 217.00"/>
+<text x="280.00" y="237.00" text-anchor="middle" class="tick">+5</text>
+<text x="4.00" y="19.00" text-anchor="start" class="head">Level</text>
+<text x="297.00" y="19.00" text-anchor="end" class="accent">+0.19 [−0.04, +0.41]</text>
+<path class="bar" d="M28.12 39.00 L50.74 39.00"/>
+<path class="bar" d="M28.12 35.00 L28.12 43.00"/>
+<path class="bar" d="M50.74 35.00 L50.74 43.00"/>
+<circle cx="39.43" cy="39.00" r="5" class="teal"/>
+<text x="4.00" y="75.00" text-anchor="start" class="head">Rise</text>
+<text x="297.00" y="75.00" text-anchor="end" class="accent">+0.29 [+0.07, +0.51]</text>
+<path class="bar" d="M33.73 95.00 L55.58 95.00"/>
+<path class="bar" d="M33.73 91.00 L33.73 99.00"/>
+<path class="bar" d="M55.58 91.00 L55.58 99.00"/>
+<circle cx="44.65" cy="95.00" r="5" class="teal"/>
+<text x="4.00" y="131.00" text-anchor="start" class="head">Late</text>
+<text x="297.00" y="131.00" text-anchor="end" class="warm">+2.83 [+1.38, +4.29]</text>
+<path class="slope" d="M98.91 151.00 L244.41 151.00"/>
+<path class="slope" d="M98.91 147.00 L98.91 155.00"/>
+<path class="slope" d="M244.41 147.00 L244.41 155.00"/>
+<path d="M171.66 146.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="4.00" y="187.00" text-anchor="start" class="head">Total</text>
+<text x="297.00" y="187.00" text-anchor="end" class="accent">+3.31 [+1.89, +4.74]</text>
+<path class="bar" d="M124.65 207.00 L266.84 207.00"/>
+<path class="bar" d="M124.65 203.00 L124.65 211.00"/>
+<path class="bar" d="M266.84 203.00 L266.84 211.00"/>
+<circle cx="195.74" cy="207.00" r="5" class="teal"/>
+<!-- end m_reliance -->
+</svg>
+</div><figcaption><strong>Figure 3.</strong> Reduction in MAE on restoring the correct history. Positive favors the correct assignment. Approximate 95% intervals use a delete-one-person jackknife and a t multiplier with 94 degrees of freedom. We dropped each person as both donor and recipient.</figcaption></figure>
+<h3>Fit a second model with fewer measurements</h3>
+<p>Predict the two-hour glucose excursion directly from an intercept, fasting glucose and the 30- and 60-minute glucose excursions. Add insulin coordinates and reselect the penalty in Norway. Freeze the six fits before calculating their errors. SUGAR had already informed this question.</p>
+<div class="tab"><div class="tablewrap"><table id="t-direct">
+<caption><strong>Table 4.</strong> Development error uses leave-one-person-out forecasts. External differences subtract the glucose-only MAE. Wins are out of 95. The last row omits the +1 in T.</caption>
+<thead><tr><th scope="col">Added</th><th scope="col">λ</th><th scope="col">Dev.</th><th scope="col">SUGAR</th><th scope="col">Difference [95% interval]</th><th scope="col">Wins</th></tr></thead><tbody>
+<!-- begin direct -->
+<tr><th scope="row">None</th><td data-label="λ">10</td><td data-label="Dev.">20.78</td><td data-label="SUGAR">23.44</td><td data-label="Difference [95% interval]">Reference</td><td data-label="Wins">—</td></tr>
+<tr><th scope="row">L</th><td data-label="λ">1</td><td data-label="Dev.">19.92</td><td data-label="SUGAR">24.74</td><td data-label="Difference [95% interval]">+1.30 [−1.01, +3.56]</td><td data-label="Wins">43</td></tr>
+<tr><th scope="row">R</th><td data-label="λ">10</td><td data-label="Dev.">20.93</td><td data-label="SUGAR">22.61</td><td data-label="Difference [95% interval]">−0.82 [−1.38, −0.29]</td><td data-label="Wins">55</td></tr>
+<tr><th scope="row">T</th><td data-label="λ">10</td><td data-label="Dev.">20.77</td><td data-label="SUGAR">23.03</td><td data-label="Difference [95% interval]">−0.40 [−0.74, −0.07]</td><td data-label="Wins">56</td></tr>
+<tr><th scope="row">L + R + T</th><td data-label="λ">10</td><td data-label="Dev.">20.19</td><td data-label="SUGAR">21.91</td><td data-label="Difference [95% interval]">−1.52 [−2.65, −0.40]</td><td data-label="Wins">64</td></tr>
+<tr><th scope="row">Log ratio</th><td data-label="λ">10</td><td data-label="Dev.">20.77</td><td data-label="SUGAR">23.03</td><td data-label="Difference [95% interval]">−0.41 [−0.75, −0.07]</td><td data-label="Wins">57</td></tr>
+<!-- end direct -->
+</tbody></table></div></div>
+<p class="note">L alone had the lowest development error and highest test error. T added less than R in the direct fits. Reparameterization can change a ridge penalty even if two designs span the same columns.</p>
+<footer><a href="#abstract">Glucose and insulin · Draft</a><span>7 of 12</span></footer>
+</section>
+
+<section id="replication">
+<header><span>Human Worldmodel</span><span>Additional external test &nbsp; · &nbsp; 08</span></header>
+<div class="kicker">07 · A new test of the late change</div>
+<h2>A smaller mean error, four wins</h2>
+<p>Before scoring the Bath workbook we specified one primary comparison. Would adding T = log((1 + <i>I</i>₆₀)/(1 + <i>I</i>₃₀)) reduce direct glucose MAE under rest using V plasma? We used the two Norwegian fits unchanged. T has an estimated coefficient of −4.02 mg/dL per unit in this direct model.</p>
+<figure><div class="plot">
+<svg role="img" aria-label="In SUGAR and Bath at rest, the mean error fell slightly. In Bath after cycling, the point estimates moved toward higher error. Each Bath interval spans zero." class="wide" viewBox="0 0 640 189">
+<!-- begin transfer -->
+<path class="grid" d="M161.64 3.00 L161.64 171.00"/>
+<text x="161.64" y="187.00" text-anchor="middle" class="tick">−3</text>
+<path class="grid" d="M214.91 3.00 L214.91 171.00"/>
+<text x="214.91" y="187.00" text-anchor="middle" class="tick">−2</text>
+<path class="grid" d="M268.19 3.00 L268.19 171.00"/>
+<text x="268.19" y="187.00" text-anchor="middle" class="tick">−1</text>
+<path class="mark" d="M321.47 3.00 L321.47 171.00"/>
+<text x="321.47" y="187.00" text-anchor="middle" class="tick">0</text>
+<path class="grid" d="M374.74 3.00 L374.74 171.00"/>
+<text x="374.74" y="187.00" text-anchor="middle" class="tick">+1</text>
+<path class="grid" d="M428.02 3.00 L428.02 171.00"/>
+<text x="428.02" y="187.00" text-anchor="middle" class="tick">+2</text>
+<text x="4.00" y="21.00" text-anchor="start" class="head">SUGAR</text>
+<text x="634.00" y="21.00" text-anchor="end" class="accent">−0.40 [−0.74, −0.07]</text>
+<path class="bar" d="M281.98 17.00 L317.69 17.00"/>
+<path class="bar" d="M281.98 13.00 L281.98 21.00"/>
+<path class="bar" d="M317.69 13.00 L317.69 21.00"/>
+<circle cx="299.95" cy="17.00" r="5" class="teal"/>
+<text x="4.00" y="56.00" text-anchor="start" class="head">Rest V</text>
+<text x="634.00" y="56.00" text-anchor="end" class="warm">−0.49 [−2.86, +1.33]</text>
+<path class="slope" d="M169.03 52.00 L392.13 52.00"/>
+<path class="slope" d="M169.03 48.00 L169.03 56.00"/>
+<path class="slope" d="M392.13 48.00 L392.13 56.00"/>
+<path d="M295.35 47.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="4.00" y="91.00" text-anchor="start" class="head">Rest A</text>
+<text x="634.00" y="91.00" text-anchor="end" class="accent">−0.79 [−3.24, +1.03]</text>
+<path class="bar" d="M149.11 87.00 L376.46 87.00"/>
+<path class="bar" d="M149.11 83.00 L149.11 91.00"/>
+<path class="bar" d="M376.46 83.00 L376.46 91.00"/>
+<circle cx="279.57" cy="87.00" r="5" class="teal"/>
+<text x="4.00" y="126.00" text-anchor="start" class="head">Cycling V</text>
+<text x="634.00" y="126.00" text-anchor="end" class="accent">+0.23 [−1.23, +1.43]</text>
+<path class="bar" d="M256.17 122.00 L397.47 122.00"/>
+<path class="bar" d="M256.17 118.00 L256.17 126.00"/>
+<path class="bar" d="M397.47 118.00 L397.47 126.00"/>
+<circle cx="333.77" cy="122.00" r="5" class="teal"/>
+<text x="4.00" y="161.00" text-anchor="start" class="head">Cycling A</text>
+<text x="634.00" y="161.00" text-anchor="end" class="accent">+0.46 [−1.14, +1.82]</text>
+<path class="bar" d="M260.96 157.00 L418.19 157.00"/>
+<path class="bar" d="M260.96 153.00 L260.96 161.00"/>
+<path class="bar" d="M418.19 153.00 L418.19 161.00"/>
+<circle cx="345.78" cy="157.00" r="5" class="teal"/>
+<!-- end transfer -->
+</svg>
+<svg role="img" aria-label="In SUGAR and Bath at rest, the mean error fell slightly. In Bath after cycling, the point estimates moved toward higher error. Each Bath interval spans zero." class="narrow" viewBox="0 0 302 298">
+<!-- begin m_transfer -->
+<path class="grid" d="M34.14 29.00 L34.14 49.00"/>
+<path class="grid" d="M34.14 85.00 L34.14 105.00"/>
+<path class="grid" d="M34.14 141.00 L34.14 161.00"/>
+<path class="grid" d="M34.14 197.00 L34.14 217.00"/>
+<path class="grid" d="M34.14 253.00 L34.14 273.00"/>
+<text x="34.14" y="293.00" text-anchor="middle" class="tick">−3</text>
+<path class="grid" d="M82.41 29.00 L82.41 49.00"/>
+<path class="grid" d="M82.41 85.00 L82.41 105.00"/>
+<path class="grid" d="M82.41 141.00 L82.41 161.00"/>
+<path class="grid" d="M82.41 197.00 L82.41 217.00"/>
+<path class="grid" d="M82.41 253.00 L82.41 273.00"/>
+<text x="82.41" y="293.00" text-anchor="middle" class="tick">−2</text>
+<path class="grid" d="M130.69 29.00 L130.69 49.00"/>
+<path class="grid" d="M130.69 85.00 L130.69 105.00"/>
+<path class="grid" d="M130.69 141.00 L130.69 161.00"/>
+<path class="grid" d="M130.69 197.00 L130.69 217.00"/>
+<path class="grid" d="M130.69 253.00 L130.69 273.00"/>
+<text x="130.69" y="293.00" text-anchor="middle" class="tick">−1</text>
+<path class="mark" d="M178.97 27.00 L178.97 51.00"/>
+<path class="mark" d="M178.97 83.00 L178.97 107.00"/>
+<path class="mark" d="M178.97 139.00 L178.97 163.00"/>
+<path class="mark" d="M178.97 195.00 L178.97 219.00"/>
+<path class="mark" d="M178.97 251.00 L178.97 275.00"/>
+<text x="178.97" y="293.00" text-anchor="middle" class="tick">0</text>
+<path class="grid" d="M227.24 29.00 L227.24 49.00"/>
+<path class="grid" d="M227.24 85.00 L227.24 105.00"/>
+<path class="grid" d="M227.24 141.00 L227.24 161.00"/>
+<path class="grid" d="M227.24 197.00 L227.24 217.00"/>
+<path class="grid" d="M227.24 253.00 L227.24 273.00"/>
+<text x="227.24" y="293.00" text-anchor="middle" class="tick">+1</text>
+<path class="grid" d="M275.52 29.00 L275.52 49.00"/>
+<path class="grid" d="M275.52 85.00 L275.52 105.00"/>
+<path class="grid" d="M275.52 141.00 L275.52 161.00"/>
+<path class="grid" d="M275.52 197.00 L275.52 217.00"/>
+<path class="grid" d="M275.52 253.00 L275.52 273.00"/>
+<text x="275.52" y="293.00" text-anchor="middle" class="tick">+2</text>
+<text x="4.00" y="19.00" text-anchor="start" class="head">SUGAR</text>
+<text x="297.00" y="19.00" text-anchor="end" class="accent">−0.40 [−0.74, −0.07]</text>
+<path class="bar" d="M143.19 39.00 L175.55 39.00"/>
+<path class="bar" d="M143.19 35.00 L143.19 43.00"/>
+<path class="bar" d="M175.55 35.00 L175.55 43.00"/>
+<circle cx="159.47" cy="39.00" r="5" class="teal"/>
+<text x="4.00" y="75.00" text-anchor="start" class="head">Rest V</text>
+<text x="297.00" y="75.00" text-anchor="end" class="warm">−0.49 [−2.86, +1.33]</text>
+<path class="slope" d="M40.83 95.00 L243.00 95.00"/>
+<path class="slope" d="M40.83 91.00 L40.83 99.00"/>
+<path class="slope" d="M243.00 91.00 L243.00 99.00"/>
+<path d="M155.30 90.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="4.00" y="131.00" text-anchor="start" class="head">Rest A</text>
+<text x="297.00" y="131.00" text-anchor="end" class="accent">−0.79 [−3.24, +1.03]</text>
+<path class="bar" d="M22.78 151.00 L228.80 151.00"/>
+<path class="bar" d="M22.78 147.00 L22.78 155.00"/>
+<path class="bar" d="M228.80 147.00 L228.80 155.00"/>
+<circle cx="141.00" cy="151.00" r="5" class="teal"/>
+<text x="4.00" y="187.00" text-anchor="start" class="head">Cycling V</text>
+<text x="297.00" y="187.00" text-anchor="end" class="accent">+0.23 [−1.23, +1.43]</text>
+<path class="bar" d="M119.80 207.00 L247.84 207.00"/>
+<path class="bar" d="M119.80 203.00 L119.80 211.00"/>
+<path class="bar" d="M247.84 203.00 L247.84 211.00"/>
+<circle cx="190.11" cy="207.00" r="5" class="teal"/>
+<text x="4.00" y="243.00" text-anchor="start" class="head">Cycling A</text>
+<text x="297.00" y="243.00" text-anchor="end" class="accent">+0.46 [−1.14, +1.82]</text>
+<path class="bar" d="M124.14 263.00 L266.61 263.00"/>
+<path class="bar" d="M124.14 259.00 L124.14 267.00"/>
+<path class="bar" d="M266.61 259.00 L266.61 267.00"/>
+<circle cx="201.00" cy="263.00" r="5" class="teal"/>
+<!-- end m_transfer -->
+</svg>
+</div><figcaption><strong>Figure 4.</strong> Direct fit with T minus direct glucose alone, mg/dL. Negative favors T. The diamond is the prespecified Bath test. SUGAR generated the hypothesis. Sites and visits in Bath are paired, so rows cannot be treated as independent replications.</figcaption></figure>
+<p>Rest V MAE fell from 18.75 to 18.26. Bias rose from +7.75 to +9.23. Four men improved, six worsened and none tied (two-sided exact sign test <i>p</i> = 0.754). Omitting one man at a time gave a mean change between −1.01 and +0.49. The result was compatible with benefit and harm. We made no multiplicity adjustment for other contrasts.</p>
+<h3>What counted as an observation?</h3>
+<p>One cycling visit lacked the scheduled 105- and 120-minute draws from both sites. The deposited values at 105 and 120 minutes repeat minute 90. We kept all ten rest visits and excluded the affected cycling visit. Paired exercise comparisons used the same nine complete men at both visits.</p>
+<aside><strong>Sensitivity.</strong> Restoring the filled endpoint changed the cycling estimates for V and A to +0.32 and +0.41. Dividing insulin by 6.945 instead of 6 left the rest V estimate at −0.49 after rounding, with limits −2.84 and +1.32.</aside>
+<footer><a href="#abstract">Glucose and insulin · Draft</a><span>8 of 12</span></footer>
+</section>
+
+<section id="sites">
+<header><span>Human Worldmodel</span><span>Measurement analysis &nbsp; · &nbsp; 09</span></header>
+<div class="kicker">08 · Two sites in one person</div>
+<h2>Change the inputs, keep the target</h2>
+<p>We returned to the original recurrent model. Hold the target fixed and supply the other site’s three glucose and insulin pairs. The model receives no site indicator. At each draw, both sites are sampled simultaneously.</p>
+<div class="tab"><div class="tablewrap"><table id="t-sites">
+<caption><strong>Table 5.</strong> MAE by target. Midpoint and same-site columns use matched inputs. Bias refers to the same-site model. Crossed uses the other inputs. Change is crossed minus same-site.</caption>
+<thead><tr><th scope="col">Target</th><th scope="col">Midpoint</th><th scope="col">Same</th><th scope="col">Bias</th><th scope="col">Crossed</th><th scope="col">Change [95% interval]</th></tr></thead><tbody>
+<!-- begin sites -->
+<tr><th scope="row">Rest V</th><td data-label="Midpoint">16.43</td><td data-label="Same">18.47</td><td data-label="Bias">+15.17</td><td data-label="Crossed">27.39</td><td data-label="Change [95% interval]">+8.92 [+2.04, +15.30]</td></tr>
+<tr><th scope="row">Rest A</th><td data-label="Midpoint">19.41</td><td data-label="Same">20.36</td><td data-label="Bias">+15.04</td><td data-label="Crossed">14.01</td><td data-label="Change [95% interval]">−6.35 [−11.80, −0.10]</td></tr>
+<tr><th scope="row">Cycling V</th><td data-label="Midpoint">13.92</td><td data-label="Same">15.20</td><td data-label="Bias">+10.22</td><td data-label="Crossed">19.19</td><td data-label="Change [95% interval]">+3.99 [−0.64, +8.41]</td></tr>
+<tr><th scope="row">Cycling A</th><td data-label="Midpoint">16.63</td><td data-label="Same">18.44</td><td data-label="Bias">+11.97</td><td data-label="Crossed">17.11</td><td data-label="Change [95% interval]">−1.33 [−5.50, +2.73]</td></tr>
+<!-- end sites -->
+</tbody></table></div></div>
+<figure><div class="plot">
+<svg role="img" aria-label="At rest the minute 60 glucose contribution alone shifts the forecast upward by 11.76 mg/dL. The preceding glucose contribution offsets 5.59 of this." class="wide" viewBox="0 0 640 240">
+<!-- begin terms -->
+<path class="grid" d="M108.00 26.00 L108.00 217.00"/>
+<text x="108.00" y="235.00" text-anchor="middle" class="tick">−6</text>
+<path class="grid" d="M185.17 26.00 L185.17 217.00"/>
+<text x="185.17" y="235.00" text-anchor="middle" class="tick">−3</text>
+<path class="mark" d="M262.33 26.00 L262.33 217.00"/>
+<text x="262.33" y="235.00" text-anchor="middle" class="tick">0</text>
+<path class="grid" d="M339.50 26.00 L339.50 217.00"/>
+<text x="339.50" y="235.00" text-anchor="middle" class="tick">+3</text>
+<path class="grid" d="M416.67 26.00 L416.67 217.00"/>
+<text x="416.67" y="235.00" text-anchor="middle" class="tick">+6</text>
+<path class="grid" d="M493.83 26.00 L493.83 217.00"/>
+<text x="493.83" y="235.00" text-anchor="middle" class="tick">+9</text>
+<path class="grid" d="M571.00 26.00 L571.00 217.00"/>
+<text x="571.00" y="235.00" text-anchor="middle" class="tick">+12</text>
+<text x="3.00" y="15.00" text-anchor="start" class="accent">Rest</text>
+<text x="633.00" y="15.00" text-anchor="end" class="warm">Cycling</text>
+<text x="2.00" y="48.00" text-anchor="start" class="head">G0</text>
+<path class="bar" d="M262.33 37.00 L338.85 37.00"/>
+<circle cx="338.85" cy="37.00" r="4.5" class="teal"/>
+<text x="347.85" y="41.00" text-anchor="start" class="accent">+2.97</text>
+<path class="slope" d="M262.33 53.00 L253.22 53.00"/>
+<path d="M253.22 48.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="245.22" y="57.00" text-anchor="end" class="warm">−0.35</text>
+<text x="2.00" y="79.00" text-anchor="start" class="head">G30</text>
+<path class="bar" d="M262.33 68.00 L118.46 68.00"/>
+<circle cx="118.46" cy="68.00" r="4.5" class="teal"/>
+<text x="110.46" y="72.00" text-anchor="end" class="accent">−5.59</text>
+<path class="slope" d="M262.33 84.00 L185.93 84.00"/>
+<path d="M185.93 79.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="177.93" y="88.00" text-anchor="end" class="warm">−2.97</text>
+<text x="2.00" y="110.00" text-anchor="start" class="head">G60</text>
+<path class="bar" d="M262.33 99.00 L564.77 99.00"/>
+<circle cx="564.77" cy="99.00" r="4.5" class="teal"/>
+<text x="573.77" y="103.00" text-anchor="start" class="accent">+11.76</text>
+<path class="slope" d="M262.33 115.00 L490.40 115.00"/>
+<path d="M490.40 110.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="499.40" y="119.00" text-anchor="start" class="warm">+8.87</text>
+<text x="2.00" y="141.00" text-anchor="start" class="head">I0</text>
+<path class="bar" d="M262.33 130.00 L266.29 130.00"/>
+<circle cx="266.29" cy="130.00" r="4.5" class="teal"/>
+<text x="275.29" y="134.00" text-anchor="start" class="accent">+0.15</text>
+<path class="slope" d="M262.33 146.00 L263.01 146.00"/>
+<path d="M263.01 141.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="272.01" y="150.00" text-anchor="start" class="warm">+0.03</text>
+<text x="2.00" y="172.00" text-anchor="start" class="head">I30</text>
+<path class="bar" d="M262.33 161.00 L327.28 161.00"/>
+<circle cx="327.28" cy="161.00" r="4.5" class="teal"/>
+<text x="336.28" y="165.00" text-anchor="start" class="accent">+2.53</text>
+<path class="slope" d="M262.33 177.00 L310.92 177.00"/>
+<path d="M310.92 172.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="319.92" y="181.00" text-anchor="start" class="warm">+1.89</text>
+<text x="2.00" y="203.00" text-anchor="start" class="head">I60</text>
+<path class="bar" d="M262.33 192.00 L263.48 192.00"/>
+<circle cx="263.48" cy="192.00" r="4.5" class="teal"/>
+<text x="272.48" y="196.00" text-anchor="start" class="accent">+0.04</text>
+<path class="slope" d="M262.33 208.00 L254.61 208.00"/>
+<path d="M254.61 203.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="246.61" y="212.00" text-anchor="end" class="warm">−0.30</text>
+<!-- end terms -->
+</svg>
+<svg role="img" aria-label="At rest the minute 60 glucose contribution alone shifts the forecast upward by 11.76 mg/dL. The preceding glucose contribution offsets 5.59 of this." class="narrow" viewBox="0 0 302 294">
+<!-- begin m_terms -->
+<path class="grid" d="M79.00 32.00 L79.00 268.00"/>
+<text x="79.00" y="286.00" text-anchor="middle" class="tick">−6</text>
+<path class="grid" d="M107.00 32.00 L107.00 268.00"/>
+<text x="107.00" y="286.00" text-anchor="middle" class="tick">−3</text>
+<path class="mark" d="M135.00 32.00 L135.00 268.00"/>
+<text x="135.00" y="286.00" text-anchor="middle" class="tick">0</text>
+<path class="grid" d="M163.00 32.00 L163.00 268.00"/>
+<text x="163.00" y="286.00" text-anchor="middle" class="tick">+3</text>
+<path class="grid" d="M191.00 32.00 L191.00 268.00"/>
+<text x="191.00" y="286.00" text-anchor="middle" class="tick">+6</text>
+<path class="grid" d="M219.00 32.00 L219.00 268.00"/>
+<text x="219.00" y="286.00" text-anchor="middle" class="tick">+9</text>
+<path class="grid" d="M247.00 32.00 L247.00 268.00"/>
+<text x="247.00" y="286.00" text-anchor="middle" class="tick">+12</text>
+<text x="3.00" y="15.00" text-anchor="start" class="accent">Rest</text>
+<text x="298.00" y="15.00" text-anchor="end" class="warm">Cycling</text>
+<text x="2.00" y="54.00" text-anchor="start" class="head">G0</text>
+<path class="bar" d="M135.00 43.00 L162.76 43.00"/>
+<circle cx="162.76" cy="43.00" r="4.5" class="teal"/>
+<text x="171.76" y="47.00" text-anchor="start" class="accent">+2.97</text>
+<path class="slope" d="M135.00 59.00 L131.69 59.00"/>
+<path d="M131.69 54.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="123.69" y="63.00" text-anchor="end" class="warm">−0.35</text>
+<text x="2.00" y="94.00" text-anchor="start" class="head">G30</text>
+<path class="bar" d="M135.00 83.00 L82.80 83.00"/>
+<circle cx="82.80" cy="83.00" r="4.5" class="teal"/>
+<text x="74.80" y="87.00" text-anchor="end" class="accent">−5.59</text>
+<path class="slope" d="M135.00 99.00 L107.28 99.00"/>
+<path d="M107.28 94.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="99.28" y="103.00" text-anchor="end" class="warm">−2.97</text>
+<text x="2.00" y="134.00" text-anchor="start" class="head">G60</text>
+<path class="bar" d="M135.00 123.00 L244.74 123.00"/>
+<circle cx="244.74" cy="123.00" r="4.5" class="teal"/>
+<text x="253.74" y="127.00" text-anchor="start" class="accent">+11.76</text>
+<path class="slope" d="M135.00 139.00 L217.75 139.00"/>
+<path d="M217.75 134.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="226.75" y="143.00" text-anchor="start" class="warm">+8.87</text>
+<text x="2.00" y="174.00" text-anchor="start" class="head">I0</text>
+<path class="bar" d="M135.00 163.00 L136.44 163.00"/>
+<circle cx="136.44" cy="163.00" r="4.5" class="teal"/>
+<text x="145.44" y="167.00" text-anchor="start" class="accent">+0.15</text>
+<path class="slope" d="M135.00 179.00 L135.25 179.00"/>
+<path d="M135.25 174.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="144.25" y="183.00" text-anchor="start" class="warm">+0.03</text>
+<text x="2.00" y="214.00" text-anchor="start" class="head">I30</text>
+<path class="bar" d="M135.00 203.00 L158.57 203.00"/>
+<circle cx="158.57" cy="203.00" r="4.5" class="teal"/>
+<text x="167.57" y="207.00" text-anchor="start" class="accent">+2.53</text>
+<path class="slope" d="M135.00 219.00 L152.63 219.00"/>
+<path d="M152.63 214.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="161.63" y="223.00" text-anchor="start" class="warm">+1.89</text>
+<text x="2.00" y="254.00" text-anchor="start" class="head">I60</text>
+<path class="bar" d="M135.00 243.00 L135.41 243.00"/>
+<circle cx="135.41" cy="243.00" r="4.5" class="teal"/>
+<text x="144.41" y="247.00" text-anchor="start" class="accent">+0.04</text>
+<path class="slope" d="M135.00 259.00 L132.20 259.00"/>
+<path d="M132.20 254.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="124.20" y="263.00" text-anchor="end" class="warm">−0.30</text>
+<!-- end m_terms -->
+</svg>
+</div><figcaption><strong>Figure 5.</strong> Mean signed contributions to the A−V prediction gap from glucose (G) and insulin (I) at each minute, in mg/dL. Circles show rest and diamonds cycling. The six terms add exactly before rounding. No floor was active.</figcaption></figure>
+<p>At rest, switching only glucose from V to A shifted the forecast by +9.14 and switching only insulin shifted it by +2.72. Switching both moved it +11.86. The observed endpoint gap averaged +12.00. The model overestimated both endpoints. Lower V inputs partly cancelled that bias for A targets.</p>
+<p class="note">The midpoint gave lower MAE than the same-site transition in all four comparisons. A reduction under crossed inputs cannot establish that samples are interchangeable.</p>
+<footer><a href="#abstract">Glucose and insulin · Draft</a><span>9 of 12</span></footer>
+</section>
+
+<section id="discussion">
+<header><span>Human Worldmodel</span><span>Interpretation &nbsp; · &nbsp; 10</span></header>
+<div class="kicker">09 · Person-level contrasts</div>
+<h2>Agreement in means can hide error</h2>
+<p>How accurately could the same transition forecast a difference for one person? We compared each predicted contrast with zero and with the corresponding contrast in measured glucose at minute 60. The interaction subtracts the rest A−V gap from the cycling A−V gap within the same person.</p>
+<div class="tab"><div class="tablewrap"><table id="t-contrasts">
+<caption><strong>Table 6.</strong> Mean observed and predicted differences, then MAE for three approaches, all in mg/dL. Signs count agreements among nonzero pairs. Only the first row includes ten people.</caption>
+<thead><tr><th scope="col">Contrast</th><th scope="col">Observed</th><th scope="col">Predicted</th><th scope="col">Model</th><th scope="col">Zero</th><th scope="col">Carry</th><th scope="col">Signs</th></tr></thead><tbody>
+<!-- begin contrasts -->
+<tr><th scope="row">Rest A−V</th><td data-label="Observed">+12.00</td><td data-label="Predicted">+11.86</td><td data-label="Model">8.23</td><td data-label="Zero">12.43</td><td data-label="Carry">10.40</td><td data-label="Signs">9/10</td></tr>
+<tr><th scope="row">Cycling A−V</th><td data-label="Observed">+5.40</td><td data-label="Predicted">+7.16</td><td data-label="Model">4.84</td><td data-label="Zero">5.93</td><td data-label="Carry">8.13</td><td data-label="Signs">7/9</td></tr>
+<tr><th scope="row">Exercise − rest V</th><td data-label="Observed">−0.52</td><td data-label="Predicted">−5.37</td><td data-label="Model">20.78</td><td data-label="Zero">17.09</td><td data-label="Carry">25.10</td><td data-label="Signs">5/9</td></tr>
+<tr><th scope="row">Exercise − rest A</th><td data-label="Observed">−6.91</td><td data-label="Predicted">−10.10</td><td data-label="Model">19.63</td><td data-label="Zero">17.96</td><td data-label="Carry">25.18</td><td data-label="Signs">6/9</td></tr>
+<tr><th scope="row">Interaction</th><td data-label="Observed">−6.39</td><td data-label="Predicted">−4.73</td><td data-label="Model">8.31</td><td data-label="Zero">7.31</td><td data-label="Carry">12.37</td><td data-label="Signs">5/9</td></tr>
+<!-- end contrasts -->
+</tbody></table></div></div>
+<p>The mean gap at rest was accurate within 0.14 mg/dL but individual gap errors averaged 8.23. The interaction beat carrying the contrast forward in all nine men, MAE change −4.06 [−5.82, −2.40]. Against zero, the change was +1.00 [−4.44, +6.42]. Including the filled endpoint increased interaction MAE to 9.83 versus 7.12 for zero.</p>
+<h3>Why the distinction matters</h3>
+<p>An update can amplify the wrong signal. In an <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/HUMET_TRANSFER.md">earlier, separate Bath test</a> of an hourly HuMet model, replacing predicted state with measurements raised error for the cycling versus rest contrast after breakfast from 29.84 to 31.51 mg/dL. Five of 12 improved. The difference of +1.67 [−2.19, +5.81] left substantial uncertainty. We cannot exclude participant overlap across Bath studies and did not combine them.</p>
+<p>All exercise forecasts here already contain post-exercise measurements. None tests a decision made before exercise. Sex, age, clinical context, sampling method and laboratory calibrations could affect transport. The small male crossover cannot identify these contributions separately.</p>
+<aside><strong>Next test.</strong> Compare a site-aware observation model with the midpoint and zero-change controls in new people. Withhold entire participants, keep the endpoint site fixed and report both levels and contrasts.</aside>
+<footer><a href="#abstract">Glucose and insulin · Draft</a><span>10 of 12</span></footer>
+</section>
+
+<section id="methods">
+<header><span>Human Worldmodel</span><span>Reproducibility &nbsp; · &nbsp; 11</span></header>
+<div class="kicker">10 · Protocol, limitations and review</div>
+<h2>What was fixed before each test?</h2>
+<p>We used timestamped project plans. They were not registry submissions. The first plan followed inspection of schemas, counts, missingness, fasting medians and published descriptions. The second followed the first SUGAR results. The final plan followed inspection of the Bath study design, instructions, headers, visit counts and previously published group findings.</p>
+<ol class="steps links">
+<li><b>1 &nbsp; Development → SUGAR</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/e8a8d6d50bcf2d953a34157b8b3d4d4e0609f605/tools/evidence/CHALLENGE_PROTOCOL.md">Plan</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/53abb117a8780cf242d7a2ae15d69388cf16c8d0/tools/evidence/challenge_fit.json">Frozen transition</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/8f78872258808cdaaee65d594a006913c2bd52e6/tools/evidence/challenge_results.json">Results</a></li>
+<li><b>2 &nbsp; Post hoc exchange</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/ba3ba884bd5cd72232f04fc62146eb3210ac8cf0/tools/evidence/CHALLENGE_INSULIN_PLAN.md">Plan</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/bd77a1996fdb7ea1601c138c08d8f450fb6b51c7/tools/evidence/challenge_insulin_fit.json">Six frozen fits</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/8f78872258808cdaaee65d594a006913c2bd52e6/tools/evidence/challenge_insulin_results.json">Results</a></li>
+<li><b>3 &nbsp; Bath</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/adf746cb0c62ffa6e1627065ffd267079beac92c/tools/evidence/CHALLENGE_SITES_PLAN.md">Plan</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/8f78872258808cdaaee65d594a006913c2bd52e6/tools/evidence/challenge_sites_results.json">Results</a> · <a href="https://clinicaltrials.gov/study/NCT02852044">Original trial record</a></li>
+</ol>
+<h3>Assay units and selection</h3>
+<p>We converted glucose by 18.0156 mg/dL per mmol/L and Bath insulin by 6 pmol/L per µIU/mL.<sup><a href="#ref8">8</a></sup> SUGAR headers omit units. We assumed mg/dL and µIU/mL equivalents from context and fasting medians of 101.5 and 6.9. Rescaling insulin by 0.85 or 1.15 gave MAEs of 21.47 and 21.35. Norwegian insulin documentation conflicts. In 52 records the assumed scale reproduced fasting HOMA-IR within 1%. Four missed and one lacked the index. Training on the 52 gave 21.15 MAE. Complete-case selection can shift all results.</p>
+<h3>Checks and disclosures</h3>
+<p>Independent XML readers and scalar calculations checked the main comparisons. An external check of browser refits reproduced 202 summary statistics over 1,425 SUGAR forecasts. Only aggregate records and coefficients accompany this draft. See the <a href="https://github.com/yj-yu/human-worldmodel/tree/main/tools/evidence">reproduction guides</a> and <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/plasma_paper.py">table and figure code</a>.</p>
+<p class="meta">AI assisted with analysis, code and drafting. No named authorship is assigned. Human investigators must verify primary sources, permissions, statistical design, ethics review requirements, disclosures and reporting against TRIPOD+AI before submission.<sup><a href="#ref9">9</a></sup> No diagnosis, treatment recommendation or individual validation is intended.</p>
+<footer><a href="#abstract">Glucose and insulin · Draft</a><span>11 of 12</span></footer>
+</section>
+
+<section id="references">
+<header><span>Human Worldmodel</span><span>Literature &nbsp; · &nbsp; 12</span></header>
+<div class="kicker">11 · Sources</div>
+<h2>References and data</h2>
+<p class="note">Data entries identify the releases used for secondary analysis. The original investigators did not supply these models or forecast comparisons.</p>
+<ol class="refs">
+<!-- begin refs -->
+<li id="ref1">Isaksen VT, Larsen MA, Goll R et al. Correlations between modest weight loss and leptin to adiponectin ratio, insulin and leptin resensitization in a small cohort of Norwegian individuals with obesity. Endocr Metab Sci. 2023, 12, 100134. <a href="https://doi.org/10.1016/j.endmts.2023.100134">10.1016/j.endmts.2023.100134</a></li>
+<li id="ref2">Isaksen VT, Larsen MA, Goll R et al. Replication data for the Norwegian study of weight loss and resensitization. DataverseNO, 2019, v1.3. <a href="https://doi.org/10.18710/KRYLXN">10.18710/KRYLXN</a></li>
+<li id="ref3">de Boer IH, Zelnick L, Afkarian M et al. Impaired glucose and insulin homeostasis in moderate-severe CKD. J Am Soc Nephrol. 2016, 27, 2861–2871. <a href="https://doi.org/10.1681/ASN.2015070756">10.1681/ASN.2015070756</a></li>
+<li id="ref4">Ahmadi A, Gamboa J, Norman J et al. Impaired incretin homeostasis in nondiabetic moderate-to-severe CKD. Clin J Am Soc Nephrol. 2025, 20, 12–22. <a href="https://doi.org/10.2215/CJN.0000000000000566">10.2215/CJN.0000000000000566</a></li>
+<li id="ref5">Ahmadi A. SUGAR study metadata. Figshare, 2024, v1. <a href="https://doi.org/10.6084/m9.figshare.24978102.v1">10.6084/m9.figshare.24978102.v1</a></li>
+<li id="ref6">Edinburgh RM, Hengist A, Smith HA et al. Prior exercise alters the difference between arterialised and venous glycaemia. Implications for blood sampling procedures. Br J Nutr. 2017, 117, 1414–1421. <a href="https://doi.org/10.1017/S0007114517001362">10.1017/S0007114517001362</a></li>
+<li id="ref7">Edinburgh R, Hengist A, Smith H et al. Dataset for the study of prior exercise and arterialised and venous glycaemia. University of Bath Research Data Archive, 2017, v1. <a href="https://doi.org/10.15125/BATH-00352">10.15125/BATH-00352</a></li>
+<li id="ref8">Knopp JL, Holder-Pearson L, Chase JG. Insulin units and conversion factors. A story of truth, boots, and faster half-truths. J Diabetes Sci Technol. 2019, 13, 597–600. <a href="https://doi.org/10.1177/1932296818805074">10.1177/1932296818805074</a></li>
+<li id="ref9">Collins GS, Moons KGM, Dhiman P et al. TRIPOD+AI statement. Updated guidance for reporting clinical prediction models that use regression or machine learning methods. BMJ. 2024, 385, e078378. <a href="https://doi.org/10.1136/bmj-2023-078378">10.1136/bmj-2023-078378</a></li>
+<li id="ref10">Fisher A, Rudin C, Dominici F. All models are wrong, but many are useful. Learning a variable’s importance by studying an entire class of prediction models simultaneously. J Mach Learn Res. 2019, 20(177), 1–81. <a href="https://jmlr.org/papers/v20/18-760.html">Article</a></li>
+<!-- end refs -->
+</ol>
+<aside><strong>Explore.</strong> <a href="https://yj-yu.github.io/human-worldmodel/#world/glucose">Refit the transition using pooled training statistics</a> and change simulated readings. The example is independent of all test records.</aside>
+<footer><a href="#abstract">Glucose and insulin · Draft</a><span>12 of 12</span></footer>
+</section>
+</main>
+</body>
+</html>
