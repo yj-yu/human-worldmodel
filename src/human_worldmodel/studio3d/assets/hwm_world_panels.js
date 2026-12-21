@@ -1343,6 +1343,8 @@
       if (active === 'measure') error('');
     }
     async function file(el) {
+      // Lab-owned file selections can be used together and must survive this change event.
+      if (!['w-model-file', 'w-scenario-file', 'w-readings-file'].includes(el.id)) return;
       const file = el.files[0];
       el.value = '';
       if (!file) return;

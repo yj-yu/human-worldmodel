@@ -38,9 +38,23 @@
       },
       signal,
     );
+    const personal = S.PersonalLab.create(
+      root,
+      l,
+      session,
+      {
+        save: (...args) => actions.save(...args),
+        open: () => choose('journal', false),
+        resume: (data) => {
+          if (session.review()) choose('journal', false);
+          journal.resume(data);
+        },
+      },
+      signal,
+    );
     let v,
       s,
-      page = data.evidence ? 'study' : 'scene',
+      page = data.local ? 'personal' : data.evidence ? 'study' : 'scene',
       key = 'glucose',
       band = true,
       offset = 30,
@@ -151,7 +165,7 @@
       }
     }
     function refresh() {
-      if (page === 'study' || !v) return;
+      if (page === 'study' || page === 'personal' || !v) return;
       plot = P.plot($('plot'), v, key, band, l);
       current();
       if (body()) stage.draw();
@@ -265,7 +279,12 @@
       s = session.state();
       for (const k of Object.keys(V.tabs(t))) pressed('tab-' + k, k === page);
       ic('study').hidden = page !== 'study';
-      ic('work').hidden = page === 'study';
+      $('personal').hidden = page !== 'personal';
+      ic('work').hidden = page === 'study' || page === 'personal';
+      if (page === 'personal') {
+        personal.draw();
+        return;
+      }
       if (page === 'study') {
         S.TimelineEvidence.render(root, l);
         return;
@@ -330,6 +349,7 @@
     function choose(next, rows = true) {
       if (next !== page) {
         journal.cancel();
+        personal.cancel();
         offset = 30;
         if (next === 'journal' && !session.review()) {
           rows = true;

@@ -10,6 +10,7 @@
   const tabs = (t) => ({
     scene: t('전신 시계', 'Body clock'),
     journal: t('기록 이어가기', 'Journal'),
+    personal: t('개인 보정', 'Local fit'),
     study: t('공개 자료 검증', 'Evidence'),
   });
   const inp = (k, title, a, b, step = 1, value = '', hint = '') =>
@@ -148,6 +149,7 @@
       ${button('apply', t('전신에서 보기', 'Open in body'), 'group', 'ic-action')}
     </div>
    </div>
+   ${S.PersonalView.markup(t)}
    ${S.TimelineEvidence.markup(t)}
    </div>`;
   }

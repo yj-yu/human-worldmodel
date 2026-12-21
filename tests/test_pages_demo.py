@@ -7567,3 +7567,106 @@ def test_editable_clock_replays_a_late_diary_and_preserves_issued_forecasts_offl
     page.wait_for_selector("#tl-line")
     assert page.input_value("#tl-line") == ""
     assert page.is_visible("#tl-plot")
+
+
+def test_local_learning_counts_only_arrived_targets_and_preserves_files_offline(
+    staged_page,
+):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base + "#world/local-fit", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#lc-sites .lc-bar")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def button(k):
+        return page.locator(f'[data-lc="{k}"]')
+
+    def tab(k):
+        page.locator(f'[data-ic="tab-{k}"]').click()
+
+    def export(k):
+        with page.expect_download() as item:
+            button(k).click()
+        return item.value.path().read_bytes()
+
+    def upload(k, data):
+        page.set_input_files(
+            "#lc-" + k,
+            {"name": "private.csv", "mimeType": "text/csv", "buffer": data.encode()},
+        )
+
+    study = page.inner_text("#lc-sites")
+    assert all(
+        x in study for x in ("2,649", "303", "16.280", "16.186", "-0.170", "-0.794")
+    )
+    page.select_option("#lc-channel", "pulse")
+    assert page.inner_text("#lc-unit") == "bpm"
+    page.select_option("#lc-channel", "glucose")
+    button("private").click()
+    assert button("fit").is_disabled()
+    page.select_option("#lc-source", "csv")
+    page.locator("#lc-files summary").click()
+    header = export("sensor-template").decode().splitlines()[0]
+    diary = export("diary-template").decode().strip()
+    page.locator("#lc-files summary").click()
+
+    # An invented pair of traces for exercising the offline controls only.
+    data = (
+        header
+        + "\n"
+        + "".join(f"{i},{i},{91 + i % 37},{70 + i % 22}\n" for i in range(-2875, 1, 5))
+    )
+    upload("sensor", data)
+    upload("diary", diary + "\n-900,-930,meal,15,50,20,5\n-495,-505,walk,25,,,\n")
+    assert button("fit").is_disabled()
+    page.check("#lc-confirm")
+    button("fit").click()
+    page.wait_for_selector("#lc-plot svg")
+    assert page.inner_text("#lc-about").count("✓") == 2
+    assert not page.is_checked("#lc-confirm")
+    latest = page.inner_text("#lc-errors")
+    saved = json.loads(export("download"))
+    assert not saved.get("synthetic_through") and saved["through"] == 2880
+    assert "private.csv" not in str(saved)
+    page.focus("#lc-slide")
+    page.keyboard.press("Home")
+    assert page.locator("#lc-plot circle").count() == 2
+    assert "0건" in page.inner_text("#lc-errors") and button("back").is_disabled()
+    button("outcome").click()
+    assert "나중에 받은 관측" in page.inner_text("#lc-outcome")
+    assert "0건" in page.inner_text("#lc-errors")
+    button("next").click()
+    assert not page.inner_text("#lc-outcome")
+    assert page.locator("#lc-plot circle").count() == 5
+    button("end").click()
+    assert latest == page.inner_text("#lc-errors")
+    page.set_viewport_size({"width": 320, "height": 700})
+    assert page.locator("#ic-root").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    button("open").click()
+    page.wait_for_selector("#tl-record")
+    tab("personal")
+    page.select_option("#lc-source", "journal")
+    assert not page.is_visible("#lc-person")
+    page.check("#lc-confirm")
+    button("fit").click()
+    assert (
+        json.loads(export("download")) == saved
+        and page.inner_text("#lc-errors") == latest
+    )
+    button("clear").click()
+    assert page.inner_text("#lc-errors") == "" and not page.is_checked("#lc-confirm")
+    button("study").click()
+    assert page.inner_text("#lc-sites") == study
+    tab("scene")
+    page.locator('[data-ic="copy"]').click()
+    page.locator('[data-ic="accept"]').click()
+    tab("personal")
+    button("private").click()
+    assert page.is_disabled("#lc-confirm") and button("fit").is_disabled()
+    assert before == page.inner_text("#w-events")
+    page.keyboard.press("Escape")

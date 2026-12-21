@@ -244,6 +244,10 @@
     $('which').addEventListener('change', edit, { signal });
     return {
       command,
+      resume(data) {
+        cancel();
+        replace(() => session.restore(data));
+      },
       post,
       report,
       render,
