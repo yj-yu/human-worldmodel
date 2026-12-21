@@ -193,3 +193,55 @@ def test_synthetic_folds_meal_masks_and_held_eligibility(tmp_path):
             assert r["contrasts"]["both-food"]["n"] == 7
     with pytest.raises(ValueError):
         m.load_fit(tmp_path, 2, True, {"no-skin-2": {"digest": "corrupt"}})
+
+
+def test_resumable_download_preserves_complete_blocks_and_handles_short_reads(
+    monkeypatch,
+):
+    from io import BytesIO
+
+    record = []
+
+    class Span(BytesIO):
+        status = 206
+
+    def source(req, timeout):
+        record.append(req.get_header("Range"))
+        n = len(record)
+        result = Span([b"abcd", b"ef", b"efgh", b"i"][n - 1])
+        result.headers = {
+            "Content-Range": "bytes " + ["0-3", "4-7", "4-7", "8-8"][n - 1] + "/9"
+        }
+        return result
+
+    monkeypatch.setattr(files, "urlopen", source)
+    monkeypatch.setattr(files.time, "sleep", lambda n: None)
+    assert files._download("https://example.invalid/a", chunk=4) == b"abcdefghi"
+    assert record == ["bytes=0-3", "bytes=4-7", "bytes=4-7", "bytes=8-11"]
+
+
+def test_rejects_duplicate_or_misreported_segment_and_stops_on_access_limits(
+    monkeypatch,
+):
+    from io import BytesIO
+    from urllib.error import HTTPError
+
+    class Span(BytesIO):
+        status = 206
+
+        @property
+        def headers(self):
+            return {"Content-Range": "bytes 0-3/8"}
+
+    url = "https://example.invalid/a"
+    monkeypatch.setattr(files, "urlopen", lambda *args, **kw: Span(b"abcd"))
+    with pytest.raises(ValueError, match="Unexpected byte range"):
+        files._download(url, chunk=4)
+
+    def refused(req, timeout):
+        raise HTTPError(url, 429, "Back off", {}, None)
+
+    monkeypatch.setattr(files, "urlopen", refused)
+    monkeypatch.setattr(files.time, "sleep", lambda n: pytest.fail("must not retry"))
+    with pytest.raises(HTTPError):
+        files._download(url, chunk=4)

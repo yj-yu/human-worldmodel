@@ -10,10 +10,12 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+import re
 import time
+from http.client import IncompleteRead
 from pathlib import Path
 from urllib.parse import quote
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 if __package__:
     from . import meal_external as duke
@@ -31,6 +33,56 @@ def outside(root):
     return p
 
 
+def _download(url, *, chunk=None):
+    """Resume a large CSV at a validated byte boundary after short transfers."""
+    blocks = []
+    size = total = None
+    offset = failures = 0
+    while total is None or offset < total:
+        try:
+            req = Request(url, headers={"Accept-Encoding": "identity"})
+            if chunk:
+                req.add_header("Range", f"bytes={offset}-{offset + chunk - 1}")
+            with urlopen(req, timeout=180) as source:
+                if source.status == 206:
+                    span = re.fullmatch(
+                        r"bytes (\d+)-(\d+)/(\d+)",
+                        source.headers.get("Content-Range", ""),
+                    )
+                    if not span:
+                        raise ValueError("Missing byte range")
+                    start, end, length = map(int, span.groups())
+                    if (
+                        start != offset
+                        or end >= length
+                        or end < start
+                        or not chunk
+                        or end >= start + chunk
+                        or total not in (None, length)
+                    ):
+                        raise ValueError("Unexpected byte range")
+                    total = length
+                    size = end - start + 1
+                elif source.status == 200 and not offset:
+                    total = size = None
+                else:
+                    raise ValueError("Server did not honor the byte range")
+                data = source.read()
+                if size is None:
+                    return data
+                if len(data) != size:
+                    raise OSError("Incomplete wrist stream")
+            blocks.append(data)
+            offset += size
+            failures = 0
+        except (OSError, IncompleteRead) as err:
+            if getattr(err, "code", None) in (401, 403, 404, 429) or failures == 3:
+                raise
+            failures += 1
+            time.sleep(2**failures)
+    return b"".join(blocks)
+
+
 def read(folder, base, path, digest, download=False):
     root = outside(folder)
     compressed = path.endswith(".csv")
@@ -42,15 +94,8 @@ def read(folder, base, path, digest, download=False):
         with reader(p, "rb") as content:
             data = content.read()
     elif download:
-        for trial in range(3):
-            try:
-                with urlopen(base + quote(path, safe="/"), timeout=120) as source:
-                    data = source.read()
-                break
-            except OSError as err:
-                if getattr(err, "code", None) in (401, 403, 404, 429) or trial == 2:
-                    raise
-                time.sleep(2 ** (trial + 1))
+        chunk = 12 * 1024**2 if base == duke.BASE and compressed else None
+        data = _download(base + quote(path, safe="/"), chunk=chunk)
     else:
         raise FileNotFoundError(p)
     if hashlib.sha256(data).hexdigest() != digest:
