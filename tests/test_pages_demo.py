@@ -4917,3 +4917,140 @@ def test_pedaling_alignment_personal_transfer_and_local_branch(staged_page):
     assert page.locator('.w-occurs [data-w="stride-event-3"]').count() == 1
     assert not diag()["shaderErrors"]
     assert seen == len(requests)
+
+
+def test_meal_futures_share_training_with_independent_organ_clocks_and_explicit_apply(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def prompt(text):
+        if not page.is_visible("#w-prompt"):
+            page.locator("[data-w=tab-entry]:visible").first.click()
+        page.fill("#w-prompt", text)
+        page.press("#w-prompt", "Enter")
+        page.wait_for_selector("#mw-mesh canvas:visible")
+
+    def diag():
+        return page.evaluate("__HWM_STUDIO_API__.world.diagnostics()")
+
+    def cmd(name, tool=""):
+        page.locator(f'[data-mw{tool}="{name}"]:visible').first.click()
+
+    def values():
+        return [page.inner_text(f"#mw-number-{n}") for n in range(3)]
+
+    def download(key):
+        with page.expect_download() as saved:
+            page.locator(f'[data-w="meal-{key}"]').click()
+        with saved.value.path().open(encoding="utf-8-sig", newline="") as stream:
+            return list(csv.DictReader(stream))
+
+    start = diag()["minute"]
+    prompt("식사 비교 초코파이 한상자 먹고 한시간 뒤 소변 vs 초코파이 두개 먹고 한시간 뒤 소변")
+    assert page.input_value("#mw-key") == "bladder"
+    assert page.input_value("#mw-minute") == "80"
+    assert page.is_visible("#mw-caution.mw-warning")
+    assert page.locator("#mw-samples button").count() == 2
+    assert "40–550" in page.inner_text("#mw-caption")
+    assert "0.0 mL" in page.inner_text("#mw-secondary-0")
+    cmd("before")
+    assert "164.0 mL" in page.inner_text("#mw-secondary-0")
+    page.select_option("#mw-key", "filled")
+    assert values()[0] == "164.0"
+    cmd("after")
+    assert page.input_value("#mw-key") == "volume" and values()[0] == "0.0"
+    assert page.locator("#mw-samples button").first.inner_text().endswith("% w/v")
+    page.locator("#mw-samples button").last.click()
+    assert page.input_value("#mw-minute") == "65"
+    cmd("void")
+    assert page.input_value("#mw-minute") == "80"
+    page.select_option("#mw-key", "sensor")
+    assert values()[0] == values()[2] == "—" and values()[1] != "—"
+    table = download("export")
+    assert table[80]["sensor_delta_mg_dl"] == ""
+    assert table[80]["stop_reason"] == "dose"
+    assert table[80]["voided_pct_wv"] and not table[79]["voided_pct_wv"]
+    assert page.eval_on_selector("#mw-lab", "e=>e.scrollWidth<=e.clientWidth+1")
+    page.keyboard.press("Escape")
+    assert diag()["minute"] == start and not diag()["paired"]
+
+    page.set_viewport_size({"width": 1250, "height": 860})
+    prompt("compare meals 50g carbs vs 30g carbs")
+    assert page.input_value("#mw-minute") == "60"
+    assert page.locator("#mw-plot [data-eval]").count() == 16
+    initial = values()
+    body = page.inner_text("#mw-physical-0")
+    cmd("train")
+    cmd("practice", "t")
+    assert page.inner_text("#mw-progress") == "8 / 8"
+    assert page.input_value("#mw-method") == "adaptive"
+    assert page.locator("#mw-plot [data-eval]").count() == 4
+    assert page.inner_text("#mw-physical-0") == body
+    assert values()[2] != initial[2]
+    practiced = values()
+    page.fill("#mw-cursor", "0")
+    assert values() == initial
+    cmd("end", "t")
+    assert values() == practiced
+    cmd("back", "t")
+    assert page.inner_text("#mw-progress") == "7 / 8"
+    cmd("clear", "t")
+    assert values() == initial
+    assert not page.inner_text("#mw-last")
+    data = (
+        "start_min,available_min,carb_g,fat_g,protein_g,fiber_g,eat_min,"
+        "baseline_mg_dl,cgm60_mg_dl,cgm120_mg_dl\n"
+        "0,600,51,8,3,4,0,92,108,100\n"
+        "201,401,30,10,15,3,25,86,122,87\n"
+        "402,999,78,13,8,2,5,100,181,133\n"
+    )
+
+    def upload(text):
+        page.set_input_files("#mw-file", {"name": "data.csv", "mimeType": "text/csv", "buffer": text.encode()})
+
+    upload(data)
+    page.wait_for_function("document.getElementById('mw-progress').textContent==='3 / 3'")
+    replay = values()
+    assert replay[2] != initial[2]
+    cmd("back", "t")
+    assert "#1 " in page.inner_text("#mw-last")
+    cmd("next", "t")
+    upload(data.replace("201,401", "180,401"))
+    page.wait_for_function("document.getElementById('mw-train-message').textContent.includes('180')")
+    assert values() == replay
+    cmd("evidence")
+    assert "1.82" in page.inner_text("#mw-evidence")
+    cmd("editor")
+    page.fill("[data-mw-field=amount]", "53")
+    assert page.is_disabled("#mw-fraction")
+    cmd("side0", "e")
+    assert page.input_value("[data-mw-field=amount]") == "53"
+    page.click("#mw-editor-fields button[type=submit]")
+    assert values() != replay
+    cmd("undo", "e")
+    assert values() == replay
+    page.fill("#mw-sentence", "바나나 한 개 먹고 30분 뒤 15분 걷기")
+    cmd("enter", "e")
+    assert "바나나" in page.inner_text("#mw-name-1")
+    assert page.locator("#mw-list .mw-event").count() == 2
+    cmd("section")
+    page.fill("#mw-depth", "65")
+    assert page.is_disabled("[data-mw=color]")
+    cmd("section")
+    cmd("gap")
+    cmd("peak")
+    assert diag()["minute"] == start and not diag()["paired"]
+    page.locator("[data-w=meal-apply]").click()
+    page.wait_for_selector("#mw-lab", state="detached")
+    assert diag()["paired"]
+    page.keyboard.press("i")
+    page.wait_for_selector("#mw-lab")
+    assert page.is_hidden("#mw-experience")
+    assert page.input_value("#mw-method") == "population"
+    assert page.input_value("#mw-file") == ""
+    page.keyboard.press("Escape")

@@ -27187,3 +27187,1183 @@ html[lang='ko'] .inspect-actions button {
 #gtp-view .gtp-card > div span {
   white-space: nowrap;
 }
+
+/* Meal comparison and learning from personal logs. */
+#hwm-world .mw-entry {
+  display: grid;
+  grid-template-columns: 1fr 1.18fr;
+  gap: 6px;
+  margin-top: 12px;
+}
+#hwm-world .mw-entry button {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #a4e7df;
+  border: 1px solid #29525d;
+  border-radius: 8px;
+  background: linear-gradient(110deg, #14343e, #102b37);
+  min-height: 35px;
+  padding: 5px 7px;
+}
+#hwm-world .mw-entry button:last-child {
+  color: #b8deff;
+  border-color: #30526d;
+  background: linear-gradient(115deg, #152f46, #112638);
+}
+#hwm-world #w-dialog.mw-dialog {
+  width: min(1330px, 96vw);
+  max-width: 96vw;
+  height: min(964px, 95dvh);
+  max-height: 96dvh;
+  background: #0b1824;
+}
+#hwm-world #w-dialog.mw-dialog::backdrop {
+  background: #020b16e0;
+  backdrop-filter: none;
+}
+#hwm-world .mw-dialog .w-dialog-head {
+  padding: 10px 18px;
+  background: #101f2d;
+}
+#hwm-world .mw-dialog .w-dialog-body {
+  display: flex;
+  overflow: hidden;
+  padding: 0;
+}
+#mw-lab {
+  --edge: #2a4659;
+  --mute: #a6becf;
+  --teal: #72ebd0;
+  --tone: #b1d8fc;
+  --pad: 17px;
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) clamp(335px, 28vw, 379px);
+  font-size: 13px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+#mw-lab [hidden] {
+  display: none !important;
+}
+#mw-lab .mw-lane-0 {
+  --tone: #ffba72;
+}
+#mw-lab .mw-lane-1 {
+  --tone: #62f4d4;
+}
+#mw-lab .mw-lane-2 {
+  --tone: #d0b3ff;
+}
+#mw-lab :is(button, select, input[type='number'], textarea) {
+  color: #c9dfed;
+  min-width: 0;
+  gap: 5px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  background: #0c1d2b;
+  border: 1px solid var(--edge);
+  min-height: 32px;
+  padding: 4px 9px;
+  border-radius: 7px;
+}
+#mw-lab select {
+  max-width: 100%;
+  padding-inline: 6px;
+  cursor: pointer;
+  color-scheme: dark;
+}
+#mw-lab small {
+  color: var(--mute);
+  font-size: 12px;
+}
+#mw-lab :is(p, code) {
+  font-size: 12.5px;
+  color: var(--mute);
+  line-height: 1.58;
+  margin: 0;
+}
+#mw-lab input[type='range'] {
+  accent-color: var(--teal);
+  min-width: 0;
+  padding: 0;
+  height: 24px;
+  margin: 0;
+  cursor: pointer;
+}
+#mw-lab
+  :is(
+    .mw-between,
+    .mw-strip,
+    .mw-tools,
+    .mw-clock,
+    .mw-fit,
+    .mw-metrics,
+    #mw-shots,
+    .mw-trainer,
+    .mw-training-options,
+    #mw-portion,
+    #mw-section-controls,
+    .mw-ed-tools > div
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+#mw-lab .mw-between {
+  justify-content: space-between;
+}
+#mw-lab .mw-strip {
+  gap: 2px;
+  border: 1px solid var(--edge);
+  padding: 2px;
+  border-radius: 9px;
+  background: #071724;
+}
+#mw-lab .mw-strip button {
+  min-height: 29px;
+  padding: 4px 12px;
+  border-color: transparent;
+  background: transparent;
+}
+#mw-lab button[aria-pressed='true'] {
+  background: #194340;
+  border-color: #23605a;
+  color: var(--teal);
+}
+#mw-lab .mw-strip button[aria-pressed='true'] {
+  border-color: transparent;
+}
+#mw-main {
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px var(--pad) var(--pad);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background: linear-gradient(162deg, #0b1e2d, #081622 84%);
+}
+#mw-main > * {
+  flex: none;
+}
+#mw-main .mw-tools button,
+#mw-lab .mw-ed-tools button,
+#mw-lab .mw-trainer button:not(:last-child) {
+  width: 32px;
+  min-height: 32px;
+  padding: 0;
+}
+#mw-main #mw-anatomy {
+  flex: 1 0 236px;
+  position: relative;
+  isolation: isolate;
+  border: 1px solid #2a495c;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: #091927;
+  background-image:
+    linear-gradient(#83b9db09 1px, transparent 1px), linear-gradient(90deg, #83b9db09 1px, transparent 1px),
+    radial-gradient(ellipse 28% 80% at 25% 52%, #553b273e, transparent),
+    radial-gradient(ellipse 32% 78% at 75% 48%, #1a766b45, transparent), linear-gradient(155deg, #102332, #071522);
+  background-size:
+    37px 37px,
+    37px 37px,
+    auto,
+    auto,
+    auto;
+}
+#mw-anatomy:after {
+  position: absolute;
+  content: '';
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: linear-gradient(#315064, #547b93, #29465d);
+  pointer-events: none;
+}
+#mw-orbit,
+#mw-mesh,
+#mw-flow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#mw-orbit {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  outline-offset: -3px;
+}
+#mw-orbit.is-moving {
+  cursor: grabbing;
+}
+#mw-orbit:focus-visible {
+  outline: 2px solid #7be3cb;
+}
+#mw-flow,
+#mw-mesh {
+  pointer-events: none;
+}
+.mw-loading {
+  position: absolute;
+  inset: 45% 0 auto;
+  text-align: center;
+  color: #9fb6c6;
+}
+.mw-badge {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  top: 13px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--tone) 30%, transparent);
+  background: #0a1b29cf;
+  font-size: 13px;
+  box-shadow: 0 4px 15px #04142220;
+}
+.mw-badge.mw-lane-0 {
+  left: 13px;
+}
+.mw-badge.mw-lane-1 {
+  right: 13px;
+}
+.mw-badge > div {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  margin-bottom: 3px;
+}
+.mw-badge i,
+#mw-lab .mw-choice i {
+  display: grid;
+  place-items: center;
+  color: var(--tone);
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  width: 19px;
+  height: 20px;
+  line-height: 1;
+  border-radius: 5px;
+  border: 1px solid var(--tone);
+}
+.mw-badge strong {
+  color: var(--tone);
+  font-size: 22px;
+  letter-spacing: -0.03em;
+}
+.mw-badge span {
+  color: #aac5d7;
+  display: block;
+  font-size: 12px;
+}
+#mw-caption,
+#mw-lab #mw-section-controls {
+  z-index: 2;
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  border-radius: 8px;
+  background: #081723de;
+  padding: 5px 12px;
+  color: #ccdfed;
+  border: 1px solid #2a455c;
+  font-size: 12px;
+}
+#mw-caption {
+  pointer-events: none;
+}
+#mw-lab #mw-section-controls {
+  background: #0c2333;
+  gap: 10px;
+}
+#mw-section-controls input {
+  width: 155px;
+}
+#mw-section-controls output {
+  min-width: 51px;
+  text-align: end;
+}
+#mw-anatomy:has(#mw-section-controls:not([hidden])) #mw-caption {
+  display: none;
+}
+#mw-lab .mw-metrics,
+#mw-lab .mw-fit {
+  justify-content: space-between;
+  gap: 10px;
+}
+#mw-lab #mw-shots {
+  gap: clamp(9px, 1.3vw, 21px);
+  white-space: nowrap;
+}
+#mw-shots .mw-val {
+  font-weight: 600;
+  color: var(--tone);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+#mw-shots b {
+  font-size: 19px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+#mw-key {
+  max-width: 168px !important;
+}
+#mw-plot {
+  position: relative;
+  min-height: 138px;
+  height: clamp(143px, 18dvh, 202px);
+  border: 1px solid #254154;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #071522;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+#mw-plot svg {
+  width: 100%;
+  height: 100%;
+}
+#mw-lab .mw-clock {
+  gap: 13px;
+}
+
+#mw-lab .mw-clock time {
+  font-size: 15px;
+  font-weight: 650;
+}
+#mw-lab :is(.mw-clock, #mw-portion, .mw-trainer) input {
+  flex: 1;
+  width: 0;
+}
+#mw-lab .mw-fit {
+  color: #afc6d7;
+  border-top: 1px solid var(--edge);
+  padding-top: 10px;
+}
+#mw-lab .mw-fit select {
+  color: #c4dafa;
+}
+#mw-legend {
+  margin-left: auto;
+  text-align: right;
+  font-size: 12px;
+}
+#mw-hist {
+  font-size: 12px;
+  color: #99dbc8;
+}
+#mw-caution {
+  color: #a9bfd0;
+  font-size: 12px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#mw-caution.mw-warning {
+  color: #ffbf86;
+}
+#mw-samples {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+#mw-side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border-left: 1px solid var(--edge);
+  background: #0f1e2d;
+}
+#mw-lab #mw-tabs {
+  margin: 13px var(--pad) 8px;
+  flex: none;
+  background: #081825;
+}
+#mw-lab #mw-tabs button {
+  padding-inline: 4px;
+  flex: 1;
+}
+#mw-lab #mw-tabs [data-mw='top'] {
+  display: none;
+  flex: 0 0 28px;
+}
+#mw-scroll {
+  padding: 5px var(--pad) var(--pad);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#mw-scroll > section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+#mw-lab .mw-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+#mw-lab .mw-choice button {
+  text-align: left;
+  display: flex;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #0b1a28;
+  border: 1px solid #284559;
+}
+#mw-lab .mw-choice button[aria-pressed='true'] {
+  background: linear-gradient(115deg, color-mix(in srgb, var(--tone) 13%, #081827), #102634);
+  border-color: color-mix(in srgb, var(--tone) 64%, #183346);
+  color: var(--tone);
+}
+#mw-lab .mw-choice i {
+  width: 25px;
+  height: 27px;
+  margin-right: 1px;
+  flex: none;
+}
+#mw-lab .mw-choice span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+#mw-lab .mw-choice strong {
+  font-size: 14px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+#mw-lab .mw-choice svg {
+  flex: none;
+}
+#mw-ed-status {
+  color: #e1ecf4;
+  font-weight: 600;
+}
+#mw-description {
+  color: #a5c9de;
+  font-size: 12px;
+  margin-top: -8px;
+}
+#mw-description:empty,
+#mw-lab [role='alert']:empty,
+#mw-train-message:empty {
+  display: none;
+}
+#mw-lab [role='alert'],
+#mw-train-message {
+  color: #ffc99a;
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  font-size: 12.5px;
+}
+#mw-lab .mw-compose {
+  background: #081621;
+  padding: 8px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+#mw-lab .mw-compose:focus-within {
+  border-color: #59b1a7;
+}
+#mw-lab .mw-compose select {
+  font-size: 12px;
+  max-width: 66%;
+  background: #102535;
+}
+#mw-lab #mw-sentence {
+  background: none;
+  padding: 3px;
+  width: 100%;
+  border: 0;
+  outline: none;
+  resize: vertical;
+  min-height: 46px;
+  max-height: 152px;
+  line-height: 1.5;
+}
+#mw-lab #mw-sentence::placeholder {
+  color: #8ba7bd;
+}
+#mw-lab :is([data-mwe='enter'], [type='submit'], [data-mwt='practice'], [data-w='meal-apply']) {
+  background: #173f3e;
+  color: var(--teal);
+  border-color: #29665d;
+  font-weight: 600;
+}
+#mw-list {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  max-height: 122px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  margin-top: -5px;
+}
+#mw-list .mw-event {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 27px;
+  align-items: center;
+  background: #0b1926;
+  border-radius: 6px;
+}
+#mw-lab .mw-event button {
+  border-color: transparent;
+  min-height: 31px;
+  font-size: 12px;
+  display: flex;
+  justify-content: start;
+  padding: 3px 6px;
+  gap: 8px;
+}
+#mw-lab .mw-event button span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#mw-lab .mw-event button:is(:last-child) {
+  color: #a6bed0;
+}
+#mw-lab .mw-event svg {
+  flex: none;
+}
+#mw-lab .mw-event time {
+  font-size: 11px;
+  color: #b3cddc;
+}
+#mw-lab #mw-portion {
+  gap: 10px;
+  font-size: 13px;
+}
+#mw-ratio {
+  min-width: 45px;
+  text-align: end;
+  color: var(--teal);
+  font-weight: 600;
+}
+#mw-lab form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#mw-lab .mw-nums {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 7px;
+  row-gap: 9px;
+}
+#mw-lab .mw-nums label {
+  font-size: 12px;
+  color: #bfd6e6;
+  display: block;
+}
+#mw-lab .mw-nums small {
+  font-size: 11px;
+}
+#mw-lab .mw-nums input {
+  width: 100%;
+  margin-top: 4px;
+  height: 34px;
+  padding: 5px 6px;
+  background: #081924;
+  font-size: 14px;
+}
+#mw-lab .mw-nums input:invalid {
+  border-color: #905e46;
+}
+#mw-unit-note {
+  color: #b8cfdd;
+}
+#mw-lab .mw-apply {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  position: sticky;
+  bottom: calc(-1 * var(--pad));
+  background: linear-gradient(transparent, #0f1e2d 12px);
+  padding: 16px 0 10px;
+  margin-block: -10px;
+}
+#mw-lab .mw-apply button {
+  width: 100%;
+  min-height: 37px;
+}
+#mw-lab .mw-apply small {
+  font-size: 11px;
+}
+#mw-lab .mw-training-options > button {
+  flex: 1;
+  min-height: 38px;
+  padding-inline: 4px;
+}
+#mw-lab #mw-experience {
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid var(--edge);
+  padding-top: 13px;
+}
+#mw-lab #mw-progress {
+  color: var(--teal);
+}
+#mw-last {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 5px;
+  align-items: center;
+  background: #122e40;
+  padding: 10px 12px;
+  border: 1px solid #26495d;
+  border-radius: 9px;
+  color: #acd0e1;
+}
+#mw-last > span:has(b) {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+#mw-last b {
+  color: #e7f6ff;
+}
+#mw-last small {
+  width: 100%;
+  text-align: right;
+}
+#mw-lab table {
+  width: 100%;
+  font-size: 12.5px;
+}
+#mw-lab td,
+#mw-lab th {
+  padding: 7px 5px;
+}
+#mw-scores tr:last-child {
+  background: #13353c;
+  color: #81eedb;
+  font-weight: 600;
+}
+#mw-lab summary {
+  font-size: 13px;
+  color: var(--teal);
+}
+#mw-lab code {
+  display: block;
+  margin: 9px 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#mw-lab details[open] summary {
+  margin-bottom: 12px;
+}
+#mw-lab details p {
+  margin: 9px 0;
+}
+#mw-lab #mw-observe .mw-nums label:nth-child(7) {
+  grid-column: 1 / -1;
+}
+#mw-lab #mw-observe .mw-nums label:nth-child(7) input {
+  width: 33%;
+  margin-left: 9px;
+}
+#mw-lab #mw-observe .mw-nums input:placeholder-shown {
+  border-color: var(--edge);
+}
+#mw-lab .mw-privacy {
+  background: #102a38;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+#mw-lab .mw-highlight {
+  padding: 10px 13px;
+  border-radius: 8px;
+  background: linear-gradient(115deg, #16443f, #14323c);
+  color: #88f5dd;
+}
+#mw-lab .mw-highlight b {
+  font-size: 28px;
+}
+#mw-lab .mw-highlight small {
+  display: block;
+  color: #adddda;
+}
+
+@media (min-width: 941px) and (max-height: 805px) {
+  #mw-main {
+    gap: 7px;
+    padding-block: 10px;
+  }
+  #mw-main #mw-anatomy {
+    flex-basis: 201px;
+  }
+  #mw-lab .mw-fit {
+    padding-top: 7px;
+  }
+  #mw-plot {
+    height: 17dvh;
+    min-height: 115px;
+  }
+}
+@media (max-width: 1110px) {
+  #mw-lab {
+    --pad: 12px;
+  }
+  #mw-lab .mw-tools {
+    gap: 4px;
+  }
+  #mw-lab .mw-strip button {
+    padding-inline: 8px;
+  }
+  #mw-lab .mw-metrics,
+  #mw-lab .mw-fit {
+    gap: 5px;
+  }
+  #mw-lab #mw-shots {
+    gap: 9px;
+  }
+  #mw-lab #mw-shots b {
+    font-size: 16px;
+  }
+  #mw-lab #mw-key {
+    max-width: 125px !important;
+  }
+  .mw-badge {
+    padding: 6px 8px;
+    top: 8px;
+  }
+  .mw-badge.mw-lane-0 {
+    left: 8px;
+  }
+  .mw-badge.mw-lane-1 {
+    right: 8px;
+  }
+  .mw-badge strong {
+    font-size: 18px;
+  }
+}
+@media (max-width: 940px) {
+  #hwm-world .mw-dialog .w-dialog-body {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  #mw-lab {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  #mw-scroll,
+  #mw-side,
+  #mw-main {
+    overflow: visible;
+  }
+  #mw-main #mw-anatomy {
+    flex: none;
+    height: clamp(249px, 39dvh, 390px);
+  }
+  #mw-side {
+    border-left: 0;
+    border-top: 1px solid var(--edge);
+  }
+  #mw-lab #mw-tabs {
+    position: sticky;
+    top: 6px;
+    z-index: 4;
+    box-shadow: 0 -10px 0 #0f1e2d;
+  }
+  #mw-lab #mw-tabs [data-mw='top'] {
+    display: flex;
+  }
+  #mw-lab .mw-apply {
+    position: static;
+  }
+}
+@media (max-width: 645px) {
+  #hwm-world #w-dialog.mw-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  #hwm-world .mw-dialog .w-dialog-head {
+    padding: 6px 12px;
+  }
+  #hwm-world .mw-dialog .w-dialog-head h2 {
+    font-size: 16px;
+  }
+  #mw-lab {
+    --pad: 11px;
+  }
+  #mw-main {
+    gap: 8px;
+    padding-top: 8px;
+  }
+  #mw-main > header {
+    flex-wrap: wrap;
+  }
+  #mw-main .mw-strip button {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  #mw-main > header > .mw-strip {
+    flex: 1 0 215px;
+  }
+  #mw-main > header > .mw-strip button {
+    flex: 1;
+  }
+  #mw-main .mw-tools {
+    margin-left: auto;
+    gap: 7px;
+  }
+  #mw-main .mw-tools button {
+    width: 32px;
+    min-height: 30px;
+  }
+  #mw-main #mw-anatomy {
+    height: clamp(264px, 38dvh, 344px);
+  }
+  #mw-mesh,
+  #mw-flow {
+    position: absolute;
+    height: calc(100% - 47px);
+    top: 43px;
+  }
+  .mw-badge {
+    top: 0;
+    background: #0c1f2a9e;
+    border: 0;
+    box-shadow: none;
+  }
+  .mw-badge.mw-lane-0 {
+    left: 0;
+  }
+  .mw-badge.mw-lane-1 {
+    right: 0;
+  }
+  .mw-badge > div {
+    gap: 4px;
+    margin: 0;
+  }
+  .mw-badge i {
+    width: 16px;
+    height: 17px;
+    font-size: 10px;
+  }
+  .mw-badge b,
+  .mw-badge span,
+  #mw-lab .mw-badge small {
+    font-size: 11px;
+  }
+  .mw-badge strong {
+    font-size: 16px;
+  }
+  .mw-badge span {
+    width: 100%;
+    margin-top: -4px;
+  }
+  #mw-caption {
+    bottom: 7px;
+    font-size: 11px;
+    padding: 3px 8px;
+  }
+  #mw-lab .mw-metrics {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  #mw-lab #mw-key {
+    max-width: 54% !important;
+  }
+  #mw-lab #mw-shots {
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
+    gap: 3px;
+  }
+  #mw-lab #mw-shots b {
+    font-size: 16px;
+  }
+  #mw-shots .mw-val {
+    gap: 4px;
+    font-size: 12px;
+  }
+  #mw-lab .mw-clock {
+    gap: 8px;
+  }
+  #mw-plot {
+    height: 144px;
+    min-height: 144px;
+  }
+  #mw-lab .mw-fit {
+    flex-wrap: wrap;
+    font-size: 12px;
+    gap: 6px;
+  }
+  #mw-lab .mw-fit select {
+    max-width: 45%;
+    font-size: 12px;
+  }
+  #mw-legend {
+    order: 2;
+    flex: 1 0 100%;
+    text-align: left;
+  }
+  #mw-lab #mw-caution {
+    font-size: 11.5px;
+  }
+
+  #mw-lab #mw-scroll input,
+  #mw-lab #mw-sentence {
+    font-size: 16px;
+  }
+}
+@media (max-width: 374px) {
+  #mw-lab {
+    --pad: 8px;
+  }
+  #mw-lab .mw-clock {
+    gap: 5px;
+  }
+  #mw-lab .mw-clock button:not([data-mw='play']) {
+    padding: 4px;
+  }
+  #mw-lab #mw-shots b {
+    font-size: 14px;
+  }
+  #mw-lab #mw-shots .mw-val {
+    font-size: 11px;
+  }
+  #mw-lab #mw-shots small {
+    font-size: 11px;
+  }
+  #mw-lab #mw-section-controls input {
+    width: 111px;
+  }
+  #mw-lab .mw-tools {
+    gap: 5px;
+  }
+  #mw-lab .mw-badge b {
+    font-size: 10px;
+  }
+  #mw-lab .mw-badge strong {
+    font-size: 14px;
+  }
+}
+
+#mw-lab #mw-method {
+  width: auto;
+  flex: 0 1 225px;
+  min-width: 104px;
+}
+#mw-lab .mw-fit label,
+#mw-lab #mw-hist {
+  white-space: nowrap;
+  flex: none;
+}
+#mw-lab #mw-main #mw-samples button {
+  flex: 1 0 238px;
+  text-align: center;
+  justify-content: center;
+  color: var(--tone);
+  font-size: 12px;
+  word-spacing: 1px;
+  line-height: 1.45;
+  padding: 6px 8px;
+  border: 1px solid var(--edge);
+  background: #0e2434;
+  border-radius: 7px;
+}
+#mw-lab #mw-main #mw-samples button[aria-pressed='true'] {
+  border-color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 10%, #071724);
+}
+#mw-lab #mw-main #mw-samples button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+#mw-main #mw-caption {
+  max-width: 96%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.36;
+  word-break: keep-all;
+}
+#mw-lab #mw-main .mw-clock [data-mw='play'] {
+  color: #071922;
+  border-radius: 50%;
+  background: #76ead2;
+  border: 0;
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+}
+#mw-lab .mw-apply button[data-w='meal-apply'] {
+  background: #14443f;
+  color: #a5fce1;
+  border-color: #2e766b;
+}
+
+#mw-lab .mw-nums input {
+  scroll-margin-block: 55px 110px;
+}
+#mw-lab #mw-editor-fields:has(#mw-field-error:not(:empty)) button[type='submit'] {
+  background: #16443f;
+  color: #8cf0d7;
+}
+#mw-lab #mw-train .mw-nums input:invalid:not(:focus):placeholder-shown {
+  box-shadow: none;
+}
+#mw-lab #mw-editor-fields {
+  scroll-margin-bottom: 100px;
+}
+#mw-lab #mw-plot [data-eval] {
+  pointer-events: none;
+}
+#mw-lab [data-mwe='discard'] {
+  color: #cbddea;
+}
+#mw-lab #mw-unit-note {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 1110px) {
+  #mw-lab #mw-method {
+    flex-basis: 160px;
+  }
+}
+@media (max-width: 645px) {
+  #mw-lab #mw-method {
+    flex: 1;
+    min-width: 66px;
+  }
+  #mw-lab #mw-main #mw-samples button {
+    font-size: 11.5px;
+  }
+  #mw-lab .mw-badge {
+    width: 49.5%;
+    justify-content: center;
+    display: grid;
+    grid-template-columns: auto minmax(0, auto) auto;
+    gap: 3px;
+    align-items: baseline;
+    padding: 3px;
+  }
+  #mw-lab .mw-badge > div {
+    align-items: center;
+    min-width: 0;
+    max-width: 119px;
+  }
+  #mw-lab .mw-badge b {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  #mw-lab .mw-badge i {
+    flex: none;
+  }
+  #mw-lab .mw-badge span {
+    grid-column: 1/-1;
+    white-space: nowrap;
+    text-align: center;
+  }
+  #mw-lab .mw-badge strong {
+    align-self: center;
+  }
+  #mw-lab #mw-side :is(button, input, textarea, summary) {
+    scroll-margin-top: 54px;
+  }
+  #mw-lab #mw-main .mw-clock {
+    gap: 5px;
+  }
+  #mw-lab #mw-main .mw-clock button:not([data-mw='play']) {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 374px) {
+  #mw-lab #mw-main #mw-samples button {
+    font-size: 11px;
+  }
+  #mw-lab .mw-badge > div {
+    max-width: 66px;
+  }
+  #mw-lab .mw-badge b {
+    font-size: 10px;
+  }
+  #mw-lab .mw-badge span,
+  #mw-lab .mw-badge small {
+    font-size: 10px;
+  }
+  #mw-lab #mw-main #mw-hist {
+    font-size: 11px;
+  }
+  #mw-lab .mw-fit {
+    gap: 4px;
+  }
+}
+
+#mw-lab #mw-bladder {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  transform: translateX(-50%);
+  z-index: 2;
+  background: #071522e6;
+}
+#mw-lab #mw-bladder button {
+  white-space: nowrap;
+  min-height: 26px;
+  font-size: 12px;
+}
+#mw-main #mw-caption {
+  width: max-content;
+}
+@media (max-width: 645px) {
+  #mw-lab #mw-bladder {
+    top: 49px;
+  }
+  #mw-lab #mw-bladder button {
+    padding: 3px 7px;
+    min-height: 24px;
+    font-size: 11px;
+  }
+  #mw-lab #mw-main #mw-caption {
+    padding: 3px 5px;
+    max-width: 98%;
+  }
+  #mw-lab .mw-clock time {
+    font-size: 14px;
+  }
+  #mw-lab #mw-anatomy:has(#mw-bladder:not([hidden])) :is(#mw-mesh, #mw-flow) {
+    top: 70px;
+    height: calc(100% - 83px);
+  }
+}
+@media (max-width: 374px) {
+  #mw-lab #mw-main #mw-caption {
+    font-size: 10px;
+  }
+}

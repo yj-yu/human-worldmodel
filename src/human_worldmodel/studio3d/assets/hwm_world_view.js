@@ -517,6 +517,10 @@
               </div>
               <div id="w-message" role="status" hidden></div>
               <div class="w-examples">${examples.map(([label, text, symbol], i) => btn('example-' + i, text, icon(symbol, 15) + label, 'w-chip')).join('')}</div>
+              <div class="mw-entry">
+                ${btn('meal-lab', t('식사 비교 (I)', 'Compare meals (I)'), icon('meal', 16) + t('식사 비교', 'Compare meals'), '', 'aria-keyshortcuts="I" aria-haspopup="dialog"')}
+                ${btn('meal-learn', t('기록으로 학습', 'Train from logs'), icon('chart', 16) + t('기록으로 학습', 'Train from logs'), '', 'aria-haspopup="dialog"')}
+              </div>
             </div>
             <div class="w-row w-head"><h2 id="w-scenario-heading"></h2><div>${tool('undo', t('이전 상황으로', 'Undo last change'))}${btn('add', t('조건 추가', 'Add event'), icon('add', 15) + t('추가', 'Add'), 'w-add')}</div></div>
             ${btn('full-time', t('18분 구간 · 전체 시간 보기', '18 min · Show full time range'), '', 'w-text-button', 'hidden')}

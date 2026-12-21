@@ -749,6 +749,11 @@
         );
         dialog.classList.add('w-region-dialog', 'w-roll-dialog');
         studyViewer = S.RolloutLab.create(dialog, st, a, data || {});
+      } else if (k === 'meal-lab' || k === 'meal-learn') {
+        arg = null;
+        show('meal-lab', t('식사 비교와 학습', 'Meal comparison and learning'), S.MealLab.markup(l), '', true);
+        dialog.classList.add('w-region-dialog', 'mw-dialog');
+        studyViewer = S.MealLab.create(dialog, st, k === 'meal-learn' ? { learn: true } : data || {});
       } else if (k === 'sensor-lab') {
         const meal = active === 'pathway-lab' ? dialog.querySelector('#pf-meal')?.value : null;
         arg = null;
@@ -938,7 +943,17 @@
 
     function command(k) {
       if (k === 'dismiss') close();
-      else if (active === 'fork' && k === 'future-model') {
+      else if (active === 'meal-lab' && k === 'meal-apply') {
+        const patch = studyViewer.result();
+        if (patch) {
+          close();
+          a.applyFuture(patch);
+          $('surface').focus({ preventScroll: true });
+        }
+      } else if (active === 'meal-lab' && ['meal-export', 'meal-template', 'meal-example'].includes(k)) {
+        const file = studyViewer.records(k);
+        if (file) save(file.blob, file.name);
+      } else if (active === 'fork' && k === 'future-model') {
         const pair = studyViewer.result();
         if (pair) open('rollout-lab', pair);
       } else if (active === 'rollout-lab' && k.startsWith('roll-sample-')) {

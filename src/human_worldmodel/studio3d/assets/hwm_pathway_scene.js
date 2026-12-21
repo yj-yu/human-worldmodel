@@ -451,5 +451,5 @@
       },
     };
   }
-  S.PathwayStage = Object.freeze({ create, thumbnail, snapshot, camera, origin, order, color });
+  S.PathwayStage = Object.freeze({ create, thumbnail, snapshot, camera, origin, order, color, pathways, flow });
 })(globalThis);

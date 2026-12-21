@@ -60,6 +60,10 @@
         '맞바람·뒷바람은 몸 기준 0~12.5 m/s로 입력하세요. 예시 · 초속 6m 맞바람',
         'Give a headwind or tailwind relative to the body, from 0 to 12.5 m/s. Try “6 m/s headwind”.',
       ),
+      mealPair: t(
+        '식사 조건을 확인하세요. 예시 · 식사 비교 초코파이 2개 vs 바나나 1개',
+        'Check the two schedules. Try “Compare meals 50g carbs vs 30g carbs”.',
+      ),
       drinkUpdate: t(
         '0분부터 mg/dL로 입력하세요. 예시 · 혈당 관측 갱신 0분 95, 27분 151, 64분 122',
         'Give readings from minute 0 in mg/dL. Try “update glucose forecast baseline 95, 27 min 151, 64 min 122”.',
@@ -1329,6 +1333,7 @@
             'pedal-lab',
             'reach-lab',
             'sensor-lab',
+            'meal-lab',
             'rollout-lab',
             'water-lab',
             'pathway-lab',
@@ -1730,7 +1735,7 @@
       tab(compact.matches ? 'results' : 'entry');
       toast(t('같은 일정 · A 기본 발한 → B 열수지 발한', 'Same schedule · A standard → B heat-based sweat'));
     }
-    function applyFuture({ preview, tick, key, source, climate = false, animateRun = false }) {
+    function applyFuture({ preview, tick, key, source, climate = false, animateRun = false, mealPair = false }) {
       remember();
       Object.assign(st, {
         referencePerson: null,
@@ -1758,10 +1763,15 @@
       toast(
         st.l.at(st.start, preview.at) +
           ' · ' +
-          t(
-            'A 이전 일정 · B 바꾼 일정. 실행 취소로 되돌릴 수 있습니다.',
-            'A original · B edited. Use Undo to restore.',
-          ),
+          (mealPair
+            ? t(
+                '식사 비교 A와 B를 적용했습니다. 센서 학습 결과는 제외합니다.',
+                'Applied meal schedules A and B. Sensor weights stay local.',
+              )
+            : t(
+                'A 이전 일정 · B 바꾼 일정. 실행 취소로 되돌릴 수 있습니다.',
+                'A original · B edited. Use Undo to restore.',
+              )),
       );
     }
     function applyPathway(patch, compare) {
@@ -2137,6 +2147,11 @@
       if (e.key.toLowerCase() === 'p') {
         e.preventDefault();
         if (!e.repeat) command('rollout-lab');
+        return;
+      }
+      if (e.key.toLowerCase() === 'i') {
+        e.preventDefault();
+        if (!e.repeat) command('meal-lab');
         return;
       }
       if (e.key.toLowerCase() === 'o') {
