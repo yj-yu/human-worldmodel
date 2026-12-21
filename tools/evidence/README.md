@@ -844,6 +844,8 @@ The drink model is restricted to an explicitly selected liquid. The default mixe
 
 [Can a good glucose prediction hide an inaccurate appearance rate?](TRANSIT.md) compares three ways to learn a mass-conserving delay model on the crossover. A separate cohort tests glucose at 30 and 120 minutes.
 
+[What reaches a timed urine collection?](COLLECTION.md) checks the frozen model against four additional studies, including two tracer experiments. It separates total glucose mass, sample volume and concentration and derives a bound for glucose paths below threshold.
+
 ### Gastric volume and motion on MRI
 
 [gastric.py](gastric.py) reads two unrelated studies. The gastric content includes water and secretions. Neither the grams in our digestion model nor the volume of the reference anatomy identifies that volume in a person.

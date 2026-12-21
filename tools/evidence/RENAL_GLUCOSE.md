@@ -1,6 +1,6 @@
 # What ends up in one urine sample?
 
-[모델 설계](../../docs/17-action-world-model.md) · [Plain water](WATER.md) · [Glucose appearance](GLUCOSE_FLUX.md)
+[모델 설계](../../docs/17-action-world-model.md) · [Plain water](WATER.md) · [Glucose appearance](GLUCOSE_FLUX.md) · [Timed urine comparisons and an upper bound](COLLECTION.md)
 
 A sample is a mixture of glucose and water delivered over time, including
 any contents already in the bladder. The glucose concentration in a void

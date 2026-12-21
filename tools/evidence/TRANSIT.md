@@ -1,6 +1,6 @@
 # Can a good glucose prediction hide an inaccurate appearance rate?
 
-[Protocol before fitting](https://github.com/yj-yu/human-worldmodel/blob/7e305a23cec6adc6e3e33f40e150578cbbf2d6ae/tools/evidence/TRANSIT_PROTOCOL.md) · [Full tables and fits](glucose_transit_results.json) · [Original simulator evaluation](GLUCOSE_FLUX.md) · [World model plan](../../docs/17-action-world-model.md)
+[Protocol before fitting](https://github.com/yj-yu/human-worldmodel/blob/7e305a23cec6adc6e3e33f40e150578cbbf2d6ae/tools/evidence/TRANSIT_PROTOCOL.md) · [Full tables and fits](glucose_transit_results.json) · [Original simulator evaluation](GLUCOSE_FLUX.md) · [World model plan](../../docs/17-action-world-model.md) · [Two further tracer studies and timed urine](COLLECTION.md)
 
 **Yes, even with a perfectly conserved 75 g dose.** In one model two different amounts, 49.18 g and 36.89 g, give the same complete two-hour plasma glucose curve. In data from 12 men the joint fit to tracer-derived appearance and glucose improves appearance error in 11 participants relative to fitting glucose alone. The glucose error increases in nine. A simple training-only average for each visit type beats all the fitted state models on both outcomes here.
 

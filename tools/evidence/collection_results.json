@@ -1,0 +1,627 @@
+{
+  "release": "8f7776cff0c0988726419b7904bfb4b9bec261bd",
+  "hashes": {
+    "dynamics": "90796ff79d5a3be589510899f87f8ce850c9b24a38ffbe56573a630ecd21a0e4",
+    "transit": "f478b0ce6de0271be5a653dd07670c62d3554ff81163756b27b786fd2bbbc929",
+    "transit_data": "ee24ea853b42a7d0de7eb4dc7e77c819332f2b6fc86c7ae9e59c427ad63318b5"
+  },
+  "profile": {
+    "mass": 76,
+    "height": 180,
+    "age": 23,
+    "fitness": 53,
+    "glucose": 90
+  },
+  "drink": {
+    "observed": {
+      "60": {
+        "controlG": 12.403101,
+        "controlRoundingG": [
+          12.294288,
+          12.512124
+        ],
+        "otherG": 18.803101,
+        "controlDeltaMgDl": 57.65824,
+        "otherDeltaMgDl": 82.88372
+      },
+      "120": {
+        "controlG": 20.112782,
+        "controlRoundingG": [
+          20,
+          20.225776
+        ],
+        "otherG": 30.812782,
+        "controlDeltaMgDl": 48.64914,
+        "otherDeltaMgDl": 63.0637
+      }
+    },
+    "simulated": {
+      "body": {
+        "60": {
+          "g": 21.786663,
+          "differenceG": 9.383562,
+          "deltaMgDl": 32.683559,
+          "differenceMgDl": -24.974681
+        },
+        "120": {
+          "g": 51.047488,
+          "differenceG": 30.934706,
+          "deltaMgDl": 20.637428,
+          "differenceMgDl": -28.011712
+        }
+      },
+      "glucose": {
+        "60": {
+          "g": 28.187829,
+          "differenceG": 15.784728,
+          "deltaMgDl": 53.808589,
+          "differenceMgDl": -3.849651
+        },
+        "120": {
+          "g": 49.18381,
+          "differenceG": 29.071028,
+          "deltaMgDl": 19.767243,
+          "differenceMgDl": -28.881897
+        }
+      },
+      "first": {
+        "60": {
+          "g": 18.296829,
+          "differenceG": 5.893729,
+          "deltaMgDl": 62.814921,
+          "differenceMgDl": 5.156681
+        },
+        "120": {
+          "g": 43.870067,
+          "differenceG": 23.757285,
+          "deltaMgDl": 29.949077,
+          "differenceMgDl": -18.700063
+        }
+      },
+      "joint": {
+        "60": {
+          "g": 22.337565,
+          "differenceG": 9.934464,
+          "deltaMgDl": 59.345984,
+          "differenceMgDl": 1.687744
+        },
+        "120": {
+          "g": 46.095753,
+          "differenceG": 25.982971,
+          "deltaMgDl": 28.845602,
+          "differenceMgDl": -19.803538
+        }
+      }
+    }
+  },
+  "meal": {
+    "observed": {
+      "g120": 57,
+      "g360": 79,
+      "fraction120": 0.721519,
+      "geometricRatios": [
+        0.374263,
+        0.710216
+      ],
+      "urineUpperExclusiveMg": 200
+    },
+    "simulated": {
+      "body": {
+        "limitG": 60,
+        "g60": 21.786663,
+        "g120": 51.047488,
+        "g360": 59.999991,
+        "difference120G": -5.952512,
+        "difference360G": -19.000009,
+        "fraction60": 0.363111,
+        "fraction120": 0.850792,
+        "differenceFraction120": 0.129273,
+        "differencesFromGeometric": [
+          -0.011152,
+          0.140575
+        ]
+      },
+      "glucose": {
+        "limitG": 60,
+        "g60": 28.187829,
+        "g120": 49.18381,
+        "g360": 59.93212,
+        "difference120G": -7.81619,
+        "difference360G": -19.06788,
+        "fraction60": 0.470329,
+        "fraction120": 0.820659,
+        "differenceFraction120": 0.09914,
+        "differencesFromGeometric": [
+          0.096066,
+          0.110442
+        ]
+      },
+      "first": {
+        "limitG": 60.218666,
+        "g60": 18.296829,
+        "g120": 43.870067,
+        "g360": 60.103189,
+        "difference120G": -13.129933,
+        "difference360G": -18.896811,
+        "fraction60": 0.304424,
+        "fraction120": 0.729912,
+        "differenceFraction120": 0.008393,
+        "differencesFromGeometric": [
+          -0.06984,
+          0.019696
+        ]
+      },
+      "joint": {
+        "limitG": 61.94231,
+        "g60": 22.337565,
+        "g120": 46.095753,
+        "g360": 61.827969,
+        "difference120G": -10.904247,
+        "difference360G": -17.172031,
+        "fraction60": 0.361286,
+        "fraction120": 0.745549,
+        "differenceFraction120": 0.02403,
+        "differencesFromGeometric": [
+          -0.012978,
+          0.035332
+        ]
+      }
+    },
+    "urine": {
+      "waterInputMl": 300,
+      "settings": {
+        "filtration": 120,
+        "threshold": 190,
+        "trace": 0.03,
+        "background": 0.8,
+        "delay": 5,
+        "initial": 0
+      },
+      "initialMg": 0,
+      "excretedMg": 13.135337,
+      "inTransitMg": 0.163116,
+      "peakMgDl": 135.086128,
+      "peakAt": 42,
+      "samples": [
+        {
+          "at": 120,
+          "ml": 264.240615,
+          "mg": 4.996943,
+          "mgDl": 1.891058
+        },
+        {
+          "at": 360,
+          "ml": 307.992387,
+          "mg": 8.137279,
+          "mgDl": 2.642039
+        }
+      ],
+      "combined": {
+        "mg": 13.134222,
+        "ml": 572.233002,
+        "mgDl": 2.295258
+      }
+    },
+    "singleSample": {
+      "mg": 13.134222,
+      "ml": 572.233002,
+      "mgDl": 2.295258
+    }
+  },
+  "mass120": {
+    "observed": {
+      "n": 3243,
+      "medianMg": 20,
+      "quartilesMg": [
+        6.3,
+        48
+      ]
+    },
+    "simulated": {
+      "reference": {
+        "waterInputMl": 300,
+        "settings": {
+          "filtration": 120,
+          "threshold": 190,
+          "trace": 0.03,
+          "background": 0.8,
+          "delay": 5,
+          "initial": 0
+        },
+        "initialMg": 0,
+        "excretedMg": 4.981685,
+        "inTransitMg": 0.200434,
+        "peakMgDl": 131.819342,
+        "peakAt": 42,
+        "samples": [
+          {
+            "at": 120,
+            "ml": 264.240615,
+            "mg": 4.943252,
+            "mgDl": 1.870739
+          }
+        ],
+        "combined": {
+          "mg": 4.943252,
+          "ml": 264.240615,
+          "mgDl": 1.870739
+        }
+      },
+      "lowerThreshold": {
+        "waterInputMl": 300,
+        "settings": {
+          "filtration": 120,
+          "threshold": 171,
+          "trace": 0.03,
+          "background": 0.8,
+          "delay": 5,
+          "initial": 0
+        },
+        "initialMg": 0,
+        "excretedMg": 4.981685,
+        "inTransitMg": 0.200434,
+        "peakMgDl": 131.819342,
+        "peakAt": 42,
+        "samples": [
+          {
+            "at": 120,
+            "ml": 264.240615,
+            "mg": 4.943252,
+            "mgDl": 1.870739
+          }
+        ],
+        "combined": {
+          "mg": 4.943252,
+          "ml": 264.240615,
+          "mgDl": 1.870739
+        }
+      },
+      "noTrace": {
+        "waterInputMl": 300,
+        "settings": {
+          "filtration": 120,
+          "threshold": 190,
+          "trace": 0,
+          "background": 0.8,
+          "delay": 5,
+          "initial": 0
+        },
+        "initialMg": 0,
+        "excretedMg": 0,
+        "inTransitMg": 0,
+        "peakMgDl": 131.820554,
+        "peakAt": 42,
+        "samples": [
+          {
+            "at": 120,
+            "ml": 264.240615,
+            "mg": 0,
+            "mgDl": 0
+          }
+        ],
+        "combined": {
+          "mg": 0,
+          "ml": 264.240615,
+          "mgDl": 0
+        }
+      },
+      "noDelay": {
+        "waterInputMl": 300,
+        "settings": {
+          "filtration": 120,
+          "threshold": 190,
+          "trace": 0.03,
+          "background": 0.8,
+          "delay": 0,
+          "initial": 0
+        },
+        "initialMg": 0,
+        "excretedMg": 4.981685,
+        "inTransitMg": 0,
+        "peakMgDl": 131.819342,
+        "peakAt": 42,
+        "samples": [
+          {
+            "at": 120,
+            "ml": 269.921634,
+            "mg": 4.981685,
+            "mgDl": 1.845604
+          }
+        ],
+        "combined": {
+          "mg": 4.981685,
+          "ml": 269.921634,
+          "mgDl": 1.845604
+        }
+      },
+      "longerDelay": {
+        "waterInputMl": 300,
+        "settings": {
+          "filtration": 120,
+          "threshold": 190,
+          "trace": 0.03,
+          "background": 0.8,
+          "delay": 15,
+          "initial": 0
+        },
+        "initialMg": 0,
+        "excretedMg": 4.981685,
+        "inTransitMg": 0.604588,
+        "peakMgDl": 131.819342,
+        "peakAt": 42,
+        "samples": [
+          {
+            "at": 120,
+            "ml": 252.120614,
+            "mg": 4.863097,
+            "mgDl": 1.928877
+          }
+        ],
+        "combined": {
+          "mg": 4.863097,
+          "ml": 252.120614,
+          "mgDl": 1.928877
+        }
+      },
+      "higherFiltration": {
+        "waterInputMl": 300,
+        "settings": {
+          "filtration": 180,
+          "threshold": 190,
+          "trace": 0.03,
+          "background": 0.8,
+          "delay": 5,
+          "initial": 0
+        },
+        "initialMg": 0,
+        "excretedMg": 7.472515,
+        "inTransitMg": 0.30065,
+        "peakMgDl": 131.818736,
+        "peakAt": 42,
+        "samples": [
+          {
+            "at": 120,
+            "ml": 264.240615,
+            "mg": 7.414865,
+            "mgDl": 2.806103
+          }
+        ],
+        "combined": {
+          "mg": 7.414865,
+          "ml": 264.240615,
+          "mgDl": 2.806103
+        }
+      },
+      "initialContents": {
+        "waterInputMl": 300,
+        "settings": {
+          "filtration": 120,
+          "threshold": 190,
+          "trace": 0.03,
+          "background": 0.8,
+          "delay": 5,
+          "initial": 100
+        },
+        "initialMg": 4.05,
+        "excretedMg": 4.981685,
+        "inTransitMg": 0.200434,
+        "peakMgDl": 131.819342,
+        "peakAt": 42,
+        "samples": [
+          {
+            "at": 120,
+            "ml": 364.240615,
+            "mg": 8.993252,
+            "mgDl": 2.469041
+          }
+        ],
+        "combined": {
+          "mg": 8.993252,
+          "ml": 364.240615,
+          "mgDl": 2.469041
+        }
+      },
+      "noWater": {
+        "waterInputMl": 0,
+        "settings": {
+          "filtration": 120,
+          "threshold": 190,
+          "trace": 0.03,
+          "background": 0.8,
+          "delay": 5,
+          "initial": 0
+        },
+        "initialMg": 0,
+        "excretedMg": 4.981685,
+        "inTransitMg": 0.200434,
+        "peakMgDl": 131.819342,
+        "peakAt": 42,
+        "samples": [
+          {
+            "at": 120,
+            "ml": 96,
+            "mg": 4.943252,
+            "mgDl": 5.149221
+          }
+        ],
+        "combined": {
+          "mg": 4.943252,
+          "ml": 96,
+          "mgDl": 5.149221
+        }
+      },
+      "lessWater": {
+        "waterInputMl": 150,
+        "settings": {
+          "filtration": 120,
+          "threshold": 190,
+          "trace": 0.03,
+          "background": 0.8,
+          "delay": 5,
+          "initial": 0
+        },
+        "initialMg": 0,
+        "excretedMg": 4.981685,
+        "inTransitMg": 0.200434,
+        "peakMgDl": 131.819342,
+        "peakAt": 42,
+        "samples": [
+          {
+            "at": 120,
+            "ml": 180.120308,
+            "mg": 4.943252,
+            "mgDl": 2.744417
+          }
+        ],
+        "combined": {
+          "mg": 4.943252,
+          "ml": 180.120308,
+          "mgDl": 2.744417
+        }
+      }
+    }
+  },
+  "concentration210": {
+    "observed": [
+      {
+        "n": 22,
+        "meanMgDl": 5.584836,
+        "semMgDl": 4.323744
+      },
+      {
+        "n": 34,
+        "meanMgDl": 3.422964,
+        "semMgDl": 1.080936
+      }
+    ],
+    "simulated": {
+      "reference": {
+        "waterInputMl": 300,
+        "settings": {
+          "filtration": 120,
+          "threshold": 190,
+          "trace": 0.03,
+          "background": 0.8,
+          "delay": 5,
+          "initial": 0
+        },
+        "initialMg": 0,
+        "excretedMg": 8.136081,
+        "inTransitMg": 0.164182,
+        "peakMgDl": 131.819342,
+        "peakAt": 42,
+        "samples": [
+          {
+            "at": 210,
+            "ml": 408.537839,
+            "mg": 8.1339,
+            "mgDl": 1.990978
+          }
+        ],
+        "combined": {
+          "mg": 8.1339,
+          "ml": 408.537839,
+          "mgDl": 1.990978
+        }
+      },
+      "lessWater": {
+        "waterInputMl": 150,
+        "settings": {
+          "filtration": 120,
+          "threshold": 190,
+          "trace": 0.03,
+          "background": 0.8,
+          "delay": 5,
+          "initial": 0
+        },
+        "initialMg": 0,
+        "excretedMg": 8.136081,
+        "inTransitMg": 0.164182,
+        "peakMgDl": 131.819342,
+        "peakAt": 42,
+        "samples": [
+          {
+            "at": 210,
+            "ml": 288.26892,
+            "mg": 8.1339,
+            "mgDl": 2.821636
+          }
+        ],
+        "combined": {
+          "mg": 8.1339,
+          "ml": 288.26892,
+          "mgDl": 2.821636
+        }
+      },
+      "noWater": {
+        "waterInputMl": 0,
+        "settings": {
+          "filtration": 120,
+          "threshold": 190,
+          "trace": 0.03,
+          "background": 0.8,
+          "delay": 5,
+          "initial": 0
+        },
+        "initialMg": 0,
+        "excretedMg": 8.136081,
+        "inTransitMg": 0.164182,
+        "peakMgDl": 131.819342,
+        "peakAt": 42,
+        "samples": [
+          {
+            "at": 210,
+            "ml": 168,
+            "mg": 8.1339,
+            "mgDl": 4.841607
+          }
+        ],
+        "combined": {
+          "mg": 8.1339,
+          "ml": 168,
+          "mgDl": 4.841607
+        }
+      }
+    }
+  },
+  "paths": {
+    "linear": {
+      "points": [
+        [
+          0,
+          90.091
+        ],
+        [
+          120,
+          99.1001
+        ]
+      ],
+      "mg": 4.070649,
+      "ml": 96,
+      "mgDl": 4.24026,
+      "belowThresholdBoundMg": 8.028164
+    },
+    "peak": {
+      "points": [
+        [
+          0,
+          90.091
+        ],
+        [
+          60,
+          210
+        ],
+        [
+          120,
+          99.1001
+        ]
+      ],
+      "mg": 22.435363,
+      "ml": 96,
+      "mgDl": 23.37017,
+      "belowThresholdBoundMg": 8.028164
+    },
+    "boundFixedTraceDefaultMg": 8.208,
+    "boundFixedTraceAllFlowsAndThresholdsMg": 14.904
+  }
+}
