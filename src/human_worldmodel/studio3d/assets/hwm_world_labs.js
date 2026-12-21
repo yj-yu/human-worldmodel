@@ -124,7 +124,7 @@
       color: '#8ce4c6',
     },
   ];
-  const lab = (id) => id === 'intake-lab' || id === 'wrist-forecast' || id === 'wrist-lab' || id === 'prior-lab' || id === 'challenge-lab' || id === 'observer-lab' || id === 'humet-lab' || id === 'breaks-lab' || items.some((entry) => entry.id === id);
+  const lab = (id) => id === 'timeline-lab' || id === 'intake-lab' || id === 'wrist-forecast' || id === 'wrist-lab' || id === 'prior-lab' || id === 'challenge-lab' || id === 'observer-lab' || id === 'humet-lab' || id === 'breaks-lab' || items.some((entry) => entry.id === id);
   const image = ({ id }) => `<img alt="" draggable="false" src="${S.LabArt[id]}" />`;
   function links(t, at) {
     return `<div class="w-lab-links wl-${at}">${items
@@ -183,6 +183,7 @@
      <div class="wl-line"><h3>${t('공개 측정으로 탐색', 'Explore public measurements')}</h3><span>${t('연구별 조건', 'Study conditions')}</span></div>
      ${grid(false)}
      <div class="wl-end"><span>${t('전신 시각에 맞춰 모의값이 바뀝니다. 그림은 기준 모형입니다.', 'The simulated values follow the body clock. Images show the reference models.')}</span>
+     ${V.btn('timeline-lab', t('상태 갱신과 두 시간 예측 (Shift+P)', 'State updates and forecasts (Shift+P)'), V.icon('pulse',15)+t('상태 갱신','State updates')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+P"')}
      ${V.btn('intake-lab', t('섭취 간격과 혈당 (Shift+F)', 'Meal spacing and glucose (Shift+F)'), V.icon('meal',15)+t('섭취 간격','Meal spacing')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+F"')}
      ${V.btn('wrist-lab', t('손목 3D와 단면 (Shift+J)', '3D wrist and sections (Shift+J)'), V.icon('hand',15)+t('손목 3D','3D wrist')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+J"')}
      ${V.btn('wrist-forecast', t('손목 센서 예측과 외부 시험', 'Wrist forecasts and external test'), V.icon('pulse',15)+t('손목 예측','Wrist forecasts')+V.icon('more',13),'w-inline')}
@@ -220,6 +221,6 @@
     links,
     hub,
     refresh,
-    shortcut: (key, shift = false) => shift && key.toUpperCase() === 'F' ? 'intake-lab' : shift && key.toUpperCase() === 'J' ? 'wrist-lab' : shift && key.toUpperCase() === 'M' ? 'prior-lab' : shift && key.toUpperCase() === 'O' ? 'challenge-lab' : shift && key.toUpperCase() === 'I' ? 'humet-lab' : key.toUpperCase() === 'Z' ? 'breaks-lab' : items.find((x) => x.shortcut === key.toUpperCase())?.id,
+    shortcut: (key, shift = false) => shift && key.toUpperCase() === 'P' ? 'timeline-lab' : shift && key.toUpperCase() === 'F' ? 'intake-lab' : shift && key.toUpperCase() === 'J' ? 'wrist-lab' : shift && key.toUpperCase() === 'M' ? 'prior-lab' : shift && key.toUpperCase() === 'O' ? 'challenge-lab' : shift && key.toUpperCase() === 'I' ? 'humet-lab' : key.toUpperCase() === 'Z' ? 'breaks-lab' : items.find((x) => x.shortcut === key.toUpperCase())?.id,
   });
 })(globalThis);

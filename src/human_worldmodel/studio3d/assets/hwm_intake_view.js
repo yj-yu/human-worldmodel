@@ -25,14 +25,32 @@
   const labels = (t) => [t('탄수화물', 'Carbs'), t('지방', 'Fat'), t('단백질', 'Protein')];
   const button = (key, text, icon = '', cls = '', attrs = '') =>
     `<button type="button" data-ic="${key}" class="${cls}" ${attrs}>${icon ? V.icon(icon, 15) : ''}${text}</button>`;
+  function body(t, prefix = 'A &nbsp; / &nbsp; ') {
+    const choose = (k, s) => button('layer-' + k, s, '', '', `aria-pressed="${k === 'state'}"`);
+    const slot = (k, tag) => `<div><span>${tag}</span><b id="ic-${k}">—</b></div>`;
+    return `<aside id="ic-body">
+    <div class="ic-scene">
+      <div class="ic-stamp"><span class="ic-sub">${prefix}${t('전신 모의', 'Body simulation')}</span><strong id="ic-pose"></strong></div>
+      <div id="ic-mesh" role="img" tabindex="0" aria-label="${t('전신 3D · 끌기나 방향키로 회전하고 구조 선택', '3D body · drag or use arrow keys to rotate, tap to select a part')}"></div>
+      <div id="ic-stage-note" hidden></div>
+      <div class="ic-inspect"><span id="ic-part"></span>${button('home', '', 'reset', '', `aria-label="${t('시점 복원', 'Reset camera')}"`)}</div>
+    </div>
+    <div class="ic-stats">
+     <div class="ic-layers">${choose('state', t('전신', 'Body'))}${choose('deep', t('내부', 'Inside'))}${choose('muscle', t('근육', 'Muscle'))}${choose('circulation', t('순환', 'Vessels'))}</div>
+     <div class="ic-ledger">${slot('stomach', t('위', 'Stomach'))}${slot('gut', t('장', 'Intestine'))}${slot('uptake', t('누적 흡수', 'Absorbed'))}</div>
+     <div id="ic-mass" aria-hidden="true"><i></i><i></i><i></i></div>
+     <div class="ic-ledger">${slot('pulse', t('심박', 'Pulse'))}${slot('urine', t('방광', 'Bladder'))}${slot('sugar', t('방광 내 요당', 'Urine glucose'))}</div>
+     <p id="ic-sample"></p>
+     <p class="ic-note">${t('소화 가능한 탄수화물과 방광 내용물은 전신 모형에서 계산합니다. 센서 예측과 별개입니다.', 'Digestible carbohydrate and bladder contents come from the separate body simulation.')}</p>
+    </div>
+   </aside>`;
+  }
   function markup(l) {
     const { t } = l;
     const labels = tabs(t);
     const option = Object.entries(modes(t))
       .map(([k, v]) => `<option value="${k}">${v}</option>`)
       .join('');
-    const choose = (k, s) => button('layer-' + k, s, '', '', `aria-pressed="${k === 'state'}"`);
-    const slot = (k, tag) => `<div><span>${tag}</span><b id="ic-${k}">—</b></div>`;
     const hint = t(
       '혈당 100 초코파이 두 개 먹고 30분 뒤 바나나 한 개',
       'Glucose 100, 25g carbs, 30 minutes later eat 10g carbs',
@@ -49,22 +67,7 @@
    ${button('reset', t('원본', 'Reset'), 'reset')}
    </form>
    <div class="ic-columns">
-   <aside id="ic-body">
-    <div class="ic-scene">
-      <div class="ic-stamp"><span class="ic-sub">A &nbsp; / &nbsp; ${t('전신 모의', 'Body simulation')}</span><strong id="ic-pose"></strong></div>
-      <div id="ic-mesh" role="img" tabindex="0" aria-label="${t('전신 3D · 끌기나 방향키로 회전하고 구조 선택', '3D body · drag or use arrow keys to rotate, tap to select a part')}"></div>
-      <div id="ic-stage-note" hidden></div>
-      <div class="ic-inspect"><span id="ic-part"></span>${button('home', '', 'reset', '', `aria-label="${t('시점 복원', 'Reset camera')}"`)}</div>
-    </div>
-    <div class="ic-stats">
-     <div class="ic-layers">${choose('state', t('전신', 'Body'))}${choose('deep', t('내부', 'Inside'))}${choose('muscle', t('근육', 'Muscle'))}${choose('circulation', t('순환', 'Vessels'))}</div>
-     <div class="ic-ledger">${slot('stomach', t('위', 'Stomach'))}${slot('gut', t('장', 'Intestine'))}${slot('uptake', t('누적 흡수', 'Absorbed'))}</div>
-     <div id="ic-mass" aria-hidden="true"><i></i><i></i><i></i></div>
-     <div class="ic-ledger">${slot('pulse', t('심박', 'Pulse'))}${slot('urine', t('방광', 'Bladder'))}${slot('sugar', t('방광 내 요당', 'Urine glucose'))}</div>
-     <p id="ic-sample"></p>
-     <p class="ic-note">${t('소화 가능한 탄수화물과 방광 내용물은 전신 모형에서 계산합니다. 센서 예측과 별개입니다.', 'Digestible carbohydrate and bladder contents come from the separate body simulation.')}</p>
-    </div>
-   </aside>
+   ${body(t)}
    <div class="ic-right">
    <div class="ic-compare" id="ic-compare">
     <span id="ic-model" class="ic-sub">CGM &nbsp; / &nbsp; ${t('학습 예측', 'Learned forecast')} · mg/dL</span>
@@ -272,6 +275,7 @@
   S.IntakeView = Object.freeze({
     title,
     markup,
+    body,
     entries,
     notice,
     error,

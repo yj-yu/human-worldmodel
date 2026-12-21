@@ -7443,3 +7443,126 @@ def test_continuous_intakes_respect_history_sensor_updates_and_explicit_applicat
     page.keyboard.press("Shift+F")
     page.wait_for_selector("#ic-root")
     assert page.input_value("#ic-line") == ""
+
+
+def test_editable_clock_replays_a_late_diary_and_preserves_issued_forecasts_offline(
+    staged_page,
+):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base + "#world/timeline-evidence", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#tl-tables .ic-line")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def tap(k):
+        page.locator(f'[data-ic="{k}"]:visible').first.click()
+
+    def export(k):
+        with page.expect_download() as issued:
+            tap(k)
+        return issued.value.path().read_bytes()
+
+    def submit():
+        page.click("#tl-record button[type=submit]")
+        page.wait_for_selector('#ic-root[aria-busy="false"]')
+
+    assert all(
+        x in page.inner_text("#tl-tables")
+        for x in ("2590 / 2639", "293 / 295", "16.04", "85.8%")
+    )
+    page.select_option("#tl-delay", "90")
+    page.select_option("#tl-signal", "pulse")
+    page.select_option("#tl-lead", "60")
+    assert "10:30" in page.inner_text("#tl-window")
+    assert "bpm" in page.inner_text("#tl-tables")
+    page.locator("#ic-study summary").last.click()
+    assert (
+        hashlib.sha256(export("weights")).hexdigest()
+        == "82e99a6606633e472b635be3c662cac0d40114ed822e52abcbfa06a40fde60cf"
+    )
+    page.keyboard.press("Escape")
+    page.fill(
+        "#w-prompt",
+        "상태 갱신 30분 전 초코파이 두 개 먹고 지금 혈당 112 맥박 76, 10분 뒤 20분 걷기",
+    )
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector('#ic-root[aria-busy="false"]')
+    assert page.input_value("#tl-now") == "30"
+    assert page.input_value("#tl-cgm") == "112"
+    tap("pulse")
+    tap("lead-15")
+    assert page.get_attribute("#ic-mesh", "data-kind") == "walk"
+    assert page.inner_text("#tl-time") == "08:45"
+    tap("layer-muscle")
+    tap("lead-0")
+    assert page.inner_text("#tl-a") == "76.00"
+    tap("glucose")
+    tap("lead-30")
+    raw = export("save")
+    log = json.loads(raw)
+    assert log["format"] == "hwm.timeline/1"
+    assert log["synthetic_through"] == 150 == log["through"]
+    assert log["entries"][-2][3] == {
+        "start": 120,
+        "duration": 5,
+        "carbs": 50,
+        "fat": 14,
+        "protein": 4,
+    }
+    assert "초코파이" not in raw.decode()
+    tap("copy")
+    assert page.locator("#tl-which option").count() == 3
+    page.fill("#tl-elapsed", "45")
+    page.fill("#tl-age", "15")
+    page.fill("#tl-g", "130")
+    assert "09:00" in page.inner_text("#tl-arriving")
+    submit()
+    assert page.inner_text("#tl-receipts").count("130.0") == 2
+    page.fill("#tl-report", "15분 전 혈당 134")
+    submit()
+    assert page.is_visible("#ic-error")
+    assert page.inner_text("#tl-receipts").count("130.0") == 2
+    page.fill("#tl-report", "15분 전 맥박 86")
+    submit()
+    tap("pulse")
+    assert page.inner_text("#tl-receipts").count("86.0") == 2
+    tap("undo")
+    assert "86.0" not in page.inner_text("#tl-receipts")
+    page.set_input_files(
+        "#tl-file",
+        {"name": "trial.json", "mimeType": "application/json", "buffer": raw},
+    )
+    tap("accept")
+    assert json.loads(export("save")) == log
+    page.set_viewport_size({"width": 320, "height": 714})
+    for key in ("tab-journal", "tab-study", "tab-scene"):
+        tap(key)
+        assert page.locator("#ic-root").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.fill("#tl-line", "초코파이 한상자 먹고 한시간뒤에 쉬를 할때")
+    page.press("#tl-line", "Enter")
+    page.wait_for_selector("#tl-blocked")
+    assert page.locator('[data-ic="save"]').is_disabled() and not page.is_visible(
+        "#tl-plot"
+    )
+    page.locator("#tl-scrub").evaluate(
+        "el=>{el.value=50;el.dispatchEvent(new Event('input',{bubbles:true}))}"
+    )
+    assert "0.00514%" in page.inner_text("#ic-sample")
+    assert before == page.inner_text("#w-events")
+    tap("apply")
+    page.wait_for_selector("#w-system-0")
+    assert page.inner_text("#w-now") == "09:20" and "초코파이" in page.inner_text(
+        "#w-events"
+    )
+    page.locator('[data-w="undo"]:visible').first.click()
+    assert page.inner_text("#w-events") == before
+    page.locator("#w-surface").focus()
+    page.keyboard.press("Shift+P")
+    page.wait_for_selector("#tl-line")
+    assert page.input_value("#tl-line") == ""
+    assert page.is_visible("#tl-plot")

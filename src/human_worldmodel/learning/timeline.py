@@ -159,6 +159,7 @@ class Timeline:
         self._diary = tuple(diary)
         self._model = Observer.public()
         self._time = 0
+        self._synthetic_through = 0
         self._actions = {}
         self._pairs = {}
         self._states = [Memory.blank()]
@@ -170,6 +171,18 @@ class Timeline:
     @property
     def time(self):
         return self._time
+
+    @property
+    def synthetic_through(self):
+        """End of an explicitly marked simulated prefix, or zero if unmarked.
+
+        An absent label cannot establish that any subsequent entry is genuine.
+        """
+        return self._synthetic_through
+
+    def mark_simulated(self):
+        """Label the entire history so far, including any assumed readings."""
+        self._synthetic_through = self.time
 
     @property
     def forecasts(self):
@@ -383,6 +396,11 @@ class Timeline:
                 "diary": self._diary,
                 "through": self.time,
                 "entries": self._journal,
+                **(
+                    {"synthetic_through": self.synthetic_through}
+                    if self.synthetic_through
+                    else {}
+                ),
             },
             ensure_ascii=False,
             separators=(",", ":"),
@@ -404,6 +422,12 @@ class Timeline:
             if cutoff > data["through"]:
                 raise ValueError("Cutoff after the journal")
             result = cls(data["start"], diary=data["diary"])
+            if "synthetic_through" in data:
+                synthetic = data["synthetic_through"]
+                _boundary(synthetic)
+                if not 0 < synthetic <= data["through"]:
+                    raise ValueError("Invalid synthetic history range")
+                result._synthetic_through = min(cutoff, synthetic)
             last = 0
             for at, kind, key, payload in data["entries"]:
                 _boundary(at)

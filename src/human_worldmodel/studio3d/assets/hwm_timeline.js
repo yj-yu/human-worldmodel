@@ -91,6 +91,7 @@
 
   class Timeline {
     #start;
+    #simulated = 0;
     #diary;
     #time = 0;
     #entries = [];
@@ -115,6 +116,12 @@
     get start() {
       return this.#start;
     }
+    get simulatedThrough() {
+      return this.#simulated;
+    }
+    markSimulated() {
+      this.#simulated = this.#time;
+    }
     get diary() {
       return this.#diary;
     }
@@ -136,6 +143,7 @@
     fork() {
       const a = new Timeline(this.#start, this.#diary);
       a.#time = this.#time;
+      a.#simulated = this.#simulated;
       a.#events = this.actions;
       a.#pairs = new Map(this.#pairs);
       a.#states = this.#states.slice();
@@ -248,6 +256,7 @@
         diary: this.#diary,
         through: this.#time,
         entries: this.#entries,
+        ...(this.#simulated ? { synthetic_through: this.#simulated } : {}),
       });
     }
     static load(text, through) {
@@ -258,7 +267,17 @@
       } catch {
         throw new Error('journal');
       }
-      fields(data, ['format', 'model', 'start', 'diary', 'through', 'entries']);
+      const synthetic = data && Object.hasOwn(data, 'synthetic_through') ? data.synthetic_through : 0;
+      boundary(synthetic);
+      fields(data, [
+        'format',
+        'model',
+        'start',
+        'diary',
+        'through',
+        'entries',
+        ...(synthetic ? ['synthetic_through'] : []),
+      ]);
       check(data.format === 'hwm.timeline/1' && data.model === PIN, 'version');
       boundary(data.through);
       const cut = through === undefined ? data.through : through;
@@ -267,6 +286,8 @@
       check(Array.isArray(data.entries) && data.entries.length <= 30000, 'large');
       check(Array.isArray(data.diary));
       const stream = new Timeline(data.start, data.diary);
+      check(synthetic <= data.through);
+      stream.#simulated = Math.min(cut, synthetic);
       let last = 0,
         cost = 0,
         edits = 0;

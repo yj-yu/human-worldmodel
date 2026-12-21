@@ -728,11 +728,14 @@
         show(k, t('피부 지도 · 공개 측정', 'Skin map · Public study'), S.SurfaceMap.markup(l), '', true);
         dialog.classList.add('w-region-dialog');
         studyViewer = S.SurfaceMap.create(dialog, l);
-      } else if (k === 'intake-lab') {
+      } else if (k === 'intake-lab' || k === 'timeline-lab') {
         arg = null;
-        show(k, S.IntakeView.title(t), S.IntakeView.markup(l), '', true);
+        const timeline = k === 'timeline-lab';
+        const view = timeline ? S.TimelineView : S.IntakeView;
+        const lab = timeline ? S.TimelineLab : S.IntakeLab;
+        show(k, view.title(t), view.markup(l), '', true);
         dialog.classList.add('ic-dialog');
-        studyViewer = S.IntakeLab.create(dialog, st, data || {}, {
+        studyViewer = lab.create(dialog, st, data || {}, {
           save,
           assumption: a.assumption,
           errorText: a.errorText,

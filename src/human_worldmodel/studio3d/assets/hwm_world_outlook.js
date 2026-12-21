@@ -78,6 +78,7 @@
           ${V.btn('look-lab', open, t('2시간 예측', '2 h forecast') + V.icon('right', 14), '', 'aria-haspopup="dialog"')}
         </div>
       </details>
+      ${V.btn('timeline-lab', t('상태 갱신과 두 시간 예측 (Shift+P)', 'State updates and forecasts (Shift+P)'), V.icon('pulse', 15) + t('상태 갱신', 'State updates') + '<span>' + t('기록 이어가기', 'Continue a log') + '</span>' + V.icon('more', 13), 'wo-update', 'aria-haspopup="dialog" aria-keyshortcuts="Shift+P"')}
     </section>`;
   }
   function path(slot, r, j, i) {

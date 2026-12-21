@@ -1323,6 +1323,12 @@
         if (updateTimer) compute(false, true);
         return command(st.sequence ? 'sequence-restart' : 'sequence');
       }
+      const timeline = useDemo ? null : S.TimelineLanguage.request(text);
+      if (timeline) {
+        if (updateTimer) compute(false, true);
+        message('');
+        return panels.open('timeline-lab', timeline);
+      }
       const intake = useDemo ? null : S.IntakeSession.request(text);
       if (intake) {
         if (updateTimer) compute(false, true);
@@ -2497,6 +2503,8 @@
     // an assay value, profile, free-text action or a model download.
     const publicViews = new Map([
       ['#world/labs', ['labs']],
+      ['#world/timeline', ['timeline-lab']],
+      ['#world/timeline-evidence', ['timeline-lab', { evidence: true }]],
       ['#world/intake', ['intake-lab']],
       ['#world/intake-evidence', ['intake-lab', { evidence: true }]],
       ['#world/wrist', ['wrist-lab']],
