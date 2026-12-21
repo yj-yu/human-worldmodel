@@ -93,7 +93,7 @@ def log_policy(x, key):
 
 def forward(q, root, meta, study, policy, target, control=False):
     """Duke uses held-out people. The two transfers always use both all-person seeds."""
-    if study not in ("exam", "duke", "physio"):
+    if study not in ("exam", "duke", "physio", "brno"):
         raise ValueError("Study")
     values = np.full((len(q), d.FUTURE), np.nan)
     clipped = np.zeros_like(values, dtype=bool)
