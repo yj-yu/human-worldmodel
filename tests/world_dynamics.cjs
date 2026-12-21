@@ -2280,6 +2280,72 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
   assert.equal(parsePath('방광염에 걸리면 요당 농도').ok, false);
   assert.equal(parsePath('포도당 음료 75g').events[0].amount, 75);
 }
+// Population fits for the test drink run on their own clock. The four
+// study histories select observations only. The solver accepts new inputs.
+{
+  for (const k of ['flux_data', 'transit_data', 'transit', 'transit_compare'])
+    require('../src/human_worldmodel/studio3d/assets/hwm_' + k + '.js');
+  const { TransitCompare: C, Transit: T, ScenarioPrompt: prompt } = globalThis.HWMStudio;
+  for (const [command, transit] of [
+    ['같은 혈당, 다른 유입량', 'scale'],
+    ['same glucose different appearance', 'scale'],
+    ['포도당 유입 학습법 비교', 'fit'],
+    ['compare glucose tracer fits', 'fit'],
+  ]) {
+    const request = prompt.parse(command);
+    assert.ok(request.keep && request.ok, command);
+    assert.equal(request.events.length, 0);
+    assert.equal(request.panel.transit, transit);
+    assert.equal(request.view, 'pathway-lab');
+  }
+  const visit = C.manual(65, 160);
+  assert.equal(visit.visit, 'BE');
+  const events = [
+    e('meal', 0, { amount: 70, fiber: 5, duration: 10 }),
+    e('ergometer', 120, { amount: 160, duration: 60 }),
+    e('meal', 180, { amount: 110 }),
+  ];
+  const past = C.capture(events, 180);
+  assert.equal(past.grams, 65);
+  assert.equal(past.duration, 60);
+  assert.deepEqual(past.carbs, visit.carbs);
+  assert.deepEqual(past.watts, visit.watts);
+  // Even a matching timeline has no measured counterpart attached.
+  assert.equal(C.solve(past).observed.rate.length, 0);
+  assert.deepEqual(C.solve(visit).curves, C.solve(past).curves);
+  assert.equal(C.capture(events, 0).reason, 'empty');
+  eq(C.capture(events, 4).grams, 26);
+  eq(C.capture(events, 165).duration, 45);
+  assert.equal(C.capture(events.slice(0, 1), 190).reason, 'empty');
+  assert.equal(C.capture([e('ergometer', 0, { amount: 170, duration: 15 })], 12).reason, 'range');
+  const box = [e('meal', 0, { amount: 300, duration: 20 })];
+  assert.equal(C.capture(box, 5).reason, 'range');
+  assert.throws(() => C.solve(C.capture(box, 20)), /comparison/);
+  assert.throws(() => C.manual(70, 160), /history/);
+  assert.throws(() => C.manual(10, 162), /history/);
+  assert.throws(() => T.history([2], [-1]), /exposure/);
+  assert.throws(() => T.history([2], [3, 4]), /history/);
+  const a = C.manual(34, 117, 39, 100);
+  const b = C.manual(34, 117, 39, 105);
+  assert.equal(a.visit, null);
+  assert.equal(C.solve(a).observed.glucose.length, 0);
+  assert.notDeepEqual(C.solve(a).curves, C.solve(b).curves);
+  assert.deepEqual(C.solve(a, 'fit', 75, true).curves, C.solve(visit, 'fit', 75, true).curves);
+  for (const input of [C.manual(0, 0), visit, a, b, past]) {
+    for (const factor of [75, 81, 100, 113, 120]) {
+      const { maxDifference, curves } = C.solve(input, 'scale', factor);
+      assert.ok(maxDifference < 1e-9);
+      for (let i = 0; i <= 120; i++) {
+        const scaled = curves.scaled;
+        eq(scaled.rate[i], (factor * curves.glucose.rate[i]) / 100);
+        eq(scaled.appeared[i], (factor * curves.glucose.appeared[i]) / 100);
+        eq(scaled.consumed[i], Math.min(i, 5) * 15);
+        eq(scaled.appeared[i] + scaled.inTransit[i] + scaled.unassigned[i], scaled.consumed[i]);
+        if (i) eq(scaled.appeared[i] - scaled.appeared[i - 1], scaled.rate[i - 1]);
+      }
+    }
+  }
+}
 // Verify every study-layer triangle points into a copy of the matching
 // source structure and follows the same pose and labels as the water lab.
 {

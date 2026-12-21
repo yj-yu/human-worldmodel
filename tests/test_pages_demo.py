@@ -3012,6 +3012,136 @@ def test_nutrient_sums_and_timed_collection_on_a_phone_offline(staged_page):
     assert "82" in page.inner_text("#w-specimen")
 
 
+def test_drink_model_learning_scale_and_history_do_not_change_the_body(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+
+    def cmd(key):
+        page.locator(f'[data-t75="{key}"]').click()
+
+    def prompt(text):
+        page.fill("#w-prompt", text)
+        page.press("#w-prompt", "Enter")
+
+    def paths():
+        return page.eval_on_selector_all(
+            "#t75-charts polyline", "es=>es.map(e=>e.getAttribute('points'))"
+        )
+
+    def values(name):
+        return page.eval_on_selector_all(
+            f'[data-total="{name}"] [data-field]', "es=>es.map(e=>Number(e.innerText))"
+        )
+
+    def fits():
+        return page.evaluate(
+            """()=>[...document.querySelectorAll('.w-dialog-body,#w-pathway,#t75-study,.t75-main,.t75-settings,.t75-top,.t75-more,#t75-study button')]
+              .every(e=>!e.clientWidth||e.scrollWidth<=e.clientWidth+1)"""
+        )
+
+    diag = "__HWM_STUDIO_API__.world.diagnostics().minute"
+    before = page.evaluate(diag)
+    prompt("같은 혈당, 다른 유입량")
+    page.wait_for_selector("#t75-study:visible")
+    assert page.is_hidden("#pf-model") and page.is_hidden('[data-w="pathway-time"]')
+    assert page.input_value("#t75-reference") == "FR"
+    assert page.locator("[data-observed]").count() == 2
+    assert "51" in page.inner_text("#t75-source")
+    a, b, g, h = paths()
+    assert a != b and g == h
+    assert "0.00" in page.inner_text("#t75-intro") and fits()
+    assert values("glucose")[2] == 49.18
+    assert values("scaled")[2] == 36.89
+    for key in ["glucose", "scaled"]:
+        assert sum(values(key)[2:]) == pytest.approx(75, abs=0.02)
+    page.fill("#t75-scale", "100")
+    assert paths() == [a, a, g, g]
+    page.fill("#t75-minute", "30")
+    assert "+51.5" in page.inner_text("#t75-obs")
+    page.fill("#t75-minute", "45")
+    assert "관측값 없음" in page.inner_text("#t75-obs")
+    cmd("play")
+    page.wait_for_function("document.getElementById('t75-minute').valueAsNumber > 45")
+    cmd("play")
+    page.select_option("#t75-reference", "BE")
+    assert page.locator("[data-observed]").count() == 26
+    cmd("fit")
+    assert len(paths()) == 6 and page.is_hidden("#t75-scale")
+    old = paths()
+    page.fill("#t75-meal", "37")
+    assert page.locator("[data-observed]").count() == 0
+    assert paths() != old and "검증되지" in page.inner_text("#t75-source")
+    page.check("#t75-pool")
+    pooled = paths()
+    page.fill("#t75-bike", "91")
+    assert paths() == pooled
+    page.uncheck("#t75-pool")
+    assert paths() != pooled
+    page.locator("#t75-times summary").click()
+    page.fill("#t75-lead", "75")
+    page.fill("#t75-duration", "42")
+    page.locator(".t75-report summary").click()
+    assert page.locator(".t75-report tbody tr").count() == 9
+    assert "0.153" in page.inner_text(".t75-report") and fits()
+    with page.expect_download() as saved:
+        page.locator('[data-w="transit-export"]').click()
+    assert saved.value.suggested_filename == "glucose-transit-fit.csv"
+    with saved.value.path().open(encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    assert [int(r["minute"]) for r in rows] == list(range(-180, 121))
+    assert all(None not in r and not r["group_source"] for r in rows)
+    assert sum(float(r["prior_available_carb_g"]) for r in rows[:180]) == pytest.approx(
+        37
+    )
+    assert sum(float(r["prior_cycling_W"]) for r in rows[:180]) == 91 * 42
+    assert sum(float(r["test_glucose_ingested_g"]) for r in rows[180:-1]) == 75
+    assert not rows[179]["joint_rate_g_min"] and not rows[-1]["test_glucose_ingested_g"]
+    for row in rows[180:]:
+        mass = sum(
+            float(row["joint_" + k + "_g"])
+            for k in ["appeared", "in_transit", "unassigned"]
+        )
+        assert mass == pytest.approx(min(int(row["minute"]), 5) * 15, abs=1e-8)
+    cmd("back")
+    assert page.is_visible("#pf-model")
+    assert page.input_value("#pf-minute") == str(before)
+    page.keyboard.press("Escape")
+    assert page.evaluate(diag) == before
+
+    prompt("초코파이 한 상자 먹고 1시간 뒤에 쉬를 할 때 내부 시뮬")
+    page.wait_for_selector("#pf-model canvas:visible")
+    page.locator('[data-pf="tab3"]').click()
+    page.locator('[data-pf="test-scale"]').click()
+    assert page.is_disabled('[data-t75="capture"]')
+    assert "300.0 g" in page.inner_text("#t75-hint")
+    cmd("back")
+    page.fill("#pf-minute", "4")
+    page.locator('[data-pf="test-scale"]').click()
+    cmd("capture")
+    assert "60.0 g" in page.inner_text("#t75-hint")
+    assert page.input_value("#t75-reference") == "body" and page.is_hidden(
+        "#t75-manual"
+    )
+    assert not page.locator("[data-observed]").count()
+    page.set_viewport_size({"width": 1280, "height": 800})
+    assert fits()
+    page.fill("#t75-minute", "60")
+    cmd("back")
+    assert page.input_value("#pf-minute") == "4"
+    page.keyboard.press("Escape")
+    assert page.evaluate(diag) == 80
+    prompt("compare glucose tracer fits")
+    page.wait_for_selector("#t75-study:visible")
+    assert len(paths()) == 6
+    page.keyboard.press("Escape")
+    assert page.evaluate(diag) == 80
+
+
 def test_pathway_lab_updates_only_on_apply_and_separates_study_clocks(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

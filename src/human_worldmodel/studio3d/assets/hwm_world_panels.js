@@ -1008,6 +1008,9 @@
         const plan = studyViewer.replay();
         close();
         a.replay(plan);
+      } else if (active === 'pathway-lab' && k === 'transit-export') {
+        const file = studyViewer.transitRecords();
+        if (file) save(file.blob, file.name);
       } else if (active === 'pathway-lab' && k === 'pathway-time') {
         const patch = studyViewer.result();
         const compare = dialog.querySelector('[data-w="pathway-time"]').dataset.compare === 'true';

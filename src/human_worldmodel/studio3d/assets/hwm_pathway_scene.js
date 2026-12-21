@@ -289,7 +289,7 @@
     }
     function tick(time) {
       tickId = 0;
-      if (!state || !state.tracers || !state.motion || document.hidden || disposed) return;
+      if (!state || !state.tracers || !state.motion || document.hidden || disposed || !model.clientWidth) return;
       if (time - last >= 32) {
         phase = (phase + Math.min(80, time - last) * 0.00022) % 1;
         last = time;

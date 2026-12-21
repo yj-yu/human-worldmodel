@@ -262,12 +262,22 @@
  ${warning(t('혈당과 방광 농도는 다릅니다. 생성된 소변량은 수분 섭취에 반응하지만 요당에 따른 삼투성 이뇨는 다루지 않습니다.', 'Blood and bladder concentrations differ. Urine flow responds to fluid intake. Osmotic diuresis from glucose is omitted.'))}`;
   }
 
+  function experiment(t, fit = false) {
+    const name = fit
+      ? t('혈당과 유입 속도 학습법 비교', 'Compare glucose and tracer fits')
+      : t('같은 혈당, 다른 유입량', 'Same glucose, different flow');
+    return button(
+      fit ? 'test-fit' : 'test-scale',
+      V.icon('chart', 18) + '<span>' + name + '</span>' + V.icon('right', 16),
+      'class="t75-open"',
+    );
+  }
   function learn(t, at, run, index) {
     const meals = run.events.filter((e) => e.kind === 'meal' && e.drinkRate === undefined);
     const { internal, external } = M;
     const a = external.scores,
       z = external.after_30.scores;
-    const card = `<h4>${t('다른 사람에게도 맞을까', 'Transfer to new people')}<span>${t('평균 절대오차', 'MAE')} · mg/dL</span></h4>
+    const card = `${experiment(t, true)}<h4>${t('다른 사람에게도 맞을까', 'Transfer to new people')}<span>${t('평균 절대오차', 'MAE')} · mg/dL</span></h4>
  <table class="pf-models"><thead><tr><th>${t('변화량 예측', 'Forecast of change')}</th><th>${t('내부 평가', 'Internal')}</th><th>${t('외부 시험', 'External')}</th></tr></thead>
  <tbody>${[
    ['fixed', t('고정식', 'Fixed')],
@@ -337,6 +347,7 @@
     };
     return `<h3>${t('포도당은 언제 혈액에 들어올까', 'When does glucose appear?')}</h3>
  <p>${t('배스대의 활동적인 젊은 남성 12명이 세 조건에 참여했습니다. 60분간 휴식 또는 자전거 운동을 한 뒤 포도당 75 g을 마셨습니다.', 'Twelve active young men completed three visits at Bath. Each included 60 min of rest or cycling followed by a 75 g glucose drink.')}</p>
+ ${experiment(t)}
  <label class="pf-choice">${t('실험 조건', 'Visit')}<select id="pf-arm">${choose(Object.keys(names), k, (id) => names[id])}</select></label>
  ${plot({
    tracks: [
