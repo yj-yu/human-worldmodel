@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 273건 · 논문 208건 · 데이터셋 35건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 7건
+전체 275건 · 논문 208건 · 데이터셋 36건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 8건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -78,6 +78,8 @@
 
 | 연도 · 활용 | 출처 | 이 프로젝트에서의 쓰임 |
 | --- | --- | --- |
+| 2026 · 계산 근거 | Ribeiro Neto · [Moderate-Intensity Activity Optimizes Cardiovascular Responses During Interruptions of Prolonged Sitting: A Randomized Crossover Trial](https://doi.org/10.21203/rs.3.rs-10657442/v1) · Research Square · `10.21203/rs.3.rs-10657442/v1` | 세 조건을 무작위 순서로 수행한 연구입니다. 그림 1의 시각과 걷기 속도를 사용합니다. |
+| 2026 · 원자료 | Ribeiro Neto · [Moderate-Intensity Activity Optimizes Cardiovascular Responses During Interruptions of Prolonged Sitting: A Randomized Crossover Trial](https://doi.org/10.6084/m9.figshare.32736966.v1) · figshare · `10.6084/m9.figshare.32736966.v1` · [원 논문](https://doi.org/10.21203/rs.3.rs-10657442/v1) | 21명이 같은 시간에 걷는 속도를 달리했습니다. 개인별로 심박, 혈압, 허벅지와 종아리 피부 온도 차이를 비교합니다. |
 | 2026 · 배경 | Gifford · [NHANES-based, Sex-Specific Reference Values for Systolic Blood Pressure during Moderate-to-Vigorous-Intensity Treadmill Exercise.](https://doi.org/10.1249/mss.0000000000004182) · Med Sci Sports Exerc · [PMID 42841592](https://pubmed.ncbi.nlm.nih.gov/42841592/) · `10.1249/mss.0000000000004182` | NHANES 기반 운동 혈압의 성별 차이를 다룬 초록입니다. |
 | 2025 · 결과 비교 | Bentley · [The effect of body position on cardiovascular, skeletal muscle and ventilatory responses to submaximal cycling.](https://doi.org/10.1113/ep092256) · Exp Physiol · [PMID 39690888](https://pubmed.ncbi.nlm.nih.gov/39690888/) · [PMC11868019](https://pmc.ncbi.nlm.nih.gov/articles/PMC11868019/) · `10.1113/ep092256` | 토론토 연구의 자세 변화에 따른 심박출량과 호흡을 확인합니다. |
 | 2025 · 배경 | Ceugniez · [Reliability and Accuracy of the Fitbit Charge 4 Photoplethysmography Heart Rate Sensor in Ecological Conditions: Validation Study.](https://doi.org/10.2196/54871) · JMIR Mhealth Uhealth · [PMID 39789790](https://pubmed.ncbi.nlm.nih.gov/39789790/) · [PMC11735015](https://pmc.ncbi.nlm.nih.gov/articles/PMC11735015/) · `10.2196/54871` | 피트비트 Charge 4의 광학 심박수와 가슴 스트랩의 차이를 운동 종목별로 평가합니다. 다른 기기의 오차로 환산할 수 없습니다. |
