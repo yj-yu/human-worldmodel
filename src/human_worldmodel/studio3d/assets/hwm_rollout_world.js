@@ -150,6 +150,25 @@
     const b = R.forecast(o.state, right.future, policy).values;
     return { ...o, right, policy, a, b };
   }
+  // Omitted inputs, defaults and dose limits must refer only to the
+  // announced actions when the past diary is masked.
+  function futureOnly(log, events, at, pastBins = []) {
+    return {
+      ...log,
+      past: pastBins,
+      ignored: log.ignored.filter((k) =>
+        events.some((e) => e.kind === k && e.at + (e.duration || 1) > at && e.at < at + horizon * step),
+      ),
+      clipped: log.clipped.filter((item) => item.offset >= 0),
+      zeros: events.some(
+        (e) =>
+          e.kind === 'meal' &&
+          e.at >= at &&
+          e.at < at + horizon * step &&
+          (e.fat === undefined || e.protein === undefined),
+      ),
+    };
+  }
   // A replay trains on unannounced futures and no past diary. The learned
   // change is identical across both branches, so it cannot invent a learned
   // effect of an intervention. Never replace a simulated organ state.
@@ -172,20 +191,8 @@
       const plain = R.forecast(state, bins, mask).values;
       return plain.map((pair, i) => pair.map((v, k) => v + delta[i][k]));
     };
-    const future = (log, events) => ({
-      ...log,
-      past: pastBins,
-      ignored: log.ignored.filter((k) =>
-        events.some((e) => e.kind === k && e.at + (e.duration || 1) > at && e.at < at + 120),
-      ),
-      clipped: log.clipped.filter((item) => item.offset >= 0),
-      zeros: events.some(
-        (e) =>
-          e.kind === 'meal' && e.at >= at && e.at < at + 120 && (e.fat === undefined || e.protein === undefined),
-      ),
-    });
-    const log = future(p.log, run.events),
-      right = future(p.right, changed?.events || run.events);
+    const log = futureOnly(p.log, run.events, at, pastBins),
+      right = futureOnly(p.right, changed?.events || run.events, at, pastBins);
     return {
       ...p,
       state,
@@ -241,6 +248,7 @@
     simulated,
     compare,
     compareLearned,
+    futureOnly,
     practice,
     outsideChannels,
     parse,

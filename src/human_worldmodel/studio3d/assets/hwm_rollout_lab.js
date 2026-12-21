@@ -59,11 +59,12 @@
       <div id="pp-note"></div>
     </div>
     ${S.CompositionLab.stage(l)}
+    ${S.StreamLab.stage(l)}
     ${S.RolloutAudit.markup(t)}
     ${S.ReplayView.markup(t)}
     <aside class="pp-aside">
       <div class="pp-tabs" role="group" aria-label="${t('예측 도구', 'Forecast tools')}">
-        ${panel('edit', t('일정 비교', 'Compare'))}${panel('joint', t('조합', 'Combine'))}${panel('file', t('과거 기록', 'History'))}${panel('train', t('학습', 'Learn'))}${panel('gap', t('활동 오차', 'Activity'))}${panel('study', t('연구 결과', 'Study'))}
+        ${panel('edit', t('일정 비교', 'Compare'))}${panel('joint', t('조합', 'Combine'))}${panel('memory', t('기억', 'Memory'))}${panel('file', t('과거 기록', 'History'))}${panel('train', t('학습', 'Learn'))}${panel('gap', t('활동 오차', 'Activity'))}${panel('study', t('연구 결과', 'Study'))}
       </div>
       <div class="pp-scroll">
         <section id="pp-edit">
@@ -125,6 +126,7 @@
           <p id="pp-old-context">${t('시간과 과거 식사·활동은 현재 세계의 일정을 따릅니다. 기록과 시각이 맞는지 확인하세요. 다른 화면의 측정값은 자동으로 합치지 않습니다.', 'Time, past meals and activity still follow the world schedule. Check alignment. Readings in other panels stay separate.')}</p>
         </section>
         ${S.CompositionLab.controls(l)}
+        ${S.StreamLab.controls(l)}
         <section id="pp-train" hidden></section>
         <section id="pp-gap" hidden></section>
         <section id="pp-study" hidden>
@@ -288,8 +290,9 @@
         item.setAttribute('aria-pressed', String(live));
         $(item.dataset.ppView).hidden = !live;
       }
-      const checking = k === 'gap' || k === 'train' || k === 'joint';
+      const checking = ['gap', 'train', 'joint', 'memory'].includes(k);
       const changed =
+        memory.active() !== (k === 'memory') ||
         composition.active() !== (k === 'joint') ||
         $('forecast').hidden !== checking ||
         $('replay').hidden !== (k !== 'train');
@@ -299,11 +302,13 @@
       $('replay').hidden = k !== 'train';
       replay.show(k === 'train');
       composition.show(k === 'joint', minute);
+      memory.show(k === 'memory', minute);
       el.querySelector('.pp-bottom').hidden = checking;
       el.querySelector('.pp-scroll').scrollTop = 0;
       if (changed) {
         $('audit').scrollTop = 0;
         el.querySelector('#cx-desk').scrollTop = 0;
+        el.querySelector('#mx-desk').scrollTop = 0;
         $('replay').scrollTop = 0;
         dialog.querySelector('.w-dialog-body').scrollTop = 0;
         if (!checking) timeline();
@@ -319,6 +324,7 @@
       for (const b of $('samples').querySelectorAll('button')) b.disabled = !ready || !selected();
       button('export').disabled = !ready;
       el.querySelector('[data-pp-view="joint"]').disabled = !ready;
+      el.querySelector('[data-pp-view="memory"]').disabled = !ready;
       button('apply').disabled = !selected() || !ready;
       $('preview').disabled = busy || reading;
       $('empty').disabled =
@@ -558,6 +564,7 @@
     }
     function draw() {
       composition.clear();
+      memory.invalidate();
       const options = { mode: policy, changed: selected() ? trial.after : null };
       result = learned
         ? L.compareLearned(source, at, learned, options)
@@ -570,6 +577,7 @@
       displayPlan();
       enabled();
       move(minute);
+      if (memory.active()) memory.show(true, minute);
     }
 
     function setMode() {
@@ -745,6 +753,7 @@
         .finally(done);
     }
     function records(k) {
+      if (k.startsWith('roll-mx-')) return memory.records(k);
       if (k.startsWith('roll-cx-')) return composition.records(k);
       if (k === 'roll-plans') return replay.records();
       if (k === 'roll-learn-template')
@@ -829,23 +838,20 @@
     }
     const resize = new ResizeObserver(timeline);
     for (const div of el.querySelectorAll('.pp-plot')) resize.observe(div);
-    const composition = S.CompositionLab.create(
-      el,
-      st.l,
-      on,
-      () => ({
-        forecast: result,
-        run: selected() ? trial.after : source,
-        edited: !!selected(),
-        assumed: selected() ? trial.assumptions : history,
-      }),
-      () => {
-        view('edit');
-        $('input').focus({ preventScroll: true });
-        $('input').scrollIntoView({ block: 'center' });
-      },
-      move,
-    );
+    const panelContext = () => ({
+      forecast: result,
+      source,
+      run: selected() ? trial.after : source,
+      edited: !!selected(),
+      assumed: selected() ? trial.assumptions : history,
+    });
+    const openEdit = () => {
+      view('edit');
+      $('input').focus({ preventScroll: true });
+      $('input').scrollIntoView({ block: 'center' });
+    };
+    const composition = S.CompositionLab.create(el, st.l, on, panelContext, openEdit, move);
+    const memory = S.StreamLab.create(el, st.l, on, abort.signal, panelContext, openEdit, move);
     S.RolloutAudit.create(el, t, on);
     const replay = S.ReplayView.create(el, st.l, on, abort.signal, source, at, (snapshot, h) => {
       if (!snapshot && !learned) return;
@@ -867,15 +873,20 @@
     fields();
     research(60);
     draw();
+    const tab = request.memory ? 'memory' : request.composition ? 'joint' : null;
     if (request.text) {
       $('input').value = request.text;
       calculate('text').then(() => {
-        if (request.composition && !abort.signal.aborted && selected() && !dirty) view('joint');
+        if (tab && !abort.signal.aborted && selected() && !dirty) view(tab);
       });
-    } else if (request.composition) view('joint');
+    } else if (tab) view(tab);
     return {
       records,
       composition: composition.pair,
+      memory() {
+        if (!memory.canCompare() || !selected() || button('apply').disabled) return null;
+        return { preview: trial, tick: at + minute, key: 'glucose', source: request.source, sequence: true };
+      },
       result() {
         if (button('apply').disabled || !selected()) return null;
         const tick = Math.min(trial.after.n, at + minute);
@@ -892,6 +903,7 @@
         abort.abort();
         replay.dispose();
         composition.dispose();
+        memory.dispose();
         resize.disconnect();
         learned = rows = result = trial = null;
       },

@@ -975,8 +975,8 @@
           a.applyFuture({ ...patch, key: 'voided', tick, animateRun: false });
           open('pathway-lab', { key: 'bladder' });
         }
-      } else if (active === 'rollout-lab' && k === 'roll-cx-pair') {
-        const patch = studyViewer.composition();
+      } else if (active === 'rollout-lab' && (k === 'roll-cx-pair' || k === 'roll-mx-pair')) {
+        const patch = k === 'roll-cx-pair' ? studyViewer.composition() : studyViewer.memory();
         if (patch) {
           close();
           a.applyFuture(patch);
@@ -998,6 +998,9 @@
           'roll-learn-template',
           'roll-plans',
           'roll-cx-model',
+          'roll-mx-template',
+          'roll-mx-model',
+          'roll-mx-csv',
           'roll-cx-csv',
         ].includes(k)
       ) {

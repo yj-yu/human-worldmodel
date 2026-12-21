@@ -1759,6 +1759,7 @@
       animateRun = false,
       mealPair = false,
       composition = false,
+      sequence = false,
     }) {
       remember();
       Object.assign(st, {
@@ -1781,7 +1782,7 @@
       if (!st.pair) stage.command('pair');
       if (D.windAt(preview.after, tick)?.u || D.windAt(preview.before, tick)?.u) windView();
       compute();
-      if (composition) {
+      if (composition || sequence) {
         command('sequence');
         setTime(tick);
       } else if (

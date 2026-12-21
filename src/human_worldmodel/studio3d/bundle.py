@@ -177,6 +177,8 @@ STUDIO_JS_ASSETS: tuple[str, ...] = (
     "hwm_rollout_audit.js",
     "hwm_composition_chart.js",
     "hwm_composition_lab.js",
+    "hwm_stream_chart.js",
+    "hwm_stream_lab.js",
     "hwm_rollout_lab.js",
     "hwm_world_stride.js",
     "hwm_world_reach.js",

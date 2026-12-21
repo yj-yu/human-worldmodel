@@ -1058,6 +1058,8 @@
     return { ...p, view: 'sensor-lab', focus: 'glucose', panel: { baseline, points, explicit: !!cleaned } };
   }
 
+  const memoryForecast =
+    /^(?:기억\s*예측|장기\s*기억\s*(?:실험|예측)|연속\s*상태\s*예측|memory forecast|stream forecast)(?:[,:.!? ]+|$)/iu;
   const combine =
     /^(?:행동\s*조합|식사(?:와|와의)?\s*운동\s*조합|조합\s*예측|combine actions|action composition)(?:[,:.!? ]+|$)/iu;
   // A suffix may include a new schedule. Preview it in the joint forecast
@@ -1065,6 +1067,7 @@
   function rolloutRequest(input) {
     if (typeof input !== 'string' || input.length > MAX_LENGTH) return null;
     const raw = input.normalize('NFKC').trim();
+    if (memoryForecast.test(raw)) return raw.replace(memoryForecast, '').trim();
     if (combine.test(raw)) return raw.replace(combine, '').trim();
     if (/^(?:공동\s*|센서\s*)?학습\s*(?:모델|모형)(?:을|를)?\s*(?:열어\s*줘|보여\s*줘|열기)?[.?! ]*$/u.test(raw))
       return '';
@@ -1285,7 +1288,11 @@
         events: [],
         assumptions: [],
         view: 'rollout-lab',
-        panel: combine.test(line) ? { text: changes, composition: true } : { text: changes },
+        panel: memoryForecast.test(line)
+          ? { text: changes, memory: true }
+          : combine.test(line)
+            ? { text: changes, composition: true }
+            : { text: changes },
         focus: 'glucose',
         keep: true,
       };

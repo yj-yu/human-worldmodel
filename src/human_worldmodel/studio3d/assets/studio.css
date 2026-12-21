@@ -29878,12 +29878,237 @@ html[lang='ko'] .inspect-actions button {
   #pp-joint #cx-fit { font-size: 16px; }
 }
 @media (max-width: 374px) {
-  #pp-lab .pp-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
-  #pp-lab .pp-tabs button { min-height: 29px; }
   #cx-desk .cx-head svg { display: none; }
   #cx-desk .cx-cols { font-size: 12px; padding-inline: 4px; }
   #cx-desk .cx-head b { gap: 4px; }
   #cx-desk .cx-head > div { font-size: 14px; gap: 6px; }
   #cx-desk button.cx-cols .cx-key::after { width: 6px; height: 6px; }
   #cx-actions > div { gap: 4px 6px; }
+}
+
+/* Continuous state and independent, last-two-hour training. */
+#pp-lab .pp-tabs button { padding-inline: 2px; }
+@media (max-width: 379px) {
+  #pp-lab .pp-tabs { flex-wrap: wrap; }
+  #pp-lab .pp-tabs button { min-height: 30px; flex: 1 0 22%; white-space: nowrap; }
+}
+#pp-lab #pp-memory { gap: 9px; }
+#pp-lab #pp-memory .pp-box { gap: 6px; padding-block: 9px; }
+#pp-lab #pp-memory details { padding-block: 7px; }
+#mx-desk {
+  --a: #69ebcb;
+  --b: #ffb973;
+  --c: #c79aff;
+  flex-direction: column;
+  display: flex;
+  gap: 11px;
+  min-width: 0;
+  min-height: 0;
+  background: radial-gradient(ellipse 85% 90% at 40% 24%,#17384a,#0a1b2a 76%,#0a1724);
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 18px 24px;
+}
+#mx-desk > * { flex: none; min-width: 0; }
+#mx-desk h3 {
+  margin: 2px 0 0;
+  font-size: 20px;
+  letter-spacing: -.5px;
+  color: #f0f9ff;
+}
+#mx-desk .pp-row { flex-wrap: wrap; }
+#mx-desk .mx-top { gap: 5px; }
+#mx-desk .mx-top button { padding-inline: 10px; }
+#mx-desk .mx-block, #mx-public {
+  padding: 10px 14px;
+  border: 1px solid #2c485d;
+  border-radius: 13px;
+  background: #0b1d2c;
+}
+#mx-desk #mx-readings {
+  gap: 5px;
+  background: linear-gradient(105deg,#102b3d,#102634);
+  color: #cbe0f4;
+  font-size: 13px;
+}
+#mx-stamp { color: #92deff; font-weight: 600; }
+#mx-readings .pp-row { gap: 4px; }
+#mx-state {
+  border-block: 1px solid #2b485c;
+  display: grid;
+  padding: 6px 0;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 4px 10px;
+  font-variant-numeric: tabular-nums;
+}
+#mx-state > div {
+  display: flex;
+  gap: 0 9px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+#mx-state > div+div { border-left: 1px solid #335264; padding-left: 15px; }
+#mx-state b { color: #f1f9ff; font-size: 17px; font-weight: 600; }
+#mx-state b small { font-weight: 430; }
+#mx-seek { display: flex; align-items: center; gap: 8px; margin-block: 3px; }
+#mx-seek button { min-height: 29px; padding: 3px 8px; flex: none; }
+#mx-seek input { flex: 1; }
+#mx-legend, .mx-tag, #mx-desk .mx-result > *, #mx-desk label, #pp-memory label#mx-track {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#mx-desk label input, #pp-memory #mx-track input { margin: 0; flex: none; accent-color: #7deace; }
+#mx-legend {
+  flex-wrap: wrap;
+  gap: 5px 17px;
+  font-size: 12px;
+}
+.mx-tag { color: var(--mx-color); }
+#mx-legend .mx-key { margin-left: auto; color: #b9cfdf; }
+.mx-tag i { border-top: 2px solid; width: 16px; }
+.mx-tag.mx-window i { border-top-style: dashed; }
+.mx-tag.mx-reset i { border-top-style: dotted; }
+.mx-tag.mx-actual i {
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid;
+  border-radius: 50%;
+}
+#mx-desk .mx-panel {
+  display: flex;
+  flex: 1;
+  min-height: 187px;
+  gap: 3px;
+  flex-direction: column;
+  background: #091d2cf0;
+}
+#mx-desk .mx-result { gap: 4px; }
+#mx-desk .mx-result > b { font-size: 15px; }
+#mx-desk .mx-result > b small { font-weight: 430; }
+#mx-desk .mx-panel svg { color: #70c9f6; }
+#mx-desk .mx-panel + .mx-panel svg { color: #ff8a86; }
+#mx-desk .mx-result > div { gap: 13px; line-height: 1.26; }
+#mx-desk .mx-result strong { color: var(--a); font-size: 21px; font-weight: 615; }
+#mx-desk .mx-result strong + strong { color: var(--b); }
+#mx-desk .mx-result div b {
+  border-left: 1px solid #314e60;
+  padding-left: 12px;
+  font-size: 16px;
+  color: #eaf6ff;
+}
+.mx-plot {
+  flex: 1;
+  min-height: 115px;
+  position: relative;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.mx-plot svg { width: 100%; height: 100%; position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+#mx-desk .mx-panel > small { text-align: right; }
+#mx-desk .mx-horizon {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0,var(--mx-start,45%)) minmax(0,1fr);
+  padding-right: var(--mx-edge,20px);
+  color: #bdd5e5;
+  font-size: 13px;
+}
+#mx-desk .mx-horizon label { padding-inline: 3px 8px; gap: 2px 10px; flex-wrap: wrap; }
+#mx-desk output, #pp-memory output, #mx-origin {
+  color: #7be6d0;
+  font-weight: 610;
+}
+#mx-clock { font-size: 15px; }
+#mx-desk input[type=range],#pp-memory input[type=range] {
+  accent-color: #76e5cc;
+  margin: 0;
+  display: block;
+  width: 100%;
+  height: 22px;
+  min-width: 0;
+  cursor: pointer;
+}
+#mx-desk .mx-options {
+  font-size: 12px;
+  color: #d9c6fa;
+  justify-content: flex-start;
+  gap: 6px 20px;
+}
+#mx-desk #mx-truth-label { color: #b6d6ff; }
+#pp-memory #mx-default,#pp-memory #mx-edit { font-size: 12px; padding: 4px 8px; min-height: 29px; }
+#pp-memory #mx-practice {
+  display: grid;
+  gap: 5px;
+  border-block: 1px solid var(--edge);
+  padding-block: 7px;
+}
+#pp-memory .pp-box label { font-weight: 480; font-size: 13px; }
+#pp-memory #mx-hours { width: auto; min-width: 110px; height: 32px; padding: 4px 8px; }
+#pp-memory #mx-plans { width: 100%; min-width: 0; padding-block: 6px; }
+#pp-memory .mx-files button, #pp-memory #mx-restore button { flex: 1; padding-inline: 3px; }
+#pp-memory #mx-restore { gap: 1px; }
+#pp-memory details p { margin: 6px 0; }
+#pp-memory #mx-message, #mx-desk #mx-status { font-size: 12.5px; }
+#pp-memory .mx-warn,#mx-desk .mx-warn { color: #ffbf84; }
+#pp-memory #mx-conditions { background: #102737; }
+#pp-memory #mx-track { padding-top: 8px; border-top: 1px solid #304c5f; }
+#pp-memory #mx-public { display: grid; gap: 7px; }
+#mx-public .pp-pills button { padding: 5px 9px; }
+#mx-public .mx-stats { display: flex; gap: 4px; }
+#mx-public .mx-stats > div {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  background: #112b3c;
+  padding: 7px;
+  font-size: 11.5px;
+  border-radius: 6px;
+  align-content: space-between;
+}
+#mx-public .mx-stats b { font-size: 16px; }
+#mx-public .mx-stats > div:first-child b { color: var(--pa); }
+#mx-public .mx-stats > div:nth-child(2) b { color: var(--pb); }
+@media (max-width: 1150px),(max-height: 810px) {
+  #mx-desk { gap: 7px; padding: 12px var(--space); }
+  #mx-desk .mx-block { padding: 6px 10px; }
+  #mx-desk .mx-panel { min-height: 182px; }
+  #mx-desk h3 { font-size: 18px; }
+}
+@media (max-width: 910px) {
+  #mx-desk { overflow: visible; }
+  #mx-desk .mx-panel { flex: none; height: clamp(184px,22dvh,243px); }
+  #pp-memory { border-top: 1px solid var(--edge); padding-top: 14px; }
+}
+@media (max-width: 535px) {
+  #mx-desk .mx-top button { padding-inline: 7px; font-size: 12px; }
+  #mx-desk h3 { font-size: 16px; }
+  #mx-desk .mx-block { padding-inline: 8px; }
+  #mx-desk .mx-result > b { font-size: 13px; gap: 4px; }
+  #mx-desk .mx-result strong { font-size: 16px; }
+  #mx-desk .mx-result > div { gap: 6px; }
+  #mx-desk .mx-result div b { font-size: 14px; padding-left: 6px; }
+  #mx-desk #mx-state { gap: 0 6px; }
+  #mx-state > div+div { padding-left: 9px; }
+  #mx-state > div { gap: 1px 6px; }
+  #mx-state > div > small { width: 100%; }
+  #mx-state > div b { font-size: 14px; }
+  #mx-legend { gap: 4px 12px; }
+  #mx-legend .mx-tag { gap: 4px; }
+  #mx-legend i { width: 11px; }
+  #mx-desk .mx-horizon label { gap: 1px; flex-direction: column; align-items: flex-start; }
+  #mx-legend .mx-key { margin-left: 0; }
+  #mx-clock { font-size: 13px; }
+  #mx-seek { gap: 4px; }
+  #mx-seek button { padding-inline: 5px; }
+  #pp-memory select { font-size: 16px; }
+}
+@media (max-width: 375px) {
+  #mx-desk .mx-result > b svg { display: none; }
+  #mx-desk .mx-result strong { font-size: 14px; }
+  #mx-desk .mx-result div b { font-size: 13px; padding-left: 5px; }
+  #mx-state > div > b small { font-size: 10.5px; }
+  #mx-clock { font-size: 12px; }
+  #mx-public .mx-stats > div { padding-inline: 5px; }
+  #mx-public .mx-stats b { font-size: 14px; }
 }

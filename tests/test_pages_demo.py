@@ -5400,3 +5400,158 @@ def test_composition_replays_one_history_then_transfers_only_two_schedules(stage
     seq = page.evaluate(d + ".sequence")
     assert seq["current"]["shape"] == "food"
     assert seq["reference"]["shape"] != "food"
+
+
+def _open_memory_panel(staged_page, prompt):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    initial = page.inner_text("#w-events")
+    page.fill("#w-prompt", prompt)
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#mx-plot-0 svg:visible")
+    page.wait_for_selector('#mx-desk[aria-busy="false"]')
+    assert page.inner_text("#w-events") == initial
+    return page
+
+
+def test_memory_uses_the_same_recent_history_and_sends_only_schedules_to_3d(staged_page):
+    page = _open_memory_panel(staged_page, "기억 예측 초코파이 두 개 먹고 20분 걷기, 물 250mL, 한시간 뒤 소변")
+
+    def export(key):
+        with page.expect_download() as capture:
+            page.click(f'[data-w="roll-mx-{key}"]')
+        return capture.value.path().read_text()
+
+    def paths():
+        return list(csv.DictReader(io.StringIO(export("csv"))))
+
+    def wait():
+        page.wait_for_selector('#mx-desk[aria-busy="false"]')
+
+    assert page.input_value("#mx-plans") == "B"
+    assert "50.0 g" in page.inner_text("#mx-events") and "20분" in page.inner_text("#mx-events")
+    assert "물, 배뇨" in page.inner_text("#mx-caps")
+    assert "21,659" in page.inner_text("#mx-public")
+    assert "101.11" in page.inner_text("#mx-value-0")
+    page.check("#mx-reset")
+    start = paths()
+    assert len(start) == 24
+    page.fill("#mx-level-0", "141")
+    page.fill("#mx-level-1", "97")
+    wait()
+    change = paths()
+    assert float(change[11]["stream_glucose_mg_dl"]) == pytest.approx(145.56, abs=0.01)
+    for a, b in zip(start, change, strict=True):
+        for k in ("glucose_mg_dl", "pulse_bpm"):
+            for prefix in ("window_", "reset_"):
+                assert a[prefix + k] == b[prefix + k]
+            assert a["stream_" + k] != b["stream_" + k]
+    page.click('[data-mx-restore="0"]')
+    wait()
+    assert "60분 전" in page.inner_text("#mx-ready")
+    assert "123.07" in page.inner_text("#mx-value-0")
+    assert page.locator('#mx-plot-1 path[fill="#d7975a"]').count() == 1
+    page.click('[data-mx-restore="3"]')
+    wait()
+    page.select_option("#mx-plans", "H")
+    assert page.is_disabled('[data-w="roll-mx-pair"]')
+    page.click('[data-mx-site="duke"]')
+    assert "3,695" in page.inner_text("#mx-public")
+    models = json.loads(export("model"))
+    assert len(models) == 2 and all("history" not in m for m in models)
+    final = paths()
+    assert len(final) == 24
+    for row in final:
+        assert row["schedule"] == "H" and row["restored_min"] == "15"
+        assert row["stream_sha256"] == models[0]["source_fit_sha256"]
+        assert row["window_sha256"] == models[1]["source_fit_sha256"]
+        assert not any(k.startswith(("hold_", "actual_", "last_")) for k in row)
+    page.click('[data-mx-restore="12"]')
+    wait()
+    page.fill("#mx-minute", "15")
+    page.select_option("#mx-plans", "B")
+    page.click('[data-w="roll-mx-pair"]')
+    page.wait_for_selector("#w-sequence:visible")
+    assert page.input_value("#w-position") == "60"
+    status = page.evaluate("__HWM_STUDIO_API__.world.diagnostics()")
+    assert not status["shaderErrors"] and not status["sequence"]["playing"]
+    assert status["sequence"]["current"]["posture"] == "walk"
+    assert status["sequence"]["reference"]["posture"] != "walk"
+
+
+def test_memory_file_uses_arrival_times_and_can_forget_the_data_offline(staged_page):
+    page = _open_memory_panel(staged_page, "memory forecast")
+
+    def upload(text, target="#mx-file"):
+        page.set_input_files(target, dict(name="input.csv", mimeType="text/csv", buffer=text.encode()))
+        page.wait_for_selector('#mx-desk[aria-busy="false"]', state="attached")
+
+    def record(late):
+        rows = ["end_min,available_min,glucose_mg_dl,pulse_bpm"]
+        for i in range(-2875, 1, 5):
+            if i == -55:
+                rows.extend([f"{i},{i},103,", f"{i},0,,{late}"])
+            else:
+                rows.append(f"{i},{i},{100 + i % 11},{65 + i % 9}")
+        upload("\n".join(rows))
+        page.wait_for_selector("#mx-seek:visible")
+        return page.inner_text("#mx-value-1")
+
+    def previous():
+        page.click("#mx-prev")
+        page.wait_for_selector('#mx-desk[aria-busy="false"]')
+        assert page.is_disabled("#mx-plans")
+        assert page.is_disabled('[data-mx-restore="0"]')
+        return page.inner_text("#mx-value-1")
+
+    before = record(66)
+    early = previous()
+    after = record(154)
+    assert after != before and previous() == early
+    page.click("#mx-prev")
+    page.check("#mx-truth")
+    page.uncheck("#mx-basic")
+    page.wait_for_selector('#mx-desk[aria-busy="false"]')
+    assert "이후 관측" in page.inner_text("#mx-about-0")
+    assert "07:45" in page.inner_text("#mx-stamp")
+    keep = page.inner_text("#mx-value-0")
+    upload("end_min,available_min,glucose_mg_dl,pulse_bpm\n-5,-5,91,75\n")
+    assert page.is_visible("#mx-message.mx-warn") and page.inner_text("#mx-value-0") == keep
+    for w in (390, 320):
+        page.set_viewport_size({"width": w, "height": 690})
+        page.wait_for_function("""() => ['#mx-desk','#pp-memory','#mx-plot-0','#mx-state','.pp-tabs'].every(k => {
+          const el=document.querySelector(k), r=el.getBoundingClientRect();
+          return r.width>20 && r.left>=0 && r.right<=innerWidth && el.scrollWidth<=el.clientWidth+1;
+        })""")
+    page.click("#mx-default")
+    page.select_option("#mx-hours", "2")
+    assert page.is_disabled("#mx-level-0") and not page.is_visible("#mx-seek")
+    page.click('[data-pp-view="file"]')
+    history = ["offset_min,glucose_mg_dl,pulse_bpm"] + [f"{i},133.7,84" for i in range(-120, 0, 5)]
+    upload("\n".join(history), "#pp-upload")
+    page.wait_for_selector("#pp-reset:enabled")
+    page.click('[data-pp-view="memory"]')
+    page.wait_for_selector("#mx-plot-1 svg:visible")
+    assert "133.7" in page.inner_text("#mx-state")
+    page.click('[data-pp-view="file"]')
+    page.click("#pp-reset")
+    assert page.text_content("#mx-state") == ""
+    assert not page.locator("#mx-plot-0 svg").count()
+    page.click('[data-pp-view="memory"]')
+    page.wait_for_selector("#mx-plot-1 svg:visible")
+    assert "133.7" not in page.inner_text("#mx-state")
+    record(112)
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#mx-desk", state="hidden")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.locator('[data-w="rollout-lab"]:visible').first.click()
+    page.click('[data-pp-view="memory"]')
+    page.wait_for_selector("#mx-plot-1 svg:visible")
+    assert not page.is_visible("#mx-seek")
+    assert page.input_value("#mx-hours") == "48"

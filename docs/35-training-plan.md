@@ -1,6 +1,6 @@
 # 35. 처음 보는 행동 조합을 예측하도록 학습하기
 
-[전신 데모](https://yj-yu.github.io/human-worldmodel/#world) · [네 경로와 두 전신 직접 비교](36-action-composition.md) · [상태와 행동의 명세](17-action-world-model.md) · [학습 실행법](../tools/evidence/ROLLOUT.md) · [조합 시험 계획](../tools/evidence/COMPOSITION_PROTOCOL.md)
+[전신 데모](https://yj-yu.github.io/human-worldmodel/#world) · [상태를 기억하는 모델 조작법](37-stream-memory.md) · [네 경로와 두 전신 직접 비교](36-action-composition.md) · [상태와 행동의 명세](17-action-world-model.md) · [학습 실행법](../tools/evidence/ROLLOUT.md) · [조합 시험 계획](../tools/evidence/COMPOSITION_PROTOCOL.md)
 
 **목표는 사람이 하던 일을 중간에 바꿔도 그 시점까지 형성된 몸 상태가 이어지는 모델이다.** 모델이 기억해야 할 것은 지난 식사, 현재 흐르는 물질의 양, 최근 센서값과 그 불확실성이다. 같은 문장을 보더라도 방금 달린 사람과 한 시간 쉬었던 사람은 다음 상태가 달라질 수 있다.
 
@@ -86,6 +86,8 @@ flowchart LR
 첫 시험은 예측할 때의 계산법을 비교했다. 이번에는 학습할 때 기록을 보여 주는 방식을 비교했다. [후속 결과](../tools/evidence/LOG_PAIRING.md)를 보면 운동만 예정된 구간에서도 비슷한 방향으로 오차가 줄었다. 식사와 운동의 생리적 상호작용이 원인인지는 알 수 없다. 같은 사람들의 자료를 재사용했고 입력 누락 방식과 이전 행동도 영향을 줄 수 있다.
 
 ## 이틀째부터 몸의 상태를 계속 기억하면
+
+전신 화면에서 `기억 예측`을 입력하거나 [기억 실험](37-stream-memory.md)을 따라 해 본다. 직전 두 시간을 고정하고 앞선 이력만 바꿀 수 있다. 31일 이내의 센서 기록을 열면 측정과 도착 시각이 다른 경우도 시험할 수 있다.
 
 [실험 계획](../tools/evidence/STREAM_PROTOCOL.md)을 공개한 뒤 네 종류의 모델을 같은 기록과 같은 순서로 훈련했다. **연속 모델**은 측정할 때마다 작은 신경망의 상태와 최근 관측의 통계를 갱신한다. **두 시간 모델**은 매번 직전 24개 구간에서 새로 시작한다. 과거 통계를 더해 주지 않는 모델도 각각 따로 학습했다. 5분마다 관측값을 받아들일 때는 몸 상태를 갱신하고, 앞으로 일어날 일을 예측할 때는 상태를 복사해 사용한다.
 
