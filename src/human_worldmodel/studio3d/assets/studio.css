@@ -28791,20 +28791,10 @@ html[lang='ko'] .inspect-actions button {
   #mw-lab #mf-values b {
     font-size: 14px;
   }
-  #mw-lab #mf-model {
-    max-width: 142px;
-  }
   #mw-lab #mf-matrix .mf-row {
     font-size: 14px;
     padding-inline: 6px;
   }
-}
-#mw-lab #mf-model {
-  flex: 1;
-  min-width: 0;
-}
-#mf-model + small {
-  white-space: nowrap;
 }
 #mw-lab #mf-fixed {
   font-size: 12px;
@@ -28900,5 +28890,128 @@ html[lang='ko'] .inspect-actions button {
   #mw-lab #mw-main #mw-anatomy:has(#mw-bladder:not([hidden])) :is(#mw-mesh, #mw-flow) {
     top: 86px;
     height: calc(100% - 98px);
+  }
+}
+
+/* Use the dots to audit which glucose samples enter the selected GRU. */
+#mf-models {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+#mw-lab #mf-models label {
+  font-size: 12px;
+  display: grid;
+  gap: 4px;
+  color: #b3cad9;
+  min-width: 0;
+}
+#mf-models label span::before {
+  display: inline-block;
+  content: '';
+  width: 20px;
+  border-top: 2px solid #a7e4db;
+  vertical-align: middle;
+  margin-right: 7px;
+}
+#mf-models label + label span::before {
+  border-top-style: dashed;
+}
+#mw-lab #mf-models select {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  padding-inline: 6px;
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+#mw-lab #mf-retained {
+  margin: -4px 0 0;
+  color: #acc7d9;
+  font-size: 12px;
+}
+#mw-lab #mf-points button[data-mf='anchor'] {
+  width: 100%;
+  margin-top: 10px;
+}
+#mf-effect {
+  background: #102738;
+  padding: 6px 9px;
+  margin-block: 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#mf-effect > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, 24%);
+  gap: 3px;
+  padding-block: 4px;
+  align-items: center;
+}
+#mf-effect b {
+  text-align: right;
+}
+#mf-effect > div:first-child {
+  font-size: 12px;
+  color: #b7cddc;
+}
+#mf-effect b:first-of-type {
+  color: #ffba72;
+}
+#mf-effect b:last-of-type {
+  color: var(--teal);
+}
+#mf-effect > div:last-child {
+  border-top: 1px solid #315060;
+  padding-top: 6px;
+}
+#mw-lab #mf-accuracy {
+  margin-block: 9px;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#mw-lab #mf-accuracy caption {
+  padding-block: 8px;
+  font-weight: 600;
+  text-align: left;
+}
+#mf-accuracy :is(th, td) {
+  text-align: right;
+  padding: 5px 4px;
+  border-bottom: 1px solid #294254;
+}
+#mf-accuracy th:first-child {
+  text-align: left;
+}
+#mf-accuracy thead {
+  color: #a7bbce;
+  font-size: 12px;
+}
+#mf-accuracy tbody th {
+  font-weight: 500;
+}
+#mf-accuracy tbody tr:first-child {
+  background: #143738;
+  color: #8fffe3;
+}
+#mf-accuracy tbody tr:nth-child(3) {
+  color: #ffd699;
+}
+@media (max-width: 530px) {
+  #mw-lab #mf-models select {
+    font-size: 16px;
+  }
+}
+@media (max-width: 389px) {
+  #mw-lab #mf-models {
+    grid-template-columns: 1fr;
+  }
+  #mw-lab #mf-models label {
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    align-items: center;
   }
 }

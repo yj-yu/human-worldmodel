@@ -14,7 +14,44 @@
     Object.entries(entries)
       .map(([key, name]) => `<option value="${key}">${name}</option>`)
       .join('');
-  const labels = (t) => ({ original: t('기본 GRU', 'Base GRU'), delay: t('섭취 지연 GRU', 'Delayed GRU') });
+  const labels = (t) => ({
+    original: t('기본 GRU', 'Base GRU'),
+    delay: t('섭취 지연 GRU', 'Delayed GRU'),
+    last: t('직전 혈당 학습', 'Last CGM refit'),
+    spaced: t('15분 간격 8개', '8 at 15 min'),
+    recent: t('최근 혈당 8개', 'Last 8 CGMs'),
+    masked: t('실행 때만 가림', 'Mask at test'),
+  });
+  const readingNames = (t) => ({
+    original: t('기본 GRU', 'Base GRU'),
+    last: t('직전 혈당 학습', 'Last CGM refit'),
+    masked: t('실행 때만 가림', 'Mask at test'),
+    spaced: t('15분 간격 8개', '8 at 15 min'),
+    recent: t('최근 혈당 8개', 'Last 8 CGMs'),
+    hold: t('직전 값 유지', 'Hold last'),
+  });
+  function benchmark(t) {
+    const { brno, duke } = S.HistoryData.test;
+    const names = readingNames(t);
+    const row = (key) =>
+      `<tr><th scope="row">${names[key]}</th><td>${num(brno.mae[key], 2)}</td><td>${num(duke.mae[key], 2)}</td></tr>`;
+    const limits = (name) => duke[name].map((x) => num(x, 2, true)).join(', ');
+    return `<details id="mf-memory"><summary>${t('혈당 이력과 예측 오차', 'Glucose history and error')}</summary>
+    <div class="mf-live" id="mf-effect"></div>
+    <p>${t('이력의 혈당을 얼마나 남길지 바꿔 보세요. 맥박과 과거 일정은 그대로입니다. 직전 혈당 학습은 마지막 한 값만 보도록 다시 훈련했습니다. 실행 때만 가림은 기본 모델에서 앞선 혈당을 숨깁니다.', 'Choose how much past glucose to retain. Pulse and prior logs stay fixed. Last CGM refit trained with just the final glucose. Mask at test hides earlier readings only at inference.')}</p>
+    <p>${t('두 가지 8개 모델은 각각 15분 간격과 최근 40분의 5분 간격으로 학습했습니다. 빠진 관측은 비워 둡니다.', 'The eight-bin models trained at 15 min intervals or every 5 min over the last 40 min. Missing samples stay missing.')}</p>
+    ${V.btn('meal-fork-selected', t('실선 모델의 가중치와 설정, 단위, 출처', 'Solid model with weights, settings, units and credit'), t('실선 모델 받기 · JSON', 'Get solid model · JSON'))}
+    <table id="mf-accuracy">
+       <caption>${t('60분 혈당 평균 절대오차', '60 min glucose MAE')} · mg/dL</caption>
+       <thead><tr><th>${t('미래 숨김', 'No future logs')}</th><th>Brno<br>${brno.people}${t('명', ' people')}</th><th>Duke<br>${duke.people}${t('명', ' people')}</th></tr></thead>
+       <tbody>${Object.keys(names).map(row).join('')}</tbody>
+    </table>
+    <small>${t('듀크 오차 차이의 95% 구간', 'Duke 95% limits for paired differences')}<br>
+      ${t('기본 − 직전 혈당 학습', 'Base − last CGM refit')} [${limits('original_minus_last')}]<br>
+      ${t('15분 간격 − 최근 8개', 'Spaced − last eight')} [${limits('spaced_minus_recent')}]</small>
+    <p>${t('브르노에서는 매번 다른 사람을 빼고 학습했습니다. 듀크에서는 브르노에서 학습한 가중치를 고정했습니다. 오차는 사람마다 같은 비중으로 집계했습니다. 현재 입력에 대한 신뢰 구간은 아닙니다.', 'People were held out during training in Brno. Duke used fixed Brno weights. Each person counts equally. These intervals describe group error differences. Personal uncertainty is unknown.')}</p>
+    <small>BUT CGM 1.0.0 · CC BY 4.0<br>BIG IDEAs Lab 1.1.3 · ODC-By 1.0<br>tools/evidence/HISTORY.md</small></details>`;
+  }
   const sensors = (t) => [t('연속혈당', 'Glucose'), t('맥박', 'Pulse')];
   function stage({ t }) {
     const fields = S.MealChart.fields(t);
@@ -64,11 +101,15 @@
     ${names.map((n, i) => btn('row' + i, `<b>${n}</b><span></span><span></span><strong></strong>`, 'class="mf-row"')).join('')}
     <p id="mf-note"></p>
    </div>
-   <div class="mw-between"><select id="mf-model" aria-label="${t('센서 모델', 'Sensor model')}">${choices(labels(t))}</select><small>${t('연구용 예측', 'Experimental')}</small></div>
+   <div id="mf-models">
+     <label><span>${t('실선', 'Solid')}</span><select id="mf-model" aria-label="${t('실선 모델', 'Solid model')}">${choices(labels(t))}</select></label>
+     <label><span id="mf-pair-label"></span><select id="mf-compare" aria-label="${t('비교 모델', 'Comparison model')}"><optgroup label="${t('자동 선택', 'Auto pair')}"><option value="auto"></option></optgroup><optgroup label="${t('직접 선택', 'Fixed comparison')}">${choices(labels(t))}</optgroup></select></label>
+   </div>
+   <p id="mf-retained"></p>
    <p id="mf-warning" role="status" hidden></p>
    <div id="mf-source"></div><p id="mf-locked" hidden></p>
    <div class="mw-between" id="mf-exports">${btn('use', V.icon('pair', 15) + t('선택한 두 일정 편집', 'Edit selected pair'))}
-    ${V.btn('meal-fork-csv', t('네 경로의 두 모델 예측', 'Both models for all four paths'), V.icon('import', 15) + 'CSV')}</div>
+    ${V.btn('meal-fork-csv', t('두 모델의 네 경로 예측', 'Four paths for the selected pair'), V.icon('import', 15) + 'CSV')}</div>
    <details id="mf-manual"><summary>${t('가상 이력 · 혈당과 맥박 조절', 'Edit a hypothetical history')}</summary>
     <form id="mf-points" autocomplete="off">
      <div class="mw-between"><label>${t('바꿀 이력', 'Edit history')} <select id="mf-edit-row"><option value="0">A</option><option value="1">B</option></select></label>
@@ -83,11 +124,13 @@
         })
         .join('')}
      </div>
+     ${btn('anchor', t('직전 혈당과 맥박 세 점 맞추기', 'Match final glucose and three pulse points'))}
      <div id="mf-synthetic" class="mw-between">${btn('restore', t('모의값 복원', 'Restore simulation'))}<button type="submit">${t('가상 이력 적용', 'Set history')}</button></div>
      <p id="mf-entry" role="status"></p>
      <p>${t('적용하면 해당 행의 CSV 이력을 대체하고 예측 시작점을 고정합니다. 0분은 직전 5분 구간의 끝입니다.', 'Applying replaces a CSV on that row and locks the cutoff. Zero is the end of the last history bin.')}</p>
     </form>
    </details>
+   ${benchmark(t)}
    <details id="mf-study"><summary>${t('두 이력의 변화량과 검증 결과', 'Changes and validation')}</summary>
      <div id="mf-gaps"></div><p id="mf-order"></p>
      <p>${t('각 이력의 직전 값을 뺀 변화량끼리 비교합니다. 마지막은 이력을 고정하고 선택한 조건을 바꾼 차이를 두 행에서 평균합니다.', 'Compare changes from the last value in each history. The final line averages the within-row differences.')}</p>
@@ -128,6 +171,7 @@
       active = false,
       frame = 0;
     const model = () => get('model').value;
+    const reference = () => F.reference(model(), get('compare').value);
     const locked = () => uploads.some(Boolean);
     const minutes = () => tick * F.step;
     const report = (id, text) => {
@@ -186,6 +230,42 @@
    <div><span>${models.delay}</span><b>${num(r.delay, 2)}</b></div>
    <small>Δ ${num(r.delay - r.original, 3, true)} · 95% [${r.limits.map((x) => num(x, 2, true)).join(', ')}]</small>`;
     }
+    function modelEffect(data, item) {
+      const key = model(),
+        comparison = reference(),
+        unit = units[channel];
+      const series = F.readings(item.prefix, key);
+      const n = series.filter((p) => p[0] !== null).length;
+      const total = series.filter((p) => p[1] !== null).length;
+      const visible = series.filter((p) => p[channel] !== null).length;
+      const values = data.rows[row],
+        prior = F.matrix(result, comparison, tick, channel).rows[row];
+      const description =
+        names[row] +
+        ' · ' +
+        t('실선 입력', 'Solid inputs') +
+        ' · ' +
+        t('혈당 ', 'CGM ') +
+        n +
+        '/24 · ' +
+        t('맥박 ', 'Pulse ') +
+        total +
+        '/24';
+      get('retained').textContent =
+        description +
+        (key === 'masked'
+          ? t(' · 실행 때만 앞선 혈당 숨김', ' · Test-only mask')
+          : t(' · 채운 점만 사용', ' · Filled dots used'));
+      const diff = (x, y) => (x === null || y === null ? null : x - y);
+      const line = (label, a, b, sign = false) =>
+        `<div><span>${label}</span><b>${num(a, 1, sign)}</b><b>${num(b, 1, sign)}</b></div>`;
+      get('effect').innerHTML =
+        `<div><span>${names[row]} · +${minutes()} ${t('분', 'min')} · ${unit}</span><b>A</b><b>B</b></div>` +
+        line(models[key], values.a, values.b) +
+        line(models[comparison], prior.a, prior.b) +
+        line(t('실선 − 점선', 'Solid − dashed'), diff(values.a, prior.a), diff(values.b, prior.b), true);
+      return visible;
+    }
     function timeline() {
       const data = F.matrix(result, model(), tick, channel);
       const shown = data.rows[row],
@@ -201,8 +281,8 @@
       });
       change('value2', shown.gap);
       get('unit').textContent = unit;
-      get('ref-label').textContent =
-        t('점선 · ', 'Dashed · ') + models[model() === 'delay' ? 'original' : 'delay'];
+      get('ref-label').textContent = t('점선 · ', 'Dashed · ') + models[reference()];
+      const retained = modelEffect(data, item);
       get('title').textContent =
         sensors(t)[channel] + t(' 예측 · +', ' forecast · +') + minutes() + t('분', ' min');
       get('matrix-unit').textContent = unit;
@@ -237,12 +317,19 @@
           row: item,
           model: model(),
           channel,
+          comparison: reference(),
           reference: get('ref').checked,
           origin: item.prefix.clock,
           mode: result.mode,
           tick,
         },
-        detail,
+        detail +
+          ' · ' +
+          models[model()] +
+          ' · ' +
+          retained +
+          '/24' +
+          (get('ref').checked ? ' · ' + get('ref-label').textContent : ''),
       );
       study(data);
     }
@@ -409,6 +496,9 @@
       }
       origin = Number(get('origin').value);
       result = F.compare(pair, origin, { scope: get('scope').value, mode: get('policy').value, inputs: uploads });
+      control('anchor').disabled = F.anchors.some(
+        (mark) => result.rows[1 - editRow()].prefix.series[mark][1] == null,
+      );
       get('origin').setAttribute('aria-valuetext', stamp(origin));
       get('start').textContent = stamp(origin);
       get('origin').disabled = locked();
@@ -449,11 +539,16 @@
       const series = result.rows[i].prefix.series;
       F.anchors.forEach((slot, j) => fillPoint(j, series[slot]));
       control('restore').disabled = !uploads[i];
+      control('anchor').disabled = F.anchors.some((mark) => result.rows[1 - i].prefix.series[mark][1] == null);
       report('entry', '');
     }
-    function fillLast() {
+    function fillLast(withPulse = false) {
       const other = result.rows[1 - editRow()].prefix;
       fillPoint(F.anchors.length - 1, other.last);
+      if (withPulse)
+        points().forEach((pair, i) => {
+          pair[1].value = other.series[F.anchors[i]][1] ?? '';
+        });
       report('entry', t('가상 이력 적용을 누르면 반영됩니다.', 'Choose Set history to apply.'));
     }
     function applyManual(e) {
@@ -528,7 +623,7 @@
     function action(k) {
       if (!active) return;
       if (frame) refresh();
-      if (k === 'match') return fillLast();
+      if (k === 'match' || k === 'anchor') return fillLast(k === 'anchor');
       if (k === 'restore') {
         clear(editRow());
         refresh();
@@ -578,7 +673,22 @@
         });
     });
     for (const id of ['scope', 'policy']) on(get(id), 'change', refresh);
-    on(get('model'), 'change', timeline);
+    function updatePair() {
+      if (get('compare').value === model()) get('compare').value = 'auto';
+      for (const option of get('compare').options) option.disabled = option.value === model();
+      get('compare').options[0].textContent = models[F.reference(model())];
+      get('pair-label').textContent =
+        get('compare').value === 'auto' ? t('점선 · 자동', 'Dashed · Auto') : t('점선', 'Dashed');
+    }
+    on(get('model'), 'change', () => {
+      updatePair();
+      timeline();
+    });
+    on(get('compare'), 'change', () => {
+      updatePair();
+      get('ref').checked = true;
+      timeline();
+    });
     on(get('ref'), 'change', timeline);
     on(get('horizon'), 'input', (e) => seek(e.target.valueAsNumber));
     on(get('body'), 'change', (e) => ui.organ(e.target.value));
@@ -605,12 +715,15 @@
       for (const input of points().flat()) input.value = '';
       report('entry', '');
       get('gaps').replaceChildren();
+      get('effect').replaceChildren();
+      get('retained').textContent = '';
       get('order').textContent = '';
       for (const id of ['row0', 'row1'])
         for (const node of [...control(id).children].slice(1)) node.textContent = '';
       for (const i of [0, 1, 2]) get('value' + i).textContent = '';
     }
     get('model').value = 'delay';
+    updatePair();
     return {
       open(fresh, time) {
         if (pair !== fresh) {
@@ -641,8 +754,15 @@
             name: 'hwm-delayed-gru-v1.json',
             blob: new Blob([JSON.stringify(S.DelayData.model)], { type: 'application/json' }),
           };
+        if (k === 'meal-fork-selected') {
+          const weights = F.download(model());
+          return {
+            name: weights.version.replace('/', '-v') + '.json',
+            blob: new Blob([JSON.stringify(weights)], { type: 'application/json' }),
+          };
+        }
         const template = k === 'meal-fork-template';
-        const text = template ? S.WorldRollout.template() : F.csv(result);
+        const text = template ? S.WorldRollout.template() : F.csv(result, model(), reference());
         return {
           name: template ? 'hwm-history.csv' : 'hwm-four-forecasts.csv',
           blob: new Blob(['\ufeff', text], { type: 'text/csv;charset=utf-8' }),

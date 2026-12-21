@@ -19,7 +19,7 @@ def run(js):
             "-e",
             r"""
 const assert=require('node:assert/strict');
-for(const key of 'food_data foods dynamics food_filter_data food_filter meal_memory_data meal_memory meal_model pathway meal_world meal_chart prompt rollout_data rollout rollout_world delay_data delay meal_fork'.split(' '))require('./hwm_'+key+'.js')
+for(const key of 'food_data foods dynamics food_filter_data food_filter meal_memory_data meal_memory meal_model pathway meal_world meal_chart prompt rollout_data rollout rollout_world sensor_gru delay_data delay history_data history meal_fork'.split(' '))require('./hwm_'+key+'.js')
 const {Dynamics:D,ScenarioPrompt:P,MealWorld:W,WorldRollout:L,MealFork:F}=HWMStudio;
 const src={person:D.personOf({}),start:480,n:360};
 const meal=(amount,at=0,extra={})=>D.makeEvent('meal',at,{amount,fat:7,protein:9,duration:12,...extra});
@@ -208,5 +208,91 @@ assert.notEqual(m.rows[0].a,m.rows[1].a)
 assert.deepEqual(F.preview(test,a,0),F.preview(test,F.compare(test,0),0))
 for(const points of [[],[[null,60],[90,60],[95,64]],[[70,5],[90,75],[95,70]],[[90,70],[NaN,70],[85,74]]]){
  assert.throws(()=>F.interpolate(points))
+}
+""")
+
+
+def test_fixed_last_glucose_and_all_pulse_fields_distinguish_retrained_histories():
+    run(r"""
+const inputs=[{knots:[[110,66],[80,61],[101,70]]},{knots:[[96,66],[145,61],[101,70]]}]
+const p=P.parse('식사 연속 예측 초코파이 두 개 vs 바나나 한 개',src).panel
+const pair=W.compare(src,p.a,p.b)
+const at=F.compare(pair,0,{inputs})
+assert.deepEqual(F.names,['original','delay','last','spaced','recent','masked'])
+const names=F.names
+assert.equal(new Set(names.map(k=>F.download(k).version)).size,names.length)
+const short=F.download('last'),mask=F.download('masked'),long=F.download('original')
+assert.deepEqual(short.glucose_bins,mask.glucose_bins)
+assert.deepEqual(mask.net,long.net)
+assert.notDeepEqual(short.net,long.net)
+assert.deepEqual(F.download('spaced').glucose_bins,[2,5,8,11,14,17,20,23])
+assert.deepEqual(F.download('recent').glucose_bins,[16,17,18,19,20,21,22,23])
+assert.equal(F.reference('spaced'),'recent')
+assert.equal(F.reference('recent'),'spaced')
+assert.equal(F.reference('last'),'original')
+assert.equal(F.reference('masked'),'last')
+assert.equal(F.reference('masked','masked'),'last')
+assert.equal(F.reference('last','delay'),'delay')
+assert.throws(()=>F.reference('last','__proto__'),/model/)
+assert.throws(()=>F.download('toString'),/model/)
+assert.throws(()=>F.readings(null,'unknown'),/model/)
+assert.throws(()=>F.csv(at,'last','unknown'),/model/)
+for (const name of names){
+ const two=F.matrix(at,name,12,0)
+ const [a,b]=at.rows.map(x=>F.readings(x.prefix,name))
+ const n=F.download(name).glucose_bins?.length??24
+ assert.equal(a.length,24)
+ assert.equal(a.filter(v=>v[0]!=null).length,n)
+ assert.equal(b.filter(v=>v[0]!=null).length,n)
+ assert.deepEqual(a.map(v=>v[1]),b.map(v=>v[1]))
+ assert.deepEqual(a.at(-1),b.at(-1))
+ if(n===1) {
+   assert.deepEqual(a,b)
+   assert.deepEqual(two.rows[0],two.rows[1])
+   for (const j of [0,1])assert.deepEqual(at.rows[0].plans[j].predictions[name].values,at.rows[1].plans[j].predictions[name].values)
+ } else {
+   assert.notDeepEqual(a,b)
+   assert.notEqual(two.rows[0].a,two.rows[1].a)
+ }
+ const csv=F.csv(at,name).trim().split('\r\n')
+ assert.equal(csv.length,193)
+ const versions=new Set(csv.slice(1).map(s=>s.split(',')[6]))
+ assert.deepEqual(versions,new Set([F.download(name).version,F.download(F.reference(name)).version]))
+}
+const last=F.matrix(at,'last',12,0).rows[0].a
+near(Number(last.toFixed(1)),118.6)
+assert.notEqual(F.matrix(at,'masked',12,0).rows[0].a,last)
+const changed=structuredClone(inputs)
+changed[1].knots[1][1]=116
+const revised=F.compare(pair,0,{inputs:changed})
+assert.notEqual(F.matrix(revised,'last',12,0).rows[1].a,last)
+assert.deepEqual(F.preview(pair,at,1),F.preview(pair,revised,1))
+""")
+
+
+def test_history_masks_keep_gaps_and_block_future_measurements():
+    run(r"""
+const {CgmHistory:{engines}}=HWMStudio
+const records=Array.from({length:24},(_,i)=>[i===11?null:77+i, i===8?null:67+i/4])
+const result=F.compare(test,0,{inputs:[records,null]})
+assert.equal(F.readings(result.rows[0].prefix,'spaced').filter(r=>r[0]!==null).length,7)
+assert.equal(F.readings(result.rows[0].prefix,'last').filter(r=>r[1]!==null).length,23)
+for (const [name,net] of Object.entries(engines)){
+ const inUse=F.download(name).glucose_bins
+ const untouched=net.prime(75,records)
+ const alternative=structuredClone(records)
+ for (let i=0;i<24;i++) if (!inUse.includes(i)) alternative[i][0]=180
+ assert.deepEqual(net.prime(75,alternative),untouched)
+ const other=name==='last'?engines.masked:engines.last
+ assert.throws(()=>other.forecast(untouched,[{}]),/different model/)
+ const log=[{meal:true,carb:50,fat:10,protein:6},...Array.from({length:23},()=>({}))]
+ const a=net.forecast(untouched,log,'H')
+ assert.deepEqual(a,net.forecast(untouched,Array.from({length:24},()=>({})),'H'))
+ const b=net.forecast(untouched,log,'F')
+ assert.notDeepEqual(a.values,b.values)
+ const early=net.forecast(untouched,log.slice(0,9),'F')
+ const late=net.forecast(structuredClone(early.state),log.slice(9),'F')
+ assert.deepEqual([...early.values,...late.values],b.values)
+ assert.deepEqual(untouched,net.prime(75,records))
 }
 """)

@@ -959,6 +959,7 @@
           'meal-fork-csv',
           'meal-fork-template',
           'meal-fork-model',
+          'meal-fork-selected',
         ].includes(k)
       ) {
         const file = studyViewer.records(k);

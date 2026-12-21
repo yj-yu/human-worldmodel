@@ -24,7 +24,7 @@ d, base, lag = score.data, score.base, score.lag
 
 JS = """
 const fs=require('node:fs'),assert=require('node:assert/strict');
-for (const name of ['dynamics','food_filter','rollout_data','rollout','delay_data','delay'])
+for (const name of ['dynamics','food_filter','rollout_data','rollout','sensor_gru','delay_data','delay'])
   require('./hwm_'+name+'.js');
 const {Delay:R}=globalThis.HWMStudio;
 const out=JSON.parse(fs.readFileSync(0,'utf8')).map(({clock,logs,prefix})=>{

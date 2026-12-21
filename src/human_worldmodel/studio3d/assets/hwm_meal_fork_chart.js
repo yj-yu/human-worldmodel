@@ -20,7 +20,9 @@
       const horizon = F.horizon,
         lo = -(horizon - 1);
       const history = row.prefix.series.map((p) => p[k]);
-      const compare = model === 'delay' ? 'original' : 'delay';
+      const compare = current.comparison;
+      const observed = F.readings(row.prefix, model).map((pair) => pair[k]);
+      const restricted = observed.some((v, i) => v === null && history[i] !== null);
       const forecast = (m) =>
         row.plans.map((p) => Array.from({ length: horizon }, (_, i) => F.value(p, m, i + 1, k)));
       const values = forecast(model),
@@ -55,8 +57,11 @@
       text(
         11,
         16,
-        t('이력 ', 'Past ') +
-          (row.prefix.source === 'manual' ? t('가상', 'manual') : row.prefix.external ? 'CSV' : t('모의', 'sim.')),
+        (row.prefix.source === 'manual' ? t('가상', 'Manual') : row.prefix.external ? 'CSV' : t('모의', 'Sim.')) +
+          ' · ' +
+          observed.filter(Number.isFinite).length +
+          '/' +
+          history.length,
         '#c0d4e5',
         'start',
       );
@@ -85,12 +90,14 @@
             `<path d="${d}" fill="none" stroke="${c}" stroke-linecap="round" stroke-width="${width}" ${dash}/>`,
           );
       }
-      trace(history, lo, '#b5d1e6', 1.95);
+      trace(history, lo, restricted ? '#537085' : '#b5d1e6', restricted ? 1.3 : 1.95);
       history.forEach((v, i) => {
-        if (v !== null)
-          svg.push(
-            `<circle cx="${x(i + lo)}" cy="${y(v)}" r="${i === history.length - 1 ? 3.3 : 1.6}" fill="#c9e2f6"/>`,
-          );
+        if (v === null) return;
+        const used = observed[i] !== null;
+        const radius = i === history.length - 1 ? 3.4 : used && restricted ? 2.75 : 1.65;
+        svg.push(
+          `<circle data-used="${used}" cx="${x(i + lo)}" cy="${y(v)}" r="${radius}" fill="${used ? '#d6edff' : '#1b303e'}" stroke="${used ? '#d6edff' : '#67869b'}" stroke-width=".8"/>`,
+        );
       });
       for (const [j, plan] of row.plans.entries()) {
         if (!plan.log || mode === 'H' || mode === 'A') continue;

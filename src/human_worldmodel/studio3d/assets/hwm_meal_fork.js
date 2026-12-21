@@ -12,6 +12,42 @@
   const fail = (code) => {
     throw new RangeError(code);
   };
+  const controls = S.CgmHistory;
+  const models = Object.freeze({ original: R, delay: D, ...controls.engines });
+  const names = Object.freeze(Object.keys(models));
+  const refs = Object.freeze({
+    original: 'delay',
+    delay: 'original',
+    last: 'original',
+    masked: 'last',
+    spaced: 'recent',
+    recent: 'spaced',
+  });
+  function reference(name, other = 'auto') {
+    if (!names.includes(name) || (other !== 'auto' && !names.includes(other))) fail('model');
+    return other === 'auto' || other === name ? refs[name] : other;
+  }
+  function download(name) {
+    if (!names.includes(name)) fail('model');
+    if (name === 'original') return S.RolloutData.model;
+    if (name === 'delay') return S.DelayData.model;
+    if (name === 'masked')
+      return {
+        ...S.RolloutData.model,
+        version: 'hwm-paired-gru-masked/1',
+        baseline_sha256: S.RolloutData.model.source_fit_sha256,
+        glucose_bins: controls.bins(name),
+        mask: S.HistoryData.models.last.mask,
+        usage:
+          'Diagnostic only. Full history training. Hide all glucose before bin 23 at evaluation. No clinical or causal use.',
+      };
+    return S.HistoryData.models[name];
+  }
+  function readings(prefix, name) {
+    if (!names.includes(name)) fail('model');
+    const kept = controls.bins(name);
+    return prefix.series.map(([g, p], i) => [kept && !kept.includes(i) ? null : g, p]);
+  }
   const policies = Object.freeze(['F', 'T', 'H', 'M', 'A']);
   const scopes = Object.freeze(['meals', 'all']);
   const cellIds = ['A', 'B'];
@@ -108,11 +144,7 @@
     const held = external ? 0 : Math.max(0, span - origin);
     const states = {};
     if (!outside && cutoff(log, 'H').steps) {
-      for (const [key, m] of [
-        ['original', R],
-        ['delay', D],
-      ])
-        states[key] = m.prime(clock, series, log.past);
+      for (const [key, m] of Object.entries(models)) states[key] = m.prime(clock, series, log.past);
     }
     return { series, external, source, held, log, clock, states, outside, last: series.at(-1) };
   }
@@ -130,10 +162,7 @@
     const predictions = {};
     if (steps) {
       const future = log.future.slice(0, steps);
-      for (const [key, m] of [
-        ['original', R],
-        ['delay', D],
-      ]) {
+      for (const [key, m] of Object.entries(models)) {
         if (!source.states[key]) fail('history');
         predictions[key] = m.forecast(source.states[key], future, mode);
       }
@@ -162,7 +191,7 @@
     );
   }
   function value(plan, model, at, k) {
-    if (!['original', 'delay'].includes(model) || ![0, 1].includes(k)) fail('channel');
+    if (!names.includes(model) || ![0, 1].includes(k)) fail('channel');
     if (!Number.isInteger(at) || at < 1 || at > horizon) fail('horizon');
     return at <= plan.steps ? plan.predictions[model].values[at - 1][k] : null;
   }
@@ -190,7 +219,9 @@
 
   // Only derived forecasts, model version, relative time and support flags.
   // Empty numeric cells mean withheld. No log, local clock, raw sample or ID.
-  function csv(result) {
+  function csv(result, selected = 'delay', other = 'auto') {
+    const comparison = reference(selected, other);
+    const versions = [comparison, selected].map((k) => [k, download(k).version]);
     const rows = [
       [
         'history',
@@ -208,10 +239,7 @@
     ];
     for (const [i, { prefix, plans }] of result.rows.entries()) {
       for (const [j, plan] of plans.entries()) {
-        for (const [name, ref] of [
-          ['original', S.RolloutData],
-          ['delay', S.DelayData],
-        ]) {
+        for (const [name, version] of versions) {
           for (let at = 1; at <= horizon; at++) {
             const status =
               plan.error ||
@@ -230,7 +258,7 @@
               prefix.held,
               result.scope,
               result.mode,
-              ref.model.version,
+              version,
               at * step,
               ...y,
               status,
@@ -243,6 +271,10 @@
   }
   S.MealFork = Object.freeze({
     start,
+    names,
+    reference,
+    download,
+    readings,
     compare,
     preview,
     matrix,

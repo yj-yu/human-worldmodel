@@ -77,3 +77,19 @@ python -m pytest tests/test_history_model.py
 Each run trains six histories × eight partitions × two initializations. Each of the 48 files also contains two direct ridge controls. The seventh history uses the original locked models. Two separate CPU runs took 780 and 831 seconds with three training processes. Each produced the same 48 files byte for byte, and the second analysis reproduced the scores and SVG. We verify all hashes, reference MAEs, unchanged targets, identical inputs after masking, and the two matching algorithms. Different numeric libraries may change last digits.
 
 Data from Šaclová et al., [BUT CGM v1.0.0](https://doi.org/10.13026/hv8f-3w60), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and Cho, Kim, Bent and Dunn, [BIG IDEAs Lab v1.1.3](https://doi.org/10.13026/aw6y-fc44), [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/). [PhysioNet](https://doi.org/10.1161/01.CIR.101.23.e215). We aligned records, limited observed inputs, trained on Brno and computed aggregate errors. No recording, matched trace or participant identifier is included.
+
+## Browser replay
+
+[Try the six choices](../../docs/33-meal-histories.md). The original and delayed predictors are unchanged. Three more Brno ensembles cover last-only, spaced and recent glucose histories. A sixth option masks earlier glucose only at evaluation using the original weights. The browser artifact includes the three new parameter sets, their scales, observation positions, version, credit and **Brno and Duke** aggregate scores. No paired-device data enter the simulator. Only the two selected forecasts enter the CSV. Changing the glucose input mask cannot change the organ calculation.
+
+After reproducing these fits and the [two cadence controls](HISTORY_SENSOR.md#reproduce), run with Node 24 and the same Python environment.
+
+```sh
+python tools/evidence/history_assets.py --history "$work/history" --cadence "$work/cadence" --check
+python tools/evidence/history_verify.py "$work/duke"
+python -m pytest tests/test_history_assets.py tests/test_meal_fork.py tests/test_delay_model.py
+```
+
+To regenerate from the fits, omit `--check` in the first command. With just a checkout, `python tools/evidence/history_assets.py --check` checks the three parameter digests and rebuilds the metadata from the public reports.
+
+The four additional choices reproduced the 3,795 Duke histories for all five information policies across 24 future bins. Over 1,821,600 predicted glucose/pulse pairs, maximum absolute differences were below 0.000022 against PyTorch and 0.000004 against NumPy. The test also changes excluded inputs, checks the evaluation mask against the original model and checks split continuations after serializing state on selected batches. These are numerical agreement checks. See the tables above for errors against actual observations.

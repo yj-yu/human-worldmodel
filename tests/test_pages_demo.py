@@ -5109,6 +5109,54 @@ def test_crossed_forecast_edits_only_its_sensor_history_offline(staged_page):
     assert len(rows) == 192
     assert {r["source"] for r in rows} == {"manual"}
     assert {r["status"] for r in rows} == {"ok"}
+    hit("anchor")
+    assert [page.input_value(f"#mf-v{i}1") for i in range(3)] == ["66", "61", "70"]
+    page.click("#mf-points button[type=submit]")
+    page.select_option("#mf-model", "last")
+    page.wait_for_function("document.querySelectorAll('#mf-chart circle[data-used=true]').length===1")
+    assert values() == ["118.6", "114.2", "−4.4"]
+    assert page.input_value("#mf-compare") == "auto"
+    assert page.is_disabled("#mf-compare option[value=last]")
+    assert "기본 GRU" in page.inner_text("#mf-ref-label")
+    assert "혈당 1/24" in page.inner_text("#mf-retained")
+    assert first == organs()
+    hit("row0")
+    assert values() == ["118.6", "114.2", "−4.4"]
+    page.locator("#mf-memory summary").click()
+    assert "12.97" in page.inner_text("#mf-accuracy")
+    assert "13.22" in page.inner_text("#mf-accuracy")
+    with page.expect_download() as download:
+        page.locator("[data-w=meal-fork-selected]").click()
+    model = json.loads(download.value.path().read_bytes())
+    assert model["version"] == "hwm-history-last-gru/1" and model["glucose_bins"] == [23]
+    assert len(model["net"]) == 2 and model["train"] == {"people": 56, "windows": 22006}
+    assert "history" not in model and "readings" not in model
+    page.locator("#mf-ref").uncheck()
+    page.select_option("#mf-compare", "masked")
+    assert page.is_checked("#mf-ref")
+    with page.expect_download() as download:
+        page.locator("[data-w=meal-fork-csv]").click()
+    with download.value.path().open(encoding="utf-8-sig", newline="") as stream:
+        pairs = list(csv.DictReader(stream))
+    assert len(pairs) == 192
+    assert {x["model"] for x in pairs} == {"hwm-history-last-gru/1", "hwm-paired-gru-masked/1"}
+    for a, b in zip(pairs[:96], pairs[96:], strict=True):
+        assert a.pop("history") == "A" and b.pop("history") == "B"
+        assert a == b
+    page.select_option("#mf-model", "masked")
+    assert page.input_value("#mf-compare") == "auto"
+    assert values() == ["117.3", "112.8", "−4.5"]
+    page.select_option("#mf-model", "spaced")
+    page.wait_for_function("document.querySelectorAll('#mf-chart circle[data-used=true]').length===8")
+    assert values() == ["107.2", "102.4", "−4.8"]
+    hit("row1")
+    assert values() == ["130.0", "125.3", "−4.7"]
+    assert "최근 혈당 8개" in page.inner_text("#mf-ref-label")
+    assert page.locator("#mf-chart circle[data-used=false]").count() == 16
+    hit("axis1")
+    page.wait_for_function("document.querySelectorAll('#mf-chart circle[data-used=true]').length===24")
+    hit("axis0")
+    assert first == organs()
     page.locator("#mf-local summary").click()
     template = "offset_min,glucose_mg_dl,pulse_bpm\n"
     history = template + "".join(f"{i},87,61\n" for i in range(-120, 0, 5))
