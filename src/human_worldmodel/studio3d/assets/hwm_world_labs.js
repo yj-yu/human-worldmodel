@@ -124,7 +124,7 @@
       color: '#8ce4c6',
     },
   ];
-  const lab = (id) => id === 'challenge-lab' || id === 'observer-lab' || id === 'humet-lab' || id === 'breaks-lab' || items.some((entry) => entry.id === id);
+  const lab = (id) => id === 'wrist-lab' || id === 'challenge-lab' || id === 'observer-lab' || id === 'humet-lab' || id === 'breaks-lab' || items.some((entry) => entry.id === id);
   const image = ({ id }) => `<img alt="" draggable="false" src="${S.LabArt[id]}" />`;
   function links(t, at) {
     return `<div class="w-lab-links wl-${at}">${items
@@ -183,6 +183,7 @@
      <div class="wl-line"><h3>${t('공개 측정으로 탐색', 'Explore public measurements')}</h3><span>${t('연구별 조건', 'Study conditions')}</span></div>
      ${grid(false)}
      <div class="wl-end"><span>${t('전신 시각에 맞춰 모의값이 바뀝니다. 그림은 기준 모형입니다.', 'The simulated values follow the body clock. Images show the reference models.')}</span>
+     ${V.btn('wrist-lab', t('손목 3D와 단면 (Shift+J)', '3D wrist and sections (Shift+J)'), V.icon('hand',15)+t('손목 3D','3D wrist')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+J"')}
      ${V.btn('challenge-lab', t('혈당 곡선과 이자섬 (Shift+O)', 'Glucose curve and islet (Shift+O)'), V.icon('lens',15)+t('혈당 곡선과 이자섬','Glucose and islet')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+O"')}
      ${V.btn('observer-lab', t('두 끼 비교 · 검사값 보정', 'Two meals · Lab updates'), V.icon('data',15)+t('두 끼 비교','Two meals')+V.icon('more',13),'w-inline')}
      ${V.btn('humet-lab', t('대사 학습 (Shift+I)', 'Metabolic lab (Shift+I)'), V.icon('ai',15)+t('대사 학습','Metabolic lab')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+I"')}
@@ -216,6 +217,6 @@
     links,
     hub,
     refresh,
-    shortcut: (key, shift = false) => shift && key.toUpperCase() === 'O' ? 'challenge-lab' : shift && key.toUpperCase() === 'I' ? 'humet-lab' : key.toUpperCase() === 'Z' ? 'breaks-lab' : items.find((x) => x.shortcut === key.toUpperCase())?.id,
+    shortcut: (key, shift = false) => shift && key.toUpperCase() === 'J' ? 'wrist-lab' : shift && key.toUpperCase() === 'O' ? 'challenge-lab' : shift && key.toUpperCase() === 'I' ? 'humet-lab' : key.toUpperCase() === 'Z' ? 'breaks-lab' : items.find((x) => x.shortcut === key.toUpperCase())?.id,
   });
 })(globalThis);

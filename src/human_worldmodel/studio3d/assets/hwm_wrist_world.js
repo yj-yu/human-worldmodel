@@ -17,7 +17,7 @@
     if (typeof input !== 'string' || input.length > S.ScenarioPrompt.MAX_LENGTH) return null;
     const line = input.normalize('NFKC').trim();
     const prefix =
-      /^(?:손목\s*(?:예측|실험실|센서|단면|해부|실측|시계)|(?:wrist|watch)\s+(?:forecast|lab|sensor|section|anatomy|evidence))(?:[\s,.?!:]+|$)/iu;
+      /^(?:손목\s*(?:예측|실험실|센서|단면|해부|실측|시계)|(?:wrist|watch)\s+(?:watch|forecast|lab|sensor|section|anatomy|evidence))(?:[\s,.?!:]+|$)/iu;
     const hit = prefix.exec(line);
     if (!hit) return null;
     const scene = /단면|section/iu.test(hit[0])
@@ -27,7 +27,16 @@
         : /해부|anatomy/iu.test(hit[0])
           ? 'bare'
           : 'watch';
-    return { scene, evidence: /실측|evidence/iu.test(hit[0]), text: line.slice(hit[0].length).trim() };
+    const rest = line.slice(hit[0].length).trim();
+    const mm = scene === 'slice' && /^([+−-]?\d{1,3})\s*mm$/iu.exec(rest);
+    const offset = mm ? Number(mm[1].replace('−', '-')) : null;
+    return {
+      scene,
+      forecast: /예측|실측|forecast|evidence/iu.test(hit[0]),
+      offset,
+      evidence: /실측|evidence/iu.test(hit[0]),
+      text: mm ? '' : rest,
+    };
   }
   function template() {
     return [header, ...rows(bins, (i) => offset(i) + ',,,,')].join('\r\n') + '\r\n';

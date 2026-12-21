@@ -6827,3 +6827,74 @@ def test_glucose_cutoff_and_islet_layers_are_independent_offline(staged_page):
     page.wait_for_selector("#w-pack")
     page.keyboard.press("Escape")
     page.wait_for_url("**#world")
+
+
+def test_wrist_dial_slice_and_prompt_share_one_timeline_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base + "#world/wrist-slice", wait_until="domcontentloaded")
+    page.wait_for_selector("#wx-model svg circle")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    schedule = page.inner_text("#w-events")
+
+    def tap(action):
+        page.locator(f'[data-wx="{action}"]:visible').first.click()
+
+    assert "187.56 mm²" in page.inner_text("#wx-part-info")
+    assert "FJ3349" in page.inner_text("#wx-part-info")
+    assert page.input_value("#wx-mm") == "-36"
+    # A point in the selected tissue must round-trip through the same
+    # projection, even with the canvas-only fallback and a narrow viewport.
+    tap("axial")
+    page.wait_for_function("""() => {
+        const g=document.querySelector('#wx-model [data-section]');
+        return g && Math.abs(g.getCTM().a) < 0.001 &&
+            Math.abs(g.getCTM().d) < 0.001;
+    }""")
+    marker = page.locator("#wx-model svg:last-child circle").bounding_box()
+    page.select_option("#wx-list", "")
+    assert page.input_value("#wx-list") == ""
+    page.mouse.click(
+        marker["x"] + marker["width"] / 2, marker["y"] + marker["height"] / 2
+    )
+    assert "FJ3349" in page.inner_text("#wx-part-info")
+    page.locator("#wx-map").click(position={"x": 8, "y": 25})
+    assert page.input_value("#wx-mm") == "-150"
+    page.press("#wx-mm", "ArrowRight")
+    assert page.input_value("#wx-mm") == "-149"
+    tap("to-origin")
+    assert page.input_value("#wx-mm") == "0"
+    tap("scene-bare")
+    tap("layer-vessels")
+    page.press("#wx-angle", "ArrowRight")
+    assert page.input_value("#wx-angle") == "14"
+    tap("scene-sensor")
+    page.wait_for_selector("#wx-model svg:last-child text")
+    assert page.locator("#wx-model svg:last-child text").count() == 2
+    tap("scene-watch")
+    tap("pick-glucose")
+    assert "mg/dL" in page.inner_text("#wx-reading")
+    tap("at-0")
+    assert page.input_value("#wx-tick") == "0"
+    tap("now")
+    assert page.input_value("#wx-tick") != "0"
+    page.keyboard.press("Escape")
+    page.wait_for_url("**#world")
+    assert page.inner_text("#w-events") == schedule
+    page.set_viewport_size({"width": 1360, "height": 860})
+    page.fill("#w-prompt", "손목 시계 초코파이 한 상자 먹고 한 시간 뒤 소변")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#wx-time:visible")
+    assert page.inner_text("#wx-time") == "09:20"
+    assert page.input_value("#wx-tick") == "80"
+    assert "mg/dL" in page.inner_text("#wx-reading")
+    assert "468 g" in page.inner_text("#wx-schedule")
+    page.set_viewport_size({"width": 320, "height": 618})
+    for mode in ["slice", "sensor", "watch"]:
+        tap("scene-" + mode)
+        assert page.evaluate("""() => [...document.querySelectorAll('.w-dialog-body,#wx-root')]
+            .every(e=>e.scrollWidth<=e.clientWidth+1)""")
+    page.keyboard.press("Escape")
+    assert page.inner_text("#w-events") != schedule

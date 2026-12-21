@@ -728,6 +728,11 @@
         show(k, t('피부 지도 · 공개 측정', 'Skin map · Public study'), S.SurfaceMap.markup(l), '', true);
         dialog.classList.add('w-region-dialog');
         studyViewer = S.SurfaceMap.create(dialog, l);
+      } else if (k === 'wrist-lab') {
+        arg = null;
+        show(k, S.WristExplorer.title(t), S.WristExplorer.markup(l), '', true);
+        dialog.classList.add('wx-dialog');
+        studyViewer = S.WristExplorer.create(dialog, st, data || {});
       } else if (k === 'challenge-lab') {
         arg = null;
         show(k, S.ChallengeView.title(t), S.ChallengeView.markup(l), '', true);

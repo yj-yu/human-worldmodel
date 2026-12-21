@@ -42,7 +42,9 @@
         const meta = byId[source.id];
         let path = '',
           edge = '',
-          area = 0;
+          area = 0,
+          biggest = 0,
+          point = null;
         const counts = new Map();
         for (const [a, b] of segments) {
           const p = coord(...a),
@@ -60,7 +62,12 @@
             c = v[j + 9],
             d = v[j + 10];
           if (!near(depth, v[j])) throw new RangeError('section plane');
-          area += Math.abs((a - y) * (d - z) - (b - z) * (c - y)) * 5e5;
+          const tile = Math.abs((a - y) * (d - z) - (b - z) * (c - y)) * 5e5;
+          area += tile;
+          if (tile > biggest) {
+            biggest = tile;
+            point = [depth, (a + c + y) / 3, (b + d + z) / 3];
+          }
           path += 'M' + coord(y, z) + 'L' + coord(a, b) + 'L' + coord(c, d) + 'Z';
         }
         const tone =
@@ -82,6 +89,7 @@
             ko: meta.ko || meta.name,
             k,
             area,
+            point,
             path,
             edge,
             tone,
@@ -134,5 +142,51 @@
     }
     return null;
   }
-  S.WristSlice = Object.freeze({ section, paint, pick, fixed, bounds, clamp });
+  // Keep the marker inside the selected tissue, including annular
+  // outlines whose geometric centroids can fall in empty space.
+  function label(svg, f, row, ko) {
+    const { width: w, height: h } = f;
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    if (!row?.point || f.m[2] >= -0.008) return svg.replaceChildren();
+    const [x, y] = f.project(row.point),
+      small = w < 470;
+    if (x < 2 || y < 1 || x > w - 2 || y > h - 2) return svg.replaceChildren();
+    const r = small ? 4 : 5,
+      name = ko ? row.ko : row.name;
+    const a = row.area.toFixed(2) + ' mm²';
+    const size = small ? 11 : 12;
+    const width = Math.min(
+      w * 0.35,
+      Math.max(
+        small ? 84 : 110,
+        Math.ceil(
+          Array.from(name, (c) => (c.charCodeAt(0) > 255 ? size : 0.62 * size)).reduce((a, b) => a + b, 0) + 19,
+        ),
+      ),
+    );
+    const left = x > w / 2 - 0.075 * w || x >= width + 52;
+    const gap = small ? 9 : 18,
+      u = left ? gap : w - gap - width;
+    const v = Math.min(h - 94, Math.max(small ? 46 : 61, y - 54));
+    const hook = left ? u + width : u;
+    const bend = hook + (x - hook) * 0.33;
+    const color = '#a2ffe8';
+    svg.innerHTML = `<g>
+      <path d="M${x} ${y} L${bend} ${v + 21} H${hook}" stroke="${color}" stroke-width="1.25" fill="none"/>
+      <circle cx="${x}" cy="${y}" r="${r}" fill="#124754" stroke="#f2fffc" stroke-width="1.4"/>
+      <rect x="${u}" y="${v}" width="${width}" height="43" rx="7" fill="#071927" fill-opacity=".96" stroke="#50817f"/>
+      <text x="${u + 9}" y="${v + 16}" font-weight="660" font-size="${size}" fill="${color}"></text>
+      <text x="${u + 9}" y="${v + 33}" font-size="${size}" fill="#f2fcff">${a}</text>
+      </g>`;
+    const caption = svg.querySelector('text');
+    caption.textContent = name;
+    if (caption.getComputedTextLength() > width - 16) {
+      const letters = Array.from(name);
+      while (letters.length > 1 && caption.getComputedTextLength() > width - 16) {
+        letters.pop();
+        caption.textContent = letters.join('') + '…';
+      }
+    }
+  }
+  S.WristSlice = Object.freeze({ section, label, paint, pick, fixed, bounds, clamp });
 })(globalThis.HWMStudio);

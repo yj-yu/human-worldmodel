@@ -394,6 +394,7 @@
       ${['breaths', 'ventilation', 'tidal', 'oxygen'].includes(k) ? btn('lung-lab', t('폐의 호흡 운동을 3D로 보기 (B)', '3D lung movement (B)'), icon('lungs', 16) + '<span>' + t('폐와 호흡', 'Lung movement') + '</span><b>' + t('3D 확대', '3D view') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
       ${['hr', 'stroke', 'flow', 'o2Pulse'].includes(k) ? btn('lv-lab', t('좌심실의 박동을 3D로 보기 (H)', '3D ventricular beat (H)'), icon('pulse', 16) + '<span>' + t('좌심실 박동', 'Ventricular beat') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['steps', 'stepRate', 'hr', 'sbp'].includes(k) ? btn('breaks-lab', t('보행 비교 · 피부와 심박 (Z)', 'Walking · Skin and pulse (Z)'), icon('walk', 16) + '<span>' + t('보행 비교', 'Walk comparison') + '</span><b>' + t('피부 온도 · 심박', 'Skin · HR') + '</b>' + icon('more', 14), 'w-lv-open w-roll-open') : ''}
+      ${k === 'hr' ? btn('wrist-lab', t('손목 3D와 단면 (Shift+J)', '3D wrist and sections (Shift+J)'), icon('hand', 16) + '<span>' + t('손목 3D', '3D wrist') + '</span><b>' + t('시계 · 단면', 'Watch · sections') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['steps', 'stepRate'].includes(k) ? btn('gait-lab', t('보행 주기와 근전도 (G)', 'Gait cycle and EMG (G)'), icon('walk', 16) + '<span>' + t('3D 보행 주기', '3D gait cycle') + '</span><b>' + t('근전도 · 관절각', 'EMG · angles') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['steps', 'stepRate'].includes(k) ? btn('run-lab', t('달리기 관절과 힘 (Q)', 'Running mechanics (Q)'), icon('run', 16) + '<span>' + t('달리기 예측', 'Running') + '</span><b>' + t('관절 · 반력', 'Angles · forces') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['steps', 'stepRate'].includes(k) ? btn('evidence', t('평지 걷기 실측과 오차', 'Level walking data and errors'), '<span>' + t('걸음 수 실측과 오차', 'Step data & errors') + '</span><b>CADENCE</b>' + icon('more', 14), 'w-bp-note') : ''}
@@ -1268,7 +1269,7 @@
       query(host, '.w-left').scrollTop = 0;
       if (compact.matches) tab('results');
       if (plan.view === 'sequence') return command('sequence');
-      if (plan.view === 'sensor-lab') return panels.open(plan.view, plan.panel);
+      if (plan.view === 'sensor-lab' || plan.view === 'wrist-lab') return panels.open(plan.view, plan.panel);
       if (plan.view === 'reach') {
         const j = st.events.findLastIndex((e) => S.WorldReach.shapeOf(e));
         if (j >= 0) return command('reach-event-' + j);
@@ -1317,6 +1318,14 @@
         if (updateTimer) compute(false, true);
         return command(st.sequence ? 'sequence-restart' : 'sequence');
       }
+      const wrist = useDemo ? null : S.WristWorld.request(text);
+      if (wrist && !wrist.forecast && !wrist.text) {
+        if (wrist.offset !== null && wrist.offset !== S.WristSlice.clamp(wrist.offset))
+          return message(t('손목 단면은 −150에서 +94 mm 사이입니다.', 'Choose a wrist section from −150 to +94 mm.'));
+        if (updateTimer) compute(false, true);
+        message('');
+        return panels.open('wrist-lab', wrist);
+      }
       if (!useDemo) {
         const challenge = S.ChallengePrompt.request(text);
         if (challenge) {
@@ -1359,9 +1368,19 @@
       action('animate').disabled = action('apply').disabled = true;
       try {
         const options = { start: st.start, height: st.person.height, after: append ? endOf(st.events) : 0 };
-        const plan = useDemo ? S.ScenarioPrompt.parse(text, options) : await pack.analyze(text, options);
+        const line = wrist && !wrist.forecast ? wrist.text : text;
+        const plan = useDemo ? S.ScenarioPrompt.parse(text, options) : await pack.analyze(line, options);
         if (!st.active || token !== revision || (!useDemo && text !== $('prompt').value)) return;
         if (!plan.ok) return message(errorText(plan.error, st.l));
+        if (wrist && !wrist.forecast) {
+          if (plan.keep || !plan.events?.length)
+            return message(t('손목 시계 뒤에 식사나 행동을 입력하세요.', 'Add a meal or activity after wrist watch.'));
+          plan.view = 'wrist-lab';
+          plan.panel = {
+            scene: wrist.scene,
+            metric: plan.events.some((e) => e.kind === 'meal') ? 'glucose' : undefined,
+          };
+        }
         if (plan.keep && plan.view === 'environment') {
           $('prompt').value = '';
           return tab('environment');
@@ -2407,6 +2426,8 @@
     // an assay value, profile, free-text action or a model download.
     const publicViews = new Map([
       ['#world/labs', ['labs']],
+      ['#world/wrist', ['wrist-lab']],
+      ['#world/wrist-slice', ['wrist-lab', { scene: 'slice' }]],
       ['#world/islet', ['challenge-lab', { scope: true }]],
       ['#world/glucose', ['challenge-lab']],
       ['#world/glucose-evidence', ['challenge-lab', { evaluation: true }]],

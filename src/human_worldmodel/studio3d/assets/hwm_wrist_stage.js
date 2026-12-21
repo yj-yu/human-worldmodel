@@ -42,7 +42,7 @@
       : wide
         ? [0.394, 0.21]
         : sensor
-          ? [0.142, 0.104]
+          ? [0.138, 0.084]
           : face
             ? [0.226, 0.101]
             : [0.249, 0.166];
@@ -59,6 +59,25 @@
       ay = (u[1] - p[1]) / 100,
       bx = (v[0] - p[0]) / 100,
       by = (v[1] - p[1]) / 100;
+    if (view.mode === 'sensor') {
+      if (ax * by - ay * bx < 0.23 * (ax * ax + ay * ay)) {
+        overlay.replaceChildren();
+        return;
+      }
+      const points = [
+        [-3.6, 0, '#85f0d5', -1, -1],
+        [7.5, 0, '#fcd289', 1, 1],
+      ];
+      overlay.innerHTML = points
+        .map(([a, b, c, side, up], i) => {
+          const [x, y] = f.project(M.mount(a, b, -1, true));
+          const px = clamp(x + side * Math.min(w * 0.24, 165), 18, w - 18),
+            py = clamp(y + up * Math.min(h * 0.22, 60), 34, h - 34);
+          return `<g fill="${c}"><path d="M${x} ${y}L${0.52 * px + 0.48 * x} ${py}H${px}" stroke="${c}" fill="none" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="4" fill="none" stroke="${c}" stroke-width="1.5"/><circle cx="${px}" cy="${py}" r="11.5"/><text x="${px}" y="${py + 4}" font-size="12" text-anchor="middle" fill="#0a1a26" font-weight="700">${i + 1}</text></g>`;
+        })
+        .join('');
+      return;
+    }
     if (view.mode !== 'watch' || !stats || ax * by - ay * bx < 0.28 * (ax * ax + ay * ay)) {
       overlay.replaceChildren();
       return;
@@ -74,25 +93,32 @@
       59 - ((q - lo) / Math.max(0.02, hi - lo) - 0.5) * 17,
     ]);
     const num = value.toFixed(digits[signal]);
+    const live = Number.isInteger(stats.clock);
+    const stamp = live
+      ? String(Math.floor(stats.clock / 60) % 24).padStart(2, '0') +
+        ':' +
+        String(stats.clock % 60).padStart(2, '0')
+      : '+' + 5 * (tick + 1) + ' min';
     const data = path.map((xy, i) => (i ? 'L' : 'M') + xy.join(' ')).join(' ');
     // Keep all labels inside the circular rim. The arc tracks the time
     // index, never a physiological scale or a measured pulse waveform.
     overlay.innerHTML = `<g transform="matrix(${ax} ${ay} ${bx} ${by} ${p[0]} ${p[1]})">
       <circle r="99" fill="#08151f" fill-opacity=".94"/>
       <circle r="91" stroke="#253d4a" stroke-width="4" fill="none"/>
-      <circle r="91" stroke="${color}" stroke-width="5" fill="none" transform="rotate(-90)" pathLength="12" stroke-dasharray="${tick + 1} 13" stroke-linecap="round"/>
+      <circle r="91" stroke="${color}" stroke-width="5" fill="none" transform="rotate(-90)" pathLength="12" stroke-dasharray="${live ? (stats.clock % 60) / 5 || 0.16 : tick + 1} 13" stroke-linecap="round"/>
       <g text-anchor="middle" font-family="system-ui, sans-serif" font-weight="650">
-      <text font-size="21" y="-47" fill="${color}">+${5 * (tick + 1)} min</text>
+      <text font-size="21" y="-47" fill="${color}">${stamp}</text>
       <text font-size="${num.length >= 6 ? 39 : num.length === 5 ? 45 : 53}" y="7" fill="#f9ffff" font-weight="720">${num}</text>
       <text font-size="21" y="35" fill="#c1d3df">${S.WristModel.units[signal]}</text></g>
       <path d="${data}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
       <circle r="5" cx="${path[tick][0]}" cy="${path[tick][1]}" fill="#f7ffff"/>
       </g>`;
   }
-  function create(host, software = false, onPart = () => {}) {
+  function create(host, software = false, onPart = () => {}, ko = false) {
     const box = host.ownerDocument.createElement('div');
-    const svg = host.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('aria-hidden', 'true');
+    box.innerHTML = '<svg aria-hidden="true"></svg>';
+    const svg = box.firstElementChild;
+    svg.remove();
     box.className = 'wr-raster';
     const cap = svg.cloneNode(false);
     host.replaceChildren(box, cap, svg);
@@ -128,7 +154,10 @@
     function select(id) {
       selected = slice.parts.find((p) => p.id === id) || null;
       onPart(selected);
-      if (last && v.mode === 'slice') C.paint(cap, slice, last, masks[v.layer], selected?.id);
+      if (last && v.mode === 'slice') {
+        C.paint(cap, slice, last, masks[v.layer], selected?.id);
+        C.label(svg, last, selected, ko);
+      }
     }
     function render(fast = false) {
       const w = box.clientWidth,
@@ -147,8 +176,10 @@
         fast,
       );
       if (last) {
+        host.parentElement?.style.setProperty('--wr-mm', last.scale / 100 + 'px');
         C.paint(cap, cut, last, masks[v.layer], slicing ? selected?.id : null);
-        dial(svg, v, w, h, last, stats);
+        if (slicing) C.label(svg, last, selected, ko);
+        else dial(svg, v, w, h, last, stats);
       }
     }
     function refresh() {
@@ -188,7 +219,7 @@
     }
     function update(value) {
       stats = value;
-      if (last && !disposed) dial(svg, v, box.clientWidth, box.clientHeight, last, stats);
+      if (last && v.mode === 'watch' && !disposed) dial(svg, v, box.clientWidth, box.clientHeight, last, stats);
     }
     function reset() {
       set({
