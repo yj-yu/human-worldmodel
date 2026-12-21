@@ -63,7 +63,8 @@
         age[j] = 0;
       }
       const encoded = R.encode(state.clock, bin, mode);
-      const extra = extension?.advance(state, encoded);
+      // Only measurements accepted in this bin may update optional sensor memory.
+      const extra = extension?.advance(state, encoded, level, fresh);
       const features = extra?.features || [];
       const x = [...encoded, ...level, ...fresh, ...age.map((v) => v / past), ...features];
       const h = net.map((w, i) => update(w, state.h[i], x));
