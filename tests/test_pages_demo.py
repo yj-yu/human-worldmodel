@@ -7326,3 +7326,120 @@ def test_aligned_layers_share_a_pose_and_clock_but_pick_their_own_surfaces(stage
     tap("multi")
     assert page.evaluate(diag + ".systems") is None
     assert page.input_value('[data-opacity="2"]') == "75"
+
+
+def test_continuous_intakes_respect_history_sensor_updates_and_explicit_application(
+    staged_page,
+):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base + "#world/intake-evidence", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#ic-study:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def tap(k):
+        page.locator(f'[data-ic="{k}"]:visible').first.click()
+
+    def put(name, x):
+        page.fill("#ic-" + name, str(x))
+        page.press("#ic-" + name, "Enter")
+
+    def seek(x):
+        page.locator("#ic-timebar").evaluate(
+            """(el,x)=>{
+            el.value=x
+            for(const key of ['input','change'])el.dispatchEvent(new Event(key,{bubbles:true}))
+        }""",
+            x,
+        )
+
+    assert all(
+        q in page.inner_text("#ic-study")
+        for q in ["-0.328", "+0.481", "8.965", "10.13026/hv8f-3w60"]
+    )
+    tap("tab-plan")
+    page.wait_for_selector("#ic-mesh canvas:visible")
+    seek(35)
+    assert page.get_attribute("#ic-mesh", "data-kind") == "walk"
+    assert page.inner_text("#ic-a") != page.inner_text("#ic-b")
+    tap("layer-deep")
+    page.press("#ic-mesh", "ArrowRight")
+    tap("home")
+    put("line", "초코파이 한상자 먹고 한시간뒤에 쉬를 할때")
+    page.wait_for_selector("#ic-blocked")
+    assert page.locator('[data-ic="csv"]').is_disabled()
+    assert page.is_hidden("#ic-compare") and page.is_hidden("#ic-plot")
+    assert "300" in page.inner_text("#ic-dose")
+    seek(80)
+    assert page.inner_text("#ic-time") == "09:20"
+    assert "0.00514% w/v" in page.inner_text("#ic-sample")
+    assert page.inner_text("#ic-sugar") == "—"
+    tap("split-0")
+    assert page.is_visible("#ic-blocked")
+    assert before == page.inner_text("#w-events")
+    page.keyboard.press("Escape")
+    page.fill(
+        "#w-prompt",
+        "섭취 간격 혈당 100 초코파이 두 개 먹고 30분 뒤 바나나 한 개, 한 시간 뒤 소변",
+    )
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#ic-at-1")
+    assert page.inner_text("#ic-a") == "100.0"
+    assert page.input_value("#ic-at-1") == "35"
+    assert page.locator("#ic-amount-1").is_editable() is False
+    put("at-1", 3)
+    assert page.locator('[data-ic="apply"]').is_disabled()
+    assert page.is_hidden("#ic-mesh") and page.is_visible("#ic-plot")
+    put("at-1", 35)
+    tap("tab-update")
+    put("reading", 145)
+    assert page.inner_text("#ic-time") == "09:05"
+    assert page.inner_text("#ic-delta") == "+5.3"
+    assert page.inner_text("#ic-a") == "127.8"
+    with page.expect_download() as export:
+        tap("csv")
+    rows = list(csv.DictReader(io.StringIO(export.value.path().read_text())))
+    assert len(rows) == 121
+    assert all(r["a_cgm_mg_dl"] == r["through_second_mg_dl"] for r in rows)
+    assert all(float(r["correction_mg_dl"]) == 0 for r in rows[:36])
+    assert float(rows[36]["correction_mg_dl"]) > 0
+    assert sum(int(r["trained_grid"]) for r in rows) == 24
+    assert "초코파이" not in export.value.path().read_text()
+    tap("tab-past")
+    page.fill("#ic-series", "42,85")
+    tap("history")
+    assert page.is_visible("#ic-error")
+    page.fill("#ic-series", "87")
+    tap("history")
+    seek(0)
+    assert page.inner_text("#ic-a") == "87.0"
+    tap("tab-update")
+    assert page.input_value("#ic-reading") == ""
+    tap("tab-plan")
+    tap("play")
+    page.wait_for_function("Number(document.querySelector('#ic-timebar').value)>0")
+    tap("play")
+    assert page.get_attribute('[data-ic="play"]', "aria-pressed") == "false"
+    page.set_viewport_size({"width": 320, "height": 640})
+    for k in ("tab-past", "tab-update", "tab-study", "tab-plan"):
+        tap(k)
+        assert page.locator("#ic-root").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    seek(100)
+    assert page.get_attribute("#ic-mesh", "data-kind") == "void"
+    assert before == page.inner_text("#w-events")
+    tap("apply")
+    page.wait_for_selector("#w-system-0")
+    assert page.inner_text("#w-now") == "09:40"
+    assert "초코파이" in page.inner_text("#w-events")
+    assert page.is_visible("#w-sequence")
+    page.locator('[data-w="undo"]:visible').first.click()
+    assert before == page.inner_text("#w-events")
+    page.locator("#w-surface").focus()
+    page.keyboard.press("Shift+F")
+    page.wait_for_selector("#ic-root")
+    assert page.input_value("#ic-line") == ""

@@ -728,6 +728,20 @@
         show(k, t('피부 지도 · 공개 측정', 'Skin map · Public study'), S.SurfaceMap.markup(l), '', true);
         dialog.classList.add('w-region-dialog');
         studyViewer = S.SurfaceMap.create(dialog, l);
+      } else if (k === 'intake-lab') {
+        arg = null;
+        show(k, S.IntakeView.title(t), S.IntakeView.markup(l), '', true);
+        dialog.classList.add('ic-dialog');
+        studyViewer = S.IntakeLab.create(dialog, st, data || {}, {
+          save,
+          assumption: a.assumption,
+          errorText: a.errorText,
+          analyze: (text, opts) => pack.analyze(text, opts),
+          apply(plan) {
+            close();
+            a.applyIntake(plan);
+          },
+        });
       } else if (k === 'wrist-forecast') {
         arg = null;
         show(k, S.WristView.title(t), S.WristView.markup(l), '', true);

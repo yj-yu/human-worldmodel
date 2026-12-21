@@ -388,6 +388,7 @@
       ${k === 'pressure' ? btn('sleep-lab', t('수면과 뇌파 (N)', 'Sleep and EEG (N)'), icon('sleep', 16) + '<span>' + t('수면과 뇌파', 'Sleep and EEG') + '</span><b>' + t('두피 전극', 'Scalp EEG') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['gut', 'glucose', 'insulin'].includes(k) ? btn('gastric-lab', t('위장 운동과 소화 과정 (D)', 'Digestion and gastric motion (D)'), icon('stomach', 16) + '<span>' + t('위와 소화', 'Digestion') + '</span><b>' + t('3D 절개', '3D cutaway') + '</b>' + icon('more', 14), 'w-lv-open w-gastric-link') : ''}
       ${big && ['glucose', 'hr'].includes(k) ? btn('rollout-lab', t('2시간 예측 · 혈당과 심박 (P)', 'Two-hour glucose and pulse forecast (P)'), icon('fork', 16) + '<span>' + t('2시간 예측', '2 h forecast') + '</span><b>' + t('혈당 · 심박', 'Glucose · HR') + '</b>' + icon('more', 14), 'w-lv-open w-roll-open') : ''}
+      ${['glucose', 'gut'].includes(k) ? btn('intake-lab', t('섭취 간격과 혈당 (Shift+F)', 'Meal spacing and glucose (Shift+F)'), icon('meal', 16) + '<span>' + t('섭취 간격', 'Meal spacing') + '</span><b>' + t('나눠 먹기 · CGM', 'Split · CGM') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${k === 'glucose' ? btn('sensor-lab', t('식후 센서 예측 (O)', 'Meal sensor forecast (O)'), icon('chart', 16) + '<span>' + t('센서 예측', 'Sensor forecast') + '</span><b>' + t('60·120분', '60 · 120 min') + '</b>' + icon('more', 14), 'w-lv-open w-meal-sensor') : ''}
       ${['glucose', 'insulin'].includes(k) ? btn('prior-lab', t('검사 기억과 두 방문 비교 (Shift+M)', 'Paired visits (Shift+M)'), icon('clock', 16) + '<span>' + t('검사 기억', 'Visit memory') + '</span><b>' + t('두 방문', 'Paired tests') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin'].includes(k) ? btn('challenge-lab', t('혈당 곡선과 이자섬 (Shift+O)', 'Glucose curve and islet (Shift+O)'), icon('lens', 16) + '<span>' + t('이자섬 3D', '3D islet') + '</span><b>' + t('혈당 곡선', 'Glucose curve') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
@@ -1321,6 +1322,12 @@
         message('');
         if (updateTimer) compute(false, true);
         return command(st.sequence ? 'sequence-restart' : 'sequence');
+      }
+      const intake = useDemo ? null : S.IntakeSession.request(text);
+      if (intake) {
+        if (updateTimer) compute(false, true);
+        message('');
+        return panels.open('intake-lab', intake);
       }
       const wrist = useDemo ? null : S.WristWorld.request(text);
       if (wrist?.forecast) {
@@ -2438,6 +2445,12 @@
         add,
         restoreScenario,
         applyPlan,
+        applyIntake(plan) {
+          applyPlan({ ...plan, view: 'sequence' });
+          play(false);
+          if (!st.multi) command('multi');
+          setTime(plan.inspect);
+        },
         changeProfile,
         applyPathway,
         applyFuture,
@@ -2484,6 +2497,8 @@
     // an assay value, profile, free-text action or a model download.
     const publicViews = new Map([
       ['#world/labs', ['labs']],
+      ['#world/intake', ['intake-lab']],
+      ['#world/intake-evidence', ['intake-lab', { evidence: true }]],
       ['#world/wrist', ['wrist-lab']],
       ['#world/wrist-forecast', ['wrist-forecast']],
       ['#world/meal-clock', ['wrist-forecast', { mode: 'clock' }]],
