@@ -2,6 +2,8 @@
 
 [Try the forecast](https://yj-yu.github.io/human-worldmodel/#world/wrist-forecast) · [Read the aggregate results](https://yj-yu.github.io/human-worldmodel/#world/wrist-evidence) · [한국어 사용법](../../docs/50-wrist-forecast.md)
 
+The [follow-up](WRIST_FOLLOWUP.md) tests temperature in another population and future meal information at matched times. The [meal clock study](MEAL_CLOCK.md) learns the weight to apply to planned food and scores that choice in Brno.
+
 ## A comparison across two studies
 
 In a second study we hid the latest 30 minutes of wrist pulse and forecast pulse 15 minutes ahead. **Giving the same network both temperature and conductance failed to improve mean absolute error.** It changed the forecast by an average absolute 3.09 bpm. Only 3 of 10 participants had smaller errors. The last pulse available to the model summarized a bin ending 45 minutes before the target bin ended.
