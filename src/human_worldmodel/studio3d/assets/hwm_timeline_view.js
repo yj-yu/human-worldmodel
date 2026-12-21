@@ -26,7 +26,7 @@
    <div class="tl-bar">
       <div class="tl-choices">${button('glucose', 'CGM')}${button('pulse', t('맥박', 'Pulse'))}</div>
       <span id="tl-origin"></span>
-      ${button('band', t('90% 구간', '90% band'), '', '', 'aria-pressed="true"')}
+      ${button('band', t('목표 90% 구간', 'Target 90% band'), '', '', 'aria-pressed="true"')}
    </div>
    <div id="tl-blocked" role="status" hidden></div>
    <div id="tl-chart">
@@ -281,7 +281,10 @@
   }
   function warnings(t, notes) {
     const explain = {
-      insufficient_sensor_history: t('최근 센서 이력이 부족합니다.', 'Recent sensor coverage is sparse.'),
+      insufficient_sensor_history: t(
+        '최근 센서 이력이 부족해 90%를 목표로 한 구간이 실제보다 좁을 수 있습니다.',
+        'Recent readings are sparse. The band targeting 90% may be too narrow.',
+      ),
       custom_intake_duration: t(
         '연구에서는 한 끼에 15분을 가정했습니다.',
         'The study assumed 15 minutes per entry.',

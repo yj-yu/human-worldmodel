@@ -204,3 +204,28 @@ def test_five_minute_alignment_across_midnight_and_uncertain_inputs():
       await assert.rejects(t.record('1시간 전 바나나'),/early/);
       assert.equal(t.stream().dump(),before);
     """)
+
+
+def test_external_coverage_and_dose_warning_tracks_research_aggregates():
+    demo = json.loads(
+        session("""
+    const H=globalThis.HWMStudio;
+    H.IntakeView={button:()=>""};
+    require("./hwm_timeline_evidence");require("./hwm_timeline_view");
+    console.log(JSON.stringify([0,1].map(i=>{
+        const t=(...a)=>a[i];
+        return [H.TimelineEvidence.markup(t),H.TimelineView.warnings(t,['insufficient_sensor_history'])];
+    })));
+    """)
+    )
+    data = arrival_assets.ASSETS.parents[3] / "tools/evidence/arrival_pair_results.json"
+    study = json.loads(data.read_text())["estimates"]["guard"]["D"]
+    for evidence, warning in demo:
+        assert "90%" in warning
+        assert "10.13026/3z8q-x658" in evidence
+        for item in study["nominal90"].values():
+            assert f"{item['coverage']:.1%}" in evidence
+        delta = study["device"]["same"]["difference"]["reported_minus"]["midpoint"][
+            "change"
+        ]
+        assert f"{-delta:.2f}" in evidence

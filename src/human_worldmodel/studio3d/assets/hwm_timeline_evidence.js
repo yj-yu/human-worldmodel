@@ -35,6 +35,11 @@
       .join('')}</div>
     <p>${t('참가자마다 같은 비중을 줬습니다. 대괄호는 학습을 고정한 채 사람을 10,000번 복원 추출한 95% 구간입니다. 각 조건에서 측정된 건만 포함해 지연에 따라 사람이 달라질 수 있습니다. 임상 또는 개인별 인과효과에 대한 검증은 아닙니다.', 'People have equal weight. Brackets are 95% intervals from 10,000 resamples of participants with fits held fixed. Available targets and eligible people can vary by delay. These tests cannot establish individual effects or clinical utility.')}</p>
   </details>
+  <details open><summary>${t('다른 기기와 음식에서도 90%가 들어올까?', 'Does the 90% band transfer to different sensors and meals?')}</summary>
+    <p>${t('세 번째 연구에서 탄수화물 66 g과 24 g인 아침 음료를 모두 마신 32명을 비교했습니다. 사진을 찍고 30분이 지난 뒤 양을 알려 줬다고 가정하고, 분 단위 보간의 영향을 줄이려고 직전 15분의 센서 혈당은 가렸습니다. 한 시간째 측정값이 구간 안에 든 비율은 덱스콤 39.8%, 리브레 47.7%였습니다. 기기, 섭취 조건과 참여자가 함께 달라졌습니다.', 'A third study included 32 people who each had breakfast drinks with 66 g and 24 g carbohydrate on different days. We revealed the amounts 30 minutes after each photo and withheld the last 15 minutes of glucose to limit interpolation across that time. At one hour, coverage was 39.8% for Dexcom and 47.7% for Libre. Devices, meals and participants all changed.')}</p>
+    <p>${t('두 날을 모두 45 g으로 입력할 때보다 실제 양을 쓸 때 두 날의 혈당 차이를 평균 3.56 mg/dL 더 잘 맞혔습니다. 양에 따라 달라진 예측분만 다른 사람과 맞바꿔도 오차는 비슷했습니다. 개인의 섭취 효과를 예측할 수 있는지는 아직 모릅니다.', 'Using reported amounts instead of 45 g on both days reduced the error on the between-day difference by 3.56 mg/dL. Borrowing just the dose-related change from another person gave similar errors. Individual responses remain uncertain.')}</p>
+    <p>Gutierrez-Osuna et al. · CGMacros 1.0.0 · CC BY-NC-SA 4.0 · DOI 10.13026/3z8q-x658<br>tools/evidence/ARRIVAL_PAIR.md</p>
+  </details>
   <details><summary>${t('공용 모델과 재현 방법', 'Population model and replication')}</summary>
   <p>${t('브르노에서는 한 사람의 모든 방문을 같은 묶음에 넣어 일곱 묶음을 돌아가며 평가했습니다. 듀크와 이 화면에서는 브르노 56명의 전체 자료로 훈련한 두 신경망을 고정해 사용합니다. 학습 표본에서 한 식사는 15분으로 가정했습니다. 아래 파일에는 개인 기록이 없습니다.', 'In Brno we held out all visits of each person together in seven folds. Duke and this app use two frozen networks trained on all 56 Brno participants. Study meals were spread over 15 minutes. The weights contain no diary entries.')}</p>
   <p>Šaclová et al. · BUT CGM 1.0.0 · CC BY 4.0 · DOI 10.13026/hv8f-3w60<br>Cho et al. · BIG IDEAs 1.1.3 · ODC-By 1.0 · DOI 10.13026/aw6y-fc44</p>
