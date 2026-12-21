@@ -1,6 +1,6 @@
 # 35. 처음 보는 행동 조합을 예측하도록 학습하기
 
-[전신 데모](https://yj-yu.github.io/human-worldmodel/#world) · [개인 학습과 센서 복구](39-personal-replay.md) · [기억과 예측에 관한 연구 초안](38-memory-study.md) · [상태를 기억하는 모델 조작법](37-stream-memory.md) · [네 경로와 두 전신 직접 비교](36-action-composition.md) · [상태와 행동의 명세](17-action-world-model.md) · [학습 실행법](../tools/evidence/ROLLOUT.md) · [조합 시험 계획](../tools/evidence/COMPOSITION_PROTOCOL.md)
+[다음 학습의 목표와 검증 순서](54-learning.md) · [전신 데모](https://yj-yu.github.io/human-worldmodel/#world) · [개인 학습과 센서 복구](39-personal-replay.md) · [기억과 예측에 관한 연구 초안](38-memory-study.md) · [상태를 기억하는 모델 조작법](37-stream-memory.md) · [네 경로와 두 전신 직접 비교](36-action-composition.md) · [상태와 행동의 명세](17-action-world-model.md) · [학습 실행법](../tools/evidence/ROLLOUT.md) · [조합 시험 계획](../tools/evidence/COMPOSITION_PROTOCOL.md)
 
 **목표는 사람이 하던 일을 중간에 바꿔도 그 시점까지 형성된 몸 상태가 이어지는 모델이다.** 모델이 기억해야 할 것은 지난 식사, 현재 흐르는 물질의 양, 최근 센서값과 그 불확실성이다. 같은 문장을 보더라도 방금 달린 사람과 한 시간 쉬었던 사람은 다음 상태가 달라질 수 있다.
 
