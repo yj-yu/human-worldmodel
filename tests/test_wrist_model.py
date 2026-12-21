@@ -146,3 +146,50 @@ def test_torch_agrees_and_hidden_measurements_cannot_leak(tmp_path):
     assert np.max(np.abs(b[:, 2:] - c[:, 2:])) > 1e-5
     d.save(tmp_path, "inputs", v)
     np.testing.assert_equal(d.load(tmp_path, "inputs").state, v.state)
+
+
+def test_person_session_weighting_and_intervals():
+    from tools.evidence import wrist_score as s
+
+    x = np.array([1, 1, 1, 1, 2])
+    j = np.array([1, 1, 1, 2, 3])
+    y = np.array([1.0, 0.0, 2.0, 9.0, 0.0])
+    np.testing.assert_allclose(s.average(x, j, y), [5, 0])
+    assert "fixed_95" not in s.paired(np.zeros(4))
+    assert s.paired(np.array([-1.0, 0.0, -1.0, 0.0, -1.0]))["better"] == 3
+    assert s.paired(np.full(10, 2.0))["omit_one"] == [2.0, 2.0]
+
+
+def test_synthetic_folds_meal_masks_and_held_eligibility(tmp_path):
+    pytest.importorskip("torch")
+    from tools.evidence import wrist_score as s
+
+    data = synthetic(n=7)
+    meta = {}
+    # Shared synthetic weights make the control equal to masking.
+    w = m.train(data, 1221, False, steps=2)
+    for fold in range(6):
+        for control in (True, False):
+            fit = {
+                "control": control,
+                "members": [w],
+                "protocol": d.PROTOCOL,
+                "fold": fold,
+            }
+            m.save_fit(tmp_path, fold, control, fit)
+            meta[m.label(fold, control)] = {"digest": m.digest(fit)}
+    for cohort in ("duke", "exam"):
+        v, b = s.predictions(data, tmp_path, meta, cohort, s.POLICIES)
+        np.testing.assert_equal(v["masked"], v["refit"])
+        r = s.one(data, data.score_mask(3), 3, v, b)
+        assert r["origins"] == len(data)
+        assert r["signals"][0] == "pulse" and r["sessions"] == 7
+        assert r["contrasts"]["refit-masked"]["difference"] == 0
+        assert np.isclose(r["observed"][0], data.state[:, 14, 1].mean(), rtol=1e-6)
+        if cohort == "duke":
+            v, b = s.predictions(data, tmp_path, meta, cohort, s.ACTIVE)
+            r = s.one(data, data.score_mask(3, True), 3, v, b, True)
+            assert r["signals"] == list(d.NAMES)
+            assert r["contrasts"]["both-food"]["n"] == 7
+    with pytest.raises(ValueError):
+        m.load_fit(tmp_path, 2, True, {"no-skin-2": {"digest": "corrupt"}})
