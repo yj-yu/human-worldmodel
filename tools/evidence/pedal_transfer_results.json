@@ -1,0 +1,423 @@
+{
+  "credit": "J. Ebbecke (2026), OSF, doi:10.17605/osf.io/dkp4j, CC BY 4.0",
+  "protocol": "74c01112469fe7c62853b620fe38c62613bbe6fa",
+  "sha256": "c2b0d3c36c0977bb12f220c47c9ddd6953d9c533cb4c094e5e1a9e696967a871",
+  "tasks": {
+    "center": {
+      "adaptive_minus_carry": -0.1336595,
+      "by_target": {
+        "100rpm_157W": {
+          "adaptive_minus_carry": -0.5092822,
+          "choices": 54,
+          "improved": 42,
+          "mae": {
+            "adaptive": 4.385221,
+            "carry": 4.8945032,
+            "copy": 6.4578902,
+            "fixed_shape": 4.4448118,
+            "population": 6.2148664
+          },
+          "people": 54,
+          "targets": 54
+        },
+        "100rpm_210W": {
+          "adaptive_minus_carry": -0.3121339,
+          "choices": 54,
+          "improved": 39,
+          "mae": {
+            "adaptive": 3.8622109,
+            "carry": 4.1743448,
+            "copy": 5.0362281,
+            "fixed_shape": 3.8801612,
+            "population": 6.4449957
+          },
+          "people": 54,
+          "targets": 54
+        },
+        "100rpm_261W": {
+          "adaptive_minus_carry": -0.0921467,
+          "choices": 54,
+          "improved": 33,
+          "mae": {
+            "adaptive": 3.8221088,
+            "carry": 3.9142554,
+            "copy": 4.2780587,
+            "fixed_shape": 3.8028081,
+            "population": 7.0005831
+          },
+          "people": 54,
+          "targets": 54
+        },
+        "60rpm_157W": {
+          "adaptive_minus_carry": -0.1980852,
+          "choices": 55,
+          "improved": 38,
+          "mae": {
+            "adaptive": 3.3783937,
+            "carry": 3.5764788,
+            "copy": 3.7623137,
+            "fixed_shape": 3.3777999,
+            "population": 6.4285067
+          },
+          "people": 55,
+          "targets": 55
+        },
+        "60rpm_210W": {
+          "adaptive_minus_carry": 0.0359209,
+          "choices": 55,
+          "improved": 28,
+          "mae": {
+            "adaptive": 4.3495466,
+            "carry": 4.3136257,
+            "copy": 6.8776919,
+            "fixed_shape": 4.3140914,
+            "population": 7.9640077
+          },
+          "people": 55,
+          "targets": 55
+        },
+        "60rpm_261W": {
+          "adaptive_minus_carry": 0.1130643,
+          "choices": 54,
+          "improved": 24,
+          "mae": {
+            "adaptive": 5.1541634,
+            "carry": 5.0410991,
+            "copy": 10.2572486,
+            "fixed_shape": 5.1147843,
+            "population": 8.7943174
+          },
+          "people": 54,
+          "targets": 54
+        },
+        "80rpm_157W": {
+          "adaptive_minus_carry": -0.3257128,
+          "choices": 53,
+          "improved": 37,
+          "mae": {
+            "adaptive": 2.640461,
+            "carry": 2.9661739,
+            "copy": 4.09964,
+            "fixed_shape": 2.711194,
+            "population": 5.9627969
+          },
+          "people": 53,
+          "targets": 53
+        },
+        "80rpm_261W": {
+          "adaptive_minus_carry": 0.1742128,
+          "choices": 54,
+          "improved": 19,
+          "mae": {
+            "adaptive": 3.1618195,
+            "carry": 2.9876067,
+            "copy": 4.1703406,
+            "fixed_shape": 3.2222124,
+            "population": 7.7287656
+          },
+          "people": 54,
+          "targets": 54
+        }
+      },
+      "choices": 433,
+      "improved": 40,
+      "mae": {
+        "adaptive": 3.8552161,
+        "carry": 3.9888756,
+        "copy": 5.6267506,
+        "fixed_shape": 3.8708993,
+        "population": 7.1319085
+      },
+      "people": 55,
+      "targets": 433
+    },
+    "one": {
+      "adaptive_minus_carry": -0.2891664,
+      "by_target": {
+        "100rpm_157W": {
+          "adaptive_minus_carry": -0.696592,
+          "choices": 431,
+          "improved": 46,
+          "mae": {
+            "adaptive": 4.2387522,
+            "carry": 4.9353442,
+            "copy": 7.7390271,
+            "fixed_shape": 4.5314562,
+            "population": 6.2131474
+          },
+          "people": 55,
+          "targets": 55
+        },
+        "100rpm_210W": {
+          "adaptive_minus_carry": -0.4161478,
+          "choices": 431,
+          "improved": 44,
+          "mae": {
+            "adaptive": 3.8166167,
+            "carry": 4.2327645,
+            "copy": 6.4538332,
+            "fixed_shape": 3.963811,
+            "population": 6.4301613
+          },
+          "people": 55,
+          "targets": 55
+        },
+        "100rpm_261W": {
+          "adaptive_minus_carry": -0.2539362,
+          "choices": 431,
+          "improved": 37,
+          "mae": {
+            "adaptive": 4.0748246,
+            "carry": 4.3287608,
+            "copy": 6.0942867,
+            "fixed_shape": 4.1740431,
+            "population": 6.9634314
+          },
+          "people": 55,
+          "targets": 55
+        },
+        "60rpm_157W": {
+          "adaptive_minus_carry": -0.4603084,
+          "choices": 433,
+          "improved": 48,
+          "mae": {
+            "adaptive": 3.8743422,
+            "carry": 4.3346506,
+            "copy": 6.0133543,
+            "fixed_shape": 4.008928,
+            "population": 6.4285067
+          },
+          "people": 55,
+          "targets": 55
+        },
+        "60rpm_210W": {
+          "adaptive_minus_carry": -0.0831078,
+          "choices": 433,
+          "improved": 35,
+          "mae": {
+            "adaptive": 4.5925817,
+            "carry": 4.6756895,
+            "copy": 7.6458322,
+            "fixed_shape": 4.5988606,
+            "population": 7.9640077
+          },
+          "people": 55,
+          "targets": 55
+        },
+        "60rpm_261W": {
+          "adaptive_minus_carry": 0.0353553,
+          "choices": 428,
+          "improved": 26,
+          "mae": {
+            "adaptive": 5.4361353,
+            "carry": 5.4007801,
+            "copy": 10.5374711,
+            "fixed_shape": 5.4288818,
+            "population": 8.7943174
+          },
+          "people": 54,
+          "targets": 54
+        },
+        "80rpm_157W": {
+          "adaptive_minus_carry": -0.5191737,
+          "choices": 424,
+          "improved": 43,
+          "mae": {
+            "adaptive": 3.4313574,
+            "carry": 3.9505311,
+            "copy": 6.2567084,
+            "fixed_shape": 3.6305485,
+            "population": 5.9682128
+          },
+          "people": 54,
+          "targets": 54
+        },
+        "80rpm_210W": {
+          "adaptive_minus_carry": -0.2189725,
+          "choices": 433,
+          "improved": 37,
+          "mae": {
+            "adaptive": 3.7328273,
+            "carry": 3.9517998,
+            "copy": 5.6295773,
+            "fixed_shape": 3.7914172,
+            "population": 7.0742057
+          },
+          "people": 55,
+          "targets": 55
+        },
+        "80rpm_261W": {
+          "adaptive_minus_carry": -0.0218435,
+          "choices": 428,
+          "improved": 29,
+          "mae": {
+            "adaptive": 4.2069698,
+            "carry": 4.2288134,
+            "copy": 6.1382487,
+            "fixed_shape": 4.2281676,
+            "population": 7.7287656
+          },
+          "people": 54,
+          "targets": 54
+        }
+      },
+      "choices": 3872,
+      "improved": 48,
+      "limits": [
+        -0.3832538,
+        -0.1884963
+      ],
+      "mae": {
+        "adaptive": 4.1371521,
+        "carry": 4.4263184,
+        "copy": 6.8993839,
+        "fixed_shape": 4.2416986,
+        "population": 7.0967468
+      },
+      "people": 56,
+      "targets": 492
+    },
+    "two": {
+      "adaptive_minus_carry": -0.2911738,
+      "by_target": {
+        "100rpm_157W": {
+          "adaptive_minus_carry": -0.7828181,
+          "choices": 1490,
+          "improved": 47,
+          "mae": {
+            "adaptive": 3.7746383,
+            "carry": 4.5574564,
+            "copy": 7.4031014,
+            "fixed_shape": 4.344419,
+            "population": 6.2131474
+          },
+          "people": 55,
+          "targets": 55
+        },
+        "100rpm_210W": {
+          "adaptive_minus_carry": -0.4054678,
+          "choices": 1490,
+          "improved": 40,
+          "mae": {
+            "adaptive": 3.2837686,
+            "carry": 3.6892365,
+            "copy": 5.7262325,
+            "fixed_shape": 3.5721679,
+            "population": 6.4301613
+          },
+          "people": 55,
+          "targets": 55
+        },
+        "100rpm_261W": {
+          "adaptive_minus_carry": -0.1945279,
+          "choices": 1490,
+          "improved": 37,
+          "mae": {
+            "adaptive": 3.5711911,
+            "carry": 3.7657189,
+            "copy": 5.0096749,
+            "fixed_shape": 3.7222076,
+            "population": 6.9634314
+          },
+          "people": 55,
+          "targets": 55
+        },
+        "60rpm_157W": {
+          "adaptive_minus_carry": -0.2512902,
+          "choices": 1497,
+          "improved": 44,
+          "mae": {
+            "adaptive": 3.4231343,
+            "carry": 3.6744245,
+            "copy": 4.6526034,
+            "fixed_shape": 3.5462233,
+            "population": 6.4285067
+          },
+          "people": 55,
+          "targets": 55
+        },
+        "60rpm_210W": {
+          "adaptive_minus_carry": -0.2186129,
+          "choices": 1497,
+          "improved": 40,
+          "mae": {
+            "adaptive": 3.8977963,
+            "carry": 4.1164092,
+            "copy": 6.6952873,
+            "fixed_shape": 4.1279163,
+            "population": 7.9640077
+          },
+          "people": 55,
+          "targets": 55
+        },
+        "60rpm_261W": {
+          "adaptive_minus_carry": -0.2865419,
+          "choices": 1487,
+          "improved": 38,
+          "mae": {
+            "adaptive": 4.7313784,
+            "carry": 5.0179203,
+            "copy": 10.2887088,
+            "fixed_shape": 5.0648868,
+            "population": 8.7943174
+          },
+          "people": 54,
+          "targets": 54
+        },
+        "80rpm_157W": {
+          "adaptive_minus_carry": -0.3545653,
+          "choices": 1469,
+          "improved": 40,
+          "mae": {
+            "adaptive": 2.9128402,
+            "carry": 3.2674055,
+            "copy": 5.4436422,
+            "fixed_shape": 3.1401768,
+            "population": 5.9682128
+          },
+          "people": 54,
+          "targets": 54
+        },
+        "80rpm_210W": {
+          "adaptive_minus_carry": -0.0978363,
+          "choices": 1497,
+          "improved": 35,
+          "mae": {
+            "adaptive": 3.0982315,
+            "carry": 3.1960678,
+            "copy": 4.2204491,
+            "fixed_shape": 3.1720174,
+            "population": 7.0742057
+          },
+          "people": 55,
+          "targets": 55
+        },
+        "80rpm_261W": {
+          "adaptive_minus_carry": -0.0485489,
+          "choices": 1487,
+          "improved": 35,
+          "mae": {
+            "adaptive": 3.5052503,
+            "carry": 3.5537992,
+            "copy": 4.6893256,
+            "fixed_shape": 3.6222836,
+            "population": 7.7287656
+          },
+          "people": 54,
+          "targets": 54
+        }
+      },
+      "choices": 13404,
+      "improved": 48,
+      "mae": {
+        "adaptive": 3.560465,
+        "carry": 3.8516388,
+        "copy": 5.9729215,
+        "fixed_shape": 3.7940158,
+        "population": 7.0967468
+      },
+      "people": 56,
+      "targets": 492
+    }
+  }
+}
