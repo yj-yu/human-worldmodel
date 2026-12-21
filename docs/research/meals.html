@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Predicting glucose after one meal and comparing two meals · Research draft</title>
+<style>
+:root{
+  --ink:#192e3b;--dim:#44596a;--ink2:#304653;--fine:#c9d6d8;
+  --teal:#086e72;--warm:#ad4423;--mist:#eaf4f2;
+  --serif:'Bitstream Charter',Charter,Georgia,'Times New Roman',serif;
+  --sans:Arial,'Liberation Sans',sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f3f3;color:var(--ink);font:18px/1.51 var(--serif);text-rendering:optimizeLegibility}
+a{color:var(--teal);text-decoration-color:#78adab;text-underline-offset:.15em;overflow-wrap:anywhere}
+a:hover,a:focus{color:var(--warm)}
+:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+:target{scroll-margin-block:20px}
+main,nav{width:min(100%, 920px);margin:auto}
+nav{display:flex;gap:0 1.3rem;flex-wrap:wrap;align-items:center;padding:25px 0;font:600 14px/2 var(--sans)}
+nav a:first-child{margin-right:auto}
+:root{--teal:#006959;--warm:#a83818;--mist:#e6f3ed;--fine:#c8d7d6}
+nav{gap:0 1.05rem}
+a.iris{font:600 .91em var(--sans)}
+p a{overflow-wrap:anywhere}
+.formula{background:#f5f9f9;padding:.54em .6em;border-radius:.35em}
+.inline{white-space:nowrap}
+.legend-a,.legend-b{font-weight:700;color:var(--teal)}
+.legend-b{color:var(--warm)}
+#references ol,#releases ol{margin-top:1.3em}
+h2{line-break:normal}
+section{background:white;padding:60px 9%;margin-bottom:18px;border-radius:4px;box-shadow:0 1px 6px #20364a10}
+header,footer{font:600 .68em/1.4 var(--sans);letter-spacing:.09em;text-transform:uppercase;display:flex;
+  justify-content:space-between;gap:12px;color:var(--dim);align-items:center}
+header{border-bottom:1px solid var(--fine);padding-bottom:.85em;margin-bottom:2em}
+header span:first-child{color:var(--teal);display:inline-flex;align-items:center;gap:.6em}
+header span:first-child:before{content:'';display:inline-block;width:1em;height:1em;border:.25em solid;border-radius:100%;box-sizing:border-box}
+header span+span{text-align:right}
+footer{border-top:1px solid var(--fine);margin-top:2.3em;padding-top:.8em}
+footer a{text-decoration:none}
+h1,h2,h3,h4,figure,p,ol,dl,dt,dd{margin:0}
+h1,h2{font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:2.68em;line-height:1.055;margin:.35em 0 .24em}
+h2{font-size:2em;line-height:1.09;margin:.19em 0 .6em}
+h3{font:700 1.04em/1.15 var(--sans);margin-top:1.27em;letter-spacing:-.015em}
+p{margin-top:.6em}
+strong{font-weight:700}
+.kicker{font:700 .72em/1.3 var(--sans);letter-spacing:.095em;text-transform:uppercase;color:var(--teal)}
+.lead{text-wrap:pretty;font-size:1.12em;line-height:1.37;margin:.4em 0 1em;color:var(--dim)}
+.meta{font:.79em/1.47 var(--sans);margin-top:.9em;color:var(--dim)}
+aside{background:var(--mist);padding:.85em 1em;margin-top:1.2em;border-left:3px solid var(--teal);font-size:.97em}
+aside strong{color:var(--teal)}
+sup{line-height:0}
+sup a{text-decoration:none;font:600 .76em var(--sans)}
+figure,.tab{margin:1.2em 0 .9em}
+figcaption,.note,caption{font:.823em/1.4 var(--sans);color:var(--dim)}
+figcaption,.note{margin-top:.52em}
+figcaption strong,caption strong{color:var(--teal)}
+svg{width:100%;display:block;font-family:var(--sans);font-size:13px;font-variant-numeric:tabular-nums;fill:var(--ink)}
+svg.narrow{display:none}
+svg .mark{stroke:#586c7c;stroke-width:1.4;stroke-dasharray:3 4}
+svg .tie{stroke:#91a7ab;stroke-width:2}
+svg .grid{stroke:#d9e1e1}
+svg .bar,svg .slope{stroke:var(--teal);stroke-width:2.3}
+svg .slope{stroke:var(--warm)}
+svg .cross{fill:#fff;stroke:var(--ink);stroke-width:1.7}
+svg .teal,svg .accent{fill:var(--teal)}
+svg .rust,svg .warm{fill:var(--warm)}
+svg .accent,svg .warm,svg .head{font-weight:bold}
+svg .tick{font-size:12px;fill:var(--dim)}
+.plot,.tablewrap{overflow-x:auto;padding:2px 0}
+.plot{border-block:1px solid var(--fine);padding:10px 0}
+table{border-collapse:collapse;font:.8em/1.27 var(--sans);color:var(--ink);width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+caption{text-align:left;font-size:1.045em;margin-bottom:.56em;white-space:normal}
+th,td{text-align:right;padding:.58em .36em}
+th[scope=row],th:first-child{text-align:left}
+thead{color:var(--dim);border-block:1.5px solid var(--ink2);background:#f1f6f6}
+tbody tr{border-bottom:1px solid #d6dfe0}
+tbody tr:last-child{border-bottom:1.5px solid var(--ink2)}
+#fit tr:nth-child(5),#crossed tr:nth-child(4),#copyerrors tbody tr:last-child,#objectives tbody tr:last-child,#transfer tbody tr:nth-child(3){background:var(--mist)}
+.formula{font-size:1.065em;text-align:center;line-height:1.48;margin:.85em auto;font-variant-numeric:tabular-nums}
+.formula span{white-space:nowrap;display:inline-block}
+.formula i{font-family:Georgia,'Times New Roman',serif}
+sub{line-height:0}
+.steps{font:.88em/1.38 var(--sans);list-style:none;padding:0;margin-top:.5em}
+.steps li{padding:.6em 0 .62em;border-bottom:1px solid var(--fine)}
+.steps b,.steps a{color:var(--teal);white-space:nowrap}
+.refs{padding-left:1.8em;font:.85em/1.33 var(--sans)}
+.refs li{padding-left:.4em;margin-bottom:.68em;break-inside:avoid}
+.refs li::marker{font-weight:700;color:var(--teal)}
+.refs li:target{background:var(--mist)}
+.refs a{font-size:.97em}
+@media screen and (max-width:990px){nav{padding:12px 4%}section{padding:44px 6.3%}}
+@media screen and (max-width:740px){
+ body{font-size:17px}section{padding:29px 5.1%;margin-bottom:10px}
+ h1{font-size:2.03em}h2{font-size:1.72em}header,footer{font-size:.61em;letter-spacing:.056em}
+ .formula span{display:block;margin:.25em auto}
+ #methods .formula{font-size:1em}
+ .formula .sep{display:none}
+ .lead{font-size:1.04em}
+ svg.wide{display:none}svg.narrow{display:block;max-width:460px;margin:auto}
+ footer{flex-direction:column;gap:3px;align-items:flex-start}
+ .tablewrap{padding:0}table,tbody,caption{display:block}
+ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:1fr 1fr;padding:6px 8px 9px;gap:7px 9px}
+ tbody tr:first-child{border-top:1.5px solid var(--ink2)}
+ th[scope=row]{grid-column:1/-1;padding:0;font-size:1.05em}
+ td,td::before{display:block;text-align:left;padding:0}
+ td{font-weight:600}td::before{content:attr(data-label);font-size:.88em;color:var(--dim);font-weight:400;margin-bottom:2px}
+ caption{font-size:1.06em}
+ nav{font-size:13px;gap:.2em 1.06em}nav a:first-child{width:100%}
+}
+@page{size:A4;margin:0}
+@media print{
+ body{background:#fff;font:11.35pt/1.335 var(--serif);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ nav{display:none}main{margin:0;width:100%}
+ section{margin:0;break-before:page;box-shadow:none;border-radius:0;
+   min-height:296.4mm;position:relative;padding:14mm 19mm 22mm}
+ section:first-child{break-before:auto}
+ header{margin-bottom:1.65em}
+ footer{position:absolute;bottom:12mm;left:19mm;right:19mm}
+ footer a{color:var(--dim)}
+ a{text-decoration:none}
+ .tablewrap,.plot{overflow:visible}
+ .plot{padding:7px 0}
+ table{font-size:9.1pt}
+ th,td{padding-block:.43em}
+ #original th,#original td,#portability th,#portability td{padding-block:.38em}
+ .meta{font-size:9pt}
+ .plot svg{max-width:100%}
+ h1{font-size:2.61em}
+ h3{margin-top:1.1em}
+ .tab,figure{margin:1em 0 .8em}
+ .refs{font-size:9.65pt}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Sections">
+<a href="https://yj-yu.github.io/human-worldmodel/#world">← Human Worldmodel</a>
+<a href="#abstract">Abstract</a><a href="#design">Design</a><a href="#original">Results</a><a href="#training">Training</a>
+<a href="#devices">Sensors</a><a href="#discussion">Discussion</a><a href="#reproduce">Code</a><a href="#references">References</a>
+</nav>
+<main>
+
+<section id="abstract">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 01</span></header>
+<div class="kicker">Glucose forecasting &nbsp; / &nbsp; Secondary analysis</div>
+<h1>Predicting glucose after one meal and comparing two meals</h1>
+<p class="lead">How much of a previous glucose response should a model retain when comparing two foods?</p>
+<p class="meta">Working manuscript · Pending author review · No peer review or submission</p>
+<h3>Abstract</h3>
+<p><strong>Question.</strong> Does a model that predicts each postprandial glucose response more accurately also predict the difference between two responses more accurately?</p>
+<p><strong>Design.</strong> We reanalyzed repeated continuous glucose monitoring (CGM) measurements. We held out participants when learning from seven foods (36 people, 278 pairs). We transferred update weights to other breakfasts and, in CGMacros, scored later responses on a different simultaneous sensor (32 people, 90 pairs). We compared mean absolute error (MAE) for a meal and for a within-person difference at eight times through two hours.</p>
+<p><strong>Results.</strong> Relative to other people’s recipe means, copying earlier curves reduced meal MAE by 8.64 mg/dL and increased difference MAE by 5.86 mg/dL across sensors. Both occurred in 9 of 32 people. A planned test of partial retention gave a difference MAE change of −0.003 mg/dL (95% resampling limits −1.14 to +1.16). In a post hoc analysis, training on individual meals retained 50.88% of past deviations and training on differences retained 23.16%. The former reduced meal MAE by 3.97 and increased difference MAE by 1.14 mg/dL (−0.22 to +2.64) relative to the latter.</p>
+<p><strong>Interpretation.</strong> A shared forecast error cancels in a comparison. Improvements on one meal gave little assurance about comparisons. Uncertainty, reuse of observations and meal order limit generalization.</p>
+<figure>
+<div class="plot" role="region" aria-label="Figure 1" tabindex="0">
+<svg class="wide" viewBox="0 0 642 144" role="img" aria-label="Illustration. Two meals measured at 20 and 30. Estimates at 10 and 20 have larger individual errors and predict the difference perfectly. Estimates at 18 and 36 have smaller errors and miss the difference by eight.">
+<!-- begin illustration -->
+<text x="6.00" y="15.00" text-anchor="start" class="head">Two meals</text>
+<text x="486.00" y="15.00" text-anchor="end" class="head">Meal error</text>
+<text x="634.00" y="15.00" text-anchor="end" class="head">Difference error</text>
+<path class="grid" d="M135.00 23.00 L135.00 134.00"/>
+<text x="135.00" y="15.00" text-anchor="middle" class="tick">0</text>
+<path class="grid" d="M195.00 23.00 L195.00 134.00"/>
+<text x="195.00" y="15.00" text-anchor="middle" class="tick">10</text>
+<path class="grid" d="M255.00 23.00 L255.00 134.00"/>
+<text x="255.00" y="15.00" text-anchor="middle" class="tick">20</text>
+<path class="grid" d="M315.00 23.00 L315.00 134.00"/>
+<text x="315.00" y="15.00" text-anchor="middle" class="tick">30</text>
+<path class="grid" d="M375.00 23.00 L375.00 134.00"/>
+<text x="375.00" y="15.00" text-anchor="middle" class="tick">40</text>
+<text x="5.00" y="46.00" text-anchor="start" class="head">Observed</text>
+<path class="tie" d="M255.00 42.00 L315.00 42.00"/>
+<circle cx="255.00" cy="42.00" r="4.5" class="teal"/>
+<path d="M315.00 37.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="486.00" y="46.00" text-anchor="end" class="label">—</text>
+<text x="634.00" y="46.00" text-anchor="end" class="label">—</text>
+<text x="5.00" y="85.00" text-anchor="start" class="label">Estimate 1</text>
+<path class="tie" d="M195.00 81.00 L255.00 81.00"/>
+<circle cx="195.00" cy="81.00" r="4.5" class="teal"/>
+<path d="M255.00 76.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="486.00" y="85.00" text-anchor="end" class="label">10</text>
+<text x="634.00" y="85.00" text-anchor="end" class="label">0</text>
+<text x="5.00" y="124.00" text-anchor="start" class="label">Estimate 2</text>
+<path class="tie" d="M243.00 120.00 L351.00 120.00"/>
+<circle cx="243.00" cy="120.00" r="4.5" class="teal"/>
+<path d="M351.00 115.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="486.00" y="124.00" text-anchor="end" class="accent">4</text>
+<text x="634.00" y="124.00" text-anchor="end" class="warm">8</text>
+<!-- end illustration -->
+</svg>
+<svg class="narrow" viewBox="0 0 312 185" role="img" aria-label="Illustration. Two meals measured at 20 and 30. Estimates at 10 and 20 have larger individual errors and predict the difference perfectly. Estimates at 18 and 36 have smaller errors and miss the difference by eight.">
+<!-- begin m_illustration -->
+<text x="13.00" y="15.00" text-anchor="middle" class="tick">0</text>
+<text x="83.00" y="15.00" text-anchor="middle" class="tick">10</text>
+<text x="153.00" y="15.00" text-anchor="middle" class="tick">20</text>
+<text x="223.00" y="15.00" text-anchor="middle" class="tick">30</text>
+<text x="293.00" y="15.00" text-anchor="middle" class="tick">40</text>
+<path class="grid" d="M13.00 27.00 L13.00 49.00"/>
+<path class="grid" d="M83.00 27.00 L83.00 49.00"/>
+<path class="grid" d="M153.00 27.00 L153.00 49.00"/>
+<path class="grid" d="M223.00 27.00 L223.00 49.00"/>
+<path class="grid" d="M293.00 27.00 L293.00 49.00"/>
+<text x="5.00" y="64.00" text-anchor="start" class="head">Observed</text>
+<path class="tie" d="M153.00 38.00 L223.00 38.00"/>
+<circle cx="153.00" cy="38.00" r="4.5" class="teal"/>
+<path d="M223.00 33.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="183.00" y="64.00" text-anchor="end" class="label">Meal error —</text>
+<text x="308.00" y="64.00" text-anchor="end" class="label">Diff. error —</text>
+<path class="grid" d="M13.00 82.00 L13.00 104.00"/>
+<path class="grid" d="M83.00 82.00 L83.00 104.00"/>
+<path class="grid" d="M153.00 82.00 L153.00 104.00"/>
+<path class="grid" d="M223.00 82.00 L223.00 104.00"/>
+<path class="grid" d="M293.00 82.00 L293.00 104.00"/>
+<text x="5.00" y="119.00" text-anchor="start" class="label">Estimate 1</text>
+<path class="tie" d="M83.00 93.00 L153.00 93.00"/>
+<circle cx="83.00" cy="93.00" r="4.5" class="teal"/>
+<path d="M153.00 88.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="183.00" y="119.00" text-anchor="end" class="label">Meal error 10</text>
+<text x="308.00" y="119.00" text-anchor="end" class="label">Diff. error 0</text>
+<path class="grid" d="M13.00 137.00 L13.00 159.00"/>
+<path class="grid" d="M83.00 137.00 L83.00 159.00"/>
+<path class="grid" d="M153.00 137.00 L153.00 159.00"/>
+<path class="grid" d="M223.00 137.00 L223.00 159.00"/>
+<path class="grid" d="M293.00 137.00 L293.00 159.00"/>
+<text x="5.00" y="174.00" text-anchor="start" class="label">Estimate 2</text>
+<path class="tie" d="M139.00 148.00 L265.00 148.00"/>
+<circle cx="139.00" cy="148.00" r="4.5" class="teal"/>
+<path d="M265.00 143.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="183.00" y="174.00" text-anchor="end" class="accent">Meal error 4</text>
+<text x="308.00" y="174.00" text-anchor="end" class="warm">Diff. error 8</text>
+<!-- end m_illustration -->
+</svg></div>
+<figcaption><strong>Figure 1.</strong> Invented glucose changes in mg/dL at one time. <span class="legend-a">● Meal A</span> and <span class="legend-b">◆ meal B</span> are 10 apart. The second forecast brings each closer to its observation while moving their predicted difference from 10 to 18.</figcaption></figure>
+<footer><a href="#abstract">Comparing meal responses</a><span>21 December 2026 &nbsp; / &nbsp; 01 of 14</span></footer>
+</section>
+
+<section id="question">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 02</span></header>
+<div class="kicker">01 &nbsp; / &nbsp; Introduction</div>
+<h2>A forecast for one person has two jobs</h2>
+<p>Suppose someone asks how their glucose might change after a meal, then asks what would change if they ate a different one. A large forecasting error shared by both meals could leave the second answer exactly right. Removing that error could improve both forecasts yet move the comparison farther from the observed difference. Figure 1 shows a simple example.</p>
+<h3>Variation between people and within a person</h3>
+<p>Wu and colleagues studied individual variation in response to several carbohydrate sources and accompanying foods.<sup><a href="#ref1" aria-label="Reference 1">1</a></sup> Hall and colleagues described glucose patterns and responses to standardized meals.<sup><a href="#ref2" aria-label="Reference 2">2</a></sup> A strong average response can help predict another response from the same person. At the same time, duplicate presented meals can produce substantially different CGM traces within a person.<sup><a href="#ref3" aria-label="Reference 3">3</a></sup> Reproducibility can also vary by food.<sup><a href="#ref4" aria-label="Reference 4">4</a></sup></p>
+<p>Personal sensitivity and scaling by food characteristics have been studied as ways to predict glucose responses.<sup><a href="#ref5" aria-label="Reference 5">5</a>,<a href="#ref6" aria-label="Reference 6">6</a></sup> These observations motivate a direct comparison. How much of a person’s departure from a group curve should carry over to the next meal, and how much should carry over to the difference between two meals?</p>
+<h3>The measurement adds another question</h3>
+<p>Howard and colleagues reported discordance in meal rankings between simultaneous devices.<sup><a href="#ref7" aria-label="Reference 7">7</a></sup> Merino and colleagues found stronger agreement in a different study, especially within the same brand.<sup><a href="#ref8" aria-label="Reference 8">8</a></sup> Device corrections can depend on the endpoint.<sup><a href="#ref9" aria-label="Reference 9">9</a></sup> A recent preprint considers measurement reliability in comparisons across cohorts.<sup><a href="#ref10" aria-label="Reference 10">10</a></sup> The studies use different populations, endpoints and methods. We keep the meals and people fixed when we change which sensor supplies the later observation.</p>
+<h3>What is identifiable here?</h3>
+<p>We predict differences between two <em>recorded</em> responses in one person. They are collected on different occasions. Sleep, activity, baseline glucose, portion, order and sensor behavior may also change. Repeating meals provides observed targets for a forecast. It does not reveal what would have happened had only the meal changed on a specific day.</p>
+<aside><strong>Scope.</strong> Our endpoints are changes in interstitial glucose measured by CGM. No measurement here directly identifies absorption, insulin secretion, renal glucose handling or an individual causal effect.</aside>
+<footer><a href="#abstract">Comparing meal responses</a><span>21 December 2026 &nbsp; / &nbsp; 02 of 14</span></footer>
+</section>
+
+<section id="design">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 03</span></header>
+<div class="kicker">02 &nbsp; / &nbsp; Methods &nbsp; / &nbsp; Repeated measurements</div>
+<h2>Who contributed a comparison?</h2>
+<p>We required two foods in the same person with two complete observations of each food. A pair consists of two source responses and two target responses. At each of 15, 30, …, 120 minutes, the response is the sensor value minus its median at −15, −10 and −5 min, on the same device. The predictor sees none of the target measurements, including the baseline used for scoring.</p>
+<div class="tab"><div class="tablewrap" role="region" aria-label="Table 1" tabindex="0"><table id="flow">
+<caption><strong>Table 1.</strong> Selection of repeat comparisons from three public releases.</caption>
+<thead><tr><th scope="col">Panel</th><th scope="col">Menu</th><th scope="col">IDs</th><th scope="col">Episodes</th><th scope="col">People</th><th scope="col">Pairs</th></tr></thead>
+<tbody>
+<!-- begin flow -->
+<tr><th scope="row">Wu</th><td data-label="Menu">7 foods</td><td data-label="IDs">38</td><td data-label="Episodes">367</td><td data-label="People">36</td><td data-label="Pairs">278</td></tr>
+<tr><th scope="row">Rice subset</th><td data-label="Menu">Rice ± preload</td><td data-label="IDs">38</td><td data-label="Episodes">180</td><td data-label="People">16</td><td data-label="Pairs">39</td></tr>
+<tr><th scope="row">Hall</th><td data-label="Menu">3 breakfasts</td><td data-label="IDs">30</td><td data-label="Episodes">120</td><td data-label="People">16</td><td data-label="Pairs">24</td></tr>
+<tr><th scope="row">CGMacros</th><td data-label="Menu">4 shakes</td><td data-label="IDs">45</td><td data-label="Episodes">262</td><td data-label="People">32</td><td data-label="Pairs">90</td></tr>
+<!-- end flow -->
+</tbody></table></div>
+<p class="note">IDs count source files or identifiers. Episodes are usable individual meals before pairing. People and pairs are the final evaluation counts. The rice subset shares people and meals with Wu.</p></div>
+<h3>Stanford releases</h3>
+<p>Wu’s public CGM download contains 588 smoothed curves from 38 IDs, a subset of the published work.<sup><a href="#ref1" aria-label="Reference 1">1</a>,<a href="#ref11" aria-label="Reference 11">11</a></sup> We kept all 367 complete plain-food curves with labels 1 and 2. These include beans, berries, bread, grapes, pasta, potatoes and rice, reported at about 50 g total carbohydrate. The rice analysis compares rice alone with rice preceded by fat, fiber or protein. A preload may already affect the baseline.</p>
+<p>In Hall’s S6 file, 120 of 176 meal groups from 29 of 30 IDs met the exact 180-minute span and sample completeness rules.<sup><a href="#ref2" aria-label="Reference 2">2</a>,<a href="#ref12" aria-label="Reference 12">12</a></sup> We placed onset 30 min after the first sample and took the median at duplicated times. In both Stanford releases we predict label 2 from label 1. The labels do not establish global chronological order. We did not link the studies or assume the participants were disjoint.</p>
+<h3>Two devices in CGMacros</h3>
+<p>Dexcom G6 Pro and FreeStyle Libre Pro recorded the same meals.<sup><a href="#ref13" aria-label="Reference 13">13</a>,<a href="#ref14" aria-label="Reference 14">14</a>,<a href="#ref15" aria-label="Reference 15">15</a></sup> A reference shake contained 66 g carbohydrate, 22 g protein and 10.5 g fat. Three alternatives changed one entry to 66 g protein, 42 g fat or 24 g carbohydrate. All listed zero fiber. Energy also changed.</p>
+<p>Two of 45 files lacked a consumption column. We found 338 matching breakfasts among 416. Four lacked an exact two-visit pattern, 62 lacked explicit 100% consumption, two overlapped another logged intake, four had irregular timing and four lacked signal. Each retained episode had a 180-minute run-in, no other logged intake from −180 to +120 min and complete signals from −30 to +120 min. We required at least 12 h from the later first start to the earlier second start per pair, excluding one more pair.</p>
+<footer><a href="#abstract">Comparing meal responses</a><span>21 December 2026 &nbsp; / &nbsp; 03 of 14</span></footer>
+</section>
+
+<section id="methods">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 04</span></header>
+<div class="kicker">03 &nbsp; / &nbsp; Methods &nbsp; / &nbsp; Estimation</div>
+<h2>One memory, two ways to score it</h2>
+<p>For food <i>f</i>, let <i>m</i><sub>f</sub> be the mean of other people’s curves. In Stanford we first averaged available repetitions within each training person. In CGMacros we averaged the two devices on that person’s first eligible exposure only. A held-out participant’s own source curve <i>x</i><sub>f</sub> supplies a deviation <i>r</i><sub>f</sub> = <i>x</i><sub>f</sub> − <i>m</i><sub>f</sub>. A single weight λ gives the following eight-point forecast.</p>
+<div class="formula"><span><i>p</i><sub>f</sub> = <i>m</i><sub>f</sub> + λ <i>r</i><sub>f</sub></span> <span class="sep"> &nbsp; · &nbsp; </span><span>0 ≤ λ ≤ 1</span></div>
+<p>At zero we use the recipe mean. At one we copy the source curve. In CGMacros a history from one device predicts the later curve from either the same or the other device. The recipe reference stays fixed. Across studies we transfer a weight, estimating food means from local peers.</p>
+<h3>Identical samples, different errors</h3>
+<p>For meals A and B let <i>e</i><sub>A</sub> and <i>e</i><sub>B</sub> be predicted minus observed changes at one time. The errors below are in mg/dL. First form each absolute loss, then average equally over devices, times and pairs within a person. Finally give every eligible person one vote.</p>
+<div class="formula"><span><i>L</i> = (|<i>e</i><sub>A</sub>| + |<i>e</i><sub>B</sub>|) / 2</span> <span class="sep"> &nbsp; · &nbsp; </span><span><i>D</i> = |<i>e</i><sub>B</sub> − <i>e</i><sub>A</sub>|</span></div>
+<p>Write <i>R</i> for the distance from zero to the interval between the errors. It is zero when they straddle zero and otherwise the smaller magnitude. Opposite signs make the magnitudes sum to <i>D</i>. Like signs make them sum to <i>D</i> plus twice the smaller magnitude. Thus <strong><i>L</i> = <i>D</i>/2 + <i>R</i></strong>. The identity survives the common averaging scheme.</p>
+<h3>Fits and exclusions</h3>
+<p>We built each training example using means that exclude its owner. For internal evaluation we first removed the test person from the entire fit, then formed these training examples in the remaining people. For prediction we recomputed the means using everyone except the test person. For rice, each outer fit used plain foods from other people. Other sources received the full Wu weights.</p>
+<p>For absolute loss, each term is <span class="inline"><i>w</i> |α + λβ|</span>. Nonzero slopes give points −α/β with weights <i>w</i>|β|. We clipped the left weighted median to [0, 1]. Zero slopes contribute constants. A separate bounded optimizer checked the minimum. The two objectives use identical training pairs.</p>
+<footer><a href="#abstract">Comparing meal responses</a><span>21 December 2026 &nbsp; / &nbsp; 04 of 14</span></footer>
+</section>
+
+<section id="original">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 05</span></header>
+<div class="kicker">04 &nbsp; / &nbsp; Results &nbsp; / &nbsp; Earlier planned tests</div>
+<h2>How much did the original models help?</h2>
+<h3>Was food-specific detail useful beyond personal scale?</h3>
+<p>The first plan projected all available source deviations onto the recipe means. Its gain <i>g</i> was the sum of inner products of means and deviations divided by the sum of squared means plus 100 (mg/dL)² per available sample. We predicted <span class="inline"><i>m</i> + <i>a g m</i> + <i>b</i> (<i>r</i> − <i>g m</i>)</span>. We fitted coefficients in [0, 1] to mean squared difference error plus 25 times the sum of squared free coefficients. Scale fixes <i>b</i> at zero. A single free coefficient with <i>a</i> = <i>b</i> reduces to λ.</p>
+<div class="tab"><div class="tablewrap" role="region" aria-label="Table 2" tabindex="0"><table id="fit">
+<caption><strong>Table 2.</strong> Internal evaluation in Wu. All errors are in mg/dL.</caption>
+<thead><tr><th scope="col">Predictor</th><th scope="col">Meal MAE</th><th scope="col">Difference MAE</th><th scope="col">Mean gap¹</th><th scope="col">Direction¹</th></tr></thead>
+<tbody>
+<!-- begin fit -->
+<tr><th scope="row">No difference</th><td data-label="Meal MAE">—</td><td data-label="Difference MAE">22.49</td><td data-label="Mean gap¹">16.20</td><td data-label="Direction¹">50.0%</td></tr>
+<tr><th scope="row">Recipe mean</th><td data-label="Meal MAE">18.12</td><td data-label="Difference MAE">20.52</td><td data-label="Mean gap¹">15.31</td><td data-label="Direction¹">59.0%</td></tr>
+<tr><th scope="row">Copy</th><td data-label="Meal MAE">17.59</td><td data-label="Difference MAE">24.76</td><td data-label="Mean gap¹">18.56</td><td data-label="Direction¹">53.6%</td></tr>
+<tr><th scope="row">Scale</th><td data-label="Meal MAE">17.52</td><td data-label="Difference MAE">20.54</td><td data-label="Mean gap¹">15.34</td><td data-label="Direction¹">59.0%</td></tr>
+<tr><th scope="row">Scale + detail</th><td data-label="Meal MAE">16.58</td><td data-label="Difference MAE">20.11</td><td data-label="Mean gap¹">14.91</td><td data-label="Direction¹">63.0%</td></tr>
+<tr><th scope="row">One weight</th><td data-label="Meal MAE">16.50</td><td data-label="Difference MAE">20.05</td><td data-label="Mean gap¹">14.87</td><td data-label="Direction¹">63.7%</td></tr>
+<!-- end fit -->
+</tbody></table></div>
+<p class="note">¹ Absolute error of the signed time-average difference, and agreement of its sign. A tie earns half credit. The no-difference comparator was specified only for differences.</p></div>
+<p>Adding detail to scale changed difference MAE by −0.43 mg/dL (95% limits −1.00 to +0.07). The simpler one-weight model had a lower point error. We refitted it on all Wu pairs before the dual-device test.</p>
+<h3>Did partial retention help across sensors?</h3>
+<div class="tab"><div class="tablewrap" role="region" aria-label="Table 3" tabindex="0"><table id="crossed">
+<caption><strong>Table 3.</strong> CGMacros. Each column averages the two directions of evaluation.</caption>
+<thead><tr><th scope="col">History rule</th><th scope="col">Meal, same</th><th scope="col">Meal, switch</th><th scope="col">Diff., same</th><th scope="col">Diff., switch</th></tr></thead>
+<tbody>
+<!-- begin crossed -->
+<tr><th scope="row">Zero</th><td data-label="Meal, same">46.98</td><td data-label="Meal, switch">46.98</td><td data-label="Diff., same">31.37</td><td data-label="Diff., switch">31.367</td></tr>
+<tr><th scope="row">Recipe mean</th><td data-label="Meal, same">37.87</td><td data-label="Meal, switch">37.87</td><td data-label="Diff., same">30.13</td><td data-label="Diff., switch">30.128</td></tr>
+<tr><th scope="row">Copy</th><td data-label="Meal, same">24.31</td><td data-label="Meal, switch">29.23</td><td data-label="Diff., same">34.85</td><td data-label="Diff., switch">35.987</td></tr>
+<tr><th scope="row">Retain 22.96%</th><td data-label="Meal, same">31.85</td><td data-label="Meal, switch">32.60</td><td data-label="Diff., same">29.74</td><td data-label="Diff., switch">30.125</td></tr>
+<tr><th scope="row">Two histories¹</th><td data-label="Meal, same">32.15</td><td data-label="Meal, switch">32.15</td><td data-label="Diff., same">29.85</td><td data-label="Diff., switch">29.849</td></tr>
+<!-- end crossed -->
+</tbody></table></div>
+<p class="note">¹ Average the two earlier CGM readings before applying the same 22.96% update. The assignment of directions then has no effect.</p></div>
+<p>On the planned switched difference, partial retention changed MAE by −0.003 mg/dL relative to recipe means (−1.14 to +1.16, 17/32 improved). Dropping each file in turn and rebuilding the food means gave −0.27 to +0.28. The point estimate was close to zero. The data do not establish equivalence.</p>
+<p class="note">All intervals on this page are descriptive percentile limits from 10,000 participant resamples with fitted predictions held fixed. See <a href="#reproduce">analysis history</a> for timing and prior access.</p>
+<footer><a href="#abstract">Comparing meal responses</a><span>21 December 2026 &nbsp; / &nbsp; 05 of 14</span></footer>
+</section>
+
+<section id="reversal">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 06</span></header>
+<div class="kicker">05 &nbsp; / &nbsp; Results &nbsp; / &nbsp; Copying observations</div>
+<h2>Where did the lower meal error come from?</h2>
+<p>Copying compared with recipe means gave a lower average meal error and a higher average difference error in every panel. This secondary pattern prompted the decomposition below. The rows reuse observations. In particular, rice comes from Wu and the two sensor rows use the same participants.</p>
+<div class="tab"><div class="tablewrap" role="region" aria-label="Table 4" tabindex="0"><table id="copyerrors">
+<caption><strong>Table 4.</strong> Copy minus recipe mean. The first two terms sum to the meal change before rounding.</caption>
+<thead><tr><th scope="col">Panel</th><th scope="col">ΔD / 2</th><th scope="col">ΔR</th><th scope="col">ΔL</th><th scope="col">L ↓</th><th scope="col">D ↑</th><th scope="col">Both</th></tr></thead>
+<tbody>
+<!-- begin copyerrors -->
+<tr><th scope="row">Wu</th><td data-label="ΔD / 2">+2.12</td><td data-label="ΔR">−2.66</td><td data-label="ΔL">−0.53</td><td data-label="L ↓">15</td><td data-label="D ↑">30</td><td data-label="Both">10 / 36</td></tr>
+<tr><th scope="row">Rice subset</th><td data-label="ΔD / 2">+3.85</td><td data-label="ΔR">−6.00</td><td data-label="ΔL">−2.16</td><td data-label="L ↓">9</td><td data-label="D ↑">14</td><td data-label="Both">8 / 16</td></tr>
+<tr><th scope="row">Hall</th><td data-label="ΔD / 2">+0.80</td><td data-label="ΔR">−1.26</td><td data-label="ΔL">−0.46</td><td data-label="L ↓">8</td><td data-label="D ↑">11</td><td data-label="Both">4 / 16</td></tr>
+<tr><th scope="row">CGMacros, same</th><td data-label="ΔD / 2">+2.36</td><td data-label="ΔR">−15.92</td><td data-label="ΔL">−13.56</td><td data-label="L ↓">26</td><td data-label="D ↑">21</td><td data-label="Both">15 / 32</td></tr>
+<tr><th scope="row">CGMacros, switched</th><td data-label="ΔD / 2">+2.93</td><td data-label="ΔR">−11.57</td><td data-label="ΔL">−8.64</td><td data-label="L ↓">21</td><td data-label="D ↑">20</td><td data-label="Both">9 / 32</td></tr>
+<!-- end copyerrors -->
+</tbody></table></div>
+<p class="note">Δ values are in mg/dL. Arrows count people in the indicated direction. The last column counts people with lower meal error and higher difference error.</p></div>
+<p>The switched case illustrates what the average conceals. Meal MAE fell in 21 people and difference MAE rose in 20. Only nine showed both, the minimum possible overlap in a group of 32. At group level, the 11.57 mg/dL fall in <i>R</i> more than offset the 2.93 increase in <i>D</i>/2.</p>
+<figure>
+<div class="plot" role="region" aria-label="Figure 2" tabindex="0">
+<svg class="wide" viewBox="0 0 642 267" role="img" aria-label="Copy minus mean. All meal changes are below zero and all difference changes are above zero. The reweighting ranges include both signs in some panels.">
+<!-- begin copyplot -->
+<text x="6.00" y="15.00" text-anchor="start" class="head">Evaluation</text>
+<text x="635.00" y="15.00" text-anchor="end" class="head">Change [95% limits]</text>
+<path class="grid" d="M182.09 26.00 L182.09 262.00"/>
+<text x="182.09" y="15.00" text-anchor="middle" class="tick">−20</text>
+<path class="grid" d="M219.80 26.00 L219.80 262.00"/>
+<text x="219.80" y="15.00" text-anchor="middle" class="tick">−15</text>
+<path class="grid" d="M257.51 26.00 L257.51 262.00"/>
+<text x="257.51" y="15.00" text-anchor="middle" class="tick">−10</text>
+<path class="grid" d="M295.23 26.00 L295.23 262.00"/>
+<text x="295.23" y="15.00" text-anchor="middle" class="tick">−5</text>
+<path class="mark" d="M332.94 26.00 L332.94 262.00"/>
+<text x="332.94" y="15.00" text-anchor="middle" class="head">0</text>
+<path class="grid" d="M370.66 26.00 L370.66 262.00"/>
+<text x="370.66" y="15.00" text-anchor="middle" class="tick">5</text>
+<path class="grid" d="M408.37 26.00 L408.37 262.00"/>
+<text x="408.37" y="15.00" text-anchor="middle" class="tick">10</text>
+<text x="5.00" y="56.00" text-anchor="start" class="label">Wu</text>
+<path class="bar" d="M299.99 44.00 L345.72 44.00"/>
+<circle cx="328.91" cy="44.00" r="4.5" class="teal"/>
+<text x="635.00" y="48.00" text-anchor="end" class="accent">−0.53   [−4.37, +1.69]</text>
+<path class="slope" d="M338.86 61.00 L380.16 61.00"/>
+<path d="M364.96 56.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="635.00" y="65.00" text-anchor="end" class="warm">+4.24   [+0.78, +6.26]</text>
+<path class="grid" d="M6.00 76.00 L635.00 76.00"/>
+<text x="5.00" y="104.00" text-anchor="start" class="label">Rice subset</text>
+<path class="bar" d="M262.40 92.00 L355.08 92.00"/>
+<circle cx="316.67" cy="92.00" r="4.5" class="teal"/>
+<text x="635.00" y="96.00" text-anchor="end" class="accent">−2.16   [−9.35, +2.94]</text>
+<path class="slope" d="M343.07 109.00 L428.48 109.00"/>
+<path d="M390.96 104.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="635.00" y="113.00" text-anchor="end" class="warm">+7.69   [+1.34, +12.67]</text>
+<path class="grid" d="M6.00 124.00 L635.00 124.00"/>
+<text x="5.00" y="152.00" text-anchor="start" class="label">Hall</text>
+<path class="bar" d="M295.33 140.00 L352.65 140.00"/>
+<circle cx="329.47" cy="140.00" r="4.5" class="teal"/>
+<text x="635.00" y="144.00" text-anchor="end" class="accent">−0.46   [−4.99, +2.61]</text>
+<path class="slope" d="M312.06 157.00 L366.71 157.00"/>
+<path d="M345.07 152.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="635.00" y="161.00" text-anchor="end" class="warm">+1.61   [−2.77, +4.48]</text>
+<path class="grid" d="M6.00 172.00 L635.00 172.00"/>
+<text x="5.00" y="200.00" text-anchor="start" class="label">CGMacros, same</text>
+<path class="bar" d="M168.86 188.00 L273.59 188.00"/>
+<circle cx="230.69" cy="188.00" r="4.5" class="teal"/>
+<text x="635.00" y="192.00" text-anchor="end" class="accent">−13.56   [−21.75, −7.87]</text>
+<path class="slope" d="M332.74 205.00 L398.86 205.00"/>
+<path d="M368.54 200.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="635.00" y="209.00" text-anchor="end" class="warm">+4.72   [−0.03, +8.74]</text>
+<path class="grid" d="M6.00 220.00 L635.00 220.00"/>
+<text x="5.00" y="248.00" text-anchor="start" class="head">CGMacros, switched</text>
+<path class="bar" d="M208.12 236.00 L308.93 236.00"/>
+<circle cx="267.80" cy="236.00" r="4.5" class="teal"/>
+<text x="635.00" y="240.00" text-anchor="end" class="accent">−8.64   [−16.55, −3.18]</text>
+<path class="slope" d="M342.02 253.00 L407.13 253.00"/>
+<path d="M377.14 248.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="635.00" y="257.00" text-anchor="end" class="warm">+5.86   [+1.20, +9.84]</text>
+<!-- end copyplot -->
+</svg>
+<svg class="narrow" viewBox="0 0 312 426" role="img" aria-label="Copy minus mean. All meal changes are below zero and all difference changes are above zero. The reweighting ranges include both signs in some panels.">
+<!-- begin m_copyplot -->
+<text x="307.00" y="15.00" text-anchor="end" class="head">Change [95% limits]</text>
+<text x="20.26" y="15.00" text-anchor="middle" class="tick">−20</text>
+<text x="92.83" y="15.00" text-anchor="middle" class="head">0</text>
+<text x="129.11" y="15.00" text-anchor="middle" class="tick">10</text>
+<text x="5.00" y="43.00" text-anchor="start" class="head">Wu</text>
+<path class="grid" d="M20.26 53.00 L20.26 94.00"/>
+<path class="grid" d="M38.40 53.00 L38.40 94.00"/>
+<path class="grid" d="M56.54 53.00 L56.54 94.00"/>
+<path class="grid" d="M74.69 53.00 L74.69 94.00"/>
+<path class="mark" d="M92.83 53.00 L92.83 94.00"/>
+<path class="grid" d="M110.97 53.00 L110.97 94.00"/>
+<path class="grid" d="M129.11 53.00 L129.11 94.00"/>
+<path class="bar" d="M76.97 65.00 L98.98 65.00"/>
+<circle cx="90.89" cy="65.00" r="4.5" class="teal"/>
+<text x="307.00" y="69.00" text-anchor="end" class="accent">−0.53   [−4.37, +1.69]</text>
+<path class="slope" d="M95.68 85.00 L115.54 85.00"/>
+<path d="M108.23 80.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="307.00" y="89.00" text-anchor="end" class="warm">+4.24   [+0.78, +6.26]</text>
+<path class="grid" d="M6.00 101.00 L307.00 101.00"/>
+<text x="5.00" y="124.00" text-anchor="start" class="head">Rice subset</text>
+<path class="grid" d="M20.26 134.00 L20.26 175.00"/>
+<path class="grid" d="M38.40 134.00 L38.40 175.00"/>
+<path class="grid" d="M56.54 134.00 L56.54 175.00"/>
+<path class="grid" d="M74.69 134.00 L74.69 175.00"/>
+<path class="mark" d="M92.83 134.00 L92.83 175.00"/>
+<path class="grid" d="M110.97 134.00 L110.97 175.00"/>
+<path class="grid" d="M129.11 134.00 L129.11 175.00"/>
+<path class="bar" d="M58.90 146.00 L103.48 146.00"/>
+<circle cx="85.00" cy="146.00" r="4.5" class="teal"/>
+<text x="307.00" y="150.00" text-anchor="end" class="accent">−2.16   [−9.35, +2.94]</text>
+<path class="slope" d="M97.70 166.00 L138.79 166.00"/>
+<path d="M120.74 161.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="307.00" y="170.00" text-anchor="end" class="warm">+7.69   [+1.34, +12.67]</text>
+<path class="grid" d="M6.00 182.00 L307.00 182.00"/>
+<text x="5.00" y="205.00" text-anchor="start" class="head">Hall</text>
+<path class="grid" d="M20.26 215.00 L20.26 256.00"/>
+<path class="grid" d="M38.40 215.00 L38.40 256.00"/>
+<path class="grid" d="M56.54 215.00 L56.54 256.00"/>
+<path class="grid" d="M74.69 215.00 L74.69 256.00"/>
+<path class="mark" d="M92.83 215.00 L92.83 256.00"/>
+<path class="grid" d="M110.97 215.00 L110.97 256.00"/>
+<path class="grid" d="M129.11 215.00 L129.11 256.00"/>
+<path class="bar" d="M74.74 227.00 L102.31 227.00"/>
+<circle cx="91.16" cy="227.00" r="4.5" class="teal"/>
+<text x="307.00" y="231.00" text-anchor="end" class="accent">−0.46   [−4.99, +2.61]</text>
+<path class="slope" d="M82.78 247.00 L109.07 247.00"/>
+<path d="M98.66 242.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="307.00" y="251.00" text-anchor="end" class="warm">+1.61   [−2.77, +4.48]</text>
+<path class="grid" d="M6.00 263.00 L307.00 263.00"/>
+<text x="5.00" y="286.00" text-anchor="start" class="head">CGMacros, same</text>
+<path class="grid" d="M20.26 296.00 L20.26 337.00"/>
+<path class="grid" d="M38.40 296.00 L38.40 337.00"/>
+<path class="grid" d="M56.54 296.00 L56.54 337.00"/>
+<path class="grid" d="M74.69 296.00 L74.69 337.00"/>
+<path class="mark" d="M92.83 296.00 L92.83 337.00"/>
+<path class="grid" d="M110.97 296.00 L110.97 337.00"/>
+<path class="grid" d="M129.11 296.00 L129.11 337.00"/>
+<path class="bar" d="M13.90 308.00 L64.27 308.00"/>
+<circle cx="43.64" cy="308.00" r="4.5" class="teal"/>
+<text x="307.00" y="312.00" text-anchor="end" class="accent">−13.56   [−21.75, −7.87]</text>
+<path class="slope" d="M92.73 328.00 L124.54 328.00"/>
+<path d="M109.95 323.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="307.00" y="332.00" text-anchor="end" class="warm">+4.72   [−0.03, +8.74]</text>
+<path class="grid" d="M6.00 344.00 L307.00 344.00"/>
+<text x="5.00" y="367.00" text-anchor="start" class="head">CGMacros, switched</text>
+<path class="grid" d="M20.26 377.00 L20.26 418.00"/>
+<path class="grid" d="M38.40 377.00 L38.40 418.00"/>
+<path class="grid" d="M56.54 377.00 L56.54 418.00"/>
+<path class="grid" d="M74.69 377.00 L74.69 418.00"/>
+<path class="mark" d="M92.83 377.00 L92.83 418.00"/>
+<path class="grid" d="M110.97 377.00 L110.97 418.00"/>
+<path class="grid" d="M129.11 377.00 L129.11 418.00"/>
+<path class="bar" d="M32.78 389.00 L81.28 389.00"/>
+<circle cx="61.49" cy="389.00" r="4.5" class="teal"/>
+<text x="307.00" y="393.00" text-anchor="end" class="accent">−8.64   [−16.55, −3.18]</text>
+<path class="slope" d="M97.19 409.00 L128.52 409.00"/>
+<path d="M114.09 404.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="307.00" y="413.00" text-anchor="end" class="warm">+5.86   [+1.20, +9.84]</text>
+<!-- end m_copyplot -->
+</svg></div>
+<figcaption><strong>Figure 2.</strong> Copy minus recipe mean in mg/dL for <span class="legend-a">● meals</span> and <span class="legend-b">◆ differences</span>. Each line spans the middle 95% of 10,000 draws that rebuilt the reference means. The points use uniform weights.</figcaption></figure>
+<p>For each draw, each source ID received a positive exponential weight with mean one. We used the same weights for scoring and for each recipe mean after excluding its recipient. This perturbation keeps a person’s repeated observations together. The Stanford meal changes and the Hall difference could change sign. These ranges describe sensitivity to the observed people and foods.</p>
+<footer><a href="#abstract">Comparing meal responses</a><span>21 December 2026 &nbsp; / &nbsp; 06 of 14</span></footer>
+</section>
+
+<section id="training">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 07</span></header>
+<div class="kicker">06 &nbsp; / &nbsp; Results &nbsp; / &nbsp; Post hoc analysis</div>
+<h2>Changing only the training objective</h2>
+<p>The full Wu fit retained <strong>50.88%</strong> of each source deviation when trained on <i>L</i> and <strong>23.16%</strong> when trained on <i>D</i>. Internal fits ranged from 46.89 to 52.46% and 19.77 to 25.20%, respectively. We fixed the full weights before transferring them. We had seen earlier results from the evaluation studies.</p>
+<div class="tab"><div class="tablewrap" role="region" aria-label="Table 5" tabindex="0"><table id="objectives">
+<caption><strong>Table 5.</strong> MAE in mg/dL. Each column specifies the test endpoint and the loss used for fitting.</caption>
+<thead><tr><th scope="col">Panel</th><th scope="col">Meal · L</th><th scope="col">Meal · D</th><th scope="col">Diff. · L</th><th scope="col">Diff. · D</th><th scope="col">Both</th></tr></thead>
+<tbody>
+<!-- begin objectives -->
+<tr><th scope="row">Wu</th><td data-label="Meal · L">15.57</td><td data-label="Meal · D">16.46</td><td data-label="Diff. · L">20.72</td><td data-label="Diff. · D">20.04</td><td data-label="Both">11 / 36</td></tr>
+<tr><th scope="row">Rice subset</th><td data-label="Meal · L">17.61</td><td data-label="Meal · D">19.10</td><td data-label="Diff. · L">21.63</td><td data-label="Diff. · D">19.94</td><td data-label="Both">7 / 16</td></tr>
+<tr><th scope="row">Hall</th><td data-label="Meal · L">15.03</td><td data-label="Meal · D">15.87</td><td data-label="Diff. · L">19.37</td><td data-label="Diff. · D">20.12</td><td data-label="Both">3 / 16</td></tr>
+<tr><th scope="row">CGMacros, same</th><td data-label="Meal · L">26.39</td><td data-label="Meal · D">31.80</td><td data-label="Diff. · L">30.46</td><td data-label="Diff. · D">29.74</td><td data-label="Both">12 / 32</td></tr>
+<tr><th scope="row">CGMacros, switched</th><td data-label="Meal · L">28.59</td><td data-label="Meal · D">32.56</td><td data-label="Diff. · L">31.27</td><td data-label="Diff. · D">30.13</td><td data-label="Both">11 / 32</td></tr>
+<!-- end objectives -->
+</tbody></table></div>
+<p class="note">The last column counts people with lower meal error and higher difference error under the L fit relative to the D fit.</p></div>
+<figure>
+<div class="plot" role="region" aria-label="Figure 3" tabindex="0">
+<svg class="wide" viewBox="0 0 642 267" role="img" aria-label="Changes in MAE under training for meal responses relative to differences. The meal change favors meal training in every panel. The Hall difference also favors meal training.">
+<!-- begin objectiveplot -->
+<text x="6.00" y="15.00" text-anchor="start" class="head">Evaluation</text>
+<text x="635.00" y="15.00" text-anchor="end" class="head">Change [95% limits]</text>
+<path class="grid" d="M167.00 26.00 L167.00 262.00"/>
+<text x="167.00" y="15.00" text-anchor="middle" class="tick">−8</text>
+<path class="grid" d="M211.00 26.00 L211.00 262.00"/>
+<text x="211.00" y="15.00" text-anchor="middle" class="tick">−6</text>
+<path class="grid" d="M255.00 26.00 L255.00 262.00"/>
+<text x="255.00" y="15.00" text-anchor="middle" class="tick">−4</text>
+<path class="grid" d="M299.00 26.00 L299.00 262.00"/>
+<text x="299.00" y="15.00" text-anchor="middle" class="tick">−2</text>
+<path class="mark" d="M343.00 26.00 L343.00 262.00"/>
+<text x="343.00" y="15.00" text-anchor="middle" class="head">0</text>
+<path class="grid" d="M387.00 26.00 L387.00 262.00"/>
+<text x="387.00" y="15.00" text-anchor="middle" class="tick">2</text>
+<path class="grid" d="M431.00 26.00 L431.00 262.00"/>
+<text x="431.00" y="15.00" text-anchor="middle" class="tick">4</text>
+<text x="5.00" y="56.00" text-anchor="start" class="label">Wu</text>
+<path class="bar" d="M303.91 44.00 L340.45 44.00"/>
+<circle cx="323.60" cy="44.00" r="4.5" class="teal"/>
+<text x="635.00" y="48.00" text-anchor="end" class="accent">−0.88   [−1.78, −0.12]</text>
+<path class="slope" d="M339.75 61.00 L374.38 61.00"/>
+<path d="M357.95 56.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="635.00" y="65.00" text-anchor="end" class="warm">+0.68   [−0.15, +1.43]</text>
+<path class="grid" d="M6.00 76.00 L635.00 76.00"/>
+<text x="5.00" y="104.00" text-anchor="start" class="label">Rice subset</text>
+<path class="bar" d="M263.19 92.00 L352.26 92.00"/>
+<circle cx="310.14" cy="92.00" r="4.5" class="teal"/>
+<text x="635.00" y="96.00" text-anchor="end" class="accent">−1.49   [−3.63, +0.42]</text>
+<path class="slope" d="M345.62 109.00 L413.67 109.00"/>
+<path d="M380.17 104.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="635.00" y="113.00" text-anchor="end" class="warm">+1.69   [+0.12, +3.21]</text>
+<path class="grid" d="M6.00 124.00 L635.00 124.00"/>
+<text x="5.00" y="152.00" text-anchor="start" class="label">Hall</text>
+<path class="bar" d="M293.00 140.00 L354.05 140.00"/>
+<circle cx="324.54" cy="140.00" r="4.5" class="teal"/>
+<text x="635.00" y="144.00" text-anchor="end" class="accent">−0.84   [−2.27, +0.50]</text>
+<path class="slope" d="M285.76 157.00 L358.13 157.00"/>
+<path d="M326.50 152.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="635.00" y="161.00" text-anchor="end" class="warm">−0.75   [−2.60, +0.69]</text>
+<path class="grid" d="M6.00 172.00 L635.00 172.00"/>
+<text x="5.00" y="200.00" text-anchor="start" class="label">CGMacros, same</text>
+<path class="bar" d="M180.98 188.00 L264.52 188.00"/>
+<circle cx="223.99" cy="188.00" r="4.5" class="teal"/>
+<text x="635.00" y="192.00" text-anchor="end" class="accent">−5.41   [−7.36, −3.57]</text>
+<path class="slope" d="M329.11 205.00 L391.54 205.00"/>
+<path d="M358.80 200.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="635.00" y="209.00" text-anchor="end" class="warm">+0.72   [−0.63, +2.21]</text>
+<path class="grid" d="M6.00 220.00 L635.00 220.00"/>
+<text x="5.00" y="248.00" text-anchor="start" class="head">CGMacros, switched</text>
+<path class="bar" d="M211.27 236.00 L296.82 236.00"/>
+<circle cx="255.59" cy="236.00" r="4.5" class="teal"/>
+<text x="635.00" y="240.00" text-anchor="end" class="accent">−3.97   [−5.99, −2.10]</text>
+<path class="slope" d="M338.25 253.00 L401.02 253.00"/>
+<path d="M368.11 248.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="635.00" y="257.00" text-anchor="end" class="warm">+1.14   [−0.22, +2.64]</text>
+<!-- end objectiveplot -->
+</svg>
+<svg class="narrow" viewBox="0 0 312 426" role="img" aria-label="Changes in MAE under training for meal responses relative to differences. The meal change favors meal training in every panel. The Hall difference also favors meal training.">
+<!-- begin m_objectiveplot -->
+<text x="307.00" y="15.00" text-anchor="end" class="head">Change [95% limits]</text>
+<text x="13.00" y="15.00" text-anchor="middle" class="tick">−8</text>
+<text x="55.33" y="15.00" text-anchor="middle" class="tick">−4</text>
+<text x="97.67" y="15.00" text-anchor="middle" class="head">0</text>
+<text x="140.00" y="15.00" text-anchor="middle" class="tick">4</text>
+<text x="5.00" y="43.00" text-anchor="start" class="head">Wu</text>
+<path class="grid" d="M13.00 53.00 L13.00 94.00"/>
+<path class="grid" d="M34.17 53.00 L34.17 94.00"/>
+<path class="grid" d="M55.33 53.00 L55.33 94.00"/>
+<path class="grid" d="M76.50 53.00 L76.50 94.00"/>
+<path class="mark" d="M97.67 53.00 L97.67 94.00"/>
+<path class="grid" d="M118.83 53.00 L118.83 94.00"/>
+<path class="grid" d="M140.00 53.00 L140.00 94.00"/>
+<path class="bar" d="M78.86 65.00 L96.44 65.00"/>
+<circle cx="88.33" cy="65.00" r="4.5" class="teal"/>
+<text x="307.00" y="69.00" text-anchor="end" class="accent">−0.88   [−1.78, −0.12]</text>
+<path class="slope" d="M96.10 85.00 L112.76 85.00"/>
+<path d="M104.86 80.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="307.00" y="89.00" text-anchor="end" class="warm">+0.68   [−0.15, +1.43]</text>
+<path class="grid" d="M6.00 101.00 L307.00 101.00"/>
+<text x="5.00" y="124.00" text-anchor="start" class="head">Rice subset</text>
+<path class="grid" d="M13.00 134.00 L13.00 175.00"/>
+<path class="grid" d="M34.17 134.00 L34.17 175.00"/>
+<path class="grid" d="M55.33 134.00 L55.33 175.00"/>
+<path class="grid" d="M76.50 134.00 L76.50 175.00"/>
+<path class="mark" d="M97.67 134.00 L97.67 175.00"/>
+<path class="grid" d="M118.83 134.00 L118.83 175.00"/>
+<path class="grid" d="M140.00 134.00 L140.00 175.00"/>
+<path class="bar" d="M59.27 146.00 L102.12 146.00"/>
+<circle cx="81.86" cy="146.00" r="4.5" class="teal"/>
+<text x="307.00" y="150.00" text-anchor="end" class="accent">−1.49   [−3.63, +0.42]</text>
+<path class="slope" d="M98.93 166.00 L131.66 166.00"/>
+<path d="M115.55 161.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="307.00" y="170.00" text-anchor="end" class="warm">+1.69   [+0.12, +3.21]</text>
+<path class="grid" d="M6.00 182.00 L307.00 182.00"/>
+<text x="5.00" y="205.00" text-anchor="start" class="head">Hall</text>
+<path class="grid" d="M13.00 215.00 L13.00 256.00"/>
+<path class="grid" d="M34.17 215.00 L34.17 256.00"/>
+<path class="grid" d="M55.33 215.00 L55.33 256.00"/>
+<path class="grid" d="M76.50 215.00 L76.50 256.00"/>
+<path class="mark" d="M97.67 215.00 L97.67 256.00"/>
+<path class="grid" d="M118.83 215.00 L118.83 256.00"/>
+<path class="grid" d="M140.00 215.00 L140.00 256.00"/>
+<path class="bar" d="M73.61 227.00 L102.98 227.00"/>
+<circle cx="88.79" cy="227.00" r="4.5" class="teal"/>
+<text x="307.00" y="231.00" text-anchor="end" class="accent">−0.84   [−2.27, +0.50]</text>
+<path class="slope" d="M70.13 247.00 L104.94 247.00"/>
+<path d="M89.73 242.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="307.00" y="251.00" text-anchor="end" class="warm">−0.75   [−2.60, +0.69]</text>
+<path class="grid" d="M6.00 263.00 L307.00 263.00"/>
+<text x="5.00" y="286.00" text-anchor="start" class="head">CGMacros, same</text>
+<path class="grid" d="M13.00 296.00 L13.00 337.00"/>
+<path class="grid" d="M34.17 296.00 L34.17 337.00"/>
+<path class="grid" d="M55.33 296.00 L55.33 337.00"/>
+<path class="grid" d="M76.50 296.00 L76.50 337.00"/>
+<path class="mark" d="M97.67 296.00 L97.67 337.00"/>
+<path class="grid" d="M118.83 296.00 L118.83 337.00"/>
+<path class="grid" d="M140.00 296.00 L140.00 337.00"/>
+<path class="bar" d="M19.73 308.00 L59.91 308.00"/>
+<circle cx="40.42" cy="308.00" r="4.5" class="teal"/>
+<text x="307.00" y="312.00" text-anchor="end" class="accent">−5.41   [−7.36, −3.57]</text>
+<path class="slope" d="M90.99 328.00 L121.02 328.00"/>
+<path d="M105.27 323.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="307.00" y="332.00" text-anchor="end" class="warm">+0.72   [−0.63, +2.21]</text>
+<path class="grid" d="M6.00 344.00 L307.00 344.00"/>
+<text x="5.00" y="367.00" text-anchor="start" class="head">CGMacros, switched</text>
+<path class="grid" d="M13.00 377.00 L13.00 418.00"/>
+<path class="grid" d="M34.17 377.00 L34.17 418.00"/>
+<path class="grid" d="M55.33 377.00 L55.33 418.00"/>
+<path class="grid" d="M76.50 377.00 L76.50 418.00"/>
+<path class="mark" d="M97.67 377.00 L97.67 418.00"/>
+<path class="grid" d="M118.83 377.00 L118.83 418.00"/>
+<path class="grid" d="M140.00 377.00 L140.00 418.00"/>
+<path class="bar" d="M34.29 389.00 L75.45 389.00"/>
+<circle cx="55.62" cy="389.00" r="4.5" class="teal"/>
+<text x="307.00" y="393.00" text-anchor="end" class="accent">−3.97   [−5.99, −2.10]</text>
+<path class="slope" d="M95.38 409.00 L125.58 409.00"/>
+<path d="M109.74 404.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="307.00" y="413.00" text-anchor="end" class="warm">+1.14   [−0.22, +2.64]</text>
+<!-- end m_objectiveplot -->
+</svg></div>
+<figcaption><strong>Figure 3.</strong> Meal-trained minus difference-trained MAE in mg/dL for <span class="legend-a">● meals</span> and <span class="legend-b">◆ differences</span>. Limits resample people with both forecasts fixed. The two CGMacros rows differ only in which later device supplies the score.</figcaption></figure>
+<p>The switched difference change was +1.14 mg/dL (−0.22 to +2.64). Leaving out one Wu training ID at a time gave +0.91 to +1.22. Dropping one CGMacros file and rebuilding recipe means gave +0.84 to +1.45. A one-person deletion changes the sample less than a full resampling.</p>
+<p>Meal training improved both average errors in Hall. Across sensors, difference training gave almost the same error as the fixed group mean (change +0.001 mg/dL, −1.13 to +1.20). A point advantage over another trained rule can coexist with negligible gain over the group reference.</p>
+<footer><a href="#abstract">Comparing meal responses</a><span>21 December 2026 &nbsp; / &nbsp; 07 of 14</span></footer>
+</section>
+
+<section id="devices">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 08</span></header>
+<div class="kicker">07 &nbsp; / &nbsp; Results &nbsp; / &nbsp; Measurement disagreement</div>
+<h2>What switching devices measures</h2>
+<p>Across the same later breakfasts, the devices differed by 18.29 mg/dL in a single response and 19.56 mg/dL in a contrast on average. They gave opposite signs for the time-averaged contrast in <strong>17 of 90</strong> pairs. With equal person weights this was 18.2%. No pair had an exact tie.</p>
+<h3>A numerical reason why a switch can look small</h3>
+<p>For one time and one endpoint, place the predictions from the two devices’ histories on a line. Place the paired later readings on the same scale. Let <i>p</i><sub>1</sub>, <i>p</i><sub>2</sub> denote predictions and <i>y</i><sub>1</sub>, <i>y</i><sub>2</sub> readings. The change in mean absolute error upon exchanging the readings is</p>
+<div class="formula"><span>½ (|<i>p</i><sub>1</sub> − <i>y</i><sub>2</sub>| + |<i>p</i><sub>2</sub> − <i>y</i><sub>1</sub>|</span> <span>− |<i>p</i><sub>1</sub> − <i>y</i><sub>1</sub>| − |<i>p</i><sub>2</sub> − <i>y</i><sub>2</sub>|).</span></div>
+<p>Every absolute distance is the integral of the indicator of the segment between its endpoints. In the signed sum above, intervals outside the overlap cancel. Inside, the two differences contribute the same sign. The answer is the overlap length, positive for matching device order and negative for opposite order.</p>
+<figure>
+<div class="plot" role="region" aria-label="Figure 4" tabindex="0">
+<svg class="wide" viewBox="0 0 642 196" role="img" aria-label="Fixed predictions zero and three. Observations four and five give zero switch cost. One and two give plus one. Two and one give minus one.">
+<!-- begin switchplot -->
+<text x="5.00" y="15.00" text-anchor="start" class="head">Observation order</text>
+<text x="474.00" y="15.00" text-anchor="end" class="head">Same</text>
+<text x="555.00" y="15.00" text-anchor="end" class="head">Switch</text>
+<text x="634.00" y="15.00" text-anchor="end" class="head">Δ MAE</text>
+<path class="grid" d="M159.00 24.00 L159.00 187.00"/>
+<text x="159.00" y="15.00" text-anchor="middle" class="tick">0</text>
+<path class="grid" d="M209.00 24.00 L209.00 187.00"/>
+<text x="209.00" y="15.00" text-anchor="middle" class="tick">1</text>
+<path class="grid" d="M259.00 24.00 L259.00 187.00"/>
+<text x="259.00" y="15.00" text-anchor="middle" class="tick">2</text>
+<path class="grid" d="M309.00 24.00 L309.00 187.00"/>
+<text x="309.00" y="15.00" text-anchor="middle" class="tick">3</text>
+<path class="grid" d="M359.00 24.00 L359.00 187.00"/>
+<text x="359.00" y="15.00" text-anchor="middle" class="tick">4</text>
+<path class="grid" d="M409.00 24.00 L409.00 187.00"/>
+<text x="409.00" y="15.00" text-anchor="middle" class="tick">5</text>
+<text x="5.00" y="54.00" text-anchor="start" class="head">No overlap</text>
+<path class="bar" d="M159.00 41.00 L309.00 41.00"/>
+<circle cx="159.00" cy="41.00" r="4.5" class="teal"/>
+<path d="M309.00 36.00 l5 5 -5 5 -5 -5 z" class="teal"/>
+<path class="slope" d="M359.00 61.00 L409.00 61.00"/>
+<circle cx="359.00" cy="61.00" r="4.5" class="rust"/>
+<path d="M409.00 56.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="474.00" y="54.00" text-anchor="end" class="label">3.0</text>
+<text x="555.00" y="54.00" text-anchor="end" class="label">3.0</text>
+<text x="634.00" y="54.00" text-anchor="end" class="accent">0.0</text>
+<text x="5.00" y="111.00" text-anchor="start" class="head">Same order</text>
+<path class="bar" d="M159.00 98.00 L309.00 98.00"/>
+<circle cx="159.00" cy="98.00" r="4.5" class="teal"/>
+<path d="M309.00 93.00 l5 5 -5 5 -5 -5 z" class="teal"/>
+<path class="slope" d="M209.00 118.00 L259.00 118.00"/>
+<circle cx="209.00" cy="118.00" r="4.5" class="rust"/>
+<path d="M259.00 113.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="474.00" y="111.00" text-anchor="end" class="label">1.0</text>
+<text x="555.00" y="111.00" text-anchor="end" class="label">2.0</text>
+<text x="634.00" y="111.00" text-anchor="end" class="warm">+1.0</text>
+<text x="5.00" y="168.00" text-anchor="start" class="head">Reversed</text>
+<path class="bar" d="M159.00 155.00 L309.00 155.00"/>
+<circle cx="159.00" cy="155.00" r="4.5" class="teal"/>
+<path d="M309.00 150.00 l5 5 -5 5 -5 -5 z" class="teal"/>
+<path class="slope" d="M259.00 175.00 L209.00 175.00"/>
+<circle cx="259.00" cy="175.00" r="4.5" class="rust"/>
+<path d="M209.00 170.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="474.00" y="168.00" text-anchor="end" class="label">2.0</text>
+<text x="555.00" y="168.00" text-anchor="end" class="label">1.0</text>
+<text x="634.00" y="168.00" text-anchor="end" class="accent">−1.0</text>
+<!-- end switchplot -->
+</svg>
+<svg class="narrow" viewBox="0 0 312 251" role="img" aria-label="Fixed predictions zero and three. Observations four and five give zero switch cost. One and two give plus one. Two and one give minus one.">
+<!-- begin m_switchplot -->
+<text x="14.00" y="15.00" text-anchor="middle" class="tick">0</text>
+<text x="70.00" y="15.00" text-anchor="middle" class="tick">1</text>
+<text x="126.00" y="15.00" text-anchor="middle" class="tick">2</text>
+<text x="182.00" y="15.00" text-anchor="middle" class="tick">3</text>
+<text x="238.00" y="15.00" text-anchor="middle" class="tick">4</text>
+<text x="294.00" y="15.00" text-anchor="middle" class="tick">5</text>
+<path class="grid" d="M14.00 26.00 L14.00 67.00"/>
+<path class="grid" d="M70.00 26.00 L70.00 67.00"/>
+<path class="grid" d="M126.00 26.00 L126.00 67.00"/>
+<path class="grid" d="M182.00 26.00 L182.00 67.00"/>
+<path class="grid" d="M238.00 26.00 L238.00 67.00"/>
+<path class="grid" d="M294.00 26.00 L294.00 67.00"/>
+<text x="5.00" y="85.00" text-anchor="start" class="head">No overlap</text>
+<path class="bar" d="M14.00 36.00 L182.00 36.00"/>
+<circle cx="14.00" cy="36.00" r="4.5" class="teal"/>
+<path d="M182.00 31.00 l5 5 -5 5 -5 -5 z" class="teal"/>
+<path class="slope" d="M238.00 56.00 L294.00 56.00"/>
+<circle cx="238.00" cy="56.00" r="4.5" class="rust"/>
+<path d="M294.00 51.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="164.00" y="85.00" text-anchor="end" class="label">Same 3.0</text>
+<text x="241.00" y="85.00" text-anchor="end" class="label">Switch 3.0</text>
+<text x="308.00" y="85.00" text-anchor="end" class="accent">Δ 0.0</text>
+<path class="grid" d="M14.00 104.00 L14.00 145.00"/>
+<path class="grid" d="M70.00 104.00 L70.00 145.00"/>
+<path class="grid" d="M126.00 104.00 L126.00 145.00"/>
+<path class="grid" d="M182.00 104.00 L182.00 145.00"/>
+<path class="grid" d="M238.00 104.00 L238.00 145.00"/>
+<path class="grid" d="M294.00 104.00 L294.00 145.00"/>
+<text x="5.00" y="163.00" text-anchor="start" class="head">Same order</text>
+<path class="bar" d="M14.00 114.00 L182.00 114.00"/>
+<circle cx="14.00" cy="114.00" r="4.5" class="teal"/>
+<path d="M182.00 109.00 l5 5 -5 5 -5 -5 z" class="teal"/>
+<path class="slope" d="M70.00 134.00 L126.00 134.00"/>
+<circle cx="70.00" cy="134.00" r="4.5" class="rust"/>
+<path d="M126.00 129.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="164.00" y="163.00" text-anchor="end" class="label">Same 1.0</text>
+<text x="241.00" y="163.00" text-anchor="end" class="label">Switch 2.0</text>
+<text x="308.00" y="163.00" text-anchor="end" class="warm">Δ +1.0</text>
+<path class="grid" d="M14.00 182.00 L14.00 223.00"/>
+<path class="grid" d="M70.00 182.00 L70.00 223.00"/>
+<path class="grid" d="M126.00 182.00 L126.00 223.00"/>
+<path class="grid" d="M182.00 182.00 L182.00 223.00"/>
+<path class="grid" d="M238.00 182.00 L238.00 223.00"/>
+<path class="grid" d="M294.00 182.00 L294.00 223.00"/>
+<text x="5.00" y="241.00" text-anchor="start" class="head">Reversed</text>
+<path class="bar" d="M14.00 192.00 L182.00 192.00"/>
+<circle cx="14.00" cy="192.00" r="4.5" class="teal"/>
+<path d="M182.00 187.00 l5 5 -5 5 -5 -5 z" class="teal"/>
+<path class="slope" d="M126.00 212.00 L70.00 212.00"/>
+<circle cx="126.00" cy="212.00" r="4.5" class="rust"/>
+<path d="M70.00 207.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="164.00" y="241.00" text-anchor="end" class="label">Same 2.0</text>
+<text x="241.00" y="241.00" text-anchor="end" class="label">Switch 1.0</text>
+<text x="308.00" y="241.00" text-anchor="end" class="accent">Δ −1.0</text>
+<!-- end m_switchplot -->
+</svg></div>
+<figcaption><strong>Figure 4.</strong> Invented <span class="legend-a">predictions</span> and <span class="legend-b">observations</span> in mg/dL. Circles and diamonds label the two devices. A switch crosses the assignments. In the last two rows, the overlap has length one.</figcaption></figure>
+<p>For Copy, the two predicted contrasts were 19.50 mg/dL apart on average. The segments overlapped with positive length in 39.5% of weighted samples. Increases contributed 2.69 and reductions 1.55 mg/dL, leaving a net switch cost of 1.14. For 22.96% retention the spread was 4.48 and the cost 0.38.</p>
+<p>For squared loss the analogous switch cost is exactly <span class="inline">(<i>p</i><sub>1</sub> − <i>p</i><sub>2</sub>)(<i>y</i><sub>1</sub> − <i>y</i><sub>2</sub>)</span>. With a shared recipe mean it scales linearly with retention. Neither cost establishes which sensor was closer to blood glucose.</p>
+<footer><a href="#abstract">Comparing meal responses</a><span>21 December 2026 &nbsp; / &nbsp; 08 of 14</span></footer>
+</section>
+
+<section id="portability">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 09</span></header>
+<div class="kicker">08 &nbsp; / &nbsp; Results &nbsp; / &nbsp; Limits of transfer</div>
+<h2>Does the same adjustment travel to lunch?</h2>
+<p>After seeing the breakfast results, we planned a test of a shared update. Across a person’s source foods, let <i>u</i> be the average deviation from their respective recipe means. On Wu we hid both members of each pair, used the remaining source foods to estimate <i>u</i> and fitted a single multiplier to predict the two hidden target deviations. With squared loss, equal weights per person, penalty 25 and a [0, 1] bound, the estimate was 0.5584.</p>
+<div class="formula"><span>Repeat &nbsp; <i>m</i> + 0.5584 <i>u</i> + 0.2296 (<i>r</i> − <i>u</i>)</span><br><span>New food &nbsp; <i>m</i> + 0.5584 <i>u</i></span></div>
+<p>For a repeat the difference between foods retains the earlier 22.96% rule. For new foods the shared change cancels entirely. CGMacros analyses also suggest that associations can vary across meal contexts.<sup><a href="#ref17" aria-label="Reference 17">17</a></sup> We asked about the <em>meal</em> error when the time and food both change.</p>
+<div class="tab"><div class="tablewrap" role="region" aria-label="Table 6" tabindex="0"><table id="transfer">
+<caption><strong>Table 6.</strong> Single-meal error after four earlier breakfasts. Unless specified, the scoring sensor changes.</caption>
+<thead><tr><th scope="col">CGMacros</th><th scope="col">People</th><th scope="col">Reference</th><th scope="col">Updated</th><th scope="col">Change</th><th scope="col">95% limits</th></tr></thead>
+<tbody>
+<!-- begin transfer -->
+<tr><th scope="row">Same recipes¹</th><td data-label="People">27</td><td data-label="Reference">33.85</td><td data-label="Updated">28.54</td><td data-label="Change">−5.31</td><td data-label="95% limits">[−7.58, −3.31]</td></tr>
+<tr><th scope="row">Same, one device¹</th><td data-label="People">27</td><td data-label="Reference">33.20</td><td data-label="Updated">26.61</td><td data-label="Change">−6.59</td><td data-label="95% limits">[−8.82, −4.69]</td></tr>
+<tr><th scope="row">New lunches</th><td data-label="People">21</td><td data-label="Reference">25.04</td><td data-label="Updated">30.81</td><td data-label="Change">+5.78</td><td data-label="95% limits">[+1.95, +9.55]</td></tr>
+<tr><th scope="row">New, one device</th><td data-label="People">21</td><td data-label="Reference">25.04</td><td data-label="Updated">29.28</td><td data-label="Change">+4.25</td><td data-label="95% limits">[+0.59, +7.91]</td></tr>
+<tr><th scope="row">Earlier baseline</th><td data-label="People">21</td><td data-label="Reference">27.65</td><td data-label="Updated">34.51</td><td data-label="Change">+6.86</td><td data-label="95% limits">[+2.55, +10.96]</td></tr>
+<tr><th scope="row">Restricted means²</th><td data-label="People">21</td><td data-label="Reference">25.28</td><td data-label="Updated">31.20</td><td data-label="Change">+5.91</td><td data-label="95% limits">[+2.53, +9.10]</td></tr>
+<!-- end transfer -->
+</tbody></table></div>
+<p class="note">¹ Four repeated shakes, scored against a 22.96% recipe-specific update. The other rows test new lunches against site means. ² Remove earlier development participants from recipe means as well as from scoring.</p></div>
+<p>Of 415 lunches, 405 matched one of ten fixed nutrient tuples. A unique occurrence, explicit complete consumption and the same timing, isolation and completeness criteria as breakfast yielded 240 reference meals. At least five other people had to supply the reference. Of 31 people with all four first breakfasts, 27 supplied at least two lunches starting at least 12 h after the last of those breakfast starts.</p>
+<p>The planned lunch test excluded people used in earlier development. Of 21 remaining people with 72 lunches, three improved. The separate repeat test used all 27 complete breakfast sets regardless of lunch status. Twenty-two improved across sensors. The controls and eligible groups differ. This does not isolate a time-of-day effect. The earlier baseline in Table 6 uses −30, −25 and −20 min.</p>
+<footer><a href="#abstract">Comparing meal responses</a><span>21 December 2026 &nbsp; / &nbsp; 09 of 14</span></footer>
+</section>
+
+<section id="discussion">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 10</span></header>
+<div class="kicker">09 &nbsp; / &nbsp; Discussion &nbsp; / &nbsp; Unfamiliar actions</div>
+<h2>How far can the model generalize?</h2>
+<p>A comparison between familiar foods has two sources of information that a new action may lack. A peer may have eaten the same food. The person may also remember a prior exposure. These follow-up tests remove one or both sources.</p>
+<h3>Exclude both foods</h3>
+<p>Using the same 278 Wu pairs we trained a separate model on nutrients. Each input passed through three delayed responses peaking at 20, 50 and 105 min. A regularized linear fit targeted individual glucose changes. We excluded the test person and used either all recipes or only the five remaining after removing both target foods.</p>
+<p>Adding fat, protein, fiber and sugar information to available carbohydrate changed difference MAE by −1.43 mg/dL (−2.34 to −0.53) when both foods were familiar. With both foods held out the change was +0.41 (−0.24 to +1.10). Nutrient values can identify recipes when there are only seven. Food diversity and training volume change together.</p>
+<h3>Use earlier meals from a daily log</h3>
+<p>In Brno and Duke,<sup><a href="#ref18" aria-label="Reference 18">18</a>,<a href="#ref19" aria-label="Reference 19">19</a></sup> we used an existing nutrient fit with carbohydrate, fat, protein and fiber. In Brno, fiber was unavailable and treated as zero. A regularized update learned a scale and coefficient changes from three prior isolated meals. The same state predicted the fourth and fifth meals from their nutrient inputs. We evaluated their difference at 60 and 120 min. These are distinct samples and endpoints from the repeat panels.</p>
+<div class="tab"><div class="tablewrap" role="region" aria-label="Table 7" tabindex="0"><table id="logs">
+<caption><strong>Table 7.</strong> MAE for meal 5 minus meal 4, equal weight per recipient.</caption>
+<thead><tr><th scope="col">Source</th><th scope="col">People</th><th scope="col">Zero</th><th scope="col">Prior</th><th scope="col">Other</th><th scope="col">Own</th><th scope="col">Shared</th></tr></thead>
+<tbody>
+<!-- begin logs -->
+<tr><th scope="row">Brno</th><td data-label="People">51</td><td data-label="Zero">19.73</td><td data-label="Prior">25.84</td><td data-label="Other">21.92</td><td data-label="Own">20.10</td><td data-label="Shared">25.84</td></tr>
+<tr><th scope="row">Duke</th><td data-label="People">9</td><td data-label="Zero">24.56</td><td data-label="Prior">27.43</td><td data-label="Other">26.26</td><td data-label="Own">24.29</td><td data-label="Shared">27.43</td></tr>
+<!-- end logs -->
+</tbody></table></div>
+<p class="note">Other averages update losses over the other people’s histories. Own uses the recipient’s history. A shared additive update cancels, leaving the prior difference. Repeated recordings are averaged within person.</p></div>
+<p>In Brno, own minus other was −1.82 mg/dL (−3.12 to −0.69). Predicting zero difference had slightly lower average error than using the recipient’s history. In Duke, own minus other was −1.97 (−7.03 to +1.46). In these logs we know which meals were recorded. We cannot verify that a plan was known beforehand. Requiring complete and isolated target windows also conditions on later events.</p>
+<aside><strong>Practical consequence.</strong> Test a new person, a new action, a different device and a different site separately. Specify whether the task is to forecast either outcome or to compare them.</aside>
+<footer><a href="#abstract">Comparing meal responses</a><span>21 December 2026 &nbsp; / &nbsp; 10 of 14</span></footer>
+</section>
+
+<section id="limits">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 11</span></header>
+<div class="kicker">10 &nbsp; / &nbsp; Discussion &nbsp; / &nbsp; Interpretation</div>
+<h2>What the results support</h2>
+<p>The clearest reversal arose from copying complete prior observations. In the switched CGMacros test this reduced the portion of absolute loss common to both meals more than it increased half the difference error. Only a minority of people showed both changes individually. The exact decomposition separates these observations without assigning them to biology or noise.</p>
+<h3>What the weight does and does not measure</h3>
+<p>The fitted retention depends on which error we minimize. A person with uniformly large glucose responses can benefit from a common correction that contributes nothing to ordering their choices. Conversely, a fluctuation specific to one measured challenge can affect every comparison involving that meal. The fitted weight is a property of the prediction problem. It is not a measurement of reproducibility, insulin sensitivity or the fraction of an effect caused by food.</p>
+<p>The lower weight from training on differences did not establish a benefit over the group mean across devices. Hall favored the higher weight on average. The data provide no universal setting for a personal predictor. The eight-sample average also gives a different target from integrated area, maximum excursion or a threshold crossing.</p>
+<h3>Order, measurement and selection</h3>
+<p>The CGMacros reference breakfast came first in 90 of 90 source pairs and 89 of 90 target pairs. Recipe and order are nearly inseparable. A shared first breakfast also induces dependence across comparisons. The two devices share the same person and conditions. Their measurement errors need not be independent. They sampled at different intervals and the release interpolated values onto a minute grid.<sup><a href="#ref13" aria-label="Reference 13">13</a>,<a href="#ref16" aria-label="Reference 16">16</a></sup> A later baseline can influence a scored change even if no value from that day is an input.</p>
+<p>The Stanford curves have different processing and support. Small samples, complete-case filters, unidentified study overlap, shared means and prior use of these sources constrain inference. Multiple comparisons were not adjusted. Neither deleting one record nor reweighting people captures new foods, model selection or new sites.</p>
+<h3>A prospective test</h3>
+<p>Lock the algorithms, devices, eligible signal windows, exclusions and two error targets at an independent site. Randomize the order of repeated foods, collect contemporaneous context and planned inputs, and preserve original device timestamps. Include repeats of unfamiliar foods. Estimate uncertainty jointly across people and food sets. Separate measurements would be needed to test internal transport or a clinical outcome.</p>
+<footer><a href="#abstract">Comparing meal responses</a><span>21 December 2026 &nbsp; / &nbsp; 11 of 14</span></footer>
+</section>
+
+<section id="reproduce">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 12</span></header>
+<div class="kicker">11 &nbsp; / &nbsp; Transparency &nbsp; / &nbsp; Reproduction</div>
+<h2>When the questions were chosen</h2>
+<p>These are sequential, exploratory analyses of existing public data. We committed each plan before computing the new results it specifies. None is a prospectively registered trial. Follow the links for the plans, release checks, source-specific exclusions, complete comparisons and executable analyses.</p>
+<ol class="steps">
+<li><a href="https://github.com/yj-yu/human-worldmodel/blob/b5f21111bc299c71793d915a82ea1f25444a74e5/tools/evidence/MEAL_REPEATS_PROTOCOL.md">Repeated foods</a> &nbsp; Before inspecting Wu glucose outcomes. Scale plus detail against scale. Hall had been used previously. &nbsp; <a href="https://github.com/yj-yu/human-worldmodel/blob/663a86cde0d4194cdd82998216b9090c049f7f8c/tools/evidence/MEAL_REPEATS.md">Results</a></li>
+<li><a href="https://github.com/yj-yu/human-worldmodel/blob/6319befb5dbff65dd2495b682d9b1a95be314a7a/tools/evidence/FOOD_TRANSFER_PROTOCOL.md">Unfamiliar foods</a> &nbsp; After seeing repetitions. Exclusion of the person and both foods. The additional fixed-size comparison in the repository was post hoc. &nbsp; <a href="https://github.com/yj-yu/human-worldmodel/blob/663a86cde0d4194cdd82998216b9090c049f7f8c/tools/evidence/FOOD_TRANSFER.md">Results</a></li>
+<li><a href="https://github.com/yj-yu/human-worldmodel/blob/adfb5946fddcc5b4b69bba1b9ebd90151bfc15c6/tools/evidence/MEAL_MEMORY_PROTOCOL.md">Daily meals</a> &nbsp; Earlier uses of both sources. Recipient versus other histories with the same test meals. &nbsp; <a href="https://github.com/yj-yu/human-worldmodel/blob/663a86cde0d4194cdd82998216b9090c049f7f8c/tools/evidence/MEAL_MEMORY.md">Results</a></li>
+<li><a href="https://github.com/yj-yu/human-worldmodel/blob/aa4b3a019b720b32e71980d20d6998d208449c72/tools/evidence/DUAL_CGM_PROTOCOL.md">Device switch</a> &nbsp; After seeing Wu and selected CGMacros development data. Partial retention versus means on switched breakfast differences. &nbsp; <a href="https://github.com/yj-yu/human-worldmodel/blob/663a86cde0d4194cdd82998216b9090c049f7f8c/tools/evidence/DUAL_CGM.md">Results</a></li>
+<li><a href="https://github.com/yj-yu/human-worldmodel/blob/3b32e272bed1f0c97952c8de2437b835c7e8eb76/tools/evidence/MEAL_COMMON_PROTOCOL.md">Shared update</a> &nbsp; After the sensor study. New lunch errors after breakfast history, excluding prior development recipients. &nbsp; <a href="https://github.com/yj-yu/human-worldmodel/blob/663a86cde0d4194cdd82998216b9090c049f7f8c/tools/evidence/MEAL_COMMON.md">Results</a></li>
+<li><a href="https://github.com/yj-yu/human-worldmodel/blob/58567a13a3f8b277f71d2aa6e97455112f329b14/tools/evidence/MEAL_OBJECTIVE_PROTOCOL.md">Absolute objectives</a> &nbsp; After the aggregate reversals were known. New fits, individual overlap counts and reweighted references are post hoc. &nbsp; <a href="https://github.com/yj-yu/human-worldmodel/blob/663a86cde0d4194cdd82998216b9090c049f7f8c/tools/evidence/MEAL_OBJECTIVE.md">Results</a></li>
+</ol>
+<h3>Uncertainty</h3>
+<p>Unless noted, limits span the 2.5th and 97.5th percentiles of 10,000 paired resamples of people at fixed predictions. We give each person equal weight. The repeated panels use a fresh seed for the post hoc analysis. Small differences from the earlier limits are expected. Figure 2 also varies the reference estimates. The limits are descriptive and omit model selection uncertainty.</p>
+<h3>Computational checks</h3>
+<p>All code and group summaries are in the <a href="https://github.com/yj-yu/human-worldmodel/blob/663a86cde0d4194cdd82998216b9090c049f7f8c/tools/evidence/README.md">public evidence directory</a>. The <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/meal_paper.py">article generator</a> verifies six input digests and draws the figures from summary files or the specified arithmetic examples. The study programs use Python 3.12, NumPy 2.5.5, SciPy 1.18.1, pandas 3.1.2 and Node 24. Original source files are obtained separately.</p>
+<p>We checked nested exclusions on artificial panels, bounded fits against independent solvers, reference weighting against explicit loops, and forecasts against browser implementations. Checks included 90 CGMacros pairs, each with two history devices and two fitted objectives (360 comparisons). Numerical agreement verifies implementation consistency. It cannot establish individual predictive validity.</p>
+<footer><a href="#abstract">Comparing meal responses</a><span>21 December 2026 &nbsp; / &nbsp; 12 of 14</span></footer>
+</section>
+
+<section id="references">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 13</span></header>
+<div class="kicker">12 &nbsp; / &nbsp; Sources &nbsp; / &nbsp; Scientific background</div>
+<h2>References</h2>
+<p>Numbers in the article link to these entries. The cited studies address meal responses, repeatability, person-level scaling and device agreement. Their endpoints, populations and definitions of a meal differ. All new comparisons in this report were computed separately.</p>
+<ol class="refs">
+<!-- begin references -->
+<li id="ref1">Wu Y, Ehlert B, Metwally AA et al. Individual variations in glycemic responses to carbohydrates and underlying metabolic physiology. <i>Nat Med</i> (2025). <a href="https://doi.org/10.1038/s41591-025-03719-2">10.1038/s41591-025-03719-2</a></li>
+<li id="ref2">Hall H, Perelman D, Breschi A et al. Glucotypes reveal new patterns of glucose dysregulation. <i>PLoS Biol</i> (2018). <a href="https://doi.org/10.1371/journal.pbio.2005143">10.1371/journal.pbio.2005143</a></li>
+<li id="ref3">Hengist A, Ong JA, McNeel K et al. Imprecision nutrition? Intraindividual variability of glucose responses to duplicate presented meals in adults without diabetes. <i>Am J Clin Nutr</i> (2025). <a href="https://doi.org/10.1016/j.ajcnut.2024.10.007">10.1016/j.ajcnut.2024.10.007</a></li>
+<li id="ref4">Toh DWK, Ponnalagu S, Camps SG et al. Higher adiposity predicts greater intra-individual inconsistencies in postprandial glycemic measurements-an analysis of three randomized controlled trials in Asian populations. <i>Eur J Clin Nutr</i> (2024). <a href="https://doi.org/10.1038/s41430-024-01457-1">10.1038/s41430-024-01457-1</a></li>
+<li id="ref5">Zhang K, Fu Y, Gou W et al. Quantification of personalized glycemic sensitivity to food and its potential for precision nutrition in a series of n-of-1 trials. <i>Am J Clin Nutr</i> (2025). <a href="https://doi.org/10.1016/j.ajcnut.2025.04.015">10.1016/j.ajcnut.2025.04.015</a></li>
+<li id="ref6">Della Corte KA, Brand-Miller J, Wolever TM et al. Individual glycemic responses scale predictably with the glycemic index: evidence against person-specific food effects. <i>Am J Clin Nutr</i> (2026). <a href="https://doi.org/10.1016/j.ajcnut.2026.101363">10.1016/j.ajcnut.2026.101363</a></li>
+<li id="ref7">Howard R, Guo J, Hall KD. Imprecision nutrition? Different simultaneous continuous glucose monitors provide discordant meal rankings for incremental postprandial glucose in subjects without diabetes. <i>Am J Clin Nutr</i> (2020). <a href="https://doi.org/10.1093/ajcn/nqaa198">10.1093/ajcn/nqaa198</a></li>
+<li id="ref8">Merino J, Linenberg I, Bermingham KM et al. Validity of continuous glucose monitoring for categorizing glycemic responses to diet: implications for use in personalized nutrition. <i>Am J Clin Nutr</i> (2022). <a href="https://doi.org/10.1093/ajcn/nqac026">10.1093/ajcn/nqac026</a></li>
+<li id="ref9">Raza F, Washington PY. Correcting Differences Between Dexcom G6 Pro and FreeStyle Libre Pro Glucose Readings: Retrospective Paired-Device Study. <i>JMIR Diabetes</i> (2026). <a href="https://doi.org/10.2196/113658">10.2196/113658</a></li>
+<li id="ref10">Zhao Y. Measurement Reliability Confounds Cross-Regime Comparisons of Postprandial Glucose Prediction: Evidence from Bidirectional Cross-Cohort Transfer [preprint]. <i>Research Square</i> (2026). <a href="https://doi.org/10.21203/rs.3.rs-11558064/v1">10.21203/rs.3.rs-11558064/v1</a></li>
+<!-- end references -->
+</ol>
+<p class="note">This is a focused review. Some contextual statements draw on published abstracts, including the scaling studies. We distinguish preprints and repository reports from peer-reviewed articles. Data sources and use conditions continue on the next page.</p>
+<footer><a href="#abstract">Comparing meal responses</a><span>21 December 2026 &nbsp; / &nbsp; 13 of 14</span></footer>
+</section>
+
+<section id="releases">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 14</span></header>
+<div class="kicker">13 &nbsp; / &nbsp; Sources &nbsp; / &nbsp; Data and reporting</div>
+<h2>Data, methods and disclosures</h2>
+<ol class="refs" start="11">
+<!-- begin releases -->
+<li id="ref11">Stanford University. Continuous Glucose Monitoring Database · CGM Data [data]. <i>Stanford Medicine</i> (2025). <a href="https://cgmdb.stanford.edu/data/">cgmdb.stanford.edu/data/</a></li>
+<li id="ref12">Hall H, Perelman D, Breschi A et al. S6 Data · Glucotypes reveal new patterns of glucose dysregulation. <i>PLoS Biol</i> (2018). <a href="https://doi.org/10.1371/journal.pbio.2005143.s015">10.1371/journal.pbio.2005143.s015</a></li>
+<li id="ref13">Das A, Kerr D, Glantz N et al. CGMacros: a pilot scientific dataset for personalized nutrition and diet monitoring. <i>Sci Data</i> (2025). <a href="https://doi.org/10.1038/s41597-025-05851-7">10.1038/s41597-025-05851-7</a></li>
+<li id="ref14">Gutierrez-Osuna R, Kerr D, Mortazavi B et al. CGMacros: a scientific dataset for personalized nutrition and diet monitoring [data, v1.0.0]. <i>PhysioNet</i> (2025). <a href="https://doi.org/10.13026/3z8q-x658">10.13026/3z8q-x658</a></li>
+<li id="ref15">Goldberger AL, Amaral LA, Glass L et al. PhysioBank, PhysioToolkit, and PhysioNet: components of a new research resource for complex physiologic signals. <i>Circulation</i> (2000). <a href="https://doi.org/10.1161/01.cir.101.23.e215">10.1161/01.cir.101.23.e215</a></li>
+<li id="ref16">Saha P. Auditing CGMacros: Interpolated Glucose Series Leak the Future, and a Leak-Free Participant-Held-Out Benchmark for Glucose Forecasting [preprint]. <i>Zenodo</i> (2026). <a href="https://doi.org/10.5281/zenodo.23526695">10.5281/zenodo.23526695</a></li>
+<li id="ref17">Bulbul BY, Andac B, Celik M. Insulin Resistance Modifies the Glycemic Impact of Carbohydrate Across Distinct Meal Contexts: A Repeated-Measures Dual-CGM Study. <i>Metabolites</i> (2026). <a href="https://doi.org/10.3390/metabo16090671">10.3390/metabo16090671</a></li>
+<li id="ref18">Šaclová L, Nemcova A, Goldschmidt T et al. Brno University of Technology Continuous Glycaemia, ECG, Activity and Food Intake Database (BUT CGM) [data, v1.0.0]. <i>PhysioNet</i> (2026). <a href="https://doi.org/10.13026/hv8f-3w60">10.13026/hv8f-3w60</a></li>
+<li id="ref19">Cho P, Kim J, Bent B et al. BIG IDEAs Lab Glycemic Variability and Wearable Device Data [data, v1.1.3]. <i>PhysioNet</i> (2026). <a href="https://doi.org/10.13026/aw6y-fc44">10.13026/aw6y-fc44</a></li>
+<!-- end releases -->
+</ol>
+<h3>Data use</h3>
+<p>We selected windows, calculated changes and fitted predictors. Public outputs are aggregates. The Stanford CGM curves were obtained on 21 December 2026. We used no linked omics files. Source terms apply to the original releases and any adapted material. CGMacros is used for noncommercial research under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Hall S6 and BUT CGM use <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. BIG IDEAs uses <a href="https://opendatacommons.org/licenses/by/1-0/">ODC-By 1.0</a>.</p>
+<h3>Draft status</h3>
+<p>AI assisted with analysis, implementation and drafting. This report describes a secondary analysis of public records. No new participants were recruited. Authors, contributions, conflicts, funding, applicable ethics review and journal requirements remain to be confirmed by the research team. No submission or peer review has taken place. This document offers no dietary, diagnostic or treatment advice.</p>
+<footer><a href="#abstract">Comparing meal responses</a><span>21 December 2026 &nbsp; / &nbsp; 14 of 14</span></footer>
+</section>
+</main>
+</body>
+</html>

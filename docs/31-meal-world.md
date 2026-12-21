@@ -1,6 +1,6 @@
 # 31. 이전 식사로 학습해 두 미래 비교하기
 
-[전신 데모](https://yj-yu.github.io/human-worldmodel/#world) · [월드 모델 계획](17-action-world-model.md) · [연속 센서 예측](22-sensor-rollout.md) · [식사에서 배뇨까지](28-urine-collection.md)
+[두 끼의 차이를 검증한 연구](32-meal-study.md) · [전신 데모](https://yj-yu.github.io/human-worldmodel/#world) · [월드 모델 계획](17-action-world-model.md) · [연속 센서 예측](22-sensor-rollout.md) · [식사에서 배뇨까지](28-urine-collection.md)
 
 **내 식사 기록을 배우면 처음 보는 두 끼의 반응 차이도 더 잘 맞힐까?** 전신에서 `I`를 누르거나 **식사 비교**를 열면 같은 가상 성인과 시계로 시작하는 두 일정이 보인다. 한 사람의 지난 식사와 연속혈당측정기(CGM) 값을 넣고 다음 두 식사의 예측이 어떻게 바뀌는지 살펴볼 수 있다. 화면을 닫으면 입력한 기록과 개인 가중치를 버린다.
 

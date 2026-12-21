@@ -848,6 +848,8 @@ The drink model is restricted to an explicitly selected liquid. The default mixe
 
 [Glucose response and action differences](GLUCOSE_TRANSFER.md) restricts how readings update hidden transport. It uses a third visit from the same person to predict differences between two unseen visits.
 
+[The English manuscript](https://yj-yu.github.io/human-worldmodel/research/meals.html) combines the following six linked studies. Its [generator](meal_paper.py) checks input digests and reproduces all figures, tables and citations with `python tools/evidence/meal_paper.py --check`.
+
 [Training on levels or differences](MEAL_OBJECTIVE.md) changes the retained amount from 51% to 23%. We evaluate both targets, count how often the same person shows opposite changes and reweight the site averages.
 
 [When does an adjustment transfer to another meal?](MEAL_COMMON.md) tests a common update learned across foods. It helped for repeated breakfasts compared with a recipe-specific update and increased error relative to site means on different lunches.

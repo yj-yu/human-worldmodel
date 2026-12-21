@@ -56,9 +56,10 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert len({p[0] for p in pages}) == len(pages)
     reports = demo / "research"
     assert set(demo.iterdir()) == {demo / "index.html", demo / "assets", reports}
-    assert set(reports.iterdir()) == {reports / "pulse.html"}
-    manuscript = Path(__file__).resolve().parents[1] / "docs" / "research" / "pulse.html"
-    assert (reports / "pulse.html").read_bytes() == manuscript.read_bytes()
+    assert set(reports.iterdir()) == {reports / "pulse.html", reports / "meals.html"}
+    manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
+    for report in reports.iterdir():
+        assert report.read_bytes() == (manuscripts / report.name).read_bytes()
     poster = demo / "assets" / "atlas.jpg"
     data = poster.read_bytes()
     assert data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9") and len(data) < 500_000

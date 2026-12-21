@@ -73,6 +73,8 @@
 
 [두 번째 연구](docs/19-sensor-forecast.md)에서는 43명의 270끼로 식후 반응을 학습했습니다. 다른 기관의 58명, 652끼에 시험했을 때 영양 성분을 더 알려주면 두 시점의 평균 절대오차가 0.78 mg/dL 늘었습니다. 기존 생리식에 최근 관측을 반영하는 방법이 이 자료에서 가장 오차가 작았습니다.
 
+[두 식사 혈당 비교 연구 초안](https://yj-yu.github.io/human-worldmodel/research/meals.html) · [한국어 해설](docs/32-meal-study.md). 이전 식사 반응을 얼마나 기억할지 학습했습니다. 한 끼를 예측할 때와 두 끼 차이를 예측할 때 각각 얼마나 잘 맞는지 확인해 보세요.
+
 [활동 중 심박 예측 연구 초안](https://yj-yu.github.io/human-worldmodel/research/pulse.html) · [한국어 해설과 다음 학습 계획](docs/23-pulse-study.md). 2016년 Fitbit 조사의 같은 9개 ID에서 한 시간 뒤 심박 예측 구간은 전체 측정치의 91.2%, 마지막 5분에 300보 이상 기록된 시점의 24.9%를 포함했습니다. **P → 활동 오차 → 계획이 틀리면**에서 미리 말한 일정이 바뀔 때의 가정을 실험해 보세요.
 
 [계획 변경 실험](docs/25-plan-revisions.md) · **P → 학습 → 행동 예고**에서 `45분 뒤 20분 걷기`를 예고하고, 30분 뒤 계획을 미루거나 취소해 보세요. 센서만 쓴 예측, 예고를 그대로 반영한 예측, 이전 오차에서 반영 비율을 학습한 예측을 비교합니다.
@@ -231,6 +233,7 @@ flowchart TB
 - [15. 문헌과 정정 기록](docs/15-source-index.md) · [16. 사람마다 다른 반응을 학습하는 방법](docs/16-learning-roadmap.md) · [17. 행동·환경·생리를 연결하는 월드 모델](docs/17-action-world-model.md) · [18. 한 시점에서 두 미래 계산하기](docs/18-interventions.md) · [19. 식후 센서 학습과 검증](docs/19-sensor-forecast.md) · [20. 바람과 운동](docs/20-wind.md)
 - [21. 달리기 자세와 관측](docs/21-running.md) · [22. 두 시간의 혈당과 심박 예측](docs/22-sensor-rollout.md) · [23. 활동 중 심박 예측 연구](docs/23-pulse-study.md) · [24. 시간순 센서 학습](docs/24-sensor-replay.md) · [25. 계획을 수정하거나 취소하는 실험](docs/25-plan-revisions.md)
 - [26. 페달과 무릎 모멘트](docs/26-pedaling.md) · [27. 혈당과 포도당 유입량](docs/27-glucose-transit.md) · [28. 혈당 관측과 요당 수집](docs/28-urine-collection.md) · [29. 혈당 관측으로 예측 갱신](docs/29-glucose-updates.md) · [30. 두 방문의 행동 차이](docs/30-glucose-actions.md)
+- [31. 이전 식사로 두 미래 비교](docs/31-meal-world.md) · [32. 한 끼와 두 끼의 차이를 맞히는 연구](docs/32-meal-study.md)
 
 ---
 
