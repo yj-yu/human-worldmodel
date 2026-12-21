@@ -105,3 +105,21 @@ def test_quantile_weighting_handles_negative_differences_and_unusable_profiles()
     w.full[:] = w.empty
     with pytest.raises(ValueError, match="support"):
         fit.Calibration(w)
+
+
+def test_scoring_omits_pre_start_and_matches_three_level_weighting():
+    from tools.evidence import meal_clock_score as score
+
+    w = synthetic()
+    w.person[:] = np.arange(len(w.first))
+    p = fit.predict(w, fit.Calibration(w).fit())
+    main = score.evaluate(w, p, w.valid)
+    assert main["origins"] == main["people"] == 6 and main["pre_start"] == 0
+    assert main["mae"] == pytest.approx(fit.risks(w, p))
+    sub = score.evaluate(w, p, score.subsets(w)["issue_15"])
+    assert sub["pre_start"] == 2
+    assert sub["steps"] == 6
+    a = score.refits(w, w, 80)
+    assert a["elapsed_minus95"]["shared"][1] <= 1e-12
+    assert a["elapsed_minus95"]["issue"][1] <= 1e-12
+    assert a == score.refits(w, w, 80)
