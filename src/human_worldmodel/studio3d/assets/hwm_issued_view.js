@@ -228,6 +228,8 @@
           glucose: t('혈당', 'Glucose'),
           pulse: t('심박', 'Pulse'),
           last: t('마지막 한 쌍', 'Last pair'),
+          extra_pair: t('45분에 두 센서 추가', 'Both added at 45 min'),
+          extra_pulse: t('45분에 심박 추가', 'Pulse added at 45 min'),
         }[range.mode];
         const origin = range.edited ? t('관측값 편집', 'Edited readings') : t('모의 관측', 'Simulated readings');
         set(

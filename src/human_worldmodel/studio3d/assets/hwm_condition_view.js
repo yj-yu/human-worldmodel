@@ -26,9 +26,12 @@
     ['glucose', t('혈당만', 'Glucose only')],
     ['pulse', t('심박만', 'Pulse only')],
     ['last', t('마지막 한 쌍', 'Latest pair')],
+    ['extra_pulse', t('30분 + 45분 심박', '30 min + pulse at 45')],
+    ['extra_pair', t('30분 + 45분 둘 다', '30 min + both at 45')],
   ])}</select>
  </div>
  <div class="ds-row"><span id="cd-used"></span>${button('edit', t('모의 관측값 편집', 'Edit observations'))}</div>
+ <p id="cd-later" hidden></p>
  <div id="cd-editor" hidden>
  <div id="cd-cells">${[0, 1]
    .map(
@@ -69,6 +72,7 @@
  <small id="cd-caption"></small>
  <small id="cd-caution"></small>
  </div>
+ ${S.PulseWidthView.render(t)}
  <details id="cd-about"><summary>${t('검증과 계산 방법', 'Method and evaluation')}</summary>
  <p>${t('B의 식사 시점을 기준으로 2시간 이력과 5분 단위의 식사·운동·수면 기록을 읽습니다. 선택한 식사만 알리면 같은 5분에 시작하는 식사를 합쳐서 알리고 이후 기록과 해당 시점부터의 운동·수면은 가립니다. 전체 일정에는 미리 입력한 계획을 씁니다. 물과 배뇨, 기온은 GRU가 직접 받지 않습니다.', 'Uses two hours before meal B and 5-minute meal, exercise and sleep logs. Current meal includes all meals in that bin, hiding activity and sleep from then on and all later events. Full plan uses the schedule in advance. Water, voids and temperature are not direct GRU inputs.')}</p>
  <p>${t('갱신 전은 첫 GRU 경로에 브르노 56명의 평균 오차를 더한 값입니다. 이후에는 새로 관측한 값에 따라 5분 간격의 오차 48개를 함께 갱신합니다. 같은 칸을 관측하면 수치를 바꿔도 범위의 폭은 같습니다. GRU 재실행은 관측 종료 시점의 이력을 다시 읽습니다.', 'Prior adds the mean error learned from 56 people in Brno to the first GRU. New readings condition 48 jointly modeled errors. Editing a reading shifts the center without changing width if availability stays fixed. The GRU rerun reads the latest two hours at the cutoff.')}</p>

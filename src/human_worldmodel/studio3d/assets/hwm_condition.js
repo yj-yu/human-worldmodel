@@ -71,7 +71,13 @@
     check(Object.hasOwn(models, policy), 'policy');
     const { mean, cov, root } = models[policy];
     const ref = checked(first, 24, false);
-    const observed = checked(early, 6, true);
+    const extra = early?.length === 9;
+    const observed = checked(early, extra ? 9 : 6, true);
+    if (extra)
+      check(
+        observed.slice(12, 16).every((v) => v === null),
+        'skipped bins',
+      );
     const mu = mean.slice(),
       c = cov.map((row) => row.slice());
     const scale = (i) => data.scale[i % 2];

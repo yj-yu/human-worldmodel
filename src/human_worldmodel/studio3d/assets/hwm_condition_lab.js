@@ -16,6 +16,7 @@
       };
     const btn = (k) => el.querySelector('[data-cd="' + k + '"]');
     const press = (k, b) => btn(k).setAttribute('aria-pressed', String(b));
+    const width = S.PulseWidthView.create(el, t, on);
     const columns = [t('혈당', 'Glucose'), t('심박', 'Pulse')];
     // Rows in the editor, interleaved sensor pairs in the model.
     const cells = [...el.querySelectorAll('[data-cd-i]')].sort((a, b) => +a.dataset.cdI - +b.dataset.cdI);
@@ -32,15 +33,23 @@
     const stamp = () => l.at(ctx.start, ctx.at + minute());
     function evidence() {
       if (!ongoing()) return;
+      width.reflect(base, r, site, edited, point.bin.changed);
       const group = $('group');
       const brno = site === 'brno';
       press('site-0', brno);
       press('site-1', !brno);
       for (const k of [1, 2]) group.options[k].hidden = group.options[k].disabled = !brno;
-      if (group.selectedOptions[0].disabled) group.value = 'all';
+      const later = S.PulseWidth.extra(r.mode);
+      const bySize = group.querySelector('[value="size"]');
+      bySize.disabled = bySize.hidden = later;
+      if (group.selectedOptions[0]?.disabled || (later && group.value === 'size')) group.value = 'all';
       const key = group.value === 'size' ? point.bin.group : group.value;
       const results = data.sites[site][policy()][key];
       const kind = W.design(r, edited);
+      const extra = later
+        ? S.PulseWidthData.sites[site][policy()][{ all: 'all', activity: 'active', no_activity: 'neither' }[key]]
+            .extra[r.mode]
+        : null;
       const name = {
         prior: t('관측 전', 'Prior'),
         both: t('30분 · 두 센서', '30 min · both'),
@@ -48,6 +57,8 @@
         pulse: t('30분 · 심박', '30 min · pulse'),
         first15: t('15분 · 두 센서', '15 min · both'),
         last: t('30분 · 마지막 쌍', '30 min · latest pair'),
+        extra_pair: t('45분 두 센서', '45 min · pair'),
+        extra_pulse: t('45분 심박', '45 min · pulse'),
       };
       const unit = channel ? 'bpm' : 'mg/dL';
       const size = { below_50: '<50 g', '50_to_100': '50 – <100 g', '100_or_more': '≥100 g' };
@@ -61,7 +72,7 @@
       );
       const i = minute() === 120 ? 1 : 0,
         horizon = i ? 120 : 60;
-      const ref = kind ?? 'both';
+      const ref = kind ?? (later ? r.mode : 'both');
       put('target', columns[channel] + ' +' + horizon + min + ' · ' + name[ref]);
       const banner = [
         !kind || minute() !== horizon
@@ -99,6 +110,22 @@
         `<div class="cd-bar"><div class="ds-row"><span>${label}</span><b>${percent(p)}</b></div><i><i style="width:${percent(p)}"></i></i></div>`;
       const line = (label, a) =>
         `<div class="ds-row"><span>${label}</span><b>${fmt(a[i][channel])} ${unit}</b></div>`;
+      if (extra) {
+        $('empirical').innerHTML =
+          bar(t('이 값 하나', 'Single endpoint'), extra.coverage[i][channel]) +
+          line(t('평균 폭', 'Mean width'), extra.width) +
+          line(t('평균 절대오차', 'Mean absolute error'), extra.mae) +
+          line(t('추가 전 오차', 'Error before extra'), results.mae.both) +
+          line(t('구간 점수', 'Interval score'), extra.score);
+        put(
+          'caption',
+          t(
+            '30분까지 두 센서를 본 뒤 45분에만 추가 관측했습니다. 누락은 그대로 두었습니다.',
+            'Both through 30 min with just one extra bin at 45. Missing readings remain absent.',
+          ),
+        );
+        return;
+      }
       $('empirical').innerHTML =
         (interval
           ? bar(t('이 값 하나', 'Single endpoint'), interval.coverage[i][channel]) +
@@ -164,6 +191,8 @@
     }
     function compute() {
       if (!base) return;
+      const later = S.PulseWidth.extra(mode());
+      if (later) $('arrive').value = 6;
       const n = $('arrive').valueAsNumber;
       const arrivals = W.arrive(run, ctx.at, n);
       edited = false;
@@ -180,10 +209,28 @@
         const v = active ? arrivals[b][j] : null;
         cell.value = v === null ? '' : Number(v.toFixed(2));
       }
-      r = W.update(base, arrivals, mode(), seed);
-      index = Math.max(n, Math.min(index, r.limit - 1));
-      put('time', '+' + n * 5 + min);
-      $('arrive').setAttribute('aria-valuetext', '+' + n * 5 + min);
+      const extra = later ? S.PulseWidth.query(run, ctx.at, mode()) : null;
+      r = W.update(base, arrivals, mode(), seed, extra);
+      index = Math.max(r.n, Math.min(index, r.limit - 1));
+      $('later').hidden = !later;
+      if (extra)
+        put(
+          'later',
+          t('30분까지 두 센서 · 35·40분 생략 · 45분 추가 ', 'Both to 30 min · skip 35 and 40 · add at 45 ') +
+            (extra[0] === null ? '' : fmt(extra[0]) + ' mg/dL · ') +
+            fmt(extra[1]) +
+            ' bpm',
+        );
+      put('time', '+' + r.n * 5 + min);
+      $('arrive').setAttribute(
+        'aria-valuetext',
+        later
+          ? t(
+              '30분까지 두 센서, 45분 추가 관측 중. 움직이면 추가 관측을 끕니다.',
+              'Both through 30 minutes, extra reading at 45. Moving this turns the extra reading off.',
+            )
+          : '+' + n * 5 + min,
+      );
       put(
         'used',
         (edited ? t('직접 편집', 'Edited') : t('전신 모의', 'Simulated')) + ' · ' + r.used + t('개 반영', ' used'),
@@ -209,6 +256,8 @@
     }
     function clear() {
       custom.clear();
+      width.clear();
+      $('later').textContent = '';
       r = base = ctx = point = run = null;
       $('issue').hidden = true;
       for (const cell of cells) cell.value = '';
@@ -249,7 +298,10 @@
         setTarget(map[e.key]);
       }
     });
-    on($('arrive'), 'input', compute);
+    on($('arrive'), 'input', () => {
+      if (S.PulseWidth.extra(mode())) $('mask').value = 'both';
+      compute();
+    });
     on($('plan'), 'change', () => {
       if (!ongoing()) return;
       base = W.start(run, ctx.at, policy());
@@ -286,6 +338,18 @@
       const b = e.target.closest('button[data-cd]');
       if (!b || b.disabled || !ongoing()) return;
       const [kind, v] = b.dataset.cd.split('-');
+      if (kind === 'save') return width.save();
+      if (kind === 'width') {
+        custom.clear();
+        $('issue').hidden = true;
+        $('arrive').value = 6;
+        $('mask').value = 'both';
+        channel = 1;
+        index = 11;
+        compute();
+        el.querySelector('#pw-panel summary').focus({ preventScroll: true });
+        return;
+      }
       if (kind === 'edit') {
         $('editor').hidden = !$('editor').hidden;
         b.setAttribute('aria-expanded', String(!$('editor').hidden));

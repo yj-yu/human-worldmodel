@@ -1,6 +1,6 @@
 # When does a meal forecast miss activity?
 
-[Protocol fixed before this analysis](https://github.com/yj-yu/human-worldmodel/blob/436d6b1bd57ce2198e654300a583542ca008fae6/tools/evidence/PULSE_WIDTH_PROTOCOL.md) · [Original trajectory model](CONDITION.md) · [All results](pulse_width_results.json) · [Pooled fits](pulse_width_fits.json)
+[Protocol fixed before this analysis](https://github.com/yj-yu/human-worldmodel/blob/436d6b1bd57ce2198e654300a583542ca008fae6/tools/evidence/PULSE_WIDTH_PROTOCOL.md) · [Try the two experiments](../../docs/44-trajectory-updates.md) · [Original trajectory model](CONDITION.md) · [All results](pulse_width_results.json) · [Pooled fits](pulse_width_fits.json)
 
 A rise in heart rate before the forecast can signal that a fixed-width interval is too narrow. **The hard case was activity first logged after the forecast.** For these meals in Brno, the original model underestimated pulse by an average of 33.85 bpm. After the width adjustment, just 48.6% of the measured values were in the nominal 90% interval. All misses in that subgroup were above the upper limit. No information from the activity subgroups entered the primary predictor.
 

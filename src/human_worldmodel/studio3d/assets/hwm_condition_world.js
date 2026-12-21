@@ -57,10 +57,21 @@
     check(Number.isInteger(n) && n >= 0 && n <= 6, 'time');
     return n ? L.simulated(run, at + n * 5).slice(-n) : [];
   }
-  function update(base, arrivals, mode, seed) {
-    check(masks.includes(mode), 'mask');
-    const n = arrivals.length;
-    check(Array.isArray(arrivals) && n <= 6, 'window');
+  function update(base, arrivals, mode, seed, extra = null) {
+    const later = S.PulseWidth.extra(mode);
+    check(masks.includes(mode) || later, 'mask');
+    check(Array.isArray(arrivals) && arrivals.length <= 6, 'window');
+    if (later)
+      check(
+        arrivals.length === 6 &&
+          Array.isArray(extra) &&
+          extra.length === 2 &&
+          Number.isFinite(extra[1]) &&
+          (mode === 'extra_pulse' ? extra[0] === null : Number.isFinite(extra[0])),
+        'extra',
+      );
+    else check(extra === null, 'extra');
+    const n = later ? 9 : arrivals.length;
     const early = Array.from({ length: 6 }, (_, i) =>
       [0, 1].map((j) => {
         if (!allowed(2 * i + j, n, mode)) return null;
@@ -70,6 +81,7 @@
         return v;
       }),
     );
+    if (later) early.push([null, null], [null, null], extra.slice());
     const { at, clock, history, past, future, first, policy, limit } = base;
     const result = M.forecast(policy, first, early, M.noise(seed));
     const rerun = R.forecast(
@@ -91,7 +103,7 @@
   function design(result, manual = false) {
     if (!result.n || !result.used) return 'prior';
     if (manual) return null;
-    if (result.n === 6) return result.mode;
+    if (result.n === 6 || result.n === 9) return result.mode;
     return result.n === 3 && result.mode === 'both' ? 'first15' : null;
   }
   function csv(r, g, manual) {

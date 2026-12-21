@@ -6029,7 +6029,7 @@ def test_meal_quantities_transfer_frozen_and_reissued_values_with_both_bodies(st
     assert diag() is None and page.inner_text("#w-events") == initial
 
 
-def test_trajectory_masks_chart_inputs_and_download(staged_page):
+def _trajectory_controls(staged_page):
     page, base_url, hold, _ = staged_page
     for release in hold.values():
         release.clear()
@@ -6053,8 +6053,6 @@ def test_trajectory_masks_chart_inputs_and_download(staged_page):
         page.fill("#w-prompt", text)
         page.press("#w-prompt", "Enter")
         ready()
-
-    ko = "예측 범위 초코파이 한상자 먹고 한시간뒤에 쉬를 할때"
 
     def cd(key):
         page.locator('[data-cd="' + key + '"]:visible').first.click()
@@ -6080,8 +6078,13 @@ def test_trajectory_masks_chart_inputs_and_download(staged_page):
         assert ev.value.suggested_filename == "trajectory-intervals.csv"
         return list(csv.DictReader(io.StringIO(ev.value.path().read_text())))
 
+    return page, main, tap, ask, cd, val, update, cell, curves, download
+
+
+def test_trajectory_masks_chart_inputs_and_download(staged_page):
+    page, main, tap, ask, cd, val, update, cell, curves, download = _trajectory_controls(staged_page)
     initial = page.inner_text("#w-events")
-    ask(ko)
+    ask("예측 범위 초코파이 한상자 먹고 한시간뒤에 쉬를 할때")
     page.wait_for_selector("#cd-table:visible")
     assert "89.7%" in val("empirical") and "72.1%" in val("empirical")
     assert page.input_value("#ds-grams") == "300" and "300 → 150" in page.inner_text("#ds-inputs")
@@ -6228,3 +6231,86 @@ def test_trajectory_masks_chart_inputs_and_download(staged_page):
     main("undo")
     assert not page.is_visible("#w-issued")
     assert page.inner_text("#w-events") == initial
+
+
+def test_late_reading_and_pulse_width_in_meal_view(staged_page):
+    page, main, _, ask, cd, val, update, cell, _, download = _trajectory_controls(staged_page)
+    ask("예측 범위 초코파이 두 개 먹고 20분 걷기")
+    page.click("#pw-panel summary")
+
+    def pw(k):
+        return page.inner_text("#pw-" + k)
+
+    assert page.is_visible("#pw-traces")
+    page.select_option("#pw-group", "later_only")
+    assert "48.6%" in pw("scores") and "43.6%" in pw("scores")
+    assert "99" in pw("n")
+
+    def width_csv():
+        with page.expect_download() as event:
+            cd("save")
+        assert event.value.suggested_filename == "pulse-width.csv"
+        return list(csv.DictReader(io.StringIO(event.value.path().read_text())))
+
+    table = width_csv()
+    assert [row["scale_method"] for row in table] == ["original", "constant", "pulse"]
+    assert len({row["center"] for row in table}) == 1
+    page.select_option("#cd-plan", "recorded")
+    assert "76.5%" in pw("scores")
+    page.select_option("#cd-plan", "index")
+    base = val("table")
+    page.select_option("#cd-group", "size")
+    page.select_option("#cd-mask", "extra_pulse")
+    assert page.input_value("#cd-group") == "all"
+    assert page.is_visible("#cd-later") and "mg/dL" not in val("later")
+    assert "13" in val("used")
+    assert "16.0" in val("empirical")
+    assert not page.is_visible("#pw-traces")
+    assert page.is_disabled("[data-cd=save]")
+    assert val("table") != base
+    assert page.locator("#cd-axis .cd-reading").count() == 6
+    cd("metric-1")
+    assert page.locator("#cd-axis .cd-reading").count() == 7
+    page.select_option("#cd-mask", "extra_pair")
+    assert "14" in val("used") and "mg/dL" in val("later")
+    rows = download()
+    assert len(rows) == 30
+    assert rows[0]["end_min"] == "50" and rows[0]["mask"] == "extra_pair"
+    assert rows[0]["observations"] == "14"
+    cd("metric-0")
+    assert "12.0" in val("empirical")
+    cd("site-1")
+    assert page.is_disabled("#pw-group")
+    assert "12.5" in val("empirical")
+    cd("site-0")
+    cd("width")
+    assert page.input_value("#cd-mask") == "both"
+    assert page.is_visible("#pw-traces") and val("table") == base
+    cd("edit")
+    cell(11, 135.9)
+    assert table != width_csv() and page.is_visible("#pw-alert")
+    cell(11, "")
+    assert not page.is_visible("#pw-traces")
+    cd("width")
+    assert table == width_csv()
+    cd("edit")
+    page.select_option("#cd-mask", "extra_pair")
+    update(3)
+    assert page.input_value("#cd-mask") == "both"
+    assert "15" in val("time")
+    page.select_option("#cd-mask", "extra_pair")
+    assert "45" in val("time")
+    assert "45" in page.get_attribute("#cd-arrive", "aria-valuetext")
+    page.locator("#cd-axis").press("Home")
+    assert "+50" in val("pick")
+    target = page.locator("#cd-table strong").nth(1).inner_text()
+    main("roll-ds-pair")
+    page.wait_for_selector("#w-issued:visible")
+    assert page.input_value("#wi-lead") == "50" and target in page.inner_text("#wi-interval")
+    page.fill("#wi-lead", "40")
+    assert not page.is_visible("#wi-conditional")
+    assert page.locator(".wi-shade").count() == 0
+    page.fill("#wi-lead", "50")
+    assert target in page.inner_text("#wi-interval")
+    main("undo")
+    assert not page.is_visible("#w-issued")

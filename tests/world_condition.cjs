@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-for (const name of 'food_data foods dynamics prompt rollout_data cue rollout rollout_world session sensor_gru composition_data composition composition_world issued_forecast dose_data dose_world condition_data condition condition_world'.split(
+for (const name of 'food_data foods dynamics prompt rollout_data cue rollout rollout_world session sensor_gru composition_data composition composition_world issued_forecast dose_data dose_world condition_data condition pulse_width_data pulse_width condition_world'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
@@ -179,3 +179,63 @@ for (const k of ['early', 'first', 'draws', 'rerun', 'history', 'arrivals', 'cov
   assert.equal(Object.hasOwn(pair.range, k), false);
 assert.throws(() => W.pair(ctx, 300, 0, [], pinned, true, 20, 0), /target/);
 assert.throws(() => W.pair(ctx, 300, 0, [], pinned, true, 35, 2), /target/);
+
+const P = globalThis.HWMStudio.PulseWidth;
+const extraTests = [];
+for (const policy of ['index', 'recorded']) {
+  const base = W.start(run, at, policy),
+    six = W.arrive(run, at, 6);
+  const full = W.update(base, six, 'both', 101);
+  const scale = P.compare(base, full);
+  close(scale.center, full.updated.mean[11][1]);
+  assert.equal(scale.original.factor, 1);
+  close(scale.original.low, full.updated.low[11][1]);
+  assert.ok(scale.pulse.high > scale.center);
+  assert.equal(P.compare(base, W.update(base, six, 'last', 101)), null);
+  for (const mode of ['extra_pair', 'extra_pulse']) {
+    const hidden = { n: run.n, data: {} };
+    const allowed = (k) =>
+      new Proxy(run.data[k], {
+        get: (target, i) => {
+          assert.ok(+i >= at + 40 && +i < at + 45, 'skipped time bin');
+          assert.ok(k === 'hr' || mode === 'extra_pair', 'hidden glucose');
+          return target[i];
+        },
+      });
+    hidden.data.glucose = allowed('glucose');
+    hidden.data.hr = allowed('hr');
+    const q = P.query(hidden, at, mode);
+    const update = W.update(base, six, mode, 101, q);
+    assert.equal(update.used, mode === 'extra_pulse' ? 13 : 14);
+    assert.equal(W.design(update), mode);
+    assert.equal(update.n, 9);
+    assert.deepEqual(update.early.slice(6, 8), [
+      [null, null],
+      [null, null],
+    ]);
+    assert.equal(P.compare(base, update), null);
+    for (const draw of update.draws) close(draw[8][1], q[1]);
+    assert.deepEqual(W.receipt(update, false).mean, update.updated.mean.slice(9));
+    const csv = W.csv(update, 300, false).trim().split('\r\n');
+    assert.equal(csv.length, 31);
+    assert.equal(csv[1].split(',')[8], '50');
+    assert.equal(csv[1].split(',')[3], '45');
+    assert.equal(csv[1].split(',')[4], mode);
+    extraTests.push({
+      policy,
+      mode,
+      history: base.history.at(-1),
+      early: six,
+      extra: q,
+      first: base.first,
+      scale,
+      center: update.updated.mean,
+      low: update.updated.low,
+    });
+  }
+}
+assert.throws(() => W.update(origin, W.arrive(run, at, 6), 'extra_pair', 1, [null, 81]), /extra/);
+assert.throws(() => W.update(origin, W.arrive(run, at, 6), 'extra_pulse', 1, [123, 81]), /extra/);
+assert.throws(() => W.update(origin, W.arrive(run, at, 5), 'extra_pulse', 1, [null, 81]), /extra/);
+assert.throws(() => M.forecast('index', origin.first, Array(9).fill([100, 70])), /skipped/);
+if (process.argv.includes('--extra')) process.stdout.write(JSON.stringify(extraTests));
