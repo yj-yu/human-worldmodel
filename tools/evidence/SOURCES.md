@@ -16,16 +16,16 @@ and the general deposit can have different IDs. They are not independent
 cohorts. Names in prose, URLs with no persistent ID, text embedded in
 images and programmatically assembled identifiers can require manual review.
 
-The current snapshot has 313 records. There are 237 articles, 10 correction
+The current snapshot has 319 records. There are 243 articles, 10 correction
 notices, 6 supplements, 44 datasets, 5 anatomical models, 9 preprints,
 one software release and one engineering standard. Survey files use the first collection year
 in the year field. The title identifies the covered period. DataCite
 years refer to the cited release, which can be much later than its article.
 
-- [Europe PMC](https://europepmc.org/RestfulWebService) supplied 234
+- [Europe PMC](https://europepmc.org/RestfulWebService) supplied 240
   MED records including ten notices. We checked the titles, years,
-  PubMed IDs, PMC IDs and DOI associations. The MED feed contained 224
-  abstracts. We retrieved full text for at least 172 records and
+  PubMed IDs, PMC IDs and DOI associations. The MED feed contained 230
+  abstracts. We retrieved full text for at least 176 records and
   inspected relevant protocols, sections, tables, figures and supplements
   for the calculations. Availability of a text is not a claim that every
   line was reviewed. Some entries are contextual or were excluded from
@@ -38,6 +38,10 @@ years refer to the cited release, which can be much later than its article.
   the same source supplied prior oral tests for external scoring and both
   visits for new leave-one-participant-out fits. Only the former is
   external to its original training data.
+  For [intake timing](INTAKE.md) we reviewed six additional reports,
+  including four full texts. Their meal protocols differ in order,
+  form and participant selection. None supplied the continuous intake
+  weights or verified an individual response to meal splitting.
 - Europe PMC also provided five PPR records. We read the walking-break
   preprint's methods and Fig. 1 alongside its deposited workbook.
   The Isaksen preprint shares its cohort with the 2023 publication and the DataverseNO deposit.
@@ -59,7 +63,7 @@ years refer to the cited release, which can be much later than its article.
   NCHS guide and check its bytes. It must not be replaced with the
   separate NHANES III identifier.
 
-The viewer groups articles, preprints and their deposits through explicit curator links. A group may cover some of the same participants or a subset of visits. The 313 records are a bibliography. The number of independent cohorts is smaller. Search for `10.18710/KRYLXN` and choose **Related records** to inspect the Isaksen deposit, article and preprint. Use **Back** to restore the search and page. The RIS export uses the related group if nothing is selected.
+The viewer groups articles, preprints and their deposits through explicit curator links. A group may cover some of the same participants or a subset of visits. The 319 records are a bibliography. The number of independent cohorts is smaller. Search for `10.18710/KRYLXN` and choose **Related records** to inspect the Isaksen deposit, article and preprint. Use **Back** to restore the search and page. The RIS export uses the related group if nothing is selected.
 
 ## Corrections and limitations
 

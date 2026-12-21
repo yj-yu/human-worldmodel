@@ -61,6 +61,21 @@ The Duke logs have incomplete end times. We retained only single-start entries w
 
 MAE in mg/dL. Both samples are small, selected and overlapping. These estimates give no basis for advice about eating speed. In particular the study does not compare eating a single box of snacks at different rates.
 
+## Meal duration in human studies
+
+These studies help separate a timestamp from a physiological intervention. We used their reports for context. The fitted coefficients and all scoring data come from the two public diaries.
+
+| Setting | What varied and what was observed |
+|---|---|
+| [Liu et al.](https://doi.org/10.1007/s00394-026-04051-2), 33 adults | Natural eating rates for a mixed meal with fixed carbohydrate. The slower group had higher insulin and C-peptide responses. The overall glucose difference was inconclusive. |
+| [Imai et al.](https://doi.org/10.3390/nu15051174), 18 women | With vegetables first, the 20 min condition had lower glucose at 30 min than the 10 min condition. The overall comparison was less clear. A third arm changed the order. |
+| [Saito et al.](https://doi.org/10.3390/nu12092767), 19 women | Glucose excursions were larger on the 10 min day. Dishes were mixed in the fast arm. The 20 min arm served vegetables, main course and starch in sequence. |
+| [Kamiko et al.](https://doi.org/10.14740/jocmr2686w), 10 people with type 2 diabetes | Liquid formula over 5 then 20 min on successive days. The order was fixed. Overall glucose area differences were inconclusive. |
+| [Heine et al.](https://doi.org/10.2337/diacare.6.5.441), 6 participants, abstract | The rise after 75 g glucose came earlier for a 1 min drink. At 120 min blood glucose was higher after drinking over 10 min. |
+| [Sobki et al.](https://doi.org/10.1016/j.clinbiochem.2009.11.017), 24 volunteers, abstract | Randomized occasions for normal and slow breakfast intake. The slow condition had higher glucose and ghrelin. |
+
+Food order, liquid versus solid form, observation horizon, treatment group and choice of outcome can all change the comparison. A diary interval contains no direct record of bites or oral processing. Faster simulated delivery can move the forecast even if its absolute error increases. Our uptake features cannot establish an individual's eating-rate effect.
+
 ## Reproduction
 
 Read the source terms below. Use Python 3.12 in an isolated environment. Keep raw files outside the checkout. Existing verified Brno and Duke directories from [the rollout experiment](ROLLOUT.md) can be reused. The optional download step reuses its checked readers and only needs to run once.
