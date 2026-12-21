@@ -92,8 +92,8 @@
       -54 + (i * 108) / (list.length - 1),
       59 - ((q - lo) / Math.max(0.02, hi - lo) - 0.5) * 17,
     ]);
-    const num = value.toFixed(digits[signal]);
     const live = Number.isInteger(stats.clock);
+    const num = value.toFixed(live ? digits[signal] : [1, 1, 2, 3][signal]);
     const stamp = live
       ? String(Math.floor(stats.clock / 60) % 24).padStart(2, '0') +
         ':' +

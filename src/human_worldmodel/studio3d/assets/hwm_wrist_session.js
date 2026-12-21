@@ -169,6 +169,9 @@
       load,
       prompt,
       csv,
+      cancelPending() {
+        token++;
+      },
       dispose() {
         active = false;
         token++;
