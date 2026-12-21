@@ -213,3 +213,66 @@ def test_sufficient_statistic_estimates_match_augmented_least_squares():
     r = score.interval(train, v, False, reps=43)
     assert r["refits"] == 43 and r["percentile95"][0] < r["percentile95"][1]
     assert r == score.interval(train, v, False, reps=43)
+
+
+def sequence(*times):
+    return replace(
+        sample(3),
+        items=sample(3).items + tuple(m.Intake(t, 15, (20, 3, 2)) for t in times),
+    )
+
+
+def test_second_entry_has_an_exact_timestamp_and_a_preceding_measurement():
+    from tools.evidence import intake_update as u
+
+    assert u.subset(sequence(10)) == "missing_at_issue"  # Bin ending at +10 is absent.
+    assert u.subset(sequence(12.9)) == "missing_at_issue"
+    assert u.subset(sequence(94.9)) == "use"
+    assert u.subset(sequence(95)) == "late"
+    assert u.subset(sequence(39.4, 39.4, 65)) == "use"
+    assert u.subset(sequence(39.4, 39.5, 65)) == "third"
+    assert u.subset(sequence(39.4, 64.99)) == "third"
+    x = sequence(37)
+    x.target[7:9] = np.nan
+    assert u.subset(x) == "sparse"
+
+
+def test_later_entry_estimates_ignore_events_after_the_evaluation_horizon():
+    from tools.evidence import intake_update as u
+
+    w = np.array(json.loads(d.FIT.read_text())["readout"])[None, :]
+
+    def compare(e):
+        return u.Panel.prepare([e]).errors(w)
+
+    a = compare(sequence(40))
+    b = compare(sequence(40, 70, 83, 90))
+    for key, value in a.items():
+        if "/" in key:
+            np.testing.assert_array_equal(value, b[key])
+    assert a["full"] != b["full"]
+    for out in (a, b):
+        assert out["full"] == pytest.approx(
+            out["avoid_early_before"]
+            + out["avoid_early_after"]
+            + out["add_later_after"],
+            abs=1e-12,
+        )
+        assert out["30/shift/revised_logged-revised_first"] == pytest.approx(
+            out["30/shift/logged-first"], abs=1e-12
+        )
+        assert np.all(out["30/shift/logged-first"] > 0)
+
+
+def test_future_cgm_is_not_used_to_correct_prior_forecasts():
+    from tools.evidence import intake_update as u
+
+    w = np.array(json.loads(d.FIT.read_text())["readout"])[None, :]
+    x = sequence(25.23)
+    a = u.Panel.prepare([x]).errors(w)
+    x.target[8:] = 250
+    b = u.Panel.prepare([x]).errors(w)
+    for key, value in a.items():
+        if key.startswith("early/") or "/shift/" in key:
+            np.testing.assert_array_equal(value, b[key])
+    assert a["30/mae/revised_logged"] != b["30/mae/revised_logged"]
