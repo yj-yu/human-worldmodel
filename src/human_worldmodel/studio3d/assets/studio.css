@@ -35587,3 +35587,31 @@ html[lang='ko'] .inspect-actions button {
     font-size: 12px;
   }
 }
+
+/* Projected ground plane in the full-body viewport */
+#w-frame.wg-rendered::before,
+#w-frame.wg-rendered .w-platforms i {
+  display: none;
+}
+#w-ground {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(to bottom, #000 97.6%, transparent);
+}
+#w-ground[hidden] {
+  display: none;
+}
+.w-ground-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+.w-ground-toggle .w-chip[aria-pressed='true'] {
+  color: var(--w-accent);
+  background: #143839;
+  border-color: #266460;
+}

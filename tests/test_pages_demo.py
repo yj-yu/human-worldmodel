@@ -2536,6 +2536,32 @@ def test_world_stride_matches_active_minute_and_carries_pose_to_study(staged_pag
     assert state["current"]["phase"] == 61.2
     assert state["current"]["speed"] == 5.5
     assert state["current"]["source"] == 5.602
+
+    def ground():
+        return page.eval_on_selector(
+            "#w-ground",
+            """c => {
+              const pixels=c.getContext("2d").getImageData(0,0,c.width,c.height).data
+              let total=0
+              for(let k=3;k<pixels.length;k+=4) total+=pixels[k]
+              return total / (c.width * c.height)
+            }""",
+        )
+
+    page.wait_for_selector("#w-surface canvas:first-child:visible")
+    full = ground()
+    assert full > 0
+    page.locator('[data-w="tab-layers"]:visible').first.click()
+    page.click('[data-w="trail"]')
+    assert page.get_attribute('[data-w="trail"]', "aria-pressed") == "false"
+    assert 0 < ground() < full
+    page.click('[data-w="ground"]')
+    assert page.is_hidden("#w-ground")
+    page.click('[data-w="trail"]')
+    assert page.is_visible("#w-ground")
+    page.click('[data-w="ground"]')
+    assert status()["stride"] == state
+    page.locator('[data-w="tab-entry"]:visible').first.click()
     assert 110 < state["current"]["cadence"] < 125
     assert state["reference"] is None
     page.keyboard.press("g")

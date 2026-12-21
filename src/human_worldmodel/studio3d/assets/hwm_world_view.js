@@ -553,6 +553,7 @@
           </div>
           <div class="w-frame" id="w-frame">
             <div class="w-platforms" aria-hidden="true"><i></i><i></i></div>
+            <canvas id="w-ground" hidden aria-hidden="true"></canvas>
             <div id="w-surface" role="application" tabindex="0" aria-label="${t('3D 전신. 드래그 또는 방향키로 회전, 더블클릭으로 확대, 0으로 초기화', '3D body. Drag or use arrows to rotate, double-click to zoom, press 0 to reset')}"></div>
             <svg id="w-leaders" aria-hidden="true"></svg>
             <div id="w-pins"></div>

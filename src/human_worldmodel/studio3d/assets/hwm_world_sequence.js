@@ -43,7 +43,7 @@
       ...B.initialView(),
       yaw,
       zoom,
-      pitch: allSeated ? -0.12 : 0,
+      pitch: allSeated ? -0.12 : -0.106,
       y: allSeated ? 0.215 : 0,
       x: (table ? -0.062 : 0) + space / (2 * scale),
     };

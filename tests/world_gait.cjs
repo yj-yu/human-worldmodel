@@ -19,6 +19,7 @@ for (const file of [
   'walkway_motion',
   'dynamics',
   'world_stride',
+  'footing',
 ]) {
   require(path.join(assets, 'hwm_' + file + '.js'));
 }
@@ -279,4 +280,54 @@ for (const percent of [0, 34.5, 79]) {
     }
     assert.ok(checked > 20, 'trunk samples ' + kind + ': ' + checked);
   }
+}
+
+// Ground marks are tied to the same pose even after jumping backwards.
+const F = globalThis.HWMStudio.Footing;
+const baseGround = F.pads(null);
+assert.equal(baseGround.feet[0].heel[0], -baseGround.feet[1].heel[0]);
+assert.ok(baseGround.feet.every((p) => p.stance));
+assert.deepEqual(F.routes(null), []);
+assert.ok(Body.frame(F.home(), 640, 480).m[5] > 0);
+for (const phase of [0, 0.1, 12.5, 33, 81.37, 99.9999]) {
+  const a = Stride.makePose(item, phase);
+  const { feet } = F.pads(a);
+  const trails = F.routes(a);
+  for (const [j, p] of feet.entries()) {
+    assert.equal(p.stance, a.markers[j].stance);
+    // The joint marker interpolates linearly. The skin uses rigid transforms.
+    p.ankle.forEach((v, i) => eq(v, a.markers[j].ankle[i], 0.0003));
+    const norm = (feet) => Math.hypot(...feet.ball.map((q, i) => q - feet.ankle[i]));
+    eq(norm(p), norm(baseGround.feet[j]));
+    assert.deepEqual(trails[j].at(-1), a.markers[j].ankle);
+    assert.ok(trails[j].flat().every(Number.isFinite));
+  }
+  const ticks = F.divisions(a.track);
+  const looped = F.divisions({ ...a.track, phase: phase + 100 });
+  assert.equal(ticks.length, looped.length);
+  ticks.forEach((x, i) => eq(x, looped[i]));
+  const f = Body.frame(F.home(), 355, 420);
+  let calls = 0;
+  const draw = (...numbers) => {
+    assert.ok(numbers.every(Number.isFinite));
+    calls++;
+  };
+  const ctx = {
+    save() {},
+    restore() {},
+    beginPath() {},
+    lineTo: draw,
+    moveTo: draw,
+    stroke() {},
+    transform: draw,
+    translate: draw,
+    scale: draw,
+    rotate: draw,
+    fillRect: draw,
+    createRadialGradient() {
+      return { addColorStop() {} };
+    },
+  };
+  F.panel(ctx, f, a);
+  assert.ok(calls > 30);
 }

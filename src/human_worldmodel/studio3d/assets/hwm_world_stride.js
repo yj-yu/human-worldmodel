@@ -44,6 +44,7 @@
     const pose = R.frame(item.group, phase);
     // Keep anatomical colours or the selected whole-body change scale.
     // Instrument-specific EMG is available in the separate gait lab.
+    pose.track = { phase, group: item.group, stride: R.displayStride(item.group) };
     pose.activity = false;
     return pose;
   }

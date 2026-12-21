@@ -21,7 +21,9 @@
   const landmarks = ['FJ2811', 'FJ1433M', 'FJ2428', 'FJ1833', 'FJ2564', 'lung-right-upper', 'FJ2428', 'FJ2428'];
   function initial() {
     return {
-      view: B.initialView(),
+      view: S.Footing.home(),
+      ground: true,
+      trail: true,
       levels: B.presets.state.slice(),
       preset: 'state',
       reveal: true,
@@ -135,6 +137,10 @@
       restore = t('조합 복원', 'Restore layers');
     return `<div class="w-row w-head"><h2>${t('보는 방식', 'View presets')}</h2>${btn('preset-state', t('처음으로', 'Reset'), icon('reset', 14) + t('초기화', 'Reset'), 'w-text-button')}</div>
       <div class="w-presets">${Object.keys(B.presets).map(preset).join('')}</div>
+      <div class="w-ground-toggle">
+        ${btn('ground', t('바닥과 발 디딤 표시', 'Show ground and foot contact'), icon('walk', 15) + t('바닥과 접지', 'Ground'), 'w-chip', `aria-pressed="${st.ground !== false}"`)}
+        ${btn('trail', t('발목·페달·음식의 이동 궤적', 'Ankle, pedal and food paths'), icon('film', 15) + t('동작 궤적', 'Motion trails'), 'w-chip', `aria-pressed="${st.trail !== false}"`)}
+      </div>
       ${sectionControls(st)}
       <div class="w-row w-head"><h2>${t('3D 실험실', '3D labs')}</h2>${btn('labs', t('실험실 한눈에 보기', 'Explore labs'), icon('labs', 14) + t('전체 보기', 'View all'), 'w-text-button')}</div>
       ${S.WorldLabs.links(t, 'layers')}
@@ -169,6 +175,7 @@
     const stride = S.WorldStride.create(host, st);
     const sequence = S.WorldSequence.create(host, st, actions);
     const airflow = S.Airflow.create(host, st);
+    const ground = S.Footing.create(host, st);
     const rig = S.ReachRig,
       reach = S.WorldReach.create(host, st);
     let walkPose = null,
@@ -276,7 +283,7 @@
       const [x, y] = projection.project(center(p));
       if (x >= 0 && x <= w && y >= 0 && y <= h) lensAt(x, y);
       else if (force) {
-        st.view = B.initialView();
+        st.view = S.Footing.home();
         fitted = null;
         lensAt(...B.frame(st.view, w, h).project(center(p)));
       } else lensAt(w / 2, h / 2);
@@ -557,6 +564,7 @@
         projection = B.frame(st.view, panelWidth(), el.clientHeight);
       }
       if (st.organs) organs.render(poses, quick);
+      ground.update(projection, poses, quick || st.playing);
       sequence.annotate(projection, body, walkPose);
       airflow.update(projection, walkPose, referencePose);
       renderLens(effects, quick || draggingLens);
@@ -629,7 +637,7 @@
       reach.stop();
       closeSection();
       fitted = null;
-      st.view = B.initialView();
+      st.view = S.Footing.home();
       st.lens = null;
       st.pan = false;
       st.part = null;
@@ -909,7 +917,7 @@
       if (['deep', 'circulation'].includes(k) && st.view.zoom < 1.1 && k === 'deep') {
         st.view = { ...B.initialView(), zoom: 1.89, y: -0.369 };
       } else if (fitted || k === 'state' || st.view.zoom > 1.65) {
-        st.view = B.initialView();
+        st.view = S.Footing.home();
         if (host.dataset.riding === 'true') stride.aim();
       }
       fitted = null;
@@ -983,6 +991,11 @@
       return true;
     }
     function command(k) {
+      if (k === 'ground' || k === 'trail') {
+        st[k] = st[k] === false;
+        set(k, st[k]);
+        return true;
+      }
       if (st.organs && k === 'duo-sample') actions.play(false);
       if (organs.command(k)) {
         lastTap = null;
@@ -1142,7 +1155,7 @@
           st.reveal = false;
           st.focus = i;
           st.part = null;
-          st.view = B.initialView();
+          st.view = S.Footing.home();
           if (i === 6) centerPart(body.find('FJ2428'));
           if (i === 3) st.view = { ...st.view, zoom: 3.5, y: -0.74 };
           if (i === 4) st.view = { ...st.view, zoom: 2.15, y: -0.285 };

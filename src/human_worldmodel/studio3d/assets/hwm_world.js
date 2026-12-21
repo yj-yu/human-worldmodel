@@ -1220,7 +1220,7 @@
       );
     }
     function windView() {
-      const defaults = S.Body.initialView();
+      const defaults = S.Footing.home();
       // Keep a deliberate camera selection. A first head-on shot hides
       // the direction of travel along the anatomical z axis.
       if (!st.section && !st.reach && !st.lens && Object.keys(defaults).every((k) => st.view[k] === defaults[k]))
