@@ -7,10 +7,12 @@
   const S = root.HWMStudio;
   const D = S.Dynamics;
   const paths = {
+    home: 'M3 11 12 3l9 8v10h-6v-7H9v7H3z',
     fork: 'M7 20v-9q0-4 4-4h8m-4-4 4 4-4 4M7 12V3M3 7l4-4 4 4',
     search: 'M20 20l-5.5-5.5m2.5-5A7.5 7.5 0 1 1 2 9.5a7.5 7.5 0 1 1 15 0',
     copy: 'M8 8h12v13H8zM4 16H3V3h12v1',
     alert: 'M12 3 2 20h20L12 3zM12 9v5m0 3v.2',
+    glucose: 'M12 3 4 8v9l8 4 8-4V8zM8 12h8m-4-4v8',
     pulse: 'M2 12h5l3-9 4 18 3-9h5',
     globe: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18',
     cube: 'm12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10m-4-17 9 5',
@@ -494,6 +496,7 @@
         </div>
         <nav class="w-modes" aria-label="${t('화면 전환', 'Workspace')}">
           <span>${icon('pulse')}${t('신체 상태', 'Body state')}</span>
+          ${btn('apartment', t('집에서 생활하기', 'Life at home'), icon('home', 17) + '<span>' + t('집', 'Home') + '</span>', 'w-nav-button', 'aria-haspopup="dialog"')}
           ${btn('labs', t('3D 실험실 열기 (K)', 'Open 3D labs (K)'), icon('labs', 17) + '<span>' + t('3D 실험실', '3D labs') + '</span>', 'w-nav-button', 'aria-keyshortcuts="K"')}
           ${link('atlas', 'cube', t('3D 아틀라스', '3D atlas'))}
         </nav>

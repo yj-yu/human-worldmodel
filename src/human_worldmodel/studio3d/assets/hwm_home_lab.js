@@ -1,0 +1,553 @@
+/* A private, turn-based apartment. Commit at the end of each visible action.
+ * Cancelling discards that preview and the remaining route, never history. */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio,
+    H = S.HomeDay,
+    M = S.HomeMap,
+    P = S.HomePlayer,
+    B = S.HomeView,
+    V = S.WorldView;
+  function csv(day) {
+    const keys = Object.keys(S.Dynamics.metrics);
+    const lines = [
+      [
+        'simulated_minute',
+        'local_time',
+        'location',
+        'kind',
+        'amount',
+        'duration_min',
+        'room_c',
+        'void_ml',
+        'void_glucose_mg',
+        'void_glucose_mg_dl',
+        ...keys.map((k) => k + '_' + V.unit(k).replaceAll('/', '_per_')),
+      ].join(','),
+    ];
+    for (let t = 0; t <= day.at; t++) {
+      const e = day.log.find((x) => x.at <= t && t < x.end);
+      const sample = day.run.samples.find((x) => x.at === t),
+        start = e?.at === t ? e : null;
+      lines.push(
+        [
+          t,
+          V.clock(day.start + t),
+          e?.id,
+          start ? start.action?.kind || 'rest' : '',
+          start?.action?.amount,
+          start ? start.end - t : '',
+          e?.temperature,
+          sample?.ml,
+          sample?.mg,
+          sample?.mgDl,
+          ...keys.map((k) => H.value(day, k, t).toFixed(5)),
+        ].join(','),
+      );
+    }
+    return new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+  }
+  function create(dialog, st, options, a) {
+    const { l } = st,
+      { t } = l;
+    const $ = (id) => dialog.querySelector('#hm-' + id);
+    const scope = $('root'),
+      sheet = $('sheet'),
+      content = $('content'),
+      abort = new AbortController(),
+      { signal } = abort;
+    const cached = a.saved;
+    const player = cached?.player || P.initial();
+    let day = cached?.day || H.initial({ person: st.person, start: st.start });
+    let displayed = day;
+    let lights = cached?.lights || 'auto',
+      scene = null,
+      open = '',
+      selected = '',
+      proposed = [],
+      route = [],
+      animating = false,
+      busy = false;
+    let undo = cached?.undo || [],
+      revision = 0,
+      timer = 0;
+    const station = (id) => B.place(id, t);
+    const busyNow = () => busy || animating || !!player.target || !!route.length;
+    const panelTitle = (id) =>
+      ({
+        places: t('어디로 갈까요?', 'Where to?'),
+        time: t('집 설정', 'Home settings'),
+        help: t('집에서 생활하기', 'Life at home'),
+        journal: t('몸 상태와 활동 기록', 'Body and activity'),
+        body: t('전신에서 이어 보기', 'Continue in body view'),
+        wait: t('시간 보내기', 'Pass time'),
+        plan: t('입력한 동선', 'Your route'),
+      })[id] || station(id);
+    function report(msg, delay = 4500) {
+      clearTimeout(timer);
+      const note = $('feedback');
+      note.hidden = !msg;
+      if (msg) {
+        note.innerHTML = msg;
+        timer = setTimeout(() => {
+          note.hidden = true;
+        }, delay);
+      }
+    }
+    function error(e) {
+      const messages = {
+        distance: t('조금 더 가까이 가세요.', 'Move closer to use this.'),
+        location: t('이 위치에서는 할 수 없는 행동입니다.', 'Action unavailable here.'),
+        homeEvent: t(
+          '식사, 물, 커피, 휴식, 자전거 출력, 배뇨를 입력하세요. 다른 조건은 전신에서 설정합니다.',
+          'Enter food, water, coffee, rest, bike power or a void. Other conditions are available in Body.',
+        ),
+        homeTime: t(
+          '지금부터 한 번에 한 행동씩 입력하세요. 시각 변경은 설정에서 합니다.',
+          'Enter consecutive actions from now. Change the start time in Settings.',
+        ),
+        count: t(
+          '조건 16개를 모두 사용했습니다. 되돌리거나 기록을 저장하고 설정에서 새로 시작하세요.',
+          '16 events reached. Undo or save the log and start over in Settings.',
+        ),
+        time: t('이 행동은 24시간 범위를 벗어납니다.', 'This action exceeds 24 hours.'),
+        heat: t('실내 온도는 20~36°C입니다.', 'Room temperature must be 20–36°C.'),
+      };
+      const text = messages[e.message] || a.errorText(e.message, l);
+      if (open) {
+        $('error').textContent = text;
+        $('error').hidden = false;
+      } else report(text);
+    }
+    function refresh(d = day) {
+      displayed = d;
+      $('vitals').innerHTML = B.vitals(d, l);
+      $('clock').textContent = l.at(d.start, d.at);
+      $('deg').textContent = day.temperature + '°C';
+      Object.assign(scope.dataset, {
+        minute: String(day.at),
+        events: String(day.events.length),
+        actions: String(day.log.length),
+        lights,
+        busy: String(busyNow()),
+      });
+      scope.querySelector('[data-hm="undo"]').disabled = !undo.length || busyNow();
+      for (const b of $('dock').querySelectorAll('button,input')) b.disabled = busyNow();
+      scene?.redraw();
+    }
+    function panelMode(active) {
+      for (const child of scope.children) {
+        if (child !== sheet && child !== $('surface')) child.inert = active;
+      }
+      $('surface').tabIndex = active ? -1 : 0;
+    }
+    function close(focus = true) {
+      panelMode(false);
+      sheet.hidden = true;
+      content.replaceChildren();
+      $('error').hidden = true;
+      open = '';
+      proposed = [];
+      if (focus) scene.wake();
+    }
+    function show(page, html) {
+      scene.cancel();
+      panelMode(true);
+      open = page;
+      report('');
+      $('heading').textContent = panelTitle(page);
+      content.innerHTML = html;
+      $('error').hidden = true;
+      sheet.hidden = false;
+      sheet.scrollTop = 0;
+      sheet.querySelector('button')?.focus({ preventScroll: true });
+    }
+    function save() {
+      const saved = structuredClone(player);
+      P.stop(saved);
+      undo = [...undo.slice(-23), { player: saved, day, lights }];
+    }
+    function status(text, fraction = 0) {
+      $('motion').hidden = !text;
+      $('going').textContent = text;
+      $('progress').value = fraction;
+    }
+    function stop() {
+      revision++;
+      busy = animating = false;
+      route = [];
+      scene.cancel();
+      status('');
+      close();
+      refresh();
+    }
+    function still() {
+      if (!busyNow()) status('');
+    }
+    function walk(m) {
+      try {
+        const next = H.walk(day, m),
+          advance = next.at !== day.at;
+        if (advance) save();
+        day = next;
+        if (advance) refresh();
+        return true;
+      } catch (e) {
+        stop();
+        error(e);
+        return false;
+      }
+    }
+    function request(id, point) {
+      if (animating || busy) return;
+      close();
+      report('');
+      if (!scene.go(id, point)) {
+        route = [];
+        refresh();
+        return error(new RangeError('distance'));
+      }
+      if (id) status(t('이동 중', 'Walking') + ' · ' + station(id));
+      refresh();
+    }
+    function execute(id, input) {
+      let trial;
+      try {
+        trial = id === 'wait' ? H.wait(day, input.duration) : H.use(day, player.p, id, input);
+      } catch (e) {
+        route = [];
+        status('');
+        refresh();
+        return error(e);
+      }
+      const pending = day,
+        dt = trial.at - day.at,
+        kind = input.kind;
+      const title =
+        (id === 'wait' ? panelTitle(id) : station(id)) +
+        ' · ' +
+        (kind === 'rest' ? t('휴식', 'Rest') : kind === 'meal' ? t('식사', 'Meal') : l.eventName(kind)) +
+        ' +' +
+        dt +
+        t('분', ' min');
+      close();
+      report('');
+      animating = true;
+      refresh();
+      status(title);
+      let tick = -1;
+      scene.action(
+        { id, kind, food: input.items?.[0].id, rpm: input.rpm },
+        (fraction) => {
+          $('progress').value = fraction;
+          const at = pending.at + Math.floor(dt * fraction);
+          if (tick !== at) {
+            tick = at;
+            refresh({ ...trial, at });
+          }
+        },
+        () => {
+          animating = false;
+          save();
+          day = trial;
+          revision++;
+          status('');
+          refresh();
+          if (route.length) {
+            request(route[0].id);
+            return;
+          }
+          const k = B.keyMetric[kind],
+            v = V.pairedValues(k, H.value(pending, k), H.value(day, k));
+          const summary =
+            kind === 'void'
+              ? B.sample(day.run.samples.at(-1), t)
+              : `${l.name(k)} ${v.before} → <b>${v.after}</b> ${V.unit(k)}`;
+          report(`<strong>${title}</strong>${summary}`, kind === 'void' ? 9500 : 4800);
+        },
+      );
+    }
+    function arrive(id) {
+      if (route.length) {
+        const item = route.shift();
+        if (item.visit) {
+          status('');
+          refresh();
+          return use(item.id);
+        }
+        execute(item.id, item.input);
+      } else {
+        status('');
+        refresh();
+        use(id);
+      }
+    }
+    function inputValue() {
+      const kind = $('use').dataset.kind;
+      const number = (id) => $(id).valueAsNumber;
+      if (kind === 'meal') {
+        const entry = S.Foods.entry($('food').value, number('amount'));
+        return { kind, ...S.Foods.meal([entry], number('minutes')) };
+      }
+      if (kind === 'rest') return { kind, duration: number('minutes') };
+      const data = { kind, amount: number('amount') };
+      if (kind !== 'void') data.duration = number('minutes');
+      if (kind === 'ergometer') data.rpm = number('rpm');
+      return data;
+    }
+    function preview(changed = '') {
+      const form = $('use');
+      if (!form) return;
+      $('error').hidden = true;
+      $('preview').replaceChildren();
+      if ($('recipe')) {
+        const id = $('food').value;
+        $('recipe').replaceChildren();
+        if (changed === 'hm-food') $('amount').value = 1;
+        try {
+          const one = S.Foods.entry(id, $('amount').valueAsNumber);
+          const f = S.Foods.total([one]);
+          const row = S.Foods.record(id),
+            box = row.box;
+          $('unit').textContent = t(...row.unit);
+          const nutrients = [
+            t('탄수화물', 'Carbs') + ' ' + f.numeric.amount + ' g',
+            f.numeric.sugars != null ? t('당류', 'Sugars') + ' ' + f.numeric.sugars + ' g' : '',
+            f.kcal + ' kcal',
+          ].filter(Boolean);
+          $('recipe').innerHTML =
+            `<b>${f.weight} g</b> · ${nutrients.join(' · ')}${box ? B.btn('box', t('한 상자', 'One box') + ' · ' + box) : ''}
+ ${f.numeric.amount > 150 ? `<p>${t('큰 섭취량은 자료 범위 밖의 가정입니다.', 'Large portions exceed the evidence range.')}</p>` : ''}`;
+          if (changed !== 'hm-minutes') $('minutes').value = f.duration;
+        } catch (e) {
+          return error(e);
+        }
+      }
+      if (!form.checkValidity()) return;
+      try {
+        const v = inputValue();
+        const next = selected === 'wait' ? H.wait(day, v.duration) : H.use(day, player.p, selected, v);
+        const key = B.keyMetric[v.kind],
+          at = next.at;
+        let future = Math.min(next.run.n, at + 60);
+        let rested = next;
+        if (day.temperature !== 22 && future > at) {
+          // The accepted input may itself fill the event budget.
+          try {
+            rested = H.wait(next, future - at);
+          } catch (e) {
+            if (e.message !== 'count') throw e;
+            future = at;
+          }
+        }
+        const first = V.value(key, H.value(day, key), 1),
+          last = V.value(key, H.value(next, key), 1);
+        $('preview').innerHTML = `<h4>${l.name(key)} · ${V.unit(key)}</h4>
+ <div class="hm-forecast"><span>${l.at(day.start, day.at)}<b>${first}</b></span>${V.icon('more', 15)}
+ <span>${l.at(day.start, at)}<b>${last}</b></span>${future > at ? V.icon('more', 15) + `<span>${t('휴식', 'Rest')} +${future - at}${t('분', ' min')}<b>${V.value(key, H.value(rested, key, future), 1)}</b></span>` : ''}</div>`;
+      } catch (e) {
+        error(e);
+      }
+    }
+    function use(id, kind) {
+      if (busyNow()) return;
+      if (!id) return menu('places');
+      if (id !== 'wait' && !M.reachable(player.p, id)) return request(id);
+      selected = id;
+      show(id, B.form(id, kind, day, l));
+      preview();
+    }
+    function menu(id) {
+      if (busyNow()) return;
+      if (id === 'help') return show(id, B.help(l, scene.flat));
+      if (id === 'journal') show(id, B.journal(day, l));
+      if (id === 'places') show(id, B.places(player, l));
+      if (id === 'time') show(id, B.setup(day, st, lights));
+      if (id === 'body') {
+        show(
+          id,
+          `<p>${t('집의 활동과 현재 시각을 전신에 적용합니다. 전신의 이전 일정은 실행 취소로 복원할 수 있습니다.', 'Apply home activities and time to the body. Undo restores the prior schedule.')}</p>
+ <strong>${l.at(day.start, day.at)} · ${day.events.length}${t('개 조건', ' events')}</strong>
+ ${B.action('apply', t('전신에 적용하고 열기', 'Apply and view body'), 'profile', 'hm-go')}
+ ${B.btn('leave', t('적용하지 않고 닫기', 'Close without applying'), '', 'hm-secondary')}
+ <p>${t('이 탭에서 다시 집으로 돌아올 수 있습니다. 새로고침하면 집 안 기록이 지워집니다.', 'Reopen this home in the same tab. Reloading clears its history.')}</p>`,
+        );
+      }
+    }
+    async function read(text) {
+      if (busyNow()) return;
+      close(false);
+      scene.cancel();
+      busy = true;
+      report('');
+      const token = ++revision;
+      refresh();
+      status(t('문장 해석 중', 'Reading the action'));
+      try {
+        const result = await S.HomeIntent.read(text, day, a.analyze);
+        if (token !== revision || signal.aborted) return;
+        status('');
+        busy = false;
+        refresh();
+        if (result.id) {
+          $('input').value = '';
+          return request(result.id);
+        }
+        let at = day.at;
+        proposed = result.jobs;
+        const rows = proposed.map((job) => {
+          const start = at;
+          if (!job.visit) at += job.input.duration || 1;
+          return { ...job, at: start, end: at };
+        });
+        show(
+          'plan',
+          `<p>${t('각 장소로 걸어가서 순서대로 실행합니다. 이동 거리가 75m를 넘을 때마다 1분이 추가됩니다.', 'Walk to each place in sequence. Each 75 m of travel adds one minute.')}</p>
+ ${result.suggested ? `<p>${t('기기 내 모델이 제안한 해석입니다. 수량과 순서를 확인하세요.', 'Local model suggestion. Check quantities and order.')}</p>` : ''}
+ ${rows.some((r) => r.input?.kind === 'meal' && r.input.amount > 150) ? `<p>${t('큰 섭취량은 검증 범위 밖입니다.', 'Large portions are outside validation.')}</p>` : ''}
+ ${B.steps(rows, day, l)}
+ ${B.action('run', t('이대로 움직이기', 'Follow route'), 'play', 'hm-go')}`,
+        );
+      } catch (e) {
+        if (signal.aborted || revision !== token) return;
+        busy = false;
+        status('');
+        refresh();
+        error(e);
+      }
+    }
+    function reset(config) {
+      const next = H.initial(config);
+      save();
+      close();
+      day = next;
+      revision++;
+      lights = 'auto';
+      Object.assign(player, P.initial());
+      refresh();
+    }
+    scope.addEventListener(
+      'input',
+      (e) => {
+        if (e.target.closest('#hm-use')) preview(e.target.id);
+      },
+      { signal },
+    );
+    scope.addEventListener(
+      'submit',
+      (e) => {
+        e.preventDefault();
+        try {
+          if (e.target.id === 'hm-dock') read($('input').value);
+          if (e.target.id === 'hm-use') execute(selected, inputValue());
+          if (e.target.id === 'hm-settings') {
+            const before = day;
+            const n = H.climate(before, $('temp').valueAsNumber);
+            save();
+            day = n;
+            lights = $('lights').value;
+            close();
+            refresh();
+          }
+          if (e.target.id === 'hm-new') {
+            const [hh, mm] = $('start').value.split(':').map(Number);
+            reset({ person: st.person, start: hh * 60 + mm });
+          }
+        } catch (err) {
+          error(err);
+        }
+      },
+      { signal },
+    );
+    scope.addEventListener(
+      'click',
+      (e) => {
+        const b = e.target.closest('[data-hm]');
+        if (!b || b.disabled) return;
+        const k = b.dataset.hm;
+        try {
+          if (k === 'back') return close();
+          if (k === 'stop') return stop();
+          if (k === 'view') return scene.toggle();
+          if (busyNow()) return;
+          if (k === 'undo') {
+            const state = undo.pop();
+            if (!state) return;
+            stop();
+            day = state.day;
+            lights = state.lights;
+            Object.assign(player, state.player);
+            refresh();
+            return;
+          }
+          if (k === 'continue')
+            return reset({ person: st.person, start: st.start, events: st.events, at: st.minute });
+          if (k.startsWith('go-')) return request(k.slice(3));
+          if (k.startsWith('use-')) return use(k.slice(4));
+          if (k.startsWith('mode-')) return use(selected, k.slice(5));
+          if (k === 'wait') return use('wait');
+          if (k.startsWith('min-')) {
+            $('minutes').value = k.slice(4);
+            return preview('hm-minutes');
+          }
+          if (k === 'box') {
+            $('amount').value = S.Foods.record($('food').value).box;
+            return preview('hm-amount');
+          }
+          if (k === 'save') return a.save(csv(day), 'home-simulation.csv');
+          if (k === 'apply') return a.apply(day, B.keyMetric[day.log.at(-1)?.action?.kind] || 'glucose');
+          if (k === 'leave') return a.close();
+          if (k === 'run') {
+            route = proposed.slice();
+            $('input').value = '';
+            close();
+            return request(route[0].id);
+          }
+          menu(k);
+        } catch (ex) {
+          error(ex);
+        }
+      },
+      { signal },
+    );
+    scene = S.HomeScene.create(
+      scope,
+      player,
+      {
+        state: () => ({
+          minute: displayed.start + displayed.at,
+          lights,
+          at: displayed.at,
+          data: displayed.run.data,
+        }),
+        busy: busyNow,
+        move: walk,
+        arrive,
+        use,
+        request,
+        still,
+        dismiss: close,
+        interrupt: stop,
+        flat: () => menu('places'),
+      },
+      signal,
+      t,
+    );
+    refresh();
+    scene.wake();
+    if (options.request) {
+      $('input').value = options.request;
+      read(options.request);
+    }
+    return {
+      dispose() {
+        abort.abort();
+        clearTimeout(timer);
+        P.stop(player);
+        revision++;
+        a.remember({ day, player, undo, lights });
+      },
+    };
+  }
+  S.HomeLab = Object.freeze({ create, csv });
+})(globalThis);

@@ -95,6 +95,7 @@
     const presentKeys = (points) => observedKeys.filter((key) => points.some((p) => Object.hasOwn(p, key)));
     let studies,
       studyViewer = null,
+      home = null,
       active = '',
       arg = null,
       editPerson = null,
@@ -728,6 +729,24 @@
         show(k, t('피부 지도 · 공개 측정', 'Skin map · Public study'), S.SurfaceMap.markup(l), '', true);
         dialog.classList.add('w-region-dialog');
         studyViewer = S.SurfaceMap.create(dialog, l);
+      } else if (k === 'apartment') {
+        arg = null;
+        show(k, t('집에서 생활하기', 'Life at home'), S.HomeView.markup(l), '', true);
+        dialog.classList.add('hm-dialog');
+        studyViewer = S.HomeLab.create(dialog, st, data || {}, {
+          save,
+          close,
+          errorText: a.errorText,
+          saved: JSON.stringify(home?.day.person) === JSON.stringify(D.personOf(st.person)) ? home : null,
+          remember: (next) => {
+            home = next;
+          },
+          analyze: (text, opts) => pack.analyze(text, opts),
+          apply(day, key) {
+            close();
+            a.applyHome(day, key);
+          },
+        });
       } else if (k === 'rhythm-lab') {
         arg = null;
         show(k, S.RhythmView.title(t), S.RhythmView.markup(l), '', true);

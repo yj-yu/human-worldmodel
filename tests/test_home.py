@@ -149,6 +149,22 @@ def test_routes_are_built_from_actions_across_languages_and_clocks():
       assert.deepEqual(jobs.map(x=>x.id),['table','sofa','toilet']);
       assert.deepEqual(jobs.map(x=>x.input.duration),[20,60,undefined]);
       assert.equal(jobs[0].input.sugars,168);
+      const casual=await I.read("얘가 초코파이 한상자 먹고 한시간뒤에 쉬를 할때",a,Q.parse);
+      assert.deepEqual(casual.jobs,jobs);
+      const stop=await I.read("초코파이 한상자 먹고 한시간 뒤 화장실로 가기",a,Q.parse);
+      assert.deepEqual(stop.jobs.slice(0,2),jobs.slice(0,2));
+      assert.deepEqual(stop.jobs.at(-1),{id:'toilet',visit:true});
+      const fruit=await I.read("냉장고에서 사과 하나 먹고 소파로 가기",a,Q.parse);
+      assert.equal(fruit.jobs[0].id,'fridge');
+      assert.equal(fruit.jobs[0].input.items[0].id,'apple');
+      assert.equal(fruit.jobs[1].visit,true);
+      assert.deepEqual((await I.read("물 한잔 마시고 침대에서 한시간 쉬고 배뇨",a,Q.parse))
+        .jobs.map(x=>[x.id,x.input.duration]),[['sink',undefined],['bed',60],['toilet',undefined]]);
+      const tie=await I.read("커피 마시고 실내자전거 100W 30분",a,Q.parse);
+      assert.deepEqual(tie.jobs.map(j=>j.id),['coffee','bike']);
+      const visits=await I.read("drink 360 ml of water from the fridge and rest for 10 minutes on the sofa then go to the desk",a,Q.parse);
+      assert.deepEqual(visits.jobs.map(j=>j.id),['fridge','sofa','desk']);
+      await assert.rejects(()=>I.read("싱크대에서 초코파이 한 상자",a,Q.parse),/location/);
       const drink=await I.read('drink 315ml of water and pee after 30 minutes',a,Q.parse);
       assert.equal(drink.jobs[0].input.amount,315);
       assert.equal(drink.jobs[1].input.duration,29);

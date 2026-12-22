@@ -1,0 +1,29 @@
+# Building the apartment
+
+The Studio ships a small, original room generator and a baked three-channel texture. It loads no environment assets at runtime. The generated asset is checked in, so building the demo or playing a day does not require the baker.
+
+## Reproduce
+
+From the repository root, install Node.js 22 and use a separate Python 3.12 environment.
+
+```sh
+python -m venv .home-bake
+source .home-bake/bin/activate
+python -m pip install -r tools/atlas/requirements.txt
+python tools/atlas/build_home.py --check
+python tools/atlas/build_home.py
+python tools/atlas/build_home.py --check
+python -m pytest -q tests/test_home.py
+```
+
+Run the test with the project's development dependencies. The check compares the lamp parameters, geometry (positions, normals, material, layer and topology), texel packing, image dimensions and sample count. It decodes the file. It does not assume bit-identical ray intersections across CPUs. Regenerate after editing static geometry or light sources. Use `--dest /tmp/trial-light.js --samples 16` for a draft without modifying the checked-in asset.
+
+## Visible and simulated state
+
+- `hwm_home_map.js` defines metres, obstacles, interaction and walking targets. `hwm_home_room.js` and `hwm_home_mesh.js` build the apartment on both Node and the browser. The visible internal footprint is 9.8 × 7.5 m including partitions. The outer city and sky are scenery.
+- Chart packing at 54 samples per metre uses a 2,048 × 2,048 texture, padded by a texel on each side. Embree intersects rays against the same triangles as the player sees. The channels encode hemispherical diffuse visibility, one soft sun direction and the contribution of practical lights. The camera shader mixes intensity with time and the light switch. Shadows have a fixed solar direction. This is an illustration of lighting, not a solar trajectory or a thermal model.
+- The fixed scene has 103,066 triangles. The avatar, props and pedals move independently. Two planar mirror passes are selected by eye position and visibility, one at a time. A reflected view-projection and a clipping plane at the glass keep the real wall out of the virtual camera. Reflections are single bounce.
+- `hwm_home_screen.js` paints the desk and bike from at most 60 elapsed minutes and the current sample. The visible time can temporarily advance during an action. Cancelling returns to the last committed reading. Clothing, contact poses, decorative food and mirrors do not drive any biological output.
+- A stationary camera redraws on changes. Software WebGL uses a simpler material pass during movement. Canvas 2D preserves walking and the same body calculations when WebGL 2 is unavailable. The keyboard route, touch input and automatic travel all consume the same collision map.
+
+See [the Korean walkthrough](../../docs/68-home.md) for the clock, outputs and limitations.

@@ -1,0 +1,307 @@
+/* Bilingual HUD, location-specific controls and a scaled, keyboard-accessible
+ * floor plan. Input text never becomes HTML or part of the action log. */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio,
+    M = S.HomeMap,
+    H = S.HomeDay,
+    V = S.WorldView,
+    { icon } = V;
+  const keyMetric = {
+    water: 'water',
+    coffee: 'caffeine',
+    meal: 'glucose',
+    stress: 'hr',
+    ergometer: 'hr',
+    rest: 'glucose',
+    walk: 'hr',
+    void: 'bladder',
+  };
+  const keys = ['hr', 'glucose', 'gut', 'bladder'];
+  const place = (id, t) => t(...M.stations[id][2]);
+  const iconAt = {
+    sofa: 'clock',
+    coffee: 'coffee',
+    table: 'meal',
+    fridge: 'meal',
+    bed: 'sleep',
+    desk: 'stress',
+    toilet: 'void',
+    sink: 'water',
+    bike: 'cycle',
+  };
+  function placeName(p, t) {
+    const names = {
+      living: ['거실', 'Living room'],
+      kitchen: ['주방', 'Kitchen'],
+      bedroom: ['침실', 'Bedroom'],
+      bath: ['욕실', 'Bathroom'],
+    };
+    return t(...names[M.room(p)]);
+  }
+  function btn(id, title, contents = '', cls = '', extra = '') {
+    return `<button type="button" aria-label="${title}" title="${title}" data-hm="${id}" class="${cls}" ${extra}>${contents || title}</button>`;
+  }
+  function action(id, name, symbol, cls = '') {
+    return btn(id, name, icon(symbol, 17) + `<span>${name}</span>`, cls);
+  }
+  function map() {
+    const rect = ([a, b, c, d], fill) =>
+      `<rect x="${a}" y="${b}" width="${c - a}" height="${d - b}" rx=".045" fill="${fill}"/>`;
+    return `<svg viewBox="-5.2 -4.15 10.6 8.3" aria-hidden="true">
+ ${
+   rect(M.extent, '#f5edde') +
+   M.walls.map((r) => rect(r, '#74675a')).join('') +
+   Object.values(M.furniture)
+     .map((r) => rect(r, '#bdad98'))
+     .join('')
+ }
+ <path id="hm-route" fill="none" stroke="#207c77" stroke-width=".12" stroke-dasharray=".23 .104"/>
+ <g id="hm-me"><circle r=".38" fill="#164f57" stroke="#fff" stroke-width=".11"/><path d="M0-.82.259-.39Q0-.49-.259-.39Z" fill="#164f57"/></g></svg>`;
+  }
+  function markup({ t }) {
+    const help = t(
+      '이동 키나 바닥을 눌러 걷고, 드래그해 시선을 돌리세요.',
+      'Walk with the keys or tap the floor. Drag to look.',
+    );
+    return `<section id="hm-root" aria-label="${t('집에서 생활하기', 'Life at home')}">
+ <canvas id="hm-surface" tabindex="0" aria-label="${help}"></canvas>
+ <div id="hm-markers"></div>
+ <div class="hm-top">
+ ${btn('time', t('시간과 환경', 'Time and climate'), `<i>${icon('clock', 19)}</i><strong id="hm-clock"></strong><span id="hm-room"></span><small id="hm-deg"></small>`, 'hm-glass hm-time')}
+ <div class="hm-tools hm-glass">
+ ${btn('undo', t('직전 행동 되돌리기', 'Undo action'), icon('undo', 18))}
+ ${btn('view', t('시점 전환 (V)', 'Switch view (V)'), icon('cube', 17) + `<span id="hm-view"></span>`)}
+ ${btn('time', t('집 설정', 'Home settings'), icon('sliders', 18))}
+ ${btn('help', t('조작 방법', 'Controls'), icon('info', 18))}
+ </div></div>
+ ${btn('journal', t('몸 상태와 활동 기록', 'Body and activity'), `<div id="hm-vitals"></div><div class="hm-sub">${icon('pulse', 16)}${t('가상 신체', 'Simulation')}<span>${t('기록', 'Log')} ${icon('more', 13)}</span></div>`, 'hm-glass hm-readout')}
+ ${btn('view', t('평면도와 3D 시점 전환', 'Switch between plan and first person'), map(), 'hm-glass hm-mini')}
+ <div id="hm-motion" class="hm-glass" hidden><span id="hm-going"></span>${btn('stop', t('중지', 'Stop'), icon('pause', 14) + t('중지', 'Stop'))}<progress id="hm-progress" max="1" value="0"></progress></div>
+ <div id="hm-feedback" role="status" hidden></div>
+ <div id="hm-near" hidden></div>
+ <div id="hm-pad" aria-hidden="true"><span></span></div>
+ <div class="hm-bottom">
+ <div id="hm-guide"><kbd>WASD</kbd> ${t('이동', 'walk')} <kbd>${t('드래그', 'drag')}</kbd> ${t('둘러보기', 'look')} <kbd>E</kbd> ${t('사용', 'use')} <em>${t('가구나 바닥을 눌러 이동', 'Tap furniture or floor to walk')}</em></div>
+ <form class="hm-glass hm-dock" id="hm-dock">
+ ${action('places', t('목적지', 'Places'), 'pin')}
+ <input id="hm-input" aria-label="${t('행동이나 목적지 말하기', 'Action or destination')}" placeholder="${t('물 300mL 마시고 30분 뒤 소변', 'Water 300 mL, void in 30 min')}" autocomplete="off" maxlength="480"/>
+ <button type="submit" id="hm-send" title="${t('동선 확인', 'Preview route')}" aria-label="${t('동선 확인', 'Preview route')}">${icon('send', 17)}</button>
+ ${btn('wait', t('시간 보내기', 'Pass time'), icon('clock', 17) + `<span>${t('시간', 'Wait')}</span>`)}
+ ${action('body', t('전신 보기', 'Body'), 'profile', 'hm-gold')}
+ </form></div>
+ <aside id="hm-sheet" class="hm-glass" hidden aria-labelledby="hm-heading">
+ <div class="hm-heading"><h3 id="hm-heading"></h3>${btn('back', t('돌아가기', 'Back'), icon('close', 18))}</div>
+ <div id="hm-content"></div>
+ <div id="hm-error" role="alert" hidden></div>
+ </aside></section>`;
+  }
+  function spark(d, k) {
+    const a = d.run.data[k].slice(Math.max(0, d.at - 60), d.at + 1);
+    const lo = Math.min(...a),
+      hi = Math.max(...a),
+      minSpan = k === 'hr' ? 5 : k === 'glucose' ? 8 : 20;
+    const y = (v) => 13 - ((v - (hi + lo) / 2) * 21) / Math.max(minSpan, hi - lo);
+    const line = Array.from(a, (v, i) => 'L' + (60 - a.length + 1 + i) + ' ' + y(v).toFixed(2)).join('');
+    return `<svg class="hm-trace" viewBox="0 0 62 26" aria-hidden="true"><path d="M0 ${y(a[0])}${line}" stroke-width="1.55" stroke="currentColor" fill="none"/><circle cx="60" cy="${y(a.at(-1))}" r="2" fill="currentColor"/></svg>`;
+  }
+  function vitals(d, { t, name }) {
+    return keys
+      .map(
+        (k, i) => `<div data-signal="${k}">${icon(['pulse', 'glucose', 'stomach', 'void'][i], 17)}
+ <span>${k === 'gut' ? t('위장 탄수화물', 'Gut carbs') : k === 'bladder' ? t('방광', 'Bladder') : name(k)}</span><b>${V.value(k, H.value(d, k))}</b><small>${V.unit(k)}</small>${spark(d, k)}</div>`,
+      )
+      .join('');
+  }
+  function field(k, label, val, lo, hi, unit = '', step = 1) {
+    return `<label><span>${label}</span><span class="hm-number"><input id="hm-${k}" type="number" required value="${val}" min="${lo}" max="${hi}" step="${step}"/>${unit}</span></label>`;
+  }
+  function select(k, label, pairs, value) {
+    return `<label><span>${label}</span><select id="hm-${k}">${pairs.map(([id, text]) => `<option value="${id}" ${value === id ? 'selected' : ''}>${text}</option>`).join('')}</select></label>`;
+  }
+  function actionName(e, l) {
+    if (!e || e.kind === 'rest') return l.t('휴식', 'Rest');
+    const kind = l.eventName(e.kind);
+    return kind + ' · ' + l.eventLine(e);
+  }
+  function form(id, mode, day, l) {
+    const { t } = l;
+    const kind = mode || M.stations[id]?.[3][0] || 'rest';
+    const options = M.stations[id]?.[3] || [];
+    const minutes = (n, hi = 120) => field('minutes', t('시간', 'Duration'), n, 1, hi, t('분', 'min'));
+    let content = '',
+      label = '';
+    if (kind === 'meal') {
+      label = t('먹기', 'Eat');
+      content =
+        select(
+          'food',
+          t('음식', 'Food'),
+          S.Foods.labels.map((k) => [k, t(...S.Foods.record(k).name)]),
+          id === 'table' ? 'pie' : 'banana',
+        ) +
+        field('amount', t('수량', 'Servings'), 1, 0.1, 20, '<span id="hm-unit"></span>', 0.1) +
+        `<div id="hm-recipe"></div>` +
+        minutes(5);
+    } else if (kind === 'coffee') {
+      label = t('커피 마시기', 'Drink coffee');
+      content =
+        field('amount', t('카페인', 'Caffeine'), 90, 1, 300, 'mg') +
+        minutes(5) +
+        `<p>${t('카페인만 계산합니다. 물과 우유는 따로 추가하세요.', 'Caffeine only. Add water and milk separately.')}</p>`;
+    } else if (kind === 'water') {
+      label = t('물 마시기', 'Drink water');
+      content = field('amount', t('물', 'Water'), 300, 10, 1500, 'mL') + minutes(2, 240);
+    } else if (kind === 'ergometer') {
+      label = t('자전거 타기', 'Pedal');
+      content =
+        field('amount', t('출력', 'Power'), 80, 50, 200, 'W') +
+        field('rpm', t('회전수', 'Cadence'), 70, 50, 110, 'rpm') +
+        minutes(15, 180);
+    } else if (kind === 'stress') {
+      label = t('긴장 상태로 작업', 'Work under stress');
+      content =
+        field('amount', t('긴장 강도', 'Stress level'), 4, 1, 10, '/10') +
+        minutes(30, 180) +
+        `<p>${t('정신적 긴장의 가정값입니다.', 'Assumed mental stress.')}</p>`;
+    } else if (kind === 'void') {
+      label = t('소변 보기', 'Void');
+      content =
+        `<p>${t('현재 방광', 'Bladder now')} <strong>${H.value(day, 'bladder').toFixed(1)} mL</strong></p>` +
+        field('amount', t('비울 비율', 'Fraction voided'), 100, 1, 100, '%') +
+        `<p>${t('현재 시각에 채취하고 1분이 지납니다.', 'Sample at the current clock time, then advance one minute.')}</p>`;
+    } else {
+      label = t('시간 보내기', 'Pass time');
+      content =
+        minutes(id === 'desk' ? 30 : 15, 240) +
+        `<div class="hm-short">${[5, 15, 30, 60].map((n) => btn('min-' + n, n + t('분', ' min'))).join('')}</div>
+ <p>${t('깨어 있는 휴식으로 계산합니다. 수면 단계와 자세별 변화는 포함하지 않습니다.', 'Awake rest. No sleep stages or posture-specific effects.')}</p>`;
+    }
+    return `${options.length > 1 ? ' <div class="hm-short">' + options.map((k) => btn('mode-' + k, k === 'rest' ? t('휴식', 'Rest') : l.eventName(k), '', '', `aria-pressed="${k === kind}"`)).join('') + '</div>' : ''}
+ <form id="hm-use" data-kind="${kind}">${content}<div id="hm-preview"></div><button type="submit" class="hm-go">${icon(iconAt[id] || 'clock', 17)}${label}</button></form>`;
+  }
+  function places(player, { t }) {
+    return `<div class="hm-locations">${Object.entries(M.stations)
+      .map(([id, [p]]) => {
+        return btn(
+          'go-' + id,
+          place(id, t),
+          icon(iconAt[id], 21) + `<b>${place(id, t)}</b><small>${M.dist(player.p, p).toFixed(1)} m</small>`,
+        );
+      })
+      .join(
+        '',
+      )}</div><p>${t('거리는 직선 기준입니다. 가구를 피해 걸어갑니다.', 'Distances are direct. Walking routes wind around furniture.')}</p>`;
+  }
+  function steps(list, d, l) {
+    const { t } = l;
+    return `<ol class="hm-log">${list
+      .map(({ id, input, at, end, visit }) => {
+        if (visit)
+          return `<li><time>${l.at(d.start, at)}</time><div><b>${place(id, t)}</b><small>${t('도착해서 직접 선택', 'Choose on arrival')}</small></div></li>`;
+        const kind = input?.kind || 'rest';
+        return `<li><time>${l.at(d.start, at)}</time><div><b>${M.stations[id] ? place(id, t) : kind === 'walk' ? t('실내 이동', 'Indoor walk') : t('시간 보내기', 'Wait')} · ${end - at}${t('분', ' min')}</b><small>${actionName(input, l)}</small></div></li>`;
+      })
+      .join('')}</ol>`;
+  }
+  function sample(row, t) {
+    if (!row || row.mgDl == null) return t('배출할 소변이 없습니다.', 'Empty bladder.');
+    return `${row.ml.toFixed(1)} mL · ${t('포도당', 'glucose')} ${Number(row.mg.toPrecision(3))} mg<br>${row.mgDl.toFixed(2)} mg/dL · ${row.weightVolumePct.toFixed(5)}% w/v`;
+  }
+  function journal(d, l) {
+    const { t } = l;
+    const a = d.log.at(-1)?.at ?? 0;
+    const readings = [
+      'hr',
+      'glucose',
+      'gut',
+      'bladder',
+      'voided',
+      'insulin',
+      'sweat',
+      'energy',
+      'breaths',
+      'water',
+      'caffeine',
+      'steps',
+    ];
+    return `<div class="hm-stat">${t('이동 거리', 'Distance')} <b>${d.metres.toFixed(1)} m</b> · ${t('다음 보행 1분까지', 'Until next walking minute')} ${(H.strideMinute - d.pending).toFixed(1)} m</div>
+ <h4>${l.at(d.start, a)} → ${l.at(d.start, d.at)}</h4>
+ <div class="hm-values">${readings
+   .map((k) => {
+     const { after, delta } = V.pairedValues(k, H.value(d, k, a), H.value(d, k));
+     return `<div><span>${l.name(k)}</span><b>${after} <small>${V.unit(k)}</small></b><em>${delta}</em></div>`;
+   })
+   .join('')}</div>
+ ${d.run.samples
+   .slice()
+   .reverse()
+   .map(
+     (s) =>
+       `<div class="hm-spot"><strong>${t('모의 소변', 'Simulated void')} · ${l.at(d.start, s.at)}</strong><br>${sample(s, t)}</div>`,
+   )
+   .join('')}
+ <p>${t('가상 인체의 추정치입니다. 과량 섭취는 자료 범위를 벗어나며 소변 농도는 실제 검사에 쓸 수 없습니다.', 'Simulated estimates. Large portions extrapolate beyond available evidence. Urine results are unsuitable for clinical use.')}</p>
+ <h4>${t('집에서 한 일', 'Home history')} · ${d.log.length}</h4>
+ ${steps(
+   d.log
+     .slice()
+     .reverse()
+     .map((x) => ({ ...x, input: x.action })),
+   d,
+   l,
+ )}
+ ${action('save', t('활동과 수치 CSV', 'Activity and metrics CSV'), 'folder', 'hm-go')}`;
+  }
+  function setup(d, st, lights) {
+    const { l } = st,
+      { t } = l;
+    return `<form id="hm-settings">
+ ${field('temp', t('실내 온도', 'Room temperature'), d.temperature, 20, 36, '°C', 0.5)}
+ ${select(
+   'lights',
+   t('실내 조명', 'Lights'),
+   [
+     ['auto', t('시간에 맞게', 'Automatic')],
+     ['on', t('켜기', 'On')],
+     ['off', t('끄기', 'Off')],
+   ],
+   lights,
+ )}
+ <p>${t('앞으로 보내는 시간에 실내 온도가 적용됩니다. 조명은 화면만 바꿉니다.', 'Temperature applies to future minutes. Lights affect only the view.')}</p>
+ <button type="submit" class="hm-go">${t('설정 적용', 'Apply')}</button></form>
+ <hr><h4>${t('집 안 기록을 초기화하고 시작', 'Replace home history')}</h4>
+ <form id="hm-new">
+ <label>${t('시작 시각', 'Start time')}<input type="time" required id="hm-start" value="${V.clock(d.start)}"></label>
+ <button type="submit" class="hm-secondary">${t('빈 일정으로 시작', 'Start a fresh day')}</button></form>
+ ${action('continue', l.at(st.start, st.minute) + ' · ' + t('현재 몸에서 이어가기', 'From body cursor'), 'fork', 'hm-secondary')}
+ <p>${t('전신 화면의 과거와 이미 시작한 섭취를 유지합니다. 진행 중인 운동과 환경 노출은 입장할 때 끝납니다.', 'Keep the body’s past and intake underway. Exercise and exposures end on entry. Future plans stay outside.')}</p>
+ ${action('help', t('조작 방법', 'Controls'), 'info', 'hm-secondary')}`;
+  }
+  function help({ t }, fallback) {
+    return `<p>${t('물건을 눌러 다가가거나 바닥을 눌러 이동하세요. 목적지에서 먹고 마시거나 운동하고 쉴 수 있습니다.', 'Tap an object to approach it or tap a floor spot to walk. Eat, drink, exercise or rest when you arrive.')}</p>
+ ${!fallback ? `<p>${t('드래그로 시선, 두 손가락이나 휠로 확대, V로 시점을 바꿉니다.', 'Drag to look, pinch or use the wheel to zoom. Press V for the other view.')}</p>` : `<p>${t('이 기기에서는 평면도로 이동합니다. 신체 계산과 행동은 같습니다.', 'Using the floor plan on this device. Actions and physiology are identical.')}</p>`}
+ <p>${t('WASD 이동 · 방향키 전진과 회전 · E 사용 · Esc 중단. 휴대폰은 왼쪽 원을 밉니다.', 'WASD to move, arrows for forward and turn, E to use, Esc to cancel. Slide the left pad on a phone.')}</p>
+ <p>${t('시간은 행동할 때 흐릅니다. 1.25 m/s로 실제 이동한 거리 75 m마다 걷기 1분을 더합니다. 그 아래 거리는 누적됩니다.', 'Time advances with actions. At 1.25 m/s each 75 m travelled adds one minute of walking. Shorter trips accumulate.')}</p>
+ <p>${t('24시간 동안 조건 16개까지 가능합니다. 기본 실내 온도는 22°C입니다. 수치, 소변 성분, 움직임은 연구용 가정입니다.', 'Up to 16 events over 24 hours. Default temperature is 22°C. Readings, urine and movement are simulated research assumptions.')}</p>
+ ${btn('places', t('목적지 고르기', 'Choose destination'), '', 'hm-go')}`;
+  }
+  S.HomeView = Object.freeze({
+    markup,
+    btn,
+    place,
+    placeName,
+    form,
+    vitals,
+    places,
+    journal,
+    steps,
+    setup,
+    help,
+    sample,
+    keyMetric,
+    iconAt,
+    actionName,
+    action,
+  });
+})(globalThis);

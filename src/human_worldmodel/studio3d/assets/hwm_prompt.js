@@ -1875,5 +1875,5 @@
       throw error;
     }
   }
-  H.ScenarioPrompt = Object.freeze({ parse, MAX_LENGTH, rolloutRequest });
+  H.ScenarioPrompt = Object.freeze({ parse, normalize, MAX_LENGTH, rolloutRequest });
 })(globalThis);

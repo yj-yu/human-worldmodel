@@ -1,0 +1,475 @@
+/* Local input and rendering loop. Stop on blur, release all controls on
+ * disposal and only draw on demand in a stationary room. */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio,
+    M = S.HomeMap,
+    R = S.HomeRender,
+    P = S.HomePlayer,
+    V = S.HomeView;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  function overhead(canvas) {
+    const ctx = canvas.getContext('2d');
+    let project;
+    const draw = (scene) => {
+      const w = canvas.clientWidth,
+        h = canvas.clientHeight;
+      const compact = h <= 532;
+      const k = Math.min(w / 10.6, compact ? (h - 128) / 7.9 : h / 9.8),
+        cx = w * 0.5 - 0.1 * k,
+        cy = compact ? (h - 12) / 2 : h * 0.49;
+      const r = Math.min(2, root.devicePixelRatio || 1);
+      canvas.width = Math.round(w * r);
+      canvas.height = Math.round(h * r);
+      ctx.setTransform(r, 0, 0, r, 0, 0);
+      ctx.fillStyle = '#1d292e';
+      ctx.fillRect(0, 0, w, h);
+      project = ([x, , z]) => [cx + x * k, cy + z * k, 1];
+      const rect = ([a, b, c, d], fill, line = false) => {
+        ctx.fillStyle = fill;
+        ctx.fillRect(cx + a * k, cy + b * k, (c - a) * k, (d - b) * k);
+        if (line) {
+          ctx.strokeStyle = '#947b61';
+          ctx.strokeRect(cx + a * k, cy + b * k, (c - a) * k, (d - b) * k);
+        }
+      };
+      rect(M.extent, '#ddc2a1');
+      rect([1.96, 0.83, 5, 3.75], '#d6e3e0');
+      rect([-0.96, -3.24, 0.9, -0.43], '#f5e9d7');
+      rect([2, -3.75, 5, 0.71], '#e9cfae');
+      for (const a of M.walls) rect(a, '#584b42');
+      for (const [name, b] of Object.entries(M.furniture)) {
+        const padded = ['bed', 'sofa', 'stool', 'toilet', 'basin'].includes(name);
+        rect(b, padded ? '#fff7e7' : '#b18560', true);
+      }
+      ctx.beginPath();
+      ctx.setLineDash([6, 3]);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#116154';
+      for (const point of [scene.p, ...scene.path]) ctx.lineTo(cx + point[0] * k, cy + point[1] * k);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.save();
+      ctx.translate(cx + scene.p[0] * k, cy + scene.p[1] * k);
+      ctx.rotate(scene.heading);
+      ctx.fillStyle = '#115e5c';
+      ctx.strokeStyle = '#fff';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, Math.max(9, k * 0.26), Math.max(7, k * 0.203), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#422f23';
+      ctx.beginPath();
+      ctx.arc(0, -2, Math.max(5, k * 0.126), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return { project, ground: (x, y) => [(x - cx) / k, (y - cy) / k] };
+    };
+    return { draw };
+  }
+  function create(scope, player, callbacks, signal, t) {
+    const $ = (id) => scope.querySelector('#hm-' + id);
+    let canvas = $('surface');
+    const pad = $('pad'),
+      keys = new Set(),
+      touch = new Map();
+    const on = (node, type, fn, opts = {}) => node.addEventListener(type, fn, { signal, ...opts });
+    let renderer = null,
+      flat,
+      view,
+      plan = !!player.plan,
+      drag = null,
+      stick = null,
+      gesture = 0;
+    let frame = 0,
+      last = 0,
+      still = 0,
+      preview = null,
+      current = '',
+      zoom = 1;
+    const reduced = root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const labels = Object.fromEntries(
+      Object.entries(M.stations).map(([id, s]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.hm = 'go-' + id;
+        b.setAttribute('aria-label', t(...s[2]));
+        b.tabIndex = -1;
+        b.innerHTML = S.WorldView.icon(V.iconAt[id], 15) + `<span>${t(...s[2])}</span>`;
+        b.hidden = true;
+        $('markers').appendChild(b);
+        return [id, b];
+      }),
+    );
+    function fallback() {
+      if (flat || signal.aborted) return;
+      const c = canvas.cloneNode();
+      canvas.replaceWith(c);
+      canvas = c;
+      flat = overhead(c);
+      renderer?.dispose();
+      renderer = null;
+      plan = true;
+      scope.dataset.flat = 'true';
+      if (view) {
+        inputs();
+        redraw();
+      }
+    }
+    try {
+      renderer = R.create(canvas, () => redraw());
+    } catch {
+      fallback();
+    }
+    if (!renderer) fallback();
+    on(canvas, 'webglcontextlost', () => fallback());
+    const onMove = () => !!(player.path.length || player.target || keys.size || stick || preview);
+    function neutral() {
+      keys.clear();
+      stick = null;
+      drag = null;
+      touch.clear();
+      pad.firstElementChild.style.transform = '';
+    }
+    function cancel() {
+      neutral();
+      P.stop(player);
+      preview = null;
+      last = 0;
+      redraw();
+    }
+    function updateLabels(w, h) {
+      const [a, b] = player.p;
+      const path = [player.p, ...player.path];
+      $('route').setAttribute('d', path.map(([x, z], i) => (i ? 'L' : 'M') + x + ' ' + z).join(''));
+      $('me').setAttribute('transform', `translate(${a} ${b}) rotate(${(player.heading * 180) / Math.PI})`);
+      $('room').textContent = V.placeName(player.p, t);
+      const near = M.nearest(player.p, plan ? undefined : player.yaw);
+      Object.assign(scope.dataset, {
+        x: a.toFixed(4),
+        z: b.toFixed(4),
+        near: near || '',
+        target: player.target || '',
+        mode: flat ? 'flat' : plan ? 'plan' : 'first',
+      });
+      $('view').textContent = plan ? t('눈높이', 'Walk') : t('집 전체', 'Overview');
+      const moving = !!(player.target || preview || player.path.length);
+      const show = (moving || (plan && h <= 532) ? '' : near) || '';
+      if (show !== current) {
+        current = show;
+        $('near').innerHTML = show
+          ? V.btn(
+              'use-' + show,
+              V.place(show, t),
+              `<kbd>E</kbd> ${V.place(show, t)} ${S.WorldView.icon('more', 16)}`,
+              'hm-glass',
+            )
+          : '';
+      }
+      $('near').hidden = !show;
+      for (const [id, label] of Object.entries(labels)) {
+        const station = M.stations[id],
+          at = station[1],
+          pos = view.project(at);
+        let visible = !!pos && !preview;
+        if (!plan) {
+          // A single unobtrusive marker in walking view. Keep it off the
+          // far side of the bathroom and bedroom walls.
+          const line = M.room(player.p) === M.room(station[0]) || (player.p[0] < 1.84 && station[0][0] < 1.84);
+          visible = visible && line && (id === player.target || (!moving && id === near));
+        }
+        if (visible) {
+          const [x, y] = pos;
+          visible = x > 10 && x < w - 10 && y > 16 && y < h - 14;
+          if (visible) {
+            label.style.left = x + 'px';
+            label.style.top = y + 'px';
+            label.dataset.active = String(id === player.target || id === near);
+          }
+        }
+        label.hidden = !visible;
+      }
+    }
+    function draw(moving = false) {
+      if (signal.aborted || document.hidden) return;
+      const w = canvas.clientWidth,
+        h = canvas.clientHeight;
+      if (!w || !h) return;
+      const scene = { ...player, ...callbacks.state(), plan, zoom };
+      if (preview) {
+        scene.action = { ...preview.cfg, phase: preview.fraction };
+        if (!plan && !reduced) {
+          const pose = S.HomeActor.seat(scene.action.id);
+          if (pose) {
+            const w = Math.min(1, Math.sin(Math.PI * preview.fraction) * 2.3);
+            const s = w * w * (3 - 2 * w);
+            scene.p = player.p.map((x, i) => x + s * (pose.p[i] - x));
+            scene.height = 1.54 + s * (pose.height - 1.54);
+            const angle = pose.yaw - player.yaw;
+            scene.yaw += s * Math.atan2(Math.sin(angle), Math.cos(angle));
+            scene.pitch += s * (pose.pitch - scene.pitch);
+          }
+        }
+      }
+      if (player.target) scene.highlight = [...M.stations[player.target][1], 0.63];
+      if (flat) view = flat.draw(scene);
+      else {
+        view = R.camera(w, h, scene);
+        renderer.render(view, scene, moving);
+        scope.dataset.lit = String(renderer.info().ready);
+      }
+      updateLabels(w, h);
+    }
+    function redraw() {
+      if (signal.aborted || frame || document.hidden) return;
+      frame = requestAnimationFrame(tick);
+    }
+    function tick(now) {
+      frame = 0;
+      if (signal.aborted || document.hidden) return;
+      const dt = last ? Math.max(0, (now - last) / 1000) : 1 / 60;
+      last = now;
+      const active = onMove();
+      if (preview) {
+        const state = preview;
+        state.fraction = reduced ? 1 : clamp(state.fraction + Math.min(0.24, dt / state.seconds), 0, 1);
+        state.update(state.fraction);
+        if (state.fraction === 1) {
+          preview = null;
+          state.finish();
+        }
+      } else if (active) {
+        const pressed = (...codes) => Number(codes.some((k) => keys.has(k)));
+        const controls = {
+          forward: pressed('KeyW', 'ArrowUp') - pressed('KeyS', 'ArrowDown') + (stick?.z || 0),
+          right: pressed('KeyD') - pressed('KeyA') + (stick?.x || 0),
+          spin: pressed('ArrowRight') - pressed('ArrowLeft'),
+          tilt: pressed('KeyF') - pressed('KeyR'),
+        };
+        const before = player.p;
+        const { m, arrived } = P.step(player, dt, controls, plan, reduced);
+        if (m && !callbacks.move(m)) {
+          player.p = before;
+          cancel();
+          return;
+        }
+        if (arrived) callbacks.arrive(arrived);
+      }
+      draw(active || !!drag);
+      if (onMove()) redraw();
+      else {
+        if (active || drag) settle();
+        last = 0;
+      }
+    }
+    function settle() {
+      clearTimeout(still);
+      still = setTimeout(() => {
+        if (!onMove() && !drag) {
+          player.bob = 0;
+          player.walking = false;
+          callbacks.still();
+          redraw();
+        }
+      }, 113);
+    }
+    function go(id, point = null) {
+      if (!P.go(player, id, point)) return false;
+      redraw();
+      return true;
+    }
+    function toggle() {
+      if (flat) {
+        callbacks.flat();
+        return;
+      }
+      plan = !plan;
+      player.plan = plan;
+      zoom = 1;
+      redraw();
+    }
+    function action(cfg, update, finish) {
+      P.stop(player);
+      neutral();
+      preview = {
+        cfg,
+        seconds: reduced ? 0.03 : cfg.kind === 'ergometer' ? 2.8 : cfg.kind === 'rest' ? 1.56 : 2.06,
+        fraction: 0,
+        update,
+        finish,
+      };
+      redraw();
+    }
+    const blocked = () => !$('sheet').hidden;
+    const wake = () => {
+      if (!blocked()) canvas.focus({ preventScroll: true });
+    };
+    function manual() {
+      if (callbacks.busy() || player.path.length) callbacks.interrupt();
+    }
+    function keydown(e) {
+      if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || signal.aborted) return;
+      if (e.key === 'Escape' && (blocked() || callbacks.busy() || player.path.length)) {
+        e.preventDefault();
+        e.stopPropagation();
+        callbacks.interrupt();
+        return;
+      }
+      if (blocked() || e.target.closest?.('input,textarea,select')) return;
+      if (e.code === 'KeyV' || e.code === 'KeyE') {
+        e.preventDefault();
+        if (e.repeat) return;
+        if (e.code === 'KeyV') toggle();
+        else if (!callbacks.busy()) callbacks.use(M.nearest(player.p, plan ? undefined : player.yaw));
+        return;
+      }
+      if (!/^(?:Arrow(?:Left|Right|Up|Down)|Key[WASDRF])$/.test(e.code)) return;
+      e.preventDefault();
+      manual();
+      keys.add(e.code);
+      redraw();
+    }
+    on(root, 'keydown', keydown);
+    on(root, 'keyup', (e) => {
+      if (keys.delete(e.code)) settle();
+    });
+    on(root, 'blur', () => {
+      neutral();
+      settle();
+    });
+    on(document, 'visibilitychange', () => {
+      neutral();
+      last = 0;
+      if (!document.hidden) redraw();
+    });
+    function point(e) {
+      const r = canvas.getBoundingClientRect();
+      return [e.clientX - r.left, e.clientY - r.top];
+    }
+    function adjust(factor) {
+      zoom = clamp(zoom * factor, 1, plan ? 2.4 : 1.68);
+      redraw();
+    }
+    function inputs() {
+      on(
+        canvas,
+        'wheel',
+        (e) => {
+          if (!blocked()) {
+            e.preventDefault();
+            adjust(Math.exp(-e.deltaY * 0.0014));
+          }
+        },
+        { passive: false },
+      );
+      on(canvas, 'pointerdown', (e) => {
+        if (blocked()) {
+          callbacks.dismiss();
+          return;
+        }
+        if (e.button !== 0 || preview) return;
+        wake();
+        canvas.setPointerCapture(e.pointerId);
+        const [x, y] = point(e);
+        touch.set(e.pointerId, [x, y]);
+        if (touch.size === 2) {
+          gesture = M.dist(...touch.values());
+          drag = null;
+        } else if (touch.size === 1) drag = { id: e.pointerId, x, y, d: 0 };
+      });
+      on(canvas, 'pointermove', (e) => {
+        if (!touch.has(e.pointerId)) return;
+        const [x, y] = point(e);
+        touch.set(e.pointerId, [x, y]);
+        if (touch.size === 2) {
+          const d = M.dist(...touch.values());
+          if (d > 8 && gesture > 8) adjust(d / gesture);
+          gesture = d;
+          return;
+        }
+        if (!drag || drag.id !== e.pointerId || plan || preview) return;
+        const dx = x - drag.x,
+          dy = y - drag.y;
+        drag.x = x;
+        drag.y = y;
+        drag.d += Math.hypot(dx, dy);
+        if (drag.d <= 4) return;
+        if (callbacks.busy() || player.path.length) {
+          callbacks.interrupt();
+          return;
+        }
+        turn(dx, dy);
+      });
+      function turn(dx, dy) {
+        const k = 2.1 / Math.max(320, Math.min(canvas.clientHeight, canvas.clientWidth));
+        P.turn(player, -dx * k, -dy * k);
+        redraw();
+      }
+      function end(e) {
+        touch.delete(e.pointerId);
+        if (!drag || drag.id !== e.pointerId) return;
+        const clicked = e.type === 'pointerup' && drag.d <= 4;
+        drag = null;
+        settle();
+        if (!clicked || !view || preview || callbacks.busy() || blocked()) return;
+        const [x, y] = point(e);
+        const pick = flat ? { point: view.ground(x, y), id: null } : P.pick(view, x, y, plan);
+        if (pick) callbacks.request(pick.id, pick.point);
+      }
+      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) on(canvas, ev, end);
+    }
+    inputs();
+    function joystick(e) {
+      const r = pad.getBoundingClientRect(),
+        x = e.clientX - r.left - r.width / 2,
+        z = e.clientY - r.top - r.height / 2;
+      const d = Math.max(r.width * 0.3, Math.hypot(x, z));
+      stick = { id: e.pointerId, x: x / d, z: -z / d };
+      pad.firstElementChild.style.transform = `translate(${(x / d) * 23}px,${(z / d) * 23}px)`;
+      redraw();
+    }
+    on(pad, 'pointerdown', (e) => {
+      if (blocked()) return;
+      manual();
+      pad.setPointerCapture(e.pointerId);
+      joystick(e);
+    });
+    on(pad, 'pointermove', (e) => {
+      if (stick?.id === e.pointerId) joystick(e);
+    });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'])
+      on(pad, ev, (e) => {
+        if (stick?.id === e.pointerId) {
+          stick = null;
+          pad.firstElementChild.style.transform = '';
+          settle();
+        }
+      });
+    const observer = new ResizeObserver(redraw);
+    observer.observe(scope);
+    signal.addEventListener(
+      'abort',
+      () => {
+        observer.disconnect();
+        cancelAnimationFrame(frame);
+        clearTimeout(still);
+        renderer?.dispose();
+      },
+      { once: true },
+    );
+    redraw();
+    return {
+      redraw,
+      cancel,
+      go,
+      action,
+      wake,
+      toggle,
+      get flat() {
+        return !!flat;
+      },
+      diagnostics: () => renderer?.info(),
+    };
+  }
+  S.HomeScene = Object.freeze({ create });
+})(globalThis);

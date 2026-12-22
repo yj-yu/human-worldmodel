@@ -8913,3 +8913,100 @@ def test_local_recurrent_weights_and_shifted_activity_share_a_private_3d_clock(
     page.keyboard.press("Escape")
     page.wait_for_selector("#ic-root", state="detached")
     assert page.inner_text("#w-events") == before and not requests
+
+
+def test_private_walkable_home_routes_are_cancellable_and_share_the_body_cursor(
+    staged_page,
+):
+    import csv
+    from io import StringIO
+
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#hm-root[data-mode="flat"]')
+    page.context.set_offline(True)
+    requests = []
+    page.on(
+        "request",
+        lambda r: requests.append(r.url) if r.url.startswith("http") else None,
+    )
+
+    def press(k, region="#hm-root"):
+        page.locator(f'{region} [data-hm="{k}"]:visible').first.click()
+
+    def at(n, t):
+        page.wait_for_selector(
+            f'#hm-root[data-minute="{t}"][data-actions="{n}"][data-busy="false"]',
+            timeout=45000,
+        )
+
+    def propose():
+        page.fill("#hm-input", "초코파이 한 상자 먹고 한 시간 뒤 소변")
+        page.press("#hm-input", "Enter")
+        page.wait_for_selector('[data-hm="run"]')
+
+    at(0, 0)
+    assert page.evaluate("""()=>['#hm-root','#hm-dock','.hm-top'].every(s=>{
+    const node=document.querySelector(s);return node.clientWidth>=node.scrollWidth;})""")
+    before = page.inner_text("#w-events")
+    page.keyboard.down("w")
+    page.wait_for_function("Number(document.querySelector('#hm-root').dataset.z)<1.75")
+    page.keyboard.up("w")
+    propose()
+    assert page.locator(".hm-bottom").evaluate("e=>e.inert")
+    assert page.locator("#hm-sheet ol li").count() == 3
+    press("run")
+    page.wait_for_selector("#hm-root[data-busy=true]")
+    press("stop")
+    at(0, 0)
+    propose()
+    press("run")
+    at(3, 81)
+    assert "mg/dL" in page.inner_text("#hm-feedback")
+    assert page.inner_text("#w-events") == before
+    press("journal")
+    with page.expect_download() as download:
+        press("save")
+    rows = list(csv.DictReader(StringIO(download.value.path().read_text())))
+    assert len(rows) == 82
+    assert [rows[k]["location"] for k in [0, 20, 80]] == ["table", "sofa", "toilet"]
+    assert rows[0]["amount"] == "300"
+    assert 5.9 < float(rows[80]["void_glucose_mg_dl"]) < 6
+    assert not rows[81]["void_glucose_mg_dl"]
+    press("back")
+    press("undo")
+    at(2, 80)
+    press("time")
+    page.fill("#hm-temp", "31.5")
+    page.select_option("#hm-lights", "on")
+    page.locator("#hm-settings button").click()
+    assert page.get_attribute("#hm-root", "data-lights") == "on"
+    press("body")
+    press("apply")
+    page.wait_for_selector("#hm-root", state="detached")
+    assert page.inner_text("#w-events") != before
+    assert "300" in page.inner_text("#w-events")
+    page.click("[data-w=apartment]")
+    at(2, 80)
+    press("places")
+    press("go-fridge", "#hm-sheet")
+    page.wait_for_selector("#hm-use")
+    page.select_option("#hm-food", "pie")
+    press("box")
+    assert page.input_value("#hm-amount") == "12"
+    assert "168 g" in page.inner_text("#hm-recipe")
+    press("mode-water")
+    assert page.get_attribute("#hm-use", "data-kind") == "water"
+    page.fill("#hm-amount", "370")
+    page.locator("#hm-use button[type=submit]").click()
+    at(3, 82)
+    press("time")
+    page.fill("#hm-start", "21:15")
+    page.locator("#hm-new button").click()
+    at(0, 0)
+    assert page.inner_text("#hm-clock") == "21:15"
+    assert not requests

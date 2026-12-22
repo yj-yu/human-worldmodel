@@ -46,7 +46,10 @@
     if (Object.hasOwn(names, s)) return names[s];
     return Object.keys(M.stations).find((k) => M.stations[k][2].some((v) => v.toLowerCase() === s));
   }
-  function rest(text) {
+  function rest(raw) {
+    const text = S.ScenarioPrompt.normalize(raw)
+      .replace(/^(책상(?:에서|에)?\s*.*?)(?:작업하기|일하기|작업하고|일하고|작업|업무)[.!? ]*$/u, '$1휴식')
+      .replace(/(쉬고|앉아|앉기|앉고|앉아\s*있기|잠깐\s*쉬기|휴식하고|휴식하기)[.!? ]*$/u, '휴식');
     const ko =
       /^(?:(소파|침대|책상)(?:에서|에)?\s*)?(?:(\d+)\s*(분|시간)\s*(?:동안\s*)?)?(?:쉬기|쉬자|쉬어|쉬고\s*싶어|휴식|기다리기|기다려|누워\s*있기)[.!? ]*$/u.exec(
         text,
@@ -70,10 +73,14 @@
       probe = H.use(probe, M.stations[id][0], id, input);
       jobs.push({ id, input });
     }
+    let lastPulse = null;
     for (const event of result.events) {
       const { at, ...action } = event;
       if (!Object.hasOwn(targets, action.kind)) error('homeEvent');
       let wait = day.at + at - probe.at;
+      // Untimed pulses in the body grammar share a timestamp. At home each
+      // visit occupies at least one minute, with ties in instruction order.
+      if (wait < 0 && lastPulse === at) wait = 0;
       if (wait < 0) error('homeTime');
       while (wait > 0) {
         const duration = Math.min(240, wait);
@@ -81,9 +88,68 @@
         wait -= duration;
       }
       add(targets[action.kind], action);
+      lastPulse = action.duration ? null : at;
+    }
+    if (Number.isInteger(result.inspect)) {
+      let extra = day.at + result.inspect - probe.at;
+      while (extra > 0) {
+        const duration = Math.min(240, extra);
+        add('sofa', { kind: 'rest', duration });
+        extra -= duration;
+      }
     }
     if (jobs.length > 24) error('count');
     return { jobs, suggested: !!result.suggested };
+  }
+  // Split only at an explicit pause or destination. Let the quantity
+  // grammar bind other conjunctions, durations and delays as one instruction.
+  function clauses(text) {
+    const slices = text
+      .split(
+        /(?<=먹고|마시고|한 다음|앉고|쉬고|타고|휴식하고|작업하고|일하고)\s*|(?:\s*[,，;]\s*|\s*그리고\s*|\s+(?:and(?: then)?|then)\s+)/iu,
+      )
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const parts = [];
+    let phrases = [];
+    function flush() {
+      if (phrases.length) parts.push({ text: phrases.join(', ') });
+      phrases = [];
+    }
+    for (const s of slices) {
+      const pause = rest(s);
+      if (pause) {
+        flush();
+        parts.push({ pause });
+      } else phrases.push(s);
+    }
+    flush();
+    return parts.some((p) => p.pause) ? parts : [{ text }];
+  }
+  function ending(text) {
+    // "Go to" opens the controls without inferring that someone eats, works
+    // under stress or voids just by visiting the room.
+    const m =
+      /(?:^|\s+|[,，])((?:주방|부엌|식탁|냉장고|침실|침대|소파|거실|화장실|욕실|책상|실내 자전거|싱크대|커피 머신)\s*(?:으로|로|에)?\s*(?:가자|이동|가\s*줘|가기|가)|(?:go|move|walk)\s+to\s+(?:the\s+)?[a-z ]+)[.?! ]*$/iu.exec(
+        text,
+      );
+    if (!m || !m.index) return null;
+    const id = destination(m[1]);
+    if (!id) return null;
+    let rest = text
+      .slice(0, m.index)
+      .trim()
+      .replace(/(?:[,，]|그리고|\band(?: then)?|\bthen)\s*$/iu, '')
+      .trim();
+    if (/(?:후에?|뒤에?)$/u.test(rest)) rest += ' 휴식';
+    return { text: rest, id };
+  }
+  function location(text) {
+    const ko = /^(냉장고|식탁|싱크대|주방|부엌|커피\s*머신)(?:에서|로\s*가서|에\s*가서)\s*/u.exec(text);
+    const en = /\s+(?:at|from)\s+(?:the\s+)?(fridge|table|sink|kitchen)$/iu.exec(text);
+    const source = ko || en;
+    if (!source) return { text };
+    return { text: text.replace(source[0], '').trim(), id: destination(source[1].replace(/\s+/gu, '')) };
   }
   async function read(raw, day, analyze) {
     const text = raw.normalize('NFKC').trim();
@@ -91,12 +157,40 @@
     if (text.length > S.ScenarioPrompt.MAX_LENGTH) error('long');
     const id = destination(text);
     if (id) return { id };
-    const pause = rest(text);
-    if (pause) {
-      H.use(day, M.stations[pause.id][0], pause.id, pause.input);
-      return { jobs: [pause] };
+    const tail = ending(text);
+    const parts = clauses(tail ? tail.text : text);
+    if (!parts.length || parts.length > 24) error('count');
+    const jobs = [];
+    let cursor = day,
+      suggested = false;
+    for (const { text: line, pause } of parts) {
+      let items;
+      if (pause) items = [pause];
+      else {
+        const source = location(line);
+        const result = await analyze(source.text, {
+          start: (cursor.start + cursor.at) % 1440,
+          height: day.person.height,
+        });
+        const list = compile(cursor, result);
+        suggested ||= list.suggested;
+        items = list.jobs;
+        if (source.id) {
+          const first = items.find((j) => j.input.kind !== 'rest');
+          if (!first) error('homeEvent');
+          if (source.id === 'sink' && /^(?:주방|부엌)|\bkitchen$/iu.test(line) && first.input.kind === 'meal')
+            first.id = 'table';
+          else first.id = source.id;
+        }
+      }
+      for (const item of items) {
+        if (jobs.length >= 24) error('count');
+        cursor = H.use(cursor, M.stations[item.id][0], item.id, item.input);
+        jobs.push(item);
+      }
     }
-    return compile(day, await analyze(text, { start: (day.start + day.at) % 1440, height: day.person.height }));
+    if (tail) jobs.push({ id: tail.id, visit: true });
+    return { jobs, suggested };
   }
   S.HomeIntent = Object.freeze({ link, destination, compile, read });
 })(globalThis);

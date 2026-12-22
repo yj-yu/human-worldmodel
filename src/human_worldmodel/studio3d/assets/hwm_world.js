@@ -1361,6 +1361,12 @@
         if (updateTimer) compute(false, true);
         return command(st.sequence ? 'sequence-restart' : 'sequence');
       }
+      const home = !useDemo && S.HomeIntent.link(text);
+      if (home) {
+        if (updateTimer) compute(false, true);
+        message('');
+        return panels.open('apartment', home);
+      }
       if (!useDemo && S.ResponseLanguage.matches(text)) {
         if (updateTimer) compute(false, true);
         let request;
@@ -2528,6 +2534,34 @@
         add,
         restoreScenario,
         applyPlan,
+        applyHome(day, key) {
+          remember();
+          message('');
+          Object.assign(st, zero(), {
+            start: day.start,
+            events: clone(day.events),
+            assumed: day.events.map(() => []),
+            minute: day.at,
+            horizon: day.run.n,
+            focus: -1,
+            metric: key,
+            part: null,
+            tall: false,
+            expanded: false,
+            editing: -1,
+          });
+          $('prompt').value = '';
+          $('append').checked = false;
+          compute();
+          setTime(day.at);
+          if (compact.matches) tab('results');
+          toast(
+            t(
+              '집에서 한 활동을 적용했습니다. 실행 취소로 복원하세요.',
+              'Home applied. Undo restores the prior schedule.',
+            ),
+          );
+        },
         applyIntake(plan) {
           applyPlan({ ...plan, view: 'sequence' });
           play(false);
@@ -2579,6 +2613,7 @@
     // These shareable links open a tool only. Never interpret a URL as
     // an assay value, profile, free-text action or a model download.
     const publicViews = new Map([
+      ['#world/home', ['apartment']],
       ['#world/labs', ['labs']],
       ['#world/rhythm', ['rhythm-lab']],
       ['#world/rhythm-sync', ['rhythm-lab', { record: true }]],
