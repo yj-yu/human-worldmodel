@@ -51,5 +51,47 @@
       g.fill();
     }
   }
-  S.HomeScreen = Object.freeze({ draw });
+  // One texture for both wall surfaces. Its contents are independent of the
+  // body trace and are refreshed even if a setting changes at the same time.
+  function wall(canvas, { temperature = 22, humidity = 50, air = 1, lights = 'auto' }) {
+    const g = canvas.getContext('2d');
+    const rect = (x, y, w, h, c) => {
+      g.fillStyle = c;
+      g.fillRect(x, y, w, h);
+    };
+    const text = (str, x, y, size, c, weight = 600, align = 'left') => {
+      g.font = weight + ' ' + size + 'px sans-serif';
+      g.fillStyle = c;
+      g.textAlign = align;
+      g.fillText(str, x, y);
+    };
+    const snow = '#effdf7',
+      slate = '#adbec8',
+      mint = '#96f0d1',
+      amber = '#ffd898';
+    const tone = temperature >= 29 ? amber : temperature <= 21 ? '#8bd7ff' : mint;
+    rect(0, 0, 512, 512, '#0c1b21');
+    // Large, two-tone readout under the unit's smoked insert.
+    text(temperature + '°', 258, 161, Number.isInteger(temperature) ? 178 : 151, tone, 500, 'center');
+    rect(0, 224, 512, 288, '#10252b');
+    rect(19, 241, 474, 45, '#193942');
+    const dot = (x, y, r, c) => {
+      g.beginPath();
+      g.fillStyle = c;
+      g.arc(x, y, r, 0, 2 * Math.PI);
+      g.fill();
+    };
+    dot(41, 264, 6, tone);
+    text('ROOM', 62, 272, 21, snow);
+    text('LIGHTS   ' + lights.toUpperCase(), 474, 271, 18, lights === 'on' ? amber : slate, 500, 'right');
+    text(temperature + '°', 25, 416, Number.isInteger(temperature) ? 128 : 98, snow, 500);
+    text('C E L S I U S', 36, 468, 17, slate, 500);
+    rect(268, 314, 2, 166, '#30515a');
+    text(humidity + '%', 296, 354, 52, '#a2d7f9');
+    text('RH', 481, 354, 21, slate, 500, 'right');
+    text(air.toFixed(1), 296, 426, 53, tone);
+    text('m/s', 481, 426, 26, slate, 500, 'right');
+    for (let i = 0; i < 12; i++) rect(298 + i * 15.4, 459, 11, 10, i < air * 3 ? tone : '#30515a');
+  }
+  S.HomeScreen = Object.freeze({ draw, wall });
 })(globalThis);

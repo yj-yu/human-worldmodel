@@ -35,6 +35,12 @@
     basin: [4.46, 2.24, 5, 3.65],
     shower: [3.87, 0.83, 5, 2.1],
   };
+  // Two controller surfaces on the west wall. Centre, width and height in
+  // metres. Both share the current room values and the Settings action.
+  const cooling = {
+    unit: { z: -1.58, y: 2.28, w: 1.19, h: 0.398, d: 0.261 },
+    dial: { z: -0.714, y: 1.395, w: 0.314, h: 0.203, d: 0.044 },
+  };
   const stations = {
     // standing position, point of interest, names and admissible actions
     sofa: [[0.57, -0.92], [1.34, 0.68, -1.45], ['소파', 'Sofa'], ['rest']],
@@ -215,6 +221,7 @@
     spawn,
     walls,
     furniture,
+    cooling,
     stations,
     radius,
     dist,

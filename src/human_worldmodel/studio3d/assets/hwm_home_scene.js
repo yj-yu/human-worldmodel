@@ -101,7 +101,64 @@
         return [id, b];
       }),
     );
+    // Only visible objects get a hint. Cache a destination's route while the
+    // cursor moves over it. There are no walking or clock effects on hover.
+    const hint = $('hint'),
+      ghost = $('path-hint');
+    let hovered = '',
+      width = 0,
+      height = 0;
+    function clearHint() {
+      if (!hovered) return;
+      hovered = '';
+      canvas.removeAttribute('data-over');
+      hint.hidden = true;
+      ghost.removeAttribute('d');
+    }
+    function describe(id, x, y) {
+      if (!id || drag || onMove() || !view || preview || blocked() || callbacks.busy()) return clearHint();
+      if (hovered !== id) {
+        clearHint();
+        const climate = id === 'climate';
+        let detail = '';
+        if (climate) {
+          const env = callbacks.state();
+          detail = env.temperature + '°C · ' + V.climateText(env);
+        } else {
+          const path = M.route(player.p, M.stations[id][0]);
+          if (!path) return;
+          const points = [player.p, ...path];
+          const metres = path.reduce((d, p, i) => d + M.dist(p, points[i]), 0);
+          if (metres > 0.05) {
+            ghost.setAttribute('d', points.map(([x, z], i) => (i ? 'L' : 'M') + x + ' ' + z).join(''));
+            detail = metres.toFixed(1) + ' m';
+          } else detail = t('사용', 'Use');
+        }
+        hovered = id;
+        canvas.dataset.over = id;
+        const title = climate ? t('실내 환경', 'Room settings') : V.place(id, t);
+        hint.innerHTML =
+          S.WorldView.icon(climate ? 'sliders' : V.iconAt[id], 16) +
+          '<b>' +
+          title +
+          '</b><span>' +
+          detail +
+          '</span>';
+        hint.hidden = false;
+        width = hint.offsetWidth;
+        height = hint.offsetHeight;
+      }
+      hint.style.left = clamp(x + 15, 8, canvas.clientWidth - width - 8) + 'px';
+      hint.style.top = (y + height + 26 > canvas.clientHeight ? y - height - 15 : y + 16) + 'px';
+    }
+    for (const [id, b] of Object.entries(labels)) {
+      on(b, 'pointermove', (e) => {
+        if (e.pointerType === 'mouse') describe(id, ...point(e));
+      });
+      on(b, 'pointerleave', clearHint);
+    }
     function fallback() {
+      clearHint();
       if (flat || signal.aborted) return;
       const c = canvas.cloneNode();
       canvas.replaceWith(c);
@@ -126,6 +183,7 @@
     const onMove = () =>
       !!(player.path.length || player.target || keys.size || stick || (preview && !preview.paused));
     function neutral() {
+      clearHint();
       keys.clear();
       stick = null;
       drag = null;
@@ -242,6 +300,7 @@
         scope.dataset.lit = String(info.ready);
         scope.dataset.shadows = String(info.shadows);
       }
+      if (moving || onMove() || preview || view.settling) clearHint();
       updateLabels(w, h);
     }
     function redraw() {
@@ -307,6 +366,7 @@
       return true;
     }
     function toggle(camera = false) {
+      clearHint();
       if (flat) {
         callbacks.flat();
         return;
@@ -436,6 +496,7 @@
       return [e.clientX - r.left, e.clientY - r.top];
     }
     function adjust(factor) {
+      clearHint();
       zoom = clamp(zoom * factor, 1, plan ? 2.4 : 1.68);
       redraw();
     }
@@ -451,7 +512,9 @@
         },
         { passive: false },
       );
+      on(canvas, 'pointerleave', clearHint);
       on(canvas, 'pointerdown', (e) => {
+        clearHint();
         if (blocked()) {
           callbacks.dismiss();
           return;
@@ -467,7 +530,13 @@
         } else if (touch.size === 1) drag = { id: e.pointerId, x, y, d: 0 };
       });
       on(canvas, 'pointermove', (e) => {
-        if (!touch.has(e.pointerId)) return;
+        if (!touch.has(e.pointerId)) {
+          if (e.pointerType === 'mouse' && !e.buttons && view && !flat && !onMove() && !preview && !blocked()) {
+            const [x, y] = point(e);
+            describe(P.pick(view, x, y, plan)?.id, x, y);
+          }
+          return;
+        }
         const [x, y] = point(e);
         touch.set(e.pointerId, [x, y]);
         if (touch.size === 2) {
@@ -503,7 +572,8 @@
         if (!clicked || !view || preview || callbacks.busy() || blocked()) return;
         const [x, y] = point(e);
         const pick = flat ? { point: view.ground(x, y), id: null } : P.pick(view, x, y, plan);
-        if (pick) callbacks.request(pick.id, pick.point);
+        if (pick?.id === 'climate') callbacks.climate();
+        else if (pick) callbacks.request(pick.id, pick.point);
       }
       for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) on(canvas, ev, end);
     }

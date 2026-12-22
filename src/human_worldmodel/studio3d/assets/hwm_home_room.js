@@ -723,6 +723,64 @@
       B(2.864, 1.219, 0.987, 0.747, 0.027, 0.029, steel, T.metal);
       B(2.871, 0.923, 1.005, 0.468, 0.631, 0.058, 0x738a7c, T.linen, 0.025);
     }
+    function climatePanel() {
+      // The local positive Z points into the room. Keep wall controls out of
+      // the top-down cutaway but include their real surface in the light bake.
+      const { unit, dial } = M.cooling;
+      const face = (x, y, z, w, h) =>
+        patch(1, 1, w, h, white, T.display, (u, v) => [
+          [x + (u - 0.5) * w, y + (v - 0.5) * h, z],
+          [0, 0, 1],
+        ]);
+      part(
+        1,
+        () => {
+          group(M.extent[0], unit.y, unit.z, pi / 2, () => {
+            const { w, d, h } = unit;
+            // Heat exchanger, curved cover, seam and the two return grilles.
+            B(0, 0, 0.102, w - 0.017, h - 0.008, 0.212, 0xbabdb8, T.paint, 0.034);
+            B(0, 0.039, d - 0.073, w, h - 0.079, 0.141, 0xf4f4f1, T.paint, 0.03);
+            B(0, 0.038, d - 0.012, w - 0.019, h - 0.104, 0.025, 0xfafaf8, T.paint, 0.01);
+            B(0, 0.14, d + 0.001, w - 0.075, 0.003, 0.001, 0xb1b6af, T.metal);
+            B(0, -0.151, d - 0.055, w - 0.112, 0.084, 0.02, 0x31383b, T.metal, 0.009, 1);
+            // Vertical dividers and pitched discharge vanes.
+            for (let i = -6; i <= 6; i++) B(i * 0.078, -0.151, d - 0.032, 0.005, 0.069, 0.026, 0x979c97);
+            for (const [y, z] of [
+              [-0.146, d - 0.023],
+              [-0.18, d - 0.035],
+            ]) {
+              group(0, y, z, 0, () => B(0, 0, 0, w - 0.137, 0.007, 0.066, 0xdfdfda, T.paint, 0.003, 1), 0, 0.33);
+            }
+            for (const dx of [-0.262, 0.262]) {
+              B(dx, 0.193, 0.086, 0.465, 0.01, 0.084, 0x858886);
+              for (const z of [0.062, 0.086, 0.11]) B(dx, 0.199, z, 0.46, 0.006, 0.011, 0xdadbd5);
+            }
+            // Charcoal inset and an emissive temperature readout.
+            B(0.398, 0.033, d + 0.002, 0.174, 0.075, 0.01, 0x192b30, T.metal, 0.005, 1);
+            face(0.398, 0.033, d + 0.0072, 0.154, 0.06);
+            for (let i = 0; i < 4; i++)
+              B(
+                -0.444 + i * 0.009,
+                0.031,
+                d + 0.002,
+                0.004,
+                0.018 - Math.abs(1.5 - i) * 0.006,
+                0.002,
+                steel,
+                T.metal,
+              );
+          });
+          group(M.extent[0], dial.y, dial.z, pi / 2, () => {
+            const { w, h, d } = dial;
+            B(0, 0, 0.012, w - 0.016, h - 0.019, 0.026, 0x898e8c, T.paint, 0.008, 1);
+            B(0, 0, d - 0.016, w, h, 0.032, 0xf6f4ed, T.paint, 0.013);
+            B(0, 0, d - 0.001, w - 0.021, h - 0.027, 0.008, 0x202d32, T.metal, 0.004, 1);
+            face(0, 0, d + 0.0033, 0.272, 0.153);
+          });
+        },
+        0.81,
+      );
+    }
     function cycle() {
       group(0.421, 0.016, 3, pi, () => {
         for (const z of [-0.466, 0.458]) {
@@ -767,6 +825,7 @@
     bedroom();
     bath();
     cycle();
+    climatePanel();
     if (outside) balcony();
     return mesh.patches;
   }

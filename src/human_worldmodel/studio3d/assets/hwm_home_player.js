@@ -126,11 +126,20 @@
       desk: [M.furniture.work, 1.42],
       toilet: [M.furniture.toilet, 0.93],
     };
+    if (!plan) {
+      // A control can be above the counters, so test only its mounted
+      // height. The cutaway omits this wall and its controls.
+      for (const [k, { z, y, d, w, h }] of Object.entries(M.cooling)) {
+        const x = M.extent[0],
+          pad = k === 'unit' ? 0.015 : 0.026;
+        objects[k] = [[x, z - w / 2 - pad, x + d + pad, z + w / 2 + pad], y + h / 2 + pad, y - h / 2 - pad];
+      }
+    }
     const hit = Object.entries(objects)
       .map(([id, b]) => [id, box(...b)])
       .filter(([, d]) => d !== null && d < near)
       .sort((a, b) => a[1] - b[1])[0];
-    if (hit) return { id: hit[0] };
+    if (hit) return { id: Object.hasOwn(M.cooling, hit[0]) ? 'climate' : hit[0] };
     const point = view.ground(x, y);
     if (!point || !M.free(point) || (!plan && near < -ray.origin[1] / ray.direction[1])) return null;
     return { id: null, point };

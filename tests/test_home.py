@@ -913,3 +913,40 @@ def test_air_conditions_follow_accepted_minutes_prefixes_and_legacy_files():
         assert.throws(()=>L.load(JSON.stringify(changed)),/homeFile/);
     }
     """)
+
+
+def test_home_wall_controls_are_pickable_in_3d_and_render_independently_of_body_time():
+    run("""
+    for (const k of ["math","home_mesh","home_room","home_player","home_render","home_screen"])
+      require("./hwm_"+k);
+    const {HomeRender:R,HomePlayer:P,HomeScreen:B,HomeMesh:Mesh,HomeRoom:Room}=HWMStudio;
+    const screens=Room.build().filter(p=>p.m===Mesh.Mat.display&&p.layer===1);
+    assert.equal(screens.length,2);
+    const eye=P.initial();
+    P.turn(eye,-0.852,-0.308);
+    const view=R.camera(1440,900,eye);
+    const fromBehind=R.camera(1440,900,{...eye,p:[3.7,-1.21],yaw:-Math.PI/2,pitch:0});
+    const plan=R.camera(1440,900,{...eye,plan:true});
+    for(const patch of screens){
+      const point=patch.points.slice(0,3).map((v,i)=>(v+patch.points[18+i])/2);
+      const click=(v,flat=false)=>P.pick(v,...v.project(point).slice(0,2),flat)?.id;
+      assert.equal(click(view),'climate');
+      assert.notEqual(click(fromBehind),'climate');
+      assert.notEqual(click(plan,true),'climate');
+      assert.equal(patch.points[3],1);
+    }
+    const mounted=M.cooling.dial;
+    const below=view.project([-4.781,0.68,mounted.z]);
+    assert.notEqual(P.pick(view,below[0],below[1],false)?.id,"climate");
+    const draw=scene=>{
+      const labels=[];
+      const ctx=new Proxy({},{get:(_,key)=>(text)=>{if(key==='fillText')labels.push(text);}});
+      B.wall({getContext:()=>ctx},scene);
+      return labels;
+    };
+    const x=draw({temperature:28.5,humidity:51,air:2,lights:"off"});
+    assert(x.filter(t=>t==="28.5°").length===2);
+    assert(x.includes("51%")&&x.includes("2.0")&&x.includes("LIGHTS   OFF"));
+    assert.deepEqual(draw({at:0}),draw({at:300,minute:1210}));
+    assert.notDeepEqual(draw({at:0}),draw({at:0,air:3}));
+    """)

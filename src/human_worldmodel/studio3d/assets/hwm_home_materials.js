@@ -98,7 +98,7 @@ precision highp int;
 in vec3 P,N,C;
 flat in int material,layer;
 in vec2 chart;
-uniform sampler2D baked,monitor,uReflection;
+uniform sampler2D baked,monitor,uReflection,uRoom;
 uniform float uMirror;
 uniform vec3 uEye;
 uniform vec2 uFeet;
@@ -169,6 +169,17 @@ void main(){
  vec2 uv=a.y>.64?P.xz:(a.x>a.z?P.zy:P.xy);
  vec3 l=texture(baked,chart).rgb;
  if(m==12){
+  // Surface anchors in HomeRoom.climatePanel. The upper 200 pixels are
+  // the unit's large digits, with a gutter above the wall controller.
+  if(P.x< -4.4){
+    bool upper=P.y>2.;
+    vec2 panel=upper?vec2(.5-(P.z+1.978)/.154,(.5-(P.y-2.313)/.06)*200./512.):
+                     vec2(.5-(P.z+.714)/.272,(224.+(.5-(P.y-1.395)/.153)*288.)/512.);
+    float glint=pow(1.-sat(dot(n,v)),3.);
+    vec3 lcd=texture(uRoom,panel).rgb;
+    colour=vec4(lcd*(1.-.4*glint)+sky(reflect(-v,n))*(.026+.21*glint),1.);
+    return;
+  }
   vec2 st=P.x>4.?vec2(.5+(P.z+.31)/.676,.5-(P.y-1.127)/.382):
                    vec2(.5+(P.x-.421)/.198,.5-(P.y-1.2769)/.1004);
   float fres=pow(1.-sat(dot(n,v)),3.);

@@ -255,6 +255,19 @@
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, screen);
       gl.generateMipmap(gl.TEXTURE_2D);
     }
+    const weather = texture(6, false);
+    const panel = document.createElement('canvas');
+    panel.width = panel.height = 512;
+    let lastClimate;
+    function updateWall(scene, spec) {
+      if (lastClimate === spec) return;
+      S.HomeScreen.wall(panel, scene);
+      lastClimate = spec;
+      gl.activeTexture(gl.TEXTURE6);
+      gl.bindTexture(gl.TEXTURE_2D, weather);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, panel);
+      gl.generateMipmap(gl.TEXTURE_2D);
+    }
     // Mirrors and software motion use single-sample offscreen buffers.
     // Keep the full-resolution default framebuffer multisampled at rest.
     function target(unit) {
@@ -372,6 +385,7 @@
         canvas.width = width;
         canvas.height = height;
       }
+      const climate = [scene.temperature, scene.humidity, scene.air, lights].join('/');
       const stamp = [
         w,
         h,
@@ -379,7 +393,7 @@
         height,
         ready,
         minute,
-        lights,
+        climate,
         moving,
         plan,
         view.body,
@@ -400,6 +414,7 @@
       previous = stamp;
       lastData = scene.data;
       updateMonitor(scene);
+      updateWall(scene, climate);
       const cycling = scene.action?.kind === 'ergometer';
       const full = {
         ...scene,
@@ -424,6 +439,7 @@
         const { u } = shape;
         gl.uniform1i(u.baked, 1);
         gl.uniform1i(u.monitor, 2);
+        gl.uniform1i(u.uRoom, 6);
         gl.uniform1i(u.uReflection, plane > 0 ? 3 : 0);
         gl.uniform1f(u.uMirror, plane);
         gl.uniform1f(u.uReady, ready ? 1 : 0);

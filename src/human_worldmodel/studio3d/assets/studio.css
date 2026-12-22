@@ -49898,3 +49898,35 @@ html[lang='ko'] .inspect-actions button {
   }
 }
 /* End hmAirCSS */
+
+/* Pointer hints above the 3D floor */
+#hm-surface[data-over]:not(:active) {
+  cursor: pointer;
+}
+#hm-root #hm-hint {
+  display: flex;
+  position: absolute;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  padding: 8px 12px;
+  border-color: #b0f9e867;
+  pointer-events: none;
+  border-radius: 11px;
+  white-space: nowrap;
+  box-shadow: 0 6px 23px #0b131833;
+}
+#hm-root #hm-hint b {
+  font-weight: 650;
+}
+#hm-root #hm-hint span {
+  font-variant-numeric: tabular-nums;
+}
+#hm-hint span,
+#hm-hint svg {
+  color: var(--hm-accent);
+}
+#hm-root #hm-hint[hidden] {
+  display: none;
+}
+/* End hmAimCSS */

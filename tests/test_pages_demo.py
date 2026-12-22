@@ -9653,3 +9653,69 @@ def test_home_cooling_preview_csv_replay_and_body_share_climate(staged_page):
     page.locator("[data-w=edit-1]").click()
     assert page.input_value("#w-val-humidity") == "65"
     assert float(page.input_value("#w-val-air")) == 2
+
+
+def test_home_pointing_previews_a_route_and_wall_controls_open_at_the_same_minute(
+    staged_page,
+):
+    fallback, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page = fallback.context.browser.new_page(
+        reduced_motion="reduce", viewport={"width": 1440, "height": 900}
+    )
+    if not page.evaluate("!!document.createElement('canvas').getContext('webgl2')"):
+        page.close()
+        pytest.skip("WebGL 2 is unavailable")
+    page.set_default_timeout(48000)
+    errors = []
+    page.on("pageerror", errors.append)
+    page.route(
+        "**/*", lambda r: r.continue_() if r.request.url.startswith(base) else r.abort()
+    )
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-lit=true][data-mode=first]")
+    page.context.set_offline(True)
+
+    def position():
+        return page.locator("#hm-root").evaluate(
+            "e=>[e.dataset.x,e.dataset.z,e.dataset.minute,e.dataset.actions]"
+        )
+
+    def over(x, y, key):
+        page.mouse.move(x, y)
+        page.wait_for_selector(f'#hm-surface[data-over="{key}"]')
+
+    origin = position()
+    over(499, 463, "table")
+    assert page.get_attribute("#hm-path-hint", "d")
+    assert "2.6 m" in page.inner_text("#hm-hint")
+    page.mouse.down()
+    page.mouse.move(864, 595, steps=8)
+    page.mouse.up()
+    page.wait_for_selector("#hm-hint", state="hidden")
+    # Wait for the turn to render. The first aim point lies on the unit.
+    page.wait_for_function(
+        "()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))"
+    )
+    over(877, 428, "climate")
+    assert not page.get_attribute("#hm-path-hint", "d")
+    page.mouse.click(877, 428)
+    page.wait_for_selector("#hm-air-panel[open]")
+    page.fill("#hm-temp", "28.5")
+    page.fill("#hm-humidity", "65")
+    page.fill("#hm-air", "2.5")
+    page.locator("#hm-settings button").click()
+    page.wait_for_selector("#hm-sheet", state="hidden")
+    over(755, 558, "climate")
+    assert "28.5" in page.inner_text("#hm-hint")
+    page.mouse.click(755, 558)
+    page.wait_for_selector("#hm-air-panel[open]")
+    assert page.input_value("#hm-air") == "2.5"
+    page.keyboard.press("Escape")
+    page.locator(".hm-tools [data-hm=undo]").click()
+    assert page.get_attribute("#hm-root", "data-air") == "1"
+    assert position() == origin
+    assert not errors
+    page.close()

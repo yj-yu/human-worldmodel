@@ -733,10 +733,17 @@
       {
         state: () => ({
           minute: displayed.start + displayed.at,
+          temperature: displayed.temperature,
+          humidity: displayed.humidity,
+          air: displayed.air,
           lights,
           at: displayed.at,
           data: displayed.run.data,
         }),
+        climate: () => {
+          menu('time');
+          if ($('air-panel')) $('air-panel').open = true;
+        },
         inside: () => inside.command('inside'),
         busy: busyNow,
         move: walk,
