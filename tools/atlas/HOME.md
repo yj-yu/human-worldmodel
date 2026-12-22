@@ -62,6 +62,14 @@ Room sound is initially muted. The first positive volume submitted from the cloc
 
 Losing focus suspends the context. Muting or leaving closes it. Volume stays outside the home file and undo history. Effects cannot change a physiological step.
 
+## Compare a plan with awake rest
+
+`HomeCompare` forks the current immutable day at the minute shown in the room. Each branch runs the same `HomeDay.use` and `HomeDay.wait` transactions as the controls. B replaces one selected action with awake rest for its duration. The clock, prior exposure and all other scheduled inputs stay fixed. We omit navigation in both projections. A later interactive run can earn additional walking minutes. The comparison stops after 120 minutes or the end of the day. The minute at which a void starts includes its effect. A skipped void has no sample, so the export leaves those cells empty.
+
+For meal, cycle and sleep contrasts, the separate [population observer](../evidence/ARRIVAL.md) receives a common simulated sensor history. Synthetic medians use half-open, five-minute wall-clock bins ending at or before the start of the comparison. The first two hours before virtual minute zero use profile baseline values. The observer runs each plan from the last complete boundary with no later observations. Inputs retain fractional overlap with each bin. The prior sleep interval ends at the stated wake time. A new sleep action has its own onset and duration.
+
+The learned outputs carry the identifier of the packaged model and a nominal 90% model radius. The export leaves unobserved minutes blank between sensor estimates. Dose checks apply to the complete intake and to totals starting in a shared bin. A violation suppresses both sensor paths. Neither the predicted values nor the alternative schedule enter the saved home file. These are synthetic sensitivity checks. The Brno and Duke diary evaluations do not validate effects of decisions, urinary outcomes or individual prognosis.
+
 ## Room air
 
 Two controls on the west wall share the room parameters. The wall unit has a temperature inset and the thermostat shows temperature, humidity, air speed and the light switch setting. `HomeScreen.wall` draws both on a separate 512 × 512 texture, keyed to settings even when the clock is still. The two emissive patches are part of the wall layer. Pointers use their mounted height and respect the interior partitions. The overhead cutaway hides the controls and ignores hits. Furniture hover previews a collision-aware route without starting it.

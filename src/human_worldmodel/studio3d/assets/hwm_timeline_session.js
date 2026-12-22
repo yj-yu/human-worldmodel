@@ -353,5 +353,5 @@
       },
     });
   }
-  S.TimelineSession = Object.freeze({ create, clock, forecast, scene, replayView });
+  S.TimelineSession = Object.freeze({ create, clock, forecast, scene, replayView, history });
 })(globalThis.HWMStudio);

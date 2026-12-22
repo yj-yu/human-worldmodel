@@ -91,6 +91,7 @@
     cycle: 'cycle',
     ergometer: 'cycle',
     lift: 'strength',
+    asleep: 'sleep',
     sleep: 'sleep',
   });
   function edit(rows, fix, latest = Infinity) {
@@ -108,8 +109,10 @@
     if (e.kind === 'meal')
       return { start, duration: e.duration ?? 15, carbs: e.amount, fat: e.fat ?? 0, protein: e.protein ?? 0 };
     if (e.kind === 'sleep') {
-      const duration = Math.min(base, 60 * e.amount);
-      return duration ? { start: base - duration, duration, kind: 'sleep' } : null;
+      // Prior sleep ends at wake time, which may predate the entire history window.
+      const end = Math.max(0, base - (e.awake ?? 0));
+      const duration = Math.min(end, 60 * e.amount);
+      return duration ? { start: end - duration, duration, kind: 'sleep' } : null;
     }
     if (Object.hasOwn(motion, e.kind)) return { start, duration: e.duration, kind: motion[e.kind] };
     return null;

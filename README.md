@@ -2,7 +2,7 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
-**[집에서 생활하기](https://yj-yu.github.io/human-worldmodel/#world/home)** · [이동과 환경 설정](docs/68-home.md) · [비 오는 저녁으로 바꾸기](docs/68-home.md#창밖-날씨와-유리-반사) · [생활 소리 켜기](docs/68-home.md#발소리와-빗소리-듣기)
+**[집에서 생활하기](https://yj-yu.github.io/human-worldmodel/#world/home)** · [이동과 환경 설정](docs/68-home.md) · [비 오는 저녁으로 바꾸기](docs/68-home.md#창밖-날씨와-유리-반사) · [생활 소리 켜기](docs/68-home.md#발소리와-빗소리-듣기) · [식사와 휴식 2시간 비교](docs/68-home.md#행동-하나를-휴식으로-바꿔-보기)
 
 거실에서 WASD나 휴대폰 조이스틱으로 걷고, 가구를 누르거나 **“물 한 잔 마시고 침대에서 25분 쉬고 배뇨”**를 입력하세요. `C`로 캐릭터를 따라가고 `V`로 집 전체를 볼 수 있습니다. `P`나 시계 옆 ▶를 누르면 [가만히 있어도 시간이 흐릅니다](docs/68-home.md#대기-중에도-시간-보내기). `O`를 누르면 [집에서 몸속 보기](docs/68-home.md#집에서-몸속-보기)가 열립니다. 식사 중에 위와 장에 남은 탄수화물, 운동 중에 심박출량, 화장실에서 배뇨 전후의 모의 수치를 볼 수 있습니다. [식사 도중 멈춰 보려면](docs/68-home.md#직접-시간을-움직이기) 스페이스바를 누른 뒤 막대를 움직이고 **여기까지만 적용**을 누르세요. [침대에서 잠자기](docs/68-home.md#침실에서-밤-보내기)를 고르면 밤이 지나며 수면 압력이 달라집니다. 시계의 [습도와 바람](docs/68-home.md#습도와-바람을-바꿔-운동-비교하기)에서 실내 자전거를 탈 때 증발로 내보낼 수 있는 열을 비교해 보세요. **집 저장**을 눌러 파일을 받아 두면 나중에 **집 파일 열기**로 이어 할 수 있습니다.
 

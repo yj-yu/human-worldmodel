@@ -10046,3 +10046,83 @@ def test_home_sound_requires_apply_and_stops_on_exit_without_changing_saved_inpu
     page.keyboard.press("Escape")
     page.wait_for_selector("#hm-root", state="detached")
     page.wait_for_function("mixers[1].state==='closed'")
+
+
+def test_home_compares_two_future_routes_without_changing_the_clock(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 320, "height": 640})
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+
+    def route(text):
+        page.fill("#hm-input", text)
+        page.press("#hm-input", "Enter")
+        page.wait_for_selector("#hm-compare:not([open]) > summary")
+        page.click("#hm-compare > summary")
+        page.wait_for_selector("#hm-probe")
+
+    def preview():
+        with page.expect_download() as data:
+            page.click("#hm-compare .hm-export")
+        assert data.value.suggested_filename == "hypothetical.hwm-compare.csv"
+        return list(
+            csv.DictReader(io.StringIO(data.value.path().read_text(encoding="utf-8")))
+        )
+
+    def cursor():
+        return int(page.get_attribute("#hm-compare", "data-at"))
+
+    route("냉장고에서 김밥 한 줄과 달걀 두 개 꺼내서 식탁에서 먹고 한 시간 뒤 소변")
+    assert cursor() == 75 and page.input_value("#hm-signal") == "glucose"
+    assert page.locator("svg.hm-duet polyline").count() == 2
+    a = preview()
+    assert len(a) == 121 and a[75]["b_replaces"] == "meal"
+    assert a[75]["a_simulated_void_mgDl"] and a[75]["b_simulated_void_mgDl"]
+    assert sum(bool(r["a_cgm_mg_per_dL"]) for r in a) == 24
+    assert a[0]["sensor_model_or_reason"].startswith("82e99a66")
+    assert float(a[75]["a_glucose_mg_per_dL"]) > float(a[75]["b_glucose_mg_per_dL"])
+    page.click("#hm-compare .hm-alternate")
+    assert cursor() == 75 and page.input_value("#hm-signal") == "cgm"
+    assert page.inner_text(".hm-pair").count("±") == 2
+    page.press("#hm-probe", "ArrowRight")
+    assert cursor() == 80
+    page.click("#hm-compare .hm-urine button")
+    assert cursor() == 75
+    page.select_option("#hm-skip", "2")
+    assert cursor() == 75 and page.input_value("#hm-signal") == "bladder"
+    assert "배뇨 안 함" in page.inner_text(".hm-urine")
+    assert not page.locator(".hm-alternate").count()
+    b = preview()
+    assert b[75]["a_simulated_void_ml"] == a[75]["a_simulated_void_ml"]
+    assert b[75]["b_simulated_void_ml"] == ""
+    assert page.evaluate(
+        "()=>{const s=document.querySelector('#hm-sheet');return s.clientWidth===s.scrollWidth}"
+    )
+    page.click("#hm-sheet [data-hm=back]")
+    route("초코파이 한 상자 먹고 한 시간 뒤 소변")
+    assert cursor() == 80 and page.is_visible(".hm-limit")
+    assert not page.locator("#hm-signal option[value=cgm]").count()
+    assert preview()[80]["sensor_model_or_reason"] == "dose"
+    page.click("#hm-sheet [data-hm=back]")
+    assert page.locator('#hm-root[data-minute="0"][data-actions="0"]').count()
+    route("식탁")
+    page.check("#hm-manual")
+    page.select_option("#hm-signal", "gut")
+    page.press("#hm-probe", "ArrowRight")
+    before = cursor()
+    page.fill("#hm-amount", "")
+    assert page.is_hidden("#hm-compare")
+    page.fill("#hm-amount", "2")
+    assert page.input_value("#hm-signal") == "gut" and cursor() == before
+    assert page.is_checked("#hm-manual")
+    page.click("#hm-use button[type=submit]")
+    page.wait_for_selector("#hm-root[data-paused=true]")
+    page.click("#hm-root [data-hm=stop]")
+    page.wait_for_selector(
+        '#hm-root[data-stage=idle][data-minute="0"][data-actions="0"]'
+    )

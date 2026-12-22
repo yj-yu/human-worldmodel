@@ -605,10 +605,12 @@
       preview();
       sheet.scrollTop = 0;
     }
+    let comparePreference = null;
     function preview(changed = '') {
       const form = $('use');
       if (!form) return;
       $('error').hidden = true;
+      if ($('compare')) comparePreference = S.HomeCompare.capture($('preview'));
       $('preview').replaceChildren();
       if (draft) {
         try {
@@ -651,6 +653,7 @@
             B.balance(H.cooling(day, v), t, foot, !!day.person.thermalSweat),
           );
         }
+        S.HomeCompare.attach($('preview'), day, [{ id: selected, input: v }], l, a.save, comparePreference);
       } catch (e) {
         error(e);
       }
@@ -667,6 +670,7 @@
         } else draft = { foods: S.HomePantry.createPlate(id === 'table' ? 'pie' : '') };
       } else draft = null;
       selected = id;
+      comparePreference = null;
       show(id, B.form(id, kind, day, l));
       if (draft) {
         $('manual').checked = !!draft.manual;
@@ -742,6 +746,7 @@
  ${rows.some((row) => !row.visit) ? B.manual(t, true) : ''}
  ${B.action('run', t('이대로 움직이기', 'Follow route'), 'play', 'hm-go')}`,
         );
+        S.HomeCompare.attach(content, day, proposed, l, a.save);
       } catch (e) {
         if (signal.aborted || revision !== token) return;
         busy = false;
@@ -813,6 +818,7 @@
     scope.addEventListener(
       'input',
       (e) => {
+        if (e.target.closest('#hm-compare')) return;
         if (e.target === $('seek')) return scene.seek(e.target.valueAsNumber / Number(e.target.max));
         if (e.target === $('volume')) {
           const label = B.loudness(t, e.target.valueAsNumber);

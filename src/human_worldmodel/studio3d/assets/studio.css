@@ -50412,3 +50412,207 @@ html[lang='ko'] .inspect-actions button {
   text-align: right;
   color: #a8efe3;
 }
+
+/* A noncommitting experiment in the route and activity drawers. */
+#hm-compare {
+  border-block: 1px solid var(--hm-line);
+  margin: 14px 0;
+  font-variant-numeric: tabular-nums;
+}
+#hm-compare summary {
+  padding: 13px 0;
+  cursor: pointer;
+  color: var(--hm-ink);
+  font-size: 14px;
+  font-weight: 610;
+}
+#hm-compare summary::marker,
+#hm-compare summary b {
+  color: var(--hm-accent);
+}
+#hm-compare summary b {
+  float: right;
+  letter-spacing: 0.08em;
+}
+#hm-compare label b {
+  color: var(--hm-accent);
+  font-weight: 590;
+  text-align: right;
+}
+#hm-compare > summary:focus-visible,
+#hm-compare .hm-assumptions summary:focus-visible {
+  outline: 2px solid var(--hm-accent);
+  outline-offset: -2px;
+}
+#hm-compare .hm-dual {
+  padding: 12px 12px 8px;
+  color: var(--hm-quiet);
+  font-size: 12px;
+  border-radius: 12px;
+  background: #07131bcd;
+}
+#hm-compare .hm-ruler {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 10px;
+}
+#hm-compare .hm-ruler b {
+  font-size: 14px;
+  font-weight: 640;
+  color: var(--hm-ink);
+}
+#hm-compare .hm-pair {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 0.88fr;
+  line-height: 1.4;
+  font-size: 12px;
+}
+#hm-compare .hm-pair > div:first-child,
+#hm-compare .hm-urine > div:first-of-type b {
+  color: var(--hm-warm);
+}
+#hm-compare .hm-pair > div:nth-child(2),
+#hm-compare .hm-urine > div:nth-of-type(2) b {
+  color: var(--hm-accent);
+}
+#hm-compare .hm-pair > div:not(:first-child) {
+  text-align: right;
+}
+#hm-compare .hm-pair > div:nth-child(2) {
+  text-align: center;
+}
+#hm-compare .hm-pair b {
+  display: block;
+  color: inherit;
+  font-size: 18px;
+  font-weight: 660;
+}
+#hm-compare .hm-duet {
+  display: block;
+  cursor: crosshair;
+  width: 100%;
+  height: auto;
+  margin: 8px 0 0;
+  fill: var(--hm-quiet);
+  font: 11px system-ui, sans-serif;
+  touch-action: pan-y;
+}
+#hm-root #hm-sheet #hm-probe {
+  display: block;
+  margin: -2px 0 2px;
+  border: 0;
+  padding: 0;
+  width: 85%;
+  max-width: none;
+  height: 30px;
+  background: transparent;
+  accent-color: var(--hm-accent);
+  cursor: pointer;
+}
+#hm-compare .hm-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#hm-root #hm-compare button {
+  color: var(--hm-ink);
+  font-size: 12px;
+  padding: 5px;
+  min-height: 34px;
+  border-radius: 8px;
+  background: #20343d;
+}
+#hm-root .hm-jump button {
+  flex: 1;
+}
+#hm-root #hm-compare button[aria-pressed='true'] {
+  background: #275048;
+  color: var(--hm-accent);
+}
+#hm-root #hm-compare button:hover:not(:disabled) {
+  background: #37575f;
+}
+#hm-root #hm-compare .hm-source,
+#hm-root #hm-compare details p {
+  font-size: 12px;
+  line-height: 1.52;
+  margin-block: 8px;
+}
+#hm-root #hm-compare .hm-limit {
+  color: var(--hm-warm);
+}
+#hm-root #hm-compare .hm-urine {
+  padding: 6px 10px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--hm-line);
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+#hm-root #hm-compare .hm-urine button {
+  justify-content: space-between;
+  margin-bottom: 6px;
+  padding-inline: 8px;
+  width: 100%;
+  font-weight: 640;
+  font-size: 13px;
+  opacity: 1;
+}
+#hm-compare .hm-urine > div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--hm-ink);
+  padding-top: 5px;
+}
+#hm-root #hm-compare .hm-assumptions summary {
+  font-size: 12px;
+  color: var(--hm-quiet);
+}
+#hm-root #hm-compare .hm-export {
+  width: 100%;
+  margin: 0 0 12px;
+  font-size: 13px;
+  min-height: 38px;
+}
+#hm-root #hm-compare .hm-alternate {
+  color: var(--hm-accent);
+  background: transparent;
+  font-size: 13px;
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid var(--hm-line);
+}
+#hm-root #hm-compare .hm-alternate::before {
+  content: "⇄";
+  font-size: 16px;
+}
+#hm-root #hm-compare .hm-assumptions {
+  border: none;
+  padding: 0;
+  background: transparent;
+}
+@media (max-width: 390px) {
+  #hm-root #hm-compare .hm-jump button {
+    padding-inline: 2px;
+    min-width: 0;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  #hm-root #hm-compare {
+    padding-inline: 9px;
+  }
+  #hm-root #hm-compare .hm-pair {
+    font-size: 11px;
+  }
+  #hm-root #hm-compare .hm-pair b {
+    font-size: 16px;
+  }
+}
+#hm-root #hm-sheet {
+  scroll-padding-top: 60px;
+}
+#hm-root #hm-compare .hm-duet {
+  scroll-margin-block: 10px;
+}
