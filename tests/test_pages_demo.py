@@ -7783,3 +7783,114 @@ def test_guided_breathing_forks_at_cursor_and_keeps_the_schedule(staged_page):
     page.wait_for_selector("#rh-plot")
     assert page.input_value("#rh-text") == ""
     page.keyboard.press("Escape")
+
+
+def test_guidance_observes_the_clock_and_keeps_the_belt_for_local_scoring(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 1340, "height": 860})
+    page.goto(base + "#world/rhythm-sync", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#rh-consent")
+    page.context.set_offline(True)
+    import math
+
+    def tap(k):
+        page.locator('[data-rh="' + k + '"]').click()
+
+    def load_record(id, header, lines):
+        payload = {
+            "name": "control.csv",
+            "mimeType": "text/csv",
+            "buffer": (header + "\n" + "\n".join(lines) + "\n").encode(),
+        }
+        page.set_input_files("#rh-" + id, payload)
+        page.wait_for_function("()=>!document.querySelector('#rh-control').disabled")
+
+    def cue(count):
+        load_record(
+            "control",
+            "time_s,step_frequency_hz,respiratory_signal",
+            (
+                f"{i / 100},{1.76 if i > 11700 else 1.68},{math.cos(2 * math.pi * 0.352 * i / 100 - 0.43):.7f}"
+                for i in range(count)
+            ),
+        )
+
+    def belt(count):
+        load_record(
+            "belt",
+            "time_s,resp",
+            (
+                f"{i / 400},{math.cos(2 * math.pi * 0.352 * i / 400 + 0.16):.6f}"
+                for i in range(count)
+            ),
+        )
+
+    assert page.is_disabled("#rh-control") and page.is_disabled("#rh-run")
+    assert "48.73%" in page.inner_text("#rh-motivation")
+    page.check("#rh-consent")
+    load_record("control", "time_s,id,respiratory_signal", ["0,12,3"])
+    assert page.is_disabled("#rh-run")
+    cue(12001)
+    assert page.inner_text("#rh-hz") == "0–120 s"
+    page.click("#rh-run")
+    assert page.is_visible("#rh-forecasts")
+    assert page.locator("[data-path]").count() == 3
+    assert not page.is_visible("#rh-forecasts details")
+    first = page.get_attribute(".rh-forecast path:nth-child(2)", "d")
+    cue(14401)
+    assert not page.is_visible("#rh-forecasts")
+    belt(57601)
+    page.fill("#rh-unpaced", "99.5")
+    page.click("#rh-run")
+    assert page.get_attribute(".rh-forecast path:nth-child(2)", "d") == first
+    assert page.locator("[data-path]").count() == 6
+    assert page.is_visible("#rh-forecasts details")
+    page.click("[data-path=fresh]")
+    assert not page.is_visible("[data-rh=follow]")
+    assert page.locator(".rh-forecast circle").count() == 12
+    page.click("[data-path=fitted]")
+    assert page.is_visible("[data-rh=follow]")
+    page.click("[data-path=current]")
+    tap("follow")
+    page.wait_for_selector("#rh-lung canvas")
+    assert page.is_visible("#rh-linked")
+    assert "105.60" in page.inner_text("#rh-linked")
+    assert page.is_disabled("#rh-speed")
+    assert page.get_attribute("[data-rh=play]", "aria-pressed") == "false"
+    page.locator("#rh-position").evaluate(
+        """e=>{e.value=6.52;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}"""
+    )
+
+    def phase():
+        return tuple(
+            page.get_attribute("#rh-" + k, "data-phase") for k in ["lung", "body"]
+        )
+
+    origin = phase()
+    page.fill("#rh-text", "지금부터 여덟 걸음에 한 번 호흡")
+    page.press("#rh-text", "Enter")
+    assert not page.is_visible("#rh-error"), page.inner_text("#rh-error")
+    assert phase() == origin
+    assert page.is_visible("#rh-link")
+    tap("step-7")
+    assert page.is_visible("#rh-link")
+    tap("undo")
+    tap("restart")
+    tap("step-6")
+    assert not page.is_visible("#rh-link") and not page.is_disabled("#rh-speed")
+    tap("undo")
+    assert page.is_visible("#rh-link")
+    tap("record")
+    tap("forget")
+    assert not page.is_visible("#rh-forecasts") and page.is_disabled("#rh-run")
+    assert not page.input_value("#rh-belt") and not page.input_value("#rh-control")
+    tap("scene")
+    assert not page.is_visible("#rh-link") and not page.is_disabled("#rh-speed")
+    tap("evidence")
+    assert "77.98%" in page.inner_text("#rh-evidence")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#rh-root", state="detached")

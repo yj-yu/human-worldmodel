@@ -64,7 +64,9 @@
     }
     function prep(next) {
       const base = R.walking(st, next.speed, next.custom);
-      const plan = R.program(base.free, base.cadence, next.changes);
+      const cadence = next.sync?.cadence ?? base.cadence;
+      if (next.sync) base.item.cadence = cadence;
+      const plan = R.program(base.free, cadence, next.changes, next.sync?.origin, base.cadence);
       const ceiling = Math.max(...plan.segments.map((s) => s.c.depth)) * 1.035;
       return { ...base, plan, ceiling };
     }
@@ -83,7 +85,21 @@
       loaded = -1;
       $('position').max = walk.plan.duration;
       $('speed').value = walk.speed;
-      $('speed').disabled = walk.custom;
+      $('speed').disabled = walk.custom || !!next.sync;
+      $('link').hidden = !next.sync;
+      text(
+        'linked',
+        next.sync
+          ? next.sync.at +
+              ' s · ' +
+              next.sync.label +
+              ' · ' +
+              next.sync.cadence.toFixed(2) +
+              ' ' +
+              units.cadence +
+              (next.changes.length > 1 ? t(' · 지시 변경 모의', ' · Edited commands') : '')
+          : '',
+      );
       text('length', walk.plan.duration + ' s');
       text('km', walk.speed.toFixed(1) + ' km/h');
       const origin = walk.custom
@@ -91,7 +107,15 @@
         : walk.live
           ? t('현재 보행', 'Active walk')
           : t('모의 보행 5분', 'Walk at 5 min');
-      text('free', origin + ' · ' + walk.cadence.toFixed(1) + ' ' + units.cadence);
+      text(
+        'free',
+        (next.sync ? t('기준 · ', 'Baseline · ') : '') +
+          origin +
+          ' · ' +
+          walk.cadence.toFixed(1) +
+          ' ' +
+          units.cadence,
+      );
       button('undo').disabled = !history.length;
       button('hold').disabled = script.changes.length === 1;
       press('hold', comparing && script.changes.length > 1);
@@ -133,6 +157,15 @@
       text('range', prompts.join(' · '));
       $('range').classList.toggle('rh-warn', !!outside.length);
       const scope = [
+        script.sync && script.sync.key !== 'arbitrary'
+          ? t(
+              '시작 리듬은 안내 신호에서 가져왔습니다. 발 위치와 공기량은 모의값입니다.',
+              'Cue phase sets the initial rhythm. Foot position and volume are simulated.',
+            )
+          : t(
+              '가상의 시점에서 시작합니다. 공개 자료에서 이 방식의 가슴 움직임 방향 일치율은 48.73%였습니다.',
+              'Synthetic starting phase. Belt direction agreement in the public study was 48.73% with this start.',
+            ),
         t('전신과 폐는 각각 끌어 회전합니다.', 'Drag each view to rotate.'),
         t('폐의 유량과 리듬 전환은 연구용 모의입니다.', 'Airflow and cue changes are simulated.'),
         walk.ceiling / 1.035 > 2500
@@ -218,6 +251,7 @@
           changes,
           speed: speed ?? script.speed,
           custom: speed == null ? script.custom : null,
+          sync: append && now > 0 && speed == null ? script.sync : null,
           prompt: append ? '' : raw,
         };
         revision(next, append ? now : 0, !init);
@@ -258,10 +292,25 @@
       $('estimates').innerHTML = E.baseline(t, walk, current());
       text('contrast', '');
     }
+    function detach() {
+      history = history.filter((v) => !v.script.sync);
+      if (script.sync) {
+        play(false);
+        revision({ ...script, sync: null }, 0, false);
+      }
+      button('undo').disabled = !history.length;
+    }
+    function attach(sync) {
+      play(false);
+      revision({ ...script, changes: [{ at: 0, steps: sync.steps }], prompt: '', sync }, 0);
+      page('scene');
+      button('play').focus({ preventScroll: true });
+    }
+    S.RhythmRecord.create($('record'), t, signal, attach, detach);
     function page(value) {
       mode = value;
       if (value !== 'scene') play(false);
-      for (const k of ['scene', 'baseline', 'evidence']) {
+      for (const k of ['scene', 'baseline', 'record', 'evidence']) {
         press(k, value === k);
         $(k === 'scene' ? 'live' : k).hidden = value !== k;
       }
@@ -278,7 +327,17 @@
       const changes = step
         ? script.changes.map((v, i) => (i === current().i ? { ...v, steps: value } : v))
         : script.changes;
-      revision({ ...script, changes, prompt: '', speed: step ? script.speed : value }, now, remember);
+      revision(
+        {
+          ...script,
+          sync: step && current().i > 0 ? script.sync : null,
+          changes,
+          prompt: '',
+          speed: step ? script.speed : value,
+        },
+        now,
+        remember,
+      );
     }
     on(root, 'submit', (e) => {
       e.preventDefault();
@@ -320,7 +379,11 @@
     on(root, 'click', (e) => {
       const k = e.target.closest('[data-rh]')?.dataset.rh;
       if (!k) return;
-      if (['scene', 'evidence', 'baseline'].includes(k)) page(k);
+      if (['scene', 'record', 'evidence', 'baseline'].includes(k)) page(k);
+      else if (k === 'check-local') page('record');
+      else if (k === 'see-study') page('evidence');
+      else if (k === 'unlink') detach();
+      else if (k === 'forget' || k === 'follow') return;
       else if (k === 'edit') page('baseline');
       else if (k === 'play') {
         play(!moving);
@@ -354,7 +417,7 @@
         try {
           const at = Math.round(now * 1000) / 1000;
           const changes = L.edit(script.changes, at, [{ at: 0, steps }]);
-          revision({ ...script, changes, prompt: '' }, at);
+          revision({ ...script, sync: at > 0 ? script.sync : null, changes, prompt: '' }, at);
           play(allowMotion());
           draw();
         } catch (ex) {
@@ -378,7 +441,8 @@
     });
     observer.observe($('scene'));
     observer.observe($('rail'));
-    if (data.evidence) mode = 'evidence';
+    if (data.record) mode = 'record';
+    else if (data.evidence) mode = 'evidence';
     else if (!data.text) play(allowMotion());
     else play(false);
     revision(script, 0, false);

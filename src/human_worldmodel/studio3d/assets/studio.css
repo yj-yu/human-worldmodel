@@ -44000,3 +44000,275 @@ html[lang='ko'] .inspect-actions button {
 .rh-playing :is(#rh-figure, #rh-thorax, #rh-meters, #rh-rail, #rh-time, .rh-bridge) {
   will-change: transform;
 }
+
+#rh-root #rh-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  color: var(--rh-mint);
+  margin: 0 var(--rh-pad) 10px;
+  padding: 5px 10px;
+  border: 1px solid #265b61;
+  border-radius: 9px;
+  background: #0c2b37;
+}
+#rh-root .rh-matrix > div:last-child {
+  display: none;
+}
+#rh-root .rh-matrix th {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#rh-root .rh-study {
+  margin-top: 1.6em;
+}
+#rh-root :is(.rh-study, #rh-forecasts) .rh-table tr:last-child {
+  background: #102939;
+  font-weight: 720;
+}
+#rh-root .rh-table:is(:focus, :focus-visible) {
+  outline-offset: 2px;
+}
+#rh-root .rh-csv-row {
+  margin-block: 14px 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+#rh-root .rh-inputs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 14px;
+}
+#rh-root .rh-csv-row label {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  color: #c2d8e9;
+  font-size: 13px;
+}
+#rh-root .rh-inputs label {
+  justify-content: flex-end;
+}
+#rh-root .rh-csv-row input {
+  width: 100%;
+  border: 1px solid #325065;
+  min-height: 38px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: #091927;
+}
+#rh-root .rh-csv-row input::file-selector-button {
+  padding: 5px 10px;
+  margin-right: 10px;
+  font: inherit;
+  background: #204357;
+  border: 0;
+  border-radius: 5px;
+  color: #dbeffa;
+  cursor: pointer;
+}
+#rh-root .rh-csv-row input::placeholder {
+  color: #93adbf;
+}
+#rh-root .rh-csv-row small {
+  line-height: 1.2;
+  min-height: 1.2em;
+  color: var(--rh-mint);
+}
+#rh-root .rh-consent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--rh-ink);
+  font-weight: 560;
+}
+#rh-root .rh-consent input {
+  flex: none;
+  min-height: 18px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--rh-mint);
+}
+#rh-root #rh-record details {
+  padding-block: 6px 9px;
+}
+#rh-root #rh-record summary {
+  cursor: pointer;
+  line-height: 1.5;
+  color: var(--rh-mint);
+  font-weight: 550;
+}
+#rh-root #rh-record code {
+  display: block;
+  font: 12px/1.5 monospace;
+  color: #d1e7fd;
+  padding: 5px;
+  background: #071320;
+  border-radius: 5px;
+  margin-block: 5px;
+}
+#rh-root #rh-stat {
+  flex: 1;
+}
+#rh-root #rh-motivation {
+  margin-top: 24px;
+}
+#rh-root .rh-scores {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 14px;
+}
+#rh-root .rh-scores div {
+  padding: 10px 14px;
+  background: #102331;
+  border-radius: 10px;
+  color: #c8dded;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+#rh-root .rh-scores b {
+  display: block;
+  color: var(--rh-mint);
+  font-size: clamp(16px, 4.3vw, 28px);
+  margin-top: 6px;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+#rh-root .rh-scores div:first-child b {
+  color: var(--rh-ink);
+}
+#rh-root #rh-forecasts {
+  margin-block: 1.6em;
+  scroll-margin: 4em 0 0;
+}
+#rh-root #rh-start:focus {
+  outline: none;
+}
+#rh-root .rh-forecast {
+  display: block;
+  width: 100%;
+  min-height: 90px;
+  border-radius: 6px;
+  background: #071824;
+}
+#rh-root .rh-x span {
+  font-size: 11px;
+  color: var(--rh-muted);
+}
+#rh-root .rh-legend {
+  margin-block: 14px 5px;
+  justify-content: flex-start;
+  gap: 12px;
+}
+#rh-root .rh-legend small {
+  margin-left: auto;
+}
+#rh-root .rh-legend span::before {
+  content: '';
+  display: inline-block;
+  width: 20px;
+  vertical-align: middle;
+  border-top: 2px solid var(--rh-mint);
+  margin-right: 6px;
+}
+#rh-root .rh-legend span + span::before {
+  border-top: 2px dashed var(--rh-peach);
+}
+#rh-root .rh-methods {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+#rh-root .rh-methods .rh-columns {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: 100%;
+  padding: 6px 12px;
+  gap: 4px;
+  text-align: right;
+  font-size: 13px;
+}
+#rh-root .rh-methods .rh-columns span:first-child {
+  text-align: left;
+}
+#rh-root .rh-methods div.rh-columns {
+  color: var(--rh-muted);
+  font-size: 12px;
+}
+#rh-root .rh-methods .rh-columns span {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  #rh-root nav button {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  #rh-root .rh-csv-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  #rh-root .rh-inputs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #rh-root .rh-csv-row label {
+    font-size: 12px;
+  }
+  #rh-root .rh-inputs input {
+    padding-inline: 5px;
+  }
+  #rh-root .rh-scores {
+    gap: 5px;
+  }
+  #rh-root .rh-scores div {
+    font-size: 12px;
+    padding: 8px;
+  }
+  #rh-root .rh-matrix > .rh-table {
+    display: none;
+  }
+  #rh-root .rh-matrix > div:last-child {
+    display: block;
+  }
+  #rh-root .rh-matrix table {
+    table-layout: fixed;
+  }
+  #rh-root .rh-matrix :is(th, td) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  #rh-root .rh-methods .rh-columns,
+  #rh-root .rh-methods div.rh-columns {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 380px) {
+  #rh-root nav button {
+    font-size: 11px;
+    padding-inline: 1px;
+  }
+  #rh-root .rh-inputs label {
+    font-size: 11px;
+  }
+  #rh-root .rh-legend {
+    gap: 6px;
+    font-size: 11px;
+  }
+  #rh-root .rh-scores div {
+    padding: 7px;
+    font-size: 11px;
+  }
+  #rh-root .rh-methods .rh-columns {
+    font-size: 11px;
+  }
+}

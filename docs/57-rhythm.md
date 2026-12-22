@@ -1,6 +1,6 @@
 # 57. 걸음과 호흡을 같은 시계에서 바꾸기
 
-[3D에서 걸음과 호흡 열기](https://yj-yu.github.io/human-worldmodel/#world/rhythm) · [공개 자료 검증](https://yj-yu.github.io/human-worldmodel/#world/rhythm-evidence) · [학습 계획](54-learning.md) · [호흡수와 환기량](../tools/evidence/RHYTHM.md) · [가슴 움직임](../tools/evidence/RHYTHM_PHASE.md) · [공통 계수](../src/human_worldmodel/learning/rhythm_weights.json) · [파이썬 코드](../src/human_worldmodel/learning/rhythm.py)
+[3D에서 걸음과 호흡 열기](https://yj-yu.github.io/human-worldmodel/#world/rhythm) · [관측에서 시작하기](58-guidance.md) · [공개 자료 검증](https://yj-yu.github.io/human-worldmodel/#world/rhythm-evidence) · [학습 계획](54-learning.md) · [호흡수와 환기량](../tools/evidence/RHYTHM.md) · [가슴 움직임](../tools/evidence/RHYTHM_PHASE.md) · [공통 계수](../src/human_worldmodel/learning/rhythm_weights.json) · [파이썬 코드](../src/human_worldmodel/learning/rhythm.py)
 
 같은 사람이 걸을 때 한 번 숨 쉬는 동안 몇 걸음을 옮기는지 바꿔 보자. 직전까지 내디딘 발, 가슴이 부푼 정도와 움직이던 방향을 기억한다. 어떤 지시를 내릴지 미리 정해 둘 필요가 없다. 이전 상태의 복사본에 새 지시를 주면 다음 상태가 나온다.
 

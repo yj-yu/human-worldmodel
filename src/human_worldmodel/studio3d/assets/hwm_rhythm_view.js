@@ -145,6 +145,7 @@
     <nav aria-label="${title(t)}">
      ${b('scene', t('보행과 폐', 'Motion'), 'walk')}
      ${b('baseline', t('기준값과 추정', 'Estimates'), 'sliders')}
+     ${b('record', t('신호 동기화', 'Sync'), 'pulse')}
      ${b('evidence', t('공개 자료 검증', 'Evidence'), 'chart')}
     </nav>
     <div id="rh-live">
@@ -152,11 +153,13 @@
        <input id="rh-text" type="text" autocomplete="off" maxlength="480" placeholder="${intro(t)}" aria-label="${t('속도와 호흡 리듬을 문장으로 입력', 'Describe walking speed and breathing rhythm')}">
        <button type="submit" class="rh-primary">${icon('send', 16)} <span>${t('실행', 'Run')}</span></button>
       </form>
+      <div id="rh-link" hidden><span id="rh-linked"></span>${b('unlink', t('연결 해제', 'Detach'), 'remove')}</div>
       <div id="rh-error" role="alert" hidden></div>
       <div class="rh-layout">${stage(t)}${control(t)}</div>
       <footer>${icon('info', 14)}<span id="rh-scope"></span></footer>
     </div>
     <div id="rh-baseline" hidden>${base(t)}</div>
+    <div id="rh-record" hidden></div>
     <div id="rh-evidence" hidden></div>
    </div>`;
   }

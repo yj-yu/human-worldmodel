@@ -2511,6 +2511,7 @@
     const publicViews = new Map([
       ['#world/labs', ['labs']],
       ['#world/rhythm', ['rhythm-lab']],
+      ['#world/rhythm-sync', ['rhythm-lab', { record: true }]],
       ['#world/rhythm-evidence', ['rhythm-lab', { evidence: true }]],
       ['#world/timeline', ['timeline-lab']],
       ['#world/timeline-evidence', ['timeline-lab', { evidence: true }]],

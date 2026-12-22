@@ -117,6 +117,7 @@
      )}
      <p>${t('2초 뒤의 신호만 쓴 결과', 'Cue-only at 2 s')} <b>${pct(row.direction.equilibrium)} [${row.gain.ci.map((v) => pct(0.5 + v)).join(', ')}]</b> · ${row.n.toLocaleString('en-US')} ${t('개 시점 · 14명', 'forecasts · 14 people')}</p>
      <p>${t('벨트에는 걷기 자체의 움직임도 담깁니다. 벨트 크기로 공기량을 추정하지 않았습니다. 보행 자료와 호흡 기기 사이의 시계 차이가 커 분당 환기량은 별도 평균으로 학습했습니다.', 'The belt captures some gait motion. Its amplitude supplies no air volume. Clock offsets between devices required a separate analysis of average ventilation.')}</p>
+     ${S.RhythmRecord.study(t)}
      <p>${model.credit}</p>
      <p>BodyParts3D © The Database Center for Life Science · CC BY 4.0 · ${t('참조 형상에 보행과 팽창 변형 적용', 'Adapted reference shapes with gait and deformation')} · docs/57-rhythm.md</p>
     </div>`;

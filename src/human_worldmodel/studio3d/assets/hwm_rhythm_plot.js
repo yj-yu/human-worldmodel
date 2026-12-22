@@ -56,7 +56,7 @@
         };
         ctx.fillStyle = '#254352';
         for (let j = 0; j <= 2; j++) ctx.fillRect(left, y((walk.ceiling * j) / 2), width, 0.77);
-        const pitch = 60 / walk.cadence;
+        const pitch = 60 / walk.plan.segments[0].c.cadence;
         const skip = Math.max(1, Math.ceil((span * 4) / (pitch * width)));
         for (let j = 0; j <= span / pitch; j += skip) {
           ctx.fillStyle = j % 2 ? '#57849a' : '#92b2c2';
