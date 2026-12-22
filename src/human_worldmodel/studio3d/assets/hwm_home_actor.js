@@ -13,6 +13,7 @@
     denim = 0x374761;
   function seat(id) {
     return {
+      table: { p: [-2.51, -0.312], height: 1.251, yaw: 0, pitch: -0.583 },
       bed: { p: [3.51, -1.6], height: 1.386, yaw: pi, pitch: -0.22 },
       desk: { p: [4.15, -0.32], height: 1.22, yaw: pi / 2, pitch: -0.174 },
       sofa: { p: [1.125, -1.726], height: 1.148, yaw: -pi / 2, pitch: -0.298 },
@@ -54,20 +55,23 @@
     return [x, 0.097 + 0.102 * Math.sin(pi * u) ** 1.24, z];
   }
   function floorPose({ p, heading, phase, walking, action }) {
-    const bike = action?.kind === 'ergometer';
+    const bike = action?.kind === 'ergometer',
+      table = action?.id === 'table';
     const couch = action?.id === 'sofa',
       bed = action?.id === 'bed',
       desk = action?.id === 'desk';
-    const center = bike
-      ? [0.421, 3.208]
-      : couch
-        ? [1.142, -1.726]
-        : bed
-          ? [3.51, -1.6]
-          : desk
-            ? [4.21, -0.324]
-            : p;
-    const angle = bike ? 0 : couch ? -pi / 2 : bed ? pi : desk ? pi / 2 : heading;
+    const center = table
+      ? seat('table').p
+      : bike
+        ? [0.421, 3.208]
+        : couch
+          ? [1.142, -1.726]
+          : bed
+            ? [3.51, -1.6]
+            : desk
+              ? [4.21, -0.324]
+              : p;
+    const angle = bike || table ? 0 : couch ? -pi / 2 : bed ? pi : desk ? pi / 2 : heading;
     const c = Math.cos(angle),
       s = Math.sin(angle);
     const legs = [-1, 1].map((side) => {
@@ -75,7 +79,7 @@
         const point = pedal(action, side);
         return [point[0] - center[0], point[1] + 0.121, point[2] - center[1] + 0.034];
       }
-      if (couch || bed || desk) return [0.09 * side, bed ? 0.19 : 0.107, -0.441];
+      if (couch || bed || desk || table) return [0.09 * side, bed ? 0.19 : 0.107, -0.441];
       return foot(phase, side, walking);
     });
     const contact = legs.map(([x, y, z]) => [
@@ -85,14 +89,13 @@
     ]);
     return { center, angle, legs, contact };
   }
-  function build({ p, heading, phase, walking, plan, action, height = 1.54, yaw, pitch }) {
+  function build({ p, heading, phase, walking, plan, action, height = 1.54, yaw }) {
     const m = S.HomeMesh.create();
     const { group, part, rod, ball, post, lathe, arc } = m;
     const kind = action?.kind;
     const t = action?.phase || 0;
-    const reach = Math.sin(t * pi);
-    const food = kind === 'meal',
-      sip = kind === 'water' || kind === 'coffee';
+    const dish = S.HomeKitchen.describe(action);
+    const reach = dish?.reach || 0;
     function hand(x, y, z, r) {
       ball(x, y, z, 0.036 * r, 0.055 * r, 0.027 * r, skin, 0, 10);
       ball(x - 0.021 * r, y + 0.014 * r, z - 0.019 * r, 0.018 * r, 0.032 * r, 0.017 * r, skin, 0, 8);
@@ -280,13 +283,33 @@
         -0.18,
       );
     }
+    // Place the elbow on the circle where two fixed-length links meet.
+    // A downward and outward pole keeps it clear of the torso and plate.
+    function reachFor(shoulder, elbow, wrist, hips) {
+      const { width, spoon } = dish;
+      wrist[0] = width + (spoon ? 0.142 : 0.183) - (spoon ? 0.04 : 0.085) * reach;
+      wrist[1] = hips + 0.287 + 0.249 * reach;
+      wrist[2] = -0.375 + 0.198 * reach;
+      const { sub, unit, add, scale } = S.HomeMesh;
+      const chord = sub(wrist, shoulder),
+        axis = unit(chord),
+        d = Math.hypot(...chord);
+      const pole = [0.45, -1, 0.19];
+      const dot = axis.reduce((s, a, i) => s + a * pole[i], 0);
+      const out = unit(sub(pole, scale(axis, dot)));
+      const ratio = (0.28 ** 2 - 0.261 ** 2 + d * d) / (2 * d);
+      const bend = Math.sqrt(Math.max(0, 0.28 ** 2 - ratio ** 2));
+      const joint = add(add(shoulder, scale(axis, ratio)), scale(out, bend));
+      elbow.splice(0, 3, ...joint);
+    }
     function figure() {
       const active = walking ? 1 : 0;
       const cycling = kind === 'ergometer';
       const couch = action?.id === 'sofa',
         bed = action?.id === 'bed',
         desk = action?.id === 'desk';
-      const sits = couch || bed || desk;
+      const table = action?.id === 'table';
+      const sits = couch || bed || desk || table;
       const {
         center: [x, z],
         angle,
@@ -294,7 +317,15 @@
       } = floorPose({ p, heading, phase, walking, action });
       const theta = -angle;
       group(x, 0, z, theta, () => {
-        const hips = cycling ? 1.135 : sits ? (bed ? 0.784 : 0.596) : 0.932 + 0.018 * active * Math.cos(phase * 2);
+        const hips = cycling
+          ? 1.135
+          : sits
+            ? bed
+              ? 0.784
+              : table
+                ? 0.617
+                : 0.596
+            : 0.932 + 0.018 * active * Math.cos(phase * 2);
         const lean = cycling ? 0.324 : sits ? 0.081 : 0.035;
         ball(0, hips, 0, 0.161, 0.102, 0.123, denim, T.linen, 20);
         group(
@@ -339,15 +370,12 @@
             elbow[2] = -0.32;
             wrist[1] = cycling ? 1.267 : 0.857;
             wrist[2] = cycling ? -0.582 : -0.31;
+          } else if (dish && side > 0) {
+            reachFor(shoulder, elbow, wrist, hips);
           } else if (sits) {
             wrist[1] = hips + 0.12;
             wrist[2] = -0.259;
             elbow[1] = hips + 0.203;
-          } else if ((sip || food) && side > 0) {
-            elbow[2] = -0.197;
-            wrist[2] = -0.221;
-            wrist[1] = hips + 0.392 + 0.223 * reach;
-            wrist[0] = 0.069;
           }
           ball(...shoulder, 0.084, 0.083, 0.078, shirt, T.linen, 10);
           limbs(shoulder, elbow, 0.075, 0.062, shirt);
@@ -356,110 +384,90 @@
           cuff(elbow, wrist, 0.778, 0.806, 0.055, 0.052, shirt);
           cuff(elbow, wrist, 0.798, 0.985, 0.052, 0.043, trim);
           rod(sleeve, wrist, 0.035, skin, 0, 11, 0.031);
-          hand(wrist[0], wrist[1] - 0.04, wrist[2], 0.99);
+          if (side > 0 && dish) group(wrist[0] - dish.width - 0.063, wrist[1] + 0.043, wrist[2] - 0.046, 0, grasp);
+          else hand(wrist[0], wrist[1] - 0.04, wrist[2], 0.99);
           if (side < 0) {
             rod(along(elbow, wrist, 0.938), along(elbow, wrist, 1.038), 0.045, 0x282a2b, T.metal, 16, 0.042);
             const button = along(elbow, wrist, 0.985);
             ball(button[0] - 0.038, button[1], button[2], 0.011, 0.022, 0.021, 0x5a6267, T.metal, 14);
             ball(button[0] - 0.044, button[1], button[2], 0.007, 0.018, 0.017, 0x213338, T.ceramic, 14);
           }
-          if (side > 0 && (sip || food)) group(wrist[0] - 0.054, wrist[1], wrist[2], 0, prop);
         }
       });
     }
-    function prop() {
-      if (sip) {
-        const c = kind === 'coffee' ? 0xefe3cb : 0x63828c;
-        lathe(
-          0,
-          0,
-          0,
-          [
-            [0, -0.067],
-            [0.041, -0.067],
-            [0.051, 0.062],
-            [0.05, 0.067],
-            [0.046, 0.067],
-            [0.043, -0.057],
-            [0, -0.059],
-          ],
-          c,
-          T.ceramic,
-        );
-        post(0, 0.04 - 0.063 * t, 0, 0.044, 0.001, kind === 'coffee' ? 0x311c16 : 0x9fc6cc, T.water);
-        group(0.054, 0, 0, 0, () => arc(0, 0, 0, 0.026, 0.036, 0.006, c, T.ceramic, -2, 2, 16), 0, pi / 2);
-      } else if (action.food === 'pie') {
-        for (const d of [-1, 1]) ball(0, 0.009 * d, 0, 0.044, 0.011, 0.044, 0x512d1b, T.ceramic, 18);
-        post(0, -0.004, 0, 0.042, 0.008, 0xefe2ce);
-      } else {
-        lathe(
-          0,
-          -0.056,
-          0,
-          [
-            [0, 0],
-            [0.047, 0],
-            [0.084, 0.04],
-            [0.096, 0.092],
-            [0.088, 0.092],
-            [0.055, 0.018],
-            [0, 0.014],
-          ],
-          0xe6d6b8,
-          T.ceramic,
-        );
-        ball(0, 0.03, 0, 0.083, 0.027, 0.082, 0xdbc592, T.linen, 14);
-        for (let i = 0; i < 19; i++) {
-          const a = i * 2.4,
-            r = 0.016 + (0.052 * ((i * 19) % 7)) / 7;
-          ball(
-            Math.sin(a) * r,
-            0.056 - r * 0.15,
-            Math.cos(a) * r,
-            0.018,
-            0.008,
-            0.016,
-            [0x6b9344, 0xd08932, 0xeee3d2, 0xbd5535][i % 4],
-            0,
-            8,
-          );
-        }
+    // Both camera rigs use this grip. Anchor the palm and all four
+    // knuckles to the same wrist, then curl the tips around the object.
+    function grasp() {
+      group(0, 0, 0, 0, () => S.HomeKitchen.held(m, dish), 0, dish.tilt);
+      const { width: x, spoon } = dish;
+      const narrow = spoon || ['gimbap', 'egg', 'potato', 'banana', 'bread'].includes(dish.id);
+      const inset = narrow ? 0.014 : 0;
+      const segment = (a, b, r, q) => {
+        rod(a, b, r, skin, 0, 12, q, false);
+        ball(...b, q, q, q, skin, 0, 12);
+      };
+      const base = [x + 0.027, -0.012, 0.016];
+      const wrist = [x + 0.063, -0.043, 0.046];
+      ball(...base, 0.034, 0.041, 0.021, skin, 0, 18);
+      segment(base, wrist, 0.029, 0.032);
+      for (let j = 0; j < 4; j++) {
+        const y = 0.018 - 0.016 * j,
+          r = 0.0094 - j * 0.00052;
+        const start = [x + 0.024, y - 0.003, 0.016];
+        const back = [x + 0.014, y + 0.001, -0.006 + inset * 0.31];
+        const middle = [x - 0.003, y - 0.001, -0.024 + inset];
+        const tip = [x - 0.018 + j * 0.002, y - 0.003, -0.03 + inset];
+        segment([x + 0.039, y - 0.012, 0.025], start, r + 0.005, r + 0.002);
+        segment(start, back, r + 0.002, r + 0.001);
+        segment(back, middle, r + 0.001, r);
+        segment(middle, tip, r, r * 0.86);
       }
+      const root = [x + 0.032, -0.005, 0.029];
+      const knuckle = [x + 0.011, 0.014, 0.039 - inset * 0.53];
+      const thumb = [x - 0.012, 0.021, 0.034 - inset];
+      segment(root, knuckle, 0.017, 0.0126);
+      segment(knuckle, thumb, 0.0124, 0.0109);
+      group(
+        thumb[0] + 0.003,
+        thumb[1] + 0.0065,
+        thumb[2] + 0.007,
+        -0.19,
+        () => {
+          ball(0, 0, 0, 0.007, 0.0032, 0.0058, 0xd89978, 0, 12);
+        },
+        -0.24,
+        0.83,
+      );
     }
     function hold() {
-      // The cup follows the camera. Its approach and return are bounded
-      // by a single activity interval, even when a user skips the animation.
-      const move = Math.sin(t * pi);
+      // Keep the bowl on its plate. The spoon travels back to the same
+      // seat in both views; a mug can tilt while the liquid stays level.
+      const { width: x, spoon } = dish;
+      const sx = (spoon ? 0.07 : 0.122) - (spoon ? 0.031 : 0.095) * reach;
+      const sy = (spoon ? -0.295 : -0.246) + (spoon ? 0.189 : 0.144) * reach;
+      const sz = -0.418 + 0.222 * reach;
       group(
         p[0],
         height,
         p[1],
         -yaw,
         () => {
-          group(0.14 - 0.096 * move, -0.34 + 0.298 * move, -0.448 + 0.231 * move, 0, () => {
-            group(0, 0, 0, 0, prop, 0, pitch * 0.55 + (sip ? 0.41 * move : 0));
-            const x = food ? (action.food === 'pie' ? 0.052 : 0.108) : 0.073;
-            const a = [x + 0.066, -0.05, 0.052],
-              b = [x + 0.26, -0.252, 0.246];
-            rod(a, b, 0.051, shirt, T.linen, 16, 0.076);
-            rod([x + 0.059, -0.043, 0.044], [x + 0.09, -0.064, 0.074], 0.056, trim, T.linen, 16);
-            ball(x + 0.022, -0.019, 0.018, 0.061, 0.046, 0.038, skin, 0, 16);
-            for (let j = 0; j < 4; j++) {
-              const y = 0.025 - 0.016 * j;
-              rod([x + 0.009, y, 0.017], [x - 0.022, y, -0.019], 0.011, skin, 0, 10, 0.0095);
-              ball(x - 0.022, y, -0.019, 0.01, 0.01, 0.01, skin, 0, 10);
-            }
-            rod([x + 0.035, 0.003, 0.036], [x - 0.009, 0.029, 0.038], 0.014, skin, 0, 10, 0.011);
-            ball(x - 0.009, 0.029, 0.038, 0.011, 0.011, 0.011, skin, 0, 8);
+          group(sx, sy, sz, 0, () => {
+            grasp();
+            const a = [x + 0.065, -0.056, 0.046],
+              b = [x + 0.261, -0.239, 0.234];
+            rod(a, b, 0.046, shirt, T.linen, 16, 0.072);
+            rod([x + 0.056, -0.044, 0.039], [x + 0.082, -0.065, 0.068], 0.052, trim, T.linen, 16, 0.055);
           });
         },
         0,
-        pitch,
+        0,
       );
     }
     part(4, () => {
+      S.HomeKitchen.setting(m, dish);
       if (plan) figure();
-      else if (food || sip) hold();
+      else if (dish) hold();
       else if (kind === 'ergometer' && t > 0.15 && t < 0.85) {
         for (const k of [-1, 1]) {
           const [x, y, z] = pedal(action, k);

@@ -296,7 +296,9 @@
       bodyKey = '';
     function cast(scene, base, lightVP) {
       const { heading, phase, walking, action: a } = scene;
-      const key = [...base, heading, walking, phase, a?.kind, a?.id, a?.phase, a?.rpm, a?.food].join('|');
+      const key = [...base, heading, walking, phase, a?.kind, a?.id, a?.phase, a?.rpm, a?.food, a?.foods].join(
+        '|',
+      );
       if (key === bodyKey) return;
       bodyKey = key;
       const body = S.HomeActor.build(scene);
@@ -347,6 +349,9 @@
         scene.walking,
         scene.action?.kind,
         scene.action?.id,
+        scene.action?.rpm,
+        scene.action?.food,
+        scene.action?.foods,
         scene.action?.phase,
         highlight,
         ...view.vp,

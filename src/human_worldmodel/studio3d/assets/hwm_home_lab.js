@@ -245,7 +245,7 @@
       status(title);
       let tick = -1;
       scene.action(
-        { id, kind, food: input.items?.[0].id, rpm: input.rpm },
+        { id, kind, foods: input.items?.map(({ id }) => id), rpm: input.rpm },
         (fraction) => {
           $('progress').value = fraction;
           const at = pending.at + Math.floor(dt * fraction);

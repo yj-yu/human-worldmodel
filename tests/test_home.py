@@ -183,7 +183,7 @@ def test_routes_are_built_from_actions_across_languages_and_clocks():
 
 def test_camera_motion_and_picking_obey_walls_at_low_and_high_framerates():
     run("""
-    for(const key of ['math','home_mesh','home_player','home_render','home_actor'])require('./hwm_'+key);
+    for(const key of ['math','home_mesh','home_player','home_render','home_kitchen','home_actor'])require('./hwm_'+key);
     const {HomePlayer:P,HomeRender:R,HomeActor:A}=HWMStudio;
     const player=P.initial();
     assert.equal(M.nearest(player.p,player.yaw),null);
@@ -247,7 +247,7 @@ def test_baked_irradiance_layout_and_geometry_are_reproducible():
 
 def test_plane_reflection_foot_contact_and_only_elapsed_readings_on_screens():
     run("""
-    for(const k of ['math','home_mesh','home_player','home_render','home_actor','home_screen'])require('./hwm_'+k);
+    for(const k of ['math','home_mesh','home_player','home_render','home_kitchen','home_actor','home_screen'])require('./hwm_'+k);
     const {HomeRender:R,HomeActor:A,HomeScreen:B,Math:{Vec3}}=HWMStudio;
     for(const [x,eye,y,z] of [[1.78,[.31,1.28],1.6,1.26],[4.8925,[3.69,2.925],1.661,2.929]]){
       const view=R.camera(960,660,{p:eye,yaw:Math.PI/2,pitch:.01});
@@ -289,7 +289,7 @@ def test_plane_reflection_foot_contact_and_only_elapsed_readings_on_screens():
 
 def test_third_person_orbit_clears_real_room_geometry_and_preserves_picking():
     run("""
-    for(const key of ['math','home_mesh','home_player','home_room','home_actor','home_follow','home_render'])
+    for(const key of ['math','home_mesh','home_player','home_room','home_kitchen','home_actor','home_follow','home_render'])
       require('./hwm_'+key);
     const {HomePlayer:P,HomeRender:R,HomeFollow:C,HomeRoom:B}=HWMStudio;
     const rig=C.create(B.build());
@@ -355,7 +355,7 @@ def test_third_person_orbit_clears_real_room_geometry_and_preserves_picking():
 
 def test_foot_contact_stationary_during_stance_and_directional_shadow_projection():
     run("""
-    for(const key of ['math','home_mesh','home_player','home_actor','home_render'])
+    for(const key of ['math','home_mesh','home_player','home_kitchen','home_actor','home_render'])
       require('./hwm_'+key);
     const {HomePlayer:P,HomeRender:R,HomeActor:A,Math:{Vec3}}=HWMStudio;
     const s=P.initial();
@@ -459,4 +459,53 @@ def test_home_file_rejects_unknown_fields_collisions_false_clocks_and_measuremen
     reject(text.replace('"temperature":22','"temperature":1e900'));
     reject(" ".repeat(L.limit+1));
     assert.equal(L.dump(L.load(text)),text);
+    """)
+
+
+def test_each_food_has_a_grip_or_table_setting_and_level_liquids_in_both_views():
+    run("""
+    for(const k of ['home_mesh','home_kitchen','home_actor','home_player'])require('./hwm_'+k);
+    const {HomeMesh:G,HomeKitchen:K,HomeActor:A,HomePlayer:P}=HWMStudio;
+    const kinds=new Set();
+    const day=H.initial({person});
+    const first=JSON.stringify(day.events);
+    function shape(d) {
+      const m=G.create();
+      m.group(0,0,0,0,()=>K.held(m,d),0,d.tilt);
+      K.setting(m,d);
+      return m.patches;
+    }
+    for(const id of [...F.labels,"water","coffee"]){
+      const cfg={id:"table",kind:!F.labels.includes(id)?id:"meal",foods:[id]};
+      for(const phase of [0,.19,.5,.74,1]){
+        const action={...cfg,phase},d=K.describe(action);
+        assert.equal(d.id,id);
+        assert(d.width>0&&d.width<.1);
+        const patches=shape(d);
+        assert(patches.length>0&&patches.every(g=>g.points.every(Number.isFinite)));
+        if(phase===.19)kinds.add(JSON.stringify(patches.map(p=>[p.color,p.nx,p.ny])));
+        if(d.drink){
+          const liquid=patches.find(g=>g.m===G.Mat.water&&g.nx===32&&g.ny===1);
+          assert(liquid);
+          const heights=liquid.points.filter((_,i)=>i%6===1);
+          assert(Math.max(...heights)-Math.min(...heights)<1e-7);
+          for(let i=4;i<liquid.points.length;i+=6)assert(liquid.points[i]>.999);
+        }
+        if(phase===.5)for(const plan of [true,false]){
+          const s={...P.initial(),...A.seat('table'),action,plan};
+          const mesh=G.arrays(A.build(s));
+          assert(mesh.vertices.every(Number.isFinite));
+          assert(mesh.indices.length>3000&&mesh.indices.length<160000);
+          assert.deepEqual(A.floorPose(s).center,A.seat('table').p);
+        }
+      }
+    }
+    assert.equal(kinds.size,F.labels.length+2);
+    const mix={kind:'meal',id:'table',foods:['rice','apple','milk']};
+    assert.equal(K.describe({...mix,phase:0}).id,'rice');
+    assert.equal(K.describe({...mix,phase:.43}).id,'apple');
+    assert.equal(K.describe({...mix,phase:1}).id,'milk');
+    assert.equal(K.describe({...mix,phase:.19}).spoon,true);
+    assert.equal(K.describe({...mix,id:"fridge",phase:.19}).spoon,false);
+    assert.equal(JSON.stringify(day.events),first);
     """)
