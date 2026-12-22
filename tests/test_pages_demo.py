@@ -51,6 +51,18 @@ def test_pack_backfills_gaps_and_preserves_utf8_module_order(tmp_path):
     assert [(k, blobs[i][a:a + n]) for k, i, a, n in modules] == scripts
 
 
+def test_pack_growth_bounds_retry_cost_and_keeps_geometry_cache_keys(tmp_path):
+    packs = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/pages/build.py"))["script_packs"]
+    geometry = [(f"geometry{i}.js", b"x" * (1024 * 1024)) for i in range(6)]
+    scripts = [(f"data{i}.js", b"s" * (256 * 1024)) for i in range(60)]
+    initial, _ = packs(tmp_path, geometry + scripts[:40])
+    assert len(initial) == 12
+    assert max(row[2] for row in initial) == 1792 * 1024
+    large, _ = packs(tmp_path, geometry + scripts)
+    assert initial[:6] == large[:6]
+    assert max(row[2] for row in large) == 2048 * 1024
+
+
 def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     html = (demo / "index.html").read_text(encoding="utf-8")
     assert '<html lang="ko" data-revision="a123456">' in html

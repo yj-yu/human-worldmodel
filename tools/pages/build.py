@@ -46,7 +46,14 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
     # Preserve cache keys of individual data modules above 1 MiB. Batch
     # the smaller scripts separately to bound requests as the UI grows.
     standalone = 1024 * 1024
-    pack_size = 1536 * 1024
+    # Leave the compact packs alone for small builds. If a larger studio
+    # spills out of its initial request budget, grow in 256 KiB increments.
+    # Keep an upper bound on bytes to retry even when that budget is full.
+    slots = max(1, 12 - sum(len(data) >= standalone for _, data in scripts))
+    small = sum(len(data) for _, data in scripts if len(data) < standalone)
+    unit = 256 * 1024
+    steps = (small + slots * unit - 1) // (slots * unit)
+    pack_size = min(8, max(6, steps)) * unit
     blobs: list[tuple[str, bytes | bytearray]] = []
     modules = []
     packages: list[tuple[int, bytearray]] = []
