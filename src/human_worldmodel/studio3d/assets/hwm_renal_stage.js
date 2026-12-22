@@ -95,7 +95,6 @@
         ...(anatomy[v.selected] ||
           (v.tract ? ['양쪽 신장과 방광', 'Both kidneys and bladder'] : ['모세혈관 그물', 'Capillary tuft'])),
       );
-    const movements = new Map();
     const settings = () => surfaces[+v.tract];
     // The factor is camera state. A focus change can come from the
     // keyboard while the canvas is outside the observed scrollport.
@@ -326,97 +325,15 @@
       toolbar();
       queue();
     }
-    function zoom(factor, x = 0, y = 0) {
-      const next = clamp(v.zoom * factor, 0.7, v.tract ? 6 : 11);
-      const unit = R.project(v, canvas.clientWidth, canvas.clientHeight).unit;
-      v.dx = clamp(v.dx - ((1 - v.zoom / next) * x) / unit, -214, 214);
-      v.dy = clamp(v.dy + ((1 - v.zoom / next) * y) / unit, -230, 230);
-      v.zoom = next;
-      magnification();
-    }
-    function move(x, y, panning) {
-      const unit = R.project(v, canvas.clientWidth, canvas.clientHeight).unit;
-      if (panning) {
-        v.dx = clamp(v.dx + x / unit, -214, 214);
-        v.dy = clamp(v.dy - y / unit, -230, 230);
-      } else {
-        v.yaw += 0.009 * x;
-        v.pitch = clamp(v.pitch + 0.009 * y, -1.55, 1.55);
-      }
-    }
-    on(host, 'keydown', (e) => {
-      if (e.target !== canvas) return;
-      const k = e.key;
-      if (['+', '=', '-', '_'].includes(k)) zoom(['-', '_'].includes(k) ? 0.83 : 1.2);
-      else if (k === 'Home') jump('default');
-      else if (k.startsWith('Arrow'))
-        move(
-          (Number(k === 'ArrowRight') - Number(k === 'ArrowLeft')) * 16,
-          (Number(k === 'ArrowDown') - Number(k === 'ArrowUp')) * 16,
-          e.shiftKey || pan,
-        );
-      else return;
-      e.stopPropagation();
-      e.preventDefault();
-      queue(true);
-    });
-    const point = (e) => {
-      const b = canvas.getBoundingClientRect();
-      return [e.clientX - b.left - b.width * 0.5, e.clientY - b.top - b.height * 0.5];
-    };
-    on(
-      host,
-      'wheel',
-      (e) => {
-        if (e.target !== canvas) return;
-        e.preventDefault();
-        zoom(Math.exp(-0.0013 * clamp(e.deltaY * (e.deltaMode === 1 ? 25 : 1), -250, 250)), ...point(e));
-        queue(true);
+    const { zoom, clear } = S.TissueOrbit.create(host, on, () => ({ canvas, v, pan, projection, engine }), {
+      queue,
+      home: () => jump('default'),
+      magnification,
+      picked: () => {
+        get('pick').textContent = where();
       },
-      { passive: false },
-    );
-    let drag = null;
-    const distance = () => {
-      const [a, b] = movements.values();
-      return Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1]));
-    };
-    on(host, 'pointerdown', (e) => {
-      if (e.target !== canvas || e.button !== 0) return;
-      canvas.focus({ preventScroll: true });
-      canvas.setPointerCapture(e.pointerId);
-      const cur = point(e);
-      movements.set(e.pointerId, cur);
-      drag = movements.size === 1 ? cur : null;
+      maxZoom: (state) => (state.tract ? 6 : 11),
     });
-    on(host, 'pointermove', (e) => {
-      if (!movements.has(e.pointerId)) return;
-      const prev = movements.get(e.pointerId);
-      const d = movements.size === 2 ? distance() : 0;
-      const cur = point(e);
-      if (drag && Math.hypot(drag[0] - cur[0], drag[1] - cur[1]) < 4) return;
-      movements.set(e.pointerId, cur);
-      drag = null;
-      if (d) {
-        const [a, b] = movements.values();
-        zoom(distance() / d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
-      } else move(cur[0] - prev[0], cur[1] - prev[1], e.shiftKey || pan);
-      queue(true);
-    });
-    for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture'])
-      on(host, kind, (e) => {
-        if (!movements.delete(e.pointerId)) return;
-        if (drag && kind === 'pointerup' && projection) {
-          const [x, y] = point(e);
-          const coord = (a, n) => clamp(Math.floor(a * n), 0, n - 1);
-          v.selected = engine.pick(
-            coord(0.5 + x / canvas.clientWidth, projection.width),
-            coord(0.5 - y / canvas.clientHeight, projection.height),
-          );
-          get('pick').textContent = where();
-          queue();
-        }
-        drag = null;
-      });
     on(host, 'input', (e) => {
       if (e.target === get('slice')) {
         v.slice = e.target.valueAsNumber;
@@ -445,8 +362,7 @@
       canvas.replaceWith(replacement);
       canvas = replacement;
       engine = R.create(canvas, true);
-      movements.clear();
-      drag = null;
+      clear();
       queue();
     }
     try {

@@ -244,5 +244,6 @@
   function corpuscle() {
     return { meshes: [tuft(), epithelium(), capsule()] };
   }
+  S.TissueGeometry = Object.freeze({ surface, orthogonal });
   S.RenalSurfaces = Object.freeze({ corpuscle, tract });
 })(globalThis.HWMStudio);

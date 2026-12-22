@@ -1,4 +1,4 @@
-/* Deferred renderer for the two independent frames in the specimen viewer.
+/* Shared deferred renderer for tissue surfaces, with renal defaults.
  * World-space texture, screen-space contact shadows, illustrative flow cue.
  * No patient material. The synthetic glomerulus does not determine numerical renal fluxes. */
 (function (S) {
@@ -9,7 +9,8 @@
       cb = Math.cos(v.pitch),
       sb = Math.sin(v.pitch);
     const rotation = new Float32Array([ca, sa * sb, -sa * cb, 0, cb, sb, sa, -ca * sb, ca * cb]);
-    const unit = Math.min(width / (v.tract ? 340 : 412), height / (v.tract ? 463 : 269)) * v.zoom;
+    const [spanX, spanY] = v.extent || (v.tract ? [340, 463] : [412, 269]);
+    const unit = Math.min(width / spanX, height / spanY) * v.zoom;
     const tx = unit * v.dx + width / 2,
       ty = unit * v.dy + height / 2;
     function point([x, y, z]) {
@@ -71,7 +72,77 @@ void main(){
  gl_Position=vec4(xy*2.-1.,0.,1.);
 }
 `;
-  const material = `#version 300 es
+  const renalMaterial = `
+ if(k<7) {
+   float perfusion=smoothstep(.13,.89,f.x);
+   color=mix(vec3(.842,.229,.14),vec3(.59,.067,.189),perfusion);
+   color=mix(color,vec3(.82,.176,.185),.38*sin(perfusion*3.14));
+   color+=vec3(.22,.16,.115)*variation;
+   transmission=.46;
+   signalStrength=pulse*.84;
+   fine=.095;
+ } else if(k==7 || k==8){
+   color=mix(vec3(.53,.865,.784),vec3(1.,.865,.562),f.y);
+   float nucleus=smoothstep(.64,.84,f.x+b.y*.17);
+   if(k==7)color=mix(color,vec3(.29,.47,.48)+f.y*vec3(.147,.06,-.082),nucleus*.88);
+   if(k==8)color=mix(color,vec3(.98,.85,.64),f.x*.49);
+   color+=variation*.21;
+   shine=.51;
+   fine=.12;
+   transmission=.18;
+ } else if(k==9) {
+   vec2 cell=mosaic(p*.067+.07*a);
+   float border=exp(-32.*cell.y);
+   float nucleus=exp(-16.*cell.x);
+   color=mix(vec3(.178,.417,.522),vec3(.45,.739,.831),a.y*.53+.49);
+   color+=border*vec3(.156,.16,.127)-nucleus*vec3(.13,.205,.147);
+   color+=.055*exp(-210.*abs(cell.x-.055));
+   float fiber=sin(.65*p.x+.32*p.z+4.*a.x+2.*b.y);
+   color+=fiber*.022+c*.07;
+   fine=.14;
+   scatter=.79;
+   shine=.5;
+ } else if(k==18) {
+   float t=f.y;
+   float phase=f.x*9.2+.026*b.x+.137*sin(5.*t+26.*f.x)+.15*t;
+   float seam=abs(fract(phase)-.5);
+   float body=length(vec2(seam,t-.42+.08*sin(f.x*14.)));
+   float nucleus=1.-smoothstep(.115,.197,body);
+   color=mix(vec3(.97,.674,.383),vec3(.875,.502,.258),t)+variation*.12;
+   color+=.093*smoothstep(.423,.5,seam);
+   color=mix(color,vec3(.58,.221,.175),.81*nucleus);
+   color+=.18*smoothstep(.81,.985,t);
+   shine=.28;
+   fine=.12;
+ } else if(k<12) {
+   color=mix(vec3(.88,.53,.25),vec3(.99,.82,.62),.45+a.z+.21*b.x);
+   if(k==11){
+     color*=vec3(.96,.716,.516);
+     color+=.17*tissue(.216*p);
+     color+=.082*sin(f.y*tau*8.+f.x*5.+.7*b.y);
+   }
+   fine=.23;
+   shine=.42;
+   signalStrength=k==11?wave(.85+f.x*.18)*.8:0.;
+ } else if(k==12 || k==15) {
+   color=k==12?vec3(.153,.405,.592):vec3(.81,.189,.144);
+   transmission=.36;
+   shine=.8;
+ } else if(k==13){
+   color=vec3(.635,.181,.142)+.27*variation;
+   color+=vec3(.24,.085,.037)*a.z;
+   transmission=.35;
+   signalStrength=signal.z*.28;
+ } else if(k==14){
+   color=vec3(.85,.62,.33)+.14*variation;
+   signalStrength=.18+signal.y*.72+pulse*.84;
+ } else if(k==16){
+   color=mix(vec3(.81,.45,.28),vec3(.157,.73,.716),signal.x)+variation*.20;
+   fine=.15;
+   signalStrength=signal.x*.32;
+ } else color=vec3(.755,.487,.273);
+`;
+  const material = (style) => `#version 300 es
 precision highp float;
 precision highp sampler3D;
 uniform sampler2D shape;
@@ -149,74 +220,7 @@ void main(){
  float transmission=.25,shine=.62,fine=.072,signalStrength=0.;
  float pulse=wave(f.x);
  float scatter=1.;
- if(k<7) {
-   float perfusion=smoothstep(.13,.89,f.x);
-   color=mix(vec3(.842,.229,.14),vec3(.59,.067,.189),perfusion);
-   color=mix(color,vec3(.82,.176,.185),.38*sin(perfusion*3.14));
-   color+=vec3(.22,.16,.115)*variation;
-   transmission=.46;
-   signalStrength=pulse*.84;
-   fine=.095;
- } else if(k==7 || k==8){
-   color=mix(vec3(.53,.865,.784),vec3(1.,.865,.562),f.y);
-   float nucleus=smoothstep(.64,.84,f.x+b.y*.17);
-   if(k==7)color=mix(color,vec3(.29,.47,.48)+f.y*vec3(.147,.06,-.082),nucleus*.88);
-   if(k==8)color=mix(color,vec3(.98,.85,.64),f.x*.49);
-   color+=variation*.21;
-   shine=.51;
-   fine=.12;
-   transmission=.18;
- } else if(k==9) {
-   vec2 cell=mosaic(p*.067+.07*a);
-   float border=exp(-32.*cell.y);
-   float nucleus=exp(-16.*cell.x);
-   color=mix(vec3(.178,.417,.522),vec3(.45,.739,.831),a.y*.53+.49);
-   color+=border*vec3(.156,.16,.127)-nucleus*vec3(.13,.205,.147);
-   color+=.055*exp(-210.*abs(cell.x-.055));
-   float fiber=sin(.65*p.x+.32*p.z+4.*a.x+2.*b.y);
-   color+=fiber*.022+c*.07;
-   fine=.14;
-   scatter=.79;
-   shine=.5;
- } else if(k==18) {
-   float t=f.y;
-   float phase=f.x*9.2+.026*b.x+.137*sin(5.*t+26.*f.x)+.15*t;
-   float seam=abs(fract(phase)-.5);
-   float body=length(vec2(seam,t-.42+.08*sin(f.x*14.)));
-   float nucleus=1.-smoothstep(.115,.197,body);
-   color=mix(vec3(.97,.674,.383),vec3(.875,.502,.258),t)+variation*.12;
-   color+=.093*smoothstep(.423,.5,seam);
-   color=mix(color,vec3(.58,.221,.175),.81*nucleus);
-   color+=.18*smoothstep(.81,.985,t);
-   shine=.28;
-   fine=.12;
- } else if(k<12) {
-   color=mix(vec3(.88,.53,.25),vec3(.99,.82,.62),.45+a.z+.21*b.x);
-   if(k==11){
-     color*=vec3(.96,.716,.516);
-     color+=.17*tissue(.216*p);
-     color+=.082*sin(f.y*tau*8.+f.x*5.+.7*b.y);
-   }
-   fine=.23;
-   shine=.42;
-   signalStrength=k==11?wave(.85+f.x*.18)*.8:0.;
- } else if(k==12 || k==15) {
-   color=k==12?vec3(.153,.405,.592):vec3(.81,.189,.144);
-   transmission=.36;
-   shine=.8;
- } else if(k==13){
-   color=vec3(.635,.181,.142)+.27*variation;
-   color+=vec3(.24,.085,.037)*a.z;
-   transmission=.35;
-   signalStrength=signal.z*.28;
- } else if(k==14){
-   color=vec3(.85,.62,.33)+.14*variation;
-   signalStrength=.18+signal.y*.72+pulse*.84;
- } else if(k==16){
-   color=mix(vec3(.81,.45,.28),vec3(.157,.73,.716),signal.x)+variation*.20;
-   fine=.15;
-   signalStrength=signal.x*.32;
- } else color=vec3(.755,.487,.273);
+ ${style?.material ?? renalMaterial}
  float ao=shadow(N,pixel,z,macro?17.:8.4);
  vec3 n=normalize(N+rot*(a*.08+b*fine+c*(.55*fine)));
  float forward=max(0.,n.z);
@@ -241,6 +245,7 @@ void main(){
  skin=mix(skin,vec3(.98,.854,.649),f.w*(k==9?.98:.74));
  if(selected>=0. && abs(float(k)-selected)<.5)skin+=vec3(.24,.39,.31)*(.21+edge);
  skin=mix(skin,sky,.134*smoothstep(0.,140.,-z));
+ ${style?.finish || ''}
  skin=skin*(1.+max(skin-.83,vec3(0.))*.22)/(1.+max(skin-.83,vec3(0.))*.54);
  result=vec4(skin,1.);
 }
@@ -279,9 +284,9 @@ void main(){
       handle,
     };
   }
-  function hardware(gl) {
+  function hardware(gl, style) {
     const geometry = shaderProgram(gl, vertex, buffers);
-    const shade = shaderProgram(gl, screen, material);
+    const shade = shaderProgram(gl, screen, material(style));
     const framebuffer = gl.createFramebuffer(),
       maps = [];
     function texture(slot, type = gl.TEXTURE_2D) {
@@ -403,23 +408,27 @@ void main(){
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       return a[3] - 1;
     }
+    function release(m) {
+      const record = store.get(m);
+      if (!record) return;
+      for (const b of record.buffers) gl.deleteBuffer(b);
+      gl.deleteVertexArray(record.vao);
+      store.delete(m);
+      cached = '';
+    }
     function dispose() {
       gl.deleteProgram(geometry.handle);
       gl.deleteProgram(shade.handle);
       gl.deleteFramebuffer(framebuffer);
       for (const m of maps) gl.deleteTexture(m);
-      for (const { vao, buffers } of store.values()) {
-        for (const b of buffers) gl.deleteBuffer(b);
-        gl.deleteVertexArray(vao);
-      }
-      store.clear();
+      for (const m of store.keys()) release(m);
     }
-    return { draw, upload, pick, dispose };
+    return { draw, upload, pick, dispose, release };
   }
 
   // 2D canvas fallback uses the exact same vertices, depth ordering, cut
   // planes and picking IDs. Cache the lit surface between pulse frames.
-  function raster(ctx) {
+  function raster(ctx, style) {
     let packed,
       kind,
       depth,
@@ -524,7 +533,7 @@ void main(){
             const base =
               (0.29 + 0.75 * ao) *
               (0.22 + 0.87 * diffuse + 0.34 * Math.max(0, (0.74 * nx + 0.38 * ny - 0.55 * nz) * s));
-            let [red, green, blue] = shades[k];
+            let [red, green, blue] = style ? style.color(k, path, seed) : shades[k];
             if (k === 7 || k === 8) {
               red += seed * 76 - 39;
               blue += 38 - 67 * seed;
@@ -623,6 +632,9 @@ void main(){
     return {
       draw,
       pick: (x, y) => kind[x + y * packed.width],
+      release: () => {
+        cacheKey = '';
+      },
       upload: () => {
         cacheKey = '';
       },
@@ -648,22 +660,14 @@ void main(){
     hidden: [],
     ml: 150,
   });
-  function create(canvas, cpu = false) {
+  function tissue(canvas, cpu, style) {
     const gl =
       !cpu && canvas.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: true });
-    const engine = gl ? hardware(gl) : raster(canvas.getContext('2d'));
-    const sets = {};
-    let last = 150;
-    function render(v, width, height) {
+    const engine = gl ? hardware(gl, style) : raster(canvas.getContext('2d'), style);
+    function render(v, width, height, meshes, dataset) {
       if (canvas.width !== width) canvas.width = width;
       if (canvas.height !== height) canvas.height = height;
       const view = project(v, width, height);
-      const dataset = v.tract ? 'tract' : 'corpuscle';
-      const pair = (sets[dataset] ??= S.RenalSurfaces[dataset]());
-      if (v.tract && v.ml !== last) {
-        for (const m of pair.fill(v.ml)) engine.upload(m);
-        last = v.ml;
-      }
       const key = [
         dataset,
         width,
@@ -678,14 +682,37 @@ void main(){
         ...v.hidden,
       ].join('|');
       engine.draw(
-        pair.meshes.filter((m) => !v.hidden.includes(m.layer)),
+        meshes.filter((m) => !v.hidden.includes(m.layer)),
         v,
         view,
         key,
       );
       return view;
     }
-    return { render, accelerated: !!gl, pick: engine.pick, dispose: engine.dispose };
+    return {
+      render,
+      accelerated: !!gl,
+      pick: engine.pick,
+      dispose: engine.dispose,
+      upload: engine.upload,
+      release: engine.release,
+    };
   }
+  function create(canvas, cpu = false) {
+    const engine = tissue(canvas, cpu);
+    const sets = {};
+    let last = 150;
+    function render(v, width, height) {
+      const dataset = v.tract ? 'tract' : 'corpuscle';
+      const pair = (sets[dataset] ??= S.RenalSurfaces[dataset]());
+      if (v.tract && v.ml !== last) {
+        for (const m of pair.fill(v.ml)) engine.upload(m);
+        last = v.ml;
+      }
+      return engine.render(v, width, height, pair.meshes, dataset);
+    }
+    return { render, accelerated: engine.accelerated, pick: engine.pick, dispose: engine.dispose };
+  }
+  S.TissueRenderer = Object.freeze({ create: tissue, project });
   S.RenalRenderer = Object.freeze({ create, origin, project });
 })(globalThis.HWMStudio);
