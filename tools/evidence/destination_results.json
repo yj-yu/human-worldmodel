@@ -1,0 +1,1433 @@
+{
+  "by_year": {
+    "2018": {
+      "awake_home": {
+        "accuracy": {
+          "clock": 0.4596593919552488,
+          "elapsed": 0.464973139385669,
+          "history": 0.47868557328397765
+        },
+        "changes": 51892,
+        "diaries_with_change": 8987,
+        "history_minus_clock": -0.03550535938274879,
+        "history_minus_elapsed": -0.030887544087410124,
+        "nll": {
+          "clock": 1.2422648075054188,
+          "elapsed": 1.2376469922100801,
+          "history": 1.20675944812267
+        },
+        "weight_share_of_changes": 0.5906430727675763
+      },
+      "by_origin": {
+        "eat": {
+          "accuracy": {
+            "clock": 0.4558622350176067,
+            "elapsed": 0.4567056541568461,
+            "history": 0.46579177434072083
+          },
+          "changes": 12417,
+          "diaries_with_change": 7348,
+          "history_minus_clock": -0.04608916287386666,
+          "history_minus_elapsed": -0.04383915076083711,
+          "nll": {
+            "clock": 1.3053723334590865,
+            "elapsed": 1.303122321346057,
+            "history": 1.2592831705852199
+          },
+          "weight_share_of_changes": 0.14372062583394413
+        },
+        "exercise": {
+          "accuracy": {
+            "clock": 0.37797499422223585,
+            "elapsed": 0.39404559508455694,
+            "history": 0.4095250091668526
+          },
+          "changes": 569,
+          "diaries_with_change": 517,
+          "history_minus_clock": -0.00908602663955893,
+          "history_minus_elapsed": -0.002488497867942252,
+          "nll": {
+            "clock": 1.4569929615252888,
+            "elapsed": 1.450395432753672,
+            "history": 1.4479069348857299
+          },
+          "weight_share_of_changes": 0.006219782561995555
+        },
+        "household": {
+          "accuracy": {
+            "clock": 0.41343830699531425,
+            "elapsed": 0.42272245095380123,
+            "history": 0.452939687447827
+          },
+          "changes": 17505,
+          "diaries_with_change": 7130,
+          "history_minus_clock": -0.04759941735576101,
+          "history_minus_elapsed": -0.04193052593275093,
+          "nll": {
+            "clock": 1.2632704738061808,
+            "elapsed": 1.2576015823831708,
+            "history": 1.2156710564504198
+          },
+          "weight_share_of_changes": 0.19229762390065272
+        },
+        "leisure": {
+          "accuracy": {
+            "clock": 0.5154638164221215,
+            "elapsed": 0.520825813647746,
+            "history": 0.5249572341376465
+          },
+          "changes": 19428,
+          "diaries_with_change": 8276,
+          "history_minus_clock": -0.02153053467159305,
+          "history_minus_elapsed": -0.016719568300569643,
+          "nll": {
+            "clock": 1.1494448007657188,
+            "elapsed": 1.1446338343946953,
+            "history": 1.1279142660941257
+          },
+          "weight_share_of_changes": 0.22310367342111698
+        },
+        "other": {
+          "accuracy": {
+            "clock": 0.4710290897396265,
+            "elapsed": 0.47862489019380744,
+            "history": 0.48685702523147956
+          },
+          "changes": 23777,
+          "diaries_with_change": 8966,
+          "history_minus_clock": -0.03027970794423851,
+          "history_minus_elapsed": -0.022656774923316192,
+          "nll": {
+            "clock": 1.2681466679114253,
+            "elapsed": 1.260523734890503,
+            "history": 1.2378669599671868
+          },
+          "weight_share_of_changes": 0.2787127861663414
+        },
+        "sleep": {
+          "accuracy": {
+            "clock": 0.5228992499155032,
+            "elapsed": 0.5225502986647801,
+            "history": 0.5224684743830396
+          },
+          "changes": 11114,
+          "diaries_with_change": 8974,
+          "history_minus_clock": -0.005183358113184822,
+          "history_minus_elapsed": -0.004059680861859816,
+          "nll": {
+            "clock": 1.2708828514201413,
+            "elapsed": 1.2697591741688163,
+            "history": 1.2656994933069565
+          },
+          "weight_share_of_changes": 0.1306441410660823
+        },
+        "work": {
+          "accuracy": {
+            "clock": 0.360527265584882,
+            "elapsed": 0.35798810000246384,
+            "history": 0.3565879684400831
+          },
+          "changes": 1973,
+          "diaries_with_change": 1242,
+          "history_minus_clock": -0.013189875864000777,
+          "history_minus_elapsed": -0.005300434522049091,
+          "nll": {
+            "clock": 1.4898296599235845,
+            "elapsed": 1.4819402185816328,
+            "history": 1.4766397840595837
+          },
+          "weight_share_of_changes": 0.02530136704986696
+        }
+      },
+      "conditional": {
+        "accuracy": {
+          "clock": 0.4710901890269604,
+          "elapsed": 0.4763001754084984,
+          "history": 0.4866830409307584
+        },
+        "changes": 86783,
+        "diaries_with_change": 9324,
+        "history_minus_clock": -0.03008751169952051,
+        "history_minus_elapsed": -0.02508862033365289,
+        "nll": {
+          "clock": 1.2532171926965756,
+          "elapsed": 1.248218301330708,
+          "history": 1.223129680997055
+        },
+        "weight_share_of_changes": 1.0
+      },
+      "diaries": 9327,
+      "different": {
+        "accuracy": {
+          "clock": 0.47269228467665014,
+          "elapsed": 0.47544626347035085,
+          "history": 0.4612488451523149
+        },
+        "changes": 55624,
+        "diaries_with_change": 8993,
+        "history_minus_clock": 0.011253019902398353,
+        "history_minus_elapsed": 0.013517635599335831,
+        "nll": {
+          "clock": 1.2673379984403634,
+          "elapsed": 1.265073382743426,
+          "history": 1.2785910183427618
+        },
+        "weight_share_of_changes": 0.6401899597374654
+      },
+      "full": {
+        "clock": {
+          "accuracy": 0.9059902600652135,
+          "nll": 0.36070995639786446
+        },
+        "elapsed": {
+          "accuracy": 0.905977275134264,
+          "nll": 0.36023955419233017
+        },
+        "history": {
+          "accuracy": 0.9061635368756562,
+          "nll": 0.3578786822559354
+        }
+      },
+      "known": {
+        "accuracy": {
+          "clock": 0.4645410467724135,
+          "elapsed": 0.47040612214601474,
+          "history": 0.482094499892608
+        },
+        "changes": 77469,
+        "diaries_with_change": 9304,
+        "history_minus_clock": -0.03387063055426065,
+        "history_minus_elapsed": -0.02824319268817499,
+        "nll": {
+          "clock": 1.2513193631594093,
+          "elapsed": 1.2456919252933236,
+          "history": 1.2174487326051486
+        },
+        "weight_share_of_changes": 0.8883068076137711
+      },
+      "left_censored": {
+        "accuracy": {
+          "clock": 0.5231761534842033,
+          "elapsed": 0.5231761534842033,
+          "history": 0.5231761534842033
+        },
+        "changes": 9314,
+        "diaries_with_change": 9314,
+        "history_minus_clock": 0.0,
+        "history_minus_elapsed": 0.0,
+        "nll": {
+          "clock": 1.2683108153385514,
+          "elapsed": 1.2683108153385514,
+          "history": 1.2683108153385514
+        },
+        "weight_share_of_changes": 0.11169319238622878
+      },
+      "no_other_history": {
+        "accuracy": {
+          "clock": 0.44061215515028196,
+          "elapsed": 0.44736230547169126,
+          "history": 0.4654002937181902
+        },
+        "changes": 34112,
+        "diaries_with_change": 8221,
+        "history_minus_clock": -0.05030116380189242,
+        "history_minus_elapsed": -0.044056107043574544,
+        "nll": {
+          "clock": 1.2754350469573374,
+          "elapsed": 1.2691899901990196,
+          "history": 1.225133883155445
+        },
+        "weight_share_of_changes": 0.3813751689861704
+      },
+      "offset_min": 0,
+      "origins": 886065,
+      "return": {
+        "accuracy": {
+          "clock": 0.44350925989301,
+          "elapsed": 0.4574015724787285,
+          "history": 0.5358803632191576
+        },
+        "changes": 21845,
+        "diaries_with_change": 7959,
+        "history_minus_clock": -0.15029846774594224,
+        "history_minus_elapsed": -0.13599429144996789,
+        "nll": {
+          "clock": 1.2099881534356915,
+          "elapsed": 1.1956839771397172,
+          "history": 1.0596896856897493
+        },
+        "weight_share_of_changes": 0.24811684787630586
+      },
+      "return_fraction_known": {
+        "clock": 0.24332396329762596,
+        "elapsed": 0.24488936687919477,
+        "history": 0.2645563444506901,
+        "observed": 0.27931436047733765
+      },
+      "switch": {
+        "brier": 0.07077589906470896,
+        "frequency": 0.09410130589078716,
+        "nll": 0.24278058200033054,
+        "predicted": 0.09340288011276533
+      }
+    },
+    "2019": {
+      "awake_home": {
+        "accuracy": {
+          "clock": 0.4591066347673115,
+          "elapsed": 0.46281049956781195,
+          "history": 0.47624058914351125
+        },
+        "changes": 51342,
+        "diaries_with_change": 8831,
+        "history_minus_clock": -0.03362132425968656,
+        "history_minus_elapsed": -0.030195566017304776,
+        "nll": {
+          "clock": 1.23982922531563,
+          "elapsed": 1.2364034670732482,
+          "history": 1.2062079010559434
+        },
+        "weight_share_of_changes": 0.5921098835946763
+      },
+      "by_origin": {
+        "eat": {
+          "accuracy": {
+            "clock": 0.4470942844112586,
+            "elapsed": 0.45026278326261726,
+            "history": 0.46141209665775473
+          },
+          "changes": 12284,
+          "diaries_with_change": 7306,
+          "history_minus_clock": -0.0398198766927913,
+          "history_minus_elapsed": -0.037718344387684954,
+          "nll": {
+            "clock": 1.2997084295783845,
+            "elapsed": 1.2976068972732782,
+            "history": 1.2598885528855932
+          },
+          "weight_share_of_changes": 0.14523021492429922
+        },
+        "exercise": {
+          "accuracy": {
+            "clock": 0.44410719190919423,
+            "elapsed": 0.4348511030674648,
+            "history": 0.44506098864968613
+          },
+          "changes": 485,
+          "diaries_with_change": 443,
+          "history_minus_clock": -0.003687982113401711,
+          "history_minus_elapsed": -0.0025227008529378203,
+          "nll": {
+            "clock": 1.4526678021895745,
+            "elapsed": 1.4515025209291106,
+            "history": 1.4489798200761728
+          },
+          "weight_share_of_changes": 0.0055864348020018845
+        },
+        "household": {
+          "accuracy": {
+            "clock": 0.41253412636191283,
+            "elapsed": 0.4218025363942189,
+            "history": 0.4527299789815238
+          },
+          "changes": 17696,
+          "diaries_with_change": 7145,
+          "history_minus_clock": -0.05082712631659403,
+          "history_minus_elapsed": -0.04679043086667001,
+          "nll": {
+            "clock": 1.2684712867048884,
+            "elapsed": 1.2644345912549644,
+            "history": 1.2176441603882944
+          },
+          "weight_share_of_changes": 0.19826293931598057
+        },
+        "leisure": {
+          "accuracy": {
+            "clock": 0.519123486014537,
+            "elapsed": 0.5178958171892507,
+            "history": 0.5178649424827777
+          },
+          "changes": 18996,
+          "diaries_with_change": 8151,
+          "history_minus_clock": -0.017094826972817945,
+          "history_minus_elapsed": -0.01381449025163417,
+          "nll": {
+            "clock": 1.143177300338718,
+            "elapsed": 1.1398969636175342,
+            "history": 1.1260824733659
+          },
+          "weight_share_of_changes": 0.216623759481136
+        },
+        "other": {
+          "accuracy": {
+            "clock": 0.4699257091180132,
+            "elapsed": 0.4787465690147648,
+            "history": 0.48658753132602267
+          },
+          "changes": 23489,
+          "diaries_with_change": 8826,
+          "history_minus_clock": -0.035146864022892466,
+          "history_minus_elapsed": -0.02661064133001778,
+          "nll": {
+            "clock": 1.2755027168461899,
+            "elapsed": 1.2669664941533152,
+            "history": 1.2403558528232974
+          },
+          "weight_share_of_changes": 0.2790201331487324
+        },
+        "sleep": {
+          "accuracy": {
+            "clock": 0.5288782546777313,
+            "elapsed": 0.528414531104225,
+            "history": 0.5290470749947385
+          },
+          "changes": 10885,
+          "diaries_with_change": 8839,
+          "history_minus_clock": -0.0036652406795987247,
+          "history_minus_elapsed": -0.00422155605733221,
+          "nll": {
+            "clock": 1.2471954720046527,
+            "elapsed": 1.2477517873823862,
+            "history": 1.243530231325054
+          },
+          "weight_share_of_changes": 0.12886998325659146
+        },
+        "work": {
+          "accuracy": {
+            "clock": 0.3856731493501598,
+            "elapsed": 0.393739400507543,
+            "history": 0.39944848942265665
+          },
+          "changes": 1881,
+          "diaries_with_change": 1231,
+          "history_minus_clock": -0.012253986515235793,
+          "history_minus_elapsed": -0.00446108299707304,
+          "nll": {
+            "clock": 1.4433078535548733,
+            "elapsed": 1.4355149500367106,
+            "history": 1.4310538670396376
+          },
+          "weight_share_of_changes": 0.02640653507125868
+        }
+      },
+      "conditional": {
+        "accuracy": {
+          "clock": 0.4711168418228314,
+          "elapsed": 0.4757113742324307,
+          "history": 0.485932765276445
+        },
+        "changes": 85716,
+        "diaries_with_change": 9182,
+        "history_minus_clock": -0.030186540578140963,
+        "history_minus_elapsed": -0.02584802962508137,
+        "nll": {
+          "clock": 1.2507321357598455,
+          "elapsed": 1.246393624806786,
+          "history": 1.2205455951817046
+        },
+        "weight_share_of_changes": 1.0
+      },
+      "diaries": 9184,
+      "different": {
+        "accuracy": {
+          "clock": 0.4729063775763293,
+          "elapsed": 0.4761453361443851,
+          "history": 0.46116547242343897
+        },
+        "changes": 55263,
+        "diaries_with_change": 8829,
+        "history_minus_clock": 0.01092788211185236,
+        "history_minus_elapsed": 0.013218152026926111,
+        "nll": {
+          "clock": 1.262226173230371,
+          "elapsed": 1.2599359033152973,
+          "history": 1.2731540553422234
+        },
+        "weight_share_of_changes": 0.6480575175774378
+      },
+      "full": {
+        "clock": {
+          "accuracy": 0.9051552167956426,
+          "nll": 0.3624203469043564
+        },
+        "elapsed": {
+          "accuracy": 0.9051673855426569,
+          "nll": 0.36200841746141577
+        },
+        "history": {
+          "accuracy": 0.9051598750237572,
+          "nll": 0.359554219567305
+        }
+      },
+      "known": {
+        "accuracy": {
+          "clock": 0.46468862999161803,
+          "elapsed": 0.4698549605861165,
+          "history": 0.48134842293686514
+        },
+        "changes": 76549,
+        "diaries_with_change": 9146,
+        "history_minus_clock": -0.03394331223022573,
+        "history_minus_elapsed": -0.029064865443229948,
+        "nll": {
+          "clock": 1.2499458441123723,
+          "elapsed": 1.2450673973253765,
+          "history": 1.2160025318821466
+        },
+        "weight_share_of_changes": 0.8893221843936773
+      },
+      "left_censored": {
+        "accuracy": {
+          "clock": 0.5227690302597096,
+          "elapsed": 0.5227690302597096,
+          "history": 0.5227690302597096
+        },
+        "changes": 9167,
+        "diaries_with_change": 9167,
+        "history_minus_clock": 0.0,
+        "history_minus_elapsed": 0.0,
+        "nll": {
+          "clock": 1.2570501734051522,
+          "elapsed": 1.2570501734051522,
+          "history": 1.2570501734051522
+        },
+        "weight_share_of_changes": 0.11067781560632306
+      },
+      "no_other_history": {
+        "accuracy": {
+          "clock": 0.44265650941665424,
+          "elapsed": 0.44776753496838234,
+          "history": 0.4660246102871174
+        },
+        "changes": 33699,
+        "diaries_with_change": 8096,
+        "history_minus_clock": -0.04962816180539331,
+        "history_minus_elapsed": -0.04523061999034428,
+        "nll": {
+          "clock": 1.2644963664516686,
+          "elapsed": 1.2600988246366196,
+          "history": 1.2148682046462753
+        },
+        "weight_share_of_changes": 0.38241700580060073
+      },
+      "offset_min": 0,
+      "origins": 872480,
+      "return": {
+        "accuracy": {
+          "clock": 0.4426150575530888,
+          "elapsed": 0.45295847415602475,
+          "history": 0.5355615531880573
+        },
+        "changes": 21286,
+        "diaries_with_change": 7825,
+        "history_minus_clock": -0.15447117567493907,
+        "history_minus_elapsed": -0.14264066458112667,
+        "nll": {
+          "clock": 1.2169598304193456,
+          "elapsed": 1.2051293193255332,
+          "history": 1.0624886547444066
+        },
+        "weight_share_of_changes": 0.24126466681623923
+      },
+      "return_fraction_known": {
+        "clock": 0.24400546652992244,
+        "elapsed": 0.24519756178110066,
+        "history": 0.2646541770430635,
+        "observed": 0.27129050759115925
+      },
+      "switch": {
+        "brier": 0.07123384309729043,
+        "frequency": 0.09494719441706845,
+        "nll": 0.2436668396466912,
+        "predicted": 0.09362241021223262
+      }
+    }
+  },
+  "checks": {
+    "2018": true,
+    "2019": true,
+    "awake_home": true,
+    "forward": true,
+    "no_other_history": true,
+    "plus_7": true,
+    "primary_interval_below_zero": true
+  },
+  "enable_option": true,
+  "forward": {
+    "awake_home": {
+      "accuracy": {
+        "clock": 0.4476874699560167,
+        "elapsed": 0.4512828742187062,
+        "history": 0.4740754116915712
+      },
+      "changes": 37085,
+      "diaries_with_change": 5846,
+      "history_minus_clock": -0.04457547838024145,
+      "history_minus_elapsed": -0.03970184873710725,
+      "nll": {
+        "clock": 1.26995408412993,
+        "elapsed": 1.2650804544867957,
+        "history": 1.2253786057496885
+      },
+      "weight_share_of_changes": 0.6118048105946119
+    },
+    "by_origin": {
+      "eat": {
+        "accuracy": {
+          "clock": 0.4363532629675143,
+          "elapsed": 0.43894898831079293,
+          "history": 0.4506571323616915
+        },
+        "changes": 9182,
+        "diaries_with_change": 5117,
+        "history_minus_clock": -0.04981185419615608,
+        "history_minus_elapsed": -0.04978092630046849,
+        "nll": {
+          "clock": 1.3396182397400376,
+          "elapsed": 1.33958731184435,
+          "history": 1.2898063855438815
+        },
+        "weight_share_of_changes": 0.15205649712104277
+      },
+      "exercise": {
+        "accuracy": {
+          "clock": 0.3892421340375696,
+          "elapsed": 0.39369270459960704,
+          "history": 0.4076506595998131
+        },
+        "changes": 541,
+        "diaries_with_change": 487,
+        "history_minus_clock": -0.04454872899973372,
+        "history_minus_elapsed": -0.03194251427594441,
+        "nll": {
+          "clock": 1.5239692544791137,
+          "elapsed": 1.5113630397553244,
+          "history": 1.47942052547938
+        },
+        "weight_share_of_changes": 0.008624246576699945
+      },
+      "household": {
+        "accuracy": {
+          "clock": 0.4182097122078364,
+          "elapsed": 0.41884678218877913,
+          "history": 0.46633311655242105
+        },
+        "changes": 12843,
+        "diaries_with_change": 4879,
+        "history_minus_clock": -0.06394645251567654,
+        "history_minus_elapsed": -0.059888090592391974,
+        "nll": {
+          "clock": 1.274537635731973,
+          "elapsed": 1.2704792738086885,
+          "history": 1.2105911832162966
+        },
+        "weight_share_of_changes": 0.20644677442243076
+      },
+      "leisure": {
+        "accuracy": {
+          "clock": 0.49622097062428594,
+          "elapsed": 0.5020965662112148,
+          "history": 0.5111618388315192
+        },
+        "changes": 12873,
+        "diaries_with_change": 5392,
+        "history_minus_clock": -0.027017618979117364,
+        "history_minus_elapsed": -0.018287360470176317,
+        "nll": {
+          "clock": 1.1720431336106436,
+          "elapsed": 1.1633128751017026,
+          "history": 1.1450255146315262
+        },
+        "weight_share_of_changes": 0.20750520731585534
+      },
+      "other": {
+        "accuracy": {
+          "clock": 0.4702920706250046,
+          "elapsed": 0.481533015830843,
+          "history": 0.48925559042531963
+        },
+        "changes": 15236,
+        "diaries_with_change": 5731,
+        "history_minus_clock": -0.040395405727063016,
+        "history_minus_elapsed": -0.029049661121475667,
+        "nll": {
+          "clock": 1.2929013136297431,
+          "elapsed": 1.2815555690241558,
+          "history": 1.2525059079026801
+        },
+        "weight_share_of_changes": 0.2659470557125715
+      },
+      "sleep": {
+        "accuracy": {
+          "clock": 0.4890115729203885,
+          "elapsed": 0.48801053766322183,
+          "history": 0.49042025750367096
+        },
+        "changes": 7131,
+        "diaries_with_change": 5815,
+        "history_minus_clock": -0.005114085994805784,
+        "history_minus_elapsed": -0.0036029567162065845,
+        "nll": {
+          "clock": 1.3037337626422254,
+          "elapsed": 1.3022226333636262,
+          "history": 1.2986196766474196
+        },
+        "weight_share_of_changes": 0.12224813369281663
+      },
+      "work": {
+        "accuracy": {
+          "clock": 0.400397163114711,
+          "elapsed": 0.4115848104590442,
+          "history": 0.4212537870380286
+        },
+        "changes": 1646,
+        "diaries_with_change": 950,
+        "history_minus_clock": -0.013591955700825498,
+        "history_minus_elapsed": -0.007703710857574597,
+        "nll": {
+          "clock": 1.4471622142085097,
+          "elapsed": 1.4412739693652588,
+          "history": 1.4335702585076842
+        },
+        "weight_share_of_changes": 0.03717208515858308
+      }
+    },
+    "conditional": {
+      "accuracy": {
+        "clock": 0.4587508914134167,
+        "elapsed": 0.4638176986263322,
+        "history": 0.48011066242702816
+      },
+      "changes": 59452,
+      "diaries_with_change": 6027,
+      "history_minus_clock": -0.03863971879342443,
+      "history_minus_elapsed": -0.0324559086258982,
+      "nll": {
+        "clock": 1.2801863349070373,
+        "elapsed": 1.274002524739511,
+        "history": 1.2415466161136128
+      },
+      "weight_share_of_changes": 1.0
+    },
+    "diaries": 6028,
+    "different": {
+      "accuracy": {
+        "clock": 0.4678791541504584,
+        "elapsed": 0.4700722079998976,
+        "history": 0.45894517843729127
+      },
+      "changes": 39202,
+      "diaries_with_change": 5848,
+      "history_minus_clock": 0.00742420846855163,
+      "history_minus_elapsed": 0.010563112293908494,
+      "nll": {
+        "clock": 1.2853707613258594,
+        "elapsed": 1.2822318575005025,
+        "history": 1.292794969794411
+      },
+      "weight_share_of_changes": 0.6601641767110963
+    },
+    "full": {
+      "clock": {
+        "accuracy": 0.8990806925110262,
+        "nll": 0.3840714485937052
+      },
+      "elapsed": {
+        "accuracy": 0.8991188773645408,
+        "nll": 0.38344759827684616
+      },
+      "history": {
+        "accuracy": 0.899225969454306,
+        "nll": 0.3801733016325954
+      }
+    },
+    "known": {
+      "accuracy": {
+        "clock": 0.4544495028297561,
+        "elapsed": 0.4601051447181033,
+        "history": 0.4782915813998963
+      },
+      "changes": 53434,
+      "diaries_with_change": 6012,
+      "history_minus_clock": -0.04313020073173446,
+      "history_minus_elapsed": -0.036227744343834356,
+      "nll": {
+        "clock": 1.2775737286342708,
+        "elapsed": 1.2706712722463707,
+        "history": 1.2344435279025363
+      },
+      "weight_share_of_changes": 0.8958854384601531
+    },
+    "left_censored": {
+      "accuracy": {
+        "clock": 0.49576349887452964,
+        "elapsed": 0.49576349887452964,
+        "history": 0.49576349887452964
+      },
+      "changes": 6018,
+      "diaries_with_change": 6018,
+      "history_minus_clock": 0.0,
+      "history_minus_elapsed": 0.0,
+      "nll": {
+        "clock": 1.3026673008889695,
+        "elapsed": 1.3026673008889695,
+        "history": 1.3026673008889695
+      },
+      "weight_share_of_changes": 0.10411456153984691
+    },
+    "no_other_history": {
+      "accuracy": {
+        "clock": 0.43197958791684826,
+        "elapsed": 0.4347338044039552,
+        "history": 0.4645629372785479
+      },
+      "changes": 25599,
+      "diaries_with_change": 5495,
+      "history_minus_clock": -0.0602835525397698,
+      "history_minus_elapsed": -0.05346090060476727,
+      "nll": {
+        "clock": 1.3061055010099356,
+        "elapsed": 1.299282849074933,
+        "history": 1.2458219484701658
+      },
+      "weight_share_of_changes": 0.41184172904332184
+    },
+    "offset_min": 0,
+    "origins": 572660,
+    "return": {
+      "accuracy": {
+        "clock": 0.4168382383987738,
+        "elapsed": 0.4321912515171672,
+        "history": 0.5324733810787299
+      },
+      "changes": 14232,
+      "diaries_with_change": 5144,
+      "history_minus_clock": -0.18471356780344128,
+      "history_minus_elapsed": -0.1672708548407853,
+      "nll": {
+        "clock": 1.255737252664988,
+        "elapsed": 1.238294539702332,
+        "history": 1.0710236848615466
+      },
+      "weight_share_of_changes": 0.2357212617490569
+    },
+    "return_fraction_known": {
+      "clock": 0.24010295543517657,
+      "elapsed": 0.24160538390231012,
+      "history": 0.2627993220616536,
+      "observed": 0.26311540698129254
+    },
+    "switch": {
+      "brier": 0.07536507858714686,
+      "frequency": 0.10088445472261526,
+      "nll": 0.25492054825326543,
+      "predicted": 0.09849710075800015
+    }
+  },
+  "plus_7": {
+    "awake_home": {
+      "accuracy": {
+        "clock": 0.4615594593753845,
+        "elapsed": 0.46594223088836584,
+        "history": 0.4807274712857105
+      },
+      "changes": 101234,
+      "diaries_with_change": 17800,
+      "history_minus_clock": -0.0339504524304548,
+      "history_minus_elapsed": -0.030073196292847548,
+      "nll": {
+        "clock": 1.237577505594424,
+        "elapsed": 1.2337002494568168,
+        "history": 1.2036270531639692
+      },
+      "weight_share_of_changes": 0.5926351223633551
+    },
+    "by_origin": {
+      "eat": {
+        "accuracy": {
+          "clock": 0.4497038161412392,
+          "elapsed": 0.4525045795862323,
+          "history": 0.46231829667982777
+        },
+        "changes": 24532,
+        "diaries_with_change": 14558,
+        "history_minus_clock": -0.041048727053946354,
+        "history_minus_elapsed": -0.03902331774293,
+        "nll": {
+          "clock": 1.3033949982817203,
+          "elapsed": 1.301369588970704,
+          "history": 1.262346271227774
+        },
+        "weight_share_of_changes": 0.1464407862403634
+      },
+      "exercise": {
+        "accuracy": {
+          "clock": 0.40191075151003625,
+          "elapsed": 0.39809496522710536,
+          "history": 0.4249014946144219
+        },
+        "changes": 1043,
+        "diaries_with_change": 949,
+        "history_minus_clock": -0.010531154897933437,
+        "history_minus_elapsed": -0.0012847959196091718,
+        "nll": {
+          "clock": 1.45540889015701,
+          "elapsed": 1.4461625311786857,
+          "history": 1.4448777352590765
+        },
+        "weight_share_of_changes": 0.006002052752225728
+      },
+      "household": {
+        "accuracy": {
+          "clock": 0.41196666295823403,
+          "elapsed": 0.4225084469531717,
+          "history": 0.4558549457542358
+        },
+        "changes": 33897,
+        "diaries_with_change": 14005,
+        "history_minus_clock": -0.04979109309560337,
+        "history_minus_elapsed": -0.04558531119436715,
+        "nll": {
+          "clock": 1.266314282843109,
+          "elapsed": 1.2621085009418729,
+          "history": 1.2165231897475057
+        },
+        "weight_share_of_changes": 0.19202634278337488
+      },
+      "leisure": {
+        "accuracy": {
+          "clock": 0.5243450405963572,
+          "elapsed": 0.5251069335125815,
+          "history": 0.5279759630411583
+        },
+        "changes": 37974,
+        "diaries_with_change": 16420,
+        "history_minus_clock": -0.01843047357539862,
+        "history_minus_elapsed": -0.014316189209559793,
+        "nll": {
+          "clock": 1.135157056983067,
+          "elapsed": 1.131042772617228,
+          "history": 1.1167265834076683
+        },
+        "weight_share_of_changes": 0.2221910757248368
+      },
+      "other": {
+        "accuracy": {
+          "clock": 0.47033839217548157,
+          "elapsed": 0.47580455788206993,
+          "history": 0.48290203851738833
+        },
+        "changes": 45899,
+        "diaries_with_change": 17726,
+        "history_minus_clock": -0.030400735721378025,
+        "history_minus_elapsed": -0.02411489216851792,
+        "nll": {
+          "clock": 1.2731072828496635,
+          "elapsed": 1.2668214392968034,
+          "history": 1.2427065471282854
+        },
+        "weight_share_of_changes": 0.2770203943899155
+      },
+      "sleep": {
+        "accuracy": {
+          "clock": 0.5178641581546876,
+          "elapsed": 0.5172818752387818,
+          "history": 0.5179230419669789
+        },
+        "changes": 21584,
+        "diaries_with_change": 17776,
+        "history_minus_clock": -0.003908519897748652,
+        "history_minus_elapsed": -0.003774222630180457,
+        "nll": {
+          "clock": 1.2918313540661006,
+          "elapsed": 1.2916970567985324,
+          "history": 1.287922834168352
+        },
+        "weight_share_of_changes": 0.13034448324672934
+      },
+      "work": {
+        "accuracy": {
+          "clock": 0.37173769854415806,
+          "elapsed": 0.3723750396034499,
+          "history": 0.37712390491812947
+        },
+        "changes": 3788,
+        "diaries_with_change": 2438,
+        "history_minus_clock": -0.014996261236345898,
+        "history_minus_elapsed": -0.006375607604850675,
+        "nll": {
+          "clock": 1.4798459681754321,
+          "elapsed": 1.471225314543937,
+          "history": 1.4648497069390862
+        },
+        "weight_share_of_changes": 0.02597486486255425
+      }
+    },
+    "conditional": {
+      "accuracy": {
+        "clock": 0.4713304096687409,
+        "elapsed": 0.47536613601468986,
+        "history": 0.48617810819737445
+      },
+      "changes": 168717,
+      "diaries_with_change": 18506,
+      "history_minus_clock": -0.029051308336025317,
+      "history_minus_elapsed": -0.024994698402450943,
+      "nll": {
+        "clock": 1.2544916683454435,
+        "elapsed": 1.250435058411869,
+        "history": 1.2254403600094181
+      },
+      "weight_share_of_changes": 1.0
+    },
+    "diaries": 18511,
+    "different": {
+      "accuracy": {
+        "clock": 0.474870244381479,
+        "elapsed": 0.47652321342113735,
+        "history": 0.461960249812418
+      },
+      "changes": 108730,
+      "diaries_with_change": 17815,
+      "history_minus_clock": 0.011446924366256495,
+      "history_minus_elapsed": 0.013212327736965568,
+      "nll": {
+        "clock": 1.2647410456401893,
+        "elapsed": 1.2629756422694802,
+        "history": 1.2761879700064458
+      },
+      "weight_share_of_changes": 0.6462481152077911
+    },
+    "full": {
+      "clock": {
+        "accuracy": 0.9074964599469219,
+        "nll": 0.35649405701655085
+      },
+      "elapsed": {
+        "accuracy": 0.9074999743123962,
+        "nll": 0.35611909432650984
+      },
+      "history": {
+        "accuracy": 0.9075192688714007,
+        "nll": 0.3538087712973772
+      }
+    },
+    "known": {
+      "accuracy": {
+        "clock": 0.4651354339261144,
+        "elapsed": 0.4696842210553794,
+        "history": 0.4818707162958044
+      },
+      "changes": 150403,
+      "diaries_with_change": 18447,
+      "history_minus_clock": -0.032744593195687566,
+      "history_minus_elapsed": -0.02817226755403124,
+      "nll": {
+        "clock": 1.2501232892683936,
+        "elapsed": 1.2455509636267372,
+        "history": 1.217378696072706
+      },
+      "weight_share_of_changes": 0.8872093222355645
+    },
+    "left_censored": {
+      "accuracy": {
+        "clock": 0.5200599708241442,
+        "elapsed": 0.5200599708241442,
+        "history": 0.5200599708241442
+      },
+      "changes": 18314,
+      "diaries_with_change": 18314,
+      "history_minus_clock": 0.0,
+      "history_minus_elapsed": 0.0,
+      "nll": {
+        "clock": 1.2888532549325167,
+        "elapsed": 1.2888532549325167,
+        "history": 1.2888532549325167
+      },
+      "weight_share_of_changes": 0.11279067776443552
+    },
+    "no_other_history": {
+      "accuracy": {
+        "clock": 0.443667140417468,
+        "elapsed": 0.4479543576904992,
+        "history": 0.4677702575296487
+      },
+      "changes": 65952,
+      "diaries_with_change": 16237,
+      "history_minus_clock": -0.0493177927065136,
+      "history_minus_elapsed": -0.04412155061446077,
+      "nll": {
+        "clock": 1.2676635346914429,
+        "elapsed": 1.26246729259939,
+        "history": 1.2183457419849293
+      },
+      "weight_share_of_changes": 0.3798181421430059
+    },
+    "offset_min": 7,
+    "origins": 1758545,
+    "return": {
+      "accuracy": {
+        "clock": 0.43902706990235946,
+        "elapsed": 0.4513423228684976,
+        "history": 0.5352697741628798
+      },
+      "changes": 41673,
+      "diaries_with_change": 15656,
+      "history_minus_clock": -0.15126443829792025,
+      "history_minus_elapsed": -0.13916406177409235,
+      "nll": {
+        "clock": 1.2109190637402958,
+        "elapsed": 1.198818687216468,
+        "history": 1.0596546254423755
+      },
+      "weight_share_of_changes": 0.24096120702777335
+    },
+    "return_fraction_known": {
+      "clock": 0.244870861008363,
+      "elapsed": 0.24614829451029943,
+      "history": 0.2657286806069186,
+      "observed": 0.2715945391788786
+    },
+    "switch": {
+      "brier": 0.07011380187310123,
+      "frequency": 0.09243252276675488,
+      "nll": 0.24053822732150631,
+      "predicted": 0.09232484426991697
+    }
+  },
+  "replicates": 10000,
+  "seed": 83157,
+  "test": [
+    {
+      "diaries": 9327,
+      "incomplete": 0,
+      "ineligible": 266,
+      "origins": 886065,
+      "respondents": 9593,
+      "weekend": 4693,
+      "year": 2018
+    },
+    {
+      "diaries": 9184,
+      "incomplete": 0,
+      "ineligible": 251,
+      "origins": 872480,
+      "respondents": 9435,
+      "weekend": 4658,
+      "year": 2019
+    },
+    {
+      "diaries": 6028,
+      "incomplete": 0,
+      "ineligible": 118,
+      "origins": 572660,
+      "respondents": 6146,
+      "weekend": 3007,
+      "year": 2025
+    }
+  ],
+  "train": [
+    {
+      "diaries": 7970,
+      "incomplete": 0,
+      "ineligible": 166,
+      "origins": 757150,
+      "respondents": 8136,
+      "weekend": 3843,
+      "year": 2022
+    },
+    {
+      "diaries": 8382,
+      "incomplete": 0,
+      "ineligible": 166,
+      "origins": 796290,
+      "respondents": 8548,
+      "weekend": 4100,
+      "year": 2023
+    },
+    {
+      "diaries": 7509,
+      "incomplete": 0,
+      "ineligible": 160,
+      "origins": 713355,
+      "respondents": 7669,
+      "weekend": 3750,
+      "year": 2024
+    }
+  ],
+  "transfer": {
+    "awake_home": {
+      "accuracy": {
+        "clock": 0.45938356905850775,
+        "elapsed": 0.46389399361934314,
+        "history": 0.4774655392024204
+      },
+      "changes": 103234,
+      "diaries_with_change": 17818,
+      "history_minus_clock": -0.034565235877265454,
+      "history_minus_elapsed": -0.03054225071096428,
+      "nll": {
+        "clock": 1.2410494649472419,
+        "elapsed": 1.2370264797809407,
+        "history": 1.2064842290699764
+      },
+      "weight_share_of_changes": 0.5913740940295091
+    },
+    "by_origin": {
+      "eat": {
+        "accuracy": {
+          "clock": 0.45146960742389103,
+          "elapsed": 0.4534778608282379,
+          "history": 0.46359761359489626
+        },
+        "changes": 24701,
+        "diaries_with_change": 14654,
+        "history_minus_clock": -0.04294833319675173,
+        "history_minus_elapsed": -0.04077270750886042,
+        "nll": {
+          "clock": 1.302534792328721,
+          "elapsed": 1.3003591666408296,
+          "history": 1.2595864591319692
+        },
+        "weight_share_of_changes": 0.14447296669579424
+      },
+      "exercise": {
+        "accuracy": {
+          "clock": 0.40916009002379516,
+          "elapsed": 0.41328771496240924,
+          "history": 0.42628224638767087
+        },
+        "changes": 1054,
+        "diaries_with_change": 960,
+        "history_minus_clock": -0.006540541360419594,
+        "history_minus_elapsed": -0.00250462652238137,
+        "nll": {
+          "clock": 1.4549534026877051,
+          "elapsed": 1.450917487849667,
+          "history": 1.4484128613272855
+        },
+        "weight_share_of_changes": 0.005904138124281439
+      },
+      "household": {
+        "accuracy": {
+          "clock": 0.412980780958185,
+          "elapsed": 0.4222569633649331,
+          "history": 0.45283357249690254
+        },
+        "changes": 35201,
+        "diaries_with_change": 14275,
+        "history_minus_clock": -0.049232676060164904,
+        "history_minus_elapsed": -0.04438969500041412,
+        "nll": {
+          "clock": 1.2659021463144102,
+          "elapsed": 1.2610591652546594,
+          "history": 1.2166694702542453
+        },
+        "weight_share_of_changes": 0.1952705855956263
+      },
+      "leisure": {
+        "accuracy": {
+          "clock": 0.51726073955262,
+          "elapsed": 0.5193871650824601,
+          "history": 0.5214748697872452
+        },
+        "changes": 38424,
+        "diaries_with_change": 16427,
+        "history_minus_clock": -0.019352571453116196,
+        "history_minus_elapsed": -0.015293154847056067,
+        "nll": {
+          "clock": 1.1463674146238036,
+          "elapsed": 1.1423079980177435,
+          "history": 1.1270148431706875
+        },
+        "weight_share_of_changes": 0.2198742488913111
+      },
+      "other": {
+        "accuracy": {
+          "clock": 0.47047888884720496,
+          "elapsed": 0.4786855653539183,
+          "history": 0.4867226420599973
+        },
+        "changes": 47266,
+        "diaries_with_change": 17792,
+        "history_minus_clock": -0.032706715964476496,
+        "history_minus_elapsed": -0.024628370928239995,
+        "nll": {
+          "clock": 1.2718147626824636,
+          "elapsed": 1.2637364176462271,
+          "history": 1.2391080467179871
+        },
+        "weight_share_of_changes": 0.27886596009631764
+      },
+      "sleep": {
+        "accuracy": {
+          "clock": 0.5258585970913991,
+          "elapsed": 0.5254528385353123,
+          "history": 0.5257245954125073
+        },
+        "changes": 21999,
+        "diaries_with_change": 17813,
+        "history_minus_clock": -0.004431956045713115,
+        "history_minus_elapsed": -0.004139802039483609,
+        "nll": {
+          "clock": 1.2591586293856574,
+          "elapsed": 1.2588664753794279,
+          "history": 1.2547266733399443
+        },
+        "weight_share_of_changes": 0.12975994587417308
+      },
+      "work": {
+        "accuracy": {
+          "clock": 0.3733280763680315,
+          "elapsed": 0.37618772413533935,
+          "history": 0.37840662569176103
+        },
+        "changes": 3854,
+        "diaries_with_change": 2473,
+        "history_minus_clock": -0.012713450275648741,
+        "history_minus_elapsed": -0.004873152659456759,
+        "nll": {
+          "clock": 1.4661471818617675,
+          "elapsed": 1.4583068842455755,
+          "history": 1.4534337315861188
+        },
+        "weight_share_of_changes": 0.025852154722496128
+      }
+    },
+    "conditional": {
+      "accuracy": {
+        "clock": 0.4711034721034906,
+        "elapsed": 0.47600673185681164,
+        "history": 0.4863091226002685
+      },
+      "changes": 172499,
+      "diaries_with_change": 18506,
+      "history_minus_clock": -0.030136865177473826,
+      "history_minus_elapsed": -0.025467090636903444,
+      "nll": {
+        "clock": 1.2519787034351788,
+        "elapsed": 1.2473089288946084,
+        "history": 1.221841838257705
+      },
+      "weight_share_of_changes": 1.0
+    },
+    "diaries": 18511,
+    "different": {
+      "accuracy": {
+        "clock": 0.4727996368981776,
+        "elapsed": 0.47579679823670296,
+        "history": 0.46120703971330673
+      },
+      "changes": 110887,
+      "diaries_with_change": 17822,
+      "history_minus_clock": 0.01108998663894134,
+      "history_minus_elapsed": 0.013367466084805768,
+      "nll": {
+        "clock": 1.2647747850261173,
+        "elapsed": 1.2624973055802529,
+        "history": 1.2758647716650586
+      },
+      "weight_share_of_changes": 0.6441109507434273
+    },
+    "full": {
+      "clock": {
+        "accuracy": 0.9055759638420088,
+        "nll": 0.3615585451511259
+      },
+      "elapsed": {
+        "accuracy": 0.9055754585922444,
+        "nll": 0.36111715347185486
+      },
+      "history": {
+        "accuracy": 0.9056655826620621,
+        "nll": 0.35870997903447877
+      }
+    },
+    "history_minus_elapsed_interval": [
+      -0.02703288276426272,
+      -0.023929468850158897
+    ],
+    "known": {
+      "accuracy": {
+        "clock": 0.46461464064971997,
+        "elapsed": 0.47013127981343955,
+        "history": 0.4817224610101524
+      },
+      "changes": 154018,
+      "diaries_with_change": 18450,
+      "history_minus_clock": -0.03390687401318648,
+      "history_minus_elapsed": -0.0286529281868817,
+      "nll": {
+        "clock": 1.250634443879491,
+        "elapsed": 1.2453804980531862,
+        "history": 1.2167275698663045
+      },
+      "weight_share_of_changes": 0.8888128456121758
+    },
+    "left_censored": {
+      "accuracy": {
+        "clock": 0.522974183076154,
+        "elapsed": 0.522974183076154,
+        "history": 0.522974183076154
+      },
+      "changes": 18481,
+      "diaries_with_change": 18481,
+      "history_minus_clock": 0.0,
+      "history_minus_elapsed": 0.0,
+      "nll": {
+        "clock": 1.2627245055695246,
+        "elapsed": 1.2627245055695246,
+        "history": 1.2627245055695246
+      },
+      "weight_share_of_changes": 0.11118715438782405
+    },
+    "no_other_history": {
+      "accuracy": {
+        "clock": 0.4416324036673707,
+        "elapsed": 0.4475645379320237,
+        "history": 0.46571186303086726
+      },
+      "changes": 67811,
+      "diaries_with_change": 16317,
+      "history_minus_clock": -0.04996529770460145,
+      "history_minus_elapsed": -0.04464225549736933,
+      "nll": {
+        "clock": 1.2699760261073845,
+        "elapsed": 1.2646529839001523,
+        "history": 1.220010728402783
+      },
+      "weight_share_of_changes": 0.381894393993746
+    },
+    "offset_min": 0,
+    "origins": 1758545,
+    "return": {
+      "accuracy": {
+        "clock": 0.4430698719904774,
+        "elapsed": 0.4552183488775348,
+        "history": 0.5357237082154548
+      },
+      "changes": 43131,
+      "diaries_with_change": 15784,
+      "history_minus_clock": -0.15234882850094178,
+      "history_minus_elapsed": -0.13926014730738578,
+      "nll": {
+        "clock": 1.2134138551926925,
+        "elapsed": 1.2003251739991365,
+        "history": 1.0610650266917507
+      },
+      "weight_share_of_changes": 0.24470189486874855
+    },
+    "return_fraction_known": {
+      "clock": 0.2436638018343639,
+      "elapsed": 0.2450430514099943,
+      "history": 0.26460512967057154,
+      "observed": 0.27531318440859
+    },
+    "switch": {
+      "brier": 0.07100310224094082,
+      "frequency": 0.09452098285180316,
+      "nll": 0.24322028759290662,
+      "predicted": 0.09351179721251725
+    }
+  }
+}

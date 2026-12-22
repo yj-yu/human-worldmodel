@@ -66,6 +66,10 @@ Omit `--download` for an offline rerun. The reader checks twelve archive digests
 
 The [optional apartment setting](../atlas/HOME.md#optional-activity-forecast) uses a 71,505-byte script of aggregate tables. The browser check above refits the training years, compares the file byte for byte and tests the Node implementation against NumPy in every combination of origin class, clock slot, day type and elapsed bucket. The largest absolute probability difference was 0.000023. Use `--write` on the browser command to regenerate the tables. No survey files, game histories or prompts are sent by this control.
 
-## What to test next
+## Follow-up on conditional destinations
+
+[The follow-up](DESTINATION.md) holds the switch forecast fixed and compares the other six classes on changes. It uses two earlier release years as a separate retrospective test and reports when knowledge of the previous class hurts.
+
+## Original proposal
 
 A strong result on log loss can hide poor prediction of the actual next action. A follow-up should lock a new release before comparing destination models that include the previous **different** activity, a coarser clock and a control for rounded reports. Score the switch probability, the conditional destination likelihood and calibration separately. Compare with a clock-only choice among changes as well as persistence overall. To test a real home controller, collect consented longitudinal observations of available actions and reasons for interruptions. The survey cannot answer that question.

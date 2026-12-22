@@ -1,5 +1,8 @@
 """History available at prediction, training score and conditional risk checks."""
 
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -99,3 +102,85 @@ def test_bootstrap_keeps_years_paired_and_counts_only_switches(monkeypatch):
 def test_unknown_survey_archive_is_rejected_before_read(tmp_path):
     with pytest.raises(ValueError, match="Unpinned"):
         data.files(tmp_path, False, (2000,))
+
+
+def test_transfer_release_matches_protocol_and_loss_decompositions():
+    root = Path(study.__file__).parent
+    summary = json.loads((root / "destination_results.json").read_text())
+    exploratory = json.loads((root / "destination_returns.json").read_text())
+    assert exploratory["exploratory"] is True
+    for field, years in (("train", data.TRAIN), ("test", (*model.TRANSFER, data.TEST))):
+        assert [s["year"] for s in summary[field]] == list(years)
+        for item in summary[field]:
+            assert (
+                item["respondents"]
+                == item["diaries"] + item["ineligible"] + item["incomplete"]
+            )
+            assert item["origins"] == item["diaries"] * data.SLOTS
+    assert summary["replicates"] == 10_000 and summary["seed"] == study.SEED
+    transfer = summary["transfer"]
+    interval = transfer["history_minus_elapsed_interval"]
+    assert interval[0] < transfer["conditional"]["history_minus_elapsed"] < interval[1]
+    assert transfer["diaries"] == sum(v["diaries"] for v in summary["test"][:2])
+    assert transfer["conditional"]["changes"] == sum(
+        v["conditional"]["changes"] for v in summary["by_year"].values()
+    )
+    for scores in (
+        transfer,
+        *summary["by_year"].values(),
+        summary["forward"],
+        summary["plus_7"],
+    ):
+        main = scores["conditional"]
+        assert (
+            sum(v["changes"] for v in scores["by_origin"].values()) == main["changes"]
+        )
+        assert (
+            sum(scores[k]["changes"] for k in ("return", "different"))
+            == scores["known"]["changes"]
+        )
+        assert scores["left_censored"]["history_minus_clock"] == 0
+        for label in ("clock", "elapsed", "history"):
+            switch = scores["switch"]
+            cond = main["nll"][label]
+            assert scores["full"][label]["nll"] == pytest.approx(
+                switch["nll"] + switch["frequency"] * cond
+            )
+            pieces = [scores[k] for k in ("return", "different", "left_censored")]
+            assert cond == pytest.approx(
+                sum(s["weight_share_of_changes"] * s["nll"][label] for s in pieces)
+            )
+            assert scores["full"][label]["accuracy"] <= 1
+        assert main["history_minus_elapsed"] == pytest.approx(
+            main["nll"]["history"] - main["nll"]["elapsed"]
+        )
+    for period in ["transfer", "forward"]:
+        split = exploratory[period]
+        assert split["changes"] == summary[period]["known"]["changes"]
+        for label in ("elapsed", "history"):
+            s = split[label]
+            assert s["destination_nll"] == pytest.approx(
+                summary[period]["known"]["nll"][label]
+            )
+            assert s["destination_nll"] == pytest.approx(
+                s["return_binary_nll"]
+                + (1 - split["observed"]) * s["nonreturn_choice_nll"]
+            )
+            assert split["changes"] == sum(row["n"] for row in s["bins"])
+            assert split["observed"] == pytest.approx(
+                sum(row["observed"] * row["share"] for row in s["bins"])
+            )
+            assert s["return_mean"] == pytest.approx(
+                sum(row["predicted"] * row["share"] for row in s["bins"])
+            )
+    checks = study.gates(
+        transfer, summary["by_year"], summary["plus_7"], summary["forward"]
+    )
+    assert checks == summary["checks"]
+    assert summary["enable_option"] == all(checks.values())
+    transfer["history_minus_elapsed_interval"][1] = 0
+    assert not all(
+        study.gates(
+            transfer, summary["by_year"], summary["plus_7"], summary["forward"]
+        ).values()
+    )
