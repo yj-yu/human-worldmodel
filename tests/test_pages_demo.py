@@ -4226,6 +4226,7 @@ def test_paired_forecast_masks_local_observations_and_action_timing(staged_page)
 
     import csv
     import json
+
     from tools.evidence import rollout_assets
 
     def hit(k):
@@ -5568,7 +5569,9 @@ def test_memory_file_uses_arrival_times_and_can_forget_the_data_offline(staged_p
     page = _open_memory_panel(staged_page, "memory forecast")
 
     def upload(text, target="#mx-file"):
-        page.set_input_files(target, dict(name="input.csv", mimeType="text/csv", buffer=text.encode()))
+        page.set_input_files(
+            target, {"name": "input.csv", "mimeType": "text/csv", "buffer": text.encode()}
+        )
         page.wait_for_selector('#mx-desk[aria-busy="false"]', state="attached")
 
     def record(late):
@@ -5679,7 +5682,9 @@ def test_memory_reissue_holds_targets_and_keeps_real_gaps(staged_page):
     # The final available issue is one hour back, with silence afterwards.
     data = ["end_min,available_min,glucose_mg_dl,pulse_bpm"]
     data.extend(f"{i},{i},112,76" for i in range(-355, -59, 5))
-    page.set_input_files("#mx-file", dict(name="end.csv", mimeType="text/csv", buffer="\n".join(data).encode()))
+    page.set_input_files(
+        "#mx-file", {"name": "end.csv", "mimeType": "text/csv", "buffer": "\n".join(data).encode()}
+    )
     _memory_ready(page)
     assert page.is_disabled('[data-mx-restore="0"]') and page.is_disabled("[data-mx-channel=glucose]")
     assert "원본" in page.inner_text("#mx-gap") and "실험용" in page.inner_text("#mx-ready")
@@ -5705,7 +5710,9 @@ def test_memory_personal_file_only_updates_when_targets_arrive(staged_page):
             data.extend(["-75,-75,122,", "-75,0,,99"])
         else:
             data.append(f"{i},{i},{100 + i % 13},{66 + i % 11}")
-    page.set_input_files("#mx-file", dict(name="log.csv", mimeType="text/csv", buffer="\n".join(data).encode()))
+    page.set_input_files(
+        "#mx-file", {"name": "log.csv", "mimeType": "text/csv", "buffer": "\n".join(data).encode()}
+    )
     _memory_ready(page)
     assert page.get_attribute("#mx-desk", "data-purpose") == "personal"
     page.fill("#mx-minute", "15")
@@ -6057,7 +6064,6 @@ def test_meal_quantities_transfer_frozen_and_reissued_values_with_both_bodies(st
     assert "3건 · 2명" in page.inner_text("#ds-support")
     assert "0.80" in page.inner_text("#ds-estimate")
     assert "106.71" in page.inner_text("#ds-table")
-    orig = page.text_content("#ds-table")
     page.select_option("#ds-group", "size")
     assert "234건" in page.inner_text("#ds-count")
     tap("site-1")
@@ -8779,7 +8785,9 @@ def test_liquid_assignment_training_preserves_the_current_body(staged_page):
             == f["glucose_change_mg_dl"]
         )
         for row in [f, s]:
-            g = lambda key: float(row[key])
+            def g(key, entry=row):
+                return float(entry[key])
+
             assert (
                 abs(
                     g("consumed_g")
@@ -8822,6 +8830,7 @@ def test_local_recurrent_weights_and_shifted_activity_share_a_private_3d_clock(
     import csv
     import hashlib
     from io import StringIO
+
     from tools.evidence.dynamics_example import PIN
 
     page, base, hold, _ = staged_page
@@ -9211,7 +9220,7 @@ def test_home_can_resume_a_private_day_after_reload_without_loading_outputs(
     def put(raw):
         page.set_input_files(
             "#hm-file",
-            dict(name="day.hwm-home.json", mimeType="application/json", buffer=raw),
+            {"name": "day.hwm-home.json", "mimeType": "application/json", "buffer": raw},
         )
 
     def pos():
