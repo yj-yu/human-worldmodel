@@ -48,6 +48,18 @@ The shader corrects the reflected direction against the room bounds and chooses 
 
 For plain water the input is split into equal fills of at most 445 mL for headroom. The fridge starts with a filled cup. Arm motion and simulation time use a monotonic map with knots at every refill and completed minute, so the displayed sip and the model agree at every available cut. A partial replay uses the original offer and ends at the recorded fraction. One water event still drives the body. A pulse without a duration retains its instantaneous model timing. Other beverages use a representative prop volume that never feeds the solver.
 
+## From swallowed water to the void sample
+
+`HomeFluid.trace` derives one record per elapsed minute from `Dynamics.drinking` and the central audit. Plain water and reported food moisture share the original intake rules, including truncated offers. A coffee entry has no water quantity. The state satisfies these identities within 1e−6 mL before display rounding.
+
+- Intake equals pending water plus net change, additional sweat and additional urine formed. Net change can fall below zero. Background exchange cancels.
+- Extra urine formed equals extra urine still in transit plus extra arrivals since the beginning of the schedule. The line already carries `delay × background` at minute zero.
+- Each bladder compartment equals its input to date less its share of all voids so far. Inputs are the initial bladder, continuous background arrivals and additional arrivals. Each void removes the same fraction from each component of the well-mixed pre-void volume. The solver separately supplies glucose mass and concentration. The split cannot identify the molecules from a particular drink.
+
+In `home-simulation.csv` the additions follow the existing columns. `plain_intake_ml`, `food_moisture_ml` and `absorbed_water_ml` are cumulative. `unabsorbed_water_ml` and `extra_urine_in_transit_ml` are current stocks. `bladder_{initial,background,extra}_ml` measures residual volume by source. `void_{initial,background,extra}_ml` records the components voided at that minute, blank between samples. `void_glucose_percent_w_v` is mg/dL divided by 1,000, blank when concentration is undefined. The HUD takes the sample clock directly from the void visit. Its diagram uses the pre-void volume only for the sample. Review recomputes the prefix so a later visit cannot add a sample to the end of a wait.
+
+The overlay draws direction cues from the minute's recorded intake, absorption, urine formation and arrival. Speeds are illustrative. The extra-urine response uses [group evidence](../evidence/WATER.md). The 1 mL/min background in those study comparisons is distinct from the editable household default of 0.8 mL/min. Neither study evidence nor conservation establishes personal accuracy.
+
 ## Washing at the basin
 
 The bathroom basin is a separate station from the kitchen sink and the toilet. `hwm_home_wash.js` computes a pose from the fraction through a 4.8 second visual sequence. Both lenses place the palms from the same wrists. A two-link inverse kinematics solve keeps the shoulders and elbows connected. The running water narrows as speed increases with gravity. A common opening curve drives the stream and sound. Contact, lather and droplet trajectories are visual approximations, with no infection or cleaning model.

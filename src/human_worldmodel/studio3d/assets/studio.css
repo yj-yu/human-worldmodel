@@ -49515,7 +49515,7 @@ html[lang='ko'] .inspect-actions button {
 }
 #hm-organs .hm-organ-tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   padding: 2px;
   border-radius: 11px;
   background: #0003;
@@ -49778,6 +49778,86 @@ html[lang='ko'] .inspect-actions button {
   #hm-organs .hm-organ-grid {
     grid-template-columns: 43% minmax(0, 1fr);
     gap: 5px;
+  }
+}
+/* Water balance shares the camera, picking and current minute with
+   the meal, circulation and urinary views. */
+#hm-root #hm-fluid {
+  display: flex;
+  gap: 3px;
+  margin-top: 5px;
+}
+#hm-root #hm-fluid button {
+  flex: 1 1 0;
+  padding: 3px 2px;
+  background: transparent;
+  color: var(--hm-quiet);
+  border: none;
+  border-radius: 5px;
+  line-height: 1.25;
+  min-height: 29px;
+}
+#hm-root #hm-fluid button[aria-pressed='true'] {
+  color: #adf1ff;
+  background: #69d7eb21;
+  font-weight: 650;
+}
+#hm-root #hm-sample .hm-mix-link {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  color: #a0e5f6;
+  background: #6bd1ed12;
+  margin-top: 6px;
+}
+#hm-root #hm-sample .hm-mix-link::after {
+  content: '›';
+}
+#hm-fluid-note {
+  margin-top: 5px;
+  font-size: 11px;
+  color: #97ccda;
+}
+#hm-organs[data-mode='4'] #hm-organ-strip {
+  height: 8px;
+}
+#hm-organs[data-mode='4'] #hm-organ-values span::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+#hm-organs[data-mode='4'] #hm-organ-strip i:first-child,
+#hm-organs[data-mode='4'] #hm-organ-values :nth-child(1) span::before {
+  background: #7bdfff;
+}
+#hm-organs[data-mode='4'] #hm-organ-strip i:nth-child(2),
+#hm-organs[data-mode='4'] #hm-organ-values :nth-child(2) span::before {
+  background: #ffd384;
+}
+#hm-organs[data-mode='4'] #hm-organ-strip i:nth-child(3),
+#hm-organs[data-mode='4'] #hm-organ-values :nth-child(3) span::before {
+  background: #8ae9c2;
+}
+#hm-organs[data-mode='4'] #hm-organ-values small {
+  min-width: 17px;
+}
+#hm-organs[data-mode='4'] #hm-organ-values span {
+  word-break: keep-all;
+}
+#hm-organs[data-mode='4'] #hm-organ-title {
+  color: #adf1ff;
+}
+#hm-organs[data-mode='4'] #hm-organ-note {
+  line-height: 1.45;
+}
+@media (max-width: 350px) {
+  #hm-root #hm-organs .hm-organ-tabs button {
+    font-size: 11px;
+    padding-inline: 1px;
   }
 }
 /* End hmInCSS */

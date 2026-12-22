@@ -10,6 +10,7 @@
     V = S.WorldView;
   function csv(day) {
     const keys = Object.keys(S.Dynamics.metrics);
+    const water = S.HomeFluid.trace(S.Pathway.ledger(day.run));
     const lines = [
       [
         'simulated_minute',
@@ -26,6 +27,8 @@
         'void_glucose_mg',
         'void_glucose_mg_dl',
         ...keys.map((k) => k + '_' + V.unit(k).replaceAll('/', '_per_')),
+        'void_glucose_percent_w_v',
+        ...S.HomeFluid.columns,
       ].join(','),
     ];
     for (let t = 0; t <= day.at; t++) {
@@ -48,6 +51,8 @@
           sample?.mg,
           sample?.mgDl,
           ...keys.map((k) => H.value(day, k, t).toFixed(5)),
+          sample?.weightVolumePct,
+          ...S.HomeFluid.fields(water[t], sample),
         ].join(','),
       );
     }

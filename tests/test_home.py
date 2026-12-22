@@ -2011,3 +2011,73 @@ def test_sink_fill_positions_align_the_nozzle_mug_and_articulated_arm():
       }
     }
     """)
+
+
+def test_home_water_stock_and_flow_keep_food_delayed_urine_and_voids_distinct():
+    run("""
+    for (const path of ["meal_model","pathway","home_fluid","home_inside"]) require("./hwm_"+path);
+    const {HomeFluid:W,HomeInside:I,Pathway:P}=HWMStudio;
+    const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-7,[x,y]);
+    const sum=x=>x.reduce((a,b)=>a+b,0);
+    for (const delay of [0,1,5,15]) {
+      const background=1.15, initial=delay?157:0;
+      const food=F.meal([F.entry('gimbap'),F.entry('apple')],20);
+      const events=[
+        D.makeEvent("void",0,{amount:10}),
+        D.makeEvent("coffee",1,{amount:150}),
+        D.makeEvent("meal",5,food),
+        D.makeEvent("water",26,{amount:1200,duration:12}),
+        D.makeEvent("void",50,{amount:27}),
+        D.makeEvent("void",74,{amount:75}),
+        D.makeEvent("void",139,{amount:100})
+      ];
+      const run=D.plan({renal:{initial,background,delay}},events,140);
+      const ledger=P.ledger(run), rows=W.trace(ledger);
+      assert.equal(rows,W.trace(ledger));
+      const sent=[0,0,0];
+      for (const [t,x] of rows.entries()) {
+        near(x.plain,Math.min(12,Math.max(0,t-26))*100);
+        near(x.food,Math.min(20,Math.max(0,t-5))*food.moisture/20);
+        near(x.total,x.absorbed+x.pending);
+        near(x.total,x.change+x.pending+x.sweat+x.extra);
+        const arrived=run.data.diuresis[Math.max(0,t-delay)];
+        near(x.transit,run.data.diuresis[t]-arrived);
+        const sample=run.samples.find(s=>s.at===t);
+        x.sample.forEach((v,k)=>{
+          near(v,x.before[k]*(sample?.percent??0)/100);
+          sent[k]+=v;
+        });
+        near(sum(x.sample),sample?.ml??0);
+        near(sum(x.contents),ledger.renal.volume[t]);
+        near(x.contents[0]+sent[0],initial);
+        near(x.contents[1]+sent[1],t*background);
+        near(x.contents[2]+sent[2],arrived);
+        const fields=W.fields(x,sample);
+        assert.equal(fields.length,W.columns.length);
+        assert.equal(fields.at(-1)==="",!sample);
+        if(sample) {
+          const row=W.atTime(ledger,t+1,3,sample);
+          assert.equal(row.at,t);
+          near(row.volume,ledger.renal.beforeVolume[t]);
+          near(row.fluid.qty,sample.ml);
+          if(!sample.ml)assert.ok(W.readings(row,(_,en)=>en).note.includes("No sample"));
+        }
+      }
+      assert.ok(rows[38].rapid&&!rows[80].rapid);
+      assert.equal(W.atTime(ledger,39,3,null).fluid.zone,2);
+    }
+    const day=place(H.initial({person}),"sink",{kind:"water",amount:400});
+    assert.equal(I.follow(day),4);
+    const sample=place(H.wait(day,41),"toilet",{kind:"void",amount:25});
+    const mix=I.atTime(sample,P.ledger(sample.run),4);
+    assert.ok(mix.before);
+    assert.equal(mix.at,42);
+    const old=H.through(sample,1);
+    const prior=I.atTime(old,P.ledger(old.run),4,"now",3);
+    assert.equal(prior.fluid.zone,2);
+    near(prior.volume,4*mix.fluid.qty);
+    const hot=D.plan(person,[D.makeEvent("heat"),D.makeEvent("ergometer")],90);
+    const row=W.trace(P.ledger(hot)).at(-1);
+    assert.ok(row.sweat>0);
+    near(row.change,-row.sweat);
+    """)

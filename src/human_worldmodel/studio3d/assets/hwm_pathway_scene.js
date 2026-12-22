@@ -20,6 +20,7 @@
   };
   const caps = [1, 60, 15, 1, 20, 1, 200, 45];
   const color = {
+    water: '#7bdfff',
     stomach: '#ffb598',
     intestine: '#ffc580',
     systemic: '#65f5da',
@@ -138,7 +139,7 @@
     }
     ctx.globalAlpha = 1;
   }
-  function pathways(view, pose, { ledger, t, mode }) {
+  function pathways(view, pose, { ledger, t, mode, liquid }) {
     const { routes } = P.build(),
       pts = [];
     const add = (name, tint, power) => {
@@ -146,6 +147,19 @@
       if (name.startsWith('down')) path = P.shifted(path, pose);
       pts.push([path.map(view.project), color[tint], clamp(power, 0, 1)]);
     };
+    // The apartment can use the same organ geometry for a water
+    // ledger. Never light a water path using a carbohydrate flux.
+    if (liquid) {
+      if (mode === 1 || mode === 0) {
+        add('intake', 'water', liquid.intake);
+        add('portal', 'water', liquid.absorption);
+      }
+      if (mode !== 1) {
+        for (const path of ['left', 'right']) add(path, 'water', liquid.formation / 2);
+        for (const path of ['downLeft', 'downRight']) add(path, 'bladder', liquid.arrival / 2);
+      }
+      return pts;
+    }
     if (mode !== 3) {
       if (mode !== 2) add('intake', 'stomach', ledger.mass.consumed[t] - (ledger.mass.consumed[t - 1] || 0));
       add('portal', 'systemic', ledger.mass.systemicRate[t] * 2);

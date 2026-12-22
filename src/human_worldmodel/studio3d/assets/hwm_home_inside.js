@@ -8,6 +8,7 @@
     ['소화', 'Gut'],
     ['순환', 'Blood'],
     ['요로', 'Urinary'],
+    ['수분', 'Water'],
   ];
   const focus = ['glucose', 'stomach', 'glucose', 'bladder'];
   function follow(day) {
@@ -23,9 +24,11 @@
             ? 1
             : S.Dynamics.events[k].exercise || k === 'stress' || k === 'coffee'
               ? 2
-              : k === 'water' || k === 'void'
-                ? 3
-                : null;
+              : k === 'water'
+                ? 4
+                : k === 'void'
+                  ? 3
+                  : null;
       if (mode == null) continue;
       last = mode;
       at = e.at;
@@ -34,13 +37,14 @@
   }
   // Use the pre-void volume only on explicit request and label the actual
   // sample time. The ordinary display always follows the apartment clock.
-  function atTime(day, ledger, mode, side = 'now') {
+  function atTime(day, ledger, mode, side = 'now', zone = null) {
     const current = day.at;
     const row = day.visit ?? day.log.at(-1);
     const sample =
-      mode === 3 && row?.action?.kind === 'void' && row.at <= current
+      (mode === 3 || mode === 4) && row?.action?.kind === 'void' && row.at <= current
         ? ledger.renal.samples.find((s) => s.at === row.at)
         : null;
+    if (mode === 4) return S.HomeFluid.atTime(ledger, current, zone ?? (sample ? 3 : 0), sample);
     const at = sample && side !== 'now' ? sample.at : current;
     const before = !!sample && side === 'before';
     const { mass, renal } = ledger;
@@ -88,6 +92,7 @@
       ${btn('inside', t('몸속 보기 닫기', 'Close organ view'), icon('close', 16))}</div>
     <div class="hm-organ-tabs" role="group" aria-label="${t('보고 싶은 부분', 'Organ systems')}">
     ${names.map((n, i) => btn('inside-' + i, t(...n))).join('')}</div>
+    ${S.HomeFluid.controls(t, btn)}
     <div class="hm-organ-grid">
       <div id="hm-organ-stage" class="pf-space">
         <div id="hm-organ-model" class="pf-geometry" tabindex="0" role="img" aria-label="${pose}" title="${pose}"></div>
@@ -100,9 +105,11 @@
         <div id="hm-organ-strip" hidden></div>
         <div id="hm-organ-values"></div>
         <div id="hm-organ-note"></div>
+        <div id="hm-fluid-note" hidden></div>
         <div id="hm-organ-cooling" hidden></div>
         <div id="hm-sample" hidden>
           <span id="hm-sample-text"></span>
+          ${btn('inside-fluid-3', t('검체의 수분 구성', 'Sample breakdown'), '', 'hm-mix-link')}
           <div>${['before', 'after', 'now'].map((k, i) => btn('inside-' + k, t(['직전', '직후', '현재'][i], ['Before', 'After', 'Now'][i]))).join('')}</div>
         </div>
       </div>
@@ -123,6 +130,7 @@
       scene = null;
     let fixed = null,
       mode = -1,
+      zone = null,
       part = null,
       key = null,
       side = 'now';
@@ -137,8 +145,10 @@
       const instant = l.at(day.start, at);
       const before = t('배뇨 직전', 'Before void'),
         after = t('배뇨 직후', 'After void');
-      const title =
-        mode === 1
+      const liquid = row.fluid ? S.HomeFluid.readings(row, t) : null;
+      const title = liquid
+        ? liquid.summary
+        : mode === 1
           ? t('소화 가능 탄수화물', 'Available carbs') + ' · ' + consumed.toFixed(1) + ' g'
           : mode === 2
             ? t('혈액 순환', 'Circulation')
@@ -158,16 +168,34 @@
         )
         .join('');
       const strip = $('organ-strip');
-      strip.hidden = mode !== 1 || consumed <= 0;
+      const total = row.fluid?.qty ?? consumed;
+      strip.hidden = !(row.fluid?.split ?? mode === 1) || total <= 0;
       if (!strip.hidden)
         strip.innerHTML = measures
-          .map(([, ko, en, v]) => `<i style="width:${(100 * v) / consumed}%" title="${t(ko, en)}"></i>`)
+          .map(([, ko, en, v]) => `<i style="width:${(100 * v) / total}%" title="${t(ko, en)}"></i>`)
           .join('');
       const clipped = mode === 3 && (volume < 40 || volume > 550);
       const extrapolated = day.events.some((e) => e.at <= at && e.kind === 'meal' && e.amount > 160);
       box.dataset.extrapolated = String(extrapolated);
-      $('organ-note').textContent =
-        mode === 3
+      $('fluid').hidden = !liquid;
+      $('fluid-note').hidden = !liquid;
+      if (liquid) {
+        box.dataset.fluid = String(row.fluid.zone);
+        for (const [i, btn] of Array.from($('fluid').children).entries()) {
+          btn.hidden = i === 3 && !row.fluid.sample;
+          btn.setAttribute('aria-pressed', String(i === row.fluid.zone));
+        }
+        $('fluid-note').textContent = [
+          t('모의 수분 이동', 'Simulated water flow'),
+          liquid.warning,
+          ...(extrapolated ? [t('과량 섭취', 'Large meal')] : []),
+        ]
+          .filter(Boolean)
+          .join(' · ');
+      } else delete box.dataset.fluid;
+      $('organ-note').textContent = liquid
+        ? liquid.note
+        : mode === 3
           ? (clipped ? t('그림 크기만 ', 'Shell only ') + (volume < 40 ? 40 : 550) + ' mL · ' : '') +
             (extrapolated
               ? t('모의 요당 · 과량 섭취', 'Simulated · large meal')
@@ -223,7 +251,7 @@
         part = key = null;
         side = 'now';
       }
-      const row = atTime(day, ledger, mode, side);
+      const row = atTime(day, ledger, mode, side, zone);
       if (!row.sample) side = 'now';
       updateReadings(row);
       press('auto', fixed === null);
@@ -236,8 +264,9 @@
         ledger,
         base: ledger,
         t: row.at,
-        mode,
-        key: key || focus[mode],
+        mode: row.fluid?.mode ?? mode,
+        liquid: row.fluid?.frame.ticks,
+        key: key || row.fluid?.focus || focus[mode],
         selected: part?.id,
         before: row.before,
         delta: false,
@@ -260,8 +289,15 @@
       } else if (k === 'inside-reset') {
         part = key = null;
         scene?.action('reset');
-      } else if (k === 'inside-auto') fixed = fixed === null ? mode : null;
-      else if (/^inside-[0-3]$/.test(k)) {
+      } else if (k === 'inside-auto') {
+        fixed = fixed === null ? mode : null;
+        if (fixed === null) zone = null;
+      } else if (/^inside-fluid-[0-3]$/.test(k)) {
+        fixed = 4;
+        zone = Number(k.at(-1));
+        part = key = null;
+      } else if (/^inside-[0-4]$/.test(k)) {
+        zone = null;
         fixed = Number(k.at(-1));
         part = key = null;
       } else if (['inside-before', 'inside-after', 'inside-now'].includes(k)) side = k.slice(7);

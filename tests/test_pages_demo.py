@@ -10409,3 +10409,97 @@ def test_home_mug_replay_retains_the_original_fill_and_ends_on_the_cut(staged_pa
     press("journal")
     assert saved() == visits
     assert not errors
+
+
+def test_home_water_panel_matches_the_committed_minute_and_csv(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    errors = []
+    page.on("pageerror", errors.append)
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 320, "height": 620})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+
+    def press(k):
+        page.locator(f'#hm-root [data-hm="{k}"]:visible').first.click()
+
+    def paused(at):
+        page.wait_for_selector(
+            f'#hm-root[data-paused=true][data-stage=action][data-minute="{at}"]'
+        )
+
+    def zone(z, t):
+        page.wait_for_selector(
+            f'#hm-organs[data-mode="4"][data-fluid="{z}"][data-at="{t}"]'
+        )
+        return [float(v) for v in page.locator("#hm-organ-values b").all_inner_texts()]
+
+    def end():
+        page.press("#hm-seek", "End")
+        press("freeze")
+
+    page.fill("#hm-input", "물 400mL 마시고 방광이 200mL 차면 소변")
+    page.press("#hm-input", "Enter")
+    page.check("#hm-manual")
+    press("run")
+    paused(0)
+    page.keyboard.press("o")
+    assert zone(0, 0) == [0, 0]
+    page.press("#hm-seek", "End")
+    assert zone(0, 1) == [378.4, 21.6]
+    press("freeze")
+    paused(1)
+    page.press("#hm-seek", "End")
+    press("inside-fluid-1")
+    assert zone(1, 42) == [361.2, 0, 79.2]
+    assert "+282.0" in page.inner_text("#hm-organ-title")
+    press("inside-fluid-2")
+    assert zone(2, 42) == [100, 33.6, 66.8]
+    assert "12.5" in page.inner_text("#hm-organ-note")
+    assert not page.is_visible("#hm-fluid [data-hm=inside-fluid-3]")
+    press("inside-auto")
+    press("freeze")
+    paused(42)
+    assert not page.is_visible("#hm-fluid")
+    press("inside-fluid-3")
+    assert zone(3, 42) == [100, 33.6, 66.8]
+    assert "% w/v" in page.inner_text("#hm-organ-note")
+    assert page.locator("#hm-organs").evaluate("x=>x.clientWidth>=x.scrollWidth")
+    press("inside-fluid-2")
+    assert zone(2, 42) == [0, 0, 0]
+    end()
+    page.wait_for_selector(
+        '#hm-root[data-actions="3"][data-minute="43"][data-busy=false]'
+    )
+    page.keyboard.press("o")
+    press("journal")
+    with page.expect_download() as dl:
+        press("save")
+    rows = list(
+        csv.DictReader(io.StringIO(dl.value.path().read_text(encoding="utf-8-sig")))
+    )
+    assert (
+        len(rows) == 44
+        and not rows[41]["void_initial_ml"]
+        and not rows[43]["void_extra_ml"]
+    )
+    r = rows[42]
+    assert float(r["void_ml"]) == pytest.approx(
+        sum(float(r["void_" + k + "_ml"]) for k in ("initial", "background", "extra")),
+        abs=2e-5,
+    )
+    assert float(r["void_glucose_percent_w_v"]) * 1000 == pytest.approx(
+        float(r["void_glucose_mg_dl"])
+    )
+    press("replay-0")
+    page.wait_for_selector("#hm-root[data-stage=review]")
+    page.keyboard.press("o")
+    press("inside-4")
+    page.press("#hm-seek", "End")
+    assert zone(0, 1) == [378.4, 21.6]
+    assert not page.is_visible("#hm-fluid [data-hm=inside-fluid-3]")
+    assert not errors
