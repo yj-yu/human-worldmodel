@@ -165,3 +165,66 @@ def test_error_decomposition_and_held_out_recalibration():
     result = adapt.predict(same)
     for k in ["center_endpoint", "center_recent", "direct_level", "direct_trend"]:
         np.testing.assert_allclose(result[k], result["recipe"], atol=1e-12)
+
+
+def test_unseen_person_and_meal_are_both_excluded_from_learning():
+    from tools.evidence import prefix_unseen as u
+
+    rng = np.random.default_rng(65)
+    rows = []
+    s = take(window())[0]
+    for visit in range(2):
+        for owner in range(7):
+            for k in range(4):
+                rows.append(
+                    replace(
+                        s,
+                        person=owner,
+                        recipe=k,
+                        prefix=rng.uniform(75, 150, (2, 3)),
+                        change=rng.normal(size=(2, 6)),
+                    )
+                )
+    channel = u.Input.make(rows, 0)
+    first, second = u.pairs(channel.ids, channel.group)
+    assert len(first) == 28 and np.array_equal(first + 28, second)
+    x = u.features(channel)
+    assert x.shape == (56, 7)
+    result = u.predict(channel)
+    x2 = replace(channel, outcome=channel.outcome.copy())
+    x2.outcome[(x2.ids == 0) | (x2.group == 0)] += 500
+    changed = u.predict(x2)
+    for key, value in result.items():
+        np.testing.assert_array_equal(value[[0, 28]], changed[key][[0, 28]])
+    assert not np.allclose(result["joint"][1], changed["joint"][1])
+    for key in ["meal", "average"]:
+        np.testing.assert_array_equal(result[key][first], result[key][second])
+    assert not np.allclose(result["joint"][first], result["joint"][second])
+    for train, held in u.folds(channel.ids, channel.group):
+        assert not set(channel.ids[train]) & set(channel.ids[held])
+        assert not set(channel.group[train]) & set(channel.group[held])
+        assert len(held) == 2
+        w = u.ridge(x[train], channel.outcome[train], channel.ids[train])
+        if channel.group[held[0]] == 1:
+            np.testing.assert_allclose(w[3], 0, atol=1e-10)
+        if channel.group[held[0]] == 2:
+            np.testing.assert_allclose(w[2], 0, atol=1e-10)
+        if channel.group[held[0]] == 3:
+            np.testing.assert_allclose(w[1], 0, atol=1e-10)
+
+
+def test_repeat_matching_and_weighted_comparison():
+    from tools.evidence import prefix_unseen as u
+
+    ids = np.array([0, 1, 2, 2, 0, 0, 2, 1])
+    meal = np.array([2, 2, 2, 2, 2, 1, 2, 2])
+    assert u.pairs(ids, meal).tolist() == [[0, 1], [4, 7]]
+    truth = np.ones((len(ids), 2, 6))
+    pred = {k: np.zeros_like(truth) for k in u.TERMS}
+    pred["joint"][ids == 2] = 1.0
+    r = u.score(pred, truth, ids)
+    assert r["people"] == 3 and r["cases"] == 8
+    assert r["cross"]["comparisons"]["joint_minus_meal"]["delta"] == pytest.approx(
+        -1 / 3
+    )
+    assert r["same"]["models"]["joint"]["mae"] == pytest.approx(2 / 3)
