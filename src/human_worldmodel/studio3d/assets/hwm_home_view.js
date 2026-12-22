@@ -389,6 +389,14 @@
       [t('발한 계산', 'Sweat model'), d.person.thermalSweat ? t('열수지', 'Heat balance') : t('기본', 'Standard')],
       [t('조명', 'Lights'), { auto: t('자동', 'Auto'), on: t('켜짐', 'On'), off: t('꺼짐', 'Off') }[lights]],
       [t('창밖 날씨', 'Weather outside'), weatherName(state.sky || 'clear', t)],
+      ...(state.sun && !S.HomeSun.same(state.sun, S.HomeSun.standard)
+        ? [
+            [
+              t('첫날과 창 방향', 'Date and view'),
+              state.sun.date + ' · ' + S.HomeSunView.compass(state.sun.facing, t),
+            ],
+          ]
+        : []),
       [t('거리', 'Distance'), d.metres.toFixed(1) + ' m'],
       [t('완료한 행동', 'Completed'), String(d.log.length)],
       [l.name('hr'), H.value(d, 'hr').toFixed(0) + ' bpm'],
@@ -504,7 +512,7 @@
   function loudness(t, level) {
     return level ? level + '%' : t('무음', 'Off');
   }
-  function setup(d, st, lights, rate = 0, sky = 'clear', sound = null) {
+  function setup(d, st, lights, rate = 0, sky = 'clear', sound = null, sun = S.HomeSun.standard) {
     const previous = d.entry.events.find((e) => e.kind === 'sleep');
     const { l } = st,
       { t } = l;
@@ -535,6 +543,7 @@
    lights,
  )}
  ${weatherPanel(sky, t)}
+ ${S.HomeSunView.markup(t, d, sun)}
  ${
    sound?.available
      ? `<div class="hm-volume"><label for="hm-volume">${t('생활 소리', 'Room sound')}</label>

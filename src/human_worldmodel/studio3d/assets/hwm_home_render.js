@@ -53,24 +53,34 @@
     }
     return { ...tracking, eye, vp, inv, project, ground, ray };
   }
-  // The light matrix follows the player. This small depth pass includes
-  // the moving silhouette only. The room already has baked direct visibility.
-  function sunView([x, z]) {
+  // Both orthographic shadow maps share the same light axis. Keep the
+  // avatar map small and independent of the room's static caster pass.
+  const reference = M.unit([-0.53, 0.66, -1]);
+  function sunView([x, z], ray = reference) {
     const p = Mat4.identity();
     p[0] = p[5] = 1 / 1.46;
     p[10] = -2 / 9;
     p[14] = -11 / 9;
     const center = [x, 0.942, z];
-    return Mat4.multiply(p, Mat4.lookAt(M.add(center, [-1.59, 1.98, -3]), center, [0, 1, 0]));
+    return Mat4.multiply(p, Mat4.lookAt(M.add(center, M.scale(ray, 4)), center, [0, 1, 0]));
   }
-  function lighting(time, lights, sky = 'clear') {
-    const t = (time % 1440) / 60;
-    const smooth = (x) => Math.min(1, Math.max(0, x));
-    const day = smooth((t - 5.5) / 1.5) * smooth((19.7 - t) / 1.85);
-    const sun = day * (0.3 + 0.73 * Math.max(0, Math.sin((Math.PI * (t - 5.25)) / 13.25)));
-    const clear = sky === 'clear';
-    const automatic = 0.122 + 0.878 * (1 - day) + (sky === 'rain' ? 0.181 : clear ? 0 : 0.066) * day;
-    return [day, clear ? sun : 0, lights === 'on' ? 1 : lights === 'off' ? 0.015 : automatic];
+  function roomView(ray) {
+    const center = [0.1, 1.35, -0.8],
+      half = [5.28, 1.77, 5.08];
+    const right = M.unit(M.cross([0, 1, 0], ray)),
+      top = M.cross(ray, right);
+    // Fit all eight corners, including balcony plants and the rail. A
+    // fixed 18 m depth span keeps the comparison bias in metres.
+    const extent = (v) => v.reduce((d, x, i) => d + half[i] * Math.abs(x), 0);
+    const p = Mat4.identity();
+    p[0] = 1 / extent(right);
+    p[5] = 1 / extent(top);
+    p[10] = -2 / 18;
+    p[14] = -20 / 18;
+    return Mat4.multiply(p, Mat4.lookAt(M.add(center, M.scale(ray, 10)), center, [0, 1, 0]));
+  }
+  function lighting(time, lights, sky = 'clear', sun) {
+    return S.HomeSun.daylight(S.HomeSun.position(time, sun).ray, lights, sky);
   }
   // Same physical lens as the direct view. Multiplication by the world-space
   // reflection keeps the projected mirror frame fixed, even off axis.
@@ -376,36 +386,68 @@
       reflections = 0;
     const firstPerson = buffer();
     const depthPass = program(src.depthVS, src.depthFS);
-    const quality = software ? 384 : 640;
-    const lightDepth = texture(4, true);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
-    gl.texImage2D(
-      gl.TEXTURE_2D,
-      0,
-      gl.DEPTH_COMPONENT24,
-      quality,
-      quality,
-      0,
-      gl.DEPTH_COMPONENT,
-      gl.UNSIGNED_INT,
-      null,
-    );
-    const sun = gl.createFramebuffer();
-    release.push(() => gl.deleteFramebuffer(sun));
-    gl.bindFramebuffer(gl.FRAMEBUFFER, sun);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, lightDepth, 0);
-    gl.drawBuffers([gl.NONE]);
-    gl.readBuffer(gl.NONE);
-    const shadows = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    function shadowMap(unit, size) {
+      const image = texture(unit, true);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.DEPTH_COMPONENT24,
+        size,
+        size,
+        0,
+        gl.DEPTH_COMPONENT,
+        gl.UNSIGNED_INT,
+        null,
+      );
+      const output = gl.createFramebuffer();
+      release.push(() => gl.deleteFramebuffer(output));
+      gl.bindFramebuffer(gl.FRAMEBUFFER, output);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, image, 0);
+      gl.drawBuffers([gl.NONE]);
+      gl.readBuffer(gl.NONE);
+      const complete = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      if (!complete) return null;
+      return (matrix, batch, indices) => {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, output);
+        gl.viewport(0, 0, size, size);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        gl.useProgram(depthPass.p);
+        gl.uniformMatrix4fv(depthPass.u.uVP, false, matrix);
+        batch.draw(indices);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      };
+    }
+    const silhouette = shadowMap(4, software ? 384 : 640);
+    const shadows = !!silhouette;
+    const depthSize = software ? 1280 : root.navigator?.deviceMemory <= 4 ? 1536 : 2048;
+    const building = shadowMap(13, depthSize);
+    let roomKey = '',
+      figureKey = '',
+      maps = 0;
+    function projectSun(key, roomVP, lightVP, cabinet) {
+      if (building && key !== roomKey) {
+        // Culling streams a new index list on software. Restore the full
+        // room for the sun, including objects behind the current camera.
+        building(roomVP, staticBatch, visibility ? geometry.indices : undefined);
+        roomKey = key;
+        maps++;
+      }
+      const id = key + '|' + uploads;
+      if (!cabinet && silhouette && id !== figureKey) {
+        silhouette(lightVP, actor);
+        figureKey = id;
+      }
+    }
     const occlusion = new Float32Array(12 * 8);
     const shades = new Float32Array(8 * 4);
     let uploads = 0,
       bodyKey = '';
-    function cast(scene, base, lightVP) {
+    function cast(scene, base) {
       const { heading, phase, walking, action: a } = scene;
       const key = [
         ...base,
@@ -431,14 +473,6 @@
       if (a?.kind === 'ergometer') body.push(...S.HomeActor.crank(a));
       actor.upload(M.arrays(body), gl.DYNAMIC_DRAW);
       uploads++;
-      if (!shadows) return;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, sun);
-      gl.viewport(0, 0, quality, quality);
-      gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.useProgram(depthPass.p);
-      gl.uniformMatrix4fv(depthPass.u.uVP, false, lightVP);
-      actor.draw();
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
     let shelving, doors, previousDoor;
     function drawCabinet(amount) {
@@ -460,7 +494,10 @@
     gl.depthFunc(gl.LEQUAL);
     function render(view, scene, moving = false) {
       const { plan, p, minute, lights, highlight } = scene;
-      const day = lighting(minute, lights, scene.sky);
+      const sunlight = S.HomeSun.position(scene.sunMinute ?? minute, scene.sun);
+      const day = S.HomeSun.daylight(sunlight.ray, lights, scene.sky ?? 'clear');
+      const ray = building ? sunlight.ray : reference;
+      const sunKey = sunlight.ray.join('|');
       const sky = Math.max(0, S.HomeMap.skies.indexOf(scene.sky));
       const w = Math.max(1, canvas.clientWidth),
         h = Math.max(1, canvas.clientHeight);
@@ -490,6 +527,7 @@
         ready,
         glossReady,
         minute,
+        sunKey,
         climate,
         sky,
         scene.cabinet,
@@ -528,8 +566,10 @@
         heading: plan || scene.follow || scene.walking ? scene.heading : scene.yaw,
       };
       const { center, angle, contact } = S.HomeActor.floorPose(full);
-      const lightVP = sunView(center);
-      if (!scene.cabinet) cast(full, center, lightVP);
+      const lightVP = sunView(center, ray);
+      const roomVP = roomView(ray);
+      if (!scene.cabinet) cast(full, center);
+      if (day[1] > 0.002) projectSun(sunKey, roomVP, lightVP, scene.cabinet);
       function pass(lens, shape, x, y, plane, frame, bank) {
         gl.viewport(0, 0, x, y);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -537,6 +577,7 @@
           gl.useProgram(prog);
           gl.uniform3fv(u.uEye, lens.eye);
           gl.uniform3fv(u.uLight, day);
+          gl.uniform3fv(u.uBeam, ray);
           gl.uniform1f(u.uWeather, sky);
           gl.uniform1f(u.uMap, plan ? 1 : 0);
           gl.uniform2f(u.uResolution, x, y);
@@ -569,6 +610,9 @@
         gl.uniform3fv(u.uRightFoot, contact[1]);
         gl.uniform2f(u.uAcross, Math.cos(angle), Math.sin(angle));
         gl.uniform1i(u.uCaster, 4);
+        gl.uniform1i(u.uBuilding, building ? 13 : 4);
+        gl.uniform1f(u.uSunSize, building ? depthSize : 0);
+        gl.uniformMatrix4fv(u.uRoomVP, false, roomVP);
         gl.uniform1f(u.uPantry, scene.cabinet || 0);
         gl.uniform1f(u.uShadow, shadows && !scene.cabinet ? 1 : 0);
         gl.uniformMatrix4fv(u.uSunVP, false, lightVP);
@@ -628,6 +672,8 @@
         ...windows.info(),
         frames,
         shadows,
+        sunMaps: maps,
+        sunSize: building ? depthSize : 0,
         probes,
         glossy: glossReady ? glossy.positions.length : 0,
         uploads,
@@ -654,5 +700,6 @@
     mirrorRegion,
     mirrorRect,
     sunView,
+    roomView,
   });
 })(globalThis);

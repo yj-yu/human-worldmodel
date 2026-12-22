@@ -15,7 +15,7 @@
     const draw = (scene) => {
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
-      const compact = h <= 532;
+      const compact = h <= 532 && !scene.previewSun;
       const k = Math.min(w / 10.6, compact ? (h - 128) / 7.9 : h / 9.8),
         cx = w * 0.5 - 0.1 * k,
         cy = compact ? (h - 12) / 2 : h * 0.49;
@@ -387,6 +387,7 @@
       if (!w || !h) return;
       const scene = { ...player, ...preview?.cfg.pose, ...callbacks.state(), plan, zoom };
       scope.dataset.carrying = String(scene.tray?.length || 0);
+      scope.dataset.sunMinute = String(scene.sunMinute ?? scene.minute);
       if (scene.tray?.length && !plan) {
         // Keep the tray and both wrists in view without changing the
         // saved heading, pitch or zoom. Turn toward the table at the end.
@@ -448,7 +449,11 @@
         const animate = wet && !scene.plan && !scene.cabinet && !reduced && !walkHold && !preview?.paused;
         if (!animate) weatherLast = null;
         scene.weatherTime = animate ? weatherTick(performance.now()) : weatherTime;
-        renderer.render(view, scene, moving || view.settling || (scene.cabinet && scene.cabinet < 1));
+        renderer.render(
+          view,
+          scene,
+          moving || !!scene.lightDrag || view.settling || (scene.cabinet && scene.cabinet < 1),
+        );
         if (scene.cabinet) showShelves(view, scene.cabinet === 1);
         const info = renderer.info();
         if (animate && info.weatherMotion) weatherIdle();
@@ -457,6 +462,7 @@
         scope.dataset.lit = String(info.ready);
         scope.dataset.gloss = String(info.glossy);
         scope.dataset.shadows = String(info.shadows);
+        scope.dataset.sunMaps = String(info.sunMaps);
       }
       if (callbacks.sound.level && !preview?.review) {
         const yaw = flat || scene.plan ? 0 : Math.atan2(view.vp[8], view.vp[0]);

@@ -18,7 +18,7 @@ def run(script):
             "-e",
             """
     const assert=require("node:assert/strict");
-    for(const module of ["food_data","foods","dynamics","session","home_map","home_day"])
+    for(const module of ["food_data","foods","dynamics","session","home_map","home_sun","home_day"])
       require("./hwm_"+module+".js");
     const {HomeMap:M,HomeDay:H,Foods:F,Dynamics:D}=HWMStudio;
     const at=id=>M.stations[id][0];
@@ -2189,5 +2189,85 @@ def test_home_articulated_sleeves_keep_arm_lengths_in_both_mesh_qualities():
           }
         }
       }
+    }
+    """)
+
+
+def test_home_sun_matches_geometric_reference_rotates_and_wraps_midnight():
+    run("""
+    for (const key of ['math','home_mesh','home_render'])require('./hwm_'+key);
+    const {HomeSun:L,HomeRender:R,Math:{Vec3}}=HWMStudio;
+    // Astronomy Engine 2.1.19, Seoul, Refraction.Airless. See tools/atlas/HOME.md.
+    const reference=[
+      ['2026-05-05',480,27.7015,90.3864],['2026-05-05',750,68.6676,180.7990],
+      ['2026-03-20',1040,15.5773,257.4741],['2026-06-21',750,75.8470,176.4085],
+      ['2026-09-23',480,18.6928,105.0620],['2026-12-22',1040,-1.2672,240.9926],
+      ['2024-02-29',480,9.7950,107.9567],['2000-01-01',480,1.4306,120.9208],
+      ['2099-12-31',750,29.3492,178.7165],
+    ];
+    const near=(x,y,e=1e-11)=>assert(Math.abs(x-y)<e,[x,y]);
+    for(const [date,t,alt,az] of reference){
+      const a=L.position(t,{date,facing:0});
+      near(a.altitude,alt,.012);
+      near(a.azimuth,az,.024);
+      near(Math.hypot(...a.ray),1);
+      const b=L.position(t,{date,facing:90});
+      near(a.ray[1],b.ray[1]);near(a.ray[2],b.ray[0]);near(-a.ray[0],b.ray[2]);
+    }
+    for(const [d,next] of [['2024-02-28','2024-02-29'],['2024-02-29','2024-03-01'],['2026-12-31','2027-01-01']]){
+      const a=L.position(1499,{date:d,facing:251}),b=L.position(59,{date:next,facing:251});
+      near(a.altitude,b.altitude);near(a.azimuth,b.azimuth);
+    }
+    // Share a sun axis across the moving and static shadow passes.
+    // Keep the full room and the balcony inside the depth texture.
+    for(let minute=0;minute<1440;minute+=9)for(const facing of [0,91,123,207,279,359]){
+       const {ray}=L.position(minute,{date:'2026-05-05',facing});
+       const room=R.roomView(ray),local=R.sunView([0,1],ray);
+       for(const x of [-4.92,5.12])for(const z of [-5.46,3.87])for(const y of [-.2,2.84]){
+         const a=Vec3.transformMat4([x,y,z],room);
+         assert(a.every(v=>Math.abs(v)<1));
+       }
+       for(const view of [room,local]){
+          const pos=[.25,.95,1];
+          const a=Vec3.transformMat4(pos,view);
+          const b=Vec3.transformMat4(pos.map((x,i)=>x+ray[i]),view);
+          near(a[0],b[0],2e-7);near(a[1],b[1],2e-7);
+          assert(a[2]>b[2]);
+       }
+       const day=L.daylight(ray,'auto','clear');
+       assert(day.every(v=>Number.isFinite(v)&&v>=0&&v<=1.05));
+       if(ray[1]<=0)assert.equal(day[1],0);
+       for(const sky of ['rain','cloudy','snow'])assert.equal(L.daylight(ray,'on',sky)[1],0);
+    }
+    """)
+
+
+def test_home_sun_settings_round_trip_only_for_valid_nondefault_views():
+    run("""
+    for(const name of ['player','archive'])require('./hwm_home_'+name);
+    const {HomeSun:L,HomePlayer:P,HomeArchive:C}=HWMStudio;
+    const day=H.wait(place(H.initial({person}),"sink",{kind:"water",amount:350,duration:1}),34);
+    const state={day,player:P.initial(),lights:'auto'};
+    const baseline=C.dump(state);
+    assert.equal(C.dump({...state,sun:L.standard}),baseline);
+    assert(!baseline.includes('"sun"'));
+    assert.equal(C.dump(C.load(baseline)),baseline);
+    for(const sky of M.skies)for(const facing of [0,123,185,359]){
+      const sun={date:'2024-02-29',facing};
+      const raw=C.dump({...state,sun,sky,sunMinute:85});
+      const o=JSON.parse(raw);
+      assert.equal(o.format,'hwm.home/4');
+      assert(!Object.hasOwn(o,'sunMinute'));
+      const saved=C.load(raw);
+      assert.deepEqual(saved.sun,sun);
+      assert.equal(saved.sky,sky);
+      assert.equal(C.dump(saved),raw);
+      assert.deepEqual(day.run.data,saved.day.run.data);
+      for(const patch of [{date:'2023-02-29'},{date:'2024-2-3'},{date:'2026-05-05T08:00:00Z'},
+       {date:'1999-12-31'},{date:'2100-01-01'},{facing:15.5},{facing:360},{facing:-1},{facing:'30'},{place:'Seoul'}]){
+        assert.throws(()=>C.load(JSON.stringify({...o,sun:{...sun,...patch}})),/homeFile/);
+      }
+      assert.throws(()=>C.load(JSON.stringify({...o,format:'hwm.home/3'})),/homeFile/);
+      assert.throws(()=>C.load(JSON.stringify({...o,sun:L.standard})),/homeFile/);
     }
     """)

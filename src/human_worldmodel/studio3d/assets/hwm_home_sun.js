@@ -1,0 +1,80 @@
+/* Geometric solar direction in the apartment frame. Seoul wall time (UTC+9),
+ * no use of system time or location. Reference and bounds in tools/atlas/HOME.md.
+ * East is right of north. The living room's long windows look along -Z. */
+(function (root) {
+  'use strict';
+  const standard = Object.freeze({ date: '2026-05-05', facing: 123 });
+  function valid({ date, facing } = {}) {
+    if (
+      typeof date !== 'string' ||
+      !/^20\d\d-\d\d-\d\d$/.test(date) ||
+      !Number.isInteger(facing) ||
+      facing < 0 ||
+      facing >= 360
+    )
+      return false;
+    const ms = Date.parse(date);
+    return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === date;
+  }
+  const degrees = Math.PI / 180;
+  // The geometric position from the NOAA GML daily worksheet (Meeus).
+  // Use one clock for the sky, both shadow maps and the preview panel.
+  function position(minute, { date, facing: az } = standard) {
+    const { sin, cos } = Math;
+    const latitude = 37.5665 * degrees,
+      longitude = 126.978;
+    const facing = az * degrees;
+    const midnight = Date.parse(date) / 86400000 + 2440587.5 - 9 / 24;
+    const t = (midnight - 2451545 + minute / 1440) / 36525;
+    const mean = ((280.46646 + t * (36000.76983 + 0.0003032 * t)) % 360) * degrees;
+    const anomaly = (357.52911 + t * (35999.05029 - 0.0001537 * t)) * degrees;
+    const e = 0.016708634 - t * (0.000042037 + 0.0000001267 * t);
+    const node = (125.04 - 1934.136 * t) * degrees;
+    const correction =
+      sin(anomaly) * (1.914602 - t * (0.004817 + 0.000014 * t)) +
+      sin(2 * anomaly) * (0.019993 - 0.000101 * t) +
+      0.000289 * sin(3 * anomaly);
+    const apparent = mean + degrees * (correction - 0.00569 - 0.00478 * sin(node));
+    const seconds = 21.448 - t * (46.815 + t * (0.00059 - 0.001813 * t));
+    const tilt = (23 + (26 + seconds / 60) / 60 + 0.00256 * cos(node)) * degrees;
+    const dec = Math.asin(sin(tilt) * sin(apparent));
+    const y = Math.tan(tilt / 2) ** 2;
+    const bias =
+      (4 / degrees) *
+      (y * sin(2 * mean) -
+        2 * e * sin(anomaly) +
+        4 * e * y * sin(anomaly) * cos(2 * mean) -
+        (y * y * sin(4 * mean)) / 2 -
+        1.25 * e * e * sin(2 * anomaly));
+    const hour = ((minute + bias + 4 * longitude - 9 * 60 - 720) * degrees) / 4;
+    const east = -cos(dec) * sin(hour);
+    const north = cos(latitude) * sin(dec) - sin(latitude) * cos(dec) * cos(hour);
+    const up = sin(latitude) * sin(dec) + cos(latitude) * cos(dec) * cos(hour);
+    return {
+      altitude: Math.asin(up) / degrees,
+      azimuth: (Math.atan2(east, north) / degrees + 360) % 360,
+      ray: [east * cos(facing) - north * sin(facing), up, -east * sin(facing) - north * cos(facing)],
+    };
+  }
+
+  function daylight(ray, lights, sky) {
+    // Normalized visual exposure. The body has its own heat balance.
+    const fade = (a, b, x) => {
+      const u = Math.max(0, Math.min(1, (x - a) / (b - a)));
+      return u * u * (3 - 2 * u);
+    };
+    const day = fade(-0.105, 0.226, ray[1]);
+    // Approximate obstruction by the distant wooded ridge and skyline.
+    const sun = fade(0.078, 0.205, ray[1]) * (0.28 + 0.77 * Math.pow(Math.max(0, ray[1]), 0.75));
+    const clear = sky === 'clear';
+    const automatic = 0.122 + 0.878 * (1 - day) + (sky === 'rain' ? 0.181 : clear ? 0 : 0.066) * day;
+    return [day, clear ? sun : 0, lights === 'on' ? 1 : lights === 'off' ? 0.015 : automatic];
+  }
+  root.HWMStudio.HomeSun = Object.freeze({
+    standard,
+    valid,
+    position,
+    daylight,
+    same: (a, b) => a.date === b.date && a.facing === b.facing,
+  });
+})(globalThis);

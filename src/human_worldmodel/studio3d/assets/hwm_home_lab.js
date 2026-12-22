@@ -77,6 +77,8 @@
     let displayed = day;
     let lights = cached?.lights || 'auto',
       sky = cached?.sky || 'clear',
+      sun = cached?.sun ?? S.HomeSun.standard,
+      sunDraft = null,
       scene = null,
       open = '',
       selected = '',
@@ -248,6 +250,8 @@
         actions: String(day.log.length),
         lights,
         sky,
+        date: sun.date,
+        facing: String(sun.facing),
         humidity: String(d.humidity),
         air: String(d.air),
         sweat: d.person.thermalSweat ? 'heat' : 'standard',
@@ -281,7 +285,7 @@
       content.replaceChildren();
       $('error').hidden = true;
       if (open === 'time' || roomDraft) {
-        roomDraft = null;
+        roomDraft = sunDraft = null;
         scene.redraw();
       }
       open = '';
@@ -294,6 +298,7 @@
       panelMode(true);
       incoming = null;
       if (page === 'fridge' && open !== 'fridge') sound.play('latch', 0.237);
+      sunDraft = null;
       open = page;
       cabinet(page === 'fridge');
       flow.suspend();
@@ -308,7 +313,7 @@
     function save(view = false) {
       const saved = structuredClone(player);
       P.stop(saved);
-      undo = [...undo.slice(-23), { player: saved, day, lights, sky, view }];
+      undo = [...undo.slice(-23), { player: saved, day, lights, sky, sun, view }];
     }
     function halt(paused) {
       const button = $('freeze');
@@ -618,6 +623,12 @@
     function roomValues() {
       return H.climate(day, $('temp').valueAsNumber, $('humidity').valueAsNumber, $('air').valueAsNumber);
     }
+    function showSun(dragging = false) {
+      if (open !== 'time' || !$('sun-panel')) return;
+      sunDraft = S.HomeSunView.update($, day, t, sun);
+      sunDraft.dragging = dragging;
+      scene.redraw();
+    }
     function showHeat() {
       const preview = $('heat-preview');
       if (!preview) return;
@@ -777,7 +788,19 @@
       if (id === 'journal') show(id, B.journal(day, l));
       if (id === 'places') show(id, B.places(player, l));
       if (id === 'time') {
-        show(id, B.setup(day, st, lights, flow.rate, sky, sound));
+        show(id, B.setup(day, st, lights, flow.rate, sky, sound, sun));
+        const panel = $('sun-panel');
+        const release = () => {
+          if (sunDraft?.dragging && panel === $('sun-panel')) showSun();
+        };
+        for (const ev of ['change', 'lostpointercapture', 'pointercancel', 'focusout'])
+          panel.addEventListener(ev, release);
+        panel.addEventListener('toggle', () => {
+          if (panel !== $('sun-panel')) return;
+          showSun();
+          if (panel.open) sheet.scrollTop = panel.offsetTop - sheet.querySelector('.hm-heading').offsetHeight - 8;
+        });
+        showSun();
         showHeat();
       }
       if (id === 'body') {
@@ -792,7 +815,7 @@
         );
       }
     }
-    function applyRoom({ day: next, lights: lamp, sky: outside }) {
+    function applyRoom({ day: next, lights: lamp, sky: outside, sun: solar = sun }) {
       if (
         next.at === day.at &&
         next.start === day.start &&
@@ -801,7 +824,8 @@
         next.humidity === day.humidity &&
         next.person.thermalSweat === day.person.thermalSweat &&
         lamp === lights &&
-        outside === sky
+        outside === sky &&
+        S.HomeSun.same(solar, sun)
       )
         return;
       chain = null;
@@ -809,6 +833,7 @@
       day = next;
       lights = lamp;
       sky = outside;
+      sun = solar;
       revision++;
       if (day.at === 1440) flow.stop();
     }
@@ -942,7 +967,7 @@
     }
     function resume() {
       if (!incoming || open !== 'open') return;
-      const { day: next, player: pose, lights: lamp, sky: outside } = incoming;
+      const { day: next, player: pose, lights: lamp, sky: outside, sun: solar } = incoming;
       flow.stop();
       chain = null;
       save(true);
@@ -951,6 +976,7 @@
       day = next;
       lights = lamp;
       sky = outside;
+      sun = solar;
       Object.assign(player, pose);
       $('input').value = '';
       scene.restore();
@@ -974,6 +1000,7 @@
       revision++;
       lights = 'auto';
       sky = 'clear';
+      sun = S.HomeSun.standard;
       Object.assign(player, P.initial(), { plan: player.plan, follow: player.follow });
       refresh();
     }
@@ -988,6 +1015,7 @@
           e.target.setAttribute('aria-valuetext', label);
           return;
         }
+        if (e.target.closest('#hm-sun-panel')) return showSun(e.target.matches('input[type=range]:active'));
         if (e.target.name === 'hm-sky' || e.target === $('lights')) return scene.redraw();
         if (e.target.closest('#hm-settings')) return showHeat();
         if (e.target.id !== 'hm-manual' && e.target.closest('#hm-use')) preview(e.target.id);
@@ -1006,9 +1034,10 @@
             const rate = Number($('rate').value),
               lamp = $('lights').value,
               outside = $('settings').elements.namedItem('hm-sky').value;
-            if (!M.skies.includes(outside)) throw new RangeError('homeEvent');
+            const solar = S.HomeSunView.read($);
+            if (!M.skies.includes(outside) || !solar) throw new RangeError('homeEvent');
             if (!S.HomeClock.speeds.includes(rate) || (rate && day.at === 1440)) throw new RangeError('time');
-            applyRoom({ day: n, lights: lamp, sky: outside });
+            applyRoom({ day: n, lights: lamp, sky: outside, sun: solar });
             const volume = $('volume')?.valueAsNumber;
             if (volume !== undefined && volume !== sound.level) {
               sound.set(volume);
@@ -1060,7 +1089,7 @@
           }
           if (k.startsWith('replay-')) return review(Number(k.slice(7)));
           if (k === 'checkpoint') {
-            const raw = S.HomeArchive.dump({ day, player, lights, sky });
+            const raw = S.HomeArchive.dump({ day, player, lights, sky, sun });
             return a.save(new Blob([raw], { type: 'application/json' }), 'day.hwm-home.json');
           }
           if (k === 'load') return $('file').click();
@@ -1074,6 +1103,7 @@
             day = state.day;
             lights = state.lights;
             sky = state.sky;
+            sun = state.sun ?? S.HomeSun.standard;
             Object.assign(player, state.player, state.view ? {} : { plan: player.plan, follow: player.follow });
             if (state.view) scene.restore();
             refresh();
@@ -1137,6 +1167,10 @@
           const shown = roomDraft?.day ?? displayed;
           return {
             minute: shown.start + shown.at,
+            sun: sunDraft?.sun ?? sun,
+            sunMinute: sunDraft?.sunMinute,
+            lightDrag: sunDraft?.dragging,
+            previewSun: !!sunDraft && $('sun-panel')?.open,
             temperature: shown.temperature,
             humidity: shown.humidity,
             air: shown.air,
@@ -1186,7 +1220,7 @@
         P.stop(player);
         revision++;
         incoming = null;
-        a.remember({ day, player, undo, lights, sky, from: JSON.stringify(S.Dynamics.personOf(st.person)) });
+        a.remember({ day, player, undo, lights, sky, sun, from: JSON.stringify(S.Dynamics.personOf(st.person)) });
       },
     };
   }

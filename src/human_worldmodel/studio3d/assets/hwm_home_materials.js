@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
   const S = root.HWMStudio;
-  // Depth-only pass from the direction used by the room baker.
+  // Depth-only pass for the building and the moving figure.
   const depthVS = `#version 300 es
 layout(location=0) in vec3 aPosition;
 uniform mat4 uVP;
@@ -64,6 +64,7 @@ void main(){
   const common = `
 uniform vec2 uResolution;
 uniform vec3 uLight; // daylight, sunlight, lamp intensity
+uniform vec3 uBeam; // points from the room toward the sun
 uniform float uWeather; // 0 clear, 1 overcast, 2 rain, 3 snow
 uniform float uMap;
 uniform sampler2D grain;
@@ -86,6 +87,12 @@ vec3 sky(vec3 d){
    else if(uWeather>1.5)gray*=vec3(.77,.823,.87);
    noon=gray;
    evening=mix(evening,vec3(.255,.249,.281),.21);
+ }
+ if(uWeather<.5&&uBeam.y>0.){
+   float mu=max(0.,dot(d,uBeam));
+   float halo=.47*pow(mu,33.)+.43*pow(mu,410.);
+   float disk=smoothstep(.999976,.999996,mu);
+   noon+=vec3(1.,.776,.513)*(halo+disk)*smoothstep(0.,.13,uBeam.y);
  }
  return mix(evening,noon,uLight.x);
 }
@@ -125,6 +132,34 @@ void main(){
  colour=vec4(c*film(),1.);
 }
 `;
+  const sunlight = `uniform mat4 uRoomVP;
+uniform highp sampler2DShadow uBuilding;
+uniform float uSunSize;
+float beam(vec3 n, float mu) {
+ // One comparison tap spans up to four depth texels. Push the receiving
+ // plane along its normal to cover that footprint, more at grazing angles.
+ float bias=(13./uSunSize)*sqrt(max(0.,1.-mu*mu));
+ vec3 q=(uRoomVP*vec4(P+n*bias,1.)).xyz*.5+.5;
+ q.z-=.00013;
+#ifdef QUICK
+ return texture(uBuilding,q);
+#else
+ // Place the filter on the receiving plane. Moving one sample in the
+ // light's image coordinates changes depth on a sloped surface.
+ vec3 x=vec3(uRoomVP[0].x,uRoomVP[1].x,uRoomVP[2].x);
+ vec3 y=vec3(uRoomVP[0].y,uRoomVP[1].y,uRoomVP[2].y);
+ float radius=.008;
+ float slope=radius/(18.*max(mu,.10));
+ vec3 a=vec3(.5*radius*length(x),0.,slope*dot(normalize(x),n));
+ vec3 b=vec3(0.,.5*radius*length(y),slope*dot(normalize(y),n));
+ float value=texture(uBuilding,q)*2.;
+ value+=texture(uBuilding,q+a)+texture(uBuilding,q-a)+texture(uBuilding,q+b)+texture(uBuilding,q-b);
+ a*=.82;b*=.82;
+ value+=texture(uBuilding,q+a+b)+texture(uBuilding,q+a-b)+texture(uBuilding,q-a+b)+texture(uBuilding,q-a-b);
+ return .1*value;
+#endif
+}
+`;
   const fs = `#version 300 es
 precision highp float;
 precision highp int;
@@ -139,6 +174,7 @@ uniform vec3 uEye;
 uniform vec2 uFeet;
 uniform vec2 uAcross;
 uniform vec3 uLeftFoot,uRightFoot;
+${sunlight}
 uniform mat4 uSunVP;
 uniform highp sampler2DShadow uCaster;
 uniform float uShadow;
@@ -345,7 +381,13 @@ void main(){
 #ifndef QUICK
  if(layer!=3&&uPantry<=.0)l.rb*=bodyAmbient(P,n)*dishAmbient(P,n);
 #endif
- if(l.g>.002 && uLight.y>.002&&layer!=3)l.g*=shade();
+ if(uLight.y>.002){
+  if(uSunSize>0.){
+    float mu=max(0.,dot(uBeam,n));
+    l.g=mu>.012?mu*beam(n,mu):0.;
+  }
+  if(l.g>.002&&layer!=3)l.g*=shade();
+ }else l.g=0.;
  if(m==11||m==18){
  vec2 p=m==11?vec2(.5-(P.z+1.817)/1.004,.5-(P.y-1.703)/.912):
  (P.z>2.?vec2(.5-(P.x+.048)/1.122,.5-(P.y-2.078)/.636):vec2(.5+(P.x-3.062)/.589,.5-(P.y-1.661)/.815));
@@ -489,7 +531,7 @@ void main(){
    }
  }
  vec3 lamp=vec3(1.,.696,.426)*uLight.z;
- vec3 sun=vec3(1.,.858,.619)*uLight.y;
+ vec3 sun=mix(vec3(1.,.497,.229),vec3(1.,.89,.704),smoothstep(.046,.626,uBeam.y))*uLight.y;
  float gain=m==14?1.34:1.;
  vec3 irradiance=vec3(.012,.016,.025)+gain*(1.91*l.r*day+2.09*l.g*sun+1.33*l.b*lamp);
  if(P.y<.091&&layer!=4){
@@ -539,7 +581,7 @@ void main(){
  float fresnel=pow(1.-sat(dot(n,v)),4.);
  vec3 toWindow=(P+reflection*((-3.75-P.z)/min(-.0001,reflection.z)));
  float through=smoothstep(.0,.44,min(1.55-toWindow.x,toWindow.x+4.51))*smoothstep(0.,.47,min(2.45-toWindow.y,toWindow.y))*step(.001,-reflection.z);
- float gleam=pow(max(0.,dot(reflection,normalize(vec3(-.53,.66,-1.)))),44.);
+ float gleam=pow(max(0.,dot(reflection,uBeam)),44.);
  vec3 env=mix(irradiance*.16,day*1.4,through);
  lin+=spec*((.16+.56*fresnel)*env+1.18*gleam*l.g*sun);
  if(m==10){lin=mix(lin,env*.94,.69);}
@@ -639,5 +681,5 @@ void main(){
  colour=vec4(c*film()+(hash(gl_FragCoord.xy)-.5)*.004,1.);
 }
 `;
-  S.HomeMaterials = Object.freeze({ vs, fs, sky, copy, background, depthVS, depthFS });
+  S.HomeMaterials = Object.freeze({ vs, fs, sky, copy, background, depthVS, depthFS, sunlight });
 })(globalThis);

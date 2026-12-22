@@ -10603,3 +10603,81 @@ def test_home_one_breath_freezes_the_selected_minute_and_restores_the_lung_layer
     assert phase(410) == peak
     press("stop")
     assert not errors
+
+
+def test_home_sun_preview_keeps_the_recorded_minute_and_restores_solar_settings(
+    staged_page,
+):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 320, "height": 620})
+    page.emulate_media(reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", errors.append)
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#hm-root[data-mode=flat][data-sun-minute="480"]')
+    page.context.set_offline(True)
+
+    def press(k):
+        page.locator(f'#hm-root [data-hm="{k}"]:visible').first.click()
+
+    def file():
+        with page.expect_download() as download:
+            press("checkpoint")
+        return download.value.path().read_bytes()
+
+    def sunlight():
+        press("time")
+        page.click("#hm-sun-panel summary")
+        page.wait_for_selector("#hm-sun-panel[open]")
+
+    def set_number(k, n):
+        page.locator("#hm-" + k).evaluate(
+            "(el,n)=>{el.value=n;el.dispatchEvent(new Event('input',{bubbles:true}))}",
+            str(n),
+        )
+
+    def check(minute=480, date="2026-05-05", facing=123):
+        page.wait_for_selector(
+            f'#hm-root[data-date="{date}"][data-facing="{facing}"][data-sun-minute="{minute}"][data-minute="0"][data-actions="0"]'
+        )
+
+    sunlight()
+    baseline = file()
+    set_number("sun-time", 720)
+    check(720)
+    assert "67.7" in page.inner_text("#hm-sun-info")
+    page.fill("#hm-sun-date", "2026-12-22")
+    set_number("facing", 180)
+    assert "28.6" in page.inner_text("#hm-sun-info")
+    assert page.locator("#hm-sheet").evaluate("x=>x.scrollWidth<=x.clientWidth")
+    assert page.locator("#hm-surface").bounding_box()["height"] < 400
+    assert file() == baseline
+    press("back")
+    check()
+    sunlight()
+    page.fill("#hm-sun-date", "2026-12-22")
+    set_number("facing", 180)
+    page.press("#hm-sun-time", "End")
+    check(1439)
+    page.locator("#hm-settings button").click()
+    check(480, "2026-12-22", 180)
+    press("time")
+    raw = file()
+    assert b'"hwm.home/4"' in raw and b"sunMinute" not in raw
+    press("back")
+    press("undo")
+    check()
+    press("time")
+    assert file() == baseline
+    page.set_input_files(
+        "#hm-file",
+        {"name": "day.hwm-home.json", "mimeType": "application/json", "buffer": raw},
+    )
+    page.wait_for_selector("[data-hm=resume]")
+    assert "2026-12-22" in page.inner_text("#hm-content")
+    press("resume")
+    check(480, "2026-12-22", 180)
+    assert not errors

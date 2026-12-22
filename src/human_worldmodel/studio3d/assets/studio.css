@@ -50938,3 +50938,128 @@ html[lang='ko'] .inspect-actions button {
 #hm-trigger .hm-assumptions summary::marker {
   color: var(--hm-accent);
 }
+
+/* The apartment's preview clock changes the light, leaving the day alone. */
+#hm-sun-panel {
+  border-top: 1px solid var(--hm-line);
+  margin: 10px 0 9px;
+  font-variant-numeric: tabular-nums;
+}
+#hm-sun-panel summary {
+  color: var(--hm-ink);
+  font-size: 14px;
+  font-weight: 600;
+  padding-block: 12px;
+  cursor: pointer;
+}
+#hm-sun-panel summary::marker {
+  color: var(--hm-accent);
+}
+#hm-sun-label {
+  float: right;
+  color: #ffd18b;
+  font-size: 13px;
+}
+#hm-root #hm-sheet #hm-sun-date {
+  min-width: 0;
+  max-width: 68%;
+  color-scheme: dark;
+}
+#hm-root .hm-azimuth {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: auto minmax(0, 1fr) minmax(60px, auto);
+  align-items: center;
+}
+#hm-root .hm-azimuth label {
+  margin: 0;
+}
+#hm-root #hm-bearing {
+  color: var(--hm-ink);
+  font-size: 13px;
+  text-align: right;
+}
+#hm-root .hm-sun {
+  margin-top: 6px;
+  background: #071720;
+  border: 1px solid var(--hm-line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+#hm-root .hm-sun svg {
+  display: block;
+  width: 100%;
+}
+#hm-root .hm-sun label {
+  margin-bottom: 2px;
+  color: var(--hm-ink);
+  font-weight: 600;
+}
+#hm-root #hm-sun-stamp {
+  color: #ffd18b;
+  font-size: 15px;
+}
+#hm-root #hm-sheet :is(#hm-sun-time, #hm-facing) {
+  accent-color: #ffc373;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  height: 32px;
+}
+#hm-root #hm-sun-info {
+  color: var(--hm-quiet);
+  text-align: center;
+  font-size: 12px;
+}
+@media (max-width: 700px) {
+  #hm-root:has(#hm-sun-panel[open]) {
+    --hm-sun-height: min(56%, 407px);
+    background: #0e1a22;
+  }
+  #hm-root:has(#hm-sun-panel[open]) #hm-sheet {
+    inset: auto 0 0;
+    max-height: var(--hm-sun-height);
+    height: var(--hm-sun-height);
+    width: 100%;
+    border-radius: 16px 16px 0 0;
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+  }
+  #hm-root:has(#hm-sun-panel[open]) #hm-surface {
+    height: calc(100% - var(--hm-sun-height));
+  }
+  #hm-root:has(#hm-sun-panel[open]) .hm-heading {
+    padding-block: 4px;
+    margin-bottom: 6px;
+  }
+  #hm-root #hm-sheet #hm-sun-date {
+    padding-inline: 6px;
+  }
+  #hm-root #hm-sun-panel[open] summary {
+    padding-block: 7px;
+  }
+  #hm-root #hm-sun-panel[open] .hm-sun {
+    margin-top: 3px;
+    padding: 8px;
+  }
+  #hm-root .hm-sun svg {
+    max-height: 68px;
+  }
+}
+@media (max-width: 700px) and (min-aspect-ratio: 6/5) and (min-width: 540px) {
+  #hm-root:has(#hm-sun-panel[open]) #hm-sheet {
+    inset: 0 0 0 auto;
+    width: min(49%, 315px);
+    max-height: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+  #hm-root:has(#hm-sun-panel[open]) #hm-surface {
+    width: calc(100% - min(49%, 315px));
+    height: 100%;
+  }
+}
