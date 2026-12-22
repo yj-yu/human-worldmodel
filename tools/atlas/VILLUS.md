@@ -1,0 +1,15 @@
+# A duodenal villus at two scales
+
+The visual model is original procedural geometry. No micrograph, clinical image, individual biopsy volume or segmentation is bundled. A schematic microscopic field and a whole-intestine quantity can be viewed at the same time. They have different spatial support.
+
+## Dimensions and interpretation
+
+* [Table 4 of the histology study](https://pmc.ncbi.nlm.nih.gov/articles/PMC11818500/#ijms-26-01349-t004) reports, in **23 healthy adults**, a median villus height of **450 µm** (quartiles 425, 525) and crypt depth of **130 µm** (115, 150). Set a common origin where the villus meets the crypt. The two medians set independent vertical extents above and below this plane. These data are from a small young group, mean age 24.7 years. Neither the two medians nor two arbitrary slider positions describe one biopsy. The median of individual height/depth ratios in that group is 3.64. Dividing the medians gives 3.46, a different statistic.
+* [Duodenal micro-CT validation](https://doi.org/10.3389/fimmu.2022.945197) discusses section orientation and effective area. [A surface area review](https://doi.org/10.3109/00365521.2014.898326) distinguishes folds, villi and microvilli. One idealized villus does not determine the total area of the intestine. The brush border is represented as texture.
+* [Reunamo et al.](https://doi.org/10.1016/j.mvr.2025.104782) measured eight people including three non-celiac controls. Figure 4F plots average vessel diameters on the order of 10–13 µm. This gives a drawing scale only. The [author repository copy](https://trepo.tuni.fi/handle/10024/212289) states the underlying data are confidential. Branches, supply and drainage, lateral spacing, colour, vessel counts and tortuosity are illustrative.
+* [Human intestinal lacteals](https://doi.org/10.1007/s00428-002-0679-9) are central lymphatic channels. [Figure 2 of a staining study](https://doi.org/10.4081/ejh.2026.4564) shows the arrangement in rhesus macaque jejunum. This last source is a qualitative, cross-species comparison only. The human lacteal and surface area references were checked at abstract level.
+* The [small-intestinal glucose transport review](https://doi.org/10.1007/s00424-020-02439-5) supports a route through the apical brush border and basolateral membrane to blood. Glucose cues should not travel through the central lacteal. The scene does not resolve individual transporter kinetics or the transport of lipids.
+
+## Coupling to the world
+
+The [mass audit](../evidence/GLUCOSE_FLUX.md) has a single intestinal compartment per intake. Only total available carbohydrate in grams, whole-intestine uptake and the assumed fraction appearing in plasma are resolved. A signal cue can encode an increase in modeled uptake. Counting particles or measuring their speed cannot produce a local flux. Neither morphology nor the effect of changing the uptake coefficient is identified by a sensor trace. Evidence for a **regional** model would need spatially resolved measurements and independently timed intake and uptake data in the same study.
