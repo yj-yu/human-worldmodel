@@ -86,7 +86,7 @@
     const [x, , z] = view.eye;
     const bath = x > 1.9 && z > 0.78;
     if (!bath && x > 1.76) return null;
-    const [plane, cy, cz, r, s] = bath ? [4.8925, 1.661, 2.929, 0.447, 0.499] : [1.78, 1.6, 1.26, 0.354, 0.354];
+    const [plane, cy, cz, r, s] = bath ? [4.8925, 1.729, 2.929, 0.379, 0.499] : [1.78, 1.6, 1.26, 0.354, 0.354];
     if (x > plane - 0.08) return null;
     const corners = [
       [-1, -1],
@@ -243,6 +243,38 @@
         wake();
       };
       atlas.src = 'data:image/webp;base64,' + light.webp;
+    }
+    // Keep one tiny mipmapped texture for all six reflection probes.
+    // HomeWindows owns units 8–11. WebGL 2 guarantees 16 fragment units.
+    const specular = texture(12, false),
+      glossy = light.gloss;
+    const origins = new Float32Array(glossy.positions.flat());
+    const pitch = glossy.size + 2 * glossy.gutter;
+    let glossReady = false;
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.RGBA,
+      1,
+      1,
+      0,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      new Uint8Array([72, 77, 80, 255]),
+    );
+    gl.generateMipmap(gl.TEXTURE_2D);
+    if (spec.code === light.code) {
+      const image = new Image();
+      image.onload = () => {
+        if (!live || image.width !== pitch * glossy.positions.length || image.height !== pitch * 3) return;
+        gl.activeTexture(gl.TEXTURE12);
+        gl.bindTexture(gl.TEXTURE_2D, specular);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        glossReady = true;
+        wake();
+      };
+      image.src = 'data:image/webp;base64,' + light.gloss_webp;
     }
     // Six ambient cube faces stacked as consecutive z slabs. Clamping
     // inside a half texel prevents filtering across directions.
@@ -446,6 +478,7 @@
         width,
         height,
         ready,
+        glossReady,
         minute,
         climate,
         sky,
@@ -499,6 +532,11 @@
         const { u } = shape;
         gl.uniform1i(u.baked, 1);
         gl.uniform1i(u.uField, 7);
+        if (u.uGloss) {
+          gl.uniform1i(u.uGloss, 12);
+          gl.uniform3fv(u['uProbe[0]'], origins);
+          gl.uniform1f(u.uSpan, glossReady ? glossy.size / pitch : 0);
+        }
         if (u['uCapsule[0]']) gl.uniform4fv(u['uCapsule[0]'], occlusion);
         if (u['uDishes[0]']) gl.uniform4fv(u['uDishes[0]'], shades);
         gl.uniform3fv(u.uOrigin, origin);
@@ -578,6 +616,7 @@
         frames,
         shadows,
         probes,
+        glossy: glossReady ? glossy.positions.length : 0,
         uploads,
         reflections,
         triangles,

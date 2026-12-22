@@ -126,6 +126,7 @@
       bed: [M.furniture.bed, 0.91],
       desk: [M.furniture.work, 1.42],
       toilet: [M.furniture.toilet, 0.93],
+      basin: [M.furniture.basin, 1.29],
     };
     if (!plan) {
       // A control can be above the counters, so test only its mounted

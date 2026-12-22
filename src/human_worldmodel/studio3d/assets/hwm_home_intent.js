@@ -14,6 +14,7 @@
     void: 'toilet',
     rest: 'sofa',
     asleep: 'bed',
+    wash: 'basin',
   };
   const error = (reason) => {
     throw new RangeError(reason);
@@ -47,6 +48,8 @@
       kitchen: 'sink',
       bedroom: 'bed',
       bathroom: 'toilet',
+      washbasin: 'basin',
+      'bathroom sink': 'basin',
       'living room': 'sofa',
       자전거: 'bike',
     };
@@ -79,6 +82,29 @@
     if (!Number.isInteger(duration) || duration < 1 || duration > S.Dynamics.maxDuration('asleep'))
       error('sleepLength');
     return { id: 'bed', input: { kind: 'asleep', duration } };
+  }
+  // A separate visit makes washing schedulable on either side of any
+  // activity. A destination alone still opens the form on arrival.
+  function washing(raw) {
+    const s = S.ScenarioPrompt.normalize(raw)
+      .replace(/[.! ]+$/, '')
+      .replace(/^(?:먼저|다시)?\s*(?:(?:세면대|화장실|욕실)(?:에서|에\s*가서|로\s*가서))?\s*/, '')
+      .replace(/(?:\s+(?:in|at)\s+(?:the\s+)?(?:bathroom(?:\s+sink)?|washbasin|basin))$/, '');
+    if (!/손[^,]*씻|\bwash(?:ing)?\s+(?:(?:my|your|both|our)\s+)?hands\b/.test(s)) return null;
+    const match =
+      /^(?:(\d+(?:\.\d+)?)\s*분(?:간|\s*동안)?\s*)?손(?:을)?\s*(?:(\d+(?:\.\d+)?)\s*분(?:간|\s*동안)?\s*)?씻(?:기|자|고(?:\s*나서)?|은\s*후|을래|어(?:\s*줘)?|는다|다)$/.exec(
+        s,
+      );
+    const en =
+      /^wash(?:ing)?\s+(?:(?:my|your|both|our)\s+)?hands(?:\s+(?:for\s+)?(\d+(?:\.\d+)?)\s*(?:min|minutes?|mins))?$/.exec(
+        s,
+      );
+    if (!(match || en) || (match?.[1] && match[2])) error('washTime');
+    const spec = S.Dynamics.events.wash;
+    const duration = Number(match?.[1] ?? match?.[2] ?? en?.[1] ?? spec.duration);
+    if (!Number.isInteger(duration) || duration < 1 || duration > S.Dynamics.maxDuration('wash'))
+      error('washTime');
+    return { id: 'basin', input: { kind: 'wash', amount: spec.value, duration } };
   }
   function rest(raw) {
     const text = S.ScenarioPrompt.normalize(raw)
@@ -140,8 +166,9 @@
   function clauses(text) {
     const slices = text
       .replace(/자고\s*(?:일어나서|나서)\s*/gu, '자고 ')
+      .replace(/씻(?:고\s*나서|은\s*후)\s*/gu, '씻고 ')
       .split(
-        /(?<=먹고|마시고|한 다음|앉고|쉬고|자고(?!\s*싶어)|타고|휴식하고|작업하고|일하고)\s*|(?:\s*[,，;]\s*|\s*그리고\s*|\s+(?:and(?: then)?|then)\s+)/iu,
+        /(?<=먹고|마시고|씻고|보고|배뇨하고|쉬(?:를\s*)?하고|한 다음|앉고|쉬고|자고(?!\s*싶어)|타고|휴식하고|작업하고|일하고)\s*|(?:\s*[,，;]\s*|\s*그리고\s*|\s+(?:and(?: then)?|then)\s+)/iu,
       )
       .map((s) => s.trim())
       .filter(Boolean);
@@ -152,7 +179,7 @@
       phrases = [];
     }
     for (const s of slices) {
-      const pause = sleepVisit(s) || rest(s);
+      const pause = washing(s) || sleepVisit(s) || rest(s);
       if (pause) {
         flush();
         parts.push({ pause });
@@ -165,7 +192,7 @@
     // "Go to" opens the controls without inferring that someone eats, works
     // under stress or voids just by visiting the room.
     const m =
-      /(?:^|\s+|[,，])(냉장고(?:를)?\s*(?:문\s*)?(?:열기|열어(?:\s*줘)?)|open\s+(?:the\s+)?(?:fridge|refrigerator)|(?:주방|부엌|식탁|냉장고|침실|침대|소파|거실|화장실|욕실|책상|실내 자전거|싱크대|커피 머신)\s*(?:으로|로|에)?\s*(?:가자|이동|가\s*줘|가기|가)|(?:go|move|walk)\s+to\s+(?:the\s+)?[a-z ]+)[.?! ]*$/iu.exec(
+      /(?:^|\s+|[,，])(냉장고(?:를)?\s*(?:문\s*)?(?:열기|열어(?:\s*줘)?)|open\s+(?:the\s+)?(?:fridge|refrigerator)|(?:주방|부엌|식탁|냉장고|침실|침대|소파|거실|화장실|욕실|세면대|책상|실내 자전거|싱크대|커피 머신)\s*(?:으로|로|에)?\s*(?:가자|이동|가\s*줘|가기|가)|(?:go|move|walk)\s+to\s+(?:the\s+)?[a-z ]+)[.?! ]*$/iu.exec(
         text,
       );
     if (!m || !m.index) return null;

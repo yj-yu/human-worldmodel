@@ -156,7 +156,7 @@
       const start = e.at + at;
       if (e.kind === 'meal')
         return { kind: 'meal', start, carb: grams(e.amount), fat: grams(e.fat), protein: grams(e.protein) };
-      const kind = e.kind === 'ergometer' ? 'cycle' : e.kind === 'lift' ? 'strength' : e.kind;
+      const kind = e.kind === 'ergometer' ? 'cycle' : e.kind === 'lift' ? 'strength' : e.kind === 'wash' ? 'other' : e.kind;
       check(motion.includes(kind) && kind !== 'sleep', 'kind');
       return { kind, start, duration: e.duration };
     });

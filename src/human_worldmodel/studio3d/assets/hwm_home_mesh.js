@@ -30,6 +30,9 @@
     hair: 22,
     iris: 23,
     face: 24,
+    chrome: 25,
+    jet: 26,
+    foam: 27,
   });
   const sub = (a, b) => a.map((v, i) => v - b[i]);
   const scale = (a, k) => a.map((v) => v * k);

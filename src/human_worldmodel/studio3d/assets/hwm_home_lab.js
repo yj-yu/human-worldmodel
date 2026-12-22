@@ -113,6 +113,10 @@
     }
     function error(e) {
       const messages = {
+        washTime: t(
+          '손 씻기는 준비와 마무리를 포함해 1~5분으로 입력해 주세요.',
+          'Use 1–5 whole minutes for hand washing, including setup and finishing.',
+        ),
         sleepLength: t('잠자는 시간은 1~720분으로 입력하세요.', 'Choose a sleep interval of 1–720 whole minutes.'),
         plateLimit: t('한 끼에 여덟 가지까지 담을 수 있습니다.', 'Choose up to eight foods per meal.'),
         plateEmpty: t('먼저 음식을 고르세요.', 'Select at least one food.'),
@@ -537,6 +541,7 @@
         return { kind, ...S.Foods.meal(draft.foods.entries(), number('minutes')) };
       }
       if (kind === 'rest' || kind === 'asleep') return { kind, duration: number('minutes') };
+      if (kind === 'wash') return { kind, amount: S.Dynamics.events.wash.value, duration: number('minutes') };
       const data = { kind, amount: number('amount') };
       if (kind !== 'void') data.duration = number('minutes');
       if (kind === 'ergometer') data.rpm = number('rpm');

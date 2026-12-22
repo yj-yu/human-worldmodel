@@ -17,6 +17,7 @@
     asleep: 'pressure',
     walk: 'hr',
     void: 'bladder',
+    wash: 'energy',
   };
   const keys = ['hr', 'glucose', 'gut', 'bladder'];
   const place = (id, t) => t(...M.stations[id][2]);
@@ -28,6 +29,7 @@
     bed: 'sleep',
     desk: 'stress',
     toilet: 'void',
+    basin: 'wash',
     sink: 'water',
     bike: 'cycle',
   };
@@ -174,26 +176,22 @@
     const a = d.run.data[k].slice(Math.max(0, d.at - 60), d.at + 1);
     const lo = Math.min(...a),
       hi = Math.max(...a),
-      minSpan = k === 'pressure' ? 3 : k === 'hr' ? 5 : k === 'glucose' ? 8 : 20;
+      minSpan = k === 'energy' ? 2 : k === 'pressure' ? 3 : k === 'hr' ? 5 : k === 'glucose' ? 8 : 20;
     const y = (v) => 13 - ((v - (hi + lo) / 2) * 21) / Math.max(minSpan, hi - lo);
     const line = Array.from(a, (v, i) => 'L' + (60 - a.length + 1 + i) + ' ' + y(v).toFixed(2)).join('');
     return `<svg class="hm-trace" viewBox="0 0 62 26" aria-hidden="true"><path d="M0 ${y(a[0])}${line}" stroke-width="1.55" stroke="currentColor" fill="none"/><circle cx="60" cy="${y(a.at(-1))}" r="2" fill="currentColor"/></svg>`;
   }
   function vitals(d, { t, name }) {
-    const sleep = (d.visit || d.log.at(-1))?.action?.kind === 'asleep';
-    const effort = (d.visit || d.log.at(-1))?.action?.kind === 'ergometer';
-    const readings = sleep
-      ? ['hr', 'glucose', 'pressure', 'bladder']
-      : effort
-        ? ['hr', 'glucose', 'sweat', 'bladder']
-        : keys;
+    const kind = (d.visit || d.log.at(-1))?.action?.kind;
+    const alternate = { asleep: 'pressure', ergometer: 'sweat', wash: 'energy' }[kind];
+    const readings = alternate ? ['hr', 'glucose', alternate, 'bladder'] : keys;
     return readings
       .map(
         (
           k,
           i,
-        ) => `<div data-signal="${k}">${icon(k === 'pressure' ? 'sleep' : k === 'sweat' ? 'water' : ['pulse', 'glucose', 'stomach', 'void'][i], 17)}
- <span>${k === 'gut' ? t('위장 탄수화물', 'Gut carbs') : k === 'bladder' ? t('방광', 'Bladder') : name(k)}</span><b>${V.value(k, H.value(d, k))}</b><small>${V.unit(k)}</small>${spark(d, k)}</div>`,
+        ) => `<div data-signal="${k}">${icon(k === 'energy' ? 'wash' : k === 'pressure' ? 'sleep' : k === 'sweat' ? 'water' : ['pulse', 'glucose', 'stomach', 'void'][i], 17)}
+ <span>${k === 'gut' ? t('위장 탄수화물', 'Gut carbs') : k === 'bladder' ? t('방광', 'Bladder') : name(k)}</span><b>${V.value(k, H.value(d, k), k === 'energy' ? 1 : undefined)}</b><small>${V.unit(k)}</small>${spark(d, k)}</div>`,
       )
       .join('');
   }
@@ -267,6 +265,12 @@
         minutes(30, S.Dynamics.maxDuration('asleep')) +
         `<div class="hm-short">${[20, 90, 360, 480].map((n) => btn('min-' + n, n >= 360 ? n / 60 + t('시간', ' h') : n + t('분', ' min'))).join('')}</div>
       <p>${t('지정한 시간 동안 잠든 것으로 가정해 수면 압력을 낮춥니다. 수면 단계는 추정하지 않으며 다른 수치는 휴식으로 계산합니다.', 'Assumes sleep for the full interval. Sleep pressure falls, other signals follow rest. No sleep stages are predicted.')}</p>`;
+    } else if (kind === 'wash') {
+      label = t('손 씻기', 'Wash hands');
+      content =
+        minutes(1, S.Dynamics.maxDuration('wash')) +
+        `<div class="hm-short">${[1, 2, 3, 5].map((n) => btn('min-' + n, n + t('분', ' min'))).join('')}</div>
+        <p>${t('19~59세의 세면 활동을 기준으로 2.0 MET를 가정합니다. 준비와 마무리까지 포함한 시간입니다. 마신 물이나 걸음 수는 늘지 않습니다.', 'Assumes 2.0 MET for grooming, ages 19–59, including setup and finishing time. No water intake or steps are added.')}</p>`;
     } else if (kind === 'void') {
       label = t('소변 보기', 'Void');
       content =

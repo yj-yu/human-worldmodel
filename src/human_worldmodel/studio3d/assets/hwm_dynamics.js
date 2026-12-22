@@ -115,6 +115,9 @@
     cycle: { ...range(8, 38, 18, 'km/h', 0.1), duration: 40, exercise: true },
     ergometer: { ...range(50, 200, 100, 'W'), duration: 20, exercise: true },
     lift: { ...range(3, 8, 5, 'MET', 0.1), duration: 30, exercise: true },
+    // 2024 Adult Compendium 13040, a grouped 19–59 y grooming estimate.
+    // Route through the existing demand model, with no intake or new steps.
+    wash: { ...range(2, 2, 2, 'MET'), duration: 1, exercise: true },
     water: range(10, 1500, 300, 'mL'),
     coffee: range(1, 300, 100, 'mg'),
     sleep: range(0, 12, 8, 'h', 0.1),
@@ -157,13 +160,15 @@
   const metricNames = Object.keys(metrics);
   const maxEvents = 16;
   const maxDuration = (kind) =>
-    kind === 'asleep'
-      ? 720
-      : kind === 'heat' || kind === 'stress' || kind === 'wind'
-        ? 480
-        : kind === 'water'
-          ? 240
-          : 180;
+    kind === 'wash'
+      ? 5
+      : kind === 'asleep'
+        ? 720
+        : kind === 'heat' || kind === 'stress' || kind === 'wind'
+          ? 480
+          : kind === 'water'
+            ? 240
+            : 180;
   function fromPayload(payload) {
     const p = payload?.world_state?.scales?.physiology;
     const fields = {
@@ -566,7 +571,7 @@
     const speed = (amount * 1000) / 60;
     if (kind === 'walk') return 3.5 + (0.1 + (1.8 * grade) / 100) * speed;
     if (kind === 'run') return 3.5 + (0.2 + (0.9 * grade) / 100) * speed;
-    if (kind === 'lift') return 3.5 * amount;
+    if (kind === 'lift' || kind === 'wash') return 3.5 * amount;
     if (kind === 'cycle') {
       const anchors = [
         [8, 3.5],
@@ -1362,11 +1367,11 @@
         sweating += (positive(goal + 10 * (secretion - end)) / 60) * (v.sweat ?? 1);
         secretion = end;
       } else {
-        // The original activity term mirrors plugins/respiratory_renal.py.
-        sweating +=
-          (1000 / 60) *
-          (v.sweat ?? 1) *
-          ((effort ? 0.4 + 0.9 * effort.intensity : 0) + warmth * (0.24 + 0.42 * target));
+        // The sport term mirrors plugins/respiratory_renal.py. Its 0.4 L/h
+        // floor is inappropriate for brief grooming. Keep the environmental
+        // response here and the full heat budget in thermal mode.
+        const sport = effort && effort.kind !== 'wash' ? 0.4 + 0.9 * effort.intensity : 0;
+        sweating += (1000 / 60) * (v.sweat ?? 1) * (sport + warmth * (0.24 + 0.42 * target));
       }
       const drive =
         (v.reactivity ?? 1) *

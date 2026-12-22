@@ -13,6 +13,7 @@
     water: 'bladder',
     coffee: 'caffeine',
     asleep: 'pressure',
+    wash: 'energy',
     stress: 'hr',
     void: 'bladder',
   };
@@ -289,7 +290,7 @@
           )
         : result.sensor.reason === 'time'
           ? t('선택한 행동이 포함된 5분 구간이 없습니다.', 'No complete five-minute bin covers this action.')
-          : t('이 행동은 센서 모델의 입력 항목에 없습니다.', 'The sensor model has no input for this action.');
+          : t('이 행동 전용 센서 입력은 없습니다.', 'No sensor input specific to this action.');
     return `<details class="hm-assumptions"><summary>${t('계산 조건과 한계', 'Assumptions and limits')}</summary>
        <p>${t('걷는 거리를 뺀 두 일정입니다. 나머지 행동과 실내 설정은 같고, 일정이 끝난 뒤에는 둘 다 쉽니다. 배뇨는 해당 분이 시작될 때 반영합니다.', 'Both skip travel, keep all other actions and room settings and rest after the route. Voids take effect at the start of their minute.')}</p>
        <p>${explain} ${t('과거 기록이 없는 구간은 가상 성인의 기준값을 사용합니다.', 'Baseline values fill the time before the simulation.')}</p>
@@ -413,11 +414,13 @@
       const delay =
         result.kind === 'void'
           ? 0
-          : result.kind === 'meal'
-            ? item.minutes + 60
-            : result.kind === 'ergometer' || result.kind === 'stress'
-              ? Math.max(0, item.minutes - 1)
-              : 60;
+          : result.kind === 'wash'
+            ? item.minutes
+            : result.kind === 'meal'
+              ? item.minutes + 60
+              : result.kind === 'ergometer' || result.kind === 'stress'
+                ? Math.max(0, item.minutes - 1)
+                : 60;
       metric(Number.isFinite(saved?.at) ? saved.at : item.at + delay);
     }
     box.addEventListener('toggle', () => {

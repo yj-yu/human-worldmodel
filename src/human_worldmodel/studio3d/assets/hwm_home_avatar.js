@@ -95,12 +95,13 @@
     const s = (28 + Math.log1p(Math.exp(2 * (r - 28))) / 2) / r;
     return [s * x, s * y, z];
   }
-  function fingers(m, k, cycle) {
+  function fingers(m, k, cycle, wash) {
     const T = S.HomeMesh.Mat;
     const tube = (points, n = 10, l = 13) =>
       sweep(
         m,
-        points.map(([x, ...p]) => [x * k, ...p]),
+        // Fold the thumb against the side of the index finger for palm contact.
+        points.map(([x, ...p]) => [(wash ? Math.max(x, -9) : x) * k, ...p]),
         [0, 0, 1],
         skin,
         T.skin,
@@ -185,7 +186,7 @@
       } else {
         const len = [79, 85, 80, 65][j],
           base = [-78, -82, -80, -75][j];
-        const curve = 1 + j * 0.22;
+        const curve = wash ? 0.681 : 1 + j * 0.22;
         const joint = (part, x, size) => [
           x * curve,
           base - len * part,
@@ -222,8 +223,10 @@
     }
   }
   function hand(m, wrist, k, mode = 'free', swing = 0) {
-    const place = () =>
-      stamp(m, 'hand' + k + (mode === 'bar' ? 'bar' : 'free'), (s) => fingers(s, k, mode === 'bar'));
+    const bar = mode === 'bar',
+      wash = mode === 'wash';
+    const place = () => stamp(m, 'hand' + k + (bar || wash ? mode : 'free'), (s) => fingers(s, k, bar, wash));
+    if (wash) return m.group(...wrist, 0, place, 0, swing);
     if (mode === 'bar')
       m.group(
         ...wrist,

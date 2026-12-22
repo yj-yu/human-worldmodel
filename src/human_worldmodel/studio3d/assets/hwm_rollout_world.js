@@ -66,6 +66,7 @@
     ergometer: 'cycle',
     cycle: 'cycle',
     lift: 'strength',
+    wash: 'other',
     sleep: 'sleep',
     asleep: 'sleep',
   };

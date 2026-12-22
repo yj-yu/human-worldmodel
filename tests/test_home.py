@@ -204,7 +204,7 @@ def test_routes_are_built_from_actions_across_languages_and_clocks():
 
 def test_camera_motion_and_picking_obey_walls_at_low_and_high_framerates():
     run("""
-    for(const key of ['math','home_mesh','home_player','home_render','home_kitchen','home_avatar','home_actor'])require('./hwm_'+key);
+    for(const key of ['math','home_mesh','home_player','home_render','home_kitchen','home_avatar','home_wash','home_actor'])require('./hwm_'+key);
     const {HomePlayer:P,HomeRender:R,HomeActor:A}=HWMStudio;
     const player=P.initial();
     assert.equal(M.nearest(player.p,player.yaw),null);
@@ -249,6 +249,11 @@ def test_baked_irradiance_layout_and_geometry_are_reproducible():
     const bytes=Buffer.from(L.webp,'base64');
     assert.equal(bytes.toString('ascii',8,12),'WEBP');
     assert(bytes.length<400000);
+    const glossy=Buffer.from(L.gloss_webp,'base64');
+    assert.equal(glossy.toString('ascii',8,12),'WEBP');
+    assert(glossy.length>10000&&glossy.length<140000);
+    assert.equal(L.gloss.positions.length,6);
+    assert(L.gloss.gutter>=8&&(L.gloss.size+2*L.gloss.gutter)%8===0);
     const volume=Buffer.from(L.volume,"base64");
     const [nx,ny,nz]=L.grid.size;
     const n=nx*ny*nz;
@@ -290,7 +295,7 @@ def test_plane_reflection_foot_contact_and_only_elapsed_readings_on_screens():
     run("""
     for(const k of ['math','home_mesh','home_player','home_render','home_kitchen','home_avatar','home_actor','home_screen'])require('./hwm_'+k);
     const {HomeRender:R,HomeActor:A,HomeScreen:B,Math:{Vec3}}=HWMStudio;
-    for(const [x,eye,y,z] of [[1.78,[.31,1.28],1.6,1.26],[4.8925,[3.69,2.925],1.661,2.929]]){
+    for(const [x,eye,y,z] of [[1.78,[.31,1.28],1.6,1.26],[4.8925,[3.69,2.925],1.729,2.929]]){
       const view=R.camera(960,660,{p:eye,yaw:Math.PI/2,pitch:.01});
       assert.equal(R.mirrorPlane(view,960,660),x);
       const reflected=R.reflectView(view,x);
@@ -1443,7 +1448,7 @@ def test_room_sound_follows_foot_contacts_and_the_listener_without_touching_the_
     }
     assert(measure('wood').energy>measure('rug').energy);
     assert(measure('tile').detail>measure('wood').detail);
-    for(const k of ['key','latch','plate','rain','air'])assert(measure(k).energy>0);
+    for(const k of ['key','latch','plate','rain','air','tap'])assert(measure(k).energy>0);
     assert.notDeepEqual(measure('rain',131),measure('rain',19));
     assert.deepEqual(A.wave('air'),A.wave('air'));
     """)
@@ -1661,5 +1666,140 @@ def test_home_command_advances_awake_time_in_old_climate_and_preserves_the_day()
       assert.equal(withHistory.setup.day.events[0].awake,120);
       assert.equal(A.dump(past),before);
     })().catch(e=>{console.error(e);process.exitCode=1});
+    """
+    )
+
+
+def test_home_hand_washing_separates_demand_from_drinking_and_movement():
+    run(
+        COMPARE
+        + """
+    const day=H.initial({person});
+    const wash={id:'basin',input:{kind:'wash',amount:2,duration:3}};
+    const both=C.compare(day,[wash,rest(4),voidNow]);
+    assert.equal(D.demand(wash.input,day.person.mass),7);
+    assert.equal(both.sensor.reason,'kind');
+    assert.deepEqual(C.series(both,'cgm'),[]);
+    const pair=C.series(both,'energy')[3];
+    assert(pair.a>0&&pair.b===0&&pair.at===3);
+    const next=use(day,wash);
+    assert.equal(H.value(next,'steps'),0);
+    assert.equal(next.metres,day.metres);
+    assert.deepEqual(next.events,[{at:0,...wash.input}]);
+    assert.equal(H.value(next,'energy'),pair.a);
+    assert(H.value(next,'hr')>day.person.hr);
+    assert(H.value(next,'oxygen')>3.5&&H.value(next,'oxygen')<=7);
+    assert(H.value(next,'water')<=0);
+    assert.equal(H.value(next,'retained'),0);
+    for(const thermal of [false,true]) {
+      const cool=H.sweatModel(day,thermal);
+      const hot=H.climate(cool,32,65,1);
+      assert.equal(H.value(use(cool,wash),'sweat'),0);
+      const warm=use(hot,wash);
+      assert(H.value(warm,'sweat')>0);
+      assert.equal(H.value(warm,'retained'),-H.value(warm,'sweat'));
+    }
+    const partial=H.until(day,next.log[0],2);
+    const through=H.through(next,0);
+    assert.deepEqual(through.events,next.events);
+    assert.equal(partial.at,2);
+    for (const k of ['hr','oxygen','steps','energy','bladder']){
+        assert.equal(H.value(partial,k),H.value(next,k,2));
+        assert.equal(H.value(through,k),H.value(next,k));
+    }
+    const reset=H.initial({person,events:next.events,at:2});
+    assert.deepEqual(reset.events,partial.events);
+    for(const duration of [0,1.1,6])assert.throws(()=>place(day,'basin',{kind:'wash',duration}));
+    assert.throws(()=>place(day,'basin',{kind:'wash',amount:6}));
+    assert.throws(()=>place(day,'sink',{kind:'wash'}),/location/);
+    assert.throws(()=>place(day,'basin',{kind:'water'}),/location/);
+    assert.throws(()=>D.check([...next.events,D.makeEvent('walk',2)]));
+    assert.throws(()=>D.check([...next.events,D.makeEvent('asleep',1)]));
+    """
+    )
+
+
+def test_home_hand_washing_chains_in_both_languages_and_validates_saved_visits():
+    run(
+        HOME_COMMANDS
+        + """
+    (async()=>{
+      const original=A.dump(record);
+      assert.deepEqual(await read('세면대로 가기'),{id:'basin'});
+      assert.deepEqual(await read('go to the bathroom sink'),{id:'basin'});
+      const morning=await read('손을 2분간 씻고 김밥 한 줄 먹고 한 시간 뒤 소변 보고 다시 손 씻기');
+      assert.deepEqual(morning.jobs.map(j=>j.id),['basin','table','sofa','toilet','basin']);
+      assert.deepEqual(morning.jobs.map(j=>j.input.duration),[2,10,60,undefined,1]);
+      const later=await read('비 오는 저녁 7시, 손 씻고 냉장고 열어 줘');
+      assert.equal(later.setup.sky,'rain');
+      assert.equal(later.setup.day.start,19*60);
+      assert.deepEqual(later.jobs.map(j=>j.id),['basin','fridge']);
+      const wash=(await read('Wash my hands for two minutes then drink a glass of water')).jobs;
+      assert.deepEqual(wash[0],morning.jobs[0]);
+      assert.deepEqual(wash[1].id,'sink');
+      for(const command of ['20초 손 씻기','wash hands for 6 minutes','손을 2.5분 씻고 물 마시기',
+          '손을 0분간 씻고 침실로 가기','1분 손을 5분 씻고 화장실로 가기']){
+        await assert.rejects(()=>read(command),/washTime/);
+      }
+      assert.equal(A.dump(record),original);
+      const day=morning.jobs.reduce((d,j)=>place(d,j.id,j.input),record.day);
+      assert.equal(day.at,74);
+      assert.equal(day.run.samples[0].at,72);
+      const file=A.dump({...record,day});
+      assert.deepEqual(A.load(file).day.events,day.events);
+      const altered=JSON.parse(file);
+      altered.visits[0][4].amount=10;
+      assert.throws(()=>A.load(JSON.stringify(altered)));
+    })().catch(err=>{console.error(err);process.exit(1)});
+    """
+    )
+
+
+def test_home_sink_poses_keep_both_arms_above_the_bowl_and_under_the_spout():
+    run(
+        """
+    for (const m of ['home_mesh','home_room','home_kitchen','home_avatar','home_wash','home_actor'])
+      require('./hwm_'+m);
+    const {HomeWash:W,HomeActor:A,HomeMesh:{Mat:T}}=HWMStudio;
+    const p=at('basin'),occlusion=new Float32Array(12*8);
+    const build=(phase,plan=false)=>A.build({p,phase:0,heading:0,walking:false,
+        action:{id:'basin',kind:'wash',phase},plan,occlusion});
+    const nozzle=[4.719,1.132,2.952];
+    const spout=HWMStudio.HomeRoom.build().filter(g=>g.m===T.chrome&&g.points[0]>4.68);
+    assert(spout.some(({points:pts})=>Math.hypot(...nozzle.map((x,j)=>pts[j]-x))<.001));
+    assert.equal(W.wet(0),1);
+    assert.equal(W.wet(.32),0);
+    assert.equal(W.wet(.71),1);
+    assert.equal(W.wet(1),0);
+    const poseSample=()=>W.pose(.38).hands.map(h=>h.point(.013,.029,.017));
+    assert.deepEqual(poseSample(),poseSample());
+    for(let i=0;i<=45;i++){
+      const phase=i/45,pose=W.pose(phase);
+      const pieces=build(phase);
+      assert.equal(pieces.filter(g=>g.m===T.nail).length,8);
+      assert.equal(pieces.some(g=>g.m===T.foam),pose.foam>.003);
+      for(const [idx,h] of pose.hands.entries()){
+        const q=occlusion.slice(8*(8+idx),8*(9+idx));
+        const elbow=[q[2]-p[1],q[1],p[0]-q[0]];
+        for(const [joint,length] of [[h.shoulder,.28],[h.wrist,.261]]){
+          assert(Math.abs(Math.hypot(...joint.map((v,j)=>v-elbow[j]))-length)<1e-6);
+        }
+      }
+      for(const {points:s,m} of pieces){
+        assert(s.every(Number.isFinite));
+        if(![T.skin,T.linen,T.nail].includes(m))continue;
+        for(let j=0;j<s.length;j+=6){
+          const x=s[j+2]-p[1],y=s[j+1],z=p[0]-s[j];
+          const r=Math.hypot((x+.009)/1.29,z+.519);
+          if(r<.222)assert(y>(r<.198?W.height(x,z):1.056)+.002);
+          if(Math.hypot(s[j]-nozzle[0],x)<.022)assert(y<nozzle[1]-.002);
+        }
+      }
+      const hands=occlusion.slice(32,48);
+      if(i%15===0){
+         build(phase,true);
+         assert.deepEqual(occlusion.slice(32,48),hands);
+      }
+    }
     """
     )

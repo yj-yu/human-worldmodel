@@ -477,7 +477,7 @@
           ? t('비울 비율', 'fraction emptied')
           : kind === 'ergometer'
             ? t('출력', 'power')
-            : D.events[kind]?.exercise && kind !== 'lift'
+            : D.events[kind]?.exercise && !['lift', 'wash'].includes(kind)
               ? t('속도', 'speed')
               : t('강도', 'intensity'),
       portion: t('섭취량', 'amount'),
@@ -608,7 +608,7 @@
         : e.kind === 'ergometer'
           ? t('기계 출력', 'Mechanical power')
           : spec.exercise
-            ? e.kind === 'lift'
+            ? ['lift', 'wash'].includes(e.kind)
               ? t('강도', 'Effort')
               : t('속도', 'Speed')
             : e.kind === 'void'
@@ -617,7 +617,7 @@
     return `<div class="w-fields">
       ${e.kind === 'sleep' ? '' : `<label class="w-row">${t('시작 시각', 'Start time')} <span id="w-next-day">${start + e.at >= 1440 ? t('다음 날', 'Next day') : ''}</span><input type="time" id="w-event-clock" value="${clock(start + e.at)}" required></label>`}
       ${e.kind === 'meal' && !e.drinkRate ? recipe(e, l) : ''}
-      ${e.kind === 'asleep' ? '<small>' + t('입력한 시간 동안 잠든 것으로 가정합니다. 수면 압력에 반영됩니다.', 'Assumes sleep throughout the interval and updates sleep pressure.') + '</small>' : rangeInput('amount', amountLabel, spec, Number(e.amount.toFixed(3)), eUnit(e.kind))}
+      ${e.kind === 'wash' ? '<small>' + t('손 씻기 등 세면 활동의 표준 강도 2.0 MET를 가정합니다. 19~59세 활동 자료의 분류값입니다.', 'Assumes 2.0 MET, the reference value for grooming including hand washing, ages 19–59.') + '</small>' : e.kind === 'asleep' ? '<small>' + t('입력한 시간 동안 잠든 것으로 가정합니다. 수면 압력에 반영됩니다.', 'Assumes sleep throughout the interval and updates sleep pressure.') + '</small>' : rangeInput('amount', amountLabel, spec, Number(e.amount.toFixed(3)), eUnit(e.kind))}
       ${e.kind === 'sleep' ? rangeInput('awake', t('시작 전 깨어 있던 시간', 'Awake before start'), { min: 0, max: 1439, step: 1 }, e.awake ?? 0, t('분', 'min')) : ''}
       ${e.kind === 'sleep' ? btn('sleep-log', t('지난 수면 기록', 'Past nights'), icon('sleep', 14) + t('여러 날 수면 편집', 'Edit more nights') + icon('more', 14), 'w-log-edit') : ''}
       ${'grade' in e ? rangeInput('grade', t('오르막 경사', 'Uphill grade'), D.grade, Number(e.grade.toFixed(2))) : ''}

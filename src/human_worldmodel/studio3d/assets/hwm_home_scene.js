@@ -388,7 +388,7 @@
           const pose = S.HomeActor.seat(scene.action.id, scene.action.kind);
           if (pose) {
             const w = Math.min(1, Math.sin(Math.PI * preview.fraction) * 2.3);
-            const s = preview.review || preview.cfg.hold ? 1 : w * w * (3 - 2 * w);
+            const s = preview.review || preview.cfg.hold || preview.cfg.kind === 'wash' ? 1 : w * w * (3 - 2 * w);
             scene.p = scene.p.map((x, i) => x + s * (pose.p[i] - x));
             scene.height = 1.54 + s * (pose.height - 1.54);
             const angle = pose.yaw - scene.yaw;
@@ -414,11 +414,13 @@
         scope.dataset.windows = String(info.windows);
         scope.dataset.outside = scene.sky;
         scope.dataset.lit = String(info.ready);
+        scope.dataset.gloss = String(info.glossy);
         scope.dataset.shadows = String(info.shadows);
       }
       if (callbacks.sound.level && !preview?.review) {
         const yaw = flat || scene.plan ? 0 : Math.atan2(view.vp[8], view.vp[0]);
-        callbacks.sound.listen({ p: scene.p, yaw, sky: scene.sky, air: scene.air });
+        const tap = scene.action?.kind === 'wash' && !preview.paused ? S.HomeWash.wet(scene.action.phase) : 0;
+        callbacks.sound.listen({ p: scene.p, yaw, sky: scene.sky, air: scene.air, tap });
       }
       if (moving || onMove() || preview || view.settling) clearHint();
       updateLabels(w, h);
@@ -559,13 +561,15 @@
       neutral();
       const review = finish === null;
       const seconds =
-        cfg.kind === 'asleep'
-          ? 4.6
-          : cfg.kind === 'ergometer'
-            ? 2.8
-            : cfg.kind === 'rest'
-              ? 2
-              : 2.8 * Math.min(4, cfg.foods?.length || 1);
+        cfg.kind === 'wash'
+          ? S.HomeWash.seconds
+          : cfg.kind === 'asleep'
+            ? 4.6
+            : cfg.kind === 'ergometer'
+              ? 2.8
+              : cfg.kind === 'rest'
+                ? 2
+                : 2.8 * Math.min(4, cfg.foods?.length || 1);
       const { follow, heading } = player;
       preview = {
         cfg,

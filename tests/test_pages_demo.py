@@ -9150,7 +9150,7 @@ def test_webgl_apartment_orbit_uses_the_same_player_and_stops_moving_offline(
     )
     page.goto(base + "#world/home", wait_until="domcontentloaded")
     page.wait_for_selector("#opening", state="hidden")
-    page.wait_for_selector("#hm-root[data-lit=true][data-shadows=true]")
+    page.wait_for_selector('#hm-root[data-lit=true][data-shadows=true][data-gloss="6"]')
     page.context.set_offline(True)
 
     def view(mode):
@@ -10204,3 +10204,64 @@ def test_home_room_prompt_previews_chained_changes_then_undoes_them(staged_page)
     page.press("#hm-input", "Enter")
     page.wait_for_selector("#hm-air-panel[open]")
     assert page.input_value("#hm-temp") == "26"
+
+
+def test_home_wash_visit_is_timed_and_keeps_tap_water_out_of_the_body(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 360, "height": 760})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors = []
+    page.on("pageerror", errors.append)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    page.fill("#hm-input", "세면대로 가기")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector("#hm-use[data-kind=wash]")
+    assert page.input_value("#hm-minutes") == "1"
+    assert "2.0 MET" in page.inner_text("#hm-use")
+    press("min-3")
+    page.click("#hm-compare>summary")
+    page.wait_for_selector("#hm-signal")
+    assert page.input_value("#hm-signal") == "energy"
+    assert page.input_value("#hm-probe") == "3"
+    assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth")
+    page.check("#hm-manual")
+    page.click("#hm-use button[type=submit]")
+    page.wait_for_selector('#hm-root[data-paused=true][data-shown="0"]')
+    press("later")
+    page.wait_for_selector('#hm-root[data-paused=true][data-shown="1"]')
+    energy = "#hm-vitals [data-signal=energy]"
+    assert "0.5" in page.inner_text(energy)
+    press("until")
+    page.wait_for_selector(
+        '#hm-root[data-actions="1"][data-minute="1"][data-busy=false]'
+    )
+    press("journal")
+    with page.expect_download() as saved:
+        press("checkpoint")
+    visits = json.loads(saved.value.path().read_text())["visits"]
+    assert len(visits) == 1
+    assert visits[0][0] == "basin"
+    assert visits[0][-1] == {"kind": "wash", "amount": 2, "duration": 1, "at": 0}
+    press("back")
+    press("body")
+    press("apply")
+    page.wait_for_selector("#hm-root", state="detached")
+    page.set_viewport_size({"width": 1380, "height": 880})
+    page.locator("[data-w=edit-0]").click()
+    assert "손 씻기" in page.inner_text("[data-w=edit-0]")
+    assert page.locator(".w-fields #w-val-amount").count() == 0
+    assert page.get_attribute("#w-val-duration", "max") == "5"
+    page.fill("#w-val-duration", "4")
+    page.wait_for_function(
+        "document.querySelector('[data-w=edit-0]').innerText.includes('4분')"
+    )
+    assert not errors

@@ -49,10 +49,11 @@
   function wave(kind, seed = 11) {
     const rnd = noise(seed),
       rain = kind === 'rain',
+      tap = kind === 'tap',
       air = kind === 'air';
-    const duration = rain ? 8.137 : air ? 5.373 : kind === 'plate' ? 0.61 : 0.45;
+    const duration = tap ? 2.327 : rain ? 8.137 : air ? 5.373 : kind === 'plate' ? 0.61 : 0.45;
     const data = new Float32Array(Math.ceil(duration * rate));
-    if (rain || air) {
+    if (rain || air || tap) {
       // Low-passed rushing noise for the room and many independent,
       // gently ringing impacts outside. Wrap the tails across loop seams.
       let bass = 0,
@@ -63,7 +64,25 @@
         bass += 0.023 * (v - bass);
         middle += 0.14 * (v - middle);
         treble += 0.69 * (v - treble);
-        if (i >= 0) data[i] = air ? 0.44 * middle + 0.43 * bass : 0.14 * treble + 0.45 * middle + 0.33 * bass;
+        if (i >= 0)
+          data[i] = tap
+            ? 0.295 * (treble - middle) + 0.222 * middle + 0.208 * bass
+            : air
+              ? 0.44 * middle + 0.43 * bass
+              : 0.14 * treble + 0.45 * middle + 0.33 * bass;
+      }
+      if (tap) {
+        // Aerated jet, with short rising bubble tones at the basin.
+        for (let j = 0; j < 1230; j++) {
+          const first = Math.floor((rnd() + 1) * 0.5 * data.length);
+          const hz = ((1530 + 1040 * rnd()) * tau) / rate;
+          const level = 0.203 * (0.53 + 0.47 * rnd());
+          const fall = 1 / ((0.0036 + 0.0022 * rnd()) * rate);
+          for (let i = 0; i < 467; i++) {
+            const a = level * Math.exp(-i * fall) * Math.min(1, i / 18);
+            data[(first + i) % data.length] += a * Math.sin(hz * i * (1 + 0.00082 * i));
+          }
+        }
       }
       if (rain)
         for (let j = 0; j < 3520; j++) {
@@ -139,6 +158,7 @@
       level = 0,
       master,
       wind,
+      stream,
       drops;
     const buffers = new Map(),
       active = new Set();
@@ -157,7 +177,7 @@
       master.gain.value = 0;
       old.close().catch(() => {});
       buffers.clear();
-      wind = drops = master = null;
+      wind = drops = stream = master = null;
     }
     function fail(current) {
       if (signal.aborted || current !== ctx) return;
@@ -213,9 +233,16 @@
       clip.pan = pan;
       return clip;
     }
-    function listen({ p, yaw, sky, air }) {
+    function listen({ p, yaw, sky, air, tap = 0 }) {
       if (!ctx) return;
       const near = ear(p, yaw);
+      // The same opening envelope drives the jet radius and sound.
+      if (tap > 0 || stream) {
+        const dx = 4.719 - p[0],
+          dz = 2.952 - p[1];
+        const pan = (0.62 * (dx * Math.cos(yaw) + dz * Math.sin(yaw))) / Math.max(0.21, Math.hypot(dx, dz));
+        stream = track('tap', stream, 0.47 * Math.sqrt(tap), pan);
+      }
       drops = track('rain', drops, sky === 'rain' ? near.gain * 0.45 : 0, near.pan);
       const speed = Math.max(0, (air - 0.1) / 3.9);
       const d = Math.hypot(p[0] + 4.65, p[1] + 1.58);

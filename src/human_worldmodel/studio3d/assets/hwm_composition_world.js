@@ -5,7 +5,7 @@
   const D = S.Dynamics,
     C = S.Composition,
     L = S.WorldRollout;
-  const moves = (e) => ['walk', 'run', 'cycle', 'ergometer', 'lift'].includes(e.kind);
+  const moves = (e) => D.events[e.kind]?.exercise === true;
   const upcoming = (e, t) => e.at >= t && e.at < t + 120;
   const active = (e, t) => moves(e) && e.at < t + 120 && e.at + e.duration > t;
   const percent = (e, value) => {

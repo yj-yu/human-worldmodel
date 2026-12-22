@@ -64,6 +64,7 @@
     cycle:
       'M1 16a4 4 0 1 0 8 0 4 4 0 1 0-8 0m14 0a4 4 0 1 0 8 0 4 4 0 1 0-8 0M5 16l4-8 5 8H5l4-8h7m3 8L15 5h-4M6 6h4',
     ergometer: 'M1 21h22M5 21l4-10 5 10M4 8h6m-3 0 2 3h7l3-7h-5M13 16a4 4 0 1 0 8 0 4 4 0 1 0-8 0m4 0-5 2',
+    wash: 'M2 10h3V8q0-3 3-3h4V3H9h6-3v2h4q5 0 5 5v1h-4v-1q0-1-1-1h-6q-2 0-2 2v2H2Zm17 4q-5 7 0 7t0-7ZM2 17l4 2h5M3 20l4 2h5',
     lift: 'M2 9v6m3-9v12m14-12v12m3-9v6M5 12h14',
     lungs:
       'M12 2v8m-5 3 5-4 5 4M9 6C6 5 2 13 2 18q0 4 5 2l2-1q1-1 1-4V7zM15 6c3-1 7 7 7 12q0 4-5 2l-2-1q-1-1-1-4V7z',
@@ -130,6 +131,7 @@
     cycle: pair('자전거', 'Cycling'),
     ergometer: pair('실내 자전거', 'Cycle ergometer'),
     lift: pair('근력 운동', 'Resistance'),
+    wash: pair('손 씻기', 'Wash hands'),
     coffee: pair('카페인', 'Caffeine'),
     sleep: pair('전날 수면', 'Prior sleep'),
     asleep: pair('잠자기', 'Sleep interval'),
@@ -390,6 +392,7 @@
     cycle: 'hr',
     ergometer: 'oxygen',
     lift: 'hr',
+    wash: 'energy',
     water: 'water',
     coffee: 'caffeine',
     void: 'voided',

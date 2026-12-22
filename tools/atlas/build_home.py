@@ -39,7 +39,9 @@ def read_geometry(rate):
     digest = hashlib.sha256()
     for p in data["room"]:
         digest.update(
-            np.array([p["m"], p["layer"], p["nx"], p["ny"]], dtype="<i4").tobytes()
+            np.array(
+                [p["m"], p["layer"], p["color"], p["nx"], p["ny"]], dtype="<i4"
+            ).tobytes()
         )
         digest.update(np.rint(np.asarray(p["points"]) * 1e6).astype("<i4").tobytes())
     digest.update(emitters().astype("<f4").tobytes())
@@ -257,15 +259,133 @@ def light_volume(room, samples):
     return np.rint(np.clip(field, 0, 1) * 255).astype("uint8").tobytes()
 
 
-def save(field, spec, dest, volume):
-    # Linear luminance in each channel. Decode without display colour management.
+# One octahedral lookup per glossy zone. Positions in metres are also used
+# at run time to correct the reflected direction against the room bounds.
+GLOSS = {
+    "size": 128,
+    "gutter": 8,
+    "positions": [
+        [4.58, 1.21, 2.90],  # bathroom vanity
+        [-4.43, 1.21, 0.37],  # kitchen sink
+        [-2.48, 1.24, 2.89],  # hob
+        [-2.51, 1.17, -0.98],  # table
+        [3.38, 1.41, -1.12],  # bedroom
+        [0.11, 1.23, 0.24],  # living room
+    ],
+}
+
+
+def gloss_scene(room):
+    """Preserve colour, chart coordinates and material at ray hits."""
+    pos, tex, material, colour, faces = [], [], [], [], []
+    offset = 0
+    for p in room:
+        # Omit the small polished fittings themselves. Include lamp diffusers.
+        if p["m"] == 25:
+            continue
+        xyz = np.asarray(p["points"], dtype="f").reshape(-1, 6)[:, :3]
+        pos.append(xyz)
+        x, y, w, h, flip = p["uv"]
+        nx, ny = p["nx"], p["ny"]
+        u, v = np.meshgrid(np.linspace(0, 1, nx + 1), np.linspace(0, 1, ny + 1))
+        if flip:
+            u, v = v, u
+        tex.append(np.stack([y + v * (h - 1), x + u * (w - 1)], axis=-1).reshape(-1, 2))
+        base = (np.arange(ny)[:, None] * (nx + 1) + np.arange(nx)).reshape(
+            -1, 1
+        ) + offset
+        for ds in [[0, 1, nx + 1], [nx + 1, 1, nx + 2]]:
+            faces.append(base + ds)
+        material.append(np.full(nx * ny * 2, p["m"], dtype=np.int32))
+        colour.append(np.full(nx * ny * 2, p["color"], dtype=np.int32))
+        offset += len(xyz)
+    index = np.vstack(faces).astype("i")
+    scene = rtcore_scene.EmbreeScene()
+    mesh = mesh_construction.TriangleMesh(scene, vertices=np.vstack(pos), indices=index)
+    rgb = ((np.concatenate(colour)[:, None] >> [16, 8, 0]) & 255).astype("f") / 255
+    return (
+        scene,
+        mesh,
+        np.concatenate(material),
+        rgb**2,
+        np.vstack(tex)[index].astype("f"),
+    )
+
+
+def gloss(room, field):
+    """Capture incident radiance, separating sky, sunlight and practicals."""
+    from scipy.ndimage import map_coordinates
+
+    scene, mesh, mat, albedo, uv = gloss_scene(room)
+    n, pad = GLOSS["size"], GLOSS["gutter"]
+    stride = n + 2 * pad
+    # Subpixel integration in linear light. Fold an eight-pixel apron over
+    # octahedron edges so mipmap levels 0 through 3 never see the next tile.
+    s = ((np.arange(2 * stride, dtype="f") + 0.5) - 2 * pad) / n - 1
+    x, z = np.meshgrid(s, s)
+    x, z = np.where(abs(z) > 1, -x, x), np.where(abs(x) > 1, -z, z)
+    x, z = (np.sign(a) * np.minimum(abs(a), 2 - abs(a)) for a in (x, z))
+    y = 1 - abs(x) - abs(z)
+    x, z = (
+        np.where(y < 0, (1 - abs(z)) * np.sign(x), x),
+        np.where(y < 0, (1 - abs(x)) * np.sign(z), z),
+    )
+    rays = unit(np.stack([x, y, z], axis=-1).reshape(-1, 3)).astype("f")
+    tiles = []
+    for camera in GLOSS["positions"]:
+        origin = np.broadcast_to(np.asarray(camera, "f"), rays.shape).copy()
+        hit = scene.run(origin, rays, output=1)
+        # The two mirrors face -X. Follow one bounce in the real room.
+        mirror = (hit["primID"] >= 0) & (mat[hit["primID"]] == 10)
+        if mirror.any():
+            reflected = rays[mirror] * np.array([-1, 1, 1], "f")
+            source = origin[mirror] + rays[mirror] * (hit["tfar"][mirror, None] - 0.002)
+            extra = scene.run(source, reflected, output=1)
+            for name in ("primID", "u", "v"):
+                hit[name][mirror] = extra[name]
+        idx = hit["primID"]
+        # A missed ray has no valid barycentric coordinates.
+        hit["u"][idx < 0] = hit["v"][idx < 0] = 0
+        a, b, c = uv[idx].transpose(1, 0, 2)
+        coord = (a + (b - a) * hit["u"][:, None] + (c - a) * hit["v"][:, None]).T
+        light = np.column_stack(
+            [
+                map_coordinates(field[:, :, j], coord, order=1, mode="nearest")
+                for j in range(3)
+            ]
+        )
+        # RGB per source, tinted with the current weather in the shader.
+        radiance = (
+            light[:, :, None]
+            * albedo[idx, None, :]
+            * np.array([1.91, 2.09, 1.33], "f")[None, :, None]
+        )
+        radiance[mat[idx] == 8] = np.array([0.43, 0, 6.7])[:, None]
+        radiance[mat[idx] == 12] = np.array([0.058, 0, 0.14])[:, None]
+        radiance[idx < 0] = np.array([2.35, 0, 0.009])[:, None]
+        radiance[mirror] *= 0.86
+        tile = radiance.reshape(stride, 2, stride, 2, 3, 3).mean(axis=(1, 3))
+        tiles.append(np.concatenate([tile[:, :, j] for j in range(3)], axis=0))
+    result = np.concatenate(tiles, axis=1)
+    if mesh is None or not np.isfinite(result).all():
+        raise ValueError("Invalid reflection field")
+    # Compress / expand HDR separately from the tone mapping of the frame.
+    return np.sqrt(result / (1 + result))
+
+
+def encode_webp(field):
     buffer = io.BytesIO()
     Image.fromarray(np.round(255 * field).astype("uint8")).save(
         buffer, format="WEBP", quality=94, method=6
     )
+    return base64.b64encode(buffer.getvalue()).decode()
+
+
+def save(field, spec, dest, volume, room):
     payload = {
         **spec,
-        "webp": base64.b64encode(buffer.getvalue()).decode(),
+        "webp": encode_webp(field),
+        "gloss_webp": encode_webp(gloss(room, field)),
         "volume": base64.b64encode(volume).decode(),
         "volume_sha256": hashlib.sha256(volume).hexdigest(),
     }
@@ -287,6 +407,7 @@ def main():
     room, spec = read_geometry(args.rate)
     spec["samples"] = args.samples
     spec["grid"] = PROBE_GRID
+    spec["gloss"] = GLOSS
     if args.check:
         data = json.loads(args.dest.read_text().split("HomeLight = ")[-1].rstrip(";\n"))
         if any(data.get(k) != v for k, v in spec.items()):
@@ -298,6 +419,16 @@ def main():
         ) as image:
             if image.format != "WEBP" or image.size != (spec["size"], spec["size"]):
                 raise ValueError("Invalid light texture")
+            image.load()
+        stride = GLOSS["size"] + 2 * GLOSS["gutter"]
+        with Image.open(
+            io.BytesIO(base64.b64decode(data["gloss_webp"], validate=True))
+        ) as image:
+            if image.format != "WEBP" or image.size != (
+                len(GLOSS["positions"]) * stride,
+                3 * stride,
+            ):
+                raise ValueError("Invalid reflection texture")
             image.load()
         size = int(np.prod(PROBE_GRID["size"]))
         volume = base64.b64decode(data["volume"], validate=True)
@@ -318,6 +449,7 @@ def main():
         spec,
         args.dest,
         light_volume(room, args.samples),
+        room,
     )
 
 

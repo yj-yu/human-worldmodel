@@ -14,6 +14,7 @@
     if (id === 'bed' && kind === 'asleep')
       return { p: [3.075, -3.09], height: 1.08, yaw: pi - 0.126, pitch: 0.171 };
     return {
+      basin: { p: [4.292, 2.952], height: 1.521, yaw: pi / 2, pitch: -0.762 },
       table: { p: [-2.51, -0.312], height: 1.251, yaw: 0, pitch: -0.583 },
       bed: { p: [3.51, -1.6], height: 1.386, yaw: pi, pitch: -0.22 },
       desk: { p: [4.15, -0.32], height: 1.22, yaw: pi / 2, pitch: -0.174 },
@@ -71,18 +72,21 @@
     const couch = action?.id === 'sofa',
       bed = action?.id === 'bed',
       desk = action?.id === 'desk';
-    const center = table
-      ? seat('table').p
-      : bike
-        ? [0.421, 3.208]
-        : couch
-          ? [1.142, -1.726]
-          : bed
-            ? [3.51, -1.6]
-            : desk
-              ? [4.21, -0.324]
-              : p;
-    const angle = bike || table ? 0 : couch ? -pi / 2 : bed ? pi : desk ? pi / 2 : heading;
+    const basin = action?.kind === 'wash';
+    const center = basin
+      ? S.HomeMap.stations.basin[0]
+      : table
+        ? seat('table').p
+        : bike
+          ? [0.421, 3.208]
+          : couch
+            ? [1.142, -1.726]
+            : bed
+              ? [3.51, -1.6]
+              : desk
+                ? [4.21, -0.324]
+                : p;
+    const angle = bike || table ? 0 : couch ? -pi / 2 : bed ? pi : desk || basin ? pi / 2 : heading;
     const c = Math.cos(angle),
       s = Math.sin(angle);
     const legs = [-1, 1].map((side) => {
@@ -142,6 +146,7 @@
     function capsule(index, a, b, ra, rb) {
       if (occlusion) occlusion.set([...m.world(a), ra, ...m.world(b), rb], index * 8);
     }
+    const wash = kind === 'wash' ? S.HomeWash.pose(t) : null;
     const dish = S.HomeKitchen.describe(action);
     const board = tray?.length && !action ? S.HomeTray.pose(phase, walking) : null;
     const reach = dish?.reach || 0;
@@ -351,12 +356,12 @@
     }
     // Place the elbow on the circle where two fixed-length links meet.
     // A downward and outward pole keeps it clear of the torso and plate.
-    function bendElbow(shoulder, elbow, wrist, side) {
+    function bendElbow(shoulder, elbow, wrist, side, spread = 0.45) {
       const { sub, unit, add, scale } = S.HomeMesh;
       const chord = sub(wrist, shoulder),
         axis = unit(chord),
         d = Math.hypot(...chord);
-      const pole = [0.45 * side, -1, 0.19];
+      const pole = [spread * side, -1, 0.19];
       const dot = axis.reduce((s, a, i) => s + a * pole[i], 0);
       const out = unit(sub(pole, scale(axis, dot)));
       const ratio = (0.28 ** 2 - 0.261 ** 2 + d * d) / (2 * d);
@@ -388,7 +393,7 @@
                 ? 0.617
                 : 0.596
             : 0.932 + 0.018 * active * Math.cos(phase * 2);
-        const lean = cycling ? 0.324 : sits ? 0.081 : 0.035;
+        const lean = wash ? wash.lean : cycling ? 0.324 : sits ? 0.081 : 0.035;
         const carry = dish ? mealPose(dish, lean) : null;
         if (board) S.HomeTray.carry(m, tray, board, false, shades);
         ball(0, hips, 0, 0.161, 0.102, 0.123, denim, T.linen, 20);
@@ -400,7 +405,7 @@
           () => {
             capsule(0, [0, 0.034, 0], [0, 0.423, 0], 0.148, 0.166);
             sweatshirt();
-            group(0, 0.684, -0.022, 0, head, 0, carry?.pitch ?? -lean * 0.54);
+            group(0, 0.684, -0.022, 0, head, 0, wash ? -0.326 : (carry?.pitch ?? -lean * 0.54));
           },
           0,
           -lean,
@@ -428,6 +433,7 @@
           cuff(knee, ankle, 0.835, 0.895, 0.054, 0.051, 0x28344b);
           cuff(knee, ankle, 0.895, 0.952, 0.051, 0.05, 0x475473);
           sneaker(ankle, side);
+          if (wash) continue;
           const arm = 0.213 * side,
             sz = -0.49 * Math.sin(lean),
             sy = hips + 0.45 * Math.cos(lean);
@@ -577,6 +583,10 @@
       if (kind === 'asleep') return lyingDown();
       S.HomeKitchen.setting(m, dish);
       if (action?.served && action.foods?.length) S.HomeTray.table(m, action, shades);
+      if (wash) {
+        const [x, z] = S.HomeMap.stations.basin[0];
+        group(x, 0, z, -pi / 2, () => S.HomeWash.draw(m, wash, plan, capsule, bendElbow, coarse));
+      }
       if (plan) figure();
       else if (board) group(p[0], 0, p[1], -yaw, () => S.HomeTray.carry(m, tray, board, true));
       else if (dish) hold();

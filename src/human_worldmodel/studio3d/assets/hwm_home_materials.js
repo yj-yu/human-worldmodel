@@ -204,6 +204,51 @@ uniform vec4 uUse;
 uniform float uPantry;
 uniform float uReady;
 ${common}
+#ifndef QUICK
+// Three rows of HDR incident light. Octahedral maps have folded gutters:
+// the end of a reflection remains filterable at every supported roughness.
+uniform sampler2D uGloss;
+uniform vec3 uProbe[6];
+uniform float uSpan;
+vec3 expandLight(vec2 st,float lod){
+ vec3 q=textureLod(uGloss,st,lod).rgb;
+ return q*q/max(vec3(.104),1.-q*q);
+}
+vec3 glossyRoom(vec3 ray,float lod,vec3 day,vec3 sun,vec3 lamp){
+ bool east=P.x>1.9;
+ bool bath=east&&P.z>.81;
+ int i=east?(bath?0:4):(P.x< -3.89&&P.z<1.77?1:P.x< -1.48?(P.z>1.?2:3):5);
+ // Intersect the room bounds first, then aim from the capture position.
+ vec3 lo=vec3(east?1.9:-4.8,0.,bath?.81:-3.75);
+ vec3 hi=vec3(east?4.99:1.9,2.71,east&&!bath?.81:3.75);
+ vec3 t=(mix(lo,hi,step(vec3(0.),ray))-P)/mix(min(ray,vec3(-.0001)),max(ray,vec3(.0001)),step(vec3(0.),ray));
+ float span=max(.02,min(t.x,min(t.y,t.z)));
+ vec3 d=P+ray*span-uProbe[i];
+ vec2 uv=d.xz/max(.00001,dot(abs(d),vec3(1.)));
+ if(d.y<0.)uv=(1.-abs(uv.yx))*mix(vec2(-1.),vec2(1.),step(vec2(0.),uv));
+ vec2 st=(vec2(float(i),0.)+.5+.5*uv*uSpan)/vec2(6.,3.);
+ vec3 light=expandLight(st,lod)*day+expandLight(st+vec2(0.,1./3.),lod)*sun+
+            expandLight(st+vec2(0.,2./3.),lod)*lamp;
+ return light+vec3(.009,.011,.015);
+}
+// Approximate the closest moving occluders in the chrome of the spout.
+// Each hand's tapered segment is already fitted to its actual pose.
+vec3 handReflection(vec3 d,vec3 incident,vec3 light){
+ for(int j=8;j<12;j+=2){
+   vec4 a=uCapsule[j],b=uCapsule[j+1];
+   vec3 axis=b.xyz-a.xyz,delta=a.xyz-P;
+   vec3 side=axis-d*dot(axis,d);
+   float t=clamp(-dot(delta,side)/max(.00001,dot(side,side)),0.,1.);
+   vec3 q=delta+t*axis;
+   float s=dot(q,d),r=mix(a.w,b.w,t);
+   if(r>.001&&s>.0&&s<.45){
+     float mask=1.-smoothstep(.72,1.36,length(q-d*s)/r);
+     incident=mix(incident,vec3(.474,.217,.096)*light,mask);
+   }
+ }
+ return incident;
+}
+#endif
 float border(vec2 v,vec2 gap){
  vec2 a=abs(fract(v+.5)-.5),f=min(fwidth(v),vec2(.16));
  return 1.-min(smoothstep(0.,gap.x+f.x,a.x),smoothstep(0.,gap.y+f.y,a.y));
@@ -465,6 +510,40 @@ void main(){
  vec3 env=mix(irradiance*.16,day*1.4,through);
  lin+=spec*((.16+.56*fresnel)*env+1.18*gleam*l.g*sun);
  if(m==10){lin=mix(lin,env*.94,.69);}
+#endif
+#ifndef QUICK
+ bool chrome=m==25;
+ bool filmWater=m==26;
+ bool porcelain=m==16;
+ bool metal=m==7||m==6;
+ float wetness=1.-smoothstep(.103,.226,length(P-vec3(4.643,1.093,2.952)));
+ bool glaze=(m==20||m==21)&&wetness>.001;
+ // The metal, water and glazed ceramics use the same room as the
+ // mirror, progressively blurred by their micro-surface roughness.
+ if(uSpan>.0&&(chrome||metal||porcelain||m==17||filmWater||m==27||glaze)){
+    float rough=chrome?.61:filmWater?.52:metal?2.24:porcelain?1.63:glaze?2.46:1.31;
+    vec3 reflected=glossyRoom(reflection,rough,day,sun,lamp);
+    if(chrome){
+       if(P.x>4.6&&P.z>2.72)reflected=handReflection(reflection,reflected,irradiance);
+       lin=.052*irradiance+reflected*(.812+.156*fresnel);
+    }else if(filmWater){
+       float ripple=smoothstep(.944,.972,P.y);
+       float streak=pow(1.-abs(dot(n,normalize(vec3(.89,.034,.46)))),12.);
+       vec3 pool=vec3(.96,.971,.951)*(.326*day+.35*lamp+.016);
+       vec3 water=vec3(.519,.797,.906)*(.51*day+.47*lamp+.018)*(.65+.55*streak);
+       lin=mix(pool,water,ripple)+reflected*(.212+.611*fresnel)+streak*.121*(day+lamp);
+    }else if(m==27){
+       lin+=vec3(.234,.29,.34)*(day+lamp)+reflected*(.047+.711*fresnel);
+    }else{
+       float coat=metal?.23:glaze?.042:porcelain?.073:.143;
+       vec3 tint=metal?mix(vec3(.2),albedo,.79):vec3(1.);
+       float gloss=glaze?wetness*(coat+.165*fresnel):coat+(.49-coat)*fresnel;
+       lin=lin*(1.-gloss)+reflected*tint*gloss;
+    }
+ }
+#else
+ if(m==25)lin+=.11*(day+lamp)*(.15+.85*abs(n.x));
+ if(m==26||m==27)lin+=vec3(.202,.274,.3)*(day+lamp);
 #endif
  if(uUse.w>0.)lin+=vec3(.3,.147,.046)*uUse.w*exp(-3.82*dot(P-uUse.xyz,P-uUse.xyz));
  // Shoulder on sunlit whites, gentle toe in the darkest creases.
