@@ -1,0 +1,137 @@
+/* Locomotion and picking. Only traversed metres cross into the body clock. */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio,
+    M = S.HomeMap;
+  const clamp = (v, l, h) => Math.min(h, Math.max(l, v));
+  function initial() {
+    return {
+      p: [...M.spawn],
+      yaw: -0.212,
+      heading: -0.212,
+      pitch: -0.192,
+      phase: 0,
+      bob: 0,
+      walking: false,
+      path: [],
+      target: null,
+    };
+  }
+  function stop(s) {
+    s.path = [];
+    s.target = null;
+    s.walking = false;
+    s.bob = 0;
+  }
+  function aim(s, id) {
+    const [x, y, z] = M.stations[id][1],
+      dx = x - s.p[0],
+      dz = z - s.p[1];
+    return [Math.atan2(dx, -dz), Math.atan2(y - 1.54, Math.hypot(dx, dz)) * 0.82];
+  }
+  function go(s, id, point) {
+    const to = id ? M.stations[id][0] : point;
+    const path = to && M.route(s.p, to);
+    if (!path) return false;
+    s.path = path;
+    s.target = id;
+    return true;
+  }
+  const angle = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  function turn(s, dx, dy) {
+    stop(s);
+    s.yaw += dx;
+    s.pitch = clamp(s.pitch - dy, -1.2, 0.97);
+    s.heading = s.yaw;
+  }
+  function step(s, seconds, { right = 0, forward = 0, spin = 0, tilt = 0 } = {}, plan = false, reduced = false) {
+    if (right || forward || spin || tilt) turn(s, spin * seconds * 1.87, tilt * seconds * 1.42);
+    const dt = clamp(seconds, 0, 0.3),
+      pace = S.HomeDay.speed;
+    let m = 0,
+      arrived = null;
+    function move(dx, dz) {
+      const pos = M.move(s.p, dx, dz);
+      const d = M.dist(s.p, pos);
+      m += d;
+      if (d > 1e-6) s.heading = Math.atan2(pos[0] - s.p[0], s.p[1] - pos[1]);
+      s.p = pos;
+      return d;
+    }
+    if (s.path.length) {
+      let travel = pace * dt;
+      while (s.path.length && travel > 1e-7) {
+        const q = s.path[0],
+          d = M.dist(s.p, q);
+        if (d < 1e-5) {
+          s.path.shift();
+          continue;
+        }
+        const x = q[0] - s.p[0],
+          z = q[1] - s.p[1];
+        const k = Math.min(1, travel / d);
+        const actual = move(x * k, z * k);
+        if (actual < 1e-7) {
+          stop(s);
+          break;
+        }
+        travel -= k * d;
+        if (d < 0.00001 || M.dist(s.p, q) < 0.00001) s.path.shift();
+      }
+      const left = s.path.length;
+      const close = s.target && (!left || (left === 1 && M.dist(s.p, s.path[0]) < 0.65));
+      const [yaw, pitch] = close ? aim(s, s.target) : [s.heading, -0.18];
+      const k = 1 - Math.exp(-5 * dt);
+      s.yaw += angle(s.yaw, yaw) * k;
+      s.pitch += (pitch - s.pitch) * k;
+    }
+    if (!s.path.length && s.target) {
+      const [yaw, pitch] = aim(s, s.target);
+      const diff = angle(s.yaw, yaw),
+        k = reduced ? 1 : 1 - Math.exp(-9 * dt);
+      s.yaw += diff * k;
+      s.pitch += (pitch - s.pitch) * k;
+      if (Math.abs(diff) + Math.abs(pitch - s.pitch) < 0.06 || plan || reduced) {
+        s.yaw = s.heading = yaw;
+        s.pitch = pitch;
+        arrived = s.target;
+        s.target = null;
+      }
+    } else if (right || forward) {
+      const yaw = plan ? 0 : s.yaw,
+        c = Math.cos(yaw),
+        t = Math.sin(yaw),
+        a = (pace * dt) / Math.max(1, Math.hypot(right, forward));
+      move((right * c + forward * t) * a, (right * t - forward * c) * a);
+    }
+    s.walking = m > 1e-6;
+    s.phase = (s.phase + (m * 2 * Math.PI) / 1.32) % (2 * Math.PI);
+    s.bob = s.walking && !reduced ? 0.011 * Math.sin(2 * s.phase) : 0;
+    return { m, arrived };
+  }
+  function pick(view, x, y, plan) {
+    const ray = view.ray(x, y);
+    const box = ([x1, z1, x2, z2], h, y0 = 0) => S.Math.Ray.rayAABBIntersect(ray, [x1, y0, z1], [x2, h, z2]);
+    const near = plan ? Infinity : Math.min(...M.walls.map((w) => box(w, 2.72) ?? Infinity));
+    const objects = {
+      sofa: [M.furniture.sofa, 1.08],
+      table: [M.furniture.table, 1.05],
+      fridge: [M.furniture.fridge, 2.1],
+      coffee: [[-4.79, 1.34, -4.07, 2.25], 1.48],
+      sink: [[-4.79, -0.35, -4.07, 1.14], 1.25],
+      bike: [M.furniture.bike, 1.37],
+      bed: [M.furniture.bed, 0.91],
+      desk: [M.furniture.work, 1.42],
+      toilet: [M.furniture.toilet, 0.93],
+    };
+    const hit = Object.entries(objects)
+      .map(([id, b]) => [id, box(...b)])
+      .filter(([, d]) => d !== null && d < near)
+      .sort((a, b) => a[1] - b[1])[0];
+    if (hit) return { id: hit[0] };
+    const point = view.ground(x, y);
+    if (!point || !M.free(point) || (!plan && near < -ray.origin[1] / ray.direction[1])) return null;
+    return { id: null, point };
+  }
+  S.HomePlayer = Object.freeze({ initial, stop, aim, turn, step, pick, go });
+})(globalThis);

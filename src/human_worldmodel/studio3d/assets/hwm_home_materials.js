@@ -1,0 +1,233 @@
+/* Linear lighting with separate day, direct sun and practicals. The texture
+ * atlas is a visibility cache, never a panorama. Every surface is parallax-
+ * correct at arbitrary positions and receives view-dependent highlights. */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio;
+  const vs = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPosition;
+layout(location=1) in vec3 aNormal;
+layout(location=2) in vec3 aColour;
+layout(location=3) in vec2 aSurface;
+layout(location=4) in vec2 aTex;
+uniform mat4 uVP;
+uniform float uMap;
+out vec3 P,N,C;
+flat out int material,layer;
+out vec2 chart;
+void main(){
+ P=aPosition;N=aNormal;C=aColour;
+ material=int(aSurface.x+.25);layer=int(aSurface.y+.25);chart=aTex;
+ gl_Position=uVP*vec4(P,1.);
+ if(uMap>.5 && (layer==2||layer==3))gl_Position=vec4(0.,0.,2.,1.);
+}
+`;
+  const background = `#version 300 es
+precision highp float;
+uniform mat4 uInv;
+uniform vec3 uEye;
+out vec3 ray;
+void main(){
+ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);
+ vec4 w=uInv*vec4(p,1.,1.);ray=w.xyz-uEye*w.w;
+ gl_Position=vec4(p,1.,1.);
+}
+`;
+  const common = `
+uniform vec2 uResolution;
+uniform vec3 uLight; // daylight, sunlight, lamp intensity
+uniform float uMap;
+uniform sampler2D grain;
+out vec4 colour;
+float noiseAt(vec2 v){return texture(grain,v/256.).r;}
+float sat(float x){return clamp(x,0.,1.);}
+float film(){
+ vec2 uv=gl_FragCoord.xy/uResolution-.5;
+ return 1.01-.34*dot(uv,uv);
+}
+vec3 sky(vec3 d){
+ float y=sat(d.y+.026);
+ float dusk=sat(.92-uLight.y)*uLight.x;
+ vec3 noon=mix(vec3(1.,.998,.98),vec3(.43,.68,.88),pow(y,.58)*1.37);
+ noon+=vec3(.3,.061,-.164)*dusk;
+ vec3 evening=mix(vec3(.235,.309,.412),vec3(.026,.075,.149),sqrt(y));
+ return mix(evening,noon,uLight.x);
+}
+float hash(vec2 x){vec3 p=fract(vec3(x.xyx)*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+`;
+  const sky = `#version 300 es
+precision highp float;
+in vec3 ray;
+${common}
+void main(){
+ if(uMap>.5){vec2 f=gl_FragCoord.xy/uResolution;colour=vec4(mix(vec3(.055,.079,.098),vec3(.176,.224,.245),f.y),1.);return;}
+ vec3 d=normalize(ray),c=sky(d);
+ vec2 horizon=d.xz;
+ float height=.093+.018*sin(23.*d.x)+.037*noiseAt(horizon*22.)+.017*noiseAt(horizon*101.)+.006*noiseAt(horizon*220.);
+ height+=.012*cos(d.x*5.);
+ float ridges=1.-smoothstep(height-.005,height+.005,d.y);
+ c=mix(c,vec3(.624,.748,.788)*(.22+.78*uLight.x),ridges*.55);
+ float tier=.063+.014*sin(13.*d.x)+.037*noiseAt(horizon*17.)+.009*noiseAt(horizon*126.)+.005*noiseAt(horizon*320.);
+ c=mix(c,vec3(.407,.578,.614)*(.153+.87*uLight.x),.53*(1.-smoothstep(tier-.002,tier+.002,d.y)));
+ if(d.y<-.04)c*=1.-.47*sat((-d.y-.04)*4.);
+ colour=vec4(c*film(),1.);
+}
+`;
+  const fs = `#version 300 es
+precision highp float;
+precision highp int;
+in vec3 P,N,C;
+flat in int material,layer;
+in vec2 chart;
+uniform sampler2D baked,monitor,uReflection;
+uniform float uMirror;
+uniform vec3 uEye;
+uniform vec2 uFeet;
+uniform vec4 uUse;
+uniform float uReady;
+${common}
+float border(vec2 v,vec2 gap){
+ vec2 a=abs(fract(v+.5)-.5),f=min(fwidth(v),vec2(.16));
+ return 1.-min(smoothstep(0.,gap.x+f.x,a.x),smoothstep(0.,gap.y+f.y,a.y));
+}
+vec3 printArt(vec2 uv,float type){
+ float d=distance((uv-vec2(.34,.27))*vec2(1.,1.08),vec2(0.));
+ vec3 c=mix(vec3(.99,.925,.813),vec3(.86,.415,.187),1.-smoothstep(.142,.147,d));
+ float p=uv.x;
+ for(int i=0;i<4;i++){
+ float k=float(i);
+ float h=.384+.118*k+.089*sin(7.6*p+k*14.)+.047*sin(10.6*p+k*.7)+.008*noiseAt(vec2(p*38.,k));
+ vec3 a=mix(vec3(.735,.727,.543),vec3(.107,.229,.248),k*.31);
+ if(type>.5)a=a.bgr;
+ c=mix(c,a,smoothstep(h-.002,h+.002,uv.y));
+ }
+ return c;
+}
+void main(){
+ int m=material;
+ // Negative during the reflected pass. Reject the wall behind the mirror.
+ if(uMirror<-.5&&P.x>=-uMirror-.001)discard;
+ if(m==10&&uMirror>.5&&abs(P.x-uMirror)<.002){
+   vec2 uv=gl_FragCoord.xy/uResolution;
+   vec3 room=texture(uReflection,uv).rgb;
+   colour=vec4(room*vec3(.865,.914,.934)+vec3(.043,.049,.052),1.);
+   return;
+ }
+ if(uMap>.5&&P.z>3.08&&P.x < -1.54&&P.y>1.48)discard;
+ if(uMap>.5 && layer==1 && (P.y>.65||P.z>3.72&&P.y>.21)) discard;
+ vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
+ float dist=length(P-uEye),dusk=sat(.96-uLight.y),spec=.03;
+ if(dot(n,v)<-.01)n=-n;
+ vec3 a=abs(n);
+ vec2 uv=a.y>.64?P.xz:(a.x>a.z?P.zy:P.xy);
+ vec3 l=texture(baked,chart).rgb;
+ if(m==12){
+  vec2 st=P.x>4.?vec2(.5+(P.z+.31)/.676,.5-(P.y-1.127)/.382):
+                   vec2(.5+(P.x-.421)/.198,.5-(P.y-1.2769)/.1004);
+  float fres=pow(1.-sat(dot(n,v)),3.);
+  vec3 screen=texture(monitor,clamp(st,vec2(.0001),vec2(.9999))).rgb;
+  colour=vec4(screen*(.98-.5*fres)+sky(reflect(-v,n))*(.037+.25*fres),1.);
+  return;
+ }
+#ifdef QUICK
+ float tex=.5,broad=.5;
+#else
+ float tex=noiseAt(uv*564.),broad=noiseAt(uv*89.);
+#endif
+ if(m==15){
+ vec2 grid=uv/vec2(2.49,2.78);
+ float rand=hash(floor(grid));
+ float on=step(.62,rand);
+ vec2 f=abs(fract(grid)-.5);
+ float panel=max(f.x/.413,f.y/.32);
+ float pane=(1.-smoothstep(.96,1.04,panel))*step(.43,abs(1.-abs(n.y)));
+ float signal=on*(1.-uLight.x);
+ vec3 glass=mix(vec3(.294,.376,.449)*(.42+.62*uLight.x)*(.82+.45*rand),vec3(1.,.786,.552),signal);
+ float rail=1.-smoothstep(.017,.036,min(abs(f.x-.18),f.x));
+ glass=mix(glass,vec3(.609,.621,.654)*(.142+.8*uLight.x),max(rail,step(.238,f.y)));
+ float exposure=.76+.32*dot(n,normalize(vec3(-.51,.15,.89)));
+ albedo=mix(C*(.174+.81*uLight.x)*exposure,glass,pane);
+ float haze=clamp(dist*.00524+.24-P.y*.008,.39,.942);
+ colour=vec4(mix(albedo,sky(-v),haze)*film(),1.);return;
+ }
+ if(layer==3)l=vec3(.38,.46*max(dot(n,normalize(vec3(-.5,.66,-1.))),0.),.025);
+ if(layer==4||uReady<.5){
+ l=vec3(.159+.14*max(n.y,0.)+.121*max(-n.z,0.),.18*max(-n.z+n.y*.41,0.),.21+.26*max(n.y,0.));
+ }
+ if(m==1||m==2||m==4){
+ vec2 q=m==2?uv.yx:uv;
+ if(m==4){
+ q=uv.yx;
+ float strip=floor(q.y*5.89);
+ vec2 grid=vec2(q.x/1.82+hash(vec2(strip,23.)),q.y*5.89);
+ float plank=hash(floor(grid));
+ albedo*=.962+.116*plank-.276*border(grid,vec2(.0007,.006));
+ q+=plank*vec2(4.2,9.3);
+ spec=.125;
+ }
+#ifdef QUICK
+ albedo*=.906+.167*noiseAt(q*vec2(2.1,68.));
+#else
+ float warp=(noiseAt(q*vec2(1.4,18.))-.5)*.008+(noiseAt(q*vec2(4.,7.))-.5)*.003;
+ q.y+=warp;
+ float grain1=noiseAt(q*vec2(2.3,95.)),grain2=noiseAt(q*vec2(7.8,557.));
+ float grain3=noiseAt(q*vec2(1.21,28.));
+ albedo*=.803+.125*grain1+.14*grain2+.12*grain3;
+#endif
+ }else if(m==5){
+ vec2 grid=uv*(P.x<0.?vec2(4.0,7.):vec2(2.5,2.5));
+ albedo*=.945+.055*hash(floor(grid))-.27*border(grid,vec2(.006));
+ spec=.132;
+ }else if(m==3||m==13){
+ float fuzz=.04*(1.-abs(dot(n,v)));
+ albedo=albedo*(.794+.253*tex+.138*broad)+fuzz;
+ if(m==13){
+ vec2 q=abs(uv+vec2(.012,1.814))/vec2(1.09,1.44);
+ float b=max(q.x,q.y);
+ float band=step(.81,b)*step(b,.891);
+ float weave=abs(fract((q.y+.024*abs(fract(q.x*8.)-.5))*33.)-.5);
+ albedo*=1.-band*(.238+weave*.35)-.36*step(.92,b)*step(b,.935)-.107*step(.41,weave);
+ }
+ spec=.008;
+ }else if(m==6||m==7){spec=.59;albedo*=.94+.10*tex;}
+ else if(m==9||m==16){spec=.235;if(m==9)albedo*=.944+.064*broad+.047*tex;}
+ else if(m==11||m==18){
+ vec2 p=m==11?vec2(.5-(P.z+1.817)/1.004,.5-(P.y-1.703)/.912):
+ (P.z>2.?vec2(.5-(P.x+.048)/1.122,.5-(P.y-2.078)/.636):vec2(.5+(P.x-3.062)/.589,.5-(P.y-1.661)/.815));
+ albedo=printArt(p,float(m==18))*(.951+tex*.086);
+ }else if(m==14){albedo*=.836+tex*.231+broad*.144;}
+ else {albedo*=.969+.031*tex+.028*broad;}
+ vec3 reflection=reflect(-v,n);
+ vec3 day=vec3(.959,1.,1.088)*uLight.x;
+ vec3 lamp=vec3(1.,.696,.426)*uLight.z;
+ vec3 sun=vec3(1.,.858,.619)*uLight.y;
+ float gain=m==14?1.34:1.;
+ vec3 irradiance=vec3(.012,.016,.025)+gain*(1.91*l.r*day+2.09*l.g*sun+1.33*l.b*lamp);
+ if(uMap>.5&&P.y<.09)irradiance*=1.-.57*exp(-12.*dot(uFeet-P.xz,uFeet-P.xz));
+ vec3 lin=albedo*albedo*irradiance;
+ if(m==8)lin=albedo*albedo*(1.2+5.8*lamp);
+ if(m==10||m==17)spec=.86;
+#ifdef QUICK
+ lin+=spec*irradiance*.054;
+ if(m==10)lin=mix(lin,vec3(.135),.58);
+#else
+ float fresnel=pow(1.-sat(dot(n,v)),4.);
+ vec3 toWindow=(P+reflection*((-3.75-P.z)/min(-.0001,reflection.z)));
+ float through=smoothstep(.0,.44,min(1.55-toWindow.x,toWindow.x+4.51))*smoothstep(0.,.47,min(2.45-toWindow.y,toWindow.y))*step(.001,-reflection.z);
+ float gleam=pow(max(0.,dot(reflection,normalize(vec3(-.53,.66,-1.)))),44.);
+ vec3 env=mix(irradiance*.16,day*1.4,through);
+ lin+=spec*((.16+.56*fresnel)*env+1.18*gleam*l.g*sun);
+ if(m==10){lin=mix(lin,env*.94,.69);}
+#endif
+ if(uUse.w>0.)lin+=vec3(.3,.147,.046)*uUse.w*exp(-3.82*dot(P-uUse.xyz,P-uUse.xyz));
+ // Shoulder on sunlit whites, gentle toe in the darkest creases.
+ vec3 c=max(vec3(0.),lin)*vec3(1.03,1.,.965);
+ c=(c*(1.81*c+.21))/(c*(1.58*c+.78)+.158);
+ c=pow(c,vec3(.506));
+ c=mix(c,vec3(.837,.891,.943),min(.15,dist*.0033)*uLight.x);
+ colour=vec4(c*film()+(hash(gl_FragCoord.xy)-.5)*.004,1.);
+}
+`;
+  S.HomeMaterials = Object.freeze({ vs, fs, sky, background });
+})(globalThis);

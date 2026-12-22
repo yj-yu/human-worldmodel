@@ -1,0 +1,357 @@
+/* WebGL 2 apartment. All programs, source geometry and illumination ship
+ * inside the Studio. Nothing from the GPU is used as a simulation input. */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio,
+    M = S.HomeMesh,
+    { Mat4, Ray, Vec3 } = S.Math;
+  function camera(w, h, { p, yaw, pitch, plan = false, bob = 0, height = 1.54, zoom = 1 }) {
+    const aspect = w / h;
+    let eye, target, fov;
+    if (plan) {
+      // A long lens keeps the miniature legible all the way to the far wall.
+      const length = 18;
+      eye = [0.1, length * 0.856, length * 0.517];
+      target = [0.1, 0.21, 0.14];
+      fov = 2 * Math.atan(Math.max(4.23, 5.98 / aspect) / length / zoom);
+      if (zoom > 1) {
+        const dx = p[0] * (1 - 1 / zoom),
+          dz = p[1] * (1 - 1 / zoom);
+        eye[0] += dx;
+        eye[2] += dz;
+        target[0] += dx;
+        target[2] += dz;
+      }
+    } else {
+      eye = [p[0], height + bob, p[1]];
+      target = M.add(eye, [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)]);
+      fov = Math.max(0.87, Math.min(1.46, 1.115 * Math.pow(1.55 / aspect, 0.45))) / zoom;
+    }
+    const view = Mat4.lookAt(eye, target, [0, 1, 0]);
+    const vp = Mat4.multiply(Mat4.perspective(fov, aspect, 0.029, 212), view);
+    const inv = Mat4.invert(vp);
+    function project(pos) {
+      const a = Vec3.transformMat4(pos, vp);
+      const z = vp[3] * pos[0] + vp[7] * pos[1] + vp[11] * pos[2] + vp[15];
+      return z < 0.04 ? null : [(w * (1 + a[0])) / 2, (h * (1 - a[1])) / 2, z];
+    }
+    function ray(x, y) {
+      return Ray.unproject(x, y, { width: w, height: h }, inv);
+    }
+    function ground(x, y) {
+      const { direction: d, origin: o } = ray(x, y);
+      if (d[1] > -0.005) return null;
+      return [o[0] - (o[1] * d[0]) / d[1], o[2] - (o[1] * d[2]) / d[1]];
+    }
+    return { eye, vp, inv, project, ground, ray };
+  }
+  function lighting(time, lights) {
+    const t = (time % 1440) / 60;
+    const smooth = (x) => Math.min(1, Math.max(0, x));
+    const day = smooth((t - 5.5) / 1.5) * smooth((19.7 - t) / 1.85);
+    const sun = day * (0.3 + 0.73 * Math.max(0, Math.sin((Math.PI * (t - 5.25)) / 13.25)));
+    return [day, sun, lights === 'on' ? 1 : lights === 'off' ? 0.015 : 0.122 + 0.878 * (1 - day)];
+  }
+  // Same physical lens as the direct view. Multiplication by the world-space
+  // reflection keeps the projected mirror frame fixed, even off axis.
+  function reflectView(view, x) {
+    const r = Mat4.identity();
+    r[0] = -1;
+    r[12] = x * 2;
+    const vp = Mat4.multiply(view.vp, r);
+    const eye = [x * 2 - view.eye[0], view.eye[1], view.eye[2]];
+    return { eye, vp, inv: Mat4.invert(vp) };
+  }
+  function mirrorPlane(view, w, h) {
+    const [x, , z] = view.eye;
+    const bath = x > 1.9 && z > 0.78;
+    if (!bath && x > 1.76) return 0;
+    const [plane, cy, cz, r, s] = bath ? [4.8925, 1.661, 2.929, 0.447, 0.499] : [1.78, 1.6, 1.26, 0.354, 0.354];
+    if (x > plane - 0.08) return 0;
+    const corners = [
+      [-1, -1],
+      [-1, 1],
+      [1, 1],
+      [1, -1],
+    ].map(([i, j]) => view.project([plane, cy + i * r, cz + j * s]));
+    if (!corners.some(Boolean)) return 0;
+    // The near plane may cut through a corner. Keep the reflection for a
+    // partially clipped pane instead of blinking at the edge of the image.
+    if (
+      corners.every(Boolean) &&
+      (corners.every(([u]) => u < 0) ||
+        corners.every(([u]) => u > w) ||
+        corners.every(([, v]) => v < 0) ||
+        corners.every(([, v]) => v > h))
+    )
+      return 0;
+    return plane;
+  }
+  function create(canvas, wake) {
+    const gl = canvas.getContext('webgl2', {
+      antialias: true,
+      alpha: false,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: false,
+    });
+    if (!gl) return null;
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const software = !!(
+      ext && /swiftshader|llvmpipe|software/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))
+    );
+    const release = [],
+      src = S.HomeMaterials;
+    function program(vs, fs) {
+      const p = gl.createProgram();
+      release.push(() => gl.deleteProgram(p));
+      for (const [kind, code] of [
+        [gl.VERTEX_SHADER, vs],
+        [gl.FRAGMENT_SHADER, fs],
+      ]) {
+        const shader = gl.createShader(kind);
+        gl.shaderSource(shader, code);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+        gl.attachShader(p, shader);
+        gl.deleteShader(shader);
+      }
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+      const u = {};
+      for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
+        const { name } = gl.getActiveUniform(p, i);
+        u[name] = gl.getUniformLocation(p, name);
+      }
+      return { p, u };
+    }
+    function buffer() {
+      const vao = gl.createVertexArray(),
+        v = gl.createBuffer(),
+        f = gl.createBuffer();
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, v);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, f);
+      let offset = 0;
+      [3, 3, 3, 2, 2].forEach((n, i) => {
+        gl.enableVertexAttribArray(i);
+        gl.vertexAttribPointer(i, n, gl.FLOAT, false, 52, offset);
+        offset += n * 4;
+      });
+      release.push(() => {
+        gl.deleteVertexArray(vao);
+        gl.deleteBuffer(v);
+        gl.deleteBuffer(f);
+      });
+      let count = 0;
+      return {
+        upload({ vertices, indices }, mode = gl.STATIC_DRAW) {
+          gl.bindVertexArray(vao);
+          gl.bindBuffer(gl.ARRAY_BUFFER, v);
+          gl.bufferData(gl.ARRAY_BUFFER, vertices, mode);
+          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, mode);
+          count = indices.length;
+        },
+        draw() {
+          gl.bindVertexArray(vao);
+          gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
+        },
+      };
+    }
+    function texture(i, linear) {
+      const tx = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0 + i);
+      gl.bindTexture(gl.TEXTURE_2D, tx);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, linear ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      release.push(() => gl.deleteTexture(tx));
+      return tx;
+    }
+    const backdrop = program(src.background, src.sky),
+      room = program(src.vs, src.fs);
+    const fast = software
+      ? program(src.vs, src.fs.replace('#version 300 es', '#version 300 es\n#define QUICK'))
+      : room;
+    const staticBatch = buffer(),
+      actor = buffer();
+    const light = S.HomeLight,
+      patches = S.HomeRoom.build();
+    const spec = M.layout(patches, light.size, light.rate);
+    const geometry = M.arrays(patches, light.size),
+      triangles = geometry.indices.length / 3;
+    staticBatch.upload(geometry);
+    texture(0, false);
+    const random = M.create(66821).random;
+    const tex = Uint8Array.from({ length: 65536 }, () => Math.floor(random() * 256));
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 256, 256, 0, gl.RED, gl.UNSIGNED_BYTE, tex);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    const field = texture(1, true);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([75, 0, 20, 255]));
+    let ready = false,
+      live = true,
+      frames = 0;
+    if (spec.code === light.code) {
+      const atlas = new Image();
+      atlas.onload = () => {
+        if (!live || atlas.width !== light.size || atlas.height !== light.size) return;
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, field);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+        ready = true;
+        wake();
+      };
+      atlas.src = 'data:image/webp;base64,' + light.webp;
+    }
+    // The clock texture only needs uploading when the body moves in time.
+    const display = texture(2, false);
+    const screen = document.createElement('canvas');
+    screen.width = 512;
+    screen.height = 288;
+    let screenData = null,
+      screenAt = -1;
+    function updateMonitor(scene) {
+      if (scene.data === screenData && scene.at === screenAt) return;
+      if (scene.data) S.HomeScreen.draw(screen, scene);
+      screenData = scene.data;
+      screenAt = scene.at;
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, display);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, screen);
+      gl.generateMipmap(gl.TEXTURE_2D);
+    }
+    const glass = texture(3, true);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    const framebuffer = gl.createFramebuffer(),
+      depth = gl.createRenderbuffer();
+    release.push(() => {
+      gl.deleteFramebuffer(framebuffer);
+      gl.deleteRenderbuffer(depth);
+    });
+    let oldWidth = 0,
+      oldHeight = 0,
+      mirrorWorks = true;
+    function beginMirror(w, h) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+      if (w === oldWidth && h === oldHeight) return true;
+      gl.activeTexture(gl.TEXTURE3);
+      gl.bindTexture(gl.TEXTURE_2D, glass);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, glass, 0);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
+      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
+      oldWidth = w;
+      oldHeight = h;
+      mirrorWorks = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      return mirrorWorks;
+    }
+    let previous = null,
+      lastData = null,
+      reflections = 0;
+    const restCranks = buffer();
+    restCranks.upload(M.arrays(S.HomeActor.crank()));
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    function render(view, scene, moving = false) {
+      const { plan, p, minute, lights, highlight } = scene;
+      const day = lighting(minute, lights);
+      const w = Math.max(1, canvas.clientWidth),
+        h = Math.max(1, canvas.clientHeight);
+      const factor = Math.min(
+        root.devicePixelRatio || 1,
+        Math.sqrt((moving ? (software ? 125000 : 1572864) : 2250000) / (w * h)),
+      );
+      const width = Math.max(1, Math.round(w * factor)),
+        height = Math.max(1, Math.round(h * factor));
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+      const stamp = [
+        w,
+        h,
+        width,
+        height,
+        ready,
+        minute,
+        lights,
+        plan,
+        scene.heading,
+        scene.phase,
+        scene.walking,
+        scene.action?.kind,
+        scene.action?.id,
+        scene.action?.phase,
+        highlight,
+        ...view.vp,
+      ].join('|');
+      if (previous === stamp && lastData === scene.data) return;
+      previous = stamp;
+      lastData = scene.data;
+      updateMonitor(scene);
+      const cycling = scene.action?.kind === 'ergometer';
+      function pass(lens, shape, x, y, plane) {
+        gl.viewport(0, 0, x, y);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        function bind({ p: prog, u }) {
+          gl.useProgram(prog);
+          gl.uniform3fv(u.uEye, lens.eye);
+          gl.uniform3fv(u.uLight, day);
+          gl.uniform1f(u.uMap, plan ? 1 : 0);
+          gl.uniform2f(u.uResolution, x, y);
+          gl.uniform1i(u.grain, 0);
+        }
+        bind(shape);
+        const { u } = shape;
+        gl.uniform1i(u.baked, 1);
+        gl.uniform1i(u.monitor, 2);
+        gl.uniform1i(u.uReflection, plane > 0 ? 3 : 0);
+        gl.uniform1f(u.uMirror, plane);
+        gl.uniform1f(u.uReady, ready ? 1 : 0);
+        gl.uniformMatrix4fv(u.uVP, false, lens.vp);
+        gl.uniform2fv(u.uFeet, p);
+        gl.uniform4fv(u.uUse, highlight || [0, 0, 0, 0]);
+        staticBatch.draw();
+        if (!cycling) restCranks.draw();
+        if (plan || scene.action || plane < 0) {
+          const props = S.HomeActor.build(plane < 0 ? { ...scene, plan: true, heading: scene.yaw } : scene);
+          if (cycling) props.push(...S.HomeActor.crank(scene.action));
+          if (props.length) {
+            actor.upload(M.arrays(props), gl.DYNAMIC_DRAW);
+            actor.draw();
+          }
+        }
+        bind(backdrop);
+        gl.uniformMatrix4fv(backdrop.u.uInv, false, lens.inv);
+        gl.bindVertexArray(null);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+      let plane = mirrorWorks && !plan ? mirrorPlane(view, w, h) : 0;
+      if (plane) {
+        const down = Math.min(0.64, Math.sqrt((moving && software ? 46500 : 400000) / (width * height)));
+        const mw = Math.max(1, Math.round(width * down)),
+          mh = Math.max(1, Math.round(height * down));
+        if (beginMirror(mw, mh)) {
+          pass(reflectView(view, plane), moving ? fast : room, mw, mh, -plane);
+          reflections++;
+        } else plane = 0;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      }
+      pass(view, software && moving ? fast : room, width, height, plane);
+      frames++;
+    }
+    return {
+      render,
+      software,
+      info: () => ({ ready, frames, reflections, triangles, software, code: spec.code }),
+      dispose() {
+        live = false;
+        for (const f of release) f();
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+      },
+    };
+  }
+  S.HomeRender = Object.freeze({ create, camera, lighting, reflectView, mirrorPlane });
+})(globalThis);

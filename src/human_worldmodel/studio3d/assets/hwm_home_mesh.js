@@ -1,0 +1,257 @@
+/* Small indexed parametric meshes in metres. Each rectangular patch owns a
+ * filtered light-map chart. The browser and the offline baker use this file. */
+(function (root) {
+  'use strict';
+  const S = (root.HWMStudio ||= {}),
+    pi = Math.PI;
+  const Mat = Object.freeze({
+    paint: 0,
+    oak: 1,
+    veneer: 2,
+    linen: 3,
+    floor: 4,
+    tile: 5,
+    brass: 6,
+    metal: 7,
+    bulb: 8,
+    stone: 9,
+    mirror: 10,
+    print: 11,
+    display: 12,
+    rug: 13,
+    leaf: 14,
+    city: 15,
+    ceramic: 16,
+    water: 17,
+    art: 18,
+    flame: 19,
+  });
+  const sub = (a, b) => a.map((v, i) => v - b[i]);
+  const scale = (a, k) => a.map((v) => v * k);
+  const unit = (a) => scale(a, 1 / (Math.hypot(...a) || 1));
+  const cross = ([x, y, z], [a, b, c]) => [y * c - z * b, z * a - x * c, x * b - y * a];
+  const add = (a, b) => a.map((v, i) => v + b[i]);
+  const apply = ([x, y, z], [a, b, c]) => [0, 1, 2].map((i) => a[i] * x + b[i] * y + c[i] * z);
+  function create(seed = 1839) {
+    const patches = [];
+    let pos = [0, 0, 0],
+      frame = [
+        [1, 0, 0],
+        [0, 1, 0],
+        [0, 0, 1],
+      ],
+      layer = 0,
+      density = 1;
+    const random = () => {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    function group(x, y, z, turn, draw, roll = 0, pitch = 0) {
+      const p = pos,
+        r = frame,
+        c = Math.cos(turn),
+        s = Math.sin(turn),
+        a = Math.cos(roll),
+        b = Math.sin(roll),
+        e = Math.cos(pitch),
+        f = Math.sin(pitch);
+      pos = add(p, apply([x, y, z], r));
+      frame = [
+        [c * a + s * f * b, e * b, -s * a + c * f * b],
+        [-c * b + s * f * a, e * a, s * b + c * f * a],
+        [s * e, -f, c * e],
+      ].map((q) => apply(q, r));
+      draw();
+      frame = r;
+      pos = p;
+    }
+    // 1 walls, 2 ceiling/pendants, 3 scenery. Only kitchenware and other
+    // small objects explicitly reduce their texel density.
+    function part(id, draw, d = 1) {
+      const old = layer,
+        k = density;
+      layer = id;
+      density = d;
+      draw();
+      density = k;
+      layer = old;
+    }
+    function patch(nx, ny, w, h, color, m, fn) {
+      const points = [];
+      for (let j = 0; j <= ny; j++)
+        for (let i = 0; i <= nx; i++) {
+          const [p, n] = fn(i / nx, j / ny, i, j);
+          points.push(...add(pos, apply(p, frame)), ...apply(n, frame));
+        }
+      patches.push({ nx, ny, w: w * density, h: h * density, color, m, layer, points });
+    }
+    function box(x, y, z, w, h, d, col, m = 0, r = 0, segments = 2) {
+      const o = [x, y, z],
+        sizes = [w, h, d],
+        radius = Math.min(r, 0.49 * Math.min(w, h, d));
+      const n = r ? segments * 2 + 1 : 1;
+      function along(i, span) {
+        if (i <= segments) return (radius ? (i / segments) * radius : 0) - span / 2;
+        return span / 2 - ((n - i) / segments) * radius;
+      }
+      for (let k = 0; k < 3; k++)
+        for (const sign of [-1, 1]) {
+          const a = (k + 1) % 3,
+            b = (k + 2) % 3;
+          patch(n, n, sizes[a], sizes[b], col, m, (u, v, i, j) => {
+            const q = [0, 0, 0];
+            q[k] = sign * sizes[k] * 0.5;
+            q[a] = r ? along(i, sizes[a]) : (u - 0.5) * sizes[a];
+            q[b] = r ? along(j, sizes[b]) : (v - 0.5) * sizes[b];
+            if (!r) {
+              const normal = [0, 0, 0];
+              normal[k] = sign;
+              return [add(o, q), normal];
+            }
+            const t = q.map((val, i) => Math.sign(val) * Math.min(Math.abs(val), sizes[i] * 0.5 - radius));
+            const normal = unit(sub(q, t));
+            return [add(add(o, t), scale(normal, radius)), normal];
+          });
+        }
+    }
+    // A profile runs from the lower axis, around the outside and back
+    // down its inner wall. Split at a crease to keep porcelain lips sharp.
+    function lathe(x, y, z, profile, col, m = 0, steps = 24, aspect = 1) {
+      const l = profile.length - 1;
+      const width = 2 * pi * Math.max(...profile.map((p) => p[0]));
+      const height = profile.slice(1).reduce((d, v, i) => d + Math.hypot(...sub(v, profile[i])), 0);
+      patch(steps, l, width, height, col, m, (u, v, i, j) => {
+        const a = 2 * pi * u,
+          c = Math.cos(a),
+          s = Math.sin(a),
+          [r, t] = profile[j];
+        const [dr, dy] = sub(profile[Math.min(l, j + 1)], profile[Math.max(0, j - 1)]);
+        return [
+          [x + r * c, y + t, z + aspect * r * s],
+          r < 0.00001 ? [0, Math.sign(-dr), 0] : unit([dy * c, -dr, (dy * s) / aspect]),
+        ];
+      });
+    }
+    function ball(x, y, z, rx, ry, rz, col, m = 0, n = 16) {
+      patch(n, Math.ceil(n * 0.625), pi * 2 * Math.max(rx, rz), pi * ry, col, m, (u, v) => {
+        const a = 2 * pi * u,
+          b = pi * (v - 0.5),
+          c = Math.cos(b) * Math.cos(a),
+          s = Math.cos(b) * Math.sin(a),
+          t = Math.sin(b);
+        return [[x + rx * c, y + ry * t, z + rz * s], unit([c / rx, t / ry, s / rz])];
+      });
+    }
+    function rod(a, b, r, col, m = 0, n = 10, r2 = r, cap = true) {
+      const diff = sub(b, a),
+        l = Math.hypot(...diff),
+        axis = unit(diff),
+        side = unit(cross(axis, Math.abs(axis[1]) < 0.8 ? [0, 1, 0] : [0, 0, 1])),
+        up = cross(axis, side);
+      const normal = (u) => add(scale(side, Math.cos(u * 2 * pi)), scale(up, Math.sin(u * 2 * pi)));
+      patch(n, 1, 2 * pi * Math.max(r, r2), l, col, m, (u, v) => {
+        const q = normal(u);
+        return [add(v ? b : a, scale(q, v ? r2 : r)), unit(add(q, scale(axis, (r - r2) / l)))];
+      });
+      if (cap)
+        for (const [p, size, dir] of [
+          [a, r, -1],
+          [b, r2, 1],
+        ])
+          patch(n, 1, size * 2 * pi, size, col, m, (u, v) => [
+            v ? add(p, scale(normal(u), size)) : p,
+            scale(axis, dir),
+          ]);
+    }
+    function post(x, y, z, r, h, c, m = 0, n = 18, r2 = r) {
+      rod([x, y, z], [x, y + h, z], r, c, m, n, r2);
+    }
+    function arc(x, y, z, rx, rz, r, col, m = 0, lo = 0, hi = pi * 2, n = 24) {
+      patch(n, 8, (hi - lo) * Math.max(rx, rz), 2 * pi * r, col, m, (u, v) => {
+        const a = lo + (hi - lo) * u,
+          b = v * 2 * pi,
+          c = Math.cos(a),
+          s = Math.sin(a),
+          t = Math.cos(b),
+          q = Math.sin(b);
+        return [
+          [x + (rx + t * r) * c, y + q * r, z + (rz + t * r) * s],
+          [t * c, q, t * s],
+        ];
+      });
+    }
+    return { patches, random, patch, group, part, box, rod, post, arc, ball, lathe };
+  }
+  function layout(patches, size = 2048, rate = 52) {
+    // Sorting uses rounded integer extents. Small trig differences across
+    // engines must not move one patch to another tile.
+    const entries = patches
+      .filter((p) => p.layer !== 3)
+      .map((p, index) => {
+        const length = (d) => Math.max(2, 1 + Math.round((Math.round(d * 10000) * rate) / 10000));
+        const w = length(p.w),
+          h = length(p.h);
+        return { index, p, w: Math.max(w, h), h: Math.min(w, h), flip: h > w };
+      })
+      .sort((a, b) => b.h - a.h || a.index - b.index);
+    let x = 0,
+      y = 0,
+      row = 0,
+      code = 1;
+    for (const e of entries) {
+      const { w, h, p, flip } = e;
+      if (x + w + 2 > size) {
+        y += row;
+        x = 0;
+        row = 0;
+      }
+      p.uv = [x + 1, y + 1, w, h, flip];
+      code = (Math.imul(31, code) + w * 5 + h * 7 + e.index * 13 + (flip ? 1 : 0)) >>> 0;
+      x += w + 2;
+      row = Math.max(row, h + 2);
+    }
+    return { size, rate, used: y + row, code };
+  }
+  function arrays(patches, size = 2048) {
+    let count = 0,
+      faces = 0;
+    for (const p of patches) {
+      count += (p.nx + 1) * (p.ny + 1);
+      faces += 2 * p.nx * p.ny;
+    }
+    const vertices = new Float32Array(count * 13),
+      indices = new Uint32Array(faces * 3);
+    let offset = 0,
+      n = 0;
+    for (const { points, color: c, m, nx, ny, layer, uv } of patches) {
+      const [x, y, w, h, flip] = uv || [0, 0, 1, 1, false];
+      for (let j = 0; j <= ny; j++)
+        for (let i = 0; i <= nx; i++) {
+          const k = offset + (nx + 1) * j + i,
+            p = k * 13,
+            q = (k - offset) * 6;
+          for (let t = 0; t < 6; t++) vertices[p + t] = points[q + t];
+          vertices[p + 6] = ((c >> 16) & 255) / 255;
+          vertices[p + 7] = ((c >> 8) & 255) / 255;
+          vertices[p + 8] = (c & 255) / 255;
+          vertices[p + 9] = m;
+          vertices[p + 10] = layer;
+          vertices[p + 11] = (x + 0.5 + (w - 1) * (flip ? j / ny : i / nx)) / size;
+          vertices[p + 12] = (y + 0.5 + (h - 1) * (flip ? i / nx : j / ny)) / size;
+          if (i < nx && j < ny) {
+            const b = k + 1,
+              d = k + nx + 1;
+            indices[n++] = k;
+            indices[n++] = b;
+            indices[n++] = d;
+            indices[n++] = d;
+            indices[n++] = b;
+            indices[n++] = d + 1;
+          }
+        }
+      offset += (nx + 1) * (ny + 1);
+    }
+    return { vertices, indices };
+  }
+  S.HomeMesh = Object.freeze({ Mat, create, layout, arrays, unit, add, sub, cross, scale });
+})(globalThis);

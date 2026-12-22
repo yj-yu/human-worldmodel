@@ -133,3 +133,139 @@ def test_distance_and_branch_only_charge_real_movement_and_past_inputs():
     assert.equal(c.events.length,3);
     assert.equal(H.wait(c,20).at,32);
     """)
+
+
+def test_routes_are_built_from_actions_across_languages_and_clocks():
+    run("""
+    for(const name of ['prompt','home_intent'])require('./hwm_'+name);
+    const {HomeIntent:I,ScenarioPrompt:Q}=HWMStudio;
+    const a=H.wait(H.initial({person,start:1350}),71);
+    (async()=>{
+      assert.equal(I.link("집에서 물 400mL").request,"물 400mL");
+      assert.equal(I.link("집중해서 달리기"),null);
+      assert.equal(I.destination("go to the fridge"),'fridge');
+      assert.equal((await I.read("화장실로 가자",a,Q.parse)).id,'toilet');
+      const {jobs}=await I.read("초코파이 한 상자 먹고 한 시간 뒤 소변",a,Q.parse);
+      assert.deepEqual(jobs.map(x=>x.id),['table','sofa','toilet']);
+      assert.deepEqual(jobs.map(x=>x.input.duration),[20,60,undefined]);
+      assert.equal(jobs[0].input.sugars,168);
+      const drink=await I.read('drink 315ml of water and pee after 30 minutes',a,Q.parse);
+      assert.equal(drink.jobs[0].input.amount,315);
+      assert.equal(drink.jobs[1].input.duration,29);
+      const bike=await I.read('실내자전거 135 W 80rpm 30분',a,Q.parse);
+      assert.equal(bike.jobs[0].input.rpm,80);
+      assert.equal((await I.read('침대에서 23분 쉬기',a,Q.parse)).jobs[0].input.duration,23);
+      await assert.rejects(()=>I.read('rest for 9 hours',a,Q.parse),/duration/);
+      await assert.rejects(()=>I.read('run for 30 minutes',a,Q.parse),/homeEvent/);
+      await assert.rejects(()=>I.read('insulin injection',a,Q.parse));
+      assert.throws(()=>I.compile(a,{ok:true,start:1421,events:[D.makeEvent('water',0,{duration:13}),D.makeEvent('meal',5)]}),/homeTime/);
+      assert.deepEqual(a.events,[]);
+      assert.equal(a.at,71);
+    })().catch(e=>{console.error(e);process.exitCode=1});
+    """)
+
+
+def test_camera_motion_and_picking_obey_walls_at_low_and_high_framerates():
+    run("""
+    for(const key of ['math','home_mesh','home_player','home_render','home_actor'])require('./hwm_'+key);
+    const {HomePlayer:P,HomeRender:R,HomeActor:A}=HWMStudio;
+    const player=P.initial();
+    assert.equal(M.nearest(player.p,player.yaw),null);
+    for(const from of Object.keys(M.stations))for(const to of Object.keys(M.stations)){
+      for(const dt of [.033,.215]){
+        const s=P.initial();
+        s.p=at(from);
+        assert(P.go(s,to));
+        let arrived;
+        for(let i=0;i<550&&!arrived;i++){
+          const a=P.step(s,dt);arrived=a.arrived;
+          assert(a.m<=dt*H.speed+1e-6);
+          assert(M.free(s.p));
+        }
+        assert.equal(arrived,to);
+        assert.deepEqual(M.nearest(s.p,s.yaw),to);
+        const view=R.camera(1024,768,s),q=view.project(M.stations[to][1]);
+        assert(q[0]>0&&q[0]<1024&&q[1]>0&&q[1]<768);
+        const hit=P.pick(view,q[0],q[1],false);
+        assert.equal(hit?.id,to);
+      }
+    }
+    assert(P.go(player,'desk'));
+    const dx=P.step(player,1/30,{right:1});
+    assert.equal(player.target,null);
+    assert(dx.m>0);
+    const s={...P.initial(),plan:true};
+    const c=R.camera(1100,780,s);
+    for(const [name,[p]] of Object.entries(M.stations)){
+      const [x,y]=c.project([p[0],0,p[1]]);
+      assert(M.dist(c.ground(x,y),p)<.002);
+      const patches=A.build({...s,p,action:{id:name,phase:.3,kind:M.stations[name][3][0]}});
+      assert(patches.every(g=>g.points.every(Number.isFinite)));
+    }
+    """)
+
+
+def test_baked_irradiance_layout_and_geometry_are_reproducible():
+    run("""
+    for(const k of ['home_mesh','home_room','home_light'])require('./hwm_'+k);
+    const {HomeMesh:Mesh,HomeRoom:Room,HomeLight:L}=HWMStudio;
+    const bytes=Buffer.from(L.webp,'base64');
+    assert.equal(bytes.toString('ascii',8,12),'WEBP');
+    assert(bytes.length<400000);
+    const room=Room.build(),layout=Mesh.layout(room,L.size,L.rate);
+    assert.equal(layout.code,L.code);
+    assert.equal(layout.used,L.used);
+    assert(layout.used<=layout.size);
+    const used=new Uint8Array(layout.size**2);
+    for (const p of room){
+      if(p.layer===3)continue;
+      const [x,y,w,h]=p.uv;
+      assert(x>=1&&y>=1&&x+w<L.size&&y+h<L.size);
+      for(let j=y-1;j<y+h+1;j++)for(let i=x-1;i<x+w+1;i++)assert(!used[j*L.size+i]++);
+    }
+    const {vertices,indices}=Mesh.arrays(room,L.size);
+    assert(vertices.every(Number.isFinite));
+    assert(indices.length>300000&&indices.every(i=>i<vertices.length/13));
+    """)
+
+
+def test_plane_reflection_foot_contact_and_only_elapsed_readings_on_screens():
+    run("""
+    for(const k of ['math','home_mesh','home_player','home_render','home_actor','home_screen'])require('./hwm_'+k);
+    const {HomeRender:R,HomeActor:A,HomeScreen:B,Math:{Vec3}}=HWMStudio;
+    for(const [x,eye,y,z] of [[1.78,[.31,1.28],1.6,1.26],[4.8925,[3.69,2.925],1.661,2.929]]){
+      const view=R.camera(960,660,{p:eye,yaw:Math.PI/2,pitch:.01});
+      assert.equal(R.mirrorPlane(view,960,660),x);
+      const reflected=R.reflectView(view,x);
+      assert(Math.abs(reflected.eye[0]+view.eye[0]-2*x)<1e-6);
+      for(const j of [-.21,.11,.29]){
+        const pt=[x,y+j,z-.23];
+        const p=Vec3.transformMat4(pt,view.vp);
+        const q=Vec3.transformMat4(pt,reflected.vp);
+        assert(p.every((v,k)=>Math.abs(v-q[k])<2e-6));
+      }
+    }
+    for(const rpm of [50,73,110]){
+      for(let i=0;i<=32;i++){
+        const a={kind:"ergometer",rpm,phase:i/32};
+        const left=A.pedal(a,-1),right=A.pedal(a,1);
+        assert(Math.abs(Math.hypot(right[1]-.376,right[2]-3.033)-.166)<1e-8);
+        assert(Math.abs(left[1]+right[1]-.752)<1e-8);
+        assert(A.crank(a).every(v=>v.points.every(Number.isFinite)));
+      }
+    }
+    const data=H.wait(H.initial({person}),50).run.data;
+    function draw(){
+      const commands=[];
+      const g=new Proxy({},{get:(_,k)=>(...args)=>commands.push([k,...args])});
+      B.draw({getContext:()=>g},{at:24,minute:504,data});
+      return commands;
+    }
+    HWMStudio.WorldView={clock:n=>n.toString()};
+    const first=draw();
+    data.glucose.fill(998,25);
+    data.hr.fill(999,25);
+    assert.deepEqual(draw(),first);
+    data.glucose[24]=139;
+    assert.notDeepEqual(draw(),first);
+    """)

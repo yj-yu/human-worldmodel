@@ -117,10 +117,15 @@
     const [x, , z] = s[1];
     return free(at) && dist(at, [x, z]) < 1.52 && clear(at, s[0], 0.033);
   }
-  function nearest(at) {
+  function nearest(at, yaw = undefined) {
     return (
       Object.keys(stations)
-        .filter((id) => reachable(at, id))
+        .filter((id) => {
+          if (!reachable(at, id)) return false;
+          if (yaw === undefined) return true;
+          const [x, , z] = stations[id][1];
+          return (x - at[0]) * Math.sin(yaw) - (z - at[1]) * Math.cos(yaw) > 0;
+        })
         .sort((a, b) => dist(at, stations[a][0]) - dist(at, stations[b][0]))[0] || null
     );
   }
