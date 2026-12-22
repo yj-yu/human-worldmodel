@@ -12,12 +12,15 @@ import json
 import math
 import re
 import subprocess
+from hashlib import sha256
 from pathlib import Path
 from statistics import fmean
 from xml.etree import ElementTree as ET
 
 from ergometry import DYNAMICS, verify
 from postmeal import CONVERSION
+
+OUTPUT_SOLVER = DYNAMICS
 
 HASHIMOTO = "7191efd93a457e0918d86a3a90c016a25be58d60de140bee498ef84fbd8758ee"
 SOLOMON = "89d47cb6ed13d193ce68553823b0e3725b4b2d4a3da191326619008a80b29cb9"
@@ -122,7 +125,7 @@ def simulate(case, method):
     elif method != "timed":
         raise ValueError("method")
     run = subprocess.run(
-        ["node", "-e", program, str(DYNAMICS)],
+        ["node", "-e", program, str(OUTPUT_SOLVER)],
         input=json.dumps(info, allow_nan=False),
         text=True,
         check=True,
@@ -204,7 +207,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", type=Path)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--historical", action="store_true", help="Verify the original published simulation without changing active assets")
     args = parser.parse_args()
+    if args.historical:
+        OUTPUT_SOLVER = Path(__file__).with_name("frozen") / "hwm_dynamics.js"
     report = results(args.directory)
     js = (
         "// Group contrasts from published summaries, see tools/evidence/README.md.\n(globalThis.HWMStudio ||= {}).WalkTransfer = "
@@ -212,7 +218,10 @@ if __name__ == "__main__":
         + ";\n"
     )
     output = DYNAMICS.with_name("hwm_walk_transfer.js")
-    if args.check:
+    if args.historical:
+        if sha256(js.encode("utf-8")).hexdigest() != "39cbaa09b59a17ef4c4abc0550b4168d303a90de1c38a3b3273a085ee131e9d4":
+            raise SystemExit("Historical replay does not match")
+    elif args.check:
         if js != output.read_text():
             raise SystemExit("Walking transfers do not match")
     else:

@@ -49,6 +49,7 @@
       next = D.makeEvent('meal', e.at, Foods.meal(items, e.duration ?? 0, e.gi));
     } else {
       next = { ...e, amount: target };
+      delete next.offer;
       for (const k of Foods.fields) if (k !== 'amount' && e[k] != null) next[k] = e[k] * share;
     }
     return D.check([next])[0];

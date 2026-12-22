@@ -5,6 +5,7 @@
   const S = root.HWMStudio,
     D = S.Dynamics,
     V = S.WorldView,
+    P = S.PortionView,
     W = S.WorldSession;
   const { icon, metrics, unit, pairedValues } = V;
   const clamp = (v, min, max) => Math.max(min, Math.min(v, max));
@@ -28,6 +29,7 @@
        <div class="wf-tabs" role="group" aria-label="${t('기존 일정 처리', 'Schedule changes')}">${modes.map(([k, title]) => button(`data-mode="${k}"`, title)).join('')}</div>
        <div id="wf-rule"></div>
        <div id="wf-stops"></div>
+       <div id="wf-taken"></div>
        <label class="wf-label" for="wf-input">${t('이후에 할 일', 'What happens next')}</label>
        <textarea id="wf-input" maxlength="${S.ScenarioPrompt.MAX_LENGTH}" spellcheck="false" autocomplete="off" rows="2" placeholder="${t('물 300mL 마시고 20분 뒤에 걷기 15분', 'Drink 300 mL of water. In 20 min walk for 15 min.')}"></textarea>
        <label class="wf-weather"><input id="wf-outside" type="checkbox">${t('기온과 습도, 풍속 설정', 'Set temperature, humidity and wind')}</label>
@@ -49,7 +51,9 @@
        <input id="wf-tick" aria-label="${t('이후 살펴볼 시간', 'Inspect a future minute')}" type="range" step="1">
        <div class="wf-row wf-skips" id="wf-skips"></div>
        <div class="wf-row wf-label wf-bottom"><b>${t('같은 시각의 신체 상태', 'Body at this time')}</b><span id="wf-count"></span></div>
+       <div id="wf-pools"></div>
        <div id="wf-table"></div>
+       <div id="wf-portions"></div>
        <div id="wf-note"></div>
        ${V.btn('future-model', t('같은 일정으로 혈당과 심박 예측', 'Forecast glucose and pulse for this pair'), icon('chart', 15) + t('학습 모델로 2시간 예측', 'Two-hour model forecast'), 'w-roll-open', 'disabled')}
      </div>
@@ -117,6 +121,7 @@
     const abort = new AbortController();
     const on = (el, type, fn) => el.addEventListener(type, fn, { signal: abort.signal });
     let version = 0,
+      portion = null,
       preview = null,
       at = Math.min(st.minute, limit),
       tick = at,
@@ -125,7 +130,7 @@
     let stops = [],
       selected = false,
       busy = false;
-    const lanes = () => source.events.filter((e) => W.lane(e) && W.ongoing(e, at));
+    const lanes = () => source.events.filter((e) => W.interruptible(e) && W.ongoing(e, at));
     const pending = () => source.events.filter((e) => e.at >= at && e.kind !== 'sleep');
     const errors = {
       endOfDay: t(
@@ -137,8 +142,8 @@
         'Name the activity first, e.g. “Stop walking and drink 200 mL of water”.',
       ),
       inactive: t(
-        '이 시점에 진행 중인 운동, 열 노출, 스트레스 중에서 선택하세요.',
-        'Select an activity, heat exposure or stress that is active at this minute.',
+        '진행 중인 항목을 고르세요. 음식과 음료는 섭취 시간이 지정되어야 합니다.',
+        'Choose an ongoing event. Food and drinks need an explicit duration.',
       ),
       past: t(
         '선택한 시각 이후의 행동만 입력하세요. 전날 수면은 그대로 둡니다.',
@@ -171,7 +176,8 @@
       const current = active.map((e) =>
         e.kind === 'wind' ? st.l.eventLine(e).split(' · ')[0] : eventName(e.kind),
       );
-      if (intake) current.push(eventName(intake.kind));
+      if (intake && !active.some((e) => e.kind === intake.kind)) current.push(eventName(intake.kind));
+      $('taken').innerHTML = P.progress(active, at, t);
       if (voiding) current.push(eventName('void'));
       const more = pending().filter((e) => e.at > at).length;
       $('clock').textContent = stamp(at);
@@ -188,19 +194,19 @@
           'End activity, heat, wind and stress. Discard future events. Finish intake already in progress.',
         ),
         stop: t(
-          '선택한 활동만 여기서 끝냅니다. 이후 일정은 유지합니다.',
-          'End only the selected activity. Keep later events.',
+          '선택한 항목만 멈춥니다. 먹고 마신 양과 이후 일정은 유지합니다.',
+          'Stop selected events. Keep what was consumed and all later plans.',
         ),
       };
       $('rule').textContent = explanation[mode];
-      const available = active.map(W.lane);
+      const available = active.map(W.interruptible);
       stops = stops.filter((k) => available.includes(k));
       if (autoSelect && !stops.length && available.length === 1) stops = available;
       $('stops').hidden = mode !== 'stop';
       $('stops').innerHTML =
         active
           .map((e) => {
-            const k = W.lane(e);
+            const k = W.interruptible(e);
             return button(
               `data-lane="${k}" aria-pressed="${stops.includes(k)}"`,
               (stops.includes(k) ? '✓ ' : '') +
@@ -221,11 +227,17 @@
     }
     function changeList(suggested, guesses) {
       const { changes, removed } = preview;
+      const retained = (row) => preview.retained.find((e) => e.kind === row.kind && e.at === row.at);
       const row = (e, sign, i) => {
         const guessed = sign === '+' ? a.assumption(guesses[i], e.kind, l) : '';
         const shortened = sign === '−' && e.at < at;
         const when = shortened ? stamp(at) + t(' 종료', ' end') : stamp(e.at);
-        const info = shortened ? eventLine({ ...e, duration: at - e.at }) + t(' 진행', ' elapsed') : eventLine(e);
+        const kept = shortened && retained(e);
+        const info = kept?.offer
+          ? t('섭취 완료 · ', 'Consumed · ') + eventLine(kept)
+          : shortened
+            ? eventLine({ ...e, duration: at - e.at }) + t(' 진행', ' elapsed')
+            : eventLine(e);
         return `<div><b>${sign} ${eventName(e.kind)}</b><time>${when}</time><span>${info}${guessed ? ' · ' + guessed : ''}</span></div>`;
       };
       $('events').innerHTML =
@@ -262,6 +274,9 @@
       const rowFor = (k) => pairedValues(k, A.data[k][tick], B?.data[k][tick] ?? A.data[k][tick]);
       const pair = rowFor(key);
       const card = (title, text) => `<div><span>${title}</span><b>${text}</b></div>`;
+      $('pools').innerHTML = P.stores(portion, tick, t);
+      for (const b of $('portions').querySelectorAll('[data-void-time]'))
+        b.setAttribute('aria-pressed', String(+b.dataset.voidTime === tick));
       $('cards').innerHTML =
         card(t('A · 원래 일정', 'A · Original'), pair.before) +
         card(t('B · 바꾼 일정', 'B · Edited'), B ? pair.after : '—') +
@@ -320,7 +335,9 @@
       const hadResult = !!preview || busy;
       version++;
       busy = false;
-      preview = null;
+      preview = portion = null;
+      $('portions').replaceChildren();
+      forecast.hidden = false;
       apply.disabled = forecast.disabled = true;
       $('check').disabled = false;
       $('check').removeAttribute('aria-busy');
@@ -398,12 +415,17 @@
               ? focus
               : metrics.reduce((p, k) => (impact(k) > impact(p) ? k : p), focus);
         }
+        portion = P.paths(trial);
         preview = trial;
+        $('portions').innerHTML = P.samples(trial, t, stamp) + P.sensors(portion, t, stamp);
         const d = trial.differences[key];
         tick = d.begin === null ? (trial.first ?? at) : d.when;
         changeList(plan.suggested, plan.assumptions);
         render();
-        apply.disabled = forecast.disabled = false;
+        apply.disabled = false;
+        // A meal-at-onset GRU would encode different past actions here.
+        // Use the two prefix-preserving sensor forecasts in this panel.
+        forecast.hidden = forecast.disabled = !!portion.sensor;
         if (dialog.clientWidth < 700) $('output').scrollIntoView({ block: 'nearest' });
       } catch (e) {
         if (token !== version) return;
@@ -458,6 +480,9 @@
       else if (jump) {
         tick = jump === 'max' ? preview.differences[key].when : at + Number(jump);
         render();
+      } else if (btn.dataset.voidTime) {
+        tick = Number(btn.dataset.voidTime);
+        setKey('voided');
       } else if (signal) setKey(signal);
     });
     on(dialog, 'input', (e) => {

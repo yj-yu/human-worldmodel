@@ -1,0 +1,644 @@
+{
+  "brno": {
+    "bootstrap": {
+      "refits": 2000,
+      "running_minus_percentile95": {
+        "delay": [
+          0.14663279694183945,
+          0.36402359252627076
+        ],
+        "plain": [
+          0.01150148201026684,
+          0.03824482934312776
+        ],
+        "planned": [
+          -0.024608526764163585,
+          0.023484010665017097
+        ]
+      },
+      "seed": 26401
+    },
+    "quarters": [
+      {
+        "bins": 3535,
+        "mae": {
+          "context": 13.690913879603922,
+          "delay": 12.13209385197695,
+          "persistence": 13.77354451991179,
+          "plain": 12.814165286743247,
+          "planned": 12.841391349172298,
+          "running": 12.870817908255402
+        },
+        "people": 56,
+        "reference": "running",
+        "reference_minus": {
+          "context": {
+            "improved": 45,
+            "mae": -0.8200959713485185,
+            "path_shift": 4.052104965515624
+          },
+          "delay": {
+            "improved": 5,
+            "mae": 0.7387240562784527,
+            "path_shift": 2.1803955559072383
+          },
+          "persistence": {
+            "improved": 33,
+            "mae": -0.9027266116563842,
+            "path_shift": 11.558890914644065
+          },
+          "plain": {
+            "improved": 9,
+            "mae": 0.056652621512156505,
+            "path_shift": 0.21593202120432592
+          },
+          "planned": {
+            "improved": 17,
+            "mae": 0.02942655908310445,
+            "path_shift": 0.16385279666286437
+          }
+        },
+        "small": false,
+        "starts": 594
+      },
+      {
+        "bins": 3534,
+        "mae": {
+          "context": 19.52468790542678,
+          "delay": 18.434413710015583,
+          "persistence": 25.010626150763358,
+          "plain": 18.536967359622015,
+          "planned": 18.532346531721796,
+          "running": 18.56149841318601
+        },
+        "people": 56,
+        "reference": "running",
+        "reference_minus": {
+          "context": {
+            "improved": 41,
+            "mae": -0.9631894922407701,
+            "path_shift": 4.469999448678148
+          },
+          "delay": {
+            "improved": 24,
+            "mae": 0.1270847031704229,
+            "path_shift": 2.455718086964438
+          },
+          "persistence": {
+            "improved": 53,
+            "mae": -6.449127737577348,
+            "path_shift": 14.505529825375644
+          },
+          "plain": {
+            "improved": 23,
+            "mae": 0.024531053563995067,
+            "path_shift": 0.18596371334643286
+          },
+          "planned": {
+            "improved": 20,
+            "mae": 0.02915188146421193,
+            "path_shift": 0.32660330921348785
+          }
+        },
+        "small": false,
+        "starts": 594
+      },
+      {
+        "bins": 3536,
+        "mae": {
+          "context": 16.825361655132948,
+          "delay": 16.48879833666526,
+          "persistence": 20.302590801473816,
+          "plain": 16.4612674378185,
+          "planned": 16.495604476816784,
+          "running": 16.467093406185054
+        },
+        "people": 56,
+        "reference": "running",
+        "reference_minus": {
+          "context": {
+            "improved": 31,
+            "mae": -0.3582682489478975,
+            "path_shift": 4.294648269501772
+          },
+          "delay": {
+            "improved": 30,
+            "mae": -0.021704930480204117,
+            "path_shift": 1.3564989054014809
+          },
+          "persistence": {
+            "improved": 47,
+            "mae": -3.835497395288758,
+            "path_shift": 14.973808599400614
+          },
+          "plain": {
+            "improved": 26,
+            "mae": 0.005825968366553342,
+            "path_shift": 0.16444814468454208
+          },
+          "planned": {
+            "improved": 33,
+            "mae": -0.02851107063173178,
+            "path_shift": 0.32498104457472554
+          }
+        },
+        "small": false,
+        "starts": 594
+      },
+      {
+        "bins": 3538,
+        "mae": {
+          "context": 15.768772294926448,
+          "delay": 15.273008112488428,
+          "persistence": 19.85588838916761,
+          "plain": 15.49358715876258,
+          "planned": 15.544569419148063,
+          "running": 15.50888855838156
+        },
+        "people": 56,
+        "reference": "running",
+        "reference_minus": {
+          "context": {
+            "improved": 31,
+            "mae": -0.2598837365448885,
+            "path_shift": 3.747867374987884
+          },
+          "delay": {
+            "improved": 20,
+            "mae": 0.2358804458931319,
+            "path_shift": 1.9466779602974476
+          },
+          "persistence": {
+            "improved": 45,
+            "mae": -4.346999830786051,
+            "path_shift": 15.56702844429371
+          },
+          "plain": {
+            "improved": 25,
+            "mae": 0.015301399618981026,
+            "path_shift": 0.21153115506352685
+          },
+          "planned": {
+            "improved": 34,
+            "mae": -0.035680860766502454,
+            "path_shift": 0.29694280036345155
+          }
+        },
+        "small": false,
+        "starts": 594
+      }
+    ],
+    "sequence": {
+      "bins": 14143,
+      "mae": {
+        "context": 16.472410679025565,
+        "delay": 15.594694813267179,
+        "persistence": 19.775250063353667,
+        "plain": 15.838464056066337,
+        "planned": 15.864765234267514,
+        "running": 15.864250417911867
+      },
+      "people": 56,
+      "reference": "running",
+      "reference_minus": {
+        "context": {
+          "improved": 39,
+          "mae": -0.6081602611136958,
+          "path_shift": 4.1410027038827
+        },
+        "delay": {
+          "improved": 11,
+          "mae": 0.2695556046446908,
+          "path_shift": 1.9843965900623115
+        },
+        "persistence": {
+          "improved": 52,
+          "mae": -3.9109996454418003,
+          "path_shift": 14.152154092531363
+        },
+        "plain": {
+          "improved": 11,
+          "mae": 0.02578636184553134,
+          "path_shift": 0.19414979983624794
+        },
+        "planned": {
+          "improved": 28,
+          "mae": -0.0005148163556456213,
+          "path_shift": 0.2783299200106379
+        }
+      },
+      "small": false,
+      "starts": 594
+    },
+    "single": {
+      "bins": 19812,
+      "mae": {
+        "context": 15.609803399151486,
+        "delay": 14.893644701648693,
+        "persistence": 18.128157310785067,
+        "plain": 15.057505063763326,
+        "planned": 15.052317674342047,
+        "running": 15.071958091714828
+      },
+      "people": 56,
+      "reference": "running",
+      "reference_minus": {
+        "context": {
+          "improved": 43,
+          "mae": -0.537845307436659,
+          "path_shift": 3.679136678635768
+        },
+        "delay": {
+          "improved": 14,
+          "mae": 0.1783133900661335,
+          "path_shift": 1.9009017479256143
+        },
+        "persistence": {
+          "improved": 48,
+          "mae": -3.056199219070239,
+          "path_shift": 12.719089195015085
+        },
+        "plain": {
+          "improved": 20,
+          "mae": 0.014453027951502082,
+          "path_shift": 0.18772821265170453
+        },
+        "planned": {
+          "improved": 11,
+          "mae": 0.01964041737277828,
+          "path_shift": 0.12590047051712117
+        }
+      },
+      "small": false,
+      "starts": 831
+    }
+  },
+  "coefficients_sha256": "f269d321fed34b1e009b64e30005989a0c64099c4c4df3dacfa27d7f6455cf02",
+  "duke": {
+    "bootstrap": {
+      "refits": 2000,
+      "running_minus_percentile95": {
+        "delay": [
+          0.08384719086357686,
+          0.7422558906584983
+        ],
+        "plain": [
+          -0.020769487781288776,
+          0.026635338171507598
+        ],
+        "planned": [
+          -0.03393175572174662,
+          0.0846307512232034
+        ]
+      },
+      "seed": 26402
+    },
+    "nominal": {
+      "bins": 1560,
+      "mae": {
+        "context": 23.114981446842716,
+        "delay": 21.365757662344603,
+        "persistence": 26.396098753829015,
+        "plain": 22.006926242670822,
+        "planned": 22.02620280588858,
+        "running": 22.047449821727287
+      },
+      "people": 7,
+      "reference": "running",
+      "reference_minus": {
+        "context": {
+          "improved": 7,
+          "mae": -1.067531625115434,
+          "path_shift": 3.7300710812258857
+        },
+        "delay": {
+          "improved": 0,
+          "mae": 0.6816921593826802,
+          "path_shift": 1.6725115186212254
+        },
+        "persistence": {
+          "improved": 7,
+          "mae": -4.3486489321017325,
+          "path_shift": 11.034233819200889
+        },
+        "plain": {
+          "improved": 0,
+          "mae": 0.0405235790564648,
+          "path_shift": 0.11823452078677002
+        },
+        "planned": {
+          "improved": 1,
+          "mae": 0.02124701583869967,
+          "path_shift": 0.09416369154134997
+        }
+      },
+      "small": true,
+      "starts": 65
+    },
+    "quarters": [
+      {
+        "bins": 366,
+        "mae": {
+          "context": 12.774529403056844,
+          "delay": 9.693257910941297,
+          "persistence": 6.328234728234728,
+          "plain": 10.845003692589021,
+          "planned": 10.859030234260443,
+          "running": 10.91313643074248
+        },
+        "people": 11,
+        "reference": "running",
+        "reference_minus": {
+          "context": {
+            "improved": 10,
+            "mae": -1.8613929723143643,
+            "path_shift": 3.770181742599233
+          },
+          "delay": {
+            "improved": 0,
+            "mae": 1.2198785198011828,
+            "path_shift": 1.8397055415251964
+          },
+          "persistence": {
+            "improved": 1,
+            "mae": 4.584901702507753,
+            "path_shift": 11.194142722176615
+          },
+          "plain": {
+            "improved": 1,
+            "mae": 0.06813273815345826,
+            "path_shift": 0.1531393276878312
+          },
+          "planned": {
+            "improved": 3,
+            "mae": 0.05410619648203685,
+            "path_shift": 0.15592418908280656
+          }
+        },
+        "small": false,
+        "starts": 61
+      },
+      {
+        "bins": 366,
+        "mae": {
+          "context": 21.141373676328797,
+          "delay": 19.91905954705555,
+          "persistence": 26.25329485329485,
+          "plain": 20.377212416653478,
+          "planned": 20.365421044149134,
+          "running": 20.390393642901575
+        },
+        "people": 11,
+        "reference": "running",
+        "reference_minus": {
+          "context": {
+            "improved": 8,
+            "mae": -0.7509800334272253,
+            "path_shift": 3.466819827426633
+          },
+          "delay": {
+            "improved": 4,
+            "mae": 0.47133409584602537,
+            "path_shift": 1.9508248535477313
+          },
+          "persistence": {
+            "improved": 9,
+            "mae": -5.8629012103932805,
+            "path_shift": 13.90772875487844
+          },
+          "plain": {
+            "improved": 6,
+            "mae": 0.013181226248095902,
+            "path_shift": 0.11534939769501254
+          },
+          "planned": {
+            "improved": 5,
+            "mae": 0.024972598752436716,
+            "path_shift": 0.1748428342073682
+          }
+        },
+        "small": false,
+        "starts": 61
+      },
+      {
+        "bins": 366,
+        "mae": {
+          "context": 22.370521868566026,
+          "delay": 21.749145052096818,
+          "persistence": 27.41782106782107,
+          "plain": 21.980074019401133,
+          "planned": 21.95215010228831,
+          "running": 21.94531584607863
+        },
+        "people": 11,
+        "reference": "running",
+        "reference_minus": {
+          "context": {
+            "improved": 9,
+            "mae": -0.4252060224874013,
+            "path_shift": 3.4122665266649688
+          },
+          "delay": {
+            "improved": 4,
+            "mae": 0.19617079398180995,
+            "path_shift": 1.1772884423752839
+          },
+          "persistence": {
+            "improved": 10,
+            "mae": -5.472505221742443,
+            "path_shift": 14.590856066009229
+          },
+          "plain": {
+            "improved": 7,
+            "mae": -0.034758173322510515,
+            "path_shift": 0.13579145240212132
+          },
+          "planned": {
+            "improved": 5,
+            "mae": -0.006834256209689108,
+            "path_shift": 0.22503170234767786
+          }
+        },
+        "small": false,
+        "starts": 61
+      },
+      {
+        "bins": 366,
+        "mae": {
+          "context": 16.223595462477036,
+          "delay": 16.72135272003444,
+          "persistence": 21.566281866281862,
+          "plain": 16.455569808003318,
+          "planned": 16.39858297235276,
+          "running": 16.418479220224228
+        },
+        "people": 11,
+        "reference": "running",
+        "reference_minus": {
+          "context": {
+            "improved": 7,
+            "mae": 0.19488375774719355,
+            "path_shift": 3.2180904445228693
+          },
+          "delay": {
+            "improved": 9,
+            "mae": -0.30287349981021006,
+            "path_shift": 1.652448818656729
+          },
+          "persistence": {
+            "improved": 9,
+            "mae": -5.147802646057637,
+            "path_shift": 15.190313135442942
+          },
+          "plain": {
+            "improved": 8,
+            "mae": -0.0370905877790868,
+            "path_shift": 0.15483695374025452
+          },
+          "planned": {
+            "improved": 5,
+            "mae": 0.019896247871466113,
+            "path_shift": 0.26812216712306136
+          }
+        },
+        "small": false,
+        "starts": 61
+      }
+    ],
+    "reported": {
+      "bins": 1560,
+      "mae": {
+        "context": 23.114981446842716,
+        "delay": 21.54500515748673,
+        "nominal_running": 22.047449821727287,
+        "persistence": 26.396098753829015,
+        "plain": 22.152534366355695,
+        "planned": 22.1726157741991,
+        "running": 22.192476969943467
+      },
+      "people": 7,
+      "reference": "running",
+      "reference_minus": {
+        "context": {
+          "improved": 7,
+          "mae": -0.922504476899252,
+          "path_shift": 3.7670236801974277
+        },
+        "delay": {
+          "improved": 0,
+          "mae": 0.6474718124567348,
+          "path_shift": 1.6691878453977476
+        },
+        "nominal_running": {
+          "improved": 2,
+          "mae": 0.1450271482161821,
+          "path_shift": 0.38803111203371293
+        },
+        "persistence": {
+          "improved": 7,
+          "mae": -4.20362178388555,
+          "path_shift": 11.066443769548941
+        },
+        "plain": {
+          "improved": 0,
+          "mae": 0.039942603587769146,
+          "path_shift": 0.11486646913349181
+        },
+        "planned": {
+          "improved": 2,
+          "mae": 0.01986119574436123,
+          "path_shift": 0.09387337351992567
+        }
+      },
+      "small": true,
+      "starts": 65
+    },
+    "sequence": {
+      "bins": 1464,
+      "mae": {
+        "context": 18.127505102607177,
+        "delay": 17.020703807532023,
+        "persistence": 20.39140812890813,
+        "plain": 17.414464984161736,
+        "planned": 17.393796088262665,
+        "running": 17.416831284986724
+      },
+      "people": 11,
+      "reference": "running",
+      "reference_minus": {
+        "context": {
+          "improved": 10,
+          "mae": -0.7106738176204491,
+          "path_shift": 3.4668396353034265
+        },
+        "delay": {
+          "improved": 4,
+          "mae": 0.3961274774547021,
+          "path_shift": 1.655066914026235
+        },
+        "persistence": {
+          "improved": 9,
+          "mae": -2.9745768439214006,
+          "path_shift": 13.720760169626805
+        },
+        "plain": {
+          "improved": 5,
+          "mae": 0.00236630082498907,
+          "path_shift": 0.1397792828813049
+        },
+        "planned": {
+          "improved": 4,
+          "mae": 0.023035196724064087,
+          "path_shift": 0.20598022319022852
+        }
+      },
+      "small": false,
+      "starts": 61
+    },
+    "single": {
+      "bins": 4125,
+      "mae": {
+        "context": 19.54393760405085,
+        "delay": 18.76254578229736,
+        "persistence": 22.518765406803748,
+        "plain": 19.178258735692484,
+        "planned": 19.168636568317613,
+        "running": 19.186029026132655
+      },
+      "people": 14,
+      "reference": "running",
+      "reference_minus": {
+        "context": {
+          "improved": 12,
+          "mae": -0.3579085779181925,
+          "path_shift": 3.5661511549167093
+        },
+        "delay": {
+          "improved": 1,
+          "mae": 0.42348324383529523,
+          "path_shift": 1.9044020781310926
+        },
+        "persistence": {
+          "improved": 12,
+          "mae": -3.3327363806710895,
+          "path_shift": 14.05751741153532
+        },
+        "plain": {
+          "improved": 4,
+          "mae": 0.00777029044016851,
+          "path_shift": 0.1747186922915446
+        },
+        "planned": {
+          "improved": 4,
+          "mae": 0.017392457815044744,
+          "path_shift": 0.11441070825798953
+        }
+      },
+      "small": false,
+      "starts": 172
+    }
+  },
+  "fixed_at": "b5003c499928f70518a4b5b03dc135758a51e018",
+  "protocol": "8abc965805945311a77b7cb1d9ca50f1f125f38e",
+  "units": "CGM MAE in mg/dL"
+}

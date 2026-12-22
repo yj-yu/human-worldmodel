@@ -93,6 +93,10 @@
         '한 번에 한 상황을 넣고 기준으로 고정한 뒤 다른 상황을 실행하세요.',
         'Run one scenario, pin it, then run the alternative.',
       ),
+      portion: t(
+        '예정한 섭취 시간보다 짧은 중단 시각을 입력하세요. 예를 들어 “물 400mL를 20분 동안 마시다가 5분 만에 멈춤”처럼 씁니다.',
+        'The stop must fall inside a timed intake. Try “Drink 400 mL over 20 min, stop after 5 min”.',
+      ),
       quantity: t(
         '수치와 단위를 확인하세요. 예를 들어 속도는 km/h, 물은 mL로 적습니다.',
         'Check each amount and unit. Use km/h for speed and mL for water.',
@@ -1608,6 +1612,7 @@
       )
         delete next.duration;
       else next[key] = key === 'gi' ? numeric / 100 : numeric;
+      if ((key === 'duration' || S.Foods.fields.includes(key)) && next[key] !== old[key]) delete next.offer;
       if (next.items && S.Foods.fields.includes(key) && next[key] !== old[key]) delete next.items;
       const updated = st.events.slice();
       updated[index] = next;

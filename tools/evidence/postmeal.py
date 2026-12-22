@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
+from hashlib import sha256
 from math import isfinite
 from pathlib import Path
 from statistics import fmean
@@ -17,7 +18,7 @@ from xml.etree import ElementTree as ET
 
 from ergometry import DYNAMICS, verify
 
-OUTPUT_SOLVER = Path(__file__).with_name("frozen") / "hwm_dynamics.js"
+OUTPUT_SOLVER = DYNAMICS
 OUTPUT = DYNAMICS.with_name("hwm_postmeal_data.js")
 CONVERSION = 18.0156
 TIMES = tuple(range(0, 121, 15))
@@ -355,7 +356,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", type=Path)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--historical", action="store_true", help="Verify the original published simulation without changing active assets")
     args = parser.parse_args()
+    if args.historical:
+        OUTPUT_SOLVER = Path(__file__).with_name("frozen") / "hwm_dynamics.js"
     study = evaluate(extract(args.directory))
     js = (
         "// Bellini et al., CC BY 4.0. Graphical readings and simulations, see tools/evidence/README.md.\n"
@@ -363,7 +367,10 @@ if __name__ == "__main__":
         + json.dumps(study, separators=(",", ":"), allow_nan=False)
         + ";\n"
     )
-    if args.check:
+    if args.historical:
+        if sha256(js.encode("utf-8")).hexdigest() != "24637689ea7179469cd840c2a7a901d4ac05516217a66bd622a71390f432702d":
+            raise SystemExit("Historical replay does not match")
+    elif args.check:
         if OUTPUT.read_text() != js:
             raise SystemExit("Post-meal data do not match")
     else:

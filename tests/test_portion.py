@@ -112,3 +112,93 @@ def test_no_future_sensors_in_features_or_public_fit():
     assert set(q["readout"]) == set(p.MODELS)
     assert all(len(w) == m.N for w in q["readout"].values())
     assert q["readout"]["context"][-9:] == [0] * 9
+
+
+def test_replay_active_and_archived_illustrations():
+    import shutil
+    import subprocess
+
+    if not shutil.which("node"):
+        pytest.skip("Node required")
+    root = p.data.HERE
+    script = """
+const assert=require("node:assert/strict");
+for(const [i,file] of process.argv.slice(1).entries()){
+  require(file);
+  const D=globalThis.HWMStudio.Dynamics;
+  for(const [fat,old,updated] of [[72,[94.260,95.732],96.936],[84,[93.964,95.458],96.741]]){
+    const y=[1,.5].map(k=>{
+      const e=D.makeEvent("meal",0,{duration:20*k,amount:300*k,fat:fat*k,protein:24*k});
+      return D.plan({renal:{}},[e],120).data.glucose[10];
+    });
+    assert.deepEqual(y.map(v=>+v.toFixed(3)),i===0?old:[updated,updated]);
+    if(i===1)assert.equal(y[0],y[1]);
+  }
+}
+"""
+    subprocess.run(
+        [
+            "node",
+            "-e",
+            script,
+            str(root / "frozen/hwm_dynamics.js"),
+            str(
+                root.parents[1] / "src/human_worldmodel/studio3d/assets/hwm_dynamics.js"
+            ),
+        ],
+        check=True,
+        timeout=10,
+    )
+
+
+def test_locked_fits_and_aggregate_reporting():
+    from tools.evidence import portion_check as verify
+
+    v = verify.assets
+    assert v.render() == v.DEST.read_text(encoding="utf-8")
+    result = json.loads(p.RESULT.read_text())
+    assert result["fixed_at"] == verify.score.FROZEN and result["protocol"] == p.PLAN
+    for site, n, people, count in (("brno", 594, 56, 14143), ("duke", 61, 11, 1464)):
+        t = result[site]["sequence"]
+        assert [t[k] for k in ("starts", "people", "bins")] == [n, people, count]
+        assert sum(q["bins"] for q in result[site]["quarters"]) == count
+        assert set(t["mae"]) == {*p.MODELS, "persistence"}
+        q = result[site]["bootstrap"]
+        assert q["refits"] == 2000
+        assert (
+            q["running_minus_percentile95"]["planned"][0]
+            < 0
+            < q["running_minus_percentile95"]["planned"][1]
+        )
+        for k, v in t["reference_minus"].items():
+            assert v["mae"] == pytest.approx(t["mae"]["running"] - t["mae"][k])
+        assert t["mae"]["delay"] < t["mae"]["running"] < t["mae"]["context"]
+    assert result["duke"]["reported"]["people"] == 7
+
+
+def test_person_resampling_pairs_all_methods_and_ignores_zero_weight_rows():
+    from tools.evidence import portion_score as s
+
+    rows = [
+        replace(sample(i), minute=20 * i, target=sample().target + i)
+        for i in range(1, 9)
+    ]
+    x = p.design(rows)
+    train = p.training(rows, x)
+    pred = p.fit.training(rows)
+    people = np.array([e.person for e in rows])
+    outcome = np.stack([e.target for e in rows])
+    view = s.base.Evaluation(
+        rows,
+        people,
+        outcome,
+        np.full((len(people), 1), 91.0),
+        {k: x["running"] for k in s.PAIRED},
+        {},
+        0.0,
+    )
+    for external in (True, False):
+        result = s.interval({k: train["running"] for k in s.PAIRED}, view, external, 30)
+        for limits in result["running_minus_percentile95"].values():
+            assert limits == [0.0, 0.0]
+    assert len(pred.ids) == 8

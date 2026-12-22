@@ -18,7 +18,7 @@
         const gesture = S.ReachRig.pathFor(shape);
         let progress = 0;
         for (let m = e.at; m < n; m++) {
-          const fraction = D.intakeRate(e, m, 1);
+          const fraction = e.offer && m >= e.at + e.duration ? 0 : D.intakeRate(D.offered(e), m, 1);
           if (fraction < 1e-4) break;
           const feed = { event: e, shape, start: progress, fraction, seconds: gesture.seconds };
           const r = rows[m];

@@ -14,6 +14,10 @@
   const minute = (n) => Number.isInteger(n) && n >= 0 && n <= 1440;
   const lane = (e) =>
     D.events[e.kind].exercise ? 'exercise' : ['heat', 'stress', 'wind'].includes(e.kind) ? e.kind : null;
+  // Replanning keeps an intake under way. Only an explicit stop gates
+  // future delivery, and only when a uniform duration was specified.
+  const doses = ['meal', 'water', 'coffee'];
+  const interruptible = (e) => lane(e) || (e.duration && doses.includes(e.kind) ? e.kind : null);
   const ongoing = (e, t) => e.at <= t && t < e.at + (e.duration || 1);
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   function validate(action, event = D.check([action])[0]) {
@@ -53,7 +57,7 @@
     const hand = intakes.sort((l, r) => r.at - l.at)[0];
     function activity(e) {
       if (!e) return null;
-      const result = { ...copy(e), elapsed: t - e.at };
+      const result = { ...copy(D.offered(e)), elapsed: t - e.at };
       // A later stop changes the schedule but cannot be known to the
       // earlier motion controller. Ingestion duration sets the feed rate.
       if (D.events[e.kind].exercise) delete result.duration;
@@ -185,25 +189,30 @@
       check(
         typeof replace === 'boolean' &&
           Array.isArray(stop) &&
-          stop.every((k) => ['exercise', 'heat', 'stress', 'wind'].includes(k)),
+          stop.every((k) => ['exercise', 'heat', 'stress', 'wind', ...doses].includes(k)),
         'branch',
+      );
+      check(
+        stop.every((k) => log.some(({ event: e }) => interruptible(e) === k && ongoing(e, at))),
+        'inactive',
       );
       const items = [];
       for (const item of log) {
         const e = item.event;
         if (replace && e.at >= at && e.kind !== 'sleep') continue;
-        const channel = lane(e);
-        if (channel && (replace || stop.includes(channel)) && ongoing(e, at)) {
+        const channel = interruptible(e);
+        if (channel && ((replace && lane(e)) || stop.includes(channel)) && ongoing(e, at)) {
           if (e.at < at)
             items.push({
               ...item,
-              event: { ...e, duration: at - e.at },
+              event: doses.includes(e.kind) ? D.serve(e, at - e.at) : { ...e, duration: at - e.at },
               guesses: item.guesses.filter((k) => k !== 'duration'),
             });
           continue;
         }
         items.push(item);
       }
+      validateList(items.map((r) => r.event));
       // Inputs and receipts are immutable. Arrays, sensor history, clock
       // and solution cache are private to each fork.
       return open(
@@ -424,6 +433,8 @@
   function directive(input) {
     const s = relative(input)
       .text.replace(/[?!.]+$/, '')
+      .replace(/^(?:(?:이제|여기서|지금)\s*)?그만\s*먹(?:겠어|을래|고|자|어|기|는다)(?=$|[\s,+，.])/, '식사 중단')
+      .replace(/^(물|커피)(?:을|를|는|은)?\s*그만\s*마(?:시고|시자|실래|셔|시기|신다)(?=$|[\s,+，.])/, '$1 중단')
       .trim();
     const targets = [
       ['exercise', null, '(?:운동|활동)', '(?:exercise|activity|workout)'],
@@ -435,6 +446,9 @@
       ['heat', 'heat', '(?:더위|열\\s*노출|기온|환경)', '(?:heat exposure|heat|climate)'],
       ['wind', 'wind', '(?:바람|풍속|맞바람|뒷바람|역풍|순풍)', '(?:airflow|headwind|tailwind|wind)'],
       ['stress', 'stress', '스트레스', 'stress'],
+      ['meal', 'meal', '(?:식사|먹기|먹는\\s*(?:것|걸)|음식\\s*섭취|간식)', '(?:meal|eating|snacking)'],
+      ['water', 'water', '(?:물(?:\\s*마시기)?|음수|수분\\s*섭취)', '(?:drinking water|water)'],
+      ['coffee', 'coffee', '(?:커피(?:\\s*마시기)?|카페인(?:\\s*섭취)?)', '(?:drinking coffee|coffee|caffeine)'],
     ];
     const verb = '(?:중단|종료|멈추(?:기|고)?|멈춰|그만|끝)(?:\\s*(?:해\\s*줘|해|하자|하고|할래|둬|줘|두고))?';
     for (const [channel, kind, ko, en] of targets) {
@@ -467,7 +481,7 @@
     if (result.channel)
       check(
         events.some(
-          (e) => ongoing(e, at) && lane(e) === result.channel && (!result.kind || result.kind === e.kind),
+          (e) => ongoing(e, at) && interruptible(e) === result.channel && (!result.kind || result.kind === e.kind),
         ),
         'inactive',
       );
@@ -485,6 +499,7 @@
     stopRequest,
     instructions,
     lane,
+    interruptible,
     ongoing,
   });
 })(globalThis);

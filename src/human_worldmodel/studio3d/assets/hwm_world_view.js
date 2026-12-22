@@ -422,6 +422,7 @@
     const eUnit = (k) => (k === 'sleep' ? t('시간', 'h') : D.events[k].unit);
     const info = (key) => t(...notes[key]);
     const at = (start, n) => clock(start + n) + (start + n >= 1440 ? ' +' + Math.floor((start + n) / 1440) : '');
+    const portionValue = (e, v) => (e.offer ? Number(v.toPrecision(5)) : v);
     const eventLine = (e) =>
       (e.items ? root.HWMStudio.Foods.describe(e.items, t) + ' · ' + t('탄수화물 ', 'carbs ') : '') +
       (e.kind === 'wind'
@@ -432,9 +433,12 @@
               : t('무풍 ', 'Still ')) + Math.abs(e.amount)
         : e.kind === 'walk'
           ? Number(e.amount.toFixed(3))
-          : e.amount) +
+          : portionValue(e, e.amount)) +
       ' ' +
       eUnit(e.kind) +
+      (e.offer
+        ? ' · ' + t('섭취 ', 'Taken ') + Number(((100 * e.duration) / e.offer.duration).toFixed(1)) + '%'
+        : '') +
       (e.earlier ? ' · ' + t('최근 ' + (e.earlier.length + 1) + '일', e.earlier.length + 1 + ' nights') : '') +
       (e.rpm ? ' · ' + e.rpm + ' rpm' : '') +
       (e.kind === 'heat'
@@ -449,7 +453,7 @@
           Math.round(e.gi * 100) +
           [...Object.keys(D.ingredients), ...Object.keys(D.mealDetails)]
             .filter((k) => e[k])
-            .map((k) => ' · ' + name(k) + ' ' + e[k] + ' g')
+            .map((k) => ' · ' + name(k) + ' ' + portionValue(e, e[k]) + ' g')
             .join('')
         : '');
     const examples = [

@@ -267,7 +267,72 @@
       if (kind !== 'meal' || !studio.Foods) throw new RangeError('food');
       e.items = studio.Foods.check(e, changes.items);
     }
+    if (changes.offer !== undefined) e.offer = checkedOffer(e, changes.offer);
     return e;
+  }
+  // Store the consumed quantity in the usual fields. Retain the original
+  // serving only as a numeric denominator for exact replay (and its checked
+  // recipe). Never solve from a rounded re-entry of the partial quantities.
+  const doseFields = ['amount', ...Object.keys(composition)];
+  const servingFields = ['duration', ...doseFields, 'items'];
+  function offered(e) {
+    if (!e.offer) return e;
+    const { kind, at, gi, drinkRate } = e;
+    return { kind, at, ...e.offer, ...(gi === undefined ? {} : { gi }), ...(drinkRate ? { drinkRate } : {}) };
+  }
+  function serve(event, minutes) {
+    const source = offered(event);
+    if (
+      !['meal', 'coffee', 'water'].includes(event.kind) ||
+      !event.duration ||
+      !Number.isInteger(minutes) ||
+      minutes <= 0 ||
+      minutes >= event.duration
+    )
+      throw new RangeError('portion');
+    const fraction = minutes / source.duration;
+    const offer = { duration: source.duration };
+    const part = { ...source, duration: minutes, offer };
+    for (const key of doseFields) {
+      if (source[key] === undefined) continue;
+      offer[key] = source[key];
+      part[key] = fraction * source[key];
+    }
+    if (source.items) {
+      offer.items = source.items.map(({ id, grams }) => ({ id, grams }));
+      // A food sheet rounds nutrients to 0.1 g. Only relink a smaller
+      // recipe if it reproduces the exact same delivery rate in every field.
+      const items = source.items.map(({ id, grams }) => ({ id, grams: grams * fraction }));
+      delete part.items;
+      try {
+        part.items = studio.Foods.check(part, items);
+      } catch (error) {
+        if (!['recipe', 'foodUnit'].includes(error.message)) throw error;
+      }
+    }
+    return part;
+  }
+  function checkedOffer(e, offer) {
+    if (
+      !['meal', 'coffee', 'water'].includes(e.kind) ||
+      !offer ||
+      typeof offer !== 'object' ||
+      Array.isArray(offer) ||
+      !Object.hasOwn(offer, 'amount') ||
+      !Object.hasOwn(offer, 'duration') ||
+      Object.keys(offer).some((key) => !servingFields.includes(key))
+    )
+      throw new RangeError('portion');
+    // The source portion must be valid on its own, including the recipe,
+    // minimum supported amount, ingredient constraints and declared length.
+    const [source] = check([{ kind: e.kind, at: 0, gi: e.gi, drinkRate: e.drinkRate, ...offer }]);
+    const expected = serve(source, e.duration);
+    if (
+      doseFields.some((key) => expected[key] !== e[key]) ||
+      JSON.stringify(expected.items) !== JSON.stringify(e.items)
+    )
+      throw new RangeError('portion');
+    return expected.offer;
   }
   function check(eventsIn) {
     if (!Array.isArray(eventsIn) || eventsIn.length > maxEvents) throw new RangeError('count');
@@ -276,7 +341,7 @@
       const e = makeEvent(raw?.kind, raw?.at, raw);
       const { kind, at, duration, amount } = e;
       const spec = events[kind];
-      if (!within(amount, spec)) throw new RangeError(kind);
+      if (!within(amount, spec) && !e.offer) throw new RangeError(kind);
       if ('grade' in e && !within(e.grade, grade)) throw new RangeError('grade');
       if (kind === 'walk' && e.amount < 2 && e.grade > 0) throw new RangeError('slowGrade');
       if (kind === 'meal' && !(Number.isFinite(e.gi) && e.gi >= 0.35 && e.gi <= 1)) throw new RangeError('gi');
@@ -317,7 +382,7 @@
   }
 
   // Bateman oral absorption in biology/pkpd.py, caffeine, reference clearance.
-  function caffeine(minutes, mg, kg, halfLife = 5, ka = 2.2, duration = 0) {
+  function caffeine(minutes, mg, kg, halfLife = 5, ka = 2.2, duration = 0, served = duration) {
     if (minutes <= 0) return 0;
     const h = minutes / 60,
       ke = Math.LN2 / halfLife;
@@ -327,7 +392,7 @@
     // rate. Never include sips that have not happened yet. The denominator
     // is the scheduled duration even during an unfinished drink.
     const span = duration / 60,
-      window = Math.min(h, span),
+      window = Math.min(h, served / 60),
       lo = h - window;
     const integral = (k) => (Math.exp(-k * lo) * -Math.expm1(-k * window)) / k;
     return (factor * (integral(ke) - integral(ka))) / span;
@@ -505,6 +570,33 @@
     return { available: amount - fiber, factor };
   }
 
+  // Paced mixed meals share the memory of ingredients already delivered.
+  // Use the exact response to a constant input at both RK4 half steps.
+  // 0.01/min is the existing grind rate, not a fitted retention estimate.
+  // Untimed default pulses and explicitly liquid solutions stay separate.
+  const grindRate = 0.01;
+  function mealDelay(meals, n) {
+    const factor = new Float64Array(2 * n + 1).fill(1);
+    const rates = new Float64Array(n);
+    for (const e of meals) {
+      if (e.kind !== 'meal' || e.drinkRate || !e.duration) continue;
+      const { fat = 0, protein = 0, fiber = 0, duration } = e.offer || e;
+      const u = (9 * (fat / duration) + 4 * (protein / duration)) / 600 + fiber / duration / 12;
+      for (let t = e.at; t < Math.min(n, e.at + e.duration); t++) rates[t] += u;
+    }
+    const weight = (dt) => -Math.expm1(-grindRate * dt) / grindRate;
+    const half = weight(0.5),
+      whole = weight(1);
+    let carried = 0;
+    for (let t = 0; t < n; t++) {
+      const change = rates[t] - grindRate * carried;
+      factor[2 * t + 1] = 1 + Math.min(2, carried + half * change);
+      carried += whole * change;
+      factor[2 * t + 2] = 1 + Math.min(2, carried);
+    }
+    return factor;
+  }
+
   // In the scenario model this fraction of intestinal uptake reaches the
   // modelled glucose pool. The rest is unassigned, not a liver observation.
   const systemicFraction = 0.8,
@@ -518,10 +610,13 @@
   const integral = pulse.reduce((a, b) => a + b);
   // Quantity entering per minute at the left edge of interval t. Solid
   // meals have a smooth default feed, water and coffee a single bolus.
-  function intakeRate(e, t, amount = e.amount) {
+  function intakeRate(e, t, amount) {
+    const source = e.offer || e;
+    const length = amount === undefined ? source.duration : e.duration;
+    amount ??= source.amount;
     const age = t - e.at;
     if (age < 0) return 0;
-    if (e.duration) return age < e.duration ? amount / e.duration : 0;
+    if (e.duration) return age < e.duration ? amount / length : 0;
     if (e.kind !== 'meal') return age === 0 ? amount : 0;
     return age < pulse.length ? (amount * pulse[age]) / integral : 0;
   }
@@ -540,10 +635,11 @@
     audit = null,
     renal = null,
     mixedEmptying = 1,
+    delay = reference ? null : mealDelay(meals, n),
   ) {
     const drinks = meals.flatMap((e, i) => (e.drinkRate ? [{ j: 4 + i * 3, limit: 250 * e.drinkRate }] : []));
     if (reference && drinks.length) throw new RangeError('drink');
-    const mixtures = reference ? null : meals.map(mealKinetics);
+    const mixtures = reference ? null : meals.map((e) => mealKinetics(e.offer || e));
     const y = new Float64Array(3 + 3 * (reference ? 1 : meals.length));
     const blank = () => new Float64Array(y.length);
     const a = blank(),
@@ -595,15 +691,19 @@
             continue;
           }
           const mix = mixtures[idx];
-          factor = mix.factor;
-          feed = intakeRate(e, interval, mix.available * 1000);
+          factor = e.duration ? delay[2 * t] : mix.factor;
+          feed = e.duration
+            ? age < e.duration
+              ? (mix.available * 1000) / (e.offer || e).duration
+              : 0
+            : intakeRate(e, interval, mix.available * 1000);
           gi = e.gi;
         }
         // Two paths for mixed meals. A rapid share enters the liquid pool
         // immediately. Both routes conserve the available carbohydrate mass.
         const liquid = !reference && !!meals[(j - 3) / 3].drinkRate;
         const rapid = reference ? 0 : liquid ? 1 : (0.2 * gi) / 0.65;
-        const grind = (reference ? 0.055 : 0.01) * s[j],
+        const grind = (reference ? 0.055 : grindRate) * s[j],
           empty = liquid
             ? drinkK * s[j + 1]
             : (reference ? 0.036 : 0.06 / factor) * (0.7 + 0.6 * gi) * absorption * mixedEmptying * s[j + 1],
@@ -690,11 +790,11 @@
             age <= 0
               ? 0
               : meal.duration
-                ? Math.min(1, age / meal.duration)
+                ? Math.min(meal.duration, age) / (meal.offer || meal).duration
                 : age >= pulse.length
                   ? 1
                   : pulse.slice(0, age).reduce((a, b) => a + b, 0) / integral;
-          row.consumed[t] = row.available * fraction;
+          row.consumed[t] = mixtures[i].available * fraction;
           row.absorbed[t] = positive(row.consumed[t] - row.stomach[t] - row.intestine[t]);
         }
       }
@@ -973,7 +1073,7 @@
   // Plain water. Each entry is an impulse or a constant input over
   // an explicit interval. Integrate dA/dt = (I(t)-A)/18 exactly where
   // I(t) is cumulative intake. Values at minute t precede new impulses.
-  function drinking(events, n) {
+  function drinking(events, n, delay = mealDelay(events, n)) {
     const drinks = events.filter((e) => e.kind === 'water');
     const intake = new Float64Array(n + 1);
     const absorbed = new Float64Array(n + 1);
@@ -983,7 +1083,7 @@
         rate = 0;
       for (const e of drinks) {
         if (!e.duration && t === e.at) initial += e.amount;
-        if (e.duration && t >= e.at && t < e.at + e.duration) rate += e.amount / e.duration;
+        if (e.duration) rate += intakeRate(e, t);
       }
       intake[t + 1] = initial + rate;
       absorbed[t + 1] = approach(absorbed[t], initial, 18) + rate * fromRate;
@@ -993,12 +1093,18 @@
     // from kcal, product identity or the total mass of a food to water.
     for (const e of events) {
       if (e.kind !== 'meal' || !e.moisture) continue;
-      const tau = 18 * mealKinetics(e).factor,
-        linear = 1 + tau * Math.expm1(-1 / tau);
+      const source = e.offer || e;
+      const factor = mealKinetics(source).factor;
       let consumed = 0,
         moved = 0;
       for (let t = e.at; t < n; t++) {
-        const rate = intakeRate(e, t, e.moisture);
+        const tau = 18 * (e.duration ? delay[2 * t + 1] : factor);
+        const linear = 1 + tau * Math.expm1(-1 / tau);
+        const rate = e.duration
+          ? t < e.at + e.duration
+            ? source.moisture / source.duration
+            : 0
+          : intakeRate(e, t, e.moisture);
         moved = approach(moved, consumed, tau) + rate * linear;
         consumed += rate;
         intake[t + 1] += consumed;
@@ -1102,7 +1208,8 @@
       warmth = 0,
       sweating = 0,
       secretion = 0;
-    const waterInput = drinking(list, n);
+    const delay = mealDelay(meals, n);
+    const waterInput = drinking(list, n, delay);
     if (meals.some((e) => e.moisture)) flags.add('foodWater');
     let pulse = hr + loss * 0.7,
       extra = 0;
@@ -1112,10 +1219,11 @@
       for (const e of coffee)
         concentration += caffeine(
           t - e.at,
-          e.amount,
+          (e.offer || e).amount,
           mass,
           person.caffeineHalf + (v.halfOffset ?? 0),
           person.caffeineRate,
+          (e.offer || e).duration,
           e.duration,
         );
       const activation = concentration ** 1.4 / (concentration ** 1.4 + 2.5 ** 1.4);
@@ -1231,6 +1339,7 @@
       audit?.terms,
       flux,
       v.mixedEmptying,
+      delay,
     );
     const renal = bladder(person, list, n, data, flux);
     if (audit) audit.renal = renal;
@@ -1622,6 +1731,9 @@
     clearanceLimit,
     urineStep,
     mealKinetics,
+    mealDelay,
+    offered,
+    serve,
     drinkRate,
     digestion,
     metabolism,

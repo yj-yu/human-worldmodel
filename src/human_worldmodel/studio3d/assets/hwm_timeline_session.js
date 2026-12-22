@@ -156,6 +156,7 @@
         row.e.kind !== 'sleep' && (!Object.hasOwn(patch, 'duration') || row.e.duration || row.e.kind === 'meal'),
         'interval',
       );
+      if ('duration' in patch && patch.duration !== row.e.duration) delete row.e.offer;
       row.e = { ...row.e, ...patch };
       if (Object.hasOwn(patch, 'duration')) row.notes = row.notes.filter((k) => k !== 'duration');
       return set(

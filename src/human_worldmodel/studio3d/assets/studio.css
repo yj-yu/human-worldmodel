@@ -18792,6 +18792,149 @@ html[lang='ko'] .inspect-actions button {
 #wf-check[aria-busy='true'] {
   cursor: progress;
 }
+#wf-taken:empty,
+#wf-pools:empty,
+#wf-portions:empty,
+.wf-output [hidden] {
+  display: none !important;
+}
+.wf-gate,
+.wf-cups,
+.wf-rate,
+.wf-pools {
+  background: #0a1a28;
+  border: 1px solid #294358;
+  border-radius: 11px;
+  color: var(--wf-muted);
+  padding: 10px 12px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.wf-gate + .wf-gate,
+.wf-cups + .wf-rate {
+  margin-top: 6px;
+}
+.wf-gate > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.wf-gate b,
+.wf-rate summary,
+.wf-pools > b,
+.wf-rate b,
+.wf-cups > b {
+  color: #deedfa;
+  font-weight: 600;
+}
+.wf-gate > div:first-child span,
+.wf-gate > div span b,
+.wf-rate small {
+  color: var(--wf-b);
+}
+.wf-gate progress {
+  appearance: none;
+  display: block;
+  margin: 6px 0;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #2b4558;
+}
+.wf-gate progress::-webkit-progress-bar {
+  background: #2b4558;
+}
+.wf-gate progress::-webkit-progress-value {
+  background: var(--wf-b);
+}
+.wf-gate progress::-moz-progress-bar {
+  background: var(--wf-b);
+}
+.wf-gate small,
+.wf-cups small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.45;
+  margin: 3px 0 0;
+}
+.wf-pools > div,
+.wf-cups > div,
+#hwm-world .wf-cups button {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+.wf-pools > div > div > div {
+  position: relative;
+  line-height: 1.7;
+  padding: 0 4px;
+  margin: 2px 0;
+  color: var(--wf-a);
+}
+.wf-pools > div > div > div + div {
+  color: var(--wf-b);
+}
+.wf-pools i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: currentColor;
+  opacity: 0.16;
+  border-radius: 4px;
+}
+.wf-pools > div > div > div > span {
+  position: relative;
+}
+.wf-cups > div,
+#hwm-world .wf-cups button {
+  grid-template-columns: minmax(47px, 0.5fr) repeat(2, minmax(0, 1fr));
+  align-items: center;
+  padding: 5px;
+  text-align: left;
+}
+#hwm-world .wf-cups button {
+  width: 100%;
+  font-size: 12px;
+  border: 1px solid #274358;
+  border-radius: 7px;
+  white-space: normal;
+}
+#hwm-world .wf-cups button:hover {
+  background: #193249;
+}
+.wf-cups span:nth-child(2) {
+  color: var(--wf-a);
+}
+.wf-cups span:nth-child(3) {
+  color: var(--wf-b);
+}
+.wf-rate summary {
+  cursor: pointer;
+}
+.wf-rate p {
+  margin: 5px 0;
+}
+.wf-rate table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  color: #dbedfa;
+  text-align: right;
+  font-size: 12px;
+}
+.wf-rate :is(td, th) {
+  padding: 4px;
+  border-bottom: 1px solid var(--wf-line);
+}
+.wf-rate :is(td, th):first-child {
+  text-align: left;
+  color: var(--wf-muted);
+  width: 25%;
+}
 #wf-events {
   font-size: 12px;
   line-height: 1.5;

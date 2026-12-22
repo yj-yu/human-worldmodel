@@ -5288,9 +5288,9 @@ def test_action_playback_uses_shared_minutes_real_samples_and_reversible_motion(
     assert not seq()["playing"]
     assert not seek(79)["sample"]
     sample = seek(80)["sample"]
-    assert sample["mg"] == pytest.approx(8.4303, abs=0.001)
+    assert sample["mg"] == pytest.approx(9.79954, abs=0.001)
     assert sample["ml"] == pytest.approx(164)
-    assert "0.00514% w/v" in page.inner_text("#wsq-current")
+    assert "0.00598% w/v" in page.inner_text("#wsq-current")
     assert not seek(81)["sample"]
     tap("sequence-earlier")
     assert seq()["minute"] == 80
@@ -6059,7 +6059,7 @@ def test_meal_quantities_transfer_frozen_and_reissued_values_with_both_bodies(st
     assert page.locator("#ds-axis .ds-line").count() == 1
     assert not page.locator("#ds-axis .ds-cap").count()
     assert "10:05" in page.inner_text("#ds-title")
-    assert "0.00498" in page.inner_text("#ds-table") and "0.00449" in page.inner_text("#ds-table")
+    assert "0.00504" in page.inner_text("#ds-table") and "0.00449" in page.inner_text("#ds-table")
     with page.expect_download() as event:
         main("roll-ds-csv")
     rows = list(csv.DictReader(io.StringIO(event.value.path().read_text())))
@@ -6411,9 +6411,9 @@ def test_specimen_trace_keeps_both_clocks_and_decomposes_real_schedule_offline(s
     assert page.input_value("#sp-end") == "80"
     assert page.input_value("#sp-minute") == "20"
     defaults = measure()
-    assert "164.0 mL" in defaults["target"] and "8.430 mg" in defaults["target"]
-    assert defaults["percent"] == "0.00514"
-    assert defaults["concentration"] == "5.14"
+    assert "164.0 mL" in defaults["target"] and "9.800 mg" in defaults["target"]
+    assert defaults["percent"] == "0.00598"
+    assert defaults["concentration"] == "5.98"
     action("start")
     at_start = measure()
     assert at_start["inBladder-ml"] == "100.0 mL"
@@ -7395,7 +7395,7 @@ def test_continuous_intakes_respect_history_sensor_updates_and_explicit_applicat
     assert "300" in page.inner_text("#ic-dose")
     seek(80)
     assert page.inner_text("#ic-time") == "09:20"
-    assert "0.00514% w/v" in page.inner_text("#ic-sample")
+    assert "0.00598% w/v" in page.inner_text("#ic-sample")
     assert page.inner_text("#ic-sugar") == "—"
     tap("split-0")
     assert page.is_visible("#ic-blocked")
@@ -7571,7 +7571,7 @@ def test_editable_clock_replays_a_late_diary_and_preserves_issued_forecasts_offl
     page.locator("#tl-scrub").evaluate(
         "el=>{el.value=50;el.dispatchEvent(new Event('input',{bubbles:true}))}"
     )
-    assert "0.00514%" in page.inner_text("#ic-sample")
+    assert "0.00598%" in page.inner_text("#ic-sample")
     assert before == page.inner_text("#w-events")
     tap("apply")
     page.wait_for_selector("#w-system-0")
@@ -7912,3 +7912,69 @@ def test_guidance_observes_the_clock_and_keeps_the_belt_for_local_scoring(staged
     assert "77.98%" in page.inner_text("#rh-evidence")
     page.keyboard.press("Escape")
     page.wait_for_selector("#rh-root", state="detached")
+
+
+def test_interrupted_intake_retains_its_past_and_compares_voids_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+    apply = '[data-w="future-apply"]'
+
+    def prompt(text):
+        page.fill("#w-prompt", text)
+        page.press("#w-prompt", "Enter")
+
+    def stop(minute, text):
+        page.locator("#w-surface").focus()
+        page.keyboard.press("y")
+        page.fill("#wf-minute", str(minute))
+        page.fill("#wf-input", text)
+        page.click("#wf-check")
+        page.wait_for_selector(apply + ":enabled")
+
+    prompt("초코파이 한 상자를 20분 동안 먹다가 10분 만에 멈추고 한 시간 뒤 소변")
+    page.wait_for_function(diag + ".minute===70")
+    assert "234 g" in page.inner_text("#w-events")
+    assert "50%" in page.inner_text("#w-events")
+    if not page.is_visible("#w-prompt"):
+        page.click('[data-w="tab-entry"]:visible')
+    prompt("초코파이 한상자 먹고 한시간뒤에 쉬를 할때")
+    stop(10, "지금부터 그만 먹자")
+    assert page.get_attribute('[data-lane="meal"]', "aria-pressed") == "true"
+    assert "27" in page.inner_text("#wf-status")
+    assert "234 g" in page.inner_text("#wf-taken")
+    assert "당류 84 g" in page.inner_text("#wf-taken")
+    assert "0.00598%" in page.inner_text("#wf-portions")
+    assert "0.00470%" in page.inner_text("#wf-portions")
+    assert "150 g" in page.inner_text(".wf-rate")
+    assert page.is_hidden("[data-w=future-model]")
+    page.click('[data-jump="0"]')
+    pools = page.locator(".wf-pools>div>div")
+    assert pools.count() == 3
+    for row in pools.all():
+        values = row.locator("div>span").all_inner_texts()
+        assert values[-1][2:] == values[-2][2:]
+    page.click('[data-void-time="80"]')
+    page.click(apply)
+    assert page.evaluate(diag + ".minute") == 80
+    assert page.evaluate(diag + ".paired")
+    page.click('[data-w="tab-entry"]:visible')
+    page.click('[data-w="undo"]')
+    prompt("Eat 4 Choco Pies over 20 min, void 60 min later")
+    stop(10, "Stop eating and drink 250 mL of water")
+    page.click("details.wf-rate summary")
+    assert page.locator(".wf-rate tbody tr").count() == 4
+    assert "−9.30" in page.inner_text(".wf-rate")
+    page.set_viewport_size({"width": 320, "height": 568})
+    assert page.evaluate(
+        """()=>[...document.querySelectorAll('.wf-layout,.wf-gate,.wf-cups,.wf-rate,.wf-pools,.wf-cups button')].every(e=>e.scrollWidth<=e.clientWidth+2)"""
+    )
+    page.fill("#wf-minute", "20")
+    page.click("#wf-check")
+    assert page.is_disabled(apply)
+    assert page.is_visible("#wf-issue")

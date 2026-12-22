@@ -152,7 +152,8 @@ for (const input of [
 }
 check.throws(() => W.instructions('달리기 중단', events, 20), /inactive/);
 check.throws(() => W.instructions('Stop walking', events, 80), /inactive/);
-check.throws(() => W.instructions('식사 중단', events, 20), /interruption/);
+check.equal(W.instructions('식사 중단', events, 20).channel, 'meal');
+check.throws(() => W.instructions('식사 중단', [e('meal', 20)], 20), /inactive/);
 check.throws(() => W.instructions('10분 뒤 걷기 중단', events, 20), /interruption/);
 check.equal(W.instructions('열 노출만 중단', events, 20).channel, 'heat');
 check.deepEqual(run.events, events);
@@ -196,3 +197,159 @@ for (const at of [0, 1, 5, 11, 12, 13, 20, 25, 30, 50, 51, 52, 66, 67, 75, 76, 7
     }
 }
 console.log('World session replay, clock, history, idempotency, sensors and paired futures passed');
+
+// A stopped input publishes what was delivered. Keep the original rate
+// exactly even if the fraction or a food sheet cannot round-trip in decimals.
+const F = globalThis.HWMStudio.Foods;
+const pie = e('meal', 0, F.meal([F.entry('pie', 1, 'box')]));
+const mealText = '초코파이 한 상자를 20분 동안 먹다가 10분 만에 멈추고 한 시간 뒤 소변';
+const cutPlan = Q.parse(mealText);
+check.ok(cutPlan.ok);
+check.deepEqual(cutPlan.events, [D.serve(pie, 10), e('void', 70)]);
+check.equal(cutPlan.inspect, 70);
+check.equal(cutPlan.events[0].items[0].grams, 234);
+check.equal(cutPlan.events[0].sugars, 84);
+check.deepEqual(Q.parse('동작 재생 ' + mealText).events, cutPlan.events);
+check.deepEqual(
+  Q.parse(mealText, { after: 87 }).events,
+  cutPlan.events.map((x) => ({ ...x, at: x.at + 87 })),
+);
+check.deepEqual(
+  Q.parse('Eat 4 Choco Pies over 20 min, stop eating after 10 minutes, then void 60 min later').events.map((r) => [
+    r.amount,
+    r.at,
+  ]),
+  [
+    [50, 0],
+    [100, 70],
+  ],
+);
+check.deepEqual(Q.parse('물 400mL를 20분 동안 마시다가 5분 만에 멈춤').events, [
+  D.serve(e('water', 0, { duration: 20, amount: 400 }), 5),
+]);
+check.deepEqual(
+  Q.parse('커피 80mg을 10분 동안 마시다가 5분에 중단하고 15분 뒤 20분 걷기').events.map((r) => [r.amount, r.at]),
+  [
+    [40, 0],
+    [4.8, 20],
+  ],
+);
+for (const bad of [
+  '초코파이 한 상자를 20분 동안 먹다가 0분 만에 멈추고 한 시간 뒤 소변',
+  '초코파이 한 상자를 20분 동안 먹다가 21분 만에 멈추고 물 300mL',
+  '물 300mL 마시다가 10분 만에 멈춤',
+  'Drink 400 mL of water over 30 min but stop eating after 10 minutes',
+  'Walk for 30 minutes but stop drinking after 10 min',
+  mealText + ' 그리고 수영',
+  'Eat 4 Choco Pies over 20 min, stop after 10 min then take medication',
+])
+  check.equal(Q.parse(bad).ok, false, bad);
+for (const [input, channel] of [
+  ['그만 먹고 한 시간 뒤 소변', 'meal'],
+  ['지금부터 식사 중단', 'meal'],
+  ['stop eating', 'meal'],
+  ['커피 그만 마셔', 'coffee'],
+  ['From now stop drinking coffee', 'coffee'],
+  ['물 마시기 중단', 'water'],
+  ['end drinking water', 'water'],
+])
+  check.equal(W.instructions(input, events, 8).channel, channel);
+check.throws(() => W.instructions('그만 먹고 물 400mL', events, 28), /inactive/);
+check.throws(() => W.instructions('10분 뒤 식사 중단', events, 8), /interruption/);
+check.throws(() => W.intervene(run, 20, { mode: 'stop', stop: ['meal', 'coffee'] }), /inactive/);
+
+function uninterrupted(r, at, stop) {
+  const pair = W.intervene(r, at, { mode: 'stop', stop });
+  check.ok(pair.first == null || pair.first > at);
+  const x = D.metabolism(pair.before),
+    y = D.metabolism(pair.after);
+  for (const k of Object.keys(D.metrics))
+    check.deepEqual(r.data[k].slice(0, at + 1), pair.after.data[k].slice(0, at + 1));
+  for (const group of ['mass', 'terms', 'renal'])
+    for (const [key, field] of Object.entries(x[group])) {
+      if (ArrayBuffer.isView(field))
+        check.deepEqual(field.slice(0, at + 1), y[group][key].slice(0, at + 1), group + '.' + key);
+    }
+  for (let j = 0; j <= at; j++) {
+    check.deepEqual(W.movements(r.events, j - 1), W.movements(pair.after.events, j - 1));
+  }
+  for (let j = at; j <= r.n; ++j) {
+    close(y.mass.consumed[j], y.mass.stomach[j] + y.mass.intestine[j] + y.mass.absorbed[j]);
+  }
+  return pair;
+}
+for (const at of [2, 4, 6, 7, 8, 10, 12, 15, 17, 19, 23, 25, 27]) {
+  const stop = events
+    .filter((row) => ['coffee', 'meal', 'water'].includes(row.kind) && W.ongoing(row, at))
+    .map((r) => r.kind);
+  const branch = uninterrupted(run, at, stop);
+  check.deepEqual(D.plan(person, branch.after.events, run.n, run.start).data, branch.after.data);
+}
+for (const event of [
+  pie,
+  e('meal', 0, { duration: 17, amount: 53.23, drinkRate: 2.4 }),
+  e('meal', 0, F.meal([F.entry('apple', 1), F.entry('pie', 2)], 29)),
+  e('coffee', 0, { amount: 74.6, duration: 23 }),
+  e('water', 0, { amount: 231, duration: 31 }),
+  e('water', 0, { amount: 10, duration: 240 }),
+  e('coffee', 0, { amount: 1, duration: 120 }),
+  e('meal', 0, { amount: 0.1, fiber: 0.07, duration: 120 }),
+]) {
+  const initial = D.plan(person, [event, e('void', 58), e('void', 110)], 270);
+  for (const at of [1, 7, event.duration - 1]) {
+    const pair = uninterrupted(initial, at, [event.kind]);
+    const kept = pair.after.events[0];
+    close(kept.amount, (event.amount * at) / event.duration);
+    check.deepEqual(D.offered(kept), event);
+    const text = Files.serialize(
+      { ...saved, events: pair.after.events, assumed: pair.assumptions, pinned: initial.events },
+      true,
+    );
+    check.deepEqual(Files.parse(text).events, pair.after.events);
+    check.throws(() => D.check([{ ...kept, amount: kept.amount + 1 }]), /portion|recipe/);
+    check.throws(() => D.check([{ ...kept, offer: { ...kept.offer, offer: {} } }]), /portion/);
+    if (at > 1) check.deepEqual(D.serve(kept, 1), D.serve(event, 1));
+    if (event.kind === 'meal')
+      check.ok(D.metabolism(pair.after).mass.absorbed[at + 4] > D.metabolism(pair.after).mass.absorbed[at]);
+  }
+}
+const cut = W.reset({ person });
+cut.apply('first', pie);
+cut.advance(8);
+cut.observe({ minute: 8, method: 'CGM', value: 104, unit: 'mg/dL' });
+cut.advance(13);
+const again = cut.branch(13, { stop: ['meal'] });
+check.equal(again.apply('first', pie), false);
+check.deepEqual(again.view(8), cut.view(8));
+const sooner = again.branch(7, { stop: ['meal'] });
+check.equal(sooner.schedule().events[0].duration, 7);
+check.deepEqual(sooner.view(6), cut.view(6));
+check.equal(again.schedule().events[0].duration, 13);
+check.equal(cut.schedule().events[0].duration, 20);
+
+// Independent schedules with the same rates must agree across contiguous
+// tracts, not just across a branch that carries the original denominator.
+const divided = (q, at, duration) =>
+  e('meal', at, {
+    duration,
+    amount: q * 83.3,
+    fat: q * 19.2,
+    protein: q * 7.6,
+    moisture: q * 142.9,
+    fiber: q * 5.16,
+  });
+const whole = D.plan(person, [divided(1, 1, 19), sample], 180);
+const planned = D.plan(person, [divided(7 / 19, 1, 7), divided(12 / 19, 8, 12), sample], 180);
+const paused = D.plan(person, [divided(7 / 19, 1, 7), sample], 180);
+for (const k of Object.keys(D.metrics)) {
+  for (let i = 0; i <= 180; i++) close(whole.data[k][i], planned.data[k][i]);
+  for (let i = 0; i <= 8; i++) close(whole.data[k][i], paused.data[k][i]);
+}
+check.ok(whole.data.glucose[50] > paused.data.glucose[50]);
+const beforeWater = D.drinking(whole.events, 180);
+const afterWater = D.drinking(paused.events, 180);
+close(beforeWater.intake[80], 142.9);
+close(afterWater.intake[80], (142.9 * 7) / 19);
+check.equal(D.mealDelay(whole.events, 180)[2], 1);
+check.ok(D.mealDelay(whole.events, 180)[4] > 1);
+console.log('Paced intake tests passed');

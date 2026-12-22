@@ -8,7 +8,10 @@
   function shapeOf(e) {
     if (e?.kind === 'water' || (e?.kind === 'meal' && e.drinkRate)) return 'glass';
     if (e?.kind === 'coffee') return 'cup';
-    if (e?.kind === 'meal') return e.items?.length === 1 && e.items[0].id === 'apple' ? 'apple' : 'food';
+    if (e?.kind === 'meal') {
+      const items = D.offered(e).items;
+      return items?.length === 1 && items[0].id === 'apple' ? 'apple' : 'food';
+    }
     return null;
   }
   function active(events, minute, index) {

@@ -1121,6 +1121,68 @@
     }
     return changes;
   }
+  // Parse each side of a completed interruption on its own clock. The
+  // suffix starts at the last bite, even when a longer meal was offered.
+  // Ongoing commands ("stop eating") are handled by WorldSession.
+  function finishedIntake(line, options) {
+    const ko =
+      /(먹|마시)(?:다가|으?려다(?:가)?|는\s*중)[,\s]*(\d{1,3})\s*분\s*(?:만에|후에?|뒤에?|에|째에?)\s*(?:멈(?:추고|췄(?:어|다)?|춤)|그만(?:\s*(?:먹고|마시고|먹었(?:어|다)?|마셨(?:어|다)?|두고|하고))?|중단(?:하고|했(?:어|다)?)?)(?=$|[\s,.!?])/iu;
+    const en =
+      /(?:\s+|,\s*)(?:but\s+|then\s+|and\s+)?stop(?:ped)?(?:\s+(eating|drinking))?\s+after\s+(\d{1,3})\s*min(?:ute)?s?\b/iu;
+    const hit = ko.exec(line) || en.exec(line);
+    if (!hit) return null;
+    const drinking = /^(?:마시|drinking)$/iu.test(hit[1] || '');
+    const korean = ['마시', '먹'].includes(hit[1]);
+    const minutes = +hit[2];
+    const left = line.slice(0, hit.index).trim() + (korean ? ' ' + hit[1] + '기' : '');
+    const right = line
+      .slice(hit.index + hit[0].length)
+      .replace(/^[\s,.!?]+/, '')
+      .replace(/^(?:그리고\s*|(?:and\s+then|then|and)\s+)/iu, '')
+      .trim();
+    const before = parsePlain(left, options);
+    if (!before.ok) return before;
+    const e = before.events?.at(-1);
+    if (
+      !e ||
+      before.keep ||
+      before.view ||
+      before.inspect != null ||
+      !['water', 'coffee', 'meal'].includes(e.kind) ||
+      !e.duration ||
+      !minutes ||
+      minutes >= e.duration ||
+      (hit[1] && drinking !== (e.kind !== 'meal' || !!e.drinkRate))
+    )
+      return fail('portion');
+    const at = e.at + minutes;
+    try {
+      const part = D.serve(e, minutes);
+      const result = { ...before, events: [...before.events.slice(0, -1), part], inspect: at };
+      if (right) {
+        const next = parsePlain(right, { ...options, start: before.start, after: at });
+        if (!next.ok) return next;
+        if (
+          next.keep ||
+          next.view ||
+          !next.events?.length ||
+          next.start !== before.start ||
+          next.events.some((row) => row.at < at || row.kind === 'sleep')
+        )
+          return fail('portion');
+        result.events.push(...next.events);
+        result.assumptions = result.assumptions.concat(next.assumptions);
+        result.focus = next.focus;
+        if (next.inspect != null) result.inspect = next.inspect;
+        else delete result.inspect;
+      }
+      result.events = D.check(result.events);
+      return result;
+    } catch (err) {
+      if (err instanceof RangeError) return fail(err.message);
+      throw err;
+    }
+  }
   function parse(input, options = {}) {
     if (typeof input !== 'string' || !input.trim()) return fail('empty');
     if (input.length > MAX_LENGTH) return fail('long');
@@ -1132,10 +1194,11 @@
     const suffix =
       /(?:^|[,:.!? ]+)(?:(?:일정|전신|전체|연속)\s*)?(?:동작|모션)\s*(?:으로\s*)?(?:이어\s*)?재생(?:해\s*줘)?[.!? ]*$|(?:^|[,:.!? ]+)(?:play|animate) (?:the )?(?:actions|schedule|timeline)[.!? ]*$/iu;
     const schedule = line.replace(prefix, '').replace(suffix, '').trim();
-    if (schedule === line) return parsePlain(line, options);
+    const stoppedIntake = finishedIntake(schedule, options);
+    if (schedule === line) return stoppedIntake || parsePlain(line, options);
     if (!schedule)
       return { ok: true, start: options.start ?? 480, events: [], assumptions: [], keep: true, view: 'sequence' };
-    const parsed = parsePlain(schedule, options);
+    const parsed = stoppedIntake || parsePlain(schedule, options);
     if (!parsed.ok || parsed.keep || !parsed.events?.length) return parsed;
     return { ...parsed, view: 'sequence' };
   }
