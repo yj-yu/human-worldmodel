@@ -115,7 +115,37 @@
     }
     return D.thermalAt({ person: room.person, n: 1, events }, 0);
   }
-  function record(day, id, minutes, action, place = null) {
+  // The diary is the only inventory. The first interrupted table visit owns
+  // one plate. Later visits spend whole minutes of that exact recipe at the
+  // original rate. Tick zero is a valid key and identical orders stay distinct.
+  function leftovers(day, throughMinute = day.at) {
+    const plates = new Map();
+    for (const row of day.log) {
+      if (row.end > throughMinute) break;
+      if (row.id !== 'table' || row.action?.kind !== 'meal') continue;
+      const dt = row.end - row.at;
+      if (row.resumeAt !== undefined) {
+        const plate = plates.get(row.resumeAt);
+        check(plate && dt <= plate.left, 'homeLeftover');
+        plate.eaten += dt;
+        plate.left -= dt;
+        plates.delete(plate.at);
+        if (plate.left) plates.set(plate.at, plate);
+      } else if (row.action.offer?.items?.length) {
+        const source = D.offered(row.action);
+        plates.set(row.at, { at: row.at, source, eaten: dt, left: source.duration - dt });
+      }
+    }
+    return [...plates.values()];
+  }
+  function resume(day, at, minutes) {
+    const plate = leftovers(day).find((p) => p.at === at);
+    check(plate, 'homeLeftover');
+    const dt = minutes === undefined ? plate.left : minutes;
+    check(Number.isInteger(dt) && dt > 0 && dt <= plate.left, 'homeLeftover');
+    return { ...D.serve(plate.source, dt), at: day.at, resumeAt: at };
+  }
+  function record(day, id, minutes, action, place = null, resumeAt) {
     const { temperature, humidity, air, opening, maxAch, at } = day,
       end = at + minutes;
     check(Number.isInteger(minutes) && minutes > 0 && end <= 1440, 'time');
@@ -128,7 +158,9 @@
       for (let i = 0; i < minutes; i += cap) append(events, exposure(day, at + i, Math.min(cap, minutes - i)));
     }
     check(events.length <= D.maxEvents, 'count');
-    const log = [...day.log, { id, at, end, action, place, temperature, humidity, air, opening, maxAch }];
+    const row = { id, at, end, action, place, temperature, humidity, air, opening, maxAch };
+    if (resumeAt !== undefined) row.resumeAt = resumeAt;
+    const log = [...day.log, row];
     return { ...day, events, at: end, log };
   }
   function finish(day) {
@@ -142,7 +174,12 @@
     const action = kind === 'rest' ? null : D.makeEvent(kind, day.at, input);
     const dt = kind === 'rest' ? input.duration : action.duration || 1;
     if (kind === 'rest') check(dt <= 240, 'duration');
-    return record(day, id, dt, action, point.slice());
+    if (input.resumeAt !== undefined) {
+      check(id === 'table' && kind === 'meal', 'homeLeftover');
+      const expected = D.makeEvent(kind, day.at, resume(day, input.resumeAt, dt));
+      check(JSON.stringify(expected) === JSON.stringify(action), 'homeLeftover');
+    }
+    return record(day, id, dt, action, point.slice(), input.resumeAt);
   }
   function rest(day, minutes) {
     check(minutes <= 240, 'duration');
@@ -190,10 +227,21 @@
     let day = initial({ person, start, at: entry.at, events: entry.events });
     let walks = 0;
     for (const row of visits) {
-      ok(Array.isArray(row) && [5, 7, 9].includes(row.length));
-      const [id, duration, room, point, action, rh = normalHumidity, velocity = normalAir, gap = 0, limit = 3] =
-        row;
+      ok(Array.isArray(row) && [5, 7, 9, 10].includes(row.length));
+      const [
+        id,
+        duration,
+        room,
+        point,
+        action,
+        rh = normalHumidity,
+        velocity = normalAir,
+        gap = 0,
+        limit = 3,
+        resumeAt,
+      ] = row;
       ok(typeof id === 'string' && Number.isInteger(duration));
+      if (row.length === 10) ok(id === 'table' && action?.kind === 'meal' && Number.isInteger(resumeAt));
       day = vent(climate(day, room, rh, velocity), gap, limit);
       if (id === 'walk') {
         day = walkMinute(day);
@@ -201,7 +249,7 @@
       } else if (id === 'wait') day = rest(day, duration);
       else {
         ok(checkPoint(point) && Object.hasOwn(M.stations, id));
-        day = visit(day, point, id, action ?? { kind: 'rest', duration });
+        day = visit(day, point, id, action ? { ...action, resumeAt } : { kind: 'rest', duration });
       }
       const current = day.log.at(-1);
       ok(
@@ -224,7 +272,7 @@
     for (let i = 0; i <= index; i++) {
       const { id, at, end, temperature, humidity, air, action, place, opening, maxAch } = day.log[i];
       const room = vent(climate(result, temperature, humidity, air), opening, maxAch);
-      result = record(room, id, end - at, action, place);
+      result = record(room, id, end - at, action, place, day.log[i].resumeAt);
       if (id === 'walk') result.metres += strideMinute;
     }
     return finish(result);
@@ -250,7 +298,7 @@
     if (!action) return use(day, place, id, { kind: 'rest', duration: minutes });
     const intake = ['meal', 'water', 'coffee'].includes(action.kind);
     const input = intake ? D.serve(action, minutes) : { ...action, duration: minutes };
-    return use(day, place, id, input);
+    return use(day, place, id, { ...input, resumeAt: row.resumeAt });
   }
   function value(day, key, t = day.at) {
     if (key === 'roomCO2') return S.HomeAir.concentration(day, t);
@@ -270,6 +318,8 @@
     walk,
     replay,
     through,
+    leftovers,
+    resume,
     until,
     value,
     speed,

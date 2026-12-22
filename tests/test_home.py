@@ -1882,6 +1882,142 @@ HOME_COMMANDS = """
 """
 
 
+def test_leftovers_use_the_original_rate_and_check_the_source_on_restore():
+    run(
+        HOME_COMMANDS
+        + """
+    const {HomePlayer:B}=HWMStudio;
+    const base=H.initial();
+    const meal=(items,dt=20)=>({kind:'meal',...F.meal(items,dt)});
+    const table=(d,input)=>place(d,'table',input);
+    const split=(d,input,n)=>H.until(d,table(d,input).log.at(-1),n);
+    const pack=meal([F.entry('pie',12)]);
+    const uninterrupted=table(base,pack);
+    // Without a gap or other action, splitting a visit is an accounting
+    // change. Compare every minute, including the two-hour tail.
+    for(let cut=1;cut<pack.duration;cut++){
+      const begun=split(base,pack,cut);
+      const joint=table(begun,H.resume(begun,0));
+      for(const [key,trace] of Object.entries(uninterrupted.run.data)){
+        const other=joint.run.data[key];
+        assert.equal(trace.length,other.length);
+        assert(trace.every((x,i)=>Math.abs(x-other[i])<1e-9),key);
+      }
+    }
+    const first=split(base,pack,10);
+    const later=H.vent(H.wait(first,30),25,4);
+    const second=split(later,H.resume(later,0),3);
+    assert.deepEqual(H.leftovers(second).map(p=>[p.at,p.eaten,p.left]),[[0,13,7]]);
+    assert.deepEqual(H.leftovers(second,40),H.leftovers(first));
+    assert.deepEqual(H.leftovers(second,5),[]);
+    assert.equal(H.leftovers(second)[0].source.items[0].grams,468);
+    assert.deepEqual(second.log.map(x=>x.resumeAt),[undefined,undefined,0]);
+    const last=H.resume(second,0);
+    assert.equal(last.duration,7);
+    assert.equal(last.amount,105);
+    assert.equal(last.sugars,58.8);
+    const final=table(second,last);
+    assert.deepEqual(H.leftovers(final),[]);
+    assert.deepEqual(H.leftovers(H.through(final,2)),H.leftovers(second));
+    assert.equal(final.events.filter(e=>e.kind==='meal').reduce((s,e)=>s+e.amount,0),300);
+    assert.equal(final.events.filter(e=>e.kind==='meal').reduce((s,e)=>s+e.sugars,0),168);
+    assert.equal(final.run.data.glucose[40],later.run.data.glucose[40]);
+    const dump=day=>A.dump({day,player:B.initial(),lights:'auto'});
+    assert.equal(JSON.parse(dump(first)).format,'hwm.home/1');
+    for(const d of [first,second,final]){
+      const data=dump(d),restored=A.load(data).day;
+      assert.equal(dump(restored),data);
+      assert.deepEqual(restored.log,d.log);
+      assert.deepEqual(restored.events,d.events);
+      assert.deepEqual(restored.run.data,d.run.data);
+    }
+    assert.equal(JSON.parse(dump(final)).format,'hwm.home/6');
+    for(const when of [-1,1,10,40,43,null,'0'])assert.throws(()=>H.resume(second,when),/homeLeftover/);
+    for(const n of [0,1.5,8,null,'1'])assert.throws(()=>H.resume(second,0,n),/homeLeftover/);
+    for(const change of [
+      raw=>raw.visits[2][9]=1,
+      raw=>raw.visits[2][9]=null,
+      raw=>raw.visits[2][9]='0',
+      raw=>raw.visits[2][9]=40,
+      raw=>raw.visits[3][9]=40,
+      raw=>raw.visits[3][4].gi=.9,
+      raw=>raw.visits[1].push(0),
+      raw=>raw.format='hwm.home/5',
+      raw=>raw.visits[0].push(0),
+      raw=>raw.visits[2][4].amount=50,
+      raw=>raw.visits[2][4].offer.items[0].grams=450,
+    ]){
+      const raw=JSON.parse(dump(final));
+      change(raw);
+      assert.throws(()=>A.load(JSON.stringify(raw)),/homeFile/);
+    }
+    assert.throws(()=>table(final,last),/homeLeftover/);
+    assert.throws(()=>table(second,H.resume(first,0)),/homeLeftover/);
+    assert.throws(()=>table(second,{...last,gi:1}),/homeLeftover/);
+    assert.throws(()=>place(second,'fridge',last),/homeLeftover/);
+    // A second, identical order is a separate physical plate.
+    const two=split(first,pack,6);
+    assert.deepEqual(H.leftovers(two).map(p=>p.left),[10,14]);
+    const three=table(two,H.resume(two,0,1));
+    assert.deepEqual(H.leftovers(three).map(p=>[p.at,p.left]),[[10,14],[0,9]]);
+    assert.deepEqual(H.leftovers(table(three,H.resume(three,10))),H.leftovers(three).slice(1));
+    // Known weights may not map back through 0.1 g nutrition rounding.
+    const mix=meal([F.entry('egg',2),F.entry('gimbap'),F.entry('juice')],17);
+    const start=split(base,mix,2);
+    assert.equal(start.log[0].action.items,undefined);
+    const next=split(H.wait(start,7),H.resume(start,0),4);
+    const stop=table(A.load(dump(next)).day,H.resume(next,0));
+    const doses=stop.events.filter(e=>e.kind==='meal');
+    for(const k of F.fields)if(mix[k]!==undefined)
+      assert(Math.abs(mix[k]-doses.reduce((s,e)=>s+e[k],0))<1e-9,k);
+    assert.deepEqual(H.leftovers(stop),[]);
+    for(const [station,input] of [['sink',{kind:'water',amount:333,duration:20}],
+        ['table',{kind:'meal',amount:75,duration:12}],['fridge',pack]]){
+      const row=place(base,station,input).log[0];
+      assert.deepEqual(H.leftovers(H.until(base,row,3)),[]);
+    }
+    """
+    )
+
+
+def test_references_to_leftovers_bind_in_order_and_reject_ambiguous_plates():
+    run(
+        HOME_COMMANDS
+        + """
+    const start=H.initial();
+    const split=(d,items)=>H.until(d,place(d,'table',{kind:'meal',...F.meal(items,20)}).log.at(-1),10);
+    const pies=[F.entry('pie',12)];
+    const first=split(start,pies);
+    const repeat=split(first,pies);
+    const mixed=split(first,[F.entry('gimbap'),F.entry('egg',2)]);
+    const request=(s,day=first)=>read(s,{...record,day});
+    (async()=>{
+      for(const raw of ['남은 거 먹어','마저 먹자','식탁에 남겨 둔 음식을 이어 먹기',
+          'finish the leftovers','eat leftover choco pie','finish the leftovers at the table']){
+        const {jobs}=await request(raw);
+        assert.deepEqual(jobs,[{id:'table',input:H.resume(first,0)}]);
+      }
+      const p=await request('식탁에 남은 거 3분만 먹고 20분 쉬고 남은 거 마저 먹기');
+      assert.deepEqual(p.jobs.map(j=>[j.id,j.input.duration,j.input.resumeAt]),
+        [['table',3,0],['sofa',20,undefined],['table',7,0]]);
+      const q=await request('남은 초코파이 마저 먹고 한 시간 뒤 소변',mixed);
+      assert.deepEqual(q.jobs.map(j=>j.id),['table','sofa','toilet']);
+      assert.equal(q.jobs[0].input.resumeAt,0);
+      assert.equal(q.jobs[0].input.amount,150);
+      assert.equal(q.jobs[1].input.duration,60);
+      await assert.rejects(()=>request('남은 거 먹어',start),/homeLeftover/);
+      await assert.rejects(()=>request('남은 거 먹어',mixed),/homeChoice/);
+      await assert.rejects(()=>request('남은 김밥 마저 먹어',mixed),/homeLeftover/);
+      await assert.rejects(()=>request('남은 초코파이 마저 먹어',repeat),/homeChoice/);
+      await assert.rejects(()=>request('남은 초코파이 12분만 먹어'),/homeLeftTime/);
+      await assert.rejects(()=>request('남은 거 먹고 남은 거 먹어'),/homeLeftover/);
+      for(const raw of ['남은 초코파이 한개 먹어','남은 초코파이는 먹지 마','do not eat the leftovers'])
+        await assert.rejects(()=>request(raw),/homeLeftSyntax/);
+    })().catch(e=>{console.error(e);process.exitCode=1;});
+    """
+    )
+
+
 def test_window_prompts_compose_with_other_visits_and_preserve_the_clock():
     run(
         HOME_COMMANDS

@@ -525,6 +525,11 @@
         [...text.matchAll(re)].map((m) => ({ id, i: m.index, j: m.index + m[0].length, word: m[0] })),
       )
       .sort((a, b) => a.i - b.i || b.j - a.j);
+  // An exact product name can identify an existing plate without
+  // implying a new default serving or accepting an ignored qualifier.
+  function foodId(name) {
+    return matchFood(name).find((hit) => hit.i === 0 && hit.j === name.length)?.id;
+  }
   function ingredientsIn(text, values) {
     if (!H.Foods) return [];
     const food = [];
@@ -1894,5 +1899,5 @@
       throw error;
     }
   }
-  H.ScenarioPrompt = Object.freeze({ parse, normalize, MAX_LENGTH, rolloutRequest, leadingTime });
+  H.ScenarioPrompt = Object.freeze({ parse, normalize, MAX_LENGTH, rolloutRequest, leadingTime, foodId });
 })(globalThis);

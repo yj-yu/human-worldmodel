@@ -192,6 +192,7 @@
     reach: pull = null,
     tray,
     trayPlate,
+    leftover,
     height = 1.54,
     yaw,
     coarse = false,
@@ -664,6 +665,7 @@
       );
     }
     part(4, () => {
+      if (leftover && !action?.served) S.HomeTray.waiting(m, leftover, board ? null : shades);
       if (kind === 'asleep') return lyingDown();
       if (dish?.filling) S.HomeCup.pour(m, dish);
       if (dish?.frame) S.HomeServing.setting(m, dish, shades);

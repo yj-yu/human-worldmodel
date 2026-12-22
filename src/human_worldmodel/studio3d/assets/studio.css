@@ -48434,6 +48434,61 @@ html[lang='ko'] .inspect-actions button {
 .hm-forecast span:last-child {
   text-align: right;
 }
+
+#hm-leftovers {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 17px;
+}
+#hm-leftovers h4 {
+  margin: 2px 0;
+}
+#hm-root #hm-sheet .hm-left-card {
+  background: #a9f4dc0d;
+  border: 1px solid #a9f4dc42;
+  border-radius: 14px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  font-size: 13px;
+}
+#hm-root #hm-sheet .hm-left-card:is(:hover,:focus-visible) {
+  background: #a9f4dc1a;
+  border-color: var(--hm-accent);
+}
+#hm-sheet .hm-left-card > span {
+  display: grid;
+  width: 100%;
+  gap: 3px;
+}
+.hm-left-card time {
+  color: var(--hm-warm);
+  padding-right: 6px;
+}
+.hm-left-card strong {
+  font-size: 16px;
+  color: #fff;
+}
+.hm-left-card small {
+  font-size: 12px;
+  color: #cfdedd;
+  font-weight: 400;
+}
+.hm-left-card em {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 4px;
+  color: var(--hm-accent);
+  font-style: normal;
+}
+.hm-left-card em svg:last-child {
+  margin-left: auto;
+}
 .hm-log {
   padding: 0;
   list-style: none;

@@ -145,6 +145,38 @@ for (let i = 0; i <= plate.bites; i++) {
   near(full.seek(phase), phase);
   if (i < plate.bites) near(full.step(full.step(phase, 1), -1), phase);
 }
+// Returning to a plate resumes with its former cut. The original meal,
+// full time and grams remain the common denominator across visits.
+for (const grams of [1, 15.56, 39, 105.7, 468, 555]) {
+  const source = D.makeEvent('meal', 0, F.meal([F.entry('pie', grams, 'grams')], 20));
+  for (let before = 1; before < 20; before++) {
+    const left = 20 - before;
+    const saved = P.waiting({ source, eaten: before, left });
+    const p0 = P.plan(D.serve(source, before));
+    const last = P.state(p0, P.timeline(p0).end);
+    near(last.left, saved.plate.count);
+    if (last.fraction > 1e-8) near(last.fraction, saved.plate.first);
+    const mesh = G.create();
+    P.setDown(mesh, saved.plate);
+    assert(mesh.patches.length);
+    for (const kept of new Set([1, left])) {
+      const p = P.plan(D.serve(source, kept), before);
+      const t = P.timeline(p);
+      for (const second of [0, 1, kept * 30, kept * 60 - 1, kept * 60]) {
+        const part = second / (kept * 60);
+        const frame = P.state(p, t.seek(part));
+        const w = P.weight(p, part);
+        const share = (before + second / 60) / 20;
+        near(t.read(t.seek(part)), part);
+        near(w.rest, frame.left * 39);
+        near(w.rest, grams * (1 - share));
+        near(w.grams, grams * share);
+        near(w.carbs, source.amount * share);
+        near(w.sugars, source.sugars * share);
+      }
+    }
+  }
+}
 const mix = D.makeEvent('meal', 0, F.meal([F.entry('gimbap'), F.entry('egg', 2), F.entry('juice')], 18));
 const cut = P.plan(D.serve(mix, 9));
 assert.equal(cut.bites, undefined);

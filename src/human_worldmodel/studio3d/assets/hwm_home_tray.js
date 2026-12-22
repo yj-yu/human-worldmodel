@@ -150,5 +150,9 @@
     if (shades && S.HomeKitchen.describe(action).spoon)
       shades.set([-2.51, 0.811, -0.748, 0.086], 4 * (foods.length - first));
   }
-  S.HomeTray = Object.freeze({ approach, pose, layout, carry, table });
+  function waiting(m, { foods, plate }, shades) {
+    if (plate.bites) return S.HomeServing.setDown(m, plate, shades);
+    m.group(-2.498, 0.793, -1.081, 0, () => service(m, foods, 0, shades));
+  }
+  S.HomeTray = Object.freeze({ approach, pose, layout, carry, table, waiting });
 })(globalThis);

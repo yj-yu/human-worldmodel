@@ -212,12 +212,49 @@
   function select(k, label, pairs, value) {
     return `<label><span>${label}</span><select id="hm-${k}">${pairs.map(([id, text]) => `<option value="${id}" ${value === id ? 'selected' : ''}>${text}</option>`).join('')}</select></label>`;
   }
+  function servingLabel(source, dt, t) {
+    const labels = source.items.map(({ id }) => t(...S.Foods.record(id).name)).join(' + ');
+    const p = S.HomeServing.plan(source);
+    const mass = S.HomeServing.weight(p, dt / source.duration);
+    const g = (x) => Number(x.toFixed(2)) + ' g';
+    const grams = g(mass.grams);
+    const pieces = p.bites ? Number(((p.count * dt) / source.duration).toFixed(2)) + t('개 · ', ' pcs · ') : '';
+    const nutrients =
+      t('탄수화물 ', 'Carbs ') +
+      g(mass.carbs) +
+      (mass.sugars == null ? '' : ' · ' + t('당류 ', 'Sugars ') + g(mass.sugars));
+    return { labels, amount: pieces + grams, nutrients };
+  }
+  function leftovers(d, l, newMeal = false) {
+    const list = H.leftovers(d);
+    if (!list.length) return '';
+    const { t } = l;
+    const cards = list.reverse().map(({ at, source, left }) => {
+      const time = l.at(d.start, at);
+      const { labels, amount, nutrients } = servingLabel(source, left, t);
+      const title = t('이어서 먹기', 'Resume meal');
+      return btn(
+        'resume-' + at,
+        [title, time, labels, amount, nutrients].join(' · '),
+        `<span><b><time>${time}</time> ${labels}</b><strong>${amount}</strong>
+        <small>${nutrients}</small><em>${icon('meal', 15)}${title} · ${left}${t('분', ' min')} ${icon('more', 13)}</em></span>`,
+        'hm-left-card',
+        `data-minutes="${left}"`,
+      );
+    });
+    return `<section id="hm-leftovers"><h4>${t('식탁에 남은 음식', 'Left at the table')}</h4>
+       ${cards.join('')}</section>${newMeal ? '<h4>' + t('새로 차리기', 'New meal') + '</h4>' : ''}`;
+  }
   function actionName(e, l) {
     if (e?.kind === 'window')
       return e.opening
         ? l.t('거실 창 ' + e.opening + '% 열기', 'Open window ' + e.opening + '%')
         : l.t('거실 창 닫기', 'Close window');
     if (!e || e.kind === 'rest') return l.t('휴식', 'Rest');
+    if (e.resumeAt !== undefined) {
+      const { labels, amount, nutrients } = servingLabel(S.Dynamics.offered(e), e.duration, l.t);
+      return [l.t('이어서 먹기', 'Resume meal'), labels, amount, nutrients].join(' · ');
+    }
     const kind = e.kind === 'meal' ? l.t('식사', 'Meal') : l.eventName(e.kind);
     return kind + ' · ' + l.eventLine(e);
   }
@@ -313,6 +350,7 @@
         : `<button type="submit" class="hm-go">${icon(iconAt[id] || 'clock', 17)}${label}</button>`;
     return `${options.length > 1 ? ' <div class="hm-short">' + options.map((k) => btn('mode-' + k, k === 'meal' ? t('식사', 'Meal') : k === 'rest' ? t('휴식', 'Rest') : l.eventName(k), '', '', `aria-pressed="${k === kind}"`)).join('') + '</div>' : ''}
  ${id === 'wait' ? action('watch', t('몸과 집의 상태로 시간 정하기', 'Wait for a body or room signal'), 'pulse', 'hm-secondary hm-watch') : ''}
+ ${id === 'table' && kind === 'meal' ? leftovers(day, l, true) : ''}
  <form id="hm-use" data-kind="${kind}">${content}<div id="hm-preview"></div>${manual(t)}${finish}</form>`;
   }
   function places(player, { t }) {
@@ -369,7 +407,7 @@
         if (input?.kind === 'window')
           return `<li><time>${l.at(d.start, at)}</time><div><b>${actionName(input, l)}</b><small>${t('창가까지 걸어가서 조절', 'Walk to the window and slide it')}</small></div></li>`;
         const kind = input?.kind || 'rest';
-        return `<li><time>${l.at(d.start, at)}</time><div><b>${pickup ? place(pickup, t) + ' → ' : ''}${M.stations[id] ? place(id, t) : kind === 'walk' ? t('실내 이동', 'Indoor walk') : t('시간 보내기', 'Wait')} · ${end - at}${t('분', ' min')}</b><small>${actionName(input, l)}</small>${replay == null ? '' : action('replay-' + replay, t('다시 보기', 'Replay'), 'play', 'hm-repeat')}</div></li>`;
+        return `<li><time>${l.at(d.start, at)}</time><div><b>${pickup ? place(pickup, t) + ' → ' : ''}${M.stations[id] ? place(id, t) : kind === 'walk' ? t('실내 이동', 'Indoor walk') : t('시간 보내기', 'Wait')} · ${end - at}${t('분', ' min')}</b><small>${input?.resumeAt === undefined ? '' : l.at(d.start, input.resumeAt) + ' · '}${actionName(input, l)}</small>${replay == null ? '' : action('replay-' + replay, t('다시 보기', 'Replay'), 'play', 'hm-repeat')}</div></li>`;
       })
       .join('')}</ol>`;
   }
@@ -396,6 +434,7 @@
       'steps',
     ];
     return `<div class="hm-stat">${t('이동 거리', 'Distance')} <b>${d.metres.toFixed(1)} m</b> · ${t('다음 보행 1분까지', 'Until next walking minute')} ${(H.strideMinute - d.pending).toFixed(1)} m</div>
+ ${leftovers(d, l)}
  <h4>${l.at(d.start, a)} → ${l.at(d.start, d.at)}</h4>
  <div class="hm-values">${readings
    .map((k) => {
@@ -420,7 +459,11 @@
    d.log
      .slice()
      .reverse()
-     .map((x, i) => ({ ...x, input: x.action, replay: x.place ? d.log.length - i - 1 : null })),
+     .map((x, i) => ({
+       ...x,
+       input: x.resumeAt === undefined ? x.action : { ...x.action, resumeAt: x.resumeAt },
+       replay: x.place ? d.log.length - i - 1 : null,
+     })),
    d,
    l,
  )}

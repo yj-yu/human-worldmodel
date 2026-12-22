@@ -11,6 +11,7 @@
     V = S.WorldView;
   function csv(day) {
     const keys = Object.keys(S.Dynamics.metrics);
+    const resumed = day.log.some((r) => r.resumeAt !== undefined);
     const water = S.HomeFluid.trace(S.Pathway.ledger(day.run));
     const lines = [
       [
@@ -31,6 +32,7 @@
         'void_glucose_percent_w_v',
         ...S.HomeFluid.columns,
         ...S.HomeAir.columns,
+        ...(resumed ? ['continued_from_minute'] : []),
       ].join(','),
     ];
     for (let t = 0; t <= day.at; t++) {
@@ -56,6 +58,7 @@
           sample?.weightVolumePct,
           ...S.HomeFluid.fields(water[t], sample),
           ...S.HomeAir.fields(day, t, e),
+          ...(resumed ? [start?.resumeAt] : []),
         ].join(','),
       );
     }
@@ -77,7 +80,8 @@
     const cached = a.saved;
     const player = cached?.player || P.initial();
     let day = cached?.day || H.initial({ person: st.person, start: st.start });
-    let displayed = day;
+    let displayed = day,
+      leftover = null;
     let lights = cached?.lights || 'auto',
       sky = cached?.sky || 'clear',
       sun = cached?.sun ?? S.HomeSun.standard,
@@ -124,6 +128,22 @@
     }
     function error(e) {
       const messages = {
+        homeLeftover: t(
+          '식탁에 해당하는 음식이 남아 있지 않습니다. 기록에서 남은 음식을 확인하세요.',
+          'No matching meal is left. Check the log for available plates.',
+        ),
+        homeLeftTime: t(
+          '남은 시간 안에서 1분 단위로 선택하세요.',
+          'Choose whole minutes within the remaining meal.',
+        ),
+        homeChoice: t(
+          '접시가 여러 개입니다. 기록에서 이어 먹을 접시를 고르세요.',
+          'Several plates match. Choose one in the log.',
+        ),
+        homeLeftSyntax: t(
+          '기록에서 접시를 고르거나 “남은 음식 마저 먹기”처럼 입력하세요.',
+          'Choose a plate in the log or say “Finish the leftovers”.',
+        ),
         homeFeeling: t(
           '허기나 갈증, 졸음은 추정하지 않습니다. 시간 버튼에서 방광 부피나 수면 압력처럼 수치가 있는 조건을 골라 주세요.',
           'This model does not estimate sensations such as thirst or hunger. Use Wait to choose a numeric condition like bladder volume or sleep pressure.',
@@ -247,6 +267,9 @@
     }
     function refresh(d = day) {
       displayed = d;
+      const plates = H.leftovers(d, d.visit?.at ?? d.at);
+      leftover = plates.length ? S.HomeServing.waiting(plates.at(-1)) : null;
+      scope.dataset.plates = String(plates.length);
       inside.render(d);
       $('vitals').innerHTML = B.vitals(d, l);
       $('clock').textContent = l.at(d.start, d.at);
@@ -381,7 +404,8 @@
       card.dataset.grams = grams.toFixed(4);
       card.dataset.left = rest.toFixed(4);
       card.style.setProperty('--hm-eaten', (100 * grams) / plate.grams + '%');
-      $('eaten').textContent = t('먹은 양 ', 'Eaten ') + g(grams);
+      $('eaten').textContent =
+        (plate.offset ? t('누적 섭취 ', 'Total eaten ') : t('먹은 양 ', 'Eaten ')) + g(grams);
       $('left').textContent = t('남은 양 ', 'Left ') + g(rest);
       $('macros').textContent =
         t('탄수화물 ', 'Carbs ') + g(carbs) + (sugars === null ? '' : ' · ' + t('당류 ', 'Sugars ') + g(sugars));
@@ -396,13 +420,15 @@
       const dt = end - at,
         kind = action?.kind || 'rest';
       const review = finish === null;
+      const prior =
+        row.resumeAt === undefined ? 0 : H.leftovers(result, row.at).find((p) => p.at === row.resumeAt).eaten;
       const config = {
         at,
         hold,
         id,
         kind,
         foods: (action?.offer?.items ?? action?.items)?.map((e) => e.id),
-        plate: S.HomeServing.plan(action),
+        plate: S.HomeServing.plan(action, prior),
         rpm: action?.rpm,
         water: kind === 'water' ? S.Dynamics.offered(action).amount : undefined,
         minutes: kind === 'water' ? (action.offer?.duration ?? dt) : dt,
@@ -1001,6 +1027,36 @@
         a.save,
       );
     }
+    function present(result) {
+      const prospective = result.setup?.day ?? day;
+      let at = prospective.at;
+      proposed = result.jobs;
+      const rows = proposed.map((job) => {
+        const start = at;
+        at += S.HomeResponse.duration(job);
+        return { ...job, at: start, end: at };
+      });
+      show(
+        proposed.length ? 'plan' : 'room',
+        `${result.setup ? B.roomPreview(result.setup, { day, lights, sky }, l) : ''}
+ ${rows.length ? `<p>${t('각 장소로 걸어가서 순서대로 실행합니다. 이동 거리가 75m를 넘을 때마다 1분이 추가됩니다.', 'Walk to each place in sequence. Each 75 m of travel adds one minute.')}</p>` : ''}
+ ${result.suggested ? `<p>${t('기기 내 모델이 제안한 해석입니다. 수량과 순서를 확인하세요.', 'Local model suggestion. Check quantities and order.')}</p>` : ''}
+ ${rows.some((r) => r.input?.kind === 'meal' && r.input.amount > 150) ? `<p>${t('큰 섭취량은 검증 범위 밖입니다.', 'Large portions are outside validation.')}</p>` : ''}
+ ${rows.length ? B.steps(rows, prospective, l) : ''}
+ ${rows.some((row) => !row.visit && row.id !== 'window') ? B.manual(t, true) : ''}
+ ${B.action('run', result.setup ? (rows.length ? t('적용하고 움직이기', 'Apply and follow route') : t('설정 적용', 'Apply settings')) : t('이대로 움직이기', 'Follow route'), rows.length ? 'play' : 'sliders', 'hm-go')}`,
+      );
+      if (result.setup) {
+        roomDraft = result.setup;
+        scene.redraw();
+      }
+      S.HomeCompare.attach(content, prospective, proposed, l, a.save);
+    }
+    function resumeMeal(at) {
+      const input = H.resume(day, at);
+      present({ jobs: [{ id: 'table', input }] });
+      $('manual').checked = true;
+    }
     async function read(text) {
       if (busyNow()) return;
       close(false);
@@ -1042,29 +1098,7 @@
           return request(result.id);
         }
         if (result.condition) return reviewCondition(result);
-        const prospective = result.setup?.day ?? day;
-        let at = prospective.at;
-        proposed = result.jobs;
-        const rows = proposed.map((job) => {
-          const start = at;
-          at += S.HomeResponse.duration(job);
-          return { ...job, at: start, end: at };
-        });
-        show(
-          proposed.length ? 'plan' : 'room',
-          `${result.setup ? B.roomPreview(result.setup, { day, lights, sky }, l) : ''}
- ${rows.length ? `<p>${t('각 장소로 걸어가서 순서대로 실행합니다. 이동 거리가 75m를 넘을 때마다 1분이 추가됩니다.', 'Walk to each place in sequence. Each 75 m of travel adds one minute.')}</p>` : ''}
- ${result.suggested ? `<p>${t('기기 내 모델이 제안한 해석입니다. 수량과 순서를 확인하세요.', 'Local model suggestion. Check quantities and order.')}</p>` : ''}
- ${rows.some((r) => r.input?.kind === 'meal' && r.input.amount > 150) ? `<p>${t('큰 섭취량은 검증 범위 밖입니다.', 'Large portions are outside validation.')}</p>` : ''}
- ${rows.length ? B.steps(rows, prospective, l) : ''}
- ${rows.some((row) => !row.visit && row.id !== 'window') ? B.manual(t, true) : ''}
- ${B.action('run', result.setup ? (rows.length ? t('적용하고 움직이기', 'Apply and follow route') : t('설정 적용', 'Apply settings')) : t('이대로 움직이기', 'Follow route'), rows.length ? 'play' : 'sliders', 'hm-go')}`,
-        );
-        if (result.setup) {
-          roomDraft = result.setup;
-          scene.redraw();
-        }
-        S.HomeCompare.attach(content, prospective, proposed, l, a.save);
+        present(result);
       } catch (e) {
         if (signal.aborted || revision !== token) return;
         busy = false;
@@ -1245,6 +1279,7 @@
             });
             return reviewCondition({ condition }, true);
           }
+          if (k.startsWith('resume-')) return resumeMeal(Number(k.slice(7)));
           if (k.startsWith('replay-')) return review(Number(k.slice(7)));
           if (k === 'checkpoint') {
             const raw = S.HomeArchive.dump({ day, player, lights, sky, sun });
@@ -1346,6 +1381,7 @@
             at: shown.at,
             data: shown.run.data,
             pantry: open === 'fridge',
+            leftover,
             tray: player.target === 'table' ? route[0]?.tray : undefined,
             trayPlate: player.target === 'table' ? route[0]?.trayPlate : undefined,
           };

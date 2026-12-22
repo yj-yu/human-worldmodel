@@ -609,6 +609,7 @@
         a?.foods,
         a?.plate?.count,
         a?.served,
+        scene.leftover?.key,
         scene.tray,
         scene.trayPlate?.count,
       ].join('|');
@@ -702,6 +703,7 @@
         scene.action?.phase,
         scene.action?.hold,
         scene.action?.served,
+        scene.leftover?.key,
         scene.action?.plate?.count,
         scene.trayPlate?.count,
         scene.tray,
@@ -789,7 +791,7 @@
           const V = S.HomeVisibility;
           if (!bodyBox || !V.outside(bodyBox, V.planes(lens.vp, frame))) actor.draw();
         } else if (plan || view.body) actor.draw();
-        else if (scene.action || scene.tray || scene.reach) {
+        else if (scene.action || scene.tray || scene.reach || scene.leftover) {
           const props = S.HomeActor.build({ ...scene, coarse: full.coarse });
           if (cycling) props.push(...S.HomeActor.crank(scene.action));
           if (props.length) {

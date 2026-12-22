@@ -9637,6 +9637,109 @@ def test_home_preview_scrubbing_and_replaying_a_visit_never_duplicates_a_meal(
     assert not reqs
 
 
+def test_home_leftover_meal_resumes_in_place_and_survives_an_offline_checkpoint(
+    staged_page,
+):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def save(key):
+        with page.expect_download() as file:
+            press(key)
+        return file.value.path().read_bytes()
+
+    def idle(minute, plates):
+        page.wait_for_selector(
+            f'#hm-root[data-minute="{minute}"][data-plates="{plates}"][data-busy=false]'
+        )
+
+    def say(line, pause):
+        page.fill("#hm-input", line)
+        page.press("#hm-input", "Enter")
+        page.locator("#hm-manual").set_checked(pause)
+        press("run")
+
+    def seek(seconds, used, left):
+        page.wait_for_selector("#hm-root[data-paused=true]")
+        page.locator("#hm-seek").evaluate(
+            "(e,n)=>{e.value=n;e.dispatchEvent(new Event('input',{bubbles:true}))}",
+            seconds,
+        )
+        assert page.get_attribute("#hm-serving", "data-grams") == f"{used:.4f}"
+        assert page.get_attribute("#hm-serving", "data-left") == f"{left:.4f}"
+
+    say("초코파이 한 상자 먹기", True)
+    seek(600, 234, 234)
+    press("until")
+    idle(10, 1)
+    say("30분 쉬기", False)
+    idle(40, 1)
+    press("journal")
+    card = page.locator("#hm-leftovers [data-hm=resume-0]")
+    assert "6개 · 234 g" in card.inner_text()
+    assert "탄수화물 150 g · 당류 84 g" in card.inner_text()
+    assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    press("resume-0")
+    assert page.is_checked("#hm-manual")
+    press("run")
+    seek(0, 234, 234)
+    press("bite-next")
+    assert page.get_attribute("#hm-serving", "data-left") == "221.0000"
+    press("stop")
+    idle(40, 1)
+    # Return via the table itself. Starting a fresh meal is still available.
+    press("places")
+    page.locator("#hm-sheet [data-hm=go-table]").click()
+    page.wait_for_selector("#hm-recipe")
+    assert card.is_visible() and page.locator("#hm-recipe").is_visible()
+    press("resume-0")
+    press("run")
+    seek(180, 304.2, 163.8)
+    assert "70.2 g" in page.inner_text("#hm-taken")
+    press("until")
+    idle(43, 1)
+    press("journal")
+    data = save("checkpoint")
+    assert json.loads(data)["format"] == "hwm.home/6"
+    rows = list(csv.DictReader(io.StringIO(save("save").decode("utf-8-sig"))))
+    assert rows[40]["continued_from_minute"] == "0"
+    assert rows[0]["continued_from_minute"] == ""
+    press("replay-2")
+    seek(0, 234, 234)
+    seek(180, 304.2, 163.8)
+    press("stop")
+    idle(43, 1)
+    say("남은 초코파이 마저 먹고 한 시간 뒤 소변", False)
+    idle(111, 0)
+    press("journal")
+    assert page.is_hidden("#hm-leftovers")
+    assert "mg/dL" in page.inner_text(".hm-spot")
+    visits = json.loads(save("checkpoint"))["visits"]
+    assert sum(row[4]["amount"] for row in visits if row[0] == "table") == 300
+    page.set_input_files(
+        "#hm-file",
+        {"name": "day.hwm-home.json", "mimeType": "application/json", "buffer": data},
+    )
+    press("resume")
+    idle(43, 1)
+    press("journal")
+    assert "4.2개 · 163.8 g" in card.inner_text()
+    assert save("checkpoint") == data
+    assert not errors
+
+
 def test_home_window_preview_and_ventilation_follow_accepted_minutes(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

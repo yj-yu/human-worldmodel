@@ -9,6 +9,7 @@
     outside = 'hwm.home/3',
     sunlight = 'hwm.home/4',
     windowed = 'hwm.home/5',
+    resumed = 'hwm.home/6',
     limit = 256 * 1024;
   const check = (ok) => {
     if (!ok) throw new RangeError('homeFile');
@@ -22,7 +23,10 @@
     // Keep producing old, byte-compatible files when all air settings
     // are implicit. A version 2 visit names both settings, even at defaults.
     const changed = (x) => x.opening !== 0 || x.maxAch !== 3;
-    const ventilation = changed(day) || day.log.some(changed);
+    // A tenth field points to an earlier interrupted visit. Food mass
+    // and nutrients are always recomputed, never restored as a balance.
+    const returns = day.log.some((x) => x.resumeAt !== undefined);
+    const ventilation = returns || changed(day) || day.log.some(changed);
     const extended =
       ventilation ||
       seasonal ||
@@ -37,18 +41,21 @@
       x.action,
       ...(extended ? [x.humidity, x.air] : []),
       ...(ventilation ? [x.opening, x.maxAch] : []),
+      ...(x.resumeAt === undefined ? [] : [x.resumeAt]),
     ]);
     const raw =
       JSON.stringify({
-        format: ventilation
-          ? windowed
-          : seasonal
-            ? sunlight
-            : sky !== 'clear'
-              ? outside
-              : extended
-                ? climate
-                : original,
+        format: returns
+          ? resumed
+          : ventilation
+            ? windowed
+            : seasonal
+              ? sunlight
+              : sky !== 'clear'
+                ? outside
+                : extended
+                  ? climate
+                  : original,
         person,
         start,
         entry,
@@ -71,7 +78,7 @@
       check(typeof raw === 'string' && raw.length <= limit && new TextEncoder().encode(raw).length <= limit);
       const data = JSON.parse(raw);
       check(
-        [original, climate, outside, sunlight, windowed].includes(data?.format) &&
+        [original, climate, outside, sunlight, windowed, resumed].includes(data?.format) &&
           ['auto', 'on', 'off'].includes(data.lights),
       );
       const { p, yaw, pitch, heading, phase, follow, plan } = data.player;

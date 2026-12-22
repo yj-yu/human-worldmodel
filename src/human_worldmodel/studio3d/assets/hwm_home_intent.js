@@ -255,6 +255,41 @@
       return en[3] ? Number(en[3]) : (en[1] || en[2])?.startsWith('half') ? 50 : 100;
     return null;
   }
+  // Resolve a reference against the diary when this clause is reached.
+  // Do not let a general meal parser turn "leftover" into a fresh portion.
+  // An ingredient name alone can only choose a single-ingredient plate.
+  function leftoverClause(raw) {
+    const s = S.ScenarioPrompt.normalize(raw)
+      .toLowerCase()
+      .trim()
+      .replace(/[.!? ]+$/u, '');
+    if (!/(?:남은|남겨\s*(?:둔|놓은)|먹던|마저\s*먹|이어(?:서)?\s*먹)|\bleftovers?\b/u.test(s)) return null;
+    const ko = s.replace(/^(?:(?:지금|다시)\s*)?(?:식탁(?:에서|에|으로\s*가서)\s*)?/u, '');
+    const en = /^(?:eat|finish)(?:\s+eating)?\s+(?:the\s+)?leftovers?(?:\s+(.+))?$/u.exec(
+      s.replace(/\s+at\s+(?:the\s+)?table$/u, ''),
+    );
+    const m =
+      /^(?:(남은|남겨\s*(?:둔|놓은)|먹던)\s*)?(.*?)\s*(?:을|를)?\s*(?:(\d+)\s*분(?:만|간|\s*동안)?\s*)?(?:(마저|이어(?:서)?)\s*)?먹(?:기|고|자|을래|는다|어(?:\s*(?:줘|주세요))?)$/u.exec(
+        ko,
+      );
+    if (!en && !(m?.[1] || m?.[4])) error('homeLeftSyntax');
+    const name = (en ? en[1] : m[2])?.trim();
+    let food;
+    if (name && !/^(?:거|것|걸|음식|식사|간식|한\s*끼|food|meal)$/u.test(name)) {
+      food = S.ScenarioPrompt.foodId(name);
+      if (!food) error('homeLeftSyntax');
+    }
+    return { food, minutes: m?.[3] ? Number(m[3]) : undefined };
+  }
+  function resumeJob(day, { food, minutes }) {
+    const choices = H.leftovers(day).filter(
+      ({ source }) => !food || (source.items.length === 1 && source.items[0].id === food),
+    );
+    if (!choices.length) error('homeLeftover');
+    if (choices.length !== 1) error('homeChoice');
+    if (minutes !== undefined && (minutes < 1 || minutes > choices[0].left)) error('homeLeftTime');
+    return { id: 'table', input: H.resume(day, choices[0].at, minutes) };
+  }
   function clauses(text, windowMentioned) {
     const slices = text
       // Rising is the end of the same seated interval. Keep any next
@@ -287,6 +322,12 @@
     for (const s of slices) {
       if (!phrases.length && parts.at(-1)?.pause?.id === 'sofa' && /^stand\s+(?:back\s+)?up[.!? ]*$/iu.test(s))
         continue;
+      const leftover = leftoverClause(s);
+      if (leftover) {
+        flush();
+        parts.push({ leftover });
+        continue;
+      }
       const jobs = opening(s, mentioned);
       if (jobs) {
         mentioned = true;
@@ -301,7 +342,7 @@
       } else phrases.push(s);
     }
     flush();
-    return parts.some((p) => p.pause || p.jobs) ? parts : [{ text }];
+    return parts.some((p) => p.pause || p.jobs || p.leftover) ? parts : [{ text }];
   }
   function ending(text) {
     // "Go to" opens the controls without inferring that someone eats, works
@@ -390,9 +431,10 @@
     const jobs = [];
     let cursor = day,
       suggested = false;
-    for (const { text: line, pause, jobs: windows } of parts) {
+    for (const { text: line, pause, jobs: windows, leftover } of parts) {
       let items;
-      if (windows) items = windows;
+      if (leftover) items = [resumeJob(cursor, leftover)];
+      else if (windows) items = windows;
       else if (pause) items = [pause];
       else {
         // In a reviewed home route the stand-alone noun after an explicit

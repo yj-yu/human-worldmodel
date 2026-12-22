@@ -13,18 +13,22 @@
   // A serving can be cut short while the source recipe stays unchanged.
   // Even when a reduced recipe can be represented without rounding, keep
   // the original plate and denominators during review.
-  function plan(event) {
+  function plan(event, eaten = 0) {
     if (event?.kind !== 'meal') return null;
     const source = S.Dynamics.offered(event);
     if (!source.items?.length) return null;
     const grams = source.items.reduce((sum, item) => sum + item.grams, 0);
-    const share = event.duration / source.duration;
-    const plate = { grams, share, carbs: source.amount, sugars: source.sugars };
+    // Returning to the table starts a fresh reach. The first piece is
+    // exactly the cut left at the last commit, including fractional bites.
+    const available = source.duration - eaten;
+    const offset = eaten / source.duration;
+    const share = event.duration / available;
+    const plate = { grams, share, offset, carbs: source.amount, sugars: source.sugars };
     const id = source.items[0].id;
     if (source.items.length !== 1 || id !== 'pie') return plate;
     // Three illustrative mouthfuls per whole piece. A fractional serving
     // starts with the cut piece, so the lower layers can all stay put.
-    const count = grams / S.Foods.record(id).grams;
+    const count = (grams * available) / (S.Foods.record(id).grams * source.duration);
     const units = Math.ceil(snap(count));
     const first = count - units + 1;
     const lead = Math.ceil(snap(first * 3));
@@ -50,7 +54,7 @@
     return { i, t, n, j, which, part, stock, fraction, left, clock: clamp(1 - left / p.count) };
   }
   function weight(p, clock) {
-    const used = clamp(clock * p.share);
+    const used = clamp(p.offset + (1 - p.offset) * clock * p.share);
     return {
       grams: p.grams * used,
       rest: p.grams * (1 - used),
@@ -355,6 +359,18 @@
       }
     }
   }
+  // The south place setting displays the most recently handled plate.
+  // Derive its shape from the committed prefix, even during an old replay.
+  function waiting({ source, eaten, left }) {
+    const foods = source.items.map((item) => item.id);
+    const plate = plan(S.Dynamics.serve(source, left), eaten);
+    return { foods, plate, key: [foods, plate.count].join('/') };
+  }
+  function setDown(m, plate, shades) {
+    const d = dish(plate, 0, true);
+    setting(m, d, shades);
+    m.group(...d.pickup, 0, () => (d.frame.fraction === 1 ? whole(m) : held(m, d)));
+  }
   function onTray(m, plate, shades) {
     // Reuse the same three columns at pickup, during walking and at
     // the south seat. The porcelain dish rests on the tray liner.
@@ -374,11 +390,7 @@
       S.HomeMesh.Mat.ceramic,
       32,
     );
-    m.group(2.51, 0.0316 - 0.8126, 0.748, 0, () => {
-      const d = dish(plate, 0, true);
-      setting(m, d, shades);
-      m.group(...d.pickup, 0, () => (d.frame.fraction === 1 ? whole(m) : held(m, d)));
-    });
+    m.group(2.51, 0.0316 - 0.8126, 0.748, 0, () => setDown(m, plate, shades));
   }
   function held(m, d) {
     if (d.frame.fraction <= 0) return;
@@ -441,6 +453,8 @@
     position,
     dish,
     setting,
+    waiting,
+    setDown,
     onTray,
     held,
     hand,
