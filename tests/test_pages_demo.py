@@ -7670,3 +7670,116 @@ def test_local_learning_counts_only_arrived_targets_and_preserves_files_offline(
     assert page.is_disabled("#lc-confirm") and button("fit").is_disabled()
     assert before == page.inner_text("#w-events")
     page.keyboard.press("Escape")
+
+
+def test_guided_breathing_forks_at_cursor_and_keeps_the_schedule(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1340, "height": 860})
+    page.goto(base + "#world/rhythm", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#rh-lung canvas")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def tap(key):
+        page.locator(f'[data-rh="{key}"]').click()
+
+    def prompt(line):
+        page.fill("#rh-text", line)
+        page.press("#rh-text", "Enter")
+
+    def read():
+        return tuple(
+            page.get_attribute("#rh-" + key, "data-" + metric)
+            for key, metric in (
+                ("lung", "volume"),
+                ("lung", "phase"),
+                ("body", "phase"),
+            )
+        )
+
+    def seek(value):
+        page.locator("#rh-position").evaluate(
+            """(el,v)=>{
+            el.value=v
+            for(const key of ['input','change'])el.dispatchEvent(new Event(key,{bubbles:true}))
+        }""",
+            value,
+        )
+
+    assert page.get_attribute("#rh-lung", "data-backend") == "cpu"
+    prompt("시속 3.8 km/h 네 걸음에 한 번 숨 쉬다가 8초 뒤 여섯 걸음, 5초 후 다섯 걸음")
+    assert "13 s" in page.inner_text("#rh-tags")
+    seek(14)
+    original = read()
+    seek(11.25)
+    here = read()
+    prompt("지금부터 여덟 걸음에 한 번 호흡")
+    assert read() == here
+    assert "13 s" not in page.inner_text("#rh-tags")
+    seek(14)
+    assert read()[:2] != original[:2]
+    assert read()[-1] == original[-1]
+    tap("undo")
+    assert read() == here
+    seek(14)
+    assert read() == original
+    prompt("12걸음에 한 번 호흡")
+    assert page.is_visible("#rh-error") and read() == original
+    tap("at-1")
+    assert page.inner_text("#rh-n") == "6"
+    page.fill("#rh-next", "3.7")
+    tap("change")
+    assert "3.7" in page.inner_text("#rh-tags") and "13 s" not in page.inner_text(
+        "#rh-tags"
+    )
+    tap("undo")
+    tap("baseline")
+    for k, x in zip("bqoh", ("22", "25", "12", "99"), strict=True):
+        page.fill("#rh-early-" + k, x)
+    page.click("#rh-feedback [type=submit]")
+    assert page.is_visible("#rh-contrast table")
+    page.select_option("#rh-extra", "transfer")
+    assert not page.is_visible("#rh-contrast table")
+    page.click("#rh-feedback [type=submit]")
+    assert "전이" in page.inner_text("#rh-contrast")
+    page.fill("#rh-base-cadence", "106")
+    page.click("#rh-inputs [type=submit]")
+    assert page.is_disabled("#rh-speed")
+    assert "직접 입력" in page.inner_text("#rh-free")
+    tap("edit")
+    tap("restore")
+    tap("scene")
+    assert not page.is_disabled("#rh-speed")
+    page.select_option("#rh-surface", "tree")
+    tap("split")
+    assert page.input_value("#rh-surface") == "lobe"
+    page.select_option("#rh-layer", "deep")
+    tap("evidence")
+    assert "5.628" in page.inner_text("#rh-results")
+    tap("metric-b")
+    assert "0.929" in page.inner_text("#rh-results")
+    with page.expect_download() as item:
+        tap("download")
+    params = json.loads(item.value.path().read_bytes())
+    assert params["version"] == "hwm-rhythm-1" and "study" not in params
+    page.set_viewport_size({"width": 320, "height": 660})
+    for tab in ("baseline", "evidence", "scene"):
+        tap(tab)
+        assert page.locator("#rh-root").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    page.keyboard.press("Escape")
+    assert page.inner_text("#w-events") == before
+    page.set_viewport_size({"width": 1340, "height": 860})
+    page.click('[data-w="tab-entry"]:visible')
+    page.fill("#w-prompt", "4걸음마다 한 번 호흡하고 11초 후 6걸음")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#rh-tags")
+    assert "11 s" in page.inner_text("#rh-tags")
+    page.keyboard.press("Escape")
+    page.focus("#w-surface")
+    page.keyboard.press("Shift+B")
+    page.wait_for_selector("#rh-plot")
+    assert page.input_value("#rh-text") == ""
+    page.keyboard.press("Escape")

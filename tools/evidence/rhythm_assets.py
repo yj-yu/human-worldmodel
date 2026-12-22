@@ -28,8 +28,8 @@ PINS = {
 CREDIT = (
     "Ludwin Molina Arias, Patryk Ciężarek, Magdalena Smoleń, Anna Broniec-Wójcik and Joanna Zyznawska. "
     "Treadmill walking at prescribed strides per breath, kinematics, respiration, and gas exchange. "
-    "AGH University of Krakow, RODBUK v1 (2026). https://doi.org/10.58032/AGH/D5WLM0 "
-    "CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ "
+    "AGH University of Krakow, RODBUK v1 (2026). doi:10.58032/AGH/D5WLM0 "
+    "CC BY 4.0 creativecommons.org/licenses/by/4.0/ "
     "Human World Model derived population fits and group summaries."
 )
 
@@ -64,7 +64,7 @@ def weights(path, d, belt):
         "version": "hwm-rhythm-1",
         "credit": CREDIT,
         "scope": "Exploratory. 14 adults, 84 guided steady walks. No within-bout switches or per-breath volumes validated.",
-        "docs": "https://github.com/yj-yu/human-worldmodel/blob/main/docs/57-rhythm.md",
+        "docs": "docs/57-rhythm.md",
         "source": transfer.data.EXPECTED,
         "belt": phase.source.EXPECTED_BELT,
         "steps": [int(2 * r) for r in transfer.data.RATIOS],

@@ -163,3 +163,59 @@ process.stdout.write(JSON.stringify(samples));
             rel=0,
             abs=3e-10,
         )
+
+
+def test_new_combinations_language_times_and_invalid_entries():
+    script("""
+s.ScenarioPrompt={MAX_LENGTH:480};
+require('./hwm_rhythm_language.js');
+const l=s.RhythmLanguage;
+const parsed=x=>l.parse(l.request(x).text);
+assert.equal(l.request('한 시간 걷고 물 한 잔'),null);
+const p=parsed('호흡 리듬 시속 3.6km로 걸으면서 네 걸음에 한 번 숨 쉬고 8초 뒤 여섯 걸음, 5초 후 5걸음');
+assert.equal(p.speed,3.6);
+assert.deepEqual(p.changes,[{at:0,steps:4},{at:8,steps:6},{at:13,steps:5}]);
+assert.deepEqual(parsed('breathing rhythm walk at 3.6 km/h, 4 steps per breath, after 8 seconds 6 steps, at 13 seconds five steps'),p);
+const q=parsed('지금부터 6.5걸음마다 한 번 숨 쉬다가 2.75초 뒤 7걸음');
+assert(q.append);
+assert.deepEqual(l.edit(p.changes,9.333,q.changes),[...p.changes.slice(0,2),{at:9.333,steps:6.5},{at:12.083,steps:7}]);
+assert.throws(()=>l.edit(p.changes,119,q.changes),RangeError);
+for(const phrase of ['4 steps then 6 steps','4 steps after 0 seconds 3 steps','8 km/h 3 steps',
+    '4 steps after 123 seconds 3 steps','4 steps at 10 s 7 steps at 6 s 8 steps',
+    '4걸음에 두 번 호흡','4걸음마다 물 200ml 마시고 숨을 쉬어','2걸음','9걸음','-4 steps','.4 steps',
+    '4걸음 후 사과 세 개','now 4 km/h 4 steps','4 steps then .3 seconds later 7 steps','4걸음 8초 뒤'])assert.throws(()=>l.parse(phrase),RangeError,phrase);
+""")
+
+
+def test_motion_material_tracks_deforming_lobe_through_zoom_and_orbit():
+    script("""
+s.BreathData={imaging:{lobes:Array.from({length:5},()=>[1])}};
+s.Ventricle={};
+require('./hwm_lung_model.js');
+require('./hwm_lv_render.js');
+require('./hwm_lung_surface.js');
+const sample=s.LungSurface.sample, L=s.Lung;
+const cal={mode:'free',a:[.83,0,0,.83,0],base:3260};
+const origin=[0,1352,9],gaps=[[43,12,-23]];
+const probes=[[-.25,1457,37.8],[60.254,1240,-55.65],[60.257,1215,37.8],[-117.2,1332.5,50.9]];
+const codes=[];
+for(const [x,y,z] of probes){
+   const fixed=sample(1.1*x,1.1*y,1.1*z);
+   codes.push(fixed);
+   assert(Math.abs(fixed-sample(1.1*x+64,1.1*y,1.1*z-64))<1e-10);
+   const field=L.field(cal.a,x,y,z,[]);
+   for(const v of [0,870,1170,3000]){
+      const def=L.frame(cal,v), p=[];
+      L.point(x,y,z,field,0,def,p);
+      for(const offset of [null,gaps]){
+        for(const yaw of [-2.9,-.32,0,.85,1.59,2.47]){
+           const cam=s.LVRenderer.camera({yaw,pitch:.29,roll:.35,zoom:1.46},561,397,390);
+           const shade=s.LungSurface.shade(cam,origin,offset,cal,def);
+           const q=cam.project(...p.map((w,i)=>w-origin[i]+(offset?.[0][i]??0)));
+           assert(Math.abs(shade(...q,0)-fixed)<2e-5);
+        }
+      }
+   }
+}
+assert(Math.max(...codes)-Math.min(...codes)>.01);
+""")

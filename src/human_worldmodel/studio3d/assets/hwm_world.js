@@ -394,6 +394,7 @@
       ${['glucose', 'insulin'].includes(k) ? btn('challenge-lab', t('혈당 곡선과 이자섬 (Shift+O)', 'Glucose curve and islet (Shift+O)'), icon('lens', 16) + '<span>' + t('이자섬 3D', '3D islet') + '</span><b>' + t('혈당 곡선', 'Glucose curve') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin'].includes(k) ? btn('humet-lab', t('대사 학습 (Shift+I)', 'Metabolic lab (Shift+I)'), icon('ai', 16) + '<span>' + t('대사 학습', 'Metabolic lab') + '</span><b>HuMet</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${k === 'glucose' ? btn('meal-walk', t('식후 걷기 실험에서 혈당 차이와 오차 보기', 'Compare walking trials and errors'), icon('meal', 16) + '<span>' + t('식후 걷기', 'After breakfast') + '</span><b>' + t('6가지 식사', '6 comparisons') + '</b>' + icon('right', 14), 'w-lv-open w-meal-link') : ''}
+      ${['breaths', 'ventilation', 'tidal', 'oxygen', 'stepRate', 'steps'].includes(k) ? btn('rhythm-lab', t('걸음과 호흡 (Shift+B)', 'Walking and breathing (Shift+B)'), icon('walk', 16) + '<span>' + t('걸음과 호흡', 'Walk & breathe') + '</span><b>Shift+B</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
       ${['breaths', 'ventilation', 'tidal', 'oxygen'].includes(k) ? btn('lung-lab', t('폐의 호흡 운동을 3D로 보기 (B)', '3D lung movement (B)'), icon('lungs', 16) + '<span>' + t('폐와 호흡', 'Lung movement') + '</span><b>' + t('3D 확대', '3D view') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
       ${['hr', 'stroke', 'flow', 'o2Pulse'].includes(k) ? btn('lv-lab', t('좌심실의 박동을 3D로 보기 (H)', '3D ventricular beat (H)'), icon('pulse', 16) + '<span>' + t('좌심실 박동', 'Ventricular beat') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['steps', 'stepRate', 'hr', 'sbp'].includes(k) ? btn('breaks-lab', t('보행 비교 · 피부와 심박 (Z)', 'Walking · Skin and pulse (Z)'), icon('walk', 16) + '<span>' + t('보행 비교', 'Walk comparison') + '</span><b>' + t('피부 온도 · 심박', 'Skin · HR') + '</b>' + icon('more', 14), 'w-lv-open w-roll-open') : ''}
@@ -1322,6 +1323,12 @@
         message('');
         if (updateTimer) compute(false, true);
         return command(st.sequence ? 'sequence-restart' : 'sequence');
+      }
+      const rhythm = useDemo ? null : S.RhythmLanguage.request(text);
+      if (rhythm) {
+        if (updateTimer) compute(false, true);
+        message('');
+        return panels.open('rhythm-lab', rhythm);
       }
       const timeline = useDemo ? null : S.TimelineLanguage.request(text);
       if (timeline) {
@@ -2503,6 +2510,8 @@
     // an assay value, profile, free-text action or a model download.
     const publicViews = new Map([
       ['#world/labs', ['labs']],
+      ['#world/rhythm', ['rhythm-lab']],
+      ['#world/rhythm-evidence', ['rhythm-lab', { evidence: true }]],
       ['#world/timeline', ['timeline-lab']],
       ['#world/timeline-evidence', ['timeline-lab', { evidence: true }]],
       ['#world/local-fit', ['timeline-lab', { local: true }]],

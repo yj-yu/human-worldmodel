@@ -13,7 +13,7 @@ from hashlib import sha256
 from math import atan2, cos, exp, hypot, isfinite, log, sin, tau
 from pathlib import Path
 
-_PIN = "14f723effaa2a1d8bdf4ee089453ddab85c826179a0a63b394cc1726f5abd72e"
+_PIN = "25d7740227878a449e698ea5d86a8b16eab8c76b2f543ee426e37be91fab4cc5"
 
 
 def _read():

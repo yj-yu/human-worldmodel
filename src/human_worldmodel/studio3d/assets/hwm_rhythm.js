@@ -91,7 +91,8 @@
       mean = forecast(free, cadence, steps);
     const limits = { ...free, cadence, frequency: hz, v: free.q / free.b };
     const outside = Object.keys(limits).filter(
-      (k) => ranges[k] && (limits[k] < ranges[k][0] || limits[k] > ranges[k][1]),
+      (k) =>
+        limits[k] != null && Object.hasOwn(ranges, k) && (limits[k] < ranges[k][0] || limits[k] > ranges[k][1]),
     );
     return {
       steps,
@@ -104,7 +105,7 @@
     };
   }
   function start(c) {
-    return { ...initial(c.hz), depth: c.depth, steps: 0, beat: 0 };
+    return { ...initial(c.hz), depth: c.depth, steps: 0, beat: c.mean.h == null ? null : 0 };
   }
   function advance(state, c, dt) {
     const next = transition(state, c.hz, dt);

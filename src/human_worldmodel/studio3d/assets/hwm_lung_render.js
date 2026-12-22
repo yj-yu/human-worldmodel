@@ -388,7 +388,8 @@ void main(){
 
   function software(canvas) {
     const ctx = canvas.getContext('2d');
-    const attr = new Map();
+    const attr = new Map(),
+      cartilage = new Map();
     let w, h, output, ids;
     const layers = [{}, {}];
     function clear(width, height) {
@@ -441,6 +442,8 @@ void main(){
           if (!attr.has(k)) attr.set(k, attributes(mesh, cal));
           const field = attr.get(k);
           const ghost = o.selected >= 0 && mesh.id < 5 && mesh.id !== o.selected;
+          if (!cartilage.has(mesh.id)) cartilage.set(mesh.id, relief(mesh));
+          const rings = cartilage.get(mesh.id);
           for (let r = 0, j = 0; r < v.length; r += 3, j += 4) {
             L.point(v[r] * 1000, v[r + 1] * 1000, v[r + 2] * 1000, field, j, f, point);
             const x = point[0] - cx + dx,
@@ -458,9 +461,13 @@ void main(){
             const flip = nz < 0 ? -inv : inv,
               nx = (a * m[0] + b * m[3] + c * m[6]) * flip,
               ny = (a * m[1] + b * m[4] + c * m[7]) * flip;
-            const diffuse =
+            let diffuse =
               (0.385 + 0.72 * clip((0.65 * Math.abs(nz) + 0.6 * ny - 0.46 * nx + 0.35) / 1.35, 0, 1)) *
               (ghost ? 0.55 : 1);
+            if (rings) {
+              const ring = mesh.id === 5 ? rings[j] : 0.5 + 0.4 * Math.cos(rings[j + 2] * 1.57) * rings[j + 3];
+              diffuse *= 0.75 + 0.41 * ring;
+            }
             const spec = 60 * Math.pow(Math.max(0, 0.89 * Math.abs(nz) + 0.38 * ny - 0.25 * nx), 25);
             if (o.map === 2 && mesh.id < 5) {
               const value = clip(((radius * radius * sy - 1) * 2) / o.mapLimit, 0, 2);
@@ -477,6 +484,7 @@ void main(){
         S.Body.rasterize(group, p, width, height, group);
       }
       const [a, b] = layers;
+      const tone = o.map === 2 ? null : S.LungSurface.shade(cam, [cx, cy, cz], o.split ? gaps : null, cal, f);
       for (let y = 0; y < height; y++)
         for (let x = 0; x < width; x++) {
           const j = y * width + x,
@@ -496,8 +504,20 @@ void main(){
                   ? Math.max(0.8, o.opacity)
                   : o.opacity
                 : 1;
+          let light = 1;
+          if (da && alpha) {
+            const z = a.depth[j];
+            if (tone) light = tone(x, y, z, da - 1);
+            // Paired samples remove a planar slope, leaving creases dark.
+            if (x > 3 && x + 4 < width && y > 3 && y + 4 < height) {
+              const ix = 4 * width;
+              const a0 = a.ids[j - 4] && a.ids[j + 4] ? a.depth[j - 4] + a.depth[j + 4] - 2 * z : 0;
+              const a1 = a.ids[j - ix] && a.ids[j + ix] ? a.depth[j - ix] + a.depth[j + ix] - 2 * z : 0;
+              light *= 1 - 0.019 * (clip(a0, 0, 9) + clip(a1, 0, 9));
+            }
+          }
           for (let c = 0; c < 3; c++)
-            output.data[4 * t + c] = a.rgba[4 * j + c] * alpha + (1 - alpha) * b.rgba[4 * j + c];
+            output.data[4 * t + c] = a.rgba[4 * j + c] * alpha * light + (1 - alpha) * b.rgba[4 * j + c];
           output.data[4 * t + 3] = db ? 255 : o.opacity * 255;
         }
     }
@@ -510,15 +530,17 @@ void main(){
     };
   }
 
-  function create(host, redraw) {
+  function create(host, redraw, options = {}) {
     let canvas,
       engine,
       cpu = false,
       disposed = false;
     let source = S.AtlasRenderer.pulmonaryStudy(true);
     const models = [];
+    let motion, small, active, target;
     const geometry = (low) => (models[Number(low)] ??= L.model(low, source));
     function attach(force) {
+      motion = small = null;
       const node = document.createElement('canvas');
       node.setAttribute('aria-hidden', 'true');
       host.replaceChildren(node);
@@ -546,7 +568,8 @@ void main(){
         );
       } else engine = software(node);
       cpu = !gl;
-      canvas = node;
+      active = engine;
+      target = canvas = node;
       host.dataset.backend = cpu ? 'cpu' : 'gl';
     }
     attach(false);
@@ -556,21 +579,37 @@ void main(){
       const low = cpu || moving || !!source.refine;
       host.dataset.quality = low ? 'motion' : 'full';
       const model = geometry(low);
+      const preview = moving && !cpu && options.softwareMotion;
+      if (preview && !small) {
+        small = canvas.cloneNode(false);
+        motion = software(small);
+        host.appendChild(small);
+      }
+      if (small) {
+        small.style.display = preview ? 'block' : 'none';
+        canvas.style.display = preview ? 'none' : 'block';
+      }
+      active = preview ? motion : engine;
+      target = preview ? small : canvas;
+      const maxPixels = cpu ? 310000 : 1400000;
+      // Linked views may share software rendering with a second moving mesh.
+      // Retain full still quality for pause, picking and inspection.
+      const budget = moving && options.motionPixels ? Math.min(maxPixels, options.motionPixels) : maxPixels;
       const ratio = Math.min(
         cpu ? 1 : 2.3,
         (window.devicePixelRatio || 1) * (cpu ? 1 : 1.5),
-        Math.sqrt((cpu ? 310000 : 1400000) / (r.width * r.height)),
+        Math.sqrt(budget / (r.width * r.height)),
       );
       const w = Math.max(1, Math.round((r.width * ratio) / list.length)),
         h = Math.max(1, Math.round(r.height * ratio));
-      if (canvas.width !== list.length * w || canvas.height !== h) {
-        canvas.width = list.length * w;
-        canvas.height = h;
+      if (target.width !== list.length * w || target.height !== h) {
+        target.width = list.length * w;
+        target.height = h;
       }
       const cam = S.LVRenderer.camera({ ...view, roll: 0 }, w, h, extent);
-      engine.clear(canvas.width, canvas.height);
-      for (const [i, o] of list.entries()) engine.render(model, o, cam, i * w);
-      engine.composite(list[0]);
+      active.clear(target.width, target.height);
+      for (const [i, o] of list.entries()) active.render(model, o, cam, i * w);
+      active.composite(list[0]);
       return { cam, ppm: (cam.scale * r.height) / h, extent };
     }
     return {
@@ -585,15 +624,17 @@ void main(){
         return true;
       },
       pick(e) {
-        const r = canvas.getBoundingClientRect();
-        return engine.pick(
-          clip(Math.floor(((e.clientX - r.left) * canvas.width) / r.width), 0, canvas.width - 1),
-          clip(Math.floor(((e.clientY - r.top) * canvas.height) / r.height), 0, canvas.height - 1),
+        const r = target.getBoundingClientRect();
+        return active.pick(
+          clip(Math.floor(((e.clientX - r.left) * target.width) / r.width), 0, target.width - 1),
+          clip(Math.floor(((e.clientY - r.top) * target.height) / r.height), 0, target.height - 1),
         );
       },
       dispose() {
         disposed = true;
         engine.dispose();
+        motion?.dispose();
+        small?.remove();
         canvas.remove();
         source = null;
         models.length = 0;
