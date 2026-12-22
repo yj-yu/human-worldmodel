@@ -2,7 +2,7 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
-**[집에서 생활하기](https://yj-yu.github.io/human-worldmodel/#world/home)** · [이동](docs/68-home.md#조작) · [몸 상태로 시간 정하기](docs/68-home.md#몸-상태로-시간-정하기) · [세면대에서 손 씻기](docs/68-home.md#세면대에서-손-씻기) · [문장으로 집 설정하기](docs/68-home.md#문장으로-집-설정하기) · [햇빛과 창 방향](docs/68-home.md#햇빛과-창-방향-바꾸기) · [비 오는 저녁으로 바꾸기](docs/68-home.md#창밖-날씨와-유리-반사) · [생활 소리 켜기](docs/68-home.md#발소리와-빗소리-듣기) · [식사와 휴식 2시간 비교](docs/68-home.md#행동-하나를-휴식으로-바꿔-보기)
+**[집에서 생활하기](https://yj-yu.github.io/human-worldmodel/#world/home)** · [이동](docs/68-home.md#조작) · [집 지도](docs/68-home.md#지도로-목적지-고르기) · [몸 상태로 시간 정하기](docs/68-home.md#몸-상태로-시간-정하기) · [세면대에서 손 씻기](docs/68-home.md#세면대에서-손-씻기) · [문장으로 집 설정하기](docs/68-home.md#문장으로-집-설정하기) · [햇빛과 창 방향](docs/68-home.md#햇빛과-창-방향-바꾸기) · [비 오는 저녁으로 바꾸기](docs/68-home.md#창밖-날씨와-유리-반사) · [생활 소리 켜기](docs/68-home.md#발소리와-빗소리-듣기) · [식사와 휴식 2시간 비교](docs/68-home.md#행동-하나를-휴식으로-바꿔-보기)
 
 **“비 오는 저녁 8시 반, 실내 25도, 습도 65%, 조명 켜고 김밥 한 줄 먹고 한 시간 뒤 소변”**을 넣어 보세요. 적용 전에 바뀔 환경을 미리 보고, **대신 쉬면 어떻게 될까?**를 펼쳐 식사를 했을 때와 같은 시간 쉬었을 때를 비교할 수 있습니다.
 

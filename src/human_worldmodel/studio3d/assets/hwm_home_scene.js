@@ -9,86 +9,10 @@
     P = S.HomePlayer,
     V = S.HomeView;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  function overhead(canvas) {
-    const ctx = canvas.getContext('2d');
-    let project;
-    const draw = (scene) => {
-      const w = canvas.clientWidth,
-        h = canvas.clientHeight;
-      const compact = h <= 532 && !scene.previewSun;
-      const k = Math.min(w / 10.6, compact ? (h - 128) / 7.9 : h / 9.8),
-        cx = w * 0.5 - 0.1 * k,
-        cy = compact ? (h - 12) / 2 : h * 0.49;
-      const r = Math.min(2, root.devicePixelRatio || 1);
-      canvas.width = Math.round(w * r);
-      canvas.height = Math.round(h * r);
-      ctx.setTransform(r, 0, 0, r, 0, 0);
-      ctx.fillStyle = '#1d292e';
-      ctx.fillRect(0, 0, w, h);
-      project = ([x, , z]) => [cx + x * k, cy + z * k, 1];
-      const rect = ([a, b, c, d], fill, line = false) => {
-        ctx.fillStyle = fill;
-        ctx.fillRect(cx + a * k, cy + b * k, (c - a) * k, (d - b) * k);
-        if (line) {
-          ctx.strokeStyle = '#947b61';
-          ctx.strokeRect(cx + a * k, cy + b * k, (c - a) * k, (d - b) * k);
-        }
-      };
-      rect(M.extent, '#ddc2a1');
-      rect([1.96, 0.83, 5, 3.75], '#d6e3e0');
-      rect([-0.96, -3.24, 0.9, -0.43], '#f5e9d7');
-      rect([2, -3.75, 5, 0.71], '#e9cfae');
-      for (const a of M.walls) rect(a, '#584b42');
-      for (const [name, b] of Object.entries(M.furniture)) {
-        const padded = ['bed', 'sofa', 'stool', 'toilet', 'basin'].includes(name);
-        rect(b, padded ? '#fff7e7' : '#b18560', true);
-      }
-      ctx.beginPath();
-      ctx.setLineDash([6, 3]);
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = '#116154';
-      for (const point of [scene.p, ...scene.path]) ctx.lineTo(cx + point[0] * k, cy + point[1] * k);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.save();
-      ctx.translate(cx + scene.p[0] * k, cy + scene.p[1] * k);
-      ctx.rotate(scene.heading);
-      if (scene.tray?.length) {
-        const size = Math.max(32, k * 0.51);
-        const offset = -Math.max(16, k * 0.35);
-        ctx.fillStyle = '#986438';
-        ctx.fillRect(-size / 2, offset - size * 0.32, size, size * 0.64);
-        ctx.fillStyle = '#ffe3bd';
-        for (const slot of S.HomeTray.layout(scene.tray)) {
-          ctx.beginPath();
-          ctx.arc(
-            slot.x * size * 2,
-            offset + slot.z * size * 2,
-            slot.diameter * size * 0.74 * slot.scale,
-            0,
-            2 * Math.PI,
-          );
-          ctx.fill();
-        }
-      }
-      ctx.fillStyle = '#115e5c';
-      ctx.strokeStyle = '#fff';
-      ctx.beginPath();
-      ctx.ellipse(0, 0, Math.max(9, k * 0.26), Math.max(7, k * 0.203), 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#422f23';
-      ctx.beginPath();
-      ctx.arc(0, -2, Math.max(5, k * 0.126), 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      return { project, ground: (x, y) => [(x - cx) / k, (y - cy) / k] };
-    };
-    return { draw };
-  }
   function create(scope, player, callbacks, signal, t) {
     const $ = (id) => scope.querySelector('#hm-' + id);
     let canvas = $('surface');
+    const floor = S.HomePlan.surface(redraw, signal);
     const pad = $('pad'),
       keys = new Set(),
       touch = new Map();
@@ -198,12 +122,11 @@
           const env = callbacks.state();
           detail = env.temperature + '°C · ' + V.climateText(env);
         } else {
-          const path = M.route(player.p, M.stations[id][0]);
-          if (!path) return;
-          const points = [player.p, ...path];
-          const metres = path.reduce((d, p, i) => d + M.dist(p, points[i]), 0);
+          const route = M.directions(player.p, id);
+          if (!route) return;
+          const { metres, line } = route;
           if (metres > 0.05) {
-            ghost.setAttribute('d', points.map(([x, z], i) => (i ? 'L' : 'M') + x + ' ' + z).join(''));
+            ghost.setAttribute('d', line);
             detail = metres.toFixed(1) + ' m';
           } else detail = t('사용', 'Use');
         }
@@ -237,7 +160,7 @@
       const c = canvas.cloneNode();
       canvas.replaceWith(c);
       canvas = c;
-      flat = overhead(c);
+      flat = S.HomePlan.overhead(c, floor);
       renderer?.dispose();
       renderer = null;
       plan = true;
@@ -362,7 +285,8 @@
       c.setAttribute('aria-label', c.title);
       $('camera').textContent = active ? t('눈높이', 'First person') : t('3인칭', 'Follow');
       const moving = !!(player.target || preview || player.path.length);
-      const show = (moving || (plan && h <= 532) ? '' : near) || '';
+      // The overview already has a button at every station.
+      const show = (moving || plan ? '' : near) || '';
       if (show !== current) {
         current = show;
         $('near').innerHTML = show
@@ -471,6 +395,10 @@
       scene.motion = callbacks.breathe(body, scene.data, scene.at, time.elapsed, !onMove() && !idle);
       scene.resting = idle && !reduced;
       if (player.target) scene.highlight = [...M.stations[player.target][1], 0.63];
+      scope.dataset.mapped = String(floor.ready);
+      const picker = $('locator');
+      if (picker) floor.stamp(picker, scene);
+      if (!flat && !plan) floor.stamp($('inset'), scene);
       if (flat) view = flat.draw(scene);
       else {
         view = R.camera(w, h, scene, renderer.rig, reduced ? Infinity : dt);
@@ -840,9 +768,9 @@
       });
       on(canvas, 'pointermove', (e) => {
         if (!touch.has(e.pointerId)) {
-          if (e.pointerType === 'mouse' && !e.buttons && view && !flat && !onMove() && !preview && !blocked()) {
+          if (e.pointerType === 'mouse' && !e.buttons && view && !onMove() && !preview && !blocked()) {
             const [x, y] = point(e);
-            describe(P.pick(view, x, y, plan)?.id, x, y);
+            describe((flat ? P.floorPick(view.ground(x, y)) : P.pick(view, x, y, plan))?.id, x, y);
           }
           return;
         }
@@ -854,13 +782,13 @@
           gesture = d;
           return;
         }
-        if (!drag || drag.id !== e.pointerId || (plan && !inspecting())) return;
+        if (!drag || drag.id !== e.pointerId) return;
         const dx = x - drag.x,
           dy = y - drag.y;
         drag.x = x;
         drag.y = y;
         drag.d += Math.hypot(dx, dy);
-        if (drag.d <= 4) return;
+        if (drag.d <= 4 || (plan && !inspecting())) return;
         if (preview || walkHold) {
           const k = 3.8 / Math.max(304, Math.min(canvas.clientWidth, canvas.clientHeight));
           return orbit(-dx * k, dy * k);
@@ -884,7 +812,7 @@
         settle();
         if (!clicked || !view || preview || callbacks.busy() || blocked()) return;
         const [x, y] = point(e);
-        const pick = flat ? { point: view.ground(x, y), id: null } : P.pick(view, x, y, plan);
+        const pick = flat ? P.floorPick(view.ground(x, y)) : P.pick(view, x, y, plan);
         if (pick?.id === 'climate') callbacks.climate();
         else if (pick) callbacks.request(pick.id, pick.point);
       }

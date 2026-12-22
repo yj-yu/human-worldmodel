@@ -217,6 +217,17 @@
     }
     return null;
   }
+  // Distances in the destination sheet come from the same collision
+  // planner as the walk itself. These points also draw the hover preview.
+  function directions(p, id) {
+    const path = route(p, stations[id][0]);
+    if (!path) return null;
+    const points = [p, ...path];
+    return {
+      metres: path.reduce((sum, q, i) => sum + dist(points[i], q), 0),
+      line: points.map(([x, z], i) => (i ? 'L' : 'M') + x + ' ' + z).join(''),
+    };
+  }
   S.HomeMap = Object.freeze({
     extent,
     spawn,
@@ -233,5 +244,6 @@
     room,
     reachable,
     nearest,
+    directions,
   });
 })(globalThis);

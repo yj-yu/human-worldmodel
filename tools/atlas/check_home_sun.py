@@ -15,36 +15,11 @@ from pathlib import Path
 
 import numpy as np
 from embreex import mesh_construction, rtcore_scene
+from home_browser import ASSETS, launch, room_page
 from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
-ASSETS = HERE.parents[1] / "src/human_worldmodel/studio3d/assets"
 SPEC = {"width": 294, "height": 225, "heights": [0, 0.812, 1.425]}
-MODULES = [
-    "map",
-    "day",
-    "sun",
-    "mesh",
-    "room",
-    "materials",
-    "cup",
-    "kitchen",
-    "pantry",
-    "tray",
-    "footsteps",
-    "gait",
-    "sneaker",
-    "avatar",
-    "wash",
-    "actor",
-    "screen",
-    "light",
-    "follow",
-    "visibility",
-    "windows",
-    "render",
-    "player",
-]
 CASES = (
     [("2026-05-05", 123, t) for t in (420, 480, 540, 600, 660, 720, 750, 820)]
     + [("2026-12-22", 180, t) for t in (540, 620, 740, 880, 960)]
@@ -54,17 +29,7 @@ CASES = (
 
 
 def render(browser):
-    page = browser.new_page(viewport={"width": SPEC["width"], "height": SPEC["height"]})
-    page.context.set_offline(True)
-    page.set_content(
-        '<body style="margin:0"><canvas id="out" style="display:block;width:100%;height:100%"></canvas></body>'
-    )
-    for n in ["math", "food_data", "foods", "dynamics", "session", "walkway_motion"] + [
-        "home_" + i for i in MODULES
-    ]:
-        page.add_script_tag(path=ASSETS / ("hwm_" + n + ".js"))
-    # Only the cosmetic desk clock needs this dependency.
-    page.evaluate("HWMStudio.WorldView={clock:()=> '00:00'}")
+    page = room_page(browser, SPEC["width"], SPEC["height"])
     page.add_script_tag(path=HERE / "sun_probe.js")
     page.evaluate("spec=>window.probe=checkHomeSun(spec)", SPEC)
     for index, (date, azimuth, t) in enumerate(CASES, 1):
@@ -117,16 +82,7 @@ def check_shadow(chromium):
     count = positive = expected = both = 0
     error = 0.0
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(
-            executable_path=chromium,
-            headless=True,
-            args=[
-                "--enable-webgl",
-                "--use-gl=angle",
-                "--use-angle=swiftshader",
-                "--enable-unsafe-swiftshader",
-            ],
-        )
+        browser = launch(pw, chromium)
         for case, result in zip(CASES, render(browser), strict=True):
             levels = (
                 np.concatenate(

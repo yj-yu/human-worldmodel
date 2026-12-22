@@ -139,22 +139,30 @@
     s.bob = s.walking && !reduced ? S.HomeGait.bob(s.phase) * (s.guide?.strength ?? 1) : 0;
     return { m, arrived };
   }
+  const targets = {
+    sofa: [M.furniture.sofa, 1.08],
+    table: [M.furniture.table, 1.05],
+    fridge: [M.furniture.fridge, 2.1],
+    coffee: [[-4.79, 1.34, -4.07, 2.25], 1.48],
+    sink: [[-4.79, -0.35, -4.07, 1.14], 1.25],
+    bike: [M.furniture.bike, 1.37],
+    bed: [M.furniture.bed, 0.91],
+    desk: [M.furniture.work, 1.42],
+    toilet: [M.furniture.toilet, 0.93],
+    basin: [M.furniture.basin, 1.29],
+  };
+  function floorPick(point) {
+    const [x, z] = point;
+    for (const [id, [[left, top, right, bottom]]] of Object.entries(targets)) {
+      if (x >= left - 0.012 && x <= right + 0.012 && z >= top - 0.012 && z <= bottom) return { id };
+    }
+    return M.free(point) ? { point, id: null } : null;
+  }
   function pick(view, x, y, plan) {
     const ray = view.ray(x, y);
     const box = ([x1, z1, x2, z2], h, y0 = 0) => S.Math.Ray.rayAABBIntersect(ray, [x1, y0, z1], [x2, h, z2]);
     const near = plan ? Infinity : Math.min(...M.walls.map((w) => box(w, 2.72) ?? Infinity));
-    const objects = {
-      sofa: [M.furniture.sofa, 1.08],
-      table: [M.furniture.table, 1.05],
-      fridge: [M.furniture.fridge, 2.1],
-      coffee: [[-4.79, 1.34, -4.07, 2.25], 1.48],
-      sink: [[-4.79, -0.35, -4.07, 1.14], 1.25],
-      bike: [M.furniture.bike, 1.37],
-      bed: [M.furniture.bed, 0.91],
-      desk: [M.furniture.work, 1.42],
-      toilet: [M.furniture.toilet, 0.93],
-      basin: [M.furniture.basin, 1.29],
-    };
+    const objects = { ...targets };
     if (!plan) {
       // A control can be above the counters, so test only its mounted
       // height. The cutaway omits this wall and its controls.
@@ -173,5 +181,5 @@
     if (!point || !M.free(point) || (!plan && near < -ray.origin[1] / ray.direction[1])) return null;
     return { id: null, point };
   }
-  S.HomePlayer = Object.freeze({ initial, stop, aim, turn, step, pick, go });
+  S.HomePlayer = Object.freeze({ initial, stop, aim, turn, step, pick, floorPick, go });
 })(globalThis);

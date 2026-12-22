@@ -2487,3 +2487,37 @@ def test_floor_navigation_through_the_gap_beside_the_bed():
     assert(!s.path.length&&!s.guide&&!s.pivot&&!s.target&&!s.stepAngle);
     assert(M.dist(p,s.p)<.013);
     """)
+
+
+def test_apartment_plan_matches_geometry_and_uses_walked_distances():
+    run("""
+    for(const k of ['mesh','light','floor','plan','actor','player'])require('./hwm_home_'+k);
+    const {HomePlayer:P,HomeFloor:Floor,HomeLight:L,HomePlan:Plan}=HWMStudio;
+    assert.equal(Floor.geometry,L.geometry);
+    assert.deepEqual(Floor.extent,M.extent);
+    for(const [key,scene] of Object.entries(Floor.cases)){
+      const image=Buffer.from(Floor[key],'base64');
+      assert.equal(image.toString('ascii',8,12),'WEBP');
+      assert(Plan.exposure(scene).every(x=>x>=0&&x<=1));
+    }
+    assert(Plan.exposure(Floor.cases.day).every(n=>n<.01));
+    assert(Plan.exposure(Floor.cases.sun)[0]>.98);
+    assert(Plan.exposure(Floor.cases.lamp)[1]>.99);
+    assert(Plan.exposure({...Floor.cases.sun,sky:'rain'})[0]===0);
+    assert(Plan.exposure({...Floor.cases.lamp,lights:'off'})[2]>.55);
+    for(const [id,[goal,[x,,z]]] of Object.entries(M.stations)){
+       assert.equal(P.floorPick([x,z])?.id,id);
+       const s=P.initial(),old=structuredClone(s);
+       const plan=M.directions(s.p,id);
+       assert.deepEqual(s,old);
+       assert(P.go(s,id));
+       assert.equal(plan.metres,s.guide.span);
+       assert(plan.line.startsWith('M'+s.p.join(' ')));
+       assert(plan.line.endsWith('L'+goal.join(' ')));
+       assert.equal(M.directions(goal,id).metres,0);
+    }
+    const bath=M.directions(M.spawn,'basin');
+    assert(bath.metres>M.dist(M.spawn,at('basin'))+.1);
+    assert.deepEqual(P.floorPick(M.spawn),{point:M.spawn,id:null});
+    for (const p of [[0,-1.7],[1.9,1.4],[-6,3]])assert.equal(P.floorPick(p),null);
+    """)

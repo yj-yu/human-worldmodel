@@ -9489,6 +9489,67 @@ def test_home_preview_scrubbing_and_replaying_a_visit_never_duplicates_a_meal(
     assert not reqs
 
 
+def test_home_map_previews_the_actual_distance_and_moves_only_on_selection(
+    staged_page,
+):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat][data-mapped=true]")
+    page.context.set_offline(True)
+
+    def snapshot():
+        return page.locator("#hm-root").evaluate(
+            "e=>[e.dataset.x,e.dataset.z,e.dataset.minute,e.dataset.actions]"
+        )
+
+    start = snapshot()
+    page.click("#hm-dock [data-hm=places]")
+    page.wait_for_function(
+        """()=> {
+          const canvas=document.getElementById('hm-locator');
+          return canvas&&canvas.getContext('2d').getImageData(50,50,1,1).data[3]===255;
+        }"""
+    )
+    listing = page.locator("#hm-locations")
+    assert listing.locator(".hm-pin").count() == 10
+    basin = listing.locator("[data-hm=go-basin]")
+    basin.focus()
+    line = page.get_attribute("#hm-track", "d")
+    assert line.count("L") > 1
+    assert "5.1 m" in page.inner_text("#hm-distance")
+    assert page.get_attribute("[data-hm=pin-basin]", "data-highlight") == "true"
+    assert page.get_attribute("#hm-trail", "d") == line
+    for width, height in [(320, 568), (568, 320), (1440, 900)]:
+        page.set_viewport_size({"width": width, "height": height})
+        assert page.locator("#hm-sheet").evaluate(
+            """s=>{
+              if(s.scrollWidth>s.clientWidth+1||s.scrollHeight>s.clientHeight+1)return false;
+              const pins=[...s.querySelectorAll('.hm-pin')];
+              return pins.every(b=>{
+                const r=b.getBoundingClientRect();
+                return r.width>=24&&r.height>=24&&
+                  b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+              });
+            }"""
+        )
+    assert start == snapshot()
+    listing.locator("[data-hm=pin-basin]").click()
+    page.wait_for_selector("#hm-use[data-kind=wash]")
+    assert snapshot() == ["4.1700", "2.9520", *start[2:]]
+    page.locator("#hm-sheet [data-hm=back]").click()
+    # Between the marker and the headboard. The whole mattress is selectable.
+    page.mouse.move(1000, 163)
+    page.wait_for_selector("#hm-surface[data-over=bed]")
+    page.mouse.click(1000, 163)
+    page.wait_for_selector("#hm-use")
+    assert snapshot() == ["3.3800", "-1.0000", *start[2:]]
+
+
 def test_home_can_sleep_through_midnight_and_transfer_pressure(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

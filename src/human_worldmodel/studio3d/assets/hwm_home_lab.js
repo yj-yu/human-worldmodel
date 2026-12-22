@@ -784,11 +784,45 @@
       }
       preview();
     }
+    function locations() {
+      show('places', B.places(player, l));
+      const sheet = $('locations'),
+        detail = $('distance');
+      const defaultText = detail.textContent;
+      const options = sheet.querySelectorAll('[data-place]');
+      let active = '';
+      function highlight(item) {
+        const id = item?.dataset.place || '';
+        if (id === active) return;
+        active = id;
+        let line = '',
+          text = defaultText;
+        for (const b of options) {
+          const match = b.dataset.place === id;
+          b.dataset.highlight = String(match);
+          if (match) {
+            line = b.dataset.line || line;
+            text = b.title;
+          }
+        }
+        detail.textContent = text;
+        $('track').setAttribute('d', line);
+        $('trail').setAttribute('d', line);
+      }
+      for (const b of options) {
+        b.addEventListener('pointerenter', () => highlight(b));
+        b.addEventListener('focus', () => highlight(b));
+        b.addEventListener('blur', () => highlight(null));
+      }
+      sheet.addEventListener('pointerleave', () =>
+        highlight(sheet.contains(document.activeElement) ? document.activeElement : null),
+      );
+    }
     function menu(id) {
       if (busyNow()) return;
       if (id === 'help') return show(id, B.help(l, scene.flat));
       if (id === 'journal') show(id, B.journal(day, l));
-      if (id === 'places') show(id, B.places(player, l));
+      if (id === 'places') locations();
       if (id === 'time') {
         show(id, B.setup(day, st, lights, flow.rate, sky, sound, sun));
         const panel = $('sun-panel');
@@ -1114,6 +1148,7 @@
           if (k === 'continue')
             return reset({ person: st.person, start: st.start, events: st.events, at: st.minute });
           if (k.startsWith('go-')) return request(k.slice(3));
+          if (k.startsWith('pin-')) return request(k.slice(4));
           if (k.startsWith('use-')) return use(k.slice(4));
           if (k.startsWith('mode-')) return use(selected, k.slice(5));
           if (k === 'wait') return use('wait');

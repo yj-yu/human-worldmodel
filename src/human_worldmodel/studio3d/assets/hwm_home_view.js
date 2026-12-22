@@ -49,19 +49,11 @@
     return btn(id, name, icon(symbol, 17) + `<span>${name}</span>`, cls);
   }
   function map() {
-    const rect = ([a, b, c, d], fill) =>
-      `<rect x="${a}" y="${b}" width="${c - a}" height="${d - b}" rx=".045" fill="${fill}"/>`;
-    return `<svg viewBox="-5.2 -4.15 10.6 8.3" aria-hidden="true">
- ${
-   rect(M.extent, '#f5edde') +
-   M.walls.map((r) => rect(r, '#74675a')).join('') +
-   Object.values(M.furniture)
-     .map((r) => rect(r, '#bdad98'))
-     .join('')
- }
- <path id="hm-path-hint" fill="none" stroke="#207c77" stroke-width=".12" stroke-dasharray=".19 .12" opacity=".75"/>
- <path id="hm-route" fill="none" stroke="#207c77" stroke-width=".12" stroke-dasharray=".23 .104"/>
- <g id="hm-me"><circle r=".38" fill="#164f57" stroke="#fff" stroke-width=".11"/><path d="M0-.82.259-.39Q0-.49-.259-.39Z" fill="#164f57"/></g></svg>`;
+    return `<span class="hm-tile"><canvas id="hm-inset" width="392" height="300" aria-hidden="true"></canvas>
+   <svg viewBox="-4.8 -3.75 9.8 7.5" aria-hidden="true">
+    <path id="hm-path-hint" fill="none" stroke="#163e40" stroke-linecap="round" stroke-width=".135" stroke-dasharray=".14 .19"/>
+    <path id="hm-route" fill="none" stroke="#123639" stroke-linecap="round" stroke-width=".17"/>
+    <g id="hm-me"><circle r=".36" fill="#0d5154" stroke="#fff" stroke-width=".105"/><path d="M0-.87.27-.413Q0-.56-.27-.413Z" fill="#b5ffe2" stroke="#123d42" stroke-width=".064"/></g></svg></span>`;
   }
   function shelfButtons(t) {
     const names = {
@@ -299,17 +291,49 @@
  <form id="hm-use" data-kind="${kind}">${content}<div id="hm-preview"></div>${manual(t)}${finish}</form>`;
   }
   function places(player, { t }) {
-    return `<div class="hm-locations">${Object.entries(M.stations)
-      .map(([id, [p]]) => {
-        return btn(
+    const [a, b, c, d] = M.extent;
+    const cap = (v) => Math.min(93.7, Math.max(6.3, v * 100)).toFixed(2) + '%';
+    const pins = [],
+      list = [];
+    for (const [id, [, [x, , z]]] of Object.entries(M.stations)) {
+      const name = place(id, t),
+        glyph = icon(iconAt[id], 16);
+      const route = M.directions(player.p, id);
+      const distance = route ? route.metres.toFixed(1) + ' m' : '—';
+      const label = name + ' · ' + distance;
+      const disabled = route ? '' : 'disabled';
+      const pos = `style="left:${cap((x - a) / (c - a))};top:${cap((z - b) / (d - b))}"`;
+      pins.push(btn('pin-' + id, label, glyph, 'hm-pin', `${pos} ${disabled} data-place="${id}" tabindex="-1"`));
+      list.push(
+        btn(
           'go-' + id,
-          place(id, t),
-          icon(iconAt[id], 21) + `<b>${place(id, t)}</b><small>${M.dist(player.p, p).toFixed(1)} m</small>`,
-        );
-      })
-      .join(
-        '',
-      )}</div><p>${t('거리는 직선 기준입니다. 가구를 피해 걸어갑니다.', 'Distances are direct. Walking routes wind around furniture.')}</p>`;
+          label,
+          glyph + `<b>${name}</b><small>${distance}</small>`,
+          '',
+          `${disabled} data-place="${id}" data-line="${route?.line || ''}"`,
+        ),
+      );
+    }
+    const [x, z] = player.p;
+    const turn = (player.heading * 180) / Math.PI;
+    return `<div id="hm-locations">
+      <div class="hm-tile">
+        <canvas id="hm-locator" width="784" height="600" aria-hidden="true"></canvas>
+        <svg viewBox="${a} ${b} ${c - a} ${d - b}" aria-hidden="true">
+          <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+            <path id="hm-track" stroke="#163c3c" stroke-width=".158"/>
+            <path id="hm-trail" stroke="#aaffdf" stroke-width=".072" stroke-dasharray=".104 .183"/>
+          </g>
+          <g transform="translate(${x} ${z}) rotate(${turn})">
+            <circle r=".233" fill="#0d5154" stroke="#fff" stroke-width=".06"/>
+            <path d="M0-.575.174-.25Q0-.363-.174-.25Z" fill="#b5ffe2" stroke="#123d42" stroke-width=".05"/>
+          </g>
+        </svg>
+        ${pins.join('')}
+      </div>
+      <div id="hm-distance">${t('지도에서 선택 · 걸어갈 거리', 'Choose a stop · Walking distance')}</div>
+      <div class="hm-locations">${list.join('')}</div>
+    </div>`;
   }
   function steps(list, d, l) {
     const { t } = l;

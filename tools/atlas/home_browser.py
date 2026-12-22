@@ -1,0 +1,59 @@
+"""Shared local Chromium setup for the offline apartment builds and probes."""
+
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ASSETS = HERE.parents[1] / "src/human_worldmodel/studio3d/assets"
+MODULES = [
+    "map",
+    "day",
+    "sun",
+    "mesh",
+    "room",
+    "materials",
+    "cup",
+    "kitchen",
+    "pantry",
+    "tray",
+    "footsteps",
+    "gait",
+    "sneaker",
+    "avatar",
+    "wash",
+    "actor",
+    "screen",
+    "light",
+    "follow",
+    "visibility",
+    "windows",
+    "render",
+    "player",
+]
+
+
+def launch(pw, chromium):
+    return pw.chromium.launch(
+        executable_path=chromium,
+        headless=True,
+        args=[
+            "--enable-webgl",
+            "--use-gl=angle",
+            "--use-angle=swiftshader",
+            "--enable-unsafe-swiftshader",
+        ],
+    )
+
+
+def room_page(browser, width, height):
+    page = browser.new_page(viewport={"width": width, "height": height})
+    page.context.set_offline(True)
+    page.set_content(
+        '<body style="margin:0"><canvas id="out" style="display:block;width:100%;height:100%"></canvas></body>'
+    )
+    for n in ["math", "food_data", "foods", "dynamics", "session", "walkway_motion"] + [
+        "home_" + i for i in MODULES
+    ]:
+        page.add_script_tag(path=ASSETS / ("hwm_" + n + ".js"))
+    # Only the cosmetic desk clock needs this dependency.
+    page.evaluate("HWMStudio.WorldView={clock:()=> '00:00'}")
+    return page
