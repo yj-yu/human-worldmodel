@@ -1,6 +1,6 @@
 # A walking rhythm predicts breathing rate more easily than ventilation
 
-[Plan committed before reading the guided data](https://github.com/yj-yu/human-worldmodel/blob/734fe043bd6e4ab86a72808a8abf1a66f50a4c78/tools/evidence/RHYTHM_PROTOCOL.md) · [All estimates](rhythm_results.json) · [Windowing](rhythm_data.py) · [Fits](rhythm_fit.py) · [Evaluation](rhythm_study.py)
+[Plan committed before reading the guided data](https://github.com/yj-yu/human-worldmodel/blob/734fe043bd6e4ab86a72808a8abf1a66f50a4c78/tools/evidence/RHYTHM_PROTOCOL.md) · [All estimates](rhythm_results.json) · [Windowing](rhythm_data.py) · [Can we predict the next chest movement?](RHYTHM_PHASE.md) · [Fits](rhythm_fit.py) · [Evaluation](rhythm_study.py)
 
 How much can we learn about breathing from an instruction to walk at a certain number of strides per breath? In 14 adults, dividing unpaced cadence by the prescribed number of **steps** per breath predicted rate well. Reusing the person's unpaced breath depth at that new rate produced the **largest** ventilation error among our open-loop comparisons. A regression improved estimates of rate and effective depth relative to a regression without the command. We did not establish that adding the command improves minute ventilation, our primary outcome. The measurements suggest why.
 
