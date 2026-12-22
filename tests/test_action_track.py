@@ -229,6 +229,22 @@ for(let i=0;i<2;i++){
  near(before[i].bladder,sample.mgDl)
  near(before[i].percent,sample.weightVolumePct)
 }
+// Advance only the scheduled fraction, not the whole bladder. Mismatched
+// times in A and B must not invent a sample in the other branch.
+for(let j=0;j<=100;j++){
+ const f=j/100
+ const values=O.compare(ledgers,m,'volume',j===0,f)
+ ledgers.forEach((l,i)=>{
+   const s=O.during(l,m,f)
+   near(s.volume+f*l.renal.voided[m],before[i].volume)
+   near(s.mass+f*l.renal.released[m],before[i].mass)
+   near(s.volume,values.sides[i].value)
+   if(s.volume>0)near(s.bladder,before[i].bladder)
+   else assert.equal(s.bladder,null)
+   assert.deepEqual(O.during(l,m-1,f),O.inventory(l,m-1,true))
+ })
+}
+for(const f of [-0.01,1.001,NaN,undefined])assert.throws(()=>O.during(ledgers[0],m,f))
 near(before[0].bladder,after[0].bladder)
 assert.equal(after[1].mass,0)
 assert.equal(after[1].volume,0)

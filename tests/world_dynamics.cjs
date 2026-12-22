@@ -2428,6 +2428,56 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
       for (let j = 0; j < 3; j++) eq(vertices[12 * i + j], shell[(i - span.start) * 3 + j] / 1000, 1e-6);
     assert.equal(state.shown, Math.max(40, Math.min(550, volume)));
   }
+  // The section maps both real triangle surfaces and the cut face into
+  // the same frame. Integrate the emitted vertices, not the pose inputs.
+  const section = PM.comparisonLayers()[6];
+  assert.strictEqual(section, PM.comparisonLayers()[6]);
+  assert.equal(section.indices.length, 3 * section.triangles);
+  assert.ok(section.indices.every((v) => v < section.count));
+  const code = (n) => section.spans.find((s) => s.code === n);
+  const id = atlas.ranges.get('FJ3149').id;
+  for (const volume of [0, 39.9, 40, 80, 164, 299.5, 550, 551, 882]) {
+    for (const cut of [false, true]) {
+      const pose = { ...PM.pose(volume), section: cut };
+      const v = PM.rig.deform(section, pose).vertices;
+      const active = cut && volume === pose.shown;
+      const shellVolume = (c) => {
+        const { start, end } = code(c);
+        const mesh = Float64Array.from(
+          { length: 3 * (end - start) },
+          (_, i) => 1000 * v[12 * (start + Math.floor(i / 3)) + (i % 3)],
+        );
+        return Urinary.measure(mesh, bladder.faces).volume;
+      };
+      eq(shellVolume(2), pose.shown + Urinary.wall, 0.001);
+      for (const span of section.spans) {
+        const visible = span.code === 2 || (span.code === 3 ? !cut : active);
+        for (let i = span.start; i < span.end; i++) {
+          const j = 12 * i;
+          assert.equal(v[j] !== 10, visible);
+          if (span.code !== 3) assert.equal(v[j + 10] % 4096, id);
+          if (span.code === 6 && active) eq(v[j + 2] * 1000, pose.center[2], 0.0001);
+        }
+      }
+      if (!active) continue;
+      eq(shellVolume(5), volume, 0.001);
+      const front = code(5).start,
+        back = code(2).start;
+      for (let i = 0; i < code(5).end - front; i++) {
+        for (let a = 0; a < 3; a++) eq(v[(front + i) * 12 + 3 + a], -v[(back + i) * 12 + 3 + a], 1e-6);
+      }
+      for (let i = code(6).start; i < code(6).end; i += 4) {
+        for (let j = i; j < i + 2; j++)
+          for (let a = 0; a < 3; a++) {
+            eq(
+              v[12 * (j + 2) + a] * 1000 - pose.center[a],
+              (v[12 * j + a] * 1000 - pose.center[a]) * pose.inner,
+              0.0002,
+            );
+          }
+      }
+    }
+  }
   for (const mode of [0, 1, 2, 3]) {
     const f = Body.frame(stage.camera(stage.origin(mode), 388, 331, mode), 388, 331);
     const key = ['FJ2573', 'FJ2564', 'FJ2428', 'FJ3149'][mode];

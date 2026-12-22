@@ -176,6 +176,64 @@
       intake: line(2563, 1360, 1219, 24),
     };
   }
+  // The paired section uses a complete lumen and an annulus between the
+  // two actual triangle cuts. Keep rest coordinates on the outer surface
+  // and store the contraction weight in aFiber.z. The two cameras then
+  // share one vertex buffer across all volumes (including empty states).
+  let paired;
+  function comparisonLayers() {
+    if (paired) return paired;
+    const { studyLayers, bladder } = build();
+    const source = studyLayers[6];
+    const { start, end } = source.spans.find((s) => s.code === 2);
+    const inner = source.count,
+      rim = inner + end - start;
+    const edges = U.contour(bladder, 2);
+    const count = rim + 4 * edges.length;
+    const triangles = source.triangles + bladder.faces.length / 3 + 2 * edges.length;
+    const vertices = new Float32Array(12 * count);
+    const indices = new Uint32Array(3 * triangles);
+    vertices.set(source.vertices);
+    indices.set(source.indices);
+    vertices.set(source.vertices.subarray(start * 12, end * 12), inner * 12);
+    // The inner normals point into the cavity. The CPU and GPU paths
+    // both use the atlas bladder ID for picking through the open face.
+    for (let j = inner * 12; j < rim * 12; j += 12) {
+      for (let k = 3; k < 6; k++) vertices[j + k] *= -1;
+      vertices[j + 7] = 5;
+      vertices[j + 8] = 1;
+      vertices[j + 9] = 0xb84e4c;
+      vertices[j + 11] *= 0.9;
+    }
+    let face = source.indices.length;
+    for (let i = 0; i < bladder.faces.length; i += 3) {
+      indices[face++] = inner + bladder.faces[i];
+      indices[face++] = inner + bladder.faces[i + 2];
+      indices[face++] = inner + bladder.faces[i + 1];
+    }
+    for (const [i, edge] of edges.entries()) {
+      const v = rim + i * 4;
+      for (let k = 0; k < 4; k++) {
+        const offset = (v + k) * 12;
+        for (let a = 0; a < 3; a++) vertices[offset + a] = (bladder.center[a] + edge[k % 2][a]) / 1000;
+        vertices[offset + 5] = 1;
+        vertices[offset + 7] = 6;
+        vertices[offset + 8] = +(k >= 2);
+        vertices[offset + 9] = k >= 2 ? 0xf49c76 : 0xffdc9f;
+        vertices[offset + 10] = source.vertices[start * 12 + 10];
+        vertices[offset + 11] = 1;
+      }
+      indices.set([v, v + 1, v + 2, v + 2, v + 1, v + 3], face);
+      face += 6;
+    }
+    const spans = [...source.spans, { start: inner, end: rim, code: 5 }, { start: rim, end: count, code: 6 }];
+    paired = studyLayers.slice();
+    paired[6] = { count, triangles, vertices, indices, spans };
+    return paired;
+  }
+  // No invented lumen at the size limits of the template. A negative
+  // value keeps only a bounded shell. Zero restores the full tract.
+  const hollow = (s) => (s.section ? (s.volume === s.shown ? s.inner : -1) : 0);
   let cache;
   function build() {
     if (cache) return cache;
@@ -202,11 +260,13 @@
     vertex: `
     uniform vec3 uBladder,uPivot;
     uniform bool uIsolate;
+    uniform vec4 uCavity;
     void articulate(inout vec3 p,inout vec3 n,inout vec3 rgb,float k) {
-      if(aFiber.y==4.&&uIsolate){
+      if((aFiber.y==4.&&uIsolate)||(aFiber.y==3.&&uCavity.w!=0.)||(aFiber.y>=5.&&uCavity.w<=0.)){
         p=vec3(10.);
-      }else if(aFiber.y==2.){
+      }else if(aFiber.y==2.||aFiber.y>=5.){
         p=(p-uPivot)*uBladder+uPivot;
+        if(aFiber.y>=5.)p=mix(p,uCavity.xyz,aFiber.z*(1.-uCavity.w));
         n=normalize(n/uBladder);
       }else if(aFiber.y==3.){
         float f=1.-smoothstep(.902,1.027,p.y);
@@ -218,18 +278,32 @@
       gl.uniform3fv(program.uBladder, state.scale);
       gl.uniform3fv(program.uPivot, pivot);
       gl.uniform1i(program.uIsolate, +state.renalOnly);
+      gl.uniform4f(
+        program.uCavity,
+        state.center[0] / 1000,
+        state.center[1] / 1000,
+        state.center[2] / 1000,
+        hollow(state),
+      );
     },
     deform(layer, state) {
       if (!layer.spans.length) return layer;
       const vertices = layer.vertices.slice(),
         out = [0, 0, 0];
+      const inner = hollow(state);
       for (const { start, end, code } of layer.spans) {
+        if ((code === 3 && inner !== 0) || (code >= 5 && inner <= 0)) {
+          for (let i = start * 12; i < end * 12; i += 12) vertices.fill(10, i, i + 3);
+          continue;
+        }
         for (let i = start * 12; i < end * 12; i += 12) {
           if (code === 4) {
             if (state.renalOnly) vertices.fill(10, i, i + 3);
-          } else if (code === 2) {
+          } else if (code === 2 || code >= 5) {
             for (let a = 0; a < 3; a++) {
               vertices[i + a] = pivot[a] + (vertices[i + a] - pivot[a]) * state.scale[a];
+              if (code >= 5)
+                vertices[i + a] += (state.center[a] / 1000 - vertices[i + a]) * vertices[i + 8] * (1 - inner);
               vertices[i + 3 + a] /= state.scale[a];
             }
             const r = Math.hypot(vertices[i + 3], vertices[i + 4], vertices[i + 5]) || 1;
@@ -250,5 +324,5 @@
   function surface(parts) {
     return assemble(B.anatomy(), parts, new Map());
   }
-  S.PathwayMesh = Object.freeze({ build, rig, pose, signal, shifted, sections, surface });
+  S.PathwayMesh = Object.freeze({ build, comparisonLayers, rig, pose, signal, shifted, sections, surface });
 })(globalThis);

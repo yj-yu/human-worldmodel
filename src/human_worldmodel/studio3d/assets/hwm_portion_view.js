@@ -128,5 +128,76 @@
       <p>${notes}</p>
       <small>${t('두 모델은 브르노 56명의 식사 831건으로 학습했습니다. 듀크 11명의 복수 섭취 61건에서 평균 절대오차는 각각 17.02, 17.42 mg/dL였습니다.', 'Both models trained on 831 meals from 56 people in Brno. MAE across 61 multiple-start records from 11 people at Duke was 17.02 and 17.42 mg/dL, respectively.')}</small></details>`;
   }
-  S.PortionView = Object.freeze({ progress, samples, paths, stores, sensors });
+  // A specimen exists only at the instant it was collected. Never pair it
+  // with the nearest void in the other run or infer it from the residual.
+  function collection(st) {
+    const { base, current } = st.result;
+    const lanes = [st.pair ? base.samples : [], current.samples];
+    const clock = [...new Set(lanes.flat().map((s) => s.at))].sort((a, b) => a - b);
+    const at = clock.findLast((m) => m <= st.minute) ?? clock[0];
+    const [a, b] = lanes.map((samples) => samples.find((s) => s.at === at));
+    return { at, a, b, clock, mark: [st.pair, at, st.minute === at, st.minute < at].join('/') };
+  }
+  function compareCups(st, { a, b, at, clock }, tag) {
+    const { t } = st.l;
+    const stamp = (minute) => st.l.at(st.start, minute);
+    const { icon } = S.WorldView;
+    const fmt = (v) => (v === 0 ? '0' : String(Number(v.toPrecision(4))));
+    const title = t('모의 검체', 'Simulated samples');
+    const col = (s, k) => {
+      if (!s) return k === 'weightVolumePct' ? t('배뇨 없음', 'No void') : '—';
+      if (s[k] === null) return k === 'weightVolumePct' ? t('빈 검체', 'Empty') : '—';
+      if (k === 'weightVolumePct') {
+        if (s[k] > 0 && s[k] < 0.000005) return '&lt;0.00001%';
+        return s[k].toFixed(5) + '%';
+      }
+      return fmt(s[k]);
+    };
+    const lines = [
+      ['weightVolumePct', t('요당', 'Glucose') + ' % w/v'],
+      ['mgDl', t('농도', 'Conc.') + ' mg/dL'],
+      ['mg', t('포도당', 'Glucose') + ' mg'],
+      ['ml', t('배출', 'Voided') + ' mL'],
+      ['remaining', t('잔량', 'Residual') + ' mL'],
+    ];
+    const headings = st.referencePerson
+      ? [t('설정 A', 'Profile A'), t('설정 B', 'Profile B')]
+      : [t('A 기준', 'A Ref.'), t('B 현재', 'B Current')];
+    const list =
+      clock.length > 1
+        ? `<div class="w-cup-times">${clock.map((m) => `<button type="button" data-w="sample-time-${m}" aria-pressed="${at === m}">${stamp(m)}</button>`).join('')}</div>`
+        : '';
+    // A difference between concentrations is defined only for two samples.
+    const d = a?.mgDl != null && b?.mgDl != null ? b.mgDl - a.mgDl : null;
+    const delta =
+      d === null
+        ? t('같은 시각의 검체가 한 쪽에 없습니다.', 'No matched sample at this time.')
+        : t('농도 차이', 'Concentration') +
+          ' B − A <b>' +
+          (d > 0 ? '+' : '') +
+          fmt(d).replace('-', '−') +
+          ' mg/dL</b>';
+    return `<div class="w-cups-pair">
+    <button type="button" class="w-specimen-row" data-w="sample-time-${at}">
+      <span>${icon('void', 15)}${tag} · ${stamp(at)}<strong>${title}</strong></span>
+      <span class="w-cup-pair"><span></span><b>${headings[0]}</b><b>${headings[1]}</b>
+        ${lines.map(([k, label]) => `<span>${label}</span><b>${col(a, k)}</b><b>${col(b, k)}</b>`).join('')}
+      </span>
+      <span>${delta}</span>
+    </button>${list}</div>
+    <button type="button" class="w-trace-launch" data-w="sample-cut-${at}">${icon('group', 15)} ${t('배뇨 직전 두 방광의 단면', 'Compare pre-void sections')} ${icon('right', 14)}</button>
+    ${
+      st.minute === at
+        ? `<div id="w-emptying">
+      <label for="wd-progress">${t('이 검체의 배출 진행률', 'Fraction of sample voided')} <output for="wd-progress"></output></label>
+      <input id="wd-progress" type="range" step="1" min="0" max="100" value="0">
+      <div>${t('방광에 남아 있는 소변과 포도당', 'Urine and glucose still in bladder')}</div>
+      <div>A <b></b></div><div>B <b></b></div>
+      <small>${t('40~550 mL 밖에서는 외형 크기만 제한합니다.', 'Shell drawn within 40–550 mL. Values unchanged.')}</small>
+    </div>`
+        : ''
+    }
+    ${b ? `<button type="button" class="w-trace-launch" data-w="sample-trace-${at}" aria-haspopup="dialog">${icon('lens', 15)} ${t('B 검체 추적 · 사구체 3D', 'Trace B · 3D glomerulus')} ${icon('right', 14)}</button>` : ''}`;
+  }
+  S.PortionView = Object.freeze({ progress, samples, paths, stores, sensors, collection, compareCups });
 })(globalThis.HWMStudio);

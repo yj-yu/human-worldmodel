@@ -297,20 +297,19 @@
       ${btn('zoomtime-next', t('다음 구간으로 이동', 'Move to next window'), icon('right', 14))}
     </div>`;
   }
-  function specimen(st) {
+  function specimen(st, pair) {
     const { t, at } = st.l;
-    const list = st.result.current.samples;
-    if (!list.length) return '';
-    const prior = list.findLast((s) => s.at <= st.minute);
-    const sample = prior || list[0],
-      { mgDl, weightVolumePct } = sample;
+    const prior = pair.at <= st.minute;
     const fmt = (v) => (v === null ? '—' : Number(v.toPrecision(3)));
     const field = (key, v, u) => `<div><small>${key}</small><b>${fmt(v)}</b> ${u}</div>`;
     const tag = prior
-      ? sample.at === st.minute
+      ? pair.at === st.minute
         ? t('현재 배뇨', 'Current void')
         : t('직전 배뇨', 'Last void')
       : t('다음 배뇨', 'Next void');
+    if (st.pair) return S.PortionView.compareCups(st, pair, tag);
+    const sample = pair.b,
+      { mgDl, weightVolumePct } = sample;
     return `<button type="button" data-w="sample-time-${sample.at}" class="w-specimen-row">
       <span>${icon('void', 15)}${tag} · ${at(st.start, sample.at)}<strong>${t('모의 검체', 'Simulated')}</strong></span>
       <div class="w-specimen-grid">${field(t('배출량', 'Voided'), sample.ml, 'mL')}
@@ -365,7 +364,7 @@
       : t('걷기가 없어 안정값만 표시합니다.', 'No walk. Showing rest only.');
     const showSample =
       !big &&
-      current.samples.length &&
+      (current.samples.length || base.samples.length) &&
       ['voided', 'bladder', 'glucoseLoss', 'glucose', 'diuresis', 'water', 'retained', 'gut', 'insulin'].includes(
         k,
       );
@@ -832,11 +831,11 @@
       const { current, base } = result;
       const sample = $('specimen');
       if (sample) {
-        const position = current.samples.filter((s) => s.at <= m).length;
-        const mark = position + '-' + (current.samples[position - 1]?.at === m);
-        if (sample.dataset.mark !== mark) {
-          sample.dataset.mark = mark;
-          sample.innerHTML = specimen(st);
+        const pair = S.PortionView.collection(st);
+        if (sample.dataset.mark !== pair.mark) {
+          sample.dataset.mark = pair.mark;
+          sample.hidden = pair.at === undefined;
+          sample.innerHTML = sample.hidden ? '' : specimen(st, pair);
         }
       }
       // The pair header and selected metric card share the displayed
@@ -2063,6 +2062,7 @@
     }
     function command(k, node) {
       if (updateTimer) compute(false, true);
+      if (k === 'pair-organs' || k.startsWith('sample-')) toast('');
       if (k.startsWith('look-')) return outlook.command(k);
       if (k === 'sequence') {
         play(false);
@@ -2099,6 +2099,11 @@
         return;
       }
       if (k === 'sequence-detail' && st.sequence) return panels.open('pathway-lab');
+      if (k.startsWith('sample-cut-') && st.pair) {
+        setTime(Number(k.slice('sample-cut-'.length)));
+        if (!st.organs) command('pair-organs');
+        return command('duo-concentration');
+      }
       if (k.startsWith('sample-trace-'))
         return panels.open('pathway-lab', { key: 'bladder', trace: true, end: Number(k.slice(13)) });
       if (k.startsWith('sample-time-')) return setTime(Number(k.slice(12)));

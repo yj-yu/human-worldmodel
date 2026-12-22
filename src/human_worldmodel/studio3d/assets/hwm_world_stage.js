@@ -974,6 +974,12 @@
         render();
         return true;
       }
+      if (input.id === 'wd-progress' && st.organs) {
+        actions.play(false);
+        organs.empty(input.valueAsNumber);
+        render();
+        return true;
+      }
       if (input.id === 'wd-key' && st.organs) {
         organs.change(input.value);
         render();

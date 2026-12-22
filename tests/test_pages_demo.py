@@ -1809,7 +1809,12 @@ def test_timed_meals_compare_study_walks_and_restore_profile_offline(staged_page
     assert page.input_value("#w-pw-tick") == "4"
     assert "60분" in page.inner_text("#w-pw-observed")
     panel.locator("details summary").last.click()
-    assert "5.84" in panel.inner_text() and "3.93" in panel.inner_text()
+    # Rows are timed and timed + early. The current solver uses only
+    # delivered food. The earlier sensor result (3.93) is archived.
+    rows = panel.locator("details").last.locator("table").first.locator("tbody tr")
+    assert rows.count() == 2
+    assert rows.nth(0).locator("td").all_inner_texts() == ["6.65", "5.84"]
+    assert rows.nth(1).locator("td").all_inner_texts() == ["3.90", "3.91"]
     click("study-apply")
     assert page.evaluate(diag + ".paired") and page.evaluate(diag + ".minute") == 60
     assert page.evaluate(diag + ".metric") == "glucose"
@@ -5944,7 +5949,7 @@ def test_forecast_replay_preserves_first_issue_and_suppresses_future_revisions(s
     seek(30)
     tap("revise")
     assert diag()["rev"] == 75 and diag()["active"] == 80
-    assert page.text_content("#wi-issued") == prior and "+9.09" in page.text_content("#wi-update")
+    assert page.text_content("#wi-issued") == prior and "+9.31" in page.text_content("#wi-update")
     page.click("#wi-source")
     rows = download(tap, "save")
     assert len(rows) == len(original) == 24
@@ -5953,7 +5958,10 @@ def test_forecast_replay_preserves_first_issue_and_suppresses_future_revisions(s
         assert bool(r["update_b_glucose_mg_dl"]) == (i >= 6)
         for k in ("a_glucose_mg_dl", "a_pulse_bpm", "b_glucose_mg_dl", "b_pulse_bpm"):
             assert abs(float(ref[k]) - float(r["issued_" + k])) <= 0.000051
-    assert rows[6]["issued_b_glucose_mg_dl"] != rows[6]["update_b_glucose_mg_dl"]
+    for key, expected in [("issued", 4.741537), ("update", 9.306657)]:
+        row = rows[6]
+        gap = float(row[key + "_b_glucose_mg_dl"]) - float(row[key + "_a_glucose_mg_dl"])
+        assert gap == pytest.approx(expected, abs=2e-6)
     seek(25)
     assert diag()["rev"] is None and not page.is_visible("#wi-update")
     assert not any(r["update_b_pulse_bpm"] for r in download(tap, "save"))
@@ -5968,7 +5976,7 @@ def test_forecast_replay_preserves_first_issue_and_suppresses_future_revisions(s
     seek(30)
     assert diag()["rev"] == 75 and "—" in page.inner_text("#wi-update")
     seek(35)
-    assert page.text_content("#wi-issued") == prior and "+9.09" in page.text_content("#wi-update")
+    assert page.text_content("#wi-issued") == prior and "+9.31" in page.text_content("#wi-update")
     tap("key-1")
     tap("col-1")
     assert diag()["column"] == 1 and diag()["key"] == "hr"
@@ -7963,6 +7971,30 @@ def test_interrupted_intake_retains_its_past_and_compares_voids_offline(staged_p
     page.click(apply)
     assert page.evaluate(diag + ".minute") == 80
     assert page.evaluate(diag + ".paired")
+    cups = page.inner_text("#w-specimen")
+    assert "0.00598%" in cups and "0.00470%" in cups
+    assert "−1.271 mg/dL" in cups and "7.715" in cups
+    page.click('[data-w="sample-cut-80"]')
+    page.wait_for_selector("#wd-mesh canvas:visible")
+    organs = page.evaluate(diag + ".organs")
+    assert organs["before"] and organs["cut"] and organs["key"] == "percent"
+    assert organs["lumen"] == [True, True] and not organs["shaderErrors"]
+    assert [f"{v:.5f}%" for v in organs["values"]] == ["0.00598%", "0.00470%"]
+    page.fill("#wd-progress", "50")
+    middle = page.evaluate(diag + ".organs")
+    assert middle["fraction"] == 0.5
+    assert middle["values"] == pytest.approx(organs["values"])
+    assert "82.0 mL" in page.inner_text("#w-emptying")
+    assert middle["scale"] == organs["scale"]
+    page.fill("#wd-progress", "90")
+    assert page.is_visible("#w-emptying small")
+    assert page.evaluate(diag + ".organs.lumen") == [False, False]
+    page.click('[data-w="duo-sample"]')
+    assert page.evaluate(diag + ".organs.values") == [None, None]
+    assert page.evaluate(diag + ".organs.lumen") == [False, False]
+    assert "0.00470%" in page.inner_text("#w-specimen")
+    assert "0.0 mL" in page.inner_text("#w-emptying")
+    page.click('[data-w="pair-organs"]')
     page.click('[data-w="tab-entry"]:visible')
     page.click('[data-w="undo"]')
     prompt("Eat 4 Choco Pies over 20 min, void 60 min later")

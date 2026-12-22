@@ -104,7 +104,7 @@
         ctx.lineTo(c[0], c[1]);
         ctx.closePath();
       }
-      ctx.fillStyle = '#ffc99bbc';
+      ctx.fillStyle = '#ffc99b40';
       ctx.fill();
     }
     const trace = (lines, c) => {
@@ -169,9 +169,15 @@
   // A timed sample is the mixed fluid just before emptying. Stored
   // concentration[t] refers to that fluid, even when nothing remains.
   // Derive the displayed concentration from the **selected** inventory.
-  function inventory({ renal }, m, before) {
-    const volume = before ? renal.beforeVolume[m] : renal.volume[m];
-    const mass = before ? renal.beforeMass[m] : renal.mass[m];
+  // A single void removes an assigned fraction of well-mixed fluid at
+  // this minute. The control represents progress through that amount,
+  // not a continuous prediction of flow or time spent voiding.
+  function during({ renal }, m, fraction) {
+    if (!Number.isFinite(fraction) || fraction < 0 || fraction > 1) throw RangeError('void fraction');
+    const blend = (a, b) =>
+      a === b || fraction === 0 ? a : fraction === 1 ? b : (1 - fraction) * a + fraction * b;
+    const volume = blend(renal.beforeVolume[m], renal.volume[m]);
+    const mass = blend(renal.beforeMass[m], renal.mass[m]);
     const bladder = volume > 0 ? (100 * mass) / volume : null;
     return {
       volume,
@@ -181,17 +187,20 @@
       shell: clamp(volume, 40, 550),
     };
   }
-  function read(ledger, m, key, before) {
-    if (fields[key][5] === 'bladder') return inventory(ledger, m, before)[key];
+  function inventory(ledger, m, before) {
+    return during(ledger, m, before ? 0 : 1);
+  }
+  function read(ledger, m, key, fraction) {
+    if (fields[key][5] === 'bladder') return during(ledger, m, fraction)[key];
     if (key === 'hr' || key === 'output') return ledger.data[key === 'output' ? 'flow' : 'hr'][m];
     return ledger.series[key][m];
   }
   // Both traces have the same value scale and span. A missing value
   // breaks the polyline instead of drawing a false dip to zero.
-  function compare(ledgers, m, key, before) {
+  function compare(ledgers, m, key, before, fraction = before ? 0 : 1) {
     const first = Math.max(0, m - 60);
     const values = ledgers.map((l) =>
-      Array.from({ length: m - first + 1 }, (_, j) => read(l, first + j, key, before && first + j === m)),
+      Array.from({ length: m - first + 1 }, (_, j) => read(l, first + j, key, first + j === m ? fraction : 1)),
     );
     const full = values.flat().filter(Number.isFinite);
     const lo = full.length ? Math.min(...full) : 0,
@@ -270,6 +279,7 @@
       mode = 0,
       key = '',
       before = false,
+      fraction = 1,
       sample = false,
       choice = null,
       selected = null;
@@ -319,6 +329,7 @@
       );
       focusKey.hidden = !st.organs;
       if (!st.organs) {
+        host.dataset.emptying = 'false';
         cutKey.hidden = true;
         focused = cut = false;
         bodyState = null;
@@ -366,7 +377,12 @@
         explicit = mode;
         selected = null;
         view = { ...A.origin(mode), yaw: 0, pitch: 0 };
-      } else if (k === 'duo-sample' && sample) choice = { m: st.minute, before: !before };
+      } else if (k === 'duo-concentration') {
+        choose('percent');
+        choice = { m: st.minute, fraction: 0 };
+        cut = false;
+        return command('duo-cut');
+      } else if (k === 'duo-sample' && sample) choice = { m: st.minute, fraction: fraction < 1 ? 1 : 0 };
       else if (/^duo-route-[0-3]$/.test(k)) {
         explicit = Number(k.at(-1));
         choose(defaults[explicit || follow(st, sample)], false);
@@ -399,14 +415,18 @@
         frame = st.sequence?.frame;
       sample = runs.some((r) => r.samples.some((s) => s.at === m));
       if (choice?.m !== m || !sample) choice = null;
-      before = sample && (choice?.before ?? (!frame || frame.fraction < 0.55));
+      // A minute seek lands halfway through the display frame. Preserve
+      // that pre-void boundary before animating the scheduled release.
+      const step = frame ? Math.round(100 * clamp((frame.fraction - 0.55) / 0.36, 0, 1)) / 100 : 0;
+      fraction = sample ? (choice?.fraction ?? step) : 1;
+      before = sample && fraction === 0;
       const route = explicit || follow(st, sample);
       if (route !== mode) choose(defaults[route], false);
       const signature = [
         m,
         key,
         explicit,
-        before,
+        fraction,
         selected?.id,
         cut,
         focused,
@@ -415,10 +435,26 @@
         st.delta,
       ].join('/');
       if (signature !== stamp) {
-        values = compare(ledgers, m, key, before);
-        endState = ledgers.map((l) => inventory(l, m, before));
+        values = compare(ledgers, m, key, before, fraction);
+        endState = ledgers.map((l) => during(l, m, fraction));
         renderText(m);
         stamp = signature;
+      }
+      const drain = host.querySelector('#w-emptying');
+      host.dataset.emptying = String(!!(sample && cut && drain));
+      if (sample && cut && drain && drain.dataset.active !== m + '/' + fraction) {
+        drain.dataset.active = m + '/' + fraction;
+        const field = drain.querySelector('input');
+        field.value = String(Math.round(fraction * 100));
+        field.setAttribute('aria-valuetext', field.value + '%');
+        text(drain.querySelector('output'), field.value + '%');
+        for (const [i, s] of endState.entries()) {
+          const ml = s.volume.toFixed(1) + ' mL';
+          const mg = s.mass.toFixed(3) + ' mg';
+          const value = drain.querySelectorAll('b')[i];
+          text(value, ml + ' · ' + mg);
+        }
+        drain.querySelector('small').hidden = endState.every((s) => s.volume === s.shell);
       }
       const sides = frame ? [frame.reference, frame.current] : null;
       mini = miniatures(stage.clientWidth, stage.clientHeight, sides, poses);
@@ -453,9 +489,13 @@
       const examining = sample && inUrinary;
       flip.hidden = !examining;
       if (examining) {
-        const now = before ? t('배뇨 직전', 'Pre-void') : t('배뇨 직후', 'Post-void');
+        const now = before
+          ? t('배뇨 직전', 'Pre-void')
+          : fraction < 1
+            ? t('배출 ', 'Void ') + Math.round(fraction * 100) + '%'
+            : t('배뇨 직후', 'Post-void');
         text(flip.querySelector('span'), now);
-        title(flip, now + ' · ' + (before ? t('직후 보기', 'Show after') : t('직전 보기', 'Show before')));
+        title(flip, now + ' · ' + (fraction < 1 ? t('직후 보기', 'Show after') : t('직전 보기', 'Show before')));
       }
       identify.hidden = !selected && !cut;
       if (cut) text(identify, t('방광 관상 단면', 'Bladder section'));
@@ -540,6 +580,7 @@
         snap.beat = i ? st.beat : st.referenceBeat;
       }
       if (mode === 3) {
+        if (sample && fraction > 0 && fraction < 1) snap.pose = M.pose(endState[i].volume, true);
         // Use the same sampling convention for the shell, heat and text.
         snap.levels.fill(0, 1, 5);
         const [a, b] = endState;
@@ -555,7 +596,13 @@
         if (surface === 'bladder') snap.levels[7] = 0;
       }
       if (!st.delta) snap.effects.fill(0);
-      if (cut) snap.plane = [0, 0, -1, snap.pose.center[2] / 1000];
+      if (cut) {
+        snap.pose.section = true;
+        snap.levels.fill(0);
+        snap.levels[6] = 1;
+        // A small tolerance keeps the coplanar cut face on both paths.
+        snap.plane = [0, 0, -1, snap.pose.center[2] / 1000 + 1e-6];
+      }
       return snap;
     }
     function render(poses, quick) {
@@ -564,7 +611,7 @@
       if (w < 1 || h < 1) return;
       const m = st.minute;
       renderer ??= B.create(mesh, {
-        studyLayers: M.build().studyLayers,
+        studyLayers: M.comparisonLayers(),
         rig: M.rig,
         pixels: 615000,
         motionPixels: 153000,
@@ -683,8 +730,10 @@
         explicit,
         sample,
         before,
+        fraction: sample ? fraction : null,
         focused,
         cut,
+        lumen: cut ? endState.map((s) => s.volume === s.shell) : null,
         scale: projection?.scale,
         selected: selected?.key || null,
         views: !!mini,
@@ -711,6 +760,10 @@
       home,
       pick,
       info,
+      empty(pct) {
+        if (sample && cut && Number.isInteger(pct) && pct >= 0 && pct <= 100)
+          choice = { m: st.minute, fraction: pct / 100 };
+      },
       change(k) {
         if (Object.hasOwn(fields, k)) choose(k);
       },
@@ -724,5 +777,5 @@
       },
     };
   }
-  S.PairOrgans = Object.freeze({ toggle, markup, inventory, compare, follow, miniatures, create });
+  S.PairOrgans = Object.freeze({ toggle, markup, inventory, during, compare, follow, miniatures, create });
 })(globalThis);
