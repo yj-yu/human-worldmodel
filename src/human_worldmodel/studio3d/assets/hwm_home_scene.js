@@ -213,6 +213,7 @@
       renderer = null;
       plan = true;
       scope.dataset.flat = 'true';
+      scope.removeAttribute('data-quick');
       scope.dataset.pantry = 'false';
       $('shelves').hidden = true;
       if (view) {
@@ -285,6 +286,12 @@
       walkOrbit.feet = !walkOrbit.feet;
       redraw();
     });
+    // Replacing unchanged text invalidates the time and camera bars on
+    // every frame, even on a stationary visit. Keep those nodes alive.
+    function setLabel(id, text) {
+      const node = $(id);
+      if (node.textContent !== text) node.textContent = text;
+    }
     function strideView(scene) {
       if (!walkOrbit || preview) return;
       scene.walking = true;
@@ -297,7 +304,7 @@
       const label = support + ' · ' + value + '%';
       stride.value = String(value);
       stride.setAttribute('aria-valuetext', label);
-      $('support').textContent = label;
+      setLabel('support', label);
       shoes.setAttribute('aria-pressed', String(!!walkOrbit.feet));
     }
     function updateLens(close) {
@@ -322,7 +329,7 @@
       const path = [currentPose.p, ...player.path];
       $('route').setAttribute('d', path.map(([x, z], i) => (i ? 'L' : 'M') + x + ' ' + z).join(''));
       $('me').setAttribute('transform', `translate(${a} ${b}) rotate(${(currentPose.heading * 180) / Math.PI})`);
-      $('room').textContent = V.placeName(currentPose.p, t);
+      setLabel('room', V.placeName(currentPose.p, t));
       const near = preview ? null : M.nearest(player.p, plan ? undefined : player.yaw);
       Object.assign(scope.dataset, {
         x: a.toFixed(4),
@@ -334,19 +341,21 @@
         scale: close ? lensState().zoom.toFixed(3) : '',
         arm: view.distance?.toFixed(3) || '',
       });
-      $('view').textContent =
+      setLabel(
+        'view',
         plan && !close
           ? player.follow
             ? t('따라가기', 'Follow')
             : t('눈높이', 'Walk')
-          : t('집 전체', 'Overview');
+          : t('집 전체', 'Overview'),
+      );
       const c = scope.querySelector('[data-hm="camera"]');
       c.setAttribute('aria-pressed', String(active));
       c.title = active
         ? t('눈높이로 보기 (C)', 'First person (C)')
         : t('캐릭터 따라가기 (C)', 'Follow character (C)');
       c.setAttribute('aria-label', c.title);
-      $('camera').textContent = active ? t('눈높이', 'First person') : t('3인칭', 'Follow');
+      setLabel('camera', active ? t('눈높이', 'First person') : t('3인칭', 'Follow'));
       const moving = !!(player.target || preview || player.path.length);
       // The overview already has a button at every station.
       const show = (section.active || moving || plan ? '' : near) || '';
@@ -575,7 +584,7 @@
       scope.dataset.mapped = String(floor.ready);
       const picker = $('locator');
       if (picker) floor.stamp(picker, scene);
-      if (!flat && !plan) floor.stamp($('inset'), scene);
+      if (!flat && !plan && !section.active) floor.stamp($('inset'), scene);
       if (flat) view = flat.draw(scene);
       else {
         view = R.camera(w, h, scene, renderer.rig, reduced ? Infinity : dt);
@@ -596,6 +605,7 @@
         );
         if (scene.cabinet) showShelves(view, scene.cabinet === 1);
         const info = renderer.info();
+        scope.toggleAttribute('data-quick', info.quick);
         if (info.section === false && !failed) {
           failed = true;
           scope.dataset.sectionError = 'true';

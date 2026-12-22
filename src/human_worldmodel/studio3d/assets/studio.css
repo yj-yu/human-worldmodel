@@ -52606,3 +52606,9 @@ html[lang='ko'] .inspect-actions button {
 #hwm-world #w-dialog.hm-dialog {
   box-shadow: none;
 }
+
+/* Software WebGL already smooths the room under the HUD during motion.
+   Restore the full frosted treatment on the sharp frame at rest. */
+#hm-root[data-quick] :is(.hm-glass, #hm-feedback, #hm-guide, #hm-markers button) {
+  backdrop-filter: none;
+}

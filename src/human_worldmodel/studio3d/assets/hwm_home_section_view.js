@@ -217,6 +217,7 @@
       else if (k === 'section-faint') state.contrast = state.contrast < 1 ? 1 : 0.58;
       else if (/^section-[0-5]$/.test(k)) {
         state.mode = Number(k.at(-1));
+        if (state.mode > 2) cycle.stop();
         populate();
         choose(0);
         state.zoom = 1;

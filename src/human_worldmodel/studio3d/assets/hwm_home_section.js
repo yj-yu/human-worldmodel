@@ -49,6 +49,23 @@
     [[0], [7, 5, 6]],
     [[], [0]],
   ];
+  // The heartbeat deforms kind 7, respiration moves kind 6. Split
+  // contiguous runs by vertex kind, preserving every original index and
+  // ID. The heart and static vasculature share one upload.
+  function motionRanges({ vertices, indices }) {
+    const fixed = [],
+      mobile = [];
+    let prev = -1;
+    for (let k = 0; k < indices.length; k += 3) {
+      const kind = Math.floor(vertices[indices[k] * 12 + 10] / 4096);
+      const active = kind === 6 || kind === 7;
+      const to = active ? mobile : fixed;
+      if (prev !== active) to.push([k, 0]);
+      to[to.length - 1][1] += 3;
+      prev = active;
+    }
+    return [fixed, mobile];
+  }
   // Keep the atlas IDs, including when PathwayMesh substitutes a denser
   // gastric or urinary surface. Only list parts with visible trunk vertices.
   function indexLayer(mesh) {
@@ -244,5 +261,6 @@
     camera,
     sample,
     omitPortal,
+    motionRanges,
   });
 })(globalThis);

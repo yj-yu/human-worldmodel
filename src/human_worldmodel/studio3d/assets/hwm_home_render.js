@@ -376,7 +376,7 @@
       let oldWidth = 0,
         oldHeight = 0,
         available = true;
-      return (w, h, rebind = false) => {
+      const bind = (w, h, rebind = false) => {
         if (!available) return false;
         if (rebind) {
           gl.activeTexture(gl.TEXTURE0 + unit);
@@ -397,6 +397,8 @@
         if (!available) gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         return available;
       };
+      bind.read = () => gl.bindFramebuffer(gl.READ_FRAMEBUFFER, framebuffer);
+      return bind;
     }
     const windows = S.HomeWindows.create({ gl, program, texture, target, software });
     const beginMirror = target(3);
@@ -665,6 +667,7 @@
     restCranks.upload(M.arrays(S.HomeActor.crank()));
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
+    let quick = false;
     function render(view, scene, moving = false) {
       const { plan, p, minute, lights, highlight } = scene;
       const sunlight = S.HomeSun.position(scene.sunMinute ?? minute, scene.sun);
@@ -882,7 +885,7 @@
       windows.prepare(view, scene, day, width, height, moving, (lens, x, y, clip, bank) => {
         pass(lens, moving ? fast : room, x, y, 0, clip, bank);
       });
-      const quick = software && moving;
+      quick = !!(software && moving);
       const deferLight = quick && gbuffer?.prepare(width, height);
       const offscreen = quick && motion?.(width, height);
       pass(view, deferLight ? gbuffer.shade : quick ? fast : room, width, height, plane);
@@ -928,6 +931,7 @@
         uploads,
         reflections,
         triangles,
+        quick,
         deferredFrames: gbuffer?.frames() ?? 0,
         contact: contact?.info(),
         section: sectionFailed ? false : anatomy?.info(),

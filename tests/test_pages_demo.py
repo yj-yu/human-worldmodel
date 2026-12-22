@@ -9286,6 +9286,7 @@ def test_webgl_home_overlay_picks_in_place_without_advancing_or_loading_atlas(
     assert page.locator("#hm-motion").is_visible()
     assert player()[3:5] == ["10", "0"]
     press("section-3")
+    page.wait_for_selector('#hm-section[data-mode="3"][data-at="10"]')
     assert cycle.is_hidden()
     press("section-detail")
     page.wait_for_selector('#hm-organs[data-mode="1"][data-at="10"]')

@@ -202,6 +202,10 @@
     const start = target(unit);
     const buffers = [];
     const { layers } = H.anatomy();
+    const chunks = layers.map(H.motionRanges);
+    let frozenKey = null,
+      frozen = null,
+      restored = 0;
     function upload(layer) {
       const vao = gl.createVertexArray(),
         v = gl.createBuffer(),
@@ -308,16 +312,25 @@
       S.PathwayMesh.rig.uniforms(gl, u, S.PathwayMesh.pose(volume, H.omitPortal(mode)));
       const [ghost, front] = H.sets[mode];
       triangles = 0;
-      function pass(selected, muted) {
+      function pass(selected, muted, part = 0) {
         gl.uniform1i(u.uGhost, +muted);
         for (const i of selected) {
+          const ranges = chunks[i][part];
+          if (!ranges.length) continue;
           buffers[i] ??= upload(layers[i]);
           gl.bindVertexArray(buffers[i]);
           gl.uniform1i(u.uLayer, i);
-          const n = layers[i].indices.length;
-          gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, 0);
-          triangles += n / 3;
+          for (const [first, count] of ranges) {
+            gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 4 * first);
+            triangles += count / 3;
+          }
         }
+      }
+      // LEQUAL keeps the last writer at a depth tie. Use the same order
+      // for picking, normal frames and the restored software target.
+      function foreground() {
+        pass(front, false, 0);
+        pass(front, false, 1);
       }
       let part = 0;
       if (hit) {
@@ -329,7 +342,7 @@
         const buffer = new Uint8Array(4);
         const dithering = gl.isEnabled(gl.DITHER);
         gl.disable(gl.DITHER);
-        pass(front, false);
+        foreground();
         gl.readPixels(ix, iy, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, buffer);
         part = buffer[0] + 256 * buffer[1];
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -337,11 +350,54 @@
         gl.disable(gl.SCISSOR_TEST);
         gl.uniform1i(u.uPick, 0);
       }
-      if (ghost.length && section.ribs) {
-        pass(ghost, true);
-        gl.clear(gl.DEPTH_BUFFER_BIT);
+      // The atlas target is single-sampled. Reuse fixed colour AND depth
+      // so a beating heart still passes behind visible vessels. Keep
+      // taps on the regular path for both the ID and visibility tests.
+      const fixedBackdrop = () => {
+        if (ghost.length && section.ribs) {
+          pass(ghost, true);
+          gl.clear(gl.DEPTH_BUFFER_BIT);
+        }
+      };
+      const canReuse = software && moving && !hit && x * y <= 160000;
+      const key = canReuse
+        ? [
+            x,
+            y,
+            ...matrix,
+            ...view.vp,
+            ...view.eye,
+            mode,
+            +section.ribs,
+            +solo,
+            selected,
+            peel,
+            volume,
+            ...transit,
+          ].join('/')
+        : null;
+      if (key) {
+        if (frozenKey === key) {
+          restored++;
+        } else {
+          frozen ??= target(unit);
+          if (frozen(x, y)) {
+            gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+            fixedBackdrop();
+            pass(front, false, 0);
+            frozenKey = key;
+          } else frozenKey = null;
+          start(x, y, true);
+        }
       }
-      pass(front, false);
+      if (key && frozenKey === key) {
+        frozen.read();
+        gl.blitFramebuffer(0, 0, x, y, 0, 0, x, y, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+        pass(front, false, 1);
+      } else {
+        fixedBackdrop();
+        foreground();
+      }
       restore();
       gl.viewport(0, 0, w, h);
       const q = overlay.u;
@@ -363,7 +419,7 @@
       frames++;
       return true;
     }
-    return { draw, info: () => ({ frames, triangles }) };
+    return { draw, info: () => ({ frames, triangles, restored }) };
   }
   S.HomeSectionGL = Object.freeze({ create });
 })(globalThis);

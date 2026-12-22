@@ -120,6 +120,12 @@ Press X or open the overlay from the organ panel. The lens follows an uncommitte
 - `hwm_home_section_gl.js` draws an independent colour and relief target only when requested. A second, depth-tested projection onto clothing or the blanket keeps the table, arms and props in front. The reference depth range is computed along the eye vector. Cut edges show the surviving surface, without reconstructing histology. Picking reads a single scissored atlas ID and confirms that the matching garment pixel passed the main depth test. Neither picking nor orbiting calls a simulation step.
 - `node tests/home_section.cjs` checks 120 combinations of pose, time and resolution, including orientation, mask integrity, camera targets, the carried tray and reversible reads. The staged WebGL test keeps deferred streams closed and goes offline before picking, comparing the food state in both views and checking portrait and landscape layouts.
 
+### Check the motion cache
+
+On software WebGL a small colour and depth target retains fixed anatomy while the camera and pose remain unchanged. All three passes use the same order at equal depths. Render static geometry first, then the heart and lungs, including when returning a pick ID. A new pose, view, cut, structure, bladder volume or digestive state invalidates the target. It is bypassed on taps, on the settled high resolution frame and on hardware WebGL.
+
+Run `python tools/atlas/check_home_section.py --chromium /usr/bin/chromium` with Playwright. The offline check compares every output byte from 48 pairs of frames across six views, two cuts and four phases. It requests the full path through a tap that leaves the selection untouched. It also checks that the image actually changes during the cycle. For the integrated view the recurring organ draw has 79,554 triangles out of 323,503. This count excludes the room, character and projection pass.
+
 ## Hold a breath on the actor
 
 **Overlay → Chest → One breath** uses the displayed minute. The scrubber spans `60 / breaths` seconds and `hr / breaths` beats. The red trace samples the same normalized CMR contraction curve as the surface shader. The upper trace is the fraction of the current tidal volume from `Lung.sample`. The two curves have independent vertical scales. Use the numeric readout to compare depth across efforts. The CMR trace has no ECG units.

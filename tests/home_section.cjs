@@ -37,6 +37,29 @@ assert.equal(
   layers.reduce((s, l) => s + l.indices.length / 3, 0),
   335339,
 );
+// The optional software cache may replay only the two moving kinds.
+// Account for every index once, including the alternating ventricular
+// and arterial runs within layer seven.
+let movingTriangles = 0;
+for (const layer of layers) {
+  const { vertices, indices } = layer;
+  const ranges = Q.motionRanges(layer);
+  const visited = new Uint8Array(indices.length);
+  for (const [path, runs] of ranges.entries()) {
+    for (const [first, length] of runs) {
+      assert(length > 0 && length % 3 === 0 && first % 3 === 0);
+      for (let i = first; i < first + length; i++) {
+        assert(!visited[i]);
+        visited[i] = 1;
+        const k = Math.floor(vertices[12 * indices[i] + 10] / 4096);
+        assert.equal(path, Number(k === 6 || k === 7));
+      }
+      if (path) movingTriangles += length / 3;
+    }
+  }
+  assert(visited.every(Boolean));
+}
+assert.equal(movingTriangles, 79554);
 const parts = new Set();
 for (let mode = 0; mode < Q.sets.length; mode++) {
   const inMode = Q.catalog(mode);
