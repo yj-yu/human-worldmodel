@@ -228,3 +228,60 @@ def test_repeat_matching_and_weighted_comparison():
         -1 / 3
     )
     assert r["same"]["models"]["joint"]["mae"] == pytest.approx(2 / 3)
+
+
+def test_paired_readout_changes_sign_and_excludes_same_drink_and_person():
+    from tools.evidence import prefix_within as p
+
+    rng = np.random.default_rng(62)
+    s = take(window())[0]
+    rows = [
+        replace(
+            s,
+            person=j,
+            recipe=k,
+            prefix=rng.uniform(60, 160, (2, 3)),
+            change=rng.normal(size=(2, 6)),
+        )
+        for _ in range(2)
+        for k in range(4)
+        for j in range(4)
+    ]
+    channel = p.u.Input.make(rows, 0)
+    first, second = p.u.pairs(channel.ids, channel.group)
+    _, est = p.predict(channel, first, second)
+    _, reversed_visits = p.predict(channel, second, first)
+    c = replace(channel, outcome=channel.outcome.copy())
+    c.outcome[(c.ids == 0) | (c.group == 0), :] += rng.uniform(0, 100, (14, 6))
+    _, hidden = p.predict(c, first, second)
+    for key, q in est.items():
+        np.testing.assert_allclose(reversed_visits[key], -q, atol=1e-11)
+        np.testing.assert_array_equal(hidden[key][0], q[0])
+    no_change = replace(channel, outcome=np.zeros_like(channel.outcome))
+    _, expect_zero = p.predict(no_change, first, second)
+    for values in expect_zero.values():
+        assert not values.any()
+    ids = channel.ids[first]
+    x = rng.normal(size=(len(ids), 3))
+    y = rng.normal(size=(len(ids), 6))
+    reg = p.direct(x, y, ids)
+    np.testing.assert_allclose(p.direct(-x, -y, ids), reg)
+    np.testing.assert_allclose(p.direct(x, 4 * y, ids), 4 * reg)
+    np.testing.assert_allclose(p.direct(np.zeros_like(x), y, ids), np.zeros_like(reg))
+    weights = d.fit.equal_weight(ids)
+    normal = x.T @ (weights[:, None] * (25 * x @ reg - y)) + 0.01 * 25 * reg
+    np.testing.assert_allclose(normal, 0.0, atol=1e-12)
+
+
+def test_pair_identity_separates_mean_and_contrast():
+    from tools.evidence import prefix_within as p
+
+    x = np.array([-20.0, 4.0, 18.0])
+    same = p.decompose(x, x)
+    np.testing.assert_allclose(same["mean"], x * x)
+    assert not same["quarter_difference"].any()
+    opposite = p.decompose(-x, x)
+    assert not opposite["mean"].any()
+    np.testing.assert_allclose(opposite["individual"], opposite["quarter_difference"])
+    a = p.decompose(x, 1 - x)
+    np.testing.assert_allclose(a["individual"], a["mean"] + a["quarter_difference"])
