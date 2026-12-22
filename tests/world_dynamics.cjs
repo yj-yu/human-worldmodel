@@ -2592,3 +2592,30 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
     if (t === 80) eq(+record.void_glucose_mg, (+record.void_ml * +record.void_glucose_mg_dl) / 100);
   }
 }
+
+// Changing one drink coefficient must not change the body defaults.
+{
+  const drink = (amount, at = 0, drinkRate = 4) => e('meal', at, { amount, duration: 2, drinkRate });
+  const run = { person: { mass: 63.58 }, start: 480, n: 180, events: [drink(10)] };
+  const before = D.metabolism(run);
+  const first = D.liquidTransport(run, 0.078, 0.06);
+  const second = D.liquidTransport(run, 0.06, 0.078);
+  assert.ok(Math.abs(first.mass.stomach[15] - second.mass.stomach[15]) > 0.9);
+  for (let m = 0; m <= run.n; m++) {
+    for (const key of ['glucose', 'insulin']) {
+      eq(first.data[key][m], before.data[key][m]);
+      eq(first.data[key][m], second.data[key][m], 1e-10);
+    }
+    for (const key of Object.keys(before.mass)) eq(first.mass[key][m], before.mass[key][m]);
+    eq(first.mass.systemicRate[m], second.mass.systemicRate[m], 1e-10);
+  }
+  assert.deepEqual(D.metabolism(run), before);
+  for (const bad of [null, false, 0, '0.05', NaN, 0.01499, 0.10001, Infinity]) {
+    assert.throws(() => D.liquidTransport(run, bad, 0.05), /coefficient/);
+    assert.throws(() => D.liquidTransport(run, 0.05, bad), /coefficient/);
+  }
+  for (const events of [[], [e('meal')], [drink(10), e('walk', 10)], [drink(10), drink(10, 3, 2.5)]]) {
+    assert.throws(() => D.liquidTransport({ ...run, events }, 0.06, 0.05), /drink/);
+  }
+  assert.throws(() => D.liquidTransport({ ...run, person: { renal: D.kidney() } }, 0.04, 0.06), /renal/);
+}

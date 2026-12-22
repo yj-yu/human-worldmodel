@@ -605,7 +605,10 @@
   // A step in the intestinal coefficient changes the right derivative at
   // its boundary. RK4 uses the coefficient of the *interval*, including
   // its rightmost stage. A probe must never change an earlier increment.
-  const uptakeAt = (t, change) => (change && t >= change.at ? uptakeRate * change.factor : uptakeRate);
+  const uptakeAt = (t, change) => {
+    if (change?.intestinal != null) return change.intestinal;
+    return change && t >= change.at ? uptakeRate * change.factor : uptakeRate;
+  };
   // The shared glucose solver uses state [G, X, I, (solid, liquid, gut)*].
   // In reference mode the combined tract, Gaussian feed and time-dependent GI
   // reproduce simulation/physiology_ode.py. For interactive scenarios each meal
@@ -670,7 +673,7 @@
       // All explicitly liquid loads enter the fast pool. Their unconstrained
       // 0.078/min outflows compete for one normalized delivery capacity.
       // Identical drinks split across adjacent intervals keep the same cap.
-      const liquidK = 0.06 * (0.7 + 0.6) * absorption;
+      const liquidK = change?.gastric ?? 0.06 * (0.7 + 0.6) * absorption;
       let demand = 0;
       for (const { j, limit } of drinks) demand += (liquidK * s[j]) / limit;
       const drinkK = liquidK / Math.max(1, demand);
@@ -1528,6 +1531,22 @@
     if (!Number.isFinite(factor) || factor < 0.5 || factor > 1.5) throw new RangeError('factor');
     return auditMetabolism(run, { uptakeChange: { at, factor } });
   }
+  // Isolated liquid research model. Exchange the two serial coefficients
+  // without changing the cap, profile or downstream response. Do not let
+  // this parameterization leak into the regular meal and insulin controls.
+  function liquidTransport(run, gastric, intestinal) {
+    if (![gastric, intestinal].every((r) => Number.isFinite(r) && r >= 0.015 && r <= 0.1))
+      throw new RangeError('coefficient');
+    if (run?.person?.renal !== undefined) throw new RangeError('renal');
+    const events = run?.events;
+    if (
+      !Array.isArray(events) ||
+      !events.length ||
+      !events.every((e) => e?.kind === 'meal' && e.drinkRate != null && e.drinkRate === events[0].drinkRate)
+    )
+      throw new RangeError('drink');
+    return auditMetabolism(run, { uptakeChange: { gastric, intestinal } });
+  }
   function auditMetabolism({ person, events, n, start }, variation) {
     const [subject, list] = planInputs(person, events, n, start);
     const rows = tractRows(
@@ -1757,6 +1776,7 @@
     metabolism,
     uptakeRate,
     uptakeExperiment,
+    liquidTransport,
     glucoseTerms,
     insulinTerms,
     systemicFraction,
