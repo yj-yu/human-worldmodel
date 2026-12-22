@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="716" viewBox="0 0 1100 716" role="img" aria-labelledby="title desc">
+<title id="title">When does pulse change?</title>
+<desc id="desc">The recurrent model predicts pulse shape better with recorded activity timing than with reversed timing. A linear model predicts shape even better. The recurrent model with recorded timing has the lowest mean absolute error at both sites.</desc>
+<rect width="1100" height="716" fill="#f7fafc"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="36.00" y="46.00" fill="#142f42" font-size="30" font-weight="700" text-anchor="start">When does pulse change?</text>
+<text x="36.00" y="78.00" fill="#435f71" font-size="17" font-weight="400" text-anchor="start">One-hour predictions • 12 five-minute bins • errors in beats per minute • smaller is better</text>
+<text x="236.00" y="128.00" fill="#142f42" font-size="20" font-weight="700" text-anchor="start">Curve shape</text>
+<text x="662.00" y="128.00" fill="#142f42" font-size="20" font-weight="700" text-anchor="start">Pulse values</text>
+<text x="236.00" y="151.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">RMSE after removing each curve’s mean</text>
+<text x="662.00" y="151.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">Mean absolute error</text>
+<text x="36.00" y="188.00" fill="#142f42" font-size="17" font-weight="700" text-anchor="start">Brno</text>
+<text x="36.00" y="208.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="start">56 people</text>
+<text x="236.00" y="188.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<line x1="236.00" x2="236.00" y1="198.00" y2="388.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="306.00" y="188.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">5</text>
+<line x1="306.00" x2="306.00" y1="198.00" y2="388.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="376.00" y="188.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">10</text>
+<line x1="376.00" x2="376.00" y1="198.00" y2="388.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="446.00" y="188.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">15</text>
+<line x1="446.00" x2="446.00" y1="198.00" y2="388.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="516.00" y="188.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">20</text>
+<line x1="516.00" x2="516.00" y1="198.00" y2="388.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="586.00" y="188.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">25</text>
+<line x1="586.00" x2="586.00" y1="198.00" y2="388.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="36.00" y="228.00" fill="#00796e" font-size="15" font-weight="700" text-anchor="start">Recurrent · timed</text>
+<line x1="236.00" x2="475.61" y1="223.00" y2="223.00" stroke="#00796e" stroke-width="4"/>
+<circle cx="475.61" cy="223.00" r="4" fill="#fff" stroke="#00796e" stroke-width="2"/>
+<text x="487.61" y="228.00" fill="#00796e" font-size="15" font-weight="700" text-anchor="start">17.12</text>
+<text x="36.00" y="258.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">Reversed</text>
+<line x1="236.00" x2="546.37" y1="253.00" y2="253.00" stroke="#435f71" stroke-width="2"/>
+<circle cx="546.37" cy="253.00" r="4" fill="#fff" stroke="#435f71" stroke-width="2"/>
+<text x="558.37" y="258.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">22.17</text>
+<text x="36.00" y="288.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">Evenly spread</text>
+<line x1="236.00" x2="510.10" y1="283.00" y2="283.00" stroke="#435f71" stroke-width="2"/>
+<circle cx="510.10" cy="283.00" r="4" fill="#fff" stroke="#435f71" stroke-width="2"/>
+<text x="522.10" y="288.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">19.58</text>
+<text x="36.00" y="318.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">Activity off</text>
+<line x1="236.00" x2="521.22" y1="313.00" y2="313.00" stroke="#435f71" stroke-width="2"/>
+<circle cx="521.22" cy="313.00" r="4" fill="#fff" stroke="#435f71" stroke-width="2"/>
+<text x="533.22" y="318.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">20.37</text>
+<text x="36.00" y="348.00" fill="#b64a22" font-size="15" font-weight="700" text-anchor="start">Linear · timed</text>
+<line x1="236.00" x2="434.39" y1="343.00" y2="343.00" stroke="#b64a22" stroke-width="4"/>
+<circle cx="434.39" cy="343.00" r="5" fill="#b64a22" stroke="#b64a22" stroke-width="2"/>
+<text x="446.39" y="348.00" fill="#b64a22" font-size="15" font-weight="700" text-anchor="start">14.17</text>
+<text x="36.00" y="378.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">Last pulse</text>
+<line x1="236.00" x2="528.17" y1="373.00" y2="373.00" stroke="#435f71" stroke-width="2"/>
+<circle cx="528.17" cy="373.00" r="4" fill="#fff" stroke="#435f71" stroke-width="2"/>
+<text x="540.17" y="378.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">20.87</text>
+<text x="662.00" y="188.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<line x1="662.00" x2="662.00" y1="198.00" y2="388.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="732.00" y="188.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">5</text>
+<line x1="732.00" x2="732.00" y1="198.00" y2="388.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="802.00" y="188.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">10</text>
+<line x1="802.00" x2="802.00" y1="198.00" y2="388.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="872.00" y="188.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">15</text>
+<line x1="872.00" x2="872.00" y1="198.00" y2="388.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="942.00" y="188.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">20</text>
+<line x1="942.00" x2="942.00" y1="198.00" y2="388.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="1012.00" y="188.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">25</text>
+<line x1="1012.00" x2="1012.00" y1="198.00" y2="388.00" stroke="#d8e3ea" stroke-width="1"/>
+<line x1="662.00" x2="939.84" y1="223.00" y2="223.00" stroke="#00796e" stroke-width="4"/>
+<circle cx="939.84" cy="223.00" r="5" fill="#00796e" stroke="#00796e" stroke-width="2"/>
+<text x="951.84" y="228.00" fill="#00796e" font-size="15" font-weight="700" text-anchor="start">19.85</text>
+<line x1="662.00" x2="968.47" y1="253.00" y2="253.00" stroke="#435f71" stroke-width="2"/>
+<circle cx="968.47" cy="253.00" r="4" fill="#fff" stroke="#435f71" stroke-width="2"/>
+<text x="980.47" y="258.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">21.89</text>
+<line x1="662.00" x2="950.26" y1="283.00" y2="283.00" stroke="#435f71" stroke-width="2"/>
+<circle cx="950.26" cy="283.00" r="4" fill="#fff" stroke="#435f71" stroke-width="2"/>
+<text x="962.26" y="288.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">20.59</text>
+<line x1="662.00" x2="994.44" y1="313.00" y2="313.00" stroke="#435f71" stroke-width="2"/>
+<circle cx="994.44" cy="313.00" r="4" fill="#fff" stroke="#435f71" stroke-width="2"/>
+<text x="1006.44" y="318.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">23.75</text>
+<line x1="662.00" x2="985.67" y1="343.00" y2="343.00" stroke="#b64a22" stroke-width="4"/>
+<circle cx="985.67" cy="343.00" r="4" fill="#fff" stroke="#b64a22" stroke-width="2"/>
+<text x="997.67" y="348.00" fill="#b64a22" font-size="15" font-weight="700" text-anchor="start">23.12</text>
+<line x1="662.00" x2="997.42" y1="373.00" y2="373.00" stroke="#435f71" stroke-width="2"/>
+<circle cx="997.42" cy="373.00" r="4" fill="#fff" stroke="#435f71" stroke-width="2"/>
+<text x="1009.42" y="378.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">23.96</text>
+<text x="36.00" y="421.00" fill="#142f42" font-size="17" font-weight="700" text-anchor="start">HUPA-UCM</text>
+<text x="36.00" y="441.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="start">25 people</text>
+<text x="236.00" y="421.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<line x1="236.00" x2="236.00" y1="431.00" y2="621.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="306.00" y="421.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">5</text>
+<line x1="306.00" x2="306.00" y1="431.00" y2="621.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="376.00" y="421.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">10</text>
+<line x1="376.00" x2="376.00" y1="431.00" y2="621.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="446.00" y="421.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">15</text>
+<line x1="446.00" x2="446.00" y1="431.00" y2="621.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="516.00" y="421.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">20</text>
+<line x1="516.00" x2="516.00" y1="431.00" y2="621.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="586.00" y="421.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">25</text>
+<line x1="586.00" x2="586.00" y1="431.00" y2="621.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="36.00" y="461.00" fill="#00796e" font-size="15" font-weight="700" text-anchor="start">Recurrent · timed</text>
+<line x1="236.00" x2="396.41" y1="456.00" y2="456.00" stroke="#00796e" stroke-width="4"/>
+<circle cx="396.41" cy="456.00" r="4" fill="#fff" stroke="#00796e" stroke-width="2"/>
+<text x="408.41" y="461.00" fill="#00796e" font-size="15" font-weight="700" text-anchor="start">11.46</text>
+<text x="36.00" y="491.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">Reversed</text>
+<line x1="236.00" x2="445.71" y1="486.00" y2="486.00" stroke="#435f71" stroke-width="2"/>
+<circle cx="445.71" cy="486.00" r="4" fill="#fff" stroke="#435f71" stroke-width="2"/>
+<text x="457.71" y="491.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">14.98</text>
+<text x="36.00" y="521.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">Evenly spread</text>
+<line x1="236.00" x2="423.48" y1="516.00" y2="516.00" stroke="#435f71" stroke-width="2"/>
+<circle cx="423.48" cy="516.00" r="4" fill="#fff" stroke="#435f71" stroke-width="2"/>
+<text x="435.48" y="521.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">13.39</text>
+<text x="36.00" y="551.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">Activity off</text>
+<line x1="236.00" x2="427.87" y1="546.00" y2="546.00" stroke="#435f71" stroke-width="2"/>
+<circle cx="427.87" cy="546.00" r="4" fill="#fff" stroke="#435f71" stroke-width="2"/>
+<text x="439.87" y="551.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">13.70</text>
+<text x="36.00" y="581.00" fill="#b64a22" font-size="15" font-weight="700" text-anchor="start">Linear · timed</text>
+<line x1="236.00" x2="390.34" y1="576.00" y2="576.00" stroke="#b64a22" stroke-width="4"/>
+<circle cx="390.34" cy="576.00" r="5" fill="#b64a22" stroke="#b64a22" stroke-width="2"/>
+<text x="402.34" y="581.00" fill="#b64a22" font-size="15" font-weight="700" text-anchor="start">11.02</text>
+<text x="36.00" y="611.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">Last pulse</text>
+<line x1="236.00" x2="432.18" y1="606.00" y2="606.00" stroke="#435f71" stroke-width="2"/>
+<circle cx="432.18" cy="606.00" r="4" fill="#fff" stroke="#435f71" stroke-width="2"/>
+<text x="444.18" y="611.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">14.01</text>
+<text x="662.00" y="421.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<line x1="662.00" x2="662.00" y1="431.00" y2="621.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="732.00" y="421.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">5</text>
+<line x1="732.00" x2="732.00" y1="431.00" y2="621.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="802.00" y="421.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">10</text>
+<line x1="802.00" x2="802.00" y1="431.00" y2="621.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="872.00" y="421.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">15</text>
+<line x1="872.00" x2="872.00" y1="431.00" y2="621.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="942.00" y="421.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">20</text>
+<line x1="942.00" x2="942.00" y1="431.00" y2="621.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="1012.00" y="421.00" fill="#435f71" font-size="14" font-weight="400" text-anchor="middle">25</text>
+<line x1="1012.00" x2="1012.00" y1="431.00" y2="621.00" stroke="#d8e3ea" stroke-width="1"/>
+<line x1="662.00" x2="807.39" y1="456.00" y2="456.00" stroke="#00796e" stroke-width="4"/>
+<circle cx="807.39" cy="456.00" r="5" fill="#00796e" stroke="#00796e" stroke-width="2"/>
+<text x="819.39" y="461.00" fill="#00796e" font-size="15" font-weight="700" text-anchor="start">10.39</text>
+<line x1="662.00" x2="842.26" y1="486.00" y2="486.00" stroke="#435f71" stroke-width="2"/>
+<circle cx="842.26" cy="486.00" r="4" fill="#fff" stroke="#435f71" stroke-width="2"/>
+<text x="854.26" y="491.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">12.88</text>
+<line x1="662.00" x2="825.26" y1="516.00" y2="516.00" stroke="#435f71" stroke-width="2"/>
+<circle cx="825.26" cy="516.00" r="4" fill="#fff" stroke="#435f71" stroke-width="2"/>
+<text x="837.26" y="521.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">11.66</text>
+<line x1="662.00" x2="843.95" y1="546.00" y2="546.00" stroke="#435f71" stroke-width="2"/>
+<circle cx="843.95" cy="546.00" r="4" fill="#fff" stroke="#435f71" stroke-width="2"/>
+<text x="855.95" y="551.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">13.00</text>
+<line x1="662.00" x2="846.67" y1="576.00" y2="576.00" stroke="#b64a22" stroke-width="4"/>
+<circle cx="846.67" cy="576.00" r="4" fill="#fff" stroke="#b64a22" stroke-width="2"/>
+<text x="858.67" y="581.00" fill="#b64a22" font-size="15" font-weight="700" text-anchor="start">13.19</text>
+<line x1="662.00" x2="860.58" y1="606.00" y2="606.00" stroke="#435f71" stroke-width="2"/>
+<circle cx="860.58" cy="606.00" r="4" fill="#fff" stroke="#435f71" stroke-width="2"/>
+<text x="872.58" y="611.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">14.18</text>
+<line x1="36.00" x2="1064.00" y1="642.00" y2="642.00" stroke="#d8e3ea" stroke-width="1"/>
+<text x="36.00" y="671.00" fill="#142f42" font-size="16" font-weight="400" text-anchor="start">Same activity totals in the timed, reversed and evenly spread plans. Filled dot marks lowest error.</text>
+<text x="36.00" y="695.00" fill="#435f71" font-size="15" font-weight="400" text-anchor="start">BUT CGM (526 hours) and HUPA-UCM (1,273 hours, step proxy). Equal weight per person. Retrospective.</text>
+</g></svg>

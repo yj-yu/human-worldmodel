@@ -1,0 +1,508 @@
+{
+  "plan": "0a985e58c7d6eb81bd0c3775c732bc13368cc4f6",
+  "fits": "fb549dd87f369ee4506e3a284dbd1c254b4e589ff2510d2da9c9b562f90ca273",
+  "public": "82e99a6606633e472b635be3c662cac0d40114ed822e52abcbfa06a40fde60cf",
+  "HUPA": "45713b9d9a1cedcfb2b81ab5520b08bc06d8cee0d6c03f161ca235c0687598bf",
+  "brno": {
+    "eligibility": {
+      "candidate": 14291,
+      "clock": 14291,
+      "pulseHistory": 12425,
+      "pulseFuture": 11816,
+      "available": 11816,
+      "awake": 7513,
+      "oneAtATime": 7513,
+      "duration": 582,
+      "displaced": 526,
+      "people": 56
+    },
+    "seed": 316,
+    "armsScored": 2104,
+    "jsMaxAbsBelow": 1e-06,
+    "all": {
+      "people": 56,
+      "hours": 526,
+      "errors": {
+        "clock": {
+          "centeredMSE": 292.92330042,
+          "centeredRMSE": 17.1150022,
+          "mae": 19.84537032,
+          "rmse": 26.91381564
+        },
+        "reverse": {
+          "centeredMSE": 491.48579171,
+          "centeredRMSE": 22.16947883,
+          "mae": 21.89105324,
+          "rmse": 29.82159312
+        },
+        "spread": {
+          "centeredMSE": 383.33242495,
+          "centeredRMSE": 19.57887701,
+          "mae": 20.58968975,
+          "rmse": 28.18577659
+        },
+        "still": {
+          "centeredMSE": 415.06412866,
+          "centeredRMSE": 20.3731227,
+          "mae": 23.74604469,
+          "rmse": 32.87312235
+        },
+        "linear": {
+          "centeredMSE": 200.80381013,
+          "centeredRMSE": 14.17052611,
+          "mae": 23.1193639,
+          "rmse": 29.63219224
+        },
+        "last": {
+          "centeredMSE": 435.52331727,
+          "centeredRMSE": 20.86919541,
+          "mae": 23.95859475,
+          "rmse": 33.35845206
+        }
+      },
+      "centeredClockMinus": {
+        "reverse": {
+          "mean": -198.56249129,
+          "interval": [
+            -234.62909673,
+            -163.33016762
+          ],
+          "better": 56,
+          "tied": 0,
+          "worse": 0
+        },
+        "spread": {
+          "mean": -90.40912453,
+          "interval": [
+            -110.81381107,
+            -71.20572285
+          ],
+          "better": 54,
+          "tied": 0,
+          "worse": 2
+        },
+        "still": {
+          "mean": -122.14082824,
+          "interval": [
+            -147.29034721,
+            -98.92457387
+          ],
+          "better": 55,
+          "tied": 0,
+          "worse": 1
+        },
+        "linear": {
+          "mean": 92.11949028,
+          "interval": [
+            54.98561074,
+            132.26736207
+          ],
+          "better": 11,
+          "tied": 0,
+          "worse": 45
+        },
+        "last": {
+          "mean": -142.60001685,
+          "interval": [
+            -172.51764524,
+            -115.2062927
+          ],
+          "better": 55,
+          "tied": 0,
+          "worse": 1
+        }
+      },
+      "clockMinusReverse": {
+        "rawMSE": {
+          "mean": -164.97394398,
+          "interval": [
+            -211.46569265,
+            -123.26497262
+          ],
+          "better": 52,
+          "tied": 0,
+          "worse": 4
+        },
+        "meanErrorSquared": {
+          "mean": 33.58854731,
+          "interval": [
+            9.21851952,
+            57.67060737
+          ],
+          "better": 15,
+          "tied": 0,
+          "worse": 41
+        },
+        "rmsChange": 9.76365736
+      }
+    },
+    "quiet": {
+      "people": 55,
+      "hours": 296,
+      "errors": {
+        "clock": {
+          "centeredMSE": 337.36067069,
+          "centeredRMSE": 18.36738062,
+          "mae": 20.94390965,
+          "rmse": 28.81568223
+        },
+        "reverse": {
+          "centeredMSE": 554.97453259,
+          "centeredRMSE": 23.55789746,
+          "mae": 22.88893955,
+          "rmse": 31.42929813
+        },
+        "spread": {
+          "centeredMSE": 438.17686336,
+          "centeredRMSE": 20.93267454,
+          "mae": 21.65372279,
+          "rmse": 29.98367601
+        },
+        "still": {
+          "centeredMSE": 506.68832482,
+          "centeredRMSE": 22.50973844,
+          "mae": 26.45629398,
+          "rmse": 36.45184738
+        },
+        "linear": {
+          "centeredMSE": 193.91265175,
+          "centeredRMSE": 13.9252523,
+          "mae": 24.03943983,
+          "rmse": 30.61634607
+        },
+        "last": {
+          "centeredMSE": 492.09749178,
+          "centeredRMSE": 22.18327054,
+          "mae": 24.96340685,
+          "rmse": 35.15032698
+        }
+      },
+      "centeredClockMinus": {
+        "reverse": {
+          "mean": -217.6138619,
+          "interval": [
+            -256.10720451,
+            -180.63004435
+          ],
+          "better": 52,
+          "tied": 0,
+          "worse": 3
+        },
+        "spread": {
+          "mean": -100.81619267,
+          "interval": [
+            -121.26213566,
+            -81.27949875
+          ],
+          "better": 52,
+          "tied": 0,
+          "worse": 3
+        },
+        "still": {
+          "mean": -169.32765413,
+          "interval": [
+            -202.34121927,
+            -137.64948024
+          ],
+          "better": 52,
+          "tied": 0,
+          "worse": 3
+        },
+        "linear": {
+          "mean": 143.44801894,
+          "interval": [
+            102.3265019,
+            189.57247095
+          ],
+          "better": 6,
+          "tied": 0,
+          "worse": 49
+        },
+        "last": {
+          "mean": -154.73682109,
+          "interval": [
+            -188.36030306,
+            -123.42718802
+          ],
+          "better": 52,
+          "tied": 0,
+          "worse": 3
+        }
+      },
+      "clockMinusReverse": {
+        "rawMSE": {
+          "mean": -157.45723808,
+          "interval": [
+            -197.67857479,
+            -121.99911573
+          ],
+          "better": 48,
+          "tied": 0,
+          "worse": 7
+        },
+        "meanErrorSquared": {
+          "mean": 60.15662382,
+          "interval": [
+            34.30877239,
+            86.21756485
+          ],
+          "better": 13,
+          "tied": 0,
+          "worse": 42
+        },
+        "rmsChange": 9.2934433
+      }
+    }
+  },
+  "hupa": {
+    "eligibility": {
+      "candidate": 41461,
+      "clock": 20703,
+      "pulseHistory": 20703,
+      "pulseFuture": 19539,
+      "available": 19539,
+      "awake": 19539,
+      "oneAtATime": 19539,
+      "duration": 1421,
+      "displaced": 1273,
+      "people": 25
+    },
+    "seed": 317,
+    "armsScored": 5092,
+    "jsMaxAbsBelow": 1e-06,
+    "all": {
+      "people": 25,
+      "hours": 1273,
+      "errors": {
+        "clock": {
+          "centeredMSE": 131.27748433,
+          "centeredRMSE": 11.45763869,
+          "mae": 10.3851611,
+          "rmse": 15.00569917
+        },
+        "reverse": {
+          "centeredMSE": 224.37984834,
+          "centeredRMSE": 14.97931401,
+          "mae": 12.87574782,
+          "rmse": 17.76599913
+        },
+        "spread": {
+          "centeredMSE": 179.32180327,
+          "centeredRMSE": 13.39110911,
+          "mae": 11.66154527,
+          "rmse": 16.46413846
+        },
+        "still": {
+          "centeredMSE": 187.81761552,
+          "centeredRMSE": 13.70465671,
+          "mae": 12.99675295,
+          "rmse": 18.29579873
+        },
+        "linear": {
+          "centeredMSE": 121.52834095,
+          "centeredRMSE": 11.02398934,
+          "mae": 13.19038546,
+          "rmse": 18.64248157
+        },
+        "last": {
+          "centeredMSE": 196.35620358,
+          "centeredRMSE": 14.01271578,
+          "mae": 14.18418503,
+          "rmse": 20.55164183
+        }
+      },
+      "centeredClockMinus": {
+        "reverse": {
+          "mean": -93.102364,
+          "interval": [
+            -115.11607262,
+            -75.83606008
+          ],
+          "better": 25,
+          "tied": 0,
+          "worse": 0
+        },
+        "spread": {
+          "mean": -48.04431894,
+          "interval": [
+            -60.75530819,
+            -37.60776662
+          ],
+          "better": 25,
+          "tied": 0,
+          "worse": 0
+        },
+        "still": {
+          "mean": -56.54013118,
+          "interval": [
+            -72.60517316,
+            -43.90975444
+          ],
+          "better": 25,
+          "tied": 0,
+          "worse": 0
+        },
+        "linear": {
+          "mean": 9.74914338,
+          "interval": [
+            1.12238655,
+            20.46646868
+          ],
+          "better": 8,
+          "tied": 0,
+          "worse": 17
+        },
+        "last": {
+          "mean": -65.07871925,
+          "interval": [
+            -83.82126746,
+            -50.15300633
+          ],
+          "better": 25,
+          "tied": 0,
+          "worse": 0
+        }
+      },
+      "clockMinusReverse": {
+        "rawMSE": {
+          "mean": -90.45971773,
+          "interval": [
+            -111.18615817,
+            -73.86565738
+          ],
+          "better": 25,
+          "tied": 0,
+          "worse": 0
+        },
+        "meanErrorSquared": {
+          "mean": 2.64264627,
+          "interval": [
+            0.49966924,
+            4.9997886
+          ],
+          "better": 6,
+          "tied": 0,
+          "worse": 19
+        },
+        "rmsChange": 6.64227795
+      }
+    },
+    "quiet": {
+      "people": 25,
+      "hours": 884,
+      "errors": {
+        "clock": {
+          "centeredMSE": 134.98297039,
+          "centeredRMSE": 11.61821718,
+          "mae": 10.25117369,
+          "rmse": 14.88488849
+        },
+        "reverse": {
+          "centeredMSE": 230.71625579,
+          "centeredRMSE": 15.18934679,
+          "mae": 12.80758881,
+          "rmse": 17.76186158
+        },
+        "spread": {
+          "centeredMSE": 183.59356496,
+          "centeredRMSE": 13.54967029,
+          "mae": 11.54560609,
+          "rmse": 16.39887645
+        },
+        "still": {
+          "centeredMSE": 194.32762184,
+          "centeredRMSE": 13.94014425,
+          "mae": 13.09848927,
+          "rmse": 18.61471381
+        },
+        "linear": {
+          "centeredMSE": 123.15453857,
+          "centeredRMSE": 11.09750146,
+          "mae": 12.61541221,
+          "rmse": 17.70263256
+        },
+        "last": {
+          "centeredMSE": 199.10861407,
+          "centeredRMSE": 14.11058518,
+          "mae": 13.62774865,
+          "rmse": 19.73163133
+        }
+      },
+      "centeredClockMinus": {
+        "reverse": {
+          "mean": -95.7332854,
+          "interval": [
+            -118.01273858,
+            -77.58710273
+          ],
+          "better": 25,
+          "tied": 0,
+          "worse": 0
+        },
+        "spread": {
+          "mean": -48.61059457,
+          "interval": [
+            -61.36914311,
+            -37.75138761
+          ],
+          "better": 25,
+          "tied": 0,
+          "worse": 0
+        },
+        "still": {
+          "mean": -59.34465145,
+          "interval": [
+            -75.46999677,
+            -46.27472261
+          ],
+          "better": 25,
+          "tied": 0,
+          "worse": 0
+        },
+        "linear": {
+          "mean": 11.82843181,
+          "interval": [
+            3.2525359,
+            22.22039364
+          ],
+          "better": 4,
+          "tied": 0,
+          "worse": 21
+        },
+        "last": {
+          "mean": -64.12564368,
+          "interval": [
+            -83.42826145,
+            -48.65587872
+          ],
+          "better": 25,
+          "tied": 0,
+          "worse": 0
+        }
+      },
+      "clockMinusReverse": {
+        "rawMSE": {
+          "mean": -93.92382128,
+          "interval": [
+            -115.16090007,
+            -76.26983288
+          ],
+          "better": 25,
+          "tied": 0,
+          "worse": 0
+        },
+        "meanErrorSquared": {
+          "mean": 1.80946413,
+          "interval": [
+            -0.46414968,
+            4.26467894
+          ],
+          "better": 8,
+          "tied": 0,
+          "worse": 17
+        },
+        "rmsChange": 6.47657252
+      }
+    }
+  }
+}
