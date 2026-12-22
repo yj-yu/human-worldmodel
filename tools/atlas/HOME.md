@@ -97,6 +97,15 @@ The baker traces from the vanity, sink, hob, table, bedroom and living room. Ray
 
 The shader corrects the reflected direction against the room bounds and chooses a mip level by roughness. It recombines the three fields with the current sky, clock and switch. This approximates static reflections. The tap additionally tests the live hand capsules. Only the planar mirrors and windows render the moving room directly. The glossy atlas has its own texture unit 12, separate from window targets 8–11. On software WebGL, movement uses a simple highlight until the camera settles.
 
+## Following the face
+
+Press `B` to frame the face. The same player pose drives both the camera and the character. The camera aims at a point beneath the eyes in the moving torso frame and searches along nearby directions for a clear view. In bed it looks down at the pillow. Its orbit, zoom and framing offsets are local to the viewer. Neither reaching nor the elapsed time of the visit depends on the camera.
+
+- The actor transforms a shared point on the meal, cup, hands or window pull into head coordinates. Each eye has its own origin. The iris offset on an 11.8 mm radius is limited near the nose and stored in two vertex colour bytes at 1/16 mm resolution. The third byte selects the side. The iris chart keeps its scale during a blink or a downward glance.
+- The skin shader uses the original head coordinates in millimetres. Facial shading and the hair parting turn with the head. The eyelids use a finite set of poses. Small changes of gaze use the same playback clock as blinks. They are artistic choices and reveal no body measurements.
+- The table grip turns the cake as the hand approaches the mouth. When the curved cut passes the pinch, wrist and fingertips retreat together in the plane of the coating. The remaining mass follows the unmodified plate timeline. The arm still reaches its wrist target.
+- Run `node tests/home_face.cjs` for a CPU check of visibility in three viewports, binocular convergence, eyelid motion and replay. It samples 241 poses over three bites, transforms the hand and cake vertices into the head frame and estimates clearance from the facial rings. The separate lips can contact the food. This finite check does not bound collisions for all poses or treat the skin as deformable.
+
 ## Holding a meal
 
 The hand turns in the local frame of the object. Each finger follows a curved centreline and carries its nail bed with it. Parallel transport keeps the rings from flipping at the knuckles. The grip on solid foods estimates a convex envelope from 546 supporting planes of the rendered mesh. It adjusts the joint centres first, then the surface of the pads. The spoon, tapered cup, open coffee handle and tray need separate grips. In the direct view the tray hides the lower fingers. They remain in the mesh used for reflections, shadows and the external view.

@@ -538,7 +538,8 @@ def test_home_file_rejects_unknown_fields_collisions_false_clocks_and_measuremen
 
 
 @pytest.mark.parametrize(
-    "script", ["home_serving.cjs", "home_grasp.cjs", "home_section.cjs"]
+    "script",
+    ["home_serving.cjs", "home_grasp.cjs", "home_section.cjs", "home_face.cjs"],
 )
 def test_home_geometry_and_playback_clock(script):
     if not shutil.which("node"):

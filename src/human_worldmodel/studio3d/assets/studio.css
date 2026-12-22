@@ -52087,6 +52087,38 @@ html[lang='ko'] .inspect-actions button {
 .hm-cat-exercise { background: #ff947a; }
 .hm-cat-other { background: #8999ac; }
 
+/* Face tracking is independent of the route, clock and player view. */
+#hm-root[data-flat='true'] #hm-portrait,
+#hm-root[data-portrait='true'] :is(#hm-guide, .hm-mini) {
+  display: none;
+}
+#hm-root .hm-tools #hm-portrait {
+  color: #ffcea6;
+}
+#hm-root .hm-tools #hm-portrait[aria-pressed='true'] {
+  color: #342015;
+  background: #ffcea6;
+}
+#hm-root[data-portrait='true'] #hm-surface {
+  cursor: grab;
+}
+#hm-root[data-portrait='true'] #hm-surface:active {
+  cursor: grabbing;
+}
+@media (max-width: 1220px), (max-height: 530px) {
+  #hm-portrait span {
+    display: none;
+  }
+}
+@media (max-width: 796px) {
+  /* During a visit the disabled idle timer gives up its space. */
+  #hm-root:has(#hm-inspect:not([hidden])) #hm-flow,
+  #hm-root:not([data-portrait='true']):has(#hm-inspect[hidden]) #hm-portrait,
+  #hm-root[data-portrait='true'] .hm-tools [data-hm='undo'] {
+    display: none;
+  }
+}
+
 /* Apartment anatomy overlay */
 #hm-root:is([data-flat='true'], [data-section-error='true']) :is(#hm-section-from, #hm-section-start),
 #hm-root[data-section='true'] :is(#hm-guide, .hm-mini) {

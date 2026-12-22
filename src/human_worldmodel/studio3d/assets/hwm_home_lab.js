@@ -1467,6 +1467,10 @@
           if (k === 'bite-next' || k === 'bite-prev') return scene.bite(k === 'bite-next' ? 1 : -1);
           if (k === 'freeze') return scene.pause();
           if (k === 'inspect') return scene.inspect();
+          if (k === 'portrait') {
+            if (!sheet.hidden) close();
+            return scene.showFace();
+          }
           if (k === 'until') return cut?.();
           if (k === 'view' || k === 'camera') return scene.toggle(k === 'camera');
           if (busyNow()) return;

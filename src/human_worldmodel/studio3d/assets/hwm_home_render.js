@@ -610,8 +610,10 @@
       const key = [
         ...base,
         !!scene.section,
+        scene.detail,
         scene.coarse,
         scene.motion?.lid,
+        scene.motion?.look,
         scene.reach?.level,
         scene.reach?.opening,
         scene.motion?.volume,
@@ -682,7 +684,7 @@
       // finished room intact while the independent organ canvas animates.
       // Visible mirrors, the blanket and third-person views do follow it.
       const visible = !scene.cabinet && (plan || view.body || pane || scene.action?.kind === 'asleep');
-      const animateBody = visible && !(software && scene.resting && !scene.section);
+      const animateBody = visible && !(software && scene.resting && !scene.section && !scene.portrait);
       if (animateBody && scene.motion?.playing) moving = true;
       const factor = Math.min(
         root.devicePixelRatio || 1,
@@ -724,6 +726,7 @@
         ...p,
         scene.heading,
         animateBody ? scene.motion?.lid : 0,
+        animateBody ? scene.motion?.look : 0,
         animateBody ? scene.motion?.volume : 0,
         scene.phase,
         scene.walking,
@@ -757,6 +760,7 @@
       const full = {
         ...scene,
         coarse: software && moving,
+        detail: !!view.detail,
         plan: true,
         heading: plan || scene.follow || scene.walking || scene.pivot ? scene.heading : scene.yaw,
       };

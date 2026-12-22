@@ -317,16 +317,21 @@
     const transfer = j + 1 === n ? ease(end, 0.94, t) : 0;
     const next = spot(Math.max(0, stock - 1));
     const pickup = spot(stock).map((x, i) => x + transfer * (next[i] - x));
-    const tilt = 0.24 * Math.sin(pi * reach) + 0.045 * reach;
+    const tilt = 0.24 * Math.sin(pi * reach) + 0.045 * reach - 0.36 * ease(0.43, 1, reach);
     const cut = section(fraction);
     const { u, hi } = cut.contact;
     const [x, y, z] = point(u, 0, hi, 0.976);
     // Turn the far corner of the snack between the fingers as the
     // elbow comes forward. Rotate the grip and lip target together.
-    const turn = 0.8 * ease(0.15, 0.96, reach),
-      roll = -0.488 * ease(0.16, 0.9, reach);
+    const turn = 0.776 * ease(0.15, 0.96, reach),
+      roll = -0.52 * ease(0.16, 0.9, reach);
     const axes = S.HomeMesh.basis(turn, roll, tilt);
     const tip = S.HomeMesh.apply([x, y, z], axes);
+    // At the last bite the cut recedes past the pinch. Keep feeding
+    // the cut to the lips, but let the fingers release at the edge of
+    // the cheek. Translate along the cake's w axis so neither pad is
+    // pushed into the coating. Withdraw the wrist by the same amount.
+    const release = orient(0, 0, Math.min(0, hi * radius * 0.976 + 0.008) * ease(0.57, 0.942, reach));
     // Open an empty hand before approaching the next piece.
     const lift = ease(0, 0.23, reach) * (j + 1 === n ? 1 - ease(0.64, 0.8, t) : 1);
     return {
@@ -344,7 +349,8 @@
       tip,
       cut,
       lift,
-      wrist: wristAt(lift),
+      release,
+      wrist: S.HomeMesh.add(wristAt(lift), release),
     };
   }
   function setting(m, d, shades) {
@@ -412,11 +418,13 @@
     }
     return pinchPoses[k];
   }
-  function hand(m, { lift }) {
+  function hand(m, { lift, release = [0, 0, 0] }) {
     const f = lift * steps,
       i = Math.floor(f);
-    if (i === f) m.instance(pinchFrame(i));
-    else m.blend(pinchFrame(i), pinchFrame(i + 1), f - i);
+    m.group(...release, 0, () => {
+      if (i === f) m.instance(pinchFrame(i));
+      else m.blend(pinchFrame(i), pinchFrame(i + 1), f - i);
+    });
   }
   function pinchGrip(m, lift) {
     const wrist = wristAt(lift);

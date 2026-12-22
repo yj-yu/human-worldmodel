@@ -10,13 +10,13 @@
   const cache = new Map();
   const toWorld = (v) => v.map((x) => x * 0.001);
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  function stamp(target, key, fn) {
+  function stamp(target, key, fn, distant = false) {
     if (!cache.has(key)) {
       const m = S.HomeMesh.create();
       fn(m);
       cache.set(key, m.patches);
     }
-    target.instance(cache.get(key));
+    target.instance(cache.get(key), false, distant);
   }
   // Interpolate a centreline and its radii with matched endpoint tangents.
   function sample(points, t) {
@@ -801,11 +801,11 @@
   // Horizontal rings from chin to crown. More sampling near the eyes, nose
   // and lips gives one continuous skin surface even in profile.
   const skull = [
-    [-120, 1, 72, -70],
-    [-117, 22, 86, -39],
-    [-105, 40, 94, -1],
-    [-92, 54, 92, 22],
-    [-79, 62, 90, 43],
+    [-118, 1, 65, -63],
+    [-114, 24, 80, -34],
+    [-104, 42, 86, 9],
+    [-92, 57, 88, 39],
+    [-79, 65, 90, 52],
     [-69, 67, 94, 58],
     [-59, 71, 96, 67],
     [-47, 74, 94, 76],
@@ -834,18 +834,43 @@
     }
     return sample(skull, (lo + hi) * 0.5);
   }
-  function features(x, y) {
-    x = Math.abs(x);
-    const bridge = 12 * g(x / 8.9) * g((y + 15) / 26);
-    const tip = 17.4 * g(x / 10.3) * g((y + 28) / 10);
-    const wing = 9 * g((x - 11) / 5.5) * g((y + 33) / 6.3);
-    const philtrum = 1.7 * g((x - 4) / 3) * g((y + 47) / 9);
-    const cheek = 5.8 * g((x - 43) / 22) * g((y + 27) / 16);
-    const socket = 8.4 * g((x - 31) / 17) * g((y + 5) / 10);
-    const brow = 4 * g((x - 31) / 23) * g((y - 11) / 8.8);
-    const chin = 3 * g(x / 22) * g((y + 95) / 12);
-    const jaw = 3.7 * g((x - 37) / 16) * g((y + 58) / 18);
-    return bridge + tip + wing + philtrum + cheek - socket + brow + chin - jaw;
+  // Surface relief in millimetres. Broad planes of the cheek and orbit
+  // run under the smaller folds of the lids, alae and corners of the lips.
+  function features(signed, y) {
+    const x = Math.abs(signed);
+    const offset = 0.45 * Math.sin(0.063 * signed);
+    const bridge = 12.4 * g(x / 9.15) * g((y + 12) / 27.3);
+    const tip = 14.5 * g(x / 11.6) * g((y + 29.8) / 10.3);
+    const wing = 8.7 * g((x - 12.1) / 5.25) * g((y + 33.2) / 6.55);
+    const crease = 2.1 * g((x - 18) / 3.1) * g((y + 35) / 6.9);
+    const septum = 3.8 * g(x / 4.3) * g((y + 37) / 4.8);
+    const philtrum = 1.65 * g((x - 4.2) / 3.2) * g((y + 47) / 8.8);
+    const cheek = 6.35 * g((x - 43) / 23) * g((y + 28 + offset) / 16.8);
+    const socket = 7.9 * g((x - 31) / 18.8) * g((y + 4.4 - offset) / 11.8);
+    const brow = 4.9 * g((x - 27) / 24) * g((y - 9.2 - offset) / 8.6);
+    const orbital = 1.6 * g((x - 33) / 16) * g((y + 15 + offset) / 4.4);
+    const chin = 4.15 * g(x / 24) * g((y + 96) / 12);
+    const jaw = 3.15 * g((x - 38) / 20) * g((y + 59) / 19);
+    const smile = 1.2 * g((x - 24 - 0.34 * (-y - 52)) / 5.7) * g((y + 54) / 17);
+    const lip = 2.1 * g((x - 7) / 17) * g((y + 56) / 12);
+    const chinFold = 1.56 * g(x / 17) * g((y + 76) / 5.5);
+    return (
+      bridge +
+      tip +
+      wing +
+      septum -
+      crease +
+      philtrum +
+      cheek -
+      socket +
+      brow +
+      orbital +
+      chin -
+      jaw -
+      smile +
+      lip -
+      chinFold
+    );
   }
   function faceZ([y, , f, b], x, c) {
     const mid = 0.5 * (b - f);
@@ -858,11 +883,12 @@
   }
   function face(m) {
     const rows = skull.length - 1;
-    const profile = Array.from({ length: rows * 2 + 1 }, (_, j) => sample(skull, j / (rows * 2)));
+    const detail = 3;
+    const profile = Array.from({ length: rows * detail + 1 }, (_, j) => sample(skull, j / (rows * detail)));
     surface(
       m,
-      76,
-      rows * 2,
+      104,
+      rows * detail,
       skin,
       S.HomeMesh.Mat.face,
       (u, v, i, j) => {
@@ -892,73 +918,125 @@
       -k,
     );
   }
-  function eye(m, k, close) {
+  // The eyelid wraps the globe. A blink moves the upper margin farther
+  // than the lower one. Keep the iris chart tied to the open eye.
+  function eye(m, k, close, down) {
     const asleep = close === 1;
     const T = S.HomeMesh.Mat;
-    const shape = (u) => Math.pow(Math.max(0.0006, Math.sin(u * tau * 0.5)), 0.75);
+    const shape = (u) => Math.pow(Math.max(0.001, Math.sin(u * Math.PI)), 0.73);
     const lid = (u, v) => {
       const arch = shape(u);
-      const y = -7.6 + u * 2.6 + arch * ((1 - close) * (v * 9.6 - 4.2) - close * 1.55);
-      return [16.5 + 29.25 * u, y, 1.15 + arch * (3.55 + 2.22 * v * (1 - v) * 4 * (1 - close))];
+      const y =
+        -7.5 +
+        u * 1.65 +
+        0.26 * k +
+        arch * ((1 - close) * (v * 9.6 - 4.2 - down * (1.27 + 3.1 * v)) - close * 1.55 + 0.69 * (0.43 - u));
+      const surface = 1.22 + arch * (4.13 + 1.94 * v * (1 - v) * 4 * (1 - close));
+      return [16.7 + 29.25 * u, y, surface];
     };
     if (!asleep) {
-      ribbon(m, k, 18, 6, 0xffeee0, lid, T.iris);
-      // A lid masks the iris. Keep its texture at the original scale.
-      if (close) m.patches.at(-1).eyelid = close;
+      ribbon(m, k, 27, 9, 0x808080, lid, T.iris);
+      const globe = m.patches.at(-1);
+      globe.eye = k;
+      if (close || down) {
+        // Keep the iris diameter constant as the upper lid follows a
+        // downward glance. The lower margin moves a smaller distance.
+        globe.margin = [
+          (2.65 * close - 1.27 * down * (1 - close)) / 9.6,
+          (1 - close) * (1 - (3.1 * down) / 9.6),
+        ];
+      }
     }
-    // Curved upper lash line and the roll above it. The eyes close when asleep.
-    ribbon(m, k, 22, 3, 0x4a251d, (u, v) => {
-      const [x, y, d] = lid(u, 1);
-      return [x, y + (v - 0.35) * (0.25 + 1.48 * shape(u)), d + 1.2];
-    });
-    ribbon(m, k, 22, 5, 0xc5825d, (u, v) => {
+    // Roll the upper lid over the top of the globe and into the brow.
+    ribbon(m, k, 28, 7, 0xc5815e, (u, v) => {
       const [x, y, d] = lid(u, 1);
       return [
         x,
-        y + 0.56 + v * (2.75 + (4 + 3 * close) * shape(u)),
-        d * (1 - v) + 0.7 + 1.5 * shape(u) * Math.sin(v * Math.PI),
+        y + v * (3.4 + (4.75 + 3.55 * close + 3.36 * down * (1 - close)) * shape(u)),
+        d * (1 - v) + 0.42 + 1.63 * shape(u) * Math.sin(v * Math.PI),
       ];
     });
-    if (!asleep)
-      ribbon(m, k, 22, 4, 0xc9855f, (u, v) => {
+    m.patches.at(-1).region = 4;
+    if (!asleep) {
+      ribbon(m, k, 28, 5, 0xc88664, (u, v) => {
         const [x, y, d] = lid(u, 0);
-        return [x, y - (1 - v) * (2.05 + 2 * shape(u)), 0.45 + d * v];
+        return [x, y - (1 - v) * (2.8 + 2.45 * shape(u)), 0.32 + d * v + 0.42 * Math.sin(v * Math.PI)];
       });
-    ribbon(m, k, 22, 4, 0x39251e, (u, v) => {
-      const x = 14.2 + 41 * u;
-      const s = 0.16 + 0.84 * Math.pow(shape(u), 0.61);
+      m.patches.at(-1).region = 5;
+      // The moist line just inside the lower eyelid.
+      ribbon(m, k, 24, 2, 0xd2947d, (u, v) => {
+        const [x, y, d] = lid(u, 0);
+        return [x, y + (v - 0.33) * (0.18 + 0.54 * shape(u)), d + 0.55];
+      });
+      // Lacrimal caruncle, confined to the medial canthus.
+      ribbon(m, k, 8, 3, 0xc58172, (u, v) => {
+        const [x, y, d] = lid(0.014 + 0.081 * u, 0.15 + 0.64 * v);
+        return [x, y, d + 0.53];
+      });
+    }
+    ribbon(m, k, 30, 3, 0x4e3026, (u, v) => {
+      const [x, y, d] = lid(u, 1);
+      return [x, y + (v - 0.32) * (0.23 + (0.58 + 1.1 * u) * shape(u)), d + 1.18];
+    });
+    // Irregular outer hairs taper into the lash line.
+    for (let i = 0; i < 12; i++) {
+      const a = 0.31 + 0.053 * i;
+      ribbon(m, k, 2, 3, 0x563228, (u, v) => {
+        const [x, y, d] = lid(a, 1);
+        return [
+          x + v * (0.61 + 1.13 * a) + (0.43 - 0.39 * v) * (u - 0.5),
+          y + 0.39 + (0.81 + 0.58 * Math.sin(i * 2.39)) * v,
+          d + 1.02 + v * (1.8 + 0.55 * Math.cos(i * 3.73)),
+        ];
+      });
+    }
+    ribbon(m, k, 33, 7, 0x604132, (u, v) => {
+      const x = 13.7 + 42.9 * u;
+      const s = 0.1 + 0.9 * Math.pow(shape(u), 0.61);
       return [
         x,
-        8.7 + 4.85 * Math.sin(2.9 * u) - 0.6 * u + (v - 0.5) * s * (9 - 6 * u),
-        2.5 + 1.4 * s * Math.sin(v * Math.PI),
+        9.63 + 3.95 * Math.sin(3.56 * u) - 1.15 * u + k * 0.55 + (v - 0.5) * s * (9.64 - 5.11 * u),
+        0.72 + 0.43 * s * Math.sin(v * Math.PI),
       ];
     });
+    m.patches.at(-1).region = 1;
   }
   function mouth(m, parted) {
     const lip = (u) => {
       const a = 2 * u - 1,
         env = 1 - a * a;
-      return [a * 24, -61 + 2.1 * a * a - 0.86 * g(a / 0.24), env];
+      return [25.3 * a, -60.6 + 1.13 * a * a - 0.71 * g(a / 0.22) - 0.42 * Math.sin(4.9 * a + 0.6), env];
     };
-    for (const k of [-1, 1])
-      ribbon(m, 1, 30, 6, k < 0 ? 0xc56e5a : 0xa95a48, (u, v) => {
+    for (const k of [-1, 1]) {
+      ribbon(m, 1, 40, 8, k < 0 ? 0xc67a65 : 0xb56858, (u, v) => {
         const [x, y, e] = lip(u);
-        const height = k < 0 ? 6.6 : 4.3 + 1.66 * g((Math.abs(x) - 5) / 3.5);
+        const height = k < 0 ? 6.94 : 4.64 + 1.83 * g((Math.abs(x) - 5.21) / 3.48);
         const t = k < 0 ? 1 - v : v;
         return [
           x,
-          y + k * e * (t * height + parted * 5.5),
-          1 + e * ((1 - t) * 4.1 + 2.95 * Math.sin(t * Math.PI)) - 0.4 * t,
+          y + k * e * (t * height + parted * (k < 0 ? 7.9 : 3.25)),
+          0.61 + e * ((1 - t) * 3.22 + (k < 0 ? 2.88 : 2.37) * Math.sin(t * Math.PI)) - 0.38 * t,
         ];
       });
-    ribbon(m, 1, 30, 5, parted ? 0x491c16 : 0x753727, (u, v) => {
+      m.patches.at(-1).region = k < 0 ? 2 : 3;
+    }
+    ribbon(m, 1, 40, 6, parted ? 0x4b211b : 0x663529, (u, v) => {
       const [x, y, e] = lip(u);
-      return [x, y + (1.17 + 11 * parted) * (v - 0.52) * Math.max(0.002, e), 1.35 + (4 - 1.8 * parted) * e];
+      return [
+        x,
+        y + ((1.03 + 11.77 * parted) * (v - 0.5) - 2.35 * parted) * Math.max(0.001, e),
+        0.99 + (3.2 - 2.6 * parted) * e,
+      ];
     });
+    // The nostril darkens into the ala and the columella.
     for (const k of [-1, 1])
-      ribbon(m, k, 12, 4, 0x703726, (u, v) => {
+      ribbon(m, k, 20, 5, 0x602f24, (u, v) => {
         const a = 2 * u - 1;
-        return [8.8 + 3.85 * a, -36.6 + 0.54 * a + (v - 0.5) * 2.45 * Math.max(0.002, 1 - a * a), 1.2];
+        return [
+          9.34 + 4.27 * a,
+          -36.43 + 0.76 * a - 0.35 * a * a + (v - 0.5) * 3.1 * Math.max(0.002, 1 - a * a),
+          0.67,
+        ];
       });
   }
   function ear(m, k) {
@@ -986,6 +1064,34 @@
         8,
         17,
       );
+      // Concha, inner fork and the tragus interrupt the smooth outer rim.
+      m.ball(0.012 * k, 0.001, -0.008, 0.0046, 0.0097, 0.0058, 0x7d4031, T.skin, 10);
+      m.ball(0.0132 * k, -0.003, -0.012, 0.0046, 0.0056, 0.0051, skin, T.skin, 10);
+      for (const branch of [
+        [
+          [9, -14, -6, 0.6],
+          [13, -8, -5, 2.3],
+          [14, 1, -3, 2.7],
+          [14, 7, -2, 2.1],
+          [11, 11, -4, 2.1],
+          [7, 14, -5, 0.48],
+        ],
+        [
+          [13, 4, -3, 1.8],
+          [13, 10, -2, 1.7],
+          [9, 17, -3, 1.5],
+          [6, 19, -4, 0.3],
+        ],
+      ])
+        sweep(
+          m,
+          branch.map(([x, ...rest]) => [k * x, ...rest]),
+          [0, 0, 1],
+          0xcc8764,
+          T.skin,
+          7,
+          11,
+        );
     });
   }
   function scalp(m) {
@@ -1012,33 +1118,100 @@
       [-77],
       [-77],
     ];
-    surface(
-      m,
-      104,
-      26,
-      hair,
-      S.HomeMesh.Mat.hair,
-      (u, v) => {
-        const t = tau * (u - 0.5),
-          front = g(t / 1.04);
-        const low =
-          sample(boundary, Math.abs(t) / Math.PI)[0] + (9 * Math.sin(3.25 * t) + 1.65 * Math.cos(13 * t)) * front;
-        const s = Math.sin(0.5 * Math.PI * v),
-          c = Math.cos(0.5 * Math.PI * v);
-        const [y, w, f, b] = ringAt(low + (121.8 - low) * s);
-        const drift = 0.31 * Math.sin(v * Math.PI);
-        const a = t - drift * (1 + 0.63 * Math.cos(t));
-        const wave = front * (0.62 + 0.38 * Math.sin(2 * t + 1.4));
-        const bulk = 2.7 + 6.8 * (1 - g(v / 0.11)) + wave * 14 * g((v - 0.24) / 0.29) * (1 - g(v / 0.095));
-        const curl = Math.sin(t * 23 - 3 * v + 0.6 * Math.sin(t * 7 + 3 * v)) + 0.56 * Math.sin(t * 42 + v);
-        const push = c * (bulk + curl * (0.45 + 0.68 * wave));
-        const x = (w + push) * Math.sin(a) + 4 * s;
-        const z = faceZ([y, w, f, b], x, Math.cos(a)) - push * Math.cos(a);
-        return [x, y + 16 * s + 8 * wave * Math.sin(v * Math.PI) + 1.9 * curl * front * g(v / 0.286), z];
-      },
-      -1,
-      true,
-    );
+    const M = S.HomeMesh.Mat;
+    function strand(t, v, extra = 0) {
+      const front = g(t / 1.15);
+      const low =
+        sample(boundary, Math.abs(t) / Math.PI)[0] +
+        (6.85 * Math.sin(3.13 * t) + 1.1 * Math.cos(9 * t) + 2.46 * g((t + 0.57) / 0.19)) * front;
+      const s = Math.sin(0.5 * Math.PI * v),
+        c = Math.cos(0.5 * Math.PI * v);
+      const [y, w, f, b] = ringAt(low + (121.91 - low) * s);
+      const drift = 0.355 * Math.sin(v * Math.PI);
+      const parting = g((t - 0.72 - 0.22 * v) / 0.114);
+      const a = t - drift * (1 + 0.56 * Math.cos(t)) + 0.077 * parting * Math.sin(v * Math.PI);
+      const wave = front * (0.7 + 0.3 * Math.sin(2 * t + 1.42));
+      const bulk =
+        1.46 +
+        5.88 * (1 - g(v / 0.115)) +
+        wave * 13.7 * g((v - 0.197) / 0.275) * (1 - g(v / 0.081)) -
+        parting * 3.82 * g((v - 0.29) / 0.22);
+      const curl =
+        Math.sin(t * 23 - 2.53 * v + 0.7 * Math.sin(t * 6 + 3.5 * v)) + 0.47 * Math.sin(t * 42 + v);
+      const taper = clamp((v + 0.013) / 0.082);
+      const push = c * ((v < 0 ? 1.46 + v * 19 : bulk) + curl * (0.36 + 0.76 * wave) * taper + extra);
+      const x = (w + push) * Math.sin(a) + 5 * s;
+      const z = faceZ([y, w, f, b], x, Math.cos(a)) - push * Math.cos(a);
+      return [
+        x,
+        y +
+          17.52 * s +
+          10.14 * wave * Math.sin(v * Math.PI) +
+          1.66 * curl * front * g(v / 0.286) * taper +
+          s * extra,
+        z,
+      ];
+    }
+    surface(m, 154, 36, hair, M.hair, (u, v) => strand(tau * (u - 0.5), v), -1, true);
+    // Fine swept locks along the part, temples and forehead. These stay
+    // on the head in profile and cast real shadows onto the skin.
+    for (let i = 0; i < 92; i++) {
+      const a = -1.47 + (2.94 * (i + 0.29 * Math.sin(i * 31.4 + 4 * i))) / 91;
+      const thick = 0.004 + 0.008 * (0.5 + 0.5 * Math.cos(i * 7.8));
+      const length = 0.119 + 0.089 * (0.5 + 0.5 * Math.sin(i * 2.85));
+      const begin = -0.023 - 0.022 * Math.sin(i * 11.72) - 0.014 * Math.cos(i * 1.42);
+      const slant = 0.044 + 0.039 * Math.cos(i * 4.73);
+      surface(
+        m,
+        2,
+        8,
+        i % 3 ? 0x35271f : 0x422f26,
+        M.hair,
+        (u, v) => {
+          const fan = Math.sin(v * Math.PI);
+          const t = a + (u - 0.5) * thick * (0.09 + 1.52 * fan) + slant * (1 - v) * (1 - v);
+          const h = begin + v * (length - begin);
+          return strand(t, h, (0.31 + 0.66 * fan) * Math.sin(Math.PI * u) + 0.8 * fan - 0.18);
+        },
+        -1,
+      );
+      m.patches.at(-1).region = 1;
+    }
+  }
+
+  // Collar to mastoid. Paired oblique relief follows the sides of
+  // the neck, leaving a softer transition under the mandible.
+  function neck(m) {
+    stamp(m, 'neck', (s) => {
+      const sizes = [
+        [492, 79, 65, 3],
+        [526, 68, 59, 4],
+        [548, 59, 55, 5],
+        [573, 52, 56, 5],
+        [594, 51, 58, 5],
+        [614, 52, 64, 6],
+        [642, 51, 63, 3],
+        [659, 40, 49, -5],
+      ];
+      surface(
+        s,
+        52,
+        20,
+        0xc4835f,
+        S.HomeMesh.Mat.skin,
+        (u, v) => {
+          const [y, w, d, z] = sample(sizes, v);
+          const a = (u - 0.5) * tau;
+          const band = 0.19 + v * 1.31;
+          const muscle = 3.1 * g((Math.abs(a) - band) / 0.264) * g((v - 0.56) / 0.44);
+          const throat = 3.55 * g(a / 0.28) * g((v - 0.526) / 0.114);
+          return [(w + muscle) * Math.sin(a), y, z - (d + muscle + throat) * Math.cos(a)];
+        },
+        -1,
+        true,
+      );
+      s.patches.at(-1).region = 6;
+    });
   }
 
   // Shirt rings at 42 mm intervals, starting inside the ribbed hem.
@@ -1164,17 +1337,52 @@
     if (!shirts.has(coarse)) shirts.set(coarse, garment(coarse));
     return shirts.get(coarse);
   }
-  function head(m, asleep, parted = 0, close = 0) {
-    stamp(m, 'lips' + parted, (s) => mouth(s, parted));
-    stamp(m, 'head', (s) => {
-      face(s);
-      for (const k of [-1, 1]) ear(s, k);
-      scalp(s);
-    });
+  // Project each eye independently toward one target in the head frame.
+  // The two sampled offsets are packed into the otherwise unused iris
+  // colour bytes, at 1/16 mm. The eyelid UVs can then remain unchanged.
+  function fixation(k, target) {
+    const dx = target[0] - k * 0.0313;
+    const dy = target[1] + 0.0065;
+    // Stop following the fingertip before it reaches the nose.
+    const forward = Math.max(0.17, -0.083 - target[2]);
+    const yaw = clamp(Math.atan2(dx, forward), -0.343, 0.343);
+    const pitch = clamp(Math.atan2(dy, Math.hypot(dx, forward)), -0.287, 0.19);
+    const r = 11.8;
+    return [k * r * Math.sin(yaw) * Math.cos(pitch), r * Math.sin(pitch)];
+  }
+  function head(m, asleep, parted = 0, close = 0, target = [0, -0.061, -2.6], distant = false) {
+    // Reserve the fine samples for the action, anatomy and face cameras.
+    stamp(m, 'lips' + parted, (s) => mouth(s, parted), distant);
+    stamp(
+      m,
+      'head',
+      (s) => {
+        face(s);
+        for (const k of [-1, 1]) ear(s, k);
+        scalp(s);
+      },
+      distant,
+    );
+    const first = m.patches.length;
     const shutter = asleep ? 12 : Math.round(12 * clamp(close));
-    stamp(m, 'eyes' + shutter, (s) => {
-      for (const k of [-1, 1]) eye(s, k, shutter / 12);
-    });
+    const left = fixation(-1, target),
+      right = fixation(1, target);
+    const down = shutter === 12 ? 0 : Math.round(4 * clamp((-0.5 * (left[1] + right[1]) - 0.4) / 2.88));
+    stamp(
+      m,
+      'eyes' + shutter + '/' + down,
+      (s) => {
+        for (const k of [-1, 1]) eye(s, k, shutter / 12, down / 4);
+      },
+      distant,
+    );
+    for (let i = first; i < m.patches.length; i++) {
+      const patch = m.patches[i];
+      const k = patch.eye;
+      if (!k) continue;
+      const [x, y] = k < 0 ? left : right;
+      patch.color = (Math.round(128 + x * 16) << 16) | (Math.round(128 + y * 16) << 8) | (k < 0 ? 0 : 255);
+    }
   }
 
   const sleeves = new Map(),
@@ -1401,6 +1609,8 @@
     hand,
     handle,
     head,
+    fixation,
+    neck,
     shirt,
     sleeve,
     trousers,

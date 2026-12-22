@@ -36,12 +36,38 @@
     }
     return 0;
   }
+  // Small visual shifts in head coordinates. Use the same clock as the
+  // lids so revisiting a clip frame gives exactly the same fixation.
+  const glances = [
+    [0, 0, 0],
+    [0.67, 0.025, 0.011],
+    [intervals[0] + 0.04, -0.064, -0.027],
+    [3.32, -0.035, 0.006],
+    [4.96, -0.009, 0.003],
+    [intervals[1] + 0.04, 0.039, -0.037],
+    [6.58, 0.052, -0.013],
+    [7.9, 0.018, 0.016],
+    [intervals[2] + 0.04, -0.056, 0.006],
+    [11, -0.029, -0.02],
+    [11.94, -0.044, -0.011],
+    [intervals[3] + 0.04, 0.037, 0.015],
+    [15.94, 0, 0],
+  ];
+  function look(elapsed) {
+    const u = elapsed % 17.35;
+    let i = 0;
+    while (i + 1 < glances.length && u >= glances[i + 1][0]) i++;
+    const [at, x, y] = glances[i];
+    const [, a, b] = glances[Math.max(0, i - 1)];
+    const t = smooth(clamp((u - at) / 0.118));
+    return [a + (x - a) * t, b + (y - b) * t];
+  }
   function read(data, at, time, phase = null) {
     const cycle = L.breath(data.breaths[at], data.tidal[at]);
     const turns = time.turns + 0.115;
     const position = phase ?? turns - Math.floor(turns);
     const sample = L.sample(cycle, position);
-    return { cycle, phase: position, ...sample, lid: blink(time.elapsed) };
+    return { cycle, phase: position, ...sample, lid: blink(time.elapsed), look: look(time.elapsed) };
   }
   function controls(t, btn) {
     const label = t('한 호흡의 진행 단계', 'Phase of one breath');
@@ -332,5 +358,5 @@
     );
     return { active, reset, sample, stop, command };
   }
-  S.HomeBreath = Object.freeze({ track, blink, read, controls, measures, create });
+  S.HomeBreath = Object.freeze({ track, blink, look, read, controls, measures, create });
 })(globalThis);

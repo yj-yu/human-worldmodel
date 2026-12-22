@@ -230,12 +230,13 @@
     yaw,
     coarse = false,
     motion = null,
+    detail = false,
     occlusion = null,
     shades = null,
     section = null,
   }) {
     const m = S.HomeMesh.create(undefined, coarse);
-    const { group, part, rod, ball, post, lathe, arc } = m;
+    const { group, part, rod, ball, lathe, arc } = m;
     const kind = action?.kind;
     const t = action?.phase || 0;
     // Soft indirect shadows use twelve tapered capsules in the posed
@@ -299,16 +300,37 @@
       );
       for (const h of [-0.05, -0.034, -0.018])
         arc(0, h, 0, 0.189, 0.141, 0.0018, 0x326964, T.linen, 0, 2 * pi, 24);
-      post(0, 0.488, 0, 0.056, 0.145, skin, T.skin, 20);
       arc(0, 0.546, 0, 0.089, 0.073, 0.014, trim, T.linen, 0, 2 * pi, 22);
       arc(0, 0.556, 0, 0.088, 0.073, 0.003, 0x417b70, T.linen, 0, 2 * pi, 22);
     }
+    // Convert the shared world point to head coordinates after the
+    // pelvis, torso, neck and head have all been posed.
+    let focus = null;
     function head() {
+      const opening = Math.min(1, Math.max(0, (reach - 0.751) / 0.205));
       const parted = dish
-        ? Math.min(1, Math.max(0, Math.round((reach - 0.794) * 6))) * (dish.drink ? 0.31 : 1)
+        ? Math.round(6 * opening * opening * (3 - 2 * opening) * (dish.drink ? 0.33 : 1)) / 6
         : 0;
+      const eye = m.world([0, 0, 0]);
+      let target = [0, -0.061, -2.6];
+      if (focus) {
+        const gaze = S.HomeMesh.sub(focus, eye);
+        target = [0, 1, 2].map((i) => {
+          const axis = [0, 0, 0];
+          axis[i] = 1;
+          const p = S.HomeMesh.sub(m.world(axis), eye);
+          return p[0] * gaze[0] + p[1] * gaze[1] + p[2] * gaze[2];
+        });
+      }
+      if (motion?.look) {
+        // Keep the point of regard close to a held object.
+        const near = focus && !walking && kind !== 'ergometer' && action?.id !== 'desk';
+        const forward = Math.max(0.17, -target[2] - 0.083) * (near ? 0.22 : 1);
+        target[0] += motion.look[0] * forward;
+        target[1] += motion.look[1] * forward;
+      }
       capsule(1, [0, -0.057, -0.019], [0, 0.047, 0.013], 0.069, 0.093);
-      S.HomeAvatar.head(m, kind === 'asleep', parted, motion?.lid);
+      S.HomeAvatar.head(m, kind === 'asleep', parted, motion?.lid, target, !detail);
     }
     function lyingDown() {
       // The mattress, pillows and folded cover are fixed in HomeRoom.
@@ -441,6 +463,18 @@
       group(x, 0, z, theta, () => {
         const { core, hips, lean, turn, bend, torso } = trunk({ action, reach: pull }, { gait }, dish, wash);
         const carry = dish ? mealPose(dish, lean) : null;
+        if (plan) {
+          if (carry) {
+            const [x, y, z] = carry.grip;
+            focus = m.world([x, hips + y + 0.017, z]);
+          } else if (dishes) focus = m.world(dishes.center);
+          else if (wash) focus = m.world(along(wash.hands[0].wrist, wash.hands[1].wrist, 0.5));
+          else if (pull) focus = m.world(S.HomeReach.position(pull.opening, 0));
+          else if (board) focus = m.world(along(board.base, [0, 1.35, -1.4], walking ? 0.76 : 0.25));
+          else if (desk) focus = m.world([0.018, 1.157, -0.71]);
+          else if (cycling) focus = m.world([0, 1.339, -1.088]);
+          else if (walking) focus = m.world([0, 1.431, -3.2]);
+        }
         if (board) S.HomeTray.carry(m, tray, board, false, shades, trayPlate);
         const axes = core ? S.HomeMesh.basis(turn, bend, -lean) : null;
         if (plan) {
@@ -459,6 +493,7 @@
               register();
               sweatshirt();
               cover(start);
+              S.HomeAvatar.neck(m);
               group(
                 0,
                 0.684,

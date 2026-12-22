@@ -70,7 +70,7 @@
       if (!ready || !seconds || reduced || preview || player.walking || onMove()) return;
       motionTime(seconds);
       if (
-        section.active ||
+        anchored() ||
         (!$('organs').hidden && !$('breath').hidden) ||
         (!flat && !renderer.software && (plan || view?.body || (view && R.mirrorPlane(view))))
       )
@@ -175,13 +175,47 @@
     }
     const section = S.HomeSectionView.create(scope, t, signal, redraw, interactive);
     let failed = false;
+    let portrait = null;
+    const anchored = () => !!portrait || section.active;
+    function showFace() {
+      if (flat) return;
+      if (portrait) return hideSection();
+      hideSection();
+      if (!$('organs').hidden) callbacks.inside();
+      chair.reset();
+      clearHint();
+      portrait = { azimuth: 0, tilt: 0, zoom: 1 };
+      scope.dataset.portrait = 'true';
+      $('portrait').setAttribute('aria-pressed', 'true');
+      renderer.rig.reset();
+      redraw();
+    }
+    function faceFrame(w, h) {
+      const rect = scope.getBoundingClientRect();
+      const motion = $('motion').getBoundingClientRect();
+      const controls = scope.querySelector('.hm-top').getBoundingClientRect();
+      const readout = scope.querySelector('.hm-readout').getBoundingClientRect();
+      const overlap = readout.width > w * 0.45;
+      const top = Math.max(controls.bottom, overlap ? readout.bottom : 0) - rect.top + 5;
+      const bottom = motion.height ? rect.bottom - motion.top : Math.min(107, h * 0.18);
+      const left = !overlap && readout.width > w * 0.253 ? readout.right - rect.left : 0;
+      return { top, bottom, left };
+    }
     function hideSection() {
+      if (portrait) {
+        portrait = null;
+        scope.dataset.portrait = 'false';
+        $('portrait').setAttribute('aria-pressed', 'false');
+        renderer?.rig.reset();
+        redraw();
+      }
       if (!section.active) return;
       section.show(false);
       renderer?.rig.reset();
     }
     function cutaway(k = 'section') {
       if (flat || failed) return;
+      if (portrait) hideSection();
       if (k === 'section-detail') {
         hideSection();
         callbacks.inside(section.detail());
@@ -322,7 +356,7 @@
     }
     function updateLabels(w, h) {
       const close = inspecting();
-      const active = section.active || close || (!plan && player.follow);
+      const active = anchored() || close || (!plan && player.follow);
       updateLens(close);
       const currentPose = preview?.cfg.pose || player;
       const [a, b] = currentPose.p;
@@ -343,7 +377,7 @@
       });
       setLabel(
         'view',
-        plan && !close
+        plan && !close && !anchored()
           ? player.follow
             ? t('따라가기', 'Follow')
             : t('눈높이', 'Walk')
@@ -358,7 +392,7 @@
       setLabel('camera', active ? t('눈높이', 'First person') : t('3인칭', 'Follow'));
       const moving = !!(player.target || preview || player.path.length);
       // The overview already has a button at every station.
-      const show = (section.active || moving || plan ? '' : near) || '';
+      const show = (anchored() || moving || plan ? '' : near) || '';
       if (show !== current) {
         current = show;
         $('near').innerHTML = show
@@ -381,7 +415,7 @@
                 ? [at[0], at[1] + 0.178, at[2]]
                 : at,
           );
-        let visible = !!pos && !preview && !section.active;
+        let visible = !!pos && !preview && !anchored();
         if (!plan) {
           // A single unobtrusive marker in walking view. Keep it off the
           // far side of the bathroom and bedroom walls.
@@ -500,7 +534,7 @@
         if (scene.action.washing)
           Object.assign(scene.action, S.HomeDishes.sample(scene.action.washing, preview.fraction));
         if (
-          !section.active &&
+          !anchored() &&
           !scene.orbit &&
           !plan &&
           (!reduced || preview.review || preview.cfg.hold) &&
@@ -550,9 +584,17 @@
       const time = preview ? preview.track(preview.fraction, scene.at) : walkingTime;
       const body = S.HomeBreath.read(scene.data, scene.at, time);
       const idle = ticking && !preview && !walkHold && !player.walking;
-      if (!preview && !player.walking && (!idle || reduced)) body.lid = 0;
+      if (!preview && !player.walking && (!idle || reduced)) {
+        body.lid = 0;
+        body.look = [0, 0];
+      }
       scene.motion = callbacks.breathe(body, scene.data, scene.at, time.elapsed, !onMove() && !idle);
       scene.resting = idle && !reduced;
+      if (portrait && !scene.cabinet) {
+        scene.portrait = { ...portrait, frame: faceFrame(w, h) };
+        scene.plan = false;
+        scene.follow = true;
+      }
       if (section.active && !scene.cabinet) {
         let beats = walkingTime.beats;
         if (preview) {
@@ -584,7 +626,7 @@
       scope.dataset.mapped = String(floor.ready);
       const picker = $('locator');
       if (picker) floor.stamp(picker, scene);
-      if (!flat && !plan && !section.active) floor.stamp($('inset'), scene);
+      if (!flat && !plan && !anchored()) floor.stamp($('inset'), scene);
       if (flat) view = flat.draw(scene);
       else {
         view = R.camera(w, h, scene, renderer.rig, reduced ? Infinity : dt);
@@ -598,7 +640,7 @@
           view,
           scene,
           moving ||
-            (!!scene.section && scene.resting) ||
+            (anchored() && scene.resting) ||
             !!scene.lightDrag ||
             view.settling ||
             (scene.cabinet && scene.cabinet < 1),
@@ -767,11 +809,11 @@
       redraw();
     }
     function orbit(dx, dy, factor = 1) {
-      if (!section.active) {
+      if (!anchored()) {
         if ((!preview && !player.target) || flat) return;
         if (!inspecting()) inspect();
       }
-      const lens = section.active ? section.state : lensState();
+      const lens = portrait || (section.active ? section.state : lensState());
       lens.azimuth += dx;
       lens.tilt = clamp(lens.tilt + dy, -0.72, 1.12);
       lens.zoom = clamp(lens.zoom * factor, section.active ? 0.42 : 0.62, section.active ? 3.75 : 2.22);
@@ -779,7 +821,7 @@
       else interactive();
     }
     function toggle(camera = false) {
-      if (section.active) {
+      if (anchored()) {
         hideSection();
         if (preview) preview.orbit = null;
         walkOrbit = null;
@@ -921,7 +963,7 @@
         callbacks.inside();
         return;
       }
-      if (!blocked() && section.active && e.key === 'Escape') {
+      if (!blocked() && anchored() && e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
         hideSection();
@@ -963,6 +1005,11 @@
       )
         return;
       if ((e.target.id === 'hm-structure' || e.target.id === 'hm-peel') && e.code !== 'KeyX') return;
+      if (e.code === 'KeyB' && !flat) {
+        e.preventDefault();
+        if (!e.repeat) showFace();
+        return;
+      }
       if (e.code === 'KeyP') {
         e.preventDefault();
         if (!e.repeat) callbacks.flow();
@@ -989,7 +1036,7 @@
       }
       if (['hm-seek', 'hm-stride', 'hm-chair-phase'].includes(e.target.id) && !['KeyV', 'KeyC'].includes(e.code))
         return;
-      if (section.active || inspecting() || (walkHold && !flat)) {
+      if (anchored() || inspecting() || (walkHold && !flat)) {
         const motion = {
           ArrowLeft: [-0.14, 0],
           ArrowRight: [0.14, 0],
@@ -1039,7 +1086,7 @@
     }
     function adjust(factor) {
       clearHint();
-      if (section.active || inspecting() || ((preview?.paused || walkHold) && !flat && !plan))
+      if (anchored() || inspecting() || ((preview?.paused || walkHold) && !flat && !plan))
         return orbit(0, 0, factor);
       zoom = clamp(zoom * factor, 1, plan ? 2.4 : 1.68);
       interactive();
@@ -1065,7 +1112,7 @@
         }
         if (
           e.button !== 0 ||
-          (!section.active && preview && (flat || (!inspecting() && (plan || !preview.paused))))
+          (!anchored() && preview && (flat || (!inspecting() && (plan || !preview.paused))))
         )
           return;
         wake();
@@ -1078,7 +1125,7 @@
           delete canvas.dataset.sliding;
           drag = null;
         } else if (touch.size === 1) {
-          const sash = !section.active && grab(x, y, e.pointerType !== 'mouse');
+          const sash = !anchored() && grab(x, y, e.pointerType !== 'mouse');
           if (sash) canvas.dataset.sliding = 'true';
           drag = { id: e.pointerId, x, y, d: 0, sash };
         }
@@ -1086,7 +1133,7 @@
       on(canvas, 'pointermove', (e) => {
         if (!touch.has(e.pointerId)) {
           if (
-            !section.active &&
+            !anchored() &&
             e.pointerType === 'mouse' &&
             !e.buttons &&
             view &&
@@ -1113,13 +1160,13 @@
         drag.x = x;
         drag.y = y;
         drag.d += Math.hypot(dx, dy);
-        if (drag.d <= 4 || (plan && !section.active && !inspecting())) return;
+        if (drag.d <= 4 || (plan && !anchored() && !inspecting())) return;
         if (drag.sash) {
           drag.sash.value = P.pull(view, x, y, drag.sash);
           redraw();
           return;
         }
-        if (section.active || preview || walkHold) {
+        if (anchored() || preview || walkHold) {
           const k = 3.8 / Math.max(304, Math.min(canvas.clientWidth, canvas.clientHeight));
           return orbit(-dx * k, dy * k);
         }
@@ -1147,6 +1194,7 @@
           return;
         }
         settle();
+        if (portrait) return;
         if (section.active) {
           if (clicked && view && !blocked()) {
             const [x, y] = point(e);
@@ -1212,6 +1260,7 @@
       action,
       pause,
       inspect,
+      showFace,
       section: cutaway,
       hideSection,
       study: chair.start,

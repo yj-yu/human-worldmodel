@@ -186,7 +186,8 @@ for (const coarse of [false, true]) {
   assert(shades[3] > 0.02 && service.length > bare.length);
   const exposure = {};
   const overlay = A.build({ ...scene, section: exposure });
-  assert.deepEqual(M.arrays(overlay), M.arrays(service));
+  // Avoid materialising an enormous typed-array diff if an index changes.
+  assert(require('node:util').isDeepStrictEqual(M.arrays(overlay), M.arrays(service)));
   const first = overlay.findIndex((p) => p.section);
   const trayPatches = M.create(undefined, coarse);
   const tray = globalThis.HWMStudio.HomeTray;

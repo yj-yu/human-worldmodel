@@ -179,19 +179,46 @@
     const local = M.add(torso, M.apply(aim, M.basis(turn, bend, -lean)));
     return { pivot: M.add([x, 0, z], M.apply(local, M.basis(-angle, 0, 0))), angle, bed: false };
   }
+  // Follow the skull as the torso bends, without rotating the horizon
+  // with each nod. In bed the face points up, toward the head of the bed.
+  function face(s) {
+    const posed = S.HomeActor.floorPose(s);
+    const {
+      center: [x, z],
+      angle,
+    } = posed;
+    if (s.action?.kind === 'asleep') {
+      const rise = S.HomeAvatar.shirt(false).height(s.motion?.volume || 0) * 0.00076;
+      return { pivot: [x, 0.951 + rise, z - 0.643], angle: 0, bed: true };
+    }
+    const { torso, turn, bend, lean } = S.HomeActor.trunk(s, posed);
+    const local = M.add(torso, M.apply([0, 0.664, -0.074], M.basis(turn, bend, -lean)));
+    return { pivot: M.add([x, 0, z], M.apply(local, M.basis(-angle, 0, 0))), angle, bed: false };
+  }
   // Never move the controller to get a better angle. Move the inspection
   // camera along its ray toward the actor; if blocked, test nearby rays.
   function camera(s, aspect, h, sweep) {
-    const { pivot, angle, bed } = focus(s);
-    const { azimuth, tilt, zoom, mode, frame } = s.section;
+    const faceView = !!s.portrait;
+    const { pivot, angle, bed } = faceView ? face(s) : focus(s);
+    const { azimuth, tilt, zoom, mode, frame } = s.portrait || s.section;
     const low = s.action?.id === 'table' || s.action?.id === 'desk';
-    const preferred = bed ? 1.28 : low ? 0.34 : 0.142;
+    const preferred = bed ? 1.28 : faceView ? (s.action?.id === 'bike' ? -0.219 : 0.043) : low ? 0.34 : 0.142;
     const sink = s.action?.id === 'sink' || s.action?.id === 'basin';
     // At the sink the working hand and counter cover the pelvis.
     // Start the renal study from the back and keep orbit free.
-    const yaw = angle + azimuth + (bed ? Math.PI + 0.21 : sink && mode === 4 ? Math.PI + 0.19 : 0.126);
-    const span = mode === 3 && low ? 0.782 : [1.074, 0.544, 0.763, 0.573, 0.531, 0.772][mode];
-    const radius = clamp(1.62 / Math.sqrt(zoom), 1.14, 2.08);
+    // Approach the sink from the side so the wall is behind the hands.
+    const bearing = faceView
+      ? ({ sink: 1.12, basin: -1.12, desk: -0.846, table: 0.633 }[s.action?.id] ?? 0.469)
+      : sink && mode === 4
+        ? Math.PI + 0.19
+        : 0.126;
+    const yaw = angle + azimuth + (bed ? Math.PI + 0.21 : bearing);
+    const span = faceView
+      ? 0.427
+      : mode === 3 && low
+        ? 0.782
+        : [1.074, 0.544, 0.763, 0.573, 0.531, 0.772][mode];
+    const radius = faceView ? 0.881 : clamp(1.62 / Math.sqrt(zoom), 1.14, 2.08);
     const test = (a, t) => {
       const el = clamp(preferred + tilt + t, bed ? 0.54 : -0.609, 1.484);
       const len = Math.cos(el) * radius;
@@ -204,7 +231,7 @@
       return { eye: M.add(pivot, M.scale(ray, u)), distance: u * Math.hypot(...ray) };
     };
     let best = test(0, 0);
-    const target = Math.min(1.22, Math.max(0.71, span / zoom));
+    const target = faceView ? 0.483 : Math.min(1.22, Math.max(0.71, span / zoom));
     if (best.distance < target) {
       let score = best.distance;
       search: for (let i = 1; i <= 15; i++) {
@@ -228,7 +255,7 @@
     }
     // A padded sofa or desktop bound can contain the pivot. A shorter
     // elevated view can still see the seated figure inside that bound.
-    if (best.distance < 0.448) {
+    if (best.distance < (faceView ? 0.306 : 0.448)) {
       const ray = [0.26 * Math.sin(yaw), 0.592, -0.26 * Math.cos(yaw)];
       best = { eye: M.add(pivot, ray), distance: Math.hypot(...ray) };
     }
@@ -236,7 +263,7 @@
     const w = h * aspect;
     const high = Math.max(h * 0.28, h - top - bottom),
       wide = Math.max(w * 0.37, w - left - right);
-    const extent = (Math.max(span / high, 0.517 / wide) * h) / zoom;
+    const extent = (Math.max(span / high, (faceView ? 0.312 : 0.517) / wide) * h) / zoom;
     const fov = clamp(2 * Math.atan(extent / (2 * best.distance)), 0.174, 1.883);
     const shift = [(right - left) / w, (top - bottom) / h];
     return { ...best, target: pivot, pivot, body: true, settling: false, detail: true, fov, shift };

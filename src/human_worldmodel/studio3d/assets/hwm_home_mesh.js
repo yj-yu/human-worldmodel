@@ -120,8 +120,13 @@
     }
     // Pose a prebuilt surface without tessellating its curved profiles again.
     // group() supplies an orthonormal frame. Positions and normals share it.
-    function instance(parts, prepared = false) {
-      if (coarse && !prepared) parts = simplified(parts);
+    function instance(parts, prepared = false, distant = false) {
+      if (!prepared) {
+        // The face in a moving, wide software view covers very few
+        // pixels. Keep the seam endpoints at each cached resolution.
+        if (distant) parts = simplified(parts);
+        if (coarse) parts = simplified(parts);
+      }
       const [[a, b, c], [d, e, f], [g, h, k]] = frame;
       const [x, y, z] = pos;
       for (const patch of parts) {
@@ -141,7 +146,9 @@
           points[i + 4] = b * m + e * n + h * o;
           points[i + 5] = c * m + f * n + k * o;
         }
-        patches.push({ ...patch, points, layer });
+        const posed = { ...patch, points, layer };
+        if (patch.m === Mat.face) posed.faceChart = src;
+        patches.push(posed);
       }
     }
     // Interpolate meshes with identical topology in the same local frame.
@@ -385,7 +392,7 @@
       indices = new Uint32Array(faces * 3);
     let offset = 0,
       n = 0;
-    for (const { points, color: c, m, nx, ny, layer, uv, eyelid, ribbed } of patches) {
+    for (const { points, color: c, m, nx, ny, layer, uv, margin, ribbed, region, faceChart } of patches) {
       const [x, y, w, h, flip] = uv || [0, 0, 1, 1, false];
       for (let j = 0; j <= ny; j++)
         for (let i = 0; i <= nx; i++) {
@@ -400,9 +407,13 @@
           vertices[p + 10] = layer;
           // The character has no baked room light. Use those attributes
           // for shader coordinates on the moving surfaces.
-          if (layer === 4) {
-            vertices[p + 11] = (ribbed ? 2 : 0) + i / nx;
-            vertices[p + 12] = eyelid ? (j / ny) * (1 - eyelid) + (2.65 / 9.6) * eyelid : j / ny;
+          if (layer === 4 && faceChart) {
+            // The source face coordinates are still in the local head frame.
+            vertices[p + 11] = 1000 * faceChart[q];
+            vertices[p + 12] = 1000 * faceChart[q + 1];
+          } else if (layer === 4) {
+            vertices[p + 11] = 2 * (region || (ribbed ? 1 : 0)) + i / nx;
+            vertices[p + 12] = margin ? margin[0] + (j / ny) * margin[1] : j / ny;
           } else {
             vertices[p + 11] = (x + 0.5 + (w - 1) * (flip ? j / ny : i / nx)) / size;
             vertices[p + 12] = (y + 0.5 + (h - 1) * (flip ? i / nx : j / ny)) / size;

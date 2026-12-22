@@ -9207,8 +9207,17 @@ def test_webgl_home_overlay_picks_in_place_without_advancing_or_loading_atlas(
         e.dataset.minute,e.dataset.shown,e.dataset.actions,e.dataset.mode]""")
 
     before = player()
+    press("portrait")
+    page.wait_for_selector("#hm-root[data-portrait=true][data-mode=follow]")
+    page.keyboard.press("ArrowLeft")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#hm-root[data-portrait=false][data-mode=first]")
+    assert player() == before
+    page.keyboard.press("b")
+    page.wait_for_selector("#hm-root[data-portrait=true][data-mode=follow]")
     page.keyboard.press("x")
     page.wait_for_selector("#hm-root[data-section=true] #hm-section[data-mode='0']")
+    assert page.get_attribute("#hm-portrait", "aria-pressed") == "false"
     # Inspect one breath at a fixed minute without running the player.
     # The ordinary starting phase is restored when leaving the trace.
     cycle = page.locator("#hm-cycle")
@@ -9261,7 +9270,14 @@ def test_webgl_home_overlay_picks_in_place_without_advancing_or_loading_atlas(
     press("run")
     page.wait_for_selector("#hm-root[data-stage=action][data-paused=true]")
     paused = player()
+    page.set_viewport_size({"width": 320, "height": 568})
+    press("portrait")
+    page.wait_for_selector("#hm-root[data-portrait=true][data-paused=true]")
+    assert player()[:5] == paused[:5]
+    assert page.locator("#hm-portrait").is_visible()
+    page.set_viewport_size({"width": 1440, "height": 900})
     press("inside")
+    page.wait_for_selector("#hm-root[data-portrait=false]")
     page.click("#hm-section-from")
     page.wait_for_selector("#hm-root[data-section=true]")
     assert page.locator("#hm-organs").is_hidden()
