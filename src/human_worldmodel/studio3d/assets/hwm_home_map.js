@@ -1,0 +1,218 @@
+/* Coordinates in metres. x is east, z is south. The renderer, inset plan,
+ * automatic paths and keyboard collision all use this apartment. */
+(function (root) {
+  'use strict';
+  const S = (root.HWMStudio ||= {});
+  const extent = [-4.8, -3.75, 5, 3.75],
+    spawn = [-0.66, 1.82],
+    radius = 0.215;
+  const walls = [
+    [1.84, -3.75, 1.96, -0.31],
+    [1.84, 0.71, 1.96, 1.97],
+    [1.84, 2.99, 1.96, 3.75],
+    [1.96, 0.71, 5, 0.83],
+  ];
+  const furniture = {
+    sofa: [0.89, -3, 1.79, -0.64],
+    island: [-0.42, -2.28, 0.28, -1.2],
+    table: [-3.09, -2.18, -1.93, -0.48],
+    westChair: [-3.46, -1.65, -3.08, -1.07],
+    eastChair: [-1.93, -1.65, -1.56, -1.07],
+    northChair: [-2.79, -2.55, -2.23, -2.17],
+    southChair: [-2.79, -0.49, -2.23, -0.1],
+    palm: [-4.65, -3.62, -4.03, -3.02],
+    lamp: [1.25, -3.6, 1.6, -3.25],
+    stove: [-4.8, -0.36, -4.15, 3.75],
+    counter: [-4.15, 3.12, -1.52, 3.75],
+    fridge: [-1.51, 2.94, -0.64, 3.75],
+    bike: [0.05, 2.36, 0.76, 3.61],
+    hall: [1.49, 0.83, 1.84, 1.68],
+    bed: [2.64, -3.68, 4.32, -1.48],
+    night: [2.1, -3.61, 2.58, -3.12],
+    work: [4.4, -1.06, 5, 0.45],
+    stool: [4.07, -0.61, 4.4, -0.08],
+    toilet: [2.88, 3.02, 3.39, 3.75],
+    basin: [4.46, 2.24, 5, 3.65],
+    shower: [3.87, 0.83, 5, 2.1],
+  };
+  const stations = {
+    // standing position, point of interest, names and admissible actions
+    sofa: [[0.57, -0.92], [1.34, 0.68, -1.45], ['소파', 'Sofa'], ['rest']],
+    table: [[-1.6, -0.56], [-2.27, 0.87, -1.06], ['식탁', 'Table'], ['meal']],
+    sink: [[-3.59, 0.37], [-4.43, 1, 0.37], ['싱크대', 'Sink'], ['water']],
+    coffee: [[-3.6, 1.82], [-4.49, 1.09, 1.85], ['커피 머신', 'Coffee'], ['coffee']],
+    fridge: [
+      [-1.08, 2.39],
+      [-1.08, 1.26, 2.93],
+      ['냉장고', 'Fridge'],
+      ['meal', 'water'],
+    ],
+    bike: [[-0.28, 2.32], [0.41, 1, 2.87], ['실내 자전거', 'Bike'], ['ergometer']],
+    bed: [[3.38, -1], [3.48, 0.54, -2.15], ['침대', 'Bed'], ['rest']],
+    desk: [
+      [3.73, -0.29],
+      [4.71, 1.23, -0.32],
+      ['책상', 'Desk'],
+      ['rest', 'stress'],
+    ],
+    toilet: [[3.14, 2.55], [3.14, 0.46, 3.36], ['화장실', 'Toilet'], ['void']],
+  };
+  function room([x, z]) {
+    return x > 1.9 ? (z > 0.77 ? 'bath' : 'bedroom') : x < -1.5 ? 'kitchen' : 'living';
+  }
+  const blocks = [...walls, ...Object.values(furniture)];
+  const dist = ([x, z], [u, v]) => Math.hypot(x - u, z - v);
+  const clamp = (v, l, h) => Math.max(l, Math.min(h, v));
+  function free([x, z], r = radius) {
+    const [x0, z0, x1, z1] = extent;
+    return (
+      x >= x0 + r &&
+      x <= x1 - r &&
+      z >= z0 + r &&
+      z <= z1 - r &&
+      !blocks.some(([a, b, c, d]) => (x - clamp(x, a, c)) ** 2 + (z - clamp(z, b, d)) ** 2 < r * r)
+    );
+  }
+  // Segment versus expanded rectangles. Conservative at furniture corners.
+  function clear(a, b, r = radius) {
+    if (!free(a, r) || !free(b, r)) return false;
+    return !blocks.some((box) => {
+      let lo = 0,
+        hi = 1;
+      for (let i = 0; i < 2; i++) {
+        const min = box[i] - r,
+          max = box[i + 2] + r,
+          d = b[i] - a[i];
+        if (Math.abs(d) < 1e-9) {
+          if (a[i] <= min || a[i] >= max) return false;
+          continue;
+        }
+        const l = (min - a[i]) / d,
+          h = (max - a[i]) / d;
+        lo = Math.max(lo, Math.min(l, h));
+        hi = Math.min(hi, Math.max(l, h));
+        if (lo >= hi) return false;
+      }
+      return true;
+    });
+  }
+  // Sweep short pieces for framerate-independent input, sliding along walls.
+  function move(at, dx, dz) {
+    let [x, z] = at;
+    const n = Math.ceil(Math.hypot(dx, dz) / 0.035);
+    for (let j = 0; j < n; j++) {
+      const u = x + dx / n,
+        v = z + dz / n;
+      if (free([u, v])) {
+        x = u;
+        z = v;
+      } else if (free([u, z])) x = u;
+      else if (free([x, v])) z = v;
+    }
+    return [x, z];
+  }
+  function reachable(at, id) {
+    const s = Object.hasOwn(stations, id) && stations[id];
+    if (!s || dist(at, s[0]) > 1.01) return false;
+    const [x, , z] = s[1];
+    return free(at) && dist(at, [x, z]) < 1.52 && clear(at, s[0], 0.033);
+  }
+  function nearest(at) {
+    return (
+      Object.keys(stations)
+        .filter((id) => reachable(at, id))
+        .sort((a, b) => dist(at, stations[a][0]) - dist(at, stations[b][0]))[0] || null
+    );
+  }
+  // A small shared grid is built only after a destination is selected. The
+  // final polyline is string-pulled so the avatar need not follow tile edges.
+  let graph;
+  function grid() {
+    if (graph) return graph;
+    const stride = 101,
+      n = stride * 78,
+      pts = Array(n),
+      edges = Array(n);
+    for (let i = 0; i < n; i++) {
+      const p = [((i % stride) - 48) * 0.1, (Math.floor(i / stride) - 38) * 0.1];
+      if (free(p, radius + 0.003)) pts[i] = p;
+    }
+    pts.forEach((p, i) => {
+      edges[i] = [];
+      for (const d of [1, -1, stride, -stride, stride + 1, stride - 1, -stride + 1, -stride - 1]) {
+        const q = pts[i + d];
+        if (q && free([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2])) edges[i].push(i + d);
+      }
+    });
+    graph = { pts, edges };
+    return graph;
+  }
+  function local(p, q) {
+    // Endpoints can sit exactly along a rounded cushion, inside the
+    // conservative rectangle used for shortcuts.
+    const n = Math.ceil(dist(p, q) / 0.014);
+    for (let i = 0; i <= n; i++) {
+      const t = n ? i / n : 0;
+      if (!free([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])])) return false;
+    }
+    return true;
+  }
+  function route(from, to) {
+    if (!free(from) || !free(to)) return null;
+    if (clear(from, to)) return [to];
+    const { pts, edges } = grid(),
+      start = pts.reduce(
+        (best, p, i) => {
+          const d = dist(from, p);
+          return d < best.d && d < 0.26 && local(from, p) ? { i, d } : best;
+        },
+        { i: -1, d: Infinity },
+      ).i;
+    if (start < 0) return null;
+    const queue = [start],
+      previous = new Int32Array(pts.length).fill(-1);
+    previous[start] = start;
+    for (let j = 0; j < queue.length; j++) {
+      let n = queue[j];
+      if (dist(pts[n], to) < 0.19 && local(pts[n], to)) {
+        const path = [to];
+        while (n !== start) {
+          path.push(pts[n]);
+          n = previous[n];
+        }
+        path.push(pts[start]);
+        const steps = [];
+        let p = from;
+        for (let k = path.length - 1; k >= 0; ) {
+          let h = k;
+          while (h > 0 && clear(p, path[h - 1])) h--;
+          p = path[h];
+          steps.push(p);
+          k = h - 1;
+        }
+        return steps;
+      }
+      for (const v of edges[n])
+        if (previous[v] < 0) {
+          previous[v] = n;
+          queue.push(v);
+        }
+    }
+    return null;
+  }
+  S.HomeMap = Object.freeze({
+    extent,
+    spawn,
+    walls,
+    furniture,
+    stations,
+    radius,
+    dist,
+    free,
+    move,
+    route,
+    room,
+    reachable,
+    nearest,
+  });
+})(globalThis);
