@@ -1,0 +1,4726 @@
+{
+  "belt": "930697f5296b17688bce4f7bf82080a311447e050e3ea0b18c421f46bdc060ae",
+  "credit": "Molina Arias et al., AGH v1, CC BY 4.0, doi:10.58032/AGH/D5WLM0. Derived chest timing fits and errors.",
+  "joint": {
+    "all": {
+      "0.5": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": 0.00060533,
+            "ci": [
+              -0.00181598,
+              0.00282486
+            ],
+            "improved": 7,
+            "loo_range": [
+              0.0002173,
+              0.00130378
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.03773204,
+            "ci": [
+              0.01472962,
+              0.06355932
+            ],
+            "improved": 13,
+            "loo_range": [
+              0.02868318,
+              0.04411126
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.30306699,
+            "ci": [
+              0.25221449,
+              0.34887006
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.29508909,
+              0.31855715
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.60613398,
+            "ci": [
+              0.50442897,
+              0.69774011
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.59017818,
+              0.6371143
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.30952381,
+            "ci": [
+              0.25282486,
+              0.36138519
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.29965233,
+              0.32746632
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.04580307,
+            "ci": [
+              0.0256255,
+              0.07062147
+            ],
+            "improved": 13,
+            "loo_range": [
+              0.03694046,
+              0.04932638
+            ]
+          }
+        },
+        "bouts": 84,
+        "direction": {
+          "direct": {
+            "agreement": 0.80367232,
+            "balanced_accuracy": 0.8054001,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.84079903,
+            "balanced_accuracy": 0.84260823,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.80306699,
+            "balanced_accuracy": 0.80484111,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.19693301,
+            "balanced_accuracy": 0.19515889,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.84887006,
+            "balanced_accuracy": 0.85078869,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.49354318,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 4956,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": 0.00941863,
+            "ci": [
+              -0.00053017,
+              0.01979115
+            ],
+            "improved": 5,
+            "loo_range": [
+              0.00649732,
+              0.012091
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.13356967,
+            "ci": [
+              -0.15912513,
+              -0.10844287
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.13907438,
+              -0.12757828
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.67346371,
+            "ci": [
+              -0.77668574,
+              -0.55130125
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.71815745,
+              -0.65307483
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.23215744,
+            "ci": [
+              -0.29895481,
+              -0.15666983
+            ],
+            "improved": 13,
+            "loo_range": [
+              -0.25896846,
+              -0.21873
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.13906297,
+            "ci": [
+              0.11175223,
+              0.16647187
+            ],
+            "improved": 0,
+            "loo_range": [
+              0.13215664,
+              0.14533213
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.63483489,
+          "earlier": 0.49184659,
+          "equilibrium": 0.62541626,
+          "inverted": 1.29887997,
+          "mean": 0.8575737,
+          "recent": 0.48635329
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.83951532,
+          "earlier": 0.66020932,
+          "equilibrium": 0.81506984,
+          "inverted": 1.51585358,
+          "mean": 1.02499468,
+          "recent": 0.65768099
+        },
+        "ties": 0
+      },
+      "1.0": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": 0.00060533,
+            "ci": [
+              -0.00443906,
+              0.00544794
+            ],
+            "improved": 7,
+            "loo_range": [
+              -0.00043459,
+              0.00217297
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.05609362,
+            "ci": [
+              0.0306699,
+              0.08656174
+            ],
+            "improved": 13,
+            "loo_range": [
+              0.04476315,
+              0.061495
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.27966102,
+            "ci": [
+              0.2231588,
+              0.3311138
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.27031725,
+              0.29682747
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.55932203,
+            "ci": [
+              0.44631759,
+              0.6622276
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.54063451,
+              0.59365493
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.28732849,
+            "ci": [
+              0.2255801,
+              0.34463277
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.27705346,
+              0.30704042
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.062954,
+            "ci": [
+              0.03995157,
+              0.09140436
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.05193394,
+              0.06736202
+            ]
+          }
+        },
+        "bouts": 84,
+        "direction": {
+          "direct": {
+            "agreement": 0.78026634,
+            "balanced_accuracy": 0.78242768,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.83575464,
+            "balanced_accuracy": 0.83833743,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.77966102,
+            "balanced_accuracy": 0.78180784,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.22033898,
+            "balanced_accuracy": 0.21819216,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.84261501,
+            "balanced_accuracy": 0.84465232,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.49233253,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 4956,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": 0.00713677,
+            "ci": [
+              -0.00013349,
+              0.0143665
+            ],
+            "improved": 6,
+            "loo_range": [
+              0.00538669,
+              0.00911505
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.12817665,
+            "ci": [
+              -0.15913606,
+              -0.09840308
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.13467336,
+              -0.12096434
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.69414248,
+            "ci": [
+              -0.78736041,
+              -0.57884905
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.73723442,
+              -0.67856362
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.24882607,
+            "ci": [
+              -0.30947102,
+              -0.17653115
+            ],
+            "improved": 13,
+            "loo_range": [
+              -0.27382852,
+              -0.23909536
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.13010092,
+            "ci": [
+              0.09748819,
+              0.16267633
+            ],
+            "improved": 0,
+            "loo_range": [
+              0.12284923,
+              0.13790723
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.62780127,
+          "earlier": 0.49248786,
+          "equilibrium": 0.62066451,
+          "inverted": 1.31480699,
+          "mean": 0.86949058,
+          "recent": 0.49056359
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.82945523,
+          "earlier": 0.65921057,
+          "equilibrium": 0.80814909,
+          "inverted": 1.53323585,
+          "mean": 1.03443585,
+          "recent": 0.65424406
+        },
+        "ties": 0
+      },
+      "2.0": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": -0.00322841,
+            "ci": [
+              -0.00766747,
+              0.00121065
+            ],
+            "improved": 4,
+            "loo_range": [
+              -0.00434594,
+              -0.00239027
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.03995157,
+            "ci": [
+              0.01937046,
+              0.06436642
+            ],
+            "improved": 10,
+            "loo_range": [
+              0.03172534,
+              0.04345937
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.29297821,
+            "ci": [
+              0.23708636,
+              0.34221146
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.28422425,
+              0.31029987
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.58595642,
+            "ci": [
+              0.47417272,
+              0.68442292
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.5684485,
+              0.62059974
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.3054883,
+            "ci": [
+              0.24697337,
+              0.35815174
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.29595828,
+              0.32268579
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.03793382,
+            "ci": [
+              0.01916868,
+              0.05972559
+            ],
+            "improved": 13,
+            "loo_range": [
+              0.03063885,
+              0.04237288
+            ]
+          }
+        },
+        "bouts": 84,
+        "direction": {
+          "direct": {
+            "agreement": 0.7897498,
+            "balanced_accuracy": 0.79201482,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.83292978,
+            "balanced_accuracy": 0.83579235,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.79297821,
+            "balanced_accuracy": 0.79524521,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.20702179,
+            "balanced_accuracy": 0.20475479,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.83091203,
+            "balanced_accuracy": 0.83310675,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.48748991,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 4956,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": 0.01042009,
+            "ci": [
+              0.000126,
+              0.02155079
+            ],
+            "improved": 6,
+            "loo_range": [
+              0.00726423,
+              0.01256097
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.12645792,
+            "ci": [
+              -0.15444558,
+              -0.10224148
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.13026515,
+              -0.11856848
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.67792139,
+            "ci": [
+              -0.792318,
+              -0.5487448
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.72018507,
+              -0.65945959
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.23416053,
+            "ci": [
+              -0.30877452,
+              -0.15129474
+            ],
+            "improved": 13,
+            "loo_range": [
+              -0.25938004,
+              -0.22288428
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.12636205,
+            "ci": [
+              0.10057358,
+              0.15330102
+            ],
+            "improved": 0,
+            "loo_range": [
+              0.12042285,
+              0.13115577
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.63145873,
+          "earlier": 0.49458072,
+          "equilibrium": 0.62103864,
+          "inverted": 1.29896003,
+          "mean": 0.85519917,
+          "recent": 0.4946766
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.83652427,
+          "earlier": 0.66160313,
+          "equilibrium": 0.81162468,
+          "inverted": 1.5174256,
+          "mean": 1.02318139,
+          "recent": 0.66566777
+        },
+        "ties": 0
+      },
+      "4.0": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": -0.00242131,
+            "ci": [
+              -0.00706215,
+              0.00221953
+            ],
+            "improved": 5,
+            "loo_range": [
+              -0.00369405,
+              -0.00108648
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.03853914,
+            "ci": [
+              0.01896691,
+              0.06073951
+            ],
+            "improved": 12,
+            "loo_range": [
+              0.03129074,
+              0.04302477
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.29075868,
+            "ci": [
+              0.23527038,
+              0.33958838
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.28139939,
+              0.3083442
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.58151735,
+            "ci": [
+              0.47054076,
+              0.67917676
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.56279878,
+              0.6166884
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.30064568,
+            "ci": [
+              0.24192897,
+              0.35270379
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.29074316,
+              0.31833985
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.03188055,
+            "ci": [
+              0.01634383,
+              0.05024213
+            ],
+            "improved": 13,
+            "loo_range": [
+              0.02564103,
+              0.03520209
+            ]
+          }
+        },
+        "bouts": 84,
+        "direction": {
+          "direct": {
+            "agreement": 0.78833737,
+            "balanced_accuracy": 0.79049406,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.82929782,
+            "balanced_accuracy": 0.83210849,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.79075868,
+            "balanced_accuracy": 0.79301964,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.20924132,
+            "balanced_accuracy": 0.20698036,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.82263923,
+            "balanced_accuracy": 0.82539236,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.49011299,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 4956,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": 0.00947256,
+            "ci": [
+              -0.00091912,
+              0.02034402
+            ],
+            "improved": 6,
+            "loo_range": [
+              0.00664142,
+              0.01168855
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.12785958,
+            "ci": [
+              -0.15438348,
+              -0.10423943
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.13266702,
+              -0.12056415
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.66901841,
+            "ci": [
+              -0.78395536,
+              -0.53830019
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.7123861,
+              -0.64976161
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.2295277,
+            "ci": [
+              -0.3038124,
+              -0.1471652
+            ],
+            "improved": 13,
+            "loo_range": [
+              -0.25527316,
+              -0.21775422
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.11391502,
+            "ci": [
+              0.09110145,
+              0.13701579
+            ],
+            "improved": 0,
+            "loo_range": [
+              0.10825792,
+              0.11919135
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.6403382,
+          "earlier": 0.50300607,
+          "equilibrium": 0.63086565,
+          "inverted": 1.29988405,
+          "mean": 0.86039334,
+          "recent": 0.51695063
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.85043789,
+          "earlier": 0.67402618,
+          "equilibrium": 0.82575905,
+          "inverted": 1.52007215,
+          "mean": 1.03094596,
+          "recent": 0.69086643
+        },
+        "ties": 0
+      }
+    },
+    "extremes": {
+      "0.5": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": 0.00181598,
+            "ci": [
+              -0.00060533,
+              0.00423729
+            ],
+            "improved": 4,
+            "loo_range": [
+              0.00130378,
+              0.00260756
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.05992736,
+            "ci": [
+              0.02118644,
+              0.10411622
+            ],
+            "improved": 9,
+            "loo_range": [
+              0.04889179,
+              0.06649283
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.29116223,
+            "ci": [
+              0.23002421,
+              0.34806295
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.28031291,
+              0.3083442
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.58232446,
+            "ci": [
+              0.46004843,
+              0.69612591
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.56062581,
+              0.6166884
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.29782082,
+            "ci": [
+              0.23364104,
+              0.35774818
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.28487614,
+              0.31747066
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.0653753,
+            "ci": [
+              0.0248184,
+              0.11138015
+            ],
+            "improved": 10,
+            "loo_range": [
+              0.05280313,
+              0.07366362
+            ]
+          }
+        },
+        "bouts": 28,
+        "direction": {
+          "direct": {
+            "agreement": 0.79297821,
+            "balanced_accuracy": 0.79460515,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.85108959,
+            "balanced_accuracy": 0.85273462,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.79116223,
+            "balanced_accuracy": 0.79283863,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.20883777,
+            "balanced_accuracy": 0.20716137,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.85653753,
+            "balanced_accuracy": 0.85854566,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.4933414,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 1652,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": 0.04970452,
+            "ci": [
+              0.03272259,
+              0.06745344
+            ],
+            "improved": 0,
+            "loo_range": [
+              0.04511888,
+              0.05311256
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.14658425,
+            "ci": [
+              -0.22067656,
+              -0.07968393
+            ],
+            "improved": 12,
+            "loo_range": [
+              -0.15875848,
+              -0.12890496
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.75613469,
+            "ci": [
+              -0.92024482,
+              -0.58408897
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.80185964,
+              -0.71699793
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.19422825,
+            "ci": [
+              -0.30027415,
+              -0.08579626
+            ],
+            "improved": 11,
+            "loo_range": [
+              -0.22243838,
+              -0.16957609
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.14929967,
+            "ci": [
+              0.08758213,
+              0.21909025
+            ],
+            "improved": 1,
+            "loo_range": [
+              0.13102543,
+              0.16137999
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.70858383,
+          "earlier": 0.51229506,
+          "equilibrium": 0.65887931,
+          "inverted": 1.415014,
+          "mean": 0.85310756,
+          "recent": 0.50957964
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.95649335,
+          "earlier": 0.69424223,
+          "equilibrium": 0.87854442,
+          "inverted": 1.65516542,
+          "mean": 1.02626867,
+          "recent": 0.69003621
+        },
+        "ties": 0
+      },
+      "1.0": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": 0.00121065,
+            "ci": [
+              -0.00181598,
+              0.00484262
+            ],
+            "improved": 3,
+            "loo_range": [
+              0.0,
+              0.00195567
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.06598063,
+            "ci": [
+              0.03510896,
+              0.10230024
+            ],
+            "improved": 13,
+            "loo_range": [
+              0.05606258,
+              0.07170795
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.26755448,
+            "ci": [
+              0.20762712,
+              0.32627119
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.25554107,
+              0.2809648
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.53510896,
+            "ci": [
+              0.41525424,
+              0.65254237
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.51108214,
+              0.5619296
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.27602906,
+            "ci": [
+              0.21186441,
+              0.3401937
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.26401565,
+              0.29074316
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.06053269,
+            "ci": [
+              0.02542373,
+              0.10110472
+            ],
+            "improved": 10,
+            "loo_range": [
+              0.04954368,
+              0.06649283
+            ]
+          }
+        },
+        "bouts": 28,
+        "direction": {
+          "direct": {
+            "agreement": 0.76876513,
+            "balanced_accuracy": 0.77031864,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.83353511,
+            "balanced_accuracy": 0.83705763,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.76755448,
+            "balanced_accuracy": 0.76910673,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.23244552,
+            "balanced_accuracy": 0.23089327,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.82808717,
+            "balanced_accuracy": 0.82954926,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.49152542,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 1652,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": 0.04784558,
+            "ci": [
+              0.03010207,
+              0.06522137
+            ],
+            "improved": 0,
+            "loo_range": [
+              0.04320675,
+              0.05143858
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.12873891,
+            "ci": [
+              -0.19899074,
+              -0.06637116
+            ],
+            "improved": 13,
+            "loo_range": [
+              -0.14010249,
+              -0.10731273
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.80550643,
+            "ci": [
+              -0.95919955,
+              -0.63278949
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.85670897,
+              -0.77769702
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.23191222,
+            "ci": [
+              -0.33293783,
+              -0.12003357
+            ],
+            "improved": 11,
+            "loo_range": [
+              -0.26054283,
+              -0.21448447
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.13556684,
+            "ci": [
+              0.07237894,
+              0.20424215
+            ],
+            "improved": 2,
+            "loo_range": [
+              0.11556718,
+              0.14700747
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.69384058,
+          "earlier": 0.51725609,
+          "equilibrium": 0.645995,
+          "inverted": 1.45150143,
+          "mean": 0.87790722,
+          "recent": 0.51042816
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.93926347,
+          "earlier": 0.69606904,
+          "equilibrium": 0.86758796,
+          "inverted": 1.68392879,
+          "mean": 1.04453104,
+          "recent": 0.67076054
+        },
+        "ties": 0
+      },
+      "2.0": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": -0.00060533,
+            "ci": [
+              -0.00423729,
+              0.00242131
+            ],
+            "improved": 2,
+            "loo_range": [
+              -0.00130378,
+              0.00065189
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.05024213,
+            "ci": [
+              0.01815981,
+              0.08898305
+            ],
+            "improved": 11,
+            "loo_range": [
+              0.03780965,
+              0.05541069
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.26876513,
+            "ci": [
+              0.20823245,
+              0.32749697
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.25554107,
+              0.28552803
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.53753027,
+            "ci": [
+              0.41646489,
+              0.65499395
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.51108214,
+              0.57105606
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.27360775,
+            "ci": [
+              0.20581114,
+              0.33898305
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.25945241,
+              0.29139505
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.05266344,
+            "ci": [
+              0.01937046,
+              0.08898305
+            ],
+            "improved": 11,
+            "loo_range": [
+              0.04302477,
+              0.05932203
+            ]
+          }
+        },
+        "bouts": 28,
+        "direction": {
+          "direct": {
+            "agreement": 0.76815981,
+            "balanced_accuracy": 0.77113432,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.81900726,
+            "balanced_accuracy": 0.82405368,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.76876513,
+            "balanced_accuracy": 0.77159958,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.23123487,
+            "balanced_accuracy": 0.22840042,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.82142857,
+            "balanced_accuracy": 0.82474278,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.49515738,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 1652,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": 0.05267581,
+            "ci": [
+              0.03451937,
+              0.07173637
+            ],
+            "improved": 0,
+            "loo_range": [
+              0.04799577,
+              0.05653072
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.13300054,
+            "ci": [
+              -0.20470066,
+              -0.06878083
+            ],
+            "improved": 12,
+            "loo_range": [
+              -0.14473014,
+              -0.11386309
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.79614591,
+            "ci": [
+              -0.95044026,
+              -0.6349572
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.83415019,
+              -0.76655935
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.21213851,
+            "ci": [
+              -0.32231664,
+              -0.09807184
+            ],
+            "improved": 10,
+            "loo_range": [
+              -0.23721941,
+              -0.19198845
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.12569664,
+            "ci": [
+              0.06669853,
+              0.19168586
+            ],
+            "improved": 1,
+            "loo_range": [
+              0.10738671,
+              0.13613135
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.69269213,
+          "earlier": 0.50701578,
+          "equilibrium": 0.64001632,
+          "inverted": 1.43616223,
+          "mean": 0.85215483,
+          "recent": 0.51431968
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.92437795,
+          "earlier": 0.67705577,
+          "equilibrium": 0.84848034,
+          "inverted": 1.66532978,
+          "mean": 1.02086509,
+          "recent": 0.68295577
+        },
+        "ties": 0
+      },
+      "4.0": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": 0.0,
+            "ci": [
+              -0.00484262,
+              0.00363196
+            ],
+            "improved": 4,
+            "loo_range": [
+              -0.00065189,
+              0.00195567
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.04782082,
+            "ci": [
+              0.01937046,
+              0.08292978
+            ],
+            "improved": 11,
+            "loo_range": [
+              0.03780965,
+              0.05149935
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.26634383,
+            "ci": [
+              0.20641646,
+              0.32325969
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.25554107,
+              0.28292047
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.53268765,
+            "ci": [
+              0.41283293,
+              0.64651937
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.51108214,
+              0.56584094
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.26876513,
+            "ci": [
+              0.20155872,
+              0.33292978
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.25554107,
+              0.28683181
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.04539952,
+            "ci": [
+              0.01937046,
+              0.07384988
+            ],
+            "improved": 11,
+            "loo_range": [
+              0.03715776,
+              0.05149935
+            ]
+          }
+        },
+        "bouts": 28,
+        "direction": {
+          "direct": {
+            "agreement": 0.76634383,
+            "balanced_accuracy": 0.76928704,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.81416465,
+            "balanced_accuracy": 0.81882123,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.76634383,
+            "balanced_accuracy": 0.76944012,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.23365617,
+            "balanced_accuracy": 0.23055988,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.81174334,
+            "balanced_accuracy": 0.81609658,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.49757869,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 1652,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": 0.05018007,
+            "ci": [
+              0.03121539,
+              0.06940327
+            ],
+            "improved": 1,
+            "loo_range": [
+              0.04544948,
+              0.05440266
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.12879685,
+            "ci": [
+              -0.19872156,
+              -0.06608954
+            ],
+            "improved": 12,
+            "loo_range": [
+              -0.14147501,
+              -0.10938714
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.78322891,
+            "ci": [
+              -0.94140323,
+              -0.61935803
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.82246238,
+              -0.75378742
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.20614645,
+            "ci": [
+              -0.31653613,
+              -0.09333032
+            ],
+            "improved": 10,
+            "loo_range": [
+              -0.23191686,
+              -0.18572283
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.11297722,
+            "ci": [
+              0.06124258,
+              0.16903677
+            ],
+            "improved": 2,
+            "loo_range": [
+              0.09902798,
+              0.12281316
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.69660182,
+          "earlier": 0.51762491,
+          "equilibrium": 0.64642176,
+          "inverted": 1.42965067,
+          "mean": 0.85256821,
+          "recent": 0.53344454
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.93612046,
+          "earlier": 0.6915986,
+          "equilibrium": 0.85960238,
+          "inverted": 1.65988991,
+          "mean": 1.02125116,
+          "recent": 0.70401649
+        },
+        "ties": 0
+      }
+    },
+    "interior": {
+      "0.5": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": -0.0,
+            "ci": [
+              -0.00393462,
+              0.00393462
+            ],
+            "improved": 7,
+            "loo_range": [
+              -0.00097784,
+              0.00097784
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.02663438,
+            "ci": [
+              0.00030266,
+              0.05357143
+            ],
+            "improved": 10,
+            "loo_range": [
+              0.01857888,
+              0.03487614
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.30901937,
+            "ci": [
+              0.25302663,
+              0.35866374
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.30019557,
+              0.32724902
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.61803874,
+            "ci": [
+              0.50605327,
+              0.71732748
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.60039113,
+              0.65449804
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.3153753,
+            "ci": [
+              0.2533293,
+              0.37046762
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.30606258,
+              0.33637549
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.03601695,
+            "ci": [
+              0.01543584,
+              0.05780872
+            ],
+            "improved": 10,
+            "loo_range": [
+              0.02900913,
+              0.04074316
+            ]
+          }
+        },
+        "bouts": 56,
+        "direction": {
+          "direct": {
+            "agreement": 0.80901937,
+            "balanced_accuracy": 0.81079757,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.83565375,
+            "balanced_accuracy": 0.83754503,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.80901937,
+            "balanced_accuracy": 0.81084235,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.19098063,
+            "balanced_accuracy": 0.18915765,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.84503632,
+            "balanced_accuracy": 0.8469102,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.49364407,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 3304,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": -0.01072432,
+            "ci": [
+              -0.019981,
+              -0.00152776
+            ],
+            "improved": 11,
+            "loo_range": [
+              -0.01337346,
+              -0.00841978
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.12706238,
+            "ci": [
+              -0.14850444,
+              -0.10724368
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.13210368,
+              -0.12101812
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.63212822,
+            "ci": [
+              -0.72369716,
+              -0.51939362
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.67630636,
+              -0.6179155
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.25112203,
+            "ci": [
+              -0.30963402,
+              -0.18083024
+            ],
+            "improved": 13,
+            "loo_range": [
+              -0.2772335,
+              -0.24158437
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.13394462,
+            "ci": [
+              0.10866653,
+              0.16239225
+            ],
+            "improved": 0,
+            "loo_range": [
+              0.12440302,
+              0.14061028
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.59796041,
+          "earlier": 0.48162236,
+          "equilibrium": 0.60868474,
+          "inverted": 1.24081296,
+          "mean": 0.85980677,
+          "recent": 0.47474011
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.7744283,
+          "earlier": 0.64251723,
+          "equilibrium": 0.78140138,
+          "inverted": 1.44115642,
+          "mean": 1.0243571,
+          "recent": 0.64089113
+        },
+        "ties": 0
+      },
+      "1.0": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": 0.00030266,
+            "ci": [
+              -0.00696126,
+              0.00726392
+            ],
+            "improved": 7,
+            "loo_range": [
+              -0.00097784,
+              0.00260756
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.05115012,
+            "ci": [
+              0.02179177,
+              0.08474576
+            ],
+            "improved": 10,
+            "loo_range": [
+              0.03911343,
+              0.05736636
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.28571429,
+            "ci": [
+              0.2251816,
+              0.33928571
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.27607562,
+              0.30573664
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.57142857,
+            "ci": [
+              0.4503632,
+              0.67857143
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.55215124,
+              0.61147327
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.29297821,
+            "ci": [
+              0.22336562,
+              0.35562954
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.28194263,
+              0.31518905
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.06416465,
+            "ci": [
+              0.03904358,
+              0.093523
+            ],
+            "improved": 13,
+            "loo_range": [
+              0.05312907,
+              0.06942634
+            ]
+          }
+        },
+        "bouts": 56,
+        "direction": {
+          "direct": {
+            "agreement": 0.78601695,
+            "balanced_accuracy": 0.7884822,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.83686441,
+            "balanced_accuracy": 0.83897733,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.78571429,
+            "balanced_accuracy": 0.78815839,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.21428571,
+            "balanced_accuracy": 0.21184161,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.84987893,
+            "balanced_accuracy": 0.85220385,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.49273608,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 3304,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": -0.01321764,
+            "ci": [
+              -0.02048019,
+              -0.00650763
+            ],
+            "improved": 11,
+            "loo_range": [
+              -0.01488283,
+              -0.01109521
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.12789551,
+            "ci": [
+              -0.15057416,
+              -0.10490825
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.13393717,
+              -0.12126428
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.63846051,
+            "ci": [
+              -0.72306219,
+              -0.5360226
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.67749714,
+              -0.6228861
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.257283,
+            "ci": [
+              -0.31036418,
+              -0.19280294
+            ],
+            "improved": 13,
+            "loo_range": [
+              -0.28047136,
+              -0.24903465
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.12736796,
+            "ci": [
+              0.10095197,
+              0.15448613
+            ],
+            "improved": 0,
+            "loo_range": [
+              0.11828402,
+              0.13426392
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.59478162,
+          "earlier": 0.48010375,
+          "equilibrium": 0.60799926,
+          "inverted": 1.24645977,
+          "mean": 0.86528225,
+          "recent": 0.4806313
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.76869113,
+          "earlier": 0.63998579,
+          "equilibrium": 0.77672581,
+          "inverted": 1.45203657,
+          "mean": 1.02935113,
+          "recent": 0.64582744
+        },
+        "ties": 0
+      },
+      "2.0": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": -0.00453995,
+            "ci": [
+              -0.01180387,
+              0.00272397
+            ],
+            "improved": 5,
+            "loo_range": [
+              -0.00619296,
+              -0.00293351
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.0348063,
+            "ci": [
+              0.01422518,
+              0.05599274
+            ],
+            "improved": 10,
+            "loo_range": [
+              0.02868318,
+              0.03943937
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.30508475,
+            "ci": [
+              0.24878935,
+              0.35502421
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.29563233,
+              0.32268579
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.61016949,
+            "ci": [
+              0.49757869,
+              0.71004843
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.59126467,
+              0.64537158
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.32142857,
+            "ci": [
+              0.26150121,
+              0.375
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.31127771,
+              0.33996089
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.03056901,
+            "ci": [
+              0.01482294,
+              0.04872881
+            ],
+            "improved": 12,
+            "loo_range": [
+              0.02444589,
+              0.03422425
+            ]
+          }
+        },
+        "bouts": 56,
+        "direction": {
+          "direct": {
+            "agreement": 0.80054479,
+            "balanced_accuracy": 0.80245507,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.83989104,
+            "balanced_accuracy": 0.84166168,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.80508475,
+            "balanced_accuracy": 0.80706803,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.19491525,
+            "balanced_accuracy": 0.19293197,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.83565375,
+            "balanced_accuracy": 0.83728874,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.48365617,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 3304,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": -0.01070778,
+            "ci": [
+              -0.0199307,
+              -0.00111755
+            ],
+            "improved": 12,
+            "loo_range": [
+              -0.01325045,
+              -0.00838715
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.12318661,
+            "ci": [
+              -0.1419198,
+              -0.10452546
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.12749984,
+              -0.11921651
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.61880913,
+            "ci": [
+              -0.72436434,
+              -0.49211845
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.66403266,
+              -0.60168567
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.24517154,
+            "ci": [
+              -0.30903813,
+              -0.17056719
+            ],
+            "improved": 13,
+            "loo_range": [
+              -0.27109438,
+              -0.23447306
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.12669475,
+            "ci": [
+              0.10383239,
+              0.15086376
+            ],
+            "improved": 0,
+            "loo_range": [
+              0.11851066,
+              0.13337737
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.60084203,
+          "earlier": 0.48836319,
+          "equilibrium": 0.61154981,
+          "inverted": 1.23035894,
+          "mean": 0.85672134,
+          "recent": 0.48485506
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.78893725,
+          "earlier": 0.65373985,
+          "equilibrium": 0.79255441,
+          "inverted": 1.4377792,
+          "mean": 1.02433757,
+          "recent": 0.65685316
+        },
+        "ties": 0
+      },
+      "4.0": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": -0.00363196,
+            "ci": [
+              -0.01029056,
+              0.00272397
+            ],
+            "improved": 5,
+            "loo_range": [
+              -0.00521512,
+              -0.00162973
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.03389831,
+            "ci": [
+              0.01543584,
+              0.05266344
+            ],
+            "improved": 10,
+            "loo_range": [
+              0.02803129,
+              0.03878748
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.3029661,
+            "ci": [
+              0.24636804,
+              0.35320823
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.29400261,
+              0.32105606
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.6059322,
+            "ci": [
+              0.49273608,
+              0.70641646
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.58800522,
+              0.64211213
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.31658596,
+            "ci": [
+              0.25696126,
+              0.36985472
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.30671447,
+              0.3357236
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.02512107,
+            "ci": [
+              0.01119855,
+              0.04116223
+            ],
+            "improved": 12,
+            "loo_range": [
+              0.01923077,
+              0.02900913
+            ]
+          }
+        },
+        "bouts": 56,
+        "direction": {
+          "direct": {
+            "agreement": 0.79933414,
+            "balanced_accuracy": 0.80109757,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.83686441,
+            "balanced_accuracy": 0.83875212,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.8029661,
+            "balanced_accuracy": 0.80480941,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.1970339,
+            "balanced_accuracy": 0.19519059,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.82808717,
+            "balanced_accuracy": 0.83004026,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.48638015,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 3304,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": -0.0108812,
+            "ci": [
+              -0.01979154,
+              -0.00165398
+            ],
+            "improved": 12,
+            "loo_range": [
+              -0.01350032,
+              -0.00861992
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.12739094,
+            "ci": [
+              -0.1461061,
+              -0.10863054
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.13141941,
+              -0.12364181
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.61191315,
+            "ci": [
+              -0.71739542,
+              -0.48348171
+            ],
+            "improved": 13,
+            "loo_range": [
+              -0.65910568,
+              -0.59476477
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.24121832,
+            "ci": [
+              -0.30516061,
+              -0.16533469
+            ],
+            "improved": 13,
+            "loo_range": [
+              -0.26860488,
+              -0.23067245
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.11438391,
+            "ci": [
+              0.09410987,
+              0.13621103
+            ],
+            "improved": 0,
+            "loo_range": [
+              0.10672528,
+              0.11892183
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.6122064,
+          "earlier": 0.49569665,
+          "equilibrium": 0.62308759,
+          "inverted": 1.23500075,
+          "mean": 0.86430591,
+          "recent": 0.50870368
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.80418042,
+          "earlier": 0.66506588,
+          "equilibrium": 0.80830618,
+          "inverted": 1.44509922,
+          "mean": 1.03575933,
+          "recent": 0.68419663
+        },
+        "ties": 0
+      }
+    }
+  },
+  "person": {
+    "all": {
+      "0.5": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": -0.00363196,
+            "ci": [
+              -0.0074657,
+              0.00020178
+            ],
+            "improved": 5,
+            "loo_range": [
+              -0.00434594,
+              -0.00282486
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.03732849,
+            "ci": [
+              0.01815981,
+              0.05871671
+            ],
+            "improved": 12,
+            "loo_range": [
+              0.03020426,
+              0.04237288
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.30347054,
+            "ci": [
+              0.25181598,
+              0.34826977
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.29508909,
+              0.32029552
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.60694108,
+            "ci": [
+              0.50363196,
+              0.69653955
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.59017818,
+              0.64059105
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.30992736,
+            "ci": [
+              0.25282486,
+              0.36057304
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.29965233,
+              0.32920469
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.04519774,
+            "ci": [
+              0.0256255,
+              0.06699455
+            ],
+            "improved": 13,
+            "loo_range": [
+              0.03824424,
+              0.04910908
+            ]
+          }
+        },
+        "bouts": 84,
+        "direction": {
+          "direct": {
+            "agreement": 0.79983858,
+            "balanced_accuracy": 0.8015457,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.84079903,
+            "balanced_accuracy": 0.84260823,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.80347054,
+            "balanced_accuracy": 0.80505549,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.19652946,
+            "balanced_accuracy": 0.19494451,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.84866828,
+            "balanced_accuracy": 0.85062602,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.49354318,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 4956,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": -0.00689108,
+            "ci": [
+              -0.01465554,
+              0.00089145
+            ],
+            "improved": 10,
+            "loo_range": [
+              -0.00872207,
+              -0.00488664
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.12002247,
+            "ci": [
+              -0.1395439,
+              -0.09940781
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.12545156,
+              -0.11582533
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.66891256,
+            "ci": [
+              -0.76725428,
+              -0.5487437
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.71445053,
+              -0.65067637
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.24570463,
+            "ci": [
+              -0.31000273,
+              -0.1712253
+            ],
+            "improved": 13,
+            "loo_range": [
+              -0.27293926,
+              -0.23331777
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.12561753,
+            "ci": [
+              0.10218957,
+              0.14808827
+            ],
+            "improved": 0,
+            "loo_range": [
+              0.12092141,
+              0.1318549
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.60497799,
+          "earlier": 0.49184659,
+          "equilibrium": 0.61186907,
+          "inverted": 1.28078162,
+          "mean": 0.8575737,
+          "recent": 0.48625154
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.79009523,
+          "earlier": 0.66020932,
+          "equilibrium": 0.79303877,
+          "inverted": 1.49228352,
+          "mean": 1.02499468,
+          "recent": 0.65753207
+        },
+        "ties": 0
+      },
+      "1.0": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": -0.00242131,
+            "ci": [
+              -0.00585149,
+              0.00141243
+            ],
+            "improved": 2,
+            "loo_range": [
+              -0.00369405,
+              -0.00152108
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.04983858,
+            "ci": [
+              0.02623083,
+              0.07828894
+            ],
+            "improved": 12,
+            "loo_range": [
+              0.03911343,
+              0.0547588
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.28591606,
+            "ci": [
+              0.22780468,
+              0.33757062
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.27748805,
+              0.30356367
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.57183212,
+            "ci": [
+              0.45560936,
+              0.67514124
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.5549761,
+              0.60712734
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.29358354,
+            "ci": [
+              0.23083132,
+              0.35108959
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.28400695,
+              0.31377662
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.05750605,
+            "ci": [
+              0.03611784,
+              0.0839437
+            ],
+            "improved": 13,
+            "loo_range": [
+              0.04715341,
+              0.06214689
+            ]
+          }
+        },
+        "bouts": 84,
+        "direction": {
+          "direct": {
+            "agreement": 0.78349475,
+            "balanced_accuracy": 0.78559008,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.83575464,
+            "balanced_accuracy": 0.83833743,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.78591606,
+            "balanced_accuracy": 0.78803162,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.21408394,
+            "balanced_accuracy": 0.21196838,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.84342211,
+            "balanced_accuracy": 0.84541443,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.49233253,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 4956,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": -0.00986611,
+            "ci": [
+              -0.01628751,
+              -0.00357804
+            ],
+            "improved": 10,
+            "loo_range": [
+              -0.01161651,
+              -0.00803016
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.1157208,
+            "ci": [
+              -0.14090006,
+              -0.09114556
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.12176603,
+              -0.1096761
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.68848324,
+            "ci": [
+              -0.78003816,
+              -0.5717455
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.73327392,
+              -0.67365987
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.26128192,
+            "ci": [
+              -0.32095285,
+              -0.18887648
+            ],
+            "improved": 13,
+            "loo_range": [
+              -0.28738103,
+              -0.25181238
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.11762596,
+            "ci": [
+              0.08918499,
+              0.14540758
+            ],
+            "improved": 0,
+            "loo_range": [
+              0.11160308,
+              0.12569669
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.59834255,
+          "earlier": 0.49248786,
+          "equilibrium": 0.60820866,
+          "inverted": 1.2966919,
+          "mean": 0.86949058,
+          "recent": 0.4905827
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.78310679,
+          "earlier": 0.65921057,
+          "equilibrium": 0.78747805,
+          "inverted": 1.50928525,
+          "mean": 1.03443585,
+          "recent": 0.65412534
+        },
+        "ties": 0
+      },
+      "2.0": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": -0.00020178,
+            "ci": [
+              -0.00484262,
+              0.00423729
+            ],
+            "improved": 5,
+            "loo_range": [
+              -0.00152108,
+              0.00130378
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.04116223,
+            "ci": [
+              0.02118644,
+              0.0645682
+            ],
+            "improved": 12,
+            "loo_range": [
+              0.03281182,
+              0.04584963
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.29176755,
+            "ci": [
+              0.23648103,
+              0.34039548
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.28248588,
+              0.30899609
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.58353511,
+            "ci": [
+              0.47296207,
+              0.68079096
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.56497175,
+              0.61799218
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.30427764,
+            "ci": [
+              0.24596449,
+              0.35552865
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.2942199,
+              0.32138201
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.03813559,
+            "ci": [
+              0.02017756,
+              0.05932203
+            ],
+            "improved": 12,
+            "loo_range": [
+              0.03063885,
+              0.04172099
+            ]
+          }
+        },
+        "bouts": 84,
+        "direction": {
+          "direct": {
+            "agreement": 0.79156578,
+            "balanced_accuracy": 0.79398606,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.83292978,
+            "balanced_accuracy": 0.83579235,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.79176755,
+            "balanced_accuracy": 0.79402863,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.20823245,
+            "balanced_accuracy": 0.20597137,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.82990315,
+            "balanced_accuracy": 0.83215222,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.48748991,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 4956,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": -0.00737921,
+            "ci": [
+              -0.01498581,
+              0.00043959
+            ],
+            "improved": 10,
+            "loo_range": [
+              -0.00928962,
+              -0.00560745
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.11414754,
+            "ci": [
+              -0.13815328,
+              -0.0928291
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.11839662,
+              -0.1070967
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.67050223,
+            "ci": [
+              -0.7809123,
+              -0.54172112
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.71462237,
+              -0.65400865
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.2464709,
+            "ci": [
+              -0.3184259,
+              -0.16528308
+            ],
+            "improved": 13,
+            "loo_range": [
+              -0.27281265,
+              -0.2353399
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.11452246,
+            "ci": [
+              0.09159678,
+              0.13750584
+            ],
+            "improved": 0,
+            "loo_range": [
+              0.10933423,
+              0.12002881
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.60134906,
+          "earlier": 0.49458072,
+          "equilibrium": 0.60872827,
+          "inverted": 1.2792305,
+          "mean": 0.85519917,
+          "recent": 0.49420581
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.79013634,
+          "earlier": 0.66160313,
+          "equilibrium": 0.79252403,
+          "inverted": 1.49183355,
+          "mean": 1.02318139,
+          "recent": 0.66523326
+        },
+        "ties": 0
+      },
+      "4.0": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": -0.00282486,
+            "ci": [
+              -0.00605327,
+              0.00060533
+            ],
+            "improved": 3,
+            "loo_range": [
+              -0.00391134,
+              -0.00195567
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.03753027,
+            "ci": [
+              0.01755448,
+              0.05952381
+            ],
+            "improved": 12,
+            "loo_range": [
+              0.03042156,
+              0.04237288
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.29176755,
+            "ci": [
+              0.23587571,
+              0.34059726
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.28205128,
+              0.30899609
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.58353511,
+            "ci": [
+              0.47175141,
+              0.68119451
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.56410256,
+              0.61799218
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.30165456,
+            "ci": [
+              0.24313963,
+              0.35371267
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.29161234,
+              0.31899174
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.0330912,
+            "ci": [
+              0.01694915,
+              0.05246166
+            ],
+            "improved": 13,
+            "loo_range": [
+              0.02629292,
+              0.03650587
+            ]
+          }
+        },
+        "bouts": 84,
+        "direction": {
+          "direct": {
+            "agreement": 0.7889427,
+            "balanced_accuracy": 0.79118202,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.82929782,
+            "balanced_accuracy": 0.83210849,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.79176755,
+            "balanced_accuracy": 0.7940937,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.20823245,
+            "balanced_accuracy": 0.2059063,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.82485876,
+            "balanced_accuracy": 0.82766738,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.49011299,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 84,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 4956,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": -0.00713514,
+            "ci": [
+              -0.01466379,
+              0.00061175
+            ],
+            "improved": 10,
+            "loo_range": [
+              -0.00910455,
+              -0.00531642
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.11527593,
+            "ci": [
+              -0.13819901,
+              -0.09455281
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.11933411,
+              -0.10864877
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.66241946,
+            "ci": [
+              -0.77327652,
+              -0.5328787
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.70767098,
+              -0.64524222
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.24211135,
+            "ci": [
+              -0.31356223,
+              -0.16141982
+            ],
+            "improved": 13,
+            "loo_range": [
+              -0.26895088,
+              -0.23073968
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.10297295,
+            "ci": [
+              0.08209513,
+              0.1234209
+            ],
+            "improved": 0,
+            "loo_range": [
+              0.09808462,
+              0.10762661
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.61114686,
+          "earlier": 0.50300607,
+          "equilibrium": 0.618282,
+          "inverted": 1.28070146,
+          "mean": 0.86039334,
+          "recent": 0.51530905
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.80426216,
+          "earlier": 0.67402618,
+          "equilibrium": 0.80641632,
+          "inverted": 1.49491118,
+          "mean": 1.03094596,
+          "recent": 0.68867221
+        },
+        "ties": 0
+      }
+    },
+    "extremes": {
+      "0.5": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": 0.00242131,
+            "ci": [
+              -0.00363196,
+              0.0090799
+            ],
+            "improved": 6,
+            "loo_range": [
+              -0.0,
+              0.00391134
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.06779661,
+            "ci": [
+              0.03329298,
+              0.1059322
+            ],
+            "improved": 11,
+            "loo_range": [
+              0.05867014,
+              0.07496741
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.28329298,
+            "ci": [
+              0.22578692,
+              0.33595642
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.27118644,
+              0.3011734
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.56658596,
+            "ci": [
+              0.45157385,
+              0.67191283
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.54237288,
+              0.60234681
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.28995157,
+            "ci": [
+              0.22881356,
+              0.34624697
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.27574967,
+              0.31029987
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.07263923,
+            "ci": [
+              0.03631961,
+              0.1125908
+            ],
+            "improved": 12,
+            "loo_range": [
+              0.06258149,
+              0.0821382
+            ]
+          }
+        },
+        "bouts": 28,
+        "direction": {
+          "direct": {
+            "agreement": 0.78571429,
+            "balanced_accuracy": 0.78719373,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.85108959,
+            "balanced_accuracy": 0.85273462,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.78329298,
+            "balanced_accuracy": 0.7848652,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.21670702,
+            "balanced_accuracy": 0.2151348,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.8559322,
+            "balanced_accuracy": 0.85802045,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.4933414,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 1652,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": -0.0027882,
+            "ci": [
+              -0.01100208,
+              0.00557482
+            ],
+            "improved": 9,
+            "loo_range": [
+              -0.00517534,
+              -0.0010009
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.1243562,
+            "ci": [
+              -0.17768545,
+              -0.07625274
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.13387059,
+              -0.1121621
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.6882616,
+            "ci": [
+              -0.82485199,
+              -0.54195617
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.73158953,
+              -0.6542671
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.21645629,
+            "ci": [
+              -0.30458558,
+              -0.12462579
+            ],
+            "improved": 13,
+            "loo_range": [
+              -0.24247638,
+              -0.19483825
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.12715714,
+            "ci": [
+              0.08487437,
+              0.17462355
+            ],
+            "improved": 0,
+            "loo_range": [
+              0.11362824,
+              0.13557409
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.63386307,
+          "earlier": 0.51229506,
+          "equilibrium": 0.63665126,
+          "inverted": 1.32491286,
+          "mean": 0.85310756,
+          "recent": 0.50949412
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.83527526,
+          "earlier": 0.69424223,
+          "equilibrium": 0.83309439,
+          "inverted": 1.55334638,
+          "mean": 1.02626867,
+          "recent": 0.68976593
+        },
+        "ties": 0
+      },
+      "1.0": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": -0.00060533,
+            "ci": [
+              -0.00484262,
+              0.00423729
+            ],
+            "improved": 5,
+            "loo_range": [
+              -0.00195567,
+              0.0
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.05871671,
+            "ci": [
+              0.03087167,
+              0.09141949
+            ],
+            "improved": 12,
+            "loo_range": [
+              0.05019557,
+              0.06388527
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.2748184,
+            "ci": [
+              0.21610169,
+              0.33171913
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.26140808,
+              0.28943937
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.5496368,
+            "ci": [
+              0.43220339,
+              0.66343826
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.52281617,
+              0.57887875
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.28329298,
+            "ci": [
+              0.22033898,
+              0.34443099
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.27183833,
+              0.29791395
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.05569007,
+            "ci": [
+              0.02179177,
+              0.09503632
+            ],
+            "improved": 10,
+            "loo_range": [
+              0.04498044,
+              0.06323338
+            ]
+          }
+        },
+        "bouts": 28,
+        "direction": {
+          "direct": {
+            "agreement": 0.77421308,
+            "balanced_accuracy": 0.77601666,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.83353511,
+            "balanced_accuracy": 0.83705763,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.7748184,
+            "balanced_accuracy": 0.77648425,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.2251816,
+            "balanced_accuracy": 0.22351575,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.83050847,
+            "balanced_accuracy": 0.83183558,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.49152542,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 1652,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": -0.00638381,
+            "ci": [
+              -0.0137243,
+              0.00155155
+            ],
+            "improved": 9,
+            "loo_range": [
+              -0.0088611,
+              -0.00467809
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.10888805,
+            "ci": [
+              -0.16062782,
+              -0.06186553
+            ],
+            "improved": 12,
+            "loo_range": [
+              -0.11932594,
+              -0.0928234
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.73510242,
+            "ci": [
+              -0.86741454,
+              -0.58531592
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.784344,
+              -0.71035948
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.25176308,
+            "ci": [
+              -0.33814648,
+              -0.15555703
+            ],
+            "improved": 12,
+            "loo_range": [
+              -0.27946371,
+              -0.23597728
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.11548064,
+            "ci": [
+              0.06883338,
+              0.16560494
+            ],
+            "improved": 2,
+            "loo_range": [
+              0.10074033,
+              0.12589472
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.61976033,
+          "earlier": 0.51725609,
+          "equilibrium": 0.62614413,
+          "inverted": 1.36124655,
+          "mean": 0.87790722,
+          "recent": 0.5106635
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.82417017,
+          "earlier": 0.69606904,
+          "equilibrium": 0.8245463,
+          "inverted": 1.58220504,
+          "mean": 1.04453104,
+          "recent": 0.67065823
+        },
+        "ties": 0
+      },
+      "2.0": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": 0.00181598,
+            "ci": [
+              -0.00302663,
+              0.00726392
+            ],
+            "improved": 5,
+            "loo_range": [
+              -0.0,
+              0.00325945
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.05387409,
+            "ci": [
+              0.02421308,
+              0.0901937
+            ],
+            "improved": 11,
+            "loo_range": [
+              0.04172099,
+              0.05867014
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.26513317,
+            "ci": [
+              0.205796,
+              0.32142857
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.2535854,
+              0.28161669
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.53026634,
+            "ci": [
+              0.41159201,
+              0.64285714
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.5071708,
+              0.56323338
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.26997579,
+            "ci": [
+              0.2027845,
+              0.33173426
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.25749674,
+              0.28813559
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.05387409,
+            "ci": [
+              0.02300242,
+              0.0877724
+            ],
+            "improved": 11,
+            "loo_range": [
+              0.04432855,
+              0.06127771
+            ]
+          }
+        },
+        "bouts": 28,
+        "direction": {
+          "direct": {
+            "agreement": 0.76694915,
+            "balanced_accuracy": 0.77040056,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.81900726,
+            "balanced_accuracy": 0.82405368,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.76513317,
+            "balanced_accuracy": 0.76835418,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.23486683,
+            "balanced_accuracy": 0.23164582,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.81900726,
+            "balanced_accuracy": 0.82232905,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.49515738,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 1652,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": -0.00202007,
+            "ci": [
+              -0.00981163,
+              0.00583016
+            ],
+            "improved": 7,
+            "loo_range": [
+              -0.00379452,
+              -3.772e-05
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.11168231,
+            "ci": [
+              -0.16280701,
+              -0.06574757
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.11958707,
+              -0.09757281
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.72530449,
+            "ci": [
+              -0.85285593,
+              -0.58897649
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.76026181,
+              -0.69896334
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.23345674,
+            "ci": [
+              -0.32495642,
+              -0.13722767
+            ],
+            "improved": 11,
+            "loo_range": [
+              -0.2561528,
+              -0.21604301
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.10512176,
+            "ci": [
+              0.06276159,
+              0.15265464
+            ],
+            "improved": 0,
+            "loo_range": [
+              0.09141016,
+              0.11203321
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.61667802,
+          "earlier": 0.50701578,
+          "equilibrium": 0.61869809,
+          "inverted": 1.34400259,
+          "mean": 0.85215483,
+          "recent": 0.51357633
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.8048564,
+          "earlier": 0.67705577,
+          "equilibrium": 0.80465251,
+          "inverted": 1.56208829,
+          "mean": 1.02086509,
+          "recent": 0.68196804
+        },
+        "ties": 0
+      },
+      "4.0": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": -0.00060533,
+            "ci": [
+              -0.00484262,
+              0.00363196
+            ],
+            "improved": 4,
+            "loo_range": [
+              -0.00195567,
+              0.00065189
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.0472155,
+            "ci": [
+              0.01997579,
+              0.07929782
+            ],
+            "improved": 11,
+            "loo_range": [
+              0.03780965,
+              0.05149935
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.26694915,
+            "ci": [
+              0.20883777,
+              0.3220339
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.25619296,
+              0.28292047
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.53389831,
+            "ci": [
+              0.41767554,
+              0.6440678
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.51238592,
+              0.56584094
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.26937046,
+            "ci": [
+              0.2027845,
+              0.3311138
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.25749674,
+              0.2874837
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.05266344,
+            "ci": [
+              0.02542373,
+              0.08232446
+            ],
+            "improved": 11,
+            "loo_range": [
+              0.04432855,
+              0.05867014
+            ]
+          }
+        },
+        "bouts": 28,
+        "direction": {
+          "direct": {
+            "agreement": 0.76634383,
+            "balanced_accuracy": 0.769481,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.81416465,
+            "balanced_accuracy": 0.81882123,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.76694915,
+            "balanced_accuracy": 0.77017063,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.23305085,
+            "balanced_accuracy": 0.22982937,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.81961259,
+            "balanced_accuracy": 0.82387993,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.49757869,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 28,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 1652,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": -0.00155629,
+            "ci": [
+              -0.00983179,
+              0.00673354
+            ],
+            "improved": 7,
+            "loo_range": [
+              -0.00336217,
+              0.00036423
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.10774702,
+            "ci": [
+              -0.15751738,
+              -0.06339881
+            ],
+            "improved": 13,
+            "loo_range": [
+              -0.11683295,
+              -0.09345591
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.71241347,
+            "ci": [
+              -0.84098188,
+              -0.574096
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.74696214,
+              -0.6875075
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.22719628,
+            "ci": [
+              -0.31785502,
+              -0.13196275
+            ],
+            "improved": 11,
+            "loo_range": [
+              -0.24916302,
+              -0.21089476
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.09416372,
+            "ci": [
+              0.05724649,
+              0.13484669
+            ],
+            "improved": 0,
+            "loo_range": [
+              0.08390535,
+              0.10116
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.62381564,
+          "earlier": 0.51762491,
+          "equilibrium": 0.62537193,
+          "inverted": 1.3377854,
+          "mean": 0.85256821,
+          "recent": 0.53120821
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.81800097,
+          "earlier": 0.6915986,
+          "equilibrium": 0.8165162,
+          "inverted": 1.55637617,
+          "mean": 1.02125116,
+          "recent": 0.6994402
+        },
+        "ties": 0
+      }
+    },
+    "interior": {
+      "0.5": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": -0.0066586,
+            "ci": [
+              -0.01089588,
+              -0.00211864
+            ],
+            "improved": 3,
+            "loo_range": [
+              -0.00782269,
+              -0.00586701
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.02209443,
+            "ci": [
+              0.0,
+              0.04479419
+            ],
+            "improved": 9,
+            "loo_range": [
+              0.01564537,
+              0.02803129
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.31355932,
+            "ci": [
+              0.25514528,
+              0.36319613
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.30443286,
+              0.33409387
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.62711864,
+            "ci": [
+              0.51029056,
+              0.72639225
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.60886571,
+              0.66818774
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.31991525,
+            "ci": [
+              0.25453995,
+              0.37409958
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.31160365,
+              0.34322034
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.031477,
+            "ci": [
+              0.00938257,
+              0.05326877
+            ],
+            "improved": 10,
+            "loo_range": [
+              0.02607562,
+              0.03683181
+            ]
+          }
+        },
+        "bouts": 56,
+        "direction": {
+          "direct": {
+            "agreement": 0.80690073,
+            "balanced_accuracy": 0.80872169,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.83565375,
+            "balanced_accuracy": 0.83754503,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.81355932,
+            "balanced_accuracy": 0.81515064,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.18644068,
+            "balanced_accuracy": 0.18484936,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.84503632,
+            "balanced_accuracy": 0.8469288,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.49364407,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 3304,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": -0.00894251,
+            "ci": [
+              -0.01758078,
+              -0.00036807
+            ],
+            "improved": 10,
+            "loo_range": [
+              -0.01136564,
+              -0.00679067
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.11785561,
+            "ci": [
+              -0.13892584,
+              -0.09741895
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.12262533,
+              -0.1123924
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.65923804,
+            "ci": [
+              -0.75511664,
+              -0.54050739
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.70588103,
+              -0.64465267
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.2603288,
+            "ci": [
+              -0.32207698,
+              -0.18581316
+            ],
+            "improved": 13,
+            "loo_range": [
+              -0.2881707,
+              -0.25021009
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.12484772,
+            "ci": [
+              0.09958552,
+              0.15251625
+            ],
+            "improved": 0,
+            "loo_range": [
+              0.11582424,
+              0.13126145
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.59053545,
+          "earlier": 0.48162236,
+          "equilibrium": 0.59947797,
+          "inverted": 1.258716,
+          "mean": 0.85980677,
+          "recent": 0.47463025
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.76650723,
+          "earlier": 0.64251723,
+          "equilibrium": 0.77223223,
+          "inverted": 1.46079522,
+          "mean": 1.0243571,
+          "recent": 0.64080739
+        },
+        "ties": 0
+      },
+      "1.0": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": -0.0033293,
+            "ci": [
+              -0.00877724,
+              0.00211864
+            ],
+            "improved": 4,
+            "loo_range": [
+              -0.00521512,
+              -0.00228162
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.04539952,
+            "ci": [
+              0.01694915,
+              0.07838983
+            ],
+            "improved": 11,
+            "loo_range": [
+              0.03324641,
+              0.05084746
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.29146489,
+            "ci": [
+              0.2285109,
+              0.34624697
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.28194263,
+              0.31225554
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.58292978,
+            "ci": [
+              0.45702179,
+              0.69249395
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.56388527,
+              0.62451108
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.29872881,
+            "ci": [
+              0.227898,
+              0.36199304
+            ],
+            "improved": 13,
+            "loo_range": [
+              0.28780965,
+              0.32170795
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.05841404,
+            "ci": [
+              0.03268765,
+              0.08837772
+            ],
+            "improved": 12,
+            "loo_range": [
+              0.04726206,
+              0.06388527
+            ]
+          }
+        },
+        "bouts": 56,
+        "direction": {
+          "direct": {
+            "agreement": 0.78813559,
+            "balanced_accuracy": 0.79037679,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.83686441,
+            "balanced_accuracy": 0.83897733,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.79146489,
+            "balanced_accuracy": 0.7938053,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.20853511,
+            "balanced_accuracy": 0.2061947,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.84987893,
+            "balanced_accuracy": 0.85220385,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.49273608,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 3304,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": -0.01160726,
+            "ci": [
+              -0.01837086,
+              -0.00525092
+            ],
+            "improved": 11,
+            "loo_range": [
+              -0.01299422,
+              -0.00964597
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.11913718,
+            "ci": [
+              -0.14029435,
+              -0.09747581
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.12534636,
+              -0.11320816
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.66517366,
+            "ci": [
+              -0.75406031,
+              -0.55490934
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.70773888,
+              -0.65075182
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.26604133,
+            "ci": [
+              -0.32220572,
+              -0.19708881
+            ],
+            "improved": 13,
+            "loo_range": [
+              -0.29133969,
+              -0.2578057
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.11869862,
+            "ci": [
+              0.09254605,
+              0.14468235
+            ],
+            "improved": 0,
+            "loo_range": [
+              0.11029191,
+              0.12559768
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.58763367,
+          "earlier": 0.48010375,
+          "equilibrium": 0.59924092,
+          "inverted": 1.26441458,
+          "mean": 0.86528225,
+          "recent": 0.48054231
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.76174545,
+          "earlier": 0.63998579,
+          "equilibrium": 0.76827353,
+          "inverted": 1.47147089,
+          "mean": 1.02935113,
+          "recent": 0.64570016
+        },
+        "ties": 0
+      },
+      "2.0": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": -0.00121065,
+            "ci": [
+              -0.00696126,
+              0.00393462
+            ],
+            "improved": 5,
+            "loo_range": [
+              -0.00228162,
+              0.00097784
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.0348063,
+            "ci": [
+              0.01634383,
+              0.05418432
+            ],
+            "improved": 11,
+            "loo_range": [
+              0.02835724,
+              0.03976532
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.30508475,
+            "ci": [
+              0.24939467,
+              0.35441889
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.29595828,
+              0.32268579
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.61016949,
+            "ci": [
+              0.49878935,
+              0.70883777
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.59191656,
+              0.64537158
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.32142857,
+            "ci": [
+              0.26271186,
+              0.37409201
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.31062581,
+              0.33996089
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.03026634,
+            "ci": [
+              0.01543584,
+              0.04782082
+            ],
+            "improved": 12,
+            "loo_range": [
+              0.023794,
+              0.03324641
+            ]
+          }
+        },
+        "bouts": 56,
+        "direction": {
+          "direct": {
+            "agreement": 0.80387409,
+            "balanced_accuracy": 0.8057788,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.83989104,
+            "balanced_accuracy": 0.84166168,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.80508475,
+            "balanced_accuracy": 0.80686586,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.19491525,
+            "balanced_accuracy": 0.19313414,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.83535109,
+            "balanced_accuracy": 0.83706381,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.48365617,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 3304,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": -0.01005878,
+            "ci": [
+              -0.01810747,
+              -0.0019218
+            ],
+            "improved": 10,
+            "loo_range": [
+              -0.0122437,
+              -0.00796942
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.11538016,
+            "ci": [
+              -0.13674464,
+              -0.09482801
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.11976437,
+              -0.11056227
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.6431011,
+            "ci": [
+              -0.75456537,
+              -0.50796027
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.69180265,
+              -0.625823
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.25297798,
+            "ci": [
+              -0.32110461,
+              -0.17249922
+            ],
+            "improved": 13,
+            "loo_range": [
+              -0.28114258,
+              -0.24218462
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.1192228,
+            "ci": [
+              0.09561263,
+              0.14354829
+            ],
+            "improved": 0,
+            "loo_range": [
+              0.11171394,
+              0.12598748
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.59368458,
+          "earlier": 0.48836319,
+          "equilibrium": 0.60374336,
+          "inverted": 1.24684446,
+          "mean": 0.85672134,
+          "recent": 0.48452055
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.7826725,
+          "earlier": 0.65373985,
+          "equilibrium": 0.78638965,
+          "inverted": 1.45543501,
+          "mean": 1.02433757,
+          "recent": 0.65670597
+        },
+        "ties": 0
+      },
+      "4.0": {
+        "agreement_changes": {
+          "direct-equilibrium": {
+            "change": -0.00393462,
+            "ci": [
+              -0.00968523,
+              0.00211864
+            ],
+            "improved": 4,
+            "loo_range": [
+              -0.00554107,
+              -0.00260756
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": 0.03268765,
+            "ci": [
+              0.01422518,
+              0.05175545
+            ],
+            "improved": 10,
+            "loo_range": [
+              0.02672751,
+              0.03780965
+            ]
+          },
+          "equilibrium-chance": {
+            "change": 0.30417676,
+            "ci": [
+              0.24757869,
+              0.35472155
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.29498044,
+              0.3220339
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": 0.60835351,
+            "ci": [
+              0.49515738,
+              0.7094431
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.58996089,
+              0.6440678
+            ]
+          },
+          "equilibrium-rising": {
+            "change": 0.31779661,
+            "ci": [
+              0.25756659,
+              0.37107294
+            ],
+            "improved": 14,
+            "loo_range": [
+              0.30769231,
+              0.33670143
+            ]
+          },
+          "recent-equilibrium": {
+            "change": 0.02330508,
+            "ci": [
+              0.00938257,
+              0.03964891
+            ],
+            "improved": 12,
+            "loo_range": [
+              0.0172751,
+              0.02705346
+            ]
+          }
+        },
+        "bouts": 56,
+        "direction": {
+          "direct": {
+            "agreement": 0.80024213,
+            "balanced_accuracy": 0.80203254,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "earlier": {
+            "agreement": 0.83686441,
+            "balanced_accuracy": 0.83875212,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "equilibrium": {
+            "agreement": 0.80417676,
+            "balanced_accuracy": 0.80605523,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "inverted": {
+            "agreement": 0.19582324,
+            "balanced_accuracy": 0.19394477,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "recent": {
+            "agreement": 0.82748184,
+            "balanced_accuracy": 0.8295611,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          },
+          "rising": {
+            "agreement": 0.48638015,
+            "balanced_accuracy": 0.5,
+            "balanced_bouts": 56,
+            "balanced_people": 14
+          }
+        },
+        "forecasts": 3304,
+        "loss_changes": {
+          "direct-equilibrium": {
+            "change": -0.00992456,
+            "ci": [
+              -0.01772941,
+              -0.00201461
+            ],
+            "improved": 11,
+            "loo_range": [
+              -0.01204315,
+              -0.00786996
+            ]
+          },
+          "earlier-equilibrium": {
+            "change": -0.11904038,
+            "ci": [
+              -0.14060501,
+              -0.09754131
+            ],
+            "improved": 14,
+            "loo_range": [
+              -0.12360489,
+              -0.11439181
+            ]
+          },
+          "equilibrium-inverted": {
+            "change": -0.63742245,
+            "ci": [
+              -0.74903865,
+              -0.50096432
+            ],
+            "improved": 13,
+            "loo_range": [
+              -0.68802539,
+              -0.62020148
+            ]
+          },
+          "equilibrium-mean": {
+            "change": -0.24956888,
+            "ci": [
+              -0.31745826,
+              -0.16826876
+            ],
+            "improved": 13,
+            "loo_range": [
+              -0.2791285,
+              -0.23895043
+            ]
+          },
+          "equilibrium-recent": {
+            "change": 0.10737756,
+            "ci": [
+              0.08577995,
+              0.1298578
+            ],
+            "improved": 0,
+            "loo_range": [
+              0.10032844,
+              0.11243413
+            ]
+          }
+        },
+        "mae": {
+          "direct": 0.60481247,
+          "earlier": 0.49569665,
+          "equilibrium": 0.61473703,
+          "inverted": 1.25215948,
+          "mean": 0.86430591,
+          "recent": 0.50735947
+        },
+        "people": 14,
+        "rmse": {
+          "direct": 0.79730397,
+          "earlier": 0.66506588,
+          "equilibrium": 0.80131865,
+          "inverted": 1.46321078,
+          "mean": 1.03575933,
+          "recent": 0.68322458
+        },
+        "ties": 0
+      }
+    }
+  },
+  "protocol": "3e607d917173765f7f79daa05616a5f59c54d72d",
+  "source": "48597378dd4c82552c5196eabac2ead40493eaed48050516826500aa67662074"
+}

@@ -48,3 +48,26 @@ python -m pytest -q tests/test_rhythm_phase.py
 ```
 
 **Source.** Ludwin Molina Arias, Patryk Ciężarek, Magdalena Smoleń, Anna Broniec-Wójcik and Joanna Zyznawska. [Treadmill walking at prescribed strides per breath, kinematics, respiration, and gas exchange](https://doi.org/10.58032/AGH/D5WLM0), AGH University of Krakow, RODBUK v1, 2026. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We aggregated trailing bins, trained and scored timing models and published group results. No individual traces or personal fits are included.
+
+## Starting a 3D clock when no belt is available
+
+[Follow-up plan](https://github.com/yj-yu/human-worldmodel/blob/3e607d917173765f7f79daa05616a5f59c54d72d/tools/evidence/RHYTHM_CLOCK_PROTOCOL.md) · [Results including all baselines](rhythm_clock_results.json) · [Scoring](rhythm_clock.py)
+
+The main demonstration has no measured chest movement. Can the control clock alone predict even the direction of change? We initialized the oscillator at its equilibrium with the recorded cadence, guidance phase and command. These estimates used no chest data from the test walker. The measured belt and its recent scale define the target during scoring. The task still assumes a known, active metronome.
+
+The primary two-second MAE was 0.6210, a difference of −0.2342 [−0.3088, −0.1513] from the centered baseline of 0.8552. This favored the projected phase in 13 of 14 people. Differences remained between −0.2594 and −0.2229 when leaving out one person. At the same horizon, fitting the projection directly gave 0.6315, reversing the sign gave 1.2990, using the most recent chest state gave 0.4947 and knowing the 60–115 s calibration alone gave 0.4946. The last two estimates each require a belt at some point in the trial.
+
+**Direction** means whether the signal rose or fell over the half-second ending at the forecast horizon. At two seconds this uses the change from 1.5 to 2.0 seconds after issue. There were no measured ties or dropped bouts. Each horizon uses 4,956 issues, averaged over bouts and then people. Intervals use the earlier paired resampling scheme.
+
+| Horizon | No belt MAE | Agreement | Balanced accuracy | Always rising | Recent chest | Earlier calibration |
+|---|---:|---:|---:|---:|---:|---:|
+| 0.5 s | 0.6254 | 80.31% | 80.48% | 49.35% | 84.89% | 84.08% |
+| 1 s | 0.6207 | 77.97% | 78.18% | 49.23% | 84.26% | 83.58% |
+| 2 s | 0.6210 | 79.30% | 79.52% | 48.75% | 83.09% | 83.29% |
+| 4 s | 0.6309 | 79.08% | 79.30% | 49.01% | 82.26% | 82.93% |
+
+Two-second agreement was 29.30 [23.71, 34.22] percentage points above chance and 30.55 [24.70, 35.82] above always guessing a rise. All 14 participants had agreement above chance. The interior and extreme ratios gave 80.51% and 76.88%. Omitting the person alone gave 79.18%. The earlier calibration improved agreement by 4.00 [1.94, 6.44] points over using the guidance clock alone.
+
+The signal can reflect other motion, including stepping. The clock identifies no absolute phase of airflow and supplies no respiratory volume, health state or diagnosis. In particular, the measured cue phase was known in each trial. Matching an animation to a metronome cannot tell us how an uncued walker breathes. This is an exploratory follow-up on the same people.
+
+Run `OPENBLAS_NUM_THREADS=1 python tools/evidence/rhythm_clock.py "$work/agh-walk" --check` with the same pinned files to reproduce the second analysis.

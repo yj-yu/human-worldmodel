@@ -138,8 +138,8 @@ def history(log, belt, ratio, ends=ORIGINS):
     )
 
 
-def targets(past, belt):
-    ix = past.time[:, None] + np.rint(np.array(HORIZONS) * 10).astype(int)
+def targets(past, belt, horizons=HORIZONS):
+    ix = past.time[:, None] + np.rint(np.array(horizons) * 10).astype(int)
     indices = np.where(ix < len(belt), ix, 0)
     return (belt[indices] - past.centre[:, None]) / np.where(
         past.eligible, past.scale, 1.0
@@ -163,7 +163,7 @@ def join(records):
     )
 
 
-def load(path: Path):
+def load(path: Path, *, previous=False):
     rows = source.read_rows(path / "trials.csv")
     guided = [r for r in rows if r["role"] == "guided"]
     names = [r["respiration_file"] for r in guided]
@@ -175,6 +175,7 @@ def load(path: Path):
         raise ValueError("Chest file integrity check failed")
     people = sorted({r["subject_id"] for r in guided})
     records = []
+    starts = []
     for row in guided:
         name = row["respiration_file"]
         motion = row["locomotion_file"]
@@ -190,6 +191,8 @@ def load(path: Path):
         log = read(path / motion, (2, 3, 4, 5, 6, 7), 100)
         belt = bins(read(archive.included(path, name, True), (1,), 400)[:, 0])
         past = history(log, belt, ratio)
+        if previous:
+            starts.append(targets(past, belt, np.array(HORIZONS) - 0.5))
         records.append(
             (people.index(row["subject_id"]), ratio, past, targets(past, belt))
         )
@@ -199,4 +202,4 @@ def load(path: Path):
         or len(set(zip(result.subject, result.ratio, strict=True))) != 84
     ):
         raise ValueError("Unexpected number of independent participants or ratios")
-    return result
+    return (result, np.concatenate(starts)) if previous else result

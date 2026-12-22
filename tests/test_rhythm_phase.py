@@ -105,3 +105,46 @@ def test_public_timing_estimates_and_coverage():
     assert two["changes"]["driven-damped"]["improved"] == 11
     assert r["joint"]["all"]["base"]["4.0"]["changes"]["driven-damped"]["ci"][1] > 0
     assert "S01_" not in str(r)
+
+
+def test_no_belt_projection_and_half_second_displacement():
+    from tools.evidence import rhythm_clock as clock
+
+    f = np.array([0.25, 0.5, 0.25])
+    cue = np.array([[0, 1], [0, 1], [1, 0.0]])
+    out = clock.features(f, cue, np.array([1.0, 2.0]))
+    np.testing.assert_allclose(
+        out[:, :, 0], [[1.0, 0.0], [0.0, 0.0], [0.0, -1.0]], atol=1e-13
+    )
+    np.testing.assert_allclose(
+        out[:, :, 1], [[0.0, -1.0], [-1.0, 1.0], [-1.0, 0.0]], atol=1e-13
+    )
+    # A half tie in either source receives half credit.
+    true = np.array([-1.0, 0.4, 2.0, 0.0, 0.3])
+    guessed = np.array([-1.0, 0.0, -1.0, 1.0, 2.0])
+    np.testing.assert_array_equal(clock.agreement(true, guessed), [1, 0.5, 0, 0.5, 1])
+    result, by_participant = clock.direction(
+        guessed, true, np.zeros(5, int), np.ones(5, int)
+    )
+    assert result["agreement"] == pytest.approx(0.6)
+    assert result["balanced_accuracy"] is None
+    assert by_participant.tolist() == [0.6]
+
+
+def test_no_belt_report_and_same_sealed_estimates():
+    from tools.evidence import rhythm_clock as clock
+
+    r = json.loads(clock.OUT.read_text())
+    assert r["protocol"] == clock.PROTOCOL
+    a = r["joint"]["all"]["2.0"]
+    assert a["forecasts"] == 4956 and a["ties"] == 0
+    assert a["direction"]["equilibrium"]["agreement"] == pytest.approx(0.79297821)
+    assert a["loss_changes"]["equilibrium-mean"]["improved"] == 13
+    assert a["agreement_changes"]["equilibrium-chance"]["improved"] == 14
+    old = json.loads(phase.OUT.read_text())
+    for split in ["joint", "person"]:
+        for part in ["all", "interior", "extremes"]:
+            for h, z in r[split][part].items():
+                assert (
+                    z["mae"]["recent"] == old[split][part]["base"][h]["mae"]["driven"]
+                )
