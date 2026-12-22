@@ -238,4 +238,10 @@ The clock and journal both export `day.hwm-home.json`. A checkpoint contains the
 
 A continuation creates an intake event at the actual return time. The elapsed fraction multiplies each original nutrient quantity once. Independent of whether the smaller ingredient list passes the round trip through the food tables, the solver retains the original serving as its rate denominator. A cut with immediate resumption of the 20-minute box is tested at all 19 interior minutes against every signal through the next two hours. A break changes the input schedule and allows digestion to continue. Each visit still counts toward the event limit. This is a test of accounting consistency. It provides no clinical validation.
 
+### Digestion by plate and visit
+
+`HomeDay.mealGroups` joins the original meal and its continuations by the diary link. Event order maps each meal to a row in `Pathway.ledger`. Imported meals keep separate identifiers. Only meals that have started by the displayed minute are listed. A learned comparison also checks the combined nutrients from an interrupted order against `Timeline.mealLimits` through the forecast cutoff. This extra grouping depends on the home diary and is unavailable after exporting raw events to the body editor.
+
+`HomeDigest.project` sums the selected rows' available carbohydrate in grams at each minute. The instantaneous systemic appearance rate of one group is its share of total intestinal content times the total rate, or zero for an empty pool. All intestinal pools have the same removal coefficient at each time. The sum of the stomach, intestine and cumulative absorption closes against consumed carbohydrate. The chart ends at the displayed minute and the CSV starts at that group's first visit. The stomach and intestinal palettes indicate remaining fractions of intake. Glucose, insulin and urine measurements always describe the entire simulated body. Selection never alters the simulation.
+
 See [the Korean walkthrough](../../docs/68-home.md) for the clock, outputs and limitations.

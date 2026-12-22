@@ -9,6 +9,18 @@
     B = S.HomeView,
     airPanel = S.HomeAirView,
     V = S.WorldView;
+  // The preview describes the entire proposed meal, including earlier
+  // portions of a plate that the route will return to.
+  function largeMeal(day, jobs) {
+    const prior = new Map(H.mealGroups(day).map((g) => [g.at, g.amount]));
+    return jobs.some(({ input }) => {
+      if (input?.kind !== 'meal') return false;
+      const { amount, resumeAt } = input;
+      const grams = amount + (prior.get(resumeAt) ?? 0);
+      if (resumeAt !== undefined) prior.set(resumeAt, grams);
+      return grams > 150 + 1e-9;
+    });
+  }
   function csv(day) {
     const keys = Object.keys(S.Dynamics.metrics);
     const resumed = day.log.some((r) => r.resumeAt !== undefined);
@@ -73,7 +85,7 @@
       content = $('content'),
       abort = new AbortController(),
       { signal } = abort;
-    const inside = S.HomeInside.create(scope, l, signal, () => scene?.redraw());
+    const inside = S.HomeInside.create(scope, l, signal, () => scene?.redraw(), a.save);
     const sound = S.HomeSound.create(signal, () =>
       report(t('이 기기에서는 소리를 재생할 수 없습니다.', 'This device could not play sound.')),
     );
@@ -1037,7 +1049,7 @@
     function reviewCondition({ condition, setup, suggested }, choose = false) {
       const G = S.HomeResponseView;
       const portions = [...condition.context.before, ...condition.context.after];
-      const large = portions.some((job) => job.input?.kind === 'meal' && job.input.amount > 150);
+      const large = largeMeal(condition.context.day, portions);
       show(
         'plan',
         [
@@ -1085,7 +1097,7 @@
         `${result.setup ? B.roomPreview(result.setup, { day, lights, sky }, l) : ''}
  ${rows.length ? `<p>${t('각 장소로 걸어가서 순서대로 실행합니다. 이동 거리가 75m를 넘을 때마다 1분이 추가됩니다.', 'Walk to each place in sequence. Each 75 m of travel adds one minute.')}</p>` : ''}
  ${result.suggested ? `<p>${t('기기 내 모델이 제안한 해석입니다. 수량과 순서를 확인하세요.', 'Local model suggestion. Check quantities and order.')}</p>` : ''}
- ${rows.some((r) => r.input?.kind === 'meal' && r.input.amount > 150) ? `<p>${t('큰 섭취량은 검증 범위 밖입니다.', 'Large portions are outside validation.')}</p>` : ''}
+ ${largeMeal(prospective, rows) ? `<p>${t('큰 섭취량은 검증 범위 밖입니다.', 'Large portions are outside validation.')}</p>` : ''}
  ${rows.length ? B.steps(rows, prospective, l) : ''}
  ${rows.some((row) => !row.visit && row.id !== 'window') ? B.manual(t, true) : ''}
  ${B.action('run', result.setup ? (rows.length ? t('적용하고 움직이기', 'Apply and follow route') : t('설정 적용', 'Apply settings')) : t('이대로 움직이기', 'Follow route'), rows.length ? 'play' : 'sliders', 'hm-go')}`,

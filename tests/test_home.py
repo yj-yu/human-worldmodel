@@ -844,6 +844,72 @@ def test_software_draw_lists_keep_doorways_and_match_profile_seams():
     """)
 
 
+def test_meal_sources_close_each_mass_balance_and_hide_later_visits():
+    run(
+        r"""
+    for(const module of ["meal_model","pathway","world_view","home_digest","home_inside"])
+      require("./hwm_"+module);
+    const {HomeInside:I,Pathway:P,HomeDigest:G}=HWMStudio;
+    const mix=D.makeEvent('meal',0,
+        F.meal([F.entry('gimbap',145,'grams'),F.entry('egg',1),F.entry('juice',135,'grams')],13));
+    const plate=(d,e)=>place(d,'table',e);
+    const first=plate(H.initial({person,start:1430}),D.serve(mix,5));
+    const other=plate(H.wait(first,6),{kind:'meal',...F.meal([F.entry('egg',1)],4)});
+    const part=plate(other,H.resume(other,0,3));
+    const last=plate(H.wait(part,17),H.resume(part,0));
+    const day=place(H.wait(last,20),'toilet',{kind:'void',amount:75});
+    const full=P.ledger(day.run);
+    const options=(d,v=full)=>G.choices(d,v,(ko,en)=>en);
+    const list=options(day);
+    const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-8,[x,y]);
+    assert.deepEqual(list.map(x=>x.indices),[[0,2,3],[0],[2],[3],[1]]);
+    assert.equal(list[0].foods,'gimbap+egg+juice');
+    assert.deepEqual(list.map(x=>x.at),[0,0,15,35,11]);
+    const [g,a,b,c,h]=list.map(x=>G.project(full,x));
+    assert.equal(G.project(full,null),full);
+    assert.equal(g.renal,full.renal);
+    assert.equal(g.series.glucose,full.series.glucose);
+    assert.equal(g.series.insulin,full.series.insulin);
+    near(g.mass.consumed[day.at],40.2);
+    near(H.mealGroups(day)[0].amount,42.5);
+    assert.equal(H.mealGroups(day,13)[0].indices.length,1);
+    for(let t=0;t<=full.n;t++){
+      for(const x of [g,a,b,c,h]){
+        const m=x.mass;
+        near(m.stomach[t],m.liquid[t]+m.solid[t]);
+        near(m.consumed[t],m.stomach[t]+m.intestine[t]+m.absorbed[t]);
+        near(m.systemicRate[t],x.series.systemic[t]);
+        assert.ok(Number.isFinite(m.systemicRate[t]) && m.systemicRate[t]>=0);
+      }
+      for(const k of Object.keys(full.mass)){
+        near(g.mass[k][t]+h.mass[k][t],full.mass[k][t]);
+        near(a.mass[k][t]+b.mass[k][t]+c.mass[k][t],g.mass[k][t]);
+      }
+      for(const k of ['emptying','uptake','systemic'])
+        near(g.series[k][t]+h.series[k][t],full.series[k][t]);
+    }
+    const past=H.through(day,2);
+    assert.deepEqual(options(past,P.ledger(past.run)).map(o=>o.indices),[[0],[1]]);
+    const early={...day,at:16},visible=options(early);
+    assert.deepEqual(visible.map(o=>o.indices),[[0,2],[0],[2],[1]]);
+    assert.deepEqual(I.atTime(early,g,2).measures,I.atTime(early,full,2).measures);
+    assert.deepEqual(I.atTime(day,g,3,'before').measures,I.atTime(day,full,3,'before').measures);
+    const csv=(o)=>G.csv(full,visible,o,16).trim().split('\r\n').slice(1).map(s=>s.split(','));
+    const all=csv(null);
+    assert.equal(all.length,17+6);
+    assert.equal(all[10][4],'00:00');
+    assert.ok(all.every(row=>row[0]==='plate' && +row[3]<=16 && row.length===15));
+    assert.deepEqual(csv(visible[2]).map(r=>[...r.slice(0,4),...r.slice(-3)]),
+      [15,16].map(t=>['part','0','15',String(t),'1','2','gimbap+egg+juice']));
+    assert.throws(()=>G.csv(full,list,null,full.n+1),/time/);
+    // Imported events retain their original solver order.
+    const d=H.initial({at:30,events:[D.makeEvent('meal',17,{amount:40,duration:3}),mix]});
+    const imported=options(d,P.ledger(d.run));
+    assert.deepEqual(imported.map(o=>[o.at,o.foods]),[[17,''],[0,'gimbap+egg+juice']]);
+    """
+    )
+
+
 def test_home_organ_window_tracks_available_carbs_and_does_not_leak_later_voids():
     run("""
     for(const key of ["meal_model","pathway","home_inside"])require("./hwm_"+key);
@@ -1851,6 +1917,16 @@ def test_home_comparison_respects_sensor_limits_and_does_not_confuse_sleep_histo
     assert.deepEqual(C.series(heavy,'cgm'),[]);
     assert(C.series(heavy,'glucose').some(p=>p.a>p.b));
     assert.equal(C.samples(heavy)[0].at,80);
+    const whole=D.makeEvent('meal',0,meal(12).input);
+    const first=place(day,'table',D.serve(whole,10));
+    const ret=H.wait(first,30);
+    const restOfPlate={id:'table',input:H.resume(ret,0)};
+    const split=C.compare(ret,[restOfPlate]);
+    assert.deepEqual(split.pair.map(d=>H.mealGroups(d)[0].amount),[300,150]);
+    assert.equal(split.sensor.reason,'dose');
+    assert.equal(C.series(split,'cgm').length,0);
+    assert.ok(C.series(split,'glucose').some(p=>p.a>p.b));
+    assert.equal(C.compare(ret,[meal(1)]).sensor.estimates.length,2);
     const small={id:'table',input:{kind:'meal',duration:1,amount:85}};
     assert.equal(C.compare(day,[small,small]).sensor.reason,'dose');
     assert.equal(C.compare(day,[small,rest(4),small]).sensor.estimates.length,2);

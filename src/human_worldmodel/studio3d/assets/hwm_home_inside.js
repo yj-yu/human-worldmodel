@@ -95,6 +95,7 @@
     <div class="hm-organ-tabs" role="group" aria-label="${t('보고 싶은 부분', 'Organ systems')}">
     ${names.map((n, i) => btn('inside-' + i, t(...n))).join('')}</div>
     ${S.HomeFluid.controls(t, btn)}
+    ${S.HomeDigest.markup(t, btn)}
     <div class="hm-organ-grid">
       <div id="hm-organ-stage" class="pf-space">
         <div id="hm-organ-model" class="pf-geometry" tabindex="0" role="img" aria-label="${pose}" title="${pose}"></div>
@@ -118,9 +119,10 @@
         </div>
       </div>
     </div>
+    <div id="hm-digest-history" hidden></div>
     </aside>`;
   }
-  function create(scope, l, signal, redraw) {
+  function create(scope, l, signal, redraw, save) {
     const { t } = l,
       $ = (id) => scope.querySelector('#hm-' + id);
     const box = $('organs'),
@@ -139,7 +141,44 @@
       part = null,
       key = null,
       side = 'now';
+    const digest = S.HomeDigest.create(
+      $,
+      l,
+      signal,
+      () => {
+        fixed = 1;
+        part = key = null;
+        render(day);
+        redraw();
+      },
+      save,
+    );
     const reduced = root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Always leave room for the controls. The meal readout can gain a
+    // full row when pausing, resuming, changing language or zooming text.
+    const motion = $('motion');
+    let frame = 0;
+    function fit() {
+      frame = 0;
+      if (box.hidden) return;
+      const a = box.getBoundingClientRect(),
+        b = motion.getBoundingClientRect();
+      const overlaps = b.width > 0 && a.left < b.right && b.left < a.right;
+      const limit = overlaps ? Math.max(64, Math.floor(b.top - a.top - 9)) + 'px' : '';
+      if (box.style.maxHeight !== limit) box.style.maxHeight = limit;
+    }
+    const size = new ResizeObserver(() => {
+      if (!frame) frame = requestAnimationFrame(fit);
+    });
+    for (const node of [scope, box, motion]) size.observe(node);
+    signal.addEventListener(
+      'abort',
+      () => {
+        size.disconnect();
+        cancelAnimationFrame(frame);
+      },
+      { once: true },
+    );
     function pick(next, item) {
       part = item;
       key = next;
@@ -183,7 +222,7 @@
           .map(([, ko, en, v]) => `<i style="width:${(100 * v) / total}%" title="${t(ko, en)}"></i>`)
           .join('');
       const clipped = mode === 3 && (volume < 40 || volume > 550);
-      const extrapolated = day.events.some((e) => e.at <= at && e.kind === 'meal' && e.amount > 160);
+      const extrapolated = S.HomeDay.mealGroups(day, at).some((group) => group.amount > 160 + 1e-9);
       box.dataset.extrapolated = String(extrapolated);
       $('fluid').hidden = !liquid;
       $('fluid-note').hidden = !liquid;
@@ -213,7 +252,7 @@
                   ? t('모의 요당 · 과량 섭취', 'Simulated · large meal')
                   : t('모의 요당', 'Simulated urine glucose'))
               : extrapolated
-                ? t('한 끼 160 g 초과 · 검증 범위 밖', 'Meal >160 g carbs · out of range')
+                ? t('한 끼 탄수화물 160 g 초과 · 검증 범위 밖', 'Meal >160 g carbs · out of range')
                 : mode === 1
                   ? t('위·장 잔량과 흡수량의 합', 'Stomach + gut + uptake')
                   : mode === 2
@@ -263,7 +302,11 @@
         part = key = null;
         side = 'now';
       }
-      const row = atTime(day, ledger, mode, side, zone);
+      const view = digest.update(day, ledger, mode === 1);
+      const tracking = view !== ledger;
+      box.dataset.tracing = String(tracking);
+      if (tracking) digest.history(view, day);
+      const row = atTime(day, view, mode, side, zone);
       if (!row.sample) side = 'now';
       updateReadings(row);
       press('auto', fixed === null);
@@ -275,8 +318,9 @@
       $('organ-pick').title = label;
       scene ??= S.PathwayStage.create($('organ-stage'), pick);
       scene.render({
-        ledger,
-        base: ledger,
+        ledger: view,
+        base: view,
+        tracking,
         t: row.at,
         mode: row.fluid?.mode ?? mode,
         liquid: row.fluid?.frame.ticks,
@@ -296,6 +340,7 @@
         toggle.setAttribute('aria-expanded', String(!box.hidden));
         if (box.hidden) {
           source = ledger = null;
+          digest.release();
           if (mode === 5) {
             breath.stop();
             redraw();
@@ -304,6 +349,9 @@
           side = 'now';
           return;
         }
+      } else if (k === 'inside-digest-csv') {
+        digest.download(day.at);
+        return true;
       } else if (k === 'inside-reset') {
         part = key = null;
         if (mode === 5) breath.reset();

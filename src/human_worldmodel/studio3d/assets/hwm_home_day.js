@@ -138,6 +138,34 @@
     }
     return [...plates.values()];
   }
+  // Match the solver's rows in event order, which may differ from clock
+  // order on entry. Only checked diary links combine separate intakes.
+  function mealGroups(day, throughMinute = day.at) {
+    const links = new Map();
+    for (const row of day.log) {
+      if (row.resumeAt !== undefined) links.set(row.at, row.resumeAt);
+    }
+    const groups = [],
+      byStart = new Map();
+    day.events
+      .filter((e) => e.kind === 'meal')
+      .forEach((e, i) => {
+        if (e.at > throughMinute) return;
+        const origin = links.get(e.at);
+        let group = byStart.get(origin);
+        if (origin === undefined) {
+          group = { at: e.at, indices: [], amount: 0, fat: 0, protein: 0 };
+          byStart.set(e.at, group);
+          groups.push(group);
+        }
+        check(group, 'homeLeftover');
+        group.indices.push(i);
+        group.amount += e.amount;
+        group.fat += e.fat ?? 0;
+        group.protein += e.protein ?? 0;
+      });
+    return groups;
+  }
   function resume(day, at, minutes) {
     const plate = leftovers(day).find((p) => p.at === at);
     check(plate, 'homeLeftover');
@@ -319,6 +347,7 @@
     replay,
     through,
     leftovers,
+    mealGroups,
     resume,
     until,
     value,

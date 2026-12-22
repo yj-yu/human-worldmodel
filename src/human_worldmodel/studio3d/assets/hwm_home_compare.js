@@ -68,6 +68,16 @@
     const anchor = day.at - ((day.start + day.at) % 5);
     const span = Math.min(120, 5 * Math.floor((end - anchor) / 5));
     if (!span || when >= anchor + span) return { reason: 'time' };
+    // A split plate is still one order. Keep the physiological comparison
+    // but withhold the learned overlay if the combined dose is out of range.
+    const cap = S.Timeline.mealLimits;
+    for (const d of pair) {
+      const groups = H.mealGroups(d, anchor + span - 1);
+      if (
+        groups.some((g) => g.amount > cap.carbs + 1e-9 || g.fat > cap.fat + 1e-9 || g.protein > cap.protein + 1e-9)
+      )
+        return { reason: 'dose' };
+    }
     const stream = S.TimelineSession.history({ run: day.run, base, at: anchor, readings: [null, null] }, true);
     try {
       const estimates = pair.map((d) => {

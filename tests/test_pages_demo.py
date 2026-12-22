@@ -9829,6 +9829,31 @@ def test_home_stop_on_a_signal_recalculates_the_plate_and_binds_the_following_vi
     page.fill("#hm-hold", "2")
     press("run")
     idle(50, 0)
+    press("inside")
+    page.wait_for_selector("#hm-origin")
+    assert page.locator("#hm-origin option").count() == 4
+    for i, grams in [(0, 300), (1, 300), (2, 180), (3, 120)]:
+        page.select_option("#hm-origin", index=i)
+        values = page.locator("#hm-organ-values b").all_inner_texts()
+        assert sum(float(x) for x in values) == pytest.approx(grams, abs=0.16)
+        assert page.get_attribute("#hm-organs", "data-extrapolated") == "true"
+        assert page.locator("#hm-organs").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    assert page.locator("#hm-digest-history svg").is_visible()
+    with page.expect_download() as dl:
+        press("inside-digest-csv")
+    digestion = list(
+        csv.DictReader(io.StringIO(dl.value.path().read_text(encoding="utf-8-sig")))
+    )
+    assert [int(r["simulated_minute"]) for r in digestion] == list(range(42, 51))
+    assert all(
+        r["plate_id"] == "1" and r["visit"] == "2" and r["food_ids"] == "pie"
+        for r in digestion
+    )
+    assert float(digestion[-1]["consumed_available_g"]) == 120
+    press("inside-2")
+    assert page.is_hidden("#hm-meals")
+    assert page.is_hidden("#hm-digest-history")
+    press("inside")
     press("journal")
     visits = save("checkpoint")["visits"]
     assert [v[1] for v in visits] == [12, 30, 8]

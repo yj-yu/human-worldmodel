@@ -49824,6 +49824,75 @@ html[lang='ko'] .inspect-actions button {
   font-size: 11px;
   color: #b8cbd2;
 }
+
+/* A selected meal reuses the two material colours in the study renderer.
+   The second axis is a fraction of ingested carbohydrate, not volume. */
+#hm-meals {
+  display: flex;
+  align-items: center;
+  margin-top: 7px;
+  gap: 6px;
+}
+#hm-root #hm-origin {
+  background: #162d36;
+  font-size: 12px;
+  width: 0;
+  min-width: 0;
+  min-height: 32px;
+  border: 1px solid #a3f1df42;
+  border-radius: 9px;
+  padding: 5px;
+  flex: 1;
+  color: var(--oi);
+  text-overflow: ellipsis;
+}
+#hm-root #hm-meals button {
+  background: #a8dcd414;
+  color: #c4e6e8;
+  font-size: 11px;
+  font-weight: 600;
+}
+#hm-organs[data-tracing='true'] {
+  --hm-mass-1: #ff885a;
+  --hm-mass-2: #4fbeff;
+  --hm-mass-3: var(--oi);
+}
+#hm-organs[data-tracing='true'] #hm-organ-strip i:first-child,
+#hm-organs[data-tracing='true'] #hm-organ-values :nth-child(1) span::before {
+  background: var(--hm-mass-1);
+}
+#hm-organs[data-tracing='true'] #hm-organ-strip i:nth-child(2),
+#hm-organs[data-tracing='true'] #hm-organ-values :nth-child(2) span::before {
+  background: var(--hm-mass-2);
+}
+#hm-digest-history {
+  padding: 6px;
+  font-size: 11.5px;
+  border-top: 1px solid var(--hm-line);
+}
+#hm-digest-history svg {
+  display: block;
+  width: 100%;
+  fill: #b4cbd4;
+  font-size: 11px;
+  margin-bottom: 5px;
+  overflow: visible;
+}
+#hm-digest-history div {
+  display: flex;
+  gap: 2px 5px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#hm-digest-history b {
+  color: var(--oi);
+}
+#hm-digest-history small {
+  display: block;
+  margin-top: 3px;
+  color: #b7cdd4;
+  font-size: 10.5px;
+}
 #hm-organs[data-extrapolated='true'] #hm-organ-note {
   color: #ffd38a;
 }

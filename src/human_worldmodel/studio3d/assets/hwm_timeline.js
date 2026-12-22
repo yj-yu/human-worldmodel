@@ -351,6 +351,7 @@
       return stream;
     }
   }
+  Timeline.mealLimits = freeze(Object.fromEntries(nutrients.map((name, i) => [name, limits[i]])));
   Timeline.activities = activities;
   Timeline.limit = END;
   Timeline.maxIssues = 1500;

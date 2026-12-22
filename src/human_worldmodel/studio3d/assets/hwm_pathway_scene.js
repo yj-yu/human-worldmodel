@@ -70,11 +70,32 @@
     view.y = (y - h / 2) / f.scale + dy;
     return view;
   }
-  function snapshot(ledger, base, t, { mode, key, before, delta, selected }) {
+  function snapshot(ledger, base, t, { mode, key, before, delta, selected, tracking }) {
     const levels = volumes[mode].slice();
     const { renal, series } = ledger;
     const pose = P.pose(before ? renal.beforeVolume[t] : renal.volume[t], mode === 3);
     const effects = levels.map(() => 0);
+    if (tracking && mode === 1) {
+      // The two signs select the renderer's warm and cool palettes here.
+      // Magnitude is a fraction of this meal's consumed available carbs.
+      // Unassigned uptake must never light up a specific blood vessel.
+      const m = ledger.mass,
+        total = m.consumed[t];
+      if (total > 0) {
+        effects[1] = clamp(m.stomach[t] / total, 0, 1);
+        effects[2] = -clamp(m.intestine[t] / total, 0, 1);
+      }
+      return {
+        levels,
+        effects,
+        pose,
+        focus: selected ? layer[key] : -1,
+        part: selected || 0,
+        delta: true,
+        reveal: false,
+        beat: 0,
+      };
+    }
     for (const name of order) {
       const a = base.series[name][t],
         b = series[name][t],
