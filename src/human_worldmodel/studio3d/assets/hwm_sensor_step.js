@@ -54,18 +54,75 @@
       return n;
     };
   }
-  let members = null;
-  function networks() {
-    if (!members)
-      members = JSON.parse(S.ArrivalData.weights).net.map((w) => ({
-        drive: cell(w, 'drive'),
-        update: cell(w, 'update'),
-        read: projection(w, 'read'),
-      }));
-    return members;
+  function compile(weights) {
+    const members = weights.map((w) => ({
+      drive: cell(w, 'drive'),
+      update: cell(w, 'update'),
+      read: projection(w, 'read'),
+    }));
+    return (...args) => transition(members, ...args);
   }
-
-  function advance(state, minute, grams, activity, known, observation) {
+  let population;
+  function advance(...args) {
+    population ??= compile(JSON.parse(S.ArrivalData.weights).net);
+    return population(...args);
+  }
+  const limit = 1024 * 1024,
+    trusted = new WeakSet();
+  function validate(ok) {
+    if (!ok) throw new RangeError('dynamics_model');
+  }
+  function fields(obj, names) {
+    validate(
+      obj &&
+        typeof obj === 'object' &&
+        !Array.isArray(obj) &&
+        Object.keys(obj).length === names.length &&
+        names.every((k) => Object.hasOwn(obj, k)),
+    );
+  }
+  function tensor(row, n, cols = 0) {
+    validate(Array.isArray(row) && row.length === n);
+    if (cols) for (const v of row) tensor(v, cols);
+    else validate(row.every((v) => Number.isFinite(v) && Math.abs(v) <= 100));
+  }
+  function checkNet(net) {
+    const dims = { 'read.weight': [4, H], 'read.bias': [4] };
+    for (const [name, width] of [
+      ['drive', 34],
+      ['update', 6],
+    ]) {
+      for (const [suffix, n] of [
+        ['ih', width],
+        ['hh', H],
+      ]) {
+        dims[name + '.weight_' + suffix] = [3 * H, n];
+        dims[name + '.bias_' + suffix] = [3 * H];
+      }
+    }
+    fields(net, Object.keys(dims));
+    for (const [key, shape] of Object.entries(dims)) tensor(net[key], ...shape);
+  }
+  async function load(text) {
+    validate(typeof text === 'string' && text.length <= limit);
+    const bytes = new TextEncoder().encode(text);
+    validate(bytes.length <= limit);
+    const value = JSON.parse(text);
+    fields(value, ['format', 'source', 'net']);
+    // All valid strings are fixed labels without colons. Reject duplicate
+    // object keys, which JSON.parse alone would silently collapse.
+    validate(text.split(':').length === 1 + 3 + 2 * 10);
+    validate(value.format === 'hwm.dynamics/1' && ['synthetic', 'local'].includes(value.source));
+    validate(Array.isArray(value.net) && value.net.length === 2);
+    for (const net of value.net) checkNet(net);
+    if (!globalThis.crypto?.subtle) throw new RangeError('dynamics_context');
+    const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+    const pin = Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, '0')).join('');
+    const model = Object.freeze({ advance: compile(value.net), pin, source: value.source });
+    trusted.add(model);
+    return model;
+  }
+  function transition(members, state, minute, grams, activity, known, observation) {
     const angle = (2 * Math.PI * (((minute % 1440) + 1440) % 1440)) / 1440,
       pool = zero(9),
       response = zero(9);
@@ -105,7 +162,7 @@
     });
     const mu = CENTER.slice(),
       radius = [0, 0];
-    const hidden = networks().map((net, index) => {
+    const hidden = members.map((net, index) => {
       const prior = net.drive(x, state.hidden[index]),
         output = net.read(prior);
       const errors = mu.map((_, j) => {
@@ -126,5 +183,5 @@
       pulse_radius: radius[1],
     };
   }
-  S.SensorStep = Object.freeze({ blank, advance });
+  S.SensorStep = Object.freeze({ blank, advance, load, limit, isLocal: (model) => trusted.has(model) });
 })(globalThis.HWMStudio);

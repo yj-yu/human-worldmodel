@@ -9,6 +9,7 @@
   const min = (t) => t('분', ' min');
   const tabs = (t) => ({
     scene: t('전신 시계', 'Body clock'),
+    model: t('모델 실험', 'Compare models'),
     journal: t('기록 이어가기', 'Journal'),
     personal: t('개인 보정', 'Local fit'),
     study: t('공개 자료 검증', 'Evidence'),
@@ -132,7 +133,9 @@
     <div class="ic-columns">
      ${I.body(t, '3D &nbsp; / &nbsp; ')}${journal(t)}
      <div class="ic-right">
+      ${S.TimelineModels.markup(t)}
       ${content(t)}
+      ${S.TimelineModels.detail(t)}
       ${scene(t)}
       <div id="tl-archive" hidden>
         <p id="tl-contrast"></p>

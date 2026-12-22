@@ -8,9 +8,11 @@
     if (!ok) throw new RangeError(key);
   };
   const prefix = /^(?:상태\s*갱신|시간\s*기록|시계열\s*예측|live\s+timeline|update\s+state)(?:[,\s:|]+|$)/iu;
+  const training = /^(?:모델\s*실험|활동\s*시각\s*비교|compare\s+models|motion\s+timing)(?:[,\s:|]+|$)/iu;
   function request(raw) {
     if (typeof raw !== 'string' || raw.length > S.ScenarioPrompt.MAX_LENGTH) return null;
     const s = raw.normalize('NFKC').trim();
+    if (training.test(s)) return { text: s.replace(training, ''), training: true };
     return prefix.test(s) ? { text: s.replace(prefix, '') } : null;
   }
   const clean = (s) => s.replace(/^[,，.;:\s|]+|[,，.;:\s|]+$/gu, '');

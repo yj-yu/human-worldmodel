@@ -22,6 +22,7 @@
       host.replaceChildren();
       return null;
     }
+    const span = v.span || 120;
     const w = Math.max(232, Math.floor(host.clientWidth)),
       sm = w < 448;
     const h = sm ? 184 : 202,
@@ -29,13 +30,13 @@
       R = w - 16,
       T = 25,
       B = h - 43;
-    const pre = Array.from({ length: 25 }, (_, i) => ({
-      time: (i - 24) * 5,
-      value: history(v, (i - 24) * 5, key),
+    const pre = Array.from({ length: span / 5 + 1 }, (_, i) => ({
+      time: i * 5 - span,
+      value: history(v, i * 5 - span, key),
     }));
     const past = pre.filter((p) => p.value != null);
     const series = (f) =>
-      Array.from({ length: 24 }, (_, i) => {
+      Array.from({ length: span / 5 }, (_, i) => {
         const time = (i + 1) * 5,
           r = point(v, f, time);
         return r ? { time, value: r[key], radius: r[key + '_radius'] } : null;
@@ -49,7 +50,7 @@
       [1, 2, 4, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 125, 150, 200, 250, 500].find((v) => v >= target) ?? 1000;
     const lo = Math.floor(Math.min(...values) / step - 0.05) * step,
       hi = Math.max(lo + step * 2, Math.ceil(Math.max(...values) / step + 0.05) * step);
-    const x = (u) => round(L + ((u + 120) * (R - L)) / 240),
+    const x = (u) => round(L + ((u + span) * (R - L)) / (2 * span)),
       y = (g) => round(B - ((g - lo) * (B - T)) / (hi - lo));
     const line = (a, b, c, d, color, attr = '') =>
       `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${color}" ${attr}/>`;
@@ -64,14 +65,14 @@
     const grid = [];
     for (let g = lo; g <= hi; g += step)
       grid.push(line(L, y(g), R, y(g), '#264255'), label(L - 7, y(g) + 3, sign(g).replace('+', ''), 'end'));
-    for (const d of [-120, -60, 0, 60, 120]) {
+    for (const d of [-span, -span / 2, 0, span / 2, span]) {
       grid.push(
         line(x(d), T, x(d), B, d === 0 ? '#82abc3' : '#213b4d', d === 0 ? 'stroke-dasharray="3 3"' : ''),
         label(
           x(d),
           h - 6,
           d === 0 ? t('지금', 'Now') : sign(d),
-          d === 120 ? 'end' : d === -120 ? 'start' : 'middle',
+          d === span ? 'end' : d === -span ? 'start' : 'middle',
           d === 0 ? '#d3eeff' : gray,
         ),
       );
@@ -95,17 +96,34 @@
     for (const e of v.stream.actions.values()) {
       const i = e.start - v.clock,
         j = i + e.duration;
-      if (i >= 120 || j <= -120) continue;
-      const x1 = x(Math.max(-120, i)),
-        x2 = x(Math.min(120, j));
+      if (i >= span || j <= -span) continue;
+      if (v.pair && e.kind && i >= 0) continue;
+      const x1 = x(Math.max(-span, i)),
+        x2 = x(Math.min(v.pair && e.kind ? 0 : span, j));
       lanes.push(
         `<rect x="${x1}" y="${B + (e.kind ? 14 : 5)}" width="${Math.max(2, x2 - x1)}" height="6" rx="2" fill="${e.kind ? blue : orange}" opacity="${focus && !e.kind === !focus.kind && focus.start === e.start ? 1 : 0.73}"/>`,
       );
     }
+    if (v.pair) {
+      for (const [k, path] of v.bins.entries()) {
+        for (const [j, row] of path.entries()) {
+          if (!row || !row.some(Boolean)) continue;
+          lanes.push(
+            `<rect x="${x(j * 5)}" y="${B + 13 + k * 5}" width="${Math.max(0.7, x(j * 5 + 5) - x(j * 5) - 0.7)}" height="4" rx="1" fill="${k ? orange : teal}" opacity="${0.3 + 0.7 * Math.max(...row)}"/>`,
+          );
+        }
+      }
+    }
     const zone = `<rect x="${L}" y="${T}" width="${x(0) - L}" height="${B - T}" fill="#91bbff" opacity=".045"/>`;
     const caption =
       label(L, 13, t('이력', 'History'), 'start', blue) +
-      label(R, 13, t('다음 두 시간', 'Next two hours'), 'end', teal);
+      label(
+        R,
+        13,
+        span === 60 ? t('다음 한 시간', 'Next hour') : t('다음 두 시간', 'Next two hours'),
+        'end',
+        teal,
+      );
     const legend = label(
       x(0),
       13,
@@ -139,7 +157,9 @@
       move,
       at(clientX) {
         const rect = host.getBoundingClientRect();
-        return Math.round((((((clientX - rect.left) * w) / rect.width - L) / (R - L)) * 240 - 120) / 5) * 5;
+        return (
+          Math.round((((((clientX - rect.left) * w) / rect.width - L) / (R - L)) * (2 * span) - span) / 5) * 5
+        );
       },
     };
   }

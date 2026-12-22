@@ -90,6 +90,7 @@
   }
 
   class Timeline {
+    #engine = A;
     #start;
     #simulated = 0;
     #diary;
@@ -209,11 +210,33 @@
       this.#record('observe', null, { end, glucose, pulse });
       return added;
     }
-    #step(state, t, events, known, pair) {
-      const { grams, motion } = inputs(events, t, known);
-      return A.advance(state, this.#start + t, grams, motion, known ? this.#diary : [false, false], pair);
+    #step(state, t, events, known, pair, policy = 'plan', stop = 0) {
+      let { grams, motion } = inputs(events, t, known);
+      let flags = known ? this.#diary : [false, false];
+      if (policy === 'reverse') motion = inputs(events, this.#time + stop - t - STEP, true).motion;
+      else if (policy === 'delay10')
+        motion = t >= this.#time + 10 ? inputs(events, t - 10, true).motion : motion.fill(0);
+      else if (policy === 'withheld') {
+        motion.fill(0);
+        flags = [flags[0], false];
+      }
+      return this.#engine.advance(state, this.#start + t, grams, motion, flags, pair);
     }
-    issue(minutes = 120, withPlan = false) {
+    project(minutes = 60, { model = null, withPlan = true, motion = 'plan' } = {}) {
+      check(
+        ['plan', 'delay10', 'reverse', 'withheld'].includes(motion) && (motion === 'plan' || withPlan),
+        'motion',
+      );
+      if (model === null) return this.#predict(minutes, withPlan, motion);
+      check(A.isLocal(model), 'model');
+      // A projection has its own memory. Never reuse a hidden state from
+      // another set of weights or append a projection to the public journal.
+      const copy = this.fork();
+      copy.#engine = model;
+      copy.#states = [A.blank()];
+      return copy.#predict(minutes, withPlan, motion);
+    }
+    #predict(minutes, withPlan, policy) {
       boundary(minutes);
       check(
         minutes >= 5 && minutes <= 120 && typeof withPlan === 'boolean' && this.#time + minutes <= END,
@@ -229,21 +252,26 @@
         points = [];
       let state = this.#states.at(-1);
       for (let t = at; t < at + minutes; t += STEP) {
-        const { state: future, ...values } = this.#step(state, t, events, withPlan);
+        const { state: future, ...values } = this.#step(state, t, events, withPlan, null, policy, at + minutes);
         state = future;
         check(Object.values(values).every(finite), 'forecast');
         if (!signals.every((k, i) => within(i, values[k])) && !warnings.includes('outside_sensor_range'))
           warnings.push('outside_sensor_range');
         points.push(freeze({ end: t + STEP, ...values }));
       }
-      const receipt = freeze({
-        serial: this.#archive.length + 1,
+      if (policy !== 'plan') warnings.push('motion_' + policy);
+      if (this.#engine !== A) warnings.push('local_model', this.#engine.source + '_training');
+      return freeze({
+        serial: 0,
         at,
         with_plan: withPlan,
         points: freeze(points),
         notes: freeze(warnings),
-        model: PIN,
+        model: this.#engine === A ? PIN : this.#engine.pin,
       });
+    }
+    issue(minutes = 120, withPlan = false) {
+      const receipt = freeze({ ...this.#predict(minutes, withPlan, 'plan'), serial: this.#archive.length + 1 });
       this.#archive.push(receipt);
       this.#record('issue', null, { minutes, with_plan: withPlan });
       return receipt;

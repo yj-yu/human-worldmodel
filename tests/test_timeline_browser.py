@@ -161,3 +161,72 @@ def test_cross_runtime_restart_and_transitions():
         assert {
             k: v for k, v in asdict(score).items() if k != "signal"
         } == pytest.approx(q, abs=1e-10, rel=0)
+
+
+def test_dynamics_comparison_is_an_unissued_branch_in_both_engines():
+    np = pytest.importorskip("numpy")
+    from human_worldmodel.learning.timeline import Activity, Meal, Timeline
+    from tools.evidence import dynamics_example
+
+    fitted = dynamics_example.unpack()
+    assert dynamics_example.render(fitted) == dynamics_example.OUTPUT.read_text(
+        encoding="utf8"
+    )
+    s = Timeline(1400)
+    s.post("one", Meal(112.5, 27.5, 50, 14, 4))
+    s.post("run", Activity(139, 26.25, "run"))
+    s.post("walk", Activity(118, 12, "walk"))
+    s.post("later", Meal(152, 8.5, 32, 3, 7))
+    for t in range(5, 121, 5):
+        s.advance(t)
+        s.observe(
+            t,
+            glucose=99 + t / 8 if t != 25 else None,
+            pulse=75 - t % 9 if t != 55 else None,
+        )
+    s.issue()
+    result = json.loads(
+        node(
+            """
+    require('./hwm_dynamics_example.js');
+    const {SensorStep, DynamicsExample}=globalThis.HWMStudio;
+    globalThis.crypto??=require('node:crypto').webcrypto;
+    const s=Timeline.load(require('node:fs').readFileSync(0,'utf8'));
+    (async()=>{
+      const raw=DynamicsExample.weights;
+      const model=await SensorStep.load(raw);
+      assert.equal(model.pin,DynamicsExample.pin);
+      assert.throws(()=>s.project(60,{model:{advance:SensorStep.advance}}));
+      assert.throws(()=>s.project(60,{motion:"delay10",withPlan:false}));
+      await assert.rejects(SensorStep.load(raw.replace('"net":','"net":0,"net":')));
+      await assert.rejects(SensorStep.load(raw.replace('"source":','"name":')));
+      for(const x of ["0",true,null,102]){
+        const copy=JSON.parse(raw);
+        copy.net[1]["read.bias"][2]=x;
+        await assert.rejects(SensorStep.load(JSON.stringify(copy)));
+      }
+      const record=s.dump();
+      const rows=[];
+      for (const net of [null,model])for(const motion of ["plan","delay10","reverse","withheld"]){
+        for(const lead of [5,60,120])rows.push(s.project(lead,{model:net,motion}));
+      }
+      assert.equal(record,s.dump());
+      assert.equal(s.forecasts.length,1);
+      console.log(JSON.stringify(rows));
+    })().catch(e=>{console.error(e);process.exitCode=1;});
+    """,
+            s.dump(),
+        )
+    )
+    expected = [
+        asdict(s.project(minutes, model=model, motion=motion))
+        for model in (None, fitted)
+        for motion in ("plan", "delay10", "reverse", "withheld")
+        for minutes in (5, 60, 120)
+    ]
+    for row, other in zip(expected, result, strict=True):
+        for a, b in zip(row.pop("points"), other.pop("points"), strict=True):
+            np.testing.assert_allclose(
+                [a[k] for k in a], [b[k] for k in a], atol=1e-7, rtol=0
+            )
+        assert json.loads(json.dumps(row)) == other

@@ -14,6 +14,9 @@
     };
     let track = null,
       ledger = null,
+      partner = null,
+      secondBeat = 0,
+      secondBreath = 0.2,
       body = null,
       layer = 'state',
       picked = null,
@@ -43,15 +46,18 @@
         set('sample', '');
       }
     }
-    function update(run, message) {
-      track = run ? T.compile(run) : null;
+    function update(run, message, comparison = null) {
+      track = run ? T.compile(comparison?.run || run, comparison ? run : null) : null;
+      partner = comparison;
+      secondBeat = beat;
+      secondBreath = breath;
       ledger = run ? S.Pathway.ledger(run) : null;
       picked = null;
       clear(message);
     }
     function draw(moving = false, dt = 0) {
       if (!track) return;
-      const { run } = track.current;
+      const { run } = track.reference || track.current;
       const j = point;
       if (j > run.n) {
         clear(t('전신 모의는 하루까지입니다.', 'Body simulation ends after one day.'));
@@ -68,20 +74,31 @@
       if (key !== null && painted === key) return;
       body ??= B.create(mesh, { rig: S.ReachRig, pixels: 510000, motionPixels: 108000 });
       const v = T.frame(track, T.at(track, j, fraction));
-      const { current } = v,
+      const current = v.reference || v.current,
         r = current.row,
         pose = T.pose(current);
-      const camera = S.WorldSequence.camera([current], w, h, 0);
+      const camera = S.WorldSequence.camera(partner ? [current, v.current] : [current], partner ? w / 2 : w, h, 0);
       camera.pitch += tilt;
       camera.yaw += yaw;
       const { data } = run;
       beat = (beat + (data.hr[j] * dt) / 60) % 1;
       breath = (breath + (data.breaths[j] * dt) / 60) % 1;
-      body.draw(
-        camera,
-        { levels: B.presets[layer], pose, beat, breath, tidal: data.tidal[j], part: picked?.id ?? 0 },
-        moving,
-      );
+      const left = { pose, beat, breath, tidal: data.tidal[j] };
+      let right = left;
+      if (partner) {
+        const other = partner.run.data;
+        secondBeat = (secondBeat + (other.hr[j] * dt) / 60) % 1;
+        secondBreath = (secondBreath + (other.breaths[j] * dt) / 60) % 1;
+        right = {
+          pose: T.pose(v.current),
+          beat: secondBeat,
+          breath: secondBreath,
+          tidal: other.tidal[j],
+          reference: left,
+        };
+        partner.frame(j, current, v.current);
+      }
+      body.draw(camera, { levels: B.presets[layer], part: picked?.id ?? 0, ...right }, moving);
       painted = key;
       const { series } = ledger;
       const { sample } = S.Pathway.portion(ledger, j);
@@ -233,7 +250,7 @@
       dispose() {
         painted = null;
         body?.dispose();
-        body = track = ledger = null;
+        body = track = ledger = partner = null;
       },
     };
   }

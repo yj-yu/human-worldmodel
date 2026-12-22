@@ -54,11 +54,12 @@
     );
     let v,
       s,
-      page = data.local ? 'personal' : data.evidence ? 'study' : 'scene',
-      key = 'glucose',
+      page = data.training ? 'model' : data.local ? 'personal' : data.evidence ? 'study' : 'scene',
+      key = data.training ? 'pulse' : 'glucose',
       band = true,
-      offset = 30,
-      cursor = 30,
+      offset = data.training ? 5 : 30,
+      cursor = offset,
+      partner = null,
       plot = null,
       run = null;
     let played = false,
@@ -67,12 +68,30 @@
       resizing = 0,
       busy = false,
       serial = 0;
-    const body = () => page === 'scene';
+    const models = S.TimelineModels.create(
+      root,
+      l,
+      session,
+      {
+        redraw: () => {
+          if (page === 'model') draw(false);
+        },
+        seek: (delta) => move(delta),
+        stop: () => {
+          cancel();
+          pause();
+        },
+        save: (...args) => actions.save(...args),
+      },
+      signal,
+    );
+    const testing = () => page === 'model';
+    const body = () => page === 'scene' || (testing() && !models.isJournal());
     const openTab = () => page === 'journal';
     const pressed = (k, state) => btn(k).setAttribute('aria-pressed', String(state));
     const time = (pos) => (body() ? at(s.run.start, s.at + pos) : at(v.stream.start, v.clock + pos));
     const validAt = (d) => Math.max(lo(), Math.min(hi(), d));
-    const lo = () => (body() ? Math.max(-120, -s.at) : Math.min(0, Math.max(-120, 5 - v.clock)));
+    const lo = () => Math.max(-(v.span || 120), body() ? -s.at : Math.min(0, 5 - v.clock));
     const hi = () => (v.a ? v.a.points.length * 5 : body() ? 120 : 0);
     const num = (x) => (x == null ? '—' : x.toFixed(2));
     function warn(code = '') {
@@ -106,6 +125,7 @@
         btn('lead-' + d).disabled = d > hi();
       }
       if (!v.a) return;
+      if (v.pair) models.cursor(offset);
       plot?.move(offset);
       const future = offset > 0;
       const a = P.point(v, v.a, offset),
@@ -114,25 +134,31 @@
       const other = future ? b?.[key] : null;
       text(
         'tag-a',
-        future ? 'A · ' + t('갱신 후', 'Updated') : body() ? t('모의·입력', 'Input') : t('수신값', 'Reading'),
+        future
+          ? 'A · ' + (v.labels?.[0] ?? t('갱신 후', 'Updated'))
+          : body()
+            ? t('모의·입력', 'Input')
+            : t('수신값', 'Reading'),
       );
       text(
         'tag-b',
         !future
           ? ''
-          : body()
-            ? v.selected
-              ? t('B · 생략', 'B · Omit')
-              : v.compare === 'latest'
-                ? t('B · 측정 가림', 'B · No reading')
-                : s.plan
-                  ? t('B · 계획 가림', 'B · Hidden')
-                  : t('B · 계획 반영', 'B · Plan')
-            : v.comparison === 'change'
-              ? t('B · 갱신 전', 'B · Before')
-              : v.b
-                ? 'B · #' + v.b.serial
-                : '',
+          : v.labels
+            ? 'B · ' + v.labels[1]
+            : body()
+              ? v.selected
+                ? t('B · 생략', 'B · Omit')
+                : v.compare === 'latest'
+                  ? t('B · 측정 가림', 'B · No reading')
+                  : s.plan
+                    ? t('B · 계획 가림', 'B · Hidden')
+                    : t('B · 계획 반영', 'B · Plan')
+              : v.comparison === 'change'
+                ? t('B · 갱신 전', 'B · Before')
+                : v.b
+                  ? 'B · #' + v.b.serial
+                  : '',
       );
       text('tag-d', future ? 'A − B' : '');
       text('a', num(value));
@@ -175,7 +201,7 @@
       const dt = Math.min(0.14, (ms - last) / 1000);
       if (dt >= 0.024) {
         last = ms;
-        const end = Math.min(1440, s.at + 120);
+        const end = Math.min(1440, s.at + hi());
         const next = stage.advance(dt, end);
         if (next >= end) {
           pause();
@@ -193,7 +219,7 @@
         return;
       }
       if (!body() || document.hidden) return;
-      if (cursor >= hi() || s.at + cursor >= 1440 || (cursor > 0 && !played)) move(lo());
+      if (cursor >= hi() || s.at + cursor >= 1440 || (cursor > 0 && !played)) move(testing() ? 0 : lo());
       played = true;
       stage.seek();
       last = performance.now();
@@ -203,10 +229,11 @@
       btn('play').setAttribute('aria-label', t('일시 정지', 'Pause'));
     }
     function scene() {
-      if (run !== s.run) {
+      if (run !== s.run || partner !== (v.partner || null)) {
+        partner = v.partner || null;
         run = s.run;
         played = false;
-        stage.update(run, '');
+        stage.update(run, '', partner);
       }
       const first = I.clock(run.start, 0),
         last = I.clock(run.start, 1440);
@@ -277,6 +304,7 @@
     function draw(rows = true) {
       pause();
       s = session.state();
+      models.show(testing());
       for (const k of Object.keys(V.tabs(t))) pressed('tab-' + k, k === page);
       ic('study').hidden = page !== 'study';
       $('personal').hidden = page !== 'personal';
@@ -289,19 +317,19 @@
         S.TimelineEvidence.render(root, l);
         return;
       }
-      v = body() ? session.view() : session.review();
+      v = testing() ? models.draw(s, key) : body() ? session.view() : session.review();
       ic('body').hidden = !body();
       ic('prompt').hidden = !body();
       $('scene-controls').hidden = !body();
-      $('journal').hidden = body();
+      $('journal').hidden = !openTab();
       $('archive').hidden = !openTab();
       btn('play').hidden = !body();
-      btn('copy').hidden = !body();
-      btn('apply').hidden = !body();
+      btn('copy').hidden = !body() || testing();
+      btn('apply').hidden = !body() || testing();
       btn('save').disabled = btn('copy').disabled = !v.stream;
       $('review').hidden = false;
       if (body()) scene();
-      else journal.render(key, rows);
+      else if (openTab()) journal.render(key, rows);
       text('origin', time(0) + ' · ' + (key === 'glucose' ? 'mg/dL' : 'bpm'));
       for (const k of ['pulse', 'glucose']) pressed(k, key === k);
       pressed('band', band);
@@ -312,17 +340,33 @@
       btn('band').disabled = !v.a;
       $('mode').disabled = !v.a;
       note('blocked', v.warning ? V.message(l, v.warning, actions.errorText) : '');
-      note('warn', v.a ? V.warnings(t, v.a.notes) : '');
+      note(
+        'warn',
+        v.a
+          ? V.warnings(
+              t,
+              [...new Set([...v.a.notes, ...(v.pair ? v.b.notes : [])])].filter(
+                (k) =>
+                  !k.startsWith('motion_') && !['local_model', 'local_training', 'synthetic_training'].includes(k),
+              ),
+            )
+          : '',
+      );
       $('scrub').min = lo();
       $('scrub').max = hi();
       const synthetic = v.stream?.simulatedThrough;
       text(
         'notice',
         body()
-          ? t(
-              '모의 연구용 · 적용하면 전신에 일정만 옮깁니다. 실행 취소 가능.',
-              'Simulation · Only the schedule goes to the body. You can undo it.',
-            )
+          ? testing()
+            ? t(
+                '가상 이력 · 비교 결과는 기록과 전신을 변경하지 않습니다.',
+                'Simulated history · Previews leave journals and body settings unchanged.',
+              )
+            : t(
+                '모의 연구용 · 적용하면 전신에 일정만 옮깁니다. 실행 취소 가능.',
+                'Simulation · Only the schedule goes to the body. You can undo it.',
+              )
           : synthetic
             ? t(
                 '기록 시작부터 +' + synthetic + '분까지는 가상 이력입니다. 실제 관측과 구별하세요.',
@@ -350,7 +394,11 @@
       if (next !== page) {
         journal.cancel();
         personal.cancel();
-        offset = 30;
+        offset = next === 'model' ? 5 : 30;
+        if (next === 'model') {
+          models.selectOrigin(page === 'journal' || page === 'personal');
+          key = 'pulse';
+        }
         if (next === 'journal' && !session.review()) {
           rows = true;
           if (session.view().stream) session.copy();
@@ -384,8 +432,8 @@
       try {
         if (form === ic('prompt')) {
           if (!(await session.prompt($('line').value)) || id !== serial || signal.aborted) return;
-          offset = 30;
-          choose('scene');
+          offset = testing() ? 5 : 30;
+          choose(testing() ? 'model' : 'scene');
         } else if (form === $('sensor')) {
           session.configure({ readings: ['cgm', 'bpm'].map((k) => ($(k).value ? $(k).valueAsNumber : null)) });
           draw();
@@ -458,6 +506,7 @@
     }
     function changed(el) {
       if (['delay', 'lead', 'signal'].some((k) => el === $(k))) return S.TimelineEvidence.render(root, l);
+      if (el.id?.startsWith('dx-')) return;
       if (el === $('future')) {
         session.policy(el.checked);
         draw(false);
@@ -585,7 +634,7 @@
         journal.dispose();
         stage.dispose();
         session.dispose();
-        v = s = run = plot = null;
+        v = s = run = partner = plot = null;
       },
     };
   }

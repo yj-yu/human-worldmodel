@@ -229,3 +229,54 @@ def test_external_coverage_and_dose_warning_tracks_research_aggregates():
             "change"
         ]
         assert f"{-delta:.2f}" in evidence
+
+
+def test_model_comparison_retimes_only_planned_activity_in_both_engines():
+    session("""
+    require('./hwm_timeline_compare');
+    const C=HWMStudio.TimelineCompare;
+    const stream=(events,at=45)=>{
+      const u=new T(480);
+      u.advance(at);
+      events.forEach((e,i)=>{
+        const x=L.project(e,0);
+        if(x)u.post('e'+i,x);
+      });
+      return u;
+    };
+    const rows=[
+      D.makeEvent('meal',35,{amount:44,duration:15}),
+      D.makeEvent('walk',38,{amount:5.4,duration:19}),
+      D.makeEvent('run',68,{amount:9,duration:12}),
+      D.makeEvent('ergometer',97,{amount:100,rpm:65,duration:18}),
+      D.makeEvent('water',90,{amount:150})];
+    const initial=D.plan(run.person,rows,360,480),a=stream(rows);
+    const saved=a.dump();
+    for(const policy of ['delay10','reverse','withheld']){
+      const b=C.shifted(initial,45,60,policy),pred=C.compare(a,null,policy,60,false);
+      if(policy==='withheld')assert.equal(b,initial);
+      else {
+        for(const name of ['hr','glucose','stepRate']){
+          assert.deepEqual(b.data[name].slice(0,46),initial.data[name].slice(0,46));
+        }
+        assert.deepEqual(C.motionRows(stream(b.events),policy,60)[0],C.motionRows(a,policy,60)[1]);
+      }
+      assert.equal(pred.a.model,pred.b.model);
+      assert.deepEqual(a.dump(),saved);
+      assert.deepEqual(initial.events.filter(e=>!D.events[e.kind].exercise),b.events.filter(e=>!D.events[e.kind].exercise));
+    }
+    for(let i=0;i<48;i++){
+      const at=31+i*2, w=[D.makeEvent('walk',at,{amount:4,duration:(i*7)%83+1})];
+      for(const policy of ['delay10','reverse']){
+        const other=C.rearrange(w,45,60,policy);
+        assert.deepEqual(C.motionRows(stream(other),policy,60)[0],C.motionRows(stream(w),policy,60)[1]);
+      }
+    }
+    assert.deepEqual(L.request('모델 실험 30분 전 초코파이'),{training:true,text:'30분 전 초코파이'});
+    assert.deepEqual(L.request('Compare models 30 minutes ago'),{training:true,text:'30 minutes ago'});
+    const missing=new T(420,[true,false]);
+    missing.advance(30);
+    const pair=C.compare(missing,null,'delay10',60,false);
+    assert.deepEqual(pair.a.points,pair.b.points);
+    assert(C.motionRows(missing,'delay10',60).flat().every(x=>x==null));
+    """)

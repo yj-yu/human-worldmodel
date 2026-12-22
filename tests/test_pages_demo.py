@@ -8802,3 +8802,102 @@ def test_liquid_assignment_training_preserves_the_current_body(staged_page):
     assert page.input_value("#lo-metric") == "insulin"
     assert "32 g" in text("total")
     assert page.inner_text("#w-events") == before
+
+
+def test_local_recurrent_weights_and_shifted_activity_share_a_private_3d_clock(
+    staged_page,
+):
+    import csv
+    import hashlib
+    from io import StringIO
+    from tools.evidence.dynamics_example import PIN
+
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1360, "height": 900})
+    page.goto(base + "#world/dynamics", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#dx-strips button")
+    requests = []
+    page.on(
+        "request",
+        lambda r: requests.append(r.url) if r.url.startswith("http") else None,
+    )
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def tap(k):
+        page.locator(f'[data-dx="{k}"]:visible').first.click()
+
+    def download(k):
+        with page.expect_download() as file:
+            tap(k)
+        return file.value.path().read_bytes()
+
+    def table():
+        return list(csv.DictReader(StringIO(download("save").decode())))
+
+    def upload(raw):
+        page.set_input_files(
+            "#dx-file",
+            {
+                "name": "local.hwm-dynamics.json",
+                "mimeType": "application/json",
+                "buffer": raw,
+            },
+        )
+
+    page.fill(
+        "#tl-line",
+        "30분 전 초코파이 두 개 먹고 지금 혈당 112 맥박 76, 10분 뒤 20분 걷기",
+    )
+    page.press("#tl-line", "Enter")
+    page.wait_for_selector('#ic-root[aria-busy="false"]')
+    page.locator('[data-dx-seek="15"]').first.click()
+    assert [page.get_attribute("#dx-pose-" + k, "data-kind") for k in ("a", "b")] == [
+        "walk",
+        "rest",
+    ]
+    initial = table()
+    assert len(initial) == 24
+    assert initial[0]["pulse_bpm"] == initial[12]["pulse_bpm"]
+    assert initial[2]["pulse_bpm"] != initial[14]["pulse_bpm"]
+    page.select_option("#dx-mode", "withheld")
+    assert all(row["walk"] == "" and row["motion_known"] == "0" for row in table()[12:])
+    assert page.get_attribute("#dx-pose-b", "data-kind") == "walk"
+    tap("guide")
+    weights = download("example")
+    assert hashlib.sha256(weights).hexdigest() == PIN
+    assert len(download("data").splitlines()) == 10369
+    data = json.loads(weights)
+    data["source"] = "local"
+    data["net"][1]["read.bias"][1] += 0.2
+    raw = json.dumps(data).encode()
+    pin = hashlib.sha256(raw).hexdigest()
+    upload(raw)
+    page.wait_for_function(
+        "p=>document.querySelector('#dx-hash').textContent.includes(p)", arg=pin
+    )
+    local = table()
+    assert initial[:12] == local[:12]
+    assert (
+        local[12]["model_sha256"] == pin
+        and local[12]["pulse_bpm"] != initial[0]["pulse_bpm"]
+    )
+    upload(b'{"extra":"private-untrusted"}')
+    page.wait_for_function(
+        "()=>document.querySelector('#dx-notice').textContent.includes('1 MiB')"
+    )
+    assert "private-untrusted" not in page.inner_text("#ic-root")
+    assert local == table()
+    tap("restore")
+    assert table()[12]["model_sha256"] == PIN
+    tap("guide")
+    page.set_viewport_size({"width": 320, "height": 840})
+    tap("physical")
+    assert page.is_visible("#dx-sugar-b")
+    assert page.locator("#ic-root").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#ic-root", state="detached")
+    assert page.inner_text("#w-events") == before and not requests
