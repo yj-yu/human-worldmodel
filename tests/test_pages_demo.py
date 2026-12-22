@@ -9163,6 +9163,30 @@ def test_webgl_apartment_orbit_uses_the_same_player_and_stops_moving_offline(
 
     view("first")
     start = position()
+    # An uncommitted preview is visible through the glass, but affects
+    # neither the active setting nor the body's clock.
+    page.locator('#hm-root [data-hm="time"]:visible').first.click()
+    page.locator('#hm-sky [value="rain"]').check()
+    page.wait_for_selector("#hm-root[data-outside=rain][data-sky=clear]")
+    assert page.locator("#hm-sky").evaluate("e=>e.scrollWidth<=e.clientWidth")
+    page.locator('#hm-sheet [data-hm="back"]').first.click()
+    page.wait_for_selector("#hm-root[data-outside=clear]")
+    before = page.inner_text("#hm-vitals")
+    page.fill("#hm-input", "창밖에 눈 내려 줘")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector("#hm-root[data-outside=snow][data-sky=snow]")
+    assert position() == start and before == page.inner_text("#hm-vitals")
+    assert int(page.get_attribute("#hm-root", "data-windows")) >= 1
+    assert page.locator("#hm-surface").evaluate(
+        "e=>e.getContext('webgl2').getError()===0"
+    )
+    page.keyboard.press("v")
+    page.wait_for_selector('#hm-root[data-mode=plan][data-windows="0"]')
+    page.keyboard.press("v")
+    view("first")
+    page.locator('#hm-root [data-hm="undo"]').click()
+    page.wait_for_selector("#hm-root[data-outside=clear][data-sky=clear]")
+    assert position() == start
     page.keyboard.press("c")
     view("follow")
     assert float(page.get_attribute("#hm-root", "data-arm")) > 1

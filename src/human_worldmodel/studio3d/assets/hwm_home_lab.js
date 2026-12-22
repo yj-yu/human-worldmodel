@@ -68,6 +68,7 @@
     let day = cached?.day || H.initial({ person: st.person, start: st.start });
     let displayed = day;
     let lights = cached?.lights || 'auto',
+      sky = cached?.sky || 'clear',
       scene = null,
       open = '',
       selected = '',
@@ -204,6 +205,7 @@
         events: String(day.events.length),
         actions: String(day.log.length),
         lights,
+        sky,
         humidity: String(d.humidity),
         air: String(d.air),
         sweat: d.person.thermalSweat ? 'heat' : 'standard',
@@ -235,6 +237,7 @@
       incoming = null;
       content.replaceChildren();
       $('error').hidden = true;
+      if (open === 'time') scene.redraw();
       open = '';
       proposed = [];
       if (focus) scene.wake();
@@ -258,7 +261,7 @@
     function save(view = false) {
       const saved = structuredClone(player);
       P.stop(saved);
-      undo = [...undo.slice(-23), { player: saved, day, lights, view }];
+      undo = [...undo.slice(-23), { player: saved, day, lights, sky, view }];
     }
     function halt(paused) {
       const button = $('freeze');
@@ -671,7 +674,7 @@
       if (id === 'journal') show(id, B.journal(day, l));
       if (id === 'places') show(id, B.places(player, l));
       if (id === 'time') {
-        show(id, B.setup(day, st, lights, flow.rate));
+        show(id, B.setup(day, st, lights, flow.rate, sky));
         showHeat();
       }
       if (id === 'body') {
@@ -702,6 +705,17 @@
         status('');
         busy = false;
         refresh();
+        if (result.sky) {
+          $('input').value = '';
+          if (sky !== result.sky) {
+            chain = null;
+            save();
+            sky = result.sky;
+            refresh();
+          }
+          scene.wake();
+          return report(t('창밖 날씨', 'Weather outside') + ' · ' + B.weatherName(sky, t));
+        }
         if (result.id) {
           $('input').value = '';
           return request(result.id);
@@ -755,7 +769,7 @@
     }
     function resume() {
       if (!incoming || open !== 'open') return;
-      const { day: next, player: pose, lights: lamp } = incoming;
+      const { day: next, player: pose, lights: lamp, sky: outside } = incoming;
       flow.stop();
       chain = null;
       save(true);
@@ -763,6 +777,7 @@
       revision++;
       day = next;
       lights = lamp;
+      sky = outside;
       Object.assign(player, pose);
       $('input').value = '';
       scene.restore();
@@ -785,6 +800,7 @@
       day = next;
       revision++;
       lights = 'auto';
+      sky = 'clear';
       Object.assign(player, P.initial(), { plan: player.plan, follow: player.follow });
       refresh();
     }
@@ -792,6 +808,7 @@
       'input',
       (e) => {
         if (e.target === $('seek')) return scene.seek(e.target.valueAsNumber / Number(e.target.max));
+        if (e.target.name === 'hm-sky' || e.target === $('lights')) return scene.redraw();
         if (e.target.closest('#hm-settings')) return showHeat();
         if (e.target.id !== 'hm-manual' && e.target.closest('#hm-use')) preview(e.target.id);
       },
@@ -807,18 +824,23 @@
           if (e.target.id === 'hm-settings') {
             const n = H.sweatModel(roomValues(), $('thermal').checked);
             const rate = Number($('rate').value),
-              lamp = $('lights').value;
+              lamp = $('lights').value,
+              outside = $('settings').elements.namedItem('hm-sky').value;
+            if (!M.skies.includes(outside)) throw new RangeError('homeEvent');
             if (!S.HomeClock.speeds.includes(rate) || (rate && day.at === 1440)) throw new RangeError('time');
             if (
               n.temperature !== day.temperature ||
               n.air !== day.air ||
               n.humidity !== day.humidity ||
               n.person.thermalSweat !== day.person.thermalSweat ||
-              lamp !== lights
+              lamp !== lights ||
+              outside !== sky
             ) {
+              chain = null;
               save();
               day = n;
               lights = lamp;
+              sky = outside;
             }
             close();
             flow.set(rate);
@@ -857,7 +879,7 @@
           if (busyNow()) return;
           if (k.startsWith('replay-')) return review(Number(k.slice(7)));
           if (k === 'checkpoint') {
-            const raw = S.HomeArchive.dump({ day, player, lights });
+            const raw = S.HomeArchive.dump({ day, player, lights, sky });
             return a.save(new Blob([raw], { type: 'application/json' }), 'day.hwm-home.json');
           }
           if (k === 'load') return $('file').click();
@@ -870,6 +892,7 @@
             stop();
             day = state.day;
             lights = state.lights;
+            sky = state.sky;
             Object.assign(player, state.player, state.view ? {} : { plan: player.plan, follow: player.follow });
             if (state.view) scene.restore();
             refresh();
@@ -931,7 +954,8 @@
           temperature: displayed.temperature,
           humidity: displayed.humidity,
           air: displayed.air,
-          lights,
+          lights: $('lights')?.value || lights,
+          sky: $('settings')?.elements.namedItem('hm-sky')?.value || sky,
           at: displayed.at,
           data: displayed.run.data,
           pantry: open === 'fridge',
@@ -973,7 +997,7 @@
         P.stop(player);
         revision++;
         incoming = null;
-        a.remember({ day, player, undo, lights, from: JSON.stringify(S.Dynamics.personOf(st.person)) });
+        a.remember({ day, player, undo, lights, sky, from: JSON.stringify(S.Dynamics.personOf(st.person)) });
       },
     };
   }

@@ -1,5 +1,6 @@
 /* Local input and rendering loop. Stop on blur, release all controls on
- * disposal and only draw on demand in a stationary room. */
+ * disposal. A stationary scene redraws on change, except for the optional
+ * rain and snow pass which reuses cached window coverage. */
 (function (root) {
   'use strict';
   const S = root.HWMStudio,
@@ -100,6 +101,34 @@
       stick = null,
       gesture = 0;
     let openedAt = null;
+    let rainTimer = 0,
+      rainFrame = 0,
+      weatherTime = 0,
+      weatherLast = null;
+    function weatherStop() {
+      clearTimeout(rainTimer);
+      cancelAnimationFrame(rainFrame);
+      weatherLast = null;
+    }
+    function weatherTick(now) {
+      if (weatherLast !== null) weatherTime += Math.min(0.25, Math.max(0, (now - weatherLast) * 0.001));
+      weatherLast = now;
+      return weatherTime;
+    }
+    // Between body updates the wet windows can animate from cached
+    // surfaces. Never enter the movement loop or run a background clock.
+    function weatherIdle() {
+      if (!renderer || signal.aborted || document.hidden || frame || walkHold || preview?.paused) return;
+      rainTimer = setTimeout(
+        () => {
+          rainFrame = requestAnimationFrame((now) => {
+            if (!renderer || signal.aborted || document.hidden || frame || walkHold || preview?.paused) return;
+            if (renderer.animateWeather(weatherTick(now))) weatherIdle();
+          });
+        },
+        renderer.software ? 65 : 21,
+      );
+    }
     let frame = 0,
       last = 0,
       still = 0,
@@ -179,6 +208,7 @@
       on(b, 'pointerleave', clearHint);
     }
     function fallback() {
+      weatherStop();
       clearHint();
       if (flat || signal.aborted) return;
       const c = canvas.cloneNode();
@@ -364,9 +394,18 @@
       if (flat) view = flat.draw(scene);
       else {
         view = R.camera(w, h, scene, renderer.rig, reduced ? Infinity : dt);
+        const wet = scene.sky === 'rain' || scene.sky === 'snow';
+        clearTimeout(rainTimer);
+        cancelAnimationFrame(rainFrame);
+        const animate = wet && !scene.plan && !scene.cabinet && !reduced && !walkHold && !preview?.paused;
+        if (!animate) weatherLast = null;
+        scene.weatherTime = animate ? weatherTick(performance.now()) : weatherTime;
         renderer.render(view, scene, moving || view.settling || (scene.cabinet && scene.cabinet < 1));
         if (scene.cabinet) showShelves(view, scene.cabinet === 1);
         const info = renderer.info();
+        if (animate && info.weatherMotion) weatherIdle();
+        scope.dataset.windows = String(info.windows);
+        scope.dataset.outside = scene.sky;
         scope.dataset.lit = String(info.ready);
         scope.dataset.shadows = String(info.shadows);
       }
@@ -632,6 +671,7 @@
       settle();
     });
     on(document, 'visibilitychange', () => {
+      weatherStop();
       neutral();
       last = 0;
       if (!document.hidden) redraw();
@@ -759,6 +799,7 @@
     signal.addEventListener(
       'abort',
       () => {
+        weatherStop();
         observer.disconnect();
         cancelAnimationFrame(frame);
         clearTimeout(still);

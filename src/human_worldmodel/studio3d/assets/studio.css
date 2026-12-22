@@ -50324,3 +50324,63 @@ html[lang='ko'] .inspect-actions button {
 #hm-root[data-stage='walking'] #hm-motion button {
   min-height: 40px;
 }
+
+#hm-root #hm-sky {
+  border: 0;
+  padding: 0;
+  margin: 12px 0;
+  min-inline-size: 0;
+}
+#hm-root #hm-sky legend {
+  padding: 0;
+  color: var(--hm-quiet);
+  font-size: 13px;
+}
+#hm-root #hm-sky div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 7px;
+}
+#hm-root #hm-sky label {
+  position: relative;
+  display: block;
+  cursor: pointer;
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+#hm-root #hm-sheet #hm-sky input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  cursor: pointer;
+}
+#hm-root #hm-sky span {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 7px 0;
+  border-radius: 12px;
+  background: #20343d;
+  border: 1px solid var(--hm-line);
+}
+#hm-root #hm-sky svg {
+  width: 21px;
+  height: 21px;
+}
+#hm-root #hm-sky input:checked + span {
+  color: #ffda9e;
+  border-color: currentColor;
+  background: #503e2f;
+}
+#hm-root #hm-sky input:hover + span,
+#hm-root #hm-sky input:focus-visible + span {
+  outline: 2px solid #a8efe3;
+  outline-offset: 1px;
+}

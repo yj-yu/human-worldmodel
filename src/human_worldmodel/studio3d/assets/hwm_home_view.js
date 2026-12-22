@@ -383,6 +383,7 @@
       [t('습도와 바람', 'Humidity and air'), climateText(d)],
       [t('발한 계산', 'Sweat model'), d.person.thermalSweat ? t('열수지', 'Heat balance') : t('기본', 'Standard')],
       [t('조명', 'Lights'), { auto: t('자동', 'Auto'), on: t('켜짐', 'On'), off: t('꺼짐', 'Off') }[lights]],
+      [t('창밖 날씨', 'Weather outside'), weatherName(state.sky || 'clear', t)],
       [t('거리', 'Distance'), d.metres.toFixed(1) + ' m'],
       [t('완료한 행동', 'Completed'), String(d.log.length)],
       [l.name('hr'), H.value(d, 'hr').toFixed(0) + ' bpm'],
@@ -437,7 +438,34 @@
     </details>`;
     return inputs;
   }
-  function setup(d, st, lights, rate = 0) {
+  function weatherName(key, t) {
+    return {
+      clear: t('맑음', 'Clear'),
+      cloudy: t('흐림', 'Cloudy'),
+      rain: t('비', 'Rain'),
+      snow: t('눈', 'Snow'),
+    }[key];
+  }
+  function weatherPanel(active, t) {
+    const cloud = 'M8 16H6a4.5 4.5 0 0 1-.25-8.99A6.5 6.5 0 0 1 18.2 8.1 4 4 0 0 1 18 16h-2';
+    const outline = {
+      clear:
+        '<circle cx="12" cy="12" r="4.8"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.4 2.4m11.2 11.2L20 20m0-16-2.4 2.4M6.4 17.6 4 20"/>',
+      cloudy: '<path d="' + cloud + 'H8M6 20h12"/>',
+      rain: '<path d="' + cloud + 'H8m-1 3-1 2m6-2-1.4 3m6.4-3-1 2"/>',
+      snow: '<path d="M12 1v22M8 3l4 3 4-3M8 21l4-3 4 3M2.5 6.5l19 11M3 11l3.8-2-.3-4M17.5 19l-.3-4 3.8-2M2.5 17.5l19-11M3 13l3.8 2-.3 4M17.5 5l-.3 4 3.8 2"/>',
+    };
+    const options = M.skies
+      .map(
+        (k) => `<label>
+      <input type="radio" name="hm-sky" value="${k}" ${k === active ? 'checked' : ''}>
+      <span><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none">${outline[k]}</svg>${weatherName(k, t)}</span>
+      </label>`,
+      )
+      .join('');
+    return `<fieldset id="hm-sky"><legend>${t('창밖 날씨', 'Weather outside')}</legend><div>${options}</div></fieldset>`;
+  }
+  function setup(d, st, lights, rate = 0, sky = 'clear') {
     const previous = d.entry.events.find((e) => e.kind === 'sleep');
     const { l } = st,
       { t } = l;
@@ -467,8 +495,9 @@
    ],
    lights,
  )}
+ ${weatherPanel(sky, t)}
  ${environment(d, t)}
- <p>${t('실내 환경은 앞으로 보낼 시간에 적용됩니다. 조명은 화면만 바꿉니다.', 'Room conditions apply to future minutes. Lights affect only the view.')}</p>
+ <p>${t('실내 온도·습도·바람은 앞으로 보낼 시간에 적용됩니다. 조명과 창밖 날씨는 화면만 바꿉니다.', 'Indoor conditions apply to future minutes. Lights and weather only affect the view.')}</p>
  <button type="submit" class="hm-go">${t('설정 적용', 'Apply')}</button></form>
  <hr>${files(t)}<hr><h4>${t('집 안 기록을 초기화하고 시작', 'Replace home history')}</h4>
  <form id="hm-new">
@@ -488,6 +517,7 @@
  ${!fallback ? '<p>' + t('가구에 마우스를 올리면 이동 거리와 경로를 확인합니다. 식탁 옆 벽의 냉방기나 작은 조절기를 누르면 온도, 습도, 바람을 바꿀 수 있습니다.', 'Hover over furniture to check walking distance and route. Tap the wall unit or the controller beside the dining table to adjust temperature, humidity and air speed.') + '</p>' : ''}
  <p>${t('O나 몸속 아이콘으로 장기를 열고, 위·장과 순환, 요로를 번갈아 보세요. 드래그해 돌리거나 장기를 눌러 이름을 확인합니다.', 'Press O or tap Organs to explore digestion, circulation and the urinary tract. Drag to turn and tap a structure for its name.')}</p>
  <p>${t('WASD 이동 · 방향키 전진과 회전 · E 사용 · Esc 중단. 휴대폰은 왼쪽 원을 밉니다.', 'WASD to move, arrows for forward and turn, E to use, Esc to cancel. Slide the left pad on a phone.')}</p>
+ <p>${t('시계에서 조명과 창밖 날씨를 바꿀 수 있습니다. “비 오게 해 줘” 또는 “창밖에 눈 내려 줘”라고 입력해 보세요.', 'Change the lighting and weather from the clock. Try “make it rain” or “let it snow”.')}</p>
  <p>${t('냉장고에서 음식을 고르고 식탁에서 먹기를 누르면 쟁반을 들고 걸어갑니다. 스페이스바로 걸음을 멈추거나 다시 걷습니다. 도착 전에 중지하면 걸은 거리만 남습니다.', 'Choose food at the fridge and select Eat at table to carry a tray there. Press Space to pause or resume a walk. Stopping before arrival keeps only the distance walked.')}</p>
  <p>${t('행동 중 스페이스바나 일시 정지를 누르면 막대와 ±1분 버튼으로 시간을 조절할 수 있습니다. 여기까지만 적용을 누르면 지난 분량만 남고 남은 동선이 취소됩니다. 기록에서 장소별 행동을 다시 볼 수 있습니다.', 'Pause with Space or the pause button. Drag the timeline or step one minute at a time. Keep up to here saves whole minutes and cancels the remaining route. Replay completed visits in the activity log.')}</p>
  <p>${t('기본은 행동할 때만 시간이 흐릅니다. 시계 옆 재생 버튼이나 P로 가만히 있을 때도 시간을 보냅니다. 시계에서 속도를 정합니다. 1.25 m/s로 걸은 거리 75 m마다 걷기 1분을 더합니다. 짧은 거리는 누적됩니다.', 'Time follows actions by default. Play beside the clock or P also advances time at rest. Set the speed in the clock. At 1.25 m/s each 75 m travelled adds one minute of walking. Shorter trips accumulate.')}</p>
@@ -497,6 +527,7 @@
   S.HomeView = Object.freeze({
     markup,
     climateText,
+    weatherName,
     balance,
     btn,
     plate,

@@ -1,4 +1,4 @@
-/* A local checkpoint contains simulation inputs only. Accept the exact
+/* A local checkpoint contains simulation inputs and the saved view. Accept the exact
  * compact format emitted by this version, without arbitrary text or extra
  * fields. Always re-derive the schedule and the body before offering it. */
 (function (root) {
@@ -6,16 +6,18 @@
   const S = root.HWMStudio;
   const original = 'hwm.home/1',
     climate = 'hwm.home/2',
+    outside = 'hwm.home/3',
     limit = 256 * 1024;
   const check = (ok) => {
     if (!ok) throw new RangeError('homeFile');
   };
-  function dump({ day, player, lights }) {
+  function dump({ day, player, lights, sky = 'clear' }) {
+    check(S.HomeMap.skies.includes(sky));
     const { person, entry, start, temperature, metres, pending } = day;
     const { p, yaw, pitch, heading, phase, follow, plan } = player;
     // Keep producing old, byte-compatible files when all air settings
     // are implicit. A version 2 visit names both settings, even at defaults.
-    const extended = S.HomeDay.nonstandardAir(day) || day.log.some(S.HomeDay.nonstandardAir);
+    const extended = sky !== 'clear' || S.HomeDay.nonstandardAir(day) || day.log.some(S.HomeDay.nonstandardAir);
     const visits = day.log.map((x) => [
       x.id,
       x.end - x.at,
@@ -26,7 +28,7 @@
     ]);
     const raw =
       JSON.stringify({
-        format: extended ? climate : original,
+        format: sky !== 'clear' ? outside : extended ? climate : original,
         person,
         start,
         entry,
@@ -36,6 +38,7 @@
         temperature,
         ...(extended ? { humidity: day.humidity, air: day.air } : {}),
         lights,
+        ...(sky !== 'clear' ? { sky } : {}),
         player: { p, yaw, pitch, heading, phase, follow, plan },
       }) + '\n';
     check(raw.length <= limit);
@@ -45,7 +48,7 @@
     try {
       check(typeof raw === 'string' && raw.length <= limit && new TextEncoder().encode(raw).length <= limit);
       const data = JSON.parse(raw);
-      check([original, climate].includes(data?.format) && ['auto', 'on', 'off'].includes(data.lights));
+      check([original, climate, outside].includes(data?.format) && ['auto', 'on', 'off'].includes(data.lights));
       const { p, yaw, pitch, heading, phase, follow, plan } = data.player;
       check(Array.isArray(p) && p.length === 2 && p.every(Number.isFinite) && S.HomeMap.free(p));
       check([yaw, pitch, heading, phase].every(Number.isFinite) && Math.abs(yaw) < 1e8 && Math.abs(heading) < 1e8);
@@ -54,7 +57,7 @@
       check(Array.isArray(data.entry.events) && data.entry.events.every((e) => typeof e.kind === 'string'));
       const player = { ...S.HomePlayer.initial(), p, yaw, pitch, heading, phase, follow, plan };
       const day = S.HomeDay.replay(data);
-      const result = { day, player, lights: data.lights };
+      const result = { day, player, lights: data.lights, sky: data.sky ?? 'clear' };
       // Re-encoding also rejects duplicate keys, arbitrary extra fields,
       // inconsistent positions and unrecognised profile or recipe fields.
       check(raw.trim() === dump(result).trim());

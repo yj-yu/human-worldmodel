@@ -222,6 +222,7 @@
     walls,
     furniture,
     cooling,
+    skies: Object.freeze(['clear', 'cloudy', 'rain', 'snow']),
     stations,
     radius,
     dist,

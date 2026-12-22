@@ -64,6 +64,7 @@ void main(){
   const common = `
 uniform vec2 uResolution;
 uniform vec3 uLight; // daylight, sunlight, lamp intensity
+uniform float uWeather; // 0 clear, 1 overcast, 2 rain, 3 snow
 uniform float uMap;
 uniform sampler2D grain;
 out vec4 colour;
@@ -79,6 +80,13 @@ vec3 sky(vec3 d){
  vec3 noon=mix(vec3(1.,.998,.98),vec3(.43,.68,.88),pow(y,.58)*1.37);
  noon+=vec3(.3,.061,-.164)*dusk;
  vec3 evening=mix(vec3(.235,.309,.412),vec3(.026,.075,.149),sqrt(y));
+ if(uWeather>.5){
+   vec3 gray=mix(vec3(.83,.86,.89),vec3(.335,.436,.514),sqrt(y));
+   if(uWeather>2.5)gray=mix(gray,vec3(.981,.989,1.),.44);
+   else if(uWeather>1.5)gray*=vec3(.77,.823,.87);
+   noon=gray;
+   evening=mix(evening,vec3(.255,.249,.281),.21);
+ }
  return mix(evening,noon,uLight.x);
 }
 float hash(vec2 x){vec3 p=fract(vec3(x.xyx)*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
@@ -98,6 +106,14 @@ ${common}
 void main(){
  if(uMap>.5){vec2 f=gl_FragCoord.xy/uResolution;colour=vec4(mix(vec3(.055,.079,.098),vec3(.176,.224,.245),f.y),1.);return;}
  vec3 d=normalize(ray),c=sky(d);
+ // Three octaves of wind-sheared clouds above the ridge.
+ if(d.y>0.){
+   vec2 p=d.xz/(.077+d.y);
+   float vapor=.51*noiseAt(1.71*p)+.317*noiseAt(3.69*p+37.)+.173*noiseAt(9.7*p+69.);
+   float fade=smoothstep(.025,.15,d.y);
+   if(uWeather>.5)c*=1.+(vapor-.5)*.375*fade;
+   else c=mix(c,vec3(1.,.984,.966),.46*smoothstep(.54,.76,vapor)*uLight.x*fade);
+ }
  vec2 horizon=d.xz;
  float height=.093+.018*sin(23.*d.x)+.037*noiseAt(horizon*22.)+.017*noiseAt(horizon*101.)+.006*noiseAt(horizon*220.);
  height+=.012*cos(d.x*5.);
@@ -118,6 +134,7 @@ in vec2 chart;
 in vec3 roomLight;
 uniform sampler2D baked,monitor,uReflection,uRoom;
 uniform float uMirror;
+uniform vec3 uWindow; // normal in xz and a signed offset, reflected lens only
 uniform vec3 uEye;
 uniform vec2 uFeet;
 uniform vec2 uAcross;
@@ -207,6 +224,7 @@ vec3 printArt(vec2 uv,float type){
 void main(){
  int m=material;
  // Negative during the reflected pass. Reject the wall behind the mirror.
+ if(uWindow.z>0. && (layer==3 || dot(P.xz,uWindow.xy)+uWindow.z<.063))discard;
  if(uMirror<-.5&&P.x>=-uMirror-.001)discard;
  if(m==10&&uMirror>.5&&abs(P.x-uMirror)<.002){
    vec2 uv=gl_FragCoord.xy/uResolution;
@@ -260,6 +278,10 @@ void main(){
  float exposure=.76+.32*dot(n,normalize(vec3(-.51,.15,.89)));
  albedo=mix(C*(.174+.81*uLight.x)*exposure,glass,pane);
  float haze=clamp(dist*.00524+.24-P.y*.008,.39,.942);
+ if(uWeather>.5){
+   haze=mix(haze,1.,uWeather>1.5?.378:.123);
+   if(uWeather>2.5 && n.y>.75)albedo=vec3(.956,.982,1.)*(.24+.76*uLight.x);
+ }
  colour=vec4(mix(albedo,sky(-v),haze)*film(),1.);return;
  }
  if(layer==3)l=vec3(.38,.46*max(dot(n,normalize(vec3(-.5,.66,-1.))),0.),.025);
@@ -375,6 +397,19 @@ void main(){
 #endif
  vec3 reflection=reflect(-v,n);
  vec3 day=vec3(.959,1.,1.088)*uLight.x;
+ if(uWeather>.5){
+   day*=uWeather>2.5?vec3(.936,1.,1.1):uWeather>1.5?vec3(.503,.642,.78):vec3(.782,.852,.905);
+   if(layer==3 && uWeather>1.5){
+     if(uWeather>2.5){
+       float cover=smoothstep(.29,.7,n.y+.42*(broad-.45));
+       albedo=mix(albedo,vec3(.928,.972,.99),cover);
+       l.r+=.33*cover;
+     }else{
+       albedo*=.82;
+       spec+=.28*smoothstep(.21,.83,n.y);
+     }
+   }
+ }
  vec3 lamp=vec3(1.,.696,.426)*uLight.z;
  vec3 sun=vec3(1.,.858,.619)*uLight.y;
  float gain=m==14?1.34:1.;

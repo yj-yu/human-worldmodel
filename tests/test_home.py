@@ -1331,3 +1331,69 @@ def test_dinner_service_uses_the_same_footsteps_and_both_palms_hold_the_level_tr
       }
     }
     """)
+
+
+def test_weather_only_changes_light_and_restores_the_same_indoor_history():
+    run("""
+    for(const name of ['home_player','home_archive','home_intent','math','home_mesh','home_render'])
+      require('./hwm_'+name);
+    const {HomeArchive:A,HomeIntent:I,HomePlayer:P,HomeRender:R}=HWMStudio;
+    for (const [s,k] of [['비 오게 해 줘','rain'],['창밖에 눈 내려 줘','snow'],
+       ['Make it rain!','rain'],['Let it snow','snow'],['흐리게 바꿔 줘','cloudy'],
+       ['날씨 맑게 해줘','clear'],['Make it cloudy','cloudy'],['Clear skies','clear']])
+      assert.equal(I.weather(s),k);
+    for (const s of ['비빔밥을 먹자','눈을 감고 잠자기','눈','make it rain and drink water'])
+      assert.equal(I.weather(s),null);
+    const plain=H.initial({person});
+    const day=H.wait(H.climate(place(plain,'sink',{kind:'water',duration:1,amount:230}),28,65,2.5),4);
+    const active={day,player:P.initial(),lights:'on'};
+    const normal=A.dump(active);
+    assert.equal(A.load(normal).sky,'clear');
+    assert.equal(JSON.parse(normal).format,'hwm.home/2');
+    assert.equal(A.dump({...active,sky:'clear'}),normal);
+    for(const sky of M.skies.slice(1)) {
+       const text=A.dump({...active,sky}),copy=A.load(text);
+       assert.equal(JSON.parse(text).format,'hwm.home/3');
+       assert.equal(copy.sky,sky);
+       assert.equal(A.dump(copy),text);
+       assert.equal(A.dump({...copy,sky:'clear'}),normal);
+       assert.deepEqual(copy.day.run.data,day.run.data);
+       for (const lamp of ['auto','on','off']) {
+          const [daylight,sun,light]=R.lighting(720,lamp,sky);
+          assert.equal(daylight,1);assert.equal(sun,0);assert(light<=1&&light>0);
+          assert(R.lighting(720,lamp,'clear')[1]>.9);
+       }
+       const wrong=JSON.parse(text);
+       wrong.format='hwm.home/2';
+       assert.throws(()=>A.load(JSON.stringify(wrong)),/homeFile/);
+       assert.throws(()=>A.load(text.replace('"'+sky+'"','"glare"')),/homeFile/);
+    }
+    assert.throws(()=>A.dump({...active,sky:[]}),/homeFile/);
+    """)
+
+
+def test_window_reflections_align_in_both_axes_and_clip_even_when_all_corners_are_offscreen():
+    run("""
+    for(const key of ['math','home_mesh','home_player','home_windows','home_render'])require('./hwm_'+key);
+    const {HomeWindows:W,HomeRender:R,HomePlayer:P,Math:{Vec3:V}}=HWMStudio;
+    const view=config=>R.camera(992,640,{...P.initial(),...config});
+    assert.deepEqual(W.visible(view({yaw:Math.PI})),[]);
+    const living=view({}), kitchen=view({p:[-3.5,.46],yaw:-Math.PI/2});
+    assert.equal(W.visible(living)[0].axis,2);
+    assert.equal(W.visible(kitchen)[0].axis,0);
+    const near=view({p:[-.86,-3.49],yaw:0,pitch:0,zoom:1.36});
+    const [pane]=W.visible(near);
+    for (const [i,n] of pane.region.entries()) assert(Math.abs(n-(i>1?1:0))<1e-6);
+    for(let i=0;i<40;i++){
+      const lens=view({yaw:Math.PI*i/20,pitch:-.23});
+      for(const bank of W.visible(lens)){
+        const opposite=W.reflect(lens,bank);
+        const j=bank.axis;
+        assert(Math.abs(opposite.eye[j]+lens.eye[j]-2*bank.at)<1e-6);
+        assert(bank.region.every(n=>n>=-1e-6&&n<=1.000001));
+        const a=[.1,1.52,.14],b=a.slice();b[j]=2*bank.at-a[j];
+        const source=V.transformMat4(b,lens.vp),reflected=V.transformMat4(a,opposite.vp);
+        for(const k of [0,1,2])assert(Math.abs(source[k]-reflected[k])<.0001*(1+Math.abs(source[k])));
+      }
+    }
+    """)

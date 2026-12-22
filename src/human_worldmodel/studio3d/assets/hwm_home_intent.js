@@ -201,10 +201,45 @@
     if (!source) return { text };
     return { text: text.replace(source[0], '').trim(), id: destination(source[1].replace(/\s+/gu, '')) };
   }
+  // Only accept a complete instruction here. A request to drink water
+  // in the rain must never disappear into a weather setting.
+  function weather(raw) {
+    const text = raw
+      .trim()
+      .toLowerCase()
+      .replace(/[.! ]+$/u, '');
+    const ko = text
+      .replace(/\s+/gu, '')
+      .replace(/^(?:창밖(?:에|을|은)?|바깥(?:에|을|은)?)?(?:날씨(?:를|는)?)?/u, '')
+      .replace(/(?:해|바꿔|설정해)(?:줘|주세요)?$/u, '');
+    if (
+      /^(?:맑음|맑게|맑은날)(?:으로)?$/u.test(ko) ||
+      /^(?:clear skies|make it sunny|stop the rain|clear weather)$/u.test(text)
+    )
+      return 'clear';
+    if (
+      /^(?:흐림|흐리게|흐린날)(?:으로)?$/u.test(ko) ||
+      /^(?:make it cloudy|overcast|cloudy weather)$/u.test(text)
+    )
+      return 'cloudy';
+    if (
+      /^비(?:가)?(?:로|오게|내리게|내려(?:줘|주세요)?|오는날)?$/u.test(ko) ||
+      /^(?:make it rain|rain outside|rainy weather)$/u.test(text)
+    )
+      return 'rain';
+    if (
+      /^눈(?:이)?(?:으로|오게|내리게|내려(?:줘|주세요)?|오는날)$/u.test(ko) ||
+      /^(?:make it snow|let it snow|snow outside|snowy weather)$/u.test(text)
+    )
+      return 'snow';
+    return null;
+  }
   async function read(raw, day, analyze) {
     const text = raw.normalize('NFKC').trim();
     if (!text) error('empty');
     if (text.length > S.ScenarioPrompt.MAX_LENGTH) error('long');
+    const sky = weather(text);
+    if (sky) return { sky };
     const id = destination(text);
     if (id) return { id };
     const tail = ending(text);
@@ -248,5 +283,5 @@
     if (tail) jobs.push({ id: tail.id, visit: true });
     return { jobs, suggested };
   }
-  S.HomeIntent = Object.freeze({ link, destination, compile, read });
+  S.HomeIntent = Object.freeze({ link, destination, compile, read, weather });
 })(globalThis);

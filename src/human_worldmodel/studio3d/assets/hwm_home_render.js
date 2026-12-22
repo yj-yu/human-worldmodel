@@ -63,12 +63,14 @@
     const center = [x, 0.942, z];
     return Mat4.multiply(p, Mat4.lookAt(M.add(center, [-1.59, 1.98, -3]), center, [0, 1, 0]));
   }
-  function lighting(time, lights) {
+  function lighting(time, lights, sky = 'clear') {
     const t = (time % 1440) / 60;
     const smooth = (x) => Math.min(1, Math.max(0, x));
     const day = smooth((t - 5.5) / 1.5) * smooth((19.7 - t) / 1.85);
     const sun = day * (0.3 + 0.73 * Math.max(0, Math.sin((Math.PI * (t - 5.25)) / 13.25)));
-    return [day, sun, lights === 'on' ? 1 : lights === 'off' ? 0.015 : 0.122 + 0.878 * (1 - day)];
+    const clear = sky === 'clear';
+    const automatic = 0.122 + 0.878 * (1 - day) + (sky === 'rain' ? 0.181 : clear ? 0 : 0.066) * day;
+    return [day, clear ? sun : 0, lights === 'on' ? 1 : lights === 'off' ? 0.015 : automatic];
   }
   // Same physical lens as the direct view. Multiplication by the world-space
   // reflection keeps the projected mirror frame fixed, even off axis.
@@ -324,6 +326,7 @@
         return available;
       };
     }
+    const windows = S.HomeWindows.create({ gl, program, texture, target, software });
     const beginMirror = target(3);
     const motion = software && gl.getParameter(gl.SAMPLES) > 1 ? target(5) : null;
     const copy = motion ? program(src.background, src.copy) : null;
@@ -422,7 +425,8 @@
     gl.depthFunc(gl.LEQUAL);
     function render(view, scene, moving = false) {
       const { plan, p, minute, lights, highlight } = scene;
-      const day = lighting(minute, lights);
+      const day = lighting(minute, lights, scene.sky);
+      const sky = Math.max(0, S.HomeMap.skies.indexOf(scene.sky));
       const w = Math.max(1, canvas.clientWidth),
         h = Math.max(1, canvas.clientHeight);
       const factor = Math.min(
@@ -444,6 +448,7 @@
         ready,
         minute,
         climate,
+        sky,
         scene.cabinet,
         moving,
         plan,
@@ -478,13 +483,14 @@
       const { center, angle, contact } = S.HomeActor.floorPose(full);
       const lightVP = sunView(center);
       if (!scene.cabinet) cast(full, center, lightVP);
-      function pass(lens, shape, x, y, plane, frame) {
+      function pass(lens, shape, x, y, plane, frame, bank) {
         gl.viewport(0, 0, x, y);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         function bind({ p: prog, u }) {
           gl.useProgram(prog);
           gl.uniform3fv(u.uEye, lens.eye);
           gl.uniform3fv(u.uLight, day);
+          gl.uniform1f(u.uWeather, sky);
           gl.uniform1f(u.uMap, plan ? 1 : 0);
           gl.uniform2f(u.uResolution, x, y);
           gl.uniform1i(u.grain, 0);
@@ -502,6 +508,8 @@
         gl.uniform1i(u.uRoom, 6);
         gl.uniform1i(u.uReflection, plane > 0 ? 3 : 0);
         gl.uniform1f(u.uMirror, plane);
+        if (bank) gl.uniform3f(u.uWindow, +(bank.axis === 0), +(bank.axis === 2), -bank.at);
+        else gl.uniform3f(u.uWindow, 0, 0, 0);
         gl.uniform1f(u.uReady, ready ? 1 : 0);
         gl.uniformMatrix4fv(u.uVP, false, lens.vp);
         gl.uniform2fv(u.uFeet, center);
@@ -513,12 +521,12 @@
         gl.uniform1f(u.uShadow, shadows && !scene.cabinet ? 1 : 0);
         gl.uniformMatrix4fv(u.uSunVP, false, lightVP);
         gl.uniform4fv(u.uUse, highlight || [0, 0, 0, 0]);
-        const indices = visibility?.choose(lens, plan, moving, Math.max(0, -plane), frame);
+        const indices = visibility?.choose(lens, plan, moving, Math.max(0, -plane), frame, bank);
         submitted += indices ? indices.length / 3 : triangles;
         staticBatch.draw(indices);
         if (!cycling) restCranks.draw();
         if (scene.cabinet) drawCabinet(scene.cabinet);
-        else if (plan || view.body || plane < 0) actor.draw();
+        else if (plan || view.body || plane < 0 || bank) actor.draw();
         else if (scene.action || scene.tray) {
           const props = S.HomeActor.build({ ...scene, coarse: full.coarse });
           if (cycling) props.push(...S.HomeActor.crank(scene.action));
@@ -549,18 +557,24 @@
         } else plane = 0;
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       }
+      windows.prepare(view, scene, day, width, height, moving, (lens, x, y, clip, bank) => {
+        pass(lens, moving ? fast : room, x, y, 0, clip, bank);
+      });
       const quick = software && moving;
       const offscreen = quick && motion?.(width, height);
       pass(view, quick ? fast : room, width, height, plane);
+      windows.finish(scene.weatherTime || 0);
       if (offscreen) displayMotion();
       frames++;
     }
     return {
       render,
+      animateWeather: windows.animate,
       rig,
       software,
       info: () => ({
         ready,
+        ...windows.info(),
         frames,
         shadows,
         probes,
@@ -573,6 +587,7 @@
       }),
       dispose() {
         live = false;
+        windows.dispose();
         for (const f of release) f();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
       },

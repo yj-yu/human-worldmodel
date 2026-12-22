@@ -114,7 +114,7 @@
     const walls = S.HomeMap.walls;
     // The caller uploads immediately. Reuse a single index array even when
     // the reflected and direct view are rendered back to back.
-    function choose({ eye, vp }, plan = false, quick = false, mirror = 0, frame = full) {
+    function choose({ eye, vp }, plan = false, quick = false, mirror = 0, frame = full, bank = null) {
       const clip = planes(vp, frame);
       const [x, y, z] = eye;
       const indoor = !plan && !mirror && x >= -4.8 && x <= 5 && z >= -3.75 && z <= 3.75 && y > 0 && y < 2.72;
@@ -124,6 +124,7 @@
           b = o.box;
         if (plan && (o.layer === 2 || o.layer === 3 || (o.layer === 1 && b[1] > 0.651))) continue;
         if (mirror && b[0] >= mirror) continue;
+        if (bank && (o.layer === 3 || b[bank.axis + 3] < bank.at + 0.063)) continue;
         if (outside(b, clip)) continue;
         const a = o.back;
         if (quick && indoor && a && a[0] * x + a[1] * y + a[2] * z + a[3] < -0.0001) continue;
