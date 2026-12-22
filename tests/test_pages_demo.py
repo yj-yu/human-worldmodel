@@ -9261,6 +9261,41 @@ def test_webgl_home_overlay_picks_in_place_without_advancing_or_loading_atlas(
     page.press("#hm-peel", "Home")
     page.press("#hm-peel", "ArrowRight")
     assert page.inner_text("#hm-peel-value") == "1%"
+    # Both the list and a tap resolve the original atlas ID at the
+    # displayed pose. Angle values come from this pose, not the day.
+    press("section-5")
+    page.wait_for_selector('#hm-section[data-mode="5"][data-extended=true]')
+    assert page.locator("#hm-section-nums [data-joint] b").all_inner_texts() == [
+        "36.4",
+        "36.4",
+        "8.0",
+        "8.0",
+    ]
+    page.mouse.click(756, 421)
+    page.wait_for_selector('#hm-section[data-part="FJ3259"]')
+    assert page.input_value("#hm-structure") == "1022"
+    press("section-ribs")
+    page.wait_for_selector('#hm-section[data-extended=false][data-part=""]')
+    assert page.locator('#hm-structure option[value="1022"]').count() == 0
+    press("section-6")
+    press("section-side")
+    page.wait_for_selector(
+        '#hm-section[data-mode="6"][data-side="1"][data-muscle=true]'
+    )
+    assert page.locator("#hm-structure option").count() == 39
+    page.select_option("#hm-structure", "1942")
+    page.wait_for_selector('#hm-section[data-part="FJ1478M"]')
+    press("section-solo")
+    assert page.get_attribute("[data-hm=section-solo]", "aria-pressed") == "true"
+    press("section-reset")
+    press("section-7")
+    page.wait_for_selector(
+        '#hm-section[data-mode="7"][data-side="0"][data-muscle=true]'
+    )
+    page.mouse.click(795, 256)
+    page.wait_for_selector('#hm-section[data-part="FJ1433M"]')
+    assert page.input_value("#hm-structure") == "1711"
+    assert player() == [*before[:5], "follow"]
     page.keyboard.press("x")
     page.wait_for_selector("#hm-root[data-section=false][data-mode=first]")
     assert player() == before

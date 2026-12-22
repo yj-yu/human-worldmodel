@@ -280,6 +280,12 @@
     function cover(from) {
       if (section) for (let i = from; i < m.patches.length; i++) m.patches[i].section = true;
     }
+    // Receiving ranges for the joint study stop at the wrist and ankle.
+    // Keep the palm, watch, shoe and anything in the hand as real occluders.
+    function limb(from, side, leg = false) {
+      if (section)
+        for (let i = from; i < m.patches.length; i++) m.patches[i].limb = (side < 0 ? 1 : 2) + (leg ? 2 : 0);
+    }
     function sweatshirt() {
       // A wider ribbed hem covers the trouser waist through hip rotation.
       S.HomeAvatar.shirt(coarse).pose(m, motion?.volume ?? 0);
@@ -546,7 +552,10 @@
           cuff(knee, ankle, 0.835, 0.895, 0.058, 0.056, 0x28344b);
           cuff(knee, ankle, 0.895, 0.952, 0.056, 0.054, 0x475473);
           rod(along(knee, ankle, 0.935), ankle, 0.043, 0xc1b7a4, T.linen, 14, 0.041);
-          group(...ankle, step?.toeOut ?? -0.055 * side, () => S.HomeSneaker.draw(m, side, step?.boot, coarse));
+          limb(waist, side, true);
+          group(...ankle, step?.toeOut ?? -0.055 * side, () =>
+            S.HomeSneaker.draw(m, side, step?.boot, coarse),
+          );
           if (wash) continue;
           const shoulder = axes
             ? S.HomeMesh.add(torso, S.HomeMesh.apply([0.168 * side, 0.45, 0], axes))
@@ -622,6 +631,7 @@
                 : [wrist[0] - 0.007 * side, wrist[1] - 0.144, wrist[2] - 0.018 + 0.034 * swing]);
             capsule(4 + slot, wrist, tip, 0.032, 0.022);
           }
+          const armStart = m.patches.length;
           S.HomeAvatar.sleeve(m, shoulder, elbow, wrist, coarse);
           const sleeve = along(elbow, wrist, 0.81);
           cuff(elbow, wrist, 0.778, 0.806, 0.055, 0.052, shirt);
@@ -629,6 +639,7 @@
           rod(along(elbow, wrist, 0.965), wrist, 0.043, trim, T.linen, 16, 0.036);
           // Offset the skin cap into the palm to avoid a coplanar cuff seam.
           rod(sleeve, along(elbow, wrist, 1.04), 0.035, skin, T.skin, 14, 0.031);
+          limb(armStart, side);
           if (grip) S.HomeAvatar.pull(m, side, grip);
           else if (side > 0 && dish) group(carry.grip[0], hips + carry.grip[1], carry.grip[2], 0, grasp);
           else if (transfer)
@@ -729,11 +740,11 @@
       if (dishes) {
         const [x, z] = S.HomeCup.sink.feet;
         group(x, 0, z, pi / 2, () =>
-          S.HomeDishes.draw(m, dishes, plan, capsule, bendElbow, coarse, action.plateFood),
+          S.HomeDishes.draw(m, dishes, plan, capsule, bendElbow, coarse, action.plateFood, limb),
         );
       } else if (wash) {
         const [x, z] = S.HomeMap.stations.basin[0];
-        group(x, 0, z, -pi / 2, () => S.HomeWash.draw(m, wash, plan, capsule, bendElbow, coarse));
+        group(x, 0, z, -pi / 2, () => S.HomeWash.draw(m, wash, plan, capsule, bendElbow, coarse, limb));
       }
       if (plan || pull) figure();
       else if (board) group(p[0], 0, p[1], -yaw, () => S.HomeTray.carry(m, tray, board, true, null, trayPlate));

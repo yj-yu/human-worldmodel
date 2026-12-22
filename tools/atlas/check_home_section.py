@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 EXTRA = """
 atlas_data atlas_details skin_model world_data atlas_renderer body
 meal_model pathway urinary_data urinary gastric pathway_mesh lv_data lv
-breath_data lung_model home_breath home_dishes home_section home_section_gl
+breath_data lung_model home_breath home_dishes home_section gait_rig home_limbs home_section_gl
 """
 
 COMPARE = """

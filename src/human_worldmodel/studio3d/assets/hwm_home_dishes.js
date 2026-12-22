@@ -419,8 +419,9 @@
       });
     }
   }
-  function draw(m, q, body, capsule, bend, coarse, food) {
+  function draw(m, q, body, capsule, bend, coarse, food, limb) {
     for (const { side, shoulder, wrist, tip } of q.hands) {
+      const start = m.patches.length;
       const elbow = [],
         slot = side < 0 ? 0 : 1;
       bend(shoulder, elbow, wrist, side, 1.45);
@@ -442,6 +443,7 @@
       capsule(8 + slot, elbow, wrist, 0.061, 0.031);
       capsule(4 + slot, wrist, tip, 0.031, 0.026);
       A.forearm(m, wrist, elbow, true);
+      limb?.(start, side);
     }
     m.group(
       ...q.center,

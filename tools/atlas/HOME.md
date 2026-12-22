@@ -125,9 +125,25 @@ For plain water the input is split into equal fills of at most 445 mL for headro
 Press X or open the overlay from the organ panel. The lens follows an uncommitted preview, replay or the current day. It reads the same minute and pathway accounting as the inspector. Digestion colour uses each compartment's fraction of consumed available carbohydrate. A serving animation may already show the next partial minute of food. The displayed state only includes the last whole minute. Bladder geometry uses the urinary study's bounded volume transform. Heart motion uses the common CMR-normalized trace and the preview's integrated rate in clip seconds. The lobes use the bounded visual envelope and the current fraction of tidal volume.
 
 - `home_section.cjs` checks 621 disjoint parts and 335,339 triangles across the shared digestive, renal and overview meshes. The union of the six selectable systems covers 617 IDs within the trunk range. C1 through C4 lie above the garment. The vessel view exposes the distal pulmonary tree separately from the fitted lung surface. The reference geometry and provenance are described in [the atlas notes](README.md).
-- Positions are in metres. Atlas subject left and anterior map to actor −X and −Z. Place the transverse plane at 0.921 m at the local hip origin. The composite uses the actor's actual pose matrix for standing, cycling, gait, leaning and the supine bed posture. Skeletal context is fixed to the trunk. This is an illustrative registration without patient-specific anatomy, soft tissue mechanics or validated volumetry of moving compartments.
+- Positions are in metres. Atlas subject left and anterior map to actor −X and −Z. Place the transverse plane at 0.921 m at the local hip origin. The composite uses the actor's actual pose matrix for standing, cycling, gait, leaning and the supine bed posture. The ghosted bone guide in the organ views stays fixed to the trunk. This is an illustrative registration without patient-specific anatomy, soft tissue mechanics or validated volumetry of moving compartments.
 - `hwm_home_section_gl.js` draws an independent colour and relief target only when requested. A second, depth-tested projection onto clothing or the blanket keeps the table, arms and props in front. The reference depth range is computed along the eye vector. Cut edges show the surviving surface, without reconstructing histology. Picking reads a single scissored atlas ID and confirms that the matching garment pixel passed the main depth test. Neither picking nor orbiting calls a simulation step.
 - `node tests/home_section.cjs` checks 120 combinations of pose, time and resolution, including orientation, mask integrity, camera targets, the carried tray and reversible reads. The staged WebGL test keeps deferred streams closed and goes offline before picking, comparing the food state in both views and checking portrait and landscape layouts.
+
+### Limb registration
+
+In the apartment choose **Overlay → Bones**, **Arms** or **Legs**. Four immutable sets of BodyParts3D surfaces add 138 IDs to the 617 available in the torso views. The original identifiers carry through isolation, picking and slicing. No additional mesh request is needed.
+
+| Set | IDs | Triangles |
+| --- | ---: | ---: |
+| Upper limb bones including clavicles and scapulae | 10 | 10,396 |
+| Lower limb bones including patellae | 8 | 2,878 |
+| Upper limb muscles | 66 | 18,646 |
+| Lower limb muscles | 54 | 25,854 |
+
+- `hwm_home_limbs.js` reads the actor's world-space endpoints used for contact shading. A transform per segment maps the reference joint line to its posed endpoints. A separate torso transform aligns both shoulder and hip midpoints. Each patella follows the knee bisector. The small displacement and the weights near muscle insertions are visual approximations. The wrist and ankle terminate the views.
+- Both the slice and the isolated camera subject use the same affine transforms and blend weights as the shader. The receiver is restricted to the rendered clothing, including the shoulder and waistband. The ordinary visibility test still excludes furniture and objects in the player's hands.
+- The displayed angle is `atan2(length(cross(u,v)), dot(u,v))` in degrees for successive proximal-to-distal vectors. This is unsigned 3D flexion between segments. It cannot resolve hyperextension, infer muscle force, diagnose a condition or measure the viewer's movement. Supine sleep has no limb rig and exposes only the trunk.
+- The geometry tests verify anatomical laterality, index ranges, shared joint endpoints, shoulder and hip alignment, the law of cosines and camera framing. The browser test picks the left femur and rectus femoris on the initial pose and checks that changing sides, isolating a muscle and returning preserves time and position.
 
 ### Check the motion cache
 

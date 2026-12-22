@@ -52226,7 +52226,7 @@ html[lang='ko'] .inspect-actions button {
 }
 #hm-section .hm-section-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2px;
   margin: 9px 0;
   padding: 3px;
@@ -52248,6 +52248,12 @@ html[lang='ko'] .inspect-actions button {
 }
 #hm-section-nums small {
   font-size: 11px;
+}
+#hm-section[data-side='1'] [data-joint]:nth-child(odd),
+#hm-section[data-side='2'] [data-joint]:nth-child(even) {
+  background: #8debd913;
+  border-radius: 6px;
+  color: #9cebdc;
 }
 #hm-section .hm-section-peel {
   display: grid;
@@ -52341,7 +52347,7 @@ html[lang='ko'] .inspect-actions button {
     max-height: calc(100% - 216px);
   }
   #hm-section .hm-section-tabs {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     margin: 3px 0;
   }
   #hm-root #hm-section .hm-section-tabs button {

@@ -6,7 +6,7 @@ for (const mod of `math atlas_data atlas_details skin_model world_data atlas_ren
  lv_data lv breath_data lung_model home_breath home_cycle home_inside home_map home_mesh home_room home_day home_sun home_air
  walkway_motion home_footsteps home_gait home_sneaker chair_motion home_chair home_cup home_serving home_kitchen
  home_pantry home_tray home_avatar home_reach home_wash home_dishes home_actor home_player
- home_follow home_render home_section home_section_view`.split(/\s+/))
+ home_follow home_render home_section home_section_view gait_rig home_limbs`.split(/\s+/))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
 const {
   HomeMesh: M,
@@ -98,6 +98,99 @@ for (const { key } of portal) {
   assert.equal(has(0, key), has(2, key));
 }
 const rig = F.create(R.build());
+const X = globalThis.HWMStudio.HomeLimbs;
+const added = new Set();
+for (const layer of [12, 13, 14, 15]) {
+  const { mesh, groups } = X.entries(layer);
+  assert(mesh.indices.every((i) => i < mesh.vertices.length / 12));
+  const [left, right] = [1, 2].map((k) => X.indices(layer, k));
+  assert.equal(right[0], left[1]);
+  assert.equal(right[0] + right[1], mesh.indices.length);
+  for (const part of groups) {
+    assert(!parts.has(part.key) && !added.has(part.key));
+    added.add(part.key);
+    assert.equal(B.anatomy().byId[part.id], part);
+    assert.equal(layer, X.classify(part));
+  }
+  for (const [i, [start, len]] of [left, right].entries()) {
+    const v = mesh.vertices;
+    for (const n of mesh.indices.subarray(start, start + len)) {
+      const j = 12 * n,
+        part = B.anatomy().byId[v[j + 10] % 4096];
+      assert.equal(/left/i.test(part.name), i === 0);
+      assert.equal(/right/i.test(part.name), i === 1);
+      assert(v[j + 8] >= 0 && v[j + 8] <= 1);
+      for (const k of [6, 7]) {
+        const b = v[j + k];
+        assert(Number.isInteger(b) && b >= 0 && b <= 10);
+        assert(b === 10 || b % 2 === i);
+      }
+    }
+  }
+}
+assert.equal(added.size, 138);
+assert.equal(X.catalog({ mode: 6, muscle: true, side: 1 }).flatMap((a) => a[1]).length, 38);
+assert.equal(X.catalog({ mode: 7, muscle: false, side: 2 }).flatMap((a) => a[1]).length, 4);
+function checkPose(scene, patches, occlusion, matrix) {
+  const pose = X.solve(occlusion, matrix, A.floorPose(scene).angle);
+  if (scene.action?.kind === 'asleep') {
+    assert.equal(pose, null);
+    assert(!patches.some((p) => p.limb));
+    return;
+  }
+  assert(pose.matrices.every(Number.isFinite));
+  assert.deepEqual([...new Set(patches.map((p) => p.limb).filter(Boolean))].sort(), [1, 2, 3, 4]);
+  assert(!patches.some((p) => p.limb && p.m === M.Mat.nail));
+  for (const [i, link] of pose.links.entries()) {
+    const [a, b] = X.reference(i);
+    equal(X.transform(pose, i, a), link.a);
+    equal(X.transform(pose, i, b), link.b);
+    if ([0, 1, 4, 5].includes(i)) {
+      const end = pose.links[i + 2];
+      equal(link.b, end.a);
+      const f = pose.bends[i < 2 ? i : i - 2];
+      assert(f >= 0 && f < 180);
+      const u = Math.hypot(...link.v),
+        v = Math.hypot(...end.v);
+      near(
+        Math.hypot(...M.sub(end.b, link.a)) ** 2,
+        u * u + v * v + 2 * u * v * Math.cos((f * Math.PI) / 180),
+      );
+    }
+  }
+  const mid = (a, b) => a.map((x, i) => (x + b[i]) * 0.5);
+  for (const i of [0, 4])
+    equal(
+      X.transform(pose, 10, mid(X.reference(i)[0], X.reference(i + 1)[0])),
+      mid(pose.links[i].a, pose.links[i + 1].a),
+    );
+  for (const mode of [5, 6, 7]) {
+    const frame = { top: 80, left: 282, right: 282, bottom: 176 };
+    const section = { ...scene.section, frame, mode, rig: pose, extended: true, side: 0, muscle: true };
+    const view = Render.camera(1440, 900, { ...scene, section }, rig);
+    assert(view.distance > 0.69 && view.body);
+    pose.links.forEach(({ a, b }, j) => {
+      if ((mode === 6 && j >= 4) || (mode === 7 && j < 4)) return;
+      for (const point of [a, b]) {
+        const p = view.project(point);
+        assert(
+          p && p[0] >= 282 && p[0] <= 1158 && p[1] >= 64 && p[1] <= 740,
+          JSON.stringify([scene.action?.kind, mode, p]),
+        );
+      }
+    });
+    if (scene.action?.id === 'bike' && scene.action.phase === 0) {
+      for (const [, parts] of X.catalog(section)) {
+        for (const p of parts) {
+          const solo = { ...section, solo: true, selected: p.id };
+          assert(X.pivot(solo).every(Number.isFinite));
+          const slice = (peel) => X.plane({ ...solo, peel }, view.eye)[3];
+          assert(slice(1) > slice(99));
+        }
+      }
+    }
+  }
+}
 const actions = [
   null,
   { id: 'sofa', kind: 'rest', facing: Math.PI / 2 },
@@ -136,7 +229,9 @@ for (const action of actions)
       };
       const saved = JSON.stringify(s);
       const placement = {};
-      const patches = A.build({ ...s, plan: true, section: placement });
+      const occlusion = new Float32Array(12 * 8);
+      const patches = A.build({ ...s, plan: true, section: placement, occlusion });
+      checkPose(s, patches, occlusion, placement.matrix);
       const ranges = Q.indices(patches),
         { matrix } = placement;
       assert(matrix?.every(Number.isFinite));

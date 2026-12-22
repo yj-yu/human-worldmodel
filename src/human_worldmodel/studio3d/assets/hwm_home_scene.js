@@ -618,7 +618,14 @@
           scene.motion = held.motion;
           beats = held.beats;
         }
-        scene.section = section.snapshot(scene.shown, scene.motion, beats, w, h);
+        scene.section = section.snapshot(
+          scene.shown,
+          scene.motion,
+          beats,
+          w,
+          h,
+          scene.action?.kind === 'asleep',
+        );
         scene.plan = false;
         scene.follow = true;
       }
@@ -629,6 +636,15 @@
       if (!flat && !plan && !anchored()) floor.stamp($('inset'), scene);
       if (flat) view = flat.draw(scene);
       else {
+        const movingView =
+          moving ||
+          (anchored() && scene.resting) ||
+          !!scene.lightDrag ||
+          (scene.cabinet && scene.cabinet < 1);
+        if (scene.section && S.HomeLimbs.active(scene.section)) {
+          const rig = renderer.inspectPose(scene, movingView);
+          section.joints(scene.section, rig);
+        }
         view = R.camera(w, h, scene, renderer.rig, reduced ? Infinity : dt);
         const wet = scene.sky === 'rain' || scene.sky === 'snow';
         clearTimeout(rainTimer);
@@ -636,15 +652,7 @@
         const animate = wet && !scene.plan && !scene.cabinet && !reduced && !walkHold && !preview?.paused;
         if (!animate) weatherLast = null;
         scene.weatherTime = animate ? weatherTick(performance.now()) : weatherTime;
-        renderer.render(
-          view,
-          scene,
-          moving ||
-            (anchored() && scene.resting) ||
-            !!scene.lightDrag ||
-            view.settling ||
-            (scene.cabinet && scene.cabinet < 1),
-        );
+        renderer.render(view, scene, movingView || view.settling);
         if (scene.cabinet) showShelves(view, scene.cabinet === 1);
         const info = renderer.info();
         scope.toggleAttribute('data-quick', info.quick);

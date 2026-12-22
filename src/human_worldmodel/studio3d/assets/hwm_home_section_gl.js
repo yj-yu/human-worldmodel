@@ -11,8 +11,10 @@
  layout(location=2)in vec3 aFiber;
  layout(location=3)in vec3 aInfo;
  uniform mat4 uModel, uVP;
+ uniform mat4 uLinks[11];
+ uniform bool uLinked;
  uniform vec2 uMotion;
- uniform int uLayer;
+ uniform highp int uLayer;
  out vec3 world, normal, dye, pos, native;
  out float light;
  flat out float kind, id;
@@ -22,6 +24,28 @@
    kind=floor(aInfo.y/4096.);
    float c=aInfo.x;
    vec3 base=vec3(floor(c/65536.),floor(mod(c,65536.)/256.),mod(c,256.))/255.;
+   if(uLinked&&uLayer==0){
+      world=(uLinks[10]*vec4(aPos,1.)).xyz;
+      normal=transpose(inverse(mat3(uLinks[10])))*aNorm;
+      pos=(aPos-vec3(0.,${S.HomeSection.anchor},0.))*vec3(-1.,1.,-1.);
+      native=aPos;
+      dye=base;light=aInfo.z;
+      gl_Position=uVP*vec4(world,1.);
+      return;
+   }
+   if(uLayer>=12){
+     // The three fibre channels of these private layers hold the two
+     // joint indices and their weight. Keep the atlas ID for picking.
+     mat4 skin=uLinks[int(aFiber.x)]*(1.-aFiber.z)+uLinks[int(aFiber.y)]*aFiber.z;
+     world=(skin*vec4(aPos,1.)).xyz;
+     pos=transpose(mat3(uModel))*(world-uModel[3].xyz);
+     native=aPos;
+     normal=transpose(inverse(mat3(skin)))*aNorm;
+     light=aInfo.z;
+     dye=base;
+     gl_Position=uVP*vec4(world,1.);
+     return;
+   }
    vec3 p=aPos,n=aNorm;
    ${S.Body.motionGLSL}
    articulate(p,n,base,kind);
@@ -45,7 +69,7 @@
  uniform mat4 uModel;
  uniform vec4 uFocus;
  uniform vec2 uTransit;
- uniform int uLayer, uMode;
+ uniform highp int uLayer, uMode;
  uniform bool uGhost, uPick, uSolo;
  uniform float uSelected;
  out vec4 colour;
@@ -62,7 +86,7 @@
      mix(mix(hash(a+s.zyx),hash(a+s+s.zyx),f.x),mix(hash(a+s.yxz+s.zyx),hash(a+1.),f.x),f.y),f.z);
  }
  void main(){
-   if(pos.y>.557||pos.y<-.129)discard;
+   if(uLayer<12&&(pos.y>.557||pos.y<-.129))discard;
    if(uLayer==7&&uMode==4&&pos.y>.28)discard;
    if(uLayer==7&&uMode==1&&pos.y<.279)discard;
    // Depth relative to the torso centre, in the viewing direction.
@@ -91,7 +115,24 @@
    float scatter=1.;
    float pore=0.;
    float gloss=.74;
-   if(uLayer==0){
+   if(uLayer>=14){
+     // Longitudinal striations are illustration marks in material space.
+     // Fine lines fade when their spacing approaches the pixel footprint.
+     float arc=field(native*vec3(83.,13.,75.))-.5;
+     float stria=(native.x+native.y*.103+native.z*.62+.0023*arc)*1680.;
+     float line=cos(stria)*(1.-smoothstep(.87,3.1,fwidth(stria)));
+     float tissue=field(native*vec3(126.,25.,134.));
+     tint=mix(vec3(.57,.129,.134),vec3(.966,.385,.265),.53*tissue+.32*fract(id*.618));
+     tint+=vec3(.073,.054,.034)*line;
+     tint=mix(tint,vec3(1.,.823,.672),.22*smoothstep(.56,.95,tissue));
+     scatter=.91;gloss=.79;
+   }else if(uLayer>=12 || (uLayer==0 && uMode==5)){
+     pore=field(native*382.)-.5;
+     tint=mix(vec3(.813,.65,.475),vec3(1.,.953,.81),.25+.6*ao);
+     float mottling=field(native*76.)-.5;
+     tint+=vec3(.06,.101,.087)*mottling;
+     scatter=.18;gloss=.36;
+   }else if(uLayer==0){
      tint=vec3(.94,.844,.715);
      scatter=.14;gloss=.35;
    }else if(kind==7.){
@@ -153,7 +194,9 @@
  uniform vec2 uSize;
  uniform float uPixel;
  uniform float uContrast;
- uniform bool uProbe;
+ uniform bool uProbe,uLinked;
+ uniform int uSupport;
+ uniform float uSide;
  out vec4 colour;
  const vec2 samples[12]=vec2[12](
  vec2(.283,.023),vec2(-.25,.218),vec2(.027,-.405),vec2(.283,.38),
@@ -166,7 +209,17 @@
    float width=.195+.054*smoothstep(.252,.49,y);
    float upper=smoothstep(.491,.56,y);
    float end=max(abs(local.x)/width,(abs(y-.212)-.193)/.176);
-   float mask=1.-smoothstep(.82,1.08,end);
+   float mask=uLinked?1.:1.-smoothstep(.82,1.08,end);
+   // Include the roots of the limbs under the garment. Only extend into
+   // the shoulder yoke or waistband on the chosen side of the figure.
+   if(uSupport!=0){
+     float lateral=uSide==0.?1.:uSide*local.x;
+     // Keep the actual insertion visible a little farther than the
+     // background grid. The far arm still disappears behind the torso.
+     float inPart=smoothstep(.02,.12,surface.a);
+     if(uSupport==6)mask=smoothstep(.24,.38,y+.103*inPart)*smoothstep(-.027,.035,lateral);
+     else mask=(1.-smoothstep(.01,.127,y-.046*inPart))*smoothstep(-.027,.042,lateral);
+   }
    if(mask<.002||(uProbe&&(mask<.21||surface.a<.1)))discard;
    float skin=abs(dot(normalize(norm+vec3(1e-6)),normalize(uEye-world)));
    vec3 base=mix(vec3(.012,.042,.071),vec3(.039,.144,.19),.44*skin+.36*smoothstep(-.12,.4,y));
@@ -188,7 +241,7 @@
    vec3 lit=surface.rgb*(1.-.72*ao/12.);
    float present=smoothstep(.009,.061,surface.a);
    vec3 image=mix(base,lit,present);
-   image+=vec3(.283,.817,.801)*.39*(1.-smoothstep(0.,.019,abs(end-.924)));
+   if(!uLinked)image+=vec3(.283,.817,.801)*.39*(1.-smoothstep(0.,.019,abs(end-.924)));
    image*=1.-.09*upper;
    colour=vec4(image,mask*mix(.82,.995,present)*uContrast);
  }
@@ -235,7 +288,7 @@
     // player's sleeve, a plate or the table must never be accepted.
     const probes = new Set();
     const px = (n, value) => Math.min(n - 1, Math.max(0, Math.floor(n * value)));
-    function confirm(hit, id, w, h, uniform, actor, blocks) {
+    function confirm(hit, id, w, h, uniform, projectSurface) {
       if (!id) {
         hit.finish(0);
         return;
@@ -250,7 +303,7 @@
       gl.colorMask(false, false, false, false);
       gl.uniform1i(uniform, 1);
       gl.beginQuery(gl.ANY_SAMPLES_PASSED, query);
-      actor.surface(blocks);
+      projectSurface();
       gl.endQuery(gl.ANY_SAMPLES_PASSED);
       gl.uniform1i(uniform, 0);
       gl.colorMask(true, true, true, true);
@@ -278,7 +331,10 @@
       probes.clear();
     });
     function draw(view, section, geometry, w, h, moving, actor, restore) {
-      const { matrix, blocks } = geometry;
+      const { matrix } = geometry;
+      const L = S.HomeLimbs;
+      const linked = !!section.rig && L.active(section);
+      const blocks = linked ? L.blocks(geometry, section) : geometry.blocks;
       if (!matrix || !blocks?.length) return false;
       const { mode, air, pump, volume, transit, peel, contrast } = section;
       const scale = Math.min(
@@ -293,7 +349,9 @@
         return false;
       }
       const { hit, solo, selected } = section;
-      const plane = H.plane(matrix, view.eye, mode, peel, solo ? selected : 0);
+      const plane = linked
+        ? L.plane(section, view.eye)
+        : H.plane(matrix, view.eye, mode, peel, solo ? selected : 0);
       const pixel = (h * view.projection[5] * 0.5) / view.distance;
       const { p, u } = paintMesh;
       gl.viewport(0, 0, x, y);
@@ -310,14 +368,17 @@
       gl.uniform1i(u.uSolo, +solo);
       gl.uniform2f(u.uMotion, pump, air);
       S.PathwayMesh.rig.uniforms(gl, u, S.PathwayMesh.pose(volume, H.omitPortal(mode)));
-      const [ghost, front] = H.sets[mode];
+      gl.uniform1i(u.uLinked, +linked);
+      if (linked) gl.uniformMatrix4fv(u['uLinks[0]'], false, section.rig.matrices);
+      const [ghost, front] = linked ? [[], L.layers(section)] : H.sets[mode];
       triangles = 0;
       function pass(selected, muted, part = 0) {
         gl.uniform1i(u.uGhost, +muted);
         for (const i of selected) {
-          const ranges = chunks[i][part];
+          const limb = i >= 12;
+          const ranges = limb ? (part ? [] : [L.indices(i, mode === 5 ? 0 : section.side)]) : chunks[i][part];
           if (!ranges.length) continue;
-          buffers[i] ??= upload(layers[i]);
+          buffers[i] ??= upload(limb ? L.entries(i).mesh : layers[i]);
           gl.bindVertexArray(buffers[i]);
           gl.uniform1i(u.uLayer, i);
           for (const [first, count] of ranges) {
@@ -359,7 +420,7 @@
           gl.clear(gl.DEPTH_BUFFER_BIT);
         }
       };
-      const canReuse = software && moving && !hit && x * y <= 160000;
+      const canReuse = !linked && software && moving && !hit && x * y <= 160000;
       const key = canReuse
         ? [
             x,
@@ -409,11 +470,21 @@
       gl.uniform1i(q.uImage, unit);
       gl.uniform1f(q.uPixel, pixel);
       gl.uniform1f(q.uContrast, contrast);
+      gl.uniform1i(q.uLinked, +linked);
       gl.depthMask(false);
-      if (hit) confirm(hit, part, w, h, q.uProbe, actor, blocks);
+      gl.uniform1f(q.uSide, section.side === 1 ? -1 : section.side === 2 ? 1 : 0);
+      function projectSurface() {
+        if (linked && mode >= 6) {
+          gl.uniform1i(q.uSupport, mode);
+          actor.surface(geometry.parts[8]);
+          gl.uniform1i(q.uSupport, 0);
+        }
+        actor.surface(blocks);
+      }
+      if (hit) confirm(hit, part, w, h, q.uProbe, projectSurface);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      actor.surface(blocks);
+      projectSurface();
       gl.disable(gl.BLEND);
       gl.depthMask(true);
       frames++;

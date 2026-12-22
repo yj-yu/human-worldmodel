@@ -607,9 +607,11 @@
       sectionFailed = false;
     function cast(scene, base) {
       const { heading, phase, walking, action: a } = scene;
+      const linked = !!scene.section && S.HomeLimbs.active(scene.section);
       const key = [
         ...base,
         !!scene.section,
+        linked,
         scene.detail,
         scene.coarse,
         scene.motion?.lid,
@@ -642,7 +644,13 @@
       bodyKey = key;
       section = scene.section ? {} : null;
       const body = S.HomeActor.build({ ...scene, occlusion, shades, section });
-      if (section) section.blocks = S.HomeSection.indices(body);
+      if (section) {
+        section.blocks = S.HomeSection.indices(body);
+        if (linked && section.matrix) {
+          section.rig = S.HomeLimbs.solve(occlusion, section.matrix, S.HomeActor.floorPose(scene).angle);
+          if (section.rig) section.parts = S.HomeLimbs.receiver(body);
+        }
+      }
       if (a?.kind === 'ergometer') body.push(...S.HomeActor.crank(a));
       // Include any tray, props and crank in the box. A loose box can
       // cause extra work, but can never clip a fingertip in a reflection.
@@ -670,6 +678,14 @@
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     let quick = false;
+    // Solve before the inspection camera. Reusing cast's pose key also
+    // ensures the joint readout and selected-part camera refer to this frame.
+    function inspectPose(scene, moving) {
+      const coarse = software && !!(moving || scene.motion?.playing);
+      const full = { ...scene, plan: true, coarse, detail: true };
+      cast(full, S.HomeActor.floorPose(full).center);
+      return section?.rig ?? null;
+    }
     function render(view, scene, moving = false) {
       const { plan, p, minute, lights, highlight } = scene;
       const sunlight = S.HomeSun.position(scene.sunMinute ?? minute, scene.sun);
@@ -718,6 +734,9 @@
         scene.section?.peel,
         scene.section?.contrast,
         scene.section?.ribs,
+        scene.section?.muscle,
+        scene.section?.side,
+        scene.section?.extended,
         scene.section?.pump,
         scene.section?.volume,
         moving,
@@ -920,6 +939,7 @@
     }
     return {
       render,
+      inspectPose,
       animateWeather: windows.animate,
       rig,
       software,

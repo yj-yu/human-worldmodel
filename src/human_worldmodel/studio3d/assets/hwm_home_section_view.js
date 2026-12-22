@@ -11,6 +11,8 @@
     ['소화', 'Gut'],
     ['비뇨', 'Urinary'],
     ['골격', 'Bones'],
+    ['팔', 'Arms'],
+    ['다리', 'Legs'],
   ];
   const notes = [
     ['심장과 폐는 지금의 심박수와 호흡수로 움직입니다.', 'Heart and lungs move at the displayed rates.'],
@@ -27,6 +29,9 @@
     ],
   ];
   const neutral = () => ({
+    extended: true,
+    muscle: true,
+    side: 0,
     selected: 0,
     solo: false,
     azimuth: 0,
@@ -57,6 +62,7 @@
   <div class="hm-section-more">
    ${btn('section-ribs', t('뼈 윤곽', 'Bone guide'), '', '', 'aria-pressed="true"')}
    ${btn('section-faint', t('옅게 보기', 'Fade'), '', '', 'aria-pressed="false"')}
+   ${btn('section-side', t('표시할 쪽 바꾸기', 'Switch side'), t('양쪽', 'Both sides'), '', 'hidden')}
    ${btn('section-detail', t('몸속 창', 'Details'), t('몸속 창', 'Details') + icon('more', 13))}
   </div>
   <div id="hm-section-note"></div>
@@ -104,6 +110,10 @@
       ['대장', 'Large intestine'],
       ['폐문과 기관', 'Lung roots & trachea'],
       ['기관지와 폐혈관', 'Bronchi & pulmonary vessels'],
+      ['팔 뼈', 'Arm bones'],
+      ['다리뼈', 'Leg bones'],
+      ['팔 근육', 'Arm muscles'],
+      ['다리 근육', 'Leg muscles'],
     ];
     let listMode = -1,
       serial = 0,
@@ -120,16 +130,19 @@
       parts.value = String(id);
       parts.title = part
         ? t(part.ko, part.name) + ' · ' + part.key
-        : t('장기를 직접 누르거나 목록에서 고르세요', 'Tap a structure or choose from the list');
+        : t('구조를 직접 누르거나 목록에서 고르세요', 'Tap a structure or choose from the list');
       panel.dataset.part = part?.key || '';
       button('solo').disabled = !id;
       press('solo', state.solo);
     }
+    let covered = false;
+    const live = () => (covered ? { ...state, extended: false } : state);
     function populate() {
-      if (listMode === state.mode) return;
-      listMode = state.mode;
-      parts.replaceChildren(new Option(t('장기 누르기 · 목록 선택', 'Tap or choose a part'), '0'));
-      for (const [i, items] of S.HomeSection.catalog(state.mode)) {
+      const key = [state.mode, state.side, state.muscle, state.extended, covered].join('/');
+      if (listMode === key) return;
+      listMode = key;
+      parts.replaceChildren(new Option(t('구조 누르기 · 목록 선택', 'Tap or choose a part'), '0'));
+      for (const [i, items] of S.HomeLimbs.catalog(live())) {
         const group = document.createElement('optgroup');
         group.label = t(...categories[i]);
         for (const part of items) {
@@ -166,8 +179,33 @@
     }
     const update = () => {
       for (let i = 0; i < names.length; i++) press(i, state.mode === i);
-      press('ribs', state.ribs);
-      button('ribs').disabled = state.mode === 5;
+      const limb = state.mode >= 6;
+      const toggle = button('ribs');
+      press('ribs', limb ? state.muscle : state.mode === 5 ? !covered && state.extended : state.ribs);
+      toggle.disabled = state.mode === 5 && covered;
+      const label = limb
+        ? t('근육', 'Muscles')
+        : state.mode === 5
+          ? t('팔다리', 'Limbs')
+          : t('뼈 윤곽', 'Bone guide');
+      toggle.textContent = label;
+      toggle.setAttribute('aria-label', label);
+      toggle.title = label;
+      button('detail').hidden = limb;
+      const side = button('side');
+      side.hidden = !limb;
+      side.textContent = t(
+        ...[
+          ['양쪽', 'Both sides'],
+          ['왼쪽', 'Left'],
+          ['오른쪽', 'Right'],
+        ][state.side],
+      );
+      side.setAttribute('aria-label', side.textContent + ' · ' + t('표시할 쪽 바꾸기', 'Switch side'));
+      button(6).disabled = button(7).disabled = covered;
+      panel.dataset.side = String(state.side);
+      panel.dataset.muscle = String(limb && state.muscle);
+      panel.dataset.extended = String(state.mode === 5 && !covered && state.extended);
       press('faint', state.contrast < 1);
       slider.value = state.peel;
       $('peel-value').textContent = state.peel + '%';
@@ -207,16 +245,31 @@
       if (k === 'section-reset') {
         cycle.stop();
         Object.assign(state, neutral());
+        populate();
         choose(0);
       } else if (k === 'section-solo' && state.selected) {
         state.solo = !state.solo;
         state.zoom = state.solo ? 1.59 : 1;
         state.peel = 0;
         press('solo', state.solo);
+      } else if (k === 'section-side' && state.mode >= 6) {
+        state.side = (state.side + 1) % 3;
+        state.peel = 0;
+        state.zoom = 1;
+        state.azimuth = 0;
+        populate();
+      } else if (k === 'section-ribs' && state.mode >= 5 && !covered) {
+        if (state.mode === 5) state.extended = !state.extended;
+        else state.muscle = !state.muscle;
+        state.peel = 0;
+        state.zoom = 1;
+        populate();
       } else if (k === 'section-ribs') state.ribs = !state.ribs;
       else if (k === 'section-faint') state.contrast = state.contrast < 1 ? 1 : 0.58;
-      else if (/^section-[0-5]$/.test(k)) {
+      else if (/^section-[0-7]$/.test(k)) {
         state.mode = Number(k.at(-1));
+        if (covered && state.mode >= 6) state.mode = 5;
+        state.side = 0;
         if (state.mode > 2) cycle.stop();
         populate();
         choose(0);
@@ -236,8 +289,36 @@
       const left = right && scope.querySelector('.hm-readout').offsetWidth ? Math.min(right, w * 0.375) : 0;
       return { top, bottom, left, right };
     }
-    function snapshot(shown, motion, beats, w, h) {
+    const captions = [
+      ['왼쪽 팔꿈치', 'Left elbow'],
+      ['오른쪽 팔꿈치', 'Right elbow'],
+      ['왼쪽 무릎', 'Left knee'],
+      ['오른쪽 무릎', 'Right knee'],
+    ];
+    function joints(s, rig) {
+      if (!S.HomeLimbs.active(s)) return;
+      if (!rig) throw new RangeError('pose');
+      s.rig = rig;
+      const box = $('section-nums');
+      for (const node of box.children) {
+        const v = node.querySelector('b'),
+          f = rig.bends[Number(node.dataset.joint)].toFixed(1);
+        if (v.textContent !== f) v.textContent = f;
+      }
+    }
+    function snapshot(shown, motion, beats, w, h, asleep = false) {
       if (panel.hidden) return null;
+      if (covered !== asleep) {
+        covered = asleep;
+        if (covered && state.mode >= 6) {
+          state.mode = 5;
+          state.side = 0;
+          state.peel = 0;
+          state.zoom = 1;
+        }
+        if (state.mode >= 5) populate();
+        update();
+      }
       const { run, at } = shown;
       if (source !== run) {
         source = run;
@@ -249,16 +330,27 @@
         mass = ledger.mass;
       const total = mass.consumed[at];
       const transit = total > 0 ? [mass.stomach[at] / total, mass.intestine[at] / total] : [0, 0];
-      const id = mode + '/' + at;
+      const linked = S.HomeLimbs.active(live());
+      const id = [mode, at, linked, covered].join('/');
       if (previous !== id) {
         $('section-time').textContent = S.WorldView.clock(shown.start + at);
-        const measures = readings(shown, ledger, mode);
-        $('section-nums').innerHTML = measures
-          .map(
-            ([key, ko, en, v, unit, d]) =>
-              `<div data-measure="${key}"><span>${t(ko, en)}</span><b>${v == null ? '—' : v.toFixed(d)}</b><small>${unit}</small></div>`,
-          )
-          .join('');
+        if (linked) {
+          $('section-nums').innerHTML = captions
+            .map((pair, i) =>
+              (mode === 6 && i > 1) || (mode === 7 && i < 2)
+                ? ''
+                : `<div data-joint="${i}"><span>${t(...pair)}</span><b>—</b><small>°</small></div>`,
+            )
+            .join('');
+        } else {
+          const measures = readings(shown, ledger, mode);
+          $('section-nums').innerHTML = measures
+            .map(
+              ([key, ko, en, v, unit, d]) =>
+                `<div data-measure="${key}"><span>${t(ko, en)}</span><b>${v == null ? '—' : v.toFixed(d)}</b><small>${unit}</small></div>`,
+            )
+            .join('');
+        }
         const clamped = mode === 4 && S.PathwayMesh.pose(volume).shown !== volume;
         $('section-note').textContent =
           (clamped
@@ -266,7 +358,14 @@
                 '모양의 표시 범위를 넘었습니다. 수치를 확인하세요.',
                 'Volume outside the shape range. Use the numeric value.',
               )
-            : t(...notes[mode])) +
+            : linked
+              ? t(
+                  '인물 자세에서 계산한 굽힘 각도입니다. 곧게 펴면 0°입니다.',
+                  'Flexion in the avatar pose. A straight joint reads 0°.',
+                )
+              : covered && mode === 5
+                ? t('이불 아래 팔과 다리 자세는 생략합니다.', 'Limb poses under the covers are omitted.')
+                : t(...notes[mode])) +
           ' ' +
           t('가상 인체 · 설명용 모형', 'Simulation · illustrative');
         panel.dataset.at = String(at);
@@ -276,7 +375,7 @@
       const hit = pending;
       pending = null;
       return {
-        ...state,
+        ...live(),
         hit,
         ...S.HomeSection.sample(run.data, at, motion, beats),
         volume,
@@ -290,6 +389,7 @@
     return {
       snapshot,
       inspect,
+      joints,
       detail() {
         const bin = S.HomeSection.catalog(state.mode).find(([, list]) =>
           list.some((p) => p.id === state.selected),

@@ -149,12 +149,12 @@
     }
     return [...focus, near > far ? near - ((near - far) * 0.97 * percent) / 100 : 1];
   }
-  function indices(patches) {
+  function indices(patches, accept = (p) => p.section) {
     const blocks = [];
     let at = 0;
     for (const p of patches) {
       const count = p.nx * p.ny * 6;
-      if (p.section) {
+      if (accept(p)) {
         const last = blocks.at(-1);
         if (last && last[0] + last[1] === at) last[1] += count;
         else blocks.push([at, count]);
@@ -170,6 +170,23 @@
       center: [x, z],
       angle,
     } = posed;
+    if (s.section.rig && S.HomeLimbs.active(s.section)) {
+      const pivot = S.HomeLimbs.pivot(s.section);
+      // Keep both feet in a stable frame around the crank. The midpoint
+      // of a pair of knees can be inside the bike's stationary frame.
+      if (!s.section.solo && s.action?.id === 'bike' && mode !== 6) {
+        pivot.splice(
+          0,
+          3,
+          x + (s.section.side === 2 ? 0.153 : -0.153),
+          mode === 7 ? 0.754 : 1.032,
+          z - 0.213,
+        );
+      } else if (!s.section.solo && mode === 5 && (s.action?.id === 'sink' || s.action?.id === 'basin')) {
+        pivot.splice(0, 3, x, 0.837, z);
+      }
+      return { pivot, angle, bed: false };
+    }
     const y =
       mode === 3 && s.action?.id === 'table' ? 0.256 : [0.328, 0.398, 0.275, 0.156, 0.101, 0.235][mode];
     const aim = (s.section.solo && center(mode, s.section.selected)) || [0, y, 0];
@@ -195,32 +212,62 @@
     const local = M.add(torso, M.apply([0, 0.664, -0.074], M.basis(turn, bend, -lean)));
     return { pivot: M.add([x, 0, z], M.apply(local, M.basis(-angle, 0, 0))), angle, bed: false };
   }
+  function framing(s) {
+    const id = s.action?.id;
+    if (s.portrait) {
+      return {
+        bearing: { sink: 1.12, basin: -1.12, desk: -0.846, table: 0.633 }[id] ?? 0.469,
+        preferred: id === 'bike' ? -0.219 : 0.043,
+        span: 0.427,
+        width: 0.312,
+        radius: 0.881,
+      };
+    }
+    const { mode, side, solo, selected, zoom, rig } = s.section;
+    const low = id === 'table' || id === 'desk';
+    const sink = id === 'sink' || id === 'basin';
+    const radius = clamp(1.62 / Math.sqrt(zoom), 1.14, 2.08);
+    const preferred = low ? 0.34 : 0.142;
+    if (!rig || !S.HomeLimbs.active(s.section)) {
+      // At the sink the working hand and counter cover the pelvis.
+      // Start the renal study from the back and keep orbit free.
+      return {
+        bearing: sink && mode === 4 ? Math.PI + 0.19 : 0.126,
+        preferred,
+        span: mode === 3 && low ? 0.782 : [1.074, 0.544, 0.763, 0.573, 0.531, 0.772][mode],
+        width: 0.517,
+        radius,
+      };
+    }
+    let bearing = low ? 0.44 : 0.194;
+    if (sink && mode === 5) bearing = 1.986;
+    if (side) bearing = side === 1 ? -1.079 : 1.079;
+    if (id === 'bike') bearing = [-1.047, -1.285, 1.285][side];
+    let span = [1.943, 0.813, 1.12][mode - 5];
+    let width = side ? 0.51 : mode === 7 ? 0.634 : 0.881;
+    if (solo) {
+      const part = S.Body.anatomy().byId[selected];
+      span = clamp(part.bounds.maxExtent * 2.1 + 0.111, 0.304, 1.2);
+      width = 0.307;
+    }
+    return {
+      bearing,
+      preferred: mode === 6 && low ? 0.57 : preferred,
+      span,
+      width,
+      radius: mode === 5 && !solo ? 2.16 : radius,
+    };
+  }
   // Never move the controller to get a better angle. Move the inspection
   // camera along its ray toward the actor; if blocked, test nearby rays.
   function camera(s, aspect, h, sweep) {
     const faceView = !!s.portrait;
     const { pivot, angle, bed } = faceView ? face(s) : focus(s);
-    const { azimuth, tilt, zoom, mode, frame } = s.portrait || s.section;
-    const low = s.action?.id === 'table' || s.action?.id === 'desk';
-    const preferred = bed ? 1.28 : faceView ? (s.action?.id === 'bike' ? -0.219 : 0.043) : low ? 0.34 : 0.142;
-    const sink = s.action?.id === 'sink' || s.action?.id === 'basin';
-    // At the sink the working hand and counter cover the pelvis.
-    // Start the renal study from the back and keep orbit free.
-    // Approach the sink from the side so the wall is behind the hands.
-    const bearing = faceView
-      ? ({ sink: 1.12, basin: -1.12, desk: -0.846, table: 0.633 }[s.action?.id] ?? 0.469)
-      : sink && mode === 4
-        ? Math.PI + 0.19
-        : 0.126;
+    const { azimuth, tilt, zoom, frame } = s.portrait || s.section;
+    const { bearing, preferred, span, width, radius } = framing(s);
     const yaw = angle + azimuth + (bed ? Math.PI + 0.21 : bearing);
-    const span = faceView
-      ? 0.427
-      : mode === 3 && low
-        ? 0.782
-        : [1.074, 0.544, 0.763, 0.573, 0.531, 0.772][mode];
-    const radius = faceView ? 0.881 : clamp(1.62 / Math.sqrt(zoom), 1.14, 2.08);
     const test = (a, t) => {
-      const el = clamp(preferred + tilt + t, bed ? 0.54 : -0.609, 1.484);
+      const el = clamp((bed ? 1.28 : preferred) + tilt + t, bed ? 0.54 : -0.609, 1.484);
       const len = Math.cos(el) * radius;
       const ray = [
         len * Math.sin(yaw + a),
@@ -263,7 +310,7 @@
     const w = h * aspect;
     const high = Math.max(h * 0.28, h - top - bottom),
       wide = Math.max(w * 0.37, w - left - right);
-    const extent = (Math.max(span / high, (faceView ? 0.312 : 0.517) / wide) * h) / zoom;
+    const extent = (Math.max(span / high, width / wide) * h) / zoom;
     const fov = clamp(2 * Math.atan(extent / (2 * best.distance)), 0.174, 1.883);
     const shift = [(right - left) / w, (top - bottom) / h];
     return { ...best, target: pivot, pivot, body: true, settling: false, detail: true, fov, shift };

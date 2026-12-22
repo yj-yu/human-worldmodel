@@ -123,9 +123,10 @@
       });
     }
   }
-  function draw(m, p, body, capsule, bend, coarse) {
+  function draw(m, p, body, capsule, bend, coarse, limb) {
     for (const hand of p.hands) {
       const { side, shoulder, wrist, point } = hand;
+      const start = m.patches.length;
       const slot = side === 1 ? 1 : 0;
       const elbow = [];
       bend(shoulder, elbow, wrist, side, 1.51);
@@ -144,6 +145,7 @@
       m.rod(at(0.464), at(0.532), 0.054, 0x2c6464, T.linen, 16, 0.049);
       m.rod(at(0.53), wrist, 0.039, 0xc98760, T.skin, 16, 0.027);
       m.ball(...wrist, 0.026, 0.028, 0.028, 0xc98760, T.skin, 12);
+      limb?.(start, side);
       S.HomeAvatar.hand(m, wrist, side, 'wash', p.pitch);
       lather(m, p, hand, coarse);
     }
