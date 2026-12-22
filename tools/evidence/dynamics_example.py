@@ -11,6 +11,7 @@ import json
 from io import StringIO
 from pathlib import Path
 
+from human_worldmodel.learning import _dynamics_fit as fit
 from human_worldmodel.learning import _streams as streams
 from human_worldmodel.learning import dynamics_training as cli
 from human_worldmodel.learning.dynamics import Dynamics
@@ -29,7 +30,7 @@ def unpack():
     if not text.startswith(HEADER) or not text.endswith(TAIL):
         raise ValueError("Unexpected example script")
     values = json.loads(text[len(HEADER) : -len(TAIL)])
-    if set(values) != {"pin", "weights", "csv"} or values["pin"] != PIN:
+    if set(values) != {"pin", "weights", "csv", "origins"} or values["pin"] != PIN:
         raise ValueError("Example model fingerprint")
     return Dynamics(values["weights"])
 
@@ -39,10 +40,24 @@ def render(model):
         raise ValueError("Only the pinned synthetic model may be bundled")
     stream = StringIO()
     streams.write_sample(stream)
+    stream.seek(0)
+    sessions = streams.read_csv(stream)
+    _, held, _ = streams.split(sessions)
+    origins = []
+    offset = 0
+    for session in sessions:
+        if any(s is session for s in held):
+            origins.extend((fit.eligible(session) + offset).tolist())
+        offset += len(session.series)
     return (
         HEADER
         + json.dumps(
-            {"pin": PIN, "weights": model.dumps(), "csv": stream.getvalue()},
+            {
+                "pin": PIN,
+                "weights": model.dumps(),
+                "csv": stream.getvalue(),
+                "origins": origins,
+            },
             separators=(",", ":"),
         )
         + TAIL

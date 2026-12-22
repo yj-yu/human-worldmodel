@@ -161,6 +161,17 @@ def main(argv=None):
     fit.add_argument("model", type=Path)
     fit.add_argument("--epochs", type=int, default=core.CONFIG["epochs"])
     fit.add_argument("--report", type=Path)
+    window = sub.add_parser(
+        "window", help="export a private four-hour replay from the held-out partition"
+    )
+    window.add_argument("csv", type=Path)
+    window.add_argument("output", type=Path)
+    window.add_argument(
+        "--index",
+        type=int,
+        default=1,
+        help="one-based evaluation origin, as ordered in the CSV",
+    )
     inspect = sub.add_parser("inspect", help="check a portable model without PyTorch")
     inspect.add_argument("model", type=Path)
     args = cli.parse_args(argv)
@@ -174,6 +185,32 @@ def main(argv=None):
                 streams.write_sample(f)
             print(
                 "12 artificial people, three simulated days each. For pipeline tests only."
+            )
+        elif args.command == "window":
+            from . import feedback
+
+            _preflight(args.output)
+            with args.csv.open("r", encoding="utf-8-sig", newline="") as f:
+                records = streams.read_csv(f)
+            _, held, split = streams.split(records)
+            item = feedback.select(
+                held,
+                args.index,
+                source="synthetic" if _sample_input(records) else "local",
+            )
+            payload = feedback.dumps(item)
+            with _target(args.output) as out:
+                out.write(payload)
+            print(
+                "Window",
+                args.index,
+                "of",
+                len(backend.locations(held)),
+                split,
+                item["source"],
+            )
+            print(
+                "Contains four hours of sensor readings, diary entries and local time. Keep private."
             )
         else:
             _preflight(args.model, args.report)

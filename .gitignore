@@ -12,6 +12,8 @@ data/atlas/
 # Private meal windows, fitted CGM coefficients and aggregate reports
 *.hwm-episodes.csv
 *.hwm-streams.csv
+*.hwm-window.json
+*.hwm-feedback.csv
 *.hwm-dynamics.json
 *.hwm-comparison.csv
 *.hwm-model.json
