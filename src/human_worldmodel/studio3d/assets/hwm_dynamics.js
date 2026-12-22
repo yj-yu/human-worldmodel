@@ -118,6 +118,8 @@
     water: range(10, 1500, 300, 'mL'),
     coffee: range(1, 300, 100, 'mg'),
     sleep: range(0, 12, 8, 'h', 0.1),
+    // A timed binary state. Only its onset and duration are editable.
+    asleep: { ...range(1, 1, 1, ''), duration: 30 },
     stress: { ...range(1, 10, 6, '/10'), duration: 30 },
     heat: { ...range(20, 42, 32, '°C', 0.1), duration: 60 },
     wind: { ...range(-12.5, 12.5, 6, 'm/s', 0.1), duration: 30 },
@@ -155,7 +157,13 @@
   const metricNames = Object.keys(metrics);
   const maxEvents = 16;
   const maxDuration = (kind) =>
-    kind === 'heat' || kind === 'stress' || kind === 'wind' ? 480 : kind === 'water' ? 240 : 180;
+    kind === 'asleep'
+      ? 720
+      : kind === 'heat' || kind === 'stress' || kind === 'wind'
+        ? 480
+        : kind === 'water'
+          ? 240
+          : 180;
   function fromPayload(payload) {
     const p = payload?.world_state?.scales?.physiology;
     const fields = {
@@ -223,6 +231,12 @@
       if (changes[key] === undefined) continue;
       if (kind !== 'heat' || !within(changes[key], climate[key])) throw new RangeError(key);
       e[key] = changes[key];
+    }
+    // Minutes awake after the last recorded night, before clock zero.
+    if (changes.awake !== undefined) {
+      if (kind !== 'sleep' || !Number.isInteger(changes.awake) || changes.awake < 0 || changes.awake >= 1440)
+        throw new RangeError('wakeTime');
+      if (changes.awake) e.awake = changes.awake;
     }
     if (changes.earlier !== undefined) {
       if (
@@ -355,6 +369,17 @@
       if (spec.duration && !(Number.isInteger(duration) && duration >= 1 && duration <= maxDuration(kind)))
         throw new RangeError('duration');
       if (!Number.isInteger(at) || at < 0 || at + (duration || 1) > 1440) throw new RangeError('time');
+      // Prior-night history and the room environment can coexist with
+      // sleep. Eating, drinking, working, voiding and exercise need wake.
+      if (
+        out.some((other) => {
+          if (kind !== 'asleep' && other.kind !== 'asleep') return false;
+          const task = kind === 'asleep' ? other : e;
+          if (['heat', 'wind', 'sleep'].includes(task.kind)) return false;
+          return other.at < at + (duration || 1) && at < other.at + (other.duration || 1);
+        })
+      )
+        throw new RangeError('sleepOverlap');
       if (kind === 'void' && out.some((other) => other.kind === 'void' && other.at === at))
         throw new RangeError('overlap');
       if (kind === 'sleep' && (at !== 0 || out.some((other) => other.kind === 'sleep')))
@@ -1079,6 +1104,32 @@
     });
   }
 
+  // Process S over user-declared sleep intervals. Use the last change
+  // of state as the exact exponential anchor, even when the clock wraps.
+  // The value at a boundary precedes any time spent in the new state.
+  function sleepCourse(output, initial, intervals) {
+    const n = output.length - 1;
+    let at = 0,
+      anchor = initial;
+    output[0] = 100 * initial;
+    function fill(until, asleep) {
+      const stop = Math.min(n, until);
+      if (stop <= at) return;
+      let current = anchor;
+      for (let i = at + 1; i <= stop; i++) {
+        current = sleepStep(anchor, (i - at) / 60, asleep);
+        output[i] = 100 * current;
+      }
+      anchor = current;
+      at = stop;
+    }
+    for (const e of intervals.sort((a, b) => a.at - b.at)) {
+      fill(e.at, false);
+      fill(e.at + e.duration, true);
+    }
+    fill(n, false);
+  }
+
   // Plain water. Each entry is an impulse or a constant input over
   // an explicit interval. Integrate dA/dt = (I(t)-A)/18 exactly where
   // I(t) is cumulative intake. Values at minute t precede new impulses.
@@ -1222,7 +1273,9 @@
     if (meals.some((e) => e.moisture)) flags.add('foodWater');
     let pulse = hr + loss * 0.7,
       extra = 0;
-    const priorPressure = sleepSeries(nights).at(-1).wake;
+    const wake = sleepSeries(nights).at(-1).wake;
+    sleepCourse(data.pressure, sleepStep(wake, (prior?.awake ?? 0) / 60, false), by('asleep'));
+    if (list.some((e) => e.kind === 'asleep')) flags.add('timedSleep');
     for (let t = 0; t <= n; t++) {
       let concentration = 0;
       for (const e of coffee)
@@ -1276,7 +1329,6 @@
       data.sweat[t] = sweating;
       // Mean rate over the minute just completed. No future sample.
       data.sweatRate[t] = t ? 60 * (sweating - data.sweat[t - 1]) : 0;
-      data.pressure[t] = 100 * sleepStep(priorPressure, t / 60, false);
       if (shortfall > 2) flags.add('fluid');
       if (t === n) break;
       const effort = active(bouts, t);

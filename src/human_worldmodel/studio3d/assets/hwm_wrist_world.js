@@ -101,14 +101,14 @@
     let defaults = false,
       outside = 0;
     for (const e of events) {
-      const t = e.kind === 'sleep' ? -e.amount * 60 : e.at;
+      const t = e.kind === 'sleep' ? -e.amount * 60 - (e.awake ?? 0) : e.at;
       const rel = t - at;
       if (rel >= length) {
         outside++;
         continue;
       }
       if (e.kind !== 'meal') {
-        if ((e.kind === 'sleep' ? 0 : t + (e.duration || 1)) > at - length) ignored.add(e.kind);
+        if ((e.kind === 'sleep' ? -(e.awake ?? 0) : t + (e.duration || 1)) > at - length) ignored.add(e.kind);
         continue;
       }
       if (rel < -length) continue;

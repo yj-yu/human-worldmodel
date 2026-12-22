@@ -67,6 +67,7 @@
     cycle: 'cycle',
     lift: 'strength',
     sleep: 'sleep',
+    asleep: 'sleep',
   };
   function actions(events, at) {
     const start = at - past * step,
@@ -75,8 +76,8 @@
     const ignored = new Set();
     let zeros = false;
     for (const e of events) {
-      const a = e.kind === 'sleep' ? -60 * e.amount : e.at;
-      const b = e.kind === 'sleep' ? 0 : a + (e.duration || 1);
+      const a = e.kind === 'sleep' ? -60 * e.amount - (e.awake ?? 0) : e.at;
+      const b = e.kind === 'sleep' ? -(e.awake ?? 0) : a + (e.duration || 1);
       if (a >= end || b <= start) continue;
       if (e.kind === 'meal') {
         // The recording encodes the entire dose at its timestamp.

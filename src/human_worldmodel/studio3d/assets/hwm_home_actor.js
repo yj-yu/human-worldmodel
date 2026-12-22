@@ -11,7 +11,9 @@
     shirt = 0x327272,
     trim = 0x194a4d,
     denim = 0x374761;
-  function seat(id) {
+  function seat(id, kind) {
+    if (id === 'bed' && kind === 'asleep')
+      return { p: [3.075, -3.09], height: 1.08, yaw: pi - 0.126, pitch: 0.171 };
     return {
       table: { p: [-2.51, -0.312], height: 1.251, yaw: 0, pitch: -0.583 },
       bed: { p: [3.51, -1.6], height: 1.386, yaw: pi, pitch: -0.22 },
@@ -55,6 +57,16 @@
     return [x, 0.097 + 0.102 * Math.sin(pi * u) ** 1.24, z];
   }
   function floorPose({ p, heading, phase, walking, action }) {
+    if (action?.kind === 'asleep')
+      return {
+        center: [3.076, -2.48],
+        angle: pi,
+        legs: [],
+        contact: [
+          [2.971, -1.689, 0.776],
+          [3.18, -1.689, 0.776],
+        ],
+      };
     const bike = action?.kind === 'ergometer',
       table = action?.id === 'table';
     const couch = action?.id === 'sofa',
@@ -237,9 +249,14 @@
       for (const side of [-1, 1]) {
         ball(side * 0.091, -0.012, 0.002, 0.014, 0.029, 0.019, skin, 0, 11);
         ball(side * 0.101, -0.013, 0.0002, 0.006, 0.019, 0.01, 0xaa6543, 0, 8);
-        ball(side * 0.035, -0.003, -0.092, 0.0117, 0.0059, 0.004, 0xe4d2ba, 0, 10);
-        ball(side * 0.034, -0.003, -0.095, 0.0052, 0.0055, 0.0034, 0x392921, 0, 9);
-        ball(side * 0.032, -0.001, -0.098, 0.0016, 0.0016, 0.0014, 0xffedcf, 0, 6);
+        if (kind === 'asleep') {
+          rod([side * 0.021, -0.002, -0.097], [side * 0.033, -0.006, -0.094], 0.0019, 0x744333, 0, 9);
+          rod([side * 0.033, -0.006, -0.094], [side * 0.048, -0.002, -0.086], 0.0022, 0x613b32, 0, 9, 0.0012);
+        } else {
+          ball(side * 0.035, -0.003, -0.092, 0.0117, 0.0059, 0.004, 0xe4d2ba, 0, 10);
+          ball(side * 0.034, -0.003, -0.095, 0.0052, 0.0055, 0.0034, 0x392921, 0, 9);
+          ball(side * 0.032, -0.001, -0.098, 0.0016, 0.0016, 0.0014, 0xffedcf, 0, 6);
+        }
         rod([side * 0.021, 0.013, -0.099], [side * 0.045, 0.017, -0.089], 0.0038, hair, 0, 8, 0.0033);
         rod([side * 0.045, 0.017, -0.089], [side * 0.054, 0.012, -0.081], 0.0033, hair, 0, 8, 0.0013);
         rod([0, -0.062, -0.087], [0.022 * side, -0.058, -0.082], 0.0029, 0x914d39, 0, 8, 0.0017);
@@ -282,6 +299,84 @@
         },
         -0.18,
       );
+    }
+    function lyingDown() {
+      // The mattress, pillows and folded cover are fixed in HomeRoom.
+      // Build the clothed shoulders and face above the left pillow, then
+      // displace a single cloth surface over the torso, knees and feet.
+      const rise = 0.0045 * Math.sin(2 * pi * t);
+      const x = 3.075;
+      if (plan)
+        group(
+          x,
+          0.848 + rise,
+          -2.484,
+          pi,
+          () => {
+            // Covered limbs are culled underneath the moving fabric.
+            ball(0, 0.431, 0.004, 0.213, 0.122, 0.138, shirt, T.linen, 26);
+            post(0, 0.477, 0, 0.055, 0.134, skin, 0, 20);
+            group(0, 0.546, 0, 0, () => arc(0, 0, 0, 0.084, 0.062, 0.013, trim, T.linen, 0, pi * 2, 22));
+            group(0, 0.657, -0.054, -0.13, head, -0.084, -0.105);
+            for (const side of [-1, 1]) {
+              const shoulder = [0.171 * side, 0.446, -0.008];
+              ball(...shoulder, 0.08, 0.082, 0.072, shirt, T.linen, 14);
+              limbs(shoulder, [0.224 * side, 0.303, 0.018], 0.074, 0.059, shirt);
+            }
+          },
+          0,
+          pi / 2,
+        );
+      const width = 1.036,
+        depth = 1.458;
+      const gaussian = (n) => Math.exp(-n * n);
+      const height = (dx, v) => {
+        const z = Math.min(1, Math.max(0, v)),
+          edge = dx + 0.029 * Math.sin(z * 6.87);
+        const centre = 0.239 * Math.exp(-((edge / 0.349) ** 4));
+        const chest = (0.048 + rise) * gaussian((v - 0.1) / 0.22);
+        const legs = 0.085 * (gaussian((dx - 0.107) / 0.105) + gaussian((dx + 0.093) / 0.108));
+        const shin = 0.67 + 0.35 * Math.cos(z * 12.47);
+        const turn = 1 / (1 + Math.exp((0.42 - z) * 13));
+        const form = centre * (1 - 0.666 * turn) + chest * gaussian(dx / 0.226) + legs * shin * turn;
+        const seam = gaussian((z - 0.023) * 48);
+        const roll =
+          0.023 * Math.sin((dx + z * 0.33) * 34) * gaussian((dx - 0.19) / 0.29) +
+          0.018 * Math.cos((dx - z * 0.19) * 24) * gaussian((dx + 0.173) / 0.24);
+        return (
+          0.737 +
+          form +
+          roll * (0.46 + 0.54 * turn) +
+          0.017 * seam -
+          (0.215 * Math.max(0, z - 0.884) ** 2) / 0.01346 -
+          0.37 * (Math.abs(dx) / 0.604) ** 8
+        );
+      };
+      const surface = (u, v) => {
+        const dx = (u - 0.5) * width;
+        const d = 0.001;
+        const nx = (height(dx - d, v) - height(dx + d, v)) / (2 * d);
+        const nz = (height(dx, v - d) - height(dx, v + d)) / (2 * d * depth);
+        return [
+          [x + dx, height(dx, v), -2.869 + v * depth + 0.019 * Math.cos(19 * dx)],
+          S.HomeMesh.unit([nx, 1, nz]),
+        ];
+      };
+      const blanket = (v0, v1, rows, c) =>
+        m.patch(32, rows, width, (v1 - v0) * depth, c, T.linen, (u, v) => surface(u, v0 + (v1 - v0) * v));
+      blanket(0.065, 1, 27, 0xe6ddd0);
+      blanket(0.059, 0.065, 1, 0x82958b);
+      blanket(0.05, 0.059, 1, 0xf5ede2);
+      blanket(0.044, 0.05, 1, 0x82958b);
+      blanket(0, 0.044, 4, 0xe9dfcc);
+      m.patch(32, 5, width, 0.15, 0xc7b59a, T.linen, (u, v) => {
+        const [p] = surface(u, 0),
+          a = v * pi * 0.5;
+        return [
+          [p[0], p[1] - 0.27 * (1 - Math.cos(a)), p[2] - 0.037 * Math.sin(a)],
+          [0, Math.cos(a), -Math.sin(a)],
+        ];
+      });
     }
     // Place the elbow on the circle where two fixed-length links meet.
     // A downward and outward pole keeps it clear of the torso and plate.
@@ -476,6 +571,7 @@
       );
     }
     part(4, () => {
+      if (kind === 'asleep') return lyingDown();
       S.HomeKitchen.setting(m, dish);
       if (plan) figure();
       else if (dish) hold();

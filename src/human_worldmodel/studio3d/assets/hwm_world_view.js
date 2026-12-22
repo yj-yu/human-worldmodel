@@ -70,6 +70,7 @@
     water: 'M12 2Q5 11 5 15a7 7 0 0 0 14 0q0-4-7-13z',
     void: 'M8 2v4M16 2v4M8 6C0 7 2 18 10 18h4C22 18 24 7 16 6M5 11q3-2 7 0t7 0M12 18v4',
     coffee: 'M4 8h13v5q0 6-6.5 6T4 13zM17 9h1a3 3 0 0 1 0 6h-1M5 22h12M8 2v3m5-3v3',
+    asleep: 'M21 15A9 9 0 0 1 9 3a9 9 0 1 0 12 12M14 4h5l-5 5h5',
     sleep: 'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',
     stress: 'M4 13a8 8 0 1 1 16 0M12 13l4-6M6 18h12',
     wind: 'M3 8h10a3 3 0 1 0-3-3 M2 12h17a2.8 2.8 0 1 0-2.8-2.8 M4 16h10a3 3 0 1 1-3 3',
@@ -131,6 +132,7 @@
     lift: pair('근력 운동', 'Resistance'),
     coffee: pair('카페인', 'Caffeine'),
     sleep: pair('전날 수면', 'Prior sleep'),
+    asleep: pair('잠자기', 'Sleep interval'),
     stress: pair('스트레스', 'Stress'),
     heat: pair('기온', 'Temperature'),
     wind: pair('상대 풍속', 'Relative wind'),
@@ -236,8 +238,8 @@
       'Estimated plasma concentration for the chosen half-life and absorption rate. No interactions or individual metabolism inferred.',
     ),
     pressure: pair(
-      '깨어 있는 동안 쌓이는 모의 수면 압력입니다. 집중력이나 피로도를 측정할 수 없습니다.',
-      'A relative drive that builds while awake. It cannot establish attention or fatigue.',
+      '깨어 있을 때 쌓이고 잠든 시간에 줄어드는 모의 수면 압력입니다. 집중력이나 피로도를 측정할 수 없습니다.',
+      'A relative drive that rises while awake and falls during scheduled sleep. It cannot establish attention or fatigue.',
     ),
     evap: pair(
       '현재 운동을 유지할 때 대사열에서 건조 열교환과 호흡 손실을 뺀 값입니다. 심부 체온을 예측하지 않습니다.',
@@ -392,6 +394,7 @@
     coffee: 'caffeine',
     void: 'voided',
     sleep: 'pressure',
+    asleep: 'pressure',
     heat: 'evap',
     wind: 'oxygen',
     stress: 'hr',
@@ -426,38 +429,45 @@
     const at = (start, n) => clock(start + n) + (start + n >= 1440 ? ' +' + Math.floor((start + n) / 1440) : '');
     const portionValue = (e, v) => (e.offer ? Number(v.toPrecision(5)) : v);
     const eventLine = (e) =>
-      (e.items ? root.HWMStudio.Foods.describe(e.items, t) + ' · ' + t('탄수화물 ', 'carbs ') : '') +
-      (e.kind === 'wind'
-        ? (e.amount > 0
-            ? t('맞바람 ', 'Headwind ')
-            : e.amount < 0
-              ? t('뒷바람 ', 'Tailwind ')
-              : t('무풍 ', 'Still ')) + Math.abs(e.amount)
-        : e.kind === 'walk'
-          ? Number(e.amount.toFixed(3))
-          : portionValue(e, e.amount)) +
-      ' ' +
-      eUnit(e.kind) +
-      (e.offer
-        ? ' · ' + t('섭취 ', 'Taken ') + Number(((100 * e.duration) / e.offer.duration).toFixed(1)) + '%'
-        : '') +
-      (e.earlier ? ' · ' + t('최근 ' + (e.earlier.length + 1) + '일', e.earlier.length + 1 + ' nights') : '') +
-      (e.rpm ? ' · ' + e.rpm + ' rpm' : '') +
-      (e.kind === 'heat'
-        ? ' · ' + (e.humidity ?? D.climate.humidity.value) + '% RH · ' + (e.air ?? D.climate.air.value) + ' m/s'
-        : '') +
-      (e.levelCost ? ' · ' + t('평지 산소식', 'Level VO₂') : '') +
-      (e.grade ? ' · ↗ ' + e.grade + '%' : '') +
-      (e.duration ? ' · ' + e.duration + t('분', ' min') : '') +
-      (e.drinkRate ? ' · ' + t('음료', 'Drink') + ' ' + e.drinkRate + ' kcal/min' : '') +
-      (e.kind === 'meal'
-        ? ' · GI ' +
-          Math.round(e.gi * 100) +
-          [...Object.keys(D.ingredients), ...Object.keys(D.mealDetails)]
-            .filter((k) => e[k])
-            .map((k) => ' · ' + name(k) + ' ' + portionValue(e, e[k]) + ' g')
-            .join('')
-        : '');
+      e.kind === 'asleep'
+        ? e.duration + t('분 · 수면 압력', ' min · sleep pressure')
+        : (e.items ? root.HWMStudio.Foods.describe(e.items, t) + ' · ' + t('탄수화물 ', 'carbs ') : '') +
+          (e.kind === 'wind'
+            ? (e.amount > 0
+                ? t('맞바람 ', 'Headwind ')
+                : e.amount < 0
+                  ? t('뒷바람 ', 'Tailwind ')
+                  : t('무풍 ', 'Still ')) + Math.abs(e.amount)
+            : e.kind === 'walk'
+              ? Number(e.amount.toFixed(3))
+              : portionValue(e, e.amount)) +
+          ' ' +
+          eUnit(e.kind) +
+          (e.offer
+            ? ' · ' + t('섭취 ', 'Taken ') + Number(((100 * e.duration) / e.offer.duration).toFixed(1)) + '%'
+            : '') +
+          (e.earlier ? ' · ' + t('최근 ' + (e.earlier.length + 1) + '일', e.earlier.length + 1 + ' nights') : '') +
+          (e.awake ? ' · ' + t('기상 후 ' + e.awake + '분', e.awake + ' min since waking') : '') +
+          (e.rpm ? ' · ' + e.rpm + ' rpm' : '') +
+          (e.kind === 'heat'
+            ? ' · ' +
+              (e.humidity ?? D.climate.humidity.value) +
+              '% RH · ' +
+              (e.air ?? D.climate.air.value) +
+              ' m/s'
+            : '') +
+          (e.levelCost ? ' · ' + t('평지 산소식', 'Level VO₂') : '') +
+          (e.grade ? ' · ↗ ' + e.grade + '%' : '') +
+          (e.duration ? ' · ' + e.duration + t('분', ' min') : '') +
+          (e.drinkRate ? ' · ' + t('음료', 'Drink') + ' ' + e.drinkRate + ' kcal/min' : '') +
+          (e.kind === 'meal'
+            ? ' · GI ' +
+              Math.round(e.gi * 100) +
+              [...Object.keys(D.ingredients), ...Object.keys(D.mealDetails)]
+                .filter((k) => e[k])
+                .map((k) => ' · ' + name(k) + ' ' + portionValue(e, e[k]) + ' g')
+                .join('')
+            : '');
     const examples = [
       [
         t('식후 산책', 'Post-meal walk'),

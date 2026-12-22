@@ -197,6 +197,17 @@ or type **show sleep stages**. The two time axes are independent.
   Scenario files store the earlier durations in order in `sleep.earlier`
   when specified. The most recent night remains `sleep.amount`. Only the
   sleep pressure process carries across nights.
+- In [the apartment](68-home.md), set a start and optionally a previous
+  wake time. A later wake clock means the day before. The resulting
+  `sleep.awake` field gives whole minutes awake before the start
+  (0–1439, omitted at zero). This offsets the previous night in the
+  sensor diary without inventing meals, fluids or activity in that gap.
+  During the day, `asleep` records an explicit sleep interval of 1–720
+  minutes. Sleep cannot overlap intake, exercise, stress, a void or other
+  sleep. Heat and wind can continue. A branch can end the interval early.
+  Only sleep pressure responds directly to these new intervals in the
+  mechanistic simulator. Separately, the learned diary input uses the
+  fraction of each five-minute interval spent asleep.
 - **Glucose**, also opened with **sleep and glucose**, compares the simulator
   with glucose and insulin concentrations in 48 participants randomized to
   three sleep schedules. Select either five-night block, switch groups and
@@ -315,7 +326,7 @@ The early walking option increases modeled glucose disposal near the onset of wa
 - With default settings, sweat follows the exercise approximation in [respiratory_renal.py](../src/human_worldmodel/plugins/respiratory_renal.py) plus a temperature term with lag. The displayed water change is recorded water absorbed with an 18-minute time constant minus extra sweat. It excludes unlogged fluid, basal losses, urine, water in food and coffee, electrolytes and acclimation. It cannot measure total hydration.
 - Caffeine uses linear superposition of the oral Bateman function in [pkpd.py](../src/human_worldmodel/biology/pkpd.py) with default absorption rate 2.2/h, bioavailability 0.99, volume 0.65 L/kg and half-life five hours. The profile allows varying absorption from 1.5 to 10/h and half-life from 3 to 8 h. These are scenario parameters. The 6/h shortcut is based on the [Chiang Mai group curve](../tools/evidence/README.md#oral-coffee-and-time-to-peak). No genotype, organ impairment, drug interactions or tolerance are inferred.
 - A coffee event defaults to a bolus. A duration of 1–120 min distributes the same amount uniformly. For a drink lasting *d* hours, replace each exp(−kt) term in the Bateman formula with exp(−k × max(0, t−d)) × (1 − exp(−k × min(t, d))) / (kd). The response during consumption includes only the fraction consumed. All overlapping concentration tails add. The bolus peak is at ln(ka/ke)/(ka−ke) hours with ke = ln(2)/half-life. The prompt `100 mg coffee over 20 min, then walk 30 min` starts the walk at minute 20. The automatic window extends to 12 hours after the last coffee starts, within the 24-hour limit.
-- Sleep pressure uses an illustrative exponential homeostatic process S, with time constants 4.2 hours asleep and 18.2 hours awake. The first recorded bedtime starts at a fixed relative drive of 0.71. The wake interval before each subsequent night is 24 h minus that night's duration, giving a constant wake time. The simulated day after the final night assumes wakefulness throughout. This is an abstract drive, independent of caffeine, not a fatigue, sleep quality or performance measurement.
+- Sleep pressure uses an illustrative exponential homeostatic process S, with time constants 4.2 hours asleep and 18.2 hours awake. The first recorded bedtime starts at a fixed relative drive of 0.71. The wake interval before each subsequent night is 24 h minus that night's duration, giving a constant wake time. Starting from the final wake value, the index rises during any specified pre-start awake time and during awake intervals of the simulated day. It falls during each scheduled sleep interval. The value at the boundary precedes time in the new state. This abstract drive omits caffeine and circadian phase. It cannot establish fatigue, sleep quality or performance.
 
 The sensitivity calculation varies insulin sensitivity (±27%), gastric emptying (±22%), estimated maximal heart rate (±10 bpm), movement cost (±12%), heart-rate and uptake time constants (±25%), sympathetic response (±35%), cardiac output slope (±1.5 within 3.3–7 L/L), caffeine half-life (±2 h around the selected value), sweating (±35%), experimental surplus water clearance time (±26 min) and the walking increment to breathing frequency (±4 breaths/min). Intervals are design choices, not empirically estimated distributions.
 

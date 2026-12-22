@@ -567,3 +567,139 @@ def test_home_keeping_elapsed_minutes_preserves_prior_signals_and_exact_dose():
       }
     }
     """)
+
+
+def test_bedtime_changes_only_process_s_across_midnight_and_replays():
+    run(
+        """
+    for(const k of ["home_player","home_archive"])require("./hwm_"+k);
+    const {HomeArchive:A,HomePlayer:P,WorldSession:W}=HWMStudio;
+    const prior=D.makeEvent("sleep",0,{earlier:[7],amount:5.5});
+    const start=22*60;
+    const d=H.climate(H.wait(H.initial({start,person,events:[prior]}),90),31);
+    const sim=place(d,"bed",{kind:"asleep",duration:540});
+    assert.equal(sim.at,630);
+    assert.deepEqual(sim.events.filter(e=>e.kind==="heat").map(e=>e.duration),[480,60]);
+    assert.ok(sim.run.flags.includes("timedSleep"));
+    const p=sim.run.data.pressure;
+    const close=(x,y)=>assert.ok(Math.abs(x-y)<1e-10,[x,y]);
+    const base=D.sleepSeries([7,5.5]).at(-1).wake;
+    const bed=1-(1-base)*Math.exp(-1.5/18.2);
+    close(p[0],100*base);
+    close(p[90],100*bed);
+    for(const t of [91,120,376,630]) close(p[t],100*bed*Math.exp(-(t-90)/(60*4.2)));
+    close(p[690],100-(100-p[630])*Math.exp(-1/18.2));
+    const awake=D.plan(sim.person,sim.events.filter(e=>e.kind!=="asleep"),sim.run.n,start);
+    assert.ok(awake.data.pressure[630]>p[90]&&p[90]>p[630]);
+    for(const key of Object.keys(sim.run.data)){
+      if(key!=="pressure")assert.deepEqual(awake.data[key],sim.run.data[key],key);
+    }
+    const early=H.until(d,sim.log.at(-1),37);
+    assert.equal(early.at,127);
+    assert.equal(early.log.at(-1).action.duration,37);
+    assert.deepEqual(early.run.data.pressure.slice(0,128),p.slice(0,128));
+    assert.ok(H.value(early,"pressure",128)>p[128]);
+    const raw=A.dump({day:sim,player:P.initial(),lights:"off"});
+    assert.deepEqual(A.load(raw).day.run.data.pressure,p);
+    for(const at of [90,120,629])assert.equal(W.movements(sim.events,at).asleep,true);
+    for(const at of [89,630])assert.ok(!W.movements(sim.events,at).asleep);
+    const session=W.reset({start,person,events:sim.events,at:127,n:800});
+    const cut=session.branch(127,{replace:true}).schedule();
+    assert.deepEqual(cut.events,early.events);
+    const door=H.initial({start,person,events:sim.events,at:127});
+    assert.deepEqual(door.events,early.events);
+    assert.deepEqual(door.run.data.pressure,early.run.data.pressure);
+    """
+    )
+
+
+def test_scheduled_sleep_respects_action_boundaries_and_model_bins():
+    run(
+        """
+    for(const k of ["rollout_data","rollout","rollout_world"])require("./hwm_"+k);
+    const rest=D.makeEvent("asleep",3,{duration:10});
+    const history=D.makeEvent("sleep",0,{amount:8});
+    const activity=HWMStudio.WorldRollout.actions([history,rest],0);
+    assert.equal(activity.past.at(-1).sleep,1);
+    assert.deepEqual(activity.future.slice(0,4).map(e=>e.sleep||0),[.4,1,.6,0]);
+    assert.deepEqual(activity.ignored,[]);
+    for(const k of ["void","coffee","water","meal","asleep","walk","stress"]){
+      const overlap=D.makeEvent(k,12);
+      assert.throws(()=>D.check([rest,overlap]),/sleepOverlap/);
+      assert.throws(()=>D.check([overlap,rest]),/sleepOverlap/);
+      D.check([history,rest,D.makeEvent(k,13)]);
+    }
+    const feed=D.makeEvent("water",0,{duration:3});
+    D.check([rest,feed,history,D.makeEvent("wind",0),D.makeEvent("heat",2)]);
+    assert.throws(()=>D.check([{...feed,duration:4},rest]),/sleepOverlap/);
+    assert.throws(()=>D.check([{...rest,amount:2}]),/asleep/);
+    for(const duration of [0,1.2,721])assert.throws(()=>D.check([{...rest,duration}]),/duration/);
+    assert.throws(()=>D.check([{...rest,at:1431}]),/time/);
+    D.check([{...rest,at:720,duration:720}]);
+    assert.throws(()=>place(H.initial(),"desk",rest),/location/);
+    """
+    )
+
+
+def test_read_sleep_in_house_distinguishes_history_and_rest():
+    run(
+        """
+    for(const name of ["prompt","home_intent"])require("./hwm_"+name);
+    const {HomeIntent:I,ScenarioPrompt:Q}=HWMStudio;
+    (async()=>{
+      const d=H.wait(H.initial(),10);
+      const read=async s=>(await I.read(s,d,Q.parse)).jobs;
+      const route=await read("침대에서 7시간 30분 자고 일어나서 물 한 잔 마시고 화장실로 가기");
+      assert.deepEqual(route.map(j=>j.id),["bed","sink","toilet"]);
+      assert.equal(route[0].input.kind,"asleep");
+      assert.equal(route[0].input.duration,450);
+      assert.equal(route[1].input.kind,"water");
+      assert.ok(route[2].visit);
+      for(const [s,min] of [["낮잠 20분",20],["두 시간 반 잠자기",150],["take a 30-minute nap",30],
+                            ["sleep for 7 hours 30 minutes",450],["nap in bed",30]]){
+        const jobs=await read(s);
+        assert.equal(jobs.length,1);
+        assert.equal(jobs[0].id,"bed");
+        assert.equal(jobs[0].input.kind,"asleep");
+        assert.equal(jobs[0].input.duration,min);
+      }
+      assert.equal((await read("한 시간 쉬고 소변"))[0].input.kind,"rest");
+      for(const s of ["전날 8시간 수면","8시간 잤어","I slept 7h","sleep 13h","낮잠 0분"])
+        await assert.rejects(read(s));
+      assert.equal(d.at,10);
+      assert.equal(d.events.length,0);
+    })().catch(e=>{console.error(e);process.exitCode=1});
+    """
+    )
+
+
+def test_start_later_than_waking_affects_pressure_and_sleep_history_only():
+    run(
+        """
+    for(const k of ["rollout_data","rollout","rollout_world","home_player","home_archive"])require("./hwm_"+k);
+    const {HomeArchive:A,HomePlayer:P,WorldRollout:R}=HWMStudio;
+    const baseline=H.initial(H.fresh(person,1350));
+    assert.deepEqual(baseline.events,[]);
+    assert.deepEqual(H.fresh(person,1350,1350).events,[]);
+    const late=H.initial(H.fresh(person,1350,420));
+    assert.equal(late.at,0);
+    assert.deepEqual(late.events,[{kind:"sleep",amount:8,awake:930,at:0}]);
+    const expected=100*(1-(1-.71*Math.exp(-8/4.2))*Math.exp(-15.5/18.2));
+    assert.ok(Math.abs(H.value(late,"pressure")-expected)<1e-10);
+    assert.ok(H.value(late,"pressure")>H.value(baseline,"pressure"));
+    for(const key of Object.keys(late.run.data)){
+      if(key!=="pressure")assert.deepEqual(late.run.data[key],baseline.run.data[key],key);
+    }
+    const raw=A.dump({day:late,player:P.initial(),lights:"auto"});
+    assert.deepEqual(A.load(raw).day.run.data.pressure,late.run.data.pressure);
+    assert.ok(R.actions(late.events,0).past.every(e=>!e.sleep));
+    const midnight=H.initial(H.fresh(person,2,1434,6.5));
+    assert.deepEqual(midnight.events,[{kind:"sleep",at:0,amount:6.5,awake:8}]);
+    assert.deepEqual(R.actions(midnight.events,0).past.slice(-3).map(e=>e.sleep||0),[1,.4,0]);
+    for(const awake of [-1,0.25,1440,"6",NaN]){
+      assert.throws(()=>D.check([{kind:"sleep",at:0,amount:8,awake}]),/wakeTime/);
+      assert.throws(()=>H.fresh(person,10,awake),/wakeTime/);
+    }
+    assert.throws(()=>D.makeEvent("meal",0,{awake:10}),/wakeTime/);
+    """
+    )

@@ -9392,3 +9392,73 @@ def test_home_preview_scrubbing_and_replaying_a_visit_never_duplicates_a_meal(
     assert page.locator("#hm-until").is_hidden()
     press("stop")
     assert not reqs
+
+
+def test_home_can_sleep_through_midnight_and_transfer_pressure(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 320, "height": 630})
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+
+    def press(k, where="#hm-root"):
+        page.locator(f'{where} [data-hm="{k}"]:visible').first.click()
+
+    press("time")
+    page.fill("#hm-start", "22:30")
+    page.fill("#hm-wake", "07:00")
+    assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    page.locator("#hm-new button").click()
+    press("places")
+    press("go-bed", "#hm-sheet")
+    press("mode-asleep")
+    press("min-480")
+    page.check("#hm-manual")
+    page.locator("#hm-use button[type=submit]").click()
+    page.wait_for_selector('#hm-root[data-paused=true][data-shown="0"]')
+    page.locator("#hm-seek").evaluate(
+        "(e)=>{e.value='10800';e.dispatchEvent(new Event('input',{bubbles:true}))}"
+    )
+    page.wait_for_selector('#hm-root[data-paused=true][data-shown="180"]')
+    assert "01:30 +1" in page.inner_text("#hm-clock")
+    assert page.locator("#hm-vitals [data-signal=pressure]").count() == 1
+    page.press("#hm-seek", "End")
+    page.wait_for_selector('#hm-root[data-paused=true][data-shown="480"]')
+    press("freeze")
+    page.wait_for_selector(
+        '#hm-root[data-minute="480"][data-actions="1"][data-busy=false]'
+    )
+    assert "06:30 +1" in page.inner_text("#hm-clock")
+    press("journal")
+    with page.expect_download() as dl:
+        press("save")
+    rows = list(
+        csv.DictReader(io.StringIO(dl.value.path().read_text(encoding="utf-8-sig")))
+    )
+    assert len(rows) == 481
+    assert rows[0]["kind"] == "asleep" and rows[0]["amount"] == ""
+    k = next(n for n in rows[0] if n.startswith("pressure_"))
+    assert 61 < float(rows[0][k]) < 63
+    assert float(rows[0][k]) > float(rows[180][k]) > float(rows[480][k])
+    press("back")
+    press("body")
+    press("apply")
+    page.wait_for_selector("#hm-root", state="detached")
+    page.set_viewport_size({"width": 1380, "height": 880})
+    page.locator("[data-w=edit-1]").click()
+    assert page.locator(".w-fields #w-val-amount").count() == 0
+    assert page.get_attribute("#w-val-duration", "max") == "720"
+    page.fill("#w-val-duration", "320")
+    page.wait_for_function(
+        "document.querySelector('[data-w=edit-1]').innerText.includes('320')"
+    )
+    page.locator("[data-w=edit-0]").click()
+    assert page.input_value("#w-val-awake") == "930"
+    page.fill("#w-val-awake", "900")
+    page.wait_for_function(
+        "document.querySelector('[data-w=edit-0]').innerText.includes('900')"
+    )

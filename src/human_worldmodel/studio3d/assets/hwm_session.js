@@ -13,7 +13,7 @@
   };
   const minute = (n) => Number.isInteger(n) && n >= 0 && n <= 1440;
   const lane = (e) =>
-    D.events[e.kind].exercise ? 'exercise' : ['heat', 'stress', 'wind'].includes(e.kind) ? e.kind : null;
+    D.events[e.kind].exercise ? 'exercise' : ['heat', 'stress', 'wind', 'asleep'].includes(e.kind) ? e.kind : null;
   // Replanning keeps an intake under way. Only an explicit stop gates
   // future delivery, and only when a uniform duration was specified.
   const doses = ['meal', 'water', 'coffee'];
@@ -48,6 +48,8 @@
   }
   function movements(events, t) {
     const now = events.filter((e) => ongoing(e, t) && e.kind !== 'sleep');
+    if (now.some((e) => e.kind === 'asleep'))
+      return { movement: null, intake: null, voiding: false, asleep: true };
     const motion = now.find((e) => D.events[e.kind].exercise);
     // Prefer the most recent intake when hands would be doing two
     // things. Near-zero tails of a default feed need no eating gesture.
@@ -189,7 +191,7 @@
       check(
         typeof replace === 'boolean' &&
           Array.isArray(stop) &&
-          stop.every((k) => ['exercise', 'heat', 'stress', 'wind', ...doses].includes(k)),
+          stop.every((k) => ['exercise', 'heat', 'stress', 'wind', 'asleep', ...doses].includes(k)),
         'branch',
       );
       check(

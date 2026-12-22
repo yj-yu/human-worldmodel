@@ -13,6 +13,7 @@
     stress: 'desk',
     void: 'toilet',
     rest: 'sofa',
+    asleep: 'bed',
   };
   const error = (reason) => {
     throw new RangeError(reason);
@@ -46,10 +47,37 @@
     if (Object.hasOwn(names, s)) return names[s];
     return Object.keys(M.stations).find((k) => M.stations[k][2].some((v) => v.toLowerCase() === s));
   }
+  // A prospective sleep interval at home has its own duration. Never
+  // rewrite "I slept" or last night's history into a new bed visit.
+  function sleepVisit(line) {
+    const text = S.ScenarioPrompt.normalize(line)
+      .toLowerCase()
+      .replace(/[.! ]+$/u, '')
+      .replace(/^(?:지금부터|오늘은?|이제)\s*/u, '')
+      .replace(/^(?:침대|침실)(?:에서|에)?\s*/u, '')
+      .replace(/\s+in (?:the )?bed$/u, '');
+    const ko =
+      /^(.*?)(?:\s*동안)?\s*(?:(?:낮잠|잠)을?\s*)?(?:자고|자기|자자|자고\s*싶어|잘래|수면|낮잠|잠들기|취침)$/u.exec(
+        text,
+      );
+    const en = /^(?:sleep|nap|take a nap)(?:\s+(?:for\s+)?(.+))?$/u.exec(text);
+    const before = /^(?:take a )?(\d+(?:\.\d+)?\s*(?:hours?|h|min(?:ute)?s?))\s+(?:nap|sleep)$/u.exec(text);
+    const prefixed = /^(?:낮잠|잠|수면|취침)을?\s*(\d.+)$/u.exec(text);
+    if (!ko && !en && !before && !prefixed) return null;
+    const raw = (ko?.[1] || prefixed?.[1] || en?.[1] || before?.[1] || '')
+      .replace(/^(?:잠|낮잠)을?\s*/u, '')
+      .trim();
+    const span = /^(?:(\d+(?:\.\d+)?)\s*(?:시간|hours?|h)\s*)?(?:(\d+)\s*(?:분|min(?:ute)?s?))?$/u.exec(raw);
+    if (!span) return null;
+    const duration = raw ? Number(span[1] || 0) * 60 + Number(span[2] || 0) : 30;
+    if (!Number.isInteger(duration) || duration < 1 || duration > S.Dynamics.maxDuration('asleep'))
+      error('sleepLength');
+    return { id: 'bed', input: { kind: 'asleep', duration } };
+  }
   function rest(raw) {
     const text = S.ScenarioPrompt.normalize(raw)
       .replace(/^(책상(?:에서|에)?\s*.*?)(?:작업하기|일하기|작업하고|일하고|작업|업무)[.!? ]*$/u, '$1휴식')
-      .replace(/(쉬고|앉아|앉기|앉고|앉아\s*있기|잠깐\s*쉬기|휴식하고|휴식하기)[.!? ]*$/u, '휴식');
+      .replace(/(쉬고|앉아|앉기|앉고|앉아\s*있기|잠깐\s*쉬기|잠시\s*휴식|휴식하고|휴식하기)[.!? ]*$/u, '휴식');
     const ko =
       /^(?:(소파|침대|책상)(?:에서|에)?\s*)?(?:(\d+)\s*(분|시간)\s*(?:동안\s*)?)?(?:쉬기|쉬자|쉬어|쉬고\s*싶어|휴식|기다리기|기다려|누워\s*있기)[.!? ]*$/u.exec(
         text,
@@ -105,8 +133,9 @@
   // grammar bind other conjunctions, durations and delays as one instruction.
   function clauses(text) {
     const slices = text
+      .replace(/자고\s*(?:일어나서|나서)\s*/gu, '자고 ')
       .split(
-        /(?<=먹고|마시고|한 다음|앉고|쉬고|타고|휴식하고|작업하고|일하고)\s*|(?:\s*[,，;]\s*|\s*그리고\s*|\s+(?:and(?: then)?|then)\s+)/iu,
+        /(?<=먹고|마시고|한 다음|앉고|쉬고|자고(?!\s*싶어)|타고|휴식하고|작업하고|일하고)\s*|(?:\s*[,，;]\s*|\s*그리고\s*|\s+(?:and(?: then)?|then)\s+)/iu,
       )
       .map((s) => s.trim())
       .filter(Boolean);
@@ -117,7 +146,7 @@
       phrases = [];
     }
     for (const s of slices) {
-      const pause = rest(s);
+      const pause = sleepVisit(s) || rest(s);
       if (pause) {
         flush();
         parts.push({ pause });

@@ -435,7 +435,7 @@
       }
     }
     function eventCard(e, sign = '', notes = []) {
-      const time = stamp(e.at);
+      const time = e.kind === 'sleep' ? t('전날', 'Prior') : stamp(e.at);
       const extra = a.assumption(notes, e.kind, st.l);
       return `<div class="pp-event"><div>${icon(e.kind, 15)} <b>${sign}${eventName(e.kind)}</b> <time>${time}${e.duration ? ' – ' + stamp(e.at + e.duration) : ''}</time></div>
       <small>${eventLine(e)}${extra ? ' · ' + extra : ''}</small></div>`;
@@ -450,7 +450,9 @@
         `<small>${t('이후 2시간에 예정된 행동이 없습니다.', 'No logged actions in the next two hours.')}</small>`;
       const inPast = sorted(
         source.events.filter((e) =>
-          e.kind === 'sleep' ? at < 120 : e.at < at && e.at + (W.lane(e) ? e.duration : 1) > at - 120,
+          e.kind === 'sleep'
+            ? e.amount > 0 && at + (e.awake ?? 0) < 120
+            : e.at < at && e.at + (W.lane(e) ? e.duration : 1) > at - 120,
         ),
       );
       $('past').hidden = !!learned;

@@ -35,7 +35,7 @@
           V.clock(day.start + t),
           e?.id,
           start ? start.action?.kind || 'rest' : '',
-          start?.action?.amount,
+          start?.action?.kind === 'asleep' ? '' : start?.action?.amount,
           start ? start.end - t : '',
           e?.temperature,
           sample?.ml,
@@ -99,6 +99,7 @@
     }
     function error(e) {
       const messages = {
+        sleepLength: t('잠자는 시간은 1~720분으로 입력하세요.', 'Choose a sleep interval of 1–720 whole minutes.'),
         homeFile: t(
           '집을 열 수 없습니다. 여기서 저장한 256 KiB 이하의 .hwm-home.json 파일을 선택하세요.',
           'Choose a valid .hwm-home.json saved here, up to 256 KiB.',
@@ -106,8 +107,8 @@
         distance: t('조금 더 가까이 가세요.', 'Move closer to use this.'),
         location: t('이 위치에서는 할 수 없는 행동입니다.', 'Action unavailable here.'),
         homeEvent: t(
-          '식사, 물, 커피, 휴식, 자전거 출력, 배뇨를 입력하세요. 다른 조건은 전신에서 설정합니다.',
-          'Enter food, water, coffee, rest, bike power or a void. Other conditions are available in Body.',
+          '식사, 물, 커피, 휴식, 잠자기, 자전거 출력, 배뇨를 입력하세요. 다른 조건은 전신에서 설정합니다.',
+          'Enter food, water, coffee, rest, sleep, bike power or a void. Other conditions are available in Body.',
         ),
         homeTime: t(
           '지금부터 한 번에 한 행동씩 입력하세요. 시각 변경은 설정에서 합니다.',
@@ -286,7 +287,7 @@
             $('later').disabled = elapsed === dt;
             slider.dataset.elapsed = String(elapsed);
             slider.setAttribute('aria-valuetext', l.at(result.start, minute) + ' · ' + detail);
-            refresh({ ...result, at: minute, temperature });
+            refresh({ ...result, at: minute, temperature, visit: row });
           }
         },
         finish,
@@ -394,7 +395,7 @@
         const entry = S.Foods.entry($('food').value, number('amount'));
         return { kind, ...S.Foods.meal([entry], number('minutes')) };
       }
-      if (kind === 'rest') return { kind, duration: number('minutes') };
+      if (kind === 'rest' || kind === 'asleep') return { kind, duration: number('minutes') };
       const data = { kind, amount: number('amount') };
       if (kind !== 'void') data.duration = number('minutes');
       if (kind === 'ergometer') data.rpm = number('rpm');
@@ -602,8 +603,8 @@
             refresh();
           }
           if (e.target.id === 'hm-new') {
-            const [hh, mm] = $('start').value.split(':').map(Number);
-            reset({ person: st.person, start: hh * 60 + mm });
+            const minute = (id) => ($(id).value ? $(id).valueAsNumber / 60000 : null);
+            reset(H.fresh(st.person, minute('start'), minute('wake'), $('prior').valueAsNumber));
           }
         } catch (err) {
           error(err);

@@ -182,6 +182,14 @@
         '수면 기록은 1~14일, 매일 0~12시간까지 지정할 수 있습니다.',
         'Use 1–14 nights and 0–12 hours per night.',
       ),
+      wakeTime: t(
+        '기상 후 경과 시간은 0~1439분의 정수로 입력하세요.',
+        'Time awake must be a whole number from 0 to 1439 minutes.',
+      ),
+      sleepOverlap: t(
+        '잠자는 시간에 식사·음료·운동·작업·배뇨 또는 다른 수면을 겹칠 수 없습니다.',
+        'Sleep cannot overlap another sleep, meal, drink, workout, work or void.',
+      ),
       sleepCount: t('전날 수면은 한 번만 지정할 수 있습니다.', 'Enter prior sleep once.'),
       overlap: t(
         '운동끼리 또는 같은 종류의 활동끼리는 시간을 겹칠 수 없습니다.',
@@ -266,6 +274,10 @@
       capacity: t(
         '요구 강도가 설정한 운동 능력보다 커 계산에 상한을 적용했습니다.',
         'Demand exceeded modeled exercise capacity and was capped.',
+      ),
+      timedSleep: t(
+        '잠자는 동안 수면 압력만 수면에 맞춰 계산합니다. 다른 수치는 휴식 상태를 가정합니다.',
+        'Only sleep pressure responds to scheduled sleep. Other signals assume rest.',
       ),
       sleep: t('수면 시간이 극단적이어서 추정 오차가 큽니다.', 'Unusual sleep duration increases uncertainty.'),
       glucose: t(
@@ -476,7 +488,7 @@
   function rangeInput(id, label, spec, v, units = spec.unit) {
     // Studio baselines and parsed amounts retain their original precision.
     // Slider steps are for adjustment, not validity constraints on the number box.
-    const step = ['age', 'duration', 'gi'].includes(id) ? '1' : 'any';
+    const step = ['age', 'duration', 'awake', 'gi'].includes(id) ? '1' : 'any';
     const attr = `min="${spec.min}" max="${spec.max}" value="${v}" aria-label="${label} (${units})"`;
     return `<div class="w-field-pair"><label for="w-val-${id}">${label}</label><div><input type="number" id="w-val-${id}" data-value="${id}" step="${step}" ${attr} required><span>${units}</span></div><input type="range" data-value="${id}" step="${spec.step || 1}" ${attr}></div>`;
   }
@@ -605,7 +617,8 @@
     return `<div class="w-fields">
       ${e.kind === 'sleep' ? '' : `<label class="w-row">${t('시작 시각', 'Start time')} <span id="w-next-day">${start + e.at >= 1440 ? t('다음 날', 'Next day') : ''}</span><input type="time" id="w-event-clock" value="${clock(start + e.at)}" required></label>`}
       ${e.kind === 'meal' && !e.drinkRate ? recipe(e, l) : ''}
-      ${rangeInput('amount', amountLabel, spec, Number(e.amount.toFixed(3)), eUnit(e.kind))}
+      ${e.kind === 'asleep' ? '<small>' + t('입력한 시간 동안 잠든 것으로 가정합니다. 수면 압력에 반영됩니다.', 'Assumes sleep throughout the interval and updates sleep pressure.') + '</small>' : rangeInput('amount', amountLabel, spec, Number(e.amount.toFixed(3)), eUnit(e.kind))}
+      ${e.kind === 'sleep' ? rangeInput('awake', t('시작 전 깨어 있던 시간', 'Awake before start'), { min: 0, max: 1439, step: 1 }, e.awake ?? 0, t('분', 'min')) : ''}
       ${e.kind === 'sleep' ? btn('sleep-log', t('지난 수면 기록', 'Past nights'), icon('sleep', 14) + t('여러 날 수면 편집', 'Edit more nights') + icon('more', 14), 'w-log-edit') : ''}
       ${'grade' in e ? rangeInput('grade', t('오르막 경사', 'Uphill grade'), D.grade, Number(e.grade.toFixed(2))) : ''}
       ${e.drinkRate ? rangeInput('duration', t('마시는 시간', 'Drinking time'), { min: 1, max: 120, step: 1 }, e.duration, t('분', 'min')) : e.kind === 'meal' ? rangeInput('duration', t('먹는 시간', 'Eating time'), { min: 0, max: 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분은 기본 식사 곡선을 사용합니다. 시간을 정하면 그동안 나누어 먹습니다.', 'Use 0 for the default meal curve. A specified time spreads intake evenly.')}</small>` : ['coffee', 'water'].includes(e.kind) ? rangeInput('duration', t('마시는 시간', 'Drinking time'), { min: 0, max: e.kind === 'water' ? D.maxDuration('water') : 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분이면 한 번에, 나머지는 일정한 속도로 마십니다.', 'Zero models one dose. Otherwise the drink is consumed evenly.')}</small>` : e.duration ? rangeInput('duration', t('지속 시간', 'Duration'), { min: 1, max: D.maxDuration(e.kind) }, e.duration, t('분', 'min')) : ''}
@@ -1660,7 +1673,8 @@
       } else if (togglingCadence) {
         if (input.checked) next.rpm = D.rpm.value;
         else delete next.rpm;
-      } else if (key === 'at') next.at = (Math.round(numeric / 60000) - st.start + 1440) % 1440;
+      } else if (key === 'awake' && numeric === 0) delete next.awake;
+      else if (key === 'at') next.at = (Math.round(numeric / 60000) - st.start + 1440) % 1440;
       else if (
         key === 'duration' &&
         numeric === 0 &&

@@ -167,7 +167,7 @@
      <p>${full ? t('현재 일정에 새 조건을 추가할 공간이 없습니다.', 'No room for a new event.') : t('기존 일정을 비교 기준으로 고정합니다. 실행 취소로 되돌릴 수 있습니다.', 'Pins the current scenario as the reference. Use Undo to restore it.')}</p>
      <div class="sl-call">${t('여러 날의 기록은 수면 압력에 반영됩니다. 심박수와 인슐린 민감도는 마지막 밤에만 연동한 가정입니다. 압력은 서파 전력이나 졸음의 확률이 아닙니다.', 'Earlier nights affect sleep pressure only. Pulse and insulin sensitivity are assumptions based on the last night. Pressure does not measure EEG power or drowsiness probability.')}</div>
      <details><summary>${t('계산 범위', 'Model scope')}</summary>
-     <p>${t('첫날 잠들 때 71%, 수면 중 4.2시간의 시정수로 0에 접근하고 깨어 있을 때 18.2시간의 시정수로 100%에 접근합니다. 낮잠·생체시계·야간 각성은 적용하지 않습니다.', 'Pressure starts at 71% at the first bedtime. It falls toward 0 with a 4.2 h time constant during sleep and rises toward 100% over a time constant of 18.2 h awake. No naps, circadian phase or night awakenings.')}</p>
+     <p>${t('첫날 잠들 때 71%, 수면 중 4.2시간의 시정수로 0에 접근하고 깨어 있을 때 18.2시간의 시정수로 100%에 접근합니다. 입력한 낮잠과 수면 시간은 반영됩니다. 생체시계나 밤중에 깨는 시각은 추정하지 않습니다.', 'Pressure starts at 71% at the first bedtime. It falls toward 0 with a 4.2 h time constant during sleep and rises toward 100% over a time constant of 18.2 h awake. Scheduled sleep includes naps. Circadian phase and night awakenings are not inferred.')}</p>
      <p>${t('8시간에서 한 시간 부족할 때마다 안정 심박수에 0.7 bpm을 더하고 인슐린 민감도를 3.5%씩 낮춥니다. 개인 보정식으로 검증되지 않았습니다.', 'Per hour below 8 h the model adds 0.7 bpm to resting heart rate and reduces insulin sensitivity by 3.5%. These are unvalidated scenario rules.')}</p></details>`;
   }
   const stops = [
@@ -537,6 +537,7 @@
       $('duration').value = hours;
       if (!full) {
         const changes = { amount: st.hours };
+        if (prior?.awake) changes.awake = prior.awake;
         if (st.nights.length > 1) changes.earlier = st.nights.slice(0, -1);
         st.events = D.check([D.makeEvent('sleep', 0, changes), ...st.other]);
         st.run = D.plan(body.person, st.events, body.result.current.n, body.start);

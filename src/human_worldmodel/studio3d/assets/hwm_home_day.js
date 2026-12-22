@@ -36,8 +36,17 @@
       start,
     );
   }
+  // The clock can start late in someone's waking day. Advance Process S
+  // only. No meals, activity or fluid exposure are invented for the gap.
+  function fresh(person, start, wake = null, hours = 8) {
+    check(Number.isInteger(start) && start >= 0 && start < 1440, 'time');
+    check(wake === null || (Number.isInteger(wake) && wake >= 0 && wake < 1440), 'wakeTime');
+    const awake = wake === null ? 0 : (start - wake + 1440) % 1440;
+    const events = awake || hours !== 8 ? [D.makeEvent('sleep', 0, { amount: hours, awake })] : [];
+    return { person, start, events };
+  }
   function initial({ person = {}, events = [], at = 0, start = 480 } = {}) {
-    // Keep food and water already in transit. Stop activities and exposures
+    // Keep food and water already in transit. Stop sleep, activities and exposures
     // at the doorway, discarding future plans. A fresh visit passes no events.
     const past = S.WorldSession.reset({ person, start, events, at, n: 1440 })
       .branch(at, { replace: true })
@@ -67,7 +76,12 @@
     const events = day.events.slice();
     if (action) append(events, action);
     // Temperature is an exposure during the time spent in the room.
-    if (temperature !== 22) append(events, D.makeEvent('heat', at, { amount: temperature, duration: minutes }));
+    if (temperature !== 22) {
+      // A long bedtime can cross the per-event climate limit.
+      const cap = D.maxDuration('heat');
+      for (let i = 0; i < minutes; i += cap)
+        append(events, D.makeEvent('heat', at + i, { amount: temperature, duration: Math.min(cap, minutes - i) }));
+    }
     check(events.length <= D.maxEvents, 'count');
     const log = [...day.log, { id, at, end, action, place, temperature }];
     return { ...day, events, at: end, log };
@@ -164,5 +178,17 @@
   function value(day, key, t = day.at) {
     return day.run.data[key][t];
   }
-  S.HomeDay = Object.freeze({ initial, climate, use, wait, walk, replay, until, value, speed, strideMinute });
+  S.HomeDay = Object.freeze({
+    fresh,
+    initial,
+    climate,
+    use,
+    wait,
+    walk,
+    replay,
+    until,
+    value,
+    speed,
+    strideMinute,
+  });
 })(globalThis);

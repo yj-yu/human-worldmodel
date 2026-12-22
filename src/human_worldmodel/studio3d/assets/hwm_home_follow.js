@@ -58,7 +58,7 @@
       subject = '';
     }
     function frame(aspect, s, dt = Infinity) {
-      const seat = s.action && S.HomeActor.seat(s.action.id);
+      const seat = s.action && S.HomeActor.seat(s.action.id, s.action.kind);
       const v = seat?.p || s.p;
       // At the wall-backed seats the open side faces the room. Pick
       // a fixed reverse angle so the backrest cannot mask the action.
@@ -67,7 +67,7 @@
         {
           table: [-2.08, 1.135, 0.275],
           bike: [-2.58, 1.58, 0.34],
-          bed: [0.24, 1.21, 0.29],
+          bed: s.action.kind === 'asleep' ? [-0.54, 1.064, 0.526] : [0.24, 1.21, 0.29],
           sofa: [1.25, 1.12, 0.265],
           desk: [1.13, 1.09, 0.31],
         }[s.action.id];

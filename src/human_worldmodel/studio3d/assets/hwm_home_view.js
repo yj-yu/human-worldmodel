@@ -14,6 +14,7 @@
     stress: 'hr',
     ergometer: 'hr',
     rest: 'glucose',
+    asleep: 'pressure',
     walk: 'hr',
     void: 'bladder',
   };
@@ -110,15 +111,20 @@
     const a = d.run.data[k].slice(Math.max(0, d.at - 60), d.at + 1);
     const lo = Math.min(...a),
       hi = Math.max(...a),
-      minSpan = k === 'hr' ? 5 : k === 'glucose' ? 8 : 20;
+      minSpan = k === 'pressure' ? 3 : k === 'hr' ? 5 : k === 'glucose' ? 8 : 20;
     const y = (v) => 13 - ((v - (hi + lo) / 2) * 21) / Math.max(minSpan, hi - lo);
     const line = Array.from(a, (v, i) => 'L' + (60 - a.length + 1 + i) + ' ' + y(v).toFixed(2)).join('');
     return `<svg class="hm-trace" viewBox="0 0 62 26" aria-hidden="true"><path d="M0 ${y(a[0])}${line}" stroke-width="1.55" stroke="currentColor" fill="none"/><circle cx="60" cy="${y(a.at(-1))}" r="2" fill="currentColor"/></svg>`;
   }
   function vitals(d, { t, name }) {
-    return keys
+    const sleep = (d.visit || d.log.at(-1))?.action?.kind === 'asleep';
+    const readings = sleep ? ['hr', 'glucose', 'pressure', 'bladder'] : keys;
+    return readings
       .map(
-        (k, i) => `<div data-signal="${k}">${icon(['pulse', 'glucose', 'stomach', 'void'][i], 17)}
+        (
+          k,
+          i,
+        ) => `<div data-signal="${k}">${icon(k === 'pressure' ? 'sleep' : ['pulse', 'glucose', 'stomach', 'void'][i], 17)}
  <span>${k === 'gut' ? t('위장 탄수화물', 'Gut carbs') : k === 'bladder' ? t('방광', 'Bladder') : name(k)}</span><b>${V.value(k, H.value(d, k))}</b><small>${V.unit(k)}</small>${spark(d, k)}</div>`,
       )
       .join('');
@@ -180,6 +186,12 @@
         field('amount', t('긴장 강도', 'Stress level'), 4, 1, 10, '/10') +
         minutes(30, 180) +
         `<p>${t('정신적 긴장의 가정값입니다.', 'Assumed mental stress.')}</p>`;
+    } else if (kind === 'asleep') {
+      label = t('잠자기', 'Sleep');
+      content =
+        minutes(30, S.Dynamics.maxDuration('asleep')) +
+        `<div class="hm-short">${[20, 90, 360, 480].map((n) => btn('min-' + n, n >= 360 ? n / 60 + t('시간', ' h') : n + t('분', ' min'))).join('')}</div>
+      <p>${t('지정한 시간 동안 잠든 것으로 가정해 수면 압력을 낮춥니다. 수면 단계는 추정하지 않으며 다른 수치는 휴식으로 계산합니다.', 'Assumes sleep for the full interval. Sleep pressure falls, other signals follow rest. No sleep stages are predicted.')}</p>`;
     } else if (kind === 'void') {
       label = t('소변 보기', 'Void');
       content =
@@ -239,6 +251,7 @@
       'breaths',
       'water',
       'caffeine',
+      'pressure',
       'steps',
     ];
     return `<div class="hm-stat">${t('이동 거리', 'Distance')} <b>${d.metres.toFixed(1)} m</b> · ${t('다음 보행 1분까지', 'Until next walking minute')} ${(H.strideMinute - d.pending).toFixed(1)} m</div>
@@ -249,6 +262,7 @@
      return `<div><span>${l.name(k)}</span><b>${after} <small>${V.unit(k)}</small></b><em>${delta}</em></div>`;
    })
    .join('')}</div>
+ ${d.events.some((e) => e.kind === 'asleep') ? '<p>' + t('잠자는 동안 수면 압력만 수면을 반영합니다. 다른 수치는 깨어 있는 휴식을 가정했습니다.', 'Scheduled sleep changes sleep pressure only. All other signals assume awake rest.') + '</p>' : ''}
  ${d.run.samples
    .slice()
    .reverse()
@@ -290,6 +304,7 @@
       [t('완료한 행동', 'Completed'), String(d.log.length)],
       [l.name('hr'), H.value(d, 'hr').toFixed(0) + ' bpm'],
       [l.name('glucose'), H.value(d, 'glucose').toFixed(1) + ' mg/dL'],
+      [l.name('pressure'), H.value(d, 'pressure').toFixed(1) + ' %'],
     ];
     return `<dl class="hm-load">${rows.map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>').join('')}</dl>
     ${changed ? '<p class="hm-spot">' + t('파일의 가상 신체 기준이 현재 전신과 다릅니다. 전신에 적용하기 전에는 집 안의 기준만 바뀝니다.', 'This simulated profile differs from the body view. It stays in the home until you apply it.') + '</p>' : ''}
@@ -298,6 +313,7 @@
     ${btn('back', t('취소', 'Cancel'), '', 'hm-secondary')}`;
   }
   function setup(d, st, lights) {
+    const previous = d.entry.events.find((e) => e.kind === 'sleep');
     const { l } = st,
       { t } = l;
     return `<form id="hm-settings">
@@ -317,9 +333,12 @@
  <hr>${files(t)}<hr><h4>${t('집 안 기록을 초기화하고 시작', 'Replace home history')}</h4>
  <form id="hm-new">
  <label>${t('시작 시각', 'Start time')}<input type="time" required id="hm-start" value="${V.clock(d.start)}"></label>
+ <label>${t('마지막으로 깬 시각', 'Last wake time')}<input type="time" id="hm-wake" value="${previous?.awake ? V.clock(d.start - previous.awake) : ''}"></label>
+ ${field('prior', t('전날 수면', 'Prior sleep'), previous?.amount ?? 8, 0, 12, t('시간', 'h'), 0.1)}
+ <p>${t('깬 시각을 비우면 시작할 때 일어납니다. 시작보다 늦은 시각은 전날로 봅니다. 깨어 있던 시간은 수면 압력에 반영됩니다.', 'Leave wake time blank to wake at the start. A later time means the previous day. Time awake sets initial sleep pressure.')}</p>
  <button type="submit" class="hm-secondary">${t('빈 일정으로 시작', 'Start a fresh day')}</button></form>
  ${action('continue', l.at(st.start, st.minute) + ' · ' + t('현재 몸에서 이어가기', 'From body cursor'), 'fork', 'hm-secondary')}
- <p>${t('전신 화면의 과거와 이미 시작한 섭취를 유지합니다. 진행 중인 운동과 환경 노출은 입장할 때 끝납니다.', 'Keep the body’s past and intake underway. Exercise and exposures end on entry. Future plans stay outside.')}</p>
+ <p>${t('전신 화면의 과거와 이미 시작한 섭취를 유지합니다. 진행 중인 수면, 운동과 환경 노출은 입장할 때 끝납니다.', 'Keep the body’s past and intake underway. Ongoing sleep, exercise and exposures end on entry. Future plans stay outside.')}</p>
  ${action('help', t('조작 방법', 'Controls'), 'info', 'hm-secondary')}`;
   }
   function help({ t }, fallback) {

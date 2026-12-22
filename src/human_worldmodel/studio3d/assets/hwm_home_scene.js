@@ -221,7 +221,7 @@
       if (preview) {
         scene.action = { ...preview.cfg, phase: preview.fraction };
         if (!plan && (!reduced || preview.review || preview.cfg.hold) && !player.follow) {
-          const pose = S.HomeActor.seat(scene.action.id);
+          const pose = S.HomeActor.seat(scene.action.id, scene.action.kind);
           if (pose) {
             const w = Math.min(1, Math.sin(Math.PI * preview.fraction) * 2.3);
             const s = preview.review || preview.cfg.hold ? 1 : w * w * (3 - 2 * w);
@@ -334,7 +334,13 @@
       neutral();
       const review = finish === null;
       const seconds =
-        cfg.kind === 'ergometer' ? 2.8 : cfg.kind === 'rest' ? 2 : 2.8 * Math.min(4, cfg.foods?.length || 1);
+        cfg.kind === 'asleep'
+          ? 4.6
+          : cfg.kind === 'ergometer'
+            ? 2.8
+            : cfg.kind === 'rest'
+              ? 2
+              : 2.8 * Math.min(4, cfg.foods?.length || 1);
       const { follow, heading } = player;
       preview = {
         cfg,
