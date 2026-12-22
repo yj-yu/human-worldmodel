@@ -67,6 +67,7 @@
     cycle: 'cycle',
     lift: 'strength',
     wash: 'other',
+    dishes: 'other',
     sleep: 'sleep',
     asleep: 'sleep',
   };

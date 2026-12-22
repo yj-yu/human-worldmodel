@@ -612,6 +612,9 @@
         a?.plate?.count,
         a?.served,
         scene.leftover?.key,
+        scene.dishes?.map((p) => [p.at, p.food, p.left]),
+        a?.plateFood,
+        a?.washingAt,
         scene.tray,
         scene.trayPlate?.count,
       ].join('|');
@@ -706,6 +709,9 @@
         scene.action?.hold,
         scene.action?.served,
         scene.leftover?.key,
+        scene.dishes?.map((p) => [p.at, p.food, p.left]),
+        scene.action?.plateFood,
+        scene.action?.washingAt,
         scene.action?.plate?.count,
         scene.trayPlate?.count,
         scene.tray,
@@ -762,7 +768,7 @@
             const V = S.HomeVisibility;
             if (!bodyBox || !V.outside(bodyBox, V.planes(lens.vp, frame))) actor.draw();
           } else if (plan || view.body) actor.draw();
-          else if (scene.action || scene.tray || scene.reach || scene.leftover) {
+          else if (scene.action || scene.tray || scene.reach || scene.leftover || scene.dishes?.length) {
             if (!props) {
               props = S.HomeActor.build({ ...scene, coarse: full.coarse });
               if (cycling) props.push(...S.HomeActor.crank(scene.action));
@@ -798,6 +804,8 @@
           gl.uniform1f(u.uSpan, glossReady ? glossy.size / pitch : 0);
         }
         if (u['uCapsule[0]']) gl.uniform4fv(u['uCapsule[0]'], occlusion);
+        if (u.uRinse)
+          gl.uniform1f(u.uRinse, scene.action?.kind === 'dishes' ? Math.min(1, scene.action.phase * 20) : 0);
         if (u['uDishes[0]']) gl.uniform4fv(u['uDishes[0]'], shades);
         gl.uniform3fv(u.uOrigin, origin);
         gl.uniform3fv(u.uGridScale, gridScale);

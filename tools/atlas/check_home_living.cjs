@@ -107,6 +107,13 @@ for (let i = 0; i < 120; i++) {
       );
       const { best } = choice;
       const metric = best.job.id;
+      for (const row of choice.rows) {
+        if (row.job.input.kind !== 'dishes') continue;
+        assert.equal(row.job.id, 'sink');
+        assert(plan.tidy && row.job.input.duration <= choice.now.dishes);
+        assert.equal(row.after.dishes, choice.now.dishes - row.job.input.duration);
+        if (row === best) stats.dishes = (stats.dishes || 0) + 1;
+      }
       stats.ids[metric] = (stats.ids[metric] || 0) + 1;
       if (metric === 'window') stats.windows++;
       if (metric === 'table') {
@@ -130,6 +137,7 @@ for (let i = 0; i < 120; i++) {
     stats.peak = Math.max(stats.peak, day.events.length);
     const back = A.load(A.dump({ day, player: { ...P.initial(), p: position }, lights: 'auto' })).day;
     assert.deepEqual(day.run.data, back.run.data);
+    assert.deepEqual(H.dishQueue(day), H.dishQueue(back));
     assert.deepEqual(L.state(day, plan), L.state(back, plan));
     assert.equal(day.at, plan.end);
     stats.episodes++;

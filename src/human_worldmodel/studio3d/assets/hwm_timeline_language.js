@@ -92,6 +92,7 @@
     ergometer: 'cycle',
     lift: 'strength',
     wash: 'other',
+    dishes: 'other',
     asleep: 'sleep',
     sleep: 'sleep',
   });

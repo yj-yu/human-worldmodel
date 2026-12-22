@@ -28,6 +28,8 @@
     if (day.at + goal.minutes > 1440) throw new RangeError('time');
     const food = options.food === undefined ? 'all' : options.food;
     if (!['all', 'leftovers', ...S.Foods.labels].includes(food)) throw new RangeError('food');
+    const tidy = options.tidy === undefined ? true : options.tidy;
+    if (typeof tidy !== 'boolean') throw new RangeError('homeGoal');
     const mode = options.mode === undefined ? 'off' : options.mode;
     const preference = options.preference === undefined ? 60 : options.preference;
     if (
@@ -40,6 +42,7 @@
     return {
       goal,
       food,
+      tidy,
       mode,
       preference,
       start: day.at,
@@ -68,6 +71,7 @@
       bladder: value('bladder'),
       roomCO2: value('roomCO2'),
       pressure: value('pressure'),
+      dishes: H.sinkLoad(day).minutes,
     };
   }
   // All losses are dimensionless. A small deadband discourages chasing
@@ -106,6 +110,12 @@
     // Limit repetitive actions even when the virtual goal is unreachable.
     if (!recent('water', 20) && !recent('coffee', 20)) {
       for (const amount of [125, 250]) add('sink', 'water', { amount, duration: 2 });
+    }
+    if (plan.tidy && now.dishes > 0) {
+      add('sink', 'dishes', {
+        amount: S.Dynamics.events.dishes.value,
+        duration: Math.min(now.dishes, remaining, S.Dynamics.maxDuration('dishes')),
+      });
     }
     const need = plan.goal.carbs - now.carbs;
     if (need >= 1) {
@@ -191,6 +201,9 @@
             : day.log.findLast((row) => row.id !== 'walk')?.action?.kind === 'void'
               ? 1.5
               : 0;
+        // Reward clearing existing plates. Do not penalize a meal
+        // for creating a plate that is not ready for washing yet.
+        cost.cleanup = plan.tidy ? Math.min(now.dishes, after.dishes) / 15 : 0;
         cost.opening = next.opening * 0.00065;
         cost.effort = metres * 0.009 + (kind === 'rest' ? 0 : 0.074);
         // This explicitly chosen game preference favours longer matches

@@ -18,6 +18,7 @@
     walk: 'hr',
     void: 'bladder',
     wash: 'energy',
+    dishes: 'energy',
   };
   const keys = ['hr', 'glucose', 'gut', 'bladder'];
   const place = (id, t) => t(...M.stations[id][2]);
@@ -194,14 +195,14 @@
   }
   function vitals(d, { t, name }) {
     const kind = (d.visit || d.log.at(-1))?.action?.kind;
-    const alternate = { asleep: 'pressure', ergometer: 'sweat', wash: 'energy' }[kind];
+    const alternate = { asleep: 'pressure', ergometer: 'sweat', wash: 'energy', dishes: 'energy' }[kind];
     const readings = alternate ? ['hr', 'glucose', alternate, 'bladder'] : keys;
     return readings
       .map(
         (
           k,
           i,
-        ) => `<div data-signal="${k}">${icon(k === 'energy' ? 'wash' : k === 'pressure' ? 'sleep' : k === 'sweat' ? 'water' : ['pulse', 'glucose', 'stomach', 'void'][i], 17)}
+        ) => `<div data-signal="${k}">${icon(k === 'energy' ? (kind === 'dishes' ? 'dishes' : 'wash') : k === 'pressure' ? 'sleep' : k === 'sweat' ? 'water' : ['pulse', 'glucose', 'stomach', 'void'][i], 17)}
  <span>${k === 'gut' ? t('위장 탄수화물', 'Gut carbs') : k === 'bladder' ? t('방광', 'Bladder') : name(k)}</span><b>${V.value(k, H.value(d, k), k === 'energy' ? 1 : undefined)}</b><small>${V.unit(k)}</small>${spark(d, k)}</div>`,
       )
       .join('');
@@ -264,6 +265,17 @@
       : t('일시 정지 상태로 시작', 'Start paused');
     return `<label class="hm-manual"><input type="checkbox" id="hm-manual"/>${label}</label>`;
   }
+  function sinkSummary(day, t, always = false) {
+    const { count, minutes } = H.sinkLoad(day);
+    if (!count && !always) return '';
+    const caption = count
+      ? t(
+          '다 먹은 접시 ' + count + '장 · 남은 설거지 ' + minutes + '분',
+          count + ' used ' + (count === 1 ? 'plate' : 'plates') + ' · ' + minutes + ' min left to wash',
+        )
+      : t('집에서 다 먹은 접시가 없습니다.', 'No finished plates from this visit.');
+    return `<p class="hm-dish-load" data-count="${count}" data-minutes="${minutes}">${icon('dishes', 17)} ${caption}</p>`;
+  }
   function form(id, mode, day, l, flat = false) {
     const { t } = l;
     const kind = mode || M.stations[id]?.[3][0] || 'rest';
@@ -298,7 +310,8 @@
           ? `<p>${t('물만 기록합니다. 담아둔 음식은 식사에서 확인하세요.', 'Records water only. Return to Meal to see the selected food.')}</p>`
           : '') +
         field('amount', t('물', 'Water'), 300, 10, 1500, 'mL') +
-        minutes(2, 240);
+        minutes(2, 240) +
+        (id === 'sink' ? sinkSummary(day, t) : '');
     } else if (kind === 'ergometer') {
       label = t('자전거 타기', 'Pedal');
       content =
@@ -317,6 +330,16 @@
         minutes(30, S.Dynamics.maxDuration('asleep')) +
         `<div class="hm-short">${[20, 90, 360, 480].map((n) => btn('min-' + n, n >= 360 ? n / 60 + t('시간', ' h') : n + t('분', ' min'))).join('')}</div>
       <p>${t('지정한 시간 동안 잠든 것으로 가정해 수면 압력을 낮춥니다. 수면 단계는 추정하지 않으며 다른 수치는 휴식으로 계산합니다.', 'Assumes sleep for the full interval. Sleep pressure falls, other signals follow rest. No sleep stages are predicted.')}</p>`;
+    } else if (kind === 'dishes') {
+      label = t('설거지하기', 'Wash dishes');
+      const cap = S.Dynamics.maxDuration(kind);
+      const work = H.sinkLoad(day).minutes;
+      content =
+        sinkSummary(day, t, true) +
+        minutes(Math.min(cap, work || S.Dynamics.events.dishes.duration), cap) +
+        `<div class="hm-short">${[3, 5, 10, 20].map((n) => btn('min-' + n, n + t('분', ' min'))).join('')}</div>
+       <p>${t('게임에서는 다 먹은 식탁 접시 한 장에 3분을 잡습니다. 더 긴 시간은 그 밖의 식기를 씻는 시간으로 계산합니다.', 'The game allows 3 min per finished table setting. Extra time covers other dishes.')}</p>
+       <p>${t('19~59세 성인이 서서 설거지할 때의 기준인 2.0 MET를 적용합니다. 수돗물은 마신 물로 기록하지 않습니다.', 'Standing dishwashing uses 2.0 MET for adults aged 19–59. Tap water does not count as intake.')}</p>`;
     } else if (kind === 'wash') {
       label = t('손 씻기', 'Wash hands');
       content =
@@ -347,7 +370,7 @@
       id === 'fridge' && kind === 'meal'
         ? `<div class="hm-serve-actions"><button type="submit" class="hm-secondary">${t('여기서 먹기', 'Eat here')}</button>
         ${btn('serve', t('식탁에서 먹기', 'Eat at table'), icon('meal', 16) + t('식탁에서 먹기', 'Eat at table'), 'hm-go', 'id="hm-serve" disabled')}</div>`
-        : `<button type="submit" class="hm-go">${icon(iconAt[id] || 'clock', 17)}${label}</button>`;
+        : `<button type="submit" class="hm-go">${icon(kind === 'dishes' ? 'dishes' : iconAt[id] || 'clock', 17)}${label}</button>`;
     return `${options.length > 1 ? ' <div class="hm-short">' + options.map((k) => btn('mode-' + k, k === 'meal' ? t('식사', 'Meal') : k === 'rest' ? t('휴식', 'Rest') : l.eventName(k), '', '', `aria-pressed="${k === kind}"`)).join('') + '</div>' : ''}
  ${id === 'wait' ? action('watch', t('몸과 집의 상태로 시간 정하기', 'Wait for a body or room signal'), 'pulse', 'hm-secondary hm-watch') : ''}
  ${id === 'wait' ? action('live', t('스스로 생활 · 게임 목표 설정', 'Autoplay · game targets'), 'flag', 'hm-secondary hm-live') : ''}
@@ -436,6 +459,7 @@
     ];
     return `<div class="hm-stat">${t('이동 거리', 'Distance')} <b>${d.metres.toFixed(1)} m</b> · ${t('다음 보행 1분까지', 'Until next walking minute')} ${(H.strideMinute - d.pending).toFixed(1)} m</div>
  ${leftovers(d, l)}
+ ${sinkSummary(d, t)}
  <h4>${l.at(d.start, a)} → ${l.at(d.start, d.at)}</h4>
  <div class="hm-values">${readings
    .map((k) => {

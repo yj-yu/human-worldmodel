@@ -457,6 +457,8 @@
       }
       if (preview) {
         scene.action = { ...preview.cfg, phase: chair.phase(preview.cfg.facing, preview.fraction) };
+        if (scene.action.washing)
+          Object.assign(scene.action, S.HomeDishes.sample(scene.action.washing, preview.fraction));
         if (!scene.orbit && !plan && (!reduced || preview.review || preview.cfg.hold) && !player.follow) {
           const pose = S.HomeActor.seat(scene.action.id, scene.action.kind);
           if (scene.action.id === 'sofa') {
@@ -476,7 +478,12 @@
             const angle = pose.yaw - scene.yaw;
             scene.yaw += s * Math.atan2(Math.sin(angle), Math.cos(angle));
             scene.pitch += s * (pose.pitch - scene.pitch);
-            if (scene.action.id === 'sink') scene.pitch += 0.305 * S.HomeKitchen.describe(scene.action).reach;
+            if (scene.action.id === 'sink' && scene.action.kind === 'water')
+              scene.pitch += 0.305 * S.HomeKitchen.describe(scene.action).reach;
+            if (scene.action.kind === 'dishes') {
+              scene.pitch = h <= 620 ? -1.229 : -1.146;
+              scene.zoom = zoom * (w / h > 1 ? 1.24 : 1.044);
+            }
             if (scene.action.id === 'table' && scene.action.plate?.bites) {
               // Frame the entire plate above the seek controls, including
               // during a partial replay and on short touch screens.
@@ -537,9 +544,11 @@
             ? 0
             : filling
               ? S.HomeKitchen.describe(scene.action).tap
-              : scene.action?.kind === 'wash'
-                ? S.HomeWash.wet(scene.action.phase)
-                : 0;
+              : scene.action?.kind === 'dishes'
+                ? S.HomeDishes.wet(scene.action.phase)
+                : scene.action?.kind === 'wash'
+                  ? S.HomeWash.wet(scene.action.phase)
+                  : 0;
         callbacks.sound.listen({
           p: scene.p,
           yaw,
@@ -547,7 +556,7 @@
           air: scene.air,
           opening: scene.opening,
           tap,
-          source: filling ? S.HomeCup.sink.spout : undefined,
+          source: filling || scene.action?.kind === 'dishes' ? S.HomeCup.sink.spout : undefined,
         });
       }
       if (moving || onMove() || preview || view.settling) clearHint();
@@ -731,17 +740,19 @@
         ? S.HomeServing.seconds(cfg.plate)
         : seated
           ? seated.seconds
-          : cfg.kind === 'wash'
-            ? S.HomeWash.seconds
-            : cfg.kind === 'water'
-              ? (cfg.id === 'sink' ? 4.6 : 3.05) * S.HomeCup.cycles(cfg)
-              : cfg.kind === 'asleep'
-                ? 4.6
-                : cfg.kind === 'ergometer'
-                  ? 2.8
-                  : cfg.kind === 'rest'
-                    ? 2
-                    : 2.8 * Math.min(4, cfg.foods?.length || 1);
+          : cfg.washing
+            ? cfg.washing.seconds
+            : cfg.kind === 'wash'
+              ? S.HomeWash.seconds
+              : cfg.kind === 'water'
+                ? (cfg.id === 'sink' ? 4.6 : 3.05) * S.HomeCup.cycles(cfg)
+                : cfg.kind === 'asleep'
+                  ? 4.6
+                  : cfg.kind === 'ergometer'
+                    ? 2.8
+                    : cfg.kind === 'rest'
+                      ? 2
+                      : 2.8 * Math.min(4, cfg.foods?.length || 1);
       const { follow, heading } = player;
       const timeline = cfg.plate
         ? S.HomeServing.timeline(cfg.plate)

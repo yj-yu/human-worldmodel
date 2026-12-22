@@ -409,7 +409,7 @@
   // The first-person camera sees the underside of the wrist when it dips
   // towards the plate. Fold the cuff back inside itself and close it over
   // a skin cap. Only the offscreen continuation stretches with the reach.
-  function forearm(m, wrist, elbow) {
+  function forearm(m, wrist, elbow, cuffOnly = false) {
     const { Mat, sub } = S.HomeMesh;
     const [x, y, z] = sub(elbow, wrist);
     const len = Math.hypot(x, y, z);
@@ -417,7 +417,7 @@
       ...wrist,
       Math.atan2(x, z),
       () => {
-        stamp(m, 'cuff', (g) => {
+        stamp(m, cuffOnly ? 'hem' : 'cuff', (g) => {
           g.ball(0, 0, 0, 0.031, 0.029, 0.021, skin, Mat.skin, 18);
           // Millimetres from the wrist, radius. The rolled edges sit proud
           // of the close ribbing and cast a fine shadow under each fold.
@@ -466,6 +466,7 @@
             true,
           );
           g.patches.at(-1).ribbed = true;
+          if (cuffOnly) return;
           // Short diagonal folds widen where the cloth gathers above the hem.
           const gathers = [
             [51, 41, 0],
@@ -513,7 +514,8 @@
             true,
           );
         });
-        if (len > 0.229) m.rod([0, 0, 0.228], [0, 0, len], 0.064, 0x327272, Mat.linen, 20, 0.071);
+        if (!cuffOnly && len > 0.229)
+          m.rod([0, 0, 0.228], [0, 0, len], 0.064, 0x327272, Mat.linen, 20, 0.071);
       },
       0,
       -Math.atan2(y, Math.hypot(x, z)),

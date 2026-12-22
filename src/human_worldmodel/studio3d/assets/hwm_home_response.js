@@ -68,7 +68,8 @@
   }
   // The observation window is the activity itself, [start, end).
   // Arrival can change both the body's history and the original plate key.
-  const canStop = (e) => e?.duration > 1 && ['meal', 'water', 'coffee', 'ergometer', 'stress'].includes(e.kind);
+  const canStop = (e) =>
+    e?.duration > 1 && ['meal', 'water', 'coffee', 'ergometer', 'stress', 'dishes'].includes(e.kind);
   function active(day, job) {
     const { input } = job;
     check(canStop(input), 'homeStop');
@@ -123,9 +124,14 @@
   function stopPlan(day, job) {
     const context = during(day, [job]);
     const { cursor, future, until } = context.main;
-    const primary = { meal: 'gut', water: 'bladder', coffee: 'caffeine', ergometer: 'hr', stress: 'hr' }[
-      job.input.kind
-    ];
+    const primary = {
+      meal: 'gut',
+      water: 'bladder',
+      coffee: 'caffeine',
+      ergometer: 'hr',
+      stress: 'hr',
+      dishes: 'hr',
+    }[job.input.kind];
     const middle = cursor.at + Math.ceil((until - cursor.at) / 2);
     // Seed the editor with an attainable example from this person's
     // preview. The monitor subsequently sees only the selected threshold.
@@ -196,6 +202,11 @@
   // Bind an explicit interruption to the last action, never to an
   // earlier dose or to an upcoming activity in the response.
   function stopRequest(text, job) {
+    if (job?.input.kind === 'dishes') {
+      text = text
+        .replace(/^(?:설거지(?:를)?\s*)?(?:그만하고|그만해|중단하고|중단|멈추고|멈춰)(?=$|[ ,.!?])/u, '멈춰')
+        .replace(/^stop\s+(?:washing|doing)\s+(?:the\s+)?(?:dishes|plates)\b/iu, 'stop');
+    }
     const any = /^(?:멈춰|멈추고|중단하고|멈추기|중단|stop(?=\s+(?:and|then)\b|[.!?, ]*$))(?=$|[\s,.!?])/iu;
     const bare = any.test(text);
     const command = bare

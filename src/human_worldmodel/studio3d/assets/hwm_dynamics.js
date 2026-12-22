@@ -118,6 +118,8 @@
     // 2024 Adult Compendium 13040, a grouped 19–59 y grooming estimate.
     // Route through the existing demand model, with no intake or new steps.
     wash: { ...range(2, 2, 2, 'MET'), duration: 1, exercise: true },
+    // Adult Compendium 05041. Water at the tap is not ingested.
+    dishes: { ...range(2, 2, 2, 'MET'), duration: 5, exercise: true },
     water: range(10, 1500, 300, 'mL'),
     coffee: range(1, 300, 100, 'mg'),
     sleep: range(0, 12, 8, 'h', 0.1),
@@ -160,15 +162,17 @@
   const metricNames = Object.keys(metrics);
   const maxEvents = 16;
   const maxDuration = (kind) =>
-    kind === 'wash'
-      ? 5
-      : kind === 'asleep'
-        ? 720
-        : kind === 'heat' || kind === 'stress' || kind === 'wind'
-          ? 480
-          : kind === 'water'
-            ? 240
-            : 180;
+    kind === 'dishes'
+      ? 30
+      : kind === 'wash'
+        ? 5
+        : kind === 'asleep'
+          ? 720
+          : kind === 'heat' || kind === 'stress' || kind === 'wind'
+            ? 480
+            : kind === 'water'
+              ? 240
+              : 180;
   function fromPayload(payload) {
     const p = payload?.world_state?.scales?.physiology;
     const fields = {
@@ -571,7 +575,7 @@
     const speed = (amount * 1000) / 60;
     if (kind === 'walk') return 3.5 + (0.1 + (1.8 * grade) / 100) * speed;
     if (kind === 'run') return 3.5 + (0.2 + (0.9 * grade) / 100) * speed;
-    if (kind === 'lift' || kind === 'wash') return 3.5 * amount;
+    if (events[kind]?.unit === 'MET') return 3.5 * amount;
     if (kind === 'cycle') {
       const anchors = [
         [8, 3.5],
@@ -1368,9 +1372,9 @@
         secretion = end;
       } else {
         // The sport term mirrors plugins/respiratory_renal.py. Its 0.4 L/h
-        // floor is inappropriate for brief grooming. Keep the environmental
+        // floor is inappropriate for light sink tasks. Keep the environmental
         // response here and the full heat budget in thermal mode.
-        const sport = effort && effort.kind !== 'wash' ? 0.4 + 0.9 * effort.intensity : 0;
+        const sport = effort && !['wash', 'dishes'].includes(effort.kind) ? 0.4 + 0.9 * effort.intensity : 0;
         sweating += (1000 / 60) * (v.sweat ?? 1) * (sport + warmth * (0.24 + 0.42 * target));
       }
       const drive =

@@ -186,3 +186,67 @@ for (const coarse of [false, true]) {
     2,
   );
 }
+
+// Both grips are fixed in object space. Also check the moving right
+// arm against the rim and the opposite hand on the way in and out.
+for (const module of ['walkway_motion', 'home_gait', 'home_dishes', 'home_actor'])
+  require('../src/human_worldmodel/studio3d/assets/hwm_' + module + '.js');
+const {
+  HomeDishes: washing,
+  HomeActor: actor,
+  HomeCup: { sink },
+} = globalThis.HWMStudio;
+const setup = (phase, coarse) =>
+  actor.build({
+    p: sink.feet,
+    heading: -Math.PI / 2,
+    plan: false,
+    action: { id: 'sink', kind: 'dishes', phase },
+    coarse,
+  });
+function splitHands(phase, coarse) {
+  const list = setup(phase, coarse);
+  const start = list.findIndex((v) => v.m === G.Mat.ceramic),
+    left = list.findIndex((v, i) => i > start && v.m === G.Mat.skin);
+  const sponge = list.findIndex((v, i) => i > left && v.m === G.Mat.linen);
+  const right = list.findIndex((v, i) => i > sponge && v.m === G.Mat.skin);
+  const hand = (i) => list.slice(i, i + 16);
+  return {
+    plate: list.slice(start, left),
+    left: hand(left),
+    sponge: list.slice(sponge, sponge + 12),
+    right: hand(right),
+    cuffs: list.slice(0, start),
+  };
+}
+function clear(parts, obstacles, label) {
+  const tree = bounds(triangles(obstacles));
+  for (const f of triangles(parts))
+    contacts(f, tree, (a, b) => assert.fail(label + ' overlap at patches ' + a.p + ' and ' + b.p));
+}
+for (const coarse of [false, true]) {
+  const hold = splitHands(0.4, coarse);
+  check('plate', hold.left, hold.plate);
+  check('sponge', hold.right, hold.sponge);
+  for (const t of [
+    0, 0.12, 0.18, 0.2, 0.211, 0.23, 0.29, 0.34, 0.41, 0.45, 0.52, 0.571, 0.62, 0.652, 0.68, 0.708, 0.798,
+    0.92, 1,
+  ]) {
+    const { left, plate, sponge, right, cuffs } = splitHands(t, coarse);
+    clear([...cuffs, ...right, ...sponge], plate, 'rim at ' + t);
+    clear([...right, ...sponge], left, 'support hand at ' + t);
+  }
+}
+for (let i = 0; i <= 1000; i++) {
+  const q = washing.pose(i / 1000);
+  for (const h of q.hands) {
+    const reach = Math.hypot(...G.sub(h.shoulder, h.wrist));
+    assert(reach < 0.28 + 0.261 && reach > 0.28 - 0.261, 'arm length');
+  }
+  if (q.water > 0) {
+    assert(Math.hypot(...G.sub(q.hit, q.center)) < 0.0915, 'jet misses flat part');
+    const [a, b, c] = q.hit,
+      [x, y, z] = sink.spout;
+    assert(b < y && Math.abs(sink.feet[1] - a - z) < 1e-7 && Math.abs(sink.feet[0] + c - x) < 1e-7);
+  }
+}

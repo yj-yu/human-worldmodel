@@ -138,6 +138,46 @@
     }
     return [...plates.values()];
   }
+  // One used plate per finished meal at the table. A resumed
+  // serving keeps its original identity. Three minutes per plate
+  // is a game setting, independent of the metabolic demand.
+  const minutesPerPlate = 3;
+  function dishQueue(day, throughMinute = day.at) {
+    const eaten = new Map(),
+      queue = [];
+    for (const row of day.log) {
+      if (row.at >= throughMinute) break;
+      const dt = Math.min(row.end, throughMinute) - row.at;
+      if (row.action?.kind === 'dishes') {
+        // Clear the oldest plate first. Excess work cannot pay for a
+        // meal that has not happened yet.
+        let remaining = dt;
+        while (remaining > 0 && queue.length) {
+          const plate = queue[0];
+          const done = Math.min(remaining, plate.left);
+          plate.left -= done;
+          remaining -= done;
+          if (!plate.left) queue.shift();
+        }
+        continue;
+      }
+      if (row.id !== 'table' || row.action?.kind !== 'meal' || row.end > throughMinute) continue;
+      const key = row.resumeAt ?? row.at;
+      const done = dt + (eaten.get(key) ?? 0);
+      eaten.set(key, done);
+      const original = D.offered(row.action);
+      if (done !== (original.duration ?? 1)) continue;
+      // Do not turn a glass into a plate. Generic meals still use a place setting.
+      const solid = original.items?.find((item) => !['milk', 'juice', 'cola'].includes(item.id));
+      if (!original.items?.length || solid)
+        queue.push({ at: key, food: solid?.id ?? 'mixed', left: minutesPerPlate });
+    }
+    return queue;
+  }
+  function sinkLoad(day, throughMinute = day.at) {
+    const queue = dishQueue(day, throughMinute);
+    return { count: queue.length, minutes: queue.reduce((n, p) => n + p.left, 0) };
+  }
   // Match the solver's rows in event order, which may differ from clock
   // order on entry. Only checked diary links combine separate intakes.
   function mealGroups(day, throughMinute = day.at) {
@@ -347,6 +387,9 @@
     replay,
     through,
     leftovers,
+    sinkLoad,
+    dishQueue,
+    minutesPerPlate,
     mealGroups,
     resume,
     until,

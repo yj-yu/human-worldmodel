@@ -2502,6 +2502,144 @@ def test_home_command_advances_awake_time_in_old_climate_and_preserves_the_day()
     )
 
 
+def test_home_dishwashing_spends_only_finished_table_plates_without_pre_washing():
+    run(
+        LIVING
+        + """
+    const start=H.initial();
+    const eat=(d,v)=>place(d,'table',v);
+    const clean=(d,duration)=>place(d,'sink',{kind:'dishes',duration});
+    const meal={kind:'meal',...F.meal([F.entry('pie',1)],10)};
+    const full=eat(start,meal);
+    const cut=H.until(start,full.log[0],4);
+    assert.deepEqual(H.sinkLoad(cut),{count:0,minutes:0});
+    const firstWash=clean(cut,8);
+    const second=eat(firstWash,meal);
+    assert.deepEqual(H.sinkLoad(second),{count:1,minutes:3});
+    const almost=eat(second,H.resume(second,0,3));
+    assert.deepEqual(H.sinkLoad(almost),H.sinkLoad(second));
+    const done=eat(almost,H.resume(almost,0));
+    assert.deepEqual(H.sinkLoad(done),{count:2,minutes:6});
+    assert.deepEqual(H.leftovers(done),[]);
+    require('./hwm_home_mesh');
+    require('./hwm_home_cup');
+    require('./hwm_home_avatar');
+    require('./hwm_home_dishes');
+    const W=HWMStudio.HomeDishes;
+    assert.equal(H.sinkLoad(eat(start,{kind:'meal',...F.meal([F.entry('milk',1)])})).count,0);
+    const queue=H.dishQueue(done);
+    assert.deepEqual(queue.map(r=>r.at),[12,0]);
+    const one=W.schedule(queue,1);
+    const resume=W.schedule(H.dishQueue(clean(done,1)),7);
+    assert.deepEqual(W.sample(one,1),W.sample(resume,0));
+    assert.equal(W.sample(resume,0).phase,1/3);
+    assert.equal(W.sample(resume,2/7).washingAt,0);
+    assert.equal(W.sample(resume,3/7).phase,1/3);
+    assert.equal(W.sample(resume,5/7).washingAt,null);
+    assert.equal(W.sample(resume,1).phase,1);
+    const washed=clean(done,8);
+    assert.deepEqual(H.sinkLoad(washed),{count:0,minutes:0});
+    for(let i=1;i<8;i++){
+      const partial=H.until(done,washed.log.at(-1),i);
+      const left=Math.max(0,6-i);
+      assert.deepEqual(H.sinkLoad(partial),{count:Math.ceil(left/3),minutes:left});
+      assert.deepEqual(H.sinkLoad(washed,done.at+i),H.sinkLoad(partial));
+      const saved=A.dump({day:partial,player:P.initial(),lights:'auto'});
+      const back=A.load(saved).day;
+      assert.deepEqual(H.sinkLoad(back),H.sinkLoad(partial));
+      assert.deepEqual(back.run.data,partial.run.data);
+    }
+    assert.deepEqual(H.sinkLoad(washed,cut.at),H.sinkLoad(cut));
+    assert.deepEqual(H.sinkLoad(H.through(washed,washed.log.length-2)),H.sinkLoad(done));
+    assert.equal(H.sinkLoad(place(start,'fridge',meal)).count,0);
+    assert.equal(H.sinkLoad(place(done,'basin',{kind:'wash'})).count,2);
+    assert.equal(H.sinkLoad(H.initial({at:10,events:full.events})).count,0);
+    assert.equal(HWMStudio.HomeRhythm.forecast(washed,'weekend').current,'household');
+    const options={...quiet,pressure:90,bladder:500,retained:Math.round(H.value(done,'retained'))};
+    const c=first(done,options);
+    assert.equal(c.best.job.input.kind,'dishes');
+    assert.equal(c.best.job.input.duration,6);
+    assert.equal(c.reason,'cleanup');
+    assert.equal(c.now.dishes,6);
+    assert.equal(c.best.after.dishes,0);
+    assert.equal(c.base.after.dishes,6);
+    for(const s of [first(washed,options),first(cut,options),first(done,{...options,tidy:false})])
+      assert(!s.rows.some(r=>r.job.input.kind==='dishes'));
+    assert.throws(()=>first(done,{tidy:1}),/homeGoal/);
+    """
+    )
+
+
+def test_home_dishwashing_uses_standing_met_and_does_not_add_drinking_or_steps():
+    run(
+        COMPARE
+        + """
+    const day=H.initial({person:{mass:70}});
+    const dishes={id:'sink',input:{kind:'dishes',duration:10,amount:2}};
+    const restDay=H.wait(day,10),active=use(day,dishes);
+    assert.equal(D.demand(dishes.input,70),7);
+    assert.equal(H.value(active,'steps'),0);
+    assert.equal(H.value(active,'retained'),0);
+    assert.equal(H.value(active,'water'),H.value(restDay,'water'));
+    assert(H.value(active,'energy')>10&&H.value(active,'energy')<12);
+    assert(H.value(active,'oxygen')>6.9&&H.value(active,'oxygen')<=7);
+    assert(H.value(active,'roomCO2')>H.value(restDay,'roomCO2'));
+    assert(H.value(active,'hr')>H.value(restDay,'hr'));
+    const both=C.compare(day,[dishes,rest(4)]);
+    assert.equal(both.sensor.reason,'kind');
+    const pair=C.series(both,'energy')[10];
+    assert.equal(pair.a,H.value(active,'energy'));
+    assert.equal(pair.b,0);
+    for(const thermal of [false,true]) {
+      const cool=H.sweatModel(day,thermal);
+      const hot=H.climate(cool,32,65,1);
+      const warm=use(hot,dishes);
+      assert(H.value(warm,'sweat')>0);
+      assert.equal(H.value(warm,'retained'),-H.value(warm,'sweat'));
+    }
+    const partial=H.until(day,active.log[0],4);
+    assert.deepEqual(H.initial({at:4,events:active.events}).events,partial.events);
+    for(const key of ['steps','hr','energy','oxygen','glucose','bladder','roomCO2'])
+      assert.equal(H.value(partial,key),H.value(active,key,4));
+    for(const duration of [0,1.5,31])assert.throws(()=>place(day,'sink',{kind:'dishes',duration}));
+    assert.throws(()=>place(day,'sink',{kind:'dishes',amount:4}));
+    assert.throws(()=>place(day,'basin',{kind:'dishes'}),/location/);
+    assert.throws(()=>D.check([...active.events,D.makeEvent('walk',2)]));
+    assert.throws(()=>D.check([...active.events,D.makeEvent('asleep',1)]));
+    """
+    )
+
+
+def test_home_dishwashing_prompts_keep_meals_grooming_and_rest_distinct():
+    run(
+        HOME_COMMANDS
+        + """
+    (async()=>{
+      const before=A.dump(record);
+      const expected={id:'sink',input:{kind:'dishes',amount:2,duration:10}};
+      for(const s of ['싱크대에서 10분 설거지','그릇을 10분 동안 씻기',
+          '부엌에 가서 설거지 10분 해 줘','Wash the dishes for ten minutes at the kitchen sink',
+          'do dishes 10 min'])assert.deepEqual((await read(s)).jobs,[expected]);
+      const route=(await read('초코파이 한 상자 먹고 주방에서 5분 설거지하고 한 시간 뒤 소변')).jobs;
+      assert.deepEqual(route.map(j=>j.input.kind),['meal','dishes','rest','void']);
+      assert.deepEqual(route.map(j=>j.input.duration),[20,5,60,undefined]);
+      const en=(await read('Wash hands then do the dishes for 4 minutes then sleep')).jobs;
+      assert.deepEqual(en.map(j=>j.id),['basin','sink','bed']);
+      const stop=await read('Wash dishes for ten minutes, when heart rate exceeds 75 then stop washing dishes and rest for five minutes');
+      assert.equal(stop.condition.context.during,true);
+      assert.equal(stop.jobs[0].input.duration,10);
+      assert.equal(stop.jobs[0].stopAt.metric,'hr');
+      assert.equal(stop.jobs[1].input.duration,5);
+      const ko=(await read('설거지 후 10분 쉬기')).jobs;
+      assert.deepEqual(ko.map(j=>j.input.duration),[5,10]);
+      for(const s of ['5분 설거지 10분','설거지 0분','설거지 30초','31분 설거지','wash dishes for 2.5 minutes','do dishes for an hour'])
+        await assert.rejects(read(s),/dishTime/);
+      assert.equal(A.dump(record),before);
+    })().catch(e=>{console.error(e);process.exitCode=1});
+    """
+    )
+
+
 def test_home_hand_washing_separates_demand_from_drinking_and_movement():
     run(
         COMPARE

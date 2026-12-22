@@ -14,6 +14,7 @@
     coffee: 'caffeine',
     asleep: 'pressure',
     wash: 'energy',
+    dishes: 'energy',
     stress: 'hr',
     void: 'bladder',
   };
@@ -314,7 +315,8 @@
     const { t } = l;
     const box = document.createElement('details');
     box.id = 'hm-compare';
-    const event = (i) => (queue[i].input.kind === 'meal' ? t('식사', 'Meal') : l.eventName(queue[i].input.kind));
+    const event = (i) =>
+      queue[i].input.kind === 'meal' ? t('식사', 'Meal') : l.eventName(queue[i].input.kind);
     const item = (i) => l.at(day.start, queue[i].at) + ' · ' + event(i);
     const menu =
       choices.length === 1
@@ -425,7 +427,7 @@
       const delay =
         result.kind === 'void'
           ? 0
-          : result.kind === 'wash'
+          : ['wash', 'dishes'].includes(result.kind)
             ? item.minutes
             : result.kind === 'meal'
               ? item.minutes + 60

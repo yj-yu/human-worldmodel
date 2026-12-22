@@ -125,10 +125,12 @@
           ? t('탄수화물 ', 'Carbs ')
           : t('섭취 ', 'Taken ');
     const pending = d.table && d.mass ? t('식탁에 ', 'On table ') : t('미섭취 ', 'Not taken ');
+    const load = before[chosen].input.kind === 'dishes' ? H.sinkLoad(context.main.cursor) : null;
     const ratio = elapsed / T.duration(before[chosen]);
     return `<div class="hm-trigger-state" data-reached="true" id="hm-cut" data-minutes="${elapsed}">
       <b>${elapsed}${t('분 뒤 중단', ' min to stop')}${next}</b>
       <span class="hm-cut-progress"><i style="width:${100 * ratio}%"></i></span>
+      ${load?.count ? `<div>${t('남은 설거지', 'Washing left')} ${load.minutes} → ${Math.max(0, load.minutes - elapsed)}${t('분', ' min')}</div>` : ''}
       ${d.kind ? `<div>${kept}${n(d.used)} ${d.unit} · ${pending}${n(d.left)} ${d.unit}</div>` : ''}
       ${d.mass ? `<small>${t('섭취 탄수화물 ', 'Carbs taken ')}${n(d.carbs)} g${d.sugars == null ? '' : ' · ' + t('당류 ', 'Sugars ') + n(d.sugars) + ' g'}</small>` : ''}
     </div>`;

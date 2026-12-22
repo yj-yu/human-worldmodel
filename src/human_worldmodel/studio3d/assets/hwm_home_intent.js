@@ -15,6 +15,7 @@
     rest: 'sofa',
     asleep: 'bed',
     wash: 'basin',
+    dishes: 'sink',
   };
   const error = (reason) => {
     throw new RangeError(reason);
@@ -111,6 +112,39 @@
     if (!Number.isInteger(duration) || duration < 1 || duration > S.Dynamics.maxDuration('wash'))
       error('washTime');
     return { id: 'basin', input: { kind: 'wash', amount: spec.value, duration } };
+  }
+  // Kitchen dishes and grooming share a metabolic unit, not a place.
+  // Keep both ends anchored. A misplaced duration must not silently
+  // turn into a five-minute task or be assigned to a neighbouring job.
+  function dishes(raw) {
+    const s = S.ScenarioPrompt.normalize(raw)
+      .replace(/[.! ]+$/u, '')
+      .replace(/^(?:먼저|다시)?\s*(?:(?:주방|부엌|싱크대)(?:에서|(?:(?:으)?로|에)?\s*가서))?\s*/u, '')
+      .replace(/\s+(?:in|at)\s+(?:the\s+)?(?:kitchen(?:\s+sink)?|sink)$/u, '');
+    if (
+      !/설거지|(?:그릇|접시)[^,]*씻|\b(?:wash(?:ing)?|do(?:ing)?)\s+(?:the\s+)?(?:dishes|plates)\b|\bdishwashing\b/u.test(
+        s,
+      )
+    )
+      return null;
+    const ko = s.replace(
+      /(?:그릇|접시)(?:을|를)?\s*((?:\d+(?:\.\d+)?\s*분(?:간|\s*동안)?)?)\s*씻(고|기|자|어(?:\s*줘)?|는다|다)$/u,
+      (_, span, verb) => '설거지 ' + span + (verb === '고' ? '하고' : '하기'),
+    );
+    const match =
+      /^(?:(\d+(?:\.\d+)?)\s*분(?:간|\s*동안)?\s*)?설거지(?:를)?\s*(?:(\d+(?:\.\d+)?)\s*분(?:간|\s*동안)?\s*)?(?:하기|하자|하고|할래|하다가|하다|한다|해(?:\s*줘)?)?$/u.exec(
+        ko,
+      );
+    const en =
+      /^(?:(?:wash(?:ing)?|do(?:ing)?)\s+(?:the\s+)?(?:dishes|plates)|dishwashing)(?:\s+(?:for\s+)?(\d+(?:\.\d+)?)\s*(?:minutes?|mins?))?$/u.exec(
+        s,
+      );
+    const spec = S.Dynamics.events.dishes;
+    if (!(match || en) || (match?.[1] && match[2])) error('dishTime');
+    const duration = Number(match?.[1] ?? match?.[2] ?? en?.[1] ?? spec.duration);
+    if (!Number.isInteger(duration) || duration < 1 || duration > S.Dynamics.maxDuration('dishes'))
+      error('dishTime');
+    return { id: 'sink', input: { kind: 'dishes', amount: spec.value, duration } };
   }
   function rest(raw) {
     const text = S.ScenarioPrompt.normalize(raw)
@@ -303,12 +337,14 @@
       )
       .replace(/(?:앉아\s*있다가|앉아\s*있다|쉬고)\s*(?:다시\s*)?일어나(?:서|고|기)?\s*/gu, '쉬고 ')
       .replace(/열어\s*(?:두고|놓고)\s*/gu, '열고 ')
+      .replace(/(설거지(?:를)?\s*(?:\d+\s*분(?:간|\s*동안)?)?\s*)하고\s*나서\s*/gu, '$1하고 ')
+      .replace(/(설거지(?:를)?\s*)(?:한\s*)?(?:후|뒤)(?:에)?\s*/gu, '$1하고 ')
       .replace(/자고\s*(?:일어나서|나서)\s*/gu, '자고 ')
       .replace(/씻(?:고\s*나서|은\s*(?:후|뒤)(?:에)?)\s*/gu, '씻고 ')
       .replace(/(?:소변(?:을)?\s*본|쉬(?:를)?\s*한|배뇨한)\s*(?:후|뒤)(?:에)?\s*/gu, '소변 보고 ')
       .replace(/(?:타고|탄\s*(?:후|뒤)에?)\s*(?=(?:(?:다시|거실)\s*)?(?:창문|창|닫아|닫기|환기))/gu, '타고 ')
       .split(
-        /(?<=열고|열어두고|열어놓고|닫고|환기하고|먹고|마시고|씻고|보고|배뇨하고|쉬(?:를\s*)?하고|한 다음|앉고|쉬고|자고(?!\s*싶어)|타고|휴식하고|작업하고|일하고)\s*|(?:\s*[,，;]\s*|\s*그리고\s*|\s+(?:and(?: then)?|then)\s+)/iu,
+        /(?<=열고|열어두고|열어놓고|닫고|환기하고|먹고|마시고|씻고|설거지(?:를)?\s*(?:\d+\s*분(?:간|\s*동안)?)?\s*하고|보고|배뇨하고|쉬(?:를\s*)?하고|한 다음|앉고|쉬고|자고(?!\s*싶어)|타고|휴식하고|작업하고|일하고)\s*|(?:\s*[,，;]\s*|\s*그리고\s*|\s+(?:and(?: then)?|then)\s+)/iu,
       )
       .map((s) => s.trim())
       .filter(Boolean);
@@ -335,7 +371,7 @@
         parts.push({ jobs });
         continue;
       }
-      const pause = washing(s) || sleepVisit(s) || rest(s);
+      const pause = washing(s) || dishes(s) || sleepVisit(s) || rest(s);
       if (pause) {
         flush();
         parts.push({ pause });

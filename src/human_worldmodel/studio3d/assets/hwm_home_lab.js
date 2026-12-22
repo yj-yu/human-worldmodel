@@ -45,10 +45,13 @@
         ...S.HomeFluid.columns,
         ...S.HomeAir.columns,
         ...(resumed ? ['continued_from_minute'] : []),
+        'used_table_plates',
+        'dishwashing_left_min',
       ].join(','),
     ];
     for (let t = 0; t <= day.at; t++) {
       const e = day.log.find((x) => x.at <= t && t < x.end);
+      const load = H.sinkLoad(day, t);
       const sample = day.run.samples.find((x) => x.at === t),
         start = e?.at === t ? e : null;
       lines.push(
@@ -71,6 +74,8 @@
           ...S.HomeFluid.fields(water[t], sample),
           ...S.HomeAir.fields(day, t, e),
           ...(resumed ? [start?.resumeAt] : []),
+          load.count,
+          load.minutes,
         ].join(','),
       );
     }
@@ -93,6 +98,7 @@
     const player = cached?.player || P.initial();
     let day = cached?.day || H.initial({ person: st.person, start: st.start });
     let displayed = day,
+      dishes = [],
       leftover = null;
     let lights = cached?.lights || 'auto',
       sky = cached?.sky || 'clear',
@@ -168,8 +174,8 @@
           'This model does not estimate sensations such as thirst or hunger. Use Wait to choose a numeric condition like bladder volume or sleep pressure.',
         ),
         homeStop: t(
-          '조건 바로 앞에 2분 이상 걸리는 식사, 물, 커피, 자전거 또는 스트레스 행동을 적고 같은 행동을 중단하세요.',
-          'Specify a timed meal, water, coffee, cycling or stress lasting at least two minutes immediately before the condition. Stop that same action.',
+          '조건 바로 앞에 2분 이상 걸리는 식사, 물, 커피, 설거지, 자전거 또는 스트레스 행동을 적고 같은 행동을 중단하세요.',
+          'Specify a timed meal, water, coffee, washing dishes, cycling or stress lasting at least two minutes immediately before the condition. Stop that same action.',
         ),
         homeStopEarly: t(
           '시작할 때 이미 기준을 만족해 행동과 남은 동선을 취소했습니다.',
@@ -186,6 +192,10 @@
         homeMiss: t(
           '이동 후에는 관찰 시간 안에 조건을 만족하지 않아 남은 동선을 멈췄습니다.',
           'After travel the condition was no longer reachable in time. The remaining route was cancelled.',
+        ),
+        dishTime: t(
+          '설거지는 1~30분 사이로 한 번만 입력해 주세요.',
+          'Give the dishwashing time once, from 1 to 30 whole minutes.',
         ),
         washTime: t(
           '손 씻기는 준비와 마무리를 포함해 1~5분으로 입력해 주세요.',
@@ -222,8 +232,8 @@
           'Enter a valid clock time, such as 8:30 pm or 20:30.',
         ),
         homeEvent: t(
-          '식사, 물, 커피, 휴식, 잠자기, 자전거 출력, 배뇨, 손 씻기를 입력하세요. 다른 조건은 전신에서 설정합니다.',
-          'Enter food, water, coffee, rest, sleep, bike power, voiding or hand washing. Other conditions are available in Body.',
+          '식사, 물, 커피, 휴식, 잠자기, 자전거 출력, 배뇨, 손 씻기, 설거지를 입력하세요. 다른 조건은 전신에서 설정합니다.',
+          'Enter food, water, coffee, rest, sleep, bike power, voiding, hand washing or washing dishes. Other conditions are available in Body.',
         ),
         homeTime: t(
           '시각은 맨 앞에, 행동은 겹치지 않게 순서대로 입력하세요.',
@@ -301,6 +311,9 @@
       const plates = H.leftovers(d, d.visit?.at ?? d.at);
       leftover = plates.length ? S.HomeServing.waiting(plates.at(-1)) : null;
       scope.dataset.plates = String(plates.length);
+      dishes = H.dishQueue(d);
+      scope.dataset.usedPlates = String(dishes.length);
+      scope.dataset.washingLeft = String(dishes.reduce((sum, p) => sum + p.left, 0));
       inside.render(d);
       $('vitals').innerHTML = B.vitals(d, l);
       $('clock').textContent = l.at(d.start, d.at);
@@ -477,6 +490,7 @@
         minutes: kind === 'water' ? (action.offer?.duration ?? dt) : dt,
         kept: dt,
         served: id === 'table' && kind === 'meal',
+        washing: kind === 'dishes' ? S.HomeDishes.schedule(H.dishQueue(result, at), dt) : null,
       };
       // Draw from the actual station for past visits. Nothing is written
       // to the live position, and no future route or pose is inferred.
@@ -516,6 +530,13 @@
           slider.value = String(Math.round(dt * 60 * fraction));
           slider.style.setProperty('--hm-progress', (fraction * 100).toFixed(2) + '%');
           if (minute !== tick || stopped !== paused) {
+            if (kind === 'dishes') {
+              const { minutes } = H.sinkLoad(result, minute);
+              $('going').textContent =
+                name +
+                ' · 2.0 MET' +
+                (minutes ? t(' · 접시 ' + minutes + '분 남음', ' · ' + minutes + ' min left on plates') : '');
+            }
             const canCut = !review && paused && elapsed > 0 && elapsed < dt;
             $('part').hidden = !canCut;
             cut = null;
@@ -784,7 +805,8 @@
         return { kind, ...S.Foods.meal(draft.foods.entries(), number('minutes')) };
       }
       if (kind === 'rest' || kind === 'asleep') return { kind, duration: number('minutes') };
-      if (kind === 'wash') return { kind, amount: S.Dynamics.events.wash.value, duration: number('minutes') };
+      if (kind === 'wash' || kind === 'dishes')
+        return { kind, amount: S.Dynamics.events[kind].value, duration: number('minutes') };
       const data = { kind, amount: number('amount') };
       if (kind !== 'void') data.duration = number('minutes');
       if (kind === 'ergometer') data.rpm = number('rpm');
@@ -1587,6 +1609,7 @@
             data: shown.run.data,
             pantry: open === 'fridge',
             leftover,
+            dishes,
             tray: player.target === 'table' ? route[0]?.tray : undefined,
             trayPlate: player.target === 'table' ? route[0]?.trayPlate : undefined,
           };

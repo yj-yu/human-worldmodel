@@ -49182,6 +49182,19 @@ html[lang='ko'] .inspect-actions button {
   line-height: 1.4;
   margin: 4px 0 7px;
 }
+#hm-root #hm-sheet .hm-dish-load {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  background: #72ceb213;
+  color: var(--hm-accent);
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+#hm-root .hm-dish-load svg {
+  flex: none;
+}
+#hm-root #hm-sheet input#hm-goal-tidy,
 #hm-root #hm-sheet input#hm-manual {
   width: 18px;
   height: 18px;

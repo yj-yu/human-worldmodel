@@ -133,6 +133,18 @@ In `home-simulation.csv` the additions follow the existing columns. `plain_intak
 
 The overlay draws direction cues from the minute's recorded intake, absorption, urine formation and arrival. Speeds are illustrative. The extra-urine response uses [group evidence](../evidence/WATER.md). The 1 mL/min background in those study comparisons is distinct from the editable household default of 0.8 mL/min. Neither study evidence nor conservation establishes personal accuracy.
 
+## Washing dishes in the kitchen
+
+At the sink select **Wash dishes** or enter `wash the dishes for ten minutes`. A bare request for dishwashing books five minutes. The form starts with the outstanding work when there is any. One visit takes 1–30 whole minutes. The household controller can consider it after a completed table meal. Hand washing stays at the bathroom basin.
+
+[2024 Adult Compendium 05041](https://pacompendium.com/home-activities/) assigns 2.0 MET to standing or general dishwashing, ages 19–59. This [reference value](https://doi.org/10.1016/j.jshs.2023.10.010) sets a 7 mL O₂/kg/min demand before the existing fitness cap and response lag. It does not specify a heart rate. For a synthetic 70 kg adult, ten minutes at the sink added 10.98 active kcal in the solver. The action adds no intake or steps. The indoor air estimate uses the existing simulated respiratory demand. Like hand washing, this task skips the exercise sweat floor while keeping the environmental term or optional thermal model. The temperature and humidity of the tap water are unmodelled.
+
+`HomeDay.dishQueue` reconstructs a first-in, first-out queue at a requested minute. Only the final portion of a table meal creates a used plate. A mixed plate uses the first solid for crumb colour. Meals imported on entry, eating by the fridge and standalone drinks add no plate. Placing a used plate on the counter is implicit. There is no transfer time. Each setting takes three simulated minutes by convention. A manual visit can spend excess time on other utensils without credit against a later meal. Historical checkpoints rebuild the queue from recorded visits, including partial actions. A body-only export has activity events and no plate identities. Minute CSV fields `used_table_plates` and `dishwashing_left_min` report the queue at each boundary.
+
+The WebGL mesh uses the same spout and standing position as the water glass. The plate is the coordinate frame of the left grip and the scrub path. The sponge lifts before crossing the rim. Each stroke uncovers a section of clean glaze, and water hits the inclined plane only while the tap runs. Both elbows use fixed 280 mm and 261 mm links. Partial replay uses the phase of the oldest unfinished setting. `node tests/home_grasp.cjs` checks both levels of detail, finger and object intersections, sleeve clearance and 1,001 samples of stream alignment and arm reach. The brief animation is illustrative. It does not estimate water consumption, cleaning efficacy or the motion of a specific individual.
+
+A condition can interrupt dishwashing. On a fresh Pages profile, try `사과 한 개 먹고 10분 설거지하다가 심박수가 75를 넘으면 멈추고 5분 쉬기`. Raising the threshold from 74 to 75 changes the simulated cut from 08:11 to 08:12. At 80 the condition is not satisfied within the activity. The review displays the remaining work and rejects a missing or already satisfied cut. Walking can change the state before arrival, so the controller checks the condition again at the sink.
+
 ## Washing at the basin
 
 The bathroom basin is a separate station from the kitchen sink and the toilet. `hwm_home_wash.js` computes a pose from the fraction through a 4.8 second visual sequence. Both lenses place the palms from the same wrists. A two-link inverse kinematics solve keeps the shoulders and elbows connected. The running water narrows as speed increases with gravity. A common opening curve drives the stream and sound. Contact, lather and droplet trajectories are visual approximations, with no infection or cleaning model.
@@ -227,6 +239,7 @@ The cost is a sum of arbitrary game terms. All quantities in the six body, intak
 | Net change in fluid since day start, mL | Positive part of absolute target error minus 45, divided by 145 |
 | Bladder mL, indoor CO₂ ppm and sleep pressure % | Positive excess above each cap, divided by 65, 56 and 6 respectively |
 | Station and path | 0.069 for resting in place, 0.009 per metre travelled, 0.074 per non-rest action |
+| Clear used plates | If enabled, add the smaller of existing and forecast washing minutes divided by 15. Only previously finished meals count toward the incentive. |
 | Wash after void | 1.5 for any alternative to washing when the last non-walk visit was a void |
 | Window | 0.00065 times the opening percentage |
 
@@ -234,7 +247,7 @@ The default reason label highlights the largest reduction in a game term compare
 
 The choices CSV groups alternatives by `decision`, since a window slide may finish on the same minute as the next choice. `now_` is available at selection, `predicted_` follows that candidate then rest to `horizon_minute`, and `simulated_end_` is populated only for the chosen action at its own end. The latter may be much earlier or later than the comparison time. All values are synthetic. Later choices are excluded from each earlier forecast. The file omits prompt text, names and real-world dates. Downloaded files stay under the player's control. The in-tab decision log is excluded from the portable home checkpoint.
 
-Run `node tools/atlas/check_home_living.cjs` for a seeded consistency check. It samples profiles, recent intake, environment, starting locations and game targets. Each choice must be feasible, all comparisons finite, time bounded and the restored body trace identical. A local run with seed 203066 covered 120 sessions, 1,027 decisions, 13,448 candidates and all 14 menu items. These are coverage counts. See [the training plan](../../docs/35-training-plan.md#집에서의-행동-선택) for the limits of using these logs as labels.
+Run `node tools/atlas/check_home_living.cjs` for a seeded consistency check. It samples profiles, recent intake, environment, starting locations and game targets. Each choice must be feasible, all comparisons finite, time bounded and the restored body trace identical. A local run with seed 203066 covered 120 sessions, 1,070 decisions, 14,058 candidates and 60 dishwashing visits. These are coverage counts. See [the training plan](../../docs/35-training-plan.md#집에서의-행동-선택) for the limits of using these logs as labels.
 
 ### Optional activity forecast
 
@@ -244,9 +257,9 @@ The input is the last completed minute of the apartment diary. Adjacent logs wit
 
 Sleep maps to sleep, meals and drinks to eating, desk to work, sofa to leisure and bicycle to exercise. Other (such as walking, waiting and personal care) is too broad to favour. With positive influence and a forecast, desk sitting becomes available with the same base comfort cost as standing in place. The controller reconsiders rests every 15 minutes. It adds `influence / 100 × (1 − p × min(duration,15)/15)` to each cost, where `p` is the fitted probability of the matching activity and is set to zero for Other. An instantaneous move has no duration bonus. The slider and action mapping are game design choices. The learned component predicts a broad activity 15 minutes ahead. Its fit has no body measurements or apartment action outcomes.
 
-The extended CSV includes `atus_p_*`, `no_elapsed_p_*`, the observed origin class, elapsed minutes, forecast clock, influence, control score, added cost and the unassisted top row at this same decision. A missing origin means clock only. Empty forecast fields distinguish unsupported times. The control uses precisely the default menu before merging adjacent rests. A changed choice can alter later states, so these first-step comparisons cannot estimate the effect of using a policy over a day.
+The basic CSV includes the cleanup toggle, the now, predicted and simulated minutes of washing left and the cleanup cost. The extended CSV includes `atus_p_*`, `no_elapsed_p_*`, the observed origin class, elapsed minutes, forecast clock, influence, control score, added cost and the unassisted top row at this same decision. A missing origin means clock only. Empty forecast fields distinguish unsupported times. The control uses precisely the default menu before merging adjacent rests. A changed choice can alter later states, so these first-step comparisons cannot estimate the effect of using a policy over a day.
 
-Run `node tools/atlas/check_home_living.cjs --diaries` to repeat the seeded check with varying influence, a separate unassisted solve at each decision and a consistency check on the probability sum. At seed 203066, the first version considered 15,461 candidates across 1,089 decisions in 120 synthetic sessions. The cue changed 136 first choices. This checks game mechanics only.
+Run `node tools/atlas/check_home_living.cjs --diaries` to repeat the seeded check with varying influence, a separate unassisted solve at each decision and a consistency check on the probability sum. At seed 203066, the controller considered 15,995 candidates across 1,117 decisions in 120 synthetic sessions with 50 dishwashing visits. The cue changed 136 first choices. This checks game mechanics only.
 
 ## Body-dependent routes
 

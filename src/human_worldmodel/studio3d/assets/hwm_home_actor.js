@@ -10,6 +10,8 @@
     trim = 0x194a4d,
     denim = 0x374761;
   function seat(id, kind) {
+    if (id === 'sink' && kind === 'dishes')
+      return { p: [-4.176, 0.387], height: 1.53, yaw: -pi / 2, pitch: -1.146 };
     if (id === 'sink' && kind === 'water')
       return { p: S.HomeCup.sink.eye, height: 1.539, yaw: -pi / 2, pitch: -0.727 };
     if (id === 'bed' && kind === 'asleep')
@@ -63,7 +65,7 @@
       bed = action?.id === 'bed',
       desk = action?.id === 'desk';
     const basin = action?.kind === 'wash';
-    const filling = action?.id === 'sink' && action.kind === 'water';
+    const filling = action?.id === 'sink' && ['water', 'dishes'].includes(action.kind);
     const center = filling
       ? S.HomeCup.sink.feet
       : basin
@@ -193,6 +195,7 @@
     tray,
     trayPlate,
     leftover,
+    dishes: queue = [],
     height = 1.54,
     yaw,
     coarse = false,
@@ -211,7 +214,8 @@
     function capsule(index, a, b, ra, rb) {
       if (occlusion) occlusion.set([...m.world(a), ra, ...m.world(b), rb], index * 8);
     }
-    const wash = kind === 'wash' ? S.HomeWash.pose(t) : null;
+    const dishes = kind === 'dishes' ? S.HomeDishes.pose(t) : null;
+    const wash = kind === 'wash' ? S.HomeWash.pose(t) : dishes;
     const dish = S.HomeKitchen.describe(action);
     const board = tray?.length && !action ? S.HomeTray.pose(phase, walking) : null;
     const reach = dish?.reach || 0;
@@ -633,6 +637,8 @@
       );
     }
     part(4, () => {
+      const stack = dishes && queue.length && queue[0].at === action.washingAt ? queue.slice(1) : queue;
+      if (stack.length) S.HomeDishes.waiting(m, stack);
       if (leftover && !action?.served) S.HomeTray.waiting(m, leftover, board ? null : shades);
       if (kind === 'asleep') return lyingDown();
       if (dish?.filling) S.HomeCup.pour(m, dish);
@@ -641,7 +647,12 @@
         S.HomeKitchen.setting(m, dish);
         if (action?.served && action.foods?.length) S.HomeTray.table(m, action, shades);
       }
-      if (wash) {
+      if (dishes) {
+        const [x, z] = S.HomeCup.sink.feet;
+        group(x, 0, z, pi / 2, () =>
+          S.HomeDishes.draw(m, dishes, plan, capsule, bendElbow, coarse, action.plateFood),
+        );
+      } else if (wash) {
         const [x, z] = S.HomeMap.stations.basin[0];
         group(x, 0, z, -pi / 2, () => S.HomeWash.draw(m, wash, plan, capsule, bendElbow, coarse));
       }

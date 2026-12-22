@@ -10950,6 +10950,108 @@ def test_home_wash_visit_is_timed_and_keeps_tap_water_out_of_the_body(staged_pag
     assert not errors
 
 
+def test_home_dishwashing_replays_and_commits_only_the_time_kept(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", requests.append)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def submit(text):
+        page.fill("#hm-input", text)
+        page.press("#hm-input", "Enter")
+        press("run")
+
+    def expect(at, shown, left, count=1):
+        page.wait_for_selector(
+            f'#hm-root[data-minute="{at}"][data-shown="{shown}"][data-washing-left="{left}"][data-used-plates="{count}"]'
+        )
+
+    page.fill(
+        "#hm-input",
+        "사과 한 개 먹고 10분 설거지하다가 심박수가 75를 넘으면 멈추고 5분 쉬기",
+    )
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector('#hm-cut[data-minutes="2"]')
+    assert "3 → 1분" in page.inner_text("#hm-cut")
+    page.fill("#hm-limit", "74")
+    assert page.get_attribute("#hm-cut", "data-minutes") == "1"
+    page.fill("#hm-limit", "80")
+    assert page.locator("#hm-cut").count() == 0
+    assert page.is_disabled("#hm-sheet [data-hm=run]")
+    press("back")
+    expect(0, 0, 0, 0)
+    submit("사과 한 개 먹고 싱크대로 가기")
+    page.wait_for_selector("#hm-use[data-kind=water]")
+    expect(10, 10, 3)
+    press("mode-dishes")
+    page.wait_for_selector("#hm-use[data-kind=dishes]")
+    assert page.input_value("#hm-minutes") == "3"
+    assert "2.0 MET" in page.inner_text("#hm-use")
+    press("min-5")
+    page.click("#hm-compare>summary")
+    assert page.input_value("#hm-signal") == "energy"
+    assert page.input_value("#hm-probe") == "5"
+    assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    page.check("#hm-manual")
+    page.click("#hm-use button[type=submit]")
+    page.wait_for_selector("#hm-root[data-stage=action][data-paused=true]")
+    press("later")
+    expect(10, 11, 2)
+    page.press("#hm-seek", "End")
+    expect(10, 15, 0, 0)
+    page.press("#hm-seek", "Home")
+    press("later")
+    press("until")
+    expect(11, 11, 2)
+    press("journal")
+    with page.expect_download() as saved:
+        press("checkpoint")
+    visits = json.loads(saved.value.path().read_text())["visits"]
+    assert visits[-1][0] == "sink" and len(visits) == 2
+    assert visits[-1][-1] == {"kind": "dishes", "at": 10, "duration": 1, "amount": 2}
+    with page.expect_download() as exported:
+        press("save")
+    rows = list(
+        csv.DictReader(
+            io.StringIO(exported.value.path().read_text(encoding="utf-8-sig"))
+        )
+    )
+    assert rows[9]["used_table_plates"] == "0"
+    assert rows[10]["kind"] == "dishes"
+    assert rows[10]["dishwashing_left_min"] == "3"
+    assert rows[11]["dishwashing_left_min"] == "2"
+    press("replay-1")
+    page.press("#hm-seek", "Home")
+    expect(11, 10, 3)
+    page.press("#hm-seek", "End")
+    expect(11, 11, 2)
+    press("stop")
+    press("undo")
+    expect(10, 10, 3)
+    submit("wash the dishes for 3 minutes")
+    expect(13, 13, 0, 0)
+    press("body")
+    press("apply")
+    page.wait_for_selector("#hm-root", state="detached")
+    page.set_viewport_size({"width": 1380, "height": 880})
+    page.locator("[data-w=edit-1]").click()
+    assert "설거지" in page.inner_text("[data-w=edit-1]")
+    assert page.locator(".w-fields #w-val-amount").count() == 0
+    assert page.get_attribute("#w-val-duration", "max") == "30"
+    assert not errors and not requests
+
+
 def test_autoplay_home_uses_actual_steps_and_exports_counterfactuals_offline(
     staged_page,
 ):

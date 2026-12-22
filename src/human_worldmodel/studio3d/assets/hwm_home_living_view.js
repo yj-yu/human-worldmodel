@@ -19,6 +19,7 @@
         comfort: ['휴식', 'Rest'],
         rhythm: ['생활 리듬', 'Time use'],
         hands: ['손 씻기', 'Hand washing'],
+        cleanup: ['식탁 정리', 'Clean up'],
         opening: ['창 닫기', 'Close window'],
       }[k],
     );
@@ -40,6 +41,7 @@
     if (id === 'desk') return t('책상에 앉기', 'Sit at desk') + ' · ' + minutes;
     if (id === 'toilet') return t('화장실 가기', 'Use the toilet');
     if (id === 'basin') return t('손 씻기', 'Wash hands');
+    if (e.kind === 'dishes') return t('설거지', 'Wash dishes') + ' · ' + minutes;
     if (id === 'sink') return t('물 마시기', 'Drink water') + ' · ' + e.amount + ' mL';
     if (id === 'bike') return t('자전거', 'Bike') + ' ' + e.amount + ' W · ' + minutes;
     const portions = recipe(e);
@@ -85,6 +87,7 @@
       <details id="hm-goals"><summary>${t('게임 목표 조절', 'Adjust game targets')}</summary>
         <p>${t('활동과 탄수화물은 시작 전 2시간부터 누적합니다. 0으로 두면 자전거나 간식을 고르지 않습니다. 수분은 하루 시작 대비 변화량이며 목표에서 ±45 mL까지 허용합니다.', 'Energy and carbs count from two hours before the run. Set either to zero to skip cycling or snacks. Net fluid is relative to day start with ±45 mL tolerance.')}</p>
         ${keys.map(field).join('')}
+        <label class="hm-manual"><input type="checkbox" id="hm-goal-tidy" ${plan.tidy ? 'checked' : ''}>${t('다 먹은 접시 설거지도 고려하기 · 한 장에 3분', 'Consider washing finished plates · 3 min each')}</label>
         <label>${t('냉장고 후보', 'Fridge options')}<select id="hm-goal-food">
           <option value="all">${t('전체 음식', 'All foods')}</option>
           <option value="leftovers">${t('남은 접시만', 'Leftovers only')}</option>
@@ -101,6 +104,7 @@
   function options($) {
     return {
       food: $('goal-food').value,
+      tidy: $('goal-tidy').checked,
       mode: $('goal-mode').value,
       preference: $('goal-preference').valueAsNumber,
       ...Object.fromEntries(Object.keys(L.fields).map((k) => [k, $('goal-' + k).valueAsNumber])),
@@ -169,6 +173,7 @@
       <div><b>${name(best.job, l)}</b><small>${title(c.reason, t)}</small></div>
       <p>${when} · ${t('첫 행동 뒤 쉬는 경우의 예측', 'Forecast with rest after the first action')}</p>
       ${readings(c.now, base.after, best.after, [t('현재', 'Now'), t('제자리', 'Stay'), t('선택', 'Pick')], c.reason, l)}
+      ${c.now.dishes || best.after.dishes ? `<p>${t('남은 설거지', 'Washing left')} · ${c.now.dishes} → ${best.after.dishes}${t('분', ' min')}</p>` : ''}
       ${missing(best.job, t)}
     </div>
     ${diary(c, day, l)}
@@ -267,6 +272,13 @@
     const data = [
       fields.concat(
         ...['goal', 'now', 'predicted', 'simulated_end'].map((prefix) => tags.map((k) => prefix + '_' + k)),
+        [
+          'tidy_enabled',
+          'now_dishes_min',
+          'predicted_dishes_min',
+          'simulated_end_dishes_min',
+          'cleanup_cost',
+        ],
         activityFields,
       ),
     ];
@@ -299,6 +311,11 @@
           ...[session.plan.goal, step.now, row.after, row === step.best ? observed : null].flatMap((v) =>
             keys.map((k) => (v ? +v[k].toFixed(6) : '')),
           ),
+          Number(session.plan.tidy),
+          step.now.dishes,
+          row.after.dishes,
+          row === step.best ? observed.dishes : '',
+          row.cost.cleanup.toFixed(6),
           ...(diaryNames.length
             ? [
                 step.mode,

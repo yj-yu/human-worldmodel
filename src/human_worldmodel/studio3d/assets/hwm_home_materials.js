@@ -306,6 +306,7 @@ float footShadow(int i){
 // Up to eight contacts. Radius and base height travel with the tray,
 // including what is left on the dining table while a spoon is raised.
 uniform vec4 uDishes[8];
+uniform float uRinse;
 float dishAmbient(vec3 p,vec3 n){
  if(uDishes[0].w<=.0||n.y<.04||abs(uDishes[0].y-p.y)>.055)return 1.;
  float sum=0.;
@@ -739,6 +740,8 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  bool porcelain=m==16;
  bool metal=m==7||m==6;
  float wetness=1.-smoothstep(.103,.226,length(P-vec3(4.643,1.093,2.952)));
+ float rinsed=uRinse*(1.-smoothstep(.215,.385,length(P-vec3(-4.44,1.095,.364))));
+ wetness=max(wetness,rinsed);
  bool glaze=(m==20||m==21)&&wetness>.001;
  // The metal, water and glazed ceramics use the same room as the
  // mirror, progressively blurred by their micro-surface roughness.
@@ -746,7 +749,7 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
     float rough=chrome?.61:filmWater?.52:metal?2.24:porcelain?1.63:glaze?2.46:1.31;
     vec3 reflected=glossyRoom(reflection,rough,day,sun,lamp);
     if(chrome){
-       if(P.x>4.6&&P.z>2.72)reflected=handReflection(reflection,reflected,irradiance);
+       if((P.x>4.6&&P.z>2.72)||rinsed>.0)reflected=handReflection(reflection,reflected,irradiance);
        lin=.052*irradiance+reflected*(.812+.156*fresnel);
     }else if(filmWater){
        float ripple=smoothstep(.944,.972,P.y);
@@ -758,6 +761,9 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
        lin+=vec3(.234,.29,.34)*(day+lamp)+reflected*(.047+.711*fresnel);
     }else{
        float coat=metal?.23:glaze?.042:porcelain?.073:.143;
+       // The same incident light grazes the wet fingertips and the
+       // glazed well. Keep the effect local to the active sink.
+       if(porcelain||glaze)coat+=rinsed*(glaze?-.004:.037);
        vec3 tint=metal?mix(vec3(.2),albedo,.79):vec3(1.);
        float gloss=glaze?wetness*(coat+.165*fresnel):coat+(.49-coat)*fresnel;
        lin=lin*(1.-gloss)+reflected*tint*gloss;
@@ -809,6 +815,12 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
         float thin=1.-abs(front);
         lin+=vec3(1.,.41,.25)*thin*(.033+.067*rim)*(l.r*day+l.b*lamp);
         lin+=reflected*vec3(.115,.098,.084);
+        if(rinsed>.001) {
+          float droplet=noiseAt(chart*vec2(86.,158.));
+          vec3 shine=pow(max(.0,dot(halfDay,n)),91.)*l.r*day+
+                      pow(max(.0,dot(halfLamp,n)),86.)*l.b*lamp;
+          lin+=vec3(.30,.30,.28)*shine*rinsed*(.24+.86*droplet);
+        }
      }else if(m==22){
         float fibre=.77+.23*noiseAt(chart*vec2(256.,16.));
         lin+=fibre*(reflected*vec3(.071,.052,.038)+
