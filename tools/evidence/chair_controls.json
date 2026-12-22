@@ -1,0 +1,404 @@
+{
+  "comfi": {
+    "all": {
+      "people": 18,
+      "windows": 15597,
+      "mae_mm": {
+        "full": 12.0795,
+        "height": 14.9837,
+        "velocity": 19.8793,
+        "damped": 18.4913,
+        "hold": 31.4257,
+        "gated": 12.1665
+      },
+      "full_minus_height": {
+        "mean": -2.9042,
+        "ci95": [
+          -3.6534,
+          -2.1523
+        ],
+        "lower": 18
+      },
+      "full_minus_damped": {
+        "mean": -6.4119,
+        "ci95": [
+          -8.1733,
+          -4.672
+        ],
+        "lower": 18
+      },
+      "full_minus_gated": {
+        "mean": -0.087,
+        "ci95": [
+          -0.7158,
+          0.5931
+        ],
+        "lower": 9
+      }
+    },
+    "moving": {
+      "people": 18,
+      "windows": 5201,
+      "mae_mm": {
+        "full": 16.1645,
+        "height": 19.482,
+        "velocity": 39.092,
+        "damped": 35.5623,
+        "hold": 73.2063,
+        "gated": 16.1645
+      },
+      "full_minus_height": {
+        "mean": -3.3175,
+        "ci95": [
+          -4.4094,
+          -2.1872
+        ],
+        "lower": 16
+      },
+      "full_minus_damped": {
+        "mean": -19.3977,
+        "ci95": [
+          -21.9989,
+          -16.6082
+        ],
+        "lower": 18
+      },
+      "full_minus_gated": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "lower": 0
+      }
+    },
+    "other": {
+      "people": 18,
+      "windows": 10396,
+      "mae_mm": {
+        "full": 10.0403,
+        "height": 12.7999,
+        "velocity": 10.192,
+        "damped": 9.9045,
+        "hold": 10.2954,
+        "gated": 10.2954
+      },
+      "full_minus_height": {
+        "mean": -2.7597,
+        "ci95": [
+          -3.5304,
+          -2.0683
+        ],
+        "lower": 17
+      },
+      "full_minus_damped": {
+        "mean": 0.1358,
+        "ci95": [
+          -0.8842,
+          1.1811
+        ],
+        "lower": 9
+      },
+      "full_minus_gated": {
+        "mean": -0.2551,
+        "ci95": [
+          -1.2105,
+          0.7573
+        ],
+        "lower": 9
+      }
+    },
+    "other_25mm": {
+      "people": 18,
+      "windows": 1298,
+      "mae_mm": {
+        "full": 17.1549,
+        "height": 30.332,
+        "velocity": 43.9772,
+        "damped": 45.5074,
+        "hold": 52.0825,
+        "gated": 52.0825
+      }
+    },
+    "other_under_25mm": {
+      "people": 18,
+      "windows": 9098,
+      "mae_mm": {
+        "full": 8.7991,
+        "height": 9.9995,
+        "velocity": 5.0194,
+        "damped": 4.4791,
+        "hold": 4.017,
+        "gated": 4.017
+      }
+    }
+  },
+  "miar": {
+    "all": {
+      "people": 12,
+      "windows": 4795,
+      "mae_mm": {
+        "full": 14.7638,
+        "height": 16.0344,
+        "velocity": 19.0472,
+        "damped": 18.3285,
+        "hold": 31.2723,
+        "gated": 12.1843
+      },
+      "full_minus_height": {
+        "mean": -1.2706,
+        "ci95": [
+          -1.9308,
+          -0.5097
+        ],
+        "lower": 11
+      },
+      "full_minus_damped": {
+        "mean": -3.5647,
+        "ci95": [
+          -5.7904,
+          -1.5676
+        ],
+        "lower": 10
+      },
+      "full_minus_gated": {
+        "mean": 2.5794,
+        "ci95": [
+          1.57,
+          3.4958
+        ],
+        "lower": 1
+      }
+    },
+    "moving": {
+      "people": 12,
+      "windows": 1524,
+      "mae_mm": {
+        "full": 20.5973,
+        "height": 21.2916,
+        "velocity": 43.3666,
+        "damped": 41.1847,
+        "hold": 78.9506,
+        "gated": 20.5973
+      },
+      "full_minus_height": {
+        "mean": -0.6943,
+        "ci95": [
+          -1.9901,
+          0.724
+        ],
+        "lower": 8
+      },
+      "full_minus_damped": {
+        "mean": -20.5875,
+        "ci95": [
+          -25.0564,
+          -16.032
+        ],
+        "lower": 12
+      },
+      "full_minus_gated": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "lower": 0
+      }
+    },
+    "other": {
+      "people": 12,
+      "windows": 3271,
+      "mae_mm": {
+        "full": 12.3275,
+        "height": 13.7971,
+        "velocity": 8.7696,
+        "damped": 8.5855,
+        "hold": 8.6922,
+        "gated": 8.6922
+      },
+      "full_minus_height": {
+        "mean": -1.4696,
+        "ci95": [
+          -2.0867,
+          -0.8148
+        ],
+        "lower": 10
+      },
+      "full_minus_damped": {
+        "mean": 3.7421,
+        "ci95": [
+          2.4459,
+          4.8685
+        ],
+        "lower": 1
+      },
+      "full_minus_gated": {
+        "mean": 3.6353,
+        "ci95": [
+          2.1742,
+          4.9542
+        ],
+        "lower": 1
+      }
+    },
+    "other_25mm": {
+      "people": 12,
+      "windows": 356,
+      "mae_mm": {
+        "full": 15.584,
+        "height": 29.7604,
+        "velocity": 44.2991,
+        "damped": 45.8724,
+        "hold": 52.6572,
+        "gated": 52.6572
+      }
+    },
+    "other_under_25mm": {
+      "people": 12,
+      "windows": 2915,
+      "mae_mm": {
+        "full": 12.0167,
+        "height": 11.6834,
+        "velocity": 4.0134,
+        "damped": 3.6081,
+        "hold": 2.8845,
+        "gated": 2.8845
+      }
+    }
+  },
+  "miar_both_feet": {
+    "all": {
+      "people": 12,
+      "windows": 3086,
+      "mae_mm": {
+        "full": 13.0228,
+        "height": 13.9898,
+        "velocity": 13.8398,
+        "damped": 13.3701,
+        "hold": 20.1405,
+        "gated": 10.0015
+      },
+      "full_minus_height": {
+        "mean": -0.967,
+        "ci95": [
+          -1.7794,
+          -0.0125
+        ],
+        "lower": 11
+      },
+      "full_minus_damped": {
+        "mean": -0.3473,
+        "ci95": [
+          -2.6251,
+          1.7877
+        ],
+        "lower": 5
+      },
+      "full_minus_gated": {
+        "mean": 3.0213,
+        "ci95": [
+          1.8819,
+          4.1906
+        ],
+        "lower": 0
+      }
+    },
+    "moving": {
+      "people": 9,
+      "windows": 733,
+      "mae_mm": {
+        "full": 18.6849,
+        "height": 19.6637,
+        "velocity": 41.8548,
+        "damped": 39.7622,
+        "hold": 70.2377,
+        "gated": 18.6849
+      },
+      "full_minus_height": {
+        "mean": -0.9788,
+        "ci95": [
+          -4.0476,
+          1.9723
+        ],
+        "lower": 6
+      },
+      "full_minus_damped": {
+        "mean": -21.0773,
+        "ci95": [
+          -28.0652,
+          -14.5746
+        ],
+        "lower": 9
+      },
+      "full_minus_gated": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "lower": 0
+      }
+    },
+    "other": {
+      "people": 12,
+      "windows": 2353,
+      "mae_mm": {
+        "full": 11.7414,
+        "height": 12.9542,
+        "velocity": 8.2874,
+        "damped": 8.0886,
+        "hold": 8.1059,
+        "gated": 8.1059
+      },
+      "full_minus_height": {
+        "mean": -1.2129,
+        "ci95": [
+          -1.8467,
+          -0.5692
+        ],
+        "lower": 11
+      },
+      "full_minus_damped": {
+        "mean": 3.6528,
+        "ci95": [
+          2.598,
+          4.7302
+        ],
+        "lower": 0
+      },
+      "full_minus_gated": {
+        "mean": 3.6355,
+        "ci95": [
+          2.3129,
+          4.9588
+        ],
+        "lower": 0
+      }
+    },
+    "other_25mm": {
+      "people": 12,
+      "windows": 225,
+      "mae_mm": {
+        "full": 14.6873,
+        "height": 27.6573,
+        "velocity": 42.2628,
+        "damped": 43.6609,
+        "hold": 49.6903,
+        "gated": 49.6903
+      }
+    },
+    "other_under_25mm": {
+      "people": 12,
+      "windows": 2128,
+      "mae_mm": {
+        "full": 11.4398,
+        "height": 11.1074,
+        "velocity": 4.064,
+        "damped": 3.6904,
+        "hold": 3.0633,
+        "gated": 3.0633
+      }
+    }
+  }
+}

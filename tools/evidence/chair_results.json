@@ -1,0 +1,453 @@
+{
+  "comfi": {
+    "records": 18,
+    "segments": {
+      "lower": 154,
+      "rise": 154
+    },
+    "shape": {
+      "people": 18,
+      "scored": {
+        "rise": 154,
+        "lower": 154
+      },
+      "mae": {
+        "direction": {
+          "height": 1.4573,
+          "setback": 12.8775,
+          "lean": 6.028
+        },
+        "pooled": {
+          "height": 1.5265,
+          "setback": 13.0115,
+          "lean": 6.0905
+        },
+        "reverse": {
+          "height": 1.6802,
+          "setback": 13.7072,
+          "lean": 6.8738
+        },
+        "simple": {
+          "height": 1.727,
+          "setback": 72.9551,
+          "lean": 22.0985
+        }
+      },
+      "rise": {
+        "direction": {
+          "height": 0.9708,
+          "setback": 12.4652,
+          "lean": 4.8049
+        },
+        "pooled": {
+          "height": 1.053,
+          "setback": 12.5455,
+          "lean": 4.9779
+        },
+        "reverse": {
+          "height": 1.2162,
+          "setback": 13.2349,
+          "lean": 5.7575
+        },
+        "simple": {
+          "height": 1.1123,
+          "setback": 71.5512,
+          "lean": 19.7864
+        }
+      },
+      "lower": {
+        "direction": {
+          "height": 1.9437,
+          "setback": 13.2897,
+          "lean": 7.2512
+        },
+        "pooled": {
+          "height": 1.9999,
+          "setback": 13.4776,
+          "lean": 7.2031
+        },
+        "reverse": {
+          "height": 2.1443,
+          "setback": 14.1794,
+          "lean": 7.9901
+        },
+        "simple": {
+          "height": 2.3416,
+          "setback": 74.3591,
+          "lean": 24.4107
+        }
+      },
+      "direction_minus_pooled_lean": {
+        "mean": -0.0625,
+        "ci95": [
+          -0.2679,
+          0.1418
+        ],
+        "lower": 11
+      },
+      "direction_minus_reverse_lean": {
+        "mean": -0.8458,
+        "ci95": [
+          -1.1475,
+          -0.5468
+        ],
+        "lower": 16
+      }
+    },
+    "forecast": {
+      "all": {
+        "people": 18,
+        "windows": 15597,
+        "mae_mm": {
+          "ridge": 12.0795,
+          "hold": 31.4257,
+          "velocity": 19.8793
+        },
+        "ridge_minus_hold": {
+          "mean": -19.3462,
+          "ci95": [
+            -22.3833,
+            -16.4384
+          ],
+          "lower": 18
+        },
+        "ridge_minus_velocity": {
+          "mean": -7.7998,
+          "ci95": [
+            -9.8514,
+            -5.7889
+          ],
+          "lower": 18
+        }
+      },
+      "moving": {
+        "people": 18,
+        "windows": 5201,
+        "mae_mm": {
+          "ridge": 16.1645,
+          "hold": 73.2063,
+          "velocity": 39.092
+        },
+        "ridge_minus_hold": {
+          "mean": -57.0418,
+          "ci95": [
+            -61.182,
+            -52.4981
+          ],
+          "lower": 18
+        },
+        "ridge_minus_velocity": {
+          "mean": -22.9275,
+          "ci95": [
+            -26.1518,
+            -19.5498
+          ],
+          "lower": 18
+        }
+      }
+    }
+  },
+  "miar": {
+    "records": 12,
+    "segments": {
+      "missing": 17,
+      "duration_or_gap": 24,
+      "lower": 38,
+      "rise": 38,
+      "unpaired_record": 1
+    },
+    "shape": {
+      "people": 11,
+      "scored": {
+        "rise": 37,
+        "lower": 38
+      },
+      "mae": {
+        "direction": {
+          "height": 1.3306,
+          "setback": 17.7221,
+          "lean": 7.2116
+        },
+        "pooled": {
+          "height": 1.2981,
+          "setback": 17.9812,
+          "lean": 7.3957
+        },
+        "reverse": {
+          "height": 1.3717,
+          "setback": 18.1967,
+          "lean": 8.4182
+        },
+        "simple": {
+          "height": 1.4705,
+          "setback": 59.3513,
+          "lean": 25.7567
+        }
+      },
+      "rise": {
+        "direction": {
+          "height": 1.1716,
+          "setback": 18.3116,
+          "lean": 7.0827
+        },
+        "pooled": {
+          "height": 1.143,
+          "setback": 19.7502,
+          "lean": 7.2334
+        },
+        "reverse": {
+          "height": 1.2421,
+          "setback": 20.9838,
+          "lean": 7.923
+        },
+        "simple": {
+          "height": 1.412,
+          "setback": 56.9456,
+          "lean": 23.9658
+        }
+      },
+      "lower": {
+        "direction": {
+          "height": 1.4895,
+          "setback": 17.1327,
+          "lean": 7.3404
+        },
+        "pooled": {
+          "height": 1.4532,
+          "setback": 16.2122,
+          "lean": 7.5579
+        },
+        "reverse": {
+          "height": 1.5013,
+          "setback": 15.4095,
+          "lean": 8.9134
+        },
+        "simple": {
+          "height": 1.529,
+          "setback": 61.757,
+          "lean": 27.5477
+        }
+      },
+      "direction_minus_pooled_lean": {
+        "mean": -0.1841,
+        "ci95": [
+          -0.648,
+          0.2788
+        ],
+        "lower": 6
+      },
+      "direction_minus_reverse_lean": {
+        "mean": -1.2066,
+        "ci95": [
+          -1.9372,
+          -0.4758
+        ],
+        "lower": 9
+      }
+    },
+    "forecast": {
+      "all": {
+        "people": 12,
+        "windows": 4795,
+        "mae_mm": {
+          "ridge": 14.7638,
+          "hold": 31.2723,
+          "velocity": 19.0472
+        },
+        "ridge_minus_hold": {
+          "mean": -16.5086,
+          "ci95": [
+            -21.8279,
+            -11.1245
+          ],
+          "lower": 11
+        },
+        "ridge_minus_velocity": {
+          "mean": -4.2834,
+          "ci95": [
+            -6.4113,
+            -2.2847
+          ],
+          "lower": 11
+        }
+      },
+      "moving": {
+        "people": 12,
+        "windows": 1524,
+        "mae_mm": {
+          "ridge": 20.5973,
+          "hold": 78.9506,
+          "velocity": 43.3666
+        },
+        "ridge_minus_hold": {
+          "mean": -58.3534,
+          "ci95": [
+            -66.2108,
+            -50.4056
+          ],
+          "lower": 12
+        },
+        "ridge_minus_velocity": {
+          "mean": -22.7693,
+          "ci95": [
+            -27.4719,
+            -18.208
+          ],
+          "lower": 12
+        }
+      }
+    }
+  },
+  "miar_both_feet": {
+    "records": 12,
+    "segments": {
+      "missing": 13,
+      "duration_or_gap": 36,
+      "lower": 20,
+      "unpaired_record": 5,
+      "rise": 16,
+      "excursion": 2
+    },
+    "shape": {
+      "people": 5,
+      "scored": {
+        "rise": 16,
+        "lower": 14
+      },
+      "mae": {
+        "direction": {
+          "height": 1.0331,
+          "setback": 13.8218,
+          "lean": 5.7346
+        },
+        "pooled": {
+          "height": 1.0251,
+          "setback": 14.1003,
+          "lean": 5.6919
+        },
+        "reverse": {
+          "height": 1.1488,
+          "setback": 14.4725,
+          "lean": 6.58
+        },
+        "simple": {
+          "height": 1.4039,
+          "setback": 62.6406,
+          "lean": 24.2535
+        }
+      },
+      "rise": {
+        "direction": {
+          "height": 1.1125,
+          "setback": 13.2766,
+          "lean": 5.6005
+        },
+        "pooled": {
+          "height": 1.0727,
+          "setback": 14.9021,
+          "lean": 5.6589
+        },
+        "reverse": {
+          "height": 1.147,
+          "setback": 16.1912,
+          "lean": 6.4813
+        },
+        "simple": {
+          "height": 1.3899,
+          "setback": 61.801,
+          "lean": 23.5271
+        }
+      },
+      "lower": {
+        "direction": {
+          "height": 0.9537,
+          "setback": 14.367,
+          "lean": 5.8686
+        },
+        "pooled": {
+          "height": 0.9775,
+          "setback": 13.2986,
+          "lean": 5.7249
+        },
+        "reverse": {
+          "height": 1.1507,
+          "setback": 12.7538,
+          "lean": 6.6788
+        },
+        "simple": {
+          "height": 1.4179,
+          "setback": 63.4802,
+          "lean": 24.9799
+        }
+      },
+      "direction_minus_pooled_lean": {
+        "mean": 0.0427,
+        "ci95": [
+          -0.6745,
+          0.7429
+        ],
+        "lower": 2
+      },
+      "direction_minus_reverse_lean": {
+        "mean": -0.8454,
+        "ci95": [
+          -2.0548,
+          0.3206
+        ],
+        "lower": 3
+      }
+    },
+    "forecast": {
+      "all": {
+        "people": 12,
+        "windows": 3086,
+        "mae_mm": {
+          "ridge": 13.0228,
+          "hold": 20.1405,
+          "velocity": 13.8398
+        },
+        "ridge_minus_hold": {
+          "mean": -7.1177,
+          "ci95": [
+            -13.3565,
+            -1.5158
+          ],
+          "lower": 8
+        },
+        "ridge_minus_velocity": {
+          "mean": -0.817,
+          "ci95": [
+            -3.2348,
+            1.4172
+          ],
+          "lower": 7
+        }
+      },
+      "moving": {
+        "people": 9,
+        "windows": 733,
+        "mae_mm": {
+          "ridge": 18.6849,
+          "hold": 70.2377,
+          "velocity": 41.8548
+        },
+        "ridge_minus_hold": {
+          "mean": -51.5528,
+          "ci95": [
+            -67.7171,
+            -36.1292
+          ],
+          "lower": 9
+        },
+        "ridge_minus_velocity": {
+          "mean": -23.17,
+          "ci95": [
+            -31.9756,
+            -15.5241
+          ],
+          "lower": 9
+        }
+      }
+    }
+  }
+}

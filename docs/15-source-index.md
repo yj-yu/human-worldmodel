@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 368건 · 논문 292건 · 데이터셋 44건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 9건
+전체 373건 · 논문 295건 · 데이터셋 46건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 9건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -399,6 +399,18 @@
 | 2018 · 원자료 | Fukuchi · [A public dataset of overground and treadmill walking kinematics and kinetics in healthy individuals.](https://doi.org/10.7717/peerj.4640) · PeerJ · [PMID 29707431](https://pubmed.ncbi.nlm.nih.gov/29707431/) · [PMC5922232](https://pmc.ncbi.nlm.nih.gov/articles/PMC5922232/) · `10.7717/peerj.4640` | 트레드밀 보행 시점과 관절 각도 분석에 사용한 표본을 설명합니다. |
 | 2017 · 계산 근거 | Fukuchi · [A public dataset of running biomechanics and the effects of running speed on lower extremity kinematics and kinetics.](https://doi.org/10.7717/peerj.3298) · PeerJ · [PMID 28503379](https://pubmed.ncbi.nlm.nih.gov/28503379/) · [PMC5426356](https://pmc.ncbi.nlm.nih.gov/articles/PMC5426356/) · `10.7717/peerj.3298` | 트레드밀에서 달리는 28명의 속도별 관절각과 지면반력을 측정한 연구입니다. |
 | 2008 · 계산 근거 | Zeni · [Two simple methods for determining gait events during treadmill and overground walking using kinematic data.](https://doi.org/10.1016/j.gaitpost.2007.07.007) · Gait Posture · [PMID 17723303](https://pubmed.ncbi.nlm.nih.gov/17723303/) · [PMC2384115](https://pmc.ncbi.nlm.nih.gov/articles/PMC2384115/) · `10.1016/j.gaitpost.2007.07.007` | 발꿈치와 앞발 위치로 접지와 발 떼는 시점을 정하는 방법을 응용했습니다. |
+
+### 앉기와 일어서기 · Chair transfers
+
+[관련 방법 문서](../tools/evidence/CHAIR.md)
+
+| 연도 · 활용 | 출처 | 이 프로젝트에서의 쓰임 |
+| --- | --- | --- |
+| 2026 · 배경 | Chalabi · [COMFI: A multimodal industrial human motion dataset for markerless motion capture and collaborative robotics](https://doi.org/10.1177/02783649261468361) · The International Journal of Robotics Research · `10.1177/02783649261468361` | COMFI의 동작 측정 장치와 과제 구성을 설명합니다. |
+| 2026 · 결과 비교 | Di Florio · [LG-MIAR](https://doi.org/10.5281/zenodo.15913753) · University of Bologna · `10.5281/zenodo.15913753` | 다른 연구실의 광학 표지점으로 궤적과 단기 예측을 외부 평가했습니다. |
+| 2026 · 배경 | Buraschi · [IMU-Based Analysis of Postural Transitions: A Systematic Review.](https://doi.org/10.3390/s26216808) · Sensors (Basel) · [PMID 43029606](https://pubmed.ncbi.nlm.nih.gov/43029606/) · [PMC13765966](https://pmc.ncbi.nlm.nih.gov/articles/PMC13765966/) · `10.3390/s26216808` | 자세 변화의 측정 지표와 구간을 나누는 방법의 차이를 다룬 문헌 고찰입니다. |
+| 2025 · 계수 설정 | Chalabi · [COMFI](https://doi.org/10.5281/zenodo.18163808) · Zenodo · `10.5281/zenodo.18163808` · [원 논문](https://doi.org/10.1177/02783649261468361) | 18명의 광학 관절 중심으로 앉기와 일어서기의 궤적과 0.25초 뒤 골반 높이 변화를 학습했습니다. |
+| 1990 · 배경 | Schenkman · [Whole-body movements during rising to standing from sitting.](https://doi.org/10.1093/ptj/70.10.638) · Phys Ther · [PMID 2217543](https://pubmed.ncbi.nlm.nih.gov/2217543/) · `10.1093/ptj/70.10.638` | 일어서기 네 단계와 영상에서 정한 높이 구간을 구분합니다. |
 
 ### 팔과 손목 · Arm and wrist
 

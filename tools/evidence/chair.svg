@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 456" width="1060" height="456" role="img">
+<title>Chair transfers and quarter-second prediction</title>
+<desc>Recorded descent takes the trunk further forward at mid-transfer. Extending current velocity is unreliable during motion. Holding still is useful near rest.</desc>
+<rect width="1060" height="456" rx="16" fill="#f7faf9"/>
+<g font-family="Arial, sans-serif" font-size="15" fill="#122c40">
+<text x="36" y="38" fill="#007569" font-size="14" font-weight="700" text-anchor="start">A    /    COMFI</text>
+<text x="36" y="71" fill="#122c40" font-size="23" font-weight="700" text-anchor="start">Forward trunk inclination</text>
+<text x="36" y="97" fill="#536b7b" font-size="16" font-weight="400" text-anchor="start">Relative to upright, degrees</text>
+<text x="552" y="38" fill="#007569" font-size="14" font-weight="700" text-anchor="start">B    /    LG-MIAR</text>
+<text x="552" y="71" fill="#122c40" font-size="23" font-weight="700" text-anchor="start">Hip height forecast error</text>
+<text x="552" y="97" fill="#536b7b" font-size="16" font-weight="400" text-anchor="start">250 ms ahead, mean absolute error in mm</text>
+<path fill="none" d="M516 28V425" stroke="#cddadb" stroke-width="1"/>
+<text x="60" y="361" fill="#536b7b" font-size="15" font-weight="400" text-anchor="end">0</text>
+<path fill="none" d="M73 356H476" stroke="#dce4e4" stroke-width="1"/>
+<text x="60" y="313" fill="#536b7b" font-size="15" font-weight="400" text-anchor="end">10</text>
+<path fill="none" d="M73 308H476" stroke="#dce4e4" stroke-width="1"/>
+<text x="60" y="265" fill="#536b7b" font-size="15" font-weight="400" text-anchor="end">20</text>
+<path fill="none" d="M73 260H476" stroke="#dce4e4" stroke-width="1"/>
+<text x="60" y="217" fill="#536b7b" font-size="15" font-weight="400" text-anchor="end">30</text>
+<path fill="none" d="M73 212H476" stroke="#dce4e4" stroke-width="1"/>
+<text x="60" y="169" fill="#536b7b" font-size="15" font-weight="400" text-anchor="end">40</text>
+<path fill="none" d="M73 164H476" stroke="#dce4e4" stroke-width="1"/>
+<path fill="none" d="M73.00 315.25 L77.03 312.17 L81.06 308.97 L85.09 305.64 L89.12 302.19 L93.15 298.63 L97.18 294.94 L101.21 291.15 L105.24 287.26 L109.27 283.29 L113.30 279.24 L117.33 275.12 L121.36 270.86 L125.39 266.60 L129.42 262.36 L133.45 258.13 L137.48 254.02 L141.51 250.08 L145.54 245.79 L149.57 242.23 L153.60 239.44 L157.63 236.72 L161.66 232.96 L165.69 229.35 L169.72 226.03 L173.75 223.38 L177.78 220.95 L181.81 218.64 L185.84 216.54 L189.87 214.71 L193.90 213.15 L197.93 211.87 L201.96 210.84 L205.99 209.69 L210.02 208.76 L214.05 208.05 L218.08 207.57 L222.11 207.32 L226.14 207.26 L230.17 207.40 L234.20 207.46 L238.23 207.48 L242.26 207.66 L246.29 208.00 L250.32 208.49 L254.35 209.12 L258.38 209.89 L262.41 210.82 L266.44 211.90 L270.47 213.14 L274.50 214.52 L278.53 216.05 L282.56 217.73 L286.59 219.55 L290.62 221.88 L294.65 224.52 L298.68 227.32 L302.71 230.22 L306.74 233.24 L310.77 235.62 L314.80 238.10 L318.83 240.68 L322.86 243.35 L326.89 246.09 L330.92 248.91 L334.95 251.81 L338.98 255.08 L343.01 258.39 L347.04 261.70 L351.07 265.02 L355.10 268.37 L359.13 272.04 L363.16 275.71 L367.19 279.39 L371.22 283.22 L375.25 286.53 L379.28 289.56 L383.31 293.17 L387.34 297.16 L391.37 300.62 L395.40 303.87 L399.43 307.01 L403.46 309.53 L407.49 312.45 L411.52 315.31 L415.55 317.91 L419.58 320.08 L423.61 322.08 L427.64 324.04 L431.67 326.68 L435.70 329.37 L439.73 332.04 L443.76 333.75 L447.79 335.16 L451.82 336.54 L455.85 338.08 L459.88 339.59 L463.91 341.06 L467.94 342.47 L471.97 343.89 L476.00 345.31" stroke="#007569" stroke-width="3.3"/>
+<path fill="none" d="M74 129h29" stroke="#007569" stroke-width="3.3"/>
+<text x="113" y="134" fill="#122c40" font-size="16" font-weight="400" text-anchor="start">Rise</text>
+<path fill="none" d="M73.00 314.11 L77.03 311.52 L81.06 308.83 L85.09 306.06 L89.12 303.18 L93.15 299.91 L97.18 295.41 L101.21 290.82 L105.24 286.15 L109.27 281.46 L113.30 276.98 L117.33 273.21 L121.36 269.60 L125.39 265.34 L129.42 260.97 L133.45 256.53 L137.48 252.03 L141.51 248.22 L145.54 244.53 L149.57 240.76 L153.60 237.45 L157.63 234.66 L161.66 231.94 L165.69 229.01 L169.72 225.86 L173.75 222.78 L177.78 219.79 L181.81 216.85 L185.84 212.48 L189.87 208.16 L193.90 204.02 L197.93 202.44 L201.96 200.67 L205.99 199.06 L210.02 197.51 L214.05 193.91 L218.08 191.87 L222.11 190.91 L226.14 190.12 L230.17 188.38 L234.20 186.86 L238.23 185.57 L242.26 184.52 L246.29 183.69 L250.32 183.09 L254.35 182.72 L258.38 182.56 L262.41 182.60 L266.44 182.84 L270.47 183.28 L274.50 184.73 L278.53 186.31 L282.56 188.00 L286.59 189.78 L290.62 191.52 L294.65 193.42 L298.68 195.48 L302.71 197.68 L306.74 200.03 L310.77 202.51 L314.80 205.11 L318.83 207.84 L322.86 210.69 L326.89 213.66 L330.92 216.74 L334.95 219.93 L338.98 223.21 L343.01 226.74 L347.04 231.01 L351.07 235.62 L355.10 239.89 L359.13 243.41 L363.16 246.96 L367.19 250.53 L371.22 254.09 L375.25 256.98 L379.28 259.80 L383.31 262.91 L387.34 266.28 L391.37 269.70 L395.40 273.53 L399.43 277.62 L403.46 281.47 L407.49 285.22 L411.52 289.34 L415.55 293.70 L419.58 297.89 L423.61 301.80 L427.64 305.36 L431.67 309.03 L435.70 313.28 L439.73 317.37 L443.76 320.84 L447.79 324.61 L451.82 327.51 L455.85 330.02 L459.88 332.75 L463.91 335.47 L467.94 338.56 L471.97 341.16 L476.00 342.77" stroke="#ba4a2e" stroke-width="3.3" stroke-dasharray="8 5"/>
+<path fill="none" d="M204 129h29" stroke="#ba4a2e" stroke-width="3.3" stroke-dasharray="8 5"/>
+<text x="243" y="134" fill="#122c40" font-size="16" font-weight="400" text-anchor="start">Lower, reversed</text>
+<text x="73.0" y="382" fill="#536b7b" font-size="14" font-weight="400" text-anchor="middle">0%</text>
+<text x="173.75" y="382" fill="#536b7b" font-size="14" font-weight="400" text-anchor="middle">25%</text>
+<text x="274.5" y="382" fill="#536b7b" font-size="14" font-weight="400" text-anchor="middle">50%</text>
+<text x="375.25" y="382" fill="#536b7b" font-size="14" font-weight="400" text-anchor="middle">75%</text>
+<text x="476.0" y="382" fill="#536b7b" font-size="14" font-weight="400" text-anchor="middle">100%</text>
+<text x="274" y="421" fill="#122c40" font-size="16" font-weight="400" text-anchor="middle">Seated  →  upright, aligned time</text>
+<path fill="none" d="M554 129h26" stroke="#007569" stroke-width="9"/>
+<text x="588" y="134" fill="#122c40" font-size="16" font-weight="400" text-anchor="start">Moving</text>
+<path fill="none" d="M714 129h26" stroke="#8a9da9" stroke-width="9"/>
+<text x="748" y="134" fill="#122c40" font-size="16" font-weight="400" text-anchor="start">Slower</text>
+<text x="552" y="187" fill="#122c40" font-size="16" font-weight="400" text-anchor="start">Full model</text>
+<path fill="none" d="M672 173h77.45" stroke="#007569" stroke-width="11"/>
+<text x="759.45" y="178" fill="#122c40" font-size="14" font-weight="400" text-anchor="start">20.6</text>
+<path fill="none" d="M672 191h46.35" stroke="#8a9da9" stroke-width="11"/>
+<text x="728.35" y="196" fill="#122c40" font-size="14" font-weight="400" text-anchor="start">12.3</text>
+<text x="552" y="238" fill="#122c40" font-size="16" font-weight="400" text-anchor="start">Height only</text>
+<path fill="none" d="M672 224h80.06" stroke="#007569" stroke-width="11"/>
+<text x="762.06" y="229" fill="#122c40" font-size="14" font-weight="400" text-anchor="start">21.3</text>
+<path fill="none" d="M672 242h51.88" stroke="#8a9da9" stroke-width="11"/>
+<text x="733.88" y="247" fill="#122c40" font-size="14" font-weight="400" text-anchor="start">13.8</text>
+<text x="552" y="289" fill="#122c40" font-size="16" font-weight="400" text-anchor="start">Velocity</text>
+<path fill="none" d="M672 275h163.06" stroke="#007569" stroke-width="11"/>
+<text x="845.06" y="280" fill="#122c40" font-size="14" font-weight="400" text-anchor="start">43.4</text>
+<path fill="none" d="M672 293h32.97" stroke="#8a9da9" stroke-width="11"/>
+<text x="714.97" y="298" fill="#122c40" font-size="14" font-weight="400" text-anchor="start">8.8</text>
+<text x="552" y="340" fill="#122c40" font-size="16" font-weight="400" text-anchor="start">Hold</text>
+<path fill="none" d="M672 326h296.85" stroke="#007569" stroke-width="11"/>
+<text x="978.85" y="331" fill="#122c40" font-size="14" font-weight="400" text-anchor="start">79.0</text>
+<path fill="none" d="M672 344h32.68" stroke="#8a9da9" stroke-width="11"/>
+<text x="714.68" y="349" fill="#122c40" font-size="14" font-weight="400" text-anchor="start">8.7</text>
+<text x="552" y="394" fill="#536b7b" font-size="15" font-weight="400" text-anchor="start">Moving means over 0.10 m/s in the last 100 ms.</text>
+<text x="552" y="420" fill="#536b7b" font-size="15" font-weight="400" text-anchor="start">External test, 12 people given equal weight.</text>
+</g></svg>
