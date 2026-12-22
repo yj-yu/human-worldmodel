@@ -40,7 +40,7 @@ hwm = "human_worldmodel.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-human_worldmodel = ["dashboard/assets/*", "studio3d/assets/*", "learning/sensor_weights.json"]
+human_worldmodel = ["dashboard/assets/*", "studio3d/assets/*", "learning/sensor_weights.json", "learning/rhythm_weights.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
