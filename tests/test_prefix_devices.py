@@ -114,3 +114,54 @@ def test_squared_loss_identity_after_swapping_devices_and_repeating_starts():
     )
     r = summary["cross"]["loss"]["recent"]
     assert r["rmse"] ** 2 == pytest.approx(r["mse"])
+
+
+def test_error_decomposition_and_held_out_recalibration():
+    from tools.evidence import prefix_adapt as adapt
+
+    rng = np.random.default_rng(408)
+    s = take(window())[0]
+    records = []
+    for j in range(7):
+        for k in range(4):
+            m = replace(
+                s,
+                person=j,
+                recipe=k,
+                change=rng.normal(size=(2, 6)),
+                prefix=rng.uniform(80, 125, (2, 3)),
+            )
+            records.append(m)
+    records.append(records[-1])
+    frozen = d.forecasts(records, d.Sensor())
+    channel = adapt.Channel.make(records, frozen, 0)
+    expected = adapt.predict(channel)
+    # Change one person's targets or the entire other channel.
+    later = replace(channel, actual=channel.actual.copy())
+    later.actual[:4] += 800
+    changed = adapt.predict(later)
+    for k in changed:
+        np.testing.assert_array_equal(expected[k][:4], changed[k][:4])
+    pair = [replace(m, change=m.change.copy(), prefix=m.prefix.copy()) for m in records]
+    for m in pair:
+        m.change[1] += 10
+        m.prefix[1] += 40
+    unseen = adapt.Channel.make(pair, d.forecasts(pair, d.Sensor()), 0)
+    for k, r in adapt.predict(unseen).items():
+        np.testing.assert_array_equal(expected[k], r)
+    vote = d.fit.equal_weight(channel.ids)
+    terms = adapt.dissect(channel.recent, channel.actual, vote)
+    loss = vote @ ((channel.recent - channel.actual) ** 2).mean(axis=1)
+    assert terms["squared_mean_error"] + terms["centered_error"] == pytest.approx(loss)
+    # When the input varies only with recipe, re-centering reproduces the
+    # training recipe mean and penalized slopes cannot improve a constant.
+    same = replace(
+        channel,
+        endpoint=np.zeros_like(channel.actual),
+        recent=np.ones_like(channel.actual),
+        design=channel.design.copy(),
+    )
+    same.design[:, 4:] = 0
+    result = adapt.predict(same)
+    for k in ["center_endpoint", "center_recent", "direct_level", "direct_trend"]:
+        np.testing.assert_allclose(result[k], result["recipe"], atol=1e-12)
