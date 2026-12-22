@@ -607,8 +607,10 @@
         a?.water,
         a?.food,
         a?.foods,
+        a?.plate?.count,
         a?.served,
         scene.tray,
+        scene.trayPlate?.count,
       ].join('|');
       if (key === bodyKey) return;
       bodyKey = key;
@@ -700,6 +702,8 @@
         scene.action?.phase,
         scene.action?.hold,
         scene.action?.served,
+        scene.action?.plate?.count,
+        scene.trayPlate?.count,
         scene.tray,
         highlight,
         ...view.vp,

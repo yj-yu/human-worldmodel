@@ -1,0 +1,448 @@
+/* The model owns nutrient delivery. This maps a portion of that same
+ * time interval into hand poses and the solid remaining on the plate. */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio,
+    pi = Math.PI;
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const ease = (a, b, x) => {
+    const u = clamp((x - a) / (b - a));
+    return u * u * (3 - 2 * u);
+  };
+  const snap = (x) => (Math.abs(x - Math.round(x)) < 1e-9 ? Math.round(x) : x);
+  // A serving can be cut short while the source recipe stays unchanged.
+  // Even when a reduced recipe can be represented without rounding, keep
+  // the original plate and denominators during review.
+  function plan(event) {
+    if (event?.kind !== 'meal') return null;
+    const source = S.Dynamics.offered(event);
+    if (!source.items?.length) return null;
+    const grams = source.items.reduce((sum, item) => sum + item.grams, 0);
+    const share = event.duration / source.duration;
+    const plate = { grams, share, carbs: source.amount, sugars: source.sugars };
+    const id = source.items[0].id;
+    if (source.items.length !== 1 || id !== 'pie') return plate;
+    // Three illustrative mouthfuls per whole piece. A fractional serving
+    // starts with the cut piece, so the lower layers can all stay put.
+    const count = grams / S.Foods.record(id).grams;
+    const units = Math.ceil(snap(count));
+    const first = count - units + 1;
+    const lead = Math.ceil(snap(first * 3));
+    const bites = lead + 3 * (units - 1);
+    return { ...plate, count, units, first, lead, bites };
+  }
+  // No intake during approach and return. Pull the bite through at the
+  // lips. This smooth, invertible interval supports scrubbing either way.
+  const begin = 0.372,
+    end = 0.602;
+  function state(p, phase) {
+    const cursor = snap(clamp(phase) * p.bites);
+    const i = Math.min(p.bites - 1, Math.floor(cursor));
+    const t = cursor - i;
+    const n = i < p.lead ? p.lead : 3;
+    const j = i < p.lead ? i : (i - p.lead) % 3;
+    const which = i < p.lead ? 0 : 1 + Math.floor((i - p.lead) / 3);
+    const size = which === 0 ? p.first : 1;
+    const part = (1 - Math.cos(pi * clamp((t - begin) / (end - begin)))) / 2;
+    const fraction = size * (1 - (j + part) / n);
+    const stock = p.units - which - 1;
+    const left = stock + fraction;
+    return { i, t, n, j, which, part, stock, fraction, left, clock: clamp(1 - left / p.count) };
+  }
+  function weight(p, clock) {
+    const used = clamp(clock * p.share);
+    return {
+      grams: p.grams * used,
+      rest: p.grams * (1 - used),
+      carbs: p.carbs * used,
+      sugars: p.sugars == null ? null : p.sugars * used,
+    };
+  }
+  function index(p, clock) {
+    const used = clamp(clock * p.share) * p.count;
+    return snap(used < p.first ? (p.lead * used) / p.first : p.lead + 3 * (used - p.first));
+  }
+  function atIndex(p, k) {
+    return clamp((k < p.lead ? (p.first * k) / p.lead : p.first + (k - p.lead) / 3) / (p.count * p.share));
+  }
+  function timeline(p) {
+    if (!p.bites)
+      return { read: (phase) => clamp(phase / p.share), seek: (clock) => clock * p.share, end: p.share };
+    const seek = (clock) => {
+      const k = index(p, clock);
+      if (Number.isInteger(k)) return k / p.bites;
+      const f = Math.acos(1 - 2 * (k - Math.floor(k))) / pi;
+      return (Math.floor(k) + begin + (end - begin) * f) / p.bites;
+    };
+    const read = (phase) => clamp(state(p, phase).clock / p.share);
+    const step = (phase, direction) => {
+      const k = index(p, read(phase));
+      return seek(atIndex(p, direction > 0 ? Math.floor(k) + 1 : Math.ceil(k) - 1));
+    };
+    return { read, seek, step, end: seek(1) };
+  }
+  function seconds(p) {
+    // Compress long meals while leaving the paused contact frames accessible.
+    return Math.min(32, 2.6 + p.bites * 0.83);
+  }
+  // Millimetre-scale chocolate coating, sponge and filled centre. In
+  // local coordinates w points towards the lips. The front contour of
+  // each column ends on the outer wall or the active curved cut.
+  const radius = 0.0365,
+    half = 0.0145;
+  function profile(n) {
+    const cols = [];
+    for (let i = 0; i <= n; i++) {
+      const a = (pi * i) / n,
+        u = -Math.cos(a),
+        rim = i === 0 || i === n ? 0 : Math.sin(a);
+      const tooth = Math.sin(12.5 * u) ** 2;
+      cols.push({ u, rim, arc: (0.14 + 0.026 * tooth) * u * u + 0.0032 * Math.sin(9 * u) ** 2 });
+    }
+    return cols;
+  }
+  const fine = profile(80),
+    small = profile(28);
+  function area(cols, c) {
+    let total = 0,
+      last,
+      x;
+    for (const { u, rim, arc } of cols) {
+      const h = Math.min(2 * rim, Math.max(0, c + arc + rim));
+      if (last != null) total += (u - x) * (h + last) * 0.5;
+      x = u;
+      last = h;
+    }
+    return total;
+  }
+  function section(left, simple = false) {
+    const cols = simple ? small : fine;
+    let c = 1;
+    if (left <= 0) return { rows: [], contact: { u: 0, hi: -1 }, c: -1 };
+    if (left < 1) {
+      const target = area(cols, 1) * Math.max(0, left);
+      let lo = -1.2,
+        hi = 1;
+      // Every horizontal layer is a scaled copy of this polygon.
+      // Integrate the polygon we actually draw instead of a smooth disk.
+      for (let i = 0; i < 34; i++) {
+        c = (lo + hi) * 0.5;
+        if (area(cols, c) < target) lo = c;
+        else hi = c;
+      }
+    }
+    let rows = cols.map(({ u, rim, arc }) => ({
+      u,
+      lo: -rim,
+      hi: Math.min(rim, Math.max(-rim, c + arc)),
+      cut: c + arc < rim,
+    }));
+    // Trim zero-thickness strips before building the sidewalls.
+    const first = rows.findIndex((r) => r.hi > r.lo),
+      last = rows.findLastIndex((r) => r.hi > r.lo);
+    if (first >= 1) rows = rows.slice(first - 1, last + 2);
+    const mid = rows.reduce((best, r, i) => (Math.abs(r.u) < Math.abs(rows[best].u) ? i : best), 0);
+    let contact = rows[mid];
+    if (contact.hi === contact.lo)
+      for (const row of rows) if (row.hi - row.lo > contact.hi - contact.lo) contact = row;
+    return { rows, contact, c };
+  }
+  // A shallow 3D bevel catches the room light. Separate normals on the
+  // exposed surface leave a sharp edge at the break in the coating.
+  const bands = [
+    [-half, 0.929],
+    [-0.014, 0.969],
+    [-0.0126, 0.994],
+    [-0.0115, 1],
+    [-0.004, 0.994],
+    [-0.0032, 0.984],
+    [-0.0028, 0.976],
+    [0.0028, 0.976],
+    [0.0032, 0.984],
+    [0.004, 0.994],
+    [0.0115, 1],
+    [0.0126, 0.994],
+    [0.014, 0.969],
+    [half, 0.929],
+  ];
+  const crust = [
+    0x542918, 0x5e301c, 0x65351e, 0x6c3a21, 0x4d2317, 0x442016, 0x5e2917, 0x482215, 0x552718, 0x713a21, 0x733c25,
+    0x77442e, 0x7d4932,
+  ];
+  const inside = [
+    0x5d3020, 0x955536, 0xce8543, 0xe2a459, 0xc87e43, 0xffdb9f, 0xffebcd, 0xffdb9f, 0xc87e43, 0xe2a459, 0xce8543,
+    0x955536, 0x663729,
+  ];
+  const orient = (u, y, w) => [0.8 * u - 0.6 * w, y, 0.6 * u + 0.8 * w];
+  const point = (u, y, w, q = 1) => orient(radius * q * u, y, radius * q * w);
+  function solid(m, cut, plain = false) {
+    const { rows } = cut,
+      n = rows.length - 1;
+    if (n < 1) return;
+    const T = S.HomeMesh.Mat;
+    const edge = plain
+      ? [
+          [-half, 0.929],
+          [-0.0126, 0.994],
+          [-0.0032, 0.984],
+          [0.0032, 0.984],
+          [0.0126, 0.994],
+          [half, 0.929],
+        ]
+      : bands;
+    for (const sign of [-1, 1]) {
+      const top = sign > 0;
+      m.patch(n, plain ? 1 : 6, 2 * radius, 2 * radius, top ? 0x673620 : 0x532b1b, T.chocolate, (x, t, i) => {
+        const { u, lo, hi } = rows[i];
+        const w = top ? hi + (lo - hi) * t : lo + (hi - lo) * t;
+        const r = Math.hypot(u, w);
+        const rough = plain ? 0 : 0.013 * Math.sin(14.6 * u - 32 * w) * Math.cos(18 * u + 4 * w);
+        const tilt = 0.133 * r * r * r + rough;
+        return [point(u, sign * half, w, 0.929), S.HomeMesh.unit(orient(tilt * u, sign, tilt * w))];
+      });
+    }
+    for (const side of ['lo', 'hi']) {
+      const back = side === 'lo',
+        sign = back ? -1 : 1;
+      const exposed = (i) => !back && (rows[i].cut || rows[i + 1].cut);
+      for (let start = 0; start < n; ) {
+        const broken = exposed(start);
+        let stop = start + 1;
+        while (stop < n && exposed(stop) === broken) stop++;
+        for (let j = 1; j < edge.length; j++) {
+          const color = plain
+            ? [0x5f301a, 0x6c3c24, 0x4e2417, 0x70381d, 0x784732][j - 1]
+            : (broken ? inside : crust)[j - 1];
+          m.patch(
+            stop - start,
+            1,
+            0.08,
+            edge[j][0] - edge[j - 1][0],
+            color,
+            broken ? T.paint : T.chocolate,
+            (_, v, k) => {
+              const i = start + k,
+                col = rows[i];
+              const [y, q] = edge[j - (back ? v : 1 - v)];
+              const a = rows[Math.max(start, i - 1)],
+                b = rows[Math.min(stop, i + 1)];
+              const normal = broken ? S.HomeMesh.unit([a.hi - b.hi, 0, b.u - a.u]) : [col.u, 0, col[side]];
+              const sy = broken ? 0 : (-radius * (edge[j][1] - edge[j - 1][1])) / (edge[j][0] - edge[j - 1][0]);
+              return [
+                point(col.u, y, col[side], q),
+                S.HomeMesh.unit(orient(normal[0], sy, sign * Math.abs(normal[2]))),
+              ];
+            },
+          );
+        }
+        start = stop;
+      }
+    }
+  }
+  // Decorative glaze and porous sponge are excluded from the dose.
+  function detail(m, cut, plain) {
+    const rows = cut.rows,
+      n = rows.length - 1,
+      T = S.HomeMesh.Mat;
+    if (n < 1) return;
+    for (const offset of [-0.64, -0.34, -0.04, 0.26, 0.56]) {
+      m.patch(n, plain ? 2 : 4, 0.074, 0.0016, 0x83482a, T.chocolate, (_, v, i) => {
+        const { u, lo, hi } = rows[i];
+        const middle = offset + 0.057 * Math.sin(6.5 * u + 1.1) + 0.092 * u;
+        const w = Math.max(lo, Math.min(hi, middle + 0.022 * (1 - 2 * v)));
+        const a = clamp((Math.min(middle - lo, hi - middle) - 0.018) * 26);
+        const height = half + a * (0.00012 + 0.00049 * Math.sin(pi * v));
+        return [point(u, height, w, 0.929), S.HomeMesh.unit(orient(0, 1, (1 - 2 * v) * a * 0.81))];
+      });
+    }
+    if (plain || cut.c >= 1 || n < 5) return;
+    for (let k = 0; k < 86; k++) {
+      const i = 2 + ((k * 19) % (n - 3)),
+        a = rows[i],
+        b = rows[i + 1];
+      if (!a.cut || !b.cut || a.hi - a.lo < 0.04 || b.hi - b.lo < 0.04) continue;
+      const y = (k % 2 ? 1 : -1) * (0.0048 + 0.006 * (0.5 + 0.5 * Math.sin(2.91 * k)));
+      const q = 0.994 + (0.006 * (Math.abs(y) - 0.004)) / 0.0075;
+      const size = 0.00017 + 0.00026 * (1 + Math.sin(6.93 * k));
+      m.patch(6, 1, 0.001, 0.001, k % 3 === 0 ? 0xffcf79 : 0xa96532, T.paint, (t, v) => {
+        const angle = t * 2 * pi,
+          r = 0.5 + 0.42 * Math.sin(angle) * v;
+        const u = a.u + (b.u - a.u) * r,
+          w = a.hi + (b.hi - a.hi) * r;
+        return [point(u, y + Math.cos(angle) * size * v, w + 0.0017, q), orient(0, 0, 1)];
+      });
+    }
+  }
+  let stockMesh;
+  function whole(m) {
+    if (!stockMesh) {
+      const cake = S.HomeMesh.create();
+      const cut = section(1, true);
+      solid(cake, cut, true);
+      detail(cake, cut, true);
+      stockMesh = cake.patches;
+    }
+    m.instance(stockMesh, true);
+  }
+  // South place setting, in the same coordinates as HomeRoom.dining.
+  // The last object placed is the first to be picked up. Lower stacks
+  // are never re-centred when the piece in the hand changes.
+  function spot(i) {
+    const [x, z] = [
+      [-0.039, 0.022],
+      [0, -0.045],
+      [0.039, 0.022],
+    ][i % 3];
+    return [-2.51 + x, 0.8126 + half + 2 * half * Math.floor(i / 3), -0.748 + z];
+  }
+  function position(d, height, fallback) {
+    if (!d.served) return fallback;
+    const [x, y, z] = d.pickup;
+    const [cx, cz] = S.HomeActor.seat('table').p;
+    return [x - cx, y - height, z - cz];
+  }
+  function dish(p, phase, served) {
+    const frame = state(p, phase);
+    const { j, n, t, stock, fraction } = frame;
+    // Rest briefly between consecutive bites. Descend all the way to
+    // the next place on the plate only after the piece is gone.
+    const start = j === 0 ? 0 : 0.39,
+      finish = j + 1 === n ? 0 : 0.39;
+    const reach = start + (1 - start) * ease(0.02, begin, t) - (1 - finish) * ease(end, 0.98, t);
+    const transfer = j + 1 === n ? ease(end, 0.94, t) : 0;
+    const next = spot(Math.max(0, stock - 1));
+    const pickup = spot(stock).map((x, i) => x + transfer * (next[i] - x));
+    const tilt = 0.24 * Math.sin(pi * reach) + 0.045 * reach;
+    const cut = section(fraction);
+    const { u, hi } = cut.contact;
+    const [x, y, z] = point(u, 0, hi, 0.976);
+    // Turn the far corner of the snack between the fingers as the
+    // elbow comes forward. Rotate the grip and lip target together.
+    const turn = 0.8 * ease(0.15, 0.96, reach),
+      roll = -0.488 * ease(0.16, 0.9, reach);
+    const axes = S.HomeMesh.basis(turn, roll, tilt);
+    const tip = S.HomeMesh.apply([x, y, z], axes);
+    // Open an empty hand before approaching the next piece.
+    const lift = ease(0, 0.23, reach) * (j + 1 === n ? 1 - ease(0.64, 0.8, t) : 1);
+    return {
+      id: 'pie',
+      served,
+      phase,
+      reach,
+      tilt,
+      turn,
+      roll,
+      axes,
+      width: 0.041,
+      frame,
+      pickup,
+      tip,
+      cut,
+      lift,
+      wrist: [0.108, 0.051 - 0.031 * lift, 0.043],
+    };
+  }
+  function setting(m, d, shades) {
+    if (!d.served) return;
+    for (let i = 0; i < d.frame.stock; i++) m.group(...spot(i), 0, () => whole(m));
+    // Ground the three stacks on the ceramic plate, including the
+    // active piece if it has not yet lifted.
+    if (shades) {
+      const count = d.frame.stock + Number(d.reach < 0.018 && d.frame.fraction > 0);
+      for (let i = 0; i < Math.min(count, 3); i++) {
+        const [x, y, z] = spot(i);
+        shades.set([...m.world([x, y - half, z]), 0.035], 4 * i);
+      }
+    }
+  }
+  function onTray(m, plate, shades) {
+    // Reuse the same three columns at pickup, during walking and at
+    // the south seat. The porcelain dish rests on the tray liner.
+    m.lathe(
+      0,
+      0.018,
+      0,
+      [
+        [0, 0],
+        [0.078, 0],
+        [0.117, 0.017],
+        [0.117, 0.022],
+        [0.081, 0.012],
+        [0, 0.012],
+      ],
+      0xeee6d6,
+      S.HomeMesh.Mat.ceramic,
+      32,
+    );
+    m.group(2.51, 0.0316 - 0.8126, 0.748, 0, () => {
+      const d = dish(plate, 0, true);
+      setting(m, d, shades);
+      m.group(...d.pickup, 0, () => (d.frame.fraction === 1 ? whole(m) : held(m, d)));
+    });
+  }
+  function held(m, d) {
+    if (d.frame.fraction <= 0) return;
+    solid(m, d.cut);
+    detail(m, d.cut, false);
+  }
+  // Thumb on top, curled index and middle fingers under the edge. Start
+  // above the ceramic and close underneath only as the piece clears it.
+  function hand(m, d) {
+    const T = S.HomeMesh.Mat,
+      tone = 0xc98760;
+    const link = (a, b, r, q) => {
+      m.rod(a, b, r, tone, T.skin, 13, q, false);
+      m.ball(...b, q, q, q, tone, T.skin, 12);
+    };
+    const { lift, wrist } = d;
+    const curl = ease(0.03, 0.57, lift),
+      pinch = ease(0.53, 1, lift);
+    const base = [0.07, 0.031 - 0.027 * lift, 0.008];
+    m.ball(...wrist, 0.031, 0.031, 0.031, tone, T.skin, 16);
+    link(wrist, base, 0.031, 0.025);
+    m.group(...base, -0.12, () => m.ball(0, 0, 0, 0.03, 0.022, 0.037, tone, T.skin, 20), -0.29);
+    const thumb = [0.024, 0.0249, -0.001 - 0.008 * lift];
+    const knuckle = [0.046, 0.033, 0.026];
+    const saddle = [0.081, 0.03 - 0.018 * lift, 0.032];
+    m.ball(...saddle, 0.0175, 0.0175, 0.0175, tone, T.skin, 15);
+    link(saddle, knuckle, 0.0175, 0.0138);
+    link(knuckle, thumb, 0.0135, 0.0101);
+    m.group(
+      ...thumb,
+      -0.55,
+      () => m.ball(0.002, 0.0094, 0.001, 0.0077, 0.0019, 0.0062, 0xe4a884, T.nail, 16),
+      -0.23,
+      0.18,
+    );
+    for (let j = 0; j < 4; j++) {
+      const z = -0.028 + j * 0.016;
+      const r = 0.0089 - j * 0.00046;
+      const root = [0.071, 0.033 - 0.026 * lift, z];
+      const mid = [0.053 + j * 0.001, 0.015 - 0.022 * lift, z - 0.004];
+      const bend = [0.047 + j * 0.002, 0.004 - 0.029 * curl, z - 0.005];
+      const end = [0.046 + j * 0.002 - (0.029 - j * 0.004) * pinch, 0.0005 - 0.02331 * curl, z + 0.002];
+      m.ball(...root, r + 0.004, r + 0.004, r + 0.004, tone, T.skin, 12);
+      link(root, mid, r + 0.004, r + 0.001);
+      link(mid, bend, r + 0.001, r);
+      link(bend, end, r, r * 0.91);
+    }
+  }
+  S.HomeServing = Object.freeze({
+    plan,
+    state,
+    weight,
+    index,
+    atIndex,
+    timeline,
+    seconds,
+    section,
+    solid,
+    spot,
+    position,
+    dish,
+    setting,
+    onTray,
+    held,
+    hand,
+  });
+})(globalThis);

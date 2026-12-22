@@ -342,6 +342,7 @@
     function status(text, stage = 'idle') {
       cut = null;
       $('part').hidden = true;
+      $('serving').hidden = true;
       scope.dataset.stage = stage;
       scope.dataset.paused = 'false';
       $('motion').hidden = !text;
@@ -371,6 +372,25 @@
       }
       return time + ' · ' + round(source.amount) + (e.kind === 'water' ? ' mL' : ' mg');
     }
+    function plateReadout(plate, fraction, paused) {
+      const card = $('serving');
+      card.hidden = !paused;
+      if (!paused) return;
+      const { grams, rest, carbs, sugars } = S.HomeServing.weight(plate, fraction);
+      const g = (n) => Number(n.toFixed(2)) + ' g';
+      card.dataset.grams = grams.toFixed(4);
+      card.dataset.left = rest.toFixed(4);
+      card.style.setProperty('--hm-eaten', (100 * grams) / plate.grams + '%');
+      $('eaten').textContent = t('먹은 양 ', 'Eaten ') + g(grams);
+      $('left').textContent = t('남은 양 ', 'Left ') + g(rest);
+      $('macros').textContent =
+        t('탄수화물 ', 'Carbs ') + g(carbs) + (sugars === null ? '' : ' · ' + t('당류 ', 'Sugars ') + g(sugars));
+      $('bite').hidden = !plate.bites;
+      if (plate.bites) {
+        $('bite-prev').disabled = fraction < 1e-9;
+        $('bite-next').disabled = fraction > 1 - 1e-9;
+      }
+    }
     function transport(result, row, finish = null, hold = false, gate = null) {
       const { id, at, end, temperature, place, action } = row;
       const dt = end - at,
@@ -381,7 +401,8 @@
         hold,
         id,
         kind,
-        foods: (action?.items ?? action?.offer?.items)?.map((e) => e.id),
+        foods: (action?.offer?.items ?? action?.items)?.map((e) => e.id),
+        plate: S.HomeServing.plan(action),
         rpm: action?.rpm,
         water: kind === 'water' ? S.Dynamics.offered(action).amount : undefined,
         minutes: kind === 'water' ? (action.offer?.duration ?? dt) : dt,
@@ -430,7 +451,7 @@
             $('part').hidden = !canCut;
             cut = null;
             if (canCut) {
-              $('taken').textContent = portion(row, elapsed);
+              $('taken').textContent = (config.plate ? t('적용 시 ', 'Keep ') : '') + portion(row, elapsed);
               $('remaining').textContent = route.length
                 ? t('남은 동선은 취소됩니다.', 'Remaining route will be cancelled.')
                 : '';
@@ -449,11 +470,22 @@
             halt(paused);
             if (!review) $('during').textContent = paused ? t('일시 정지', 'Paused') : t('진행 중', 'In progress');
           }
+          if (config.plate) plateReadout(config.plate, fraction, paused);
           if (config.foods?.length) {
-            const next = S.HomeKitchen.describe({ ...config, phase: fraction }).id;
-            if (next !== food) {
-              food = next;
-              $('going').textContent = location + ' · ' + t(...S.Foods.record(food).name);
+            const next = S.HomeKitchen.describe({ ...config, phase: phase ?? fraction });
+            const count = next.frame ? ' · ' + Number(next.frame.left.toFixed(2)) + t('개 남음', ' left') : '';
+            const label = (next.frame ? '' : location + ' · ') + t(...S.Foods.record(next.id).name) + count;
+            if (label !== food) {
+              food = label;
+              $('going').textContent = label;
+            }
+          }
+          if (config.plate) {
+            const second = Math.max(0, Math.min(59, Math.floor(60 * (fraction * dt - elapsed) + 1e-6)));
+            const clock = elapsed + ':' + String(second).padStart(2, '0') + ' / ' + dt + ':00';
+            if ($('elapsed').textContent !== clock) {
+              $('elapsed').textContent = clock;
+              slider.setAttribute('aria-valuetext', clock);
             }
           }
           if (minute !== tick) {
@@ -463,12 +495,14 @@
               const v = V.value(k, H.value(result, k, minute), S.HomeResponseView.digits(k));
               $('going').textContent = S.HomeResponseView.reading(gate, l) + ' · ' + t('현재 ', 'Now ') + v;
             }
-            const detail = elapsed + ' / ' + dt + t('분', ' min');
-            $('elapsed').textContent = detail;
+            if (!config.plate) {
+              const detail = elapsed + ' / ' + dt + t('분', ' min');
+              $('elapsed').textContent = detail;
+              slider.setAttribute('aria-valuetext', l.at(result.start, minute) + ' · ' + detail);
+            }
             $('earlier').disabled = elapsed === 0;
             $('later').disabled = elapsed === dt;
             slider.dataset.elapsed = String(elapsed);
-            slider.setAttribute('aria-valuetext', l.at(result.start, minute) + ' · ' + detail);
             refresh({ ...result, at: minute, temperature, visit: row });
           } else if (changing) inside.render(displayed);
         },
@@ -637,7 +671,7 @@
       // The route holds an uncommitted meal. Cancellation drops it
       // without touching the steps already walked or the body profile.
       const tray = input.items.map((x) => x.id);
-      route.unshift({ id: 'table', input, hold, tray });
+      route.unshift({ id: 'table', input, hold, tray, trayPlate: S.HomeServing.plan(input) });
       request('table');
     }
     function inputValue() {
@@ -1182,6 +1216,7 @@
             return scene.seek((60 * (elapsed + (k === 'earlier' ? -1 : 1))) / Number(slider.max));
           }
           if (k === 'flow') return runClock();
+          if (k === 'bite-next' || k === 'bite-prev') return scene.bite(k === 'bite-next' ? 1 : -1);
           if (k === 'freeze') return scene.pause();
           if (k === 'inspect') return scene.inspect();
           if (k === 'until') return cut?.();
@@ -1312,6 +1347,7 @@
             data: shown.run.data,
             pantry: open === 'fridge',
             tray: player.target === 'table' ? route[0]?.tray : undefined,
+            trayPlate: player.target === 'table' ? route[0]?.trayPlate : undefined,
           };
         },
         window: (percent) => commitWindow(H.vent(day, percent)),

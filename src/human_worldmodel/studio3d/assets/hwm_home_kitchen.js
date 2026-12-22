@@ -30,6 +30,7 @@
   // Portion counts never multiply the number of generated objects.
   function describe(action) {
     if (!action || !['meal', 'water', 'coffee'].includes(action.kind)) return null;
+    if (action.plate?.bites) return S.HomeServing.dish(action.plate, action.phase, action.served);
     const list = action.foods,
       n = list?.length || S.HomeCup.cycles(action);
     const index = Math.min(n - 1, Math.floor(n * action.phase));
@@ -320,6 +321,7 @@
     }
   }
   function held(m, d) {
+    if (d.frame) return S.HomeServing.held(m, d);
     if (d.drink) beverage(m, d);
     else if (d.spoon) {
       const { ball, rod } = m;
@@ -338,7 +340,8 @@
   }
   // Point on the rim, utensil or exposed part of the food in its own local
   // frame. Use this to solve the wrist position at the top of each arc.
-  function contact({ id, drink, spoon, tilt }) {
+  function contact({ id, drink, spoon, tilt, tip: active }) {
+    if (active) return active;
     const tip = {
       pie: [-4, 4, 43],
       apple: [-9, 10, 39],

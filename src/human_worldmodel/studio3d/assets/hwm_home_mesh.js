@@ -36,6 +36,7 @@
     knit: 28,
     sleeve: 29,
     denim: 30,
+    chocolate: 31,
   });
   const sub = (a, b) => a.map((v, i) => v - b[i]);
   const scale = (a, k) => a.map((v) => v * k);

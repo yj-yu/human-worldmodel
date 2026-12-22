@@ -143,6 +143,17 @@
  ${btn('chair-open', t('앉기와 일어서기 확대', 'Inspect sitting and rising'), icon('pulse', 15) + t('동작 보기', 'Motion'), '', 'hidden aria-controls="hm-chair"')}</div>
  ${btn('freeze', t('일시 정지', 'Pause'), icon('pause', 18), '', 'id="hm-freeze" hidden')}
  ${btn('stop', t('중지', 'Stop'), icon('close', 16) + '<span id="hm-stop">' + t('중지', 'Stop') + '</span>', '', 'id="hm-cancel"')}
+ <div id="hm-serving" hidden>
+  <div class="hm-plate-info"><b id="hm-eaten"></b><span id="hm-left"></span></div>
+  <div id="hm-plate-track" aria-hidden="true"></div>
+  <div class="hm-plate-info"><span id="hm-macros"></span>
+   <div id="hm-bite" hidden>
+    ${btn('bite-prev', t('이전 한입', 'Previous bite'), '−', '', 'id="hm-bite-prev"')}
+    <span>${t('한입', 'Bite')}</span>
+    ${btn('bite-next', t('다음 한입', 'Next bite'), '+', '', 'id="hm-bite-next"')}
+   </div>
+  </div>
+ </div>
  <div id="hm-part" hidden><span><strong id="hm-taken"></strong><small id="hm-remaining"></small></span>
  ${btn('until', t('여기까지만 적용', 'Keep up to here'), '', '', 'id="hm-until"')}</div>
  <div id="hm-step-tools" hidden>

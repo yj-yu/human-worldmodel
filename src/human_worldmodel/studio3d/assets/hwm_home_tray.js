@@ -116,8 +116,9 @@
       }
     }
   }
-  function service(m, foods, first = 0, shades = null) {
+  function service(m, foods, first = 0, shades = null, plate = null) {
     fixed(m, 'board', board);
+    if (plate?.bites) return S.HomeServing.onTray(m, plate, shades);
     for (const [i, slot] of layout(foods).entries()) {
       if (i < first) continue;
       const { id, x, z, scale } = slot;
@@ -125,9 +126,9 @@
       m.group(x, 0.018, z, 0, () => fixed(m, id + '/' + scale, (g) => serving(g, slot)));
     }
   }
-  function carry(m, foods, frame, firstPerson = false, shades = null) {
+  function carry(m, foods, frame, firstPerson = false, shades = null, plate = null) {
     m.group(...frame.base, 0, () => {
-      service(m, foods, 0, shades);
+      service(m, foods, 0, shades, plate);
       for (const k of [-1, 1]) palm(m, k);
     });
     if (firstPerson) {

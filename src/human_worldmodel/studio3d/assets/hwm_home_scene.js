@@ -433,6 +433,7 @@
       if (drag?.sash) scene.opening = drag.sash.value;
       if (slide(scene)) moving = true;
       scope.dataset.carrying = String(scene.tray?.length || 0);
+      scope.dataset.trayGrams = String(scene.trayPlate?.grams || 0);
       scope.dataset.sunMinute = String(scene.sunMinute ?? scene.minute);
       if (scene.tray?.length && !plan) {
         // Keep the tray and both wrists in view without changing the
@@ -463,7 +464,11 @@
           } else if (pose) {
             const w = Math.min(1, Math.sin(Math.PI * preview.fraction) * 2.3);
             const s =
-              preview.review || preview.cfg.hold || preview.cfg.kind === 'wash' || preview.cfg.id === 'sink'
+              preview.review ||
+              preview.cfg.hold ||
+              preview.cfg.kind === 'wash' ||
+              preview.cfg.id === 'sink' ||
+              preview.cfg.plate?.bites
                 ? 1
                 : w * w * (3 - 2 * w);
             scene.p = scene.p.map((x, i) => x + s * (pose.p[i] - x));
@@ -472,6 +477,12 @@
             scene.yaw += s * Math.atan2(Math.sin(angle), Math.cos(angle));
             scene.pitch += s * (pose.pitch - scene.pitch);
             if (scene.action.id === 'sink') scene.pitch += 0.305 * S.HomeKitchen.describe(scene.action).reach;
+            if (scene.action.id === 'table' && scene.action.plate?.bites) {
+              // Frame the entire plate above the seek controls, including
+              // during a partial replay and on short touch screens.
+              scene.pitch = h <= 620 ? -1.04 : -0.88;
+              scene.zoom = zoom * (w / h > 1 ? 1.14 : 1.04);
+            }
           }
         }
       }
@@ -713,21 +724,27 @@
       const sofa = cfg.id === 'sofa';
       if (sofa) cfg = { ...cfg, facing: cfg.pose?.heading ?? player.heading };
       const seated = sofa ? S.HomeChair.clock(cfg.facing, cfg.kept) : null;
-      const seconds = seated
-        ? seated.seconds
-        : cfg.kind === 'wash'
-          ? S.HomeWash.seconds
-          : cfg.kind === 'water'
-            ? (cfg.id === 'sink' ? 4.6 : 3.05) * S.HomeCup.cycles(cfg)
-            : cfg.kind === 'asleep'
-              ? 4.6
-              : cfg.kind === 'ergometer'
-                ? 2.8
-                : cfg.kind === 'rest'
-                  ? 2
-                  : 2.8 * Math.min(4, cfg.foods?.length || 1);
+      const seconds = cfg.plate?.bites
+        ? S.HomeServing.seconds(cfg.plate)
+        : seated
+          ? seated.seconds
+          : cfg.kind === 'wash'
+            ? S.HomeWash.seconds
+            : cfg.kind === 'water'
+              ? (cfg.id === 'sink' ? 4.6 : 3.05) * S.HomeCup.cycles(cfg)
+              : cfg.kind === 'asleep'
+                ? 4.6
+                : cfg.kind === 'ergometer'
+                  ? 2.8
+                  : cfg.kind === 'rest'
+                    ? 2
+                    : 2.8 * Math.min(4, cfg.foods?.length || 1);
       const { follow, heading } = player;
-      const timeline = cfg.kind === 'water' ? S.HomeCup.timeline(cfg) : seated;
+      const timeline = cfg.plate
+        ? S.HomeServing.timeline(cfg.plate)
+        : cfg.kind === 'water'
+          ? S.HomeCup.timeline(cfg)
+          : seated;
       const end = timeline?.end ?? 1;
       preview = {
         timeline,
@@ -1039,6 +1056,11 @@
       inspect,
       study: chair.start,
       seek,
+      bite(direction) {
+        if (!preview?.timeline?.step) return;
+        preview.fraction = preview.timeline.step(preview.fraction, direction);
+        pause(true);
+      },
       wake,
       toggle,
       restore,

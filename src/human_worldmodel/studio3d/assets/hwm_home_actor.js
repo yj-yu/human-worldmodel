@@ -16,7 +16,7 @@
       return { p: [3.075, -3.09], height: 1.08, yaw: pi - 0.126, pitch: 0.171 };
     return {
       basin: { p: [4.292, 2.952], height: 1.521, yaw: pi / 2, pitch: -0.762 },
-      table: { p: [-2.51, -0.312], height: 1.251, yaw: 0, pitch: -0.583 },
+      table: { p: [-2.51, -0.284], height: 1.251, yaw: 0, pitch: -0.583 },
       bed: { p: [3.51, -1.6], height: 1.386, yaw: pi, pitch: -0.22 },
       desk: { p: [4.15, -0.32], height: 1.22, yaw: pi / 2, pitch: -0.174 },
       sofa: { p: [1.079, -1.82], height: 1.172, yaw: -pi / 2, pitch: -0.298 },
@@ -163,12 +163,16 @@
       -0.684 * Math.sin(lean) - 0.022 * Math.cos(lean) - 0.062 * Math.sin(angle) - 0.1 * Math.cos(angle),
     ];
     const tip = S.HomeKitchen.contact(dish);
-    const start = S.HomeCup.start(dish, S.HomeCup.sink.feet, 0.932, [spoon ? 0.079 : 0.12, 0.33, -0.421]);
+    const rest = [spoon ? 0.079 : 0.12, 0.33, -0.421];
+    const start = dish.frame
+      ? S.HomeServing.position(dish, 0.617, rest)
+      : S.HomeCup.start(dish, S.HomeCup.sink.feet, 0.932, rest);
     const grip = start.map((v, i) => v + reach * (lips[i] - tip[i] - v));
     const wrist = S.HomeMesh.add(grip, palm(dish));
     return { pitch, lips, grip, wrist };
   }
-  function palm({ width, tilt, drink }) {
+  function palm({ width, tilt, drink, wrist, axes }) {
+    if (wrist) return S.HomeMesh.apply(wrist, axes);
     const c = drink ? Math.cos(tilt) : 1,
       s = drink ? Math.sin(tilt) : 0;
     return [width + 0.063, -0.043 * c - 0.046 * s, -0.043 * s + 0.046 * c];
@@ -187,6 +191,7 @@
     action,
     reach: pull = null,
     tray,
+    trayPlate,
     height = 1.54,
     yaw,
     coarse = false,
@@ -377,17 +382,19 @@
         const core = pull ? { ...gait.root, lean: pull.lean, bend: pull.bend } : gait?.root;
         const lean = core
           ? core.lean
-          : dish?.filling
-            ? leanAtTap(dish)
-            : wash
-              ? wash.lean
-              : cycling
-                ? 0.378
-                : sits
-                  ? 0.081
-                  : 0.035;
+          : dish?.frame
+            ? (table ? 0.13 : 0.048) + 0.096 * reach
+            : dish?.filling
+              ? leanAtTap(dish)
+              : wash
+                ? wash.lean
+                : cycling
+                  ? 0.378
+                  : sits
+                    ? 0.081
+                    : 0.035;
         const carry = dish ? mealPose(dish, lean) : null;
-        if (board) S.HomeTray.carry(m, tray, board, false, shades);
+        if (board) S.HomeTray.carry(m, tray, board, false, shades, trayPlate);
         const torso = [core?.x || 0, hips, 0];
         const turn = core?.chest || 0,
           bend = core?.bend || 0;
@@ -477,7 +484,10 @@
           } else if (carry && side > 0) {
             wrist.splice(0, 3, ...carry.wrist);
             wrist[1] += hips;
-            bendElbow(shoulder, elbow, wrist, side);
+            // The low reach starts over the edge of the tabletop. Swing
+            // the elbow out to clear it, then tuck in on the way up.
+            const pole = dish.frame && table ? 2.84 - 2.3 * reach : 0.45;
+            bendElbow(shoulder, elbow, wrist, side, pole);
           } else if (dish?.filling) {
             // The free hand hangs on the near side of the worktop.
             wrist[2] = -0.079;
@@ -487,7 +497,8 @@
             wrist.splice(0, 3, 0.096 * side, 0.831 + press, -0.217);
             bendElbow(shoulder, elbow, wrist, side);
           } else if (sits) {
-            wrist.splice(0, 3, 0.125 * side, hips + 0.073, -0.23);
+            // Rest the free wrist behind the thick table edge.
+            wrist.splice(0, 3, 0.125 * side, hips + 0.073, table ? -0.136 : -0.23);
             bendElbow(shoulder, elbow, wrist, side);
           } else {
             // Swing about each joint with invariant segment lengths.
@@ -558,6 +569,19 @@
     // Both camera rigs use this grip. Anchor the palm and all four
     // knuckles to the same wrist, then curl the tips around the object.
     function grasp() {
+      if (dish.frame)
+        return group(
+          0,
+          0,
+          0,
+          dish.turn,
+          () => {
+            S.HomeKitchen.held(m, dish);
+            S.HomeServing.hand(m, dish);
+          },
+          dish.roll,
+          dish.tilt,
+        );
       group(0, 0, 0, 0, () => S.HomeKitchen.held(m, dish), 0, dish.tilt);
       group(0, 0, 0, 0, grip, 0, dish.drink ? dish.tilt : 0);
     }
@@ -606,8 +630,13 @@
       // Keep the bowl on its plate. The spoon travels back to the same
       // seat in both views; a mug can tilt while the liquid stays level.
       const { width: x, spoon } = dish;
-      const start = S.HomeCup.start(dish, p, height, [spoon ? 0.07 : 0.122, spoon ? -0.295 : -0.246, -0.418]);
-      const target = [spoon ? 0.039 : dish.drink ? 0.012 : 0.027, spoon ? -0.106 : -0.102, -0.196];
+      const rest = [spoon ? 0.07 : 0.122, spoon ? -0.295 : -0.246, -0.418];
+      const start = dish.frame
+        ? S.HomeServing.position(dish, height, rest)
+        : S.HomeCup.start(dish, p, height, rest);
+      const target = dish.frame
+        ? [0.02, -0.136, -0.169]
+        : [spoon ? 0.039 : dish.drink ? 0.012 : 0.027, spoon ? -0.106 : -0.102, -0.196];
       const [sx, sy, sz] = along(start, target, reach);
       group(
         p[0],
@@ -618,7 +647,9 @@
           group(sx, sy, sz, 0, () => {
             grasp();
             const a = palm(dish);
-            const b = [x + 0.261, -0.239, 0.234];
+            // Continue past the right edge even with a steep downward view
+            // on small screens. A capped wrist keeps the cuff closed.
+            const b = dish.frame ? [x + 0.379, -0.274, 0.552] : [x + 0.261, -0.239, 0.234];
             if (dish.filling) {
               // Keep the elbow above the countertop while filling the mug.
               b[1] += 0.373 * (1 - dish.depart);
@@ -635,14 +666,17 @@
     part(4, () => {
       if (kind === 'asleep') return lyingDown();
       if (dish?.filling) S.HomeCup.pour(m, dish);
-      S.HomeKitchen.setting(m, dish);
-      if (action?.served && action.foods?.length) S.HomeTray.table(m, action, shades);
+      if (dish?.frame) S.HomeServing.setting(m, dish, shades);
+      else {
+        S.HomeKitchen.setting(m, dish);
+        if (action?.served && action.foods?.length) S.HomeTray.table(m, action, shades);
+      }
       if (wash) {
         const [x, z] = S.HomeMap.stations.basin[0];
         group(x, 0, z, -pi / 2, () => S.HomeWash.draw(m, wash, plan, capsule, bendElbow, coarse));
       }
       if (plan || pull) figure();
-      else if (board) group(p[0], 0, p[1], -yaw, () => S.HomeTray.carry(m, tray, board, true));
+      else if (board) group(p[0], 0, p[1], -yaw, () => S.HomeTray.carry(m, tray, board, true, null, trayPlate));
       else if (dish) hold();
       else if (kind === 'ergometer' && (action.hold || (t > 0.15 && t < 0.85))) figure();
     });

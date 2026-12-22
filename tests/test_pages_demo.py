@@ -9589,6 +9589,20 @@ def test_home_preview_scrubbing_and_replaying_a_visit_never_duplicates_a_meal(
     press("run")
     state("action", 0, 0)
     assert page.locator("#hm-earlier").is_disabled()
+    assert page.is_disabled("#hm-bite-prev")
+    assert "12개 남음" in page.inner_text("#hm-going")
+    assert page.get_attribute("#hm-serving", "data-left") == "468.0000"
+    press("bite-next")
+    assert page.get_attribute("#hm-serving", "data-grams") == "13.0000"
+    assert page.get_attribute("#hm-serving", "data-left") == "455.0000"
+    assert page.is_hidden("#hm-until")
+    press("bite-next")
+    assert page.get_attribute("#hm-serving", "data-grams") == "26.0000"
+    assert "1분" in page.inner_text("#hm-taken")
+    assert "23.4 g" in page.inner_text("#hm-taken")
+    assert page.locator("#hm-motion").evaluate("e=>e.scrollWidth<=e.clientWidth")
+    press("bite-prev")
+    assert page.get_attribute("#hm-serving", "data-grams") == "13.0000"
     seek(540)
     press("earlier")
     state("action", 0, 8)
@@ -9597,6 +9611,9 @@ def test_home_preview_scrubbing_and_replaying_a_visit_never_duplicates_a_meal(
     state("action", 0, 10)
     assert "234 g" in page.inner_text("#hm-taken")
     assert page.inner_text("#hm-remaining")
+    assert "6개 남음" in page.inner_text("#hm-going")
+    assert page.inner_text("#hm-macros") == "탄수화물 150 g · 당류 84 g"
+    assert page.inner_text("#hm-elapsed") == "10:00 / 20:00"
     mid = page.inner_text("#hm-vitals")
     press("until")
     state("idle", 10, 10)
@@ -9611,6 +9628,11 @@ def test_home_preview_scrubbing_and_replaying_a_visit_never_duplicates_a_meal(
     seek(300)
     state("review", 10, 5)
     assert page.locator("#hm-until").is_hidden()
+    assert page.get_attribute("#hm-serving", "data-left") == "351.0000"
+    seek(600)
+    assert page.is_disabled("#hm-bite-next")
+    assert "6개 남음" in page.inner_text("#hm-going")
+    assert page.get_attribute("#hm-serving", "data-grams") == "234.0000"
     press("stop")
     assert not reqs
 
@@ -10319,6 +10341,7 @@ def test_home_table_pickup_is_interrupted_before_eating_and_resumes_paused(stage
 
     def walk():
         page.wait_for_selector('#hm-root[data-carrying="2"][data-stage=walking]')
+        assert float(page.get_attribute("#hm-root", "data-tray-grams")) > 0
         page.keyboard.press("Space")
         page.wait_for_selector("#hm-root[data-stage=walking][data-paused=true]")
         assert page.is_hidden("#hm-slider")

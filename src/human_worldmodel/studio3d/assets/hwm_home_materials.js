@@ -578,6 +578,15 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  spec=.008;
  }else if(m==6||m==7){spec=.59;albedo*=.94+.10*tex;}
  else if(m==9||m==16){spec=.235;if(m==9)albedo*=.944+.064*broad+.047*tex;}
+ else if(m==31){
+   spec=.104;
+#ifndef QUICK
+   float dimple=noiseAt(chart*vec2(95.,62.));
+   float bloom=noiseAt(chart*vec2(26.,10.));
+   albedo*=.884+.129*dimple+.103*bloom;
+   spec*=.68+.6*dimple;
+#endif
+ }
 
  else if(m==20||m==21||m==24){
     spec=m==21?.126:.037;

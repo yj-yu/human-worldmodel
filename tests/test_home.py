@@ -537,6 +537,17 @@ def test_home_file_rejects_unknown_fields_collisions_false_clocks_and_measuremen
     """)
 
 
+def test_serving_clock_closed_bites_and_plate_clearance():
+    if not shutil.which("node"):
+        pytest.skip("Node checks the serving geometry and playback clock")
+    subprocess.run(
+        ["node", str(Path(__file__).with_name("home_serving.cjs"))],
+        cwd=ASSETS,
+        check=True,
+        timeout=60,
+    )
+
+
 def test_each_food_has_a_grip_or_table_setting_and_level_liquids_in_both_views():
     run("""
     for(const k of ['home_mesh','home_cup','home_kitchen','home_avatar','home_actor','home_player'])require('./hwm_'+k);

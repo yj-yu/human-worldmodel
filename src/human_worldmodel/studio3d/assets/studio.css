@@ -51619,3 +51619,77 @@ html[lang='ko'] .inspect-actions button {
 @media (max-width: 1050px) {
   #hm-root #hm-gas {display:none;}
 }
+
+/* Food at the playback cursor. The separate Keep control applies whole minutes. */
+#hm-serving {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 5px;
+  padding: 9px 10px 6px;
+  margin: 3px 0;
+  background: rgba(4, 16, 22, .54);
+  border-radius: 12px;
+  color: #cedee5;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#hm-serving .hm-plate-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+#hm-eaten {
+  color: var(--hm-accent);
+}
+#hm-plate-track {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--hm-accent) var(--hm-eaten), #d9e7ed38 var(--hm-eaten));
+}
+#hm-bite {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+#hm-root #hm-serving button {
+  display: grid;
+  place-content: center;
+  font-size: 18px;
+  width: 34px;
+  min-height: 32px;
+  padding: 0;
+  background: #96ebcf1c;
+  border: 1px solid #a2eacd24;
+  color: var(--hm-accent);
+}
+#hm-root #hm-serving button:disabled {
+  opacity: .36;
+}
+#hm-root #hm-serving button:enabled:hover {
+  background: #96ebcf3a;
+}
+@media (max-width: 420px), (max-height: 460px) {
+  #hm-serving {
+    font-size: 11px;
+    padding: 5px 7px;
+    margin: 0;
+    gap: 3px;
+  }
+}
+@media (max-height: 430px) {
+  #hm-serving {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  #hm-serving .hm-plate-info:first-child {
+    display: grid;
+    gap: 0;
+  }
+  #hm-plate-track {
+    display: none;
+  }
+}
