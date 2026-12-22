@@ -148,6 +148,18 @@
           '허기나 갈증, 졸음은 추정하지 않습니다. 시간 버튼에서 방광 부피나 수면 압력처럼 수치가 있는 조건을 골라 주세요.',
           'This model does not estimate sensations such as thirst or hunger. Use Wait to choose a numeric condition like bladder volume or sleep pressure.',
         ),
+        homeStop: t(
+          '조건 바로 앞에 2분 이상 걸리는 식사, 물, 커피, 자전거 또는 스트레스 행동을 적고 같은 행동을 중단하세요.',
+          'Specify a timed meal, water, coffee, cycling or stress lasting at least two minutes immediately before the condition. Stop that same action.',
+        ),
+        homeStopEarly: t(
+          '시작할 때 이미 기준을 만족해 행동과 남은 동선을 취소했습니다.',
+          'Already met on arrival. The action and remaining route were cancelled.',
+        ),
+        homeStopMiss: t(
+          '도착 후 다시 계산했을 때 행동 중 기준에 닿지 않아 시작하지 않았습니다.',
+          'The signal would no longer match during the action after travel. The action did not start.',
+        ),
         homeRule: t(
           '몸 상태나 실내 CO₂ 조건 하나를 넣고, 그 뒤에 행동이나 목적지를 적어 주세요.',
           'Use one body or room CO₂ condition followed by an action or destination.',
@@ -514,9 +526,17 @@
               slider.setAttribute('aria-valuetext', clock);
             }
           }
+          if (gate && id !== 'wait' && (minute !== tick || changing)) {
+            const v = V.value(
+              gate.metric,
+              H.value(result, gate.metric, minute),
+              S.HomeResponseView.digits(gate.metric),
+            );
+            $('during').textContent = S.HomeResponseView.reading(gate, l) + ' · ' + v;
+          }
           if (minute !== tick) {
             tick = minute;
-            if (gate) {
+            if (gate && id === 'wait') {
               const k = gate.metric;
               const v = V.value(k, H.value(result, k, minute), S.HomeResponseView.digits(k));
               $('going').textContent = S.HomeResponseView.reading(gate, l) + ' · ' + t('현재 ', 'Now ') + v;
@@ -642,7 +662,9 @@
           if (route.length) return followRoute();
           if (gate && result.at < trial.at)
             return report(
-              t('조건을 충족하기 전에 기다리기를 끝냈습니다.', 'Stopped waiting before the condition was met.'),
+              id === 'wait'
+                ? t('조건을 충족하기 전에 기다리기를 끝냈습니다.', 'Stopped waiting before the condition was met.')
+                : t('기준에 닿기 전에 행동을 끝냈습니다.', 'Stopped the activity before the first match.'),
             );
           if (gate)
             return report(t('조건을 만족했습니다. ', 'Condition met. ') + S.HomeResponseView.reading(gate, l));
@@ -675,12 +697,24 @@
           return;
         }
         if (item.pickup) {
-          return carryMeal(item.input, item.hold);
+          return carryMeal(item.input, item.hold, item.stopAt);
         }
         if (item.visit) {
           status('');
           refresh();
           return use(item.id);
+        }
+        if (item.stopAt) {
+          try {
+            const cut = S.HomeResponse.resolveStop(day, item, route);
+            route = cut.remaining;
+            return execute(item.id, cut.input, item.hold, item.stopAt);
+          } catch (err) {
+            route = [];
+            status('');
+            refresh();
+            return error(err);
+          }
         }
         execute(item.id, item.input, item.hold);
       } else {
@@ -693,11 +727,11 @@
       if (open !== 'fridge' || !$('serve') || !$('use').reportValidity()) return;
       return carryMeal(inputValue(), $('manual').checked);
     }
-    function carryMeal(input, hold) {
+    function carryMeal(input, hold, stopAt) {
       // The route holds an uncommitted meal. Cancellation drops it
       // without touching the steps already walked or the body profile.
       const tray = input.items.map((x) => x.id);
-      route.unshift({ id: 'table', input, hold, tray, trayPlate: S.HomeServing.plan(input) });
+      route.unshift({ id: 'table', input, hold, stopAt, tray, trayPlate: S.HomeServing.plan(input) });
       request('table');
     }
     function inputValue() {
@@ -852,6 +886,16 @@
           $('preview').insertAdjacentHTML(
             'beforeend',
             B.balance(H.cooling(day, v), t, foot, !!day.person.thermalSweat),
+          );
+        }
+        if (S.HomeResponse.canStop(v)) {
+          const name =
+            selected === 'fridge' && v.kind === 'meal'
+              ? t('식탁에서 먹다가 멈출 조건', 'Stop during a meal at the table')
+              : t('행동 중 멈출 조건', 'Stop on a signal');
+          $('preview').insertAdjacentHTML(
+            'beforeend',
+            B.action('watch-action', name, 'pulse', 'hm-secondary hm-watch'),
           );
         }
         S.HomeCompare.attach($('preview'), day, [{ id: selected, input: v }], l, a.save, comparePreference);
@@ -1269,6 +1313,19 @@
                 ? { day: condition.context.day, lights, sky, minutes: 0, rebased: false }
                 : null;
             return reviewCondition({ condition, setup });
+          }
+          if (k === 'watch-action') {
+            if (!$('use')?.reportValidity()) return;
+            const input = inputValue();
+            const job =
+              selected === 'fridge' && input.kind === 'meal'
+                ? { id: 'table', input, pickup: 'fridge' }
+                : { id: selected, input };
+            const condition = S.HomeResponse.stopPlan(day, job);
+            const manual = $('manual').checked;
+            reviewCondition({ condition }, true);
+            $('manual').checked = manual;
+            return;
           }
           if (k === 'watch') {
             const G = S.HomeResponse;

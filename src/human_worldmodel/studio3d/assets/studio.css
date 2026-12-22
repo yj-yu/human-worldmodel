@@ -51400,6 +51400,36 @@ html[lang='ko'] .inspect-actions button {
   padding-top: 9px;
   overflow-wrap: anywhere;
 }
+#hm-trigger[data-during='true'] #hm-threshold {
+  display: flex;
+  flex-direction: column;
+}
+@media (max-width: 540px) {
+  #hm-trigger[data-during='true'] #hm-threshold .hm-trigger-state {
+    order: -1;
+    border-top: 0;
+    margin: 0 0 8px;
+    padding: 0 0 8px;
+    border-bottom: 1px solid var(--hm-line);
+  }
+}
+.hm-cut-progress {
+  display: block;
+  background: #a2eee32b;
+  overflow: hidden;
+  border-radius: 4px;
+  height: 5px;
+  margin: 8px 0;
+}
+.hm-cut-progress i {
+  display: block;
+  background: var(--hm-accent);
+  height: 100%;
+}
+#hm-cut small {
+  color: var(--hm-quiet);
+  font-size: 12px;
+}
 .hm-trigger-state[data-reached='false'] {
   color: var(--hm-warm);
 }

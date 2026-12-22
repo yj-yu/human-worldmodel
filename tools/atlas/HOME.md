@@ -196,7 +196,7 @@ The learned outputs carry the identifier of the packaged model and a nominal 90%
 
 ## Body-dependent routes
 
-`hwm_home_response.js` sends a gate through the same minute observer as the whole-body panel. Among other inputs, the home route can use sleep pressure (% Process S model scale) and caffeine concentration (mg/L). Neither is a measurement of sleepiness. The observer starts after all prefix jobs and accepts only one metric at each integer minute. Hold `h` requires `h + 1` consecutive observations. Only the first qualifying time counts. There is one gate per route.
+`hwm_home_response.js` sends a gate through the same minute observer as the whole-body panel. Among other inputs, the home route can use sleep pressure (% Process S model scale) and caffeine concentration (mg/L). Neither is a measurement of sleepiness. For a wait, the observer starts after all prefix jobs and accepts only one metric at each integer minute. Hold `h` requires `h + 1` consecutive observations. Only the first qualifying time counts. There is one gate per route.
 
 The preview simulates at most 240 minutes of awake rest in place, with the current room exposure. It stops by minute 1439. For body metrics, when possible it replaces the last non-rest prefix activity by the same duration of awake rest to construct B. The two traces in `simulation.hwm-condition.csv` stop independently. The first row of a trace has `watch_min=0`. Only the qualifying row has `first_match=1`, so a censored trace is distinguishable from a match at its limit. Use the unrounded values for comparisons. Source text is excluded.
 
@@ -205,6 +205,12 @@ The home observer also accepts `roomCO2` (ppm) without adding a fourteenth chann
 The window panel proposes a threshold between the current and 30-minute resting concentrations when the change exceeds 1 ppm in the selected direction. Otherwise it offsets the rounded current value by 1 ppm in that direction. The controls are editable examples. A user can submit a threshold already met or inspect a target the simulation never reaches. No indoor safety or blood gas inference is supported.
 
 The queue holds the predicate. At dispatch it resolves the wait again from the committed day including actual walking and validates the suffix. Further travel to the next station can take additional time. A failed condition leaves already completed actions in place and discards the suffix. Cutting or cancelling a wait never dispatches the next destination. The existing checkpoint format stores only elapsed visits. A void at the trigger minute is a useful boundary test. Compare the last pre-action bladder volume in A to the `void_ml` sample in the executed day for a full void with no extra minute of walking.
+
+### Stopping an activity in progress
+
+An explicit stop binds to the final timed visit preceding the condition. A meal, water, caffeine, cycling or stress visit must last at least two minutes. An activity scheduled from minute 0 through 20 is observed at the start of minutes 0 through 19. Both curves stop at their own first match. B rests for the length of the proposed activity with the same room and prior body state. An initial match or a miss blocks execution. A stop with no following action is valid. The form suggests a level from the middle of the preview as an editable starting point. No simulated future peak or post-stop outcome enters the observer.
+
+The queue carries the full proposal and predicate. After any pickup and walking, the observer runs against the actual arrival state. Only the elapsed visit enters the diary. Later references to leftovers are resolved again from this new partial meal, including its actual start minute. The display shows the current visit’s intake and the remaining portion. During playback, the plate readout shows cumulative consumption across all visits to the same plate. The condition CSV includes the current visit’s quantity and unit, plus carbohydrates and sugars for food. Values for caffeine are in mg. No amount of glucose in blood or urine is attributed to a particular bite.
 
 ## Starting a route with a room change
 

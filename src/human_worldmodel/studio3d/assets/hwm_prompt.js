@@ -64,6 +64,9 @@
       input
         .normalize('NFKC')
         .toLowerCase()
+        // Bind "20분간 먹다" like "20분 동안 먹다", preserving other
+        // intervals and nouns starting with the same syllable.
+        .replace(/(\d+\s*(?:분|시간))간(?=\s*(?:천천히\s*)?(?:먹|섭취|식사|마[시신셔실]))/g, '$1 동안')
         // A verb and its exercise machine describe the same bout.
         // Keep conjunctions and a separate second duration as fresh events.
         .replace(

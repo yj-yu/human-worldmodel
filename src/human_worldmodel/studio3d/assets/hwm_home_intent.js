@@ -269,7 +269,7 @@
       s.replace(/\s+at\s+(?:the\s+)?table$/u, ''),
     );
     const m =
-      /^(?:(남은|남겨\s*(?:둔|놓은)|먹던)\s*)?(.*?)\s*(?:을|를)?\s*(?:(\d+)\s*분(?:만|간|\s*동안)?\s*)?(?:(마저|이어(?:서)?)\s*)?먹(?:기|고|자|을래|는다|어(?:\s*(?:줘|주세요))?)$/u.exec(
+      /^(?:(남은|남겨\s*(?:둔|놓은)|먹던)\s*)?(.*?)\s*(?:을|를)?\s*(?:(\d+)\s*분(?:만|간|\s*동안)?\s*)?(?:(마저|이어(?:서)?)\s*)?먹(?:기|고|자|을래|는다|다가|어(?:\s*(?:줘|주세요))?)$/u.exec(
         ko,
       );
     if (!en && !(m?.[1] || m?.[4])) error('homeLeftSyntax');
@@ -417,7 +417,7 @@
       return 'snow';
     return null;
   }
-  async function read(raw, day, analyze, windowMentioned = false) {
+  async function read(raw, day, analyze, windowMentioned = false, keepReferences = false) {
     const text = raw.normalize('NFKC').trim();
     if (!text) error('empty');
     if (text.length > S.ScenarioPrompt.MAX_LENGTH) error('long');
@@ -433,8 +433,11 @@
       suggested = false;
     for (const { text: line, pause, jobs: windows, leftover } of parts) {
       let items;
-      if (leftover) items = [resumeJob(cursor, leftover)];
-      else if (windows) items = windows;
+      if (leftover) {
+        const job = resumeJob(cursor, leftover);
+        if (keepReferences) job.reference = leftover;
+        items = [job];
+      } else if (windows) items = windows;
       else if (pause) items = [pause];
       else {
         // In a reviewed home route the stand-alone noun after an explicit
@@ -470,5 +473,5 @@
     if (tail) jobs.push({ id: tail.id, visit: true });
     return { jobs, suggested };
   }
-  S.HomeIntent = Object.freeze({ link, destination, compile, read, weather });
+  S.HomeIntent = Object.freeze({ link, destination, compile, read, weather, resumeJob });
 })(globalThis);

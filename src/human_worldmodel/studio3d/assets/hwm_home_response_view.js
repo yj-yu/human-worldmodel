@@ -25,8 +25,8 @@
   function range(context, k) {
     const samples = [context.main, T.comparison(context, k)]
       .filter(Boolean)
-      .flatMap(({ cursor, future }) =>
-        Array.from({ length: future.at - cursor.at + 1 }, (_, i) => H.value(future, k, cursor.at + i)),
+      .flatMap(({ cursor, future, until = future.at }) =>
+        Array.from({ length: until - cursor.at + 1 }, (_, i) => H.value(future, k, cursor.at + i)),
       );
     const low = Math.min(...samples),
       high = Math.max(...samples);
@@ -74,27 +74,88 @@
       <text x="8" y="119">${clock(from)}</text>
       ${until > from ? `<text x="257" y="119" text-anchor="end">${clock(until)}</text>` : ''}</svg>`;
   }
+  // Quantities shown here cover this visit only. Previously eaten grams
+  // belong in the cumulative plate readout during playback.
+  function delivered({ main, before, chosen }, elapsed) {
+    const e = main.future.log.at(-1).action,
+      source = S.Dynamics.offered(e);
+    const kind = e.kind;
+    if (!['meal', 'coffee', 'water'].includes(kind)) return {};
+    const table = before[chosen].id === 'table';
+    const prior = before[chosen].input.resumeAt;
+    const span = prior === undefined ? source.duration : H.leftovers(main.cursor).find((p) => p.at === prior).left;
+    const mass = source.items?.reduce((sum, i) => sum + i.grams, 0);
+    const perMinute = (mass ?? source.amount) / source.duration;
+    return {
+      kind,
+      table,
+      mass,
+      unit: kind === 'water' ? 'mL' : kind === 'coffee' ? 'mg' : 'g',
+      used: perMinute * elapsed,
+      left: perMinute * (span - elapsed),
+      carbs: kind === 'meal' ? (source.amount * elapsed) / source.duration : undefined,
+      sugars: source.sugars === undefined ? undefined : (source.sugars * elapsed) / source.duration,
+    };
+  }
+  function stopping(context, a, l) {
+    const { t } = l;
+    const { before, chosen, after } = context;
+    if (!a.hit || a.hit.minute === a.from)
+      return `<div class="hm-trigger-state" data-reached="false">${
+        a.hit
+          ? t(
+              '시작 전에 이미 기준에 도달합니다. 기준값이나 유지 시간을 바꿔 주세요.',
+              'Already met before the action. Change the threshold or hold time.',
+            )
+          : t(
+              '행동이 끝나기 전에는 기준에 닿지 않습니다. 기준값이나 시간을 바꿔 주세요.',
+              'No match before the activity ends. Adjust the threshold or duration.',
+            )
+      }</div>`;
+    const elapsed = a.hit.minute - a.from;
+    const d = delivered(context, elapsed),
+      n = (x) => Number(x.toFixed(2));
+    const next = after.length
+      ? ' → ' + (after[0].id === 'wait' ? t('시간 보내기', 'Wait') : B.place(after[0].id, t))
+      : '';
+    const kept =
+      d.kind === 'coffee'
+        ? t('카페인 ', 'Caffeine ')
+        : d.kind === 'meal' && !d.mass
+          ? t('탄수화물 ', 'Carbs ')
+          : t('섭취 ', 'Taken ');
+    const pending = d.table && d.mass ? t('식탁에 ', 'On table ') : t('미섭취 ', 'Not taken ');
+    const ratio = elapsed / T.duration(before[chosen]);
+    return `<div class="hm-trigger-state" data-reached="true" id="hm-cut" data-minutes="${elapsed}">
+      <b>${elapsed}${t('분 뒤 중단', ' min to stop')}${next}</b>
+      <span class="hm-cut-progress"><i style="width:${100 * ratio}%"></i></span>
+      ${d.kind ? `<div>${kept}${n(d.used)} ${d.unit} · ${pending}${n(d.left)} ${d.unit}</div>` : ''}
+      ${d.mass ? `<small>${t('섭취 탄수화물 ', 'Carbs taken ')}${n(d.carbs)} g${d.sugars == null ? '' : ' · ' + t('당류 ', 'Sugars ') + n(d.sugars) + ' g'}</small>` : ''}
+    </div>`;
+  }
   function stamp({ a, b, context, gate, alternate }, l) {
     const { day, chosen, before, main, after } = context,
       { t } = l;
     const time = (r) => (r.hit ? l.at(day.start, r.hit.minute) : t('미도달', 'No hit'));
     const next = after[0];
     const how = t('조건을 만족한 시각', 'First qualifying time');
-    const air = gate.metric === 'roomCO2';
+    const air = gate.metric === 'roomCO2' && !context.during;
     const panel = (d) => t('창 ', 'Window ') + S.HomeAirView.pct(d.cursor.opening, t);
-    const note = air
-      ? t(
-          '같은 사람과 활동 기록에서 창을 연 폭만 바꿉니다. 시작 농도 ',
-          'Same person and prior activities. Only the opening changes. Starts at ',
-        ) +
-        number('roomCO2', H.value(main.cursor, 'roomCO2')) +
-        ' ppm.'
-      : b
-        ? t('B에서는 ', 'B replaces ') +
-          label(before[chosen], l) +
-          t(' 대신 같은 시간 쉽니다.', ' with rest of the same duration.')
-        : t('현재 상태에서 깨어서 기다립니다.', 'Wait awake from the current state.');
-    const wait = main.future.at - a.from;
+    const note = context.during
+      ? t('B는 같은 시간 동안 쉽니다.', 'B rests for the same duration.')
+      : air
+        ? t(
+            '같은 사람과 활동 기록에서 창을 연 폭만 바꿉니다. 시작 농도 ',
+            'Same person and prior activities. Only the opening changes. Starts at ',
+          ) +
+          number('roomCO2', H.value(main.cursor, 'roomCO2')) +
+          ' ppm.'
+        : b
+          ? t('B에서는 ', 'B replaces ') +
+            label(before[chosen], l) +
+            t(' 대신 같은 시간 쉽니다.', ' with rest of the same duration.')
+          : t('현재 상태에서 깨어서 기다립니다.', 'Wait awake from the current state.');
+    const wait = (main.until ?? main.future.at) - a.from;
     let delta = '';
     if (a.hit && b?.hit) {
       const n = a.hit.minute - b.hit.minute;
@@ -120,17 +181,21 @@
       ${plot({ a, b, context, gate, alternate }, l)}
       <div class="hm-trigger-note">${note}
       ${t(' 관찰 한도 ', ' Watch for up to ')}${wait}${t('분', ' min')}</div>
-      <div class="hm-trigger-state" data-reached="${!!a.hit}">${
-        !a.hit
-          ? t(
-              '예상 구간 안에 조건을 만족하지 않아 동선을 시작하지 않습니다. 기준값을 조절해 보세요.',
-              'No match during this interval. Change the threshold to start this route.',
-            )
-          : (a.hit.minute === a.from
-              ? t('이미 충족', 'Already met')
-              : a.hit.minute - a.from + t('분 기다린 뒤', ' min wait')) +
-            (next ? ' → ' + label(next, l) : ' · ' + t('기다리기 종료', 'Stop waiting'))
-      }</div>`;
+      ${
+        context.during
+          ? stopping(context, a, l)
+          : `<div class="hm-trigger-state" data-reached="${!!a.hit}">${
+              !a.hit
+                ? t(
+                    '예상 구간 안에 조건을 만족하지 않아 동선을 시작하지 않습니다. 기준값을 조절해 보세요.',
+                    'No match during this interval. Change the threshold to start this route.',
+                  )
+                : (a.hit.minute === a.from
+                    ? t('이미 충족', 'Already met')
+                    : a.hit.minute - a.from + t('분 기다린 뒤', ' min wait')) +
+                  (next ? ' → ' + label(next, l) : ' · ' + t('기다리기 종료', 'Stop waiting'))
+            }</div>`
+      }`;
   }
   // A long-form export of the observation window only. Never add a
   // reading from after a response to the simulated decision history.
@@ -140,10 +205,16 @@
     const { metric, op, level, hold } = gate;
     const rows = [
       'branch,simulated_minute,local_time,watch_min,metric,unit,simulated_value,operator,threshold,required_min,first_match,b_replaces,replaced_duration_min,watch_limit_min' +
-        (air ? ',window_open_pct,air_changes_per_hour' : ''),
+        (air ? ',window_open_pct,air_changes_per_hour' : '') +
+        (context.during ? ',during,quantity_unit,taken,unconsumed,carbs_g,sugars_g' : ''),
     ];
-    const job = air ? null : before[chosen];
-    const emit = (label, r, { future }) => {
+    const job = air && !context.during ? null : before[chosen];
+    function intake(branch, minutes) {
+      if (!context.during) return [];
+      const d = delivered(context, branch === 'A' ? minutes : 0);
+      return [job.input.kind, d.unit, d.used, d.left, d.carbs, d.sugars];
+    }
+    const emit = (label, r, { future, until = future.at }) => {
       for (let at = r.from; at <= r.to; at++)
         rows.push(
           [
@@ -160,8 +231,9 @@
             Number(at === r.hit?.minute),
             job?.input.kind,
             job ? T.duration(job) : '',
-            future.at - r.from,
+            until - r.from,
             ...(air ? [future.opening, S.HomeAir.exchange(future)] : []),
+            ...intake(label, at - r.from),
           ].join(','),
         );
     };
@@ -200,8 +272,9 @@
           '',
         )
       : '';
-    return `<section id="hm-trigger">
-      <h4>${V.icon('pulse', 16)}${t('몸과 집의 상태로 시간 정하기', 'Wait for a body or room signal')}</h4>
+    return `<section id="hm-trigger" data-during="${!!condition.context.during}">
+      <h4>${V.icon('pulse', 16)}${condition.context.during ? t('행동 중 멈출 조건', 'When to stop during the activity') : t('몸과 집의 상태로 시간 정하기', 'Wait for a body or room signal')}</h4>
+      ${choose && condition.context.during ? `<p>${t('미리 본 변화에서 가져온 예시 기준입니다. 지표와 값을 직접 바꿔 보세요.', 'This example uses the preview curve. Choose your own signal and level.')}</p>` : ''}
       <div class="hm-trigger-input">
         <select id="hm-observe" aria-label="${t('확인할 지표', 'Watched metric')}">${metrics}</select>
         <select id="hm-test" aria-label="${t('비교 기준', 'Comparison')}">${comparison}</select>
@@ -212,7 +285,7 @@
       <label>${t('연속 유지 시간', 'Keep condition for')}<span class="hm-number"><input type="number" required min="0" max="120" step="1" id="hm-hold" value="${gate.hold}"/>${t('분', 'min')}</span></label>
       ${choose ? `<label>${t('충족 후 행동', 'Next action')}<select id="hm-after">${stops}</select></label>` : ''}
       <details class="hm-assumptions"><summary>${t('어떻게 계산하나요?', 'How is this timed?')}</summary>
-      <p>${t('앞 행동을 다 마친 시점부터 선택한 지표를 매분 확인합니다. 유지 시간이 0이면 처음 조건을 만족할 때 출발합니다. 이동 중 추가된 걸음과 시간 때문에 실제 실행 시 다시 계산합니다.', 'Check the selected signal each minute after the preceding activity. Zero hold fires at the first match. The check runs again after travel to include elapsed walking.')}</p>
+      <p>${condition.context.during ? t('행동을 시작한 분부터 마지막 분이 끝나기 전까지 매분 확인합니다. 시작할 때 이미 충족했거나 끝나기 전에 닿지 않으면 실행하지 않습니다. 목적지에서 다시 계산합니다.', 'Check at the start of each minute of this action. A match at the start or no match before completion prevents the run. Recheck after travel.') : t('앞 행동을 다 마친 시점부터 선택한 지표를 매분 확인합니다. 유지 시간이 0이면 처음 조건을 만족할 때 출발합니다. 이동 중 추가된 걸음과 시간 때문에 실제 실행 시 다시 계산합니다.', 'Check the selected signal each minute after the preceding activity. Zero hold fires at the first match. The check runs again after travel to include elapsed walking.')}</p>
       <p>${t('그래프는 조건에 닿을 때까지의 추정입니다. 기준은 직접 바꾸는 실험값입니다. 실측값이 아니므로 건강이나 실내 공기의 안전을 판단할 수 없습니다.', 'Curves are simulations up to the first match. Thresholds are for experiments only. These simulated values cannot diagnose health conditions or assess air safety.')}</p><button id="hm-trigger-csv" type="button" class="hm-export" disabled>${V.icon('folder', 16)}${t('조건 비교 CSV', 'Condition CSV')}</button></details>
       <div id="hm-when-steps"></div>
     </section>`;
@@ -297,7 +370,13 @@
           root.dataset.ready = 'true';
         }
         if (next) {
-          const name = next.value ? t('기다린 뒤 이동', 'Wait and go') : t('여기서 기다리기', 'Wait here');
+          const name = context.during
+            ? next.value
+              ? t('조건에 맞춰 멈춘 뒤 이동', 'Stop on signal and go')
+              : t('조건에 맞춰 멈추기', 'Stop on signal')
+            : next.value
+              ? t('기다린 뒤 이동', 'Wait and go')
+              : t('여기서 기다리기', 'Wait here');
           run.querySelector('span').textContent = name;
           run.title = name;
           run.setAttribute('aria-label', name);

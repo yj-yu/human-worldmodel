@@ -9740,6 +9740,103 @@ def test_home_leftover_meal_resumes_in_place_and_survives_an_offline_checkpoint(
     assert not errors
 
 
+def test_home_stop_on_a_signal_recalculates_the_plate_and_binds_the_following_visit(
+    staged_page,
+):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.context.set_offline(True)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def gate(s):
+        page.fill("#hm-input", s)
+        page.press("#hm-input", "Enter")
+        page.wait_for_selector("#hm-trigger[data-during=true][data-ready=true]")
+
+    def idle(minute, plates):
+        page.wait_for_selector(
+            f'#hm-root[data-busy=false][data-minute="{minute}"][data-plates="{plates}"]'
+        )
+
+    def save(key):
+        with page.expect_download() as file:
+            press(key)
+        return json.loads(file.value.path().read_bytes())
+
+    gate(
+        "냉장고에서 초코파이 한 상자 꺼내서 식탁에서 먹다가 혈당이 95를 넘으면 그만 먹고 한 시간 뒤 소변"
+    )
+    assert "섭취 234 g · 식탁에 234 g" in page.inner_text("#hm-cut")
+    assert "당류 84 g" in page.inner_text("#hm-cut")
+    assert page.inner_text("[data-hm-hit=a]") == "08:10"
+    assert page.inner_text("[data-hm-hit=b]") == "미도달"
+    assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    for level in ["60", "400", ""]:
+        page.fill("#hm-limit", level)
+        assert page.is_disabled("[data-hm=run]")
+        assert page.is_hidden("#hm-cut")
+        assert not page.inner_text("#hm-when-steps")
+    page.fill("#hm-limit", "95")
+    page.fill("#hm-hold", "2")
+    assert "12분 뒤 중단" in page.inner_text("#hm-cut")
+    assert "식탁에 187.2 g" in page.inner_text("#hm-cut")
+    page.fill("#hm-hold", "0")
+    page.check("#hm-manual")
+    press("run")
+    page.wait_for_selector('#hm-root[data-stage=walking][data-tray-grams="468"]')
+    page.wait_for_selector("#hm-root[data-stage=action][data-paused=true]")
+    assert page.get_attribute("#hm-serving", "data-left") == "468.0000"
+    assert page.get_attribute("#hm-seek", "max") == "600"
+    page.locator("#hm-seek").evaluate(
+        "e=>{e.value=600;e.dispatchEvent(new Event('input',{bubbles:true}))}"
+    )
+    assert "95.6" in page.inner_text("#hm-during")
+    assert page.get_attribute("#hm-serving", "data-left") == "234.0000"
+    press("stop")
+    idle(0, 0)
+    # Build the same condition from the current station's numeric controls.
+    press("places")
+    page.locator("#hm-sheet [data-hm=go-table]").click()
+    press("box")
+    page.fill("#hm-minutes", "20")
+    press("watch-action")
+    page.wait_for_selector("#hm-trigger[data-ready=true]")
+    page.select_option("#hm-observe", "glucose")
+    page.select_option("#hm-test", "gt")
+    page.fill("#hm-limit", "95")
+    page.select_option("#hm-after", "desk")
+    assert "10분 뒤 중단" in page.inner_text("#hm-cut")
+    press("run")
+    page.wait_for_selector("#hm-use[data-kind=rest]")
+    assert "책상" in page.inner_text("#hm-heading")
+    press("back")
+    idle(10, 1)
+    press("undo")
+    idle(0, 0)
+    gate(
+        "초코파이 한 상자 먹다가 혈당이 95를 넘으면 그만 먹고 30분 쉬고 남은 거 마저 먹기"
+    )
+    page.fill("#hm-hold", "2")
+    press("run")
+    idle(50, 0)
+    press("journal")
+    visits = save("checkpoint")["visits"]
+    assert [v[1] for v in visits] == [12, 30, 8]
+    assert visits[2][9] == 0
+    assert visits[0][4]["amount"] + visits[2][4]["amount"] == 300
+    assert not errors
+
+
 def test_home_window_preview_and_ventilation_follow_accepted_minutes(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

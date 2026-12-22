@@ -2288,6 +2288,133 @@ def test_home_sink_poses_keep_both_arms_above_the_bowl_and_under_the_spout():
     )
 
 
+def test_condition_interrupts_food_at_the_first_active_tick_in_both_body_and_home():
+    run(
+        HOME_COMMANDS
+        + r"""
+    for(const m of ['world_view','home_response_view'])require('./hwm_'+m);
+    const {HomeResponse:T,HomeResponseView:V,WorldResponse:R,ResponseLanguage:L}=HWMStudio;
+    (async()=>{
+      const s='초코파이 한 상자를 먹다가 혈당이 95를 넘으면 그만 먹고 한 시간 뒤 소변';
+      const standard={mass:71.92,height:175,hr:57.31,glucose:88.9,flow:3.7,renal:D.kidney()};
+      for(const [profile,dt] of [[{},9],[standard,10]]){
+        const day=H.initial({person:profile}),base={...record,day};
+        const {condition:r,jobs}=await read(s,base);
+        const en=await read('eat a box of choco pies, if glucose exceeds 95 mg/dL stop eating and pee after 60 minutes',base);
+        assert.deepEqual(jobs.map(j=>j.id),['table','sofa','toilet']);
+        assert.deepEqual(jobs,en.jobs);
+        assert.equal(jobs[0].input.duration,20);
+        assert(!jobs[0].input.offer);
+        assert.equal(r.input.duration,dt);
+        assert.equal(r.input.offer.duration,20);
+        assert.equal(r.delay,dt);
+        assert.equal(r.end,dt+61);
+        assert(r.a.hit.previous.value<=95 && r.a.hit.value>95);
+        assert.equal(r.b.hit,null);
+        assert.equal(r.b.to,19);
+        const p=L.prepare(s,day.run);
+        const w=R.run(p.basis,L.rules(p.gate,p.text,p.basis));
+        assert.equal(r.a.hit.minute,w.records[0].hit.minute);
+        const actual=T.resolveStop(day,jobs[0],jobs.slice(1));
+        assert.deepEqual(actual.input,r.input);
+        const consumed=place(day,'table',actual.input);
+        const complete=actual.remaining.reduce((d,j)=>place(d,j.id,j.input),consumed);
+        const v=complete.run.samples[0];
+        assert.equal(v.at,dt+60);
+        assert(Math.abs(v.mgDl-w.trial.after.samples[0].mgDl)<1e-10);
+        assert.deepEqual(H.leftovers(complete).map(x=>x.left),[20-dt]);
+        for(const key of Object.keys(day.run.data)){
+          const trace=consumed.run.data[key];
+          for(let i=0;i<=dt;i++)assert(Math.abs(trace[i]-r.context.main.future.run.data[key][i])<1e-9,key);
+        }
+        const rows=V.csv(r).trim().split('\r\n').map(x=>x.split(','));
+        const columns=rows.shift();
+        assert(rows.every(row=>row.length===columns.length));
+        const watched=rows.filter(row=>row[0]==='A');
+        assert.equal(watched.length,dt+1);
+        assert.equal(+watched.at(-1)[columns.indexOf('first_match')],1);
+        assert.equal(+watched.at(-1)[columns.indexOf('carbs_g')],dt*15);
+        assert(Math.abs(+watched.at(-1)[columns.indexOf('taken')]-dt*23.4)<1e-9);
+        assert(rows.filter(row=>row[0]==='B').every(row=>+row[columns.indexOf('taken')]===0));
+        const held=T.evaluate(r.context,{...r.gate,hold:2});
+        assert.equal(held.delay,dt+2);
+        const last=H.value(r.context.main.future,'glucose',20);
+        for(const level of [40,400,last]){
+          const blocked=T.evaluate(r.context,{metric:'glucose',op:'ge',level});
+          assert.equal(blocked.delay,null);
+          assert.deepEqual(blocked.jobs,[]);
+          assert.deepEqual(blocked.rows,[]);
+          assert.throws(()=>T.resolveStop(day,{...jobs[0],stopAt:blocked.gate},[]),
+            level===40?/homeStopEarly/:/homeStopMiss/);
+        }
+        assert.equal(day.at,0);
+        assert.deepEqual(day.log,[]);
+      }
+    })().catch(e=>{console.error(e);process.exitCode=1;});
+    """
+    )
+
+
+def test_arrival_rechecks_the_body_and_rebinds_any_remaining_food_to_the_real_plate():
+    run(
+        HOME_COMMANDS
+        + """
+    const T=HWMStudio.HomeResponse;
+    (async()=>{
+      const day=H.initial(),base={...record,day};
+      const s='냉장고에서 초코파이 한 상자 꺼내서 식탁에서 먹다가 혈당이 95를 넘으면 그만 먹고 30분 쉬고 남은 거 마저 먹어';
+      const {condition:r,jobs}=await read(s,base);
+      assert.equal(jobs[0].pickup,'fridge');
+      assert.equal(r.rows[0].input.duration,9);
+      assert.equal(r.rows[2].input.duration,11);
+      assert.equal(r.rows[2].input.resumeAt,0);
+      assert.equal(r.end,50);
+      const changed=T.evaluate(r.context,{...r.gate,hold:2});
+      assert.equal(changed.rows[2].input.duration,9);
+      assert.equal(changed.end,50);
+      // Crossing 75 m before reaching the table changes the body's
+      // glucose, the first match and the reference minute in the file.
+      const arrived=H.walk(day,75);
+      const after=jobs.slice(1).map(j=>({...j,hold:true}));
+      const stop=T.resolveStop(arrived,jobs[0],after);
+      assert.equal(stop.delay,10);
+      assert.equal(stop.input.at,1);
+      assert.equal(stop.remaining[1].input.resumeAt,1);
+      assert.equal(stop.remaining[1].input.duration,10);
+      assert(stop.remaining.every(j=>j.hold));
+      const cut=place(arrived,'table',stop.input);
+      const finish=stop.remaining.reduce((d,j)=>place(d,j.id,j.input),cut);
+      assert.deepEqual(H.leftovers(finish),[]);
+      assert.equal(finish.at,51);
+      assert.equal(stop.end,finish.at);
+      assert.deepEqual(A.load(A.dump({...base,day:finish})).day.log,finish.log);
+      assert.equal(jobs[0].input.duration,20);
+      const inputs=[
+        ['물 500mL를 20분간 마시다가 방광이 110mL 차면 물 그만 마셔','sink',12,300],
+        ['커피 100mg을 20분 동안 마시다가 카페인 농도가 0.1을 넘으면 커피 그만 마셔','coffee',8,40],
+        ['실내 자전거 100W 30분 타다가 심박수가 110 이상이면 운동 중단하고 물 200mL','bike',2,100],
+      ];
+      for(const [text,id,dt,dose] of inputs){
+        const q=await read(text,base);
+        assert.equal(q.condition.delay,dt);
+        assert.equal(q.jobs[0].id,id);
+        assert.equal(q.condition.input.amount,dose);
+        const button=T.stopPlan(day,q.jobs[0]);
+        assert(button.delay>0 && button.delay<q.jobs[0].input.duration);
+      }
+      for(const bad of [
+        '초코파이 한 상자 먹다가 혈당이 95를 넘으면 커피 중단',
+        '혈당이 95를 넘으면 그만 먹어',
+        '초코파이 한 상자 먹고 20분 쉬다가 혈당이 95를 넘으면 그만 먹어',
+        '초코파이 한 상자 먹다가 혈당이 95를 넘으면 그만 먹지 마',
+        '물 한 잔 마시다가 방광이 110mL 차면 물 그만 마셔',
+        '초코파이 한 상자 먹다가 혈당이 95를 넘으면 그만 먹고 약물 투여',
+      ])await assert.rejects(()=>read(bad,base),undefined,bad);
+    })().catch(e=>{console.error(e);process.exitCode=1;});
+    """
+    )
+
+
 def test_air_trigger_shares_an_activity_history_recomputes_and_stops_at_first_hit():
     run(
         HOME_COMMANDS
