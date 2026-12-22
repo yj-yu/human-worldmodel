@@ -167,7 +167,9 @@
       let items;
       if (pause) items = [pause];
       else {
-        const source = location(line);
+        // In a reviewed home route the stand-alone noun after an explicit
+        // rest means a void. Leave destination names and measurement queries alone.
+        const source = location(/^소변[.!]?$/u.test(line) ? '배뇨' : line);
         const result = await analyze(source.text, {
           start: (cursor.start + cursor.at) % 1440,
           height: day.person.height,

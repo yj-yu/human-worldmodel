@@ -39,7 +39,7 @@
     const bowl = ['rice', 'bibimbap', 'ramyeon', 'mixed'].includes(id);
     const spoon = bowl && action.id === 'table';
     const reach = Math.sin(phase * pi) ** 1.65;
-    const width = spoon ? 0.021 : drink ? (id === 'coffee' ? 0.067 : 0.051) : grip[id] || 0.094;
+    const width = spoon ? 0.021 : drink ? (id === 'coffee' ? 0.067 : 0.054) : grip[id] || 0.094;
     const tilt = drink ? 0.58 * reach : spoon ? 0.22 * reach : bowl ? 0.065 : 0.22;
     return { id, drink, bowl, spoon, phase, reach, width, tilt };
   }

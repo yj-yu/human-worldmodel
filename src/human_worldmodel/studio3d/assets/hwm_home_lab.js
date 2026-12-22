@@ -68,7 +68,8 @@
       route = [],
       animating = false,
       busy = false;
-    let incoming = null,
+    let cut = null,
+      incoming = null,
       undo = cached?.undo || [],
       revision = 0,
       timer = 0;
@@ -129,9 +130,10 @@
       displayed = d;
       $('vitals').innerHTML = B.vitals(d, l);
       $('clock').textContent = l.at(d.start, d.at);
-      $('deg').textContent = day.temperature + '°C';
+      $('deg').textContent = d.temperature + '°C';
       Object.assign(scope.dataset, {
         minute: String(day.at),
+        shown: String(d.at),
         events: String(day.events.length),
         actions: String(day.log.length),
         lights,
@@ -175,10 +177,124 @@
       P.stop(saved);
       undo = [...undo.slice(-23), { player: saved, day, lights, view }];
     }
-    function status(text, fraction = 0) {
+    function status(text, stage = 'idle') {
+      cut = null;
+      $('part').hidden = true;
+      scope.dataset.stage = stage;
+      scope.dataset.paused = 'false';
       $('motion').hidden = !text;
       $('going').textContent = text;
-      $('progress').value = fraction;
+      $('slider').hidden = $('freeze').hidden = stage === 'idle';
+      $('during').textContent =
+        stage === 'review' ? t('다시 보기', 'Replay') : stage === 'action' ? t('진행 중', 'In progress') : '';
+      const label = stage === 'review' ? t('닫기', 'Close') : t('중지', 'Stop');
+      $('stop').textContent = label;
+      $('cancel').title = label;
+      $('cancel').setAttribute('aria-label', label);
+    }
+    function portion(row, elapsed) {
+      const { at, end, action: e } = row;
+      const time = elapsed + t('분', ' min');
+      if (!e || !['meal', 'coffee', 'water'].includes(e.kind)) return time;
+      const source = S.Dynamics.offered(e);
+      const fraction = elapsed / (source.duration || end - at);
+      const round = (v) => Number((v * fraction).toFixed(2));
+      if (e.kind === 'meal') {
+        const amount = source.items
+          ? round(source.items.reduce((s, x) => s + x.grams, 0)) + ' g'
+          : t('탄수화물 ', 'Carbs ') + round(source.amount) + ' g';
+        return time + ' · ' + amount;
+      }
+      return time + ' · ' + round(source.amount) + (e.kind === 'water' ? ' mL' : ' mg');
+    }
+    function transport(result, row, finish = null, hold = false) {
+      const { id, at, end, temperature, place, action } = row;
+      const dt = end - at,
+        kind = action?.kind || 'rest';
+      const review = finish === null;
+      const config = {
+        hold,
+        id,
+        kind,
+        foods: (action?.items ?? action?.offer?.items)?.map((e) => e.id),
+        rpm: action?.rpm,
+      };
+      // Draw from the actual station for past visits. Nothing is written
+      // to the live position, and no future route or pose is inferred.
+      if (review) {
+        const [yaw, pitch] = P.aim({ p: place }, id);
+        config.pose = { p: place, yaw, heading: yaw, pitch };
+      }
+      const location = id === 'wait' ? panelTitle(id) : station(id);
+      const name = kind === 'rest' ? t('휴식', 'Rest') : kind === 'meal' ? t('식사', 'Meal') : l.eventName(kind);
+      close();
+      report('');
+      animating = true;
+      status(location + ' · ' + name, review ? 'review' : 'action');
+      const slider = $('seek'),
+        button = $('freeze');
+      slider.max = String(dt * 60);
+      let tick = -1,
+        stopped = null,
+        food = null;
+      scene.action(
+        config,
+        (fraction, paused) => {
+          const elapsed = Math.min(dt, Math.floor(dt * fraction + 1e-8));
+          const minute = at + elapsed;
+          slider.value = String(Math.round(dt * 60 * fraction));
+          slider.style.setProperty('--hm-progress', (fraction * 100).toFixed(2) + '%');
+          if (minute !== tick || stopped !== paused) {
+            const canCut = !review && paused && elapsed > 0 && elapsed < dt;
+            $('part').hidden = !canCut;
+            cut = null;
+            if (canCut) {
+              $('taken').textContent = portion(row, elapsed);
+              $('remaining').textContent = route.length
+                ? t('남은 동선은 취소됩니다.', 'Remaining route will be cancelled.')
+                : '';
+              cut = () => {
+                const earlier = H.until(day, row, elapsed);
+                scene.cancel();
+                route = [];
+                finish(earlier);
+                scene.wake();
+              };
+            }
+          }
+          if (stopped !== paused) {
+            stopped = paused;
+            scope.dataset.paused = String(paused);
+            const caption = paused ? t('재생', 'Play') : t('일시 정지', 'Pause');
+            button.title = caption + ' (Space)';
+            button.setAttribute('aria-label', caption);
+            button.innerHTML = V.icon(paused ? 'play' : 'pause', 17);
+            if (!review) $('during').textContent = paused ? t('일시 정지', 'Paused') : t('진행 중', 'In progress');
+          }
+          if (config.foods?.length) {
+            const next = S.HomeKitchen.describe({ ...config, phase: fraction }).id;
+            if (next !== food) {
+              food = next;
+              $('going').textContent = location + ' · ' + t(...S.Foods.record(food).name);
+            }
+          }
+          if (minute !== tick) {
+            tick = minute;
+            const detail = elapsed + ' / ' + dt + t('분', ' min');
+            $('elapsed').textContent = detail;
+            $('earlier').disabled = elapsed === 0;
+            $('later').disabled = elapsed === dt;
+            slider.dataset.elapsed = String(elapsed);
+            slider.setAttribute('aria-valuetext', l.at(result.start, minute) + ' · ' + detail);
+            refresh({ ...result, at: minute, temperature });
+          }
+        },
+        finish,
+      );
+    }
+    function review(index) {
+      const row = day.log[index];
+      if (row?.place) transport(day, row);
     }
     function stop() {
       revision++;
@@ -218,7 +334,7 @@
       if (id) status(t('이동 중', 'Walking') + ' · ' + station(id));
       refresh();
     }
-    function execute(id, input) {
+    function execute(id, input, hold = false) {
       let trial;
       try {
         trial = id === 'wait' ? H.wait(day, input.duration) : H.use(day, player.p, id, input);
@@ -229,35 +345,15 @@
         return error(e);
       }
       const pending = day,
-        dt = trial.at - day.at,
         kind = input.kind;
-      const title =
-        (id === 'wait' ? panelTitle(id) : station(id)) +
-        ' · ' +
-        (kind === 'rest' ? t('휴식', 'Rest') : kind === 'meal' ? t('식사', 'Meal') : l.eventName(kind)) +
-        ' +' +
-        dt +
-        t('분', ' min');
-      close();
-      report('');
-      animating = true;
-      refresh();
-      status(title);
-      let tick = -1;
-      scene.action(
-        { id, kind, foods: input.items?.map(({ id }) => id), rpm: input.rpm },
-        (fraction) => {
-          $('progress').value = fraction;
-          const at = pending.at + Math.floor(dt * fraction);
-          if (tick !== at) {
-            tick = at;
-            refresh({ ...trial, at });
-          }
-        },
-        () => {
+      transport(
+        trial,
+        trial.log.at(-1),
+        (result = trial) => {
+          const title = $('going').textContent + ' +' + (result.at - day.at) + t('분', ' min');
           animating = false;
           save();
-          day = trial;
+          day = result;
           revision++;
           status('');
           refresh();
@@ -273,6 +369,7 @@
               : `${l.name(k)} ${v.before} → <b>${v.after}</b> ${V.unit(k)}`;
           report(`<strong>${title}</strong>${summary}`, kind === 'void' ? 9500 : 4800);
         },
+        hold,
       );
     }
     function arrive(id) {
@@ -283,7 +380,7 @@
           refresh();
           return use(item.id);
         }
-        execute(item.id, item.input);
+        execute(item.id, item.input, item.hold);
       } else {
         status('');
         refresh();
@@ -415,6 +512,7 @@
  ${result.suggested ? `<p>${t('기기 내 모델이 제안한 해석입니다. 수량과 순서를 확인하세요.', 'Local model suggestion. Check quantities and order.')}</p>` : ''}
  ${rows.some((r) => r.input?.kind === 'meal' && r.input.amount > 150) ? `<p>${t('큰 섭취량은 검증 범위 밖입니다.', 'Large portions are outside validation.')}</p>` : ''}
  ${B.steps(rows, day, l)}
+ ${rows.some((row) => !row.visit) ? B.manual(t, true) : ''}
  ${B.action('run', t('이대로 움직이기', 'Follow route'), 'play', 'hm-go')}`,
         );
       } catch (e) {
@@ -482,7 +580,8 @@
     scope.addEventListener(
       'input',
       (e) => {
-        if (e.target.closest('#hm-use')) preview(e.target.id);
+        if (e.target === $('seek')) return scene.seek(e.target.valueAsNumber / Number(e.target.max));
+        if (e.target.id !== 'hm-manual' && e.target.closest('#hm-use')) preview(e.target.id);
       },
       { signal },
     );
@@ -492,7 +591,7 @@
         e.preventDefault();
         try {
           if (e.target.id === 'hm-dock') read($('input').value);
-          if (e.target.id === 'hm-use') execute(selected, inputValue());
+          if (e.target.id === 'hm-use') execute(selected, inputValue(), $('manual').checked);
           if (e.target.id === 'hm-settings') {
             const before = day;
             const n = H.climate(before, $('temp').valueAsNumber);
@@ -521,8 +620,16 @@
         try {
           if (k === 'back') return close();
           if (k === 'stop') return stop();
+          if (k === 'earlier' || k === 'later') {
+            const slider = $('seek'),
+              elapsed = Number(slider.dataset.elapsed);
+            return scene.seek((60 * (elapsed + (k === 'earlier' ? -1 : 1))) / Number(slider.max));
+          }
+          if (k === 'freeze') return scene.pause();
+          if (k === 'until') return cut?.();
           if (k === 'view' || k === 'camera') return scene.toggle(k === 'camera');
           if (busyNow()) return;
+          if (k.startsWith('replay-')) return review(Number(k.slice(7)));
           if (k === 'checkpoint') {
             const raw = S.HomeArchive.dump({ day, player, lights });
             return a.save(new Blob([raw], { type: 'application/json' }), 'day.hwm-home.json');
@@ -558,7 +665,8 @@
           if (k === 'apply') return a.apply(day, B.keyMetric[day.log.at(-1)?.action?.kind] || 'glucose');
           if (k === 'leave') return a.close();
           if (k === 'run') {
-            route = proposed.slice();
+            const hold = $('manual')?.checked;
+            route = proposed.map((job) => ({ ...job, hold }));
             $('input').value = '';
             close();
             return request(route[0].id);
@@ -593,6 +701,8 @@
       signal,
       t,
     );
+    $('seek').addEventListener('pointerdown', () => scene.pause(true), { signal });
+    status('');
     refresh();
     scene.wake();
     if (options.request) {
@@ -601,6 +711,7 @@
     }
     return {
       dispose() {
+        if (animating) scene.cancel();
         abort.abort();
         clearTimeout(timer);
         P.stop(player);

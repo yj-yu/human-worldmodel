@@ -142,8 +142,27 @@
     ok(Number.isFinite(metres) && metres >= 0 && Math.abs(metres - walks * strideMinute - pending) < 1e-5);
     return finish({ ...climate(day, temperature), metres, pending });
   }
+  // Only whole elapsed minutes may enter the day. Preserve the offered
+  // portion so the first minutes of delivery have identical rates even
+  // when a partial recipe does not round-trip through the food table.
+  function until(day, row, minutes) {
+    const { id, at, end, temperature, place, action } = row;
+    check(
+      at === day.at &&
+        temperature === day.temperature &&
+        Number.isInteger(minutes) &&
+        minutes > 0 &&
+        minutes < end - at,
+      'duration',
+    );
+    if (id === 'wait') return wait(day, minutes);
+    if (!action) return use(day, place, id, { kind: 'rest', duration: minutes });
+    const intake = ['meal', 'water', 'coffee'].includes(action.kind);
+    const input = intake ? D.serve(action, minutes) : { ...action, duration: minutes };
+    return use(day, place, id, input);
+  }
   function value(day, key, t = day.at) {
     return day.run.data[key][t];
   }
-  S.HomeDay = Object.freeze({ initial, climate, use, wait, walk, replay, value, speed, strideMinute });
+  S.HomeDay = Object.freeze({ initial, climate, use, wait, walk, replay, until, value, speed, strideMinute });
 })(globalThis);

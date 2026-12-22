@@ -78,7 +78,16 @@
  </div></div>
  ${btn('journal', t('몸 상태와 활동 기록', 'Body and activity'), `<div id="hm-vitals"></div><div class="hm-sub">${icon('pulse', 16)}${t('가상 신체', 'Simulation')}<span>${t('기록', 'Log')} ${icon('more', 13)}</span></div>`, 'hm-glass hm-readout')}
  ${btn('view', t('평면도와 3D 시점 전환', 'Toggle overview'), map(), 'hm-glass hm-mini')}
- <div id="hm-motion" class="hm-glass" hidden><span id="hm-going"></span>${btn('stop', t('중지', 'Stop'), icon('pause', 14) + t('중지', 'Stop'))}<progress id="hm-progress" max="1" value="0"></progress></div>
+ <div id="hm-motion" class="hm-glass" hidden>
+ <div class="hm-caption"><small id="hm-during"></small><span id="hm-going"></span></div>
+ ${btn('freeze', t('일시 정지', 'Pause'), icon('pause', 18), '', 'id="hm-freeze" hidden')}
+ ${btn('stop', t('중지', 'Stop'), icon('close', 16) + '<span id="hm-stop">' + t('중지', 'Stop') + '</span>', '', 'id="hm-cancel"')}
+ <div id="hm-part" hidden><span><strong id="hm-taken"></strong><small id="hm-remaining"></small></span>
+ ${btn('until', t('여기까지만 적용', 'Keep up to here'), '', '', 'id="hm-until"')}</div>
+ <div id="hm-slider" hidden>
+ ${btn('earlier', t('1분 전', 'Back one minute'), '−1', 'hm-minute', 'id="hm-earlier"')}
+ <input type="range" min="0" value="0" step="1" id="hm-seek" aria-label="${t('행동 시간 탐색', 'Seek through action')}"/>${btn('later', t('1분 후', 'Forward one minute'), '+1', 'hm-minute', 'id="hm-later"')}<output id="hm-elapsed" for="hm-seek"></output></div>
+ </div>
  <div id="hm-feedback" role="status" hidden></div>
  <div id="hm-near" hidden></div>
  <div id="hm-pad" aria-hidden="true"><span></span></div>
@@ -124,6 +133,12 @@
     if (!e || e.kind === 'rest') return l.t('휴식', 'Rest');
     const kind = l.eventName(e.kind);
     return kind + ' · ' + l.eventLine(e);
+  }
+  function manual(t, multiple = false) {
+    const label = multiple
+      ? t('각 행동을 시작할 때 일시 정지', 'Pause before each action')
+      : t('일시 정지 상태로 시작', 'Start paused');
+    return `<label class="hm-manual"><input type="checkbox" id="hm-manual"/>${label}</label>`;
   }
   function form(id, mode, day, l) {
     const { t } = l;
@@ -179,7 +194,7 @@
  <p>${t('깨어 있는 휴식으로 계산합니다. 수면 단계와 자세별 변화는 포함하지 않습니다.', 'Awake rest. No sleep stages or posture-specific effects.')}</p>`;
     }
     return `${options.length > 1 ? ' <div class="hm-short">' + options.map((k) => btn('mode-' + k, k === 'rest' ? t('휴식', 'Rest') : l.eventName(k), '', '', `aria-pressed="${k === kind}"`)).join('') + '</div>' : ''}
- <form id="hm-use" data-kind="${kind}">${content}<div id="hm-preview"></div><button type="submit" class="hm-go">${icon(iconAt[id] || 'clock', 17)}${label}</button></form>`;
+ <form id="hm-use" data-kind="${kind}">${content}<div id="hm-preview"></div>${manual(t)}<button type="submit" class="hm-go">${icon(iconAt[id] || 'clock', 17)}${label}</button></form>`;
   }
   function places(player, { t }) {
     return `<div class="hm-locations">${Object.entries(M.stations)
@@ -197,11 +212,11 @@
   function steps(list, d, l) {
     const { t } = l;
     return `<ol class="hm-log">${list
-      .map(({ id, input, at, end, visit }) => {
+      .map(({ id, input, at, end, visit, replay }) => {
         if (visit)
           return `<li><time>${l.at(d.start, at)}</time><div><b>${place(id, t)}</b><small>${t('도착해서 직접 선택', 'Choose on arrival')}</small></div></li>`;
         const kind = input?.kind || 'rest';
-        return `<li><time>${l.at(d.start, at)}</time><div><b>${M.stations[id] ? place(id, t) : kind === 'walk' ? t('실내 이동', 'Indoor walk') : t('시간 보내기', 'Wait')} · ${end - at}${t('분', ' min')}</b><small>${actionName(input, l)}</small></div></li>`;
+        return `<li><time>${l.at(d.start, at)}</time><div><b>${M.stations[id] ? place(id, t) : kind === 'walk' ? t('실내 이동', 'Indoor walk') : t('시간 보내기', 'Wait')} · ${end - at}${t('분', ' min')}</b><small>${actionName(input, l)}</small>${replay == null ? '' : action('replay-' + replay, t('다시 보기', 'Replay'), 'play', 'hm-repeat')}</div></li>`;
       })
       .join('')}</ol>`;
   }
@@ -248,7 +263,7 @@
    d.log
      .slice()
      .reverse()
-     .map((x) => ({ ...x, input: x.action })),
+     .map((x, i) => ({ ...x, input: x.action, replay: x.place ? d.log.length - i - 1 : null })),
    d,
    l,
  )}
@@ -311,6 +326,7 @@
     return `<p>${t('물건을 눌러 다가가거나 바닥을 눌러 이동하세요. 목적지에서 먹고 마시거나 운동하고 쉴 수 있습니다.', 'Tap an object to approach it or tap a floor spot to walk. Eat, drink, exercise or rest when you arrive.')}</p>
  ${!fallback ? `<p>${t('C나 사람 아이콘으로 눈높이와 3인칭을 전환합니다. 드래그해 둘러보고, 두 손가락이나 휠로 확대합니다. V로 집 전체를 봅니다. 벽에 붙으면 카메라가 잠시 가까워집니다.', 'Press C or tap the person to switch between first person and following your character. Drag to look, pinch or scroll to zoom. V toggles the overview. The camera pulls in near walls.')}</p>` : `<p>${t('이 기기에서는 평면도로 이동합니다. 신체 계산과 행동은 같습니다.', 'Using the floor plan on this device. Actions and physiology are identical.')}</p>`}
  <p>${t('WASD 이동 · 방향키 전진과 회전 · E 사용 · Esc 중단. 휴대폰은 왼쪽 원을 밉니다.', 'WASD to move, arrows for forward and turn, E to use, Esc to cancel. Slide the left pad on a phone.')}</p>
+ <p>${t('행동 중 스페이스바나 일시 정지를 누르면 막대와 ±1분 버튼으로 시간을 조절할 수 있습니다. 여기까지만 적용을 누르면 지난 분량만 남고 남은 동선이 취소됩니다. 기록에서 장소별 행동을 다시 볼 수 있습니다.', 'Pause with Space or the pause button. Drag the timeline or step one minute at a time. Keep up to here saves whole minutes and cancels the remaining route. Replay completed visits in the activity log.')}</p>
  <p>${t('시간은 행동할 때 흐릅니다. 1.25 m/s로 실제 이동한 거리 75 m마다 걷기 1분을 더합니다. 그 아래 거리는 누적됩니다.', 'Time advances with actions. At 1.25 m/s each 75 m travelled adds one minute of walking. Shorter trips accumulate.')}</p>
  <p>${t('24시간 동안 조건 16개까지 가능합니다. 기본 실내 온도는 22°C입니다. 수치, 소변 성분, 움직임은 연구용 가정입니다.', 'Up to 16 events over 24 hours. Default temperature is 22°C. Readings, urine and movement are simulated research assumptions.')}</p>
  ${btn('places', t('목적지 고르기', 'Choose destination'), '', 'hm-go')}`;
@@ -321,6 +337,7 @@
     place,
     placeName,
     form,
+    manual,
     vitals,
     places,
     journal,

@@ -29,6 +29,12 @@ Run the test with the project's development dependencies. The check compares the
 - The legs and floor contacts use one 1.32 m stride. During stance each shoe travels backwards in the pelvis frame as the body advances. A moving depth map from the same solar direction as the static bake masks direct light. A separate approximation of floor occlusion follows the two feet. Full figure geometry is shared between the direct view, the selected mirror and the shadow pass. The clothed avatar and joint geometry are illustrative.
 - A stationary camera redraws on changes. Software WebGL uses a simpler material pass during movement. Canvas 2D preserves walking and the same body calculations when WebGL 2 is unavailable. The keyboard route, touch input and automatic travel all consume the same collision map.
 
+## Playback and partial actions
+
+A live preview has its own cursor. Dragging, pausing or changing cameras never appends a visit. Finishing commits one visit. Keeping an earlier minute calls `HomeDay.until`, which checks time and temperature against the starting state. The accepted prefix is solved with the original delivery rates via `Dynamics.serve`. Time-based efforts and rest keep their intensity and stop early. The unused route is cancelled.
+
+A replay from the journal has no commit callback. It uses the stored station coordinate, time and temperature and the current lights. It restores the camera on exit. Neither viewing an old action nor switching to Canvas2D changes the saved day. The timeline displays whole-minute readings. Evaporation demand and capacity describe the next interval, so at the cut they change as soon as the scheduled exposure ends.
+
 ## Private checkpoints
 
 The clock and journal both export `day.hwm-home.json`. A checkpoint contains the entry schedule and numeric profile, completed visits with room temperature and station coordinates, total and pending travel, lighting and a stationary pose. The save excludes typed commands, undo history, pending actions, future paths, frame buffers and computed samples. The CSV is a separate snapshot of the results.

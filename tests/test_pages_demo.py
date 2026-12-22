@@ -9270,3 +9270,125 @@ def test_home_can_resume_a_private_day_after_reload_without_loading_outputs(
     press("time")
     assert save("checkpoint") == empty
     assert not reqs
+
+
+def test_home_preview_scrubbing_and_replaying_a_visit_never_duplicates_a_meal(
+    staged_page,
+):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="no-preference")
+    page.set_viewport_size({"width": 320, "height": 635})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    reqs = []
+    page.on(
+        "request",
+        lambda req: reqs.append(req.url) if req.url.startswith("http") else None,
+    )
+    page.context.set_offline(True)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def state(stage, minute, shown):
+        page.wait_for_selector(
+            f'#hm-root[data-stage={stage}][data-minute="{minute}"][data-shown="{shown}"]'
+            + ("" if stage == "idle" else "[data-paused=true]")
+        )
+
+    def save(key):
+        with page.expect_download() as file:
+            press(key)
+        return file.value.path().read_bytes()
+
+    def seek(seconds):
+        page.locator("#hm-seek").evaluate(
+            "(e,s)=>{e.value=s;e.dispatchEvent(new Event('input',{bubbles:true}))}",
+            seconds,
+        )
+
+    def meal():
+        press("places")
+        page.locator("#hm-sheet [data-hm=go-table]").click()
+        page.select_option("#hm-food", "bibimbap")
+        page.fill("#hm-minutes", "20")
+        page.locator("#hm-use button[type=submit]").click()
+        page.wait_for_selector("#hm-root[data-stage=action]")
+        page.keyboard.press("Space")
+        page.wait_for_selector("[data-paused=true]#hm-root")
+        assert "비빔밥" in page.inner_text("#hm-going")
+
+    meal()
+    seek(420)
+    state("action", 0, 7)
+    seven = page.inner_text("#hm-vitals")
+    page.press("#hm-seek", "End")
+    state("action", 0, 20)
+    assert seven != page.inner_text("#hm-vitals")
+    press("stop")
+    state("idle", 0, 0)
+    meal()
+    seek(1100)
+    press("freeze")
+    state("idle", 20, 20)
+    press("places")
+    page.locator("#hm-sheet [data-hm=go-sofa]").click()
+    page.locator("#hm-use button[type=submit]").click()
+    state("idle", 35, 35)
+    press("journal")
+    checkpoint = save("checkpoint")
+    history = save("save")
+    press("replay-0")
+    seek(420)
+    state("review", 35, 7)
+    assert seven == page.inner_text("#hm-vitals")
+    assert page.locator("#hm-motion").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    page.press("#hm-seek", "Home")
+    state("review", 35, 0)
+    page.press("#hm-seek", "End")
+    state("review", 35, 20)
+    page.press("#hm-seek", "Space")
+    page.wait_for_selector("[data-paused=false][data-stage=review]")
+    state("review", 35, 20)
+    page.keyboard.press("Escape")
+    state("idle", 35, 35)
+    press("journal")
+    assert history == save("save") and checkpoint == save("checkpoint")
+    press("back")
+    press("undo")
+    state("idle", 20, 20)
+    press("undo")
+    state("idle", 0, 0)
+    page.fill("#hm-input", "초코파이 한 상자 먹고 한 시간 뒤 소변")
+    page.press("#hm-input", "Enter")
+    page.check("#hm-manual")
+    press("run")
+    state("action", 0, 0)
+    assert page.locator("#hm-earlier").is_disabled()
+    seek(540)
+    press("earlier")
+    state("action", 0, 8)
+    press("later")
+    press("later")
+    state("action", 0, 10)
+    assert "234 g" in page.inner_text("#hm-taken")
+    assert page.inner_text("#hm-remaining")
+    mid = page.inner_text("#hm-vitals")
+    press("until")
+    state("idle", 10, 10)
+    assert mid == page.inner_text("#hm-vitals")
+    press("journal")
+    kept = json.loads(save("checkpoint"))
+    assert len(kept["visits"]) == 1
+    cut = kept["visits"][0][-1]
+    assert cut["sugars"] == 84 and cut["offer"]["sugars"] == 168
+    assert cut["duration"] == 10
+    press("replay-0")
+    seek(300)
+    state("review", 10, 5)
+    assert page.locator("#hm-until").is_hidden()
+    press("stop")
+    assert not reqs

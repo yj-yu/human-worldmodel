@@ -123,7 +123,8 @@
     }
     if (!renderer) fallback();
     on(canvas, 'webglcontextlost', () => fallback());
-    const onMove = () => !!(player.path.length || player.target || keys.size || stick || preview);
+    const onMove = () =>
+      !!(player.path.length || player.target || keys.size || stick || (preview && !preview.paused));
     function neutral() {
       keys.clear();
       stick = null;
@@ -134,17 +135,25 @@
     function cancel() {
       neutral();
       P.stop(player);
+      if (preview?.original) {
+        const original = preview.original;
+        plan = !!flat || original.plan;
+        zoom = original.zoom;
+        Object.assign(player, { plan: original.plan, follow: original.follow, heading: original.heading });
+        renderer?.rig.reset();
+      }
       preview = null;
       last = 0;
       redraw();
     }
     function updateLabels(w, h) {
-      const [a, b] = player.p;
-      const path = [player.p, ...player.path];
+      const currentPose = preview?.cfg.pose || player;
+      const [a, b] = currentPose.p;
+      const path = [currentPose.p, ...player.path];
       $('route').setAttribute('d', path.map(([x, z], i) => (i ? 'L' : 'M') + x + ' ' + z).join(''));
-      $('me').setAttribute('transform', `translate(${a} ${b}) rotate(${(player.heading * 180) / Math.PI})`);
-      $('room').textContent = V.placeName(player.p, t);
-      const near = M.nearest(player.p, plan ? undefined : player.yaw);
+      $('me').setAttribute('transform', `translate(${a} ${b}) rotate(${(currentPose.heading * 180) / Math.PI})`);
+      $('room').textContent = V.placeName(currentPose.p, t);
+      const near = preview ? null : M.nearest(player.p, plan ? undefined : player.yaw);
       Object.assign(scope.dataset, {
         x: a.toFixed(4),
         z: b.toFixed(4),
@@ -208,17 +217,17 @@
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
       if (!w || !h) return;
-      const scene = { ...player, ...callbacks.state(), plan, zoom };
+      const scene = { ...player, ...preview?.cfg.pose, ...callbacks.state(), plan, zoom };
       if (preview) {
         scene.action = { ...preview.cfg, phase: preview.fraction };
-        if (!plan && !reduced && !player.follow) {
+        if (!plan && (!reduced || preview.review || preview.cfg.hold) && !player.follow) {
           const pose = S.HomeActor.seat(scene.action.id);
           if (pose) {
             const w = Math.min(1, Math.sin(Math.PI * preview.fraction) * 2.3);
-            const s = w * w * (3 - 2 * w);
-            scene.p = player.p.map((x, i) => x + s * (pose.p[i] - x));
+            const s = preview.review || preview.cfg.hold ? 1 : w * w * (3 - 2 * w);
+            scene.p = scene.p.map((x, i) => x + s * (pose.p[i] - x));
             scene.height = 1.54 + s * (pose.height - 1.54);
-            const angle = pose.yaw - player.yaw;
+            const angle = pose.yaw - scene.yaw;
             scene.yaw += s * Math.atan2(Math.sin(angle), Math.cos(angle));
             scene.pitch += s * (pose.pitch - scene.pitch);
           }
@@ -245,11 +254,15 @@
       const dt = last ? Math.max(0, (now - last) / 1000) : 1 / 60;
       last = now;
       const active = onMove();
-      if (preview) {
+      if (preview && !preview.paused) {
         const state = preview;
-        state.fraction = reduced ? 1 : clamp(state.fraction + Math.min(0.24, dt / state.seconds), 0, 1);
-        state.update(state.fraction);
-        if (state.fraction === 1) {
+        state.fraction =
+          reduced && !state.review && !state.cfg.hold
+            ? 1
+            : Math.min(1, state.fraction + Math.min(0.24, dt / state.seconds));
+        if (state.fraction === 1 && state.review) state.paused = true;
+        state.update(state.fraction, state.paused);
+        if (state.fraction === 1 && !state.review) {
           preview = null;
           state.finish();
         }
@@ -314,17 +327,42 @@
       renderer?.rig.reset();
       redraw();
     }
-    function action(cfg, update, finish) {
+    // The displayed clock may move both ways. Only finishing a new action
+    // can call the commit callback. A replay never has one.
+    function action(cfg, update, finish = null) {
       P.stop(player);
       neutral();
+      const review = finish === null;
+      const seconds =
+        cfg.kind === 'ergometer' ? 2.8 : cfg.kind === 'rest' ? 2 : 2.8 * Math.min(4, cfg.foods?.length || 1);
+      const { follow, heading } = player;
       preview = {
         cfg,
-        seconds: reduced ? 0.03 : cfg.kind === 'ergometer' ? 2.8 : cfg.kind === 'rest' ? 1.56 : 2.06,
-        fraction: 0,
+        seconds,
+        review,
+        // Canvas2D forces a plan on screen even if the saved view is 3D.
+        original: review ? { follow, heading, zoom, plan: player.plan } : null,
+        fraction: review ? 0.285 : 0,
+        paused: review || !!cfg.hold,
         update,
         finish,
       };
+      last = 0;
+      update(preview.fraction, preview.paused);
       redraw();
+    }
+    function pause(value = !preview?.paused) {
+      if (!preview) return;
+      if (!value && preview.review && preview.fraction === 1) preview.fraction = 0;
+      preview.paused = value;
+      last = 0;
+      preview.update(preview.fraction, value);
+      redraw();
+    }
+    function seek(fraction) {
+      if (!preview || !Number.isFinite(fraction)) return;
+      preview.fraction = clamp(fraction, 0, 1);
+      pause(true);
     }
     const blocked = () => !$('sheet').hidden;
     const wake = () => {
@@ -341,7 +379,14 @@
         callbacks.interrupt();
         return;
       }
-      if (blocked() || e.target.closest?.('input,textarea,select')) return;
+      if (preview && e.code === 'Space' && !e.target.closest?.('button')) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!e.repeat) pause();
+        return;
+      }
+      if (blocked() || e.target.closest?.('input:not(#hm-seek),textarea,select')) return;
+      if (e.target.id === 'hm-seek' && !['KeyV', 'KeyC'].includes(e.code)) return;
       if (e.code === 'KeyV' || e.code === 'KeyE' || e.code === 'KeyC') {
         e.preventDefault();
         if (e.repeat) return;
@@ -489,6 +534,8 @@
       cancel,
       go,
       action,
+      pause,
+      seek,
       wake,
       toggle,
       restore,

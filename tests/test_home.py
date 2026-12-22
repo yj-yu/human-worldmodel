@@ -149,6 +149,9 @@ def test_routes_are_built_from_actions_across_languages_and_clocks():
       assert.deepEqual(jobs.map(x=>x.id),['table','sofa','toilet']);
       assert.deepEqual(jobs.map(x=>x.input.duration),[20,60,undefined]);
       assert.equal(jobs[0].input.sugars,168);
+      assert.deepEqual((await I.read("한 시간 쉬고 소변",a,Q.parse)).jobs,jobs.slice(1));
+      assert.equal((await I.read("화장실",a,Q.parse)).id,"toilet");
+      await assert.rejects(()=>I.read("소변량",a,Q.parse));
       const casual=await I.read("얘가 초코파이 한상자 먹고 한시간뒤에 쉬를 할때",a,Q.parse);
       assert.deepEqual(casual.jobs,jobs);
       const stop=await I.read("초코파이 한상자 먹고 한시간 뒤 화장실로 가기",a,Q.parse);
@@ -508,4 +511,59 @@ def test_each_food_has_a_grip_or_table_setting_and_level_liquids_in_both_views()
     assert.equal(K.describe({...mix,phase:.19}).spoon,true);
     assert.equal(K.describe({...mix,id:"fridge",phase:.19}).spoon,false);
     assert.equal(JSON.stringify(day.events),first);
+    """)
+
+
+def test_home_keeping_elapsed_minutes_preserves_prior_signals_and_exact_dose():
+    run("""
+    for(const k of ["home_player","home_archive"])require("./hwm_"+k);
+    const L=HWMStudio.HomeArchive;
+    const before=H.climate(H.wait(H.initial({person,start:1435}),3),31.5);
+    for(const [station,input] of [
+      ["table",{kind:"meal",...F.meal([F.entry("pie",12)],20)}],
+      ["fridge",{kind:"meal",...F.meal([F.entry("gimbap",1),F.entry("apple",.4)],20)}],
+      ["sink",{kind:"water",duration:20,amount:361}],
+      ["coffee",{kind:"coffee",duration:20,amount:93}],
+      ["desk",{kind:"stress",duration:20,amount:6}],
+      ["bike",{kind:"ergometer",duration:20,amount:95,rpm:62}],
+      ["bed",{kind:"rest",duration:20}],
+      ["wait",{kind:"rest",duration:20}]
+    ]){
+      const full=station==="wait"?H.wait(before,20):place(before,station,input);
+      const row=full.log.at(-1);
+      for(const i of [0,.1,20,21,-1])assert.throws(()=>H.until(before,row,i),/duration/);
+      for(const elapsed of [1,7,10,19]){
+        const short=H.until(before,row,elapsed);
+        assert.equal(before.at,3);
+        assert.equal(short.at,3+elapsed);
+        assert.equal(short.log.length,before.log.length+1);
+        assert.equal(short.log.at(-1).end,short.at);
+        for(const key of Object.keys(D.metrics)){
+          assert.deepEqual(short.run.data[key].slice(0,short.at),full.run.data[key].slice(0,short.at),key+" "+station);
+          // At the cut the next minute has no exposure scheduled. These
+          // two values are thermal boundary conditions for that interval.
+          if(key==="evap"||key==="ceiling"){
+            assert.equal(H.value(short,key),H.value(before,key,short.at));
+            assert.notEqual(H.value(short,key),H.value(full,key,short.at));
+          }else assert.equal(H.value(short,key),H.value(full,key,short.at));
+        }
+        if(["meal","water","coffee"].includes(input.kind)){
+          const dose=short.log.at(-1).action;
+          assert.equal(dose.offer.duration,20);
+          assert.equal(dose.offer.amount,input.amount);
+          assert.equal(dose.amount,(elapsed/20)*input.amount);
+          if(station==="table"&&elapsed===10){
+            assert.equal(dose.sugars,84);
+            assert.equal(dose.amount,150);
+            assert.equal(dose.items[0].grams,234);
+          }
+          assert.notEqual(short.run.data[input.kind==="meal"?"glucose":input.kind==="water"?"water":"caffeine"][60],
+            full.run.data[input.kind==="meal"?"glucose":input.kind==="water"?"water":"caffeine"][60]);
+        }
+        const file=L.dump({day:short,lights:"auto",player:HWMStudio.HomePlayer.initial()});
+        const copy=L.load(file).day;
+        assert.deepEqual(copy.run.data,short.run.data);
+        assert.deepEqual(copy.events,short.events);
+      }
+    }
     """)

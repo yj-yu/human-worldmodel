@@ -399,9 +399,20 @@
     // knuckles to the same wrist, then curl the tips around the object.
     function grasp() {
       group(0, 0, 0, 0, () => S.HomeKitchen.held(m, dish), 0, dish.tilt);
+      // Cup and fingertips share a pivot. Join the tilted palm to the cuff.
+      const tilt = dish.drink ? dish.tilt : 0;
+      group(0, 0, 0, 0, grip, 0, tilt);
+      if (tilt > 0.02) {
+        const x = dish.width + 0.063,
+          c = Math.cos(tilt),
+          s = Math.sin(tilt);
+        rod([x, -0.043, 0.046], [x, -0.043 * c - 0.046 * s, -0.043 * s + 0.046 * c], 0.031, skin, 0, 12);
+      }
+    }
+    function grip() {
       const { width: x, spoon } = dish;
       const narrow = spoon || ['gimbap', 'egg', 'potato', 'banana', 'bread'].includes(dish.id);
-      const inset = narrow ? 0.014 : 0;
+      const inset = narrow ? 0.014 : dish.drink ? -0.012 : 0;
       const segment = (a, b, r, q) => {
         rod(a, b, r, skin, 0, 12, q, false);
         ball(...b, q, q, q, skin, 0, 12);
@@ -443,7 +454,7 @@
       // Keep the bowl on its plate. The spoon travels back to the same
       // seat in both views; a mug can tilt while the liquid stays level.
       const { width: x, spoon } = dish;
-      const sx = (spoon ? 0.07 : 0.122) - (spoon ? 0.031 : 0.095) * reach;
+      const sx = (spoon ? 0.07 : 0.122) - (spoon ? 0.031 : dish.drink ? 0.11 : 0.095) * reach;
       const sy = (spoon ? -0.295 : -0.246) + (spoon ? 0.189 : 0.144) * reach;
       const sz = -0.418 + 0.222 * reach;
       group(
