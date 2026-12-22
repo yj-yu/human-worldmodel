@@ -1,6 +1,6 @@
 # Forecasting one breakfast and the difference between two
 
-[Illustrated draft](https://yj-yu.github.io/human-worldmodel/research/passage.html) · [First visits](PASSAGE.md) · [How much of the past to retain](PASSAGE_PREFIX.md) · [Training implications in Korean](../../docs/63-transfer.md)
+[Illustrated draft](https://yj-yu.github.io/human-worldmodel/research/passage.html) · [Another release and reference](REPEAT_CHANGE.md) · [First visits](PASSAGE.md) · [How much of the past to retain](PASSAGE_PREFIX.md) · [Training implications in Korean](../../docs/63-transfer.md)
 
 A change in sensor glucose after a meal and a difference in that change between two meals are distinct targets. On an unseen person and an unseen drink, using sensor state alongside measured nutrients lowered single-occasion error. The same model had **higher** error for the difference between two responses of that person to the same drink. This reversal survived an exact match of observations. Fitting a contrast directly helped relative to subtracting two forecasts, but a zero-difference reference was competitive.
 
