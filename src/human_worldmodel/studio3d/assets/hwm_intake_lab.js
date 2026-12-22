@@ -30,9 +30,9 @@
         pause();
         move(m);
       },
-      redraw: () => {
+      redraw: (landing) => {
         cancel();
-        render(false, false);
+        render(false, false, landing);
       },
     });
     const applyLabel = btn('apply').innerHTML,
@@ -40,7 +40,7 @@
     const noteLabel = root.querySelector('.ic-footer p'),
       baseNote = noteLabel.textContent;
     const cap = () => (page === 'passage' ? 60 : 120);
-    let wasPassage = false;
+    let displayedPlan = '';
     let page = data.evidence ? 'study' : data.passage ? 'passage' : 'plan',
       gone = false,
       s,
@@ -274,7 +274,7 @@
       note('issue', v.issue ? V.error(l, v.issue, actions.errorText) : '');
       btn('apply').disabled = !v.events || draft;
     }
-    function render(rebuild = true, edit = true) {
+    function render(rebuild = true, edit = true, landing) {
       if (gone) return;
       pause();
       s = session.state();
@@ -308,15 +308,16 @@
             'Only the interrupted B schedule is applied. Sampled and entered readings stay in this dialog.',
           )
         : baseNote;
-      const full = !ready || rebuild || showing || wasPassage;
-      wasPassage = showing;
-      if (full)
+      const identity = JSON.stringify([s.start, s.origin, v.issue, branch?.trial.after.events ?? v.events]);
+      if (rebuild || identity !== displayedPlan) {
         stage.update(branch?.trial.after ?? session.body(), v.issue ? V.error(l, v.issue, actions.errorText) : '');
+        displayedPlan = identity;
+      }
       if (edit || !ready) editor();
       past();
       correction();
       compare();
-      move(time);
+      move(landing?.() ?? time);
       ready = true;
     }
     function replaceTab(next) {

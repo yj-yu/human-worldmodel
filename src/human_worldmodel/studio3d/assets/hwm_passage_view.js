@@ -221,7 +221,6 @@
       $('bars').innerHTML = V.bars(t, stats);
       $('example').disabled = !view.events || !view.local.length;
       message();
-      resize();
     }
     function message() {
       const base = observed.length
@@ -259,8 +258,7 @@
     function select(i) {
       index = i;
       $('index').value = index + 1;
-      redraw();
-      seek(hit ?? 60);
+      redraw(() => hit ?? 60);
     }
     function number(k, apply) {
       on(k, 'change', () => {
@@ -288,8 +286,7 @@
       if (hit !== null) seek(hit);
     });
     on('stop', 'change', () => {
-      redraw();
-      if (choice) seek(Math.min(60, hit + 15));
+      redraw(() => (choice ? Math.min(60, hit + 15) : undefined));
     });
     on('example', 'click', () => {
       for (let n = 1; n <= P.count; n++) {
@@ -343,8 +340,7 @@
         return;
       }
       stale = false;
-      redraw();
-      seek(observed.length * 5);
+      redraw(() => observed.length * 5);
     });
     on('reset', 'click', () => {
       reset();

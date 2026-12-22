@@ -25,7 +25,11 @@
       now = 0,
       beat = 0,
       breath = 0.2;
+    // Keep the last full frame when only a chart or forecast changes.
+    // Moving frames have a different resolution and always refresh on release.
+    let painted = null;
     function clear(note) {
+      painted = null;
       $('stage-note').hidden = !note;
       set('stage-note', note);
       mesh.hidden = !!note;
@@ -57,6 +61,11 @@
       const w = mesh.clientWidth,
         h = mesh.clientHeight;
       if (!w || !h) return;
+      const key =
+        moving || dt
+          ? null
+          : [j, fraction, w, h, globalThis.devicePixelRatio, layer, picked?.id, tilt, yaw].join('|');
+      if (key !== null && painted === key) return;
       body ??= B.create(mesh, { rig: S.ReachRig, pixels: 510000, motionPixels: 108000 });
       const v = T.frame(track, T.at(track, j, fraction));
       const { current } = v,
@@ -73,6 +82,7 @@
         { levels: B.presets[layer], pose, beat, breath, tidal: data.tidal[j], part: picked?.id ?? 0 },
         moving,
       );
+      painted = key;
       const { series } = ledger;
       const { sample } = S.Pathway.portion(ledger, j);
       const s = sample
@@ -221,6 +231,7 @@
       seek,
       advance,
       dispose() {
+        painted = null;
         body?.dispose();
         body = track = ledger = null;
       },
