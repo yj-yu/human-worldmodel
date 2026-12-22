@@ -9,6 +9,11 @@ data/atlas/
 !data/README.md
 !data/synthetic/
 
+# Private meal windows, fitted CGM coefficients and aggregate reports
+*.hwm-episodes.csv
+*.hwm-model.json
+*.hwm-report.json
+
 # Medical imaging formats
 *.dcm
 *.DCM

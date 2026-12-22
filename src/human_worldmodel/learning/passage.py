@@ -93,7 +93,75 @@ def _fit():
     return json.loads(files(__package__).joinpath("passage_weights.json").read_bytes())
 
 
-def _mean(history, clock, plan):
+@dataclass(frozen=True, repr=False)
+class SensorModel:
+    """Numeric local parameters only. Even fitted weights can be sensitive."""
+
+    source: str
+    weights: tuple[float, ...]
+    second: tuple[tuple[float, ...], ...]
+
+    def __post_init__(self):
+        if self.source not in ("synthetic", "local"):
+            raise ValueError("Unknown model source")
+        w, k = self.weights, self.second
+
+        # The ridge objective at the zero vector bounds the readout's norm
+        # by (400-40)/25/sqrt(0.005) < 204 over the allowed sensor range.
+        def vector(x, n, bound):
+            return (
+                isinstance(x, (tuple, list))
+                and len(x) == n
+                and all(_number(v) and abs(v) <= bound for v in x)
+            )
+
+        if not vector(w, 21, 204) or sum(float(v) ** 2 for v in w) > 204**2:
+            raise ValueError("Invalid ridge coefficients")
+        if (
+            not isinstance(k, (tuple, list))
+            or len(k) != core.STEPS
+            or not all(vector(row, core.STEPS, 1e8) for row in k)
+        ):
+            raise ValueError("Invalid second moments")
+        try:
+            l = core.factor(k)
+        except np.linalg.LinAlgError as exc:
+            raise ValueError("Expected positive definite second moments") from exc
+        if np.diag(l).min() < 0.00099:
+            raise ValueError("Unstable conditional variance")
+        object.__setattr__(self, "weights", tuple(map(float, w)))
+        object.__setattr__(self, "second", tuple(tuple(map(float, row)) for row in k))
+
+    def dumps(self) -> str:
+        return json.dumps(
+            {
+                "format": "hwm.cgm-path.v1",
+                "source": self.source,
+                "weights": self.weights,
+                "second": self.second,
+            },
+            allow_nan=False,
+            separators=(",", ":"),
+        )
+
+    @classmethod
+    def loads(cls, text: str) -> SensorModel:
+        if not isinstance(text, str) or len(text.encode("utf-8")) > 32768:
+            raise ValueError("Expected a small CGM model")
+        try:
+            data = json.loads(text)
+            if (
+                not isinstance(data, dict)
+                or set(data) != {"format", "source", "weights", "second"}
+                or data["format"] != "hwm.cgm-path.v1"
+            ):
+                raise ValueError("Unsupported CGM model")
+            return cls(data["source"], data["weights"], data["second"])
+        except (TypeError, RecursionError, OverflowError, ValueError) as exc:
+            raise ValueError("Invalid CGM model") from exc
+
+
+def _features(history, clock, plan, times=TIMES):
     """Integrate each delay's impulse response directly over the portion."""
     c = _fit()
     h = np.array(history, dtype=float)
@@ -107,11 +175,10 @@ def _mean(history, clock, plan):
         np.sin(theta),
         np.cos(theta),
     ]
-    t = np.asarray(TIMES, dtype=float)
-    w = np.asarray(c["weights"])
-    change = -np.expm1(-t / 60) * (w[:6] @ summary) + (t / 15) * np.exp(1 - t / 15) * (
-        w[6:12] @ summary
-    )
+    t = np.asarray(times, dtype=float)
+    slow = np.outer(-np.expm1(-t / 60), summary)
+    fast = np.outer((t / 15) * np.exp(1 - t / 15), summary)
+    food = np.zeros((len(t), 3, 3))
     k = 2 / np.array(c["peak_min"])
 
     def area(minutes):
@@ -121,8 +188,8 @@ def _mean(history, clock, plan):
     for m in plan:
         amount = np.asarray(m.grams) / c["scale_grams"]
         response = (area(t - m.at) - area(t - (m.at + m.minutes))) / m.minutes
-        change += response @ (w[12:].reshape(3, 3) @ amount)
-    return h[-1] + 25 * change
+        food += response[:, :, None] * amount
+    return np.column_stack((slow, fast, food.reshape(len(t), 9)))
 
 
 @dataclass(frozen=True)
@@ -188,8 +255,11 @@ class MealWorld:
     plan: tuple[Portion, ...]
     memory: str = "full"
     observed: tuple[float, ...] = ()
+    model: SensorModel | None = None
 
     def __post_init__(self):
+        if self.model is not None and not isinstance(self.model, SensorModel):
+            raise ValueError("Expected checked sensor parameters")
         history, observed = tuple(self.history), tuple(self.observed)
         if (
             len(history) != 24
@@ -223,8 +293,12 @@ class MealWorld:
         return replace(self, plan=future)
 
     def _conditional(self):
-        mu = _mean(self.history, self.minute, self.plan)
-        lower = core.factor(_fit()["second"], self.memory)
+        weights = self.model.weights if self.model else _fit()["weights"]
+        second = self.model.second if self.model else _fit()["second"]
+        mu = self.history[-1] + 25 * (
+            _features(self.history, self.minute, self.plan) @ weights
+        )
+        lower = core.factor(second, self.memory)
         return core.condition(mu, lower, np.asarray(self.observed))
 
     def forecast(self, rise: float = 20) -> Forecast:
