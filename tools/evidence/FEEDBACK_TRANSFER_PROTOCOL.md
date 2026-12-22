@@ -1,0 +1,14 @@
+# Transfer of sensor updates with a shared information set
+
+[First comparison plan](FEEDBACK_PROTOCOL.md) · [Glucdict reader](glucdict_data.py) · [Earlier use of that release](GLUCDICT.md)
+
+**Follow-up plan written after seeing the opposite +60 CGM results in Brno and Duke, before testing this contrast on Glucdict or seeing the matched no-diary results.** We have seen other models and comparisons on all three sources. This is an exploratory extension. The Glucdict recordings contribute no training or tuning data.
+
+Use exactly the first fit, weights, five-minute sensor filters, two-hour prefix, four feedback arms, substitutions, endpoint availability rules and +30 measurement cut-off. Keep the paired participant/folder summaries, and hold-last comparators. Change one information condition everywhere. For all 48 bins, mask all meal and movement entries, including their availability bits. This differs from hiding future diary events alone. An absent Glucdict meal log must not become 48 known zero intakes.
+
+- Use Glucdict v1 recording folders from `glucdict_data.release` with its input digest, timestamp resolution, ambiguity exclusions and segment boundaries. Use its primary local watch alignment and repeat with UTC. Do not use participant identifiers or link folders. There are 13 folders and 12 reported people. A folder is a cluster with uncertain independence. Never count the two alignments as two samples.
+- **Primary extension** is paired +60 glucose MAE under both sensors minus CGM alone in Glucdict local. Describe which direction, if any, is supported by the paired 95% percentile interval. Check sensitivity to UTC. Do not change the original conclusion or combine units across sites.
+- For interpretation, compare with the same no-diary protocol on the original held-out Brno participants and all eligible Duke participants. Keep the original filters on each site. Describe the real versus substituted auxiliary channel, reverse target, +120 horizon, hold comparator and intervals as in the first study. Report coverage and width. Resample intact clusters with the first two seeds for Brno and Duke and 40109 for each Glucdict alignment.
+- **Diagnostic for all three sources.** Remove the pulse history in the two-hour prefix on the same origins. Keep the prior CGM history. Repeat the +60 primary both-minus-CGM-only contrast. A difference from the paired-history analysis can arise from the change in sensor availability as well as the loss of earlier pulse information. No claim of a physiologic pathway or treatment effect.
+
+Attribute [Glucdict v1](https://doi.org/10.6084/m9.figshare.25939312.v1) to Sean Pikulin under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). For Brno and Duke see [the training report](DYNAMICS_TRAINING.md#reproduce-the-aggregate-report). Release only aggregate results and reproducible code.
