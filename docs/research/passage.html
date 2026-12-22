@@ -31,7 +31,7 @@ sup a:before{content:"["}sup a:after{content:"]"}
 .steps code,.meta code{font: .95em monospace;overflow-wrap:anywhere}
 .steps a{white-space:normal}
 body small{font: .78em var(--sans);color:var(--dim)}
-nav{gap:0 .78rem}
+nav{gap:0 .53rem}
 a.iris{font:600 .91em var(--sans)}
 p a{overflow-wrap:anywhere}
 .formula{background:#f5f9f9;padding:.54em .6em;border-radius:.35em}
@@ -160,7 +160,7 @@ sub{line-height:0}
 }
 #t-origin tbody tr:nth-child(4), #t-readings tbody tr:nth-child(4), #t-readings tbody tr:nth-child(7),
 #t-devices tbody tr:last-child, #t-unseen tbody tr:last-child, #t-adapt tbody tr:nth-child(5),
-#t-repeat tbody tr:last-child, #t-within tbody tr:nth-child(4){background:var(--mist)}
+#t-contrast tbody tr:first-child, #t-repeat tbody tr:last-child, #t-within tbody tr:nth-child(4){background:var(--mist)}
 #t-readings tbody tr:nth-child(5), #t-devices tbody tr:nth-child(4){border-bottom:1.5px solid var(--ink2)}
 .steps a{white-space:normal}
 @media print{#references .refs{font-size:9pt}#references .refs li{margin-bottom:.66em} #references ol{margin-top:.9em}}
@@ -178,6 +178,7 @@ sub{line-height:0}
 <a href="#unseen">Holdouts</a>
 <a href="#repeat">Repeats</a>
 <a href="#within">Differences</a>
+<a href="#second">Hall</a>
 <a href="#limits">Limits</a>
 <a href="#methods">Code</a>
 <a href="#references">Sources</a>
@@ -192,7 +193,7 @@ sub{line-height:0}
 <p>How much of a meal response can we anticipate from the first few glucose readings? Can we use that information on a different sensor, in an unseen person and on a second encounter with the same drink?</p>
 <h3>Design and results</h3>
 <p>Among 670 Brno and 166 Duke meals with no recorded rise of 20 mg/dL through minute 15, revealing the minute 10 reading in addition to minute 15 reduced a cumulative probability score by 0.0062 and 0.0104, respectively. The Duke forecasts still anticipated many rises too early.</p>
-<p>In a separate paired-sensor study, we withheld both the participant and the drink composition. Adding sensor state to nutrients lowered root mean squared error for change after an individual breakfast from 42.01 to 37.02 mg/dL. Across 128 repeats, error for the difference between visits rose from 28.62 to 32.23 mg/dL.</p>
+<p>In a separate paired-sensor study, we withheld both the participant and the drink composition. Adding sensor state to nutrients lowered root mean squared error for change after an individual breakfast from 42.01 to 37.02 mg/dL. Across 128 repeats, error for the difference between visits rose from 28.62 to 32.23 mg/dL. In a second breakfast study with 43 pairs the point estimates went the other way, from 22.29 to 20.00.</p>
 <figure>
 <div class="plot"><svg role="img" class="wide" viewBox="0 0 640 133" aria-label="Adding sensor state reduces squared error for a single visit and increases it for the difference between two visits. Direct prediction of the difference gives an uncertain gain.">
 <!-- begin overview -->
@@ -256,8 +257,8 @@ sub{line-height:0}
 </svg></div>
 <figcaption><strong>Figure 1.</strong> Change in mean squared error, (mg/dL)². The first two rows add sensor state on the same 128 pairs. The last row compares a model trained on differences with predicting zero difference. Lines show 95% participant bootstrap intervals. Left of zero favors the new forecast.</figcaption>
 </figure>
-<aside><strong>Interpretation.</strong> Most of the gain came from estimating the mean of two visits. Direct training on differences recovered some lost accuracy. Its advantage over a zero difference remained uncertain.</aside>
-<p class="meta">AI assisted working draft for human review. No peer review or submission. Six exploratory analyses of public data. The forecasts concern sensor measurements and have no clinical indication.</p>
+<aside><strong>Interpretation.</strong> In the paired-sensor data most of the gain came from estimating the mean of two visits. The advantage of direct training over a zero difference remained uncertain in both studies.</aside>
+<p class="meta">AI assisted working draft for human review. No peer review or submission. Seven exploratory analyses of public data. The forecasts concern sensor measurements and have no clinical indication.</p>
 <footer><a href="#abstract">Glucose forecasts across visits</a><span>22 December 2026</span></footer>
 </section>
 
@@ -369,7 +370,7 @@ sub{line-height:0}
 </figure>
 <h3>Change recorded by another device</h3>
 <p>In CGMacros,<sup><a href="#ref3">3</a></sup> <sup><a href="#ref4">4</a></sup> we used the breakfast timestamp as the origin, kept readings through the bin ending at +15, and issued at +30. The targets were the changes from the device’s own +15 value to each bin ending from +35 to +60. Both sensors supplied minute records made by interpolation.<sup><a href="#ref5">5</a></sup> The gap reduces possible overlap with future measurements. It cannot guarantee the time of availability.</p>
-<p class="note">The first two cohorts supply an event target. The third supplies a continuous change target, including occasions with early rises. We report the two outcomes separately.</p>
+<p class="note">The first two datasets supply an event target. CGMacros and the <a href="#second">Hall study</a> supply a continuous change target, including occasions with early rises. We report the two outcomes separately.</p>
 <footer><a href="#abstract">Glucose forecasts across visits</a><span>22 December 2026</span></footer>
 </section>
 
@@ -1009,8 +1010,106 @@ sub{line-height:0}
 <footer><a href="#abstract">Glucose forecasts across visits</a><span>22 December 2026</span></footer>
 </section>
 
-<section id="limits">
+<section id="second">
 <header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 10</span></header>
+<div class="kicker">Analysis 7 · A second breakfast study</div>
+<h2>Did the ranking hold elsewhere?</h2>
+<p>We repeated the training procedure on Hall and colleagues’ three breakfasts. These data have one sensor stream.<sup><a href="#ref15">15</a></sup> <sup><a href="#ref16">16</a></sup> <sup><a href="#ref17">17</a></sup> Of 176 meal windows, 26 lacked the required 180-minute span, nine more lacked early values and another 14 lacked targets. We aligned the first timestamp to −30. We required exact points at −5, +10, +15 and every five minutes from +35 through +60.</p>
+<p>We refitted on the other people and foods in this study. Of 127 breakfasts in 30 people, 43 repeat pairs in 24 people had both repetition labels. The joint model gave 24.10 mg/dL RMSE on individual changes, against 24.75 for nutrients alone. This difference was uncertain.</p>
+<div class="tab"><div class="tablewrap">
+<table id="t-contrast">
+<caption><strong>Table 8.</strong> RMSE for repeat differences in mg/dL and direct minus zero MSE in (mg/dL)². The primary row uses Hall with +15 as reference.</caption>
+<thead><tr><th scope="col">Study · reference</th><th scope="col">Zero</th><th scope="col">Subtract</th><th scope="col">Direct</th><th scope="col">ΔMSE [95% interval]</th></tr></thead>
+<tbody>
+<!-- begin contrast -->
+<tr><th scope="row">Hall · +15</th><td data-label="Zero">22.29</td><td data-label="Subtract">20.00</td><td data-label="Direct">20.81</td><td data-label="ΔMSE [95% interval]">−63.8 [−199.6, 86.4]</td></tr>
+<tr><th scope="row">CGMacros · +15</th><td data-label="Zero">28.62</td><td data-label="Subtract">32.23</td><td data-label="Direct">27.89</td><td data-label="ΔMSE [95% interval]">−41.5 [−170.8, 67.7]</td></tr>
+<tr><th scope="row">Hall · +35</th><td data-label="Zero">16.12</td><td data-label="Subtract">15.69</td><td data-label="Direct">16.31</td><td data-label="ΔMSE [95% interval]">6.1 [−42.4, 55.6]</td></tr>
+<tr><th scope="row">CGMacros · +35</th><td data-label="Zero">22.72</td><td data-label="Subtract">23.69</td><td data-label="Direct">21.86</td><td data-label="ΔMSE [95% interval]">−38.6 [−129.3, 37.7]</td></tr>
+<!-- end contrast -->
+</tbody></table></div></div>
+<p>Direct training beat zero on average in 16 of 24 people using +15 as reference in Hall. Subtracting the two forecasts gave a lower overall RMSE than direct training. This reverses the point estimate in CGMacros. We did not test a between-study interaction.</p>
+<figure>
+<div class="plot"><svg role="img" class="wide" viewBox="0 0 640 172" aria-label="In Hall, direct training has higher average squared error than subtracting the two forecasts. Both Hall intervals include zero. CGMacros favors direct training, less clearly with the later reference.">
+<!-- begin replication -->
+<text x="255.93" y="14.00" text-anchor="middle" class="tick">−500</text>
+<path class="grid" d="M255.93 21.00 L255.93 161.00"/>
+<text x="363.24" y="14.00" text-anchor="middle" class="tick">−250</text>
+<path class="grid" d="M363.24 21.00 L363.24 161.00"/>
+<text x="470.56" y="14.00" text-anchor="middle" class="tick">0</text>
+<path class="mark" d="M470.56 21.00 L470.56 161.00"/>
+<text x="556.41" y="14.00" text-anchor="middle" class="tick">200</text>
+<path class="grid" d="M556.41 21.00 L556.41 161.00"/>
+<text x="5.00" y="43.00" text-anchor="start" class="head">Hall · +15</text>
+<text x="635.00" y="43.00" text-anchor="end" class="warm">33.0</text>
+<path class="slope" d="M439.10 39.00 L528.92 39.00"/>
+<path class="slope" d="M439.10 35.00 L439.10 43.00"/>
+<path class="slope" d="M528.92 35.00 L528.92 43.00"/>
+<path d="M484.72 34.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="5.00" y="78.00" text-anchor="start" class="head">CGMacros · +15</text>
+<text x="635.00" y="78.00" text-anchor="end" class="accent">−260.6</text>
+<path class="bar" d="M236.17 74.00 L456.89 74.00"/>
+<path class="bar" d="M236.17 70.00 L236.17 78.00"/>
+<path class="bar" d="M456.89 70.00 L456.89 78.00"/>
+<circle cx="358.69" cy="74.00" r="4.5" class="teal"/>
+<text x="5.00" y="113.00" text-anchor="start" class="head">Hall · +35</text>
+<text x="635.00" y="113.00" text-anchor="end" class="warm">20.1</text>
+<path class="slope" d="M446.28 109.00 L508.56 109.00"/>
+<path class="slope" d="M446.28 105.00 L446.28 113.00"/>
+<path class="slope" d="M508.56 105.00 L508.56 113.00"/>
+<path d="M479.18 104.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="5.00" y="148.00" text-anchor="start" class="head">CGMacros · +35</text>
+<text x="635.00" y="148.00" text-anchor="end" class="accent">−83.5</text>
+<path class="bar" d="M385.60 144.00 L475.48 144.00"/>
+<path class="bar" d="M385.60 140.00 L385.60 148.00"/>
+<path class="bar" d="M475.48 140.00 L475.48 148.00"/>
+<circle cx="434.71" cy="144.00" r="4.5" class="teal"/>
+<!-- end replication -->
+</svg>
+<svg role="img" class="narrow" viewBox="0 0 300 232" aria-label="In Hall, direct training has higher average squared error than subtracting the two forecasts. Both Hall intervals include zero. CGMacros favors direct training, less clearly with the later reference.">
+<!-- begin m_replication -->
+<text x="46.93" y="14.00" text-anchor="middle" class="tick">−500</text>
+<path class="grid" d="M46.93 21.00 L46.93 225.00"/>
+<text x="129.24" y="14.00" text-anchor="middle" class="tick">−250</text>
+<path class="grid" d="M129.24 21.00 L129.24 225.00"/>
+<text x="211.56" y="14.00" text-anchor="middle" class="tick">0</text>
+<path class="mark" d="M211.56 21.00 L211.56 225.00"/>
+<text x="277.41" y="14.00" text-anchor="middle" class="tick">200</text>
+<path class="grid" d="M277.41 21.00 L277.41 225.00"/>
+<text x="5.00" y="38.00" text-anchor="start" class="head">Hall · +15</text>
+<text x="294.00" y="38.00" text-anchor="end" class="warm">33.0</text>
+<path class="slope" d="M187.43 55.00 L256.33 55.00"/>
+<path class="slope" d="M187.43 51.00 L187.43 59.00"/>
+<path class="slope" d="M256.33 51.00 L256.33 59.00"/>
+<path d="M222.42 50.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="5.00" y="89.00" text-anchor="start" class="head">CGMacros · +15</text>
+<text x="294.00" y="89.00" text-anchor="end" class="accent">−260.6</text>
+<path class="bar" d="M31.77 106.00 L201.07 106.00"/>
+<path class="bar" d="M31.77 102.00 L31.77 110.00"/>
+<path class="bar" d="M201.07 102.00 L201.07 110.00"/>
+<circle cx="125.75" cy="106.00" r="4.5" class="teal"/>
+<text x="5.00" y="140.00" text-anchor="start" class="head">Hall · +35</text>
+<text x="294.00" y="140.00" text-anchor="end" class="warm">20.1</text>
+<path class="slope" d="M192.94 157.00 L240.71 157.00"/>
+<path class="slope" d="M192.94 153.00 L192.94 161.00"/>
+<path class="slope" d="M240.71 153.00 L240.71 161.00"/>
+<path d="M218.17 152.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="5.00" y="191.00" text-anchor="start" class="head">CGMacros · +35</text>
+<text x="294.00" y="191.00" text-anchor="end" class="accent">−83.5</text>
+<path class="bar" d="M146.39 208.00 L215.34 208.00"/>
+<path class="bar" d="M146.39 204.00 L146.39 212.00"/>
+<path class="bar" d="M215.34 204.00 L215.34 212.00"/>
+<circle cx="184.06" cy="208.00" r="4.5" class="teal"/>
+<!-- end m_replication -->
+</svg></div>
+<figcaption><strong>Figure 8.</strong> Direct minus separate MSE and 95% intervals across participants. The two CGMacros rows score the other device, with resampling repeated under the new plan.</figcaption>
+</figure>
+<p class="note">The +15 reading also enters the target. As a check, we subtracted each forecast at +35 from its forecasts at +40 to +60. The new target uses only readings after issue. We never supplied observed +35 to the predictor. This removes the shared early reading and any true effect already present at +35. It cannot isolate measurement error.</p>
+<footer><a href="#abstract">Glucose forecasts across visits</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="limits">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 11</span></header>
 <div class="kicker">Discussion · Limits and next test</div>
 <h2>What would count as individual prediction?</h2>
 <p class="lead">A model that estimates the overall level of response well may still fail to track changes from one day to another in the same person. The two errors should be published together.</p>
@@ -1018,7 +1117,7 @@ sub{line-height:0}
 <p>Majithia and colleagues studied premeal glucose trends.<sup><a href="#ref6">6</a></sup> Chou and colleagues have already evaluated slopes in the BIG IDEAs cohort.<sup><a href="#ref7">7</a></sup> The narrow question here concerns a first visit relative to the meal baseline with the earlier non-visit information held fixed. The slope itself is an established predictor.</p>
 <p>Work on simultaneous devices<sup><a href="#ref11">11</a></sup> <sup><a href="#ref12">12</a></sup> and duplicate meals<sup><a href="#ref13">13</a></sup> motivates a separate check on portability. Agreement can depend on the population, device and outcome definition. Both channels here are interpolated measurements of the same occasion. A transferred gain cannot establish that the model inferred the underlying blood concentration.</p>
 <h3>Limits on generalization</h3>
-<p>We reused three small studies. The follow-ups reflect earlier results. Diet records, missingness, selection on future completeness and the order of the four drinks can all matter. We cannot separate timing errors, sensor delays, unobserved activity and biological variability. There are too few people for reliable tests of equitable performance across groups.<sup><a href="#ref14">14</a></sup></p>
+<p>We reused four small studies. The follow-ups reflect earlier results. Diet records, missingness, selection on future completeness and the order of the four drinks can all matter. We cannot separate timing errors, sensor delays, unobserved activity and biological variability. There are too few people for reliable tests of equitable performance across groups.<sup><a href="#ref14">14</a></sup></p>
 <p>Neither the late readings nor the paired differences identify what would have happened had a person made another choice. Urinary excretion, insulin secretion and organ function were outside the outcomes. A convincing 3D display cannot validate a physiological quantity.</p>
 <h3>Test on new data</h3>
 <p>Freeze both models and the zero-difference reference before evaluating new participants. Record actual delivery times, use native timestamped sensor readings and randomize meal order with multiple repeats. Separate the availability of a reading from the time it describes. Compare calibration over time, single-visit error and repeat error in both sensor directions.</p>
@@ -1027,22 +1126,23 @@ sub{line-height:0}
 </section>
 
 <section id="methods">
-<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 11</span></header>
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 12</span></header>
 <div class="kicker">Methods · Analysis records</div>
 <h2>Reproducing the comparisons</h2>
 <p>We left out one of 56 Brno participants per fit. For all 14 Duke participants we used the same all-Brno fit. Scores average squared errors in cumulative visit probabilities over horizons, a normalized ranked probability score.<sup><a href="#ref10">10</a></sup> We gave participants equal weight, splitting it equally over starts. For continuous changes we averaged losses over six endpoints and, when pooling, over two sensor directions. RMSE is the square root of mean squared error. MAE is mean absolute error.</p>
 <p>We used 4,096 paired Halton paths at onset. Using 32,768 scrambled Sobol points changed the full-minus-adjacent scores to +0.00097 in Brno and +0.01130 at Duke. For the information comparison we conditioned the Gaussian on the visible readings, drew hidden earlier values below the level and weighted paths by the product of their conditional survival probabilities. A second randomized integration with 32,768 paths in place of 16,384 changed each aggregate score by at most 0.000162.</p>
 <p>For the local linear readouts we divided target changes by 25, centered latest glucose at 110 and scaled the three state features by 25, 20 and 10. Nutrient divisors were 50, 20 and 25. Ridge penalty was 0.01 on slopes, with no penalty on intercepts. See the plans for the separate onset predictor.</p>
-<p>We resampled participants with all their forecasts kept together, with 5,000 draws in the event studies and 10,000 in the two-device studies. The central 95% intervals hold predictions fixed. They omit refitting, training-fold dependence and multiplicity correction. Successive analyses use different random seeds.</p>
+<p>We resampled participants with all their forecasts kept together, with 5,000 draws in the event studies and 10,000 in the continuous change studies. The central 95% intervals hold predictions fixed. They omit refitting, training-fold dependence and multiplicity correction. Successive analyses use different random seeds. The <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/REPEAT_CHANGE.md">last analysis</a> reuses both breakfast studies. It refits each study separately.</p>
 <h3>Versioned plans and results</h3>
 <ol class="steps">
 <!-- begin plans -->
-<li><b>First visits</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/653f1ac349a6300bfbb1854b28af49dcdc98297e/tools/evidence/PASSAGE_PROTOCOL.md">Plan 653f1ac</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/39a3c2f5d2540db117b87d17011a076baa8ab61a/tools/evidence/passage_results.json">Aggregate results</a></li>
-<li><b>Early readings</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/67f92c748bea4ca5d23d826b4cca6207814684bb/tools/evidence/PASSAGE_PREFIX_PROTOCOL.md">Plan 67f92c7</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/39a3c2f5d2540db117b87d17011a076baa8ab61a/tools/evidence/prefix_results.json">Aggregate results</a></li>
-<li><b>Switching sensors</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/3781a076bb55c8b0712ddac03068aa3a70d038a0/tools/evidence/PASSAGE_DEVICES_PROTOCOL.md">Plan 3781a07</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/39a3c2f5d2540db117b87d17011a076baa8ab61a/tools/evidence/prefix_devices.json">Aggregate results</a></li>
-<li><b>Recalibration</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/0831653f18b56bf2465033e3483a71dac1fb5708/tools/evidence/PASSAGE_ADAPT_PROTOCOL.md">Plan 0831653</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/39a3c2f5d2540db117b87d17011a076baa8ab61a/tools/evidence/prefix_adapt.json">Aggregate results</a></li>
-<li><b>Unseen composition</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/5b10d9da42a7552d2c1c1806be1b447643d8f1eb/tools/evidence/PASSAGE_UNSEEN_PROTOCOL.md">Plan 5b10d9d</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/39a3c2f5d2540db117b87d17011a076baa8ab61a/tools/evidence/prefix_unseen.json">Aggregate results</a></li>
-<li><b>Repeat visits</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/44b278d5eee8254bc384d4f55f2d7077da42fe2f/tools/evidence/PASSAGE_WITHIN_PROTOCOL.md">Plan 44b278d</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/39a3c2f5d2540db117b87d17011a076baa8ab61a/tools/evidence/prefix_within.json">Aggregate results</a></li>
+<li><b>First visits</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/653f1ac349a6300bfbb1854b28af49dcdc98297e/tools/evidence/PASSAGE_PROTOCOL.md">Plan 653f1ac</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/8a2c2101f59af620137f0c6ea1a09d55cf90a8c8/tools/evidence/passage_results.json">Aggregate results</a></li>
+<li><b>Early readings</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/67f92c748bea4ca5d23d826b4cca6207814684bb/tools/evidence/PASSAGE_PREFIX_PROTOCOL.md">Plan 67f92c7</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/8a2c2101f59af620137f0c6ea1a09d55cf90a8c8/tools/evidence/prefix_results.json">Aggregate results</a></li>
+<li><b>Switching sensors</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/3781a076bb55c8b0712ddac03068aa3a70d038a0/tools/evidence/PASSAGE_DEVICES_PROTOCOL.md">Plan 3781a07</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/8a2c2101f59af620137f0c6ea1a09d55cf90a8c8/tools/evidence/prefix_devices.json">Aggregate results</a></li>
+<li><b>Recalibration</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/0831653f18b56bf2465033e3483a71dac1fb5708/tools/evidence/PASSAGE_ADAPT_PROTOCOL.md">Plan 0831653</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/8a2c2101f59af620137f0c6ea1a09d55cf90a8c8/tools/evidence/prefix_adapt.json">Aggregate results</a></li>
+<li><b>Unseen composition</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/5b10d9da42a7552d2c1c1806be1b447643d8f1eb/tools/evidence/PASSAGE_UNSEEN_PROTOCOL.md">Plan 5b10d9d</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/8a2c2101f59af620137f0c6ea1a09d55cf90a8c8/tools/evidence/prefix_unseen.json">Aggregate results</a></li>
+<li><b>Repeat visits</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/44b278d5eee8254bc384d4f55f2d7077da42fe2f/tools/evidence/PASSAGE_WITHIN_PROTOCOL.md">Plan 44b278d</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/8a2c2101f59af620137f0c6ea1a09d55cf90a8c8/tools/evidence/prefix_within.json">Aggregate results</a></li>
+<li><b>Second breakfast study</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/c36f252a3f6a61695f2bab879f935f314690064f/tools/evidence/REPEAT_CHANGE_PROTOCOL.md">Plan c36f252</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/8a2c2101f59af620137f0c6ea1a09d55cf90a8c8/tools/evidence/repeat_change.json">Aggregate results</a></li>
 <!-- end plans -->
 </ol>
 <p class="note">Independent reprocessing of all 264 two-device windows reproduced predictions and targets to within 10⁻¹⁰ mg/dL. A <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/PASSAGE_DEVICES.md">reproduction guide</a> links software checks and data access terms.</p>
@@ -1051,7 +1151,7 @@ sub{line-height:0}
 </section>
 
 <section id="references">
-<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 12</span></header>
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 13</span></header>
 <div class="kicker">Research record · Selected sources</div>
 <h2>References and data use</h2>
 <ol class="refs">
@@ -1070,9 +1170,12 @@ sub{line-height:0}
 <li id="ref12">Merino J, Linenberg I, Bermingham KM et al. Validity of continuous glucose monitoring for categorizing glycemic responses to diet: implications for use in personalized nutrition. <i>Am J Clin Nutr</i> (2022). <a href="https://doi.org/10.1093/ajcn/nqac026">10.1093/ajcn/nqac026</a></li>
 <li id="ref13">Hengist A, Ong JA, McNeel K et al. Imprecision nutrition? Intraindividual variability of glucose responses to duplicate presented meals in adults without diabetes. <i>Am J Clin Nutr</i> (2025). <a href="https://doi.org/10.1016/j.ajcnut.2024.10.007">10.1016/j.ajcnut.2024.10.007</a></li>
 <li id="ref14">Thomsen HB, Li LY, Isaksen AA et al. Racial disparities in continuous glucose monitoring-based 60-min glucose predictions among people with type 1 diabetes. <i>PLOS Digit Health</i> (2025). <a href="https://doi.org/10.1371/journal.pdig.0000918">10.1371/journal.pdig.0000918</a></li>
+<li id="ref15">Hall H, Perelman D, Breschi A et al. Glucotypes reveal new patterns of glucose dysregulation. <i>PLoS Biol</i> (2018). <a href="https://doi.org/10.1371/journal.pbio.2005143">10.1371/journal.pbio.2005143</a></li>
+<li id="ref16">Hall H, Perelman D, Breschi A et al. S5 Table · Glucotypes reveal new patterns of glucose dysregulation. <i>PLoS Biol</i> (2018). <a href="https://doi.org/10.1371/journal.pbio.2005143.s009">10.1371/journal.pbio.2005143.s009</a></li>
+<li id="ref17">Hall H, Perelman D, Breschi A et al. S6 Data · Glucotypes reveal new patterns of glucose dysregulation. <i>PLoS Biol</i> (2018). <a href="https://doi.org/10.1371/journal.pbio.2005143.s015">10.1371/journal.pbio.2005143.s015</a></li>
 <!-- end refs -->
 </ol>
-<p class="note">Secondary analysis of de-identified public data. BUT CGM uses <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and BIG IDEAs Lab uses ODC-By 1.0. CGMacros is used for noncommercial methods research under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Adaptations retain the applicable terms. We release aggregate comparisons. No CGMacros participant records, individual predictions or fitted parameters are included in the application.</p>
+<p class="note">Secondary analysis of de-identified public data. The Hall supplements and BUT CGM use <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and BIG IDEAs Lab uses ODC-By 1.0. CGMacros is used for noncommercial methods research under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Adaptations retain the applicable terms. We release aggregate comparisons. No CGMacros participant records, individual predictions or fitted parameters are included in the application.</p>
 <p class="meta">Before submission, the responsible authors must verify analyses, references, permissions, ethics determinations, contributions, funding and disclosures.</p>
 <footer><a href="#abstract">Glucose forecasts across visits</a><span>22 December 2026</span></footer>
 </section>

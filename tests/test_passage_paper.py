@@ -21,14 +21,14 @@ def test_article_has_one_protocol_per_report_and_reproduces():
     with pytest.raises(ValueError, match="markers"):
         p.render(src.replace("<!-- end switch -->", ""))
     d = p.load()
-    assert len(d) == len(p.CODES) == 6
+    assert len(d) == len(p.CODES) == 7
     for (name, report), suffix in zip(d.items(), p.CODES, strict=True):
         pin = report.get("protocol") or report["plan"]
-        assert f"/{pin}/tools/evidence/PASSAGE{suffix}_PROTOCOL.md" in src
+        assert f"/{pin}/tools/evidence/{suffix}_PROTOCOL.md" in src
         assert f"/{p.RELEASE}/tools/evidence/{name}.json" in src
     assert "No peer review or submission" in src and "AI assisted" in src
-    assert src.count("<section id=") == 12 and src.count("<figure>") == 7
-    assert src.count("<table ") == 7
+    assert src.count("<section id=") == 13 and src.count("<figure>") == 8
+    assert src.count("<table ") == 8
     assert not re.search(r"\bS\d\d(?:_|\b)", src)
     assert not re.search("file://|/workspace/|/tmp/", src)
 
@@ -62,7 +62,7 @@ def test_no_scripts_or_broken_internal_links():
 def test_two_figure_layouts_and_table_labels():
     src = p.PAPER.read_text()
     figures = re.findall(r"<svg[^>]+>.*?</svg>", src, re.DOTALL)
-    assert len(figures) == 14
+    assert len(figures) == 16
     for a, b in zip(figures[::2], figures[1::2], strict=True):
         wide, narrow = [ET.fromstring(x) for x in (a, b)]
         assert wide.get("role") == narrow.get("role") == "img"

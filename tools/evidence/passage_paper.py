@@ -1,6 +1,6 @@
 """Recreate the postmeal draft's plots and tables from frozen aggregates.
 
-Standard library only. Includes six sets of results, their signed contrasts,
+Standard library only. Includes seven sets of results, their signed contrasts,
 and links to the exact revision of each plan. No source archives required.
 """
 
@@ -18,7 +18,7 @@ else:
     import meal_paper as art
 tr, txt, line, dot, diamond = art.tr, art.txt, art.line, art.dot, art.diamond
 PAPER = art.PAPER.with_name("passage.html")
-RELEASE = "39a3c2f5d2540db117b87d17011a076baa8ab61a"
+RELEASE = "8a2c2101f59af620137f0c6ea1a09d55cf90a8c8"
 FILES = {
     "passage_results": "596cd4f98aac2fecfa317cd11f6575193f0a1f3c1796b8bfc156929813d8551f",
     "prefix_results": "ba7f94eb2d1b6e2f2aacd97b1adfedd9953f0c100a2f260d99d9b4f78a50c324",
@@ -26,6 +26,7 @@ FILES = {
     "prefix_adapt": "ea59d22bda1596aee9a9e7d50b05198af9bf8feeec4fc6a5b84a249c5f3c145e",
     "prefix_unseen": "b6ac29ab95b5087bc92963c7fd38d1f0e49ad3095b7d79227d9b7d53e911c4a1",
     "prefix_within": "943c421e3fa64780f4f8f8647abfb95264fd5767c5b25fdf78eeb13f0074ba71",
+    "repeat_change": "99c1a59cb7ce9434adc54f5b7ec888823a77a41fe5eb21323d03a849857c74f0",
 }
 SOURCES = (
     "10.13026/hv8f-3w60",
@@ -42,6 +43,9 @@ SOURCES = (
     "pmid:35134821",
     "pmid:39755436",
     "pmid:40587474",
+    "pmid:30040822",
+    "10.1371/journal.pbio.2005143.s009",
+    "10.1371/journal.pbio.2005143.s015",
 )
 SITES = ("brno", "duke")
 DIRS = {
@@ -52,7 +56,15 @@ DIRS = {
     "same": "Same sensor",
     "cross": "Other sensor",
 }
-CODES = ("", "_PREFIX", "_DEVICES", "_ADAPT", "_UNSEEN", "_WITHIN")
+CODES = (
+    "PASSAGE",
+    "PASSAGE_PREFIX",
+    "PASSAGE_DEVICES",
+    "PASSAGE_ADAPT",
+    "PASSAGE_UNSEEN",
+    "PASSAGE_WITHIN",
+    "REPEAT_CHANGE",
+)
 
 
 def load():
@@ -82,11 +94,12 @@ def plans(d):
         "Recalibration",
         "Unseen composition",
         "Repeat visits",
+        "Second breakfast study",
     )
     root = "https://github.com/yj-yu/human-worldmodel/blob"
     for (key, item), code, name in zip(d.items(), CODES, names, strict=True):
         pin = item.get("protocol", item.get("plan"))
-        plan = f"{root}/{pin}/tools/evidence/PASSAGE{code}_PROTOCOL.md"
+        plan = f"{root}/{pin}/tools/evidence/{code}_PROTOCOL.md"
         out = f"{root}/{RELEASE}/tools/evidence/{key}.json"
         yield f'<li><b>{name}</b> · <a href="{plan}">Plan {pin[:7]}</a> · <a href="{out}">Aggregate results</a></li>'
 
@@ -375,15 +388,65 @@ def drinks(d, small):
     yield from ci_plot(rows, small, (-1200, 200), (-1000, -500, 0))
 
 
+def sites(d):
+    v = d["repeat_change"]
+    for ref in ("from_15", "from_35"):
+        for source, group, name in (
+            ("hall", "single_sensor", "Hall"),
+            ("cgmacros", "cross", "CGMacros"),
+        ):
+            label = name + " · +" + ref[-2:]
+            yield label, v[source][ref][group]["pairs"]
+
+
+def contrast(d):
+    for title, values in sites(d):
+        yield tr(
+            title,
+            *(
+                number(values["models"][m]["rmse"])
+                for m in ("zero", "subtracted", "direct")
+            ),
+            ci(values["differences"]["direct_minus_zero"]),
+        )
+
+
+def replication(d, small):
+    rows = [
+        (title, values["differences"]["direct_minus_subtracted"])
+        for title, values in sites(d)
+    ]
+    yield from ci_plot(rows, small, (-600, 220), (-500, -250, 0, 200))
+
+
 def render(source):
     d = load()
     parts = {
         k.__name__: k(d)
-        for k in (origin, readings, devices, adapt, unseen, repeat, within, plans)
+        for k in (
+            origin,
+            readings,
+            devices,
+            adapt,
+            unseen,
+            repeat,
+            within,
+            contrast,
+            plans,
+        )
     }
     parts["refs"] = art.references(SOURCES)
     for small in (False, True):
-        for fig in (overview, switch, clock, fractions, history, bias, drinks):
+        for fig in (
+            overview,
+            switch,
+            clock,
+            fractions,
+            history,
+            bias,
+            drinks,
+            replication,
+        ):
             parts[("m_" if small else "") + fig.__name__] = fig(d, small)
     for tag in ("begin", "end"):
         if sorted(re.findall(r"<!-- " + tag + r" (\w+) -->", source)) != sorted(parts):
