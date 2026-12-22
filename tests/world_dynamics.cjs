@@ -2485,3 +2485,59 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
     assert.ok(x > 85 && x < 303 && y > 5 && y < 326);
   }
 }
+
+// The uptake coefficient is a right-continuous whole-intestine intervention.
+// Past states, the previous minute and the entire upstream tract are frozen.
+{
+  const schedule = [
+    e('meal', 0, { amount: 100, fiber: 8, fat: 14, protein: 16, duration: 18 }),
+    e('meal', 19, { amount: 30, drinkRate: 2.5, duration: 3 }),
+    e('walk', 31, { amount: 5.5, duration: 15 }),
+    e('meal', 47, { amount: 44, duration: 11 }),
+    e('void', 28),
+    e('void', 91),
+  ];
+  const run = D.plan({ renal: D.kidney({ delay: 9 }), glucose: 108 }, schedule, 240);
+  const at = 28;
+  const a = D.metabolism(run);
+  assert.deepEqual(D.uptakeExperiment(run, at, 1), a);
+  const b = D.uptakeExperiment(run, at, 0.5);
+  for (const series of ['data', 'terms', 'renal', 'mass']) {
+    for (const [key, x] of Object.entries(a[series])) {
+      if (x?.length !== run.n + 1) continue;
+      const end = at + (key === 'systemicRate' ? 0 : 1);
+      assert.deepEqual(b[series][key].slice(0, end), x.slice(0, end), key);
+    }
+  }
+  assert.deepEqual(b.renal.samples[0], a.renal.samples[0]);
+  assert.notEqual(b.renal.samples[1].mg, a.renal.samples[1].mg);
+  eq(b.mass.systemicRate[at], a.mass.systemicRate[at] / 2);
+  assert.ok(b.mass.intestine[at + 1] > a.mass.intestine[at + 1]);
+  assert.ok(b.data.glucose[at + 1] < a.data.glucose[at + 1]);
+  assert.notEqual(b.data.insulin[at + 10], a.data.insulin[at + 10]);
+  for (const factor of [0.5, 0.92, 1.5]) {
+    const trial = D.uptakeExperiment(run, at, factor);
+    for (const [i, row] of trial.rows.entries()) {
+      for (const k of ['consumed', 'solid', 'liquid', 'stomach']) assert.deepEqual(row[k], a.rows[i][k]);
+      for (let j = 0; j <= run.n; ++j) {
+        eq(row.consumed[j], row.stomach[j] + row.intestine[j] + row.absorbed[j], 1e-11);
+        assert.ok(row.intestine[j] >= 0 && row.absorbed[j] >= 0);
+      }
+    }
+    const { mass, distribution, terms } = trial;
+    for (let i = 1; i <= run.n; i++) {
+      eq((terms.appearance[i] * distribution) / 1000, mass.systemic[i] - mass.systemic[i - 1], 1e-11);
+      eq(mass.systemicRate[i], 0.8 * 0.06 * (i >= at ? factor : 1) * mass.intestine[i]);
+    }
+  }
+  assert.deepEqual(D.uptakeExperiment(run, run.n, 1.5).data, a.data);
+  assert.deepEqual(D.metabolism(run), a);
+  const fasting = D.plan({}, []);
+  assert.deepEqual(D.uptakeExperiment(fasting, 0, 0.5), D.metabolism(fasting));
+  for (const x of [NaN, -1, at + 0.1, run.n + 1, '1', null]) {
+    assert.throws(() => D.uptakeExperiment(run, x, 1), /time/);
+  }
+  for (const x of [NaN, 0.499, 1.501, Infinity, '1', null]) {
+    assert.throws(() => D.uptakeExperiment(run, 0, x), /factor/);
+  }
+}

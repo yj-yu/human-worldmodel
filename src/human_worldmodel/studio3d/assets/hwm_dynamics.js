@@ -602,6 +602,10 @@
   const systemicFraction = 0.8,
     uptakeRate = 0.06,
     spacePerKg = 1.88;
+  // A step in the intestinal coefficient changes the right derivative at
+  // its boundary. RK4 uses the coefficient of the *interval*, including
+  // its rightmost stage. A probe must never change an earlier increment.
+  const uptakeAt = (t, change) => (change && t >= change.at ? uptakeRate * change.factor : uptakeRate);
   // The shared glucose solver uses state [G, X, I, (solid, liquid, gut)*].
   // In reference mode the combined tract, Gaussian feed and time-dependent GI
   // reproduce simulation/physiology_ode.py. For interactive scenarios each meal
@@ -636,6 +640,7 @@
     renal = null,
     mixedEmptying = 1,
     delay = reference ? null : mealDelay(meals, n),
+    change = null,
   ) {
     const drinks = meals.flatMap((e, i) => (e.drinkRate ? [{ j: 4 + i * 3, limit: 250 * e.drinkRate }] : []));
     if (reference && drinks.length) throw new RangeError('drink');
@@ -661,6 +666,7 @@
     let interval = 0;
     function rhs(t, s, delta, weight) {
       let flux = 0;
+      const kAbs = reference ? 0.048 : uptakeAt(interval, change);
       // All explicitly liquid loads enter the fast pool. Their unconstrained
       // 0.078/min outflows compete for one normalized delivery capacity.
       // Identical drinks split across adjacent intervals keep the same cap.
@@ -707,7 +713,7 @@
           empty = liquid
             ? drinkK * s[j + 1]
             : (reference ? 0.036 : 0.06 / factor) * (0.7 + 0.6 * gi) * absorption * mixedEmptying * s[j + 1],
-          uptake = (reference ? 0.048 : uptakeRate) * s[j + 2];
+          uptake = kAbs * s[j + 2];
         delta[j] = (1 - rapid) * feed - grind;
         delta[j + 1] = rapid * feed + grind - empty;
         delta[j + 2] = empty - uptake;
@@ -1340,6 +1346,7 @@
       flux,
       v.mixedEmptying,
       delay,
+      v.uptakeChange,
     );
     const renal = bladder(person, list, n, data, flux);
     if (audit) audit.renal = renal;
@@ -1500,7 +1507,7 @@
   // Counterfactual coefficient probes leave the ordinary scenario, the
   // pure-drink delivery limit and the mass entering the tract untouched.
   // Fixed bounds and evaluation design in tools/evidence/MEAL_PROTOCOL.md.
-  function metabolism({ person, events, n, start }, probe = {}) {
+  function metabolism(run, probe = {}) {
     if (
       !probe ||
       typeof probe !== 'object' ||
@@ -1511,6 +1518,17 @@
     const { emptying = 1, sensitivity = 1 } = probe;
     if (![emptying, sensitivity].every((x) => Number.isFinite(x) && x >= 0.6 && x <= 1.4))
       throw new RangeError('probe');
+    return auditMetabolism(run, { mixedEmptying: emptying, si: sensitivity });
+  }
+  // Hypothetical whole-intestine transport perturbation. This has no
+  // anatomical, pharmacological or fitted interpretation. Do not reuse
+  // v.absorption here. That existing parameter alters gastric delivery.
+  function uptakeExperiment(run, at, factor) {
+    if (!Number.isInteger(at) || at < 0 || at > run.n) throw new RangeError('time');
+    if (!Number.isFinite(factor) || factor < 0.5 || factor > 1.5) throw new RangeError('factor');
+    return auditMetabolism(run, { uptakeChange: { at, factor } });
+  }
+  function auditMetabolism({ person, events, n, start }, variation) {
     const [subject, list] = planInputs(person, events, n, start);
     const rows = tractRows(
       list.filter((e) => e.kind === 'meal'),
@@ -1524,7 +1542,7 @@
       list,
       n,
       start,
-      { mixedEmptying: emptying, si: sensitivity },
+      variation,
       walkingOffset(subject),
       cycleOffset(subject),
       audit,
@@ -1537,7 +1555,7 @@
     }
     for (let t = 0; t <= n; t++) {
       mass.systemic[t] = systemicFraction * mass.absorbed[t];
-      mass.systemicRate[t] = systemicFraction * uptakeRate * mass.intestine[t];
+      mass.systemicRate[t] = systemicFraction * uptakeAt(t, variation.uptakeChange) * mass.intestine[t];
     }
     return { rows, terms, mass, renal, data, distribution: spacePerKg * subject.mass };
   }
@@ -1737,6 +1755,8 @@
     drinkRate,
     digestion,
     metabolism,
+    uptakeRate,
+    uptakeExperiment,
     glucoseTerms,
     insulinTerms,
     systemicFraction,
