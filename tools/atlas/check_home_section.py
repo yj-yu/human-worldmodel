@@ -86,6 +86,196 @@ COMPARE = """
 """
 
 
+SETTLED = """
+async () => {
+  const S = HWMStudio,
+    room = window.probeRoom,
+    canvas = document.getElementById('out');
+  const gl = canvas.getContext('webgl2'),
+    data = S.HomeDay.initial().run.data;
+  const motion = S.HomeBreath.read(data, 0, { elapsed: 0, turns: 0 }, 0);
+  const base = {
+    ...S.HomePlayer.initial(),
+    follow: true,
+    zoom: 1,
+    at: 0,
+    data,
+    minute: 480,
+    lights: 'auto',
+    motion,
+  };
+  // Desktop panel margins and interior points scaled to the test canvas.
+  // Exercise the normal, isolated, sliced and single-side projections.
+  const states = [
+    [
+      0,
+      {},
+      [
+        [749, 403, 960],
+        [666, 389],
+        [132, 518, 0],
+      ],
+    ],
+    [1, {}, []],
+    [2, {}, []],
+    [3, { solo: true, selected: 805, zoom: 1.59 }, [[720, 434, 805]]],
+    [4, {}, []],
+    [
+      5,
+      {},
+      [
+        [756, 421, 1022],
+        [746, 520],
+        [432, 398, 0],
+      ],
+    ],
+    [
+      6,
+      {},
+      [
+        [883, 315],
+        [511, 530],
+        [720, 684, 0],
+      ],
+    ],
+    [
+      7,
+      {},
+      [
+        [795, 256, 1711],
+        [777, 339],
+        [600, 495, 0],
+      ],
+    ],
+    [
+      7,
+      { side: 1, peel: 25 },
+      [
+        [731, 372],
+        [720, 619],
+      ],
+    ],
+    [
+      7,
+      { muscle: false },
+      [
+        [795, 256, 1022],
+        [764, 620],
+      ],
+    ],
+    // The right leg behind the wheel and the shin behind the shoe
+    // both have atlas geometry but must fail the final visibility test.
+    [
+      7,
+      {},
+      [
+        [683, 342, 1711],
+        [625, 462, 0],
+        [829, 555, 0],
+      ],
+      true,
+    ],
+  ];
+  const w = canvas.clientWidth,
+    h = canvas.clientHeight;
+  const taps = [[], []],
+    paints = [[], []];
+  let hits = 0,
+    misses = 0;
+  const before = room.info();
+  for (const [mode, extra, samples, riding] of states) {
+    const section = {
+      mode,
+      peel: 0,
+      selected: 0,
+      solo: false,
+      ribs: true,
+      azimuth: 0,
+      tilt: 0,
+      zoom: 1,
+      volume: 100,
+      contrast: 1,
+      transit: [0, 0],
+      extended: true,
+      side: 0,
+      muscle: true,
+      frame: {
+        left: (w * 287) / 1440,
+        right: (w * 287) / 1440,
+        top: (h * 78) / 900,
+        bottom: (h * (riding ? 174 : 112)) / 900,
+      },
+      ...S.HomeSection.sample(data, 0, motion, 0),
+      ...extra,
+    };
+    const scene = { ...base, section };
+    if (riding) {
+      scene.p = S.HomeMap.stations.bike[0];
+      scene.action = { id: 'bike', kind: 'ergometer', phase: 0.44, rpm: 70, hold: true };
+    }
+    if (S.HomeLimbs.active(section)) section.rig = room.inspectPose(scene, false);
+    const view = S.HomeRender.camera(w, h, scene, room.rig);
+    function render(fresh) {
+      // A new data object forces a full pass at identical numeric state.
+      if (fresh) scene.data = { ...data };
+      room.render(view, scene, false);
+      const err = gl.getError();
+      if (err || gl.isContextLost() || !room.info().section) throw Error('Invalid frame ' + err);
+    }
+    function pick(x, y, fresh) {
+      return new Promise((resolve) => {
+        section.hit = { x: x / 1440, y: 1 - y / 900, finish: resolve };
+        render(fresh);
+      });
+    }
+    for (const [x, y, id] of samples) {
+      const t0 = performance.now(),
+        full = await pick(x, y, true),
+        t1 = performance.now();
+      const tile = await pick(x, y, false);
+      taps[0].push(t1 - t0);
+      taps[1].push(performance.now() - t1);
+      if (full !== tile || (id != null && full !== id))
+        throw Error(JSON.stringify({ mode, x, y, full, tile, id }));
+      if (full) hits++;
+      else misses++;
+    }
+    function pixels(fresh) {
+      section.hit = null;
+      render(fresh);
+      const rgba = new Uint8Array(w * h * 4);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+      return rgba;
+    }
+    const first = pixels(true);
+    section.contrast = 0.58;
+    if (!section.solo) section.selected = [960, 960, 960, 805, 960, 1022, 1948, 1711][mode];
+    const t0 = performance.now(),
+      reuse = pixels(false),
+      t1 = performance.now(),
+      full = pixels(true);
+    paints[0].push(performance.now() - t1);
+    paints[1].push(t1 - t0);
+    if (!first.some((c, i) => c !== full[i])) throw Error('No visible change');
+    const at = full.findIndex((c, i) => c !== reuse[i]);
+    if (at !== -1) throw Error(JSON.stringify({ mode, at, full: full[at], reuse: reuse[at] }));
+  }
+  const after = room.info(),
+    picks = after.section.singlePicks - before.section.singlePicks;
+  const images = after.reusedRoom - before.reusedRoom;
+  if (images !== states.length || picks !== hits + misses) throw Error('Missing settled frame or pick');
+  function medians([full, reuse]) {
+    function median(x) {
+      x.sort((a, b) => a - b);
+      return Math.round((x[Math.floor((x.length - 1) / 2)] + x[Math.floor(x.length / 2)]) / 2);
+    }
+    return { full: median(full), reuse: median(reuse) };
+  }
+  return { images, picks, hits, misses, tap_ms: medians(taps), redraw_ms: medians(paints) };
+}
+"""
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium")
@@ -103,6 +293,8 @@ def main():
             }""")
             page.wait_for_function("probeRoom.info().ready", timeout=45000)
             print(json.dumps(page.evaluate(COMPARE)))
+            page.set_viewport_size({"width": 480, "height": 300})
+            print(json.dumps(page.evaluate(SETTLED)))
         finally:
             browser.close()
 

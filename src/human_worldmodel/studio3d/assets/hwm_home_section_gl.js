@@ -191,7 +191,7 @@
  in vec3 local,norm,world;
  uniform vec3 uEye;
  uniform highp sampler2D uImage;
- uniform vec2 uSize;
+ uniform vec2 uSize,uOffset;
  uniform float uPixel;
  uniform float uContrast;
  uniform bool uProbe,uLinked;
@@ -203,7 +203,7 @@
  vec2(-.563,-.106),vec2(.511,-.325),vec2(-.175,.65),vec2(-.343,-.6),
  vec2(.802,.257),vec2(-.822,.339),vec2(.401,-.85),vec2(.277,.96));
  void main(){
-   vec2 uv=gl_FragCoord.xy/uSize;
+   vec2 uv=(gl_FragCoord.xy+uOffset)/uSize;
    vec4 surface=texture(uImage,uv);
    float y=local.y;
    float width=.195+.054*smoothstep(.252,.49,y);
@@ -253,6 +253,8 @@
     // Unit 14 is used by deferred room lighting before this pass.
     const unit = 14;
     const start = target(unit);
+    let pixelID,
+      singlePicks = 0;
     const buffers = [];
     const { layers } = H.anatomy();
     const chunks = layers.map(H.motionRanges);
@@ -330,7 +332,7 @@
       }
       probes.clear();
     });
-    function draw(view, section, geometry, w, h, moving, actor, restore) {
+    function draw(view, section, geometry, w, h, moving, actor, restore, probe) {
       const { matrix } = geometry;
       const L = S.HomeLimbs;
       const linked = !!section.rig && L.active(section);
@@ -344,7 +346,10 @@
       );
       const x = Math.round(w * scale),
         y = Math.round(h * scale);
-      if (!(x && y && start(x, y, true))) {
+      // Keep the last relief texture intact on a settled tap. Shift
+      // the viewport so only its ID is rasterized into a 1x1 target.
+      if (probe) pixelID ??= target(unit);
+      if (!(x && y && (probe ? pixelID(1, 1, true) : start(x, y, true)))) {
         restore();
         return false;
       }
@@ -354,7 +359,9 @@
         : H.plane(matrix, view.eye, mode, peel, solo ? selected : 0);
       const pixel = (h * view.projection[5] * 0.5) / view.distance;
       const { p, u } = paintMesh;
-      gl.viewport(0, 0, x, y);
+      const ox = probe ? px(w, hit.x) : 0,
+        oy = probe ? px(h, hit.y) : 0;
+      gl.viewport(probe ? -px(x, hit.x) : 0, probe ? -px(y, hit.y) : 0, x, y);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(p);
@@ -371,7 +378,7 @@
       gl.uniform1i(u.uLinked, +linked);
       if (linked) gl.uniformMatrix4fv(u['uLinks[0]'], false, section.rig.matrices);
       const [ghost, front] = linked ? [[], L.layers(section)] : H.sets[mode];
-      triangles = 0;
+      let submitted = 0;
       function pass(selected, muted, part = 0) {
         gl.uniform1i(u.uGhost, +muted);
         for (const i of selected) {
@@ -383,7 +390,7 @@
           gl.uniform1i(u.uLayer, i);
           for (const [first, count] of ranges) {
             gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 4 * first);
-            triangles += count / 3;
+            submitted += count / 3;
           }
         }
       }
@@ -395,8 +402,8 @@
       }
       let part = 0;
       if (hit) {
-        const ix = px(x, hit.x),
-          iy = px(y, hit.y);
+        const ix = probe ? 0 : px(x, hit.x),
+          iy = probe ? 0 : px(y, hit.y);
         gl.enable(gl.SCISSOR_TEST);
         gl.scissor(ix, iy, 1, 1);
         gl.uniform1i(u.uPick, 1);
@@ -413,7 +420,7 @@
       }
       // The atlas target is single-sampled. Reuse fixed colour AND depth
       // so a beating heart still passes behind visible vessels. Keep
-      // taps on the regular path for both the ID and visibility tests.
+      // moving taps on the regular ID and visibility path.
       const fixedBackdrop = () => {
         if (ghost.length && section.ribs) {
           pass(ghost, true);
@@ -451,7 +458,12 @@
           start(x, y, true);
         }
       }
-      if (key && frozenKey === key) {
+      if (probe) {
+        // The original colour pass wrote the precise garment mask
+        // (including interpolated edges) at this same camera and pose.
+        start(x, y, true);
+        probe(ox, oy);
+      } else if (key && frozenKey === key) {
         frozen.read();
         gl.blitFramebuffer(0, 0, x, y, 0, 0, x, y, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST);
         pass(front, false, 1);
@@ -459,14 +471,17 @@
         fixedBackdrop();
         foreground();
       }
-      restore();
-      gl.viewport(0, 0, w, h);
+      if (!probe) {
+        restore();
+        gl.viewport(0, 0, w, h);
+      }
       const q = overlay.u;
       gl.useProgram(overlay.p);
       gl.uniformMatrix4fv(q.uVP, false, view.vp);
       gl.uniformMatrix4fv(q.uModel, false, matrix);
       gl.uniform3fv(q.uEye, view.eye);
       gl.uniform2f(q.uSize, w, h);
+      gl.uniform2f(q.uOffset, ox, oy);
       gl.uniform1i(q.uImage, unit);
       gl.uniform1f(q.uPixel, pixel);
       gl.uniform1f(q.uContrast, contrast);
@@ -481,7 +496,15 @@
         }
         actor.surface(blocks);
       }
-      if (hit) confirm(hit, part, w, h, q.uProbe, projectSurface);
+      if (hit) confirm(hit, part, probe ? 1 : w, probe ? 1 : h, q.uProbe, projectSurface);
+      if (probe) {
+        singlePicks++;
+        gl.depthMask(true);
+        restore();
+        gl.viewport(0, 0, w, h);
+        return true;
+      }
+      triangles = submitted;
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       projectSurface();
@@ -490,7 +513,7 @@
       frames++;
       return true;
     }
-    return { draw, info: () => ({ frames, triangles, restored }) };
+    return { draw, info: () => ({ frames, triangles, restored, singlePicks }) };
   }
   S.HomeSectionGL = Object.freeze({ create });
 })(globalThis);

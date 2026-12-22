@@ -522,11 +522,79 @@
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.enable(gl.DEPTH_TEST);
     }
+    // On software WebGL an unchanged apartment is much costlier to shade
+    // than the anatomy on top. Retain only the latest settled RGB image.
+    // Unit 14 is rebound by the overlay as soon as this copy is drawn.
+    let roomImage,
+      roomCopy,
+      cachedW,
+      cachedH,
+      reusedRoom = 0,
+      lastLayer;
+    function rememberRoom(w, h) {
+      roomImage ??= texture(14, true);
+      gl.activeTexture(gl.TEXTURE0 + 14);
+      gl.bindTexture(gl.TEXTURE_2D, roomImage);
+      if (w !== cachedW || h !== cachedH) {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, w, h, 0, gl.RGB, gl.UNSIGNED_BYTE, null);
+        cachedW = w;
+        cachedH = h;
+      }
+      gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, w, h);
+    }
+    function restoreRoom(w, h) {
+      roomCopy ??= copy || program(src.background, src.copy);
+      gl.viewport(0, 0, w, h);
+      gl.disable(gl.DEPTH_TEST);
+      gl.activeTexture(gl.TEXTURE0 + 14);
+      gl.bindTexture(gl.TEXTURE_2D, roomImage);
+      gl.useProgram(roomCopy.p);
+      gl.uniform1i(roomCopy.u.uFrame, 14);
+      gl.bindVertexArray(null);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.enable(gl.DEPTH_TEST);
+    }
     let previous = null,
       lastData = null,
       reflections = 0;
     const firstPerson = buffer();
     const depthPass = program(src.depthVS, src.depthFS);
+    // A settled frame may have been discarded after presentation. To
+    // check a tap without re-shading the room, rasterize its foreground
+    // depth at the tapped pixel with the canvas sample count and precision.
+    // If either differs, retain the regular scene pass.
+    let tile;
+    function tapDepth() {
+      if (tile !== undefined) return tile;
+      tile = null;
+      if (gl.getParameter(gl.DEPTH_BITS) !== 24) return null;
+      const samples = gl.getParameter(gl.SAMPLES);
+      if (
+        samples &&
+        !gl.getInternalformatParameter(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, gl.SAMPLES).includes(samples)
+      )
+        return null;
+      const f = gl.createFramebuffer(),
+        d = gl.createRenderbuffer();
+      release.push(() => {
+        gl.deleteFramebuffer(f);
+        gl.deleteRenderbuffer(d);
+      });
+      if (!f || !d) return null;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, d);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.DEPTH_COMPONENT24, 1, 1);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d);
+      gl.drawBuffers([gl.NONE]);
+      gl.readBuffer(gl.NONE);
+      if (
+        gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE &&
+        gl.getParameter(gl.SAMPLES) === samples
+      )
+        tile = f;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      return tile;
+    }
     function shadowMap(unit, size) {
       const image = texture(unit, true);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -713,6 +781,23 @@
         canvas.height = height;
       }
       const climate = [scene.temperature, scene.humidity, scene.air, lights].join('/');
+      const layer = scene.section
+        ? [
+            scene.section?.mode,
+            scene.section?.selected,
+            scene.section?.solo,
+            scene.section?.peel,
+            scene.section?.contrast,
+            scene.section?.ribs,
+            scene.section?.muscle,
+            scene.section?.side,
+            scene.section?.extended,
+            scene.section?.pump,
+            scene.section?.air,
+            scene.section?.transit,
+            scene.section?.volume,
+          ].join('|')
+        : null;
       const stamp = [
         w,
         h,
@@ -727,18 +812,8 @@
         scene.opening,
         scene.reach?.level,
         scene.cabinet,
-        scene.section?.mode,
-        scene.section?.hit?.serial,
-        scene.section?.selected,
-        scene.section?.solo,
-        scene.section?.peel,
-        scene.section?.contrast,
-        scene.section?.ribs,
-        scene.section?.muscle,
-        scene.section?.side,
-        scene.section?.extended,
-        scene.section?.pump,
-        scene.section?.volume,
+        !!scene.section,
+        !!scene.section?.rig,
         moving,
         plan,
         view.body,
@@ -770,8 +845,82 @@
         highlight,
         ...view.vp,
       ].join('|');
-      if (previous === stamp && lastData === scene.data) return;
-      previous = stamp;
+      const hold =
+        software && !moving && scene.section && view.body && !plan && !scene.cabinet && !sectionFailed;
+      // The last forward pass left the main visible index stream in
+      // staticBatch. Replay the foreground at all samples, preserving
+      // occlusion from hands, dishes, the window and the bicycle.
+      function foreground() {
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        gl.useProgram(depthPass.p);
+        gl.uniformMatrix4fv(depthPass.u.uVP, false, view.vp);
+        gl.colorMask(false, false, false, false);
+        staticBatch.draw();
+        if (position != null) slider.draw();
+        if (scene.action?.kind !== 'ergometer') restCranks.draw();
+        actor.draw();
+        gl.colorMask(true, true, true, true);
+      }
+      function overlay(offscreen) {
+        if (section && scene.section && view.body && !sectionFailed) {
+          function restore() {
+            if (offscreen) motion(width, height);
+            else gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          }
+          // Compile only on the first request. If this optional target is
+          // unavailable, retain the room and the separate organ inspector.
+          try {
+            anatomy ??= S.HomeSectionGL.create({ gl, program, target, release, software });
+            sectionFailed = !anatomy.draw(
+              view,
+              scene.section,
+              section,
+              width,
+              height,
+              moving,
+              actor,
+              restore,
+            );
+          } catch (error) {
+            sectionFailed = true;
+            restore();
+            gl.viewport(0, 0, width, height);
+            gl.depthMask(true);
+            gl.disable(gl.SCISSOR_TEST);
+            gl.colorMask(true, true, true, true);
+            gl.disable(gl.BLEND);
+            console.warn('Apartment anatomy unavailable', error);
+          }
+        }
+      }
+      if (previous === stamp && lastData === scene.data) {
+        if (layer === lastLayer) {
+          if (!scene.section?.hit) return;
+          if (hold && anatomy && section && tapDepth()) {
+            function depth(x, y) {
+              gl.bindFramebuffer(gl.FRAMEBUFFER, tile);
+              gl.viewport(-x, -y, width, height);
+              foreground();
+            }
+            const restore = () => gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            if (anatomy.draw(view, scene.section, section, width, height, false, actor, restore, depth))
+              return;
+          }
+        } else if (hold && anatomy && section && roomImage) {
+          lastLayer = layer;
+          restoreRoom(width, height);
+          reusedRoom++;
+          foreground();
+          overlay(false);
+          windows.finish(scene.weatherTime || 0);
+          frames++;
+          return;
+        }
+      }
+      lastLayer = layer;
+      // A regular moving tap bypasses the organ motion cache. Repaint
+      // the following frame even when the tap did not change selection.
+      previous = scene.section?.hit && !hold ? null : stamp;
       lastData = scene.data;
       updateMonitor(scene);
       updateWall(scene, climate);
@@ -912,27 +1061,14 @@
       const deferLight = quick && gbuffer?.prepare(width, height);
       const offscreen = quick && motion?.(width, height);
       pass(view, deferLight ? gbuffer.shade : quick ? fast : room, width, height, plane);
-      if (section && scene.section && view.body && !sectionFailed) {
-        function restore() {
-          if (offscreen) motion(width, height);
-          else gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        }
-        // Compile only on the first request. If this optional target is
-        // unavailable, retain the room and the separate organ inspector.
-        try {
-          anatomy ??= S.HomeSectionGL.create({ gl, program, target, release, software });
-          sectionFailed = !anatomy.draw(view, scene.section, section, width, height, moving, actor, restore);
-        } catch (error) {
-          sectionFailed = true;
-          restore();
-          gl.viewport(0, 0, width, height);
-          gl.depthMask(true);
-          gl.disable(gl.SCISSOR_TEST);
-          gl.colorMask(true, true, true, true);
-          gl.disable(gl.BLEND);
-          console.warn('Apartment anatomy unavailable', error);
-        }
+      if (hold) {
+        // Use the same resolved, antialiased RGB for the first blend
+        // and subsequent blends. Otherwise partial coverage on a sleeve
+        // mixes different room samples when the selection changes.
+        rememberRoom(width, height);
+        restoreRoom(width, height);
       }
+      overlay(offscreen);
       windows.finish(scene.weatherTime || 0);
       if (offscreen) displayMotion();
       frames++;
@@ -956,6 +1092,7 @@
         reflections,
         triangles,
         quick,
+        reusedRoom,
         deferredFrames: gbuffer?.frames() ?? 0,
         contact: contact?.info(),
         section: sectionFailed ? false : anatomy?.info(),
