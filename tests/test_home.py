@@ -1568,3 +1568,98 @@ def test_home_comparison_respects_sensor_limits_and_does_not_confuse_sleep_histo
     assert.deepEqual(L.project({kind:'asleep',at:11,duration:81},120),{kind:'sleep',start:131,duration:81});
     """
     )
+
+
+HOME_COMMANDS = """
+   for(const module of ['prompt','home_player','home_archive','home_intent','home_command'])
+     require('./hwm_'+module+'.js');
+   const {HomeCommand:C,HomePlayer:P,HomeArchive:A,ScenarioPrompt:Q}=HWMStudio;
+   const record={day:H.walk(H.initial({person}),13.5),lights:'auto',sky:'clear',player:P.initial()};
+   const read=(text,base=record)=>C.read(text,base,Q.parse);
+"""
+
+
+def test_home_setting_prefix_is_checked_before_each_route():
+    run(
+        HOME_COMMANDS
+        + """
+    (async()=>{
+      const earlier=A.dump(record);
+      const common='김밥 한 줄 먹고 한 시간 뒤 쉬를 할때';
+      const {jobs,setup}=await read('저녁 여덟 시 반, 비 오게 하고 실내 25도 습도 65%, 바람 0.7m/s, 조명 켜고 '+common);
+      const {day,lights,sky,rebased,minutes}=setup;
+      assert.equal(day.start,1230);
+      assert.equal(day.pending,13.5);
+      assert.equal(day.metres,13.5);
+      assert.equal(day.at,0);
+      assert.equal(minutes,0);assert(rebased);
+      assert.deepEqual(day.events,[]);
+      assert.deepEqual([day.temperature,day.humidity,day.air,sky,lights],[25,65,.7,'rain','on']);
+      assert.deepEqual(jobs,(await read(common)).jobs);
+      assert.deepEqual(jobs.map(j=>j.input.kind),['meal','rest','void']);
+      const en=await read('8:30 PM, rainy, lights on, 25 °C, 65% RH, air speed 0.7 m/s, open the fridge');
+      assert.deepEqual(en.setup,setup);
+      assert.deepEqual(en.jobs,[{id:'fridge',visit:true}]);
+      assert.deepEqual(await read('창밖에 눈 내려 줘'),{sky:'snow'});
+      assert.deepEqual(await read('에어컨 켜 줘'),{menu:'air'});
+      const morning=await read('오전 열한시 삼십분, 방 온도 스물네도, 습도 오십오%, 커피 한 잔');
+      assert.equal(morning.setup.day.start,690);
+      assert.equal(morning.setup.day.temperature,24);
+      assert.equal(morning.setup.day.humidity,55);
+      assert.deepEqual(morning.jobs.map(j=>j.input.kind),['coffee']);
+      assert.equal((await read('실내 온도를 2.5도 올려 줘')).setup.day.temperature,24.5);
+      assert.equal((await read('lower room temperature by 2 degrees')).setup.day.temperature,20);
+      assert.equal((await read('온도 29도로 올려줘')).setup.day.temperature,29);
+      assert.equal((await read('온도 29, 습도 0%, 풍속 초속 1.5미터')).setup.day.air,1.5);
+      assert.equal((await read('밤 12시로 설정해 줘')).setup.day.start,0);
+      assert.equal((await read('오후 12시')).setup.day.start,720);
+      assert.equal(A.dump(record),earlier);
+      for(const [raw,code] of [
+        ['실내 28도, 온도 25도','roomDuplicate'], ['실내 19도','heat'],['방 온도 3도 내려 줘','heat'],
+        ['습도 75.5%','roomStep'],['풍속 0 m/s','air'],['92°F, drink water','roomSyntax'],
+        ['air speed 2 km/h, drink water','roomSyntax'],['오후 25시, 김밥 한 줄','roomClock'],
+        ['비 오는 날, 시각 2:99','roomClock'],['자정, 12시, 물 한 잔','roomDuplicate'],
+        ['밤 8시, 습도 140%, 물 한 잔','humidity'],['커피 한 잔 마시고 불 켜줘','roomSyntax'],
+        ['에어컨 켜고 물 한잔','roomSyntax'],['조명 켜지 말고, 커피 한 잔','roomSyntax'],
+        ['실내 온도 24.1도, 김밥 한 줄','roomStep'],[' '.repeat(1)+'a'.repeat(481),'long']
+      ])await assert.rejects(read(raw),e=>e.message===code,raw);
+      assert.equal(A.dump(record),earlier);
+    })().catch(e=>{console.error(e);process.exitCode=1});
+    """
+    )
+
+
+def test_home_command_advances_awake_time_in_old_climate_and_preserves_the_day():
+    run(
+        HOME_COMMANDS
+        + """
+    (async()=>{
+      const until=(await read('오후 2시까지')).setup;
+      assert.equal(until.minutes,360);
+      assert(!until.rebased);
+      assert.deepEqual(until.day.log.map(r=>r.end-r.at),[240,120]);
+      const day=place(H.climate(H.initial({person,start:1418}),26,73,1.8),'sink',
+        {kind:'water',amount:350,duration:3});
+      const past={...record,day};
+      const before=A.dump(past);
+      const {setup,jobs}=await read('새벽 1시, 온도 31도, 습도 45%, 조명 끄고 물 한 잔',past);
+      assert.equal(setup.minutes,79);
+      assert.equal(setup.day.at,82);
+      assert.equal(setup.day.start,1418);
+      assert.equal(setup.day.temperature,31);
+      assert.equal(setup.lights,'off');
+      assert.deepEqual(setup.day.run,H.wait(day,79).run);
+      const future=place(setup.day,jobs[0].id,jobs[0].input);
+      assert.deepEqual(future.log.map(r=>[r.id,r.temperature,r.humidity]),
+          [['sink',26,73],['wait',26,73],['sink',31,45]]);
+      const file=A.dump({...past,...setup,day:future});
+      assert.deepEqual(A.load(file).day.run,future.run);
+      await assert.rejects(read('23:39, 온도 25도, 커피 한 잔',past),/time/);
+      const saved=H.initial(H.fresh(person,480,360));
+      const withHistory=await read('09:00',{...record,day:saved});
+      assert.equal(withHistory.setup.day.at,60);
+      assert.equal(withHistory.setup.day.events[0].awake,120);
+      assert.equal(A.dump(past),before);
+    })().catch(e=>{console.error(e);process.exitCode=1});
+    """
+    )

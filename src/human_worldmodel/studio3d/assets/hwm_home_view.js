@@ -438,6 +438,37 @@
     </details>`;
     return inputs;
   }
+  // Only packaged names and validated values reach this preview.
+  function roomPreview(setup, current, l) {
+    const { t } = l,
+      { day: d, minutes, rebased, lights, sky } = setup;
+    const stamp = l.at(d.start, d.at);
+    const nextDay = d.start + d.at >= 1440 && current.day.start + current.day.at < 1440;
+    const lamp = { auto: t('자동', 'Auto'), on: t('켜짐', 'On'), off: t('꺼짐', 'Off') };
+    const fields = [
+      [t('시각', 'Clock'), l.at(current.day.start, current.day.at), stamp],
+      [t('실내 온도', 'Temperature'), current.day.temperature + '°C', d.temperature + '°C'],
+      [t('습도', 'Humidity'), current.day.humidity + '%', d.humidity + '%'],
+      [t('풍속', 'Air speed'), current.day.air + ' m/s', d.air + ' m/s'],
+      [t('창밖', 'Outside'), weatherName(current.sky, t), weatherName(sky, t)],
+      [t('조명', 'Lights'), lamp[current.lights], lamp[lights]],
+    ];
+    const info = rebased
+      ? t(
+          '아직 일정이 없어 이 시각부터 시작합니다. 시간은 흐르지 않습니다.',
+          'This empty day will start at the new time. No time elapses.',
+        )
+      : minutes
+        ? t(
+            `현재 방에서 ${minutes}분간 깨어 쉬고 나서 새 설정을 적용합니다.${nextDay ? ' 다음 날로 넘어갑니다.' : ''}`,
+            `Rest awake for ${minutes} min in the current room before applying the new settings.${nextDay ? ' This crosses midnight.' : ''}`,
+          )
+        : t('기존 기록은 유지하고 이후 시간에 적용합니다.', 'Only the time ahead uses these settings.');
+    return `<section id="hm-room-preview"><div class="hm-setting-grid">
+       <small>${t('집 설정', 'Room')}</small><small>${t('현재', 'Now')}</small><small>${t('적용 후', 'Proposed')}</small>
+       ${fields.map(([name, old, val]) => `<span>${name}</span><span>${old}</span><b data-diff="${val !== old}">${val}</b>`).join('')}
+       </div><p>${info}</p></section>`;
+  }
   function weatherName(key, t) {
     return {
       clear: t('맑음', 'Clear'),
@@ -529,7 +560,8 @@
  <p>${t('WASD 이동 · 방향키 전진과 회전 · E 사용 · Esc 중단. 휴대폰은 왼쪽 원을 밉니다.', 'WASD to move, arrows for forward and turn, E to use, Esc to cancel. Slide the left pad on a phone.')}</p>
  <p>${t('시계에서 조명과 창밖 날씨를 바꿀 수 있습니다. 생활 소리의 음량을 높이면 발걸음과 빗소리가 들립니다. “비 오게 해 줘” 또는 “창밖에 눈 내려 줘”라고 입력해 보세요.', 'Change lighting and weather from the clock. Raise Room sound to hear footsteps and rain. Try “make it rain” or “let it snow”.')}</p>
  <p>${t('냉장고에서 음식을 고르고 식탁에서 먹기를 누르면 쟁반을 들고 걸어갑니다. 스페이스바로 걸음을 멈추거나 다시 걷습니다. 도착 전에 중지하면 걸은 거리만 남습니다.', 'Choose food at the fridge and select Eat at table to carry a tray there. Press Space to pause or resume a walk. Stopping before arrival keeps only the distance walked.')}</p>
- <p>${t('실행 전에 대신 쉬면 어떻게 될까?를 펼치면 한 가지 행동만 휴식으로 바꿔 다음 두 시간을 비교합니다. 이동 시간은 제외합니다.', 'Before starting, open “What if I rest instead?” to compare two hours with a single action replaced by rest. Travel time is excluded.')}</p>
+ <p>${t('“저녁 8시 반, 비 오게 하고 실내 25도, 조명 켜고 커피 한 잔”처럼 시각과 환경을 앞에 쓰고 확인하세요. “에어컨”으로 세부 설정을 엽니다.', 'Put settings first, as in “8:30 pm, make it rain, 25°C, lights on, drink coffee”. Type “air conditioner” to open the controls.')}</p>
+ <p>${t('실행 전에 “대신 쉬면 어떻게 될까?”를 펼치면 한 가지 행동만 휴식으로 바꿔 다음 두 시간을 비교합니다. 이동 시간은 제외합니다.', 'Before starting, open “What if I rest instead?” to compare two hours with a single action replaced by rest. Travel time is excluded.')}</p>
  <p>${t('행동 중 스페이스바나 일시 정지를 누르면 막대와 ±1분 버튼으로 시간을 조절할 수 있습니다. 여기까지만 적용을 누르면 지난 분량만 남고 남은 동선이 취소됩니다. 기록에서 장소별 행동을 다시 볼 수 있습니다.', 'Pause with Space or the pause button. Drag the timeline or step one minute at a time. Keep up to here saves whole minutes and cancels the remaining route. Replay completed visits in the activity log.')}</p>
  <p>${t('기본은 행동할 때만 시간이 흐릅니다. 시계 옆 재생 버튼이나 P로 가만히 있을 때도 시간을 보냅니다. 시계에서 속도를 정합니다. 1.25 m/s로 걸은 거리 75 m마다 걷기 1분을 더합니다. 짧은 거리는 누적됩니다.', 'Time follows actions by default. Play beside the clock or P also advances time at rest. Set the speed in the clock. At 1.25 m/s each 75 m travelled adds one minute of walking. Shorter trips accumulate.')}</p>
  <p>${t('24시간 동안 조건 16개까지 가능합니다. 기본 실내 온도는 22°C입니다. 수치, 소변 성분, 움직임은 연구용 가정입니다.', 'Up to 16 events over 24 hours. Default temperature is 22°C. Readings, urine and movement are simulated research assumptions.')}</p>
@@ -539,6 +571,7 @@
     markup,
     climateText,
     weatherName,
+    roomPreview,
     loudness,
     balance,
     btn,

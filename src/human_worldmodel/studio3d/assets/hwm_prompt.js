@@ -308,6 +308,19 @@
   function fail(error) {
     return { ok: false, error, events: [] };
   }
+  const clockPattern = /(?<!\d)(오전|오후|아침|저녁|밤|새벽|점심)?\s*(\d{1,2})\s*(?::(\d{2})|시(?!간|속)(?:\s*(\d{1,2})\s*분)?|(?=\s*(?:am|pm)\b))\s*(am|pm)?/g;
+  // Home can put an explicit wall clock before a route. Match the same
+  // Korean and English hours as the body, without advancing the global lexer.
+  const clockPrefix = new RegExp('^' + clockPattern.source);
+  function leadingTime(text) {
+    const m = clockPrefix.exec(text);
+    if (m) {
+      if (m[1] && m[5]) throw new RangeError('time');
+      return { at: clock(m), length: m[0].trimEnd().length };
+    }
+    const word = /^(정오|자정|noon\b|midnight\b)/.exec(text);
+    return word ? { at: /자정|midnight/.test(word[0]) ? 0 : 720, length: word[0].length } : null;
+  }
   function clock(m) {
     const ap = m[1] || m[5] || '',
       hr = Number(m[2]),
@@ -372,11 +385,7 @@
       'air',
       (m) => Number(m[1] || m[2]),
     );
-    claim(
-      /(?<!\d)(오전|오후|아침|저녁|밤|새벽|점심)?\s*(\d{1,2})\s*(?::(\d{2})|시(?!간|속)(?:\s*(\d{1,2})\s*분)?|(?=\s*(?:am|pm)\b))\s*(am|pm)?/g,
-      'clock',
-      clock,
-    );
+    claim(clockPattern, 'clock', clock);
     claim(/정오|한낮|자정|\b(?:noon|midnight)\b/g, 'clock', (m) => (/자정|midnight/.test(m[0]) ? 0 : 720));
     claim(
       /시속\s*(\d+(?:\.\d+)?)\s*(?:km|킬로(?:미터)?)?|(\d+(?:\.\d+)?)\s*(?:km\s*\/\s*h(?:r)?|kph|kmh|킬로미터\s*매시)/g,
@@ -1875,5 +1884,5 @@
       throw error;
     }
   }
-  H.ScenarioPrompt = Object.freeze({ parse, normalize, MAX_LENGTH, rolloutRequest });
+  H.ScenarioPrompt = Object.freeze({ parse, normalize, MAX_LENGTH, rolloutRequest, leadingTime });
 })(globalThis);

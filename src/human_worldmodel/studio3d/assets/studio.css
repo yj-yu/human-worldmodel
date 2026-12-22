@@ -50616,3 +50616,40 @@ html[lang='ko'] .inspect-actions button {
 #hm-root #hm-compare .hm-duet {
   scroll-margin-block: 10px;
 }
+
+/* The room preview shows both clocks while the day is still unchanged. */
+#hm-room-preview {
+  border-radius: 12px;
+  border: 1px solid var(--hm-line);
+  padding: 13px;
+  background: #07161e9c;
+}
+#hm-room-preview .hm-setting-grid {
+  display: grid;
+  grid-template-columns: 1fr minmax(68px, auto) minmax(68px, auto);
+  gap: 7px 10px;
+  align-items: baseline;
+  font-size: 13px;
+  color: var(--hm-quiet);
+  font-variant-numeric: tabular-nums;
+}
+#hm-room-preview .hm-setting-grid > :not(:nth-child(3n + 1)) {
+  text-align: right;
+  white-space: nowrap;
+}
+#hm-room-preview .hm-setting-grid [data-diff='true'] {
+  color: var(--hm-accent);
+}
+#hm-room-preview .hm-setting-grid [data-diff='false'] {
+  font-weight: inherit;
+}
+#hm-content #hm-room-preview small {
+  border-bottom: 1px solid var(--hm-line);
+  padding-bottom: 7px;
+  font-weight: 590;
+  color: var(--hm-ink);
+}
+#hm-root #hm-room-preview p {
+  margin: 10px 0 0;
+  font-size: 12px;
+}

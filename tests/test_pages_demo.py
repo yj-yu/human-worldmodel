@@ -10126,3 +10126,81 @@ def test_home_compares_two_future_routes_without_changing_the_clock(staged_page)
     page.wait_for_selector(
         '#hm-root[data-stage=idle][data-minute="0"][data-actions="0"]'
     )
+
+
+def test_home_room_prompt_previews_chained_changes_then_undoes_them(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 320, "height": 630})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+
+    def submit(text):
+        page.fill("#hm-input", text)
+        page.press("#hm-input", "Enter")
+        page.wait_for_selector("#hm-room-preview")
+        assert page.locator("#hm-sheet").evaluate("e=>e.clientWidth===e.scrollWidth")
+
+    def state():
+        return (
+            page.inner_text("#hm-clock"),
+            page.inner_text("#hm-deg"),
+            page.locator("#hm-root").evaluate(
+                "e=>[e.dataset.minute,e.dataset.actions,e.dataset.sky,e.dataset.lights,e.dataset.humidity,e.dataset.air]"
+            ),
+        )
+
+    def press(k):
+        page.locator(f'#hm-root [data-hm="{k}"]:visible').first.click()
+
+    origin = state()
+    cmd = "저녁 여덟 시 반, 비 오게 하고 실내 25도 습도 65%, 바람 0.7m/s, 조명 켜고 김밥 한 줄 먹고 한 시간 뒤 소변"
+    submit(cmd)
+    assert page.locator('#hm-room-preview [data-diff="true"]').count() == 6
+    page.click("#hm-compare > summary")
+    page.wait_for_selector("#hm-signal")
+    assert "21:40" in page.inner_text(".hm-urine")
+    assert state() == origin
+    press("back")
+    assert state() == origin
+    submit(cmd)
+    page.check("#hm-manual")
+    press("run")
+    page.wait_for_selector("#hm-root[data-paused=true][data-stage=action]")
+    applied = ("20:30", "25°C", ["0", "0", "rain", "on", "65", "0.7"])
+    assert state() == applied
+    press("stop")
+    page.wait_for_selector("#hm-root[data-stage=idle]")
+    assert state() == applied
+    press("undo")
+    assert state() == origin
+    submit("20:30, 조명 켜고 실내 온도 28도")
+    press("run")
+    submit("20:54까지, 온도 2도 내려 줘")
+    assert "24분" in page.inner_text("#hm-room-preview")
+    press("run")
+    assert state()[:2] == ("20:54", "26°C")
+    submit("새벽 1시, 조명 끄고 습도 73%")
+    assert "+1" in page.inner_text("#hm-room-preview")
+    press("run")
+    assert state()[2] == ["270", "3", "clear", "off", "73", "1"]
+    press("journal")
+    with page.expect_download() as data:
+        press("checkpoint")
+    visits = json.loads(data.value.path().read_bytes())["visits"]
+    assert [r[:3] for r in visits] == [
+        ["wait", 24, 28],
+        ["wait", 240, 26],
+        ["wait", 6, 26],
+    ]
+    press("back")
+    press("undo")
+    assert state()[:2] == ("20:54", "26°C")
+    page.fill("#hm-input", "에어컨")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector("#hm-air-panel[open]")
+    assert page.input_value("#hm-temp") == "26"

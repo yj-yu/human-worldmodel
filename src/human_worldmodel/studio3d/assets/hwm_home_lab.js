@@ -76,6 +76,7 @@
       open = '',
       selected = '',
       proposed = [],
+      roomDraft = null,
       route = [],
       animating = false,
       busy = false;
@@ -96,6 +97,7 @@
         body: t('전신에서 이어 보기', 'Continue in body view'),
         wait: t('시간 보내기', 'Pass time'),
         plan: t('입력한 동선', 'Your route'),
+        room: t('환경 미리 보기', 'Room preview'),
         open: t('저장한 집 확인', 'Review saved day'),
       })[id] || station(id);
     function report(msg, delay = 4500) {
@@ -124,19 +126,34 @@
         ),
         distance: t('조금 더 가까이 가세요.', 'Move closer to use this.'),
         location: t('이 위치에서는 할 수 없는 행동입니다.', 'Action unavailable here.'),
+        roomSyntax: t(
+          '시각과 환경을 먼저 적고 행동을 이어 쓰세요. 예) 저녁 8시, 실내 25도, 조명 켜고 커피 한 잔',
+          'Put settings first. Try “8 pm, 25°C, lights on, drink coffee”.',
+        ),
+        roomDuplicate: t('같은 설정은 한 번만 입력해 주세요.', 'Use each setting only once.'),
+        roomStep: t(
+          '온도는 0.5°C, 습도는 1%, 풍속은 0.1 m/s 단위로 적어 주세요.',
+          'Use steps of 0.5°C, 1% humidity and 0.1 m/s.',
+        ),
+        roomClock: t(
+          '올바른 시각을 적어 주세요. 예) 저녁 8시 반, 20:30',
+          'Enter a valid clock time, such as 8:30 pm or 20:30.',
+        ),
         homeEvent: t(
           '식사, 물, 커피, 휴식, 잠자기, 자전거 출력, 배뇨를 입력하세요. 다른 조건은 전신에서 설정합니다.',
           'Enter food, water, coffee, rest, sleep, bike power or a void. Other conditions are available in Body.',
         ),
         homeTime: t(
-          '지금부터 한 번에 한 행동씩 입력하세요. 시각 변경은 설정에서 합니다.',
-          'Enter consecutive actions from now. Change the start time in Settings.',
+          '시각은 맨 앞에, 행동은 겹치지 않게 순서대로 입력하세요.',
+          'Put a clock time first, then enter actions in order without overlap.',
         ),
         count: t(
           '조건 16개를 모두 사용했습니다. 되돌리거나 기록을 저장하고 설정에서 새로 시작하세요.',
           '16 events reached. Undo or save the log and start over in Settings.',
         ),
         time: t('이 행동은 24시간 범위를 벗어납니다.', 'This action exceeds 24 hours.'),
+        humidity: t('실내 상대습도는 0~100%입니다.', 'Indoor humidity must be 0–100%.'),
+        air: t('실내 풍속은 0.1~4 m/s입니다.', 'Indoor air speed must be 0.1–4 m/s.'),
         heat: t('실내 온도는 20~36°C입니다.', 'Room temperature must be 20–36°C.'),
       };
       const text = messages[e.message] || a.errorText(e.message, l);
@@ -241,7 +258,10 @@
       incoming = null;
       content.replaceChildren();
       $('error').hidden = true;
-      if (open === 'time') scene.redraw();
+      if (open === 'time' || roomDraft) {
+        roomDraft = null;
+        scene.redraw();
+      }
       open = '';
       proposed = [];
       if (focus) scene.wake();
@@ -699,6 +719,26 @@
         );
       }
     }
+    function applyRoom({ day: next, lights: lamp, sky: outside }) {
+      if (
+        next.at === day.at &&
+        next.start === day.start &&
+        next.temperature === day.temperature &&
+        next.air === day.air &&
+        next.humidity === day.humidity &&
+        next.person.thermalSweat === day.person.thermalSweat &&
+        lamp === lights &&
+        outside === sky
+      )
+        return;
+      chain = null;
+      save();
+      day = next;
+      lights = lamp;
+      sky = outside;
+      revision++;
+      if (day.at === 1440) flow.stop();
+    }
     async function read(text) {
       if (busyNow()) return;
       close(false);
@@ -710,19 +750,24 @@
       refresh();
       status(t('문장 해석 중', 'Reading the action'));
       try {
-        const result = await S.HomeIntent.read(text, day, a.analyze);
+        const result = await S.HomeCommand.read(text, { day, lights, sky }, a.analyze);
         if (token !== revision || signal.aborted) return;
         status('');
         busy = false;
         refresh();
+        if (result.menu) {
+          $('input').value = '';
+          menu('time');
+          if (result.menu === 'air') {
+            $('air-panel').open = true;
+            $('temp').focus({ preventScroll: true });
+          }
+          return;
+        }
         if (result.sky) {
           $('input').value = '';
-          if (sky !== result.sky) {
-            chain = null;
-            save();
-            sky = result.sky;
-            refresh();
-          }
+          applyRoom({ day, lights, sky: result.sky });
+          refresh();
           scene.wake();
           return report(t('창밖 날씨', 'Weather outside') + ' · ' + B.weatherName(sky, t));
         }
@@ -730,7 +775,8 @@
           $('input').value = '';
           return request(result.id);
         }
-        let at = day.at;
+        const prospective = result.setup?.day ?? day;
+        let at = prospective.at;
         proposed = result.jobs;
         const rows = proposed.map((job) => {
           const start = at;
@@ -738,15 +784,20 @@
           return { ...job, at: start, end: at };
         });
         show(
-          'plan',
-          `<p>${t('각 장소로 걸어가서 순서대로 실행합니다. 이동 거리가 75m를 넘을 때마다 1분이 추가됩니다.', 'Walk to each place in sequence. Each 75 m of travel adds one minute.')}</p>
+          proposed.length ? 'plan' : 'room',
+          `${result.setup ? B.roomPreview(result.setup, { day, lights, sky }, l) : ''}
+ ${rows.length ? `<p>${t('각 장소로 걸어가서 순서대로 실행합니다. 이동 거리가 75m를 넘을 때마다 1분이 추가됩니다.', 'Walk to each place in sequence. Each 75 m of travel adds one minute.')}</p>` : ''}
  ${result.suggested ? `<p>${t('기기 내 모델이 제안한 해석입니다. 수량과 순서를 확인하세요.', 'Local model suggestion. Check quantities and order.')}</p>` : ''}
  ${rows.some((r) => r.input?.kind === 'meal' && r.input.amount > 150) ? `<p>${t('큰 섭취량은 검증 범위 밖입니다.', 'Large portions are outside validation.')}</p>` : ''}
- ${B.steps(rows, day, l)}
+ ${rows.length ? B.steps(rows, prospective, l) : ''}
  ${rows.some((row) => !row.visit) ? B.manual(t, true) : ''}
- ${B.action('run', t('이대로 움직이기', 'Follow route'), 'play', 'hm-go')}`,
+ ${B.action('run', result.setup ? (rows.length ? t('적용하고 움직이기', 'Apply and follow route') : t('설정 적용', 'Apply settings')) : t('이대로 움직이기', 'Follow route'), rows.length ? 'play' : 'sliders', 'hm-go')}`,
         );
-        S.HomeCompare.attach(content, day, proposed, l, a.save);
+        if (result.setup) {
+          roomDraft = result.setup;
+          scene.redraw();
+        }
+        S.HomeCompare.attach(content, prospective, proposed, l, a.save);
       } catch (e) {
         if (signal.aborted || revision !== token) return;
         busy = false;
@@ -846,20 +897,7 @@
               outside = $('settings').elements.namedItem('hm-sky').value;
             if (!M.skies.includes(outside)) throw new RangeError('homeEvent');
             if (!S.HomeClock.speeds.includes(rate) || (rate && day.at === 1440)) throw new RangeError('time');
-            if (
-              n.temperature !== day.temperature ||
-              n.air !== day.air ||
-              n.humidity !== day.humidity ||
-              n.person.thermalSweat !== day.person.thermalSweat ||
-              lamp !== lights ||
-              outside !== sky
-            ) {
-              chain = null;
-              save();
-              day = n;
-              lights = lamp;
-              sky = outside;
-            }
+            applyRoom({ day: n, lights: lamp, sky: outside });
             const volume = $('volume')?.valueAsNumber;
             if (volume !== undefined && volume !== sound.level) {
               sound.set(volume);
@@ -956,9 +994,12 @@
           if (k === 'leave') return a.close();
           if (k === 'run') {
             const hold = $('manual')?.checked;
+            if (roomDraft) applyRoom(roomDraft);
             route = proposed.map((job) => ({ ...job, hold }));
             $('input').value = '';
             close();
+            refresh();
+            if (!route.length) return report(t('집 설정을 적용했습니다.', 'Room settings applied.'));
             return request(route[0].pickup || route[0].id);
           }
           menu(k);
@@ -972,18 +1013,21 @@
       scope,
       player,
       {
-        state: () => ({
-          minute: displayed.start + displayed.at,
-          temperature: displayed.temperature,
-          humidity: displayed.humidity,
-          air: displayed.air,
-          lights: $('lights')?.value || lights,
-          sky: $('settings')?.elements.namedItem('hm-sky')?.value || sky,
-          at: displayed.at,
-          data: displayed.run.data,
-          pantry: open === 'fridge',
-          tray: player.target === 'table' ? route[0]?.tray : undefined,
-        }),
+        state: () => {
+          const shown = roomDraft?.day ?? displayed;
+          return {
+            minute: shown.start + shown.at,
+            temperature: shown.temperature,
+            humidity: shown.humidity,
+            air: shown.air,
+            lights: $('lights')?.value || roomDraft?.lights || lights,
+            sky: $('settings')?.elements.namedItem('hm-sky')?.value || roomDraft?.sky || sky,
+            at: shown.at,
+            data: shown.run.data,
+            pantry: open === 'fridge',
+            tray: player.target === 'table' ? route[0]?.tray : undefined,
+          };
+        },
         climate: () => {
           menu('time');
           if ($('air-panel')) $('air-panel').open = true;

@@ -1,0 +1,224 @@
+/* A room request is a validated prefix of settings followed by an ordinary
+ * activity or route. It cannot enter the day until the review is accepted.
+ * A single weather shortcut keeps the existing one-step visual toggle. */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio,
+    H = S.HomeDay,
+    I = S.HomeIntent,
+    P = S.ScenarioPrompt;
+  function fail(reason = 'roomSyntax') {
+    throw new RangeError(reason);
+  }
+  // Only number words attached to a room unit. "스물네도" contains
+  // 물 (water), which must never reach the activity parser on its own.
+  const digits = '영일이삼사오육칠팔구';
+  const native = ['한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'];
+  function numbers(raw) {
+    return raw.replace(
+      /(^|[\s,;·:+]|온도|습도|시|오전|오후|저녁|아침|밤|새벽)(?:(스물|서른|열)(한|두|세|네|다섯|여섯|일곱|여덟|아홉)?|([이삼사오육칠팔구]?십)([일이삼사오육칠팔구])?)(?=\s*(?:도|시(?!간|속)|분|퍼센트|%))/gu,
+      (_, p, tens, unit, han, last) => {
+        const n = tens
+          ? { 열: 10, 스물: 20, 서른: 30 }[tens] + native.indexOf(unit) + 1
+          : 10 * (han.length === 1 ? 1 : digits.indexOf(han[0])) + (last ? digits.indexOf(last) : 0);
+        return p + String(n);
+      },
+    );
+  }
+  const temperature =
+    /^(?:(?:(?:집|방|거실|실내)\s*(?:안|의)?\s*)?(?:온도|기온|실내|에어컨|냉방|난방)|(?:indoor|room)\s*(?:temp(?:erature)?)?|temperature|thermostat|air conditioner|ac\b)\s*(?:[를을은는]|to\b|at\b|[:=])?\s*([+-]?\d+(?:\.\d+)?)\s*(?:°\s*c\b|도|degrees?\s*(?:celsius\b|c\b)?|c\b|°)?/;
+  const humidity =
+    /^(?:(?:실내|방|거실|indoor|room)\s*)?(?:상대\s*습도|습도|(?:relative\s+)?humidity|rh\b)\s*(?:[를을은는]|to\b|at\b|[:=])?\s*([+-]?\d+(?:\.\d+)?)\s*(?:%|퍼센트|percent\b)?/;
+  const speed =
+    /^(?:(?:실내|방|거실|indoor|room)\s*)?(?:바람(?:\s*세기)?|풍속|기류|air\s*speed|airflow|fan\s*speed)\s*(?:[를을은는]|to\b|at\b|[:=])?\s*(?:초속\s*)?([+-]?\d+(?:\.\d+)?)\s*(?:m\s*\/\s*s(?:ec)?\b|미터(?:\s*\/\s*초)?|m\b)?/;
+  const suffix =
+    /^(?:(?:으)?로|에서|에)?\s*(?:(?:바꿔|맞춘\s*다음|맞춰(?:놓고)?|설정(?:해|하고|하고서)?|변경(?:해|하고)?|만들어|해|올려|내려|낮춰|높여|켜|꺼|해줘|시작(?:해|하고)?)\s*(?:주세요|주고|줘|서)?|하자|하고|해서)?/;
+  function quantity(line, kind, re) {
+    const m = re.exec(line);
+    if (!m) return null;
+    const value = Number(m[1]);
+    const n = m[0].trimEnd().length,
+      tail = line.slice(n);
+    // No covert clamping or unit conversions. Keep parity with the sliders.
+    if (!Number.isFinite(value) || /^(?:°?\s*(?:f|fahrenheit|km\/h|mph|ft\/s)\b|[a-z/%°])/i.test(tail)) fail();
+    const resolution = { temperature: 2, humidity: 1, air: 10 }[kind];
+    if (!Number.isInteger(value * resolution)) fail('roomStep');
+    return { kind, value, n, numeric: true };
+  }
+  function part(text) {
+    const prefix = /^(?:please\s+)?(?:set\s+|change\s+)?(?:the\s+)?/.exec(text)[0];
+    const line = text.slice(prefix.length);
+    const hours =
+      /^(?:(?:(?:시계|시각|시작\s*시각|시간)\s*(?:을|를)?|(?:clock|start time|time)\b\s*(?:to|at)?)\s*[:=]?\s*|(?:start at|at|from)\s+|지금은\s*)?/.exec(
+        line,
+      )[0];
+    let stamp;
+    try {
+      stamp = P.leadingTime(line.slice(hours.length));
+    } catch {
+      fail('roomClock');
+    }
+    let token;
+    if (stamp) token = { kind: 'clock', value: stamp.at, n: hours.length + stamp.length, numeric: true };
+    // "온도 2도 내려" is relative, while "온도 24도로 내려" sets a target.
+    // Requiring the verb or English "by" prevents silently treating an
+    // out-of-range absolute set point as an increment.
+    if (!token) {
+      const ko =
+        /^(?:(?:(?:실내|방|거실)\s*)?온도(?:를)?\s*)?(\d+(?:\.\d+)?)\s*도(?:만)?\s*(낮춰|내려|올려|높여|낮추고|내리고|올리고|높이고)\s*(?:줘|주세요|서)?/.exec(
+          line,
+        );
+      const en =
+        /^(lower|raise|increase|decrease)\s+(?:the\s+)?(?:(?:room|indoor)\s+)?temperature\s+by\s+(\d+(?:\.\d+)?)\s*(?:degrees?\s*(?:celsius\b|c\b)?|°\s*c\b|c\b)/.exec(
+          line,
+        );
+      if (ko || en) {
+        const value = Number(ko ? ko[1] : en[2]);
+        if (!Number.isInteger(value * 2)) fail('roomStep');
+        const down = ko ? /^(?:낮|내)/.test(ko[2]) : /^(?:lower|decrease)/.test(en[1]);
+        token = { kind: 'temperature', value: { by: down ? -value : value }, n: (ko || en)[0].trimEnd().length };
+      }
+    }
+    if (!token)
+      token =
+        quantity(line, 'temperature', temperature) ||
+        quantity(line, 'temperature', /^([+-]?\d+(?:\.\d+)?)\s*(?:°\s*c\b|도|degrees?\s*(?:celsius\b|c\b)|c\b)/) ||
+        quantity(line, 'humidity', humidity) ||
+        quantity(line, 'humidity', /^(\d+(?:\.\d+)?)\s*%\s*(?:rh\b|humidity\b|습도)/) ||
+        quantity(line, 'air', speed) ||
+        quantity(line, 'air', /^([+-]?\d+(?:\.\d+)?)\s*(?:m\s*\/\s*s(?:ec)?\b|미터\s*\/\s*초)/);
+    if (!token) {
+      const controls = [
+        [
+          'lights',
+          'auto',
+          /^(?:(?:실내|방|거실)?\s*(?:조명|전등|불)(?:은|을)?\s*자동(?:으로)?|(?:lights?|lighting)\s+(?:to\s+)?auto(?:matic)?\b)/,
+        ],
+        [
+          'lights',
+          'on',
+          /^(?:(?:실내|방|거실)?\s*(?:조명|전등|불)(?:을|은)?\s*(?:켜(?:고|서|기|짐)?|키고|키기)\s*(?:주세요|줘)?|(?:turn\s+on\s+(?:the\s+)?lights?|(?:turn\s+)?(?:the\s+)?lights?\s+(?:to\s+)?on)\b)/,
+        ],
+        [
+          'lights',
+          'off',
+          /^(?:(?:실내|방|거실)?\s*(?:조명|전등|불)(?:을|은)?\s*(?:끄고|끄기|꺼(?:서|짐)?)\s*(?:주세요|줘)?|(?:turn\s+off\s+(?:the\s+)?lights?|(?:turn\s+)?(?:the\s+)?lights?\s+(?:to\s+)?off)\b)/,
+        ],
+        [
+          'sky',
+          'rain',
+          /^(?:(?:창밖(?:에(?:는)?)?|밖에|날씨(?:를|는)?)?\s*비(?:가)?\s*(?:오는\s*날|오는|오게|내리게|내리는\s*날|내려|로)|(?:make it rain|rainy(?: weather)?|rain outside|rain)\b)/,
+        ],
+        [
+          'sky',
+          'snow',
+          /^(?:(?:창밖(?:에(?:는)?)?|밖에|날씨(?:를|는)?)?\s*눈(?:이)?\s*(?:오는\s*날|오는|오게|내리게|내리는\s*날|내려|으로)|(?:let it snow|snowy(?: weather)?|snow outside|snow)\b)/,
+        ],
+        [
+          'sky',
+          'cloudy',
+          /^(?:(?:창밖|날씨(?:를|는)?)?\s*흐(?:리게|림|린\s*날)|(?:make it cloudy|overcast|cloudy(?: weather)?)\b)/,
+        ],
+        [
+          'sky',
+          'clear',
+          /^(?:(?:창밖|날씨(?:를|는)?)?\s*맑(?:게|음|은\s*날)|(?:make it sunny|clear skies|sunny|clear weather)\b)/,
+        ],
+      ];
+      for (const [kind, value, pattern] of controls) {
+        const m = pattern.exec(line);
+        if (!m) continue;
+        token = { kind, value, n: m[0].trimEnd().length };
+        break;
+      }
+    }
+    if (!token) return null;
+    const rest = line.slice(token.n);
+    const until = token.kind === 'clock' && /^까지/.test(rest);
+    const tail = until ? rest.slice(2) : rest;
+    const chg = token.numeric || token.kind === 'sky' || token.value === 'auto' ? suffix.exec(tail)[0] : '';
+    const n = prefix.length + token.n + (until ? 2 : 0) + chg.trimEnd().length;
+    return { ...token, n, until };
+  }
+  function parse(raw) {
+    let text = P.normalize(numbers(raw))
+      .replace(/[.!?]+$/u, '')
+      .trim();
+    const edit = {};
+    for (;;) {
+      const item = part(text);
+      if (!item) break;
+      const { kind, value, n, until } = item;
+      if (Object.hasOwn(edit, kind)) fail('roomDuplicate');
+      edit[kind] = value;
+      if (until) edit.until = true;
+      const tail = text.slice(n);
+      if (tail && !/^[\s,;·+]|^그리고|^하고/.test(tail)) fail();
+      // Only one settings block. Never discard a following activity.
+      text = tail
+        .replace(/^[\s,;·+]+/, '')
+        .replace(/^(?:그리고|하고|그다음에?|(?:and\s+)?then\b|and\b|이후에?|후에?)\s*/, '')
+        .trim();
+      if (!text) break;
+    }
+    // Do not silently execute the recognizable half of a mixed request.
+    if (
+      /(?:\d\s*°\s*f\b)|(?:^|\s)(?:온도|기온)\s*\d|실내\s*(?:환경|온도|[가-힣]+도(?=\s|,|$)|[\d.]+\s*(?:°|도))|방\s*온도|에어컨|냉방|조명|전등|불(?:을)?\s*(?:켜|꺼|끄)|습도|풍속|창밖(?:에)?\s*(?:눈|비)|(?:비|눈)(?:가|이)?\s*(?:오게|오는|와서|오면|내리|내려)|\b(?:lights?|thermostat|room temperature|humidity|air speed|air conditioner|ac|make it rain|rainy|snowy)\b/i.test(
+        text,
+      )
+    )
+      fail();
+    return Object.keys(edit).length ? { edit, text } : null;
+  }
+  function simulate(record, edit) {
+    const { clock, until, temperature, humidity, air, lights = record.lights, sky = record.sky } = edit;
+    let d = record.day,
+      rebased = false,
+      minutes = 0;
+    if (clock != null && clock !== (d.start + d.at) % 1440) {
+      if (!d.at && !d.events.length && !until) {
+        // An empty day can start later without advancing the body clock.
+        // Keep the distance already walked, even if it is under one minute.
+        d = { ...H.initial({ person: d.person, start: clock }), metres: d.metres, pending: d.pending };
+        rebased = true;
+      } else {
+        minutes = (clock - d.start - d.at + 2880) % 1440;
+        if (d.at + minutes > 1440) fail('time');
+        for (let left = minutes; left > 0; left -= 240) d = H.wait(d, Math.min(240, left));
+      }
+    }
+    const setting = temperature?.by == null ? temperature : d.temperature + temperature.by;
+    const day = H.climate(d, setting ?? d.temperature, humidity ?? d.humidity, air ?? d.air);
+    return { day, lights, sky, minutes, rebased };
+  }
+  async function read(raw, record, analyze) {
+    const s = raw.normalize('NFKC').trim();
+    if (s.length > P.MAX_LENGTH) fail('long');
+    if (
+      /^(?:집\s*설정|환경\s*설정|환경|집안\s*환경|(?:실내\s*)?(?:날씨|조명)\s*설정|home settings|settings|environment)[.!?]*$/iu.test(
+        s,
+      )
+    )
+      return { menu: 'time' };
+    if (
+      /^(?:(?:(?:방|실내)\s*)?(?:온도|습도|풍속|에어컨|냉방)(?:\s*(?:설정|조절|(?:낮춰|높여|켜)\s*줘|켜기))?|(?:turn on (?:the )?)?(?:air conditioner|ac)|climate|room settings)[.!?]*$/iu.test(
+        s,
+      )
+    )
+      return { menu: 'air' };
+    const weather = I.weather(s);
+    if (weather) return { sky: weather };
+    const request = parse(I.link(s)?.request || s);
+    if (!request) return I.read(s, record.day, analyze);
+    const setup = simulate(record, request.edit);
+    if (!request.text) return { jobs: [], setup };
+    const action = await I.read(request.text, setup.day, analyze);
+    if (action.sky) fail('roomSyntax');
+    return {
+      jobs: action.id ? [{ id: action.id, visit: true }] : action.jobs,
+      suggested: action.suggested,
+      setup,
+    };
+  }
+  S.HomeCommand = Object.freeze({ parse, simulate, read });
+})(globalThis);

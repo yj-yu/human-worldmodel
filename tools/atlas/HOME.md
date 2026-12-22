@@ -70,6 +70,12 @@ For meal, cycle and sleep contrasts, the separate [population observer](../evide
 
 The learned outputs carry the identifier of the packaged model and a nominal 90% model radius. The export leaves unobserved minutes blank between sensor estimates. Dose checks apply to the complete intake and to totals starting in a shared bin. A violation suppresses both sensor paths. Neither the predicted values nor the alternative schedule enter the saved home file. These are synthetic sensitivity checks. The Brno and Duke diary evaluations do not validate effects of decisions, urinary outcomes or individual prognosis.
 
+## Starting a route with a room change
+
+`HomeCommand` recognizes an optional block of settings before the ordinary home instruction. The preview holds a proposed day, lighting and sky. Drawing it changes the room view while the current clock, player, undo stack and log remain untouched. Closing the sheet discards it. Applying it makes the entire settings change undoable as one transaction. A following walk or visit still has its own normal commit point.
+
+An unused clock with no previous events can be set directly. The player retains any fractional walking distance. With earlier activity or an explicit Korean “까지” (“until”), the solver advances awake rest in the original conditions in intervals of at most 240 minutes. It then changes the room and interprets any actions. Duplicate settings, unsupported precision or a plan beyond the day fail before any new exposure. Standalone weather shortcuts remain immediate and undoable.
+
 ## Room air
 
 Two controls on the west wall share the room parameters. The wall unit has a temperature inset and the thermostat shows temperature, humidity, air speed and the light switch setting. `HomeScreen.wall` draws both on a separate 512 × 512 texture, keyed to settings even when the clock is still. The two emissive patches are part of the wall layer. Pointers use their mounted height and respect the interior partitions. The overhead cutaway hides the controls and ignores hits. Furniture hover previews a collision-aware route without starting it.
