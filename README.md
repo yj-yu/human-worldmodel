@@ -6,6 +6,7 @@
 
 첫 화면에는 가상 성인이 식사 후 걷는 예시가 열립니다. **“탄수화물 70g 먹고 30분 후 시속 5km로 25분 걷기”**를 입력해 보세요. 조건을 누르면 양·시각·속도를 조절할 수 있습니다.
 
+- **[식후 센서 경로 학습](docs/61-passage.md)**에서 센서가 변하는 시점의 분포를 보고 파이썬으로 다음 행동을 정해 보세요. [브르노와 듀크의 실측 검증](tools/evidence/PASSAGE.md)
 - **[상태가 바뀔 때 행동하기](docs/60-response.md)**에 `초코파이 한 상자를 먹다가 혈당이 95를 넘으면 그만 먹고 한 시간 뒤 소변`을 입력해 보세요. `Y`의 조건 탭에서 기준과 유지 시간을 바꾸고, 중단과 배뇨 시각이 어떻게 달라지는지 비교합니다.
 - **[먹다가 멈추기](docs/59-portion.md)**에서 `초코파이 한 상자를 20분 동안 먹다가 10분 만에 멈추고 한 시간 뒤 소변`을 실행해 보세요. `Y`로 섭취량과 위·소장, 같은 시각의 모의 검체를 두 몸에서 비교합니다. [학습과 한계](tools/evidence/PORTION.md)
 - **[걸음과 호흡](https://yj-yu.github.io/human-worldmodel/#world/rhythm)**(`Shift+B`)에 `네 걸음에 한 번 숨 쉬다가 8초 뒤 여섯 걸음`을 입력하세요. 걸음과 폐의 움직임을 함께 되감고 다른 지시로 분기할 수 있습니다. [파이썬 API와 학습 방법](docs/57-rhythm.md) · [14명 보행 자료 검증](https://yj-yu.github.io/human-worldmodel/#world/rhythm-evidence) · [내 안내 신호에서 24초 예측](https://yj-yu.github.io/human-worldmodel/#world/rhythm-sync) · [CSV와 재학습](docs/58-guidance.md) · [호흡 시점과 환기량에 관한 연구 초안](https://yj-yu.github.io/human-worldmodel/research/rhythm.html)

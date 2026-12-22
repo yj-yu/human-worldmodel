@@ -1,0 +1,1262 @@
+{
+  "brno": {
+    "after15": {
+      "by_quarter": [
+        0.382707258,
+        0.579643234,
+        0.647853635
+      ],
+      "full_minus": {
+        "adjacent": {
+          "delta": -0.012458694,
+          "improved": 32,
+          "interval95": [
+            -0.021796289,
+            -0.003542497
+          ],
+          "tied": 0
+        },
+        "frozen": {
+          "delta": -0.026604728,
+          "improved": 47,
+          "interval95": [
+            -0.035828282,
+            -0.017554347
+          ],
+          "tied": 0
+        },
+        "last": {
+          "delta": -0.006372379,
+          "improved": 35,
+          "interval95": [
+            -0.012228695,
+            -0.000638734
+          ],
+          "tied": 0
+        }
+      },
+      "models": {
+        "adjacent": {
+          "by_quarter": [
+            0.341295652,
+            0.4726954,
+            0.528712028
+          ],
+          "movement_from_full": 0.109246411,
+          "score": 0.192381059
+        },
+        "frozen": {
+          "by_quarter": [
+            0.403157823,
+            0.565543044,
+            0.644335388
+          ],
+          "movement_from_full": 0.119655107,
+          "score": 0.206527094
+        },
+        "full": {
+          "by_quarter": [
+            0.393261306,
+            0.563704387,
+            0.638671057
+          ],
+          "movement_from_full": 0.0,
+          "score": 0.179922366
+        },
+        "last": {
+          "by_quarter": [
+            0.382753869,
+            0.551874597,
+            0.626937277
+          ],
+          "movement_from_full": 0.070180936,
+          "score": 0.186294745
+        }
+      },
+      "people": 56,
+      "starts": 670,
+      "visitors": 436
+    },
+    "missing": {
+      "frequency_max": 0.72139224,
+      "frequency_min": 0.698956072,
+      "incomplete": 48,
+      "people": 56,
+      "starts": 831,
+      "uncertain": 15
+    },
+    "multiple": {
+      "by_quarter": [
+        0.15219314,
+        0.480702777,
+        0.640093088,
+        0.715114497
+      ],
+      "full_minus": {
+        "adjacent": {
+          "delta": -0.000739207,
+          "improved": 33,
+          "interval95": [
+            -0.00373164,
+            0.002348069
+          ],
+          "tied": 0
+        },
+        "frequency": {
+          "delta": -0.013866716,
+          "improved": 34,
+          "interval95": [
+            -0.024270891,
+            -0.004492375
+          ],
+          "tied": 0
+        },
+        "history": {
+          "delta": -0.02563027,
+          "improved": 46,
+          "interval95": [
+            -0.034348968,
+            -0.018223853
+          ],
+          "tied": 0
+        },
+        "independent": {
+          "delta": -0.069334244,
+          "improved": 49,
+          "interval95": [
+            -0.086065033,
+            -0.053372492
+          ],
+          "tied": 0
+        },
+        "point": {
+          "delta": -0.170528821,
+          "improved": 53,
+          "interval95": [
+            -0.199560438,
+            -0.140844521
+          ],
+          "tied": 0
+        },
+        "scheduled": {
+          "delta": 0.000791197,
+          "improved": 20,
+          "interval95": [
+            -0.000522259,
+            0.002137589
+          ],
+          "tied": 4
+        }
+      },
+      "models": {
+        "adjacent": {
+          "by_quarter": [
+            0.265101239,
+            0.512752124,
+            0.594772168,
+            0.638376174
+          ],
+          "movement_from_full": 0.03589346,
+          "score": 0.172712065
+        },
+        "frequency": {
+          "by_quarter": [
+            0.144415638,
+            0.473894193,
+            0.64739997,
+            0.701839502
+          ],
+          "movement_from_full": 0.120753028,
+          "score": 0.185839573
+        },
+        "full": {
+          "by_quarter": [
+            0.265387156,
+            0.539462345,
+            0.657254928,
+            0.717022982
+          ],
+          "movement_from_full": 0.0,
+          "score": 0.171972858
+        },
+        "history": {
+          "by_quarter": [
+            0.392843432,
+            0.606457462,
+            0.703583192,
+            0.75339222
+          ],
+          "movement_from_full": 0.101573774,
+          "score": 0.197603127
+        },
+        "independent": {
+          "by_quarter": [
+            0.360915322,
+            0.793358602,
+            0.919122354,
+            0.956403501
+          ],
+          "movement_from_full": 0.191324774,
+          "score": 0.241307102
+        },
+        "point": {
+          "by_quarter": [
+            0.020872951,
+            0.261507127,
+            0.282491722,
+            0.283865349
+          ],
+          "movement_from_full": 0.366932443,
+          "score": 0.342501679
+        },
+        "scheduled": {
+          "by_quarter": [
+            0.265773861,
+            0.546942519,
+            0.672784611,
+            0.736467812
+          ],
+          "movement_from_full": 0.00970189,
+          "score": 0.171181661
+        }
+      },
+      "people": 56,
+      "starts": 549,
+      "visitors": 403
+    },
+    "rise10": {
+      "by_quarter": [
+        0.332055821,
+        0.683730058,
+        0.810209106,
+        0.857473401
+      ],
+      "full_minus": {
+        "adjacent": {
+          "delta": 0.002047556,
+          "improved": 23,
+          "interval95": [
+            -0.001223056,
+            0.005451633
+          ],
+          "tied": 0
+        },
+        "frequency": {
+          "delta": 0.008196136,
+          "improved": 22,
+          "interval95": [
+            -0.001195027,
+            0.018005756
+          ],
+          "tied": 0
+        },
+        "history": {
+          "delta": -0.030588041,
+          "improved": 51,
+          "interval95": [
+            -0.037394889,
+            -0.02368643
+          ],
+          "tied": 0
+        },
+        "independent": {
+          "delta": -0.054912391,
+          "improved": 48,
+          "interval95": [
+            -0.06805248,
+            -0.042162763
+          ],
+          "tied": 0
+        },
+        "point": {
+          "delta": -0.130287208,
+          "improved": 53,
+          "interval95": [
+            -0.161164742,
+            -0.101871426
+          ],
+          "tied": 0
+        }
+      },
+      "models": {
+        "adjacent": {
+          "by_quarter": [
+            0.5291609,
+            0.728072502,
+            0.785607242,
+            0.815865028
+          ],
+          "movement_from_full": 0.037328676,
+          "score": 0.182708703
+        },
+        "frequency": {
+          "by_quarter": [
+            0.332055821,
+            0.683730058,
+            0.810209106,
+            0.857473401
+          ],
+          "movement_from_full": 0.137935588,
+          "score": 0.176560123
+        },
+        "full": {
+          "by_quarter": [
+            0.53306754,
+            0.765638639,
+            0.848045198,
+            0.882749203
+          ],
+          "movement_from_full": 0.0,
+          "score": 0.184756259
+        },
+        "history": {
+          "by_quarter": [
+            0.649986852,
+            0.81304254,
+            0.878150049,
+            0.905307134
+          ],
+          "movement_from_full": 0.091346383,
+          "score": 0.2153443
+        },
+        "independent": {
+          "by_quarter": [
+            0.722744893,
+            0.950156892,
+            0.98311531,
+            0.990455792
+          ],
+          "movement_from_full": 0.140374989,
+          "score": 0.23966865
+        },
+        "point": {
+          "by_quarter": [
+            0.487308348,
+            0.723342341,
+            0.726120441,
+            0.726834727
+          ],
+          "movement_from_full": 0.286916809,
+          "score": 0.315043467
+        }
+      },
+      "people": 56,
+      "starts": 783,
+      "visitors": 670
+    },
+    "rise20": {
+      "by_quarter": [
+        0.144415638,
+        0.473894193,
+        0.64739997,
+        0.701839502
+      ],
+      "full_minus": {
+        "adjacent": {
+          "delta": 0.000834042,
+          "improved": 25,
+          "interval95": [
+            -0.002090954,
+            0.003894943
+          ],
+          "tied": 0
+        },
+        "frequency": {
+          "delta": -0.003677074,
+          "improved": 32,
+          "interval95": [
+            -0.012308106,
+            0.005497074
+          ],
+          "tied": 0
+        },
+        "history": {
+          "delta": -0.022354432,
+          "improved": 44,
+          "interval95": [
+            -0.029362608,
+            -0.015720374
+          ],
+          "tied": 0
+        },
+        "independent": {
+          "delta": -0.069134184,
+          "improved": 48,
+          "interval95": [
+            -0.084448696,
+            -0.053991516
+          ],
+          "tied": 0
+        },
+        "point": {
+          "delta": -0.159752447,
+          "improved": 51,
+          "interval95": [
+            -0.187616481,
+            -0.131246675
+          ],
+          "tied": 0
+        }
+      },
+      "models": {
+        "adjacent": {
+          "by_quarter": [
+            0.271574056,
+            0.531317163,
+            0.612705837,
+            0.654133471
+          ],
+          "movement_from_full": 0.034850065,
+          "score": 0.185588634
+        },
+        "adjacent_sobol": {
+          "by_quarter": [
+            0.27187771,
+            0.531441608,
+            0.617262873,
+            0.656215046
+          ],
+          "movement_from_full": 0.033147036,
+          "score": 0.185451561
+        },
+        "frequency": {
+          "by_quarter": [
+            0.144415638,
+            0.473894193,
+            0.64739997,
+            0.701839502
+          ],
+          "movement_from_full": 0.128736785,
+          "score": 0.19009975
+        },
+        "full": {
+          "by_quarter": [
+            0.271668506,
+            0.557310233,
+            0.673720955,
+            0.730336009
+          ],
+          "movement_from_full": 0.0,
+          "score": 0.186422675
+        },
+        "full_sobol": {
+          "by_quarter": [
+            0.272066504,
+            0.558266068,
+            0.675407498,
+            0.729365756
+          ],
+          "movement_from_full": 0.002245568,
+          "score": 0.186417637
+        },
+        "history": {
+          "by_quarter": [
+            0.388763655,
+            0.600600619,
+            0.697066489,
+            0.746317837
+          ],
+          "movement_from_full": 0.100921072,
+          "score": 0.208777107
+        },
+        "independent": {
+          "by_quarter": [
+            0.366823768,
+            0.806529144,
+            0.924921302,
+            0.958758764
+          ],
+          "movement_from_full": 0.185665215,
+          "score": 0.255556859
+        },
+        "point": {
+          "by_quarter": [
+            0.013793744,
+            0.307630079,
+            0.328447224,
+            0.330556127
+          ],
+          "movement_from_full": 0.357422876,
+          "score": 0.346175123
+        }
+      },
+      "numerics": {
+        "long_minus_adjacent_sobol": {
+          "delta": 0.000966076,
+          "improved": 26,
+          "interval95": [
+            -0.001818683,
+            0.003855857
+          ],
+          "tied": 0
+        },
+        "mean_abs_cdf": {
+          "adjacent": 0.003017955,
+          "full": 0.002245568
+        },
+        "worst_abs_cdf": {
+          "adjacent": 0.016174316,
+          "full": 0.010986328
+        }
+      },
+      "people": 56,
+      "starts": 783,
+      "visitors": 549
+    },
+    "rise30": {
+      "by_quarter": [
+        0.096264549,
+        0.346565271,
+        0.502695698,
+        0.559060917
+      ],
+      "full_minus": {
+        "adjacent": {
+          "delta": -0.001834166,
+          "improved": 35,
+          "interval95": [
+            -0.004288579,
+            0.00065067
+          ],
+          "tied": 0
+        },
+        "frequency": {
+          "delta": -0.010050458,
+          "improved": 42,
+          "interval95": [
+            -0.01843305,
+            -0.001205595
+          ],
+          "tied": 0
+        },
+        "history": {
+          "delta": -0.013592799,
+          "improved": 43,
+          "interval95": [
+            -0.020009327,
+            -0.007938936
+          ],
+          "tied": 0
+        },
+        "independent": {
+          "delta": -0.050895567,
+          "improved": 43,
+          "interval95": [
+            -0.068781403,
+            -0.033432718
+          ],
+          "tied": 0
+        },
+        "point": {
+          "delta": -0.13356615,
+          "improved": 49,
+          "interval95": [
+            -0.158548116,
+            -0.10730512
+          ],
+          "tied": 0
+        }
+      },
+      "models": {
+        "adjacent": {
+          "by_quarter": [
+            0.104021263,
+            0.341538969,
+            0.430037636,
+            0.470994912
+          ],
+          "movement_from_full": 0.025064621,
+          "score": 0.172966488
+        },
+        "frequency": {
+          "by_quarter": [
+            0.096264549,
+            0.346565271,
+            0.502695698,
+            0.559060917
+          ],
+          "movement_from_full": 0.106295705,
+          "score": 0.18118278
+        },
+        "full": {
+          "by_quarter": [
+            0.103849721,
+            0.354180293,
+            0.473488972,
+            0.535876655
+          ],
+          "movement_from_full": 0.0,
+          "score": 0.171132322
+        },
+        "history": {
+          "by_quarter": [
+            0.18189741,
+            0.372149844,
+            0.47464637,
+            0.531665738
+          ],
+          "movement_from_full": 0.086853997,
+          "score": 0.184725121
+        },
+        "independent": {
+          "by_quarter": [
+            0.129690414,
+            0.565706537,
+            0.777650762,
+            0.860713863
+          ],
+          "movement_from_full": 0.189554268,
+          "score": 0.222027889
+        },
+        "point": {
+          "by_quarter": [
+            0.0,
+            0.070741365,
+            0.08532633,
+            0.086138018
+          ],
+          "movement_from_full": 0.292711641,
+          "score": 0.304698472
+        }
+      },
+      "people": 56,
+      "starts": 783,
+      "visitors": 434
+    },
+    "seed": 37201
+  },
+  "duke": {
+    "after15": {
+      "by_quarter": [
+        0.229782391,
+        0.455375089,
+        0.635948932
+      ],
+      "full_minus": {
+        "adjacent": {
+          "delta": 0.001429283,
+          "improved": 7,
+          "interval95": [
+            -0.021333593,
+            0.023924861
+          ],
+          "tied": 0
+        },
+        "frozen": {
+          "delta": -0.040832497,
+          "improved": 14,
+          "interval95": [
+            -0.051464618,
+            -0.030256408
+          ],
+          "tied": 0
+        },
+        "last": {
+          "delta": -0.010311134,
+          "improved": 12,
+          "interval95": [
+            -0.015665304,
+            -0.005580162
+          ],
+          "tied": 0
+        }
+      },
+      "models": {
+        "adjacent": {
+          "by_quarter": [
+            0.300854433,
+            0.452758236,
+            0.517715654
+          ],
+          "movement_from_full": 0.100475733,
+          "score": 0.174174774
+        },
+        "frozen": {
+          "by_quarter": [
+            0.433078381,
+            0.601482861,
+            0.678489688
+          ],
+          "movement_from_full": 0.088020478,
+          "score": 0.216436554
+        },
+        "full": {
+          "by_quarter": [
+            0.37223375,
+            0.570131107,
+            0.653348305
+          ],
+          "movement_from_full": 0.0,
+          "score": 0.175604057
+        },
+        "last": {
+          "by_quarter": [
+            0.370376089,
+            0.563476531,
+            0.645263001
+          ],
+          "movement_from_full": 0.031905053,
+          "score": 0.185915191
+        }
+      },
+      "people": 14,
+      "starts": 166,
+      "visitors": 109
+    },
+    "missing": {
+      "frequency_max": 0.648403207,
+      "frequency_min": 0.642450826,
+      "incomplete": 1,
+      "people": 14,
+      "starts": 172,
+      "uncertain": 1
+    },
+    "multiple": {
+      "by_quarter": [
+        0.03030303,
+        0.247474747,
+        0.487301587,
+        0.591197691
+      ],
+      "full_minus": {
+        "adjacent": {
+          "delta": 0.010783074,
+          "improved": 6,
+          "interval95": [
+            -0.003564277,
+            0.026108181
+          ],
+          "tied": 0
+        },
+        "frequency": {
+          "delta": 0.034704832,
+          "improved": 4,
+          "interval95": [
+            0.003910099,
+            0.06893033
+          ],
+          "tied": 0
+        },
+        "history": {
+          "delta": -0.047977699,
+          "improved": 11,
+          "interval95": [
+            -0.062141693,
+            -0.034302749
+          ],
+          "tied": 0
+        },
+        "independent": {
+          "delta": -0.121887589,
+          "improved": 9,
+          "interval95": [
+            -0.180594049,
+            -0.064317942
+          ],
+          "tied": 0
+        },
+        "point": {
+          "delta": -0.115232198,
+          "improved": 9,
+          "interval95": [
+            -0.220112731,
+            -0.005977343
+          ],
+          "tied": 0
+        },
+        "scheduled": {
+          "delta": -0.000647224,
+          "improved": 6,
+          "interval95": [
+            -0.002986461,
+            0.001465149
+          ],
+          "tied": 2
+        }
+      },
+      "models": {
+        "adjacent": {
+          "by_quarter": [
+            0.27296014,
+            0.522402914,
+            0.608962955,
+            0.656649961
+          ],
+          "movement_from_full": 0.037631914,
+          "score": 0.20134163
+        },
+        "frequency": {
+          "by_quarter": [
+            0.144415638,
+            0.473894193,
+            0.64739997,
+            0.701839502
+          ],
+          "movement_from_full": 0.11609372,
+          "score": 0.177419872
+        },
+        "full": {
+          "by_quarter": [
+            0.273746569,
+            0.550814577,
+            0.674994575,
+            0.737109763
+          ],
+          "movement_from_full": 0.0,
+          "score": 0.212124704
+        },
+        "history": {
+          "by_quarter": [
+            0.415176493,
+            0.63069133,
+            0.727839465,
+            0.77761692
+          ],
+          "movement_from_full": 0.093705631,
+          "score": 0.260102403
+        },
+        "independent": {
+          "by_quarter": [
+            0.374779197,
+            0.81074676,
+            0.936146654,
+            0.971142295
+          ],
+          "movement_from_full": 0.192872887,
+          "score": 0.334012293
+        },
+        "point": {
+          "by_quarter": [
+            0.006493506,
+            0.227417027,
+            0.293795094,
+            0.293795094
+          ],
+          "movement_from_full": 0.384566975,
+          "score": 0.327356902
+        },
+        "scheduled": {
+          "by_quarter": [
+            0.273737937,
+            0.552288404,
+            0.680093837,
+            0.746717136
+          ],
+          "movement_from_full": 0.003202526,
+          "score": 0.212771928
+        }
+      },
+      "people": 11,
+      "starts": 61,
+      "visitors": 42
+    },
+    "rise10": {
+      "by_quarter": [
+        0.086465111,
+        0.422820597,
+        0.618616258,
+        0.784092973
+      ],
+      "full_minus": {
+        "adjacent": {
+          "delta": 0.013887795,
+          "improved": 1,
+          "interval95": [
+            0.007742313,
+            0.01984495
+          ],
+          "tied": 0
+        },
+        "frequency": {
+          "delta": 0.05579828,
+          "improved": 3,
+          "interval95": [
+            0.023797163,
+            0.09066725
+          ],
+          "tied": 0
+        },
+        "history": {
+          "delta": -0.047878849,
+          "improved": 14,
+          "interval95": [
+            -0.065860955,
+            -0.032720392
+          ],
+          "tied": 0
+        },
+        "independent": {
+          "delta": -0.108749894,
+          "improved": 14,
+          "interval95": [
+            -0.134323781,
+            -0.084509115
+          ],
+          "tied": 0
+        },
+        "point": {
+          "delta": -0.072833306,
+          "improved": 12,
+          "interval95": [
+            -0.108462291,
+            -0.03014933
+          ],
+          "tied": 0
+        }
+      },
+      "models": {
+        "adjacent": {
+          "by_quarter": [
+            0.544298718,
+            0.743206981,
+            0.800779394,
+            0.83021451
+          ],
+          "movement_from_full": 0.035118669,
+          "score": 0.249392161
+        },
+        "frequency": {
+          "by_quarter": [
+            0.332055821,
+            0.683730058,
+            0.810209106,
+            0.857473401
+          ],
+          "movement_from_full": 0.151299906,
+          "score": 0.207481676
+        },
+        "full": {
+          "by_quarter": [
+            0.548267423,
+            0.7793822,
+            0.859525077,
+            0.892258534
+          ],
+          "movement_from_full": 0.0,
+          "score": 0.263279957
+        },
+        "history": {
+          "by_quarter": [
+            0.656176589,
+            0.817337811,
+            0.881315696,
+            0.908243801
+          ],
+          "movement_from_full": 0.080866066,
+          "score": 0.311158806
+        },
+        "independent": {
+          "by_quarter": [
+            0.734372418,
+            0.950331124,
+            0.981782931,
+            0.989077775
+          ],
+          "movement_from_full": 0.131188448,
+          "score": 0.372029851
+        },
+        "point": {
+          "by_quarter": [
+            0.530091617,
+            0.771674299,
+            0.771674299,
+            0.771674299
+          ],
+          "movement_from_full": 0.259937931,
+          "score": 0.336113262
+        }
+      },
+      "people": 14,
+      "starts": 171,
+      "visitors": 136
+    },
+    "rise20": {
+      "by_quarter": [
+        0.023063841,
+        0.248759154,
+        0.468519401,
+        0.646779831
+      ],
+      "full_minus": {
+        "adjacent": {
+          "delta": 0.011038617,
+          "improved": 4,
+          "interval95": [
+            0.003430282,
+            0.018551605
+          ],
+          "tied": 0
+        },
+        "frequency": {
+          "delta": 0.034480682,
+          "improved": 4,
+          "interval95": [
+            0.001923204,
+            0.068277212
+          ],
+          "tied": 0
+        },
+        "history": {
+          "delta": -0.022412693,
+          "improved": 10,
+          "interval95": [
+            -0.042742058,
+            -0.003571272
+          ],
+          "tied": 0
+        },
+        "independent": {
+          "delta": -0.125574843,
+          "improved": 14,
+          "interval95": [
+            -0.154711466,
+            -0.096523486
+          ],
+          "tied": 0
+        },
+        "point": {
+          "delta": -0.121744661,
+          "improved": 13,
+          "interval95": [
+            -0.162225683,
+            -0.084352957
+          ],
+          "tied": 0
+        }
+      },
+      "models": {
+        "adjacent": {
+          "by_quarter": [
+            0.28736608,
+            0.553149651,
+            0.636411791,
+            0.678444125
+          ],
+          "movement_from_full": 0.034226202,
+          "score": 0.204356531
+        },
+        "adjacent_sobol": {
+          "by_quarter": [
+            0.287289812,
+            0.552990466,
+            0.640123219,
+            0.679508649
+          ],
+          "movement_from_full": 0.032985125,
+          "score": 0.20420426
+        },
+        "frequency": {
+          "by_quarter": [
+            0.144415638,
+            0.473894193,
+            0.64739997,
+            0.701839502
+          ],
+          "movement_from_full": 0.142274368,
+          "score": 0.180914466
+        },
+        "full": {
+          "by_quarter": [
+            0.287181545,
+            0.578997386,
+            0.696718269,
+            0.751888954
+          ],
+          "movement_from_full": 0.0,
+          "score": 0.215395148
+        },
+        "full_sobol": {
+          "by_quarter": [
+            0.287491829,
+            0.579728899,
+            0.697625381,
+            0.751123292
+          ],
+          "movement_from_full": 0.002154318,
+          "score": 0.215504009
+        },
+        "history": {
+          "by_quarter": [
+            0.398190007,
+            0.611339712,
+            0.708301885,
+            0.757307917
+          ],
+          "movement_from_full": 0.091561225,
+          "score": 0.23780784
+        },
+        "independent": {
+          "by_quarter": [
+            0.386781535,
+            0.820331211,
+            0.929709779,
+            0.95998897
+          ],
+          "movement_from_full": 0.176626965,
+          "score": 0.340969991
+        },
+        "point": {
+          "by_quarter": [
+            0.039030612,
+            0.399528483,
+            0.425158735,
+            0.425158735
+          ],
+          "movement_from_full": 0.333777579,
+          "score": 0.337139809
+        }
+      },
+      "numerics": {
+        "long_minus_adjacent_sobol": {
+          "delta": 0.011299748,
+          "improved": 4,
+          "interval95": [
+            0.003964936,
+            0.018587806
+          ],
+          "tied": 0
+        },
+        "mean_abs_cdf": {
+          "adjacent": 0.002837444,
+          "full": 0.002154318
+        },
+        "worst_abs_cdf": {
+          "adjacent": 0.013061523,
+          "full": 0.010009766
+        }
+      },
+      "people": 14,
+      "starts": 171,
+      "visitors": 114
+    },
+    "rise30": {
+      "by_quarter": [
+        0.010596546,
+        0.183267048,
+        0.329059001,
+        0.515279923
+      ],
+      "full_minus": {
+        "adjacent": {
+          "delta": 0.006833863,
+          "improved": 6,
+          "interval95": [
+            0.000710943,
+            0.013239731
+          ],
+          "tied": 0
+        },
+        "frequency": {
+          "delta": 0.011811537,
+          "improved": 6,
+          "interval95": [
+            -0.010388134,
+            0.034613746
+          ],
+          "tied": 0
+        },
+        "history": {
+          "delta": -0.000994062,
+          "improved": 7,
+          "interval95": [
+            -0.016397007,
+            0.015444667
+          ],
+          "tied": 0
+        },
+        "independent": {
+          "delta": -0.111375749,
+          "improved": 14,
+          "interval95": [
+            -0.148118302,
+            -0.076091644
+          ],
+          "tied": 0
+        },
+        "point": {
+          "delta": -0.058172738,
+          "improved": 10,
+          "interval95": [
+            -0.113656631,
+            -0.002533817
+          ],
+          "tied": 0
+        }
+      },
+      "models": {
+        "adjacent": {
+          "by_quarter": [
+            0.113474231,
+            0.363244319,
+            0.455835137,
+            0.499606285
+          ],
+          "movement_from_full": 0.026142618,
+          "score": 0.155009835
+        },
+        "frequency": {
+          "by_quarter": [
+            0.096264549,
+            0.346565271,
+            0.502695698,
+            0.559060917
+          ],
+          "movement_from_full": 0.113563084,
+          "score": 0.150032161
+        },
+        "full": {
+          "by_quarter": [
+            0.113392796,
+            0.376795837,
+            0.501518502,
+            0.56588446
+          ],
+          "movement_from_full": 0.0,
+          "score": 0.161843698
+        },
+        "history": {
+          "by_quarter": [
+            0.189957411,
+            0.385835433,
+            0.490278756,
+            0.549390472
+          ],
+          "movement_from_full": 0.082206354,
+          "score": 0.16283776
+        },
+        "independent": {
+          "by_quarter": [
+            0.142014468,
+            0.593948284,
+            0.799990314,
+            0.876450344
+          ],
+          "movement_from_full": 0.188015686,
+          "score": 0.273219448
+        },
+        "point": {
+          "by_quarter": [
+            0.0,
+            0.078432282,
+            0.099180581,
+            0.099180581
+          ],
+          "movement_from_full": 0.308526804,
+          "score": 0.220016436
+        }
+      },
+      "people": 14,
+      "starts": 171,
+      "visitors": 91
+    },
+    "seed": 37202
+  },
+  "fit_commit": "7db69279b44a345bbcbfae722691bdfa0d7a4e6c",
+  "fit_sha256": "db6396a2545df56a70029f3d5c21bca9653350bd8345d403588bfc826fb2357c",
+  "halton_paths": 4096,
+  "paired_resamples": 5000,
+  "plan": "653f1ac349a6300bfbb1854b28af49dcdc98297e",
+  "sobol_paths": 32768,
+  "sobol_seed": 37203,
+  "units": "RPS / number of cutoffs, probabilities in [0, 1]"
+}
