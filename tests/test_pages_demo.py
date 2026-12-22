@@ -6449,7 +6449,8 @@ def test_specimen_trace_keeps_both_clocks_and_decomposes_real_schedule_offline(s
     drag("sp-minute", 20)
     assert measure() == defaults
     page.select_option("#rv-focus", "cell")
-    page.wait_for_function("document.querySelector('#rv-factor').textContent.includes('4.8')")
+    assert page.text_content("#rv-factor") == "4.8×"
+    page.locator("#rv-mesh").scroll_into_view_if_needed()
     action("cells", "rv")
     action("shell", "rv")
     assert page.locator('[data-rv="blood"]').is_disabled()

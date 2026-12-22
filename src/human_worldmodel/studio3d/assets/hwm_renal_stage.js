@@ -97,7 +97,13 @@
       );
     const movements = new Map();
     const settings = () => surfaces[+v.tract];
+    // The factor is camera state. A focus change can come from the
+    // keyboard while the canvas is outside the observed scrollport.
+    function magnification() {
+      get('factor').textContent = v.zoom.toFixed(1) + '×';
+    }
     function toolbar() {
+      magnification();
       for (const [k, x] of [
         ['pulse', motion],
         ['pan', pan],
@@ -263,7 +269,6 @@
       const len = [100, 50, 20, 10, 5, 2, 1].find((x) => per * x < Math.min(width * 0.23, 99)) || 1;
       get('scale').style.width = len * per + 'px';
       get('scale').textContent = len + (v.tract ? ' mm' : ' µm');
-      get('factor').textContent = v.zoom.toFixed(1) + '×';
       if (motion) {
         alarm = setTimeout(() => queue(), engine.accelerated ? 39 : 73);
       }
@@ -327,6 +332,7 @@
       v.dx = clamp(v.dx - ((1 - v.zoom / next) * x) / unit, -214, 214);
       v.dy = clamp(v.dy + ((1 - v.zoom / next) * y) / unit, -230, 230);
       v.zoom = next;
+      magnification();
     }
     function move(x, y, panning) {
       const unit = R.project(v, canvas.clientWidth, canvas.clientHeight).unit;
