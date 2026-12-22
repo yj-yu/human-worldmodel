@@ -129,6 +129,29 @@
         renderer.software ? 65 : 21,
       );
     }
+    const walkingTime = { elapsed: 0, turns: 0 };
+    let ticking = false;
+    function motionTime(s) {
+      const { data, at } = callbacks.state();
+      walkingTime.elapsed += s;
+      walkingTime.turns += (s * data.breaths[at]) / 60;
+    }
+    // Share the foreground clock. No extra timers, no background motion.
+    // A clock tick need not draw the apartment if the person is off screen.
+    function rest(ready, seconds) {
+      const changed = ready !== ticking;
+      ticking = ready;
+      if (changed) redraw();
+      if (!ready || !seconds || reduced || preview || player.walking || onMove()) return;
+      motionTime(seconds);
+      if (
+        (!$('organs').hidden && !$('breath').hidden) ||
+        (!flat &&
+          !renderer.software &&
+          (plan || view?.body || (view && R.mirrorPlane(view, canvas.clientWidth, canvas.clientHeight))))
+      )
+        redraw();
+    }
     let frame = 0,
       last = 0,
       still = 0,
@@ -401,6 +424,20 @@
           }
         }
       }
+      if (preview)
+        preview.track ??= S.HomeBreath.track(
+          scene.data.breaths,
+          preview.cfg.at,
+          preview.cfg.kept,
+          preview.seconds,
+          preview.timeline,
+        );
+      const time = preview ? preview.track(preview.fraction, scene.at) : walkingTime;
+      const body = S.HomeBreath.read(scene.data, scene.at, time);
+      const idle = ticking && !preview && !walkHold && !player.walking;
+      if (!preview && !player.walking && (!idle || reduced)) body.lid = 0;
+      scene.motion = callbacks.breathe(body, scene.data, scene.at, time.elapsed, !onMove() && !idle);
+      scene.resting = idle && !reduced;
       if (player.target) scene.highlight = [...M.stations[player.target][1], 0.63];
       if (flat) view = flat.draw(scene);
       else {
@@ -486,7 +523,10 @@
           cancel();
           return;
         }
-        if (m) callbacks.sound.step(player, m);
+        if (m) {
+          motionTime(m / S.HomeDay.speed);
+          callbacks.sound.step(player, m);
+        }
         if (arrived) callbacks.arrive(arrived);
       }
       draw(active || !!drag, dt);
@@ -856,6 +896,7 @@
     redraw();
     return {
       redraw,
+      rest,
       cancel,
       go,
       action,

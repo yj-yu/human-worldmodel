@@ -410,6 +410,8 @@
       const key = [
         ...base,
         scene.coarse,
+        scene.motion?.lid,
+        scene.motion?.volume,
         heading,
         walking,
         phase,
@@ -462,6 +464,13 @@
       const sky = Math.max(0, S.HomeMap.skies.indexOf(scene.sky));
       const w = Math.max(1, canvas.clientWidth),
         h = Math.max(1, canvas.clientHeight);
+      const pane = !plan && !scene.cabinet ? mirrorRegion(view, w, h) : null;
+      // A first-person viewer of a mini lung has no visible torso. Leave the
+      // finished room intact while the independent organ canvas animates.
+      // Visible mirrors, the blanket and third-person views do follow it.
+      const visible = !scene.cabinet && (plan || view.body || pane || scene.action?.kind === 'asleep');
+      const animateBody = visible && !(software && scene.resting);
+      if (animateBody && scene.motion?.playing) moving = true;
       const factor = Math.min(
         root.devicePixelRatio || 1,
         Math.sqrt((moving ? (software ? 125000 : 1572864) : 2250000) / (w * h)),
@@ -489,6 +498,8 @@
         view.body,
         ...p,
         scene.heading,
+        animateBody ? scene.motion?.lid : 0,
+        animateBody ? scene.motion?.volume : 0,
         scene.phase,
         scene.walking,
         scene.action?.kind,
@@ -498,6 +509,7 @@
         scene.action?.food,
         scene.action?.foods,
         scene.action?.phase,
+        scene.action?.hold,
         scene.action?.served,
         scene.tray,
         highlight,
@@ -581,7 +593,6 @@
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
       submitted = 0;
-      const pane = !plan && !scene.cabinet ? mirrorRegion(view, w, h) : null;
       let plane = pane?.plane ?? 0;
       if (plane) {
         const down = Math.min(0.64, Math.sqrt((moving && software ? 46500 : 400000) / (width * height)));

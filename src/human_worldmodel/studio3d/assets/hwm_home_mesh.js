@@ -33,6 +33,8 @@
     chrome: 25,
     jet: 26,
     foam: 27,
+    knit: 28,
+    sleeve: 29,
   });
   const sub = (a, b) => a.map((v, i) => v - b[i]);
   const scale = (a, k) => a.map((v) => v * k);
@@ -113,8 +115,8 @@
     }
     // Pose a prebuilt surface without tessellating its curved profiles again.
     // group() supplies an orthonormal frame. Positions and normals share it.
-    function instance(parts) {
-      if (coarse) parts = simplified(parts);
+    function instance(parts, prepared = false) {
+      if (coarse && !prepared) parts = simplified(parts);
       const [[a, b, c], [d, e, f], [g, h, k]] = frame;
       const [x, y, z] = pos;
       for (const patch of parts) {
@@ -336,7 +338,7 @@
       indices = new Uint32Array(faces * 3);
     let offset = 0,
       n = 0;
-    for (const { points, color: c, m, nx, ny, layer, uv } of patches) {
+    for (const { points, color: c, m, nx, ny, layer, uv, eyelid } of patches) {
       const [x, y, w, h, flip] = uv || [0, 0, 1, 1, false];
       for (let j = 0; j <= ny; j++)
         for (let i = 0; i <= nx; i++) {
@@ -353,7 +355,7 @@
           // for shader coordinates on the moving surfaces.
           if (layer === 4) {
             vertices[p + 11] = i / nx;
-            vertices[p + 12] = j / ny;
+            vertices[p + 12] = eyelid ? (j / ny) * (1 - eyelid) + (2.65 / 9.6) * eyelid : j / ny;
           } else {
             vertices[p + 11] = (x + 0.5 + (w - 1) * (flip ? j / ny : i / nx)) / size;
             vertices[p + 12] = (y + 0.5 + (h - 1) * (flip ? i / nx : j / ny)) / size;

@@ -64,6 +64,16 @@
       input
         .normalize('NFKC')
         .toLowerCase()
+        // A verb and its exercise machine describe the same bout.
+        // Keep conjunctions and a separate second duration as fresh events.
+        .replace(
+          /\b(?:cycl(?:e|ing)|bik(?:e|ing))\s+((?:(?:at|for)\s+\d+(?:\.\d+)?\s*(?:w|watts?|rpm|min(?:ute)?s?|hours?)\s+){0,2})on\s+(?:(?:an?|the|my)\s+)?((?:exercise|stationary|indoor)\s+(?:bike|bicycle|cycle)|(?:cycle\s+)?ergometer)\b/g,
+          '$2 $1',
+        )
+        .replace(
+          /(실내\s*자전거)(?:로|에서|를\s*이용해)\s*((?:\d+(?:\.\d+)?\s*(?:w|와트|rpm|분|시간)(?:으로|로|간)?\s*){1,4})(?:동안\s*)?자전거(?:를)?\s*(?=타)/g,
+          '$1 $2 ',
+        )
         .replace(/\b(?:no wind|without wind|windless)\b/g, 'still air')
         .replace(/바람(?:이)?\s*없(?:이|는)/g, '무풍')
         .replace(/(?<![\d.])1\s*회\s*(?:심)?박출량/g, '일회박출량')

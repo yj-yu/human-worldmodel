@@ -10503,3 +10503,103 @@ def test_home_water_panel_matches_the_committed_minute_and_csv(staged_page):
     assert zone(0, 1) == [378.4, 21.6]
     assert not page.is_visible("#hm-fluid [data-hm=inside-fluid-3]")
     assert not errors
+
+
+def test_home_one_breath_freezes_the_selected_minute_and_restores_the_lung_layer(
+    staged_page,
+):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    errors = []
+    page.on("pageerror", errors.append)
+    page.set_viewport_size({"width": 320, "height": 620})
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+
+    def press(k):
+        page.locator(f'#hm-root [data-hm="{k}"]:visible').first.click()
+
+    def lung(at):
+        page.wait_for_selector(
+            f'#hm-organs[data-at="{at}"][data-mode="5"] #hm-breath[data-locked=true]'
+        )
+        page.wait_for_selector("#hm-breath-model canvas")
+
+    def value(k):
+        return float(page.inner_text(f'#hm-organ-values [data-value="{k}"] b'))
+
+    def phase(n):
+        page.locator("#hm-breath-phase").evaluate(
+            "(e,n)=>{e.value=n;e.dispatchEvent(new Event('input',{bubbles:true}))}",
+            str(n),
+        )
+        page.wait_for_selector(f'#hm-breath[data-phase="{n / 1000:.5f}"]')
+        return float(page.get_attribute("#hm-breath", "data-volume"))
+
+    def seek():
+        page.locator("#hm-seek").evaluate(
+            "(e)=>{e.value=300;e.dispatchEvent(new Event('input',{bubbles:true}))}"
+        )
+        page.wait_for_selector('#hm-root[data-paused=true][data-shown="5"]')
+
+    press("inside")
+    press("inside-5")
+    lung(0)
+    assert phase(0) == 0
+    assert phase(410) == pytest.approx(value("tidal"), abs=0.51)
+    rest = value("breaths")
+    page.keyboard.press("Escape")
+    page.fill("#hm-input", "Cycle on a stationary bike at 100 W for 10 minutes")
+    page.press("#hm-input", "Enter")
+    page.check("#hm-manual")
+    press("run")
+    page.wait_for_selector("#hm-root[data-stage=action][data-paused=true]")
+    assert "undefined" not in page.inner_text("#hm-going")
+    assert page.get_attribute("#hm-seek", "max") == "600"
+    seek()
+    press("inside")
+    lung(5)
+    assert value("breaths") > rest
+    press("inside-airways")
+    assert page.get_attribute("[data-hm=inside-airways]", "aria-pressed") == "true"
+    page.press("#hm-breath-model", "ArrowLeft")
+    page.press("#hm-breath-model", "+")
+    assert page.locator("#hm-organs").evaluate("x=>x.clientWidth>=x.scrollWidth")
+    peak = phase(410)
+    assert peak == pytest.approx(value("tidal"), abs=0.51)
+    assert phase(0) == 0
+    press("inside-cycle")
+    page.wait_for_selector('#hm-breath[data-phase="1.00000"][data-playing=false]')
+    assert float(page.get_attribute("#hm-breath", "data-volume")) == 0
+    assert page.get_attribute("#hm-root", "data-shown") == "5"
+    assert page.get_attribute("#hm-root", "data-minute") == "0"
+    press("inside-2")
+    assert not page.is_visible("#hm-breath-model")
+    press("inside-5")
+    lung(5)
+    page.press("#hm-seek", "End")
+    press("freeze")
+    page.wait_for_selector(
+        '#hm-root[data-actions="1"][data-minute="10"][data-busy=false]'
+    )
+    page.keyboard.press("Escape")
+    press("journal")
+    with page.expect_download() as dl:
+        press("save")
+    rows = list(
+        csv.DictReader(io.StringIO(dl.value.path().read_text(encoding="utf-8-sig")))
+    )
+    assert len(rows) == 11
+    assert float(rows[5]["tidal_mL"]) == pytest.approx(peak, abs=0.0001)
+    press("replay-0")
+    page.wait_for_selector("#hm-root[data-stage=review]")
+    seek()
+    press("inside")
+    lung(5)
+    assert phase(410) == peak
+    press("stop")
+    assert not errors

@@ -49515,7 +49515,7 @@ html[lang='ko'] .inspect-actions button {
 }
 #hm-organs .hm-organ-tabs {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   padding: 2px;
   border-radius: 11px;
   background: #0003;
@@ -49858,6 +49858,87 @@ html[lang='ko'] .inspect-actions button {
   #hm-root #hm-organs .hm-organ-tabs button {
     font-size: 11px;
     padding-inline: 1px;
+  }
+}
+/* A separate time axis for a single breath. */
+#hm-breath-model canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#hm-root #hm-organs .hm-organ-tabs button {
+  font-size: 11.5px;
+  padding-inline: 1px;
+}
+#hm-breath {
+  border-top: 1px solid #ebfffd20;
+  margin-top: 8px;
+  padding-top: 7px;
+}
+#hm-breath > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  font-size: 11px;
+}
+#hm-breath-label {
+  font-size: 12px;
+  color: var(--oi);
+  font-weight: 630;
+}
+#hm-breath-seconds {
+  color: var(--hm-quiet);
+  white-space: nowrap;
+}
+#hm-root #hm-breath input {
+  accent-color: var(--oi);
+  width: 100%;
+  height: 22px;
+  margin: 2px 0 4px;
+  padding: 0;
+  cursor: pointer;
+}
+#hm-root #hm-breath button {
+  background-color: #bfdbed14;
+  flex: 1 1 auto;
+}
+#hm-root #hm-breath [data-hm='inside-cycle'] {
+  color: #a2ebd5;
+  background-color: #87ffc71a;
+}
+#hm-root #hm-breath [aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--oi);
+}
+#hm-breath-guide {
+  display: block;
+  font-size: 11px;
+  margin-top: 6px;
+  color: var(--hm-quiet);
+  line-height: 1.4;
+}
+#hm-organs[data-mode='5'] #hm-organ-stage {
+  height: clamp(158px, 25svh, 260px);
+}
+@media (max-width: 740px), (max-height: 720px) {
+  #hm-organs[data-mode='5'] #hm-organ-stage {
+    height: 100%;
+    max-height: 244px;
+  }
+  #hm-root #hm-breath button {
+    min-height: 29px;
+    font-size: 11px;
+    padding-inline: 4px;
+  }
+  #hm-root #hm-organs .hm-organ-tabs button {
+    font-size: 11px;
+  }
+  #hm-breath-label {
+    font-size: 11px;
+  }
+  #hm-breath-guide {
+    font-size: 10px;
   }
 }
 /* End hmInCSS */

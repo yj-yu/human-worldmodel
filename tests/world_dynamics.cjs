@@ -679,6 +679,12 @@ matches(
 );
 matches('cycle ergometer 80 W for 20 minutes', [{ ...erg, amount: 80 }], 'oxygen');
 matches('30 min stationary bike', [{ ...erg, duration: 30 }], 'oxygen');
+for (const label of [
+  'Cycle on a stationary bike at 100 W for 10 minutes',
+  'Cycle for 10 minutes on the exercise bike at 100 W',
+  'Biking at 100 watts on an indoor bicycle for 10 min',
+  '실내 자전거로 100W로 10분 동안 자전거 타기',
+]) matches(label, [{ ...erg, duration: 10 }], 'oxygen');
 matches(
   'cycle 120W 10 min, then cycle 160W 8 min',
   [e('ergometer', 0, { amount: 120, duration: 10 }), e('ergometer', 10, { amount: 160, duration: 8 })],

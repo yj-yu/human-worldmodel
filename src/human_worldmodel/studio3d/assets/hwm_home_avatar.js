@@ -346,15 +346,20 @@
       -k,
     );
   }
-  function eye(m, k, asleep) {
+  function eye(m, k, close) {
+    const asleep = close === 1;
     const T = S.HomeMesh.Mat;
     const shape = (u) => Math.pow(Math.max(0.0006, Math.sin(u * tau * 0.5)), 0.75);
     const lid = (u, v) => {
       const arch = shape(u);
-      const y = -7.6 + u * 2.6 + arch * (asleep ? -1.55 : v * 9.6 - 4.2);
-      return [16.5 + 29.25 * u, y, 1.15 + arch * (3.55 + 2.22 * v * (1 - v) * 4)];
+      const y = -7.6 + u * 2.6 + arch * ((1 - close) * (v * 9.6 - 4.2) - close * 1.55);
+      return [16.5 + 29.25 * u, y, 1.15 + arch * (3.55 + 2.22 * v * (1 - v) * 4 * (1 - close))];
     };
-    if (!asleep) ribbon(m, k, 18, 6, 0xffeee0, lid, T.iris);
+    if (!asleep) {
+      ribbon(m, k, 18, 6, 0xffeee0, lid, T.iris);
+      // A lid masks the iris. Keep its texture at the original scale.
+      if (close) m.patches.at(-1).eyelid = close;
+    }
     // Curved upper lash line and the roll above it. The eyes close when asleep.
     ribbon(m, k, 22, 3, 0x4a251d, (u, v) => {
       const [x, y, d] = lid(u, 1);
@@ -364,7 +369,7 @@
       const [x, y, d] = lid(u, 1);
       return [
         x,
-        y + 0.56 + v * (2.75 + (asleep ? 7 : 4) * shape(u)),
+        y + 0.56 + v * (2.75 + (4 + 3 * close) * shape(u)),
         d * (1 - v) + 0.7 + 1.5 * shape(u) * Math.sin(v * Math.PI),
       ];
     });
@@ -489,16 +494,277 @@
       true,
     );
   }
-  function head(m, asleep, parted = 0) {
-    stamp(m, 'lips' + parted, (s) => mouth(s, parted));
-    stamp(m, asleep ? 'rest' : 'head', (s) => {
-      face(s);
-      for (const k of [-1, 1]) {
-        eye(s, k, asleep);
-        ear(s, k);
+
+  // Shirt rings at 42 mm intervals, starting inside the ribbed hem.
+  // Each row gives half width, front and back depth in millimetres.
+  // The hem, collar and y coordinates stay fixed during a breath.
+  const rings = [
+    [184, 131, 133],
+    [194, 143, 141],
+    [190, 144, 139],
+    [184, 145, 131],
+    [180, 144, 123],
+    [179, 138, 125],
+    [183, 139, 127],
+    [192, 142, 134],
+    [198, 147, 141],
+    [204, 151, 146],
+    [208, 154, 151],
+    [207, 151, 153],
+    [198, 142, 147],
+    [165, 117, 114],
+    [58, 50, 52],
+  ];
+  const shirts = new Map();
+  function garment(coarse) {
+    const nx = coarse ? 22 : 48,
+      ny = coarse ? 28 : 56;
+    const columns = nx + 1,
+      n = columns * (ny + 1);
+    const base = new Float64Array(n * 3),
+      move = new Float64Array(n * 3);
+    const points = new Float32Array(n * 6);
+    const patches = [{ nx, ny, w: 1, h: 1, m: S.HomeMesh.Mat.knit, color: 0x327272, points }];
+    const bell = (x) => Math.exp(-x * x);
+    for (let j = 0; j <= ny; j++) {
+      const v = j / ny,
+        y = -28 + 588 * v;
+      const [w, front, back] = sample(rings, v);
+      const flex = j === 0 || j === ny ? 0 : Math.sin(v * Math.PI) ** 1.48 * (0.84 + 0.34 * bell((y - 365) / 112));
+      for (let i = 0; i <= nx; i++) {
+        const u = ((i % nx) / nx) * tau,
+          x = Math.sin(u),
+          z = -Math.cos(u);
+        const local = y + 19 * x - 17 * Math.cos(3 * u - 0.5);
+        const fold =
+          19 * bell((local - 56) / 23) -
+          9 * bell((local - 92) / 17) +
+          5 * bell((local - 136) / 28) -
+          3 * bell((local - 169) / 18);
+        const knit =
+          bell((y - 146) / 145) * (3.6 * Math.sin(11 * u + 0.008 * y) + 2 * Math.cos(17 * u - 0.005 * y));
+        const pit = (5 * Math.cos(0.042 * local - 2 * Math.sin(u * 4)) - 4) * x ** 4 * bell((y - 405) / 93);
+        const drape = (fold * (0.22 + 0.46 * x * x) + knit + pit) * Math.min(1, Math.sin(Math.PI * v) * 5);
+        const k = 3 * (j * columns + i);
+        base[k] = x * (w + drape);
+        base[k + 1] = y;
+        base[k + 2] = 0.5 * (back - front) + z * (0.5 * (back + front) + drape);
+        move[k] = flex * x * 0.385;
+        move[k + 2] = flex * (0.64 * z - 0.36);
       }
+    }
+    // Integrate x times the outward normal's x component. The flat end
+    // caps contribute zero. Because only horizontal coordinates change,
+    // enclosed volume is a quadratic in the displacement. Solve it once
+    // per tessellation, then invert for arbitrary expansion in mL.
+    function ml(h) {
+      const x = (i) => base[i] + h * move[i],
+        z = (i) => base[i + 2] + h * move[i + 2];
+      let sum = 0;
+      for (let j = 0; j < ny; j++)
+        for (let i = 0; i < nx; i++) {
+          const a = 3 * (j * columns + i),
+            b = a + 3,
+            c = a + 3 * columns,
+            d = c + 3;
+          sum +=
+            (base[c + 1] - base[a + 1]) *
+            ((x(a) + x(b) + x(c)) * (z(b) - z(a)) + (x(c) + x(b) + x(d)) * (z(d) - z(c)));
+        }
+      return sum / 6000;
+    }
+    const v0 = ml(0),
+      plus = ml(20),
+      minus = ml(-20);
+    const linear = (plus - minus) / 40,
+      quadratic = (plus + minus - 2 * v0) / 800;
+    function height(ventilation) {
+      const v = clamp(ventilation, 0, S.Lung?.LIMIT ?? 3000);
+      return (2 * v) / (linear + Math.sqrt(linear * linear + 4 * quadratic * v));
+    }
+    function pose(m, volume) {
+      const h = height(volume);
+      for (let i = 0; i < base.length; i += 3) {
+        const k = 2 * i;
+        points[k] = (base[i] + h * move[i]) * 0.001;
+        points[k + 1] = base[i + 1] * 0.001;
+        points[k + 2] = (base[i + 2] + h * move[i + 2]) * 0.001;
+      }
+      const stride = columns * 6;
+      for (let j = 0; j <= ny; j++)
+        for (let i = 0; i <= nx; i++) {
+          const k = (j * columns + i) * 6;
+          const l = i ? k - 6 : k + stride - 12,
+            r = i < nx ? k + 6 : k - stride + 12;
+          const lo = j ? k - stride : k,
+            hi = j < ny ? k + stride : k;
+          const dx = points[r] - points[l],
+            dz = points[r + 2] - points[l + 2];
+          const dy = points[hi + 1] - points[lo + 1];
+          const a = dy * dz,
+            b = (points[hi + 2] - points[lo + 2]) * dx - (points[hi] - points[lo]) * dz,
+            c = -dy * dx;
+          const s = 1 / Math.sqrt(a * a + b * b + c * c);
+          points[k + 3] = a * s;
+          points[k + 4] = b * s;
+          points[k + 5] = c * s;
+        }
+      // instance copies the coordinates into the current rigid frame.
+      m.instance(patches, true);
+    }
+    return { height, pose };
+  }
+  function shirt(coarse = false) {
+    if (!shirts.has(coarse)) shirts.set(coarse, garment(coarse));
+    return shirts.get(coarse);
+  }
+  function head(m, asleep, parted = 0, close = 0) {
+    stamp(m, 'lips' + parted, (s) => mouth(s, parted));
+    stamp(m, 'head', (s) => {
+      face(s);
+      for (const k of [-1, 1]) ear(s, k);
       scalp(s);
     });
+    const shutter = asleep ? 12 : Math.round(12 * clamp(close));
+    stamp(m, 'eyes' + shutter, (s) => {
+      for (const k of [-1, 1]) eye(s, k, shutter / 12);
+    });
   }
-  S.HomeAvatar = Object.freeze({ hand, handle, head });
+
+  // Wrap a single sleeve around the two rigid links. The convex side of
+  // the elbow rolls around the joint. The inner edge meets at the crease.
+  // Compress the inside seam at tight angles instead of extending it
+  // all the way to the shoulder or the wrist.
+  const sleeveProfiles = new Map();
+  function sleeveProfile(coarse) {
+    const nx = coarse ? 12 : 24,
+      arc = coarse ? 3 : 6;
+    // Segment (upper, round, lower), fraction of length, radius, gathering.
+    const rows = [
+      [0, -0.299, 1, 0],
+      [0, -0.27, 37, 0],
+      [0, -0.199, 62, 0],
+      [0, -0.12, 77, 0.4],
+      [0, 0, 82, 0.8],
+      [0, 0.13, 80, 1],
+      [0, 0.28, 76, 1],
+      [0, 0.45, 72, 0.84],
+      [0, 0.6, 72, 0.9],
+      [0, 0.69, 69, 1],
+      [0, 0.762, 66, 1],
+      [0, 0.82, 69, 1],
+      [0, 0.868, 63, 1],
+      [0, 0.93, 65, 0.85],
+      ...Array.from({ length: arc + 1 }, (_, i) => [1, i / arc, 64, 0.55]),
+      [2, 0.085, 62, 0.7],
+      [2, 0.152, 66, 0.95],
+      [2, 0.204, 62, 1],
+      [2, 0.27, 65, 1],
+      [2, 0.36, 64, 1],
+      [2, 0.49, 62, 0.9],
+      [2, 0.582, 60, 1],
+      [2, 0.665, 57, 1],
+      [2, 0.711, 59, 0.87],
+      [2, 0.769, 55, 0.32],
+      [2, 0.796, 52, 0],
+      [2, 0.816, 51, 0],
+    ].filter(
+      ([kind, u]) =>
+        !coarse ||
+        kind === 1 ||
+        [0, -0.299, -0.199, 0.28, 0.6, 0.762, 0.868, 0.152, 0.36, 0.582, 0.711, 0.816].includes(u),
+    );
+    const columns = nx + 1,
+      ny = rows.length - 1;
+    const points = new Float32Array(columns * (ny + 1) * 6);
+    const patch = [{ nx, ny, w: 1, h: 1, m: S.HomeMesh.Mat.sleeve, color: 0x327272, points }];
+    const around = Array.from({ length: columns }, (_, i) => {
+      const t = (tau * (i % nx)) / nx;
+      return [Math.cos(t), Math.sin(t), Math.sin(3 * t - 0.7), Math.cos(t + 0.42), Math.cos(5 * t + 1.41)];
+    });
+    return { rows, nx, ny, columns, points, patch, around };
+  }
+  function sleeve(m, shoulder, elbow, wrist, coarse) {
+    if (!sleeveProfiles.has(coarse)) sleeveProfiles.set(coarse, sleeveProfile(coarse));
+    const { rows, nx, ny, columns, points, patch, around } = sleeveProfiles.get(coarse);
+    const { unit, sub, cross, add, scale } = S.HomeMesh;
+    const a = unit(sub(elbow, shoulder)),
+      b = unit(sub(wrist, elbow));
+    let axis = cross(a, b);
+    if (Math.hypot(...axis) < 1e-6) axis = cross(a, Math.abs(a[0]) < 0.9 ? [1, 0, 0] : [0, 0, 1]);
+    const n = unit(axis),
+      out = cross(a, n),
+      aft = cross(b, n);
+    const theta = Math.acos(clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1));
+    const side = unit(add(out, aft));
+    const bend = 1 / Math.max(0.43, Math.cos(theta * 0.5));
+    const crease = scale(side, 0.064 * bend);
+    for (let j = 0; j <= ny; j++) {
+      const [kind, f, r, shake] = rows[j];
+      const corner = kind === 1,
+        upper = kind === 0;
+      const turn = corner ? theta * f : 0;
+      const radial = corner ? add(scale(out, Math.cos(turn)), scale(a, Math.sin(turn))) : upper ? out : aft;
+      const center = corner
+        ? elbow
+        : upper
+          ? add(shoulder, scale(sub(elbow, shoulder), f))
+          : add(elbow, scale(sub(wrist, elbow), f));
+      const gather = Math.sin(f * (upper ? 14 : 19) + 0.57) * 0.0022;
+      const join = corner ? 1 : upper ? clamp(f) ** 1.3 : clamp(1 - f / 0.816) ** 1.24;
+      const along = upper ? a : b;
+      for (let i = 0; i <= nx; i++) {
+        const [x, y, tuck, width, fold] = around[i];
+        const k = 6 * (j * columns + i);
+        const inside = x < 0 ? join : 0;
+        const radius = 0.001 * r + shake * (0.0024 * tuck + gather * width + 0.0018 * fold);
+        const slack = corner ? 0 : shake * (0.005 * width + 0.0025 * tuck) * (1 - inside);
+        // The final circular cross sections meet the cuff without folds.
+        for (let p = 0; p < 3; p++) {
+          points[k + p] =
+            center[p] +
+            slack * along[p] +
+            y * radius * n[p] +
+            x * ((1 - inside) * radius * radial[p] + inside * crease[p]);
+          points[k + p + 3] = y * n[p] + x * ((1 - inside) * radial[p] + inside * side[p]);
+        }
+      }
+    }
+    const stride = 6 * columns;
+    for (let j = 0; j <= ny; j++)
+      for (let i = 0; i <= nx; i++) {
+        const k = 6 * (j * columns + i),
+          l = i ? k - 6 : k + stride - 12,
+          r = i < nx ? k + 6 : k - stride + 12;
+        const lo = j ? k - stride : k,
+          hi = j < ny ? k + stride : k;
+        const u = points[r] - points[l],
+          v = points[r + 1] - points[l + 1],
+          w = points[r + 2] - points[l + 2];
+        const x = points[hi] - points[lo],
+          y = points[hi + 1] - points[lo + 1],
+          z = points[hi + 2] - points[lo + 2];
+        let p = v * z - w * y,
+          q = w * x - u * z,
+          s = u * y - v * x;
+        const norm = Math.sqrt(p * p + q * q + s * s);
+        const dot = p * points[k + 3] + q * points[k + 4] + s * points[k + 5];
+        if (norm < 1e-8 || Math.abs(dot) < norm * 0.18) {
+          p = points[k + 3];
+          q = points[k + 4];
+          s = points[k + 5];
+        } else {
+          const mul = (dot < 0 ? -1 : 1) / norm;
+          p = p * mul + 0.28 * points[k + 3];
+          q = q * mul + 0.28 * points[k + 4];
+          s = s * mul + 0.28 * points[k + 5];
+        }
+        const scale = 1 / Math.sqrt(p * p + q * q + s * s);
+        points[k + 3] = p * scale;
+        points[k + 4] = q * scale;
+        points[k + 5] = s * scale;
+      }
+    m.instance(patch, true);
+  }
+  S.HomeAvatar = Object.freeze({ hand, handle, head, shirt, sleeve });
 })(globalThis);

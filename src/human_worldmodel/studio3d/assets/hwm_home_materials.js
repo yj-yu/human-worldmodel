@@ -383,9 +383,42 @@ void main(){
  vec2 grid=uv*(P.x<0.?vec2(4.0,7.):vec2(2.5,2.5));
  albedo*=.945+.055*hash(floor(grid))-.27*border(grid,vec2(.006));
  spec=.132;
- }else if(m==3||m==13){
+ }else if(m==3||m==13||m==28||m==29){
  float fuzz=.04*(1.-abs(dot(n,v)));
  albedo=albedo*(.794+.253*tex+.138*broad)+fuzz;
+ if(m==29){
+    float crease=abs(chart.x-.5);
+    float edge=fwidth(crease);
+    // Topstitch at the turn of the underarm.
+    albedo*=1.-.24*(1.-smoothstep(.002,.008+edge,abs(crease-.021)))*min(1.,.01/max(edge,.001));
+    albedo*=.953+.083*noiseAt(chart*vec2(137.,188.));
+ }
+ if(m==28){
+ // Two lines of topstitching on each side of the neckline. The shirt
+ // coordinates move with the fabric and the knit is filtered at distance.
+ vec2 mm=vec2((chart.x-.5)*1240.,chart.y*588.-28.);
+ float seam=abs(556.-abs(mm.x)*.67-mm.y);
+ float px=max(.27,fwidth(seam));
+ float line=1.-smoothstep(1.2,2.65+px,abs(seam-2.8));
+ float yoke=smoothstep(329.,387.,mm.y);
+ float yarn=noiseAt(chart*vec2(221.,173.));
+ albedo*=.939+.112*yarn;
+ albedo*=1.-.22*yoke*line*min(1.,2.4/px);
+ albedo+=.078*yoke*line*step(.64,fract(mm.x*.26))*min(1.,1./px);
+ // Embroidered pulse motif on the back.
+ if(abs(mm.x)<45.&&abs(mm.y-447.)<23.){
+   vec2 p=mm-vec2(0.,447.);
+   vec2 a=vec2(-37.,0.);
+   vec2 stitches[6]=vec2[6](vec2(-16.,0.),vec2(-9.,13.),vec2(2.,-16.),vec2(11.,7.),vec2(16.,0.),vec2(36.,0.));
+   float gap=96.;
+   for(int k=0;k<6;k++){
+      vec2 b=stitches[k],d=b-a;
+      gap=min(gap,length(p-a-d*sat(dot(p-a,d)/dot(d,d))));
+      a=b;
+   }
+   albedo=mix(albedo,vec3(.6,.82,.715),1.-smoothstep(1.3,2.55+min(px,2.),gap));
+ }
+ }
  if(m==13){
  vec2 q=abs(uv+vec2(.012,1.814))/vec2(1.09,1.44);
  float b=max(q.x,q.y);
@@ -544,6 +577,58 @@ void main(){
 #else
  if(m==25)lin+=.11*(day+lamp)*(.15+.85*abs(n.x));
  if(m==26||m==27)lin+=vec3(.202,.274,.3)*(day+lamp);
+#endif
+#ifndef QUICK
+ // Restore directional contrast in the soft field for the moving
+ // figure. Aim at the appropriate aperture and local luminaire.
+ // The baked field still determines visibility, colour and strength.
+ if(layer==4 && (m==3 || (m>=20&&m<=24)||m==28 || m==29)){
+   bool skin=m==20 || m==21 || m==24;
+   bool textile=m==3 || m==28 || m==29;
+   bool east=P.x>1.9;
+   bool bath=east&&P.z>.81;
+   bool sink=P.x< -3.12&&P.z>-.6&&P.z<1.6;
+   vec3 aperture=east?(bath?vec3(1.8,1.8,1.8):vec3(3.53,2.17,-3.791)):
+                 sink?vec3(-4.84,1.83,.51):vec3(-1.48,2.31,-3.791);
+   vec3 spot=east?(bath?vec3(4.18,2.67,2.34):vec3(3.,2.67,.09)):
+             P.x< -1.37?(P.z<-.37?vec3(-2.51,1.64,-1.36):vec3(-3.74,2.67,1.15)):
+             P.z>0.?vec3(-.46,2.67,1.45):vec3(.02,2.67,-1.28);
+   vec3 source=normalize(aperture-P),fixture=normalize(spot-P);
+   float front=dot(n,source),top=dot(n,fixture);
+   float tint=clamp(.52*front+.48,0.,1.);
+   float rim=pow(1.-sat(dot(n,v)),2.75);
+   // A broad key and warm fill wrap around the face and knuckles.
+   float fill=skin?.32:.15;
+   float key=sat((front+fill)/(1.+fill));
+   float back=sat((top+fill)/(1.+fill));
+   float direct=1.35*l.r*uLight.x;
+   float local=1.88*l.b*uLight.z;
+   float sky=direct/(.0001+direct+local);
+   float contrast=mix(.61+.64*back,.51+.93*key,sky);
+   lin*=contrast;
+   if(textile){
+     // Soft cloth sheen on fibres nearly parallel to the eye.
+     float edge=.1+1.77*rim;
+     lin+=edge*(.006+.038*key)*day*l.r+edge*(.008+.036*back)*lamp*l.b;
+   }else{
+     vec3 halfDay=normalize(v+source);
+     vec3 halfLamp=normalize(v+fixture);
+     float glint=pow(max(0.,dot(halfDay,n)),m==22?19.:38.);
+     float bulb=pow(max(0.,dot(halfLamp,n)),25.);
+     vec3 reflected=day*glint*l.r+lamp*bulb*l.b;
+     if(skin){
+        float thin=1.-abs(front);
+        lin+=vec3(1.,.41,.25)*thin*(.033+.067*rim)*(l.r*day+l.b*lamp);
+        lin+=reflected*vec3(.115,.098,.084);
+     }else if(m==22){
+        float fibre=.77+.23*noiseAt(chart*vec2(256.,16.));
+        lin+=fibre*(reflected*vec3(.071,.052,.038)+
+              rim*(.041+.117*tint)*(day*l.r+lamp*l.b));
+     }else{
+        lin+=reflected*.17;
+     }
+   }
+ }
 #endif
  if(uUse.w>0.)lin+=vec3(.3,.147,.046)*uUse.w*exp(-3.82*dot(P-uUse.xyz,P-uUse.xyz));
  // Shoulder on sunlit whites, gentle toe in the darkest creases.

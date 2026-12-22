@@ -614,6 +614,7 @@ void main(){
     }
     return {
       draw,
+      part: (id) => source.parts[id],
       calibration: (mode) => geometry(true).setup(mode),
       canRefine: () => !cpu && !!source?.refine,
       async refine() {

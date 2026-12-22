@@ -21,7 +21,7 @@
       bed: { p: [3.51, -1.6], height: 1.386, yaw: pi, pitch: -0.22 },
       desk: { p: [4.15, -0.32], height: 1.22, yaw: pi / 2, pitch: -0.174 },
       sofa: { p: [1.125, -1.726], height: 1.148, yaw: -pi / 2, pitch: -0.298 },
-      bike: { p: [0.421, 3.084], height: 1.695, yaw: 0, pitch: -0.752 },
+      bike: { p: [0.421, 2.925], height: 1.711, yaw: 0, pitch: -0.824 },
     }[id];
   }
   // The foot and crank share a contact point. Cadence drives the short
@@ -157,6 +157,7 @@
     height = 1.54,
     yaw,
     coarse = false,
+    motion = null,
     occlusion = null,
     shades = null,
   }) {
@@ -229,30 +230,7 @@
     }
     function sweatshirt() {
       // A wider ribbed hem covers the trouser waist through hip rotation.
-      lathe(
-        0,
-        0,
-        0,
-        [
-          [0, -0.054],
-          [0.184, -0.054],
-          [0.187, -0.018],
-          [0.193, 0.012],
-          [0.192, 0.06],
-          [0.178, 0.159],
-          [0.182, 0.228],
-          [0.199, 0.337],
-          [0.208, 0.425],
-          [0.201, 0.477],
-          [0.174, 0.515],
-          [0.093, 0.555],
-          [0.03, 0.551],
-        ],
-        shirt,
-        T.linen,
-        28,
-        0.739,
-      );
+      S.HomeAvatar.shirt(coarse).pose(m, motion?.volume ?? 0);
       lathe(
         0,
         0,
@@ -270,20 +248,6 @@
       );
       for (const h of [-0.05, -0.034, -0.018])
         arc(0, h, 0, 0.189, 0.141, 0.0018, 0x326964, T.linen, 0, 2 * pi, 24);
-      // Small embroidered mark belongs to the moving torso.
-      const points = [
-        [-0.037, 0.447],
-        [-0.016, 0.447],
-        [-0.009, 0.46],
-        [0.002, 0.431],
-        [0.011, 0.454],
-        [0.016, 0.447],
-        [0.036, 0.447],
-      ];
-      for (let i = 1; i < points.length; i++) {
-        const xy = ([x, y]) => [x, y, 0.154 - 1.8 * x * x];
-        rod(xy(points[i - 1]), xy(points[i]), 0.0026, 0x9ad1b6, T.linen, 7);
-      }
       post(0, 0.488, 0, 0.056, 0.145, skin, T.skin, 20);
       arc(0, 0.546, 0, 0.089, 0.073, 0.014, trim, T.linen, 0, 2 * pi, 22);
       arc(0, 0.556, 0, 0.088, 0.073, 0.003, 0x417b70, T.linen, 0, 2 * pi, 22);
@@ -293,13 +257,15 @@
         ? Math.min(1, Math.max(0, Math.round((reach - 0.794) * 6))) * (dish.drink ? 0.31 : 1)
         : 0;
       capsule(1, [0, -0.057, -0.019], [0, 0.047, 0.013], 0.069, 0.093);
-      S.HomeAvatar.head(m, kind === 'asleep', parted);
+      S.HomeAvatar.head(m, kind === 'asleep', parted, motion?.lid);
     }
     function lyingDown() {
       // The mattress, pillows and folded cover are fixed in HomeRoom.
       // Build the clothed shoulders and face above the left pillow, then
       // displace a single cloth surface over the torso, knees and feet.
-      const rise = 0.0045 * Math.sin(2 * pi * t);
+      const rise = motion
+        ? S.HomeAvatar.shirt(coarse).height(motion.volume) * 0.00076
+        : 0.0045 * Math.sin(2 * pi * t);
       const x = 3.075;
       if (plan)
         group(
@@ -418,23 +384,25 @@
                 ? 0.617
                 : 0.596
             : 0.932 + 0.018 * active * Math.cos(phase * 2);
-        const lean = dish?.filling ? leanAtTap(dish) : wash ? wash.lean : cycling ? 0.324 : sits ? 0.081 : 0.035;
+        const lean = dish?.filling ? leanAtTap(dish) : wash ? wash.lean : cycling ? 0.378 : sits ? 0.081 : 0.035;
         const carry = dish ? mealPose(dish, lean) : null;
         if (board) S.HomeTray.carry(m, tray, board, false, shades);
-        ball(0, hips, 0, 0.161, 0.102, 0.123, denim, T.linen, 20);
-        group(
-          0,
-          hips,
-          0,
-          0,
-          () => {
-            capsule(0, [0, 0.034, 0], [0, 0.423, 0], 0.148, 0.166);
-            sweatshirt();
-            group(0, 0.684, -0.022, 0, head, 0, wash ? -0.326 : (carry?.pitch ?? -lean * 0.54));
-          },
-          0,
-          -lean,
-        );
+        if (plan) {
+          ball(0, hips, 0, 0.161, 0.102, 0.123, denim, T.linen, 20);
+          group(
+            0,
+            hips,
+            0,
+            0,
+            () => {
+              capsule(0, [0, 0.034, 0], [0, 0.423, 0], 0.148, 0.166);
+              sweatshirt();
+              group(0, 0.684, -0.022, 0, head, 0, wash ? -0.326 : (carry?.pitch ?? -lean * 0.54));
+            },
+            0,
+            -lean,
+          );
+        }
         for (const side of [-1, 1]) {
           const swing = active * side * Math.sin(phase);
           const dx = 0.088 * side,
@@ -467,7 +435,7 @@
           const wrist = [arm, sy - 0.506, sz - 0.072 + 0.239 * swing];
           if (cycling) {
             wrist.splice(0, 3, ...S.HomeAvatar.handle(side));
-            elbow[2] = -0.32;
+            bendElbow(shoulder, elbow, wrist, side, 0.79);
           } else if (board) {
             wrist.splice(0, 3, ...board.wrist(side));
             bendElbow(shoulder, elbow, wrist, side);
@@ -486,6 +454,13 @@
           } else if (sits) {
             wrist.splice(0, 3, 0.125 * side, hips + 0.073, -0.23);
             bendElbow(shoulder, elbow, wrist, side);
+          } else {
+            // Swing about each joint with invariant segment lengths.
+            const a = 0.15 + 0.442 * swing,
+              b = -0.449 + 0.493 * swing;
+            const plane = Math.sqrt(0.28 ** 2 - (arm - shoulder[0]) ** 2);
+            elbow.splice(0, 3, arm, sy - plane * Math.cos(a), sz + plane * Math.sin(a));
+            wrist.splice(0, 3, arm, elbow[1] - 0.261 * Math.cos(b), elbow[2] + 0.261 * Math.sin(b));
           }
           capsule(6 + slot, shoulder, elbow, 0.077, 0.064);
           capsule(8 + slot, elbow, wrist, 0.063, 0.04);
@@ -507,10 +482,8 @@
               : [wrist[0] - 0.007 * side, wrist[1] - 0.144, wrist[2] - 0.018 + 0.034 * swing];
             capsule(4 + slot, wrist, tip, 0.032, 0.022);
           }
-          ball(...shoulder, 0.084, 0.083, 0.078, shirt, T.linen, 10);
-          limbs(shoulder, elbow, 0.075, 0.062, shirt);
+          S.HomeAvatar.sleeve(m, shoulder, elbow, wrist, coarse);
           const sleeve = along(elbow, wrist, 0.81);
-          rod(elbow, sleeve, 0.064, shirt, T.linen, 16, 0.052, false);
           cuff(elbow, wrist, 0.778, 0.806, 0.055, 0.052, shirt);
           cuff(elbow, wrist, 0.798, 0.985, 0.052, 0.043, trim);
           rod(along(elbow, wrist, 0.965), wrist, 0.043, trim, T.linen, 16, 0.036);
@@ -539,12 +512,12 @@
       const narrow = spoon || ['gimbap', 'egg', 'potato', 'banana', 'bread'].includes(dish.id);
       const inset = narrow ? 0.014 : dish.drink ? -0.012 : 0;
       const segment = (a, b, r, q) => {
-        rod(a, b, r, skin, 0, 12, q, false);
-        ball(...b, q, q, q, skin, 0, 12);
+        rod(a, b, r, skin, T.skin, 12, q, false);
+        ball(...b, q, q, q, skin, T.skin, 12);
       };
       const base = [x + 0.027, -0.012, 0.016];
       const wrist = [x + 0.063, -0.043, 0.046];
-      ball(...base, 0.034, 0.041, 0.021, skin, 0, 18);
+      ball(...base, 0.034, 0.041, 0.021, skin, T.skin, 18);
       segment(base, wrist, 0.029, 0.032);
       for (let j = 0; j < 4; j++) {
         const y = 0.018 - 0.016 * j,
@@ -569,7 +542,7 @@
         thumb[2] + 0.007,
         -0.19,
         () => {
-          ball(0, 0, 0, 0.007, 0.0032, 0.0058, 0xd89978, 0, 12);
+          ball(0, 0, 0, 0.007, 0.0032, 0.0058, 0xd89978, T.nail, 12);
         },
         -0.24,
         0.83,
@@ -617,20 +590,7 @@
       if (plan) figure();
       else if (board) group(p[0], 0, p[1], -yaw, () => S.HomeTray.carry(m, tray, board, true));
       else if (dish) hold();
-      else if (kind === 'ergometer' && t > 0.15 && t < 0.85) {
-        for (const k of [-1, 1]) {
-          const [x, y, z] = pedal(action, k);
-          const knee = [0.421 + k * 0.15, 0.948 + 0.82 * (y - 0.376), 2.83];
-          limbs([x, 1.101, 3.21], knee, 0.091, 0.078, denim);
-          limbs(knee, [x, y + 0.121, z + 0.034], 0.072, 0.052, denim);
-          ball(x, y + 0.08, z, 0.067, 0.057, 0.14, shoe, T.linen, 12);
-          const wrist = S.HomeMesh.add(S.HomeAvatar.handle(k), [0.421, 0, 3.208]);
-          const arm = [0.421 + k * 0.31, 1.286, 3.126];
-          rod(arm, wrist, 0.065, shirt, T.linen, 16, 0.043);
-          rod(along(arm, wrist, 0.88), wrist, 0.051, trim, T.linen, 16, 0.038);
-          S.HomeAvatar.hand(m, wrist, k, 'bar');
-        }
-      }
+      else if (kind === 'ergometer' && (action.hold || (t > 0.15 && t < 0.85))) figure();
     });
     return m.patches;
   }

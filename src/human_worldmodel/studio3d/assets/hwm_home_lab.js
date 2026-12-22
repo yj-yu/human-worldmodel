@@ -67,7 +67,7 @@
       content = $('content'),
       abort = new AbortController(),
       { signal } = abort;
-    const inside = S.HomeInside.create(scope, l, signal);
+    const inside = S.HomeInside.create(scope, l, signal, () => scene?.redraw());
     const sound = S.HomeSound.create(signal, () =>
       report(t('이 기기에서는 소리를 재생할 수 없습니다.', 'This device could not play sound.')),
     );
@@ -195,6 +195,7 @@
     let chain = null;
     const flow = S.HomeClock.create(scope, signal, {
       t,
+      rest: (ready, seconds) => scene?.rest(ready, seconds),
       available: () =>
         !!scene &&
         !open &&
@@ -358,6 +359,7 @@
         kind = action?.kind || 'rest';
       const review = finish === null;
       const config = {
+        at,
         hold,
         id,
         kind,
@@ -379,7 +381,10 @@
       close();
       report('');
       animating = true;
-      const caption = kind === 'ergometer' ? action.amount + ' W · ' + action.rpm + ' rpm' : name;
+      const caption =
+        kind === 'ergometer'
+          ? action.amount + ' W' + (action.rpm == null ? '' : ' · ' + action.rpm + ' rpm')
+          : name;
       status(location + ' · ' + caption, review ? 'review' : 'action');
       const slider = $('seek');
       slider.max = String(dt * 60);
@@ -1148,6 +1153,7 @@
           if ($('air-panel')) $('air-panel').open = true;
         },
         inside: () => inside.command('inside'),
+        breathe: inside.pose,
         flow: runClock,
         busy: busyNow,
         halt,

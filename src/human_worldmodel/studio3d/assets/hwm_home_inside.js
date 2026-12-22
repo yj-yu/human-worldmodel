@@ -9,6 +9,7 @@
     ['순환', 'Blood'],
     ['요로', 'Urinary'],
     ['수분', 'Water'],
+    ['호흡', 'Lungs'],
   ];
   const focus = ['glucose', 'stomach', 'glucose', 'bladder'];
   function follow(day) {
@@ -45,6 +46,7 @@
         ? ledger.renal.samples.find((s) => s.at === row.at)
         : null;
     if (mode === 4) return S.HomeFluid.atTime(ledger, current, zone ?? (sample ? 3 : 0), sample);
+    if (mode === 5) return { at: current, measures: S.HomeBreath.measures(day.run.data, current) };
     const at = sample && side !== 'now' ? sample.at : current;
     const before = !!sample && side === 'before';
     const { mass, renal } = ledger;
@@ -97,6 +99,7 @@
       <div id="hm-organ-stage" class="pf-space">
         <div id="hm-organ-model" class="pf-geometry" tabindex="0" role="img" aria-label="${pose}" title="${pose}"></div>
         <canvas class="pf-glass" aria-hidden="true"></canvas>
+        <div id="hm-breath-model" class="pf-geometry" tabindex="0" role="img" aria-label="${pose}" title="${pose}" hidden></div>
         <span id="hm-organ-pick"></span>
         ${btn('inside-reset', t('가운데로', 'Reset view'), icon('reset', 14))}
       </div>
@@ -106,6 +109,7 @@
         <div id="hm-organ-values"></div>
         <div id="hm-organ-note"></div>
         <div id="hm-fluid-note" hidden></div>
+        ${S.HomeBreath.controls(t, btn)}
         <div id="hm-organ-cooling" hidden></div>
         <div id="hm-sample" hidden>
           <span id="hm-sample-text"></span>
@@ -116,7 +120,7 @@
     </div>
     </aside>`;
   }
-  function create(scope, l, signal) {
+  function create(scope, l, signal, redraw) {
     const { t } = l,
       $ = (id) => scope.querySelector('#hm-' + id);
     const box = $('organs'),
@@ -124,6 +128,7 @@
     const press = (key, active) =>
       scope.querySelector('[data-hm="inside-' + key + '"]').setAttribute('aria-pressed', String(active));
     const guide = t('돌려 보기', 'Rotate');
+    const breath = S.HomeBreath.create(scope, t, signal, redraw);
     let source = null,
       ledger = null,
       day = null,
@@ -146,19 +151,22 @@
       const before = t('배뇨 직전', 'Before void'),
         after = t('배뇨 직후', 'After void');
       const liquid = row.fluid ? S.HomeFluid.readings(row, t) : null;
-      const title = liquid
-        ? liquid.summary
-        : mode === 1
-          ? t('소화 가능 탄수화물', 'Available carbs') + ' · ' + consumed.toFixed(1) + ' g'
-          : mode === 2
-            ? t('혈액 순환', 'Circulation')
-            : mode === 3
-              ? side === 'before'
-                ? before
-                : side === 'after'
-                  ? after
-                  : t('방광 속 소변', 'In the bladder')
-              : t('장기와 혈관', 'Organs and vessels');
+      const title =
+        mode === 5
+          ? t('호흡 모형', 'Simulated breathing')
+          : liquid
+            ? liquid.summary
+            : mode === 1
+              ? t('소화 가능 탄수화물', 'Available carbs') + ' · ' + consumed.toFixed(1) + ' g'
+              : mode === 2
+                ? t('혈액 순환', 'Circulation')
+                : mode === 3
+                  ? side === 'before'
+                    ? before
+                    : side === 'after'
+                      ? after
+                      : t('방광 속 소변', 'In the bladder')
+                  : t('장기와 혈관', 'Organs and vessels');
       $('organ-title').textContent = title;
       $('organ-clock').textContent = instant;
       $('organ-values').innerHTML = measures
@@ -193,20 +201,24 @@
           .filter(Boolean)
           .join(' · ');
       } else delete box.dataset.fluid;
-      $('organ-note').textContent = liquid
-        ? liquid.note
-        : mode === 3
-          ? (clipped ? t('그림 크기만 ', 'Shell only ') + (volume < 40 ? 40 : 550) + ' mL · ' : '') +
-            (extrapolated
-              ? t('모의 요당 · 과량 섭취', 'Simulated · large meal')
-              : t('모의 요당', 'Simulated urine glucose'))
-          : extrapolated
-            ? t('한 끼 160 g 초과 · 검증 범위 밖', 'Meal >160 g carbs · out of range')
-            : mode === 1
-              ? t('위·장 잔량과 흡수량의 합', 'Stomach + gut + uptake')
-              : mode === 2
-                ? t('흐름은 방향만 표시합니다.', 'Tracers show direction only.')
-                : t('가상 신체 수치', 'Simulated readings');
+      $('organ-note').textContent =
+        mode === 5
+          ? (day.run.data.tidal[at] > S.Lung.LIMIT ? t('그림만 3 L까지 · ', 'Shape capped at 3 L · ') : '') +
+            t('팽창량은 날숨 끝을 기준으로 합니다.', 'Expansion from end exhalation.')
+          : liquid
+            ? liquid.note
+            : mode === 3
+              ? (clipped ? t('그림 크기만 ', 'Shell only ') + (volume < 40 ? 40 : 550) + ' mL · ' : '') +
+                (extrapolated
+                  ? t('모의 요당 · 과량 섭취', 'Simulated · large meal')
+                  : t('모의 요당', 'Simulated urine glucose'))
+              : extrapolated
+                ? t('한 끼 160 g 초과 · 검증 범위 밖', 'Meal >160 g carbs · out of range')
+                : mode === 1
+                  ? t('위·장 잔량과 흡수량의 합', 'Stomach + gut + uptake')
+                  : mode === 2
+                    ? t('흐름은 방향만 표시합니다.', 'Tracers show direction only.')
+                    : t('가상 신체 수치', 'Simulated readings');
       const air = $('organ-cooling');
       const visit = day.visit ?? day.log.at(-1);
       air.hidden = mode !== 2 || !visit || (!S.HomeDay.exposed(visit) && visit.action?.kind !== 'ergometer');
@@ -256,6 +268,8 @@
       updateReadings(row);
       press('auto', fixed === null);
       names.forEach((_, i) => press(i, mode === i));
+      breath.active(mode === 5, day);
+      if (mode === 5) return;
       const label = part ? (l.ko ? part.ko || part.name : part.name) : guide;
       $('organ-pick').textContent = label;
       $('organ-pick').title = label;
@@ -282,27 +296,34 @@
         toggle.setAttribute('aria-expanded', String(!box.hidden));
         if (box.hidden) {
           source = ledger = null;
+          if (mode === 5) {
+            breath.stop();
+            redraw();
+          }
           if (box.contains(document.activeElement)) toggle.focus({ preventScroll: true });
           side = 'now';
           return;
         }
       } else if (k === 'inside-reset') {
         part = key = null;
-        scene?.action('reset');
-      } else if (k === 'inside-auto') {
+        if (mode === 5) breath.reset();
+        else scene?.action('reset');
+      } else if (mode === 5 && breath.command(k)) return true;
+      else if (k === 'inside-auto') {
         fixed = fixed === null ? mode : null;
         if (fixed === null) zone = null;
       } else if (/^inside-fluid-[0-3]$/.test(k)) {
         fixed = 4;
         zone = Number(k.at(-1));
         part = key = null;
-      } else if (/^inside-[0-4]$/.test(k)) {
+      } else if (/^inside-[0-5]$/.test(k)) {
         zone = null;
         fixed = Number(k.at(-1));
         part = key = null;
       } else if (['inside-before', 'inside-after', 'inside-now'].includes(k)) side = k.slice(7);
       else return false;
       render(day);
+      redraw();
       return true;
     }
     signal.addEventListener(
@@ -313,7 +334,15 @@
       },
       { once: true },
     );
-    return { render, command };
+    function pose(motion, data, at, elapsed, locked) {
+      if (box.hidden || mode !== 5) return motion;
+      if (!$('sheet').hidden) {
+        breath.stop();
+        return motion;
+      }
+      return breath.sample(motion, data, at, elapsed, locked);
+    }
+    return { render, command, pose };
   }
   S.HomeInside = Object.freeze({ markup, create, follow, atTime });
 })(globalThis);

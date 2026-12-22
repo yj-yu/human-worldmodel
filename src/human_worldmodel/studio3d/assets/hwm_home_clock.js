@@ -9,14 +9,16 @@
   function counter() {
     let rate = 0,
       last = null,
-      elapsed = 0;
+      elapsed = 0,
+      seconds = 0;
     function set(value) {
       if (!speeds.includes(value)) throw new RangeError('time');
       rate = value;
-      last = null;
+      gap();
     }
     function gap() {
       last = null;
+      seconds = 0;
     }
     function clear() {
       set(0);
@@ -27,9 +29,11 @@
         gap();
         return false;
       }
+      seconds = 0;
       const delta = last == null ? 0 : now - last;
       last = now;
       if (delta <= 0 || delta > 1000) return false;
+      seconds = delta / 1000;
       elapsed += delta * rate;
       if (elapsed < 60000) return false;
       elapsed -= 60000;
@@ -42,6 +46,10 @@
       pulse,
       get rate() {
         return rate;
+      },
+      // Visual motion stays at 1× regardless of virtual minutes per second.
+      get seconds() {
+        return seconds;
       },
       get fraction() {
         return elapsed / 60000;
@@ -56,7 +64,7 @@
     const minutes = day.at - base.at + 1;
     return { base, minutes, end: S.HomeDay.wait(base, minutes) };
   }
-  function create(scope, signal, { available, commit, problem, t }) {
+  function create(scope, signal, { available, commit, problem, t, rest }) {
     const button = scope.querySelector('#hm-flow');
     const state = counter();
     let previous = 10,
@@ -97,6 +105,7 @@
         }
       }
       paint(ready);
+      rest?.(!!state.rate && ready, state.seconds);
       if (state.rate && !document.hidden && document.hasFocus()) {
         scheduled = setTimeout(advance, ready ? (state.rate >= 30 ? 50 : 125) : 225);
       }

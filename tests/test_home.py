@@ -1040,10 +1040,12 @@ def test_idle_clock_counts_only_complete_foreground_minutes_and_never_catches_up
     state.set(60);
     state.pulse(10,true);
     state.pulse(260,true);
+    assert.equal(state.seconds,.25);
     assert.equal(state.fraction,.25);
     assert(!state.pulse(311,false));
     assert(!state.pulse(301000,true));
     assert(!state.pulse(302001,true));
+    assert.equal(state.seconds,0);
     state.gap();
     assert(!state.pulse(302110,true));
     state.set(0);
@@ -1054,6 +1056,7 @@ def test_idle_clock_counts_only_complete_foreground_minutes_and_never_catches_up
     assert(!state.pulse(304120,true));
     assert.equal(state.fraction,.75);
     assert(state.pulse(304620,true));
+    assert.equal(state.seconds,.5);
     assert.equal(state.fraction,0);
     """)
 
@@ -2080,4 +2083,111 @@ def test_home_water_stock_and_flow_keep_food_delayed_urine_and_voids_distinct():
     const row=W.trace(P.ledger(hot)).at(-1);
     assert.ok(row.sweat>0);
     near(row.change,-row.sweat);
+    """)
+
+
+def test_home_breath_drives_both_shirt_meshes_and_lids_without_advancing_the_day():
+    run("""
+    for(const k of ["breath_data","lung_model","home_breath","home_mesh","home_cup","home_kitchen",
+                     "home_avatar","home_actor","home_player"])require("./hwm_"+k);
+    const {HomeActor:A,HomePlayer:U,HomeAvatar:V,HomeMesh:G,HomeBreath:B,HomeCup:K}=HWMStudio;
+    const near=(x,y,e=1e-7)=>assert(Math.abs(x-y)<e,[x,y]);
+    const day=place(H.initial({person}),"bike",{kind:"ergometer",amount:100,duration:10});
+    const saved=JSON.stringify(day.log);
+    const {data}=day.run;
+    const sample=B.track(data.breaths,0,10,2.8);
+    near(sample(.5,5).turns,data.breaths.slice(0,5).reduce((s,x)=>s+x,0)*.28/60);
+    const current=B.read(data,5,sample(.5,5));
+    near(current.cycle.ventilation,data.ventilation[5]);
+    const max=B.read(data,5,sample(.5,5),.41);
+    near(max.volume,data.tidal[5]);
+    near(B.read(data,5,sample(.5,5),1).volume,0);
+    // The replay clock of a partially consumed cup is non-linear.
+    const a={id:"sink",kind:"water",water:840,minutes:6,kept:4};
+    const timeline=K.timeline(a);
+    const sipping=B.track(data.breaths,2,4,9.2,timeline);
+    const full=K.timeline({...a,kept:6}),drinking=B.track(data.breaths,2,6,9.2,full);
+    for(let i=0;i<=4;i++){
+      const phase=timeline.seek(i/4);
+      near(phase,full.seek(i/6));
+      near(sipping(phase,i+2).turns,drinking(phase,i+2).turns);
+      if(i>0)near(sipping(phase,i+1).turns,sipping(phase,i+2).turns);
+    }
+    // Integrate tetrahedra in an independent coordinate frame. The end
+    // caps remain fixed and cancel in all volume differences.
+    const volume=mesh=>{
+      const {vertices:v,indices:f}=G.arrays(mesh);
+      let sum=0;
+      for(let j=0;j<f.length;j+=3){
+        const a=f[j]*13,b=f[j+1]*13,c=f[j+2]*13;
+        sum+=v[a]*(v[b+1]*v[c+2]-v[c+1]*v[b+2])
+          +v[a+1]*(v[b+2]*v[c]-v[c+2]*v[b])
+          +v[a+2]*(v[b]*v[c+1]-v[c]*v[b+1]);
+      }
+      return Math.abs(sum)*1e6/6;
+    };
+    for(const coarse of [false,true]){
+      const shape=(v)=>{
+        const m=G.create(1,coarse);
+        m.group(.31,.57,.41,1.9,()=>V.shirt(coarse).pose(m,v),-.3,.25);
+        return m.patches;
+      };
+      const base=shape(0),rest=volume(base);
+      for(const v of [0,250,500,max.volume,2220,3000,4200]){
+        const posed=shape(v),g=posed[0];
+        near(volume(posed)-rest,Math.min(3000,v),.007);
+        const row=(g.nx+1)*6;
+        assert.deepEqual(g.points.slice(0,3),base[0].points.slice(0,3));
+        assert.deepEqual(g.points.slice(-6,-3),base[0].points.slice(-6,-3));
+        for(let i=0;i<g.points.length;i+=row){
+          assert.deepEqual(g.points.slice(i,i+6),g.points.slice(i+row-6,i+row));
+        }
+        for(let i=3;i<g.points.length;i+=6)near(Math.hypot(...g.points.slice(i,i+3)),1,1e-5);
+      }
+      // Caches must not alter already queued shadow geometry.
+      near(volume(base),rest);
+    }
+    const irises=t=>{
+      const m=G.create();
+      m.part(4,()=>V.head(m,false,0,B.blink(t)));
+      return m.patches.filter(p=>p.m===G.Mat.iris);
+    };
+    assert.equal(irises(1.91).length,0);
+    assert.equal(irises(2.1).length,2);
+    const half=G.arrays(irises(1.855)).vertices;
+    near(half.at(-1)-half[12],.5);
+    const eye=t=>A.build({...U.initial(),plan:true,motion:{lid:B.blink(t),volume:max.volume}});
+    assert.deepEqual(eye(0),eye(2.1));
+    assert.equal(saved,JSON.stringify(day.log));
+    """)
+
+
+def test_home_articulated_sleeves_keep_arm_lengths_in_both_mesh_qualities():
+    run("""
+    for(const k of ['mesh','player','avatar','actor','cup','kitchen','tray','wash'])require('./hwm_home_'+k);
+    const {HomeMesh:G,HomeActor:A,HomePlayer:U}=HWMStudio;
+    const occ=new Float32Array(96);
+    for(const cfg of [null,{id:'bike',kind:'ergometer'},{id:'sofa',kind:'rest'}, {id:'desk',kind:'stress'},
+      {id:'sink',kind:'water',water:300},{id:'basin',kind:'wash'},{id:'table',kind:'coffee'},
+      {id:'table',kind:'meal',food:F.labels[0]}]){
+      for(let j=0;j<=12;j++){
+        const s={...U.initial(),walking:!cfg,phase:j/12*2*Math.PI,action:cfg?{...cfg,phase:j/12}:null,
+                 occlusion:occ,plan:true,coarse:!!(j%2)};
+        occ.fill(NaN);
+        const parts=A.build(s);
+        for(let i=6;i<=9;i++){
+          const [x,y,z,,X,Y,Z]=occ.slice(8*i,8*i+8);
+          assert(Math.abs(Math.hypot(x-X,y-Y,z-Z)-(i<8?.28:.261))<1e-6);
+        }
+        const sleeves=parts.filter(p=>p.m===G.Mat.sleeve);
+        if(cfg?.id!=='basin')assert.equal(sleeves.length,2);
+        for(const p of sleeves){
+          for(let i=0;i<p.points.length;i+=6){
+            const [x,y,z,a,b,c]=p.points.slice(i,i+6);
+            assert(Math.abs(Math.hypot(a,b,c)-1)<1e-6&&Number.isFinite(x+y+z));
+            if(cfg?.id==='sink'&&x< -4.126)assert(y>.970);
+          }
+        }
+      }
+    }
     """)
