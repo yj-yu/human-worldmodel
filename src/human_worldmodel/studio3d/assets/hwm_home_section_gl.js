@@ -305,7 +305,7 @@
       gl.uniform1f(u.uSelected, selected);
       gl.uniform1i(u.uSolo, +solo);
       gl.uniform2f(u.uMotion, pump, air);
-      S.PathwayMesh.rig.uniforms(gl, u, S.PathwayMesh.pose(volume, mode === 4));
+      S.PathwayMesh.rig.uniforms(gl, u, S.PathwayMesh.pose(volume, H.omitPortal(mode)));
       const [ghost, front] = H.sets[mode];
       triangles = 0;
       function pass(selected, muted) {

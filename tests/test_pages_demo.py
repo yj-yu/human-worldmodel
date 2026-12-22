@@ -9209,6 +9209,28 @@ def test_webgl_home_overlay_picks_in_place_without_advancing_or_loading_atlas(
     before = player()
     page.keyboard.press("x")
     page.wait_for_selector("#hm-root[data-section=true] #hm-section[data-mode='0']")
+    # Inspect one breath at a fixed minute without running the player.
+    # The ordinary starting phase is restored when leaving the trace.
+    cycle = page.locator("#hm-cycle")
+    at_rest = cycle.get_attribute("data-phase")
+    page.locator("#hm-cycle-track").evaluate("""e=>{
+    e.value=410;e.dispatchEvent(new Event('input',{bubbles:true}))}""")
+    page.wait_for_selector(
+        "#hm-section[data-cycle=held] #hm-cycle[data-phase='0.41000']"
+    )
+    assert "+500 mL" in page.inner_text("#hm-cycle-read")
+    page.press("#hm-cycle-track", "ArrowLeft")
+    page.wait_for_selector("#hm-cycle[data-phase='0.40900']")
+    press("section-slow")
+    press("section-pulse")
+    page.wait_for_selector("#hm-cycle[data-playing=true]")
+    assert page.get_attribute("[data-hm=section-slow]", "aria-pressed") == "true"
+    press("section-pulse")
+    page.wait_for_selector("#hm-cycle[data-playing=false]")
+    assert 0.409 <= float(cycle.get_attribute("data-phase")) < 1
+    press("section-return")
+    page.wait_for_selector(f"#hm-cycle[data-phase='{at_rest}']")
+    assert player() == [*before[:5], "follow"]
     # In the initial living-room view these points are safely inside
     # the ventricle and a lobe. A miss also exercises the clear path.
     page.mouse.click(749, 403)
@@ -9256,6 +9278,15 @@ def test_webgl_home_overlay_picks_in_place_without_advancing_or_loading_atlas(
           return a.left>=0&&a.right<=innerWidth+1&&e.scrollWidth<=e.clientWidth+1&&
              (a.left>=b.right||a.bottom<=b.top||a.right<=b.left);
         }""")
+    press("section-1")
+    press("section-cycle")
+    page.wait_for_selector("#hm-section[data-cycle=held] #hm-cycle[data-playing=true]")
+    page.press("#hm-cycle-track", "End")
+    page.wait_for_selector("#hm-cycle[data-phase='1.00000'][data-playing=false]")
+    assert page.locator("#hm-motion").is_visible()
+    assert player()[3:5] == ["10", "0"]
+    press("section-3")
+    assert cycle.is_hidden()
     press("section-detail")
     page.wait_for_selector('#hm-organs[data-mode="1"][data-at="10"]')
     assert page.locator("#hm-organ-values b").all_inner_texts() == values

@@ -556,6 +556,17 @@
           );
           beats = preview.pulse(preview.fraction, scene.at).turns;
         }
+        const held = section.inspect(
+          scene.shown,
+          time.elapsed,
+          scene.motion,
+          beats,
+          !onMove() && !idle && !blocked(),
+        );
+        if (held) {
+          scene.motion = held.motion;
+          beats = held.beats;
+        }
         scene.section = section.snapshot(scene.shown, scene.motion, beats, w, h);
         scene.plan = false;
         scene.follow = true;
@@ -916,6 +927,16 @@
         e.preventDefault();
         e.stopPropagation();
         callbacks.interrupt();
+        return;
+      }
+      if (e.target.id === 'hm-cycle-track') {
+        if (e.code === 'KeyX') {
+          e.preventDefault();
+          if (!e.repeat) hideSection();
+        } else if (e.code === 'Space') {
+          e.preventDefault();
+          if (!e.repeat) cutaway('section-pulse');
+        }
         return;
       }
       if ((preview || player.target) && e.code === 'Space' && !e.target.closest?.('button,select')) {

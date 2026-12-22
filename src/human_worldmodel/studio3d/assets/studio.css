@@ -52433,3 +52433,176 @@ html[lang='ko'] .inspect-actions button {
     margin: 0;
   }
 }
+
+/* Paused cardiac and respiratory motion use the same time axis. */
+#hm-root #hm-section [data-hm='section-cycle'] {
+  display: none;
+}
+#hm-cycle {
+  grid-column: 1/-1;
+  padding: 7px 0 0;
+  margin-top: 7px;
+  border-top: 1px solid #ffffff14;
+}
+.hm-cycle-line,
+#hm-cycle-read {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  line-height: 1.25;
+  font-size: 11px;
+  white-space: nowrap;
+  gap: 3px;
+}
+#hm-cycle-time {
+  color: #cee0e8;
+  letter-spacing: -0.18px;
+}
+#hm-cycle-read {
+  padding: 4px 3px 1px;
+  color: #8be9eb;
+}
+#hm-cycle-read span + span {
+  color: #ffaea1;
+}
+#hm-cycle-graph {
+  --at: 0%;
+  color: #8be9eb;
+  position: relative;
+  height: 46px;
+  margin: 4px 2px 0;
+  border-radius: 6px;
+  background: #050f1577;
+  background-image:
+    linear-gradient(to right, #afeff516 1px, transparent 1px),
+    linear-gradient(transparent 49%, #eeffff14 49% 51%, transparent 51%);
+  background-size:
+    10% 100%,
+    100% 100%;
+}
+#hm-cycle-graph::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  left: var(--at);
+  top: -1px;
+  bottom: -1px;
+  border-inline-start: 2px solid #ffebb9;
+  box-shadow: 0 0 6px #fff3;
+  transform: translateX(-50%);
+}
+#hm-cycle-graph svg {
+  display: block;
+  overflow: hidden;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+}
+#hm-cycle-graph path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.5px;
+}
+#hm-cycle-heart {
+  stroke: #ff968d;
+}
+#hm-root #hm-cycle-track {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  cursor: ew-resize;
+  border: 0;
+  touch-action: none;
+  opacity: 0;
+}
+#hm-cycle-graph:focus-within {
+  outline: 2px solid #acddd5;
+  outline-offset: 2px;
+}
+#hm-root #hm-section .hm-cycle-line button {
+  min-height: 29px;
+  font-size: 11px;
+  padding: 3px;
+  gap: 3px;
+  line-height: 1;
+  white-space: nowrap;
+}
+#hm-root #hm-section [data-hm='section-pulse'] {
+  min-width: 67px;
+  background: #9ff0d7;
+  color: #13252b;
+  padding-inline: 5px;
+}
+#hm-root #hm-section [data-hm='section-slow'] {
+  min-width: 29px;
+  font-size: 13px;
+  color: #9af4e1;
+}
+#hm-root #hm-section [data-hm='section-return'] {
+  color: #b5dbe5;
+  min-width: 27px;
+}
+@media (max-height: 745px), (max-width: 640px) {
+  #hm-root #hm-section [data-hm='section-cycle'] {
+    display: inline-flex;
+    font-size: 11px;
+    padding-inline: 4px;
+    white-space: nowrap;
+    color: #94f1dc;
+    background: #8deac317;
+  }
+  #hm-section[data-cycle] .hm-scope-part {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 3px;
+  }
+  #hm-section[data-cycle='ready'] #hm-cycle,
+  #hm-section[data-cycle='held'] :is(.hm-scope-part, .hm-section-peel) {
+    display: none;
+  }
+  #hm-cycle {
+    margin: 2px 0;
+    padding: 0;
+    border: 0;
+  }
+  #hm-cycle-graph {
+    height: 33px;
+    margin: 2px 1px;
+  }
+  #hm-cycle-read {
+    padding-block: 1px;
+  }
+}
+@media (max-height: 470px) and (min-width: 541px), (max-height: 720px) and (max-width: 640px) {
+  #hm-root #hm-section .hm-cycle-line button {
+    min-height: 26px;
+  }
+  #hm-cycle-graph {
+    height: 27px;
+  }
+  #hm-cycle {
+    margin-block: 0;
+  }
+  #hm-cycle-read {
+    display: none;
+  }
+  #hm-cycle .hm-cycle-line {
+    font-size: 10px;
+  }
+}
+
+/* The apartment covers the entire viewport. Its dialog backdrop never
+   shows the atlas and does not need a second blur of the whole frame. */
+#w-dialog.hm-dialog::backdrop {
+  backdrop-filter: none;
+  background: #11202b;
+}
+#hwm-world #w-dialog.hm-dialog {
+  box-shadow: none;
+}

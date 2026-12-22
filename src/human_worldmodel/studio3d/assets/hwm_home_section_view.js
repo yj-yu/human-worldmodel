@@ -47,8 +47,10 @@
   <div class="hm-section-tabs" role="group" aria-label="${t('표시할 구조', 'Structures')}">
    ${names.map((label, i) => btn('section-' + i, t(...label), '', '', 'aria-pressed="' + (i === 0) + '"')).join('')}</div>
   <div class="hm-scope-part"><select id="hm-structure" aria-label="${t('강조할 구조', 'Structure to highlight')}"></select>
-   ${btn('section-solo', t('선택한 구조만 보기', 'Isolate selected structure'), t('단독', 'Solo'), '', 'aria-pressed="false" disabled')}</div>
+   ${btn('section-solo', t('선택한 구조만 보기', 'Isolate selected structure'), t('단독', 'Solo'), '', 'aria-pressed="false" disabled')}
+   ${btn('section-cycle', t('한 호흡 재생', 'Play one breath'), icon('pulse', 14) + t('한 호흡', 'Breath'), '', 'hidden')}</div>
   <div id="hm-section-nums"></div>
+  ${S.HomeCycle.markup(t)}
   <label class="hm-section-peel"><span>${t('단면 깊이', 'Slice depth')}</span>
   <input type="range" id="hm-peel" min="0" max="100" value="0">
   <output for="hm-peel" id="hm-peel-value">0%</output></label>
@@ -84,6 +86,7 @@
       opener = $('section-start');
     const press = (k, on) => button(k).setAttribute('aria-pressed', String(on));
     const state = { ...neutral(), mode: 0 };
+    const cycle = S.HomeCycle.create(scope, t, signal, redraw, interactive);
     let source = null,
       ledger = null,
       previous = null;
@@ -182,6 +185,7 @@
     function show(visible) {
       panel.hidden = !visible;
       if (!visible) {
+        cycle.stop();
         source = ledger = previous = null;
         pending = null;
         serial++;
@@ -199,7 +203,9 @@
     }
     function command(k) {
       if (k === 'section') return show(panel.hidden);
+      if (cycle.command(k)) return;
       if (k === 'section-reset') {
+        cycle.stop();
         Object.assign(state, neutral());
         choose(0);
       } else if (k === 'section-solo' && state.selected) {
@@ -277,8 +283,12 @@
         frame: frame(w, h),
       };
     }
+    function inspect(shown, elapsed, motion, beats, locked) {
+      return cycle.frame(shown.run.data, shown.at, elapsed, motion, beats, locked && state.mode <= 2);
+    }
     return {
       snapshot,
+      inspect,
       detail() {
         const bin = S.HomeSection.catalog(state.mode).find(([, list]) =>
           list.some((p) => p.id === state.selected),

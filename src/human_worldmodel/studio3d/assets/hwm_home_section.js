@@ -68,9 +68,12 @@
     }
     return out;
   }
+  // Keep the hepatic and portal branches in All and Vessels. They sit
+  // just under the lobes and otherwise appear detached in a chest cut.
+  const omitPortal = (mode) => mode === 1 || mode === 4;
   function visible(mode, i, part) {
     if (!part) return false;
-    if (i === 7 && mode === 4 && part.code === 4) return false;
+    if (i === 7 && omitPortal(mode) && part.code === 4) return false;
     const min = anchor + (i === 7 && mode === 1 ? 0.279 : -0.129);
     const max = anchor + (i === 7 && mode === 4 ? 0.28 : 0.557);
     return part.lo[1] <= max && part.hi[1] >= min;
@@ -119,7 +122,7 @@
           v[j + 1] < lo ||
           v[j + 1] > hi ||
           (only && v[j + 10] % 4096 !== only) ||
-          (i === 7 && mode === 4 && v[j + 7] === 4)
+          (i === 7 && omitPortal(mode) && v[j + 7] === 4)
         )
           continue;
         const d = v[j] * x + (v[j + 1] - midY) * y + v[j + 2] * z;
@@ -240,5 +243,6 @@
     focus,
     camera,
     sample,
+    omitPortal,
   });
 })(globalThis);

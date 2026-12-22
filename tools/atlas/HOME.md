@@ -120,6 +120,12 @@ Press X or open the overlay from the organ panel. The lens follows an uncommitte
 - `hwm_home_section_gl.js` draws an independent colour and relief target only when requested. A second, depth-tested projection onto clothing or the blanket keeps the table, arms and props in front. The reference depth range is computed along the eye vector. Cut edges show the surviving surface, without reconstructing histology. Picking reads a single scissored atlas ID and confirms that the matching garment pixel passed the main depth test. Neither picking nor orbiting calls a simulation step.
 - `node tests/home_section.cjs` checks 120 combinations of pose, time and resolution, including orientation, mask integrity, camera targets, the carried tray and reversible reads. The staged WebGL test keeps deferred streams closed and goes offline before picking, comparing the food state in both views and checking portrait and landscape layouts.
 
+## Hold a breath on the actor
+
+**Overlay → Chest → One breath** uses the displayed minute. The scrubber spans `60 / breaths` seconds and `hr / breaths` beats. The red trace samples the same normalized CMR contraction curve as the surface shader. The upper trace is the fraction of the current tidal volume from `Lung.sample`. The two curves have independent vertical scales. Use the numeric readout to compare depth across efforts. The CMR trace has no ECG units.
+
+`HomeCycle.segment` offsets the cardiac phase by the source respiratory phase times the beat span so returning to the source cursor preserves both rates and the timing of the visible beat. Holding both rates constant here makes no claim about beat-to-beat variation or coupling. The scrubber overrides only visual time. Hiding the document or losing focus pauses it. A new action position, resumed movement, running day clock or change of source drops the override. The exercise test checks the held clock against six displayed minutes, including entry and recovery, and compares saved state byte for byte.
+
 ## A breath at one minute
 
 **Inside → Lungs** can hold a single body minute and move through a breath in real seconds. Try `Cycle on a stationary bike at 100 W for 10 minutes`, pause at 5 minutes, then use Z for the torso and O for the organs. Select **Airways** for a transparent surface or pick a structure for its name. At rest and during a paused visit or replay, the smaller slider explores one cycle. The larger slider still selects minutes. Neither the breath control nor the camera adds an event.

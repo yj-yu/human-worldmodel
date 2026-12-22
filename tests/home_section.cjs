@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 for (const mod of `math atlas_data atlas_details skin_model world_data atlas_renderer body
  food_data foods dynamics session meal_model pathway urinary_data urinary gastric pathway_mesh
- breath_data lung_model home_breath home_inside home_map home_mesh home_room home_day home_sun home_air
+ lv_data lv breath_data lung_model home_breath home_cycle home_inside home_map home_mesh home_room home_day home_sun home_air
  walkway_motion home_footsteps home_gait home_sneaker chair_motion home_chair home_cup home_serving home_kitchen
  home_pantry home_tray home_avatar home_reach home_wash home_dishes home_actor home_player
  home_follow home_render home_section home_section_view`.split(/\s+/))
@@ -68,6 +68,12 @@ const has = (mode, key) => Q.catalog(mode).some(([, rows]) => rows.some((p) => p
 assert(has(0, 'FJ2428') && has(2, 'FJ2428') && !has(3, 'FJ2428'));
 assert(has(1, 'lung-right-upper') && !has(2, 'lung-right-upper'));
 assert(has(3, 'FJ2564') && has(4, 'FJ3149') && !has(5, 'FJ2564'));
+const portal = groups[7].filter((p) => p.group === 'portal' || p.group.startsWith('hepatic'));
+assert(portal.length > 0);
+for (const { key } of portal) {
+  assert(!has(1, key) && !has(4, key));
+  assert.equal(has(0, key), has(2, key));
+}
 const rig = F.create(R.build());
 const actions = [
   null,
@@ -211,4 +217,58 @@ for (const t of [0.25, 0.51, 0.75, 0.91, 0.25]) {
 }
 assert.deepEqual(seen[0], seen[4]);
 assert.notDeepEqual(seen[0], seen[1]);
+// One locally slowed breath uses the held minute's rate, volume and
+// cardiac phase. It must coincide with the ordinary action at the
+// source frame even if a visual breath straddles the clip origin.
+const C = globalThis.HWMStudio.HomeCycle;
+for (const at of [0, 20, 21, 26, 31, 40]) {
+  for (const u of [0, 0.1, 0.55, 0.88, 1]) {
+    const time = { turns: 3.85 * u, elapsed: u * 15 };
+    const beats = u * 16.8;
+    const body = L.read(data, at, time);
+    const clip = C.segment(body, beats, data.hr[at]);
+    near(clip.span, data.hr[at] / data.breaths[at]);
+    near(clip.cycle.seconds, 60 / data.breaths[at]);
+    near(clip.at(1).beats - clip.at(0).beats, clip.span);
+    const now = clip.at(body.phase);
+    near(now.beats, beats);
+    near(now.motion.volume, body.volume);
+    near(now.motion.flow, body.flow);
+    assert.equal(now.motion.lid, body.lid);
+    near(clip.at(0).motion.volume, 0);
+    near(clip.at(clip.cycle.inspiratory).motion.volume, data.tidal[at]);
+    near(clip.at(1).motion.volume, 0);
+    const [air, heart] = C.traces(clip);
+    for (const svg of [air, heart]) assert.match(svg, /^M[0-9,. ]+$/);
+    for (const f of [0, 0.25, 0.41, 0.7, 1, 0.25]) {
+      const q = clip.at(f);
+      const state = Q.sample(data, at, q.motion, q.beats);
+      near(state.pump, B.wave(q.beats));
+      assert(state.pump >= 0 && state.pump <= 1);
+      assert(q.motion.volume <= data.tidal[at] + 1e-6);
+    }
+  }
+}
+const watch = C.cursor();
+assert.equal(watch.advance(300, 4), null);
+watch.toggle();
+near(watch.advance(450, 4), 0);
+near(watch.advance(1450, 4), 0.25);
+watch.slow();
+near(watch.advance(1500, 4), 0.25);
+near(watch.advance(5500, 4), 0.5);
+watch.toggle();
+near(watch.advance(7500, 4), 0.5);
+watch.seek(0.86);
+near(watch.advance(9000, 4), 0.86);
+watch.toggle();
+near(watch.advance(19000, 4), 0.86);
+near(watch.advance(24000, 4), 1);
+assert(!watch.playing);
+watch.toggle();
+near(watch.advance(27000, 4), 0);
+watch.hold();
+near(watch.advance(30000, 4), 0);
+watch.clear();
+assert.equal(watch.phase, null);
 assert.equal(JSON.stringify(day), original);
