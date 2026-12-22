@@ -50477,6 +50477,7 @@ html[lang='ko'] .inspect-actions button {
   right: auto;
   width: min(356px, calc(100% - 2 * var(--hm-pad)));
   min-width: 0;
+  max-width: none;
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 9px;
   padding: 8px 11px;
@@ -50484,6 +50485,60 @@ html[lang='ko'] .inspect-actions button {
 }
 #hm-root[data-stage='walking'] #hm-motion button {
   min-height: 40px;
+}
+
+#hm-step-tools {
+  display: flex;
+  grid-column: 1/-1;
+  align-items: center;
+  gap: 9px;
+  border-top: 1px solid #ffffff24;
+  padding-top: 5px;
+}
+#hm-support {
+  font-size: 12px;
+  min-width: 7.4em;
+  color: var(--hm-accent);
+  font-variant-numeric: tabular-nums;
+}
+#hm-stride {
+  appearance: auto;
+  accent-color: var(--hm-accent);
+  min-width: 52px;
+  flex: 1;
+  margin: 0;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+#hm-root #hm-motion #hm-shoes {
+  color: var(--hm-ink);
+  min-height: 33px;
+}
+#hm-root #hm-motion #hm-shoes[aria-pressed='true'] {
+  background: var(--hm-accent);
+  color: #113a36;
+}
+
+@media (max-height: 532px) and (min-width: 537px) {
+  #hm-root[data-stage='walking'][data-closeup='true'] #hm-motion {
+    grid-template-columns: minmax(104px, 1fr) auto auto minmax(210px, 1.9fr);
+    width: min(701px, calc(100% - 2 * var(--hm-pad)));
+    padding-block: 5px;
+    bottom: 6px;
+    font-size: 12px;
+  }
+  #hm-root[data-stage='walking'][data-closeup='true'] #hm-step-tools {
+    grid-column: auto;
+    padding-top: 0;
+    border-top: none;
+  }
+  #hm-root[data-stage='walking'][data-closeup='true'] #hm-during {
+    display: none;
+  }
 }
 
 #hm-root #hm-sky {

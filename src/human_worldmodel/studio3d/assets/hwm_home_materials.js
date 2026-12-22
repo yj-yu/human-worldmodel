@@ -172,8 +172,7 @@ uniform float uMirror;
 uniform vec3 uWindow; // normal in xz and a signed offset, reflected lens only
 uniform vec3 uEye;
 uniform vec2 uFeet;
-uniform vec2 uAcross;
-uniform vec3 uLeftFoot,uRightFoot;
+uniform vec3 uSoles[8];
 ${sunlight}
 uniform mat4 uSunVP;
 uniform highp sampler2DShadow uCaster;
@@ -195,11 +194,22 @@ float shade(){
  return total/9.;
 #endif
 }
-float footShadow(vec3 at){
- vec2 d=P.xz-at.xy;
- vec2 local=vec2(dot(d,uAcross),dot(d,vec2(-uAcross.y,uAcross.x)));
- vec2 q=local/(vec2(.087,.184)+at.z*.54);
- return .825*exp(-1.5*dot(q,q)-12.*at.z);
+float footShadow(int i){
+ // Distance to the closest point on the bent sole. A rising heel
+ // casts a broader, fainter shadow without shifting the whole foot.
+ vec3 a=uSoles[i]-P.xzy;
+ float contact=0.;
+ for(int k=1;k<4;k++){
+   vec3 b=uSoles[i+k]-P.xzy;
+   vec3 d=b-a;
+   float t=clamp(-dot(a,d)/max(dot(d,d),.0001),0.,1.);
+   vec3 q=a+t*d;
+   float lift=max(q.z,0.);
+   float radius=(k==3?mix(.082,.038,t):.082)+.52*lift;
+   contact=max(contact,.86*exp(-1.23*dot(q.xy,q.xy)/(radius*radius)-13.5*lift));
+   a=b;
+ }
+ return contact;
 }
 // Approximate the solid angle of each limb from the receiving surface.
 // A wrist can shadow the keys or a thigh even in a room with no direct sun.
@@ -425,9 +435,26 @@ void main(){
  vec2 grid=uv*(P.x<0.?vec2(4.0,7.):vec2(2.5,2.5));
  albedo*=.945+.055*hash(floor(grid))-.27*border(grid,vec2(.006));
  spec=.132;
- }else if(m==3||m==13||m==28||m==29){
+ }else if(m==3||m==13||m==28||m==29||m==30){
  float fuzz=.04*(1.-abs(dot(n,v)));
  albedo=albedo*(.794+.253*tex+.138*broad)+fuzz;
+ if(m==30){
+   // The trouser chart runs around the leg then down the inseam.
+   // Fade fine stitching and diagonal twill before they alias.
+   vec2 mm=chart*vec2(467.,868.);
+   float gap=(abs(fract(chart.x*2.)-.5)*.5)*467.;
+   float px=max(.32,fwidth(mm.x));
+   float welt=1.-smoothstep(1.6,3.7+px,gap);
+   float thread=1.-smoothstep(.76,1.61+px,abs(gap-4.3));
+   float grain=noiseAt(chart*vec2(143.,257.));
+   float bias=dot(mm,vec2(.76,.63));
+   float fade=1.-smoothstep(.41,1.12,fwidth(bias));
+   float twill=.07*sin(bias*3.91)*fade;
+   float knee=1.-smoothstep(.06,.41,abs(chart.y-.48));
+   albedo*=.924+.121*grain+twill+.082*knee;
+   albedo*=1.-.26*welt*min(1.,6./px);
+   albedo+=vec3(.179,.129,.075)*thread*min(1.,1.8/px)*(.65+.35*step(.34,fract(mm.y*.18)));
+ }
  if(m==29){
     float crease=abs(chart.x-.5);
     float edge=fwidth(crease);
@@ -537,7 +564,7 @@ void main(){
  if(P.y<.091&&layer!=4){
  vec2 d=uFeet-P.xz;
  if(dot(d,d)<1.44){
- float contact=max(footShadow(uLeftFoot),footShadow(uRightFoot));
+ float contact=max(footShadow(0),footShadow(4));
  float ao=.45*exp(-6.6*dot(d,d));
  irradiance*=max(.083,(1.-ao)*(1.-contact));
  }
@@ -624,9 +651,9 @@ void main(){
  // Restore directional contrast in the soft field for the moving
  // figure. Aim at the appropriate aperture and local luminaire.
  // The baked field still determines visibility, colour and strength.
- if(layer==4 && (m==3 || (m>=20&&m<=24)||m==28 || m==29)){
+ if(layer==4 && (m==3 || (m>=20&&m<=24)||m==28 || m==29 || m==30)){
    bool skin=m==20 || m==21 || m==24;
-   bool textile=m==3 || m==28 || m==29;
+   bool textile=m==3 || m==28 || m==29 || m==30;
    bool east=P.x>1.9;
    bool bath=east&&P.z>.81;
    bool sink=P.x< -3.12&&P.z>-.6&&P.z<1.6;

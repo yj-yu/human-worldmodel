@@ -35,6 +35,7 @@
     foam: 27,
     knit: 28,
     sleeve: 29,
+    denim: 30,
   });
   const sub = (a, b) => a.map((v, i) => v - b[i]);
   const scale = (a, k) => a.map((v) => v * k);
@@ -42,6 +43,19 @@
   const cross = ([x, y, z], [a, b, c]) => [y * c - z * b, z * a - x * c, x * b - y * a];
   const add = (a, b) => a.map((v, i) => v + b[i]);
   const apply = ([x, y, z], [a, b, c]) => [0, 1, 2].map((i) => a[i] * x + b[i] * y + c[i] * z);
+  function basis(turn, roll, pitch) {
+    const c = Math.cos(turn),
+      s = Math.sin(turn),
+      a = Math.cos(roll),
+      b = Math.sin(roll),
+      e = Math.cos(pitch),
+      f = Math.sin(pitch);
+    return [
+      [c * a + s * f * b, e * b, -s * a + c * f * b],
+      [-c * b + s * f * a, e * a, s * b + c * f * a],
+      [s * e, -f, c * e],
+    ];
+  }
   // On software renderers the moving canvas is only about 450 pixels
   // across. Reuse a coarser sample of fixed character details until the
   // camera settles. Retain seam endpoints and smooth high-detail normals.
@@ -85,19 +99,9 @@
     };
     function group(x, y, z, turn, draw, roll = 0, pitch = 0) {
       const p = pos,
-        r = frame,
-        c = Math.cos(turn),
-        s = Math.sin(turn),
-        a = Math.cos(roll),
-        b = Math.sin(roll),
-        e = Math.cos(pitch),
-        f = Math.sin(pitch);
+        r = frame;
       pos = add(p, apply([x, y, z], r));
-      frame = [
-        [c * a + s * f * b, e * b, -s * a + c * f * b],
-        [-c * b + s * f * a, e * a, s * b + c * f * a],
-        [s * e, -f, c * e],
-      ].map((q) => apply(q, r));
+      frame = basis(turn, roll, pitch).map((q) => apply(q, r));
       draw();
       frame = r;
       pos = p;
@@ -375,5 +379,5 @@
     }
     return { vertices, indices };
   }
-  S.HomeMesh = Object.freeze({ Mat, create, layout, arrays, unit, add, sub, cross, scale });
+  S.HomeMesh = Object.freeze({ Mat, create, layout, arrays, basis, apply, unit, add, sub, cross, scale });
 })(globalThis);

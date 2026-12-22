@@ -6,7 +6,6 @@
     T = S.HomeMesh.Mat;
   const pi = Math.PI,
     skin = 0xc98760,
-    shoe = 0xe2d5bf,
     shirt = 0x327272,
     trim = 0x194a4d,
     denim = 0x374761;
@@ -43,20 +42,9 @@
     });
     return m.patches;
   }
-  // During stance the shoe moves backward in body coordinates at the
-  // walking speed. Only the swinging foot lifts and advances. The same
-  // coordinates drive the legs and the floor contact shader.
-  const stride = 1.32;
+  const { stride } = S.HomeGait;
   function foot(phase, side, walking) {
-    const x = 0.089 * side;
-    if (!walking) return [x, 0.097, side * 0.026];
-    const f = (phase / (2 * pi) + (side === 1 ? 0.75 : 0.25)) % 1;
-    const stance = 0.517;
-    const half = (stance * stride) / 2;
-    if (f < stance) return [x, 0.097, stride * f - half];
-    const u = (f - stance) / (1 - stance);
-    const z = half * (1 - 2 * u * u * (3 - 2 * u));
-    return [x, 0.097 + 0.102 * Math.sin(pi * u) ** 1.24, z];
+    return walking ? S.HomeGait.frame(phase).feet[side > 0 ? 1 : 0].ankle : [0.089 * side, 0.097, side * 0.026];
   }
   function floorPose({ p, heading, phase, walking, action }) {
     if (action?.kind === 'asleep')
@@ -104,20 +92,50 @@
               : heading;
     const c = Math.cos(angle),
       s = Math.sin(angle);
-    const legs = [-1, 1].map((side) => {
-      if (bike) {
-        const point = pedal(action, side);
-        return [point[0] - center[0], point[1] + 0.121, point[2] - center[1] + 0.034];
-      }
-      if (couch || bed || desk || table) return [0.09 * side, bed ? 0.19 : 0.107, -0.441];
-      return foot(phase, side, walking);
+    const gait = walking && !action ? S.HomeGait.frame(phase) : null;
+    const legs = gait
+      ? gait.feet.map((f) => f.ankle)
+      : [-1, 1].map((side) => {
+          if (bike) {
+            const point = pedal(action, side);
+            return [point[0] - center[0], point[1] + 0.121, point[2] - center[1] + 0.034];
+          }
+          if (couch || bed || desk || table) return [0.09 * side, bed ? 0.19 : 0.107, -0.441];
+          return foot(phase, side, false);
+        });
+    const contact = legs.map(([x, y, z], i) => {
+      const [dx, dz, h] = gait ? gait.feet[i].anchor : [x, z - 0.043, y - 0.097];
+      return [center[0] + dx * c - dz * s, center[1] + dx * s + dz * c, h];
     });
-    const contact = legs.map(([x, y, z]) => [
-      center[0] + x * c - (z - 0.043) * s,
-      center[1] + x * s + (z - 0.043) * c,
-      y - 0.097,
-    ]);
-    return { center, angle, legs, contact };
+    return { center, angle, legs, contact, gait };
+  }
+  // Four samples under each sole. Use the posed heel, arch, ball and
+  // toe for contact shading while the sound system keeps the stationary
+  // footprint. Transform from the shoe to the apartment floor.
+  const flat = S.HomeGait.shoe();
+  function soles({ center, angle, legs, gait }) {
+    const c = Math.cos(angle),
+      s = Math.sin(angle);
+    const samples = new Float32Array(24);
+    if (!legs.length) return samples.fill(10);
+    let offset = 0;
+    for (const [i, [x, y, z]] of legs.entries()) {
+      const f = gait?.feet[i];
+      const boot = f?.boot || flat;
+      const turn = f?.toeOut ?? (i ? -0.055 : 0.055);
+      const a = Math.cos(turn),
+        b = Math.sin(turn);
+      for (const [u, h, shift] of S.HomeSneaker.pads) {
+        const [dy, dz] = boot.below(u, h);
+        const inset = i ? -shift : shift;
+        const dx = x + dz * b + inset * a;
+        const d = z + dz * a - inset * b;
+        samples[offset++] = center[0] + dx * c - d * s;
+        samples[offset++] = center[1] + dx * s + d * c;
+        samples[offset++] = Math.max(0, y + dy);
+      }
+    }
+    return samples;
   }
   // All targets are in body coordinates, relative to the hips. Account
   // for the rotations of the torso, neck and utensil in that order.
@@ -184,49 +202,6 @@
     const along = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
     function cuff(a, b, start, end, r1, r2, color) {
       rod(along(a, b, start), along(a, b, end), r1, color, T.linen, 16, r2, false);
-    }
-    function sneaker(ankle, side) {
-      group(ankle[0], ankle[1], ankle[2], -0.055 * side, () => {
-        lathe(
-          0,
-          0,
-          -0.046,
-          [
-            [0, -0.097],
-            [0.058, -0.097],
-            [0.063, -0.091],
-            [0.064, -0.069],
-            [0.059, -0.063],
-            [0, -0.063],
-          ],
-          0xd0c4b1,
-          T.ceramic,
-          22,
-          2.15,
-        );
-        lathe(
-          0,
-          0,
-          -0.046,
-          [
-            [0.062, -0.085],
-            [0.0645, -0.079],
-            [0.064, -0.074],
-          ],
-          0x55463b,
-          T.linen,
-          22,
-          2.15,
-        );
-        ball(0, -0.051, -0.061, 0.059, 0.04, 0.115, shoe, T.linen, 18);
-        ball(0, -0.03, 0.008, 0.061, 0.062, 0.075, shoe, T.linen, 16);
-        arc(0, -0.012, 0.009, 0.055, 0.061, 0.0085, 0xb09e87, T.linen, 0, 2 * pi, 14);
-        for (let i = 0; i < 3; i++) {
-          const y = -0.012 - i * 0.0034,
-            z = -0.056 - i * 0.018;
-          rod([-0.028, y, z], [0.029, y, z + 0.004], 0.0043, 0xf4eee4, T.linen, 7);
-        }
-      });
     }
     function sweatshirt() {
       // A wider ribbed hem covers the trouser waist through hip rotation.
@@ -361,7 +336,6 @@
       elbow.splice(0, 3, ...joint);
     }
     function figure() {
-      const active = walking ? 1 : 0;
       const cycling = kind === 'ergometer';
       const couch = action?.id === 'sofa',
         bed = action?.id === 'bed',
@@ -372,67 +346,88 @@
         center: [x, z],
         angle,
         legs,
+        gait,
       } = floorPose({ p, heading, phase, walking, action });
       const theta = -angle;
       group(x, 0, z, theta, () => {
-        const hips = cycling
-          ? 1.135
-          : sits
-            ? bed
-              ? 0.784
-              : table
-                ? 0.617
-                : 0.596
-            : 0.932 + 0.018 * active * Math.cos(phase * 2);
-        const lean = dish?.filling ? leanAtTap(dish) : wash ? wash.lean : cycling ? 0.378 : sits ? 0.081 : 0.035;
+        const hips = gait ? gait.y : cycling ? 1.135 : sits ? (bed ? 0.784 : table ? 0.617 : 0.596) : 0.932;
+        const core = gait?.root;
+        const lean = core
+          ? core.lean
+          : dish?.filling
+            ? leanAtTap(dish)
+            : wash
+              ? wash.lean
+              : cycling
+                ? 0.378
+                : sits
+                  ? 0.081
+                  : 0.035;
         const carry = dish ? mealPose(dish, lean) : null;
         if (board) S.HomeTray.carry(m, tray, board, false, shades);
+        const torso = [core?.x || 0, hips, 0];
+        const turn = core?.chest || 0,
+          bend = core?.bend || 0;
+        const axes = core ? S.HomeMesh.basis(turn, bend, -lean) : null;
         if (plan) {
-          ball(0, hips, 0, 0.161, 0.102, 0.123, denim, T.linen, 20);
           group(
-            0,
-            hips,
-            0,
-            0,
+            ...torso,
+            core?.yaw || 0,
+            () => ball(0, 0, 0, 0.17, 0.109, 0.127, denim, T.linen, 22),
+            core?.roll || 0,
+          );
+          group(
+            ...torso,
+            turn,
             () => {
               capsule(0, [0, 0.034, 0], [0, 0.423, 0], 0.148, 0.166);
               sweatshirt();
-              group(0, 0.684, -0.022, 0, head, 0, wash ? -0.326 : (carry?.pitch ?? -lean * 0.54));
+              group(
+                0,
+                0.684,
+                -0.022,
+                -turn * 0.83,
+                head,
+                -bend * 0.79,
+                wash ? -0.326 : (carry?.pitch ?? -lean * 0.54),
+              );
             },
-            0,
+            bend,
             -lean,
           );
         }
         for (const side of [-1, 1]) {
-          const swing = active * side * Math.sin(phase);
+          const slot = side > 0 ? 1 : 0;
+          const step = gait?.feet[slot];
+          const swing = step ? Math.min(1, Math.max(-1, (0.449 - step.elbow) / 0.493)) : 0;
           const dx = 0.088 * side,
-            hip = [dx, hips, 0],
-            ankle = legs[side === 1 ? 1 : 0];
-          // Two-link knee bend in the sagittal plane.
+            hip = step?.hip || [dx, hips, 0],
+            ankle = legs[slot];
+          // The crank, chair and standing poses have their own foot targets.
           const y = ankle[1] - hips,
             zz = ankle[2],
             d = Math.hypot(y, zz);
-          const h = active || cycling ? Math.sqrt(Math.max(0.001, 0.446 ** 2 - d * d * 0.25)) : 0.045;
-          const knee = [dx, hips + y / 2 - (h * zz) / d, zz / 2 + (h * y) / d];
+          const h = cycling ? Math.sqrt(Math.max(0.001, 0.446 ** 2 - d * d * 0.25)) : 0.045;
+          const knee = step?.knee || [dx, hips + y / 2 - (h * zz) / d, zz / 2 + (h * y) / d];
           if (sits) {
             knee[1] = hips - 0.035;
             knee[2] = -0.397;
           }
-          const slot = side === 1 ? 1 : 0;
           capsule(2 + slot, hip, knee, 0.09, 0.068);
           capsule(10 + slot, knee, ankle, 0.066, 0.047);
-          limbs(hip, knee, 0.087, 0.069, denim);
-          limbs(knee, ankle, 0.069, 0.045, denim);
-          cuff(knee, ankle, 0.835, 0.895, 0.054, 0.051, 0x28344b);
-          cuff(knee, ankle, 0.895, 0.952, 0.051, 0.05, 0x475473);
-          sneaker(ankle, side);
+          S.HomeAvatar.trousers(m, hip, knee, ankle, coarse, axes ? { torso, axes } : null);
+          cuff(knee, ankle, 0.835, 0.895, 0.058, 0.056, 0x28344b);
+          cuff(knee, ankle, 0.895, 0.952, 0.056, 0.054, 0x475473);
+          rod(along(knee, ankle, 0.935), ankle, 0.043, 0xc1b7a4, T.linen, 14, 0.041);
+          group(...ankle, step?.toeOut ?? -0.055 * side, () => S.HomeSneaker.draw(m, side, step?.boot, coarse));
           if (wash) continue;
-          const arm = 0.213 * side,
-            sz = -0.49 * Math.sin(lean),
-            sy = hips + 0.45 * Math.cos(lean);
-          const shoulder = [0.168 * side, sy, sz],
-            elbow = [arm, sy - 0.272, sz + 0.04 + 0.13 * swing];
-          const wrist = [arm, sy - 0.506, sz - 0.072 + 0.239 * swing];
+          const shoulder = axes
+            ? S.HomeMesh.add(torso, S.HomeMesh.apply([0.168 * side, 0.45, 0], axes))
+            : [0.168 * side, hips + 0.45 * Math.cos(lean), -0.49 * Math.sin(lean)];
+          const [, sy, sz] = shoulder;
+          const arm = step ? torso[0] + 0.231 * side : 0.213 * side;
+          const elbow = [arm, sy - 0.272, sz + 0.04];
+          const wrist = [arm, sy - 0.506, sz - 0.072];
           if (cycling) {
             wrist.splice(0, 3, ...S.HomeAvatar.handle(side));
             bendElbow(shoulder, elbow, wrist, side, 0.79);
@@ -456,8 +451,8 @@
             bendElbow(shoulder, elbow, wrist, side);
           } else {
             // Swing about each joint with invariant segment lengths.
-            const a = 0.15 + 0.442 * swing,
-              b = -0.449 + 0.493 * swing;
+            const a = step ? -step.arm : 0.15,
+              b = step ? -step.elbow : -0.449;
             const plane = Math.sqrt(0.28 ** 2 - (arm - shoulder[0]) ** 2);
             elbow.splice(0, 3, arm, sy - plane * Math.cos(a), sz + plane * Math.sin(a));
             wrist.splice(0, 3, arm, elbow[1] - 0.261 * Math.cos(b), elbow[2] + 0.261 * Math.sin(b));
@@ -594,5 +589,5 @@
     });
     return m.patches;
   }
-  S.HomeActor = Object.freeze({ build, crank, seat, pedal, stride, foot, floorPose, mealPose, leanAtTap });
+  S.HomeActor = Object.freeze({ build, crank, seat, pedal, stride, foot, floorPose, soles, mealPose, leanAtTap });
 })(globalThis);

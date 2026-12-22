@@ -109,7 +109,7 @@
     }
     s.walking = m > 1e-6;
     s.phase = (s.phase + (m * 2 * Math.PI) / S.HomeActor.stride) % (2 * Math.PI);
-    s.bob = s.walking && !reduced ? 0.011 * Math.sin(2 * s.phase) : 0;
+    s.bob = s.walking && !reduced ? S.HomeGait.bob(s.phase) : 0;
     return { m, arrived };
   }
   function pick(view, x, y, plan) {

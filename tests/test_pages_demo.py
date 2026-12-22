@@ -9211,7 +9211,34 @@ def test_webgl_apartment_orbit_uses_the_same_player_and_stops_moving_offline(
     page.keyboard.up("w")
     assert position()[2] == start[2] == 0
     page.locator("#hm-dock [data-hm=places]").click()
-    page.locator("#hm-sheet [data-hm=go-table]").click()
+    # Pause at the exact instant of dispatch, even on slow software WebGL.
+    page.evaluate("""() => {
+        document.querySelector('#hm-sheet [data-hm=go-table]').click();
+        document.querySelector('#hm-inspect').click();
+    }""")
+    page.wait_for_selector("#hm-root[data-stage=walking][data-closeup=true] #hm-stride")
+    paused = position(), page.inner_text("#hm-vitals")
+    for phase, label in [(26, "오른발"), (61, "양발"), (78, "왼발")]:
+        page.locator("#hm-stride").evaluate(
+            '(e,p)=>{e.value=p;e.dispatchEvent(new Event("input",{bubbles:true}))}',
+            phase,
+        )
+        page.wait_for_function(
+            "v=>document.querySelector('#hm-support').textContent===v",
+            arg=f"{label} · {phase}%",
+        )
+        assert (position(), page.inner_text("#hm-vitals")) == paused
+    page.locator("#hm-shoes").click()
+    page.wait_for_selector("#hm-shoes[aria-pressed=true]")
+    for w, h in [(568, 320), (320, 625)]:
+        page.set_viewport_size({"width": w, "height": h})
+        assert page.locator("#hm-motion").evaluate(
+            """e=>e.scrollWidth<=e.clientWidth+1 && e.getBoundingClientRect().bottom<=innerHeight"""
+        )
+    page.press("#hm-stride", "z")
+    page.wait_for_selector("#hm-root[data-paused=true][data-closeup=false]")
+    assert (position(), page.inner_text("#hm-vitals")) == paused
+    page.locator("#hm-freeze").click()
     page.select_option("#hm-food", "pie")
     page.fill("#hm-minutes", "20")
     page.check("#hm-manual")

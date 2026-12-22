@@ -631,14 +631,10 @@
     });
   }
 
-  // Wrap a single sleeve around the two rigid links. The convex side of
-  // the elbow rolls around the joint. The inner edge meets at the crease.
-  // Compress the inside seam at tight angles instead of extending it
-  // all the way to the shoulder or the wrist.
-  const sleeveProfiles = new Map();
+  const sleeves = new Map(),
+    legs = new Map();
   function sleeveProfile(coarse) {
-    const nx = coarse ? 12 : 24,
-      arc = coarse ? 3 : 6;
+    const arc = coarse ? 3 : 6;
     // Segment (upper, round, lower), fraction of length, radius, gathering.
     const rows = [
       [0, -0.299, 1, 0],
@@ -674,22 +670,99 @@
         kind === 1 ||
         [0, -0.299, -0.199, 0.28, 0.6, 0.762, 0.868, 0.152, 0.36, 0.582, 0.711, 0.816].includes(u),
     );
+    return profile(rows, coarse, S.HomeMesh.Mat.sleeve, 0x327272, 0.064, 0.816);
+  }
+  // A tapered leg with gathers over the knee and calf. The final
+  // three rows disappear into the rolled hem. Dimensions in mm.
+  function trouserProfile(coarse) {
+    const arc = coarse ? 3 : 6;
+    const rows = [
+      [0, -0.16, 43, 0],
+      [0, -0.09, 76, 0],
+      [0, 0, 89, 0.4],
+      [0, 0.09, 92, 0.55],
+      [0, 0.18, 92, 0.7],
+      [0, 0.3, 90, 1],
+      [0, 0.41, 87, 0.8],
+      [0, 0.53, 84, 0.65],
+      [0, 0.638, 81, 0.85],
+      [0, 0.705, 78, 0.87],
+      [0, 0.772, 81, 1],
+      [0, 0.817, 75, 0.95],
+      [0, 0.851, 79, 1],
+      [0, 0.9, 74, 0.88],
+      [0, 0.956, 73, 0.7],
+      ...Array.from({ length: arc + 1 }, (_, i) => [1, i / arc, 72, 0.48]),
+      [2, 0.061, 70, 0.85],
+      [2, 0.103, 74, 1],
+      [2, 0.158, 68, 0.98],
+      [2, 0.223, 70, 0.9],
+      [2, 0.302, 72, 0.85],
+      [2, 0.407, 69, 0.82],
+      [2, 0.53, 65, 0.79],
+      [2, 0.641, 62, 0.94],
+      [2, 0.69, 59, 1],
+      [2, 0.725, 64, 1],
+      [2, 0.768, 58, 0.84],
+      [2, 0.81, 60, 0.83],
+      [2, 0.844, 55, 0],
+      [2, 0.899, 51, 0],
+    ].filter(
+      ([kind, u]) =>
+        !coarse ||
+        kind === 1 ||
+        [-0.16, 0, 0.18, 0.41, 0.638, 0.817, 0.9, 0.103, 0.223, 0.407, 0.641, 0.725, 0.81, 0.899].includes(u),
+    );
+    return profile(rows, coarse, S.HomeMesh.Mat.denim, 0x374761, 0.072, 0.899);
+  }
+
+  function profile(rows, coarse, m, color, jointRadius, hem) {
+    const nx = coarse ? 12 : 24;
     const columns = nx + 1,
       ny = rows.length - 1;
     const points = new Float32Array(columns * (ny + 1) * 6);
-    const patch = [{ nx, ny, w: 1, h: 1, m: S.HomeMesh.Mat.sleeve, color: 0x327272, points }];
+    const patch = [{ nx, ny, w: 1, h: 1, m, color, points }];
     const around = Array.from({ length: columns }, (_, i) => {
       const t = (tau * (i % nx)) / nx;
       return [Math.cos(t), Math.sin(t), Math.sin(3 * t - 0.7), Math.cos(t + 0.42), Math.cos(5 * t + 1.41)];
     });
-    return { rows, nx, ny, columns, points, patch, around };
+    return { rows, nx, ny, columns, points, patch, around, jointRadius, hem };
   }
   function sleeve(m, shoulder, elbow, wrist, coarse) {
-    if (!sleeveProfiles.has(coarse)) sleeveProfiles.set(coarse, sleeveProfile(coarse));
-    const { rows, nx, ny, columns, points, patch, around } = sleeveProfiles.get(coarse);
+    if (!sleeves.has(coarse)) sleeves.set(coarse, sleeveProfile(coarse));
+    garmentLink(m, shoulder, elbow, wrist, sleeves.get(coarse));
+  }
+  function trousers(m, hip, knee, ankle, coarse, fit) {
+    if (!legs.has(coarse)) legs.set(coarse, trouserProfile(coarse));
+    garmentLink(m, hip, knee, ankle, legs.get(coarse), fit);
+  }
+  // Constrain the waistband inside the shirt in the local frame of
+  // the ribbing. The legs and the chest turn in opposite directions.
+  function waist(points, { torso, axes }) {
+    const [a, b, c] = axes;
+    for (let i = 0; i < points.length; i += 6) {
+      const x = points[i] - torso[0],
+        y = points[i + 1] - torso[1],
+        z = points[i + 2] - torso[2];
+      const h = x * b[0] + y * b[1] + z * b[2];
+      if (h < -0.151) continue;
+      const u = x * a[0] + y * a[1] + z * a[2],
+        v = x * c[0] + y * c[1] + z * c[2];
+      const d = (u / 0.179) ** 2 + (v / 0.131) ** 2;
+      if (d <= 1) continue;
+      const t = clamp((h + 0.151) / 0.09);
+      const k = t * t * (3 - 2 * t) * (1 / Math.sqrt(d) - 1);
+      for (let j = 0; j < 3; j++) points[i + j] += k * (a[j] * u + c[j] * v);
+    }
+  }
+  // Wrap a continuous garment around two rigid links. The convex side
+  // rolls around the joint. The inner edge meets at the crease. Compress
+  // the inside seam at tight angles so it stays near the joint.
+  function garmentLink(m, start, joint, end, template, fit) {
+    const { rows, nx, ny, columns, points, patch, around, jointRadius, hem } = template;
     const { unit, sub, cross, add, scale } = S.HomeMesh;
-    const a = unit(sub(elbow, shoulder)),
-      b = unit(sub(wrist, elbow));
+    const a = unit(sub(joint, start)),
+      b = unit(sub(end, joint));
     let axis = cross(a, b);
     if (Math.hypot(...axis) < 1e-6) axis = cross(a, Math.abs(a[0]) < 0.9 ? [1, 0, 0] : [0, 0, 1]);
     const n = unit(axis),
@@ -698,7 +771,7 @@
     const theta = Math.acos(clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1));
     const side = unit(add(out, aft));
     const bend = 1 / Math.max(0.43, Math.cos(theta * 0.5));
-    const crease = scale(side, 0.064 * bend);
+    const crease = scale(side, jointRadius * bend);
     for (let j = 0; j <= ny; j++) {
       const [kind, f, r, shake] = rows[j];
       const corner = kind === 1,
@@ -706,12 +779,12 @@
       const turn = corner ? theta * f : 0;
       const radial = corner ? add(scale(out, Math.cos(turn)), scale(a, Math.sin(turn))) : upper ? out : aft;
       const center = corner
-        ? elbow
+        ? joint
         : upper
-          ? add(shoulder, scale(sub(elbow, shoulder), f))
-          : add(elbow, scale(sub(wrist, elbow), f));
+          ? add(start, scale(sub(joint, start), f))
+          : add(joint, scale(sub(end, joint), f));
       const gather = Math.sin(f * (upper ? 14 : 19) + 0.57) * 0.0022;
-      const join = corner ? 1 : upper ? clamp(f) ** 1.3 : clamp(1 - f / 0.816) ** 1.24;
+      const join = corner ? 1 : upper ? clamp(f) ** 1.3 : clamp(1 - f / hem) ** 1.24;
       const along = upper ? a : b;
       for (let i = 0; i <= nx; i++) {
         const [x, y, tuck, width, fold] = around[i];
@@ -730,6 +803,7 @@
         }
       }
     }
+    if (fit) waist(points, fit);
     const stride = 6 * columns;
     for (let j = 0; j <= ny; j++)
       for (let i = 0; i <= nx; i++) {
@@ -766,5 +840,5 @@
       }
     m.instance(patch, true);
   }
-  S.HomeAvatar = Object.freeze({ hand, handle, head, shirt, sleeve });
+  S.HomeAvatar = Object.freeze({ hand, handle, head, shirt, sleeve, trousers });
 })(globalThis);

@@ -505,7 +505,9 @@
       }
       if (id)
         status(
-          carrying ? t('식탁으로 옮기는 중', 'Carrying the tray') : t('이동 중', 'Walking') + ' · ' + station(id),
+          carrying
+            ? t('식탁으로 옮기는 중', 'Carrying the tray')
+            : t('목적지', 'Destination') + ' · ' + station(id),
           'walking',
         );
       refresh();

@@ -18,7 +18,8 @@ def run(script):
             "-e",
             """
     const assert=require("node:assert/strict");
-    for(const module of ["food_data","foods","dynamics","session","home_map","home_sun","home_day"])
+    for(const module of ["food_data","foods","dynamics","session","home_map","home_sun","home_day",
+                         "walkway_motion","home_gait","home_sneaker"])
       require("./hwm_"+module+".js");
     const {HomeMap:M,HomeDay:H,Foods:F,Dynamics:D}=HWMStudio;
     const at=id=>M.stations[id][0];
@@ -2269,5 +2270,150 @@ def test_home_sun_settings_round_trip_only_for_valid_nondefault_views():
       }
       assert.throws(()=>C.load(JSON.stringify({...o,format:'hwm.home/3'})),/homeFile/);
       assert.throws(()=>C.load(JSON.stringify({...o,sun:L.standard})),/homeFile/);
+    }
+    """)
+
+
+def test_home_walk_retargets_the_comfortable_cycle_to_fixed_length_legs():
+    run("""
+    for(const m of ['home_mesh','home_actor','home_player'])require('./hwm_'+m);
+    const {HomeGait:G,HomeMesh:B,HomePlayer:P,HomeActor:A,WalkwayMotion:W}=HWMStudio;
+    const measured=W.speeds.find(v=>v.condition==='C4').motion;
+    const total=4096,tau=2*Math.PI;
+    const mae=[0,0],stance=[0,0],peak=[0,0];
+    const length=(a,b)=>Math.hypot(...B.sub(a,b));
+    let prev=G.frame(0),both=0;
+    for(let i=1;i<=total;i++){
+        const phase=i*tau/total,frame=G.frame(phase);
+        assert(Math.abs(frame.y-prev.y)*total<.43);
+        assert(Math.abs(G.bob(phase))<.0111);
+        for(let j=0;j<2;j++){
+          const f=frame.feet[j],{hip:h,knee:k,ankle:a}=f;
+          if(!f.swing)stance[j]++;
+          assert(Math.abs(length(h,k)-.441)<1e-9);
+          assert(Math.abs(length(k,a)-.433)<1e-9);
+          assert(length(k,prev.feet[j].knee)*total<2.1);
+          const t=(i/total+.75+(j?0:.5+measured.leftOn/100))%1;
+          const read=part=>{
+            const s=measured.pose[(j?'R':'L')+part],x=s.length*t,l=Math.floor(x);
+            return s[l]*(1-x+l)+s[(l+1)%s.length]*(x-l);
+          };
+          const pitch=(p,q)=>Math.atan2(p[2]-q[2],p[1]-q[1])*360/tau;
+          const e=Math.abs(pitch(h,k)-pitch(k,a)-read('thigh')+read('shank'));
+          mae[j]+=e/total;
+          peak[j]=Math.max(e,peak[j]);
+        }
+        if(frame.feet.every(f=>!f.swing))both++;
+        prev=frame;
+    }
+    // Fidelity to the input channel, not a held-out medical evaluation.
+    assert(mae[0]<.95&&mae[1]<1.08,mae);
+    assert(peak[0]<4.1&&peak[1]<7,peak);
+    assert(Math.abs(stance[0]/total-measured.leftStance/100)<=1/total);
+    assert(Math.abs(stance[1]/total-measured.stance/100)<=1/total);
+    assert(both===stance[0]+stance[1]-total);
+    const p=P.initial(),q=P.initial();
+    for(let i=0;i<56;i++){
+       P.step(p,.01,{forward:1});P.step(q,.01,{forward:1},false,true);
+       assert.deepEqual(p.p,q.p);assert.equal(p.phase,q.phase);assert.equal(q.bob,0);
+    }
+    assert.deepEqual(A.floorPose(p).legs,A.floorPose(q).legs);
+    """)
+
+
+def test_home_shoes_follow_the_sole_and_shadows_clear_the_floor_in_both_resolutions():
+    run("""
+    for(const m of ['home_mesh','home_actor'])require('./hwm_'+m);
+    const {HomeGait:G,HomeMesh:Mesh,HomeActor:A,HomeSneaker:B}=HWMStudio;
+    const n=1024;
+    for(const coarse of [true,false]){
+      const old=[[],[]];
+      let locked=0,raised=0;
+      for(let i=0;i<=n;i++){
+        const phase=i*Math.PI*2/n;
+        const heading=.741,d=i*G.stride/n;
+        const p=[Math.sin(heading)*d,-Math.cos(heading)*d];
+        const pose=A.floorPose({p,phase,heading,walking:true});
+        const pads=A.soles(pose);
+        assert(pads.every(Number.isFinite));
+        for(const [index,f] of pose.gait.feet.entries()){
+           const m=Mesh.create(undefined,coarse);
+           m.group(p[0],0,p[1],-heading,()=>{
+             m.group(...f.ankle,f.toeOut,()=>B.draw(m,f.side,f.boot,coarse));
+           });
+           const patch=m.patches[0],base=patch.points;
+           let next=[],min=Infinity;
+           for(const {points:v} of m.patches)for(let j=0;j<v.length;j+=6){
+              min=Math.min(min,v[j+1]);
+              if(!(i%32)){
+                assert(Number.isFinite(v[j]+v[j+2]));
+                assert(Math.abs(Math.hypot(v[j+3],v[j+4],v[j+5])-1)<1e-5);
+              }
+           }
+           const expected=f.ankle[1]-f.boot.height;
+           assert(min>=-2e-7&&Math.abs(min-expected)<2e-7);
+           if(!f.swing)assert(min<2e-7);
+           if(min>.032)raised++;
+           // Sample the actual centreline vertices on the tread, independent of
+           // the player's footprint estimate. A given planted point stays put.
+           for(let k=0;k<base.length;k+=6*(patch.nx+1)){
+             const v=base.slice(k,k+3),prior=old[index][next.length];
+             if(prior&&v[1]<1e-7&&prior[1]<1e-7){
+                locked++;
+                assert(Math.hypot(v[0]-prior[0],v[2]-prior[2])<5e-6);
+             }
+             next.push(v);
+           }
+           old[index]=next;
+           // Each of the four contact occluders lies on the actual shoe.
+           for(let j=index*12;j<index*12+12;j+=3)
+             assert(next.some(q=>Math.hypot(q[0]-pads[j],q[1]-pads[j+2],q[2]-pads[j+1])<1e-6));
+        }
+      }
+      assert(locked>1200&&raised>30);
+    }
+    """)
+
+
+def test_home_stride_lens_keeps_the_feet_clear_of_mobile_controls_at_spawn():
+    run("""
+    for(const k of ['math','home_mesh','home_player','home_actor','home_follow','home_room','home_render'])
+      require('./hwm_'+k);
+    const {HomeActor:A,HomePlayer:P,HomeRender:R,HomeFollow:L,HomeRoom:T,
+           HomeMesh:B,HomeSneaker:K}=HWMStudio;
+    const rig=L.create(T.build());
+    // Available pixels below the shoes include the compact 50 px bar
+    // on landscape phones and the 104 px panel in taller viewports.
+    const sizes=[[320,568,118],[390,820,118],[568,320,59],[760,392,59],
+        [1280,720,125],[1440,900,135],[1024,780,125],[1136,546,127]];
+    for(const feet of [true,false]){
+      const s={...P.initial(),walking:true,follow:true,target:'bed',
+               orbit:{zoom:1,azimuth:0,tilt:0,feet}};
+      const original=JSON.stringify(s);
+      const views=sizes.map(([w,h,pad])=>{
+        const v=R.camera(w,h,s,rig);
+        assert(v.detail&&v.body);
+        assert(rig.sweep(v.pivot,B.sub(v.eye,v.pivot),.055)>.999);
+        return point=>{
+          const [u,y]=v.project(point);
+          assert(u>=0&&u<w&&y>0&&y<h-pad,[w,h,u,y,pad]);
+        };
+      });
+      for(let i=0;i<60;i++){
+        const f=A.floorPose({...s,phase:i*Math.PI/30});
+        if(!feet)for(const view of views)view([s.p[0],f.gait.y+.825,s.p[1]]);
+        const m=B.create();
+        m.group(s.p[0],0,s.p[1],-s.heading,()=>f.gait.feet.forEach(g=>{
+           m.group(...g.ankle,g.toeOut,()=>K.draw(m,g.side,g.boot,false));
+        }));
+        for(const q of m.patches.filter(p=>p.color===0x8e694c)){
+          const p=q.points;
+          for(let j=0;j<p.length;j+=6){
+             const xyz=[p[j],p[j+1],p[j+2]];
+             for(const view of views)view(xyz);
+          }
+        }
+      }
+      assert.equal(original,JSON.stringify(s));
     }
     """)

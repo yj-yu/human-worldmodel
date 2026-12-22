@@ -150,6 +150,11 @@
  ${btn('stop', t('중지', 'Stop'), icon('close', 16) + '<span id="hm-stop">' + t('중지', 'Stop') + '</span>', '', 'id="hm-cancel"')}
  <div id="hm-part" hidden><span><strong id="hm-taken"></strong><small id="hm-remaining"></small></span>
  ${btn('until', t('여기까지만 적용', 'Keep up to here'), '', '', 'id="hm-until"')}</div>
+ <div id="hm-step-tools" hidden>
+ <output id="hm-support" for="hm-stride"></output>
+ <input type="range" min="0" max="100" step="1" value="0" id="hm-stride" aria-label="${t('보행 한 주기 미리 보기', 'Preview one stride')}"/>
+ ${btn('shoes', t('발 가까이 보기', 'See foot contact'), t('발밑', 'Feet'), '', 'id="hm-shoes" aria-pressed="false"')}
+ </div>
  <div id="hm-slider" hidden>
  ${btn('earlier', t('1분 전', 'Back one minute'), '−1', 'hm-minute', 'id="hm-earlier"')}
  <input type="range" min="0" value="0" step="1" id="hm-seek" aria-label="${t('행동 시간 탐색', 'Seek through action')}"/>${btn('later', t('1분 후', 'Forward one minute'), '+1', 'hm-minute', 'id="hm-later"')}<output id="hm-elapsed" for="hm-seek"></output></div>

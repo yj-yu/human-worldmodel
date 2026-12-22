@@ -286,7 +286,36 @@
       scope.dataset.carrying = '0';
       redraw();
     }
+    // Scrub a single stride on a copy of the camera scene. Never seek
+    // the navigation controller, step the body clock or emit footfalls.
+    const stride = $('stride'),
+      shoes = $('shoes');
+    on(stride, 'input', () => {
+      if (!walkOrbit) return;
+      walkOrbit.percent = stride.valueAsNumber;
+      redraw();
+    });
+    on(shoes, 'click', () => {
+      if (!walkOrbit) return;
+      walkOrbit.feet = !walkOrbit.feet;
+      redraw();
+    });
+    function strideView(scene) {
+      if (!walkOrbit || preview) return;
+      scene.walking = true;
+      const percent = walkOrbit.percent;
+      if (percent != null) scene.phase = (0.25 + percent / 100) * 2 * Math.PI;
+      const value = percent ?? Math.round(((scene.phase / (2 * Math.PI) + 0.75) % 1) * 100);
+      const [left, right] = S.HomeGait.frame(scene.phase).feet;
+      const support = left.swing ? t('오른발', 'Right') : right.swing ? t('왼발', 'Left') : t('양발', 'Both');
+      const label = support + ' · ' + value + '%';
+      stride.value = String(value);
+      stride.setAttribute('aria-valuetext', label);
+      $('support').textContent = label;
+      shoes.setAttribute('aria-pressed', String(!!walkOrbit.feet));
+    }
     function updateLens(close) {
+      $('step-tools').hidden = !(close && walkOrbit && !preview);
       const lens = $('inspect');
       lens.hidden = (!preview && !player.target) || !!flat;
       scope.querySelector('[data-hm="undo"]').hidden = !lens.hidden;
@@ -405,6 +434,7 @@
         scene.plan = false;
         scene.follow = true;
         scene.orbit = lensState();
+        strideView(scene);
       }
       if (preview) {
         scene.action = { ...preview.cfg, phase: preview.fraction };
@@ -706,7 +736,7 @@
         if (!e.repeat) pause();
         return;
       }
-      if (blocked() || e.target.closest?.('input:not(#hm-seek),textarea,select')) return;
+      if (blocked() || e.target.closest?.('input:not(#hm-seek):not(#hm-stride),textarea,select')) return;
       if (e.code === 'KeyP') {
         e.preventDefault();
         if (!e.repeat) callbacks.flow();
@@ -723,7 +753,7 @@
         if (!e.repeat) inspect();
         return;
       }
-      if (e.target.id === 'hm-seek' && !['KeyV', 'KeyC'].includes(e.code)) return;
+      if (['hm-seek', 'hm-stride'].includes(e.target.id) && !['KeyV', 'KeyC'].includes(e.code)) return;
       if (inspecting() || (walkHold && !flat)) {
         const motion = {
           ArrowLeft: [-0.14, 0],

@@ -59,12 +59,15 @@
     }
     // A temporary lens for a single action. Its coordinates never feed
     // the walking controller, activity replay or saved player pose.
-    function detail(aspect, s) {
+    function detail(aspect, s, height) {
       const {
         center: [x, z],
         angle,
       } = S.HomeActor.floorPose(s);
       const { id, kind } = s.action || {};
+      const short = height <= 532;
+      const shoes = !!(s.target && !s.action && s.orbit.feet);
+      const walk = !!(s.target && !s.action && !s.tray?.length && !shoes);
       // Aim between the eyes and the working hands. For wall-backed
       // activities start from the accessible side of the room.
       const [dx, y, dz, angle0, elevation, radius] =
@@ -77,29 +80,46 @@
           bed: kind === 'asleep' ? [0, 0.988, -0.529, 1.198, 0.608, 0.912] : [0, 1.283, 0.159, 0.985, 0.18, 1.24],
           sofa: [-0.139, 1.106, 0, 1.12, 0.169, 1.293],
         }[id] ||
-        (s.target
-          ? [0.14 * Math.sin(angle), 1.32, -0.14 * Math.cos(angle), angle - 2.43, 0.15, 1.57]
-          : [0.15 * Math.sin(angle), 1.53, -0.15 * Math.cos(angle), angle + 2.03, 0.078, 0.92]);
+        (shoes
+          ? [0, height < 820 ? 0.156 : 0.182, 0, angle - 1.87, 0.321, Math.max(1.099, 0.956 / aspect)]
+          : walk
+            ? [0, height < 640 ? 0.698 : 0.79, 0, angle - 2.08, 0.113, 3.185]
+            : s.target
+              ? [0.14 * Math.sin(angle), 1.32, -0.14 * Math.cos(angle), angle - 2.43, 0.15, 1.57]
+              : [0.15 * Math.sin(angle), 1.53, -0.15 * Math.cos(angle), angle + 2.03, 0.078, 0.92]);
       const pivot = [x + dx, y, z + dz];
-      const yaw = angle0 + s.orbit.azimuth;
+      let yaw = angle0 + s.orbit.azimuth;
       const pitch = clip(elevation + s.orbit.tilt, -0.63, 1.28);
       const reach = radius / s.orbit.zoom;
       // When the wall would put the eye inside the face, look from the
       // nearest safe direction. The stepping is in space, independent of
       // animation time, so dragging a replay never changes the saved pose.
       const minimum = Math.min(0.462, reach * 0.96);
-      const candidate = (turn, elev) => {
+      const candidate = (turn, elev, span = reach) => {
         const angle = clip(elev, -0.63, 1.36);
-        const length = reach * Math.cos(angle);
+        const length = span * Math.cos(angle);
         const ray = [
           -length * Math.sin(turn),
-          clip(reach * Math.sin(angle), 0.705 - y, 2.52 - y),
+          clip(span * Math.sin(angle), (shoes ? 0.127 : 0.705) - y, 2.52 - y),
           length * Math.cos(turn),
         ];
         const limit = sweep(pivot, ray, 0.056);
         const distance = limit * Math.hypot(...ray);
         return { eye: pivot.map((v, i) => v + ray[i] * limit), distance };
       };
+      if (walk || shoes) {
+        // Choose a clear initial view at the unzoomed distance. Keep
+        // its bearing fixed as the user orbits, zooms or scrubs the pose.
+        let safe = 0;
+        for (let j = 0; j < 24 && safe < radius * 0.957; j++) {
+          const turn = angle0 + ((j % 2 ? 1 : -1) * Math.ceil(j / 2) * Math.PI) / 12;
+          const open = candidate(turn, elevation, radius).distance;
+          if (open > safe) {
+            yaw = turn + s.orbit.azimuth;
+            safe = open;
+          }
+        }
+      }
       let choice = candidate(yaw, pitch);
       if (choice.distance < minimum) {
         search: for (let i = 1; i <= 18; i++) {
@@ -119,12 +139,25 @@
       }
       const { eye, distance } = choice;
       if (distance < 0.327) return null;
-      const fov = clip(0.792 * (1.45 / aspect) ** 0.32, 0.733, 1.423);
+      let fov = clip(0.792 * (1.45 / aspect) ** 0.32, 0.733, 1.423);
+      if (walk || shoes) {
+        // Leave room for the controls under the contact points.
+        const span = shoes
+          ? Math.max(0.598 / aspect, short ? 0.532 : height < 640 ? 0.652 : height < 820 ? 0.526 : 0.492)
+          : short
+            ? 1.438
+            : height < 640
+              ? 1.57
+              : height < 820
+                ? 1.36
+                : 1.183;
+        fov = Math.max(fov, Math.min(1.51, 2 * Math.atan(span / (distance * s.orbit.zoom))));
+      }
       return { eye, target: pivot, pivot, distance, body: true, settling: false, detail: true, fov };
     }
-    function frame(aspect, s, dt = Infinity) {
+    function frame(aspect, s, dt = Infinity, height = 900) {
       if (s.orbit && (s.action || s.target)) {
-        const closer = detail(aspect, s);
+        const closer = detail(aspect, s, height);
         if (closer) {
           reset();
           return closer;

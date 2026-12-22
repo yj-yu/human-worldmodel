@@ -12,7 +12,7 @@
     const tracking = scene.cabinet
       ? S.HomePantry.lens(aspect)
       : !plan && scene.follow && rig
-        ? rig.frame(aspect, scene, dt)
+        ? rig.frame(aspect, scene, dt, h)
         : null;
     if (tracking) ({ eye, target, fov } = tracking);
     else rig?.reset();
@@ -565,7 +565,9 @@
         plan: true,
         heading: plan || scene.follow || scene.walking ? scene.heading : scene.yaw,
       };
-      const { center, angle, contact } = S.HomeActor.floorPose(full);
+      const placement = S.HomeActor.floorPose(full);
+      const { center } = placement;
+      const soles = S.HomeActor.soles(placement);
       const lightVP = sunView(center, ray);
       const roomVP = roomView(ray);
       if (!scene.cabinet) cast(full, center);
@@ -606,9 +608,7 @@
         gl.uniform1f(u.uReady, ready ? 1 : 0);
         gl.uniformMatrix4fv(u.uVP, false, lens.vp);
         gl.uniform2fv(u.uFeet, center);
-        gl.uniform3fv(u.uLeftFoot, contact[0]);
-        gl.uniform3fv(u.uRightFoot, contact[1]);
-        gl.uniform2f(u.uAcross, Math.cos(angle), Math.sin(angle));
+        gl.uniform3fv(u['uSoles[0]'], soles);
         gl.uniform1i(u.uCaster, 4);
         gl.uniform1i(u.uBuilding, building ? 13 : 4);
         gl.uniform1f(u.uSunSize, building ? depthSize : 0);
