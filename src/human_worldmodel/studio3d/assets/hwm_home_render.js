@@ -9,7 +9,11 @@
     const { p, yaw, pitch, plan = false, bob = 0, height = 1.54, zoom = 1 } = scene;
     const aspect = w / h;
     let eye, target, fov;
-    const tracking = !plan && scene.follow && rig ? rig.frame(aspect, scene, dt) : null;
+    const tracking = scene.cabinet
+      ? S.HomePantry.lens(aspect)
+      : !plan && scene.follow && rig
+        ? rig.frame(aspect, scene, dt)
+        : null;
     if (tracking) ({ eye, target, fov } = tracking);
     else rig?.reset();
     if (plan) {
@@ -395,6 +399,20 @@
       actor.draw();
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
+    let shelving, doors, previousDoor;
+    function drawCabinet(amount) {
+      if (!shelving) {
+        shelving = buffer();
+        doors = buffer();
+        shelving.upload(M.arrays(S.HomePantry.cabinet()));
+      }
+      if (amount !== previousDoor) {
+        previousDoor = amount;
+        doors.upload(M.arrays(S.HomePantry.doors(amount)), gl.DYNAMIC_DRAW);
+      }
+      shelving.draw();
+      doors.draw();
+    }
     const restCranks = buffer();
     restCranks.upload(M.arrays(S.HomeActor.crank()));
     gl.enable(gl.DEPTH_TEST);
@@ -423,6 +441,7 @@
         ready,
         minute,
         climate,
+        scene.cabinet,
         moving,
         plan,
         view.body,
@@ -453,7 +472,7 @@
       };
       const { center, angle, contact } = S.HomeActor.floorPose(full);
       const lightVP = sunView(center);
-      cast(full, center, lightVP);
+      if (!scene.cabinet) cast(full, center, lightVP);
       function pass(lens, shape, x, y, plane, frame) {
         gl.viewport(0, 0, x, y);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -484,14 +503,16 @@
         gl.uniform3fv(u.uRightFoot, contact[1]);
         gl.uniform2f(u.uAcross, Math.cos(angle), Math.sin(angle));
         gl.uniform1i(u.uCaster, 4);
-        gl.uniform1f(u.uShadow, shadows ? 1 : 0);
+        gl.uniform1f(u.uPantry, scene.cabinet || 0);
+        gl.uniform1f(u.uShadow, shadows && !scene.cabinet ? 1 : 0);
         gl.uniformMatrix4fv(u.uSunVP, false, lightVP);
         gl.uniform4fv(u.uUse, highlight || [0, 0, 0, 0]);
         const indices = visibility?.choose(lens, plan, moving, Math.max(0, -plane), frame);
         submitted += indices ? indices.length / 3 : triangles;
         staticBatch.draw(indices);
         if (!cycling) restCranks.draw();
-        if (plan || view.body || plane < 0) actor.draw();
+        if (scene.cabinet) drawCabinet(scene.cabinet);
+        else if (plan || view.body || plane < 0) actor.draw();
         else if (scene.action) {
           const props = S.HomeActor.build({ ...scene, coarse: full.coarse });
           if (cycling) props.push(...S.HomeActor.crank(scene.action));
@@ -506,7 +527,7 @@
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
       submitted = 0;
-      const pane = !plan ? mirrorRegion(view, w, h) : null;
+      const pane = !plan && !scene.cabinet ? mirrorRegion(view, w, h) : null;
       let plane = pane?.plane ?? 0;
       if (plane) {
         const down = Math.min(0.64, Math.sqrt((moving && software ? 46500 : 400000) / (width * height)));

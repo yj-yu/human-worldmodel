@@ -25,6 +25,7 @@ uniform mat4 uVP;
 uniform float uMap;
 out vec3 P,N,C;
 flat out int material,layer;
+uniform float uPantry;
 out vec2 chart;
 uniform highp sampler3D uField;
 uniform vec3 uOrigin,uGridScale,uInset;
@@ -46,7 +47,7 @@ void main(){
  material=int(aSurface.x+.25);layer=int(aSurface.y+.25);chart=aTex;
  roomLight=layer==4?lightAt(P,N):vec3(0.);
  gl_Position=uVP*vec4(P,1.);
- if(uMap>.5 && (layer==2||layer==3))gl_Position=vec4(0.,0.,2.,1.);
+ if((uMap>.5&&(layer==2||layer==3))||(layer==5&&uPantry>.0))gl_Position=vec4(0.,0.,2.,1.);
 }
 `;
   const background = `#version 300 es
@@ -169,6 +170,7 @@ float bodyAmbient(vec3 p,vec3 n){
  return max(.25,exp2(-1.18*sum*(1.-smoothstep(.9,1.56,dot(delta,delta)))));
 }
 uniform vec4 uUse;
+uniform float uPantry;
 uniform float uReady;
 ${common}
 float border(vec2 v,vec2 gap){
@@ -260,7 +262,7 @@ void main(){
  l=vec3(diffuse,light*max(0.,dot(normalize(ray),n)),.136+.302*max(n.y,0.)+.14*abs(n.x));
  }
 #ifndef QUICK
- if(layer!=3) l.rb*=bodyAmbient(P,n);
+ if(layer!=3&&uPantry<=.0) l.rb*=bodyAmbient(P,n);
 #endif
  if(l.g>.002 && uLight.y>.002&&layer!=3)l.g*=shade();
  if(m==11||m==18){
@@ -370,6 +372,35 @@ void main(){
  float ao=.45*exp(-6.6*dot(d,d));
  irradiance*=max(.083,(1.-ao)*(1.-contact));
  }
+ }
+ if(layer==6){
+    // Fridge LEDs at the front edge light the shelves from above.
+    vec3 key=normalize(vec3(.36,.73,-.58));
+    float glow=.206+.627*max(dot(n,key),0.)+.171*abs(n.x);
+    float cabinet=smoothstep(2.944,3.082,P.z);
+    float open=smoothstep(.018,.28,uPantry);
+    // Shelf contact and bounce light. Project vertically onto the four
+    // tray heights and soften towards the edges of their footprints.
+    float level=clamp(floor((P.y-.806+.04)/.288),0.,3.);
+    float h=P.y-.806-level*.288;
+    float width=level<.5?.742/3.:.742/4.;
+    float x=(P.x+1.073)/width+(level<.5?.5:0.);
+    float dx=(fract(x)-.5)*width;
+    vec2 d=vec2(dx,P.z-3.154);
+    float radius=level<.5?.089:level>2.5?.055:.066;
+    float occlusion=exp(-1.1*dot(d,d)/(radius*radius)-58.*abs(h));
+    float falloff=1.-.52*smoothstep(3.128,3.54,P.z);
+    float led=exp(-21.*abs(abs(P.x+1.073)-.379)-12.*abs(P.z-3.079));
+    float rim=pow(1.-max(0.,dot(n,v)),3.);
+    float bounce=.74+.31*smoothstep(0.,.083,h)-.21*smoothstep(.203,.251,h);
+    float shade=1.-.136*smoothstep(.275,.381,abs(P.x+1.073));
+    float spot=pow(max(dot(reflection,key),0.),23.);
+    vec3 outside=(.58*day+.71*lamp+.017)*(.42+.82*glow);
+    float diffuse=(glow*falloff*shade*bounce+.32*led+.09*rim+spot*(spec+.08))*(1.-.88*occlusion);
+    irradiance=mix(outside,vec3(.86,.957,1.01)*diffuse*1.45*open,cabinet);
+#ifndef QUICK
+    if(m==0 && cabinet>.995)albedo*=.959+.09*tex;
+#endif
  }
  vec3 lin=albedo*albedo*irradiance;
  if(m==8)lin=albedo*albedo*(1.2+5.8*lamp);

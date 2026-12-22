@@ -9811,3 +9811,69 @@ def test_home_clock_counts_idle_minutes_as_one_undoable_wait_and_pauses_during_i
     tick_after(0)
     press("undo")
     page.wait_for_selector('#hm-root[data-minute="0"][data-actions="0"][data-rate="0"]')
+
+
+def test_home_fridge_preserves_a_mixed_meal_while_switching_to_water_offline(
+    staged_page,
+):
+    import json
+
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    page.fill("#hm-input", "냉장고 열어 줘")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector("#hm-use[data-kind=meal]")
+    submit = page.locator("#hm-use button[type=submit]")
+    assert submit.is_disabled()
+    assert page.is_hidden("#hm-shelves")
+    page.select_option("#hm-food", "gimbap")
+    press("food-add")
+    page.select_option("#hm-food", "egg")
+    page.fill("#hm-amount", "")
+    assert submit.is_disabled()
+    page.fill("#hm-amount", "1")
+    press("food-more")
+    press("food-add")
+    page.select_option("#hm-food", "juice")
+    assert page.input_value("#hm-minutes") == "25"
+    assert "530 g" in page.inner_text("#hm-recipe")
+    page.fill("#hm-minutes", "18")
+    page.check("#hm-manual")
+    press("mode-water")
+    page.fill("#hm-amount", "370")
+    press("mode-meal")
+    assert "13.9 g" in page.inner_text("#hm-recipe")
+    assert page.input_value("#hm-minutes") == "18"
+    assert page.is_checked("#hm-manual")
+    assert page.evaluate(
+        "()=>{const s=document.querySelector('#hm-sheet');return s.clientWidth===s.scrollWidth}"
+    )
+    submit.click()
+    page.wait_for_selector("#hm-root[data-paused=true]")
+    page.locator("#hm-seek").evaluate(
+        "(e)=>{e.value=540;e.dispatchEvent(new Event('input',{bubbles:true}))}"
+    )
+    assert "265 g" in page.inner_text("#hm-taken")
+    press("until")
+    page.wait_for_selector('#hm-root[data-minute="9"][data-events="1"]')
+    press("journal")
+    with page.expect_download() as file:
+        press("checkpoint")
+    event = json.loads(file.value.path().read_bytes())["visits"][-1][-1]
+    assert event["duration"] == 9 and event["amount"] == 33.15
+    assert event["offer"]["items"] == [
+        {"id": "gimbap", "grams": 230},
+        {"id": "egg", "grams": 100},
+        {"id": "juice", "grams": 200},
+    ]

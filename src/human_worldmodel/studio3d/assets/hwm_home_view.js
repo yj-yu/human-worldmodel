@@ -61,6 +61,62 @@
  <path id="hm-route" fill="none" stroke="#207c77" stroke-width=".12" stroke-dasharray=".23 .104"/>
  <g id="hm-me"><circle r=".38" fill="#164f57" stroke="#fff" stroke-width=".11"/><path d="M0-.82.259-.39Q0-.49-.259-.39Z" fill="#164f57"/></g></svg>`;
   }
+  function shelfButtons(t) {
+    const names = {
+      pie: ['초코파이', 'Pie'],
+      juice: ['주스', 'Juice'],
+      rice: ['밥', 'Rice'],
+      gimbap: ['김밥', 'Gimbap'],
+      ramyeon: ['라면', 'Noodles'],
+      potato: ['고구마', 'Sweet potato'],
+      bread: ['식빵', 'Bread'],
+      egg: ['달걀', 'Egg'],
+      water: ['물', 'Water'],
+    };
+    return S.HomePantry.items
+      .map(({ id }) => {
+        const name = id === 'water' ? t(...names.water) : t(...S.Foods.record(id).name);
+        const short = names[id] ? t(...names[id]) : name;
+        return btn('pick-' + id, name, `<span>${short}</span>`, '', 'aria-pressed="false"');
+      })
+      .join('');
+  }
+  function plate(foods, t) {
+    const chosen = foods.rows.map(({ id, count, valid }) => {
+      const label = t(...S.Foods.record(id).name);
+      const name = label + ' × ' + (valid ? count : '?');
+      const edit = btn('edit-' + id, name, '', '', `aria-pressed="${foods.active === id}"`);
+      const remove = btn('drop-' + id, label + t(' 빼기', ' · Remove'), icon('close', 13));
+      return `<span data-selected="${foods.active === id}" data-invalid="${!valid}">${edit}${remove}</span>`;
+    });
+    if (foods.active && foods.size < S.Foods.limit) chosen.push(btn('food-add', t('＋ 더 담기', '＋ Add food')));
+    return chosen.join('');
+  }
+  function nutrition(summary, active, t) {
+    const { weight, kcal, numeric: f, missing } = summary;
+    const box = active && S.Foods.record(active).box;
+    const facts = [
+      ['amount', t('탄수화물', 'Carbs')],
+      ['sugars', t('당류', 'Sugars')],
+      ['protein', t('단백질', 'Protein')],
+      ['fat', t('지방', 'Fat')],
+    ].map(([k, name]) => `<span>${name}<b>${f[k] == null ? '—' : f[k] + ' g'}</b></span>`);
+    const details = [
+      box ? btn('box', t('한 상자', 'One box') + ' · ' + box) : '',
+      missing.length
+        ? `<small>${t('일부 자료 누락 · ', 'Missing values · ')}${missing.map((k) => ({ fiber: t('식이섬유', 'fiber'), moisture: t('수분', 'water') })[k] || k).join(', ')}</small>`
+        : '',
+      f.amount > 150
+        ? `<p>${t('큰 섭취량은 자료 범위 밖의 가정입니다.', 'Large portions exceed the evidence range.')}</p>`
+        : '',
+    ];
+    const activePart = summary.items.find((x) => x.id === active);
+    const line =
+      activePart && summary.items.length > 1
+        ? `<small>${t(...S.Foods.record(active).name)} · ${activePart.grams} g</small>`
+        : '';
+    return `<div class="hm-total"><b>${weight} g</b> · ${kcal} kcal</div>${line}<div class="hm-nutrients">${facts.join('')}</div>${details.join('')}`;
+  }
   function markup({ t }) {
     const help = t(
       '이동 키나 바닥을 눌러 걷고, 드래그해 시선을 돌리세요.',
@@ -68,6 +124,7 @@
     );
     return `<section id="hm-root" aria-label="${t('집에서 생활하기', 'Life at home')}">
  <canvas id="hm-surface" tabindex="0" aria-label="${help}"></canvas>
+ <div id="hm-shelves" role="group" aria-label="${t('냉장고 선반', 'Fridge shelves')}" hidden>${shelfButtons(t)}</div>
  <div id="hm-markers"></div>
  <div id="hm-hint" aria-hidden="true" class="hm-glass" hidden></div>
  <div class="hm-top">
@@ -167,14 +224,16 @@
     if (kind === 'meal') {
       label = t('먹기', 'Eat');
       content =
+        `<div id="hm-plate" role="group" aria-label="${t('담은 음식', 'Selected foods')}"></div>` +
         select(
           'food',
           t('음식', 'Food'),
-          S.Foods.labels.map((k) => [k, t(...S.Foods.record(k).name)]),
-          id === 'table' ? 'pie' : 'banana',
+          [['', t('음식 선택', 'Choose food')], ...S.Foods.labels.map((k) => [k, t(...S.Foods.record(k).name)])],
+          id === 'table' ? 'pie' : '',
         ) +
-        field('amount', t('수량', 'Servings'), 1, 0.1, 20, '<span id="hm-unit"></span>', 0.1) +
-        `<div id="hm-recipe"></div>` +
+        `<div class="hm-portions">${field('amount', t('수량', 'Servings'), 1, 0.1, 20, '<span id="hm-unit"></span>', 0.1)}
+        ${btn('food-less', t('하나 줄이기', 'One less'), '−')}${btn('food-more', t('하나 늘리기', 'One more'), '+')}</div>` +
+        `<div id="hm-recipe" aria-live="polite"></div>` +
         minutes(5);
     } else if (kind === 'coffee') {
       label = t('커피 마시기', 'Drink coffee');
@@ -184,7 +243,12 @@
         `<p>${t('카페인만 계산합니다. 물과 우유는 따로 추가하세요.', 'Caffeine only. Add water and milk separately.')}</p>`;
     } else if (kind === 'water') {
       label = t('물 마시기', 'Drink water');
-      content = field('amount', t('물', 'Water'), 300, 10, 1500, 'mL') + minutes(2, 240);
+      content =
+        (id === 'fridge'
+          ? `<p>${t('물만 기록합니다. 담아둔 음식은 식사에서 확인하세요.', 'Records water only. Return to Meal to see the selected food.')}</p>`
+          : '') +
+        field('amount', t('물', 'Water'), 300, 10, 1500, 'mL') +
+        minutes(2, 240);
     } else if (kind === 'ergometer') {
       label = t('자전거 타기', 'Pedal');
       content =
@@ -216,7 +280,7 @@
         `<div class="hm-short">${[5, 15, 30, 60].map((n) => btn('min-' + n, n + t('분', ' min'))).join('')}</div>
  <p>${t('깨어 있는 휴식으로 계산합니다. 수면 단계와 자세별 변화는 포함하지 않습니다.', 'Awake rest. No sleep stages or posture-specific effects.')}</p>`;
     }
-    return `${options.length > 1 ? ' <div class="hm-short">' + options.map((k) => btn('mode-' + k, k === 'rest' ? t('휴식', 'Rest') : l.eventName(k), '', '', `aria-pressed="${k === kind}"`)).join('') + '</div>' : ''}
+    return `${options.length > 1 ? ' <div class="hm-short">' + options.map((k) => btn('mode-' + k, k === 'meal' ? t('식사', 'Meal') : k === 'rest' ? t('휴식', 'Rest') : l.eventName(k), '', '', `aria-pressed="${k === kind}"`)).join('') + '</div>' : ''}
  <form id="hm-use" data-kind="${kind}">${content}<div id="hm-preview"></div>${manual(t)}<button type="submit" class="hm-go">${icon(iconAt[id] || 'clock', 17)}${label}</button></form>`;
   }
   function places(player, { t }) {
@@ -429,6 +493,8 @@
     climateText,
     balance,
     btn,
+    plate,
+    nutrition,
     place,
     placeName,
     form,

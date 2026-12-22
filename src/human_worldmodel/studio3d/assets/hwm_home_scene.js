@@ -81,6 +81,7 @@
       drag = null,
       stick = null,
       gesture = 0;
+    let openedAt = null;
     let frame = 0,
       last = 0,
       still = 0,
@@ -168,6 +169,8 @@
       renderer = null;
       plan = true;
       scope.dataset.flat = 'true';
+      scope.dataset.pantry = 'false';
+      $('shelves').hidden = true;
       if (view) {
         inputs();
         redraw();
@@ -283,12 +286,31 @@
         label.hidden = !visible;
       }
     }
+    function showShelves(view, ready) {
+      const shelf = $('shelves');
+      if (!ready) {
+        shelf.hidden = true;
+        return;
+      }
+      for (const { id, x, y, width, height } of S.HomePantry.targets(view)) {
+        const b = shelf.querySelector(`[data-hm="pick-${id}"]`);
+        Object.assign(b.style, { left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px' });
+      }
+      shelf.hidden = false;
+    }
     function draw(moving = false, dt = Infinity) {
       if (signal.aborted || document.hidden) return;
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
       if (!w || !h) return;
       const scene = { ...player, ...preview?.cfg.pose, ...callbacks.state(), plan, zoom };
+      if (!flat && scene.pantry) {
+        const time = performance.now();
+        openedAt ??= time;
+        scene.plan = scene.follow = false;
+        scene.cabinet = reduced ? 1 : clamp((time - openedAt) / 580, 0.001, 1);
+        if (scene.cabinet < 1) redraw();
+      } else openedAt = null;
       if (preview) {
         scene.action = { ...preview.cfg, phase: preview.fraction };
         if (inspecting()) {
@@ -312,7 +334,8 @@
       if (flat) view = flat.draw(scene);
       else {
         view = R.camera(w, h, scene, renderer.rig, reduced ? Infinity : dt);
-        renderer.render(view, scene, moving || view.settling);
+        renderer.render(view, scene, moving || view.settling || (scene.cabinet && scene.cabinet < 1));
+        if (scene.cabinet) showShelves(view, scene.cabinet === 1);
         const info = renderer.info();
         scope.dataset.lit = String(info.ready);
         scope.dataset.shadows = String(info.shadows);
@@ -593,7 +616,7 @@
       on(canvas, 'pointerdown', (e) => {
         clearHint();
         if (blocked()) {
-          callbacks.dismiss();
+          if (scope.dataset.pantry !== 'true') callbacks.dismiss();
           return;
         }
         if (e.button !== 0 || (preview && (flat || (!inspecting() && (plan || !preview.paused))))) return;

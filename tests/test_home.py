@@ -144,6 +144,11 @@ def test_routes_are_built_from_actions_across_languages_and_clocks():
       assert.equal(I.link("집에서 물 400mL").request,"물 400mL");
       assert.equal(I.link("집중해서 달리기"),null);
       assert.equal(I.destination("go to the fridge"),'fridge');
+      for (const text of ['냉장고 열기','냉장고 열어 줘','Open the fridge!','open refrigerator'])
+        assert.deepEqual(await I.read(text,a,Q.parse),{id:'fridge'});
+      const open=await I.read("한 시간 쉬고 냉장고 열어줘",a,Q.parse);
+      assert.equal(open.jobs[0].input.duration,60);
+      assert.deepEqual(open.jobs[1],{id:"fridge",visit:true});
       assert.equal((await I.read("화장실로 가자",a,Q.parse)).id,'toilet');
       const {jobs}=await I.read("초코파이 한 상자 먹고 한 시간 뒤 소변",a,Q.parse);
       assert.deepEqual(jobs.map(x=>x.id),['table','sofa','toilet']);
@@ -1146,4 +1151,93 @@ def test_light_occluders_are_anchored_to_the_current_pose_at_both_detail_levels(
       assert(moving.indices.length<exact.indices.length);
       if(!id)assert(moving.indices.length<exact.indices.length*.42);
     }
+    """)
+
+
+def test_fridge_shelves_have_separate_hit_targets_at_phone_and_desktop_aspects():
+    run("""
+    for (const key of ['math','home_mesh','home_kitchen','home_render','home_pantry','home_player'])
+      require('./hwm_'+key);
+    const {HomePantry:B,HomeMesh:G,HomePlayer:P,HomeRender:R}=HWMStudio;
+    assert.deepEqual(B.items.map(x=>x.id).sort(),[...F.labels,'water'].sort());
+    for(const patches of [B.cabinet(), B.doors(0), B.doors(.51), B.doors(1)]){
+      const {vertices,indices}=G.arrays(patches);
+      assert(vertices.every(Number.isFinite));
+      assert(indices.length>30000&&indices.every(i=>i<vertices.length/13));
+      assert(patches.every(g=>g.layer===6));
+    }
+    const player=P.initial();
+    for(const [w,h] of [[320,270],[500,978],[400,760],[1240,720],[1250,382]]){
+      const view=R.camera(w,h,{...player,cabinet:1});
+      const boxes=B.targets(view);
+      assert.equal(boxes.length,B.items.length);
+      for(const [i,{id,x,y,width,height}] of boxes.entries()){
+        const item=B.items[i];
+        assert.equal(id,item.id);
+        const [u,v]=view.project([item.x,item.y+.058,item.z]);
+        assert(x<=u&&u<=x+width&&y<=v&&v<=y+height);
+        assert(x>=0&&x+width<=w&&y>=0&&y+height<=h);
+        assert(width>=32&&height>=44);
+        for(const b of boxes.slice(0,i)){
+          const dx=Math.min(x+width,b.x+b.width)-Math.max(x,b.x);
+          const dy=Math.min(y+height,b.y+b.height)-Math.max(y,b.y);
+          assert(dx<.001||dy<.001);
+        }
+      }
+    }
+    """)
+
+
+def test_pantry_selection_reuses_public_food_facts_and_a_single_meal_event():
+    run("""
+    require('./hwm_home_pantry');
+    const {createPlate}=HWMStudio.HomePantry;
+    const plate=createPlate();
+    assert.throws(()=>plate.entries(),/plateEmpty/);
+    assert.throws(()=>plate.select('water'),/food/);
+    plate.select('gimbap');
+    plate.select('egg'); plate.amount(2);
+    plate.select('milk');
+    plate.select('juice',true);
+    plate.select('egg');
+    assert.equal(plate.size,3);
+    assert.equal(plate.count,2);
+    const items=plate.entries();
+    assert.deepEqual(items,[F.entry("gimbap"),F.entry("egg",2),F.entry("juice")]);
+    const f=F.total(items);
+    assert.deepEqual([f.weight,f.kcal,f.sodium,f.duration],[530,539,838,25]);
+    assert.equal(f.numeric.sugars,13.9);
+    assert.equal(f.numeric.amount,66.3);
+    const a=H.initial({person});
+    const event={kind:"meal",...F.meal(items,18)};
+    const fridge=place(a,"fridge",event);
+    const table=place(a,"table",event);
+    assert.equal(fridge.events.length,1);
+    assert.deepEqual(table.events,fridge.events);
+    assert.deepEqual(table.run.data,fridge.run.data);
+    const half=H.until(a,fridge.log[0],9);
+    assert.equal(half.at,9);
+    assert.equal(half.events.length,1);
+    assert.deepEqual(half.events[0].offer.items,items);
+    assert.deepEqual(half.run.data.glucose.slice(0,10),fridge.run.data.glucose.slice(0,10));
+    for(const invalid of [NaN,0,.05,20.2,Infinity]){
+      plate.amount(invalid);
+      assert.throws(()=>plate.entries(),/platePortion/);
+    }
+    plate.drop('egg');
+    assert.equal(plate.size,2);
+    plate.select('');
+    plate.select('pie');
+    plate.amount(12);
+    assert.equal(F.total(plate.entries()).missing.includes('moisture'),true);
+    assert.equal(plate.entries().at(-1).grams,468);
+    plate.amount(1);
+    for(const id of F.labels)if(plate.size<F.limit)plate.select(id);
+    const full=plate.entries();
+    const extra=F.labels.find(id=>full.every(x=>x.id!==id));
+    assert.throws(()=>plate.select(extra),/plateLimit/);
+    assert.deepEqual(plate.entries(),full);
+    plate.select(extra,true);
+    assert.equal(plate.entries().length,F.limit);
+    assert.equal(plate.entries().at(-1).id,extra);
     """)

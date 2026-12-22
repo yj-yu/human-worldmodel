@@ -75,6 +75,7 @@
       route = [],
       animating = false,
       busy = false;
+    let draft = null;
     let cut = null,
       incoming = null,
       undo = cached?.undo || [],
@@ -107,6 +108,12 @@
     function error(e) {
       const messages = {
         sleepLength: t('잠자는 시간은 1~720분으로 입력하세요.', 'Choose a sleep interval of 1–720 whole minutes.'),
+        plateLimit: t('한 끼에 여덟 가지까지 담을 수 있습니다.', 'Choose up to eight foods per meal.'),
+        plateEmpty: t('먼저 음식을 고르세요.', 'Select at least one food.'),
+        platePortion: t(
+          '수량은 0.1~20 사이에서 0.1씩 바꿀 수 있습니다.',
+          'Use 0.1 to 20 servings in steps of 0.1.',
+        ),
         homeFile: t(
           '집을 열 수 없습니다. 여기서 저장한 256 KiB 이하의 .hwm-home.json 파일을 선택하세요.',
           'Choose a valid .hwm-home.json saved here, up to 256 KiB.',
@@ -132,6 +139,15 @@
       if (open) {
         $('error').textContent = text;
         $('error').hidden = false;
+        if ($('recipe')) {
+          const message = document.createElement('span');
+          message.className = 'hm-meal-error';
+          message.setAttribute('role', 'alert');
+          message.textContent = text;
+          $('recipe').querySelector('.hm-meal-error')?.remove();
+          $('recipe').append(message);
+          $('error').hidden = true;
+        }
       } else report(text);
     }
     let chain = null;
@@ -200,11 +216,20 @@
     }
     function panelMode(active) {
       for (const child of scope.children) {
-        if (child !== sheet && child !== $('surface')) child.inert = active;
+        if (child !== sheet && child !== $('surface') && child !== $('shelves')) child.inert = active;
       }
       $('surface').tabIndex = active ? -1 : 0;
     }
+    function cabinet(show) {
+      const pantry = show && !scene.flat;
+      if ((scope.dataset.pantry === 'true') === pantry) return;
+      scope.dataset.pantry = String(pantry);
+      $('shelves').hidden = true;
+      scene.redraw();
+    }
     function close(focus = true) {
+      cabinet(false);
+      draft = null;
       panelMode(false);
       sheet.hidden = true;
       incoming = null;
@@ -220,6 +245,7 @@
       panelMode(true);
       incoming = null;
       open = page;
+      cabinet(page === 'fridge');
       flow.suspend();
       report('');
       $('heading').textContent = panelTitle(page);
@@ -452,8 +478,7 @@
       const kind = $('use').dataset.kind;
       const number = (id) => $(id).valueAsNumber;
       if (kind === 'meal') {
-        const entry = S.Foods.entry($('food').value, number('amount'));
-        return { kind, ...S.Foods.meal([entry], number('minutes')) };
+        return { kind, ...S.Foods.meal(draft.foods.entries(), number('minutes')) };
       }
       if (kind === 'rest' || kind === 'asleep') return { kind, duration: number('minutes') };
       const data = { kind, amount: number('amount') };
@@ -484,30 +509,72 @@
         error(e);
       }
     }
+    // A draft exists only while the table/fridge controls are open. The
+    // meal and plain water are separate actions with separate units.
+    function previewPlate(changed) {
+      const { foods } = draft;
+      const meal = !!$('recipe');
+      if (meal) {
+        const field = $('amount');
+        if (changed === 'hm-food') foods.select($('food').value, true);
+        if (changed === 'hm-amount') foods.amount(field.valueAsNumber);
+        if (changed === 'hm-minutes') draft.minutes = $('minutes').value;
+        $('food').value = foods.active;
+        if (changed !== 'hm-amount') field.value = Number.isFinite(foods.count) ? foods.count : '';
+        field.disabled = !foods.active;
+        $('unit').textContent = foods.active ? t(...S.Foods.record(foods.active).unit) : '';
+        const serving = field.closest('.hm-portions');
+        serving.hidden = !foods.active;
+        serving.querySelector('[data-hm="food-less"]').disabled = !(foods.count > 0.1);
+        serving.querySelector('[data-hm="food-more"]').disabled = !(foods.count < 20);
+        $('plate').innerHTML = B.plate(foods, t);
+      }
+      const rows = foods.rows;
+      for (const b of $('shelves').children) {
+        const id = b.dataset.hm.slice(5);
+        const chosen = meal ? rows.some((x) => x.id === id) : id === 'water';
+        b.setAttribute('aria-pressed', String(chosen));
+        b.dataset.focus = String(meal && id === foods.active);
+        b.disabled = meal && !chosen && id !== 'water' && foods.size === S.Foods.limit;
+      }
+      if (!meal) return true;
+      const submit = $('use').querySelector('button[type=submit]');
+      submit.disabled = true;
+      $('recipe').replaceChildren();
+      if (!foods.size) {
+        $('recipe').textContent =
+          scope.dataset.pantry === 'true'
+            ? t(
+                '선반에서 먹을 음식을 골라 보세요. 한 끼에 여덟 가지까지 담을 수 있습니다.',
+                'Pick up to eight foods from the shelves for one meal.',
+              )
+            : t(
+                '먹을 음식을 골라 보세요. 한 끼에 여덟 가지까지 담을 수 있습니다.',
+                'Choose up to eight foods for one meal.',
+              );
+        return false;
+      }
+      const summary = S.Foods.total(foods.entries());
+      $('recipe').innerHTML = B.nutrition(summary, foods.active, t);
+      if (changed !== 'hm-minutes') $('minutes').value = draft.minutes ?? summary.duration;
+      return true;
+    }
+    function pick(id) {
+      if (!draft) return;
+      if (id === 'water') return use('fridge', 'water');
+      draft.foods.select(id);
+      if (!$('recipe')) return use('fridge', 'meal');
+      preview();
+      sheet.scrollTop = 0;
+    }
     function preview(changed = '') {
       const form = $('use');
       if (!form) return;
       $('error').hidden = true;
       $('preview').replaceChildren();
-      if ($('recipe')) {
-        const id = $('food').value;
-        $('recipe').replaceChildren();
-        if (changed === 'hm-food') $('amount').value = 1;
+      if (draft) {
         try {
-          const one = S.Foods.entry(id, $('amount').valueAsNumber);
-          const f = S.Foods.total([one]);
-          const row = S.Foods.record(id),
-            box = row.box;
-          $('unit').textContent = t(...row.unit);
-          const nutrients = [
-            t('탄수화물', 'Carbs') + ' ' + f.numeric.amount + ' g',
-            f.numeric.sugars != null ? t('당류', 'Sugars') + ' ' + f.numeric.sugars + ' g' : '',
-            f.kcal + ' kcal',
-          ].filter(Boolean);
-          $('recipe').innerHTML =
-            `<b>${f.weight} g</b> · ${nutrients.join(' · ')}${box ? B.btn('box', t('한 상자', 'One box') + ' · ' + box) : ''}
- ${f.numeric.amount > 150 ? `<p>${t('큰 섭취량은 자료 범위 밖의 가정입니다.', 'Large portions exceed the evidence range.')}</p>` : ''}`;
-          if (changed !== 'hm-minutes') $('minutes').value = f.duration;
+          if (!previewPlate(changed)) return;
         } catch (e) {
           return error(e);
         }
@@ -516,6 +583,7 @@
       try {
         const v = inputValue();
         const next = selected === 'wait' ? H.wait(day, v.duration) : H.use(day, player.p, selected, v);
+        if (v.kind === 'meal') form.querySelector('button[type=submit]').disabled = false;
         const key = B.keyMetric[v.kind],
           at = next.at;
         let future = Math.min(next.run.n, at + 60);
@@ -550,8 +618,19 @@
       if (busyNow()) return;
       if (!id) return menu('places');
       if (id !== 'wait' && !M.reachable(player.p, id)) return request(id);
+      if (id === 'table' || id === 'fridge') {
+        if (open === id && draft) {
+          if ($('use').dataset.kind === kind) return;
+          draft.manual = $('manual').checked;
+          if (!$('recipe')) draft.water = [$('amount').value, $('minutes').value];
+        } else draft = { foods: S.HomePantry.createPlate(id === 'table' ? 'pie' : '') };
+      } else draft = null;
       selected = id;
       show(id, B.form(id, kind, day, l));
+      if (draft) {
+        $('manual').checked = !!draft.manual;
+        if (kind === 'water' && draft.water) [$('amount').value, $('minutes').value] = draft.water;
+      }
       preview();
     }
     function menu(id) {
@@ -774,6 +853,21 @@
             $('minutes').value = k.slice(4);
             return preview('hm-minutes');
           }
+          if (k.startsWith('pick-')) return pick(k.slice(5));
+          if (k === 'food-add' || k.startsWith('edit-') || k.startsWith('drop-')) {
+            if (k.startsWith('drop-')) draft.foods.drop(k.slice(5));
+            else draft.foods.select(k === 'food-add' ? '' : k.slice(5));
+            preview();
+            $(draft.foods.active ? 'amount' : 'food').focus();
+            return;
+          }
+          if (k === 'food-more' || k === 'food-less') {
+            const field = $('amount');
+            field.value = Math.max(0.1, Math.min(20, field.valueAsNumber + (k === 'food-more' ? 1 : -1))).toFixed(
+              1,
+            );
+            return preview('hm-amount');
+          }
           if (k === 'box') {
             $('amount').value = S.Foods.record($('food').value).box;
             return preview('hm-amount');
@@ -807,6 +901,7 @@
           lights,
           at: displayed.at,
           data: displayed.run.data,
+          pantry: open === 'fridge',
         }),
         climate: () => {
           menu('time');

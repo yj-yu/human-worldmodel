@@ -27,6 +27,12 @@
     return { request: text.trim().slice(match[0].length).trim() };
   }
   function destination(text) {
+    if (
+      /^(?:냉장고(?:를)?\s*(?:문\s*)?(?:열기|열어(?:\s*줘)?)|open\s+(?:the\s+)?(?:fridge|refrigerator))[.!? ]*$/iu.test(
+        text,
+      )
+    )
+      return 'fridge';
     const s = text
       .toLowerCase()
       .replace(/^(?:(?:walk|go|move)\s+to\s+(?:the\s+)?)/u, '')
@@ -159,7 +165,7 @@
     // "Go to" opens the controls without inferring that someone eats, works
     // under stress or voids just by visiting the room.
     const m =
-      /(?:^|\s+|[,，])((?:주방|부엌|식탁|냉장고|침실|침대|소파|거실|화장실|욕실|책상|실내 자전거|싱크대|커피 머신)\s*(?:으로|로|에)?\s*(?:가자|이동|가\s*줘|가기|가)|(?:go|move|walk)\s+to\s+(?:the\s+)?[a-z ]+)[.?! ]*$/iu.exec(
+      /(?:^|\s+|[,，])(냉장고(?:를)?\s*(?:문\s*)?(?:열기|열어(?:\s*줘)?)|open\s+(?:the\s+)?(?:fridge|refrigerator)|(?:주방|부엌|식탁|냉장고|침실|침대|소파|거실|화장실|욕실|책상|실내 자전거|싱크대|커피 머신)\s*(?:으로|로|에)?\s*(?:가자|이동|가\s*줘|가기|가)|(?:go|move|walk)\s+to\s+(?:the\s+)?[a-z ]+)[.?! ]*$/iu.exec(
         text,
       );
     if (!m || !m.index) return null;
