@@ -65,6 +65,8 @@ Full with three observations minus frozen scored −0.02660 [−0.03583, −0.01
 
 The [survival-matched follow-up](PASSAGE_PREFIX.md) keeps the earlier non-visit status even when hiding a reading. It finds that +10 adds information at a fixed +15, with little consistent benefit from adding +5.
 
+The [simulated outage study](PASSAGE_GAPS.md) retains all early visits and hides readings without revealing survival. It compares integrating over the gap with interpolation and with a recovered measurement.
+
 ## Relation to previous work
 
 [Li et al.](https://pubmed.ncbi.nlm.nih.gov/31369390/) and [Langarica et al.](https://pubmed.ncbi.nlm.nih.gov/37639417/) study probabilistic glucose prediction. [Matabuena et al.](https://pubmed.ncbi.nlm.nih.gov/41580604/) study the structure of entire postprandial curves, and [Harvey et al.](https://pubmed.ncbi.nlm.nih.gov/22690875/) evaluate event warnings and their timing. Here the comparison deliberately holds univariate forecast distributions fixed. [Bell et al.](https://pubmed.ncbi.nlm.nih.gov/34836409/) and [Giosuè et al.](https://pubmed.ncbi.nlm.nih.gov/42310311/) document within-person variability of peak times, an endpoint distinct from first visits. Independent meal timing such as the signal studied by [Lema-Perez et al.](https://pubmed.ncbi.nlm.nih.gov/42877797/) would help distinguish reporting error from physiological lag. No claim of novelty or efficacy follows from this literature sample.
