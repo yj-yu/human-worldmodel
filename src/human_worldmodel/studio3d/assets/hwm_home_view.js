@@ -465,7 +465,10 @@
       .join('');
     return `<fieldset id="hm-sky"><legend>${t('창밖 날씨', 'Weather outside')}</legend><div>${options}</div></fieldset>`;
   }
-  function setup(d, st, lights, rate = 0, sky = 'clear') {
+  function loudness(t, level) {
+    return level ? level + '%' : t('무음', 'Off');
+  }
+  function setup(d, st, lights, rate = 0, sky = 'clear', sound = null) {
     const previous = d.entry.events.find((e) => e.kind === 'sleep');
     const { l } = st,
       { t } = l;
@@ -496,8 +499,15 @@
    lights,
  )}
  ${weatherPanel(sky, t)}
+ ${
+   sound?.available
+     ? `<div class="hm-volume"><label for="hm-volume">${t('생활 소리', 'Room sound')}</label>
+ <input type="range" id="hm-volume" min="0" max="100" step="5" value="${sound.level}" aria-valuetext="${loudness(t, sound.level)}">
+ <output id="hm-volume-label" for="hm-volume">${loudness(t, sound.level)}</output></div>`
+     : ''
+ }
  ${environment(d, t)}
- <p>${t('실내 온도·습도·바람은 앞으로 보낼 시간에 적용됩니다. 조명과 창밖 날씨는 화면만 바꿉니다.', 'Indoor conditions apply to future minutes. Lights and weather only affect the view.')}</p>
+ <p>${t('실내 온도·습도·바람은 이후 시간에 적용됩니다. 창밖 날씨와 조명은 몸에 영향을 주지 않습니다.', 'Indoor conditions apply to future minutes. Weather and lights have no effect on the body.')}</p>
  <button type="submit" class="hm-go">${t('설정 적용', 'Apply')}</button></form>
  <hr>${files(t)}<hr><h4>${t('집 안 기록을 초기화하고 시작', 'Replace home history')}</h4>
  <form id="hm-new">
@@ -517,7 +527,7 @@
  ${!fallback ? '<p>' + t('가구에 마우스를 올리면 이동 거리와 경로를 확인합니다. 식탁 옆 벽의 냉방기나 작은 조절기를 누르면 온도, 습도, 바람을 바꿀 수 있습니다.', 'Hover over furniture to check walking distance and route. Tap the wall unit or the controller beside the dining table to adjust temperature, humidity and air speed.') + '</p>' : ''}
  <p>${t('O나 몸속 아이콘으로 장기를 열고, 위·장과 순환, 요로를 번갈아 보세요. 드래그해 돌리거나 장기를 눌러 이름을 확인합니다.', 'Press O or tap Organs to explore digestion, circulation and the urinary tract. Drag to turn and tap a structure for its name.')}</p>
  <p>${t('WASD 이동 · 방향키 전진과 회전 · E 사용 · Esc 중단. 휴대폰은 왼쪽 원을 밉니다.', 'WASD to move, arrows for forward and turn, E to use, Esc to cancel. Slide the left pad on a phone.')}</p>
- <p>${t('시계에서 조명과 창밖 날씨를 바꿀 수 있습니다. “비 오게 해 줘” 또는 “창밖에 눈 내려 줘”라고 입력해 보세요.', 'Change the lighting and weather from the clock. Try “make it rain” or “let it snow”.')}</p>
+ <p>${t('시계에서 조명과 창밖 날씨를 바꿀 수 있습니다. 생활 소리의 음량을 높이면 발걸음과 빗소리가 들립니다. “비 오게 해 줘” 또는 “창밖에 눈 내려 줘”라고 입력해 보세요.', 'Change lighting and weather from the clock. Raise Room sound to hear footsteps and rain. Try “make it rain” or “let it snow”.')}</p>
  <p>${t('냉장고에서 음식을 고르고 식탁에서 먹기를 누르면 쟁반을 들고 걸어갑니다. 스페이스바로 걸음을 멈추거나 다시 걷습니다. 도착 전에 중지하면 걸은 거리만 남습니다.', 'Choose food at the fridge and select Eat at table to carry a tray there. Press Space to pause or resume a walk. Stopping before arrival keeps only the distance walked.')}</p>
  <p>${t('행동 중 스페이스바나 일시 정지를 누르면 막대와 ±1분 버튼으로 시간을 조절할 수 있습니다. 여기까지만 적용을 누르면 지난 분량만 남고 남은 동선이 취소됩니다. 기록에서 장소별 행동을 다시 볼 수 있습니다.', 'Pause with Space or the pause button. Drag the timeline or step one minute at a time. Keep up to here saves whole minutes and cancels the remaining route. Replay completed visits in the activity log.')}</p>
  <p>${t('기본은 행동할 때만 시간이 흐릅니다. 시계 옆 재생 버튼이나 P로 가만히 있을 때도 시간을 보냅니다. 시계에서 속도를 정합니다. 1.25 m/s로 걸은 거리 75 m마다 걷기 1분을 더합니다. 짧은 거리는 누적됩니다.', 'Time follows actions by default. Play beside the clock or P also advances time at rest. Set the speed in the clock. At 1.25 m/s each 75 m travelled adds one minute of walking. Shorter trips accumulate.')}</p>
@@ -528,6 +538,7 @@
     markup,
     climateText,
     weatherName,
+    loudness,
     balance,
     btn,
     plate,

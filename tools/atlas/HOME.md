@@ -56,6 +56,12 @@ The clock offers clear, cloudy, rain and snow. Overcast skies suppress direct li
 
 On a stationary frame, only the precipitation pass updates. A visibility query stops it when walls or furniture cover the glass. A GPU fence limits queued work. Pausing an action, hiding the tab or enabling reduced motion at entry suspends the effect. A clear or cloudy frame draws on demand.
 
+## Sound at home
+
+Room sound is initially muted. The first positive volume submitted from the clock creates an AudioContext. No audio input, downloads or device permissions are used. A 24 kHz generator makes short impacts, filtered air noise and a pair of independent rain loops. The rain mix weights the two nearest window banks by distance and pans according to the current view. Each heel strike follows a quarter or three-quarter phase crossing on the 1.32 m stride. The contact point determines the floor material. Blocked travel, seeking and replays do not retrigger the effects.
+
+Losing focus suspends the context. Muting or leaving closes it. Volume stays outside the home file and undo history. Effects cannot change a physiological step.
+
 ## Room air
 
 Two controls on the west wall share the room parameters. The wall unit has a temperature inset and the thermostat shows temperature, humidity, air speed and the light switch setting. `HomeScreen.wall` draws both on a separate 512 × 512 texture, keyed to settings even when the clock is still. The two emissive patches are part of the wall layer. Pointers use their mounted height and respect the interior partitions. The overhead cutaway hides the controls and ignores hits. Furniture hover previews a collision-aware route without starting it.

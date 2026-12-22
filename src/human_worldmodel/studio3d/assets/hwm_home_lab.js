@@ -63,6 +63,9 @@
       abort = new AbortController(),
       { signal } = abort;
     const inside = S.HomeInside.create(scope, l, signal);
+    const sound = S.HomeSound.create(signal, () =>
+      report(t('이 기기에서는 소리를 재생할 수 없습니다.', 'This device could not play sound.')),
+    );
     const cached = a.saved;
     const player = cached?.player || P.initial();
     let day = cached?.day || H.initial({ person: st.person, start: st.start });
@@ -230,6 +233,7 @@
       scene.redraw();
     }
     function close(focus = true) {
+      if (open === 'fridge') sound.play('latch', 0.128);
       cabinet(false);
       draft = null;
       panelMode(false);
@@ -247,6 +251,7 @@
       scene.cancel();
       panelMode(true);
       incoming = null;
+      if (page === 'fridge' && open !== 'fridge') sound.play('latch', 0.237);
       open = page;
       cabinet(page === 'fridge');
       flow.suspend();
@@ -595,6 +600,7 @@
       if (!draft) return;
       if (id === 'water') return use('fridge', 'water');
       draft.foods.select(id);
+      sound.play('plate', 0.127);
       if (!$('recipe')) return use('fridge', 'meal');
       preview();
       sheet.scrollTop = 0;
@@ -674,7 +680,7 @@
       if (id === 'journal') show(id, B.journal(day, l));
       if (id === 'places') show(id, B.places(player, l));
       if (id === 'time') {
-        show(id, B.setup(day, st, lights, flow.rate, sky));
+        show(id, B.setup(day, st, lights, flow.rate, sky, sound));
         showHeat();
       }
       if (id === 'body') {
@@ -808,6 +814,12 @@
       'input',
       (e) => {
         if (e.target === $('seek')) return scene.seek(e.target.valueAsNumber / Number(e.target.max));
+        if (e.target === $('volume')) {
+          const label = B.loudness(t, e.target.valueAsNumber);
+          $('volume-label').textContent = label;
+          e.target.setAttribute('aria-valuetext', label);
+          return;
+        }
         if (e.target.name === 'hm-sky' || e.target === $('lights')) return scene.redraw();
         if (e.target.closest('#hm-settings')) return showHeat();
         if (e.target.id !== 'hm-manual' && e.target.closest('#hm-use')) preview(e.target.id);
@@ -841,6 +853,11 @@
               day = n;
               lights = lamp;
               sky = outside;
+            }
+            const volume = $('volume')?.valueAsNumber;
+            if (volume !== undefined && volume !== sound.level) {
+              sound.set(volume);
+              sound.play('key', 0.141);
             }
             close();
             flow.set(rate);
@@ -969,6 +986,7 @@
         flow: runClock,
         busy: busyNow,
         halt,
+        sound,
         move: walk,
         arrive,
         use,

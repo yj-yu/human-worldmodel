@@ -50384,3 +50384,31 @@ html[lang='ko'] .inspect-actions button {
   outline: 2px solid #a8efe3;
   outline-offset: 1px;
 }
+
+#hm-root #hm-sheet .hm-volume {
+  display: grid;
+  grid-template-columns: auto 1fr 43px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+#hm-root #hm-sheet .hm-volume label {
+  margin: 0;
+}
+#hm-root #hm-sheet #hm-volume {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  border: none;
+  padding: 0;
+  background: transparent;
+  accent-color: #96e6d3;
+  cursor: pointer;
+}
+#hm-root #hm-volume-label {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: #a8efe3;
+}

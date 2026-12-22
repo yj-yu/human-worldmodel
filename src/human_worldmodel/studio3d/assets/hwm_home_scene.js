@@ -257,11 +257,13 @@
       }
       preview = null;
       last = 0;
+      // Clear the old activity's controls before publishing idle state,
+      // even while a slow GPU is still drawing the last view.
+      updateLens(false);
+      scope.dataset.carrying = '0';
       redraw();
     }
-    function updateLabels(w, h) {
-      const close = inspecting();
-      const active = close || (!plan && player.follow);
+    function updateLens(close) {
       const lens = $('inspect');
       lens.hidden = (!preview && !player.target) || !!flat;
       scope.querySelector('[data-hm="undo"]').hidden = !lens.hidden;
@@ -270,6 +272,12 @@
         ? t('원래 시점으로 돌아가기 (Z)', 'Restore view (Z)')
         : t('행동 확대 (Z)', 'Action close-up (Z)');
       lens.setAttribute('aria-label', lens.title);
+      scope.dataset.closeup = String(close);
+    }
+    function updateLabels(w, h) {
+      const close = inspecting();
+      const active = close || (!plan && player.follow);
+      updateLens(close);
       const currentPose = preview?.cfg.pose || player;
       const [a, b] = currentPose.p;
       const path = [currentPose.p, ...player.path];
@@ -283,7 +291,6 @@
         near: near || '',
         target: player.target || '',
         mode: flat ? 'flat' : active ? 'follow' : plan ? 'plan' : 'first',
-        closeup: String(close),
         orbit: close ? lensState().azimuth.toFixed(3) : '',
         scale: close ? lensState().zoom.toFixed(3) : '',
         arm: view.distance?.toFixed(3) || '',
@@ -409,6 +416,10 @@
         scope.dataset.lit = String(info.ready);
         scope.dataset.shadows = String(info.shadows);
       }
+      if (callbacks.sound.level && !preview?.review) {
+        const yaw = flat || scene.plan ? 0 : Math.atan2(view.vp[8], view.vp[0]);
+        callbacks.sound.listen({ p: scene.p, yaw, sky: scene.sky, air: scene.air });
+      }
       if (moving || onMove() || preview || view.settling) clearHint();
       updateLabels(w, h);
     }
@@ -423,16 +434,20 @@
       last = now;
       const active = onMove();
       if (preview && !preview.paused) {
-        const state = preview;
+        const state = preview,
+          before = state.fraction;
         state.fraction =
           reduced && !state.review && !state.cfg.hold
             ? 1
             : Math.min(1, state.fraction + Math.min(0.24, dt / state.seconds));
+        if (!state.review && !(reduced && !state.cfg.hold))
+          callbacks.sound.action(state.cfg, before, state.fraction);
         if (state.fraction === 1 && state.review) state.paused = true;
         state.update(state.fraction, state.paused);
         if (state.fraction === 1 && !state.review) {
           neutral();
           preview = null;
+          updateLens(false);
           state.finish();
         }
       } else if (active) {
@@ -450,6 +465,7 @@
           cancel();
           return;
         }
+        if (m) callbacks.sound.step(player, m);
         if (arrived) callbacks.arrive(arrived);
       }
       draw(active || !!drag, dt);

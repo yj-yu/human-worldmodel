@@ -1397,3 +1397,53 @@ def test_window_reflections_align_in_both_axes_and_clip_even_when_all_corners_ar
       }
     }
     """)
+
+
+def test_room_sound_follows_foot_contacts_and_the_listener_without_touching_the_day():
+    run("""
+    for (const k of ['home_mesh','home_player','home_actor','home_sound'])require('./hwm_'+k);
+    const {HomeSound:A,HomeActor:Body}=HWMStudio;
+    const tau=2*Math.PI, stride=Body.stride;
+    for(const steps of [4,10,79,128]){
+      const hits=[];
+      const p={p:[-.6,1.81],heading:0,phase:0,walking:true};
+      for(let i=1;i<=8*steps;i++){
+        p.phase=tau*(i%steps)/steps;
+        const before=JSON.stringify(p);
+        const hit=A.footfall(p,stride/steps);
+        if(hit)hits.push(hit.side);
+        assert.equal(JSON.stringify(p),before);
+        assert.equal(A.footfall(p,0),null);
+      }
+      assert.deepEqual(hits,Array.from({length:16},(_,i)=>i%2?-1:1));
+    }
+    const landing=p=>A.footfall({p,heading:0,phase:Math.PI/2,walking:true},.01);
+    assert.equal(landing([-.6,1.8]).kind,'wood');
+    assert.equal(landing([-.6,-1.0]).kind,'rug');
+    assert.equal(landing([3.4,2.41]).kind,'tile');
+    assert(A.ear([-1.27,-3.2],0).gain>A.ear(M.spawn,0).gain);
+    assert(A.ear(M.spawn,0).gain>A.ear([3.4,2.41],0).gain);
+    for(const [p] of Object.values(M.stations)){
+      const a=A.ear(p,.214),b=A.ear(p,.214+Math.PI);
+      assert(Math.abs(a.pan)<=1&&Math.abs(a.pan+b.pan)<1e-9);
+      assert.equal(a.gain,b.gain);
+    }
+    function measure(kind,seed=19){
+      const pcm=A.wave(kind,seed);
+      let peak=0,energy=0,detail=0,past=0;
+      for(const v of pcm){
+        assert(Number.isFinite(v));
+        peak=Math.max(peak,Math.abs(v));
+        energy+=v*v;
+        detail+=(v-past)**2;
+        past=v;
+      }
+      assert(peak<1&&peak>.04);
+      return {energy:energy/pcm.length,detail:detail/pcm.length};
+    }
+    assert(measure('wood').energy>measure('rug').energy);
+    assert(measure('tile').detail>measure('wood').detail);
+    for(const k of ['key','latch','plate','rain','air'])assert(measure(k).energy>0);
+    assert.notDeepEqual(measure('rain',131),measure('rain',19));
+    assert.deepEqual(A.wave('air'),A.wave('air'));
+    """)

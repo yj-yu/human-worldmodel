@@ -9967,3 +9967,82 @@ def test_home_table_pickup_is_interrupted_before_eating_and_resumes_paused(stage
     meal = saved["visits"][0][-1]
     assert meal["amount"] == 47.3 and meal["duration"] == 15
     assert saved["metres"] > 7
+
+
+def test_home_sound_requires_apply_and_stops_on_exit_without_changing_saved_inputs(
+    staged_page,
+):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    if not page.evaluate("!!window.AudioContext"):
+        pytest.skip("Web Audio is unavailable")
+    page.add_init_script("""{
+      const Base = window.AudioContext;
+      window.mixers = [];
+      window.AudioContext = class extends Base {
+        constructor(options) {
+          super(options);
+          window.mixers.push(this);
+          this.loops = 0;
+        }
+        createBufferSource(){
+          const node = super.createBufferSource();
+          const start = node.start.bind(node);
+          node.start = (...args) => {
+            if(node.loop && node.buffer.numberOfChannels === 2)this.loops++;
+            return start(...args);
+          };
+          return node;
+        }
+      };
+    }""")
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def checkpoint():
+        with page.expect_download() as dl:
+            press("checkpoint")
+        return dl.value.path().read_bytes()
+
+    def apply():
+        page.locator("#hm-settings button").click()
+        page.wait_for_selector("#hm-sheet", state="hidden")
+
+    press("time")
+    before = checkpoint()
+    volume = page.locator("#hm-volume")
+    assert volume.input_value() == "0"
+    volume.press("ArrowRight")
+    assert page.inner_text("#hm-volume-label") == "5%"
+    press("back")
+    assert page.evaluate("mixers.length") == 0
+    press("time")
+    assert volume.input_value() == "0"
+    volume.press("ArrowRight")
+    apply()
+    page.wait_for_function("mixers.length===1")
+    press("time")
+    assert checkpoint() == before
+    page.check('#hm-sky [value="rain"]')
+    apply()
+    page.wait_for_function("mixers[0].loops>=1")
+    press("time")
+    first = checkpoint()
+    assert "volume" not in json.loads(first)
+    volume.press("Home")
+    apply()
+    page.wait_for_function("mixers[0].state==='closed'")
+    press("time")
+    assert checkpoint() == first
+    volume.press("ArrowRight")
+    apply()
+    page.wait_for_function("mixers.length===2")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#hm-root", state="detached")
+    page.wait_for_function("mixers[1].state==='closed'")
