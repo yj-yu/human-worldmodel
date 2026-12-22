@@ -58,10 +58,13 @@ Use Python with NumPy in the repository's development environment. Supply a dire
 
 ```bash
 python tools/evidence/time_use_study.py /tmp/hwm-atus --download > /tmp/time-use.json
+python tools/evidence/time_use_browser.py /tmp/hwm-atus
 python -m pytest -q tests/test_time_use.py
 ```
 
 Omit `--download` for an offline rerun. The reader checks twelve archive digests before use. The estimator sees only weighted contingency tables from 2022–24. The held-out year is read after fitting. The [protocol](TIME_USE_PROTOCOL.md) gives all smoother strengths, the age buckets, the resampling seed and the limits on interpretation.
+
+The [optional apartment setting](../atlas/HOME.md#optional-activity-forecast) uses a 71,505-byte script of aggregate tables. The browser check above refits the training years, compares the file byte for byte and tests the Node implementation against NumPy in every combination of origin class, clock slot, day type and elapsed bucket. The largest absolute probability difference was 0.000023. Use `--write` on the browser command to regenerate the tables. No survey files, game histories or prompts are sent by this control.
 
 ## What to test next
 

@@ -1963,6 +1963,8 @@ LIVING = (
     HOME_COMMANDS
     + """
     require('./hwm_home_tray');
+    require('./hwm_time_use_data');
+    require('./hwm_home_rhythm');
     require('./hwm_home_living');
     require('./hwm_world_view');
     require('./hwm_home_view');
@@ -2026,6 +2028,95 @@ def test_autoplay_prompts_must_explicitly_open_the_review_and_never_drop_an_acti
       for(const [key,[,lo,hi]] of Object.entries(L.fields))
         for(const value of [lo-1,hi+1,0.2])
           assert.throws(()=>L.start(record.day,{[key]:value}),/homeGoal/);
+    })().catch(e=>{console.error(e);process.exitCode=1});
+    """
+    )
+
+
+def test_home_rhythm_observes_only_completed_minutes_of_the_same_diary():
+    run(
+        LIVING
+        + """
+    const R=HWMStudio.HomeRhythm;
+    const short=R.predict(735,false,'eat',14);
+    const long=R.predict(735,false,'eat',15);
+    assert.deepEqual(short.reference,long.reference);
+    const food=R.names.indexOf('eat');
+    assert.equal(short.reference[food].toFixed(4),'0.4367');
+    assert.equal(short.probabilities[food].toFixed(4),'0.6383');
+    assert.equal(long.probabilities[food].toFixed(4),'0.3291');
+    for(const wall of [224,225,239,240,1439,0]) {
+      for (const weekend of [true,false]) {
+        for (const k of [...R.names,null]) {
+          const v=R.predict(wall,weekend,k,31);
+          if(wall===225||wall===239)assert.equal(v,null);
+          else for (const p of [v.reference,v.probabilities]){
+            assert.equal(p.length,7);
+            assert(p.every(x=>Number.isFinite(x)&&x>0));
+            assert(Math.abs(1-p.reduce((a,b)=>a+b))<1e-10);
+          }
+        }
+      }
+    }
+    const x=place(H.initial({start:1420}),'desk',{kind:'rest',duration:15});
+    const y=place(x,'desk',{kind:'rest',duration:10});
+    const z=H.wait(y,22);
+    const f=(day,at)=>R.forecast(day,'weekday',at);
+    assert.equal(f(y,0).current,null);
+    assert.deepEqual(f(x),f(z,15));
+    assert.deepEqual(f(y),f(z,25));
+    assert.equal(f(z,25).current,'work');
+    assert.equal(f(z,25).elapsed,25);
+    assert.equal(f(z,25).wall,5);
+    assert.equal(f(z).current,'other');
+    assert.equal(f(z).elapsed,22);
+    assert.equal(f(H.wait(H.initial({start:235}),11)).elapsed,null);
+    assert.throws(()=>f(z,48),/time/);
+    assert.throws(()=>R.predict(1440,false),/clock/);
+    assert.throws(()=>R.predict(20,false,'eat',-2),/elapsed/);
+    """
+    )
+
+
+def test_autoplay_rhythm_discloses_its_alternative_and_zero_has_no_effect():
+    run(
+        LIVING
+        + """
+    (async()=>{
+      assert.deepEqual((await read('주말처럼 30분 알아서 생활해')).living,{minutes:30,mode:'weekend'});
+      assert.deepEqual((await read('weekday autoplay for an hour')).living,{minutes:60,mode:'weekday'});
+      for(const config of [{mode:'unknown'},{preference:-1},{preference:101},{preference:4.5}])
+        assert.throws(()=>L.start(H.initial(),config),/homeGoal/);
+      const d=place(H.initial({start:630}),'desk',{kind:'rest',duration:15});
+      const desk=M.stations.desk[0];
+      const select=opts=>L.decide(d,desk,L.start(d,{...quiet,...opts}));
+      const targets=select({});
+      const inactive=select({mode:'weekday',preference:0});
+      assert.deepEqual(inactive.rows,targets.rows);
+      assert.equal(inactive.best.job.input.duration,60);
+      assert.equal(inactive.best.job.id,'sofa');
+      const active=select({mode:'weekday',preference:80});
+      assert.equal(active.unaided.job.id,targets.best.job.id);
+      assert.equal(active.best.job.id,'desk');
+      assert.equal(active.reason,'rhythm');
+      assert.equal(active.pattern.current,'work');
+      assert.equal(active.pattern.elapsed,15);
+      assert.equal(active.best.score,active.best.neutral+active.best.cost.rhythm);
+      const missing=first(H.initial({start:225}),{mode:'weekend',minutes:10});
+      assert.equal(missing.pattern,null);
+      assert.deepEqual(missing.rows,first(H.initial({start:225}),{minutes:10}).rows);
+      const report=runGame(H.initial(),{mode:'weekday',minutes:30,preference:92});
+      assert(report.steps.some(r=>r.reason==='rhythm'));
+      assert.equal(report.steps[1].pattern.current,'eat');
+      assert.equal(report.steps[1].pattern.elapsed,10);
+      assert.deepEqual(runGame(H.initial()).day,runGame(H.initial(),{mode:'weekend',preference:0}).day);
+      const [header,...csv]=(await V.csv(report).text()).trimEnd().split(String.fromCharCode(10)).map(s=>s.split(','));
+      assert(csv.every(row=>row.length===header.length));
+      assert.equal(csv.filter(r=>r[header.indexOf('top_without_atus')]==='1').length,report.steps.length);
+      for(const row of csv){
+        const get=k=>Number(row[header.indexOf(k)]);
+        assert(Math.abs(get('score_without_atus')+get('atus_cost')-get('score'))<2e-6);
+      }
     })().catch(e=>{console.error(e);process.exitCode=1});
     """
     )

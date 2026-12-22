@@ -28,7 +28,24 @@
     if (day.at + goal.minutes > 1440) throw new RangeError('time');
     const food = options.food === undefined ? 'all' : options.food;
     if (!['all', 'leftovers', ...S.Foods.labels].includes(food)) throw new RangeError('food');
-    return { goal, food, start: day.at, end: day.at + goal.minutes, since: Math.max(0, day.at - 120) };
+    const mode = options.mode === undefined ? 'off' : options.mode;
+    const preference = options.preference === undefined ? 60 : options.preference;
+    if (
+      !['off', 'weekday', 'weekend'].includes(mode) ||
+      !Number.isInteger(preference) ||
+      preference < 0 ||
+      preference > 100
+    )
+      throw new RangeError('homeGoal');
+    return {
+      goal,
+      food,
+      mode,
+      preference,
+      start: day.at,
+      end: day.at + goal.minutes,
+      since: Math.max(0, day.at - 120),
+    };
   }
   // Count only the swallowed part of a meal intersecting the interval.
   // A plate offered, a future event or an interruption is not a second dose.
@@ -65,7 +82,7 @@
       pressure: positive(v.pressure - goal.pressure) / 6,
     };
   }
-  function candidates(day, plan, now, previous) {
+  function candidates(day, plan, now, previous, useDiary) {
     const remaining = plan.end - day.at;
     const options = [];
     function add(id, kind, input, pickup) {
@@ -73,6 +90,7 @@
     }
     add('wait', 'rest', { duration: Math.min(15, remaining) });
     add('sofa', 'rest', { duration: Math.min(15, remaining) });
+    if (useDiary) add('desk', 'rest', { duration: Math.min(15, remaining) });
     if (remaining >= 10) add('bed', 'asleep', { duration: Math.min(20, remaining) });
     if (now.energy < plan.goal.energy) {
       for (const [amount, duration] of [
@@ -152,8 +170,10 @@
     if (day.at >= plan.end) return null;
     const now = state(day, plan);
     const horizon = Math.min(1440, day.at + 30);
+    const pattern = plan.mode === 'off' ? null : S.HomeRhythm.forecast(day, plan.mode);
+    const useDiary = pattern && plan.preference > 0;
     const rows = [];
-    for (const job of candidates(day, plan, now, previous)) {
+    for (const job of candidates(day, plan, now, previous, useDiary)) {
       try {
         const next = visit(day, position, job).day;
         if (next.at > plan.end || next.at > horizon) continue;
@@ -164,7 +184,7 @@
         const kind = job.input.kind;
         // Prefer sitting on the sofa to standing still. A move should buy a
         // measurable improvement. Wash after using the toilet if possible.
-        cost.comfort = job.id === 'wait' ? 0.069 : 0;
+        cost.comfort = job.id === 'wait' || job.id === 'desk' ? 0.069 : 0;
         cost.hands =
           job.id === 'basin'
             ? 0
@@ -173,8 +193,19 @@
               : 0;
         cost.opening = next.opening * 0.00065;
         cost.effort = metres * 0.009 + (kind === 'rest' ? 0 : 0.074);
-        const score = Object.values(cost).reduce((a, b) => a + b, 0);
-        rows.push({ job, end: next.at, metres, after, cost, score });
+        // This explicitly chosen game preference favours longer matches
+        // to the 15-minute population distribution. Other gets no bonus.
+        // A two-minute drink gets at most 2/15 of the food preference.
+        const neutral = Object.values(cost).reduce((a, b) => a + b, 0);
+        if (useDiary) {
+          const R = S.HomeRhythm;
+          const label = R.category(job.id, kind);
+          const p = label === 'other' ? 0 : pattern.probabilities[R.names.indexOf(label)];
+          const span = Math.min(15, job.input.duration || 0);
+          cost.rhythm = (plan.preference / 100) * (1 - (p * span) / 15);
+        }
+        const score = neutral + (cost.rhythm || 0);
+        rows.push({ job, end: next.at, metres, after, cost, score, neutral });
       } catch (err) {
         // Keep feasible options when an extra event would exhaust a log,
         // the day is about to end or an approach is unavailable.
@@ -187,12 +218,17 @@
           throw err;
       }
     }
+    // Desk work is offered only with the diary. Keep the comparison
+    // identical to the unassisted menu at this same time and place.
+    const unaided = rows
+      .filter((r) => r.job.id !== 'desk')
+      .reduce((a, b) => (!a || a.neutral > b.neutral ? b : a), null);
     rows.sort((a, b) => a.score - b.score);
     const best = rows[0];
     const base = rows.find((r) => r.job.id === 'wait');
     if (!base) throw new RangeError('count');
     const reason = Object.keys(best.cost)
-      .filter((k) => !['comfort', 'effort'].includes(k))
+      .filter((k) => !['comfort', 'effort', 'rhythm'].includes(k))
       .sort((a, b) => base.cost[b] - best.cost[b] - (base.cost[a] - best.cost[a]))[0];
     return {
       at: day.at,
@@ -201,14 +237,18 @@
       rows,
       best,
       base,
-      reason: best.job.input.kind === 'rest' ? 'comfort' : reason,
+      pattern,
+      mode: plan.mode,
+      preference: plan.preference,
+      unaided,
+      reason: best !== unaided ? 'rhythm' : best.job.input.kind === 'rest' ? 'comfort' : reason,
     };
   }
   // Re-check quiet time in 15 min steps, merging adjacent identical rests.
   // A single continuous rest gets one sit/stand cycle, even on a long run.
   function decide(day, position, plan, previous) {
     const choice = rank(day, position, plan, previous);
-    if (choice?.best.job.input.kind !== 'rest') return choice;
+    if (choice?.best.job.input.kind !== 'rest' || (plan.mode !== 'off' && plan.preference)) return choice;
     const { best } = choice;
     while (best.end < plan.end) {
       const trial = visit(day, position, best.job);

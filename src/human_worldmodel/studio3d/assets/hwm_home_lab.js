@@ -1109,11 +1109,14 @@
     function previewGame() {
       const form = $('living');
       if (!form) return;
+      $('weight').hidden = $('goal-mode').value === 'off';
+      $('influence').textContent = $('goal-preference').value + '%';
       proposedGame = null;
       $('error').hidden = true;
       const output = $('pick');
       const button = form.querySelector('[type=submit]');
       button.disabled = true;
+      const opened = ['.hm-odds', '.hm-reasons'].filter((key) => output.querySelector(key)?.open);
       output.replaceChildren();
       if (!form.checkValidity()) {
         output.textContent = t(
@@ -1127,6 +1130,7 @@
         const plan = game.start(previewDay, cards.options($));
         const decision = game.decide(previewDay, player.p, plan);
         output.innerHTML = cards.forecast(decision, previewDay, l);
+        for (const key of opened) output.querySelector(key)?.setAttribute('open', '');
         proposedGame = { plan, decision };
         button.disabled = false;
       } catch (err) {

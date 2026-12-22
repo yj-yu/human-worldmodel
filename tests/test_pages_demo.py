@@ -11051,6 +11051,63 @@ def test_autoplay_home_uses_actual_steps_and_exports_counterfactuals_offline(
     assert not requests and not errors
 
 
+def test_home_rhythm_updates_probabilities_and_compares_with_targets_offline(
+    staged_page,
+):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", requests.append)
+    page.fill("#hm-input", "주말처럼 30분 알아서 생활해")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector("#hm-pick [data-job]")
+    assert page.input_value("#hm-goal-mode") == "weekend"
+    assert "첫 활동 전" in page.inner_text("#hm-pick .hm-rhythm")
+    page.click("#hm-pick .hm-odds summary")
+    assert page.locator("#hm-pick .hm-odds tr[data-category]").count() == 7
+    weekend = page.inner_text("#hm-pick .hm-odds tbody")
+    page.select_option("#hm-goal-mode", "weekday")
+    slider = page.locator("#hm-goal-preference")
+    slider.press("Home")
+    assert page.inner_text("#hm-influence") == "0%"
+    assert page.is_visible("#hm-pick .hm-odds tbody")
+    assert weekend != page.inner_text("#hm-pick .hm-odds tbody")
+    slider.press("End")
+    assert page.inner_text("#hm-influence") == "100%"
+    assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    page.click("[data-hm=live-run]")
+    page.wait_for_selector("#hm-lived", timeout=65000)
+    assert page.get_attribute("#hm-root", "data-minute") == "30"
+    box = page.locator("#hm-lived .hm-decision").nth(1)
+    box.locator(":scope > summary").click()
+    box.locator(".hm-odds summary").click()
+    assert "10분 경과" in box.inner_text()
+    assert "경과 제외" in box.inner_text()
+    assert box.locator("tr[data-category=eat] td").count() == 2
+    with page.expect_download() as saved:
+        page.click("[data-hm=live-save]")
+    rows = list(csv.DictReader(io.StringIO(saved.value.path().read_text())))
+    assert {r["atus_profile"] for r in rows} == {"weekday"}
+    assert {r["influence_pct"] for r in rows} == {"100"}
+    selected = [r for r in rows if r["chosen"] == "1"]
+    assert selected[0]["elapsed_min"] == ""
+    assert selected[1]["elapsed_min"] == "10"
+    assert selected[1]["atus_origin"] == "eat"
+    assert sum(r["top_without_atus"] == "1" for r in rows) == len(selected)
+    assert any(r["reason"] == "rhythm" for r in selected)
+    for row in rows:
+        mass = sum(float(v) for k, v in row.items() if k.startswith("atus_p_"))
+        assert abs(mass - 1) < 1e-6
+    assert not errors and not requests
+
+
 def test_home_route_waits_for_the_body_and_exports_only_observed_minutes(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

@@ -51990,3 +51990,86 @@ html[lang='ko'] .inspect-actions button {
     font-size: 11px;
   }
 }
+
+/* The game ranks actions at a 30-minute horizon. Keep the separate 15-minute
+ * survey forecast visually distinct and retain text for every segment. */
+#hm-root #hm-sheet #hm-weight input[type="range"] {
+  width: 100%;
+  max-width: 100%;
+  height: 34px;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin: 0;
+  accent-color: var(--hm-accent);
+}
+#hm-weight label {
+  margin: 0;
+}
+#hm-weight output {
+  color: var(--hm-accent);
+  font-weight: 650;
+}
+#hm-root .hm-rhythm {
+  margin: 0 0 10px;
+  padding: 12px 12px 8px;
+  border: 1px solid #bac9ff38;
+  border-radius: 14px;
+  background: linear-gradient(155deg,#25344b,#182934 70%);
+  color: var(--hm-ink);
+  line-height: 1.45;
+}
+#hm-root .hm-rhythm header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 14px;
+}
+#hm-root .hm-rhythm header small {
+  color: #c8d7ff;
+  font-size: 12px;
+}
+#hm-root .hm-rhythm p {
+  font-size: 12px;
+  margin: 5px 0;
+  color: var(--hm-quiet);
+}
+#hm-root .hm-rhythm p.hm-unaided {
+  color: var(--hm-warm);
+  border-top: 1px solid var(--hm-line);
+  padding: 7px 0 0;
+}
+#hm-root .hm-distribution {
+  display: flex;
+  overflow: hidden;
+  border-radius: 3px;
+  margin-top: 9px;
+  height: 10px;
+}
+#hm-root .hm-distribution i {
+  box-shadow: inset -1px 0 0 #0b192a;
+}
+#hm-root :is(#hm-living,#hm-lived) .hm-rhythm .hm-odds {
+  border: 0;
+}
+#hm-root .hm-rhythm .hm-odds > summary {
+  padding: 8px 0 3px;
+  font-weight: 550;
+}
+#hm-root .hm-odds th i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  vertical-align: 1px;
+}
+.hm-cat-sleep { background: #b1adff; }
+.hm-cat-eat { background: #ffc871; }
+.hm-cat-household { background: #75d6fb; }
+.hm-cat-work { background: #e7b9ed; }
+.hm-cat-leisure { background: #79e7c9; }
+.hm-cat-exercise { background: #ff947a; }
+.hm-cat-other { background: #8999ac; }

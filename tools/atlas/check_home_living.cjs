@@ -16,6 +16,8 @@ for (const k of [
   'home_archive',
   'world_view',
   'home_view',
+  'time_use_data',
+  'home_rhythm',
   'home_living',
   'home_living_view',
 ])
@@ -77,6 +79,10 @@ for (let i = 0; i < 120; i++) {
       bladder: between(100, 500),
       roomCO2: between(450, 750),
     };
+    if (process.argv.includes('--diaries')) {
+      opts.mode = i % 2 ? 'weekday' : 'weekend';
+      opts.preference = (i * 79) % 101;
+    }
     const plan = L.start(day, opts);
     const steps = [];
 
@@ -84,6 +90,15 @@ for (let i = 0; i < 120; i++) {
       const choice = L.decide(day, position, plan, steps.at(-1)?.best);
       if (!choice) break;
       stats.options += choice.rows.length;
+      if (choice.pattern) {
+        assert(Math.abs(choice.pattern.probabilities.reduce((a, b) => a + b) - 1) < 1e-10);
+        if (choice.reason === 'rhythm') stats.changed = (stats.changed || 0) + 1;
+        const control = L.decide(day, position, { ...plan, mode: 'off' }, steps.at(-1)?.best);
+        assert.equal(choice.unaided.job.id, control.best.job.id);
+        assert.equal(choice.unaided.job.input.kind, control.best.job.input.kind);
+        assert.equal(choice.unaided.neutral, control.best.score);
+        if (!opts.preference) assert.deepEqual(choice.rows, control.rows);
+      }
       assert(
         globalThis.HWMStudio.HomeLivingView.forecast(choice, day, {
           t: (ko, en) => en,

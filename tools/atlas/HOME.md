@@ -230,11 +230,23 @@ The cost is a sum of arbitrary game terms. All quantities in the six body, intak
 | Wash after void | 1.5 for any alternative to washing when the last non-walk visit was a void |
 | Window | 0.00065 times the opening percentage |
 
-The reason label highlights the largest reduction in a game term compared with standing in place. No training, health classification, hunger or thirst inference is involved. The optional language pack never chooses an action for this controller. An explicit command only opens a review.
+The default reason label highlights the largest reduction in a game term compared with standing in place. The default scoring rule is hand specified. Neither mode infers health, hunger or thirst. The optional language pack never chooses an action for this controller. An explicit command only opens a review.
 
 The choices CSV groups alternatives by `decision`, since a window slide may finish on the same minute as the next choice. `now_` is available at selection, `predicted_` follows that candidate then rest to `horizon_minute`, and `simulated_end_` is populated only for the chosen action at its own end. The latter may be much earlier or later than the comparison time. All values are synthetic. Later choices are excluded from each earlier forecast. The file omits prompt text, names and real-world dates. Downloaded files stay under the player's control. The in-tab decision log is excluded from the portable home checkpoint.
 
 Run `node tools/atlas/check_home_living.cjs` for a seeded consistency check. It samples profiles, recent intake, environment, starting locations and game targets. Each choice must be feasible, all comparisons finite, time bounded and the restored body trace identical. A local run with seed 203066 covered 120 sessions, 1,027 decisions, 13,448 candidates and all 14 menu items. These are coverage counts. See [the training plan](../../docs/35-training-plan.md#집에서의-행동-선택) for the limits of using these logs as labels.
+
+### Optional activity forecast
+
+Try `weekday autoplay for an hour` or `주말처럼 30분 알아서 생활해`. Select a US weekday or weekend in the review to see the [ATUS forecast and its limitations](../evidence/TIME_USE.md). The default game leaves it off. At zero influence the probabilities are still inspectable, while targets, candidate set, rest merging and dispatch match the default.
+
+The input is the last completed minute of the apartment diary. Adjacent logs with the same broad class count as one episode. The first decision uses just the day type and clock. An episode reaching back to 04:00 has unknown onset. The time bin is the containing quarter hour, even when the forecast origin is between survey grid points. There is no same-diary forecast in the final quarter before 04:00. A chosen day type applies across the simulation and does not use the device date.
+
+Sleep maps to sleep, meals and drinks to eating, desk to work, sofa to leisure and bicycle to exercise. Other (such as walking, waiting and personal care) is too broad to favour. With positive influence and a forecast, desk sitting becomes available with the same base comfort cost as standing in place. The controller reconsiders rests every 15 minutes. It adds `influence / 100 × (1 − p × min(duration,15)/15)` to each cost, where `p` is the fitted probability of the matching activity and is set to zero for Other. An instantaneous move has no duration bonus. The slider and action mapping are game design choices. The learned component predicts a broad activity 15 minutes ahead. Its fit has no body measurements or apartment action outcomes.
+
+The extended CSV includes `atus_p_*`, `no_elapsed_p_*`, the observed origin class, elapsed minutes, forecast clock, influence, control score, added cost and the unassisted top row at this same decision. A missing origin means clock only. Empty forecast fields distinguish unsupported times. The control uses precisely the default menu before merging adjacent rests. A changed choice can alter later states, so these first-step comparisons cannot estimate the effect of using a policy over a day.
+
+Run `node tools/atlas/check_home_living.cjs --diaries` to repeat the seeded check with varying influence, a separate unassisted solve at each decision and a consistency check on the probability sum. At seed 203066, the first version considered 15,461 candidates across 1,089 decisions in 120 synthetic sessions. The cue changed 136 first choices. This checks game mechanics only.
 
 ## Body-dependent routes
 

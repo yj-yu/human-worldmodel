@@ -17,6 +17,7 @@
         roomCO2: ['실내 CO₂', 'Indoor CO₂'],
         pressure: ['수면 압력', 'Sleep pressure'],
         comfort: ['휴식', 'Rest'],
+        rhythm: ['생활 리듬', 'Time use'],
         hands: ['손 씻기', 'Hand washing'],
         opening: ['창 닫기', 'Close window'],
       }[k],
@@ -36,6 +37,7 @@
     if (id === 'window') return B.actionName(e, l);
     if (id === 'sofa' || id === 'bed')
       return (id === 'sofa' ? t('소파에서 쉬기', 'Rest on sofa') : t('잠자기', 'Sleep')) + ' · ' + minutes;
+    if (id === 'desk') return t('책상에 앉기', 'Sit at desk') + ' · ' + minutes;
     if (id === 'toilet') return t('화장실 가기', 'Use the toilet');
     if (id === 'basin') return t('손 씻기', 'Wash hands');
     if (id === 'sink') return t('물 마시기', 'Drink water') + ' · ' + e.amount + ' mL';
@@ -64,6 +66,22 @@
     return `<form id="hm-living">
       <p>${t('행동이 끝날 때마다 가상 신체와 집의 상태로 다음 행동을 고릅니다.', 'After each action the character chooses again using the simulated body and room.')}</p>
       ${field('minutes')}
+      <label>${t('생활 리듬', 'Time use')}<select id="hm-goal-mode">
+      ${[
+        ['off', '게임 목표만', 'Targets only'],
+        ['weekday', '미국 평일', 'US weekday'],
+        ['weekend', '미국 주말', 'US weekend'],
+      ]
+        .map(
+          ([value, ko, en]) =>
+            `<option value="${value}" ${plan.mode === value ? 'selected' : ''}>${t(ko, en)}</option>`,
+        )
+        .join('')}
+      </select></label>
+      <div id="hm-weight" hidden>
+      <label for="hm-goal-preference">${t('일지 반영 강도', 'Diary influence')}<output id="hm-influence" for="hm-goal-preference"></output></label>
+      <input type="range" id="hm-goal-preference" min="0" max="100" value="${plan.preference}">
+      </div>
       <details id="hm-goals"><summary>${t('게임 목표 조절', 'Adjust game targets')}</summary>
         <p>${t('활동과 탄수화물은 시작 전 2시간부터 누적합니다. 0으로 두면 자전거나 간식을 고르지 않습니다. 수분은 하루 시작 대비 변화량이며 목표에서 ±45 mL까지 허용합니다.', 'Energy and carbs count from two hours before the run. Set either to zero to skip cycling or snacks. Net fluid is relative to day start with ±45 mL tolerance.')}</p>
         ${keys.map(field).join('')}
@@ -77,12 +95,14 @@
       <section id="hm-pick" aria-live="polite"></section>
       ${B.manual(t, true)}
       <button class="hm-go" type="submit" data-hm="live-run">${S.WorldView.icon('play', 16)}${t('스스로 생활 시작', 'Start autoplay')}</button>
-      <p class="hm-rules">${t('실험용 게임 규칙입니다. 훈련된 행동 모델이나 건강 권고로 해석할 수 없습니다. 중지하면 그때까지 완료한 활동만 남습니다.', 'Experimental game rules. This is not a trained behaviour model or health guidance. Stop to keep only completed actions.')}</p>
+      <p class="hm-rules">${t('실험용 게임입니다. 선택을 건강 권고로 해석하지 마세요. 중지하면 그때까지 완료한 활동만 남습니다.', 'Experimental game. Choices are not health advice. Stop to keep only completed actions.')}</p>
     </form>`;
   }
   function options($) {
     return {
       food: $('goal-food').value,
+      mode: $('goal-mode').value,
+      preference: $('goal-preference').valueAsNumber,
       ...Object.fromEntries(Object.keys(L.fields).map((k) => [k, $('goal-' + k).valueAsNumber])),
     };
   }
@@ -105,6 +125,42 @@
     if (!items.some((x) => S.Foods.record(x.id).per100.moisture === null)) return '';
     return `<p class="hm-rules">${t('수분 함량이 표시되지 않은 식품은 수분 계산에서 빠집니다.', 'Foods with unreported moisture contribute no water to the estimate.')}</p>`;
   }
+  function diary(c, day, l) {
+    if (!c.mode || c.mode === 'off') return '';
+    const { t } = l;
+    if (!c.pattern)
+      return `<p class="hm-rules">${t('03:45~03:59에는 같은 일지에서 15분 뒤를 볼 수 없어 목표만 적용합니다.', 'From 03:45 to 03:59 the same diary has no 15-minute target. Using game targets alone.')}</p>`;
+    const { current, elapsed, probabilities: p, reference } = c.pattern;
+    const label = {
+      sleep: t('수면', 'Sleep'),
+      eat: t('식사·음료', 'Food or drink'),
+      household: t('집안일', 'Household'),
+      work: t('일·공부', 'Work or study'),
+      leisure: t('여가', 'Leisure'),
+      exercise: t('운동·레포츠', 'Exercise'),
+      other: t('기타', 'Other'),
+    };
+    const pct = (n) => (100 * n).toFixed(1) + '%';
+    const lead = S.HomeRhythm.names[p.indexOf(Math.max(...p))];
+    const context = current
+      ? label[current] +
+        ' · ' +
+        (elapsed === null ? t('시작 시각 미상', 'Unknown onset') : elapsed + t('분 경과', ' min elapsed'))
+      : t('첫 활동 전 · 시간대만 사용', 'No prior activity · clock only');
+    const when = l.at(day.start, c.at + 15);
+    return `<section class="hm-rhythm" data-day-type="${c.mode}">
+     <header><b>${when} · ${t('15분 뒤 활동', 'In 15 minutes')}</b><small>${t('미국', 'US')} ${c.mode === 'weekday' ? t('평일', 'weekday') : t('주말', 'weekend')}</small></header>
+     <p>${context}</p>
+     <div class="hm-distribution" aria-hidden="true">${S.HomeRhythm.names.map((k, i) => `<i class="hm-cat-${k}" style="width:${p[i] * 100}%"></i>`).join('')}</div>
+     <details class="hm-odds"><summary>${label[lead]} ${pct(Math.max(...p))} · ${t('전체 확률', 'All probabilities')}</summary>
+      <table class="hm-effects"><thead><tr><th>${t('활동', 'Activity')}</th>${current ? `<th>${t('경과 제외', 'No elapsed')}</th>` : ''}<th>${t('예측', 'Forecast')}</th></tr></thead>
+       <tbody>${S.HomeRhythm.names.map((k, i) => `<tr data-category="${k}"><th scope="row"><i class="hm-cat-${k}"></i>${label[k]}</th>${current ? `<td>${pct(reference[i])}</td>` : ''}<td>${pct(p[i])}</td></tr>`).join('')}</tbody></table>
+       <p>${t('2022~24년 미국 성인 생활시간조사(ATUS)에서 학습했습니다. 수면은 장소 미상이고, 기타에는 외출과 개인 용무가 포함됩니다.', 'Fitted to 2022–24 US adult time diaries (ATUS). The sleep location was unobserved. Other includes time away and personal care.')}</p>
+       <p>${t('2025년에 활동이 바뀐 시점의 1순위 정답률은 1.3%였습니다. 분류별 확률과 행동 시간에 비례해 게임 점수를 조정합니다. 기타에는 가점을 주지 않습니다.', 'The top class matched 1.3% of actual changes in 2025. The game favours category matches in proportion to probability and duration, up to 15 min. Other gets no bonus.')}</p>
+     </details>
+     <p class="hm-unaided">${t('강도', 'Influence')} ${c.preference}% · ${c.unaided === c.best ? t('목표만 쓸 때와 같은 선택', 'Same choice as targets alone') : t('목표만 쓰면 ', 'Targets alone would choose ') + name(c.unaided.job, l)}</p>
+    </section>`;
+  }
   function forecast(c, day, l) {
     const { t } = l,
       { best, rows, base } = c;
@@ -115,6 +171,7 @@
       ${readings(c.now, base.after, best.after, [t('현재', 'Now'), t('제자리', 'Stay'), t('선택', 'Pick')], c.reason, l)}
       ${missing(best.job, t)}
     </div>
+    ${diary(c, day, l)}
     <details class="hm-reasons"><summary>${t('행동 ' + rows.length + '개 비교하기', 'How ' + rows.length + ' actions ranked')}</summary>
       <p>${t('목표에서 벗어난 정도와 이동·창문 개방 등에 매긴 비용을 더합니다. 낮을수록 우선합니다. 숫자를 눌러 결과를 비교하세요.', 'The score adds target misses and small costs such as walking and window opening. Lower scores win. Expand any row to compare.')}</p>
       ${rows
@@ -123,6 +180,7 @@
             r,
           ) => `<details class="hm-alternative"><summary><strong>${r.score.toFixed(3)}</strong>${name(r.job, l)}</summary>
         <p>${r.metres.toFixed(1)} m · ${l.at(day.start, c.at)} → ${l.at(day.start, r.end)}</p>
+        ${r.cost.rhythm == null ? '' : `<p>${t('목표 점수', 'Targets')} ${r.neutral.toFixed(3)} + ${t('생활 리듬', 'Time use')} ${r.cost.rhythm.toFixed(3)}</p>`}
         ${readings(c.now, base.after, r.after, [t('현재', 'Now'), t('제자리', 'Stay'), t('비교', 'Trial')], null, l)}
         ${missing(r.job, t)}
       </details>`,
@@ -191,9 +249,25 @@
       'room_co2_ppm',
       'sleep_pressure_pct',
     ];
+    const diaryNames = session.plan.mode === 'off' ? [] : S.HomeRhythm.names;
+    const activityFields = diaryNames.length
+      ? [
+          'atus_profile',
+          'influence_pct',
+          'atus_origin',
+          'elapsed_min',
+          'atus_target_wall_minute',
+          'score_without_atus',
+          'atus_cost',
+          'top_without_atus',
+          ...diaryNames.map((k) => 'atus_p_' + k),
+          ...diaryNames.map((k) => 'no_elapsed_p_' + k),
+        ]
+      : [];
     const data = [
       fields.concat(
         ...['goal', 'now', 'predicted', 'simulated_end'].map((prefix) => tags.map((k) => prefix + '_' + k)),
+        activityFields,
       ),
     ];
     for (const [index, step] of session.steps.entries()) {
@@ -225,6 +299,20 @@
           ...[session.plan.goal, step.now, row.after, row === step.best ? observed : null].flatMap((v) =>
             keys.map((k) => (v ? +v[k].toFixed(6) : '')),
           ),
+          ...(diaryNames.length
+            ? [
+                step.mode,
+                step.preference,
+                step.pattern?.current ?? '',
+                step.pattern?.elapsed ?? '',
+                step.pattern ? (step.pattern.wall + 15) % 1440 : '',
+                row.neutral.toFixed(6),
+                (row.cost.rhythm ?? 0).toFixed(6),
+                Number(row === step.unaided),
+                ...diaryNames.map((_, j) => step.pattern?.probabilities[j].toFixed(8) ?? ''),
+                ...diaryNames.map((_, j) => step.pattern?.reference[j].toFixed(8) ?? ''),
+              ]
+            : []),
         ]);
       }
     }
