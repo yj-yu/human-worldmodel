@@ -1,6 +1,6 @@
 # 63. 한 사람의 다른 날을 예측할 수 있는가
 
-[전신 탐색](https://yj-yu.github.io/human-worldmodel/#world) · [전체 학습 계획](54-learning.md) · [직접 학습하기](62-train.md) · [그림과 표가 있는 연구 초안](https://yj-yu.github.io/human-worldmodel/research/passage.html) · [데이터와 재현 명령](../tools/evidence/PASSAGE_DEVICES.md)
+[전신 탐색](https://yj-yu.github.io/human-worldmodel/#world) · [전체 학습 계획](54-learning.md) · [두 날의 차이를 직접 학습하기](64-repeat.md) · [식후 경로 학습](62-train.md) · [그림과 표가 있는 연구 초안](https://yj-yu.github.io/human-worldmodel/research/passage.html) · [데이터와 재현 명령](../tools/evidence/PASSAGE_DEVICES.md)
 
 오늘과 내일 같은 양을 먹어도 수면, 직전 활동, 진행 중인 흡수, 센서 부착 상태에 따라 측정값이 달라진다. 이때 **어느 사람의 반응이 보통 큰지**, **그 사람의 오늘 반응이 어제보다 얼마나 클지**, **같은 상황에서 행동만 바꿨다면 어떻게 됐을지**는 서로 다른 질문이다. 첫째를 잘 맞힌 모형이 둘째도 잘 맞히는지 실제 자료로 시험했다. 셋째에는 별도의 개입 자료가 필요하다.
 

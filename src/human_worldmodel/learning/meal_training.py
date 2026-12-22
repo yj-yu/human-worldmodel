@@ -361,15 +361,26 @@ def _private(path: Path):
 
 
 def main(argv=None):
-    cli = argparse.ArgumentParser(description=__doc__)
+    _cli(
+        argv,
+        __doc__,
+        sample,
+        write_csv,
+        read_csv,
+        train,
+        "validate by person or forward in time and refit locally",
+    )
+
+
+def _cli(argv, description, sample, write_csv, read_csv, train, fit_help):
+    """Same local-only input and exclusive file policy for both trainers."""
+    cli = argparse.ArgumentParser(description=description)
     commands = cli.add_subparsers(dest="command", required=True)
     template = commands.add_parser(
-        "sample", help="create eight entirely synthetic meal diaries in a CSV"
+        "sample", help="create a CSV of synthetic meal records"
     )
     template.add_argument("path", type=Path)
-    fit = commands.add_parser(
-        "fit", help="validate by person or forward in time and refit locally"
-    )
+    fit = commands.add_parser("fit", help=fit_help)
     fit.add_argument("path", type=Path)
     fit.add_argument(
         "model", type=Path, help="new JSON file for the numeric parameters"
@@ -380,9 +391,12 @@ def main(argv=None):
     args = cli.parse_args(argv)
     try:
         if args.command == "sample":
+            data = list(sample())
             with _private(args.path) as stream:
-                write_csv(stream, sample())
-            print("Wrote 80 synthetic examples. They have no medical interpretation.")
+                write_csv(stream, data)
+            print(
+                f"Wrote {len(data)} synthetic examples. They have no medical interpretation."
+            )
             return
         if args.report is not None and args.model.resolve() == args.report.resolve():
             cli.error("Choose distinct targets for the model and report")
@@ -403,7 +417,7 @@ def main(argv=None):
             with _private(args.report) as out:
                 out.write(report.dumps() + "\n")
         print(report.dumps())
-        if report.rank_warning:
+        if isinstance(report, Validation) and report.rank_warning:
             print(
                 "Small training fold. The 12-step covariance may be rank deficient before regularization."
             )
