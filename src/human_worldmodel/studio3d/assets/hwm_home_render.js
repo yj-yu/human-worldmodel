@@ -238,6 +238,24 @@
       };
       atlas.src = 'data:image/webp;base64,' + light.webp;
     }
+    // Six ambient cube faces stacked as consecutive z slabs. Clamping
+    // inside a half texel prevents filtering across directions.
+    const { size, origin, spacing } = light.grid;
+    const probe = gl.createTexture();
+    release.push(() => gl.deleteTexture(probe));
+    gl.activeTexture(gl.TEXTURE7);
+    gl.bindTexture(gl.TEXTURE_3D, probe);
+    gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    for (const a of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R])
+      gl.texParameteri(gl.TEXTURE_3D, a, gl.CLAMP_TO_EDGE);
+    const volume = Uint8Array.from(atob(light.volume), (c) => c.charCodeAt(0));
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGB8, size[0], size[1], 6 * size[2], 0, gl.RGB, gl.UNSIGNED_BYTE, volume);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    const gridScale = size.map((n, i) => 1 / (n * spacing[i]));
+    const cell = size.map((n) => 0.5 / n);
+    const probes = size[0] * size[1] * size[2];
     // The clock texture only needs uploading when the body moves in time.
     const display = texture(2, false);
     const screen = document.createElement('canvas');
@@ -344,16 +362,27 @@
     gl.readBuffer(gl.NONE);
     const shadows = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    const occlusion = new Float32Array(12 * 8);
     let uploads = 0,
       bodyKey = '';
     function cast(scene, base, lightVP) {
       const { heading, phase, walking, action: a } = scene;
-      const key = [...base, heading, walking, phase, a?.kind, a?.id, a?.phase, a?.rpm, a?.food, a?.foods].join(
-        '|',
-      );
+      const key = [
+        ...base,
+        scene.coarse,
+        heading,
+        walking,
+        phase,
+        a?.kind,
+        a?.id,
+        a?.phase,
+        a?.rpm,
+        a?.food,
+        a?.foods,
+      ].join('|');
       if (key === bodyKey) return;
       bodyKey = key;
-      const body = S.HomeActor.build(scene);
+      const body = S.HomeActor.build({ ...scene, occlusion });
       if (a?.kind === 'ergometer') body.push(...S.HomeActor.crank(a));
       actor.upload(M.arrays(body), gl.DYNAMIC_DRAW);
       uploads++;
@@ -418,6 +447,7 @@
       const cycling = scene.action?.kind === 'ergometer';
       const full = {
         ...scene,
+        coarse: software && moving,
         plan: true,
         heading: plan || scene.follow || scene.walking ? scene.heading : scene.yaw,
       };
@@ -438,6 +468,11 @@
         bind(shape);
         const { u } = shape;
         gl.uniform1i(u.baked, 1);
+        gl.uniform1i(u.uField, 7);
+        if (u['uCapsule[0]']) gl.uniform4fv(u['uCapsule[0]'], occlusion);
+        gl.uniform3fv(u.uOrigin, origin);
+        gl.uniform3fv(u.uGridScale, gridScale);
+        gl.uniform3fv(u.uInset, cell);
         gl.uniform1i(u.monitor, 2);
         gl.uniform1i(u.uRoom, 6);
         gl.uniform1i(u.uReflection, plane > 0 ? 3 : 0);
@@ -458,7 +493,7 @@
         if (!cycling) restCranks.draw();
         if (plan || view.body || plane < 0) actor.draw();
         else if (scene.action) {
-          const props = S.HomeActor.build(scene);
+          const props = S.HomeActor.build({ ...scene, coarse: full.coarse });
           if (cycling) props.push(...S.HomeActor.crank(scene.action));
           if (props.length) {
             firstPerson.upload(M.arrays(props), gl.DYNAMIC_DRAW);
@@ -501,6 +536,7 @@
         ready,
         frames,
         shadows,
+        probes,
         uploads,
         reflections,
         triangles,

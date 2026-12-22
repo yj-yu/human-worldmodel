@@ -26,9 +26,25 @@ uniform float uMap;
 out vec3 P,N,C;
 flat out int material,layer;
 out vec2 chart;
+uniform highp sampler3D uField;
+uniform vec3 uOrigin,uGridScale,uInset;
+out vec3 roomLight;
+// Project diffuse light onto a six-direction basis. The middle channel
+// stores unobstructed sunlight, projected once onto the actual normal.
+vec3 lightAt(vec3 p, vec3 n) {
+ vec3 q=clamp((p-uOrigin)*uGridScale,uInset,vec3(1.)-uInset);
+ vec3 face=(q.zzz+vec3(0.,2.,4.)+step(n,vec3(0.)))/6.;
+ vec3 a=textureLod(uField,vec3(q.xy,face.x),0.).rgb;
+ vec3 b=textureLod(uField,vec3(q.xy,face.y),0.).rgb;
+ vec3 c=textureLod(uField,vec3(q.xy,face.z),0.).rgb;
+ vec3 w=n*n;
+ vec3 l=w.x*a+w.y*b+w.z*c;
+ return vec3(l.r,l.g,4.*l.b);
+}
 void main(){
  P=aPosition;N=aNormal;C=aColour;
  material=int(aSurface.x+.25);layer=int(aSurface.y+.25);chart=aTex;
+ roomLight=layer==4?lightAt(P,N):vec3(0.);
  gl_Position=uVP*vec4(P,1.);
  if(uMap>.5 && (layer==2||layer==3))gl_Position=vec4(0.,0.,2.,1.);
 }
@@ -98,6 +114,7 @@ precision highp int;
 in vec3 P,N,C;
 flat in int material,layer;
 in vec2 chart;
+in vec3 roomLight;
 uniform sampler2D baked,monitor,uReflection,uRoom;
 uniform float uMirror;
 uniform vec3 uEye;
@@ -129,6 +146,27 @@ float footShadow(vec3 at){
  vec2 local=vec2(dot(d,uAcross),dot(d,vec2(-uAcross.y,uAcross.x)));
  vec2 q=local/(vec2(.087,.184)+at.z*.54);
  return .825*exp(-1.5*dot(q,q)-12.*at.z);
+}
+// Approximate the solid angle of each limb from the receiving surface.
+// A wrist can shadow the keys or a thigh even in a room with no direct sun.
+uniform vec4 uCapsule[24];
+float bodyAmbient(vec3 p,vec3 n){
+ vec2 delta=p.xz-uFeet;
+ if(dot(delta,delta)>1.56)return 1.;
+ float sum=0.;
+ for(int i=0;i<12;i++){
+   if(i==6&&layer!=4)break;
+   vec4 a=uCapsule[i*2],b=uCapsule[i*2+1];
+   vec3 d=b.xyz-a.xyz,q=a.xyz-p;
+   float t=clamp(-dot(d,q)/max(.000001,dot(d,d)),0.,1.);
+   q+=d*t;
+   float r=mix(a.w,b.w,t);
+   float u=inversesqrt(max(.00001,dot(q,q)));
+   float facing=max(0.,dot(n,q)*u);
+   float cover=min(1.,r*u);
+   sum+=cover*cover*facing;
+ }
+ return max(.25,exp2(-1.18*sum*(1.-smoothstep(.9,1.56,dot(delta,delta)))));
 }
 uniform vec4 uUse;
 uniform float uReady;
@@ -209,7 +247,11 @@ void main(){
  colour=vec4(mix(albedo,sky(-v),haze)*film(),1.);return;
  }
  if(layer==3)l=vec3(.38,.46*max(dot(n,normalize(vec3(-.5,.66,-1.))),0.),.025);
- if(layer==4||uReady<.5){
+ if(layer==4){
+    vec3 ray=normalize(vec3(-.53,.66,-1.));
+    l=roomLight;
+    l.g*=max(0.,dot(ray,n));
+ }else if(uReady<.5){
  vec3 ray=vec3(-.53,.66,-1.);
  vec3 glass=P+ray*(P.z+3.75);
  float full=step(-4.51,glass.x)*step(glass.x,1.55)+step(2.36,glass.x)*step(glass.x,4.67)*step(1.18,glass.y);
@@ -217,7 +259,27 @@ void main(){
  float diffuse=.118+.18*max(n.y,0.)+.194*max(-n.z,0.)+.036*abs(n.x);
  l=vec3(diffuse,light*max(0.,dot(normalize(ray),n)),.136+.302*max(n.y,0.)+.14*abs(n.x));
  }
+#ifndef QUICK
+ if(layer!=3) l.rb*=bodyAmbient(P,n);
+#endif
  if(l.g>.002 && uLight.y>.002&&layer!=3)l.g*=shade();
+ if(m==11||m==18){
+ vec2 p=m==11?vec2(.5-(P.z+1.817)/1.004,.5-(P.y-1.703)/.912):
+ (P.z>2.?vec2(.5-(P.x+.048)/1.122,.5-(P.y-2.078)/.636):vec2(.5+(P.x-3.062)/.589,.5-(P.y-1.661)/.815));
+ albedo=printArt(p,float(m==18))*(.951+tex*.086);
+ }
+#ifdef QUICK
+ if(m==4){
+   vec2 b=uv.yx/vec2(1.82,.17);
+   b.x+=hash(vec2(floor(b.y),23.));
+   albedo*=.955+.126*hash(floor(b))-.221*border(b,vec2(.001,.006));
+ }else if(m==23){
+   float d=length((chart-vec2(.48,.55))*vec2(29.,9.6));
+   albedo=mix(vec3(.16,.089,.056),albedo,smoothstep(3.,8.,d));
+ }else if(m==5){
+   albedo*=.98-.21*border(uv*(P.x<0.?vec2(4.,7.):vec2(2.5)),vec2(.006));
+ }else if(m==20||m==24){l.r+=.047;}
+#else
  if(m==1||m==2||m==4){
  vec2 q=m==2?uv.yx:uv;
  if(m==4){
@@ -229,15 +291,11 @@ void main(){
  q+=plank*vec2(4.2,9.3);
  spec=.125;
  }
-#ifdef QUICK
- albedo*=.906+.167*noiseAt(q*vec2(2.1,68.));
-#else
  float warp=(noiseAt(q*vec2(1.4,18.))-.5)*.008+(noiseAt(q*vec2(4.,7.))-.5)*.003;
  q.y+=warp;
  float grain1=noiseAt(q*vec2(2.3,95.)),grain2=noiseAt(q*vec2(7.8,557.));
  float grain3=noiseAt(q*vec2(1.21,28.));
  albedo*=.803+.125*grain1+.14*grain2+.12*grain3;
-#endif
  }else if(m==5){
  vec2 grid=uv*(P.x<0.?vec2(4.0,7.):vec2(2.5,2.5));
  albedo*=.945+.055*hash(floor(grid))-.27*border(grid,vec2(.006));
@@ -255,11 +313,8 @@ void main(){
  spec=.008;
  }else if(m==6||m==7){spec=.59;albedo*=.94+.10*tex;}
  else if(m==9||m==16){spec=.235;if(m==9)albedo*=.944+.064*broad+.047*tex;}
- else if(m==11||m==18){
- vec2 p=m==11?vec2(.5-(P.z+1.817)/1.004,.5-(P.y-1.703)/.912):
- (P.z>2.?vec2(.5-(P.x+.048)/1.122,.5-(P.y-2.078)/.636):vec2(.5+(P.x-3.062)/.589,.5-(P.y-1.661)/.815));
- albedo=printArt(p,float(m==18))*(.951+tex*.086);
- }else if(m==20||m==21||m==24){
+
+ else if(m==20||m==21||m==24){
     spec=m==21?.126:.037;
     albedo*=.985+.023*tex;
     l.r+=.042;
@@ -301,6 +356,7 @@ void main(){
     l.r+=.026;
  }else if(m==14){albedo*=.836+tex*.231+broad*.144;}
  else {albedo*=.969+.031*tex+.028*broad;}
+#endif
  vec3 reflection=reflect(-v,n);
  vec3 day=vec3(.959,1.,1.088)*uLight.x;
  vec3 lamp=vec3(1.,.696,.426)*uLight.z;

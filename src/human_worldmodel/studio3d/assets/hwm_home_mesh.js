@@ -37,7 +37,34 @@
   const cross = ([x, y, z], [a, b, c]) => [y * c - z * b, z * a - x * c, x * b - y * a];
   const add = (a, b) => a.map((v, i) => v + b[i]);
   const apply = ([x, y, z], [a, b, c]) => [0, 1, 2].map((i) => a[i] * x + b[i] * y + c[i] * z);
-  function create(seed = 1839) {
+  // On software renderers the moving canvas is only about 450 pixels
+  // across. Reuse a coarser sample of fixed character details until the
+  // camera settles. Retain seam endpoints and smooth high-detail normals.
+  const movingMeshes = new WeakMap();
+  function simplified(parts) {
+    if (movingMeshes.has(parts)) return movingMeshes.get(parts);
+    const mesh = parts.map((p) => {
+      const x = p.nx,
+        y = p.ny;
+      const nx = Math.min(x, Math.max(6, Math.round(x / 2)));
+      const ny = Math.min(y, Math.max(2, Math.round(y / 2)));
+      if (nx === x && ny === y) return p;
+      const points = new Float32Array((nx + 1) * (ny + 1) * 6);
+      let n = 0;
+      for (let j = 0; j <= ny; j++) {
+        const offset = (x + 1) * Math.round((j * y) / ny);
+        for (let i = 0; i <= nx; i++) {
+          const a = 6 * (offset + Math.round((i * x) / nx));
+          for (let k = 0; k < 6; k++) points[n++] = p.points[a + k];
+        }
+      }
+      return { ...p, nx, ny, points };
+    });
+    movingMeshes.set(parts, mesh);
+    return mesh;
+  }
+  function create(seed = 1839, coarse = false) {
+    const sides = (n) => (coarse ? Math.min(n, Math.max(6, Math.round(0.58 * n))) : n);
     const patches = [];
     let pos = [0, 0, 0],
       frame = [
@@ -84,6 +111,7 @@
     // Pose a prebuilt surface without tessellating its curved profiles again.
     // group() supplies an orthonormal frame. Positions and normals share it.
     function instance(parts) {
+      if (coarse) parts = simplified(parts);
       const [[a, b, c], [d, e, f], [g, h, k]] = frame;
       const [x, y, z] = pos;
       for (const patch of parts) {
@@ -149,6 +177,7 @@
     // A profile runs from the lower axis, around the outside and back
     // down its inner wall. Split at a crease to keep porcelain lips sharp.
     function lathe(x, y, z, profile, col, m = 0, steps = 24, aspect = 1) {
+      steps = sides(steps);
       const l = profile.length - 1;
       const width = 2 * pi * Math.max(...profile.map((p) => p[0]));
       const height = profile.slice(1).reduce((d, v, i) => d + Math.hypot(...sub(v, profile[i])), 0);
@@ -166,6 +195,7 @@
       patches.at(-1).spin = true;
     }
     function ball(x, y, z, rx, ry, rz, col, m = 0, n = 16) {
+      n = sides(n);
       patch(n, Math.ceil(n * 0.625), pi * 2 * Math.max(rx, rz), pi * ry, col, m, (u, v) => {
         const a = 2 * pi * u,
           b = pi * (v - 0.5),
@@ -177,6 +207,7 @@
       patches.at(-1).spin = true;
     }
     function rod(a, b, r, col, m = 0, n = 10, r2 = r, cap = true) {
+      n = sides(n);
       const diff = sub(b, a),
         l = Math.hypot(...diff),
         axis = unit(diff),
@@ -204,7 +235,8 @@
       rod([x, y, z], [x, y + h, z], r, c, m, n, r2);
     }
     function arc(x, y, z, rx, rz, r, col, m = 0, lo = 0, hi = pi * 2, n = 24) {
-      patch(n, 8, (hi - lo) * Math.max(rx, rz), 2 * pi * r, col, m, (u, v) => {
+      n = sides(n);
+      patch(n, coarse ? 5 : 8, (hi - lo) * Math.max(rx, rz), 2 * pi * r, col, m, (u, v) => {
         const a = lo + (hi - lo) * u,
           b = v * 2 * pi,
           c = Math.cos(a),
@@ -218,7 +250,8 @@
       });
       patches.at(-1).spin = true;
     }
-    return { patches, random, patch, group, part, instance, box, rod, post, arc, ball, lathe };
+    const world = (p) => add(pos, apply(p, frame));
+    return { patches, random, patch, group, part, world, instance, box, rod, post, arc, ball, lathe };
   }
   function layout(patches, size = 2048, rate = 52) {
     // Sorting uses rounded integer extents. Small trig differences across

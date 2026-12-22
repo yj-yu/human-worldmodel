@@ -117,11 +117,28 @@
     const wrist = S.HomeMesh.add(grip, [width + 0.063, -0.043, 0.046]);
     return { pitch, lips, grip, wrist };
   }
-  function build({ p, heading, phase, walking, plan, action, height = 1.54, yaw }) {
-    const m = S.HomeMesh.create();
+  function build({
+    p,
+    heading,
+    phase,
+    walking,
+    plan,
+    action,
+    height = 1.54,
+    yaw,
+    coarse = false,
+    occlusion = null,
+  }) {
+    const m = S.HomeMesh.create(undefined, coarse);
     const { group, part, rod, ball, post, lathe, arc } = m;
     const kind = action?.kind;
     const t = action?.phase || 0;
+    // Soft indirect shadows use twelve tapered capsules in the posed
+    // figure. The first six cover the torso, head, thighs and hands.
+    if (occlusion) occlusion.fill(0);
+    function capsule(index, a, b, ra, rb) {
+      if (occlusion) occlusion.set([...m.world(a), ra, ...m.world(b), rb], index * 8);
+    }
     const dish = S.HomeKitchen.describe(action);
     const reach = dish?.reach || 0;
     function limbs(a, b, r, r2, c) {
@@ -241,6 +258,7 @@
       const parted = dish
         ? Math.min(1, Math.max(0, Math.round((reach - 0.794) * 6))) * (dish.drink ? 0.31 : 1)
         : 0;
+      capsule(1, [0, -0.057, -0.019], [0, 0.047, 0.013], 0.069, 0.093);
       S.HomeAvatar.head(m, kind === 'asleep', parted);
     }
     function lyingDown() {
@@ -256,9 +274,15 @@
           -2.484,
           pi,
           () => {
+            capsule(0, [0, 0.086, 0], [0, 0.456, 0], 0.155, 0.159);
+            for (const k of [-1, 1]) {
+              capsule(k < 0 ? 2 : 3, [k * 0.1, 0.08, 0], [k * 0.09, -0.78, 0], 0.098, 0.073);
+              capsule(k < 0 ? 4 : 5, [k * 0.165, 0.42, 0], [k * 0.224, 0.28, 0], 0.088, 0.067);
+            }
             // Covered limbs are culled underneath the moving fabric.
             ball(0, 0.431, 0.004, 0.213, 0.122, 0.138, shirt, T.linen, 26);
-            post(0, 0.477, 0, 0.055, 0.134, skin, T.skin, 20);
+            rod([0, 0.484, 0], [0, 0.646, -0.036], 0.06, skin, T.skin, 22, 0.051);
+            ball(0, 0.629, -0.032, 0.055, 0.062, 0.053, skin, T.skin, 18);
             group(0, 0.546, 0, 0, () => arc(0, 0, 0, 0.084, 0.062, 0.013, trim, T.linen, 0, pi * 2, 22));
             group(0, 0.657, -0.054, -0.13, head, -0.084, -0.105);
             for (const side of [-1, 1]) {
@@ -369,6 +393,7 @@
           0,
           0,
           () => {
+            capsule(0, [0, 0.034, 0], [0, 0.423, 0], 0.148, 0.166);
             sweatshirt();
             group(0, 0.684, -0.022, 0, head, 0, carry?.pitch ?? -lean * 0.54);
           },
@@ -390,6 +415,9 @@
             knee[1] = hips - 0.035;
             knee[2] = -0.397;
           }
+          const slot = side === 1 ? 1 : 0;
+          capsule(2 + slot, hip, knee, 0.09, 0.068);
+          capsule(10 + slot, knee, ankle, 0.066, 0.047);
           limbs(hip, knee, 0.087, 0.069, denim);
           limbs(knee, ankle, 0.069, 0.045, denim);
           cuff(knee, ankle, 0.835, 0.895, 0.054, 0.051, 0x28344b);
@@ -415,6 +443,24 @@
           } else if (sits) {
             wrist.splice(0, 3, 0.125 * side, hips + 0.073, -0.23);
             bendElbow(shoulder, elbow, wrist, side);
+          }
+          capsule(6 + slot, shoulder, elbow, 0.077, 0.064);
+          capsule(8 + slot, elbow, wrist, 0.063, 0.04);
+          if (dish && side > 0) {
+            capsule(
+              4 + slot,
+              wrist,
+              along(wrist, [carry.grip[0], hips + carry.grip[1], carry.grip[2]], 0.68),
+              0.035,
+              0.052,
+            );
+          } else if (cycling) {
+            capsule(4 + slot, wrist, [side * 0.25, 1.26, -0.689], 0.035, 0.046);
+          } else {
+            const tip = sits
+              ? [side * (desk ? 0.09 : 0.101), wrist[1] - 0.009, wrist[2] - 0.138]
+              : [wrist[0] - 0.007 * side, wrist[1] - 0.144, wrist[2] - 0.018 + 0.034 * swing];
+            capsule(4 + slot, wrist, tip, 0.032, 0.022);
           }
           ball(...shoulder, 0.084, 0.083, 0.078, shirt, T.linen, 10);
           limbs(shoulder, elbow, 0.075, 0.062, shirt);

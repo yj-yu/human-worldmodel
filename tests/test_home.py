@@ -231,6 +231,26 @@ def test_baked_irradiance_layout_and_geometry_are_reproducible():
     const bytes=Buffer.from(L.webp,'base64');
     assert.equal(bytes.toString('ascii',8,12),'WEBP');
     assert(bytes.length<400000);
+    const volume=Buffer.from(L.volume,"base64");
+    const [nx,ny,nz]=L.grid.size;
+    const n=nx*ny*nz;
+    assert.equal(volume.length,18*n);
+    assert.equal(require('node:crypto').createHash('sha256').update(volume).digest('hex'),L.volume_sha256);
+    assert(n>=15000&&6*nz<=256);
+    for(let i=0;i<n;i+=31){
+      // Sun visibility must be independent of the normal used to query it.
+      for(let face=1;face<6;face++)
+        assert.equal(volume[i*3+1],volume[3*(face*n+i)+1]);
+    }
+    function sample(x,y,z,face,channel){
+      const [a,b,c]=[x,y,z].map((q,i)=>Math.floor((q-L.grid.origin[i])/L.grid.spacing[i]));
+      return volume[3*(((face*nz+c)*ny+b)*nx+a)+channel];
+    }
+    // A probe beside the living room window receives more daylight toward
+    // the window than toward the room. The fixture above the table lights
+    // upward-facing objects more strongly than their undersides.
+    assert(sample(0,1.55,-3.38,5,0)>sample(0,1.55,-3.38,4,0));
+    assert(sample(-2.51,1.05,-1.38,2,2)>sample(-2.51,1.05,-1.38,3,2));
     const room=Room.build(),layout=Mesh.layout(room,L.size,L.rate);
     assert.equal(layout.code,L.code);
     assert.equal(layout.used,L.used);
@@ -1082,5 +1102,36 @@ def test_apartment_eyes_sleep_wrists_and_bicycle_grips_follow_body_coordinates()
       assert.equal(nails.length,8);
       const y=id==="desk"?.822:id==="bed"?.852:.664;
       for(const n of nails)for(const p of vertices(n))assert(Math.abs(p[1]-y)<.022);
+    }
+    """)
+
+
+def test_light_occluders_are_anchored_to_the_current_pose_at_both_detail_levels():
+    run("""
+    for(const k of ["home_mesh","home_kitchen","home_avatar","home_actor","home_player"])
+      require("./hwm_"+k);
+    const {HomeMesh:G,HomeActor:A,HomePlayer:P}=HWMStudio;
+    const occlusion=new Float32Array(96);
+    for(const [id,kind] of [["table","meal"],["bike","ergometer"],["bed","asleep"],
+      ["desk","stress"],["sink","water"],["sofa","rest"],[null,null]]){
+      const input={...P.initial(),walking:!id,plan:true,occlusion,
+        action:id?{id,kind,phase:.51,foods:['rice']}:null};
+      const exact=G.arrays(A.build(input));
+      const full=occlusion.slice();
+      assert(occlusion.every(Number.isFinite));
+      const count=kind==="asleep"?6:12;
+      for(let i=0;i<count*8;i+=4){
+        assert(occlusion[i+3]>0 && occlusion[i+3]<.23);
+        assert(occlusion[i+1]>0 && occlusion[i+1]<2);
+      }
+      assert(occlusion.slice(count*8).every(x=>x===0));
+      const face=A.floorPose(input).center;
+      assert(Math.hypot(full[0]-face[0],full[2]-face[1])<.12);
+      const moving=G.arrays(A.build({...input,coarse:true}));
+      assert.deepEqual(occlusion,full);
+      assert(moving.vertices.every(Number.isFinite));
+      assert(moving.indices.every(i=>i<moving.vertices.length/13));
+      assert(moving.indices.length<exact.indices.length);
+      if(!id)assert(moving.indices.length<exact.indices.length*.42);
     }
     """)
