@@ -109,9 +109,10 @@ def walk(log, belt, who, r, bout, free):
     )
 
 
-def load(folder):
+def load(folder, short=None):
     # Reuse the independently verified file pairs and 0.5–4 s training data.
-    short = data.load(folder)
+    if short is None:
+        short = data.load(folder)
     rows = data.source.read_rows(folder / "trials.csv")
     free = {
         r["subject_id"]: data.source.steps(folder / r["locomotion_file"])[0] / 60

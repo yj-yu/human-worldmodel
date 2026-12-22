@@ -118,11 +118,19 @@ class WalkingRhythm:
 
     free: Averages
     cadence: float
+    guided_cadence: float | None = None
 
     def __post_init__(self):
         if not isinstance(self.free, Averages):
             raise TypeError("free")
         _check(self.cadence, 60, 150, "cadence")
+        if self.guided_cadence is not None:
+            _check(self.guided_cadence, 60, 150, "guided_cadence")
+
+    @property
+    def motion_cadence(self):
+        """Use a measured or forecast step rate only for motion."""
+        return self.cadence if self.guided_cadence is None else self.guided_cadence
 
     def forecast(
         self, steps: float, *, method: str = "command", early: Averages | None = None
@@ -154,7 +162,7 @@ class WalkingRhythm:
 
     def frequency(self, steps: float) -> float:
         _check(steps, 3, 8, "steps")
-        return self.cadence / (steps * 60)
+        return self.motion_cadence / (steps * 60)
 
     def outside(self, steps: float) -> tuple[str, ...]:
         """Free inputs outside a marginal study range. Empty does not mean validated."""
@@ -168,15 +176,27 @@ class WalkingRhythm:
             k for k, v in values.items() if v is not None and not _inside(k, v)
         )
 
-    def initial(self, steps: float) -> Motion:
-        """Start at minimum expansion on an assumed guided equilibrium."""
+    def initial(self, steps: float, *, cue: Pair | None = None) -> Motion:
+        """Start in guided equilibrium at a given phase or a synthetic minimum."""
         hz = self.frequency(steps)
         x, y = _target((1.0, 0.0), hz)
         radius = hypot(x, y)
         avg = self.forecast(steps)
+        if cue is None:
+            cue = (-x / radius, y / radius)
+            chest = (-radius, 0.0)
+        else:
+            if (
+                not isinstance(cue, tuple)
+                or len(cue) != 2
+                or not all(_finite(v) for v in cue)
+                or abs(hypot(*cue) - 1) > 1e-6
+            ):
+                raise ValueError("cue")
+            chest = _target(cue, hz)
         return Motion(
-            (-x / radius, y / radius),
-            (-radius, 0.0),
+            cue,
+            chest,
             1000 * avg.ventilation / (60 * hz),
             beat_count=None if avg.pulse is None else 0.0,
         )
@@ -202,7 +222,7 @@ class WalkingRhythm:
             _rotate(state.cue, turn),
             _rotate(chest, turn),
             target + (state.depth_ml - target) * exp(-seconds / 3),
-            state.step_count + self.cadence * seconds / 60,
+            state.step_count + self.motion_cadence * seconds / 60,
             state.seconds + seconds,
             beat,
         )

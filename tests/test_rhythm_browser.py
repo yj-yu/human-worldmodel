@@ -219,3 +219,96 @@ for(const [x,y,z] of probes){
 }
 assert(Math.max(...codes)-Math.min(...codes)>.01);
 """)
+
+
+def test_synchronized_public_api_preserves_free_estimator_and_forecast():
+    from math import cos, sin, tau
+
+    from human_worldmodel.learning.guidance import Guidance
+
+    target = 4.3
+    cue = 0.943
+    samples = [i / 100 for i in range(-2999, 1)]
+    raw = [cos(tau * 1.8 / target * t - cue) for t in samples]
+    hz = [1.8 if t > -3 else 1.7 for t in samples]
+    a = Guidance.observe(target, hz, raw)
+    assert a.cue == pytest.approx((cos(cue), sin(cue)))
+    assert (a.current, a.trailing) == pytest.approx((108, 102.6))
+    with pytest.raises(ValueError, match="issue_s"):
+        a.fitted(170, 103)
+    with pytest.raises(ValueError, match="history"):
+        Guidance.observe(target, hz[1:], raw)
+    with pytest.raises(ValueError, match="missing"):
+        Guidance.observe(target, hz, raw, active=[True] * 2969 + [False] * 31)
+    with pytest.raises(ValueError, match="phase"):
+        Guidance.observe(target, hz, [0] * 3000)
+    for given in ((0, -0.9), (0,), (float("nan"), 0)):
+        with pytest.raises(ValueError, match="cue"):
+            WALK.initial(4, cue=given)
+    js = json.loads(
+        script("""
+require('./hwm_rhythm_sync.js');
+const sync=s.RhythmSync;
+const hz=Float64Array.from({length:16801},(_,i)=>i>16500?1.8:1.7);
+const signal=hz.map((v,i)=>Math.cos(2*Math.PI*1.8/4.3*(i-16800)/100-.943));
+const result=sync.predict({hz,signal},4.3,168,103);
+const out=[];
+for(const name of ['current','trailing','fitted']){
+ const p=result[name], program=r.program(f,p.cadence,[{at:0,steps:4.3},{at:7.25,steps:7.1}],p.anchor,cadence);
+ const y=program.at(10.7);
+ assert.deepEqual(y.c.mean,r.forecast(f,cadence,7.1));
+ out.push([p.cadence,...p.anchor.cue,...y.state.chest,y.volume,y.state.steps]);
+}
+console.log(JSON.stringify(out));
+""")
+    )
+    for rate, line in zip((a.current, a.trailing, a.fitted(168, 103)), js, strict=True):
+        guide, origin = a.start(WALK, cadence=rate)
+        assert guide.forecast(target) == WALK.forecast(target)
+        y = guide.advance(guide.advance(origin, target, 7.25), 7.1, 3.45)
+        assert line == pytest.approx(
+            [rate, *origin.cue, *y.chest, y.volume_ml, y.step_count], abs=1e-8
+        )
+
+
+def test_signal_issues_are_causal_and_validation_uses_separate_clock():
+    script("""
+require('./hwm_rhythm_sync.js');
+const g=s.RhythmSync, TAU=2*Math.PI;
+const rows=[g.headers.control[0]],chest=[g.headers.belt[0]];
+for(let j=0;j<=5400;j++)
+ rows.push([j/100,1.75,Math.cos(.35*TAU*j/100)].join(','));
+for(let j=0;j<=21600;j++)
+ chest.push([j/400,2+Math.sin(.35*TAU*j/400)].join(','));
+const log=g.decode(rows.join('\\r\\n'),'control'),y=g.observed(g.decode(chest.join('\\n'),'belt'),30);
+const p=g.predict(log,5,30);
+const short=g.decode(rows.slice(0,3002).join('\\n'),'control');
+assert.deepEqual(g.predict(short,5,30),p);
+assert.deepEqual(g.updates(short,5,30),{});
+const old=g.updates(log,5,30);
+assert(Math.abs(p.current.anchor.cue[0]+1)<1e-10);
+assert.equal(g.compare(old.fresh,y,20,24).n,8);
+assert.equal(g.compare(p.current,y).n,48);
+assert(Math.abs(g.compare(old.fresh,y).mae-g.compare(p.current,y).mae)<1e-11);
+log.signal.fill(0,3001);
+assert.deepEqual(g.predict(log,5,30),p);
+assert.deepEqual(g.updates(log,5,30),{rate:old.rate});
+log.hz.fill(1.98,3001);
+assert.deepEqual(g.predict(log,5,30),p);
+assert.deepEqual(g.updates(log,5,30).rate.trace.slice(0,4),old.rate.trace.slice(0,4));
+assert.notDeepEqual(g.updates(log,5,30).rate,old.rate);
+const full=rows.join('\\n');
+for(const [what,why] of [[full.replace('time_s','person'),'header'],[full.replace('0.01,','0.02,'),'time'],
+ [full.replace('0.01,','=CMD(),'),'number'],[full.replace('1.75,','NaN,'),'number'],[rows.slice(0,100).join('\\n'),'size']])
+ assert.throws(()=>g.decode(what,'control'),new RegExp(why));
+assert.throws(()=>g.predict(log,5,30,105),/fitted/);
+assert.throws(()=>g.predict(log,10,30),/steps/);
+assert.throws(()=>g.predict(log,4,30.003),/time/);
+assert.throws(()=>g.predict(log,4,29),/time/);
+assert.throws(()=>g.observed(new Float64Array(550),30),/belt/);
+assert.throws(()=>g.observed(new Float64Array(541),30.01),/belt/);
+assert.throws(()=>g.compare(p.current,y,7,6),/time/);
+log.enabled[3000]=0;
+assert.throws(()=>g.predict(log,5,30),/missing/);
+assert.throws(()=>r.program(f,cadence,[{at:0,steps:4}],{cue:[3,7]}),/cue/);
+""")

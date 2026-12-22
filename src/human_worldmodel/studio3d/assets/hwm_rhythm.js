@@ -86,10 +86,10 @@
     const rotate = ([x, y]) => [c * x + s * y, c * y - s * x];
     return { chest: rotate(chest.map((x, i) => keep * x + (1 - keep) * force[i])), cue: rotate(cue) };
   }
-  function controls(free, cadence, steps) {
+  function controls(free, cadence, steps, freeCadence = cadence) {
     const hz = cadence / (steps * 60),
-      mean = forecast(free, cadence, steps);
-    const limits = { ...free, cadence, frequency: hz, v: free.q / free.b };
+      mean = forecast(free, freeCadence, steps);
+    const limits = { ...free, cadence: freeCadence, frequency: hz, v: free.q / free.b };
     const outside = Object.keys(limits).filter(
       (k) =>
         limits[k] != null && Object.hasOwn(ranges, k) && (limits[k] < ranges[k][0] || limits[k] > ranges[k][1]),
@@ -104,8 +104,28 @@
       interpolated: !Number.isInteger(steps),
     };
   }
-  function start(c) {
-    return { ...initial(c.hz), depth: c.depth, steps: 0, beat: c.mean.h == null ? null : 0 };
+  function start(c, origin = null) {
+    let state = initial(c.hz);
+    if (origin) {
+      const cue = origin.cue;
+      if (
+        !Array.isArray(cue) ||
+        cue.length !== 2 ||
+        !cue.every(Number.isFinite) ||
+        Math.abs(Math.hypot(...cue) - 1) > 1e-6
+      )
+        throw new RangeError('cue');
+      const chest = origin.chest ?? target(cue, c.hz);
+      if (
+        !Array.isArray(chest) ||
+        chest.length !== 2 ||
+        !chest.every(Number.isFinite) ||
+        Math.hypot(...chest) < 1e-6
+      )
+        throw new RangeError('chest');
+      state = { cue: cue.slice(), chest: chest.slice() };
+    }
+    return { ...state, depth: c.depth, steps: 0, beat: c.mean.h == null ? null : 0 };
   }
   function advance(state, c, dt) {
     const next = transition(state, c.hz, dt);
@@ -150,15 +170,16 @@
   // enter the calculation. Actions change the derivative, never the state.
   const maxActions = 16,
     maxDuration = 120;
-  function program(free, cadence, changes) {
+  function program(free, cadence, changes, origin = null, freeCadence = cadence) {
+    check(cadence, 'cadence');
     if (!Array.isArray(changes) || !changes.length || changes.length > maxActions || changes[0].at !== 0)
       throw new RangeError('program');
     const segments = [];
     for (const { at, steps } of changes) {
       const prior = segments.at(-1);
       if (!Number.isFinite(at) || at >= maxDuration || (prior && at <= prior.at)) throw new RangeError('time');
-      const c = controls(free, cadence, steps);
-      const state = prior ? advance(prior.state, prior.c, at - prior.at) : start(c);
+      const c = controls(free, cadence, steps, freeCadence);
+      const state = prior ? advance(prior.state, prior.c, at - prior.at) : start(c, origin);
       segments.push({ at, c, state });
     }
     function at(t, hold = false) {
