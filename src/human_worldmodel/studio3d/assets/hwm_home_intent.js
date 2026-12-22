@@ -88,7 +88,7 @@
   function washing(raw) {
     const s = S.ScenarioPrompt.normalize(raw)
       .replace(/[.! ]+$/, '')
-      .replace(/^(?:먼저|다시)?\s*(?:(?:세면대|화장실|욕실)(?:에서|에\s*가서|로\s*가서))?\s*/, '')
+      .replace(/^(?:먼저|다시)?\s*(?:(?:세면대|화장실|욕실)(?:에서|(?:(?:으)?로|에)?\s*가서))?\s*/, '')
       .replace(/(?:\s+(?:in|at)\s+(?:the\s+)?(?:bathroom(?:\s+sink)?|washbasin|basin))$/, '');
     if (!/손[^,]*씻|\bwash(?:ing)?\s+(?:(?:my|your|both|our)\s+)?hands\b/.test(s)) return null;
     const match =
@@ -166,7 +166,8 @@
   function clauses(text) {
     const slices = text
       .replace(/자고\s*(?:일어나서|나서)\s*/gu, '자고 ')
-      .replace(/씻(?:고\s*나서|은\s*후)\s*/gu, '씻고 ')
+      .replace(/씻(?:고\s*나서|은\s*(?:후|뒤)(?:에)?)\s*/gu, '씻고 ')
+      .replace(/(?:소변(?:을)?\s*본|쉬(?:를)?\s*한|배뇨한)\s*(?:후|뒤)(?:에)?\s*/gu, '소변 보고 ')
       .split(
         /(?<=먹고|마시고|씻고|보고|배뇨하고|쉬(?:를\s*)?하고|한 다음|앉고|쉬고|자고(?!\s*싶어)|타고|휴식하고|작업하고|일하고)\s*|(?:\s*[,，;]\s*|\s*그리고\s*|\s+(?:and(?: then)?|then)\s+)/iu,
       )

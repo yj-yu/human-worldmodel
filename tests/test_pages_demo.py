@@ -10265,3 +10265,89 @@ def test_home_wash_visit_is_timed_and_keeps_tap_water_out_of_the_body(staged_pag
         "document.querySelector('[data-w=edit-0]').innerText.includes('4분')"
     )
     assert not errors
+
+
+def test_home_route_waits_for_the_body_and_exports_only_observed_minutes(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 360, "height": 760})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors = []
+    page.on("pageerror", errors.append)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def paused(t):
+        page.wait_for_selector(
+            f'#hm-root[data-stage=action][data-paused=true][data-minute="{t}"]'
+        )
+
+    page.fill("#hm-input", "물 400mL 마시고 방광이 200mL 차면 소변 보고 손 씻기")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector("#hm-trigger[data-ready=true]")
+    assert page.inner_text("[data-hm-hit=a]") == "08:42"
+    assert page.inner_text("[data-hm-hit=b]") == "10:05"
+    assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth")
+    page.fill("#hm-limit", "900")
+    assert page.is_disabled("[data-hm=run]")
+    page.fill("#hm-limit", "")
+    assert page.is_disabled("#hm-trigger-csv")
+    page.fill("#hm-limit", "200")
+    page.fill("#hm-hold", "3")
+    assert page.inner_text("[data-hm-hit=a]") == "08:45"
+    page.fill("#hm-hold", "0")
+    page.click("#hm-trigger details>summary")
+    with page.expect_download() as export:
+        page.click("#hm-trigger-csv")
+    rows = list(csv.DictReader(io.StringIO(export.value.path().read_text())))
+    assert len(rows) == 167
+    assert [x["local_time"] for x in rows if x["first_match"] == "1"] == [
+        "08:42",
+        "10:05",
+    ]
+    page.check("#hm-manual")
+    press("run")
+    for at in (0, 1, 42, 43):
+        paused(at)
+        if at == 1:
+            assert "≥ 200 mL" in page.inner_text("#hm-going")
+        page.press("#hm-seek", "End")
+        press("freeze")
+    page.wait_for_selector(
+        '#hm-root[data-minute="44"][data-actions="4"][data-busy=false]'
+    )
+    press("journal")
+    with page.expect_download() as saved:
+        press("checkpoint")
+    visits = json.loads(saved.value.path().read_text())["visits"]
+    assert [v[:2] for v in visits] == [
+        ["sink", 1],
+        ["wait", 41],
+        ["toilet", 1],
+        ["basin", 1],
+    ]
+    with page.expect_download() as final:
+        press("save")
+    history = list(csv.DictReader(io.StringIO(final.value.path().read_text())))
+    assert float(history[42]["void_ml"]) == float(rows[41]["simulated_value"])
+    press("back")
+    press("wait")
+    press("watch")
+    page.fill("#hm-limit", "100")
+    page.select_option("#hm-after", "toilet")
+    page.check("#hm-manual")
+    press("run")
+    paused(44)
+    press("later")
+    press("until")
+    page.wait_for_selector(
+        '#hm-root[data-minute="45"][data-actions="5"][data-busy=false]'
+    )
+    assert "충족하기 전에" in page.inner_text("#hm-feedback")
+    assert not errors

@@ -1576,7 +1576,7 @@ def test_home_comparison_respects_sensor_limits_and_does_not_confuse_sleep_histo
 
 
 HOME_COMMANDS = """
-   for(const module of ['prompt','home_player','home_archive','home_intent','home_command'])
+   for(const module of ['prompt','home_player','home_archive','response','response_language','home_intent','home_response','home_command'])
      require('./hwm_'+module+'.js');
    const {HomeCommand:C,HomePlayer:P,HomeArchive:A,ScenarioPrompt:Q}=HWMStudio;
    const record={day:H.walk(H.initial({person}),13.5),lights:'auto',sky:'clear',player:P.initial()};
@@ -1801,5 +1801,104 @@ def test_home_sink_poses_keep_both_arms_above_the_bowl_and_under_the_spout():
          assert.deepEqual(occlusion.slice(32,48),hands);
       }
     }
+    """
+    )
+
+
+def test_home_condition_observes_both_pasts_and_rechecks_after_real_walking():
+    run(
+        HOME_COMMANDS
+        + r"""
+    for(const module of ['world_view','home_response_view'])require('./hwm_'+module);
+    const {HomeResponse:T,HomeResponseView:V}=HWMStudio;
+    (async()=>{
+      const day=H.initial(),base={...record,day};
+      const state=JSON.stringify(day);
+      const text='물 400mL 마시고 방광이 200mL 차면 소변 보고 손 씻기';
+      const {condition:r,jobs}=await read(text,base);
+      const english=await read('Drink 400 mL of water, when bladder reaches 200 mL then void and wash hands',base);
+      assert.deepEqual(jobs,english.jobs);
+      assert.deepEqual(jobs.map(j=>j.id),['sink','wait','toilet','basin']);
+      assert.deepEqual(jobs[1],{id:'wait',gate:{metric:'bladder',op:'ge',level:200,hold:0}});
+      assert.deepEqual([r.a.hit.minute,r.b.hit.minute,r.delay,r.end],[42,125,41,44]);
+      assert(r.a.hit.previous.value<200&&r.a.hit.value>=200);
+      assert.equal(r.rows[1].input.duration,41);
+      assert.equal(T.evaluate(r.context,{...r.gate,op:'gt'}).b.hit.minute,126);
+      const rows=V.csv(r).trim().split('\r\n').map(row=>row.split(','));
+      const head=rows.shift();
+      assert(rows.every(row=>row.length===head.length));
+      assert.deepEqual(rows.filter(x=>x[head.indexOf('first_match')]==='1').map(x=>x.slice(0,4)),
+        [['A','42','08:42','41'],['B','125','10:05','124']]);
+      assert.equal(rows.length,167);
+      assert.equal(+rows[41][head.indexOf('simulated_value')],r.a.hit.value);
+      assert(!V.csv(r).includes(text));
+      const water=d=>place(d,'sink',jobs[0].input);
+      const next=jobs.slice(2);
+      assert.deepEqual(T.resolve(water(day),r.gate,next),{hit:r.a.hit,delay:41});
+      const walked=water(H.walk(H.walk(day,74.5),.6));
+      const adjusted=T.resolve(walked,r.gate,next);
+      assert.deepEqual([adjusted.hit.minute,adjusted.delay],[44,42]);
+      const ready=H.wait(walked,adjusted.delay);
+      assert.equal(H.value(ready,'bladder'),adjusted.hit.value);
+      const voided=place(ready,'toilet',next[0].input);
+      assert.equal(voided.run.samples[0].ml,adjusted.hit.value);
+      assert.equal(voided.run.samples[0].at,44);
+      const miss=T.evaluate(r.context,{...r.gate,level:10000});
+      assert.deepEqual([miss.a.to,miss.delay,miss.end],[241,null,null]);
+      assert.throws(()=>T.resolve(walked,miss.gate,next),/homeMiss/);
+      const rainy=await read('비 오는 저녁 7시, 실내 25도, '+text,base);
+      assert.equal(rainy.setup.sky,'rain');
+      assert.equal(rainy.condition.context.day.start,19*60);
+      assert.deepEqual([rainy.condition.a.hit.minute,rainy.condition.b.hit.minute],[43,125]);
+      assert.equal(JSON.stringify(day),state);
+    })().catch(e=>{console.error(e);process.exitCode=1;});
+    """
+    )
+
+
+def test_home_condition_counts_whole_minutes_and_never_drops_unread_guards():
+    run(
+        HOME_COMMANDS
+        + """
+    const {HomeResponse:T}=HWMStudio;
+    (async()=>{
+      const base={...record,day:H.initial()};
+      const {condition:r}=await read('실내자전거 100W 10분 타고 심박수가 80 이하로 3분간 유지되면 물 한 잔',base);
+      assert.deepEqual(r.gate,{metric:'hr',op:'le',level:80,hold:3});
+      assert.deepEqual([r.a.hit.since,r.a.hit.minute,r.b.hit.minute,r.end],[13,16,13,17]);
+      const {condition:q}=await read('When heart rate is at most 75 for 2 minutes, drink a glass of water',base);
+      assert.equal(q.delay,2);
+      assert.equal(q.b,null);
+      const sleep=await read('수면 압력이 20% 이상이면 침대에서 7시간 자기',base);
+      assert.deepEqual((await read('When sleep pressure reaches 20% then sleep for 7 hours',base)).jobs,sleep.jobs);
+      assert.deepEqual([sleep.condition.delay,sleep.condition.end],[122,542]);
+      const cup=await read('커피 한 잔 마시고 카페인 농도가 1mg/L 이상이면 손 씻기',base);
+      assert.deepEqual([cup.condition.a.hit.minute,cup.condition.b.hit],[19,null]);
+      const chain=await read('초코파이 한 상자 먹고 혈당이 130 이상으로 올라가면 소변 본 뒤 손 씻기',base);
+      assert.deepEqual(chain.jobs.map(j=>j.id),['table','wait','toilet','basin']);
+      assert.equal(chain.condition.delay,2);
+      const go=await read('방광이 200mL 차면 화장실로 가기',base);
+      assert.deepEqual(go.jobs.at(-1),{id:'toilet',visit:true});
+      const now=await read('방광에 100mL 차면 손 씻기',base);
+      assert.equal(now.condition.delay,0);
+      assert.equal(now.condition.rows.length,1);
+      assert.equal(now.condition.end,1);
+      const late=H.initial({at:1439});
+      const short=T.prepare(late,[],[]);
+      assert.equal(T.evaluate(short,now.condition.gate).delay,0);
+      assert.equal(T.evaluate(short,{...now.condition.gate,hold:1}).delay,null);
+      assert.throws(()=>T.resolve(late,now.condition.gate,[now.jobs[1],now.jobs[1]]),/time/);
+      assert.throws(()=>T.prepare(H.wait(late,1),[],[]),/time/);
+      const plain=await read('초코파이 한 상자 먹고 한 시간 뒤 소변',base);
+      assert.deepEqual(plain.jobs.map(j=>j.id),['table','sofa','toilet']);
+      for(const invalid of [
+        '배가 고프면 김밥 한 줄 먹기','목마르면 물 한잔','졸리면 침대에서 2시간 자기',
+        '방광이 차면 소변 보고 손 씻기','방광이 500g 차면 물 한 잔','심박수 90 이하로 121분간 유지되면 물 한 잔',
+        '방광이 220ml 차면 물 마시고 혈당이 120 넘으면 손 씻기','방광이 200ml 차면 오후 3시 손 씻기',
+        '혈당이 120mg/dL 넘으면 인슐린 주사하고 물 한 잔','방광이 100mL 차면 소변 보지 마',
+        'If bladder reaches 200 mL, do not void','If bladder reaches 4 kg, drink water',
+        'When HR is above 90 bpm, if bladder reaches 200 mL void',
+      ])await assert.rejects(()=>read(invalid,base),invalid);
+    })().catch(e=>{console.error(e);process.exitCode=1;});
     """
     )

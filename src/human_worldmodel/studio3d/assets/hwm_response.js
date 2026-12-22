@@ -24,6 +24,8 @@
     gut: 30,
     diuresis: 100,
     glucoseLoss: 5,
+    pressure: 20,
+    caffeine: 1,
   });
   const ops = Object.freeze({
     ge: (a, b) => a >= b,

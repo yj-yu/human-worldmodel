@@ -209,13 +209,15 @@
     const weather = I.weather(s);
     if (weather) return { sky: weather };
     const request = parse(I.link(s)?.request || s);
-    if (!request) return I.read(s, record.day, analyze);
+    const route = S.HomeResponse.read;
+    if (!request) return route(I.link(s)?.request || s, record.day, analyze);
     const setup = simulate(record, request.edit);
     if (!request.text) return { jobs: [], setup };
-    const action = await I.read(request.text, setup.day, analyze);
+    const action = await route(request.text, setup.day, analyze);
     if (action.sky) fail('roomSyntax');
     return {
       jobs: action.id ? [{ id: action.id, visit: true }] : action.jobs,
+      ...(action.condition ? { condition: action.condition } : {}),
       suggested: action.suggested,
       setup,
     };

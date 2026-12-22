@@ -82,6 +82,14 @@ For meal, cycle and sleep contrasts, the separate [population observer](../evide
 
 The learned outputs carry the identifier of the packaged model and a nominal 90% model radius. The export leaves unobserved minutes blank between sensor estimates. Dose checks apply to the complete intake and to totals starting in a shared bin. A violation suppresses both sensor paths. Neither the predicted values nor the alternative schedule enter the saved home file. These are synthetic sensitivity checks. The Brno and Duke diary evaluations do not validate effects of decisions, urinary outcomes or individual prognosis.
 
+## Body-dependent routes
+
+`hwm_home_response.js` sends a gate through the same minute observer as the whole-body panel. Among other inputs, the home route can use sleep pressure (% Process S model scale) and caffeine concentration (mg/L). Neither is a measurement of sleepiness. The observer starts after all prefix jobs and accepts only one metric at each integer minute. Hold `h` requires `h + 1` consecutive observations. Only the first qualifying time counts. There is one gate per route.
+
+The preview simulates at most 240 minutes of awake rest in place, with the current room exposure. It stops by minute 1439. When possible it replaces the last non-rest prefix activity by the same duration of awake rest to construct B. The two traces in `simulation.hwm-condition.csv` stop independently. The first row of a trace has `watch_min=0`. Only the qualifying row has `first_match=1`, so a censored trace is distinguishable from a match at its limit. Use the unrounded values for comparisons. Source text is excluded.
+
+The queue holds the predicate. At dispatch it resolves the wait again from the committed day including actual walking and validates the suffix. Further travel to the next station can take additional time. A failed condition leaves already completed actions in place and discards the suffix. Cutting or cancelling a wait never dispatches the next destination. The existing checkpoint format stores only elapsed visits. A void at the trigger minute is a useful boundary test. Compare the last pre-action bladder volume in A to the `void_ml` sample in the executed day for a full void with no extra minute of walking.
+
 ## Starting a route with a room change
 
 `HomeCommand` recognizes an optional block of settings before the ordinary home instruction. The preview holds a proposed day, lighting and sky. Drawing it changes the room view while the current clock, player, undo stack and log remain untouched. Closing the sheet discards it. Applying it makes the entire settings change undoable as one transaction. A following walk or visit still has its own normal commit point.

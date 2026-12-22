@@ -20,6 +20,8 @@
     water: '수분\\s*수지|water\\s*balance',
     gut: '위장\\s*탄수화물|gut\\s*carbs',
     diuresis: '추가\\s*소변량|extra\\s*urine',
+    pressure: '수면\\s*압력|sleep\\s*pressure',
+    caffeine: '카페인\\s*농도|caffeine\\s*(?:level|concentration)',
     glucoseLoss: '누적\\s*(?:포도당\\s*배설량|요당)|glucose\\s*loss',
   };
   const units = {
@@ -33,6 +35,8 @@
     water: 'ml|밀리리터',
     gut: 'g|그램',
     diuresis: 'ml|밀리리터',
+    pressure: '%|퍼센트',
+    caffeine: 'mg/l',
     glucoseLoss: 'mg|밀리그램',
   };
   const words = Object.entries(aliases).map(([k, v]) => [k, new RegExp('^(?:' + v + ')$', 'iu')]);
@@ -44,9 +48,9 @@
       Object.values(aliases).join('|') +
       ')(?:이|가|은|는|에)?\\s*(' +
       operator +
-      ')?\\s*(-?\\d+(?:\\.\\d+)?)\\s*(' +
+      ')?\\s*(-?\\d+(?:\\.\\d+)?)(?:\\s*(' +
       unit +
-      ')?',
+      '))?',
     'iu',
   );
   const triggers =
@@ -58,7 +62,7 @@
     return (
       triggers.test(s) ||
       !!condition.exec(s)?.[2] ||
-      (/(?:이면|일\s*때|될\s*때|되면|찼을\s*때|넘을\s*때|(?:높으|낮으|내려가|오르|떨어지|넘치|이르)면|가득|이상이?면|이하이면)/u.test(
+      (/(?:이면|일\s*때|될\s*때|되면|찼을\s*때|넘을\s*때|(?:높으|낮으|내려가|내려오|오르|올라가|떨어지|넘치|이르)면|가득|이상이?면|이하이면)/u.test(
         s,
       ) &&
         condition.test(s))
@@ -73,8 +77,11 @@
   const suffixes = [
     ['lt', '미만(?:이|으로|일)?|(?:아래|밑)(?:로)?\\s*(?:떨어지|내려가)'],
     ['gt', '초과(?:하|이|일)?|넘(?:으|었을|을|어가|어서)?'],
-    ['le', '이하(?:이|가|일|로)?'],
-    ['ge', '이상(?:이|일|으로)?|(?:까지\\s*)?(?:차|찼을|채워지|도달하|되|될|일)'],
+    ['le', '이하(?:이|가|일|로(?:\\s*(?:내려가|내려오|떨어지))?)?|(?:으)?로\\s*(?:떨어지|내려가|내려오)'],
+    [
+      'ge',
+      '이상(?:이|일|으로(?:\\s*올라가)?)?|(?:으)?로\\s*(?:오르|올라가)|(?:까지\\s*)?(?:차|찼을|채워지|쌓이|도달하|되|될|일)',
+    ],
   ];
   const suffix = suffixes.map(([op, pattern]) => [
     op,
@@ -156,8 +163,7 @@
     check(!q.keep && q.events.length && (!q.view || q.view === 'sequence'), 'ruleAction');
     return q;
   }
-  function action(text, height, active) {
-    let s = text.trim().replace(/[.!?]+$/, '');
+  function guardAction(s) {
     check(s && !matches(s) && !condition.test(s), 'ruleCount');
     check(
       !/(?:않|지\s*마|지\s*말|안\s*(?:먹|멈|마시|쉬|비우)|무시|제외|대신|말고|\b(?:not|no|never|don't|instead|except|without|ignore)\b)/iu.test(
@@ -172,6 +178,10 @@
       ),
       'ruleAction',
     );
+  }
+  function action(text, height, active) {
+    let s = text.trim().replace(/[.!?]+$/, '');
+    guardAction(s);
     s = s
       .replace(/^그만\s*걷(?:고|자|기)(?=$|[\s,])/u, '걷기 중단')
       .replace(/^그만\s*(?:달리|뛰)(?:고|자|기)(?=$|[\s,])/u, '달리기 중단');
@@ -228,5 +238,5 @@
     const basis = S.Dynamics.plan(source.person, events, undefined, plan.start);
     return { ...extras, basis, assumed, from: offset, animate: extras.animate || plan.view === 'sequence' };
   }
-  S.ResponseLanguage = Object.freeze({ matches, read, rules, parseEvents, prepare });
+  S.ResponseLanguage = Object.freeze({ matches, read, rules, parseEvents, prepare, guardAction });
 })(globalThis.HWMStudio);

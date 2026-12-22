@@ -113,6 +113,18 @@
     }
     function error(e) {
       const messages = {
+        homeFeeling: t(
+          '허기나 갈증, 졸음은 추정하지 않습니다. 시간 버튼에서 방광 부피나 수면 압력처럼 수치가 있는 조건을 골라 주세요.',
+          'This model does not estimate sensations such as thirst or hunger. Use Wait to choose a numeric condition like bladder volume or sleep pressure.',
+        ),
+        homeRule: t(
+          '몸 상태 조건을 한 번 넣고, 그 뒤에 행동이나 목적지를 적어 주세요.',
+          'Use one body condition followed by an action or destination.',
+        ),
+        homeMiss: t(
+          '이동 후에는 관찰 시간 안에 조건을 만족하지 않아 남은 동선을 멈췄습니다.',
+          'After travel the condition was no longer reachable in time. The remaining route was cancelled.',
+        ),
         washTime: t(
           '손 씻기는 준비와 마무리를 포함해 1~5분으로 입력해 주세요.',
           'Use 1–5 whole minutes for hand washing, including setup and finishing.',
@@ -144,8 +156,8 @@
           'Enter a valid clock time, such as 8:30 pm or 20:30.',
         ),
         homeEvent: t(
-          '식사, 물, 커피, 휴식, 잠자기, 자전거 출력, 배뇨를 입력하세요. 다른 조건은 전신에서 설정합니다.',
-          'Enter food, water, coffee, rest, sleep, bike power or a void. Other conditions are available in Body.',
+          '식사, 물, 커피, 휴식, 잠자기, 자전거 출력, 배뇨, 손 씻기를 입력하세요. 다른 조건은 전신에서 설정합니다.',
+          'Enter food, water, coffee, rest, sleep, bike power, voiding or hand washing. Other conditions are available in Body.',
         ),
         homeTime: t(
           '시각은 맨 앞에, 행동은 겹치지 않게 순서대로 입력하세요.',
@@ -335,7 +347,7 @@
       }
       return time + ' · ' + round(source.amount) + (e.kind === 'water' ? ' mL' : ' mg');
     }
-    function transport(result, row, finish = null, hold = false) {
+    function transport(result, row, finish = null, hold = false, gate = null) {
       const { id, at, end, temperature, place, action } = row;
       const dt = end - at,
         kind = action?.kind || 'rest';
@@ -407,6 +419,11 @@
           }
           if (minute !== tick) {
             tick = minute;
+            if (gate) {
+              const k = gate.metric;
+              const v = V.value(k, H.value(result, k, minute), Math.max(1, S.Dynamics.metrics[k][1]));
+              $('going').textContent = S.HomeResponseView.reading(gate, l) + ' · ' + t('현재 ', 'Now ') + v;
+            }
             const detail = elapsed + ' / ' + dt + t('분', ' min');
             $('elapsed').textContent = detail;
             $('earlier').disabled = elapsed === 0;
@@ -467,7 +484,29 @@
         );
       refresh();
     }
-    function execute(id, input, hold = false) {
+    // Resolve conditions at dispatch time. Only elapsed actions and
+    // actual walking up to this point are present in the observer's day.
+    function followRoute() {
+      if (route[0]?.gate) {
+        const { gate, hold } = route.shift();
+        try {
+          const { delay } = S.HomeResponse.resolve(day, gate, route);
+          if (delay) return execute('wait', { kind: 'rest', duration: delay }, hold, gate);
+          if (!route.length) {
+            status('');
+            refresh();
+            return report(t('현재 이미 조건을 만족합니다.', 'The condition is met now.'));
+          }
+        } catch (err) {
+          route = [];
+          status('');
+          refresh();
+          return error(err);
+        }
+      }
+      return request(route[0].pickup || route[0].id);
+    }
+    function execute(id, input, hold = false, gate = null) {
       let trial;
       try {
         trial = id === 'wait' ? H.wait(day, input.duration) : H.use(day, player.p, id, input);
@@ -490,10 +529,13 @@
           revision++;
           status('');
           refresh();
-          if (route.length) {
-            request(route[0].pickup || route[0].id);
-            return;
-          }
+          if (route.length) return followRoute();
+          if (gate && result.at < trial.at)
+            return report(
+              t('조건을 충족하기 전에 기다리기를 끝냈습니다.', 'Stopped waiting before the condition was met.'),
+            );
+          if (gate)
+            return report(t('조건을 만족했습니다. ', 'Condition met. ') + S.HomeResponseView.reading(gate, l));
           const k = B.keyMetric[kind],
             v = V.pairedValues(k, H.value(pending, k), H.value(day, k));
           const summary =
@@ -503,6 +545,7 @@
           report(`<strong>${title}</strong>${summary}`, kind === 'void' ? 9500 : 4800);
         },
         hold,
+        gate,
       );
     }
     function arrive(id) {
@@ -744,6 +787,43 @@
       revision++;
       if (day.at === 1440) flow.stop();
     }
+    function reviewCondition({ condition, setup, suggested }, choose = false) {
+      const G = S.HomeResponseView;
+      const portions = [...condition.context.before, ...condition.context.after];
+      const large = portions.some((job) => job.input?.kind === 'meal' && job.input.amount > 150);
+      show(
+        'plan',
+        [
+          setup ? B.roomPreview(setup, { day, lights, sky }, l) : '',
+          suggested
+            ? `<p>${t('기기 내 모델이 제안한 해석입니다. 수량과 순서를 확인하세요.', 'Local model suggestion. Check quantities and order.')}</p>`
+            : '',
+          large ? `<p>${t('큰 섭취량은 검증 범위 밖입니다.', 'Large portions are outside validation.')}</p>` : '',
+          G.card(condition, l, choose),
+          B.manual(t, true),
+          B.action(
+            'run',
+            setup ? t('적용하고 움직이기', 'Apply and follow route') : t('이대로 움직이기', 'Follow route'),
+            'play',
+            'hm-go',
+          ),
+        ].join(''),
+      );
+      if (setup) {
+        roomDraft = setup;
+        scene.redraw();
+      }
+      G.mount(
+        content,
+        condition,
+        l,
+        (jobs) => {
+          proposed = jobs;
+        },
+        error,
+        a.save,
+      );
+    }
     async function read(text) {
       if (busyNow()) return;
       close(false);
@@ -780,6 +860,7 @@
           $('input').value = '';
           return request(result.id);
         }
+        if (result.condition) return reviewCondition(result);
         const prospective = result.setup?.day ?? day;
         let at = prospective.at;
         proposed = result.jobs;
@@ -943,6 +1024,15 @@
           if (k === 'until') return cut?.();
           if (k === 'view' || k === 'camera') return scene.toggle(k === 'camera');
           if (busyNow()) return;
+          if (k === 'watch') {
+            const G = S.HomeResponse;
+            const condition = G.evaluate(G.prepare(day, [], []), {
+              metric: 'bladder',
+              op: 'ge',
+              level: S.WorldResponse.channels.bladder,
+            });
+            return reviewCondition({ condition }, true);
+          }
           if (k.startsWith('replay-')) return review(Number(k.slice(7)));
           if (k === 'checkpoint') {
             const raw = S.HomeArchive.dump({ day, player, lights, sky });
@@ -1005,7 +1095,7 @@
             close();
             refresh();
             if (!route.length) return report(t('집 설정을 적용했습니다.', 'Room settings applied.'));
-            return request(route[0].pickup || route[0].id);
+            return followRoute();
           }
           menu(k);
         } catch (ex) {
