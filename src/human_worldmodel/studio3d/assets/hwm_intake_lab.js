@@ -366,12 +366,22 @@
       pause();
       working(true);
       try {
-        if (!(await session.prompt(value)) || gone || request !== id) return;
         const route = I.request(value);
+        const input =
+          route?.passage || (!route && page === 'passage')
+            ? S.PassageView.extract(route?.text ?? value)
+            : { text: value };
+        const proposal = input.prefix && !input.text ? session.state() : await session.prompt(input.text);
+        if (!proposal || gone || request !== id) return;
+        if (input.prefix) passage.stage(input.prefix);
         if (route?.repeats) page = 'repeats';
         else if (route?.passage) page = 'passage';
         else if (page !== 'passage' && page !== 'repeats') page = 'plan';
-        time = page === 'repeats' ? 60 : Math.min(120, session.state().meals[0]?.at ?? 0);
+        time = input.prefix
+          ? 5 * input.prefix.length
+          : page === 'repeats'
+            ? 60
+            : Math.min(120, session.state().meals[0]?.at ?? 0);
         render();
       } catch (e) {
         if (id === request && !gone) warn(e.message);

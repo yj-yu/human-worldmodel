@@ -17,6 +17,7 @@ WEIGHTS = HERE.parents[1] / "src/human_worldmodel/learning/passage_weights.json"
 DEST = intake_assets.ASSETS / "hwm_passage_data.js"
 
 PIN = {
+    "passage_gaps": "1137fae02e192274a22fe5ee4c099ea060b67d657603f8d1028b44396279177b",
     "passage_fit": "db6396a2545df56a70029f3d5c21bca9653350bd8345d403588bfc826fb2357c",
     "passage_results": "596cd4f98aac2fecfa317cd11f6575193f0a1f3c1796b8bfc156929813d8551f",
 }
@@ -49,13 +50,21 @@ def weights():
 def browser():
     data = weights()
     result = read("passage_results")
-    if data["fit_sha256"] != result["fit_sha256"]:
+    gaps = read("passage_gaps")
+    if not data["fit_sha256"] == result["fit_sha256"] == gaps["fit_sha256"]:
         raise ValueError("Inconsistent study results")
     data["study"] = {}
     for site in ("brno", "duke"):
         initial = result[site]["rise20"]
         updated = result[site]["after15"]
+        if (gaps[site]["starts"], gaps[site]["people"]) != (
+            initial["starts"],
+            initial["people"],
+        ):
+            raise ValueError("Different complete single starts in outage experiment")
+        middle = gaps[site]["masks"]["middle"]["models"]
         data["study"][site] = {
+            "outage": {k: middle[k]["score"] for k in ("fill", "integrate", "recover")},
             "people": initial["people"],
             "starts": initial["starts"],
             "reissued": updated["starts"],

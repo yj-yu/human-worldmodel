@@ -45,7 +45,10 @@ Use the original [verified releases and environment](PASSAGE.md#reproduce), with
 ```sh
 export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python tools/evidence/passage_gaps.py "$work/brno" "$work/duke" --check
+python tools/evidence/passage_parity.py "$work/brno" "$work/duke" --gaps
 python -m pytest -q tests/test_passage_gaps.py tests/test_passage_outages.py tests/test_passage.py
 ```
+
+The second command uses Node.js and Python with the same public weights. For the 954 single starts, three outage masks and three memory modes it checks 8,586 forecast issues. The maximum discrepancy was below 1.34 × 10⁻¹⁵ for 214,650 probabilities and below 1.43 × 10⁻¹³ mg/dL for 412,128 path values. This is a separate implementation check. The held-out study above uses full memory and refits for every Brno test participant.
 
 See [full credit and source terms](INTAKE.md#credit) for Šaclová et al., [BUT CGM 1.0.0](https://doi.org/10.13026/hv8f-3w60), PhysioNet (CC BY 4.0), and Cho et al., [BIG IDEAs 1.1.3](https://doi.org/10.13026/aw6y-fc44), PhysioNet (ODC Attribution 1.0). We selected aligned episodes, masked readings and computed aggregate scores. No individual records, predictions or identifiers are distributed.

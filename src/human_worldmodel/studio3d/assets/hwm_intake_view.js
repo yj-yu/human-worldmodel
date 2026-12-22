@@ -252,6 +252,10 @@
         '40~400 mg/dL 한 개 또는 24개를 입력하세요. 마지막 값을 포함해 최소 18개가 필요합니다.',
         'Use one or 24 entries in 40–400 mg/dL. At least 18 including the last must be present.',
       ),
+      sensorList: t(
+        '센서값은 40~400, 누락은 ?로 표시해 1~12칸을 입력하세요.',
+        'Use 1–12 CGM values from 40–400, with ? for missing.',
+      ),
       reading: t('보정값은 40~400 mg/dL 사이입니다.', 'The correction input must be 40–400 mg/dL.'),
       second: t('두 번째 시작 시점을 5분 이후로 두세요.', 'Set the second start at +5 minutes or later.'),
       offset: t(

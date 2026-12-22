@@ -45397,3 +45397,135 @@ html[lang='ko'] .inspect-actions button {
     font-size: 13px;
   }
 }
+
+/* Late readings and hidden visits in the first-hour view. */
+#ic-root .fp-entry-row {
+  display: flex;
+  align-items: center;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+#ic-root .fp-entry-row #fp-from {
+  flex: 1 1 220px;
+}
+#ic-root :is(#fp-gap-add, #fp-to-input) {
+  font-size: 12px;
+  padding: 5px 9px;
+  min-height: 30px;
+  color: var(--ic-a);
+  background: #0d2b34;
+  border-color: #214658;
+  white-space: nowrap;
+}
+#ic-root #fp-gap-add b {
+  color: #dfc0ff;
+  font-size: 14px;
+  margin-left: 3px;
+}
+#ic-root #fp-sensors {
+  min-width: 60px;
+  font-size: 16px;
+}
+#ic-root .fp-input p {
+  margin: 4px 0 1px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+#ic-root #fp-how {
+  color: #a6c2d6;
+}
+#ic-root #fp-prefix {
+  color: #d5e9f8;
+}
+#ic-root .fp-key #fp-missing:before {
+  border: 1.5px solid #d4b1ff;
+  transform: rotate(45deg);
+  width: 6px;
+  height: 6px;
+  vertical-align: 1px;
+}
+#ic-root #fp-late {
+  margin-top: 9px;
+  background: #123937;
+  color: #abfce6;
+  border-left: 3px solid var(--ic-a);
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  line-height: 1.5;
+}
+#ic-root #fp-gaps {
+  margin-top: 6px;
+  border-top: 1px solid var(--ic-border);
+  padding-top: 8px;
+}
+#ic-root #fp-gap-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+  gap: 4px;
+  margin: 0 0 10px;
+}
+#ic-root #fp-gap-totals div {
+  background: #081723;
+  border-radius: 6px;
+  padding: 9px 12px;
+  display: flex;
+  gap: 3px 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+#ic-root #fp-gap-totals span {
+  font-size: 12px;
+  color: var(--ic-pale);
+}
+#ic-root #fp-gap-totals b {
+  font-size: 16px;
+  font-weight: 580;
+  color: #f1f7ff;
+}
+#ic-root #fp-gap-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+#ic-root #fp-gap-times button {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  padding: 6px 10px;
+  gap: 8px;
+  background: #211f37;
+  border: 1px solid #5b4f80;
+  color: #ebe7ff;
+}
+#ic-root #fp-gap-times button b {
+  color: #d6b5ff;
+}
+#ic-root #fp-gap-times button:is(:focus-visible, :hover) {
+  border-color: #ccb4ff;
+  background: #342d4a;
+}
+#ic-root #fp-mask-results {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+  #ic-root #fp-to-input {
+    min-height: 34px;
+  }
+  #ic-root .fp-entry-row #fp-from {
+    flex-basis: 138px;
+  }
+  #ic-root .fp-input label {
+    font-size: 12px;
+  }
+  #ic-root #fp-gap-add {
+    min-height: 34px;
+  }
+  #ic-root #fp-gap-totals {
+    grid-template-columns: 1fr;
+  }
+}
+/* End gapCSS */

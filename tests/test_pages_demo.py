@@ -8502,3 +8502,96 @@ def test_repeated_meals_private_fit_and_prompt_offline(staged_page):
     assert "50 g" in rp("meal").inner_text() and rp("in-3").input_value() == "103"
     assert "144" in rp("source").inner_text()
     assert not requests
+
+
+def test_delayed_reading_keeps_inferred_gaps_out_of_stop_actions(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1380, "height": 900})
+    page.goto(base + "#world", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def send(key, value):
+        page.fill("#" + key, value)
+        page.press("#" + key, "Enter")
+        page.wait_for_function(
+            "document.querySelector('#ic-root')?.getAttribute('aria-busy')==='false'"
+        )
+
+    def output():
+        with page.expect_download() as done:
+            page.locator('[data-ic="csv"]').click()
+        return list(csv.DictReader(io.StringIO(done.value.path().read_text())))
+
+    def chance():
+        return page.locator("#fp-numbers b").nth(1).inner_text()
+
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    send("w-prompt", "첫 도달 혈당 100 탄수화물 80g 40분 동안 먹기, 센서값 119, ?, 119")
+    page.wait_for_selector('#fp-graph [data-missing="10"]')
+    assert page.input_value("#ic-timebar") == "15" and chance() == "96.3%"
+    assert "80.4%" in page.inner_text("#fp-gap-totals")
+    assert "81.0%" in page.inner_text("#fp-gap-totals")
+    page.click("#fp-to-input")
+    assert page.locator("#fp-sensors").evaluate("e=>e===document.activeElement")
+    page.check("#fp-stop")
+    # The sampled hidden +10 crosses, but it cannot stop this meal.
+    assert "08:10" in page.inner_text("#fp-hit")
+    assert not page.is_visible("#fp-trace-b")
+    first = output()
+    assert first[2]["given_cgm"] == "" and first[2]["bin_source"] == "gap"
+    assert float(first[2]["path_a"]) >= 120 and not first[2]["stop_minute"]
+    assert first[3]["bin_source"] == "given" and first[3]["given_cgm"] == "119"
+    assert first[4]["bin_source"] == "future" and first[4]["given_cgm"] == ""
+    assert float(first[-1]["if_no_visit_by_probability"]) == pytest.approx(
+        0.810, abs=0.0005
+    )
+    page.click("#fp-example")
+    assert page.is_visible("#fp-trace-b")
+    b = output()
+    assert int(b[-1]["stop_minute"]) >= 20
+    for row in b:
+        if int(row["minute"]) <= int(row["stop_minute"]):
+            assert float(row["path_b"]) == pytest.approx(float(row["path_a"]))
+    page.uncheck("#fp-stop")
+    page.set_viewport_size({"width": 320, "height": 660})
+    page.click("#fp-gap-times button")
+    assert page.input_value("#ic-timebar") == "10"
+    page.keyboard.type("118")
+    page.keyboard.press("Enter")
+    assert not page.is_visible("#fp-gaps")
+    assert chance() == "78.9%" and "96.3%" in page.inner_text("#fp-late")
+    after = output()
+    assert after[2]["bin_source"] == "given" and after[2]["sd_a"] == "0"
+    assert after[-1]["previous_by_probability"] == first[-1]["by_probability"]
+    assert all(r["issued_minute"] == "15" for r in first + after)
+    page.select_option("#fp-mode", "independent")
+    assert page.is_hidden("#fp-late")
+    page.select_option("#fp-mode", "full")
+    send("ic-line", "센서값 119 ? 119")
+    assert chance() == "96.3%"
+    send("ic-line", "센서값 119 118 119")
+    assert chance() == "78.9%" and page.is_visible("#fp-late")
+    page.fill("#fp-sensors", "119")
+    page.click("#fp-gap-add")
+    assert page.input_value("#fp-sensors") == "119, ?"
+    send("fp-sensors", ", ".join(["?"] * 12))
+    assert chance() == "83.1%" and page.input_value("#ic-timebar") == "60"
+    assert page.locator("#fp-gap-times button").count() == 12
+    assert page.is_disabled("#fp-gap-add")
+    page.click("#fp-evidence summary")
+    assert "0.17734" in page.inner_text("#fp-mask-results")
+    for selector in (
+        "#fp-mask-results",
+        "#fp-gaps",
+        "#ic-passage-tools",
+        "#ic-passage",
+    ):
+        assert page.locator(selector).evaluate("e=>e.scrollWidth<=e.clientWidth+2")
+    page.click("#fp-reset")
+    assert page.is_hidden("#fp-gaps") and page.input_value("#fp-sensors") == ""
+    assert page.inner_text("#w-events") == before

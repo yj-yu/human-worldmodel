@@ -36,6 +36,7 @@
       .join('')}</div>
     <p>${t('학습 시 한 끼를 15분으로 가정했습니다. 첫 섭취부터 여러 식사를 미리 알려 주거나 동작을 중단하는 경우는 탐색용입니다. 운동과 날씨의 센서 효과는 학습하지 않았습니다.', 'Training assumed one 15-minute intake. Multiple intakes and responding to a simulated path are exploratory. This sensor model has no activity or weather input.')}</p>
     <p>${t('옅은 선은 가상 경로 32개, 아래 초록 띠는 A의 섭취 시간입니다. 각 점을 이은 선은 보기용입니다. 극단적인 표본은 실제 센서 범위를 벗어날 수 있습니다.', 'Faint lines show 32 model paths. The green strip marks A intake. Lines between points are guides. Extreme samples can fall outside the sensor range.')}</p>
+    ${S.PassageGaps.evidence(t, sites, label)}
     <p>BUT CGM 1.0.0 · Šaclová et al. · CC BY 4.0<br>BIG IDEAs Lab 1.1.3 · Cho et al. · ODC-By 1.0</p></details>`;
   }
   function markup(t) {
@@ -46,9 +47,9 @@
    )
      .map(([k, v]) => `<option value="${k}">${v}</option>`)
      .join('')}</select>${S.PassageTrainingView.toggle(t)}</div>${S.PassageTrainingView.markup(t)}
-   <div id="fp-from"></div>
+   <div class="fp-entry-row"><div id="fp-from"></div><button type="button" id="fp-to-input" aria-controls="fp-sensors"></button></div>
    <div class="fp-summary" id="fp-numbers" aria-live="polite"></div>
-   <div class="fp-key"><span>${t('선택 경로 A', 'Selected path A')}</span><span id="fp-trace-b" hidden>${t('중단 B', 'Stop B')}</span><span>${t('A 평균', 'A mean')}</span><span>${t('기준', 'Level')}</span><span id="fp-seen" hidden>${t('입력', 'Given')}</span><small>CGM · mg/dL</small></div>
+   <div class="fp-key"><span>${t('선택 경로 A', 'Selected path A')}</span><span id="fp-trace-b" hidden>${t('중단 B', 'Stop B')}</span><span>${t('A 평균', 'A mean')}</span><span>${t('기준', 'Level')}</span><span id="fp-seen" hidden>${t('입력', 'Given')}</span><span id="fp-missing" hidden>${t('누락 · 추정', 'Gap estimate')}</span><small>CGM · mg/dL</small></div>
    <div id="fp-graph"></div>
    <div id="fp-legend"><span>${t('첫 도달 · 5분 간격', 'First visit · 5 min bins')}</span><span id="fp-detail"></span></div>
    <div id="fp-bars"></div>
@@ -60,12 +61,9 @@
    <div class="fp-choices"><label>${t('가상 경로', 'Sample')} <input id="fp-index" type="number" min="1" max="4096" step="1" required value="1"> / 4,096</label>
    ${button('next', t('다음', 'Next'))} ${button('example', t('식사 중 도달한 예', 'Visit during a meal'))}</div>
    <div class="fp-response">${button('hit', t('첫 도달', 'First visit'))}
-   <label><input id="fp-stop" type="checkbox"> ${t('첫 도달 시 먹던 식사 중단', 'Stop current intake on first visit')}</label></div>
+   <label><input id="fp-stop" type="checkbox"> <span id="fp-stop-label"></span></label></div>
    <p id="fp-action" aria-live="polite"></p>
-   <div class="fp-input"><label for="fp-sensors">${t('센서 가정 · +5분부터 순서대로', 'Assumed CGM · from +5, in order')}</label>
-   <div class="ic-row"><input type="text" id="fp-sensors" placeholder="102, 104, 110" autocomplete="off" spellcheck="false" maxlength="160">
-    ${button('update', t('반영', 'Update'), 'ic-action')}${button('reset', t('지우기', 'Clear'))}</div>
-    <p id="fp-prefix" aria-live="polite"></p></div>
+   ${S.PassageGaps.controls(t)}
    <p id="fp-warning">${t('실험용입니다. 공개 모델로 듀크에서 +20 mg/dL에 15분 내 도달할 비율은 전체 이력 모형이 28.7%, 실제는 2.3%였습니다. 행동 기준으로 쓰지 마세요.', 'Research only. At Duke the public full model forecast a +20 mg/dL rise by +15 in 28.7% versus 2.3% observed. Do not use to guide actions.')}</p>
    ${evidence(t)}</section>`;
   }
@@ -76,17 +74,36 @@
     if (
       list.length > 12 ||
       !list.length ||
-      !list.every((q) => /^\d+(?:\.\d+)?$/.test(q) && Number(q) >= 40 && Number(q) <= 400)
+      !list.every((q) => q === P.gap || (/^\d+(?:\.\d+)?$/.test(q) && Number(q) >= 40 && Number(q) <= 400))
     )
       throw RangeError('reading');
-    return list.map(Number);
+    return list.map((v) => (v === P.gap ? P.gap : Number(v)));
   }
+
+  function extract(text) {
+    const m = /(?:^|[\s,;|])(?:센서\s*(?:기록|값|가정)|(?:sensor|cgm)\s+readings?)\s*[:：]?\s*(.*)$/iu.exec(text);
+    if (!m) return { text };
+    try {
+      return {
+        text: text
+          .slice(0, m.index)
+          .trim()
+          .replace(/[,;|]+$/u, '')
+          .trim(),
+        prefix: readings(m[1]),
+      };
+    } catch {
+      throw RangeError('sensorList');
+    }
+  }
+
   function create(root, l, signal, { seek, session, redraw, save }) {
     const { t, at } = l;
     const $ = (k) => root.querySelector('#fp-' + k);
     const on = (k, event, fn) => $(k).addEventListener(event, fn, { signal });
     const training = S.PassageTrainingView.create(root, t, signal, { save, redraw });
-    let comparison;
+    const gaps = S.PassageGaps.create(root, t, signal, seek);
+    let comparison, receipt, queued;
     let state,
       view,
       enabled,
@@ -101,12 +118,16 @@
       graph,
       choice,
       hit,
+      pathHit,
       minute = 0,
       stale = false;
     const min = t('분', ' min');
     const clock = (m) => at(state.start, state.origin + m);
-    function first(i) {
-      const j = forecast.path(i).findIndex((v, q) => q > 0 && v >= stats.target);
+    // The graph includes the hidden past. The controller cannot read it.
+    function first(i, includeGaps = false) {
+      const j = forecast
+        .path(i)
+        .findIndex((v, q) => q > 0 && (includeGaps || observed[q - 1] !== P.gap) && v >= stats.target);
       return j < 0 ? null : j * 5;
     }
     function during(m) {
@@ -121,6 +142,7 @@
       $('sensors').value = '';
       $('sensors').setCustomValidity('');
       observed = [];
+      receipt = null;
       stale = false;
     }
     function setup(s, v, active) {
@@ -131,6 +153,14 @@
         $('index').value = '1';
         $('stop').checked = false;
         key = stamp;
+      }
+      if (queued) {
+        receipt = S.PassageGaps.recovery(queued, observed, stats, training.model, memory, rise);
+        $('sensors').setCustomValidity('');
+        stale = false;
+        observed = queued;
+        queued = null;
+        $('sensors').value = observed.join(', ');
       }
       state = s;
       view = v;
@@ -156,7 +186,11 @@
         initial = observed.length ? P.paths(levels, [], memory).visit(rise) : stats;
       }
       training.compare(stats.by[11], comparison.by[11], forecast.mu);
+      if (receipt && (memory !== receipt.memory || training.model !== receipt.model || rise !== receipt.rise))
+        receipt = null;
+      gaps.show(forecast, stats, receipt, stale);
       hit = first(index);
+      pathHit = first(index, true);
       const stop = $('stop').checked;
       let info = '';
       if (stop) {
@@ -166,10 +200,16 @@
             'This visit is in the observed past. Earlier intakes are locked.',
           );
         } else if (hit === null) {
-          info = t(
-            '이 경로는 60분 안에 도달하지 않아 식사를 바꾸지 않았습니다.',
-            'No visit through +60. The intake stays as planned.',
-          );
+          info =
+            pathHit === null
+              ? t(
+                  '이 경로는 60분 안에 도달하지 않아 식사를 바꾸지 않았습니다.',
+                  'No visit through +60. The intake stays as planned.',
+                )
+              : t(
+                  '60분 안에 기준을 넘은 구간은 모두 누락된 시점입니다. 원래 식사를 유지합니다.',
+                  'All visits through +60 occurred in gaps. The intake stays as planned.',
+                );
         } else if (!view.events || state.origin + hit >= 1440) {
           info = t('전신 일정과 하루 범위를 확인하세요.', 'Check the body plan and day boundary.');
         } else if (!during(hit)) {
@@ -206,17 +246,23 @@
         }
       } else
         info = t(
-          'A의 첫 도달을 기준으로 합니다. 3D에는 바꾼 섭취량만 반영하고 센서값은 별도로 계산합니다.',
-          'Uses the first visit in A. Only meal edits affect the body and specimen.',
+          '3D에는 바꾼 섭취량만 반영하고 센서값은 별도로 계산합니다.',
+          'Only meal edits affect the body and specimen.',
         );
+      if (observed.includes(P.gap))
+        info += t(' 누락 시점의 추정값으로 식사를 중단하지 않습니다.', ' Gap estimates never trigger a stop.');
       $('action').textContent = info;
       $('trace-b').hidden = !choice;
-      $('seen').hidden = !observed.length;
-      $('hit').disabled = hit === null;
+
+      $('hit').disabled = pathHit === null;
       $('hit').textContent =
-        hit === null
+        pathHit === null
           ? t('60분 내 미도달', 'No visit by +60')
-          : t('첫 도달 ', 'First visit ') + clock(hit) + ' · +' + hit + min;
+          : (pathHit !== hit ? t('추정 첫 도달 ', 'Gap visit ') : t('첫 도달 ', 'First visit ')) +
+            clock(pathHit) +
+            ' · +' +
+            pathHit +
+            min;
       $('from').textContent =
         'A · ' +
         clock(0) +
@@ -248,10 +294,8 @@
           pct(initial.by[11]) +
           ' → ' +
           pct(stats.by[11])
-        : t(
-            '5분 간격으로 값 1~12개를 입력하세요. 식사와 식전 이력을 바꾸면 지웁니다.',
-            'Enter 1–12 consecutive values 5 min apart. Meal and history changes clear them.',
-          );
+        : t('식사나 식전 이력을 바꾸면 입력값을 지웁니다.', 'Meal or history changes clear these entries.');
+      gaps.pending(stale);
       $('prefix').textContent = stale
         ? t('새 입력을 반영하기 전입니다.', 'Pending changes. Update to use them.')
         : base;
@@ -269,13 +313,14 @@
         p = j ? stats.first[j - 1] : 0;
       const arr = graph.b ? ' · B ' + f(graph.b[j]) : '';
       const visit = j ? ' · ' + pct(p) : '';
-      $('detail').textContent = '+' + 5 * j + min + ' · A ' + f(graph.a[j]) + arr + visit;
+      const name = observed[j - 1] === P.gap ? t('추정', 'Gap') : 'A';
+      $('detail').textContent = '+' + 5 * j + min + ' · ' + name + ' ' + f(graph.a[j]) + arr + visit;
       for (const b of $('bars').children) b.setAttribute('aria-pressed', String(+b.dataset.bin === j - 1));
     }
     function select(i) {
       index = i;
       $('index').value = index + 1;
-      redraw(() => hit ?? 60);
+      redraw(() => (choice ? hit : (pathHit ?? 60)));
     }
     function number(k, apply) {
       on(k, 'change', () => {
@@ -300,7 +345,7 @@
     number('index', (v) => select(v - 1));
     on('next', 'click', () => select((index + 1) % P.count));
     on('hit', 'click', () => {
-      if (hit !== null) seek(hit);
+      if (pathHit !== null) seek(pathHit);
     });
     on('stop', 'change', () => {
       redraw(() => (choice ? Math.min(60, hit + 15) : undefined));
@@ -345,12 +390,14 @@
     });
     on('update', 'click', () => {
       try {
-        observed = readings($('sensors').value);
+        const next = readings($('sensors').value);
+        receipt = S.PassageGaps.recovery(next, observed, stats, training.model, memory, rise);
+        observed = next;
       } catch {
         $('sensors').setCustomValidity(
           t(
-            '40~400 사이의 센서값 1~12개를 시간 순서대로 입력하세요.',
-            'Enter 1–12 sensor values from 40 to 400 in order.',
+            '센서값 40~400 또는 ?를 시간 순서대로 1~12개 입력하세요.',
+            'Enter 1–12 readings (40–400) or ? in order.',
           ),
         );
         $('sensors').reportValidity();
@@ -382,6 +429,10 @@
         'path_b',
         'model_source',
         'public_by_probability',
+        'issued_minute',
+        'bin_source',
+        'previous_by_probability',
+        'if_no_visit_by_probability',
       ];
       const lines = [cols];
       for (let i = 0; i <= 12; i++)
@@ -391,7 +442,7 @@
           rise,
           stats.target,
           index + 1,
-          i ? (observed[i - 1] ?? '') : forecast.start,
+          i ? (Number.isFinite(observed[i - 1]) ? observed[i - 1] : '') : forecast.start,
           forecast.mu[i],
           forecast.sd[i],
           graph.a[i],
@@ -403,6 +454,10 @@
           graph.b?.[i] ?? '',
           training.model?.source ?? 'brno',
           i ? comparison.by[i - 1] : 0,
+          5 * observed.length,
+          !i ? 'baseline' : i > observed.length ? 'future' : observed[i - 1] === P.gap ? 'gap' : 'given',
+          i ? (receipt?.previous.by[i - 1] ?? '') : '',
+          i > observed.length ? (stats.ifNoVisit?.[i - observed.length - 1] ?? '') : '',
         ]);
       return lines.map((row) => row.join(',')).join('\r\n') + '\r\n';
     }
@@ -413,6 +468,9 @@
     }
     return {
       setup,
+      stage(prefix) {
+        queued = prefix;
+      },
       resize,
       move,
       csv,
@@ -425,5 +483,5 @@
       },
     };
   }
-  S.PassageView = Object.freeze({ markup, controls, readings, create });
+  S.PassageView = Object.freeze({ markup, controls, readings, create, extract });
 })(globalThis.HWMStudio);

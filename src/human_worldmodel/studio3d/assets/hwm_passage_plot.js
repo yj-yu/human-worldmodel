@@ -20,8 +20,19 @@
       b = alternative?.forecast.path(index);
     const hit = a.findIndex((v, i) => i > 0 && v >= stats.target),
       known = forecast.observed.length;
+    const missing = (i) => i > 0 && i <= known && forecast.observed[i - 1] === S.Passage.gap;
+    const given = (i) => i <= known && !missing(i);
+    const gaps = forecast.observed.flatMap((v, i) => (v === S.Passage.gap ? [i + 1] : []));
+    const purple = '#d4b1ff';
     const samples = Array.from({ length: 32 }, (_, i) => forecast.path((129 * i + 53) % S.Passage.count));
-    const all = [...a, ...(b || []), ...samples.flat(), ...forecast.mu, stats.target];
+    const all = [
+      ...a,
+      ...(b || []),
+      ...samples.flat(),
+      ...forecast.mu,
+      stats.target,
+      ...gaps.flatMap((i) => [forecast.mu[i] - forecast.sd[i], forecast.mu[i] + forecast.sd[i]]),
+    ];
     const low = Math.min(...all),
       high = Math.max(...all),
       step =
@@ -56,10 +67,21 @@
     // Avoid painting the generated values as new observations.
     content += series(forecast.mu, '#bfdaef', 1.4, 0.86, '3 4');
     content += series(a, aqua, 2.2);
-    if (known) content += series(a.slice(0, known + 1), white, 2.5);
+    for (let j = 1; j <= known; j++)
+      if (given(j) && given(j - 1)) {
+        content += `<path d="M${f(x(j - 1))} ${f(y(a[j - 1]))}L${f(x(j))} ${f(y(a[j]))}" fill="none" stroke="${white}" stroke-width="2.5"/>`;
+      }
     if (b) content += series(b, amber, 2.3, 1, '7 3');
     for (let j = 0; j <= 12; j++) {
-      content += `<circle cx="${f(x(j))}" cy="${f(y(a[j]))}" r="${j <= known ? 3 : 1.9}" fill="${j <= known ? white : aqua}"/>`;
+      if (missing(j)) {
+        const cx = f(x(j)),
+          cy = f(y(a[j])),
+          top = y(forecast.mu[j] + forecast.sd[j]),
+          bottom = y(forecast.mu[j] - forecast.sd[j]);
+        content += `<g data-missing="${j * 5}">${line(cx, top, cx, bottom, purple)}${line(cx - 4, top, cx + 4, top, purple)}${line(cx - 4, bottom, cx + 4, bottom, purple)}
+        <path d="M${cx} ${cy - 5}l5 5-5 5-5-5Z" stroke="${purple}" stroke-width="1.8" fill="#0d1e2c"/></g>`;
+      } else
+        content += `<circle cx="${f(x(j))}" cy="${f(y(a[j]))}" r="${given(j) ? 3 : 1.9}" fill="${given(j) ? white : aqua}"/>`;
     }
     for (const r of meals)
       if (r.at < 60) {
@@ -68,13 +90,14 @@
     if (hit >= 0) {
       const cx = f(x(hit)),
         cy = f(y(a[hit]));
-      content += `<circle cx="${cx}" cy="${cy}" r="10" fill="${amber}" fill-opacity=".18"/><circle cx="${cx}" cy="${cy}" r="4.6" stroke="#102030" stroke-width="1.6" fill="${amber}"/>`;
+      content += `<circle cx="${cx}" cy="${cy}" r="10" fill="${amber}" fill-opacity=".18"/><circle cx="${cx}" cy="${cy}" r="${missing(hit) ? 8 : 4.6}" stroke="${missing(hit) ? amber : '#102030'}" stroke-width="1.6" fill="${missing(hit) ? 'none' : amber}"/>`;
     }
     const label =
       t('가정한 센서 경로와 첫 도달 · 기준 ', 'Simulated paths and first visit · Level ') +
       f(stats.target) +
       ' mg/dL · ' +
-      (hit > 0 ? '+' + hit * 5 + t('분', ' min') : t('미도달', 'Not reached'));
+      (hit > 0 ? '+' + hit * 5 + t('분', ' min') : t('미도달', 'Not reached')) +
+      (gaps.length ? t(' · 누락된 분 ', ' · Missing minutes ') + gaps.map((j) => 5 * j).join(', ') : '');
     host.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${content}<path data-hair stroke="#eef6ff" stroke-opacity=".9" stroke-width="1" d="M0 ${top - 2}V${base + 15}"/></svg>`;
     const hair = host.querySelector('[data-hair]');
     return {

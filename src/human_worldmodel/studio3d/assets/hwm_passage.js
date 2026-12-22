@@ -146,27 +146,71 @@
       return first;
     };
   }
+  // Reorder exact readings ahead of gaps, without assuming an elapsed
+  // unknown is below the threshold. Rotate columns back to a triangular
+  // factor. Orthogonal rotations leave the joint error distribution intact.
+  function reordered(lower, order) {
+    if (order.every((k, i) => k === i)) return lower;
+    const m = order.map((k) => lower[k].slice());
+    for (let i = 0; i < N; i++) {
+      for (let j = N - 1; j > i; j--) {
+        if (!m[i][j]) continue;
+        const r = Math.hypot(m[i][i], m[i][j]),
+          c = m[i][i] / r,
+          s = m[i][j] / r;
+        m[i][i] = r;
+        m[i][j] = 0;
+        for (let k = i + 1; k < N; k++) {
+          const x = m[k][i],
+            y = m[k][j];
+          m[k][i] = c * x + s * y;
+          m[k][j] = c * y - s * x;
+        }
+      }
+      if (m[i][i] < 0) for (let k = i; k < N; k++) m[k][i] *= -1;
+      check(Number.isFinite(m[i][i]) && m[i][i] > 0, 'unstable');
+    }
+    return m;
+  }
+  const gap = '?';
   function paths(values, observed = [], memory = 'full', model = data) {
     check(Array.isArray(values) && values.length === N + 1 && [...values].every(Number.isFinite));
     check(
       Array.isArray(observed) &&
         observed.length <= N &&
-        [...observed].every((v) => Number.isFinite(v) && v >= 40 && v <= 400),
+        [...observed].every((v) => v === gap || (Number.isFinite(v) && v >= 40 && v <= 400)),
       'reading',
     );
-    const l = factor(memory, model),
-      prefix = observed.slice(),
-      h = prefix.length;
-    const { mu, sd } = condition(values.slice(1), prefix, l);
+    const prefix = observed.slice();
+    const exact = [],
+      unknown = [];
+    for (let i = 0; i < N; i++) {
+      if (i < prefix.length && prefix[i] !== gap) exact.push(i);
+      else unknown.push(i);
+    }
+    const order = exact.concat(unknown),
+      h = exact.length;
+    const l = reordered(factor(memory, model), order);
+    const result = condition(
+      order.map((i) => values[i + 1]),
+      exact.map((i) => prefix[i]),
+      l,
+    );
+    const mu = [],
+      sd = [];
+    order.forEach((i, j) => {
+      mu[i] = result.mu[j];
+      sd[i] = result.sd[j];
+    });
     check(mu.every((v) => Number.isFinite(v) && Math.abs(v) <= 1e6) && sd.every(Number.isFinite), 'unstable');
     const noise = normals();
     const start = values[0];
     const samples = zeros(count * N);
     for (let k = 0; k < samples.length; k += N)
       for (let j = 0; j < N; j++) {
-        let q = mu[j];
+        let q = result.mu[j];
         for (let a = h; a <= j; a++) q += l[j][a] * noise[k + a - h];
-        samples[k + j] = q;
+        samples[k + order[j]] = q;
       }
     function path(index) {
       check(Number.isInteger(index) && index >= 0 && index < count);
@@ -179,7 +223,7 @@
       if (memory === 'independent') {
         let alive = 1;
         for (let i = 0; i < N; i++) {
-          const below = i < h ? Number(mu[i] < target) : phi((target - mu[i]) / sd[i]);
+          const below = sd[i] === 0 ? Number(mu[i] < target) : phi((target - mu[i]) / sd[i]);
           first[i] = alive * (1 - below);
           alive *= below;
         }
@@ -194,7 +238,9 @@
       }
       let p = 0;
       const by = first.map((f) => Math.min(1, (p += f)));
-      return { target, first, by, none: 1 - by[N - 1] };
+      const already = prefix.length ? by[prefix.length - 1] : 0;
+      const ifNoVisit = already >= 1 ? null : by.slice(prefix.length).map((x) => (x - already) / (1 - already));
+      return { target, first, by, none: 1 - by[N - 1], already, ifNoVisit };
     }
     return { start, observed: prefix, memory, mu: [start, ...mu], sd: [0, ...sd], path, visit };
   }
@@ -236,5 +282,5 @@
     );
     return { trial, actions, forecast, removed, minute };
   }
-  S.Passage = Object.freeze({ paths, compute, cut, count, local, scorer });
+  S.Passage = Object.freeze({ paths, compute, cut, count, local, scorer, gap });
 })(globalThis.HWMStudio);

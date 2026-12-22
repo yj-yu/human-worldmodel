@@ -186,18 +186,33 @@ def test_javascript_paths_match_including_conditioning_and_no_visit():
     checks = []
     for memory in ("full", "independent", "adjacent"):
         w = world(memory)
-        for before in ((), (105, 102, 111), (130, 113), (100,) * 12):
+        for before in (
+            (),
+            (105, 102, 111),
+            (130, 113),
+            (100,) * 12,
+            (None,),
+            (119, None, 119),
+            (None, None, 102),
+            (120, None, 111, None),
+            (None, 108, None, 113, None, 118) * 2,
+            (None,) * 12,
+        ):
             updated = replace(w, observed=before)
             f = updated.forecast(20)
             index = 999
-            draw = updated.rollout(core.normals()[index, : 12 - len(before)])
+            draw = updated.rollout(
+                core.normals()[index, : len(updated.innovation_minutes)]
+            )
             checks.append(
                 [
-                    list(before),
+                    ["?" if x is None else x for x in before],
                     memory,
                     [*f.first, *f.by, f.none],
                     index,
-                    [*draw.observed, *draw.generated],
+                    draw.values,
+                    f.already,
+                    f.if_no_visit,
                 ]
             )
     program = """
@@ -212,11 +227,17 @@ def test_javascript_paths_match_including_conditioning_and_no_visit():
       assert.equal(xs.length,ys.length);
       assert.ok(xs.every((v,i)=>Math.abs(v-ys[i])<1e-9))
     };
-    for (const [prefix,memory,probs,index,draw] of JSON.parse(require('node:fs').readFileSync(0,'utf8'))){
+    for (const [prefix,memory,probs,index,draw,already,survivors] of JSON.parse(require('node:fs').readFileSync(0,'utf8'))){
         const sim=p.compute(Array(24).fill(100),480,[{at:0,minutes:40,grams:[80,15,12]}],prefix,memory);
         const v=sim.visit();
         same([...v.first,...v.by,v.none],probs);
         same(sim.path(index).slice(1),draw);
+        same([v.already],[already]);
+        if(survivors===null)assert.equal(v.ifNoVisit,null);
+        else same(v.ifNoVisit,survivors);
+        for(let j=0;j<prefix.length;j++){
+          assert.equal(sim.sd[j+1]>0,prefix[j]==='?');
+        }
         assert.throws(()=>sim.path(-1),RangeError);
         assert.throws(()=>sim.path(4096),RangeError);
         assert.throws(()=>sim.visit(0),RangeError);
@@ -224,10 +245,23 @@ def test_javascript_paths_match_including_conditioning_and_no_visit():
     }
     const h=Array(13).fill(110);
     assert.throws(()=>p.paths(h,[null]),RangeError);
+    assert.throws(()=>p.paths(h,[undefined]),RangeError);
+    assert.throws(()=>p.paths(h,[NaN]),RangeError);
+    assert.throws(()=>p.paths(h,Array(2)),RangeError);
+    const gap=p.paths(h,['?',112]);
+    assert.ok(gap.sd[1]>0);
+    assert.equal(gap.sd[2],0);
+    same(p.paths(h,Array(12).fill('?')).visit().by,p.paths(h).visit().by);
     assert.throws(()=>p.paths(h,[123,402]),RangeError);
     assert.throws(()=>p.paths(h,[],'bogus'),RangeError);
     assert.throws(()=>p.compute(Array(24).fill(100),480,[{at:0,minutes:20,grams:[300,84,24]}]),RangeError);
     assert.deepEqual(view.readings(' 99.1, 102; 96 100 '),[99.1,102,96,100]);
+    assert.deepEqual(view.readings('99, ?, 110'),[99,'?',110]);
+    assert.deepEqual(view.extract('eat 80g carbs, CGM readings: 99 ? 110'),
+          {text:'eat 80g carbs',prefix:[99,'?',110]});
+    assert.deepEqual(view.extract('센서값 119 118 119'),{text:'',prefix:[119,118,119]});
+    assert.throws(()=>view.extract('센서값 99,,110'),RangeError);
+    assert.deepEqual(view.extract('초코파이 1개'),{text:'초코파이 1개'});
     for(const text of ['','88 - 92','90,,99','40.0 401','102,','two','90 mg/dL','88 '.repeat(13)]){
         assert.throws(()=>view.readings(text),RangeError);
     }
