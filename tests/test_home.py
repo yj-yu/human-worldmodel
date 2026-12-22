@@ -285,3 +285,98 @@ def test_plane_reflection_foot_contact_and_only_elapsed_readings_on_screens():
     data.glucose[24]=139;
     assert.notDeepEqual(draw(),first);
     """)
+
+
+def test_third_person_orbit_clears_real_room_geometry_and_preserves_picking():
+    run("""
+    for(const key of ['math','home_mesh','home_player','home_room','home_actor','home_follow','home_render'])
+      require('./hwm_'+key);
+    const {HomePlayer:P,HomeRender:R,HomeFollow:C,HomeRoom:B}=HWMStudio;
+    const rig=C.create(B.build());
+    const c={...P.initial(),follow:true};
+    const start=structuredClone(c);
+    P.turn(c,1.18,.132);
+    assert.deepEqual(c.p,start.p);
+    assert.equal(c.heading,start.heading);
+    assert.notEqual(c.yaw,start.yaw);
+    // A nearly vertical test above the kitchen table must hit the pendant.
+    const h=rig.sweep([-2.51,1.31,-1.36],[0,1.27,0]);
+    assert(h>.10&&h<.31);
+    // The spring arm is free through the open door but clips at the lintel.
+    assert.equal(rig.sweep([1.55,1.55,.2],[.84,0,0]),1);
+    assert(rig.sweep([1.55,2.38,.2],[.84,0,0])<.42);
+    assert(rig.sweep([1.55,1.55,-.6],[.84,0,0])<.42);
+    for(const [id,[p,at,_,kinds]] of Object.entries(M.stations)){
+       const s={...P.initial(),follow:true,p};
+       [s.heading,s.pitch]=P.aim(s,id);
+       s.yaw=s.heading;
+       for(const [w,h] of [[1200,800],[320,568],[844,390]]){
+          const old=structuredClone(s);
+          const cam=R.camera(w,h,s,rig);
+          assert.deepEqual(s,old);
+          assert(cam.body&&cam.distance>1);
+          const [x,y]=cam.project(at);
+          assert(x>0&&x<w&&y>0&&y<h);
+          assert.equal(P.pick(cam,x,y,false)?.id,id);
+          for(const kind of kinds){
+             const action=R.camera(w,h,{...s,action:{kind,id,phase:.5}},rig);
+             assert(action.body);
+             assert(action.vp.every(Number.isFinite));
+          }
+       }
+    }
+    const blocked={...c,p:[1.57,1.905],yaw:-Math.PI/2};
+    const near=R.camera(1024,720,blocked,rig);
+    assert(!near.body&&near.distance<.28);
+    const opening=R.camera(1024,720,start,rig,1/60);
+    assert(opening.distance>near.distance&&opening.settling);
+    let far;
+    for(let i=0;i<80;i++)far=R.camera(1024,720,start,rig,1/60);
+    assert(!far.settling&&far.body&&far.distance>1.8);
+    for(const [_,[p]] of Object.entries(M.stations))for(const target of Object.keys(M.stations)){
+       const s={...P.initial(),follow:true,p};
+       assert(P.go(s,target));
+       rig.reset();
+       let hit=null;
+       for(let i=0;i<150&&!hit;i++){
+         hit=P.step(s,.12).arrived;
+         const view=R.camera(1024,720,s,rig,.12);
+         const [x,y,z]=view.eye;
+         assert(view.body&&x>-4.8&&x<5&&z>-3.75&&z<3.75&&y>0&&y<2.7);
+         const q=view.project([s.p[0],1.555,s.p[1]]);
+         assert(q&&q[0]>0&&q[0]<1024&&q[1]>0&&q[1]<720);
+         const delta=view.eye.map((v,i)=>v-view.pivot[i]);
+         assert(rig.sweep(view.pivot,delta,.07)>.999);
+       }
+       assert.equal(hit,target);
+    }
+    """)
+
+
+def test_foot_contact_stationary_during_stance_and_directional_shadow_projection():
+    run("""
+    for(const key of ['math','home_mesh','home_player','home_actor','home_render'])
+      require('./hwm_'+key);
+    const {HomePlayer:P,HomeRender:R,HomeActor:A,Math:{Vec3}}=HWMStudio;
+    const s=P.initial();
+    const fixed=[0,0],lift=[0,0];
+    let before=null;
+    const world=R.sunView(s.p);
+    const head=[s.p[0],1.62,s.p[1]],toe=[head[0]+1.62*.53/.66,0,head[2]+1.62/.66];
+    const u=Vec3.transformMat4(head,world),v=Vec3.transformMat4(toe,world);
+    assert(Math.hypot(u[0]-v[0],u[1]-v[1])<1e-6&&u[2]<v[2]);
+    for(let k=0;k<140;k++){
+      P.step(s,.01,{forward:1});
+      const pose=A.floorPose(s);
+      for(let j=0;j<2;j++){
+         const a=before?.[j],b=pose.contact[j];
+         if(a&&a[2]===0&&b[2]===0){
+           assert(M.dist(a,b)<1e-8);
+           fixed[j]++;
+         }
+         if(b[2]>.084)lift[j]++;
+      }
+      before=pose.contact;
+    }
+    assert(fixed.every(n=>n>50)&&lift.every(n=>n>10));
+    """)

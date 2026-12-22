@@ -9119,3 +9119,68 @@ def test_five_minute_window_releases_no_future_measurement_offline(staged_page):
     page.keyboard.press("Escape")
     page.wait_for_selector("#ic-root", state="detached")
     assert state == page.text_content("#w-events") and not requests
+
+
+def test_webgl_apartment_orbit_uses_the_same_player_and_stops_moving_offline(
+    staged_page,
+):
+    fallback, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    # The fixture's first page simulates losing GPU support. Open the
+    # identical static artifact in a second page with normal WebGL.
+    page = fallback.context.browser.new_page(reduced_motion="reduce")
+    if not page.evaluate("!!document.createElement('canvas').getContext('webgl2')"):
+        pytest.skip("WebGL 2 is unavailable")
+    page.set_default_timeout(48000)
+    errors = []
+    page.on("pageerror", errors.append)
+    page.set_viewport_size({"width": 320, "height": 625})
+    page.route(
+        "**/*", lambda r: r.continue_() if r.request.url.startswith(base) else r.abort()
+    )
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-lit=true][data-shadows=true]")
+    page.context.set_offline(True)
+
+    def view(mode):
+        page.wait_for_selector(f'#hm-root[data-mode="{mode}"]')
+
+    def position():
+        return page.locator("#hm-root").evaluate(
+            "e=>[Number(e.dataset.x),Number(e.dataset.z),Number(e.dataset.minute)]"
+        )
+
+    view("first")
+    start = position()
+    page.keyboard.press("c")
+    view("follow")
+    assert float(page.get_attribute("#hm-root", "data-arm")) > 1
+    page.keyboard.press("v")
+    view("plan")
+    page.keyboard.press("v")
+    view("follow")
+    page.mouse.move(224, 217)
+    page.mouse.down()
+    page.mouse.move(142, 215, steps=4)
+    page.mouse.up()
+    assert position() == start
+    page.locator(".hm-tools [data-hm=camera]").click()
+    view("first")
+    page.locator(".hm-tools [data-hm=camera]").click()
+    view("follow")
+    assert page.locator(".hm-top").evaluate("e=>e.clientWidth>=e.scrollWidth")
+    page.keyboard.down("w")
+    page.wait_for_function(
+        "z=>Number(document.querySelector('#hm-root').dataset.z)<z-.035", arg=start[1]
+    )
+    page.keyboard.up("w")
+    assert position()[2] == start[2] == 0
+    assert page.locator("#hm-surface").evaluate(
+        "e=>e.getContext('webgl2').getError()===0"
+    )
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#hm-root", state="detached")
+    assert not errors
+    page.close()

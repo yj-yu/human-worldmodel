@@ -38,6 +38,53 @@
     });
     return m.patches;
   }
+  // During stance the shoe moves backward in body coordinates at the
+  // walking speed. Only the swinging foot lifts and advances. The same
+  // coordinates drive the legs and the floor contact shader.
+  const stride = 1.32;
+  function foot(phase, side, walking) {
+    const x = 0.089 * side;
+    if (!walking) return [x, 0.097, side * 0.026];
+    const f = (phase / (2 * pi) + (side === 1 ? 0.75 : 0.25)) % 1;
+    const stance = 0.517;
+    const half = (stance * stride) / 2;
+    if (f < stance) return [x, 0.097, stride * f - half];
+    const u = (f - stance) / (1 - stance);
+    const z = half * (1 - 2 * u * u * (3 - 2 * u));
+    return [x, 0.097 + 0.102 * Math.sin(pi * u) ** 1.24, z];
+  }
+  function floorPose({ p, heading, phase, walking, action }) {
+    const bike = action?.kind === 'ergometer';
+    const couch = action?.id === 'sofa',
+      bed = action?.id === 'bed',
+      desk = action?.id === 'desk';
+    const center = bike
+      ? [0.421, 3.208]
+      : couch
+        ? [1.142, -1.726]
+        : bed
+          ? [3.51, -1.6]
+          : desk
+            ? [4.21, -0.324]
+            : p;
+    const angle = bike ? 0 : couch ? -pi / 2 : bed ? pi : desk ? pi / 2 : heading;
+    const c = Math.cos(angle),
+      s = Math.sin(angle);
+    const legs = [-1, 1].map((side) => {
+      if (bike) {
+        const point = pedal(action, side);
+        return [point[0] - center[0], point[1] + 0.121, point[2] - center[1] + 0.034];
+      }
+      if (couch || bed || desk) return [0.09 * side, bed ? 0.19 : 0.107, -0.441];
+      return foot(phase, side, walking);
+    });
+    const contact = legs.map(([x, y, z]) => [
+      center[0] + x * c - (z - 0.043) * s,
+      center[1] + x * s + (z - 0.043) * c,
+      y - 0.097,
+    ]);
+    return { center, angle, legs, contact };
+  }
   function build({ p, heading, phase, walking, plan, action, height = 1.54, yaw, pitch }) {
     const m = S.HomeMesh.create();
     const { group, part, rod, ball, post, lathe, arc } = m;
@@ -54,6 +101,185 @@
       rod(a, b, r, c, T.linen, 10, r2, false);
       ball(...b, r2, r2, r2, c, T.linen, 10);
     }
+    // Rounded fabric folds follow the segment rather than the world axes.
+    const along = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+    function cuff(a, b, start, end, r1, r2, color) {
+      rod(along(a, b, start), along(a, b, end), r1, color, T.linen, 16, r2, false);
+    }
+    function sneaker(ankle, side) {
+      group(ankle[0], ankle[1], ankle[2], -0.055 * side, () => {
+        lathe(
+          0,
+          0,
+          -0.046,
+          [
+            [0, -0.097],
+            [0.058, -0.097],
+            [0.063, -0.091],
+            [0.064, -0.069],
+            [0.059, -0.063],
+            [0, -0.063],
+          ],
+          0xd0c4b1,
+          T.ceramic,
+          22,
+          2.15,
+        );
+        lathe(
+          0,
+          0,
+          -0.046,
+          [
+            [0.062, -0.085],
+            [0.0645, -0.079],
+            [0.064, -0.074],
+          ],
+          0x55463b,
+          T.linen,
+          22,
+          2.15,
+        );
+        ball(0, -0.051, -0.061, 0.059, 0.04, 0.115, shoe, T.linen, 18);
+        ball(0, -0.03, 0.008, 0.061, 0.062, 0.075, shoe, T.linen, 16);
+        arc(0, -0.012, 0.009, 0.055, 0.061, 0.0085, 0xb09e87, T.linen, 0, 2 * pi, 14);
+        for (let i = 0; i < 3; i++) {
+          const y = -0.012 - i * 0.0034,
+            z = -0.056 - i * 0.018;
+          rod([-0.028, y, z], [0.029, y, z + 0.004], 0.0043, 0xf4eee4, T.linen, 7);
+        }
+      });
+    }
+    function sweatshirt() {
+      // A wider ribbed hem covers the trouser waist through hip rotation.
+      lathe(
+        0,
+        0,
+        0,
+        [
+          [0, -0.054],
+          [0.184, -0.054],
+          [0.187, -0.018],
+          [0.193, 0.012],
+          [0.192, 0.06],
+          [0.178, 0.159],
+          [0.182, 0.228],
+          [0.199, 0.337],
+          [0.208, 0.425],
+          [0.201, 0.477],
+          [0.174, 0.515],
+          [0.093, 0.555],
+          [0.03, 0.551],
+        ],
+        shirt,
+        T.linen,
+        28,
+        0.739,
+      );
+      lathe(
+        0,
+        0,
+        0,
+        [
+          [0.179, -0.061],
+          [0.189, -0.056],
+          [0.19, -0.012],
+          [0.185, -0.008],
+        ],
+        trim,
+        T.linen,
+        28,
+        0.745,
+      );
+      for (const h of [-0.05, -0.034, -0.018])
+        arc(0, h, 0, 0.189, 0.141, 0.0018, 0x326964, T.linen, 0, 2 * pi, 24);
+      // Small embroidered mark belongs to the moving torso.
+      const points = [
+        [-0.037, 0.447],
+        [-0.016, 0.447],
+        [-0.009, 0.46],
+        [0.002, 0.431],
+        [0.011, 0.454],
+        [0.016, 0.447],
+        [0.036, 0.447],
+      ];
+      for (let i = 1; i < points.length; i++) {
+        const xy = ([x, y]) => [x, y, 0.154 - 1.8 * x * x];
+        rod(xy(points[i - 1]), xy(points[i]), 0.0026, 0x9ad1b6, T.linen, 7);
+      }
+      post(0, 0.488, 0, 0.056, 0.145, skin, 0, 20);
+      arc(0, 0.546, 0, 0.089, 0.073, 0.014, trim, T.linen, 0, 2 * pi, 22);
+      arc(0, 0.556, 0, 0.088, 0.073, 0.003, 0x417b70, T.linen, 0, 2 * pi, 22);
+    }
+    function head() {
+      lathe(
+        0,
+        0,
+        0,
+        [
+          [0, -0.124],
+          [0.036, -0.117],
+          [0.065, -0.092],
+          [0.082, -0.047],
+          [0.091, -0.018],
+          [0.093, 0.029],
+          [0.084, 0.072],
+          [0.061, 0.103],
+          [0, 0.121],
+        ],
+        skin,
+        0,
+        28,
+        1.086,
+      );
+      for (const side of [-1, 1]) {
+        ball(side * 0.091, -0.012, 0.002, 0.014, 0.029, 0.019, skin, 0, 11);
+        ball(side * 0.101, -0.013, 0.0002, 0.006, 0.019, 0.01, 0xaa6543, 0, 8);
+        ball(side * 0.035, -0.003, -0.092, 0.0117, 0.0059, 0.004, 0xe4d2ba, 0, 10);
+        ball(side * 0.034, -0.003, -0.095, 0.0052, 0.0055, 0.0034, 0x392921, 0, 9);
+        ball(side * 0.032, -0.001, -0.098, 0.0016, 0.0016, 0.0014, 0xffedcf, 0, 6);
+        rod([side * 0.021, 0.013, -0.099], [side * 0.045, 0.017, -0.089], 0.0038, hair, 0, 8, 0.0033);
+        rod([side * 0.045, 0.017, -0.089], [side * 0.054, 0.012, -0.081], 0.0033, hair, 0, 8, 0.0013);
+        rod([0, -0.062, -0.087], [0.022 * side, -0.058, -0.082], 0.0029, 0x914d39, 0, 8, 0.0017);
+      }
+      ball(0, -0.029, -0.095, 0.012, 0.013, 0.016, skin, 0, 12);
+      rod([0, 0.013, -0.092], [0, -0.033, -0.102], 0.007, skin, 0, 10, 0.011);
+      // Crown, tapered nape and a swept fringe.
+      ball(0, 0.074, 0.021, 0.1, 0.071, 0.103, hair, T.linen, 22);
+      ball(0, 0.033, 0.064, 0.087, 0.108, 0.058, hair, T.linen, 20);
+      for (const side of [-1, 1]) ball(side * 0.071, 0.045, 0.008, 0.03, 0.052, 0.066, hair, T.linen, 14);
+      group(
+        0,
+        0.083,
+        -0.044,
+        0,
+        () => {
+          ball(0.009, 0, 0, 0.094, 0.056, 0.074, hair, T.linen, 22);
+          for (let j = 0; j < 5; j++) {
+            const k = j - 2;
+            group(
+              0.005 * k,
+              0.01 + 0.002 * k,
+              0.023 * k,
+              0,
+              () =>
+                ball(
+                  0.006,
+                  0.008,
+                  0,
+                  0.079,
+                  0.047,
+                  0.035,
+                  [0x34251e, 0x412e23, 0x3a281f, 0x39261c, 0x392a23][j],
+                  T.linen,
+                  16,
+                ),
+              -0.26,
+            );
+          }
+        },
+        -0.18,
+      );
+    }
     function figure() {
       const active = walking ? 1 : 0;
       const cycling = kind === 'ergometer';
@@ -61,104 +287,48 @@
         bed = action?.id === 'bed',
         desk = action?.id === 'desk';
       const sits = couch || bed || desk;
-      const x = cycling ? 0.421 : couch ? 1.142 : bed ? 3.51 : desk ? 4.21 : p[0];
-      const z = cycling ? 3.208 : couch ? -1.726 : bed ? -1.6 : desk ? -0.324 : p[1];
-      const theta = cycling ? 0 : couch ? pi / 2 : bed ? pi : desk ? -pi / 2 : -heading;
+      const {
+        center: [x, z],
+        angle,
+        legs,
+      } = floorPose({ p, heading, phase, walking, action });
+      const theta = -angle;
       group(x, 0, z, theta, () => {
         const hips = cycling ? 1.135 : sits ? (bed ? 0.784 : 0.596) : 0.932 + 0.018 * active * Math.cos(phase * 2);
         const lean = cycling ? 0.324 : sits ? 0.081 : 0.035;
-        ball(0, hips, 0, 0.169, 0.12, 0.139, denim, T.linen, 16);
+        ball(0, hips, 0, 0.161, 0.102, 0.123, denim, T.linen, 20);
         group(
           0,
           hips,
           0,
           0,
           () => {
-            lathe(
-              0,
-              0,
-              0,
-              [
-                [0, -0.02],
-                [0.177, -0.02],
-                [0.181, 0.054],
-                [0.173, 0.173],
-                [0.204, 0.362],
-                [0.202, 0.454],
-                [0.17, 0.516],
-                [0.083, 0.554],
-                [0, 0.551],
-              ],
-              shirt,
-              T.linen,
-              18,
-              0.696,
-            );
-            lathe(
-              0,
-              0,
-              0,
-              [
-                [0.177, -0.011],
-                [0.179, 0.026],
-              ],
-              trim,
-              T.linen,
-              18,
-              0.712,
-            );
-            post(0, 0.499, 0, 0.065, 0.135, skin);
-            arc(0, 0.546, 0, 0.089, 0.073, 0.014, trim, T.linen, 0, 2 * pi, 14);
-            group(
-              0,
-              0.684,
-              -0.022,
-              0,
-              () => {
-                ball(0, 0, 0, 0.092, 0.126, 0.1, skin, 0, 16);
-                ball(0, 0.053, 0.005, 0.103, 0.094, 0.114, hair, T.linen, 16);
-                ball(0.023, 0.093, -0.041, 0.085, 0.055, 0.082, hair, T.linen, 12);
-                ball(0, 0.027, 0.067, 0.086, 0.105, 0.058, hair, T.linen, 12);
-                for (const side of [-1, 1]) {
-                  ball(side * 0.09, -0.011, 0.003, 0.015, 0.031, 0.021, skin, 0, 8);
-                  ball(side * 0.034, 0.002, -0.094, 0.009, 0.0052, 0.006, hair, 0, 8);
-                  rod([side * 0.022, 0.018, -0.098], [side * 0.05, 0.019, -0.088], 0.0035, hair, 0, 8, 0.002);
-                }
-                ball(0, -0.021, -0.096, 0.014, 0.018, 0.02, skin, 0, 10);
-                for (const k of [-1, 1])
-                  rod([0, -0.05, -0.093], [0.022 * k, -0.047, -0.087], 0.003, 0x804431, 0, 8, 0.002);
-              },
-              0,
-              -lean * 0.54,
-            );
+            sweatshirt();
+            group(0, 0.684, -0.022, 0, head, 0, -lean * 0.54);
           },
           0,
           -lean,
         );
         for (const side of [-1, 1]) {
-          const swing = active * side * Math.sin(phase),
-            lift = active * Math.max(0, side * Math.cos(phase));
-          const dx = 0.091 * side;
-          const hip = [dx, hips, 0],
-            foot = cycling && pedal(action, side);
-          const ankle = cycling
-            ? [foot[0] - x, foot[1] + 0.121, foot[2] - z + 0.034]
-            : sits
-              ? [dx, 0.122, -0.441]
-              : [dx, 0.097 + 0.108 * lift, -0.293 * swing];
+          const swing = active * side * Math.sin(phase);
+          const dx = 0.088 * side,
+            hip = [dx, hips, 0],
+            ankle = legs[side === 1 ? 1 : 0];
           // Two-link knee bend in the sagittal plane.
           const y = ankle[1] - hips,
             zz = ankle[2],
             d = Math.hypot(y, zz);
-          const h = Math.sqrt(Math.max(0.002, 0.446 ** 2 - d * d * 0.25));
+          const h = active || cycling ? Math.sqrt(Math.max(0.001, 0.446 ** 2 - d * d * 0.25)) : 0.045;
           const knee = [dx, hips + y / 2 - (h * zz) / d, zz / 2 + (h * y) / d];
           if (sits) {
             knee[1] = hips - 0.035;
             knee[2] = -0.397;
           }
-          limbs(hip, knee, 0.091, 0.078, denim);
-          limbs(knee, ankle, 0.072, 0.052, denim);
-          ball(ankle[0], ankle[1] - 0.041, ankle[2] - 0.043, 0.067, 0.057, 0.14, shoe, T.linen, 12);
+          limbs(hip, knee, 0.087, 0.069, denim);
+          limbs(knee, ankle, 0.069, 0.045, denim);
+          cuff(knee, ankle, 0.835, 0.895, 0.054, 0.051, 0x28344b);
+          cuff(knee, ankle, 0.895, 0.952, 0.051, 0.05, 0x475473);
+          sneaker(ankle, side);
           const arm = 0.213 * side,
             sz = -0.49 * Math.sin(lean),
             sy = hips + 0.45 * Math.cos(lean);
@@ -181,8 +351,18 @@
           }
           ball(...shoulder, 0.084, 0.083, 0.078, shirt, T.linen, 10);
           limbs(shoulder, elbow, 0.075, 0.062, shirt);
-          limbs(elbow, wrist, 0.062, 0.045, shirt);
-          hand(wrist[0], wrist[1] - 0.028, wrist[2], 1);
+          const sleeve = along(elbow, wrist, 0.81);
+          rod(elbow, sleeve, 0.064, shirt, T.linen, 16, 0.052, false);
+          cuff(elbow, wrist, 0.778, 0.806, 0.055, 0.052, shirt);
+          cuff(elbow, wrist, 0.798, 0.985, 0.052, 0.043, trim);
+          rod(sleeve, wrist, 0.035, skin, 0, 11, 0.031);
+          hand(wrist[0], wrist[1] - 0.04, wrist[2], 0.99);
+          if (side < 0) {
+            rod(along(elbow, wrist, 0.938), along(elbow, wrist, 1.038), 0.045, 0x282a2b, T.metal, 16, 0.042);
+            const button = along(elbow, wrist, 0.985);
+            ball(button[0] - 0.038, button[1], button[2], 0.011, 0.022, 0.021, 0x5a6267, T.metal, 14);
+            ball(button[0] - 0.044, button[1], button[2], 0.007, 0.018, 0.017, 0x213338, T.ceramic, 14);
+          }
           if (side > 0 && (sip || food)) group(wrist[0] - 0.054, wrist[1], wrist[2], 0, prop);
         }
       });
@@ -295,5 +475,5 @@
     });
     return m.patches;
   }
-  S.HomeActor = Object.freeze({ build, crank, seat, pedal });
+  S.HomeActor = Object.freeze({ build, crank, seat, pedal, stride, foot, floorPose });
 })(globalThis);

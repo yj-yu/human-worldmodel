@@ -14,6 +14,8 @@
       bob: 0,
       walking: false,
       path: [],
+      plan: false,
+      follow: false,
       target: null,
     };
   }
@@ -42,7 +44,7 @@
     stop(s);
     s.yaw += dx;
     s.pitch = clamp(s.pitch - dy, -1.2, 0.97);
-    s.heading = s.yaw;
+    if (!s.follow || s.plan) s.heading = s.yaw;
   }
   function step(s, seconds, { right = 0, forward = 0, spin = 0, tilt = 0 } = {}, plan = false, reduced = false) {
     if (right || forward || spin || tilt) turn(s, spin * seconds * 1.87, tilt * seconds * 1.42);
@@ -105,7 +107,7 @@
       move((right * c + forward * t) * a, (right * t - forward * c) * a);
     }
     s.walking = m > 1e-6;
-    s.phase = (s.phase + (m * 2 * Math.PI) / 1.32) % (2 * Math.PI);
+    s.phase = (s.phase + (m * 2 * Math.PI) / S.HomeActor.stride) % (2 * Math.PI);
     s.bob = s.walking && !reduced ? 0.011 * Math.sin(2 * s.phase) : 0;
     return { m, arrived };
   }

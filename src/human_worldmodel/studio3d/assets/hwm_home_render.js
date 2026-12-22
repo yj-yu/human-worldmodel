@@ -5,9 +5,13 @@
   const S = root.HWMStudio,
     M = S.HomeMesh,
     { Mat4, Ray, Vec3 } = S.Math;
-  function camera(w, h, { p, yaw, pitch, plan = false, bob = 0, height = 1.54, zoom = 1 }) {
+  function camera(w, h, scene, rig = null, dt = Infinity) {
+    const { p, yaw, pitch, plan = false, bob = 0, height = 1.54, zoom = 1 } = scene;
     const aspect = w / h;
     let eye, target, fov;
+    const tracking = !plan && scene.follow && rig ? rig.frame(aspect, scene, dt) : null;
+    if (tracking) ({ eye, target, fov } = tracking);
+    else rig?.reset();
     if (plan) {
       // A long lens keeps the miniature legible all the way to the far wall.
       const length = 18;
@@ -22,7 +26,7 @@
         target[0] += dx;
         target[2] += dz;
       }
-    } else {
+    } else if (!tracking) {
       eye = [p[0], height + bob, p[1]];
       target = M.add(eye, [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)]);
       fov = Math.max(0.87, Math.min(1.46, 1.115 * Math.pow(1.55 / aspect, 0.45))) / zoom;
@@ -43,7 +47,17 @@
       if (d[1] > -0.005) return null;
       return [o[0] - (o[1] * d[0]) / d[1], o[2] - (o[1] * d[2]) / d[1]];
     }
-    return { eye, vp, inv, project, ground, ray };
+    return { ...tracking, eye, vp, inv, project, ground, ray };
+  }
+  // The light matrix follows the player. This small depth pass includes
+  // the moving silhouette only. The room already has baked direct visibility.
+  function sunView([x, z]) {
+    const p = Mat4.identity();
+    p[0] = p[5] = 1 / 1.46;
+    p[10] = -2 / 9;
+    p[14] = -11 / 9;
+    const center = [x, 0.942, z];
+    return Mat4.multiply(p, Mat4.lookAt(M.add(center, [-1.59, 1.98, -3]), center, [0, 1, 0]));
   }
   function lighting(time, lights) {
     const t = (time % 1440) / 60;
@@ -175,6 +189,7 @@
       actor = buffer();
     const light = S.HomeLight,
       patches = S.HomeRoom.build();
+    const rig = S.HomeFollow.create(patches);
     const spec = M.layout(patches, light.size, light.rate);
     const geometry = M.arrays(patches, light.size),
       triangles = geometry.indices.length / 3;
@@ -250,6 +265,53 @@
     let previous = null,
       lastData = null,
       reflections = 0;
+    const firstPerson = buffer();
+    const depthPass = program(src.depthVS, src.depthFS);
+    const quality = software ? 384 : 640;
+    const lightDepth = texture(4, true);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.DEPTH_COMPONENT24,
+      quality,
+      quality,
+      0,
+      gl.DEPTH_COMPONENT,
+      gl.UNSIGNED_INT,
+      null,
+    );
+    const sun = gl.createFramebuffer();
+    release.push(() => gl.deleteFramebuffer(sun));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, sun);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, lightDepth, 0);
+    gl.drawBuffers([gl.NONE]);
+    gl.readBuffer(gl.NONE);
+    const shadows = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    let uploads = 0,
+      bodyKey = '';
+    function cast(scene, base, lightVP) {
+      const { heading, phase, walking, action: a } = scene;
+      const key = [...base, heading, walking, phase, a?.kind, a?.id, a?.phase, a?.rpm, a?.food].join('|');
+      if (key === bodyKey) return;
+      bodyKey = key;
+      const body = S.HomeActor.build(scene);
+      if (a?.kind === 'ergometer') body.push(...S.HomeActor.crank(a));
+      actor.upload(M.arrays(body), gl.DYNAMIC_DRAW);
+      uploads++;
+      if (!shadows) return;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, sun);
+      gl.viewport(0, 0, quality, quality);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(depthPass.p);
+      gl.uniformMatrix4fv(depthPass.u.uVP, false, lightVP);
+      actor.draw();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
     const restCranks = buffer();
     restCranks.upload(M.arrays(S.HomeActor.crank()));
     gl.enable(gl.DEPTH_TEST);
@@ -278,6 +340,8 @@
         minute,
         lights,
         plan,
+        view.body,
+        ...p,
         scene.heading,
         scene.phase,
         scene.walking,
@@ -292,6 +356,14 @@
       lastData = scene.data;
       updateMonitor(scene);
       const cycling = scene.action?.kind === 'ergometer';
+      const full = {
+        ...scene,
+        plan: true,
+        heading: plan || scene.follow || scene.walking ? scene.heading : scene.yaw,
+      };
+      const { center, angle, contact } = S.HomeActor.floorPose(full);
+      const lightVP = sunView(center);
+      cast(full, center, lightVP);
       function pass(lens, shape, x, y, plane) {
         gl.viewport(0, 0, x, y);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -311,16 +383,23 @@
         gl.uniform1f(u.uMirror, plane);
         gl.uniform1f(u.uReady, ready ? 1 : 0);
         gl.uniformMatrix4fv(u.uVP, false, lens.vp);
-        gl.uniform2fv(u.uFeet, p);
+        gl.uniform2fv(u.uFeet, center);
+        gl.uniform3fv(u.uLeftFoot, contact[0]);
+        gl.uniform3fv(u.uRightFoot, contact[1]);
+        gl.uniform2f(u.uAcross, Math.cos(angle), Math.sin(angle));
+        gl.uniform1i(u.uCaster, 4);
+        gl.uniform1f(u.uShadow, shadows ? 1 : 0);
+        gl.uniformMatrix4fv(u.uSunVP, false, lightVP);
         gl.uniform4fv(u.uUse, highlight || [0, 0, 0, 0]);
         staticBatch.draw();
         if (!cycling) restCranks.draw();
-        if (plan || scene.action || plane < 0) {
-          const props = S.HomeActor.build(plane < 0 ? { ...scene, plan: true, heading: scene.yaw } : scene);
+        if (plan || view.body || plane < 0) actor.draw();
+        else if (scene.action) {
+          const props = S.HomeActor.build(scene);
           if (cycling) props.push(...S.HomeActor.crank(scene.action));
           if (props.length) {
-            actor.upload(M.arrays(props), gl.DYNAMIC_DRAW);
-            actor.draw();
+            firstPerson.upload(M.arrays(props), gl.DYNAMIC_DRAW);
+            firstPerson.draw();
           }
         }
         bind(backdrop);
@@ -344,8 +423,9 @@
     }
     return {
       render,
+      rig,
       software,
-      info: () => ({ ready, frames, reflections, triangles, software, code: spec.code }),
+      info: () => ({ ready, frames, shadows, uploads, reflections, triangles, software, code: spec.code }),
       dispose() {
         live = false;
         for (const f of release) f();
@@ -353,5 +433,5 @@
       },
     };
   }
-  S.HomeRender = Object.freeze({ create, camera, lighting, reflectView, mirrorPlane });
+  S.HomeRender = Object.freeze({ create, camera, lighting, reflectView, mirrorPlane, sunView });
 })(globalThis);

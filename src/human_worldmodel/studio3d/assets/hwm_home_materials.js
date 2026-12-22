@@ -4,6 +4,16 @@
 (function (root) {
   'use strict';
   const S = root.HWMStudio;
+  // Depth-only pass from the direction used by the room baker.
+  const depthVS = `#version 300 es
+layout(location=0) in vec3 aPosition;
+uniform mat4 uVP;
+void main(){gl_Position=uVP*vec4(aPosition,1.);}
+`;
+  const depthFS = `#version 300 es
+precision highp float;
+void main(){}
+`;
   const vs = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 aPosition;
@@ -84,6 +94,34 @@ uniform sampler2D baked,monitor,uReflection;
 uniform float uMirror;
 uniform vec3 uEye;
 uniform vec2 uFeet;
+uniform vec2 uAcross;
+uniform vec3 uLeftFoot,uRightFoot;
+uniform mat4 uSunVP;
+uniform highp sampler2DShadow uCaster;
+uniform float uShadow;
+float shade(){
+ if(uShadow<.5)return 1.;
+ vec3 q=(uSunVP*vec4(P,1.)).xyz*.5+.5;
+ if(min(min(q.x,q.y),min(1.-q.x,1.-q.y))<.009)return 1.;
+ q.z-=.0016;
+#ifdef QUICK
+ return texture(uCaster,q);
+#else
+ float total=0.;
+ // Sun radius approximation, in the same light plane for both mirrors.
+ float r=.0037;
+ for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+   total+=texture(uCaster,q+vec3(float(i)*r,float(j)*r,0.));
+ }
+ return total/9.;
+#endif
+}
+float footShadow(vec3 at){
+ vec2 d=P.xz-at.xy;
+ vec2 local=vec2(dot(d,uAcross),dot(d,vec2(-uAcross.y,uAcross.x)));
+ vec2 q=local/(vec2(.087,.184)+at.z*.54);
+ return .825*exp(-1.5*dot(q,q)-12.*at.z);
+}
 uniform vec4 uUse;
 uniform float uReady;
 ${common}
@@ -153,8 +191,14 @@ void main(){
  }
  if(layer==3)l=vec3(.38,.46*max(dot(n,normalize(vec3(-.5,.66,-1.))),0.),.025);
  if(layer==4||uReady<.5){
- l=vec3(.159+.14*max(n.y,0.)+.121*max(-n.z,0.),.18*max(-n.z+n.y*.41,0.),.21+.26*max(n.y,0.));
+ vec3 ray=vec3(-.53,.66,-1.);
+ vec3 glass=P+ray*(P.z+3.75);
+ float full=step(-4.51,glass.x)*step(glass.x,1.55)+step(2.36,glass.x)*step(glass.x,4.67)*step(1.18,glass.y);
+ float light=full*(1.-smoothstep(2.39,2.51,glass.y));
+ float diffuse=.118+.18*max(n.y,0.)+.194*max(-n.z,0.)+.036*abs(n.x);
+ l=vec3(diffuse,light*max(0.,dot(normalize(ray),n)),.136+.302*max(n.y,0.)+.14*abs(n.x));
  }
+ if(l.g>.002 && uLight.y>.002&&layer!=3)l.g*=shade();
  if(m==1||m==2||m==4){
  vec2 q=m==2?uv.yx:uv;
  if(m==4){
@@ -204,7 +248,14 @@ void main(){
  vec3 sun=vec3(1.,.858,.619)*uLight.y;
  float gain=m==14?1.34:1.;
  vec3 irradiance=vec3(.012,.016,.025)+gain*(1.91*l.r*day+2.09*l.g*sun+1.33*l.b*lamp);
- if(uMap>.5&&P.y<.09)irradiance*=1.-.57*exp(-12.*dot(uFeet-P.xz,uFeet-P.xz));
+ if(P.y<.091&&layer!=4){
+ vec2 d=uFeet-P.xz;
+ if(dot(d,d)<1.44){
+ float contact=max(footShadow(uLeftFoot),footShadow(uRightFoot));
+ float ao=.45*exp(-6.6*dot(d,d));
+ irradiance*=max(.083,(1.-ao)*(1.-contact));
+ }
+ }
  vec3 lin=albedo*albedo*irradiance;
  if(m==8)lin=albedo*albedo*(1.2+5.8*lamp);
  if(m==10||m==17)spec=.86;
@@ -229,5 +280,5 @@ void main(){
  colour=vec4(c*film()+(hash(gl_FragCoord.xy)-.5)*.004,1.);
 }
 `;
-  S.HomeMaterials = Object.freeze({ vs, fs, sky, background });
+  S.HomeMaterials = Object.freeze({ vs, fs, sky, background, depthVS, depthFS });
 })(globalThis);

@@ -71,18 +71,19 @@
  ${btn('time', t('시간과 환경', 'Time and climate'), `<i>${icon('clock', 19)}</i><strong id="hm-clock"></strong><span id="hm-room"></span><small id="hm-deg"></small>`, 'hm-glass hm-time')}
  <div class="hm-tools hm-glass">
  ${btn('undo', t('직전 행동 되돌리기', 'Undo action'), icon('undo', 18))}
- ${btn('view', t('시점 전환 (V)', 'Switch view (V)'), icon('cube', 17) + `<span id="hm-view"></span>`)}
+ ${btn('camera', t('캐릭터 따라가기 (C)', 'Follow character (C)'), icon('profile', 17) + `<span id="hm-camera"></span>`)}
+ ${btn('view', t('집 전체 보기 전환 (V)', 'Toggle overview (V)'), icon('cube', 17) + `<span id="hm-view"></span>`)}
  ${btn('time', t('집 설정', 'Home settings'), icon('sliders', 18))}
  ${btn('help', t('조작 방법', 'Controls'), icon('info', 18))}
  </div></div>
  ${btn('journal', t('몸 상태와 활동 기록', 'Body and activity'), `<div id="hm-vitals"></div><div class="hm-sub">${icon('pulse', 16)}${t('가상 신체', 'Simulation')}<span>${t('기록', 'Log')} ${icon('more', 13)}</span></div>`, 'hm-glass hm-readout')}
- ${btn('view', t('평면도와 3D 시점 전환', 'Switch between plan and first person'), map(), 'hm-glass hm-mini')}
+ ${btn('view', t('평면도와 3D 시점 전환', 'Toggle overview'), map(), 'hm-glass hm-mini')}
  <div id="hm-motion" class="hm-glass" hidden><span id="hm-going"></span>${btn('stop', t('중지', 'Stop'), icon('pause', 14) + t('중지', 'Stop'))}<progress id="hm-progress" max="1" value="0"></progress></div>
  <div id="hm-feedback" role="status" hidden></div>
  <div id="hm-near" hidden></div>
  <div id="hm-pad" aria-hidden="true"><span></span></div>
  <div class="hm-bottom">
- <div id="hm-guide"><kbd>WASD</kbd> ${t('이동', 'walk')} <kbd>${t('드래그', 'drag')}</kbd> ${t('둘러보기', 'look')} <kbd>E</kbd> ${t('사용', 'use')} <em>${t('가구나 바닥을 눌러 이동', 'Tap furniture or floor to walk')}</em></div>
+ <div id="hm-guide"><kbd>WASD</kbd> ${t('이동', 'walk')} <kbd>${t('드래그', 'drag')}</kbd> ${t('둘러보기', 'look')} <kbd>E</kbd> ${t('사용', 'use')} <kbd>C</kbd> ${t('시점', 'camera')} <em>${t('가구나 바닥을 눌러 이동', 'Tap furniture or floor to walk')}</em></div>
  <form class="hm-glass hm-dock" id="hm-dock">
  ${action('places', t('목적지', 'Places'), 'pin')}
  <input id="hm-input" aria-label="${t('행동이나 목적지 말하기', 'Action or destination')}" placeholder="${t('물 300mL 마시고 30분 뒤 소변', 'Water 300 mL, void in 30 min')}" autocomplete="off" maxlength="480"/>
@@ -280,7 +281,7 @@
   }
   function help({ t }, fallback) {
     return `<p>${t('물건을 눌러 다가가거나 바닥을 눌러 이동하세요. 목적지에서 먹고 마시거나 운동하고 쉴 수 있습니다.', 'Tap an object to approach it or tap a floor spot to walk. Eat, drink, exercise or rest when you arrive.')}</p>
- ${!fallback ? `<p>${t('드래그로 시선, 두 손가락이나 휠로 확대, V로 시점을 바꿉니다.', 'Drag to look, pinch or use the wheel to zoom. Press V for the other view.')}</p>` : `<p>${t('이 기기에서는 평면도로 이동합니다. 신체 계산과 행동은 같습니다.', 'Using the floor plan on this device. Actions and physiology are identical.')}</p>`}
+ ${!fallback ? `<p>${t('C나 사람 아이콘으로 눈높이와 3인칭을 전환합니다. 드래그해 둘러보고, 두 손가락이나 휠로 확대합니다. V로 집 전체를 봅니다. 벽에 붙으면 카메라가 잠시 가까워집니다.', 'Press C or tap the person to switch between first person and following your character. Drag to look, pinch or scroll to zoom. V toggles the overview. The camera pulls in near walls.')}</p>` : `<p>${t('이 기기에서는 평면도로 이동합니다. 신체 계산과 행동은 같습니다.', 'Using the floor plan on this device. Actions and physiology are identical.')}</p>`}
  <p>${t('WASD 이동 · 방향키 전진과 회전 · E 사용 · Esc 중단. 휴대폰은 왼쪽 원을 밉니다.', 'WASD to move, arrows for forward and turn, E to use, Esc to cancel. Slide the left pad on a phone.')}</p>
  <p>${t('시간은 행동할 때 흐릅니다. 1.25 m/s로 실제 이동한 거리 75 m마다 걷기 1분을 더합니다. 그 아래 거리는 누적됩니다.', 'Time advances with actions. At 1.25 m/s each 75 m travelled adds one minute of walking. Shorter trips accumulate.')}</p>
  <p>${t('24시간 동안 조건 16개까지 가능합니다. 기본 실내 온도는 22°C입니다. 수치, 소변 성분, 움직임은 연구용 가정입니다.', 'Up to 16 events over 24 hours. Default temperature is 22°C. Readings, urine and movement are simulated research assumptions.')}</p>

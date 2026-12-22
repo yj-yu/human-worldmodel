@@ -150,9 +150,22 @@
         z: b.toFixed(4),
         near: near || '',
         target: player.target || '',
-        mode: flat ? 'flat' : plan ? 'plan' : 'first',
+        mode: flat ? 'flat' : plan ? 'plan' : player.follow ? 'follow' : 'first',
+        arm: view.distance?.toFixed(3) || '',
       });
-      $('view').textContent = plan ? t('눈높이', 'Walk') : t('집 전체', 'Overview');
+      $('view').textContent = plan
+        ? player.follow
+          ? t('따라가기', 'Follow')
+          : t('눈높이', 'Walk')
+        : t('집 전체', 'Overview');
+      const active = !plan && player.follow;
+      const c = scope.querySelector('[data-hm="camera"]');
+      c.setAttribute('aria-pressed', String(active));
+      c.title = active
+        ? t('눈높이로 보기 (C)', 'First person (C)')
+        : t('캐릭터 따라가기 (C)', 'Follow character (C)');
+      c.setAttribute('aria-label', c.title);
+      $('camera').textContent = active ? t('눈높이', 'First person') : t('3인칭', 'Follow');
       const moving = !!(player.target || preview || player.path.length);
       const show = (moving || (plan && h <= 532) ? '' : near) || '';
       if (show !== current) {
@@ -170,7 +183,7 @@
       for (const [id, label] of Object.entries(labels)) {
         const station = M.stations[id],
           at = station[1],
-          pos = view.project(at);
+          pos = view.project(view.body ? [at[0], at[1] + 0.178, at[2]] : at);
         let visible = !!pos && !preview;
         if (!plan) {
           // A single unobtrusive marker in walking view. Keep it off the
@@ -190,7 +203,7 @@
         label.hidden = !visible;
       }
     }
-    function draw(moving = false) {
+    function draw(moving = false, dt = Infinity) {
       if (signal.aborted || document.hidden) return;
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
@@ -198,7 +211,7 @@
       const scene = { ...player, ...callbacks.state(), plan, zoom };
       if (preview) {
         scene.action = { ...preview.cfg, phase: preview.fraction };
-        if (!plan && !reduced) {
+        if (!plan && !reduced && !player.follow) {
           const pose = S.HomeActor.seat(scene.action.id);
           if (pose) {
             const w = Math.min(1, Math.sin(Math.PI * preview.fraction) * 2.3);
@@ -214,9 +227,11 @@
       if (player.target) scene.highlight = [...M.stations[player.target][1], 0.63];
       if (flat) view = flat.draw(scene);
       else {
-        view = R.camera(w, h, scene);
-        renderer.render(view, scene, moving);
-        scope.dataset.lit = String(renderer.info().ready);
+        view = R.camera(w, h, scene, renderer.rig, reduced ? Infinity : dt);
+        renderer.render(view, scene, moving || view.settling);
+        const info = renderer.info();
+        scope.dataset.lit = String(info.ready);
+        scope.dataset.shadows = String(info.shadows);
       }
       updateLabels(w, h);
     }
@@ -255,8 +270,8 @@
         }
         if (arrived) callbacks.arrive(arrived);
       }
-      draw(active || !!drag);
-      if (onMove()) redraw();
+      draw(active || !!drag, dt);
+      if (onMove() || view?.settling) redraw();
       else {
         if (active || drag) settle();
         last = 0;
@@ -278,12 +293,16 @@
       redraw();
       return true;
     }
-    function toggle() {
+    function toggle(camera = false) {
       if (flat) {
         callbacks.flat();
         return;
       }
-      plan = !plan;
+      if (camera) {
+        player.follow = plan || !player.follow;
+        if (!player.follow && !player.walking) player.heading = player.yaw;
+        plan = false;
+      } else plan = !plan;
       player.plan = plan;
       zoom = 1;
       redraw();
@@ -316,10 +335,10 @@
         return;
       }
       if (blocked() || e.target.closest?.('input,textarea,select')) return;
-      if (e.code === 'KeyV' || e.code === 'KeyE') {
+      if (e.code === 'KeyV' || e.code === 'KeyE' || e.code === 'KeyC') {
         e.preventDefault();
         if (e.repeat) return;
-        if (e.code === 'KeyV') toggle();
+        if (e.code === 'KeyV' || e.code === 'KeyC') toggle(e.code === 'KeyC');
         else if (!callbacks.busy()) callbacks.use(M.nearest(player.p, plan ? undefined : player.yaw));
         return;
       }

@@ -47834,10 +47834,16 @@ html[lang='ko'] .inspect-actions button {
   padding: 6px 9px;
   border-radius: 19px;
 }
+#hm-root .hm-tools button[data-hm='camera'] {
+  color: var(--hm-warm);
+}
+#hm-root .hm-tools button[data-hm='camera'][aria-pressed='true'] {
+  background: #ffd59920;
+}
 #hm-root .hm-tools button[data-hm='view'] {
   color: var(--hm-accent);
 }
-#hm-root[data-flat='true'] .hm-tools button[data-hm='view'],
+#hm-root[data-flat='true'] .hm-tools :is(button[data-hm='view'], button[data-hm='camera']),
 #hm-root[data-flat='true'] .hm-mini {
   display: none;
 }
@@ -47942,10 +47948,10 @@ html[lang='ko'] .inspect-actions button {
 #hm-root #hm-markers button:hover {
   background: #102329;
 }
-#hm-root[data-mode='first'] #hm-markers button {
+#hm-root:is([data-mode='first'], [data-mode='follow']) #hm-markers button {
   padding: 9px;
 }
-#hm-root[data-mode='first'] #hm-markers span {
+#hm-root:is([data-mode='first'], [data-mode='follow']) #hm-markers span {
   display: none;
 }
 #hm-root[data-busy='true'] #hm-markers button {
@@ -48441,7 +48447,7 @@ html[lang='ko'] .inspect-actions button {
     padding: 0 6px;
     min-height: 33px;
   }
-  #hm-root #hm-view {
+  #hm-root :is(#hm-view, #hm-camera) {
     display: none;
   }
   #hm-root .hm-tools [data-hm='help'] {
@@ -48536,7 +48542,12 @@ html[lang='ko'] .inspect-actions button {
     bottom: 78px;
   }
 }
-@media (max-width: 424px) {
+@media (max-width: 850px) {
+  #hm-root #hm-camera {
+    display: none;
+  }
+}
+@media (max-width: 453px) {
   #hm-root .hm-time i {
     display: none;
   }
@@ -48704,6 +48715,38 @@ html[lang='ko'] .inspect-actions button {
 }
 #hm-root #hm-sheet .hm-number:has(#hm-unit) {
   width: 144px;
+}
+
+@media (max-width: 407px) {
+  #hm-root .hm-time {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    line-height: 1.02;
+    padding-inline: 11px;
+    min-width: 83px;
+  }
+  #hm-root .hm-time small {
+    display: none;
+  }
+  #hm-root #hm-room {
+    border: 0;
+    padding: 0;
+    margin-top: 2px;
+    font-size: 10px;
+  }
+  #hm-root .hm-tools {
+    padding-inline: 2px;
+    gap: 0;
+  }
+  #hm-root .hm-tools button {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 340px) {
+  #hm-root .hm-tools button {
+    padding-inline: 6px;
+  }
 }
 /* End hmCSS */
 

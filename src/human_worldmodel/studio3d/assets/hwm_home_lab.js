@@ -423,7 +423,7 @@
       day = next;
       revision++;
       lights = 'auto';
-      Object.assign(player, P.initial());
+      Object.assign(player, P.initial(), { plan: player.plan, follow: player.follow });
       refresh();
     }
     scope.addEventListener(
@@ -468,7 +468,7 @@
         try {
           if (k === 'back') return close();
           if (k === 'stop') return stop();
-          if (k === 'view') return scene.toggle();
+          if (k === 'view' || k === 'camera') return scene.toggle(k === 'camera');
           if (busyNow()) return;
           if (k === 'undo') {
             const state = undo.pop();
@@ -476,7 +476,7 @@
             stop();
             day = state.day;
             lights = state.lights;
-            Object.assign(player, state.player);
+            Object.assign(player, state.player, { plan: player.plan, follow: player.follow });
             refresh();
             return;
           }
