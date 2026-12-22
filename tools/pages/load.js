@@ -37,15 +37,21 @@
   const symbol = opening.querySelector('svg');
   const bodyPreview = preview.src;
   const isWorld = !location.hash || location.hash === '#world';
+  const isHome = location.hash === '#world/home';
   function showPreview(key) {
-    const image = key === 'world' ? bodyPreview : studio.AtlasData?.chapterImages?.[key];
+    opening.toggleAttribute('data-home', key === 'home');
+    const image = key === 'home' ? preview.dataset.home
+      : key === 'world' ? bodyPreview : studio.AtlasData?.chapterImages?.[key];
     const url = typeof image === 'string' && image.startsWith('data:image/webp;base64,') && image;
     preview.hidden = !url;
     symbol.toggleAttribute('hidden', !!url);
     if (url) preview.src = url;
   }
   if (/^#(?:system-integumentary$|skin|atlas\/1\/skin)/.test(location.hash)) preview.src = preview.dataset.skin;
-  else if (!isWorld) showPreview(null);
+  else if (isHome) {
+    showPreview('home');
+    message.textContent = '집과 가상 신체 불러오는 중';
+  } else if (!isWorld) showPreview(null);
   let received = 0;
   let pending = null;
   let save = false;
@@ -365,7 +371,8 @@
     for (const mesh of meshes) prepareMesh(mesh);
     pages.sort((a, b) => a.file[2] - b.file[2]);
     const sources = await initialScripts();
-    message.textContent = isWorld ? '전신 레이어와 지표 준비 중' : '조명과 단면 준비 중';
+    message.textContent = isHome ? '거실 조명과 동작 준비 중'
+      : isWorld ? '전신 레이어와 지표 준비 중' : '조명과 단면 준비 중';
     await frame();
     window.__HWM_STUDIO_CONFIG__.publicDemo = true;
     window.__HWM_STUDIO_CONFIG__.languagePack = /*@LANGUAGE@*/ false;

@@ -116,6 +116,7 @@
       a.play(false);
       studyViewer?.dispose();
       studyViewer = null;
+      if (active === 'apartment' && k !== active) a.resumeMotion();
       active = k;
       if (!dialog.open) priorFocus = document.activeElement;
       dialog.className = wide ? 'w-wide' : '';

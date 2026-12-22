@@ -175,6 +175,9 @@
     const { t, name, ko } = st.l;
     const el = $('surface');
     const dialog = $('dialog');
+    // On a direct visit to the apartment the body is entirely behind
+    // the dialog. Keep its state live but defer the first draw and motion.
+    let covered = actions.covered;
     const stride = S.WorldStride.create(host, st);
     const sequence = S.WorldSequence.create(host, st, actions);
     const airflow = S.Airflow.create(host, st);
@@ -530,7 +533,7 @@
       );
     }
     function render() {
-      if (!st.active || disposed || !el.clientWidth || !el.clientHeight) return;
+      if (covered || !st.active || disposed || !el.clientWidth || !el.clientHeight) return;
       const effects = signals();
       stride.update();
       const hadReach = !!st.reach;
@@ -649,7 +652,13 @@
       }
       frameId = requestAnimationFrame(tick);
     }
+    function reveal() {
+      if (!covered) return startMotion();
+      covered = false;
+      if (st.active) sync();
+    }
     function startMotion() {
+      if (covered) return;
       airflow.resume();
       if (animating() && !st.suspended && !dialog.open && !frameId && st.active && !document.hidden && !disposed) {
         last = 0;
@@ -1262,6 +1271,7 @@
       drawSection,
       render,
       startMotion,
+      reveal,
       sequence,
       makePins,
       info: () => ({

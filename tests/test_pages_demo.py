@@ -8924,6 +8924,45 @@ def test_local_recurrent_weights_and_shifted_activity_share_a_private_3d_clock(
     assert page.inner_text("#w-events") == before and not requests
 
 
+@pytest.mark.parametrize("switch_to_lab", [False, True])
+def test_home_link_defers_hidden_body_and_reveals_it_offline(staged_page, switch_to_lab):
+    page, base, _, _ = staged_page
+    pending = []
+    page.route("**/assets/hwm_pack_1-*", pending.append)
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening[data-home] img:visible")
+    page.wait_for_function("document.querySelector('#opening img').naturalWidth===640")
+    assert "집" in page.inner_text("#demo-message")
+    for w, h in [(320, 568), (568, 320), (1360, 768)]:
+        page.set_viewport_size({"width": w, "height": h})
+        assert page.locator("#opening").evaluate(
+            "e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1"
+        )
+    assert pending
+    pending[0].continue_()
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    diagnostics = "__HWM_STUDIO_API__.world.diagnostics()"
+    assert page.evaluate(diagnostics + ".frames") == 0
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.evaluate("__HWM_STUDIO_API__.renderFrameNow(0)")
+    assert page.evaluate(diagnostics + ".frames") == 0
+    if switch_to_lab:
+        page.evaluate("location.hash='world/labs'")
+        page.wait_for_selector("#w-dialog.wl-dialog")
+        page.wait_for_function(diagnostics + ".frames>0")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#hm-root", state="detached")
+    page.wait_for_function(diagnostics + ".frames>0")
+    assert page.evaluate("location.hash") == "#world"
+    page.evaluate("location.hash='world/home'")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.evaluate("location.hash='world/layers'")
+    page.wait_for_selector("#hm-root", state="detached")
+    page.wait_for_function(diagnostics + ".columns===3")
+
+
 def test_private_walkable_home_routes_are_cancellable_and_share_the_body_cursor(
     staged_page,
 ):
@@ -8999,6 +9038,8 @@ def test_private_walkable_home_routes_are_cancellable_and_share_the_body_cursor(
     page.wait_for_selector("#hm-root", state="detached")
     assert page.inner_text("#w-events") != before
     assert "300" in page.inner_text("#w-events")
+    body = page.evaluate("__HWM_STUDIO_API__.world.diagnostics()")
+    assert body["frames"] and body["minute"] == 80
     page.click("[data-w=apartment]")
     at(2, 80)
     press("places")

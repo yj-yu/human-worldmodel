@@ -276,8 +276,13 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
     if not cover or not cover.startswith("data:image/webp;base64,"):
         raise ValueError("Missing atlas preview")
     whole = "data:image/webp;base64," + base64.b64encode((HERE / "whole.webp").read_bytes()).decode("ascii")
-    cover_html = ((HERE / "cover.html").read_text(encoding="utf-8")
-                  .replace("@PREVIEW@", whole).replace("@SKIN@", cover))
+    home = "data:image/webp;base64," + base64.b64encode((HERE / "home.webp").read_bytes()).decode("ascii")
+    cover_html = (
+        (HERE / "cover.html").read_text(encoding="utf-8")
+        .replace("@PREVIEW@", whole)
+        .replace("@SKIN@", cover)
+        .replace("@HOME@", home)
+    )
     loader = (HERE / "load.js").read_text(encoding="utf-8").replace("/*@SCRIPTS@*/ []", serialize_embedded_json(manifest))
     loader = loader.replace("/*@MODULES@*/ []", serialize_embedded_json(modules))
     loader = loader.replace("/*@MESHES@*/ []", serialize_embedded_json(meshes))

@@ -561,7 +561,10 @@
     // A slider or wheel can change the frame while the walk and body
     // clocks are paused. Keep the cheap path until the last input has
     // actually reached the screen. Do not call settle() for a scrub.
-    let samplingInput = false,
+    // The light map and reflection probes arrive in separate callbacks.
+    // On software renderers coalesce these initial draws at motion cost,
+    // then issue the full frame on the same idle path as a scrub.
+    let samplingInput = !!renderer?.software,
       finishInput = 0;
     function interactive() {
       if (renderer?.software) {

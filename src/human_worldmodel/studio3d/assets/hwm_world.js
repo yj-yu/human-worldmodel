@@ -2600,12 +2600,13 @@
         rangeInput,
         eventFields,
         stageInfo: () => stage.info(),
-        resumeMotion: () => stage?.startMotion(),
+        resumeMotion: () => stage?.reveal(),
         exitView,
         exportHtml: config.exportHtml,
       });
       panels.packChange(pack.info());
       stage = Stage.stage(host, st, {
+        covered: location.hash === '#world/home',
         toast,
         values,
         metric,
