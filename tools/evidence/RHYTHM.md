@@ -63,3 +63,41 @@ python -m pytest -q tests/test_rhythm_study.py
 ```
 
 **Source.** Ludwin Molina Arias, Patryk Ciężarek, Magdalena Smoleń, Anna Broniec-Wójcik and Joanna Zyznawska. [Treadmill walking at prescribed strides per breath, kinematics, respiration, and gas exchange](https://doi.org/10.58032/AGH/D5WLM0), AGH University of Krakow, RODBUK v1, 2026. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected walking files and calculated windows, forecasts, changes and errors. This is a separate analysis from the contributors’ work on spontaneous coupling and adherence. No endorsement implied.
+
+## Can an earlier guided walk predict another one?
+
+[Follow-up plan written after the preceding comparisons](https://github.com/yj-yu/human-worldmodel/blob/63e6ae0d49e68524a690d17ed2f26dbc7dbf5438/tools/evidence/RHYTHM_TRANSFER_PROTOCOL.md) · [Full results](rhythm_transfer_results.json) · [Paired slope and assignment checks](rhythm_transfer.py)
+
+The same-bout observation helped more than a command alone. Is there still an advantage if we measure the person on a different walk? The 2:1 trial preceded all four slower instructions. We fitted one log slope per signal, anchoring each forecast at that person's 2:1 measurement a. At r strides per breath, Transfer predicts a × (r/2)ᵏ with k learned on other people and other ratios. Previous keeps the earlier measurement unchanged. Command uses the person's free walk. No measurement of the test walk enters these predictions.
+
+| Signal | Trials | Command MAE | Previous MAE | Transfer MAE | Transfer − Command | Transfer − Previous |
+|---|---:|---:|---:|---:|---:|---:|
+| Ventilation L/min | 56 | 5.399 | 5.055 | 5.241 | **−0.157 [−3.380, +2.376]** | +0.186 [−0.109, +0.506] |
+| Breaths/min | 56 | 1.748 | 8.905 | 1.260 | −0.488 [−1.035, +0.002] | −7.645 [−8.505, −6.132] |
+| Effective L/breath | 56 | 0.398 | 0.546 | 0.361 | −0.036 [−0.206, +0.113] | −0.185 [−0.325, −0.038] |
+| O₂ mL/kg/min | 56 | 1.259 | 1.315 | 1.388 | +0.129 [−0.435, +0.683] | +0.073 [−0.081, +0.224] |
+| Pulse bpm | 52 | 3.633 | 2.991 | 3.109 | −0.523 [−1.969, +0.764] | +0.119 [−0.276, +0.529] |
+
+Six of 14 people had lower ventilation errors for Transfer than Command. The average difference ranged from −0.715 to +1.137 L/min on omitting one person. In the reference assignment test, we replaced the recipient's ratio of 2:1 to free values with another person's ratio. For ventilation, using the correct match instead changed MAE by −1.678 [−4.875, +0.821] L/min compared with averaging over these individual donor errors. Against using the geometric mean of other people's ratios the change was +0.226 [−3.011, +2.577]. Both comparisons were inconclusive. The paired bootstrap recalculated donor pools after excluding all copies of the recipient.
+
+### One reference, two new actions
+
+For each person we withheld **both** 2.5 and 4 strides per breath, alongside the person's data. The observed differences below are within-person changes from 2.5 to 4. A model can get close to the mean while making errors on the individuals.
+
+| Signal | Observed mean change | Mean change predicted by Transfer | Transfer MAE on change | Zero-change MAE |
+|---|---:|---:|---:|---:|
+| Breaths/min | −7.054 | −7.059 | 1.123 | 7.082 |
+| Effective L/breath | +0.438 | +0.594 | 0.342 | 0.586 |
+| Ventilation L/min | −3.443 | −0.360 | 3.918 | 4.178 |
+| O₂ mL/kg/min | −0.129 | −0.346 | 0.809 | 0.774 |
+| Pulse bpm | −0.517 | −1.135 | 2.698 | 2.761 |
+
+Transfer had a small advantage over zero change in ventilation MAE, −0.260 [−0.456, −0.059] L/min. Yet its mean change was only about a tenth of that observed. Against Command on that difference, the MAE change was −0.654 [−1.478, +0.166] L/min. These follow-up contrasts are exploratory.
+
+### Transfer from the immediately preceding trial
+
+All 70 chronological transitions between guided bouts were evaluated, including 65 with the required pulse history. For every test pair, training excluded pairs containing that target ratio at **either end**, as well as the entire person. Transfer reduced ventilation MAE from 5.432 (Command) to 3.602 L/min, a change of −1.830 [−4.342, +0.158]. The previous value alone had MAE 3.754. For oxygen uptake, the MAEs were 1.290 (Command), 0.803 (previous) and 0.832 (Transfer) mL/kg/min. These comparisons do not establish a benefit from learning the change beyond simply keeping the preceding value. Reverse transitions occurred in fewer than ten people and have no separate estimates.
+
+Repeated bouts at the same visit can share conditions and carry fatigue. An independent study should balance the order, include repeat reference trials on different days and log exact measurement timing. The present results cannot validate a rapid switch of instructions during a single walk.
+
+To reproduce after acquiring the files above, run `python tools/evidence/rhythm_transfer.py "$work/agh-walk" --check` and `python -m pytest -q tests/test_rhythm_transfer.py`.
