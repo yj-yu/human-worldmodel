@@ -50030,3 +50030,23 @@ html[lang='ko'] .inspect-actions button {
   }
 }
 /* End hmFlowCSS */
+
+/* During an activity the close-up takes the undo button's position. */
+#hm-root .hm-tools #hm-inspect {
+  color: var(--hm-accent);
+}
+#hm-root .hm-tools #hm-inspect[aria-pressed='true'] {
+  color: #102927;
+  background: var(--hm-accent);
+}
+#hm-root[data-closeup='true'] #hm-surface {
+  cursor: grab;
+}
+#hm-root[data-closeup='true'] #hm-surface:active {
+  cursor: grabbing;
+}
+@media (max-width: 1120px), (max-height: 530px) {
+  #hm-inspect span {
+    display: none;
+  }
+}

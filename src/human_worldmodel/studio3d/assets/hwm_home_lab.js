@@ -740,6 +740,7 @@
           }
           if (k === 'flow') return runClock();
           if (k === 'freeze') return scene.pause();
+          if (k === 'inspect') return scene.inspect();
           if (k === 'until') return cut?.();
           if (k === 'view' || k === 'camera') return scene.toggle(k === 'camera');
           if (busyNow()) return;

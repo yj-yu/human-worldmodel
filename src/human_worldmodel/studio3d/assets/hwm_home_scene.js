@@ -205,6 +205,16 @@
       redraw();
     }
     function updateLabels(w, h) {
+      const close = inspecting();
+      const active = close || (!plan && player.follow);
+      const lens = $('inspect');
+      lens.hidden = !preview || !!flat;
+      scope.querySelector('[data-hm="undo"]').hidden = !lens.hidden;
+      lens.setAttribute('aria-pressed', String(close));
+      lens.title = close
+        ? t('원래 시점으로 돌아가기 (Z)', 'Restore view (Z)')
+        : t('행동 확대 (Z)', 'Action close-up (Z)');
+      lens.setAttribute('aria-label', lens.title);
       const currentPose = preview?.cfg.pose || player;
       const [a, b] = currentPose.p;
       const path = [currentPose.p, ...player.path];
@@ -217,15 +227,18 @@
         z: b.toFixed(4),
         near: near || '',
         target: player.target || '',
-        mode: flat ? 'flat' : plan ? 'plan' : player.follow ? 'follow' : 'first',
+        mode: flat ? 'flat' : active ? 'follow' : plan ? 'plan' : 'first',
+        closeup: String(close),
+        orbit: close ? preview.orbit.azimuth.toFixed(3) : '',
+        scale: close ? preview.orbit.zoom.toFixed(3) : '',
         arm: view.distance?.toFixed(3) || '',
       });
-      $('view').textContent = plan
-        ? player.follow
-          ? t('따라가기', 'Follow')
-          : t('눈높이', 'Walk')
-        : t('집 전체', 'Overview');
-      const active = !plan && player.follow;
+      $('view').textContent =
+        plan && !close
+          ? player.follow
+            ? t('따라가기', 'Follow')
+            : t('눈높이', 'Walk')
+          : t('집 전체', 'Overview');
       const c = scope.querySelector('[data-hm="camera"]');
       c.setAttribute('aria-pressed', String(active));
       c.title = active
@@ -278,7 +291,11 @@
       const scene = { ...player, ...preview?.cfg.pose, ...callbacks.state(), plan, zoom };
       if (preview) {
         scene.action = { ...preview.cfg, phase: preview.fraction };
-        if (!plan && (!reduced || preview.review || preview.cfg.hold) && !player.follow) {
+        if (inspecting()) {
+          scene.plan = false;
+          scene.follow = true;
+          scene.orbit = preview.orbit;
+        } else if (!plan && (!reduced || preview.review || preview.cfg.hold) && !player.follow) {
           const pose = S.HomeActor.seat(scene.action.id, scene.action.kind);
           if (pose) {
             const w = Math.min(1, Math.sin(Math.PI * preview.fraction) * 2.3);
@@ -322,6 +339,7 @@
         if (state.fraction === 1 && state.review) state.paused = true;
         state.update(state.fraction, state.paused);
         if (state.fraction === 1 && !state.review) {
+          neutral();
           preview = null;
           state.finish();
         }
@@ -365,7 +383,38 @@
       redraw();
       return true;
     }
+    function inspecting() {
+      return !!(preview?.orbit && !flat);
+    }
+    function inspect() {
+      if (!preview || flat) return;
+      if (!preview.paused) pause(true);
+      preview.orbit = preview.orbit ? null : { azimuth: 0, tilt: 0, zoom: 1 };
+      renderer?.rig.reset();
+      redraw();
+    }
+    function orbit(dx, dy, factor = 1) {
+      if (!preview || flat) return;
+      if (!inspecting()) inspect();
+      const lens = preview.orbit;
+      lens.azimuth += dx;
+      lens.tilt = clamp(lens.tilt + dy, -0.72, 1.12);
+      lens.zoom = clamp(lens.zoom * factor, 0.62, 2.22);
+      redraw();
+    }
     function toggle(camera = false) {
+      if (inspecting()) {
+        preview.orbit = null;
+        if (camera) {
+          player.follow = false;
+          plan = false;
+        } else plan = true;
+        player.plan = plan;
+        zoom = 1;
+        renderer?.rig.reset();
+        redraw();
+        return;
+      }
       clearHint();
       if (flat) {
         callbacks.flat();
@@ -469,7 +518,29 @@
         return;
       }
       if (e.target.closest?.('#hm-organs') && (e.defaultPrevented || e.code.startsWith('Arrow'))) return;
+      if (preview && !flat && e.code === 'KeyZ') {
+        e.preventDefault();
+        if (!e.repeat) inspect();
+        return;
+      }
       if (e.target.id === 'hm-seek' && !['KeyV', 'KeyC'].includes(e.code)) return;
+      if (inspecting()) {
+        const motion = {
+          ArrowLeft: [-0.14, 0],
+          ArrowRight: [0.14, 0],
+          ArrowUp: [0, 0.105],
+          ArrowDown: [0, -0.105],
+          Equal: [0, 0, 1.15],
+          NumpadAdd: [0, 0, 1.15],
+          Minus: [0, 0, 1 / 1.15],
+          NumpadSubtract: [0, 0, 1 / 1.15],
+        }[e.code];
+        if (motion) {
+          e.preventDefault();
+          orbit(...motion);
+          return;
+        }
+      }
       if (e.code === 'KeyV' || e.code === 'KeyE' || e.code === 'KeyC') {
         e.preventDefault();
         if (e.repeat) return;
@@ -502,6 +573,7 @@
     }
     function adjust(factor) {
       clearHint();
+      if (inspecting() || (preview?.paused && !flat && !plan)) return orbit(0, 0, factor);
       zoom = clamp(zoom * factor, 1, plan ? 2.4 : 1.68);
       redraw();
     }
@@ -524,7 +596,7 @@
           callbacks.dismiss();
           return;
         }
-        if (e.button !== 0 || preview) return;
+        if (e.button !== 0 || (preview && (flat || (!inspecting() && (plan || !preview.paused))))) return;
         wake();
         canvas.setPointerCapture(e.pointerId);
         const [x, y] = point(e);
@@ -550,13 +622,17 @@
           gesture = d;
           return;
         }
-        if (!drag || drag.id !== e.pointerId || plan || preview) return;
+        if (!drag || drag.id !== e.pointerId || (plan && !inspecting())) return;
         const dx = x - drag.x,
           dy = y - drag.y;
         drag.x = x;
         drag.y = y;
         drag.d += Math.hypot(dx, dy);
         if (drag.d <= 4) return;
+        if (preview) {
+          const k = 3.8 / Math.max(304, Math.min(canvas.clientWidth, canvas.clientHeight));
+          return orbit(-dx * k, dy * k);
+        }
         if (callbacks.busy() || player.path.length) {
           callbacks.interrupt();
           return;
@@ -628,6 +704,7 @@
       go,
       action,
       pause,
+      inspect,
       seek,
       wake,
       toggle,

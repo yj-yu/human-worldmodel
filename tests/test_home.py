@@ -345,6 +345,18 @@ def test_third_person_orbit_clears_real_room_geometry_and_preserves_picking():
              const action=R.camera(w,h,{...s,action:{kind,id,phase:.5}},rig);
              assert(action.body);
              assert(action.vp.every(Number.isFinite));
+             // Full horizontal orbit while paused. Preserve the action
+             // and keep the lens clear of walls and the desk monitor.
+             for(let step=0;step<36;step++){
+               const orbit={azimuth:step*Math.PI/18,tilt:0,zoom:1};
+               const lens=R.camera(w,h,{...s,action:{kind,id,phase:.5},orbit},rig);
+               assert(lens.body&&lens.detail&&lens.distance>.326);
+               const delta=lens.eye.map((v,i)=>v-lens.pivot[i]);
+               assert(rig.sweep(lens.pivot,delta,.055)>.999);
+               const [x,y]=lens.project(lens.pivot);
+               assert(Math.abs(x-w/2)<.02&&Math.abs(y-h/2)<.02);
+               assert.deepEqual(s,old);
+             }
           }
        }
     }

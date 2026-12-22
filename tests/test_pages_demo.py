@@ -9186,6 +9186,41 @@ def test_webgl_apartment_orbit_uses_the_same_player_and_stops_moving_offline(
     )
     page.keyboard.up("w")
     assert position()[2] == start[2] == 0
+    page.locator("#hm-dock [data-hm=places]").click()
+    page.locator("#hm-sheet [data-hm=go-table]").click()
+    page.select_option("#hm-food", "pie")
+    page.fill("#hm-minutes", "20")
+    page.check("#hm-manual")
+    page.locator("#hm-use button[type=submit]").click()
+    page.wait_for_selector("#hm-root[data-paused=true]")
+    page.locator("#hm-seek").evaluate(
+        "e=>{e.value=600;e.dispatchEvent(new Event('input',{bubbles:true}))}"
+    )
+    page.wait_for_selector('#hm-root[data-shown="10"]')
+    at_table = position(), page.inner_text("#hm-vitals"), page.inner_text("#hm-taken")
+    page.locator("#hm-inspect").click()
+    page.wait_for_selector("#hm-root[data-closeup=true]")
+    page.keyboard.press("ArrowRight")
+    page.wait_for_selector('#hm-root[data-orbit="0.140"]')
+    page.mouse.move(171, 250)
+    page.mouse.down()
+    page.mouse.move(99, 261, steps=3)
+    page.mouse.up()
+    page.wait_for_function("Number(document.querySelector('#hm-root').dataset.orbit)>.3")
+    page.mouse.wheel(0, -132)
+    page.wait_for_function("Number(document.querySelector('#hm-root').dataset.scale)>1.1")
+    assert page.locator(".hm-top").evaluate("e=>e.clientWidth>=e.scrollWidth")
+    page.keyboard.press("z")
+    page.wait_for_selector("#hm-root[data-closeup=false]")
+    view("follow")
+    assert at_table == (
+        position(),
+        page.inner_text("#hm-vitals"),
+        page.inner_text("#hm-taken"),
+    )
+    page.locator("#hm-cancel").click()
+    page.wait_for_selector("#hm-root[data-stage=idle]")
+    assert page.locator("#hm-inspect").is_hidden()
     assert page.locator("#hm-surface").evaluate(
         "e=>e.getContext('webgl2').getError()===0"
     )

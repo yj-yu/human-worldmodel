@@ -57,7 +57,73 @@
       last = Infinity;
       subject = '';
     }
+    // A temporary lens for a single action. Its coordinates never feed
+    // the walking controller, activity replay or saved player pose.
+    function detail(aspect, s) {
+      const {
+        center: [x, z],
+        angle,
+      } = S.HomeActor.floorPose(s);
+      const { id, kind } = s.action;
+      // Aim between the eyes and the working hands. For wall-backed
+      // activities start from the accessible side of the room.
+      const [dx, y, dz, angle0, elevation, radius] = {
+        table: [0, 1.222, -0.162, 2.14, 0.084, 0.876],
+        desk: [0.21, 1.071, 0, 2.986, 0.147, 1.12],
+        bike: [0, 1.488, -0.412, 2.254, 0.178, 1.344],
+        bed: kind === 'asleep' ? [0, 0.988, -0.529, 1.198, 0.608, 0.912] : [0, 1.283, 0.159, 0.985, 0.18, 1.24],
+        sofa: [-0.139, 1.106, 0, 1.12, 0.169, 1.293],
+      }[id] || [0.15 * Math.sin(angle), 1.53, -0.15 * Math.cos(angle), angle + 2.03, 0.078, 0.92];
+      const pivot = [x + dx, y, z + dz];
+      const yaw = angle0 + s.orbit.azimuth;
+      const pitch = clip(elevation + s.orbit.tilt, -0.63, 1.28);
+      const reach = radius / s.orbit.zoom;
+      // When the wall would put the eye inside the face, look from the
+      // nearest safe direction. The stepping is in space, independent of
+      // animation time, so dragging a replay never changes the saved pose.
+      const minimum = Math.min(0.462, reach * 0.96);
+      const candidate = (turn, elev) => {
+        const angle = clip(elev, -0.63, 1.36);
+        const length = reach * Math.cos(angle);
+        const ray = [
+          -length * Math.sin(turn),
+          clip(reach * Math.sin(angle), 0.705 - y, 2.52 - y),
+          length * Math.cos(turn),
+        ];
+        const limit = sweep(pivot, ray, 0.056);
+        const distance = limit * Math.hypot(...ray);
+        return { eye: pivot.map((v, i) => v + ray[i] * limit), distance };
+      };
+      let choice = candidate(yaw, pitch);
+      if (choice.distance < minimum) {
+        search: for (let i = 1; i <= 18; i++) {
+          const step = (i * Math.PI) / 18;
+          for (const [a, b] of [
+            [step, 0],
+            [-step, 0],
+            [0, step],
+            [step * 0.72, step * 0.72],
+            [-step * 0.72, step * 0.72],
+          ]) {
+            const test = candidate(yaw + a, pitch + b);
+            if (test.distance > choice.distance) choice = test;
+            if (choice.distance >= minimum) break search;
+          }
+        }
+      }
+      const { eye, distance } = choice;
+      if (distance < 0.327) return null;
+      const fov = clip(0.792 * (1.45 / aspect) ** 0.32, 0.733, 1.423);
+      return { eye, target: pivot, pivot, distance, body: true, settling: false, detail: true, fov };
+    }
     function frame(aspect, s, dt = Infinity) {
+      if (s.orbit && s.action) {
+        const closer = detail(aspect, s);
+        if (closer) {
+          reset();
+          return closer;
+        }
+      }
       const seat = s.action && S.HomeActor.seat(s.action.id, s.action.kind);
       const v = seat?.p || s.p;
       // At the wall-backed seats the open side faces the room. Pick
