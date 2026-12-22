@@ -22,7 +22,7 @@ The study comparisons are **descriptive engineering checks**. There was no regis
 
 [Chair transfers](CHAIR.md) compares a rise with a reversed descent, then predicts the change in hip height 250 ms ahead using the last 200 ms of posture. A second lab tests the fixed models.
 
-[Indoor cycling](PEDAL.md) evaluates the prediction of a knee moment waveform for a rider and setting both omitted from the fit. A separate cohort supplies left leg motion for a constrained 170 mm crank. The [transfer study](PEDAL_TRANSFER.md) asks how much a completed measurement from the same rider helps at a different power and cadence.
+[Indoor cycling](PEDAL.md) evaluates the prediction of a knee moment waveform for a rider and setting both omitted from the fit. A separate cohort supplies left leg motion for a constrained 170 mm crank. The [transfer study](PEDAL_TRANSFER.md) asks how much a completed measurement from the same rider helps at a different power and cadence. The [apartment comparison](HOME_PEDAL.md) refits the shoe motion on the 166 mm crank and the avatar's walking legs, then scores the displayed knee angles against the second cohort.
 
 [Running biomechanics](RUNNING.md) evaluates a speed-conditioned model at withheld speeds and compares partial-cycle reconstruction against simpler corrections. It includes an audit of repeated force exports in the extension.
 

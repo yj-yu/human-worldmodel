@@ -194,6 +194,8 @@ function checkPose(scene, patches, occlusion, matrix) {
 // One virtual turn samples the exact articulated legs and crank, without
 // spending a minute of exercise or changing an existing preview action.
 const { HomePedal: pedal, HomeGait: gait, PedalModel: lab } = globalThis.HWMStudio;
+const study = require('../tools/evidence/home_pedal_results.json');
+assert.deepEqual(pedal.fit, study.parameters[study.selection]);
 const ride = Object.freeze({ id: 'bike', kind: 'ergometer', watts: 180, rpm: 80, phase: 0.49 });
 const turn = pedal.cycle(ride);
 near(turn.seconds, 0.75);
@@ -220,7 +222,9 @@ for (let k = 0; k <= 360; k++) {
     near(Math.hypot(...M.sub(knee, hip)), gait.thigh);
     near(Math.hypot(...M.sub(knee, ankle)), gait.shin);
     const theta = (f + i * 0.5) * Math.PI * 2;
-    near(boot.pitch, lab.leg(-side, theta).beta);
+    const rad = Math.PI / 180;
+    near(boot.pitch, lab.series(pedal.fit.pitch, theta - pedal.fit.offset * rad) * rad);
+    assert(boot.pitch > -40 * rad && boot.pitch < 20 * rad);
     const pivot = A.pedal(action, side);
     near(Math.hypot(pivot[1] - pedal.axle[1], pivot[2] - pedal.axle[2]), pedal.radius);
     const [dy, dz] = boot.below(pedal.cleat);

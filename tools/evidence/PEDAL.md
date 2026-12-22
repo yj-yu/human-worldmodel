@@ -1,6 +1,6 @@
 # Predicting a revolution on an indoor cycle
 
-[Specification committed before scoring](https://github.com/yj-yu/human-worldmodel/blob/01bd50e0f4d0b9eefcfe1d31bfb6b5ad61da55ad/tools/evidence/PEDAL_PROTOCOL.md) · [Aggregate results](pedal_results.json) · [Learning from one or two other settings](PEDAL_TRANSFER.md) · [Training and evaluation](pedal.py)
+[Specification committed before scoring](https://github.com/yj-yu/human-worldmodel/blob/01bd50e0f4d0b9eefcfe1d31bfb6b5ad61da55ad/tools/evidence/PEDAL_PROTOCOL.md) · [Aggregate results](pedal_results.json) · [Learning from one or two other settings](PEDAL_TRANSFER.md) · [Training and evaluation](pedal.py) · [Fitting the apartment bicycle](HOME_PEDAL.md)
 
 **A small primary improvement, a larger lead for follow-up.** In 56 cyclists, cadence squared slightly improved prediction of the external sagittal knee moment beyond nominal torque. In a secondary analysis, carrying over a person's deviations from the group at one reference setting reduced the error substantially. This result is within one laboratory protocol. Each observation is a processed **average** of crank revolutions. A single unprocessed revolution, a later visit or a different machine could give different results.
 

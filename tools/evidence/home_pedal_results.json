@@ -1,0 +1,167 @@
+{
+  "bootstrap": {
+    "replicates": 20000,
+    "seed": 20261223
+  },
+  "credit": "R. Rico-Bini, J. Hunter, B. Collins, S. Tucker, M. Mally, M. Kingsley (2026), La Trobe, doi:10.26181/32978849.v1, CC BY 4.0",
+  "files": {
+    "monark.zip": "17b10afaf3e026840db2d21ae91619baef0b6310f6c438a574ac068672421a66"
+  },
+  "geometry": {
+    "apartment": {
+      "minimum_reach_margin_mm": 40.3800583,
+      "ranges_degrees": {
+        "ankle": [
+          19.4495831,
+          38.911404
+        ],
+        "knee": [
+          34.9703995,
+          114.686935
+        ],
+        "pitch": [
+          -23.1880681,
+          16.2022764
+        ],
+        "thigh": [
+          22.4446566,
+          68.838794
+        ]
+      },
+      "steps": 36000
+    },
+    "transfer": {
+      "minimum_reach_margin_mm": 63.5665866,
+      "ranges_degrees": {
+        "ankle": [
+          7.2040361,
+          24.1941787
+        ],
+        "knee": [
+          43.9757775,
+          115.9365199
+        ],
+        "pitch": [
+          -37.3703532,
+          4.7263153
+        ],
+        "thigh": [
+          28.7780533,
+          74.5566959
+        ]
+      },
+      "steps": 36000
+    }
+  },
+  "mae_degrees": {
+    "apartment": {
+      "ankleExcursion": 3.0972441,
+      "combined": 4.786642,
+      "hipExcursion": 1.7800168,
+      "knee": 9.4826652
+    },
+    "flat": {
+      "ankleExcursion": 14.7954145,
+      "combined": 8.7174887,
+      "hipExcursion": 3.171037,
+      "knee": 8.1860145
+    },
+    "free": {
+      "ankleExcursion": 2.2471145,
+      "combined": 3.5773503,
+      "hipExcursion": 1.5343888,
+      "knee": 6.9505477
+    },
+    "phase_only": {
+      "ankleExcursion": 2.7032793,
+      "combined": 4.9538148,
+      "hipExcursion": 1.5919151,
+      "knee": 10.56625
+    },
+    "transfer": {
+      "ankleExcursion": 2.663269,
+      "combined": 4.9977326,
+      "hipExcursion": 1.6784159,
+      "knee": 10.651513
+    }
+  },
+  "paired_knee_degrees": {
+    "apartment_minus_phase_only": {
+      "difference": -1.0835848,
+      "limits": [
+        -2.4250508,
+        0.3535209
+      ],
+      "smaller": 9
+    },
+    "apartment_minus_transfer": {
+      "difference": -1.1688479,
+      "limits": [
+        -2.5055555,
+        0.2650735
+      ],
+      "smaller": 9
+    },
+    "phase_only_minus_transfer": {
+      "difference": -0.0852631,
+      "limits": [
+        -0.1465938,
+        -0.037861
+      ],
+      "smaller": 11
+    }
+  },
+  "parameters": {
+    "apartment": {
+      "offset": -15.6936885,
+      "pitch": [
+        -1.9777883,
+        -12.1297558,
+        14.9612361,
+        -1.2383742,
+        1.7302568,
+        0.0346057,
+        0.3868572
+      ]
+    },
+    "flat": {
+      "offset": -8.5794289,
+      "pitch": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "phase_only": {
+      "offset": -15.6234856,
+      "pitch": [
+        -16.3442608,
+        -13.5300784,
+        15.7813027,
+        -1.8022654,
+        0.4664773,
+        0.1233726,
+        -0.3881115
+      ]
+    },
+    "transfer": {
+      "offset": -18.3575868,
+      "pitch": [
+        -16.3442608,
+        -13.5300784,
+        15.7813027,
+        -1.8022654,
+        0.4664773,
+        0.1233726,
+        -0.3881115
+      ]
+    }
+  },
+  "participants": 13,
+  "protocol": "cd6710a06c30001701626fee260cb2d2ddf00c1c",
+  "selection": "apartment"
+}

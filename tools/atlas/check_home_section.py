@@ -169,9 +169,9 @@ async () => {
       7,
       {},
       [
-        [683, 342, 1711],
-        [636, 477, 0],
-        [829, 555, 0],
+        [590, 260, 1716],
+        [636, 477, 0, 1068],
+        [842, 570, 0, 1133],
       ],
       true,
     ],
@@ -182,6 +182,14 @@ async () => {
     paints = [[], []];
   let hits = 0,
     misses = 0;
+  // Check that expected occlusions still cover a structure after changes
+  // to the rig. An empty background pixel would also return zero.
+  const read = gl.readPixels;
+  let raw;
+  gl.readPixels = function (...args) {
+    read.apply(this, args);
+    if (args[2] === 1 && args[3] === 1) raw = args[6][0] + 256 * args[6][1];
+  };
   const before = room.info();
   for (const [mode, extra, samples, riding] of states) {
     const section = {
@@ -223,20 +231,22 @@ async () => {
       if (err || gl.isContextLost() || !room.info().section) throw Error('Invalid frame ' + err);
     }
     function pick(x, y, fresh) {
+      raw = null;
       return new Promise((resolve) => {
         section.hit = { x: x / 1440, y: 1 - y / 900, finish: resolve };
         render(fresh);
       });
     }
-    for (const [x, y, id] of samples) {
+    for (const [x, y, id, hidden] of samples) {
       const t0 = performance.now(),
         full = await pick(x, y, true),
+        firstRaw = raw,
         t1 = performance.now();
       const tile = await pick(x, y, false);
       taps[0].push(t1 - t0);
       taps[1].push(performance.now() - t1);
-      if (full !== tile || (id != null && full !== id))
-        throw Error(JSON.stringify({ mode, x, y, full, tile, id }));
+      if (full !== tile || (id != null && full !== id) || raw !== firstRaw || (hidden && raw !== hidden))
+        throw Error(JSON.stringify({ mode, x, y, full, tile, id, firstRaw, raw, hidden }));
       if (full) hits++;
       else misses++;
     }
@@ -260,6 +270,7 @@ async () => {
     const at = full.findIndex((c, i) => c !== reuse[i]);
     if (at !== -1) throw Error(JSON.stringify({ mode, at, full: full[at], reuse: reuse[at] }));
   }
+  gl.readPixels = read;
   const after = room.info(),
     picks = after.section.singlePicks - before.section.singlePicks;
   const images = after.reusedRoom - before.reusedRoom;

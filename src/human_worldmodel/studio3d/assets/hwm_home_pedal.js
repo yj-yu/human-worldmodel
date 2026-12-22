@@ -1,12 +1,19 @@
-/* Apartment ergometer. The crank has the room's dimensions, the ankle
- * pitch comes from the public linkage fit, and the knee uses the same
- * two segment lengths as walking. See tools/evidence/PEDAL.md. */
+/* Apartment ergometer. Fit the shoe to the room's crank and the walking
+ * rig. Adapted from Rico-Bini et al., doi:10.26181/32978849.v1 (CC BY 4.0).
+ * Fit, attribution and held-out errors in tools/evidence/HOME_PEDAL.md. */
 (function (root) {
   'use strict';
   const S = root.HWMStudio;
   const tau = 2 * Math.PI,
     seconds = 2.8,
     defaultRPM = 70;
+  // All-rider fit in home_pedal_results.json. Coefficients and offset in
+  // degrees. A half turn replays the left recording on the opposite side.
+  const fit = Object.freeze({
+    pitch: Object.freeze([-1.9777883, -12.1297558, 14.9612361, -1.2383742, 1.7302568, 0.0346057, 0.3868572]),
+    offset: -15.6936885,
+  });
+  const rad = Math.PI / 180;
   const centre = Object.freeze([0.421, 3.208]);
   const axle = Object.freeze([centre[0], 0.376, 3.033]);
   const height = 1.135,
@@ -32,7 +39,8 @@
   function platform(action, side) {
     const centre = position(action, side);
     const angle = tau * turn(action) + (side === 1 ? Math.PI : 0);
-    const pitch = action?.kind === 'ergometer' ? S.PedalModel.leg(-side, angle).beta : 0;
+    const pitch =
+      action?.kind === 'ergometer' ? rad * S.PedalModel.series(fit.pitch, angle - fit.offset * rad) : 0;
     return { centre, pitch };
   }
   function pose(action) {
@@ -88,6 +96,7 @@
     return traces.map((points) => 'M' + points.join(' '));
   }
   S.HomePedal = Object.freeze({
+    fit,
     plotY,
     traces,
     centre,
