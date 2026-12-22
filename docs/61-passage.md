@@ -46,6 +46,32 @@ assert receipt == start.forecast()
 
 `first`는 각 구간에서 처음 도달할 확률, `by`는 그때까지 한 번이라도 도달할 확률이다. 두 목록은 관측 구간을 포함해 길이 12다. `expected`와 `sd`에는 앞으로 남은 구간의 평균과 표준편차만 있다. `observe`는 정확히 다음 5분 눈금을 받으며 과거 객체를 바꾸지 않는다. `fork`는 전체 새 일정을 받고, 지난 구간의 실제 영양소 누적량을 모든 섭취 시작·종료와 현재 시각에서 비교한다. 5분마다 총량이 같아도 그 안에서 다른 속도로 먹었다면 과거를 바꿀 수 없다.
 
+## 중간에 측정값이 빠진 채 시간이 지났다면
+
+예를 들어 +5분과 +15분은 119 mg/dL였고 +10분은 비어 있다고 하자. 두 값이 모두 120보다 낮아도 그 사이에 120을 넘었을 수 있다. `None`은 그 구간에 관한 정보를 받지 못했다는 뜻이다. 이 예시는 학습된 통계 모형에서 만든 가정이며 실제 환자의 사건이나 임상 위험을 뜻하지 않는다.
+
+```python
+from human_worldmodel.learning.passage import MealWorld, Portion
+
+w = MealWorld([100] * 24, 480, [Portion(0, 40, 80)])
+partial = w.observe(5, 119).observe(10, None).observe(15, 119)
+receipt = partial.forecast()
+print(receipt.gaps)                 # +10분의 추정 평균과 표준편차
+print(receipt.already)              # 15분까지 이미 도달했을 모형 확률
+print(receipt.by[-1])               # 60분까지 도달할 확률
+print(receipt.if_no_visit[-1])      # 미도달했다는 별도 정보까지 있을 때
+
+recovered = partial.receive(10, 118)
+assert partial.elapsed == recovered.elapsed == 15
+assert partial.forecast() == receipt
+assert recovered.forecast().already == 0
+assert partial.observed == (119, None, 119)
+```
+
+빈 곳에서 가능한 값과 미래를 **함께** 계산한다. 앞뒤의 119를 평균 내서 입력하면 모형은 그 시점의 불확실성을 0으로 놓고 만다. 위 모형에서 10분 추정 평균은 123.4, 표준편차는 4.0 mg/dL다. 이미 도달했을 확률은 80.4%, 60분까지는 96.3%다. 별도로 15분까지 미도달했다는 사실을 안다면 60분까지 도달할 확률은 81.0%다. 이 마지막 수치는 미도달한 경로의 비율로 나누어 계산하므로 그런 경로가 드물 때 불안정하다. 남은 확률이 0이면 `if_no_visit`은 `None`이다. 이 조건은 다른 통계나 생성 경로에 적용되지 않는다.
+
+`receive`는 지난 빈칸에만 값을 넣을 수 있다. 기존 값을 덮거나 시계를 되돌릴 수 없다. 도착하지 않은 값에는 행동 함수도 접근할 수 없다. `partial.innovation_minutes` 순서대로 누락과 이후의 구간마다 한 번씩 변동을 준다. `Path.inferred`는 빈 곳에서 생성한 (분, 값) 목록, `generated`는 미래 값, `values`는 두 목록을 관측과 합친 12개 값이다. `observed`의 빈칸은 유지된다. `fork`의 과거 보호는 누락된 곳에도 적용된다.
+
 ## 모델을 한 단계씩 진행하면서 다음 행동을 정한다
 
 위 예제에 이어 실행한다. 하나의 함수가 지금까지 생성된 값만 읽고 다음 일정을 선택한다. 실험을 쉽게 반복하려고 아래에서는 매 단계의 새로운 변동을 0, +0.4, −0.4로 각각 고정한다. 특정 음식에 대응하는 경로를 미리 저장하지 않는다.

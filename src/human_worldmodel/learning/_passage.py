@@ -90,3 +90,29 @@ def cumulative(mean, errors, rise):
         entered = path + errors >= rise
         p[i] = np.logical_or.accumulate(entered, axis=-1).mean(axis=0)
     return p
+
+
+def given(mean, lower, known, values):
+    """Condition on chosen coordinates. Return all other times, in order.
+
+    The unreported coordinates retain *joint* uncertainty, even those
+    earlier than a known observation. Move the observed rows to the front,
+    then restore a lower-triangular factor with an orthogonal rotation.
+    This avoids forming or inverting a covariance after reordering.
+    """
+    known = tuple(known)
+    n = mean.shape[-1]
+    if (
+        len(known) != values.shape[-1]
+        or any(type(i) is not int or not 0 <= i < n for i in known)
+        or known != tuple(sorted(set(known)))
+    ):
+        raise ValueError("Expected a strictly increasing list of measured indices")
+    if known == tuple(range(len(known))):
+        return condition(mean, lower, values)
+    order = known + tuple(i for i in range(n) if i not in known)
+    r = np.linalg.qr(lower[list(order)].T, mode="r")
+    diag = np.diag(r)
+    if not np.isfinite(r).all() or (diag == 0).any():
+        raise ValueError("Invalid factor after reordering")
+    return condition(mean[..., order], r.T * np.sign(diag), values)

@@ -193,15 +193,43 @@ def _features(history, clock, plan, times=TIMES):
 
 
 @dataclass(frozen=True)
+class Estimate:
+    """Conditional moments for an elapsed interval with no measurement."""
+
+    minute: int
+    mean: float
+    sd: float
+
+
+@dataclass(frozen=True)
 class Forecast:
-    """First observed rise distribution, including no visit through +60."""
+    """First rise on the original grid, including no visit through +60."""
 
     issued: int
     threshold: float
-    observed: tuple[float, ...]
+    observed: tuple[float | None, ...]
     expected: tuple[float, ...]
     sd: tuple[float, ...]
     by: tuple[float, ...]
+
+    gaps: tuple[Estimate, ...] = ()
+
+    @property
+    def already(self):
+        """Chance of a visit by issue, including during unobserved bins."""
+        return self.by[self.issued // 5 - 1] if self.issued else 0.0
+
+    @property
+    def if_no_visit(self):
+        """CDF at future bins given separate knowledge of no past visit.
+
+        Undefined when no mass remains. A separate question, not an
+        assumption applied to the returned paths or predictive moments.
+        """
+        p = self.already
+        if p >= 1:
+            return None
+        return tuple((q - p) / (1 - p) for q in self.by[self.issued // 5 :])
 
     @property
     def first(self):
@@ -219,7 +247,7 @@ class Frame:
 
     minute: int
     baseline: float
-    observed: tuple[float, ...]
+    observed: tuple[float | None, ...]
     generated: tuple[float, ...]
     plan: tuple[Portion, ...]
 
@@ -232,10 +260,21 @@ class Frame:
 class Path:
     """A single hypothetical continuation, never stored as measured data."""
 
-    observed: tuple[float, ...]
+    observed: tuple[float | None, ...]
     generated: tuple[float, ...]
     plan: tuple[Portion, ...]
     changed: tuple[int, ...]
+    inferred: tuple[tuple[int, float], ...] = ()
+
+    @property
+    def values(self):
+        """Complete simulated sequence. Consult observed for provenance."""
+        estimates = dict(self.inferred)
+        prefix = tuple(
+            estimates[(i + 1) * 5] if x is None else x
+            for i, x in enumerate(self.observed)
+        )
+        return prefix + self.generated
 
 
 Policy = Callable[[Frame], Iterable[Portion] | None]
@@ -246,15 +285,15 @@ class MealWorld:
     """CGM history, start minute in a day, scheduled meals and observations.
 
     History has 24 five-minute bin medians ending just before the first
-    intake bin. Use None for a missing bin. Subsequent observations must
-    be consecutive and have arrived before asking for an update.
+    intake bin. Use None for a missing bin, including for elapsed bins
+    after the start. Use receive() when a value reaches the model late.
     """
 
     history: tuple[float | None, ...]
     minute: float
     plan: tuple[Portion, ...]
     memory: str = "full"
-    observed: tuple[float, ...] = ()
+    observed: tuple[float | None, ...] = ()
     model: SensorModel | None = None
 
     def __post_init__(self):
@@ -270,8 +309,12 @@ class MealWorld:
             raise ValueError("Need at least 18 of 24 prior readings including the last")
         if not _number(self.minute) or not 0 <= self.minute < 1440:
             raise ValueError("Start minute must be local time in [0,1440)")
-        if len(observed) > core.STEPS or not all(_reading(x) for x in observed):
-            raise ValueError("Use consecutive readings from 40 to 400 mg/dL")
+        if len(observed) > core.STEPS or not all(
+            x is None or _reading(x) for x in observed
+        ):
+            raise ValueError(
+                "Use up to 12 values from 40 to 400 mg/dL or None for a gap"
+            )
         if self.memory not in MEMORIES:
             raise ValueError("Unknown memory")
         object.__setattr__(self, "history", history)
@@ -282,10 +325,33 @@ class MealWorld:
     def elapsed(self):
         return len(self.observed) * 5
 
-    def observe(self, minute: int, value: float) -> MealWorld:
+    def observe(self, minute: int, value: float | None) -> MealWorld:
+        """Advance one bin with an actual value, or None if it is missing."""
         if type(minute) is not int or minute != self.elapsed + 5 or minute > 60:
             raise ValueError("Expected the very next five-minute endpoint through +60")
         return replace(self, observed=(*self.observed, value))
+
+    def receive(self, minute: int, value: float) -> MealWorld:
+        """Fill one earlier gap at the current issue. Never rewrite a value."""
+        if (
+            type(minute) is not int
+            or minute not in TIMES
+            or minute > self.elapsed
+            or self.observed[minute // 5 - 1] is not None
+            or not _reading(value)
+        ):
+            raise ValueError("Need a missing elapsed bin and a valid sensor value")
+        i = minute // 5 - 1
+        return replace(
+            self, observed=self.observed[:i] + (value,) + self.observed[i + 1 :]
+        )
+
+    @property
+    def innovation_minutes(self):
+        """In order, elapsed gaps then future bins. Exact values need no draw."""
+        return tuple(
+            t for t in TIMES if t > self.elapsed or self.observed[t // 5 - 1] is None
+        )
 
     def fork(self, plan: Iterable[Portion]) -> MealWorld:
         future = _schedule(plan)
@@ -299,39 +365,59 @@ class MealWorld:
             _features(self.history, self.minute, self.plan) @ weights
         )
         lower = core.factor(second, self.memory)
-        return core.condition(mu, lower, np.asarray(self.observed))
+        known = tuple(i for i, x in enumerate(self.observed) if x is not None)
+        values = np.array([self.observed[i] for i in known], dtype=float)
+        return core.given(mu, lower, known, values)
 
     def forecast(self, rise: float = 20) -> Forecast:
-        """CDF of the first observation >= premeal baseline + rise."""
+        """CDF of the first bin at or above the original baseline plus rise."""
         if not _number(rise) or rise <= 0 or not isfinite(self.history[-1] + rise):
             raise ValueError("Rise must be positive and finite")
         target = self.history[-1] + rise
         mu, lower = self._conditional()
         sd = np.linalg.norm(lower, axis=1)
-        known = np.maximum.accumulate(np.asarray(self.observed) >= target)
-        if known.any():
-            by = np.ones(len(mu))
-        elif self.memory == "independent":
-            below = [
-                erfc((v - target) / (sqrt(2) * s)) / 2
-                for v, s in zip(mu, sd, strict=True)
-            ]
-            by = 1 - np.cumprod(below)
-        else:
-            by = core.cumulative(mu[None, :], core.offsets(lower), target)[0]
+        latent = self.innovation_minutes
+        missing = len(latent) - (core.STEPS - len(self.observed))
+        gaps = tuple(
+            Estimate(t, float(mu[j]), float(sd[j]))
+            for j, t in enumerate(latent[:missing])
+        )
+        # Probability of the first crossing on the *original* clock. A
+        # hidden past visit remains possible even when the last value fell.
+        exact = np.array(
+            [x is not None and x >= target for x in self.observed]
+            + [False] * (core.STEPS - len(self.observed))
+        )
+        by = exact.astype(float)
+        if not by[0] and latent:
+            if self.memory == "independent":
+                below = [
+                    erfc((v - target) / (sqrt(2) * s)) / 2
+                    for v, s in zip(mu, sd, strict=True)
+                ]
+                cumulative = 1 - np.cumprod(below)
+            else:
+                cumulative = core.cumulative(mu[None, :], core.offsets(lower), target)[
+                    0
+                ]
+            by[np.asarray(latent) // 5 - 1] = cumulative
         return Forecast(
             self.elapsed,
             target,
             self.observed,
-            tuple(map(float, mu)),
-            tuple(map(float, sd)),
-            tuple(map(float, np.r_[known, by])),
+            tuple(map(float, mu[missing:])),
+            tuple(map(float, sd[missing:])),
+            tuple(map(float, np.maximum.accumulate(by))),
+            gaps,
         )
 
     def rollout(
         self, innovations: Iterable[float], policy: Policy | None = None
     ) -> Path:
-        """Advance using one supplied innovation per remaining bin.
+        """Advance using one draw per entry of innovation_minutes.
+
+        The first draws sample any gaps jointly with the future. Neither
+        the policy nor the observations receive the hidden values.
 
         For a stochastic path supply independent standard normal draws.
         The optional policy returns a full revised plan, or None. Changes
@@ -340,16 +426,21 @@ class MealWorld:
         """
         z = tuple(innovations)
         n = len(self.observed)
-        if len(z) != core.STEPS - n or not all(_number(v) for v in z):
-            raise ValueError("Need one finite innovation per remaining bin")
+        remaining = self.innovation_minutes
+        if len(z) != len(remaining) or not all(_number(v) for v in z):
+            raise ValueError("Need one finite innovation per missing and future bin")
         world = self
         mu, lower = world._conditional()
         generated = ()
         changed = ()
-        for j, t in enumerate(TIMES[n:]):
+        inferred = ()
+        for j, t in enumerate(remaining):
             value = mu[j] + lower[j, : j + 1] @ z[: j + 1]
             if not isfinite(value):
                 raise ValueError("Nonfinite simulation")
+            if t <= n * 5:
+                inferred += ((t, float(value)),)
+                continue
             generated += (float(value),)
             if policy is None or t == 60:
                 continue
@@ -363,4 +454,4 @@ class MealWorld:
                     world = replace(world, plan=next_plan)
                     changed += (t,)
                     mu, lower = world._conditional()
-        return Path(self.observed, generated, world.plan, changed)
+        return Path(self.observed, generated, world.plan, changed, inferred)
