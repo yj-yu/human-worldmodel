@@ -17,9 +17,9 @@
   }
   // A separate monotonic stopwatch. The preview, the apartment clock and
   // the saved journal never receive the (possibly slowed) elapsed time.
-  function cursor() {
+  function cursor(initial = 1) {
     let phase = null,
-      rate = 1,
+      rate = initial,
       last = null,
       playing = false;
     function hold() {
@@ -79,9 +79,11 @@
        <span id="hm-cycle-time"></span>
        ${btn('section-return', t('원래 순간으로', 'Return to current pose'), icon('reset', 15))}
       </div>
+      <div id="hm-cycle-power" hidden><span></span><span></span></div>
       <div id="hm-cycle-graph">
        <svg viewBox="0 0 280 44" preserveAspectRatio="none" aria-hidden="true">
         <path id="hm-cycle-lungs"></path><path id="hm-cycle-heart"></path>
+        <circle r="3.3"></circle><circle r="3.3"></circle>
        </svg>
        <input id="hm-cycle-track" type="range" min="0" max="1000" step="1" value="0" aria-label="${key}">
       </div>
@@ -120,7 +122,9 @@
       air = read.firstElementChild,
       pulse = read.lastElementChild;
     const time = $('cycle-time');
-    const clock = cursor();
+    const breathClock = cursor(),
+      turnClock = cursor(0.25);
+    let clock = breathClock;
     let clip = null,
       src = null,
       key = '',
@@ -133,6 +137,7 @@
       box.hidden = open.hidden = true;
       menu = key = lastHint = '';
       delete panel.dataset.cycle;
+      delete panel.dataset.trace;
       box.dataset.playing = 'false';
       delete box.dataset.phase;
     }
@@ -147,13 +152,19 @@
         ? t('일시 정지', 'Pause')
         : held && clock.phase < 1
           ? t('이어서', 'Resume')
-          : t('한 호흡', 'One breath');
+          : clock === turnClock
+            ? t('한 바퀴', 'One turn')
+            : t('한 호흡', 'One breath');
       play.innerHTML = icon(clock.playing ? 'pause' : 'play', 14) + next;
       const title = clock.playing
         ? t('재생 일시 정지', 'Pause playback')
         : held && clock.phase < 1
-          ? t('한 호흡 이어서 재생', 'Resume breath')
-          : t('한 호흡 재생', 'Play one breath');
+          ? clock === turnClock
+            ? t('페달 이어서 재생', 'Resume turn')
+            : t('한 호흡 이어서 재생', 'Resume breath')
+          : clock === turnClock
+            ? t('페달 한 바퀴 재생', 'Play one revolution')
+            : t('한 호흡 재생', 'Play one breath');
       play.title = title;
       play.setAttribute('aria-label', title);
       slow.textContent = clock.rate === 1 ? '1×' : '¼×';
@@ -189,29 +200,97 @@
       'input',
       () => {
         if (clip) {
-          clock.seek(range.valueAsNumber / 1000);
+          clock.seek(range.valueAsNumber / Number(range.max));
           interactive();
         }
       },
       { signal },
     );
-    function frame(data, at, elapsed, motion, beats, locked) {
+    function setup(pedal) {
+      const label = pedal
+        ? t('왼쪽 페달 한 바퀴 동안의 무릎 굽힘', 'Knee flexion over one left pedal revolution')
+        : t('한 호흡 동안의 심장과 폐', 'Heart and lungs over one breath');
+      box.setAttribute('aria-label', label);
+      range.setAttribute('aria-label', label);
+      range.max = pedal ? 360 : 1000;
+      const title = pedal
+        ? t('페달 한 바퀴 재생', 'Play one revolution')
+        : t('한 호흡 재생', 'Play one breath');
+      open.title = title;
+      open.setAttribute('aria-label', title);
+      open.innerHTML =
+        icon(pedal ? 'play' : 'pulse', 14) + (pedal ? t('한 바퀴', 'Turn') : t('한 호흡', 'Breath'));
+      panel.dataset.trace = pedal ? 'pedal' : 'breath';
+      const power = $('cycle-power');
+      power.hidden = !pedal;
+      if (pedal) {
+        function metric(node, label, value) {
+          const number = document.createElement('b');
+          number.textContent = value;
+          node.replaceChildren(label + ' ', number);
+        }
+        const cadence = clip.rpm + ' rpm' + (clip.assumed ? t(' 가정', ' assumed') : '');
+        const duration = clip.seconds.toFixed(2) + ' s';
+        power.firstElementChild.textContent = cadence + ' · ' + duration;
+        power.lastElementChild.textContent = clip.watts + ' W';
+        metric(air, t('한 바퀴의 일', 'Work per turn'), Number(clip.work.toFixed(1)) + ' J');
+        metric(pulse, t('평균 크랭크 토크', 'Mean crank torque'), clip.torque.toFixed(1) + ' N·m');
+      }
+    }
+    function turn(motion, beats) {
+      const manual = clock.advance(performance.now(), clip.seconds);
+      const f = manual ?? clip.phase;
+      align();
+      const hint = f.toFixed(5);
+      if (hint !== lastHint) {
+        lastHint = hint;
+        box.dataset.phase = hint;
+        const degrees = Math.round(f * 360);
+        const elapsed = (f * clip.seconds).toFixed(2) + ' s';
+        time.textContent = degrees + '° · ' + elapsed;
+        range.value = String(degrees);
+        graph.style.setProperty('--at', f * 100 + '%');
+        const values = clip.angles(f);
+        for (const [i, node] of graph.querySelectorAll('circle').entries()) {
+          node.setAttribute('cx', String(280 * f));
+          node.setAttribute('cy', String(S.HomePedal.plotY(values[i])));
+        }
+        range.setAttribute(
+          'aria-valuetext',
+          [
+            t('왼쪽 페달', 'Left pedal') + ' ' + degrees + '°',
+            t('왼쪽 무릎', 'Left knee') + ' ' + values[0].toFixed(1) + '°',
+            t('오른쪽 무릎', 'Right knee') + ' ' + values[1].toFixed(1) + '°',
+            elapsed,
+          ].join(' · '),
+        );
+      }
+      if (manual === null) return null;
+      if (clock.playing) redraw();
+      return { motion: { ...motion, playing: clock.playing }, beats, pedalTurn: f };
+    }
+    function frame(data, at, elapsed, motion, beats, locked, action) {
       if (!locked) {
         stop();
         return null;
       }
-      const id = [at, elapsed, beats, motion.phase].join('/');
+      const id = action
+        ? [at, elapsed, action.phase, action.rpm, action.watts, 'pedal'].join('/')
+        : [at, elapsed, beats, motion.phase].join('/');
       if (src !== data || id !== key) {
         clock.clear();
+        clock = action ? turnClock : breathClock;
         src = data;
         key = id;
         box.hidden = open.hidden = false;
-        clip = segment(motion, beats, data.hr[at]);
-        const [lungs, heart] = traces(clip);
+        clip = action ? S.HomePedal.cycle(action) : segment(motion, beats, data.hr[at]);
+        setup(!!action);
+        const [lungs, heart] = action ? S.HomePedal.traces(clip) : traces(clip);
         $('cycle-lungs').setAttribute('d', lungs);
         $('cycle-heart').setAttribute('d', heart);
         lastHint = menu = '';
       }
+      if (action) return turn(motion, beats);
       const { seconds, inspiratory } = clip.cycle;
       const manual = clock.advance(performance.now(), seconds);
       const f = manual ?? motion.phase;

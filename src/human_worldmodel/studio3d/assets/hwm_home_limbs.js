@@ -87,13 +87,14 @@
     }
     const bends = [];
     for (const i of [0, 1, 4, 5]) bends.push(angle(links[i].v, links[i + 2].v));
-    // The patella follows the anterior bisector of the flexed knee.
+    // Follow the flexion bisector. Keep the patella close to the joint
+    // as the femur turns away from the reference standing position.
     for (const i of [4, 5]) {
       const k = reference(i)[1];
       const straight = add(unit(sub(k, reference(i)[0])), unit(sub(reference(i + 2)[1], k)));
       const bisect = add(unit(links[i].v), unit(links[i + 2].v));
       const dst = frame(bisect, right, atlasDown);
-      const centre = add(links[i].b, scale(dst[2], 0.012 * Math.sin((bends[i - 2] * Math.PI) / 360)));
+      const centre = add(links[i].b, scale(dst[2], -0.013 * Math.sin((bends[i - 2] * Math.PI) / 360)));
       matrices.set(
         align(frame(straight, atlasRight, atlasDown), dst, [0.96, 1, 0.96], k, centre),
         16 * (i + 4),
@@ -159,6 +160,13 @@
       return [side, 10, w];
     }
     if (layer === 14) return [side, side + 2, 1 - smooth(1.078, 1.17, y)];
+    // Wrap the distal quadriceps around the kneecap. A direct femur
+    // to tibia blend takes a shortcut behind it at deep flexion.
+    if (p.group === 'quadriceps') {
+      const knee = S.GaitRig.lengths.knee[1];
+      if (y >= knee) return [side + 8, side + 4, smooth(knee + 0.018, knee + 0.125, y)];
+      return [side + 6, side + 8, smooth(knee - 0.064, knee - 0.012, y)];
+    }
     return [side + 4, side + 6, 1 - smooth(0.389, 0.511, y)];
   }
   const pools = new Map();
@@ -293,6 +301,7 @@
   }
   S.HomeLimbs = Object.freeze({
     reference,
+    angle,
     solve,
     classify,
     binding,

@@ -9347,6 +9347,52 @@ def test_webgl_home_overlay_picks_in_place_without_advancing_or_loading_atlas(
     page.wait_for_selector("#hm-organs", state="hidden")
     assert player()[:3] == paused[:3]
     assert player()[3:5] == ["10", "0"]
+    press("stop")
+    page.wait_for_selector(
+        '#hm-root[data-stage=idle][data-minute="0"][data-actions="0"]'
+    )
+
+    # At a fixed effort and minute, a full crank turn starts and ends
+    # on the same pose and the opposite knee follows half a turn later.
+    page.set_viewport_size({"width": 920, "height": 780})
+    page.fill("#hm-input", "실내 자전거 180W 80rpm으로 10분 타기")
+    page.press("#hm-input", "Enter")
+    page.check("#hm-manual")
+    press("run")
+    page.wait_for_selector("#hm-root[data-stage=action][data-paused=true]")
+    press("section")
+    press("section-7")
+    page.locator("#hm-seek").evaluate("""e=>{
+    e.value=295;e.dispatchEvent(new Event('input',{bubbles:true}))}""")
+    page.wait_for_selector('#hm-section[data-trace=pedal][data-at="4"]')
+    assert page.locator("#hm-cycle-read b").all_text_contents() == ["135 J", "21.5 N·m"]
+    assert "0.75 s" in page.inner_text("#hm-cycle-power")
+    original = cycle.get_attribute("data-phase")
+    riding = player()
+
+    def knees():
+        return page.locator("#hm-section-nums [data-joint] b").all_text_contents()
+
+    angles = knees()
+    page.press("#hm-cycle-track", "Home")
+    page.wait_for_selector('#hm-cycle[data-phase="0.00000"]')
+    upper = knees()
+    assert float(upper[0]) > float(upper[1])
+    page.locator("#hm-cycle-track").evaluate("""e=>{
+    e.value=180;e.dispatchEvent(new Event('input',{bubbles:true}))}""")
+    page.wait_for_selector('#hm-cycle[data-phase="0.50000"]')
+    assert knees() == upper[::-1]
+    page.press("#hm-cycle-track", "End")
+    page.wait_for_selector('#hm-cycle[data-phase="1.00000"]')
+    assert knees() == upper
+    press("section-return")
+    page.wait_for_selector(f"#hm-cycle[data-phase='{original}']")
+    assert knees() == angles
+    assert player() == riding and page.input_value("#hm-seek") == "295"
+    press("section-1")
+    page.wait_for_selector("#hm-section[data-trace=breath]")
+    assert page.get_attribute("#hm-cycle-track", "max") == "1000"
+    assert page.is_hidden("#hm-cycle-power")
     assert page.locator("#hm-surface").evaluate(
         "e=>e.getContext('webgl2').getError()===0"
     )

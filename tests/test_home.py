@@ -20,6 +20,7 @@ def run(script):
     const assert=require("node:assert/strict");
     for(const module of ["food_data","foods","dynamics","session","home_map","home_sun","home_day","home_air",
                          "walkway_motion","home_footsteps","home_gait","home_sneaker",
+                         "pedal_data","pedal_model","home_pedal",
                          "chair_motion","home_chair","home_chair_lens","home_visibility"])
       require("./hwm_"+module+".js");
     const {HomeMap:M,HomeDay:H,Foods:F,Dynamics:D}=HWMStudio;

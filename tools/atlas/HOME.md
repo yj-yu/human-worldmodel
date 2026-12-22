@@ -145,6 +145,16 @@ In the apartment choose **Overlay → Bones**, **Arms** or **Legs**. Four immuta
 - The displayed angle is `atan2(length(cross(u,v)), dot(u,v))` in degrees for successive proximal-to-distal vectors. This is unsigned 3D flexion between segments. It cannot resolve hyperextension, infer muscle force, diagnose a condition or measure the viewer's movement. Supine sleep has no limb rig and exposes only the trunk.
 - The geometry tests verify anatomical laterality, index ranges, shared joint endpoints, shoulder and hip alignment, the law of cosines and camera framing. The browser test picks the left femur and rectus femoris on the initial pose and checks that changing sides, isolating a muscle and returning preserves time and position.
 
+### Pedal through a held minute
+
+While paused on the bike, select **Legs** or **Bones** with **Limbs** enabled. Drag the shared graph, use the arrow keys in one-degree steps or play one turn at quarter speed. A marker at 0° places the left pedal at the top. The ordinary clip starts a quarter turn later and uses the prescribed cadence over its 2.8 seconds. The visual cadence defaults to 70 rpm when the event omits cadence. The physiological calculation keeps the original event.
+
+`hwm_home_pedal.js` uses foot pitch from the [Monark fit](../evidence/PEDAL.md). The crank radius is 166 mm in this room. The shoe's sole 106 mm in front of the ankle touches the tilted upper face of a 28 mm platform. The two-sphere solution from `HomeGait` uses the same 441 and 433 mm segments as walking. The distal quadriceps blend through the patella before reaching the tibia. The reference linkage has different dimensions and its reported errors cannot be attributed to the apartment avatar.
+
+Both curves use 0–135° flexion. The numbers are read from the world-space joint centres. The chart samples the shared leg solver every 2°. One crank revolution at constant power P and cadence n lasts 60/n seconds, transfers 60P/n joules and has mean crank torque 60P/(2πn) N·m. These quantities do not measure joint moments, muscle forces or metabolic energy expenditure. The right foot is mirrored with a half-turn shift.
+
+`node tests/home_section.cjs` checks sole contact, segment lengths and phase symmetry across 361 angles, probes the posed meshes every 30° and verifies work, torque and cadence. The staged offline browser test moves the cursor through a full turn and back, checks the preview clock and position, then switches to the breathing trace.
+
 ### Check the motion cache
 
 On software WebGL a small colour and depth target retains fixed anatomy while the camera and pose remain unchanged. All three passes use the same order at equal depths. Render static geometry first, then the heart and lungs, including when returning a pick ID. A new pose, view, cut, structure, bladder volume or digestive state invalidates the target. It is bypassed on taps, on the settled high resolution frame and on hardware WebGL.

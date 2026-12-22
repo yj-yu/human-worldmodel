@@ -270,7 +270,7 @@
         state.mode = Number(k.at(-1));
         if (covered && state.mode >= 6) state.mode = 5;
         state.side = 0;
-        if (state.mode > 2) cycle.stop();
+        if ([3, 4, 6].includes(state.mode)) cycle.stop();
         populate();
         choose(0);
         state.zoom = 1;
@@ -331,7 +331,8 @@
       const total = mass.consumed[at];
       const transit = total > 0 ? [mass.stomach[at] / total, mass.intestine[at] / total] : [0, 0];
       const linked = S.HomeLimbs.active(live());
-      const id = [mode, at, linked, covered].join('/');
+      const pedal = panel.dataset.trace === 'pedal';
+      const id = [mode, at, linked, covered, pedal].join('/');
       if (previous !== id) {
         $('section-time').textContent = S.WorldView.clock(shown.start + at);
         if (linked) {
@@ -358,14 +359,19 @@
                 '모양의 표시 범위를 넘었습니다. 수치를 확인하세요.',
                 'Volume outside the shape range. Use the numeric value.',
               )
-            : linked
+            : pedal
               ? t(
-                  '인물 자세에서 계산한 굽힘 각도입니다. 곧게 펴면 0°입니다.',
-                  'Flexion in the avatar pose. A straight joint reads 0°.',
+                  '왼쪽 페달이 맨 위일 때 0°입니다. 두 선은 양쪽 무릎의 굽힘입니다. 토크는 크랭크의 평균값입니다.',
+                  'Left pedal at the top is 0°. Lines show knee flexion. Torque is the crank average.',
                 )
-              : covered && mode === 5
-                ? t('이불 아래 팔과 다리 자세는 생략합니다.', 'Limb poses under the covers are omitted.')
-                : t(...notes[mode])) +
+              : linked
+                ? t(
+                    '인물 자세에서 계산한 굽힘 각도입니다. 곧게 펴면 0°입니다.',
+                    'Flexion in the avatar pose. A straight joint reads 0°.',
+                  )
+                : covered && mode === 5
+                  ? t('이불 아래 팔과 다리 자세는 생략합니다.', 'Limb poses under the covers are omitted.')
+                  : t(...notes[mode])) +
           ' ' +
           t('가상 인체 · 설명용 모형', 'Simulation · illustrative');
         panel.dataset.at = String(at);
@@ -383,8 +389,18 @@
         frame: frame(w, h),
       };
     }
-    function inspect(shown, elapsed, motion, beats, locked) {
-      return cycle.frame(shown.run.data, shown.at, elapsed, motion, beats, locked && state.mode <= 2);
+    function inspect(shown, elapsed, motion, beats, locked, action) {
+      const riding =
+        action?.kind === 'ergometer' && (state.mode === 7 || (state.mode === 5 && state.extended));
+      return cycle.frame(
+        shown.run.data,
+        shown.at,
+        elapsed,
+        motion,
+        beats,
+        locked && (state.mode <= 2 || riding),
+        riding ? action : null,
+      );
     }
     return {
       snapshot,

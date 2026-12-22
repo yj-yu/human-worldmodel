@@ -2,7 +2,7 @@
 // Local gaze, interaction clearances and the framing of the apartment camera.
 const assert = require('node:assert/strict');
 for (const mod of `math food_data foods dynamics session home_day home_map home_mesh home_room
-walkway_motion home_footsteps home_gait home_sneaker chair_motion home_chair
+walkway_motion home_footsteps home_gait home_sneaker pedal_data pedal_model home_pedal chair_motion home_chair
 home_cup home_serving home_kitchen home_tray home_avatar home_reach home_wash home_dishes home_actor
 home_breath home_player home_follow home_render home_section`.split(/\s+/))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');

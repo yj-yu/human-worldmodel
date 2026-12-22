@@ -19,6 +19,7 @@ MODULES = [
     "tray",
     "footsteps",
     "gait",
+    "pedal",
     "chair",
     "sneaker",
     "avatar",
@@ -61,6 +62,8 @@ def room_page(browser, width, height):
         "dynamics",
         "session",
         "walkway_motion",
+        "pedal_data",
+        "pedal_model",
         "chair_motion",
     ] + ["home_" + i for i in MODULES]:
         page.add_script_tag(path=ASSETS / ("hwm_" + n + ".js"))

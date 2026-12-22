@@ -28,19 +28,52 @@
   // The foot and crank share a contact point. Cadence drives the short
   // animation in real seconds, not the accelerated simulation clock.
   function pedal(action, side) {
-    const q = action?.kind === 'ergometer' ? ((action.rpm ?? 70) * action.phase * 2.8 * pi) / 30 : 0;
-    return [0.421 + 0.136 * side, 0.376 + 0.166 * side * Math.sin(q), 3.033 + 0.166 * side * Math.cos(q)];
+    return S.HomePedal.position(action, side);
   }
   function crank(action) {
-    const m = S.HomeMesh.create();
+    const m = S.HomeMesh.create(),
+      P = S.HomePedal;
+    const [cx, cy, cz] = P.axle;
+    const dark = 0x383639,
+      steel = 0x9c9a98;
     m.part(4, () => {
+      m.rod([cx - 0.092, cy, cz], [cx + 0.092, cy, cz], 0.051, dark, T.metal, 24);
       for (const side of [-1, 1]) {
-        const [x, y, z] = pedal(action, side);
-        const dx = 0.421 + 0.081 * side;
-        m.rod([dx, 0.376, 3.033], [dx, y, z], 0.021, 0x988873, T.metal, 12);
-        m.box(x, y, z, 0.137, 0.049, 0.091, 0x363332, T.metal, 0.016);
+        const {
+          centre: [x, y, z],
+          pitch,
+        } = P.platform(action, side);
+        const sx = cx + 0.074 * side,
+          out = cx + 0.09 * side;
+        m.rod([sx, cy, cz], [sx, y, z], 0.019, steel, T.metal, 12, 0.013);
+        m.rod([sx, cy, cz], [out, cy, cz], 0.032, 0x666669, T.metal, 18);
+        m.rod([out, cy, cz], [out + 0.006 * side, cy, cz], 0.013, steel, T.metal, 6);
+        m.rod([cx + 0.06 * side, y, z], [x, y, z], 0.011, 0x68676b, T.metal, 12);
+        m.group(
+          x,
+          y,
+          z,
+          0,
+          () => {
+            const h = P.halfThickness;
+            m.box(0.014 * side, 0, 0, 0.119, h * 2, 0.089, dark, T.metal, 0.007);
+            for (const sign of [-1, 1]) {
+              m.box(0.014 * side, 0, 0.0445 * sign, 0.076, 0.012, 0.0037, 0xe99736, T.metal, 0.0018);
+              m.rod(
+                [0.071 * side, 0, 0.031 * sign],
+                [0.076 * side, 0, 0.031 * sign],
+                0.005,
+                steel,
+                T.metal,
+                8,
+              );
+            }
+            m.rod([0.066 * side, 0, 0], [0.077 * side, 0, 0], 0.009, steel, T.metal, 12);
+          },
+          0,
+          pitch,
+        );
       }
-      m.rod([0.318, 0.376, 3.033], [0.524, 0.376, 3.033], 0.052, 0x423d3b, T.metal);
     });
     return m.patches;
   }
@@ -73,7 +106,7 @@
         : table
           ? seat('table').p
           : bike
-            ? [0.421, 3.208]
+            ? S.HomePedal.centre
             : chair
               ? chair.center
               : bed
@@ -99,13 +132,10 @@
       : walking
         ? S.HomeGait.frame(phase, { guide, p, heading })
         : S.HomeGait.stand(pivot, { p, heading });
-    const legs = gait
-      ? gait.feet.map((f) => f.ankle)
+    const feet = bike ? S.HomePedal.pose(action) : gait?.feet;
+    const legs = feet
+      ? feet.map((f) => f.ankle)
       : [-1, 1].map((side) => {
-          if (bike) {
-            const point = pedal(action, side);
-            return [point[0] - center[0], point[1] + 0.121, point[2] - center[1] + 0.034];
-          }
           if (bed) return [0.09 * side, 0.19, -0.441];
           const ankle = desk || table ? [0.09 * side, 0.097, -0.441] : foot(phase, side, false);
           ankle[1] += S.HomeGait.floorLevel(
@@ -121,20 +151,20 @@
       const [dx, dz, h] = gait ? gait.feet[i].anchor : [x, z - 0.043, y - 0.097];
       return [center[0] + dx * c - dz * s, center[1] + dx * s + dz * c, h];
     });
-    return { center, angle, legs, contact, gait, chair };
+    return { center, angle, legs, contact, gait, chair, feet };
   }
   // Four samples under each sole. Use the posed heel, arch, ball and
   // toe for contact shading while the sound system keeps the stationary
   // footprint. Transform from the shoe to the apartment floor.
   const flat = S.HomeGait.shoe();
-  function soles({ center, angle, legs, gait }) {
+  function soles({ center, angle, legs, feet }) {
     const c = Math.cos(angle),
       s = Math.sin(angle);
     const samples = new Float32Array(24);
     if (!legs.length) return samples.fill(10);
     let offset = 0;
     for (const [i, [x, y, z]] of legs.entries()) {
-      const f = gait?.feet[i];
+      const f = feet?.[i];
       const boot = f?.boot || flat;
       const turn = f?.toeOut ?? (i ? -0.055 : 0.055);
       const a = Math.cos(turn),
@@ -191,7 +221,17 @@
     const sits = table || bed || action?.id === 'desk' || action?.id === 'sofa';
     if (!wash && action?.kind === 'wash') wash = S.HomeWash.pose(action.phase);
     if (!wash && action?.kind === 'dishes') wash = S.HomeDishes.pose(action.phase);
-    const hips = gait ? gait.y : cycling ? 1.135 : sits ? (bed ? 0.784 : table ? 0.617 : 0.596) : 0.932;
+    const hips = gait
+      ? gait.y
+      : cycling
+        ? S.HomePedal.height
+        : sits
+          ? bed
+            ? 0.784
+            : table
+              ? 0.617
+              : 0.596
+          : 0.932;
     const core = pull ? { ...gait.root, lean: pull.lean, bend: pull.bend } : gait?.root;
     const lean = core
       ? core.lean
@@ -462,6 +502,7 @@
         center: [x, z],
         angle,
         legs,
+        feet,
         gait,
         chair,
       } = floorPose({ p, heading, phase, walking, action, guide, pivot });
@@ -523,16 +564,17 @@
         for (const side of [-1, 1]) {
           const slot = side > 0 ? 1 : 0;
           const step = gait?.feet[slot];
+          const leg = feet?.[slot];
           const swing = step ? Math.min(1, Math.max(-1, (0.449 - step.elbow) / 0.493)) : 0;
           const dx = 0.088 * side,
-            hip = step?.hip || [dx, hips, 0],
+            hip = leg?.hip || [dx, hips, 0],
             ankle = legs[slot];
-          // The crank, chair and standing poses have their own foot targets.
+          // A seated pose away from the bike and sofa has fixed knees.
           const y = ankle[1] - hips,
             zz = ankle[2],
             d = Math.hypot(y, zz);
-          const h = cycling ? Math.sqrt(Math.max(0.001, 0.446 ** 2 - d * d * 0.25)) : 0.045;
-          const knee = step?.knee || [dx, hips + y / 2 - (h * zz) / d, zz / 2 + (h * y) / d];
+          const h = 0.045;
+          const knee = leg?.knee || [dx, hips + y / 2 - (h * zz) / d, zz / 2 + (h * y) / d];
           if (sits && !chair) {
             knee[1] = hips - 0.035;
             knee[2] = -0.397;
@@ -553,9 +595,7 @@
           cuff(knee, ankle, 0.895, 0.952, 0.056, 0.054, 0x475473);
           rod(along(knee, ankle, 0.935), ankle, 0.043, 0xc1b7a4, T.linen, 14, 0.041);
           limb(waist, side, true);
-          group(...ankle, step?.toeOut ?? -0.055 * side, () =>
-            S.HomeSneaker.draw(m, side, step?.boot, coarse),
-          );
+          group(...ankle, leg?.toeOut ?? -0.055 * side, () => S.HomeSneaker.draw(m, side, leg?.boot, coarse));
           if (wash) continue;
           const shoulder = axes
             ? S.HomeMesh.add(torso, S.HomeMesh.apply([0.168 * side, 0.45, 0], axes))

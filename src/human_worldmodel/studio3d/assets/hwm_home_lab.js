@@ -486,6 +486,7 @@
         foods: (action?.offer?.items ?? action?.items)?.map((e) => e.id),
         plate: S.HomeServing.plan(action, prior),
         rpm: action?.rpm,
+        watts: kind === 'ergometer' ? action.amount : undefined,
         water: kind === 'water' ? S.Dynamics.offered(action).amount : undefined,
         minutes: kind === 'water' ? (action.offer?.duration ?? dt) : dt,
         kept: dt,

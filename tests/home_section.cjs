@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 for (const mod of `math atlas_data atlas_details skin_model world_data atlas_renderer body
  food_data foods dynamics session meal_model pathway urinary_data urinary gastric pathway_mesh
  lv_data lv breath_data lung_model home_breath home_cycle home_inside home_map home_mesh home_room home_day home_sun home_air
- walkway_motion home_footsteps home_gait home_sneaker chair_motion home_chair home_cup home_serving home_kitchen
+ walkway_motion home_footsteps home_gait home_sneaker pedal_data pedal_model home_pedal chair_motion home_chair home_cup home_serving home_kitchen
  home_pantry home_tray home_avatar home_reach home_wash home_dishes home_actor home_player
  home_follow home_render home_section home_section_view gait_rig home_limbs`.split(/\s+/))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
@@ -191,6 +191,73 @@ function checkPose(scene, patches, occlusion, matrix) {
     }
   }
 }
+// One virtual turn samples the exact articulated legs and crank, without
+// spending a minute of exercise or changing an existing preview action.
+const { HomePedal: pedal, HomeGait: gait, PedalModel: lab } = globalThis.HWMStudio;
+const ride = Object.freeze({ id: 'bike', kind: 'ergometer', watts: 180, rpm: 80, phase: 0.49 });
+const turn = pedal.cycle(ride);
+near(turn.seconds, 0.75);
+near(turn.work, 135);
+near(turn.torque * 2 * Math.PI, turn.work);
+assert.equal(turn.assumed, false);
+assert.equal(pedal.cycle({ ...ride, rpm: undefined }).assumed, true);
+assert.equal(turn.phase, pedal.turn(ride));
+for (const rpm of [50, 70, 80, 110]) {
+  const clip = pedal.cycle({ ...ride, rpm });
+  near(clip.work / clip.seconds, ride.watts);
+  near(clip.torque * 2 * Math.PI, clip.work);
+  near(pedal.turn({ ...ride, rpm, phase: clip.seconds / pedal.seconds }), 0.25);
+  equal(clip.angles(clip.phase), turn.angles(clip.phase));
+}
+for (let k = 0; k <= 360; k++) {
+  const f = k / 360,
+    action = turn.at(f),
+    angles = turn.angles(f);
+  const pose = A.floorPose({ action });
+  equal(angles, turn.angles(f + 0.5).reverse());
+  for (const [i, foot] of pose.feet.entries()) {
+    const { side, hip, knee, ankle, boot } = foot;
+    near(Math.hypot(...M.sub(knee, hip)), gait.thigh);
+    near(Math.hypot(...M.sub(knee, ankle)), gait.shin);
+    const theta = (f + i * 0.5) * Math.PI * 2;
+    near(boot.pitch, lab.leg(-side, theta).beta);
+    const pivot = A.pedal(action, side);
+    near(Math.hypot(pivot[1] - pedal.axle[1], pivot[2] - pedal.axle[2]), pedal.radius);
+    const [dy, dz] = boot.below(pedal.cleat);
+    const ball = [ankle[0] + pose.center[0], ankle[1] + dy, ankle[2] + pose.center[1] + dz];
+    const contact = M.apply([0.014 * side, pedal.halfThickness, 0], M.basis(0, 0, boot.pitch));
+    equal(ball, M.add(pivot, contact));
+    assert(angles[i] > 0 && angles[i] < 135);
+  }
+  if (k % 30 === 0) {
+    const occlusion = new Float32Array(96),
+      section = {};
+    A.build({ ...P.initial(), action, plan: true, occlusion, section, coarse: k % 60 === 0 });
+    const joints = X.solve(occlusion, section.matrix, pose.angle);
+    for (const i of [0, 1]) near(angles[i], joints.bends[i + 2], 0.0001);
+    // At the top of the revolution linear skinning of the two long
+    // bones alone used to detach the tendon from the patella.
+    const verts = (id) => {
+      const entry = X.entries(X.classify(B.anatomy().byId[id]));
+      const [start, end] = entry.ranges.get(id);
+      const pts = [];
+      for (let j = start; j < end; j += 12) pts.push(X.vertex(joints, entry.mesh.vertices, j));
+      return pts;
+    };
+    const rectus = verts(1711);
+    assert(verts(1029).some((p) => rectus.some((q) => Math.hypot(...M.sub(p, q)) < 0.004)));
+  }
+}
+equal(turn.angles(0), turn.angles(1));
+const curves = pedal.traces(turn);
+assert.equal(curves.length, 2);
+for (const path of curves) {
+  assert(!/NaN|Infinity/.test(path));
+  const pts = path.slice(1).split(' ');
+  assert.equal(pts.length, 181);
+  assert.equal(pts[0].split(',')[1], pts[180].split(',')[1]);
+}
+
 const actions = [
   null,
   { id: 'sofa', kind: 'rest', facing: Math.PI / 2 },

@@ -613,8 +613,10 @@
           scene.motion,
           beats,
           !onMove() && !idle && !blocked(),
+          scene.action,
         );
         if (held) {
+          if (held.pedalTurn != null) scene.action.pedalTurn = held.pedalTurn;
           scene.motion = held.motion;
           beats = held.beats;
         }
@@ -896,7 +898,7 @@
                 : cfg.kind === 'asleep'
                   ? 4.6
                   : cfg.kind === 'ergometer'
-                    ? 2.8
+                    ? S.HomePedal.seconds
                     : cfg.kind === 'rest'
                       ? 2
                       : 2.8 * Math.min(4, cfg.foods?.length || 1);

@@ -52665,6 +52665,69 @@ html[lang='ko'] .inspect-actions button {
   }
 }
 
+/* The knee curves share the same units and scale. Keep side colours
+   consistent from each numeric reading to its point on the plot. */
+#hm-section[data-trace='pedal'] [data-joint='2'] :is(span, b) {
+  color: #8be9eb;
+}
+#hm-section[data-trace='pedal'] [data-joint='3'] :is(span, b) {
+  color: #ffaea1;
+}
+#hm-cycle-power {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 3px 0;
+  font-size: 11px;
+  color: #c3dce4;
+}
+#hm-cycle-power span + span {
+  font-weight: 650;
+  color: #ffdea5;
+}
+#hm-section:not([data-trace='pedal']) #hm-cycle-graph circle {
+  display: none;
+}
+#hm-cycle-graph circle {
+  stroke: #112731;
+  fill: #8be9eb;
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+}
+#hm-cycle-graph circle + circle {
+  fill: #ff968d;
+}
+#hm-section[data-trace='pedal'] #hm-cycle-graph::after {
+  border-width: 1px;
+  opacity: 0.67;
+}
+#hm-section[data-trace='pedal'] #hm-cycle-read {
+  gap: 0;
+  padding-top: 8px;
+}
+#hm-section[data-trace='pedal'] #hm-cycle-read span {
+  width: 50%;
+  text-align: center;
+  color: #bed2da;
+  white-space: normal;
+  font: 11px/1.25 system-ui, sans-serif;
+}
+#hm-section[data-trace='pedal'] #hm-cycle-read span + span {
+  border-left: 1px solid #ffffff24;
+}
+#hm-section[data-trace='pedal'] #hm-cycle-read b {
+  display: block;
+  font-size: 14px;
+  color: #f4fbff;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-height: 470px) and (min-width: 541px), (max-height: 720px) and (max-width: 640px) {
+  #hm-cycle-power {
+    display: none;
+  }
+}
+
 /* The apartment covers the entire viewport. Its dialog backdrop never
    shows the atlas and does not need a second blur of the whole frame. */
 #w-dialog.hm-dialog::backdrop {
