@@ -8370,3 +8370,135 @@ def test_offline_meal_training_replays_and_clears_private_weights(staged_page):
     assert fp("source").inner_text() == official
     fp("training-toggle").click()
     assert not fp("candidate").is_visible()
+
+
+def test_repeated_meals_private_fit_and_prompt_offline(staged_page):
+    from human_worldmodel.learning import repeat_training as rt
+
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base + "#world/repeats", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#rp-chart svg:visible")
+    page.context.set_offline(True)
+    requests = []
+    page.on(
+        "request",
+        lambda req: (
+            requests.append(req.url)
+            if req.url.startswith(("https:", "http:"))
+            else None
+        ),
+    )
+    initial = page.inner_text("#w-events")
+
+    def rp(key):
+        return page.locator("#rp-" + key)
+
+    def download(el):
+        with page.expect_download() as done:
+            el.click()
+        return Path(done.value.path()).read_text(encoding="utf-8")
+
+    def choose(kind, data):
+        rp(kind + "-file").set_input_files(
+            {
+                "name": "local." + kind,
+                "mimeType": "text/csv" if kind == "csv" else "application/json",
+                "buffer": data.encode(),
+            }
+        )
+        page.wait_for_function(
+            "document.querySelector('#rp-training').getAttribute('aria-busy')==='false'"
+        )
+
+    def forecast():
+        s = download(page.locator('[data-ic="csv"]'))
+        return list(csv.DictReader(io.StringIO(s)))
+
+    def enter(key, s):
+        page.fill("#" + key, s)
+        page.press("#" + key, "Enter")
+        page.wait_for_function(
+            "document.querySelector('#ic-root')?.getAttribute('aria-busy')==='false'"
+        )
+
+    assert "144" in rp("source").inner_text()
+    assert "9.22" in rp("scores").inner_text()
+    a = forecast()
+    assert [int(row["minute"]) for row in a] == list(rt.HORIZONS)
+    assert float(a[-1]["direct_change"]) == pytest.approx(-0.385, abs=0.001)
+    assert float(a[-1]["subtracted_change"]) == pytest.approx(0.766, abs=0.001)
+    rp("point-40").click()
+    assert page.input_value("#ic-timebar") == "40"
+    rp("swap").click()
+    b = forecast()
+    assert float(b[-1]["direct_change"]) == pytest.approx(
+        -float(a[-1]["direct_change"])
+    )
+    assert a[1]["day_1_change"] == b[1]["day_2_change"]
+    rp("reset").click()
+    rp("level").click()
+    assert rp("level").get_attribute("aria-pressed") == "true"
+    rp("in-5").fill("405")
+    assert rp("invalid").is_visible() and not rp("output").is_visible()
+    assert page.is_disabled('[data-ic="csv"]')
+    rp("in-5").fill("120")
+    assert rp("output").is_visible()
+    enter("ic-line", "혈당 100 초코파이 두 개 먹기")
+    assert rp("in-0").input_value() == rp("in-3").input_value() == "100"
+    assert rp("in-5").input_value() == "120"
+    rp("in-3").fill("96")
+    page.click('[data-ic="tab-past"]')
+    page.click('[data-ic="tab-repeats"]')
+    assert rp("in-3").input_value() == "96"
+    rp("compare").click()
+    rp("reset").click()
+    c = forecast()
+    assert "50 g" in rp("meal").inner_text()
+    assert float(c[-1]["day_1_change"]) != pytest.approx(float(a[-1]["day_1_change"]))
+    assert c[-1]["direct_change"] == a[-1]["direct_change"]
+    rp("open").click()
+    demo = download(rp("template"))
+    assert list(rt.read_csv(io.StringIO(demo))) == list(rt.sample())
+    report = json.loads(download(rp("save-report")))
+    assert (report["people"], report["pairs"], report["visits"]) == (12, 72, 144)
+    model = rt.RepeatModel.loads(download(rp("save-model")))
+    assert model.source == "synthetic"
+    choose("csv", demo.replace("synthetic,", "local,"))
+    assert json.loads(download(rp("save-report")))["source"] == "local"
+    assert forecast()[-1]["model_source"] == "local"
+    choose("json", '{"notes":"private"}')
+    assert "hwm.cgm-repeat.v1" in rp("note").inner_text()
+    choose("csv", "private,unusable")
+    assert "private" not in rp("note").inner_text()
+    page.evaluate("""()=>{document.querySelector('#rp-example').click()
+                        document.querySelector('#rp-cancel').click()}""")
+    assert forecast()[-1]["model_source"] == "local"
+    rp("clear").click()
+    assert not rp("chart").is_visible() and rp("invalid").is_visible()
+    learned, _ = rt.train(rt.sample())
+    choose("json", learned.dumps())
+    assert rp("chart").is_visible() and not rp("save-report").is_visible()
+    assert float(forecast()[-1]["direct_change"]) == pytest.approx(
+        float(a[-1]["direct_change"])
+    )
+    page.set_viewport_size({"width": 320, "height": 720})
+    assert page.locator("#ic-repeats").evaluate("e=>e.scrollWidth<=e.clientWidth+2")
+    rp("open").click()
+    enter("ic-line", "초코파이 한 상자 먹기")
+    assert rp("invalid").is_visible() and not rp("chart").is_visible()
+    enter("ic-line", "초코파이 두 개 먹고 30분 뒤 바나나 한 개")
+    assert rp("invalid").is_visible() and not rp("output").is_visible()
+    assert page.inner_text("#w-events") == initial
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#ic-root", state="hidden")
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    enter("w-prompt", "두 날 비교 혈당 103 초코파이 두 개")
+    page.wait_for_selector("#rp-chart svg:visible")
+    assert "50 g" in rp("meal").inner_text() and rp("in-3").input_value() == "103"
+    assert "144" in rp("source").inner_text()
+    assert not requests

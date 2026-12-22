@@ -2580,6 +2580,7 @@
       ['#world/local-fit', ['timeline-lab', { local: true }]],
       ['#world/intake', ['intake-lab']],
       ['#world/passage', ['intake-lab', { passage: true }]],
+      ['#world/repeats', ['intake-lab', { repeats: true }]],
       ['#world/intake-evidence', ['intake-lab', { evidence: true }]],
       ['#world/wrist', ['wrist-lab']],
       ['#world/wrist-forecast', ['wrist-forecast']],

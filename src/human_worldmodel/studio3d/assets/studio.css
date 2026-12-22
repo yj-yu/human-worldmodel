@@ -45088,3 +45088,312 @@ html[lang='ko'] .inspect-actions button {
     font-size: 14px;
   }
 }
+
+/* Two prefixes for the same meal. The body keeps the shared schedule. */
+#ic-root .rp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px;
+  color: var(--ic-pale);
+  font-size: 12px;
+}
+#ic-root #rp-heading {
+  font-size: 16px;
+  font-weight: 630;
+  color: var(--ic-ink);
+}
+#ic-root #rp-open {
+  color: #a7eddd;
+  gap: 9px;
+}
+#ic-root #rp-open strong {
+  font-weight: 600;
+  border-inline-start: 1px solid #3a5968;
+  padding-inline-start: 9px;
+}
+#ic-root #rp-open[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+#ic-root :is(#ic-repeats, #ic-repeats-tools) p {
+  margin-block: 7px;
+}
+#ic-root #rp-meal {
+  color: #d0e8f3;
+}
+#ic-root .rp-matrix {
+  background: linear-gradient(104deg, #102b37 0%, #102433 65%);
+  border: 1px solid var(--ic-border);
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: 1.05fr repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 5px 9px;
+  padding: 9px 13px 11px;
+}
+#ic-root .rp-matrix span {
+  color: #aac8d9;
+  font-size: 12px;
+  text-align: center;
+}
+#ic-root .rp-matrix span:first-child {
+  text-align: left;
+}
+#ic-root .rp-matrix b {
+  font-weight: 620;
+}
+#ic-root .rp-matrix b:last-of-type {
+  color: var(--ic-b);
+}
+#ic-root .rp-matrix b:first-of-type {
+  color: var(--ic-a);
+}
+#ic-root .rp-matrix input[type='number'] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  justify-self: center;
+  text-align: center;
+  font-size: 15px;
+  padding: 5px 3px;
+  appearance: textfield;
+}
+#ic-root .rp-matrix input::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+#ic-root .rp-matrix input:invalid {
+  border-color: #d69261;
+}
+#ic-root .rp-edit {
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+#ic-root .rp-edit span {
+  margin-inline-end: auto;
+}
+#ic-root .rp-edit button {
+  min-height: 32px;
+  background: none;
+  padding: 3px 9px;
+}
+#ic-root .rp-seg {
+  display: flex;
+  gap: 4px;
+}
+#ic-root .rp-modes {
+  margin-block: 10px 8px;
+}
+#ic-root #rp-chart {
+  background: #0b1d2a;
+  border-radius: 8px;
+  overflow: hidden;
+}
+#rp-chart svg {
+  display: block;
+}
+#rp-chart .rp-series-0 {
+  stroke: #74e7c8;
+  fill: #74e7c8;
+}
+#rp-chart .rp-series-1 {
+  stroke: #ffba80;
+  fill: #0b1d2a;
+}
+#ic-root #rp-readout {
+  justify-content: flex-start;
+  gap: 4px 15px;
+  margin-bottom: 7px;
+}
+#ic-root #rp-readout strong {
+  color: var(--ic-ink);
+  font-weight: 600;
+}
+#ic-root #rp-readout b {
+  font-size: 17px;
+  font-weight: 620;
+  margin-inline-start: 5px;
+  font-variant-numeric: tabular-nums;
+  vertical-align: baseline;
+}
+#ic-root #rp-readout span {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+#ic-root #rp-readout span::before {
+  content: '';
+  display: inline-block;
+  width: 13px;
+  border-top: 2px solid currentColor;
+  margin-right: 5px;
+  align-self: center;
+}
+#ic-root .rp-label-0 {
+  color: #79eed1;
+}
+#ic-root .rp-label-1 {
+  color: #ffc694;
+}
+#ic-root #rp-readout .rp-label-1::before {
+  border-top-style: dashed;
+}
+#ic-root .rp-points {
+  display: flex;
+  justify-content: space-between;
+  padding-inline: 30px 6px;
+  margin-top: 3px;
+}
+#ic-root .rp-points button {
+  width: 36px;
+  flex: none;
+  min-height: 32px;
+  padding: 0;
+  font-size: 12px;
+}
+#ic-root .rp-points button[aria-pressed='false'] {
+  background: none;
+  border-color: transparent;
+  color: #b9d2e3;
+}
+#ic-root :is(#rp-training, #rp-scores) {
+  border: 1px solid var(--ic-border);
+  background: #0e2130;
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-block: 9px;
+}
+#ic-root #rp-training p:first-child {
+  margin-top: 0;
+}
+#ic-root #rp-training p:last-child {
+  margin-bottom: 0;
+}
+#ic-root .rp-actions {
+  justify-content: flex-start;
+  margin-block: 8px;
+}
+#ic-root #rp-working {
+  margin-block: 9px;
+}
+#ic-root #rp-working progress {
+  flex: 1;
+  accent-color: var(--ic-a);
+  height: 12px;
+}
+#ic-root #rp-scores strong {
+  color: #eaf8ff;
+  font-size: 14px;
+  font-weight: 600;
+}
+#ic-root .rp-grid {
+  display: grid;
+  grid-template-columns: 1.22fr 1fr 1fr 1fr;
+  gap: 0 5px;
+  margin-block: 7px;
+  font-size: 12px;
+  align-items: center;
+  text-align: right;
+}
+#ic-root .rp-grid > :nth-child(4n + 1) {
+  text-align: left;
+}
+#ic-root .rp-grid > :nth-child(-n + 4) {
+  color: var(--ic-pale);
+  font-size: 11px;
+}
+#ic-root .rp-grid > :nth-child(n + 5) {
+  font-size: 14px;
+  font-weight: 550;
+  border-top: 1px solid var(--ic-border);
+  padding-block: 5px;
+}
+#ic-root .rp-grid > :nth-child(4n + 8) {
+  color: #92e7d1;
+}
+#ic-root #rp-verdict {
+  color: #deedf6;
+}
+#ic-root :is(#rp-training, #ic-repeats-tools) summary {
+  color: #a3dcfa;
+  font-size: 12px;
+}
+#ic-root #rp-note {
+  color: var(--ic-a);
+}
+#ic-root :is(#rp-invalid, #rp-outside, #rp-note.rp-caution) {
+  color: #ffca94;
+}
+@media (max-width: 825px) and (min-width: 731px) {
+  #hwm-world #ic-root nav button {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 600px) {
+  #ic-root #rp-heading {
+    font-size: 15px;
+  }
+  #ic-root .rp-matrix {
+    gap: 6px 4px;
+    padding: 8px;
+  }
+  #ic-root .rp-matrix input[type='number'] {
+    font-size: 16px;
+  }
+  #ic-root .rp-matrix span {
+    font-size: 11px;
+  }
+  #ic-root :is(#rp-training, #rp-scores) {
+    padding: 9px;
+  }
+  #ic-root .rp-row {
+    font-size: 11px;
+    gap: 5px;
+  }
+  #ic-root .rp-actions button {
+    flex: 1 1 45%;
+    padding: 5px;
+  }
+  #ic-root #rp-readout {
+    gap: 4px 9px;
+  }
+  #ic-root #rp-readout b {
+    font-size: 15px;
+  }
+  #ic-root .rp-seg button {
+    padding-inline: 7px;
+  }
+  #ic-root .rp-edit button {
+    padding-inline: 6px;
+  }
+  #ic-root .rp-points {
+    padding-inline: 30px 6px;
+  }
+  #ic-root #rp-open {
+    margin-left: auto;
+  }
+}
+@media (max-width: 420px) {
+  #ic-root #rp-open {
+    width: 100%;
+  }
+  #ic-root #rp-source {
+    margin-right: auto;
+  }
+  #ic-root #rp-readout b {
+    font-size: 14px;
+    margin-inline-start: 3px;
+  }
+  #ic-root #rp-readout span::before {
+    width: 8px;
+    margin-right: 3px;
+  }
+  #ic-root .rp-modes > span {
+    flex: 1;
+    text-align: end;
+  }
+  #ic-root .rp-grid > :nth-child(n + 5) {
+    font-size: 13px;
+  }
+}

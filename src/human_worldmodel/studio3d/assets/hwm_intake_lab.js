@@ -36,20 +36,28 @@
         render(false, false, landing);
       },
     });
+    const repeat = S.RepeatView.create(root, t, signal, {
+      save: actions.save,
+      seek: (m) => {
+        pause();
+        move(m);
+      },
+    });
+    const hint = $('line').placeholder;
     const applyLabel = btn('apply').innerHTML,
       baseLabel = root.querySelector('.ic-stamp span').innerHTML;
     const noteLabel = root.querySelector('.ic-footer p'),
       baseNote = noteLabel.textContent;
-    const cap = () => (page === 'passage' ? 60 : 120);
+    const cap = () => (page === 'passage' || page === 'repeats' ? 60 : 120);
     let displayedPlan = '';
-    let page = data.evidence ? 'study' : data.passage ? 'passage' : 'plan',
+    let page = data.evidence ? 'study' : data.repeats ? 'repeats' : data.passage ? 'passage' : 'plan',
       gone = false,
       s,
       v,
       p,
       plot,
       peak = 0,
-      time = 0;
+      time = data.repeats ? 60 : 0;
     let active = false,
       last = 0,
       animation = 0,
@@ -80,6 +88,7 @@
       stamp('offset', label);
       $('timebar').value = time;
       $('timebar').setAttribute('aria-valuetext', label + ' · ' + labelClock(time));
+      if (page === 'repeats') return repeat.move(time);
       if (passage.ready) {
         passage.move(time);
         return;
@@ -172,6 +181,11 @@
       animation = requestAnimationFrame(tick);
     }
     function refreshPlot() {
+      if (page === 'repeats') {
+        plot = null;
+        repeat.resize();
+        return;
+      }
       if (passage.ready) {
         plot = null;
         passage.resize();
@@ -181,7 +195,7 @@
     }
     function compare() {
       const updates = page === 'update' && !!v.correction;
-      p = page === 'passage' ? null : P.compare(v, updates);
+      p = page === 'passage' || page === 'repeats' ? null : P.compare(v, updates);
       $('compare').hidden = !p;
       $('against').hidden = updates;
       $('values').hidden = !p;
@@ -192,10 +206,10 @@
         : 'A · ' + t('입력 일정', 'Your plan');
       $('tag-b').textContent = 'B · ' + (updates ? t('첫 섭취만', 'First only') : V.modes(t)[s.mode]);
       const q = V.notice(l, s, v);
-      note('blocked', q.msg);
+      note('blocked', page === 'repeats' ? '' : q.msg);
       stamp('notes', q.notes);
       stamp('dose', t('총량 · ', 'Total · ') + amounts(updates ? S.IntakeModel.total(p.aa) : v.total));
-      btn('csv').disabled = !v.a;
+      if (page !== 'repeats') btn('csv').disabled = !v.a;
       if (p) {
         peak = P.peak(p);
         btn('peak').disabled = !peak;
@@ -282,8 +296,12 @@
       v = session.view();
       for (const k of Object.keys(V.tabs(t))) btn('tab-' + k).setAttribute('aria-pressed', k === page);
       root.dataset.page = page;
+      const paired = page === 'repeats';
       $('study').hidden = page !== 'study';
       $('work').hidden = page === 'study';
+      $('repeats').hidden = $('repeats-tools').hidden = !paired;
+      $('line').placeholder = paired ? t('혈당 100 초코파이 두 개 먹기', 'CGM 100 eat 50 g of carbs') : hint;
+      repeat.setup(v, paired, s);
       if (page === 'study') {
         ready = false;
         return;
@@ -294,7 +312,7 @@
       const showing = page === 'passage';
       $('timebar').max = cap();
       $('passage').hidden = $('passage-tools').hidden = !showing || !!v.warning;
-      $('assumptions').hidden = $('amounts').hidden = showing;
+      $('assumptions').hidden = $('amounts').hidden = showing || paired;
       passage.setup(s, v, showing);
       const branch = passage.current;
       btn('apply').innerHTML = branch
@@ -302,13 +320,20 @@
         : applyLabel;
       root.querySelector('.ic-stamp span').innerHTML = branch
         ? 'B &nbsp; / &nbsp; ' + t('중단 후 전신 모의', 'Stopped intake')
-        : baseLabel;
+        : paired
+          ? t('공통 일정 · 전신 모의', 'Shared plan · Body')
+          : baseLabel;
       noteLabel.textContent = branch
         ? t(
             'B의 중단된 음식 일정만 적용합니다. 센서 가정값과 경로는 저장하지 않습니다.',
             'Only the interrupted B schedule is applied. Sampled and entered readings stay in this dialog.',
           )
-        : baseNote;
+        : paired
+          ? t(
+              '일정만 전신에 적용합니다. CSV에는 두 날의 센서 예측이 들어갑니다.',
+              'Only the shared plan enters the body. CSV includes the two sensor forecasts.',
+            )
+          : baseNote;
       const identity = JSON.stringify([s.start, s.origin, v.issue, branch?.trial.after.events ?? v.events]);
       if (rebuild || identity !== displayedPlan) {
         stage.update(branch?.trial.after ?? session.body(), v.issue ? V.error(l, v.issue, actions.errorText) : '');
@@ -323,6 +348,7 @@
     }
     function replaceTab(next) {
       page = next;
+      if (next === 'repeats') time = 60;
       if (next === 'update' && v?.u != null) time = Math.min(120, v.u + 30);
       render(false, false);
       dialog.querySelector('.w-dialog-body').scrollTop = 0;
@@ -341,8 +367,11 @@
       working(true);
       try {
         if (!(await session.prompt(value)) || gone || request !== id) return;
-        page = I.request(value)?.passage || page === 'passage' ? 'passage' : 'plan';
-        time = Math.min(120, session.state().meals[0]?.at ?? 0);
+        const route = I.request(value);
+        if (route?.repeats) page = 'repeats';
+        else if (route?.passage) page = 'passage';
+        else if (page !== 'passage' && page !== 'repeats') page = 'plan';
+        time = page === 'repeats' ? 60 : Math.min(120, session.state().meals[0]?.at ?? 0);
         render();
       } catch (e) {
         if (id === request && !gone) warn(e.message);
@@ -398,6 +427,11 @@
       if (key.startsWith('layer-')) return stage.preset(key.slice(6));
       if (key === 'home') return stage.reset();
       if (key.startsWith('tab-')) return replaceTab(key.slice(4));
+      if (key === 'csv' && page === 'repeats') {
+        const output = repeat.csv();
+        if (output) actions.save(new Blob([output], { type: 'text/csv;charset=utf-8' }), 'repeat-forecasts.csv');
+        return;
+      }
       if (key === 'csv' && passage.ready)
         return actions.save(new Blob([passage.csv()], { type: 'text/csv;charset=utf-8' }), 'sensor-visits.csv');
       if (key === 'csv')
@@ -550,6 +584,7 @@
     ro.observe($('mesh'));
     ro.observe($('plot'));
     ro.observe($('passage'));
+    ro.observe($('repeats'));
     if (data.text) $('line').value = data.text;
     render();
     if (data.text) propose();

@@ -52,4 +52,12 @@ python tools/evidence/repeat_change.py "$HALL" "$CGMACROS" --check
 python -m pytest -q tests/test_repeat_training.py tests/test_repeat_change.py tests/test_prefix_devices.py
 ```
 
+The [interactive repeat trainer](https://yj-yu.github.io/human-worldmodel/#world/repeats) begins with 144 synthetic meals. For an optional local implementation check with Node.js, run the following command in the same environment.
+
+```sh
+python tools/evidence/repeat_parity.py "$HALL" "$CGMACROS"
+```
+
+It fits the Hall visits (127) and each of the two CGMacros channels (264 visits per channel) separately in Python and the demo's JavaScript module. This checks same-sensor training only. The cross-device evaluation above uses separate streams for scoring. Maximum absolute discrepancies across the three runs were below 6 × 10⁻¹⁴ for coefficients, 1.5 × 10⁻¹³ for held-out error summaries and 4 × 10⁻¹³ mg/dL for forecasts on a fixed synthetic input after exchanging models. This check tests numerical agreement. It says nothing about accuracy for a new person.
+
 Hall H, Perelman D, Breschi A et al. [Glucotypes reveal new patterns of glucose dysregulation](https://doi.org/10.1371/journal.pbio.2005143), PLOS Biology 2018, S5 Table and S6 Data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Gutierrez-Osuna R, Kerr D, Mortazavi B, Das A. [CGMacros 1.0.0](https://doi.org/10.13026/3z8q-x658), PhysioNet, used under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) for noncommercial methods research. We selected windows and computed new aggregate scores. Adaptations retain the applicable data terms. Neither dataset contributes participant records or fitted coefficients to the local repeat training example.

@@ -197,55 +197,18 @@ def test_parameters_and_cli(tmp_path, capsys, fitted):
 
 def test_both_trainers_agree_without_sharing_parameters(rows):
     import shutil
-    import subprocess
-    from pathlib import Path
+
+    from tools.evidence.repeat_parity import cross_check
 
     if shutil.which("node") is None:
         pytest.skip("Optional Node")
-    script = Path(__file__).resolve().parents[1] / "tools/evidence/repeat_parity.cjs"
-    studies = []
-    for data in [
-        rows,
-        [replace(row, source="local") for i, row in enumerate(rows) if i % 11],
-        [*rows, *[replace(v, start=v.start + 20 * 1440) for v in rows[:13]]],
-    ]:
-        fitted, report = r.train(data)
-        buf = io.StringIO()
-        r.write_csv(buf, data)
-        studies.append(
-            {
-                "csv": buf.getvalue(),
-                "model": json.loads(fitted.dumps()),
-                "report": json.loads(report.dumps()),
-                "input": [[67, 12, 10], [98, 113, 120], [110, 115, 123]],
-            }
-        )
-    output = json.loads(
-        subprocess.run(
-            ["node", script],
-            input=json.dumps(studies),
-            text=True,
-            timeout=25,
-            capture_output=True,
-            check=True,
-        ).stdout
+    errors = cross_check(
+        [
+            rows,
+            [replace(row, source="local") for i, row in enumerate(rows) if i % 11],
+            [*rows, *[replace(v, start=v.start + 20 * 1440) for v in rows[:13]]],
+        ]
     )
-    for study, actual in zip(studies, output, strict=True):
-        model = r.RepeatModel.loads(json.dumps(actual["model"]))
-        ref = study["model"]
-        for field in ("joint", "direct"):
-            np.testing.assert_allclose(
-                getattr(model, field), ref[field], atol=1e-10, rtol=0
-            )
-        grams, a, b = study["input"]
-        values = model.compare(r.MealState(grams, *a), r.MealState(grams, *b))
-        for key, series in actual["predictions"].items():
-            assert series == pytest.approx(getattr(values, key), abs=1e-9)
-        for k, q in study["report"].items():
-            if isinstance(q, dict):
-                for method, stats in q.items():
-                    assert actual["report"][k][method] == pytest.approx(
-                        stats, abs=1e-10
-                    )
-            else:
-                assert actual["report"][k] == q
+    assert len(errors) == 3
+    assert max(e["predictions"] for e in errors) < 1e-9
+    assert max(max(e["scores"], e["coefficients"]) for e in errors) < 1e-10
