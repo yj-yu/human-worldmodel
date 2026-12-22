@@ -9130,6 +9130,132 @@ def test_five_minute_window_releases_no_future_measurement_offline(staged_page):
     assert state == page.text_content("#w-events") and not requests
 
 
+def test_webgl_home_sofa_separates_motion_review_from_the_day(staged_page):
+    fallback, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page = fallback.context.browser.new_page(
+        reduced_motion="reduce", viewport={"width": 320, "height": 568}
+    )
+    if not page.evaluate("!!document.createElement('canvas').getContext('webgl2')"):
+        page.close()
+        pytest.skip("WebGL 2 is unavailable")
+    page.set_default_timeout(48000)
+    errors = []
+    page.on("pageerror", errors.append)
+    page.route(
+        "**/*", lambda r: r.continue_() if r.request.url.startswith(base) else r.abort()
+    )
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-lit=true]")
+    requests = []
+    page.on(
+        "request",
+        lambda r: requests.append(r.url) if r.url.startswith("http") else None,
+    )
+    page.context.set_offline(True)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def pose(key, value):
+        page.locator("#hm-" + key).evaluate(
+            "(e,n)=>{e.value=n;e.dispatchEvent(new Event('input',{bubbles:true}))}",
+            value,
+        )
+
+    def save():
+        with page.expect_download() as result:
+            press("checkpoint")
+        return result.value.path().read_bytes()
+
+    def verify(label):
+        page.wait_for_selector(
+            "#hm-root[data-chair=true][data-paused=true][data-closeup=true]"
+        )
+        assert page.locator("#hm-motion").is_hidden()
+        assert page.locator("#hm-chair-tools").is_visible()
+        assert page.locator("#hm-chair-phase").get_attribute("aria-valuetext")
+        assert page.locator(
+            "#hm-chair"
+        ).evaluate("""e=>Array.from(e.querySelectorAll('.hm-glass')).every(b=>{
+            const r=b.getBoundingClientRect();return b.scrollWidth<=b.clientWidth+1&&r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight})""")
+        assert (
+            page.locator('[data-hm="chair-' + label + '"]').get_attribute(
+                "aria-pressed"
+            )
+            == "true"
+        )
+
+    def clock():
+        return page.locator(
+            "#hm-root"
+        ).evaluate("""e=>[e.dataset.minute,e.dataset.shown,e.dataset.actions,
+            e.querySelector('#hm-seek').value,e.querySelector('#hm-vitals').textContent]""")
+
+    press("places")
+    page.locator("#hm-sheet [data-hm=go-sofa]").click()
+    page.wait_for_selector("#hm-use")
+    press("study")
+    verify("lower")
+    assert clock()[:4] == ["0", "0", "0", "0"]
+    pose("chair-phase", 300)
+    assert page.inner_text("#hm-chair-predicted") == "80.8 cm"
+    page.press("#hm-chair-phase", "End")
+    assert page.inner_text("#hm-chair-height") == "62.9 cm"
+    page.press("#hm-chair-phase", "Space")
+    page.wait_for_function(
+        "document.querySelector('#hm-chair-phase').valueAsNumber<1000"
+    )
+    page.wait_for_selector("[data-hm=chair-play][aria-pressed=false]")
+    assert page.input_value("#hm-chair-phase") == "1000"
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#hm-motion")
+    assert clock()[:4] == ["0", "0", "0", "0"]
+    pose("seek", 450)
+    pause = clock()
+    assert pause[:4] == ["0", "7", "0", "450"]
+    page.set_viewport_size({"width": 568, "height": 320})
+    press("chair-open")
+    verify("rise")
+    pose("chair-phase", 500)
+    assert page.inner_text("#hm-chair-height") == "80.7 cm"
+    assert page.inner_text("#hm-chair-predicted") == "95.5 cm"
+    assert page.inner_text("#hm-chair-actual") == "95.1 cm"
+    assert clock() == pause
+    press("chair-close")
+    assert clock() == pause
+    pose("seek", 900)
+    press("freeze")
+    page.wait_for_selector(
+        '#hm-root[data-stage=idle][data-minute="15"][data-actions="1"]'
+    )
+    page.set_viewport_size({"width": 640, "height": 550})
+    press("journal")
+    raw = save()
+    press("replay-0")
+    page.wait_for_selector("#hm-root[data-stage=review]")
+    pose("seek", 450)
+    before = clock()
+    press("chair-open")
+    verify("rise")
+    press("chair-lower")
+    pose("chair-phase", 170)
+    assert clock() == before
+    page.press("#hm-chair-phase", "z")
+    page.wait_for_selector("#hm-root[data-closeup=false][data-stage=review]")
+    press("stop")
+    press("journal")
+    assert save() == raw
+    press("back")
+    assert page.locator("#hm-surface").evaluate(
+        "e=>e.getContext('webgl2').getError()===0"
+    )
+    assert not requests and not errors
+    page.close()
+
+
 def test_webgl_apartment_orbit_uses_the_same_player_and_stops_moving_offline(
     staged_page,
 ):

@@ -66,6 +66,14 @@
       } = S.HomeActor.floorPose(s);
       const { id, kind } = s.action || {};
       const short = height <= 532;
+      const couch = id === 'sofa';
+      // The phone readout spans both shoulders. Frame the whole transfer
+      // between the readout and transport, including the instant of standing.
+      const portrait = aspect <= 1 && aspect * height < 680.5;
+      const top = portrait ? (s.studying ? 143 : 126) : short ? 53 : 83;
+      const bottom = s.studying ? (short && aspect * height >= 480 ? 65 : 123) : height <= 430 ? 132 : 166;
+      const available = Math.max(height * 0.337, height - top - bottom);
+      const center = 0.929 + (top - bottom) / available;
       const shoes = !!(s.target && !s.action && s.orbit.feet);
       const walk = !!(s.target && !s.action && !s.tray?.length && !shoes);
       // Aim between the eyes and the working hands. For wall-backed
@@ -78,7 +86,7 @@
           desk: [0.21, 1.071, 0, 2.986, 0.147, 1.12],
           bike: [0, 1.397, -0.412, 4.456, 0.108, 1.529],
           bed: kind === 'asleep' ? [0, 0.988, -0.529, 1.198, 0.608, 0.912] : [0, 1.283, 0.159, 0.985, 0.18, 1.24],
-          sofa: [-0.139, 1.106, 0, 1.12, 0.169, 1.293],
+          sofa: [0.81 - x, center, 0, 0.26, 0.15, 3.12],
         }[id] ||
         (shoes
           ? [0, height < 820 ? 0.156 : 0.182, 0, angle - 1.87, 0.321, Math.max(1.099, 0.956 / aspect)]
@@ -140,17 +148,19 @@
       const { eye, distance } = choice;
       if (distance < 0.327) return null;
       let fov = clip(0.792 * (1.45 / aspect) ** 0.32, 0.733, 1.423);
-      if (walk || shoes) {
+      if (walk || shoes || couch) {
         // Leave room for the controls under the contact points.
-        const span = shoes
-          ? Math.max(0.598 / aspect, short ? 0.532 : height < 640 ? 0.652 : height < 820 ? 0.526 : 0.492)
-          : short
-            ? 1.438
-            : height < 640
-              ? 1.57
-              : height < 820
-                ? 1.36
-                : 1.183;
+        const span = couch
+          ? Math.max(1.225, height / available)
+          : shoes
+            ? Math.max(0.598 / aspect, short ? 0.532 : height < 640 ? 0.652 : height < 820 ? 0.526 : 0.492)
+            : short
+              ? 1.438
+              : height < 640
+                ? 1.57
+                : height < 820
+                  ? 1.36
+                  : 1.183;
         fov = Math.max(fov, Math.min(1.51, 2 * Math.atan(span / (distance * s.orbit.zoom))));
       }
       return { eye, target: pivot, pivot, distance, body: true, settling: false, detail: true, fov };
@@ -184,7 +194,12 @@
         }
       }
       const seat = s.action && S.HomeActor.seat(s.action.id, s.action.kind);
-      const v = seat?.p || s.p;
+      const couch = s.action?.id === 'sofa' ? S.HomeChair.frame(s.action, s.heading) : null;
+      const u = couch?.facing ?? 1;
+      const blend = u * u * (3 - 2 * u);
+      const v = couch
+        ? [s.p[0] + (0.818 - s.p[0]) * blend, s.p[1] + (couch.center[1] - s.p[1]) * blend]
+        : seat?.p || s.p;
       // At the wall-backed seats the open side faces the room. Pick
       // a fixed reverse angle so the backrest cannot mask the action.
       const seated =
@@ -193,7 +208,11 @@
           table: [-2.08, 1.135, 0.275],
           bike: [-2.58, 1.58, 0.34],
           bed: s.action.kind === 'asleep' ? [-0.54, 1.064, 0.526] : [0.24, 1.21, 0.29],
-          sofa: [1.25, 1.12, 0.265],
+          sofa: [
+            s.yaw + blend * Math.atan2(Math.sin(0.563 - s.yaw), Math.cos(0.563 - s.yaw)),
+            1.517 - 0.552 * blend,
+            0.204,
+          ],
           desk: [1.13, 1.09, 0.31],
           sink: [-0.26, 1.331, 0.384],
           basin: [1.245, 1.331, 0.384],
@@ -213,12 +232,15 @@
         yaw += Math.atan2(Math.sin(angle), Math.cos(angle)) * trail;
       }
       const level = seated?.[1] ?? 1.517;
-      const slope = seated?.[2] ?? clip(0.371 - 0.67 * (s.pitch + 0.192), -0.158, 0.742);
+      const baseSlope = clip(0.371 - 0.67 * (s.pitch + 0.192), -0.158, 0.742);
+      const slope = couch ? baseSlope + blend * (seated[2] - baseSlope) : (seated?.[2] ?? baseSlope);
       const c = Math.cos(yaw),
         t = Math.sin(yaw);
       const zoom = s.zoom ?? 1;
-      const length = (seated ? 2.01 : 2.24) / zoom;
-      const offset = (seated ? 0.152 : 0.646 * (1 - trail)) * clip(aspect / 1.02, 0.532, 1);
+      const length = (couch ? 2.24 + 0.363 * blend : seated ? 2.01 : 2.24) / zoom;
+      const offset =
+        (couch?.center ? 0.646 - 0.574 * blend : seated ? 0.152 : 0.646 * (1 - trail)) *
+        clip(aspect / 1.02, 0.532, 1);
       const pivot = [v[0], level, v[1]];
       const direction = [
         offset * c - length * t,
@@ -245,7 +267,9 @@
       const look = x * -slope + (1 - x) * s.pitch;
       const ahead = seated && tight ? seat.yaw : yaw;
       const away = clip((distance - 0.34) / 1.08, 0, 1);
-      const turn = ahead + (seated ? 0 : (1 - trail) * x * (0.19 - 0.296 * away) * clip(aspect / 0.91, 0.65, 1));
+      const turn =
+        ahead +
+        (couch ? 1 - blend : seated ? 0 : 1 - trail) * x * (0.19 - 0.296 * away) * clip(aspect / 0.91, 0.65, 1);
       const target = [
         eye[0] + Math.sin(turn) * Math.cos(look),
         eye[1] + Math.sin(look),

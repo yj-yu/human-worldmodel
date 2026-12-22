@@ -1,6 +1,6 @@
 # Chair transfers in a furnished room
 
-A small model can forecast rising and lowering better than extending velocity over a quarter second in an external motion laboratory. A model given only the history of hip height came close. When the hips barely moved, predicting a change could make the forecast worse. [Korean summary](../../docs/70-chair.md) · [Primary numbers](chair_results.json) · [Stronger baselines](chair_controls.json).
+A small model can forecast rising and lowering better than extending velocity over a quarter second in an external motion laboratory. A model given only the history of hip height came close. When the hips barely moved, predicting a change could make the forecast worse. [Inspect sitting and rising](../atlas/HOME.md#sofa-transfers) · [Korean summary](../../docs/70-chair.md) · [Primary numbers](chair_results.json) · [Stronger baselines](chair_controls.json).
 
 ## Sources
 

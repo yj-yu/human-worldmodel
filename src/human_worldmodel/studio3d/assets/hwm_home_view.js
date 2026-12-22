@@ -136,8 +136,10 @@
  ${btn('journal', t('몸 상태와 활동 기록', 'Body and activity'), `<div id="hm-vitals"></div><div class="hm-sub">${icon('pulse', 16)}${t('가상 신체', 'Simulation')}<span>${t('기록', 'Log')} ${icon('more', 13)}</span></div>`, 'hm-glass hm-readout')}
  ${btn('view', t('평면도와 3D 시점 전환', 'Toggle overview'), map(), 'hm-glass hm-mini')}
  ${S.HomeInside.markup(t)}
+ ${S.HomeChairLens.markup(t, btn)}
  <div id="hm-motion" class="hm-glass" hidden>
- <div class="hm-caption"><small id="hm-during"></small><span id="hm-going"></span></div>
+ <div class="hm-caption"><small id="hm-during"></small><span id="hm-going"></span>
+ ${btn('chair-open', t('앉기와 일어서기 확대', 'Inspect sitting and rising'), icon('pulse', 15) + t('동작 보기', 'Motion'), '', 'hidden aria-controls="hm-chair"')}</div>
  ${btn('freeze', t('일시 정지', 'Pause'), icon('pause', 18), '', 'id="hm-freeze" hidden')}
  ${btn('stop', t('중지', 'Stop'), icon('close', 16) + '<span id="hm-stop">' + t('중지', 'Stop') + '</span>', '', 'id="hm-cancel"')}
  <div id="hm-part" hidden><span><strong id="hm-taken"></strong><small id="hm-remaining"></small></span>
@@ -209,7 +211,7 @@
       : t('일시 정지 상태로 시작', 'Start paused');
     return `<label class="hm-manual"><input type="checkbox" id="hm-manual"/>${label}</label>`;
   }
-  function form(id, mode, day, l) {
+  function form(id, mode, day, l, flat = false) {
     const { t } = l;
     const kind = mode || M.stations[id]?.[3][0] || 'rest';
     const options = M.stations[id]?.[3] || [];
@@ -275,12 +277,19 @@
         field('amount', t('비울 비율', 'Fraction voided'), 100, 1, 100, '%') +
         `<p>${t('현재 시각에 채취하고 1분이 지납니다.', 'Sample at the current clock time, then advance one minute.')}</p>`;
     } else {
-      label = t('시간 보내기', 'Pass time');
+      label = id === 'sofa' ? t('소파에서 쉬기', 'Rest on sofa') : t('시간 보내기', 'Pass time');
       content =
         minutes(id === 'desk' ? 30 : 15, 240) +
         `<div class="hm-short">${[5, 15, 30, 60].map((n) => btn('min-' + n, n + t('분', ' min'))).join('')}</div>
  <p>${t('깨어 있는 휴식으로 계산합니다. 수면 단계와 자세별 변화는 포함하지 않습니다.', 'Awake rest. No sleep stages or posture-specific effects.')}</p>`;
     }
+    if (id === 'sofa' && !flat)
+      content += action(
+        'study',
+        t('시간을 멈추고 앉기·일어서기 보기', 'Pause to inspect sitting and rising'),
+        'pulse',
+        'hm-secondary',
+      );
     const finish =
       id === 'fridge' && kind === 'meal'
         ? `<div class="hm-serve-actions"><button type="submit" class="hm-secondary">${t('여기서 먹기', 'Eat here')}</button>

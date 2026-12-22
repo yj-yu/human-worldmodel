@@ -343,7 +343,8 @@
       B(1.683, 0.56, -1.82, 0.214, 0.84, 2.2, 0xb4a38a, T.linen, 0.073, 3);
       for (let j = 0; j < 3; j++) {
         const z = -1.185 - j * 0.635;
-        cushion(1.232, 0.443, z, 0.755, 0.168, 0.628, 0xe1d5c1, 0.018);
+        const p = M.sofaPad;
+        cushion(p.center, p.level, z, p.width, p.height, p.depth, 0xe1d5c1, p.roll);
         cushion(1.485, 0.785, z, 0.251, 0.636, 0.637, 0xe0d3be, -0.165);
       }
       cushion(1.238, 0.736, -0.99, 0.2, 0.472, 0.421, clay, -0.32, 0.21, 0.12);

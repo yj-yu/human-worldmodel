@@ -239,16 +239,11 @@
         barSlope,
       );
     else {
-      const rest = mode === 'seat',
+      const seated = mode === 'transfer' ? swing : Number(mode === 'seat'),
         desk = mode === 'desk';
-      const pitch = desk ? 1.27 : rest ? 1.345 : 0.108 - 0.25 * swing;
-      const roll = desk ? 1.448 : rest ? 1.537 : 0.033;
-      m.group(
-        ...wrist,
-        k * (rest ? 0.393 : desk ? 0.305 : 0),
-        () => m.group(0, 0, 0, 0, place, 0, pitch),
-        roll * k,
-      );
+      const pitch = desk ? 1.27 : seated ? 0.108 + 1.237 * seated : 0.108 - 0.25 * swing;
+      const roll = desk ? 1.448 : 0.033 + 1.504 * seated;
+      m.group(...wrist, k * (desk ? 0.305 : 0.393 * seated), () => m.group(0, 0, 0, 0, place, 0, pitch), roll * k);
     }
   }
   const g = (x) => Math.exp(-x * x);
@@ -738,9 +733,20 @@
   }
   // Constrain the waistband inside the shirt in the local frame of
   // the ribbing. The legs and the chest turn in opposite directions.
-  function waist(points, { torso, axes }) {
+  function waist({ points, rows, columns }, { torso, axes, cushion }) {
     const [a, b, c] = axes;
     for (let i = 0; i < points.length; i += 6) {
+      let tuck = 1;
+      if (cushion) {
+        // The waist follows the shirt but a folded thigh must leave it.
+        const [kind, f] = rows[Math.floor(i / (6 * columns))];
+        if (kind !== 0) continue;
+        const alpha = clamp((0.52 - f) / 0.27);
+        tuck = alpha * alpha * (3 - 2 * alpha);
+        const minimum = S.HomeChair.seatTop(cushion + points[i + 2]);
+        if (minimum > 0) points[i + 1] = Math.max(minimum, points[i + 1]);
+        if (!tuck) continue;
+      }
       const x = points[i] - torso[0],
         y = points[i + 1] - torso[1],
         z = points[i + 2] - torso[2];
@@ -751,7 +757,7 @@
       const d = (u / 0.179) ** 2 + (v / 0.131) ** 2;
       if (d <= 1) continue;
       const t = clamp((h + 0.151) / 0.09);
-      const k = t * t * (3 - 2 * t) * (1 / Math.sqrt(d) - 1);
+      const k = tuck * t * t * (3 - 2 * t) * (1 / Math.sqrt(d) - 1);
       for (let j = 0; j < 3; j++) points[i + j] += k * (a[j] * u + c[j] * v);
     }
   }
@@ -803,7 +809,7 @@
         }
       }
     }
-    if (fit) waist(points, fit);
+    if (fit) waist(template, fit);
     const stride = 6 * columns;
     for (let j = 0; j <= ny; j++)
       for (let i = 0; i <= nx; i++) {

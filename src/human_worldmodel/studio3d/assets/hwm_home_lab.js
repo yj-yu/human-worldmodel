@@ -767,6 +767,7 @@
     function use(id, kind) {
       if (busyNow()) return;
       if (!id) return menu('places');
+      if (id === 'sofa' && M.dist(player.p, M.stations.sofa[0]) > 1e-6) return request(id);
       if (id !== 'wait' && !M.reachable(player.p, id)) return request(id);
       if (id === 'table' || id === 'fridge') {
         if (open === id && draft) {
@@ -777,7 +778,7 @@
       } else draft = null;
       selected = id;
       comparePreference = null;
-      show(id, B.form(id, kind, day, l));
+      show(id, B.form(id, kind, day, l, scene.flat));
       if (draft) {
         $('manual').checked = !!draft.manual;
         if (kind === 'water' && draft.water) [$('amount').value, $('minutes').value] = draft.water;
@@ -1155,6 +1156,11 @@
           if (k.startsWith('min-')) {
             $('minutes').value = k.slice(4);
             return preview('hm-minutes');
+          }
+          if (k === 'study' && selected === 'sofa' && !scene.flat) {
+            if (!$('use').reportValidity()) return;
+            execute(selected, inputValue(), true);
+            return scene.study();
           }
           if (k === 'serve') return serve();
           if (k.startsWith('pick-')) return pick(k.slice(5));

@@ -298,5 +298,5 @@
     }
     return { feet, root, y };
   }
-  S.HomeGait = Object.freeze({ stride, frame, stand, floorLevel, shoe, bob, thigh, shin, pivot });
+  S.HomeGait = Object.freeze({ stride, frame, stand, floorLevel, shoe, bob, thigh, shin, pivot, articulate });
 })(globalThis);

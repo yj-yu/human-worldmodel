@@ -8,6 +8,7 @@
     radius = 0.215;
   // The finished floor is above the wood on the living-room rug and the
   // bathroom tiles. Reuse the same boxes for drawing, walking and sound.
+  const sofaPad = { center: 1.232, level: 0.443, width: 0.755, height: 0.168, depth: 0.628, roll: 0.018 };
   const coverings = [
     { x: -0.012, z: -1.814, width: 2.18, depth: 2.88, height: 0.028, material: 'rug' },
     { x: 3.48, z: 2.29, width: 3.04, depth: 2.92, height: 0.016, material: 'tile' },
@@ -52,7 +53,7 @@
   };
   const stations = {
     // standing position, point of interest, names and admissible actions
-    sofa: [[0.57, -0.92], [1.34, 0.68, -1.45], ['소파', 'Sofa'], ['rest']],
+    sofa: [[0.622, -1.82], [1.34, 0.68, -1.82], ['소파', 'Sofa'], ['rest']],
     table: [[-1.6, -0.56], [-2.27, 0.87, -1.06], ['식탁', 'Table'], ['meal']],
     sink: [[-3.59, 0.37], [-4.43, 1, 0.37], ['싱크대', 'Sink'], ['water']],
     coffee: [[-3.6, 1.82], [-4.49, 1.09, 1.85], ['커피 머신', 'Coffee'], ['coffee']],
@@ -134,9 +135,12 @@
   }
   function reachable(at, id) {
     const s = Object.hasOwn(stations, id) && stations[id];
-    if (!s || dist(at, s[0]) > 1.01) return false;
-    const [x, , z] = s[1];
-    return free(at) && dist(at, [x, z]) < 1.52 && clear(at, s[0], 0.033);
+    if (!s || !free(at)) return false;
+    const within = (stand, [x, , z]) =>
+      dist(at, stand) <= 1.01 && dist(at, [x, z]) < 1.52 && clear(at, stand, 0.033);
+    // Preserve files saved from the old stop at the armrest. New sofa
+    // visits walk to the middle cushion before turning around.
+    return within(s[0], s[1]) || (id === 'sofa' && within([0.57, -0.92], [1.34, 0.68, -1.45]));
   }
   function nearest(at, yaw = undefined) {
     return (
@@ -242,6 +246,7 @@
     spawn,
     covering,
     coverings,
+    sofaPad,
     walls,
     furniture,
     cooling,

@@ -179,6 +179,18 @@
     }
     if (!renderer) fallback();
     on(canvas, 'webglcontextlost', () => fallback());
+    const chair = S.HomeChairLens.create(
+      scope,
+      t,
+      signal,
+      () => {
+        if (!preview || preview.cfg.id !== 'sofa' || flat) return null;
+        if (!preview.paused) pause(true);
+        if (!inspecting()) inspect();
+        return S.HomeChair.frame({ ...preview.cfg, phase: preview.fraction });
+      },
+      redraw,
+    );
     const onMove = () =>
       !walkHold && !!(player.path.length || player.target || keys.size || stick || (preview && !preview.paused));
     function neutral() {
@@ -240,6 +252,7 @@
     }
     function updateLens(close) {
       $('step-tools').hidden = !(close && walkOrbit && !preview);
+      chair.enable(!!preview && preview.cfg.id === 'sofa' && !flat);
       const lens = $('inspect');
       lens.hidden = (!preview && !player.target) || !!flat;
       scope.querySelector('[data-hm="undo"]').hidden = !lens.hidden;
@@ -359,13 +372,16 @@
         scene.plan = false;
         scene.follow = true;
         scene.orbit = lensState();
+        scene.studying = chair.active();
         strideView(scene);
       }
       if (preview) {
-        scene.action = { ...preview.cfg, phase: preview.fraction };
+        scene.action = { ...preview.cfg, phase: chair.phase(preview.cfg.facing, preview.fraction) };
         if (!scene.orbit && !plan && (!reduced || preview.review || preview.cfg.hold) && !player.follow) {
           const pose = S.HomeActor.seat(scene.action.id, scene.action.kind);
-          if (pose) {
+          if (scene.action.id === 'sofa') {
+            Object.assign(scene, S.HomeChair.eye(S.HomeChair.frame(scene.action), scene.pitch));
+          } else if (pose) {
             const w = Math.min(1, Math.sin(Math.PI * preview.fraction) * 2.3);
             const s =
               preview.review || preview.cfg.hold || preview.cfg.kind === 'wash' || preview.cfg.id === 'sink'
@@ -455,7 +471,8 @@
       if (signal.aborted || document.hidden) return;
       const dt = last ? Math.max(0, (now - last) / 1000) : 1 / 60;
       last = now;
-      const active = onMove();
+      const active = onMove(),
+        sampling = chair.advance(dt);
       if (preview && !preview.paused) {
         const state = preview,
           before = state.fraction;
@@ -494,8 +511,8 @@
         }
         if (arrived) callbacks.arrive(arrived);
       }
-      draw(active || !!drag, dt);
-      if (onMove() || view?.settling) redraw();
+      draw(sampling || active || !!drag, dt);
+      if (sampling || onMove() || view?.settling) redraw();
       else {
         if (active || drag) settle();
         last = 0;
@@ -528,6 +545,7 @@
     function inspect() {
       if ((!preview && !player.target) || flat) return;
       if (!(preview?.paused || walkHold)) pause(true);
+      chair.reset();
       const next = lensState() ? null : { azimuth: 0, tilt: 0, zoom: 1 };
       if (preview) preview.orbit = next;
       else walkOrbit = next;
@@ -544,6 +562,7 @@
       redraw();
     }
     function toggle(camera = false) {
+      chair.reset();
       if (inspecting()) {
         if (preview) preview.orbit = null;
         walkOrbit = null;
@@ -584,8 +603,12 @@
       P.stop(player);
       neutral();
       const review = finish === null;
-      const seconds =
-        cfg.kind === 'wash'
+      const sofa = cfg.id === 'sofa';
+      if (sofa) cfg = { ...cfg, facing: cfg.pose?.heading ?? player.heading };
+      const seated = sofa ? S.HomeChair.clock(cfg.facing, cfg.kept) : null;
+      const seconds = seated
+        ? seated.seconds
+        : cfg.kind === 'wash'
           ? S.HomeWash.seconds
           : cfg.kind === 'water'
             ? (cfg.id === 'sink' ? 4.6 : 3.05) * S.HomeCup.cycles(cfg)
@@ -597,7 +620,7 @@
                   ? 2
                   : 2.8 * Math.min(4, cfg.foods?.length || 1);
       const { follow, heading } = player;
-      const timeline = cfg.kind === 'water' ? S.HomeCup.timeline(cfg) : null;
+      const timeline = cfg.kind === 'water' ? S.HomeCup.timeline(cfg) : seated;
       const end = timeline?.end ?? 1;
       preview = {
         timeline,
@@ -607,7 +630,7 @@
         review,
         // Canvas2D forces a plan on screen even if the saved view is 3D.
         original: review ? { follow, heading, zoom, plan: player.plan } : null,
-        fraction: review ? 0.285 * end : 0,
+        fraction: review ? (seated ? seated.seek(0.285) : 0.285 * end) : 0,
         paused: review || !!cfg.hold,
         update: timeline ? (phase, paused) => update(timeline.read(phase), paused, phase) : update,
         finish,
@@ -627,6 +650,7 @@
         return;
       }
       if (!value && preview.review && preview.fraction === preview.end) preview.fraction = 0;
+      if (!value) chair.reset();
       preview.paused = value;
       last = 0;
       preview.update(preview.fraction, value);
@@ -653,6 +677,12 @@
         callbacks.inside();
         return;
       }
+      if (chair.active() && e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        chair.reset(true);
+        return;
+      }
       if (e.key === 'Escape' && (blocked() || callbacks.busy() || player.path.length)) {
         e.preventDefault();
         e.stopPropagation();
@@ -662,10 +692,14 @@
       if ((preview || player.target) && e.code === 'Space' && !e.target.closest?.('button')) {
         e.preventDefault();
         e.stopPropagation();
-        if (!e.repeat) pause();
+        if (!e.repeat) chair.active() ? chair.toggle() : pause();
         return;
       }
-      if (blocked() || e.target.closest?.('input:not(#hm-seek):not(#hm-stride),textarea,select')) return;
+      if (
+        blocked() ||
+        e.target.closest?.('input:not(#hm-seek):not(#hm-stride):not(#hm-chair-phase),textarea,select')
+      )
+        return;
       if (e.code === 'KeyP') {
         e.preventDefault();
         if (!e.repeat) callbacks.flow();
@@ -682,7 +716,8 @@
         if (!e.repeat) inspect();
         return;
       }
-      if (['hm-seek', 'hm-stride'].includes(e.target.id) && !['KeyV', 'KeyC'].includes(e.code)) return;
+      if (['hm-seek', 'hm-stride', 'hm-chair-phase'].includes(e.target.id) && !['KeyV', 'KeyC'].includes(e.code))
+        return;
       if (inspecting() || (walkHold && !flat)) {
         const motion = {
           ArrowLeft: [-0.14, 0],
@@ -867,6 +902,7 @@
       action,
       pause,
       inspect,
+      study: chair.start,
       seek,
       wake,
       toggle,

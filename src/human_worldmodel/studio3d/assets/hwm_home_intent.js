@@ -42,6 +42,8 @@
       주방: 'sink',
       부엌: 'sink',
       거실: 'sofa',
+      쇼파: 'sofa',
+      couch: 'sofa',
       침실: 'bed',
       욕실: 'toilet',
       커피머신: 'coffee',
@@ -108,6 +110,11 @@
   }
   function rest(raw) {
     const text = S.ScenarioPrompt.normalize(raw)
+      .replace(/^(?:거실\s*)?(?:쇼|소)파(?=에서|에|\s)/u, '소파')
+      .replace(/^소파(?:에서|에)?\s*앉아(?:서)?\s*(?=\d+)/u, '소파에서 ')
+      .replace(/앉아\s*(?:있다가|있다|있어|쉬고|쉬기|쉬어|있고|있자)[.!? ]*$/u, '휴식')
+      .replace(/^sit(?:\s+down)?(?:\s+on\s+(?:the\s+)?(?:sofa|couch))?(?=\s|[.!?]|$)/iu, 'rest')
+      .replace(/\bon\s+(?:the\s+)?couch[.!? ]*$/iu, 'on the sofa')
       .replace(/^(책상(?:에서|에)?\s*.*?)(?:작업하기|일하기|작업하고|일하고|작업|업무)[.!? ]*$/u, '$1휴식')
       .replace(/(쉬고|앉아|앉기|앉고|앉아\s*있기|잠깐\s*쉬기|잠시\s*휴식|휴식하고|휴식하기)[.!? ]*$/u, '휴식');
     const ko =
@@ -165,6 +172,16 @@
   // grammar bind other conjunctions, durations and delays as one instruction.
   function clauses(text) {
     const slices = text
+      // Rising is the end of the same seated interval. Keep any next
+      // action separate. An untimed sit-and-rise takes the minimum minute.
+      .replace(
+        /\bsit(?:\s+down)?(?:\s+on\s+(?:the\s+)?(?:sofa|couch))?(?:\s+(?:and(?: then)?|then)\s+|\s*,\s*)stand\s+(?:back\s+)?up\b/giu,
+        'rest for 1 minute on the sofa',
+      )
+      .replace(/앉았다(?:가)?\s*(?:다시\s*)?일어나(?:서|고|기)?(?=\s|[.!?,，]|$)/gu, (_, at, line) =>
+        /(?:분|시간)\s*(?:동안\s*)?$/.test(line.slice(0, at)) ? '쉬고 ' : '1분 쉬고 ',
+      )
+      .replace(/(?:앉아\s*있다가|앉아\s*있다|쉬고)\s*(?:다시\s*)?일어나(?:서|고|기)?\s*/gu, '쉬고 ')
       .replace(/자고\s*(?:일어나서|나서)\s*/gu, '자고 ')
       .replace(/씻(?:고\s*나서|은\s*(?:후|뒤)(?:에)?)\s*/gu, '씻고 ')
       .replace(/(?:소변(?:을)?\s*본|쉬(?:를)?\s*한|배뇨한)\s*(?:후|뒤)(?:에)?\s*/gu, '소변 보고 ')
@@ -180,6 +197,8 @@
       phrases = [];
     }
     for (const s of slices) {
+      if (!phrases.length && parts.at(-1)?.pause?.id === 'sofa' && /^stand\s+(?:back\s+)?up[.!? ]*$/iu.test(s))
+        continue;
       const pause = washing(s) || sleepVisit(s) || rest(s);
       if (pause) {
         flush();

@@ -50338,6 +50338,232 @@ html[lang='ko'] .inspect-actions button {
   }
 }
 
+/* An independent time cursor on the two sofa transfers. */
+#hm-root #hm-motion .hm-caption:has([data-hm='chair-open']:not([hidden])) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 6px;
+}
+#hm-root #hm-motion [data-hm='chair-open'] {
+  grid-column: 2;
+  grid-row: 1/3;
+  background: #83f6da14;
+  color: var(--hm-accent);
+  font-size: 12px;
+  padding: 5px 9px;
+  gap: 5px;
+  min-height: 34px;
+}
+#hm-root[data-chair='true'] :is(.hm-readout, #hm-motion, .hm-mini) {
+  display: none;
+}
+#hm-chair {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#hm-chair-readout {
+  position: absolute;
+  top: calc(var(--hm-pad) + 59px);
+  left: var(--hm-pad);
+  width: 259px;
+  padding: 14px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+#hm-chair-readout svg {
+  display: block;
+  width: 100%;
+  margin: 9px 0 8px;
+}
+#hm-chair-readout .hm-posture {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+  align-items: center;
+}
+.hm-posture b {
+  font-size: 16px;
+  justify-self: end;
+}
+.hm-posture span,
+.hm-chair-target {
+  color: var(--hm-quiet);
+}
+.hm-chair-target,
+.hm-chair-values {
+  display: flex;
+  gap: 3px;
+  justify-content: space-between;
+  align-items: center;
+}
+.hm-chair-values {
+  margin-top: 6px;
+  color: var(--hm-warm);
+}
+.hm-chair-values span + span {
+  color: var(--hm-accent);
+}
+#hm-chair-tools {
+  pointer-events: auto;
+  position: absolute;
+  bottom: var(--hm-pad);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(412px, calc(100% - 2 * var(--hm-pad)));
+  padding: 9px 11px;
+  display: grid;
+  gap: 6px;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+#hm-root #hm-chair-tools button {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hm-chair-switch {
+  display: flex;
+  gap: 3px;
+  background: #fff1;
+  padding: 3px;
+  border-radius: 12px;
+}
+#hm-root .hm-chair-switch button {
+  flex: 1;
+  min-height: 34px;
+  border-radius: 10px;
+}
+#hm-root #hm-chair-tools .hm-chair-switch button[aria-pressed='true'] {
+  background: var(--hm-accent);
+  color: #113a36;
+}
+#hm-root #hm-chair-tools [data-hm='chair-play'] {
+  color: var(--hm-warm);
+}
+.hm-chair-line {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline: 5px;
+}
+#hm-chair-phase {
+  appearance: auto;
+  accent-color: var(--hm-accent);
+  min-width: 47px;
+  flex: 1;
+  margin: 0;
+  height: 30px;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+#hm-chair-elapsed {
+  font-size: 12px;
+  color: var(--hm-ink);
+  white-space: nowrap;
+}
+#hm-root:has(#hm-organs:not([hidden])) #hm-chair-readout {
+  display: none;
+}
+@media (max-width: 910px), (max-height: 532px) {
+  #hm-chair-readout {
+    padding: 10px;
+    width: 186px;
+    font-size: 11px;
+    top: calc(var(--hm-pad) + 48px);
+  }
+  .hm-posture b {
+    font-size: 13px;
+  }
+  .hm-chair-values span {
+    display: grid;
+  }
+  #hm-chair-readout svg {
+    margin-block: 5px;
+  }
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  #hm-chair-readout {
+    width: auto;
+    right: var(--hm-pad);
+    padding: 8px 12px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 16px;
+  }
+  #hm-chair-readout .hm-posture {
+    grid-row: 1/3;
+    grid-template-columns: auto 1fr;
+    gap: 3px;
+  }
+  #hm-chair-readout svg {
+    display: none;
+  }
+  .hm-chair-values {
+    gap: 11px;
+    margin: 0;
+  }
+}
+@media (max-width: 420px) {
+  #hm-root #hm-chair-tools {
+    gap: 3px;
+    padding: 6px;
+  }
+  #hm-root #hm-chair-tools button {
+    font-size: 12px;
+    padding-inline: 7px;
+    gap: 5px;
+  }
+  #hm-root #hm-motion [data-hm='chair-open'] {
+    padding-inline: 5px;
+    min-height: 36px;
+  }
+  #hm-root #hm-motion [data-hm='chair-open'] svg {
+    display: none;
+  }
+}
+@media (max-height: 532px) and (min-width: 480px) {
+  #hm-chair-tools {
+    grid-template-columns: auto auto minmax(140px, 1fr) auto;
+    gap: 5px;
+    width: min(630px, calc(100% - 2 * var(--hm-pad)));
+    padding: 4px 7px;
+    bottom: 6px;
+  }
+  .hm-chair-line {
+    grid-column: 3;
+    grid-row: 1;
+    gap: 6px;
+  }
+  #hm-root #hm-chair-tools button {
+    padding-inline: 6px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  #hm-chair-readout {
+    max-width: 29vw;
+  }
+}
+@media (max-height: 390px), (max-width: 479px) and (orientation: landscape) {
+  #hm-chair-readout {
+    padding: 7px;
+    top: 56px;
+  }
+  #hm-chair-readout svg {
+    display: none;
+  }
+  .hm-chair-target {
+    margin-top: 6px;
+  }
+  #hm-chair-readout .hm-posture {
+    gap: 1px;
+  }
+}
+
 /* Fridge and meal portions */
 #hm-root[data-pantry='true'] {
   --hm-side: clamp(324px, 33%, 430px);

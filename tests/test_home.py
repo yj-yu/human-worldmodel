@@ -19,7 +19,8 @@ def run(script):
             """
     const assert=require("node:assert/strict");
     for(const module of ["food_data","foods","dynamics","session","home_map","home_sun","home_day",
-                         "walkway_motion","home_footsteps","home_gait","home_sneaker"])
+                         "walkway_motion","home_footsteps","home_gait","home_sneaker",
+                         "chair_motion","home_chair","home_chair_lens"])
       require("./hwm_"+module+".js");
     const {HomeMap:M,HomeDay:H,Foods:F,Dynamics:D}=HWMStudio;
     const at=id=>M.stations[id][0];
@@ -173,6 +174,21 @@ def test_routes_are_built_from_actions_across_languages_and_clocks():
       assert.deepEqual(homeMeal.jobs.map(j=>j.input),same.jobs.map(j=>j.input));
       const lunch=await I.read("take an apple and two eggs from the fridge and eat them at the table",a,Q.parse);
       assert.deepEqual(lunch.jobs.map(j=>[j.pickup,j.id,j.input.amount]),[['fridge','table',26.5]]);
+      const rest = {id:'sofa',input:{kind:'rest',duration:10}};
+      for(const s of [
+        '소파에 10분 앉아 있다가 일어나기','쇼파에 앉아서 10분 쉬기',
+        'sit on the couch for 10 minutes then stand back up','sit down for 10 min on the sofa',
+      ]) assert.deepEqual((await I.read(s,a,Q.parse)).jobs,[rest]);
+      const stand=await I.read('소파에 앉았다 일어나기',a,Q.parse);
+      assert.equal(stand.jobs.length,1);
+      assert.equal(stand.jobs[0].input.duration,1);
+      assert.deepEqual((await I.read('소파에 10분 앉았다가 일어나기',a,Q.parse)).jobs,[rest]);
+      assert.deepEqual((await I.read('sit down on the couch and stand up',a,Q.parse)).jobs,stand.jobs);
+      const rows=await I.read('소파에 10분 앉아 있다가 일어나서 물 한 잔 마셔',a,Q.parse);
+      assert.deepEqual(rows.jobs[0],rest);
+      assert.equal(rows.jobs[1].input.kind,'water');
+      const desk=await I.read('sit on the sofa for 10 minutes, stand up and go to the desk',a,Q.parse);
+      assert.deepEqual(desk.jobs,[rest,{id:'desk',visit:true}]);
       const snack=await I.read("eat one apple from the fridge at the table",a,Q.parse);
       assert.equal(snack.jobs[0].pickup,'fridge');
       assert.equal(snack.jobs[0].input.amount,25.1);
@@ -2417,6 +2433,169 @@ def test_home_stride_lens_keeps_the_feet_clear_of_mobile_controls_at_spawn():
       }
       assert.equal(original,JSON.stringify(s));
     }
+    """)
+
+
+def test_home_chair_view_fits_between_readout_and_controls():
+    run("""
+    for(const m of ['math','home_mesh','home_actor','home_avatar','home_player','home_kitchen',
+                    'home_cup','home_follow','home_render','home_room']) require('./hwm_'+m);
+    const {HomeActor:A,HomePlayer:P,HomeRender:R,HomeFollow:L,HomeRoom:T,HomeMesh:B}=HWMStudio;
+    const rig=L.create(T.build());
+    const s={...P.initial(),follow:true,studying:true,p:at('sofa'),heading:Math.PI/2,
+      orbit:{azimuth:0,tilt:0,zoom:1},action:{id:'sofa',kind:'rest',phase:0,facing:Math.PI/2}};
+    const views=[[320,480,134,102],[320,568,134,102],[390,820,134,102],
+                 [568,320,49,59],[760,392,49,59],[768,576,65,114],
+                 [1024,768,78,125],[1280,720,78,125],[1440,900,78,127],
+                 [320,568,115,160,false],[568,320,45,129,false],[1280,720,79,165,false]]
+      .map(([w,h,above,below,studying=true])=>{
+        const v=R.camera(w,h,{...s,studying},rig);
+        assert(v.detail&&v.body);
+        assert(rig.sweep(v.pivot,B.sub(v.eye,v.pivot),.055)>.999);
+        return point=>{
+          const [x,y]=v.project(point);
+          assert(x>0&&x<w&&y>above&&y<h-below,[w,h,x,y]);
+        };
+      });
+    for(let i=0;i<=30;i++){
+      s.action.phase=i/30;
+      const patches=A.build({...s,plan:true,coarse:i%2===1});
+      assert(patches.length>0);
+      for(const {points:p} of patches)for(let j=0;j<p.length;j+=48){
+        for(const view of views)view([p[j],p[j+1],p[j+2]]);
+      }
+    }
+    """)
+
+
+def test_chair_clock_keeps_both_turns_at_real_speed_and_preserves_time():
+    run("""
+    const {HomeChair:C}=HWMStudio;
+    assert(M.reachable([.57,-.92],'sofa'));
+    assert(M.reachable([.53,-.48],'sofa')); // near the former armrest marker
+    assert(!M.reachable(at('table'),'sofa'));
+    for(const from of [-Math.PI/2,-.4,0,Math.PI/2,Math.PI]){
+        const {rest,up,length}=C.timeline(from);
+        for(const minutes of [1,10,60,240]){
+            const timeline=C.clock(from,minutes);
+            assert.equal(timeline.seconds,length);
+            assert.equal(timeline.read(0),0);
+            assert.equal(timeline.read(1),1);
+            const total=minutes*60;
+            assert(Math.abs(timeline.read(rest/length)*total-rest)<1e-9);
+            assert(Math.abs(timeline.read(up/length)*total-total+length-up)<1e-9);
+            assert.equal(C.frame({facing:from,phase:timeline.seek(.5)}).stage,'rest');
+            let last=-1;
+            for(let i=0;i<=1000;i++){
+                const f=i/1000;
+                const shown=timeline.read(f);
+                assert(shown>last);
+                assert(Math.abs(timeline.seek(shown)-f)<1e-10);
+                assert(Math.abs(timeline.read(timeline.seek(f))-f)<1e-10);
+                last=shown;
+            }
+        }
+    }
+    """)
+
+
+def test_sofa_turns_contact_arm_reach_and_transfer_continuity():
+    run("""
+    for(const m of ['mesh','actor','avatar','player','kitchen','cup'])require('./hwm_home_'+m);
+    const {HomeGait:G,HomeActor:A,HomeMesh:B,HomeChair:C,HomePlayer:P}=HWMStudio;
+    const heading=Math.PI/2, s={...P.initial(),p:at('sofa'),heading,plan:true};
+    const dist=(a,b)=>Math.hypot(...B.sub(a,b));
+    const initial=A.floorPose(s),clock=C.timeline(heading);
+    const stages=new Set(),n=Math.ceil(clock.length*240);
+    let last,standing,peak=0;
+    for(let i=0;i<=n;i++){
+        const action={id:'sofa',kind:'rest',phase:i/n,facing:heading};
+        const scene={...s,action};
+        const {chair,contact,gait,center,angle}=A.floorPose(scene);
+        const {y,feet,root}=gait;
+        stages.add(chair.stage);
+        const eye=C.eye(chair,s.pitch);
+        if(last){
+           assert(M.dist(center,last.center)<.006);
+           assert(Math.abs(y-last.y)<.005);
+           assert(Math.abs(root.lean-last.lean)<.02);
+           assert(M.dist(eye.p,last.eye.p)<.014);
+        }
+        last={center,y,lean:root.lean,eye};
+        if(!i||i===n){
+           assert(M.dist(center,s.p)<1e-12);
+           assert(Math.abs(y-initial.gait.y)<1e-12);
+           assert(Math.abs(angle-heading)<1e-10);
+           assert(Math.abs(eye.height-1.54)<1e-10);
+        }
+        assert(feet.some(p=>!p.swing));
+        if(chair.stage!=='turn'){
+           standing??=contact;
+           for(const [j,a] of contact.entries()){
+              assert.equal(a[2],0);
+              assert(M.dist(a,standing[j])<1e-10);
+              assert(M.covering(...a).material==='rug');
+           }
+        }
+        peak=Math.max(peak,root.lean);
+        for(const step of feet){
+           const {hip,knee,ankle,side}=step;
+           assert(Math.abs(dist(hip,knee)-G.thigh)<1e-10);
+           assert(Math.abs(dist(knee,ankle)-G.shin)<1e-10);
+           const shoulder=[side*.168,y+.45*Math.cos(root.lean),-.45*Math.sin(root.lean)];
+           const {elbow,wrist}=C.arm(chair,step,shoulder);
+           assert(Math.abs(dist(shoulder,elbow)-.28)<1e-10);
+           assert(Math.abs(dist(elbow,wrist)-.261)<1e-10);
+        }
+        if(i%50||chair.stage==='turn')continue;
+        for(const coarse of [true,false]){
+           const body=A.build({...scene,coarse});
+           let gap=Infinity;
+           for(const {m,points} of body)if(m===B.Mat.denim){
+             for(let k=0;k<points.length;k+=6){
+               assert(Math.abs(Math.hypot(points[k+3],points[k+4],points[k+5])-1)<1e-5);
+               const top=C.seatTop(points[k]);
+               if(top>0)gap=Math.min(gap,points[k+1]-top);
+             }
+           }
+           assert(gap>-.0006);
+           if(chair.stage==='rest')assert(gap<.004);
+        }
+    }
+    assert.deepEqual([...stages],['turn','lower','rest','rise']);
+    assert(peak>.55&&peak<.64);
+    """)
+
+
+def test_chair_prediction_uses_the_past_five_poses_and_keeps_its_errors():
+    run("""
+    const {HomeChair:C,ChairMotion:ChairData}=HWMStudio;
+    assert.equal(ChairData.people,18);
+    for(const k of ['rise','lower']){
+      const sec=C.seconds(k);
+      for(let i=0;i<=100;i++){
+        const t=i/100;
+        const r=C.comparison(k,t);
+        const history=[];
+        for(let j=-4;j<=0;j++){
+          const p=C.sample(k,t+.05*j/sec);
+          history.push([p.gait.y,at('sofa')[0]-p.center[0],
+            Math.sin(p.gait.root.lean),Math.cos(p.gait.root.lean)]);
+        }
+        const {weights:w,bias}=ChairData.forecast;
+        let estimate=bias+r.now;
+        for(let j=0;j<4;j++){
+           estimate+=history[4][j]*w[j];
+           for(let p=1;p<=4;p++)estimate+=(history[p][j]-history[p-1][j])*w[4*p+j];
+        }
+        assert(Math.abs(r.estimated-estimate)<1e-10);
+        assert.equal(r.actual,C.sample(k,t+.25/sec).gait.y);
+        assert.equal(r.now,history[4][0]);
+      }
+    }
+    const seated=C.comparison('lower',1);
+    assert.equal(seated.actual,seated.now);
+    assert(Math.abs(seated.estimated-seated.now)>.01);
     """)
 
 

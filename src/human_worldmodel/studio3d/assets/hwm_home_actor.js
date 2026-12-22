@@ -19,7 +19,7 @@
       table: { p: [-2.51, -0.312], height: 1.251, yaw: 0, pitch: -0.583 },
       bed: { p: [3.51, -1.6], height: 1.386, yaw: pi, pitch: -0.22 },
       desk: { p: [4.15, -0.32], height: 1.22, yaw: pi / 2, pitch: -0.174 },
-      sofa: { p: [1.125, -1.726], height: 1.148, yaw: -pi / 2, pitch: -0.298 },
+      sofa: { p: [1.079, -1.82], height: 1.172, yaw: -pi / 2, pitch: -0.298 },
       bike: { p: [0.421, 2.925], height: 1.711, yaw: 0, pitch: -0.824 },
     }[id];
   }
@@ -59,7 +59,7 @@
       };
     const bike = action?.kind === 'ergometer',
       table = action?.id === 'table';
-    const couch = action?.id === 'sofa',
+    const chair = action?.id === 'sofa' ? S.HomeChair.frame(action, heading) : null,
       bed = action?.id === 'bed',
       desk = action?.id === 'desk';
     const basin = action?.kind === 'wash';
@@ -72,8 +72,8 @@
           ? seat('table').p
           : bike
             ? [0.421, 3.208]
-            : couch
-              ? [1.142, -1.726]
+            : chair
+              ? chair.center
               : bed
                 ? [3.51, -1.6]
                 : desk
@@ -83,8 +83,8 @@
       ? -pi / 2
       : bike || table
         ? 0
-        : couch
-          ? -pi / 2
+        : chair
+          ? chair.angle
           : bed
             ? pi
             : desk || basin
@@ -93,7 +93,7 @@
     const c = Math.cos(angle),
       s = Math.sin(angle);
     const gait = action
-      ? null
+      ? (chair?.gait ?? null)
       : walking
         ? S.HomeGait.frame(phase, { guide, p, heading })
         : S.HomeGait.stand(pivot, { p, heading });
@@ -105,7 +105,7 @@
             return [point[0] - center[0], point[1] + 0.121, point[2] - center[1] + 0.034];
           }
           if (bed) return [0.09 * side, 0.19, -0.441];
-          const ankle = couch || desk || table ? [0.09 * side, 0.097, -0.441] : foot(phase, side, false);
+          const ankle = desk || table ? [0.09 * side, 0.097, -0.441] : foot(phase, side, false);
           ankle[1] += S.HomeGait.floorLevel(
             { p: center, heading: angle },
             ankle[0],
@@ -119,7 +119,7 @@
       const [dx, dz, h] = gait ? gait.feet[i].anchor : [x, z - 0.043, y - 0.097];
       return [center[0] + dx * c - dz * s, center[1] + dx * s + dz * c, h];
     });
-    return { center, angle, legs, contact, gait };
+    return { center, angle, legs, contact, gait, chair };
   }
   // Four samples under each sole. Use the posed heel, arch, ball and
   // toe for contact shading while the sound system keeps the stationary
@@ -361,6 +361,7 @@
         angle,
         legs,
         gait,
+        chair,
       } = floorPose({ p, heading, phase, walking, action, guide, pivot });
       const theta = -angle;
       group(x, 0, z, theta, () => {
@@ -400,10 +401,14 @@
                 0,
                 0.684,
                 -0.022,
-                -turn * 0.83,
+                -turn * 0.83 - 0.19 * (chair?.relax || 0),
                 head,
                 -bend * 0.79,
-                wash ? -0.326 : (carry?.pitch ?? -lean * 0.54),
+                chair
+                  ? -0.0189 + 0.47 * (lean - 0.035) - 0.151 * (chair.relax || 0)
+                  : wash
+                    ? -0.326
+                    : (carry?.pitch ?? -lean * 0.54),
               );
             },
             bend,
@@ -423,13 +428,20 @@
             d = Math.hypot(y, zz);
           const h = cycling ? Math.sqrt(Math.max(0.001, 0.446 ** 2 - d * d * 0.25)) : 0.045;
           const knee = step?.knee || [dx, hips + y / 2 - (h * zz) / d, zz / 2 + (h * y) / d];
-          if (sits) {
+          if (sits && !chair) {
             knee[1] = hips - 0.035;
             knee[2] = -0.397;
           }
           capsule(2 + slot, hip, knee, 0.09, 0.068);
           capsule(10 + slot, knee, ankle, 0.066, 0.047);
-          S.HomeAvatar.trousers(m, hip, knee, ankle, coarse, axes ? { torso, axes } : null);
+          S.HomeAvatar.trousers(
+            m,
+            hip,
+            knee,
+            ankle,
+            coarse,
+            axes ? { torso, axes, cushion: chair && chair.stage !== 'turn' ? chair.center[0] : null } : null,
+          );
           cuff(knee, ankle, 0.835, 0.895, 0.058, 0.056, 0x28344b);
           cuff(knee, ankle, 0.895, 0.952, 0.056, 0.054, 0x475473);
           rod(along(knee, ankle, 0.935), ankle, 0.043, 0xc1b7a4, T.linen, 14, 0.041);
@@ -442,7 +454,11 @@
           const arm = step ? torso[0] + 0.231 * side : 0.213 * side;
           const elbow = [arm, sy - 0.272, sz + 0.04];
           const wrist = [arm, sy - 0.506, sz - 0.072];
-          if (cycling) {
+          const transfer = chair ? S.HomeChair.arm(chair, step, shoulder) : null;
+          if (transfer) {
+            elbow.splice(0, 3, ...transfer.elbow);
+            wrist.splice(0, 3, ...transfer.wrist);
+          } else if (cycling) {
             wrist.splice(0, 3, ...S.HomeAvatar.handle(side));
             bendElbow(shoulder, elbow, wrist, side, 0.79);
           } else if (board) {
@@ -486,9 +502,11 @@
           } else if (cycling) {
             capsule(4 + slot, wrist, [side * 0.25, 1.26, -0.689], 0.035, 0.046);
           } else {
-            const tip = sits
-              ? [side * (desk ? 0.09 : 0.101), wrist[1] - 0.009, wrist[2] - 0.138]
-              : [wrist[0] - 0.007 * side, wrist[1] - 0.144, wrist[2] - 0.018 + 0.034 * swing];
+            const tip =
+              transfer?.tip ??
+              (sits
+                ? [side * (desk ? 0.09 : 0.101), wrist[1] - 0.009, wrist[2] - 0.138]
+                : [wrist[0] - 0.007 * side, wrist[1] - 0.144, wrist[2] - 0.018 + 0.034 * swing]);
             capsule(4 + slot, wrist, tip, 0.032, 0.022);
           }
           S.HomeAvatar.sleeve(m, shoulder, elbow, wrist, coarse);
@@ -499,6 +517,14 @@
           // Offset the skin cap into the palm to avoid a coplanar cuff seam.
           rod(sleeve, along(elbow, wrist, 1.04), 0.035, skin, T.skin, 14, 0.031);
           if (side > 0 && dish) group(carry.grip[0], hips + carry.grip[1], carry.grip[2], 0, grasp);
+          else if (transfer)
+            group(
+              ...wrist,
+              0,
+              () => S.HomeAvatar.hand(m, [0, 0, 0], side, 'transfer', chair.reach),
+              0,
+              transfer.pitch,
+            );
           else if (!board)
             S.HomeAvatar.hand(m, wrist, side, cycling ? 'bar' : desk ? 'desk' : sits ? 'seat' : 'free', swing);
           if (side < 0) {
