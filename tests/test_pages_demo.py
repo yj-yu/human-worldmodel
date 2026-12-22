@@ -11359,6 +11359,54 @@ def test_home_rhythm_updates_probabilities_and_compares_with_targets_offline(
     assert not errors and not requests
 
 
+def test_home_previous_activity_what_if_leaves_the_recorded_choice_alone(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", requests.append)
+    page.fill("#hm-input", "평일처럼 직전 활동을 기억하고 25분 알아서 생활해")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector("#hm-pick [data-job]")
+    assert page.is_checked("#hm-goal-history")
+    tab = page.locator("#hm-pick .hm-return")
+    tab.locator("summary").click()
+    assert tab.locator("[data-next]").count() == 6
+    assert "82.0%" in tab.locator("[data-next=work]").inner_text()
+    assert tab.locator("[data-history=example]").is_visible()
+    tab.locator(".hm-prior").select_option("leisure")
+    assert "82.0%" not in tab.locator("[data-next=work]").inner_text()
+    assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    page.uncheck("#hm-goal-history")
+    assert not tab.count()
+    page.check("#hm-goal-history")
+    page.click("[data-hm=live-run]")
+    page.wait_for_selector("#hm-lived", timeout=65000)
+    box = page.locator("#hm-lived .hm-decision").nth(2)
+    box.locator(":scope > summary").click()
+    box.locator(".hm-return summary").click()
+    assert box.locator("[data-history=observed]").is_visible()
+    assert box.locator(".hm-prior").input_value() == "eat"
+    box.locator(".hm-prior").select_option("household")
+    assert box.locator("[data-history=example]").is_visible()
+    with page.expect_download() as saved:
+        page.click("[data-hm=live-save]")
+    rows = csv.DictReader(io.StringIO(saved.value.path().read_text()))
+    choices = [r for r in rows if r["chosen"] == "1"]
+    assert choices[0]["history_used"] == "0"
+    assert choices[1]["previous_activity"] == ""
+    assert choices[2]["previous_activity"] == "eat"
+    assert choices[2]["history_used"] == "1"
+    assert not errors and not requests
+
+
 def test_home_route_waits_for_the_body_and_exports_only_observed_minutes(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

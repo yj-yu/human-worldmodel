@@ -291,6 +291,16 @@ The basic CSV includes the cleanup toggle, the now, predicted and simulated minu
 
 Run `node tools/atlas/check_home_living.cjs --diaries` to repeat the seeded check with varying influence, a separate unassisted solve at each decision and a consistency check on the probability sum. At seed 203066, the controller considered 15,995 candidates across 1,117 decisions in 120 synthetic sessions with 50 dishwashing visits. The cue changed 136 first choices. This checks game mechanics only.
 
+### Remember the previous activity
+
+Start at 08:00 with `rest 15 minutes at the desk and drink 120 mL of water`. At 08:16 enter `weekday remember previous activity autoplay for 30 minutes`. Set Active energy and Carbs eaten to zero, leaving diary influence at 60%. With memory the desk wins. Switch it off and the sofa wins. The initial comparison holds body state and location fixed. The decisions after it depend on which path you take.
+
+The forecast takes the previous distinct episode only if the current onset falls strictly after the 04:00 boundary and the preceding minute is recorded. It preserves the switch probability. When memory is available, **Memory off** in the seven-class display shows the game's original distribution. In the six-class comparison, **Elapsed** and **History** are the two separately fitted [destination models](../evidence/DESTINATION.md) conditional on a change. Editing the previous activity in this comparison has no side effects. The 12:15 meal before any log is explicitly hypothetical.
+
+With the checkbox enabled the export also records `previous_activity`, `history_used`, `switch_probability`, `score_without_history`, `top_without_history` and columns prefixed by `no_history_p_`, `elapsed_given_change_` and `history_given_change_`. A blank conditional means the previous episode was unavailable. A zero slider still permits inspecting predictions.
+
+`node tools/atlas/check_home_living.cjs --history` repeats 120 synthetic runs at seed 203066, checks each same-state alternative with a separate solve and verifies replay. Of 1,118 decisions over 16,010 candidates, 1,019 had usable history. In five the best action differed from the original diary model. These counts describe this controller and test set only.
+
 ## Body-dependent routes
 
 `hwm_home_response.js` sends a gate through the same minute observer as the whole-body panel. Among other inputs, the home route can use sleep pressure (% Process S model scale) and caffeine concentration (mg/L). Neither is a measurement of sleepiness. For a wait, the observer starts after all prefix jobs and accepts only one metric at each integer minute. Hold `h` requires `h + 1` consecutive observations. Only the first qualifying time counts. There is one gate per route.

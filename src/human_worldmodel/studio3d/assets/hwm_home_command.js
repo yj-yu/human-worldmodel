@@ -203,12 +203,22 @@
     if (!marker.test(text)) return null;
     // Require an explicit day type. The clock itself never implies
     // permission to mix a population forecast into the game score.
+    const recall =
+      /^(?:직전\s*활동(?:을)?\s*(?:기억하고|기억해서|반영해서)|(?:remember|use) (?:the )?(?:last|previous) activity(?: and)?)\s+/u;
+    const first = recall.exec(text);
+    if (first) text = text.slice(first[0].length);
     const hint =
       /^(평일|주말)(?:\s*(?:생활\s*)?(?:패턴|리듬))?(?:으로|처럼|에)?\s+|^(weekday|weekend)\s+/u.exec(text);
     const mode = hint
       ? { mode: ['주말', 'weekend'].includes(hint[1] || hint[2]) ? 'weekend' : 'weekday' }
       : {};
     if (hint) text = text.slice(hint[0].length);
+    const after = recall.exec(text);
+    if (first || after) {
+      if (!hint || (first && after)) fail('homeAutoSyntax');
+      if (after) text = text.slice(after[0].length);
+      mode.history = true;
+    }
     const ko =
       /^(?:(?:집에서|혼자|이제부터)\s*)?(?:스스로|알아서|자율\s*생활|자유\s*생활)\s*(?:일상\s*)?(?:(?:생활|지내|살아)(?:하기|하자|해|기|자|봐|해봐)?\s*(?:줘|봐|보자)?|모드)?$/u;
     const en = /^(?:auto\s*play|live (?:on your own|autonomously))$/u;

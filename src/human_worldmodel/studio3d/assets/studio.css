@@ -49194,6 +49194,7 @@ html[lang='ko'] .inspect-actions button {
 #hm-root .hm-dish-load svg {
   flex: none;
 }
+#hm-root #hm-sheet input#hm-goal-history,
 #hm-root #hm-sheet input#hm-goal-tidy,
 #hm-root #hm-sheet input#hm-manual {
   width: 18px;
@@ -52078,6 +52079,35 @@ html[lang='ko'] .inspect-actions button {
   margin-right: 5px;
   border-radius: 50%;
   vertical-align: 1px;
+}
+#hm-root .hm-decision .hm-recall-pick,
+#hm-root .hm-rhythm .hm-recall-pick {
+  color: var(--hm-accent);
+  font-size: 12px;
+}
+#hm-root .hm-return-stats {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+#hm-root .hm-return-stats b {
+  display: inline-block;
+  min-width: 54px;
+  color: var(--hm-accent);
+}
+#hm-root .hm-return-stats[data-history=example] p:first-child {
+  color: var(--hm-warm);
+}
+#hm-root .hm-return-stats .hm-effects td {
+  background-image: linear-gradient(to right,#afc6ed70 var(--odds),transparent var(--odds));
+  background-repeat: no-repeat;
+  background-size: 100% 3px;
+  background-position: bottom;
+}
+#hm-root .hm-return-stats .hm-effects td:last-child {
+  background-image: linear-gradient(to right,#79e7c9 var(--odds),transparent var(--odds));
+}
+#hm-root .hm-return-stats .hm-effects th:first-child {
+  width: 40%;
 }
 .hm-cat-sleep { background: #b1adff; }
 .hm-cat-eat { background: #ffc871; }

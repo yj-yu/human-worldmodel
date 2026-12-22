@@ -79,7 +79,8 @@ for (let i = 0; i < 120; i++) {
       bladder: between(100, 500),
       roomCO2: between(450, 750),
     };
-    if (process.argv.includes('--diaries')) {
+    if (process.argv.includes('--diaries') || process.argv.includes('--history')) {
+      opts.history = process.argv.includes('--history');
       opts.mode = i % 2 ? 'weekday' : 'weekend';
       opts.preference = (i * 79) % 101;
     }
@@ -98,6 +99,18 @@ for (let i = 0; i < 120; i++) {
         assert.equal(choice.unaided.job.input.kind, control.best.job.input.kind);
         assert.equal(choice.unaided.neutral, control.best.score);
         if (!opts.preference) assert.deepEqual(choice.rows, control.rows);
+        if (opts.history) {
+          const without = L.decide(day, position, { ...plan, history: false }, steps.at(-1)?.best);
+          assert.deepEqual(choice.noHistory.job, without.best.job);
+          assert.equal(choice.noHistory.noHistoryScore, without.best.score);
+          assert.deepEqual(choice.pattern.baseline, without.pattern.probabilities);
+          if (choice.pattern.previous) {
+            stats.history = (stats.history || 0) + 1;
+            assert.equal(choice.pattern.switchProbability, without.pattern.switchProbability);
+            if (JSON.stringify(choice.best.job) !== JSON.stringify(without.best.job))
+              stats.historyChanged = (stats.historyChanged || 0) + 1;
+          } else assert.deepEqual(choice.rows, without.rows);
+        }
       }
       assert(
         globalThis.HWMStudio.HomeLivingView.forecast(choice, day, {

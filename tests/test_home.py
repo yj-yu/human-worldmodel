@@ -2081,6 +2081,101 @@ def test_home_rhythm_observes_only_completed_minutes_of_the_same_diary():
     )
 
 
+def test_home_history_requires_a_completed_previous_episode_in_the_same_diary():
+    run(
+        LIVING
+        + """
+    const R=HWMStudio.HomeRhythm;
+    const a=place(H.initial({start:705}),'desk',{kind:'rest',duration:15});
+    const b=place(a,'sink',{kind:'water',amount:200,duration:5});
+    const c=place(b,'sink',{kind:'water',amount:100,duration:10});
+    const d=place(c,'sofa',{kind:'rest',duration:20});
+    const historyAt=(day,t)=>R.forecast(day,'weekday',t,true);
+    assert.equal(historyAt(d,0).previous,null);
+    assert.equal(historyAt(d,15).previous,null);
+    assert.deepEqual(historyAt(d,20),historyAt(b));
+    const p=historyAt(d,30);
+    assert.deepEqual(p,historyAt(c));
+    assert.equal(p.current,'eat');
+    assert.equal(p.previous,'work');
+    assert.equal(p.elapsed,15);
+    assert.equal(historyAt(d).previous,'eat');
+    const ref=R.forecast(c,'weekday');
+    assert.deepEqual(ref.probabilities,p.baseline);
+    assert.equal(ref.switchProbability,p.switchProbability);
+    const alt=R.predict(735,false,'eat',15,'leisure');
+    const j=R.names.indexOf('work'),i=R.names.indexOf('eat');
+    assert.equal(p.probabilities[i],ref.probabilities[i]);
+    assert.deepEqual(alt.control,p.control);
+    assert.notDeepEqual(alt.conditional,p.conditional);
+    assert.equal(p.control[j].toFixed(3),'0.256');
+    assert.equal(p.conditional[j].toFixed(3),'0.820');
+    assert.equal(p.probabilities[j].toFixed(3),'0.550');
+    for (const row of [p.control,p.conditional]) {
+      assert.equal(row[i],0);
+      assert(Math.abs(row.reduce((s,x)=>s+x)-1)<1e-10);
+    }
+    assert.deepEqual(R.predict(735,false,'eat',15,'eat'),R.predict(735,false,'eat',15));
+    // An onset exactly at 04:00 is left-censored. Later same-day transitions work.
+    assert.equal(historyAt({...c,start:225}).previous,null);
+    assert.equal(historyAt({...c,start:226}).previous,'work');
+    assert.equal(historyAt({...c,start:211}).elapsed,null);
+    assert.equal(historyAt({...c,start:1430}).previous,'work');
+    assert.equal(historyAt({...c,start:207}),null);
+    """
+    )
+
+
+def test_home_history_prompt_and_decision_export():
+    run(
+        LIVING
+        + """
+    (async()=>{
+      const a=place(H.initial({start:480}),'desk',{kind:'rest',duration:15});
+      const b=place(a,'sink',{kind:'water',amount:120,duration:1});
+      const select=history=>L.decide(b,M.stations.sink[0],
+        L.start(b,{mode:'weekday',minutes:30,carbs:0,energy:0,history}));
+      const active=select(true),control=select(false);
+      assert.equal(active.best.job.id,'desk');
+      assert.equal(control.best.job.id,'sofa');
+      assert.deepEqual(active.noHistory.job,control.best.job);
+      assert.equal(active.noHistory.noHistoryScore,control.best.score);
+      const options={mode:'weekend',history:true,minutes:60};
+      for(const s of ['직전 활동을 기억하고 주말처럼 60분 알아서 생활해',
+                      'weekend remember the last activity autoplay for an hour']){
+        assert.deepEqual((await read(s)).living,options);
+      }
+      assert.throws(()=>L.start(H.initial(),{history:1}),/homeGoal/);
+      assert.equal(L.start(H.initial(),{history:true}).history,false);
+      const day=H.initial();
+      assert.deepEqual(runGame(day,{...options,preference:0}).day,runGame(day).day);
+      const game=runGame(day,options);
+      const [head,...rows]=(await V.csv(game).text()).trimEnd().split(String.fromCharCode(10)).map(s=>s.split(','));
+      const choices=rows.filter(row=>row[head.indexOf('chosen')]==='1');
+      assert(rows.every(r=>r.length===head.length));
+      assert.equal(choices.length,game.steps.length);
+      assert.equal(choices[0][head.indexOf('switch_probability')],'');
+      assert.equal(choices[1][head.indexOf('history_used')],'0');
+      assert(choices.some(r=>r[head.indexOf('history_used')]==='1'));
+      for (const [i,row] of choices.entries()) {
+        const get=k=>row[head.indexOf(k)], p=game.steps[i].pattern;
+        assert.equal(get('previous_activity'),p.previous??'');
+        for (const k of HWMStudio.HomeRhythm.names) {
+          if (!p.previous) {
+            assert.equal(get('history_given_change_'+k),'');
+            assert.equal(get('no_history_p_'+k),get('atus_p_'+k));
+          } else {
+            const w=Number(get('switch_probability'));
+            const expected=k===p.current ? 1-w : w*Number(get('history_given_change_'+k));
+            assert(Math.abs(Number(get('atus_p_'+k))-expected)<2e-8);
+          }
+        }
+      }
+    })().catch(e=>{console.error(e);process.exitCode=1});
+    """
+    )
+
+
 def test_autoplay_rhythm_discloses_its_alternative_and_zero_has_no_effect():
     run(
         LIVING

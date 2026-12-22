@@ -83,6 +83,7 @@
       <div id="hm-weight" hidden>
       <label for="hm-goal-preference">${t('일지 반영 강도', 'Diary influence')}<output id="hm-influence" for="hm-goal-preference"></output></label>
       <input type="range" id="hm-goal-preference" min="0" max="100" value="${plan.preference}">
+      <label class="hm-manual"><input type="checkbox" id="hm-goal-history" ${plan.history ? 'checked' : ''}>${t('직전 활동 기억하기', 'Remember previous activity')}</label>
       </div>
       <details id="hm-goals"><summary>${t('게임 목표 조절', 'Adjust game targets')}</summary>
         <p>${t('활동과 탄수화물은 시작 전 2시간부터 누적합니다. 0으로 두면 자전거나 간식을 고르지 않습니다. 수분은 하루 시작 대비 변화량이며 목표에서 ±45 mL까지 허용합니다.', 'Energy and carbs count from two hours before the run. Set either to zero to skip cycling or snacks. Net fluid is relative to day start with ±45 mL tolerance.')}</p>
@@ -106,6 +107,7 @@
       food: $('goal-food').value,
       tidy: $('goal-tidy').checked,
       mode: $('goal-mode').value,
+      history: $('goal-history').checked,
       preference: $('goal-preference').valueAsNumber,
       ...Object.fromEntries(Object.keys(L.fields).map((k) => [k, $('goal-' + k).valueAsNumber])),
     };
@@ -129,13 +131,8 @@
     if (!items.some((x) => S.Foods.record(x.id).per100.moisture === null)) return '';
     return `<p class="hm-rules">${t('수분 함량이 표시되지 않은 식품은 수분 계산에서 빠집니다.', 'Foods with unreported moisture contribute no water to the estimate.')}</p>`;
   }
-  function diary(c, day, l) {
-    if (!c.mode || c.mode === 'off') return '';
-    const { t } = l;
-    if (!c.pattern)
-      return `<p class="hm-rules">${t('03:45~03:59에는 같은 일지에서 15분 뒤를 볼 수 없어 목표만 적용합니다.', 'From 03:45 to 03:59 the same diary has no 15-minute target. Using game targets alone.')}</p>`;
-    const { current, elapsed, probabilities: p, reference } = c.pattern;
-    const label = {
+  function activityLabels(t) {
+    return {
       sleep: t('수면', 'Sleep'),
       eat: t('식사·음료', 'Food or drink'),
       household: t('집안일', 'Household'),
@@ -144,7 +141,70 @@
       exercise: t('운동·레포츠', 'Exercise'),
       other: t('기타', 'Other'),
     };
-    const pct = (n) => (100 * n).toFixed(1) + '%';
+  }
+  const pct = (n) => (100 * n).toFixed(1) + '%';
+  // A counterfactual query never enters the decision, log or CSV.
+  function returnChart({ wall, mode, current, elapsed, previous }, prior, t) {
+    const label = activityLabels(t),
+      R = S.HomeRhythm;
+    const v = R.predict(Number(wall), mode === 'weekend', current, Number(elapsed), prior);
+    const { control, conditional, switchProbability: q } = v;
+    const i = R.names.indexOf(prior);
+    const actual = previous === prior;
+    return `<div class="hm-return-stats" data-history="${actual ? 'observed' : 'example'}">
+      <p>${actual ? t('기록에 있는 직전 활동', 'Recorded previous activity') : t('가정한 상황 · 선택과 기록에 영향 없음', 'What if · no effect on choices or history')}</p>
+      <div><b>${pct(q)}</b> ${t('15분 뒤 활동이 달라질 확률', 'Chance of a different activity in 15 min')}</div>
+      <div><b>${pct(q * conditional[i])}</b> ${t('복귀 확률 · ', 'Overall return · ')}${label[prior]}</div>
+      <p>${t('활동이 바뀐 경우만 100%로 보면', 'Among changes only, rescaled to 100%')}</p>
+      <table class="hm-effects"><thead><tr><th>${t('활동', 'Activity')}</th><th>${t('경과만', 'Elapsed')}</th><th>${t('직전 포함', 'History')}</th></tr></thead>
+      <tbody>${R.names
+        .map((k, j) =>
+          k === current
+            ? ''
+            : `<tr data-next="${k}" class="${i === j ? 'hm-reason' : ''}"><th scope="row">${label[k]}</th>
+      <td style="--odds:${100 * control[j]}%">${pct(control[j])}</td><td style="--odds:${100 * conditional[j]}%">${pct(conditional[j])}</td></tr>`,
+        )
+        .join('')}</tbody></table>
+    </div>`;
+  }
+  function changeHistory(select, l) {
+    const box = select.closest('.hm-return');
+    box.querySelector('.hm-return-result').innerHTML = returnChart(box.dataset, select.value, l.t);
+  }
+  function historyPanel(c, l) {
+    if (!c.history) return '';
+    const { t } = l,
+      label = activityLabels(t),
+      f = c.pattern;
+    const ok = f.current && f.elapsed !== null;
+    const { current, elapsed, wall } = ok ? f : { current: 'eat', elapsed: 15, wall: 735 };
+    const { previous } = f;
+    const start = previous || (current === 'work' ? 'leisure' : 'work');
+    const summary = previous
+      ? `${t('직전', 'Previous')} · ${label[previous]}  →  ${label[current]}`
+      : t('직전 활동을 가정해 보기', 'Try a previous activity');
+    return `${previous ? '' : `<p>${t('서로 다른 두 활동이 기록되면 직전 활동을 반영합니다.', 'History starts after two distinct activities are recorded.')}</p>`}
+    <details class="hm-return" data-wall="${wall}" data-current="${current}" data-mode="${c.mode}" data-elapsed="${elapsed}" data-previous="${previous || ''}">
+      <summary>${summary}</summary>
+      <p>${ok ? t('현재', 'Now') : t('예시', 'Example')} · ${S.WorldView.clock(wall)} · ${label[current]} ${elapsed}${t('분 경과', ' min elapsed')}</p>
+      <label>${t('직전 활동', 'Previous activity')}<select class="hm-prior">${S.HomeRhythm.names
+        .filter((k) => k !== current)
+        .map(
+          (k) =>
+            `<option value="${k}" ${k === start ? 'selected' : ''}>${label[k]}${k === previous ? t(' · 기록', ' · recorded') : ''}</option>`,
+        )
+        .join('')}</select></label>
+      <div class="hm-return-result" aria-live="polite">${returnChart({ current, elapsed, wall, mode: c.mode, previous }, start, t)}</div>
+      <p>${t('두 열 모두 시각·현재 활동·경과 시간을 씁니다. 오른쪽은 직전 활동까지 반영합니다.', 'Both columns use the time, current activity and duration. History also includes the previous activity.')}</p>
+    </details>`;
+  }
+  function diary(c, day, l) {
+    if (!c.mode || c.mode === 'off') return '';
+    const { t } = l;
+    if (!c.pattern)
+      return `<p class="hm-rules">${t('03:45~03:59에는 같은 일지에서 15분 뒤를 볼 수 없어 목표만 적용합니다.', 'From 03:45 to 03:59 the same diary has no 15-minute target. Using game targets alone.')}</p>`;
+    const { current, elapsed, probabilities: p, reference } = c.pattern;
+    const label = activityLabels(t);
     const lead = S.HomeRhythm.names[p.indexOf(Math.max(...p))];
     const context = current
       ? label[current] +
@@ -157,11 +217,14 @@
      <p>${context}</p>
      <div class="hm-distribution" aria-hidden="true">${S.HomeRhythm.names.map((k, i) => `<i class="hm-cat-${k}" style="width:${p[i] * 100}%"></i>`).join('')}</div>
      <details class="hm-odds"><summary>${label[lead]} ${pct(Math.max(...p))} · ${t('전체 확률', 'All probabilities')}</summary>
-      <table class="hm-effects"><thead><tr><th>${t('활동', 'Activity')}</th>${current ? `<th>${t('경과 제외', 'No elapsed')}</th>` : ''}<th>${t('예측', 'Forecast')}</th></tr></thead>
-       <tbody>${S.HomeRhythm.names.map((k, i) => `<tr data-category="${k}"><th scope="row"><i class="hm-cat-${k}"></i>${label[k]}</th>${current ? `<td>${pct(reference[i])}</td>` : ''}<td>${pct(p[i])}</td></tr>`).join('')}</tbody></table>
+      <table class="hm-effects"><thead><tr><th>${t('활동', 'Activity')}</th>${current ? `<th>${c.pattern.previous ? t('기억 끔', 'Memory off') : t('경과 제외', 'No elapsed')}</th>` : ''}<th>${t('예측', 'Forecast')}</th></tr></thead>
+       <tbody>${S.HomeRhythm.names.map((k, i) => `<tr data-category="${k}"><th scope="row"><i class="hm-cat-${k}"></i>${label[k]}</th>${current ? `<td>${pct(c.pattern.previous ? c.pattern.baseline[i] : reference[i])}</td>` : ''}<td>${pct(p[i])}</td></tr>`).join('')}</tbody></table>
        <p>${t('2022~24년 미국 성인 생활시간조사(ATUS)에서 학습했습니다. 수면은 장소 미상이고, 기타에는 외출과 개인 용무가 포함됩니다.', 'Fitted to 2022–24 US adult time diaries (ATUS). The sleep location was unobserved. Other includes time away and personal care.')}</p>
-       <p>${t('2025년에 활동이 바뀐 시점의 1순위 정답률은 1.3%였습니다. 분류별 확률과 행동 시간에 비례해 게임 점수를 조정합니다. 기타에는 가점을 주지 않습니다.', 'The top class matched 1.3% of actual changes in 2025. The game favours category matches in proportion to probability and duration, up to 15 min. Other gets no bonus.')}</p>
+       <p>${c.history ? t('2018~19년 일지에서 활동이 바뀔 때 다음 활동을 1순위로 맞힌 비율은 경과 모델 47.6%, 직전 포함 48.6%입니다.', 'Among changes in 2018–19, the top destination matched 47.6% with Elapsed and 48.6% with History.') : t('2025년에 실제로 활동이 바뀐 시점에서 일곱 분류 중 1순위가 맞은 비율은 1.3%였습니다.', 'The top of all seven classes matched 1.3% of actual changes in 2025.')}
+       ${t('각 활동의 확률과 시간에 비례해 점수를 조정합니다. 기타에는 가점이 없습니다.', 'Game bonuses scale with probability and duration up to 15 min. Other gets no bonus.')}</p>
      </details>
+     ${historyPanel(c, l)}
+     ${c.pattern.previous ? `<p class="hm-recall-pick">${c.best === c.noHistory ? t('직전 활동을 빼도 같은 선택', 'Same choice with memory off') : t('기억을 끄면 ', 'Memory off would choose ') + name(c.noHistory.job, l)}</p>` : ''}
      <p class="hm-unaided">${t('강도', 'Influence')} ${c.preference}% · ${c.unaided === c.best ? t('목표만 쓸 때와 같은 선택', 'Same choice as targets alone') : t('목표만 쓰면 ', 'Targets alone would choose ') + name(c.unaided.job, l)}</p>
     </section>`;
   }
@@ -205,8 +268,9 @@
         ${readings(steps[0].now, plan.goal, now, [t('시작', 'Start'), t('목표', 'Goal'), t('결과', 'End')], null, l, true)}
       </div>
       <h4>${t('어떻게 골랐을까?', 'How were the choices made?')}</h4>
+      ${plan.history ? `<p class="hm-change-total">${t('직전 활동으로 달라진 선택', 'Choices affected by history')} · ${steps.filter((s) => s.best !== s.noHistory).length} / ${steps.length}</p>` : ''}
       <p>${t('각 시점의 예측은 첫 행동 뒤에 쉬는 경우입니다. 그다음 선택에 따라 결과가 달라집니다.', 'Each forecast assumes rest after that choice. Later decisions change the outcome.')}</p>
-      ${steps.map((s) => `<details class="hm-decision"><summary><time>${l.at(day.start, s.at)}</time> ${name(s.best.job, l)}</summary></details>`).join('')}
+      ${steps.map((s) => `<details class="hm-decision"><summary><time>${l.at(day.start, s.at)}</time> ${name(s.best.job, l)}${s.best !== s.noHistory ? ` <b class="hm-recall-pick">${t('기억 영향', 'History changed pick')}</b>` : ''}</summary></details>`).join('')}
       ${B.action('live-save', t('선택과 대안 CSV 저장', 'Export choices CSV'), 'folder', 'hm-secondary')}
       ${B.action('live-journal', t('몸 상태와 활동 기록', 'Body and activity'), 'pulse', 'hm-secondary')}
       ${B.action('back', t('직접 움직이기', 'Take control'), 'profile', 'hm-go')}
@@ -269,6 +333,17 @@
           ...diaryNames.map((k) => 'no_elapsed_p_' + k),
         ]
       : [];
+    if (session.plan.history)
+      activityFields.push(
+        'previous_activity',
+        'history_used',
+        'switch_probability',
+        'score_without_history',
+        'top_without_history',
+        ...diaryNames.map((k) => 'no_history_p_' + k),
+        ...diaryNames.map((k) => 'elapsed_given_change_' + k),
+        ...diaryNames.map((k) => 'history_given_change_' + k),
+      );
     const data = [
       fields.concat(
         ...['goal', 'now', 'predicted', 'simulated_end'].map((prefix) => tags.map((k) => prefix + '_' + k)),
@@ -330,10 +405,31 @@
                 ...diaryNames.map((_, j) => step.pattern?.reference[j].toFixed(8) ?? ''),
               ]
             : []),
+          ...(session.plan.history
+            ? [
+                step.pattern?.previous ?? '',
+                Number(!!step.pattern?.previous),
+                step.pattern?.switchProbability?.toFixed(8) ?? '',
+                row.noHistoryScore.toFixed(6),
+                Number(row === step.noHistory),
+                ...['baseline', 'control', 'conditional'].flatMap((key) =>
+                  diaryNames.map((_, j) => step.pattern?.[key]?.[j].toFixed(8) ?? ''),
+                ),
+              ]
+            : []),
         ]);
       }
     }
     return new Blob([data.map((row) => row.join(',')).join('\n') + '\n'], { type: 'text/csv;charset=utf-8' });
   }
-  S.HomeLivingView = Object.freeze({ editor, options, forecast, summary, mountLog, csv, title });
+  S.HomeLivingView = Object.freeze({
+    editor,
+    options,
+    forecast,
+    summary,
+    mountLog,
+    csv,
+    title,
+    changeHistory,
+  });
 })(globalThis);

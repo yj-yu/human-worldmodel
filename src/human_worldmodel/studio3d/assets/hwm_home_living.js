@@ -30,6 +30,8 @@
     if (!['all', 'leftovers', ...S.Foods.labels].includes(food)) throw new RangeError('food');
     const tidy = options.tidy === undefined ? true : options.tidy;
     if (typeof tidy !== 'boolean') throw new RangeError('homeGoal');
+    const history = options.history === undefined ? false : options.history;
+    if (typeof history !== 'boolean') throw new RangeError('homeGoal');
     const mode = options.mode === undefined ? 'off' : options.mode;
     const preference = options.preference === undefined ? 60 : options.preference;
     if (
@@ -44,6 +46,7 @@
       food,
       tidy,
       mode,
+      history: mode !== 'off' && history,
       preference,
       start: day.at,
       end: day.at + goal.minutes,
@@ -180,7 +183,7 @@
     if (day.at >= plan.end) return null;
     const now = state(day, plan);
     const horizon = Math.min(1440, day.at + 30);
-    const pattern = plan.mode === 'off' ? null : S.HomeRhythm.forecast(day, plan.mode);
+    const pattern = plan.mode === 'off' ? null : S.HomeRhythm.forecast(day, plan.mode, day.at, plan.history);
     const useDiary = pattern && plan.preference > 0;
     const rows = [];
     for (const job of candidates(day, plan, now, previous, useDiary)) {
@@ -210,15 +213,27 @@
         // to the 15-minute population distribution. Other gets no bonus.
         // A two-minute drink gets at most 2/15 of the food preference.
         const neutral = Object.values(cost).reduce((a, b) => a + b, 0);
+        let noHistoryScore;
         if (useDiary) {
           const R = S.HomeRhythm;
           const label = R.category(job.id, kind);
-          const p = label === 'other' ? 0 : pattern.probabilities[R.names.indexOf(label)];
-          const span = Math.min(15, job.input.duration || 0);
-          cost.rhythm = (plan.preference / 100) * (1 - (p * span) / 15);
+          const j = R.names.indexOf(label);
+          const span = label === 'other' ? 0 : Math.min(15, job.input.duration || 0);
+          const term = (values) => (plan.preference / 100) * (1 - (values[j] * span) / 15);
+          cost.rhythm = term(pattern.probabilities);
+          if (pattern.previous) noHistoryScore = neutral + term(pattern.baseline);
         }
         const score = neutral + (cost.rhythm || 0);
-        rows.push({ job, end: next.at, metres, after, cost, score, neutral });
+        rows.push({
+          job,
+          end: next.at,
+          metres,
+          after,
+          cost,
+          score,
+          neutral,
+          noHistoryScore: noHistoryScore ?? score,
+        });
       } catch (err) {
         // Keep feasible options when an extra event would exhaust a log,
         // the day is about to end or an approach is unavailable.
@@ -236,6 +251,8 @@
     const unaided = rows
       .filter((r) => r.job.id !== 'desk')
       .reduce((a, b) => (!a || a.neutral > b.neutral ? b : a), null);
+    // Resolve equal costs in the original invitation order for both fits.
+    const noHistory = rows.reduce((a, b) => (!a || a.noHistoryScore > b.noHistoryScore ? b : a), null);
     rows.sort((a, b) => a.score - b.score);
     const best = rows[0];
     const base = rows.find((r) => r.job.id === 'wait');
@@ -252,8 +269,10 @@
       base,
       pattern,
       mode: plan.mode,
+      history: plan.history,
       preference: plan.preference,
       unaided,
+      noHistory,
       reason: best !== unaided ? 'rhythm' : best.job.input.kind === 'rest' ? 'comfort' : reason,
     };
   }

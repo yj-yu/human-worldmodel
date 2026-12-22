@@ -1138,7 +1138,9 @@
       const output = $('pick');
       const button = form.querySelector('[type=submit]');
       button.disabled = true;
-      const opened = ['.hm-odds', '.hm-reasons'].filter((key) => output.querySelector(key)?.open);
+      const opened = ['.hm-odds', '.hm-return', '.hm-reasons'].filter(
+        (key) => output.querySelector(key)?.open,
+      );
       output.replaceChildren();
       if (!form.checkValidity()) {
         output.textContent = t(
@@ -1388,6 +1390,7 @@
           e.target.setAttribute('aria-valuetext', label);
           return;
         }
+        if (e.target.matches('.hm-prior')) return cards.changeHistory(e.target, l);
         if (e.target.id.startsWith('hm-goal-')) return previewGame();
         if (e.target.closest('#hm-vent')) {
           if (open === 'time') showHeat();
