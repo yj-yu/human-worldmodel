@@ -48382,6 +48382,18 @@ html[lang='ko'] .inspect-actions button {
     height: 100%;
   }
 }
+@media (max-height: 614px) {
+  #hm-root:has(#hm-locations) #hm-sheet .hm-locations button {
+    min-height: 32px;
+    padding-block: 3px;
+  }
+  #hm-locations .hm-locations {
+    gap: 4px;
+  }
+  #hm-locations #hm-distance {
+    padding-block: 4px;
+  }
+}
 @media (min-width: 524px) and (max-height: 363px) {
   #hwm-world .hm-dialog:has(#hm-locations) .w-dialog-head {
     visibility: hidden;
@@ -51469,4 +51481,141 @@ html[lang='ko'] .inspect-actions button {
     width: calc(100% - min(49%, 315px));
     height: 100%;
   }
+}
+
+/* The same air controls work at the physical window and in Settings. */
+#hm-root #hm-gas {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: #cfdee3;
+  white-space: nowrap;
+  margin-left: 3px;
+}
+#hm-window-panel {
+  border-block: 1px solid var(--hm-line);
+  margin-block: 11px 8px;
+}
+#hm-vent, #hm-window-panel {
+  font-variant-numeric: tabular-nums;
+}
+#hm-vent summary, #hm-window-panel > summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-size: 13px;
+  font-weight: 580;
+}
+#hm-window-panel > summary {
+  font-size: 14px;
+}
+#hm-window-panel summary::marker, #hm-vent summary::marker {
+  color: var(--hm-accent);
+}
+#hm-window-panel > summary b, #hm-vent summary b {
+  color: var(--hm-accent);
+  float: right;
+  font-size: 12px;
+}
+#hm-vent .hm-air-row, #hm-content .hm-air-hero {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--hm-quiet);
+}
+#hm-content .hm-air-hero {
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+#hm-content .hm-air-hero svg, #hm-gap, #hm-ach {
+  color: var(--hm-accent);
+}
+#hm-content .hm-air-hero b {
+  margin-left: auto;
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+  color: var(--hm-ink);
+}
+#hm-vent .hm-air-row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+#hm-vent label {
+  font-size: 13px;
+  margin: 0;
+}
+#hm-root #hm-sheet #hm-vent input[type='range'] {
+  width: 100%;
+  max-width: 100%;
+  background: none;
+  accent-color: var(--hm-accent);
+  border: none;
+  height: 36px;
+  padding: 0;
+  margin: 0;
+  cursor: grab;
+}
+#hm-vent .hm-air-choice {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+#hm-root .hm-air-choice button {
+  min-height: 38px;
+  border: 1px solid var(--hm-line);
+  background: #ffffff08;
+  border-radius: 9px;
+  padding: 6px;
+  font-size: 13px;
+}
+#hm-root .hm-air-choice button[aria-pressed='true'], #hm-root .hm-air-choice button:hover {
+  border-color: #94f3cfa8;
+  color: var(--hm-accent);
+  background: #94f3cf12;
+}
+#hm-air-lines {
+  margin: 14px 0;
+  background: #07141aaa;
+  border-radius: 12px;
+  padding: 12px;
+}
+#hm-air-lines svg {
+  width: 100%;
+  display: block;
+  margin: 6px 0;
+}
+#hm-vent .hm-air-legends {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  line-height: 1.6;
+  font-size: 12px;
+  color: var(--hm-accent);
+}
+#hm-vent .hm-air-legends div + div {
+  color: var(--hm-warm);
+  text-align: right;
+}
+#hm-vent .hm-air-legends div::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 16px;
+  border-top: 2px solid currentColor;
+  margin-right: 5px;
+}
+#hm-vent .hm-air-legends div + div::before {
+  border-top-style: dashed;
+}
+#hm-vent .hm-air-legends b {
+  font-size: 17px;
+  display: block;
+}
+#hm-vent .hm-air-source {
+  border-bottom: 1px solid var(--hm-line);
+  padding-bottom: 10px;
+}
+#hm-root #hm-surface[data-pull='true'] {cursor: ew-resize;}
+#hm-root #hm-surface[data-sliding='true'] {cursor: grabbing;}
+@media (max-width: 1050px) {
+  #hm-root #hm-gas {display:none;}
 }

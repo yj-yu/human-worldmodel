@@ -39,7 +39,7 @@
     const queue = [];
     for (const { id, visit, input } of jobs) {
       if (visit || !input || at >= end) break;
-      const minutes = input.duration || S.Dynamics.events[input.kind]?.duration || 1;
+      const minutes = input.kind === 'window' ? 0 : input.duration || S.Dynamics.events[input.kind]?.duration || 1;
       queue.push({ at, id, input, minutes });
       at += minutes;
     }
@@ -53,7 +53,8 @@
     for (let i = 0; i < queue.length; i++) {
       const { id, input, minutes } = queue[i];
       if (d.at >= end) break;
-      if (i === skip || input.kind === 'rest') d = H.wait(d, Math.min(end - d.at, minutes));
+      if (input.kind === 'window') d = H.vent(d, input.opening);
+      else if (i === skip || input.kind === 'rest') d = H.wait(d, Math.min(end - d.at, minutes));
       else d = H.use(d, S.HomeMap.stations[id][0], id, input);
     }
     // Continue with quiet rest in the same room. Retain exposure even

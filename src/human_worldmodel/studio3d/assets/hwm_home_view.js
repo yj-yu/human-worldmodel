@@ -22,6 +22,7 @@
   const keys = ['hr', 'glucose', 'gut', 'bladder'];
   const place = (id, t) => t(...M.stations[id][2]);
   const iconAt = {
+    window: 'wind',
     sofa: 'clock',
     coffee: 'coffee',
     table: 'meal',
@@ -133,7 +134,7 @@
  ${btn('time', t('집 설정', 'Home settings'), icon('sliders', 18))}
  ${btn('help', t('조작 방법', 'Controls'), icon('info', 18))}
  </div></div>
- ${btn('journal', t('몸 상태와 활동 기록', 'Body and activity'), `<div id="hm-vitals"></div><div class="hm-sub">${icon('pulse', 16)}${t('가상 신체', 'Simulation')}<span>${t('기록', 'Log')} ${icon('more', 13)}</span></div>`, 'hm-glass hm-readout')}
+ ${btn('journal', t('몸 상태와 활동 기록', 'Body and activity'), `<div id="hm-vitals"></div><div class="hm-sub">${icon('pulse', 16)}${t('가상 신체', 'Simulation')}<i id="hm-gas"></i><span>${t('기록', 'Log')} ${icon('more', 13)}</span></div>`, 'hm-glass hm-readout')}
  ${btn('view', t('평면도와 3D 시점 전환', 'Toggle overview'), map(), 'hm-glass hm-mini')}
  ${S.HomeInside.markup(t)}
  ${S.HomeChairLens.markup(t, btn)}
@@ -201,6 +202,10 @@
     return `<label><span>${label}</span><select id="hm-${k}">${pairs.map(([id, text]) => `<option value="${id}" ${value === id ? 'selected' : ''}>${text}</option>`).join('')}</select></label>`;
   }
   function actionName(e, l) {
+    if (e?.kind === 'window')
+      return e.opening
+        ? l.t('거실 창 ' + e.opening + '% 열기', 'Open window ' + e.opening + '%')
+        : l.t('거실 창 닫기', 'Close window');
     if (!e || e.kind === 'rest') return l.t('휴식', 'Rest');
     const kind = e.kind === 'meal' ? l.t('식사', 'Meal') : l.eventName(e.kind);
     return kind + ' · ' + l.eventLine(e);
@@ -350,6 +355,8 @@
       .map(({ id, input, at, end, visit, replay, pickup }) => {
         if (visit)
           return `<li><time>${l.at(d.start, at)}</time><div><b>${place(id, t)}</b><small>${t('도착해서 직접 선택', 'Choose on arrival')}</small></div></li>`;
+        if (input?.kind === 'window')
+          return `<li><time>${l.at(d.start, at)}</time><div><b>${actionName(input, l)}</b><small>${t('창가까지 걸어가서 조절', 'Walk to the window and slide it')}</small></div></li>`;
         const kind = input?.kind || 'rest';
         return `<li><time>${l.at(d.start, at)}</time><div><b>${pickup ? place(pickup, t) + ' → ' : ''}${M.stations[id] ? place(id, t) : kind === 'walk' ? t('실내 이동', 'Indoor walk') : t('시간 보내기', 'Wait')} · ${end - at}${t('분', ' min')}</b><small>${actionName(input, l)}</small>${replay == null ? '' : action('replay-' + replay, t('다시 보기', 'Replay'), 'play', 'hm-repeat')}</div></li>`;
       })
@@ -396,6 +403,7 @@
    .join('')}
  <p>${t('가상 인체의 추정치입니다. 과량 섭취는 자료 범위를 벗어나며 소변 농도는 실제 검사에 쓸 수 없습니다.', 'Simulated estimates. Large portions extrapolate beyond available evidence. Urine results are unsuitable for clinical use.')}</p>
  ${d.log.some((x) => x.action?.kind === 'ergometer' || H.exposed(x)) ? '<p>' + t('발한 계산', 'Sweat model') + ' · ' + (d.person.thermalSweat ? t('열수지', 'Heat balance') : t('활동과 온도', 'Activity and temperature')) + '</p>' : ''}
+ <div class="hm-stat">${t('실내 CO₂', 'Room CO₂')} <b>${S.HomeAirView.ppm(S.HomeAir.read(d).ppm)}</b> · ${t('거실 창', 'Window')} ${S.HomeAirView.pct(d.opening, t)}</div>
  <h4>${t('집에서 한 일', 'Home history')} · ${d.log.length}</h4>
  ${steps(
    d.log
@@ -424,6 +432,7 @@
       [t('위치', 'Room'), placeName(player.p, t)],
       [t('실내 온도', 'Temperature'), d.temperature + ' °C'],
       [t('습도와 바람', 'Humidity and air'), climateText(d)],
+      [t('거실 창', 'Window'), S.HomeAirView.pct(d.opening, t) + ' · ' + S.HomeAirView.ppm(S.HomeAir.read(d).ppm)],
       [t('발한 계산', 'Sweat model'), d.person.thermalSweat ? t('열수지', 'Heat balance') : t('기본', 'Standard')],
       [t('조명', 'Lights'), { auto: t('자동', 'Auto'), on: t('켜짐', 'On'), off: t('꺼짐', 'Off') }[lights]],
       [t('창밖 날씨', 'Weather outside'), weatherName(state.sky || 'clear', t)],
@@ -501,6 +510,7 @@
       [t('실내 온도', 'Temperature'), current.day.temperature + '°C', d.temperature + '°C'],
       [t('습도', 'Humidity'), current.day.humidity + '%', d.humidity + '%'],
       [t('풍속', 'Air speed'), current.day.air + ' m/s', d.air + ' m/s'],
+      [t('거실 창', 'Window'), S.HomeAirView.pct(current.day.opening, t), S.HomeAirView.pct(d.opening, t)],
       [t('창밖', 'Outside'), weatherName(current.sky, t), weatherName(sky, t)],
       [t('조명', 'Lights'), lamp[current.lights], lamp[lights]],
     ];
@@ -581,6 +591,7 @@
    lights,
  )}
  ${weatherPanel(sky, t)}
+ ${S.HomeAirView.markup(d, t)}
  ${S.HomeSunView.markup(t, d, sun)}
  ${
    sound?.available
@@ -608,6 +619,7 @@
  ${!fallback ? `<p>${t('C나 사람 아이콘으로 눈높이와 3인칭을 전환합니다. 드래그해 둘러보고, 두 손가락이나 휠로 확대합니다. V로 집 전체를 봅니다. 벽에 붙으면 카메라가 잠시 가까워집니다.', 'Press C or tap the person to switch between first person and following your character. Drag to look, pinch or scroll to zoom. V toggles the overview. The camera pulls in near walls.')}</p>` : `<p>${t('이 기기에서는 평면도로 이동합니다. 신체 계산과 행동은 같습니다.', 'Using the floor plan on this device. Actions and physiology are identical.')}</p>`}
  ${!fallback ? '<p>' + t('행동 중 Z나 돋보기를 누르면 잠시 멈추고 가까이 봅니다. 드래그나 방향키로 돌리고 휠, 두 손가락 또는 +와 −로 확대율을 바꿉니다. Z를 다시 누르면 원래 시점으로 돌아갑니다.', 'During an action, press Z or tap the magnifier to pause for a close-up. Drag or use the arrow keys to orbit. Scroll, pinch or press + and − to zoom. Press Z again to return.') + '</p>' : ''}
  ${!fallback ? '<p>' + t('가구에 마우스를 올리면 이동 거리와 경로를 확인합니다. 식탁 옆 벽의 냉방기나 작은 조절기를 누르면 온도, 습도, 바람을 바꿀 수 있습니다.', 'Hover over furniture to check walking distance and route. Tap the wall unit or the controller beside the dining table to adjust temperature, humidity and air speed.') + '</p>' : ''}
+ <p>${t('목적지에서 거실 창을 골라 환기 전후의 실내 CO₂를 비교하세요. “20분 환기해 줘”라고 써도 됩니다.', 'Choose Window under Places to compare indoor CO₂. You can also type “ventilate for 20 minutes”.')}${fallback ? '' : t(' 눈높이에서 창 가까이 다가가 황동 손잡이를 좌우로 밀어 보세요. 놓기 전에 Esc를 누르면 취소합니다.', ' In first person, approach the glass and drag the brass handle sideways. Press Esc before releasing to cancel.')}</p>
  <p>${t('O나 몸속 아이콘으로 장기를 열고, 위·장과 순환, 요로를 번갈아 보세요. 드래그해 돌리거나 장기를 눌러 이름을 확인합니다.', 'Press O or tap Organs to explore digestion, circulation and the urinary tract. Drag to turn and tap a structure for its name.')}</p>
  <p>${t('WASD 이동 · 방향키 전진과 회전 · E 사용 · Esc 중단. 휴대폰은 왼쪽 원을 밉니다.', 'WASD to move, arrows for forward and turn, E to use, Esc to cancel. Slide the left pad on a phone.')}</p>
  <p>${t('시계에서 조명과 창밖 날씨를 바꿀 수 있습니다. 생활 소리의 음량을 높이면 발걸음과 빗소리가 들립니다. “비 오게 해 줘” 또는 “창밖에 눈 내려 줘”라고 입력해 보세요.', 'Change lighting and weather from the clock. Raise Room sound to hear footsteps and rain. Try “make it rain” or “let it snow”.')}</p>

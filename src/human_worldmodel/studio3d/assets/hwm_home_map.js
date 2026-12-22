@@ -51,8 +51,12 @@
     unit: { z: -1.58, y: 2.28, w: 1.19, h: 0.398, d: 0.261 },
     dial: { z: -0.714, y: 1.395, w: 0.314, h: 0.203, d: 0.044 },
   };
+  // Inner track of the sliding panel in front of the fixed glazing.
+  // Opening is expressed as a percentage of the 1.04 m clear travel.
+  const sash = Object.freeze({ origin: -1.48, end: 0.035, travel: 1.04, track: -3.698, y: 1.238, pull: 0.117 });
   const stations = {
     // standing position, point of interest, names and admissible actions
+    window: [[-0.965, -2.876], [-0.965, sash.y, sash.track], ['거실 창', 'Window'], []],
     sofa: [[0.622, -1.82], [1.34, 0.68, -1.82], ['소파', 'Sofa'], ['rest']],
     table: [[-1.6, -0.56], [-2.27, 0.87, -1.06], ['식탁', 'Table'], ['meal']],
     sink: [[-3.59, 0.37], [-4.43, 1, 0.37], ['싱크대', 'Sink'], ['water']],
@@ -247,6 +251,7 @@
     covering,
     coverings,
     sofaPad,
+    sash,
     walls,
     furniture,
     cooling,

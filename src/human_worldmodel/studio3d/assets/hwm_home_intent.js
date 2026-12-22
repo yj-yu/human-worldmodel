@@ -37,8 +37,12 @@
     const s = text
       .toLowerCase()
       .replace(/^(?:(?:walk|go|move)\s+to\s+(?:the\s+)?)/u, '')
-      .replace(/\s*(?:으로|로|에)?\s*(?:가자|이동|가\s*줘|가기|가)?[.!? ]*$/u, '');
+      .replace(/\s*(?:앞\s*)?(?:으로|로|에)?\s*(?:걸어\s*)?(?:가자|이동|가\s*줘|가기|가)?[.!? ]*$/u, '');
     const names = {
+      창문: 'window',
+      거실창: 'window',
+      '거실 창문': 'window',
+      'living room window': 'window',
       주방: 'sink',
       부엌: 'sink',
       거실: 'sofa',
@@ -170,6 +174,87 @@
   }
   // Split only at an explicit pause or destination. Let the quantity
   // grammar bind other conjunctions, durations and delays as one instruction.
+  // Window commands remain in the route at the point where the user
+  // placed them. They have no invented duration or metabolic effect.
+  // Window changes occupy a boundary. A duration attached to an opening
+  // is an explicit interval, whereas "in an hour" delays just the change.
+  function opening(raw, previous) {
+    const text = S.ScenarioPrompt.normalize(raw)
+      .replace(/[.! ]+$/u, '')
+      .replace(/^(?:please\s+|(?:나서|다시)\s*)/u, '');
+    const set = (value) => ({ id: 'window', input: { kind: 'window', opening: value } });
+    const wait = (amount, unit) => {
+      const duration = Number(amount) * (/^(시간|h)/.test(unit) ? 60 : 1);
+      if (duration < 1 || duration > 240) error('duration');
+      return { id: 'wait', input: { kind: 'rest', duration } };
+    };
+    const later =
+      /^(\d+)\s*(분|시간)\s*(?:(?:뒤|후)에?|있다가)\s*(.+)$/.exec(text) ||
+      /^(?:after |in )?(\d+)\s*(min(?:ute)?s?|hours?|h)(?: later)?\s+(.+)$/.exec(text);
+    if (later) {
+      const value = panel(later[3].replace(/^다시\s*/u, ''), previous);
+      if (value != null) return [wait(later[1], later[2]), set(value)];
+    }
+    const timed =
+      /^(?:거실\s*)?(?:(?:집|방)(?:을)?\s*)?(\d+)\s*(분|시간)\s*(?:간|동안)?\s*환기(?:를)?\s*(?:해|하고|하기|시켜)?(?:\s*(?:줘|주세요))?$/.exec(
+        text,
+      ) ||
+      /^(?:환기(?:를)?\s*|(?:ventilate|air out)(?: the room)?(?: for)?\s+)(\d+)\s*(분|시간|min(?:ute)?s?|hours?|h)(?:\s*(?:해|해줘))?$/.exec(
+        text,
+      );
+    if (timed) return [set(100), wait(timed[1], timed[2]), set(0)];
+    const interval = /^((?:거실\s*)?(?:창문|창)(?:을|은)?\s*)?(\d+)\s*(분|시간)\s*(?:간|동안)?\s*(.+)$/.exec(text);
+    const english = /^(.*\bwindow.*?) for (\d+)\s*(min(?:ute)?s?|hours?|h)$/.exec(text);
+    if (interval || english) {
+      const value = panel(english ? english[1] : (interval[1] || '') + interval[4], previous);
+      if (value != null) {
+        if (value === 0) error('roomSyntax');
+        const [, , amount, unit] = english || interval;
+        return [set(value), wait(amount, unit), set(0)];
+      }
+    }
+    const value = panel(text, previous);
+    if (value != null) return [set(value)];
+    if (
+      /창문|거실\s*창(?!밖)|환기(?!량)|\bwindow\b|\bventilate\b/.test(text) ||
+      (previous && /(?:닫|열어|열고|\b(?:shut|close) it\b)/u.test(text))
+    )
+      error('roomSyntax');
+    return null;
+  }
+  function panel(text, previous) {
+    if (
+      /^(?:환기(?:를)?\s*(?:해|하고|하기|시켜)(?:\s*(?:줘|주세요))?|ventilate(?: the room)?|air out(?: the room)?)$/.test(
+        text,
+      )
+    )
+      return 100;
+    const hasWindow = /^(?:거실\s*)?(?:창문|창)(?:을|은)?\s*/.exec(text);
+    if (hasWindow || previous) {
+      const part = text
+        .slice(hasWindow?.[0].length || 0)
+        .replace(/(?:\s*(?:줘|주세요))$/, '')
+        .trim();
+      if (/^(?:닫아|닫고|닫기|닫아\s*(?:두고|놓고|둬|놔))$/.test(part)) return 0;
+      const ko =
+        /^(?:(활짝|끝까지|완전히|절반|반)(?:만|쯤)?|(\d+)\s*(?:%|퍼센트)(?:만|로)?)?\s*(?:열어(?:\s*(?:두고|놓고|둬|놔)|서)?|열고|열기|개방(?:해|하고)?)$/.exec(
+          part,
+        );
+      if (ko) return ko[2] ? Number(ko[2]) : ko[1]?.endsWith('반') ? 50 : 100;
+    }
+    if (
+      /^(?:close|shut)\s+(?:the\s+)?(?:living room\s+)?window$/.test(text) ||
+      (previous && /^(?:close|shut) it$/.test(text))
+    )
+      return 0;
+    const en =
+      /^(half[- ]|fully )?open (?:the )?(?:living room )?window(?: (?:to )?(?:(halfway|half|fully|wide)|(\d+)\s*(?:%|percent)))?$/.exec(
+        text,
+      );
+    if (en && !(en[1] && (en[2] || en[3])))
+      return en[3] ? Number(en[3]) : (en[1] || en[2])?.startsWith('half') ? 50 : 100;
+    return null;
+  }
   function clauses(text) {
     const slices = text
       // Rising is the end of the same seated interval. Keep any next
@@ -182,16 +267,19 @@
         /(?:분|시간)\s*(?:동안\s*)?$/.test(line.slice(0, at)) ? '쉬고 ' : '1분 쉬고 ',
       )
       .replace(/(?:앉아\s*있다가|앉아\s*있다|쉬고)\s*(?:다시\s*)?일어나(?:서|고|기)?\s*/gu, '쉬고 ')
+      .replace(/열어\s*(?:두고|놓고)\s*/gu, '열고 ')
       .replace(/자고\s*(?:일어나서|나서)\s*/gu, '자고 ')
       .replace(/씻(?:고\s*나서|은\s*(?:후|뒤)(?:에)?)\s*/gu, '씻고 ')
       .replace(/(?:소변(?:을)?\s*본|쉬(?:를)?\s*한|배뇨한)\s*(?:후|뒤)(?:에)?\s*/gu, '소변 보고 ')
+      .replace(/(?:타고|탄\s*(?:후|뒤)에?)\s*(?=(?:(?:다시|거실)\s*)?(?:창문|창|닫아|닫기|환기))/gu, '타고 ')
       .split(
-        /(?<=먹고|마시고|씻고|보고|배뇨하고|쉬(?:를\s*)?하고|한 다음|앉고|쉬고|자고(?!\s*싶어)|타고|휴식하고|작업하고|일하고)\s*|(?:\s*[,，;]\s*|\s*그리고\s*|\s+(?:and(?: then)?|then)\s+)/iu,
+        /(?<=열고|열어두고|열어놓고|닫고|환기하고|먹고|마시고|씻고|보고|배뇨하고|쉬(?:를\s*)?하고|한 다음|앉고|쉬고|자고(?!\s*싶어)|타고|휴식하고|작업하고|일하고)\s*|(?:\s*[,，;]\s*|\s*그리고\s*|\s+(?:and(?: then)?|then)\s+)/iu,
       )
       .map((s) => s.trim())
       .filter(Boolean);
     const parts = [];
-    let phrases = [];
+    let phrases = [],
+      mentioned = false;
     function flush() {
       if (phrases.length) parts.push({ text: phrases.join(', ') });
       phrases = [];
@@ -199,6 +287,13 @@
     for (const s of slices) {
       if (!phrases.length && parts.at(-1)?.pause?.id === 'sofa' && /^stand\s+(?:back\s+)?up[.!? ]*$/iu.test(s))
         continue;
+      const jobs = opening(s, mentioned);
+      if (jobs) {
+        mentioned = true;
+        flush();
+        parts.push({ jobs });
+        continue;
+      }
       const pause = washing(s) || sleepVisit(s) || rest(s);
       if (pause) {
         flush();
@@ -206,13 +301,13 @@
       } else phrases.push(s);
     }
     flush();
-    return parts.some((p) => p.pause) ? parts : [{ text }];
+    return parts.some((p) => p.pause || p.jobs) ? parts : [{ text }];
   }
   function ending(text) {
     // "Go to" opens the controls without inferring that someone eats, works
     // under stress or voids just by visiting the room.
     const m =
-      /(?:^|\s+|[,，])(냉장고(?:를)?\s*(?:문\s*)?(?:열기|열어(?:\s*줘)?)|open\s+(?:the\s+)?(?:fridge|refrigerator)|(?:주방|부엌|식탁|냉장고|침실|침대|소파|거실|화장실|욕실|세면대|책상|실내 자전거|싱크대|커피 머신)\s*(?:으로|로|에)?\s*(?:가자|이동|가\s*줘|가기|가)|(?:go|move|walk)\s+to\s+(?:the\s+)?[a-z ]+)[.?! ]*$/iu.exec(
+      /(?:^|\s+|[,，])(냉장고(?:를)?\s*(?:문\s*)?(?:열기|열어(?:\s*줘)?)|open\s+(?:the\s+)?(?:fridge|refrigerator)|(?:주방|부엌|식탁|냉장고|침실|침대|소파|거실|화장실|욕실|세면대|책상|실내 자전거|싱크대|커피 머신|(?:거실\s*)?창문)\s*(?:앞\s*)?(?:으로|로|에)?\s*(?:걸어\s*)?(?:가자|이동|가\s*줘|가기|가)|(?:go|move|walk)\s+to\s+(?:the\s+)?[a-z ]+)[.?! ]*$/iu.exec(
         text,
       );
     if (!m || !m.index) return null;
@@ -295,9 +390,10 @@
     const jobs = [];
     let cursor = day,
       suggested = false;
-    for (const { text: line, pause } of parts) {
+    for (const { text: line, pause, jobs: windows } of parts) {
       let items;
-      if (pause) items = [pause];
+      if (windows) items = windows;
+      else if (pause) items = [pause];
       else {
         // In a reviewed home route the stand-alone noun after an explicit
         // rest means a void. Leave destination names and measurement queries alone.
@@ -323,7 +419,9 @@
       }
       for (const item of items) {
         if (jobs.length >= 24) error('count');
-        cursor = H.use(cursor, M.stations[item.id][0], item.id, item.input);
+        if (item.id === 'window') cursor = H.vent(cursor, item.input.opening);
+        else if (item.id === 'wait') cursor = H.wait(cursor, item.input.duration);
+        else cursor = H.use(cursor, M.stations[item.id][0], item.id, item.input);
         jobs.push(item);
       }
     }

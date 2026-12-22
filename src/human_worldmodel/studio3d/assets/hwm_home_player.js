@@ -139,7 +139,31 @@
     s.bob = s.walking && !reduced ? S.HomeGait.bob(s.phase) * (s.guide?.strength ?? 1) : 0;
     return { m, arrived };
   }
+  // Intersect a screen ray with the plane through the brass pull. Work
+  // in metres, so an oblique view, page zoom and DPI need no tuning.
+  function onRail(view, x, y) {
+    const { origin: o, direction: d } = view.ray(x, y);
+    if (d[2] >= -0.001) return null;
+    const t = (M.sash.track + M.sash.pull - o[2]) / d[2];
+    if (t <= 0) return null;
+    return [o[0] + t * d[0], o[1] + t * d[1]];
+  }
+  function grip(view, x, y, value, touch = false) {
+    const q = onRail(view, x, y);
+    const { origin, travel, y: level } = M.sash;
+    const left = origin + (value * travel) / 100;
+    const radius = touch ? 0.115 : 0.046;
+    if (!q || Math.abs(q[0] - left) > radius || Math.abs(q[1] - level) > 0.157 + radius) return null;
+    return { start: q[0] - left, value };
+  }
+  function pull(view, x, y, handle) {
+    const q = onRail(view, x, y);
+    if (!q) return handle.value;
+    const percent = (100 * (q[0] - handle.start - M.sash.origin)) / M.sash.travel;
+    return percent <= 2 ? 0 : percent >= 98 ? 100 : Math.round(percent);
+  }
   const targets = {
+    window: [[-3.88, -3.81, 0.99, -3.62], 2.43, 0.13],
     sofa: [M.furniture.sofa, 1.08],
     table: [M.furniture.table, 1.05],
     fridge: [M.furniture.fridge, 2.1],
@@ -181,5 +205,5 @@
     if (!point || !M.free(point) || (!plan && near < -ray.origin[1] / ray.direction[1])) return null;
     return { id: null, point };
   }
-  S.HomePlayer = Object.freeze({ initial, stop, aim, turn, step, pick, floorPick, go });
+  S.HomePlayer = Object.freeze({ initial, stop, aim, turn, step, pick, floorPick, go, grip, pull });
 })(globalThis);

@@ -8992,7 +8992,7 @@ def test_private_walkable_home_routes_are_cancellable_and_share_the_body_cursor(
     press("time")
     page.fill("#hm-temp", "31.5")
     page.select_option("#hm-lights", "on")
-    page.locator("#hm-settings button").click()
+    page.locator("#hm-settings button[type=submit]").click()
     assert page.get_attribute("#hm-root", "data-lights") == "on"
     press("body")
     press("apply")
@@ -9447,7 +9447,7 @@ def test_home_can_resume_a_private_day_after_reload_without_loading_outputs(
     press("time")
     page.fill("#hm-temp", "30")
     page.select_option("#hm-lights", "on")
-    page.locator("#hm-settings button").click()
+    page.locator("#hm-settings button[type=submit]").click()
     page.fill("#hm-input", "물 한 잔 마시고 침대에서 25분 쉬고 배뇨")
     page.press("#hm-input", "Enter")
     press("run")
@@ -9615,6 +9615,89 @@ def test_home_preview_scrubbing_and_replaying_a_visit_never_duplicates_a_meal(
     assert not reqs
 
 
+def test_home_window_preview_and_ventilation_follow_accepted_minutes(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+
+    def press(k):
+        page.locator(f'#hm-root [data-hm="{k}"]:visible').first.click()
+
+    def state():
+        return page.locator("#hm-root").evaluate(
+            "e=>[e.dataset.minute,e.dataset.actions,e.dataset.opening,e.dataset.ach,e.dataset.ppm].map(Number)"
+        )
+
+    def arrive():
+        press("places")
+        press("pin-window")
+        page.wait_for_selector("#hm-window-form")
+        assert page.locator("#hm-sheet").evaluate("e=>e.clientWidth===e.scrollWidth")
+
+    def plan(request):
+        page.fill("#hm-input", request)
+        page.press("#hm-input", "Enter")
+        page.wait_for_selector("#hm-sheet [data-hm=run]")
+
+    def download(k):
+        with page.expect_download() as saved:
+            press(k)
+        return saved.value.path().read_text()
+
+    arrive()
+    start = state()
+    assert start == [0, 0, 0, 0.5, 460]
+    page.click('#hm-window-form [data-open="50"]')
+    assert page.inner_text("#hm-ach").startswith("1.75 ")
+    page.click(".hm-air-details summary")
+    page.focus("#hm-max-ach")
+    page.keyboard.press("ArrowRight")
+    assert page.inner_text("#hm-ach").startswith("2 ")
+    assert state() == start
+    press("back")
+    assert state() == start
+    plan("실내 자전거 100W 30분 타고 창문을 열고 30분 쉬고 창문 닫아")
+    assert state() == start
+    press("run")
+    page.wait_for_selector('#hm-root[data-minute="60"][data-actions="2"][data-busy=false][data-near=window]')
+    end = state()
+    assert end[:4] == [60, 2, 0, 0.5]
+    assert 485 < end[-1] < 495
+    press("journal")
+    doc = json.loads(download("checkpoint"))
+    assert doc["format"] == "hwm.home/5"
+    assert doc["opening"] == 0
+    assert [v[7] for v in doc["visits"]] == [0, 100]
+    rows = list(csv.DictReader(io.StringIO(download("save"))))
+    assert [row["window_open_pct"] for row in rows] == ["0"] * 30 + ["100"] * 30 + ["0"]
+    assert float(rows[30]["room_co2_ppm"]) > 630
+    assert float(rows[60]["room_co2_ppm"]) == pytest.approx(end[-1], abs=0.001)
+    assert float(rows[30]["co2_source_l_min"]) > 5 * float(rows[0]["co2_source_l_min"])
+    assert float(rows[30]["air_changes_per_hour"]) == 3
+    press("back")
+    press("time")
+    page.click("#hm-window-panel > summary")
+    page.click('#hm-settings [data-open="50"]')
+    page.click("#hm-settings button[type=submit]")
+    assert state() == [60, 2, 50, 1.75, end[-1]]
+    press("undo")
+    assert state() == end
+    arrive()
+    page.click('#hm-window-form [data-open="100"]')
+    projected = int(page.inner_text("#hm-air-later").split()[0])
+    assert projected < int(page.inner_text("#hm-air-other").split()[0])
+    page.click('#hm-window-form button[value="wait"]')
+    page.wait_for_selector('#hm-root[data-minute="90"][data-actions="3"][data-busy=false]')
+    assert state()[:4] == [90, 3, 100, 3]
+    assert state()[-1] == pytest.approx(projected, abs=0.501)
+
+
 def test_home_map_previews_the_actual_distance_and_moves_only_on_selection(
     staged_page,
 ):
@@ -9642,7 +9725,7 @@ def test_home_map_previews_the_actual_distance_and_moves_only_on_selection(
         }"""
     )
     listing = page.locator("#hm-locations")
-    assert listing.locator(".hm-pin").count() == 10
+    assert listing.locator(".hm-pin").count() == 11
     basin = listing.locator("[data-hm=go-basin]")
     basin.focus()
     line = page.get_attribute("#hm-track", "d")
@@ -9857,7 +9940,7 @@ def test_home_cooling_preview_csv_replay_and_body_share_climate(staged_page):
         page.locator("#hm-air-panel summary").click()
 
     def apply():
-        page.locator("#hm-settings button").click()
+        page.locator("#hm-settings button[type=submit]").click()
         page.wait_for_selector("#hm-sheet", state="hidden")
 
     def capacity(where):
@@ -9979,7 +10062,7 @@ def test_home_pointing_previews_a_route_and_wall_controls_open_at_the_same_minut
     page.fill("#hm-temp", "28.5")
     page.fill("#hm-humidity", "65")
     page.fill("#hm-air", "2.5")
-    page.locator("#hm-settings button").click()
+    page.locator("#hm-settings button[type=submit]").click()
     page.wait_for_selector("#hm-sheet", state="hidden")
     over(755, 558, "climate")
     assert "28.5" in page.inner_text("#hm-hint")
@@ -10020,7 +10103,7 @@ def test_home_clock_counts_idle_minutes_as_one_undoable_wait_and_pauses_during_i
 
     press("time")
     page.select_option("#hm-rate", "60")
-    page.locator("#hm-settings button").click()
+    page.locator("#hm-settings button[type=submit]").click()
     page.wait_for_selector('#hm-root[data-rate="60"][data-ticking=true]')
     tick_after(1)
     page.locator("#hm-input").focus()
@@ -10225,7 +10308,7 @@ def test_home_sound_requires_apply_and_stops_on_exit_without_changing_saved_inpu
         return dl.value.path().read_bytes()
 
     def apply():
-        page.locator("#hm-settings button").click()
+        page.locator("#hm-settings button[type=submit]").click()
         page.wait_for_selector("#hm-sheet", state="hidden")
 
     press("time")
@@ -10876,7 +10959,7 @@ def test_home_sun_preview_keeps_the_recorded_minute_and_restores_solar_settings(
     set_number("facing", 180)
     page.press("#hm-sun-time", "End")
     check(1439)
-    page.locator("#hm-settings button").click()
+    page.locator("#hm-settings button[type=submit]").click()
     check(480, "2026-12-22", 180)
     press("time")
     raw = file()

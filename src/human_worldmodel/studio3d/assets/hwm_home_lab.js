@@ -7,6 +7,7 @@
     M = S.HomeMap,
     P = S.HomePlayer,
     B = S.HomeView,
+    airPanel = S.HomeAirView,
     V = S.WorldView;
   function csv(day) {
     const keys = Object.keys(S.Dynamics.metrics);
@@ -29,6 +30,7 @@
         ...keys.map((k) => k + '_' + V.unit(k).replaceAll('/', '_per_')),
         'void_glucose_percent_w_v',
         ...S.HomeFluid.columns,
+        ...S.HomeAir.columns,
       ].join(','),
     ];
     for (let t = 0; t <= day.at; t++) {
@@ -53,6 +55,7 @@
           ...keys.map((k) => H.value(day, k, t).toFixed(5)),
           sample?.weightVolumePct,
           ...S.HomeFluid.fields(water[t], sample),
+          ...S.HomeAir.fields(day, t, e),
         ].join(','),
       );
     }
@@ -84,6 +87,7 @@
       selected = '',
       proposed = [],
       roomDraft = null,
+      pendingOpening = null,
       route = [],
       animating = false,
       busy = false;
@@ -149,6 +153,10 @@
         ),
         distance: t('조금 더 가까이 가세요.', 'Move closer to use this.'),
         location: t('이 위치에서는 할 수 없는 행동입니다.', 'Action unavailable here.'),
+        window: t(
+          '창은 0~100%까지 1% 단위로 열 수 있습니다.',
+          'Use a whole percentage from 0 to 100 for the window.',
+        ),
         roomSyntax: t(
           '시각과 환경을 먼저 적고 행동을 이어 쓰세요. 예) 저녁 8시, 실내 25도, 조명 켜고 커피 한 잔',
           'Put settings first. Try “8 pm, 25°C, lights on, drink coffee”.',
@@ -243,6 +251,8 @@
       $('vitals').innerHTML = B.vitals(d, l);
       $('clock').textContent = l.at(d.start, d.at);
       $('deg').textContent = d.temperature + '°C';
+      const gas = S.HomeAir.read(d);
+      $('gas').textContent = 'CO₂ ' + airPanel.ppm(gas.ppm);
       Object.assign(scope.dataset, {
         minute: String(day.at),
         shown: String(d.at),
@@ -252,6 +262,9 @@
         sky,
         date: sun.date,
         facing: String(sun.facing),
+        opening: String(d.opening),
+        ppm: gas.ppm.toFixed(3),
+        ach: gas.ach.toFixed(3),
         humidity: String(d.humidity),
         air: String(d.air),
         sweat: d.person.thermalSweat ? 'heat' : 'standard',
@@ -284,7 +297,7 @@
       incoming = null;
       content.replaceChildren();
       $('error').hidden = true;
-      if (open === 'time' || roomDraft) {
+      if (open === 'time' || open === 'window' || roomDraft) {
         roomDraft = sunDraft = null;
         scene.redraw();
       }
@@ -333,8 +346,8 @@
       scope.dataset.paused = 'false';
       $('motion').hidden = !text;
       $('going').textContent = text;
-      $('slider').hidden = stage === 'idle' || stage === 'walking';
-      $('freeze').hidden = stage === 'idle';
+      $('slider').hidden = stage === 'idle' || stage === 'walking' || stage === 'opening';
+      $('freeze').hidden = stage === 'idle' || stage === 'opening';
       $('during').textContent =
         stage === 'review' ? t('다시 보기', 'Replay') : stage === 'action' ? t('진행 중', 'In progress') : '';
       const label = stage === 'review' ? t('닫기', 'Close') : t('중지', 'Stop');
@@ -469,6 +482,7 @@
     function stop() {
       revision++;
       busy = animating = false;
+      pendingOpening = null;
       route = [];
       scene.cancel();
       status('');
@@ -532,6 +546,10 @@
           return error(err);
         }
       }
+      if (route[0].id === 'wait') {
+        const { input, hold } = route.shift();
+        return execute('wait', input, hold);
+      }
       return request(route[0].pickup || route[0].id);
     }
     function execute(id, input, hold = false, gate = null) {
@@ -571,9 +589,15 @@
           const k = B.keyMetric[kind],
             v = V.pairedValues(k, H.value(pending, k), H.value(day, k));
           const summary =
-            kind === 'void'
-              ? B.sample(day.run.samples.at(-1), t)
-              : `${l.name(k)} ${v.before} → <b>${v.after}</b> ${V.unit(k)}`;
+            id === 'wait' && day.opening
+              ? 'CO₂ ' +
+                Math.round(S.HomeAir.read(pending).ppm) +
+                ' → <b>' +
+                airPanel.ppm(S.HomeAir.read(day).ppm) +
+                '</b>'
+              : kind === 'void'
+                ? B.sample(day.run.samples.at(-1), t)
+                : `${l.name(k)} ${v.before} → <b>${v.after}</b> ${V.unit(k)}`;
           report(`<strong>${title}</strong>${summary}`, kind === 'void' ? 9500 : 4800);
         },
         hold,
@@ -583,6 +607,13 @@
     function arrive(id) {
       if (route.length) {
         const item = route.shift();
+        if (item.input?.kind === 'window') {
+          pendingOpening = item.input.opening;
+          busy = true;
+          status(B.actionName(item.input, l), 'opening');
+          refresh();
+          return;
+        }
         if (item.pickup) {
           return carryMeal(item.input, item.hold);
         }
@@ -623,7 +654,10 @@
       return data;
     }
     function roomValues() {
-      return H.climate(day, $('temp').valueAsNumber, $('humidity').valueAsNumber, $('air').valueAsNumber);
+      return airPanel.read(
+        $,
+        H.climate(day, $('temp').valueAsNumber, $('humidity').valueAsNumber, $('air').valueAsNumber),
+      );
     }
     function showSun(dragging = false) {
       if (open !== 'time' || !$('sun-panel')) return;
@@ -642,6 +676,7 @@
       }
       try {
         const room = roomValues();
+        airPanel.update($, room, t);
         $('air-label').textContent = B.climateText(room);
         const watts = Number($('work').value);
         const effort = watts ? { kind: 'ergometer', amount: watts, rpm: S.Dynamics.rpm.value } : null;
@@ -769,6 +804,11 @@
       if (!id) return menu('places');
       if (id === 'sofa' && M.dist(player.p, M.stations.sofa[0]) > 1e-6) return request(id);
       if (id !== 'wait' && !M.reachable(player.p, id)) return request(id);
+      if (id === 'window') {
+        show('window', airPanel.markup(day, t, true));
+        airPanel.update($, day, t);
+        return;
+      }
       if (id === 'table' || id === 'fridge') {
         if (open === id && draft) {
           if ($('use').dataset.kind === kind) return;
@@ -857,6 +897,8 @@
         next.at === day.at &&
         next.start === day.start &&
         next.temperature === day.temperature &&
+        next.opening === day.opening &&
+        next.maxAch === day.maxAch &&
         next.air === day.air &&
         next.humidity === day.humidity &&
         next.person.thermalSweat === day.person.thermalSweat &&
@@ -867,12 +909,26 @@
         return;
       chain = null;
       save();
+      if (next.opening !== day.opening) sound.play('latch', 0.121);
       day = next;
       lights = lamp;
       sky = outside;
       sun = solar;
       revision++;
       if (day.at === 1440) flow.stop();
+    }
+    function commitWindow(next) {
+      if (busyNow()) return;
+      applyRoom({ day: next, lights, sky });
+      close();
+      refresh();
+      report(
+        t('거실 창', 'Window') +
+          ' · ' +
+          airPanel.pct(day.opening, t) +
+          ' · CO₂ ' +
+          airPanel.ppm(S.HomeAir.read(day).ppm),
+      );
     }
     function reviewCondition({ condition, setup, suggested }, choose = false) {
       const G = S.HomeResponseView;
@@ -930,6 +986,10 @@
         if (result.menu) {
           $('input').value = '';
           menu('time');
+          if (result.menu === 'window') {
+            $('window-panel').open = true;
+            $('opening').focus();
+          }
           if (result.menu === 'air') {
             $('air-panel').open = true;
             $('temp').focus({ preventScroll: true });
@@ -953,7 +1013,7 @@
         proposed = result.jobs;
         const rows = proposed.map((job) => {
           const start = at;
-          if (!job.visit) at += job.input.duration || 1;
+          at += S.HomeResponse.duration(job);
           return { ...job, at: start, end: at };
         });
         show(
@@ -963,7 +1023,7 @@
  ${result.suggested ? `<p>${t('기기 내 모델이 제안한 해석입니다. 수량과 순서를 확인하세요.', 'Local model suggestion. Check quantities and order.')}</p>` : ''}
  ${rows.some((r) => r.input?.kind === 'meal' && r.input.amount > 150) ? `<p>${t('큰 섭취량은 검증 범위 밖입니다.', 'Large portions are outside validation.')}</p>` : ''}
  ${rows.length ? B.steps(rows, prospective, l) : ''}
- ${rows.some((row) => !row.visit) ? B.manual(t, true) : ''}
+ ${rows.some((row) => !row.visit && row.id !== 'window') ? B.manual(t, true) : ''}
  ${B.action('run', result.setup ? (rows.length ? t('적용하고 움직이기', 'Apply and follow route') : t('설정 적용', 'Apply settings')) : t('이대로 움직이기', 'Follow route'), rows.length ? 'play' : 'sliders', 'hm-go')}`,
         );
         if (result.setup) {
@@ -1052,6 +1112,12 @@
           e.target.setAttribute('aria-valuetext', label);
           return;
         }
+        if (e.target.closest('#hm-vent')) {
+          if (open === 'time') showHeat();
+          else airPanel.update($, day, t);
+          scene.redraw();
+          return;
+        }
         if (e.target.closest('#hm-sun-panel')) return showSun(e.target.matches('input[type=range]:active'));
         if (e.target.name === 'hm-sky' || e.target === $('lights')) return scene.redraw();
         if (e.target.closest('#hm-settings')) return showHeat();
@@ -1066,6 +1132,12 @@
         try {
           if (e.target.id === 'hm-dock') read($('input').value);
           if (e.target.id === 'hm-use') execute(selected, inputValue(), $('manual').checked);
+          if (e.target.id === 'hm-window-form') {
+            const next = airPanel.read($, day);
+            if (e.submitter?.value === 'wait') H.wait(next, 30);
+            commitWindow(next);
+            if (e.submitter?.value === 'wait') execute('wait', { kind: 'rest', duration: 30 });
+          }
           if (e.target.id === 'hm-settings') {
             const n = H.sweatModel(roomValues(), $('thermal').checked);
             const rate = Number($('rate').value),
@@ -1115,6 +1187,11 @@
           if (k === 'until') return cut?.();
           if (k === 'view' || k === 'camera') return scene.toggle(k === 'camera');
           if (busyNow()) return;
+          if (k === 'window-preset') {
+            $('opening').value = b.dataset.open;
+            $('opening').dispatchEvent(new Event('input', { bubbles: true }));
+            return;
+          }
           if (k === 'watch') {
             const G = S.HomeResponse;
             const condition = G.evaluate(G.prepare(day, [], []), {
@@ -1217,6 +1294,8 @@
             temperature: shown.temperature,
             humidity: shown.humidity,
             air: shown.air,
+            opening: pendingOpening ?? $('opening')?.valueAsNumber ?? shown.opening,
+            adjustWindow: !!$('opening'),
             lights: $('lights')?.value || roomDraft?.lights || lights,
             sky: $('settings')?.elements.namedItem('hm-sky')?.value || roomDraft?.sky || sky,
             at: shown.at,
@@ -1224,6 +1303,25 @@
             pantry: open === 'fridge',
             tray: player.target === 'table' ? route[0]?.tray : undefined,
           };
+        },
+        window: (percent) => commitWindow(H.vent(day, percent)),
+        windowReady() {
+          if (pendingOpening === null) return;
+          const next = H.vent(day, pendingOpening);
+          pendingOpening = null;
+          busy = false;
+          status('');
+          applyRoom({ day: next, lights, sky });
+          refresh();
+          if (route.length) followRoute();
+          else
+            report(
+              t('거실 창', 'Window') +
+                ' · ' +
+                airPanel.pct(day.opening, t) +
+                ' · CO₂ ' +
+                airPanel.ppm(S.HomeAir.read(day).ppm),
+            );
         },
         climate: () => {
           menu('time');

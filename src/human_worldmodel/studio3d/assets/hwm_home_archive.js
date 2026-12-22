@@ -8,6 +8,7 @@
     climate = 'hwm.home/2',
     outside = 'hwm.home/3',
     sunlight = 'hwm.home/4',
+    windowed = 'hwm.home/5',
     limit = 256 * 1024;
   const check = (ok) => {
     if (!ok) throw new RangeError('homeFile');
@@ -20,8 +21,14 @@
     const { p, yaw, pitch, heading, phase, follow, plan } = player;
     // Keep producing old, byte-compatible files when all air settings
     // are implicit. A version 2 visit names both settings, even at defaults.
+    const changed = (x) => x.opening !== 0 || x.maxAch !== 3;
+    const ventilation = changed(day) || day.log.some(changed);
     const extended =
-      seasonal || sky !== 'clear' || S.HomeDay.nonstandardAir(day) || day.log.some(S.HomeDay.nonstandardAir);
+      ventilation ||
+      seasonal ||
+      sky !== 'clear' ||
+      S.HomeDay.nonstandardAir(day) ||
+      day.log.some(S.HomeDay.nonstandardAir);
     const visits = day.log.map((x) => [
       x.id,
       x.end - x.at,
@@ -29,10 +36,19 @@
       x.place,
       x.action,
       ...(extended ? [x.humidity, x.air] : []),
+      ...(ventilation ? [x.opening, x.maxAch] : []),
     ]);
     const raw =
       JSON.stringify({
-        format: seasonal ? sunlight : sky !== 'clear' ? outside : extended ? climate : original,
+        format: ventilation
+          ? windowed
+          : seasonal
+            ? sunlight
+            : sky !== 'clear'
+              ? outside
+              : extended
+                ? climate
+                : original,
         person,
         start,
         entry,
@@ -41,6 +57,7 @@
         pending,
         temperature,
         ...(extended ? { humidity: day.humidity, air: day.air } : {}),
+        ...(ventilation ? { opening: day.opening, maxAch: day.maxAch } : {}),
         lights,
         ...(seasonal || sky !== 'clear' ? { sky } : {}),
         ...(seasonal ? { sun: { date: sun.date, facing: sun.facing } } : {}),
@@ -54,7 +71,7 @@
       check(typeof raw === 'string' && raw.length <= limit && new TextEncoder().encode(raw).length <= limit);
       const data = JSON.parse(raw);
       check(
-        [original, climate, outside, sunlight].includes(data?.format) &&
+        [original, climate, outside, sunlight, windowed].includes(data?.format) &&
           ['auto', 'on', 'off'].includes(data.lights),
       );
       const { p, yaw, pitch, heading, phase, follow, plan } = data.player;

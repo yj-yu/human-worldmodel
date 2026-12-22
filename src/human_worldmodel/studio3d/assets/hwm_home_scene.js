@@ -104,19 +104,39 @@
       width = 0,
       height = 0;
     function clearHint() {
+      delete canvas.dataset.pull;
       if (!hovered) return;
       hovered = '';
       canvas.removeAttribute('data-over');
       hint.hidden = true;
       ghost.removeAttribute('d');
     }
+    function grab(x, y, touch = false) {
+      if (
+        flat ||
+        !view ||
+        plan ||
+        view.body ||
+        preview ||
+        onMove() ||
+        callbacks.busy() ||
+        !rail ||
+        rail.start != null ||
+        !M.reachable(player.p, 'window')
+      )
+        return null;
+      return P.grip(view, x, y, rail.value, touch);
+    }
     function describe(id, x, y) {
       if (!id || drag || onMove() || !view || preview || blocked() || callbacks.busy()) return clearHint();
-      if (hovered !== id) {
+      const pull = id === 'window' && !!grab(x, y);
+      if (hovered !== id || pull !== (canvas.dataset.pull === 'true')) {
         clearHint();
+        if (pull) canvas.dataset.pull = 'true';
         const climate = id === 'climate';
         let detail = '';
-        if (climate) {
+        if (pull) detail = t('좌우로 밀기', 'Drag sideways');
+        else if (climate) {
           const env = callbacks.state();
           detail = env.temperature + '°C · ' + V.climateText(env);
         } else {
@@ -196,6 +216,7 @@
       keys.clear();
       stick = null;
       drag = null;
+      delete canvas.dataset.sliding;
       touch.clear();
       pad.firstElementChild.style.transform = '';
     }
@@ -313,7 +334,13 @@
       for (const [id, label] of Object.entries(labels)) {
         const station = M.stations[id],
           at = station[1],
-          pos = view.project(view.body ? [at[0], at[1] + 0.178, at[2]] : at);
+          pos = view.project(
+            id === 'window' && !plan
+              ? [at[0], at[1] + 0.46, at[2]]
+              : view.body
+                ? [at[0], at[1] + 0.178, at[2]]
+                : at,
+          );
         let visible = !!pos && !preview;
         if (!plan) {
           // A single unobtrusive marker in walking view. Keep it off the
@@ -345,12 +372,35 @@
       }
       shelf.hidden = false;
     }
+    // Physical travel is visual. It never consumes a body minute.
+    let rail = null;
+    function slide(scene) {
+      const to = scene.opening,
+        now = performance.now();
+      if (reduced || !rail || plan || flat || drag?.sash || scene.adjustWindow) {
+        rail = { value: to, target: to };
+      } else if (rail.target !== to) {
+        const duration = 260 + Math.abs(to - rail.value) * 5.9;
+        rail = { value: rail.value, from: rail.value, target: to, start: now, duration };
+      }
+      if (rail.start != null) {
+        const f = clamp((now - rail.start) / rail.duration, 0, 1);
+        rail.value = rail.from + (to - rail.from) * f * f * (3 - 2 * f);
+        if (f >= 1) rail = { value: to, target: to };
+        else redraw();
+      }
+      scene.opening = rail.value;
+      scope.dataset.slide = String(Math.round(rail.value * 10) / 10);
+      return rail.start != null;
+    }
     function draw(moving = false, dt = Infinity) {
       if (signal.aborted || document.hidden) return;
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
       if (!w || !h) return;
       const scene = { ...player, ...preview?.cfg.pose, ...callbacks.state(), plan, zoom };
+      if (drag?.sash) scene.opening = drag.sash.value;
+      if (slide(scene)) moving = true;
       scope.dataset.carrying = String(scene.tray?.length || 0);
       scope.dataset.sunMinute = String(scene.sunMinute ?? scene.minute);
       if (scene.tray?.length && !plan) {
@@ -453,12 +503,14 @@
           yaw,
           sky: scene.sky,
           air: scene.air,
+          opening: scene.opening,
           tap,
           source: filling ? S.HomeCup.sink.spout : undefined,
         });
       }
       if (moving || onMove() || preview || view.settling) clearHint();
       updateLabels(w, h);
+      if (rail?.start == null && scope.dataset.stage === 'opening') callbacks.windowReady();
     }
     function redraw() {
       if (signal.aborted || frame || document.hidden) return;
@@ -478,7 +530,7 @@
       redraw();
     }
     on(scope, 'input', (e) => {
-      if (['hm-chair-phase', 'hm-stride', 'hm-seek'].includes(e.target.id)) interactive();
+      if (['hm-chair-phase', 'hm-stride', 'hm-seek', 'hm-opening'].includes(e.target.id)) interactive();
     });
     function finishSampling() {
       if (!samplingInput || finishInput) return;
@@ -695,6 +747,15 @@
     }
     function keydown(e) {
       if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || signal.aborted) return;
+      if (drag?.sash) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          neutral();
+          redraw();
+        }
+        return;
+      }
       if (!blocked() && e.key === 'Escape' && !$('organs').hidden) {
         e.preventDefault();
         e.stopPropagation();
@@ -801,7 +862,7 @@
         canvas,
         'wheel',
         (e) => {
-          if (!blocked()) {
+          if (!blocked() && !drag?.sash) {
             e.preventDefault();
             adjust(Math.exp(-e.deltaY * 0.0014));
           }
@@ -822,8 +883,14 @@
         touch.set(e.pointerId, [x, y]);
         if (touch.size === 2) {
           gesture = M.dist(...touch.values());
+          if (drag?.sash) redraw();
+          delete canvas.dataset.sliding;
           drag = null;
-        } else if (touch.size === 1) drag = { id: e.pointerId, x, y, d: 0 };
+        } else if (touch.size === 1) {
+          const sash = grab(x, y, e.pointerType !== 'mouse');
+          if (sash) canvas.dataset.sliding = 'true';
+          drag = { id: e.pointerId, x, y, d: 0, sash };
+        }
       });
       on(canvas, 'pointermove', (e) => {
         if (!touch.has(e.pointerId)) {
@@ -848,6 +915,11 @@
         drag.y = y;
         drag.d += Math.hypot(dx, dy);
         if (drag.d <= 4 || (plan && !inspecting())) return;
+        if (drag.sash) {
+          drag.sash.value = P.pull(view, x, y, drag.sash);
+          redraw();
+          return;
+        }
         if (preview || walkHold) {
           const k = 3.8 / Math.max(304, Math.min(canvas.clientWidth, canvas.clientHeight));
           return orbit(-dx * k, dy * k);
@@ -867,7 +939,14 @@
         touch.delete(e.pointerId);
         if (!drag || drag.id !== e.pointerId) return;
         const clicked = e.type === 'pointerup' && drag.d <= 4;
+        const { sash } = drag;
+        delete canvas.dataset.sliding;
         drag = null;
+        if (sash && !clicked) {
+          if (e.type === 'pointerup' && !blocked() && !callbacks.busy()) callbacks.window(sash.value);
+          redraw();
+          return;
+        }
         settle();
         if (!clicked || !view || preview || callbacks.busy() || blocked()) return;
         const [x, y] = point(e);

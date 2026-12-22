@@ -17,6 +17,58 @@
     },
     { axis: 0, at: -4.84, panes: [[-0.12, 1.09, 1.17, 2.01]] },
   ];
+  const offset = (percent) => (S.HomeMap.sash.travel * percent) / 100;
+  // A second pair of rails in front of the fixed mullions, with a recessed
+  // reveal, a brushed pull, end caps and two countersunk fasteners.
+  function sash(percent) {
+    const { origin, end, y, track, pull } = S.HomeMap.sash;
+    const m = S.HomeMesh.create();
+    const { box, rod } = m,
+      { metal, chrome } = S.HomeMesh.Mat;
+    const width = end - origin,
+      ink = 0x353637,
+      gun = 0x686762,
+      edge = 0xbab6ab;
+    const x = origin + offset(percent);
+    m.part(4, () =>
+      m.group(x, 0, track, 0, () => {
+        for (const side of [0, width]) {
+          box(side, 1.264, 0, 0.05, 2.258, 0.054, ink, metal, 0.003, 1);
+          box(side + 0.002, 1.264, 0.028, 0.037, 2.253, 0.007, gun, metal, 0.002, 1);
+          box(side - 0.014, 1.264, 0.032, 0.004, 2.249, 0.002, edge, chrome);
+        }
+        for (const level of [0.169, 2.363]) {
+          box(width * 0.5, level, 0, width - 0.05, 0.047, 0.048, ink, metal);
+          box(width * 0.5, level + 0.011, 0.024, width - 0.05, 0.005, 0.004, edge, metal);
+        }
+        box(0, y, 0.037, 0.044, 0.365, 0.014, 0x211f1d, metal, 0.006);
+        box(0, y, 0.046, 0.04, 0.359, 0.01, 0xa18b67, metal, 0.004);
+        for (const k of [-1, 1]) {
+          const a = y + k * 0.126;
+          rod([0, a, 0.047], [0, a, 0.116], 0.014, 0x8e7858, metal, 16, 0.011);
+          rod([0, a, 0.05], [0, a, 0.058], 0.017, 0x4b4135, metal, 16);
+          rod([0, a, 0.105], [0, a, 0.114], 0.012, 0xe3c490, metal, 16);
+          const b = y + k * 0.16;
+          rod([0, b, 0.051], [0, b, 0.053], 0.0041, 0x514b42, metal, 12);
+          box(0, b, 0.053, 0.0049, 0.001, 0.001, 0x211e1b, metal);
+        }
+        const c = 0xd6b787;
+        m.post(0, y - 0.156, pull, 0.014, 0.312, c, metal, 20);
+        for (const k of [-1, 1]) {
+          m.ball(0, y + k * 0.156, pull, 0.014, 0.008, 0.014, c, metal, 16);
+          m.post(0, y + k * 0.145 - 0.0015, pull, 0.0146, 0.003, ink, metal, 20);
+        }
+      }),
+    );
+    return m.patches;
+  }
+  // Compare the sight line at the fixed plane and the inner track.
+  // Keep blowing rain visible through the gap, without wetting the air.
+  const tracks = `uniform vec4 uTrack; // fixed left, right, inner depth and travel
+float panelX(vec2 glassXZ){
+ return uEye.x+(glassXZ.x-uEye.x)*(uTrack.z-uEye.z)/min(-.001,glassXZ.y-uEye.z);
+}
+`;
   function visible({ eye, vp }) {
     const list = [];
     for (const bank of banks) {
@@ -56,9 +108,14 @@ uniform sampler2D uReflected;
 uniform vec3 uEye,uLight;
 uniform vec2 uWall,uSize;
 uniform float uMask,uEnabled;
+${tracks}
 out vec4 colour;
 void main(){
- if(uMask>.5){colour=uWall.x>.5?vec4(1,0,0,1):vec4(0,1,0,1);return;}
+ bool north=uWall.x>.5;
+ float rail=panelX(pos.xz);
+ bool gap=north && uTrack.w>0. && pos.x>uTrack.x && pos.x<uTrack.y && rail<uTrack.x+uTrack.w;
+ if(uMask>.5){colour=north?vec4(1,0,gap?1:0,1):vec4(0,1,0,1);return;}
+ if(gap)discard;
  vec3 dir=normalize(uEye-pos);
  float grazing=1.-abs(uWall.x>.5?dir.z:dir.x);
  float fresnel=grazing*grazing*grazing*grazing;
@@ -70,6 +127,7 @@ void main(){
  inside=mix(inside,texture(uReflected,uv+off).rgb,.19);
  float night=(1.-uLight.x)*(.21+.79*uLight.z);
  float k=.068+.343*night+.49*fresnel;
+ if(north && uTrack.w>0. && pos.x>uTrack.y && rail<uTrack.y+uTrack.w)k=1.-(1.-k)*(1.-.77*k);
  vec3 tint=vec3(.56,.73,.815)*(.185+.84*uLight.x);
  colour=vec4(mix(tint,inside,.91*uEnabled),min(.82,k)*(.42+.58*uEnabled));
 }
@@ -81,6 +139,7 @@ uniform vec3 uEye,uLight;
 uniform sampler2D uBase,uVisible;
 uniform vec2 uSize;
 uniform float uSeconds,uSnow;
+${tracks}
 out vec4 colour;
 float rand(vec2 id){
  vec3 p=fract(id.xyx*vec3(.1031,.1030,.0973));
@@ -145,7 +204,7 @@ vec4 drops(vec2 p,float cell,float seed,float px,float sec,float moving){
 void main(){
  vec2 uv=gl_FragCoord.xy/uSize;
  vec3 base=texture(uBase,uv).rgb;
- vec2 mask=texture(uVisible,uv).rg;
+ vec3 mask=texture(uVisible,uv).rgb;
  float alpha=max(mask.x,mask.y);
  if(alpha<.002){colour=vec4(base,1.);return;}
  bool north=mask.x>mask.y;
@@ -164,14 +223,19 @@ void main(){
  float daylight=uLight.x;
  vec3 snow=vec3(.936,.972,1.)*(.72+.28*daylight);
  vec3 outside=mix(base,snow,min(1.,flakes*mix(.75,.986,uSnow)));
+ if(mask.z>.5*alpha){colour=vec4(mix(base,outside,alpha),1.);return;}
+ if(north && uTrack.w>0.){
+    float rail=panelX(vec2(p.x,-3.791));
+    if(rail>=uTrack.x+uTrack.w && rail<=uTrack.y+uTrack.w)p.x=rail-uTrack.w;
+ }
  if(uSnow<.5) {
     vec4 bead=drops(p,.079,2.,pixel,time,0.);
     bead+=drops(p,.039,7.5,pixel,time,0.)*.68;
     bead+=drops(p,.136,12.5,pixel,time,1.);
     vec2 offset=bead.xy*vec2(.023,.033)/(.46+distance*.21);
     vec3 bent=texture(uBase,uv-offset).rgb;
-    vec2 edge=texture(uVisible,uv-offset).rg;
-    float onGlass=north?edge.r:edge.g;
+    vec3 edge=texture(uVisible,uv-offset).rgb;
+    float onGlass=north?max(0.,edge.r-edge.b):edge.g;
     outside=mix(outside,bent,min(.92,bead.w*onGlass));
     outside+=bead.z*vec3(.88,.95,1.);
  }else{
@@ -226,7 +290,18 @@ void main(){
       release();
       const list = scene.plan || scene.cabinet ? [] : visible(view);
       const wet = scene.sky === 'rain' || scene.sky === 'snow';
-      frame = { view, list, day, w, h, wet, snow: scene.sky === 'snow', moving };
+      const { origin, end, track } = S.HomeMap.sash;
+      frame = {
+        view,
+        list,
+        day,
+        w,
+        h,
+        wet,
+        snow: scene.sky === 'snow',
+        moving,
+        track: [origin, end, track, offset(scene.opening || 0)],
+      };
       // The small eye-level mirror and the north and west banks of windows
       // have separate targets. Never sample a texture still being rendered.
       for (const bank of list) {
@@ -255,6 +330,7 @@ void main(){
       gl.bindVertexArray(null);
       gl.uniformMatrix4fv(u.uVP, false, view.vp);
       gl.uniform1f(u.uMask, maskOnly ? 1 : 0);
+      gl.uniform4fv(u.uTrack, frame.track);
       gl.uniform3fv(u.uEye, view.eye);
       gl.uniform3fv(u.uLight, day);
       gl.uniform2f(u.uSize, w, h);
@@ -330,6 +406,7 @@ void main(){
       gl.uniform1i(u.uBase, 10);
       gl.uniform1i(u.uVisible, 11);
       gl.uniform1f(u.uSeconds, seconds);
+      gl.uniform4fv(u.uTrack, cache.track);
       gl.uniform1f(u.uSnow, snow ? 1 : 0);
       gl.bindVertexArray(null);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -348,5 +425,5 @@ void main(){
       info: () => ({ windows: frame?.list.length || 0, reflectedViews, showers, weatherMotion: !!cache }),
     };
   }
-  S.HomeWindows = Object.freeze({ visible, reflect, create });
+  S.HomeWindows = Object.freeze({ visible, reflect, create, sash });
 })(globalThis);

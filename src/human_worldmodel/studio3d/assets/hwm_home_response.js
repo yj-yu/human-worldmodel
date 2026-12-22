@@ -12,7 +12,7 @@
     if (!value) throw new RangeError(reason);
   };
   const limit = 240;
-  const duration = (job) => (job.visit ? 0 : job.input.duration || 1);
+  const duration = (job) => (job.visit || job.id === 'window' ? 0 : job.input.duration || 1);
   function advance(day, jobs, skip = -1) {
     let cursor = day;
     for (const [i, job] of jobs.entries()) {
@@ -20,7 +20,8 @@
         check(i === jobs.length - 1);
         break;
       }
-      if (i === skip || job.id === 'wait') {
+      if (job.id === 'window') cursor = H.vent(cursor, job.input.opening);
+      else if (i === skip || job.id === 'wait') {
         for (let left = duration(job); left > 0; left -= limit) cursor = H.wait(cursor, Math.min(limit, left));
       } else cursor = H.use(cursor, M.stations[job.id][0], job.id, job.input);
     }
@@ -60,7 +61,7 @@
   }
   function prepare(day, before, after) {
     check(!before.some((j) => j.visit) && before.length + after.length < 24, 'homeRule');
-    const chosen = before.findLastIndex((j) => j.input.kind !== 'rest');
+    const chosen = before.findLastIndex((j) => j.input.kind !== 'rest' && j.id !== 'window');
     const main = horizon(advance(day, before));
     const alternate = chosen === -1 ? null : horizon(advance(day, before, chosen));
     return { day, before, after, main, alternate, chosen };

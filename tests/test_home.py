@@ -18,7 +18,7 @@ def run(script):
             "-e",
             """
     const assert=require("node:assert/strict");
-    for(const module of ["food_data","foods","dynamics","session","home_map","home_sun","home_day",
+    for(const module of ["food_data","foods","dynamics","session","home_map","home_sun","home_day","home_air",
                          "walkway_motion","home_footsteps","home_gait","home_sneaker",
                          "chair_motion","home_chair","home_chair_lens","home_visibility"])
       require("./hwm_"+module+".js");
@@ -1397,6 +1397,145 @@ def test_weather_only_changes_light_and_restores_the_same_indoor_history():
     """)
 
 
+def test_window_handle_tracks_pointer_rays_across_aspects_zoom_and_oblique_views():
+    run("""
+    for(const k of ['math','home_mesh','home_player','home_render'])require('./hwm_'+k);
+    const {HomePlayer:P,HomeRender:R}=HWMStudio;
+    const {origin,travel,y,track,pull}=M.sash;
+    const handle=(n,dx=0,dy=0)=>[origin+n*travel/100+dx,y+dy,track+pull];
+    const s=P.initial();s.p=at("window");
+    [s.yaw,s.pitch]=P.aim(s,'window');
+    for(const [w,h] of [[1440,900],[768,1024],[320,568],[390,844],[360,888],[568,320]]){
+      const parked=R.camera(w,h,{...s,opening:0});
+      assert(M.free([parked.eye[0],parked.eye[2]],.1));
+      for(const n of [0,25,51,82,100]){
+        const view=R.camera(w,h,{...s,opening:n});
+        // Moving the handle cannot change the aiming ray on its own.
+        assert.deepEqual(parked.vp,view.vp);
+        const [x,z]=view.project(handle(n));
+        assert(x>22&&x<w-22&&z>50&&z<h-50);
+        assert.equal(P.pick(view,x,z,false)?.id,'window');
+        assert.equal(P.grip(view,x,z,n).value,n);
+        const [u,v]=view.project(handle(n,-.083,.21));
+        assert.equal(P.grip(view,u,v,n),null);
+        assert(P.grip(view,u,v,n,true));
+      }
+    }
+    for(const yaw of [-.17,0,.21])for(const zoom of [.82,1,1.54]){
+      const v=R.camera(800,720,{...s,opening:15,yaw,zoom});
+      for(const dx of [-.03,0,.035]){
+        const [x,z]=v.project(handle(15,dx,.078));
+        const held=P.grip(v,x,z,15);
+        assert(held);
+        for(const [to,want] of [[-30,0],[1,0],[9,9],[50,50],[97,97],[99,100],[130,100]]){
+          const [u,t]=v.project(handle(to,dx,-.09));
+          assert.equal(P.pull(v,u,t,held),want);
+        }
+        const back=R.camera(800,720,{...s,yaw:Math.PI});
+        assert.equal(P.grip(back,400,360,15),null);
+        assert.equal(P.pull(back,400,360,held),15);
+      }
+    }
+    """)
+
+
+def test_home_air_integrates_a_linear_source_tracks_exercise_and_preserves_the_past():
+    run("""
+    const A=HWMStudio.HomeAir;
+    const near=(a,b,tol=1e-8)=>assert(Math.abs(a-b)<tol,[a,b]);
+    near(A.volume,199.92);
+    near(A.source(3.5,72,0),.2142);
+    near(A.source(3.5,72,22),.2314520593);
+    near(A.step(460,0,0,0),460);
+    near(A.step(550,.2,.8,0),550+500/A.volume);
+    near(A.step(520,0,0,3),420+100*Math.exp(-3/60));
+    // Constant source with ventilation converges to the analytic steady state.
+    let ppm=460;
+    for(let i=0;i<120;i++)ppm=A.step(ppm,.25,.25,.4);
+    const steady=420+.25*60000/(.4*A.volume);
+    near(ppm,steady+(460-steady)*Math.exp(-.8));
+    // Check the changing source against independent midpoint quadrature.
+    for(const ach of [0,1e-8,.5,3,10]){
+        const k=ach/60;
+        let total=420+110*Math.exp(-k);
+        for(let i=0;i<5000;i++){
+          const x=(i+.5)/5000;
+          total+=(.2+1.38*x)*Math.exp(-k*(1-x))*1000/A.volume/5000;
+        }
+        near(A.step(530,.2,1.58,ach),total,2e-8);
+    }
+    const d=H.initial(),ride={kind:'ergometer',amount:100,rpm:74,duration:30};
+    const end=place(d,'bike',ride),opened=H.vent(end,100);
+    near(A.read(end).ppm,636.603485,1e-5);
+    assert(A.read(end).litres>6*A.read(d).litres);
+    assert.equal(A.read(opened).ppm,A.read(end).ppm);
+    const closed=H.wait(end,30),fresh=H.wait(opened,30);
+    near(A.read(closed).ppm,625.39007,1e-4);
+    near(A.read(fresh).ppm,488.11999,1e-4);
+    assert.deepEqual(closed.run.data,fresh.run.data);
+    assert.deepEqual(closed.events,fresh.events);
+    assert.equal(A.read(fresh).ach,3);
+    assert.equal(A.read(closed).ach,.5);
+    const half=H.vent(end,50);
+    near(A.exchange(half),1.75);
+    const preview=A.project(end,half);
+    const next=H.wait(half,30);
+    assert.equal(preview.length,31);
+    for(let t=0;t<=30;t++) near(preview[t],A.read(next,t+30).ppm);
+    assert.equal(A.read(next,61),null);
+    const interrupted=H.until(half,next.log.at(-1),14);
+    near(A.read(interrupted).ppm,preview[14]);
+    assert.throws(()=>H.until(end,next.log.at(-1),14),/duration/);
+    const changing=H.wait(H.vent(H.climate(fresh,31,80,2.2),25,6),3);
+    const past=H.through(changing,1);
+    assert.equal(past.opening,100);
+    assert.equal(past.temperature,22);
+    near(A.read(past).ppm,A.read(fresh).ppm);
+    near(A.read(changing,60).ppm,A.read(fresh).ppm);
+    assert.deepEqual(A.fields(changing,60,changing.log[2]).slice(2),[25,'1.8750']);
+    assert.deepEqual(A.fields(changing,30,changing.log[1]).slice(2),[100,'3.0000']);
+    assert.equal(A.read(end).opening,0);
+    assert.equal(A.read(changing,29).opening,0);
+    assert.equal(A.read(changing,30).opening,100);
+    assert.equal(A.read(changing,59).ach,3);
+    assert.equal(A.read(changing,60).ach,1.875);
+    assert.equal(A.read(changing,60.01),null);
+    assert.deepEqual(A.fields(changing,30),A.fields(changing,30,changing.log[1]));
+    const late=H.initial({at:1437});
+    assert.deepEqual(A.fields(late,1436),['','','','']);
+    assert.equal(A.read(late).ppm,460);
+    assert.equal(A.project(late).length,4);
+    assert.equal(A.project(H.wait(late,3)).length,1);
+    """)
+
+
+def test_home_window_archive_is_canonical_and_keeps_the_default_format():
+    run("""
+    for(const k of ['home_archive','home_player'])require('./hwm_'+k);
+    const {HomeArchive:L,HomeAir:A,HomePlayer:P}=HWMStudio;
+    const d=H.initial(),p=P.initial();
+    for(const v of [-1,101,1.75,NaN,Infinity,'50',false])assert.throws(()=>H.vent(d,v),/window/);
+    for(const v of [0,10.5,2.25,NaN,Infinity,'4',false])assert.throws(()=>H.vent(d,50,v),/window/);
+    const raw=day=>L.dump({day,player:p,lights:'off'});
+    const old=raw(H.wait(d,5));
+    assert.equal(JSON.parse(old).format,'hwm.home/1');
+    assert.equal(L.dump(L.load(old)),old);
+    const prior=H.wait(H.vent(d,49,5.5),18);
+    const day=H.vent(H.wait(H.vent(prior,100),3),0,3);
+    const file=raw(day);
+    const valid=JSON.parse(file);
+    assert.equal(valid.format,'hwm.home/5');
+    assert.equal(L.dump(L.load(file)),file);
+    assert.equal(A.read(day).ppm,A.read(L.load(file).day).ppm);
+    assert.deepEqual(L.load(file).day.log.map(e=>[e.opening,e.maxAch]),[[49,5.5],[100,5.5]]);
+    for(const mutate of [
+        x=>x.maxAch=11,x=>x.opening=101,x=>x.visits[0][8]=5.25,
+        x=>x.visits[1][7]='42',x=>x.visits[1].pop(),
+        x=>x.format='hwm.home/1',x=>x.co2=400,
+    ]){const x=JSON.parse(file);mutate(x);assert.throws(()=>L.load(JSON.stringify(x)),/homeFile/)}
+    """)
+
+
 def test_home_reflections_clip_at_near_plane_and_through_open_doors():
     run("""
     for(const k of ['math','home_mesh','home_player','home_windows','home_render'])
@@ -1657,6 +1796,55 @@ HOME_COMMANDS = """
    const record={day:H.walk(H.initial({person}),13.5),lights:'auto',sky:'clear',player:P.initial()};
    const read=(text,base=record)=>C.read(text,base,Q.parse);
 """
+
+
+def test_window_prompts_compose_with_other_visits_and_preserve_the_clock():
+    run(
+        HOME_COMMANDS
+        + """
+    require('./hwm_home_compare');
+    const {HomeCompare:B,HomeResponse:W}=HWMStudio;
+    (async()=>{
+      const orig=A.dump(record);
+      for(const req of ['거실 창문 앞으로 가','창문으로 걸어가','go to the window'])
+        assert.equal((await read(req)).id,'window');
+      assert.equal((await read('실내 CO₂')).menu,'window');
+      assert.equal((await read('환기')).menu,'window');
+      const half=await read('창문을 반만 열고 실내 자전거 100W 10분 탄 뒤 닫아');
+      const steps=jobs=>jobs.map(j=>[j.id,j.input?.opening??j.input?.duration]);
+      assert.deepEqual(steps(half.jobs),[['window',50],['bike',10],['window',0]]);
+      const {queue,choices}=B.schedule(record.day,half.jobs);
+      assert.deepEqual(queue.map(j=>[j.at,j.minutes]),[[0,0],[0,10],[10,0]]);
+      assert.deepEqual(choices,[1]);
+      assert.equal(W.duration(half.jobs[0]),0);
+      for(const s of ['창문 30분 열어 둬','30분 동안 창문을 열어 줘','30분 환기해 줘',
+            '창문 열고 30분 뒤에 닫기','open the window for 30 minutes','ventilate for 30 minutes',
+            'open the window then in 30 minutes close it']){
+        assert.deepEqual(steps((await read(s)).jobs),
+          [['window',100],['wait',30],['window',0]],s);
+      }
+      const combo=await read('비 오게 하고 창문 열고 물 마시고 한 시간 뒤에 닫기');
+      assert.equal(combo.setup.sky,'rain');
+      assert.deepEqual(steps(combo.jobs),[['window',100],['sink',undefined],['wait',60],['window',0]]);
+      assert.equal(combo.jobs[1].input.amount,250);
+      const gated=await read('창문을 37% 열고 물 400mL 마시고 방광이 200mL 차면 소변 보고 손 씻기');
+      assert.deepEqual(gated.jobs.map(j=>j.id),['window','sink','wait','toilet','basin']);
+      assert.equal(gated.jobs[0].input.opening,37);
+      assert.equal(gated.jobs[2].gate.level,200);
+      const earlier=H.vent(record.day,62,4.5);
+      const setup=await read('저녁 7시, 실내 26도, 비 오게 하고 실내 자전거 100W 30분 타고 거실 창문으로 가',
+                              {...record,day:earlier});
+      assert.equal(setup.setup.day.opening,62);
+      assert.equal(setup.setup.day.maxAch,4.5);
+      assert.deepEqual(setup.jobs.at(-1),{id:'window',visit:true});
+      for(const raw of ['창문 101% 열어','창문 열지 말고 커피 한잔','do not open window',
+                        '창문 30% 닫아','0분 환기해줘','5시간 환기해줘','창문 열고 닫지 말고 물 마셔']){
+        await assert.rejects(read(raw),e=>['window','roomSyntax','duration'].includes(e.message),raw);
+      }
+      assert.equal(A.dump(record),orig);
+    })().catch(e=>{console.error(e);process.exitCode=1});
+    """
+    )
 
 
 def test_home_setting_prefix_is_checked_before_each_route():

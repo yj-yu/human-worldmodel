@@ -61,6 +61,8 @@
       temperature: 22,
       humidity: normalHumidity,
       air: normalAir,
+      opening: 0,
+      maxAch: 3,
       metres: 0,
       pending: 0,
       log: [],
@@ -80,6 +82,13 @@
       check(Number.isFinite(reading) && reading >= min && reading <= max, name);
     }
     return { ...day, temperature: value, humidity, air };
+  }
+  // The recirculating fan sets air speed at the person. Outdoor air
+  // exchange has its own controls and never overwrites that speed.
+  function vent(day, opening, maxAch = day.maxAch) {
+    check(Number.isInteger(opening) && opening >= 0 && opening <= 100, 'window');
+    check(Number.isFinite(maxAch) && Number.isInteger(maxAch * 2) && maxAch >= 1 && maxAch <= 10, 'window');
+    return { ...day, opening, maxAch };
   }
   function exposure({ temperature, humidity, air }, at, duration) {
     return D.makeEvent('heat', at, {
@@ -107,7 +116,7 @@
     return D.thermalAt({ person: room.person, n: 1, events }, 0);
   }
   function record(day, id, minutes, action, place = null) {
-    const { temperature, humidity, air, at } = day,
+    const { temperature, humidity, air, opening, maxAch, at } = day,
       end = at + minutes;
     check(Number.isInteger(minutes) && minutes > 0 && end <= 1440, 'time');
     const events = day.events.slice();
@@ -119,7 +128,7 @@
       for (let i = 0; i < minutes; i += cap) append(events, exposure(day, at + i, Math.min(cap, minutes - i)));
     }
     check(events.length <= D.maxEvents, 'count');
-    const log = [...day.log, { id, at, end, action, place, temperature, humidity, air }];
+    const log = [...day.log, { id, at, end, action, place, temperature, humidity, air, opening, maxAch }];
     return { ...day, events, at: end, log };
   }
   function finish(day) {
@@ -172,6 +181,8 @@
     temperature,
     humidity = normalHumidity,
     air = normalAir,
+    opening = 0,
+    maxAch = 3,
   }) {
     const checkPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
     const ok = (v) => check(v, 'homeFile');
@@ -179,10 +190,11 @@
     let day = initial({ person, start, at: entry.at, events: entry.events });
     let walks = 0;
     for (const row of visits) {
-      ok(Array.isArray(row) && (row.length === 5 || row.length === 7));
-      const [id, duration, room, point, action, rh = normalHumidity, velocity = normalAir] = row;
+      ok(Array.isArray(row) && [5, 7, 9].includes(row.length));
+      const [id, duration, room, point, action, rh = normalHumidity, velocity = normalAir, gap = 0, limit = 3] =
+        row;
       ok(typeof id === 'string' && Number.isInteger(duration));
-      day = climate(day, room, rh, velocity);
+      day = vent(climate(day, room, rh, velocity), gap, limit);
       if (id === 'walk') {
         day = walkMinute(day);
         walks++;
@@ -200,7 +212,7 @@
     }
     ok(Number.isFinite(pending) && pending >= 0 && pending < strideMinute);
     ok(Number.isFinite(metres) && metres >= 0 && Math.abs(metres - walks * strideMinute - pending) < 1e-5);
-    return finish({ ...climate(day, temperature, humidity, air), metres, pending });
+    return finish({ ...vent(climate(day, temperature, humidity, air), opening, maxAch), metres, pending });
   }
   // At a visit's final boundary the next action may already have changed
   // an instantaneous signal (for example, a void). Restore the schedule
@@ -210,8 +222,9 @@
     const { entry, person, start } = day;
     let result = initial({ person, start, ...entry });
     for (let i = 0; i <= index; i++) {
-      const { id, at, end, temperature, humidity, air, action, place } = day.log[i];
-      result = record(climate(result, temperature, humidity, air), id, end - at, action, place);
+      const { id, at, end, temperature, humidity, air, action, place, opening, maxAch } = day.log[i];
+      const room = vent(climate(result, temperature, humidity, air), opening, maxAch);
+      result = record(room, id, end - at, action, place);
       if (id === 'walk') result.metres += strideMinute;
     }
     return finish(result);
@@ -226,6 +239,8 @@
         temperature === day.temperature &&
         row.humidity === day.humidity &&
         row.air === day.air &&
+        row.opening === day.opening &&
+        row.maxAch === day.maxAch &&
         Number.isInteger(minutes) &&
         minutes > 0 &&
         minutes < end - at,
@@ -244,6 +259,7 @@
     fresh,
     initial,
     climate,
+    vent,
     exposed,
     nonstandardAir,
     cooling,

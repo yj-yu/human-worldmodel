@@ -179,7 +179,7 @@
       if (!d.at && !d.events.length && !until) {
         // An empty day can start later without advancing the body clock.
         // Keep the distance already walked, even if it is under one minute.
-        d = { ...H.initial({ person: d.person, start: clock }), metres: d.metres, pending: d.pending };
+        d = { ...d, start: clock, run: H.initial({ person: d.person, start: clock }).run };
         rebased = true;
       } else {
         minutes = (clock - d.start - d.at + 2880) % 1440;
@@ -206,6 +206,12 @@
       )
     )
       return { menu: 'air' };
+    if (
+      /^(?:(?:실내\s*)?(?:공기|환기|창문\s*설정|이산화탄소|co[2₂])|window settings|air quality|room co2|ventilation)[.!? ]*$/iu.test(
+        s,
+      )
+    )
+      return { menu: 'window' };
     const weather = I.weather(s);
     if (weather) return { sky: weather };
     const request = parse(I.link(s)?.request || s);

@@ -233,7 +233,7 @@
       clip.pan = pan;
       return clip;
     }
-    function listen({ p, yaw, sky, air, tap = 0, source = [4.719, 1.132, 2.952] }) {
+    function listen({ p, yaw, sky, air, opening = 0, tap = 0, source = [4.719, 1.132, 2.952] }) {
       if (!ctx) return;
       const near = ear(p, yaw);
       // The same opening envelope drives the jet radius and sound.
@@ -243,10 +243,12 @@
         const pan = (0.62 * (dx * Math.cos(yaw) + dz * Math.sin(yaw))) / Math.max(0.21, Math.hypot(dx, dz));
         stream = track('tap', stream, 0.47 * Math.sqrt(tap), pan);
       }
-      drops = track('rain', drops, sky === 'rain' ? near.gain * 0.45 : 0, near.pan);
+      const room = S.HomeMap.room(p);
+      const gap = (opening / 100) * (room === 'bedroom' || room === 'bath' ? 0.13 : 1);
+      drops = track('rain', drops, sky === 'rain' ? near.gain * (0.45 + 0.39 * gap) : 0, near.pan);
       const speed = Math.max(0, (air - 0.1) / 3.9);
       const d = Math.hypot(p[0] + 4.65, p[1] + 1.58);
-      wind = track('air', wind, (0.23 * speed) / (1 + 0.27 * d));
+      wind = track('air', wind, (0.23 * speed) / (1 + 0.27 * d) + 0.18 * gap * near.gain, near.pan * gap);
     }
     function play(kind, gain, pan = 0) {
       if (!ctx || !visible() || active.size >= 8) return;

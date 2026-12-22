@@ -95,7 +95,9 @@
   }
   // Compare the flexed outsole to the floor under each tread sample.
   // Away from a threshold, a bounding disc gives the answer directly.
-  // Widen the approach during swing, leaving only a 3 mm bevel in stance.
+  // Widen the approach during swing, with a 9 mm edge band in stance.
+  // The band keeps a rolling heel from dropping a whole rug thickness
+  // in one frame when it lands just beyond an edge.
   const flatBoot = shoe();
   function floorLevel(track, x, z, turn, side, boot = flatBoot, reach = 0) {
     if (!track?.p) return 0;
@@ -107,7 +109,7 @@
     const ox = p[0] + x * c - z * s,
       oz = p[1] + z * c + x * s;
     let height = 0;
-    const margin = 0.003 + reach;
+    const margin = 0.009 + reach;
     for (const t of S.HomeMap.coverings) {
       const u = Math.abs(ox - t.x) - t.width * 0.5,
         v = Math.abs(oz - t.z) - t.depth * 0.5;

@@ -41,6 +41,7 @@ globalThis.checkMotionRenderer = async () => {
       minute: day.at + 480,
       data: day.run.data,
       lights: 'auto',
+      opening: 0,
       temperature: 22,
       humidity: 50,
       air: 0.1,
@@ -62,6 +63,9 @@ globalThis.checkMotionRenderer = async () => {
     return pixels;
   }
   const cases = [
+    ['closed', { station: 'window', opening: 0, sky: 'rain' }],
+    ['ajar', { station: 'window', opening: 50, sky: 'rain' }],
+    ['open', { station: 'window', opening: 100, sky: 'snow' }],
     ['rain', { p: [-3.32, 0.002], yaw: -1.48, sky: 'rain' }],
     ['walk', { p: [-0.014, 0.256], yaw: -0.45, heading: -0.45, walking: true, follow: true, phase: 2.1 }],
     [
