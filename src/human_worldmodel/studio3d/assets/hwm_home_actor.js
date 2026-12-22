@@ -6,7 +6,6 @@
     T = S.HomeMesh.Mat;
   const pi = Math.PI,
     skin = 0xc98760,
-    hair = 0x362820,
     shoe = 0xe2d5bf,
     shirt = 0x327272,
     trim = 0x194a4d,
@@ -101,6 +100,23 @@
     ]);
     return { center, angle, legs, contact };
   }
+  // All targets are in body coordinates, relative to the hips. Account
+  // for the rotations of the torso, neck and utensil in that order.
+  function mealPose(dish, lean) {
+    const { drink, spoon, width, reach } = dish;
+    const pitch = -0.23 + (drink ? 0.373 : 0.16) * reach;
+    const angle = pitch - lean;
+    const lips = [
+      0,
+      0.684 * Math.cos(lean) - 0.022 * Math.sin(lean) - 0.062 * Math.cos(angle) + 0.1 * Math.sin(angle),
+      -0.684 * Math.sin(lean) - 0.022 * Math.cos(lean) - 0.062 * Math.sin(angle) - 0.1 * Math.cos(angle),
+    ];
+    const tip = S.HomeKitchen.contact(dish);
+    const start = [spoon ? 0.079 : 0.12, 0.33, -0.421];
+    const grip = start.map((v, i) => v + reach * (lips[i] - tip[i] - v));
+    const wrist = S.HomeMesh.add(grip, [width + 0.063, -0.043, 0.046]);
+    return { pitch, lips, grip, wrist };
+  }
   function build({ p, heading, phase, walking, plan, action, height = 1.54, yaw }) {
     const m = S.HomeMesh.create();
     const { group, part, rod, ball, post, lathe, arc } = m;
@@ -108,10 +124,6 @@
     const t = action?.phase || 0;
     const dish = S.HomeKitchen.describe(action);
     const reach = dish?.reach || 0;
-    function hand(x, y, z, r) {
-      ball(x, y, z, 0.036 * r, 0.055 * r, 0.027 * r, skin, 0, 10);
-      ball(x - 0.021 * r, y + 0.014 * r, z - 0.019 * r, 0.018 * r, 0.032 * r, 0.017 * r, skin, 0, 8);
-    }
     function limbs(a, b, r, r2, c) {
       rod(a, b, r, c, T.linen, 10, r2, false);
       ball(...b, r2, r2, r2, c, T.linen, 10);
@@ -221,84 +233,15 @@
         const xy = ([x, y]) => [x, y, 0.154 - 1.8 * x * x];
         rod(xy(points[i - 1]), xy(points[i]), 0.0026, 0x9ad1b6, T.linen, 7);
       }
-      post(0, 0.488, 0, 0.056, 0.145, skin, 0, 20);
+      post(0, 0.488, 0, 0.056, 0.145, skin, T.skin, 20);
       arc(0, 0.546, 0, 0.089, 0.073, 0.014, trim, T.linen, 0, 2 * pi, 22);
       arc(0, 0.556, 0, 0.088, 0.073, 0.003, 0x417b70, T.linen, 0, 2 * pi, 22);
     }
     function head() {
-      lathe(
-        0,
-        0,
-        0,
-        [
-          [0, -0.124],
-          [0.036, -0.117],
-          [0.065, -0.092],
-          [0.082, -0.047],
-          [0.091, -0.018],
-          [0.093, 0.029],
-          [0.084, 0.072],
-          [0.061, 0.103],
-          [0, 0.121],
-        ],
-        skin,
-        0,
-        28,
-        1.086,
-      );
-      for (const side of [-1, 1]) {
-        ball(side * 0.091, -0.012, 0.002, 0.014, 0.029, 0.019, skin, 0, 11);
-        ball(side * 0.101, -0.013, 0.0002, 0.006, 0.019, 0.01, 0xaa6543, 0, 8);
-        if (kind === 'asleep') {
-          rod([side * 0.021, -0.002, -0.097], [side * 0.033, -0.006, -0.094], 0.0019, 0x744333, 0, 9);
-          rod([side * 0.033, -0.006, -0.094], [side * 0.048, -0.002, -0.086], 0.0022, 0x613b32, 0, 9, 0.0012);
-        } else {
-          ball(side * 0.035, -0.003, -0.092, 0.0117, 0.0059, 0.004, 0xe4d2ba, 0, 10);
-          ball(side * 0.034, -0.003, -0.095, 0.0052, 0.0055, 0.0034, 0x392921, 0, 9);
-          ball(side * 0.032, -0.001, -0.098, 0.0016, 0.0016, 0.0014, 0xffedcf, 0, 6);
-        }
-        rod([side * 0.021, 0.013, -0.099], [side * 0.045, 0.017, -0.089], 0.0038, hair, 0, 8, 0.0033);
-        rod([side * 0.045, 0.017, -0.089], [side * 0.054, 0.012, -0.081], 0.0033, hair, 0, 8, 0.0013);
-        rod([0, -0.062, -0.087], [0.022 * side, -0.058, -0.082], 0.0029, 0x914d39, 0, 8, 0.0017);
-      }
-      ball(0, -0.029, -0.095, 0.012, 0.013, 0.016, skin, 0, 12);
-      rod([0, 0.013, -0.092], [0, -0.033, -0.102], 0.007, skin, 0, 10, 0.011);
-      // Crown, tapered nape and a swept fringe.
-      ball(0, 0.074, 0.021, 0.1, 0.071, 0.103, hair, T.linen, 22);
-      ball(0, 0.033, 0.064, 0.087, 0.108, 0.058, hair, T.linen, 20);
-      for (const side of [-1, 1]) ball(side * 0.071, 0.045, 0.008, 0.03, 0.052, 0.066, hair, T.linen, 14);
-      group(
-        0,
-        0.083,
-        -0.044,
-        0,
-        () => {
-          ball(0.009, 0, 0, 0.094, 0.056, 0.074, hair, T.linen, 22);
-          for (let j = 0; j < 5; j++) {
-            const k = j - 2;
-            group(
-              0.005 * k,
-              0.01 + 0.002 * k,
-              0.023 * k,
-              0,
-              () =>
-                ball(
-                  0.006,
-                  0.008,
-                  0,
-                  0.079,
-                  0.047,
-                  0.035,
-                  [0x34251e, 0x412e23, 0x3a281f, 0x39261c, 0x392a23][j],
-                  T.linen,
-                  16,
-                ),
-              -0.26,
-            );
-          }
-        },
-        -0.18,
-      );
+      const parted = dish
+        ? Math.min(1, Math.max(0, Math.round((reach - 0.794) * 6))) * (dish.drink ? 0.31 : 1)
+        : 0;
+      S.HomeAvatar.head(m, kind === 'asleep', parted);
     }
     function lyingDown() {
       // The mattress, pillows and folded cover are fixed in HomeRoom.
@@ -315,7 +258,7 @@
           () => {
             // Covered limbs are culled underneath the moving fabric.
             ball(0, 0.431, 0.004, 0.213, 0.122, 0.138, shirt, T.linen, 26);
-            post(0, 0.477, 0, 0.055, 0.134, skin, 0, 20);
+            post(0, 0.477, 0, 0.055, 0.134, skin, T.skin, 20);
             group(0, 0.546, 0, 0, () => arc(0, 0, 0, 0.084, 0.062, 0.013, trim, T.linen, 0, pi * 2, 22));
             group(0, 0.657, -0.054, -0.13, head, -0.084, -0.105);
             for (const side of [-1, 1]) {
@@ -380,16 +323,12 @@
     }
     // Place the elbow on the circle where two fixed-length links meet.
     // A downward and outward pole keeps it clear of the torso and plate.
-    function reachFor(shoulder, elbow, wrist, hips) {
-      const { width, spoon } = dish;
-      wrist[0] = width + (spoon ? 0.142 : 0.183) - (spoon ? 0.04 : 0.085) * reach;
-      wrist[1] = hips + 0.287 + 0.249 * reach;
-      wrist[2] = -0.375 + 0.198 * reach;
+    function bendElbow(shoulder, elbow, wrist, side) {
       const { sub, unit, add, scale } = S.HomeMesh;
       const chord = sub(wrist, shoulder),
         axis = unit(chord),
         d = Math.hypot(...chord);
-      const pole = [0.45, -1, 0.19];
+      const pole = [0.45 * side, -1, 0.19];
       const dot = axis.reduce((s, a, i) => s + a * pole[i], 0);
       const out = unit(sub(pole, scale(axis, dot)));
       const ratio = (0.28 ** 2 - 0.261 ** 2 + d * d) / (2 * d);
@@ -422,6 +361,7 @@
                 : 0.596
             : 0.932 + 0.018 * active * Math.cos(phase * 2);
         const lean = cycling ? 0.324 : sits ? 0.081 : 0.035;
+        const carry = dish ? mealPose(dish, lean) : null;
         ball(0, hips, 0, 0.161, 0.102, 0.123, denim, T.linen, 20);
         group(
           0,
@@ -430,7 +370,7 @@
           0,
           () => {
             sweatshirt();
-            group(0, 0.684, -0.022, 0, head, 0, -lean * 0.54);
+            group(0, 0.684, -0.022, 0, head, 0, carry?.pitch ?? -lean * 0.54);
           },
           0,
           -lean,
@@ -461,16 +401,20 @@
           const shoulder = [0.168 * side, sy, sz],
             elbow = [arm, sy - 0.272, sz + 0.04 + 0.13 * swing];
           const wrist = [arm, sy - 0.506, sz - 0.072 + 0.239 * swing];
-          if (cycling || desk) {
+          if (cycling) {
+            wrist.splice(0, 3, ...S.HomeAvatar.handle(side));
             elbow[2] = -0.32;
-            wrist[1] = cycling ? 1.267 : 0.857;
-            wrist[2] = cycling ? -0.582 : -0.31;
-          } else if (dish && side > 0) {
-            reachFor(shoulder, elbow, wrist, hips);
+          } else if (carry && side > 0) {
+            wrist.splice(0, 3, ...carry.wrist);
+            wrist[1] += hips;
+            bendElbow(shoulder, elbow, wrist, side);
+          } else if (desk) {
+            const press = 0.004 * Math.sin(2 * pi * t * 7 + side);
+            wrist.splice(0, 3, 0.096 * side, 0.831 + press, -0.217);
+            bendElbow(shoulder, elbow, wrist, side);
           } else if (sits) {
-            wrist[1] = hips + 0.12;
-            wrist[2] = -0.259;
-            elbow[1] = hips + 0.203;
+            wrist.splice(0, 3, 0.125 * side, hips + 0.073, -0.23);
+            bendElbow(shoulder, elbow, wrist, side);
           }
           ball(...shoulder, 0.084, 0.083, 0.078, shirt, T.linen, 10);
           limbs(shoulder, elbow, 0.075, 0.062, shirt);
@@ -478,9 +422,10 @@
           rod(elbow, sleeve, 0.064, shirt, T.linen, 16, 0.052, false);
           cuff(elbow, wrist, 0.778, 0.806, 0.055, 0.052, shirt);
           cuff(elbow, wrist, 0.798, 0.985, 0.052, 0.043, trim);
-          rod(sleeve, wrist, 0.035, skin, 0, 11, 0.031);
+          rod(along(elbow, wrist, 0.965), wrist, 0.043, trim, T.linen, 16, 0.036);
+          rod(sleeve, wrist, 0.035, skin, T.skin, 11, 0.031);
           if (side > 0 && dish) group(wrist[0] - dish.width - 0.063, wrist[1] + 0.043, wrist[2] - 0.046, 0, grasp);
-          else hand(wrist[0], wrist[1] - 0.04, wrist[2], 0.99);
+          else S.HomeAvatar.hand(m, wrist, side, cycling ? 'bar' : desk ? 'desk' : sits ? 'seat' : 'free', swing);
           if (side < 0) {
             rod(along(elbow, wrist, 0.938), along(elbow, wrist, 1.038), 0.045, 0x282a2b, T.metal, 16, 0.042);
             const button = along(elbow, wrist, 0.985);
@@ -582,13 +527,15 @@
           limbs([x, 1.101, 3.21], knee, 0.091, 0.078, denim);
           limbs(knee, [x, y + 0.121, z + 0.034], 0.072, 0.052, denim);
           ball(x, y + 0.08, z, 0.067, 0.057, 0.14, shoe, T.linen, 12);
-          const handX = 0.421 + k * 0.248;
-          rod([0.421 + k * 0.31, 1.286, 3.126], [handX, 1.236, 2.684], 0.065, shirt, T.linen, 14, 0.045);
-          hand(handX, 1.22, 2.638, 1.12);
+          const wrist = S.HomeMesh.add(S.HomeAvatar.handle(k), [0.421, 0, 3.208]);
+          const arm = [0.421 + k * 0.31, 1.286, 3.126];
+          rod(arm, wrist, 0.065, shirt, T.linen, 16, 0.043);
+          rod(along(arm, wrist, 0.88), wrist, 0.051, trim, T.linen, 16, 0.038);
+          S.HomeAvatar.hand(m, wrist, k, 'bar');
         }
       }
     });
     return m.patches;
   }
-  S.HomeActor = Object.freeze({ build, crank, seat, pedal, stride, foot, floorPose });
+  S.HomeActor = Object.freeze({ build, crank, seat, pedal, stride, foot, floorPose, mealPose });
 })(globalThis);

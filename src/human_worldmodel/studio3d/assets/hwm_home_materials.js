@@ -259,6 +259,46 @@ void main(){
  vec2 p=m==11?vec2(.5-(P.z+1.817)/1.004,.5-(P.y-1.703)/.912):
  (P.z>2.?vec2(.5-(P.x+.048)/1.122,.5-(P.y-2.078)/.636):vec2(.5+(P.x-3.062)/.589,.5-(P.y-1.661)/.815));
  albedo=printArt(p,float(m==18))*(.951+tex*.086);
+ }else if(m==20||m==21||m==24){
+    spec=m==21?.126:.037;
+    albedo*=.985+.023*tex;
+    l.r+=.042;
+    l.g=mix(l.g,.46*l.g+.36,sat(l.g*1.32)*.4);
+    if(m==24){
+      // Coordinates follow the head rings, from chin (0) to crown (21).
+      float t=abs(chart.x-.5)*6.2831853;
+      float x=abs(sin(t-.681*sin(t)))*80.;
+      float y=chart.y*21.;
+      vec2 orbit=(vec2(x,y)-vec2(31.,13.3))/vec2(23.,1.38);
+      vec2 blush=(vec2(x,y)-vec2(45.,10.25))/vec2(23.,1.97);
+      float front=1.-smoothstep(1.42,2.6,t);
+      albedo*=1.-front*(.137*exp(-dot(orbit,orbit))+
+                    vec3(.0,.075,.06)*exp(-dot(blush,blush)));
+      l*=1.-.18*(1.-smoothstep(1.8,3.6,y));
+    }
+ }else if(m==23){
+    // Iris and catchlights mapped on a curved, tapered eye opening.
+    vec2 q=(chart-vec2(.479,.558))*vec2(29.25,9.6);
+    float r=length(q);
+    float aa=clamp(fwidth(r),.12,2.);
+    float fibre=noiseAt(normalize(q+vec2(.0001))*19.);
+    vec3 iris=vec3(.294,.153,.083)*(.93+.35*fibre-.092*q.y);
+    iris=mix(vec3(.063,.039,.035),iris,smoothstep(2.41-aa,2.41+aa,r)*(1.-smoothstep(5.-aa,5.+aa,r)));
+    albedo=mix(iris,albedo,smoothstep(5.86-aa,5.86+aa,r));
+    albedo*=.99-.39*smoothstep(.5,1.,chart.y)-.175*abs(2.*chart.x-1.);
+    albedo+=.87*(1.-smoothstep(.57-aa*.45,1.02+aa*.45,length(q-vec2(-1.86,2.))));
+    spec=.044;
+    l.r+=.085;
+ }else if(m==22){
+    float u=chart.x*6.2831853;
+    float row=chart.y;
+    float h=u-.083*row+.021*sin(6.*u+4.*row);
+    float tuft=sin(h*23.+.6*sin(u*7.+3.*row))+.4*sin(h*42.+row);
+    float fibre=noiseAt(vec2(h*69.,row*3.));
+    float edge=smoothstep(.0,.135,row);
+    albedo*=(.688+.301*edge)*(.79+.38*fibre+.093*tuft);
+    spec=.015+.037*edge*fibre;
+    l.r+=.026;
  }else if(m==14){albedo*=.836+tex*.231+broad*.144;}
  else {albedo*=.969+.031*tex+.028*broad;}
  vec3 reflection=reflect(-v,n);

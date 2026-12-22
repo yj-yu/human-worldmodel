@@ -186,7 +186,7 @@ def test_routes_are_built_from_actions_across_languages_and_clocks():
 
 def test_camera_motion_and_picking_obey_walls_at_low_and_high_framerates():
     run("""
-    for(const key of ['math','home_mesh','home_player','home_render','home_kitchen','home_actor'])require('./hwm_'+key);
+    for(const key of ['math','home_mesh','home_player','home_render','home_kitchen','home_avatar','home_actor'])require('./hwm_'+key);
     const {HomePlayer:P,HomeRender:R,HomeActor:A}=HWMStudio;
     const player=P.initial();
     assert.equal(M.nearest(player.p,player.yaw),null);
@@ -250,7 +250,7 @@ def test_baked_irradiance_layout_and_geometry_are_reproducible():
 
 def test_plane_reflection_foot_contact_and_only_elapsed_readings_on_screens():
     run("""
-    for(const k of ['math','home_mesh','home_player','home_render','home_kitchen','home_actor','home_screen'])require('./hwm_'+k);
+    for(const k of ['math','home_mesh','home_player','home_render','home_kitchen','home_avatar','home_actor','home_screen'])require('./hwm_'+k);
     const {HomeRender:R,HomeActor:A,HomeScreen:B,Math:{Vec3}}=HWMStudio;
     for(const [x,eye,y,z] of [[1.78,[.31,1.28],1.6,1.26],[4.8925,[3.69,2.925],1.661,2.929]]){
       const view=R.camera(960,660,{p:eye,yaw:Math.PI/2,pitch:.01});
@@ -292,7 +292,7 @@ def test_plane_reflection_foot_contact_and_only_elapsed_readings_on_screens():
 
 def test_third_person_orbit_clears_real_room_geometry_and_preserves_picking():
     run("""
-    for(const key of ['math','home_mesh','home_player','home_room','home_kitchen','home_actor','home_follow','home_render'])
+    for(const key of ['math','home_mesh','home_player','home_room','home_kitchen','home_avatar','home_actor','home_follow','home_render'])
       require('./hwm_'+key);
     const {HomePlayer:P,HomeRender:R,HomeFollow:C,HomeRoom:B}=HWMStudio;
     const rig=C.create(B.build());
@@ -358,7 +358,7 @@ def test_third_person_orbit_clears_real_room_geometry_and_preserves_picking():
 
 def test_foot_contact_stationary_during_stance_and_directional_shadow_projection():
     run("""
-    for(const key of ['math','home_mesh','home_player','home_kitchen','home_actor','home_render'])
+    for(const key of ['math','home_mesh','home_player','home_kitchen','home_avatar','home_actor','home_render'])
       require('./hwm_'+key);
     const {HomePlayer:P,HomeRender:R,HomeActor:A,Math:{Vec3}}=HWMStudio;
     const s=P.initial();
@@ -467,7 +467,7 @@ def test_home_file_rejects_unknown_fields_collisions_false_clocks_and_measuremen
 
 def test_each_food_has_a_grip_or_table_setting_and_level_liquids_in_both_views():
     run("""
-    for(const k of ['home_mesh','home_kitchen','home_actor','home_player'])require('./hwm_'+k);
+    for(const k of ['home_mesh','home_kitchen','home_avatar','home_actor','home_player'])require('./hwm_'+k);
     const {HomeMesh:G,HomeKitchen:K,HomeActor:A,HomePlayer:P}=HWMStudio;
     const kinds=new Set();
     const day=H.initial({person});
@@ -493,6 +493,17 @@ def test_each_food_has_a_grip_or_table_setting_and_level_liquids_in_both_views()
           const heights=liquid.points.filter((_,i)=>i%6===1);
           assert(Math.max(...heights)-Math.min(...heights)<1e-7);
           for(let i=4;i<liquid.points.length;i+=6)assert(liquid.points[i]>.999);
+        }
+        if(phase===.5){
+          const tip=K.contact(d);
+          const pose=A.mealPose(d,.081);
+          for(let i=0;i<3;i++)assert(Math.abs(tip[i]+pose.grip[i]-pose.lips[i])<1e-7);
+          const held=G.create();
+          held.group(...pose.grip,0,()=>K.held(held,d),0,d.tilt);
+          let distance=Infinity;
+          for(const {points:p} of held.patches)for(let i=0;i<p.length;i+=6)
+            distance=Math.min(distance,Math.hypot(...pose.lips.map((x,j)=>p[i+j]-x)));
+          assert(distance<.008, id+' missed the lips by '+distance+' m');
         }
         if(phase===.5)for(const plan of [true,false]){
           const s={...P.initial(),...A.seat('table'),action,plan};
@@ -1023,4 +1034,53 @@ def test_ordinary_time_at_rest_keeps_one_wait_and_does_not_overwrite_a_walk():
     assert.equal(last.end.at,1440);
     assert.throws(()=>C.extend(last.end,last),/time/);
     assert.equal(late.at,1439);
+    """)
+
+
+def test_apartment_eyes_sleep_wrists_and_bicycle_grips_follow_body_coordinates():
+    run("""
+    for(const k of ['home_mesh','home_avatar','home_kitchen','home_actor','home_player'])
+      require('./hwm_'+k);
+    const {HomeMesh:G,HomeAvatar:V,HomeActor:A,HomePlayer:P}=HWMStudio;
+    const mesh=fn=>{ const m=G.create(); m.part(4,()=>fn(m)); return m.patches; };
+    const vertices=p=>Array.from({length:p.points.length/6},(_,i)=>p.points.slice(6*i,6*i+6));
+    for(const asleep of [false,true]){
+      const head=mesh(m=>V.head(m,asleep));
+      const eyes=head.filter(g=>g.m===G.Mat.iris);
+      assert.equal(eyes.length,asleep?0:2);
+      const {vertices:v}=G.arrays(eyes);
+      if(!asleep){
+        assert.equal(v[11],0);
+        assert.equal(v[12],0);
+        assert.equal(v.at(-2),1);
+        assert.equal(v.at(-1),1);
+      }
+      for(const g of head)for(const p of vertices(g)){
+        assert(p.every(Number.isFinite));
+        assert(Math.abs(Math.hypot(...p.slice(3))-1)<1e-5);
+      }
+    }
+    for(const k of [-1,1]){
+      const hand=mesh(m=>V.hand(m,V.handle(k),k,'bar'));
+      // HomeRoom.cycle has grips at height 1.196 to 1.255 m. Measure
+      // distance to the inclined line, separately for each digit.
+      for(const g of hand){
+        const r=vertices(g).map(([x,y,z])=>Math.hypot(x-k*.25,
+          (.23*(y-1.196)+.059*(z+3.208-2.661))/Math.hypot(.23,.059)));
+        const nearest=Math.min(...r);
+        assert(nearest>=.0279&&nearest<.029);
+      }
+      const first=mesh(m=>V.hand(m,[0,0,0],k));
+      const turned=mesh(m=>m.group(1,2,3,Math.PI,()=>V.hand(m,[0,0,0],k)));
+      assert.equal(first.filter(g=>g.m===G.Mat.nail).length,4);
+      assert.deepEqual(mesh(m=>V.hand(m,[0,0,0],k)),first);
+      assert(Math.abs(turned[0].points[0]+first[0].points[0]-1)<1e-6);
+    }
+    for(const id of ["desk","bed","sofa"]){
+      const body=A.build({...P.initial(),plan:true,action:{id,phase:.5,kind:"wait"}});
+      const nails=body.filter(g=>g.m===G.Mat.nail);
+      assert.equal(nails.length,8);
+      const y=id==="desk"?.822:id==="bed"?.852:.664;
+      for(const n of nails)for(const p of vertices(n))assert(Math.abs(p[1]-y)<.022);
+    }
     """)

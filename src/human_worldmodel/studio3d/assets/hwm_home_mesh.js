@@ -25,6 +25,11 @@
     water: 17,
     art: 18,
     flame: 19,
+    skin: 20,
+    nail: 21,
+    hair: 22,
+    iris: 23,
+    face: 24,
   });
   const sub = (a, b) => a.map((v, i) => v - b[i]);
   const scale = (a, k) => a.map((v) => v * k);
@@ -75,6 +80,31 @@
       draw();
       density = k;
       layer = old;
+    }
+    // Pose a prebuilt surface without tessellating its curved profiles again.
+    // group() supplies an orthonormal frame. Positions and normals share it.
+    function instance(parts) {
+      const [[a, b, c], [d, e, f], [g, h, k]] = frame;
+      const [x, y, z] = pos;
+      for (const patch of parts) {
+        const src = patch.points,
+          points = new Float32Array(src.length);
+        for (let i = 0; i < src.length; i += 6) {
+          const u = src[i],
+            v = src[i + 1],
+            w = src[i + 2],
+            m = src[i + 3],
+            n = src[i + 4],
+            o = src[i + 5];
+          points[i] = x + a * u + d * v + g * w;
+          points[i + 1] = y + b * u + e * v + h * w;
+          points[i + 2] = z + c * u + f * v + k * w;
+          points[i + 3] = a * m + d * n + g * o;
+          points[i + 4] = b * m + e * n + h * o;
+          points[i + 5] = c * m + f * n + k * o;
+        }
+        patches.push({ ...patch, points, layer });
+      }
     }
     function patch(nx, ny, w, h, color, m, fn) {
       const points = [];
@@ -188,7 +218,7 @@
       });
       patches.at(-1).spin = true;
     }
-    return { patches, random, patch, group, part, box, rod, post, arc, ball, lathe };
+    return { patches, random, patch, group, part, instance, box, rod, post, arc, ball, lathe };
   }
   function layout(patches, size = 2048, rate = 52) {
     // Sorting uses rounded integer extents. Small trig differences across
@@ -244,8 +274,15 @@
           vertices[p + 8] = (c & 255) / 255;
           vertices[p + 9] = m;
           vertices[p + 10] = layer;
-          vertices[p + 11] = (x + 0.5 + (w - 1) * (flip ? j / ny : i / nx)) / size;
-          vertices[p + 12] = (y + 0.5 + (h - 1) * (flip ? i / nx : j / ny)) / size;
+          // The character has no baked room light. Use those attributes
+          // for shader coordinates on the moving surfaces.
+          if (layer === 4) {
+            vertices[p + 11] = i / nx;
+            vertices[p + 12] = j / ny;
+          } else {
+            vertices[p + 11] = (x + 0.5 + (w - 1) * (flip ? j / ny : i / nx)) / size;
+            vertices[p + 12] = (y + 0.5 + (h - 1) * (flip ? i / nx : j / ny)) / size;
+          }
           if (i < nx && j < ny) {
             const b = k + 1,
               d = k + nx + 1;

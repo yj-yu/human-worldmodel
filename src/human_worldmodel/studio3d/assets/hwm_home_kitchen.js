@@ -38,9 +38,19 @@
     const drink = Object.hasOwn(vessels, id);
     const bowl = ['rice', 'bibimbap', 'ramyeon', 'mixed'].includes(id);
     const spoon = bowl && action.id === 'table';
-    const reach = Math.sin(phase * pi) ** 1.65;
+    const reach = Math.sin(Math.min(0.5, Math.min(phase, 1 - phase) / 0.9) * pi) ** 1.65;
     const width = spoon ? 0.021 : drink ? (id === 'coffee' ? 0.067 : 0.054) : grip[id] || 0.094;
-    const tilt = drink ? 0.58 * reach : spoon ? 0.22 * reach : bowl ? 0.065 : 0.22;
+    const tilt = drink
+      ? 0.58 * reach
+      : spoon
+        ? 0.22 * reach
+        : bowl
+          ? 0.065
+          : id === 'bread' || id === 'banana'
+            ? 0.22 + 0.39 * reach
+            : id === 'pie'
+              ? 0.22 - 0.18 * reach
+              : 0.22;
     return { id, drink, bowl, spoon, phase, reach, width, tilt };
   }
   function beverage(m, { id, tilt, phase }) {
@@ -355,5 +365,23 @@
     // Seat and plate are in the same coordinates as HomeRoom.dining.
     m.group(-2.51, 0.867, -0.748, 0, () => bowl(m, d));
   }
-  S.HomeKitchen = Object.freeze({ describe, held, setting });
+  // Point on the rim, utensil or exposed part of the food in its own local
+  // frame. Use this to solve the wrist position at the top of each arc.
+  function contact({ id, drink, spoon, tilt }) {
+    const tip = {
+      pie: [-4, 4, 43],
+      apple: [-9, 10, 39],
+      orange: [-8, 11, 37],
+      bread: [-22, 70, 5],
+      banana: [-24, 105, 0],
+      gimbap: [-4, 20, 21],
+      egg: [-4, 20, 20],
+      potato: [-8, 50, 7],
+    };
+    const [x, y, z] = drink ? [-6, 65, 45] : spoon ? [-42, 16, 23] : tip[id] || [-6, 42, 91];
+    const c = Math.cos(tilt),
+      s = Math.sin(tilt);
+    return [x / 1000, (y * c - z * s) / 1000, (y * s + z * c) / 1000];
+  }
+  S.HomeKitchen = Object.freeze({ describe, held, setting, contact });
 })(globalThis);
