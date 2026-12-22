@@ -16,6 +16,12 @@ import numpy as np
 
 BASE = "https://www.bls.gov/tus/datafiles/"
 SHA256 = {
+    "atusact-2018.zip": "b6dd4dc08642692a40097f754b09df058b9a4457b15052d2cab118ffb88dbeb9",
+    "atusact-2019.zip": "2d0d90b3ade5e1a1b5ab69ea37135fb0faabb5cfb6c8dc53a1795dfc21fc3682",
+    "atusresp-2018.zip": "0d554414fa190a21c0849faaa2cb4d8c532c8cccb55426962adb3d8e533c38c0",
+    "atusresp-2019.zip": "821d2cf92596cc632bce8269425d0277f8a1010b357660da7c03b5c5341c4724",
+    "atusrost-2018.zip": "8ccbb887275279695f840f6c0aea9dc746a84cd95f5b60ca42fbceaf7387277d",
+    "atusrost-2019.zip": "cce6afa6796f11df412874d6875159038d4b99f6b1c28bae57e90af24da54410",
     "atusact-2022.zip": "c65dc462f1fe9132c4b07624e5e175e8bf09efec1419c9797d5c3f33856e68b1",
     "atusact-2023.zip": "c7f497f8ac91254b9ddf771f8de475dded5bc7ea39806a019e8cdee920989b33",
     "atusact-2024.zip": "b9d4a06482f6ac3a248fee87740537df13b9129ceb799f0d098fb27886153d2a",
@@ -58,6 +64,11 @@ def files(
     """Optionally retrieve pinned public files. Never overwrite a mismatched archive."""
     if download:
         directory.mkdir(parents=True, exist_ok=True)
+    for year in years:
+        if any(
+            f"atus{table}-{year}.zip" not in SHA256 for table in ("act", "rost", "resp")
+        ):
+            raise ValueError(f"Unpinned release {year}")
     for name, expected in SHA256.items():
         if int(Path(name).stem.split("-")[-1]) not in years:
             continue
@@ -173,6 +184,11 @@ def read(directory: Path, year: int) -> tuple[Diaries, dict]:
 
 def grid(diaries: Diaries, offset: int = 0) -> Grid:
     """A change at the origin is observable. The future duration is never a feature."""
+    return with_history(diaries, offset)[0]
+
+
+def with_history(diaries: Diaries, offset: int = 0) -> tuple[Grid, np.ndarray]:
+    """Return the grid and last distinct class. N denotes no observed onset."""
     if not 0 <= offset < 15:
         raise ValueError("Grid offset")
     activity, weekend, weight = diaries
@@ -181,13 +197,16 @@ def grid(diaries: Diaries, offset: int = 0) -> Grid:
     clock = slot[None, :] + SLOTS * weekend[:, None].astype(np.int32)
     current = activity[:, at]
     age = np.empty_like(current)
+    prior = np.full(current.shape, N, dtype=np.uint8)
     for i, row in enumerate(activity):
         changes = np.flatnonzero(row[1:] != row[:-1]) + 1
         history = np.searchsorted(changes, at, side="right")
         previous = np.r_[0, changes][history]
+        seen = history > 0
+        prior[i, seen] = row[previous[seen] - 1]
         age[i] = np.where(
             history == 0,
             BINS - 1,
             np.searchsorted(ELAPSED, at - previous, side="right"),
         )
-    return Grid(current, clock, age, activity[:, at + 15], weight)
+    return Grid(current, clock, age, activity[:, at + 15], weight), prior
