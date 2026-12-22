@@ -808,6 +808,8 @@ python tools/evidence/walk_transfer.py "$work" --check
 
 ### Liquid carbohydrate protocol
 
+The [serial-order reanalysis](LIQUID_ORDER.md) tests whether a person's response at a second load helps tell the gastric and intestinal stages apart. [Prespecified comparisons](LIQUID_ORDER_PLAN.md) · [Reproduction](LIQUID_ORDER.md#reproduction)
+
 We are adding an explicit, exploratory fasted carbohydrate drink to the main solver. Standard meals remain unchanged. [Arunachala Murthy et al. 2023](https://doi.org/10.4239/wjd.v14.i5.447) and [Jalleh et al. 2022](https://doi.org/10.1210/clinem/dgac330) describe considerable variation, about 1–4 kcal/min, in gastric emptying in health. This motivates a range for a user experiment. It does not imply that each person has a fixed cap, or that the midpoint is the population mean. Our simplified rate equation is a modeling choice. We did not use outcomes in diabetes to set it.
 
 All carbohydrate in the drink enters the liquid compartment over the chosen duration with GI 1 and no other macronutrients. Per minute, deliver the smaller of 0.078 × stomach grams and R / 4 grams to the intestine. This reuses the fast pool coefficient at GI 1 and assumes 4 kcal/g. For several residual drinks, divide all unconstrained rates by max(1, sum of the unconstrained-to-limit ratios). Standard meals and drinks remain independent. Co-ingestion, concentration, water volume and feedback of glycemia on emptying are unmodeled. The existing intestinal uptake and post-absorption model remain fixed. Use R = 2.5 kcal/min for the primary comparison. Test 1 and 4 for sensitivity. Keep 0.8 systemic availability, one-minute integration and the full carbohydrate balance independent of the fraction that reaches circulation.

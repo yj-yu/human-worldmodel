@@ -127,3 +127,64 @@ def test_exact_ties_and_invalid_inputs():
         liq.feed(10, minutes=0)
     with pytest.raises(ValueError):
         liq.predict_order([1, 2], "wrong")
+
+
+def test_fold_has_no_access_to_outcomes_or_held_person_training_data():
+    from tools.evidence.liquid_order_study import forecast_fold
+
+    a = np.full(7, 5.0)
+    b = -a
+    visits = {
+        (0, 10): a,
+        (1, 10): b,
+        (2, 10): b,
+        (3, 10): a,
+        (0, 25): a,
+        (1, 25): b,
+        (3, 25): b,
+    }
+    # Person 2 has 10 g only. Dropping that visit or including person
+    # 0's own 10 g visit would incorrectly select the first candidate.
+    forecasts = {10: np.array([[a, b], [a, b]]), 25: np.array([[b, a], [a, b]])}
+    assert forecast_fold(forecasts, visits, 0) == (1, "F", "S", 3)
+    visits[0, 10] = np.full(7, np.nan)
+    visits[0, 75] = b
+    assert forecast_fold(forecasts, visits, 0) == (1, "F", "S", 3)
+    visits[0, 25] = b
+    assert forecast_fold(forecasts, visits, 0) == (1, "S", "S", 3)
+
+
+def test_public_summaries_follow_the_locked_split_and_simulator():
+    from tools.evidence import liquid_order_plot as plot
+    from tools.evidence import liquid_order_study as study
+
+    d = plot.read()
+    assert tuple(d["minutes"]) == liq.MINUTES
+    assert plot.render(d) == plot.FIG.read_text(encoding="utf-8")
+    assert study.half_time([0, 1, 5, 3, 1]) == pytest.approx(1.25)
+    for key, n in [("first", 12), ("second", 11)]:
+        row = d[key]
+        group = liq.Profile(row["profile"]["mass"])
+        fit = liq.fit_10g(row["glucose"]["10"]["change"], group)
+        assert fit.scale == row["fullFit"]["scale"]
+        assert row["fullFit"]["visits"] == 12
+        for grid, bank in study.grids().items():
+            s = row[grid]
+            assert len(bank) == s["candidates"] == (96 if grid == "fixed" else 171)
+            assert s["trainingRange"] == [11, 11]
+            assert sum(s["choices"].values()) == sum(s["othersChoices"].values()) == n
+            assert s["diagonal"] == (0 if grid == "fixed" else n)
+            if grid == "free":
+                assert s["fastRange"] == s["slowRange"] == [0.1, 0.1]
+            for field in "glucose", "glucoseDifference", "insulin":
+                m = s[field]
+                assert m["people"] == n == m["better"] + m["same"] + m["worse"]
+                assert m["mae"]["selected"] - m["mae"]["blend"] == pytest.approx(
+                    m["selectedMinusBlend"]
+                )
+            for ch in s["audit"].values():
+                assert max(ch["jsMax"], ch["balanceMax"]) <= 1e-8
+    assert d["first"]["fixed"]["glucose"]["better"] == 6
+    assert d["second"]["fixed"]["glucose"]["better"] == 8
+    assert d["first"]["control"]["massHalfTime"]["F"] == pytest.approx(24.08333333)
+    assert study.paired([0, 1, -1])["selectedMinusBlend"] == 0
