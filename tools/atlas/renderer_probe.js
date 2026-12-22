@@ -62,6 +62,39 @@ globalThis.checkMotionRenderer = async () => {
     if (gl.getError() !== gl.NO_ERROR || gl.isContextLost()) throw Error('WebGL frame failed');
     return pixels;
   }
+  const eating = {
+    ...S.HomeActor.seat('table', 'meal'),
+    pitch: -0.88,
+    zoom: 1.14,
+    action: { id: 'table', kind: 'meal', phase: 0.75, plate: S.HomeServing.plan(meal.events[0]) },
+  };
+  // Inspect actual framebuffer output. A clear field or a layer accidentally
+  // left bound from the motion pass would also match the two renderers.
+  function readContacts({ gl, renderer }) {
+    const { width, height } = renderer.info().contact;
+    const target = gl.createFramebuffer();
+    const buffer = new Uint8Array(width * height * 4);
+    gl.activeTexture(gl.TEXTURE15);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+    gl.framebufferTexture2D(
+      gl.FRAMEBUFFER,
+      gl.COLOR_ATTACHMENT0,
+      gl.TEXTURE_2D,
+      gl.getParameter(gl.TEXTURE_BINDING_2D),
+      0,
+    );
+    gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, buffer);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteFramebuffer(target);
+    let flat = 0,
+      covered = 0;
+    for (let k = 0; k < buffer.length; k += 4) {
+      if (buffer[k] < 3) flat++;
+      if (buffer[k] > 38) covered++;
+    }
+    if (gl.getError() || flat < width * height * 0.1 || covered < width * height * 0.002)
+      throw Error('Incorrect near field ' + [flat, covered, width, height]);
+  }
   const cases = [
     ['closed', { station: 'window', opening: 0, sky: 'rain' }],
     ['ajar', { station: 'window', opening: 50, sky: 'rain' }],
@@ -91,20 +124,37 @@ globalThis.checkMotionRenderer = async () => {
     ['map', { plan: true }],
     ['snow', { p: [0.52, -2.032], yaw: -1, pitch: -0.22, heading: -1, follow: true, minute: 1257, sky: 'snow' }],
     ['still', { p: [0.52, -2.032], yaw: -1, pitch: -0.22, heading: -1, follow: true, minute: 1257, sky: 'snow' }],
+    ['resume', { station: 'table', action: eating.action }],
+    ['stillMeal', eating],
+    ['movingAgain', { station: 'window', opening: 20, sky: 'rain' }],
+    ['stillPantry', { station: 'fridge', cabinet: 1 }],
+    ['stillReturn', eating],
   ];
   const results = {};
-  let expected = 0;
+  let expected = 0,
+    contacts = 0,
+    saved;
   for (const [name, cfg] of cases) {
-    const moving = name !== 'still';
+    const moving = !name.startsWith('still');
     if (moving) expected++;
-    const [a, b] = both.map((item) => draw(item, cfg, moving, ['fridge', 'screen', 'sleep'].includes(name)));
+    else contacts++;
+    const [a, b] = both.map((item) =>
+      draw(item, cfg, moving, ['fridge', 'screen', 'sleep', 'stillPantry'].includes(name)),
+    );
     if (
       a.length !== b.length ||
       !fast.renderer.info().shadows ||
+      both.some((s) => s.renderer.info().contact?.frames !== contacts) ||
       fast.renderer.info().deferredFrames !== expected ||
       reference.renderer.info().deferredFrames !== 0
     )
       throw Error('Wrong rendering path at ' + name);
+    if (name === 'stillMeal') {
+      readContacts(fast);
+      saved = b;
+    }
+    if (name === 'stillReturn' && (saved.length !== b.length || !saved.every((v, i) => v === b[i])))
+      throw Error('Still changed after binding the moving and cabinet passes');
     let changed = 0,
       max = 0,
       lit = 0;

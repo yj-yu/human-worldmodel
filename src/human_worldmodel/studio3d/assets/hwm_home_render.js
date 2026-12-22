@@ -63,7 +63,8 @@
       target = M.add(eye, [Math.sin(yaw) * Math.cos(tilt), Math.sin(tilt), -Math.cos(yaw) * Math.cos(tilt)]);
     }
     const view = Mat4.lookAt(eye, target, [0, 1, 0]);
-    const vp = Mat4.multiply(Mat4.perspective(fov, aspect, 0.029, 212), view);
+    const projection = Mat4.perspective(fov, aspect, 0.029, 212);
+    const vp = Mat4.multiply(projection, view);
     const inv = Mat4.invert(vp);
     function project(pos) {
       const a = Vec3.transformMat4(pos, vp);
@@ -78,7 +79,7 @@
       if (d[1] > -0.005) return null;
       return [o[0] - (o[1] * d[0]) / d[1], o[2] - (o[1] * d[2]) / d[1]];
     }
-    return { ...tracking, eye, vp, inv, project, ground, ray };
+    return { ...tracking, eye, vp, view, projection, inv, project, ground, ray };
   }
   // Both orthographic shadow maps share the same light axis. Keep the
   // avatar map small and independent of the room's static caster pass.
@@ -480,8 +481,8 @@
       function resolve() {
         frames++;
         if (!motion?.(w, h)) gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        // Rain and snow also use units 10 and 11 in the final composite.
-        for (let i = 0; i < 2; i++) {
+        // Rain, snow and the contact map share these units in other passes.
+        for (let i = 0; i < layers.length; i++) {
           gl.activeTexture(gl.TEXTURE0 + units[i]);
           gl.bindTexture(gl.TEXTURE_2D, layers[i]);
         }
@@ -497,6 +498,7 @@
       return { shade, prepare, begin, resolve, frames: () => frames };
     }
     const gbuffer = deferred();
+    const contact = S.HomeContact?.create({ gl, program, texture, release, software });
     function displayMotion() {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.disable(gl.DEPTH_TEST);
@@ -745,8 +747,49 @@
           gl.uniform2f(u.uResolution, x, y);
           gl.uniform1i(u.grain, 0);
         }
+        const indices = visibility?.choose(lens, plan, moving, Math.max(0, -plane), frame, bank);
+        submitted += indices ? indices.length / 3 : triangles;
+        let props;
+        function draw(reuse = false) {
+          staticBatch.draw(reuse && indices?.length ? undefined : indices);
+          if (position != null && !scene.cabinet && !plan) {
+            const V = S.HomeVisibility;
+            if (!V.outside(panelBounds, V.planes(lens.vp, frame))) slider.draw();
+          }
+          if (!cycling) restCranks.draw();
+          if (scene.cabinet) drawCabinet(scene.cabinet);
+          else if (plane < 0 || bank) {
+            const V = S.HomeVisibility;
+            if (!bodyBox || !V.outside(bodyBox, V.planes(lens.vp, frame))) actor.draw();
+          } else if (plan || view.body) actor.draw();
+          else if (scene.action || scene.tray || scene.reach || scene.leftover) {
+            if (!props) {
+              props = S.HomeActor.build({ ...scene, coarse: full.coarse });
+              if (cycling) props.push(...S.HomeActor.crank(scene.action));
+              if (props.length) firstPerson.upload(M.arrays(props), gl.DYNAMIC_DRAW);
+            }
+            if (props.length) firstPerson.draw();
+          }
+        }
+        // Only the main lens has a corresponding screen-space contact map.
+        const visibleContacts = lens === view && ready && contact?.render(lens, scene, x, y, moving, draw);
+        // Give the software rasterizer the exact front depth of every
+        // sample before running the forward shader, including MSAA edges.
+        // The pantry removes a wall in its vertex program so it cannot
+        // share the ordinary building caster here.
+        if (software && visibleContacts && !scene.cabinet) {
+          gl.useProgram(depthPass.p);
+          gl.uniformMatrix4fv(depthPass.u.uVP, false, lens.vp);
+          gl.colorMask(false, false, false, false);
+          draw(true);
+          gl.colorMask(true, true, true, true);
+        }
         bind(shape);
         const { u } = shape;
+        if (u.uNearField) {
+          gl.uniform1i(u.uNearField, visibleContacts ? 15 : 0);
+          gl.uniform1f(u.uOcclude, visibleContacts ? 1 : 0);
+        }
         gl.uniform1i(u.baked, 1);
         gl.uniform1i(u.uField, 7);
         if (u.uGloss) {
@@ -777,28 +820,8 @@
         gl.uniform1f(u.uShadow, shadows && !scene.cabinet ? 1 : 0);
         gl.uniformMatrix4fv(u.uSunVP, false, lightVP);
         gl.uniform4fv(u.uUse, highlight || [0, 0, 0, 0]);
-        const indices = visibility?.choose(lens, plan, moving, Math.max(0, -plane), frame, bank);
-        submitted += indices ? indices.length / 3 : triangles;
         if (shape === gbuffer?.shade) gbuffer.begin(lens, scene);
-        staticBatch.draw(indices);
-        if (position != null && !scene.cabinet && !plan) {
-          const V = S.HomeVisibility;
-          if (!V.outside(panelBounds, V.planes(lens.vp, frame))) slider.draw();
-        }
-        if (!cycling) restCranks.draw();
-        if (scene.cabinet) drawCabinet(scene.cabinet);
-        else if (plane < 0 || bank) {
-          const V = S.HomeVisibility;
-          if (!bodyBox || !V.outside(bodyBox, V.planes(lens.vp, frame))) actor.draw();
-        } else if (plan || view.body) actor.draw();
-        else if (scene.action || scene.tray || scene.reach || scene.leftover) {
-          const props = S.HomeActor.build({ ...scene, coarse: full.coarse });
-          if (cycling) props.push(...S.HomeActor.crank(scene.action));
-          if (props.length) {
-            firstPerson.upload(M.arrays(props), gl.DYNAMIC_DRAW);
-            firstPerson.draw();
-          }
-        }
+        draw(visibleContacts);
         if (shape === gbuffer?.shade) gbuffer.resolve();
         bind(backdrop);
         gl.uniformMatrix4fv(backdrop.u.uInv, false, lens.inv);
@@ -850,6 +873,7 @@
         reflections,
         triangles,
         deferredFrames: gbuffer?.frames() ?? 0,
+        contact: contact?.info(),
         submitted,
         software,
         code: spec.code,

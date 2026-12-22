@@ -32,8 +32,10 @@ def test_home_renderer_matches_forward_and_restores_still():
         pytest.skip("Software WebGL 2 and EXT_color_buffer_float required")
     print(results)
     assert {"closed", "ajar", "open", "grasp", "handover", "reach"} <= results.keys()
-    assert len(results) >= 19
-    assert results["still"]["changed"] == 0
+    assert {"resume", "movingAgain"} <= results.keys()
+    assert len(results) >= 24
+    for name in ("still", "stillMeal", "stillPantry", "stillReturn"):
+        assert results[name]["changed"] == 0
     for name, sample in results.items():
         assert sample["lit"] > 0.01 * sample["count"], name
         assert sample["max"] <= 1, (name, sample)

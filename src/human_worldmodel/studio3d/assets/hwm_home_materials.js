@@ -317,6 +317,20 @@ float dishAmbient(vec3 p,vec3 n){
  }
  return max(.16,1.-.87*sum*n.y);
 }
+#ifndef QUICK
+uniform highp sampler2D uNearField;
+uniform float uOcclude;
+float contactLight(vec2 location){
+ if(uOcclude<.5)return 1.;
+ vec4 sampleAO=texture(uNearField,location);
+ float z=dot(sampleAO.ba,vec2(256.,1.)*(255./4096.));
+ // Depth discontinuities in the upsample cannot darken a foreground
+ // edge with ambient occlusion taken from an unrelated surface.
+ float gap=abs(z-1./gl_FragCoord.w)/(.005+.012*z);
+ float amount=sampleAO.r*(1.-smoothstep(.35,2.3,gap));
+ return exp2(-2.35*amount);
+}
+#endif
 uniform vec4 uCapsule[24];
 float bodyAmbient(vec3 p,vec3 n){
  vec2 delta=p.xz-uFeet;
@@ -467,6 +481,8 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  l=vec3(diffuse,light*max(0.,dot(normalize(ray),n)),.136+.302*max(n.y,0.)+.14*abs(n.x));
  }
 #ifndef QUICK
+ float contactAO=contactLight(gl_FragCoord.xy/uResolution);
+ if(layer!=3)l.rb*=contactAO;
  if(layer!=3&&uPantry<=.0)l.rb*=bodyAmbient(P,n)*dishAmbient(P,n);
 #endif
  if(uLight.y>.002){
@@ -684,6 +700,7 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
     float diffuse=(glow*falloff*shade*bounce+.32*led+.09*rim+spot*(spec+.08))*(1.-.88*occlusion);
     irradiance=mix(outside,vec3(.86,.957,1.01)*diffuse*1.45*open,cabinet);
 #ifndef QUICK
+    irradiance*=contactAO;
     if(m==0 && cabinet>.995)albedo*=.959+.09*tex;
 #endif
  }
