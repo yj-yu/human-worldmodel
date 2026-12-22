@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 373건 · 논문 295건 · 데이터셋 46건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 9건
+전체 377건 · 논문 297건 · 데이터셋 48건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 9건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -399,6 +399,17 @@
 | 2018 · 원자료 | Fukuchi · [A public dataset of overground and treadmill walking kinematics and kinetics in healthy individuals.](https://doi.org/10.7717/peerj.4640) · PeerJ · [PMID 29707431](https://pubmed.ncbi.nlm.nih.gov/29707431/) · [PMC5922232](https://pmc.ncbi.nlm.nih.gov/articles/PMC5922232/) · `10.7717/peerj.4640` | 트레드밀 보행 시점과 관절 각도 분석에 사용한 표본을 설명합니다. |
 | 2017 · 계산 근거 | Fukuchi · [A public dataset of running biomechanics and the effects of running speed on lower extremity kinematics and kinetics.](https://doi.org/10.7717/peerj.3298) · PeerJ · [PMID 28503379](https://pubmed.ncbi.nlm.nih.gov/28503379/) · [PMC5426356](https://pmc.ncbi.nlm.nih.gov/articles/PMC5426356/) · `10.7717/peerj.3298` | 트레드밀에서 달리는 28명의 속도별 관절각과 지면반력을 측정한 연구입니다. |
 | 2008 · 계산 근거 | Zeni · [Two simple methods for determining gait events during treadmill and overground walking using kinematic data.](https://doi.org/10.1016/j.gaitpost.2007.07.007) · Gait Posture · [PMID 17723303](https://pubmed.ncbi.nlm.nih.gov/17723303/) · [PMC2384115](https://pmc.ncbi.nlm.nih.gov/articles/PMC2384115/) · `10.1016/j.gaitpost.2007.07.007` | 발꿈치와 앞발 위치로 접지와 발 떼는 시점을 정하는 방법을 응용했습니다. |
+
+### 실내 공기와 환기 · Indoor air & ventilation
+
+[관련 방법 문서](../tools/evidence/WINDOWS.md)
+
+| 연도 · 활용 | 출처 | 이 프로젝트에서의 쓰임 |
+| --- | --- | --- |
+| 2026 · 계수 설정 | Harvard CGBC at GSD · [HouseZero® one year dataset (June 2024 - May 2025)](https://doi.org/10.6084/m9.figshare.30260233.v1) · figshare · `10.6084/m9.figshare.30260233.v1` · [원 논문](https://doi.org/10.1038/s41597-026-07720-3) | 15개 구역의 실내 CO₂, 창 개방률, 날씨로 30분 뒤 농도를 예측하도록 학습했다. |
+| 2026 · 결과 비교 | Harvard CGBC at GSD · [HouseZero® one year dataset (June 2025 - May 2026)](https://doi.org/10.6084/m9.figshare.32790984.v1) · figshare · `10.6084/m9.figshare.32790984.v1` | 같은 건물의 다음 1년 자료에서 창 개방률을 쓰는 경우와 빼는 경우의 예측 오차를 비교했다. |
+| 2026 · 배경 | Lim · [Minute-Level Dataset from a Naturally Ventilated Building for Benchmarking and Learning-Based Modeling.](https://doi.org/10.1038/s41597-026-07720-3) · Sci Data · [PMID 42373664](https://pubmed.ncbi.nlm.nih.gov/42373664/) · [PMC13680368](https://pmc.ncbi.nlm.nih.gov/articles/PMC13680368/) · `10.1038/s41597-026-07720-3` | HouseZero의 자연 환기 제어와 1분 간격 센서, 결측 처리 방식을 확인했다. |
+| 2017 · 계산 근거 | Persily · [Carbon dioxide generation rates for building occupants.](https://doi.org/10.1111/ina.12383) · Indoor Air · [PMID 28321932](https://pubmed.ncbi.nlm.nih.gov/28321932/) · [PMC5666301](https://pmc.ncbi.nlm.nih.gov/articles/PMC5666301/) · `10.1111/ina.12383` | 산소 섭취량과 호흡지수에서 CO₂ 발생량을 환산하는 방법과 기체 부피의 온도 보정에 사용했다. |
 
 ### 앉기와 일어서기 · Chair transfers
 

@@ -38,6 +38,10 @@ Window information reduced pooled MAE by only **0.0433 ppm** (0.31%). The 95% se
 
 The direction varied. MAE decreased in 13 of 15 zones and 9 of 12 months. In zone 24 adding the window increased MAE from 22.73 to 24.24 ppm. Holding the measured value there gave 22.19 ppm. These are descriptive subgroup checks. Missing periods, changes in occupancy and adjustments to the control system could all affect transfer. The analysis provides little reason to rely on a more complex model at a different site. A useful replication would hold out an entire building with measured occupancy, outside CO₂ and tracer-based air change rates. Controlled changes to opening area would help separate ventilation response from the controller's response to CO₂.
 
+## Relation to the apartment
+
+In the [interactive apartment](https://yj-yu.github.io/human-worldmodel/#world/home), a person’s simulated oxygen uptake drives a [one-zone mass balance](../atlas/HOME.md#room-air-and-the-sliding-window). It uses a fixed respiratory quotient and a temperature correction as described by [Persily and de Jonge](https://doi.org/10.1111/ina.12383). In this study we observe real zone CO₂ but lack individual oxygen uptake. Neither the small forecast gain nor the published control logic identifies an apartment exchange rate.
+
 ## Reproduce
 
 The [results file](window_results.json) includes counts, three metrics per model by zone and month, and both bootstrap intervals. The script trains anew with each invocation. Use Python 3.12 with NumPy 2.5.5, pandas 3.1.2 and an IANA time zone database. The six source files total about 355 MB. The downloader verifies byte length and SHA-256, and only runs with the explicit flag. Place the cache outside the repository.
